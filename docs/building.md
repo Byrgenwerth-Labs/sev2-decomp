@@ -22,6 +22,7 @@ Machine-specific paths, not versioned. Copy `config/local.example.json` and fill
 | `vc9` | the VC9 SP1 `VC` folder (holds `bin\cl.exe`, `bin\c1xx.dll`, `bin\c2.dll`, `bin\link.exe`, `bin\mspdb80.dll`, `include`, `lib`) |
 | `winsdk` | the Windows SDK v6.0A folder (holds `Include`, `Lib`) |
 | `dxsdk` | the DirectX SDK (June 2010) folder (holds `Include`, `Lib`) |
+| `bytematch_project`, `bytematch_version`, `bytematch_url`, `bytematch_token` | optional: progress upload settings ([progress.md](progress.md)) |
 
 The tools find the repository root from `SEV2_ROOT` when it is set, else from the nearest folder at or above the
 current directory that holds `tools\CMakeLists.txt` and `config\`.

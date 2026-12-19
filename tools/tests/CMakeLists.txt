@@ -49,3 +49,7 @@ if(FIXTURE_DIR)
 endif()
 sev2_test(pdbx pdbx.c ARGS "${FIXTURE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/tmp/pdbx")
 target_link_libraries(test_pdbx PRIVATE pdbxlib)
+
+# progress: the pure parts of the upload (no network)
+sev2_test(progress progress.c)
+target_link_libraries(test_progress PRIVATE progresslib)
