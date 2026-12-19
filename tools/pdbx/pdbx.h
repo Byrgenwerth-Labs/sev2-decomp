@@ -412,6 +412,8 @@ int cmd_module(Tables *ts, const char *arg);
 int cmd_type(Tables *ts, const char *arg);
 int cmd_find(Tables *ts, const char *arg);
 int cmd_skeleton(Tables *ts, const char *arg);
+/* pick takes its own options: argv[0] is the first argument after the command. */
+int cmd_pick(Tables *ts, int argc, char **argv);
 
 /* Shared by the lookups: the module rows that match arg (index, object, path substring). */
 void find_modules(Tables *ts, const char *arg, U32Vec *rows);

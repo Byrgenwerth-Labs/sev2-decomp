@@ -7,6 +7,7 @@
  *   pdbx.exe type <name|0xTI>           a class, struct, union or enum as a C++ declaration with offsets
  *   pdbx.exe skeleton <object|path>     a starting .cpp for a module, functions on their original lines
  *   pdbx.exe find <pattern>             functions, publics, globals and types by name (substring or * ? glob)
+ *   pdbx.exe pick [options]             the modules to reconstruct next (docs/pdbx.md)
  *
  * The inputs are config/local.json's "pdb" and "exe" and the tables go to build/pdb/; --pdb, --exe and --out
  * override them. The lookups extract first when the tables are missing or stale. */
@@ -28,9 +29,14 @@ static int usage(void) {
                     "       pdbx.exe type <name|0xTI>\n"
                     "       pdbx.exe skeleton <object|path substring>\n"
                     "       pdbx.exe find <pattern>\n"
+                    "       pdbx.exe pick [--top N] [--max-procs N] [--category asura|game|axon|middleware]\n"
+                    "                     [--include-existing] [--include-empty] [--lanes K] | --missing-headers [--top N]\n"
                     "options: --pdb <file> --exe <file> --out <folder> (default: config/local.json, build/pdb)\n");
     return 2;
 }
+
+/* pick reads its own options: every argument after the command goes to it */
+static bool own_options(const char *cmd) { return strcmp(cmd, "pick") == 0; }
 
 static char *self_path(void) {
     static wchar_t buf[32768];
@@ -42,18 +48,21 @@ static char *self_path(void) {
 static int run(int argc, char **argv) {
     const char *pdb = NULL, *exe = NULL, *out = NULL, *cmd = NULL, *arg = NULL;
     bool force = false;
+    char **rest = xcalloc((size_t)argc + 1, sizeof *rest); /* the arguments of a command with options of its own */
+    int nrest = 0;
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--force") == 0) force = true;
         else if (strcmp(argv[i], "--pdb") == 0 && i + 1 < argc) pdb = argv[++i];
         else if (strcmp(argv[i], "--exe") == 0 && i + 1 < argc) exe = argv[++i];
         else if (strcmp(argv[i], "--out") == 0 && i + 1 < argc) out = argv[++i];
         else if (!cmd) cmd = argv[i];
+        else if (own_options(cmd)) rest[nrest++] = argv[i];
         else if (!arg) arg = argv[i];
         else return usage();
     }
     if (!cmd) return usage();
     bool extract = strcmp(cmd, "extract") == 0;
-    if (!extract && !arg) return usage();
+    if (!extract && !own_options(cmd) && !arg) return usage();
 
     Config local = {0};
     if (!pdb || !exe) {
@@ -90,8 +99,10 @@ static int run(int argc, char **argv) {
         else if (strcmp(cmd, "type") == 0) rc = cmd_type(&ts, arg);
         else if (strcmp(cmd, "skeleton") == 0) rc = cmd_skeleton(&ts, arg);
         else if (strcmp(cmd, "find") == 0) rc = cmd_find(&ts, arg);
+        else if (strcmp(cmd, "pick") == 0) rc = cmd_pick(&ts, nrest, rest);
         else rc = usage();
     }
+    free(rest);
     free(self);
     free(dir);
     config_free(&local);

@@ -15,6 +15,10 @@ tests do).
 | `pdbx.exe type <name\|0xTI>` | a class, struct, union or enum as a C++ declaration with offsets; every complete definition of the name |
 | `pdbx.exe skeleton <object\|path substring>` | a starting `.cpp` for the module, on stdout |
 | `pdbx.exe find <pattern>` | functions, publics, globals and types whose name matches (at most 300 of each) |
+| `pdbx.exe pick [--top N] [--max-procs N] [--category asura\|game\|axon\|middleware] [--include-existing] [--include-empty] [--lanes K]` | the modules to reconstruct next, ranked; `--lanes` splits them for parallel workers |
+| `pdbx.exe pick --missing-headers [--top N]` | the headers that most units read and that `src/` lacks |
+| `pdbx.exe xref <0xVA\|name> [--kind call\|jmp\|addr\|data] [--max N]` | every reference to a procedure or a global |
+| `pdbx.exe xref --from <0xVA\|name> [--kind ...] [--max N]` | what a procedure (or a vtable, or any global holding addresses) refers to |
 
 The lookups run `extract` first when a table is missing or stale. A pattern is a case-insensitive substring, or a
 glob when it has `*` or `?` (`find "Asura_Volume::*"`). `func` takes an address inside a function, a decorated
@@ -97,14 +101,54 @@ A draft unit for a person or an agent, not source that compiles or matches:
   other globals, and the functions whose lines are in other files (inline functions of headers) or that have none,
   listed in comments at the end.
 
+### pick
+
+Which of the 1,368 units (modules compiled from a `.c` or `.cpp` under `C:\SourceCode\ASURA_ROOT\`, with a command
+line and no library) to reconstruct next. A table of the best ones:
+
+```
+rank   mod  object                                  procs    code   inl  glob hdr ok/no   score  unit
+   1   701  Asura_Platform_FullScreenSFX_System.obj     1      37     0     0       0/1   137.2  src\Asura\PC-CLI\specialFX\...cpp
+```
+
+`procs` is the module's procedures (S_THUNK32 not counted), `code` the bytes of its code contributions, `inl` the
+procedures whose first line is in a header, `glob` its named globals that are not function-local (its own records
+and the global stream's whose contribution is the module's), `hdr ok/no` the project headers it read (`files.tsv`:
+the project files but its source and the `.pch`) that exist / do not exist under `src/` (the original path mapped
+by `config/paths.tsv`; the unit path is the module's source mapped the same way). The headers the unit that builds
+the precompiled header (`-Yc`) read are left out of `ok/no`: every unit needs them, and `--missing-headers` marks
+them `pch`.
+
+The score, higher first:
+
+```
+effort = procs + code / 128 + glob / 2 + 4 * no
+ok_fraction = ok / (ok + no)            (1 when the unit reads no such header)
+score = 1000 * (1 + ok_fraction) / (2 + effort)
+```
+
+Ties go to the smaller effort, then the lower module number. A unit that exists in `src/` is left out
+(`--include-existing`), and so is one with no procedure and no global (an empty source with nothing to match;
+`--include-empty`). `--max-procs N` keeps units of at most N procedures; `--category` keeps one root: `asura`
+(`Asura\`), `game` (`Project\SniperV2\`), `axon` (`Project\Axon\`), `middleware` (`Middleware\`); `--top N` (30)
+limits the rows.
+
+`--lanes K` splits the top N into K lanes for parallel workers, greedily in rank order: a unit goes to the lane
+that already owns one of its missing headers, to the least loaded lane (by effort) when none does, and is
+deferred (listed at the end) when its missing headers belong to two lanes. A lane prints its units and the
+missing headers it owns, which only that lane writes.
+
+`pick --missing-headers` lists the project files that do not exist under `src/`, by the number of candidate units
+that read them (the `--category`, `--max-procs` and `--include-*` filters apply). Header names carry the case of
+the folders some module's source shows; file names are as the PDB stores them (lower case).
 ## Performance
 
 On the target (79 MB PDB): `extract` takes about 3 s and writes about 210 MB of tables (lines.tsv 51 MB,
-members.tsv 37 MB, functions.tsv 33 MB). A lookup loads the tables it needs and takes 0.2 to 0.4 s.
+members.tsv 37 MB, functions.tsv 33 MB). A lookup loads the tables it needs and takes 0.2 to 0.4 s; `pick` is in that range.
 
 ## Tests
 
 `tools/tests/pdbx.c` checks the type printer on a type stream built in memory (primitives, modifiers, pointers to
 functions, arrays and members, bit fields, forward references) and the tables extracted from
 `tools/tests/fixture/pdbx_fixture.cpp`, which the VS2026 x86 tools compile at -Od with /Zi and link incrementally:
-calling conventions, signatures, parameters, nested blocks, bit fields, vtables through the ILT, statics.
+calling conventions, signatures, parameters, nested blocks, bit fields, vtables through the ILT, statics. `pick` is checked on the target only.
