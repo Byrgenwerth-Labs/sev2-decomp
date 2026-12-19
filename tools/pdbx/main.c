@@ -1,13 +1,101 @@
-/* pdbx.exe: extracts the target's PDB into the tables of docs/pdb-tables.md. Not written yet. */
+/* pdbx.exe: the target's PDB as tables (docs/pdb-tables.md) and lookups over them (docs/pdbx.md).
+ *
+ *   pdbx.exe extract [--force]          writes build/pdb/*.tsv; skipped when every table is newer than the PDB, the
+ *                                       exe and pdbx.exe itself, unless --force
+ *   pdbx.exe func <0xVA|name|decorated> the function card: sizes, signature, module, frame, locals, line table
+ *   pdbx.exe module <object|index|path> the module card: command line, functions, globals, contributions
+ *   pdbx.exe type <name|0xTI>           a class, struct, union or enum as a C++ declaration with offsets
+ *   pdbx.exe skeleton <object|path>     a starting .cpp for a module, functions on their original lines
+ *   pdbx.exe find <pattern>             functions, publics, globals and types by name (substring or * ? glob)
+ *
+ * The inputs are config/local.json's "pdb" and "exe" and the tables go to build/pdb/; --pdb, --exe and --out
+ * override them. The lookups extract first when the tables are missing or stale. */
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
-#include "sev2/base.h"
+#include <windows.h>
+
+#include "pdbx.h"
+#include "sev2/config.h"
+#include "sev2/fs.h"
+#include "sev2/win.h"
+
+static int usage(void) {
+    fprintf(stderr, "usage: pdbx.exe extract [--force]\n"
+                    "       pdbx.exe func <0xVA|name|decorated name>\n"
+                    "       pdbx.exe module <object|index|path substring>\n"
+                    "       pdbx.exe type <name|0xTI>\n"
+                    "       pdbx.exe skeleton <object|path substring>\n"
+                    "       pdbx.exe find <pattern>\n"
+                    "options: --pdb <file> --exe <file> --out <folder> (default: config/local.json, build/pdb)\n");
+    return 2;
+}
+
+static char *self_path(void) {
+    static wchar_t buf[32768];
+    DWORD n = GetModuleFileNameW(NULL, buf, COUNTOF(buf));
+    if (!n || n >= COUNTOF(buf)) return NULL;
+    return wide_to_utf8(buf);
+}
 
 static int run(int argc, char **argv) {
-    (void)argc;
-    (void)argv;
-    fprintf(stderr, "pdbx: not implemented yet\n");
-    return 2;
+    const char *pdb = NULL, *exe = NULL, *out = NULL, *cmd = NULL, *arg = NULL;
+    bool force = false;
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "--force") == 0) force = true;
+        else if (strcmp(argv[i], "--pdb") == 0 && i + 1 < argc) pdb = argv[++i];
+        else if (strcmp(argv[i], "--exe") == 0 && i + 1 < argc) exe = argv[++i];
+        else if (strcmp(argv[i], "--out") == 0 && i + 1 < argc) out = argv[++i];
+        else if (!cmd) cmd = argv[i];
+        else if (!arg) arg = argv[i];
+        else return usage();
+    }
+    if (!cmd) return usage();
+    bool extract = strcmp(cmd, "extract") == 0;
+    if (!extract && !arg) return usage();
+
+    Config local = {0};
+    if (!pdb || !exe) {
+        if (!config_load(&local, "local.json")) fatal("%s", err_msg());
+        if (!pdb && !(pdb = config_str(&local, "pdb"))) fatal("%s", err_msg());
+        if (!exe && !(exe = config_str(&local, "exe"))) fatal("%s", err_msg());
+    }
+    char *dir = out ? fs_abspath(out) : sev2_path("build\\pdb");
+    if (!dir) fatal("%s", err_msg());
+    char *self = self_path();
+    const char *inputs[3] = {pdb, exe, self};
+    size_t ninputs = self ? 3 : 2;
+
+    int rc = 0;
+    if (extract) {
+        if (!force && pdbx_tables_fresh(dir, inputs, ninputs)) {
+            printf("pdbx: the tables in %s are up to date (--force rebuilds them)\n", dir);
+        } else if (!pdbx_extract(pdb, exe, dir, stdout)) {
+            fprintf(stderr, "error: %s\n", err_msg());
+            rc = 1;
+        } else {
+            printf("tables in %s\n", dir);
+        }
+    } else {
+        if (!pdbx_tables_fresh(dir, inputs, ninputs)) {
+            fprintf(stderr, "pdbx: extracting the tables to %s\n", dir);
+            if (!pdbx_extract(pdb, exe, dir, NULL)) fatal("%s", err_msg());
+        }
+        Tables ts;
+        memset(&ts, 0, sizeof ts);
+        ts.dir = dir;
+        if (strcmp(cmd, "func") == 0) rc = cmd_func(&ts, arg);
+        else if (strcmp(cmd, "module") == 0) rc = cmd_module(&ts, arg);
+        else if (strcmp(cmd, "type") == 0) rc = cmd_type(&ts, arg);
+        else if (strcmp(cmd, "skeleton") == 0) rc = cmd_skeleton(&ts, arg);
+        else if (strcmp(cmd, "find") == 0) rc = cmd_find(&ts, arg);
+        else rc = usage();
+    }
+    free(self);
+    free(dir);
+    config_free(&local);
+    return rc;
 }
 
 SEV2_MAIN(run)

@@ -4,7 +4,9 @@
 tables to `build/pdb/`. They are generated output: never committed, rebuilt when the tool or the inputs change.
 Every table is UTF-8 TSV with one header line starting `# `; addresses are `0x%08X` virtual addresses (image base
 0x00400000), sizes and offsets are decimal unless the column says `_hex`. Empty cell = not known. A cell never holds a
-tab or a line break: `\` is written `\\`, TAB `\t`, LF `\n` and CR `\r` (`tools/core/include/sev2/tsv.h`).
+tab or a line break: `\` is written `\\`, TAB `\t`, LF `\n` and CR `\r` (`tools/core/include/sev2/tsv.h`). Type
+indices are `0x%04X` (`0x0074`, `0x1DFBE`), flags and CRCs `0x%08X`, other `_hex` cells `0x%X` at their natural
+width.
 
 This file is the contract between `pdbx.exe` and its readers (`match.exe` and later tools). A column is added at
 the end of a table, never renamed or moved, and this file is updated in the same commit.
@@ -25,6 +27,17 @@ the end of a table, never renamed or moved, and this file is updated in the same
 | `fe_ver`, `be_ver` | front-end and back-end versions from S_COMPILE3 (`15.0.30729.4455`) |
 | `language`, `machine`, `flags_hex` | from S_COMPILE3 |
 | `nprocs` | number of S_GPROC32/S_LPROC32 records in the module stream |
+| `stream` | the module's symbol stream (empty: none) |
+| `sym_bytes`, `c11_bytes`, `c13_bytes` | the module info's byte sizes of the symbols, C11 lines (always 0 here) and C13 lines |
+| `nfiles` | the module's source file count from the DBI file info substream |
+| `compiler_string` | the version string of S_COMPILE3/S_COMPILE2 (`Microsoft (R) Optimizing Compiler`) |
+
+`language` is `c`, `c++`, `masm`, `cvtres` or `link` (the CV_CFL_LANG name; a number when unknown); `machine` is
+`80386`, `pentium`, `pentium3`... (the CV_CPU_TYPE name; `0x%02X` when unknown); `flags_hex` is the whole flags word
+(the language in its low byte). In this PDB, 1,410 modules have S_ENVBLOCK and 1,397 of them a `cmd`: the MASM
+objects of the CRT (`ftol2.obj`, `chkstk.obj`, ...) have a `src` and no `cmd`. The project's objects say
+`15.0.30729.4455`; the CRT objects of `MSVCRT.lib` `15.0.30729.6161`; the import modules (`Import:KERNEL32.dll`) and
+`* Linker *` `0.0.0.0`; the four `.obi` members of `OLDNAMES.lib` have no compile record.
 
 ## functions.tsv: one row per procedure (S_GPROC32, S_LPROC32) and per S_THUNK32
 
@@ -42,10 +55,33 @@ the end of a table, never renamed or moved, and this file is updated in the same
 | `sig` | the type printed as a C++ signature |
 | `dbg_start`, `dbg_end` | debug start and end offsets (end of prologue, start of epilogue) |
 | `frame_size`, `frame_flags_hex` | from S_FRAMEPROC |
+| `callconv` | from the type's `calltype`: `__cdecl`, `__stdcall`, `__fastcall`, `__thiscall`... |
+| `ret_type` | the return type (constructors and destructors: `void`) |
+| `nparams` | the type's parameter count, without `this`; a trailing `...` counts as one |
+| `class` | the class of a member function |
+| `method` | `member`, `member const` (a const member function), `static` (a static member function) or empty |
+| `proc_flags_hex` | the record's CV_PROCFLAGS byte |
+| `contrib_mod` | the module of the contribution that starts at `va` (always `mod` here) |
+| `thunk_kind` | S_THUNK32's ordinal: `adjustor{N}` (this adjusted by N), `vcall{N}`, `load` (the import thunks of the `Import:*.dll` modules), `pcode`, `notype` |
+
+Rows are sorted by address. `sig` is the declaration with the record's name: `void __thiscall
+Asura_Volume::Update(float)`, `float __thiscall Foo::Get() const`, `static void __cdecl Foo::Callback(void *)`.
+`line` is the line of the first line entry (the opening brace), `end_line` the largest line in that file (the
+closing brace); the hidden-line markers (0xF00F00, 0xFEEFEE) are skipped. Names are not unique: overloads share
+their qualified name (2,175 names carry 4,846 global procedures) and 114 static names occur in several modules: key
+on `va` or `mangled`. Facts of this PDB: `contrib_size` equals `size` for every procedure except two in the CRT's
+MASM objects (`_ftol2_sse`, `__SEH_prolog4`), whose contribution holds several procedures (four more of them start
+inside a contribution and have none); every global procedure has a `mangled` name, no static one does. 5,556
+procedures have no line entries: compiler-generated ones (`scalar deleting destructor`, `vbase destructor`,
+`dynamic atexit destructor`, implicit constructors and destructors) and the CRT. The 1,266 S_THUNK32 rows are
+adjustor thunks of multiply-inherited classes and the import thunks.
 
 ## publics.tsv: S_PUB32 records of the public symbol stream
 
-`va`, `rva`, `flags_hex` (code, function, managed, MSIL), `name` (decorated).
+`va`, `rva`, `flags_hex` (code, function, managed, MSIL), `name` (decorated), `undecorated` (DbgHelp's
+`UnDecorateSymbolName`, complete form; empty for an undecorated name). Rows are sorted by address, then name. The
+table lists the publics of the public symbol stream's hash table; here they are every S_PUB32 of the symbol record
+stream (90,957).
 
 ## globals.tsv: data symbols
 
@@ -56,50 +92,87 @@ else empty), `size` (from the type, when known).
 
 ## contribs.tsv: DBI section contributions
 
-`va`, `rva`, `section`, `offset_hex`, `size`, `characteristics_hex`, `mod`, `data_crc_hex`, `reloc_crc_hex`.
-The incremental linker keeps, per contribution, CRCs of the object section's raw data and of its relocations;
-`docs/pdb-tables.md` records the CRC variant once it is identified.
+`va`, `rva`, `section`, `offset_hex`, `size`, `characteristics_hex`, `mod`, `data_crc_hex`, `reloc_crc_hex`,
+`isect_coff` (the object's section number: version 2 entries only, so empty here: this PDB's substream is version
+6.0, 0xF12EBA2D). The incremental linker keeps, per contribution, CRCs of the object section's raw data and of its
+relocations, copied as stored; `docs/pdb-tables.md` records the CRC variant once it is identified. Rows are in the
+substream's order (by section and offset).
 
 ## thunks.tsv: S_TRAMPOLINE records (the incremental-link thunk table, ILT)
 
-`va` (the thunk), `size`, `target_va`, `kind` (`incremental`, `branch_island`).
+`va` (the thunk), `size`, `target_va`, `kind` (`incremental`, `branch_island`), `target_name` (the procedure at
+`target_va`). The records sit in the `* Linker *` module.
 
 ## locals.tsv: the symbols inside each procedure, in record order
 
 | column | meaning |
 |---|---|
 | `func_va` | owning procedure |
-| `kind` | `bprel`, `regrel`, `register`, `block`, `end`, `label`, `constant`, `udt`, `ldata` |
-| `offset` | signed offset (frame offset for `bprel`, register offset for `regrel`, start offset for `block`/`label`) |
+| `kind` | `bprel`, `regrel`, `register`, `block`, `end`, `label`, `constant`, `udt`, `ldata`, `framecookie`, `callsite` |
+| `offset` | signed offset (frame offset for `bprel` and `framecookie`, register offset for `regrel`, start offset from `func_va` for `block`, `label` and `callsite`); empty for the others |
 | `register` | register name for `regrel`/`register` |
 | `type_hex`, `type_name` | type of the symbol |
 | `name` | symbol name (`this`, parameter and local names) |
 | `depth` | block nesting depth (0 = function scope) |
 | `length` | length of a `block` |
+| `decl` | the symbol as C++: `float fDelta`, `static int s_iCount`, `const int SIZE = 4`, `typedef ...`, `{`/`}` for `block`/`end`, `name:` for a label |
+| `va` | the address of a `block`, `label`, `ldata` or `callsite` |
+| `value` | a `constant`'s value; a `framecookie`'s type (`copy`, `xor_sp`, `xor_bp`, `xor_r13`) |
+| `param` | for `bprel`, `regrel` and `register` at depth 0: 1 for a parameter (`this` included), else 0 |
+
+Rows follow the procedures' address order, each procedure's symbols in record order; the procedure's own S_END is
+not a row. A block's `end` row has the block's depth. `param` marks the leading records whose types are `this` and
+the arguments in order, compared without top-level const (the frame record of `const unsigned int x` is often
+`unsigned int`): in VC9's -Od output a procedure's parameters come first. They are found for every procedure with
+frame records except varargs and compiler-generated ones (a `scalar deleting destructor` has no record for its
+flags). `callsite` is S_CALLSITEINFO (an indirect call: `type_hex` is the called type); `framecookie` is
+S_FRAMECOOKIE (-GS).
 
 ## lines.tsv: C13 line entries
 
-`func_va`, `offset` (from `func_va`), `line`, `is_statement`, `file` (path as the PDB stores it, lower case).
+`func_va`, `offset` (from `func_va`), `line`, `is_statement`, `file` (path as the PDB stores it, lower case), `mod`
+(the module whose C13 lines hold the entry), `va` (the entry's address). Rows are sorted by address, entries at one
+address in the PDB's order. Every entry lies in a procedure here (`func_va` is never empty), and no address has
+entries from two modules. The entries name 2,329 distinct files.
 
 ## types.tsv and members.tsv: the TPI stream
 
 `types.tsv`: `ti_hex`, `kind` (LF_ leaf name without the prefix, lower case: `class`, `structure`, `union`, `enum`,
 `pointer`, `modifier`, `procedure`, `mfunction`, `array`, `bitfield`, `arglist`, `fieldlist`, `vtshape`, ...),
 `name`, `size`, `fwdref` (1 for a forward declaration), `unique` (decorated unique name), `fields_hex`,
-`detail` (printable: pointee, element, return type and arguments, calling convention, `this` type, ...).
+`detail` (printable: pointee, element, return type and arguments, calling convention, `this` type, ...),
+`complete_hex` (for a forward declaration: the first complete definition with its unique name, else its name),
+`property_hex` (CV_prop_t of a class, struct, union or enum), `ndefs` (complete definitions sharing the unique name,
+or the name when there is none). `name` is the C++ type name for every kind (`const char *`, `void (__cdecl *)(int)`,
+`int [4]`) except field, argument and method lists and vtable shapes.
+
+**Several definitions of one class.** The incremental link kept every version of a header's types that an object
+was compiled against: 729 names have two or more complete definitions (1,648 records), 333 of them with different
+sizes (`Asura_Message_TimelineTrigger_SetTriggerTime` is 12 bytes at 0x1DFBE and 8 at 0x23EDD). A stale object was
+compiled against an older layout; `complete_hex` is then only the first. A method's `mfunction` type is listed in
+the field list of the definitions that declare it, which is how a module's functions select their definition.
 
 `members.tsv`: one row per field-list entry of every complete class, struct, union and enum: `owner_ti_hex`,
 `owner`, `kind` (`member`, `static`, `base`, `vbase`, `ivbase`, `vfptr`, `method`, `onemethod`, `nested`,
-`enumerate`), `offset` (or the enumerator's value), `type_hex`, `type_name`, `name`, `attr` (access and method
-properties: `public virtual intro pure static ...`), `vtoff` (vtable offset of an introducing virtual).
+`enumerate`, `friend`), `offset` (or the enumerator's value), `type_hex`, `type_name`, `name`, `attr` (access and
+method properties: `public virtual intro pure static ...`), `vtoff` (vtable offset of an introducing virtual),
+`decl` (the entry as C++: `float m_fX`, `unsigned int m_bFlag : 1`, `virtual void Update(float) = 0`,
+`static int s_iCount`, `public Base`, `typedef Asura_Message PARENT`, `enum <unnamed-tag>`, `NAME = 3`),
+`bitpos`, `bitlen` (a bit field's position and width). Each overload of an LF_METHOD is a `method` row; the field
+list's LF_INDEX continuations are followed. A `vbase`/`ivbase` row's `offset` is the vbptr offset and `vtoff` the
+virtual base index; a `vfptr` row's offset is 0 for LF_VFUNCTAB. A method's `decl` omits `__thiscall` (and
+`__cdecl` for a static one) and any other calling convention is written.
 
 ## vtables.tsv
 
 One row per slot of every public named `??_7...@@6B@` (a vtable): `va`, `name`, `class`, `slot`, `slot_va`,
-`target_va` (the slot's value, followed through the ILT), `target_name`. Slots are read until the next public or
-a value that is not a function address.
+`target_va` (the slot's value, followed through the ILT), `target_name`, `thunk_va` (the ILT thunk the slot
+holds; empty when it holds the function itself), `for_class` (the base of a secondary vtable: `??_7D@@6BB@@@`).
+Slots are read until the next public or a value that is not in an executable section. `class` and `for_class` come
+from the undecorated name. The vtables of classes local to a function hold their functions directly (no ILT).
 
 ## sections.tsv
 
-The image's section headers as the PDB records them: `index` (1-based), `name`, `va`, `vsize`,
-`characteristics_hex`.
+The image's section headers as the PDB records them (the DBI debug header's section header stream): `index`
+(1-based), `name`, `va`, `vsize`, `characteristics_hex`. Here: `.textbss` (the incremental link's padding, no file
+bytes), `.text`, `.rdata`, `.data`, `.idata`, `.rsrc`, `.reloc`.
