@@ -116,19 +116,21 @@ Every tool is a C program built with `cmake --workflow --preset tools` in `tools
 | `contract`: the target and the toolchain against the contract | `contract.exe verify` (`write`: record `config/target.json`) |
 | `extract`: the PDB's tables into `build/pdb/` | `pdbx.exe extract` (`--force`: rebuild them) |
 | `func`: function card (module, signature, frame, locals, line table) | `pdbx.exe func <0xVA\|name>` |
-| `module`: module card (source, command line, functions in address and line order, globals) | `pdbx.exe module <object\|index\|path>` |
+| `module`: module card (source, command line, functions in address and line order, globals, the files the object read) | `pdbx.exe module <object\|index\|path>` |
 | `class`: a class or enum as a C++ declaration with offsets | `pdbx.exe type <name\|0xTI>` |
 | `skeleton`: a starting unit (functions in line order, `// match:` lines, signatures, parameter and local names) | `pdbx.exe skeleton <object>` |
 | `match <unit>`: the inner loop | `match.exe src/<path>.cpp` (`--summary`: the functions not `MATCH`, and the totals) |
-| `diff <function>`: ours against the target's, side by side, referents named | `match.exe src/<path>.cpp --diff <name>` |
+| `diff <function>`: ours against the target's, side by side, referents named | `match.exe src/<path>.cpp --diff <name>` (a short name will do: `ReadFromChunkStream`) |
 | `build`: every unit | `match.exe --all` |
 | the unit's command line as compiled here | `match.exe src/<path>.cpp --cmd` |
 | `disasm`: the target's code, referents named | `match.exe --disasm 0x<va> [--size N]` |
-| `gate` | planned (see "Objective and scores") |
+| `gate`: every unit, its counted functions, globals and `.rtc` sections spliced into a copy of the image, hashed against the contract | `match.exe --gate` |
+| `report`: the progress report (objdiff's `report.json`) from the gate | `match.exe --gate --report build/report/report.json`; sent to bytematch.dev by `progress.exe upload` ([docs/progress.md](docs/progress.md)) |
 
 `match.exe` compiles a unit with its module's own command line from the PDB, its paths rewritten by
 `config/paths.tsv` (the precompiled header built first when the line has `-Yu`), and compares every function the
-PDB places in that module. One line per function:
+PDB places in that module, then the module's globals and the object's `.rtc` sections. One line per function (and per
+global and `.rtc` section):
 
 | status | meaning |
 |---|---|
@@ -143,7 +145,7 @@ PDB places in that module. One line per function:
 
 A header's inline functions are compared in every unit that compiles them, and reported as shared where the PDB
 attributes the linker's copy to another module (`SHARED` lines; [docs/match.md](docs/match.md)). The skills'
-`report`, `rules`, `permute` and `xref` verbs have no tool yet.
+`rules`, `permute` and `xref` verbs have no tool yet.
 
 ## Units
 
@@ -194,9 +196,11 @@ global is a defect (`REFERENT`); a relocation nobody resolved makes the function
 
 - The goal is an exact match for every function: identical instructions, constants and *ordered relocation
   targets*. Percentages are navigation only.
-- **The byte gate is planned:** every claimed function spliced into the image at its address, its relocations
-  resolved to the target's addresses, and the image hashed against `config/target.json`. Until it exists, a
-  function counts when `match.exe` prints `MATCH` for it and it passes the code rules.
+- **The byte gate** (`match.exe --gate`; [docs/match.md](docs/match.md)): every counted function and global (claimed
+  and `MATCH`, or one no source can annotate, such as a compiler-generated function) and the claiming units' `.rtc`
+  sections spliced into a copy of the image at their addresses, their relocations resolved to the target's addresses
+  from our referents, and the copy hashed against `config/target.json`. A function counts when the gate splices it
+  exactly and it passes the code rules.
 - Write "matched" only from the tool's printed result, never from memory, a score or an agent's verdict.
 
 ## Workflow

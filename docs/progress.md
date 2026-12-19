@@ -1,7 +1,46 @@
 # Progress tracking (bytematch.dev)
 
-The progress report itself (objdiff's `report.json`, version 2) is written by `match.exe --gate --report`; this file
-describes only how it is sent to [bytematch.dev](https://bytematch.dev).
+[bytematch.dev](https://bytematch.dev) tracks matching-decompilation projects from objdiff's progress report
+(`report.json`). The gate writes one (`match.exe --gate --report`) and `progress.exe upload` sends it.
+
+```
+build\tools\match.exe --gate --report build\report\report.json
+build\tools\progress.exe upload --version <id>
+```
+
+## The report (match.exe --gate --report)
+
+objdiff's `report.json`, **version 2** (`objdiff-core/protos/report.proto`), written as compact JSON that starts with
+`{`: snake_case members, 64-bit integers as strings (protobuf's JSON mapping, as objdiff writes them),
+percentages from 0 to 100. It is made from what the gate spliced, so a function or global counts in it exactly when
+it counts for the gate ([match.md](match.md), "The byte gate"), and only on a gate run.
+
+- **Units:** one per module of the project: a module compiled from a `.c` or `.cpp` under
+  `C:\SourceCode\ASURA_ROOT\` with a command line (1,368 here; library objects such as the CRT's are not units).
+  `name` is the unit's path under `src/` without its extension, with `/` (`Asura/PC-CLI/Debugging/Asura_PC_PIX`);
+  `metadata.source_path` the file (`src/Asura/PC-CLI/Debugging/Asura_PC_PIX.cpp`); `metadata.progress_categories`
+  one category; `metadata.complete` as below.
+- **Functions:** every procedure the PDB places in the module (`gproc`, `lproc`): `name` the decorated name (the
+  PDB's name for a static), `size` the contribution's size (the code and the RTC descriptors after it),
+  `metadata.demangled_name` the PDB's name, `metadata.virtual_address` the address, `address` the offset in
+  `.text`. `fuzzy_match_percent` is 100 for a function that counts, else the best instruction similarity of any
+  compile of it (0 when no unit compiles it): navigation only.
+- **Measures:** `total_code`/`matched_code` sum the functions' sizes, `total_data`/`matched_data` the module's
+  globals' sizes, `total_functions`/`matched_functions` count them; `fuzzy_match_percent` is the code-weighted mean.
+  A unit is **complete** when every function and global of its module counts and its unit compiled with no `EXTRA`
+  item, no failed claim or `.rtc` section and no annotation error; then `complete_code` and `complete_data` are its
+  totals and `complete_units` 1. The report's measures and each category's sum the units'.
+- **Sections:** `.text` (the code) and, when the module has globals, `.data` (all its data).
+- **Categories:** `asura` (Asura engine: `Asura/`), `game` (Sniper Elite V2: `Project/SniperV2/`), `axon`
+  (`Project/Axon/`), `middleware` (`Middleware/`: zlib).
+
+## Setting up the project on bytematch.dev
+
+The owner registers the project on bytematch.dev (it is named `owner/repo` after the project's repository on a forge;
+this repository has no remote yet), makes an upload token on the project's manage page, and chooses a version id
+for this build (one id per build the site tracks, for example `pc-cli-debug`). The token, the project and the
+version go in `config/local.json` (below); nothing about them is committed. Uploads are by hand: `progress.exe`
+sends the report of the commit that is checked out.
 
 ## Upload (progress.exe)
 

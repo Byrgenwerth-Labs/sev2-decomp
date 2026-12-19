@@ -18,9 +18,11 @@ command line and source lines. The executable and the PDB come from the archive
 
 ## Status
 
-New. The tools (`contract.exe`, `pdbx.exe`, `match.exe`) are in place and two objects match in full
+New. The tools (`contract.exe`, `pdbx.exe`, `match.exe`, `progress.exe`) are in place and two objects match in full
 (`Asura_PC_PIX1.obj`, `Asura_Message_TimelineTrigger_SetTriggerTime.obj`); `match.exe --all` prints the current
-state. The byte gate is planned.
+state, and the byte gate (`match.exe --gate`) splices every matched function into a copy of the executable and
+checks its hashes against the contract. Progress can be tracked on [bytematch.dev](https://bytematch.dev)
+([docs/progress.md](docs/progress.md)).
 
 ## Prerequisites
 
@@ -38,6 +40,8 @@ state. The byte gate is planned.
 3. Check the target and the toolchain against the contract: `build/tools/contract.exe verify`.
 4. Extract the PDB's tables into `build/pdb/`: `build/tools/pdbx.exe extract`.
 5. Compile and compare a unit: `build/tools/match.exe src/<path>.cpp`, or every unit with `--all`.
+6. Run the byte gate over every unit: `build/tools/match.exe --gate` (`--report build/report/report.json` also writes
+   the progress report).
 
 ## Layout
 
