@@ -162,7 +162,18 @@ static void append(Line *l, const char *s) {
 /* Names the target's referents of a line: rel32 branches through the ILT, and the fields that carry a base
  * relocation. */
 static void name_target_line(Ctx *c, Line *l, const u8 *p, u32 va, u32 fstart, u32 flen) {
-    if (l->data) return;
+    if (l->data) {
+        for (u32 k = 0; c->have_pe && k + 4 <= l->size; k++) {
+            if (!pe_reloc_at(&c->relocs, va + l->off + k - c->pe.image_base)) continue;
+            u32 value = rd32(p + l->off + k);
+            char *n = value >= fstart && value < fstart + flen ? xprintf("+0x%X", value - fstart)
+                                                                 : name_target(c, value);
+            append(l, "  ; ");
+            append(l, n);
+            free(n);
+        }
+        return;
+    }
     Insn insn;
     if (!dis_one(c->dis, p + l->off, l->size, va + l->off, &insn)) return;
     u32 at = va + l->off;
@@ -192,15 +203,25 @@ static void name_target_line(Ctx *c, Line *l, const u8 *p, u32 va, u32 fstart, u
     }
 }
 
-static char *short_symbol(const char *sym) {
-    if (sym[0] == '?' && !str_prefix(sym, "??_C@")) return undecorate_name(sym);
-    if (str_prefix(sym, "??_C@")) return xstrdup("string");
-    return xstrdup(sym);
+/* A short name for one of our symbols: undecorated, or the quoted text of a string literal of the object. */
+static char *short_symbol(const Coff *obj, u32 index) {
+    const CoffSymbol *s = coff_symbol(obj, index);
+    if (!s) return xstrdup("?");
+    if ((str_prefix(s->name, "??_C@") || str_prefix(s->name, "$SG")) && s->section > 0 && s->section <= obj->nsections) {
+        const CoffSection *sec = &obj->sections[s->section - 1];
+        if (sec->data && s->value < sec->raw_size && (str_prefix(s->name, "??_C@_0") || str_prefix(s->name, "$SG"))) {
+            const char *str = (const char *)sec->data + s->value;
+            size_t max = sec->raw_size - s->value, n = 0;
+            while (n < max && str[n] && n < 48) n++;
+            return xprintf("\"%.*s\"%s", (int)n, str, n == 48 ? "..." : "");
+        }
+        return xstrdup("string");
+    }
+    return undecorate_name(s->name);
 }
 
 /* Names our referents of a line from the relocation checks. */
 static void name_our_line(Ctx *c, Line *l, const FuncResult *f, const Coff *obj, const u8 *p, u32 va) {
-    (void)obj;
     const RelocCheck *in[4];
     int n = 0;
     for (size_t i = 0; i < f->nrelocs && n < 4; i++) {
@@ -220,7 +241,7 @@ static void name_our_line(Ctx *c, Line *l, const FuncResult *f, const Coff *obj,
     for (int k = 0; k < n; k++) {
         const RelocCheck *rc = in[k];
         if (rc->state != REF_OK) l->bad = true;
-        char *s = short_symbol(rc->sym);
+        char *s = short_symbol(obj, rc->sym_index);
         bool label = rc->has_ours && rc->ours >= f->va && rc->ours < f->va + f->length;
         char *what = label ? xprintf("+0x%X", rc->ours - f->va) : xstrdup(s);
         Insn insn;
@@ -286,7 +307,7 @@ bool view_disasm(Ctx *c, u32 va, u32 size) {
     if (!size) {
         if (!f) return err_set("no procedure of the PDB starts at 0x%08X: give --size", va);
         size = f->has_contrib && f->contrib_size ? f->contrib_size : f->size;
-        code = f->size;
+        code = target_code_end(c, va, f->size < size ? f->size : size);
     }
     if (code > size) code = size;
     const u8 *p = pe_va_ptr(&c->pe, va, size);
@@ -360,8 +381,8 @@ bool view_diff(Ctx *c, const Coff *obj, const FuncResult *f) {
     if (!f->pdb) return err_set("%s is not in the PDB (EXTRA): nothing to compare with", f->name);
     const CoffSection *sec = &obj->sections[f->section - 1];
     const u8 *ours = sec->data + f->sec_offset;
-    u32 olen = f->length, ocode = func_code_length_ours(f);
-    u32 tlen = f->expected, tcode = func_code_length_target(f);
+    u32 olen = f->length, ocode = func_code_length_ours(obj, f);
+    u32 tlen = f->expected, tcode = func_code_length_target(c, f);
     const u8 *theirs = pe_va_ptr(&c->pe, f->va, tlen);
     if (!theirs) return err_set("0x%08X+0x%X is not file-backed in the target", f->va, tlen);
     u8 *omask = xcalloc(olen ? olen : 1, 1), *tmask = xcalloc(tlen ? tlen : 1, 1);
@@ -387,6 +408,17 @@ bool view_diff(Ctx *c, const Coff *obj, const FuncResult *f) {
     align(&lo, &lt, &pairs);
     printf("%s  0x%08X  %s%s%s\n", status_name(f->status), f->va, f->name, f->detail ? "  " : "",
            f->detail ? f->detail : "");
+    const PdbContrib *pc = pdbtab_contrib_at(&c->tabs, f->va);
+    if (pc && pc->has_crc && f->sec_offset == 0 && f->length == sec->raw_size) {
+        u32 d = contrib_data_crc(sec->data, sec->raw_size), r = contrib_reloc_crc(obj, f->section, f->sym);
+        char dt[48] = " (the same)", rt[80] = " (the same)";
+        if (d != pc->data_crc) snprintf(dt, sizeof dt, " (the target's 0x%08X)", pc->data_crc);
+        if (r != pc->reloc_crc) {
+            snprintf(rt, sizeof rt, " (the target's 0x%08X%s)", pc->reloc_crc,
+                     contrib_reloc_crc_comparable(obj, f->section) ? "" : "; not comparable: static symbols");
+        }
+        printf("  contribution CRCs: data 0x%08X%s, relocations 0x%08X%s\n", d, dt, r, rt);
+    }
     printf("  %-62s | %s\n", "ours", "target");
     u32 marked = 0;
     for (size_t i = 0; i < pairs.len; i++) {

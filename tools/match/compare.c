@@ -15,12 +15,45 @@ static u32 rd32(const u8 *p) { return (u32)p[0] | (u32)p[1] << 8 | (u32)p[2] << 
 
 /* ---- the CRCs of the section contributions (docs/pdb-tables.md, contribs.tsv) ---------------------------------- */
 
-/* The variant is not identified yet: CRC checks are off (crc_variant_known). */
-static const bool crc_variant_known = false;
+/* Both are CRC-32 with the reflected polynomial 0xEDB88320, initial value 0 and no final XOR (docs/match.md). */
+static const bool crc_variant_known = true;
 
-u32 contrib_data_crc(const u8 *data, size_t n) { return crc32_iso(data, n); }
+static const Crc32 *contrib_crc(void) {
+    static Crc32 crc; /* set up once; read-only afterwards */
+    static bool ready;
+    if (!ready) {
+        crc32_setup(&crc, 0xEDB88320u, 0, 0);
+        ready = true;
+    }
+    return &crc;
+}
 
-u32 contrib_reloc_crc(const u8 *records, size_t n) { return crc32_iso(records, n); }
+u32 contrib_data_crc(const u8 *data, size_t n) { return crc32_calc(contrib_crc(), data, n); }
+
+u32 contrib_reloc_crc(const Coff *obj, int secno, const char *comdat_name) {
+    const Crc32 *c = contrib_crc();
+    const CoffSection *sec = &obj->sections[secno - 1];
+    u32 st = crc32_update(c, 0, comdat_name, strlen(comdat_name));
+    for (u16 i = sec->nrelocs; i-- > 0;) {
+        const CoffReloc *r = &sec->relocs[i];
+        const CoffSymbol *s = coff_symbol(obj, r->symbol);
+        const char *name = s ? s->name : "";
+        u8 field[6] = {(u8)r->offset, (u8)(r->offset >> 8), (u8)(r->offset >> 16), (u8)(r->offset >> 24),
+                       (u8)r->type, (u8)(r->type >> 8)};
+        st = crc32_update(c, st, name, strlen(name));
+        st = crc32_update(c, st, field, sizeof field);
+    }
+    return st;
+}
+
+bool contrib_reloc_crc_comparable(const Coff *obj, int secno) {
+    const CoffSection *sec = &obj->sections[secno - 1];
+    for (u16 i = 0; i < sec->nrelocs; i++) {
+        const CoffSymbol *s = coff_symbol(obj, sec->relocs[i].symbol);
+        if (!s || s->storage_class != COFF_CLASS_EXTERNAL || str_prefix(s->name, "??_C@")) return false;
+    }
+    return true;
+}
 
 /* ---- the object's functions ------------------------------------------------------------------------------------ */
 
@@ -269,6 +302,7 @@ static void check_reloc(Cmp *m, const FuncResult *fr, const CoffReloc *rel, Relo
     rc->type = rel->type;
     const CoffSymbol *sym = coff_symbol(m->obj, rel->symbol);
     rc->sym = xstrdup(sym ? sym->name : "?");
+    rc->sym_index = rel->symbol;
     if (!sym || sym->is_aux) {
         set_detail(rc, REF_WRONG, xprintf("+0x%X: relocation symbol %u is not a symbol", rc->offset, rel->symbol));
         return;
@@ -458,7 +492,7 @@ static void compare_func(Cmp *m, FuncResult *fr) {
     fr->ndiff = ndiff;
     fr->first_diff = first;
     if (len != fr->expected || ndiff) {
-        u32 la = func_code_length_ours(fr), lb = func_code_length_target(fr);
+        u32 la = func_code_length_ours(m->obj, fr), lb = func_code_length_target(c, fr);
         const u8 *tcode = pe_va_ptr(&c->pe, fr->va, lb);
         u8 *tmask = xcalloc(lb ? lb : 1, 1);
         for (size_t k = pe_reloc_lower_bound(&c->relocs, rva); k < c->relocs.count && c->relocs.rvas[k] < rva + lb;
@@ -493,13 +527,25 @@ static void compare_func(Cmp *m, FuncResult *fr) {
     } else {
         fr->status = ST_MATCH;
     }
-    if (crc_variant_known && fr->status == ST_MATCH) {
-        const PdbContrib *pc = pdbtab_contrib_at(&c->tabs, fr->va);
-        if (pc && pc->has_crc && fr->sec_offset == 0 && len == sec->raw_size &&
-            contrib_data_crc(sec->data, sec->raw_size) != pc->data_crc) {
+    /* byte-equal: the contribution's CRCs prove the object section's raw data (addends included) and its
+     * relocations' target names; a numbered or path-hashed name ($SG, $LN, ??_C@) can differ honestly */
+    const PdbContrib *pc = pdbtab_contrib_at(&c->tabs, fr->va);
+    if (crc_variant_known && (fr->status == ST_MATCH || fr->status == ST_MATCHQ) && pc && pc->has_crc &&
+        fr->sec_offset == 0 && len == sec->raw_size && pc->size == len) {
+        u32 dcrc = contrib_data_crc(sec->data, sec->raw_size);
+        u32 rcrc = contrib_reloc_crc(m->obj, fr->section, fr->sym);
+        bool generated = !contrib_reloc_crc_comparable(m->obj, fr->section);
+        if (dcrc != pc->data_crc) {
+            free(fr->detail);
             fr->status = ST_CRC;
-            fr->detail = xprintf("the section's data CRC differs from the target's (an addend or a relocated "
-                                 "field differs)");
+            fr->detail = xprintf("data CRC 0x%08X, the target's 0x%08X: an addend or other relocated field differs",
+                                 dcrc, pc->data_crc);
+        } else if (rcrc != pc->reloc_crc && !generated) {
+            free(fr->detail);
+            fr->status = ST_CRC;
+            fr->detail = xprintf("relocation CRC 0x%08X, the target's 0x%08X: a relocation's symbol name, offset or "
+                                 "type differs",
+                                 rcrc, pc->reloc_crc);
         }
     }
     free(mask);
@@ -621,10 +667,38 @@ FuncResult *unit_result_find(UnitResult *r, const char *name) {
     return NULL;
 }
 
-u32 func_code_length_target(const FuncResult *f) { return f->pdb ? f->pdb->size : f->length; }
+/* Data inside a procedure (RTC frame descriptors, jump tables) follows its code, and the code addresses it: the
+ * lowest address in the procedure that one of its own fields points at, past that field, is where the data
+ * starts. */
+u32 target_code_end(Ctx *c, u32 va, u32 len) {
+    if (!c->have_pe) return len;
+    u32 rva = va - c->pe.image_base;
+    for (size_t k = pe_reloc_lower_bound(&c->relocs, rva); k < c->relocs.count && c->relocs.rvas[k] < rva + len; k++) {
+        u32 off = c->relocs.rvas[k] - rva, value = 0;
+        if (!pe_read_u32(&c->pe, va + off, &value)) continue;
+        if (value > va + off && value < va + len) len = value - va;
+    }
+    return len;
+}
 
-u32 func_code_length_ours(const FuncResult *f) {
+u32 func_code_length_target(Ctx *c, const FuncResult *f) {
     if (!f->pdb) return f->length;
-    u32 tail = f->expected > f->pdb->size ? f->expected - f->pdb->size : 0;
-    return f->length > tail ? f->length - tail : f->length;
+    return target_code_end(c, f->va, f->pdb->size < f->expected ? f->pdb->size : f->expected);
+}
+
+u32 func_code_length_ours(const Coff *obj, const FuncResult *f) {
+    u32 len = f->length;
+    if (!f->section) return len;
+    const CoffSection *sec = &obj->sections[f->section - 1];
+    for (u16 i = 0; i < sec->nrelocs; i++) {
+        const CoffReloc *r = &sec->relocs[i];
+        const CoffSymbol *s = coff_symbol(obj, r->symbol);
+        if (!s || s->section != f->section || r->type != COFF_REL_I386_DIR32 || r->offset < f->sec_offset ||
+            r->offset + 4 > f->sec_offset + f->length) {
+            continue;
+        }
+        u32 at = s->value + (is_section_symbol(s) ? rd32(sec->data + r->offset) : 0);
+        if (at > r->offset && at >= f->sec_offset && at - f->sec_offset < len) len = at - f->sec_offset;
+    }
+    return len;
 }

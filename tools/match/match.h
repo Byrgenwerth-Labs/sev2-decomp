@@ -125,6 +125,7 @@ typedef struct {
     u32 ours;       /* our referent's address in the target, when it has one */
     bool has_ours;
     char *sym;      /* our symbol (decorated) */
+    u32 sym_index;  /* its index in the object's symbol table */
     char *detail;   /* why it is not OK */
 } RelocCheck;
 
@@ -164,13 +165,18 @@ void unit_result_free(UnitResult *r);
 FuncResult *unit_result_find(UnitResult *r, const char *name);
 
 /* The code length of a function (without the RTC descriptors and other data after the code). */
-u32 func_code_length_target(const FuncResult *f);
-u32 func_code_length_ours(const FuncResult *f);
+u32 func_code_length_target(Ctx *c, const FuncResult *f);
+/* The end of the code in the target's [va, va + len): where the data its own fields point at begins. */
+u32 target_code_end(Ctx *c, u32 va, u32 len);
+u32 func_code_length_ours(const Coff *obj, const FuncResult *f);
 
 /* The CRC variant of contribs.tsv (compare.c): data CRC of the object section's raw bytes. */
 u32 contrib_data_crc(const u8 *data, size_t n);
-/* reloc CRC over the section's raw 10-byte COFF relocation records */
-u32 contrib_reloc_crc(const u8 *records, size_t n);
+/* reloc CRC: the COMDAT symbol's name, then per relocation in reverse order its symbol name, offset and type */
+u32 contrib_reloc_crc(const Coff *obj, int secno, const char *comdat_name);
+/* false when a relocation names a static symbol ($LN labels, $SG strings: their part of the CRC is not known)
+ * or a string literal (a __FILE__ path differs by its name) */
+bool contrib_reloc_crc_comparable(const Coff *obj, int secno);
 
 /* ---- annotations (annot.c) ------------------------------------------------------------------------------------ */
 
