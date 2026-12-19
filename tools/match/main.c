@@ -172,10 +172,10 @@ static int run_unit(Ctx *c, const char *unit_arg, const Options *o, bool quiet, 
         gate_unit(tot->gate, &u, &obj, &r, rc);
         if (failed) {
             char *why = xprintf("%u claim%s not MATCH", failed, failed == 1 ? "" : "s");
-            gate_unit_failed(tot->gate, u.rel, why);
+            gate_problem(tot->gate, u.rel, why);
             free(why);
         }
-        if (errors.len) gate_unit_failed(tot->gate, u.rel, "annotation errors");
+        if (errors.len) gate_problem(tot->gate, u.rel, "annotation errors");
     }
 
     if (o->diff) {

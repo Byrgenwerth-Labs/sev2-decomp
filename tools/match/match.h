@@ -272,6 +272,8 @@ Gate *gate_new(Ctx *c);
 void gate_unit(Gate *g, const Unit *u, const Coff *obj, const UnitResult *r, int unit_rc);
 /* A unit that did not compile or compare. */
 void gate_unit_failed(Gate *g, const char *unit, const char *why);
+/* A problem of a unit that gate_unit took: a failed claim, an annotation error. */
+void gate_problem(Gate *g, const char *unit, const char *why);
 /* Writes the copy to build\gate\, checks its hashes against config/target.json, prints the result, writes the
  * progress report to report_path (NULL: none) and frees g. Returns 0 (PASS), 1 (FAIL) or 2 (the report failed). */
 int gate_finish(Gate *g, const char *report_path);

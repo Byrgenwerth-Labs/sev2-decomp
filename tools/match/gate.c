@@ -154,6 +154,10 @@ void gate_unit(Gate *g, const Unit *u, const Coff *obj, const UnitResult *r, int
 
 void gate_unit_failed(Gate *g, const char *unit, const char *why) {
     g->nunits++;
+    gate_problem(g, unit, why);
+}
+
+void gate_problem(Gate *g, const char *unit, const char *why) {
     vec_push(&g->failures, xprintf("%s: %s", unit, why));
 }
 
