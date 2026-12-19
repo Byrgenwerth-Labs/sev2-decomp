@@ -4,7 +4,7 @@ list(REMOVE_ITEM SEV2MATCH_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/main.c")
 add_library(sev2match STATIC ${SEV2MATCH_SOURCES})
 target_include_directories(sev2match PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_options(sev2match PRIVATE ${SEV2_C_FLAGS})
-target_link_libraries(sev2match PUBLIC sev2core dbghelp)
+target_link_libraries(sev2match PUBLIC sev2core sev2rules dbghelp)
 
 add_executable(match main.c)
 target_compile_options(match PRIVATE ${SEV2_C_FLAGS})

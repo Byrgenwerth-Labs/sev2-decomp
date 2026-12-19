@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "match.h"
+#include "rules.h"
 #include "sev2/fs.h"
 #include "sev2/hash.h"
 #include "sev2/json.h"
@@ -33,6 +34,9 @@ struct Gate {
     VEC(ModState) mods;
     StrList failures;
     u32 nunits, funcs, globals, rtcs, vtables, bytes;
+    RulesResult rules; /* rules.exe's findings over src\ (docs/rules.md) */
+    bool have_rules;
+    u32 rule_refused;  /* claimed MATCH functions not spliced: a rule error in their body */
 };
 
 Gate *gate_new(Ctx *c) {
@@ -41,6 +45,10 @@ Gate *gate_new(Ctx *c) {
     g->size = c->pe.size;
     g->image = xmalloc(g->size ? g->size : 1);
     memcpy(g->image, c->pe.data, g->size);
+    /* the code rules: a claimed function counts only when its body breaks no [match] rule */
+    RulesOptions opt = {c->root, NULL, false};
+    g->have_rules = rules_check(&opt, NULL, 0, &g->rules);
+    if (!g->have_rules) vec_push(&g->failures, xprintf("rules: %s", err_msg()));
     return g;
 }
 
@@ -123,6 +131,17 @@ void gate_unit(Gate *g, const Unit *u, const Coff *obj, const UnitResult *r, int
         if (sim > *best) *best = sim;
         if (f->status != ST_MATCH || !(f->claimed || func_auto_counts(f->pdb))) continue;
         if (umap_get(&g->spliced, f->va)) continue; /* a header's function, compiled by several units */
+        u32 broken = g->have_rules ? rules_errors_in(&g->rules, f->va) : 0;
+        if (broken) {
+            char *why = xprintf("%s (0x%08X): %u code-rule error%s in its body (rules.exe): not spliced; fix them, or "
+                                "mark the function // pending:",
+                                f->name, f->va, broken, broken == 1 ? "" : "s");
+            gate_problem(g, u->rel, why);
+            free(why);
+            umap_set(&g->spliced, f->va, 0); /* once per function */
+            g->rule_refused++;
+            continue;
+        }
         splice(g, u->rel, obj, f->section, f->sec_offset, f->length, f->va, f->relocs, f->nrelocs, f->name);
         g->funcs++;
     }
@@ -451,6 +470,20 @@ int gate_finish(Gate *g, const char *report_path) {
     bool written = fs_mkdirs(dir) && fs_write_atomic(copy, g->image, g->size);
     if (!written) vec_push(&g->failures, xprintf("writing %s: %s", copy, err_msg()));
     check_hashes(g, copy);
+    if (g->have_rules) {
+        printf("gate: rules: %u files, %u errors, %u warnings; %u claimed function%s refused\n", g->rules.files,
+               g->rules.errors, g->rules.warnings, g->rule_refused, g->rule_refused == 1 ? "" : "s");
+        for (size_t i = 0; i < g->rules.notes.len; i++) printf("gate: rules: %s\n", g->rules.notes.data[i]);
+        /* the errors outside a function's body (types, globals, annotations) fail the gate as well */
+        for (size_t i = 0; i < g->rules.findings.len; i++) {
+            const RulesFinding *fd = &g->rules.findings.data[i];
+            if (fd->severity != RULES_ERROR || fd->func_va) continue;
+            vec_push(&g->failures,
+                     xprintf("%s:%u: %s %s: %s", fd->file, fd->line, rules_severity_name(fd->severity), fd->rule,
+                             fd->message));
+        }
+        rules_result_free(&g->rules);
+    }
     int rc = 0;
     for (size_t i = 0; i < g->failures.len; i++) printf("GATE     %s\n", g->failures.data[i]);
     if (g->failures.len) {

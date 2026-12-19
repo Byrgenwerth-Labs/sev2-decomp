@@ -311,14 +311,17 @@ target's addresses, each item that counts:
 - a vtable that is `MATCH` and claimed;
 - the `.rtc` sections of a unit that claims anything, when `MATCH`.
 
-A header's function compiled by several units is spliced once. An item's bytes are our object section's, and each
+A header's function compiled by several units is spliced once. A function counts only when it also passes the code
+rules: the gate runs the rule checker over `src\` once ([rules.md](rules.md)), and a claimed `MATCH` function with
+an error finding inside its body is not spliced and fails the gate (fix it, or mark it `// pending:`); an error
+outside any function's body (a type defined twice, a scattered `extern`, an annotation) fails the gate too. An item's bytes are our object section's, and each
 relocated field gets the value the linker writes, computed from our referent: its address in the target (a
 procedure's through its incremental-link thunk: the only one, or, when the procedure has several, the one the
 target's field reaches; a procedure with none directly; compiler-generated data where the target has the same
 content; an import's IAT slot) plus the addend our object stores, relative to the field's end for `REL32`. Each
 spliced range must equal the target's bytes. The copy is written to `build\gate\SniperV2_CLI_Debug.exe`, and its
 SHA-256 and each section's are checked against `config/target.json`. The gate **fails** when a unit does not compile,
-a claim is not `MATCH`, an annotation is wrong, a spliced range differs, or a hash differs; then each problem is a
+a claim is not `MATCH`, an annotation is wrong, a code rule is broken, a spliced range differs, or a hash differs; then each problem is a
 `GATE` line. Exit code 0 when it passes, 1 when it fails.
 
 ```
