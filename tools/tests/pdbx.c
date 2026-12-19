@@ -200,6 +200,96 @@ static i64 row2(const Tsv *t, const char *k1, const char *v1, const char *k2, co
     return -1;
 }
 
+/* line n (1-based) of a draft */
+static const char *line_of(const StrList *lines, u64 n) { return n && n <= lines->len ? lines->data[n - 1] : "(none)"; }
+
+static bool has_line(const StrList *lines, const char *text) {
+    for (size_t i = 0; i < lines->len; i++)
+        if (!strcmp(lines->data[i], text)) return true;
+    return false;
+}
+
+/* header: the draft of fixture/pdbx_fixture.h, its inline functions on their lines in their classes, a template's
+ * instances listed, the classes of pdbx_fixture.cpp guessed; and --list. t: the fixture's tables, by T_ index. */
+static int test_header(const char *out, const Tsv *t) {
+    const Tsv *f = &t[T_FUNCTIONS], *fl = &t[T_FILES], *v = &t[T_VTABLES];
+    const char *file = NULL;
+    for (size_t r = 0; r < fl->nrows; r++)
+        if (str_isuffix(cell(fl, (i64)r, "file"), "pdbx_fixture.h")) file = cell(fl, (i64)r, "file");
+    REQUIRE(file);
+    Tables ts;
+    memset(&ts, 0, sizeof ts);
+    ts.dir = xstrdup(out);
+    StrBuf draft = {0};
+    header_draft(&ts, file, &draft);
+    StrList lines = str_split(sb_cstr(&draft), '\n');
+
+    /* a body in its class, on its line: its annotation and qualified name on the lines before it */
+    i64 get = row(f, "name", "Counter::Get");
+    u64 get_line = strtoull(cell(f, get, "line"), NULL, 10);
+    CHECK_U64(get_line, 16);
+    CHECK_STR(line_of(&lines, get_line), "    int Get() const { }");
+    CHECK_STR(line_of(&lines, get_line - 1), "    // Counter::Get");
+    char *match = xprintf("    // match: %s", cell(f, get, "va"));
+    CHECK_STR(line_of(&lines, get_line - 2), match);
+    free(match);
+    CHECK(has_line(&lines, "class Counter {"));
+    CHECK(has_line(&lines, "    enum Limits /* : int */ {"));
+    CHECK(has_line(&lines, "        LIMIT_MAX = 100,"));
+    /* a body on several lines: its opening brace on the first line entry's line, its local, its closing brace */
+    i64 add = row(f, "name", "Counter::Add");
+    u64 add_open = strtoull(cell(f, add, "line"), NULL, 10), add_close = strtoull(cell(f, add, "end_line"), NULL, 10);
+    CHECK_STR(line_of(&lines, add_open - 1), "    void Add(int iStep)");
+    CHECK_STR(line_of(&lines, add_open), "    {");
+    CHECK(str_prefix(line_of(&lines, add_open + 1), "        int iNext;"));
+    CHECK_STR(line_of(&lines, add_close), "    }");
+    /* a class template's member: one definition, its two instances listed before it */
+    i64 value_int = row(f, "name", "Box<int>::Value"), value_char = row(f, "name", "Box<char>::Value");
+    u64 value_line = strtoull(cell(f, value_int, "line"), NULL, 10);
+    CHECK_STR(cell(f, value_char, "line"), cell(f, value_int, "line"));
+    CHECK(str_suffix(line_of(&lines, value_line), " Value() const { }"));
+    CHECK(strstr(line_of(&lines, value_line - 3), "2 instances of one template definition") != NULL);
+    CHECK(strstr(line_of(&lines, value_line - 2), cell(f, value_char, "va")) ||
+          strstr(line_of(&lines, value_line - 2), cell(f, value_int, "va")));
+    CHECK(strstr(line_of(&lines, value_line - 1), cell(f, value_char, "va")) ||
+          strstr(line_of(&lines, value_line - 1), cell(f, value_int, "va")));
+    char *box_char = xprintf("// pdbx: a class template: 2 instances have functions here; written: %s, with the most",
+                             "Box<char>");
+    char *box_int = xprintf("// pdbx: a class template: 2 instances have functions here; written: %s, with the most",
+                            "Box<int>");
+    CHECK(has_line(&lines, box_char) || has_line(&lines, box_int));
+    free(box_char), free(box_int);
+    /* a function template: its signature before the opening brace's line */
+    i64 twice = row(f, "name", "Twice<int>");
+    u64 twice_open = strtoull(cell(f, twice, "line"), NULL, 10);
+    CHECK(strstr(line_of(&lines, twice_open - 1), " Twice<") != NULL);
+    CHECK_STR(line_of(&lines, twice_open), "{");
+    CHECK_STR(line_of(&lines, strtoull(cell(f, twice, "end_line"), NULL, 10)), "}");
+    /* the classes of the .cpp of the same name, guessed, with their vtables */
+    CHECK(has_line(&lines, "// guess: Shape: its out-of-line functions are in pdbx_fixture.cpp (3)"));
+    CHECK(has_line(&lines, "// guess: Base: its out-of-line functions are in pdbx_fixture.cpp (2)"));
+    char *vtable = xprintf("// vtable: %s", cell(v, row2(v, "class", "Shape", "slot", "0"), "va"));
+    CHECK(has_line(&lines, vtable));
+    free(vtable);
+    CHECK(has_line(&lines, "// pdbx: 7 inline functions in 5 definitions; modules that read it: 1"));
+    strlist_free(&lines);
+    sb_free(&draft);
+
+    /* --list: procedures, definitions, classes, modules */
+    StrBuf list = {0};
+    header_list(&ts, NULL, &list);
+    lines = str_split(sb_cstr(&list), '\n');
+    REQUIRE(lines.len >= 2);
+    CHECK(str_suffix(lines.data[1], "pdbx_fixture.h"));
+    CHECK(str_prefix(lines.data[1], "           7           5       2       1  "));
+    strlist_free(&lines);
+    sb_free(&list);
+    for (int i = 0; i < T_COUNT; i++)
+        if (ts.loaded[i]) tsv_free(&ts.t[i]);
+    free(ts.dir);
+    return 0;
+}
+
 static int test_fixture(const char *dir, const char *out) {
     char *pdb = path_join(dir, "pdbx_fixture.pdb"), *exe = path_join(dir, "pdbx_fixture.exe");
     if (!fs_is_file(pdb) || !fs_is_file(exe)) {
@@ -330,9 +420,10 @@ static int test_fixture(const char *dir, const char *out) {
     for (size_t r = 0; r < t[T_MODULES].nrows; r++) total += strtoull(cell(&t[T_MODULES], (i64)r, "nfiles"), NULL, 10);
     CHECK_U64(fl->nrows, total);
 
+    int rc = test_header(out, &t[0]);
     for (int i = 0; i < T_COUNT; i++) tsv_free(&t[i]);
     free(pdb), free(exe);
-    return 0;
+    return rc;
 }
 
 static int run(int argc, char **argv) {

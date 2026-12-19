@@ -10,12 +10,7 @@
 
 #include "pdbx.h"
 
-typedef struct {
-    StrBuf out;
-    u32 line; /* the number of the next line written (1-based) */
-} Writer;
-
-static void put_line(Writer *w, const char *fmt, ...) {
+void put_line(Writer *w, const char *fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
     sb_vprintf(&w->out, fmt, ap);
@@ -24,7 +19,7 @@ static void put_line(Writer *w, const char *fmt, ...) {
     w->line++;
 }
 
-static void pad_to(Writer *w, u32 line) {
+void pad_to(Writer *w, u32 line) {
     while (w->line < line) {
         sb_putc(&w->out, '\n');
         w->line++;
@@ -76,7 +71,7 @@ static char *args_from_sig(const char *sig, const char *name) {
     return NULL;
 }
 
-static char *signature(Tables *ts, u32 fr, bool c_lang) {
+char *draft_signature(Tables *ts, u32 fr, bool c_lang, bool in_class) {
     const Tsv *f = tables_get(ts, T_FUNCTIONS), *l = tables_get(ts, T_LOCALS);
     const char *va = tcell(f, fr, "va"), *name = tcell(f, fr, "name"), *ret = tcell(f, fr, "ret_type");
     const char *cc = tcell(f, fr, "callconv"), *cls = tcell(f, fr, "class"), *method = tcell(f, fr, "method");
@@ -129,7 +124,10 @@ static char *signature(Tables *ts, u32 fr, bool c_lang) {
         }
         const char *default_cc = has_this ? "__thiscall" : "__cdecl";
         if (strcmp(cc, default_cc) != 0) sb_printf(&sb, "%s ", cc);
-        sb_printf(&sb, "%s(%s)", name, sb_cstr(&params));
+        const char *shown = in_class ? last_component(name) : name;
+        if (in_class && is_structor(name, cls)) sb_printf(&sb, "%.*s", (int)strcspn(shown, "<"), shown);
+        else sb_puts(&sb, shown);
+        sb_printf(&sb, "(%s)", sb_cstr(&params));
         if (strcmp(method, "member const") == 0) sb_puts(&sb, " const");
     }
     sb_free(&params);
@@ -174,12 +172,12 @@ static u32 block_last_line(const Mark *m, size_t n, u64 start, u64 end) {
 }
 
 static void write_function(Tables *ts, Writer *w, u32 fr, bool c_lang) {
-    const Tsv *f = tables_get(ts, T_FUNCTIONS), *l = tables_get(ts, T_LOCALS), *ln = tables_get(ts, T_LINES);
-    const char *va = tcell(f, fr, "va"), *name = tcell(f, fr, "name"), *file = tcell(f, fr, "file");
-    u32 open = (u32)num(tcell(f, fr, "line")), close = (u32)num(tcell(f, fr, "end_line"));
+    const Tsv *f = tables_get(ts, T_FUNCTIONS);
+    const char *va = tcell(f, fr, "va"), *name = tcell(f, fr, "name");
+    u32 open = (u32)num(tcell(f, fr, "line"));
     bool method = *tcell(f, fr, "class") != 0;
     u32 header = method ? 3 : 2;
-    char *sig = signature(ts, fr, c_lang);
+    char *sig = draft_signature(ts, fr, c_lang, false);
     if (w->line + header <= open) {
         pad_to(w, open - header);
     } else {
@@ -190,6 +188,13 @@ static void write_function(Tables *ts, Writer *w, u32 fr, bool c_lang) {
     if (method) put_line(w, "// %s", name);
     put_line(w, "%s", sig);
     free(sig);
+    draft_body(ts, w, fr);
+}
+
+void draft_body(Tables *ts, Writer *w, u32 fr) {
+    const Tsv *f = tables_get(ts, T_FUNCTIONS), *l = tables_get(ts, T_LOCALS), *ln = tables_get(ts, T_LINES);
+    const char *va = tcell(f, fr, "va"), *file = tcell(f, fr, "file");
+    u32 open = (u32)num(tcell(f, fr, "line")), end_line = (u32)num(tcell(f, fr, "end_line"));
     u32 brace = w->line;
     put_line(w, "{");
 
@@ -205,8 +210,8 @@ static void write_function(Tables *ts, Writer *w, u32 fr, bool c_lang) {
     }
     qsort(marks.data, marks.len, sizeof *marks.data, cmp_mark_offset);
 
-    /* the body's lines: brace + 1 .. close - 1 (none for a function on one or two lines) */
-    u32 lo = brace + 1, hi = close > brace + 1 ? close - 1 : brace;
+    /* the body's lines: open + 1 .. end_line - 1 (none for a function on one or two lines) */
+    u32 lo = open + 1, hi = end_line > open + 1 ? end_line - 1 : open;
     u32 nlines = hi >= lo ? hi - lo + 1 : 0;
     BodyLine *body = xcalloc(nlines + 1, sizeof *body);
 #define AT(line) (&body[(line) < lo ? 0 : (line) > hi ? nlines - 1 : (line) - lo])
@@ -269,15 +274,28 @@ static void write_function(Tables *ts, Writer *w, u32 fr, bool c_lang) {
     }
     vec_free(&stack);
 
+    /* a brace written after its line: blank lines (not those of the declarations) dropped to keep the closing brace
+     * on its line, the others shifted */
+    u32 room = end_line > brace + 1 ? end_line - brace - 1 : 0;
+    u32 excess = nlines > room ? nlines - room : 0, kept = nlines;
+    u8 *keep = xcalloc(nlines + 1, 1);
+    for (u32 k = 0; k < nlines; k++) {
+        const BodyLine *b = &body[k];
+        keep[k] = !(excess && k >= top.len && !b->head.len && !b->note.len && !b->opens && !b->closes);
+        if (!keep[k]) excess--, kept--;
+    }
+
     /* write the body: the declarations at function scope first, one per line, sharing lines with code */
     size_t next_top = 0;
     int depth = 0;
-    for (u32 k = 0; k < nlines; k++) {
+    for (u32 k = 0, written = 0; k < nlines; k++) {
         BodyLine *b = &body[k];
+        if (!keep[k]) continue;
+        bool last = ++written == kept;
         StrBuf text = {0};
-        while (next_top < top.len && (k + 1 < nlines || next_top + 1 == top.len || !text.len)) {
+        while (next_top < top.len && (!last || next_top + 1 == top.len || !text.len)) {
             sb_printf(&text, "%s%s", text.len ? " " : "", top.data[next_top++]);
-            if (k + 1 < nlines) break;
+            if (!last) break;
         }
         if (b->head.len) sb_printf(&text, "%s%s", text.len ? " " : "", sb_cstr(&b->head));
         for (int c = 0; c < b->closes; c++) sb_puts(&text, text.len ? " }" : "}");
@@ -293,14 +311,15 @@ static void write_function(Tables *ts, Writer *w, u32 fr, bool c_lang) {
     }
     for (; next_top < top.len; next_top++) put_line(w, "    %s", top.data[next_top]);
 #undef AT
+    free(keep);
     free(body);
     strlist_free(&top);
     vec_free(&marks);
-    if (close >= w->line) {
-        pad_to(w, close);
+    if (end_line >= w->line) {
+        pad_to(w, end_line);
         put_line(w, "}");
     } else {
-        put_line(w, "} // pdbx: the closing brace's line entry is line %u", close);
+        put_line(w, "} // pdbx: the closing brace's line entry is line %u", end_line);
     }
 }
 

@@ -14,6 +14,8 @@ tests do).
 | `pdbx.exe module <object\|index\|path substring>` | the module card; several matches are listed |
 | `pdbx.exe type <name\|0xTI>` | a class, struct, union or enum as a C++ declaration with offsets; every complete definition of the name |
 | `pdbx.exe skeleton <object\|path substring>` | a starting `.cpp` for the module, on stdout |
+| `pdbx.exe header <path\|substring>` | a draft of one header, on stdout; several matches are listed |
+| `pdbx.exe header --list [pattern]` | the project's headers with their counts, most inline functions first |
 | `pdbx.exe find <pattern>` | functions, publics, globals and types whose name matches (at most 300 of each) |
 | `pdbx.exe pick [--top N] [--max-procs N] [--category asura\|game\|axon\|middleware] [--include-existing] [--include-empty] [--lanes K]` | the modules to reconstruct next, ranked; `--lanes` splits them for parallel workers |
 | `pdbx.exe pick --missing-headers [--top N]` | the headers that most units read and that `src/` lacks |
@@ -84,6 +86,9 @@ Members carry their offsets (`/* 0x0030:1 */` for a bit field at bit 1), introdu
 nested types their type index. When a name has several complete definitions (an incremental link keeps each
 version of a header that some object was compiled against: 729 names here), all are printed, the one asked for by
 index first. `0x<TI>` of a forward reference prints its complete definitions; of any other type, its types.tsv row.
+A method's overloads are listed as the PDB's method list has them, which is the reverse of their declaration order (of
+the neighbouring overloads in a method list whose functions have their lines in one file, 2,773 pairs have decreasing
+lines and 303 increasing); `header` writes them in declaration order.
 
 ### skeleton
 
@@ -100,6 +105,66 @@ A draft unit for a person or an agent, not source that compiles or matches:
 - a global with a dynamic initializer defined (with its `// data:` line) on that initializer's line; the module's
   other globals, and the functions whose lines are in other files (inline functions of headers) or that have none,
   listed in comments at the end.
+
+A function written after its line keeps its body's lines in order and drops blank ones (not those of its
+declarations) to bring its closing brace back to its line; what does not fit shifts.
+
+### header
+
+A draft of one header for a person or an agent, not source that compiles or matches. The argument selects a file among
+those the modules read (`files.tsv`), module sources and precompiled headers excepted: a full path (either slash), a
+base name, else a case-insensitive substring or glob; several matches are listed on stderr. A module's source is its
+S_ENVBLOCK's, else the file it read that is named like its object with a C or C++ extension.
+
+- **Definitions.** The procedures whose first line entry is in the header, compiler-generated ones excepted, grouped
+  by first line and name without template arguments: one definition is the instances of a template
+  (`Box<int>::Value`, `Box<char>::Value`) or the copies of a static function, one per module (`lproc`); an
+  incremental link keeps one copy of a COMDAT, so no decorated name repeats. A definition of one procedure gets its
+  `// match: 0x<VA>` line and, for a method, its qualified name; a definition of several gets no annotation (it takes
+  one address: the author chooses) but `// pdbx: N instances of one template definition` and, when they are at most
+  three and fit before its line, their addresses, else a list at the end. It is written as its first instance, or as
+  the instance of the class written. Several definitions on one line (a macro) are said so.
+- **Classes.** The classes of those procedures, one per class name without template arguments (a class template is
+  written as its instance with the most functions here, with the count of instances). Of a class's complete
+  definitions (an incremental link keeps every version of a header that an object was compiled against), the one whose
+  field list declares the most of the class's functions of this header (`functions.tsv` `type_hex` and name against
+  the method rows of `members.tsv`), then of all its functions, then the one merged last; when there are several, each
+  is listed with its counts. The class is written by the type printer (`type`), with its overloads in declaration
+  order, without its compiler-generated members (`compgen`: implicit copy constructors and assignments,
+  `__vecDelDtor`), its nested enums in full, its nested classes of this header in its body, its primary vtable as
+  `// vtable: 0x<VA>` (others named), and the headers that hold its other inline functions named.
+- **Inline functions in their class.** The PDB does not tell a body written in its class from an inline definition
+  after the class. The draft writes a function in its class's body, at its method's declaration, when its line fits
+  the order of the class's declarations: the longest run of the class's functions whose lines grow in declaration
+  order. The others, member templates (no field list declares them), free functions and the functions of a class
+  without a complete definition are written after it, qualified. A one-line function is written on its line with
+  `{ }` (its locals inside); a longer one has its signature on the line before its opening brace, its body as
+  `skeleton` writes one.
+- **Lines.** A class is placed so that the first function its body meets lands on its line (else so that it ends
+  before its first function), each function on its line when the lines before it allow; a function written later
+  says `// pdbx: line N`. Annotations take lines the original did not have (two per method), so consecutive one-line
+  functions drift.
+- **Globals initialized at run time**: a global whose dynamic initializers (`` `dynamic initializer for 'x'' ``,
+  one per module for a header's static) have their first line here is declared on that line, with the number of
+  initializers, the first one's address and the namespace of its name.
+- **Guesses** (`// guess: <evidence>`), for classes with no inline function here: the type named after the header
+  (`asura_foo.h`, `Asura_Foo`), and the classes whose out-of-line functions are in the source of the same base name
+  (the header's folder first), unless their inline functions are in another header. They are written after the
+  rest.
+- **The end**: the presentation above, the instances and copies not listed at their definitions, the classes with
+  no complete definition, the other compiler-generated functions whose first line is here, the static data members
+  of the header's class templates (their definitions belong with the template), and the header's likely constants
+  (`// guess:`): a module-scope static in two or more modules, every one of which read the header, with no header
+  read by fewer of those modules (ties named), unless it is declared above.
+- `#pragma once` on line 1 when a module that read the header defines `ASURA_USE_PRAGMA_ONCE`. No `#include`s: the
+  order of a module's files in `files.tsv` is not the order of its includes (a module's source comes in the middle of
+  its list, the headers that follow a header differ from module to module), and the files every reader of a header
+  also read are its includes' closure mixed with its readers' other includes.
+
+`--list` prints one line per project header (a file under the folder that the sources of the project's own objects,
+those of no library, share): its procedures (compiler-generated ones excepted), definitions, classes (names without
+template arguments) and the modules that read it, most procedures first; a pattern keeps the paths that match. Here:
+1,456 headers, 996 of them with 29,571 procedures.
 
 ### pick
 
@@ -175,7 +240,8 @@ globals whose address it takes), or the words a data symbol holds (a vtable's sl
 
 On the target (79 MB PDB): `extract` takes about 6 s and writes about 245 MB of tables (lines.tsv 51 MB,
 members.tsv 37 MB, functions.tsv 33 MB, xrefs.tsv 24 MB; scanning the 11 MB of code for `xrefs` is about 2.5 s of
-that). A lookup loads the tables it needs and takes 0.2 to 0.4 s; `xref` and `pick` are in that range.
+that). A lookup loads the tables it needs and takes 0.2 to 0.4 s; `xref` and `pick` are in that range, `header`
+takes about 0.6 s and `header --list` 0.25 s.
 
 ## Tests
 
@@ -184,4 +250,7 @@ functions, arrays and members, bit fields, forward references) and the tables ex
 `tools/tests/fixture/pdbx_fixture.cpp`, which the VS2026 x86 tools compile at -Od with /Zi and link incrementally:
 calling conventions, signatures, parameters, nested blocks, bit fields, vtables through the ILT, statics, and the
 references of `fixture_entry` (a call through a thunk, a direct call, the addresses of two globals) in `xrefs.tsv`
-and the `xref` command over them. `pick` is checked on the target only.
+and the `xref` command over them. Its header `fixture/pdbx_fixture.h` (included at the end of the source) gives
+`header` a class with one-line and multi-line inline functions and a nested enum, a class template and a function
+template instantiated twice each, and the source's classes to guess; the test checks the draft's lines and `--list`.
+`pick` is checked on the target only.

@@ -371,7 +371,7 @@ int cmd_module(Tables *ts, const char *arg) {
 
 /* ---- type ------------------------------------------------------------------------------------------------------- */
 
-static bool is_udt_kind(const char *kind) {
+bool is_udt_kind(const char *kind) {
     return strcmp(kind, "class") == 0 || strcmp(kind, "structure") == 0 || strcmp(kind, "union") == 0 ||
            strcmp(kind, "enum") == 0 || strcmp(kind, "interface") == 0;
 }
@@ -382,7 +382,7 @@ static const char *udt_keyword(const char *kind) {
 }
 
 /* "0x%04X" keys: the type rows are in index order, so a TI is a row number away */
-static i64 type_row(const Tsv *t, const char *ti_hex) {
+i64 type_row(const Tsv *t, const char *ti_hex) {
     u64 ti;
     if (!str_parse_u64(ti_hex, &ti) || !t->nrows) return -1;
     u64 first;
@@ -390,39 +390,73 @@ static i64 type_row(const Tsv *t, const char *ti_hex) {
     return (i64)(ti - first);
 }
 
-static void print_udt(Tables *ts, u32 r) {
+void udt_rows(Tables *ts, u32 r, bool declaration_order, U32Vec *rows) {
+    const Tsv *t = tables_get(ts, T_TYPES), *mem = tables_get(ts, T_MEMBERS);
+    u32 first, n;
+    rows->len = 0;
+    group_rows(mem, tcol(mem, "owner_ti_hex"), tcell(t, r, "ti_hex"), &first, &n);
+    for (u32 i = first; i < first + n; i++) vec_push(rows, i);
+    if (!declaration_order) return;
+    /* each run of one method's overloads, reversed */
+    for (size_t i = 0; i < rows->len;) {
+        size_t j = i + 1;
+        if (!strcmp(tcell(mem, rows->data[i], "kind"), "method"))
+            while (j < rows->len && !strcmp(tcell(mem, rows->data[j], "kind"), "method") &&
+                   !strcmp(tcell(mem, rows->data[j], "name"), tcell(mem, rows->data[i], "name")))
+                j++;
+        for (size_t a = i, b = j - 1; a < b; a++, b--) {
+            u32 x = rows->data[a];
+            rows->data[a] = rows->data[b], rows->data[b] = x;
+        }
+        i = j;
+    }
+}
+
+void udt_write(Tables *ts, u32 r, Writer *w, int depth, const UdtOptions *opt) {
     const Tsv *t = tables_get(ts, T_TYPES), *mem = tables_get(ts, T_MEMBERS);
     const char *ti = tcell(t, r, "ti_hex"), *kind = tcell(t, r, "kind"), *name = tcell(t, r, "name");
     bool is_enum = strcmp(kind, "enum") == 0;
-    printf("// %s: %s bytes", ti, tcell(t, r, "size"));
-    if (*tcell(t, r, "unique")) printf(", unique name %s", tcell(t, r, "unique"));
-    printf(", property %s\n", tcell(t, r, "property_hex"));
+    int in = 4 * depth;
+    StrBuf sb = {0};
+    sb_printf(&sb, "%*s// %s: %s bytes", in, "", ti, tcell(t, r, "size"));
+    if (*tcell(t, r, "unique")) sb_printf(&sb, ", unique name %s", tcell(t, r, "unique"));
+    sb_printf(&sb, ", property %s", tcell(t, r, "property_hex"));
+    put_line(w, "%s", sb_cstr(&sb));
+    sb_clear(&sb);
     U32Vec rows = {0};
-    u32 first, n;
-    group_rows(mem, tcol(mem, "owner_ti_hex"), ti, &first, &n);
-    for (u32 i = first; i < first + n; i++) vec_push(&rows, i);
+    udt_rows(ts, r, opt && opt->declaration_order, &rows);
     /* the header: bases */
-    printf("%s %s", udt_keyword(kind), name);
+    if (opt && opt->short_name) {
+        const char *last = name;
+        for (const char *q = name; *q; q++)
+            if (q[0] == ':' && q[1] == ':') last = q + 2;
+        if (!strcmp(last, "<unnamed-tag>")) sb_printf(&sb, "%*s%s", in, "", udt_keyword(kind));
+        else sb_printf(&sb, "%*s%s %s", in, "", udt_keyword(kind), last);
+    } else {
+        sb_printf(&sb, "%*s%s %s", in, "", udt_keyword(kind), name);
+    }
     if (is_enum) {
         /* detail: "count=3 utype=0x0074 (int)" */
         const char *u = strstr(tcell(t, r, "detail"), "utype=");
         const char *open = u ? strchr(u, '(') : NULL;
         const char *close = open ? strrchr(open, ')') : NULL;
-        if (close) printf(" /* : %.*s */", (int)(close - open - 1), open + 1);
+        if (close) sb_printf(&sb, " /* : %.*s */", (int)(close - open - 1), open + 1);
     }
     int nbases = 0;
     for (size_t i = 0; i < rows.len; i++) {
         const char *k = tcell(mem, rows.data[i], "kind");
         if (strcmp(k, "base") && strcmp(k, "vbase") && strcmp(k, "ivbase")) continue;
         if (!strcmp(k, "ivbase")) continue; /* indirect virtual bases are not written */
-        printf("%s%s", nbases++ ? ", " : " : ", tcell(mem, rows.data[i], "decl"));
+        sb_printf(&sb, "%s%s", nbases++ ? ", " : " : ", tcell(mem, rows.data[i], "decl"));
     }
-    printf(" {\n");
+    put_line(w, "%s {", sb_cstr(&sb));
+    sb_free(&sb);
     for (size_t i = 0; i < rows.len; i++) {
         const char *k = tcell(mem, rows.data[i], "kind");
         if (!strcmp(k, "base") || !strcmp(k, "vbase") || !strcmp(k, "ivbase"))
-            printf("    // %s %s at %s%s\n", k, tcell(mem, rows.data[i], "name"), tcell(mem, rows.data[i], "offset"),
-                   !strcmp(k, "base") ? "" : " (vbptr offset; virtual base index in vtoff)");
+            put_line(w, "%*s    // %s %s at %s%s", in, "", k, tcell(mem, rows.data[i], "name"),
+                     tcell(mem, rows.data[i], "offset"),
+                     !strcmp(k, "base") ? "" : " (vbptr offset; virtual base index in vtoff)");
     }
     const char *access = strcmp(kind, "class") == 0 ? "private" : "public";
     for (size_t i = 0; i < rows.len; i++) {
@@ -430,38 +464,50 @@ static void print_udt(Tables *ts, u32 r) {
         const char *mk = tcell(mem, k, "kind"), *attr = tcell(mem, k, "attr"), *decl = tcell(mem, k, "decl");
         if (!strcmp(mk, "base") || !strcmp(mk, "vbase") || !strcmp(mk, "ivbase")) continue;
         if (is_enum) {
-            printf("    %s,\n", decl);
+            put_line(w, "%*s    %s,", in, "", decl);
             continue;
         }
+        if (opt && opt->no_compgen && strstr(attr, "compgen") && (!strcmp(mk, "method") || !strcmp(mk, "onemethod")))
+            continue;
         const char *acc = str_prefix(attr, "private") ? "private" : str_prefix(attr, "protected") ? "protected"
                           : str_prefix(attr, "public")  ? "public"
                                                          : NULL;
         if (acc && strcmp(acc, access) != 0) {
-            printf("%s:\n", acc);
+            put_line(w, "%*s%s:", in, "", acc);
             access = acc;
         }
+        bool hooked = !strcmp(mk, "method") || !strcmp(mk, "onemethod") || !strcmp(mk, "nested");
+        if (hooked && opt && opt->hook && opt->hook(opt->ctx, w, k, depth + 1)) continue;
         if (!strcmp(mk, "member")) {
             u64 off = num(tcell(mem, k, "offset"));
             if (*tcell(mem, k, "bitpos"))
-                printf("    /* 0x%04llX:%s */ %s;\n", (unsigned long long)off, tcell(mem, k, "bitpos"), decl);
-            else printf("    /* 0x%04llX */ %s;\n", (unsigned long long)off, decl);
+                put_line(w, "%*s    /* 0x%04llX:%s */ %s;", in, "", (unsigned long long)off, tcell(mem, k, "bitpos"),
+                         decl);
+            else put_line(w, "%*s    /* 0x%04llX */ %s;", in, "", (unsigned long long)off, decl);
         } else if (!strcmp(mk, "vfptr")) {
-            printf("    /* 0x%04llX */ // vfptr (%s)\n", (unsigned long long)num(tcell(mem, k, "offset")),
-                   tcell(mem, k, "type_name"));
+            put_line(w, "%*s    /* 0x%04llX */ // vfptr (%s)", in, "", (unsigned long long)num(tcell(mem, k, "offset")),
+                     tcell(mem, k, "type_name"));
         } else if (!strcmp(mk, "method") || !strcmp(mk, "onemethod")) {
             const char *vtoff = tcell(mem, k, "vtoff");
-            if (*vtoff) printf("    %s; // vtable +0x%02llX\n", decl, (unsigned long long)num(vtoff));
-            else printf("    %s;%s%s\n", decl, strstr(attr, "compgen") ? " // compiler-generated" : "",
-                        strstr(attr, "pseudo") ? " // pseudo" : "");
+            if (*vtoff) put_line(w, "%*s    %s; // vtable +0x%02llX", in, "", decl, (unsigned long long)num(vtoff));
+            else put_line(w, "%*s    %s;%s%s", in, "", decl, strstr(attr, "compgen") ? " // compiler-generated" : "",
+                          strstr(attr, "pseudo") ? " // pseudo" : "");
         } else if (!strcmp(mk, "nested")) {
             const char *nt = tcell(mem, k, "type_hex");
-            printf("    %s; // %s\n", decl, nt);
+            put_line(w, "%*s    %s; // %s", in, "", decl, nt);
         } else {
-            printf("    %s;\n", decl);
+            put_line(w, "%*s    %s;", in, "", decl);
         }
     }
-    printf("};\n");
+    put_line(w, "%*s};", in, "");
     vec_free(&rows);
+}
+
+static void print_udt(Tables *ts, u32 r) {
+    Writer w = {{0}, 1};
+    udt_write(ts, r, &w, 0, NULL);
+    fwrite(w.out.data ? w.out.data : "", 1, w.out.len, stdout);
+    sb_free(&w.out);
 }
 
 int cmd_type(Tables *ts, const char *arg) {

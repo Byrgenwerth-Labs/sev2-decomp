@@ -1,5 +1,5 @@
 /* pdbx: the target's PDB read into memory (pdb.c, tpi.c), written as the tables of docs/pdb-tables.md
- * (extract.c), and the lookup commands that read the tables back (query.c, skeleton.c).
+ * (extract.c), and the lookup commands that read the tables back (query.c, skeleton.c, header.c).
  *
  * Everything read from the PDB is bounds-checked: a malformed record fails the extraction with the stream and the
  * offset ("stream 15 (module 12 Asura_Volume.obj): offset 0x1A4: S_GPROC32 truncated"), never a crash. */
@@ -426,6 +426,7 @@ int cmd_module(Tables *ts, const char *arg);
 int cmd_type(Tables *ts, const char *arg);
 int cmd_find(Tables *ts, const char *arg);
 int cmd_skeleton(Tables *ts, const char *arg);
+int cmd_header(Tables *ts, const char *arg, bool list); /* list: arg is an optional pattern */
 /* pick (pick.c) and xref (xrefcmd.c) take their own options: argv[0] is the first argument after the command. */
 int cmd_pick(Tables *ts, int argc, char **argv);
 int cmd_xref(Tables *ts, int argc, char **argv);
@@ -442,3 +443,40 @@ void module_globals(Tables *ts, const char *mod, U32Vec *rows);
 /* The module's functions (no thunks) in source-line order: its own source first, then other files, then those
  * without line entries. */
 void module_functions_by_line(Tables *ts, u32 mod_row, U32Vec *rows);
+
+/* ---- drafts (skeleton.c, header.c): text written line by line, functions on their original lines -------------- */
+typedef struct {
+    StrBuf out;
+    u32 line; /* the number of the next line written (1-based) */
+} Writer;
+
+void put_line(Writer *w, const char *fmt, ...);
+void pad_to(Writer *w, u32 line); /* blank lines until `line` is the next one */
+/* The function of functions.tsv row fr as a definition's first line, with the parameter names of its frame records;
+ * in_class: the last name component (a constructor's without template arguments), for a body inside its class. */
+char *draft_signature(Tables *ts, u32 fr, bool c_lang, bool in_class);
+/* Its body: the opening brace on the next line, the locals in their blocks, `// +0x0010` markers on the lines that
+ * have code, the closing brace on its last line (or later, with a note, when the text has passed it). */
+void draft_body(Tables *ts, Writer *w, u32 fr);
+/* A draft of one header (header.c, docs/pdbx.md "header"): file is a path as files.tsv has it. */
+void header_draft(Tables *ts, const char *file, StrBuf *out);
+/* The project headers with their counts, most procedures first; pattern NULL: all. */
+void header_list(Tables *ts, const char *pattern, StrBuf *out);
+
+/* ---- types (query.c) --------------------------------------------------------------------------------------------- */
+/* Called for each method and nested type of a class being written; true when it wrote the entry itself. */
+typedef bool (*UdtHook)(void *ctx, Writer *w, u32 member_row, int depth);
+typedef struct {
+    UdtHook hook;
+    void *ctx;
+    bool declaration_order; /* the overloads of a method in declaration order: the reverse of the PDB's method list */
+    bool short_name;        /* a nested type's own name ("enum STATE {"; "enum {" for <unnamed-tag>) */
+    bool no_compgen;        /* without the compiler-generated methods (copy constructors, __vecDelDtor) */
+} UdtOptions;
+bool is_udt_kind(const char *kind);
+i64 type_row(const Tsv *types, const char *ti_hex); /* the types.tsv row of a type index, or -1 */
+/* The members.tsv rows of a class's field list, in the PDB's order or with overloads in declaration order. */
+void udt_rows(Tables *ts, u32 row, bool declaration_order, U32Vec *rows);
+/* A class, struct, union or enum (types.tsv row) as `pdbx.exe type` prints it, indented by depth levels; opt NULL:
+ * as the PDB has it, no hook. */
+void udt_write(Tables *ts, u32 row, Writer *w, int depth, const UdtOptions *opt);

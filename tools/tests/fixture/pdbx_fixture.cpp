@@ -1,8 +1,8 @@
-/* The pdbx test fixture (tests/CMakeLists.txt): C++ compiled at -Od with /Zi, without headers or a CRT, and linked
- * incrementally into an image that is never run. It gives the extractor and the type printer classes with a base,
- * virtual functions, bit fields, arrays, function and member function pointers, an enum, a static member, the
- * primitive types, nested blocks, a function-local static and the __stdcall, __fastcall and __thiscall
- * conventions. */
+/* The pdbx test fixture (tests/CMakeLists.txt): C++ compiled at -Od with /Zi, without a CRT, and linked incrementally
+ * into an image that is never run. It gives the extractor and the type printer classes with a base, virtual
+ * functions, bit fields, arrays, function and member function pointers, an enum, a static member, the primitive
+ * types, nested blocks, a function-local static and the __stdcall, __fastcall and __thiscall conventions; its header
+ * (included last, so that the lines above stay put), inline functions and templates. */
 extern "C" int _fltused = 0;
 
 typedef long HRESULT;
@@ -87,4 +87,18 @@ extern "C" int fixture_entry(void)
     static int s_iCalls = 0;
     s_iCalls++;
     return xShape.Get() + StdcallHelper("x", COLOUR_RED) + FastHelper(1, 2) + Shape::s_iCount;
+}
+
+#include "pdbx_fixture.h"
+
+extern "C" int fixture_header_user(void)
+{
+    Counter xCounter;
+    xCounter.Add(2);
+    Box<int> xInts;
+    xInts.m_x = 1;
+    Box<char> xChars;
+    xChars.m_x = 'a';
+    float fTwice = Twice(1.5f);
+    return xCounter.Get() + xInts.Value() + xChars.Value() + Twice(3) + (fTwice > 2.0f);
 }

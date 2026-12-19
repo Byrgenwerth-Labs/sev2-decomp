@@ -44,7 +44,7 @@ if(FIXTURE_DIR)
                 /Fo${FX}/pdbx_fixture.obj ${FX_SRC}/pdbx_fixture.cpp
         COMMAND ${SEV2_X86_BIN}/link.exe /nologo /machine:x86 /nodefaultlib /entry:fixture_entry /subsystem:console
                 /debug /incremental /pdb:${FX}/pdbx_fixture.pdb /out:${FX}/pdbx_fixture.exe ${FX}/pdbx_fixture.obj
-        DEPENDS ${FX_SRC}/pdbx_fixture.cpp
+        DEPENDS ${FX_SRC}/pdbx_fixture.cpp ${FX_SRC}/pdbx_fixture.h
         COMMENT "x86 pdbx fixture" VERBATIM)
     add_custom_target(pdbx_fixture ALL DEPENDS ${FX}/pdbx_fixture.exe)
 endif()
