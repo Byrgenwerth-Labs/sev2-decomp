@@ -283,6 +283,21 @@ static int test_fixture(const char *dir, const char *out) {
     CHECK_STR(cell(g, row(g, "name", "s_iCalls"), "func_va"), cell(f, row(f, "name", "fixture_entry"), "va"));
     CHECK_STR(cell(&t[T_TYPES], row(&t[T_TYPES], "name", "Shape"), "kind"), "class");
 
+    /* files: the source with its checksum and line entries; every module's files in order, every row complete */
+    const Tsv *fl = &t[T_FILES];
+    i64 src = -1;
+    for (size_t r = 0; r < fl->nrows; r++)
+        if (str_isuffix(cell(fl, (i64)r, "file"), "pdbx_fixture.cpp")) src = (i64)r;
+    REQUIRE(src >= 0);
+    CHECK(!strcmp(cell(fl, src, "checksum_kind"), "md5") || !strcmp(cell(fl, src, "checksum_kind"), "sha1") ||
+          !strcmp(cell(fl, src, "checksum_kind"), "sha256"));
+    CHECK(*cell(fl, src, "checksum_hex") != 0);
+    CHECK(strtoul(cell(fl, src, "lines"), NULL, 10) > 0);
+    CHECK(*cell(fl, src, "object") != 0);
+    u64 total = 0;
+    for (size_t r = 0; r < t[T_MODULES].nrows; r++) total += strtoull(cell(&t[T_MODULES], (i64)r, "nfiles"), NULL, 10);
+    CHECK_U64(fl->nrows, total);
+
     for (int i = 0; i < T_COUNT; i++) tsv_free(&t[i]);
     free(pdb), free(exe);
     return 0;

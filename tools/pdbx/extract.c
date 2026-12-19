@@ -12,7 +12,7 @@
 #include "sev2/pe.h"
 
 const char *const PDBX_TABLES[] = {"modules", "functions", "publics", "globals", "contribs", "thunks",
-                                   "locals",  "lines",     "types",   "members", "vtables",  "sections", NULL};
+                                   "locals",  "lines",     "types",   "members", "vtables",  "sections", "files", NULL};
 
 typedef struct {
     const char *mangled;
@@ -41,6 +41,7 @@ typedef struct {
     u64 nvtables, nvslots, orphan_lines, dup_lines, nparams, nparam_procs;
     u64 complete_udts, complete_enums;
     u64 contrib_mismatch, size_differs, jump_tables, multi_defs;
+    u64 files_checksummed, files_modules_differ, files_chk_extra, files_chk_extra_mods, files_case_differs;
 } Ctx;
 
 /* ---- helpers ---------------------------------------------------------------------------------------------------- */
@@ -1002,6 +1003,91 @@ static bool write_vtables(Ctx *c) {
     return save(c, T_VTABLES, &w, rows);
 }
 
+static const char *chk_kind_name(u8 kind) {
+    static const char *const NAMES[] = {"none", "md5", "sha1", "sha256"};
+    return kind < COUNTOF(NAMES) ? NAMES[kind] : NULL;
+}
+
+/* The key of a module's file in a map: the module, then the name in lower case (the compiler's paths differ in case
+ * between the file info substream and the line records). */
+static void file_key(char *buf, size_t n, u32 mod, const char *name) {
+    snprintf(buf, n, "%u|%s", mod, name);
+    str_lower(buf);
+}
+
+/* One row per file of each module, in the file info substream's order, with the checksum its DEBUG_S_FILECHKSMS gives
+ * and the number of its C13 line entries. The checksum entries naming a file the substream lacks are counted only. */
+static bool write_files(Ctx *c) {
+    static const char *const COLS[] = {"mod", "object", "index", "file", "checksum_kind", "checksum_hex", "lines"};
+    Pdb *p = c->p;
+    StrMap nlines = {0};
+    char key[2048];
+    for (size_t i = 0; i < p->lines.len; i++) {
+        file_key(key, sizeof key, p->lines.data[i].mod, p->lines.data[i].file);
+        (*smap_put(&nlines, key, NULL))++;
+    }
+    TsvWriter w;
+    tsv_begin(&w, COLS, COUNTOF(COLS));
+    size_t fi = 0, ci = 0, rows = 0;
+    for (u32 m = 0; m < p->modules.len; m++) {
+        size_t f0 = fi, c0 = ci;
+        while (fi < p->files.len && p->files.data[fi].mod == m) fi++;
+        while (ci < p->chks.len && p->chks.data[ci].mod == m) ci++;
+        StrMap chk_of = {0}, in_list = {0};
+        for (size_t k = c0; k < ci; k++) {
+            file_key(key, sizeof key, m, p->chks.data[k].name);
+            bool fresh;
+            u64 *slot = smap_put(&chk_of, key, &fresh);
+            if (fresh) *slot = k + 1;
+        }
+        bool same = fi - f0 == ci - c0;
+        for (size_t k = f0; k < fi; k++) {
+            const PdbFile *f = &p->files.data[k];
+            file_key(key, sizeof key, m, f->name);
+            smap_set(&in_list, key, 1);
+            const u64 *hit = smap_get(&chk_of, key);
+            const PdbChk *chk = hit ? &p->chks.data[*hit - 1] : NULL;
+            if (same) {
+                char key2[2048];
+                file_key(key2, sizeof key2, m, p->chks.data[c0 + (k - f0)].name);
+                same = !strcmp(key, key2);
+            }
+            tsv_u64(&w, m);
+            tsv_str(&w, p->modules.data[m].object);
+            tsv_u64(&w, k - f0);
+            tsv_str(&w, f->name);
+            if (chk) {
+                const char *kn = chk_kind_name(chk->kind);
+                if (kn) tsv_str(&w, kn);
+                else tsv_u64(&w, chk->kind);
+                char hex[2 * 255 + 1];
+                hex_encode(chk->sum, chk->size, hex);
+                tsv_str(&w, hex);
+                c->files_checksummed++;
+                c->files_case_differs += strcmp(f->name, chk->name) != 0;
+            } else {
+                tsv_str(&w, NULL), tsv_str(&w, NULL);
+            }
+            const u64 *n = smap_get(&nlines, key);
+            tsv_u64(&w, n ? *n : 0);
+            tsv_end_row(&w);
+            rows++;
+        }
+        u64 extra = 0;
+        for (size_t k = c0; k < ci; k++) {
+            file_key(key, sizeof key, m, p->chks.data[k].name);
+            extra += !smap_get(&in_list, key);
+        }
+        c->files_chk_extra += extra;
+        c->files_chk_extra_mods += extra != 0;
+        c->files_modules_differ += !same;
+        smap_free(&chk_of);
+        smap_free(&in_list);
+    }
+    smap_free(&nlines);
+    return save(c, T_FILES, &w, rows);
+}
+
 /* ---- driver ----------------------------------------------------------------------------------------------------- */
 
 bool pdbx_tables_fresh(const char *out_dir, const char *const *inputs, size_t ninputs) {
@@ -1077,6 +1163,13 @@ static void report(FILE *out, const Ctx *c, u64 ms) {
     fprintf(out, "vtables    %8llu  (%llu vtables)\n", (unsigned long long)c->rows[T_VTABLES],
            (unsigned long long)c->nvtables);
     fprintf(out, "sections   %8llu\n", (unsigned long long)c->rows[T_SECTIONS]);
+    fprintf(out,
+            "files      %8llu  (%llu with a checksum; %llu modules whose checksum list differs from the file list in "
+            "names or order, %llu checksum entries in %llu modules name a file the file list lacks; %llu names differ "
+            "in case)\n",
+            (unsigned long long)c->rows[T_FILES], (unsigned long long)c->files_checksummed,
+            (unsigned long long)c->files_modules_differ, (unsigned long long)c->files_chk_extra,
+            (unsigned long long)c->files_chk_extra_mods, (unsigned long long)c->files_case_differs);
     print_unread(out, "records not read inside procedures", &p->unread_in_proc);
     print_unread(out, "records not read at module scope", &p->unread_at_module);
     fprintf(out, "%.1f s\n", (double)ms / 1000.0);
@@ -1098,7 +1191,7 @@ bool pdbx_extract(const char *pdb_path, const char *exe_path, const char *out_di
         build_indexes(&c);
         ok = write_sections(&c) && write_modules(&c) && write_functions(&c) && write_publics(&c) &&
              write_globals(&c) && write_contribs(&c) && write_thunks(&c) && write_locals(&c) && write_lines(&c) &&
-             write_types(&c) && write_members(&c) && write_vtables(&c);
+             write_types(&c) && write_members(&c) && write_vtables(&c) && write_files(&c);
     }
     if (ok && show) report(show, &c, GetTickCount64() - t0);
     free(c.pi);

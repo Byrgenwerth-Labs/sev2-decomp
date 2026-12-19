@@ -57,7 +57,9 @@ The object, source, cwd, compiler, versions and the full command line, then the 
 size, contribution size, first line, kind, name), the same in source-line order grouped by file (the module's
 source first, then the headers whose inline functions it compiled, then those without line entries), its globals
 (its own data records and those of the global stream that lie in its contributions) and its section contributions
-with their CRCs.
+with their CRCs, then the files the object read (`files.tsv`): index, number of line entries, checksum (kind and the
+first 8 hex digits) and path, headers and the `.pch` included, `>` marking the module's source and `*` the files
+the repository already has under `src/` (the path map `config/paths.tsv`; without a path map no file is marked).
 
 ### type
 

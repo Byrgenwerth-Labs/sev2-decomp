@@ -29,7 +29,7 @@ the end of a table, never renamed or moved, and this file is updated in the same
 | `nprocs` | number of S_GPROC32/S_LPROC32 records in the module stream |
 | `stream` | the module's symbol stream (empty: none) |
 | `sym_bytes`, `c11_bytes`, `c13_bytes` | the module info's byte sizes of the symbols, C11 lines (always 0 here) and C13 lines |
-| `nfiles` | the module's source file count from the DBI file info substream |
+| `nfiles` | the module's file count from the DBI file info substream (its rows in `files.tsv`) |
 | `compiler_string` | the version string of S_COMPILE3/S_COMPILE2 (`Microsoft (R) Optimizing Compiler`) |
 
 `language` is `c`, `c++`, `masm`, `cvtres` or `link` (the CV_CFL_LANG name; a number when unknown); `machine` is
@@ -196,3 +196,21 @@ from the undecorated name. The vtables of classes local to a function hold their
 The image's section headers as the PDB records them (the DBI debug header's section header stream): `index`
 (1-based), `name`, `va`, `vsize`, `characteristics_hex`. Here: `.textbss` (the incremental link's padding, no file
 bytes), `.text`, `.rdata`, `.data`, `.idata`, `.rsrc`, `.reloc`.
+
+## files.tsv: the files each module read
+
+One row per entry of the DBI file info substream (`modStart`, `modFileCount`, then the name offsets into the name
+buffer; a module's entries are found by summing the counts before it, `modStart` overflows 16 bits): `mod`,
+`object`, `index` (0-based position in the module's list, the substream's order), `file` (the name as the
+substream stores it), `checksum_kind` (`none`, `md5`, `sha1`, `sha256`, else the number; empty when the module's
+DEBUG_S_FILECHKSMS has no entry for the file), `checksum_hex` (lower case; empty for kind `none`), `lines` (the
+module's C13 line entries in this file; names compared case-insensitively). The list is every file the compile
+read: the source, every header it included (the precompiled header among them) and the `.pch`. The module's `nfiles` is its
+row count.
+
+The checksum comes from the module's own DEBUG_S_FILECHKSMS entry of the same name (entries: `/names` offset,
+checksum size, kind, checksum bytes, padded to 4). A FILECHKSMS entry naming a file the substream lacks would be
+counted in extract's summary and not written. Here: 130,789 rows over 1,409 modules (3,122 distinct files); every
+row has a checksum entry, 129,429 `md5` and 1,360 `none` (the `.pch` of each module compiled with the precompiled
+header); in every module the two lists agree in names, order and case (names are lower case in both), so the
+FILECHKSMS entries are exactly the rows; 7,120 rows have line entries, 396,449 in all, every entry of `lines.tsv`.

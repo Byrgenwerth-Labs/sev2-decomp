@@ -294,6 +294,21 @@ typedef struct {
     u8 kind; /* 0 incremental, 1 branch island */
 } PdbThunk;
 
+/* A file the module read, from the DBI file info substream (PdbFile, in the substream's order) or a DEBUG_S_FILECHKSMS
+ * entry of the module (PdbChk, in the subsection's order). */
+typedef struct {
+    u32 mod;
+    const char *name;
+} PdbFile;
+
+typedef struct {
+    u32 mod;
+    const char *name;
+    u8 kind; /* CV_FILE_CHECKSUM_TYPE: 0 none, 1 MD5, 2 SHA1, 3 SHA256 */
+    u8 size;
+    const u8 *sum; /* size bytes, in the arena */
+} PdbChk;
+
 typedef VEC(PdbModule) PdbModuleVec;
 typedef VEC(PdbContrib) PdbContribVec;
 typedef VEC(PdbPublic) PdbPublicVec;
@@ -302,6 +317,8 @@ typedef VEC(PdbProc) PdbProcVec;
 typedef VEC(PdbLocal) PdbLocalVec;
 typedef VEC(PdbLine) PdbLineVec;
 typedef VEC(PdbThunk) PdbThunkVec;
+typedef VEC(PdbFile) PdbFileVec;
+typedef VEC(PdbChk) PdbChkVec;
 
 typedef struct {
     u32 type;
@@ -328,6 +345,8 @@ typedef struct {
     PdbLocalVec locals;
     PdbLineVec lines; /* sorted by address after pdb_load */
     PdbThunkVec thunks;
+    PdbFileVec files; /* file info substream: every module's files, module by module */
+    PdbChkVec chks;   /* every module's DEBUG_S_FILECHKSMS entries, module by module */
     Tpi tpi;
     u8 *names; /* the /names stream */
     u32 names_size;
@@ -375,6 +394,7 @@ enum {
     T_MEMBERS,
     T_VTABLES,
     T_SECTIONS,
+    T_FILES,
     T_COUNT
 };
 

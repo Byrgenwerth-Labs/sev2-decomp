@@ -4,7 +4,9 @@
 #include <string.h>
 
 #include "pdbx.h"
+#include "sev2/config.h"
 #include "sev2/fs.h"
+#include "sev2/pathmap.h"
 
 /* ---- tables ----------------------------------------------------------------------------------------------------- */
 
@@ -266,6 +268,31 @@ void module_globals(Tables *ts, const char *mod, U32Vec *rows) {
     }
 }
 
+/* The files the module read, one line each: '>' marks the module's source, '*' a file this repository already has
+ * under src/ (the original prefix mapped by config/paths.tsv; without the map no file is marked). */
+static void module_files(Tables *ts, const char *mod, const char *source, U32Vec *rows) {
+    const Tsv *t = tables_get(ts, T_FILES);
+    PathMap map = {0};
+    bool mapped = pathmap_load_default(&map);
+    char *src = mapped ? sev2_path("src\\") : NULL;
+    rows->len = 0;
+    rows_where(t, tcol(t, "mod"), mod, rows);
+    printf("files read (%zu): index, line entries, checksum, path; > the module's source, * in src/:\n", rows->len);
+    for (size_t i = 0; i < rows->len; i++) {
+        u32 k = rows->data[i];
+        const char *file = tcell(t, k, "file"), *kind = tcell(t, k, "checksum_kind"), *hex = tcell(t, k, "checksum_hex");
+        char sum[32];
+        snprintf(sum, sizeof sum, "%s%s%.8s", kind, *hex ? ":" : "", hex);
+        char *local = mapped ? pathmap_apply(&map, file) : NULL;
+        bool have = local && src && str_iprefix(local, src) && fs_is_file(local);
+        free(local);
+        printf("  %c%c %3s %5s  %-12s %s\n", str_ieq(file, source) ? '>' : ' ', have ? '*' : ' ',
+               tcell(t, k, "index"), tcell(t, k, "lines"), sum, file);
+    }
+    free(src);
+    if (mapped) pathmap_free(&map);
+}
+
 static void module_card(Tables *ts, u32 r) {
     const Tsv *m = tables_get(ts, T_MODULES), *f = tables_get(ts, T_FUNCTIONS), *g = tables_get(ts, T_GLOBALS);
     const Tsv *c = tables_get(ts, T_CONTRIBS);
@@ -321,6 +348,7 @@ static void module_card(Tables *ts, u32 r) {
                tcell(c, k, "offset_hex"), tcell(c, k, "characteristics_hex"), tcell(c, k, "data_crc_hex"),
                tcell(c, k, "reloc_crc_hex"));
     }
+    module_files(ts, mod, source, &rows);
     vec_free(&rows);
 }
 

@@ -200,13 +200,35 @@ static bool read_fileinfo(Pdb *p, const u8 *d, u32 size, u32 base) {
     Rd r = rd_make(d, size);
     u32 nmods = rd_u16(&r);
     rd_u16(&r);
-    rd_skip(&r, 2 * nmods); /* the module start indices */
+    rd_skip(&r, 2 * nmods); /* the module start indices: they overflow u16, so the starts are summed instead */
+    u32 *counts = xcalloc(nmods ? nmods : 1, sizeof *counts);
+    u64 total = 0;
     for (u32 i = 0; i < nmods && !r.bad; i++) {
         u16 n = rd_u16(&r);
+        counts[i] = n;
+        total += n;
         if (i < p->modules.len) p->modules.data[i].nfiles = n;
     }
-    if (r.bad) return err_set("%s: stream 3 (DBI): offset 0x%X: file info truncated", p->msf.path, base);
-    return true;
+    bool ok = true;
+    if (r.bad || total > (size - r.pos) / 4)
+        ok = err_set("%s: stream 3 (DBI): offset 0x%X: file info truncated", p->msf.path, base);
+    /* the name offsets, then the buffer of NUL-terminated names they point into */
+    u32 buf_at = r.pos + (u32)total * 4;
+    for (u32 i = 0, k = 0; ok && i < nmods; i++) {
+        for (u32 j = 0; j < counts[i]; j++, k++) {
+            u32 off = le32(d + r.pos + 4 * k);
+            if (off >= size - buf_at || !memchr(d + buf_at + off, 0, size - buf_at - off)) {
+                ok = err_set("%s: stream 3 (DBI): offset 0x%X: file name 0x%X of module %u is not in the file info",
+                             p->msf.path, base + r.pos + 4 * k, off, i);
+                break;
+            }
+            PdbFile *f = vec_push_zero(&p->files);
+            f->mod = i;
+            f->name = text_utf8(&p->arena, arena_strdup(&p->arena, (const char *)d + buf_at + off));
+        }
+    }
+    free(counts);
+    return ok;
 }
 
 /* ---- /names ----------------------------------------------------------------------------------------------------- */
@@ -700,6 +722,19 @@ static bool walk_lines(Walk *w, const u8 *c13, u32 size, u32 base) {
                     for (u32 q = 0; chk_size >= 6 && q <= chk_size - 6;) {
                         const char *name = names_at(p, le32(chk + q));
                         if (name) smap_set(&p->chk_files, name, 1);
+                        if (chk[q + 4] > chk_size - q - 6)
+                            return err_set("%s: offset 0x%X: DEBUG_S_FILECHKSMS entry truncated", w->what,
+                                           sub_at + q);
+                        if (name) {
+                            PdbChk *k = vec_push_zero(&p->chks);
+                            k->mod = (u32)w->m->index;
+                            k->name = name;
+                            k->kind = chk[q + 5];
+                            k->size = chk[q + 4];
+                            u8 *sum = arena_alloc(&p->arena, k->size ? k->size : 1);
+                            memcpy(sum, chk + q + 6, k->size);
+                            k->sum = sum;
+                        }
                         q = (q + 6 + chk[q + 4] + 3) & ~3u;
                     }
                 }
@@ -866,6 +901,8 @@ void pdb_free(Pdb *p) {
     vec_free(&p->locals);
     vec_free(&p->lines);
     vec_free(&p->thunks);
+    vec_free(&p->files);
+    vec_free(&p->chks);
     tpi_free(&p->tpi);
     free(p->names);
     free(p->symrec);
