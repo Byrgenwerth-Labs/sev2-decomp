@@ -110,11 +110,17 @@ final XOR:
 
 - `data_crc_hex`: over the object section's raw data, the relocated fields holding the object's addends. It equals
   the checksum cl writes in a COMDAT's section-definition record.
-- `reloc_crc_hex`: over the name of the section's COMDAT symbol (no NUL), then for each relocation in reverse order
-  its target symbol's name (no NUL), its offset (4 bytes, little-endian) and its type (2 bytes). A section without
-  relocations has the CRC of its name alone. The model holds for 40,193 of the 43,343 procedures whose relocations
-  all name publics; how a relocation to a static symbol (`$LN` labels, `$SG` strings) enters it is not known
-  (docs/match.md lists what was tried).
+- `reloc_crc_hex`: the CRC that cl -ZI computes and stores in the second aux record of the section's symbol
+  (`dumpbin -symbols` of a recent toolset prints it as "Relocation CRC"). Over a code COMDAT's symbol name (no NUL;
+  no name for a data COMDAT, an associative one or a section that is not a COMDAT), then the relocations in runs
+  of 10, 20, 40, 80, ... in table order, each run from its last relocation to its first: the target symbol's name,
+  its offset (4 bytes, little-endian) and its type (2 bytes). A name of up to 8 characters (`$LN5`, `__chkstk`,
+  `_s_a`) enters as its 8-byte field of the symbol record, padded with NULs; a longer one as the string without
+  its NUL. Static and external symbols are alike. Rebuilt from the target, it holds for every one of the 43,311
+  procedures of the game's modules whose relocations all name publics (16 of them through the old names that
+  oldnames.lib aliases: `__imp__stricmp` for `__imp___stricmp`), and for the 3,697 data COMDATs with relocations;
+  the 23,984 data COMDATs without relocations have 0. The 32 misses are procedures of the CRT's objects, built
+  without -ZI (docs/match.md).
 
 Rows are in the substream's order (by section and offset).
 

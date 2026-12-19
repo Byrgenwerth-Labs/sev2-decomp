@@ -178,23 +178,41 @@ reflected polynomial 0xEDB88320, initial value 0, no final XOR** (`crc32_setup(&
 - **`data_crc`**: over the object section's raw data, relocated fields as the object stores them (their addends).
   It equals the checksum cl writes in the COMDAT's section-definition record. Equal data CRCs prove the object
   section identical to the original object's, addends included.
-- **`reloc_crc`**: over the name of the section's COMDAT symbol (no terminating NUL), then for each relocation
-  **in reverse order**: the target symbol's name (no NUL), the offset (4 bytes, little-endian), the type
-  (2 bytes). A section without relocations has the CRC of its name alone. Checked over the target's own data: the
-  model holds for 40,193 of the 43,343 procedures whose relocations all name publics.
+- **`reloc_crc`**: computed by the compiler, not the linker. cl -ZI stores it in a second aux record of each
+  section's symbol (its first 4 bytes; VS 2026's `dumpbin -symbols` prints it as "Relocation CRC"), and the linker
+  copies it. It runs over:
+  1. the section's COMDAT symbol name (no terminating NUL) for a **code** COMDAT; nothing for a data COMDAT, an
+     associative one (the `.rtc` sections, `.debug$S`) or a section that is not a COMDAT;
+  2. the relocations in **runs of 10, 20, 40, 80, ...** in the order of the relocation table (cl's fixup list grows
+     by chunks of doubling size), the runs in order and each run **from its last relocation to its first** (so a
+     section of up to 10 relocations is in plain reverse order): the target symbol's name, the offset (4 bytes,
+     little-endian), the type (2 bytes);
+  3. a name of **up to 8 characters** as the symbol record's 8-byte name field, padded with NULs (`$LN5`,
+     `__chkstk`, `_s_a`, `_puts2`); a longer one as the string-table string without its NUL. Static and external
+     symbols are alike: the `$LN` labels of the RTC descriptors and jump tables, function-local and file statics.
 
-An **associative COMDAT** (the `.rtc` sections, which follow their parent function) has no name of its own in the CRC:
-the CRC starts with the first relocation's symbol name (the `.rtc` contributions of modules 683 and 976 agree; the
-`__RTC_InitBase.rtc$IMZ` symbol that follows the section symbol is not used). VS 2026's `dumpbin -symbols` prints a
-section's "Relocation CRC" by the same rule.
+  A section without relocations has the CRC of its name alone (0 for a data section).
 
-How a relocation to a **static** symbol (the `$LN` labels of the RTC descriptors, `$SG` strings) enters
-`reloc_crc` is not known: its name, an empty name, the section's name, the COMDAT's name, `$LN<n>@<function>`
-forms, the symbol's value or section number in place of or beside the offset, statics first or last, and label
-numbers shifted by -6..20000 were all tried on a matching function (`__Asura_OutputToDebugger`) without a hit.
-`match.exe` therefore checks `reloc_crc` only for sections whose relocations all name external symbols (string
-literals excluded: a `__FILE__` path changes the literal's name); `data_crc` is checked for every byte-equal
-function. `--diff` prints both CRCs, ours and the target's.
+Evidence: the model gives the stored CRC of every section (502: code, data, `.rtc`, `.debug$S`) of a set of VC9
+objects compiled for the purpose (locals with RTC descriptors, `/GS` cookies, `__chkstk`, switch jump tables, local
+and file statics, C and C++, imports, data COMDATs, 1 to 125 relocations). Rebuilt from the target (relocations from
+the base relocations and the calls through the thunks, names from the publics), it gives the PDB's CRC for every one
+of the 43,311 procedures of the game's modules whose relocations all name publics, 3,014 of them with more than 10
+relocations; 16 of them name the old names that oldnames.lib aliases (`__imp__stricmp`, where the PDB's public is
+`__imp___stricmp`). The 32 misses are procedures of the CRT's objects, built without -ZI and so without a stored CRC.
+It also gives the PDB's CRC for the 3,697 data COMDATs whose relocations all name publics (no name first), and 0 for
+the 23,984 data COMDATs without relocations; with `$LN` labels numbered upward from a guessed base in descending
+address order, for 177 of the 210 procedures with labels. Of our compiles, `__Asura_OutputToDebugger` (13
+relocations, `$LN` labels) and `Asura_Windows::SetWindowTitle` (12, a `__LINE__Var`, a `__FILE__` literal and a
+local static) give the PDB's CRC.
+
+`match.exe` checks `reloc_crc` of a byte-equal section that is the whole contribution when the object stores cl's
+CRC of it and the model gives that value from our names (`contrib_reloc_crc_comparable`; else the check is skipped,
+and `--diff` says so). It then computes the CRC with the names the original object had where ours differ honestly:
+a `__LINE__Var`'s path hash (above), and a string literal holding a path, whose name encodes its content: the
+target's public at the field's referent. A `$SG` string's number counts across the unit, so a `$SG` name can differ
+for a function whose bytes are exact (-ZI pools strings as `??_C@` literals: none was seen). `data_crc` is checked
+for every byte-equal function. `--diff` prints both CRCs, ours (with the original's names) and the target's.
 
 ## Annotations
 
