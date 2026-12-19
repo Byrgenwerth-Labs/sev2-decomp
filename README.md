@@ -18,8 +18,9 @@ command line and source lines. The executable and the PDB come from the archive
 
 ## Status
 
-New. The tools (`contract.exe`, `pdbx.exe`, `match.exe`) are in place and the first object is being matched;
-`match.exe --all` prints the current state. The byte gate is planned.
+New. The tools (`contract.exe`, `pdbx.exe`, `match.exe`) are in place and two objects match in full
+(`Asura_PC_PIX1.obj`, `Asura_Message_TimelineTrigger_SetTriggerTime.obj`); `match.exe --all` prints the current
+state. The byte gate is planned.
 
 ## Prerequisites
 
