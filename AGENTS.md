@@ -135,14 +135,15 @@ PDB places in that module. One line per function:
 | `MATCH` | identical bytes and referents |
 | `MATCH?` | identical bytes, a relocation nobody resolved: name its target |
 | `REFERENT` | identical bytes, a call or an address of the wrong target: a defect |
+| `CRC` | identical bytes and referents, but the PDB's CRC of the original object's section differs: an addend or a relocation's symbol differs |
 | `DIFF` | the bytes differ |
 | `SIZE` | the sizes differ |
 | `MISSING` | the PDB places the function in this module and the unit does not compile it |
 | `EXTRA` | the unit compiles a function the PDB does not place in this module |
 
 A header's inline functions are compared in every unit that compiles them, and reported as shared where the PDB
-attributes the linker's copy to another module. The skills' `report`, `rules`, `permute` and `xref` verbs have no
-tool yet.
+attributes the linker's copy to another module (`SHARED` lines; [docs/match.md](docs/match.md)). The skills'
+`report`, `rules`, `permute` and `xref` verbs have no tool yet.
 
 ## Units
 

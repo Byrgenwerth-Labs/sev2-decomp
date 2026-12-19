@@ -105,8 +105,18 @@ turns `__LINE__` into a function-local static `__LINE__Var` (Edit and Continue):
 `va`, `rva`, `section`, `offset_hex`, `size`, `characteristics_hex`, `mod`, `data_crc_hex`, `reloc_crc_hex`,
 `isect_coff` (the object's section number: version 2 entries only, so empty here: this PDB's substream is version
 6.0, 0xF12EBA2D). The incremental linker keeps, per contribution, CRCs of the object section's raw data and of its
-relocations, copied as stored; `docs/pdb-tables.md` records the CRC variant once it is identified. Rows are in the
-substream's order (by section and offset).
+relocations, copied as stored. Both are CRC-32 with the reflected polynomial 0xEDB88320, initial value 0 and no
+final XOR:
+
+- `data_crc_hex`: over the object section's raw data, the relocated fields holding the object's addends. It equals
+  the checksum cl writes in a COMDAT's section-definition record.
+- `reloc_crc_hex`: over the name of the section's COMDAT symbol (no NUL), then for each relocation in reverse order
+  its target symbol's name (no NUL), its offset (4 bytes, little-endian) and its type (2 bytes). A section without
+  relocations has the CRC of its name alone. The model holds for 40,193 of the 43,343 procedures whose relocations
+  all name publics; how a relocation to a static symbol (`$LN` labels, `$SG` strings) enters it is not known
+  (docs/match.md lists what was tried).
+
+Rows are in the substream's order (by section and offset).
 
 ## thunks.tsv: S_TRAMPOLINE records (the incremental-link thunk table, ILT)
 

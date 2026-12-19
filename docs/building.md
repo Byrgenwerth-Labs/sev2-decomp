@@ -71,3 +71,6 @@ build\tools\contract.exe write    # rewrite config/target.json from the files of
 | `coff.h` | COFF object reader: sections with long names, relocations, symbols with decoded aux records |
 | `msf.h` | MSF 7.00 reader (streams into memory) and the PDB info stream (GUID, age, named streams) |
 | `disasm.h` | x86-32 disassembly over capstone, with displacement and immediate offsets |
+| `cmdline.h` | splitting a command line as the VC9 C runtime splits cl's arguments |
+| `pathmap.h` | the path rewrites of `config/paths.tsv` (original prefix to this machine's, and back) |
+| `pdbtab.h` | readers of the `build/pdb` tables (`modules`, `functions`, `publics`, `globals`, `contribs`, `thunks`) with lookups by address and name |
