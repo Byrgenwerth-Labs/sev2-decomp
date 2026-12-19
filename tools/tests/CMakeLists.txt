@@ -51,6 +51,10 @@ endif()
 sev2_test(pdbx pdbx.c ARGS "${FIXTURE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/tmp/pdbx")
 target_link_libraries(test_pdbx PRIVATE pdbxlib)
 
+# rules: each check on small sources written to build/tmp/test_rules, with a few rows of fake PDB tables
+sev2_test(rules rules.c ARGS "${SEV2_REPO}/build/tmp/test_rules")
+target_link_libraries(test_rules PRIVATE sev2rules)
+
 # progress: the pure parts of the upload (no network)
 sev2_test(progress progress.c)
 target_link_libraries(test_progress PRIVATE progresslib)

@@ -1,0 +1,79 @@
+/* sev2rules: a checker of the code rules (AGENTS.md "Code rules", "Project profile", "Source rules", "Stop and
+ * pending"; docs/rules.md lists every check).
+ *
+ * The checker reads C and C++ sources as tokens (comments, string and character literals and preprocessor lines
+ * told apart), finds their structure (namespaces, class definitions, function bodies, statements) without a full
+ * parse, and reports findings: `file:line: <severity> <rule>: <message>`. A finding of severity error breaks a
+ * [match]-tier rule: a function holding one cannot count. A warning breaks a style-tier rule.
+ *
+ * A `// RULE-EXCEPTION: <rule>, <reason>` comment suppresses <rule> on its own line, and an exception comment on
+ * a line of its own (or a block of comment lines) also covers the next line of code.
+ *
+ * The checks that compare the source with the PDB read the tables of `pdbx.exe extract` (types.tsv, members.tsv,
+ * locals.tsv, functions.tsv, modules.tsv, globals.tsv) when a check needs them; a missing table skips those checks
+ * and adds a note. */
+#pragma once
+#include "sev2/base.h"
+#include "sev2/vec.h"
+
+typedef enum { RULES_ERROR, RULES_WARNING } RulesSeverity;
+
+typedef struct {
+    char *file; /* the path shown: relative to the root (backslashes) when under it, else absolute */
+    u32 line;   /* 1-based */
+    char *rule; /* "R4", "R18", "annot" */
+    RulesSeverity severity;
+    char *message;
+    u32 func_va; /* the // match: address of the annotated function whose lines hold the finding, else 0 */
+} RulesFinding;
+
+/* A // match: annotation of a checked file and the extent of the function definition that follows it: from the
+ * first line of the definition (its signature) to the line of its closing brace, found by brace matching over the
+ * tokens (comments, literals and preprocessor lines skipped). */
+typedef struct {
+    char *file;        /* as RulesFinding.file */
+    u32 va;            /* the annotation's address (0 when it does not parse) */
+    u32 annot_line;    /* the // match: line */
+    u32 first_line;    /* the definition's first line; 0 when no definition follows */
+    u32 last_line;     /* the line of its closing brace; 0 when no definition follows */
+    char *name;        /* the qualified name before the parameter list ("Asura_Volume::Update"); "" if none */
+    bool stop;         /* a // stop: line belongs to the annotation */
+    bool original_asm; /* that line is // stop: ORIGINAL-ASM: */
+    bool pending;      /* a // pending: line belongs to the annotation */
+} RulesFunction;
+
+typedef VEC(RulesFinding) RulesFindingVec;
+typedef VEC(RulesFunction) RulesFunctionVec;
+
+typedef struct {
+    RulesFindingVec findings;   /* sorted by file, line, rule and message; no two alike */
+    RulesFunctionVec functions; /* every // match: annotation of the checked files, by file and line */
+    StrList notes;              /* the checks that could not run, and why */
+    u32 files;                  /* files checked */
+    u32 errors, warnings;       /* findings of each severity */
+} RulesResult;
+
+typedef struct {
+    const char *root;    /* the repository root; NULL: sev2_root() */
+    const char *pdb_dir; /* the PDB tables; NULL: <root>\build\pdb */
+    bool no_pdb;         /* skip the checks that read the PDB tables */
+} RulesOptions;
+
+/* Checks the given files, and the .c/.cpp/.h/.hpp/.inl files under the given folders; with npaths 0, every such
+ * file under <root>\src. The checks that span files (a type defined twice, a global declared twice, an address
+ * annotated twice, a placeholder name without a guess: comment) always read every file under <root>\src as well,
+ * but report only on the files checked. Fails (err_msg) when a path does not exist, a file cannot be read, or the
+ * root cannot be found; out is then empty. Meant to run once per process for a whole tree: the gate checks src\
+ * once and looks findings up by address. */
+bool rules_check(const RulesOptions *opt, const char *const *paths, size_t npaths, RulesResult *out);
+void rules_result_free(RulesResult *r);
+
+/* The annotated function of r whose lines [annot_line, last_line] hold file:line (file as RulesFinding.file,
+ * compared case-insensitively), or NULL. */
+const RulesFunction *rules_function_at(const RulesResult *r, const char *file, u32 line);
+
+/* The error findings that lie in the annotated function of address va (0: it passes every [match] check). */
+u32 rules_errors_in(const RulesResult *r, u32 va);
+
+/* "error" or "warning". */
+const char *rules_severity_name(RulesSeverity s);
