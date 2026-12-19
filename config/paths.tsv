@@ -1,0 +1,8 @@
+# original_prefix	replacement
+# Rewrites the paths of the original command lines (modules.tsv `cmd`, `source`) to this machine. Prefixes are
+# matched case-insensitively, longest first; the replacement's ${name} is a key of config/local.json, ${root} the
+# repository root. The output options (-Fo, -Fd, -Fp) are not rewritten here: match.exe points them into build/.
+C:\SourceCode\ASURA_ROOT\	${root}\src\
+c:\Program Files (x86)\Microsoft Visual Studio 9.0\VC\	${vc9}\
+C:\Program Files\Microsoft SDKs\Windows\v6.0A\	${winsdk}\
+C:\Program Files (x86)\Microsoft DirectX SDK (June 2010)\	${dxsdk}\

@@ -1,0 +1,11 @@
+# generated output: tool builds, PDB tables, objects, PCHs, scratch
+/build/
+# machine-specific paths (exe, PDB, toolchain)
+/config/local.json
+# never commit the target or its debug info
+*.exe
+*.pdb
+*.pch
+*.idb
+*.obj
+*.ilk
