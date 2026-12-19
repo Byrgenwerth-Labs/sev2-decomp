@@ -144,6 +144,7 @@ void tpi_free(Tpi *t) {
     free(t->data);
     free(t->recs);
     free(t->names);
+    free(t->prims);
     free(t->complete);
     free(t->busy);
     arena_free(&t->arena);
@@ -576,8 +577,8 @@ static void decl_rec(Tpi *t, u32 ti, const char *inner, bool cc_done, StrBuf *ou
 }
 
 const char *tpi_name(Tpi *t, u32 ti) {
-    static char *prims[0x1000];
-    char **slot = ti < 0x1000 ? &prims[ti] : tpi_rec(t, ti) ? &t->names[ti - t->ti_min] : NULL;
+    if (!t->prims) t->prims = xcalloc(0x1000, sizeof *t->prims);
+    char **slot = ti < 0x1000 ? &t->prims[ti] : tpi_rec(t, ti) ? &t->names[ti - t->ti_min] : NULL;
     if (slot && *slot) return *slot;
     StrBuf sb = {0};
     decl_rec(t, ti, "", false, &sb, 0);
@@ -796,7 +797,7 @@ void tpi_detail(Tpi *t, u32 ti, StrBuf *sb) {
         sb_printf(sb, "count=%u", u.count);
         if (u.derived) sb_printf(sb, " derived=0x%04X", u.derived);
         if (u.vshape) sb_printf(sb, " vshape=0x%04X", u.vshape);
-        if (u.leaf == LF_ENUM) sb_printf(sb, " utype=0x%04X", u.utype);
+        if (u.leaf == LF_ENUM) sb_printf(sb, " utype=0x%04X (%s)", u.utype, tpi_name(t, u.utype));
         break;
     }
     case LF_METHODLIST: {

@@ -33,3 +33,19 @@ sev2_test(coff coff.c ARGS ${FIXTURE_DIR})
 sev2_test(pe pe.c ARGS ${FIXTURE_DIR})
 # the target exe and PDB of config/local.json; skipped where they are not configured
 sev2_test(target target.c)
+
+# pdbx: the type printer, and the tables of the pdbx fixture (fixture/pdbx_fixture.cpp: C++ at -Od with /Zi, linked
+# incrementally, so that it has an ILT and S_TRAMPOLINE records)
+if(FIXTURE_DIR)
+    add_custom_command(OUTPUT ${FX}/pdbx_fixture.exe ${FX}/pdbx_fixture.pdb
+        COMMAND ${CMAKE_COMMAND} -E make_directory ${FX}
+        COMMAND ${SEV2_X86_BIN}/cl.exe /nologo /c /Zi /Od /GS- /GR- /Zl /Fd${FX}/pdbx_fixture_c.pdb
+                /Fo${FX}/pdbx_fixture.obj ${FX_SRC}/pdbx_fixture.cpp
+        COMMAND ${SEV2_X86_BIN}/link.exe /nologo /machine:x86 /nodefaultlib /entry:fixture_entry /subsystem:console
+                /debug /incremental /pdb:${FX}/pdbx_fixture.pdb /out:${FX}/pdbx_fixture.exe ${FX}/pdbx_fixture.obj
+        DEPENDS ${FX_SRC}/pdbx_fixture.cpp
+        COMMENT "x86 pdbx fixture" VERBATIM)
+    add_custom_target(pdbx_fixture ALL DEPENDS ${FX}/pdbx_fixture.exe)
+endif()
+sev2_test(pdbx pdbx.c ARGS "${FIXTURE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/tmp/pdbx")
+target_link_libraries(test_pdbx PRIVATE pdbxlib)

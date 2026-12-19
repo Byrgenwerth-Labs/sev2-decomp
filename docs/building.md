@@ -38,7 +38,8 @@ cmake --workflow --preset tools-debug    # Debug build in build/tools/debug/
 
 The executables land in `build/tools/` (tests in `build/tools/tests/`), the CMake tree in `build/tools-cmake/`.
 A new tool is a folder `tools/<name>/` whose `CMakeLists.txt` says `sev2_tool(<name>)`: every `.c` file of the folder
-becomes `<name>.exe`, linked with the core library. Tests are `tools/tests/<name>.c`, added with `sev2_test`.
+becomes `<name>.exe`, linked with the core library. `tools/pdbx/` builds its own way: its sources but `main.c` are the library
+`pdbxlib`, which `pdbx.exe` and the test `test_pdbx` link ([pdbx.md](pdbx.md)). Tests are `tools/tests/<name>.c`, added with `sev2_test`.
 
 ## The contract
 

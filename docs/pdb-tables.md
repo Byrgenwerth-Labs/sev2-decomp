@@ -62,7 +62,7 @@ objects of the CRT (`ftol2.obj`, `chkstk.obj`, ...) have a `src` and no `cmd`. T
 | `method` | `member`, `member const` (a const member function), `static` (a static member function) or empty |
 | `proc_flags_hex` | the record's CV_PROCFLAGS byte |
 | `contrib_mod` | the module of the contribution that starts at `va` (always `mod` here) |
-| `thunk_kind` | S_THUNK32's ordinal: `adjustor{N}` (this adjusted by N), `vcall{N}`, `load` (the import thunks of the `Import:*.dll` modules), `pcode`, `notype` |
+| `thunk_kind` | S_THUNK32's ordinal: `standard` (0: here the import thunks of the `Import:*.dll` modules), `adjustor{N}` (1: this adjusted by N), `vcall{N}` (2), `ordinal3` (3, CodeView's "pcode": here VC9's vtordisp thunks, decorated `$4PPPPPPPM@A@...`), `load` (4) |
 
 Rows are sorted by address. `sig` is the declaration with the record's name: `void __thiscall
 Asura_Volume::Update(float)`, `float __thiscall Foo::Get() const`, `static void __cdecl Foo::Callback(void *)`.
@@ -73,8 +73,8 @@ on `va` or `mangled`. Facts of this PDB: `contrib_size` equals `size` for every 
 MASM objects (`_ftol2_sse`, `__SEH_prolog4`), whose contribution holds several procedures (four more of them start
 inside a contribution and have none); every global procedure has a `mangled` name, no static one does. 5,556
 procedures have no line entries: compiler-generated ones (`scalar deleting destructor`, `vbase destructor`,
-`dynamic atexit destructor`, implicit constructors and destructors) and the CRT. The 1,266 S_THUNK32 rows are
-adjustor thunks of multiply-inherited classes and the import thunks.
+`dynamic atexit destructor`, implicit constructors and destructors) and the CRT. The 1,266 S_THUNK32 rows are 978
+vtordisp thunks (`ordinal3`) and 288 import thunks (`standard`).
 
 ## publics.tsv: S_PUB32 records of the public symbol stream
 
@@ -88,7 +88,17 @@ stream (90,957).
 S_GDATA32/S_LDATA32/S_GTHREAD32/S_LTHREAD32 from the global symbol stream and from every module stream.
 Columns: `va`, `rva`, `kind` (`gdata`, `ldata`, `gthread`, `lthread`), `name`, `type_hex`, `type_name`, `mod`
 (-1 for records found only in the global stream), `func_va` (enclosing procedure of a function-local static,
-else empty), `size` (from the type, when known).
+else empty), `size` (from the type, when known), `contrib_mod` (the module of the section contribution holding
+`va`), `decl` (the C++ declaration: `float g_afTable[16]`). Rows are sorted by address. A record of the global
+stream with the address and name of a module's record is not repeated.
+
+Facts of this PDB: 3,537 global data symbols are only in the global stream (`mod` -1; static members and other
+globals defined in a module, with `contrib_mod` naming it), and 56,223 come from module streams. Function-local
+statics include the data the compiler places inside a procedure's range, after its code: S_LDATA32 with no name
+and type 0 (31,658 of them, every one inside its procedure): the -RTC1 frame descriptors (`_RTC_framedesc`, the
+variable descriptors and their names) and switch tables. A procedure's `size` covers that data. The `-ZI` build
+turns `__LINE__` into a function-local static `__LINE__Var` (Edit and Continue): 5,218 of them are publics
+(`?__LINE__Var@?1??...`) with no data record, so they are in publics.tsv only.
 
 ## contribs.tsv: DBI section contributions
 

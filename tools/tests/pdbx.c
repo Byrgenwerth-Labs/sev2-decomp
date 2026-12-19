@@ -1,0 +1,301 @@
+/* pdbx: the type printer on a type stream built in memory, and the tables extracted from the x86 pdbx fixture
+ * (fixture/pdbx_fixture.cpp; argv[1]: the fixture folder, argv[2]: a scratch folder for the tables). The fixture
+ * part is skipped where the x86 tools did not build it. */
+#include <stdlib.h>
+
+#include "pdbx.h"
+#include "sev2/fs.h"
+#include "test.h"
+
+/* ---- a type stream in memory ------------------------------------------------------------------------------------ */
+
+typedef struct {
+    StrBuf b;
+    u32 ti;    /* the next type index */
+    u32 start; /* the open record */
+} Types;
+
+static void p16(StrBuf *b, u32 v) {
+    u8 x[2] = {(u8)v, (u8)(v >> 8)};
+    sb_append(b, x, 2);
+}
+
+static void p32(StrBuf *b, u32 v) {
+    u8 x[4] = {(u8)v, (u8)(v >> 8), (u8)(v >> 16), (u8)(v >> 24)};
+    sb_append(b, x, 4);
+}
+
+static void pstr(StrBuf *b, const char *s) { sb_append(b, s, strlen(s) + 1); }
+
+/* LF_PAD bytes to a multiple of 4, as the compiler writes them inside field lists and at record ends */
+static void pad(StrBuf *b) {
+    while (b->len % 4) sb_putc(b, (char)(0xF0 | (4 - b->len % 4)));
+}
+
+static void begin(Types *t, u32 leaf) {
+    t->start = (u32)t->b.len;
+    p16(&t->b, 0);
+    p16(&t->b, leaf);
+}
+
+static u32 end(Types *t) {
+    pad(&t->b);
+    u32 len = (u32)t->b.len - t->start - 2;
+    t->b.data[t->start] = (char)len;
+    t->b.data[t->start + 1] = (char)(len >> 8);
+    return t->ti++;
+}
+
+static void check_decl(Tpi *tpi, u32 ti, const char *name, const char *want) {
+    char *d = tpi_decl(tpi, ti, name);
+    CHECK_STR(d, want);
+    free(d);
+}
+
+static int test_printer(void) {
+    Types t = {{0}, 0x1000, 0};
+    /* the header: version, header size, ti_min, ti_max (patched), record bytes (patched), hash fields */
+    p32(&t.b, 20040203);
+    p32(&t.b, 56);
+    p32(&t.b, 0x1000);
+    p32(&t.b, 0);
+    p32(&t.b, 0);
+    for (int i = 0; i < 9; i++) p32(&t.b, 0);
+
+    begin(&t, 0x1001); /* 0x1000 const char */
+    p32(&t.b, 0x0070), p16(&t.b, 1);
+    u32 const_char = end(&t);
+    begin(&t, 0x1002); /* 0x1001 const char * */
+    p32(&t.b, const_char), p32(&t.b, 0x0A | 4 << 13);
+    u32 pconst_char = end(&t);
+    begin(&t, 0x1001); /* 0x1002 const char *const */
+    p32(&t.b, pconst_char), p16(&t.b, 1);
+    u32 cpconst_char = end(&t);
+    begin(&t, 0x1201); /* 0x1003 (int, const char *) */
+    p32(&t.b, 2), p32(&t.b, 0x0074), p32(&t.b, pconst_char);
+    u32 args2 = end(&t);
+    begin(&t, 0x1008); /* 0x1004 void __cdecl(int, const char *) */
+    p32(&t.b, 0x0003), sb_putc(&t.b, 0x00), sb_putc(&t.b, 0), p16(&t.b, 2), p32(&t.b, args2);
+    u32 proc = end(&t);
+    begin(&t, 0x1002); /* 0x1005 void (__cdecl *)(int, const char *) */
+    p32(&t.b, proc), p32(&t.b, 0x0A | 4 << 13);
+    u32 pproc = end(&t);
+    begin(&t, 0x1503); /* 0x1006 int [4] */
+    p32(&t.b, 0x0074), p32(&t.b, 0x0022), p16(&t.b, 16), pstr(&t.b, "");
+    u32 arr = end(&t);
+    begin(&t, 0x1002); /* 0x1007 int (*)[4] */
+    p32(&t.b, arr), p32(&t.b, 0x0A | 4 << 13);
+    u32 parr = end(&t);
+    begin(&t, 0x1505); /* 0x1008 struct Foo, a forward reference */
+    p16(&t.b, 0), p16(&t.b, 0x0280), p32(&t.b, 0), p32(&t.b, 0), p32(&t.b, 0), p16(&t.b, 0), pstr(&t.b, "Foo"),
+        pstr(&t.b, ".?AUFoo@@");
+    u32 foo_fwd = end(&t);
+    begin(&t, 0x1002); /* 0x1009 Foo & */
+    p32(&t.b, foo_fwd), p32(&t.b, 0x0A | 1 << 5 | 4 << 13);
+    u32 rfoo = end(&t);
+    begin(&t, 0x1001); /* 0x100A const Foo */
+    p32(&t.b, foo_fwd), p16(&t.b, 1);
+    u32 cfoo = end(&t);
+    begin(&t, 0x1002); /* 0x100B const Foo *: `this` of a const member function */
+    p32(&t.b, cfoo), p32(&t.b, 0x0A | 4 << 13);
+    u32 this_ti = end(&t);
+    begin(&t, 0x1201); /* 0x100C () */
+    p32(&t.b, 0);
+    u32 args0 = end(&t);
+    begin(&t, 0x1009); /* 0x100D bool __thiscall() const */
+    p32(&t.b, 0x0030), p32(&t.b, foo_fwd), p32(&t.b, this_ti), sb_putc(&t.b, 0x0B), sb_putc(&t.b, 0), p16(&t.b, 0),
+        p32(&t.b, args0), p32(&t.b, 0);
+    u32 mfunc = end(&t);
+    begin(&t, 0x1002); /* 0x100E bool (__thiscall Foo::*)() const */
+    p32(&t.b, mfunc), p32(&t.b, 0x0A | 3 << 5 | 4 << 13), p32(&t.b, foo_fwd), p16(&t.b, 3);
+    u32 pmf = end(&t);
+    begin(&t, 0x1205); /* 0x100F unsigned int : 3 at bit 5 */
+    p32(&t.b, 0x0075), sb_putc(&t.b, 3), sb_putc(&t.b, 5);
+    u32 bits = end(&t);
+    begin(&t, 0x1203); /* 0x1010 the field list: two members and an introducing virtual */
+    p16(&t.b, 0x150D), p16(&t.b, 3), p32(&t.b, 0x0074), p16(&t.b, 4), pstr(&t.b, "m_i");
+    pad(&t.b);
+    p16(&t.b, 0x150D), p16(&t.b, 3), p32(&t.b, bits), p16(&t.b, 8), pstr(&t.b, "m_uBits");
+    pad(&t.b);
+    p16(&t.b, 0x1511), p16(&t.b, 3 | 4 << 2), p32(&t.b, mfunc), p32(&t.b, 0), pstr(&t.b, "IsOk");
+    u32 fields = end(&t);
+    begin(&t, 0x1505); /* 0x1011 struct Foo, complete: 12 bytes */
+    p16(&t.b, 3), p16(&t.b, 0x0200), p32(&t.b, fields), p32(&t.b, 0), p32(&t.b, 0), p16(&t.b, 12), pstr(&t.b, "Foo"),
+        pstr(&t.b, ".?AUFoo@@");
+    u32 foo = end(&t);
+
+    /* patch ti_max and the record bytes */
+    u32 ti_max = t.ti, records = (u32)t.b.len - 56;
+    memcpy(t.b.data + 12, &ti_max, 4);
+    memcpy(t.b.data + 16, &records, 4);
+    Tpi tpi;
+    u8 *data = xmalloc(t.b.len);
+    memcpy(data, t.b.data, t.b.len);
+    REQUIRE(tpi_load(&tpi, data, (u32)t.b.len, "memory"));
+    sb_free(&t.b);
+
+    CHECK_STR(tpi_name(&tpi, 0x0074), "int");
+    CHECK_STR(tpi_name(&tpi, 0x0020), "unsigned char");
+    CHECK_STR(tpi_name(&tpi, 0x0013), "__int64");
+    CHECK_STR(tpi_name(&tpi, 0x0071), "wchar_t");
+    CHECK_STR(tpi_name(&tpi, 0x0030), "bool");
+    CHECK_STR(tpi_name(&tpi, 0x0040), "float");
+    CHECK_STR(tpi_name(&tpi, 0x0008), "HRESULT");
+    CHECK_STR(tpi_name(&tpi, 0x0470), "char *");
+    CHECK_STR(tpi_name(&tpi, 0x0403), "void *");
+    CHECK_STR(tpi_name(&tpi, cpconst_char), "const char *const");
+    CHECK_STR(tpi_name(&tpi, proc), "void __cdecl(int, const char *)");
+    CHECK_STR(tpi_name(&tpi, pproc), "void (__cdecl *)(int, const char *)");
+    CHECK_STR(tpi_name(&tpi, arr), "int [4]");
+    CHECK_STR(tpi_name(&tpi, parr), "int (*)[4]");
+    CHECK_STR(tpi_name(&tpi, rfoo), "Foo &");
+    CHECK_STR(tpi_name(&tpi, mfunc), "bool __thiscall() const");
+    CHECK_STR(tpi_name(&tpi, pmf), "bool (__thiscall Foo::*)() const");
+    CHECK_STR(tpi_name(&tpi, bits), "unsigned int : 3");
+    check_decl(&tpi, pproc, "pfn", "void (__cdecl *pfn)(int, const char *)");
+    check_decl(&tpi, parr, "p", "int (*p)[4]");
+    check_decl(&tpi, arr, "a", "int a[4]");
+    check_decl(&tpi, cpconst_char, "s", "const char *const s");
+    check_decl(&tpi, pmf, "pmf", "bool (__thiscall Foo::*pmf)() const");
+    check_decl(&tpi, bits, "b", "unsigned int b : 3");
+    check_decl(&tpi, proc, "Foo::Run", "void __cdecl Foo::Run(int, const char *)");
+    CHECK_U64(tpi_complete(&tpi, foo_fwd), foo);
+    CHECK_U64(tpi_size(&tpi, foo_fwd), 12);
+    CHECK_U64(tpi_size(&tpi, rfoo), 4);
+    CHECK_U64(tpi_size(&tpi, arr), 16);
+    CHECK(tpi_is_fwdref(&tpi, foo_fwd) && !tpi_is_fwdref(&tpi, foo));
+    TpiProc tp;
+    REQUIRE(tpi_proc(&tpi, mfunc, &tp));
+    CHECK(tp.member && tp.cc == 0x0B && tpi_this_const(&tpi, &tp));
+    CHECK_STR(cv_callconv(tp.cc), "__thiscall");
+    CHECK_U64(tpi.nbad, 0);
+    /* a reference to a missing record prints, and counts as bad */
+    CHECK_STR(tpi_name(&tpi, 0x5000), "<type 0x5000>");
+    CHECK_U64(tpi.nbad, 1);
+    tpi_free(&tpi);
+    return 0;
+}
+
+/* ---- the fixture's tables --------------------------------------------------------------------------------------- */
+
+/* the row where column `key` is `value`, or -1 */
+static i64 row(const Tsv *t, const char *key, const char *value) {
+    int c = tsv_col(t, key);
+    for (size_t r = 0; c >= 0 && r < t->nrows; r++)
+        if (strcmp(tsv_cell(t, r, (size_t)c), value) == 0) return (i64)r;
+    return -1;
+}
+
+static const char *cell(const Tsv *t, i64 r, const char *column) {
+    int c = tsv_col(t, column);
+    if (r < 0 || c < 0) return "(missing)";
+    return tsv_cell(t, (size_t)r, (size_t)c);
+}
+
+/* the row of a member of owner, or of a function's local */
+static i64 row2(const Tsv *t, const char *k1, const char *v1, const char *k2, const char *v2) {
+    int c1 = tsv_col(t, k1), c2 = tsv_col(t, k2);
+    for (size_t r = 0; c1 >= 0 && c2 >= 0 && r < t->nrows; r++)
+        if (strcmp(tsv_cell(t, r, (size_t)c1), v1) == 0 && strcmp(tsv_cell(t, r, (size_t)c2), v2) == 0) return (i64)r;
+    return -1;
+}
+
+static int test_fixture(const char *dir, const char *out) {
+    char *pdb = path_join(dir, "pdbx_fixture.pdb"), *exe = path_join(dir, "pdbx_fixture.exe");
+    if (!fs_is_file(pdb) || !fs_is_file(exe)) {
+        printf("fixture part skipped: no %s\n", pdb);
+        free(pdb), free(exe);
+        return TEST_SKIP;
+    }
+    REQUIRE(pdbx_extract(pdb, exe, out, NULL));
+    const char *inputs[] = {pdb, exe};
+    CHECK(pdbx_tables_fresh(out, inputs, 2));
+    Tsv t[T_COUNT];
+    for (int i = 0; i < T_COUNT; i++) {
+        char *path = xprintf("%s\\%s.tsv", out, PDBX_TABLES[i]);
+        REQUIRE(tsv_load(&t[i], path));
+        free(path);
+    }
+    const Tsv *f = &t[T_FUNCTIONS], *m = &t[T_MEMBERS], *l = &t[T_LOCALS], *v = &t[T_VTABLES], *g = &t[T_GLOBALS];
+
+    /* calling conventions, signatures and the method column */
+    i64 area = row(f, "name", "Shape::Area");
+    CHECK_STR(cell(f, area, "sig"), "float __thiscall Shape::Area(float) const");
+    CHECK_STR(cell(f, area, "callconv"), "__thiscall");
+    CHECK_STR(cell(f, area, "method"), "member const");
+    CHECK_STR(cell(f, area, "class"), "Shape");
+    CHECK_STR(cell(f, area, "kind"), "gproc");
+    CHECK_STR(cell(f, area, "mangled"), "?Area@Shape@@QBEMM@Z");
+    CHECK_STR(cell(f, row(f, "name", "Base::Set"), "method"), "member");
+    CHECK_STR(cell(f, row(f, "name", "StdcallHelper"), "sig"),
+              "HRESULT __stdcall StdcallHelper(const char *const, Colour)");
+    CHECK_STR(cell(f, row(f, "name", "StdcallHelper"), "kind"), "lproc");
+    CHECK_STR(cell(f, row(f, "name", "FastHelper"), "callconv"), "__fastcall");
+    CHECK_STR(cell(f, row(f, "name", "fixture_entry"), "callconv"), "__cdecl");
+    /* lines: the opening and the closing brace */
+    i64 get = row(f, "name", "Base::Get");
+    CHECK_STR(cell(f, get, "line"), "38");
+    CHECK_STR(cell(f, get, "end_line"), "40");
+    CHECK(str_isuffix(cell(f, get, "file"), "pdbx_fixture.cpp"));
+
+    /* locals: parameters, nested blocks, a function-local static */
+    const char *area_va = cell(f, area, "va");
+    CHECK_STR(cell(l, row2(l, "func_va", area_va, "name", "fScale"), "param"), "1");
+    CHECK_STR(cell(l, row2(l, "func_va", area_va, "name", "fResult"), "param"), "0");
+    CHECK_STR(cell(l, row2(l, "func_va", area_va, "name", "i"), "depth"), "1");
+    CHECK_STR(cell(l, row2(l, "func_va", area_va, "name", "fStep"), "depth"), "2");
+    CHECK_STR(cell(l, row2(l, "func_va", area_va, "name", "fStep"), "decl"), "float fStep");
+    CHECK_STR(cell(l, row2(l, "func_va", cell(f, row(f, "name", "fixture_entry"), "va"), "name", "s_iCalls"), "decl"),
+              "static int s_iCalls");
+    CHECK_STR(cell(l, row2(l, "func_va", cell(f, row(f, "name", "StdcallHelper"), "va"), "name", "szName"), "decl"),
+              "const char *const szName");
+
+    /* members: bit fields, arrays, pointers to functions and members, the primitives, an enum */
+    CHECK_STR(cell(m, row2(m, "owner", "Shape", "name", "m_uLayer"), "decl"), "unsigned int m_uLayer : 3");
+    CHECK_STR(cell(m, row2(m, "owner", "Shape", "name", "m_uLayer"), "bitpos"), "1");
+    CHECK_STR(cell(m, row2(m, "owner", "Shape", "name", "m_uLayer"), "bitlen"), "3");
+    CHECK_STR(cell(m, row2(m, "owner", "Shape", "name", "m_aucBytes"), "decl"), "unsigned char m_aucBytes[4]");
+    CHECK_STR(cell(m, row2(m, "owner", "Shape", "name", "m_wcLetter"), "decl"), "wchar_t m_wcLetter");
+    CHECK_STR(cell(m, row2(m, "owner", "Shape", "name", "m_iBig"), "decl"), "__int64 m_iBig");
+    CHECK_STR(cell(m, row2(m, "owner", "Shape", "name", "m_bFlag"), "decl"), "bool m_bFlag");
+    CHECK_STR(cell(m, row2(m, "owner", "Shape", "name", "m_pfnCallback"), "decl"),
+              "void (__cdecl *m_pfnCallback)(int, const char *)");
+    CHECK_STR(cell(m, row2(m, "owner", "Shape", "name", "m_pmfGetter"), "decl"),
+              "int (__thiscall Shape::*m_pmfGetter)() const");
+    CHECK_STR(cell(m, row2(m, "owner", "Shape", "name", "m_iBig"), "offset"), "24");
+    CHECK_STR(cell(m, row2(m, "owner", "Shape", "name", "s_iCount"), "kind"), "static");
+    CHECK_STR(cell(m, row2(m, "owner", "Shape", "kind", "base"), "decl"), "public Base");
+    CHECK_STR(cell(m, row2(m, "owner", "Base", "name", "Set"), "decl"), "virtual void Set(int)");
+    CHECK_STR(cell(m, row2(m, "owner", "Base", "name", "Set"), "vtoff"), "4");
+    CHECK_STR(cell(m, row2(m, "owner", "Colour", "name", "COLOUR_BIG"), "offset"), "2147483647");
+    CHECK_STR(cell(m, row2(m, "owner", "Shape", "decl", "Shape()"), "kind"), "method");
+
+    /* vtables, followed through the incremental-link thunks */
+    i64 slot = row2(v, "class", "Shape", "slot", "1");
+    CHECK_STR(cell(v, slot, "target_name"), "Base::Set");
+    CHECK_STR(cell(v, slot, "target_va"), cell(f, row(f, "name", "Base::Set"), "va"));
+    CHECK(*cell(v, slot, "thunk_va"));
+    CHECK_STR(cell(v, row2(v, "class", "Shape", "slot", "0"), "target_name"), "Shape::Get");
+    CHECK(t[T_THUNKS].nrows >= 8);
+
+    /* globals: a static member, a function-local static */
+    CHECK_STR(cell(g, row(g, "name", "Shape::s_iCount"), "decl"), "int Shape::s_iCount");
+    CHECK_STR(cell(g, row(g, "name", "s_iCalls"), "func_va"), cell(f, row(f, "name", "fixture_entry"), "va"));
+    CHECK_STR(cell(&t[T_TYPES], row(&t[T_TYPES], "name", "Shape"), "kind"), "class");
+
+    for (int i = 0; i < T_COUNT; i++) tsv_free(&t[i]);
+    free(pdb), free(exe);
+    return 0;
+}
+
+static int run(int argc, char **argv) {
+    if (test_printer()) return 1;
+    if (argc < 3 || !*argv[1]) {
+        printf("fixture part skipped: no fixture folder\n");
+        return 0;
+    }
+    int rc = test_fixture(argv[1], argv[2]);
+    return rc == TEST_SKIP ? 0 : rc;
+}
+
+TEST_MAIN(run)

@@ -107,6 +107,7 @@ typedef struct {
     u32 nrecs;
     TpiRec *recs;
     char **names;    /* memoised tpi_name */
+    char **prims;    /* memoised tpi_name of the primitives (0x1000 entries) */
     u32 *complete;   /* per record: the complete definition of a forward-declared udt (0 if none) */
     u8 *busy;        /* per record: being printed (cycle guard) */
     Arena arena;
@@ -336,6 +337,7 @@ typedef struct {
      * procedure or at module scope */
     U32Map sym_counts, unread_in_proc, unread_at_module;
     u64 symrec_pub32; /* S_PUB32 records in the symbol record stream (live and dead) */
+    StrMap chk_files; /* the distinct file names of every module's DEBUG_S_FILECHKSMS */
     u64 ndup_lines;
 } Pdb;
 
@@ -395,3 +397,11 @@ int cmd_skeleton(Tables *ts, const char *arg);
 void find_modules(Tables *ts, const char *arg, U32Vec *rows);
 /* The rows of a table whose column `col` equals value (exact), via a linear scan. */
 void rows_where(const Tsv *t, int col, const char *value, U32Vec *rows);
+/* The rows whose column `col` (a hex number, the table sorted by it) equals value: [*first, *first + *count). */
+void group_rows(const Tsv *t, int col, const char *value, u32 *first, u32 *count);
+/* The module's globals: its own data records and those only in the global stream whose contribution is the
+ * module's. */
+void module_globals(Tables *ts, const char *mod, U32Vec *rows);
+/* The module's functions (no thunks) in source-line order: its own source first, then other files, then those
+ * without line entries. */
+void module_functions_by_line(Tables *ts, u32 mod_row, U32Vec *rows);

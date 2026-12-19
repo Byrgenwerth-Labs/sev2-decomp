@@ -694,7 +694,15 @@ static bool walk_lines(Walk *w, const u8 *c13, u32 size, u32 base) {
             if (pos > size) pos = size;
             if (type & 0x80000000u) continue; /* DEBUG_S_IGNORE */
             if (pass == 0) {
-                if (type == 0xF4) chk = sub, chk_size = len;
+                if (type == 0xF4) {
+                    chk = sub, chk_size = len;
+                    /* entries: name offset, checksum size and kind, checksum, padded to 4 */
+                    for (u32 q = 0; chk_size >= 6 && q <= chk_size - 6;) {
+                        const char *name = names_at(p, le32(chk + q));
+                        if (name) smap_set(&p->chk_files, name, 1);
+                        q = (q + 6 + chk[q + 4] + 3) & ~3u;
+                    }
+                }
                 continue;
             }
             if (type != 0xF2) continue;
@@ -864,5 +872,6 @@ void pdb_free(Pdb *p) {
     umap_free(&p->sym_counts);
     umap_free(&p->unread_in_proc);
     umap_free(&p->unread_at_module);
+    smap_free(&p->chk_files);
     memset(p, 0, sizeof *p);
 }

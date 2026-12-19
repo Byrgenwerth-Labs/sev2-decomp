@@ -140,7 +140,8 @@ static bool same_param_type(Tpi *t, u32 a, u32 b) {
     if (ra && rb && ra->leaf == 0x1002 && rb->leaf == 0x1002) {
         Rd x = tpi_body(t, ra), y = tpi_body(t, rb);
         u32 pa = rd_u32(&x), aa = rd_u32(&x), pb = rd_u32(&y), ab = rd_u32(&y);
-        if (pa == pb && (aa & ~0x1E00u) == (ab & ~0x1E00u)) return true; /* without const, volatile, unaligned, restrict */
+        /* the same pointee and mode, without const, volatile, unaligned and restrict */
+        if (pa == pb && (aa & ~0x1E00u) == (ab & ~0x1E00u)) return true;
     }
     return strcmp(tpi_name(t, a), tpi_name(t, b)) == 0;
 }
@@ -409,9 +410,9 @@ static bool write_functions(Ctx *c) {
         if (pr->kind != PROC_THUNK) tsv_str(&w, NULL);
         else if (pr->thunk_ord == 1) tsv_fmt(&w, "adjustor{%u}", pr->thunk_delta);
         else if (pr->thunk_ord == 2) tsv_fmt(&w, "vcall{%u}", pr->thunk_delta);
-        else if (pr->thunk_ord == 3) tsv_str(&w, "pcode");
+        else if (pr->thunk_ord == 3) tsv_str(&w, "ordinal3"); /* CodeView's "pcode": VC9's vtordisp thunks */
         else if (pr->thunk_ord == 4) tsv_str(&w, "load");
-        else if (pr->thunk_ord == 0) tsv_str(&w, "notype");
+        else if (pr->thunk_ord == 0) tsv_str(&w, "standard");
         else tsv_fmt(&w, "ord%u", pr->thunk_ord);
         tsv_end_row(&w);
     }
@@ -475,8 +476,9 @@ static bool write_globals(Ctx *c) {
 }
 
 static bool write_contribs(Ctx *c) {
-    static const char *const COLS[] = {"va",  "rva",          "section",       "offset_hex", "size", "characteristics_hex",
-                                       "mod", "data_crc_hex", "reloc_crc_hex", "isect_coff"};
+    static const char *const COLS[] = {"va",           "rva",          "section", "offset_hex",
+                                       "size",         "characteristics_hex", "mod", "data_crc_hex",
+                                       "reloc_crc_hex", "isect_coff"};
     Pdb *p = c->p;
     TsvWriter w;
     tsv_begin(&w, COLS, COUNTOF(COLS));
@@ -740,7 +742,10 @@ static void method_decl(MemberCtx *mc, u32 type, const char *name, u16 attr, Str
     vec_free(&args);
     sb_putc(&d, ')');
     if (tpi_this_const(t, &tp)) sb_puts(&d, " const");
-    bool structor = strcmp(name, mc->short_name) == 0 || (name[0] == '~' && strcmp(name + 1, mc->short_name) == 0);
+    /* a constructor or destructor: the class's name, with or without its template arguments */
+    const char *bare = name[0] == '~' ? name + 1 : name;
+    size_t nb = strcspn(bare, "<"), ns = strcspn(mc->short_name, "<");
+    bool structor = nb == ns && strncmp(bare, mc->short_name, nb) == 0;
     if (structor && tp.ret == 0x0003) {
         sb_puts(out, sb_cstr(&d));
     } else {
@@ -912,14 +917,6 @@ static bool write_members(Ctx *c) {
             else if (!angle && q[0] == ':' && q[1] == ':') last = q + 2;
         }
         mc.short_name = last;
-        /* a template's constructor is named without its arguments */
-        const char *lt = strchr(last, '<');
-        char shortbuf[512];
-        if (lt && (size_t)(lt - last) < sizeof shortbuf) {
-            memcpy(shortbuf, last, (size_t)(lt - last));
-            shortbuf[lt - last] = 0;
-            mc.short_name = shortbuf;
-        }
         if (!tpi_fields(t, u.fields, member_fn, &mc)) {
             err_prefix("type 0x%X (%s)", ti, u.name);
             tsv_writer_free(&w);
@@ -1050,23 +1047,27 @@ static void report(FILE *out, const Ctx *c, u64 ms) {
     for (size_t i = 0; i < p->lines.len; i++) smap_set(&files, p->lines.data[i].file, 1);
     fprintf(out, "modules    %8llu  (%llu with S_ENVBLOCK)\n", (unsigned long long)c->rows[T_MODULES],
            (unsigned long long)env);
-    fprintf(out, "functions  %8llu  (S_GPROC32 %llu, S_LPROC32 %llu, S_THUNK32 %llu; %llu with a contribution of another "
-                 "size; all parameters named in %llu of the %llu with frame records and parameters)\n",
+    fprintf(out,
+            "functions  %8llu  (S_GPROC32 %llu, S_LPROC32 %llu, S_THUNK32 %llu; %llu with a contribution of another "
+            "size; all parameters named in %llu of the %llu with frame records and parameters)\n",
             (unsigned long long)c->rows[T_FUNCTIONS], (unsigned long long)gproc, (unsigned long long)lproc,
             (unsigned long long)thunk, (unsigned long long)c->size_differs, (unsigned long long)c->nparam_procs,
             (unsigned long long)c->nparams);
     fprintf(out, "publics    %8llu  (S_PUB32 records in the symbol record stream: %llu)\n",
-           (unsigned long long)c->rows[T_PUBLICS], (unsigned long long)p->symrec_pub32);
+            (unsigned long long)c->rows[T_PUBLICS], (unsigned long long)p->symrec_pub32);
     fprintf(out, "globals    %8llu\n", (unsigned long long)c->rows[T_GLOBALS]);
     fprintf(out, "contribs   %8llu  (version 0x%08X)\n", (unsigned long long)c->rows[T_CONTRIBS], p->contrib_version);
     fprintf(out, "thunks     %8llu  (S_TRAMPOLINE)\n", (unsigned long long)c->rows[T_THUNKS]);
-    fprintf(out, "locals     %8llu  (S_BPREL32 %llu, S_REGREL32 %llu; %llu unnamed untyped S_LDATA32 in code)\n",
+    fprintf(out,
+            "locals     %8llu  (S_BPREL32 %llu, S_REGREL32 %llu; %llu unnamed untyped S_LDATA32: data inside "
+            "procedures)\n",
             (unsigned long long)c->rows[T_LOCALS], (unsigned long long)bprel, (unsigned long long)regrel,
             (unsigned long long)c->jump_tables);
-    fprintf(out, "lines      %8llu  (%zu files; %llu outside any procedure, %llu at an address another module also "
-           "gives)\n",
-           (unsigned long long)c->rows[T_LINES], files.len, (unsigned long long)c->orphan_lines,
-           (unsigned long long)c->dup_lines);
+    fprintf(out,
+            "lines      %8llu  (%zu files, %zu in the file checksum tables; %llu outside any procedure, %llu at an "
+            "address another module also gives)\n",
+            (unsigned long long)c->rows[T_LINES], files.len, p->chk_files.len, (unsigned long long)c->orphan_lines,
+            (unsigned long long)c->dup_lines);
     fprintf(out, "types      %8llu  (%llu complete class/struct/union, %llu complete enums; %u bad references)\n",
            (unsigned long long)c->rows[T_TYPES], (unsigned long long)c->complete_udts,
            (unsigned long long)c->complete_enums, p->tpi.nbad);
