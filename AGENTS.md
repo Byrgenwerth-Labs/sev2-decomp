@@ -196,11 +196,16 @@ global is a defect (`REFERENT`); a relocation nobody resolved makes the function
 
 - The goal is an exact match for every function: identical instructions, constants and *ordered relocation
   targets*. Percentages are navigation only.
-- **The byte gate** (`match.exe --gate`; [docs/match.md](docs/match.md)): every counted function and global (claimed
-  and `MATCH`, or one no source can annotate, such as a compiler-generated function) and the claiming units' `.rtc`
-  sections spliced into a copy of the image at their addresses, their relocations resolved to the target's addresses
-  from our referents, and the copy hashed against `config/target.json`. A function counts when the gate splices it
-  exactly and it passes the code rules.
+- **The byte gate** (`match.exe --gate`; [docs/match.md](docs/match.md)): every counted function and global and the
+  claiming units' `.rtc` sections spliced into a copy of the image at their addresses, their relocations resolved to
+  the target's addresses from our referents, and the copy hashed against `config/target.json`. A function or global
+  counts when the gate splices it exactly and it passes the code rules.
+- **What counts** (owner's ruling): a function or global that is `MATCH` and claimed (its annotation has no `stop:`
+  or `pending:`), or one that no source can annotate, which counts when `MATCH` without an annotation: a
+  compiler-generated function (a name with a backquote, such as `` `scalar deleting destructor' `` or
+  `` `dynamic initializer for 'x'' ``, or no line entries in the PDB: implicit members), a constant that a header gives
+  every object including it (an internal-linkage global whose name the PDB records in several modules, such as
+  `LargeFloat`), and the compiler's `$initializer$` pointers.
 - Write "matched" only from the tool's printed result, never from memory, a score or an agent's verdict.
 
 ## Workflow
@@ -280,6 +285,8 @@ The catalogue is the `decomp-code-rules` skill. Two laws apply always:
   module, and an `extern` in its header. A function-local static stays in its function.
 - Compiler-generated data (literals, floating constants, RTC frame descriptors, ILT thunks) is never given an
   invented owner: it is verified by content.
+- A constant defined in a header has a copy, at its own address, in every object that includes it: it takes no
+  `// data:` line and counts when `MATCH` ("Objective and scores").
 - Never fake storage, padding or order.
 
 ## Verification
