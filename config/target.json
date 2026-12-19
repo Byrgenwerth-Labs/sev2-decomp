@@ -1,0 +1,143 @@
+{
+  "exe": {
+    "file": "SniperV2_CLI_Debug.exe",
+    "size": 16711168,
+    "sha256": "ba2323918c0f568e1fa2e3fca3ca1e439ddeeeafc0210f2f0da8bab9229afe15",
+    "timestamp": "0x4F0EFD47",
+    "linker_version": "9.00",
+    "image_base": "0x00400000",
+    "entry_point": "0x00B03757",
+    "size_of_image": 28311552,
+    "sections": [
+      {
+        "name": ".textbss",
+        "va": "0x00401000",
+        "vsize": 7197669,
+        "raw_offset": "0x00000000",
+        "raw_size": 0,
+        "characteristics": "0xE00000A0",
+        "sha256": null
+      },
+      {
+        "name": ".text",
+        "va": "0x00ADF000",
+        "vsize": 14895039,
+        "raw_offset": "0x00000400",
+        "raw_size": 14895104,
+        "characteristics": "0x60000020",
+        "sha256": "d87f6f5f5b5b439a24d9037249c5b1d18d4ff879c203427421c7d8e0feb5f04b"
+      },
+      {
+        "name": ".rdata",
+        "va": "0x01914000",
+        "vsize": 1146674,
+        "raw_offset": "0x00E34C00",
+        "raw_size": 1146880,
+        "characteristics": "0x40000040",
+        "sha256": "c9a872b9a4437b06d41c5ebc9e3bf2f70d8938e7998939655199d63f33a716af"
+      },
+      {
+        "name": ".data",
+        "va": "0x01A2C000",
+        "vsize": 4454296,
+        "raw_offset": "0x00F4CC00",
+        "raw_size": 67584,
+        "characteristics": "0xC0000040",
+        "sha256": "31c4b04c1a2d610f1441869379fa1196ed7b738b94f547ccf35d369a13263547"
+      },
+      {
+        "name": ".idata",
+        "va": "0x01E6C000",
+        "vsize": 9369,
+        "raw_offset": "0x00F5D400",
+        "raw_size": 9728,
+        "characteristics": "0xC0000040",
+        "sha256": "9d9797de04e7a0824f0828bf240b3931dcbf81dcd4aef6822678341815f34bea"
+      },
+      {
+        "name": ".rsrc",
+        "va": "0x01E6F000",
+        "vsize": 10240,
+        "raw_offset": "0x00F5FA00",
+        "raw_size": 10240,
+        "characteristics": "0x40000040",
+        "sha256": "5c1df5a7faf138cc1a71b9cfdf926d250561f6fb574a1d38f1be7e46b181d1e9"
+      },
+      {
+        "name": ".reloc",
+        "va": "0x01E72000",
+        "vsize": 580389,
+        "raw_offset": "0x00F62200",
+        "raw_size": 580608,
+        "characteristics": "0x42000040",
+        "sha256": "a615583133bd78daae3666a7af14dbd94b97f011238cb448d6578e9009c348ae"
+      }
+    ],
+    "contract_sections": [
+      ".text",
+      ".rdata",
+      ".data",
+      ".reloc"
+    ],
+    "codeview": {
+      "guid": "{56DB671A-A14B-4904-9DA1-2FBFFBD91F46}",
+      "age": 6,
+      "pdb_path": "L:\\SniperV2\\PC_Release\\SniperV2_CLI_Debug.pdb"
+    }
+  },
+  "pdb": {
+    "file": "SniperV2_CLI_Debug.pdb",
+    "size": 78998528,
+    "sha256": "0f8d64c1ef4cb1389af171874a62da32163226d3c04b2655dad1ace93c9cc593",
+    "block_size": 1024,
+    "block_count": 77147,
+    "info": {
+      "version": 20000404,
+      "signature": "0x4EB40FBB",
+      "age": 6,
+      "guid": "{56DB671A-A14B-4904-9DA1-2FBFFBD91F46}"
+    }
+  },
+  "toolchain": {
+    "name": "Visual C++ 2008 SP1 (cl 15.00.30729.01) with hotfix KB976656 (front end 15.0.30729.4455)",
+    "vc9_files": [
+      {
+        "file": "bin\\cl.exe",
+        "version": "15.0.30729.1",
+        "note": "VS2008 SP1 compiler driver (15.00.30729.01)"
+      },
+      {
+        "file": "bin\\c1xx.dll",
+        "version": "15.0.30729.4455",
+        "accepted_with_warning": "15.0.30729.1",
+        "note": "C++ front end of VS2008 SP1 + hotfix KB976656, as the PDB's S_COMPILE3 records give it; SP1's own front end is accepted with a warning"
+      },
+      {
+        "file": "bin\\c2.dll",
+        "version": "15.0.30729.1",
+        "note": "VS2008 SP1 back end"
+      },
+      {
+        "file": "bin\\link.exe",
+        "version": "9.0.30729.1",
+        "note": "VS2008 SP1 linker (9.00.30729.01)"
+      },
+      {
+        "file": "bin\\mspdb80.dll",
+        "note": "PDB writer used by cl /Zi and link"
+      }
+    ],
+    "sdks": [
+      {
+        "key": "winsdk",
+        "name": "Windows SDK v6.0A",
+        "include": "Include"
+      },
+      {
+        "key": "dxsdk",
+        "name": "DirectX SDK (June 2010)",
+        "include": "Include"
+      }
+    ]
+  }
+}

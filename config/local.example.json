@@ -1,0 +1,7 @@
+{
+  "exe": "D:\\path\\to\\SniperV2_CLI_Debug.exe",
+  "pdb": "D:\\path\\to\\SniperV2_CLI_Debug.pdb",
+  "vc9": "D:\\path\\to\\vc9sp1\\VC",
+  "winsdk": "D:\\path\\to\\winsdk-v6.0a",
+  "dxsdk": "C:\\Program Files (x86)\\Microsoft DirectX SDK (June 2010)"
+}
