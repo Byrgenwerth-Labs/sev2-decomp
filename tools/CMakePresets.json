@@ -1,0 +1,41 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "tools",
+      "displayName": "Tools (x64, Release)",
+      "generator": "Visual Studio 18 2026",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/../build/tools-cmake",
+      "cacheVariables": { "SEV2_TOOLS_OUT": "${sourceDir}/../build/tools" }
+    },
+    {
+      "name": "tools-debug",
+      "displayName": "Tools (x64, Debug)",
+      "generator": "Visual Studio 18 2026",
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/../build/tools-cmake-debug",
+      "cacheVariables": { "SEV2_TOOLS_OUT": "${sourceDir}/../build/tools/debug" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "tools", "configurePreset": "tools", "configuration": "Release", "jobs": 8 },
+    { "name": "tools-debug", "configurePreset": "tools-debug", "configuration": "Debug", "jobs": 8 }
+  ],
+  "testPresets": [
+    { "name": "tools", "configurePreset": "tools", "configuration": "Release",
+      "output": { "outputOnFailure": true }, "execution": { "jobs": 8, "timeout": 300 } },
+    { "name": "tools-debug", "configurePreset": "tools-debug", "configuration": "Debug",
+      "output": { "outputOnFailure": true }, "execution": { "jobs": 8, "timeout": 300 } }
+  ],
+  "workflowPresets": [
+    { "name": "tools", "displayName": "Configure, build and test every tool (Release)",
+      "steps": [ { "type": "configure", "name": "tools" }, { "type": "build", "name": "tools" },
+                 { "type": "test", "name": "tools" } ] },
+    { "name": "tools-build", "displayName": "Configure and build every tool (Release, no tests)",
+      "steps": [ { "type": "configure", "name": "tools" }, { "type": "build", "name": "tools" } ] },
+    { "name": "tools-debug", "displayName": "Configure, build and test every tool (Debug)",
+      "steps": [ { "type": "configure", "name": "tools-debug" }, { "type": "build", "name": "tools-debug" },
+                 { "type": "test", "name": "tools-debug" } ] }
+  ]
+}

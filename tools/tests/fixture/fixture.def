@@ -1,0 +1,4 @@
+LIBRARY fixture.dll
+EXPORTS
+    fixture_import
+    fixture_ordinal @7 NONAME
