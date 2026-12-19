@@ -148,6 +148,7 @@ typedef struct {
     size_t nrelocs;
     bool claimed;       /* an annotation claims it (match without stop/pending) */
     bool claim_failed;
+    u32 hash_ours, hash_theirs; /* source path hashes of our compile and of the kept copy's module */
 } FuncResult;
 
 typedef struct {
@@ -173,7 +174,12 @@ u32 func_code_length_ours(const Coff *obj, const FuncResult *f);
 /* The CRC variant of contribs.tsv (compare.c): data CRC of the object section's raw bytes. */
 u32 contrib_data_crc(const u8 *data, size_t n);
 /* reloc CRC: the COMDAT symbol's name, then per relocation in reverse order its symbol name, offset and type */
-u32 contrib_reloc_crc(const Coff *obj, int secno, const char *comdat_name);
+u32 contrib_reloc_crc(const Coff *obj, int secno, const char *comdat_name, u32 hash_ours, u32 hash_theirs);
+/* -ZI names a function's __LINE__Var static "<decorated>@<hash>", the hash a CRC-32 (0xEDB88320, init
+ * 0xFFFFFFFF, no final xor) of the lower-case path of the compiled source: ours differs from the original's. */
+u32 source_path_hash(const char *path);
+/* name with its "@<hash_ours>" suffix replaced by "@<hash_theirs>" (allocated), or NULL when it has none. */
+char *translate_suffix(const char *name, u32 hash_ours, u32 hash_theirs);
 /* false when a relocation names a static symbol ($LN labels, $SG strings: their part of the CRC is not known)
  * or a string literal (a __FILE__ path differs by its name) */
 bool contrib_reloc_crc_comparable(const Coff *obj, int secno);

@@ -30,20 +30,45 @@ static const Crc32 *contrib_crc(void) {
 
 u32 contrib_data_crc(const u8 *data, size_t n) { return crc32_calc(contrib_crc(), data, n); }
 
-u32 contrib_reloc_crc(const Coff *obj, int secno, const char *comdat_name) {
+u32 contrib_reloc_crc(const Coff *obj, int secno, const char *comdat_name, u32 hash_ours, u32 hash_theirs) {
     const Crc32 *c = contrib_crc();
     const CoffSection *sec = &obj->sections[secno - 1];
     u32 st = crc32_update(c, 0, comdat_name, strlen(comdat_name));
     for (u16 i = sec->nrelocs; i-- > 0;) {
         const CoffReloc *r = &sec->relocs[i];
         const CoffSymbol *s = coff_symbol(obj, r->symbol);
-        const char *name = s ? s->name : "";
+        char *theirs = s ? translate_suffix(s->name, hash_ours, hash_theirs) : NULL;
+        const char *name = theirs ? theirs : s ? s->name : "";
         u8 field[6] = {(u8)r->offset, (u8)(r->offset >> 8), (u8)(r->offset >> 16), (u8)(r->offset >> 24),
                        (u8)r->type, (u8)(r->type >> 8)};
         st = crc32_update(c, st, name, strlen(name));
         st = crc32_update(c, st, field, sizeof field);
+        free(theirs);
     }
     return st;
+}
+
+u32 source_path_hash(const char *path) {
+    static Crc32 crc; /* set up on the first call (one thread) */
+    static bool ready;
+    if (!ready) {
+        crc32_setup(&crc, 0xEDB88320u, 0xFFFFFFFFu, 0);
+        ready = true;
+    }
+    char *lower = xstrdup(path);
+    str_lower(lower);
+    u32 h = crc32_calc(&crc, lower, strlen(lower));
+    free(lower);
+    return h;
+}
+
+char *translate_suffix(const char *name, u32 hash_ours, u32 hash_theirs) {
+    size_t n = strlen(name);
+    if (hash_ours == hash_theirs || n < 10 || name[n - 9] != '@') return NULL;
+    char ours[9];
+    snprintf(ours, sizeof ours, "%08x", hash_ours);
+    if (strcmp(name + n - 8, ours) != 0) return NULL;
+    return xprintf("%.*s%08x", (int)(n - 8), name, hash_theirs);
 }
 
 bool contrib_reloc_crc_comparable(const Coff *obj, int secno) {
@@ -181,9 +206,9 @@ static const PdbFunc *find_pdb_func(Cmp *m, const CoffSymbol *s, u32 length, boo
 
 /* The address of one of our data symbols in the target, by name: publics, then the module's globals and
  * function-local statics. */
-static bool data_address(Cmp *m, const CoffSymbol *s, u32 *addr) {
+static bool data_address(Cmp *m, const CoffSymbol *s, const char *public_name, u32 *addr) {
     const PdbTables *t = &m->c->tabs;
-    const PdbPublic *pub = pdbtab_public(t, s->name);
+    const PdbPublic *pub = pdbtab_public(t, public_name);
     if (pub) {
         *addr = pub->va;
         return true;
@@ -294,7 +319,8 @@ static void set_detail(RelocCheck *rc, RefState st, char *detail) {
     rc->detail = detail;
 }
 
-static void check_reloc(Cmp *m, const FuncResult *fr, const CoffReloc *rel, RelocCheck *rc) {
+/* theirs: our symbol's name as the original object had it (translate_suffix), or NULL */
+static void check_reloc_as(Cmp *m, const FuncResult *fr, const CoffReloc *rel, RelocCheck *rc, const char *theirs) {
     Ctx *c = m->c;
     const CoffSection *sec = &m->obj->sections[fr->section - 1];
     memset(rc, 0, sizeof *rc);
@@ -375,7 +401,26 @@ static void check_reloc(Cmp *m, const FuncResult *fr, const CoffReloc *rel, Relo
                 known = true;
             }
         } else {
-            known = data_address(m, sym, &ours);
+            known = data_address(m, sym, theirs ? theirs : sym->name, &ours);
+            /* a function-local static with initialised data belongs to the function: its content too (-ZI's
+             * __LINE__Var holds the function's first line) */
+            if (known && sym->name[0] == '?' && strstr(sym->name, "@?") && dsec->data && target_raw == ours) {
+                char *detail = NULL;
+                if (compare_content(m, sym->section, sym->value, ours, &detail) != REF_OK) {
+                    rc->target = target_raw;
+                    rc->ours = ours;
+                    rc->has_ours = true;
+                    set_detail(rc, REF_WRONG,
+                               xprintf("+0x%X %s%s", rc->offset, detail,
+                                       str_prefix(sym->name, "?__LINE__Var@")
+                                           ? " (__LINE__Var holds the function's first line: the function is not at "
+                                             "its original line)"
+                                           : ""));
+                    free(detail);
+                    return;
+                }
+                free(detail);
+            }
         }
         if (!known) {
             char *detail = NULL;
@@ -386,7 +431,7 @@ static void check_reloc(Cmp *m, const FuncResult *fr, const CoffReloc *rel, Relo
             return;
         }
     } else if (sym->section == COFF_SYM_UNDEFINED) {
-        const PdbPublic *pub = pdbtab_public(&c->tabs, sym->name);
+        const PdbPublic *pub = pdbtab_public(&c->tabs, theirs ? theirs : sym->name);
         if (pub) {
             ours = pub->va;
             known = true;
@@ -424,6 +469,13 @@ static void check_reloc(Cmp *m, const FuncResult *fr, const CoffReloc *rel, Relo
     set_detail(rc, REF_WRONG, xprintf("+0x%X: ours %s (%s), the target's %s", rc->offset, sym->name, want, got));
     free(want);
     free(got);
+}
+
+static void check_reloc(Cmp *m, const FuncResult *fr, const CoffReloc *rel, RelocCheck *rc) {
+    const CoffSymbol *sym = coff_symbol(m->obj, rel->symbol);
+    char *theirs = sym ? translate_suffix(sym->name, fr->hash_ours, fr->hash_theirs) : NULL;
+    check_reloc_as(m, fr, rel, rc, theirs);
+    free(theirs);
 }
 
 /* ---- one function ---------------------------------------------------------------------------------------------- */
@@ -533,7 +585,7 @@ static void compare_func(Cmp *m, FuncResult *fr) {
     if (crc_variant_known && (fr->status == ST_MATCH || fr->status == ST_MATCHQ) && pc && pc->has_crc &&
         fr->sec_offset == 0 && len == sec->raw_size && pc->size == len) {
         u32 dcrc = contrib_data_crc(sec->data, sec->raw_size);
-        u32 rcrc = contrib_reloc_crc(m->obj, fr->section, fr->sym);
+        u32 rcrc = contrib_reloc_crc(m->obj, fr->section, fr->sym, fr->hash_ours, fr->hash_theirs);
         bool generated = !contrib_reloc_crc_comparable(m->obj, fr->section);
         if (dcrc != pc->data_crc) {
             free(fr->detail);
@@ -571,6 +623,10 @@ bool compare_unit(Ctx *c, const PdbModule *mod, const Coff *obj, UnitResult *out
     memset(out, 0, sizeof *out);
     out->crc_checked = crc_variant_known;
     Cmp m = {c, mod, obj, {0}, {0}, {0}};
+    /* the path our compile was given: the module's source, rewritten */
+    char *our_source = pathmap_apply(&c->paths, mod->source);
+    u32 hash_ours = source_path_hash(our_source ? our_source : mod->source);
+    free(our_source);
     for (size_t i = 0; i < c->tabs.nfuncs; i++) {
         if (c->tabs.funcs[i].mod == mod->mod && c->tabs.funcs[i].kind != PDB_OTHER) vec_push(&m.mod_funcs, (u32)i);
     }
@@ -609,6 +665,8 @@ bool compare_unit(Ctx *c, const PdbModule *mod, const Coff *obj, UnitResult *out
         fr->name = xstrdup(*f->name ? f->name : of->sym->name);
         fr->shared = f->mod != mod->mod;
         fr->owner = pdbtab_module(&c->tabs, f->mod);
+        fr->hash_ours = hash_ours;
+        fr->hash_theirs = source_path_hash(fr->owner && *fr->owner->source ? fr->owner->source : mod->source);
         compare_func(&m, fr);
     }
     for (size_t i = 0; i < m.mod_funcs.len; i++) {

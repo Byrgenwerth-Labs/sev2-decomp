@@ -120,6 +120,14 @@ used `vc90_ib_<n>.pdb` names; the file name of the PDB changes nothing in the ob
     against the target's bytes at the referent. A string that holds a path (`__FILE__`) is equal when the target's,
     rewritten by `config/paths.tsv`, equals ours (case-insensitively).
   - Other relocation types in code are reported (`MATCH?`).
+  - **`__LINE__Var` and the path hash.** Under `-ZI`, `__LINE__` inside a function is `__LINE__Var + n`, where
+    `__LINE__Var` is a function-local static holding the function's first line, decorated
+    `?__LINE__Var@?1??<function>@4JA@<hash>`: the hash is CRC-32 (0xEDB88320, init 0xFFFFFFFF, no final XOR) of
+    the lower-case path of the compiled source, so ours (`e:\sev2-decomp\src\...`) differs from the original's
+    (`c:\sourcecode\asura_root\...`). A name that ends in `@<our hash>` is looked up with the hash of the module's
+    original `source` (for a `SHARED` function, of the kept copy's module), in the publics and in the relocation
+    CRC. A function-local static with initialised data that resolves by name is also compared by content: a
+    function whose `__LINE__Var` differs is `REFERENT`, "not at its original line".
 - **Similarity** (`DIFF`, `SIZE`): the longest common subsequence of the two instruction lists (relocated fields
   masked), as `2 * LCS / (n + m)` in percent. Navigation only.
 

@@ -197,7 +197,7 @@ static int run_tests(int argc, char **argv) {
     Coff obj;
     REQUIRE(coff_parse(&obj, obj_bytes, sizeof obj_bytes, "synthetic.obj"));
     const char *dir = "build\\tmp\\test_match_compare";
-    u32 dcrc = contrib_data_crc(obj.sections[0].data, 24), rcrc = contrib_reloc_crc(&obj, 1, "_f");
+    u32 dcrc = contrib_data_crc(obj.sections[0].data, 24), rcrc = contrib_reloc_crc(&obj, 1, "_f", 0, 0);
     if (write_tables(dir, dcrc, rcrc)) return 1;
 
     Ctx c;
@@ -268,6 +268,13 @@ static int run_tests(int argc, char **argv) {
     obj.sections[0].relocs[2].symbol = 8; /* the string's field names __imp__Sleep@4: externals only */
     CHECK(contrib_reloc_crc_comparable(&obj, 1));
     obj.sections[0].relocs[2].symbol = 7;
+
+    /* -ZI's __LINE__Var names end in a hash of the compiled source's path: ours becomes the original's */
+    CHECK_U64(source_path_hash("C:\\SourceCode\\ASURA_ROOT\\Asura\\PC-CLI\\Core\\Asura_Windows.cpp"), 0x1fd7e91d);
+    char *t = translate_suffix("?__LINE__Var@?1??F@@YAXXZ@4JA@917a4a0e", 0x917a4a0e, 0x1fd7e91d);
+    CHECK_STR(t, "?__LINE__Var@?1??F@@YAXXZ@4JA@1fd7e91d");
+    free(t);
+    CHECK(translate_suffix("?g_x@@3HA", 0x917a4a0e, 0x1fd7e91d) == NULL);
 
     dis_close(c.dis);
     umap_free(&c.import_by_iat);
