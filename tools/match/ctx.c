@@ -21,6 +21,18 @@ bool ctx_open(Ctx *c, bool need_target) {
     if (!pathmap_load_default(&c->paths)) return false;
     if (!pdbtab_load(&c->tabs, NULL, PDBTAB_ALL)) return false;
     c->have_tabs = true;
+    for (size_t i = 0; i < c->tabs.nglobals; i++) {
+        const PdbGlobal *g = &c->tabs.globals[i];
+        if (g->has_func || !*g->name || g->mod < 0 || strcmp(g->kind, "ldata") != 0) continue;
+        (*smap_put(&c->ldata_modules, g->name, NULL))++;
+    }
+    for (size_t i = 0; i < c->tabs.nthunks; i++) {
+        const PdbThunk *th = &c->tabs.thunks[i];
+        bool inserted = false;
+        u64 *first = umap_put(&c->ilt_first, th->target, &inserted);
+        if (inserted) *first = th->va;
+        (*umap_put(&c->ilt_count, th->target, NULL))++;
+    }
     if (need_target) {
         const char *exe = config_str(&c->local, "exe");
         if (!exe || !pe_load(&c->pe, exe)) return false;
@@ -42,6 +54,9 @@ void ctx_close(Ctx *c) {
     free(c->vc9);
     pathmap_free(&c->paths);
     if (c->have_tabs) pdbtab_free(&c->tabs);
+    smap_free(&c->ldata_modules);
+    umap_free(&c->ilt_first);
+    umap_free(&c->ilt_count);
     if (c->have_pe) {
         pe_relocs_free(&c->relocs);
         pe_imports_free(c->imports, c->nimports);

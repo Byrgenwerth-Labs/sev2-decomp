@@ -12,6 +12,7 @@ enum {
     COFF_MACHINE_I386 = 0x14C,
     /* section characteristics */
     COFF_SCN_CNT_CODE = 0x20,
+    COFF_SCN_CNT_INIT_DATA = 0x40,
     COFF_SCN_CNT_UNINIT_DATA = 0x80,
     COFF_SCN_LNK_INFO = 0x200,
     COFF_SCN_LNK_REMOVE = 0x800,

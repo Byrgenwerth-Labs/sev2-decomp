@@ -33,6 +33,9 @@ typedef struct {
     PeImport *imports;
     size_t nimports;
     U32Map import_by_iat; /* IAT slot va -> index into imports */
+    StrMap ldata_modules; /* name of an internal-linkage global -> the number of modules that have one */
+    U32Map ilt_first;     /* procedure va -> the first incremental-link thunk that jumps to it */
+    U32Map ilt_count;     /* procedure va -> how many thunks jump to it */
     Disasm *dis;
     bool keep;    /* --keep: leave the scratch folders */
     bool verbose; /* --verbose: compile output even on success */
@@ -151,19 +154,69 @@ typedef struct {
     u32 hash_ours, hash_theirs; /* source path hashes of our compile and of the kept copy's module */
 } FuncResult;
 
+typedef enum {
+    DATA_GLOBAL, /* a global of the module: a data record of the PDB */
+    DATA_RTC,    /* an -RTC1 section (.rtc$IMZ, .rtc$TMZ): a pointer to _RTC_InitBase or _RTC_Shutdown */
+} DataKind;
+
+typedef struct {
+    DataKind kind;
+    const PdbGlobal *pdb; /* DATA_GLOBAL: the PDB's record (NULL: none at va) */
+    bool has_target;      /* va is the target's copy; false: EXTRA */
+    u32 va;
+    int section;          /* our object section (1-based); 0: MISSING */
+    u32 sec_offset;       /* our symbol's offset in that section */
+    u32 length;           /* our bytes compared (the target's size, or ours to the next symbol) */
+    u32 expected;         /* the target's size */
+    bool uninit;          /* ours is uninitialised data */
+    const char *sym;      /* our symbol (decorated); NULL for MISSING */
+    char *name;
+    bool shared;          /* a global of another module (a COMDAT kept elsewhere) */
+    bool auto_count;      /* counts when MATCH without an annotation: a generated global ($initializer$), or a
+                           * constant a header gives every object (an internal-linkage name in several modules) */
+    Status status;
+    char *detail;
+    RelocCheck *relocs;
+    size_t nrelocs;
+    bool claimed;
+    bool claim_failed;
+    u32 hash_ours, hash_theirs;
+} DataResult;
+
+typedef VEC(DataResult) DataResultList;
+
 typedef struct {
     FuncResult *funcs;
     size_t nfuncs;
     u32 counts[ST_COUNT];        /* the unit's own functions */
     u32 shared_counts[ST_COUNT]; /* SHARED lines */
     bool crc_checked;            /* the CRC variant is known (docs/match.md) */
+    DataResult *data;            /* the globals, then the .rtc sections */
+    size_t ndata;
+    u32 global_counts[ST_COUNT]; /* the unit's own globals */
+    u32 rtc_counts[ST_COUNT];
 } UnitResult;
 
-/* Compares every function the PDB places in mod and every function of the object. */
+/* Compares every function the PDB places in mod and every function of the object, then the module's globals and
+ * the object's data symbols, then the object's .rtc sections and the module's. */
 bool compare_unit(Ctx *c, const PdbModule *mod, const Coff *obj, UnitResult *out);
+/* The module's globals: data records of the PDB, not function-local, named, whose module (or, for a record of the
+ * global stream only, whose contribution's module) is mod. */
+bool global_of_module(const PdbGlobal *g, i32 mod);
 void unit_result_free(UnitResult *r);
-/* The function of a result by its PDB name, decorated name or address ("0x..."). */
+/* The function of a result by its address ("0x..."), its PDB name or decorated name, or a short form of the name:
+ * its last components ("ReadFromChunkStream", "SetTriggerTime::ReadFromChunkStream"), then the same
+ * case-insensitively, then a case-insensitive substring. The first of these rules that finds anything must find
+ * one function: NULL (err_msg lists the candidates) when it finds several, or when none finds any. */
 FuncResult *unit_result_find(UnitResult *r, const char *name);
+
+/* The 4 bytes the linker writes at one of our relocated fields whose referent is right (rc->state REF_OK), computed
+ * from our referent: its address in the target (a procedure's through its incremental-link thunk: the only one,
+ * or, when it has several, the one the target's field reaches) plus the addend stored in our object, relative to
+ * the field's end for REL32. secno, sec_offset and va place the item that holds the field. False (err_msg says
+ * why) for a field that has no such value. */
+bool reloc_linked_value(Ctx *c, const Coff *obj, int secno, u32 sec_offset, u32 va, const RelocCheck *rc,
+                        u32 *out);
 
 /* The code length of a function (without the RTC descriptors and other data after the code). */
 u32 func_code_length_target(Ctx *c, const FuncResult *f);
@@ -190,6 +243,7 @@ typedef struct {
     char *file;
     u32 line;
     u32 va;
+    bool data; /* `// data:` (a global), else `// match:` */
     bool stop, pending;
     char *def_name;  /* the name of the function defined next ("" when none was found) */
     u32 def_line;
@@ -203,6 +257,24 @@ bool annot_scan(const char *path, AnnotList *out, StrList *errors);
  * marks claimed results. Returns the number of claims that are not MATCH. */
 u32 annot_check(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList *errors);
 void annot_list_free(AnnotList *l);
+
+/* ---- the byte gate and the progress report (gate.c) ----------------------------------------------------------- */
+
+typedef struct Gate Gate;
+
+/* A function that no source can annotate (a compiler-generated one: a name with a backquote, or no line entries
+ * in the PDB) counts when it is MATCH. */
+bool func_auto_counts(const PdbFunc *f);
+/* A copy of the target to splice into (c needs the target). */
+Gate *gate_new(Ctx *c);
+/* Splices a unit's counted items: functions claimed (or func_auto_counts) and MATCH, globals claimed (or
+ * auto_count) and MATCH, .rtc sections claimed and MATCH; unit_rc is run_unit's exit code for the unit. */
+void gate_unit(Gate *g, const Unit *u, const Coff *obj, const UnitResult *r, int unit_rc);
+/* A unit that did not compile or compare. */
+void gate_unit_failed(Gate *g, const char *unit, const char *why);
+/* Writes the copy to build\gate\, checks its hashes against config/target.json, prints the result, writes the
+ * progress report to report_path (NULL: none) and frees g. Returns 0 (PASS), 1 (FAIL) or 2 (the report failed). */
+int gate_finish(Gate *g, const char *report_path);
 
 /* ---- views (view.c) ------------------------------------------------------------------------------------------- */
 

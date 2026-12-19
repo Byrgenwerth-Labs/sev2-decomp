@@ -177,6 +177,95 @@ static Status run_compare(Ctx *c, const Coff *obj, const char **detail_out) {
     return st;
 }
 
+/* The gate's values of f's four relocated fields, computed from our referents, against the image's fields. */
+static u32 linked_mismatches(Ctx *c, const Coff *obj, const u8 *img) {
+    UnitResult r;
+    compare_unit(c, &c->tabs.modules[0], obj, &r);
+    u32 bad = 0;
+    for (size_t i = 0; r.nfuncs == 1 && i < r.funcs[0].nrelocs; i++) {
+        u32 value = 0;
+        const RelocCheck *rc = &r.funcs[0].relocs[i];
+        const u8 *f = img + 0x200 + rc->offset;
+        u32 want = (u32)f[0] | (u32)f[1] << 8 | (u32)f[2] << 16 | (u32)f[3] << 24;
+        if (!reloc_linked_value(c, obj, 1, 0, 0x401000, rc, &value)) {
+            fprintf(stderr, "  +0x%X: %s\n", rc->offset, err_msg());
+            bad++;
+        } else if (value != want) {
+            if (getenv("TEST_VERBOSE")) fprintf(stderr, "  +0x%X: 0x%08X, the image's 0x%08X\n", rc->offset, value, want);
+            bad++;
+        }
+    }
+    if (r.nfuncs != 1 || r.funcs[0].nrelocs != 4) bad += 100;
+    unit_result_free(&r);
+    return bad;
+}
+
+/* --diff's names: exact, last components, case-insensitive, substring; several is an error */
+static void test_find(void) {
+    static FuncResult funcs[4];
+    memset(funcs, 0, sizeof funcs);
+    static const char *const names[4] = {"A::B::Init", "C::Init", "A::B::Update", "A::B::UpdateAll"};
+    for (int i = 0; i < 4; i++) {
+        funcs[i].name = (char *)names[i];
+        funcs[i].va = 0x1000 + 0x10 * (u32)i;
+        funcs[i].pdb = (const PdbFunc *)&funcs[i]; /* any non-NULL: a function of the PDB */
+    }
+    UnitResult r;
+    memset(&r, 0, sizeof r);
+    r.funcs = funcs;
+    r.nfuncs = 4;
+    CHECK(unit_result_find(&r, "C::Init") == &funcs[1]);
+    CHECK(unit_result_find(&r, "B::Init") == &funcs[0]);
+    CHECK(unit_result_find(&r, "Init") == NULL); /* two of them */
+    CHECK(strstr(err_msg(), "A::B::Init") && strstr(err_msg(), "C::Init"));
+    CHECK(unit_result_find(&r, "Update") == &funcs[2]); /* the last component, before a substring */
+    CHECK(unit_result_find(&r, "updateall") == &funcs[3]);
+    CHECK(unit_result_find(&r, "dateAl") == &funcs[3]);
+    CHECK(unit_result_find(&r, "0x1010") == &funcs[1]);
+    CHECK(unit_result_find(&r, "Nothing") == NULL);
+}
+
+/* `// data:` annotations: the name of the variable defined next */
+static int test_data_annotations(const char *dir) {
+    char *path = path_join(dir, "annot.cpp");
+    static const char text[] =
+        "// data: 0x01A3004A\n"
+        "bool Asura_Viewport::s_bChanged = true;\n"
+        "// data: 0x01BE5D24\n"
+        "// stop: test\n"
+        "int Asura_Viewport::s_iWidth;\n"
+        "// data: 0x01A361C4\n"
+        "static const char *szNAME = \".Name\";\n"
+        "// data: 0x01000000\n"
+        "float g_afTable[4][4] = {\n"
+        "// data: 0x01000040\n"
+        "void (__cdecl *g_pfnCallback)(int) = 0;\n"
+        "// data: 0x01000044\n"
+        "Asura_Array<int, 4> g_xArray(1, 2);\n"
+        "// match: 0x00401000\n"
+        "void Foo::Bar(int i)\n";
+    REQUIRE(fs_write_atomic(path, text, sizeof text - 1));
+    AnnotList l = {0};
+    StrList errors = {0};
+    REQUIRE(annot_scan(path, &l, &errors));
+    CHECK_U64(errors.len, 0);
+    REQUIRE(l.len == 7);
+    CHECK(l.data[0].data && !l.data[0].stop);
+    CHECK_STR(l.data[0].def_name, "Asura_Viewport::s_bChanged");
+    CHECK(l.data[1].stop);
+    CHECK_STR(l.data[1].def_name, "Asura_Viewport::s_iWidth");
+    CHECK_STR(l.data[2].def_name, "szNAME");
+    CHECK_STR(l.data[3].def_name, "g_afTable");
+    CHECK_STR(l.data[4].def_name, "g_pfnCallback");
+    CHECK_STR(l.data[5].def_name, "g_xArray");
+    CHECK(!l.data[6].data);
+    CHECK_STR(l.data[6].def_name, "Foo::Bar");
+    annot_list_free(&l);
+    strlist_free(&errors);
+    free(path);
+    return 0;
+}
+
 #define CHECK_STATUS(c, obj, want)                                                                               \
     do {                                                                                                          \
         const char *d_;                                                                                           \
@@ -263,6 +352,25 @@ static int run_tests(int argc, char **argv) {
     c.tabs.funcs[0].contrib_size = 24;
 
     CHECK_STATUS(&c, &obj, ST_MATCH);
+
+    /* the gate: each field's value from our referent (the call through g's only thunk, the global, the string
+     * where the target has the same content, the import slot) is the image's */
+    umap_set(&c.ilt_first, 0x401200, 0x401100);
+    umap_set(&c.ilt_count, 0x401200, 1);
+    CHECK_U64(linked_mismatches(&c, &obj, img), 0);
+    /* g with no thunk: the linker would call it directly, and the gate's bytes differ from the image's */
+    umap_free(&c.ilt_first);
+    umap_free(&c.ilt_count);
+    CHECK_U64(linked_mismatches(&c, &obj, img), 1);
+    /* g with two thunks: the one the target's field reaches */
+    umap_set(&c.ilt_first, 0x401200, 0x401180);
+    umap_set(&c.ilt_count, 0x401200, 2);
+    CHECK_U64(linked_mismatches(&c, &obj, img), 0);
+    umap_free(&c.ilt_first);
+    umap_free(&c.ilt_count);
+
+    test_find();
+    if (test_data_annotations(dir)) return 1;
 
     /* the relocation CRC: a section whose relocations all name externals is checked */
     obj.sections[0].relocs[2].symbol = 8; /* the string's field names __imp__Sleep@4: externals only */

@@ -153,7 +153,7 @@ static bool load_globals(PdbTables *pt, const char *file) {
     if (!need_cols(t, file, need, COUNTOF(need))) return false;
     int c_va = tsv_col(t, "va"), c_kind = tsv_col(t, "kind"), c_name = tsv_col(t, "name"),
         c_type = tsv_col(t, "type_name"), c_mod = tsv_col(t, "mod"), c_func = tsv_col(t, "func_va"),
-        c_size = tsv_col(t, "size");
+        c_size = tsv_col(t, "size"), c_cmod = tsv_col(t, "contrib_mod");
     pt->globals = xcalloc(t->nrows ? t->nrows : 1, sizeof *pt->globals);
     Row r = {t, file, 0, true};
     for (r.row = 0; r.row < t->nrows && r.ok; r.row++) {
@@ -165,6 +165,7 @@ static bool load_globals(PdbTables *pt, const char *file) {
         g->mod = cell_i32(&r, c_mod, -1);
         g->func_va = cell_u32(&r, c_func, &g->has_func);
         g->size = cell_u32(&r, c_size, &g->has_size);
+        g->contrib_mod = cell_i32(&r, c_cmod, -1);
     }
     pt->nglobals = t->nrows;
     return r.ok;
@@ -232,6 +233,11 @@ static int cmp_global_va(const void *a, const void *b) {
     return x->va < y->va ? -1 : x->va > y->va ? 1 : 0;
 }
 
+static int cmp_contrib_va(const void *a, const void *b) {
+    const PdbContrib *x = &g_sort_tables->contribs[*(const u32 *)a], *y = &g_sort_tables->contribs[*(const u32 *)b];
+    return x->va < y->va ? -1 : x->va > y->va ? 1 : 0;
+}
+
 static void build_indexes(PdbTables *t) {
     for (size_t i = 0; i < t->nfuncs; i++) {
         /* a procedure wins over a thunk record at the same address */
@@ -263,6 +269,9 @@ static void build_indexes(PdbTables *t) {
     t->globals_sorted = xmalloc((t->nglobals ? t->nglobals : 1) * sizeof *t->globals_sorted);
     for (size_t i = 0; i < t->nglobals; i++) t->globals_sorted[i] = (u32)i;
     if (t->nglobals) qsort(t->globals_sorted, t->nglobals, sizeof *t->globals_sorted, cmp_global_va);
+    t->contribs_sorted = xmalloc((t->ncontribs ? t->ncontribs : 1) * sizeof *t->contribs_sorted);
+    for (size_t i = 0; i < t->ncontribs; i++) t->contribs_sorted[i] = (u32)i;
+    if (t->ncontribs) qsort(t->contribs_sorted, t->ncontribs, sizeof *t->contribs_sorted, cmp_contrib_va);
     g_sort_tables = NULL;
 }
 
@@ -323,6 +332,7 @@ void pdbtab_free(PdbTables *t) {
     smap_free(&t->func_by_mangled);
     free(t->funcs_sorted);
     free(t->globals_sorted);
+    free(t->contribs_sorted);
     memset(t, 0, sizeof *t);
 }
 
@@ -396,6 +406,21 @@ const PdbGlobal *pdbtab_global_containing(const PdbTables *t, u32 va) {
 const PdbContrib *pdbtab_contrib_at(const PdbTables *t, u32 va) {
     const u64 *v = umap_get(&t->contrib_by_va, va);
     return v ? &t->contribs[*v] : NULL;
+}
+
+const PdbContrib *pdbtab_contrib_containing(const PdbTables *t, u32 va) {
+    size_t lo = 0, hi = t->ncontribs; /* the last contribution with start <= va: contributions do not overlap */
+    while (lo < hi) {
+        size_t mid = (lo + hi) / 2;
+        if (t->contribs[t->contribs_sorted[mid]].va <= va) {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    if (!lo) return NULL;
+    const PdbContrib *c = &t->contribs[t->contribs_sorted[lo - 1]];
+    return va < c->va + c->size ? c : NULL;
 }
 
 const PdbThunk *pdbtab_thunk_at(const PdbTables *t, u32 va) {

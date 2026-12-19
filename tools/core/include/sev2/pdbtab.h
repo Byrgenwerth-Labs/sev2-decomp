@@ -49,6 +49,7 @@ typedef struct {
     bool has_func;
     u32 size;
     bool has_size;
+    i32 contrib_mod; /* the module of the section contribution that holds va (-1: none) */
 } PdbGlobal;
 
 typedef struct {
@@ -84,6 +85,7 @@ typedef struct {
     StrMap pub_by_name, func_by_mangled;
     u32 *funcs_sorted; /* function indexes by va, then size (for containment lookups) */
     u32 *globals_sorted;
+    u32 *contribs_sorted; /* contribution indexes by va */
 } PdbTables;
 
 /* The tables of `which` from dir (NULL: build/pdb of the repository, or SEV2_PDB_DIR when that is set). A missing
@@ -99,6 +101,7 @@ const PdbPublic *pdbtab_public_at(const PdbTables *t, u32 va);
 const PdbGlobal *pdbtab_global_at(const PdbTables *t, u32 va);
 const PdbGlobal *pdbtab_global_containing(const PdbTables *t, u32 va); /* needs the global's size */
 const PdbContrib *pdbtab_contrib_at(const PdbTables *t, u32 va);
+const PdbContrib *pdbtab_contrib_containing(const PdbTables *t, u32 va); /* [va, va + size) holds va */
 /* The incremental-link thunk at va (an S_TRAMPOLINE), or NULL. */
 const PdbThunk *pdbtab_thunk_at(const PdbTables *t, u32 va);
 /* va followed through incremental-link thunks (at most 4 hops). */

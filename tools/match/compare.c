@@ -154,6 +154,7 @@ typedef struct {
     const Coff *obj;
     U32Vec mod_funcs;   /* function indexes of the unit's module (gproc, lproc, thunk) */
     U32Vec mod_globals; /* global indexes of the unit's module */
+    U32Vec data_globals; /* the module's globals (global_of_module) */
     U32Map taken;       /* PDB va -> 1 once a result claims it */
 } Cmp;
 
@@ -319,8 +320,16 @@ static void set_detail(RelocCheck *rc, RefState st, char *detail) {
     rc->detail = detail;
 }
 
+/* Where a compared item (a function, a global, a section) lies: in our object and in the target. */
+typedef struct {
+    int section;    /* our object section (1-based) */
+    u32 sec_offset; /* the item's start in it */
+    u32 va;         /* the item's address in the target */
+    u32 hash_ours, hash_theirs; /* source path hashes (translate_suffix) */
+} Place;
+
 /* theirs: our symbol's name as the original object had it (translate_suffix), or NULL */
-static void check_reloc_as(Cmp *m, const FuncResult *fr, const CoffReloc *rel, RelocCheck *rc, const char *theirs) {
+static void check_reloc_as(Cmp *m, const Place *fr, const CoffReloc *rel, RelocCheck *rc, const char *theirs) {
     Ctx *c = m->c;
     const CoffSection *sec = &m->obj->sections[fr->section - 1];
     memset(rc, 0, sizeof *rc);
@@ -471,11 +480,177 @@ static void check_reloc_as(Cmp *m, const FuncResult *fr, const CoffReloc *rel, R
     free(got);
 }
 
-static void check_reloc(Cmp *m, const FuncResult *fr, const CoffReloc *rel, RelocCheck *rc) {
+static void check_reloc(Cmp *m, const Place *fr, const CoffReloc *rel, RelocCheck *rc) {
     const CoffSymbol *sym = coff_symbol(m->obj, rel->symbol);
     char *theirs = sym ? translate_suffix(sym->name, fr->hash_ours, fr->hash_theirs) : NULL;
     check_reloc_as(m, fr, rel, rc, theirs);
     free(theirs);
+}
+
+/* ---- the linked value of a relocated field (the gate) ---------------------------------------------------------- */
+
+/* The thunk through which the target reaches procedure f: its only one; when it has several, `raw` (the target's
+ * field's referent) if that is one of them, else the first; f itself when it has none. */
+static u32 ilt_entry(Ctx *c, u32 f, u32 raw) {
+    const u64 *n = umap_get(&c->ilt_count, f);
+    if (!n) return f;
+    const u64 *first = umap_get(&c->ilt_first, f);
+    if (*n > 1) {
+        const PdbThunk *th = pdbtab_thunk_at(&c->tabs, raw);
+        if (th && th->target == f) return raw;
+    }
+    return (u32)*first;
+}
+
+bool reloc_linked_value(Ctx *c, const Coff *obj, int secno, u32 sec_offset, u32 va, const RelocCheck *rc,
+                        u32 *out) {
+    const CoffSection *sec = &obj->sections[secno - 1];
+    u32 at = sec_offset + rc->offset;
+    if (rc->state != REF_OK) return err_set("+0x%X %s: the referent is not right", rc->offset, rc->sym);
+    if (rc->type != COFF_REL_I386_DIR32 && rc->type != COFF_REL_I386_REL32) {
+        return err_set("+0x%X %s: a %s relocation", rc->offset, rc->sym, coff_reloc_type_name(rc->type));
+    }
+    if (!sec->data || at + 4 > sec->raw_size) return err_set("+0x%X: the field is outside the section", rc->offset);
+    u32 addend = rd32(sec->data + at);
+    u32 place = va + rc->offset;
+    const CoffSymbol *sym = coff_symbol(obj, rc->sym_index);
+    if (!sym) return err_set("+0x%X: relocation symbol %u is not a symbol", rc->offset, rc->sym_index);
+    u32 field = 0, s = 0;
+    if (!pe_read_u32(&c->pe, place, &field)) return err_set("+0x%X: the target's field is not file-backed", rc->offset);
+    u32 raw = rc->type == COFF_REL_I386_DIR32 ? field - addend : place + 4 + field - addend;
+    if (rc->content) {
+        /* compiler-generated data, placed where the target has the same content: for a section symbol the
+         * referent found is the section's start plus the addend */
+        s = is_section_symbol(sym) && sym->section != secno ? rc->target - addend : rc->target;
+    } else if (rc->has_ours) {
+        s = rc->ours;
+        const PdbFunc *f = sym->section != secno ? pdbtab_func_at(&c->tabs, s) : NULL;
+        if (f && f->kind != PDB_THUNK) s = ilt_entry(c, s, raw);
+    } else if (str_prefix(sym->name, "__imp_")) {
+        u32 n = 0;
+        for (size_t i = 0; i < c->nimports; i++) {
+            if (!import_matches(sym->name, &c->imports[i])) continue;
+            s = c->pe.image_base + c->imports[i].iat_rva;
+            n++;
+        }
+        if (n != 1) return err_set("+0x%X %s: %u imports have that name", rc->offset, sym->name, n);
+    } else {
+        return err_set("+0x%X %s: no address for the referent", rc->offset, sym->name);
+    }
+    *out = rc->type == COFF_REL_I386_DIR32 ? s + addend : s + addend - (place + 4);
+    return true;
+}
+
+/* ---- one range of the object against the target -------------------------------------------------------------- */
+
+typedef struct {
+    RelocCheck *relocs; /* the relocations inside the range (owned by the caller once done) */
+    size_t nrelocs;
+    u8 *mask;           /* len bytes: 1 on a relocated field */
+    u32 ndiff, first_diff;
+    u32 extra_addr, first_extra; /* base relocations of the target where ours has no DIR32 field */
+    u32 wrong, unresolved;
+    const RelocCheck *first_wrong, *first_unres;
+} RangeCheck;
+
+/* Our bytes [pl->sec_offset, + len) against the target's at pl->va: the bytes outside relocated fields (over
+ * cmp_len; none when ours or theirs is NULL), each relocation's referent, the target's base relocations. */
+static void check_range(Cmp *m, const Place *pl, u32 len, const u8 *theirs, u32 cmp_len, RangeCheck *k) {
+    Ctx *c = m->c;
+    const CoffSection *sec = &m->obj->sections[pl->section - 1];
+    const u8 *ours = sec->data ? sec->data + pl->sec_offset : NULL;
+    memset(k, 0, sizeof *k);
+    k->mask = xcalloc(len ? len : 1, 1);
+    u8 *dir32 = xcalloc(len ? len : 1, 1);
+    VEC(RelocCheck) checks = {0};
+    for (u16 i = 0; i < sec->nrelocs; i++) {
+        const CoffReloc *r = &sec->relocs[i];
+        if (r->offset < pl->sec_offset || r->offset >= pl->sec_offset + len) continue;
+        u32 off = r->offset - pl->sec_offset;
+        u32 width = r->type == COFF_REL_I386_DIR16 || r->type == COFF_REL_I386_REL16 ||
+                            r->type == COFF_REL_I386_SECTION
+                        ? 2
+                        : r->type == COFF_REL_I386_SECREL7 ? 1 : 4;
+        for (u32 b = 0; b < width && off + b < len; b++) k->mask[off + b] = 1;
+        if (r->type == COFF_REL_I386_DIR32) dir32[off] = 1;
+        RelocCheck *rc = vec_push_zero(&checks);
+        check_reloc(m, pl, r, rc);
+    }
+    k->relocs = checks.data;
+    k->nrelocs = checks.len;
+    for (u32 i = 0; ours && theirs && i < cmp_len; i++) {
+        if (!k->mask[i] && ours[i] != theirs[i]) {
+            if (!k->ndiff) k->first_diff = i;
+            k->ndiff++;
+        }
+    }
+    u32 rva = pl->va - c->pe.image_base;
+    for (size_t b = pe_reloc_lower_bound(&c->relocs, rva); b < c->relocs.count && c->relocs.rvas[b] < rva + cmp_len;
+         b++) {
+        u32 off = c->relocs.rvas[b] - rva;
+        if (!dir32[off]) {
+            if (!k->extra_addr) k->first_extra = off;
+            k->extra_addr++;
+        }
+    }
+    for (size_t i = 0; i < k->nrelocs; i++) {
+        if (k->relocs[i].state == REF_WRONG) {
+            if (!k->wrong) k->first_wrong = &k->relocs[i];
+            k->wrong++;
+        } else if (k->relocs[i].state == REF_UNRESOLVED) {
+            if (!k->unresolved) k->first_unres = &k->relocs[i];
+            k->unresolved++;
+        }
+    }
+    free(dir32);
+}
+
+/* The status of a byte-equal range: REFERENT, MATCH? or MATCH (detail: why not MATCH). */
+static Status referent_status(const RangeCheck *k, char **detail) {
+    if (k->wrong || k->extra_addr) {
+        char more[48] = "";
+        if (k->wrong + k->extra_addr > 1) snprintf(more, sizeof more, " (and %u more)", k->wrong + k->extra_addr - 1);
+        *detail = k->first_wrong ? xprintf("%s%s", k->first_wrong->detail, more)
+                                 : xprintf("+0x%X: the target has an address here, ours a constant%s", k->first_extra,
+                                           more);
+        return ST_REFERENT;
+    }
+    if (k->unresolved) {
+        char more[48] = "";
+        if (k->unresolved > 1) snprintf(more, sizeof more, " (and %u more)", k->unresolved - 1);
+        *detail = xprintf("%s%s", k->first_unres->detail, more);
+        return ST_MATCHQ;
+    }
+    return ST_MATCH;
+}
+
+/* The contribution's CRCs (docs/match.md) of a byte-equal object section that is the whole contribution: CRC with
+ * the detail when one differs, else the status unchanged. */
+static Status crc_status(Cmp *m, int secno, const char *comdat_name, const Place *pl, const PdbContrib *pc,
+                         Status st, char **detail) {
+    const CoffSection *sec = &m->obj->sections[secno - 1];
+    if (!crc_variant_known || (st != ST_MATCH && st != ST_MATCHQ) || !pc || !pc->has_crc || !sec->data ||
+        pc->size != sec->raw_size) {
+        return st;
+    }
+    u32 dcrc = contrib_data_crc(sec->data, sec->raw_size);
+    if (dcrc != pc->data_crc) {
+        free(*detail);
+        *detail = xprintf("data CRC 0x%08X, the target's 0x%08X: an addend or other relocated field differs", dcrc,
+                          pc->data_crc);
+        return ST_CRC;
+    }
+    if (comdat_name && contrib_reloc_crc_comparable(m->obj, secno)) {
+        u32 rcrc = contrib_reloc_crc(m->obj, secno, comdat_name, pl->hash_ours, pl->hash_theirs);
+        if (rcrc != pc->reloc_crc) {
+            free(*detail);
+            *detail = xprintf("relocation CRC 0x%08X, the target's 0x%08X: a relocation's symbol name, offset or type "
+                              "differs",
+                              rcrc, pc->reloc_crc);
+            return ST_CRC;
+        }
+    }
+    return st;
 }
 
 /* ---- one function ---------------------------------------------------------------------------------------------- */
@@ -493,65 +668,23 @@ static void compare_func(Cmp *m, FuncResult *fr) {
         fr->detail = xprintf("the target's 0x%08X+0x%X is not file-backed", fr->va, cmp_len);
         return;
     }
-    u8 *mask = xcalloc(len ? len : 1, 1);
-    u8 *dir32 = xcalloc(len ? len : 1, 1);
-    VEC(RelocCheck) checks = {0};
-    for (u16 i = 0; i < sec->nrelocs; i++) {
-        const CoffReloc *r = &sec->relocs[i];
-        if (r->offset < fr->sec_offset || r->offset >= fr->sec_offset + len) continue;
-        u32 off = r->offset - fr->sec_offset;
-        u32 width = r->type == COFF_REL_I386_DIR16 || r->type == COFF_REL_I386_REL16 ||
-                            r->type == COFF_REL_I386_SECTION
-                        ? 2
-                        : r->type == COFF_REL_I386_SECREL7 ? 1 : 4;
-        for (u32 k = 0; k < width && off + k < len; k++) mask[off + k] = 1;
-        if (r->type == COFF_REL_I386_DIR32) dir32[off] = 1;
-        RelocCheck *rc = vec_push_zero(&checks);
-        check_reloc(m, fr, r, rc);
-    }
-    fr->relocs = checks.data;
-    fr->nrelocs = checks.len;
-
-    u32 ndiff = 0, first = 0;
-    for (u32 i = 0; i < cmp_len; i++) {
-        if (!mask[i] && ours[i] != theirs[i]) {
-            if (!ndiff) first = i;
-            ndiff++;
-        }
-    }
-    /* addresses in the target that ours does not have */
-    u32 extra_addr = 0, first_extra = 0;
+    Place pl = {fr->section, fr->sec_offset, fr->va, fr->hash_ours, fr->hash_theirs};
+    RangeCheck k;
+    check_range(m, &pl, len, theirs, cmp_len, &k);
+    fr->relocs = k.relocs;
+    fr->nrelocs = k.nrelocs;
+    fr->ndiff = k.ndiff;
+    fr->first_diff = k.first_diff;
     u32 rva = fr->va - c->pe.image_base;
-    for (size_t k = pe_reloc_lower_bound(&c->relocs, rva); k < c->relocs.count && c->relocs.rvas[k] < rva + cmp_len;
-         k++) {
-        u32 off = c->relocs.rvas[k] - rva;
-        if (!dir32[off]) {
-            if (!extra_addr) first_extra = off;
-            extra_addr++;
-        }
-    }
-    u32 wrong = 0, unresolved = 0;
-    const RelocCheck *first_wrong = NULL, *first_unres = NULL;
-    for (size_t i = 0; i < fr->nrelocs; i++) {
-        if (fr->relocs[i].state == REF_WRONG) {
-            if (!wrong) first_wrong = &fr->relocs[i];
-            wrong++;
-        } else if (fr->relocs[i].state == REF_UNRESOLVED) {
-            if (!unresolved) first_unres = &fr->relocs[i];
-            unresolved++;
-        }
-    }
-    fr->ndiff = ndiff;
-    fr->first_diff = first;
-    if (len != fr->expected || ndiff) {
+    if (len != fr->expected || k.ndiff) {
         u32 la = func_code_length_ours(m->obj, fr), lb = func_code_length_target(c, fr);
         const u8 *tcode = pe_va_ptr(&c->pe, fr->va, lb);
         u8 *tmask = xcalloc(lb ? lb : 1, 1);
-        for (size_t k = pe_reloc_lower_bound(&c->relocs, rva); k < c->relocs.count && c->relocs.rvas[k] < rva + lb;
-             k++) {
-            for (u32 b = 0; b < 4 && c->relocs.rvas[k] - rva + b < lb; b++) tmask[c->relocs.rvas[k] - rva + b] = 1;
+        for (size_t b = pe_reloc_lower_bound(&c->relocs, rva); b < c->relocs.count && c->relocs.rvas[b] < rva + lb;
+             b++) {
+            for (u32 x = 0; x < 4 && c->relocs.rvas[b] - rva + x < lb; x++) tmask[c->relocs.rvas[b] - rva + x] = 1;
         }
-        fr->similarity = tcode ? code_similarity(c, ours, mask, la, tcode, tmask, lb, fr->va) : 0.0;
+        fr->similarity = tcode ? code_similarity(c, ours, k.mask, la, tcode, tmask, lb, fr->va) : 0.0;
         free(tmask);
     } else {
         fr->similarity = 100.0;
@@ -559,49 +692,369 @@ static void compare_func(Cmp *m, FuncResult *fr) {
     if (len != fr->expected) {
         fr->status = ST_SIZE;
         fr->detail = xprintf("ours %u bytes, the target's %u; %.1f%%", len, fr->expected, fr->similarity);
-    } else if (ndiff) {
+    } else if (k.ndiff) {
         fr->status = ST_DIFF;
-        fr->detail = xprintf("%u bytes differ, first at +0x%X; %.1f%%", ndiff, first, fr->similarity);
-    } else if (wrong || extra_addr) {
-        fr->status = ST_REFERENT;
-        char more[48] = "";
-        if (wrong + extra_addr > 1) snprintf(more, sizeof more, " (and %u more)", wrong + extra_addr - 1);
-        if (first_wrong) {
-            fr->detail = xprintf("%s%s", first_wrong->detail, more);
-        } else {
-            fr->detail = xprintf("+0x%X: the target has an address here, ours a constant%s", first_extra, more);
-        }
-    } else if (unresolved) {
-        fr->status = ST_MATCHQ;
-        char more[48] = "";
-        if (unresolved > 1) snprintf(more, sizeof more, " (and %u more)", unresolved - 1);
-        fr->detail = xprintf("%s%s", first_unres->detail, more);
+        fr->detail = xprintf("%u bytes differ, first at +0x%X; %.1f%%", k.ndiff, k.first_diff, fr->similarity);
     } else {
-        fr->status = ST_MATCH;
+        fr->status = referent_status(&k, &fr->detail);
     }
     /* byte-equal: the contribution's CRCs prove the object section's raw data (addends included) and its
      * relocations' target names; a numbered or path-hashed name ($SG, $LN, ??_C@) can differ honestly */
-    const PdbContrib *pc = pdbtab_contrib_at(&c->tabs, fr->va);
-    if (crc_variant_known && (fr->status == ST_MATCH || fr->status == ST_MATCHQ) && pc && pc->has_crc &&
-        fr->sec_offset == 0 && len == sec->raw_size && pc->size == len) {
-        u32 dcrc = contrib_data_crc(sec->data, sec->raw_size);
-        u32 rcrc = contrib_reloc_crc(m->obj, fr->section, fr->sym, fr->hash_ours, fr->hash_theirs);
-        bool generated = !contrib_reloc_crc_comparable(m->obj, fr->section);
-        if (dcrc != pc->data_crc) {
-            free(fr->detail);
-            fr->status = ST_CRC;
-            fr->detail = xprintf("data CRC 0x%08X, the target's 0x%08X: an addend or other relocated field differs",
-                                 dcrc, pc->data_crc);
-        } else if (rcrc != pc->reloc_crc && !generated) {
-            free(fr->detail);
-            fr->status = ST_CRC;
-            fr->detail = xprintf("relocation CRC 0x%08X, the target's 0x%08X: a relocation's symbol name, offset or "
-                                 "type differs",
-                                 rcrc, pc->reloc_crc);
+    if (fr->sec_offset == 0 && len == sec->raw_size) {
+        fr->status = crc_status(m, fr->section, fr->sym, &pl, pdbtab_contrib_at(&c->tabs, fr->va), fr->status,
+                                &fr->detail);
+    }
+    free(k.mask);
+}
+
+/* ---- data: the module's globals, the .rtc sections ------------------------------------------------------------ */
+
+bool global_of_module(const PdbGlobal *g, i32 mod) {
+    if (g->has_func || !*g->name) return false;
+    return g->mod == mod || (g->mod < 0 && g->contrib_mod == mod);
+}
+
+enum { SCN_ALIGN_MASK = 0x00F00000 };
+
+static bool is_data_section(const CoffSection *s) {
+    if (s->characteristics & (COFF_SCN_CNT_CODE | COFF_SCN_LNK_INFO | COFF_SCN_LNK_REMOVE)) return false;
+    if (!(s->characteristics & (COFF_SCN_CNT_INIT_DATA | COFF_SCN_CNT_UNINIT_DATA))) return false;
+    return !str_prefix(s->name, ".debug$") && !str_prefix(s->name, ".rtc$");
+}
+
+/* ?name@?N??function...: a function-local static (N a number: a digit, or letters A..P ending in '@'), not
+ * ?name@?A0x...@ (an anonymous namespace) or ?name@?$Template... */
+static bool is_local_static_name(const char *name) {
+    if (name[0] != '?') return false;
+    const char *at = strchr(name + 1, '@');
+    if (!at || at[1] != '?') return false;
+    char ch = at[2];
+    return (ch >= '0' && ch <= '9') || (ch >= 'A' && ch <= 'P' && !str_prefix(at + 2, "A0x"));
+}
+
+/* Data the compiler makes for the code that uses it (string literals, floating constants, labels, function-local
+ * statics) and vtables: compared as the referents of that code, not as globals. */
+static bool is_referent_data(const char *name) {
+    static const char *const prefixes[] = {"$", "??_C@", "__real@", "__xmm@", "__mask@", "??_7", "??_8", "??_R",
+                                           "?__LINE__Var@"};
+    for (size_t i = 0; i < COUNTOF(prefixes); i++) {
+        if (str_prefix(name, prefixes[i])) return true;
+    }
+    return is_local_static_name(name);
+}
+
+/* The name that starts a section's relocation CRC: its COMDAT symbol (the first symbol of the section that is not
+ * its section symbol), or "" for an ASSOCIATIVE COMDAT: the .rtc sections' CRCs in the target start with no name
+ * (docs/match.md). */
+static const char *comdat_symbol(const Coff *obj, int secno) {
+    for (u32 i = 0; i < obj->nsymbols; i++) {
+        const CoffSymbol *s = &obj->symbols[i];
+        if (!s->is_aux && s->section == secno && s->aux_kind == COFF_AUX_SECTION &&
+            s->section_def.selection == COFF_COMDAT_ASSOCIATIVE) {
+            return "";
         }
     }
-    free(mask);
-    free(dir32);
+    for (u32 i = 0; i < obj->nsymbols; i++) {
+        const CoffSymbol *s = &obj->symbols[i];
+        if (!s->is_aux && s->section == secno && !is_section_symbol(s)) return s->name;
+    }
+    return NULL;
+}
+
+/* Every byte of [va, va + n) of the target is zero or not file-backed (uninitialised). */
+static bool target_zero(Ctx *c, u32 va, u32 n) {
+    for (u32 i = 0; i < n; i++) {
+        const u8 *p = pe_va_ptr(&c->pe, va + i, 1);
+        if (p && *p) return false;
+    }
+    return true;
+}
+
+static void compare_global(Cmp *m, DataResult *d, const CoffSymbol *s) {
+    Ctx *c = m->c;
+    const CoffSection *sec = &m->obj->sections[s->section - 1];
+    u32 extent = symbol_end(m->obj, s->section, s->value) - s->value;
+    d->section = s->section;
+    d->sec_offset = s->value;
+    d->uninit = sec->data == NULL;
+    d->expected = d->pdb && d->pdb->has_size ? d->pdb->size : extent;
+    d->length = d->expected < extent ? d->expected : extent;
+    if (extent < d->expected) {
+        d->status = ST_SIZE;
+        d->detail = xprintf("ours %u bytes to the next symbol or the section's end, the target's %u", extent,
+                            d->expected);
+        return;
+    }
+    const PdbContrib *pc = pdbtab_contrib_containing(&c->tabs, d->va);
+    if (pc && (pc->characteristics & ~SCN_ALIGN_MASK) != (sec->characteristics & ~SCN_ALIGN_MASK)) {
+        d->status = ST_DIFF;
+        d->detail = xprintf("ours is in %s (characteristics 0x%08X), the target's contribution has 0x%08X%s",
+                            sec->name, sec->characteristics, pc->characteristics,
+                            (pc->characteristics ^ sec->characteristics) & 0x80000000u
+                                ? ": writable against read-only (const)"
+                                : (pc->characteristics ^ sec->characteristics) & COFF_SCN_CNT_UNINIT_DATA
+                                      ? ": initialised against uninitialised"
+                                      : "");
+        return;
+    }
+    Place pl = {d->section, d->sec_offset, d->va, d->hash_ours, d->hash_theirs};
+    const u8 *theirs = d->uninit ? NULL : pe_va_ptr(&c->pe, d->va, d->length);
+    RangeCheck k;
+    check_range(m, &pl, d->length, theirs, d->length, &k);
+    d->relocs = k.relocs;
+    d->nrelocs = k.nrelocs;
+    if (d->uninit) {
+        if (!target_zero(c, d->va, d->length)) {
+            d->status = ST_DIFF;
+            d->detail = xstrdup("ours is uninitialised (zero), the target's bytes are not all zero");
+        } else {
+            d->status = referent_status(&k, &d->detail);
+        }
+    } else if (!theirs) {
+        d->status = ST_DIFF;
+        d->detail = xprintf("ours is initialised data, the target's 0x%08X+0x%X is uninitialised", d->va, d->length);
+    } else if (k.ndiff) {
+        d->status = ST_DIFF;
+        d->detail = xprintf("%u bytes differ, first at +0x%X", k.ndiff, k.first_diff);
+    } else {
+        d->status = referent_status(&k, &d->detail);
+    }
+    /* a global in a COMDAT of its own (selectany, a template's static member): the contribution's CRCs */
+    if ((sec->characteristics & COFF_SCN_LNK_COMDAT) && d->sec_offset == 0 && pc && pc->va == d->va) {
+        d->status = crc_status(m, d->section, comdat_symbol(m->obj, d->section), &pl, pc, d->status, &d->detail);
+    }
+    free(k.mask);
+}
+
+static bool counts_without_annotation(Ctx *c, const char *name, const PdbGlobal *g) {
+    if (strstr(name, "$initializer$")) return true;
+    if (!g || strcmp(g->kind, "ldata") != 0) return false;
+    const u64 *n = smap_get(&c->ldata_modules, g->name);
+    return n && *n > 1;
+}
+
+static void compare_globals(Cmp *m, DataResultList *out, u32 hash_ours, u32 hash_theirs) {
+    Ctx *c = m->c;
+    const PdbTables *t = &c->tabs;
+    const Coff *obj = m->obj;
+    U32Map taken = {0};
+    for (u32 i = 0; i < obj->nsymbols; i++) {
+        const CoffSymbol *s = &obj->symbols[i];
+        if (s->is_aux || s->section <= 0 || s->section > obj->nsections) continue;
+        if (s->storage_class != COFF_CLASS_EXTERNAL && s->storage_class != COFF_CLASS_STATIC) continue;
+        if (is_section_symbol(s) || ((s->type >> 4) & 3) == 2) continue;
+        if (!is_data_section(&obj->sections[s->section - 1]) || is_referent_data(s->name)) continue;
+        DataResult *d = vec_push_zero(out);
+        d->kind = DATA_GLOBAL;
+        d->sym = s->name;
+        d->hash_ours = hash_ours;
+        d->hash_theirs = hash_theirs;
+        char *und = undecorate_name(s->name);
+        const PdbGlobal *g = NULL;
+        bool found = false, ambiguous = false;
+        u32 va = 0;
+        if (s->storage_class == COFF_CLASS_EXTERNAL) {
+            const PdbPublic *pub = pdbtab_public(t, s->name);
+            if (pub) {
+                va = pub->va;
+                found = true;
+                g = pdbtab_global_at(t, va);
+            }
+        }
+        if (!found) {
+            u32 n = 0;
+            for (size_t k = 0; k < m->data_globals.len; k++) {
+                const PdbGlobal *gg = &t->globals[m->data_globals.data[k]];
+                if (umap_get(&taken, gg->va) || !name_eq_nospace(gg->name, und)) continue;
+                g = gg;
+                n++;
+            }
+            found = n == 1;
+            ambiguous = n > 1;
+            if (found) va = g->va;
+        }
+        if (!found || umap_get(&taken, va)) {
+            d->status = ST_EXTRA;
+            d->section = s->section;
+            d->sec_offset = s->value;
+            d->length = symbol_end(obj, s->section, s->value) - s->value;
+            d->name = und;
+            d->detail = ambiguous ? xprintf("%s: several globals of the module have that name", s->name)
+                        : found   ? xprintf("%s: the PDB's 0x%08X is another symbol's", s->name, va)
+                                  : xprintf("%s: no global of that name in the PDB", s->name);
+            continue;
+        }
+        umap_set(&taken, va, 1);
+        d->has_target = true;
+        d->va = va;
+        d->pdb = g;
+        d->name = g && *g->name ? xstrdup(g->name) : xstrdup(und);
+        free(und);
+        if (g) {
+            d->shared = !global_of_module(g, m->mod->mod);
+        } else {
+            const PdbContrib *pc = pdbtab_contrib_containing(t, va);
+            d->shared = pc && pc->mod != m->mod->mod;
+        }
+        d->auto_count = counts_without_annotation(c, d->name, g);
+        compare_global(m, d, s);
+    }
+    for (size_t k = 0; k < m->data_globals.len; k++) {
+        const PdbGlobal *g = &t->globals[m->data_globals.data[k]];
+        if (umap_get(&taken, g->va)) continue;
+        DataResult *d = vec_push_zero(out);
+        d->kind = DATA_GLOBAL;
+        d->pdb = g;
+        d->has_target = true;
+        d->va = g->va;
+        d->expected = g->has_size ? g->size : 0;
+        d->name = xstrdup(g->name);
+        d->auto_count = counts_without_annotation(c, g->name, g);
+        d->status = ST_MISSING;
+        d->detail = xprintf("%s: not defined by the unit", *g->type_name ? g->type_name : g->kind);
+    }
+    umap_free(&taken);
+}
+
+/* The target's 4-byte field at va through its base relocation, minus addend, followed through the ILT; 0 when va
+ * holds no address. */
+static u32 target_pointer(Ctx *c, u32 va, u32 addend) {
+    u32 field = 0;
+    if (!pe_reloc_at(&c->relocs, va - c->pe.image_base) || !pe_read_u32(&c->pe, va, &field)) return 0;
+    return pdbtab_follow_thunks(&c->tabs, field - addend);
+}
+
+static char *rtc_name(const char *section, const char *referent) {
+    return xprintf("%s (%s)", section, referent);
+}
+
+/* The section an ASSOCIATIVE COMDAT follows (0: none). */
+static int associated_section(const Coff *obj, int secno) {
+    for (u32 i = 0; i < obj->nsymbols; i++) {
+        const CoffSymbol *s = &obj->symbols[i];
+        if (!s->is_aux && s->section == secno && s->aux_kind == COFF_AUX_SECTION &&
+            s->section_def.selection == COFF_COMDAT_ASSOCIATIVE) {
+            return s->section_def.number;
+        }
+    }
+    return 0;
+}
+
+/* Every -RTC1 object that has code has two 4-byte sections, .rtc$IMZ and .rtc$TMZ (pointers to _RTC_InitBase and
+ * _RTC_Shutdown), each a contribution of its own, found among the module's 4-byte contributions by referent. They
+ * are COMDATs associated with the object's first function: when the linker kept another module's copy of that
+ * function (a header's inline function), it dropped them with it, and the module has none. */
+static void compare_rtcs(Cmp *m, const FuncResult *funcs, size_t nfuncs, DataResultList *out, u32 hash_ours,
+                         u32 hash_theirs) {
+    Ctx *c = m->c;
+    const PdbTables *t = &c->tabs;
+    const Coff *obj = m->obj;
+    U32Vec cands = {0};
+    for (size_t i = 0; i < t->ncontribs; i++) {
+        const PdbContrib *pc = &t->contribs[i];
+        if (pc->mod == m->mod->mod && pc->size == 4 && !(pc->characteristics & COFF_SCN_CNT_CODE) &&
+            pe_reloc_at(&c->relocs, pc->va - c->pe.image_base)) {
+            vec_push(&cands, (u32)i);
+        }
+    }
+    U32Map taken = {0};
+    for (u16 n = 1; n <= obj->nsections; n++) {
+        const CoffSection *sec = &obj->sections[n - 1];
+        if (!str_prefix(sec->name, ".rtc$")) continue;
+        int parent = associated_section(obj, n);
+        bool dropped = false;
+        for (size_t i = 0; i < nfuncs && parent; i++) {
+            if (funcs[i].section == parent && funcs[i].shared) dropped = true;
+        }
+        if (dropped) continue;
+        DataResult *d = vec_push_zero(out);
+        d->kind = DATA_RTC;
+        d->section = n;
+        d->length = d->expected = sec->raw_size;
+        d->sym = comdat_symbol(obj, n);
+        d->hash_ours = hash_ours;
+        d->hash_theirs = hash_theirs;
+        u32 ours = 0, addend = 0;
+        const CoffSymbol *rs = sec->nrelocs == 1 ? coff_symbol(obj, sec->relocs[0].symbol) : NULL;
+        if (rs && sec->data && sec->raw_size >= 4 && sec->relocs[0].type == COFF_REL_I386_DIR32) {
+            const PdbPublic *pub = pdbtab_public(t, rs->name);
+            if (pub) ours = pdbtab_follow_thunks(t, pub->va);
+            addend = rd32(sec->data + sec->relocs[0].offset);
+        }
+        char *referent = rs ? undecorate_name(rs->name) : xstrdup("?");
+        d->name = rtc_name(sec->name, referent);
+        const PdbContrib *found = NULL;
+        for (size_t k = 0; k < cands.len && ours; k++) {
+            const PdbContrib *pc = &t->contribs[cands.data[k]];
+            if (umap_get(&taken, pc->va) || pc->size != sec->raw_size ||
+                (pc->characteristics & ~SCN_ALIGN_MASK) != (sec->characteristics & ~SCN_ALIGN_MASK)) {
+                continue;
+            }
+            if (target_pointer(c, pc->va + (sec->relocs[0].offset), addend) == ours) {
+                found = pc;
+                break;
+            }
+        }
+        if (!found) {
+            d->status = ST_EXTRA;
+            d->detail = xprintf("the module has no %u-byte contribution of characteristics 0x%08X that points at %s",
+                                sec->raw_size, sec->characteristics, referent);
+            free(referent);
+            continue;
+        }
+        free(referent);
+        umap_set(&taken, found->va, 1);
+        d->has_target = true;
+        d->va = found->va;
+        Place pl = {n, 0, d->va, hash_ours, hash_theirs};
+        const u8 *theirs = pe_va_ptr(&c->pe, d->va, d->length);
+        RangeCheck k;
+        check_range(m, &pl, d->length, theirs, d->length, &k);
+        d->relocs = k.relocs;
+        d->nrelocs = k.nrelocs;
+        if (!theirs || k.ndiff) {
+            d->status = ST_DIFF;
+            d->detail = theirs ? xprintf("%u bytes differ", k.ndiff) : xstrdup("the target's bytes are not file-backed");
+        } else {
+            d->status = referent_status(&k, &d->detail);
+        }
+        d->status = crc_status(m, n, d->sym, &pl, found, d->status, &d->detail);
+        free(k.mask);
+    }
+    /* the module's .rtc contributions that the object lacks */
+    for (size_t k = 0; k < cands.len; k++) {
+        const PdbContrib *pc = &t->contribs[cands.data[k]];
+        if (umap_get(&taken, pc->va)) continue;
+        const PdbFunc *f = pdbtab_func_at(t, target_pointer(c, pc->va, 0));
+        if (!f || !str_prefix(f->name, "_RTC_")) continue;
+        DataResult *d = vec_push_zero(out);
+        d->kind = DATA_RTC;
+        d->has_target = true;
+        d->va = pc->va;
+        d->expected = pc->size;
+        d->name = rtc_name(strcmp(f->name, "_RTC_InitBase") == 0   ? ".rtc$IMZ"
+                           : strcmp(f->name, "_RTC_Shutdown") == 0 ? ".rtc$TMZ"
+                                                                    : ".rtc",
+                           f->name);
+        d->status = ST_MISSING;
+        d->detail = xstrdup("the object has no .rtc section that points there");
+    }
+    umap_free(&taken);
+    vec_free(&cands);
+}
+
+static int data_rank(const DataResult *d) {
+    if (d->status == ST_EXTRA) return 2;
+    return d->shared ? 1 : 0;
+}
+
+static int cmp_data(const void *a, const void *b) {
+    const DataResult *x = a, *y = b;
+    if (x->kind != y->kind) return x->kind < y->kind ? -1 : 1;
+    int rx = data_rank(x), ry = data_rank(y);
+    if (rx != ry) return rx < ry ? -1 : 1;
+    if (x->va != y->va) return x->va < y->va ? -1 : 1;
+    return strcmp(x->name ? x->name : "", y->name ? y->name : "");
 }
 
 /* ---- the unit -------------------------------------------------------------------------------------------------- */
@@ -622,7 +1075,7 @@ static int cmp_result(const void *a, const void *b) {
 bool compare_unit(Ctx *c, const PdbModule *mod, const Coff *obj, UnitResult *out) {
     memset(out, 0, sizeof *out);
     out->crc_checked = crc_variant_known;
-    Cmp m = {c, mod, obj, {0}, {0}, {0}};
+    Cmp m = {c, mod, obj, {0}, {0}, {0}, {0}};
     /* the path our compile was given: the module's source, rewritten */
     char *our_source = pathmap_apply(&c->paths, mod->source);
     u32 hash_ours = source_path_hash(our_source ? our_source : mod->source);
@@ -631,7 +1084,11 @@ bool compare_unit(Ctx *c, const PdbModule *mod, const Coff *obj, UnitResult *out
         if (c->tabs.funcs[i].mod == mod->mod && c->tabs.funcs[i].kind != PDB_OTHER) vec_push(&m.mod_funcs, (u32)i);
     }
     for (size_t i = 0; i < c->tabs.nglobals; i++) {
-        if (c->tabs.globals[i].mod == mod->mod) vec_push(&m.mod_globals, (u32)i);
+        const PdbGlobal *g = &c->tabs.globals[i];
+        if (g->mod == mod->mod) vec_push(&m.mod_globals, (u32)i);
+        if (global_of_module(g, mod->mod) && !pdbtab_func_containing(&c->tabs, g->va)) {
+            vec_push(&m.data_globals, (u32)i);
+        }
     }
     ObjFuncList ofs = {0};
     object_functions(obj, &ofs);
@@ -691,9 +1148,27 @@ bool compare_unit(Ctx *c, const PdbModule *mod, const Coff *obj, UnitResult *out
             out->counts[fr->status]++;
         }
     }
+    DataResultList data = {0};
+    u32 hash_theirs = source_path_hash(mod->source);
+    compare_globals(&m, &data, hash_ours, hash_theirs);
+    compare_rtcs(&m, out->funcs, out->nfuncs, &data, hash_ours, hash_theirs);
+    if (data.len) qsort(data.data, data.len, sizeof *data.data, cmp_data);
+    out->data = data.data;
+    out->ndata = data.len;
+    for (size_t i = 0; i < out->ndata; i++) {
+        const DataResult *d = &out->data[i];
+        if (d->shared) {
+            out->shared_counts[d->status]++;
+        } else if (d->kind == DATA_RTC) {
+            out->rtc_counts[d->status]++;
+        } else {
+            out->global_counts[d->status]++;
+        }
+    }
     vec_free(&ofs);
     vec_free(&m.mod_funcs);
     vec_free(&m.mod_globals);
+    vec_free(&m.data_globals);
     umap_free(&m.taken);
     return true;
 }
@@ -710,18 +1185,89 @@ void unit_result_free(UnitResult *r) {
         free(f->detail);
     }
     free(r->funcs);
+    for (size_t i = 0; i < r->ndata; i++) {
+        DataResult *d = &r->data[i];
+        for (size_t k = 0; k < d->nrelocs; k++) {
+            free(d->relocs[k].sym);
+            free(d->relocs[k].detail);
+        }
+        free(d->relocs);
+        free(d->name);
+        free(d->detail);
+    }
+    free(r->data);
     memset(r, 0, sizeof *r);
+}
+
+/* "A::B::f" ends with the components "f" or "B::f" (spaces ignored; case-insensitively when `icase`). */
+static bool ends_with_components(const char *full, const char *part, bool icase) {
+    StrBuf a = {0}, b = {0};
+    for (const char *p = full; *p; p++) {
+        if (*p != ' ') sb_putc(&a, *p);
+    }
+    for (const char *p = part; *p; p++) {
+        if (*p != ' ') sb_putc(&b, *p);
+    }
+    const char *x = sb_cstr(&a), *y = sb_cstr(&b);
+    size_t nx = strlen(x), ny = strlen(y);
+    bool yes = ny && nx >= ny && (icase ? str_ieq(x + nx - ny, y) : strcmp(x + nx - ny, y) == 0) &&
+               (nx == ny || (nx > ny + 1 && x[nx - ny - 1] == ':' && x[nx - ny - 2] == ':'));
+    sb_free(&a);
+    sb_free(&b);
+    return yes;
+}
+
+static bool contains_icase(const char *s, const char *part) {
+    for (; *s; s++) {
+        if (str_iprefix(s, part)) return true;
+    }
+    return false;
 }
 
 FuncResult *unit_result_find(UnitResult *r, const char *name) {
     u32 va = 0;
-    bool is_va = str_iprefix(name, "0x") && str_parse_u32(name, &va);
-    for (size_t i = 0; i < r->nfuncs; i++) {
-        FuncResult *f = &r->funcs[i];
-        if (is_va ? f->va == va && f->pdb : (f->name && strcmp(f->name, name) == 0) || (f->sym && strcmp(f->sym, name) == 0)) {
-            return f;
+    if (str_iprefix(name, "0x") && str_parse_u32(name, &va)) {
+        for (size_t i = 0; i < r->nfuncs; i++) {
+            if (r->funcs[i].pdb && r->funcs[i].va == va) return &r->funcs[i];
         }
+        err_set("%s: no function of the unit or its object starts there", name);
+        return NULL;
     }
+    /* the exact name or decorated name, then the last components of the name, then the same case-insensitively,
+     * then a substring: the first rule that finds anything decides, and it must find one function */
+    for (int rule = 0; rule < 4; rule++) {
+        FuncResult *found = NULL;
+        u32 n = 0;
+        StrBuf all = {0};
+        for (size_t i = 0; i < r->nfuncs; i++) {
+            FuncResult *f = &r->funcs[i];
+            const char *fn = f->name ? f->name : "";
+            bool yes = rule == 0   ? strcmp(fn, name) == 0 || (f->sym && strcmp(f->sym, name) == 0)
+                       : rule == 1 ? ends_with_components(fn, name, false)
+                       : rule == 2 ? ends_with_components(fn, name, true)
+                                   : contains_icase(fn, name);
+            if (!yes) continue;
+            found = f;
+            n++;
+            if (n <= 12) {
+                sb_printf(&all, "\n  %s", fn);
+                if (f->pdb) sb_printf(&all, "  0x%08X", f->va);
+                if (f->shared || f->status == ST_EXTRA) sb_puts(&all, f->shared ? "  (SHARED)" : "  (EXTRA)");
+            }
+        }
+        if (n == 1) {
+            sb_free(&all);
+            return found;
+        }
+        if (n > 1) {
+            err_set("%s names %u functions of the unit; give more of the name or the address:%s%s", name, n,
+                    sb_cstr(&all), n > 12 ? "\n  ..." : "");
+            sb_free(&all);
+            return NULL;
+        }
+        sb_free(&all);
+    }
+    err_set("%s: no function of that name in the unit or its object", name);
     return NULL;
 }
 

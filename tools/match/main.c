@@ -5,10 +5,11 @@
  *   match.exe src/<path>.cpp --diff <name|0xVA>                  ours against the target's, side by side
  *   match.exe src/<path>.cpp --cmd                               the command lines and the environment
  *   match.exe --all [--summary]                                  every unit under src/
+ *   match.exe --gate [--report <file>]                           every unit, spliced into a copy of the target
  *   match.exe --disasm 0x<va> [--size N]                         the target's code, referents named
  *
- * Exit codes: 0 every claimed function MATCH; 1 a claimed function not MATCH or an annotation error; 2 usage,
- * setup or compile error. */
+ * Exit codes: 0 every claimed function and global MATCH (--gate: the gate passes); 1 a claimed function or global
+ * not MATCH, or an annotation error (--gate: the gate fails); 2 usage, setup or compile error. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -18,7 +19,8 @@
 
 typedef struct {
     const char *unit;
-    bool all, summary, keep, cmd, verbose;
+    bool all, gate, summary, keep, cmd, verbose;
+    const char *report;
     const char *diff;
     bool disasm;
     u32 disasm_va, disasm_size;
@@ -28,13 +30,15 @@ static int usage(void) {
     fprintf(stderr,
             "usage: match.exe <src/unit.cpp> [--summary] [--diff <name|0xVA>] [--cmd] [--keep] [--verbose]\n"
             "       match.exe --all [--summary] [--keep]\n"
+            "       match.exe --gate [--report <report.json>] [--keep]\n"
             "       match.exe --disasm 0x<va> [--size N]\n");
     return 2;
 }
 
 typedef struct {
-    u32 counts[ST_COUNT], shared[ST_COUNT];
-    u32 claims, claims_failed, annot_errors;
+    u32 counts[ST_COUNT], shared[ST_COUNT], globals[ST_COUNT], rtcs[ST_COUNT];
+    u32 claims, data_claims, claims_failed, annot_errors;
+    Gate *gate; /* --gate */
 } Totals;
 
 static void print_counts(StrBuf *sb, const u32 counts[ST_COUNT]) {
@@ -74,6 +78,26 @@ static void print_func(const FuncResult *f) {
     sb_free(&detail);
 }
 
+static void print_data(const DataResult *d) {
+    StrBuf detail = {0};
+    if (d->shared) {
+        sb_printf(&detail, "%s", status_name(d->status));
+        if (d->detail) sb_printf(&detail, ": %s", d->detail);
+        sb_puts(&detail, "; a global of another module");
+    } else if (d->detail) {
+        sb_puts(&detail, d->detail);
+    }
+    if (d->claim_failed) sb_puts(&detail, detail.len ? "  [claimed]" : "[claimed]");
+    const char *status = d->shared ? "SHARED" : status_name(d->status);
+    u32 size = d->has_target ? d->expected : d->length;
+    if (d->has_target) {
+        printf("%-8s 0x%08X %6u  %s%s%s\n", status, d->va, size, d->name, detail.len ? "  " : "", sb_cstr(&detail));
+    } else {
+        printf("%-8s %-10s %6u  %s%s%s\n", status, "-", size, d->name, detail.len ? "  " : "", sb_cstr(&detail));
+    }
+    sb_free(&detail);
+}
+
 /* Annotations of the unit and of the headers under src\ that its compile read. */
 static void scan_annotations(Ctx *c, const Unit *u, AnnotList *annots, StrList *errors) {
     StrMap seen = {0};
@@ -98,6 +122,7 @@ static int run_unit(Ctx *c, const char *unit_arg, const Options *o, bool quiet, 
     Unit u;
     if (!unit_resolve(c, unit_arg, &u)) {
         fprintf(stderr, "match: %s\n", err_msg());
+        if (tot->gate) gate_unit_failed(tot->gate, unit_arg, err_msg());
         return 2;
     }
     if (o->cmd) {
@@ -112,12 +137,14 @@ static int run_unit(Ctx *c, const char *unit_arg, const Options *o, bool quiet, 
         } else {
             fprintf(stderr, "match: %s\n", err_msg());
         }
+        if (tot->gate) gate_unit_failed(tot->gate, u.rel, err_msg());
         unit_free(&u);
         return 2;
     }
     Coff obj;
     if (!coff_load(&obj, u.obj_path)) {
         fprintf(stderr, "match: %s\n", err_msg());
+        if (tot->gate) gate_unit_failed(tot->gate, u.rel, err_msg());
         unit_free(&u);
         return 2;
     }
@@ -127,20 +154,40 @@ static int run_unit(Ctx *c, const char *unit_arg, const Options *o, bool quiet, 
     StrList errors = {0};
     scan_annotations(c, &u, &annots, &errors);
     u32 failed = annot_check(c, &u, &annots, &r, &errors);
+    u32 claims = 0, data_claims = 0;
+    for (size_t i = 0; i < r.nfuncs; i++) claims += r.funcs[i].claimed;
+    for (size_t i = 0; i < r.ndata; i++) data_claims += r.data[i].claimed;
+    /* a unit that claims anything claims its .rtc sections */
+    for (size_t i = 0; i < r.ndata && claims + data_claims; i++) {
+        DataResult *d = &r.data[i];
+        if (d->kind != DATA_RTC) continue;
+        d->claimed = true;
+        if (d->status != ST_MATCH) {
+            d->claim_failed = true;
+            failed++;
+        }
+    }
     int rc = failed || errors.len ? 1 : 0;
+    if (tot->gate) {
+        gate_unit(tot->gate, &u, &obj, &r, rc);
+        if (failed) {
+            char *why = xprintf("%u claim%s not MATCH", failed, failed == 1 ? "" : "s");
+            gate_unit_failed(tot->gate, u.rel, why);
+            free(why);
+        }
+        if (errors.len) gate_unit_failed(tot->gate, u.rel, "annotation errors");
+    }
 
     if (o->diff) {
         FuncResult *f = unit_result_find(&r, o->diff);
         if (!f) {
-            fprintf(stderr, "match: %s: no function of that name or address in %s or its object\n", o->diff, u.rel);
+            fprintf(stderr, "match: %s: %s\n", u.rel, err_msg());
             rc = 2;
         } else if (!view_diff(c, &obj, f)) {
             fprintf(stderr, "match: %s\n", err_msg());
             rc = 2;
         }
     } else {
-        u32 claims = 0;
-        for (size_t i = 0; i < r.nfuncs; i++) claims += r.funcs[i].claimed;
         if (!quiet) {
             printf("%s  %s  mod %d\n", u.rel, u.mod->object, u.mod->mod);
             for (size_t i = 0; i < r.nfuncs; i++) {
@@ -148,18 +195,35 @@ static int run_unit(Ctx *c, const char *unit_arg, const Options *o, bool quiet, 
                 if (o->summary && f->status == ST_MATCH && !f->claim_failed) continue;
                 print_func(f);
             }
+            for (size_t i = 0; i < r.ndata; i++) {
+                const DataResult *d = &r.data[i];
+                if (o->summary && d->status == ST_MATCH && !d->claim_failed) continue;
+                print_data(d);
+            }
             for (size_t i = 0; i < errors.len; i++) printf("ERROR    %s\n", errors.data[i]);
         }
         StrBuf line = {0};
         u32 own = sum_counts(r.counts), shared = sum_counts(r.shared_counts);
+        u32 nglobals = sum_counts(r.global_counts), nrtc = sum_counts(r.rtc_counts);
         if (quiet) sb_printf(&line, "%-60s %-36s ", u.rel, u.mod->object);
         sb_printf(&line, "%u function%s: ", own, own == 1 ? "" : "s");
         print_counts(&line, r.counts);
+        sb_printf(&line, "; %u global%s", nglobals, nglobals == 1 ? "" : "s");
+        if (nglobals) {
+            sb_puts(&line, ": ");
+            print_counts(&line, r.global_counts);
+        }
+        sb_printf(&line, "; .rtc %u", nrtc);
+        if (nrtc) {
+            sb_puts(&line, ": ");
+            print_counts(&line, r.rtc_counts);
+        }
         if (shared) {
             sb_printf(&line, "; shared %u: ", shared);
             print_counts(&line, r.shared_counts);
         }
         sb_printf(&line, "; claimed %u", claims);
+        if (data_claims) sb_printf(&line, " + %u global%s", data_claims, data_claims == 1 ? "" : "s");
         if (failed) sb_printf(&line, " (%u not MATCH)", failed);
         if (errors.len) sb_printf(&line, "; %zu annotation error%s", errors.len, errors.len == 1 ? "" : "s");
         printf("%s%s\n", quiet ? "" : "total: ", sb_cstr(&line));
@@ -167,8 +231,11 @@ static int run_unit(Ctx *c, const char *unit_arg, const Options *o, bool quiet, 
         for (int s = 0; s < ST_COUNT; s++) {
             tot->counts[s] += r.counts[s];
             tot->shared[s] += r.shared_counts[s];
+            tot->globals[s] += r.global_counts[s];
+            tot->rtcs[s] += r.rtc_counts[s];
         }
         tot->claims += claims;
+        tot->data_claims += data_claims;
         tot->claims_failed += failed;
         tot->annot_errors += (u32)errors.len;
     }
@@ -186,6 +253,10 @@ static bool parse_args(int argc, char **argv, Options *o) {
         const char *a = argv[i];
         if (strcmp(a, "--all") == 0) {
             o->all = true;
+        } else if (strcmp(a, "--gate") == 0) {
+            o->gate = true;
+        } else if (strcmp(a, "--report") == 0 && i + 1 < argc) {
+            o->report = argv[++i];
         } else if (strcmp(a, "--summary") == 0) {
             o->summary = true;
         } else if (strcmp(a, "--keep") == 0) {
@@ -217,9 +288,10 @@ static bool parse_args(int argc, char **argv, Options *o) {
             return false;
         }
     }
-    int modes = (o->unit != NULL) + o->all + o->disasm;
+    int modes = (o->unit != NULL) + o->all + o->gate + o->disasm;
     if (modes != 1) return false;
     if ((o->diff || o->cmd) && !o->unit) return false;
+    if (o->report && !o->gate) return false;
     return true;
 }
 
@@ -244,6 +316,7 @@ static int run(int argc, char **argv) {
     } else if (o.unit) {
         rc = run_unit(&c, o.unit, &o, false, &tot);
     } else {
+        if (o.gate) tot.gate = gate_new(&c);
         StrList units = {0}, unmapped = {0};
         if (!unit_list_all(&c, &units, &unmapped)) {
             fprintf(stderr, "match: %s\n", err_msg());
@@ -260,13 +333,22 @@ static int run(int argc, char **argv) {
         sb_printf(&line, "total: %zu unit%s, %u functions: ", units.len, units.len == 1 ? "" : "s",
                   sum_counts(tot.counts));
         print_counts(&line, tot.counts);
+        sb_printf(&line, "; %u globals: ", sum_counts(tot.globals));
+        print_counts(&line, tot.globals);
+        sb_printf(&line, "; .rtc %u: ", sum_counts(tot.rtcs));
+        print_counts(&line, tot.rtcs);
         sb_printf(&line, "; shared %u; claimed %u", sum_counts(tot.shared), tot.claims);
+        if (tot.data_claims) sb_printf(&line, " + %u globals", tot.data_claims);
         if (tot.claims_failed) sb_printf(&line, " (%u not MATCH)", tot.claims_failed);
         if (tot.annot_errors) sb_printf(&line, "; %u annotation errors", tot.annot_errors);
         printf("%s\n", sb_cstr(&line));
         sb_free(&line);
         strlist_free(&units);
         strlist_free(&unmapped);
+        if (tot.gate) {
+            int g = gate_finish(tot.gate, o.report);
+            rc = g > rc ? g : rc;
+        }
     }
     ctx_close(&c);
     return rc;
