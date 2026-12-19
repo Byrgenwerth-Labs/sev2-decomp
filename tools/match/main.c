@@ -36,8 +36,8 @@ static int usage(void) {
 }
 
 typedef struct {
-    u32 counts[ST_COUNT], shared[ST_COUNT], globals[ST_COUNT], rtcs[ST_COUNT];
-    u32 claims, data_claims, claims_failed, annot_errors;
+    u32 counts[ST_COUNT], shared[ST_COUNT], globals[ST_COUNT], rtcs[ST_COUNT], vtables[ST_COUNT];
+    u32 claims, data_claims, vtable_claims, claims_failed, annot_errors;
     Gate *gate; /* --gate */
 } Totals;
 
@@ -154,11 +154,14 @@ static int run_unit(Ctx *c, const char *unit_arg, const Options *o, bool quiet, 
     StrList errors = {0};
     scan_annotations(c, &u, &annots, &errors);
     u32 failed = annot_check(c, &u, &annots, &r, &errors);
-    u32 claims = 0, data_claims = 0;
+    u32 claims = 0, data_claims = 0, vtable_claims = 0;
     for (size_t i = 0; i < r.nfuncs; i++) claims += r.funcs[i].claimed;
-    for (size_t i = 0; i < r.ndata; i++) data_claims += r.data[i].claimed;
+    for (size_t i = 0; i < r.ndata; i++) {
+        if (r.data[i].kind == DATA_GLOBAL) data_claims += r.data[i].claimed;
+        if (r.data[i].kind == DATA_VTABLE) vtable_claims += r.data[i].claimed;
+    }
     /* a unit that claims anything claims its .rtc sections */
-    for (size_t i = 0; i < r.ndata && claims + data_claims; i++) {
+    for (size_t i = 0; i < r.ndata && claims + data_claims + vtable_claims; i++) {
         DataResult *d = &r.data[i];
         if (d->kind != DATA_RTC) continue;
         d->claimed = true;
@@ -218,12 +221,18 @@ static int run_unit(Ctx *c, const char *unit_arg, const Options *o, bool quiet, 
             sb_puts(&line, ": ");
             print_counts(&line, r.rtc_counts);
         }
+        u32 nvt = sum_counts(r.vtable_counts);
+        if (nvt) {
+            sb_printf(&line, "; %u vtable%s: ", nvt, nvt == 1 ? "" : "s");
+            print_counts(&line, r.vtable_counts);
+        }
         if (shared) {
             sb_printf(&line, "; shared %u: ", shared);
             print_counts(&line, r.shared_counts);
         }
         sb_printf(&line, "; claimed %u", claims);
         if (data_claims) sb_printf(&line, " + %u global%s", data_claims, data_claims == 1 ? "" : "s");
+        if (vtable_claims) sb_printf(&line, " + %u vtable%s", vtable_claims, vtable_claims == 1 ? "" : "s");
         if (failed) sb_printf(&line, " (%u not MATCH)", failed);
         if (errors.len) sb_printf(&line, "; %zu annotation error%s", errors.len, errors.len == 1 ? "" : "s");
         printf("%s%s\n", quiet ? "" : "total: ", sb_cstr(&line));
@@ -233,9 +242,11 @@ static int run_unit(Ctx *c, const char *unit_arg, const Options *o, bool quiet, 
             tot->shared[s] += r.shared_counts[s];
             tot->globals[s] += r.global_counts[s];
             tot->rtcs[s] += r.rtc_counts[s];
+            tot->vtables[s] += r.vtable_counts[s];
         }
         tot->claims += claims;
         tot->data_claims += data_claims;
+        tot->vtable_claims += vtable_claims;
         tot->claims_failed += failed;
         tot->annot_errors += (u32)errors.len;
     }
@@ -337,8 +348,13 @@ static int run(int argc, char **argv) {
         print_counts(&line, tot.globals);
         sb_printf(&line, "; .rtc %u: ", sum_counts(tot.rtcs));
         print_counts(&line, tot.rtcs);
+        if (sum_counts(tot.vtables)) {
+            sb_printf(&line, "; %u vtables: ", sum_counts(tot.vtables));
+            print_counts(&line, tot.vtables);
+        }
         sb_printf(&line, "; shared %u; claimed %u", sum_counts(tot.shared), tot.claims);
         if (tot.data_claims) sb_printf(&line, " + %u globals", tot.data_claims);
+        if (tot.vtable_claims) sb_printf(&line, " + %u vtables", tot.vtable_claims);
         if (tot.claims_failed) sb_printf(&line, " (%u not MATCH)", tot.claims_failed);
         if (tot.annot_errors) sb_printf(&line, "; %u annotation errors", tot.annot_errors);
         printf("%s\n", sb_cstr(&line));

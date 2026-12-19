@@ -795,7 +795,7 @@ static bool is_local_static_name(const char *name) {
 }
 
 /* Data the compiler makes for the code that uses it (string literals, floating constants, labels, function-local
- * statics) and vtables: compared as the referents of that code, not as globals. */
+ * statics), and vtables (compare_vtables): not compared as globals. */
 static bool is_referent_data(const char *name) {
     static const char *const prefixes[] = {"$", "??_C@", "__real@", "__xmm@", "__mask@", "??_7", "??_8", "??_R",
                                            "?__LINE__Var@"};
@@ -1104,6 +1104,102 @@ static void compare_rtcs(Cmp *m, const FuncResult *funcs, size_t nfuncs, DataRes
     vec_free(&cands);
 }
 
+/* "Class::`vftable'" (UnDecorateSymbolName, complete: "const Class::`vftable'{for `Base'}") of a vtable's
+ * decorated name, and the class alone. */
+static char *vtable_name(const char *decorated) {
+    char *full = undecorate_full(decorated);
+    const char *p = str_prefix(full, "const ") ? full + 6 : full;
+    char *r = xstrdup(p);
+    free(full);
+    return r;
+}
+
+char *vtable_class(const char *decorated) {
+    char *n = vtable_name(decorated);
+    char *at = strstr(n, "::`vftable'");
+    if (at) *at = 0;
+    return n;
+}
+
+/* The object's vtables (??_7 symbols, each a COMDAT of its own in .rdata) against the target's: one address per
+ * slot, each slot's referent a function (through its incremental-link thunk); then the module's vtables (the
+ * contributions the PDB gives the module) that the object lacks. A vtable whose kept copy is another module's is
+ * SHARED. */
+static void compare_vtables(Cmp *m, DataResultList *out, u32 hash_ours, u32 hash_theirs) {
+    Ctx *c = m->c;
+    const PdbTables *t = &c->tabs;
+    const Coff *obj = m->obj;
+    U32Map taken = {0};
+    for (u32 i = 0; i < obj->nsymbols; i++) {
+        const CoffSymbol *s = &obj->symbols[i];
+        if (s->is_aux || s->section <= 0 || s->section > obj->nsections || !str_prefix(s->name, "??_7")) continue;
+        if (s->storage_class != COFF_CLASS_EXTERNAL || !is_data_section(&obj->sections[s->section - 1])) continue;
+        const CoffSection *sec = &obj->sections[s->section - 1];
+        DataResult *d = vec_push_zero(out);
+        d->kind = DATA_VTABLE;
+        d->sym = s->name;
+        d->hash_ours = hash_ours;
+        d->hash_theirs = hash_theirs;
+        d->name = vtable_name(s->name);
+        d->section = s->section;
+        d->sec_offset = s->value;
+        u32 extent = symbol_end(obj, s->section, s->value) - s->value;
+        const PdbPublic *pub = pdbtab_public(t, s->name);
+        if (!pub || umap_get(&taken, pub->va)) {
+            d->status = ST_EXTRA;
+            d->length = extent;
+            d->detail = xprintf("%s: no vtable of that name in the PDB", s->name);
+            continue;
+        }
+        umap_set(&taken, pub->va, 1);
+        d->has_target = true;
+        d->va = pub->va;
+        const PdbContrib *pc = pdbtab_contrib_at(t, d->va);
+        d->expected = pc ? pc->size : extent;
+        d->shared = pc && pc->mod != m->mod->mod;
+        if (extent != d->expected) {
+            d->length = extent < d->expected ? extent : d->expected;
+            d->status = ST_SIZE;
+            d->detail = xprintf("ours %u slots, the target's %u", extent / 4, d->expected / 4);
+            continue;
+        }
+        d->length = extent;
+        Place pl = {d->section, d->sec_offset, d->va, hash_ours, hash_theirs};
+        const u8 *theirs = pe_va_ptr(&c->pe, d->va, d->length);
+        RangeCheck k;
+        check_range(m, &pl, d->length, theirs, d->length, &k);
+        d->relocs = k.relocs;
+        d->nrelocs = k.nrelocs;
+        if (!theirs || k.ndiff) {
+            d->status = ST_DIFF;
+            d->detail = theirs ? xprintf("%u bytes differ, first at +0x%X", k.ndiff, k.first_diff)
+                               : xstrdup("the target's bytes are not file-backed");
+        } else {
+            d->status = referent_status(&k, &d->detail);
+        }
+        if (d->sec_offset == 0 && pc && pc->va == d->va && sec->raw_size == d->length) {
+            d->status = crc_status(m, d->section, &pl, pc, d->status, &d->detail);
+        }
+        free(k.mask);
+    }
+    for (size_t i = 0; i < t->npublics; i++) {
+        const PdbPublic *p = &t->publics[i];
+        if (!str_prefix(p->name, "??_7") || umap_get(&taken, p->va)) continue;
+        const PdbContrib *pc = pdbtab_contrib_at(t, p->va);
+        if (!pc || pc->mod != m->mod->mod) continue;
+        umap_set(&taken, p->va, 1);
+        DataResult *d = vec_push_zero(out);
+        d->kind = DATA_VTABLE;
+        d->has_target = true;
+        d->va = p->va;
+        d->expected = pc->size;
+        d->name = vtable_name(p->name);
+        d->status = ST_MISSING;
+        d->detail = xprintf("%s: the object has no such vtable (the linker kept this module's copy)", p->name);
+    }
+    umap_free(&taken);
+}
+
 static int data_rank(const DataResult *d) {
     if (d->status == ST_EXTRA) return 2;
     return d->shared ? 1 : 0;
@@ -1213,6 +1309,7 @@ bool compare_unit(Ctx *c, const PdbModule *mod, const Coff *obj, UnitResult *out
     u32 hash_theirs = source_path_hash(mod->source);
     compare_globals(&m, &data, hash_ours, hash_theirs);
     compare_rtcs(&m, out->funcs, out->nfuncs, &data, hash_ours, hash_theirs);
+    compare_vtables(&m, &data, hash_ours, hash_theirs);
     if (data.len) qsort(data.data, data.len, sizeof *data.data, cmp_data);
     out->data = data.data;
     out->ndata = data.len;
@@ -1222,6 +1319,8 @@ bool compare_unit(Ctx *c, const PdbModule *mod, const Coff *obj, UnitResult *out
             out->shared_counts[d->status]++;
         } else if (d->kind == DATA_RTC) {
             out->rtc_counts[d->status]++;
+        } else if (d->kind == DATA_VTABLE) {
+            out->vtable_counts[d->status]++;
         } else {
             out->global_counts[d->status]++;
         }

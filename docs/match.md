@@ -86,6 +86,13 @@ copy is another module's, the linker drops them with it, so the module has none 
 not compared. A module's `.rtc` contribution that the object lacks is `MISSING`. A unit that claims anything claims
 its `.rtc` sections.
 
+**Vtables.** Each vtable (`??_7Class@@6B@`, a secondary one `??_7Class@@6BBase@@@`) is a COMDAT of its own in
+`.rdata`, one 4-byte address per slot, and the linker keeps one module's copy (`contribs.tsv`). The object's vtables
+are found by their publics and compared by size (slots), bytes and slot referents (a function, through its
+incremental-link thunk) and both CRCs; a vtable whose kept copy is another module's is `SHARED`. The module's
+vtables (the `??_7` publics whose contribution is the module's) that the object lacks are `MISSING`. A
+`// vtable:` annotation claims one in every unit that emits it (like a header's inline function).
+
 ## Unit, module and command line
 
 - **Unit to module.** The unit is a file under `src\` (relative or absolute path). Its module is the one whose
@@ -217,13 +224,17 @@ for every byte-equal function. `--diff` prints both CRCs, ours (with the origina
 ## Annotations
 
 The unit and every header under `src\` that its compile read (the PCH's recorded files included) are scanned for
-`// match: 0x<va>` and `// data: 0x<va>` lines (AGENTS.md, "Units"), with the `// stop:` and `// pending:` lines
-that follow, then the name of the function defined next (the qualified name before its parameter list:
+`// match: 0x<va>`, `// data: 0x<va>`, `// vtable: 0x<va>` and `// addr: 0x<va>` lines (AGENTS.md, "Units"), with
+the `// stop:` and `// pending:` lines that follow, then the name of the function defined next (the qualified name before its parameter list:
 `Class::Method`, `Class::operator==`, `Class::~Class`) or of the variable defined next (the qualified name before
 its initialiser, array bounds, constructor arguments or `;`: `Class::s_pxInstance`, `g_afTable`; for a pointer to a
-function, the name in the parentheses). A `// data:` address must be a global of the PDB (`globals.tsv`), its name
-the definition's, and a `// data:` line of the unit must name a global of the unit's module; a claimed global (no
-`stop:` or `pending:`) that is not `MATCH` makes the exit code 1, as a claimed function does. Errors: an address where no PDB procedure starts, a name that is not the
+function, the name in the parentheses), of the class defined next (`class`/`struct` and its name), or of the
+declaration that follows (a function's or a variable's). A `// data:` address must be a global of the PDB
+(`globals.tsv`), its name the definition's, and a `// data:` line of the unit must name a global of the unit's
+module; a `// vtable:` address must be a vtable's public, of the class defined next; a claimed global or vtable (no
+`stop:` or `pending:`) that is not `MATCH` makes the exit code 1, as a claimed function does. A `// addr:` line
+claims nothing: its address must be a procedure, global or public of the PDB, of the name the declaration gives. It
+may share an address with the `// match:` or `// data:` line of the unit that defines what it declares. Errors: an address where no PDB procedure starts, a name that is not the
 PDB's (an unqualified name may stand for the PDB's qualified one), a function annotated twice, both `stop:` and
 `pending:`, an annotation in the unit of a procedure that the PDB places in another module, no definition after
 the annotation. A **claimed** function (`match:` without `stop:` or `pending:`) that is compared and not `MATCH`
@@ -253,6 +264,7 @@ target's addresses, each item that counts:
   a backquote, `` `dynamic initializer for 'x'' ``, `` `scalar deleting destructor' ``, or no line entries: implicit
   members) counts when `MATCH`;
 - a global that is `MATCH` and claimed, or one that counts without a `// data:` line (above);
+- a vtable that is `MATCH` and claimed;
 - the `.rtc` sections of a unit that claims anything, when `MATCH`.
 
 A header's function compiled by several units is spliced once. An item's bytes are our object section's, and each
@@ -283,4 +295,3 @@ gate: PASS
   and is checked in every unit that compiles it.
 - `--all` and `--gate` compile the units one after the other.
 - A global's place inside its section, and the bytes of a section between its globals, are not compared.
-- Vtables (`// vtable:`) and `// addr:` lines are not checked yet.

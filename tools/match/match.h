@@ -157,6 +157,7 @@ typedef struct {
 typedef enum {
     DATA_GLOBAL, /* a global of the module: a data record of the PDB */
     DATA_RTC,    /* an -RTC1 section (.rtc$IMZ, .rtc$TMZ): a pointer to _RTC_InitBase or _RTC_Shutdown */
+    DATA_VTABLE, /* a vtable (??_7...): a COMDAT of its own, one address per slot */
 } DataKind;
 
 typedef struct {
@@ -195,6 +196,7 @@ typedef struct {
     size_t ndata;
     u32 global_counts[ST_COUNT]; /* the unit's own globals */
     u32 rtc_counts[ST_COUNT];
+    u32 vtable_counts[ST_COUNT]; /* the vtables whose kept copy is the module's */
 } UnitResult;
 
 /* Compares every function the PDB places in mod and every function of the object, then the module's globals and
@@ -203,6 +205,8 @@ bool compare_unit(Ctx *c, const PdbModule *mod, const Coff *obj, UnitResult *out
 /* The module's globals: data records of the PDB, not function-local, named, whose module (or, for a record of the
  * global stream only, whose contribution's module) is mod. */
 bool global_of_module(const PdbGlobal *g, i32 mod);
+/* The class of a vtable's decorated name ("??_7Foo@@6B@" -> "Foo"), allocated. */
+char *vtable_class(const char *decorated);
 void unit_result_free(UnitResult *r);
 /* The function of a result by its address ("0x..."), its PDB name or decorated name, or a short form of the name:
  * its last components ("ReadFromChunkStream", "SetTriggerTime::ReadFromChunkStream"), then the same
@@ -247,13 +251,21 @@ bool contrib_reloc_crc_comparable(const Coff *obj, int secno);
 
 /* ---- annotations (annot.c) ------------------------------------------------------------------------------------ */
 
+typedef enum {
+    ANNOT_MATCH,  /* `// match:` a function this source defines */
+    ANNOT_DATA,   /* `// data:` a global this source defines */
+    ANNOT_VTABLE, /* `// vtable:` the vtable of the class defined next */
+    ANNOT_ADDR,   /* `// addr:` a function or global this source only declares */
+} AnnotKind;
+
 typedef struct {
     char *file;
     u32 line;
     u32 va;
-    bool data; /* `// data:` (a global), else `// match:` */
+    AnnotKind kind;
     bool stop, pending;
-    char *def_name;  /* the name of the function defined next ("" when none was found) */
+    char *def_name;  /* the name the next definition or declaration gives ("" when none was found) */
+    char *alt_name;  /* ANNOT_ADDR: the name read as a variable's (def_name reads it as a function's), or NULL */
     u32 def_line;
 } Annot;
 
@@ -276,7 +288,8 @@ bool func_auto_counts(const PdbFunc *f);
 /* A copy of the target to splice into (c needs the target). */
 Gate *gate_new(Ctx *c);
 /* Splices a unit's counted items: functions claimed (or func_auto_counts) and MATCH, globals claimed (or
- * auto_count) and MATCH, .rtc sections claimed and MATCH; unit_rc is run_unit's exit code for the unit. */
+ * auto_count) and MATCH, vtables and .rtc sections claimed and MATCH; unit_rc is run_unit's exit code for the
+ * unit. */
 void gate_unit(Gate *g, const Unit *u, const Coff *obj, const UnitResult *r, int unit_rc);
 /* A unit that did not compile or compare. */
 void gate_unit_failed(Gate *g, const char *unit, const char *why);

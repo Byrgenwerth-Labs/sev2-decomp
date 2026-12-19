@@ -32,7 +32,7 @@ struct Gate {
     U32Map func_fuzzy; /* function va -> best similarity seen, in hundredths of a percent */
     VEC(ModState) mods;
     StrList failures;
-    u32 nunits, funcs, globals, rtcs, bytes;
+    u32 nunits, funcs, globals, rtcs, vtables, bytes;
 };
 
 Gate *gate_new(Ctx *c) {
@@ -132,7 +132,7 @@ void gate_unit(Gate *g, const Unit *u, const Coff *obj, const UnitResult *r, int
         if (d->kind == DATA_RTC && d->status != ST_MATCH) ms->clean = false;
         if (d->status != ST_MATCH || !d->has_target) continue;
         if (d->kind == DATA_GLOBAL && !(d->claimed || d->auto_count)) continue;
-        if (d->kind == DATA_RTC && !d->claimed) continue;
+        if ((d->kind == DATA_RTC || d->kind == DATA_VTABLE) && !d->claimed) continue;
         if (umap_get(&g->spliced, d->va)) continue;
         if (d->uninit) { /* zero in both (compare.c): nothing to write */
             Splice *sp = vec_push_zero(&g->splices);
@@ -146,6 +146,8 @@ void gate_unit(Gate *g, const Unit *u, const Coff *obj, const UnitResult *r, int
         }
         if (d->kind == DATA_RTC) {
             g->rtcs++;
+        } else if (d->kind == DATA_VTABLE) {
+            g->vtables++;
         } else {
             g->globals++;
         }
@@ -274,6 +276,18 @@ static bool write_report(Gate *g, const char *path) {
     const PdbTables *t = &c->tabs;
     const PeSection *text = pe_section(&c->pe, ".text");
     char *src_prefix = xprintf("%s\\", c->src_dir);
+    /* the vtables: data of the module whose copy the linker kept */
+    typedef struct {
+        i32 mod;
+        u32 va, size;
+    } Vt;
+    VEC(Vt) vts = {0};
+    for (size_t i = 0; i < t->npublics; i++) {
+        const PdbContrib *pc = str_prefix(t->publics[i].name, "??_7") ? pdbtab_contrib_at(t, t->publics[i].va) : NULL;
+        if (!pc) continue;
+        Vt v = {pc->mod, pc->va, pc->size};
+        vec_push(&vts, v);
+    }
     Json *units = json_array();
     Measures total = {0}, cats[COUNTOF(CATEGORIES)] = {0};
     for (size_t mi = 0; mi < t->nmodules; mi++) {
@@ -337,6 +351,15 @@ static bool write_report(Gate *g, const char *path) {
             m.total_data += gl->size;
             if (spliced_exact(g, gl->va)) {
                 m.matched_data += gl->size;
+            } else {
+                all = false;
+            }
+        }
+        for (size_t i = 0; i < vts.len; i++) {
+            if (vts.data[i].mod != pm->mod) continue;
+            m.total_data += vts.data[i].size;
+            if (spliced_exact(g, vts.data[i].va)) {
+                m.matched_data += vts.data[i].size;
             } else {
                 all = false;
             }
@@ -407,6 +430,7 @@ static bool write_report(Gate *g, const char *path) {
     }
     sb_free(&out);
     json_free(report);
+    vec_free(&vts);
     free(src_prefix);
     return ok;
 }
@@ -417,9 +441,11 @@ int gate_finish(Gate *g, const char *report_path) {
     Ctx *c = g->c;
     u32 exact = 0;
     for (size_t i = 0; i < g->splices.len; i++) exact += g->splices.data[i].exact;
-    printf("gate: %u unit%s: spliced %u function%s, %u global%s, %u .rtc section%s (%u bytes); %u of %zu exact\n",
+    printf("gate: %u unit%s: spliced %u function%s, %u global%s, %u vtable%s, %u .rtc section%s (%u bytes); %u of %zu "
+           "exact\n",
            g->nunits, g->nunits == 1 ? "" : "s", g->funcs, g->funcs == 1 ? "" : "s", g->globals,
-           g->globals == 1 ? "" : "s", g->rtcs, g->rtcs == 1 ? "" : "s", g->bytes, exact, g->splices.len);
+           g->globals == 1 ? "" : "s", g->vtables, g->vtables == 1 ? "" : "s", g->rtcs, g->rtcs == 1 ? "" : "s",
+           g->bytes, exact, g->splices.len);
     char *dir = path_join(c->build_dir, "gate");
     char *copy = path_join(dir, path_basename(c->pe.path));
     bool written = fs_mkdirs(dir) && fs_write_atomic(copy, g->image, g->size);

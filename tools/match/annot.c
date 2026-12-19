@@ -118,6 +118,46 @@ static char *variable_name(const char *text) {
     return name;
 }
 
+/* The name of the class or struct a definition defines ("class Asura_Foo : public Asura_Bar {" -> "Asura_Foo"). */
+static char *class_name(const char *text) {
+    static const char *const keywords[] = {"class", "struct"};
+    for (const char *p = text; *p; p++) {
+        if (p > text && is_ident(p[-1])) continue;
+        for (size_t k = 0; k < COUNTOF(keywords); k++) {
+            size_t n = strlen(keywords[k]);
+            if (strncmp(p, keywords[k], n) != 0 || is_ident(p[n])) continue;
+            const char *q = p + n;
+            while (*q == ' ' || *q == '\t') q++;
+            const char *e = q;
+            while (is_ident(*e) || *e == ':') e++;
+            if (e > q) return xstrndup(q, (size_t)(e - q));
+        }
+    }
+    return NULL;
+}
+
+static const char *const ANNOT_KEYWORDS[] = {"match:", "data:", "vtable:", "addr:"}; /* AnnotKind order */
+
+/* The kind of an annotation line ("// match: ..."), or -1. */
+static int annot_kind(const char *s) {
+    if (!str_prefix(s, "// ")) return -1;
+    for (int k = 0; k < (int)COUNTOF(ANNOT_KEYWORDS); k++) {
+        if (str_prefix(s + 3, ANNOT_KEYWORDS[k])) return k;
+    }
+    return -1;
+}
+
+/* Whether a line ends the text of the definition that an annotation of `kind` reads. */
+static bool ends_definition(AnnotKind kind, const char *line) {
+    switch (kind) {
+    case ANNOT_MATCH: return strchr(line, '(') != NULL;
+    case ANNOT_DATA: return strpbrk(line, ";={") != NULL;
+    case ANNOT_VTABLE: return strpbrk(line, "{;") != NULL;
+    case ANNOT_ADDR: return strchr(line, ';') != NULL;
+    }
+    return true;
+}
+
 bool annot_scan(const char *path, AnnotList *out, StrList *errors) {
     u8 *data = NULL;
     size_t size = 0;
@@ -130,9 +170,9 @@ bool annot_scan(const char *path, AnnotList *out, StrList *errors) {
     }
     for (size_t i = 0; i < lines.len; i++) {
         char *t = skip_space(lines.data[i]);
-        bool is_data = str_prefix(t, "// data:");
-        if (!is_data && !str_prefix(t, "// match:")) continue;
-        const char *kw = is_data ? "data:" : "match:";
+        int kind = annot_kind(t);
+        if (kind < 0) continue;
+        const char *kw = ANNOT_KEYWORDS[kind];
         char *v = skip_space(t + 3 + strlen(kw));
         char *endv = v;
         while (*endv && *endv != ' ' && *endv != '\t') endv++;
@@ -144,32 +184,44 @@ bool annot_scan(const char *path, AnnotList *out, StrList *errors) {
             vec_push(errors, xprintf("%s:%zu: `// %s` takes one address (0x%%08X)", path, i + 1, kw));
             continue;
         }
-        Annot a = {xstrdup(path), (u32)(i + 1), va, is_data, false, false, NULL, 0};
+        Annot a = {xstrdup(path), (u32)(i + 1), va, (AnnotKind)kind, false, false, NULL, NULL, 0};
         size_t j = i + 1;
         for (; j < lines.len; j++) {
             char *s = skip_space(lines.data[j]);
             if (!*s) continue;
-            if (!str_prefix(s, "//")) break;
-            if (str_prefix(s, "// match:") || str_prefix(s, "// data:")) break;
+            if (!str_prefix(s, "//") || annot_kind(s) >= 0) break;
             if (str_prefix(s, "// stop:")) a.stop = true;
             if (str_prefix(s, "// pending:")) a.pending = true;
         }
         StrBuf def = {0};
         for (size_t k = j; k < lines.len && k < j + 4; k++) {
             sb_printf(&def, "%s ", lines.data[k]);
-            if (strchr(lines.data[k], is_data ? ';' : '(') || (is_data && strpbrk(lines.data[k], "={"))) break;
+            if (ends_definition(a.kind, lines.data[k])) break;
         }
-        bool next_is_annot = j < lines.len && (str_prefix(skip_space(lines.data[j]), "// match:") ||
-                                               str_prefix(skip_space(lines.data[j]), "// data:"));
-        char *name = j < lines.len && !next_is_annot
-                         ? (is_data ? variable_name(sb_cstr(&def)) : definition_name(sb_cstr(&def)))
-                         : NULL;
+        char *name = NULL;
+        if (j < lines.len && annot_kind(skip_space(lines.data[j])) < 0) {
+            const char *text = sb_cstr(&def);
+            switch (a.kind) {
+            case ANNOT_MATCH: name = definition_name(text); break;
+            case ANNOT_DATA: name = variable_name(text); break;
+            case ANNOT_VTABLE: name = class_name(text); break;
+            case ANNOT_ADDR:
+                name = definition_name(text);
+                a.alt_name = variable_name(text);
+                if (!name && a.alt_name) {
+                    name = a.alt_name;
+                    a.alt_name = NULL;
+                }
+                break;
+            }
+        }
         sb_free(&def);
         a.def_name = name ? name : xstrdup("");
         a.def_line = (u32)(j + 1);
         if (!name) {
-            vec_push(errors, xprintf("%s:%zu: no %s definition follows the annotation", path, i + 1,
-                                     is_data ? "variable" : "function"));
+            static const char *const what[] = {"function definition", "variable definition", "class definition",
+                                               "declaration"};
+            vec_push(errors, xprintf("%s:%zu: no %s follows the annotation", path, i + 1, what[a.kind]));
         }
         vec_push(out, a);
     }
@@ -209,6 +261,25 @@ u32 annot_check(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList
         if (a->stop && a->pending) {
             vec_push(errors, xprintf("%s:%u: 0x%08X has both `// stop:` and `// pending:`", where, a->line, a->va));
         }
+        if (a->kind == ANNOT_ADDR) {
+            /* a declaration (a header's, of what another unit defines, may share an address with that unit's
+             * `// match:`): the address must be the PDB's procedure or global of that name */
+            const PdbFunc *f = pdbtab_func_at(&c->tabs, a->va);
+            const PdbGlobal *g = pdbtab_global_at(&c->tabs, a->va);
+            const PdbPublic *pub = pdbtab_public_at(&c->tabs, a->va);
+            char *pub_name = pub ? undecorate_name(pub->name) : NULL;
+            const char *pdb_name = f && f->kind != PDB_OTHER ? f->name : g && *g->name ? g->name : pub_name;
+            if (!pdb_name) {
+                vec_push(errors, xprintf("%s:%u: no procedure or global of the PDB is at 0x%08X", where, a->line,
+                                         a->va));
+            } else if (*a->def_name && !names_agree(pdb_name, a->def_name) &&
+                       !(a->alt_name && names_agree(pdb_name, a->alt_name))) {
+                vec_push(errors, xprintf("%s:%u: the declaration is of %s, the PDB's 0x%08X is %s", where,
+                                         a->def_line, a->def_name, a->va, pdb_name));
+            }
+            free(pub_name);
+            continue;
+        }
         u64 *prev = umap_put(&seen, a->va, NULL);
         if (*prev) {
             const Annot *p = &annots->data[*prev - 1];
@@ -218,7 +289,31 @@ u32 annot_check(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList
         }
         *prev = i + 1;
         bool claimed = !a->stop && !a->pending;
-        if (a->data) {
+        if (a->kind == ANNOT_VTABLE) {
+            const PdbPublic *pub = pdbtab_public_at(&c->tabs, a->va);
+            if (!pub || !str_prefix(pub->name, "??_7")) {
+                vec_push(errors, xprintf("%s:%u: no vtable of the PDB is at 0x%08X", where, a->line, a->va));
+                continue;
+            }
+            char *cls = vtable_class(pub->name);
+            if (*a->def_name && !names_agree(cls, a->def_name)) {
+                vec_push(errors, xprintf("%s:%u: the annotation's class is %s, the PDB's 0x%08X is the vtable of %s",
+                                         where, a->def_line, a->def_name, a->va, cls));
+            }
+            free(cls);
+            for (size_t k = 0; k < r->ndata; k++) {
+                DataResult *d = &r->data[k];
+                if (d->kind != DATA_VTABLE || !d->has_target || d->va != a->va) continue;
+                d->claimed = claimed;
+                if (claimed && d->status != ST_MATCH) {
+                    d->claim_failed = true;
+                    failed++;
+                }
+                break;
+            }
+            continue;
+        }
+        if (a->kind == ANNOT_DATA) {
             const PdbGlobal *g = pdbtab_global_at(&c->tabs, a->va);
             if (!g || g->has_func || !*g->name) {
                 vec_push(errors, xprintf("%s:%u: no global of the PDB is at 0x%08X", where, a->line, a->va));
@@ -279,6 +374,7 @@ void annot_list_free(AnnotList *l) {
     for (size_t i = 0; i < l->len; i++) {
         free(l->data[i].file);
         free(l->data[i].def_name);
+        free(l->data[i].alt_name);
     }
     vec_free(l);
 }

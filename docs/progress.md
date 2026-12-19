@@ -26,7 +26,7 @@ it counts for the gate ([match.md](match.md), "The byte gate"), and only on a ga
   `.text`. `fuzzy_match_percent` is 100 for a function that counts, else the best instruction similarity of any
   compile of it (0 when no unit compiles it): navigation only.
 - **Measures:** `total_code`/`matched_code` sum the functions' sizes, `total_data`/`matched_data` the module's
-  globals' sizes, `total_functions`/`matched_functions` count them; `fuzzy_match_percent` is the code-weighted mean.
+  globals' and kept vtables' sizes, `total_functions`/`matched_functions` count them; `fuzzy_match_percent` is the code-weighted mean.
   A unit is **complete** when every function and global of its module counts and its unit compiled with no `EXTRA`
   item, no failed claim or `.rtc` section and no annotation error; then `complete_code` and `complete_data` are its
   totals and `complete_units` 1. The report's measures and each category's sum the units'.

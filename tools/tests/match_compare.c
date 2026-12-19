@@ -245,14 +245,23 @@ static int test_data_annotations(const char *dir) {
         "// data: 0x01000044\n"
         "Asura_Array<int, 4> g_xArray(1, 2);\n"
         "// match: 0x00401000\n"
-        "void Foo::Bar(int i)\n";
+        "void Foo::Bar(int i)\n"
+        "// vtable: 0x019194F0\n"
+        "// stop: test\n"
+        "class Asura_Tracking_Handle_List : public Asura_Handle_List\n"
+        "{\n"
+        "    // addr: 0x00B3B6E0\n"
+        "    virtual void ReleaseHandle(int);\n"
+        "};\n"
+        "// addr: 0x01000048\n"
+        "extern void (__cdecl *g_pfnOther)(int);\n";
     REQUIRE(fs_write_atomic(path, text, sizeof text - 1));
     AnnotList l = {0};
     StrList errors = {0};
     REQUIRE(annot_scan(path, &l, &errors));
     CHECK_U64(errors.len, 0);
-    REQUIRE(l.len == 7);
-    CHECK(l.data[0].data && !l.data[0].stop);
+    REQUIRE(l.len == 10);
+    CHECK(l.data[0].kind == ANNOT_DATA && !l.data[0].stop);
     CHECK_STR(l.data[0].def_name, "Asura_Viewport::s_bChanged");
     CHECK(l.data[1].stop);
     CHECK_STR(l.data[1].def_name, "Asura_Viewport::s_iWidth");
@@ -260,8 +269,15 @@ static int test_data_annotations(const char *dir) {
     CHECK_STR(l.data[3].def_name, "g_afTable");
     CHECK_STR(l.data[4].def_name, "g_pfnCallback");
     CHECK_STR(l.data[5].def_name, "g_xArray");
-    CHECK(!l.data[6].data);
+    CHECK(l.data[6].kind == ANNOT_MATCH);
     CHECK_STR(l.data[6].def_name, "Foo::Bar");
+    CHECK(l.data[7].kind == ANNOT_VTABLE && l.data[7].stop);
+    CHECK_STR(l.data[7].def_name, "Asura_Tracking_Handle_List");
+    CHECK(l.data[8].kind == ANNOT_ADDR);
+    CHECK_STR(l.data[8].def_name, "ReleaseHandle");
+    CHECK(l.data[9].kind == ANNOT_ADDR);
+    CHECK(strcmp(l.data[9].def_name, "g_pfnOther") == 0 ||
+          (l.data[9].alt_name && strcmp(l.data[9].alt_name, "g_pfnOther") == 0));
     annot_list_free(&l);
     strlist_free(&errors);
     free(path);
