@@ -12,7 +12,7 @@
 #include "sev2/pe.h"
 
 const char *const PDBX_TABLES[] = {"modules", "functions", "publics", "globals", "contribs", "thunks",
-                                   "locals",  "lines",     "types",   "members", "vtables",  "sections", "files", NULL};
+                                   "locals",  "lines",     "types",   "members", "vtables",  "sections", "files", "xrefs", NULL};
 
 typedef struct {
     const char *mangled;
@@ -42,6 +42,7 @@ typedef struct {
     u64 complete_udts, complete_enums;
     u64 contrib_mismatch, size_differs, jump_tables, multi_defs;
     u64 files_checksummed, files_modules_differ, files_chk_extra, files_chk_extra_mods, files_case_differs;
+    XrefStats xrefs;
 } Ctx;
 
 /* ---- helpers ---------------------------------------------------------------------------------------------------- */
@@ -1088,6 +1089,12 @@ static bool write_files(Ctx *c) {
     return save(c, T_FILES, &w, rows);
 }
 
+static bool write_xrefs(Ctx *c) {
+    TsvWriter w;
+    if (!xref_build(c->p, c->pe, &w, &c->xrefs)) return false;
+    return save(c, T_XREFS, &w, c->xrefs.rows);
+}
+
 /* ---- driver ----------------------------------------------------------------------------------------------------- */
 
 bool pdbx_tables_fresh(const char *out_dir, const char *const *inputs, size_t ninputs) {
@@ -1170,6 +1177,13 @@ static void report(FILE *out, const Ctx *c, u64 ms) {
             (unsigned long long)c->rows[T_FILES], (unsigned long long)c->files_checksummed,
             (unsigned long long)c->files_modules_differ, (unsigned long long)c->files_chk_extra,
             (unsigned long long)c->files_chk_extra_mods, (unsigned long long)c->files_case_differs);
+    fprintf(out,
+            "xrefs      %8llu  (%llu calls, %llu jumps, %llu addresses in code, %llu in data; %llu procedures whose "
+            "code stops decoding early, %llu without file-backed code)\n",
+            (unsigned long long)c->rows[T_XREFS], (unsigned long long)c->xrefs.nrefs[0],
+            (unsigned long long)c->xrefs.nrefs[1], (unsigned long long)c->xrefs.nrefs[2],
+            (unsigned long long)c->xrefs.nrefs[3], (unsigned long long)c->xrefs.undecoded,
+            (unsigned long long)c->xrefs.unreadable);
     print_unread(out, "records not read inside procedures", &p->unread_in_proc);
     print_unread(out, "records not read at module scope", &p->unread_at_module);
     fprintf(out, "%.1f s\n", (double)ms / 1000.0);
@@ -1191,7 +1205,8 @@ bool pdbx_extract(const char *pdb_path, const char *exe_path, const char *out_di
         build_indexes(&c);
         ok = write_sections(&c) && write_modules(&c) && write_functions(&c) && write_publics(&c) &&
              write_globals(&c) && write_contribs(&c) && write_thunks(&c) && write_locals(&c) && write_lines(&c) &&
-             write_types(&c) && write_members(&c) && write_vtables(&c) && write_files(&c);
+             write_types(&c) && write_members(&c) && write_vtables(&c) && write_files(&c) &&
+             write_xrefs(&c);
     }
     if (ok && show) report(show, &c, GetTickCount64() - t0);
     free(c.pi);

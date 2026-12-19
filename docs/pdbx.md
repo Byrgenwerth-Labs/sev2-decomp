@@ -141,14 +141,47 @@ missing headers it owns, which only that lane writes.
 `pick --missing-headers` lists the project files that do not exist under `src/`, by the number of candidate units
 that read them (the `--category`, `--max-procs` and `--include-*` filters apply). Header names carry the case of
 the folders some module's source shows; file names are as the PDB stores them (lower case).
+
+### xref
+
+```
+> pdbx.exe xref 0x00B3B6E0
+0x00B3B6E0  Asura_Tracking_Handle_List::ReleaseHandle  (procedure, module 1367 Asura_Affector_System.obj)
+  ilt   0x00AECD31
+  2 references: 1 calls, 0 jmps, 0 addresses in code, 1 in data
+  from 1 procedures in 1 modules
+  call  0x00E5EE42  Asura_Ragdoll_Wrapper::~Asura_Ragdoll_Wrapper  +0x72  (Asura_Ragdoll_Wrapper.obj)  via ilt 0x00AECD31
+  data  0x019194F4  in const Asura_Tracking_Handle_List::`vftable' +0x4  via ilt 0x00AECD31
+```
+
+The references come from `xrefs.tsv` ([pdb-tables.md](pdb-tables.md)): a `call` or `jmp` to the procedure or to
+its ILT thunk; an `addr`, a relocated 4-byte address in code (`push offset`, `mov [x], offset`, `lea`) that points
+at the procedure, its thunk or into a global; a `data`, such a word in data (a vtable slot, a table, a static
+initialiser) with the symbol that holds it. A line gives the kind, the address of the call or of the word, the
+procedure that holds it with the offset in it (or the data symbol), `via ilt` when it went through a thunk and
+`target +0x..` when the address is inside the global. The subject is a procedure, a global or a data public (a
+vtable); the name lookup is `func`'s (an address, a decorated name, an exact name, a last component, else a
+substring or glob), over procedures and globals. Several matches are listed with their number of references, to
+pick one by address.
+
+At most `--max N` references are printed (50; 0 prints all), after a summary: the counts per kind, the number of
+procedures and modules they come from and, when the list is cut, the modules with most of them
+(`xref _RTC_CheckEsp`: 54,644 references from 43,654 procedures in 1,249 modules). `--kind` keeps one kind.
+
+`xref --from` prints the other direction: the references a procedure makes (its callees, with `via ilt`, and the
+globals whose address it takes), or the words a data symbol holds (a vtable's slots), by offset.
+
 ## Performance
 
-On the target (79 MB PDB): `extract` takes about 3 s and writes about 210 MB of tables (lines.tsv 51 MB,
-members.tsv 37 MB, functions.tsv 33 MB). A lookup loads the tables it needs and takes 0.2 to 0.4 s; `pick` is in that range.
+On the target (79 MB PDB): `extract` takes about 6 s and writes about 245 MB of tables (lines.tsv 51 MB,
+members.tsv 37 MB, functions.tsv 33 MB, xrefs.tsv 24 MB; scanning the 11 MB of code for `xrefs` is about 2.5 s of
+that). A lookup loads the tables it needs and takes 0.2 to 0.4 s; `xref` and `pick` are in that range.
 
 ## Tests
 
 `tools/tests/pdbx.c` checks the type printer on a type stream built in memory (primitives, modifiers, pointers to
 functions, arrays and members, bit fields, forward references) and the tables extracted from
 `tools/tests/fixture/pdbx_fixture.cpp`, which the VS2026 x86 tools compile at -Od with /Zi and link incrementally:
-calling conventions, signatures, parameters, nested blocks, bit fields, vtables through the ILT, statics. `pick` is checked on the target only.
+calling conventions, signatures, parameters, nested blocks, bit fields, vtables through the ILT, statics, and the
+references of `fixture_entry` (a call through a thunk, a direct call, the addresses of two globals) in `xrefs.tsv`
+and the `xref` command over them. `pick` is checked on the target only.

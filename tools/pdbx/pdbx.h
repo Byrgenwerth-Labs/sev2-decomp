@@ -10,6 +10,7 @@
 #include "sev2/base.h"
 #include "sev2/map.h"
 #include "sev2/msf.h"
+#include "sev2/pe.h"
 #include "sev2/str.h"
 #include "sev2/tsv.h"
 #include "sev2/vec.h"
@@ -374,6 +375,18 @@ bool pdbx_extract(const char *pdb_path, const char *exe_path, const char *out_di
 /* True when every table exists and is newer than each input (the PDB, the exe, pdbx.exe). */
 bool pdbx_tables_fresh(const char *out_dir, const char *const *inputs, size_t ninputs);
 
+/* ---- cross references (xref.c) ------------------------------------------------------------------------------------ */
+typedef struct {
+    u64 rows;
+    u64 nrefs[4];     /* calls, jumps, addresses in code, addresses in data */
+    u64 undecoded;    /* procedures whose code stopped decoding before its end */
+    u64 unreadable;   /* procedures with no file-backed code */
+} XrefStats;
+
+/* The references of the image to procedures (their entry or an ILT thunk) and to data symbols, as the rows of xrefs.tsv
+ * written to w. Needs the sorted globals, so it runs after write_globals. */
+bool xref_build(Pdb *p, const Pe *pe, TsvWriter *w, XrefStats *st);
+
 /* ---- lookups (query.c, skeleton.c) ------------------------------------------------------------------------------ */
 typedef struct {
     char *dir;
@@ -395,6 +408,7 @@ enum {
     T_VTABLES,
     T_SECTIONS,
     T_FILES,
+    T_XREFS,
     T_COUNT
 };
 
@@ -412,8 +426,9 @@ int cmd_module(Tables *ts, const char *arg);
 int cmd_type(Tables *ts, const char *arg);
 int cmd_find(Tables *ts, const char *arg);
 int cmd_skeleton(Tables *ts, const char *arg);
-/* pick takes its own options: argv[0] is the first argument after the command. */
+/* pick (pick.c) and xref (xrefcmd.c) take their own options: argv[0] is the first argument after the command. */
 int cmd_pick(Tables *ts, int argc, char **argv);
+int cmd_xref(Tables *ts, int argc, char **argv);
 
 /* Shared by the lookups: the module rows that match arg (index, object, path substring). */
 void find_modules(Tables *ts, const char *arg, U32Vec *rows);

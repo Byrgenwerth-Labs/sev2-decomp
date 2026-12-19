@@ -220,3 +220,34 @@ counted in extract's summary and not written. Here: 130,789 rows over 1,409 modu
 row has a checksum entry, 129,429 `md5` and 1,360 `none` (the `.pch` of each module compiled with the precompiled
 header); in every module the two lists agree in names, order and case (names are lower case in both), so the
 FILECHKSMS entries are exactly the rows; 7,120 rows have line entries, 396,449 in all, every entry of `lines.tsv`.
+
+## xrefs.tsv: the references to procedures and data symbols
+
+One row per reference in the image to a procedure (its entry, or the ILT thunk that jumps to it) or to a data
+symbol (a named global, or a public in a data section that is not a literal: vtables and the like). Columns:
+`target_va` (the procedure's start or the symbol's start, the thunk resolved through `thunks.tsv`), `target_off`
+(decimal: the offset inside the symbol when the address points into it, 0 for a procedure), `kind`, `via` (the ILT
+thunk the reference went through, empty when it names the target itself), `va` (the address of the reference),
+`func_va` (the procedure that holds it, empty in data), `holder_va`, `holder_off` (decimal) (the data symbol that
+holds the word, with the offset in it; empty when none is known). Rows are sorted by `target_va`, then `va`.
+
+| kind | the reference |
+|---|---|
+| `call` | an `E8` rel32 call in a procedure's code; `va` is the instruction's address |
+| `jmp` | an `E9` rel32 jump to another procedure's entry or to a thunk (a tail jump; not a jump inside the procedure); `va` is the instruction's |
+| `addr` | a 4-byte word with a base relocation inside a procedure's code (the operand of `push offset`, `mov [x], offset`, `lea`), or in code outside any procedure; `va` is the word's address |
+| `data` | a relocated word in a data section (a vtable slot, a table, a constructor-list entry); `va` is the word's address |
+
+The code scanned is every procedure and S_THUNK32 of `functions.tsv` from its start up to the first nameless
+S_LDATA32 inside it (the RTC frame descriptors and switch tables after the code), disassembled linearly by capstone
+without detail; every procedure decodes to its end here. A rel32 target counts when it is a procedure's start or a
+thunk. The relocated words are every HIGHLOW entry of the image's `.reloc`, read from the file; a word counts when
+its value is a procedure's start, a thunk or inside a named global or non-literal data public (a global's extent
+is its type's size; a vtable's, up to the next symbol, at most 4,096 bytes). Not recorded: references to string
+literals and floating-point constants (`??_C@`, `__real@`, `__xmm@` publics), to the nameless RTC frame
+descriptors, to the import address table, to the inside of a procedure (a jump table's own labels, a pointer to a
+label) and relative references that are not `E8`/`E9`, indirect calls (a call through a register or a vtable
+slot has no static target).
+
+Here: 464,933 rows, 311,718 `call`, 978 `jmp`, 114,961 `addr`, 37,276 `data` (35,812 with a holder); 338,996 went
+through a thunk. 24 MB.

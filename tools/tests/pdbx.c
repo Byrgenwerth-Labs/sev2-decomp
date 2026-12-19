@@ -278,6 +278,38 @@ static int test_fixture(const char *dir, const char *out) {
     CHECK_STR(cell(v, row2(v, "class", "Shape", "slot", "0"), "target_name"), "Shape::Get");
     CHECK(t[T_THUNKS].nrows >= 8);
 
+    /* xrefs: fixture_entry calls the static FastHelper directly, Shape::Get through its incremental-link thunk, and\n     * takes the addresses of two globals */
+    const Tsv *x = &t[T_XREFS];
+    const char *fast = cell(f, row(f, "name", "FastHelper"), "va"), *entry = cell(f, row(f, "name", "fixture_entry"), "va");
+    i64 xr = row2(x, "target_va", fast, "kind", "call");
+    REQUIRE(xr >= 0);
+    CHECK_STR(cell(x, xr, "func_va"), entry);
+    CHECK_STR(cell(x, xr, "via"), "");
+    CHECK_STR(cell(x, xr, "target_off"), "0");
+    CHECK(strtoul(cell(x, xr, "va"), NULL, 16) > strtoul(entry, NULL, 16));
+    const char *shape_get = cell(f, row(f, "name", "Shape::Get"), "va");
+    i64 xg = row2(x, "target_va", shape_get, "func_va", entry);
+    REQUIRE(xg >= 0);
+    CHECK_STR(cell(x, xg, "via"), cell(&t[T_THUNKS], row(&t[T_THUNKS], "target_va", shape_get), "va"));
+    i64 xc = row2(x, "target_va", cell(g, row(g, "name", "s_iCalls"), "va"), "func_va", entry);
+    REQUIRE(xc >= 0);
+    CHECK_STR(cell(x, xc, "kind"), "addr");
+    CHECK(row2(x, "target_va", cell(f, row(f, "name", "StdcallHelper"), "va"), "func_va", entry) >= 0);
+    CHECK(row(x, "target_va", cell(f, row(f, "name", "Shape::Area"), "va")) < 0); /* nobody calls it */
+
+    /* the commands over those tables */
+    Tables ts;
+    memset(&ts, 0, sizeof ts);
+    ts.dir = (char *)out;
+    char *to_fast[] = {"FastHelper"}, *from_entry[] = {"--from", "fixture_entry"}, *nobody[] = {"Shape::Area"},
+         *unknown[] = {"NoSuchFunction"};
+    CHECK_U64((u64)cmd_xref(&ts, 1, to_fast), 0);
+    CHECK_U64((u64)cmd_xref(&ts, 2, from_entry), 0);
+    CHECK_U64((u64)cmd_xref(&ts, 1, nobody), 0);
+    CHECK_U64((u64)cmd_xref(&ts, 1, unknown), 1);
+    for (int i = 0; i < T_COUNT; i++)
+        if (ts.loaded[i]) tsv_free(&ts.t[i]);
+
     /* globals: a static member, a function-local static */
     CHECK_STR(cell(g, row(g, "name", "Shape::s_iCount"), "decl"), "int Shape::s_iCount");
     CHECK_STR(cell(g, row(g, "name", "s_iCalls"), "func_va"), cell(f, row(f, "name", "fixture_entry"), "va"));
