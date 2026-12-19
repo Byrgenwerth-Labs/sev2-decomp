@@ -18,10 +18,11 @@ command line and source lines. The executable and the PDB come from the archive
 
 ## Status
 
-New. The tools (`contract.exe`, `pdbx.exe`, `match.exe`, `progress.exe`) are in place and two objects match in full
-(`Asura_PC_PIX1.obj`, `Asura_Message_TimelineTrigger_SetTriggerTime.obj`); `match.exe --all` prints the current
-state, and the byte gate (`match.exe --gate`) splices every matched function into a copy of the executable and
-checks its hashes against the contract. Progress can be tracked on [bytematch.dev](https://bytematch.dev)
+New. The tools (`contract.exe`, `pdbx.exe`, `match.exe`, `rules.exe`, `progress.exe`) are in place and two objects
+match in full (`Asura_PC_PIX1.obj`, `Asura_Message_TimelineTrigger_SetTriggerTime.obj`); `match.exe --all` prints
+the current state, and the byte gate (`match.exe --gate`) splices every matched function that passes the code rules
+into a copy of the executable and checks its hashes against the contract. `pdbx.exe pick` suggests what to write
+next and `pdbx.exe header` drafts the headers it needs. Progress can be tracked on [bytematch.dev](https://bytematch.dev)
 ([docs/progress.md](docs/progress.md)).
 
 ## Prerequisites

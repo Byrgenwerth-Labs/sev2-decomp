@@ -119,9 +119,13 @@ Every tool is a C program built with `cmake --workflow --preset tools` in `tools
 | `module`: module card (source, command line, functions in address and line order, globals, the files the object read) | `pdbx.exe module <object\|index\|path>` |
 | `class`: a class or enum as a C++ declaration with offsets | `pdbx.exe type <name\|0xTI>` |
 | `skeleton`: a starting unit (functions in line order, `// match:` lines, signatures, parameter and local names) | `pdbx.exe skeleton <object>` |
+| `header`: a starting header (its classes with the PDB's layout, its inline functions on their lines with `// match:` lines) | `pdbx.exe header <path>` (`--list`: the headers by inline functions) |
+| `pick`: the modules to reconstruct next (small, their headers written), lanes for parallel workers, the headers to write first | `pdbx.exe pick [--top N] [--lanes K]`, `pdbx.exe pick --missing-headers` |
+| `xref`: who calls or refers to a procedure or global, or what one refers to | `pdbx.exe xref <0xVA\|name>`, `pdbx.exe xref --from <0xVA\|name>` |
+| `rules`: the code rules checked mechanically ([docs/rules.md](docs/rules.md)) | `rules.exe [<path>...]` (`--warnings`: the style tier too) |
 | `match <unit>`: the inner loop | `match.exe src/<path>.cpp` (`--summary`: the functions not `MATCH`, and the totals) |
 | `diff <function>`: ours against the target's, side by side, referents named | `match.exe src/<path>.cpp --diff <name>` (a short name will do: `ReadFromChunkStream`) |
-| `build`: every unit | `match.exe --all` |
+| `build`: every unit | `match.exe --all` (in parallel, `--jobs N`; unchanged objects are reused, `--rebuild` compiles all) |
 | the unit's command line as compiled here | `match.exe src/<path>.cpp --cmd` |
 | `disasm`: the target's code, referents named | `match.exe --disasm 0x<va> [--size N]` |
 | `gate`: every unit, its counted functions, globals and `.rtc` sections spliced into a copy of the image, hashed against the contract | `match.exe --gate` |
@@ -145,7 +149,7 @@ global and `.rtc` section):
 
 A header's inline functions are compared in every unit that compiles them, and reported as shared where the PDB
 attributes the linker's copy to another module (`SHARED` lines; [docs/match.md](docs/match.md)). The skills'
-`rules`, `permute` and `xref` verbs have no tool yet.
+`permute` verb has no tool yet.
 
 ## Units
 
@@ -210,10 +214,11 @@ global is a defect (`REFERENT`); a relocation nobody resolved makes the function
 
 ## Workflow
 
-1. **Pick work:** a small module, or one close to complete. Check existing notes first (source comments, history).
-2. **Start from the PDB:** `pdbx.exe module <object>` for the module's functions, globals and command line;
-   `pdbx.exe skeleton <object>` for a starting unit; `pdbx.exe type` for each class it touches, written once into
-   its header.
+1. **Pick work:** a small module, or one close to complete (`pdbx.exe pick`). Check existing notes first (source
+   comments, history).
+2. **Start from the PDB:** `pdbx.exe module <object>` for the module's functions, globals, command line and the
+   files it read; `pdbx.exe skeleton <object>` for a starting unit; `pdbx.exe header <path>` for each header it
+   needs that `src/` lacks, and `pdbx.exe type` for each class it touches, written once into its header.
 3. **Reconstruct** with `matcher`; classify a wall with `wall-identifier` before spending effort on it. Write
    C++03 as the authors wrote it: member functions, the PDB's types, the same operand order (`if (end > frame)`
    and `if (frame < end)` differ).
@@ -238,7 +243,9 @@ The catalogue is the `decomp-code-rules` skill. Two laws apply always:
    [match] rule: each type defined once, in its header (R1); each global declared once and defined in its owner
    (R2); no fixed-offset casts and no casts of `this` (R4); real vtables, no dummy virtuals (R13); no fake code
    (R17); no assembly bodies (R18); no `__declspec(noinline)`. A byte-identical function that fails one is
-   `// pending:`. No rule checker exists yet: the author and the reviewer check the list by reading.
+   `// pending:`. `rules.exe` checks what can be checked mechanically ([docs/rules.md](docs/rules.md)), and the
+   gate refuses a claimed function with a rule error in its body; the author and the reviewer check the rest by
+   reading.
 
 ### Project profile
 
