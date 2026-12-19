@@ -5,17 +5,21 @@ line (from the PDB's module record), then compares every function of the object 
 `SniperV2_CLI_Debug.exe`: the bytes, the size of each section contribution, every relocation's referent and the
 incremental linker's CRCs; then the module's globals and the object's `.rtc` sections. `--gate` does that for every
 unit and splices what counts into a copy of the target (the byte gate). Sources: `tools/match/` (`main.c` over the
-library `sev2match`, shared with the tests; `gate.c` the gate and the progress report) and the core helpers
-`cmdline.h`, `pathmap.h` and `pdbtab.h`.
+library `sev2match`, shared with the tests; `gate.c` the gate and the progress report; `deps.c` the deps records) and
+the core helpers `cmdline.h`, `pathmap.h`, `pdbtab.h` and `pool.h`.
 
 ```
 match.exe src/<path>.cpp [--summary] [--keep] [--verbose]   compile and compare one unit
 match.exe src/<path>.cpp --diff <name|0xVA>                  ours against the target's, side by side
 match.exe src/<path>.cpp --cmd                               the command lines and the environment, no compile
-match.exe --all [--summary]                                  every unit under src/: one line per unit, then totals
-match.exe --gate [--report <report.json>]                    every unit, then the byte gate (and the progress report)
+match.exe --all [--summary] [--jobs N]                       every unit under src/: one line per unit, then totals
+match.exe --gate [--report <report.json>] [--jobs N]         every unit, then the byte gate (and the progress report)
 match.exe --disasm 0x<va> [--size N]                         the target's code, referents named
 ```
+
+A unit's object is reused while nothing its compile read has changed; `--rebuild` compiles anyway (any mode that
+compiles). `--jobs N` (1 to 64; default: one per logical processor, at most 32) is the number of compiles `--all` and
+`--gate` run at once ([Reuse and parallel compiles](#reuse-and-parallel-compiles)).
 
 It needs `config/local.json` (`exe`, `vc9`, the SDK keys), `config/paths.tsv` and the PDB tables in `build/pdb/`
 (`pdbx.exe extract`; `SEV2_PDB_DIR` points elsewhere). Exit codes: **0** every claimed function and global is
@@ -111,22 +115,30 @@ vtables (the `??_7` publics whose contribution is the module's) that the object 
   environment: `PATH=<vc9>\bin;%SystemRoot%\System32`, empty `INCLUDE`, `LIB`, `LIBPATH`, `CL`, `_CL_`,
   `TMP`/`TEMP` = `build\tmp`, `SystemRoot`, and `_MSPDBSRV_ENDPOINT_=sev2-vc9sp1` (VC9's mspdb80.dll honours it:
   our compiles get a PDB server of their own, never another toolchain's `mspdbsrv.exe`). The compiler's output
-  is printed as it is (without the `-showIncludes` notes) when the compile fails; `--verbose` prints it always.
+  is printed as it is (without the `-showIncludes` notes), just before the unit's results, when the compile fails;
+  `--verbose` prints it always.
 - **Files.** The compile runs in `build\tmp\match-<pid>-<n>\` (object, `-Fd` PDB and IDB); the object then moves to
-  `build\obj\<unit path>.obj` and the scratch folder is removed (`--keep` keeps it). Parallel `match.exe` runs do
-  not share scratch folders; two runs of the same unit at once race only on `build\obj\`.
-- `--cmd` prints the precompiled header's line, the unit's line, both working directories and the environment.
+  `build\obj\<unit path>.obj`, its deps record is written beside it (`build\obj\<unit path>.deps`, below), and the
+  scratch folder is removed (`--keep` keeps it). Parallel `match.exe` runs, and the compiles of one run, do not share
+  scratch folders; two runs of the same unit at once race only on `build\obj\`.
+- `--cmd` prints the precompiled header's line, the unit's line, both working directories and the environment. The
+  unit's line is the one its deps record keeps: the scratch folder shows as `build\tmp\match-<pid>-<n>`.
 
 ## The precompiled header
 
 A line with `-Yu<header>` needs the precompiled header of the module whose line has `-Yc<header>` and the same
 `-Fp` (here `Sniper2_PC_PCH1.obj`, source `Project\SniperV2\Game\PC-CLI\Sniper2_PC_PCH.cpp`). It is built with that
 module's own rewritten line into `build\pch\<object stem>\` (`.pch`, `.obj`, the `-Fd` PDB and its IDB, keeping
-the original file names), and `pch.deps` records the full command line and every file the build read
-(`-showIncludes`). It is rebuilt when it is missing, when its command line changed, or when a recorded file is
-newer than the `.pch`. The check, the build and the copies below happen under an exclusive lock
-(`build\pch\<object stem>.lock`, a file opened without sharing: the system releases it if a process dies), so
-parallel runs never build it twice. The PCH module as a unit compares the PCH build's own object.
+the original file names), and `pch.deps`, a deps record (below), keeps its command line, its working directory and
+every file the build read (its source, `-showIncludes`, the compiler's own files) with their sizes and times. It is
+rebuilt when it is missing, or when its record is not current: another command line, or a recorded file changed.
+The check, the build and the copies below happen under an exclusive lock (`build\pch\<object stem>.lock`, a file
+opened without sharing: the system releases it if a process dies), so parallel runs never build it twice; the
+compiles of one run queue for it inside the process. A run checks the precompiled header once, before its
+compiles start (in unit order, so the note "building the precompiled header" comes with the first unit that uses
+it); after that a compile only checks that the `.pch` is still the one seen (its size and time: another run may
+have built it again). A precompiled header that fails to build fails every unit that uses it, with one compiler
+output. `--rebuild` builds it once per run. The PCH module as a unit compares the PCH build's own object.
 
 **The PDB pairing.** With `-ZI`, cl requires the unit's `-Fd` PDB to be the one the PCH was built with:
 - a different file name fails with C2858 ("command-line option 'program database name' inconsistent with
@@ -138,6 +150,38 @@ So before each compile the PCH's `vc90.pdb` and `vc90.idb` are copied (under the
 folder, and the unit's `-Fd` names that copy: same base name as the PCH's `-Fd`, its own folder, so parallel
 compiles never share a PDB. cl accepts that (the base name is what C2858 compares). The original build's units
 used `vc90_ib_<n>.pdb` names; the file name of the PDB changes nothing in the object's code or data sections.
+
+## Reuse and parallel compiles
+
+**Deps records.** A successful compile writes `build\obj\<unit path>.deps` (text, one record per line):
+
+```
+cmd<TAB><the command line, as --cmd shows it: the scratch folder as build\tmp\match-<pid>-<n>>
+cwd<TAB><the working directory>
+file<TAB><path, lower case><TAB><size><TAB><last write time, FILETIME units>
+```
+
+The `file` lines are every file the compile read: the precompiled header's recorded files, the unit's
+`-showIncludes` list, the unit, the `.pch` itself, and the compiler's own files (`<vc9>\bin\cl.exe`, `c1.dll`,
+`c1xx.dll`, `c2.dll`: another front end compiles everything again). A file whose time is at or after the compile's
+start is recorded with time 0, so an edit made during the compile is seen by the next run. A later run reuses the
+object without compiling when the object exists, the record's command line and working directory are the unit's
+now, and every recorded file is there with its recorded size and time (any difference counts, older included). The
+files the annotation scan reads come from the record then. The `.pch` in the record ties the unit to the
+precompiled header: a rebuilt one compiles every unit that uses it again. A compile removes the record first, so a
+failed compile leaves none and its unit compiles again next time. `--rebuild` compiles whatever the records say
+(the precompiled header once per run); `--keep` compiles too (it asks for the scratch folder); `--verbose` says
+`reused` for a reused object, or why the unit compiles. Single-unit runs reuse objects too: an edit to the unit or
+to any header it read compiles it again. A file that would now shadow one the compile read (a new header earlier on
+the include path) is not seen: `--rebuild`.
+
+**Parallel compiles.** `--all` and `--gate` resolve every unit and prepare the precompiled header first, in unit
+order, on the main thread; then up to `--jobs` compiles (or reuse checks) run at once, each a `cl.exe` of its own in a
+scratch folder of its own, while the main thread takes the units in unit order as their compiles finish: it
+compares, scans the annotations, splices (`--gate`) and prints, all on the main thread. What a compile prints (its
+notes, the compiler's output) is kept and printed with its unit's results, so the output is the same for any
+`--jobs` (`--jobs 1` compiles and compares one unit after the other). At most `4 x --jobs` units wait compiled
+ahead of the one the main thread is on.
 
 ## The comparison
 
@@ -293,5 +337,7 @@ gate: PASS
 - Two statics of the module with the same undecorated name and size are `EXTRA` (ambiguous) until they differ.
 - A SHARED function compares our copy with the kept one; a header inline function's annotation lives in its header
   and is checked in every unit that compiles it.
-- `--all` and `--gate` compile the units one after the other.
+- A deps record does not see a file that would now shadow one the compile read (`--rebuild`); a file replaced by
+  another of the same size and time is not seen either.
+- A run checks the precompiled header once: a header of it edited during a run is seen by the next run.
 - A global's place inside its section, and the bytes of a section between its globals, are not compared.

@@ -16,6 +16,8 @@ bool fs_is_dir(const char *path);
 bool fs_is_file(const char *path);
 bool fs_size(const char *path, u64 *size);
 bool fs_mtime(const char *path, u64 *mtime); /* last write time, FILETIME units (100 ns since 1601, UTC) */
+bool fs_stat(const char *path, u64 *size, u64 *mtime); /* both, from one call */
+u64 fs_now(void); /* the time now (FILETIME units): a file written after the call has a last write time >= it */
 bool fs_remove(const char *path);            /* a file; a missing file is fine */
 
 /* Every file under dir, recursively, as paths joined to dir, sorted by byte order. Folders are not listed. */

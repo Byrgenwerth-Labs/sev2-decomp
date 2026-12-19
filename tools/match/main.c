@@ -4,9 +4,13 @@
  *   match.exe src/<path>.cpp [--summary] [--keep] [--verbose]   compile and compare one unit
  *   match.exe src/<path>.cpp --diff <name|0xVA>                  ours against the target's, side by side
  *   match.exe src/<path>.cpp --cmd                               the command lines and the environment
- *   match.exe --all [--summary]                                  every unit under src/
- *   match.exe --gate [--report <file>]                           every unit, spliced into a copy of the target
+ *   match.exe --all [--summary] [--jobs N]                       every unit under src/
+ *   match.exe --gate [--report <file>] [--jobs N]                every unit, spliced into a copy of the target
  *   match.exe --disasm 0x<va> [--size N]                         the target's code, referents named
+ *
+ * A unit's object is reused while its deps record is current (--rebuild: compile anyway). --all and --gate compile
+ * on --jobs N threads (default: one per logical processor, at most 32), then compare and print in unit order on the
+ * main thread, as --jobs 1 does.
  *
  * Exit codes: 0 every claimed function and global MATCH (--gate: the gate passes); 1 a claimed function or global
  * not MATCH, or an annotation error (--gate: the gate fails); 2 usage, setup or compile error. */
@@ -16,10 +20,15 @@
 
 #include "match.h"
 #include "sev2/fs.h"
+#include "sev2/pool.h"
+
+enum { MAX_JOBS = 64, MAX_DEFAULT_JOBS = 32 };
 
 typedef struct {
     const char *unit;
     bool all, gate, summary, keep, cmd, verbose;
+    bool rebuild;
+    unsigned jobs; /* --jobs; 0: the default */
     const char *report;
     const char *diff;
     bool disasm;
@@ -28,9 +37,9 @@ typedef struct {
 
 static int usage(void) {
     fprintf(stderr,
-            "usage: match.exe <src/unit.cpp> [--summary] [--diff <name|0xVA>] [--cmd] [--keep] [--verbose]\n"
-            "       match.exe --all [--summary] [--keep]\n"
-            "       match.exe --gate [--report <report.json>] [--keep]\n"
+            "usage: match.exe <src/unit.cpp> [--summary] [--diff <name|0xVA>] [--cmd] [--keep] [--verbose] [--rebuild]\n"
+            "       match.exe --all [--summary] [--keep] [--verbose] [--rebuild] [--jobs N]\n"
+            "       match.exe --gate [--report <report.json>] [--keep] [--rebuild] [--jobs N]\n"
             "       match.exe --disasm 0x<va> [--size N]\n");
     return 2;
 }
@@ -117,27 +126,38 @@ static void scan_annotations(Ctx *c, const Unit *u, AnnotList *annots, StrList *
     smap_free(&seen);
 }
 
-/* One unit: 0, 1 or 2 as the exit codes; `quiet` prints one line for the unit (--all). */
-static int run_unit(Ctx *c, const char *unit_arg, const Options *o, bool quiet, Totals *tot) {
+/* A unit of the run: resolved and prepared on this thread in unit order, compiled on a worker, then compared and
+ * printed on this thread in unit order (run_unit). */
+typedef struct {
+    const char *arg; /* as given */
     Unit u;
-    if (!unit_resolve(c, unit_arg, &u)) {
-        fprintf(stderr, "match: %s\n", err_msg());
-        if (tot->gate) gate_unit_failed(tot->gate, unit_arg, err_msg());
+    bool resolved, ready, compiled;
+    char *error;     /* why the step that failed did */
+} Job;
+
+/* One unit: 0, 1 or 2 as the exit codes; `quiet` prints one line for the unit (--all). */
+static int run_unit(Ctx *c, Job *j, const Options *o, bool quiet, Totals *tot) {
+    if (!j->resolved) {
+        fprintf(stderr, "match: %s\n", j->error);
+        if (tot->gate) gate_unit_failed(tot->gate, j->arg, j->error);
         return 2;
     }
+    Unit u = j->u;
+    memset(&j->u, 0, sizeof j->u);
+    unit_log_print(&u);
     if (o->cmd) {
         bool ok = unit_print_cmd(c, &u);
         if (!ok) fprintf(stderr, "match: %s\n", err_msg());
         unit_free(&u);
         return ok ? 0 : 2;
     }
-    if (!unit_compile(c, &u)) {
+    if (!j->compiled) {
         if (quiet) {
-            printf("ERROR    %s  %s\n", u.rel, err_msg());
+            printf("ERROR    %s  %s\n", u.rel, j->error);
         } else {
-            fprintf(stderr, "match: %s\n", err_msg());
+            fprintf(stderr, "match: %s\n", j->error);
         }
-        if (tot->gate) gate_unit_failed(tot->gate, u.rel, err_msg());
+        if (tot->gate) gate_unit_failed(tot->gate, u.rel, j->error);
         unit_free(&u);
         return 2;
     }
@@ -258,6 +278,63 @@ static int run_unit(Ctx *c, const char *unit_arg, const Options *o, bool quiet, 
     return rc;
 }
 
+typedef struct {
+    Ctx *c;
+    Job *jobs;
+    const Options *o;
+    bool quiet;
+    Totals *tot;
+    int rc;
+} Batch;
+
+/* On a worker: everything unit_compile touches is safe there (unit.c). */
+static void batch_compile(void *arg, size_t i) {
+    Batch *b = arg;
+    Job *j = &b->jobs[i];
+    if (!j->ready) return;
+    j->compiled = unit_compile(b->c, &j->u);
+    if (!j->compiled) j->error = xstrdup(err_msg());
+}
+
+/* On this thread, in unit order. */
+static void batch_done(void *arg, size_t i) {
+    Batch *b = arg;
+    int r = run_unit(b->c, &b->jobs[i], b->o, b->quiet, b->tot);
+    if (r > b->rc) b->rc = r;
+}
+
+/* The units, compiled on o->jobs threads (resolved and their precompiled headers prepared first, in order), then
+ * compared and printed in order: the highest exit code. */
+static int run_units(Ctx *c, const StrList *units, const Options *o, bool quiet, Totals *tot) {
+    Job *jobs = xcalloc(units->len ? units->len : 1, sizeof *jobs);
+    for (size_t i = 0; i < units->len; i++) {
+        Job *j = &jobs[i];
+        j->arg = units->data[i];
+        j->resolved = unit_resolve(c, j->arg, &j->u);
+        if (!j->resolved) {
+            j->error = xstrdup(err_msg());
+            continue;
+        }
+        j->u.log.live = !quiet;
+        if (o->cmd) continue;
+        j->ready = unit_prepare(c, &j->u);
+        if (!j->ready) j->error = xstrdup(err_msg());
+    }
+    unsigned threads = o->jobs;
+    if (!threads) {
+        threads = pool_cpu_count();
+        if (threads > MAX_DEFAULT_JOBS) threads = MAX_DEFAULT_JOBS;
+    }
+    Batch b = {c, jobs, o, quiet, tot, 0};
+    pool_run(units->len, threads, (size_t)threads * 4, batch_compile, batch_done, &b);
+    for (size_t i = 0; i < units->len; i++) {
+        unit_free(&jobs[i].u);
+        free(jobs[i].error);
+    }
+    free(jobs);
+    return b.rc;
+}
+
 static bool parse_args(int argc, char **argv, Options *o) {
     memset(o, 0, sizeof *o);
     for (int i = 1; i < argc; i++) {
@@ -276,6 +353,13 @@ static bool parse_args(int argc, char **argv, Options *o) {
             o->cmd = true;
         } else if (strcmp(a, "--verbose") == 0) {
             o->verbose = true;
+        } else if (strcmp(a, "--rebuild") == 0) {
+            o->rebuild = true;
+        } else if (strcmp(a, "--jobs") == 0 && i + 1 < argc) {
+            if (!str_parse_u32(argv[++i], &o->jobs) || !o->jobs || o->jobs > MAX_JOBS) {
+                fprintf(stderr, "match: --jobs: \"%s\" is not a number from 1 to %d\n", argv[i], MAX_JOBS);
+                return false;
+            }
         } else if (strcmp(a, "--diff") == 0 && i + 1 < argc) {
             o->diff = argv[++i];
         } else if (strcmp(a, "--disasm") == 0 && i + 1 < argc) {
@@ -303,6 +387,7 @@ static bool parse_args(int argc, char **argv, Options *o) {
     if (modes != 1) return false;
     if ((o->diff || o->cmd) && !o->unit) return false;
     if (o->report && !o->gate) return false;
+    if (o->jobs && !o->all && !o->gate) return false;
     return true;
 }
 
@@ -317,6 +402,7 @@ static int run(int argc, char **argv) {
     }
     c.keep = o.keep;
     c.verbose = o.verbose;
+    c.rebuild = o.rebuild;
     int rc = 0;
     Totals tot = {0};
     if (o.disasm) {
@@ -325,7 +411,10 @@ static int run(int argc, char **argv) {
             rc = 2;
         }
     } else if (o.unit) {
-        rc = run_unit(&c, o.unit, &o, false, &tot);
+        StrList units = {0};
+        vec_push(&units, xstrdup(o.unit));
+        rc = run_units(&c, &units, &o, false, &tot);
+        strlist_free(&units);
     } else {
         if (o.gate) tot.gate = gate_new(&c);
         StrList units = {0}, unmapped = {0};
@@ -333,10 +422,8 @@ static int run(int argc, char **argv) {
             fprintf(stderr, "match: %s\n", err_msg());
             rc = 2;
         }
-        for (size_t i = 0; i < units.len; i++) {
-            int r = run_unit(&c, units.data[i], &o, true, &tot);
-            if (r > rc) rc = r;
-        }
+        int r = run_units(&c, &units, &o, true, &tot);
+        if (r > rc) rc = r;
         for (size_t i = 0; i < unmapped.len; i++) {
             printf("NOMODULE %s  (no module of the PDB has this source)\n", unmapped.data[i]);
         }

@@ -1,4 +1,7 @@
-/* Units, their original command lines and the compile, the precompiled header first (match.h, docs/match.md). */
+/* Units, their original command lines and the compile, the precompiled header first (match.h, docs/match.md).
+ * unit_compile runs on several threads at once: what it shares (the scratch counter, the precompiled headers, the
+ * output) is guarded or kept per unit. */
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -11,6 +14,10 @@
 #include "sev2/win.h"
 
 enum { COMPILE_TIMEOUT_MS = 30 * 60 * 1000, LOCK_TIMEOUT_MS = 20 * 60 * 1000 };
+
+/* The compiler's own files, in <vc9>\bin: a deps record lists them, so that another compiler (the hotfix's front
+ * end, say) compiles everything again. */
+static const char *const COMPILER_FILES[] = {"cl.exe", "c1.dll", "c1xx.dll", "c2.dll"};
 
 /* Path options whose value (or, when it is empty, the next argument) is a path the PathMap rewrites. Longest
  * first among those that share a first letter; case-sensitive, as cl reads them. */
@@ -147,7 +154,8 @@ static char *strip_ext(const char *path) {
 }
 
 static bool module_source_is(Ctx *c, const PdbModule *m, const char *abs_lower) {
-    if (!*m->source) return false;
+    /* the rewrites replace folders: another file name is another file (and the check is cheap, for --all) */
+    if (!*m->source || !str_ieq(path_basename(m->source), path_basename(abs_lower))) return false;
     char *r = pathmap_apply(&c->paths, m->source);
     if (!r) return false;
     char *n = path_normalise(r);
@@ -258,7 +266,35 @@ void unit_free(Unit *u) {
     free(u->rel);
     free(u->obj_path);
     strlist_free(&u->read_files);
+    for (size_t i = 0; i < u->log.chunks.len; i++) free(u->log.chunks.data[i].text);
+    vec_free(&u->log.chunks);
     memset(u, 0, sizeof *u);
+}
+
+/* ---- what a compile prints ------------------------------------------------------------------------------------- */
+
+static void say(UnitLog *log, bool err, const char *fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    StrBuf sb = {0};
+    sb_vprintf(&sb, fmt, ap);
+    va_end(ap);
+    if (log->live) {
+        fputs(sb_cstr(&sb), err ? stderr : stdout);
+        sb_free(&sb);
+        return;
+    }
+    LogChunk chunk = {err, sb_detach(&sb)};
+    vec_push(&log->chunks, chunk);
+}
+
+void unit_log_print(Unit *u) {
+    for (size_t i = 0; i < u->log.chunks.len; i++) {
+        LogChunk *chunk = &u->log.chunks.data[i];
+        fputs(chunk->text, chunk->err ? stderr : stdout);
+        free(chunk->text);
+    }
+    vec_free(&u->log.chunks);
 }
 
 /* ---- running cl ------------------------------------------------------------------------------------------------ */
@@ -416,16 +452,25 @@ static bool move_file(const char *from, const char *to) {
     return true;
 }
 
+/* The scratch folder of the shown command lines (--cmd, the deps records): the real one's name varies. */
+static const char SCRATCH_SHOWN[] = "tmp\\match-<pid>-<n>";
+
 static char *scratch_dir(Ctx *c) {
-    static unsigned counter;
-    char *rel = xprintf("tmp\\match-%lu-%u", (unsigned long)GetCurrentProcessId(), counter++);
+    static volatile LONG counter;
+    unsigned n = (unsigned)InterlockedIncrement(&counter) - 1;
+    char *rel = xprintf("tmp\\match-%lu-%u", (unsigned long)GetCurrentProcessId(), n);
     char *dir = path_join(c->build_dir, rel);
     free(rel);
     return dir;
 }
 
+/* The threads of this process take the precompiled headers' locks one at a time, in a queue: between threads the
+ * file lock would only be polled. It also guards the PchSeen list below. */
+static SRWLOCK g_pch_mutex = SRWLOCK_INIT;
+
 /* An exclusive lock: a file opened with no sharing. The system releases it when the process ends. */
-static HANDLE lock_acquire(const char *path) {
+static HANDLE lock_acquire(const char *path, UnitLog *log) {
+    AcquireSRWLockExclusive(&g_pch_mutex);
     char *dir = path_dirname(path);
     fs_mkdirs(dir);
     free(dir);
@@ -441,10 +486,11 @@ static HANDLE lock_acquire(const char *path) {
         if ((e != ERROR_SHARING_VIOLATION && e != ERROR_ACCESS_DENIED) || waited >= LOCK_TIMEOUT_MS) {
             err_set("%s: %s", path, waited >= LOCK_TIMEOUT_MS ? "still locked after 20 minutes" : win_error_text(e));
             free(w);
+            ReleaseSRWLockExclusive(&g_pch_mutex);
             return INVALID_HANDLE_VALUE;
         }
         if (!told) {
-            fprintf(stderr, "match: waiting for %s (another match.exe builds the precompiled header)\n", path);
+            say(log, true, "match: waiting for %s (another match.exe builds the precompiled header)\n", path);
             told = true;
         }
         Sleep(250);
@@ -452,7 +498,9 @@ static HANDLE lock_acquire(const char *path) {
 }
 
 static void lock_release(HANDLE h) {
-    if (h != INVALID_HANDLE_VALUE) CloseHandle(h);
+    if (h == INVALID_HANDLE_VALUE) return;
+    CloseHandle(h);
+    ReleaseSRWLockExclusive(&g_pch_mutex);
 }
 
 /* ---- the precompiled header ------------------------------------------------------------------------------------ */
@@ -540,75 +588,102 @@ static bool pch_find(Ctx *c, const CmdLine *unit, Pch *p) {
     return pch_setup(c, found, p);
 }
 
-/* Reads pch.deps: true when it records this command line, and every file it lists (and the PCH's outputs)
- * exists and is not newer than the PCH. */
-static bool pch_current(const Pch *p, StrList *files) {
-    u64 pch_time = 0;
-    if (!fs_mtime(p->pch, &pch_time) || !fs_is_file(p->pdb) || !fs_is_file(p->obj)) return false;
-    u8 *text = NULL;
-    size_t size = 0;
-    if (!fs_read(p->deps, &text, &size)) return false;
-    StrList lines = str_split((const char *)text, '\n');
-    free(text);
-    bool ok = lines.len > 0 && str_prefix(lines.data[0], "cmd\t") && strcmp(lines.data[0] + 4, p->cmdline) == 0;
-    for (size_t i = 1; ok && i < lines.len; i++) {
-        if (!*lines.data[i]) continue;
-        if (!str_prefix(lines.data[i], "file\t")) {
-            ok = false;
-            break;
-        }
-        const char *f = lines.data[i] + 5;
-        u64 t = 0;
-        if (!fs_mtime(f, &t) || t > pch_time) {
-            ok = false;
-            break;
-        }
-        vec_push(files, xstrdup(f));
+static void add_compiler_files(Ctx *c, Deps *d, u64 since) {
+    for (size_t i = 0; i < COUNTOF(COMPILER_FILES); i++) {
+        char *f = xprintf("%s\\bin\\%s", c->vc9, COMPILER_FILES[i]);
+        if (fs_is_file(f)) deps_add(d, f, since);
+        free(f);
     }
-    strlist_free(&lines);
+}
+
+/* Reads pch.deps: true when the PCH's outputs exist and the record is current for its command line. */
+static bool pch_current(const Pch *p, StrList *files) {
+    if (!fs_is_file(p->pch) || !fs_is_file(p->pdb) || !fs_is_file(p->obj)) return false;
+    Deps d;
+    if (!deps_read(p->deps, &d)) return false;
+    bool ok = deps_current(&d, p->cmdline, p->line.cwd);
+    for (size_t i = 0; ok && i < d.files.len; i++) vec_push(files, xstrdup(d.files.data[i].path));
+    deps_free(&d);
     return ok;
 }
 
-static bool pch_build(Ctx *c, Pch *p, StrList *files) {
-    fprintf(stderr, "match: building the precompiled header %s (%s)\n", path_basename(p->pch), p->mod->object);
+static bool pch_build(Ctx *c, Pch *p, StrList *files, UnitLog *log) {
+    say(log, true, "match: building the precompiled header %s (%s)\n", path_basename(p->pch), p->mod->object);
     if (!fs_mkdirs(p->dir)) return false;
     fs_remove(p->pch);
     fs_remove(p->pdb);
     fs_remove(p->idb);
     fs_remove(p->obj);
     fs_remove(p->deps);
+    u64 since = fs_now();
     ClRun run;
     if (!run_cl(c, p->line.cwd, &p->args, &run)) return false;
     if (!run.ok) {
-        fputs(run.output, stdout);
+        say(log, false, "%s", run.output);
         clrun_free(&run);
         return err_set("the precompiled header did not compile (%s)", p->mod->object);
     }
-    StrBuf deps = {0};
-    sb_printf(&deps, "cmd\t%s\n", p->cmdline);
-    sb_printf(&deps, "file\t%s\n", p->line.source);
-    vec_push(files, xstrdup(p->line.source));
-    for (size_t i = 0; i < run.includes.len; i++) {
-        sb_printf(&deps, "file\t%s\n", run.includes.data[i]);
-        vec_push(files, xstrdup(run.includes.data[i]));
-    }
-    bool ok = fs_write_atomic(p->deps, deps.data, deps.len);
-    sb_free(&deps);
+    Deps d;
+    deps_init(&d, p->cmdline, p->line.cwd);
+    deps_add(&d, p->line.source, since);
+    for (size_t i = 0; i < run.includes.len; i++) deps_add(&d, run.includes.data[i], since);
+    add_compiler_files(c, &d, since);
+    for (size_t i = 0; i < d.files.len; i++) vec_push(files, xstrdup(d.files.data[i].path));
+    bool ok = deps_write(&d, p->deps);
+    deps_free(&d);
     clrun_free(&run);
     return ok;
 }
 
-/* Under the lock: the PCH current (built when needed); then `then` (copies of its PDB) still under the lock. */
-static bool pch_ensure(Ctx *c, Pch *p, StrList *files, const char *copy_to_dir) {
-    HANDLE lock = lock_acquire(p->lock);
+/* The precompiled headers this process has found current or built, or failed to build (under g_pch_mutex). A run
+ * checks each one once: later, a unit only compares the .pch's size and time with those seen then (they change when
+ * another match.exe builds it again). */
+typedef struct {
+    char *pch;       /* its path */
+    bool current;    /* found current or built: size, mtime and files are known */
+    u64 size, mtime; /* of the .pch then */
+    StrList files;   /* the files its build read (pch.deps) */
+    char *error;     /* it did not build: why */
+} PchSeen;
+
+static VEC(PchSeen) g_pch_seen;
+
+static PchSeen *pch_seen(const char *pch) {
+    for (size_t i = 0; i < g_pch_seen.len; i++) {
+        if (strcmp(g_pch_seen.data[i].pch, pch) == 0) return &g_pch_seen.data[i];
+    }
+    PchSeen *s = vec_push_zero(&g_pch_seen);
+    s->pch = xstrdup(pch);
+    return s;
+}
+
+static bool pch_unchanged(const PchSeen *s, const Pch *p) {
+    u64 size = 0, mtime = 0;
+    return s->current && fs_stat(p->pch, &size, &mtime) && size == s->size && mtime == s->mtime &&
+           fs_is_file(p->pdb) && fs_is_file(p->obj);
+}
+
+/* Under the lock: the PCH current (built when needed; --rebuild builds it once per run); its files appended to
+ * `files` (may be NULL); then, when copy_to_dir is given, the copies of its PDB and IDB, still under the lock. */
+static bool pch_ensure(Ctx *c, Pch *p, StrList *files, const char *copy_to_dir, UnitLog *log) {
+    HANDLE lock = lock_acquire(p->lock, log);
     if (lock == INVALID_HANDLE_VALUE) return false;
-    StrList deps = {0};
+    PchSeen *s = pch_seen(p->pch);
     bool ok = true;
-    if (!fs_is_file(p->line.source)) {
-        ok = err_set("the precompiled header's source %s is missing", p->line.source);
-    } else if (!pch_current(p, &deps)) {
-        strlist_free(&deps);
-        ok = pch_build(c, p, &deps);
+    if (s->error) {
+        ok = err_set("%s", s->error);
+    } else if (!pch_unchanged(s, p)) {
+        bool rebuild = c->rebuild && !s->current;
+        s->current = false;
+        strlist_free(&s->files);
+        if (!fs_is_file(p->line.source)) {
+            ok = err_set("the precompiled header's source %s is missing", p->line.source);
+        } else if (rebuild || !pch_current(p, &s->files)) {
+            strlist_free(&s->files);
+            ok = pch_build(c, p, &s->files, log);
+            if (!ok) s->error = xstrdup(err_msg());
+        }
+        s->current = ok && fs_stat(p->pch, &s->size, &s->mtime);
     }
     if (ok && copy_to_dir) {
         char *pdb = path_join(copy_to_dir, path_basename(p->pdb));
@@ -620,9 +695,8 @@ static bool pch_ensure(Ctx *c, Pch *p, StrList *files, const char *copy_to_dir) 
             free(idb);
         }
     }
+    for (size_t i = 0; ok && files && i < s->files.len; i++) vec_push(files, xstrdup(s->files.data[i]));
     lock_release(lock);
-    for (size_t i = 0; i < deps.len; i++) vec_push(files, deps.data[i]);
-    free(deps.data);
     return ok;
 }
 
@@ -636,6 +710,79 @@ static void add_read_files(Unit *u, StrList *files) {
     }
 }
 
+/* Points the line's outputs into `scratch`: the object, the -Fd PDB (with the PCH's base name when the line uses one,
+ * p) and the -Fp (the PCH's, else the line's own in scratch); the final arguments in args. Returns the object's
+ * path. */
+static char *set_outputs(CmdLine *line, const Pch *p, const Unit *u, const char *scratch, StrList *args) {
+    char *fd = NULL, *fp = NULL;
+    if (p) {
+        fd = path_join(scratch, p->fd_base);
+        fp = xstrdup(p->pch);
+    } else {
+        const char *base = line->orig_fd && *line->orig_fd && !str_suffix(line->orig_fd, "\\")
+                               ? path_basename(line->orig_fd)
+                               : "vc90.pdb";
+        fd = path_join(scratch, base);
+        if (line->i_fp >= 0) fp = path_join(scratch, line->orig_fp && *line->orig_fp ? path_basename(line->orig_fp)
+                                                                                    : "unit.pch");
+    }
+    char *fo = path_join(scratch, path_basename(u->obj_path));
+    cmdline_set_outputs(line, fo, fd, fp);
+    cmdline_final(line, SHOW_INCLUDES, COUNTOF(SHOW_INCLUDES), args);
+    free(fd);
+    free(fp);
+    return fo;
+}
+
+/* The unit's command line as --cmd shows it and its deps record keeps it: the scratch folder is SCRATCH_SHOWN. */
+static char *shown_cmdline(Ctx *c, CmdLine *line, const Pch *p, const Unit *u) {
+    char *scratch = path_join(c->build_dir, SCRATCH_SHOWN);
+    StrList args = {0};
+    char *fo = set_outputs(line, p, u, scratch, &args);
+    char *program = xprintf("%s\\bin\\cl.exe", c->vc9);
+    char *cmd = cmdline_join(program, &args);
+    free(program);
+    strlist_free(&args);
+    free(fo);
+    free(scratch);
+    return cmd;
+}
+
+/* The object of an earlier compile, when its deps record is current (never with --rebuild, nor with --keep: that one
+ * asks for the scratch folder). */
+static bool reuse(Ctx *c, Unit *u, const char *deps_path, const char *cmd, const char *cwd) {
+    if (c->rebuild || c->keep) return false;
+    bool current = false;
+    Deps d;
+    if (!fs_is_file(u->obj_path)) {
+        err_set("%s is missing", u->obj_path);
+    } else if (deps_read(deps_path, &d)) {
+        current = deps_current(&d, cmd, cwd);
+        for (size_t i = 0; current && i < d.files.len; i++) vec_push(&u->read_files, xstrdup(d.files.data[i].path));
+        deps_free(&d);
+    }
+    if (c->verbose && current) {
+        say(&u->log, true, "match: reused %s\n", u->obj_path);
+    } else if (c->verbose) {
+        say(&u->log, true, "match: compiling %s: %s\n", u->rel, err_msg());
+    }
+    return current;
+}
+
+bool unit_prepare(Ctx *c, Unit *u) {
+    CmdLine line;
+    cmdline_parse(&c->paths, u->mod->cmd, u->mod->cwd, u->mod->source, &line);
+    bool ok = true;
+    if (line.yc || line.yu) {
+        Pch p = {0};
+        ok = (line.yc ? pch_setup(c, u->mod, &p) : pch_find(c, &line, &p)) &&
+             pch_ensure(c, &p, NULL, NULL, &u->log);
+        pch_free(&p);
+    }
+    cmdline_free(&line);
+    return ok;
+}
+
 bool unit_compile(Ctx *c, Unit *u) {
     CmdLine line;
     cmdline_parse(&c->paths, u->mod->cmd, u->mod->cwd, u->mod->source, &line);
@@ -644,7 +791,7 @@ bool unit_compile(Ctx *c, Unit *u) {
     if (line.yc) {
         /* the unit is the precompiled header's own source: its object is the PCH build's */
         Pch p;
-        ok = pch_setup(c, u->mod, &p) && pch_ensure(c, &p, &read, NULL);
+        ok = pch_setup(c, u->mod, &p) && pch_ensure(c, &p, &read, NULL, &u->log);
         if (ok) {
             char *dir = path_dirname(u->obj_path);
             ok = fs_mkdirs(dir) && copy_file(p.obj, u->obj_path);
@@ -656,62 +803,70 @@ bool unit_compile(Ctx *c, Unit *u) {
         strlist_free(&read);
         return ok;
     }
-    char *scratch = scratch_dir(c);
-    remove_tree(scratch);
-    if (!fs_mkdirs(scratch)) {
-        free(scratch);
-        cmdline_free(&line);
-        return false;
-    }
-    char *fd = NULL, *fp = NULL;
-    if (line.yu) {
-        Pch p;
-        ok = pch_find(c, &line, &p) && pch_ensure(c, &p, &read, scratch);
-        if (ok) {
-            fd = path_join(scratch, p.fd_base);
-            fp = xstrdup(p.pch);
-        }
+    Pch p = {0};
+    if (line.yu) ok = pch_find(c, &line, &p) && pch_ensure(c, &p, NULL, NULL, &u->log);
+    const Pch *pch = line.yu ? &p : NULL;
+    char *cmd = ok ? shown_cmdline(c, &line, pch, u) : NULL;
+    char *stem = strip_ext(u->obj_path);
+    char *deps_path = xprintf("%s.deps", stem);
+    free(stem);
+    if (ok && reuse(c, u, deps_path, cmd, line.cwd)) {
+        free(deps_path);
+        free(cmd);
         pch_free(&p);
-    } else {
-        const char *base = line.orig_fd && *line.orig_fd && !str_suffix(line.orig_fd, "\\")
-                               ? path_basename(line.orig_fd)
-                               : "vc90.pdb";
-        fd = path_join(scratch, base);
-        if (line.i_fp >= 0) fp = path_join(scratch, line.orig_fp && *line.orig_fp ? path_basename(line.orig_fp)
-                                                                                  : "unit.pch");
+        cmdline_free(&line);
+        return true;
     }
-    char *fo = path_join(scratch, path_basename(u->obj_path));
+    char *scratch = NULL, *fo = NULL;
+    u64 since = 0;
     if (ok) {
-        cmdline_set_outputs(&line, fo, fd, fp);
+        fs_remove(deps_path); /* a compile that fails leaves no record */
+        scratch = scratch_dir(c);
+        remove_tree(scratch);
+        ok = fs_mkdirs(scratch);
+    }
+    if (ok && pch) ok = pch_ensure(c, &p, &read, scratch, &u->log); /* its files, and copies of its PDB */
+    if (ok) {
+        since = fs_now();
         StrList args = {0};
-        cmdline_final(&line, SHOW_INCLUDES, COUNTOF(SHOW_INCLUDES), &args);
+        fo = set_outputs(&line, pch, u, scratch, &args);
         ClRun run;
         ok = run_cl(c, line.cwd, &args, &run);
         strlist_free(&args);
         if (ok) {
             if (!run.ok) {
-                fputs(run.output, stdout);
+                say(&u->log, false, "%s", run.output);
                 ok = err_set("compile failed: %s", u->rel);
             } else {
-                if (c->verbose) fputs(run.output, stdout);
+                if (c->verbose) say(&u->log, false, "%s", run.output);
                 for (size_t i = 0; i < run.includes.len; i++) vec_push(&read, xstrdup(run.includes.data[i]));
                 ok = move_file(fo, u->obj_path);
             }
             clrun_free(&run);
         }
     }
-    vec_push(&read, xstrdup(u->path));
-    if (ok) add_read_files(u, &read);
+    if (ok) {
+        vec_push(&read, xstrdup(u->path));
+        Deps d;
+        deps_init(&d, cmd, line.cwd);
+        for (size_t i = 0; i < read.len; i++) deps_add(&d, read.data[i], since);
+        if (pch) deps_add(&d, p.pch, since);
+        add_compiler_files(c, &d, since);
+        for (size_t i = 0; i < d.files.len; i++) vec_push(&u->read_files, xstrdup(d.files.data[i].path));
+        ok = deps_write(&d, deps_path);
+        deps_free(&d);
+    }
     strlist_free(&read);
-    if (!c->keep) {
+    if (scratch && !c->keep) {
         remove_tree(scratch);
-    } else {
-        fprintf(stderr, "match: scratch kept in %s\n", scratch);
+    } else if (scratch) {
+        say(&u->log, true, "match: scratch kept in %s\n", scratch);
     }
     free(fo);
-    free(fd);
-    free(fp);
     free(scratch);
+    free(deps_path);
+    free(cmd);
+    pch_free(&p);
     cmdline_free(&line);
     return ok;
 }
@@ -719,13 +874,10 @@ bool unit_compile(Ctx *c, Unit *u) {
 bool unit_print_cmd(Ctx *c, const Unit *u) {
     CmdLine line;
     cmdline_parse(&c->paths, u->mod->cmd, u->mod->cwd, u->mod->source, &line);
-    char *scratch = path_join(c->build_dir, "tmp\\match-<pid>-<n>");
-    char *fd = NULL, *fp = NULL;
+    Pch p = {0};
     if (line.yc || line.yu) {
-        Pch p;
         bool ok = line.yc ? pch_setup(c, u->mod, &p) : pch_find(c, &line, &p);
         if (!ok) {
-            free(scratch);
             cmdline_free(&line);
             return false;
         }
@@ -735,26 +887,14 @@ bool unit_print_cmd(Ctx *c, const Unit *u) {
             printf("  then its %s (and .idb) are copied into the unit's scratch folder (the -Fd basename must "
                    "be the PCH's)\n",
                    p.fd_base);
-            fd = path_join(scratch, p.fd_base);
-            fp = xstrdup(p.pch);
         }
-        pch_free(&p);
         if (line.yc) {
-            free(scratch);
+            pch_free(&p);
             cmdline_free(&line);
             return true;
         }
-    } else {
-        fd = path_join(scratch, line.orig_fd && *line.orig_fd && !str_suffix(line.orig_fd, "\\")
-                                    ? path_basename(line.orig_fd)
-                                    : "vc90.pdb");
     }
-    char *fo = path_join(scratch, path_basename(u->obj_path));
-    cmdline_set_outputs(&line, fo, fd, fp);
-    StrList args = {0};
-    cmdline_final(&line, SHOW_INCLUDES, COUNTOF(SHOW_INCLUDES), &args);
-    char *program = xprintf("%s\\bin\\cl.exe", c->vc9);
-    char *cmd = cmdline_join(program, &args);
+    char *cmd = shown_cmdline(c, &line, line.yu ? &p : NULL, u);
     printf("unit: %s (mod %d) -> %s\n", u->mod->object, u->mod->mod, u->obj_path);
     printf("  cwd: %s\n  %s\n", line.cwd, cmd);
     StrList env = {0};
@@ -764,12 +904,7 @@ bool unit_print_cmd(Ctx *c, const Unit *u) {
     env.len--;
     strlist_free(&env);
     free(cmd);
-    free(program);
-    strlist_free(&args);
-    free(fo);
-    free(fd);
-    free(fp);
-    free(scratch);
+    pch_free(&p);
     cmdline_free(&line);
     return true;
 }

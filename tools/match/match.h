@@ -1,6 +1,7 @@
 /* match.exe internals (docs/match.md): the library sev2match (every .c here but main.c), shared with the tests.
  *
- *   unit.c     unit -> module, the rewritten command line, the precompiled header, the compile
+ *   unit.c     unit -> module, the rewritten command line, the precompiled header, the compile or its reuse
+ *   deps.c     the deps records of a compile: its command line and the files it read, to tell when to compile again
  *   compare.c  the object's functions against the target's: bytes, relocations, referents, statuses
  *   annot.c    the // match: annotations of the unit and of the headers it read
  *   view.c     names of target addresses, --diff and --disasm listings, instruction similarity */
@@ -39,6 +40,7 @@ typedef struct {
     Disasm *dis;
     bool keep;    /* --keep: leave the scratch folders */
     bool verbose; /* --verbose: compile output even on success */
+    bool rebuild; /* --rebuild: compile (the precompiled header once) whatever the deps records say */
 } Ctx;
 
 /* Loads config, path rewrites and, when asked, the target and the PDB tables. Errors leave err_msg set. */
@@ -82,24 +84,80 @@ void cmdline_free(CmdLine *c);
 
 /* ---- units and compiles (unit.c) ------------------------------------------------------------------------------ */
 
+/* What a unit's compile prints: notes for stderr ("match: ..."), the compiler's output for stdout. Printed as it comes
+ * when `live`; else kept until unit_log_print prints it with the unit's results, so that compiles running in parallel
+ * print in unit order. */
+typedef struct {
+    bool err; /* stderr, else stdout */
+    char *text;
+} LogChunk;
+
+typedef struct {
+    bool live;
+    VEC(LogChunk) chunks;
+} UnitLog;
+
 typedef struct {
     char *path;        /* absolute path of the unit (src\...) */
     char *rel;         /* relative to src\ */
     const PdbModule *mod;
     char *obj_path;    /* build\obj\<rel without extension>.obj */
     StrList read_files; /* every file the compile read (the PCH's included), absolute, lower case */
+    UnitLog log;
 } Unit;
 
 /* The module whose `source`, rewritten through config/paths.tsv, is the unit (case-insensitive). */
 bool unit_resolve(Ctx *c, const char *unit_arg, Unit *out);
 /* Every .c/.cpp under src\ that maps to a module, sorted. Files that map to none are listed in `unmapped`. */
 bool unit_list_all(Ctx *c, StrList *units, StrList *unmapped);
-/* Compiles the unit (the precompiled header first when the line has -Yu) into u->obj_path. A compile error prints
- * the compiler's output and returns false with err_msg "compile failed". */
+/* On one thread, in unit order, before the compiles: makes the precompiled header of the unit's line current (built
+ * when it is not, which the unit's log tells), so that compiles running in parallel find it ready and the output
+ * does not depend on which one came first. True for a unit without one. */
+bool unit_prepare(Ctx *c, Unit *u);
+/* Compiles the unit (the precompiled header first when the line has -Yu) into u->obj_path, or reuses the object of
+ * an earlier compile when its deps record (build\obj\<rel without extension>.deps) is current. A compile error
+ * logs the compiler's output and returns false with err_msg "compile failed". Units can compile on several threads
+ * at once: everything they print goes to u->log. */
 bool unit_compile(Ctx *c, Unit *u);
+/* Prints what u->log kept, and empties it. */
+void unit_log_print(Unit *u);
 /* --cmd: prints the PCH line (when there is one), the unit's line, the working directory and the environment. */
 bool unit_print_cmd(Ctx *c, const Unit *u);
 void unit_free(Unit *u);
+
+/* ---- deps records (deps.c) ------------------------------------------------------------------------------------
+ * What a compile was and what it read, so that its outputs are reused while nothing changed: build\obj\<unit>.deps,
+ * build\pch\<object stem>\pch.deps. Text, one record per line:
+ *     cmd<TAB><the command line>
+ *     cwd<TAB><the working directory>
+ *     file<TAB><path><TAB><size><TAB><last write time, FILETIME units; 0: changed during the compile>
+ * A record is current when the command line and the working directory are the same, and every file is there with
+ * its recorded size and time. */
+
+typedef struct {
+    char *path; /* absolute, normalised, lower case */
+    u64 size, mtime;
+} DepFile;
+
+typedef struct {
+    char *cmd, *cwd;
+    VEC(DepFile) files; /* each path once, in the order added */
+    StrMap seen;        /* path -> 1 */
+} Deps;
+
+void deps_init(Deps *d, const char *cmd, const char *cwd);
+/* Adds a file (once: a path already there is skipped) with its size and time now. A time at or after `since` (fs_now
+ * before the compile) is recorded as 0, and so is a file that cannot be read: the next check finds it changed. */
+void deps_add(Deps *d, const char *path, u64 since);
+char *deps_format(const Deps *d);
+/* Parses deps_format's text; false on anything else, err_msg naming `source` and the line. */
+bool deps_parse(const char *text, const char *source, Deps *out);
+bool deps_read(const char *path, Deps *out);
+bool deps_write(const Deps *d, const char *path);
+/* True when the record is current for this command line and working directory; else false, err_msg saying what
+ * changed. */
+bool deps_current(const Deps *d, const char *cmd, const char *cwd);
+void deps_free(Deps *d);
 
 /* ---- comparison (compare.c) ----------------------------------------------------------------------------------- */
 

@@ -29,6 +29,7 @@ sev2_test(tsv tsv.c)
 sev2_test(str str.c)
 sev2_test(fs fs.c ARGS "${CMAKE_CURRENT_BINARY_DIR}/tmp/fs")
 sev2_test(proc proc.c)
+sev2_test(pool pool.c)
 sev2_test(coff coff.c ARGS ${FIXTURE_DIR})
 sev2_test(pe pe.c ARGS ${FIXTURE_DIR})
 # the target exe and PDB of config/local.json; skipped where they are not configured

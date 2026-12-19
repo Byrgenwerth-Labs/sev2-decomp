@@ -128,6 +128,22 @@ bool fs_mtime(const char *path, u64 *mtime) {
     return true;
 }
 
+bool fs_stat(const char *path, u64 *size, u64 *mtime) {
+    WIN32_FILE_ATTRIBUTE_DATA info;
+    if (!file_info(path, &info)) return false;
+    *size = (u64)info.nFileSizeHigh << 32 | info.nFileSizeLow;
+    *mtime = (u64)info.ftLastWriteTime.dwHighDateTime << 32 | info.ftLastWriteTime.dwLowDateTime;
+    return true;
+}
+
+/* The coarse system time (as of the last clock tick): never later than the stamp of a write that follows it, whether
+ * the file system stamps with it or with the precise time. */
+u64 fs_now(void) {
+    FILETIME ft;
+    GetSystemTimeAsFileTime(&ft);
+    return (u64)ft.dwHighDateTime << 32 | ft.dwLowDateTime;
+}
+
 bool fs_remove(const char *path) {
     wchar_t *w = win_long_path(path);
     bool ok = DeleteFileW(w) || GetLastError() == ERROR_FILE_NOT_FOUND;

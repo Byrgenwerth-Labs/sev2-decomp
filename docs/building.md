@@ -61,12 +61,13 @@ build\tools\contract.exe write    # rewrite config/target.json from the files of
 | `vec.h` | growable arrays (`VEC(T)`, `vec_push`), `StrList`, `U32Vec` |
 | `str.h` | string builder (`StrBuf`), case-insensitive compare and prefix replacement, split, trim, number and hex parsing, `guid_format` |
 | `map.h` | hash maps with u64 values: `StrMap` (string keys), `U32Map` (u32 keys) |
-| `fs.h` | read a whole file, atomic write, mkdir -p, exists, size, mtime, recursive listing; path normalise, join, basename, dirname |
+| `fs.h` | read a whole file, atomic write, mkdir -p, exists, size, mtime, the time now, recursive listing; path normalise, join, basename, dirname |
 | `win.h` | UTF-8 to UTF-16 and back, long-path names, Win32 error texts |
 | `json.h` | JSON tree, reader (with line:column errors), builders, pretty writer; 64-bit integers exact |
 | `tsv.h` | TSV writer and reader (`# ` header, columns by name, `\\`, `\t`, `\n`, `\r` escapes) |
 | `hash.h` | SHA-256, CRC-32 with selectable parameters (`crc32_iso` for the common one) |
 | `proc.h` | run a process: command line, working directory, explicit environment, captured output, exit code, time limit |
+| `pool.h` | work on a pool of threads with the results taken in order on the calling thread; the number of logical processors |
 | `config.h` | repository root, `config/local.json` and `config/target.json` |
 | `pe.h` | PE32 reader: headers, sections, RVA/VA/offset mapping, base relocations, imports, CodeView record, file version |
 | `coff.h` | COFF object reader: sections with long names, relocations, symbols with decoded aux records |
