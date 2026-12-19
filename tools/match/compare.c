@@ -30,22 +30,89 @@ static const Crc32 *contrib_crc(void) {
 
 u32 contrib_data_crc(const u8 *data, size_t n) { return crc32_calc(contrib_crc(), data, n); }
 
-u32 contrib_reloc_crc(const Coff *obj, int secno, const char *comdat_name, u32 hash_ours, u32 hash_theirs) {
+static const char *comdat_symbol(const Coff *obj, int secno);
+
+/* The name a section's relocation CRC starts with: a code COMDAT's symbol (its function); none for a data COMDAT,
+ * an associative one (.rtc, .debug$S) or a section that is not a COMDAT. */
+static const char *reloc_crc_start(const Coff *obj, int secno) {
+    const CoffSection *sec = &obj->sections[secno - 1];
+    if (!(sec->characteristics & COFF_SCN_LNK_COMDAT) || !(sec->characteristics & COFF_SCN_CNT_CODE)) return "";
+    const char *s = comdat_symbol(obj, secno);
+    return s ? s : "";
+}
+
+/* A relocation's symbol name as the CRC takes it: the symbol record's 8-byte name field, NUL-padded, when the name
+ * fits in it (cl writes such names there), else the name from the string table without its NUL. */
+static u32 crc_symbol_name(u32 st, const char *name) {
+    size_t n = strlen(name);
+    if (n <= 8) {
+        u8 field[8] = {0};
+        memcpy(field, name, n);
+        return crc32_update(contrib_crc(), st, field, sizeof field);
+    }
+    return crc32_update(contrib_crc(), st, name, n);
+}
+
+u32 contrib_reloc_crc(const Coff *obj, int secno, const char *const *names) {
     const Crc32 *c = contrib_crc();
     const CoffSection *sec = &obj->sections[secno - 1];
-    u32 st = crc32_update(c, 0, comdat_name, strlen(comdat_name));
-    for (u16 i = sec->nrelocs; i-- > 0;) {
-        const CoffReloc *r = &sec->relocs[i];
-        const CoffSymbol *s = coff_symbol(obj, r->symbol);
-        char *theirs = s ? translate_suffix(s->name, hash_ours, hash_theirs) : NULL;
-        const char *name = theirs ? theirs : s ? s->name : "";
-        u8 field[6] = {(u8)r->offset, (u8)(r->offset >> 8), (u8)(r->offset >> 16), (u8)(r->offset >> 24),
-                       (u8)r->type, (u8)(r->type >> 8)};
-        st = crc32_update(c, st, name, strlen(name));
-        st = crc32_update(c, st, field, sizeof field);
-        free(theirs);
+    const char *start = reloc_crc_start(obj, secno);
+    u32 st = crc32_update(c, 0, start, strlen(start));
+    /* cl keeps a section's fixups in runs of 10, 20, 40, ...: the runs in order, each from its last to its first */
+    for (u32 first = 0, run = 10; first < sec->nrelocs; first += run, run *= 2) {
+        u32 end = first + run < sec->nrelocs ? first + run : sec->nrelocs;
+        for (u32 i = end; i-- > first;) {
+            const CoffReloc *r = &sec->relocs[i];
+            const CoffSymbol *s = coff_symbol(obj, r->symbol);
+            const char *name = names && names[i] ? names[i] : s ? s->name : "";
+            u8 field[6] = {(u8)r->offset, (u8)(r->offset >> 8), (u8)(r->offset >> 16), (u8)(r->offset >> 24),
+                           (u8)r->type, (u8)(r->type >> 8)};
+            st = crc_symbol_name(st, name);
+            st = crc32_update(c, st, field, sizeof field);
+        }
     }
     return st;
+}
+
+bool contrib_reloc_crc_stored(const Coff *obj, int secno, u32 *out) {
+    for (u32 i = 0; i < obj->nsymbols; i++) {
+        const CoffSymbol *s = &obj->symbols[i];
+        if (!s->is_aux && s->section == secno && s->aux_kind == COFF_AUX_SECTION) {
+            if (s->naux < 2 || !s->aux) return false;
+            *out = rd32(s->aux + 18);
+            return true;
+        }
+    }
+    return false;
+}
+
+/* The name relocation i of the section had in the original object where ours differs honestly (allocated), or
+ * NULL: a __LINE__Var's source path hash (translate_suffix); a __FILE__ literal's name, which encodes its content:
+ * the target's public at the DIR32 field's referent. */
+static char *original_reloc_name(Ctx *c, const Coff *obj, int secno, u32 va, u16 i, u32 hash_ours,
+                                 u32 hash_theirs) {
+    const CoffSection *sec = &obj->sections[secno - 1];
+    const CoffReloc *r = &sec->relocs[i];
+    const CoffSymbol *s = coff_symbol(obj, r->symbol);
+    if (!s) return NULL;
+    char *theirs = translate_suffix(s->name, hash_ours, hash_theirs);
+    if (theirs || !str_prefix(s->name, "??_C@") || r->type != COFF_REL_I386_DIR32 || !sec->data ||
+        r->offset + 4 > sec->raw_size || !c->have_pe || !c->have_tabs) {
+        return theirs;
+    }
+    const u8 *field = pe_va_ptr(&c->pe, va + r->offset, 4);
+    const PdbPublic *pub = field ? pdbtab_public_at(&c->tabs, rd32(field) - rd32(sec->data + r->offset)) : NULL;
+    return pub && str_prefix(pub->name, "??_C@") && strcmp(pub->name, s->name) != 0 ? xstrdup(pub->name) : NULL;
+}
+
+u32 contrib_reloc_crc_original(Ctx *c, const Coff *obj, int secno, u32 va, u32 hash_ours, u32 hash_theirs) {
+    const CoffSection *sec = &obj->sections[secno - 1];
+    char **names = xcalloc(sec->nrelocs ? sec->nrelocs : 1, sizeof *names);
+    for (u16 i = 0; i < sec->nrelocs; i++) names[i] = original_reloc_name(c, obj, secno, va, i, hash_ours, hash_theirs);
+    u32 crc = contrib_reloc_crc(obj, secno, (const char *const *)names);
+    for (u16 i = 0; i < sec->nrelocs; i++) free(names[i]);
+    free(names);
+    return crc;
 }
 
 u32 source_path_hash(const char *path) {
@@ -72,12 +139,8 @@ char *translate_suffix(const char *name, u32 hash_ours, u32 hash_theirs) {
 }
 
 bool contrib_reloc_crc_comparable(const Coff *obj, int secno) {
-    const CoffSection *sec = &obj->sections[secno - 1];
-    for (u16 i = 0; i < sec->nrelocs; i++) {
-        const CoffSymbol *s = coff_symbol(obj, sec->relocs[i].symbol);
-        if (!s || s->storage_class != COFF_CLASS_EXTERNAL || str_prefix(s->name, "??_C@")) return false;
-    }
-    return true;
+    u32 stored;
+    return contrib_reloc_crc_stored(obj, secno, &stored) && contrib_reloc_crc(obj, secno, NULL) == stored;
 }
 
 /* ---- the object's functions ------------------------------------------------------------------------------------ */
@@ -626,8 +689,7 @@ static Status referent_status(const RangeCheck *k, char **detail) {
 
 /* The contribution's CRCs (docs/match.md) of a byte-equal object section that is the whole contribution: CRC with
  * the detail when one differs, else the status unchanged. */
-static Status crc_status(Cmp *m, int secno, const char *comdat_name, const Place *pl, const PdbContrib *pc,
-                         Status st, char **detail) {
+static Status crc_status(Cmp *m, int secno, const Place *pl, const PdbContrib *pc, Status st, char **detail) {
     const CoffSection *sec = &m->obj->sections[secno - 1];
     if (!crc_variant_known || (st != ST_MATCH && st != ST_MATCHQ) || !pc || !pc->has_crc || !sec->data ||
         pc->size != sec->raw_size) {
@@ -640,8 +702,9 @@ static Status crc_status(Cmp *m, int secno, const char *comdat_name, const Place
                           pc->data_crc);
         return ST_CRC;
     }
-    if (comdat_name && contrib_reloc_crc_comparable(m->obj, secno)) {
-        u32 rcrc = contrib_reloc_crc(m->obj, secno, comdat_name, pl->hash_ours, pl->hash_theirs);
+    /* the check needs cl's own CRC of our section and the model giving it (docs/match.md) */
+    if (contrib_reloc_crc_comparable(m->obj, secno)) {
+        u32 rcrc = contrib_reloc_crc_original(m->c, m->obj, secno, pl->va, pl->hash_ours, pl->hash_theirs);
         if (rcrc != pc->reloc_crc) {
             free(*detail);
             *detail = xprintf("relocation CRC 0x%08X, the target's 0x%08X: a relocation's symbol name, offset or type "
@@ -699,10 +762,9 @@ static void compare_func(Cmp *m, FuncResult *fr) {
         fr->status = referent_status(&k, &fr->detail);
     }
     /* byte-equal: the contribution's CRCs prove the object section's raw data (addends included) and its
-     * relocations' target names; a numbered or path-hashed name ($SG, $LN, ??_C@) can differ honestly */
+     * relocations' target names, the static ones ($LN labels, local statics) included */
     if (fr->sec_offset == 0 && len == sec->raw_size) {
-        fr->status = crc_status(m, fr->section, fr->sym, &pl, pdbtab_contrib_at(&c->tabs, fr->va), fr->status,
-                                &fr->detail);
+        fr->status = crc_status(m, fr->section, &pl, pdbtab_contrib_at(&c->tabs, fr->va), fr->status, &fr->detail);
     }
     free(k.mask);
 }
@@ -743,9 +805,8 @@ static bool is_referent_data(const char *name) {
     return is_local_static_name(name);
 }
 
-/* The name that starts a section's relocation CRC: its COMDAT symbol (the first symbol of the section that is not
- * its section symbol), or "" for an ASSOCIATIVE COMDAT: the .rtc sections' CRCs in the target start with no name
- * (docs/match.md). */
+/* A section's COMDAT symbol (the first symbol of the section that is not its section symbol), or "" for an
+ * ASSOCIATIVE COMDAT, which has no name of its own. */
 static const char *comdat_symbol(const Coff *obj, int secno) {
     for (u32 i = 0; i < obj->nsymbols; i++) {
         const CoffSymbol *s = &obj->symbols[i];
@@ -821,7 +882,7 @@ static void compare_global(Cmp *m, DataResult *d, const CoffSymbol *s) {
     }
     /* a global in a COMDAT of its own (selectany, a template's static member): the contribution's CRCs */
     if ((sec->characteristics & COFF_SCN_LNK_COMDAT) && d->sec_offset == 0 && pc && pc->va == d->va) {
-        d->status = crc_status(m, d->section, comdat_symbol(m->obj, d->section), &pl, pc, d->status, &d->detail);
+        d->status = crc_status(m, d->section, &pl, pc, d->status, &d->detail);
     }
     free(k.mask);
 }
@@ -1018,7 +1079,7 @@ static void compare_rtcs(Cmp *m, const FuncResult *funcs, size_t nfuncs, DataRes
         } else {
             d->status = referent_status(&k, &d->detail);
         }
-        d->status = crc_status(m, n, d->sym, &pl, found, d->status, &d->detail);
+        d->status = crc_status(m, n, &pl, found, d->status, &d->detail);
         free(k.mask);
     }
     /* the module's .rtc contributions that the object lacks */

@@ -226,15 +226,23 @@ u32 func_code_length_ours(const Coff *obj, const FuncResult *f);
 
 /* The CRC variant of contribs.tsv (compare.c): data CRC of the object section's raw bytes. */
 u32 contrib_data_crc(const u8 *data, size_t n);
-/* reloc CRC: the COMDAT symbol's name, then per relocation in reverse order its symbol name, offset and type */
-u32 contrib_reloc_crc(const Coff *obj, int secno, const char *comdat_name, u32 hash_ours, u32 hash_theirs);
+/* reloc CRC as cl computes it: a code COMDAT's symbol name (no name for other sections), then the relocations in
+ * runs of 10, 20, 40, ..., each run from its last to its first: the symbol's name (one of up to 8 characters as its
+ * 8-byte NUL-padded name field), the offset (4 bytes) and the type (2). names[i]: the name to take for relocation
+ * i, NULL (or names NULL) for its symbol's own. */
+u32 contrib_reloc_crc(const Coff *obj, int secno, const char *const *names);
+/* The relocation CRC that cl -ZI stores in the second aux record of a section's symbol; false when it has none. */
+bool contrib_reloc_crc_stored(const Coff *obj, int secno, u32 *out);
+/* The section's reloc CRC with the names the original object had where ours differ honestly: a __LINE__Var's hash
+ * (translate_suffix), a __FILE__ literal's name (the target's public at its referent). va: the section's address
+ * in the target. */
+u32 contrib_reloc_crc_original(Ctx *c, const Coff *obj, int secno, u32 va, u32 hash_ours, u32 hash_theirs);
 /* -ZI names a function's __LINE__Var static "<decorated>@<hash>", the hash a CRC-32 (0xEDB88320, init
  * 0xFFFFFFFF, no final xor) of the lower-case path of the compiled source: ours differs from the original's. */
 u32 source_path_hash(const char *path);
 /* name with its "@<hash_ours>" suffix replaced by "@<hash_theirs>" (allocated), or NULL when it has none. */
 char *translate_suffix(const char *name, u32 hash_ours, u32 hash_theirs);
-/* false when a relocation names a static symbol ($LN labels, $SG strings: their part of the CRC is not known)
- * or a string literal (a __FILE__ path differs by its name) */
+/* true when the object stores cl's relocation CRC of the section and contrib_reloc_crc gives it from our names */
 bool contrib_reloc_crc_comparable(const Coff *obj, int secno);
 
 /* ---- annotations (annot.c) ------------------------------------------------------------------------------------ */

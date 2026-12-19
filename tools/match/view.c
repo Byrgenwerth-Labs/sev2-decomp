@@ -410,12 +410,15 @@ bool view_diff(Ctx *c, const Coff *obj, const FuncResult *f) {
            f->detail ? f->detail : "");
     const PdbContrib *pc = pdbtab_contrib_at(&c->tabs, f->va);
     if (pc && pc->has_crc && f->sec_offset == 0 && f->length == sec->raw_size) {
-        u32 d = contrib_data_crc(sec->data, sec->raw_size), r = contrib_reloc_crc(obj, f->section, f->sym, f->hash_ours, f->hash_theirs);
-        char dt[48] = " (the same)", rt[80] = " (the same)";
+        u32 d = contrib_data_crc(sec->data, sec->raw_size),
+            r = contrib_reloc_crc_original(c, obj, f->section, f->va, f->hash_ours, f->hash_theirs);
+        char dt[48] = " (the same)", rt[120] = " (the same)";
         if (d != pc->data_crc) snprintf(dt, sizeof dt, " (the target's 0x%08X)", pc->data_crc);
         if (r != pc->reloc_crc) {
             snprintf(rt, sizeof rt, " (the target's 0x%08X%s)", pc->reloc_crc,
-                     contrib_reloc_crc_comparable(obj, f->section) ? "" : "; not comparable: static symbols");
+                     contrib_reloc_crc_comparable(obj, f->section)
+                         ? ""
+                         : "; not compared: the object stores no relocation CRC that the model gives");
         }
         printf("  contribution CRCs: data 0x%08X%s, relocations 0x%08X%s\n", d, dt, r, rt);
     }

@@ -1,6 +1,7 @@
 /* match.exe's comparison on a synthetic object, image and PDB tables: a call through an incremental-link thunk
  * (REL32), a global by its public (DIR32), a string by content (DIR32 to a static), an import slot (DIR32 to
- * __imp_), then one defect at a time: each status the referent checks can give. No target needed. */
+ * __imp_), then one defect at a time: each status the referent checks can give. Then the relocation CRC model on
+ * sections cl wrote. No target needed. */
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -20,7 +21,7 @@ static void put32(u8 *p, u32 v) {
 
 /* f: call g (via the thunk); mov eax, [g_data]; push offset "hello"; call [__imp__Sleep@4]; ret; nop; nop */
 static const u8 CODE[24] = {0xE8, 0, 0, 0, 0, 0xA1, 0, 0, 0, 0, 0x68, 0, 0, 0, 0, 0xFF, 0x15, 0, 0, 0, 0, 0xC3, 0x90, 0x90};
-enum { OBJ_SIZE = 351, IMG_SIZE = 0x1200, BASE = 0x400000 };
+enum { OBJ_SIZE = 369, IMG_SIZE = 0x1200, BASE = 0x400000, STORED_CRC = 170 + 36 };
 
 static void symbol(u8 *s, const char *name, u32 value, i16 section, u16 type, u8 cls, u8 naux) {
     memset(s, 0, 18);
@@ -40,13 +41,13 @@ static void section_aux(u8 *s, u32 length, u16 nrelocs, u8 selection) {
 }
 
 /* header 0..20, section headers 20..100, .text 100..124, its relocations 124..164, .rdata 164..170, symbols
- * 170..332, string table 332..351 */
+ * 170..350 (.text's second aux record, at STORED_CRC, holds cl's relocation CRC), string table 350..369 */
 static void build_object(u8 *o) {
     memset(o, 0, OBJ_SIZE);
     put16(o, COFF_MACHINE_I386);
     put16(o + 2, 2);
     put32(o + 8, 170);
-    put32(o + 12, 9);
+    put32(o + 12, 10);
     u8 *s = o + 20;
     memcpy(s, ".text", 5);
     put32(s + 16, 24);
@@ -60,10 +61,10 @@ static void build_object(u8 *o) {
     put32(s + 20, 164);
     put32(s + 36, 0x40301040);
     memcpy(o + 100, CODE, sizeof CODE);
-    static const u32 rel[4][3] = {{1, 3, COFF_REL_I386_REL32},
-                                  {6, 4, COFF_REL_I386_DIR32},
-                                  {11, 7, COFF_REL_I386_DIR32},
-                                  {17, 8, COFF_REL_I386_DIR32}};
+    static const u32 rel[4][3] = {{1, 4, COFF_REL_I386_REL32},
+                                  {6, 5, COFF_REL_I386_DIR32},
+                                  {11, 8, COFF_REL_I386_DIR32},
+                                  {17, 9, COFF_REL_I386_DIR32}};
     for (int i = 0; i < 4; i++) {
         put32(o + 124 + 10 * i, rel[i][0]);
         put32(o + 128 + 10 * i, rel[i][1]);
@@ -71,18 +72,19 @@ static void build_object(u8 *o) {
     }
     memcpy(o + 164, "hello", 6);
     u8 *sym = o + 170;
-    symbol(sym, ".text", 0, 1, 0, COFF_CLASS_STATIC, 1);
+    symbol(sym, ".text", 0, 1, 0, COFF_CLASS_STATIC, 2);
     section_aux(sym + 18, 24, 4, COFF_COMDAT_ANY);
-    symbol(sym + 36, "_f", 0, 1, 0x20, COFF_CLASS_EXTERNAL, 0);
-    symbol(sym + 54, "_g", 0, 0, 0x20, COFF_CLASS_EXTERNAL, 0);
-    symbol(sym + 72, "_g_data", 0, 0, 0, COFF_CLASS_EXTERNAL, 0);
-    symbol(sym + 90, ".rdata", 0, 2, 0, COFF_CLASS_STATIC, 1);
-    section_aux(sym + 108, 6, 0, 0);
-    symbol(sym + 126, "$SG1", 0, 2, 0, COFF_CLASS_STATIC, 0);
-    symbol(sym + 144, "", 0, 0, 0x20, COFF_CLASS_EXTERNAL, 0);
-    put32(sym + 144 + 4, 4); /* "__imp__Sleep@4" at offset 4 of the string table */
-    put32(o + 332, 19);
-    memcpy(o + 336, "__imp__Sleep@4", 15);
+    memset(sym + 36, 0, 18); /* the relocation CRC: set once the object is parsed */
+    symbol(sym + 54, "_f", 0, 1, 0x20, COFF_CLASS_EXTERNAL, 0);
+    symbol(sym + 72, "_g", 0, 0, 0x20, COFF_CLASS_EXTERNAL, 0);
+    symbol(sym + 90, "_g_data", 0, 0, 0, COFF_CLASS_EXTERNAL, 0);
+    symbol(sym + 108, ".rdata", 0, 2, 0, COFF_CLASS_STATIC, 1);
+    section_aux(sym + 126, 6, 0, 0);
+    symbol(sym + 144, "$SG1", 0, 2, 0, COFF_CLASS_STATIC, 0);
+    symbol(sym + 162, "", 0, 0, 0x20, COFF_CLASS_EXTERNAL, 0);
+    put32(sym + 162 + 4, 4); /* "__imp__Sleep@4" at offset 4 of the string table */
+    put32(o + 350, 19);
+    memcpy(o + 354, "__imp__Sleep@4", 15);
 }
 
 /* One section at rva 0x1000: f at 0x401000, the thunk at 0x401100, g at 0x401200, h at 0x401300, g_data at
@@ -142,7 +144,7 @@ static int write_tables(const char *dir, u32 data_crc, u32 reloc_crc) {
                         "0x00401200\t1\t1\tgproc\tg\t_g\t1\tg.obj\n"
                         "0x00401300\t1\t1\tgproc\th\t_h\t1\tg.obj\n"));
     REQUIRE(write_table(dir, "publics.tsv", "# va\tname\n0x00401000\t_f\n0x00401200\t_g\n0x00401300\t_h\n"
-                                            "0x00401800\t_g_data\n"));
+                                            "0x00401800\t_g_data\n0x00401900\t??_C@_05THEIRS@hello?$AA@\n"));
     REQUIRE(write_table(dir, "globals.tsv", "# va\tkind\tname\tmod\n0x00401800\tgdata\tg_data\t-1\n"));
     char contribs[200];
     snprintf(contribs, sizeof contribs,
@@ -266,6 +268,79 @@ static int test_data_annotations(const char *dir) {
     return 0;
 }
 
+/* A code COMDAT of one function named comdat, with n relocations (to undefined symbols), for the CRC model. */
+typedef struct {
+    u32 offset;
+    u16 type;
+    const char *name;
+} ModelReloc;
+
+static u32 model_crc(const char *comdat, const ModelReloc *rel, u32 n) {
+    static CoffSymbol syms[64];
+    static CoffReloc relocs[64];
+    static CoffSection sec;
+    memset(syms, 0, sizeof syms);
+    syms[0].name = ".text";
+    syms[0].section = 1;
+    syms[0].storage_class = COFF_CLASS_STATIC;
+    syms[0].aux_kind = COFF_AUX_SECTION;
+    syms[0].section_def.selection = COFF_COMDAT_NODUPLICATES;
+    syms[1].name = (char *)comdat;
+    syms[1].section = 1;
+    syms[1].type = 0x20;
+    syms[1].storage_class = COFF_CLASS_EXTERNAL;
+    for (u32 i = 0; i < n; i++) {
+        syms[2 + i].name = (char *)rel[i].name;
+        syms[2 + i].storage_class = rel[i].name[0] == '$' ? COFF_CLASS_STATIC : COFF_CLASS_EXTERNAL;
+        relocs[i] = (CoffReloc){rel[i].offset, 2 + i, rel[i].type};
+    }
+    memset(&sec, 0, sizeof sec);
+    sec.name = ".text";
+    sec.characteristics = 0x60501020; /* code, COMDAT */
+    sec.nrelocs = (u16)n;
+    sec.relocs = relocs;
+    Coff obj;
+    memset(&obj, 0, sizeof obj);
+    obj.sections = &sec;
+    obj.nsections = 1;
+    obj.symbols = syms;
+    obj.nsymbols = 2 + n;
+    return contrib_reloc_crc(&obj, 1, NULL);
+}
+
+/* the relocation CRC model against CRCs cl wrote: short names as their 8-byte field, the runs of 10, 20, 40 */
+static void test_reloc_crc_model(void) {
+    /* __Asura_OutputToDebugger (0x013F1640): our compile's stored CRC and the PDB's contribution CRC */
+    static const ModelReloc logf[] = {{0x09, COFF_REL_I386_REL32, "__chkstk"},
+                                      {0x23, COFF_REL_I386_DIR32, "___security_cookie"},
+                                      {0x49, COFF_REL_I386_REL32, "?Asura_PrintfToBfr@@YAIPADPBD0I_N@Z"},
+                                      {0x71, COFF_REL_I386_DIR32, "__imp__OutputDebugStringA@4"},
+                                      {0x78, COFF_REL_I386_REL32, "__RTC_CheckEsp"},
+                                      {0x8B, COFF_REL_I386_DIR32,
+                                       "??_C@_0BN@NAELDIGI@logfiles?2debugger_output?4txt?$AA@"},
+                                      {0x90, COFF_REL_I386_REL32, "?__Asura_Logfile_Retail_PreFormatted@@YAXPBD0I@Z"},
+                                      {0x9D, COFF_REL_I386_DIR32, "$LN6"},
+                                      {0xA2, COFF_REL_I386_REL32, "@_RTC_CheckStackVars@8"},
+                                      {0xB1, COFF_REL_I386_REL32, "@__security_check_cookie@4"},
+                                      {0xBE, COFF_REL_I386_REL32, "__RTC_CheckEsp"},
+                                      {0xCC, COFF_REL_I386_DIR32, "$LN5"},
+                                      {0xD8, COFF_REL_I386_DIR32, "$LN4"}};
+    CHECK_U64(model_crc("?__Asura_OutputToDebugger@@YAXPBDZZ", logf, COUNTOF(logf)), 0x26596D8C);
+    /* void F() { char b[4]; M0(b); ... M29(b); }: 35 relocations, cl's stored CRC */
+    static char names[30][16];
+    ModelReloc many[35];
+    for (u32 i = 0; i < 30; i++) {
+        snprintf(names[i], sizeof names[i], "?M%u@@YAXPAD@Z", i);
+        many[i] = (ModelReloc){0x23 + 12 * i, COFF_REL_I386_REL32, names[i]};
+    }
+    many[30] = (ModelReloc){0x18C, COFF_REL_I386_DIR32, "$LN5"};
+    many[31] = (ModelReloc){0x191, COFF_REL_I386_REL32, "@_RTC_CheckStackVars@8"};
+    many[32] = (ModelReloc){0x1A3, COFF_REL_I386_REL32, "__RTC_CheckEsp"};
+    many[33] = (ModelReloc){0x1B0, COFF_REL_I386_DIR32, "$LN4"};
+    many[34] = (ModelReloc){0x1BC, COFF_REL_I386_DIR32, "$LN3"};
+    CHECK_U64(model_crc("?F@@YAXXZ", many, 35), 0x6BFF3B38);
+}
+
 #define CHECK_STATUS(c, obj, want)                                                                               \
     do {                                                                                                          \
         const char *d_;                                                                                           \
@@ -286,7 +361,8 @@ static int run_tests(int argc, char **argv) {
     Coff obj;
     REQUIRE(coff_parse(&obj, obj_bytes, sizeof obj_bytes, "synthetic.obj"));
     const char *dir = "build\\tmp\\test_match_compare";
-    u32 dcrc = contrib_data_crc(obj.sections[0].data, 24), rcrc = contrib_reloc_crc(&obj, 1, "_f", 0, 0);
+    u32 dcrc = contrib_data_crc(obj.sections[0].data, 24), rcrc = contrib_reloc_crc(&obj, 1, NULL);
+    put32(obj_bytes + STORED_CRC, rcrc); /* what cl -ZI stores: the parsed aux record points here */
     if (write_tables(dir, dcrc, rcrc)) return 1;
 
     Ctx c;
@@ -304,8 +380,8 @@ static int run_tests(int argc, char **argv) {
     umap_set(&c.import_by_iat, BASE + 0x1A00, 0);
     c.dis = dis_open();
 
-    /* everything right: the static string's relocation keeps the relocation CRC out of the check */
-    CHECK(!contrib_reloc_crc_comparable(&obj, 1));
+    /* everything right; the relocation CRC is checked, the static string's relocation included */
+    CHECK(contrib_reloc_crc_comparable(&obj, 1));
     CHECK_STATUS(&c, &obj, ST_MATCH);
 
     /* the call goes to h: its referent is wrong */
@@ -336,15 +412,39 @@ static int run_tests(int argc, char **argv) {
     img[0x200 + 0x15] = 0xC3;
 
     /* a referent with no public */
-    char *saved = obj.symbols[4].name;
-    obj.symbols[4].name = "_g_other";
+    char *saved = obj.symbols[5].name;
+    obj.symbols[5].name = "_g_other";
     CHECK_STATUS(&c, &obj, ST_MATCHQ);
-    obj.symbols[4].name = saved;
+    obj.symbols[5].name = saved;
 
     /* the data CRC of the original object differs: an addend */
     c.tabs.contribs[0].data_crc ^= 1;
     CHECK_STATUS(&c, &obj, ST_CRC);
     c.tabs.contribs[0].data_crc ^= 1;
+
+    /* the relocation CRC of the original object differs: a static's name ($SG1 against $SG2) */
+    c.tabs.contribs[0].reloc_crc ^= 1;
+    CHECK_STATUS(&c, &obj, ST_CRC);
+    /* ... not compared when the CRC cl stored in our object is not the model's */
+    put32(obj_bytes + STORED_CRC, rcrc ^ 1);
+    CHECK(!contrib_reloc_crc_comparable(&obj, 1));
+    CHECK_STATUS(&c, &obj, ST_MATCH);
+    put32(obj_bytes + STORED_CRC, rcrc);
+    c.tabs.contribs[0].reloc_crc ^= 1;
+
+    /* a __FILE__ literal: our name encodes our path; the original's is the target's public at the referent */
+    char *sg = obj.symbols[8].name;
+    obj.symbols[8].name = "??_C@_05OURS@hello?$AA@";
+    const char *names[4] = {NULL, NULL, "??_C@_05THEIRS@hello?$AA@", NULL};
+    u32 ours_crc = contrib_reloc_crc(&obj, 1, NULL), theirs_crc = contrib_reloc_crc(&obj, 1, names);
+    put32(obj_bytes + STORED_CRC, ours_crc);
+    c.tabs.contribs[0].reloc_crc = theirs_crc;
+    CHECK(ours_crc != theirs_crc);
+    CHECK_U64(contrib_reloc_crc_original(&c, &obj, 1, 0x401000, 0, 0), theirs_crc);
+    CHECK_STATUS(&c, &obj, ST_MATCH);
+    obj.symbols[8].name = sg;
+    put32(obj_bytes + STORED_CRC, rcrc);
+    c.tabs.contribs[0].reloc_crc = rcrc;
 
     /* the contribution is larger */
     c.tabs.funcs[0].contrib_size = 28;
@@ -372,10 +472,7 @@ static int run_tests(int argc, char **argv) {
     test_find();
     if (test_data_annotations(dir)) return 1;
 
-    /* the relocation CRC: a section whose relocations all name externals is checked */
-    obj.sections[0].relocs[2].symbol = 8; /* the string's field names __imp__Sleep@4: externals only */
-    CHECK(contrib_reloc_crc_comparable(&obj, 1));
-    obj.sections[0].relocs[2].symbol = 7;
+    test_reloc_crc_model();
 
     /* -ZI's __LINE__Var names end in a hash of the compiled source's path: ours becomes the original's */
     CHECK_U64(source_path_hash("C:\\SourceCode\\ASURA_ROOT\\Asura\\PC-CLI\\Core\\Asura_Windows.cpp"), 0x1fd7e91d);
