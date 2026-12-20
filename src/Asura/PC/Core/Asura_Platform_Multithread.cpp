@@ -297,7 +297,6 @@ bool Asura_Semaphore::Platform_TryWait()
     return false;
 }
 // match: 0x013EE8A0
-// Asura_Semaphore::Platform_Signal
 bool Asura_Semaphore::Platform_Signal()
 {
     const BOOL bRet = ReleaseSemaphore(m_xSemaphoreHandle, 1, NULL);
