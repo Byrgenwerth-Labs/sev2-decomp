@@ -3,6 +3,7 @@
 #include "Collections/Deprecated/Asura_HeapArray.h"
 #include "Core/Asura_ModificationInfo.h"
 #include "Core/Asura_String.h"
+#include "Sound/Asura_Audio_Voice.h"
 
 class Asura_Audio_Graph;
 class Asura_PrimeSearch;
@@ -23,16 +24,15 @@ enum ASURA_SOUND_CAPPING {
     ASURA_SOUND_CAPPING_FARTHEST = 2
 };
 
-enum ASURA_AUDIO_SPEAKER_MAPPING {
-    ASURA_ASM_SPATIAL = 0,
-    ASURA_ASM_DIRECT = 1
-};
 
-enum ASURA_AUDIO_SPATIAL_SOURCE {
-    ASURA_SS_POSITION = 0,
-    ASURA_SS_FIXED = 1,
-    ASURA_SS_RANDOM = 2
-};
+
+
+
+
+
+
+
+
 
 enum ASURA_AUDIO_UPMIX {
     ASURA_AU_STEREO = 0,
