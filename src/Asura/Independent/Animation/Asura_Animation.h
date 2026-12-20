@@ -244,12 +244,13 @@ protected:
     /* 0x012C */ Asura_Animation_SoundInstance *m_pxFirstSoundInstance;
     /* 0x0130 */ Asura_Lighting_Solution *m_pxLightingSolution;
     /* 0x0134 */ Asura_Animation_BoundsData m_xBoundsData;
-    /* 0x0170 */ Asura_Animation_ControllerData m_xControllerData;
+    /* 0x0170 */ mutable Asura_Animation_ControllerData m_xControllerData;
     /* 0x01B4 */ Asura_Animation_MarkerPointData m_xMarkerPointData;
     static void (__cdecl *s_pfnProjectInitialiseCallback)(Asura_Animation *);
     static void (__cdecl *s_pfnProjectShutdownCallback)(Asura_Animation *);
     static Asura_Callback_Wrapper_1Arg<bool,unsigned int const > s_xAltSoundCallback;
 private:
+    friend class Asura_Animation_ModelSpaceTransforms;
     /* 0x01C8 */ Asura_Animation_ModelSpaceTransforms m_xModelSpaceTransforms;
 };
 
