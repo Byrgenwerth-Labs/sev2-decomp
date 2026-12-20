@@ -207,6 +207,7 @@ bool rl_src_load(SrcFile *f, const char *abs, const char *shown) {
     f->text = text;
     f->size = size;
     f->bom = enc == FS_TEXT_UTF8_BOM;
+    f->utf16 = enc == FS_TEXT_UTF16LE || enc == FS_TEXT_UTF16BE;
     f->abs = xstrdup(abs);
     f->path = xstrdup(shown);
     const char *ext = path_ext(abs);

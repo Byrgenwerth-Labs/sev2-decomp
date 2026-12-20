@@ -718,7 +718,8 @@ static int run(int argc, char **argv) {
     rc |= test_extents();
     rc |= test_no_pdb();
 
-    /* UTF-16LE LF source with // Class::Method + multi-line signature + elaborated return type */
+    /* UTF-16LE LF source with // Class::Method + multi-line signature + elaborated return type: annotations are
+       read, and the encoding itself is one R23 error */
     {
         char *sub = path_join(g_tmp, "u16_annot");
         char *src_dir = path_join(sub, "src");
@@ -747,7 +748,7 @@ static int run(int argc, char **argv) {
         RulesOptions opt = {sub, NULL, true};
         RulesResult res;
         REQUIRE(rules_check(&opt, NULL, 0, &res));
-        CHECK_U64(res.errors, 0);
+        CHECK_U64(res.errors, 1);
         CHECK_U64(res.functions.len, 1);
         if (res.functions.len == 1) {
             CHECK_U64(res.functions.data[0].va, 0x00409000);
