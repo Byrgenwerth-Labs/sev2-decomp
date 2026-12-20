@@ -1464,8 +1464,9 @@ bool view_diff(Ctx *c, const Coff *obj, const FuncResult *f) {
         printf("  %s %s\n", rc->state == REF_WRONG ? "WRONG     " : "UNRESOLVED", rc->detail ? rc->detail : "");
     }
     if (marked > 0) print_line_delta_diagnostics(c, obj, f, &lo, &lt, &pairs);
-    if (have_crc && (f->status == ST_CRC || (marked == 0 && (dcrc != pc->data_crc || rcrc != pc->reloc_crc)))) {
-        print_crc_diagnostics(c, obj, f, pc, theirs, tcode, tlen, dcrc, rcrc);
+    if (have_crc && (f->status == ST_CRC || (marked == 0 && (dcrc != pc->data_crc || rcrc != pc->reloc_crc)) ||
+                     (f->temp_slots > 0 && rcrc != pc->reloc_crc))) {
+        print_crc_diagnostics(c, obj, f, pc, theirs, tcode, tlen, marked == 0 ? dcrc : pc->data_crc, rcrc);
     }
     vec_free(&pairs);
     lines_free(&lo);

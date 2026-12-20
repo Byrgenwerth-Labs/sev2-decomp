@@ -15,7 +15,8 @@ class Axon_LinkTraverser {
 public:
     Axon_LinkTraverser(const unsigned int uType);
     virtual ~Axon_LinkTraverser(); // vtable +0x00
-    void SetMovement(Axon_Behaviour_Movement &xMovement);
+    // match: 0x0180EE10
+    void SetMovement(Axon_Behaviour_Movement &xMovement) { m_pxMovement = &xMovement; }
     virtual bool ShouldStart(); // vtable +0x04
     virtual bool CanBeInterrupted() const; // vtable +0x08
     virtual void Start(); // vtable +0x0C
@@ -27,9 +28,12 @@ public:
     virtual void Unpause(); // vtable +0x24
     virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos) const; // vtable +0x28
     unsigned int GetType() const;
-    bool IsFinished() const;
-    bool IsStuck() const;
-    bool IsInError() const;
+    // match: 0x0180F6E0
+    bool IsFinished() const { return m_bFinished; }
+    // match: 0x0180F720
+    bool IsStuck() const { return m_bStuck; }
+    // match: 0x0180EB00
+    bool IsInError() const { return m_bInError; }
 protected:
     virtual bool IsValidLinkToTraverse(const Asura_AI_NavConnection *pxLink); // vtable +0x2C
     virtual bool IsValidPathPointToTraverse(const Asura_ListElt<Asura_Navigation::PathPoint> *pxPathPoint); // vtable +0x30

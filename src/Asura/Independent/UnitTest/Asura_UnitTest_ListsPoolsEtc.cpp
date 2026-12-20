@@ -171,8 +171,8 @@ void LinkListGeneralTestsTest::PerformTest()
     xList.Clear();
 }
 // match: 0x012E83C0
-void Asura_RingBufferGeneralTestsTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_RingBufferGeneralTestsTest::PerformTest() {
 
     const unsigned int uRING_BUFFER_SIZE = 2048;
     const unsigned int uBUFFERSIZE = 1024;
@@ -495,9 +495,9 @@ void Asura_RingBufferGeneralTestsTest::PerformTest()
     while (uTestRead < uNUMTESTS);
 
 }
+
 // match: 0x012E9BB0
-void TemplateTreeGeneralTestsTest::PerformTest()
-{
+void TemplateTreeGeneralTestsTest::PerformTest() {
     Asura_TemplateTree<unsigned int, unsigned int> xTree;
     ASURA_UNITTEST_CHECK_EQUAL(0, xTree.GetNumberOfNodes());
 
@@ -528,8 +528,8 @@ struct CompFuncType
         return u1 - u2;
     }
 };
+
 // match: 0x012EA180
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void TemplateTreeCompFuncGeneralTestsTest::PerformTest()
 {
     Asura_TemplateTree<unsigned int, unsigned int, CompFuncType> xTree;

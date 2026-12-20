@@ -149,6 +149,3 @@ private:
     static float s_fLastCursorXCoord;
     static bool s_bIsModifyingSelection;
 };
-
-// addr: 0x01E6ACBC
-extern Asura_List<Asura_String> *g_pxFileList;

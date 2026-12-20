@@ -31,6 +31,7 @@ enum Asura_Close_Reason {
 
 // pdbx: 0x9B33, 16 bytes
 class Asura_Network_Buffer_Entry {
+    friend class Asura_Network_Buffer;
 public:
     Asura_Network_Buffer_Entry();
     ~Asura_Network_Buffer_Entry();
@@ -68,11 +69,12 @@ private:
     /* 0x0804 */ unsigned int m_uNumberOfMessages;
     /* 0x0808 */ unsigned int m_uTotalMessageSize;
     /* 0x080C */ float m_fCurrentBufferUsage;
-    /* 0x0810 */ float m_fPeakBufferUsage;
+    /* 0x0810 */ mutable float m_fPeakBufferUsage;
 };
 
 // pdbx: 0x9BA0, 1 bytes
 class Asura_NetTransport_System {
+    friend class Asura_NetConnection;
 public:
     enum ClientConnectionState {
         CCS_NotConnected = 0,
@@ -368,3 +370,35 @@ private:
     /* 0x0039 */ unsigned char m_ucMaxPlayers;
     /* 0x003A */ wchar_t m_wszSessionName[32];
 };
+
+// match: 0x0103C8B0
+inline unsigned int Asura_Network_Buffer_Entry::GetSendTime() const { return m_uSendTime; }
+// match: 0x0103C8F0
+inline unsigned int Asura_Network_Buffer_Entry::GetBufferSize() const { return m_uBufferSize; }
+// match: 0x0103C930
+inline const char *Asura_Network_Buffer_Entry::GetBuffer() const { return m_pcBuffer; }
+// match: 0x0103C970
+inline unsigned int Asura_Network_Buffer::GetNumberOfEntries() const { return m_uNumberOfMessages; }
+// match: 0x0103AC10
+inline unsigned int Asura_NetTransport_System::GetPasswordHash() { return s_uPasswordHash; }
+// match: 0x0103AC50
+inline unsigned int Asura_NetTransport_System::GetMaxPlayersPerMachine() { return s_uMaxPlayersPerMachine; }
+// match: 0x0103C160
+inline int Asura_NetTransport_System::GetPacketHeaderSize() { return s_iPacketHeaderSize; }
+// match: 0x0103A050
+inline void Asura_Network_MachineInfo::SetPing(unsigned int uPing)
+{
+    m_auPingTable[m_uPingTableEntry++] = uPing;
+    m_uPingTableEntry &= 3;
+    unsigned int uPingSum = 0;
+    for (unsigned int u = 0; u < 4; ++u) {
+        uPingSum += m_auPingTable[u];
+    }
+    m_uPing = uPingSum >> 2;
+}
+// match: 0x0103C100
+inline void Asura_Network_MachineInfo::AddSentBytes(unsigned int uNumBytes) { m_uSentBytes += uNumBytes + Asura_NetTransport_System::GetPacketHeaderSize(); }
+// match: 0x0103C9B0
+inline void Asura_Network_MachineInfo::IncrementNumRetries() { ++m_uNumRetries; }
+// match: 0x01039C10
+inline void Asura_Network_MachineInfo::AddAcks(unsigned int uNumAcks) { m_uNumAcks += uNumAcks; }

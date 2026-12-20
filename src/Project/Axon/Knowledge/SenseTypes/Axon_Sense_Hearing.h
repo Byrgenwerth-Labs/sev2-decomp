@@ -10,12 +10,13 @@ class Asura_Message;
 struct Axon_Knowledge;
 template <typename T> class Axon_Knowledge_System;
 
-// pdbx: 0x3A81, 52 bytes, vtable 0x01A249D8
+// vtable: 0x01A249D8
 class Axon_Sense_Hearing : public Axon_Sense<Axon_Knowledge> {
 public:
     Axon_Sense_Hearing(Axon_Knowledge_System<Axon_Knowledge> *pxKnowledgeSystem);
     virtual ~Axon_Sense_Hearing();
-    virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint);
+    // match: 0x0188CF70
+    virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint) {}
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void Update(const float fTimeslice);
@@ -28,5 +29,5 @@ protected:
     /* 0x0024 */ float m_fModifier;
     /* 0x0028 */ Asura_List<Axon_Knowledge> m_xSoundList;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

@@ -4,8 +4,7 @@
 
 class Asura_Chunk_Stream;
 
-// guess: Axon_BehaviourParams_BTM_Base: out-of-line functions in Axon_BehaviourParams_BTM_Base.cpp (4)
-// pdbx: 0x55AD, 36 bytes, vtable 0x01A21804
+// vtable: 0x01A21804
 class Axon_BehaviourParams_BTM_Base : public Axon_BehaviourParams_BT_Base {
 public:
     typedef Axon_BehaviourParams_BT_Base PARENT;
@@ -16,5 +15,5 @@ protected:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

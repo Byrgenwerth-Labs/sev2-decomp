@@ -68,9 +68,12 @@ public:
     ~Asura_GUIMenu_Modifier();
     Asura_GUIMenu_Modifier &operator=(const Asura_GUIMenu_Modifier &xOther);
     void SetStateToModify(unsigned int uModifyState);
-    unsigned int GetStateBeingModified() const;
-    bool IsActivationConditionMet() const;
-    ASURA_GUIMENU_MODIFY_TYPE GetModifyType() const;
+    // match: 0x00F891B0
+    unsigned int GetStateBeingModified() const { return m_uModifyState; }
+    // match: 0x00F891F0
+    bool IsActivationConditionMet() const { return m_xActivationConditions.IsConditionMet(); }
+    // match: 0x00F89240
+    ASURA_GUIMENU_MODIFY_TYPE GetModifyType() const { return static_cast<ASURA_GUIMENU_MODIFY_TYPE>(m_uModifyType); }
     void SetModifyType(ASURA_GUIMENU_MODIFY_TYPE eModifyType);
     Asura_GUIMenu_Modifier::MODIFIER_TYPE GetDataType() const;
     void SetData(unsigned int uData);

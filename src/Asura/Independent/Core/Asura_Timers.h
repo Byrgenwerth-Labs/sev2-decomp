@@ -54,11 +54,13 @@ public:
 
 
 
+    // match: 0x00C9D340
     static float GetLocalUnscaledTime()
     {
         return s_fLocalUnscaledTime;
     }
 
+    // match: 0x00C9D380
     static float GetLocalScaledTime()
     {
         return s_fLocalScaledTime;

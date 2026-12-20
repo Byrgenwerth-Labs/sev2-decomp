@@ -23,3 +23,52 @@ public:
     void ChangeByteOrder();
     /* 0x0028 */ bool m_bInGame;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0103AB80
+inline void Asura_Lobby_GameConnectData::ChangeByteOrder() { m_xPlayerID.ChangeByteOrder(); }

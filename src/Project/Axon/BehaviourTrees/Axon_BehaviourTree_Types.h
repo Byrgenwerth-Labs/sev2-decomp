@@ -260,20 +260,7 @@ Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Axon_MetaValue &xVal
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00B6B130
 template <typename T>
 inline Axon_MetaValue &Axon_MetaValue::operator=(const T &xRHS)
 {
@@ -281,6 +268,9 @@ inline Axon_MetaValue &Axon_MetaValue::operator=(const T &xRHS)
     m_iMetaType = METATYPE_CONSTANT;
     return *this;
 }
+
+
+
 
 
 

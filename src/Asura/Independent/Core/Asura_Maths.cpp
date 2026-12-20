@@ -130,8 +130,8 @@ void FindClosestPointOnTriangle(const Asura_AVector3 &xP, const Asura_AVector3 &
     const float fW = fVC * fDenom;
     xClosestPoint = xA + xAB * fV + xAC * fW;
 }
+
 // match: 0x00CC1E00
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void FindClosestPointOnTriangle(const Asura_Vector_3 &xP, const Asura_Vector_3 &xA, const Asura_Vector_3 &xB, const Asura_Vector_3 &xC, Asura_Vector_3 &xClosestPoint)
 {
     Asura_Vector_3 xAB = xB - xA;
