@@ -36,5 +36,5 @@ public:
     /* 0x00CC */ bool m_bCollideWithDynamicObjects;
     /* 0x00D0 */ Axon_MetaValue m_xSecondObjectToIgnore;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

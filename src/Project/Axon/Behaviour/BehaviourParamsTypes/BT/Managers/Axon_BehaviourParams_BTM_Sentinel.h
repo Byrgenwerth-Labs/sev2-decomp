@@ -16,5 +16,5 @@ public:
     static const char *GetTypeNameStatic();
     /* 0x0024 */ unsigned int m_auChildUniqueID[3];
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

@@ -17,5 +17,5 @@ public:
     static const char *GetTypeNameStatic();
     /* 0x0020 */ Axon_MetaValue m_xGuardZone;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

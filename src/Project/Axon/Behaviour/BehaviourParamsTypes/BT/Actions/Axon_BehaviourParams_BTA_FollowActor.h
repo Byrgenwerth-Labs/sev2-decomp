@@ -19,5 +19,5 @@ public:
     /* 0x0040 */ Axon_MetaValue m_xInnerRadius;
     /* 0x0060 */ Axon_MetaValue m_xOuterRadius;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

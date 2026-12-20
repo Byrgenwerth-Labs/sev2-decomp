@@ -25,5 +25,5 @@ public:
     /* 0x0024 */ Asura_Collection_Vector<Axon_BehaviourParams_BTM_Reference::ExpressionAndTarget> m_xReferences;
     /* 0x0034 */ bool m_bUseConditions;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

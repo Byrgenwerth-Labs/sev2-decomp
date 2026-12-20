@@ -15,5 +15,5 @@ public:
     virtual const char *GetTypeName() const;
     static const char *GetTypeNameStatic();
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };
