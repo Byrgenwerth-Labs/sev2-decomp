@@ -1,0 +1,76 @@
+#pragma once
+
+#include "Core/Profile/Sniper2_Platform_PlayerProfile_Display.h"
+#include "Core/Profile/Sniper2_PlayerProfile_Controls.h"
+#include "Core/Profile/Sniper2_PlayerProfile_Game.h"
+#include "Core/Profile/Sniper2_PlayerProfile_Sound.h"
+#include "Core/Sniper2_PlayerStats.h"
+#include "Input/Asura_ControlMapping.h"
+
+class Asura_Chunk_Stream;
+class Asura_ControlMap;
+
+// pdbx: 0x24736, 652 bytes
+class Sniper2_PlayerProfile {
+public:
+    enum {
+        CURRENT_CHUNK_VERSION = 100002,
+        FIRST_VALID_CHUNK_VERSION = 100000,
+    };
+    Sniper2_PlayerProfile();
+    ~Sniper2_PlayerProfile();
+    bool ReadFromStorage();
+    bool WriteToStorage() const;
+    void AddConsoleCommands();
+    void AddConsoleVars();
+    void SetLocalToDefaults();
+    bool IsAutosaveOn();
+    void SetAutosaveOn(bool bAutosaveOn);
+    const Sniper2_Platform_DisplaySettings &GetDisplaySettings() const;
+    Sniper2_Platform_DisplaySettings &GetDisplaySettings();
+    const Sniper2_SoundSettings &GetSoundSettings() const;
+    Sniper2_SoundSettings &GetSoundSettings();
+    const Sniper2_GeneralGameSettings &GetGeneralGameSettings() const;
+    Sniper2_GeneralGameSettings &GetGeneralGameSettings();
+    const Sniper2_ControlsSettings &GetControlsSettings() const;
+    Sniper2_ControlsSettings &GetControlsSettings();
+    void OnSaveLoadSuccess() const;
+    void SetChanged(bool bChanged);
+    void ForceSetChanged(bool);
+    bool HasChanged() const;
+    void SetDisplaySettings(const Sniper2_Platform_DisplaySettings &xDisplaySettings);
+    void SetSoundSettings(const Sniper2_SoundSettings &xSoundSettings);
+    void SetControlsSettings(const Sniper2_ControlsSettings &xControlsSettings);
+    void SetGeneralGameSettings(const Sniper2_GeneralGameSettings &xGeneralGameSettings);
+    Sniper2_PlayerStats &GetLocalStats();
+    const Sniper2_PlayerStats &GetLocalStats() const;
+    void SetFPKeyMappings(Asura_ControlMap &xFPControlMap);
+    void UnsetFPKeyMappings();
+    Asura_ControlMap *GetKeyMappings();
+    unsigned int GetKeyIDFromControlID(unsigned int uControlID, unsigned int &uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES &eControlType);
+    void ApplyControllerConfig();
+    void SetDifficultyBPHash(unsigned int);
+    void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    bool TutorialsEnabled() const;
+    void SetTutorialsEnabled(bool bEnabled);
+    bool HasTutorialBeenDisplayed(SNIPER2_HUD_PROMPT_ID eID) const;
+    void SetTutorialDisplayed(SNIPER2_HUD_PROMPT_ID eID, bool bDisplayed);
+    static unsigned int GetSaveSize();
+    bool GetDisableTutorialAlreadyPoppedUp() const;
+    void SetDisableTutorialAlreadyPoppedUp(bool bSet);
+    bool GetHasCompletedGame() const;
+    void SetHasCompletedGame(bool bSet);
+private:
+    /* 0x0000 */ bool m_bAutosave;
+    /* 0x0001 */ bool m_bChanged;
+    /* 0x0004 */ Sniper2_GeneralGameSettings m_xGeneralGameSettings;
+    /* 0x0198 */ Sniper2_SoundSettings m_xSoundSettings;
+    /* 0x01A8 */ Sniper2_Platform_DisplaySettings m_xDisplaySettings;
+    /* 0x01B0 */ Sniper2_ControlsSettings m_xControlsSettings;
+    /* 0x01C0 */ Sniper2_PlayerStats m_xLocalStats;
+    /* 0x0280 */ Asura_ControlMap *m_pxFPControlMap;
+    /* 0x0284 */ unsigned int m_uDifficultyBPHash;
+    /* 0x0288 */ bool m_bDisableTutorialAlreadyPoppedUp;
+    /* 0x0289 */ bool m_bHasCompletedGame;
+};

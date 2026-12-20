@@ -1,0 +1,196 @@
+#pragma once
+
+class Asura_Blueprint;
+class Asura_ControlMapping;
+struct Asura_NetAddress;
+class Sniper2_PlayerInfo_Stats;
+class Sniper2_PlayerProfile;
+
+// guess: GameType: read by 154 modules; narrowest common header (154 readers)
+// pdbx: 0x23518, 4 bytes
+enum GameType {
+    SNIPER2_GAMETYPE_COOP = 0,
+    SNIPER2_GAMETYPE_KILL_TALLY = 1,
+    SNIPER2_GAMETYPE_BOMBINGRUN = 2,
+    SNIPER2_GAMETYPE_OVERWATCH = 3,
+    SNIPER2_NUM_GAMETYPES = 4,
+    SNIPER2_GAMETYPE_SOLO = 4,
+};
+
+// guess: PlayerSlot: read by 93 modules; narrowest common header (154 readers)
+// pdbx: 0xBAB9, 4 bytes
+enum PlayerSlot {
+    SNIPER2_PLAYER_SNIPER = 0,
+    SNIPER2_PLAYER_SPOTTER = 1,
+    SNIPER2_NUM_PLAYERSLOTS = 2,
+};
+
+// pdbx: 0x24741, 1 bytes
+class Sniper2_Settings {
+public:
+    enum Team {
+        SNIPER2_TEAM_ONE = 0,
+        SNIPER2_TEAM_TWO = 1,
+        SNIPER2_TEAM_THREE = 2,
+        SNIPER2_TEAM_FOUR = 3,
+        SNIPER2_NUM_TEAMS = 4,
+    };
+    enum WindStrength {
+        SNIPER2_WINDSTRENGTH_ZERO = 0,
+        SNIPER2_WINDSTRENGTH_LIGHT = 1,
+        SNIPER2_WINDSTRENGTH_MEDIUM = 2,
+        SNIPER2_WINDSTRENGTH_STRONG = 3,
+        SNIPER_NUM_WINDSTRENGTHS = 4,
+    };
+    static const char *GetLevelMapFileName();
+    static void SetLevelMapFileName(const char *szLevelName);
+    static const char *GetLevelBriefingImageName();
+    static const char *GetLevelMapName();
+    static void SetLevelBriefingImageName(const char *szLevelName);
+    static void SetLevelMapName(const char *szLevelName);
+    static void SetLevelName(const char *szLevelName);
+    static const char *GetLevelName();
+    static void SetGametypeName(const char *szGametypeName);
+    static const char *GetGametypeName();
+    static unsigned int GetLevelBriefingImageHashID();
+    static unsigned int GetBaseLevelMapHashID();
+    static unsigned int GetBaseMissionHashID();
+    static unsigned int GetBaseEnvironmentHashID();
+    static void SetAddressToConnectTo(const char *szAddress);
+    static void SetAddressToConnectTo(const Asura_NetAddress &xAddress, unsigned int uPort);
+    static void SetIsServer(bool bIsServer);
+    static void SetExternalNetworkActive(bool bExternalNetwork);
+    static void SetNumberOfLocalPlayers(unsigned int uNum);
+    static void SetMaxNetPlayers(unsigned int uNum);
+    static void SetGameType(GameType eGameType);
+    static GameType GetGameType();
+    static unsigned int GetGameTypeMinimumPlayers(GameType eGameType);
+    static unsigned int GetGameTypeMaxScoreLimit(GameType eGameType);
+    static void SetRequestedMultiplayerTeam(Sniper2_Settings::Team eTeam);
+    static Sniper2_Settings::Team GetRequestedMultiplayerTeam();
+    static char *GetAddressToConnectTo();
+    static bool GetIsServer();
+    static bool GetExternalNetworkActive();
+    static unsigned int GetNumberOfLocalPlayers();
+    static unsigned int GetMaxNetPlayers();
+    static bool IsDedicatedServer();
+    static bool GetIsUsingGameFrontEnd();
+    static void SetIsUsingGameFrontEnd(bool bUsing);
+    static bool GetIsDevelopment();
+    static bool IsSinglePlayer();
+    static bool IsMultiPlayer();
+    static bool IsCoop();
+    static bool IsCompetitiveCoop();
+    static bool IsAsymmetricalCoop();
+    static bool IsAdversarialMP();
+    static void SetIsCompetitiveCoop(bool bCompetitiveCoop);
+    static void SetIsAdversarialMP(bool bAdversarialMP);
+    static void SetIsSinglePlayer(bool bIsSinglePlayer);
+    static bool IsTeamGameType(unsigned char ucGameType);
+    static void LoadPlayerProfile(const Sniper2_PlayerProfile &xPlayerProfile);
+    static Sniper2_PlayerProfile &GetPlayerProfile();
+    static void UpdatePlayerProfileAtMatchEnd(const Sniper2_PlayerInfo_Stats &xMatchEndStats, float fMatchTime);
+    static void AddConsoleCommands();
+    static bool ConsoleCmd_ChangeInvertedLook(const bool bHelp);
+    static bool ConsoleCmd_SetChallengeMode(unsigned int uChallengeMode, bool bInterrogate, bool bHelp);
+    static bool ConsoleCmd_IsTeamGame(const bool bHelp);
+    static bool ConsoleCmd_GetNumOfTeams(const bool bHelp);
+    static bool ConsoleCmd_DisplayLevelName(const bool bHelp);
+    static bool ConsoleCmd_IsCampaign(const bool bHelp);
+    static bool ShouldMoveTestsVolumesBeRendered();
+    static void SetRenderTestVolumes(bool);
+    static bool UseSpectatorCamera();
+    static bool UseKillCamera();
+    static bool UseBulletCamera();
+    static bool ShowHeartRate();
+    static bool GetFriendlyFire();
+    static void SetFriendlyFire(bool bFire);
+    static bool GetIsGameEnding();
+    static void SetIsGameEnding(bool bGameEnding);
+    static bool GetIsChallengeMode();
+    static void SetIsChallengeMode(bool bChallengeMode);
+    static bool IsWindEnabled();
+    static void SetWindEnabled(bool bUseWind);
+    static bool IsGlintEnabled();
+    static unsigned int GetWindStrength();
+    static void SetWindStrength(unsigned int uWindStrength);
+    static unsigned char GetNumOfTeams();
+    static void SetNumOfTeams(unsigned char ucNumOfTeams);
+    static bool IsBulletDropEnabled();
+    static void SetBulletDropEnabled(bool bBulletDrop);
+    static void SetDifficultyBP(unsigned int uBPHash);
+    static void SetDifficultyBPWeapon(unsigned int uBPHash);
+    static void SetDifficultyBPTactical(unsigned int uBPHash);
+    static void SetDifficultyBPAI(unsigned int uBPHash);
+    static unsigned int GetDifficultyBPHash();
+    static const Asura_Blueprint *GetDifficultyBPWeapon();
+    static const Asura_Blueprint *GetDifficultyBPTactical();
+    static const Asura_Blueprint *GetDifficultyBPAI();
+    static float GetDifficultyGlintDelay();
+    static const Asura_ControlMapping *GetMenuControlMapping(unsigned int &uControlID, unsigned int &uCurrentControllerIndex);
+    static float s_fPhysicsObjectOutOfWorldKillCoordMP_X;
+    static float s_fPhysicsObjectOutOfWorldKillCoordMP_Y;
+    static float s_fPhysicsObjectOutOfWorldKillCoordMP_Z;
+private:
+    static unsigned int GetBaseLevelBriefingIMageHashFromFullFilename(const char *szBriefingImage);
+    static unsigned int GetBaseLevelMapHashFromFullMapFilename(const char *szMap);
+    static unsigned int GetBaseMissionHashFromMissionFilename(const char *szMission);
+    static unsigned int GetBaseEnvironmentHashFromMissionFilename(const char *szMission);
+    static char s_acAddressToConnectTo[32];
+    static char s_acLevelName[96];
+    static char s_acLevelMapFileName[96];
+    static char s_acLevelBrieingImageName[96];
+    static char s_acLevelMapName[96];
+    static char s_acGametypeName[32];
+    static unsigned int s_xLevelBriefingImageHashID;
+    static unsigned int s_xBaseLevelMapHashID;
+    static unsigned int s_xBaseMissionHashID;
+    static unsigned int s_xBaseEnvironmentHashID;
+    static bool s_bIsServer;
+    static bool s_bExternalNetwork;
+    static unsigned int s_uNumberOfLocalPlayers;
+    static unsigned int s_uMaxNetPlayers;
+    static unsigned int s_uGameType;
+    static unsigned int s_auGameTypeMinimumPlayers[4];
+    static unsigned int s_auGameTypeMaxScoreLimit[4];
+    static int s_iRequestedMultiplayerTeam;
+    static Sniper2_PlayerProfile s_xPlayerProfile;
+    static bool s_bIsSinglePlayer;
+    static bool s_bCompetitiveCoop;
+    static bool s_bAdversarialMP;
+    static bool s_bIsUsingGameFrontEnd;
+    static bool s_bShowMoveTestsVolumes;
+    static bool s_bSpectatorCamera;
+    static bool s_bKillCamera;
+    static bool s_bBulletCamera;
+    static bool s_bHeartRate;
+    static bool s_bGameEnding;
+    static bool s_bChallengeMode;
+    static bool s_bUseBulletDrop;
+    static bool s_bUseWind;
+    static bool s_bGlintEnabled;
+    static bool s_bFriendlyFire;
+    static unsigned int s_uWindStrength;
+    static unsigned char s_ucNumOfTeams;
+    static unsigned int s_uDiffBPHash;
+    static const Asura_Blueprint *s_pxDiffBPWeapon;
+    static const Asura_Blueprint *s_pxDiffBPTactical;
+    static const Asura_Blueprint *s_pxDiffBPAI;
+};
+
+// guess: Sniper2_NetworkSession: out-of-line functions in Sniper2_Settings.cpp (6)
+// pdbx: 0x143F0, 136 bytes
+class Sniper2_NetworkSession {
+public:
+    const char *GetLevelName() const;
+    const char *GetGametypeName() const;
+    unsigned int GetDifficulty() const;
+    void Set();
+    void CopyToSettings() const;
+private:
+    bool IsValid() const;
+    /* 0x0000 */ unsigned int m_uSize;
+    /* 0x0004 */ char m_acLevelName[96];
+    /* 0x0064 */ char m_acGametypeName[32];
+    /* 0x0084 */ unsigned int m_uDifficulty;
+};

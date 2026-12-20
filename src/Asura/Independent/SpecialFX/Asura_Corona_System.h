@@ -1,0 +1,98 @@
+#pragma once
+
+class Asura_Bounding_Box;
+class Asura_Corona;
+template <typename T> class Asura_DynamicBVH;
+class Asura_RGBA;
+template <typename T> class Asura_TrackingHandlePool;
+class Asura_Vector_3;
+
+// pdbx: 0x12711, 4 bytes, vtable 0x0195BF0C
+class Asura_CoronaFunctor {
+public:
+    virtual ~Asura_CoronaFunctor(); // vtable +0x00
+    virtual void Execute(Asura_Corona &) = 0; // vtable +0x04
+protected:
+    Asura_CoronaFunctor();
+private:
+    Asura_CoronaFunctor(const Asura_CoronaFunctor &);
+    Asura_CoronaFunctor &operator=(const Asura_CoronaFunctor &);
+};
+
+// pdbx: 0x12722, 56 bytes
+class Asura_Corona {
+public:
+    float GetNearFadeDistance() const;
+    /* 0x0000 */ Asura_Vector_3 m_xPosition;
+    /* 0x000C */ Asura_Vector_3 m_xDirection;
+    union {
+        /* 0x0018 */ unsigned int m_uFlags;
+        /* 0x0018:0 */ unsigned int m_bIsHidden : 1;
+        /* 0x0018:1 */ unsigned int m_bUseDirectionEffect : 1;
+        /* 0x0018:2 */ unsigned int m_bScaleWithDistance : 1;
+        /* 0x0018:3 */ unsigned int m_bDoNotFadeOutWithDistance : 1;
+        /* 0x0018:4 */ unsigned int m_bDoNotFadeOutNear : 1;
+    };
+    /* 0x001C */ float m_fRadius;
+    /* 0x0020 */ int m_iTextureIndex;
+    /* 0x0024 */ float m_fRed;
+    /* 0x0028 */ float m_fGreen;
+    /* 0x002C */ float m_fBlue;
+    /* 0x0030 */ float m_fVolumetricDepthScale;
+    void Render();
+    void SetPreRenderFunctor(Asura_CoronaFunctor *pxFunctor);
+    void SetColour(const Asura_RGBA &xColour);
+protected:
+    /* 0x0034 */ Asura_CoronaFunctor *m_pxPreRenderFunctor;
+};
+
+// pdbx: 0x12753, 1 bytes
+class Asura_Corona_System {
+public:
+    static void Initialise();
+    static void Reset();
+    static void Shutdown();
+    static void Update();
+    static void Render();
+    static int CreateCorona();
+    static int CopyCorona(int iSrcHandle);
+    static void DestroyCorona(int &iHandle);
+    static Asura_Corona *GetCoronaPointer(int iHandle);
+    static void SetPosition(const int iHandle, const Asura_Vector_3 &xPosition);
+    static bool GetPosition(const int, Asura_Vector_3 &);
+    static void SetDirection(const int iHandle, const Asura_Vector_3 &xDirection);
+    static void SetRadius(const int iHandle, float fRadius);
+    static bool GetRadius(const int, float &);
+    static void SetTextureIndex(const int iHandle, int iTextureIndex);
+    static void SetColour(const int iHandle, const float fRed, const float fGreen, const float fBlue);
+    static void SetFlag_UseDirectionEffect(const int iHandle, bool bStatus);
+    static void SetFlag_Hidden(const int iHandle, const bool bStatus);
+    static void SetFlag_DontFadeWithDistance(const int iHandle, const bool bStatus);
+    static void SetFlag_DontFadeNear(const int iHandle, const bool bStatus);
+    static void SetVolumetricDepthScale(const int iHandle, float fVolumetricDepthScale);
+    static float GetDefaultVolumetricDepthScale();
+private:
+    static void UpdateBVH(Asura_Corona &xCorona);
+    static void Platform_Initialise();
+    static void Platform_Shutdown();
+    static void Platform_RenderStart();
+    static void Platform_RenderCorona(const Asura_Corona *, unsigned int);
+    static void Platform_RenderEnd();
+    static Asura_TrackingHandlePool<Asura_Corona> *s_pxCoronaPool;
+    static Asura_DynamicBVH<Asura_Corona> s_xBVH;
+    static bool s_bCoronaListHasChanged;
+};
+
+// guess: CoronaBVH_BBRetrievalWrapper: out-of-line functions in Asura_Corona_System.cpp (1)
+// pdbx: 0x1C556, 1 bytes
+class CoronaBVH_BBRetrievalWrapper {
+public:
+    static void GetAABB(Asura_Corona &xCorona, Asura_Bounding_Box &xAABB);
+};
+
+// guess: CoronaBVH_RenderWrapper: out-of-line functions in Asura_Corona_System.cpp (1)
+// pdbx: 0x1C55B, 1 bytes
+class CoronaBVH_RenderWrapper {
+public:
+    void operator()(Asura_Corona &xCorona);
+};

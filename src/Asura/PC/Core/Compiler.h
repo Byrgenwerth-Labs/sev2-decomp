@@ -15,8 +15,13 @@
 // guess: C4201 (nameless struct or union) and C4324 (padding for an alignment specifier) are off in every unit:
 // the PDB's maths and move classes overlay named components on arrays and __m128 members (Asura_AVector3,
 // Asura_Bounding_Box, Asura_MoveData), which compile under -W4 -WX with no -wd option.
-#pragma warning(disable : 4201 4324)
+// C4512 (assignment operator could not be generated) too: classes with reference or const members
+// (Asura_Affector_Global) compile under -W4 -WX.
+#pragma warning(disable : 4201 4324 4512)
 
 // guess: CRT deprecation warnings are suppressed in the PCH; units such as Asura_Platform_Time_System.cpp
 // call gmtime under -W4 -WX with no -D_CRT_SECURE_NO_WARNINGS on the command line.
 #define _CRT_SECURE_NO_WARNINGS
+
+// guess: Asura_String.cpp uses the POSIX comparison names under -W4 -WX.
+#define _CRT_NONSTDC_NO_WARNINGS

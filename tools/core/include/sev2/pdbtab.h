@@ -34,6 +34,8 @@ typedef struct {
     i32 mod;
     const char *object, *file, *sig;
     u32 line, end_line;
+    u32 nparams;
+    bool has_nparams;
 } PdbFunc;
 
 typedef struct {

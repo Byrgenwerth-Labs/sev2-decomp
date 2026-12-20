@@ -39,8 +39,8 @@ void Asura_Physics_Contact::Shutdown()
     delete s_pxContactPool;
     s_pxContactPool = NULL;
 }
+
 // match: 0x010EDB90
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 Asura_Physics_Contact *Asura_Physics_Contact::Create()
 {
     if (s_pxContactPool == NULL)
@@ -76,8 +76,8 @@ Asura_Physics_Contact *Asura_Physics_Contact::Create()
 
     return pxContact;
 }
+
 // match: 0x010EDCF0
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 void Asura_Physics_Contact::Destroy(Asura_Physics_Contact *pxContact)
 {
     if (s_pxContactPool == NULL)

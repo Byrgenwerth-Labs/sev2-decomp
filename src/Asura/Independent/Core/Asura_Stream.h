@@ -1,0 +1,179 @@
+#pragma once
+
+// vtable: 0x01943F6C
+class Asura_Stream {
+public:
+    enum OpenType {
+        READ_DATA = 0,
+        WRITE_DATA = 1
+    };
+    virtual bool Open(const Asura_Stream::OpenType) = 0;
+    virtual unsigned int ReadData(const unsigned int, void *) = 0;
+    virtual unsigned int SkipData(const unsigned int) = 0;
+    virtual unsigned int WriteData(const unsigned int, const void *) = 0;
+    virtual unsigned int GetCurrentPosition() const;
+    virtual unsigned int GetFileSize() const;
+    virtual bool Close() = 0;
+    virtual bool SetCurrentPosition(unsigned int);
+    Asura_Stream &operator<<(const char *);
+    Asura_Stream &operator<<(char *);
+    Asura_Stream &operator<<(const wchar_t);
+    Asura_Stream &operator<<(const unsigned char);
+    Asura_Stream &operator<<(const char);
+    Asura_Stream &operator<<(const unsigned short);
+    Asura_Stream &operator<<(const short);
+    Asura_Stream &operator<<(const float);
+    Asura_Stream &operator<<(const unsigned int);
+    Asura_Stream &operator<<(const int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // pdbx: line 162 (IsWriting on 163 needs its annotation on 162).
+    // match: 0x013F1D10
+    bool IsReading() const { return m_bIsOpen && m_eOpenType == READ_DATA; }
+    // match: 0x013F1F40
+    bool IsWriting() const { return m_bIsOpen && m_eOpenType == WRITE_DATA; }
+    // match: 0x013F1E20
+    bool IsOpen() const { return m_bIsOpen; }
+    void SetSwapEndian(bool);
+    bool IsSetSwapEndian() const;
+protected:
+    bool m_bIsOpen;
+    bool m_bSwapEndian;
+    Asura_Stream::OpenType m_eOpenType;
+private:
+    Asura_Stream(const Asura_Stream &);
+protected:
+    Asura_Stream();
+    virtual ~Asura_Stream();
+private:
+    Asura_Stream &operator=(const Asura_Stream &);
+};

@@ -82,8 +82,8 @@ bool Asura_MoveData_PositionInterpolation::UpdateDurationBased()
 
 
 
+
 // match: 0x00E4F810
-// stop: match cannot disambiguate 2 function-local ucIgnore statics with the same PDB name.
 bool Asura_MoveData_PositionInterpolation::UpdateDurationBased(const float fParametricTimer,
     const Asura_AVector3 &xLSMOCurrentPosition, const Asura_AVector3 &xLSMOFinalPosition,
     const Asura_Quat &xWSCurrentOrientation, const Asura_Quat &xWSFinalOrientation)
@@ -328,8 +328,8 @@ bool Asura_MoveData_PositionInterpolation::Start(const Asura_AVector3 &xInitial)
 
 
 
+
 // match: 0x00E504E0
-// stop: match cannot disambiguate 4 function-local ucIgnore statics with the same PDB name.
 bool Asura_MoveData_PositionInterpolation::Update(const float fTimeStep)
 {
     if (m_bInitialSet) {
@@ -385,8 +385,8 @@ bool Asura_MoveData_PositionInterpolation::Update(const float fTimeStep)
 
 
 
+
 // match: 0x00E50790
-// stop: match cannot disambiguate 4 function-local ucIgnore statics with the same PDB name.
 bool Asura_MoveData_PositionInterpolation::Update(const float fTimeStep,
     const Asura_AVector3 &xLSMOCurrentPosition, const Asura_AVector3 &xLSMOFinalPosition,
     const Asura_Quat &xWSCurrentOrientation, const Asura_Quat &xWSFinalOrientation)
@@ -443,8 +443,8 @@ bool Asura_MoveData_PositionInterpolation::Update(const float fTimeStep,
 
 
 
+
 // match: 0x00E50A50
-// stop: match cannot disambiguate 3 function-local ucIgnore statics with the same PDB name.
 bool Asura_MoveData_PositionInterpolation::UpdateUsingVelocity(const float fTimeStep, const Asura_AVector3 &xVelocity)
 {
     if (m_bInitialSet) {

@@ -61,6 +61,7 @@ class SixtyFourBitSortTest : public Asura_UnitTest_Test { typedef Asura_UnitTest
 // data: 0x01E592E8
 SixtyFourBitClampToRangeTest SixtyFourBitClampToRangeInstance;
 // match: 0x01235730
+// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 void SixtyFourBitMin_Max_TestsTest::PerformTest() {
     ASURA_UNITTEST_CHECK(0LL == Asura_Maths::Min( 0LL, 1LL ));
     ASURA_UNITTEST_CHECK(0LL == Asura_Maths::Min( 1LL, 0LL ));
@@ -106,7 +107,6 @@ void SixtyFourBitMin_Max_TestsTest::PerformTest() {
     ASURA_UNITTEST_CHECK(999ULL == Asura_Maths::Max( 998ULL, 999ULL ));
     ASURA_UNITTEST_CHECK((0ULL - 1) == Asura_Maths::Max( 0ULL, (0ULL - 1) ));
 }
-
 
 
 // match: 0x01238100

@@ -209,8 +209,8 @@ void TrigSinCosTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(fCosMinus90, fCos, fEPSILON);
 }
 
+
 // match: 0x0134D390
-// stop: DIFF 8144/8144 (reloc CRC identical): unnamed temp slots ($T) wrap at a different offset in c2's temp table (check 28 wraps to [ebp-0x1178] in target, shifting checks 1..27 by 0x1c4)
 void TrigSinCos2Test::PerformTest() {
     float fSin0, fCos0;
     float fSin1, fCos1;

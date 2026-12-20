@@ -14,6 +14,42 @@ static char *skip_space(char *s) {
     return s;
 }
 
+static const char *skip_space_c(const char *s) {
+    while (*s == ' ' || *s == '\t') s++;
+    return s;
+}
+
+static bool at_keyword(const char *text, const char *p, const char *kw) {
+    size_t n = strlen(kw);
+    if (p > text && is_ident(p[-1])) return false;
+    return strncmp(p, kw, n) == 0 && !is_ident(p[n]);
+}
+
+/* Given `p` pointing at `open`, returns the pointer right after the matching `close`, or NULL. */
+static const char *skip_balanced(const char *p, char open, char close) {
+    if (*p != open) return NULL;
+    int depth = 0;
+    for (; *p; p++) {
+        if (*p == open) depth++;
+        else if (*p == close && --depth == 0) return p + 1;
+    }
+    return NULL;
+}
+
+/* Skips any leading `template <...>` prefix(es). Sets *saw_template when at least one is skipped. */
+static const char *skip_template_prefixes(const char *p, bool *saw_template) {
+    for (;;) {
+        const char *q = skip_space_c(p);
+        if (!at_keyword(p, q, "template")) return q;
+        const char *lt = skip_space_c(q + 8);
+        if (*lt != '<') return q;
+        const char *after = skip_balanced(lt, '<', '>');
+        if (!after) return q;
+        if (saw_template) *saw_template = true;
+        p = after;
+    }
+}
+
 /* Scans back from `p` over a qualified name: identifiers, "::", '~' and template arguments in <...>. */
 static const char *scan_back_name(const char *text, const char *p) {
     while (p > text) {
@@ -37,44 +73,135 @@ static const char *scan_back_name(const char *text, const char *p) {
     return p;
 }
 
-static bool ends_with_operator(const char *text, const char *end) {
-    return end - text >= 8 && strncmp(end - 8, "operator", 8) == 0 && (end - 8 == text || !is_ident(end[-9]));
-}
-
-/* The name of the function a definition declares: the qualified name before its parameter list
- * ("Asura_Volume::Update", "Foo::operator==", "Foo::operator()", "Foo::~Foo"). NULL when there is none. */
-static char *definition_name(const char *text) {
-    const char *paren = strchr(text, '(');
-    if (!paren) return NULL;
-    const char *e = paren;
-    while (e > text && (e[-1] == ' ' || e[-1] == '\t')) e--;
-    const char *end, *start;
-    if (ends_with_operator(text, e)) { /* operator() */
-        const char *close = strchr(paren, ')');
-        if (!close) return NULL;
-        end = close + 1;
-        start = e - 8;
-    } else {
-        end = e;
-        const char *p = end;
-        while (p > text && strchr("=+-*/%<>!&|^~[],", p[-1])) p--;
-        const char *q = p;
-        while (q > text && q[-1] == ' ') q--;
-        if (p != end && ends_with_operator(text, q)) {
-            start = q - 8; /* operator== and the like */
-        } else {
-            start = scan_back_name(text, end);
-            const char *r = start;
-            while (r > text && r[-1] == ' ') r--;
-            if (r != start && ends_with_operator(text, r)) start = r - 8; /* operator <type> */
+/* Counts parameters inside the parameter list `paren` ('(' .. matching ')'). Returns false if ')' is absent. */
+static bool count_params(const char *paren, u32 *out) {
+    if (*paren != '(') return false;
+    const char *close = skip_balanced(paren, '(', ')');
+    if (!close) return false;
+    const char *a = skip_space_c(paren + 1), *b = close - 1;
+    while (b > a && (b[-1] == ' ' || b[-1] == '\t')) b--;
+    if (a == b || (b - a == 4 && memcmp(a, "void", 4) == 0)) {
+        *out = 0;
+        return true;
+    }
+    /* First try tracking <> alongside (), [], {}; if <> does not balance (e.g. a default arg using '<'), recount
+     * without tracking <>. */
+    for (int track_angle = 1; track_angle >= 0; track_angle--) {
+        int paren_d = 0, brack_d = 0, brace_d = 0, angle_d = 0;
+        u32 commas = 0;
+        for (const char *p = a; p < b; p++) {
+            char ch = *p;
+            if (ch == '(') paren_d++;
+            else if (ch == ')' && paren_d) paren_d--;
+            else if (ch == '[') brack_d++;
+            else if (ch == ']' && brack_d) brack_d--;
+            else if (ch == '{') brace_d++;
+            else if (ch == '}' && brace_d) brace_d--;
+            else if (track_angle && ch == '<') angle_d++;
+            else if (track_angle && ch == '>' && angle_d) angle_d--;
+            else if (ch == ',' && !paren_d && !brack_d && !brace_d && !angle_d) commas++;
+        }
+        if (!track_angle || angle_d == 0) {
+            *out = 1 + commas;
+            return true;
         }
     }
-    start = scan_back_name(text, start);
-    if (start >= end) return NULL;
+    return false;
+}
+
+static bool is_bad_func_name(const char *name) {
+    static const char *const bad[] = {"if", "while", "for", "switch", "return", "else", "do", "case", "sizeof", "void"};
+    for (size_t i = 0; i < COUNTOF(bad); i++) {
+        if (strcmp(name, bad[i]) == 0) return true;
+    }
+    return false;
+}
+
+/* Parses a function definition or declaration header: qualified name (including every C++03 operator: new[],
+ * delete[], (), [], punctuation, conversion and template operators), parameter count, and template flag. */
+static char *parse_func_sig(const char *text, u32 *nparams_out, bool *has_nparams_out, bool *is_template_out) {
+    if (nparams_out) *nparams_out = 0;
+    if (has_nparams_out) *has_nparams_out = false;
+    if (is_template_out) *is_template_out = false;
+    bool saw_tpl = false;
+    const char *base = skip_template_prefixes(text, &saw_tpl);
+    /* Scan forward for `operator` or the parameter list's `(`. Skip `__declspec(...)`. */
+    const char *op = NULL, *paren = NULL;
+    for (const char *p = base; *p; p++) {
+        if (*p == ';' || *p == '{' || *p == '}') break;
+        if (at_keyword(base, p, "__declspec")) {
+            const char *lp = skip_space_c(p + 10);
+            const char *after = *lp == '(' ? skip_balanced(lp, '(', ')') : NULL;
+            if (after) {
+                p = after - 1;
+                continue;
+            }
+        }
+        if (at_keyword(base, p, "operator")) {
+            op = p;
+            break;
+        }
+        if (*p == '(') {
+            /* A function pointer variable declaration `void (__cdecl *g_pfn)(int)` is not a function name. */
+            const char *q = skip_space_c(p + 1);
+            while (str_prefix(q, "__")) {
+                while (is_ident(*q)) q++;
+                q = skip_space_c(q);
+            }
+            if (*q == '*' || *q == '&') return NULL;
+            paren = p;
+            break;
+        }
+    }
+    const char *start = NULL, *end = NULL;
+    if (op) {
+        start = scan_back_name(base, op);
+        const char *q = skip_space_c(op + 8);
+        if (*q == '(') {
+            /* operator() */
+            const char *close = skip_balanced(q, '(', ')');
+            if (!close) return NULL;
+            end = close;
+            const char *r = skip_space_c(close);
+            if (*r == '<') {
+                const char *after = skip_balanced(r, '<', '>');
+                if (after) {
+                    end = after;
+                    r = skip_space_c(after);
+                }
+            }
+            if (*r != '(') return NULL;
+            paren = r;
+        } else {
+            /* operator new, new[], delete, delete[], [], punctuation, template, or conversion operator:
+             * everything from `operator` up to the parameter list's `(` belongs to the operator name. */
+            const char *r = q;
+            while (*r && *r != '(' && *r != ';' && *r != '{' && *r != '}') r++;
+            if (*r != '(') return NULL;
+            paren = r;
+            end = paren;
+            while (end > op && (end[-1] == ' ' || end[-1] == '\t')) end--;
+        }
+    } else if (paren) {
+        end = paren;
+        while (end > base && (end[-1] == ' ' || end[-1] == '\t')) end--;
+        start = scan_back_name(base, end);
+    } else {
+        return NULL;
+    }
+    if (!start || start >= end) return NULL;
     char *name = xstrndup(start, (size_t)(end - start));
-    if (!*name || strcmp(name, "if") == 0 || strcmp(name, "while") == 0) {
+    if (!*name || is_bad_func_name(name)) {
         free(name);
         return NULL;
+    }
+    if (is_template_out) *is_template_out = saw_tpl || (!op && strchr(name, '<') != NULL);
+    if (paren && nparams_out && has_nparams_out) {
+        u32 np = 0;
+        if (count_params(paren, &np)) {
+            *nparams_out = np;
+            *has_nparams_out = true;
+        }
     }
     return name;
 }
@@ -83,7 +210,8 @@ static char *definition_name(const char *text) {
  * arguments or the ';' ("LargeFloat", "Asura_Foo::s_pxInstance"); for a pointer to a function, the name inside
  * the parentheses ("void (__cdecl *g_pfnCallback)(int) = 0;"). NULL when there is none. */
 static char *variable_name(const char *text) {
-    const char *p = text;
+    const char *p = skip_template_prefixes(text, NULL);
+    const char *base = p;
     int angle = 0;
     for (; *p; p++) {
         if (*p == '<') angle++;
@@ -107,8 +235,8 @@ static char *variable_name(const char *text) {
             return e > q ? xstrndup(q, (size_t)(e - q)) : NULL;
         }
     }
-    while (end > text && (end[-1] == ' ' || end[-1] == '\t')) end--;
-    const char *start = scan_back_name(text, end);
+    while (end > base && (end[-1] == ' ' || end[-1] == '\t')) end--;
+    const char *start = scan_back_name(base, end);
     if (start >= end) return NULL;
     char *name = xstrndup(start, (size_t)(end - start));
     if (!is_ident(name[0]) && name[0] != ':') {
@@ -121,8 +249,9 @@ static char *variable_name(const char *text) {
 /* The name of the class or struct a definition defines ("class Asura_Foo : public Asura_Bar {" -> "Asura_Foo"). */
 static char *class_name(const char *text) {
     static const char *const keywords[] = {"class", "struct"};
-    for (const char *p = text; *p; p++) {
-        if (p > text && is_ident(p[-1])) continue;
+    const char *base = skip_template_prefixes(text, NULL);
+    for (const char *p = base; *p; p++) {
+        if (p > base && is_ident(p[-1])) continue;
         for (size_t k = 0; k < COUNTOF(keywords); k++) {
             size_t n = strlen(keywords[k]);
             if (strncmp(p, keywords[k], n) != 0 || is_ident(p[n])) continue;
@@ -147,15 +276,39 @@ static int annot_kind(const char *s) {
     return -1;
 }
 
-/* Whether a line ends the text of the definition that an annotation of `kind` reads. */
-static bool ends_definition(AnnotKind kind, const char *line) {
+/* Whether the accumulated header text `buf` holds the complete header for an annotation of `kind`. */
+static bool ends_definition(AnnotKind kind, const char *buf) {
     switch (kind) {
-    case ANNOT_MATCH: return strchr(line, '(') != NULL;
-    case ANNOT_DATA: return strpbrk(line, ";={") != NULL;
-    case ANNOT_VTABLE: return strpbrk(line, "{;") != NULL;
-    case ANNOT_ADDR: return strchr(line, ';') != NULL;
+    case ANNOT_MATCH: {
+        bool has_np = false;
+        u32 np = 0;
+        char *n = parse_func_sig(buf, &np, &has_np, NULL);
+        free(n);
+        if (has_np) return true;
+        return strpbrk(buf, "{;") != NULL;
+    }
+    case ANNOT_DATA: return strpbrk(buf, ";={") != NULL;
+    case ANNOT_VTABLE: return strpbrk(buf, "{;") != NULL;
+    case ANNOT_ADDR: return strchr(buf, ';') != NULL;
     }
     return true;
+}
+
+/* Appends `line` up to any trailing `//` comment into `dst`. */
+static void append_code_line(StrBuf *dst, const char *line) {
+    bool in_str = false, in_chr = false;
+    const char *end = line;
+    for (; *end; end++) {
+        if (*end == '\\' && (in_str || in_chr) && end[1]) {
+            end++;
+            continue;
+        }
+        if (*end == '"' && !in_chr) in_str = !in_str;
+        else if (*end == '\'' && !in_str) in_chr = !in_chr;
+        else if (!in_str && !in_chr && end[0] == '/' && end[1] == '/') break;
+    }
+    sb_append(dst, line, (size_t)(end - line));
+    sb_putc(dst, ' ');
 }
 
 bool annot_scan(const char *path, AnnotList *out, StrList *errors) {
@@ -184,7 +337,7 @@ bool annot_scan(const char *path, AnnotList *out, StrList *errors) {
             vec_push(errors, xprintf("%s:%zu: `// %s` takes one address (0x%%08X)", path, i + 1, kw));
             continue;
         }
-        Annot a = {xstrdup(path), (u32)(i + 1), va, (AnnotKind)kind, false, false, NULL, NULL, 0};
+        Annot a = {xstrdup(path), (u32)(i + 1), va, (AnnotKind)kind, false, false, NULL, NULL, 0, 0, false, false};
         size_t j = i + 1;
         for (; j < lines.len; j++) {
             char *s = skip_space(lines.data[j]);
@@ -194,19 +347,19 @@ bool annot_scan(const char *path, AnnotList *out, StrList *errors) {
             if (str_prefix(s, "// pending:")) a.pending = true;
         }
         StrBuf def = {0};
-        for (size_t k = j; k < lines.len && k < j + 4; k++) {
-            sb_printf(&def, "%s ", lines.data[k]);
-            if (ends_definition(a.kind, lines.data[k])) break;
+        for (size_t k = j; k < lines.len && k < j + 16; k++) {
+            append_code_line(&def, lines.data[k]);
+            if (ends_definition(a.kind, sb_cstr(&def))) break;
         }
         char *name = NULL;
         if (j < lines.len && annot_kind(skip_space(lines.data[j])) < 0) {
             const char *text = sb_cstr(&def);
             switch (a.kind) {
-            case ANNOT_MATCH: name = definition_name(text); break;
+            case ANNOT_MATCH: name = parse_func_sig(text, &a.nparams, &a.has_nparams, &a.is_template); break;
             case ANNOT_DATA: name = variable_name(text); break;
             case ANNOT_VTABLE: name = class_name(text); break;
             case ANNOT_ADDR:
-                name = definition_name(text);
+                name = parse_func_sig(text, &a.nparams, &a.has_nparams, &a.is_template);
                 a.alt_name = variable_name(text);
                 if (!name && a.alt_name) {
                     name = a.alt_name;
@@ -229,21 +382,231 @@ bool annot_scan(const char *path, AnnotList *out, StrList *errors) {
     return true;
 }
 
-/* The PDB's "A::B::f" and a definition's "f" or "B::f" (spaces ignored) agree. */
-static bool names_agree(const char *pdb, const char *def) {
-    StrBuf a = {0}, b = {0};
-    for (const char *p = pdb; *p; p++) {
-        if (*p != ' ') sb_putc(&a, *p);
+/* ---- name canonicalisation (operators, conversion types, template arguments) ----------------------------------- */
+
+/* Canonicalises a conversion operator's target type (after `operator `): optionally strips template arguments
+ * `<...>`, and moves leading west-const/volatile (`const void *`, `const Foo &`) to east-const (`void const*`,
+ * `Foo const&`), matching the PDB's undecorated spelling. */
+static void canonicalize_conv_type(const char *s, bool strip_templates, StrBuf *out) {
+    StrBuf tmp = {0};
+    for (const char *p = s; *p;) {
+        if (strip_templates && *p == '<') {
+            const char *after = skip_balanced(p, '<', '>');
+            if (after) {
+                p = after;
+                continue;
+            }
+        }
+        sb_putc(&tmp, *p++);
     }
-    for (const char *p = def; *p; p++) {
-        if (*p != ' ') sb_putc(&b, *p);
+    typedef struct {
+        const char *p;
+        size_t n;
+        bool word; /* identifier/keyword/:: token (vs * or &) */
+    } Tok;
+    VEC(Tok) toks = {0};
+    const char *p = sb_cstr(&tmp);
+    while (*p) {
+        if (*p == ' ' || *p == '\t') {
+            p++;
+            continue;
+        }
+        if (*p == '*' || *p == '&') {
+            Tok tk = {p, 1, false};
+            vec_push(&toks, tk);
+            p++;
+        } else {
+            const char *q = p;
+            while (*q && *q != ' ' && *q != '\t' && *q != '*' && *q != '&') q++;
+            Tok tk = {p, (size_t)(q - p), true};
+            vec_push(&toks, tk);
+            p = q;
+        }
     }
-    const char *x = sb_cstr(&a), *y = sb_cstr(&b);
+    /* Move leading `const` / `volatile` qualifiers past the base type words (before the first `*` or `&`). */
+    size_t lead = 0;
+    while (lead < toks.len && toks.data[lead].word &&
+           ((toks.data[lead].n == 5 && memcmp(toks.data[lead].p, "const", 5) == 0) ||
+            (toks.data[lead].n == 8 && memcmp(toks.data[lead].p, "volatile", 8) == 0))) {
+        lead++;
+    }
+    size_t base_end = lead;
+    while (base_end < toks.len && toks.data[base_end].word) base_end++;
+    if (lead > 0 && base_end > lead) {
+        Tok *reord = xmalloc(toks.len * sizeof *reord);
+        size_t o = 0;
+        for (size_t i = lead; i < base_end; i++) reord[o++] = toks.data[i];
+        for (size_t i = 0; i < lead; i++) reord[o++] = toks.data[i];
+        for (size_t i = base_end; i < toks.len; i++) reord[o++] = toks.data[i];
+        memcpy(toks.data, reord, toks.len * sizeof *reord);
+        free(reord);
+    }
+    for (size_t i = 0; i < toks.len; i++) {
+        if (i > 0 && toks.data[i - 1].word && toks.data[i].word) sb_putc(out, ' ');
+        sb_append(out, toks.data[i].p, toks.data[i].n);
+    }
+    vec_free(&toks);
+    sb_free(&tmp);
+}
+
+/* Canonicalises a qualified C++ name for comparison: removes spaces outside `operator <type>` / `operator new`,
+ * handles every C++03 operator (including new[], delete[], (), [], punctuation, template and conversion operators),
+ * and strips template arguments `<...>` when `strip_templates` is true. */
+static char *canonicalize_name(const char *name, bool strip_templates) {
+    StrBuf out = {0};
+    for (const char *p = name; *p;) {
+        if (at_keyword(name, p, "operator")) {
+            sb_puts(&out, "operator");
+            p = skip_space_c(p + 8);
+            if (at_keyword(name, p, "new") || at_keyword(name, p, "delete")) {
+                size_t kw = *p == 'n' ? 3 : 6;
+                sb_putc(&out, ' ');
+                sb_append(&out, p, kw);
+                p = skip_space_c(p + kw);
+                if (*p == '[') {
+                    const char *q = skip_space_c(p + 1);
+                    if (*q == ']') {
+                        sb_puts(&out, "[]");
+                        p = skip_space_c(q + 1);
+                    }
+                }
+                if (strip_templates && *p == '<') {
+                    const char *after = skip_balanced(p, '<', '>');
+                    if (after) p = after;
+                }
+                continue;
+            }
+            if (*p == '(') {
+                const char *after = skip_balanced(p, '(', ')');
+                if (after) {
+                    sb_puts(&out, "()");
+                    p = skip_space_c(after);
+                    if (strip_templates && *p == '<') {
+                        const char *t = skip_balanced(p, '<', '>');
+                        if (t) p = t;
+                    }
+                    continue;
+                }
+            }
+            if (*p == '[') {
+                const char *q = skip_space_c(p + 1);
+                if (*q == ']') {
+                    sb_puts(&out, "[]");
+                    p = skip_space_c(q + 1);
+                    if (strip_templates && *p == '<') {
+                        const char *t = skip_balanced(p, '<', '>');
+                        if (t) p = t;
+                    }
+                    continue;
+                }
+            }
+            /* PDB templated conversion operator: `operator<Arg> RetType` (followed by a conversion type). */
+            if (*p == '<') {
+                const char *after = skip_balanced(p, '<', '>');
+                if (after && (*after == ' ' || *after == '\t')) {
+                    const char *rest = skip_space_c(after);
+                    if (*rest && *rest != '=') {
+                        if (!strip_templates) {
+                            for (const char *q = p; q < after; q++) {
+                                if (*q != ' ' && *q != '\t') sb_putc(&out, *q);
+                            }
+                        }
+                        sb_putc(&out, ' ');
+                        canonicalize_conv_type(rest, strip_templates, &out);
+                        break;
+                    }
+                }
+            }
+            /* Punctuation operators (ordered longest first, with `<` / `<<` disambiguated against template `<...>`). */
+            const char *op_tok = NULL;
+            size_t op_len = 0;
+            if (p[0] == '<') {
+                if (p[1] == '<' && p[2] == '=') { op_tok = "<<="; op_len = 3; }
+                else if (p[1] == '<' && (p[2] == '<' || p[2] == 0 || p[2] == ' ' || p[2] == '\t')) {
+                    op_tok = "<<"; op_len = 2;
+                } else if (p[1] == '=') { op_tok = "<="; op_len = 2; }
+                else { op_tok = "<"; op_len = 1; }
+            } else {
+                static const char *const OPS[] = {"->*", ">>=", ">>", ">=", "==", "!=", "+=", "-=", "*=", "/=",
+                                                  "%=",  "&=",  "|=", "^=", "&&", "||", "++", "--", "->", "+",
+                                                  "-",   "*",   "/",  "%",  "&",  "|",  "^",  "~",  "!",  "=",
+                                                  ">",   ","};
+                for (size_t k = 0; k < COUNTOF(OPS); k++) {
+                    size_t n = strlen(OPS[k]);
+                    if (strncmp(p, OPS[k], n) == 0) {
+                        op_tok = OPS[k];
+                        op_len = n;
+                        break;
+                    }
+                }
+            }
+            if (op_tok) {
+                sb_append(&out, op_tok, op_len);
+                p = skip_space_c(p + op_len);
+                if (strip_templates && *p == '<') {
+                    const char *after = skip_balanced(p, '<', '>');
+                    if (after) p = after;
+                }
+                continue;
+            }
+            /* Conversion operator: `operator <type>` */
+            sb_putc(&out, ' ');
+            canonicalize_conv_type(p, strip_templates, &out);
+            break;
+        }
+        if (strip_templates && *p == '<') {
+            const char *after = skip_balanced(p, '<', '>');
+            if (after) {
+                p = after;
+                continue;
+            }
+        }
+        if (*p == ' ' || *p == '\t') {
+            p++;
+            continue;
+        }
+        sb_putc(&out, *p++);
+    }
+    return sb_detach(&out);
+}
+
+/* The PDB's "A::B::f" and a definition's "f" or "B::f" agree (spaces normalised; template arguments stripped when
+ * `strip_templates` is true). */
+static bool names_agree_ex(const char *pdb, const char *def, bool strip_templates) {
+    char *x = canonicalize_name(pdb, strip_templates);
+    char *y = canonicalize_name(def, strip_templates);
     size_t nx = strlen(x), ny = strlen(y);
     bool yes = strcmp(x, y) == 0 || (nx > ny + 2 && strcmp(x + nx - ny, y) == 0 && x[nx - ny - 1] == ':' &&
                                      x[nx - ny - 2] == ':');
-    sb_free(&a);
-    sb_free(&b);
+    free(x);
+    free(y);
+    return yes;
+}
+
+static bool names_agree(const char *pdb, const char *def) { return names_agree_ex(pdb, def, false); }
+
+/* True when a PDB procedure name carries template arguments (distinguishing `Foo<int>` and `operator<<<256>` from
+ * non-template `operator<` / `operator<<`). */
+static bool is_template_instance_name(const char *pdb_name) {
+    if (!strchr(pdb_name, '<')) return false;
+    char *a = canonicalize_name(pdb_name, false);
+    char *b = canonicalize_name(pdb_name, true);
+    bool yes = strcmp(a, b) != 0;
+    free(a);
+    free(b);
+    return yes;
+}
+
+/* True when `f` is another instantiation of the same template definition as `f_annot`. */
+static bool same_template_def(const PdbFunc *f_annot, const PdbFunc *f) {
+    if (!f_annot || !f || f_annot->va == f->va) return false;
+    if (f_annot->has_nparams && f->has_nparams && f_annot->nparams != f->nparams) return false;
+    if (*f_annot->file && *f->file && (!str_ieq(f_annot->file, f->file) || f_annot->line != f->line)) return false;
+    char *a = canonicalize_name(f_annot->name, true);
+    char *b = canonicalize_name(f->name, true);
+    bool yes = strcmp(a, b) == 0;
+    free(a);
+    free(b);
     return yes;
 }
 
@@ -255,6 +618,7 @@ static const char *shown_path(const Ctx *c, const char *path) {
 u32 annot_check(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList *errors) {
     U32Map seen = {0};
     u32 failed = 0;
+    VEC(const PdbFunc *) tpl_annots = {0};
     for (size_t i = 0; i < annots->len; i++) {
         Annot *a = &annots->data[i];
         const char *where = shown_path(c, a->file);
@@ -272,8 +636,8 @@ u32 annot_check(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList
             if (!pdb_name) {
                 vec_push(errors, xprintf("%s:%u: no procedure or global of the PDB is at 0x%08X", where, a->line,
                                          a->va));
-            } else if (*a->def_name && !names_agree(pdb_name, a->def_name) &&
-                       !(a->alt_name && names_agree(pdb_name, a->alt_name))) {
+            } else if (*a->def_name && !names_agree_ex(pdb_name, a->def_name, true) &&
+                       !(a->alt_name && names_agree_ex(pdb_name, a->alt_name, true))) {
                 vec_push(errors, xprintf("%s:%u: the declaration is of %s, the PDB's 0x%08X is %s", where,
                                          a->def_line, a->def_name, a->va, pdb_name));
             }
@@ -296,7 +660,7 @@ u32 annot_check(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList
                 continue;
             }
             char *cls = vtable_class(pub->name);
-            if (*a->def_name && !names_agree(cls, a->def_name)) {
+            if (*a->def_name && !names_agree_ex(cls, a->def_name, true)) {
                 vec_push(errors, xprintf("%s:%u: the annotation's class is %s, the PDB's 0x%08X is the vtable of %s",
                                          where, a->def_line, a->def_name, a->va, cls));
             }
@@ -346,15 +710,24 @@ u32 annot_check(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList
             vec_push(errors, xprintf("%s:%u: no procedure of the PDB starts at 0x%08X", where, a->line, a->va));
             continue;
         }
-        if (*a->def_name && !names_agree(f->name, a->def_name)) {
-            vec_push(errors, xprintf("%s:%u: the annotation's function is %s, the PDB's 0x%08X is %s", where,
-                                     a->def_line, a->def_name, a->va, f->name));
+        bool is_tpl = a->is_template || is_template_instance_name(f->name);
+        if (*a->def_name) {
+            if (!names_agree_ex(f->name, a->def_name, is_tpl)) {
+                vec_push(errors, xprintf("%s:%u: the annotation's function is %s, the PDB's 0x%08X is %s", where,
+                                         a->def_line, a->def_name, a->va, f->name));
+            } else if (a->has_nparams && f->has_nparams && a->nparams != f->nparams) {
+                vec_push(errors, xprintf("%s:%u: the annotation's function %s has %u parameter%s, the PDB's 0x%08X "
+                                         "(%s) has %u",
+                                         where, a->def_line, a->def_name, a->nparams, a->nparams == 1 ? "" : "s", a->va,
+                                         f->name, f->nparams));
+            }
         }
         if (str_ieq(a->file, u->path) && f->mod != u->mod->mod) {
             const PdbModule *owner = pdbtab_module(&c->tabs, f->mod);
             vec_push(errors, xprintf("%s:%u: the PDB places %s (0x%08X) in %s, not in %s", where, a->line, f->name,
                                      a->va, owner ? owner->object : "another module", u->mod->object));
         }
+        if (claimed && is_template_instance_name(f->name)) vec_push(&tpl_annots, f);
         for (size_t k = 0; k < r->nfuncs; k++) {
             FuncResult *fr = &r->funcs[k];
             if (!fr->pdb || fr->va != a->va) continue;
@@ -366,6 +739,19 @@ u32 annot_check(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList
             break;
         }
     }
+    /* Other MATCH instances of a claimed template definition are reported as INSTANCE; they count (owner's ruling). */
+    for (size_t k = 0; k < r->nfuncs && tpl_annots.len; k++) {
+        FuncResult *fr = &r->funcs[k];
+        if (!fr->pdb || fr->status != ST_MATCH || fr->claimed || !is_template_instance_name(fr->pdb->name)) continue;
+        for (size_t ti = 0; ti < tpl_annots.len; ti++) {
+            if (same_template_def(tpl_annots.data[ti], fr->pdb)) {
+                fr->instance = true;
+                fr->instance_of = tpl_annots.data[ti]->va;
+                break;
+            }
+        }
+    }
+    vec_free(&tpl_annots);
     umap_free(&seen);
     return failed;
 }

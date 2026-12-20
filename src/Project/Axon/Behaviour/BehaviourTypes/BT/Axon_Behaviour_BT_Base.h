@@ -1,0 +1,25 @@
+#pragma once
+
+#include "Behaviour/Axon_Behaviour.h"
+
+class Axon_Behaviour_BT_Base : public Axon_Behaviour {
+    typedef Axon_Behaviour PARENT;
+public:
+    Axon_Behaviour_BT_Base(const unsigned int, Axon_Brain &);
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &) const;
+    virtual bool IsBaseOrDerivativeOf(const unsigned int) const;
+    virtual void HandleParams(const Axon_BehaviourParams *);
+    virtual void SetBTHashID(const unsigned int uHashID) { m_uBTHashID = uHashID; }
+    virtual unsigned int GetBTHashID() const { return m_uBTHashID; }
+    virtual unsigned int GetParamsUniqueID() const { return m_uBehaviourParamsUniqueID; }
+    virtual const Axon_BehaviourParams &GetParams() const;
+    virtual const char *GetName() const;
+
+private:
+    unsigned int m_uBehaviourParamsUniqueID;
+    unsigned int m_uBTHashID;
+    const Axon_BehaviourParams *m_pxParams;
+    Asura_String m_xName;
+    static const unsigned int uCURRENT_CHUNK_VERSION;
+};
