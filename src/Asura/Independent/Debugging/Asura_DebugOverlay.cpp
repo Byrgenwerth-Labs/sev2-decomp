@@ -258,9 +258,9 @@ void ResetCommandList()
 // match: 0x00D57510
 void Reset()
 {
-    ResetCommandList(); }
+    ResetCommandList();
+}
 // match: 0x00D57560
-// stop: switch table and referents agree, relocation CRC 0x8502916C vs 0x02CE72F4
 void RenderCommandList(const unsigned char *const pucListEnd, const bool bDrawIgnoreZBuffer)
 {
     while (s_pucListNext < pucListEnd) {
@@ -286,113 +286,113 @@ void RenderCommandList(const unsigned char *const pucListEnd, const bool bDrawIg
 
         switch (eCommand) {
 
+        case ASURA_DO_SPHERE: {
 
-        case ASURA_DO_SPHERE:
             bOK = RenderSphere(bWorldSpace, bIgnoreZBuffer);
             break;
+        }
+        case ASURA_DO_LINE: {
 
-
-        case ASURA_DO_LINE:
             bOK = RenderFlatLine(bWorldSpace, bIgnoreZBuffer);
             break;
+        }
+        case ASURA_DO_ARROW: {
 
-
-        case ASURA_DO_ARROW:
             bOK = RenderArrow(bWorldSpace, bIgnoreZBuffer);
             break;
+        }
+        case ASURA_DO_CROSS: {
 
-
-        case ASURA_DO_CROSS:
             bOK = RenderCross(bWorldSpace, bIgnoreZBuffer);
             break;
+        }
+        case ASURA_DO_OBB: {
 
-
-        case ASURA_DO_OBB:
             bOK = RenderOBB(bWorldSpace, bIgnoreZBuffer);
             break;
+        }
+        case ASURA_DO_AXIS: {
 
-
-        case ASURA_DO_AXIS:
             bOK = RenderAxis(bWorldSpace, bIgnoreZBuffer);
             break;
+        }
+        case ASURA_DO_BOUNDING_BOX: {
 
-
-        case ASURA_DO_BOUNDING_BOX:
             bOK = RenderBoundingBox(bWorldSpace, bIgnoreZBuffer);
             break;
+        }
+        case ASURA_DO_FRUSTUM: {
 
-
-        case ASURA_DO_FRUSTUM:
             bOK = RenderFrustum(bWorldSpace, bIgnoreZBuffer);
             break;
+        }
+        case ASURA_DO_CONSOLE_STRING: {
 
-
-        case ASURA_DO_CONSOLE_STRING:
             bOK = RenderConsoleString(uNumBytes);
             break;
+        }
+        case ASURA_DO_DEBUG_STRING: {
 
-
-        case ASURA_DO_DEBUG_STRING:
             bOK = RenderDebugString(bWorldSpace, bIgnoreZBuffer, uNumBytes);
             break;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        default:
-            ASURA_ASSERTF(false, "RenderCommandList unknown eCommand %d\n", eCommand);
         }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        default: {
+
+            ASURA_ASSERTF(false, "RenderCommandList unknown eCommand %d\n", eCommand);
+        }
+        }
 
         if (!bOK) {
 
