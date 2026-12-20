@@ -80,7 +80,8 @@ public:
     const Asura_PFX_Source *GetSource(unsigned int uSourceNum) const;
     Asura_PFX_Source *GetSource(unsigned int uSourceNum);
     void SetAge(float fAge);
-    float GetAge() const;
+    // match: 0x012041E0
+    float GetAge() const { return m_fAge; }
     void SetSpline(Asura_Spline<Asura_Vector_3> *pxSpline, bool bTakeOwnership);
     void SetCollisionPlane(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xDirection);
     bool GetCollisionPlane(Asura_Vector_3 &xPosition, Asura_Vector_3 &xDirection) const;
@@ -114,7 +115,8 @@ public:
     bool IsRunning() const;
     bool IsStopping() const;
     bool IsStandingBy() const;
-    bool IsDestroyed() const;
+    // match: 0x01202100
+    bool IsDestroyed() const { return GetState() == ASURA_PFX_EFFECT_DESTROYED; }
     void RenderParticles(const Asura_PFX_Particle *const pxParticles, unsigned int uNumParticles, const Asura_PFX_Particle_Template *pxTemplate, const Asura_RGBA &xLightColour, void *pPlatformRenderData);
     void RenderTrail(const Asura_PFX_Trail *pxTrail);
     static void UpdateParticles(Asura_PFX_Particle *pxParticles, unsigned int uNumParticles, const Asura_PFX_Source_Template *pxSourceTemplate, bool bUseCollisionPlane, const Asura_Vector_3 &xCollisionPosition, const Asura_Vector_3 &xCollisionDirection, bool bUsePointGravity, const Asura_Vector_3 &xGravityPosition, const Asura_Vector_3 &xAffectorVelocity, float fSizeScale, float fTimeSlice, float fTurbulencePhase, const Asura_PFX_Particle_Template *pxPcleTemp, const Asura_Spline<Asura_Vector_3> *pxSpline);
@@ -252,4 +254,4 @@ inline float Asura_PFX_Effect::CalculateAirResistanceScale(const float fInputSca
 
 
 // match: 0x01202160
-inline void Asura_PFX_Effect::OnAddToThreadedUpdate() { m_uDynamicFlags = m_uDynamicFlags | 1024; }
+inline void Asura_PFX_Effect::OnAddToThreadedUpdate() { m_bAddedToThreadedUpdate = true; }

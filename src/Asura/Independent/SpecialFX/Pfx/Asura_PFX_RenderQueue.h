@@ -40,5 +40,7 @@ private:
 
 // match: 0x01203220
 inline bool Asura_PFX_RenderQueue::IsEmpty() const { return m_uNumEntries == 0u; }
+// match: 0x012028E0
+inline bool Asura_PFX_RenderQueue::IsFull() const { return m_uNumEntries >= m_uMaxEntries; }
 // match: 0x01202930
 inline void Asura_PFX_RenderQueue::Clear() { m_uNumEntries = 0u; }
