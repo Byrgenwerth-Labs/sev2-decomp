@@ -16,20 +16,25 @@ class Asura_ServerEntity_LookAtTrigger : public Asura_ServerEntity_Trigger {
 public:
     Asura_ServerEntity_LookAtTrigger(unsigned short usClassification, bool bActive);
     Asura_ServerEntity_LookAtTrigger(unsigned short usClassification, unsigned int uGuid);
-    virtual ~Asura_ServerEntity_LookAtTrigger();
-    virtual bool HasClientEntities() const;
+    // match: 0x00E82A00
+    virtual ~Asura_ServerEntity_LookAtTrigger() {}
+    // match: 0x00E828C0
+    virtual bool HasClientEntities() const { return true; }
     virtual void Update();
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
     virtual bool HandleMessage(const Asura_Message *pxMessage);
-    const Asura_Vector_3 &GetPosition() const;
-    virtual bool GetHasCreateMessage() const;
+    // match: 0x00E83010
+    const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
+    // match: 0x00E82900
+    virtual bool GetHasCreateMessage() const { return true; }
     virtual void MakeCreateMessage(unsigned int uRequestingClient, bool bSendGuaranteed);
     static void CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
     static Asura_Entity *Create(unsigned int uGuid);
 protected:
     virtual bool ShouldTrigger();
     virtual bool ShouldUnTrigger();
-    virtual bool IsTriggered() const;
+    // match: 0x00E82940
+    virtual bool IsTriggered() const { return static_cast<bool>(m_bTriggered); }
     virtual void OnActivation();
     virtual void OnDeactivation();
     virtual void OnUnTrigger();

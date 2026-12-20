@@ -40,7 +40,12 @@ public:
         bool operator==(const Asura_Entity::Status &) const;
         bool operator!=(const Asura_Entity::Status &xOther) const;
         void Merge(const Asura_Entity::Status &xOther);
-        void Merge(const Asura_Entity::Status &xStatus1, const Asura_Entity::Status &xStatus2);
+        // match: 0x00E77F60
+        void Merge(const Asura_Entity::Status &xStatus1, const Asura_Entity::Status &xStatus2)
+        {
+            SetActive(xStatus1.IsActive() && xStatus2.IsActive());
+            SetFrozen(xStatus1.IsFrozen() || xStatus2.IsFrozen());
+        }
         void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
         void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
         void SetState(Asura_Entity::Status::State eState);
