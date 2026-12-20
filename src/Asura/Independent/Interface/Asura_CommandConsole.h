@@ -13,10 +13,62 @@ class Asura_CommandConsole {
 public:
     enum REMOVE {
         REMOVE_AT_SHUTDOWN = 0,
-        REMOVE_AT_RESET = 1,
-        REMOVE_DEFAULT = 1
+        REMOVE_AT_RESET = 1
     };
 
+    class CmdBase {
+    public:
+        ~CmdBase();
+        CmdBase &SetRemoveType(REMOVE eRemove);
+        CmdBase &SetRestrictions(unsigned int uRestrict);
+        CmdBase &SetArgumentClass(unsigned int uArgClass);
+        bool IsValid();
+        static CmdBase &GetDummy();
+    protected:
+        CmdBase(REMOVE eRemove, unsigned int uRestrictions, unsigned int uArgClass);
+    private:
+        CmdBase();
+        CmdBase(CmdBase &);
+    protected:
+        REMOVE m_eRemove;
+        unsigned int m_uRestrictions;
+    private:
+        const CmdBase &operator=(const CmdBase &);
+        static CmdBase s_xDummy;
+    };
+
+    class VarBase {
+    public:
+        ~VarBase();
+        VarBase &SetPointerToModifiedFlag(bool *pbModified);
+        VarBase &MakeReadOnly();
+        VarBase &SetHelpText(const char *);
+        VarBase &SetRemoveType(REMOVE eRemove);
+        VarBase &SetRestrictions(unsigned int);
+        bool IsValid();
+        static VarBase &GetDummy();
+    protected:
+        VarBase(bool *pbModified, bool bReadOnly, const char *szDesc, REMOVE eRemove, unsigned int uRestrictions);
+    private:
+        VarBase();
+        VarBase(VarBase &);
+    protected:
+        bool *m_pbModified;
+        bool m_bReadOnly;
+        const char *m_szDesc;
+        REMOVE m_eRemove;
+        unsigned int m_uRestrictions;
+    private:
+        const VarBase &operator=(const VarBase &);
+        static VarBase s_xDummy;
+    };
+
+    static const unsigned int uARG_CLASS_NONE;
+    static const unsigned int uARG_CLASS_BOOL;
+    static const unsigned int uARG_CLASS_INT;
+    static const unsigned int uARG_CLASS_UINT;
+    static const unsigned int uARG_CLASS_FLOAT;
+    static const unsigned int uARG_CLASS_STRING;
     static void EarlyInitialise();
     static void LateInitialise();
     static void Reset();
@@ -29,28 +81,25 @@ public:
     static bool IsHandlingInput();
     static bool Hide(bool, bool);
     static bool CanBeHidden();
-    static bool AddCmd(const wchar_t *, bool (__cdecl *)(const wchar_t *, bool, bool), REMOVE);
-    static bool AddCmd(const wchar_t *, bool (__cdecl *)(const char *, bool, bool), REMOVE);
-    static bool AddCmd(const wchar_t *, bool (__cdecl *)(float, bool, bool), REMOVE);
-    static bool AddCmd(const wchar_t *, bool (__cdecl *)(unsigned int, bool, bool), REMOVE);
-    static bool AddCmd(const wchar_t *, bool (__cdecl *)(int, bool, bool), REMOVE);
-    static bool AddCmd(const wchar_t *, bool (__cdecl *)(bool, bool, bool), REMOVE);
-    static bool AddCmd(const wchar_t *, bool (__cdecl *)(bool), REMOVE);
-    static bool AddCmd(const wchar_t *, const Asura_Callback_Base_1Arg<bool, bool> &, REMOVE);
+    static CmdBase &AddCmd(const wchar_t *, bool (__cdecl *)(const wchar_t *, bool, bool));
+    static CmdBase &AddCmd(const wchar_t *, bool (__cdecl *)(const char *, bool, bool));
+    static CmdBase &AddCmd(const wchar_t *, bool (__cdecl *)(float, bool, bool));
+    static CmdBase &AddCmd(const wchar_t *, bool (__cdecl *)(unsigned int, bool, bool));
+    static CmdBase &AddCmd(const wchar_t *, bool (__cdecl *)(int, bool, bool));
+    static CmdBase &AddCmd(const wchar_t *, bool (__cdecl *)(bool, bool, bool));
+    static CmdBase &AddCmd(const wchar_t *, bool (__cdecl *)(bool));
+    static CmdBase &AddCmd(const wchar_t *, const Asura_Callback_Base_1Arg<bool, bool> &);
     static bool RemoveCmd(const wchar_t *);
     static bool CmdExists(const char *);
     static bool CmdExists(const wchar_t *);
-    static bool AddVar(const wchar_t *, wchar_t *, unsigned int, REMOVE);
-    static bool AddVar(const wchar_t *, float *, float, float, REMOVE);
-    static bool AddVar(const wchar_t *, unsigned int *, unsigned int, unsigned int, REMOVE);
-    static bool AddVar(const wchar_t *, int *, int, int, REMOVE);
-    static bool AddVar(const wchar_t *, bool *, REMOVE);
+    static VarBase &AddVar(const wchar_t *, wchar_t *, unsigned int);
+    static VarBase &AddVar(const wchar_t *, float *, float, float);
+    static VarBase &AddVar(const wchar_t *, unsigned int *, unsigned int, unsigned int);
+    static VarBase &AddVar(const wchar_t *, int *, int, int);
+    static VarBase &AddVar(const wchar_t *, bool *);
     static bool RemoveVar(const wchar_t *, const bool);
     static bool VarExists(const char *);
     static bool VarExists(const wchar_t *);
-    static bool SetVarHelpText(const wchar_t *, const char *);
-    static bool MakeVarReadOnly(const wchar_t *);
-    static bool SetPointerToModifiedFlag(const wchar_t *, bool *);
     static void Printf(const wchar_t *, ...);
     static void Printf(const char *, ...);
     static void PrintRaw(const wchar_t *);
