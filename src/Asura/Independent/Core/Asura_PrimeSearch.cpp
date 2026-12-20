@@ -81,7 +81,7 @@ int Asura_PrimeSearch::GetNext()
     }
 
     int iNextMember = m_iCurrentPosition;
-#pragma warning(suppress : 4127) // VC9 emits the constant loop test at line 85.
+
     while (true) {
 
         iNextMember += m_iSkip;

@@ -107,8 +107,8 @@ static inline __m128 _mm_asura_zero_ps()
 
 
 
-#pragma warning(push)
-#pragma warning(disable : 4201)
+
+
 class Asura_AVector3 {
     union {
         struct {
@@ -185,7 +185,7 @@ public:
     void SelectEQ(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &);
     void SelectNE(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &);
 };
-#pragma warning(pop)
+
 
 
 

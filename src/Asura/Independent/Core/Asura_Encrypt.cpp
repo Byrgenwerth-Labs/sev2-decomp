@@ -144,7 +144,7 @@ void Asura_Encrypt::TEA_SetKey(const char *pcKey, const unsigned int uKeySize)
 
 
     if (uKeySize != sizeof(s_acTEA_Key)) {
-#pragma warning(suppress : 4127) // The assertion stringizes false.
+
         ASURA_ASSERT(false, "TEA Key must be 128 bits");
         return;
     }

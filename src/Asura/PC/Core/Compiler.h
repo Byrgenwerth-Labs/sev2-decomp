@@ -11,3 +11,8 @@
 // guess: C4127 is off in every unit too: assertions on literal conditions (ASURA_ASSERT(false, ...) in
 // Asura_Chunk_AnimationTable.cpp) compile under -W4 -WX with no -wd option on any command line.
 #pragma warning(disable : 4127)
+
+// guess: C4201 (nameless struct or union) and C4324 (padding for an alignment specifier) are off in every unit:
+// the PDB's maths and move classes overlay named components on arrays and __m128 members (Asura_AVector3,
+// Asura_Bounding_Box, Asura_MoveData), which compile under -W4 -WX with no -wd option.
+#pragma warning(disable : 4201 4324)

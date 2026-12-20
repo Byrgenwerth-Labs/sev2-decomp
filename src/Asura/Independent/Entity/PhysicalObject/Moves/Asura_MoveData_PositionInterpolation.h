@@ -55,8 +55,8 @@
 
 
 
-#pragma warning(push)
-#pragma warning(disable : 4201 4324)
+
+
 // vtable: 0x01954610
 class Asura_MoveData_PositionInterpolation : public Asura_MoveData {
 public:
@@ -138,4 +138,4 @@ private:
     Asura_MoveData_PositionInterpolation(const Asura_MoveData_PositionInterpolation &);
     Asura_MoveData_PositionInterpolation &operator=(const Asura_MoveData_PositionInterpolation &);
 };
-#pragma warning(pop)
+

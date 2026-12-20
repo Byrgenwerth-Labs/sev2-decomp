@@ -66,8 +66,8 @@ public:
 };
 
 // guess: VC9 C4201 is disabled for the overlapping named components and arrays in the PDB.
-#pragma warning(push)
-#pragma warning(disable : 4201)
+
+
 
 class Asura_Matrix_3x3 {
 public:
@@ -230,7 +230,7 @@ public:
     void Shrink(const float);
 };
 
-#pragma warning(pop)
+
 
 class Asura_Random {
 public:
@@ -257,8 +257,8 @@ private:
     static Asura_RandomGenerator s_xSharedGenerator;
 };
 
-#pragma warning(push)
-#pragma warning(disable : 4201)
+
+
 class Asura_Vector_2 {
 public:
     union {
@@ -354,4 +354,4 @@ public:
     Asura_Vector_3 GetNear(const Asura_Vector_3 &);
     Asura_Vector_3 GetFar(const Asura_Vector_3 &);
 };
-#pragma warning(pop)
+

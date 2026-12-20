@@ -40,8 +40,8 @@ private:
     Asura_MoveData(const Asura_MoveData &);
     Asura_MoveData &operator=(const Asura_MoveData &);
 
-#pragma warning(push)
-#pragma warning(disable : 4201)
+
+
     union {
         unsigned int m_uMoveDataFlags;
         struct {
@@ -49,5 +49,5 @@ private:
             unsigned int m_eState : 4;
         };
     };
-#pragma warning(pop)
+
 };

@@ -13,8 +13,8 @@
 
 
 // The target stringizes a literal 0 in the default assertion.
-#pragma warning(push)
-#pragma warning(disable : 4127)
+
+
 
 
 // data: 0x01E67060
@@ -55,4 +55,4 @@ Sniper2_MeshRenderEffect::Sniper2_MeshRenderEffect()
 
 }
 
-#pragma warning(pop)
+
