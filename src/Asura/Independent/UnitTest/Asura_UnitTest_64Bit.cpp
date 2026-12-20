@@ -120,8 +120,8 @@ void SixtyFourBitClampToRangeTest::PerformTest() {
 }
 
 
-
 // match: 0x01238850
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void SixtyFourBitSortTest::PerformTest() {
     int64 lA;
     int64 lB;

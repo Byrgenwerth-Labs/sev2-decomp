@@ -2970,9 +2970,9 @@ void SphericalHarmonics_2GetBrighestDirectionTest::PerformTest()
     Asura_Vector_3 xTarget(0.707107f, 0.707107f, 0.0f);
     ASURA_UNITTEST_CHECK(xTarget.ApproximatelyEquals(xDirection));
 }
+
 // match: 0x0132DF30
-void SphericalHarmonics_2ColouriseTest::PerformTest()
-{
+void SphericalHarmonics_2ColouriseTest::PerformTest() {
     Asura_Vector_3 xDirection;
     Asura_Vector_3 xNormal(1.0f, 1.0f, 0.0f);
     xNormal.Normalise();

@@ -6,16 +6,21 @@ struct Asura_IteratorTag_Bidirectional : public Asura_IteratorTag_Forward {};
 
 template<class Iterator> class Asura_CollectionIterator_Factory;
 
-template <typename IteratorType, typename AdapterDataType>
-class Asura_IteratorAdapter_KeyDataPair : public IteratorType {
+template <typename TBaseIter, typename TData>
+class Asura_IteratorAdapter_KeyDataPair : public TBaseIter {
 public:
-    typedef Asura_IteratorAdapter_KeyDataPair<IteratorType, AdapterDataType> THIS_CLASS;
-    typedef IteratorType PARENT;
-    typedef AdapterDataType DataType;
+    typedef Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> THIS_CLASS;
+    typedef TBaseIter PARENT;
+    typedef typename TBaseIter::CollectionType CollectionType;
+    typedef typename TBaseIter::DataType KeyDataPairType;
+    typedef typename KeyDataPairType::Type1 KeyType;
+    typedef TData DataType;
+
     Asura_IteratorAdapter_KeyDataPair();
-    Asura_IteratorAdapter_KeyDataPair(const THIS_CLASS &);
-    Asura_IteratorAdapter_KeyDataPair(const IteratorType &);
-    THIS_CLASS &operator=(const THIS_CLASS &);
-    AdapterDataType *GetDataPointer();
-    AdapterDataType &GetData();
+    Asura_IteratorAdapter_KeyDataPair(const Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &);
+    Asura_IteratorAdapter_KeyDataPair(const TBaseIter &);
+    Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &operator=(const Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &);
+    KeyType GetKey();
+    TData *GetDataPointer();
+    TData &GetData();
 };
