@@ -43,7 +43,7 @@ static int usage(void) {
                     "                     [--include-existing] [--include-empty] [--lanes K] | --missing-headers [--top N]\n"
                     "       pdbx.exe xref <0xVA|name> [--kind call|jmp|addr|data] [--max N]\n"
                     "       pdbx.exe xref --from <0xVA|name> [--max N]\n"
-                    "       pdbx.exe lift [<0xVA|name|object|path substring>] [--all-trivial] [--stats] [--max N]\n"
+                    "       pdbx.exe lift [<0xVA|name|object|path substring> ...] [--all-trivial] [--stats] [--max N]\n"
                     "       pdbx.exe place <header> <0xVA> [--from <file>] [--write]\n"
                     "       pdbx.exe place --missing <header> [--object <obj>] [--write]\n"
                     "       pdbx.exe linecheck [<file|dir>...]\n"
