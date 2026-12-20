@@ -9,8 +9,7 @@ namespace Asura_Navigation { struct PathPoint; }
 class Asura_Vector_2;
 class Axon_Brain;
 
-// guess: Axon_Behaviour_BTC_CanPathfindBetween: out-of-line functions in Axon_Behaviour_BTC_CanPathfindBetween.cpp (11)
-// pdbx: 0x51C5, 100 bytes, vtable 0x01A17DD8
+// vtable: 0x01A17DD8
 class Axon_Behaviour_BTC_CanPathfindBetween : public Axon_Behaviour_BTC_Base {
 public:
     enum State {
@@ -27,7 +26,7 @@ public:
     virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos);
 protected:
     virtual void Deactivate();
-    virtual bool CheckCondition(Axon_Behaviour_BTC_Base::ConditionCheckContext eContext);
+    virtual bool CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext);
 private:
     void SwitchToState(const unsigned int uNextState);
     bool InitialiseSearch(Asura_Navigation::FromToPathFindFunctor &xFTFunctor, Asura_LinkList<Asura_Navigation::PathPoint> &xPath);
@@ -40,5 +39,5 @@ private:
     /* 0x0054 */ Asura_LinkList<Asura_Navigation::PathPoint> m_xPath;
     /* 0x0060 */ bool m_bHaveEverCheckedPath;
     /* 0x0061 */ bool m_bPathFound;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 2;
 };
