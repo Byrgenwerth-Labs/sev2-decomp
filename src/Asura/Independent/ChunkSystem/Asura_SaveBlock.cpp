@@ -49,10 +49,10 @@ bool Asura_SaveBlock_Base::AddAsuraTerminator()
     return AddData(&aiZeros, 16u);
 }
 // match: 0x00C69540
-unsigned int Asura_SaveBlock_Base::GetSpaceUsed() const
-{
+unsigned int Asura_SaveBlock_Base::GetSpaceUsed() const {
     return GetBytesWritten();
 }
+
 
 
 
@@ -582,13 +582,13 @@ void Asura_CompressedSaveBlock::UnsetCompressedDataPointer()
     m_uCompressedSize = 0u;
 }
 // match: 0x00C6B420
-Asura_CompressedSaveBlock::~Asura_CompressedSaveBlock()
-{
+Asura_CompressedSaveBlock::~Asura_CompressedSaveBlock() {
     delete[] m_pcUncompressedBuffer;
     if (m_bOwnsData) {
         delete[] m_pcCompressedData;
     }
 }
+
 
 
 // match: 0x00C6B4D0
