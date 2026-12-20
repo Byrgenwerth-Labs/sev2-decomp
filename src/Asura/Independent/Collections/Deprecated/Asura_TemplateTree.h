@@ -34,7 +34,7 @@ class Asura_TemplateTree_Node {
     Asura_TemplateTree_Node &operator=(const Asura_TemplateTree_Node &);
 
 public:
-    Asura_TemplateTree_Node(const KEY xKey);
+
     Asura_TemplateTree_Node(const KEY xKey, Asura_Chunk_Stream &xStream);
 
 
@@ -103,12 +103,12 @@ public:
 
 
 
-
-
-
-
-
-
+    // match: 0x00FF4420
+    Asura_TemplateTree_Node(const KEY xKey)
+        : m_xKey(xKey), m_pxLower(NULL), m_pxHigher(NULL),
+          m_sBalanceFactor(0), m_usDepth(0)
+    {
+    }
 
     // match: 0x0140E110
     Asura_TemplateTree_Node(const KEY xKey, const DATA xData)
@@ -440,6 +440,34 @@ DATA *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::AddNode(const KEY xKey, cons
 
 
 
+// match: 0x00FF3720
+template <class KEY, class DATA, class COMPARE_CLASS>
+DATA *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::AddNode(const KEY xKey)
+{
+    if (m_bTraversalInProgress) {
+
+        ASURA_ASSERT(false, "Cannot add a binary-tree node during a traversal.");
+        return NULL;
+    } else if (m_uIterationCount > 0) {
+
+
+        ASURA_ASSERT(false, "Cannot add a binary-tree node during iteration.");
+        return NULL;
+    } else {
+
+
+        Node *pxNewNode = new Node(xKey);
+        DATA *pxData = Insert(*pxNewNode);
+
+        if (pxData == NULL) {
+
+            delete pxNewNode;
+            return NULL;
+        } else {
+            return pxData;
+        }
+    }
+}
 
 
 
@@ -447,52 +475,24 @@ DATA *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::AddNode(const KEY xKey, cons
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class KEY, class DATA, class COMPARE_CLASS>
+DATA *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::AddOrFindNode(const KEY xKey, bool *pbDidExist, const bool bSearchParentTree)
+{
+    DATA *pxExistingData = GetData(xKey, bSearchParentTree);
+    const bool bDidExist = (pxExistingData != NULL);
+    if (pbDidExist != NULL)
+    {
+        *pbDidExist = bDidExist;
+    }
+    if (bDidExist)
+    {
+        return pxExistingData;
+    }
+    else
+    {
+        return AddNode(xKey);
+    }
+}
 
 
 
@@ -593,44 +593,44 @@ bool Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::DeleteNode(const KEY xKey)
 
 
 
+// match: 0x00FF3930
+template <class KEY, class DATA, class COMPARE_CLASS>
+int Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::GetNumberOfNodes() const { return m_iNumberOfNodes; }
+
+// match: 0x00FF40A0
+template <class KEY, class DATA, class COMPARE_CLASS>
+KEY *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::MakeKeyList() const
+{
+    if (m_pxFirstRoot == NULL) {
+
+        return NULL;
+    } else {
 
 
 
 
+        KEY *axKeyIDs = new KEY[m_iNumberOfNodes];
 
 
+        MakeKeyListRecursive(m_pxFirstRoot, axKeyIDs);
+        return axKeyIDs;
+    }
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00FF46F0
+template <class KEY, class DATA, class COMPARE_CLASS>
+KEY *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::MakeKeyListRecursive(Node *pxNode, KEY *pxKeyList) const
+{
+    if (pxNode->m_pxLower != NULL) {
+        pxKeyList = MakeKeyListRecursive(pxNode->m_pxLower, pxKeyList);
+    }
+    if (pxNode->m_pxHigher != NULL) {
+        pxKeyList = MakeKeyListRecursive(pxNode->m_pxHigher, pxKeyList);
+    }
+    *pxKeyList = pxNode->m_xKey;
+    ++pxKeyList;
+    return pxKeyList;
+}
 
 
 

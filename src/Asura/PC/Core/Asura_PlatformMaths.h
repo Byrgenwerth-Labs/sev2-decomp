@@ -68,64 +68,64 @@ static inline float Abs(float f)
 {
     return fabsf(f);
 }
+// match: 0x012F57D0
+static inline int Abs(int a)
+{
+    if (a < 0) {
 
+        return -a;
 
+    } else {
 
+        return a;
+    }
+}
+// match: 0x012F6AF0
+static inline float Sign(float a)
+{
+    if (a > 0.0f) {
 
+        return 1.0f;
 
+    } else if (a < 0.0f) {
 
+        return -1.0f;
 
+    } else {
 
+        return 0.0f;
+    }
+}
+// match: 0x012F6B60
+static inline int Sign(int a)
+{
+    if (a > 0) {
 
+        return 1;
 
+    } else if (a < 0) {
 
+        return -1;
 
+    } else {
 
+        return 0;
+    }
+}
+// match: 0x01302A70
+static inline unsigned int GetFloorLog2(unsigned int uValue)
+{
+    unsigned int uLog2 = 0;
+    unsigned int uNext = 2;
 
+    while (uNext <= uValue)
+    {
+        uNext <<= 1;
+        ++uLog2;
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return uLog2;
+}
 // match: 0x00BE1660
 static inline unsigned int GetCeilLog2(unsigned int uValue)
 {
@@ -140,48 +140,48 @@ static inline unsigned int GetCeilLog2(unsigned int uValue)
 
     return uLog2;
 }
+// match: 0x01302E70
+static inline unsigned int GetFloorPow2(unsigned int uValueOld)
+{
+    if (uValueOld <= 1) {
 
+        return uValueOld;
+    }
 
+    unsigned int uNShift = 0;
+    unsigned int uValue = uValueOld;
 
+    for (; uValue; uValue >>= 1, ++uNShift) {}
 
+    unsigned int uValueNew = 1u << (uNShift - 1);
+    if (uValueOld < uValueNew) {
 
+        uValueNew >>= 1;
+    }
 
+    return uValueNew;
+}
+// match: 0x01303110
+static inline unsigned int GetCeilPow2(unsigned int uValueOld)
+{
+    if (uValueOld <= 1) {
 
+        return uValueOld;
+    }
 
+    unsigned int uNShift = 0;
+    unsigned int uValue = uValueOld;
 
+    for (; uValue; uValue >>= 1, ++uNShift) {}
 
+    unsigned int uValueNew = 1u << (uNShift - 1);
+    if (uValueNew < uValueOld) {
 
+        uValueNew <<= 1;
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return uValueNew;
+}
 
 
 // match: 0x0115CD60
@@ -280,11 +280,11 @@ static inline int FloatToInt(float f)
 
 
 
-
-
-
-
-
+// match: 0x01244390
+static inline int FloatToInt_Near(float f)
+{
+    return _mm_cvtss_si32(_mm_load_ss(&f));
+}
 
 // match: 0x011E5410
 static inline int FloatToInt_Chop(float f)
@@ -292,10 +292,10 @@ static inline int FloatToInt_Chop(float f)
     return _mm_cvttss_si32(_mm_load_ss(&f));
 }
 
-static inline int FloatToInt_Near(float f)
-{
-    return _mm_cvtss_si32(_mm_load_ss(&f));
-}
+
+
+
+
 
 
 
@@ -329,21 +329,43 @@ static inline float Round(float f)
     return Floor(f + 0.5f);
 }
 
-
-
-
+// match: 0x013014B0
+static inline float FloatMod(float fX, float fY)
+{
+    ASURA_ASSERT(Asura_Maths::Abs(fY) > 1.0e-30f, "tiny or zero (invalid) argument to fmodf");
+    return fmodf(fX, fY);
+}
 
 // match: 0x00CFF1A0
 static inline float AngleToRange(float fAngle, float fMin, float fMax)
 {
+
     const float fRange = fMax - fMin;
+
     const float fReturnAngle = fmodf(fAngle, fRange);
+
     if (fReturnAngle < fMin) { return fReturnAngle + fRange; }
+
     if (fReturnAngle >= fMax) { return fReturnAngle - fRange; }
+
     return fReturnAngle;
 }
 // match: 0x00CFF120
 static inline float RadiansToZeroCentredRange(float fRadians) { return AngleToRange(fRadians, -Pi, Pi); }
+
+}
+
+namespace Asura_Maths {
+// match: 0x01307950
+static inline float RadiansToZeroMinimumRange(float fRadians)
+{
+    return AngleToRange(fRadians, 0.0f, Pi * 2.0f);
+}
+// match: 0x01301C80
+static inline bool IsNaN(const float fNum)
+{
+    return fNum != fNum;
+}
 }
 
 
@@ -394,47 +416,25 @@ static inline float RadiansToZeroCentredRange(float fRadians) { return AngleToRa
 
 
 
+// match: 0x01315C40
+inline Asura_Matrix_3x3 Asura_Matrix_3x3::operator*(const float s) const
+{
+    Asura_Matrix_3x3 result;
 
+    result.e11 = e11 * s;
+    result.e21 = e21 * s;
+    result.e31 = e31 * s;
 
+    result.e12 = e12 * s;
+    result.e22 = e22 * s;
+    result.e32 = e32 * s;
 
+    result.e13 = e13 * s;
+    result.e23 = e23 * s;
+    result.e33 = e33 * s;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return result;
+}
 
 // match: 0x00CA2250
 inline Asura_Vector_2::Asura_Vector_2(const Asura_Vector_2 &v)
@@ -462,6 +462,16 @@ inline Asura_Vector_2::Asura_Vector_2(const Asura_Vector_2 &v)
 
 
 
+// match: 0x00D5C520
+inline Asura_Vector_2 Asura_Vector_2::operator+(const Asura_Vector_2 &v) const
+{
+    return Asura_Vector_2(x + v.x, y + v.y);
+}
+// match: 0x00D57F00
+inline void Asura_Vector_2::operator+=(const Asura_Vector_2 &v) {
+    x += v.x;
+    y += v.y;
+}
 
 
 
@@ -476,12 +486,30 @@ inline Asura_Vector_2::Asura_Vector_2(const Asura_Vector_2 &v)
 
 
 
+// match: 0x00F8AFE0
+inline void Asura_Vector_2::operator-=(const Asura_Vector_2 &xOther)
+{
+    x -= xOther.x;
+    y -= xOther.y;
+}
 
+// match: 0x01308900
+inline void Asura_Vector_2::operator/=(float f)
+{
+    float fInv = 1.0f / f;
+    x *= fInv;
+    y *= fInv;
+}
 
 
 
 
 
+// match: 0x00F8B050
+inline float Asura_Vector_2::operator*(const Asura_Vector_2 &xOther) const
+{
+    return (x * xOther.x) + (y * xOther.y);
+}
 
 
 
@@ -545,38 +573,11 @@ inline Asura_Vector_2::Asura_Vector_2(const Asura_Vector_2 &v)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00F8B0B0
+inline float Asura_Vector_2::MagnitudeSquared() const
+{
+    return (x * x) + (y * y);
+}
 
 
 
@@ -770,20 +771,20 @@ inline float Asura_Vector_3::Magnitude() const
 {
     return Asura_Maths::Sqrt(x * x + y * y + z * z);
 }
+// match: 0x00B3D210
+inline float Asura_Vector_3::Normalise()
+{
+    const float m = Magnitude();
 
+    if (m == 0.0f) { return m; }
 
+    const float rm = 1.0f / m;
+    x *= rm;
+    y *= rm;
+    z *= rm;
 
-
-
-
-
-
-
-
-
-
-
-
+    return m;
+}
 // match: 0x00B3D670
 inline void Asura_Vector_3::Zero()
 {
@@ -804,13 +805,13 @@ inline Asura_Euler_3::Asura_Euler_3(float x0, float y0, float z0)
 
 
 
-
-
-
-
-
-
-
+// match: 0x01319B30
+inline void Asura_Euler_3::operator-=(const Asura_Euler_3 &xEuler)
+{
+    x -= xEuler.x;
+    y -= xEuler.y;
+    z -= xEuler.z;
+}
 
 
 
@@ -843,9 +844,24 @@ inline Asura_Euler_3 Asura_Euler_3::operator-(const Asura_Euler_3 &xEuler) const
 // match: 0x00CFF3B0
 inline Asura_Euler_3 Asura_Euler_3::operator*(float f) const { return Asura_Euler_3(x * f, y * f, z * f); }
 
+// match: 0x01319BC0
+inline Asura_Euler_3 Asura_Euler_3::operator/(float f) const
+{
+    float fInv = 1.0f / f;
+    return Asura_Euler_3(x * fInv, y * fInv, z * fInv);
+}
+// match: 0x00C0EEE0
+inline void Asura_Euler_3::ToMatrix(Asura_Matrix_3x3 &m) const
+{
+    float s1, c1;
+    float s2, c2;
+    float s3, c3;
 
 
 
+    Asura_Maths::SinCos(x, s1, c1);
+    Asura_Maths::SinCos(y, s2, c2);
+    Asura_Maths::SinCos(z, s3, c3);
 
 
 
@@ -855,13 +871,33 @@ inline Asura_Euler_3 Asura_Euler_3::operator*(float f) const { return Asura_Eule
 
 
 
+    m.e11 = c2 * c3 + s1 * s2 * s3;
+    m.e12 = -c2 * s3 + s1 * s2 * c3;
+    m.e13 = c1 * s2;
 
+    m.e21 = c1 * s3;
+    m.e22 = c1 * c3;
+    m.e23 = -s1;
 
+    m.e31 = -s2 * c3 + s1 * c2 * s3;
+    m.e32 = s2 * s3 + s1 * c2 * c3;
+    m.e33 = c1 * c2;
+}
+// match: 0x00C0F560
+// stop: SHARED REFERENT module-local helper copy (tool gap)
+inline void Asura_Euler_3::FromMatrix(const Asura_Matrix_3x3 &m) {
+    float sx = -m.e23;
 
+    if (sx < 1.0f) {
 
+        if (sx > -1.0f) {
 
 
+            x = Asura_Maths::ArcSine(sx);
+            y = Asura_Maths::ArcTangent(m.e13, m.e33);
+            z = Asura_Maths::ArcTangent(m.e21, m.e22);
 
+        } else {
 
 
 
@@ -870,7 +906,12 @@ inline Asura_Euler_3 Asura_Euler_3::operator*(float f) const { return Asura_Eule
 
 
 
+            x = -Pi * 0.5f;
+            y = Asura_Maths::ArcTangent(-m.e31, m.e11);
+            z = 0.0f;
+        }
 
+    } else {
 
 
 
@@ -879,6 +920,16 @@ inline Asura_Euler_3 Asura_Euler_3::operator*(float f) const { return Asura_Eule
 
 
 
+        x = Pi * 0.5f;
+        y = Asura_Maths::ArcTangent(m.e12, m.e32);
+        z = 0.0f;
+    }
+}
+// match: 0x00C0F990
+inline void Asura_Euler_3::Zero()
+{
+    x = y = z = 0.0f;
+}
 
 
 
@@ -911,62 +962,11 @@ inline Asura_Euler_3 Asura_Euler_3::operator*(float f) const { return Asura_Eule
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x0131BAA0
+inline Asura_Quat Asura_Quat::operator-() const
+{
+    return Asura_Quat(-x, -y, -z, -w);
+}
 
 
 
@@ -1023,6 +1023,7 @@ inline Asura_Euler_3 Asura_Euler_3::operator*(float f) const { return Asura_Eule
 
 
 // match: 0x00BD9420
+// stop: SHARED REFERENT module-local helper copy (tool gap)
 inline void Asura_Quat::ToEuler(Asura_Euler_3 &xEuler) const
 {
 
@@ -1083,70 +1084,70 @@ inline void Asura_Quat::FromEuler(const Asura_Euler_3 &e)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00B439A0
+inline void Asura_Quat::FromMatrix(const Asura_Matrix_3x3 &m)
+{
+    const int X = 0;
+    const int Y = 1;
+    const int Z = 2;
+    const int W = 3;
+
+
+
+    const int nxt[3] = { Y, Z,
+                         X };
+
+    float trace;
+    float s;
+    trace = m[X][X] + m[Y][Y] + m[Z][Z];
+
+    if (trace > 0.0f) {
+
+        s = Asura_Maths::Sqrt(trace + 1.0f);
+        w = s * 0.5f;
+        s = 0.5f / s;
+
+        x = (m[Z][Y] - m[Y][Z]) * s;
+        y = (m[X][Z] - m[Z][X]) * s;
+        z = (m[Y][X] - m[X][Y]) * s;
+
+    } else {
+
+        int i, j, k;
+        float q[4];
+
+        i = X;
+        if (m[Y][Y] > m[X][X]) { i = Y; }
+        if (m[Z][Z] > m[i][i]) { i = Z; }
+        j = nxt[i];
+        k = nxt[j];
+
+        s = Asura_Maths::Sqrt(m[i][i] - (m[j][j] + m[k][k]) + 1.0f);
+
+        q[i] = s * 0.5f;
+        s = 0.5f / s;
+        q[W] = (m[k][j] - m[j][k]) * s;
+        q[j] = (m[j][i] + m[i][j]) * s;
+        q[k] = (m[k][i] + m[i][k]) * s;
+
+        x = q[X];
+        y = q[Y];
+        z = q[Z];
+        w = q[W];
+    }
+
+}
+
+// match: 0x00C11260
+inline void Asura_Quat::FromRotation(float angle, const Asura_Vector_3 &axis)
+{
+    angle *= 0.5f;
+    float s = Asura_Maths::Sine(angle);
+    x = axis.x * s;
+    y = axis.y * s;
+    z = axis.z * s;
+    w = Asura_Maths::Cosine(angle);
+}
 
 
 
@@ -1199,219 +1200,219 @@ inline void Asura_Quat::Normalise()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x00FCE420
-// stop: SHARED REFERENT module-local helper copy (tool gap)
-inline void Asura_Bounding_Rectangle::Reset()
+// match: 0x00BAAC70
+inline void Asura_Quat::Slerp(const Asura_Quat &input1, const Asura_Quat &input2, float l)
 {
+    float sclp;
+    float sclq;
+    float cosom;
+    float omega;
+    float sinom;
+    bool bNegateInput2;
+    cosom = input1.Dot(input2);
 
-    MinX = LargeFloat;
-    MinY = LargeFloat;
+    if (cosom > 0.0f) {
 
-    MaxX = -LargeFloat;
-    MaxY = -LargeFloat;
+        bNegateInput2 = false;
+
+
+    } else {
+
+        bNegateInput2 = true;
+        cosom = -cosom;
+    }
+
+    if (cosom < 0.999450684f) {
+
+        omega = Asura_Maths::ArcCosine(cosom);
+        sinom = Asura_Maths::Sine(omega);
+
+        sclp = Asura_Maths::Sine((1.0f - l) * omega) / sinom;
+        sclq = Asura_Maths::Sine(l * omega) / sinom;
+
+
+    } else {
+
+        sclp = 1.0f - l;
+        sclq = l;
+    }
+
+    if (bNegateInput2) { sclq = -sclq; }
+
+    *this = input1 * sclp + input2 * sclq;
+    Normalise();
+
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00C32D10
+inline void Asura_Comp_Quat::ToQuat(Asura_Quat &xQuat) const
+{
+    float yaw = ((m_uBits & 0x1ff00000) >> 20) * 0.00613592332f;
+    if (yaw > 1.5708f) { yaw = 1.5708f; }
+    float pitch = ((m_uBits & 0x000ff800) >> 11) * 0.00613592332f;
+    if (pitch > 1.5708f) { pitch = 1.5708f; }
+    xQuat.w = (m_uBits & 0x7ff) * (1.0f / 1024.0f);
+    if (xQuat.w >= 1.0f) {
+
+        xQuat.x = 0.0f;
+        xQuat.y = 0.0f;
+        xQuat.z = 0.0f;
+        xQuat.w = 1.0f;
+    }
+    else {
+
+        float fCosPitch = Asura_Maths::Cosine(pitch);
+        xQuat.x = Asura_Maths::Sine(yaw) * fCosPitch;
+        xQuat.y = Asura_Maths::Sine(pitch);
+        xQuat.z = Asura_Maths::Cosine(yaw) * fCosPitch;
+        if (m_uBits & 0x80000000) { xQuat.x = -xQuat.x; }
+        if (m_uBits & 0x40000000) { xQuat.y = -xQuat.y; }
+        if (m_uBits & 0x20000000) { xQuat.z = -xQuat.z; }
+        float length = Asura_Maths::Sqrt(1.0f - xQuat.w * xQuat.w);
+        xQuat.x *= length;
+        xQuat.y *= length;
+        xQuat.z *= length;
+    }
+}
+
+
+// match: 0x01243EE0
+inline void Asura_Comp_Quat::FromQuat(const Asura_Quat &xQuat)
+{
+    Asura_Vector_3 v;
+    v.x = xQuat.x;
+    v.y = xQuat.y;
+    v.z = xQuat.z;
+    v.Normalise();
+
+    if (xQuat.w > 0.0f) {
+
+        m_uBits = (xQuat.x > 0.0f ? 0 : 1) << 31;
+        m_uBits |= (xQuat.y > 0.0f ? 0 : 1) << 30;
+        m_uBits |= (xQuat.z > 0.0f ? 0 : 1) << 29;
+
+    } else {
+
+        m_uBits = (xQuat.x < 0.0f ? 0 : 1) << 31;
+        m_uBits |= (xQuat.y < 0.0f ? 0 : 1) << 30;
+        m_uBits |= (xQuat.z < 0.0f ? 0 : 1) << 29;
+    }
+
+    unsigned int yaw = Asura_Maths::FloatToInt_Near(Asura_Maths::ArcTangent(Asura_Maths::Abs(v.x), Asura_Maths::Abs(v.z)) * (512.0f / 3.14159265f));
+    m_uBits |= (yaw << 20) & 0x1FF00000;
+
+    unsigned int pitch = Asura_Maths::FloatToInt_Near(Asura_Maths::ArcSine(Asura_Maths::Abs(v.y)) * (512.0f / 3.14159265f));
+    m_uBits |= (pitch << 11) & 0x000FF800;
+
+    unsigned int w = Asura_Maths::FloatToInt_Near(Asura_Maths::Abs(xQuat.w) * 1024.0f);
+    m_uBits |= w & 0x7FF;
+}
+
+
+
+
+const float fSQRT_2 = 1.41421356f;
+const float fONE_OVER_SQRT_2 = 1.0f / fSQRT_2;
+// match: 0x00B40060
+// stop: SHARED REFERENT module-local helper copy (tool gap)
+inline void Asura_Comp_Quat_Fast::ToQuat(Asura_Quat &xQuat) const {
+
+    const unsigned int uOffset = m_uBits & 3;
+
+    const float fValue0 = ((m_uBits & 0xffc00000) >> 22) * ((fONE_OVER_SQRT_2 * 2.0f) / 1022.0f) - fONE_OVER_SQRT_2;
+    const float fValue1 = ((m_uBits & 0x003ff000) >> 12) * ((fONE_OVER_SQRT_2 * 2.0f) / 1022.0f) - fONE_OVER_SQRT_2;
+    const float fValue2 = ((m_uBits & 0x00000ffc) >> 2) * ((fONE_OVER_SQRT_2 * 2.0f) / 1022.0f) - fONE_OVER_SQRT_2;
+
+    const float fValue3Squared = 1.0f - fValue0 * fValue0 - fValue1 * fValue1 - fValue2 * fValue2;
+    const float fValue3 = fValue3Squared > 0.0f ? Asura_Maths::Sqrt(fValue3Squared) : 0.0f;
+
+    float *const pfArray = &xQuat.x;
+    pfArray[uOffset & 3] = fValue0;
+    pfArray[(uOffset + 1) & 3] = fValue1;
+    pfArray[(uOffset + 2) & 3] = fValue2;
+    pfArray[(uOffset + 3) & 3] = fValue3;
+}
+// match: 0x00BBCED0
+// stop: SHARED REFERENT module-local helper copy (tool gap)
+inline void Asura_Comp_Quat_Fast::FromQuat(const Asura_Quat &xQuat) {
+
+    const float fEpsilon = 0.01f;
+    const float fMagnitude = xQuat.MagnitudeSquared();
+    ASURA_ASSERT((1.f - fEpsilon) < fMagnitude && fMagnitude < (1.f + fEpsilon), "Quat must be normalised");
+
+
+    Asura_Quat xAbsQuat(Asura_Maths::Abs(xQuat.x), Asura_Maths::Abs(xQuat.y), Asura_Maths::Abs(xQuat.z), Asura_Maths::Abs(xQuat.w));
+    const float fLargestValue = Asura_Maths::Max(Asura_Maths::Max(xAbsQuat.x, xAbsQuat.y), Asura_Maths::Max(xAbsQuat.z, xAbsQuat.w));
+    if (fLargestValue == xAbsQuat.x) { m_uBits = 1; }
+    else if (fLargestValue == xAbsQuat.y) { m_uBits = 2; }
+    else if (fLargestValue == xAbsQuat.z) { m_uBits = 3; }
+    else if (fLargestValue == xAbsQuat.w) { m_uBits = 0; }
+
+    float fValue0, fValue1, fValue2, fValue3;
+    const float *pfArray = &xQuat.x;
+    fValue0 = pfArray[m_uBits & 3];
+    fValue1 = pfArray[(m_uBits + 1) & 3];
+    fValue2 = pfArray[(m_uBits + 2) & 3];
+    fValue3 = pfArray[(m_uBits + 3) & 3];
+
+    if (fValue3 < 0.0f) {
+
+        fValue0 = -fValue0;
+        fValue1 = -fValue1;
+        fValue2 = -fValue2;
+    }
+
+
+
+
+    m_uBits |= Asura_Maths::FloatToInt_Near((fONE_OVER_SQRT_2 + fValue0) * (fSQRT_2 * 1022.0f / 2.0f)) << 22;
+    m_uBits |= Asura_Maths::FloatToInt_Near((fONE_OVER_SQRT_2 + fValue1) * (fSQRT_2 * 1022.0f / 2.0f)) << 12;
+    m_uBits |= Asura_Maths::FloatToInt_Near((fONE_OVER_SQRT_2 + fValue2) * (fSQRT_2 * 1022.0f / 2.0f)) << 2;
+}
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1548,18 +1549,18 @@ inline Asura_Vector_3 Asura_Bounding_Box::CalculateCentre() const
 
 
 
+// match: 0x01326B40
+inline bool Asura_Bounding_Box::Intersects(const Asura_Bounding_Box &b, const Asura_Vector_3 &offset) const
+{
+    if (MaxX >= b.MinX + offset.x && b.MaxX + offset.x >= MinX &&
+        MaxY >= b.MinY + offset.y && b.MaxY + offset.y >= MinY &&
+        MaxZ >= b.MinZ + offset.z && b.MaxZ + offset.z >= MinZ) {
 
-
-
-
-
-
-
-
-
-
-
-
+        return true;
+    } else {
+        return false;
+    }
+}
 
 
 
@@ -1580,4 +1581,108 @@ inline bool Asura_Bounding_Box::Contains(const Asura_Vector_3 &point) const
     }
     return false;
 
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01322310
+inline Asura_Complex &Asura_Complex::operator*=(const Asura_Complex &xOther)
+{
+
+    float fAC = m_fR * xOther.m_fR;
+    float fAD = m_fR * xOther.m_fI;
+    float fBC = m_fI * xOther.m_fR;
+    float fBD = m_fI * xOther.m_fI;
+    m_fR = fAC - fBD;
+    m_fI = fAD + fBC;
+    return *this;
+}
+// match: 0x01321970
+inline Asura_Complex &Asura_Complex::operator+=(const Asura_Complex &xOther)
+{
+    m_fR += xOther.m_fR;
+    m_fI += xOther.m_fI;
+    return *this;
+}
+// match: 0x01321E20
+inline Asura_Complex &Asura_Complex::operator-=(const Asura_Complex &xOther)
+{
+    m_fR -= xOther.m_fR;
+    m_fI -= xOther.m_fI;
+    return *this;
+}
+// match: 0x01322090
+inline Asura_Complex Asura_Complex::operator*(const Asura_Complex &xOther) const
+{
+    return Asura_Complex(m_fR * xOther.m_fR - m_fI * xOther.m_fI, m_fR * xOther.m_fI + m_fI * xOther.m_fR);
+}
+// match: 0x01321720
+inline Asura_Complex Asura_Complex::operator+(const Asura_Complex &xOther) const
+{
+    return Asura_Complex(m_fR + xOther.m_fR, m_fI + xOther.m_fI);
+}
+// match: 0x01321BE0
+inline Asura_Complex Asura_Complex::operator-(const Asura_Complex &xOther) const
+{
+    return Asura_Complex(m_fR - xOther.m_fR, m_fI - xOther.m_fI);
 }

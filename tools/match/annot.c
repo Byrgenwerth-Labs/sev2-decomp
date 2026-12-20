@@ -337,13 +337,20 @@ bool annot_scan(const char *path, AnnotList *out, StrList *errors) {
             vec_push(errors, xprintf("%s:%zu: `// %s` takes one address (0x%%08X)", path, i + 1, kw));
             continue;
         }
-        Annot a = {xstrdup(path), (u32)(i + 1), va, (AnnotKind)kind, false, false, NULL, NULL, 0, 0, false, false};
+        Annot a = {xstrdup(path), (u32)(i + 1), va, (AnnotKind)kind, false, false, false, 0,
+                   NULL,          NULL,         0,  0,               false, false};
         size_t j = i + 1;
         for (; j < lines.len; j++) {
             char *s = skip_space(lines.data[j]);
             if (!*s) continue;
             if (!str_prefix(s, "//") || annot_kind(s) >= 0) break;
-            if (str_prefix(s, "// stop:")) a.stop = true;
+            if (str_prefix(s, "// stop:")) {
+                a.stop = true;
+                if (str_prefix(s, TEMP_STOP_PREFIX)) {
+                    a.temp_stop = true;
+                    a.stop_line = (u32)(j + 1);
+                }
+            }
             if (str_prefix(s, "// pending:")) a.pending = true;
         }
         StrBuf def = {0};
@@ -732,7 +739,9 @@ u32 annot_check(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList
             FuncResult *fr = &r->funcs[k];
             if (!fr->pdb || fr->va != a->va) continue;
             fr->claimed = claimed;
-            if (claimed && fr->status != ST_MATCH) {
+            /* Follow the linker: when the module owning the kept copy is a unit under src\, its copy decides, so a
+             * non-owning unit's SHARED copy is reported without failing the claim. */
+            if (claimed && fr->status != ST_MATCH && !(fr->shared && unit_exists_for_module(c, fr->owner))) {
                 fr->claim_failed = true;
                 failed++;
             }

@@ -1,5 +1,7 @@
 #pragma once
 
+#define ASURA_GUID_UNREGISTERED 999
+
 struct Asura_Guid_Wrapper {
     unsigned int m_uGuid;
 

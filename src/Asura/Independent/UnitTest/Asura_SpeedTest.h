@@ -252,3 +252,118 @@ public:
     virtual const void *GetMarker() const;
 };
 extern MatrixVector4SpeedTestDummy MatrixVector4SpeedTestDummyInstance;
+
+class speedTestInitialiserTrig {
+public:
+    speedTestInitialiserTrig();
+};
+extern speedTestInitialiserTrig speedTestInitialiserTrigInstance;
+
+// vtable: 0x019A5014
+class TrigSinSpeedTest : public Asura_SpeedTest_Test {
+public:
+    TrigSinSpeedTest();
+    virtual void Run();
+    virtual const void *GetMarker() const;
+};
+extern TrigSinSpeedTest TrigSinSpeedTestInstance;
+
+// vtable: 0x019A5034
+class TrigCosSpeedTest : public Asura_SpeedTest_Test {
+public:
+    TrigCosSpeedTest();
+    virtual void Run();
+    virtual const void *GetMarker() const;
+};
+extern TrigCosSpeedTest TrigCosSpeedTestInstance;
+
+// vtable: 0x019A5054
+class TrigTanSpeedTest : public Asura_SpeedTest_Test {
+public:
+    TrigTanSpeedTest();
+    virtual void Run();
+    virtual const void *GetMarker() const;
+};
+extern TrigTanSpeedTest TrigTanSpeedTestInstance;
+
+// vtable: 0x019A5074
+class TrigArcSinSpeedTest : public Asura_SpeedTest_Test {
+public:
+    TrigArcSinSpeedTest();
+    virtual void Run();
+    virtual const void *GetMarker() const;
+};
+extern TrigArcSinSpeedTest TrigArcSinSpeedTestInstance;
+
+// vtable: 0x019A5098
+class TrigArcCosSpeedTest : public Asura_SpeedTest_Test {
+public:
+    TrigArcCosSpeedTest();
+    virtual void Run();
+    virtual const void *GetMarker() const;
+};
+extern TrigArcCosSpeedTest TrigArcCosSpeedTestInstance;
+
+// vtable: 0x019A50BC
+class TrigArcTanSpeedTest : public Asura_SpeedTest_Test {
+public:
+    TrigArcTanSpeedTest();
+    virtual void Run();
+    virtual const void *GetMarker() const;
+};
+extern TrigArcTanSpeedTest TrigArcTanSpeedTestInstance;
+
+// vtable: 0x019A50E0
+class TrigSinCosSpeedTest : public Asura_SpeedTest_Test {
+public:
+    TrigSinCosSpeedTest();
+    virtual void Run();
+    virtual const void *GetMarker() const;
+};
+extern TrigSinCosSpeedTest TrigSinCosSpeedTestInstance;
+
+// vtable: 0x019A5104
+class TrigSinCos2SpeedTest : public Asura_SpeedTest_Test {
+public:
+    TrigSinCos2SpeedTest();
+    virtual void Run();
+    virtual const void *GetMarker() const;
+};
+extern TrigSinCos2SpeedTest TrigSinCos2SpeedTestInstance;
+
+// vtable: 0x019A5128
+class TrigSqrtSpeedTest : public Asura_SpeedTest_Test {
+public:
+    TrigSqrtSpeedTest();
+    virtual void Run();
+    virtual const void *GetMarker() const;
+};
+extern TrigSqrtSpeedTest TrigSqrtSpeedTestInstance;
+
+// vtable: 0x019A514C
+class TrigInvSqrtSpeedTest : public Asura_SpeedTest_Test {
+public:
+    TrigInvSqrtSpeedTest();
+    virtual void Run();
+    virtual const void *GetMarker() const;
+};
+extern TrigInvSqrtSpeedTest TrigInvSqrtSpeedTestInstance;
+
+// vtable: 0x019A5170
+class TrigAbsSpeedTest : public Asura_SpeedTest_Test {
+public:
+    TrigAbsSpeedTest();
+    virtual void Run();
+    virtual const void *GetMarker() const;
+};
+extern TrigAbsSpeedTest TrigAbsSpeedTestInstance;
+
+// vtable: 0x019A5190
+class TrigSpeedTestDummy : public Asura_SpeedTest_Test {
+public:
+    TrigSpeedTestDummy();
+    virtual void Run();
+    virtual bool IsDummy() const;
+    virtual const void *GetMarker() const;
+};
+extern TrigSpeedTestDummy TrigSpeedTestDummyInstance;

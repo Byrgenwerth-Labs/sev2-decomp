@@ -7,7 +7,6 @@
 class Asura_Attractor_Compiled : public Asura_Attractor_Data {
 public:
     const Asura_Attractor_Node_Data *GetNode(const int) const;
-    Asura_Attractor_Node_Data *GetNode(const int);
     void SetLinks(unsigned int, unsigned int *);
     bool Contains(const Asura_Vector_3 &, float, float) const;
     void GetRelativePosition(const Asura_Vector_3 &, float, float *, Asura_Vector_3 *, float *, Asura_Vector_3 *, bool) const;
@@ -16,9 +15,30 @@ public:
     bool LOSTest(const Asura_Vector_3 &, const Asura_Vector_3 &, float) const;
     bool CouldIntersect(const Asura_Bounding_Box &) const;
     void SetNormal(const Asura_Vector_3 &);
-    virtual void GetNormal(Asura_Vector_3 &) const;
+    virtual void GetNormal(Asura_Vector_3 &xNormal) const;
 
 private:
+    friend class Asura_Chunk_Attractors;
     Asura_Attractor_Node_Data m_axNodes[2];
     Asura_Vector_3 m_xNormal;
+
+
+
+
+
+
+
+
+
+
+
+public:
+    // match: 0x00C15950
+    Asura_Attractor_Node_Data *GetNode(const int iIndex) { ASURA_ASSERT(( iIndex >= 0 ) && ( iIndex < 2 ), "GetNode index out of range 0-1"); return &m_axNodes[iIndex]; }
 };
+
+// match: 0x00C160C0
+inline void Asura_Attractor_Compiled::GetNormal(Asura_Vector_3 &xNormal) const
+{
+    xNormal = m_xNormal;
+}

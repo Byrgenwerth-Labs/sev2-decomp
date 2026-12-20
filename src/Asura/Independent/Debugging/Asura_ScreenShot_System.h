@@ -12,7 +12,58 @@ public:
     static void RenderHiResScreenshot(void (__cdecl *)(), bool);
     static void TakeNormalScreenShot();
     static void TakeNonFullScreenScreenShot(const Asura_IntVector_2, const Asura_IntVector_2, const bool);
-    static bool IsScreenShotPending();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0101D310
+    static bool IsScreenShotPending() { return s_bTakeScreenShot; }
     static bool IsTakingHiResScreenshot();
     static bool ShouldFreezeFrame();
     static void DrawBufferIsReady();

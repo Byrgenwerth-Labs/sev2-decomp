@@ -1,0 +1,136 @@
+#pragma once
+
+#include "Collections/Deprecated/Asura_TemplateTree.h"
+#include "Collections/Deprecated/Asura_LinkList.h"
+#include "Core/Resources/Asura_ResourceSetWithOverride.h"
+#include "FSFX/Asura_FSFX_Template.h"
+
+class Asura_Chunk_Stream;
+template <typename T> class Asura_LinkList_It;
+template <typename T> class Asura_LinkList_ConstIt;
+
+class Asura_FSFX_HandlerItem {
+public:
+    Asura_FSFX_HandlerItem();
+    Asura_FSFX_HandlerItem(unsigned int xTemplateHash, Asura_Chunk_Stream &xStream);
+private:
+    Asura_FSFX_HandlerItem(const Asura_FSFX_HandlerItem &);
+public:
+    void Reset();
+    void Update(const float);
+    void WriteToChunkStream(Asura_Chunk_Stream &) const;
+    void ReadFromChunkStream(Asura_Chunk_Stream &);
+    void SetTarget(const float fValue, const float fTime);
+    void SetTargetAttackSustainDecay(const float fSustainValue, const float fReleaseValue, const float fAttackDuration, const float fSustainDuration, const float fDecayDuration);
+    void SetValue(const float fValue);
+    float GetValue() const;
+    void SetViewport(const float, const float, const float, const float);
+    float GetX() const;
+    float GetY() const;
+    float GetWidth() const;
+    float GetHeight() const;
+private:
+    float m_fCurrentTime;
+    float m_fCurrentValue;
+    float m_fInitialValue;
+    float m_fSustainValue;
+    float m_fFinalValue;
+    float m_fAttackEndTime;
+    float m_fSustainEndTime;
+    float m_fDecayEndTime;
+    float m_fX;
+    float m_fY;
+    float m_fWidth;
+    float m_fHeight;
+    Asura_FSFX_HandlerItem &operator=(const Asura_FSFX_HandlerItem &);
+};
+
+class Asura_FSFX_Handler {
+    struct CompareTemplatesFunction {
+    };
+    typedef void (__cdecl *EnumerateTemplateCB)(void *, unsigned int, float, const Asura_FSFX_Template *);
+public:
+    Asura_FSFX_Handler(const unsigned int);
+    void Update();
+    void Render() const;
+    void ResetAllTemplates();
+    void ResetEnvironmentalTemplates(const Asura_FSFX_HandlerItem *);
+    void ResetNonEnvironmentalTemplates(const Asura_FSFX_HandlerItem *);
+    void ResetValue(const unsigned int);
+    void SetValue(const unsigned int, const float, const float);
+    void SetViewport(const unsigned int, const float, const float, const float, const float);
+    void SetAttackSustainDecayValues(const unsigned int, const float, const float, const float, const float, const float);
+    bool GetValue(const unsigned int, float &);
+    bool IsEnviromentalEffectActive(const unsigned int);
+    void EnumerateRenderedTemplates(void (__cdecl *)(void *, unsigned int, float, const Asura_FSFX_Template *), void *, unsigned int);
+    void WriteToChunkStream(Asura_Chunk_Stream &) const;
+    void ReadFromChunkStream(Asura_Chunk_Stream &);
+    unsigned int GetOwnerGuid() const;
+    void PrintDebugInfo() const;
+    typedef Asura_TemplateTree<unsigned int, Asura_FSFX_HandlerItem, CompareTemplatesFunction> TemplateContainer;
+    typedef Asura_TemplateTree_Iterator<unsigned int, Asura_FSFX_HandlerItem, CompareTemplatesFunction> TemplateIterator;
+    typedef Asura_TemplateTree_ConstIterator<unsigned int, Asura_FSFX_HandlerItem, CompareTemplatesFunction> TemplateConstIterator;
+private:
+    unsigned int m_xOwnerGuid;
+    Asura_TemplateTree<unsigned int, Asura_FSFX_HandlerItem, CompareTemplatesFunction> m_xTemplateContainer;
+    static int CompareTemplates(const unsigned int, const unsigned int);
+};
+
+class Asura_FSFX_System {
+public:
+    static void Initialise();
+    static void Reset();
+    static void Shutdown();
+    static void Update();
+    static void Render();
+    static bool AddTemplate(Asura_FSFX_Template *const);
+    static unsigned int GetNumTemplates();
+    static const Asura_FSFX_Template *FindTemplate(const unsigned int);
+    static void ClearAllHandlerTemplates();
+    static Asura_FSFX_Handler *AddHandler(const unsigned int);
+    static Asura_FSFX_Handler *FindHandler(const unsigned int);
+    static void RemoveHandler(Asura_FSFX_Handler *const);
+    static void EnumerateRenderedTemplates(void (__cdecl *)(void *, unsigned int, float, const Asura_FSFX_Template *), void *, unsigned int);
+    static void SetValueInDefaultHandler(const unsigned int, const float, const float);
+    static float GetFirstValueFromAllHandlers(const unsigned int);
+    static void SetViewport(const float fX, const float fY, const float fWidth, const float fHeight);
+    static void EnableOverrideMap(unsigned int uHash, bool bDisableAllPreviouslyEnabledMaps);
+    static void DisableOverrideMap(unsigned int);
+    static bool IsOverrideMapEnabled(unsigned int);
+    static void DisableAllOverrideMaps();
+    static Asura_ResourceSetOverrideMap<Asura_FSFX_Template> *AllocateOverrideMap(unsigned int);
+    static Asura_ResourceSetOverrideMap<Asura_FSFX_Template> *GetOverrideMapByHash(unsigned int);
+    static void FreeOverrideMap(unsigned int);
+    static void FreeAllOverrideMaps();
+    static unsigned int GetNumOverrideMaps();
+    static unsigned int GetNumEnabledOverrideMaps();
+    static unsigned int GetOverride(unsigned int);
+    // match: 0x00C2B120
+    static Asura_ResourceSetWithOverride<Asura_FSFX_Template, 6> &GetResourceSet() { return s_xTemplateContainer; }
+    static void SetViewportForFinalRender();
+    typedef Asura_ListElt<Asura_FSFX_Handler *> HandlerContainerElement;
+    typedef Asura_LinkList<Asura_FSFX_Handler *> HandlerContainer;
+    typedef Asura_LinkList_It<Asura_FSFX_Handler *> HandlerIterator;
+    typedef Asura_LinkList_ConstIt<Asura_FSFX_Handler *> HandlerConstIterator;
+    typedef Asura_ResourceSetWithOverride<Asura_FSFX_Template, 6> TemplateContainer;
+    typedef Asura_ResourceSetWithOverride_ResourceIterator<Asura_FSFX_Template, 10> TemplateIterator;
+    typedef Asura_ResourceSetWithOverride_ConstResourceIterator<Asura_FSFX_Template, 10> TemplateConstIterator;
+private:
+    static void Platform_Initialise();
+    static void Platform_Reset();
+    static void Platform_Shutdown();
+    static void Platform_BeginRender();
+    static void Platform_EndRender();
+    static void Platform_SetViewport(const float, const float, const float, const float);
+    static void PlatformProject_Initialise();
+    static void PlatformProject_Reset();
+    static void PlatformProject_Shutdown();
+    static Asura_ResourceSetWithOverride<Asura_FSFX_Template, 6> s_xTemplateContainer;
+    static Asura_LinkList<Asura_FSFX_Handler *> s_xHandlerContainer;
+    static Asura_FSFX_Handler *s_pxDefaultHandler;
+    static float m_fX;
+    static float m_fY;
+    static float m_fWidth;
+    static float m_fHeight;
+    static bool m_bPrintRenderedFSFX;
+};

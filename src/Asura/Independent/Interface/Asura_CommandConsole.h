@@ -136,90 +136,6 @@ private:
     static void ResetLineTimers();
 };
 
-class Asura_DebugVariableSystem {
-public:
-    enum KEYMAP {
-        KEYMAP_MOVERIGHT = 0,
-        KEYMAP_MOVELEFT = 1,
-        KEYMAP_MOVEUP = 2,
-        KEYMAP_MOVEDOWN = 3,
-        KEYMAP_INCREASEVALUE = 4,
-        KEYMAP_DECREASEVALUE = 5,
-        KEYMAP_INCREASEVALUEINCREMENT = 6,
-        KEYMAP_DECREASEVALUEINCREMENT = 7,
-        KEYMAP_CLOSE = 8,
-        KEYMAP_CURSOR_ACTION = 9,
-        KEYMAP_NUMMAPPINGS = 10
-    };
-
-    class DVS_Item;
-
-    static void EarlyInitialise();
-    static void LateInitialise();
-    static void Shutdown();
-    static Asura_ControlMap &GetControlMap();
-    static void Update();
-    static void UpdatePostRender();
-    static void SetOpen(const bool);
-    static bool IsOpen();
-    static bool ShouldCollapse();
-    static const wchar_t *GetSelectedPath();
-    static void GetIncrementValues(unsigned int &, float &);
-    static void SetCurrentItem(const DVS_Item &, unsigned int);
-    static void CursorPosOnIncreaseValue();
-    static void CursorPosOnDecreaseValue();
-    static void CursorPosOnIncreaseIncrement();
-    static void CursorPosOnDecreaseIncrement();
-    static void CursorPosOnScrollUp();
-    static void CursorPosOnScrollDown();
-    static unsigned int *GetDebugVarCategoryLevelScrollY();
-    static float &GetDebugVarScrollX();
-    static void OpenDisplayDVS();
-    static void CloseDisplayDVS();
-    static void DelVar(const wchar_t *);
-    static void DelCmd(const wchar_t *);
-    static DVS_Item *FindItem(const unsigned int);
-    static DVS_Item *FindItem(const wchar_t *);
-    static DVS_Item *RootItem();
-    static wchar_t *ConvertName(const wchar_t *);
-private:
-    static unsigned int s_auDebugVarCategoryLevelScrollY[];
-    static float s_fDebugVarScrollX;
-    static wchar_t s_wszSelectedPath[];
-    static bool s_bShowDVS;
-    static float s_fFloatIncrement;
-    static int s_iFloatMagnitude;
-    static unsigned int s_uIntIncrement;
-    static Asura_ControlMap s_xControlMap;
-    static float s_fRepeatDelayFirst;
-    static float s_fRepeatDelay;
-    static float s_fRepeatTimer;
-    static bool s_bCollapseDVS;
-    static KEYMAP s_eRepeatingKey;
-    static KEYMAP s_eCurrentKey;
-    static unsigned int s_uLastFrameKeys;
-    static bool s_bCursorIsOnIncreaseValue;
-    static bool s_bCursorIsOnDecreaseValue;
-    static bool s_bCursorIsOnIncreaseIncrement;
-    static bool s_bCursorIsOnDecreaseIncrement;
-    static bool s_bCursorIsOnScrollUp;
-    static bool s_bCursorIsOnScrollDown;
-    static void Platform_InitialiseDefaultControlMapping();
-    static bool Project_ShouldOpen();
-    static bool Project_ShouldClose();
-    static KEYMAP UpdateRepeatedKeys();
-    static void MoveRight();
-    static void MoveLeft();
-    static void MoveUp();
-    static void MoveDown();
-    static void IncreaseValue();
-    static void DecreaseValue();
-    static void IncreaseValueIncrement();
-    static void DecreaseValueIncrement();
-    static DVS_Item *s_pxRootDVSItem;
-    static Asura_TemplateHashTree<DVS_Item *> s_xItemTree;
-};
-
 template <typename T>
 class Asura_CommandConsole_HelperObject {
 public:
@@ -239,6 +155,20 @@ class Asura_CommandConsole_RemoveType : public Asura_CommandConsole_HelperObject
 public:
     Asura_CommandConsole_RemoveType(Asura_CommandConsole::REMOVE);
     virtual ~Asura_CommandConsole_RemoveType();
+};
+
+class Asura_CommandConsole_Restrictions : public Asura_CommandConsole_HelperObject<unsigned int> {
+    typedef Asura_CommandConsole_HelperObject<unsigned int> PARENT;
+public:
+    Asura_CommandConsole_Restrictions(unsigned int);
+    virtual ~Asura_CommandConsole_Restrictions();
+    static bool IsAllowedInConsole(unsigned int);
+    static bool IsAllowed(unsigned int, unsigned int);
+    static bool IsAllowedInDVS(unsigned int);
+    static void SetAllowDVSInConsole(bool);
+    static bool GetAllowDVSInConsole();
+    static void SetAllowGUIMenuInDVS(bool);
+    static bool GetAllowGUIMenuInDVS();
 };
 
 class Asura_CommandConsole_VarRepository {
@@ -334,3 +264,670 @@ private:
     static Asura_TemplateHashTree<Var *> s_xVarTree;
     static unsigned int s_uVersionCount;
 };
+
+class Asura_CommandConsole_CmdList {
+public:
+    class Node : public Asura_CommandConsole::CmdBase {
+    public:
+        virtual ~Node();
+        virtual bool IsValid() const = 0;
+        virtual bool Execute(const wchar_t *, bool) const = 0;
+        virtual bool IsAvailableFromDVS() const;
+        virtual void AddDVSText(wchar_t *, const unsigned int) const;
+        virtual void AddInterogateText(wchar_t *, const unsigned int) const;
+        const wchar_t *GetName() const;
+        Asura_CommandConsole::REMOVE GetRemoveType() const;
+        unsigned int GetRestrictions() const;
+        Node *GetNext();
+        const Node *GetNext() const;
+        void SetNext(Node *);
+    protected:
+        Node(const wchar_t *, unsigned int);
+    private:
+        const Node &operator=(const Node &);
+        Node *m_pxNext;
+        wchar_t *m_wszName;
+    };
+    class Node_NoParams;
+    class Node_ParamBool;
+    class Node_ParamInt;
+    class Node_ParamUInt;
+    class Node_ParamFloat;
+    class Node_ParamString;
+    class Node_ParamWString;
+
+    static void Initialise();
+    static void Reset();
+    static void Shutdown();
+    static Asura_CommandConsole::CmdBase &Add(const wchar_t *, Node *, Asura_CommandConsole::REMOVE, unsigned int);
+    static bool Remove(Node *const);
+    static bool Remove(const wchar_t *);
+    static bool Exec(const wchar_t *, const wchar_t *, bool, bool *);
+    static const Node *Find(const char *, bool);
+    static const Node *Find(const wchar_t *, bool);
+    static const Node *GetRootNode();
+private:
+    static Node *s_pxRoot;
+    static Asura_TemplateHashTree<Node *> s_xNodeTree;
+};
+
+class Asura_DebugVariableSystem {
+public:
+    enum KEYMAP {
+        KEYMAP_MOVERIGHT = 0,
+        KEYMAP_MOVELEFT = 1,
+        KEYMAP_MOVEUP = 2,
+        KEYMAP_MOVEDOWN = 3,
+        KEYMAP_INCREASEVALUE = 4,
+        KEYMAP_DECREASEVALUE = 5,
+        KEYMAP_INCREASEVALUEINCREMENT = 6,
+        KEYMAP_DECREASEVALUEINCREMENT = 7,
+        KEYMAP_CLOSE = 8,
+        KEYMAP_CURSOR_ACTION = 9,
+        KEYMAP_NUMMAPPINGS = 10
+    };
+
+    class DVS_Item;
+
+    static void EarlyInitialise();
+    static void LateInitialise();
+    static void Shutdown();
+    static Asura_ControlMap &GetControlMap();
+    static void Update();
+    static void UpdatePostRender();
+    static void SetOpen(const bool);
+    static bool IsOpen();
+    static bool ShouldCollapse();
+    static const wchar_t *GetSelectedPath();
+    static void GetIncrementValues(unsigned int &, float &);
+    static void SetCurrentItem(const DVS_Item &, unsigned int);
+    static void CursorPosOnIncreaseValue();
+    static void CursorPosOnDecreaseValue();
+    static void CursorPosOnIncreaseIncrement();
+    static void CursorPosOnDecreaseIncrement();
+    static void CursorPosOnScrollUp();
+    static void CursorPosOnScrollDown();
+    static unsigned int *GetDebugVarCategoryLevelScrollY();
+    static float &GetDebugVarScrollX();
+    static void OpenDisplayDVS();
+    static void CloseDisplayDVS();
+    static void AddVar(const wchar_t *, Asura_CommandConsole_VarRepository::Var *);
+    static void AddCmd(const wchar_t *, Asura_CommandConsole_CmdList::Node *);
+    static void DelVar(const wchar_t *);
+    static void DelCmd(const wchar_t *);
+    static DVS_Item *FindItem(const unsigned int);
+    static DVS_Item *FindItem(const wchar_t *);
+    static DVS_Item *RootItem();
+    static wchar_t *ConvertName(const wchar_t *);
+    static void GetVariableValue(const Asura_CommandConsole_VarRepository::Var *, wchar_t *, unsigned int);
+private:
+    static unsigned int s_auDebugVarCategoryLevelScrollY[];
+    static float s_fDebugVarScrollX;
+    static wchar_t s_wszSelectedPath[];
+    static bool s_bShowDVS;
+    static float s_fFloatIncrement;
+    static int s_iFloatMagnitude;
+    static unsigned int s_uIntIncrement;
+    static Asura_ControlMap s_xControlMap;
+    static float s_fRepeatDelayFirst;
+    static float s_fRepeatDelay;
+    static float s_fRepeatTimer;
+    static bool s_bCollapseDVS;
+    static KEYMAP s_eRepeatingKey;
+    static KEYMAP s_eCurrentKey;
+    static unsigned int s_uLastFrameKeys;
+    static bool s_bCursorIsOnIncreaseValue;
+    static bool s_bCursorIsOnDecreaseValue;
+    static bool s_bCursorIsOnIncreaseIncrement;
+    static bool s_bCursorIsOnDecreaseIncrement;
+    static bool s_bCursorIsOnScrollUp;
+    static bool s_bCursorIsOnScrollDown;
+    static void Platform_InitialiseDefaultControlMapping();
+    static bool Project_ShouldOpen();
+    static bool Project_ShouldClose();
+    static KEYMAP UpdateRepeatedKeys();
+    static void MoveRight();
+    static void MoveLeft();
+    static void MoveUp();
+    static void MoveDown();
+    static void IncreaseValue();
+    static void DecreaseValue();
+    static void IncreaseValueIncrement();
+    static void DecreaseValueIncrement();
+    static DVS_Item *s_pxRootDVSItem;
+    static Asura_TemplateHashTree<DVS_Item *> s_xItemTree;
+};
+
+class Asura_DebugVariableSystem::DVS_Item {
+public:
+    DVS_Item(wchar_t *, Asura_CommandConsole_VarRepository::Var *, Asura_CommandConsole_CmdList::Node *);
+    ~DVS_Item();
+    bool IsAllowed() const;
+    wchar_t *m_wszName;
+    Asura_CommandConsole_VarRepository::Var *m_pxVariable;
+    Asura_CommandConsole_CmdList::Node *m_pxCommand;
+    DVS_Item *m_pxNext;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00F7A1A0
+// Asura_CommandConsole_VarRepository::Var::GetName
+inline const wchar_t *Asura_CommandConsole_VarRepository::Var::GetName() const { return m_wszName; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00F7B3A0
+// Asura_CommandConsole_VarRepository::GetVersionCount
+inline unsigned int Asura_CommandConsole_VarRepository::GetVersionCount() { return s_uVersionCount; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0101C9D0
+inline bool Asura_DebugVariableSystem::ShouldCollapse() { return s_bCollapseDVS; }
+
+// match: 0x0101CA10
+inline void Asura_DebugVariableSystem::GetIncrementValues(unsigned int &uIntIncrement, float &fFloatIncrement)
+{
+    uIntIncrement = s_uIntIncrement;
+    fFloatIncrement = s_fFloatIncrement;
+}
+
+// match: 0x0101A350
+inline void Asura_DebugVariableSystem::CursorPosOnIncreaseValue() { s_bCursorIsOnIncreaseValue = true; }
+// match: 0x0101A390
+inline void Asura_DebugVariableSystem::CursorPosOnDecreaseValue() { s_bCursorIsOnDecreaseValue = true; }
+// match: 0x0101A3D0
+inline void Asura_DebugVariableSystem::CursorPosOnIncreaseIncrement() { s_bCursorIsOnIncreaseIncrement = true; }
+// match: 0x0101A410
+inline void Asura_DebugVariableSystem::CursorPosOnDecreaseIncrement() { s_bCursorIsOnDecreaseIncrement = true; }
+// match: 0x0101A450
+inline void Asura_DebugVariableSystem::CursorPosOnScrollUp() { s_bCursorIsOnScrollUp = true; }
+// match: 0x0101A490
+inline void Asura_DebugVariableSystem::CursorPosOnScrollDown() { s_bCursorIsOnScrollDown = true; }
