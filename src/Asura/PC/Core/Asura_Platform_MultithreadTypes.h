@@ -35,3 +35,6 @@ public:
 protected:
     HANDLE m_xSemaphoreHandle;
 };
+
+// addr: 0x013EDC30
+const char *Asura_PC_GetCurrentThreadName();

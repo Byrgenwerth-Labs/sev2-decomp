@@ -12,7 +12,7 @@ template <typename T1, typename T2> class Asura_IteratorAdapter_KeyDataPair;
 template <typename T> class Asura_Iterator_RandomAccess;
 template <typename T1, typename T2, typename T3, typename T4> class Asura_Map_CompareKey;
 template <typename T1, typename T2> class Asura_Pair;
-template <typename T1, typename T2> struct Asura_Pair_ReadFirst;
+template <typename T1, typename T2> class Asura_Pair_ReadFirst;
 
 // pdbx: class template (9 instances in PDB); trait-varying methods omitted
 template <typename T1, typename T2>

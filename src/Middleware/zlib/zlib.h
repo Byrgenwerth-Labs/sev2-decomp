@@ -38,6 +38,24 @@ typedef struct z_stream_s {
 
 typedef z_stream FAR *z_streamp;
 
+typedef struct gz_header_s {
+    int text;
+    uLong time;
+    int xflags;
+    int os;
+    Bytef *extra;
+    uInt extra_len;
+    uInt extra_max;
+    Bytef *name;
+    uInt name_max;
+    Bytef *comment;
+    uInt comm_max;
+    int hcrc;
+    int done;
+} gz_header;
+
+typedef gz_header FAR *gz_headerp;
+
 #define Z_NO_FLUSH      0
 #define Z_PARTIAL_FLUSH 1
 #define Z_SYNC_FLUSH    2
@@ -78,14 +96,34 @@ ZEXTERN const char * ZEXPORT zlibVersion OF((void));
 ZEXTERN int ZEXPORT deflate OF((z_streamp strm, int flush));
 ZEXTERN int ZEXPORT deflateEnd OF((z_streamp strm));
 ZEXTERN int ZEXPORT deflateInit_ OF((z_streamp strm, int level, const char *version, int stream_size));
+ZEXTERN int ZEXPORT deflateInit2_ OF((z_streamp strm, int level, int method, int windowBits,
+                                    int memLevel, int strategy, const char *version, int stream_size));
+ZEXTERN int ZEXPORT deflateSetDictionary OF((z_streamp strm, const Bytef *dictionary, uInt dictLength));
+ZEXTERN int ZEXPORT deflateReset OF((z_streamp strm));
+ZEXTERN int ZEXPORT deflateSetHeader OF((z_streamp strm, gz_headerp head));
+ZEXTERN int ZEXPORT deflatePrime OF((z_streamp strm, int bits, int value));
+ZEXTERN int ZEXPORT deflateParams OF((z_streamp strm, int level, int strategy));
+ZEXTERN int ZEXPORT deflateTune OF((z_streamp strm, int good_length, int max_lazy, int nice_length, int max_chain));
+ZEXTERN uLong ZEXPORT deflateBound OF((z_streamp strm, uLong sourceLen));
+ZEXTERN int ZEXPORT deflateCopy OF((z_streamp dest, z_streamp source));
 #define deflateInit(strm, level) \
         deflateInit_((strm), (level), ZLIB_VERSION, sizeof(z_stream))
 
 ZEXTERN int ZEXPORT inflate OF((z_streamp strm, int flush));
 ZEXTERN int ZEXPORT inflateEnd OF((z_streamp strm));
 ZEXTERN int ZEXPORT inflateInit_ OF((z_streamp strm, const char *version, int stream_size));
+ZEXTERN int ZEXPORT inflateInit2_ OF((z_streamp strm, int windowBits, const char *version, int stream_size));
+ZEXTERN int ZEXPORT inflateReset OF((z_streamp strm));
+ZEXTERN int ZEXPORT inflatePrime OF((z_streamp strm, int bits, int value));
+ZEXTERN int ZEXPORT inflateSetDictionary OF((z_streamp strm, const Bytef *dictionary, uInt dictLength));
+ZEXTERN int ZEXPORT inflateGetHeader OF((z_streamp strm, gz_headerp head));
+ZEXTERN int ZEXPORT inflateSync OF((z_streamp strm));
+ZEXTERN int ZEXPORT inflateSyncPoint OF((z_streamp strm));
+ZEXTERN int ZEXPORT inflateCopy OF((z_streamp dest, z_streamp source));
 #define inflateInit(strm) \
         inflateInit_((strm), ZLIB_VERSION, sizeof(z_stream))
+#define inflateInit2(strm, windowBits) \
+        inflateInit2_((strm), (windowBits), ZLIB_VERSION, sizeof(z_stream))
 
 ZEXTERN int ZEXPORT compress OF((Bytef *dest, uLongf *destLen, const Bytef *source, uLong sourceLen));
 ZEXTERN int ZEXPORT compress2 OF((Bytef *dest, uLongf *destLen, const Bytef *source, uLong sourceLen, int level));
@@ -96,6 +134,7 @@ ZEXTERN uLong ZEXPORT adler32 OF((uLong adler, const Bytef *buf, uInt len));
 ZEXTERN uLong ZEXPORT adler32_combine OF((uLong adler1, uLong adler2, z_off_t len2));
 ZEXTERN uLong ZEXPORT crc32 OF((uLong crc, const Bytef *buf, uInt len));
 ZEXTERN uLong ZEXPORT crc32_combine OF((uLong crc1, uLong crc2, z_off_t len2));
+ZEXTERN const uLongf * ZEXPORT get_crc_table OF((void));
 
 ZEXTERN const char * ZEXPORT zError OF((int));
 ZEXTERN uLong ZEXPORT zlibCompileFlags OF((void));

@@ -1,12 +1,114 @@
 #pragma once
 
 #include "Input/Asura_ControlMapping.h"
+#include "Input/Asura_ControlMapping_HoldKey.h"
 
 class Asura_Blueprint;
 class Asura_Chunk_Stream;
-class Asura_ControlMappingSetup;
 class Asura_ControlMapping_Combination;
 class Asura_ControlMapping_DeviceShake;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class Asura_ControlMappingSetup {
+public:
+    Asura_ControlMappingSetup();
+    void Reset();
+
+    // match: 0x00FF6700
+    void SetKeyID(unsigned int uKeyID)
+    {
+
+
+
+        m_uKeyID = uKeyID;
+    }
+    // match: 0x00FFA030
+    unsigned int GetKeyID() const
+    {
+
+
+
+        return m_uKeyID;
+
+    }
+
+
+
+
+
+    ASURA_CONTROL_MAPPING_TYPES m_eType;
+    unsigned int m_uKeyID;
+    unsigned int m_uNegativeID;
+    float m_fScale;
+    bool m_bUseRelatedAxis;
+    bool m_bIgnoreDeadzone;
+    float m_fResponseTime;
+    float m_fDecayTime;
+    float m_fRotateTime;
+    float m_fExponent;
+    Asura_ControlMapping::KeyHoldType m_eHoldType;
+    Asura_ControlMapping_HoldKey::RampType m_eRampType;
+    float m_fMinDuration;
+    unsigned int m_uNumTaps;
+    unsigned int m_uNumCursors;
+    float m_fMaxPressDuration;
+    float m_fMaxReleaseDuration;
+    bool m_bPauseWhileInactive;
+    float m_fMinActivateThreshold;
+    float m_fMinThreshold;
+    float m_fMaxThreshold;
+    float m_fAccelerationThreshold;
+    float m_fAccelerationDuration;
+    unsigned int m_uAccelerationGraph;
+    int m_iAllowableMovement;
+};
 
 class Asura_ControlMap {
     Asura_ControlMap(const Asura_ControlMap &);
@@ -54,7 +156,79 @@ public:
     void ResetValues();
     void ResetValue(const unsigned int);
     void SetControllerIndex(unsigned int);
-    unsigned int GetControllerIndex() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00FFB250
+    unsigned int GetControllerIndex() const { return m_uControllerIndex; }
     bool AddChildMap(Asura_ControlMap *);
     bool RemoveChildMap(Asura_ControlMap *);
     Asura_ControlMap *GetChildMap(bool);

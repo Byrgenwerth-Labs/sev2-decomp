@@ -214,3 +214,30 @@ protected:
 };
 
 extern Asura_SoA_Vector_3ApplyMatrixTest Asura_SoA_Vector_3ApplyMatrixInstance;
+void Asura_UnitTest_RunAllTests();
+void Asura_UnitTest_RunAllTests(Asura_UnitTest_TestResult &);
+Asura_String HexStringFrom(unsigned int);
+Asura_String StringFrom(const Asura_IntVector_2 &);
+
+extern bool evilg_Asura_UnitTest_64Bit;
+extern bool evilg_Asura_UnitTest_BitPacker;
+extern bool evilg_Asura_UnitTest_ChunkSystem;
+extern bool evilg_Asura_UnitTest_FixedArray;
+extern bool evilg_Asura_UnitTest_HeapArray;
+extern bool evilg_Asura_UnitTest_ListsPoolsEtc;
+extern bool evilg_Asura_UnitTest_Maths;
+extern bool evilg_Asura_UnitTest_Maths_Trig;
+extern bool evilg_Asura_UnitTest_Maths_Vector3;
+extern bool evilg_Asura_UnitTest_Maths_Vector4;
+extern bool evilg_Asura_UnitTest_Memheap;
+extern bool evilg_Asura_UnitTest_Multithread;
+extern bool evilg_Asura_UnitTest_String;
+// match: 0x012345F0
+inline void Asura_UnitTest_Test::Run(Asura_UnitTest_TestResult &xResult)
+{
+    m_pxResult = &xResult;
+
+    PerformTest();
+
+    m_pxResult = NULL;
+}

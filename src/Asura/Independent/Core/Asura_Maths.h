@@ -14,8 +14,6 @@ class Asura_Quat;
 namespace Asura_Maths {
 extern const Asura_AVector3 ZeroAVector3;
 extern const Asura_Quat IdentityQuat;
-const float Deg180 = Pi;
-const float Deg360 = Pi * 2.0f;
 }
 
 class Asura_Vector_3 {
@@ -154,49 +152,49 @@ public:
     void Zero();
 };
 
-class Asura_Quat {
-public:
-    float x;
-    float y;
-    float z;
-    float w;
-    Asura_Quat(const Asura_AMatrix3x3 &);
-    Asura_Quat(const Asura_Matrix_3x3 &);
-    Asura_Quat(const Asura_Euler_3 &);
-    Asura_Quat(float, float, float, float);
-    Asura_Quat();
-    void Identity();
-    void Invert();
-    Asura_Quat operator*(const Asura_Quat &) const;
-    Asura_Quat operator*(float) const;
-    Asura_AVector3 RotateVector(const Asura_AVector3 &) const;
-    Asura_Vector_3 RotateVector(const Asura_Vector_3 &) const;
-    Asura_Quat operator-() const;
-    Asura_Quat operator+(const Asura_Quat &) const;
-    bool ApproximatelyEquals(const Asura_Quat &, float) const;
-    bool operator==(const Asura_Quat &) const;
-    bool operator!=(const Asura_Quat &) const;
-    float MagnitudeSquared() const;
-    void ToMatrix(Asura_AMatrix3x3 &) const;
-    void ToMatrix(Asura_Matrix_3x3 &) const;
-    void ToEuler(Asura_Euler_3 &) const;
-    void FromEuler(const Asura_Euler_3 &);
-    void FromMatrix(const Asura_AMatrix3x3 &);
-    void FromMatrix(const Asura_Matrix_3x3 &);
-    void FromRotation(float, const Asura_AVector3 &);
-    void FromRotation(float, const Asura_Vector_3 &);
-    float ToRotation(Asura_AVector3 &) const;
-    float ToRotation(Asura_Vector_3 &) const;
-    void RotationFromAToB(const Asura_AVector3 &, const Asura_AVector3 &);
-    void RotationFromAToB(const Asura_Vector_3 &, const Asura_Vector_3 &);
-    void Normalise();
-    float Dot(const Asura_Quat &) const;
-    void Slerp(const Asura_Quat &, const Asura_Quat &, float);
-    void Slerp(const Asura_Quat &, float);
-    void NLerp(const Asura_Quat &, const Asura_Quat &, float);
-    Asura_Quat ScaleRotation(float) const;
-    bool AnyComponentIsNaN() const;
-};
+
+
+
+
+
+namespace Asura_Maths {
+
+const float Deg90 = Pi * 0.5f;
+const float Deg180 = Pi;
+const float Deg270 = Pi * 1.5f;
+const float Deg360 = Pi * 2.0f;
+
+const float DegToRadConstant = Pi / 180.0f;
+const float RadToDegConstant = 180.0f / Pi;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 class Asura_Bounding_Rectangle {
 public:
@@ -372,12 +370,14 @@ void OrientationFromDirection(Asura_Matrix_3x3 &, const Asura_Vector_3 &);
 // addr: 0x00CA8560
 bool RayIntersectsSphere(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, float, float *, bool);
 
-// addr: 0x00CA8DE0
-bool RayIntersectsBoundingBox(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Bounding_Box &, float *, Asura_Vector_3 *, bool *, Asura_Vector_3 *);
-
-// addr: 0x00CA9520
-bool RayIntersectsBoundingBox_AllowInside(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Bounding_Box &, float *, Asura_Vector_3 *, bool *, Asura_Vector_3 *);
+// addr: 0x01E5F780
+extern const Asura_Vector_2 ZeroVector2;
+// addr: 0x01E5F788
+extern const Asura_Vector_3 ZeroVector3;
+// addr: 0x01E5F794
+extern const Asura_Matrix_3x3 IdentityMatrix3x3;
 }
+
 
 
 namespace Asura_Maths {
@@ -424,8 +424,7 @@ class Asura_RandomGenerator {
 public:
     Asura_RandomGenerator(int iSeed);
     Asura_RandomGenerator();
-    // match: 0x01393C80
-    void SetSeed(int iSeed) { m_xGenerator.Initialise(iSeed); }
+    void SetSeed(int iSeed);
     int GetInt(int iMin, int iMax);
     int GetInt();
     unsigned int GetIntU(unsigned int uMin, unsigned int uMax);
@@ -441,14 +440,157 @@ private:
     Asura_Ranrot m_xGenerator;
 };
 
+
+
+
+namespace Asura_Maths {
+    using ::LargeFloat;
+    // match: 0x00CFE170
+    static inline int Lerp(const int iFrom, const int iTo, const float fWeight) { return static_cast<int>(Lerp(static_cast<float>(iFrom), static_cast<float>(iTo), fWeight)); }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01393C80
+inline void Asura_RandomGenerator::SetSeed(int iSeed) { m_xGenerator.Initialise(iSeed); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+class Asura_Quat {
+public:
+    float x;
+    float y;
+    float z;
+    float w;
+    Asura_Quat(const Asura_AMatrix3x3 &);
+    Asura_Quat(const Asura_Matrix_3x3 &);
+    Asura_Quat(const Asura_Euler_3 &);
+    Asura_Quat(float, float, float, float);
+    Asura_Quat();
+    void Identity();
+    void Invert();
+    Asura_Quat operator*(const Asura_Quat &) const;
+    Asura_Quat operator*(float) const;
+    Asura_AVector3 RotateVector(const Asura_AVector3 &) const;
+    Asura_Vector_3 RotateVector(const Asura_Vector_3 &) const;
+    Asura_Quat operator-() const;
+    Asura_Quat operator+(const Asura_Quat &) const;
+    bool ApproximatelyEquals(const Asura_Quat &, float) const;
+    bool operator==(const Asura_Quat &) const;
+    bool operator!=(const Asura_Quat &) const;
+    float MagnitudeSquared() const;
+    void ToMatrix(Asura_AMatrix3x3 &) const;
+    void ToMatrix(Asura_Matrix_3x3 &) const;
+    void ToEuler(Asura_Euler_3 &) const;
+    void FromEuler(const Asura_Euler_3 &);
+    void FromMatrix(const Asura_AMatrix3x3 &);
+    void FromMatrix(const Asura_Matrix_3x3 &);
+    void FromRotation(float, const Asura_AVector3 &);
+    void FromRotation(float, const Asura_Vector_3 &);
+    float ToRotation(Asura_AVector3 &) const;
+    float ToRotation(Asura_Vector_3 &) const;
+    void RotationFromAToB(const Asura_AVector3 &, const Asura_AVector3 &);
+    void RotationFromAToB(const Asura_Vector_3 &, const Asura_Vector_3 &);
+    void Normalise();
+    float Dot(const Asura_Quat &) const;
+    void Slerp(const Asura_Quat &, const Asura_Quat &, float);
+    void Slerp(const Asura_Quat &, float);
+    void NLerp(const Asura_Quat &, const Asura_Quat &, float);
+    Asura_Quat ScaleRotation(float) const;
+    bool AnyComponentIsNaN() const;
+};
+
 #include "Core/Asura_PlatformMaths.h"
+
+
+
+
+
+
+
+
 
 // match: 0x01393C30
 inline void Asura_Random::SetSeed(int iSeed) { s_xSharedGenerator.SetSeed(iSeed); }
+
+
 // match: 0x01393CE0
 inline int Asura_Random::GetSeededInt() { return GetInt(); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01393E80
 inline void Asura_Random::GetCurrentState(int &iLow, int &iHigh) { s_xSharedGenerator.GetCurrentState(iLow, iHigh); }
+
 // match: 0x01393EE0
 inline void Asura_Random::SetCurrentState(int iLow, int iHigh) { s_xSharedGenerator.SetCurrentState(iLow, iHigh); }
 
@@ -483,6 +625,8 @@ inline void Asura_Random::SetCurrentState(int iLow, int iHigh) { s_xSharedGenera
 
 
 
+// match: 0x00C29E20
+inline Asura_Vector_2::Asura_Vector_2() { }
 
 
 
@@ -532,6 +676,8 @@ inline void Asura_Random::SetCurrentState(int iLow, int iHigh) { s_xSharedGenera
 
 
 
+// match: 0x00CFED10
+inline void Asura_Vector_2::Lerp(const Asura_Vector_2 &xTo, const float fWeight) { const float fFromWeight = 1.0f - fWeight; x = x * fFromWeight + xTo.x * fWeight; y = y * fFromWeight + xTo.y * fWeight; }
 
 
 
@@ -554,6 +700,8 @@ inline void Asura_Random::SetCurrentState(int iLow, int iHigh) { s_xSharedGenera
 
 
 
+// match: 0x00B3BDB0
+inline Asura_Vector_3::Asura_Vector_3() { }
 
 
 
@@ -589,157 +737,7 @@ inline void Asura_Random::SetCurrentState(int iLow, int iHigh) { s_xSharedGenera
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x01188270
 inline Asura_Vector_3 &Asura_Vector_3::RandomDirection() { return RandomDirection(Asura_Random::GetSharedGenerator()); }
 
 
@@ -836,6 +834,8 @@ inline Asura_Vector_3 &Asura_Vector_3::RandomDirection() { return RandomDirectio
 
 
 
+// match: 0x00B3F7C0
+inline Asura_Matrix_3x3::Asura_Matrix_3x3() { }
 
 
 
@@ -870,13 +870,11 @@ inline Asura_Vector_3 &Asura_Vector_3::RandomDirection() { return RandomDirectio
 
 
 
-
-
-
-
-
-
-
+// match: 0x01223630
+inline float *Asura_Matrix_3x3::operator[](int iIdx)
+{
+    return Element[iIdx];
+}
 
 
 
@@ -982,6 +980,8 @@ inline float Asura_Euler_3::operator[](unsigned int u) const
 
 
 
+// match: 0x00CFEE00
+inline float Asura_Euler_3::MagnitudeSquared() const { return (x * x) + (y * y) + (z * z); }
 
 
 
@@ -990,6 +990,8 @@ inline float Asura_Euler_3::operator[](unsigned int u) const
 
 
 
+// match: 0x00B3FDB0
+inline Asura_Quat::Asura_Quat() { }
 
 
 
@@ -1785,34 +1787,32 @@ inline float Asura_Euler_3::operator[](unsigned int u) const
 
 
 
+class Asura_IntVector_2 {
+public:
+    union {
+        struct {
+            int iX;
+            int iY;
+        };
+        int iElement[2];
+    };
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    int operator[](unsigned int) const;
+    int &operator[](unsigned int);
+    Asura_IntVector_2(int, int);
+    Asura_IntVector_2(const Asura_IntVector_2 &);
+    Asura_IntVector_2();
+    Asura_IntVector_2 operator*(int) const;
+    Asura_IntVector_2 operator+(const Asura_IntVector_2 &) const;
+    void operator+=(const Asura_IntVector_2 &);
+    Asura_IntVector_2 operator-(const Asura_IntVector_2 &) const;
+    void operator-=(const Asura_IntVector_2 &);
+    void operator*=(int);
+    void operator/=(int);
+    bool operator==(const Asura_IntVector_2 &) const;
+    bool operator!=(const Asura_IntVector_2 &) const;
+    void Zero();
+};
 
 
 
@@ -2005,6 +2005,12 @@ inline T ClampToRange(const T &tValue, const T &tMin, const T &tMax)
     return Min(Max(tValue, tMin), tMax);
 }
 
+
+
+
+
+
+
 // match: 0x01239450
 template <class T>
 inline void Sort(T &tA, T &tB)
@@ -2013,14 +2019,657 @@ inline void Sort(T &tA, T &tB)
     tA = Min(tA, tB);
     tB = Max(tTemp, tB);
 }
+
+template <typename T>
+inline void Swap(T &tA, T &tB)
+{
+    const T tTemp = tA;
+    tA = tB;
+    tB = tTemp;
 }
+}
+
+namespace Asura_Maths {
+// addr: 0x00CA8DE0
+bool RayIntersectsBoundingBox(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection, const Asura_Bounding_Box &xBox,
+    float *pfDistance, Asura_Vector_3 *pxHitPosition, bool *pbInside, Asura_Vector_3 *pxNormal);
+
+// addr: 0x00CA9520
+bool RayIntersectsBoundingBox_AllowInside(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection, const Asura_Bounding_Box &xBox,
+    float *pfDistance, Asura_Vector_3 *pxHitPosition, bool *pbInside, Asura_Vector_3 *pxNormal);
+
+// addr: 0x00CAA430
+bool RayIntersectsCylinder(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection,
+    const Asura_Vector_3 &xCylinderStart, const Asura_Vector_3 &xCylinderVector,
+    const float fCylinderRadius, float *pfDistance, int *piHitFace);
+
+template <class T>
+void GetNearestPointOnLineSegment(const T &xLineStart, const T &xLineEnd, const T &xPoint, T &xNearestPoint);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 class Asura_OBB {
 public:
     Asura_OBB(const Asura_Bounding_Box &, const Asura_AVector3 &, const Asura_AMatrix3x3 &);
     Asura_OBB(const Asura_Bounding_Box &, const Asura_AMatrix3x3 &);
     Asura_OBB(const Asura_Bounding_Box &, const Asura_AVector3 &);
-    Asura_OBB(const Asura_Bounding_Box &);
+    // match: 0x00DA5E30
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+    // Asura_OBB::Asura_OBB
+    Asura_OBB(const Asura_Bounding_Box &xBB)
+    {
+
+        SetHalfExtents(xBB);
+        m_xCentre = Asura_AVector3(xBB.CalculateCentre());
+        m_xOrientation.Identity();
+    }
     Asura_OBB(float);
     Asura_OBB(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AMatrix3x3 &);
     Asura_OBB();
@@ -2042,8 +2691,260 @@ public:
     void GetExtentsAlongAxis(const Asura_AVector3 &, float &, float &) const;
     unsigned int GetSupportFeature(Asura_AVector3 *, const Asura_AVector3 &) const;
     void GetPrimaryAxisAndItsRadius(Asura_AVector3 &, float &) const;
-    bool Intersects(const Asura_OBB &) const;
-    bool IntersectsSphere(const Asura_AVector3 &, const float) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00E309C0
+    // Asura_OBB::Intersects
+    bool Intersects(const Asura_OBB &xOtherOBB) const
+    {
+        const Asura_AMatrix3x3 &xObjectAOrient = GetOrientation();
+        const Asura_AMatrix3x3 &xObjectBOrient = xOtherOBB.GetOrientation();
+
+
+
+
+
+        const unsigned int uNumberOfSeparatingAxes = 15;
+
+
+        Asura_AVector3 axAxes[uNumberOfSeparatingAxes] = {
+
+            xObjectAOrient.GetColumn0(),
+            xObjectAOrient.GetColumn1(),
+            xObjectAOrient.GetColumn2(),
+
+            xObjectBOrient.GetColumn0(),
+            xObjectBOrient.GetColumn1(),
+            xObjectBOrient.GetColumn2(),
+
+            xObjectAOrient.GetColumn0() ^ xObjectBOrient.GetColumn0(),
+            xObjectAOrient.GetColumn0() ^ xObjectBOrient.GetColumn1(),
+            xObjectAOrient.GetColumn0() ^ xObjectBOrient.GetColumn2(),
+
+            xObjectAOrient.GetColumn1() ^ xObjectBOrient.GetColumn0(),
+            xObjectAOrient.GetColumn1() ^ xObjectBOrient.GetColumn1(),
+            xObjectAOrient.GetColumn1() ^ xObjectBOrient.GetColumn2(),
+
+            xObjectAOrient.GetColumn2() ^ xObjectBOrient.GetColumn0(),
+            xObjectAOrient.GetColumn2() ^ xObjectBOrient.GetColumn1(),
+            xObjectAOrient.GetColumn2() ^ xObjectBOrient.GetColumn2()
+        };
+
+        for (unsigned int u = 0; u < uNumberOfSeparatingAxes; ++u) {
+
+            float fMinA = 0.0f;
+            float fMaxA = 0.0f;
+            float fMinB = 0.0f;
+            float fMaxB = 0.0f;
+
+
+
+
+
+            if (axAxes[u].MagnitudeSquared() < 0.01f) { continue; }
+
+            GetExtentsAlongAxis(axAxes[u], fMinA, fMaxA);
+            xOtherOBB.GetExtentsAlongAxis(axAxes[u], fMinB, fMaxB);
+
+
+            if (fMinB > fMaxA || fMinA > fMaxB) {
+
+
+                return false;
+            }
+        }
+
+
+        return true;
+    }
+    // match: 0x013AEEB0
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; frame 0x1C8 vs 0x1B8, same reloc CRC)
+    // Asura_OBB::IntersectsSphere
+    bool IntersectsSphere(const Asura_AVector3 &xSphereCentre, const float fSphereRadius) const {
+
+
+
+        Asura_AVector3 xSphereCentreInOBBSpace = xSphereCentre - GetCentre();
+        xSphereCentreInOBBSpace = GetOrientation().ApplyTranspose(xSphereCentreInOBBSpace);
+
+        const float fSX = xSphereCentreInOBBSpace.GetX();
+        const float fSY = xSphereCentreInOBBSpace.GetY();
+        const float fSZ = xSphereCentreInOBBSpace.GetZ();
+
+
+        const float fPX = Asura_Maths::ClampToRange(fSX, -GetHalfExtentX(), GetHalfExtentX());
+        const float fPY = Asura_Maths::ClampToRange(fSY, -GetHalfExtentY(), GetHalfExtentY());
+        const float fPZ = Asura_Maths::ClampToRange(fSZ, -GetHalfExtentZ(), GetHalfExtentZ());
+
+        Asura_AVector3 xDisp(fPX - fSX, fPY - fSY, fPZ - fSZ);
+
+        float fDistanceSquared = xDisp.MagnitudeSquared();
+
+
+        return fDistanceSquared <= fSphereRadius * fSphereRadius;
+    }
     bool IntersectsCylinder(const Asura_Vector_3 &, const Asura_Vector_3 &, float, float) const;
     void CalculateEnclosingAABB(Asura_Bounding_Box &) const;
 private:
@@ -2072,5 +2973,3 @@ inline float Asura_OBB::GetHalfExtentZ() const
 {
     return m_xHalfExtents.GetZ();
 }
-
-

@@ -38,16 +38,18 @@ static inline float Power(float fVal, float fPower)
 {
     return powf(fVal, fPower);
 }
-const float DegToRadConstant = Pi / 180.0f;
-const float RadToDegConstant = 180.0f / Pi;
+
+
 // match: 0x0134FB60
 static inline float DegToRad(float deg) {
     return deg * DegToRadConstant;
 }
 // match: 0x0115BA20
-static inline float RadToDeg(float fRad) {
+static inline float RadToDeg(float fRad)
+{
     return fRad * RadToDegConstant;
 }
+
 
 // match: 0x00CE7EE0
 template <typename T>
@@ -207,8 +209,7 @@ static inline float ArcCosine(float cosine) {
     return acosf(cosine);
 }
 // match: 0x0115BB20
-static inline float ArcTangent(float x, float y)
-{
+static inline float ArcTangent(float x, float y) {
     return atan2f(x, y);
 }
 
@@ -237,7 +238,6 @@ static inline void SinCos(float fAngle, float &fOutputSine, float &fOutputCos)
 }
 
 
-
 // match: 0x0134FE90
 static inline void SinCos2(float fAngle1, float fAngle2, float &fOutputSine1, float &fOutputCos1, float &fOutputSine2, float &fOutputCos2) {
     SinCos(fAngle1, fOutputSine1, fOutputCos1);
@@ -257,16 +257,16 @@ static inline float Sqrt(float f)
 
 }
 
-
 // match: 0x01350C40
 static inline float InvSqrt(float f) {
+
+
+
     _mm_store_ss(&f, _mm_sqrt_ss(_mm_load_ss(&f)));
     f = 1.0f / f;
+
     return f;
 }
-
-
-
 
 
 // match: 0x00D6BB90
@@ -292,10 +292,10 @@ static inline int FloatToInt_Chop(float f)
     return _mm_cvttss_si32(_mm_load_ss(&f));
 }
 
-
-
-
-
+static inline int FloatToInt_Near(float f)
+{
+    return _mm_cvtss_si32(_mm_load_ss(&f));
+}
 
 
 
@@ -329,39 +329,351 @@ static inline float Round(float f)
     return Floor(f + 0.5f);
 }
 
-}
 
 
 
 
-
-
-
-namespace Asura_Maths {
-// match: 0x01504E40
+// match: 0x00CFF1A0
 static inline float AngleToRange(float fAngle, float fMin, float fMax)
 {
     const float fRange = fMax - fMin;
     const float fReturnAngle = fmodf(fAngle, fRange);
-
-    if (fReturnAngle < fMin) {
-        return fReturnAngle + fRange;
-    }
-    if (fReturnAngle >= fMax) {
-        return fReturnAngle - fRange;
-    }
+    if (fReturnAngle < fMin) { return fReturnAngle + fRange; }
+    if (fReturnAngle >= fMax) { return fReturnAngle - fRange; }
     return fReturnAngle;
 }
+// match: 0x00CFF120
+static inline float RadiansToZeroCentredRange(float fRadians) { return AngleToRange(fRadians, -Pi, Pi); }
+static inline float RadiansToZeroMinimumRange(float fRadians) { return AngleToRange(fRadians, 0.0f, Pi * 2.0f); }
+}
 
-static inline float RadiansToZeroCentredRange(float fRadians)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00CA2250
+inline Asura_Vector_2::Asura_Vector_2(const Asura_Vector_2 &v)
 {
-    return AngleToRange(fRadians, -Pi, Pi);
+    x = v.x;
+    y = v.y;
 }
 
-static inline float RadiansToZeroMinimumRange(float fRadians)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01186F30
+inline Asura_Vector_3::Asura_Vector_3(const float *fPtr)
 {
-    return AngleToRange(fRadians, 0.0f, Pi * 2.0f);
+    x = fPtr[0];
+    y = fPtr[1];
+    z = fPtr[2];
 }
+// match: 0x00B3FAD0
+inline Asura_Vector_3::Asura_Vector_3(const Asura_Vector_3 &v)
+{
+    x = v.x;
+    y = v.y;
+    z = v.z;
+}
+// match: 0x00B3D1A0
+inline Asura_Vector_3::Asura_Vector_3(float x0, float y0, float z0)
+{
+    x = x0;
+    y = y0;
+    z = z0;
+}
+
+// match: 0x00B3BF10
+inline void Asura_Vector_3::operator=(const Asura_Vector_3 &v)
+{
+    x = v.x;
+    y = v.y;
+    z = v.z;
+}
+// match: 0x00B67370
+inline void Asura_Vector_3::operator+=(const Asura_Vector_3 &v) {
+    x += v.x;
+    y += v.y;
+    z += v.z;
+}
+// match: 0x00B76330
+inline void Asura_Vector_3::operator-=(const Asura_Vector_3 &v) {
+    x -= v.x;
+    y -= v.y;
+    z -= v.z;
+}
+// match: 0x00B40C30
+inline void Asura_Vector_3::operator*=(float f) {
+    x *= f;
+    y *= f;
+    z *= f;
+}
+// match: 0x00B61AB0
+inline void Asura_Vector_3::operator/=(float f) {
+    float fInv = 1.0f / f;
+    x *= fInv;
+    y *= fInv;
+    z *= fInv;
+}
+
+// match: 0x00B67F80
+inline Asura_Vector_3 Asura_Vector_3::operator-() const
+{
+    return Asura_Vector_3(-x, -y, -z);
+}
+
+// match: 0x00B3DC30
+inline Asura_Vector_3 Asura_Vector_3::operator+(const Asura_Vector_3 &v) const
+{
+    return Asura_Vector_3(x + v.x, y + v.y, z + v.z);
+}
+// match: 0x00B3D0F0
+inline Asura_Vector_3 Asura_Vector_3::operator-(const Asura_Vector_3 &v) const {
+    return Asura_Vector_3(x - v.x, y - v.y, z - v.z);
+}
+// match: 0x00B3EAF0
+inline Asura_Vector_3 Asura_Vector_3::operator*(float f) const {
+    return Asura_Vector_3(x * f, y * f, z * f);
+}
+// match: 0x00B75990
+inline Asura_Vector_3 Asura_Vector_3::operator/(float f) const {
+    float fInv = 1.0f / f;
+    return Asura_Vector_3(x * fInv, y * fInv, z * fInv);
+}
+// match: 0x00B40CC0
+inline Asura_Vector_3 Asura_Vector_3::operator^(const Asura_Vector_3 &v) const
+{
+    return Asura_Vector_3(y * v.z - z * v.y, z * v.x - x * v.z, x * v.y - y * v.x);
+}
+// match: 0x00B3DFF0
+inline float Asura_Vector_3::operator*(const Asura_Vector_3 &v) const
+{
+    return x * v.x + y * v.y + z * v.z;
 }
 
 
@@ -402,318 +714,7 @@ static inline float RadiansToZeroMinimumRange(float fRadians)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x01188310
 inline Asura_Vector_3 &Asura_Vector_3::RandomDirection(Asura_RandomGenerator *pxRNG)
 {
     float fLength2;
@@ -729,7 +730,7 @@ inline Asura_Vector_3 &Asura_Vector_3::RandomDirection(Asura_RandomGenerator *px
 
         fLength2 = x * x + y * y + z * z;
 
-    } while (fLength2 > 1.0f || fLength2 == 0.0f);
+    } while (fLength2 > 1.0f || 0.01f > fLength2);
 
     fLength2 = 1.0f / Asura_Maths::Sqrt(fLength2);
 
@@ -760,11 +761,11 @@ inline Asura_Vector_3 &Asura_Vector_3::RandomDirection(Asura_RandomGenerator *px
 
 
 
-
-
-
-
-
+// match: 0x00B3EB90
+inline float Asura_Vector_3::MagnitudeSquared() const
+{
+    return x * x + y * y + z * z;
+}
 // match: 0x00B3D2F0
 inline float Asura_Vector_3::Magnitude() const
 {
@@ -784,11 +785,11 @@ inline float Asura_Vector_3::Magnitude() const
 
 
 
-
-
-
-
-
+// match: 0x00B3D670
+inline void Asura_Vector_3::Zero()
+{
+    x = y = z = 0.0f;
+}
 
 // match: 0x00BD93B0
 inline Asura_Euler_3::Asura_Euler_3(float x0, float y0, float z0)
@@ -832,16 +833,16 @@ inline Asura_Euler_3::Asura_Euler_3(float x0, float y0, float z0)
 
 
 
+// match: 0x00CFF250
+inline Asura_Euler_3 Asura_Euler_3::operator+(const Asura_Euler_3 &xEuler) const { return Asura_Euler_3(x + xEuler.x, y + xEuler.y, z + xEuler.z); }
 
 
+// match: 0x00CFF300
+inline Asura_Euler_3 Asura_Euler_3::operator-(const Asura_Euler_3 &xEuler) const { return Asura_Euler_3(x - xEuler.x, y - xEuler.y, z - xEuler.z); }
 
 
-
-
-
-
-
-
+// match: 0x00CFF3B0
+inline Asura_Euler_3 Asura_Euler_3::operator*(float f) const { return Asura_Euler_3(x * f, y * f, z * f); }
 
 
 
@@ -1170,15 +1171,15 @@ inline void Asura_Quat::FromEuler(const Asura_Euler_3 &e)
 
 
 
+// match: 0x00B763C0
+inline Asura_Quat Asura_Quat::operator*(const Asura_Quat &q) const
+{
+    Asura_Vector_3 v1(x, y, z);
+    Asura_Vector_3 v2(q.x, q.y, q.z);
+    Asura_Vector_3 temp = v1 * q.w + v2 * w + (v1 ^ v2);
 
-
-
-
-
-
-
-
-
+    return Asura_Quat(temp.x, temp.y, temp.z, w * q.w - (v1 * v2));
+}
 
 inline void Asura_Quat::Normalise()
 {
@@ -1194,3 +1195,390 @@ inline void Asura_Quat::Normalise()
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00FCE420
+// stop: SHARED REFERENT module-local helper copy (tool gap)
+inline void Asura_Bounding_Rectangle::Reset()
+{
+
+    MinX = LargeFloat;
+    MinY = LargeFloat;
+
+    MaxX = -LargeFloat;
+    MaxY = -LargeFloat;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B4F710
+inline Asura_Vector_3 Asura_Bounding_Box::CalculateCentre() const
+{
+
+
+    return Asura_Vector_3((MinX + MaxX) * 0.5f, (MinY + MaxY) * 0.5f, (MinZ + MaxZ) * 0.5f);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00CD3F70
+inline bool Asura_Bounding_Box::Contains(const Asura_Vector_3 &point) const
+{
+    if (point.x >= MinX && point.x <= MaxX &&
+        point.y >= MinY && point.y <= MaxY &&
+        point.z >= MinZ && point.z <= MaxZ) {
+        return true;
+    }
+    return false;
+
+}

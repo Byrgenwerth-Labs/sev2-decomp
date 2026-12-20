@@ -1,31 +1,12 @@
 #pragma once
 
+#include "Camera/Asura_Camera.h"
+#include "Core/Asura_Timers.h"
+#include "Visibility/Asura_Visibility_System.h"
+
 template <typename T> class Asura_DynamicBVH_Node;
 class Asura_LOS_InputData;
 class Asura_LOS_OutputData;
-
-// pdbx: class template (8 instances in PDB)
-template <typename T>
-class Asura_DynamicBVH {
-public:
-    Asura_DynamicBVH();
-    ~Asura_DynamicBVH();
-    void Reset();
-    void RemoveObject(const T *);
-    void TestRay(const Asura_LOS_InputData &, Asura_LOS_OutputData &) const;
-    unsigned int GetNumberOfLeaves() const;
-    unsigned int GetMaxDepth() const;
-    void SetLeafObjectDeallocator(void (__cdecl *)(T *));
-private:
-    /* 0x0000 */ Asura_DynamicBVH_Node<T> *m_pxTree;
-    /* 0x0004 */ unsigned int m_uNumberOfLeaves;
-    /* 0x0008 */ unsigned int m_uNumberOfNodes;
-    /* 0x000C */ unsigned int m_uMaxDepth;
-    /* 0x0010 */ unsigned int m_uLastRefitStamp;
-    /* 0x0014 */ unsigned int m_uNumberOfRefits;
-    /* 0x0018 */ unsigned int m_uMaxNumberOfRefits;
-    /* 0x001C */ void (__cdecl *m_pfnLeafObjectDeallocator)(T *);
-};
 
 // guess: Asura_DynamicBVH_ConstructionLeaf: read by 7 modules; narrowest common header (586 readers)
 // pdbx: class template (8 instances in PDB)
@@ -60,3 +41,936 @@ public:
 
 // pdbx: class templates owned here that were not generalised:
 //   Asura_DynamicBVH_TestRayFunctor_LOS (1 instance: only 1 complete instance (cannot distinguish template parameter from fixed types))
+
+// pdbx: class template (8 instances in PDB)
+template <typename T>
+class Asura_DynamicBVH {
+public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x011DDDD0
+    Asura_DynamicBVH()
+        : m_pxTree(NULL), m_pfnLeafObjectDeallocator(NULL)
+    {
+        Reset();
+    }
+    // match: 0x011DDE40
+    ~Asura_DynamicBVH()
+    {
+        Reset();
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x011DC5E0
+    template<class B, class I>
+    void CreateOrRefit(I &xIt)
+    {
+
+        B xBBRetrievalWrapper;
+
+        CreateOrRefit(xBBRetrievalWrapper, xIt);
+    }
+
+    void Reset();
+    template<class B, class I> void CreateOrRefit(B &xBBRetrievalWrapper, I &xIt);
+    template<class F> void TestVisibility(F &xCBFunctor) const;
+    void RemoveObject(const T *);
+    void TestRay(const Asura_LOS_InputData &, Asura_LOS_OutputData &) const;
+    unsigned int GetNumberOfLeaves() const;
+    unsigned int GetMaxDepth() const;
+    void SetLeafObjectDeallocator(void (__cdecl *)(T *));
+private:
+    template<class B, class I> void Create(B &xBBRetrievalWrapper, I &xIt);
+    template<class B> void Refit(B &xBBRetrievalWrapper);
+    /* 0x0000 */ Asura_DynamicBVH_Node<T> *m_pxTree;
+    /* 0x0004 */ unsigned int m_uNumberOfLeaves;
+    /* 0x0008 */ unsigned int m_uNumberOfNodes;
+    /* 0x000C */ unsigned int m_uMaxDepth;
+    /* 0x0010 */ unsigned int m_uLastRefitStamp;
+    /* 0x0014 */ unsigned int m_uNumberOfRefits;
+    /* 0x0018 */ unsigned int m_uMaxNumberOfRefits;
+    /* 0x001C */ void (__cdecl *m_pfnLeafObjectDeallocator)(T *);
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x011DC490
+template<typename T>
+void Asura_DynamicBVH<T>::Reset()
+{
+
+    if (m_pfnLeafObjectDeallocator) {
+
+        for (unsigned int u = 0; u < m_uNumberOfNodes; ++u) {
+
+            if (m_pxTree[u].m_pxLeafObject) {
+
+                m_pfnLeafObjectDeallocator(m_pxTree[u].m_pxLeafObject);
+                m_pxTree[u].m_pxLeafObject = NULL;
+            }
+        }
+    }
+
+    delete[] m_pxTree;
+    m_pxTree = NULL;
+
+    m_uNumberOfLeaves = 0;
+    m_uNumberOfNodes = 0;
+    m_uMaxDepth = 0;
+    m_uLastRefitStamp = 0;
+    m_uNumberOfRefits = 0;
+    m_uMaxNumberOfRefits = 100;
+}
+
+// match: 0x011DCA10
+template<typename T>
+template<class B, class I>
+void Asura_DynamicBVH<T>::CreateOrRefit(B &xBBRetrievalWrapper, I &xIt)
+{
+    const unsigned int uCurrentFrame = Asura_Timers::GetFrameNumber();
+
+
+
+
+
+
+
+    if (!m_pxTree || (m_uLastRefitStamp != uCurrentFrame && m_uNumberOfRefits >= m_uMaxNumberOfRefits)) {
+
+        Create(xBBRetrievalWrapper, xIt);
+
+        m_uNumberOfRefits = 0;
+        m_uLastRefitStamp = uCurrentFrame;
+    }
+
+    else if (m_uLastRefitStamp != uCurrentFrame) {
+
+        Refit(xBBRetrievalWrapper);
+
+        ++m_uNumberOfRefits;
+        m_uLastRefitStamp = uCurrentFrame;
+    }
+}
+
+// match: 0x011DCB00
+template<typename T>
+template<class B, class I>
+void Asura_DynamicBVH<T>::Create(B &xBBRetrievalWrapper, I &xIt)
+{
+
+    Reset();
+
+    for (xIt.Restart(); !xIt.Done(); xIt.Next()) {
+
+        ++m_uNumberOfLeaves;
+    }
+
+    if (!m_uNumberOfLeaves) return; // RULE-EXCEPTION: R35, braces shift both ucIgnore scopes and the relocation CRC.
+
+    m_uNumberOfNodes = 2 * m_uNumberOfLeaves - 1;
+
+
+
+
+    Asura_DynamicBVH_Node<T> *pxTree = new Asura_DynamicBVH_Node<T>[m_uNumberOfNodes];
+
+
+
+    Asura_DynamicBVH_ConstructionLeaf<T> *pxLeafConstruction = new Asura_DynamicBVH_ConstructionLeaf<T>[m_uNumberOfLeaves];
+
+    Asura_Bounding_Box &xRootAABB = pxTree[0].m_xAABB;
+
+    xRootAABB.Reset();
+
+    unsigned int uOut = 0;
+    for (xIt.Restart(); !xIt.Done(); xIt.Next()) {
+
+        T *pxObject = xIt.GetCurrent();
+
+        Asura_Bounding_Box xAABB;
+        xBBRetrievalWrapper.GetAABB(*pxObject, xAABB);
+
+        pxLeafConstruction[uOut].m_xAABB = xAABB;
+        pxLeafConstruction[uOut].m_xCentre = xAABB.CalculateCentre();
+        pxLeafConstruction[uOut].m_pxLeafObject = pxObject;
+        ++uOut;
+
+        xRootAABB.Set(xAABB);
+    }
+    ASURA_ASSERT(uOut == m_uNumberOfLeaves, "");
+
+    unsigned int *puLeafIndices = new unsigned int[m_uNumberOfLeaves];
+
+    for (unsigned int u = 0; u < m_uNumberOfLeaves; ++u) {
+
+        puLeafIndices[u] = u;
+    }
+
+    Asura_DynamicBVH_ConstructionStack<T> axStack[32];
+    unsigned int uStack = 0;
+
+
+    axStack[uStack].m_pxNode = pxTree;
+    axStack[uStack].m_uStartIndex = 0;
+    axStack[uStack].m_uEndIndex = m_uNumberOfLeaves;
+    ++uStack;
+
+    unsigned int uFreeNode = 1;
+
+
+    while (uStack) {
+
+
+        --uStack;
+
+        m_uMaxDepth = Asura_Maths::Max(m_uMaxDepth, uStack);
+
+
+
+
+        if (uStack >= 31) {
+
+            ASURA_ASSERT(false, "Code bug: stack overflow - tree must be very unbalanced");
+
+            delete[] puLeafIndices;
+            delete[] pxLeafConstruction;
+
+
+            m_pxTree = pxTree;
+            Reset();
+
+            return;
+        }
+
+        Asura_DynamicBVH_Node<T> *pxNode = axStack[uStack].m_pxNode;
+        unsigned int uStart = axStack[uStack].m_uStartIndex;
+        unsigned int uEnd = axStack[uStack].m_uEndIndex;
+
+        if (uEnd - uStart > 1) {
+
+            float fTestValue;
+            unsigned int uAxis;
+            Asura_Bounding_Box xLeftBB;
+            Asura_Bounding_Box xRightBB;
+            unsigned int uRight = uStart;
+
+            {
+                float fScore[3];
+
+
+                fScore[0] = pxNode->m_xAABB.MaxX - pxNode->m_xAABB.MinX;
+                fScore[1] = pxNode->m_xAABB.MaxY - pxNode->m_xAABB.MinY;
+                fScore[2] = pxNode->m_xAABB.MaxZ - pxNode->m_xAABB.MinZ;
+
+                uAxis = 2;
+                if (fScore[0] > fScore[1]) {
+
+                    if (fScore[0] > fScore[2]) {
+
+                        uAxis = 0;
+                    }
+                } else {
+
+
+                    if (fScore[1] > fScore[2]) {
+
+                        uAxis = 1;
+                    }
+                }
+
+                fTestValue = pxNode->m_xAABB.CalculateCentre().GetElement(uAxis);
+
+                xLeftBB.Reset();
+                xRightBB.Reset();
+
+                for (unsigned int u = uStart; u < uEnd; ++u) {
+
+                    unsigned int uIndex = puLeafIndices[u];
+
+                    const Asura_Bounding_Box &xLeafAABB = pxLeafConstruction[uIndex].m_xAABB;
+
+                    if (pxLeafConstruction[uIndex].m_xCentre.GetElement(uAxis) > fTestValue) {
+
+                        puLeafIndices[u] = puLeafIndices[uRight];
+                        puLeafIndices[uRight] = uIndex;
+
+                        ++uRight;
+
+                        xRightBB.Set(xLeafAABB);
+                    } else {
+
+
+
+                        xLeftBB.Set(xLeafAABB);
+                    }
+                }
+            }
+
+
+
+            if (uRight == uStart) {
+
+                uRight = (uStart + uEnd + 1) / 2;
+                uAxis = 0; // NOTE: the fallback resets the axis after its last use.
+
+
+                xRightBB.Reset();
+                for (unsigned int u = uStart; u < uRight; ++u) {
+
+                    unsigned int uIndex = puLeafIndices[u];
+
+                    const Asura_Bounding_Box &xLeafAABB = pxLeafConstruction[uIndex].m_xAABB;
+                    xRightBB.Set(xLeafAABB);
+                }
+                xLeftBB.Reset();
+                for (unsigned int u = uRight; u < uEnd; ++u) {
+
+                    unsigned int uIndex = puLeafIndices[u];
+
+                    const Asura_Bounding_Box &xLeafAABB = pxLeafConstruction[uIndex].m_xAABB;
+                    xLeftBB.Set(xLeafAABB);
+                }
+            }
+
+            pxNode->m_uLeftChild = uFreeNode++;
+            ++uFreeNode;
+            pxNode->m_pxLeafObject = NULL;
+            pxNode->m_uVisibilityFrameStamp = 0;
+
+            Asura_DynamicBVH_Node<T> *pxLeftNode = &pxTree[pxNode->m_uLeftChild];
+            Asura_DynamicBVH_Node<T> *pxRightNode = &pxTree[pxNode->m_uLeftChild + 1];
+
+            pxLeftNode->m_xAABB = xLeftBB;
+            pxRightNode->m_xAABB = xRightBB;
+
+
+            axStack[uStack].m_pxNode = pxLeftNode;
+            axStack[uStack].m_uStartIndex = uRight;
+            axStack[uStack].m_uEndIndex = uEnd;
+            ++uStack;
+
+            axStack[uStack].m_pxNode = pxRightNode;
+            axStack[uStack].m_uStartIndex = uStart;
+            axStack[uStack].m_uEndIndex = uRight;
+            ++uStack;
+
+
+        } else {
+
+            pxNode->m_uLeftChild = 0;
+            pxNode->m_pxLeafObject = pxLeafConstruction[puLeafIndices[uStart]].m_pxLeafObject;
+            pxNode->m_uVisibilityFrameStamp = 0;
+        }
+
+
+
+
+
+    }
+
+
+    m_pxTree = pxTree;
+
+    delete[] puLeafIndices;
+    delete[] pxLeafConstruction;
+}
+// match: 0x011DDA20
+template<typename T>
+template<class B>
+void Asura_DynamicBVH<T>::Refit(B &xBBRetrievalWrapper)
+{
+
+    for (unsigned int u = m_uNumberOfNodes; u-- > 0;) {
+
+        Asura_DynamicBVH_Node<T> &xNode = m_pxTree[u];
+
+        T *pxObject = xNode.m_pxLeafObject;
+        unsigned int uChild = xNode.m_uLeftChild;
+
+
+        if (pxObject) {
+
+            xBBRetrievalWrapper.GetAABB(*pxObject, xNode.m_xAABB);
+        }
+        else if (uChild) {
+
+            xNode.m_xAABB = m_pxTree[uChild].m_xAABB;
+            xNode.m_xAABB.Set(m_pxTree[uChild + 1].m_xAABB);
+        }
+
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x011DC690
+template<typename T>
+template<class F>
+void Asura_DynamicBVH<T>::TestVisibility(F &xCBFunctor) const
+{
+
+
+
+
+
+
+
+
+
+
+
+
+    if (!m_pxTree) { return; }
+
+
+    const unsigned int uCurrentFrameStamp = Asura_Timers::GetFrameNumber();
+
+
+
+    unsigned int auNodeStack[32];
+    unsigned int auClipMask[32];
+    unsigned int uNodeStackIdx = 0;
+
+
+    auNodeStack[uNodeStackIdx] = 0;
+    auClipMask[0] = 0x1F;
+    ++uNodeStackIdx;
+
+    while (uNodeStackIdx) {
+
+
+
+        --uNodeStackIdx;
+
+        Asura_DynamicBVH_Node<T> &xNode = m_pxTree[auNodeStack[uNodeStackIdx]];
+        unsigned int uClipMask = auClipMask[uNodeStackIdx];
+
+
+
+
+
+        if (uClipMask) {
+
+            if (!Asura_Camera::IsAABBInFrustum(xNode.m_xAABB, uClipMask, uClipMask)) {
+
+
+                continue;
+            }
+        }
+
+        bool bIsLeaf = xNode.m_pxLeafObject != NULL;
+
+
+        if (xNode.m_uVisibilityFrameStamp < uCurrentFrameStamp) {
+
+            if (!Asura_Visibility_System::IsAABBVisible(xNode.m_xAABB, false, bIsLeaf)) { continue; }
+
+
+            xNode.m_uVisibilityFrameStamp = uCurrentFrameStamp + Asura_Random::GetIntU(10, 20);
+        }
+
+        if (bIsLeaf) {
+
+            xCBFunctor(*xNode.m_pxLeafObject);
+        }
+        else if (xNode.m_uLeftChild) {
+
+
+            const unsigned int uLeftChild = xNode.m_uLeftChild;
+            auNodeStack[uNodeStackIdx] = uLeftChild;
+            auClipMask[uNodeStackIdx] = uClipMask;
+            ++uNodeStackIdx;
+
+            const unsigned int uRightChild = uLeftChild + 1;
+            auNodeStack[uNodeStackIdx] = uRightChild;
+            auClipMask[uNodeStackIdx] = uClipMask;
+            ++uNodeStackIdx;
+        }
+    }
+}

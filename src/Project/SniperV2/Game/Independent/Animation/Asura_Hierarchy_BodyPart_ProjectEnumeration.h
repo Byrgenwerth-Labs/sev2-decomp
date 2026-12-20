@@ -1,0 +1,9 @@
+#pragma once
+
+enum AsuraDeathType {
+    ASURA_DEATHTYPE_LEFT = 0,
+    ASURA_DEATHTYPE_RIGHT = 1,
+    ASURA_DEATHTYPE_FORWARD = 2,
+    ASURA_DEATHTYPE_BACKWARD = 3,
+    ASURA_DEATHTYPE_MAX = 4
+};

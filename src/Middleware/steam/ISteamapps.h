@@ -1,5 +1,10 @@
 #pragma once
 
+struct DlcInstalled_t {
+    enum { k_iCallback = 1005 };
+    unsigned int m_nAppID;
+};
+
 // guess: ASURA_PC_STEAMWORKS_AUTH_LEVEL: read by 14 modules; narrowest common header (228 readers)
 // pdbx: 0x9CF2, 4 bytes
 enum ASURA_PC_STEAMWORKS_AUTH_LEVEL {

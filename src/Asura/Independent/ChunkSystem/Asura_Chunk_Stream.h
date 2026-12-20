@@ -41,6 +41,16 @@ private:
     const T &m_xValue;
 };
 
+template<typename T>
+class Asura_ReadFromStream_Array_Wrapper {
+    friend class Asura_Chunk_Stream;
+public:
+    Asura_ReadFromStream_Array_Wrapper(unsigned int uCount, T *pxArray) : m_uCount(uCount), m_pxArray(pxArray) {}
+private:
+    unsigned int m_uCount;
+    T *m_pxArray;
+};
+
 class Asura_Chunk_Stream {
 public:
     enum STREAM_STATE {
@@ -167,6 +177,15 @@ public:
         return (*this) >> xBitfield.m_xValue;
     }
 
+    template<typename T>
+    Asura_Chunk_Stream &operator>>(Asura_ReadFromStream_Array_Wrapper<T> &xArray)
+    {
+        for (unsigned int u = 0; u < xArray.m_uCount; ++u) {
+            (*this) >> xArray.m_pxArray[u];
+        }
+        return *this;
+    }
+
 protected:
     STREAM_STATE m_eState;
     union {
@@ -204,4 +223,896 @@ private:
     Asura_Chunk_ChunkBuffer_Stream &operator=(const Asura_Chunk_ChunkBuffer_Stream &);
     virtual void BeginPeek();
     virtual void EndPeek();
+};
+
+class Asura_Chunk_File_Stream : public Asura_Chunk_Stream {
+public:
+    Asura_Chunk_File_Stream(int iFileHandle);
+    virtual ~Asura_Chunk_File_Stream();
+    virtual int GetFileHandle() const;
+    virtual unsigned int Read(unsigned int, void *);
+    virtual unsigned int Skip(unsigned int);
+    virtual unsigned int Write(unsigned int, const void *, unsigned int);
+    virtual unsigned int Write(unsigned int, const void *);
+    virtual unsigned int GetPosition() const;
+    virtual int PeekInt();
+private:
+    int m_iFileHandle;
+    char m_acPeekedBytes[4];
+    char *m_pcPeekedDataPtr;
+    unsigned int m_uPeekedBytesRemaining;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template<unsigned int uMinVersion>
+class Asura_Chunk_Stream_MinVersionHelper {
+public:
+    // match: 0x00BE2A90
+    static bool IsVersionGuaranteed(unsigned int uVersionChanged) { return uMinVersion >= uVersionChanged; }
+    // match: 0x00BE21E0
+    static bool IsVersionSupported(unsigned int uVersionRead) { return uVersionRead >= uMinVersion; }
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template<unsigned int uMinVersion>
+class Asura_Chunk_Stream_ReadHelper {
+    typedef Asura_Chunk_Stream_MinVersionHelper<uMinVersion> VersionHelper;
+public:
+    // match: 0x00BE1F90
+    Asura_Chunk_Stream_ReadHelper(Asura_Chunk_Stream &xStream) : m_xStream(xStream), m_uReadVersion(0), m_uMaskedVersion(0) {}
+
+
+
+
+
+
+    // match: 0x00BE1FF0
+    bool SetAndCheckVersion(unsigned int uVersion, unsigned int uMaxVersion, unsigned int uVersionMask = 0xFFFFFFFF)
+    {
+        m_uReadVersion = uVersion;
+        m_uMaskedVersion = uVersion & uVersionMask;
+        return CheckVersion(uMaxVersion);
+    }
+
+
+    // match: 0x00C17ED0
+    bool ReadAndCheckVersion(unsigned int uMaxVersion, unsigned int uVersionMask = 0xFFFFFFFF)
+    {
+        unsigned int uVersion;
+        m_xStream >> uVersion;
+        return SetAndCheckVersion(uVersion, uMaxVersion, uVersionMask);
+    }
+    // match: 0x00CDF8C0
+    unsigned int GetVersion() const { return m_uReadVersion; }
+
+    // match: 0x00BEE730
+    template<typename T>
+    bool Read(unsigned int uVersionIntroduced, T &xValue)
+    {
+
+        if (VersionHelper::IsVersionGuaranteed(uVersionIntroduced) || m_uMaskedVersion >= uVersionIntroduced) {
+
+            m_xStream >> xValue;
+            return true;
+        }
+        return false;
+    }
+
+    template<typename T>
+    bool ReadArray(unsigned int uVersionIntroduced, unsigned int uValueCount, T *pxValues)
+    {
+        if (VersionHelper::IsVersionGuaranteed(uVersionIntroduced) || m_uMaskedVersion >= uVersionIntroduced) {
+            Asura_ReadFromStream_Array_Wrapper<T> xArrayWrapper(uValueCount, pxValues);
+            m_xStream >> xArrayWrapper;
+            return true;
+        }
+        return false;
+    }
+
+    template<typename T>
+    bool Read(unsigned int uVersionIntroduced, T &xValue, T xDefaultValue)
+    {
+        const bool bSuccess = Read(uVersionIntroduced, xValue);
+        if (!bSuccess) {
+            xValue = xDefaultValue;
+        }
+        return bSuccess;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    bool Skip(unsigned int, unsigned int);
+    bool SkipString(unsigned int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00CDF900
+    bool ReadRaw(unsigned int uVersionIntroduced, unsigned int uNumBytes, void *pDest)
+    {
+        if (VersionHelper::IsVersionGuaranteed(uVersionIntroduced) || m_uMaskedVersion >= uVersionIntroduced) {
+
+            m_xStream.Read(uNumBytes, pDest);
+            return true;
+        }
+        return false;
+    }
+
+    template<typename T>
+    bool ReadOld(unsigned int uVersionIntroduced, unsigned int uVersionRemoved, T &xValue)
+    {
+        const bool bInRange = (uVersionIntroduced <= m_uMaskedVersion && m_uMaskedVersion < uVersionRemoved);
+        if (!VersionHelper::IsVersionGuaranteed(uVersionRemoved) && bInRange) {
+            m_xStream >> xValue;
+            return true;
+        }
+        return false;
+    }
+
+    template<typename T>
+    bool ReadOldArray(unsigned int uVersionIntroduced, unsigned int uVersionRemoved, unsigned int uValueCount, T *pxValues)
+    {
+        const bool bInRange = (uVersionIntroduced <= m_uMaskedVersion && m_uMaskedVersion < uVersionRemoved);
+        if (VersionHelper::IsVersionGuaranteed(uVersionIntroduced) || bInRange) {
+            Asura_ReadFromStream_Array_Wrapper<T> xArrayWrapper(uValueCount, pxValues);
+            m_xStream >> xArrayWrapper;
+            return true;
+        }
+        return false;
+    }
+
+    bool SkipOld(unsigned int uVersionIntroduced, unsigned int uVersionRemoved, unsigned int uBytesToSkip)
+    {
+        const bool bInRange = (uVersionIntroduced <= m_uMaskedVersion && m_uMaskedVersion < uVersionRemoved);
+        if (!VersionHelper::IsVersionGuaranteed(uVersionRemoved) && bInRange) {
+            m_xStream.Skip(uBytesToSkip);
+            return true;
+        }
+        return false;
+    }
+
+
+
+
+
+
+protected:
+    // match: 0x00BE2060
+    bool CheckVersion(unsigned int uMaxVersion) const
+    {
+        if (!VersionHelper::IsVersionSupported(m_uReadVersion)) {
+
+            ASURA_ASSERTF(0, "This chunk version (%d) is no longer supported outside tools", m_uReadVersion);
+            return false;
+        }
+        const bool bKnownVersion = m_uReadVersion <= uMaxVersion;
+        ASURA_ASSERTF(bKnownVersion, "Unknown chunk version (%d), max version recognised is %d", m_uReadVersion, uMaxVersion);
+        return bKnownVersion;
+    }
+
+    Asura_Chunk_Stream &m_xStream;
+    unsigned int m_uReadVersion;
+    unsigned int m_uMaskedVersion;
+};
+
+class Asura_Chunk_Memory_Stream : public Asura_Chunk_Stream {
+    Asura_Chunk_Memory_Stream(const Asura_Chunk_Memory_Stream &);
+public:
+    Asura_Chunk_Memory_Stream(const void *pData, const unsigned int uSize, const bool bReadOnly, const bool bOwnsBuffer)
+        : m_pucStartOfBlock(static_cast<unsigned char *>(const_cast<void *>(pData))),
+          m_uCurrentPosition(0),
+          m_uSizeOfBlock(uSize),
+          m_uPrePeekCurrentPosition(0),
+          m_iPrePeekChunkSize(0),
+          m_bPeekEnabled(false),
+          m_bReadOnly(bReadOnly),
+          m_bOwnsBuffer(bOwnsBuffer),
+          m_bCanResize(false)
+    {
+    }
+    Asura_Chunk_Memory_Stream(const unsigned int uSize, void *pData)
+        : m_pucStartOfBlock(static_cast<unsigned char *>(pData)),
+          m_uCurrentPosition(0),
+          m_uSizeOfBlock(uSize),
+          m_uPrePeekCurrentPosition(0),
+          m_iPrePeekChunkSize(0),
+          m_bPeekEnabled(false),
+          m_bReadOnly(false),
+          m_bOwnsBuffer(false),
+          m_bCanResize(false)
+    {
+    }
+    Asura_Chunk_Memory_Stream(const unsigned int, const bool);
+    virtual ~Asura_Chunk_Memory_Stream();
+    virtual unsigned int Read(unsigned int, void *);
+    virtual unsigned int Skip(unsigned int);
+    virtual unsigned int Write(unsigned int, const void *, unsigned int);
+    virtual unsigned int Write(unsigned int, const void *);
+    virtual unsigned int GetPosition() const;
+    virtual int PeekInt();
+    void SetPosition(unsigned int);
+    const void *GetAddress() const;
+    // match: 0x00C67B40
+    void *GetAddress() { return m_pucStartOfBlock + m_uCurrentPosition; }
+    const void *GetStartAddress() const;
+    void *GetStartAddress();
+    const void *GetEndAddress() const;
+    void *GetEndAddress();
+    unsigned int GetMemorySize() const;
+    unsigned char *TakeOwnershipOfMemory();
+private:
+    void BeginPeek();
+    void EndPeek();
+    void GrowBuffer(unsigned int);
+    unsigned char *m_pucStartOfBlock;
+    unsigned int m_uCurrentPosition;
+    unsigned int m_uSizeOfBlock;
+    unsigned int m_uPrePeekCurrentPosition;
+    int m_iPrePeekChunkSize;
+    bool m_bPeekEnabled;
+    bool m_bReadOnly;
+    bool m_bOwnsBuffer;
+    bool m_bCanResize;
+    Asura_Chunk_Memory_Stream &operator=(const Asura_Chunk_Memory_Stream &);
 };

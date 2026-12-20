@@ -1,0 +1,80 @@
+#pragma once
+
+class Asura_Chunk_Stream;
+class Asura_EffectVolume_Effect;
+class Asura_Vector_3;
+class Asura_VolumeGroup;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class Asura_EffectVolume_EntityParameters {
+public:
+    void SetFadeInDuration(float);
+    void SetFadeOutDuration(float);
+
+    float GetFadeInDuration() const;
+    float GetFadeOutDuration() const;
+
+    unsigned int GetPriority() const;
+    void SetPriority(unsigned int);
+
+    unsigned int GetNumOfEffects() const;
+
+    bool IsPositionWithinVolume(const Asura_Vector_3 &xPosition) const;
+    bool IsPositionWithinTransitionVolume(const Asura_Vector_3 &xPosition) const;
+    float CalculateStrengthFromTransitionVolume(const Asura_Vector_3 &xPosition) const;
+
+    void AddNewEffect(Asura_EffectVolume_Effect *pxNewEffect);
+    void RemoveEffect(unsigned int uNumOfEffectToRemove);
+    Asura_EffectVolume_Effect *GetEffect(unsigned int uNumOfEffectToGet);
+    void RemoveAllEffects();
+
+    Asura_VolumeGroup *GetVolume();
+    Asura_VolumeGroup *GetTransitionVolume();
+    void Clear();
+    Asura_EffectVolume_EntityParameters();
+    ~Asura_EffectVolume_EntityParameters();
+
+    void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+
+private:
+    static const unsigned int s_uChunkVersion;
+    float m_fFadeInDuration;
+    float m_fFadeOutDuration;
+    unsigned int m_uPriority;
+    unsigned int m_uNumEffects;
+    Asura_EffectVolume_Effect **m_pxEffects;
+    Asura_VolumeGroup *m_pxVolumeGroup;
+    Asura_VolumeGroup *m_pxTransitionVolumeGroup;
+};
