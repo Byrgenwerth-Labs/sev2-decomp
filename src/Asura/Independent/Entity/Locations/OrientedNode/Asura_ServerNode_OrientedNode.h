@@ -22,7 +22,8 @@ public:
     void SetOrientation(const Asura_Quat &);
     void SetOrientation(const Asura_Matrix_3x3 &);
     void GetOrientation(Asura_Euler_3 &) const;
-    void GetOrientation(Asura_Quat &xOri) const;
+    // match: 0x00DDA440
+    void GetOrientation(Asura_Quat &xOri) const { m_xOrientCQF.ToQuat(xOri); }
     void GetOrientation(Asura_Matrix_3x3 &xOri) const;
     virtual bool IsBaseOrDerivativeOf(unsigned short usClassification) const;
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;

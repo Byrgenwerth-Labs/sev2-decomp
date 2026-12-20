@@ -100,3 +100,9 @@ inline Asura_ServerEntity_Node *Asura_ServerEntity_Node::FindEntity(const unsign
 {
     return s_xNodeList.FindEntity(uGuid, true);
 }
+
+// match: 0x00DDA6E0
+inline bool Asura_ServerEntity_Node::DebugTextPosOnScreen() const
+{
+    return m_bDebugTextPosOnScreen;
+}
