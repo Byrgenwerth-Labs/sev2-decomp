@@ -1,5 +1,7 @@
 #pragma once
 
+#define ASURA_INPUT_PLATFORM_MAX_CONTROLLERS 1
+
 // guess: the PC-CLI input module reads only this input definitions header and Asura_Input.h.
 enum ASURA_KEYID {
     ASURA_KEYID_VOID = 0,

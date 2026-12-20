@@ -66,7 +66,7 @@ public:
     // match: 0x00FFCAC0
     virtual ASURA_CONTROL_MAPPING_TYPES GetType() const { return ASURA_CONTROL_MAPPING_KEY_HOLD; }
     static void SetPressedThreshold(const float);
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
     virtual void WriteToChunkStream(Asura_Chunk_Stream &) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &);
     typedef Asura_ControlMapping PARENT;

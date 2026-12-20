@@ -68,16 +68,20 @@ public:
 
 
         m_uKeyID = uKeyID;
-
     }
     // match: 0x00FFA030
-    unsigned int GetKeyID() const {
+    unsigned int GetKeyID() const
+    {
 
 
 
         return m_uKeyID;
 
     }
+
+
+
+
 
     ASURA_CONTROL_MAPPING_TYPES m_eType;
     unsigned int m_uKeyID;
@@ -152,7 +156,79 @@ public:
     void ResetValues();
     void ResetValue(const unsigned int);
     void SetControllerIndex(unsigned int);
-    unsigned int GetControllerIndex() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00FFB250
+    unsigned int GetControllerIndex() const { return m_uControllerIndex; }
     bool AddChildMap(Asura_ControlMap *);
     bool RemoveChildMap(Asura_ControlMap *);
     Asura_ControlMap *GetChildMap(bool);

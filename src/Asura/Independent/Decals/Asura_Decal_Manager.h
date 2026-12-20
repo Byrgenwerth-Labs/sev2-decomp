@@ -6,10 +6,10 @@ class Asura_Decal_Template;
 class Asura_Decal_Material;
 class Asura_Decal_CreationParams;
 
-
-
-
-
+enum ASURA_DECALMANAGER_DECAL_FLAGS {
+    ASURA_DECALMANAGER_FLAG_UFLIP = 1,
+    ASURA_DECALMANAGER_FLAG_VFLIP = 2
+};
 
 
 
@@ -231,13 +231,13 @@ public:
     static int GetMaterialIndex(unsigned int);
     static int GetDecalSetIndex(unsigned int);
     static int GetRandomDecalFromSet(unsigned int);
-    static int GetNumDecalMaterials();
-    static int GetNumDecalSets();
 
 
 
-
-
+    // match: 0x013C76B0
+    static int GetNumDecalMaterials() { return s_iNumMaterials; }
+    // match: 0x013C76F0
+    static int GetNumDecalSets() { return s_iNumSets; }
     // match: 0x00C20D50
     static Asura_DecalManager_DecalSet *GetDecalSetByIndex(int iIndex) { return &s_pxSets[iIndex]; }
     // match: 0x00C20D90

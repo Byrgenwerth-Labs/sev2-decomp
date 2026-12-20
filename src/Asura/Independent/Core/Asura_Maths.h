@@ -2025,15 +2025,15 @@ namespace Asura_Maths {
 // addr: 0x00CA8DE0
 bool RayIntersectsBoundingBox(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection, const Asura_Bounding_Box &xBox,
     float *pfDistance, Asura_Vector_3 *pxHitPosition, bool *pbInside, Asura_Vector_3 *pxNormal);
+
+// addr: 0x00CAA430
+bool RayIntersectsCylinder(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection,
+    const Asura_Vector_3 &xCylinderStart, const Asura_Vector_3 &xCylinderVector,
+    const float fCylinderRadius, float *pfDistance, int *piHitFace);
+
+template <class T>
+void GetNearestPointOnLineSegment(const T &xLineStart, const T &xLineEnd, const T &xPoint, T &xNearestPoint);
 }
-
-
-
-
-
-
-
-
 
 
 
@@ -2656,8 +2656,8 @@ public:
     Asura_OBB(const Asura_Bounding_Box &, const Asura_AVector3 &, const Asura_AMatrix3x3 &);
     Asura_OBB(const Asura_Bounding_Box &, const Asura_AMatrix3x3 &);
     Asura_OBB(const Asura_Bounding_Box &, const Asura_AVector3 &);
+
     // match: 0x00DA5E30
-    // stop: VC9 reverses the Vector_3 and aligned AVector3 temporary slots, frame 0xf8 vs 0x108 (identical reloc CRC)
     // Asura_OBB::Asura_OBB
     Asura_OBB(const Asura_Bounding_Box &xBB)
     {
@@ -2916,7 +2916,7 @@ public:
         return true;
     }
     // match: 0x013AEEB0
-    // stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
+    // stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (frame 0x1C8 vs 0x1B8, same reloc CRC)
     // Asura_OBB::IntersectsSphere
     bool IntersectsSphere(const Asura_AVector3 &xSphereCentre, const float fSphereRadius) const {
 
