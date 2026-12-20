@@ -256,3 +256,102 @@ public:
 private:
     static Asura_RandomGenerator s_xSharedGenerator;
 };
+
+#pragma warning(push)
+#pragma warning(disable : 4201)
+class Asura_Vector_2 {
+public:
+    union {
+        struct {
+            float x;
+            float y;
+        };
+        float Element[2];
+    };
+    float operator[](unsigned int) const;
+    float &operator[](unsigned int);
+    float GetElement(unsigned int) const;
+    void SetElement(unsigned int, float);
+    Asura_Vector_2(float, float);
+    Asura_Vector_2(const Asura_Vector_2 &);
+    Asura_Vector_2();
+    Asura_Vector_2 operator-(const Asura_Vector_2 &) const;
+    Asura_Vector_2 operator-() const;
+    Asura_Vector_2 operator+(const Asura_Vector_2 &) const;
+    void operator+=(const Asura_Vector_2 &);
+    void operator-=(const Asura_Vector_2 &);
+    float operator*(const Asura_Vector_2 &) const;
+    Asura_Vector_2 operator*(float) const;
+    void operator*=(float);
+    void operator/=(float);
+    bool operator==(const Asura_Vector_2 &) const;
+    bool operator!=(const Asura_Vector_2 &) const;
+    Asura_Vector_2 &RandomDirection(Asura_RandomGenerator *);
+    Asura_Vector_2 &RandomDirection();
+    Asura_Vector_2 &RandomVector(Asura_RandomGenerator *);
+    Asura_Vector_2 &RandomVector();
+    Asura_Vector_2 ChooseRandomDirectionInSegment(const float, const float) const;
+    Asura_Vector_2 ChooseRandomVectorInSegment(const float, const float, const float, const float) const;
+    Asura_Vector_2 &RandomDirectionSeeded();
+    Asura_Vector_2 &RandomVectorSeeded();
+    Asura_Vector_2 ChooseRandomDirectionInSegmentSeeded(const float, const float) const;
+    Asura_Vector_2 ChooseRandomVectorInSegmentSeeded(const float, const float, const float, const float) const;
+    float Normalise();
+    float Magnitude() const;
+    float MagnitudeSquared() const;
+    void Lerp(const Asura_Vector_2 &, const Asura_Vector_2 &, const float);
+    void Lerp(const Asura_Vector_2 &, const float);
+    void Zero();
+};
+
+class Asura_Bounding_Box {
+public:
+    union {
+        struct {
+            float MinX;
+            float MaxX;
+            float MinY;
+            float MaxY;
+            float MinZ;
+            float MaxZ;
+        };
+        float m_fElement[6];
+    };
+    void Reset();
+    void Set(const Asura_Bounding_Box &);
+    void Set(const Asura_Vector_3 &);
+    void SetToPoint(const Asura_Vector_3 &);
+    bool IsValid() const;
+    bool IsValidAndSensiblySized() const;
+    void Grow(const float);
+    void Shrink(const float);
+    void Scale(const Asura_Vector_3 &);
+    void Scale(const float);
+    void Zero();
+    Asura_Vector_3 CalculateCentre() const;
+    Asura_Vector_3 CalculateExtents() const;
+    float GetVolume() const;
+    float GetSurfaceArea() const;
+    bool Intersects(const Asura_Bounding_Box &, const Asura_Vector_3 &) const;
+    bool Intersects(const Asura_Bounding_Box &) const;
+    bool IntersectsSphere(const Asura_Vector_3 &, const float) const;
+    bool DoesRayIntersect_NoDivisions(const Asura_Vector_3 &, const Asura_Vector_3 &, float &) const;
+    bool DoesRayIntersect(const Asura_Vector_3 &, const Asura_Vector_3 &, float &) const;
+    bool DoesRayIntersectVertDown(const Asura_Vector_3 &, float &) const;
+    bool Contains(const Asura_Bounding_Box &) const;
+    bool Contains(const Asura_Vector_3 &) const;
+    void Displace(const Asura_Vector_3 &);
+    float GetSqdMinDistFromBB(const Asura_Bounding_Box &) const;
+    float GetSqdMinDistFromPoint(const Asura_Vector_3 &) const;
+    void CalcMinVectorIntoBox(const Asura_Vector_3 &, Asura_Vector_3 &) const;
+    bool operator==(const Asura_Bounding_Box &) const;
+    bool operator!=(const Asura_Bounding_Box &) const;
+    void FromOBB(const Asura_Bounding_Box &, const Asura_Matrix_3x3 &, bool);
+    Asura_Bounding_Box Intersection(const Asura_Bounding_Box &) const;
+    float CalculateRadius() const;
+    Asura_Vector_3 GetMax() const;
+    Asura_Vector_3 GetMin() const;
+    Asura_Vector_3 GetNear(const Asura_Vector_3 &);
+    Asura_Vector_3 GetFar(const Asura_Vector_3 &);
+};
+#pragma warning(pop)

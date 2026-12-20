@@ -79,22 +79,47 @@ static inline __m128 _mm_asura_hadd3_ps(const __m128 afQ)
                                  _mm_shuffle_ps(afQ, afQ, _MM_SHUFFLE(2, 2, 2, 2))));
 }
 
+
+
+
+
+
+
+
+
+// match: 0x00E50D20
+static inline __m128 _mm_asura_zero_ps()
+{
+    __m128 afZero = _mm_setzero_ps();
+    return afZero;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#pragma warning(push)
+#pragma warning(disable : 4201)
 class Asura_AVector3 {
     union {
-        // VC9 C4201: the PDB places the four named components over the SIMD and array members.
-#pragma warning(push)
-#pragma warning(disable: 4201)
         struct {
             float m_fX;
             float m_fY;
             float m_fZ;
             float m_fW;
         };
-#pragma warning(pop)
         float m_afV[4];
         __m128 m_afQ;
     };
-
 public:
     Asura_AVector3(const Asura_AVector4 &);
     Asura_AVector3(const Asura_Vector_3 &);
@@ -160,6 +185,7 @@ public:
     void SelectEQ(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &);
     void SelectNE(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &);
 };
+#pragma warning(pop)
 
 
 
@@ -217,38 +243,12 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00B3C240
+// stop: the retained Asura_Affector_System.obj copy calls its own static _mm_asura_zero_ps.
+inline void Asura_AVector3::Zero()
+{
+    m_afQ = _mm_asura_zero_ps();
+}
 
 
 
@@ -416,5 +416,108 @@ inline float Asura_AVector3::operator*(const Asura_AVector3 &xV) const
     float fN;
 
     _mm_store_ss(&fN, _mm_asura_hadd3_ps(_mm_mul_ps(m_afQ, xV.m_afQ)));
+    return fN;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BCED00
+// stop: the retained Asura_Animation_IK_Chain.obj copy calls its own static _mm_asura_hadd3_ps.
+inline float Asura_AVector3::Magnitude() const
+{
+    float fN;
+
+    _mm_store_ss(&fN, _mm_sqrt_ss(_mm_asura_hadd3_ps(_mm_mul_ps(m_afQ, m_afQ))));
     return fN;
 }
