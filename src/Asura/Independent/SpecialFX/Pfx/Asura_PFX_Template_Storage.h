@@ -1,8 +1,8 @@
 #pragma once
 
+#include "Core/Resources/Asura_ResourceSetWithOverride.h"
 #include "SpecialFX/Pfx/Asura_PFX_Volume.h"
 
-template <typename T1, int N1> class Asura_ResourceSetWithOverride;
 class Asura_String;
 
 // guess: Asura_PFX_Effect_SourceProperties: read by 3 modules; narrowest common header (16 readers)
@@ -33,6 +33,10 @@ public:
     static Asura_ResourceSetWithOverride<T1, N1> &GetResourceSet();
     static bool AddExistingTemplateToCurrentBank(unsigned int);
 private:
-    static T1 *GetTemplateByHash_Internal(unsigned int, bool);
+    static T1 *GetTemplateByHash_Internal(unsigned int uHashID, bool bCheckForOverrides)
+    {
+        T1 *pxTemplate = bCheckForOverrides ? s_xResourceSet.GetResource(uHashID) : s_xResourceSet.GetResourceWithoutOverride(uHashID);
+        return pxTemplate;
+    }
     static Asura_ResourceSetWithOverride<T1, N1> s_xResourceSet;
 };

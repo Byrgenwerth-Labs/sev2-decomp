@@ -16,6 +16,7 @@ public:
     Asura_ResourceSetOverride(const Asura_ResourceSetOverride &);
     Asura_ResourceSetOverride &operator=(const Asura_ResourceSetOverride &);
     void SetHash(const unsigned int uHash);
+    // match: 0x0120A7C0
     unsigned int GetHash() const { return m_uHash; }
 };
 
@@ -28,6 +29,7 @@ public:
     ~Asura_ResourceSetOverrideMap() {}
     unsigned int GetOverride(unsigned int uHash) const;
     Asura_ResourceSetOverride<T> *GetOverrideEntry(unsigned int);
+    // match: 0x0120A760
     const Asura_ResourceSetOverride<T> *GetOverrideEntry(unsigned int uHash) const { return m_xHashTree.GetDataByHash(uHash, true); }
     void CreateOverride(unsigned int uHashFrom, unsigned int uHashTo);
     void RemoveOverride(unsigned int);
@@ -41,16 +43,20 @@ class Asura_ResourceSetWithOverride {
     typedef Asura_ResourceSetWithOverride_ConstOverrideMapIterator<T> ConstOverrideMapIterator;
     typedef Asura_ResourceSetWithOverride_OverrideMapIterator<T> OverrideMapIterator;
 public:
-    Asura_ResourceSetWithOverride(const char *szName);
-    virtual ~Asura_ResourceSetWithOverride();
+    // match: 0x0120AA20
+    Asura_ResourceSetWithOverride(const char *szName) : m_xResourceSet(szName) {}
+    // match: 0x0120AB10
+    virtual ~Asura_ResourceSetWithOverride() { FreeAllOverrideMaps(); }
     void Reset();
     void ResetBank(const unsigned int);
     const Asura_String &GetName() const;
     unsigned int GetHash() const;
     bool AddResource(const unsigned int uResourceHash, T &xData, bool bAssertIfAlreadyInBank);
-    T *GetResource(const unsigned int uResourceHash);
+    // match: 0x0120A2C0
+    T *GetResource(const unsigned int uResourceHash) { return m_xResourceSet.GetResource(GetOverride(uResourceHash)); }
     const T *GetResource(const unsigned int) const;
-    T *GetResourceWithoutOverride(const unsigned int);
+    // match: 0x00C49FF0
+    T *GetResourceWithoutOverride(const unsigned int uResourceHash) { return m_xResourceSet.GetResource(uResourceHash); }
     const T *GetResourceWithoutOverride(const unsigned int) const;
     unsigned int GetNumResources() const;
     void EnableOverrideMap(unsigned int, bool);
@@ -60,7 +66,8 @@ public:
     Asura_ResourceSetOverrideMap<T> *AllocateOverrideMap(unsigned int uHash) { return m_xOverrideMaps.AddOrFindNode(uHash, NULL, true); }
     Asura_ResourceSetOverrideMap<T> *GetOverrideMapByHash(unsigned int uHash) { return m_xOverrideMaps.GetDataByHash(uHash, true); }
     void FreeOverrideMap(unsigned int);
-    void FreeAllOverrideMaps();
+    // match: 0x01207750
+    void FreeAllOverrideMaps() { m_uOverrideMapEnabled = 0; m_xOverrideMaps.Reset(); }
     unsigned int GetNumOverrideMaps() const;
     unsigned int GetNumEnabledOverrideMaps() const;
     unsigned int GetOverride(unsigned int uHash) const;
@@ -77,6 +84,7 @@ void Asura_ResourceSetOverride<T>::SetHash(const unsigned int uHash)
     m_uHash = uHash;
 }
 
+// match: 0x0120A6D0
 template <typename T>
 unsigned int Asura_ResourceSetOverrideMap<T>::GetOverride(unsigned int uHash) const
 {
@@ -92,4 +100,16 @@ void Asura_ResourceSetOverrideMap<T>::CreateOverride(unsigned int uHashFrom, uns
     {
         pOverride->SetHash(uHashTo);
     }
+}
+
+// match: 0x0120A3F0
+template <typename T, int N>
+unsigned int Asura_ResourceSetWithOverride<T, N>::GetOverride(unsigned int uHash) const
+{
+    Asura_ResourceSetOverrideMap<T> *pxMap = (m_uOverrideMapEnabled != 0) ? m_xOverrideMaps.GetDataByHash(m_uOverrideMapEnabled, true) : NULL;
+    if (pxMap != NULL)
+    {
+        uHash = pxMap->GetOverride(uHash);
+    }
+    return uHash;
 }
