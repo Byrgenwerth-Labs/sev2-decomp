@@ -1,0 +1,151 @@
+#pragma once
+
+template <typename T> class Asura_AbstractClassFactory;
+class Asura_Chunk_Stream;
+template <typename T1, typename T2> class Asura_Collection_MultiMap;
+class Asura_EventContextCollection;
+template <typename T> class Asura_TrackingHandlePool;
+
+// pdbx: 0xE14A, 4 bytes, vtable 0x0193C2F4
+class Asura_EventCondition {
+public:
+    class Cache {
+    public:
+        typedef Asura_AbstractClassFactory<Asura_EventCondition::Cache> ClassFactory;
+        virtual unsigned int GetClassHash() const = 0; // vtable +0x00
+        virtual Asura_EventCondition::Cache *Duplicate() const; // vtable +0x04
+        static Asura_AbstractClassFactory<Asura_EventCondition::Cache> &GetClassFactory();
+        virtual ~Cache(); // vtable +0x08
+        virtual bool IsConditionMet(const Asura_EventContextCollection &) const = 0; // vtable +0x0C
+    protected:
+        Cache();
+        Cache(const Asura_EventCondition &xCondition, const Asura_EventContextCollection &xContexts);
+        Cache(const Asura_EventCondition::Cache &xOther);
+        const Asura_EventCondition &GetCondition() const;
+    private:
+        /* 0x0004 */ const Asura_EventCondition *m_pxCondition;
+        Asura_EventCondition::Cache &operator=(const Asura_EventCondition::Cache &);
+    };
+    typedef Asura_AbstractClassFactory<Asura_EventCondition> ClassFactory;
+    virtual unsigned int GetClassHash() const = 0; // vtable +0x00
+    virtual Asura_EventCondition *Duplicate() const; // vtable +0x04
+    static Asura_AbstractClassFactory<Asura_EventCondition> &GetClassFactory();
+    virtual bool ReadFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x08
+    virtual bool WriteToChunkStream(Asura_Chunk_Stream &xStream) const; // vtable +0x0C
+    virtual ~Asura_EventCondition(); // vtable +0x10
+    virtual bool CanCreateCache(const Asura_EventContextCollection &) const = 0; // vtable +0x14
+    virtual Asura_EventCondition::Cache *CreateCache(const Asura_EventContextCollection &) const = 0; // vtable +0x18
+protected:
+    Asura_EventCondition();
+    Asura_EventCondition(const Asura_EventCondition &xOther);
+    Asura_EventCondition &operator=(const Asura_EventCondition &xOther);
+};
+
+// pdbx: 0xE1AE, 4 bytes, vtable 0x0193C10C
+class Asura_EventAction {
+public:
+    class Cache {
+    public:
+        typedef Asura_AbstractClassFactory<Asura_EventAction::Cache> ClassFactory;
+        virtual unsigned int GetClassHash() const = 0; // vtable +0x00
+        virtual Asura_EventAction::Cache *Duplicate() const; // vtable +0x04
+        static Asura_AbstractClassFactory<Asura_EventAction::Cache> &GetClassFactory();
+        virtual ~Cache(); // vtable +0x08
+        virtual void Execute(Asura_EventContextCollection &) const = 0; // vtable +0x0C
+        virtual void OnTimerExpired(Asura_EventContextCollection &xContexts) const; // vtable +0x10
+    protected:
+        Cache();
+        Cache(const Asura_EventAction &xAction, const Asura_EventContextCollection &xContexts);
+        Cache(const Asura_EventAction::Cache &xOther);
+        const Asura_EventAction &GetAction() const;
+    private:
+        /* 0x0004 */ const Asura_EventAction *m_pxAction;
+        Asura_EventAction::Cache &operator=(const Asura_EventAction::Cache &);
+    };
+    typedef Asura_AbstractClassFactory<Asura_EventAction> ClassFactory;
+    virtual unsigned int GetClassHash() const = 0; // vtable +0x00
+    virtual Asura_EventAction *Duplicate() const; // vtable +0x04
+    static Asura_AbstractClassFactory<Asura_EventAction> &GetClassFactory();
+    virtual bool ReadFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x08
+    virtual bool WriteToChunkStream(Asura_Chunk_Stream &xStream) const; // vtable +0x0C
+    virtual ~Asura_EventAction(); // vtable +0x10
+    virtual bool CanCreateCache(const Asura_EventContextCollection &) const = 0; // vtable +0x14
+    virtual Asura_EventAction::Cache *CreateCache(const Asura_EventContextCollection &) const = 0; // vtable +0x18
+protected:
+    Asura_EventAction();
+    Asura_EventAction(const Asura_EventAction &xOther);
+    Asura_EventAction &operator=(const Asura_EventAction &xOther);
+};
+
+// pdbx: 0xE215, 8 bytes
+class Asura_Event {
+public:
+    class Cache {
+    public:
+        static unsigned int GetStaticClassHash();
+        unsigned int GetClassHash() const;
+        Cache();
+        Cache(const Asura_Event::Cache &xOther);
+        Cache(const Asura_Event &xEvent, const Asura_EventContextCollection &xContexts);
+        ~Cache();
+        bool Handle(Asura_EventContextCollection &xContexts) const;
+    private:
+        /* 0x0000 */ Asura_EventCondition::Cache *m_pxCondition;
+        /* 0x0004 */ Asura_EventAction::Cache *m_pxAction;
+        static const unsigned int s_uChunkVersion;
+        Asura_Event::Cache &operator=(const Asura_Event::Cache &);
+    };
+    static unsigned int GetStaticClassHash();
+    unsigned int GetClassHash() const;
+    bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    bool WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    Asura_Event();
+    Asura_Event(Asura_Chunk_Stream &xStream);
+    Asura_Event(const Asura_Event &xOther);
+    ~Asura_Event();
+    Asura_Event &operator=(const Asura_Event &xOther);
+    bool CanCreateCache(const Asura_EventContextCollection &xContexts) const;
+    Asura_Event::Cache *CreateCache(const Asura_EventContextCollection &xContexts) const;
+    static void DestroyCache(Asura_Event::Cache *&pxCache);
+    const Asura_EventCondition *GetCondition() const;
+    const Asura_EventAction *GetAction() const;
+private:
+    /* 0x0000 */ Asura_EventCondition *m_pxCondition;
+    /* 0x0004 */ Asura_EventAction *m_pxAction;
+    static const unsigned int s_uChunkVersion;
+};
+
+// pdbx: 0xE23A, 8 bytes
+class Asura_EventAction_CacheIdentifier {
+public:
+    Asura_EventAction_CacheIdentifier(const Asura_EventAction::Cache *pxActionCache, const int iContextHandle);
+    Asura_EventAction_CacheIdentifier(const Asura_EventAction_CacheIdentifier &xOther);
+    Asura_EventAction_CacheIdentifier &operator=(const Asura_EventAction_CacheIdentifier &xOther);
+    ~Asura_EventAction_CacheIdentifier();
+    const Asura_EventAction::Cache *GetCache() const;
+    int GetContextHandle() const;
+private:
+    /* 0x0000 */ const Asura_EventAction::Cache *m_pxCache;
+    /* 0x0004 */ int m_iContextHandle;
+};
+
+// guess: Asura_Event_System: out-of-line functions in Asura_Event.cpp (9)
+// pdbx: 0x20BEE, 1 bytes
+class Asura_Event_System {
+public:
+    static void Initialise();
+    static void Reset();
+    static void Shutdown();
+    static void Update();
+    static bool RegisterActionTimer(const float fDuration, const Asura_EventAction::Cache *const pxActionCache, const Asura_EventContextCollection &xContexts);
+    static bool UnregisterActionTimer(const Asura_EventAction::Cache *const pxActionCache);
+private:
+    static void UpdateTimers();
+    static void ResetClonedEventContextPool();
+    static void DeleteClonedEventContext(const int iContextHandle);
+public:
+    typedef Asura_Collection_MultiMap<float,Asura_EventAction_CacheIdentifier> EventActionTimerCollection;
+private:
+    static Asura_Collection_MultiMap<float,Asura_EventAction_CacheIdentifier> s_xEventActionTimers;
+    static Asura_TrackingHandlePool<Asura_EventContextCollection *> s_xClonedEventContextPool;
+};

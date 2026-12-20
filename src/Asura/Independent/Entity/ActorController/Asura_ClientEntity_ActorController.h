@@ -1,0 +1,27 @@
+#pragma once
+
+#include "Entity/Asura_Entity.h"
+
+template <typename T> class Asura_Hashed_List;
+class Asura_Message;
+
+// pdbx: 0xFBEF, 48 bytes
+class Asura_ClientEntity_ActorController : public Asura_Entity_Client {
+public:
+    typedef Asura_Entity_Client PARENT;
+    virtual ~Asura_ClientEntity_ActorController();
+    virtual bool HandleMessage(const Asura_Message *pxMessage);
+    virtual void ChangePuppetGuid(const unsigned int uGuid); // vtable +0x04
+    unsigned int GetPuppetGuid() const;
+    Asura_Entity_Client *GetPuppet() const;
+    void SetLastUpdateTime(const float fTime);
+    float GetLastUpdateTime() const;
+    static Asura_ClientEntity_ActorController *FindEntity(const unsigned int uGuid);
+    static Asura_Hashed_List<Asura_ClientEntity_ActorController> *GetList();
+protected:
+    Asura_ClientEntity_ActorController(unsigned short usClassification, unsigned int uGuid);
+private:
+    /* 0x000C */ unsigned int m_uPuppetGuid;
+    /* 0x0010 */ float m_fLastUpdateTime;
+    static Asura_Hashed_List<Asura_ClientEntity_ActorController> s_xList;
+};

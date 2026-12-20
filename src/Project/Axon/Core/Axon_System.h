@@ -1,0 +1,123 @@
+#pragma once
+
+#include "Collections/Deprecated/Asura_HashTree.h"
+
+class Asura_Chunk_Stream;
+template <typename T> class Asura_Collection_LinkedList;
+class Asura_Msg_Move;
+class Asura_Scheduler;
+class Asura_Vector_2;
+class Axon_Brain;
+class Axon_Move_Registry;
+class Axon_Sound_Registry;
+
+// pdbx: 0x3B29, 4 bytes, vtable 0x019C6EB8
+class Axon_System {
+public:
+    static void Initialise();
+    static void Update();
+    static void Render();
+    static void Shutdown();
+    static void Reset();
+    static void PostLoadInitialise();
+    static void RegisterBrain(Axon_Brain *pxBrain);
+    static void UnregisterBrain(Axon_Brain *pxBrain);
+    typedef Asura_Collection_LinkedList<Axon_Brain *> BrainCollection;
+    static const Asura_Collection_LinkedList<Axon_Brain *> &GetBrains();
+    static const Axon_Brain *GetBrain(const unsigned int uOwnerGuid);
+    static Asura_Scheduler &GetBehaviourUpdateScheduler();
+    static Asura_Scheduler &GetKnowledgeUpdateScheduler();
+    static Axon_Sound_Registry *GetSoundRegistry();
+    static Axon_Move_Registry *GetMoveRegistry();
+    static bool ConsoleCmd_AIActorBreakpointsToggle(unsigned int uGuid, bool bInterrogate, bool bHelp);
+    static bool ConsoleCmd_AIActorBreakpointsUnpause(unsigned int uGuid, bool bInterrogate, bool bHelp);
+    static bool ConsoleCmd_AIActorRenderAll(bool bRender, bool bInterrogate, bool bHelp);
+    static bool ConsoleCmd_AIGS2Render(bool bRender, bool bInterrogate, bool bHelp);
+    static bool ConsoleCmd_AINavRenderLinksAll(bool bRender, bool bInterrogate, bool bHelp);
+    static bool ConsoleCmd_AINavRenderLinksBlocked(bool bRender, bool bInterrogate, bool bHelp);
+    static bool ConsoleCmd_AINavRenderRange(float fRange, bool bInterrogate, bool bHelp);
+    static bool ConsoleCmd_AINavRenderWPs(bool bRender, bool bInterrogate, bool bHelp);
+    static bool ConsoleCmd_AISchedulerRender(bool bRender, bool bInterrogate, bool bHelp);
+    static bool ConsoleCmd_AISchedulerResetStats(bool bHelp);
+    static bool ConsoleCmd_AISpawnersRender(bool bRender, bool bInterrogate, bool bHelp);
+    static bool ConsoleCmd_AISystemUpdate(bool bUpdate, bool bInterrogate, bool bHelp);
+    static bool ConsoleCmd_AISystemPrintAllocations(bool bHelp);
+    static bool ConsoleCmd_AISystemPrintBehaviourSizes(bool bHelp);
+    static bool GetRenderNavWPs();
+    static bool GetRenderNavLinksAll();
+    static bool GetRenderNavLinksBlocked();
+    static float GetRenderNavRangeSQ();
+    static bool GetShouldUpdateAI();
+    static bool GetRenderScheduler();
+    static Asura_Vector_2 &GetTextRenderPos();
+    static unsigned int GetOutputLevel();
+protected:
+    Axon_System();
+    virtual ~Axon_System(); // vtable +0x00
+    virtual void InitialiseThis(); // vtable +0x04
+    virtual void UpdateThis(); // vtable +0x08
+    virtual void RenderThis(); // vtable +0x0C
+    virtual void ShutdownThis(); // vtable +0x10
+    virtual void ResetThis(); // vtable +0x14
+    virtual void PostLoadInitialiseThis(); // vtable +0x18
+    virtual Axon_Sound_Registry *CreateSoundRegistry(); // vtable +0x1C
+    virtual void DestroySoundRegistry(Axon_Sound_Registry *&pxRegistry); // vtable +0x20
+    virtual Axon_Move_Registry *CreateMoveRegistry(); // vtable +0x24
+    virtual void ResetSchedulerStatistics(); // vtable +0x28
+    virtual void RenderNavWPs(); // vtable +0x2C
+    virtual void RenderNavLinks(); // vtable +0x30
+    virtual void RenderNavLinksBlocked(); // vtable +0x34
+    virtual void RenderScheduler(); // vtable +0x38
+    static Axon_System *Project_CreateAxonSystem();
+private:
+    static void LogInternal(const char *, char *);
+protected:
+    static Axon_System *s_pxAxonSystem;
+    static Axon_Sound_Registry *s_pxSoundRegistry;
+    static Asura_Collection_LinkedList<Axon_Brain *> s_xBrains;
+    static Asura_Scheduler s_xBehaviourUpdateScheduler;
+    static Asura_Scheduler s_xKnowledgeUpdateScheduler;
+    static Axon_Move_Registry *s_pxMoveRegistry;
+    static bool s_bSupportFreeMovementMoveExactlyTo;
+private:
+    static unsigned int s_uOutputLevel;
+    static bool s_bRenderNavWPs;
+    static bool s_bRenderNavLinksAll;
+    static bool s_bRenderNavLinksBlocked;
+    static float s_fRenderNavRangeSQ;
+    static bool s_bUpdateAI;
+    static bool s_bRenderScheduler;
+    static Asura_Vector_2 s_xTextPosition;
+};
+
+// pdbx: 0x3B9C, 8 bytes, vtable 0x019C6A34
+class Axon_Move_DescNode {
+public:
+    Axon_Move_DescNode(const char *pzName);
+    virtual ~Axon_Move_DescNode(); // vtable +0x00
+    virtual const char *GetMoveName() const; // vtable +0x04
+    virtual Asura_Msg_Move *CreateMoveMessage() const = 0; // vtable +0x08
+    virtual unsigned int GetSizeOfMoveMessage() const = 0; // vtable +0x0C
+    virtual void WriteToChunkStream(Asura_Msg_Move *, Asura_Chunk_Stream &) const = 0; // vtable +0x10
+    virtual void ReadFromChunkStream(Asura_Msg_Move *, Asura_Chunk_Stream &) const = 0; // vtable +0x14
+    virtual unsigned int GetSizeOfChunkData(Asura_Msg_Move *) const = 0; // vtable +0x18
+    virtual void ClearFlags(Asura_Msg_Move *) = 0; // vtable +0x1C
+protected:
+    /* 0x0004 */ const char *m_pzMoveName;
+};
+
+// guess: Axon_Move_Registry: out-of-line functions in Axon_System.cpp (6)
+// pdbx: 0x3B84, 36 bytes, vtable 0x01A247FC
+class Axon_Move_Registry {
+public:
+    Axon_Move_Registry();
+    virtual ~Axon_Move_Registry(); // vtable +0x00
+    virtual void Initialise(); // vtable +0x04
+    unsigned int GetNumberOfNodes() const;
+    Axon_Move_DescNode *GetMoveDescNodeByHash(const unsigned int uMoveHash);
+protected:
+    virtual void AddMoves(); // vtable +0x08
+    static void Traverse_DeleteAll(unsigned int uHashID, Axon_Move_DescNode **ppxMoveNode);
+    /* 0x0004 */ Asura_TemplateHashTree<Axon_Move_DescNode *> m_xMoveDescTree;
+    static unsigned int s_uBuildNameListIndex;
+};
