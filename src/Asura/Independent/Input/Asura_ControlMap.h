@@ -145,7 +145,9 @@ public:
     void Activate();
     void Update();
     void Deactivate();
-    float GetScale(const unsigned int) const;
+    // match: 0x0170F680
+    // Asura_ControlMap::GetScale
+    float GetScale(const unsigned int uMapping) const { return m_pfScales[uMapping]; }
     void SetScale(const unsigned int, const float);
     bool IsActive() const;
     float GetValue(const unsigned int) const;

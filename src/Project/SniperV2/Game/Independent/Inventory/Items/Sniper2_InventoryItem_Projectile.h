@@ -37,7 +37,9 @@ public:
     void SetProjectileGuid(const unsigned int uGuid);
     unsigned int GetProjectileGuid() const;
     float GetTimer() const;
-    bool HasArc() const;
+    // match: 0x01714F60
+    // Sniper2_InventoryItem_Projectile::HasArc
+    bool HasArc() const { return m_pxProjectileArc != NULL; }
     bool SentThrowMessage();
     void DropProjectile();
     Asura_Vector_3 GetPredictedProjectileImpactPos() const;

@@ -23,7 +23,9 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void AddConsoleCommands();
     void SetLocalToDefaults();
-    bool IsLookInverted() const;
+    // match: 0x0170FD40
+    // Sniper2_ControlsSettings::IsLookInverted
+    bool IsLookInverted() const { return m_bInvertYAxis; }
     // match: 0x015070D0
     void ToggleLookInverted() { m_bInvertYAxis = !m_bInvertYAxis; }
     // match: 0x0166DB80
@@ -33,8 +35,12 @@ public:
     void ResetSensitivity();
     void SetSensitivityX(float);
     void SetSensitivityY(float);
-    float GetSensitivityX() const;
-    float GetSensitivityY() const;
+    // match: 0x0170FD80
+    // Sniper2_ControlsSettings::GetSensitivityX
+    float GetSensitivityX() const { return m_fXAxisSensitivity; }
+    // match: 0x0170FDC0
+    // Sniper2_ControlsSettings::GetSensitivityY
+    float GetSensitivityY() const { return m_fYAxisSensitivity; }
     float GetMaxXSensitivity() const;
     float GetMaxYSensitivity() const;
     float GetMinXSensitivity() const;

@@ -69,7 +69,9 @@ public:
     static bool IsNetworkInitialised() { return s_pxMessagePool != NULL; }
     static void Update();
     static void EndOfFrameUpdate();
-    static bool IsSendingDataAtEndOfFrame();
+    // match: 0x0170D420
+    // Asura_Network::IsSendingDataAtEndOfFrame
+    static bool IsSendingDataAtEndOfFrame() { return s_bSendThisFrame; }
     static bool IsWaitingForClientGuid();
     static void StartGame();
     static void ForceClientUpdateAtEndOfFrame();

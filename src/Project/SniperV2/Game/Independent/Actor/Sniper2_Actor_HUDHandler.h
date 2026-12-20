@@ -222,8 +222,22 @@ public:
     static bool IsCarryingPart();
     static void DisplayWeaponsAndAmmo();
     static bool IsDisplayingWeaponsAndAmmo();
-    static void DisplayNextItemModifier(bool bDisplay);
-    static void DisplayPreviousItemModifier(bool bDisplay);
+    // match: 0x01713A10
+    // Sniper2_Actor_HUDHandler::DisplayNextItemModifier
+    static void DisplayNextItemModifier(bool bDisplay)
+    {
+        if (s_pxHUDHandler != NULL) {
+            s_bDisplayNextItemModifier = bDisplay;
+        }
+    }
+    // match: 0x01713A60
+    // Sniper2_Actor_HUDHandler::DisplayPreviousItemModifier
+    static void DisplayPreviousItemModifier(bool bDisplay)
+    {
+        if (s_pxHUDHandler != NULL) {
+            s_bDisplayPreviousItemModifier = bDisplay;
+        }
+    }
     static void DisplayRifleModifier(bool bDisplay);
     static void DisplayWeaponModifier(bool bDisplay);
     static bool AllowNoiseLevelForTagsOnly();
