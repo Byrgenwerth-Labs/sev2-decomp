@@ -125,11 +125,13 @@ Every tool is a C program (tooling is written in C, not Python) built with `cmak
 | `place`: insert one or all missing inline functions into a header on their PDB lines without moving occupied lines | `pdbx.exe place <header> <0xVA> [--from <file>] [--write]`, `pdbx.exe place --missing <header> [--object <obj>] [--write]` |
 | `linecheck`: find `// match:` functions whose opening brace (or header range) drifted from the PDB | `pdbx.exe linecheck [<file\|dir>...]` |
 | `linealign`: align `// match:` functions to their PDB lines in blank gaps and report off-table statements | `pdbx.exe linealign <file\|dir>... [--write] [--no-statements]` |
+| `stop`: insert or lift a `// stop:` annotation without shifting any function's lines | `pdbx.exe stop <file> <0xVA\|name> "<reason>" [--write]`, `pdbx.exe stop --lift <file> <0xVA\|name> [--write]` |
 | `pick`: the modules to reconstruct next (small, their headers written), lanes for parallel workers, the headers to write first | `pdbx.exe pick [--top N] [--lanes K] [--busy <running lanes>]`, `pdbx.exe pick --missing-headers` |
 | `xref`: who calls or refers to a procedure or global, or what one refers to | `pdbx.exe xref <0xVA\|name>`, `pdbx.exe xref --from <0xVA\|name>` |
 | `rules`: the code rules checked mechanically ([docs/rules.md](docs/rules.md)) | `rules.exe [<path>...]` (`--warnings`: the style tier too) |
 | `match <unit>`: the inner loop | `match.exe src/<path>.cpp` (`--summary`: the functions not `MATCH`, and the totals) |
 | `diff <function>`: ours against the target's, side by side, referents named (repeatable) | `match.exe src/<path>.cpp --diff <name> [--diff <name> ...]` (a short name will do: `ReadFromChunkStream`; `--diff-all` for every non-`MATCH` function) |
+| `lines`: compare our `.debug$S` C13 line table against the PDB's `lines.tsv` per function | `match.exe src/<path>.cpp --lines [--summary] [--verbose]` |
 | `temp-offset`: measure the VC9 `-ZI` `$T` counter offset (mod 1024) for temporary-layout `DIFF`s | `match.exe src/<path>.cpp --temp-offset` (measurement only, in scratch) |
 | `temp-stops`: stop claimed temp-layout `DIFF`s and lift temp-layout stops that `MATCH` again without moving lines | `match.exe --temp-stops [<unit>...] [--write] [--jobs N]` |
 | `includes`: original PDB headers and MD5 checksums against our compile's deps record | `match.exe src/<path>.cpp --includes` |
