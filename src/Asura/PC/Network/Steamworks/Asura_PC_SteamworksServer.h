@@ -2,6 +2,8 @@
 
 #include "steam/ISteamapps.h"
 #include "steam/Steam_GameServer.h"
+#include "Network/Asura_NetSocket.h"
+#include "Core/Memory/Asura_Mem.h"
 
 template <typename T> class Asura_List;
 template <typename T> class Asura_PC_Steam_Callback;
@@ -18,7 +20,15 @@ struct SteamServersDisconnected_t;
 // pdbx: 0xA2F6, 16 bytes
 class Asura_PC_Steamworks_ServerConfig {
 public:
-    Asura_PC_Steamworks_ServerConfig();
+    // match: 0x01421C60
+    Asura_PC_Steamworks_ServerConfig()
+    {
+        m_usMaxPlayers = 0;
+        m_usCurrentPlayers = 0;
+        m_usBotPlayers = 0;
+        m_eAuthLevel = ASURA_PC_STEAMWORKS_NO_AUTHENTICATE;
+        m_bPassworded = false;
+    }
     /* 0x0000 */ unsigned short m_usMaxPlayers;
     /* 0x0002 */ unsigned short m_usCurrentPlayers;
     /* 0x0004 */ unsigned short m_usBotPlayers;
@@ -26,12 +36,42 @@ public:
     /* 0x000C */ bool m_bPassworded;
 };
 
+// pdbx: 0xA32B, 76 bytes
+class Asura_PC_Steamworks_ServerPlayer {
+    friend class Asura_PC_SteamworksServer;
+public:
+    void SetName(const wchar_t *);
+    void SetScore(const unsigned int);
+    void SetSteamID(const CSteamID);
+private:
+    /* 0x0000 */ CSteamID m_xSteamID;
+    /* 0x0008 */ unsigned int m_uScore;
+    /* 0x000C */ char m_szPlayerName[64];
+};
+
 // pdbx: 0xA2FB, 136 bytes
 class Asura_PC_Steamworks_ServerBan {
 public:
-    Asura_PC_Steamworks_ServerBan();
+    // match: 0x0141DC10
+    Asura_PC_Steamworks_ServerBan()
+    {
+        m_uSteamID = 0;
+        Asura_Mem::Set(m_wszDisplayName, 0, sizeof(m_wszDisplayName));
+    }
     /* 0x0000 */ unsigned __int64 m_uSteamID;
     /* 0x0008 */ wchar_t m_wszDisplayName[64];
+};
+
+// pdbx: 0x17AAA, 64 bytes
+class Asura_PC_Steamworks_ClientInfo {
+public:
+    static const unsigned int uMAX_APPID_TO_CHECK = 8;
+    /* 0x0000 */ Asura_NetAddress m_xAddress;
+    /* 0x0010 */ unsigned short m_usPort;
+    /* 0x0012 */ bool m_bPendingAuth;
+    /* 0x0014 */ float m_fConnectionTime;
+    /* 0x0018 */ unsigned int m_auAppIDs[8];
+    /* 0x0038 */ unsigned int m_uNumAppIDs;
 };
 
 // pdbx: 0xA378, 1 bytes
@@ -121,3 +161,5 @@ private:
 
 // match: 0x0141ABF0
 inline ASURA_PC_STEAMWORKS_AUTH_LEVEL Asura_PC_SteamworksServer::GetAuthLevel() { return s_eAuthLevel; }
+// match: 0x013FB460
+inline bool Asura_PC_SteamworksServer::IsServerRunning() { return s_bServerRunning; }
