@@ -177,8 +177,8 @@ void Sniper2_Behaviour_BTA_TankMachineGun::Update(const float fTimeslice)
 }
 
 
+
 // match: 0x014A1C20
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Behaviour_BTA_TankMachineGun::UpdateMarkerPointsData()
 {
     m_pxTank = static_cast<Sniper2_ServerVehicle_Tank *>(GetVehicleBrain().GetOwnerVehicle());
