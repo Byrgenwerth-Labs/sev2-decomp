@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ChunkSystem/Asura_Chunk_Hierarchy.h"
 #include "Collections/Asura_Collection_Vector.h"
 
 class Asura_AMatrix4x4;
@@ -8,10 +9,30 @@ class Asura_Animation_Flag_Interval;
 class Asura_Animation_Sound;
 class Asura_Bounding_Box;
 class Asura_Cached_KeyFrame;
+
+
+
+
+
+
+
+
+
+
+
+
 class Asura_CollisionMesh;
 class Asura_Collision_Object;
 class Asura_Comp_Quat_Fast;
 class Asura_Hierarchy_Bone;
+
+
+
+
+
+
+
+
 // pdbx: 0x6626, 20 bytes
 class Asura_Hierarchy_Bone_QuatKeyFrame {
 public:
@@ -222,7 +243,525 @@ public:
     bool HasCompressedKeyFrames() const;
     int GetNumberOfKeyFrames(const unsigned int uBone) const;
     void GetKeyFrameQuat(Asura_Quat &xQuat, const unsigned int uBone, const unsigned int uFrameNumber) const;
-    void SlowGetKeyFrameQuat(Asura_Quat &xQuat, const unsigned int uBone, const unsigned int uFrameNumber) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00BC7590
+    void SlowGetKeyFrameQuat(Asura_Quat &xQuat, const unsigned int uBone, const unsigned int uFrameNumber) const
+    {
+        if (BoneAnims != NULL) {
+            ASURA_ASSERT(BoneAnims[uBone].KeyFrames, "no keyframes");
+            xQuat = BoneAnims[uBone].KeyFrames[uFrameNumber].Quat;
+        } else {
+            GetKeyFrameQuat(xQuat, uBone, uFrameNumber);
+        }
+    }
     float GetKeyFrameTime(const unsigned int, const unsigned int) const;
     unsigned int GetBoneFirstKeyframeIndex(const unsigned int uBone) const;
     const unsigned short *GetCompressedTimeKeyFrames() const;
@@ -286,7 +825,6 @@ private:
     /* 0x0074 */ unsigned int *m_puBoneIDs;
     /* 0x0078 */ Asura_Collection_Vector<unsigned int> m_xMetaTagReferenceList;
 };
-
 // pdbx: 0x66B1, 1 bytes
 class Asura_Hierarchy_System {
 public:
@@ -322,7 +860,6 @@ private:
     static bool s_bHierarchyInstancingEnabled;
     static int s_iMultipleStripInstancingThreshold;
 };
-
 // guess: Asura_Hierarchy_Section: out-of-line functions in Asura_Hierarchy.cpp (2)
 // pdbx: 0x664C, 4 bytes
 class Asura_Hierarchy_Section {
@@ -331,7 +868,6 @@ public:
     ~Asura_Hierarchy_Section();
     /* 0x0000 */ Asura_CollisionMesh *m_pxLOSMesh;
 };
-
 inline void Asura_Hierarchy_Anim::Initialise(int bones, float duration, bool bHasMovementData)
 {
     ASURA_ASSERT(!BoneAnims, "Already initialised");
@@ -339,4 +875,26 @@ inline void Asura_Hierarchy_Anim::Initialise(int bones, float duration, bool bHa
     Duration = duration;
     m_bHasMovementData = bHasMovementData;
     BoneAnims = (GetBoneArraySize() > 0) ? new Asura_Hierarchy_Bone_Anim[GetBoneArraySize()] : NULL;
+}
+// match: 0x00BC76B0
+inline unsigned int Asura_Hierarchy_Anim::GetBoneFirstKeyframeIndex(const unsigned int uBone) const
+{
+    return m_pxCompressedBoneData[uBone].m_usFirstKeyFrameIndex;
+}
+// match: 0x00BC7700
+inline const unsigned short *Asura_Hierarchy_Anim::GetCompressedTimeKeyFrames() const
+{
+    return m_pxCompressedTimeKeyFrames;
+}
+// match: 0x00BC7740
+inline float Asura_Hierarchy_Anim::FastGetCompressedKeyFrameTime(const unsigned short *usCompressedTimeKeyFrames, const unsigned int uBoneFirstKeyframeIndex, const unsigned int uFrameNumber)
+{
+    unsigned int u = uFrameNumber + uBoneFirstKeyframeIndex;
+    int iCompressedTime = usCompressedTimeKeyFrames[u];
+    return (iCompressedTime == 65535) ? 1.0f : ((float)iCompressedTime / 65535.0f);
+}
+// match: 0x00BC7B00
+inline int Asura_Hierarchy_Anim::GetMovementBoneIndex() const
+{
+    return m_bHasMovementData ? NumberOfBones : -1;
 }

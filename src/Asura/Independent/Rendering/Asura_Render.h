@@ -249,7 +249,8 @@ public:
     static void SetRenderForWidescreen(bool);
     static bool ShouldRenderForWidescreen();
     static void SetSystemEnabled(const ASURA_RENDER_SYSTEMS, const bool);
-    static bool IsSystemEnabled(ASURA_RENDER_SYSTEMS eSystem);
+    // match: 0x00BC8660
+    static bool IsSystemEnabled(ASURA_RENDER_SYSTEMS eSystem) { return s_abSystemEnabled[eSystem]; }
     static void AddToTrianglesRendered(const int, const int, const ASURA_RENDER_TTYPE);
     static void AddToTriPassesRendered(int);
     static void AddToPatchesRendered(int);
@@ -260,8 +261,10 @@ public:
     static int GetNumPatchesRendered();
     static void AddToSkinHierarchiesOutOfView(unsigned int);
     static unsigned int GetSkinHierarchiesOutOfViewThisFrame();
-    static void AddToSmoothSkinsRendered(unsigned int uCount);
-    static void AddToHierarchiesRendered(unsigned int uCount);
+    // match: 0x00BC86A0
+    static void AddToSmoothSkinsRendered(unsigned int uCount) { s_uNumSmoothSkinsRendered += uCount; }
+    // match: 0x00BC86E0
+    static void AddToHierarchiesRendered(unsigned int uCount) { s_uNumHierarchiesRendered += uCount; }
     static void AddToShapesRendered(unsigned int);
     static unsigned int GetSmoothSkinsRenderedThisFrame();
     static unsigned int GetHierarchiesRenderedThisFrame();
