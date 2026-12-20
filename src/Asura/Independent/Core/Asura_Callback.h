@@ -985,14 +985,16 @@ private:
     CallbackFnPtr m_pCallbackFnPtr;
 };
 
-
-
-
-
-
-
-
-
+template<class R, class A1, class A2>
+class Asura_Callback_Base_2Arg {
+public:
+    virtual ~Asura_Callback_Base_2Arg();
+    virtual Asura_Callback_Base_2Arg<R, A1, A2> *Clone(void *) const = 0;
+    virtual Asura_Callback_Base_2Arg<R, A1, A2> *Clone() const = 0;
+    virtual R Execute(A1, A2) const = 0;
+    virtual bool IsNull() const = 0;
+    virtual unsigned int GetSize() const = 0;
+};
 
 
 
@@ -1143,15 +1145,13 @@ private:
 
 
 template<class R, class A1, class A2>
-class Asura_Callback_Base_2Arg {
-public:
-    virtual ~Asura_Callback_Base_2Arg() { }
-    virtual Asura_Callback_Base_2Arg<R, A1, A2> *Clone(void *) const = 0;
-    virtual Asura_Callback_Base_2Arg<R, A1, A2> *Clone() const = 0;
-    virtual R Execute(A1, A2) const = 0;
-    virtual bool IsNull() const = 0;
-    virtual unsigned int GetSize() const = 0;
-};
+inline Asura_Callback_Base_2Arg<R, A1, A2>::~Asura_Callback_Base_2Arg() { }
+
+
+
+
+
+
 
 template<class R, class A1, class A2>
 class Asura_Callback_Wrapper_2Arg {
@@ -1229,14 +1229,16 @@ private:
     Asura_Callback_Base_2Arg<R, A1, A2> *m_pxCallback;
 };
 
-
-
-
-
-
-
-
-
+template<class R, class A1, class A2, class A3, class A4>
+class Asura_Callback_Base_4Arg {
+public:
+    virtual ~Asura_Callback_Base_4Arg();
+    virtual Asura_Callback_Base_4Arg<R, A1, A2, A3, A4> *Clone(void *) const = 0;
+    virtual Asura_Callback_Base_4Arg<R, A1, A2, A3, A4> *Clone() const = 0;
+    virtual R Execute(A1, A2, A3, A4) const = 0;
+    virtual bool IsNull() const = 0;
+    virtual unsigned int GetSize() const = 0;
+};
 
 
 
@@ -1518,15 +1520,13 @@ private:
 
 
 template<class R, class A1, class A2, class A3, class A4>
-class Asura_Callback_Base_4Arg {
-public:
-    virtual ~Asura_Callback_Base_4Arg() { }
-    virtual Asura_Callback_Base_4Arg<R, A1, A2, A3, A4> *Clone(void *) const = 0;
-    virtual Asura_Callback_Base_4Arg<R, A1, A2, A3, A4> *Clone() const = 0;
-    virtual R Execute(A1, A2, A3, A4) const = 0;
-    virtual bool IsNull() const = 0;
-    virtual unsigned int GetSize() const = 0;
-};
+inline Asura_Callback_Base_4Arg<R, A1, A2, A3, A4>::~Asura_Callback_Base_4Arg() { }
+
+
+
+
+
+
 
 template<class R, class A1, class A2, class A3, class A4>
 class Asura_Callback_Wrapper_4Arg {
