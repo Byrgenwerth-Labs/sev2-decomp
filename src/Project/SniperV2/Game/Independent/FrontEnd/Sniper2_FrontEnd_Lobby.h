@@ -252,8 +252,10 @@ protected:
 class Sniper2_LobbySettings {
 public:
     void Reset();
-    static void SetDefaultMaxPlayers(unsigned int uPlayers);
-    static void SetDefaultGametype(unsigned char ucGameType);
+    // match: 0x01652020
+    static void SetDefaultMaxPlayers(unsigned int uPlayers) { s_uDefaultMaxPlayers = uPlayers; }
+    // match: 0x01652060
+    static void SetDefaultGametype(unsigned char ucGameType) { s_ucDefaultGametype = ucGameType; }
     static unsigned char GetDefaultGametype();
     /* 0x0000 */ unsigned int m_uMaxPlayers;
     /* 0x0004 */ unsigned int m_uPrivateSlots;

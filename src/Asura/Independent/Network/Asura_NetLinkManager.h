@@ -87,7 +87,8 @@ public:
     static bool GetIsOnline();
     static bool HasConnectionDropped();
     static bool HasConnectionFailed();
-    static bool HasError();
+    // match: 0x016539E0
+    static bool HasError() { return HasConnectionDropped() || HasConnectionFailed(); }
     static bool DropConnection(ASURA_NETLINK_ERROR eDropStatus, ASURA_NETLINK_LEVEL eLevel);
     static ASURA_NETLINK_LEVEL GetTargetLevel();
     static ASURA_NETLINK_LEVEL GetLastTargetLevel();

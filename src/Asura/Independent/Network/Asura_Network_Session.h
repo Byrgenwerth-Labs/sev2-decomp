@@ -62,8 +62,10 @@ public:
     unsigned int GetServerSessionID() const;
     const void *GetPlatformSessionData() const;
     unsigned int GetPlatformSessionDataSize() const;
-    const void *GetProjectSessionData() const;
-    unsigned int GetProjectSessionDataSize() const;
+    // match: 0x0164F430
+    const void *GetProjectSessionData() const { return m_pProjectSessionData; }
+    // match: 0x0164F470
+    unsigned int GetProjectSessionDataSize() const { return m_uProjectSessionDataSize; }
     const void *GetLobbyData() const;
     unsigned int GetLobbyDataSize() const;
     // match: 0x0107E250
