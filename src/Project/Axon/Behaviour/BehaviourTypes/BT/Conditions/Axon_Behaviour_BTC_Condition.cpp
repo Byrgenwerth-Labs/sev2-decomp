@@ -59,14 +59,14 @@ Axon_Behaviour_BTC_Condition::Axon_Behaviour_BTC_Condition(Axon_Brain &xBrain)
 bool Axon_Behaviour_BTC_Condition::IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const
 {
     return (uBehaviourType == 907u) ? true : Axon_Behaviour_BTC_Base::IsBaseOrDerivativeOf(uBehaviourType);
-}// match: 0x018352A0
+}
+// match: 0x018352A0
 // stop: CRC: ucIgnore scope 5 vs 6 (extra scope in ASURA_ASSERTF); bytes and referents identical
 void Axon_Behaviour_BTC_Condition::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion;
     xStream >> uVersion;
     if (uVersion > uCURRENT_CHUNK_VERSION) {
-
 
         ASURA_ASSERTF(false, "Axon_Behaviour_BTC_Condition::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
         return;
@@ -661,14 +661,14 @@ Axon_Behaviour_BTC_ExprCondition::Axon_Behaviour_BTC_ExprCondition(Axon_Brain &x
 bool Axon_Behaviour_BTC_ExprCondition::IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const
 {
     return (uBehaviourType == 920u) ? true : Axon_Behaviour_BTC_Base::IsBaseOrDerivativeOf(uBehaviourType);
-}// match: 0x018379F0
+}
+// match: 0x018379F0
 // stop: CRC: ucIgnore scope 5 vs 6 (extra scope in ASURA_ASSERTF); bytes and referents identical
 void Axon_Behaviour_BTC_ExprCondition::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion;
     xStream >> uVersion;
     if (uVersion > uCURRENT_CHUNK_VERSION) {
-
 
         ASURA_ASSERTF(false, "Axon_Behaviour_BTC_Condition::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
         return;

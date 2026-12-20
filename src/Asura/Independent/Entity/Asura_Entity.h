@@ -740,8 +740,6 @@ inline const Asura_Classified_List<Asura_Entity_Client> *Asura_Entity_Client::Ge
 
 
 
-
-
 // match: 0x00DADF30
 inline void Asura_Entity_Client::AddToUpdateableClientList(Asura_Entity_Client *pxEntity)
 {
@@ -749,6 +747,9 @@ inline void Asura_Entity_Client::AddToUpdateableClientList(Asura_Entity_Client *
 }
 // match: 0x00DAD3A0
 inline void Asura_Entity_Client::RemoveFromUpdateableClientList(Asura_Entity_Client *pxEntity) { pxEntity->RemoveFromUpdateableList(); }
+
+
+
 
 
 

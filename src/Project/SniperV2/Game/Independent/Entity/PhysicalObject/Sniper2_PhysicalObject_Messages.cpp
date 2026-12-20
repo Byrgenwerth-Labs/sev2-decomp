@@ -1,4 +1,5 @@
 #include "Entity/PhysicalObject/Sniper2_PhysicalObject_Messages.h"
+#include "Animation/Asura_PlatformHierarchy.h"
 #include "Entity/PhysicalObject/Sniper2_ServerEntity_PhysicalObject.h"
 #include "Entity/PhysicalObject/Asura_ServerEntity_PhysicalObject.h"
 #include "Entity/Damage/Sniper2_EntityDamage_RequestVictim.h"
@@ -7,7 +8,6 @@
 #include "Core/Asura_Timers.h"
 #include "Network/Asura_Guid.h"
 #include "Network/Asura_NetMsg.h"
-
 // data: 0x019DE5FC
 const float fSNIPER2_ACTOR_HEALTHMIN = 0.0f;
 // data: 0x019DE600

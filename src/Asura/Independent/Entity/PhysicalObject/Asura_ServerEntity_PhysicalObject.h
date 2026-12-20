@@ -554,18 +554,6 @@ private:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00CAC530
 inline const Asura_Hashed_List<Asura_ServerEntity_PhysicalObject> *Asura_ServerEntity_PhysicalObject::GetList()
 {

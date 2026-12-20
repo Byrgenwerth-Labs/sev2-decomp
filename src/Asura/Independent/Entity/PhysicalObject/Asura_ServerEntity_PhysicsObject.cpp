@@ -1,10 +1,10 @@
 #include "Entity/PhysicalObject/Asura_ServerEntity_PhysicsObject.h"
+#include "Animation/Asura_PlatformHierarchy.h"
 #include "Core/Asura_HashedList.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Network/Asura_Guid.h"
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
-
 static const unsigned int uPHYSICS_OBJECT_CHUNK_VERSION = 5;
 
 // data: 0x01BA3228

@@ -2679,8 +2679,8 @@ public:
         m_xCentre += xCentre;
         m_xOrientation.Identity();
     }
-
     // match: 0x00E29CA0
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB, const Asura_AMatrix3x3 &xOrientation)
     {
         SetHalfExtents(xBB);
