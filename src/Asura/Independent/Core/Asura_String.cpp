@@ -1473,10 +1473,10 @@ const wchar_t *Asura_StringUtil::StripWhitespace(const wchar_t *wszBfr, unsigned
     }
 
     if (puNewLen) *puNewLen = wszEnd - wszBfr;
-
     return wszBfr;
 }
 // match: 0x00CE1AD0
+// stop: MATCH but the slot gate splices the wrong strlen thunk at +0x39 (tool gap)
 char *Asura_StringUtil::Duplicate(const char *szBfr)
 {
 
@@ -1732,10 +1732,10 @@ bool Asura_StringUtil::StartsWith(const char *szString, const char *szPrefix, bo
             if (cNextString != cNextPrefix) return false;
         }
     }
-
     return true;
 }
 // match: 0x00CE27E0
+// stop: MATCH but the slot gate splices the wrong strcmp thunk at +0x9A (tool gap)
 bool Asura_StringUtil::EndsWith(const char *szString, const char *szSuffix, bool bIgnoreCase)
 {
     if (!szString || !szSuffix) return false;
@@ -1744,11 +1744,11 @@ bool Asura_StringUtil::EndsWith(const char *szString, const char *szSuffix, bool
     unsigned int uSuffixLen = GetLength(szSuffix);
 
     if (uSuffixLen > uStringLen) return false;
-
     const char *szOffsetString = szString + (uStringLen - uSuffixLen);
     return (bIgnoreCase ? stricmp(szOffsetString, szSuffix) : strcmp(szOffsetString, szSuffix)) == 0;
 }
 // match: 0x00CE28E0
+// stop: MATCH but the slot gate splices the wrong strcmp thunk at +0x91 (tool gap)
 int Asura_StringUtil::Compare(const char *szString1, const char *szString2, bool bIgnoreCase)
 {
 
