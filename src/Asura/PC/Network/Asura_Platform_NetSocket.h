@@ -5,7 +5,8 @@ class CSteamID;
 // pdbx: 0x9A2F, 16 bytes
 struct Asura_NetAddress {
     void operator=(const unsigned int &uOther);
-    operator unsigned int() const;
+    // match: 0x010857E0
+    operator unsigned int() const { return m_uAddress; }
     bool operator==(const Asura_NetAddress &m_xOther) const;
     bool operator<(const Asura_NetAddress &m_xOther) const;
     const CSteamID &GetAsCSteamID() const;
