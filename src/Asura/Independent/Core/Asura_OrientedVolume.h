@@ -11,3 +11,12 @@ public:
     bool Overlaps(const Asura_Bounding_Box &) const;
     static bool Overlaps(const Asura_Quat &, const Asura_Bounding_Box, const Asura_Bounding_Box &);
 };
+
+class Asura_OBB_AdjustedForIntersectionTest {
+public:
+    Asura_Vector_3 xCentre;
+    Asura_Vector_3 axOrientationUnitVectors[3];
+    Asura_Vector_3 xHalfLengths;
+};
+
+bool Asura_OBBIntersectTest(const Asura_Vector_3 &xHalfLengthsForA, const Asura_OBB_AdjustedForIntersectionTest &xB);

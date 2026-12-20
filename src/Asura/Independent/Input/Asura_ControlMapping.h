@@ -52,10 +52,81 @@ public:
     virtual int GetControlID() const;
     virtual void SetControlID(int);
     virtual void SetOwner(Asura_ControlMap *);
-    void SetPauseWhileInactive(bool);
-    bool GetPauseWhileInactive() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00FF8190
+    void SetPauseWhileInactive(bool bPauseWhileInactive) { m_bPauseWhileInactive = bPauseWhileInactive; }
+    // match: 0x00FFACA0
+    bool GetPauseWhileInactive() const { return m_bPauseWhileInactive; }
     void SetIgnoreDeadZone(bool);
-    bool GetIgnoreDeadZone() const;
+    // match: 0x00FFACF0
+    bool GetIgnoreDeadZone() const { return m_bIgnoreDeadZone; }
     static const unsigned int uCURRENT_CHUNK_VERSION;
     virtual void WriteToChunkStream(Asura_Chunk_Stream &) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &);

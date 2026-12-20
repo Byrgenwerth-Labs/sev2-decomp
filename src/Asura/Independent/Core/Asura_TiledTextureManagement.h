@@ -7,7 +7,7 @@
 class Asura_Stream;
 class Asura_Bounding_Rectangle;
 
-template<typename T> class Asura_Default_Hash;
+template<typename T> struct Asura_Default_Hash;
 template<typename TKey, typename TVal> class Asura_CollectionNode_HashTable;
 template<typename TKey, typename TVal, typename THash> class Asura_Collection_HashTable;
 template<typename TCol, typename TVal, typename TNode> class Asura_Iterator_HashTable;

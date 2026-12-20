@@ -8,30 +8,377 @@ public:
     Asura_List_Node *m_pxNext;
 };
 
+template<class T> class Asura_List_It;
+template<class T> class Asura_List_ReverseIt;
+
 template<class T>
 class Asura_List {
+    friend class Asura_List_It<T>;
+    friend class Asura_List_ReverseIt<T>;
+
 public:
-    Asura_List();
-    ~Asura_List();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x013F5300
+    Asura_List()
+        : m_pxHead(NULL),
+          m_pxTail(NULL),
+          m_iNumEntries(0)
+    {
+    }
+    // match: 0x013F5360
+    ~Asura_List()
+    {
+        ClearList();
+    }
+
     static unsigned int GetMemoryElementSize();
     static void SetMemorySupplyFunction(void *(__cdecl *)());
     static void SetMemoryReturnFunction(void (__cdecl *)(void *));
-    void AddToList(T *, const bool);
+
+
+
+
+
+    // match: 0x013F53B0
+    void AddToList(T *pxObject, const bool bAddToHead)
+    {
+        Asura_List_Node<T> *pxNewNode = NULL;
+        if (!s_pMemSupplyFuncPtr) {
+
+            pxNewNode = new Asura_List_Node<T>;
+
+        } else {
+
+            pxNewNode = static_cast<Asura_List_Node<T> *>(s_pMemSupplyFuncPtr());
+        }
+
+        pxNewNode->m_pxObject = pxObject;
+
+        if (bAddToHead) {
+
+            pxNewNode->m_pxNext = m_pxHead;
+            pxNewNode->m_pxPrev = NULL;
+
+            if (pxNewNode->m_pxNext) {
+
+                pxNewNode->m_pxNext->m_pxPrev = pxNewNode;
+
+            } else {
+
+                m_pxTail = pxNewNode;
+            }
+
+            m_pxHead = pxNewNode;
+
+        } else {
+
+            pxNewNode->m_pxNext = NULL;
+            pxNewNode->m_pxPrev = m_pxTail;
+
+            if (pxNewNode->m_pxPrev) {
+
+                pxNewNode->m_pxPrev->m_pxNext = pxNewNode;
+
+            } else {
+
+                m_pxHead = pxNewNode;
+            }
+
+            m_pxTail = pxNewNode;
+        }
+
+        ++m_iNumEntries;
+    }
+
+
     void PushHead(T *);
     void PushTail(T *);
     void InsertInList(T *, int (__cdecl *)(const T &, const T &));
     bool RemoveFromListIfPresent(T *);
     void RemoveFromList(T *);
     T *FindObject(T *);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     const T *GetHeadObject() const;
-    T *GetHeadObject();
+    // match: 0x013F5520
+    T *GetHeadObject() { return m_pxHead == NULL ? NULL : m_pxHead->m_pxObject; }
     const T *GetTailObject() const;
     T *GetTailObject();
     T *PopHeadObject();
     T *PopTailObject();
-    void ClearList();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x013F5960
+    void ClearList()
+    {
+        Asura_List_Node<T> *pxNode = m_pxHead;
+
+        while (pxNode) {
+
+            Asura_List_Node<T> *pxToDelete = pxNode;
+
+            pxNode = pxNode->m_pxNext;
+
+            if (!s_pMemReturnFuncPtr) {
+
+                delete pxToDelete;
+
+            } else {
+
+                s_pMemReturnFuncPtr(pxToDelete);
+            }
+        }
+
+        m_pxHead = NULL;
+        m_pxTail = NULL;
+
+        m_iNumEntries = 0;
+    }
+
+
+
+
     bool IsEmpty() const;
-    int GetNumEntries() const;
+    // match: 0x013F5590
+    int GetNumEntries() const { return m_iNumEntries; }
+
     T *GetEntryByIndex(int);
     const T *GetEntryByIndex(int) const;
 protected:
@@ -41,4 +388,274 @@ protected:
     int m_iNumEntries;
     static void *(__cdecl *s_pMemSupplyFuncPtr)();
     static void (__cdecl *s_pMemReturnFuncPtr)(void *);
+};
+
+template<class T>
+void *(__cdecl *Asura_List<T>::s_pMemSupplyFuncPtr)() = NULL;
+
+template<class T>
+void (__cdecl *Asura_List<T>::s_pMemReturnFuncPtr)(void *) = NULL;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template<class T>
+class Asura_List_It {
+public:
+    Asura_List_It(Asura_List<T> &);
+
+    // match: 0x013F57B0
+    Asura_List_It(Asura_List<T> *pxList)
+    {
+
+        ASURA_ASSERT(pxList, "");
+        m_pxList = pxList;
+        Restart();
+    }
+
+    // match: 0x013F5870
+    T *GetCurrent() const
+    {
+        return m_pxCurrentNode->m_pxObject;
+    }
+
+    void DeleteCurrent();
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x013F58B0
+    void Next()
+    {
+        if (m_pxCurrentNode) {
+
+            m_pxCurrentNode = m_pxCurrentNode->m_pxNext;
+        }
+    }
+
+    // match: 0x013F5910
+    bool Done() const
+    {
+        return m_pxCurrentNode == NULL;
+    }
+
+    // match: 0x013F5A40
+    void Restart()
+    {
+        m_pxCurrentNode = m_pxList->m_pxHead;
+    }
+
+private:
+    Asura_List<T> *m_pxList;
+    Asura_List_Node<T> *m_pxCurrentNode;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template<class T>
+class Asura_List_ReverseIt {
+public:
+    Asura_List_ReverseIt(Asura_List<T> &);
+
+    // match: 0x013F55D0
+    Asura_List_ReverseIt(Asura_List<T> *pxList)
+    {
+
+        ASURA_ASSERT(pxList, "");
+        m_pxList = pxList;
+        Restart();
+    }
+
+    // match: 0x013F5690
+    T *GetCurrent() const
+    {
+        return m_pxCurrentNode->m_pxObject;
+    }
+
+    void DeleteCurrent();
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x013F56D0
+    void Next()
+    {
+        // RULE-EXCEPTION: R14, the PDB records ReEnterLoop at the step to m_pxPrev.
+        if (m_pxCurrentNode) {
+            goto ReEnterLoop;
+        }
+
+
+        m_pxCurrentNode = m_pxList->m_pxTail;
+
+        while (m_pxCurrentNode) {
+            break;
+
+
+
+        ReEnterLoop:
+            m_pxCurrentNode = m_pxCurrentNode->m_pxPrev;
+        }
+    }
+
+    bool Done() const;
+
+
+
+
+
+    // match: 0x013F5750
+    void Restart()
+    {
+        m_pxCurrentNode = NULL;
+        Next();
+    }
+
+private:
+    Asura_List<T> *m_pxList;
+    Asura_List_Node<T> *m_pxCurrentNode;
 };

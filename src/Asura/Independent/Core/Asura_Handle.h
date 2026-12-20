@@ -1,5 +1,7 @@
 #pragma once
 
+#define ASURA_INVALID_HANDLE -1
+
 class Asura_Tracking_Handle_List;
 
 // vtable: 0x019194FC
@@ -46,3 +48,36 @@ public:
     void Traverse(void (__cdecl *)(int));
     bool IsActiveHandle(int) const;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00C3D060
+inline int Asura_Handle_List::GetNumberOfActiveHandles() const
+{
+    return Position;
+}
+// match: 0x00C3D1D0
+inline int Asura_Handle_List::GetTotalNumberOfHandles() const
+{
+    return Size;
+}

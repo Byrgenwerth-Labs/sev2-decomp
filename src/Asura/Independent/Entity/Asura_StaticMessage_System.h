@@ -5,7 +5,7 @@ struct Asura_StaticMessage;
 class Asura_StaticMessageBlock;
 class Asura_StaticMessageNode;
 
-template<typename T> class Asura_Default_Hash;
+template<typename T> struct Asura_Default_Hash;
 template<typename TKey, typename TVal, typename THash> class Asura_Collection_HashTable;
 
 class Asura_DelayedStaticMessage {

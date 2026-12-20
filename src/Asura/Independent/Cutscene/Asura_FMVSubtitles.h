@@ -3,7 +3,7 @@
 class Asura_Bounding_Rectangle;
 class Asura_FMVSubtitle_FMV;
 
-template<typename T> class Asura_Default_Hash;
+template<typename T> struct Asura_Default_Hash;
 template<typename TKey, typename TVal, typename THash> class Asura_Collection_HashTable;
 
 class Asura_FMVSubtitles {

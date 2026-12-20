@@ -1,0 +1,55 @@
+#pragma once
+
+class Asura_Chunk_Stream;
+template <typename T1, typename T2, typename T3> class Asura_Collection_HashTable;
+template <typename T> struct Asura_Default_Hash;
+class Asura_String;
+class Axon_BehaviourParams;
+
+// pdbx: 0x2085, 12 bytes
+class Axon_BehaviourTree {
+public:
+    Axon_BehaviourTree();
+    Axon_BehaviourTree(const Asura_String &xName);
+    ~Axon_BehaviourTree();
+    bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    bool WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    void SetHashID(const unsigned int uHashID);
+    unsigned int GetHashID() const;
+    unsigned int AllocateNewNodeID();
+    void SetRootNode(Axon_BehaviourParams *pxParams);
+    Axon_BehaviourParams *GetRootNode();
+    const Axon_BehaviourParams *GetRootNode() const;
+    Axon_BehaviourParams *GetNodeByID(unsigned int uParamsID);
+    const Axon_BehaviourParams *GetNodeByID(unsigned int uParamsID) const;
+    void AdoptNodes(Axon_BehaviourParams *pxParams);
+    static const unsigned int uINVALID_NODE_ID;
+private:
+    unsigned int CalculateUniqueID(const Asura_String &xName);
+    /* 0x0000 */ unsigned int m_uHashID;
+    /* 0x0004 */ unsigned int m_uNodeIDMarker;
+    /* 0x0008 */ Axon_BehaviourParams *m_pxRootNode;
+    static const unsigned int uCURRENT_CHUNK_VERSION;
+};
+
+// pdbx: 0x2CA5, 4 bytes, vtable 0x019D4084
+class Axon_BehaviourTree_System {
+public:
+    typedef Asura_Collection_HashTable<unsigned int,Axon_BehaviourTree *,Asura_Default_Hash<unsigned int> > BehaviourTreeCollection;
+    static void Initialise();
+    static void Shutdown();
+    static Axon_BehaviourTree_System *GetInstance();
+    static bool AddBT(Axon_BehaviourTree *pxBT);
+    static Axon_BehaviourTree *GetBT(const unsigned int uHashID);
+    static void DestroyBT(const unsigned int uHashID);
+    virtual bool ImportFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x00
+    static void ConvertOldGnUDData(const int iOldUserData, unsigned short &usClassification);
+protected:
+    virtual ~Axon_BehaviourTree_System(); // vtable +0x04
+private:
+    static Axon_BehaviourTree_System *Project_CreateBehaviourTreeSystem();
+    static bool Project_ConvertOldGnUDData(const int iOldUserData, unsigned short &usClassification);
+    static Axon_BehaviourTree_System *s_pxThis;
+    static Asura_Collection_HashTable<unsigned int,Axon_BehaviourTree *,Asura_Default_Hash<unsigned int> > s_xBTCollection;
+    static const unsigned int uCURRENT_CHUNK_VERSION;
+};

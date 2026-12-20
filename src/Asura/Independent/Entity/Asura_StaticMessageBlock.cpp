@@ -1,6 +1,6 @@
 #include "Entity/Asura_StaticMessageBlock.h"
 #include "Entity/Asura_StaticMessage_System.h"
-#include "ChunkSystem/Asura_Chunk_StaticMessages.h"
+#include "ChunkSystem/Asura_Chunk_Entity.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 
 static const int iASURA_STATICMESSAGEBLOCK_VERSION = 1;

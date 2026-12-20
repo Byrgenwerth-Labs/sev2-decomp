@@ -1,6 +1,253 @@
 #pragma once
 
+#include <wchar.h>
+
 class Asura_Vector_3;
+class Asura_String;
+
+class Asura_StringUtil {
+public:
+    enum {
+        STRIP_LEADING = 1,
+        STRIP_TRAILING = 2,
+        STRIP_BOTH_ENDS = 3
+    };
+
+    static bool GetBoolValue(const wchar_t *szToConvert, bool *pbValue);
+    static bool GetBoolValue(const char *szToConvert, bool *pbValue);
+    static bool GetFloatValue(const wchar_t *szToConvert, float *pfValue);
+    static bool GetFloatValue(const char *szToConvert, float *pfValue);
+    static bool GetIntValue(const wchar_t *szToConvert, int *piValue, bool bForceHex = false);
+    static bool GetIntValue(const char *szToConvert, int *piValue, bool bForceHex = false);
+
+
+    static void ToString(const Asura_Vector_3 &xValue, Asura_String &xString);
+    static void ToString(float fValue, const char *szFormatString, Asura_String &xString);
+    static void ToString(float fValue, Asura_String &xString);
+    static void ToString(unsigned int uValue, const char *szFormatString, Asura_String &xString);
+    static void ToString(unsigned int uValue, Asura_String &xString);
+    static void ToString(int iValue, Asura_String &xString);
+    static void ToString(unsigned __int64 ulValue, Asura_String &xString);
+    static void ToString(__int64 lValue, Asura_String &xString);
+    static void ToFriendlyByteString(unsigned int uValue, Asura_String &xString);
+    static void Reverse(char *szString);
+    static const wchar_t *StripWhitespace(const wchar_t *wszBfr, unsigned int uStripFlags, unsigned int *puNewLen);
+    static wchar_t *StripWhitespace(wchar_t *wszBfr, unsigned int uStripFlags);
+    static const char *StripWhitespace(const char *szBfr, unsigned int uStripFlags, unsigned int *puNewLen);
+    static char *StripWhitespace(char *szBfr, unsigned int uStripFlags);
+    static wchar_t *Duplicate(const wchar_t *wszBfr);
+    static char *Duplicate(const char *szBfr);
+    static const wchar_t *StripQuotes(const wchar_t *wszBfr, unsigned int *puNewLen);
+    static wchar_t *StripQuotes(wchar_t *wszBfr);
+    static const char *StripQuotes(const char *szBfr, unsigned int *puNewLen);
+    static char *StripQuotes(char *szBfr);
+    static bool StripExtension(char *szString);
+    static bool StripPath(char *szString);
+    static bool ReplaceExtension(char *szString, const char *szNewExtension, const unsigned int uBufferSize);
+    static char *Replace(const char *szOriginal, unsigned int uToReplaceStart, unsigned int uToReplaceLen, const char *szReplacementText);
+    static char *Replace(const char *szOriginal, const char *szToReplace, const char *szReplacementText);
+    static void ReplaceAllChars(wchar_t *const wszString, const wchar_t wcSearch, const wchar_t wcReplace);
+    static void ReplaceAllChars(char *const szString, const char cSearch, const char cReplace);
+    static bool StartsWith(const char *szString, const char *szPrefix, bool bIgnoreCase);
+    static bool EndsWith(const char *szString, const char *szSuffix, bool bIgnoreCase);
+    static bool CompareAgainstWildcardString(const char *szString, const char *szWildcard, bool bIgnoreCase);
+    static bool Contains(const wchar_t *wszString, const wchar_t *wszFindString, int *piPositionInString);
+    static bool Contains(const char *szString, const char *szFindString, int *piPositionInString);
+    static bool Contains_CaseInsensitive(const wchar_t *wszString, const wchar_t *wszFindString, int *piPositionInString);
+    static bool Contains_CaseInsensitive(const char *szString, const char *szFindString, int *piPositionInString);
+    static void MakeLowercase(char *szString);
+    static void MakeUppercase(char *szString);
+    static bool FindStringPartByIndex(const char *szString, const char *szSeparator, unsigned int uSeparatorLen, unsigned int uStringPartIndex, unsigned int &uStringPartStart, unsigned int &uStringPartLen);
+    static bool FindStringPartByIndex(const char *szString, const char cSeparator, unsigned int uStringPartIndex, unsigned int &uStringPartStart, unsigned int &uStringPartLength);
+    static bool FindStringPartByIndex(const wchar_t *wszString, const wchar_t wcSeparator, unsigned int uStringPartIndex, unsigned int &uStringPartStart, unsigned int &uStringPartLength);
+    static unsigned int CountInstancesOfCharacter(const char *szString, const char cCharacter);
+    static unsigned int CountInstancesOfCharacter(const wchar_t *wszString, const wchar_t wcCharacter);
+    static unsigned int CountInstancesOfString(const char *szToSearch, const char *szToFind);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    static unsigned int GetLength(const char *szString);
+    // match: 0x00CE8180
+    static unsigned int GetLength(const wchar_t *wszString) { return wcslen(wszString); }
+
+    static bool IsEmpty(const wchar_t *);
+    static bool IsEmpty(const char *);
+    static bool StringContainsTokens(const Asura_String &xString, const Asura_String &xTokens);
+    static int Compare(const wchar_t *wszString1, const wchar_t *wszString2, bool bIgnoreCase);
+    static int Compare(const char *szString1, const char *szString2, bool bIgnoreCase);
+    static unsigned int Copy(wchar_t *wszDest, const wchar_t *wszSource, unsigned int uDestLen);
+    static unsigned int Copy(char *szDest, const char *szSource, unsigned int uDestLen);
+    static unsigned int Concatenate(wchar_t *wszDest, const wchar_t *wszSource, unsigned int uDestLen);
+    static unsigned int Concatenate(char *szDest, const char *szSource, unsigned int uDestLen);
+    static unsigned int UTF16ToUTF8(const wchar_t *wszSource, char *szDestination, unsigned int uDestLen);
+    static unsigned int UTF8ToUTF16(const char *szSource, wchar_t *wszDestination, unsigned int uDestLen);
+    static unsigned int GetBytesForUTF8(const wchar_t *wszSource);
+    static unsigned int GetLengthFromUTF8(const char *szSource);
+};
+
+unsigned int Asura_PrintfToBfr(char *szBfr, const char *szFormat, va_list xArgs, unsigned int uMaxChars, bool bForceNul);
+unsigned int Asura_PrintfToBfr(wchar_t *wszBfr, const wchar_t *wszFormat, va_list xArgs, unsigned int uMaxChars, bool bForceNul);
+unsigned int Asura_PrintfToBfr(char *szBfr, const char *szFormat, unsigned int uMaxChars, bool bForceNul, ...);
+unsigned int Asura_PrintfToBfr(wchar_t *wszBfr, const wchar_t *wszFormat, unsigned int uMaxChars, bool bForceNul, ...);
+Asura_String operator+(const Asura_String &xLhs, const Asura_String &xRhs);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 class Asura_String {
 public:
@@ -9,11 +256,69 @@ public:
     Asura_String(const char *);
     Asura_String(const Asura_String &);
     Asura_String();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // addr: 0x00B8FA10
     ~Asura_String();
     const char *GetString() const;
     char *GetString();
     int *IntCopy(int *) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     int GetLength() const;
     int GetSizeInBytes() const;
     int GetSizeInInts() const;
@@ -24,10 +329,111 @@ public:
     bool IsBlank() const;
     void MakeBlank();
     bool IsValidIndex(const int) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     const char &operator[](int) const;
-    char &operator[](int);
+    // match: 0x00CE81E0
+    char &operator[](int iIndex)
+    {
+        ASURA_ASSERT(iIndex <= LengthInCharacters, "Retrieving invalid index for writing; this will corrupt memory");
+        return Buffer[iIndex];
+    }
+
+
+
+
+
+
+
     Asura_String &operator=(const Asura_String &);
     Asura_String &operator=(const char *);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00CE8290
+    void operator+=(const char cSource)
+    {
+        Append(cSource);
+    }
+
     void operator+=(const Asura_Vector_3 &);
     void operator+=(const float);
     void operator+=(const unsigned int);
@@ -36,7 +442,47 @@ public:
     void operator+=(const __int64);
     void operator+=(const Asura_String &);
     void operator+=(const char *);
-    void operator+=(const char);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     bool EqualsIgnoringExtension(const Asura_String &) const;
     bool EqualsIgnoringExtension(const char *) const;
     bool LessThanIgnoringExtension(const Asura_String &) const;
@@ -55,48 +501,354 @@ public:
     bool operator!=(const char *) const;
     bool StartsWith(const char *, bool) const;
     bool EndsWith(const char *, bool) const;
-    bool Contains(const char *, int *) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00CE82F0
+    bool Contains(const char *szString, int *piPositionInString) const
+    {
+        return Asura_StringUtil::Contains(Buffer, szString, piPositionInString);
+    }
+
+
     void TidyFilename();
     bool SplitFilename(Asura_String *, Asura_String *, Asura_String *) const;
     void MakeLowercase();
     void MakeUppercase();
-    void Reverse();
-    void Replace(unsigned int, unsigned int, const char *);
-    void Replace(const char *, const char *);
-    void Truncate(int);
-    void StripWhitespace(unsigned int);
-    bool StripExtension();
-    bool StripPath();
-    void ReplaceAllChars(const char, const char);
 
-private:
-    void Append(const char);
-public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00CE8360
+    void Reverse()
+    {
+        Asura_StringUtil::Reverse(Buffer);
+    }
+    // match: 0x013F5B00
+    void Replace(const char *szToReplace, const char *szReplacementText)
+    {
+        char *szNew = Asura_StringUtil::Replace(Buffer, szToReplace, szReplacementText);
+
+        delete[] Buffer;
+
+        Buffer = szNew;
+        LengthInCharacters = strlen(Buffer);
+        MemoryAllocatedInBytes = LengthInCharacters + 1;
+    }
+
+    void Replace(unsigned int, unsigned int, const char *);
+
+
+
+
+
+
+
+
+
+
+
+    void Truncate(int);
+
+
+
+
+
+
+
+
+
+
+    void StripWhitespace(unsigned int);
+
+
+
+
+
+
+
+
+
+
+
+    bool StripExtension();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    bool StripPath();
+
+
+
+
+
+    // match: 0x013F5BC0
+    void ReplaceAllChars(const char cSearch, const char cReplace)
+    {
+        if (Buffer != NULL) {
+
+            Asura_StringUtil::ReplaceAllChars(Buffer, cSearch, cReplace);
+        }
+    }
+
     void Append(const float, const char *);
     void Append(const unsigned int, const char *);
     void Append(const Asura_String &);
     void Append(const char *, unsigned int);
     void Prepend(const Asura_String &);
     void Prepend(const char *, unsigned int);
-    Asura_String SubString(unsigned int, unsigned int) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00CE83C0
+    Asura_String SubString(unsigned int uStart, unsigned int uLen) const
+    {
+        if (uStart > static_cast<unsigned int>(LengthInCharacters)) {
+
+            uStart = LengthInCharacters;
+        }
+        if (uLen > LengthInCharacters - uStart) {
+
+            uLen = LengthInCharacters - uStart;
+        }
+        return Asura_String(Buffer + uStart, uLen);
+    }
+
 
 private:
     bool ExpandBy(int);
     void AssignFrom(const Asura_String &);
     void AssignFrom(const char *);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00CE8460
+    void Append(const char cSource)
+    {
+        if (ExpandBy((IsNull() ? 1 : 0) + 1)) {
+
+            Buffer[LengthInCharacters] = cSource;
+            Buffer[LengthInCharacters + 1] = 0;
+            ++LengthInCharacters;
+        }
+    }
+
+
     char *Buffer;
     int LengthInCharacters;
     int MemoryAllocatedInBytes;
 
     enum { NULL_STRING_CHUNK = 0x00FFFF00 };
 };
-
-class Asura_StringUtil {
-public:
-    static char *Duplicate(const char *);
-};
-
-// addr: 0x00CDFA10
-unsigned int __cdecl Asura_PrintfToBfr(char *szBfr, const char *szFormat, char *xArgs, unsigned int uMaxChars, bool bForceNul = true);
-// addr: 0x00CDFAF0
-unsigned int __cdecl Asura_PrintfToBfr(char *szBfr, const char *szFormat, unsigned int uMaxChars, bool bForceNul, ...);

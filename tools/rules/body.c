@@ -192,22 +192,25 @@ static bool ptr_op(const SrcFile *f, u32 ci) {
 /* The names a declaration statement at ci declares (code indices into names); false when it is no declaration. */
 static bool parse_local(const SrcFile *f, u32 ci, u32 end, LocalVec *out, bool *ext) {
     u32 k = ci;
-    bool type = false, vol = false;
+    bool type = false, vol = false, has_kw = false;
     *ext = false;
     for (; k < end; k++) {
         if (decl_specifier(f, k)) {
             if (rl_ceq(f, k, "volatile")) vol = true;
             if (rl_ceq(f, k, "extern")) *ext = true;
+            has_kw = true;
             continue;
         }
         if (rl_is_builtin_type(f, k)) {
             type = true;
+            has_kw = true;
             continue;
         }
         if (!type && is_class_key(f, k) && rl_cident(f, k + 1)) {
             k++;
             while (rl_ceq(f, k + 1, "::") && rl_cident(f, k + 2)) k += 2;
             type = true;
+            has_kw = true;
             continue;
         }
         if (!type && rl_cident(f, k) && !ckw(f, k)) {
@@ -230,6 +233,7 @@ static bool parse_local(const SrcFile *f, u32 ci, u32 end, LocalVec *out, bool *
         break;
     }
     if (!type || k >= end) return false;
+    bool bare_ident_type = !has_kw;
     size_t before = out->len;
     for (;;) {
         while (k < end && ptr_op(f, k)) {
@@ -238,11 +242,27 @@ static bool parse_local(const SrcFile *f, u32 ci, u32 end, LocalVec *out, bool *
         }
         u32 name = NONE;
         if (rl_ceq(f, k, "(") && (rl_ceq(f, k + 1, "*") || rl_ceq(f, k + 1, "&"))) {
+            u32 rparen = f->match[k];
+            if (rparen == NONE || rparen >= end) break;
             u32 q = k + 1;
-            while (q < end && ptr_op(f, q)) q++;
-            if (!rl_cident(f, q)) break;
+            while (q < rparen && ptr_op(f, q)) {
+                if (rl_ceq(f, q, "volatile")) vol = true;
+                q++;
+            }
+            if (!rl_cident(f, q) || ckw(f, q)) break;
+            u32 tail = q + 1;
+            while (tail < rparen && rl_ceq(f, tail, "[") && f->match[tail] != NONE && f->match[tail] < rparen)
+                tail = f->match[tail] + 1;
+            if (tail != rparen) break;
+            u32 after = rparen + 1;
+            /* A call statement like InitializeCriticalSection(&m_xCriticalSection); or Foo(*p); ends at ';'
+             * after ')'; a parenthesized pointer/reference declarator is followed by '(' (function), '[' (array),
+             * or '=' when preceded by a type keyword/specifier. */
+            bool declarator = rl_ceq(f, after, "(") || rl_ceq(f, after, "[") ||
+                              (!bare_ident_type && rl_ceq(f, after, "="));
+            if (!declarator) break;
             name = q;
-            k = f->match[k] == NONE ? end : f->match[k] + 1;
+            k = after;
         } else if (rl_cident(f, k) && !ckw(f, k)) {
             name = k++;
         } else {

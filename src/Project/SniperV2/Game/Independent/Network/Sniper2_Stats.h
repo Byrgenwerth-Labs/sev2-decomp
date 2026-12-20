@@ -1,0 +1,141 @@
+#pragma once
+
+enum SNIPER2_STAT_IDENTIFIER {
+    SNIPER2_STATID_INVALID = 0,
+    SNIPER2_STATID_MIN = 1000,
+    SNIPER2_STATID_PLAYED_TIME = 1000,
+    SNIPER2_STATID_CURRENT_EXP = 1001,
+    SNIPER2_STATID_TOTAL_EXP = 1002,
+    SNIPER2_STATID_RANK = 1003,
+    SNIPER2_STATID_KILLS = 1004,
+    SNIPER2_STATID_DEATHS = 1005,
+    SNIPER2_STATID_NON_AI_KILLS = 1006,
+    SNIPER2_STATID_NON_AI_DEATHS = 1007,
+    SNIPER2_STATID_DOGTAGS = 1008,
+    SNIPER2_STATID_NUM_OF_MATCHES = 1009,
+    SNIPER2_STATID_HIGHEST_MISSION_SCORE = 1010,
+    SNIPER2_STATID_TOTAL_MISSION_SCORE = 1011,
+    SNIPER2_STATID_HIGHEST_SCORE_SNIPER_SHOT = 1012,
+    SNIPER2_STATID_TOTAL_SCORE_SNIPER_SHOT = 1013,
+    SNIPER2_STATID_LONGEST_DISTANCE_SNIPER_SHOT = 1014,
+    SNIPER2_STATID_TOTAL_DISTANCE_SNIPER_SHOT = 1015,
+    SNIPER2_STATID_COVERT_KILLS = 1016,
+    SNIPER2_STATID_KILL_TO_DEATH_RATIO = 1017,
+    SNIPER2_STATID_HEADSHOTS = 1018,
+    SNIPER2_STATID_EXPLOSIVE_KILLS = 1019,
+    SNIPER2_STATID_TAGGED_KILLS = 1020,
+    SNIPER2_STATID_TAG_ASSISTED_KILLS = 1021,
+    SNIPER2_STATID_TIME_PLAYED = 1022,
+    SNIPER2_STATID_BOTTLES_SHOT = 1023,
+    SNIPER2_STATID_WAVES_COMPLETED = 1024,
+    SNIPER2_STATID_TIME_SURVIVED = 1025,
+    SNIPER2_STATID_PLAYER_REVIVALS = 1026,
+    SNIPER2_STATID_TIME_BONUS = 1027,
+    SNIPER2_STATID_PERFECT_ROUNDS = 1028,
+    SNIPER2_STATID_EXPLOSIVES_PLACED = 1029,
+    SNIPER2_STATID_EXPLOSIVES_SHOT = 1030,
+    SNIPER2_STATID_PARTS_COLLECTED = 1031,
+    SNIPER2_STATID_NUM_ENEMIES_TAGGED = 1032,
+    SNIPER2_STATID_CAREER_KILLS = 1033,
+    SNIPER2_STATID_CAREER_TAGS = 1034,
+    SNIPER2_STATID_CAREER_VEHICLESDESTROYED = 1035,
+    SNIPER2_STATID_CAREER_SNIPESHOTSFIRED = 1036,
+    SNIPER2_STATID_CAREER_SNIPEKILLS = 1037,
+    SNIPER2_STATID_CAREER_SNIPETOTALPOINTS = 1038,
+    SNIPER2_STATID_CAREER_SNIPEBESTPOINTS = 1039,
+    SNIPER2_STATID_CAREER_SNIPEKILLS_HEAD = 1040,
+    SNIPER2_STATID_CAREER_PISTOLKILLS = 1041,
+    SNIPER2_STATID_CAREER_SMGKILLS = 1042,
+    SNIPER2_STATID_CAREER_TURRETKILLS = 1043,
+    SNIPER2_STATID_CAREER_RPGKILLS = 1044,
+    SNIPER2_STATID_CAREER_GRENADESTHROWN = 1045,
+    SNIPER2_STATID_CAREER_GRENADEKILLS = 1046,
+    SNIPER2_STATID_CAREER_TRIPMINESSET = 1047,
+    SNIPER2_STATID_CAREER_TRIPMINEKILLS = 1048,
+    SNIPER2_STATID_CAREER_LANDMINESSET = 1049,
+    SNIPER2_STATID_CAREER_LANDMINEKILLS = 1050,
+    SNIPER2_STATID_CAREER_TNTPLACED = 1051,
+    SNIPER2_STATID_CAREER_TNTKILLS = 1052,
+    SNIPER2_STATID_CAREER_REMOTEDETONATIONS = 1053,
+    SNIPER2_STATID_CAREER_STEALTHMELEEKILLS = 1054,
+    SNIPER2_STATID_CAREER_SILENTPISTOLKILLS = 1055,
+    SNIPER2_STATID_CAREER_RIFLEKILLS = 1056,
+    SNIPER2_STATID_CAREER_SNIPEKILLS_MOVING = 1057,
+    SNIPER2_STATID_CAREER_SNIPEKILLS_COOPTAGGED = 1058,
+    SNIPER2_STATID_CAREER_TAGS_COOP = 1059,
+    SNIPER2_STATID_CAREER_RESUS_COOP = 1060,
+    SNIPER2_STATID_CAREER_COVERTKILLS = 1061,
+    SNIPER2_STATID_CAREER_SNIPEMASKEDKILLS = 1062,
+    SNIPER2_STATID_CAREER_DEATHS = 1063,
+    SNIPER2_STATID_CAREER_MISSION_SCORE = 1064,
+    SNIPER2_STATID_CAREER_EXPLOSIVEKILLS = 1065,
+    SNIPER2_STATID_CAREER_SNIPEKILLS_SOLOTAGGED = 1066,
+    SNIPER2_STATID_CAREER_TIME_PLAYED = 1067,
+    SNIPER2_STATID_CAREER_BOTTLES_SHOT = 1068,
+    SNIPER2_STATID_CAREER_WAVES_COMPLETED = 1069,
+    SNIPER2_STATID_CAREER_TIME_BONUS = 1070,
+    SNIPER2_STATID_CAREER_PERFECT_ROUNDS = 1071,
+    SNIPER2_STATID_CAREER_BOMBRUN_ROUNDS = 1072,
+    SNIPER2_STATID_CAREER_DEMO_TNT_SHOTS = 1073,
+    SNIPER2_STATID_CAREER_TOTALPOINTS = 1074,
+    SNIPER2_STATID_CAREER_BESTPOINTS = 1075,
+    SNIPER2_STATID_CAREER_PARTSCOLLECTED = 1076,
+    SNIPER2_STATID_CAREER_GOLD_FOUND = 1077,
+    SNIPER2_MAX_STATID = 1078,
+    SNIPER2_MAX_NUM_STATID = 78
+};
+
+enum SNIPER2_STAT_VAR_TYPE {
+    SNIPER2_STAT_INT = 0,
+    SNIPER2_STAT_FLOAT = 1,
+    SNIPER2_STAT_AVGRATE = 2,
+    SNIPER2_NUM_STAT_VAR_TYPES = 3
+};
+
+struct Sniper2_Stat_Data {
+    unsigned int m_uStatID;
+    unsigned int m_uStatType;
+    unsigned int m_uVisibleNameHashID;
+    const char *m_pacStatName;
+    union {
+        int m_iIntValue;
+        float m_fFloatValue;
+    } m_xDataStorage;
+};
+
+class Sniper2_Stats {
+public:
+    static void AddConsoleCmdsAndVars();
+    static bool IsInitComplete();
+    static void StoreStats();
+    static void ResetStats(const bool);
+    static void SetStat(unsigned int, float);
+    static void SetStat(unsigned int, int);
+    static void IncrementStat(unsigned int, float);
+    static void IncrementStat(unsigned int, int);
+    static int GetIntStat(unsigned int);
+    static float GetFloatStat(unsigned int);
+    static unsigned int GetStatTypeFromStatID(unsigned int);
+    static const char *GetStatNameFromStatID(unsigned int);
+    static const wchar_t *GetLocalisedNameFromStatID(unsigned int);
+protected:
+    static bool Platform_IsInitComplete();
+    static void Platform_StoreStats();
+    static void Platform_ResetStats(const bool);
+    static void Platform_SetStat(unsigned int, float);
+    static void Platform_SetStat(unsigned int, int);
+    static void Platform_IncrementStat(unsigned int, float);
+    static void Platform_IncrementStat(unsigned int, int);
+    static int Platform_GetIntStat(unsigned int);
+    static float Platform_GetFloatStat(unsigned int);
+    static void ResetCachedStats();
+    static void SetCachedStat(unsigned int, float);
+    static void SetCachedStat(unsigned int, int);
+    static int GetCachedIntStat(unsigned int);
+    static float GetCachedFloatStat(unsigned int);
+    static unsigned int Platform_GetStatTypeFromStatID(unsigned int);
+    static const char *Platform_GetStatNameFromStatID(unsigned int);
+    static bool Cmd_IsInitComplete(bool);
+    static bool Cmd_ResetAllStats(bool);
+    static Sniper2_Stat_Data s_axStats[97];
+};

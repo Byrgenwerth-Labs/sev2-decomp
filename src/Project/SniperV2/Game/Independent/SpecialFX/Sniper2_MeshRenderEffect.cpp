@@ -29,8 +29,8 @@ void Sniper2_MeshRenderEffect::Initialise()
 void Sniper2_MeshRenderEffect::Shutdown() {
     Sniper2_MeshRenderEffect_XRay::Shutdown();
 }
+
 // match: 0x01695660
-// stop: MATCH? ucIgnore embeds SAPAV2 in its decorated name, but data_address looks for Create with SAPAV1.
 Sniper2_MeshRenderEffect *Sniper2_MeshRenderEffect::Create(SNIPER2_MESHRENDEREFFECT_TYPE xType)
 {
     switch (xType) {

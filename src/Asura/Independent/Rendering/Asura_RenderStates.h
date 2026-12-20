@@ -66,7 +66,14 @@ public:
     void ResetAll();
     void ResetTextureIndexToLast(const unsigned int);
     void RequestTextureIndex(const int, const int);
-    void RequestWireFrameMode(bool);
+    // match: 0x01171310
+    // Asura_Render_States::RequestWireFrameMode
+    void RequestWireFrameMode(bool bWireFrameMode)
+    {
+        if (WireFrameMode != bWireFrameMode) {
+            SetWireFrameMode(bWireFrameMode);
+        }
+    }
     void RequestDitheringMode(bool);
     void RequestZBufferEnabled(bool);
     void RequestZBufferCompareMode(ASURA_ZBUFFERCMP_ID);

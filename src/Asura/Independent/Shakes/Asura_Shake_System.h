@@ -6,7 +6,7 @@
 class Asura_Blueprint;
 class Asura_Message;
 template<typename T> class Asura_Graph;
-template<typename T> class Asura_Default_Hash;
+template<typename T> struct Asura_Default_Hash;
 template<typename TKey, typename TVal, typename THash> class Asura_Collection_HashTable;
 template<typename T> class Asura_Collection_Vector;
 

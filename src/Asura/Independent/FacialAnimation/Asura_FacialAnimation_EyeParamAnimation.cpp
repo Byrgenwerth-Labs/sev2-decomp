@@ -193,8 +193,8 @@ bool Asura_FacialAnimation_EyeParamAnimation::CalculateValue(const float fTime, 
 
 
 
+
 // match: 0x013DB500
-// stop: match.exe does not resolve function-local static ?ucIgnore@?8? (scope 9) in default: { ASURA_ASSERTF(...); }; bytes and data CRC are exact
 void Asura_FacialAnimation_EyeParamAnimation::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion;

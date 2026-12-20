@@ -180,6 +180,8 @@ public:
 
     Asura_ListElt<T> *Front() const { return m_pxFront; }
     Asura_ListElt<T> *Back() const { return m_pxBack; }
+    bool Remove(const T &);
+    bool Remove(Asura_ListElt<T> *);
 
     unsigned int Size() const { return m_uSize; }
     Asura_LinkList<T> &operator=(const Asura_LinkList<T> &);

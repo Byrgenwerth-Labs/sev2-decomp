@@ -1,6 +1,38 @@
 #pragma once
 
 #include "FSFX/Asura_FSFX_Component.h"
+#include "Core/Asura_String.h"
+
+class Sniper2_FSFX_Component_UseStencil : public Asura_FSFX_Component {
+public:
+    Sniper2_FSFX_Component_UseStencil();
+    virtual Asura_FSFX_Component *CreateCopy();
+    virtual void Platform_Render(const float fIntensity);
+
+    // match: 0x016749D0
+    static Asura_FSFX_Component::Type GetTypeID() { return static_cast<Asura_FSFX_Component::Type>(FSFX_FIRST_PROJECT_SPECIFIC + 1); }
+    // match: 0x01674980
+    virtual Asura_FSFX_Component::Type GetType() { return GetTypeID(); }
+
+    // match: 0x01674A60
+    static const char *GetTypeDescID() { return "SEV2 - Use Stencil Buffer"; }
+    // match: 0x01674A10
+    virtual const char *GetTypeDesc() const { return GetTypeDescID(); }
+
+    virtual void Deserialize(Asura_Chunk_Stream &xStream);
+
+    unsigned int GetBitsToCheck() const;
+    unsigned int GetBitValues() const;
+    void SetBitsToCheck(unsigned int uBits);
+    void SetBitValues(unsigned int uBits);
+
+private:
+    // match: 0x01674AA0
+    virtual int GetVersion() const { return 1; }
+
+    unsigned int m_uBitsToCheck;
+    unsigned int m_uBitValues;
+};
 
 class Sniper2_FSFX_Component_DisplacementMap : public Asura_FSFX_Component {
 public:
@@ -8,17 +40,29 @@ public:
     virtual ~Sniper2_FSFX_Component_DisplacementMap();
     virtual Asura_FSFX_Component *CreateCopy();
     virtual void Platform_Render(const float fIntensity);
-    static Asura_FSFX_Component::Type GetTypeID();
-    virtual Asura_FSFX_Component::Type GetType();
-    static const char *GetTypeDescID();
-    virtual const char *GetTypeDesc() const;
-    virtual void Deserialize(Asura_Chunk_Stream &);
+
+    // match: 0x01675080
+    static Asura_FSFX_Component::Type GetTypeID() { return FSFX_FIRST_PROJECT_SPECIFIC; }
+    // match: 0x01675030
+    virtual Asura_FSFX_Component::Type GetType() { return GetTypeID(); }
+
+    // match: 0x01675110
+    static const char *GetTypeDescID() { return "Sniper2 - DisplacementMap"; }
+    // match: 0x016750C0
+    virtual const char *GetTypeDesc() const { return GetTypeDescID(); }
+
+    virtual void Deserialize(Asura_Chunk_Stream &xStream);
     void UpdateTexture();
-    void SetTexture(const Asura_String &, int);
-    virtual unsigned int GetTextureCount() const;
-    virtual int GetTextureIndex(const unsigned int) const;
-    virtual const char *GetTextureName(const unsigned int) const;
-    virtual bool GetTextureIsSRGB(const unsigned int) const;
+    void SetTexture(const Asura_String &xTextureName, int iNewTexture);
+
+    // match: 0x01675150
+    virtual unsigned int GetTextureCount() const { return 1; }
+    // match: 0x01675190
+    virtual int GetTextureIndex(const unsigned int uIndex) const { return m_iTextureID; }
+    // match: 0x016751D0
+    virtual const char *GetTextureName(const unsigned int uIndex) const { return m_xTextureFilename.GetString(); }
+    // match: 0x01675230
+    virtual bool GetTextureIsSRGB(const unsigned int uIndex) const { return false; }
 
 private:
     static int s_iReferences;
@@ -30,5 +74,6 @@ private:
     int m_iTextureID;
     float m_fAmount;
 
-    virtual int GetVersion() const;
+    // match: 0x01675270
+    virtual int GetVersion() const { return 1; }
 };

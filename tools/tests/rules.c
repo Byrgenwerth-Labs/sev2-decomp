@@ -34,13 +34,17 @@ static bool write_pdb(void) {
                       "structure\tPdbPrivate\t0\n"
                       "class\tPdbClass\t0\n"
                       "class\tFwdOnly\t1\n"
-                      "structure\tGood\t0\n"},
+                      "structure\tGood\t0\n"
+                      "class\tInterp<float>\t0\n"},
         {"members.tsv", "# owner\tkind\tname\tattr\ttype_name\n"
                         "Vt\tonemethod\tUpdate\tpublic virtual intro\tvoid __thiscall()\n"
                         "Vt\tonemethod\t~Vt\tpublic virtual intro\tvoid __thiscall()\n"
                         "Vt\tonemethod\tGet\tpublic\tint __thiscall()\n"
                         "Vt\tmember\tm_iX\tprivate\tint\n"
-                        "Vt\tmember\tm_iFlag\tprivate\tvolatile int\n"},
+                        "Vt\tmember\tm_iFlag\tprivate\tvolatile int\n"
+                        "Interp<float>\tmethod\tInterp<float>\tpublic\tvoid __thiscall()\n"
+                        "Interp<float>\tonemethod\t~Interp<float>\tpublic virtual intro\tvoid __thiscall()\n"
+                        "Interp<float>\tonemethod\toperator<\tpublic\tbool __thiscall(const Interp<float> &) const\n"},
         {"locals.tsv", "# func_va\tname\tparam\ttype_name\n"
                        "0x00401000\tthis\t1\tFoo *const\n"
                        "0x00401000\tiCount\t1\tint\n"
@@ -423,6 +427,14 @@ static int test_members(void) {
                  "    virtual void Virtual3();\n" /* 18: R13 */
                  "    char m_acPad[4];\n"         /* 19 */
                  "    char unknown2;\n"           /* 20: R17 */
+                 "};\n"
+                 "template <class T>\n"                           /* 22 */
+                 "class Interp {\n"                               /* 23 */
+                 "public:\n"                                      /* 24 */
+                 "    Interp();\n"                                /* 25: template ctor matches Interp<float> */
+                 "    virtual ~Interp() { }\n"                    /* 26: template dtor matches ~Interp<float> */
+                 "    bool operator<(const Interp &o) const;\n"   /* 27: operator< preserved */
+                 "    virtual void NotInPdb();\n"                 /* 28: R13 */
                  "};\n"},
     };
     RulesResult r;
@@ -441,6 +453,10 @@ static int test_members(void) {
     EXPECT(&r, "vt.h", 18, "R13", E);
     NOTHING(&r, "vt.h", 19, NULL);
     EXPECT(&r, "vt.h", 20, "R17", E);
+    NOTHING(&r, "vt.h", 25, NULL);
+    NOTHING(&r, "vt.h", 26, NULL);
+    NOTHING(&r, "vt.h", 27, NULL);
+    EXPECT(&r, "vt.h", 28, "R13", E);
     rules_result_free(&r);
     return 0;
 }
@@ -535,9 +551,15 @@ static int test_bodies(void) {
                      "    while (x) { ; }\n"                          /* 27 */
                      "    switch (x) { case 1: break; default: ; }\n" /* 28 */
                      "    x = y = 0;\n"                               /* 29 */
-                     "    Lock lock(&g_cs);\n"                        /* 30 */
-                     "    for (int i = 0; i < y; i++) x += i;\n"      /* 31 */
-                     "    if (x) return; else { Use(x); }\n"          /* 32 */
+                     "    Lock lock(&g_cs);\n"                                  /* 30 */
+                     "    for (int i = 0; i < y; i++) x += i;\n"                /* 31 */
+                     "    if (x) return; else { Use(x); }\n"                    /* 32 */
+                     "    InitializeCriticalSection(&m_xCriticalSection);\n"    /* 33: call, not local decl */
+                     "    DeleteCriticalSection(&m_xCriticalSection);\n"        /* 34: call, not local decl */
+                     "    Consume(*pPtr);\n"                                    /* 35: call, not local decl */
+                     "    Pair(&m_a, 1);\n"                                     /* 36: call, not local decl */
+                     "    int (*paUnused)[4];\n"                                /* 37: real unused ptr to array (R17 W) */
+                     "    int (&raUnused)[4] = arr;\n"                          /* 38: real unused ref to array (R17 W) */
                      "}\n"},
     };
     RulesResult r;
@@ -552,7 +574,9 @@ static int test_bodies(void) {
     for (u32 line = 10; line <= 18; line++) EXPECT(&r, "body.cpp", line, "R17", E);
     EXPECT(&r, "body.cpp", 19, "R14", W);
     EXPECT(&r, "body.cpp", 20, "R14", W);
-    for (u32 line = 23; line <= 33; line++) NOTHING(&r, "body.cpp", line, NULL);
+    for (u32 line = 23; line <= 36; line++) NOTHING(&r, "body.cpp", line, NULL);
+    EXPECT(&r, "body.cpp", 37, "R17", W);
+    EXPECT(&r, "body.cpp", 38, "R17", W);
     /* errors inside the annotated function count against it; the idioms' function is not annotated */
     CHECK(rules_errors_in(&r, 0x00401000) >= 11);
     rules_result_free(&r);
@@ -587,7 +611,7 @@ static int test_extents(void) {
                     "void __cdecl Ext::operator()(int)\n"     /* 22 */
                     "{ }\n"                                   /* 23 */
                     "Ext::Ext() : m_i(0) {}\n"                /* 24 */
-                    "// match: 0x00405300\n"                  /* 25 */
+                    "// match: 0x00405500\n"                  /* 25 */
                     "Ext &Ext::operator=(const Ext &x)\n"     /* 26 */
                     "{ m_i = x.m_i; return *this; }\n"},      /* 27 */
         {"ext.h", "#pragma once\n"                            /* 1 */
@@ -596,19 +620,24 @@ static int test_extents(void) {
                   "    // match: 0x00405200\n"                /* 4 */
                   "    // pending: R17 a probe\n"             /* 5 */
                   "    int Inline() const { return m_i; }\n"  /* 6 */
-                  "    int m_i;\n"                            /* 7 */
+                  "    // match: 0x00405300\n"                /* 7 */
+                  "    template<class T> static T Swap(const T x) { return x; }\n" /* 8 */
+                  "    // match: 0x00405400\n"                /* 9 */
+                  "    Ext &operator=(const Ext &o) { m_i = o.m_i; return *this; }\n" /* 10 */
+                  "    int m_i;\n"                            /* 11 */
                   "};\n"},
     };
     RulesResult r;
     REQUIRE(run_case("extents", S, COUNTOF(S), &r));
-    REQUIRE(r.functions.len == 4);
+    CHECK_U64(r.errors, 0);
+    REQUIRE(r.functions.len == 6);
     const RulesFunction *a = NULL, *b = NULL, *c = NULL, *d = NULL;
     for (size_t i = 0; i < r.functions.len; i++) {
         const RulesFunction *x = &r.functions.data[i];
         if (x->va == 0x00405000) a = x;
         if (x->va == 0x00405100) b = x;
         if (x->va == 0x00405200) c = x;
-        if (x->va == 0x00405300) d = x; /* operator=: its `=` is not an assignment */
+        if (x->va == 0x00405500) d = x; /* operator=: its `=` is not an assignment */
     }
     REQUIRE(a && b && c && d);
     CHECK_STR(d->name, "Ext::operator=");

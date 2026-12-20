@@ -11,6 +11,7 @@ the core helpers `cmdline.h`, `pathmap.h`, `pdbtab.h` and `pool.h`.
 ```
 match.exe src/<path>.cpp [--summary] [--keep] [--verbose]   compile and compare one unit
 match.exe src/<path>.cpp --diff <name|0xVA>                  ours against the target's, side by side
+match.exe src/<path>.cpp --diff-all                          the --diff view of every function that is not MATCH
 match.exe src/<path>.cpp --cmd                               the command lines and the environment, no compile
 match.exe --all [--summary] [--jobs N]                       every unit under src/: one line per unit, then totals
 match.exe --gate [--report <report.json>] [--jobs N]         every unit, then the byte gate (and the progress report)
@@ -47,6 +48,7 @@ PDB nowhere).
 | `MISSING` | a procedure (`gproc`, `lproc`) the PDB places in the module that the object does not hold |
 | `EXTRA` | a function of the object that the PDB has nowhere (or not unambiguously) |
 | `SHARED` | a function of the object whose kept copy the PDB places in another module (header inline functions, template instances, a function defined in the wrong unit): compared against that copy, the detail gives its status; it does not count for the unit |
+| `INSTANCE` | another `MATCH` instantiation of a claimed template definition (not the address its `// match:` names): reported separately, and it counts (`--gate` splices it, under the code rules of the definition's body) |
 
 Example (`src/Asura/PC/Debugging/Asura_PlatformLogfile.cpp` while only one function is written):
 
@@ -65,9 +67,11 @@ module is the unit's, or, for a record of the global stream only (static members
 is the module's; data inside a procedure (RTC descriptors, switch tables) is not one. The object's data symbols are
 the external and static symbols of its data sections (`.data`, `.rdata`, `.bss`, `.CRT$XCU`, data COMDATs), except
 the data the compiler makes for the code that uses it, which the functions' referent checks cover: labels (`$SG`,
-`$LN`), string literals (`??_C@`), floating constants (`__real@`, `__xmm@`), function-local statics (`__LINE__Var`
-included) and vtables (`??_7`, `??_8`). An external symbol finds its global by its public, a static one by its name
-among the module's globals. Each global is compared over its type's size (`globals.tsv` `size`):
+`$LN`), string literals (`??_C@`), floating constants (`__real@`, `__xmm@`), SEH/EH tables (`__sehtable$`,
+`__ehfuncinfo$`, `__unwindtable$`, ...), function-local statics (`__LINE__Var` included; their module-scope
+`$S<n>` guard words are matched as globals) and vtables (`??_7`, `??_8`). An external symbol finds its global by
+its public, a static one by its name among the module's globals (a guard symbol `?$S<n>@?...` by `$S<n>`). Each
+global is compared over its type's size (`globals.tsv` `size`):
 
 - the section kind: the characteristics of our section and of the target's contribution that holds the global,
   alignment aside (`.data` against `.rdata` is a missing `const`; `.data` against `.bss` an initialiser that is zero
@@ -78,17 +82,18 @@ among the module's globals. Each global is compared over its type's size (`globa
 
 A global's place inside its section is not compared, so one global can match before its neighbours are written.
 A global that has a copy in every object that includes a header (an internal-linkage constant, such as
-`LargeFloat`, whose name the PDB records in several modules) and the compiler's `$initializer$` pointers cannot
-carry a `// data:` line (no definition in the unit names them, and the address differs per object): they count when
-they are `MATCH`, without one.
+`LargeFloat`, whose name the PDB records in several modules), a function-local static's `$S<n>` guard word, and
+the compiler's `$initializer$` pointers cannot carry a `// data:` line (no definition in the unit names them, or
+the address differs per object): they count when they are `MATCH`, without one.
 
 **The .rtc sections.** Every `-RTC1` object with code has two 4-byte sections, `.rtc$IMZ` and `.rtc$TMZ`, pointers
 to `_RTC_InitBase` and `_RTC_Shutdown`, each its own contribution in `.rdata`. Ours are found among the module's
 4-byte contributions by characteristics and by referent, then compared by bytes, referent and both CRCs. They are
-COMDATs associated with the object's first function: when that function is a header's inline function whose kept
-copy is another module's, the linker drops them with it, so the module has none (module 376, for one) and ours are
-not compared. A module's `.rtc` contribution that the object lacks is `MISSING`. A unit that claims anything claims
-its `.rtc` sections.
+COMDATs associated with the object's first function: when that function is `SHARED`, the linker may have dropped
+them with it (module 376, for one: no matching contribution in the module, so ours are skipped without reporting
+`EXTRA`), or kept them in the module (as when a file-scope object array emits `` `vector constructor iterator' ``
+first: matched and compared normally). A module's `.rtc` contribution that the object lacks is `MISSING`. A unit
+that claims anything claims its `.rtc` sections.
 
 **Vtables.** Each vtable (`??_7Class@@6B@`, a secondary one `??_7Class@@6BBase@@@`) is a COMDAT of its own in
 `.rdata`, one 4-byte address per slot, and the linker keeps one module's copy (`contribs.tsv`). The object's vtables
@@ -201,10 +206,16 @@ ahead of the one the main thread is on.
   - an undefined or external symbol: its public (`publics.tsv`); an `__imp_` symbol without one: the target's
     import table (the IAT slot's DLL and name, compared with the name without `__imp_` and its decoration);
   - a symbol of the same section (a label such as the RTC descriptor's `$LN`, or the section itself, as for jump
-    tables): the same offset from the function's address;
-  - a function of another section of the object: as for the functions above; a static datum: its public, else the
-    module's globals by undecorated name, function-local statics (`?x@?1??Func...`) by name and enclosing
-    procedure;
+    tables): the same offset from the function's address; a self-recursive call (or address-of) to the section's
+    own function symbol follows the target's incremental-link thunk;
+  - a function of another section of the object: as for the functions above; in a `SHARED` function, a call to a
+    module-local static helper (`lproc`, e.g. a `static inline` function in a header) resolves to the kept module's
+    copy of the same static (same name, same defining header file and line), keeping `REFERENT` when the callee
+    differs in name or origin; a static datum: its public, else function-local statics (`?x@?N??Func...`) resolved
+    against the enclosing procedure (undecorated so shifted MSVC back-references match) by pairing our symbols in
+    MSVC lexical-scope order against the PDB's `S_LDATA32` records in `locals.tsv` declaration order (a wrong count
+    or pairing is `REFERENT`), else a function-local static's `$S<n>` guard word or the module's globals by
+    undecorated name;
   - anything else (string literals, `$SG`, `__real@` constants, data without a PDB name): its **content**, the
     object section's bytes from the symbol to the next symbol or the section's end (relocated fields left out),
     against the target's bytes at the referent. A string that holds a path (`__FILE__`) is equal when the target's,
@@ -213,11 +224,13 @@ ahead of the one the main thread is on.
   - **`__LINE__Var` and the path hash.** Under `-ZI`, `__LINE__` inside a function is `__LINE__Var + n`, where
     `__LINE__Var` is a function-local static holding the function's first line, decorated
     `?__LINE__Var@?1??<function>@4JA@<hash>`: the hash is CRC-32 (0xEDB88320, init 0xFFFFFFFF, no final XOR) of
-    the lower-case path of the compiled source, so ours (`e:\sev2-decomp\src\...`) differs from the original's
-    (`c:\sourcecode\asura_root\...`). A name that ends in `@<our hash>` is looked up with the hash of the module's
-    original `source` (for a `SHARED` function, of the kept copy's module), in the publics and in the relocation
-    CRC. A function-local static with initialised data that resolves by name is also compared by content: a
-    function whose `__LINE__Var` differs is `REFERENT`, "not at its original line".
+    the lower-case path of the compiled source (or, for an inline function parsed inside the precompiled header, of
+    the `-Yc` precompiled-header source path `Sniper2_PC_PCH.cpp`), so ours (`e:\sev2-decomp\src\...`) differs from
+    the original's (`c:\sourcecode\asura_root\...`). A name that ends in `@<our hash>` (either the unit's or its
+    PCH's) is looked up with the hash of the module's (or its PCH's) original `source` (for a `SHARED` function, of
+    the kept copy's module), in the publics and in the relocation CRC. A function-local static with initialised data
+    that resolves by name is also compared by content: a function whose `__LINE__Var` differs is `REFERENT`, "not
+    at its original line".
 - **Similarity** (`DIFF`, `SIZE`): the longest common subsequence of the two instruction lists (relocated fields
   masked), as `2 * LCS / (n + m)` in percent. Navigation only.
 
@@ -269,11 +282,18 @@ for every byte-equal function. `--diff` prints both CRCs, ours (with the origina
 
 The unit and every header under `src\` that its compile read (the PCH's recorded files included) are scanned for
 `// match: 0x<va>`, `// data: 0x<va>`, `// vtable: 0x<va>` and `// addr: 0x<va>` lines (AGENTS.md, "Units"), with
-the `// stop:` and `// pending:` lines that follow, then the name of the function defined next (the qualified name before its parameter list:
-`Class::Method`, `Class::operator==`, `Class::~Class`) or of the variable defined next (the qualified name before
+the `// stop:` and `// pending:` lines that follow, then the name of the function defined next (the qualified name
+before its parameter list, including every C++03 operator: `Class::Method`, `Class::~Class`, `operator new[]`,
+`operator delete[]`, `Class::operator==`, `Class::operator()`, conversion operators such as `operator const void *`,
+and template operators) or of the variable defined next (the qualified name before
 its initialiser, array bounds, constructor arguments or `;`: `Class::s_pxInstance`, `g_afTable`; for a pointer to a
 function, the name in the parentheses), of the class defined next (`class`/`struct` and its name), or of the
-declaration that follows (a function's or a variable's). A `// data:` address must be a global of the PDB
+declaration that follows (a function's or a variable's). A `// match:` line before a template definition (a function
+template or a member of a class template, written with its generic template parameters) claims the instance whose
+address it names: the name check accepts the generic name against the PDB instance once template arguments are set
+aside, and checks the parameter count against the PDB's `nparams`; other `MATCH` instantiations of the same
+annotated template definition (same generic name, parameter count, and defining file and line) are reported as
+`INSTANCE`, and count when the annotation is claimed (no `stop:` or `pending:`). A `// data:` address must be a global of the PDB
 (`globals.tsv`), its name the definition's, and a `// data:` line of the unit must name a global of the unit's
 module; a `// vtable:` address must be a vtable's public, of the class defined next; a claimed global or vtable (no
 `stop:` or `pending:`) that is not `MATCH` makes the exit code 1, as a claimed function does. A `// addr:` line
@@ -294,10 +314,19 @@ our code and the target's side by side, aligned on the masked instruction bytes;
 target's through the ILT), relocated fields their referent, rel32 branches inside the function their offset; a
 line is marked `*` when it differs and `?` when only a referent of ours is wrong or unresolved. The data after the
 code (RTC descriptors, jump tables: from the lowest address in the function that the function's own fields point
-at) is shown as rows of bytes. Then every relocation that is not right, with its reason.
+at) is shown as rows of bytes. Then every relocation that is not right, with its reason. When the status is `CRC` (or a byte-equal function has a
+contribution CRC mismatch), `--diff` also prints CRC diagnostics: stored addends on a `data_crc` mismatch, and on a
+`reloc_crc` mismatch the relocations whose offset, type or symbol name differs between ours and the target (as
+reconstructed from the image's base relocations, branches and publics — including `oldnames.lib` aliases at the
+same IAT slot — plus any non-public static/local relocations when the public names alone do not explain the CRC).
+
+`--diff-all` compiles the unit once and prints the `--diff` view of every function of the unit whose status is not
+`MATCH` (separated by a blank line; an `EXTRA` function has no PDB target and prints a single line instead; when
+every function matches, it says so).
 
 `--disasm 0x<va>` prints the target's code of the procedure that starts there (or `--size N` bytes), with the
-same naming: functions, publics, globals, imports (`[KERNEL32.dll!Sleep]`), strings (`"..."`), `name+0x10`.
+same naming: functions, publics, globals, imports (`[KERNEL32.dll!Sleep]`), narrow (`"..."`) and wide UTF-16LE
+(`L"..."`) string literals printed in full, `name+0x10`.
 
 ## The byte gate
 
@@ -307,6 +336,8 @@ target's addresses, each item that counts:
 - a function that is `MATCH` and claimed, or that no source can annotate: a compiler-generated function (a name with
   a backquote, `` `dynamic initializer for 'x'' ``, `` `scalar deleting destructor' ``, or no line entries: implicit
   members) counts when `MATCH`;
+- an `INSTANCE`: another `MATCH` instantiation of a claimed template definition, checked against the code rules of
+  that definition's body;
 - a global that is `MATCH` and claimed, or one that counts without a `// data:` line (above);
 - a vtable that is `MATCH` and claimed;
 - the `.rtc` sections of a unit that claims anything, when `MATCH`.
@@ -316,9 +347,11 @@ rules: the gate runs the rule checker over `src\` once ([rules.md](rules.md)), a
 an error finding inside its body is not spliced and fails the gate (fix it, or mark it `// pending:`); an error
 outside any function's body (a type defined twice, a scattered `extern`, an annotation) fails the gate too. An item's bytes are our object section's, and each
 relocated field gets the value the linker writes, computed from our referent: its address in the target (a
-procedure's through its incremental-link thunk: the only one, or, when the procedure has several, the one the
-target's field reaches; a procedure with none directly; compiler-generated data where the target has the same
-content; an import's IAT slot) plus the addend our object stores, relative to the field's end for `REL32`. Each
+procedure's or thunk's — including CRT import thunks such as `_purecall`, `memset`, `memcmp` and `strlen`, and
+self-recursive calls — through its incremental-link thunk: the only one, or, when it has several, the one the
+target's field reaches; one with none directly; compiler-generated data where the target has the same content; an
+import's IAT slot) plus the addend our
+object stores, relative to the field's end for `REL32`. Each
 spliced range must equal the target's bytes. The copy is written to `build\gate\SniperV2_CLI_Debug.exe`, and its
 SHA-256 and each section's are checked against `config/target.json`. The gate **fails** when a unit does not compile,
 a claim is not `MATCH`, an annotation is wrong, a code rule is broken, a spliced range differs, or a hash differs; then each problem is a
@@ -335,8 +368,6 @@ gate: PASS
 
 ## Limitations
 
-- Function-local statics with the same name in one procedure (in different scopes) are told apart only by name:
-  such a referent is resolved by content or stays `MATCH?`.
 - Two statics of the module with the same undecorated name and size are `EXTRA` (ambiguous) until they differ.
 - A SHARED function compares our copy with the kept one; a header inline function's annotation lives in its header
   and is checked in every unit that compiles it.

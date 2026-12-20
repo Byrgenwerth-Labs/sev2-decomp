@@ -1,0 +1,1428 @@
+#pragma once
+
+#include "Core/Asura_Maths.h"
+
+class Asura_Chunk_Stream;
+
+struct Asura_TemplateTree_DefaultCompareFunction {
+    template <class KEY>
+    static int Compare(const KEY xKey1, const KEY xKey2)
+    {
+        if (xKey1 > xKey2)
+        {
+            return 1;
+        }
+        else if (xKey1 < xKey2)
+        {
+            return -1;
+        }
+        else
+        {
+            return 0;
+        }
+    }
+};
+
+template <class KEY, class DATA, class COMPARE_CLASS>
+class Asura_TemplateTree;
+
+template <class KEY, class DATA, class COMPARE_CLASS>
+class Asura_TemplateTree_Node {
+    friend class Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>;
+    Asura_TemplateTree_Node(const Asura_TemplateTree_Node &);
+    Asura_TemplateTree_Node();
+    Asura_TemplateTree_Node &operator=(const Asura_TemplateTree_Node &);
+
+public:
+    Asura_TemplateTree_Node(const KEY xKey);
+    Asura_TemplateTree_Node(const KEY xKey, Asura_Chunk_Stream &xStream);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0140E110
+    Asura_TemplateTree_Node(const KEY xKey, const DATA xData)
+        : m_xKey(xKey), m_xData(xData), m_pxLower(NULL), m_pxHigher(NULL),
+          m_sBalanceFactor(0), m_usDepth(0)
+    {
+    }
+
+    short CalculateBalanceFactor() const;
+    unsigned short CalculateDepth() const;
+
+    void UpdateBalanceFactorAndDepth()
+    {
+        unsigned short usLeftDepth = (m_pxLower == NULL) ? 1 : (m_pxLower->m_usDepth + 1);
+        unsigned short usRightDepth = (m_pxHigher == NULL) ? 1 : (m_pxHigher->m_usDepth + 1);
+        m_sBalanceFactor = static_cast<short>(usRightDepth) - static_cast<short>(usLeftDepth);
+        m_usDepth = Asura_Maths::Max<unsigned short>(usLeftDepth, usRightDepth);
+    }
+
+protected:
+    float CalculateCulmulativeDepthOfNodes(const unsigned short) const;
+
+private:
+    KEY m_xKey;
+    DATA m_xData;
+    Asura_TemplateTree_Node<KEY, DATA, COMPARE_CLASS> *m_pxLower;
+    Asura_TemplateTree_Node<KEY, DATA, COMPARE_CLASS> *m_pxHigher;
+    short m_sBalanceFactor;
+    unsigned short m_usDepth;
+};
+
+template <class KEY, class DATA, class COMPARE_CLASS = Asura_TemplateTree_DefaultCompareFunction>
+class Asura_TemplateTree {
+public:
+    typedef void __cdecl TraverseFunction(KEY, DATA *);
+    typedef bool __cdecl TraverseWithUserDataFunction(KEY, DATA *, void *);
+    typedef void __cdecl TraverseFunction_Const(KEY, const DATA *);
+    typedef bool __cdecl TraverseWithUserDataFunction_Const(KEY, const DATA *, void *);
+private:
+    typedef Asura_TemplateTree_Node<KEY, DATA, COMPARE_CLASS> Node;
+
+    Asura_TemplateTree(const Asura_TemplateTree &);
+
+public:
+    Asura_TemplateTree()
+    {
+        m_pxFirstRoot = NULL;
+        m_iNumberOfNodes = 0;
+        m_bTraversalInProgress = false;
+        m_uIterationCount = 0;
+        m_pxDeletionKeyList = NULL;
+        m_uNumberOfNodesToDelete = 0;
+        m_pxParentTree = NULL;
+        m_bAutoBalancing = true;
+    }
+
+    ~Asura_TemplateTree()
+    {
+        FreeAll();
+    }
+
+    Asura_TemplateTree &operator=(const Asura_TemplateTree &);
+
+    void Reset()
+    {
+        FreeAll();
+        m_iNumberOfNodes = 0;
+        m_pxFirstRoot = NULL;
+    }
+
+    DATA *GetData(const KEY xKey, const bool bSearchParents = true) const
+    {
+        Node **ppxNode = FindNode(xKey);
+        if (!ppxNode)
+        {
+            if (m_pxParentTree && bSearchParents)
+            {
+                return m_pxParentTree->GetData(xKey, true);
+            }
+            else
+            {
+                return NULL;
+            }
+        }
+        else
+        {
+            Node *pxNode = (ppxNode == NULL) ? NULL : *ppxNode;
+            DATA *pxData = (pxNode == NULL) ? NULL : &pxNode->m_xData;
+            return pxData;
+        }
+    }
+
+    bool CanAddNode() const;
+    DATA *AddNode(const KEY xKey);
+    DATA *AddNode(const KEY xKey, Asura_Chunk_Stream &xStream);
+    DATA *AddNode(const KEY xKey, const DATA &xData);
+    DATA *AddOrFindNode(const KEY xKey, bool *pbFound, const bool bSearchParents);
+    bool DeleteNode(const KEY xKey);
+    bool Replace(const KEY xOldKey, const KEY xNewKey);
+    float CalculateAverageDepthPerNode() const;
+    void SetAutoBalancing(const bool bEnable);
+    bool IsAutoBalancing() const;
+    int GetNumberOfNodes() const;
+    KEY *MakeKeyList() const;
+    DATA **MakeDataList() const;
+    void Traverse(TraverseWithUserDataFunction_Const *pfnCallback, void *pvUserData) const;
+    void Traverse(TraverseFunction_Const *pfnCallback) const;
+    void Traverse(TraverseWithUserDataFunction *pfnCallback, void *pvUserData);
+    void Traverse(TraverseFunction *pfnCallback);
+    void SetParent(Asura_TemplateTree *pxParent);
+private:
+    void BeginIteration();
+    void EndIteration();
+    void FreeAll();
+    void FreeAllRecursive(Node *pxNode);
+    Node **FindNode(const KEY xKey) const;
+    static bool OperatorEquTraverseCallback(KEY, const DATA *, void *);
+    KEY *MakeKeyListRecursive(Node *, KEY *) const;
+    DATA **MakeDataListRecursive(Node *, DATA **) const;
+    bool TraverseRecursive(Node *, TraverseWithUserDataFunction_Const *, void *) const;
+    void TraverseRecursive(Node *, TraverseFunction_Const *) const;
+    bool TraverseRecursive(Node *, TraverseWithUserDataFunction *, void *);
+    void TraverseRecursive(Node *pxNode, TraverseFunction *pfnCallback);
+    void FreeDeletedNodesList();
+    int Compare(const KEY xKey, const Node &xNode, const int iCompareMode) const;
+    void RotateOnceLeft(Node *&pxRoot);
+    void RotateOnceRight(Node *&pxRoot);
+    void RotateTwiceLeft(Node *&pxRoot);
+    void RotateTwiceRight(Node *&pxRoot);
+    void ReBalance(Node *&pxRoot);
+    DATA *Insert(Node &xItem);
+    Node *Insert(Node &xItem, Node *&pxRoot);
+    Node *Unlink(const KEY xKey);
+    Node *Unlink(const KEY xKey, Node *&pxRoot, const int iCompareMode);
+
+    Node *m_pxFirstRoot;
+    int m_iNumberOfNodes;
+    bool m_bTraversalInProgress;
+    unsigned int m_uIterationCount;
+    KEY *m_pxDeletionKeyList;
+    unsigned int m_uNumberOfNodesToDelete;
+    Asura_TemplateTree<KEY, DATA, COMPARE_CLASS> *m_pxParentTree;
+    bool m_bAutoBalancing;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0140DC40
+template <class KEY, class DATA, class COMPARE_CLASS>
+DATA *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::AddNode(const KEY xKey, const DATA &xData)
+{
+    if (m_bTraversalInProgress)
+    {
+        ASURA_ASSERT(false, "Cannot add a binary-tree node during a traversal.");
+        return NULL;
+    }
+    else if (m_uIterationCount > 0)
+    {
+        ASURA_ASSERT(false, "Cannot add a binary-tree node during iteration.");
+        return NULL;
+    }
+    else
+    {
+        Node *pxNewNode = new Node(xKey, xData);
+        DATA *pxData = Insert(*pxNewNode);
+
+
+        if (!pxData)
+        {
+            delete pxNewNode;
+            return NULL;
+        }
+        else
+        {
+            return pxData;
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class KEY, class DATA, class COMPARE_CLASS>
+bool Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::DeleteNode(const KEY xKey)
+{
+    if (m_bTraversalInProgress || m_uIterationCount > 0)
+    {
+        if (!m_pxDeletionKeyList)
+        {
+            m_pxDeletionKeyList = new KEY[m_iNumberOfNodes];
+        }
+        m_pxDeletionKeyList[m_uNumberOfNodesToDelete] = xKey;
+        m_uNumberOfNodesToDelete++;
+        return true;
+    }
+    else
+    {
+        Node *pxNode = Unlink(xKey);
+        if (!pxNode)
+        {
+            return false;
+        }
+        else
+        {
+            delete pxNode;
+            return true;
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class KEY, class DATA, class COMPARE_CLASS>
+void Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Traverse(TraverseFunction *pfnCallback)
+{
+    m_bTraversalInProgress = true;
+    if (m_pxFirstRoot)
+    {
+        TraverseRecursive(m_pxFirstRoot, pfnCallback);
+    }
+    FreeDeletedNodesList();
+    m_bTraversalInProgress = false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class KEY, class DATA, class COMPARE_CLASS>
+void Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::FreeAll()
+{
+    ASURA_ASSERT((m_uIterationCount == 0), "This binary-tree is still being iterated over.");
+    int iDepth = (m_pxFirstRoot == NULL) ? 0 : m_pxFirstRoot->m_usDepth;
+    int iNumNodesLog2 = Asura_Maths::GetCeilLog2(m_iNumberOfNodes);
+
+
+
+
+
+
+
+
+
+    ASURA_ASSERTF((iDepth <= ((iNumNodesLog2 * 2) + 1)), "Binary-tree is very unbalanced (m_iNumberOfNodes = %d, iDepth = %d, iNumNodesLog2 = %d)", m_iNumberOfNodes, iDepth, iNumNodesLog2);
+    if (m_pxFirstRoot)
+    {
+        FreeAllRecursive(m_pxFirstRoot);
+    }
+    delete[] m_pxDeletionKeyList;
+    m_pxDeletionKeyList = NULL;
+    m_uNumberOfNodesToDelete = 0;
+}
+
+template <class KEY, class DATA, class COMPARE_CLASS>
+void Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::FreeAllRecursive(Node *pxNode)
+{
+    if (pxNode->m_pxLower)
+    {
+        FreeAllRecursive(pxNode->m_pxLower);
+    }
+    if (pxNode->m_pxHigher)
+    {
+        FreeAllRecursive(pxNode->m_pxHigher);
+    }
+    delete pxNode;
+}
+
+template <class KEY, class DATA, class COMPARE_CLASS>
+typename Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Node **Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::FindNode(const KEY xKey) const
+{
+    Node **ppxNode = const_cast<Node **>(&m_pxFirstRoot);
+    while (ppxNode)
+    {
+        Node *pxNode = *ppxNode;
+        if (!pxNode)
+        {
+            return NULL;
+        }
+        else
+        {
+            int iCompare = COMPARE_CLASS::Compare(xKey, pxNode->m_xKey);
+            if (iCompare < 0)
+            {
+                ppxNode = &pxNode->m_pxLower;
+            }
+            else if (iCompare > 0)
+            {
+                ppxNode = &pxNode->m_pxHigher;
+            }
+            else
+            {
+                return ppxNode;
+            }
+        }
+    }
+    return NULL;
+}
+
+template <class KEY, class DATA, class COMPARE_CLASS>
+void Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::TraverseRecursive(Node *pxNode, TraverseFunction *pfnCallback)
+{
+    if (pxNode->m_pxLower)
+    {
+        TraverseRecursive(pxNode->m_pxLower, pfnCallback);
+    }
+    if (pxNode->m_pxHigher)
+    {
+        TraverseRecursive(pxNode->m_pxHigher, pfnCallback);
+    }
+    pfnCallback(pxNode->m_xKey, &pxNode->m_xData);
+}
+
+template <class KEY, class DATA, class COMPARE_CLASS>
+void Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::FreeDeletedNodesList()
+{
+    if (m_pxDeletionKeyList)
+    {
+        for (unsigned int u = 0; u < m_uNumberOfNodesToDelete; u++)
+        {
+            KEY xKey = m_pxDeletionKeyList[u];
+            Node *pxNode = Unlink(xKey);
+            delete pxNode;
+        }
+        delete[] m_pxDeletionKeyList;
+        m_pxDeletionKeyList = NULL;
+        m_uNumberOfNodesToDelete = 0;
+    }
+}
+
+template <class KEY, class DATA, class COMPARE_CLASS>
+int Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Compare(const KEY xKey, const Node &xNode, const int iCompareMode) const
+{
+    if (iCompareMode < 0)
+    {
+        return (xNode.m_pxLower == NULL) ? 0 : -1;
+    }
+    else if (iCompareMode > 0)
+    {
+        return (xNode.m_pxHigher == NULL) ? 0 : 1;
+    }
+    else
+    {
+        return COMPARE_CLASS::Compare(xKey, xNode.m_xKey);
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <class KEY, class DATA, class COMPARE_CLASS>
+void Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::RotateOnceLeft(Node *&pxRoot)
+{
+    Node *pxOldRoot = pxRoot;
+    ASURA_ASSERT(pxOldRoot->m_pxHigher, "Unexpected NULL pointer in TemplateTree_Node");
+    pxRoot = pxOldRoot->m_pxHigher;
+    pxOldRoot->m_pxHigher = pxRoot->m_pxLower;
+    pxRoot->m_pxLower = pxOldRoot;
+    pxOldRoot->UpdateBalanceFactorAndDepth();
+    pxRoot->UpdateBalanceFactorAndDepth();
+}
+
+
+
+
+
+
+
+template <class KEY, class DATA, class COMPARE_CLASS>
+void Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::RotateOnceRight(Node *&pxRoot)
+{
+    Node *pxOldRoot = pxRoot;
+    ASURA_ASSERT(pxOldRoot->m_pxLower, "Unexpected NULL pointer in TemplateTree_Node");
+    pxRoot = pxOldRoot->m_pxLower;
+    pxOldRoot->m_pxLower = pxRoot->m_pxHigher;
+    pxRoot->m_pxHigher = pxOldRoot;
+    pxOldRoot->UpdateBalanceFactorAndDepth();
+    pxRoot->UpdateBalanceFactorAndDepth();
+}
+
+
+
+
+
+
+
+
+
+
+
+template <class KEY, class DATA, class COMPARE_CLASS>
+void Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::RotateTwiceLeft(Node *&pxRoot)
+{
+    Node *pxOldRoot = pxRoot;
+    Node *pxOldOtherDirectionSubTree = pxRoot->m_pxHigher;
+    ASURA_ASSERT(pxOldRoot->m_pxHigher->m_pxLower, "Unexpected NULL pointer in TemplateTree_Node");
+    ASURA_ASSERT(pxOldOtherDirectionSubTree, "Unexpected NULL pointer in TemplateTree_Node");
+    pxRoot = pxOldRoot->m_pxHigher->m_pxLower;
+    pxOldRoot->m_pxHigher = pxRoot->m_pxLower;
+    pxRoot->m_pxLower = pxOldRoot;
+    pxOldOtherDirectionSubTree->m_pxLower = pxRoot->m_pxHigher;
+    pxRoot->m_pxHigher = pxOldOtherDirectionSubTree;
+    pxOldRoot->UpdateBalanceFactorAndDepth();
+    pxOldOtherDirectionSubTree->UpdateBalanceFactorAndDepth();
+    pxRoot->UpdateBalanceFactorAndDepth();
+}
+
+
+
+
+
+
+
+
+
+template <class KEY, class DATA, class COMPARE_CLASS>
+void Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::RotateTwiceRight(Node *&pxRoot)
+{
+    Node *pxOldRoot = pxRoot;
+    Node *pxOldOtherDirectionSubTree = pxRoot->m_pxLower;
+    ASURA_ASSERT(pxOldRoot->m_pxLower->m_pxHigher, "Unexpected NULL pointer in TemplateTree_Node");
+    ASURA_ASSERT(pxOldOtherDirectionSubTree, "Unexpected NULL pointer in TemplateTree_Node");
+    pxRoot = pxOldRoot->m_pxLower->m_pxHigher;
+    pxOldRoot->m_pxLower = pxRoot->m_pxHigher;
+    pxRoot->m_pxHigher = pxOldRoot;
+    pxOldOtherDirectionSubTree->m_pxHigher = pxRoot->m_pxLower;
+    pxRoot->m_pxLower = pxOldOtherDirectionSubTree;
+    pxOldRoot->UpdateBalanceFactorAndDepth();
+    pxOldOtherDirectionSubTree->UpdateBalanceFactorAndDepth();
+    pxRoot->UpdateBalanceFactorAndDepth();
+}
+
+template <class KEY, class DATA, class COMPARE_CLASS>
+void Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::ReBalance(Node *&pxRoot)
+{
+    if (pxRoot->m_sBalanceFactor < -1)
+    {
+        if (pxRoot->m_pxLower->m_sBalanceFactor > 1)
+        {
+            RotateTwiceRight(pxRoot);
+        }
+        else
+        {
+            RotateOnceRight(pxRoot);
+        }
+    }
+    else if (pxRoot->m_sBalanceFactor > 1)
+    {
+        if (pxRoot->m_pxHigher->m_sBalanceFactor < -1)
+        {
+            RotateTwiceLeft(pxRoot);
+        }
+        else
+        {
+            RotateOnceLeft(pxRoot);
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0140E190
+template <class KEY, class DATA, class COMPARE_CLASS>
+typename Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Node *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Insert(Node &xItem, Node *&pxRoot)
+{
+
+    if (!pxRoot) {
+
+
+        pxRoot = &xItem;
+        xItem.UpdateBalanceFactorAndDepth();
+        return NULL;
+    }
+    else {
+
+
+        const unsigned short usOldDepth = pxRoot->m_usDepth;
+
+        int iResult = Compare(xItem.m_xKey, *pxRoot, 0);
+        Node *pxFound = NULL;
+
+
+        if (iResult < 0) {
+
+
+            pxFound = Insert(xItem, pxRoot->m_pxLower);
+
+            if (pxFound) {
+
+
+                return pxFound;
+            }
+        }
+        else if (iResult > 0) {
+
+
+            pxFound = Insert(xItem, pxRoot->m_pxHigher);
+
+            if (pxFound) {
+
+
+                return pxFound;
+            }
+        }
+        else {
+
+
+            return pxRoot;
+        }
+
+
+        if (m_bAutoBalancing) {
+
+
+            pxRoot->UpdateBalanceFactorAndDepth();
+
+
+
+
+
+            if (pxRoot->m_usDepth != usOldDepth) {
+
+                ReBalance(pxRoot);
+            }
+        }
+
+
+        return NULL;
+    }
+}
+
+
+
+
+
+
+
+template <class KEY, class DATA, class COMPARE_CLASS>
+typename Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Node *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Unlink(const KEY xKey, Node *&pxRoot, const int iCompareMode)
+{
+    if (!pxRoot)
+    {
+        return NULL;
+    }
+    else
+    {
+        unsigned short usOldDepth = pxRoot->m_usDepth;
+        int iCompare = Compare(xKey, *pxRoot, iCompareMode);
+        Node *pxFound = NULL;
+        if (iCompare < 0)
+        {
+            pxFound = Unlink(xKey, pxRoot->m_pxLower, iCompareMode);
+            if (!pxFound)
+            {
+                return NULL;
+            }
+        }
+        else if (iCompare > 0)
+        {
+            pxFound = Unlink(xKey, pxRoot->m_pxHigher, iCompareMode);
+            if (!pxFound)
+            {
+                return NULL;
+            }
+        }
+        else
+        {
+            pxFound = pxRoot;
+            if (!pxRoot->m_pxLower && !pxRoot->m_pxHigher)
+            {
+                pxRoot = NULL;
+                return pxFound;
+            }
+            else if (!pxRoot->m_pxLower || !pxRoot->m_pxHigher)
+            {
+                Node *pxOld = pxRoot;
+                Node *pxChild = pxRoot->m_pxHigher;
+                pxRoot = (pxChild == NULL) ? pxRoot->m_pxLower : pxChild;
+                pxOld->m_pxLower = NULL;
+                pxOld->m_pxHigher = NULL;
+                return pxFound;
+            }
+            else
+            {
+                Node *pxReplacement = Unlink(xKey, pxRoot->m_pxHigher, -1);
+                pxRoot = pxReplacement;
+                pxReplacement->m_pxLower = pxFound->m_pxLower;
+                pxReplacement->m_pxHigher = pxFound->m_pxHigher;
+                pxFound->m_pxLower = NULL;
+                pxFound->m_pxHigher = NULL;
+            }
+        }
+
+        if (m_bAutoBalancing)
+        {
+            pxRoot->UpdateBalanceFactorAndDepth();
+            if (pxRoot->m_usDepth != usOldDepth)
+            {
+                ReBalance(pxRoot);
+            }
+        }
+        return pxFound;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0140E080
+template <class KEY, class DATA, class COMPARE_CLASS>
+DATA *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Insert(Node &xItem)
+{
+    Node *pxExistingNode = Insert(xItem, m_pxFirstRoot);
+
+
+    if (!pxExistingNode) {
+
+        m_iNumberOfNodes++;
+
+
+
+        return &xItem.m_xData;
+    }
+    else {
+
+        return NULL;
+    }
+}
+template <class KEY, class DATA, class COMPARE_CLASS>
+typename Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Node *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Unlink(const KEY xKey)
+{
+    Node *pxNode = Unlink(xKey, m_pxFirstRoot, 0);
+    if (!pxNode)
+    {
+        return NULL;
+    }
+    else
+    {
+        pxNode->m_pxLower = NULL;
+        pxNode->m_pxHigher = NULL;
+        m_iNumberOfNodes--;
+        return pxNode;
+    }
+}
+
+
+
+
+
+
+
+// pdbx: 0x1E3F5, 1 bytes
+struct Asura_TemplateTree_FastCompareFunction31Bit {
+};
+
+// pdbx: class template (7 instances in PDB)
+template <typename T1, typename T2, typename T3>
+class Asura_TemplateTree_ConstIterator {
+public:
+    Asura_TemplateTree_ConstIterator(const Asura_TemplateTree<T1, T2, T3> &);
+private:
+    Asura_TemplateTree_ConstIterator();
+    Asura_TemplateTree_ConstIterator(const Asura_TemplateTree_ConstIterator<T1, T2, T3> &);
+public:
+    ~Asura_TemplateTree_ConstIterator();
+    void Restart();
+    bool Done() const;
+    void Next();
+    const T2 *GetCurrent() const;
+    T1 GetCurrentKey() const;
+protected:
+    void Begin();
+    void End();
+    void FillItemArray(const Asura_TemplateTree_Node<T1, T2, T3> *);
+private:
+    /* 0x0000 */ Asura_TemplateTree<T1, T2, T3> &m_xTree;
+    /* 0x0004 */ const Asura_TemplateTree_Node<T1, T2, T3> **m_ppxNodes;
+    /* 0x0008 */ unsigned int m_uNumNodes;
+    /* 0x000C */ unsigned int m_uCurrentNode;
+    Asura_TemplateTree_ConstIterator<T1, T2, T3> &operator=(const Asura_TemplateTree_ConstIterator<T1, T2, T3> &);
+};
+
+// pdbx: class template (13 instances in PDB)
+template <typename T1, typename T2, typename T3>
+class Asura_TemplateTree_Iterator {
+public:
+    Asura_TemplateTree_Iterator(Asura_TemplateTree<T1, T2, T3> &);
+private:
+    Asura_TemplateTree_Iterator();
+    Asura_TemplateTree_Iterator(const Asura_TemplateTree_Iterator<T1, T2, T3> &);
+public:
+    ~Asura_TemplateTree_Iterator();
+    void Restart();
+    bool Done() const;
+    void Next();
+    T2 *GetCurrent() const;
+    T1 GetCurrentKey() const;
+protected:
+    void Begin();
+    void End();
+    void FillItemArray(Asura_TemplateTree_Node<T1, T2, T3> *);
+private:
+    /* 0x0000 */ Asura_TemplateTree<T1, T2, T3> &m_xTree;
+    /* 0x0004 */ Asura_TemplateTree_Node<T1, T2, T3> **m_ppxNodes;
+    /* 0x0008 */ unsigned int m_uNumNodes;
+    /* 0x000C */ unsigned int m_uCurrentNode;
+    /* 0x0010 */ bool m_bIterating;
+    Asura_TemplateTree_Iterator<T1, T2, T3> &operator=(const Asura_TemplateTree_Iterator<T1, T2, T3> &);
+};

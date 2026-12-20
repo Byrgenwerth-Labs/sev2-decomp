@@ -417,8 +417,8 @@ bool Asura_FacialAnimation_MuscleGroupAnimation::CalculateWeightAndBalance(const
 
 
 
+
 // match: 0x013DE980
-// stop: match.exe does not resolve function-local static ?ucIgnore@?8? (scope 9) in default: { ASURA_ASSERTF(...); }; bytes and data CRC are exact
 void Asura_FacialAnimation_MuscleGroupAnimation::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion;

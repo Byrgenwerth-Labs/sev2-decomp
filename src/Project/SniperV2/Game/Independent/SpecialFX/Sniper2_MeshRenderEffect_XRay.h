@@ -3,13 +3,16 @@
 #include "SpecialFX/Sniper2_MeshRenderEffect.h"
 #include "Core/Asura_Maths.h"
 
+
 // vtable: 0x019FF4B8
 class Sniper2_MeshRenderEffect_XRay : public Sniper2_MeshRenderEffect {
 public:
     Sniper2_MeshRenderEffect_XRay();
     static void Initialise();
     static void Shutdown();
-    virtual SNIPER2_MESHRENDEREFFECT_TYPE GetType() const;
+    // match: 0x01695A80
+    // Sniper2_MeshRenderEffect_XRay::GetType
+    virtual SNIPER2_MESHRENDEREFFECT_TYPE GetType() const { return SNIPER2_MESHRENDEREFFECT_XRAY; }
     void SetBulletPosition(const Asura_Vector_3 &, const Asura_Matrix_3x3 &);
     void SetBulletOrigin(const Asura_Vector_3 &);
     void SetInnerPosition(const Asura_Vector_3 &, const Asura_Matrix_3x3 &);
