@@ -447,8 +447,8 @@ namespace Asura_Maths {
     using ::LargeFloat;
     // match: 0x00CFE170
     static inline int Lerp(const int iFrom, const int iTo, const float fWeight) { return static_cast<int>(Lerp(static_cast<float>(iFrom), static_cast<float>(iTo), fWeight)); }
+    bool IsAngleInRange(float fAngle, float fAntiClockwiseBound, float fClockwiseBound, float *pfLerpParametric = NULL);
 }
-
 class Asura_Comp_Quat {
 public:
     Asura_Comp_Quat(const Asura_Quat &);
@@ -538,8 +538,8 @@ public:
 
 
 
-
-
+// match: 0x00BF29E0
+inline unsigned int Asura_Random::GetIntU(unsigned int uMin, unsigned int uMax) { return s_xSharedGenerator.GetIntU(uMin, uMax); }
 // match: 0x00BF68C0
 inline int Asura_Random::GetInt(int iMin, int iMax) { return s_xSharedGenerator.GetInt(iMin, iMax); }
 // match: 0x01393C30
