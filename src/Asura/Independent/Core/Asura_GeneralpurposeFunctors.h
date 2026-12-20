@@ -7,6 +7,11 @@ struct LessThan {
     // match: 0x00D04A80
     bool operator()(const T &xLHS, const T &xRHS) const { return xLHS < xRHS; }
 };
+
+template <typename T>
+struct Equal {
+    bool operator()(const T &xLHS, const T &xRHS) const { return xLHS == xRHS; }
+};
 }
 
 // pdbx: class templates owned here that were not generalised:

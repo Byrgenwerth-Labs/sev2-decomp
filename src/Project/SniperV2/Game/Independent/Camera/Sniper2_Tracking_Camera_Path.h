@@ -89,7 +89,7 @@ public:
 protected:
     static int s_iNumPhases;
     static int s_iNumInterpolators;
-    static Sniper2_Tracking_Camera_Linear_Phase s_axLinearPhases[4];
+    static Sniper2_Tracking_Camera_Linear_Phase s_axLinearPhases[10];
     static Sniper2_Tracking_Camera_Interpolator s_axInterpolators[15];
     static Asura_Vector_3 s_xStartPosition;
     static Asura_Vector_3 s_xDirection;

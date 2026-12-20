@@ -16,7 +16,8 @@ public:
     virtual bool WriteToChunkStream(Asura_Chunk_Stream &) const;
 
     Asura_CompoundAnimation_HierarchyAnim(const Asura_CompoundAnimation_HierarchyAnim &);
-    Asura_CompoundAnimation_HierarchyAnim(const unsigned int);
+    // match: 0x00BF7280
+    Asura_CompoundAnimation_HierarchyAnim(const unsigned int uAnimHash) : m_uAnimHash(uAnimHash) {}
     // match: 0x00BF60E0
     Asura_CompoundAnimation_HierarchyAnim() : m_uAnimHash(0), m_fDirectionBlendTweenTime(0.0f) {}
 

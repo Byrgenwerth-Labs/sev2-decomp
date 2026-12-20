@@ -1,0 +1,53 @@
+#pragma once
+
+#include "Animation/CompoundAnimation/Asura_CompoundAnimation.h"
+#include "Core/MetaElements/Asura_MetaTaggedResource_Library.h"
+#include "Core/MetaElements/Asura_MetaTaggedResource_QueryCache.h"
+#include "Core/Resources/Asura_ResourceSet.h"
+
+// vtable: 0x019244A8
+class Asura_CompoundAnimation_HierarchyAnimFallBackFunctor : public Asura_MetaTaggedResource_Library<Asura_CompoundAnimation>::NotFoundFunctor_Base {
+public:
+    // match: 0x00BFBC20
+    static unsigned int GetStaticClassHash() { return 0x82C01C9E; }
+    // match: 0x00BFBD60
+    virtual unsigned int GetClassHash() const { return GetStaticClassHash(); }
+    typedef Asura_Collection_Vector<Asura_ConstReferenceWrapper<Asura_CompoundAnimation> > Results;
+    virtual bool OnResourceNotFound(unsigned int uTagHash, const Asura_Collection_Vector<unsigned int> &xMetaTagList, Asura_Collection_Vector<Asura_ConstReferenceWrapper<Asura_CompoundAnimation> > &xResults) const;
+};
+
+class Asura_CompoundAnimation_System {
+    typedef Asura_MetaTaggedResource_Library<Asura_CompoundAnimation> MetaTaggedResourceLibrary;
+    typedef Asura_MetaTaggedResource_QueryCache<Asura_CompoundAnimation> QueryCache;
+public:
+    static void Initialise();
+    static void Reset();
+    static void Shutdown();
+    static Asura_CompoundAnimation *CreateCompoundAnimation(Asura_Chunk_Stream &xStream, const unsigned int uHash);
+    static Asura_CompoundAnimation *CreateCompoundAnimation(const unsigned int uClassHash, const unsigned int uHash);
+    static Asura_CompoundAnimation *CreateCompoundAnimation(const Asura_CompoundAnimation &xOther, const unsigned int uHash);
+    static const Asura_CompoundAnimation *GetCompoundAnimation(const unsigned int uAnimHash);
+    static const Asura_CompoundAnimation *FindMatchingCompoundAnimation(const Asura_MetaTag_Query &xQuery, bool bUseCache);
+    // match: 0x00BE1B20
+    static Asura_MetaTaggedResource_Library<Asura_CompoundAnimation> &GetMetaTaggedResourceLibrary() { return s_xMetaTaggedResourceLibrary; }
+    // match: 0x00C17730
+    static Asura_MetaTaggedResource_QueryCache<Asura_CompoundAnimation> &GetMetaTagQueryCache() { return s_xQueryCache; }
+    typedef Asura_ResourceSet<Asura_CompoundAnimation, unsigned int, 9> CompoundAnimations;
+    typedef Asura_ResourceSet_Iterator<Asura_CompoundAnimation, unsigned int, 9> CompoundAnimationIterator;
+    typedef Asura_ResourceSet_ConstIterator<Asura_CompoundAnimation, unsigned int, 9> CompoundAnimationConstIterator;
+private:
+    static Asura_ResourceSet<Asura_CompoundAnimation, unsigned int, 9> s_xCompoundAnimations;
+    static Asura_MetaTaggedResource_Library<Asura_CompoundAnimation> s_xMetaTaggedResourceLibrary;
+    static Asura_MetaTaggedResource_QueryCache<Asura_CompoundAnimation> s_xQueryCache;
+    Asura_CompoundAnimation_System();
+    Asura_CompoundAnimation_System(const Asura_CompoundAnimation_System &);
+    ~Asura_CompoundAnimation_System();
+    Asura_CompoundAnimation_System &operator=(const Asura_CompoundAnimation_System &);
+};
+
+// match: 0x00C17470
+inline const Asura_CompoundAnimation *Asura_CompoundAnimation_System::GetCompoundAnimation(const unsigned int uAnimHash)
+{
+    Asura_CompoundAnimation *pxCompoundAnimation = s_xCompoundAnimations.GetResource(uAnimHash);
+    return pxCompoundAnimation;
+}

@@ -110,7 +110,9 @@ public:
     // match: 0x011DAAE0
     unsigned int GetHashID() const { return m_uGuid1 + m_uGuid2 * 4; }
 
-    unsigned int GetGuid1() const;
+    // match: 0x011D2490
+    // Asura_CollisionFX_Entry::GetGuid1
+    unsigned int GetGuid1() const { return m_uGuid1; }
     // match: 0x011D7060
     unsigned int GetGuid2() const { return m_uGuid2; }
     // match: 0x011D70A0
@@ -280,7 +282,9 @@ public:
     static void SetThresholdMinSpeed(float fSpeed);
     static void SetEnableSlidingCollisions(bool bEnable);
     static void SetParameters(const Asura_CollisionFX_Param &);
-    static const Asura_CollisionFX_Param &GetParameters();
+    // match: 0x011D26D0
+    // Asura_CollisionFX_System::GetParameters
+    static const Asura_CollisionFX_Param &GetParameters() { return s_xParam; }
     static void DebugDumpTable();
     static void RenderDebugInfo();
     static bool ShouldSendMessageToClients();

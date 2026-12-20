@@ -192,3 +192,13 @@ inline int Asura_Tracking_Handle_List_Iterator::GetCurrentHandle() const
     ASURA_ASSERT(m_iIterationIndex >= 0, "Bad iteration handle");
     return m_pxObjectToIterate->List[m_iIterationIndex];
 }
+
+// match: 0x011C2850
+// Asura_Tracking_Handle_List::Traverse
+inline void Asura_Tracking_Handle_List::Traverse(void (__cdecl *function)(int))
+{
+    Asura_Tracking_Handle_List_Iterator xTraversePosition = GetIterator();
+    for (xTraversePosition.Begin(); !xTraversePosition.End(); xTraversePosition.Next()) {
+        function(xTraversePosition.GetCurrentHandle());
+    }
+}
