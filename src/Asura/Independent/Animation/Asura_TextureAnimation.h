@@ -170,3 +170,15 @@ inline const char *Asura_TextureAnimation::GetName() const
 {
     return m_xName.GetString();
 }
+
+// match: 0x00CB67C0
+inline bool Asura_TextureAnimation_System::GetAnimationState(unsigned int uAnimHash, const Asura_TextureAnimationController *pxController, Asura_TextureAnimationOutput *pxOutput)
+{
+    return GetCurrentHandler().GetAnimationState(uAnimHash, pxController, pxOutput);
+}
+
+// match: 0x00CB6880
+inline unsigned int Asura_TextureAnimation_System::GetMaterialFlags(unsigned int uAnimHash, const Asura_TextureAnimationController *pxController, unsigned int uInitialFlags)
+{
+    return GetCurrentHandler().GetMaterialFlags(uAnimHash, pxController, uInitialFlags);
+}
