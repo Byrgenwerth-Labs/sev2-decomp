@@ -60,6 +60,11 @@ public:
         MyIterator xIterator = m_xMyCollection.FindIterator(xKey);
         return Iterator(xIterator);
     }
+    Asura_IteratorAdapter_KeyDataPair<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, const T2> FindIterator(typename Asura_Collection_Vector_Param<T1>::Type xKey) const
+    {
+        MyConstIterator xIterator = m_xMyCollection.FindIterator(xKey);
+        return ConstIterator(xIterator);
+    }
     bool Contains(typename Asura_Collection_Vector_Param<T1>::Type xKey) const { return m_xMyCollection.Contains(xKey); }
     // match: 0x00D00EC0
     void Clear() { m_xMyCollection.Clear(); }
@@ -78,7 +83,11 @@ public:
         MyIterator xIterator = m_xMyCollection.BeginIteration();
         return Iterator(xIterator);
     }
-    Asura_IteratorAdapter_KeyDataPair<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, const T2> BeginIteration() const;
+    Asura_IteratorAdapter_KeyDataPair<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, const T2> BeginIteration() const
+    {
+        MyConstIterator xIterator = m_xMyCollection.BeginIteration();
+        return ConstIterator(xIterator);
+    }
     Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > > BeginSaveIteration() const;
     // match: 0x00D00F20
     Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> GetBegin()
@@ -137,6 +146,7 @@ public:
         }
     }
     Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> FindIterator(typename Asura_Collection_Vector_Param<T1>::Type xKey) { return m_xMyCollection.FindIterator(xKey); }
+    Asura_IteratorAdapter_KeyDataPair<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, const T2> FindIterator(typename Asura_Collection_Vector_Param<T1>::Type xKey) const { return m_xMyCollection.FindIterator(xKey); }
     bool Contains(typename Asura_Collection_Vector_Param<T1>::Type xKey) const { return m_xMyCollection.Contains(xKey); }
     void Clear() { m_xMyCollection.Clear(); }
     bool Erase(Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> &xIterator) { return m_xMyCollection.Erase(xIterator); }
@@ -149,7 +159,7 @@ public:
     bool IsEmpty() const { return m_xMyCollection.IsEmpty(); }
     bool IsFull() const { return m_xMyCollection.IsFull(); }
     Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> BeginIteration() { return m_xMyCollection.BeginIteration(); }
-    Asura_IteratorAdapter_KeyDataPair<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, const T2> BeginIteration() const;
+    Asura_IteratorAdapter_KeyDataPair<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, const T2> BeginIteration() const { return m_xMyCollection.BeginIteration(); }
     Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > > BeginSaveIteration() const;
     Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> GetBegin() { return m_xMyCollection.GetBegin(); }
     Asura_IteratorAdapter_KeyDataPair<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, const T2> GetBegin() const;
