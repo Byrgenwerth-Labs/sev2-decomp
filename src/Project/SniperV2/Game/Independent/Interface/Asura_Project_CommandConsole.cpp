@@ -6,7 +6,7 @@
 #include "Input/Asura_Input.h"
 #include "Core/Asura_Maths.h"
 #include "SpecialFX/Pfx/Asura_PFX_Enums.h"
-
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 
 
 

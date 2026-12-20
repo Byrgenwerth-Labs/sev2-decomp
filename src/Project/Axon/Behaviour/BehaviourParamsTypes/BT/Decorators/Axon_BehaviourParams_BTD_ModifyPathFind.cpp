@@ -3,7 +3,7 @@
 #include "AI/Asura_AI_Navigation.h"
 #include "AI/Asura_Nav_Types.h"
 #include "AI/Asura_Nav_Types_NFParams.h"
-
+#include "AnimTemplates/Axon_Gamescene_AnimSequenceData.h"
 
 
 
