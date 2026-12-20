@@ -392,3 +392,5 @@ inline unsigned int Axon_Project_Brain::GetActorToRescueGuid() const { return m_
 
 // match: 0x01456DC0
 inline unsigned int Axon_Project_Brain::GetTurretToMountGuid() const { return m_uTurretToMountGuid; }
+// match: 0x014678D0
+inline unsigned int Axon_Project_Brain::GetCurrentAnimTemplateID() { return m_xCurrentAnimTmplData.m_uAnimTemplateSequenceID; }

@@ -87,3 +87,6 @@ private:
     static const char *s_pszStateStrings[5];
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
+
+// match: 0x01467680
+inline const char *Axon_Behaviour_GS2Actor::GetName() const { return "GS2 Actor"; }

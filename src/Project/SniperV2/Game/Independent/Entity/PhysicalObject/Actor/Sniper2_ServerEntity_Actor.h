@@ -593,3 +593,6 @@ protected:
     /* 0x0010 */ Asura_Bounding_Box m_xAABB;
     /* 0x0028 */ unsigned int m_uIgnoreGuid;
 };
+
+// match: 0x01467910
+inline void Sniper2_ServerEntity_Actor::SetGS2CalledKill() { m_bGS2CalledKill = true; }
