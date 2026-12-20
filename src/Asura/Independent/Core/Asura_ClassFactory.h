@@ -397,12 +397,12 @@ inline bool Asura_ClassFactory_Base::Create_Internal(const unsigned int uClassHa
 
 
 
+
             ASURA_ASSERTF(false, "Failed to create class with hash-ID of %08X - has it been registered?", uOverriddenClassHash);
             return false;
         }
     }
 }
-
 
 
 
@@ -506,6 +506,7 @@ inline bool Asura_ClassFactory_Base::Create_Internal(Asura_Chunk_Stream &xStream
 
 
 
+
                     ASURA_ASSERTF(false, "Failed to create class with hash-ID of %08X - has it been registered?", uClassHash);
                     xStream.Skip(uDataSize);
                     return false;
@@ -513,11 +514,11 @@ inline bool Asura_ClassFactory_Base::Create_Internal(Asura_Chunk_Stream &xStream
             }
         }
     default:
+        {
 
-
-
-        ASURA_ASSERTF(false, "Unexpected chunk-version found when reading via class-factory (found %d, current %d)", uVersion, 2);
-        return false;
+            ASURA_ASSERTF(false, "Unexpected chunk-version found when reading via class-factory (found %d, current %d)", uVersion, 2);
+            return false;
+        }
     }
 }
 
@@ -714,18 +715,24 @@ inline bool Asura_AbstractClassFactory<T>::WriteToChunkStream(Asura_Chunk_Stream
 
 class Asura_ConcreteClassFactory : public Asura_ClassFactory_Base {
 public:
-    static bool RegisterCreation(const unsigned int, const char *, const char *, const Asura_ClassFactory_CreationFunctor_Base &);
+    // match: 0x00D052D0
+    static bool RegisterCreation(const unsigned int uClassHash, const char *szName, const char *szDescription, const Asura_ClassFactory_CreationFunctor_Base &xFunctor)
+    {
+        return GetInstance().RegisterCreation_Internal(uClassHash, szName, szDescription, xFunctor);
+    }
     typedef Asura_ClassFactory_Base PARENT;
 private:
     Asura_ConcreteClassFactory(const Asura_ConcreteClassFactory &);
-    Asura_ConcreteClassFactory();
+    // match: 0x00D053C0
+    Asura_ConcreteClassFactory() {}
     Asura_ConcreteClassFactory &operator=(const Asura_ConcreteClassFactory &);
-    static Asura_ConcreteClassFactory &GetInstance();
+    // match: 0x00D05340
+    static Asura_ConcreteClassFactory &GetInstance()
+    {
+        static Asura_ConcreteClassFactory xInstance;
+        return xInstance;
+    }
 };
-
-
-
-
 
 
 
@@ -740,13 +747,10 @@ public:
     Asura_ConcreteClassFactory_CreationFunctor();
     // match: 0x00D05890
     virtual void *Create() const { return new T(); }
-    // match: 0x00D05930
     virtual void *Create(const void *pOther) const { const T *pxOther = static_cast<const T *>(pOther); return new T(*pxOther); }
 private:
     Asura_ConcreteClassFactory_CreationFunctor<T> &operator=(const Asura_ConcreteClassFactory_CreationFunctor<T> &);
 };
-
-
 
 
 
