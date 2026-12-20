@@ -871,156 +871,390 @@
 
 
 
+// match: 0x00CDFBF0
+bool Asura_StringUtil::GetFloatValue(const char *szToConvert, float *pfValue)
+{
+    ASURA_ASSERT(szToConvert, "");
+    if (!szToConvert || !*szToConvert) {
 
+        return false;
+    }
 
+    const char *nptr = szToConvert;
+    char c;
+    float total = 0.0f;
 
 
+    while (isspace(*nptr)) {
 
+        ++nptr;
+    }
 
+    c = *nptr++;
+    const char sign = c;
+    if (c == '-' || c == '+') {
 
+        c = *nptr++;
+    }
 
+    if (!isdigit(c) && c != '.') return false;
 
+    while (isdigit(c)) {
 
+        total = 10.0f * total + (c - '0');
+        c = *nptr++;
+    }
 
 
+    if (c == '.') {
 
+        const float ONE_TENTH = 0.1f;
 
 
 
+        float fOneOverDecimalPlace = ONE_TENTH;
 
+        c = *nptr++;
+        while (isdigit(c)) {
 
+            total += (c - '0') * fOneOverDecimalPlace;
+            fOneOverDecimalPlace *= ONE_TENTH;
+            c = *nptr++;
+        }
+    }
 
 
+    if (c == 'f') {
 
+        c = *nptr++;
+    }
 
 
 
+    if (c && !isspace(c)) {
 
+        return false;
+    }
 
+    *pfValue = sign == '-' ? -total : total;
+    return true;
+}
+// match: 0x00CDFF20
+bool Asura_StringUtil::GetIntValue(const char *szToConvert, int *piValue, bool bForceHex)
+{
+    ASURA_ASSERT(szToConvert, "");
+    if (!szToConvert || !*szToConvert) {
 
+        return false;
+    }
 
+    const char *nptr = szToConvert;
+    char c;
+    int total = 0;
 
 
+    while (isspace(*nptr)) {
 
+        ++nptr;
+    }
 
+    c = *nptr++;
+    const char sign = c;
+    if (c == '-' || c == '+') {
 
+        c = *nptr++;
+    }
 
 
+    bool bHex = bForceHex;
+    if (c == '0') {
 
+        char c2 = *nptr;
+        if (c2) {
 
+            if (c2 == 'X' || c2 == 'x') {
 
+                bHex = true;
+                c = *++nptr;
+                ++nptr;
 
+            } else if (isdigit(c2) && !bForceHex) {
 
 
+                return false;
+            }
+        }
+    }
 
+    if (bHex) {
 
+        const char *pcStartPos = nptr;
 
+        while (isdigit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) {
 
+            if (c >= 'a' && c <= 'f') {
 
+                total = (total << 4) + (c - 'a' + 10);
 
+            } else if (c >= 'A' && c <= 'F') {
 
+                total = (total << 4) + (c - 'A' + 10);
 
+            } else {
 
+                total = (total << 4) + (c - '0');
+            }
+            c = *nptr++;
+        }
 
 
+        if (nptr == pcStartPos) return false;
 
+    } else {
 
+        if (!isdigit(c)) return false;
 
+        while (isdigit(c)) {
 
+            total = 10 * total + (c - '0');
+            c = *nptr++;
+        }
+    }
 
 
 
+    if (c && !isspace(c)) {
 
+        return false;
+    }
 
+    *piValue = sign == '-' ? -total : total;
+    return true;
+}
+// match: 0x00CE02F0
+bool Asura_StringUtil::GetBoolValue(const char *szToConvert, bool *pbValue)
+{
+    ASURA_ASSERT(szToConvert, "");
+    if (!szToConvert || !*szToConvert) {
 
+        return false;
+    }
 
 
+    while (*szToConvert && isspace(*szToConvert)) ++szToConvert;
 
+    if (!stricmp(szToConvert, "1") || !stricmp(szToConvert, "true")) {
 
+        *pbValue = true;
+        return true;
 
+    } else if (!stricmp(szToConvert, "0") || !stricmp(szToConvert, "false")) {
 
+        *pbValue = false;
+        return true;
 
+    } else {
 
+        return false;
+    }
+}
 
 
+// match: 0x00CE04B0
+bool Asura_StringUtil::GetBoolValue(const wchar_t *szToConvert, bool *pbValue)
+{
+    ASURA_ASSERT(szToConvert, "");
+    if (!szToConvert || !*szToConvert) {
 
+        return false;
+    }
 
 
+    while (*szToConvert && iswspace(*szToConvert)) ++szToConvert;
 
+    if (!wcsicmp(szToConvert, L"1") || !wcsicmp(szToConvert, L"true")) {
 
+        *pbValue = true;
+        return true;
 
+    } else if (!wcsicmp(szToConvert, L"0") || !wcsicmp(szToConvert, L"false")) {
 
+        *pbValue = false;
+        return true;
 
+    } else {
 
+        return false;
+    }
+}
 
 
+// match: 0x00CE0670
+bool Asura_StringUtil::GetFloatValue(const wchar_t *szToConvert, float *pfValue)
+{
+    ASURA_ASSERT(szToConvert, "");
+    if (!szToConvert || !*szToConvert) {
 
+        return false;
+    }
 
+    const wchar_t *nptr = szToConvert;
+    wchar_t c;
+    float total = 0.0f;
 
 
+    while (iswspace(*nptr)) {
 
+        ++nptr;
+    }
 
+    c = *nptr++;
+    const wchar_t sign = c;
+    if (c == '-' || c == '+') {
 
+        c = *nptr++;
+    }
 
+    if (!iswdigit(c) && c != '.') return false;
 
+    while (iswdigit(c)) {
 
+        total = 10.0f * total + (c - '0');
+        c = *nptr++;
+    }
 
 
+    if (c == '.') {
 
+        const float ONE_TENTH = 0.1f;
 
 
 
+        float fOneOverDecimalPlace = ONE_TENTH;
 
+        c = *nptr++;
+        while (iswdigit(c)) {
 
+            total += (c - '0') * fOneOverDecimalPlace;
+            fOneOverDecimalPlace *= ONE_TENTH;
+            c = *nptr++;
+        }
+    }
 
 
+    if (c == 'f') {
 
+        c = *nptr++;
+    }
 
 
 
+    if (c && !iswspace(c)) {
 
+        return false;
+    }
 
+    *pfValue = sign == '-' ? -total : total;
+    return true;
+}
 
 
 
 
 
 
+// match: 0x00CE09B0
+bool Asura_StringUtil::GetIntValue(const wchar_t *szToConvert, int *piValue, bool bForceHex)
+{
+    ASURA_ASSERT(szToConvert, "");
+    if (!szToConvert || !*szToConvert) {
 
+        return false;
+    }
 
+    const wchar_t *nptr = szToConvert;
+    wchar_t c;
+    int total = 0;
 
 
+    while (iswspace(*nptr)) {
 
+        ++nptr;
+    }
 
+    c = *nptr++;
+    const wchar_t sign = c;
+    if (c == '-' || c == '+') {
 
+        c = *nptr++;
+    }
 
 
+    bool bHex = bForceHex;
+    if (c == '0') {
 
+        wchar_t c2 = *nptr;
+        if (c2) {
 
+            if (c2 == 'X' || c2 == 'x') {
 
+                bHex = true;
+                c = *++nptr;
+                ++nptr;
 
+            } else if (iswdigit(c2) && !bForceHex) {
 
 
+                return false;
+            }
+        }
+    }
 
+    if (bHex) {
 
+        const wchar_t *pwcStartPosition = nptr;
 
+        while (iswdigit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) {
 
+            if (c >= 'a' && c <= 'f') {
 
+                total = (total << 4) + (c - 'a' + 10);
 
+            } else if (c >= 'A' && c <= 'F') {
 
+                total = (total << 4) + (c - 'A' + 10);
 
+            } else {
 
+                total = (total << 4) + (c - '0');
+            }
+            c = *nptr++;
+        }
 
 
+        if (nptr == pwcStartPosition) return false;
 
+    } else {
 
+        if (!iswdigit(c)) return false;
 
+        while (iswdigit(c)) {
 
+            total = 10 * total + (c - '0');
+            c = *nptr++;
+        }
+    }
 
 
 
+    if (c && !iswspace(c)) {
 
+        return false;
+    }
 
+    *piValue = sign == '-' ? -total : total;
+    return true;
+}
 
 
 
@@ -1029,23 +1263,78 @@
 
 
 
+// match: 0x00CE0D90
+void Asura_StringUtil::ToString(__int64 lValue, Asura_String &xString)
+{
+    __int64 lSign = 1;
+    if (lValue < 0) {
 
+        lSign = -1;
+        lValue = -lValue;
+    }
 
+    do {
 
+        xString += static_cast<char>(lValue % 10 + '0');
+    } while ((lValue /= 10) > 0);
 
+    if (lSign < 0) {
 
+        xString += "-";
+    }
 
+    xString.Reverse();
+}
+// match: 0x00CE0EA0
+void Asura_StringUtil::ToString(unsigned __int64 ulValue, Asura_String &xString)
+{
+    do {
 
+        xString += static_cast<char>(ulValue % 10 + '0');
+    } while ((ulValue /= 10) > 0);
 
+    xString.Reverse();
+}
+// match: 0x00CE0F50
+void Asura_StringUtil::ToString(int iValue, Asura_String &xString)
+{
+    int iSign = 1;
+    if (iValue < 0) {
 
+        iSign = -1;
+        iValue = -iValue;
+    }
 
+    do {
 
+        xString += static_cast<char>(iValue % 10 + '0');
+    } while ((iValue /= 10) > 0);
 
+    if (iSign < 0) {
 
+        xString += "-";
+    }
 
+    xString.Reverse();
+}
+// match: 0x00CE1010
+void Asura_StringUtil::ToString(unsigned int uValue, Asura_String &xString)
+{
+    do {
 
+        xString += static_cast<char>(uValue % 10 + '0');
+    } while ((uValue /= 10) > 0);
 
+    xString.Reverse();
+}
+// match: 0x00CE1090
+void Asura_StringUtil::ToString(unsigned int uValue, const char *szFormatString, Asura_String &xString)
+{
+    char s_szBuffer[64];
 
+    Asura_PrintfToBfr(s_szBuffer, szFormatString, sizeof(s_szBuffer), true, uValue);
+    xString = s_szBuffer;
+}
 
 
 
@@ -1070,328 +1359,39 @@
 
 
 
+// match: 0x00CE1440
+void Asura_StringUtil::ToFriendlyByteString(unsigned int uValue, Asura_String &xString)
+{
 
 
+    const unsigned int uOneK = 1024;
+    const unsigned int uOneMeg = 1024 * 1024;
+    const unsigned int uOneGig = 1024 * 1024 * 1024;
 
+    char szBuffer[32];
 
+    if (uValue >= uOneGig) {
 
+        const float fGig = static_cast<float>(uValue) / uOneGig;
+        Asura_PrintfToBfr(szBuffer, "%.2f G", sizeof(szBuffer), true, fGig);
 
+    } else if (uValue >= uOneMeg) {
 
+        const float fMeg = static_cast<float>(uValue) / uOneMeg;
+        Asura_PrintfToBfr(szBuffer, "%.1f M", sizeof(szBuffer), true, fMeg);
 
+    } else if (uValue >= uOneK) {
 
+        const float fKilo = static_cast<float>(uValue) / uOneK;
+        Asura_PrintfToBfr(szBuffer, "%.0f K", sizeof(szBuffer), true, fKilo);
 
+    } else {
 
+        Asura_PrintfToBfr(szBuffer, "%d", sizeof(szBuffer), true, uValue);
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    xString = szBuffer;
+}
 // match: 0x00CE1650
 void Asura_StringUtil::Reverse(char *szString)
 {
@@ -2416,4 +2416,275 @@ unsigned int Asura_StringUtil::Concatenate(wchar_t *wszDest, const wchar_t *wszS
     }
 
     return wszDest - wszStartOfDest;
+}
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00CE4370
+unsigned int Asura_StringUtil::UTF16ToUTF8(const wchar_t *wszSource, char *szDestination, unsigned int uDestLen)
+{
+    unsigned int uTotalNumChars = 0;
+
+    if (!wszSource || !szDestination) {
+
+        if (szDestination) {
+
+            *szDestination = 0;
+        }
+        return 0;
+    }
+
+
+    unsigned int uSourcePos = 0;
+
+    while (wszSource[uSourcePos] && uTotalNumChars + 1 < uDestLen) {
+
+        wchar_t wcCurrent = wszSource[uSourcePos];
+
+
+        if (wcCurrent < 0x80) {
+
+
+            szDestination[uTotalNumChars++] = static_cast<char>(wcCurrent & 0x7F);
+
+        } else if (wcCurrent < 0x800) {
+
+
+            if (uTotalNumChars + 2 >= uDestLen) {
+
+
+                szDestination[uTotalNumChars] = 0;
+
+
+                return uTotalNumChars;
+            }
+
+            szDestination[uTotalNumChars++] = static_cast<char>(((wcCurrent >> 6) & 0x1F) | 0xC0);
+            szDestination[uTotalNumChars++] = static_cast<char>((wcCurrent & 0x3F) | 0x80);
+
+        } else {
+
+
+            if (uTotalNumChars + 3 >= uDestLen) {
+
+
+                szDestination[uTotalNumChars] = 0;
+
+
+                return uTotalNumChars;
+            }
+
+            szDestination[uTotalNumChars++] = static_cast<char>(((wcCurrent >> 12) & 0x3F) | 0xE0);
+            szDestination[uTotalNumChars++] = static_cast<char>(((wcCurrent >> 6) & 0x3F) | 0x80);
+            szDestination[uTotalNumChars++] = static_cast<char>((wcCurrent & 0x3F) | 0x80);
+        }
+        ++uSourcePos;
+    }
+
+
+    szDestination[uTotalNumChars] = 0;
+
+
+    return uTotalNumChars;
+}
+// match: 0x00CE4580
+unsigned int Asura_StringUtil::UTF8ToUTF16(const char *szSource, wchar_t *wszDestination, unsigned int uDestLen)
+{
+    unsigned int uTotalNumChars = 0;
+
+    if (!szSource || !wszDestination) {
+
+        if (wszDestination) {
+
+            *wszDestination = 0;
+        }
+        return 0;
+    }
+
+    const char *pcSource = szSource;
+
+
+    while (*pcSource && uTotalNumChars + 1 < uDestLen) {
+
+        if ((*pcSource & 0xE0) == 0xE0) {
+
+
+            wszDestination[uTotalNumChars] = static_cast<wchar_t>(*pcSource++ & 0x0F) << 12;
+            wszDestination[uTotalNumChars] += static_cast<wchar_t>(*pcSource++ & 0x3F) << 6;
+            wszDestination[uTotalNumChars] += static_cast<wchar_t>(*pcSource++) & 0x3F;
+            ++uTotalNumChars;
+
+        } else if ((*pcSource & 0xC0) == 0xC0) {
+
+
+            wszDestination[uTotalNumChars] = static_cast<wchar_t>(*pcSource++ & 0x1F) << 6;
+            wszDestination[uTotalNumChars] += static_cast<wchar_t>(*pcSource++) & 0x3F;
+            ++uTotalNumChars;
+
+        } else {
+
+            ASURA_ASSERT(!(*pcSource & 0x80), "UTF8 decoding gone wrong somewhere");
+
+            wszDestination[uTotalNumChars++] = *pcSource++;
+        }
+    }
+
+
+    wszDestination[uTotalNumChars] = 0;
+
+
+
+    return uTotalNumChars;
+}
+// match: 0x00CE4820
+unsigned int Asura_StringUtil::GetBytesForUTF8(const wchar_t *wszSource)
+{
+    unsigned int uTotalNumChars = 0;
+
+    if (!wszSource) {
+
+        return 0;
+    }
+
+
+    const wchar_t *wpcSource = wszSource;
+
+    while (*wpcSource) {
+
+
+        if (*wpcSource < 0x80) {
+
+
+            ++uTotalNumChars;
+
+        } else if (*wpcSource < 0x800) {
+
+
+            uTotalNumChars += 2;
+
+        } else {
+
+
+            uTotalNumChars += 3;
+        }
+        ++wpcSource;
+    }
+
+
+    ++uTotalNumChars;
+
+    return uTotalNumChars;
+}
+// match: 0x00CE48E0
+unsigned int Asura_StringUtil::GetLengthFromUTF8(const char *szSource)
+{
+    unsigned int uTotalNumChars = 0;
+    const char *pcSource = szSource;
+
+
+    while (*pcSource) {
+
+        if ((*pcSource & 0xE0) == 0xE0) {
+
+
+            pcSource += 3;
+            ++uTotalNumChars;
+
+        } else if ((*pcSource & 0xC0) == 0xC0) {
+
+
+            pcSource += 2;
+            ++uTotalNumChars;
+
+        } else {
+
+            ASURA_ASSERT(!(*pcSource & 0x80), "UTF8 decoding gone wrong somewhere");
+
+            ++pcSource;
+            ++uTotalNumChars;
+        }
+    }
+
+
+    ++uTotalNumChars;
+
+    return uTotalNumChars;
+}
+
+
+
+
+
+
+// match: 0x00CE4A40
+void Asura_String::TidyFilename()
+{
+    if (!Buffer) return;
+
+
+    bool bLastCharacterWasDirectoryDelimiter = false;
+
+
+
+    const char *pcSrc = Buffer;
+    char *pcDest = Buffer;
+
+
+    for (; *pcSrc; ++pcSrc) {
+
+        char cSrcCharacter = *pcSrc;
+
+
+        if (cSrcCharacter == '/') {
+
+            cSrcCharacter = '\\';
+        }
+
+        if (cSrcCharacter == '\\') {
+
+
+            if (pcSrc == Buffer) {
+
+                bLastCharacterWasDirectoryDelimiter = true;
+                continue;
+            }
+
+
+            if (bLastCharacterWasDirectoryDelimiter == true) {
+
+                continue;
+            }
+            bLastCharacterWasDirectoryDelimiter = true;
+
+        } else {
+
+            bLastCharacterWasDirectoryDelimiter = false;
+        }
+
+        *pcDest++ = cSrcCharacter;
+    }
+    *pcDest++ = 0;
+
+
+    LengthInCharacters = pcDest - Buffer - 1;
+
+
+
+    MemoryAllocatedInBytes = LengthInCharacters + 1;
+}
+
+// match: 0x00CE4B60
+Asura_String operator+(const Asura_String &xLhs, const Asura_String &xRhs)
+{
+    Asura_String xResult(xLhs);
+    xResult += xRhs;
+    return xResult;
 }
