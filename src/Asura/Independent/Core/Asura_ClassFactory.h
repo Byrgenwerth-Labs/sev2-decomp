@@ -430,12 +430,12 @@ inline bool Asura_ClassFactory_Base::Create_Internal(const T &xClass, T *&pxNewC
 
 
 
+
         ASURA_ASSERTF(false, "Failed to create class with hash-ID of %08X - has it been registered?", uOverriddenClassHash);
 
         return false;
     }
 }
-
 
 
 
@@ -554,7 +554,6 @@ inline bool Asura_ClassFactory_Base::WriteToChunkStream_Internal(Asura_Chunk_Str
         return bSuccess;
     }
 }
-
 
 
 
@@ -733,6 +732,7 @@ private:
         return xInstance;
     }
 };
+
 
 
 
