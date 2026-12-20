@@ -44,7 +44,8 @@ public:
     static void SetAllowRumble(bool);
     static bool GetAllowRumble();
     static void SetRemoveDpadDiagonals(bool);
-    static bool GetRemoveDpadDiagonals();
+    // match: 0x00FF1B20
+    static bool GetRemoveDpadDiagonals() { return s_bRemoveDpadDiagonals; }
     static bool CheckKeyStrike(wchar_t, unsigned int, unsigned int);
     static bool CheckKeyModifiers(unsigned int, unsigned int);
     static void UpdateInputBuffer(wchar_t *, unsigned int, unsigned int &, bool (__cdecl *)(wchar_t), const wchar_t *, unsigned int);

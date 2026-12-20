@@ -2,6 +2,9 @@
 
 class Asura_Vector_3;
 
+// addr: 0x00CDFAF0
+unsigned int Asura_PrintfToBfr(char *, const char *, unsigned int, bool, ...);
+
 class Asura_String {
 public:
     Asura_String(const char *, unsigned int);
