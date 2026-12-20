@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/Asura_Entity.h"
 
 template <typename T> class Asura_Hashed_List;
@@ -18,17 +19,21 @@ public:
     static Asura_Entity *Create(unsigned int uGuid);
     static Sniper2_ServerEntity_GhostImage *Create(unsigned int uGuid, Asura_Vector_3 xPos, Asura_Matrix_3x3 xOri, unsigned int uOwnerGuid);
     virtual bool HandleMessage(const Asura_Message *pxMessage);
-    virtual bool GetHasCreateMessage() const;
+    // match: 0x016464B0
+    virtual bool GetHasCreateMessage() const { return false; }
     void SetIsGhostImageVisible(bool bVisible);
     // match: 0x01645F00
     bool GetIsGhostImageVisible() { return m_bIsVisible; }
-    void SetGhostImageOrientation(Asura_Quat xOri);
+    // match: 0x01646880
+    void SetGhostImageOrientation(Asura_Quat xOri) { m_xOrientation = xOri; }
     // match: 0x01645F40
     Asura_Quat GetGhostImageOrientation() { return m_xOrientation; }
-    void SetGhostImagePosition(Asura_Vector_3 xPos);
+    // match: 0x016468E0
+    void SetGhostImagePosition(Asura_Vector_3 xPos) { m_xPosition = xPos; }
     // match: 0x01645FB0
     Asura_Vector_3 GetGhostImagePosition() { return m_xPosition; }
-    void SetGhostImageOwnerGuid(unsigned int uOwnerGuid);
+    // match: 0x01646940
+    void SetGhostImageOwnerGuid(unsigned int uOwnerGuid) { m_uOwnerGuid = uOwnerGuid; }
     // match: 0x01646010
     unsigned int GetGhostImageOwnerGuid() { return m_uOwnerGuid; }
 private:
