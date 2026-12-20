@@ -14,8 +14,8 @@ class Asura_Vector_3;
 class Asura_AnimationAttachment {
 public:
     virtual ~Asura_AnimationAttachment();
-    virtual bool LinkAttachment(Asura_Animation *, unsigned int, bool);
     virtual bool LinkAttachment(Asura_Animation *, const char *, bool);
+    virtual bool LinkAttachment(Asura_Animation *, unsigned int, bool);
     void UnlinkAttachment(bool);
     virtual void UnlinkAttachment();
     virtual bool MoveAttachment(Asura_Animation *, unsigned int, bool);
@@ -115,8 +115,8 @@ public:
     Asura_AnimationAttachment_Animation(const Asura_AnimationAttachment_Animation *pxCopy);
     Asura_AnimationAttachment_Animation(Asura_Animation *pxAnim, bool bDeleteOnUnlink);
     virtual ~Asura_AnimationAttachment_Animation();
-    virtual bool LinkAttachment(Asura_Animation *, unsigned int, bool);
     virtual bool LinkAttachment(Asura_Animation *, const char *, bool);
+    virtual bool LinkAttachment(Asura_Animation *, unsigned int, bool);
     virtual void UnlinkAttachment();
     virtual void RenderWithCallback(Asura_AnimationAttachment_RenderCB &, bool, const unsigned int) const;
     virtual void DebugRenderMarkerPoints();
@@ -145,4 +145,27 @@ protected:
     /* 0x0068 */ bool m_bShouldDeleteAnimation;
     /* 0x0069 */ bool m_bUseMovementOffset;
     /* 0x006C */ float m_fUpdateTimeOverride;
+};
+
+// pdbx: 0x6098, 108 bytes
+class Asura_AnimationAttachment_PFX : public Asura_AnimationAttachment {
+public:
+    Asura_AnimationAttachment_PFX(const Asura_AnimationAttachment_PFX *pxOther);
+    Asura_AnimationAttachment_PFX(unsigned int uPFXHash, unsigned short usFlags, unsigned int uOwnerGuid);
+    Asura_AnimationAttachment_PFX(unsigned int uEffectGuid, bool bDeleteWhenFinished);
+    virtual ~Asura_AnimationAttachment_PFX();
+    virtual Asura_AnimationAttachment *Clone(Asura_Animation *pxAnim);
+    virtual void Update(float fTimeslice, bool bVisible);
+    virtual bool NeedsDeleting() const;
+    virtual void OnParentVisibilityChanged(bool bVisible);
+    virtual bool UpdateCachedPosition(const Asura_Hierarchy_Bone_RestFrame *pxRestFrame, const Asura_Hierarchy_Skin *pxSkin, bool bFlag) const;
+    void SetDeleteWhenFinished(bool bDelete);
+    void SetStartOnFirstUpdate(bool bStart);
+    static unsigned int GetStaticClassHash();
+    virtual unsigned int GetClassHash() const;
+protected:
+    virtual void Render(const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xOri, unsigned int uFlags);
+    /* 0x0064 */ unsigned int m_uEffectGuid;
+    /* 0x0068:0 */ unsigned int m_uDeleteWhenFinished : 1;
+    /* 0x0068:1 */ unsigned int m_uStartOnFirstUpdate : 1;
 };
