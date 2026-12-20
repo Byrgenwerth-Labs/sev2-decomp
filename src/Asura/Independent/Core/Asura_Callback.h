@@ -4,7 +4,21 @@
 #include <new>
 
 // guess: template parameter names are absent from the PDB.
-template<class R> class Asura_Callback_Base;
+template<class R>
+class Asura_Callback_Base {
+public:
+    Asura_Callback_Base(const unsigned int uType);
+    virtual ~Asura_Callback_Base();
+    virtual Asura_Callback_Base<R> *Clone(void *) const = 0;
+    virtual Asura_Callback_Base<R> *Clone() const = 0;
+    virtual R Execute() const = 0;
+    virtual bool IsNull() const = 0;
+    virtual unsigned int GetSize() const = 0;
+    unsigned int GetType() const;
+
+private:
+    unsigned int m_uType;
+};
 
 template<class R>
 class Asura_Callback_Wrapper {
