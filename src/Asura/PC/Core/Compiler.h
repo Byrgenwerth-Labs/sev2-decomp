@@ -16,3 +16,7 @@
 // the PDB's maths and move classes overlay named components on arrays and __m128 members (Asura_AVector3,
 // Asura_Bounding_Box, Asura_MoveData), which compile under -W4 -WX with no -wd option.
 #pragma warning(disable : 4201 4324)
+
+// guess: CRT deprecation warnings are suppressed in the PCH; units such as Asura_Platform_Time_System.cpp
+// call gmtime under -W4 -WX with no -D_CRT_SECURE_NO_WARNINGS on the command line.
+#define _CRT_SECURE_NO_WARNINGS
