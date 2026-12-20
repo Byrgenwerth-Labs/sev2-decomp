@@ -350,7 +350,7 @@ const T *Asura_DLC_Asset<T>::GetEntryByHash(unsigned int uHash)
 template <typename T>
 void Asura_DLC_Asset<T>::CreateAsset(Asura_Chunk_Stream &xStream)
 {
-    T *pxTemp = new (__FILE__, __LINE__, 0) T;
+    T *pxTemp = new T;
 
     if (pxTemp) {
 
