@@ -221,6 +221,8 @@ typedef struct {
     size_t nrelocs;
     bool claimed;       /* an annotation claims it (match without stop/pending) */
     bool claim_failed;
+    bool instance;      /* another MATCH instance of an annotated template definition (not counted) */
+    u32 instance_of;    /* VA named by that template's // match: annotation */
     u32 hash_ours, hash_theirs; /* source path hashes of our compile and of the kept copy's module */
 } FuncResult;
 
@@ -337,6 +339,9 @@ typedef struct {
     char *def_name;  /* the name the next definition or declaration gives ("" when none was found) */
     char *alt_name;  /* ANNOT_ADDR: the name read as a variable's (def_name reads it as a function's), or NULL */
     u32 def_line;
+    u32 nparams;     /* parameter count parsed from the definition's parameter list */
+    bool has_nparams;
+    bool is_template; /* preceded by template<...> or carrying template arguments */
 } Annot;
 
 typedef VEC(Annot) AnnotList;
