@@ -15,8 +15,10 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetTargetGuid(unsigned int);
-    unsigned int GetTargetGuid() const;
-    unsigned int GetProxyGuid() const;
+    // match: 0x00E6B530
+    unsigned int GetTargetGuid() const { return m_uTargetGuid; }
+    // match: 0x00E6B570
+    unsigned int GetProxyGuid() const { return m_uProxyGuid; }
 private:
     /* 0x0000 */ unsigned int m_uTargetGuid;
     /* 0x0004 */ unsigned int m_uProxyGuid;

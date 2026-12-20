@@ -16,7 +16,8 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetNameHash(unsigned int);
-    unsigned int GetNameHash() const;
+    // match: 0x00E6B220
+    unsigned int GetNameHash() const { return m_uNameHash; }
 protected:
     static void EditTriggerInputMessage(void *);
     static void EditTriggerOutputMessage(void *);

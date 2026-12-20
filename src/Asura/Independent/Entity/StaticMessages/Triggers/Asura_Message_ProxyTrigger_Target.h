@@ -14,7 +14,8 @@ public:
     typedef Asura_StaticMessage_Base PARENT;
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
-    void SetTargetGuid(unsigned int uTargetGuid);
+    // match: 0x00E6B4E0
+    void SetTargetGuid(unsigned int uTargetGuid) { m_uTargetGuid = uTargetGuid; }
     // match: 0x00E86C50
     unsigned int GetTargetGuid() const { return m_uTargetGuid; }
 private:

@@ -56,7 +56,8 @@ public:
         bool IsInactive() const;
         void SetFrozen(const bool bFrozen);
         bool IsFrozen() const;
-        bool IsUnfrozen() const;
+        // match: 0x00E6AEF0
+        bool IsUnfrozen() const { return !(m_ucState & FROZEN_BIT); }
     private:
         /* 0x0000 */ unsigned char m_ucState;
     };
