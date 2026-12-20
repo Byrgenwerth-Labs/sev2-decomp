@@ -324,3 +324,14 @@ private:
     static float s_fFriendlyFireSineHalfVerticalConeAngle;
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
+
+// addr: 0x01E61E48
+extern unsigned int uSNIPER2_COVER_LOW_POPIN_LEFT;
+// addr: 0x01E61E50
+extern unsigned int uSNIPER2_COVER_LOW_POPIN_RIGHT;
+// addr: 0x01E61E58
+extern unsigned int uSNIPER2_COVER_LOW_POPIN_BEHIND;
+// addr: 0x01E61E60
+extern unsigned int uSNIPER2_COVER_HIGH_POPIN_LEFT;
+// addr: 0x01E61E68
+extern unsigned int uSNIPER2_COVER_HIGH_POPIN_RIGHT;
