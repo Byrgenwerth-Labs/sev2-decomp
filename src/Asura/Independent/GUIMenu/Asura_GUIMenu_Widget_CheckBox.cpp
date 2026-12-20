@@ -67,13 +67,11 @@ Asura_GUIMenu_Widget_CheckBox::Asura_GUIMenu_Widget_CheckBox()
 
 
 
-
 // match: 0x00FC6D30
 // Asura_GUIMenu_Widget_CheckBox::~Asura_GUIMenu_Widget_CheckBox
 Asura_GUIMenu_Widget_CheckBox::~Asura_GUIMenu_Widget_CheckBox()
 {
 }
-
 
 
 
@@ -85,6 +83,8 @@ void Asura_GUIMenu_Widget_CheckBox::Render(unsigned int uState)
 {
     PARENT::Render(uState);
 }
+
+
 
 // match: 0x00FC6E00
 // Asura_GUIMenu_Widget_CheckBox::Update
@@ -296,16 +296,6 @@ unsigned int Asura_GUIMenu_Widget_CheckBox::ProcessInputActivity(const Asura_GUI
 
 
 
-
-
-
-
-
-
-
-
-
-
 // match: 0x00FC74F0
 // Asura_GUIMenu_Widget_CheckBox::SetCheckboxFlags
 void Asura_GUIMenu_Widget_CheckBox::SetCheckboxFlags(unsigned int uNumericFlags)
@@ -323,6 +313,9 @@ void Asura_GUIMenu_Widget_CheckBox::SetCheckboxFlag(unsigned int uNumericFlag, b
         m_uCheckboxFlags &= (0xFFFFFFFF - uNumericFlag);
     }
 }
+
+
+
 
 // match: 0x00FC75C0
 // Asura_GUIMenu_Widget_CheckBox::GetCheckboxFlags
@@ -345,6 +338,7 @@ bool Asura_GUIMenu_Widget_CheckBox::IsCheckboxFlagSet(unsigned int uCheckboxFlag
     return (m_uCheckboxFlags & uCheckboxFlag) != 0;
 }
 
+
 // match: 0x00FC7690
 // Asura_GUIMenu_Widget_CheckBox::OnInit
 bool Asura_GUIMenu_Widget_CheckBox::OnInit(const Asura_Message_GUIMenu_Notify *pxMessage)
@@ -357,6 +351,8 @@ bool Asura_GUIMenu_Widget_CheckBox::OnInit(const Asura_Message_GUIMenu_Notify *p
     return true;
 }
 
+
+
 // match: 0x00FC7720
 // Asura_GUIMenu_Widget_CheckBox::OnDeInit
 bool Asura_GUIMenu_Widget_CheckBox::OnDeInit(const Asura_Message_GUIMenu_Notify *pxMessage)
@@ -368,6 +364,7 @@ bool Asura_GUIMenu_Widget_CheckBox::OnDeInit(const Asura_Message_GUIMenu_Notify 
 
     return true;
 }
+
 
 // match: 0x00FC77C0
 // Asura_GUIMenu_Widget_CheckBox::OnDataChange
@@ -385,6 +382,10 @@ bool Asura_GUIMenu_Widget_CheckBox::OnDataChange(const Asura_Message_GUIMenu_Not
     return bHandled;
 }
 
+
+
+
+
 // match: 0x00FC7860
 // Asura_GUIMenu_Widget_CheckBox::OnDataRequest
 bool Asura_GUIMenu_Widget_CheckBox::OnDataRequest(const Asura_Message_GUIMenu_Notify *pxMessage)
@@ -397,6 +398,9 @@ bool Asura_GUIMenu_Widget_CheckBox::OnDataRequest(const Asura_Message_GUIMenu_No
     }
     return bHandled;
 }
+
+
+
 
 // match: 0x00FC7900
 // Asura_GUIMenu_Widget_CheckBox::OnClicked
@@ -425,6 +429,18 @@ bool Asura_GUIMenu_Widget_CheckBox::OnClicked(const Asura_Message_GUIMenu_Notify
 
     return true;
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00FC7A40
 // Asura_GUIMenu_Widget_CheckBox::OnRollIn
@@ -461,6 +477,10 @@ bool Asura_GUIMenu_Widget_CheckBox::OnEnable(const Asura_Message_GUIMenu_Notify 
     return true;
 }
 
+
+
+
+
 // match: 0x00FC7BA0
 // Asura_GUIMenu_Widget_CheckBox::ReadFromChunkStream
 void Asura_GUIMenu_Widget_CheckBox::ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion)
@@ -478,11 +498,85 @@ void Asura_GUIMenu_Widget_CheckBox::ReadFromChunkStream(Asura_Chunk_Stream &xStr
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00FC7C50
 // Asura_GUIMenu_Widget_CheckBox::SetupDefaultElements
 void Asura_GUIMenu_Widget_CheckBox::SetupDefaultElements()
 {
 }
+
+
 
 // match: 0x00FC7C90
 // Asura_GUIMenu_Widget_CheckBox::InitFromConsoleVar
@@ -491,16 +585,12 @@ void Asura_GUIMenu_Widget_CheckBox::InitFromConsoleVar()
     m_xConsoleVar.Update();
     m_xConsoleVar.GetBoolValue(m_bIsOn);
 }
-
 // match: 0x00FC7D20
-// Asura_GUIMenu_Widget_CheckBox::SetConsoleVar
 void Asura_GUIMenu_Widget_CheckBox::SetConsoleVar() const
 {
     m_xConsoleVar.SetBoolValue(m_bIsOn);
 }
-
 // match: 0x00FC7D90
-// Asura_GUIMenu_Widget_CheckBox::RenderFunctionalAdditionalInfo
 void Asura_GUIMenu_Widget_CheckBox::RenderFunctionalAdditionalInfo(unsigned int &uRow, unsigned int uCol)
 {
     unsigned int uTextColour = 0xFFFFFFFF;
