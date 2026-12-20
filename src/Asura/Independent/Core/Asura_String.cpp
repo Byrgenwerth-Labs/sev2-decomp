@@ -121,14 +121,14 @@ static void GetNarrowCopyOfFmtSpec(char *pxDst, const CHAR_TYPE *pxFmtSpec, unsi
 
 
 
-
 // match: 0x00CE6990
+// stop: MISSING/EXTRA same-size static overloads have no decorated PDB names (tool gap)
 static void GetNullDescriptionString(const char **ppcNullDesc)
 {
     *ppcNullDesc = "[NULL]";
 }
-
 // match: 0x00CE6E20
+// stop: MISSING/EXTRA same-size static overloads have no decorated PDB names (tool gap)
 static void GetNullDescriptionString(const wchar_t **ppwNullDesc)
 {
     *ppwNullDesc = L"[NULL]";
@@ -211,7 +211,7 @@ static unsigned int StringCopy(wchar_t *pxDest, const char *pxSrc, unsigned int 
 
 
 
-
+// Both relocation CRCs require scope 118 for the final ucIgnore. VC9 emits scope 105.
 template<class CHAR_TYPE, class OTHER_CHAR_TYPE>
 static unsigned int InternalPrintfToBfr(CHAR_TYPE *pxBfr, const CHAR_TYPE *pxFormat, unsigned int uMaxChars, bool bForceNul, va_list xArgs, bool bSuppressNumArgsCheck)
 {
@@ -239,26 +239,26 @@ static unsigned int InternalPrintfToBfr(CHAR_TYPE *pxBfr, const CHAR_TYPE *pxFor
 
         const CHAR_TYPE *const pxFmtStartThisIteration = pxFmt;
 
+        {
+            while (*pxFmt && *pxFmt != GET_CHAR(CHAR_TYPE, '%')) {
 
-        while (*pxFmt && *pxFmt != GET_CHAR(CHAR_TYPE, '%')) {
+                ++pxFmt;
+            }
 
-            ++pxFmt;
+
+            if (pxFmt > pxFmtStartThisIteration) {
+
+
+                unsigned int uNumToCopy = Asura_Maths::Min(static_cast<unsigned int>(pxFmt - pxFmtStartThisIteration), uNumCharsLeft);
+                unsigned int uNumCopied = StringCopy(pxOut, pxFmtStartThisIteration, uNumToCopy);
+
+
+
+                ASURA_ASSERT(uNumCopied <= uNumCharsLeft, "");
+                pxOut += uNumCopied;
+                uNumCharsLeft -= uNumCopied;
+            }
         }
-
-
-        if (pxFmt > pxFmtStartThisIteration) {
-
-
-            unsigned int uNumToCopy = Asura_Maths::Min(static_cast<unsigned int>(pxFmt - pxFmtStartThisIteration), uNumCharsLeft);
-            unsigned int uNumCopied = StringCopy(pxOut, pxFmtStartThisIteration, uNumToCopy);
-
-
-
-            ASURA_ASSERT(uNumCopied <= uNumCharsLeft, "");
-            pxOut += uNumCopied;
-            uNumCharsLeft -= uNumCopied;
-        }
-
 
 
 
@@ -283,12 +283,12 @@ static unsigned int InternalPrintfToBfr(CHAR_TYPE *pxBfr, const CHAR_TYPE *pxFor
             CHAR_TYPE *const pxOutBeforeOutput = pxOut;
 
             switch (xSpecInfo.xSpec) {
-            case 'd':
-            case 'i':
-            case 'o':
-            case 'u':
-            case 'x':
-            case 'X':
+            case GET_CHAR(CHAR_TYPE, 'd'):
+            case GET_CHAR(CHAR_TYPE, 'i'):
+            case GET_CHAR(CHAR_TYPE, 'o'):
+            case GET_CHAR(CHAR_TYPE, 'u'):
+            case GET_CHAR(CHAR_TYPE, 'x'):
+            case GET_CHAR(CHAR_TYPE, 'X'): {
 
 
                 OutputUsingVsprintf(&pxOut, uNumCharsLeft, xSpecInfo, xArgs, pxFmt, uNumCharsInSpecification);
@@ -303,9 +303,9 @@ static unsigned int InternalPrintfToBfr(CHAR_TYPE *pxBfr, const CHAR_TYPE *pxFor
                 if (xSpecInfo.bIsLong) {
 
                     va_arg(xArgs, long);
-                }
 
-                else if (xSpecInfo.bIsLongLong) {
+
+                } else if (xSpecInfo.bIsLongLong) {
 
                     va_arg(xArgs, __int64);
 
@@ -315,8 +315,8 @@ static unsigned int InternalPrintfToBfr(CHAR_TYPE *pxBfr, const CHAR_TYPE *pxFor
                     va_arg(xArgs, int);
                 }
                 break;
-
-            case 'p':
+            }
+            case GET_CHAR(CHAR_TYPE, 'p'): {
 
                 OutputUsingVsprintf(&pxOut, uNumCharsLeft, xSpecInfo, xArgs, pxFmt, uNumCharsInSpecification);
                 if (bNeedsWidthParam) {
@@ -329,12 +329,12 @@ static unsigned int InternalPrintfToBfr(CHAR_TYPE *pxBfr, const CHAR_TYPE *pxFor
                 }
                 va_arg(xArgs, void *);
                 break;
-
-            case 'e':
-            case 'E':
-            case 'f':
-            case 'g':
-            case 'G':
+            }
+            case GET_CHAR(CHAR_TYPE, 'e'):
+            case GET_CHAR(CHAR_TYPE, 'E'):
+            case GET_CHAR(CHAR_TYPE, 'f'):
+            case GET_CHAR(CHAR_TYPE, 'g'):
+            case GET_CHAR(CHAR_TYPE, 'G'): {
 
                 OutputUsingVsprintf(&pxOut, uNumCharsLeft, xSpecInfo, xArgs, pxFmt, uNumCharsInSpecification);
                 if (bNeedsWidthParam) {
@@ -354,8 +354,8 @@ static unsigned int InternalPrintfToBfr(CHAR_TYPE *pxBfr, const CHAR_TYPE *pxFor
                     va_arg(xArgs, double);
                 }
                 break;
-
-            default:
+            }
+            default: {
 
                 if (bNeedsWidthParam) {
 
@@ -369,13 +369,13 @@ static unsigned int InternalPrintfToBfr(CHAR_TYPE *pxBfr, const CHAR_TYPE *pxFor
 
 
 
-                case 'c': {
+                case GET_CHAR(CHAR_TYPE, 'c'): {
                     CHAR_TYPE xChar = va_arg(xArgs, CHAR_TYPE);
                     OutputStr(&pxOut, uNumCharsLeft, xSpecInfo, &xChar, 1);
                     break;
                 }
 
-                case 'C': {
+                case GET_CHAR(CHAR_TYPE, 'C'): {
 
                     OTHER_CHAR_TYPE xChar = va_arg(xArgs, OTHER_CHAR_TYPE);
                     OutputStr(&pxOut, uNumCharsLeft, xSpecInfo, &xChar, 1);
@@ -383,19 +383,19 @@ static unsigned int InternalPrintfToBfr(CHAR_TYPE *pxBfr, const CHAR_TYPE *pxFor
                 }
 
 
-                case 's':
+                case GET_CHAR(CHAR_TYPE, 's'): {
                     OutputStr(&pxOut, uNumCharsLeft, xSpecInfo, va_arg(xArgs, const CHAR_TYPE *), UINT_MAX);
                     break;
-
-                case 'S':
+                }
+                case GET_CHAR(CHAR_TYPE, 'S'): {
 
                     OutputStr(&pxOut, uNumCharsLeft, xSpecInfo, va_arg(xArgs, const OTHER_CHAR_TYPE *), UINT_MAX);
                     break;
+                }
 
 
 
-
-                case 'n': {
+                case GET_CHAR(CHAR_TYPE, 'n'): {
                     int *piCount = va_arg(xArgs, int *);
                     if (piCount) {
 
@@ -408,19 +408,19 @@ static unsigned int InternalPrintfToBfr(CHAR_TYPE *pxBfr, const CHAR_TYPE *pxFor
 
 
 
-                case '%':
+                case GET_CHAR(CHAR_TYPE, '%'): {
                     *pxOut++ = GET_CHAR(CHAR_TYPE, '%');
                     break;
+                }
 
 
 
-
-                default:
+                default: {
                     pxOut += StringCopy(pxOut, pxFmt, Asura_Maths::Min(uNumCharsInSpecification, uNumCharsLeft));
                 }
+                }
             }
-
-
+            }
 
 
 
@@ -557,28 +557,28 @@ static void OutputStr(CHAR_TYPE **ppxOut, unsigned int uMaxChars, const FmtSpecI
     int iPrecision = xSpecInfo.iPrecision;
 
 
+    {
+        if (iWidth == FmtSpecInfo<CHAR_TYPE>::DEFAULT_WIDTH_OR_PRECISION) {
 
-    if (iWidth == FmtSpecInfo<CHAR_TYPE>::DEFAULT_WIDTH_OR_PRECISION) {
+
+            iWidth = 0;
+
+        } else {
+
+            ASURA_ASSERT(iWidth >= 0, "negative width not supported");
+            iWidth = Asura_Maths::Max(iWidth, 0);
+        }
+
+        if (iPrecision == FmtSpecInfo<CHAR_TYPE>::DEFAULT_WIDTH_OR_PRECISION) {
 
 
-        iWidth = 0;
+            iPrecision = INT_MAX;
 
-    } else {
+        } else {
 
-        ASURA_ASSERT(iWidth >= 0, "negative width not supported");
-        iWidth = Asura_Maths::Max(iWidth, 0);
+            ASURA_ASSERT(iPrecision >= 0, "");
+        }
     }
-
-    if (iPrecision == FmtSpecInfo<CHAR_TYPE>::DEFAULT_WIDTH_OR_PRECISION) {
-
-
-        iPrecision = INT_MAX;
-
-    } else {
-
-        ASURA_ASSERT(iPrecision >= 0, "");
-    }
-
 
 
     unsigned int uNumCharsToUse = 0;
@@ -701,20 +701,20 @@ template<class CHAR_TYPE>
 static void ParseFmtSpec(const CHAR_TYPE *pxSpec, va_list xArgs, FmtSpecInfo<CHAR_TYPE> *pxSpecInfo, unsigned int *puNumCharsInSpec, bool *pbNeedsWidthParam, bool *pbNeedsPrecisionParam)
 {
 
-
-    pxSpecInfo->iPrecision = FmtSpecInfo<CHAR_TYPE>::DEFAULT_WIDTH_OR_PRECISION;
-    pxSpecInfo->iWidth = FmtSpecInfo<CHAR_TYPE>::DEFAULT_WIDTH_OR_PRECISION;
-    pxSpecInfo->xSpec = 0;
-    pxSpecInfo->bAlt = false;
-    pxSpecInfo->bSpaceForSign = false;
-    pxSpecInfo->bLeftAlign = false;
-    pxSpecInfo->bShowSign = false;
-    pxSpecInfo->bPadWithZeroes = false;
-    pxSpecInfo->bIsLongDouble = false;
-    pxSpecInfo->bIsShort = false;
-    pxSpecInfo->bIsLong = false;
-    pxSpecInfo->bIsLongLong = false;
-
+    {
+        pxSpecInfo->iPrecision = FmtSpecInfo<CHAR_TYPE>::DEFAULT_WIDTH_OR_PRECISION;
+        pxSpecInfo->iWidth = FmtSpecInfo<CHAR_TYPE>::DEFAULT_WIDTH_OR_PRECISION;
+        pxSpecInfo->xSpec = 0;
+        pxSpecInfo->bAlt = false;
+        pxSpecInfo->bSpaceForSign = false;
+        pxSpecInfo->bLeftAlign = false;
+        pxSpecInfo->bShowSign = false;
+        pxSpecInfo->bPadWithZeroes = false;
+        pxSpecInfo->bIsLongDouble = false;
+        pxSpecInfo->bIsShort = false;
+        pxSpecInfo->bIsLong = false;
+        pxSpecInfo->bIsLongLong = false;
+    }
 
     const CHAR_TYPE *pxNext = pxSpec;
 
@@ -729,28 +729,28 @@ static void ParseFmtSpec(const CHAR_TYPE *pxSpec, va_list xArgs, FmtSpecInfo<CHA
 
             const CHAR_TYPE xNextChar = *pxNext;
             switch (xNextChar) {
-            case '#':
+            case GET_CHAR(CHAR_TYPE, '#'):
 
                 pxSpecInfo->bAlt = true;
                 break;
 
-            case '-':
+            case GET_CHAR(CHAR_TYPE, '-'):
 
                 pxSpecInfo->bLeftAlign = true;
                 break;
 
-            case '+':
+            case GET_CHAR(CHAR_TYPE, '+'):
 
                 pxSpecInfo->bShowSign = true;
                 break;
 
-            case ' ':
+            case GET_CHAR(CHAR_TYPE, ' '):
 
 
                 pxSpecInfo->bSpaceForSign = true;
                 break;
 
-            case '0':
+            case GET_CHAR(CHAR_TYPE, '0'):
 
                 pxSpecInfo->bPadWithZeroes = true;
                 break;
@@ -824,12 +824,12 @@ static void ParseFmtSpec(const CHAR_TYPE *pxSpec, va_list xArgs, FmtSpecInfo<CHA
 
             const CHAR_TYPE xNextChar = *pxNext;
             switch (xNextChar) {
-            case 'h':
+            case GET_CHAR(CHAR_TYPE, 'h'):
 
                 pxSpecInfo->bIsShort = true;
                 break;
 
-            case 'l':
+            case GET_CHAR(CHAR_TYPE, 'l'):
                 if (pxNext[1] == GET_CHAR(CHAR_TYPE, 'l')) {
 
                     ++pxNext;
@@ -845,7 +845,7 @@ static void ParseFmtSpec(const CHAR_TYPE *pxSpec, va_list xArgs, FmtSpecInfo<CHA
                 }
                 break;
 
-            case 'L':
+            case GET_CHAR(CHAR_TYPE, 'L'):
                 pxSpecInfo->bIsLongDouble = true;
                 break;
 
@@ -870,8 +870,8 @@ static void ParseFmtSpec(const CHAR_TYPE *pxSpec, va_list xArgs, FmtSpecInfo<CHA
 
     *puNumCharsInSpec = pxNext - pxSpec;
 }
-
 // match: 0x00CDFBF0
+// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_StringUtil::GetFloatValue(const char *szToConvert, float *pfValue)
 {
     ASURA_ASSERT(szToConvert, "");
@@ -935,11 +935,11 @@ bool Asura_StringUtil::GetFloatValue(const char *szToConvert, float *pfValue)
 
         return false;
     }
-
     *pfValue = sign == '-' ? -total : total;
     return true;
 }
 // match: 0x00CDFF20
+// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_StringUtil::GetIntValue(const char *szToConvert, int *piValue, bool bForceHex)
 {
     ASURA_ASSERT(szToConvert, "");
@@ -1027,11 +1027,11 @@ bool Asura_StringUtil::GetIntValue(const char *szToConvert, int *piValue, bool b
 
         return false;
     }
-
     *piValue = sign == '-' ? -total : total;
     return true;
 }
 // match: 0x00CE02F0
+// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_StringUtil::GetBoolValue(const char *szToConvert, bool *pbValue)
 {
     ASURA_ASSERT(szToConvert, "");
@@ -1059,8 +1059,8 @@ bool Asura_StringUtil::GetBoolValue(const char *szToConvert, bool *pbValue)
     }
 }
 
-
 // match: 0x00CE04B0
+// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_StringUtil::GetBoolValue(const wchar_t *szToConvert, bool *pbValue)
 {
     ASURA_ASSERT(szToConvert, "");
@@ -1088,8 +1088,8 @@ bool Asura_StringUtil::GetBoolValue(const wchar_t *szToConvert, bool *pbValue)
     }
 }
 
-
 // match: 0x00CE0670
+// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_StringUtil::GetFloatValue(const wchar_t *szToConvert, float *pfValue)
 {
     ASURA_ASSERT(szToConvert, "");
@@ -1162,8 +1162,8 @@ bool Asura_StringUtil::GetFloatValue(const wchar_t *szToConvert, float *pfValue)
 
 
 
-
 // match: 0x00CE09B0
+// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_StringUtil::GetIntValue(const wchar_t *szToConvert, int *piValue, bool bForceHex)
 {
     ASURA_ASSERT(szToConvert, "");
@@ -1330,8 +1330,8 @@ void Asura_StringUtil::ToString(unsigned int uValue, Asura_String &xString)
 // match: 0x00CE1090
 void Asura_StringUtil::ToString(unsigned int uValue, const char *szFormatString, Asura_String &xString)
 {
-    char s_szBuffer[64];
-
+    enum { MAX_UINT_STRING_LENGTH = 64 };
+    char s_szBuffer[MAX_UINT_STRING_LENGTH];
     Asura_PrintfToBfr(s_szBuffer, szFormatString, sizeof(s_szBuffer), true, uValue);
     xString = s_szBuffer;
 }
@@ -1367,8 +1367,8 @@ void Asura_StringUtil::ToFriendlyByteString(unsigned int uValue, Asura_String &x
     const unsigned int uOneK = 1024;
     const unsigned int uOneMeg = 1024 * 1024;
     const unsigned int uOneGig = 1024 * 1024 * 1024;
-
-    char szBuffer[32];
+    enum { MAX_STRING_LENGTH = 32 };
+    char szBuffer[MAX_STRING_LENGTH];
 
     if (uValue >= uOneGig) {
 
@@ -1643,10 +1643,10 @@ char *Asura_StringUtil::Replace(const char *szOriginal, const char *szToReplace,
 
     const char *szSearch = strstr(szOriginal, szToReplace);
     if (!szSearch) return Duplicate(szOriginal);
-
     return Replace(szOriginal, szSearch - szOriginal, uToReplaceLen, szReplacementText);
 }
 // match: 0x00CE2340
+// stop: MATCH? repeated ucIgnore statics (tool gap)
 char *Asura_StringUtil::Replace(const char *szOriginal, unsigned int uToReplaceStart, unsigned int uToReplaceLen, const char *szReplacementText)
 {
     if (!szOriginal) { return NULL; }
@@ -1808,11 +1808,11 @@ int Asura_StringUtil::Compare(const wchar_t *wszString1, const wchar_t *wszStrin
         return wcsicmp(wszString1, wszString2);
 
     } else {
-
         return wcscmp(wszString1, wszString2);
     }
 }
 // match: 0x00CE2AB0
+// stop: REFERENT recursive call at +0x149 targets ILT 0x00AE6E86 back to 0x00CE2AB0 (tool gap)
 bool Asura_StringUtil::CompareAgainstWildcardString(const char *szString, const char *szWildcard, bool bIgnoreCase)
 {
     if (!szString || !szWildcard) return false;
@@ -2040,8 +2040,8 @@ void Asura_StringUtil::MakeUppercase(char *szString)
 }
 
 
-
 // match: 0x00CE3390
+// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_StringUtil::FindStringPartByIndex(const wchar_t *wszString, const wchar_t wcSeparator, unsigned int uStringPartIndex, unsigned int &uStringPartStart, unsigned int &uStringPartLength)
 {
     uStringPartStart = 0;
@@ -2073,8 +2073,8 @@ bool Asura_StringUtil::FindStringPartByIndex(const wchar_t *wszString, const wch
 
 
 
-
 // match: 0x00CE3500
+// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_StringUtil::FindStringPartByIndex(const char *szString, const char cSeparator, unsigned int uStringPartIndex, unsigned int &uStringPartStart, unsigned int &uStringPartLength)
 {
     uStringPartStart = 0;
@@ -2112,8 +2112,8 @@ bool Asura_StringUtil::FindStringPartByIndex(const char *szString, const char cS
     return bFound;
 }
 
-
 // match: 0x00CE36A0
+// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_StringUtil::FindStringPartByIndex(const char *szString, const char *szSeparator, unsigned int uSeparatorLen, unsigned int uStringPartIndex, unsigned int &uStringPartStart, unsigned int &uStringPartLen)
 {
     uStringPartStart = 0;
@@ -2302,8 +2302,8 @@ bool Asura_StringUtil::StringContainsTokens(const Asura_String &xString, const A
 }
 
 
-
 // match: 0x00CE3E70
+// stop: MATCH? repeated ucIgnore statics (tool gap)
 unsigned int Asura_StringUtil::Copy(char *szDest, const char *szSource, unsigned int uDestLen)
 {
     ASURA_ASSERT(szDest && szSource && uDestLen, "invalid arguments");
@@ -2325,8 +2325,8 @@ unsigned int Asura_StringUtil::Copy(char *szDest, const char *szSource, unsigned
     *szDest = 0;
     return szDest - szStartOfDest;
 }
-
 // match: 0x00CE3F90
+// stop: MATCH? repeated ucIgnore statics (tool gap)
 unsigned int Asura_StringUtil::Copy(wchar_t *wszDest, const wchar_t *wszSource, unsigned int uDestLen)
 {
     ASURA_ASSERT(wszDest && wszSource && uDestLen, "invalid arguments");
@@ -2349,8 +2349,8 @@ unsigned int Asura_StringUtil::Copy(wchar_t *wszDest, const wchar_t *wszSource, 
 
     return wszDest - wszStartOfDest;
 }
-
 // match: 0x00CE40C0
+// stop: MATCH? repeated ucIgnore statics (tool gap)
 unsigned int Asura_StringUtil::Concatenate(char *szDest, const char *szSource, unsigned int uDestLen)
 {
     ASURA_ASSERT(szDest && szSource && uDestLen, "invalid arguments");
@@ -2383,8 +2383,8 @@ unsigned int Asura_StringUtil::Concatenate(char *szDest, const char *szSource, u
 
     return szDest - szStartOfDest;
 }
-
 // match: 0x00CE4210
+// stop: MATCH? repeated ucIgnore statics (tool gap)
 unsigned int Asura_StringUtil::Concatenate(wchar_t *wszDest, const wchar_t *wszSource, unsigned int uDestLen)
 {
     ASURA_ASSERT(wszDest && wszSource && uDestLen, "invalid arguments");
@@ -2492,10 +2492,10 @@ unsigned int Asura_StringUtil::UTF16ToUTF8(const wchar_t *wszSource, char *szDes
 
     szDestination[uTotalNumChars] = 0;
 
-
     return uTotalNumChars;
 }
 // match: 0x00CE4580
+// stop: MATCH? repeated ucIgnore statics (tool gap)
 unsigned int Asura_StringUtil::UTF8ToUTF16(const char *szSource, wchar_t *wszDestination, unsigned int uDestLen)
 {
     unsigned int uTotalNumChars = 0;
@@ -2580,10 +2580,10 @@ unsigned int Asura_StringUtil::GetBytesForUTF8(const wchar_t *wszSource)
 
 
     ++uTotalNumChars;
-
     return uTotalNumChars;
 }
 // match: 0x00CE48E0
+// stop: MATCH? repeated ucIgnore statics (tool gap)
 unsigned int Asura_StringUtil::GetLengthFromUTF8(const char *szSource)
 {
     unsigned int uTotalNumChars = 0;
