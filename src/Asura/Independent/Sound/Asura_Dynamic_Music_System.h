@@ -1,5 +1,29 @@
 #pragma once
 
+#include "Collections/Deprecated/Asura_List.h"
+#include "Core/Asura_String.h"
+
+class Asura_Chunk_Stream;
+class Asura_Dynamic_Music_ActiveTrack;
+class Asura_Dynamic_Music_ActiveTrigger;
+class Asura_Dynamic_Music_JoinRelease_Trigger_Data;
+class Asura_Dynamic_Music_Layer_Transition_Trigger_Data;
+class Asura_Dynamic_Music_Play_Trigger_Data;
+class Asura_Dynamic_Music_Stop_Trigger_Data;
+class Asura_Dynamic_Music_Trigger_Data;
+class Asura_Message;
+class Asura_ServerEntity_DynamicMusicTrigger;
+class Asura_Vector_2;
+
+// pdbx: 0x148E1
+enum Asura_Dynamic_Music_TriggerTypes {
+    DYNAMIC_MUSIC_TRIGGER_TRANSITION = 0,
+    DYNAMIC_MUSIC_TRIGGER_PLAY = 1,
+    DYNAMIC_MUSIC_TRIGGER_STOP = 2,
+    DYNAMIC_MUSIC_TRIGGER_JOINRELEASE = 3,
+    DYNAMIC_MUSIC_NUM_TRIGGER_TYPES = 4,
+};
+
 // pdbx: 0x1C98F, 8 bytes
 class Asura_MsgData_DynamicMusic_Trigger {
 public:
@@ -11,4 +35,105 @@ public:
 class Asura_MsgData_DynamicMusic_Automation {
 public:
     /* 0x0000 */ unsigned int m_uAutomationPreset;
+};
+
+// pdbx: 0x148DD, 112 bytes
+class Asura_Dynamic_Music_TrackData {
+public:
+    enum QUANTISATION {
+        QUANT_NONE = 0,
+        QUANT_BAR = 1,
+        QUANT_BEAT = 2,
+    };
+    Asura_Dynamic_Music_TrackData();
+    ~Asura_Dynamic_Music_TrackData();
+    /* 0x0000 */ Asura_String m_xName;
+    /* 0x000C */ Asura_String m_axLayerFiles[3];
+    /* 0x0030 */ float m_fBodyOffset;
+    /* 0x0034 */ float m_fOutroOffset;
+    /* 0x0038 */ float m_fTrackStart;
+    /* 0x003C */ float m_fTrackEnd;
+    /* 0x0040 */ float m_fVolume;
+    /* 0x0044 */ float m_afLayerVolumes[3];
+    /* 0x0050 */ float m_fBPM;
+    /* 0x0054 */ int m_iBeatsPerBar;
+    /* 0x0058 */ Asura_Dynamic_Music_TrackData::QUANTISATION m_eQuantiseTrackStart;
+    /* 0x005C */ Asura_Dynamic_Music_TrackData::QUANTISATION m_eQuantiseTrackEnd;
+    /* 0x0060 */ Asura_Dynamic_Music_TrackData::QUANTISATION m_eQuantiseBodyOffset;
+    /* 0x0064 */ Asura_Dynamic_Music_TrackData::QUANTISATION m_eQuantiseOutroOffset;
+    /* 0x0068 */ bool m_bMicroCrossFade;
+    /* 0x006C */ unsigned int m_uMixerChannel;
+    void SetDefaults();
+    Asura_Dynamic_Music_TrackData &operator=(const Asura_Dynamic_Music_TrackData &);
+    void ValidateQuantisation(int &);
+    void ReadFromChunkStream(Asura_Chunk_Stream &);
+    void WriteToChunkStream(Asura_Chunk_Stream &) const;
+    float GetBarDuration() const;
+    float RoundTimeToBars(float);
+    float RoundTimeUpToBars(float);
+};
+
+// pdbx: 0x148CA, 1 bytes
+class Asura_Dynamic_Music_System {
+    friend class Asura_Chunk_DynamicMusic;
+    friend class Asura_Chunk_DynamicMusic_Common;
+public:
+    enum ResumeState {
+        RESUME_NONE = 0,
+    };
+    Asura_Dynamic_Music_System();
+    ~Asura_Dynamic_Music_System();
+    static void Initialise();
+    static void Update();
+    static void Reset();
+    static void Shutdown();
+    static void Stop();
+    static bool IsPlaying();
+    static void Pause();
+    static void Unpause();
+    static bool IsPaused();
+    static void HandleMessage(const Asura_Message *);
+    static char *GetLayerName(const int);
+    static void SetLayerName(const int, Asura_String);
+    static void WriteStateToChunkStream(Asura_Chunk_Stream &);
+    static void ReadStateFromChunkStream(Asura_Chunk_Stream &);
+    static bool IsRestoringState();
+    static int GetNumberOfTracks();
+    static Asura_Dynamic_Music_TrackData *GetTrackByIndex(int);
+    static Asura_Dynamic_Music_TrackData *GetTrackByHash(unsigned int);
+    static bool TrackExists(unsigned int);
+    static Asura_Dynamic_Music_TrackData *CreateNewTrack();
+    static void DeleteTrack(unsigned int);
+    static bool TrackIsPlaying(unsigned int);
+    static float GetTrackPlayTime(unsigned int);
+    static bool ActivateTrigger(unsigned int, const Asura_ServerEntity_DynamicMusicTrigger *);
+    static bool IsTriggerActive(unsigned int);
+    static Asura_Dynamic_Music_Trigger_Data *CreateNewTriggerData();
+    static int GetNumberOfTriggerData();
+    static Asura_Dynamic_Music_Trigger_Data *GetTriggerDataByHash(const unsigned int);
+    static Asura_Dynamic_Music_Trigger_Data *GetTriggerDatabyIndex(const int);
+    static void DeleteTriggerData(unsigned int);
+    static float GetMusicMixerVolume();
+    static bool GetMusicMixerUsesMasterDSP();
+    static void Debug_GetCompactInfo(char *const, char *const, unsigned int);
+    static void Debug_RenderInfo(const Asura_Vector_2, const Asura_Vector_2);
+private:
+    static void Update_Resuming();
+    static void Update_LayerTransTrigger(const Asura_Dynamic_Music_Layer_Transition_Trigger_Data *);
+    static void Update_PlayTrigger(const Asura_Dynamic_Music_Play_Trigger_Data *);
+    static void Update_StopTrigger(const Asura_Dynamic_Music_Stop_Trigger_Data *);
+    static void Update_JoinReleaseTrigger(const Asura_Dynamic_Music_JoinRelease_Trigger_Data *);
+    static void CheckQueueMixerPreset(const Asura_Dynamic_Music_Trigger_Data *, const float, const bool);
+    static void FinishedWithCurrentTrigger();
+    static void CheckForImmediateStopTrigger();
+    static Asura_List<Asura_Dynamic_Music_TrackData> s_xTracks;
+    static Asura_String s_axLayerNames[3];
+    static Asura_List<Asura_Dynamic_Music_ActiveTrigger> s_xActiveTriggerList;
+    static Asura_Dynamic_Music_ActiveTrigger *s_pxCurrentTrigger;
+    static Asura_Dynamic_Music_ActiveTrack *s_pxActiveTracks[2];
+    static Asura_List<Asura_Dynamic_Music_Trigger_Data> s_xTriggerDataList;
+    static float s_fMusicMixerVolume;
+    static volatile Asura_Dynamic_Music_System::ResumeState s_eResumeState;
+    static int s_iPaused;
+    static bool s_bInitialised;
 };
