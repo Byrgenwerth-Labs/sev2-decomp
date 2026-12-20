@@ -6,6 +6,24 @@ class Asura_Chunk_Stream;
 class Asura_Vector_2;
 class Axon_Brain;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // vtable: 0x01A19C98
 class Axon_Behaviour_BTC_WaypointZoneCheck : public Axon_Behaviour_BTC_Base {
 public:

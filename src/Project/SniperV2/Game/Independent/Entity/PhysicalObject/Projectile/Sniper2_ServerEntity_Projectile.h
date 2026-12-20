@@ -10,10 +10,45 @@ class Sniper2_EntityDamage_ApplyToEntity;
 // vtable: 0x019E7140
 class Sniper2_ServerEntity_Projectile : public Sniper2_ServerEntity_PhysicalObject {
 public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     virtual void Update();
     virtual void Launch(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const Asura_Vector_3 &xVelocity, const unsigned int uGuidToIgnore, float fDamageMultiplier, float fTimer); // vtable +0x58
-    bool IsLaunched() const;
-    float GetDamageMultiplier() const;
+    // match: 0x015C3010
+    bool IsLaunched() const { return m_bIsLaunched; }
+    // match: 0x015C3050
+    float GetDamageMultiplier() const { return m_fDamageMultiplier; }
     static Sniper2_ServerEntity_Projectile *FindEntity(const unsigned int uGuid);
     static const Asura_Hashed_List<Sniper2_ServerEntity_Projectile> *GetList();
 protected:
@@ -28,41 +63,6 @@ private:
     Sniper2_ServerEntity_Projectile(const Sniper2_ServerEntity_Projectile &);
 protected:
     virtual ~Sniper2_ServerEntity_Projectile();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
     // match: 0x015C3CA0

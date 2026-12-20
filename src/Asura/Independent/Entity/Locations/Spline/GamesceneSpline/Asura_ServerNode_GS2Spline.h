@@ -45,12 +45,16 @@ public:
     float GetTangentFromTime(const float fTimeElapsed, Asura_Vector_3 &xOutput) const;
     float GetSpeedFromTime(const float fTimeElapsed) const;
     float GetFinalSpeed() const;
-    float GetTotalLinkTime() const;
+    // match: 0x00DF4060
+    // Asura_ServerNode_GS2Spline::GetTotalLinkTime
+    float GetTotalLinkTime() const { return (m_bOverrideDuration || m_bDistanceVsTimeGraph) ? m_fDurationOverride : m_fTotalTimeRequired; }
     float GetProportionFromTime(float fTimeElapsed) const;
     virtual void RenderDebugInfo();
     static void DoRenderDebugInfo();
     static Asura_Entity *Create(const unsigned int uGuid);
-    static Asura_Hashed_List<Asura_ServerNode_GS2Spline> *GetList();
+    // match: 0x00DF4830
+    // Asura_ServerNode_GS2Spline::GetList
+    static Asura_Hashed_List<Asura_ServerNode_GS2Spline> *GetList() { return &s_xList; }
     // match: 0x01473EE0
     static Asura_ServerNode_GS2Spline *FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid); }
 protected:
@@ -77,6 +81,6 @@ private:
     /* 0x00B4 */ float m_fDurationOverride;
     /* 0x00B8 */ unsigned int m_uBTHashID;
     /* 0x00BC */ Asura_LinkList<unsigned int> m_xOccupierGuids;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 5;
     static Asura_Hashed_List<Asura_ServerNode_GS2Spline> s_xList;
 };

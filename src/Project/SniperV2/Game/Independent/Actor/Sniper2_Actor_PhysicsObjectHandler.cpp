@@ -592,8 +592,8 @@ bool Sniper2_Actor_PhysicsObjectHandler::AdjustVelocityToFloor(const float fTime
 
 
 
-
 // match: 0x0173AF70
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Actor_PhysicsObjectHandler::CanMoveWithoutIntersectingLocalPlayer(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, bool bApplyImpulseToLocalPlayer) const
 {
     if (m_pxPhysicsObject == NULL) {
