@@ -12,10 +12,12 @@ class Asura_ServerEntity_PhysicsObject : virtual public Asura_ServerEntity_Physi
 public:
     static Asura_ServerEntity_PhysicsObject *FindEntity(unsigned int uGUID);
     static const Asura_Hashed_List<Asura_ServerEntity_PhysicsObject> *GetList();
-    bool GetClientUpdated() const;
+    // match: 0x01595D10
+    bool GetClientUpdated() const { return m_bClientUpdated; }
     virtual bool HandleMessage(const Asura_Message *pxMsg);
     bool IsStatic() const;
-    void SetClientUpdated(bool bUpdated);
+    // match: 0x01595D50
+    void SetClientUpdated(bool bUpdated) { m_bClientUpdated = bUpdated; }
     void SetupPhysicsObject(ASURA_PHYSICS_OBJECT_TYPE ePhysicsObjectType, bool bUpdateWaypointBlocking);
     virtual void Update();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
