@@ -180,7 +180,8 @@ public:
     bool HasForcedTarget() const;
     bool IsForcedTargetAnActor() const;
     unsigned int GetFidgetTemplateOverride() const;
-    void SetFidgetTemplateOverride(unsigned int uFidgetTemplate);
+    // match: 0x01496100
+    void SetFidgetTemplateOverride(unsigned int uFidgetTemplate) { m_uFidgetTemplateOverride = uFidgetTemplate; }
     void SetReactingToGrenade(bool bReacting);
     bool IsReactingToGrenade() const;
     static float GetFriendlyFireRange();
