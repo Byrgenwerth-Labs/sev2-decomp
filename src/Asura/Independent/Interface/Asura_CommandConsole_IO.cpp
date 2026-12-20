@@ -105,16 +105,16 @@ Asura_CommandConsole_IO_Default::Asura_CommandConsole_IO_Default()
 
 
 
-
-
-
-
-
-
-
-
-
-
+// match: 0x0101CB20
+static void RenderQuad(float fXPos, float fYPos, float fWidth, float fHeight, unsigned int uColour)
+{
+    Asura_Render::Overlay.SetRectXY(fXPos, fYPos, fWidth, fHeight);
+    Asura_Render::Overlay.Colour = uColour;
+    Asura_Render::Overlay.TextureIndex = -1;
+    Asura_Render::Overlay.TranslucencyMode = ASURA_TRANSLUCENCY_NORMAL;
+    Asura_Render::Overlay.Render(true);
+    Asura_Render::FlushDisplay();
+}
 
 // match: 0x01019E90
 void Asura_CommandConsole_IO_Default::RenderDebugVariableSystem()
@@ -230,62 +230,152 @@ void Asura_CommandConsole_IO_Default::RenderDebugVariableSystem()
 
 
 
+// match: 0x0101A4D0
+unsigned int Asura_CommandConsole_IO_Default::RenderDVSMenu(float &fXPos, float &fYPos, unsigned int uLevel, bool bLeaf)
+{
+    unsigned int uItemToSelect = 0;
 
 
+    const float fFontHeight = Asura_Font_System::GetFontHeight();
+    const float fTextHeight = fFontHeight * m_fFontScale;
 
+    const float fIncrScale = 2.0f;
+    const float fIncrFontScale = m_fFontScale * fIncrScale;
 
 
+    const float fDeadAreaScaleX = s_fDVSBorder;
+    const float fDeadAreaScaleY = s_fDVSBorder;
+    const float fSpaceForScrollText = s_bCursorEnabled ? fTextHeight : 0.0f;
+    const float fSpaceForHelpText = fTextHeight;
+    const float fBorderTop = Asura_Viewport::GetHeight() * fDeadAreaScaleY + fSpaceForScrollText;
+    const float fBorderBottom = Asura_Viewport::GetHeight() * fDeadAreaScaleY + fSpaceForScrollText + fSpaceForHelpText;
 
+    const float fHorizontalBorder = Asura_Viewport::GetWidth() * fDeadAreaScaleX + uLevel * fTextHeight;
 
+    if (fXPos < fHorizontalBorder) {
 
+        fXPos = fHorizontalBorder;
+    }
 
+    if (fYPos < fBorderTop) {
 
+        fYPos = fBorderTop;
+    }
 
+    static const wchar_t *wszSubMenuPrompt = L" > ";
+    static const wchar_t *wszCommandPrompt = L"...";
 
+    const float fLastTextLine = Asura_Viewport::GetHeight() - fBorderBottom - fTextHeight + 0.1f;
+    const unsigned int uMaxLines = Asura_Maths::FloatToInt_Chop((Asura_Viewport::GetHeight() - (fBorderTop + fBorderBottom)) / fTextHeight);
 
+    wchar_t wszNameBuffer[256];
+    memset(wszNameBuffer, 0, sizeof(wszNameBuffer));
+    wchar_t wszValueBuffer[256];
+    memset(wszValueBuffer, 0, sizeof(wszValueBuffer));
 
 
 
 
+    const wchar_t *wszSelection = Asura_DebugVariableSystem::GetSelectedPath();
+    wchar_t wszSelectionBuffer[256];
 
+    ASURA_ASSERT(wcslen(wszSelection) < 256, "selected path too long");
+    Asura_PrintfToBfr(wszSelectionBuffer, L"%s", 256, true, wszSelection);
+    wszSelection = wszSelectionBuffer;
 
+    unsigned int uRootLength = 0;
+    if (bLeaf || !Asura_DebugVariableSystem::ShouldCollapse()) {
 
+        if (uLevel > 0) {
 
+            unsigned int uPreviousLevelStart = 0;
+            unsigned int uPreviousLevelLength = 0;
+            Asura_StringUtil::FindStringPartByIndex(wszSelection, L'.', uLevel - 1, uPreviousLevelStart, uPreviousLevelLength);
+            uRootLength = uPreviousLevelStart + uPreviousLevelLength;
 
 
 
+            ASURA_ASSERT(uRootLength < 256, "variable too long");
+            if (uRootLength < 256) {
 
+                wszSelectionBuffer[uRootLength] = L'.';
+                ++uRootLength;
+            }
+        }
 
+    } else {
 
+        unsigned int uLevelStart = 0;
+        unsigned int uLevelLength = 0;
+        Asura_StringUtil::FindStringPartByIndex(wszSelection, L'.', uLevel, uLevelStart, uLevelLength);
+        uRootLength = uLevelStart + uLevelLength;
 
 
 
+        ASURA_ASSERT(uRootLength < 256, "variable too long");
+        if (uRootLength < 256) {
 
+            wszSelectionBuffer[uRootLength] = L'.';
+            ++uRootLength;
+        }
+    }
 
+    unsigned int uSelectionSubstringStart = 0;
+    unsigned int uSelectionSubstringLength = 0;
+    Asura_StringUtil::FindStringPartByIndex(wszSelection, L'.', uLevel, uSelectionSubstringStart, uSelectionSubstringLength);
 
+    float fNameWidth = 0.0f;
+    float fValueWidth = 0.0f;
+    unsigned int uEntries = 0;
+    unsigned int uSelectedEntry = 0;
 
+    unsigned int uVariableSubstringStart = 0;
+    unsigned int uVariableSubstringLength = 0;
 
+    for (const Asura_DebugVariableSystem::DVS_Item *pxItem = Asura_DebugVariableSystem::RootItem(); pxItem; pxItem = pxItem->m_pxNext) {
 
+        const wchar_t *wszItem = pxItem->m_wszName;
 
 
+        if (wcsnicmp(wszItem, wszSelection, uRootLength)) continue; // RULE-EXCEPTION: R35, braces shift the ucIgnore scopes and relocation CRC.
 
 
+        if (pxItem->IsAllowed()) {
 
+            if (Asura_StringUtil::FindStringPartByIndex(wszItem, L'.', uLevel, uVariableSubstringStart, uVariableSubstringLength) == true) {
 
 
+                if (wcsnicmp(&wszItem[uVariableSubstringStart], wszNameBuffer, uVariableSubstringLength)) {
 
 
+                    if (uVariableSubstringStart == uSelectionSubstringStart &&
+                        uVariableSubstringLength == uSelectionSubstringLength &&
+                        !wcsnicmp(&wszItem[uVariableSubstringStart], &wszSelection[uVariableSubstringStart], uVariableSubstringLength)) {
 
+                        uSelectedEntry = uEntries;
+                    }
 
 
+                    ++uVariableSubstringLength;
 
+                    ASURA_ASSERT(uVariableSubstringLength < sizeof(wszNameBuffer)/sizeof(wszNameBuffer[0]), "Variable length is huge!");
+                    if (uVariableSubstringLength > 256) {
 
+                        uVariableSubstringLength = 256;
+                    }
+                    Asura_PrintfToBfr(wszNameBuffer, L"%s", uVariableSubstringLength, true, &wszItem[uVariableSubstringStart]);
 
+                    unsigned int uLevelOfVariable = Asura_StringUtil::CountInstancesOfCharacter(wszItem, L'.');
 
 
+                    if (uLevel == uLevelOfVariable) {
 
+                        if (pxItem->m_pxVariable) {
 
+                            Asura_DebugVariableSystem::GetVariableValue(pxItem->m_pxVariable, wszValueBuffer, 256);
 
+                        } else {
+                            if (pxItem->m_pxCommand) {
 
 
 
@@ -304,487 +394,397 @@ void Asura_CommandConsole_IO_Default::RenderDebugVariableSystem()
 
 
 
+                                Asura_StringUtil::Copy(wszValueBuffer, wszCommandPrompt, 256);
 
 
+                            } else {
 
+                                wszValueBuffer[0] = 0;
+                            }
+                        }
 
+                    } else {
 
+                        Asura_StringUtil::Copy(wszValueBuffer, wszSubMenuPrompt, 256);
+                    }
 
+                    float fStringWidth = Asura_Font_System::GetWidthOfString(wszValueBuffer, m_fFontScale, 0xFFFFFFFF);
+                    if (fStringWidth > fValueWidth) {
 
+                        fValueWidth = fStringWidth;
+                    }
+                    fStringWidth = Asura_Font_System::GetWidthOfString(wszNameBuffer, m_fFontScale, 0xFFFFFFFF);
+                    if (fStringWidth > fNameWidth) {
 
+                        fNameWidth = fStringWidth;
+                    }
 
+                    ++uEntries;
+                }
+            }
+        }
+    }
 
 
+    float fHeight = uEntries * fTextHeight;
 
+    unsigned int uBGColour = GetDVSBackGroundColour();
 
+    const float fWidth = fNameWidth + fValueWidth;
+    const float fRightHandBorder = Asura_Font_System::GetWidthOfString(L" + ", fIncrFontScale, 0xFFFFFFFF);
+    const float fMaxXPos = Asura_Viewport::GetWidth() - fHorizontalBorder - fRightHandBorder;
+    if (fXPos + fWidth > fMaxXPos) {
 
+        fXPos = fMaxXPos - fWidth;
 
+        if (fXPos < fHorizontalBorder) {
 
+            fXPos = fHorizontalBorder;
+        }
+        uBGColour = dbg_uDVSMenuSolidBGColour;
+    }
 
 
+    ASURA_ASSERT(uLevel < uASURA_DVS_MAX_LEVELS, "too many DVS levels");
+    unsigned int uItemsToSkip = Asura_Maths::Min(s_auItemsToSkip[uLevel], uSelectedEntry);
+    const float fClippedMenuHeight = fHeight - uItemsToSkip * fTextHeight;
+    fHeight = fClippedMenuHeight;
+    float fBottomOfMenu = fYPos + fClippedMenuHeight;
 
+    if (fBottomOfMenu > Asura_Viewport::GetHeight() - fBorderBottom) {
 
+        fYPos = Asura_Maths::Max(fBorderTop, Asura_Viewport::GetHeight() - fBorderBottom - fClippedMenuHeight);
+        fBottomOfMenu = fYPos + fClippedMenuHeight;
+    }
 
+    if (fBottomOfMenu > Asura_Viewport::GetHeight() - fBorderBottom) {
 
+        if (fYPos > Asura_Viewport::GetHeight() / 2.0f) {
 
+            fYPos = fBorderTop;
+        }
+        const float fBottomOfSelectedItem = fYPos + (uSelectedEntry - uItemsToSkip + 1) * fTextHeight;
+        if (fBottomOfSelectedItem > Asura_Viewport::GetHeight() - fBorderBottom) {
 
+            uItemsToSkip += Asura_Maths::FloatToInt_Chop((fBottomOfSelectedItem - (Asura_Viewport::GetHeight() - fBorderBottom)) / fTextHeight + 1.0f);
+            if (uItemsToSkip > uSelectedEntry) {
 
+                uItemsToSkip = uSelectedEntry;
+            }
+        }
+        const float fMaxHeight = Asura_Viewport::GetHeight() - fBorderBottom - fYPos;
 
+        fHeight = Asura_Maths::FloatToInt_Chop(fMaxHeight / fTextHeight) * fTextHeight;
+    }
+    s_auItemsToSkip[uLevel] = uItemsToSkip;
 
 
+    RenderQuad(fXPos, fYPos, fWidth, fHeight, uBGColour);
 
 
+    if (s_bCursorEnabled) {
 
+        const bool bAllowScrollUp = uItemsToSkip > 0;
+        const bool bAllowScrollDown = uEntries > uMaxLines && uItemsToSkip < uEntries - uMaxLines;
+        const float fScrollTextScale = 1.0f;
+        if (bAllowScrollUp) {
 
+            float fX = fXPos;
+            float fY = fYPos - fTextHeight * fScrollTextScale;
+            float fW = fWidth;
+            float fH = fTextHeight * fScrollTextScale;
+            RenderQuad(fX, fY, fW, fH, uBGColour);
 
+            Asura_Font_System::Print(fX, fY, m_fFontScale * fScrollTextScale, dbg_uDVSVariableNameColour, 2, " -more- ");
+            if (CheckCursorPosition(fX, fY, fW, fH)) {
 
+                uItemToSelect = Asura_DebugVariableSystem::KEYMAP_MOVEUP;
+            }
+        }
+        if (bAllowScrollDown) {
 
+            float fX = fXPos;
+            float fY = fYPos + fHeight;
+            float fW = fWidth;
+            float fH = fTextHeight * fScrollTextScale;
+            RenderQuad(fX, fY, fW, fH, uBGColour);
 
+            Asura_Font_System::Print(fX, fY, m_fFontScale * fScrollTextScale, dbg_uDVSVariableNameColour, 2, " -more- ");
+            if (CheckCursorPosition(fX, fY, fW, fH)) {
 
+                uItemToSelect = Asura_DebugVariableSystem::KEYMAP_MOVEDOWN;
+            }
+        }
+    }
 
+    float fSelectionYPos = 0.0f;
+    memset(wszNameBuffer, 0, sizeof(wszNameBuffer));
+    memset(wszValueBuffer, 0, sizeof(wszValueBuffer));
+    unsigned int uValuesToSkip = 0;
 
+    for (const Asura_DebugVariableSystem::DVS_Item *pxItem = Asura_DebugVariableSystem::RootItem(); pxItem && fYPos <= fLastTextLine; pxItem = pxItem->m_pxNext) {
 
+        const wchar_t *wszItem = pxItem->m_wszName;
 
 
+        if (wcsnicmp(wszItem, wszSelection, uRootLength)) continue; // RULE-EXCEPTION: R35, braces shift the ucIgnore scopes and relocation CRC.
 
 
+        if (pxItem->IsAllowed()) {
 
 
+            if (Asura_StringUtil::FindStringPartByIndex(wszItem, L'.', uLevel, uVariableSubstringStart, uVariableSubstringLength) == true) {
 
+                if (wcsnicmp(&wszItem[uVariableSubstringStart], wszNameBuffer, uVariableSubstringLength)) {
 
+                    unsigned int uLevelOfVariable = Asura_StringUtil::CountInstancesOfCharacter(wszItem, L'.');
 
+                    if (uItemsToSkip > 0) {
 
 
+                        Asura_PrintfToBfr(wszNameBuffer, L"%s", uVariableSubstringLength + 1, true, &wszItem[uVariableSubstringStart]);
+                        --uItemsToSkip;
 
+                    } else {
 
 
+                        if (CheckCursorPosition(fXPos, fYPos, fWidth, fTextHeight)) {
 
+                            char acName[128];
 
+                            Asura_PrintfToBfr(acName, "%S", 128, true, pxItem->m_wszName);
+                            uItemToSelect = Asura_GetHashID(acName);
+                        }
 
+                        bool bSelected = false;
 
+                        if (uVariableSubstringStart == uSelectionSubstringStart &&
+                            uVariableSubstringLength == uSelectionSubstringLength &&
+                            !wcsnicmp(&wszItem[uVariableSubstringStart], &wszSelection[uVariableSubstringStart], uVariableSubstringLength)) {
 
+                            bSelected = true;
+                            fSelectionYPos = fYPos;
 
+                            RenderQuad(fXPos, fYPos, fWidth, fTextHeight, GetDVSSelectedVariableColour());
 
+                            if (uLevel == uLevelOfVariable && !wcsicmp(wszItem, wszSelection)) {
 
+                                unsigned int uIntegerScale;
+                                float fFloatScale;
+                                Asura_DebugVariableSystem::GetIncrementValues(uIntegerScale, fFloatScale);
 
+                                wszValueBuffer[0] = 0;
 
+                                bool bIncrDecr = false;
+                                if (pxItem->m_pxVariable) {
 
+                                    switch (pxItem->m_pxVariable->GetType()) {
 
 
+                                    case Asura_CommandConsole_VarRepository::Var::TYPE_INT: {
 
+                                        Asura_PrintfToBfr(wszValueBuffer, L"+/- %i", 256, true, uIntegerScale);
+                                        bIncrDecr = true;
+                                        break;
+                                    }
 
 
+                                    case Asura_CommandConsole_VarRepository::Var::TYPE_FLOAT: {
 
+                                        Asura_PrintfToBfr(wszValueBuffer, L"+/- %0.6f", 256, true, Asura_Maths::FtoD(fFloatScale));
+                                        bIncrDecr = true;
+                                        break;
+                                    }
+                                    case Asura_CommandConsole_VarRepository::Var::TYPE_BOOLEAN:
+                                        break;
+                                    case Asura_CommandConsole_VarRepository::Var::TYPE_STRING:
+                                        break;
+                                    }
 
 
+                                } else {
+                                    if (pxItem->m_pxCommand) {
 
+                                        pxItem->m_pxCommand->AddDVSText(wszValueBuffer, 256);
+                                    }
+                                }
 
+                                if (wcslen(wszValueBuffer) > 0 && (!pxItem->m_pxVariable || !pxItem->m_pxVariable->IsReadOnly())) {
 
+                                    float fIncrementWidth = Asura_Font_System::GetWidthOfString(wszValueBuffer, m_fFontScale, 0xFFFFFFFF);
+                                    float fIncrementXPos = Asura_Viewport::GetWidth() - fHorizontalBorder - fIncrementWidth;
+                                    RenderQuad(fIncrementXPos, fBorderTop, fIncrementWidth, fTextHeight, dbg_uDVSMenuBackgroundColour);
+                                    Asura_Font_System::Print(fIncrementXPos, fBorderTop, m_fFontScale, dbg_uDVSVariableNameColour, 2, wszValueBuffer);
+                                }
 
+                                if (s_bCursorEnabled) {
 
+                                    float fButtonY = fBorderTop + fTextHeight * 1.5f;
 
 
+                                    {
+                                        const float fButtonWidth = Asura_Font_System::GetWidthOfString(L" + ", fIncrFontScale, 0xFFFFFFFF);
+                                        const float fButtonHeight = fTextHeight * fIncrScale;
 
+                                        const float fButtonX = Asura_Viewport::GetWidth() - fHorizontalBorder - fButtonWidth;
 
+                                        RenderQuad(fButtonX, fButtonY, fButtonWidth, fButtonHeight, dbg_uDVSMenuBackgroundColour);
 
+                                        Asura_Font_System::Print(fButtonX, fButtonY, fIncrFontScale, dbg_uDVSVariableNameColour, 2, " + ");
+                                        if (CheckCursorPosition(fButtonX, fButtonY, fButtonWidth, fButtonHeight)) {
 
+                                            uItemToSelect = Asura_DebugVariableSystem::KEYMAP_INCREASEVALUE;
+                                        }
+                                        fButtonY += (fIncrScale + 0.5f) * fTextHeight;
 
 
+                                        RenderQuad(fButtonX, fButtonY, fButtonWidth, fButtonHeight, dbg_uDVSMenuBackgroundColour);
 
+                                        Asura_Font_System::Print(fButtonX, fButtonY, fIncrFontScale, dbg_uDVSVariableNameColour, 2, " - ");
+                                        if (CheckCursorPosition(fButtonX, fButtonY, fButtonWidth, fButtonHeight)) {
 
+                                            uItemToSelect = Asura_DebugVariableSystem::KEYMAP_DECREASEVALUE;
+                                        }
+                                        fButtonY += (fIncrScale + 0.5f) * fTextHeight;
+                                    }
 
+                                    if (bIncrDecr) {
 
+                                        const float fButtonWidth = Asura_Font_System::GetWidthOfString(L" ++ ", m_fFontScale, 0xFFFFFFFF);
+                                        const float fButtonHeight = fTextHeight;
 
+                                        const float fButtonX = Asura_Viewport::GetWidth() - fHorizontalBorder - fButtonWidth;
 
 
 
+                                        RenderQuad(fButtonX, fButtonY, fButtonWidth, fButtonHeight, dbg_uDVSMenuBackgroundColour);
 
+                                        Asura_Font_System::Print(fButtonX, fButtonY, m_fFontScale, dbg_uDVSVariableNameColour, 2, " ++ ");
+                                        if (CheckCursorPosition(fButtonX, fButtonY, fButtonWidth, fButtonHeight)) {
 
+                                            uItemToSelect = Asura_DebugVariableSystem::KEYMAP_INCREASEVALUEINCREMENT;
+                                        }
+                                        fButtonY += fButtonHeight;
 
 
+                                        RenderQuad(fButtonX, fButtonY, fButtonWidth, fButtonHeight, dbg_uDVSMenuBackgroundColour);
 
+                                        Asura_Font_System::Print(fButtonX, fButtonY, m_fFontScale, dbg_uDVSVariableNameColour, 2, " -- ");
+                                        if (CheckCursorPosition(fButtonX, fButtonY, fButtonWidth, fButtonHeight)) {
 
+                                            uItemToSelect = Asura_DebugVariableSystem::KEYMAP_DECREASEVALUEINCREMENT;
+                                        }
+                                        fButtonY += fButtonHeight;
+                                    }
+                                }
+                            }
+                        }
 
 
+                        ++uVariableSubstringLength;
 
+                        ASURA_ASSERT(uVariableSubstringLength < sizeof(wszNameBuffer)/sizeof(wszNameBuffer[0]), "Variable length is huge!");
+                        if (uVariableSubstringLength > 256) {
 
+                            uVariableSubstringLength = 256;
+                        }
+                        Asura_PrintfToBfr(wszNameBuffer, L"%s", uVariableSubstringLength, true, &wszItem[uVariableSubstringStart]);
 
 
+                        Asura_Font_System::Print(fXPos, fYPos, m_fFontScale, dbg_uDVSVariableNameColour, 2, wszNameBuffer);
 
 
+                        if (uLevel == uLevelOfVariable) {
 
+                            unsigned int uColour = dbg_uDVSVariableValueColour;
+                            if (pxItem->m_pxVariable) {
 
+                                Asura_DebugVariableSystem::GetVariableValue(pxItem->m_pxVariable, wszValueBuffer, 256);
+                                uColour = pxItem->m_pxVariable->IsReadOnly() ? dbg_uDVSReadOnlyVariableColour : dbg_uDVSVariableValueColour;
+                                if (bSelected) {
 
+                                    const char *szHelpText = pxItem->m_pxVariable->GetHelpText();
+                                    if (szHelpText) {
 
+                                        Asura_PrintfToBfr(s_awcHelpTextBuffer, L"%S", 256, true, szHelpText);
 
+                                        Asura_StringUtil::ReplaceAllChars(s_awcHelpTextBuffer, L'\n', L' ');
+                                    }
+                                }
+                            }
+                            else if (pxItem->m_pxCommand) {
 
+                                if (bSelected) {
 
+                                    wchar_t wszHelpCommand[128];
 
+                                    pxItem->m_pxCommand->AddInterogateText(wszHelpCommand, 128);
+                                    Asura_CommandConsole::Execute(wszHelpCommand, NULL, HelpOutputCallback);
 
 
+                                } else {
 
+                                    Asura_StringUtil::Copy(wszValueBuffer, wszCommandPrompt, 256);
+                                }
 
+                            } else {
 
+                                wszValueBuffer[0] = 0;
+                            }
+                            if (uValuesToSkip) {
 
+                                --uValuesToSkip;
+                            }
+                            else if (wszValueBuffer[0]) {
 
+                                if (bSelected) {
 
+                                    unsigned int uNewLines = Asura_StringUtil::CountInstancesOfCharacter(wszValueBuffer, L'\n');
+                                    if (uNewLines) {
 
+                                        RenderQuad(fXPos + fNameWidth, fYPos + fTextHeight, fValueWidth, uNewLines * fTextHeight, dbg_uDVSSelectedVariableColour);
+                                        uValuesToSkip = uNewLines;
+                                    }
+                                }
+                                Asura_Font_System::Print(fXPos + fNameWidth, fYPos, m_fFontScale, uColour, 2, wszValueBuffer);
+                            }
 
+                        } else {
 
+                            if (uValuesToSkip) {
 
+                                --uValuesToSkip;
 
+                            } else {
 
+                                Asura_Font_System::Print(fXPos + fNameWidth, fYPos, m_fFontScale, dbg_uDVSVariableNameColour, 2, wszSubMenuPrompt);
+                            }
+                        }
 
 
+                        fYPos += fTextHeight;
+                    }
+                }
+            }
+        }
+    }
 
+    Asura_Render::FlushDisplay();
 
 
+    if (Asura_DebugVariableSystem::ShouldCollapse() && !bLeaf) {
 
+        fXPos += fTextHeight;
+        fYPos += 1.0f;
 
+    } else {
 
+        fXPos += fWidth;
+        fYPos = fSelectionYPos;
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return uItemToSelect;
+}
 // match: 0x0101CBD0
 bool Asura_CommandConsole_IO_Default::CheckCursorPosition(float fX, float fY, float fW, float fH)
 {
