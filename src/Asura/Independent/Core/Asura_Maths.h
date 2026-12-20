@@ -369,12 +369,12 @@ void OrientationFromDirection(Asura_Matrix_3x3 &, const Asura_Vector_3 &);
 
 // addr: 0x00CA8560
 bool RayIntersectsSphere(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, float, float *, bool);
+
+// addr: 0x01E5F780
+extern const Asura_Vector_2 ZeroVector2;
+// addr: 0x01E5F788
+extern const Asura_Vector_3 ZeroVector3;
 }
-
-
-
-
-
 
 
 
