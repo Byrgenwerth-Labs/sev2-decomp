@@ -80,3 +80,8 @@ private:
     static Asura_Hashed_List<Sniper2_ServerEntity_Projectile> s_xList;
     Sniper2_ServerEntity_Projectile &operator=(const Sniper2_ServerEntity_Projectile &);
 };
+
+// match: 0x015C3010
+inline bool Sniper2_ServerEntity_Projectile::IsLaunched() const { return m_bIsLaunched; }
+// match: 0x015C3050
+inline float Sniper2_ServerEntity_Projectile::GetDamageMultiplier() const { return m_fDamageMultiplier; }
