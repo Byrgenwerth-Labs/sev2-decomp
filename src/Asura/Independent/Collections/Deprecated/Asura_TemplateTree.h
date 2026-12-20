@@ -29,7 +29,7 @@ class Asura_TemplateTree;
 template <class KEY, class DATA, class COMPARE_CLASS>
 class Asura_TemplateTree_Node {
     friend class Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>;
-    template <typename T1, typename T2, typename T3> friend class Asura_TemplateTree_Iterator;    Asura_TemplateTree_Node(const Asura_TemplateTree_Node &);
+    template <typename T1, typename T2, typename T3> friend class Asura_TemplateTree_Iterator; template <typename T1, typename T2, typename T3> friend class Asura_TemplateTree_ConstIterator;    Asura_TemplateTree_Node(const Asura_TemplateTree_Node &);
     Asura_TemplateTree_Node();
     Asura_TemplateTree_Node &operator=(const Asura_TemplateTree_Node &);
 
@@ -222,7 +222,7 @@ public:
 private:
     void BeginIteration();
     void EndIteration();
-    template <typename T1, typename T2, typename T3> friend class Asura_TemplateTree_Iterator;
+    template <typename T1, typename T2, typename T3> friend class Asura_TemplateTree_Iterator; template <typename T1, typename T2, typename T3> friend class Asura_TemplateTree_ConstIterator;
     void FreeAll();
     void FreeAllRecursive(Node *pxNode);
     Node **FindNode(const KEY xKey) const;
@@ -1373,7 +1373,7 @@ struct Asura_TemplateTree_FastCompareFunction31Bit {
 };
 
 // pdbx: class template (7 instances in PDB)
-template <typename T1, typename T2, typename T3>
+template <typename T1, typename T2, typename T3 = Asura_TemplateTree_DefaultCompareFunction>
 class Asura_TemplateTree_ConstIterator {
 public:
     Asura_TemplateTree_ConstIterator(const Asura_TemplateTree<T1, T2, T3> &);
@@ -1760,6 +1760,156 @@ void Asura_TemplateTree_Iterator<T1, T2, T3>::FillItemArray(Asura_TemplateTree_N
         m_uCurrentNode = m_uCurrentNode + 1;
     }
     if (pxHigher != NULL) {
+        FillItemArray(pxHigher);
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <typename T1, typename T2, typename T3>
+Asura_TemplateTree_ConstIterator<T1, T2, T3>::Asura_TemplateTree_ConstIterator(const Asura_TemplateTree<T1, T2, T3> &xTree)
+    : m_xTree(const_cast<Asura_TemplateTree<T1, T2, T3> &>(xTree)), m_ppxNodes(NULL), m_uNumNodes(0u), m_uCurrentNode(0u)
+{
+    Begin();
+}
+template <typename T1, typename T2, typename T3>
+Asura_TemplateTree_ConstIterator<T1, T2, T3>::~Asura_TemplateTree_ConstIterator()
+{
+    End();
+}
+
+
+
+
+
+
+
+
+
+template <typename T1, typename T2, typename T3>
+bool Asura_TemplateTree_ConstIterator<T1, T2, T3>::Done() const
+{
+    return m_ppxNodes == NULL;
+}
+
+template <typename T1, typename T2, typename T3>
+void Asura_TemplateTree_ConstIterator<T1, T2, T3>::Next()
+{
+    m_uCurrentNode = m_uCurrentNode + 1;
+
+    if (m_uCurrentNode == m_uNumNodes) {
+
+        End();
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+template <typename T1, typename T2, typename T3>
+T1 Asura_TemplateTree_ConstIterator<T1, T2, T3>::GetCurrentKey() const
+{
+    if (m_ppxNodes == NULL) {
+        return 0;
+    } else {
+        return m_ppxNodes[m_uCurrentNode]->m_xKey;
+    }
+}
+
+
+template <typename T1, typename T2, typename T3>
+void Asura_TemplateTree_ConstIterator<T1, T2, T3>::Begin()
+{
+    m_uCurrentNode = 0u;
+    m_uNumNodes = m_xTree.GetNumberOfNodes();
+
+    if (m_uNumNodes == 0u) {
+
+        m_ppxNodes = NULL;
+        return;
+    }
+    m_xTree.BeginIteration();
+
+    m_ppxNodes = new const Asura_TemplateTree_Node<T1, T2, T3> *[m_uNumNodes];
+
+    if (m_xTree.m_pxFirstRoot != NULL) {
+
+        FillItemArray(m_xTree.m_pxFirstRoot);
+    }
+
+    m_uCurrentNode = 0u;
+}
+
+template <typename T1, typename T2, typename T3>
+void Asura_TemplateTree_ConstIterator<T1, T2, T3>::End()
+{
+    if (m_ppxNodes != NULL) {
+
+        delete[] m_ppxNodes;
+
+        m_ppxNodes = NULL;
+        m_uCurrentNode = 0u;
+        m_uNumNodes = 0u;
+
+        m_xTree.EndIteration();
+    }
+}
+
+template <typename T1, typename T2, typename T3>
+void Asura_TemplateTree_ConstIterator<T1, T2, T3>::FillItemArray(const Asura_TemplateTree_Node<T1, T2, T3> *pxNode)
+{
+    const Asura_TemplateTree_Node<T1, T2, T3> *pxLower = pxNode->m_pxLower;
+    const Asura_TemplateTree_Node<T1, T2, T3> *pxHigher = pxNode->m_pxHigher;
+    if (pxLower != NULL) {
+        FillItemArray(pxLower);
+    }
+
+    m_ppxNodes[m_uCurrentNode] = pxNode;
+    m_uCurrentNode = m_uCurrentNode + 1;
+    if (pxHigher != NULL) {
+
         FillItemArray(pxHigher);
     }
 }
