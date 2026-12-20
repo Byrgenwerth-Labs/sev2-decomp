@@ -36,7 +36,7 @@ Sniper2_MeshRenderEffect *Sniper2_MeshRenderEffect::Create(SNIPER2_MESHRENDEREFF
     switch (xType) {
 
     case SNIPER2_MESHRENDEREFFECT_XRAY:
-        return new (__FILE__, __LINE__, 0) Sniper2_Platform_MeshRenderEffect_XRay;
+        return new Sniper2_Platform_MeshRenderEffect_XRay;
     default:
         ASURA_ASSERTF(0, "Unknown MeshRenderEffect Type %d", xType);
         return NULL;

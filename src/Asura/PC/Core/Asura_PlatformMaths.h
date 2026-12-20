@@ -57,13 +57,13 @@
 
 
 
-
-
-
-
-
-
-
+namespace Asura_Maths {
+template <typename T>
+static inline T Min(const T &tA, const T &tB)
+{
+    return (tA < tB) ? tA : tB;
+}
+}
 
 
 

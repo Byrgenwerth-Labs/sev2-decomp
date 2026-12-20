@@ -17,7 +17,7 @@
 // match: 0x013EAD50
 char *Asura_ChunkLoading_System::Platform_GetTempChunkMemory(unsigned int uBytesReqd)
 {
-    return new (__FILE__, __LINE__, 0) char[uBytesReqd];
+    return new char[uBytesReqd];
 }
 // match: 0x013EADC0
 void Asura_ChunkLoading_System::Platform_ReturnTempChunkMemory(char *pcTempMem)

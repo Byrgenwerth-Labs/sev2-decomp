@@ -90,3 +90,8 @@ private:
 
     enum { NULL_STRING_CHUNK = 0x00FFFF00 };
 };
+
+class Asura_StringUtil {
+public:
+    static char *Duplicate(const char *);
+};
