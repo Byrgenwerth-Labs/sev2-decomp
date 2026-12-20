@@ -17,8 +17,10 @@ public:
     static void CreateAndSetEnvironment(const char *);
     static void SetCurrentEnvironment(const unsigned int);
     static void SetCurrentEnvironment(Asura_Environment *);
-    static Asura_Environment &GetCurrentEnvironment();
-    static Asura_Environment *GetEnvironment();
+    // match: 0x00C5C730
+    static Asura_Environment &GetCurrentEnvironment() { return *s_pxCurrentEnvironment; }
+    // match: 0x00C5C6E0
+    static Asura_Environment *GetEnvironment() { return &GetCurrentEnvironment(); }
     static Asura_Environment *GetEnvironment(const Asura_String &);
     static Asura_Environment *GetEnvironment(const char *);
     static Asura_Environment *GetEnvironment(const unsigned int);
