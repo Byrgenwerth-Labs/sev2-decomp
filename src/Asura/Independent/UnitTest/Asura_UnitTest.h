@@ -57,6 +57,10 @@ private:
     Asura_UnitTest_Test *m_pxTests;
 };
 
+// addr: 0x01234A40
+Asura_String StringFrom(int);
+// addr: 0x01234B10
+Asura_String StringFrom(unsigned int);
 // addr: 0x01234CB0
 Asura_String StringFrom(float);
 
@@ -64,6 +68,13 @@ Asura_String StringFrom(float);
 #define ASURA_UNITTEST_CHECK(condition) \
     if (!(condition)) { \
         m_pxResult->AddFailure(Asura_UnitTest_Failure(m_xName, __FILE__, __LINE__, #condition)); \
+        __debugbreak(); \
+    }
+
+#define ASURA_UNITTEST_CHECK_EQUAL(expected, actual) \
+    if ((actual) != (expected)) { \
+        m_pxResult->AddFailure(Asura_UnitTest_Failure(m_xName, __FILE__, __LINE__, \
+            StringFrom(expected), StringFrom(actual))); \
         __debugbreak(); \
     }
 
