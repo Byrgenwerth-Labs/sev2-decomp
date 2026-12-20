@@ -457,11 +457,11 @@ inline Asura_Vector_2::Asura_Vector_2(const Asura_Vector_2 &v)
 
 
 
-
-
-
-
-
+// match: 0x00F71F10
+inline Asura_Vector_2 Asura_Vector_2::operator*(float fScale) const
+{
+    return Asura_Vector_2(x * fScale, y * fScale);
+}
 
 
 
@@ -482,11 +482,11 @@ inline void Asura_Vector_2::operator-=(const Asura_Vector_2 &xOther)
     y -= xOther.y;
 }
 
-
-
-
-
-
+// match: 0x00F71FA0
+inline Asura_Vector_2 Asura_Vector_2::operator-(const Asura_Vector_2 &v) const
+{
+    return Asura_Vector_2(x - v.x, y - v.y);
+}
 
 
 

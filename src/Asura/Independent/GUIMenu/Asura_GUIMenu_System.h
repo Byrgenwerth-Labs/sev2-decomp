@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Core/Asura_StringBuffer.h"
+#include "Core/Asura_Timers.h"
 #include "Input/Asura_ControlMapping.h"
 
 class Asura_Bounding_Rectangle;
@@ -263,7 +264,8 @@ public:
     static void SetMenuPageOpenCallback(void (__cdecl *)(const char *));
     static void DisableLoadGenericAudioDataDuringInitialisation();
     static void EnableLoadGenericAudioDataDuringInitialisation();
-    static float GetFrameTime();
+    // match: 0x00F73BF0
+    static float GetFrameTime() { return Asura_Timers::GetFrameTime() * s_fMenuSystemSpeed; }
     static void SetSpeed(float);
     static float GetSpeed();
     static void EnableWidescreenBarsThisFrame();

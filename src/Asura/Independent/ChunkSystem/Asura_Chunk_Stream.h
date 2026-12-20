@@ -52,6 +52,17 @@ private:
     T *m_pxArray;
 };
 
+template<typename T>
+class Asura_ReadFromStream_Enum_Wrapper {
+    friend class Asura_Chunk_Stream;
+public:
+    // match: 0x00F777E0
+    Asura_ReadFromStream_Enum_Wrapper(T &xValue) : m_xValue(xValue) {}
+private:
+    Asura_ReadFromStream_Enum_Wrapper &operator=(const Asura_ReadFromStream_Enum_Wrapper &);
+    T &m_xValue;
+};
+
 class Asura_Chunk_Stream {
 public:
     enum STREAM_STATE {
@@ -158,6 +169,8 @@ public:
     }
     template<typename T>
     Asura_Chunk_Stream &operator>>(Asura_ReadFromStream_Array_Wrapper<T> &xArray);
+    template<typename T>
+    Asura_Chunk_Stream &operator>>(Asura_ReadFromStream_Enum_Wrapper<T> &xEnum);
 protected:
     STREAM_STATE m_eState;
     union {
@@ -169,19 +182,6 @@ protected:
     int m_iChunkSize;
     unsigned int m_uResourceFileSizeOffset;
     static unsigned char s_ucPaddingValue;
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 public:
     // match: 0x00C15B80
@@ -481,15 +481,15 @@ Asura_Chunk_Stream &Asura_Chunk_Stream::operator>>(Asura_ReadFromStream_Array_Wr
 
 
 
-
-
-
-
-
-
-
-
-
+// match: 0x00F78DF0
+template<typename T>
+inline Asura_Chunk_Stream &Asura_Chunk_Stream::operator>>(Asura_ReadFromStream_Enum_Wrapper<T> &xEnum)
+{
+    int iValue;
+    (*this) >> iValue;
+    xEnum.m_xValue = static_cast<T>(iValue);
+    return *this;
+}
 
 
 
