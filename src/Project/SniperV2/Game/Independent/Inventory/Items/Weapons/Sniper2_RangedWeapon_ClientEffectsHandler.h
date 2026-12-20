@@ -4,6 +4,7 @@
 
 template <typename T> class Asura_HashTable;
 class Asura_AnimationAttachment;
+class Asura_Blueprint;
 class Asura_Matrix_3x3;
 class Sniper2_Ephemeron_Emitter;
 class Sniper2_InventoryWeapon_RangedWeapon;
@@ -34,7 +35,24 @@ public:
         EFFECT_UNSTOW = 18,
         NUM_EFFECT_TYPES = 19,
     };
-    struct Sniper2_RangedWeapon_ClientData;
+    struct Sniper2_RangedWeapon_ClientData {
+        Sniper2_RangedWeapon_ClientData(const Asura_Blueprint *);
+        unsigned int GetHashID() const;
+        unsigned int GetMuzzleMarker() const;
+        unsigned int GetScopeGlintMarker() const;
+        /* 0x0000 */ unsigned int m_uBulletBySoundHash;
+        /* 0x0004 */ float m_fBulletByRadius;
+        /* 0x0008 */ unsigned int m_auSoundEventHash[19];
+        /* 0x0054 */ unsigned int m_auSoundEventHashDirect[19];
+        /* 0x00A0 */ unsigned int m_uMuzzleMarkerHash;
+        /* 0x00A4 */ unsigned int m_uMuzzleFlashPFXHash;
+        /* 0x00A8 */ unsigned int m_uScopeGlintMarkerHash;
+        /* 0x00AC */ unsigned int m_uScopeGlintPFXHash;
+        /* 0x00B0 */ unsigned int m_auAnimHash[19];
+        /* 0x00FC */ unsigned int m_uCameraShakeHash;
+        /* 0x0100 */ unsigned int m_uCameraShakeOnlyHash;
+        /* 0x0104 */ unsigned int m_uBlueprintHash;
+    };
     Sniper2_RangedWeapon_ClientEffectsHandler(Sniper2_InventoryWeapon_RangedWeapon &, const unsigned int, Asura_AnimationAttachment *);
     virtual ~Sniper2_RangedWeapon_ClientEffectsHandler();
     void PlaySound(const EffectType, float);
