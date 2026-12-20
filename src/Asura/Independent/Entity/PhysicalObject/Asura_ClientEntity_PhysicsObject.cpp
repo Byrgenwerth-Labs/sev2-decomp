@@ -27,7 +27,7 @@
 // match: 0x00E1A060
 // Asura_ClientEntity_PhysicsObject::Asura_ClientEntity_PhysicsObject
 Asura_ClientEntity_PhysicsObject::Asura_ClientEntity_PhysicsObject(unsigned short usClassification)
-    : Asura_Entity(usClassification, 999u)
+    : Asura_Entity(usClassification, ASURA_GUID_UNREGISTERED)
     , Asura_ClientEntity_PhysicalObject(usClassification)
 {
 }

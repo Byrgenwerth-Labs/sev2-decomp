@@ -71,8 +71,8 @@ bool Axon_BehaviourParams_BTA_PlayMove::IsBaseOrDerivativeOf(const unsigned int 
     return (uParamsType == AXON_BP_TYPE_BTA_PLAY_MOVE) ? true : PARENT::IsBaseOrDerivativeOf(uParamsType);
 }
 // match: 0x0185EE50
-// stop: relocation CRC only (bytes and referents exact; ucIgnore scope and internal label numbering)
-void Axon_BehaviourParams_BTA_PlayMove::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
+void Axon_BehaviourParams_BTA_PlayMove::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
     unsigned int uVersion;
     xStream >> uVersion;
 
@@ -106,8 +106,8 @@ void Axon_BehaviourParams_BTA_PlayMove::ReadFromChunkStream(Asura_Chunk_Stream &
                     m_pxMsgMove = pxMoveDescNode->CreateMoveMessage();
                     pxMoveDescNode->ReadFromChunkStream(m_pxMsgMove, xStream);
 
-                }
-                else {
+                } else {
+
                     ASURA_ASSERTF(false, "ReadFromChunkStream() - Failed to get move (%u) from MoveRegistry. SKipping forward %u bytes to hopefully save the chunk. Has the move been removed.", m_uMoveHashID, uMsgSize);
                     xStream.Skip(uMsgSize);
                 }
@@ -129,8 +129,8 @@ void Axon_BehaviourParams_BTA_PlayMove::ReadFromChunkStream(Asura_Chunk_Stream &
                     m_pxMsgMove = pxMoveDescNode->CreateMoveMessage();
                     pxMoveDescNode->ReadFromChunkStream(m_pxMsgMove, xStream);
 
-                }
-                else {
+                } else {
+
                     ASURA_ASSERTF(false, "ReadFromChunkStream() - Failed to get move (%u) from MoveRegistry. SKipping forward %u bytes to hopefully save the chunk. Has the move been removed.", m_uMoveHashID, uMsgSize);
                     xStream.Skip(uMsgSize);
                 }
@@ -143,29 +143,29 @@ void Axon_BehaviourParams_BTA_PlayMove::ReadFromChunkStream(Asura_Chunk_Stream &
             SetRequestUpdateOnFinish(true);
         }
 
-        return;
-    }
-    ASURA_ASSERTF(false, "Axon_BehaviourParams_BTA_PlayMove::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
+    } else {
 
+        ASURA_ASSERTF(false, "Axon_BehaviourParams_BTA_PlayMove::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
+    }
 }
 // match: 0x0185F3B0
 void Axon_BehaviourParams_BTA_PlayMove::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << uCURRENT_CHUNK_VERSION;
-    Axon_Move_DescNode *pxMoveDescNode;
+
     PARENT::WriteToChunkStream(xStream);
 
     xStream << m_uMoveHashID;
-    pxMoveDescNode = Axon_System::GetMoveRegistry()->GetMoveDescNodeByHash(m_uMoveHashID);
+    Axon_Move_DescNode *pxMoveDescNode = Axon_System::GetMoveRegistry()->GetMoveDescNodeByHash(m_uMoveHashID);
     if (m_pxMsgMove != NULL && pxMoveDescNode != NULL) {
-        unsigned int uMsgSize;
+
         xStream << true;
-        uMsgSize = pxMoveDescNode->GetSizeOfChunkData(m_pxMsgMove);
+        unsigned int uMsgSize = pxMoveDescNode->GetSizeOfChunkData(m_pxMsgMove);
         xStream << uMsgSize;
         pxMoveDescNode->WriteToChunkStream(m_pxMsgMove, xStream);
 
-    }
-    else {
+    } else {
+
         xStream << false;
     }
 
