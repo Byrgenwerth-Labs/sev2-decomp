@@ -56,8 +56,8 @@ void Asura_Textured_Quad::SetInvertValues(bool bEnabled, Asura_RGBA uInfiniteCol
     m_InfiniteColor = uInfiniteColor.ToUIntARGB(false);
 }
 
+
 // match: 0x00D6BA60
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 void Asura_Textured_Quad::Update(const void *pfSource, Asura_Textured_Quad::DATATYPE eType, unsigned int uWidth, unsigned int uHeight, unsigned char uNbChannels, unsigned int eMask) {
     ASURA_ASSERT(uNbChannels == 1 || uNbChannels == 3, "Channel count can only be 1 or 3");
     Platform_Update(pfSource, eType, uWidth, uHeight, uNbChannels, eMask);

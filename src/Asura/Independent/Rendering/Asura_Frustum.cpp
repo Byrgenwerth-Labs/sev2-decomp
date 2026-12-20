@@ -212,7 +212,7 @@ float Asura_Frustum::GetBoundingSphere(Asura_Vector_3 &xCentre, const Asura_Quat
 // Asura_Frustum::GetClosestVertex
 void Asura_Frustum::GetClosestVertex(const Asura_Vector_3 &xTo, Asura_Vector_3 &xClosestVertex) const
 {
-    float fClosestDistanceSquared = Asura_Maths::LargeFloat;
+    float fClosestDistanceSquared = LargeFloat;
     unsigned int uClosestIndex = 0;
     Asura_Vector_3 axVertices[MAX_VERTICES];
 

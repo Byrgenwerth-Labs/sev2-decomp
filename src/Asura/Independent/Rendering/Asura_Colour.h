@@ -40,8 +40,8 @@ public:
         m_fA = (xB.m_fA - xA.m_fA) * fValue + xA.m_fA;
     }
 
+
     // match: 0x00B7BA20
-    // stop: SHARED REFERENT module-local helper copy (tool gap)
     // Asura_RGBA::ToUIntARGB
     unsigned int ToUIntARGB(bool bClamp) const
     {

@@ -97,4 +97,5 @@ unsigned int Asura_PrintfToBfr(char *szBfr, const char *szFormat, unsigned int u
 class Asura_StringUtil {
 public:
     static unsigned int GetLength(const char *szString);
+    static char *Duplicate(const char *);
 };

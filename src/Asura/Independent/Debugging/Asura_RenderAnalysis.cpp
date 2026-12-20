@@ -213,7 +213,7 @@ void Asura_RenderAnalysis::RenderLegend()
 
 
 // match: 0x00D66A10
-// stop: MATCH? repeated ucIgnore statics (tool gap; data CRC exact)
+// stop: CRC relocation CRC differs (data CRC exact)
 // Asura_RenderAnalysis::RenderHeatKey
 void Asura_RenderAnalysis::RenderHeatKey()
 {

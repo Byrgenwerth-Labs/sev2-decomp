@@ -186,7 +186,7 @@ void Asura_OcclusionMap::Platform_RenderTriangle(const Asura_Occ_SSVertex &xV1, 
 }
 
 // match: 0x01424C60
-// Asura_OcclusionMap::Platform_TestQuad
+// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 bool Asura_OcclusionMap::Platform_TestQuad(const Asura_Occ_SSVertex &xV1, const Asura_Occ_SSVertex &xV2, const Asura_Occ_SSVertex &xV3, const Asura_Occ_SSVertex &xV4, unsigned int uBufferToRead) const
 {
     const int iX1 = xV1.m_iX;

@@ -54,7 +54,7 @@ Asura_Bitfield &Asura_Bitfield::operator=(const Asura_Bitfield &xRHS)
         Clear();
 
         m_uArraySizeInBytes = xRHS.m_uArraySizeInBytes;
-        m_pucArray = new(__FILE__, __LINE__, 0) unsigned char[m_uArraySizeInBytes];
+        m_pucArray = new unsigned char[m_uArraySizeInBytes];
         Asura_Mem::Copy(m_pucArray, xRHS.m_pucArray, m_uArraySizeInBytes);
     }
 
@@ -66,7 +66,7 @@ bool Asura_Bitfield::Initialise(const unsigned int uNumberOfBits)
     Clear();
 
     m_uArraySizeInBytes = (uNumberOfBits + 7) >> 3;
-    m_pucArray = new(__FILE__, __LINE__, 0) unsigned char[m_uArraySizeInBytes];
+    m_pucArray = new unsigned char[m_uArraySizeInBytes];
     return m_pucArray != 0;
 }
 // match: 0x013C5EA0

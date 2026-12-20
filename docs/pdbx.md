@@ -13,7 +13,7 @@ tests do).
 | `pdbx.exe func <0xVA\|name\|decorated name>` | the function card; several matches are listed |
 | `pdbx.exe module <object\|index\|path substring>` | the module card; several matches are listed |
 | `pdbx.exe type <name\|0xTI>` | a class, struct, union or enum as a C++ declaration with offsets; every complete definition of the name |
-| `pdbx.exe skeleton <object\|path substring>` | a starting `.cpp` for the module, on stdout |
+| `pdbx.exe skeleton <object\|path substring> [--lift]` | a starting `.cpp` for the module, on stdout (`--lift` replaces each body with its lifted draft) |
 | `pdbx.exe header <path\|substring>` | a draft of one header, on stdout; several matches are listed |
 | `pdbx.exe header --list [pattern]` | the project's headers with their counts, most inline functions first |
 | `pdbx.exe find <pattern>` | functions, publics, globals and types whose name matches (at most 300 of each) |
@@ -21,6 +21,7 @@ tests do).
 | `pdbx.exe pick --missing-headers [--top N]` | the headers that most units read and that `src/` lacks |
 | `pdbx.exe xref <0xVA\|name> [--kind call\|jmp\|addr\|data] [--max N]` | every reference to a procedure or a global |
 | `pdbx.exe xref --from <0xVA\|name> [--kind ...] [--max N]` | what a procedure (or a vtable, or any global holding addresses) refers to |
+| `pdbx.exe lift [<0xVA\|name\|object\|path substring>] [--all-trivial] [--stats] [--max N]` | C++ body drafts lifted from VC9 `-Od` machine code (`--all-trivial` filters to empty or <= 32 body-byte functions; `--stats` prints coverage by body-size band) |
 
 The lookups run `extract` first when a table is missing or stale. A pattern is a case-insensitive substring, or a
 glob when it has `*` or `?` (`find "Asura_Volume::*"`). `func` takes an address inside a function, a decorated
@@ -108,6 +109,10 @@ A draft unit for a person or an agent, not source that compiles or matches:
 
 A function written after its line keeps its body's lines in order and drops blank ones (not those of its
 declarations) to bring its closing brace back to its line; what does not fit shifts.
+
+With `--lift`, each hand-written function's body is replaced by its lifted C++ draft (`lift`, below), keeping
+original line alignment, constructor member initializer lists and local declarations (skipping synthetic
+`ucIgnore` blocks of collapsed asserts and locals declared inline at their constructor call).
 
 ### header
 
@@ -241,6 +246,46 @@ procedures and modules they come from and, when the list is cut, the modules wit
 
 `xref --from` prints the other direction: the references a procedure makes (its callees, with `via ilt`, and the
 globals whose address it takes), or the words a data symbol holds (a vtable's slots), by offset.
+
+### lift
+
+Lifts VC9 `-Od -RTC1 -ZI` x86 machine code into C++ body drafts using the vendored Capstone disassembler
+(`tools/core/include/sev2/disasm.h`), the PDB tables (`functions.tsv`, `locals.tsv`, `lines.tsv`, `types.tsv`,
+`members.tsv`, `globals.tsv`, `publics.tsv`, `thunks.tsv`, `vtables.tsv`) and the target PE image (code bytes,
+base relocations, imports, string and floating-point literals).
+
+```
+pdbx.exe lift <0xVA|name|object|path substring> [--all-trivial] [--stats] [--max N]
+pdbx.exe lift --stats
+pdbx.exe lift --all-trivial [--max N]
+```
+
+Target resolution accepts an address (`0x<VA>`), a module (`.obj`, source path, module index or path substring),
+or a function name (decorated, exact, `::last` component, substring or glob). `--all-trivial` filters to
+hand-written functions whose body between `dbg_start` and `dbg_end` is at most 32 bytes; `--max N` caps printed
+functions (0 prints all); `--stats` prints full-lift and instruction coverage broken down by body-size band over
+the selected module or all hand-written functions.
+
+What it lifts:
+
+- **Prologue and epilogue:** skips `[0, dbg_start)` and `[dbg_end, end)`, trailing `_RTC_CheckStackVars` /
+  `__security_check_cookie` / SEH unwind / constructor `mov eax, [ebp-this]` idioms, and indirect-call
+  `mov esi, esp` / `cmp esi, esp` / `_RTC_CheckEsp` checks.
+- **Data, types and members:** resolves parameters and locals by `[ebp±n]` and `[ebx±n]` (16-byte SSE-aligned
+  frames) and `S_BLOCK32` scope, selects the exact complete class definition for multi-definition classes via the
+  method's `mfunction` type index, follows pointer and member chains (including bitfields, arrays and base
+  classes), formats enum constants, `bool` literals, `NULL`, character escapes, unsigned suffixes for overloaded
+  calls, and narrowing `static_cast<T>(...)` for `-W4 -WX`.
+- **Trivial and compound idioms:** empty bodies, `return` (scalars, floats, enums, members, globals, and `sret`
+  return-by-value UDTs), member/local/global assignments, POD struct copies (`m_xBox = xBox`), constructors (vptr
+  stores skipped, base/member initializer lists), destructors (vptr stores and base/member dtor calls skipped),
+  direct calls through the ILT, IAT imports, virtual calls via vtables, operator sugar (`>>`, `<<`, `=`, `[]`,
+  ...), arithmetic/bitwise/SSE2/x87 float ops, carry-flag `sbb` boolean idioms, `if`/`else`, `for`/`while` loops,
+  short-circuit `&&` and ternary/boolean temp materialisation, and `Asura_AssertFired` macro blocks (collapsed to
+  `ASURA_ASSERT(cond)` / `ASURA_ASSERT(cond, "desc")`).
+- **Honesty:** instructions that cannot be cleanly lifted are never guessed — they are printed as
+  `// unrec +0xOFFSET: <insn>` comments on their source line and counted in `partial lift`. Only `match.exe`
+  verifies whether a draft matches.
 
 ## Performance
 

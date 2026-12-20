@@ -20,6 +20,12 @@
 /* ---- context: the target, its tables, the configuration ------------------------------------------------------- */
 
 typedef struct {
+    u32 func_va;
+    u32 va;
+    char *name;
+} LocalStatic;
+
+typedef struct {
     const char *root; /* repository root */
     char *src_dir;    /* root\src */
     char *build_dir;  /* root\build */
@@ -37,6 +43,10 @@ typedef struct {
     StrMap ldata_modules; /* name of an internal-linkage global -> the number of modules that have one */
     U32Map ilt_first;     /* procedure va -> the first incremental-link thunk that jumps to it */
     U32Map ilt_count;     /* procedure va -> how many thunks jump to it */
+    bool local_statics_loaded; /* lazy-loaded ldata records from locals.tsv, in PDB declaration order */
+    LocalStatic *local_statics;
+    size_t nlocal_statics;
+    U32Map local_statics_first; /* func_va -> first index into local_statics */
     Disasm *dis;
     bool keep;    /* --keep: leave the scratch folders */
     bool verbose; /* --verbose: compile output even on success */
@@ -46,6 +56,8 @@ typedef struct {
 /* Loads config, path rewrites and, when asked, the target and the PDB tables. Errors leave err_msg set. */
 bool ctx_open(Ctx *c, bool need_target);
 void ctx_close(Ctx *c);
+/* Lazy-loads named ldata rows from locals.tsv (in PDB declaration order) once per context. */
+void ctx_load_local_statics(Ctx *c);
 
 /* ---- names ----------------------------------------------------------------------------------------------------- */
 
@@ -209,6 +221,8 @@ typedef struct {
     size_t nrelocs;
     bool claimed;       /* an annotation claims it (match without stop/pending) */
     bool claim_failed;
+    bool instance;      /* another MATCH instance of an annotated template definition (not counted) */
+    u32 instance_of;    /* VA named by that template's // match: annotation */
     u32 hash_ours, hash_theirs; /* source path hashes of our compile and of the kept copy's module */
 } FuncResult;
 
@@ -325,6 +339,9 @@ typedef struct {
     char *def_name;  /* the name the next definition or declaration gives ("" when none was found) */
     char *alt_name;  /* ANNOT_ADDR: the name read as a variable's (def_name reads it as a function's), or NULL */
     u32 def_line;
+    u32 nparams;     /* parameter count parsed from the definition's parameter list */
+    bool has_nparams;
+    bool is_template; /* preceded by template<...> or carrying template arguments */
 } Annot;
 
 typedef VEC(Annot) AnnotList;
@@ -365,6 +382,8 @@ char *name_target(Ctx *c, u32 va);
 bool view_disasm(Ctx *c, u32 va, u32 size);
 /* --diff: ours against the target's, side by side. */
 bool view_diff(Ctx *c, const Coff *obj, const FuncResult *f);
+/* --diff-all: the --diff view of every function of r that is not MATCH; *shown gets the count printed. */
+bool view_diff_all(Ctx *c, const Coff *obj, const UnitResult *r, u32 *shown);
 /* Instruction-level similarity in percent of two code ranges (relocated fields masked by the given masks). */
 double code_similarity(Ctx *c, const u8 *a, const u8 *amask, u32 alen, const u8 *b, const u8 *bmask, u32 blen,
                        u32 va);

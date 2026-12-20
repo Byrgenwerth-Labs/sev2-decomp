@@ -118,13 +118,14 @@ Every tool is a C program (tooling is written in C, not Python) built with `cmak
 | `func`: function card (module, signature, frame, locals, line table) | `pdbx.exe func <0xVA\|name>` |
 | `module`: module card (source, command line, functions in address and line order, globals, the files the object read) | `pdbx.exe module <object\|index\|path>` |
 | `class`: a class or enum as a C++ declaration with offsets | `pdbx.exe type <name\|0xTI>` |
-| `skeleton`: a starting unit (functions in line order, `// match:` lines, signatures, parameter and local names) | `pdbx.exe skeleton <object>` |
+| `skeleton`: a starting unit (functions in line order, `// match:` lines, signatures, parameter and local names; `--lift` fills bodies with lifted drafts) | `pdbx.exe skeleton <object> [--lift]` |
+| `lift`: C++ body drafts lifted from VC9 `-Od` machine code (`--all-trivial`, `--stats`) | `pdbx.exe lift [<0xVA\|name\|object\|path>] [--all-trivial] [--stats]` |
 | `header`: a starting header (its classes with the PDB's layout, its inline functions on their lines with `// match:` lines) | `pdbx.exe header <path>` (`--list`: the headers by inline functions) |
 | `pick`: the modules to reconstruct next (small, their headers written), lanes for parallel workers, the headers to write first | `pdbx.exe pick [--top N] [--lanes K] [--busy <running lanes>]`, `pdbx.exe pick --missing-headers` |
 | `xref`: who calls or refers to a procedure or global, or what one refers to | `pdbx.exe xref <0xVA\|name>`, `pdbx.exe xref --from <0xVA\|name>` |
 | `rules`: the code rules checked mechanically ([docs/rules.md](docs/rules.md)) | `rules.exe [<path>...]` (`--warnings`: the style tier too) |
 | `match <unit>`: the inner loop | `match.exe src/<path>.cpp` (`--summary`: the functions not `MATCH`, and the totals) |
-| `diff <function>`: ours against the target's, side by side, referents named | `match.exe src/<path>.cpp --diff <name>` (a short name will do: `ReadFromChunkStream`) |
+| `diff <function>`: ours against the target's, side by side, referents named | `match.exe src/<path>.cpp --diff <name>` (a short name will do: `ReadFromChunkStream`; `--diff-all` for every non-`MATCH` function) |
 | `build`: every unit | `match.exe --all` (in parallel, `--jobs N`; unchanged objects are reused, `--rebuild` compiles all) |
 | the unit's command line as compiled here | `match.exe src/<path>.cpp --cmd` |
 | `disasm`: the target's code, referents named | `match.exe --disasm 0x<va> [--size N]` |
