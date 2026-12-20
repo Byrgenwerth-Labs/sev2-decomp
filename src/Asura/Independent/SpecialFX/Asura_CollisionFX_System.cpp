@@ -860,3 +860,452 @@ bool Asura_CollisionFX_System::ShouldSendCreateClientDecalMessages()
 {
     return s_bEnableCreateClientDecalMessages && Asura_Network::IsExternalNetworkActive() && Asura_Network::IsServer();
 }
+
+
+
+// match: 0x011D6860
+void Asura_CollisionFX_System::SendClientUpdateMessage()
+{
+    if (!s_pxCFXSystem) {
+
+        return;
+    }
+
+
+    if (!ShouldSendMessageToClients()) { return; }
+
+
+    const int iNumEntries = s_xCollisionList.GetNumEntries();
+    if (iNumEntries <= 0) {
+
+        return;
+    }
+
+    Asura_BitPacker &xBitPacker = s_pxCFXSystem->GetUpdateMessageBitPacker();
+    xBitPacker.Reset();
+
+    bool bEntriesAdded = false;
+    s_pxCFXSystem->FillAndPackUpdateMessage(xBitPacker, bEntriesAdded);
+
+    unsigned int uDataSize = 0;
+    const void *pCompressedData = NULL;
+
+    if (bEntriesAdded) {
+
+        pCompressedData = xBitPacker.GetResult(uDataSize);
+    }
+
+
+
+    Asura_Message *pxMessage = Asura_Network::CreateMessage(204, uDataSize, 0, NULL);
+    if (pxMessage) {
+
+        pxMessage->SetFromGuid(0);
+        pxMessage->SetToGuid(9);
+
+        if (uDataSize > 0) {
+
+            void *pData = pxMessage->GetData();
+            if (pData) {
+
+                Asura_Mem::Copy(pData, pCompressedData, uDataSize);
+            }
+        }
+
+        Asura_Network::Send(pxMessage, true, true);
+    }
+
+}
+
+// match: 0x011D6A60
+void Asura_CollisionFX_System::FillAndPackUpdateMessage(Asura_BitPacker &xBitPacker, bool &bEntriesAdded)
+{
+
+    Asura_Message_CFX_ClientUpdate xTemp;
+
+    for (Asura_CollisionFX_List::Iterator xIt = s_xCollisionList.GetIterator();
+         !xIt.Done() && xTemp.m_uNumEntries < 32;
+         xIt.Next()) {
+
+        const Asura_CollisionFX_Entry *const pxEntry = xIt.GetCurrent();
+        if (!pxEntry) { continue; }
+
+        Asura_CFX_Effect *const pxEffect = pxEntry->m_pxEffect;
+        if (!pxEffect) { continue; }
+
+        if (!pxEffect->GetStartedState()) {
+
+            continue;
+        }
+
+        if (pxEffect->GetLocalEffect()) {
+
+            continue;
+        }
+
+        Asura_Message_CFX_ClientUpdate_Entry &xData = xTemp.m_axEntry[xTemp.m_uNumEntries];
+
+        xData.m_uGuid1 = pxEntry->GetGuid1();
+        xData.m_uGuid2 = pxEntry->GetGuid2();
+        xData.m_iType = pxEntry->GetType();
+        xData.m_uStateFlags = pxEffect->GetStateFlags();
+        xData.m_xPosition = pxEffect->GetLastPosition();
+
+        const Asura_CFX_PFX_Handle *const pxPFXHandle = pxEffect->GetPFXHandle();
+        const Asura_CFX_SE_Handle *const pxSEHandle = pxEffect->GetSEHandle();
+
+        if (pxSEHandle) {
+
+            xData.m_uSEHash = pxSEHandle->m_uSEHash;
+            xData.m_fVolumeScale = pxSEHandle->GetVolumeScale();
+        }
+
+        if (pxPFXHandle) {
+
+            xData.m_uPFXHash = pxPFXHandle->m_uPFXHash;
+            xData.m_uPFXFlags = pxPFXHandle->m_uPFXFlags;
+            xData.m_xNormal = pxPFXHandle->GetLastNormal();
+        }
+
+        pxEffect->ClearCreatedUpdatedFlags();
+
+        ++xTemp.m_uNumEntries;
+    }
+
+    if (xTemp.m_uNumEntries > 0) {
+
+
+        xTemp.Pack(xBitPacker);
+        bEntriesAdded = true;
+    }
+}
+
+
+
+
+// match: 0x011D70E0
+void Asura_CollisionFX_System::HandleClientUpdateMessage(const Asura_Message *pxMessage)
+{
+    if (!s_pxCFXSystem) {
+
+        return;
+    }
+
+
+    if (Asura_Network::IsServer()) {
+
+        ASURA_ASSERT(0, "Server shouldn't be receiving CFX update messages");
+        return;
+    }
+
+    if (!pxMessage) { return; }
+
+    if (pxMessage->GetMsgID() != 204) {
+
+        ASURA_ASSERT(0, "Wrong message ID");
+        return;
+    }
+
+    const float fSentTime = pxMessage->GetSentTime();
+    const float fDiffServerTime = fSentTime - Asura_Timers::GetServerAbsoluteTime();
+    if (fDiffServerTime < -1.0f) {
+
+
+        return;
+    }
+
+    const bool bOldMessage = fSentTime < s_fLastClientUpdateTimestamp;
+    if (!bOldMessage) {
+
+        s_fLastClientUpdateTimestamp = fSentTime;
+    }
+
+    if (pxMessage->GetData()) {
+
+
+        s_pxCFXSystem->UnpackHandleClientUpdateMessage(pxMessage, bOldMessage);
+    }
+
+
+    if (!bOldMessage) {
+
+
+
+        for (Asura_CollisionFX_List::Iterator xIt = s_xCollisionList.GetIterator(); !xIt.Done(); xIt.Next()) {
+
+            Asura_CollisionFX_Entry *pxEntry = xIt.GetCurrent();
+            if (pxEntry->GetLastCollisionTime() != Asura_Timers::GetLocalScaledTime()) {
+
+
+                Asura_CFX_Effect *pxEffect = pxEntry->m_pxEffect;
+                if (pxEffect) {
+
+
+                    pxEffect->StopClient();
+                }
+            }
+        }
+    }
+
+}
+
+// match: 0x011D7410
+void Asura_CollisionFX_System::UnpackHandleClientUpdateMessage(const Asura_Message *pxMessage, const bool bOldMessage)
+{
+
+    Asura_Message_CFX_ClientUpdate xTemp;
+    Asura_BitUnpacker xUnpacker(pxMessage->GetData(), pxMessage->GetDataSize());
+    xTemp.Unpack(xUnpacker);
+
+
+
+    if (xUnpacker.GetNextBitToRead() != pxMessage->GetDataSize() * 8 &&
+        xUnpacker.GetNextBitToRead() / 8 + 1 != pxMessage->GetDataSize()) {
+
+        ASURA_ASSERT(false, "Asura_CollisionFX_System::UnpackHandleClientUpdateMessage() - Didn't read all of the bitpacked message data");
+    }
+
+
+    for (unsigned int u = 0; u < xTemp.m_uNumEntries; ++u) {
+
+        const Asura_Message_CFX_ClientUpdate_Entry &xDataEntry = xTemp.m_axEntry[u];
+        HandleClientUpdateMessageData(xDataEntry, bOldMessage);
+    }
+}
+
+
+
+// match: 0x011D7620
+void Asura_CollisionFX_System::HandleClientUpdateMessageData(const Asura_Message_CFX_ClientUpdate_Entry &xData, bool bOldMessage)
+{
+    Asura_CollisionFX_Entry xTestEntry(xData.m_uGuid1, xData.m_uGuid2, xData.m_iType);
+    Asura_CollisionFX_Entry *pxEntry = s_xCollisionList.FindObject(xTestEntry);
+
+    if (!pxEntry || (pxEntry && pxEntry->m_pxEffect && pxEntry->m_pxEffect->IsOneShot())) {
+
+        if (xData.GetCreatedSE() || xData.GetCreatedPFX()) {
+
+
+            pxEntry = AddEntry(xTestEntry);
+            if (pxEntry) {
+
+                Asura_CFX_Effect_PFX_Sound_Event *pxClientEffect = CreateRemoteClientEffect(xData);
+                if (pxClientEffect) {
+
+                    pxClientEffect->SetPFXFlag(xData.m_uPFXFlags);
+                    pxClientEffect->StartClient(xData.m_xPosition, xData.m_xNormal);
+
+                    pxEntry->SetEffect(pxClientEffect);
+                    pxEntry->UpdateDestroyTime(pxClientEffect->GetDestroyDelay());
+                }
+                else {
+
+                    pxEntry->UpdateDestroyTime(1.0f);
+                }
+            }
+        }
+        return;
+    }
+    if (pxEntry) {
+
+
+        if (!bOldMessage) {
+
+            Asura_CFX_Effect *pxEffect = pxEntry->m_pxEffect;
+            if (pxEffect) {
+
+                if (xData.GetCreatedSE() || xData.GetCreatedPFX()) {
+
+                    UpdateExistingEntrySEHandle(xData, *pxEffect);
+                    UpdateExistingEntryPFXHandle(xData, *pxEffect);
+
+                    pxEffect->StopClient();
+                    pxEffect->StartClient(xData.m_xPosition, xData.m_xNormal);
+                }
+                else {
+
+
+                    const Asura_Vector_3 *pxPosition = xData.GetUpdatedPosition() ? &xData.m_xPosition : NULL;
+                    const Asura_Vector_3 *pxNormal = xData.GetUpdatedNormal() ? &xData.m_xNormal : NULL;
+                    const float *pfVolumeScale = xData.GetUpdatedVolume() ? &xData.m_fVolumeScale : NULL;
+
+                    pxEffect->UpdateClient(pxPosition, pxNormal, pfVolumeScale);
+                }
+
+                pxEntry->UpdateDestroyTime(pxEffect->GetDestroyDelay());
+            }
+            else {
+
+                pxEntry->UpdateDestroyTime(1.0f);
+            }
+        }
+        else {
+
+            pxEntry->UpdateDestroyTime(1.0f);
+        }
+    }
+}
+
+
+
+
+// match: 0x011D7C70
+void Asura_CollisionFX_System::UpdateExistingEntrySEHandle(const Asura_Message_CFX_ClientUpdate_Entry &xData, Asura_CFX_Effect &xEffect)
+{
+
+    Asura_CFX_SE_Handle *pxSEHandle = xEffect.GetSEHandle();
+    if (xData.GetCreatedSE() && pxSEHandle) {
+
+        pxSEHandle->m_uSEHash = xData.m_uSEHash;
+        pxSEHandle->SetVolumeScale(xEffect, xData.m_fVolumeScale, false);
+    }
+}
+
+
+
+
+// match: 0x011D7D20
+void Asura_CollisionFX_System::UpdateExistingEntryPFXHandle(const Asura_Message_CFX_ClientUpdate_Entry &xData, Asura_CFX_Effect &xEffect)
+{
+
+    Asura_CFX_PFX_Handle *pxPFXHandle = xEffect.GetPFXHandle();
+    if (xData.GetCreatedPFX() && pxPFXHandle) {
+
+        pxPFXHandle->m_uPFXHash = xData.m_uPFXHash;
+        pxPFXHandle->m_uPFXFlags = xData.m_uPFXFlags;
+    }
+}
+
+
+
+
+// match: 0x011D7DC0
+Asura_CFX_Effect_PFX_Sound_Event *Asura_CollisionFX_System::CreateRemoteClientEffect(const Asura_Message_CFX_ClientUpdate_Entry &xData)
+{
+    return new Asura_CFX_Effect_PFX_Sound_Event(
+        xData.m_uPFXHash, xData.m_uSEHash, 3, xData.m_fVolumeScale);
+}
+
+
+
+
+
+
+
+
+// match: 0x011D7E90
+void Asura_CollisionFX_System::SendClientCreateDecalMessage(const Asura_CFX_Decal_Handle &xHandle, const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xNormal, const Asura_Vector_3 *pxTopDirection)
+{
+
+    if (!ShouldSendCreateClientDecalMessages()) { return; }
+
+
+    Asura_Message_CFX_ClientCreateDecal xTemp(xHandle, xPosition, xNormal, pxTopDirection);
+
+
+    const unsigned int uBufferSize = sizeof(xTemp);
+    unsigned int uDataSize = 0;
+    Asura_BitPacker xBitPacker(uBufferSize);
+    xTemp.Pack(xBitPacker);
+    const void *pCompressedData = xBitPacker.GetResult(uDataSize);
+
+    Asura_Message *pxMessage = Asura_Network::CreateMessage(205, uDataSize, 0, NULL);
+    if (pxMessage) {
+
+        pxMessage->SetFromGuid(0);
+        pxMessage->SetToGuid(9);
+
+        if (uDataSize > 0) {
+
+            void *pData = pxMessage->GetData();
+            if (pData) {
+
+                Asura_Mem::Copy(pData, pCompressedData, uDataSize);
+            }
+        }
+
+        Asura_Network::Send(pxMessage, true, true);
+    }
+
+}
+
+
+
+
+// match: 0x011D8070
+void Asura_CollisionFX_System::HandleClientCreateDecalMessage(const Asura_Message *pxMessage)
+{
+
+    if (Asura_Network::IsServer()) {
+
+        ASURA_ASSERT(0, "Server shouldn't be receiving CFX create decal messages");
+        return;
+    }
+
+    if (!pxMessage) { return; }
+
+    if (pxMessage->GetMsgID() != 205) {
+
+        ASURA_ASSERT(0, "Wrong message ID");
+        return;
+    }
+
+    if (pxMessage->GetData()) {
+
+
+        Asura_Message_CFX_ClientCreateDecal xTemp;
+        Asura_BitUnpacker xUnpacker(pxMessage->GetData(), pxMessage->GetDataSize());
+        xTemp.Unpack(xUnpacker);
+
+
+        ASURA_ASSERT(xUnpacker.GetNumBitsRemaining() < 8, "Didn't read all of the bitpacked message data");
+        ASURA_ASSERT(xUnpacker.Unpack(xUnpacker.GetNumBitsRemaining()) == 0, "Didn't read all of the bitpacked message data");
+
+
+        Asura_Vector_3 xPosition;
+        Asura_Vector_3 xNormal;
+        Asura_Vector_3 xTopDirection;
+        const Asura_CFX_Decal_Handle &xHandle = xTemp.GetHandle();
+        xTemp.GetPosition(xPosition);
+        xTemp.GetNormal(xNormal);
+
+        if (xTemp.GetTopDirection(xTopDirection)) {
+
+            Asura_Decal_CreationParams xParams(xPosition, xNormal, xTopDirection, xHandle.GetProperties());
+
+            Asura_Decal_Manager::AddDecal(xParams);
+        }
+        else {
+
+            Asura_Decal_CreationParams xParams(xPosition, xNormal, xHandle.GetProperties());
+
+            Asura_Decal_Manager::AddDecal(xParams);
+        }
+    }
+
+
+}
+
+
+
+
+
+// match: 0x011D85A0
+void Asura_Message_CFX_ClientUpdate::Pack(Asura_BitPacker &xPacker) const
+{
+    ASURA_ASSERT(m_uNumEntries>0, "Error: number of entries is zero");
+    xPacker.Pack(m_uNumEntries - 1, 5);
+    for (unsigned int u = 0; u < m_uNumEntries; ++u) {
+
+        m_axEntry[u].Pack(xPacker);
+    }
+}
+// match: 0x011D86A0
+void Asura_Message_CFX_ClientUpdate::Unpack(Asura_BitUnpacker &xUnpacker)
+{
+    m_uNumEntries = xUnpacker.Unpack(5) + 1;
+    for (unsigned int u = 0; u < m_uNumEntries; ++u) {
+
+        m_axEntry[u].Unpack(xUnpacker);
+    }
+}
