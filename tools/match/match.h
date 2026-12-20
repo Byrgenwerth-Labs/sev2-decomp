@@ -365,6 +365,8 @@ char *name_target(Ctx *c, u32 va);
 bool view_disasm(Ctx *c, u32 va, u32 size);
 /* --diff: ours against the target's, side by side. */
 bool view_diff(Ctx *c, const Coff *obj, const FuncResult *f);
+/* --diff-all: the --diff view of every function of r that is not MATCH; *shown gets the count printed. */
+bool view_diff_all(Ctx *c, const Coff *obj, const UnitResult *r, u32 *shown);
 /* Instruction-level similarity in percent of two code ranges (relocated fields masked by the given masks). */
 double code_similarity(Ctx *c, const u8 *a, const u8 *amask, u32 alen, const u8 *b, const u8 *bmask, u32 blen,
                        u32 va);

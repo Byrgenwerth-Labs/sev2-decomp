@@ -124,7 +124,7 @@ Every tool is a C program (tooling is written in C, not Python) built with `cmak
 | `xref`: who calls or refers to a procedure or global, or what one refers to | `pdbx.exe xref <0xVA\|name>`, `pdbx.exe xref --from <0xVA\|name>` |
 | `rules`: the code rules checked mechanically ([docs/rules.md](docs/rules.md)) | `rules.exe [<path>...]` (`--warnings`: the style tier too) |
 | `match <unit>`: the inner loop | `match.exe src/<path>.cpp` (`--summary`: the functions not `MATCH`, and the totals) |
-| `diff <function>`: ours against the target's, side by side, referents named | `match.exe src/<path>.cpp --diff <name>` (a short name will do: `ReadFromChunkStream`) |
+| `diff <function>`: ours against the target's, side by side, referents named | `match.exe src/<path>.cpp --diff <name>` (a short name will do: `ReadFromChunkStream`; `--diff-all` for every non-`MATCH` function) |
 | `build`: every unit | `match.exe --all` (in parallel, `--jobs N`; unchanged objects are reused, `--rebuild` compiles all) |
 | the unit's command line as compiled here | `match.exe src/<path>.cpp --cmd` |
 | `disasm`: the target's code, referents named | `match.exe --disasm 0x<va> [--size N]` |

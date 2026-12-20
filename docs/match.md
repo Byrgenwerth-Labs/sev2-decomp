@@ -11,6 +11,7 @@ the core helpers `cmdline.h`, `pathmap.h`, `pdbtab.h` and `pool.h`.
 ```
 match.exe src/<path>.cpp [--summary] [--keep] [--verbose]   compile and compare one unit
 match.exe src/<path>.cpp --diff <name|0xVA>                  ours against the target's, side by side
+match.exe src/<path>.cpp --diff-all                          the --diff view of every function that is not MATCH
 match.exe src/<path>.cpp --cmd                               the command lines and the environment, no compile
 match.exe --all [--summary] [--jobs N]                       every unit under src/: one line per unit, then totals
 match.exe --gate [--report <report.json>] [--jobs N]         every unit, then the byte gate (and the progress report)
@@ -295,6 +296,10 @@ target's through the ILT), relocated fields their referent, rel32 branches insid
 line is marked `*` when it differs and `?` when only a referent of ours is wrong or unresolved. The data after the
 code (RTC descriptors, jump tables: from the lowest address in the function that the function's own fields point
 at) is shown as rows of bytes. Then every relocation that is not right, with its reason.
+
+`--diff-all` compiles the unit once and prints the `--diff` view of every function of the unit whose status is not
+`MATCH` (separated by a blank line; an `EXTRA` function has no PDB target and prints a single line instead; when
+every function matches, it says so).
 
 `--disasm 0x<va>` prints the target's code of the procedure that starts there (or `--size N` bytes), with the
 same naming: functions, publics, globals, imports (`[KERNEL32.dll!Sleep]`), strings (`"..."`), `name+0x10`.

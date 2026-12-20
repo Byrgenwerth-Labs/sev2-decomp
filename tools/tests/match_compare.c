@@ -485,6 +485,22 @@ static int run_tests(int argc, char **argv) {
     umap_free(&c.ilt_first);
     umap_free(&c.ilt_count);
 
+    /* view_diff_all: skips MATCH, prints non-MATCH (DIFF and EXTRA) */
+    {
+        UnitResult r;
+        compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+        u32 shown = 99;
+        REQUIRE(view_diff_all(&c, &obj, &r, &shown));
+        CHECK_U64(shown, 0);
+        unit_result_free(&r);
+        img[0x200 + 0x15] = 0xC2;
+        compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+        REQUIRE(view_diff_all(&c, &obj, &r, &shown));
+        CHECK_U64(shown, 1);
+        unit_result_free(&r);
+        img[0x200 + 0x15] = 0xC3;
+    }
+
     test_find();
     if (test_data_annotations(dir)) return 1;
 
