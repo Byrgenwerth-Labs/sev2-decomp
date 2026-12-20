@@ -356,5 +356,6 @@ public:
 };
 
 const float LargeFloat = 1.0e30f;
+const float Pi = 3.14159265358979323846f;
 
 
