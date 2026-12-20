@@ -157,13 +157,12 @@ void Asura_GUIMenu_System::Platform_BeginTextInput(const wchar_t *wszMessage, wc
     ASURA_ASSERT(true, "GUIMenu text input has not been implemented on PC-CLI");
 }
 // match: 0x013E7970
-void Asura_GUIMenu_System::Platform_UpdateTextInput()
-{
+void Asura_GUIMenu_System::Platform_UpdateTextInput() {
 }
 // match: 0x013E79A0
-void Asura_GUIMenu_System::Platform_RenderTextInput()
-{
+void Asura_GUIMenu_System::Platform_RenderTextInput() {
 }
+
 // match: 0x013E79D0
 bool Asura_GUIMenu_System::Platform_IsTextInputFinished()
 {
@@ -175,9 +174,9 @@ bool Asura_GUIMenu_System::Platform_IsTextInputCancelled()
     return true;
 }
 // match: 0x013E7A30
-void Asura_GUIMenu_System::Platform_EndTextInput()
-{
+void Asura_GUIMenu_System::Platform_EndTextInput() {
 }
+
 // match: 0x013E7A60
 bool Asura_GUIMenu_System::Platform_ProcessMenuBackControls(unsigned int uButtonsPressed, unsigned int uButtonsTrapped)
 {
