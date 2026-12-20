@@ -24,7 +24,8 @@ public:
     bool IsObjectObjectCollision() const;
     bool IsEnvironmentCollision() const;
     unsigned int GetObject1EntityGuid() const;
-    unsigned int GetObject2EntityGuid() const;
+    // match: 0x011D5B20
+    unsigned int GetObject2EntityGuid() const { return m_uEntity2Guid; }
     int GetObject1PhysicsHandle() const;
     int GetObject2PhysicsHandle() const;
     // match: 0x010EBF40

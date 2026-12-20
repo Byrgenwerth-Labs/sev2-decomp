@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Asura_Mempool.h"
 #include "Collections/Deprecated/Asura_HashTable.h"
 
 class Asura_BitPacker;
@@ -13,26 +14,117 @@ class Asura_Physics_CollisionFX_Report;
 class Asura_ResizingMempool;
 class Asura_Vector_3;
 
-// pdbx: 0x10BAA, 32 bytes
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Asura_CollisionFX_Entry {
+    friend class Asura_CollisionFX_System;
 public:
     Asura_CollisionFX_Entry(unsigned int uGuid1, unsigned int uGuid2, int iType);
     Asura_CollisionFX_Entry(const Asura_CollisionFX_Entry &xOther);
     Asura_CollisionFX_Entry &operator=(const Asura_CollisionFX_Entry &xRight);
     bool IsObjectObjectCollision() const;
     bool IsEnvironmentCollision() const;
-    bool IsPhysicsCollision() const;
-    bool operator==(const Asura_CollisionFX_Entry &xRight) const;
-    unsigned int GetHashID() const;
+
+    // match: 0x011D4530
+    bool IsPhysicsCollision() const
+    {
+        return m_iType == 0 || m_iType == 1;
+    }
+
+    // match: 0x011DADC0
+    bool operator==(const Asura_CollisionFX_Entry &xRight) const
+    {
+        return m_uGuid1 == xRight.m_uGuid1 &&
+               m_uGuid2 == xRight.m_uGuid2 &&
+               m_iType == xRight.m_iType;
+    }
+
+    // match: 0x011DAAE0
+    unsigned int GetHashID() const { return m_uGuid1 + m_uGuid2 * 4; }
+
     unsigned int GetGuid1() const;
-    unsigned int GetGuid2() const;
-    int GetType() const;
+    // match: 0x011D7060
+    unsigned int GetGuid2() const { return m_uGuid2; }
+    // match: 0x011D70A0
+    int GetType() const { return m_iType; }
     float GetStartTime() const;
-    float GetLastCollisionTime() const;
+    // match: 0x011D73D0
+    float GetLastCollisionTime() const { return m_fLastCollisionTime; }
     float GetSlideStartTime() const;
     float GetDestroyTime() const;
     const Asura_CFX_Effect *GetEffect() const;
-    Asura_CFX_Effect *GetEffect();
+    // match: 0x011D5580
+    Asura_CFX_Effect *GetEffect() { return m_pxEffect; }
     void SetEffect(Asura_CFX_Effect *pxEffect);
     void UpdateDestroyTime(float fDelay);
 private:
@@ -46,16 +138,137 @@ private:
     /* 0x001C */ Asura_CFX_Effect *m_pxEffect;
 };
 
-// pdbx: 0x10C69, 16 bytes
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Asura_CollisionFX_List : public Asura_HashTable<Asura_CollisionFX_Entry> {
 public:
     typedef Asura_HashTable_It<Asura_CollisionFX_Entry> Iterator;
     Asura_CollisionFX_List();
-    Asura_HashTable_It<Asura_CollisionFX_Entry> GetIterator();
+    // match: 0x011D4D30
+    Iterator GetIterator() { return Iterator(this); }
 };
 
-// pdbx: 0x23777, 4 bytes, vtable 0x019FF394
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x019FF394
 class Asura_CollisionFX_System {
+    friend class Asura_CollisionFX_List;
+    friend class Asura_CollisionFX_Entry;
 public:
     static void Initialise();
     static void Reset();
@@ -98,13 +311,35 @@ protected:
     static Asura_CollisionFX_System *Project_CreateCFXSystem();
     static Asura_CollisionFX_Entry *AddEntry(const Asura_CollisionFX_Entry &xEntryToAdd);
     static void StopEffect(Asura_CollisionFX_Entry *pxEntry, bool bImmediate);
-    static void *AllocateFromListNodeMempool();
-    static void DeallocateToListNodeMempool(void *pMemory);
+
+    // match: 0x011D4940
+    static void *AllocateFromListNodeMempool() { return s_xListNodeMempool.Allocate(); }
+    // match: 0x011D4990
+    static void DeallocateToListNodeMempool(void *pMemory) { s_xListNodeMempool.Deallocate(pMemory); }
     static void DeleteEffect(Asura_CFX_Effect *&pxEffect);
     static void DeleteEntry(Asura_CollisionFX_Entry *pxEntry, bool bImmediate);
     static void RegisterCollision_Sliding(const Asura_CollisionFX_Entry &xTestEntry, Asura_CollisionFX_Entry *pxEntry, const Asura_Physics_CollisionFX_Report &xCollInfo, int iTypeID);
     static void UpdateCollision_Sliding(Asura_CollisionFX_Entry *pxEntry);
-    static void UpdateDestroyedTime(float fTime);
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x011D47B0
+    static void UpdateDestroyedTime(float fTime)
+    {
+        if (fTime < s_fNextDestroyTime) {
+
+            s_fNextDestroyTime = fTime;
+        }
+    }
     static void UpdateProcessCollisionReports();
     static void UpdateDestroyOldEntries();
     static Asura_CollisionFX_List s_xCollisionList;

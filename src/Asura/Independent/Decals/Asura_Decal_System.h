@@ -97,3 +97,67 @@ public:
 private:
     static Asura_Decal_Handler *s_pxHandler;
 };
+
+class Asura_BitPacker;
+class Asura_BitUnpacker;
+
+class Asura_Decal_Properties_Base {
+public:
+    void SetScale(const float);
+    void SetRotation(const float);
+    void SetMatchingMaterialID(const unsigned int);
+    float GetScale() const;
+    float GetRotation() const;
+    unsigned int GetMatchingMaterialID() const;
+protected:
+    Asura_Decal_Properties_Base(const Asura_Decal_Properties_Base &);
+    Asura_Decal_Properties_Base(const float, const float, const unsigned int);
+    Asura_Decal_Properties_Base();
+    Asura_Decal_Properties_Base &operator=(const Asura_Decal_Properties_Base &);
+    void Pack(Asura_BitPacker &) const;
+    void Unpack(Asura_BitUnpacker &);
+    float m_fScale;
+    float m_fRotation;
+    unsigned int m_uMatchingMaterialID;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class Asura_DecalSet_Properties : public Asura_Decal_Properties_Base {
+    // base Asura_Decal_Properties_Base at 0
+public:
+    Asura_DecalSet_Properties(const Asura_DecalSet_Properties &);
+    Asura_DecalSet_Properties(const unsigned int, const int, const float, const float, const unsigned int);
+    Asura_DecalSet_Properties();
+    Asura_DecalSet_Properties &operator=(const Asura_DecalSet_Properties &);
+    void Pack(Asura_BitPacker &) const;
+    void Unpack(Asura_BitUnpacker &);
+    void SetDecalSetHash(const unsigned int);
+    void SetDecalIndex(const int);
+    unsigned int GetDecalSetHash() const;
+    int GetDecalIndex() const;
+    typedef Asura_Decal_Properties_Base PARENT; // 0x10AA5
+private:
+    /* 0x000C */ unsigned int m_uDecalSetHash;
+    /* 0x0010 */ int m_iDecalIndex;
+};
