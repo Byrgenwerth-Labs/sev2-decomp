@@ -141,7 +141,7 @@ public:
 
 // match: 0x00B49620
 template <typename T>
-void Asura_Spline<T>::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+inline void Asura_Spline<T>::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion;
     xStream >> uVersion;
@@ -194,7 +194,7 @@ void Asura_Spline<T>::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 
 }
 // match: 0x00B499D0
-template <typename T> void Asura_Spline<T>::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
+template <typename T> inline void Asura_Spline<T>::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << CHUNK_VERSION;
     xStream << m_uNumberOfPoints;

@@ -408,12 +408,18 @@ public:
     void DeleteCurrent();
     void Next()
     {
-        if (m_pxCurrentNode == NULL)
+        if (m_pxCurrentNode != NULL)
         {
-            m_pxCurrentNode = m_pxList->Front();
+            goto ReEnterLoop;
         }
         else
         {
+            m_pxCurrentNode = m_pxList->Front();
+        }
+        while (m_pxCurrentNode != NULL)
+        {
+            return;
+        ReEnterLoop:
             m_pxCurrentNode = m_pxCurrentNode->Next();
         }
     }

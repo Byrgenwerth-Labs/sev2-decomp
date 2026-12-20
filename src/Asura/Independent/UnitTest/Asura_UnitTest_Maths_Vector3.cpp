@@ -180,13 +180,13 @@ void Asura_AVector3DivideEqualsTest::PerformTest()
     ASURA_UNITTEST_CHECK(xVector.ApproximatelyEquals( xVec123 ));
 }
 // match: 0x01353B50
-void Asura_AVector3UnaryMinusTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_AVector3UnaryMinusTest::PerformTest() {
     ASURA_UNITTEST_CHECK(-xVec123 == xVecMinus123);
 }
 // match: 0x01353C60
-void Asura_AVector3AdditionTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_AVector3AdditionTest::PerformTest() {
     Asura_AVector3 xVector;
     xVector = xVec123 + xVec123;
     ASURA_UNITTEST_CHECK(xVector == xVec246);

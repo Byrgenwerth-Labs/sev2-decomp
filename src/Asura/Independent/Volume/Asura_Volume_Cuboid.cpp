@@ -338,8 +338,8 @@ void Asura_Volume_Cuboid::Contract(const float fDistance)
 {
     m_xBox.Shrink(fDistance);
 }
-
 // match: 0x013AA780
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 float Asura_Volume_Cuboid::GetDistanceToPoint(const Asura_Vector_3 &xPoint) const
 {
     if (!Contains(xPoint)) {

@@ -210,7 +210,6 @@ protected:
     Asura_Iterator_RandomAccess(TCollection &xCollection, DataType &xInitialData) : PARENT(xCollection, xInitialData) {}
 };
 
-
 // match: 0x00D26FB0
 template <class CollectionType>
 inline Asura_ConstIterator_RandomAccess<CollectionType>::Asura_ConstIterator_RandomAccess(const bool bValid, const CollectionType &xCollection)
