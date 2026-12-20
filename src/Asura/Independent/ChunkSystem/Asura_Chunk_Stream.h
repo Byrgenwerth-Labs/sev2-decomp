@@ -869,14 +869,14 @@ public:
     static bool IsVersionSupported(unsigned int uVersionRead) { return uVersionRead >= uMinVersion; }
 };
 
-
-
-
-
-
-
-
-
+template<>
+class Asura_Chunk_Stream_MinVersionHelper<0> {
+public:
+    // match: 0x00B36E80
+    static bool IsVersionGuaranteed(unsigned int) { return false; }
+    // match: 0x00B36CF0
+    static bool IsVersionSupported(unsigned int) { return true; }
+};
 
 
 
