@@ -32,15 +32,15 @@ public:
 
     // match: 0x00FF0CB0
     virtual void Reset() { }
-
-    unsigned int GetPlatformControllerType() const;
+    // match: 0x00FFF030
+    unsigned int GetPlatformControllerType() const
+    { return m_uPlatformControllerType; }
     // match: 0x00FF17C0
     unsigned int GetNumKeys() const { return m_uNumKeys; }
     // match: 0x00FF0CF0
     virtual bool IsStandardPad() const { return false; }
     virtual const char *GetDebugButtonName(unsigned int uIndex) const;
     virtual void GetDebugKeyPos(unsigned int uIndex, Asura_Vector_2 &xPos) const;
-
     // match: 0x00FF0D30
     virtual bool IsActive() const { return true; }
 
@@ -51,37 +51,37 @@ public:
         ASURA_ASSERT(uIndex < m_uNumKeys, "Key index out of range");
         return uIndex < m_uNumKeys ? m_pfCurrentKeys[uIndex] : 0.0f;
     }
-
-    bool IsKeyPressed(unsigned int uIndex) const;
-    float GetPrevKeyValue(unsigned int uIndex) const;
-    bool WasKeyPressed(unsigned int uIndex) const;
-    bool IsDebouncedKeyPressed(unsigned int uIndex) const;
-    bool IsDebouncedKeyNotPressed(unsigned int uIndex) const;
-
+    // match: 0x00FFF7D0
+    bool IsKeyPressed(unsigned int uIndex) const
+    {
+        return GetKeyValue(uIndex) > GetDeadZoneForKey(uIndex);
+    }
 
 
 
+    // match: 0x00FFFAB0
+    float GetPrevKeyValue(unsigned int uIndex) const
+    {
+        ASURA_ASSERT(uIndex < m_uNumKeys, "Key index out of range");
+        return uIndex < m_uNumKeys ? m_pfPreviousKeys[uIndex] : 0.0f;
+    }
+    // match: 0x00FFFA00
+    bool WasKeyPressed(unsigned int uIndex) const
+    {
+        return GetPrevKeyValue(uIndex) > GetDeadZoneForKey(uIndex);
+    }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    // match: 0x00FFF960
+    bool IsDebouncedKeyPressed(unsigned int uIndex) const
+    {
+        return IsKeyPressed(uIndex) && !WasKeyPressed(uIndex);
+    }
+    // match: 0x00FFFC80
+    bool IsDebouncedKeyNotPressed(unsigned int uIndex) const
+    {
+        return !IsKeyPressed(uIndex) && WasKeyPressed(uIndex);
+    }
 
 
 
