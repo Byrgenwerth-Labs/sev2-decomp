@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Core/Resources/Asura_ResourceSet.h"
+
 typedef wchar_t Asura_UnicodeChar;
 
 struct Asura_HashedLocalisedText_Node;
@@ -22,7 +24,8 @@ public:
     static const Asura_HashedLocalisedText_Page *GetPage(unsigned int uPageID);
     static unsigned int GetNumberOfStrings(unsigned int uPageID);
     static unsigned int GetNumberOfPages();
-    static const Asura_ResourceSet<Asura_HashedLocalisedText_Page,unsigned int,4> &GetPageContainer();
+    // match: 0x010CCD80
+    static const Asura_ResourceSet<Asura_HashedLocalisedText_Page,unsigned int,4> &GetPageContainer() { return s_xPageContainer; }
 private:
     friend class Asura_Chunk_HashedLocalisedText;
     static Asura_HashedLocalisedText_Page *AllocateStorage(unsigned int uPageID, int iNumEntries, unsigned int uNumBytes);
