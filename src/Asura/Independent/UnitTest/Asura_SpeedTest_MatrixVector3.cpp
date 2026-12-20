@@ -110,8 +110,8 @@ inline void MatrixVector3M3xV3_V3AddSub_RandomSpeedTest::Run() { MatrixVector3M3
 inline const void *MatrixVector3M3xV3_V3AddSub_RandomSpeedTest::GetMarker() const { return &MatrixVector3M3xV3_V3AddSub_RandomSpeedTestMarker; }
 // data: 0x01BF1EB0
 MatrixVector3M3xV3_V3AddSub_RandomSpeedTest MatrixVector3M3xV3_V3AddSub_RandomSpeedTestInstance;
+
 // match: 0x012226C0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static void MatrixVector3M3xV3_V3AddSub_RandomSpeedTestMarker() {
     Asura_Vector_3 xTmpVec;
     for (unsigned int u = 0; u < ITERATIONS; ++u) {

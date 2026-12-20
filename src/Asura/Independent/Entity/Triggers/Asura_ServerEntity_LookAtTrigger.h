@@ -2,6 +2,9 @@
 
 #include "Entity/Triggers/Asura_ServerEntity_Trigger.h"
 
+static const float fLOOKAT_TRIGGER_UPDATE_TIME = 0.2f;
+static const float fLOOKAT_TRIGGER_ONE_OVER_STANDARD_FOV = 1.0f / (2.0f * Asura_Maths::ArcTangent(9.0f, 16.0f));
+
 class Asura_Any_Type;
 class Asura_Chunk_Stream;
 class Asura_Entity;
@@ -13,20 +16,25 @@ class Asura_ServerEntity_LookAtTrigger : public Asura_ServerEntity_Trigger {
 public:
     Asura_ServerEntity_LookAtTrigger(unsigned short usClassification, bool bActive);
     Asura_ServerEntity_LookAtTrigger(unsigned short usClassification, unsigned int uGuid);
-    virtual ~Asura_ServerEntity_LookAtTrigger();
-    virtual bool HasClientEntities() const;
+    // match: 0x00E82A00
+    virtual ~Asura_ServerEntity_LookAtTrigger() {}
+    // match: 0x00E828C0
+    virtual bool HasClientEntities() const { return true; }
     virtual void Update();
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
     virtual bool HandleMessage(const Asura_Message *pxMessage);
-    const Asura_Vector_3 &GetPosition() const;
-    virtual bool GetHasCreateMessage() const;
+    // match: 0x00E83010
+    const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
+    // match: 0x00E82900
+    virtual bool GetHasCreateMessage() const { return true; }
     virtual void MakeCreateMessage(unsigned int uRequestingClient, bool bSendGuaranteed);
     static void CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
     static Asura_Entity *Create(unsigned int uGuid);
 protected:
     virtual bool ShouldTrigger();
     virtual bool ShouldUnTrigger();
-    virtual bool IsTriggered() const;
+    // match: 0x00E82940
+    virtual bool IsTriggered() const { return static_cast<bool>(m_bTriggered); }
     virtual void OnActivation();
     virtual void OnDeactivation();
     virtual void OnUnTrigger();
@@ -48,13 +56,15 @@ private:
     /* 0x0060 */ Asura_Vector_3 m_xDirection;
     union {
         /* 0x006C */ unsigned int m_uLookAtFlags;
-        /* 0x006C:0 */ unsigned int m_bUseScreenArea : 1;
-        /* 0x006C:1 */ unsigned int m_bUseLOS : 1;
-        /* 0x006C:2 */ unsigned int m_bResetTimeOnEarlyLookAway : 1;
-        /* 0x006C:3 */ unsigned int m_bAdjustForFOV : 1;
-        /* 0x006C:4 */ unsigned int m_bTriggered : 1;
-        /* 0x006C:5 */ unsigned int m_bTriggerOnNotLooking : 1;
-        /* 0x006C:6 */ unsigned int m_bTriggerOnce : 1;
+        struct {
+            /* 0x006C:0 */ unsigned int m_bUseScreenArea : 1;
+            /* 0x006C:1 */ unsigned int m_bUseLOS : 1;
+            /* 0x006C:2 */ unsigned int m_bResetTimeOnEarlyLookAway : 1;
+            /* 0x006C:3 */ unsigned int m_bAdjustForFOV : 1;
+            /* 0x006C:4 */ unsigned int m_bTriggered : 1;
+            /* 0x006C:5 */ unsigned int m_bTriggerOnNotLooking : 1;
+            /* 0x006C:6 */ unsigned int m_bTriggerOnce : 1;
+        };
     };
     /* 0x0070 */ float m_fTimeRemaining;
     /* 0x0074 */ int m_iNumberCurrentlyTriggering;
@@ -87,9 +97,11 @@ public:
     /* 0x0028 */ Asura_Vector_3 m_xDirection;
     union {
         /* 0x0034 */ unsigned int m_uClientLookAtFlags;
-        /* 0x0034:0 */ unsigned int m_bUseScreenArea : 1;
-        /* 0x0034:1 */ unsigned int m_bUseLOS : 1;
-        /* 0x0034:2 */ unsigned int m_bTriggerOnNotLooking : 1;
-        /* 0x0034:3 */ unsigned int m_bAdjustForFOV : 1;
+        struct {
+            /* 0x0034:0 */ unsigned int m_bUseScreenArea : 1;
+            /* 0x0034:1 */ unsigned int m_bUseLOS : 1;
+            /* 0x0034:2 */ unsigned int m_bTriggerOnNotLooking : 1;
+            /* 0x0034:3 */ unsigned int m_bAdjustForFOV : 1;
+        };
     };
 };

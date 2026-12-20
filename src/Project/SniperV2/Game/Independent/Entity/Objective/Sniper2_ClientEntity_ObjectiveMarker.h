@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/Objective/Asura_ClientEntity_ObjectiveMarker.h"
 
 class Asura_Chunk_Memory_Stream;

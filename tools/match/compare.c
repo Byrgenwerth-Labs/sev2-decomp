@@ -1754,8 +1754,10 @@ static void compare_rtcs(Cmp *m, const FuncResult *funcs, size_t nfuncs, DataRes
         d->name = rtc_name(sec->name, referent);
         if (!found) {
             d->status = ST_EXTRA;
-            d->detail = xprintf("the module has no %u-byte contribution of characteristics 0x%08X that points at %s",
+            char *assoc = rtc_assoc_summary(obj, funcs, nfuncs, n);
+            d->detail = xprintf("%s; target module has no %u-byte contribution (0x%08X) pointing at %s", assoc,
                                 sec->raw_size, sec->characteristics, referent);
+            free(assoc);
             free(referent);
             continue;
         }

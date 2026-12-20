@@ -23,16 +23,26 @@ private:
 // pdbx: 0x10969, 72 bytes
 class Asura_Message_BeginPlayerTeleport {
 public:
-    void Reset();
-    void SetFadeInDuration(const float fDuration);
+    // match: 0x00DD16D0
+    void Reset() { m_uDestinationDataPresentBits = 0u; }
+    // match: 0x00DD1710
+    void SetFadeInDuration(const float fDuration) { m_fFadeInDuration = fDuration; }
     float GetFadeInDuration() const;
-    void SetFadeOutDuration(const float fDuration);
+    // match: 0x00DD1760
+    void SetFadeOutDuration(const float fDuration) { m_fFadeOutDuration = fDuration; }
     float GetFadeOutDuration() const;
-    void SetFadeColour(const unsigned int uColour);
+    // match: 0x00DD17B0
+    void SetFadeColour(const unsigned int uColour) { m_uFadeColour = uColour; }
     unsigned int GetFadeColour() const;
+    // match: 0x00DD1800
+    void SetDestinationData(const unsigned int uIndex, const Asura_Vector_3 &xPosition, const Asura_Quat &xOrientation)
+    {
+        m_uDestinationDataPresentBits |= (1 << uIndex);
+        m_axPositions[uIndex] = xPosition;
+        m_axOrientations[uIndex] = xOrientation;
+    }
     void SetDestinationData(const unsigned int, const Asura_Vector_3 &, const Asura_Matrix_3x3 &);
-    void SetDestinationData(const unsigned int uIndex, const Asura_Vector_3 &xPosition, const Asura_Quat &xOrientation);
-    bool GetDestinationData(const unsigned int uIndex, Asura_Vector_3 &xPosition, Asura_Quat &xOrientation) const;
+    bool GetDestinationData(const unsigned int, Asura_Vector_3 &, Asura_Quat &) const;
 private:
     /* 0x0000 */ unsigned int m_uDestinationDataPresentBits;
     /* 0x0004 */ Asura_Vector_3 m_axPositions[2];

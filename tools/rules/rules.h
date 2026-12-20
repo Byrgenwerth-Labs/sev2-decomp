@@ -90,3 +90,29 @@ typedef VEC(RulesTypeDef) RulesTypeDefVec;
  * nested named type definition to `out`. A missing `dir` succeeds with zero definitions. */
 bool rules_scan_types(const char *root, const char *dir, RulesTypeDefVec *out);
 void rules_typedefs_free(RulesTypeDefVec *v);
+
+typedef struct {
+    u32 if_id;
+    u32 branch;
+} RulesCondBranch;
+
+/* A function definition (in-class or out-of-class, plain or template) found in one source or header file. */
+typedef struct {
+    char *name;         /* qualified name ("Asura_StringBuffer<BUFFER_SIZE>::Print") */
+    char *erased_name;  /* template arguments and spaces stripped ("Asura_StringBuffer::Print") */
+    char *sig_key;      /* canonical signature key for duplicate detection */
+    u32 line;           /* 1-based line of signature start */
+    u32 open_line;      /* 1-based line of '{' */
+    u32 close_line;     /* 1-based line of '}' */
+    bool in_class;
+    bool templated;
+    RulesCondBranch *conds; /* enclosing #if/#elif/#else stack at open_line */
+    size_t nconds;
+} RulesFuncDef;
+typedef VEC(RulesFuncDef) RulesFuncDefVec;
+
+/* Scans one source or header file using the rules parser and appends every function definition to `out`. */
+bool rules_scan_file_defs(const char *path, RulesFuncDefVec *out);
+void rules_funcdefs_free(RulesFuncDefVec *v);
+/* True when two definitions lie in mutually exclusive branches of the same #if/#ifdef/#ifndef block. */
+bool rules_defs_exclusive(const RulesFuncDef *a, const RulesFuncDef *b);

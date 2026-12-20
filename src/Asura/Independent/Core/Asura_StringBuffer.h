@@ -37,7 +37,7 @@ public:
     bool EqualsIgnoringExtension(const char *const, const bool) const;
     bool LessThanIgnoringExtension(const char *const, const bool) const;
     bool GreaterThanIgnoringExtension(const char *const, const bool) const;
-    int Compare(const char *, const bool) const;
+    int Compare(const char *, const bool = false) const;
     bool operator<(const char *const) const;
     bool operator>(const char *const) const;
     bool operator==(const char *const) const;
@@ -474,7 +474,6 @@ inline void Asura_StringBuffer<BUFFER_SIZE>::MakeUppercase()
 }
 
 // match: 0x013A1710
-// stop: incomplete: 8 bytes size diff
 template <unsigned int BUFFER_SIZE>
 inline bool Asura_StringBuffer<BUFFER_SIZE>::SplitFilename(Asura_StringBuffer<BUFFER_SIZE> *const pxPath, Asura_StringBuffer<BUFFER_SIZE> *const pxFilename, Asura_StringBuffer<BUFFER_SIZE> *const pxExtension) const
 {
@@ -504,16 +503,17 @@ inline bool Asura_StringBuffer<BUFFER_SIZE>::SplitFilename(Asura_StringBuffer<BU
             *pxFilename = &xWorkspace[i + 1];
         }
     }
-    if (pxPath != NULL) {
-        if (xWorkspace[i] == '\\' || xWorkspace[i] == '/') {
+    if (xWorkspace[i] == '\\' || xWorkspace[i] == '/') {
+        if (pxPath != NULL) {
             xWorkspace[i] = '\0';
             *pxPath = &xWorkspace[0];
-        } else {
-            pxPath->MakeBlank();
         }
     }
     return true;
 }
+
+
+
 
 // match: 0x013A1A60
 template <unsigned int BUFFER_SIZE>

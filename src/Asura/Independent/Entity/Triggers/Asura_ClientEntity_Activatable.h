@@ -11,16 +11,23 @@ class Asura_Vector_3;
 class Asura_ClientEntity_Activatable : public Asura_Entity_Client {
 public:
     Asura_ClientEntity_Activatable(unsigned short usClassification, unsigned int uGuid);
-    virtual ~Asura_ClientEntity_Activatable();
-    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    // match: 0x00E6D250
+    virtual ~Asura_ClientEntity_Activatable() {}
+    // match: 0x00E6CFE0
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream) { ReadFromChunkStream(xStream, NULL); }
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_Entity_Server::SkippedServerData *pxSkippedData);
     virtual bool HandleMessage(const Asura_Message *pxMessage);
-    bool IsActive() const;
+    // match: 0x00E6CB90
+    bool IsActive() const { return IsEntityActive(); }
 protected:
-    virtual void OnActivation(); // vtable +0x04
-    virtual void OnDeactivation(); // vtable +0x08
-    virtual void OnTrigger(); // vtable +0x0C
-    virtual void OnUnTrigger(); // vtable +0x10
+    // match: 0x00E6C810
+    virtual void OnActivation() {} // vtable +0x04
+    // match: 0x00E6C850
+    virtual void OnDeactivation() {} // vtable +0x08
+    // match: 0x00E6C890
+    virtual void OnTrigger() {} // vtable +0x0C
+    // match: 0x00E6C8D0
+    virtual void OnUnTrigger() {} // vtable +0x10
     virtual void OnDestruction(); // vtable +0x14
     virtual void OnEntityActivateMessage();
     virtual void OnEntityDeactivateMessage();

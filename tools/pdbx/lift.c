@@ -808,6 +808,21 @@ static bool ti_is_char(LiftCtx *lc, u32 ti) {
     return b == 0x0070 || b == 0x0010;
 }
 
+static bool ti_is_wchar(LiftCtx *lc, u32 ti) {
+    u32 b = ti_strip(lc, ti);
+    return b == 0x0071;
+}
+
+static bool ti_is_char_ptr(LiftCtx *lc, u32 ti) {
+    u32 pt = 0;
+    return ti_is_ptr(lc, ti, &pt) && ti_is_char(lc, pt);
+}
+
+static bool ti_is_wchar_ptr(LiftCtx *lc, u32 ti) {
+    u32 pt = 0;
+    return ti_is_ptr(lc, ti, &pt) && ti_is_wchar(lc, pt);
+}
+
 static bool ti_is_signed(LiftCtx *lc, u32 ti) {
     u32 b = ti_strip(lc, ti);
     if (b < 0x1000) {
@@ -1206,6 +1221,49 @@ static bool has_reloc(LiftCtx *lc, u32 va) {
 
 static bool is_vtable_va(LiftCtx *lc, u32 va) { return umap_get(&lc->vtable_by_va, va) != NULL; }
 
+static char *read_escaped_wstr(LiftCtx *lc, Arena *ar, u32 va, bool allow_empty, bool confirmed) {
+    if (va < lc->pe.image_base) return NULL;
+    u32 rva = va - lc->pe.image_base;
+    const PeSection *sec = pe_section_at(&lc->pe, rva);
+    if (!sec || (sec->characteristics & PE_SCN_CODE)) return NULL;
+    u32 off = 0;
+    if (!pe_rva_to_offset(&lc->pe, rva, &off) || off >= sec->raw_offset + sec->raw_size) return NULL;
+    u32 max_units = (sec->raw_offset + sec->raw_size - off) / 2;
+    if (max_units > 257) max_units = 257;
+    const u8 *p = lc->pe.data + off;
+    u32 n = 0;
+    bool nul = false;
+    while (n < max_units) {
+        u16 ch = (u16)((u16)p[n * 2] | ((u16)p[n * 2 + 1] << 8));
+        if (ch == 0) {
+            nul = true;
+            break;
+        }
+        if (n >= 256) return NULL;
+        if (!confirmed && ((ch < 0x20 && ch != '\n' && ch != '\r' && ch != '\t') || ch >= 0x7F)) return NULL;
+        n++;
+    }
+    if (!nul) return NULL;
+    if (!allow_empty && n == 0) return NULL;
+    if (!confirmed && n < 2) return NULL;
+    StrBuf sb = {0};
+    sb_puts(&sb, "L\"");
+    for (u32 i = 0; i < n; i++) {
+        u16 ch = (u16)((u16)p[i * 2] | ((u16)p[i * 2 + 1] << 8));
+        if (ch == '\\') sb_puts(&sb, "\\\\");
+        else if (ch == '"') sb_puts(&sb, "\\\"");
+        else if (ch == '\n') sb_puts(&sb, "\\n");
+        else if (ch == '\r') sb_puts(&sb, "\\r");
+        else if (ch == '\t') sb_puts(&sb, "\\t");
+        else if (ch >= 0x20 && ch < 0x7F) sb_putc(&sb, (char)ch);
+        else sb_printf(&sb, "\\x%04X", ch);
+    }
+    sb_putc(&sb, '"');
+    char *res = arena_strdup(ar, sb_cstr(&sb));
+    sb_free(&sb);
+    return res;
+}
+
 static char *read_escaped_cstr(LiftCtx *lc, Arena *ar, u32 va, bool allow_empty) {
     if (va < lc->pe.image_base) return NULL;
     u32 rva = va - lc->pe.image_base;
@@ -1579,6 +1637,15 @@ static const char *val_fmt(FuncCtx *fc, const Val *v, u32 want_ti, u8 min_prec) 
     u32 eff_ti = want_ti ? want_ti : v->ti;
     if (v->kind == VK_NONE) return NULL;
     if (v->kind == VK_INT) {
+        if (v->reloc_va && want_ti) {
+            if (ti_is_wchar_ptr(lc, want_ti)) {
+                char *ws = read_escaped_wstr(lc, &fc->ar, v->reloc_va, true, true);
+                if (ws) return ws;
+            } else if (ti_is_char_ptr(lc, want_ti)) {
+                char *cs = read_escaped_cstr(lc, &fc->ar, v->reloc_va, true);
+                if (cs) return cs;
+            }
+        }
         if (v->expr && v->is_str) return v->expr;
         if (v->expr && v->reloc_va) return v->expr;
         if (eff_ti) {
@@ -2199,6 +2266,26 @@ static Val read_op(FuncCtx *fc, const X86Insn *in, const X86Op *op, u32 insn_off
                 v.kind = VK_EXPR;
                 v.expr = arena_strdup(&fc->ar, tsv_cell(lc->t_func, (size_t)fr, (size_t)lc->cf_name));
                 return v;
+            }
+            const u64 *pubr = umap_get(&lc->pub_by_va, va);
+            const char *pname = pubr ? tsv_cell(lc->t_pub, (size_t)*pubr, (size_t)lc->cp_name) : NULL;
+            if (pname && str_prefix(pname, "??_C@_1")) {
+                char *ws = read_escaped_wstr(lc, &fc->ar, va, true, true);
+                if (ws) {
+                    v.expr = ws;
+                    v.is_str = true;
+                    v.ti = 0x0471;
+                    return v;
+                }
+            }
+            if (!pname || !str_prefix(pname, "??_C@_0")) {
+                char *ws = read_escaped_wstr(lc, &fc->ar, va, false, false);
+                if (ws) {
+                    v.expr = ws;
+                    v.is_str = true;
+                    v.ti = 0x0471;
+                    return v;
+                }
             }
             char *cs = read_escaped_cstr(lc, &fc->ar, va, true);
             if (cs) {
@@ -4903,7 +4990,7 @@ static int resolve_lift_targets(Tables *ts, const char *arg, bool all_trivial, b
 }
 
 int cmd_lift(Tables *ts, int argc, char **argv) {
-    const char *arg = NULL;
+    StrList targets = {0};
     bool all_trivial = false, stats = false;
     u32 max_out = 0;
     for (int i = 0; i < argc; i++) {
@@ -4912,42 +4999,76 @@ int cmd_lift(Tables *ts, int argc, char **argv) {
         else if (strcmp(argv[i], "--max") == 0 && i + 1 < argc) {
             if (!str_parse_u32(argv[++i], &max_out)) {
                 fprintf(stderr, "pdbx: lift: --max: invalid number %s\n", argv[i]);
+                strlist_free(&targets);
                 return 2;
             }
         } else if (argv[i][0] == '-') {
             fprintf(stderr, "pdbx: lift: unknown option %s\n", argv[i]);
+            strlist_free(&targets);
             return 2;
-        } else if (!arg) arg = argv[i];
-        else {
-            fprintf(stderr, "pdbx: lift: unexpected argument %s\n", argv[i]);
-            return 2;
+        } else {
+            vec_push(&targets, xstrdup(argv[i]));
         }
     }
-    if (!arg && !all_trivial && !stats) {
-        fprintf(stderr, "usage: pdbx.exe lift [<0xVA|name|object|path substring>] [--all-trivial] [--stats] [--max N]\n");
+    if (!targets.len && !all_trivial && !stats) {
+        fprintf(stderr,
+                "usage: pdbx.exe lift [<0xVA|name|object|path substring> ...] [--all-trivial] [--stats] [--max N]\n");
+        strlist_free(&targets);
         return 2;
     }
+
     U32Vec rows = {0};
-    char *scope = NULL;
-    int rc = resolve_lift_targets(ts, arg, all_trivial, stats, &rows, &scope);
-    if (rc != 0) {
-        vec_free(&rows);
-        free(scope);
-        return rc;
-    }
-    LiftCtx *lc = lift_open(ts);
-    if (stats) {
-        print_stats(ts, lc, &rows, scope);
-    } else {
-        size_t limit = max_out && max_out < rows.len ? max_out : rows.len;
-        for (size_t i = 0; i < limit; i++) {
-            if (i) printf("\n");
-            print_lifted_func(ts, lc, rows.data[i]);
+    U32Map seen = {0};
+    StrBuf scope_sb = {0};
+    int rc = 0;
+    if (!targets.len) {
+        char *scope = NULL;
+        rc = resolve_lift_targets(ts, NULL, all_trivial, stats, &rows, &scope);
+        if (scope) {
+            sb_puts(&scope_sb, scope);
+            free(scope);
         }
-        if (limit < rows.len) printf("\n// ... %zu more functions (--max 0 prints all)\n", rows.len - limit);
+    } else {
+        for (size_t i = 0; i < targets.len; i++) {
+            U32Vec sub = {0};
+            char *sub_scope = NULL;
+            int arc = resolve_lift_targets(ts, targets.data[i], all_trivial, stats, &sub, &sub_scope);
+            if (arc != 0) {
+                if (arc > rc) rc = arc;
+            } else {
+                if (sub_scope && *sub_scope) {
+                    if (scope_sb.len) sb_puts(&scope_sb, ", ");
+                    sb_puts(&scope_sb, sub_scope);
+                }
+                for (size_t k = 0; k < sub.len; k++) {
+                    u32 fr = sub.data[k];
+                    bool ins = false;
+                    umap_put(&seen, fr, &ins);
+                    if (ins) vec_push(&rows, fr);
+                }
+            }
+            vec_free(&sub);
+            free(sub_scope);
+        }
     }
-    lift_close(lc);
+    umap_free(&seen);
+    strlist_free(&targets);
+
+    if (rows.len) {
+        LiftCtx *lc = lift_open(ts);
+        if (stats) {
+            print_stats(ts, lc, &rows, sb_cstr(&scope_sb));
+        } else {
+            size_t limit = max_out && max_out < rows.len ? max_out : rows.len;
+            for (size_t i = 0; i < limit; i++) {
+                if (i) printf("\n");
+                print_lifted_func(ts, lc, rows.data[i]);
+            }
+            if (limit < rows.len) printf("\n// ... %zu more functions (--max 0 prints all)\n", rows.len - limit);
+        }
+        lift_close(lc);
+    }
     vec_free(&rows);
-    free(scope);
-    return 0;
+    sb_free(&scope_sb);
+    return rc;
 }

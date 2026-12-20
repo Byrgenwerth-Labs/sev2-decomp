@@ -157,7 +157,7 @@ public:
 
 
 
-
+    Asura_ListElt<T> *Push_Front(const T &xNew);
     Asura_ListElt<T> *Push_Back(const T &xNew) { return PushBack(xNew); }
     Asura_ListElt<T> *PushBack(const T &xNew)
     {
@@ -233,3 +233,15 @@ void *(__cdecl *Asura_LinkList<T>::s_pMemSupplyFuncPtr)() = 0;
 
 template <class T>
 void (__cdecl *Asura_LinkList<T>::s_pMemReturnFuncPtr)(void *) = 0;
+
+template <typename T>
+class Asura_LinkList_ConstIt {
+public:
+    Asura_LinkList_ConstIt(const Asura_LinkList<T> &xList, bool bReverse = false);
+    bool Done() const;
+    void Next();
+    const T *GetCurrent() const;
+private:
+    const Asura_LinkList<T> &m_xList;
+    const Asura_ListElt<T> *m_pxCurrentElt;
+};

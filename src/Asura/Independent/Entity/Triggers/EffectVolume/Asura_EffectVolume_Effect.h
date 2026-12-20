@@ -155,7 +155,8 @@ private:
 class Asura_EffectVolume_Effect_HDRBloom : public Asura_EffectVolume_Effect {
 public:
     Asura_EffectVolume_Effect_HDRBloom();
-    virtual ~Asura_EffectVolume_Effect_HDRBloom();
+    // match: 0x00E96580
+    virtual ~Asura_EffectVolume_Effect_HDRBloom() { }
     virtual Asura_EffectVolume_EffectState *CreateEffectState();
     Asura_CameraData::HDRSettings &GetSettings();
     void SetSettings(Asura_CameraData::HDRSettings &);

@@ -12,7 +12,15 @@ enum Asura_Entity_PeriodicClientUpdateList_UpdateMode {
 
 // pdbx: 0x2822, 16 bytes
 class Asura_Entity_PeriodicClientUpdateList_Node {
-    Asura_Entity_PeriodicClientUpdateList_Node(Asura_Entity_Server *pxEntity);
+    friend class Asura_Entity_PeriodicClientUpdateList;
+    // match: 0x00D795A0
+    Asura_Entity_PeriodicClientUpdateList_Node(Asura_Entity_Server *pxEntity)
+    {
+        m_pxEntity = pxEntity;
+        m_uNextUpdateTime = 0u;
+        m_eMode = ClientUpdateList_UpdateMode_Always;
+        m_pxNext = NULL;
+    }
     unsigned int GetGuid() const;
     /* 0x0000 */ Asura_Entity_Server *m_pxEntity;
     /* 0x0004 */ unsigned int m_uNextUpdateTime;
@@ -30,7 +38,8 @@ public:
     void UpdateNeeded(Asura_Entity_Server *pxEntity);
     Asura_Entity_PeriodicClientUpdateList_Node *AddToList(Asura_Entity_Server *pxEntity);
     bool RemoveFromList(const Asura_Entity_Server *pxEntity);
-    unsigned int GetHashIndex(unsigned int uGUID) const;
+    // match: 0x00D79610
+    unsigned int GetHashIndex(unsigned int uGUID) const { return uGUID & 31; }
     bool IsInList(unsigned int uGUID) const;
     int GetUpdateMode(unsigned int uGuid) const;
     void DoSomeClientUpdates();

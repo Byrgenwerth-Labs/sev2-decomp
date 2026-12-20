@@ -81,11 +81,14 @@ public:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion);
     void SetTexture(const Asura_String &xTextureName, bool bFromASR);
     void SetTexture(int iTextureID);
-    int GetTexture() const;
+    // match: 0x00F83A90
+    int GetTexture() const { return m_iTextureID; }
     static int GetDefaultTextureFlags();
     static void ImagePopulationCallback(const Asura_GUIMenu_ImageDesc &xImageDesc);
 private:
-    virtual void (__cdecl *GetStaticPopulationCallback())(const wchar_t *);
+    typedef void (__cdecl *POPULATION_CALLBACK_FN)(const wchar_t *);
+    // match: 0x00F83770
+    virtual POPULATION_CALLBACK_FN GetStaticPopulationCallback() { return ImagePopulationOldCallback; }
     static void ImagePopulationOldCallback(const wchar_t *wszOutput);
 protected:
     void ApplyModifierChanges(unsigned int uStateToMatch, float &fPosX, float &fPosY, float &fWidth, float &fHeight, Asura_RGBA &xColour, unsigned int &uGouraudColourTL, unsigned int &uGouraudColourTR, unsigned int &uGouraudColourBL, unsigned int &uGouraudColourBR, ASURA_TRANSLUCENCY_MODE &eTranslucencyMode, int &iTextureID, Asura_GUIMenu_UV *pxUVList, float &fRotation, float &fCrossFade);
