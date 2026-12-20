@@ -355,3 +355,11 @@ public:
     Asura_Vector_3 GetFar(const Asura_Vector_3 &);
 };
 
+namespace Asura_Maths {
+// addr: 0x00CA8560
+bool RayIntersectsSphere(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, float, float *, bool);
+
+template<class T>
+T ClampToRange(const T &, const T &, const T &);
+}
+
