@@ -18,19 +18,26 @@ public:
     Asura_ServerEntity_Activatable(unsigned short usClassification, bool bActive);
     Asura_ServerEntity_Activatable(unsigned short usClassification, unsigned int uGuid);
     virtual ~Asura_ServerEntity_Activatable();
-    virtual bool HasClientEntities() const;
+    // match: 0x00DC9C20
+    virtual bool HasClientEntities() const { return false; }
     virtual bool HandleMessage(const Asura_Message *pxMessage);
-    bool IsActive() const;
+    // match: 0x00DCA7A0
+    bool IsActive() const { return IsEntityActive(); }
     static void ParseChunkStream(Asura_Chunk_Stream &xStream, Asura_Entity::Status &xStatus, Asura_ServerEntity_Activatable *pxServerEntity, Asura_Entity_Server::SkippedServerData *pxSkippedData);
 protected:
-    virtual void OnActivation(); // vtable +0x7C
-    virtual void OnDeactivation(); // vtable +0x80
-    virtual void OnTrigger(); // vtable +0x84
-    virtual void OnUnTrigger(); // vtable +0x88
+    // match: 0x00DCAB20
+    virtual void OnActivation() {} // vtable +0x7C
+    // match: 0x00DCABC0
+    virtual void OnDeactivation() {} // vtable +0x80
+    // match: 0x00DC9C60
+    virtual void OnTrigger() {} // vtable +0x84
+    // match: 0x00DC9CA0
+    virtual void OnUnTrigger() {} // vtable +0x88
     virtual void OnDestruction(); // vtable +0x8C
     virtual void OnEntityActivateMessage();
     virtual void OnEntityDeactivateMessage();
-    virtual bool CanBeSavedToChunk() const;
+    // match: 0x00DC9CE0
+    virtual bool CanBeSavedToChunk() const { return true; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
 };
@@ -41,7 +48,8 @@ public:
     typedef Asura_ServerEntity_Activatable PARENT;
     Asura_ServerEntity_ActivatableWithPosition(unsigned short usClassification, unsigned int uGuid);
     virtual ~Asura_ServerEntity_ActivatableWithPosition();
-    const Asura_Vector_3 &GetPosition() const;
+    // match: 0x00DCA7F0
+    const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
     // match: 0x00E78990
     const Asura_Matrix_3x3 &GetOrientation() const { return m_xOrientation; }
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
