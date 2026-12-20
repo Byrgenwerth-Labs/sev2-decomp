@@ -287,3 +287,7 @@ inline Axon_MetaValue &Axon_MetaValue::operator=(const T &xRHS)
 inline const Asura_Any_Type &Axon_MetaValue::GetMetaValue() const { return m_xMetaValue; }
 // match: 0x01863120
 inline int Axon_MetaValue::GetMetaType() const { return m_iMetaType; }
+// match: 0x014B26E0
+inline void Axon_MetaValue::ForceValue(const Asura_Any_Type &xValue) { m_xMetaValue = xValue; }
+// match: 0x014B2740
+inline void Axon_MetaValue::ForceMetaType(const int iMetaType) { m_iMetaType = iMetaType; }
