@@ -68,10 +68,14 @@ public:
 
 
     bool IsObjectObjectCollision() const;
-    bool IsEnvironmentCollision() const;
+    // match: 0x011D10D0
+    // Asura_Physics_CollisionFX_Report::IsEnvironmentCollision
+    bool IsEnvironmentCollision() const { return m_uEntity2Guid == 0u; }
 
 
-    unsigned int GetObject1EntityGuid() const;
+    // match: 0x011D1990
+    // Asura_Physics_CollisionFX_Report::GetObject1EntityGuid
+    unsigned int GetObject1EntityGuid() const { return m_uEntity1Guid; }
 
     // match: 0x011D5B20
     unsigned int GetObject2EntityGuid() const { return m_uEntity2Guid; }
@@ -88,10 +92,14 @@ public:
 
 
 
-    const Asura_AVector3 &GetNormal() const;
+    // match: 0x011D19D0
+    // Asura_Physics_CollisionFX_Report::GetNormal
+    const Asura_AVector3 &GetNormal() const { return m_xNormal; }
 
 
-    unsigned int GetEnvironmentFaceID() const;
+    // match: 0x011D1120
+    // Asura_Physics_CollisionFX_Report::GetEnvironmentFaceID
+    unsigned int GetEnvironmentFaceID() const { return m_uEnvironmentFaceID; }
     void SetPosition(const Asura_AVector3 &);
     void SetPosition(const Asura_Vector_3 &);
     // match: 0x010EC100
