@@ -10,7 +10,7 @@ class Asura_LOS_OutputData;
 class Asura_Matrix_3x3;
 class Asura_Vector_3;
 
-// pdbx: 0x7A25, 132 bytes, vtable 0x01999C7C
+// vtable: 0x01999C7C
 class Asura_Skin_Instance {
 public:
     Asura_Skin_Instance();
@@ -25,7 +25,8 @@ public:
     void ChangeAnimation(const unsigned int uAnimID, const int iAnimFlags, float fTweenDuration, float fStartPos, float fEndPos);
     void SetAmbientRGB(unsigned char ucR, unsigned char ucG, unsigned char ucB, unsigned char ucA);
     void SetAmbientARGB(unsigned int uARGB);
-    void SetDefaultAmbientRGB();
+    // match: 0x0116D190
+    void SetDefaultAmbientRGB() { m_uFlags |= 0x20; }
     void SetFlags(const unsigned int);
     void AddFlags(const unsigned int uFlags);
     void RemoveFlags(const unsigned int uFlags);
@@ -38,7 +39,8 @@ public:
     const Asura_Bounding_Box &GetBB() const;
     Asura_Bounding_Box &GetBB();
     unsigned int GetFlags() const;
-    unsigned int GetAmbientARGB() const;
+    // match: 0x0116F010
+    unsigned int GetAmbientARGB() const { return m_uAmbientARGB; }
     void Render(unsigned int uCamVisFlags);
     void RenderShadow(const unsigned int uCamVisFlags);
     bool LOSTest(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrient, const Asura_LOS_InputData *pxInput, Asura_LOS_OutputData *pxOutput);
@@ -70,5 +72,5 @@ private:
     /* 0x0038 */ unsigned int m_uFlags;
     /* 0x003C */ unsigned int m_uIgnoreForThisPlayer;
     /* 0x0040 */ unsigned int m_uRenderOnlyForThisPlayer;
-    /* 0x0044 */ Asura_Lighting_Solution m_xLightingSolution;
+    /* 0x0044 */ mutable Asura_Lighting_Solution m_xLightingSolution;
 };

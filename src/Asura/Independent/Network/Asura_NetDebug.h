@@ -23,7 +23,64 @@ enum ASURA_NETDEBUG_MESSAGE_TRANSPORT_TYPE {
 // pdbx: 0x166F9, 52 bytes
 class Asura_NetDebugData {
 public:
-    void Reset();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0103D360
+    void Reset()
+    {
+        uNumAll = 0;
+        uNumGuaranteed = 0;
+        uSizeAll = 0;
+        fTimeSlice = 0.0f;
+        fAverage = 0.0f;
+        for (unsigned int u = 0; u < 8; ++u)
+        {
+            uMessageByteCount[u] = 0;
+        }
+    }
     /* 0x0000 */ unsigned int uNumAll;
     /* 0x0004 */ unsigned int uNumGuaranteed;
     /* 0x0008 */ unsigned int uSizeAll;
@@ -44,13 +101,48 @@ public:
     static void RecordMessageInfo(unsigned int uMsgID, unsigned int uClassification, unsigned int uBytes, bool bGuaranteed, bool bNetMsg, ASURA_NETDEBUG_MESSAGE_TRANSPORT_TYPE eType, ASURA_NETDEBUG_MESSAGE_DIRECTION_TYPE eDirection);
     static bool AddTrackedMessage(unsigned int uMsgID, unsigned int uClassification, unsigned int uARGB, ASURA_NETDEBUG_MESSAGE_TRANSPORT_TYPE eType);
     static void RemoveTrackedMessage(unsigned int);
-    static bool GetRemoveInactiveTrackedMessages();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01042A80
+    static bool GetRemoveInactiveTrackedMessages() { return s_bRemoveInactiveTrackedMessages; }
     static void SetDisplayParameters(float fOriginX, float fOriginY, float fWidth, float fHeight);
     static void SetScaling(float fScaleBytes, float fScaleBytesPerSec, float fScalePixelsPerSec, float fScaleGuaranteed);
     static void SetMonitorPeriod(float fSeconds);
-    static float GetMonitorPeriod();
+
+
+
+    // match: 0x01040970
+    static float GetMonitorPeriod() { return s_fMonitorPeriod; }
     static bool IsActive();
-    static ASURA_NETDEBUG_MESSAGE_TRANSPORT_TYPE GetTransportMode();
+
+
+
+    // match: 0x0103D160
+    static ASURA_NETDEBUG_MESSAGE_TRANSPORT_TYPE GetTransportMode() { return s_eTransportMode; }
     static const char *GetMessageDescription(unsigned int uMsgID);
     static float GetLocalTime();
 private:
@@ -100,10 +192,51 @@ private:
 
 // pdbx: 0x16724, 24 bytes
 struct Asura_NetDebug_CaptureMetrics {
-    Asura_NetDebug_CaptureMetrics();
-    void Reset();
-    float GetTimePeriod() const;
-    unsigned int GetNumberOfFrames() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0104CAD0
+    Asura_NetDebug_CaptureMetrics()
+    {
+        Reset();
+    }
+
+    // match: 0x010431A0
+    void Reset()
+    {
+        m_uTotalPacketSize = 0;
+        m_uTotalPacketCount = 0;
+        m_uCaptureStartFrame = 0;
+        m_uCaptureEndFrame = 0;
+        m_fCaptureStartTime = 0.0f;
+        m_fCaptureEndTime = 0.0f;
+    }
+    // match: 0x01042C70
+    float GetTimePeriod() const
+    {
+        return m_fCaptureEndTime - m_fCaptureStartTime;
+    }
+    // match: 0x01042CC0
+    unsigned int GetNumberOfFrames() const
+    {
+        return m_uCaptureEndFrame - m_uCaptureStartFrame;
+    }
     /* 0x0000 */ unsigned int m_uTotalPacketSize;
     /* 0x0004 */ unsigned int m_uTotalPacketCount;
     /* 0x0008 */ unsigned int m_uCaptureStartFrame;
@@ -115,29 +248,79 @@ struct Asura_NetDebug_CaptureMetrics {
 // pdbx: 0x1672F, 16 bytes
 class Asura_NetDebug_PacketStat {
 public:
-    Asura_NetDebug_PacketStat();
+
+
+
+
+    // match: 0x01040D20
+    Asura_NetDebug_PacketStat() {}
     void ClearStats();
     void RecordMessageInfo(unsigned int uSizeInBytes, bool bGuaranteed);
-    unsigned int GetPacketCount() const;
-    unsigned int GetTotalSize() const;
-    float GetMeanSize() const;
-    unsigned int GetMinSize() const;
-    unsigned int GetMaxSize() const;
+
+
+
+    // match: 0x01042D10
+    unsigned int GetPacketCount() const { return m_uPacketCount; }
+    // match: 0x01042D50
+    unsigned int GetTotalSize() const { return m_uTotalSize; }
+    // match: 0x01044B30
+    float GetMeanSize() const { return (m_uPacketCount > 0) ? (static_cast<float>(m_uTotalSize) / static_cast<float>(m_uPacketCount)) : 0.0f; }
+    // match: 0x01044BE0
+    unsigned int GetMinSize() const { return m_uMinSize; }
+    // match: 0x01044C20
+    unsigned int GetMaxSize() const { return m_uMaxSize; }
 private:
     /* 0x0000 */ unsigned int m_uPacketCount;
     /* 0x0004 */ unsigned int m_uTotalSize;
     /* 0x0008 */ unsigned int m_uMinSize;
     /* 0x000C */ unsigned int m_uMaxSize;
 };
-
 // pdbx: 0x1673A, 8 bytes
 class Asura_NetDebug_PeakPacketStatValue {
 public:
-    Asura_NetDebug_PeakPacketStatValue();
-    void ClearStats();
-    float GetValue() const;
-    void RemoveInactive(float fOtherValue, float fThreshold);
-    void Update(float fStat, float fMetric, bool bScale);
+    // match: 0x01040DC0
+    Asura_NetDebug_PeakPacketStatValue() {}
+    // match: 0x01040F40
+    void ClearStats()
+    {
+        m_fValue = 0.0f;
+        m_fTimestamp = 0.0f;
+    }
+    // match: 0x010430B0
+    float GetValue() const { return m_fValue; }
+    // match: 0x01042F40
+    void RemoveInactive(float fOtherValue, float fThreshold)
+    {
+        if (fOtherValue == 0.0f || (m_fValue / fOtherValue) < fThreshold)
+        {
+            m_fValue = 0.0f;
+        }
+    }
+    // match: 0x01042D90
+    void Update(float fStat, float fMetric, bool bScale)
+    {
+        static const float fPAUSE = 1.0f;
+        static const float fSCALE = 0.8f;
+
+        float fNewDataPerFrame = fStat / fMetric;
+        float fOldDataPerFrame = m_fValue;
+        if (bScale && fOldDataPerFrame > 0.0f)
+        {
+            if (m_fTimestamp + fPAUSE < Asura_NetDebug::GetLocalTime())
+            {
+                fOldDataPerFrame *= fSCALE;
+            }
+        }
+        if (fNewDataPerFrame > fOldDataPerFrame)
+        {
+            m_fValue = fNewDataPerFrame;
+            m_fTimestamp = Asura_NetDebug::GetLocalTime();
+        }
+        else
+        {
+            m_fValue = fOldDataPerFrame;
+        }
+    }
 private:
     /* 0x0000 */ float m_fValue;
     /* 0x0004 */ float m_fTimestamp;
@@ -153,11 +336,43 @@ public:
         VALUE_MESSAGES_PER_SECOND = 3,
         NUM_VALUES = 4,
     };
-    Asura_NetDebug_PeakPacketStat();
-    void ClearStats();
-    void Update(const Asura_NetDebug_PacketStat &xStat, const Asura_NetDebug_CaptureMetrics &xMetric, bool bScale);
-    void RemoveInactive(const Asura_NetDebug_PeakPacketStat &xToCompare, float fThreshold);
-    float GetValue(Asura_NetDebug_PeakPacketStat::VALUE eValue) const;
+    // match: 0x01040D60
+    Asura_NetDebug_PeakPacketStat() {}
+
+    // match: 0x01040EC0
+    void ClearStats()
+    {
+        for (unsigned int u = 0; u < NUM_VALUES; ++u)
+        {
+            m_axValues[u].ClearStats();
+        }
+    }
+    // match: 0x01042AC0
+    void Update(const Asura_NetDebug_PacketStat &xStat, const Asura_NetDebug_CaptureMetrics &xMetric, bool bScale)
+    {
+        m_axValues[VALUE_DATA_PER_FRAME].Update(static_cast<float>(xStat.GetTotalSize()), static_cast<float>(xMetric.GetNumberOfFrames()), bScale);
+        m_axValues[VALUE_MESSAGES_PER_FRAME].Update(static_cast<float>(xStat.GetPacketCount()), static_cast<float>(xMetric.GetNumberOfFrames()), bScale);
+        m_axValues[VALUE_DATA_PER_SECOND].Update(static_cast<float>(xStat.GetTotalSize()), xMetric.GetTimePeriod(), bScale);
+        m_axValues[VALUE_MESSAGES_PER_SECOND].Update(static_cast<float>(xStat.GetPacketCount()), xMetric.GetTimePeriod(), bScale);
+    }
+    // match: 0x01042EA0
+    void RemoveInactive(const Asura_NetDebug_PeakPacketStat &xToCompare, float fThreshold)
+    {
+        for (unsigned int u = 0; u < NUM_VALUES; ++u)
+        {
+            m_axValues[u].RemoveInactive(xToCompare.GetValue(static_cast<VALUE>(u)), fThreshold);
+        }
+    }
+    // match: 0x01042FC0
+    float GetValue(Asura_NetDebug_PeakPacketStat::VALUE eValue) const
+    {
+        if (eValue >= NUM_VALUES)
+        {
+            ASURA_ASSERTF(false, "Invalid value %d. Using default.", eValue);
+            eValue = VALUE_DATA_PER_FRAME;
+        }
+        return m_axValues[eValue].GetValue();
+    }
 private:
     /* 0x0000 */ Asura_NetDebug_PeakPacketStatValue m_axValues[4];
 };
@@ -171,17 +386,81 @@ public:
         NUM_PEAKS = 2,
     };
 private:
-    static const unsigned int uNUM_BUFFERS;
+    static const unsigned int uNUM_BUFFERS = 2;
 public:
-    Asura_NetDebug_PacketStatContainer();
-    void SwitchBuffer(unsigned int uBuffer, const Asura_NetDebug_CaptureMetrics *pxMetrics, float fRemoveThreshold);
-    void ClearAllStats();
-    void RecordMessageInfo(unsigned int uBuffer, unsigned int uSizeInBytes, bool bGuaranteed, bool bNetMsg);
-    bool GetIncludesNetMsgData() const;
-    bool GetIncludesGuaranteedData() const;
-    const Asura_NetDebug_PeakPacketStat &GetAbsolutePeakData() const;
-    const Asura_NetDebug_PeakPacketStat &GetPeakData() const;
-    const Asura_NetDebug_PacketStat &GetBuffer(unsigned int uBuffer) const;
+
+    // match: 0x01040C90
+    Asura_NetDebug_PacketStatContainer()
+    {
+        ClearAllStats();
+    }
+
+    // match: 0x01042910
+    void SwitchBuffer(unsigned int uBuffer, const Asura_NetDebug_CaptureMetrics *pxMetrics, float fRemoveThreshold)
+    {
+        if (uBuffer >= uNUM_BUFFERS)
+        {
+            ASURA_ASSERTF(false, "Invalid Buffer %d", uBuffer);
+        }
+
+        unsigned int uOldBuffer = uBuffer ^ 1;
+        for (int uPeak = 0; uPeak < NUM_PEAKS; ++uPeak)
+        {
+            m_axPeaks[uPeak].Update(m_axStats[uOldBuffer], pxMetrics[uOldBuffer], uPeak == PEAK);
+        }
+
+        if (Asura_NetDebug::GetRemoveInactiveTrackedMessages())
+        {
+            m_axPeaks[PEAK].RemoveInactive(m_axPeaks[PEAK_ABSOLUTE], fRemoveThreshold);
+        }
+
+        m_axStats[uBuffer].ClearStats();
+    }
+
+    // match: 0x01040E00
+    void ClearAllStats()
+    {
+        for (unsigned int uBuffer = 0; uBuffer < uNUM_BUFFERS; ++uBuffer)
+        {
+            m_axStats[uBuffer].ClearStats();
+        }
+        for (unsigned int uPeak = 0; uPeak < NUM_PEAKS; ++uPeak)
+        {
+            m_axPeaks[uPeak].ClearStats();
+        }
+        m_bIncludesNetMsgData = false;
+        m_bIncludesGuaranteedData = false;
+    }
+
+
+    // match: 0x01040FA0
+    void RecordMessageInfo(unsigned int uBuffer, unsigned int uSizeInBytes, bool bGuaranteed, bool bNetMsg)
+    {
+        if (uBuffer >= uNUM_BUFFERS)
+        {
+            ASURA_ASSERTF(false, "Invalid Buffer %d", uBuffer);
+        }
+        else
+        {
+            m_axStats[uBuffer].RecordMessageInfo(uSizeInBytes, bGuaranteed);
+        }
+        m_bIncludesNetMsgData = m_bIncludesNetMsgData | bNetMsg;
+        m_bIncludesGuaranteedData = m_bIncludesGuaranteedData | bGuaranteed;
+    }
+
+    // match: 0x01044C60
+    bool GetIncludesNetMsgData() const { return m_bIncludesNetMsgData; }
+    // match: 0x01044CA0
+    bool GetIncludesGuaranteedData() const { return m_bIncludesGuaranteedData; }
+    // match: 0x01047220
+    const Asura_NetDebug_PeakPacketStat &GetAbsolutePeakData() const { return m_axPeaks[PEAK_ABSOLUTE]; }
+    // match: 0x01044CE0
+    const Asura_NetDebug_PeakPacketStat &GetPeakData() const { return m_axPeaks[PEAK]; }
+    // match: 0x01044D20
+    const Asura_NetDebug_PacketStat &GetBuffer(unsigned int uBuffer) const
+    { if (uBuffer >= uNUM_BUFFERS) { ASURA_ASSERTF(false, "Invalid Buffer %d", uBuffer); uBuffer = 0; }
+        return m_axStats[uBuffer];
+    }
 private:
     /* 0x0000 */ Asura_NetDebug_PacketStat m_axStats[2];
     /* 0x0020 */ Asura_NetDebug_PeakPacketStat m_axPeaks[2];
@@ -211,7 +490,112 @@ public:
         DISPLAY_MODE_MAX = 15,
     };
     struct MsgLogSettings {
-        void Reset();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        // match: 0x01040590
+        void Reset()
+        {
+            m_bValid = false;
+        }
         /* 0x0000 */ bool m_bValid;
         /* 0x0001 */ bool m_bLogSent;
         /* 0x0002 */ bool m_bLogReceived;
@@ -232,9 +616,12 @@ public:
     static bool ConsoleCmd_NextDisplayMode(bool bHelp);
     static bool ConsoleCmd_PauseUpdate(bool bPause, bool bInterrogate, bool bHelp);
     static bool ConsoleCmd_SetTargetBandwidth(float fBandwidth, bool bInterrogate, bool bHelp);
-    static Asura_NetDebug_TrafficStats::DISPLAY_MODE GetDisplayMode();
-    static bool IsEnabled();
-    static bool IsLogging();
+    // match: 0x0103D960
+    static Asura_NetDebug_TrafficStats::DISPLAY_MODE GetDisplayMode() { return s_eDisplayMode; }
+    // match: 0x0103D9A0
+    static bool IsEnabled() { return s_bTrafficStatsEnabled; }
+    // match: 0x010403C0
+    static bool IsLogging() { return s_bLoggingEnabled; }
     static void EnableTrafficStats(bool bEnable);
     static void EnableTrafficLogging(bool bEnable);
     static void StartWritingLogs();

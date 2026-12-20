@@ -346,8 +346,8 @@ void Asura_EffectVolume_EntityParameters::RemoveAllEffects()
     }
     m_uNumEffects = 0;
 }
-
 // match: 0x00E98BA0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 float Asura_EffectVolume_EntityParameters::CalculateStrengthFromTransitionVolume(const Asura_Vector_3 &xPosition) const
 {
     float fStrength = 0.0f;

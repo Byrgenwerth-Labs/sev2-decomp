@@ -1331,8 +1331,8 @@ void Asura_GUIMenu_Element_StatusText::ApplyModifierChanges(unsigned int uStateT
     }
 }
 
+
 // match: 0x00F91B30
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_GUIMenu_Element_StatusText::ApplyAnimatorChanges(Asura_GUIMenu_Animator *pxAnim, unsigned int uStateToMatch, Asura_Bounding_Rectangle &xRect, float &fOffsetX, float &fOffsetY, float &fFontScale, unsigned int &uColour, ASURA_TRANSLUCENCY_MODE &eTranslucencyMode, unsigned int &uRenderFlags, const wchar_t **ppwszText, int &iFontID)
 {
 

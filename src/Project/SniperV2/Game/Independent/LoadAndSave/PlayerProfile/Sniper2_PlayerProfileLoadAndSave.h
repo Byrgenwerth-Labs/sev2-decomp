@@ -3,7 +3,7 @@
 class Asura_Chunk_Memory_Stream;
 class Asura_SaveBlock_Base;
 class Asura_StaticSaveBlock;
-template <int N> class Asura_StringBuffer;
+template <unsigned int BUFFER_SIZE> class Asura_StringBuffer;
 class Sniper2_PlayerProfile;
 
 // guess: SNIPER2_LOADSAVE_RESULT: read by 21 modules; narrowest common header (21 readers)
@@ -54,10 +54,16 @@ public:
     static bool DoesAutosaveHaveValidMemoryStick();
     static bool ShouldBeginProfileFlow();
     static bool ProfileFlowFinished();
-    static bool IsCreating();
+    // match: 0x017BEB40
+    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
+    static bool IsCreating() { return Platform_IsCreating(); }
     static bool IsSaving();
-    static bool IsLoading();
-    static bool IsInProfileFlow();
+    // match: 0x017BEB90
+    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
+    static bool IsLoading() { return Platform_IsLoading(); }
+    // match: 0x017BEC40
+    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
+    static bool IsInProfileFlow() { return s_bProfileFlowStarted; }
     static void SetAutoSave(bool);
     static void RequestCheckPointSave();
     static void RequestCheckPointLoad();

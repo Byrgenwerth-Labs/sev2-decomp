@@ -45,13 +45,15 @@ public:
     static void SetBackTextureIsFrontUpsideDown(bool bBackIsFront);
     static void SetRightTextureIsLeftUpsideDown(bool bRightIsLeft);
     static void SetMirrorBelowHorizon(bool bMirror);
-    static void SetDrawClouds(bool bDrawClouds);
+    // match: 0x00C56D40
+    static void SetDrawClouds(bool bDrawClouds) { s_bDrawClouds = bDrawClouds; }
     static void SetUseSecondCloudTexture(bool);
     static const Asura_String &GetTexture(int);
     static void GetOrientationAroundYAxis(float &);
     static void GetColours(float &fRed, float &fGreen, float &fBlue);
     static void GetObjectColours(float &fRed, float &fGreen, float &fBlue);
-    static bool GetDrawClouds();
+    // match: 0x00C56D80
+    static bool GetDrawClouds() { return s_bDrawClouds; }
     static float GetR();
     static float GetG();
     static float GetB();
@@ -65,20 +67,67 @@ public:
     static void SetSkyboxVisible(bool);
     static bool IsSkyboxVisible();
     static void RequestRenderSetup();
-    static void SetSkyboxColour(float *pfColour);
+    // match: 0x00C57750
+    static void SetSkyboxColour(float *pfColour)
+    {
+        for (int i = 0; i < 3; i++) {
+            s_afSkyboxColour[i] = pfColour[i];
+        }
+    }
     static void GetSkyboxColour(float *);
-    static void SetHaze(float *pfColour1, float *pfColour2, bool bDisableHaze, bool bDisable2Haze, bool b1MirrorBelowHorizon, bool b2MirrorBelowHorizon);
+    // match: 0x00C577C0
+    static void SetHaze(float *pfColour1, float *pfColour2, bool bDisableHaze, bool bDisable2Haze, bool b1MirrorBelowHorizon, bool b2MirrorBelowHorizon)
+    {
+        for (int i = 0; i < 3; i++) {
+            s_afHazeColour1[i] = pfColour1[i];
+            s_afHazeColour2[i] = pfColour2[i];
+        }
+        s_bDisableHaze = bDisableHaze;
+        s_bDisable2Haze = bDisable2Haze;
+        s_b1MirrorBelowHorizon = b1MirrorBelowHorizon;
+        s_b2MirrorBelowHorizon = b2MirrorBelowHorizon;
+    }
     static void GetHaze(float *, float *, bool &, bool &, bool &, bool &);
-    static void SetSun(float *pfColour1, float *pfColour2, bool bDisableSun, bool bDisable2Sun);
+    // match: 0x00C57870
+    static void SetSun(float *pfColour1, float *pfColour2, bool bDisableSun, bool bDisable2Sun)
+    {
+        for (int i = 0; i < 3; i++) {
+            s_afSunColour1[i] = pfColour1[i];
+            s_afSunColour2[i] = pfColour2[i];
+        }
+        s_bDisableSun = bDisableSun;
+        s_bDisable2Sun = bDisable2Sun;
+    }
     static void GetSun(float *, float *, bool &, bool &);
-    static void SetHazeStrength(float fStrength1, float fStrength2);
+    // match: 0x00C57910
+    static void SetHazeStrength(float fStrength1, float fStrength2)
+    {
+        s_fHazeStrength1 = fStrength1;
+        s_fHazeStrength2 = fStrength2;
+    }
     static void GetHazeStrength(float *, float *);
-    static void SetSunSize(float fSize1, float fSize2);
+    // match: 0x00C57960
+    static void SetSunSize(float fSize1, float fSize2)
+    {
+        s_fSunStrength1 = fSize1;
+        s_fSunStrength2 = fSize2;
+    }
     static void GetSunSize(float *, float *);
-    static void SetSunDir(float *pfDirection1, float *pfDirection2);
+    // match: 0x00C579B0
+    static void SetSunDir(float *pfDirection1, float *pfDirection2)
+    {
+        for (int i = 0; i < 3; i++) {
+            s_afSunDir1[i] = pfDirection1[i];
+            s_afSunDir2[i] = pfDirection2[i];
+        }
+    }
     static void GetSunDir(float *, float *);
     static bool GetUseNewSkyboxShader();
-    static void SetUseNewSkyboxShader(bool bUseNewSkyboxShader);
+    // match: 0x00C57A30
+    static void SetUseNewSkyboxShader(bool bUseNewSkyboxShader)
+    {
+        s_bUseNewSkyboxShader = bUseNewSkyboxShader;
+    }
 private:
     static float s_afSkyboxColour[3];
     static float s_afHazeColour1[3];
@@ -121,3 +170,31 @@ private:
     static bool Platform_ShouldModifyFogForSkyboxObjects();
     static Asura_Hashed_List<Asura_ClientEntity_PhysicalObject> s_xSkyboxObjects;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x011E6C40
+inline bool Asura_Skybox::IsSkyboxVisible()
+{
+    return s_bSkyboxVisible;
+}

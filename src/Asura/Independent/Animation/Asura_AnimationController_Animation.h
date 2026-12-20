@@ -72,7 +72,8 @@ public:
     float GetDuration() const;
     float GetTimeDelay() const;
     float GetParametricStartTime() const;
-    float GetParametricEndTime() const;
+    // match: 0x0116EBC0
+    float GetParametricEndTime() const { return m_fParametricEndTime; }
     float GetParametricTimer() const;
     bool GetMovementOffset(Asura_Vector_3 *pxOutputPos) const;
     bool GetMovementOffset(Asura_Vector_3 *pxOutputPos, Asura_Quat *pxOutputQuat) const;

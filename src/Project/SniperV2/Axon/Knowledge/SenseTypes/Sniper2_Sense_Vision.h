@@ -11,7 +11,7 @@ class Asura_Vector_3;
 class Sniper2_Knowledge;
 class Sniper2_Knowledge_System;
 
-// pdbx: 0x2482C, 72 bytes, vtable 0x019D4FF0
+// vtable: 0x019D4FF0
 class Sniper2_Sense_Vision : public Axon_Sense<Sniper2_Knowledge> {
 public:
     enum TypeInfo {
@@ -24,20 +24,30 @@ public:
     typedef Axon_Sense<Sniper2_Knowledge> PARENT;
     Sniper2_Sense_Vision(Sniper2_Knowledge_System *pxKnowledgeSystem);
     virtual ~Sniper2_Sense_Vision();
-    virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint);
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual void Update(const float fTimeslice);
-    virtual void PerFrameUpdate(const float fTimeslice); // vtable +0x1C
-    virtual bool HandleMessage(const Asura_Message *pxMessage);
-    virtual void TargetingPrioritiesChanged(); // vtable +0x20
     float GetRange() const;
-    const Asura_Hashed_List<Sniper2_Knowledge> *GetList() const;
-    Asura_Hashed_List<Sniper2_Knowledge> *GetList();
+    const Asura_Hashed_List<Sniper2_Knowledge> *GetList() const { return &m_xVisionList; }
+    Asura_Hashed_List<Sniper2_Knowledge> *GetList() { return &m_xVisionList; }
     Sniper2_Knowledge *GetKnowledgeByID(unsigned int uKnowledgeID);
     bool DoesHaveMoreRecentKnowledgeOf(unsigned int uGuid, float fAge);
     void DestroyAllKnowledge();
     static const Asura_String &GetTypeString(unsigned int uType);
+
+
+
+
+
+    // match: 0x014CE9A0
+    virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint) {}
+    // match: 0x014CE9E0
+    virtual void Update(const float fTimeslice) {}
+    // match: 0x014CEA20
+    virtual void PerFrameUpdate(const float fTimeslice) {}
+    // match: 0x014CEA60
+    virtual bool HandleMessage(const Asura_Message *pxMessage) { return false; }
+    // match: 0x014CEAA0
+    virtual void TargetingPrioritiesChanged() {}
 protected:
     virtual bool IsPointInFrustum(const Asura_Vector_3 &xPoint); // vtable +0x24
     /* 0x0020 */ float m_fRange;
@@ -47,5 +57,5 @@ protected:
     /* 0x0030 */ float m_fRangeModifier;
     /* 0x0034 */ Asura_Hashed_List<Sniper2_Knowledge> m_xVisionList;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

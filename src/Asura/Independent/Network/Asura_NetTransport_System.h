@@ -31,6 +31,7 @@ enum Asura_Close_Reason {
 
 // pdbx: 0x9B33, 16 bytes
 class Asura_Network_Buffer_Entry {
+    friend class Asura_Network_Buffer;
 public:
     Asura_Network_Buffer_Entry();
     ~Asura_Network_Buffer_Entry();
@@ -68,7 +69,7 @@ private:
     /* 0x0804 */ unsigned int m_uNumberOfMessages;
     /* 0x0808 */ unsigned int m_uTotalMessageSize;
     /* 0x080C */ float m_fCurrentBufferUsage;
-    /* 0x0810 */ float m_fPeakBufferUsage;
+    /* 0x0810 */ mutable float m_fPeakBufferUsage;
 };
 
 // pdbx: 0x9BA0, 1 bytes
@@ -123,7 +124,8 @@ public:
     static Asura_NetSocket *GetSocket();
     static void CloseSocket();
     static bool NeedToCloseSocketManually();
-    static bool HasSocket();
+    // match: 0x013FEDD0
+    static bool HasSocket() { return s_pxSocket != 0; }
 #ifdef SetPort
 #undef SetPort
 #endif

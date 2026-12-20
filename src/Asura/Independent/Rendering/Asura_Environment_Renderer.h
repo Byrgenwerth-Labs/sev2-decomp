@@ -1,11 +1,28 @@
 #pragma once
 
+#include "Core/Asura_Maths.h"
+#include "Debugging/Asura_Assert.h"
+
 class Asura_AMatrix4x4;
 class Asura_Chunk_Stream;
-class Asura_EnvironmentRenderer_Strip;
 class Asura_MaterialResponse;
 class Asura_RenderPhotonData;
 class Asura_StaticBVH;
+
+// pdbx: 0x18562, 64 bytes
+class Asura_EnvironmentRenderer_Strip {
+public:
+    /* 0x0000 */ unsigned int m_uVertexBufferId;
+    /* 0x0004 */ unsigned int m_uIndexBufferId;
+    /* 0x0008 */ unsigned int m_uNumberOfVertices;
+    /* 0x000C */ unsigned int m_uNumberOfIndices;
+    /* 0x0010 */ unsigned int m_uStartVertex;
+    /* 0x0014 */ unsigned int m_uStartIndex;
+    /* 0x0018 */ unsigned int m_auMaterialResponseHashIDs[2];
+    /* 0x0020 */ unsigned int m_uFlags;
+    /* 0x0024 */ unsigned int m_uNumberOfTriangles;
+    /* 0x0028 */ Asura_Bounding_Box m_xBoundingBox;
+};
 
 class Asura_Environment_Renderer {
     enum ASURA_ENV_RENDER_TYPE {
@@ -41,7 +58,6 @@ public:
     static unsigned int GetNumberOfIndices(unsigned int);
     static unsigned int GetNumberOfVertices(unsigned int);
     static void SetTexturePriorities();
-    static Asura_EnvironmentRenderer_Strip &GetStrip(unsigned int);
     static bool RenderToShadowCubemap(const Asura_RenderPhotonData &, Asura_AMatrix4x4 *, int);
     static void RenderToShadowProjector(const Asura_RenderPhotonData &, Asura_AMatrix4x4 *);
     static void RenderToCSMShadow(const unsigned int, Asura_AMatrix4x4 *);
@@ -76,6 +92,14 @@ private:
     static void Platform_BindIndexBuffer(unsigned int);
     static void Platform_BindVertexBuffer(unsigned int, ASURA_ENV_VERTEX_TYPE);
     static void Render_ZPrePassSolidAlphaTestStrips();
+public:
+    // match: 0x0114E640
+    static Asura_EnvironmentRenderer_Strip &GetStrip(unsigned int uStrip)
+    {
+        ASURA_ASSERT(uStrip<s_uNumberOfStrips, "Code bug: invalid strip");
+        return s_pxEnvironmentStrips[uStrip];
+    }
+private:
     static bool Platform_ZPrePassSetup();
     static void Platform_ZPrePassCleanup();
     static void Platform_ZPrePassRender(const Asura_EnvironmentRenderer_Strip *, unsigned int);
@@ -111,3 +135,27 @@ private:
     static bool s_bStripInformationGathered;
     static bool s_bRefractiveStripsVisible;
 };
+
+// match: 0x0114E0F0
+inline bool Asura_Environment_Renderer::IsOpaqueStrip(unsigned int uStripNo)
+{
+    return uStripNo < s_uNumOpaqueStrips;
+}
+
+// match: 0x0114D7F0
+inline bool Asura_Environment_Renderer::IsSolidAlphaTestStrip(unsigned int uStripNo)
+{
+    return (uStripNo >= s_uFirstSolidAlphaStrip && uStripNo < s_uEndSolidAlphaStrips);
+}
+
+// match: 0x0114D860
+inline bool Asura_Environment_Renderer::IsDecalStrip(unsigned int uStripNo)
+{
+    return (uStripNo >= s_uFirstDecalStrip && uStripNo < s_uEndDecalStrips);
+}
+
+// match: 0x0114E050
+inline bool Asura_Environment_Renderer::ShouldStripCastShadow(unsigned int uStripNo)
+{
+    return IsOpaqueStrip(uStripNo) || IsSolidAlphaTestStrip(uStripNo);
+}

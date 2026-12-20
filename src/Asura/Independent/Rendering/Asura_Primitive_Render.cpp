@@ -1250,9 +1250,9 @@ bool RenderCylinder(const bool bWorldSpace, const bool bIgnoreZBuffer)
 
     return true;
 }
+
 // match: 0x01162A50
-bool RenderCapsule(const bool bWorldSpace, const bool bIgnoreZBuffer)
-{
+bool RenderCapsule(const bool bWorldSpace, const bool bIgnoreZBuffer) {
     Asura_Vector_3 xPosition;
     if (!ReadVector(xPosition, false)) {
 

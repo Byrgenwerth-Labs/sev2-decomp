@@ -131,3 +131,9 @@ private:
     static bool (__cdecl *s_pfnGenericCutsceneCallbackWithData)(unsigned int, Asura_Cutscene **, void *);
     static void *s_pGenericCutsceneCallbackUserData;
 };
+
+// match: 0x011E71F0
+inline void Asura_Cutscene_System::RenderSubtitles()
+{
+    TraverseCurrentCutscenes(RenderSubtitles_Callback, true);
+}

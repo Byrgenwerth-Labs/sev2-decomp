@@ -4,7 +4,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x18F58, 52 bytes, vtable 0x01949F20
+// vtable: 0x01949F20
 class Asura_ServerEntity_AttractorController : public Asura_Entity_Server {
 public:
     enum {
@@ -15,10 +15,8 @@ public:
     static void Create(unsigned int uGuid, Asura_Chunk_Stream &xStream);
     Asura_ServerEntity_AttractorController(unsigned short usClassification, unsigned int uGuid);
     virtual ~Asura_ServerEntity_AttractorController();
-    virtual bool HasClientEntities() const;
     void SetToolsAttractorID(unsigned int);
     unsigned int GetToolsAttractorID() const;
-    virtual bool CanBeSavedToChunk() const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
 protected:
@@ -29,6 +27,23 @@ protected:
     /* 0x002C */ unsigned int *m_puCompiledAttractorIDs;
 private:
     /* 0x0030 */ unsigned int m_uToolsAttractorID;
+public:
+
+
+
+
+
+
+
+
+
+    // match: 0x00DAC970
+    virtual bool HasClientEntities() const { return false; }
+
+
+
+    // match: 0x00DAC9B0
+    virtual bool CanBeSavedToChunk() const { return true; }
 };
 
 // guess: Asura_Message_AttractorFlags: read by 2 modules; narrowest common header (4 readers)

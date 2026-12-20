@@ -92,7 +92,8 @@ public:
     virtual Asura_Navigation::NavigationFunctor::Status AsynchFindPathTo(const Asura_Vector_3 &xDestPos);
     virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos);
     bool IsOnEnvHook() const;
-    bool IsMoving() const;
+    // match: 0x01481BE0
+    bool IsMoving() const { return m_eMovementMode == MOVEMENT_MOVING; }
     bool IsIdle() const;
     void GetDestinationPosition(Asura_Vector_3 &xDestPos);
     void SetShouldForceMoveDirection(bool bVal);

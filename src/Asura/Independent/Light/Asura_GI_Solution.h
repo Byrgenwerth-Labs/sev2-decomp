@@ -8,7 +8,8 @@ class Asura_GI_IrradianceSample {
     friend class Asura_GI_Solution_Handler;
     friend class Asura_Chunk_GI_Solution;
 
-    unsigned int GetPlaneAxis() const;
+    // match: 0x0101E970
+    unsigned int GetPlaneAxis() const { return m_uPlaneSplitFlag & 3; }
 
     union {
         float m_afPosition[3];
@@ -115,54 +116,54 @@ private:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 class Asura_GI_Solution {
 public:
     static void DoDebugOverlay(void *const);
     static void Initialise();
     static void Reset();
     static void Shutdown();
-    static void GetStaticIrradiance(Asura_SphericalHarmonics_Order2_RGB &, const Asura_Vector_3 &);
-    static void GetDynamicIrradiance(Asura_SphericalHarmonics_Order2_RGB &, const Asura_Vector_3 &);
+    // match: 0x01020390
+    static void GetStaticIrradiance(Asura_SphericalHarmonics_Order2_RGB &xResult, const Asura_Vector_3 &xPosition)
+    {
+        GetCurrentHandler().GetStaticIrradiance(xResult, xPosition);
+    }
+
+    // match: 0x010203F0
+    static void GetDynamicIrradiance(Asura_SphericalHarmonics_Order2_RGB &xResult, const Asura_Vector_3 &xPosition)
+    {
+        GetCurrentHandler().GetDynamicIrradiance(xResult, xPosition);
+    }
     static void GetTotalIrradiance(Asura_SphericalHarmonics_Order2_RGB &, const Asura_Vector_3 &);
     static void CalculateDiffuseAtPoint(Asura_RGBA &, const Asura_Vector_3 &);
     static void CalculateDiffuseAtPoint(Asura_RGBA &, const Asura_Vector_3 &, const Asura_Vector_3 &, bool);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

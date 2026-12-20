@@ -1,5 +1,8 @@
 #pragma once
 
+#define ASURA_SORTEDRENDER_QUEUESIZE 512
+#define ASURA_SORTEDRENDER_STORAGESIZE 65536
+
 class Asura_Animation;
 class Asura_Vector_3;
 
@@ -32,12 +35,17 @@ struct Asura_SortedRenderItem_Animation : public Asura_SortedRenderItem {
 
 // vtable: 0x01999F10
 class Asura_SortedRender_CustomRenderer {
+    friend class Asura_SortedRender;
 public:
     Asura_SortedRender_CustomRenderer();
-    virtual ~Asura_SortedRender_CustomRenderer();
-    virtual bool ShouldReplaceAsuraRender(Asura_Animation *);
-    virtual void RenderOpaque();
-    virtual void RenderTransparent();
+    // match: 0x0116F4D0
+    virtual ~Asura_SortedRender_CustomRenderer() {}
+    // match: 0x0116F3A0
+    virtual bool ShouldReplaceAsuraRender(Asura_Animation *pxAnimation) { return false; }
+    // match: 0x0116F3E0
+    virtual void RenderOpaque() {}
+    // match: 0x0116F420
+    virtual void RenderTransparent() {}
 
 private:
     Asura_SortedRender_CustomRenderer *m_pxStackPrevious;
@@ -54,7 +62,8 @@ public:
     static void RenderTransparentItems();
     static bool IsTransparentPass();
     static void SetTransparentPass(bool);
-    static bool IsActive();
+    // match: 0x00BC8720
+    static bool IsActive() { return s_bActive; }
     static void AddAnimation(Asura_Animation *, unsigned int, unsigned int);
     static void SetObjectInstancing(bool);
     static void SetIsFirstInstanceObject(bool);
@@ -63,9 +72,11 @@ public:
     static void SetCurrentInstanceObject(int);
     static void SetCurrentInstanceNumStrips(int);
     static void SetCurrentInstanceNumObjects(int);
-    static bool IsObjectInstanced();
+    // match: 0x00BC8760
+    static bool IsObjectInstanced() { return s_bIsInstancingOn; }
     static bool GetIsFirstInstanceObject();
-    static int GetCurrentInstanceStrip();
+    // match: 0x00BC87A0
+    static int GetCurrentInstanceStrip() { return s_iCurrentInstanceStrip; }
     static int GetCurrentInstanceCamera();
     static int GetCurrentInstanceObject();
     static int GetCurrentInstanceNumStrips();

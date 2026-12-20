@@ -4,11 +4,12 @@
 
 class Asura_Animation;
 
-// pdbx: 0x18743, 64 bytes, vtable 0x019BB68C
+// vtable: 0x019BB68C
 class Asura_FacialAnimation_BoneDataModifier : public Asura_Animation_BoneDataModifier {
 public:
     Asura_FacialAnimation_BoneDataModifier(Asura_Animation *pxAnimation, const unsigned int uFaceHash);
-    virtual ~Asura_FacialAnimation_BoneDataModifier();
+    // match: 0x013D9F80
+    virtual ~Asura_FacialAnimation_BoneDataModifier() {}
     virtual void UpdateBoneData(const int iFirstBone, const int iLastBone);
     void SetAnimatedParameters(const float fEyeBlend, const float fLeftRight, const float fUpDown, const float fFocus, const float fClose, const float fSquint, const float fBalance);
     typedef Asura_Animation_BoneDataModifier PARENT;

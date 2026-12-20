@@ -6,7 +6,8 @@ public:
     static void Initialise();
     static void Shutdown();
     static void Reset();
-    static void Render();
+    // match: 0x01145FC0
+    static void Render() { }
     static void PrepareDepthData();
     static void ApplyToScene();
 protected:

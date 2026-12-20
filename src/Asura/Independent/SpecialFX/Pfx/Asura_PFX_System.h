@@ -72,12 +72,17 @@ public:
     static float GetEffectAge(unsigned int uEffectID);
     static ASURA_PFX_EFFECT_STATE GetEffectState(unsigned int uEffectID);
     static unsigned int RegisterEffect(Asura_PFX_Effect *pxEffect);
-    static void AddEffectToMainUpdate(Asura_PFX_Effect *pxEffect);
+    // match: 0x011EC520
+    static void AddEffectToMainUpdate(Asura_PFX_Effect *pxEffect) { AddEffectToTree(pxEffect, s_xEffectTreeMainUpdate, true); }
     static void AddEffectToThreadedUpdate(Asura_PFX_Effect *pxEffect);
-    static void AddEffectToSoundUpdate(Asura_PFX_Effect *pxEffect, bool bWarnIfAlreadyInTree);
-    static void AddEffectToPhotonUpdate(Asura_PFX_Effect *pxEffect, bool bWarnIfAlreadyInTree);
-    static void AddEffectToLightingUpdate(Asura_PFX_Effect *pxEffect, bool bWarnIfAlreadyInTree);
-    static void AddEffectToBBUpdate(Asura_PFX_Effect *pxEffect, bool bWarnIfAlreadyInTree);
+    // match: 0x011EC580
+    static void AddEffectToSoundUpdate(Asura_PFX_Effect *pxEffect, bool bWarnIfAlreadyInTree) { AddEffectToTree(pxEffect, s_xEffectTreeSoundUpdate, bWarnIfAlreadyInTree); }
+    // match: 0x011EC5E0
+    static void AddEffectToPhotonUpdate(Asura_PFX_Effect *pxEffect, bool bWarnIfAlreadyInTree) { AddEffectToTree(pxEffect, s_xEffectTreePhotonUpdate, bWarnIfAlreadyInTree); }
+    // match: 0x011EC640
+    static void AddEffectToLightingUpdate(Asura_PFX_Effect *pxEffect, bool bWarnIfAlreadyInTree) { AddEffectToTree(pxEffect, s_xEffectTreeLightingUpdate, bWarnIfAlreadyInTree); }
+    // match: 0x011EC6A0
+    static void AddEffectToBBUpdate(Asura_PFX_Effect *pxEffect, bool bWarnIfAlreadyInTree) { AddEffectToTree(pxEffect, s_xEffectTreeBBUpdate, bWarnIfAlreadyInTree); }
     static void AddSourceToRenderQueue(ASURA_PFX_RENDER_TYPE eType, Asura_PFX_Source *pxSource, unsigned int uSourceIndex);
     static void Platform_BeginUpdate();
     static void Platform_EndUpdate();
@@ -96,8 +101,10 @@ public:
     static void SetClearTemplatesOnReset(bool bClear);
     static bool QueueOneShotSoundEvent(const unsigned int uSoundEvent, const Asura_Vector_3 &xPosition);
     static bool PlayOneShotSoundEvent(const unsigned int uSoundEvent, const Asura_Vector_3 &xPosition);
-    static const Asura_Vector_3 &GetAffectorVelocity();
-    static float GetMaxLightingLuminance();
+    // match: 0x011FC650
+    static const Asura_Vector_3 &GetAffectorVelocity() { return s_xAffectorVelocity; }
+    // match: 0x011EB3E0
+    static float GetMaxLightingLuminance() { return s_fMaxLightingLuminance; }
 private:
     static void RenderHeatHaze();
     static Asura_PFX_Effect *GetEffect(unsigned int uEffectID);
@@ -135,8 +142,9 @@ private:
 
 
 
-// match: 0x011EC520
-inline void Asura_PFX_System::AddEffectToMainUpdate(Asura_PFX_Effect *pxEffect) { Asura_PFX_System::AddEffectToTree(pxEffect, Asura_PFX_System::s_xEffectTreeMainUpdate, true); }
+
+
+
 
 
 

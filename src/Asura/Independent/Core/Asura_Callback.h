@@ -516,10 +516,6 @@ private:
 
 
 
-
-
-
-
 template<class R, class U1, class U2>
 class Asura_Callback_2UserData : public Asura_Callback_Base<R> {
     typedef R (__cdecl *CallbackFnPtr)(U1, U2);
@@ -531,6 +527,10 @@ public:
     }
     Asura_Callback_2UserData();
     void SetCallback(CallbackFnPtr, U1, U2);
+
+
+
+
     // match: 0x00CFD3C0
     virtual Asura_Callback_Base<R> *Clone() const
     {
@@ -541,10 +541,15 @@ public:
     {
         return new(pMemory) Asura_Callback_2UserData<R, U1, U2>(m_pCallbackFnPtr, m_xUserData1, m_xUserData2);
     }
+
     // match: 0x00CFD540
     virtual R Execute() const { return m_pCallbackFnPtr(m_xUserData1, m_xUserData2); }
     // match: 0x00CFD5B0
     virtual bool IsNull() const { return m_pCallbackFnPtr == NULL; }
+
+
+
+
     // match: 0x00CFD600
     virtual unsigned int GetSize() const { return sizeof(*this); }
 private:
@@ -552,12 +557,6 @@ private:
     U2 m_xUserData2;
     CallbackFnPtr m_pCallbackFnPtr;
 };
-
-
-
-
-
-
 
 
 
@@ -736,6 +735,12 @@ private:
     unsigned int m_uType;
 };
 
+template<class R, class A1>
+class Asura_Callback_Wrapper_1Arg {
+public:
+    Asura_Callback_Wrapper_1Arg(const Asura_Callback_Wrapper_1Arg &);
+    Asura_Callback_Wrapper_1Arg(const Asura_Callback_Base_1Arg<R, A1> &);
+    Asura_Callback_Wrapper_1Arg(const Asura_Callback_Base_1Arg<R, A1> *);
 
 
 
@@ -752,6 +757,12 @@ private:
 
 
 
+    // match: 0x011F4330
+    Asura_Callback_Wrapper_1Arg()
+    {
+        m_pxCallback = NULL;
+    }
+    const Asura_Callback_Wrapper_1Arg &operator=(const Asura_Callback_Wrapper_1Arg &);
 
 
 
@@ -776,6 +787,18 @@ private:
 
 
 
+    // match: 0x011F4380
+    ~Asura_Callback_Wrapper_1Arg()
+    {
+        delete m_pxCallback;
+    }
+    bool operator==(const Asura_Callback_Wrapper_1Arg &) const;
+    void SetCallback(const Asura_Callback_Base_1Arg<R, A1> *pxCallback)
+    {
+        delete m_pxCallback;
+        m_pxCallback = pxCallback ? pxCallback->Clone() : NULL;
+    }
+    const Asura_Callback_Base_1Arg<R, A1> *GetCallback() const { return m_pxCallback; }
 
 
 
@@ -790,49 +813,26 @@ private:
 
 
 
+    // match: 0x011F1EE0
+    bool IsValid() const { return m_pxCallback && !m_pxCallback->IsNull(); }
+    bool IsNull() const { return !m_pxCallback || m_pxCallback->IsNull(); }
+    void MakeNull()
+    {
+        delete m_pxCallback;
+        m_pxCallback = NULL;
+    }
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    // match: 0x011F1F80
+    R Execute(A1 xArg) const
+    {
+        return m_pxCallback->Execute(xArg);
+    }
+private:
+    Asura_Callback_Base_1Arg<R, A1> *m_pxCallback;
+};
 
 
 

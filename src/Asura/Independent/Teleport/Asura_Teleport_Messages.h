@@ -51,3 +51,75 @@ private:
     /* 0x0040 */ float m_fFadeOutDuration;
     /* 0x0044 */ unsigned int m_uFadeColour;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01220660
+inline float Asura_Message_BeginPlayerTeleport::GetFadeInDuration() const { return m_fFadeInDuration; }
+
+// match: 0x012206A0
+inline float Asura_Message_BeginPlayerTeleport::GetFadeOutDuration() const { return m_fFadeOutDuration; }
+
+// match: 0x012206E0
+inline unsigned int Asura_Message_BeginPlayerTeleport::GetFadeColour() const { return m_uFadeColour; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01220720
+inline bool Asura_Message_BeginPlayerTeleport::GetDestinationData(const unsigned int uIndex, Asura_Vector_3 &xPosition, Asura_Quat &xOrientation) const
+{
+    if ((m_uDestinationDataPresentBits & (1 << uIndex)) == 0) {
+        return false;
+    } else {
+        xPosition = m_axPositions[uIndex];
+        xOrientation = m_axOrientations[uIndex];
+        return true;
+    }
+}

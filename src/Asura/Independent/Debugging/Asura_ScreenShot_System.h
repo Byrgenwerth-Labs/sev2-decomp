@@ -7,10 +7,9 @@ class Asura_Vector_2;
 
 class Asura_ScreenShot_System {
 public:
-    static const unsigned int uMAX_MAGNIFICATION;
+    static const unsigned int uMAX_MAGNIFICATION = 16;
     typedef void (__cdecl RenderFn)();
     static void RenderHiResScreenshot(void (__cdecl *)(), bool);
-    static void TakeNormalScreenShot();
     static void TakeNonFullScreenScreenShot(const Asura_IntVector_2, const Asura_IntVector_2, const bool);
 
 
@@ -58,7 +57,8 @@ public:
 
 
 
-
+    // match: 0x00D6A290
+    static void TakeNormalScreenShot() { s_bTakeScreenShot = true; s_bFullScreen = true; }
 
 
 

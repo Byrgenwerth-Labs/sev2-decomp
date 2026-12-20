@@ -214,9 +214,9 @@ bool Asura_Chunk_PFX_SourceTemp::Process(Asura_Chunk_Stream &xStream) const
     }
     return true;
 }
+
 // match: 0x00C43820
-bool Asura_Chunk_PFX_EffectTemp::Process(Asura_Chunk_Stream &xStream) const
-{
+bool Asura_Chunk_PFX_EffectTemp::Process(Asura_Chunk_Stream &xStream) const {
     if (Asura_PFX_TemplateStorage<Asura_PFX_Effect_Template, 9>::AddExistingTemplateToCurrentBank(m_uNameHash)) {
         return false;
     }

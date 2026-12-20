@@ -39,7 +39,8 @@ public:
     virtual const Asura_Vector_3 &GetAimDirection() const;
     void SetAimDirection(Asura_Vector_3 &xAimDir);
     const Asura_Vector_3 &GetMGAimDirection() const;
-    void SetMGAimDirection(Asura_Vector_3 &xAimDir);
+    // match: 0x014A1750
+    void SetMGAimDirection(Asura_Vector_3 &xAimDir) { m_xMGAimDir = xAimDir; }
     const Asura_Vector_3 &GetTurretAimDirection() const;
     void SetTurretAimDirection(Asura_Vector_3 &xAimDir);
     static Sniper2_ServerVehicle_Tank *FindEntity(unsigned int uGUID);

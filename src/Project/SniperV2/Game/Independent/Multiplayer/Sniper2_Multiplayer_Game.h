@@ -18,7 +18,8 @@ public:
     static void BeginMultiplayerMatch();
     static bool CheckMultiplayerMatchStatus();
     static void EndMultiplayerMatch();
-    static bool IsMultiplayerMatchInProgress();
+    // match: 0x017DA030
+    static bool IsMultiplayerMatchInProgress() { return s_bMultiplayerMatchInProgress; }
     static float GetMatchTimeRemaining();
     static float GetMatchEndTimeElapsed();
     static unsigned int GetEndGameState();

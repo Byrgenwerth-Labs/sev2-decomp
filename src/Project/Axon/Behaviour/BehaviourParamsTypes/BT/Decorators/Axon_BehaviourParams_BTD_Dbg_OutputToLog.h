@@ -19,11 +19,39 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual bool IsDebugOnlyNode() const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0186CF10
+    virtual bool IsDebugOnlyNode() const { return true; }
+
+    // match: 0x0186CF50
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x0186CFA0
+    static const char *GetTypeNameStatic() { return "Dbg - Output To Log"; }
     /* 0x0020 */ Asura_String m_axOutputStrings[4];
     static const char *s_aszEventStrings[4];
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

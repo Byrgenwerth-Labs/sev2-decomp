@@ -4,7 +4,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x16D45, 32 bytes, vtable 0x019D186C
+// vtable: 0x019D186C
 class Sniper2_BehaviourParams_BTA_IncrementTacticalRouteIndex : public Axon_BehaviourParams_BTA_Base {
 public:
     typedef Axon_BehaviourParams_BTA_Base PARENT;
@@ -12,8 +12,10 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+    // match: 0x014AF070
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x014AF0C0
+    static const char *GetTypeNameStatic() { return "Increment Tactical Route Index"; }
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 6;
 };

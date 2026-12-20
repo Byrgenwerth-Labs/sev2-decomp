@@ -179,7 +179,8 @@ public:
     // match: 0x00F83120
     void SetUseGameTimeScale(bool bUseGameTimeScale) { m_bUseGameTimeScale = bUseGameTimeScale; }
     bool SetPlaySpeed(float fSpeed);
-    float GetPlayedTimeInSeconds();
+    // match: 0x00F38840
+    float GetPlayedTimeInSeconds() { return Platform_GetPlayedTimeInSeconds(); }
     bool SetPlayPosition(float fTime);
     int GetSourceVoiceHandle() const;
     unsigned int GetSoundTrackIndex() const;

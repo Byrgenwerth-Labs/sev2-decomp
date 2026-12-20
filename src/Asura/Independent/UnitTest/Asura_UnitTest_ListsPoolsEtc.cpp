@@ -41,8 +41,8 @@ static int IncreasingSort(const int &iOne, const int &iTwo) {
     }
 }
 // match: 0x012E5810
-void LinkListGeneralTestsTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void LinkListGeneralTestsTest::PerformTest() {
 
     Asura_LinkList<int> xList;
     ASURA_UNITTEST_CHECK_EQUAL(0, xList.Size());
@@ -170,9 +170,9 @@ void LinkListGeneralTestsTest::PerformTest()
     ASURA_UNITTEST_CHECK_EQUAL(13, xList.Size());
     xList.Clear();
 }
+
 // match: 0x012E83C0
-void Asura_RingBufferGeneralTestsTest::PerformTest()
-{
+void Asura_RingBufferGeneralTestsTest::PerformTest() {
 
     const unsigned int uRING_BUFFER_SIZE = 2048;
     const unsigned int uBUFFERSIZE = 1024;
@@ -495,8 +495,8 @@ void Asura_RingBufferGeneralTestsTest::PerformTest()
     while (uTestRead < uNUMTESTS);
 
 }
+
 // match: 0x012E9BB0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void TemplateTreeGeneralTestsTest::PerformTest() {
     Asura_TemplateTree<unsigned int, unsigned int> xTree;
     ASURA_UNITTEST_CHECK_EQUAL(0, xTree.GetNumberOfNodes());
