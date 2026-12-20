@@ -18,7 +18,8 @@ struct Axon_ChooseNode_ObjectData {
     void ResetScore();
     // match: 0x01828D30
     float GetScore() const { return m_fScore; }
-    void AddToScore(const float fDelta);
+    // match: 0x01814AC0
+    void AddToScore(const float fDelta) { m_fScore += fDelta; }
 private:
     /* 0x0000 */ const Asura_Entity_Server *m_pxServerEntity;
     /* 0x0004 */ Asura_Vector_3 m_xPosition;
@@ -31,18 +32,21 @@ public:
     Axon_ChooseNode_ScoreItem(const unsigned int uType);
     Axon_ChooseNode_ScoreItem(const Axon_ChooseNode_ScoreItem &xRHS);
     virtual ~Axon_ChooseNode_ScoreItem(); // vtable +0x00
-    unsigned int GetType() const;
+    // match: 0x01814B20
+    unsigned int GetType() const { return m_uType; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x04
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const; // vtable +0x08
     virtual bool PreScoreInitialise(const Axon_Behaviour &xOwnerBehaviour); // vtable +0x0C
     virtual void PostScoreShutdown(); // vtable +0x10
     virtual Axon_ChooseNode_ScoreItem *Clone() const = 0; // vtable +0x14
-    float GetScore(const Axon_Behaviour &xOwnerBehaviour, const Axon_ChooseNode_ObjectData &xOD) const;
+    // match: 0x01814B60
+    float GetScore(const Axon_Behaviour &xOwnerBehaviour, const Axon_ChooseNode_ObjectData &xOD) const { return ScoreNode(xOwnerBehaviour, xOD) * GetWeight(); }
     static Axon_ChooseNode_ScoreItem *Create(const unsigned int uScoreItemType);
     static void Destroy(Axon_ChooseNode_ScoreItem *pxScoreItem);
 protected:
     virtual float ScoreNode(const Axon_Behaviour &, const Axon_ChooseNode_ObjectData &) const = 0; // vtable +0x18
-    float GetWeight() const;
+    // match: 0x01814BF0
+    float GetWeight() const { return m_fWeight; }
 private:
     static Axon_ChooseNode_ScoreItem *Project_Create(const unsigned int uScoreItemType);
     Axon_ChooseNode_ScoreItem &operator=(const Axon_ChooseNode_ScoreItem &);
@@ -277,3 +281,6 @@ private:
     /* 0x0008 */ const unsigned int m_uMaxNumODs;
     /* 0x000C */ const bool m_bIncludeOccupiedNodes;
 };
+
+Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Axon_ChooseNode_ScoreItem &xValue);
+Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Axon_ChooseNode_ScoreItem &xValue);

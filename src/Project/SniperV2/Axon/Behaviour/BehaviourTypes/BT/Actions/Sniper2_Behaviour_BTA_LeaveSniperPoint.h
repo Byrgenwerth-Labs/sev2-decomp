@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Behaviour/BehaviourTypes/BT/Actions/Axon_Behaviour_BTA_Base.h"
+#include "Core/BrainTypes/Axon_Project_Brain.h"
 
 class Asura_Chunk_Stream;
 class Asura_Vector_2;
@@ -17,6 +18,7 @@ public:
     virtual bool Activate();
     virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos);
 private:
-    Axon_Project_Brain &GetProjectBrain() const;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    // match: 0x0148B350
+    Axon_Project_Brain &GetProjectBrain() const { return static_cast<Axon_Project_Brain &>(GetBrain()); }
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

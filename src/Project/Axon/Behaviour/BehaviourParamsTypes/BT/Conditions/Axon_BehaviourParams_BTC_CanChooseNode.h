@@ -27,5 +27,5 @@ public:
     /* 0x00A8 */ Axon_ChooseNode_PickItem *m_pxPickItem;
     /* 0x00AC */ Axon_MetaValue m_xNode;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 5;
 };
