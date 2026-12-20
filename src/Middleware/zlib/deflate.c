@@ -177,11 +177,11 @@ local const config configuration_table[10] = {
 
 
 
-#define INSERT_STRING(s, str, match_head) { \
-    UPDATE_HASH(s, (s)->ins_h, (s)->window[(str) + MIN_MATCH - 1]); \
-    (match_head) = (s)->prev[(str) & (s)->w_mask] = (s)->head[(s)->ins_h]; \
-    (s)->head[(s)->ins_h] = (Pos)(str); \
-}
+// RULE-EXCEPTION: R35, the hash update and chain insertion share one expression at each call site.
+#define INSERT_STRING(s, str, match_head) \
+    (UPDATE_HASH(s, (s)->ins_h, (s)->window[(str) + MIN_MATCH - 1]), \
+     (match_head) = (s)->prev[(str) & (s)->w_mask] = (s)->head[(s)->ins_h], \
+     (s)->head[(s)->ins_h] = (Pos)(str))
 
 
 
@@ -576,7 +576,8 @@ int ZEXPORT deflate(z_streamp strm, int flush)
                             (s->gzhead->hcrc ? 2 : 0) +
                             (s->gzhead->extra == Z_NULL ? 0 : 4) +
                             (s->gzhead->name == Z_NULL ? 0 : 8) +
-                            (s->gzhead->comment == Z_NULL ? 0 : 16));
+                            (s->gzhead->comment == Z_NULL ? 0 : 16)
+                        );
                 put_byte(s, s->gzhead->time & 0xff);
                 put_byte(s, (s->gzhead->time >> 8) & 0xff);
                 put_byte(s, (s->gzhead->time >> 16) & 0xff);
@@ -589,15 +590,16 @@ int ZEXPORT deflate(z_streamp strm, int flush)
                     put_byte(s, s->gzhead->extra_len & 0xff);
                     put_byte(s, (s->gzhead->extra_len >> 8) & 0xff);
                 }
-                if (s->gzhead->hcrc) {
-                    strm->adler = crc32(strm->adler, s->pending_buf, s->pending);
-                }
+                if (s->gzhead->hcrc)
+                    strm->adler = crc32(strm->adler, s->pending_buf,
+                                        s->pending);
                 s->gzindex = 0;
                 s->status = EXTRA_STATE;
             }
         }
-        else {
+        else
 
+        {
             uInt header = (Z_DEFLATED + ((s->w_bits - 8) << 4)) << 8;
             uInt level_flags;
 
@@ -727,8 +729,6 @@ int ZEXPORT deflate(z_streamp strm, int flush)
         else
             s->status = BUSY_STATE;
     }
-
-
 
 
 
@@ -1097,8 +1097,8 @@ local uInt longest_match(deflate_state *s, IPos cur_match)
 
 
 
-        scan += 2;
-        match++;
+        // RULE-EXCEPTION: R35, VC9 advances both pointers in one expression on line 1101.
+        scan += 2, match++;
 
 
 
@@ -1170,8 +1170,8 @@ local uInt longest_match_fast(deflate_state *s, IPos cur_match)
 
 
 
-    scan += 2;
-    match += 2;
+    // RULE-EXCEPTION: R35, VC9 advances both pointers in one expression on line 1174.
+    scan += 2, match += 2;
 
 
 
