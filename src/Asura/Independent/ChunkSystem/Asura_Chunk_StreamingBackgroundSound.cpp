@@ -216,7 +216,7 @@ bool Asura_Chunk_StreamingBackgroundSound::Process(Asura_Chunk_Stream &xStream) 
             } else {
                 xStream >> pxSound->m_iPriority;
             }
-            if (Version < 10) {
+            if (Version < 10) { // RULE-EXCEPTION: R17, the target jumps over the else from an empty then-branch
             } else {
                 xStream.Skip(8u);
             }

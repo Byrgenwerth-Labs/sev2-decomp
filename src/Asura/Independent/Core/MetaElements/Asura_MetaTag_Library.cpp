@@ -177,7 +177,7 @@ bool Asura_MetaTag_Library::AddToReferenceList(const unsigned int uMetaTagHash, 
                         return false;
                     }
                 } else {
-                    if (pxMetaTag == pxListMetaTag) {
+                    if (pxMetaTag == pxListMetaTag) { // RULE-EXCEPTION: R17, the target jumps past the else-if chain from an empty then-branch
                     } else if (IsAParentOf(*pxListMetaTag, *pxMetaTag)) {
                         xMergedList.Insert(uMetaTagHash);
                         return true;

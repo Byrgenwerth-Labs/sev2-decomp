@@ -287,7 +287,7 @@ bool Asura_ClientEntity_FMVController::HandleMessage(const Asura_Message *pxMess
 // match: 0x00F36100
 void Asura_ClientEntity_FMVController::ProcessCreateMessage(const Asura_Message_FMVController_ClientCreate *pxData, float fTime)
 {
-    (void)fTime;
+
     m_xFMVName = pxData->m_szFMVName;
     m_uFlags = pxData->m_uFlags;
     m_fPlayedTime = pxData->m_fPlayedTime;
