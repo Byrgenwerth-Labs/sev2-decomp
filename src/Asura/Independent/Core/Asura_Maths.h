@@ -414,6 +414,9 @@ namespace Asura_Maths {
     extern const Asura_Matrix_3x3 IdentityMatrix3x3;
     extern const Asura_Quat IdentityQuat;
 
+    const float Pi = 3.14159265f;
+    const float Deg180 = Pi;
+
     void OrientationFromDirection(Asura_Matrix_3x3 &Orientation, const Asura_Vector_3 &d);
 }
 
