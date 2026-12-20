@@ -2973,3 +2973,16 @@ inline float Asura_OBB::GetHalfExtentZ() const
 {
     return m_xHalfExtents.GetZ();
 }
+
+// 0xC016: 4 bytes, unique name VAsura_Comp_Quat_Fast@@, property 0x0202
+class Asura_Comp_Quat_Fast {
+public:
+    Asura_Comp_Quat_Fast(const Asura_Quat &);
+    Asura_Comp_Quat_Fast();
+    void ToQuat(Asura_Quat &) const;
+    void FromQuat(const Asura_Quat &);
+    unsigned int GetBits() const;
+    void SetBits(unsigned int);
+private:
+    /* 0x0000 */ unsigned int m_uBits;
+};
