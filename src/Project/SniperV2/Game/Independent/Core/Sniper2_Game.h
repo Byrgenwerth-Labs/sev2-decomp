@@ -8,7 +8,7 @@
 #include "Interface/Asura_CommandConsole.h"
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
-
+#include "Entity/Sniper2_StaticMessage_Classes.h"
 class Asura_Chunk_Stream;
 template <typename T> class Asura_Collection_Vector;
 class Asura_Matrix_3x3;
@@ -50,7 +50,8 @@ private:
     static void Restart();
 public:
     static void EndGame();
-    static void SetEndGameReason(const Sniper2_Message_EndLevel *pxMsgData);
+    // match: 0x01678CE0
+    static void SetEndGameReason(const Sniper2_Message_EndLevel *pxMsgData) { s_xMessageEndLevel = *pxMsgData; }
     // match: 0x01671C60
     // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     static const Sniper2_Message_EndLevel &GetEndGameReason() { return s_xMessageEndLevel; }
