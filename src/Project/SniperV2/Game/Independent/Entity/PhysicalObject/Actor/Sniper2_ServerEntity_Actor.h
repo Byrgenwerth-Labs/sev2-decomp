@@ -165,12 +165,15 @@ public:
     virtual bool IsPlayer() const;
     virtual bool IsAIActor() const;
     virtual bool IsControlledByAnyPlayer() const; // vtable +0x68
-    Sniper2_MovementSpeed GetMovementSpeed() const;
-    void SetMovementSpeed(Sniper2_MovementSpeed eMovementSpeed);
+    // match: 0x01469030
+    Sniper2_MovementSpeed GetMovementSpeed() const { return m_eMovementSpeed; }
+    // match: 0x01469070
+    void SetMovementSpeed(Sniper2_MovementSpeed eMovementSpeed) { m_eMovementSpeed = eMovementSpeed; }
     bool IsCrouching() const;
     bool IsProned() const;
     bool IsStandUp() const;
-    bool IsIncapacitated() const;
+    // match: 0x014690C0
+    bool IsIncapacitated() const { return m_eActorStance == SNIPER2_INCAPACITATED; }
     void SetStance(Sniper2_ActorStance eStance, Asura_Vector_3 *pxPos, bool bDontPlayAnim);
     Sniper2_ActorStance GetStance() const;
     void SetFalling(bool bSet);
@@ -189,7 +192,8 @@ public:
     bool IsCausingADisturbance() const;
     void StartUpdating();
     void StopUpdating();
-    Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler();
+    // match: 0x015437E0
+    Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler() { return m_pxPhysicsObjectHandler; }
     const Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler() const;
     virtual Sniper2_Inventory_System *GetInventorySystem() const;
     const Axon_Gamescene_AnimSequenceData &GetAnimSequenceData() const;
@@ -224,7 +228,8 @@ public:
     bool IsRagdoll() const;
     bool IsClientPosAndOriTimeValid() const;
     float GetClientPosAndOriTime() const;
-    unsigned short GetFlagsToIgnore() const;
+    // match: 0x014987D0
+    unsigned short GetFlagsToIgnore() const { return m_usFlagsToIgnore; }
     void SetReady(bool);
     bool GetReady() const;
     bool IsInventoryFullAmmoInfo() const;
@@ -248,14 +253,16 @@ public:
     unsigned int GetCurrentAnchor() const;
     unsigned int GetCurrentSound() const;
     float GetAllowedSoundRange() const;
-    const Asura_OBB &GetCollisionAvoidanceOBB() const;
+    // match: 0x0143FB20
+    const Asura_OBB &GetCollisionAvoidanceOBB() const { return m_xCollisionOBB; }
     const Asura_Vector_3 &GetCollisionEndPos() const;
     const Asura_Vector_3 &GetCollisionStartPos() const;
     float GetCollisionCheckSphereRadiusSQ() const;
     virtual float GetAngularVelocityMovement() const; // vtable +0x70
     virtual float GetAngularVelocityMovementNewResolve() const; // vtable +0x74
     virtual float GetAngularVelocityMovementResolvingCollision() const; // vtable +0x78
-    static Sniper2_ServerEntity_Actor *FindEntity(unsigned int uGuid);
+    // match: 0x0143FB60
+    static Sniper2_ServerEntity_Actor *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
     static const Asura_Hashed_List<Sniper2_ServerEntity_Actor> *GetList();
     static const Asura_DynamicBVH<Sniper2_ServerEntity_Actor> &GetBVH();
     static void *AllocateBVHResultsNode();
@@ -289,7 +296,8 @@ public:
     void SetIsTrooperPassenger(bool);
     bool GetIsTrooperPassenger() const;
     bool GetIsInAnchor() const;
-    bool GetIsIndoors() const;
+    // match: 0x0145A440
+    bool GetIsIndoors() const { return m_bIsIndoors; }
     bool GetCorpseSearched() const;
     bool GetHighPriorityRagdoll() const;
     void SetHighPriorityRagdoll(bool);

@@ -742,13 +742,13 @@ inline const Asura_Classified_List<Asura_Entity_Client> *Asura_Entity_Client::Ge
 
 
 
-
-
 // match: 0x00DADF30
 inline void Asura_Entity_Client::AddToUpdateableClientList(Asura_Entity_Client *pxEntity)
 {
     pxEntity->AddToUpdateableList();
 }
+// match: 0x00DAD3A0
+inline void Asura_Entity_Client::RemoveFromUpdateableClientList(Asura_Entity_Client *pxEntity) { pxEntity->RemoveFromUpdateableList(); }
 
 
 
@@ -821,9 +821,8 @@ inline bool Asura_GuidAndUserData::operator==(const Asura_GuidAndUserData &xRHS)
 {
     return (m_uGuid == xRHS.m_uGuid && m_iUserData == xRHS.m_iUserData);
 }
-
-
-
+// match: 0x018377D0
+inline bool Asura_GuidAndUserData::operator!=(const Asura_GuidAndUserData &xRHS) const { return !(*this == xRHS); }
 
 
 

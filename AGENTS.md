@@ -139,6 +139,7 @@ Every tool is a C program (tooling is written in C, not Python) built with `cmak
 | `disasm`: the target's code, referents and float constants named | `match.exe --disasm <0xVA\|name> [...] [--size N]` |
 | `gate`: every unit, its counted functions, globals and `.rtc` sections spliced into a copy of the image, hashed against the contract | `match.exe --gate` |
 | `report`: the progress report (objdiff's `report.json`) from the gate | `match.exe --gate --report build/report/report.json`; sent to bytematch.dev by `progress.exe upload` ([docs/progress.md](docs/progress.md)) |
+| `status`: the progress map (`docs/status.svg`), status page (`docs/status.md`) and README `## Status` block | `progress.exe status [--report <report.json>] [--out docs]` |
 
 `match.exe` compiles a unit with its module's own command line from the PDB, its paths rewritten by
 `config/paths.tsv` (the precompiled header built first when the line has `-Yu`), and compares every function the

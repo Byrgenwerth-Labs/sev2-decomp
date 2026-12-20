@@ -39,7 +39,8 @@ public:
     bool IsWeaponUsageAllowed() const;
     bool IsStanceChangeAllowed() const;
     bool AreContextMovesAllowed() const;
-    bool AreFidgetsAllowed() const;
+    // match: 0x016F01D0
+    bool AreFidgetsAllowed() const { return m_bFidgetsAllowed; }
     bool AreHoldAnimsAllowed() const;
     bool ShouldResetBlendedMovementTimer() const;
     virtual bool GetForcedMovementInput(Asura_Vector_3 &xDirection, Sniper2_MovementSpeed &eSpeed) const; // vtable +0x68

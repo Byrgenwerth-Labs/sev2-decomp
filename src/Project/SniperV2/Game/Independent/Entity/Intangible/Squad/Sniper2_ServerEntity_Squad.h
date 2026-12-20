@@ -84,13 +84,20 @@ public:
     void SetBestKnowledgeSenseType(const int iType);
     void SetSourceOfKnowledge(const unsigned int uGuid);
     void SetBestKnowledgeSoundID(const unsigned int uSoundID);
-    float GetBestKnowledgeTime() const;
-    unsigned int GetGuid() const;
-    const Asura_Vector_3 &GetBestKnowledgePosition() const;
-    const Asura_Vector_3 &GetBestKnowledgeFootPosition() const;
-    int GetBestKnowledgeSenseType() const;
-    unsigned int GetSourceOfKnowledge() const;
-    unsigned int GetBestKnowledgeSoundID() const;
+    // match: 0x014C33D0
+    float GetBestKnowledgeTime() const { return m_fBestKnowledgeTime; }
+    // match: 0x014C3410
+    unsigned int GetGuid() const { return m_uGuid; }
+    // match: 0x014C3450
+    const Asura_Vector_3 &GetBestKnowledgePosition() const { return m_xBestKnowledgePosition; }
+    // match: 0x014C3490
+    const Asura_Vector_3 &GetBestKnowledgeFootPosition() const { return m_xBestKnowledgeFootPosition; }
+    // match: 0x014C34D0
+    int GetBestKnowledgeSenseType() const { return m_iBestKnowledgeSenseType; }
+    // match: 0x014C3510
+    unsigned int GetSourceOfKnowledge() const { return m_uSourceOfKnowledge; }
+    // match: 0x014C3550
+    unsigned int GetBestKnowledgeSoundID() const { return m_uSoundID; }
     bool IsToBeDeleted() const;
 protected:
     /* 0x0004 */ Sniper2_ServerEntity_Squad &m_xOwnerSquad;

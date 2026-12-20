@@ -128,9 +128,11 @@ public:
     bool IsPlayingSoundEvent(const unsigned int uEventHashID) const;
     unsigned int GetOwnerGuid() const;
     void GetOwnerName(Asura_String &xName) const;
-    bool IsPaused() const;
+    // match: 0x01887AB0
+    bool IsPaused() const { return m_bPaused; }
     bool IsActive() const;
-    bool ShouldCallEndUpdate() const;
+    // match: 0x01889090
+    bool ShouldCallEndUpdate() const { return m_bShouldCallEndUpdate; }
     void RequestBehaviourUpdate();
     unsigned int GetInitialGS2NodeGuid() const;
     virtual unsigned int GetInitialBTHashID() const; // vtable +0xB0
@@ -153,7 +155,8 @@ public:
     void IncrementDebugTextPos();
     bool DebugTextPosOnScreen() const;
     void AddHeadDebugText(const Asura_String &xText, const float fLifetime, const float fRange, unsigned int uColour, unsigned int uID);
-    void SetBreakpointsDisabled(const bool bDisabled);
+    // match: 0x01887830
+    void SetBreakpointsDisabled(const bool bDisabled) { m_bBreakpointsDisabled = bDisabled; }
     // match: 0x01815660
     bool GetBreakpointsDisabled() const { return m_bBreakpointsDisabled; }
     static void PrintAllocationData();

@@ -377,7 +377,8 @@ public:
     bool IsIdleForAutoCenter() const;
     void SetIdleForFidget(bool bSet);
     bool IsIdleForFidget() const;
-    unsigned int GetForcedFidgetOverride() const;
+    // match: 0x016F0490
+    unsigned int GetForcedFidgetOverride() const { return m_uForcedFidgetTemplateOverride; }
     virtual Sniper2_InventoryWeapon_RangedWeapon *GetCurrentWeapon() const;
     Sniper2_InventoryWeapon_RangedWeapon *GetCurrentWeaponNoBinos() const;
     Sniper2_Inventory_Item *GetCurrentItem();

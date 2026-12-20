@@ -52,9 +52,9 @@ bool Axon_BehaviourParams_BTA_UseGuardZone::IsBaseOrDerivativeOf(const unsigned 
 {
     return (uParamsType == AXON_BEHAVIOUR_TYPE_BTA_USE_GUARD_ZONE) ? true : PARENT::IsBaseOrDerivativeOf(uParamsType);
 }
+
 // match: 0x01861F50
-void Axon_BehaviourParams_BTA_UseGuardZone::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
-{
+void Axon_BehaviourParams_BTA_UseGuardZone::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;
 
