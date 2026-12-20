@@ -56,14 +56,20 @@ public:
     // match: 0x00BDA1D0
     // Asura_Animation_IK_Chain::GetNextChain
     Asura_Animation_IK_Chain *GetNextChain() const { return m_pxNextChain; }
-    void SetNextChain(Asura_Animation_IK_Chain *pxChain);
+    // match: 0x00BD1410
+    void SetNextChain(Asura_Animation_IK_Chain *pxChain) { m_pxNextChain = pxChain; }
     void SetTargetLerp(float fLerp, bool bImmediate);
     // match: 0x00BDA7D0
     // Asura_Animation_IK_Chain::SetAnimVeto
     void SetAnimVeto(bool bVeto) { m_bAnimVeto = bVeto; }
-    void Enable(bool bImmediate);
-    void Disable(bool bImmediate);
-    bool IsActive();
+    // match: 0x00BCE7D0
+    void Enable(bool bImmediate) { SetTargetLerp(1.0f, bImmediate); }
+    // match: 0x00BCE830
+    void Disable(bool bImmediate) { SetTargetLerp(0.0f, bImmediate); }
+    // match: 0x00BCF990
+    bool IsActive() { return (!m_bAnimVeto && (m_fTargetLerp * m_fDistanceFade > 0.0f)) || (GetCurrentLerp() > 0.0f); }
+    // match: 0x00BCFA50
+    float GetCurrentLerp() { UpdateLerpTimer(); return m_fLerp * m_fDistanceFade; }
     void SetElbowHintDir(const Asura_AVector3 &vDir);
     // match: 0x00BDDF10
     // Asura_Animation_IK_Chain::SetIsRootBoneMover
@@ -76,7 +82,8 @@ public:
     // Asura_Animation_IK_Chain::SetDoCollisionConstraints
     void SetDoCollisionConstraints(bool bSet) { m_bDoCollisionConstraints = bSet; }
     void SetEnvCacheFlagsToIgnore(unsigned short usFlags);
-    void SetNeedsTargetUpdate();
+    // match: 0x00BD02B0
+    void SetNeedsTargetUpdate() { m_uFrameStamp = 0; }
     virtual void SetAxesFromRestPose(Asura_Hierarchy_Bone_RestFrame *pxRestFrame);
     bool GetTarget(Asura_AVector3 *pvPos, Asura_Quat *pqOri, const bool bWorld);
     void SetMinGroundOffset(const float fMin);
@@ -101,7 +108,8 @@ public:
 protected:
     virtual bool CalculateTarget() = 0;
     virtual bool SolveInitFunction();
-    virtual bool SolveLoopFunction();
+    // match: 0x00BCCDD0
+    virtual bool SolveLoopFunction() { return false; }
     virtual bool SolveEndFunction();
     virtual bool CollideNodes();
     virtual bool SolveChain();

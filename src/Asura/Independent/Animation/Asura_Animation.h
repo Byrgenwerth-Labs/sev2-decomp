@@ -90,7 +90,8 @@ public:
     bool GetVelocity(Asura_Vector_3 *pxOutput) const;
     bool GetAngularVelocity(Asura_Vector_3 *pxOutputAxis, float *pfOutputAngle) const;
     bool GetMovementOffset(Asura_Vector_3 *pxOutputPos, Asura_Quat *pxOutputQuat) const;
-    int GetFlagsForAllAnimsLastFrame() const;
+    // match: 0x00BCEE00
+    int GetFlagsForAllAnimsLastFrame() const { m_xControllerData.UpdateAnimFlags(this); return m_xControllerData.GetAnimFlagsForLastFrame(); }
     const Asura_Vector_3 &GetPosition() const;
     const Asura_Matrix_3x3 &GetOrientation() const;
     const Asura_Quat &GetOrientQuat() const;
@@ -250,7 +251,7 @@ protected:
     /* 0x012C */ Asura_Animation_SoundInstance *m_pxFirstSoundInstance;
     /* 0x0130 */ Asura_Lighting_Solution *m_pxLightingSolution;
     /* 0x0134 */ Asura_Animation_BoundsData m_xBoundsData;
-    /* 0x0170 */ Asura_Animation_ControllerData m_xControllerData;
+    /* 0x0170 */ mutable Asura_Animation_ControllerData m_xControllerData;
     /* 0x01B4 */ Asura_Animation_MarkerPointData m_xMarkerPointData;
     static void (__cdecl *s_pfnProjectInitialiseCallback)(Asura_Animation *);
     static void (__cdecl *s_pfnProjectShutdownCallback)(Asura_Animation *);
