@@ -9,6 +9,28 @@ public:
     const ListNode *Find(const wchar_t *wszName) const;
     void InsertAtEnd(ListNode *pxNewNode);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x01000FD0
     // Asura_CfgFileReader::ListNode::GetRawLine
     const wchar_t *GetRawLine() const { return m_wszRawLine; }
@@ -27,7 +49,6 @@ public:
     // match: 0x010011B0
     // Asura_CfgFileReader::ListNode::GetNext
     const ListNode *GetNext() const { return m_pxNext; }
-
 private:
     wchar_t *m_wszRawLine;
     wchar_t *m_wszName;
@@ -36,71 +57,58 @@ private:
     mutable bool m_bIsUsed;
     ListNode *m_pxNext;
 };
-
 // match: 0x01000B60
 Asura_CfgFileReader::Asura_CfgFileReader() { m_pxListHead = NULL; }
+
+
+
 // match: 0x01000C20
 Asura_CfgFileReader::~Asura_CfgFileReader() { DeallocateList(); }
+
+
+
 // match: 0x01000C80
 void Asura_CfgFileReader::DeallocateList() { delete m_pxListHead; }
+
+
+
 // match: 0x01000D90
 void Asura_CfgFileReader::ItBegin() const { m_pxItNode = m_pxListHead; }
+
+
+
 // match: 0x01000DE0
 bool Asura_CfgFileReader::ItDone() const { return m_pxItNode == NULL; }
+
+
+
 // match: 0x01000E30
 unsigned int Asura_CfgFileReader::ItGetLineNum() const { return m_pxItNode->GetLineNum(); }
+
+
+
 // match: 0x01000ED0
 const wchar_t *Asura_CfgFileReader::ItGetName() const { return m_pxItNode->GetName(); }
+
+
+
 // match: 0x01000F70
 const wchar_t *Asura_CfgFileReader::ItGetRawLine() const { return m_pxItNode->GetRawLine(); }
+
+
+
 // match: 0x01001010
 const wchar_t *Asura_CfgFileReader::ItGetValue() const { return m_pxItNode->GetValue(); }
+
+
+
 // match: 0x010010B0
 bool Asura_CfgFileReader::ItHasBeenUsed() const { return m_pxItNode->IsUsed(); }
+
+
+
 // match: 0x01001150
 void Asura_CfgFileReader::ItNext() const { m_pxItNode = m_pxItNode->GetNext(); }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x010011F0
 // Asura_CfgFileReader::ExecuteFile
@@ -132,16 +140,8 @@ bool Asura_CfgFileReader::ExecuteFile(const wchar_t *wszFilename)
     }
 
     delete pxRdr;
-
     return bOK;
 }
-
-
-
-
-
-
-
 // match: 0x010013B0
 // Asura_CfgFileReader::Parse
 bool Asura_CfgFileReader::Parse()
@@ -241,7 +241,6 @@ bool Asura_CfgFileReader::Parse()
         return true;
     }
 }
-
 // match: 0x01001920
 // Asura_CfgFileReader::Execute
 bool Asura_CfgFileReader::Execute()
@@ -266,6 +265,7 @@ bool Asura_CfgFileReader::Execute()
     return true;
 }
 
+
 // match: 0x01001A60
 Asura_CfgFileReader::GETRES Asura_CfgFileReader::GetBool(const wchar_t *wszName, bool *pbValue, unsigned int *puLineNum) const
 {
@@ -276,6 +276,10 @@ Asura_CfgFileReader::GETRES Asura_CfgFileReader::GetBool(const wchar_t *wszName,
     if (!Asura_StringUtil::GetBoolValue(pxNode->GetValue(), pbValue)) return GETRES_INVALID_FORMAT;
     return GETRES_OK;
 }
+
+
+
+
 // match: 0x01001B30
 Asura_CfgFileReader::GETRES Asura_CfgFileReader::GetFloat(const wchar_t *wszName, float *pfValue, unsigned int *puLineNum) const
 {
@@ -286,6 +290,10 @@ Asura_CfgFileReader::GETRES Asura_CfgFileReader::GetFloat(const wchar_t *wszName
     if (!Asura_StringUtil::GetFloatValue(pxNode->GetValue(), pfValue)) return GETRES_INVALID_FORMAT;
     return GETRES_OK;
 }
+
+
+
+
 // match: 0x01001C00
 Asura_CfgFileReader::GETRES Asura_CfgFileReader::GetInt(const wchar_t *wszName, int *piValue, unsigned int *puLineNum) const
 {
@@ -296,6 +304,10 @@ Asura_CfgFileReader::GETRES Asura_CfgFileReader::GetInt(const wchar_t *wszName, 
     if (!Asura_StringUtil::GetIntValue(pxNode->GetValue(), piValue)) return GETRES_INVALID_FORMAT;
     return GETRES_OK;
 }
+
+
+
+
 // match: 0x01001CD0
 Asura_CfgFileReader::GETRES Asura_CfgFileReader::GetStr(const wchar_t *wszName, const wchar_t **pwszValue, unsigned int *puLineNum) const
 {
@@ -312,24 +324,11 @@ Asura_CfgFileReader::GETRES Asura_CfgFileReader::GetStr(const wchar_t *wszName, 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01001D80
 // Asura_CfgFileReader::ListNode::ListNode
 Asura_CfgFileReader::ListNode::ListNode(wchar_t *wszRawLine, wchar_t *wszName, wchar_t *wszValue, unsigned int uLineNum)
 {
     ASURA_ASSERT(wszRawLine && wszName, "");
-
     m_wszRawLine = Asura_StringUtil::Duplicate(wszRawLine);
     m_wszName = Asura_StringUtil::Duplicate(wszName);
     m_wszValue = Asura_StringUtil::Duplicate(wszValue ? wszValue : L"");
@@ -337,7 +336,6 @@ Asura_CfgFileReader::ListNode::ListNode(wchar_t *wszRawLine, wchar_t *wszName, w
     m_bIsUsed = false;
     m_pxNext = NULL;
 }
-
 // match: 0x01001EC0
 // Asura_CfgFileReader::ListNode::~ListNode
 Asura_CfgFileReader::ListNode::~ListNode()
@@ -348,8 +346,6 @@ Asura_CfgFileReader::ListNode::~ListNode()
     delete[] m_wszName;
     delete[] m_wszRawLine;
 }
-
-
 // match: 0x01001FD0
 // Asura_CfgFileReader::ListNode::Find
 const Asura_CfgFileReader::ListNode *Asura_CfgFileReader::ListNode::Find(const wchar_t *wszName) const
@@ -364,8 +360,6 @@ const Asura_CfgFileReader::ListNode *Asura_CfgFileReader::ListNode::Find(const w
         return m_pxNext ? m_pxNext->Find(wszName) : NULL;
     }
 }
-
-
 // match: 0x01002090
 // Asura_CfgFileReader::ListNode::InsertAtEnd
 void Asura_CfgFileReader::ListNode::InsertAtEnd(ListNode *pxNewNode)
