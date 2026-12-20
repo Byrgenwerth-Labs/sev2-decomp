@@ -99,3 +99,28 @@ private:
     static Asura_Hashed_List<Asura_ServerEntity_PhysicalObject> s_xSpawnedEntityList;
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01620700
+inline const Asura_SpawnTypeBlueprintAndWeight *Asura_ServerNode_SpawnPoint::GetSpawnType(const unsigned int uIndex) const { return m_ppxSpawnTypes[uIndex]; }
+inline Asura_SpawnTypeBlueprintAndWeight *Asura_ServerNode_SpawnPoint::GetSpawnType(const unsigned int uIndex) { return m_ppxSpawnTypes[uIndex]; }
