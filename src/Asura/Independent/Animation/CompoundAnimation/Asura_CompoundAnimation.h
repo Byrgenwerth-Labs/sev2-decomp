@@ -19,10 +19,12 @@ public:
     virtual unsigned int FindDefaultAnimationHash() const = 0;
     virtual bool PlayAnimation(Asura_AnimationController_Group &) const = 0;
 
-    void SetHashID(unsigned int);
-    unsigned int GetHashID() const;
-    const Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList() const;
-    Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList();
+    // match: 0x00BF7520
+    void SetHashID(unsigned int uHashID) { m_uHashID = uHashID; }
+    unsigned int GetHashID() const { return m_uHashID; }
+    const Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList() const { return m_xMetaTagList; }
+    // match: 0x00BF7240
+    Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList() { return m_xMetaTagList; }
 
 protected:
     Asura_CompoundAnimation(const Asura_CompoundAnimation &);

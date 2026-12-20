@@ -34,7 +34,8 @@ private:
     Asura_MetaTaggedResource_QueryCache();
     Asura_MetaTaggedResource_QueryCache(const Asura_MetaTaggedResource_QueryCache<T> &);
 public:
-    void Clear();
+    // match: 0x00BF7860
+    void Clear() { m_xCachedResults.Clear(); }
     template <typename TResourceFindFunctor>
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream, TResourceFindFunctor &xResourceFindFunctor);
     bool WriteToChunkStream(Asura_Chunk_Stream &) const;
@@ -196,13 +197,12 @@ inline bool Asura_MetaTag_QueryCacheKey::operator==(const Asura_MetaTag_QueryCac
 
 
 
-
-
-
-
-
-
-
+// match: 0x00BFE2C0
+template <typename T>
+inline Asura_MetaTaggedResource_QueryCache<T>::Asura_MetaTaggedResource_QueryCache(const Asura_MetaTaggedResource_Library<T> &xLibrary, const unsigned int uHashTableSize)
+    : m_xLibrary(xLibrary), m_xCachedResults(uHashTableSize, NULL)
+{
+}
 
 template <typename T>
 template <typename TResourceFindFunctor>
