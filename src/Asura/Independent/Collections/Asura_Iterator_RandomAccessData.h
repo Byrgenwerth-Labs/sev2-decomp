@@ -18,6 +18,7 @@ public:
     Asura_ConstIterator_RandomAccess();
     Asura_ConstIterator_RandomAccess(const Asura_ConstIterator_RandomAccess<TCollection> &xOther);
     THIS_CLASS &operator=(const THIS_CLASS &xOther);
+    THIS_CLASS operator+(const unsigned int uOffset) const { THIS_CLASS xResult(*this); xResult.Increment(uOffset); return xResult; }
     int operator-(const THIS_CLASS &xOther) const;
     bool operator==(const THIS_CLASS &) const;
     bool operator!=(const THIS_CLASS &) const;
@@ -126,7 +127,6 @@ inline int Asura_ConstIterator_RandomAccess<CollectionType>::operator-(const THI
 {
     return static_cast<int>(m_uCurrent - xOther.m_uCurrent);
 }
-
 
 
 

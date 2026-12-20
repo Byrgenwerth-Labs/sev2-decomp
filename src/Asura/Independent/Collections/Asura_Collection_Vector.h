@@ -245,8 +245,8 @@ private:
     T *GetPointerToEnd() { return m_pxData + m_uSize; }
     // match: 0x00D243D0
     const T *GetPointerToBegin() const { return m_pxData; }
+    const T *GetPointerToEnd() const { return m_pxData + m_uSize; }
 };
-
 
 
 
@@ -816,8 +816,8 @@ inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>:
 {
     return Asura_CollectionIterator_Factory<Iterator>::Create(*this, GetPointerToEnd());
 }
-
-// match: 0x00D04560
+template <class T>
+inline typename Asura_Collection_Vector<T>::ConstIterator Asura_Collection_Vector<T>::GetEnd() const { return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this, GetPointerToEnd()); }// match: 0x00D04560
 template <class T>
 inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>::InsertIndexReturningIterator(const unsigned int uIndex, ParamType xData)
 {
