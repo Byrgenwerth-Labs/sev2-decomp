@@ -13,6 +13,7 @@
  *   pdbx.exe xref [--from] <0xVA|name>  the references to a procedure or global, or what a procedure refers to
  *   pdbx.exe lift [target] [--all-trivial] [--stats]  lift VC9 -Od machine code to C++ body drafts
  *   pdbx.exe place <header> <0xVA> [--from <file>] [--write]  place an inline function at its PDB line in a header
+ *   pdbx.exe place --missing <header> [--object <obj>] [--write]  place every missing inline function of a header
  *
  * The inputs are config/local.json's "pdb" and "exe" and the tables go to build/pdb/; --pdb, --exe and --out
  * override them. The lookups extract first when the tables are missing or stale. */
@@ -43,6 +44,7 @@ static int usage(void) {
                     "       pdbx.exe xref --from <0xVA|name> [--max N]\n"
                     "       pdbx.exe lift [<0xVA|name|object|path substring>] [--all-trivial] [--stats] [--max N]\n"
                     "       pdbx.exe place <header> <0xVA> [--from <file>] [--write]\n"
+                    "       pdbx.exe place --missing <header> [--object <obj>] [--write]\n"
                     "       pdbx.exe data <0xVA|name> [--count N] [--as float|double|int|uint|str|wstr|bytes]\n"
                     "options: --pdb <file> --exe <file> --out <folder> (default: config/local.json, build/pdb)\n");
     return 2;
