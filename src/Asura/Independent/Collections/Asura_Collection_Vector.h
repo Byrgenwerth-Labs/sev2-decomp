@@ -4,21 +4,6 @@
 #include "Collections/Asura_Iterator_RandomAccessData.h"
 
 template <class T>
-struct Asura_Collection_Param {
-    typedef const T &Type;
-};
-
-template <>
-struct Asura_Collection_Param<int> {
-    typedef const int Type;
-};
-
-template <class T>
-struct Asura_Collection_Param<T *> {
-    typedef T *const Type;
-};
-
-template <class T>
 class Asura_Collection_Vector : public Asura_Collection {
 public:
     typedef Asura_Collection_Vector<T> THIS_CLASS;
@@ -40,7 +25,7 @@ public:
     void Release();
     bool PushBack(typename Asura_Collection_Param<T>::Type);
     bool PushFront(const T &);
-    bool Insert(const T &);
+    bool Insert(typename Asura_Collection_Param<T>::Type);
     void Clear();
     bool PopBack();
     bool PopFront();
