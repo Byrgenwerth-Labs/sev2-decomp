@@ -3,6 +3,8 @@
 class Asura_Animation;
 class Asura_Bounding_Box;
 class Asura_Chunk_Stream;
+class Asura_ClientEntity_DynamicLight;
+class Asura_Cutscene;
 class Asura_RenderPhotonData;
 class Asura_Vector_3;
 
@@ -52,3 +54,135 @@ private:
     /* 0x000C */ float m_afLightPriorities[4];
     /* 0x001C */ Asura_RenderPhotonData *m_apxLights[4];
 };
+
+// pdbx: 0x79FA, 1 bytes
+class Asura_Shadow_System {
+public:
+    static void Initialise();
+    static void Reset();
+    static void Shutdown();
+    static void ShowDebugShadowMaps();
+    static bool IsUsingLightCentricShadows();
+    static void Update();
+    static void RenderStats();
+    static void SetHiResShadowMode(bool bEnable);
+    static void RegisterShadowCaster(Asura_Animation *pxAnimation, unsigned int uRenderFlags);
+    static Asura_Shadow_System_Config &GetConfig();
+    static bool AreShadowsEnabled();
+    static void EnableShadows(bool bEnable);
+    static void FindShadowCastersForPhoton(Asura_RenderPhotonData *pxData);
+    static void FindShadowCastersForProjector(Asura_RenderPhotonData *pxData);
+    static unsigned int GetShadowTextureSize();
+    static void SetShadowTextureSize(unsigned int uSize);
+private:
+    static unsigned int GetNumberOfShadowCasters();
+    static Asura_ShadowCaster &GetShadowCaster(unsigned int uIndex);
+    static void Traverse_RenderCutsceneShadows(unsigned int uNumCutscenes, Asura_Cutscene **ppxCutscenes);
+    static void Platform_Initialise();
+    static void Platform_Reset();
+    static void Platform_Shutdown();
+    static void Platform_RenderCubicEnvOnToScene(Asura_ClientEntity_DynamicLight *pxLight);
+    static Asura_Shadow_System_Config s_xConfig;
+    static bool s_bRenderEnable;
+    static bool s_bHiResShadowMode;
+    static unsigned int s_uMaxShadowTextureSize;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x013EA690
+// stop: EXTRA .rtc$IMZ/.rtc$TMZ in owning Asura_Platform_Shadow_System.obj (byte-exact)
+inline Asura_Shadow_System_Config::Asura_Shadow_System_Config()
+{
+
+
+    m_bShowStats = false;
+    m_iDebugLevel = 0;
+    m_fMaxDistanceForShadowFiltering = 150.0f;
+}
