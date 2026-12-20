@@ -12,8 +12,16 @@ class Asura_StringBuffer {
 public:
     Asura_StringBuffer();
     Asura_StringBuffer(const char *);
-    Asura_StringBuffer(const char *const, ASURA_FORMATSTRING_TYPE, ...);
-    char *GetString();
+    // match: 0x00CFBB00
+    Asura_StringBuffer(const char *const szFormat, ASURA_FORMATSTRING_TYPE eFormatString, ...)
+    {
+        va_list xArgs;
+        va_start(xArgs, eFormatString);
+        Asura_PrintfToBfr(m_szData, szFormat, xArgs, N, true);
+        va_end(xArgs);
+    }
+    // match: 0x00CFBB70
+    char *GetString() { return m_szData; }
     const char *GetString() const;
     int GetLength() const;
     unsigned int GetMaxLength() const;
