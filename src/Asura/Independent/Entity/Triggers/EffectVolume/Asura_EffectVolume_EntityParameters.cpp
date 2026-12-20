@@ -34,13 +34,13 @@
 // data: 0x0195A1D8
 const unsigned int Asura_EffectVolume_EntityParameters::s_uChunkVersion = 2;
 
-
 // match: 0x00E975D0
 Asura_EffectVolume_EntityParameters::Asura_EffectVolume_EntityParameters()
     : m_fFadeInDuration(0.0f),
       m_fFadeOutDuration(0.0f),
       m_uPriority(5),
-      m_uNumEffects(0), m_pxEffects(NULL)
+      m_uNumEffects(0),
+      m_pxEffects(NULL)
 {
     m_pxVolumeGroup = new Asura_VolumeGroup;
     m_pxTransitionVolumeGroup = new Asura_VolumeGroup;
@@ -92,7 +92,7 @@ bool Asura_EffectVolume_EntityParameters::ReadFromChunkStream(Asura_Chunk_Stream
 
     xStream >> m_uNumEffects;
 
-    if (m_uNumEffects > 0) {
+    if (m_uNumEffects != 0) {
 
 
         m_pxEffects = new Asura_EffectVolume_Effect *[m_uNumEffects];
@@ -106,52 +106,52 @@ bool Asura_EffectVolume_EntityParameters::ReadFromChunkStream(Asura_Chunk_Stream
 
             switch (uType) {
 
-            case ASURA_EFFECTVOLUME_EFFECT_FOG:
+            case ASURA_EFFECTVOLUME_EFFECT_FOG: {
 
                 m_pxEffects[u] = new Asura_EffectVolume_Effect_Fog;
                 break;
+            }
 
 
-
-            case ASURA_EFFECTVOLUME_EFFECT_FSFX:
+            case ASURA_EFFECTVOLUME_EFFECT_FSFX: {
 
                 m_pxEffects[u] = new Asura_EffectVolume_Effect_FSFX;
                 break;
+            }
 
 
 
-
-            case ASURA_EFFECTVOLUME_EFFECT_HDRBLOOM:
+            case ASURA_EFFECTVOLUME_EFFECT_HDRBLOOM: {
 
                 m_pxEffects[u] = new Asura_EffectVolume_Effect_HDRBloom;
                 break;
+            }
 
 
-
-            case ASURA_EFFECTVOLUME_EFFECT_WEATHER:
+            case ASURA_EFFECTVOLUME_EFFECT_WEATHER: {
 
                 m_pxEffects[u] = new Asura_EffectVolume_Effect_Weather;
                 break;
+            }
 
-
-            case ASURA_EFFECTVOLUME_EFFECT_SHELTER:
+            case ASURA_EFFECTVOLUME_EFFECT_SHELTER: {
 
                 m_pxEffects[u] = new Asura_EffectVolume_Effect_Shelter;
                 break;
+            }
 
-
-            case ASURA_EFFECTVOLUME_EFFECT_PFX:
+            case ASURA_EFFECTVOLUME_EFFECT_PFX: {
 
                 m_pxEffects[u] = new Asura_EffectVolume_Effect_PFX;
                 break;
+            }
 
-
-            default:
+            default: {
 
                 ASURA_ASSERT(false, "Cannot reach this code! Asura_EffectVolume_EntityParameters::ReadFromChunkStream.");
                 break;
             }
-
+            }
             if (m_pxEffects[u]) {
 
                 bool bSuccess = m_pxEffects[u]->ReadFromChunkStream(xStream);
@@ -483,12 +483,12 @@ float Asura_EffectVolume_EntityParameters::CalculateStrengthFromTransitionVolume
 
             break;
         }
-        default:
+        default: {
 
             ASURA_ASSERT(false, "Strange type of Asura_Volume");
             break;
         }
-
+        }
     }
 
     return fStrength;
