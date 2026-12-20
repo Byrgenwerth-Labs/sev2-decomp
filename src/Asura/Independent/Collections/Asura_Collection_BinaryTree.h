@@ -34,6 +34,7 @@ private:
 
 template <class KeyT, class DataT, class CmpT = Asura_GeneralPurposeFunctors::LessThan<KeyT> >
 class Asura_Collection_BinaryTree : public Asura_Collection {
+public:
     typedef Asura_Collection PARENT;
     typedef Asura_Collection_BinaryTree<KeyT, DataT, CmpT> THIS_CLASS;
     typedef Asura_CollectionNode_BinaryTree<KeyT, DataT, CmpT> Node;
@@ -44,12 +45,14 @@ class Asura_Collection_BinaryTree : public Asura_Collection {
     typedef Asura_Iterator_BinaryTree<THIS_CLASS, DataT> Iterator;
     typedef Asura_ConstIterator_BinaryTree<THIS_CLASS, DataT> ConstIterator;
     typedef Asura_ConstIterator_BinaryTree<THIS_CLASS, SerialisationDataType> SaveIterator;
-public:
+
     Asura_Collection_BinaryTree(Asura_CollectionHelper_Allocation *pxAllocator = 0)
         : Asura_Collection(pxAllocator), m_pxRoot(0), m_iNumberOfNodes(0), m_bAutoBalancing(true)
     {
     }
     ~Asura_Collection_BinaryTree() {}
+
+    ConstIterator FindIterator(const KeyType) const;
 
 private:
     Node *m_pxRoot;

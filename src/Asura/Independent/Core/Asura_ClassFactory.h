@@ -233,6 +233,8 @@ protected:
     // match: 0x00BE1F20
     Asura_ClassFactory_Base() {}
     bool RegisterCreation_Internal(const unsigned int, const char *, const char *, const Asura_ClassFactory_CreationFunctor_Base &);
+    template <class T>
+    bool Create_Internal(const T &xClass, T *&pxNewClass, const bool bCheckOverrides) const;
 private:
     static const unsigned int s_uChunkVersion;
     Asura_ClassFactory_Base &operator=(const Asura_ClassFactory_Base &);
@@ -405,37 +407,35 @@ private:
 
 
 
+template <class T>
+inline bool Asura_ClassFactory_Base::Create_Internal(const T &xClass, T *&pxNewClass, const bool bCheckOverrides) const
+{
+    const unsigned int uClassHash = xClass.GetClassHash();
+    CreationOverrideCollection::ConstIterator xOverrideIterator = m_xCreationOverrides.FindIterator(uClassHash);
+    const unsigned int uOverriddenClassHash = (bCheckOverrides && xOverrideIterator.IsValid()) ? xOverrideIterator.GetData() : uClassHash;
+    CreationFunctorCollection::ConstIterator xCreationIterator = m_xCreationFunctors.FindIterator(uOverriddenClassHash);
+
+    if (xCreationIterator.IsValid())
+    {
+        const Asura_ClassFactory_CreationFunctor_Base &xFunctor = xCreationIterator.GetData();
+
+
+        pxNewClass = static_cast<T *>(xFunctor.Create(&xClass));
+        return (pxNewClass != NULL);
+    }
+    else
+    {
 
 
 
 
 
 
+        ASURA_ASSERTF(false, "Failed to create class with hash-ID of %08X - has it been registered?", uOverriddenClassHash);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        return false;
+    }
+}
 
 
 
@@ -690,4 +690,10 @@ template <class T>
 inline bool Asura_AbstractClassFactory<T>::RegisterCreation(const unsigned int uClassHash, const char *szName, const char *szDescription, const Asura_ClassFactory_CreationFunctor_Base &xFunctor)
 {
     return RegisterCreation_Internal(uClassHash, szName, szDescription, xFunctor);
+}
+
+template <class T>
+inline bool Asura_AbstractClassFactory<T>::Create(const T &xClass, T *&pxNewClass, const bool bCheckOverrides) const
+{
+    return Create_Internal(xClass, pxNewClass, bCheckOverrides);
 }
