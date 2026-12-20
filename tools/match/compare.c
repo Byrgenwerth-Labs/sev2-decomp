@@ -1125,15 +1125,52 @@ typedef struct {
     i32 disp;
 } TempSlot;
 
-static bool is_temp_base_disp(u16 base, i64 disp) {
+static bool is_temp_base_disp(u16 base, i64 disp, bool has_ebx_frame) {
     if (base == X86_REG_EBP) return disp < 0 && disp >= (i64)INT32_MIN;
     if (base == X86_REG_ESP) return disp >= 0 && disp <= (i64)INT32_MAX;
+    if (has_ebx_frame && base == X86_REG_EBX) return disp >= (i64)INT32_MIN && disp <= (i64)INT32_MAX;
     return false;
 }
 
-static bool is_rtc_frame_lea(const X86Insn *in) {
+static bool is_rtc_frame_lea(const X86Insn *in, bool has_ebx_frame) {
     return in->id == X86_INS_LEA && in->op_count == 2 && in->ops[0].kind == X86OP_REG &&
-           in->ops[0].reg == X86_REG_EDI && in->ops[1].kind == X86OP_MEM && in->ops[1].base == X86_REG_EBP;
+           in->ops[0].reg == X86_REG_EDI && in->ops[1].kind == X86OP_MEM &&
+           (in->ops[1].base == X86_REG_EBP || (has_ebx_frame && in->ops[1].base == X86_REG_EBX));
+}
+
+static bool is_ebx_reg(u16 reg) {
+    return reg == X86_REG_EBX || reg == X86_REG_BX || reg == X86_REG_BL || reg == X86_REG_BH;
+}
+
+/* True when the function prologue establishes `ebx` as a stack-aligned frame pointer (`mov ebx, esp` +
+ * `and esp/ebx, -N`) and never overwrites `ebx` in the body. */
+static bool detect_ebx_frame(Ctx *c, const u8 *code, u32 code_len, u32 va) {
+    bool saw_mov_ebx_esp = false, saw_align = false;
+    for (u32 off = 0; off < code_len;) {
+        X86Insn in;
+        if (!dis_one_x86(c->dis, code + off, code_len - off, va + off, &in)) break;
+        if (off < 0x24) {
+            if (in.id == X86_INS_MOV && in.op_count == 2 && in.ops[0].kind == X86OP_REG &&
+                in.ops[0].reg == X86_REG_EBX && in.ops[1].kind == X86OP_REG && in.ops[1].reg == X86_REG_ESP) {
+                saw_mov_ebx_esp = true;
+                off += in.size;
+                continue;
+            }
+            if (in.id == X86_INS_AND && in.op_count == 2 && in.ops[0].kind == X86OP_REG &&
+                (in.ops[0].reg == X86_REG_ESP || in.ops[0].reg == X86_REG_EBX) && in.ops[1].kind == X86OP_IMM &&
+                (i32)in.ops[1].imm < 0 && ((u32)in.ops[1].imm & 7u) == 0) {
+                saw_align = true;
+                off += in.size;
+                continue;
+            }
+        }
+        if (saw_mov_ebx_esp && in.op_count >= 1 && in.ops[0].kind == X86OP_REG && is_ebx_reg(in.ops[0].reg) &&
+            in.id != X86_INS_POP && in.id != X86_INS_PUSH && in.id != X86_INS_CMP && in.id != X86_INS_TEST) {
+            return false;
+        }
+        off += in.size;
+    }
+    return saw_mov_ebx_esp && saw_align;
 }
 
 static int find_single_mem_op(const X86Insn *in) {
@@ -1190,6 +1227,7 @@ bool check_temp_layout_diff(Ctx *c, const Coff *obj, const FuncResult *f, const 
     for (u32 i = ocode; i < len; i++) {
         if ((!mask || !mask[i]) && ours[i] != theirs[i]) return false;
     }
+    bool has_ebx_frame = detect_ebx_frame(c, ours, ocode, f->va) && detect_ebx_frame(c, theirs, ocode, f->va);
     VEC(TempMove) moves = {0};
     VEC(TempSlot) unchanged = {0};
     bool have_frame_shift = false;
@@ -1210,14 +1248,14 @@ bool check_temp_layout_diff(Ctx *c, const Coff *obj, const FuncResult *f, const 
             }
         }
         if (!any_diff) {
-            if (!is_rtc_frame_lea(&io)) {
+            if (!is_rtc_frame_lea(&io, has_ebx_frame)) {
                 int mi = find_single_mem_op(&io);
                 if (mi >= 0 && io.disp_size > 0 && io.disp_offset + io.disp_size <= io.size) {
                     bool rel_disp = false;
                     for (u8 b = 0; b < io.disp_size; b++) {
                         if (mask && mask[off + io.disp_offset + b]) rel_disp = true;
                     }
-                    if (!rel_disp && is_temp_base_disp(io.ops[mi].base, io.ops[mi].disp)) {
+                    if (!rel_disp && is_temp_base_disp(io.ops[mi].base, io.ops[mi].disp, has_ebx_frame)) {
                         TempSlot ts = {io.ops[mi].base, (i32)io.ops[mi].disp};
                         bool seen = false;
                         for (size_t u = 0; u < unchanged.len; u++) {
@@ -1277,8 +1315,8 @@ bool check_temp_layout_diff(Ctx *c, const Coff *obj, const FuncResult *f, const 
             ok = false;
             break;
         }
-        if (is_rtc_frame_lea(&io) && is_rtc_frame_lea(&it) && have_frame_shift && -io.ops[1].disp == frame_ours &&
-            -it.ops[1].disp == frame_target) {
+        if (is_rtc_frame_lea(&io, has_ebx_frame) && is_rtc_frame_lea(&it, has_ebx_frame) && have_frame_shift &&
+            -io.ops[1].disp == frame_ours && -it.ops[1].disp == frame_target) {
             off += io.size;
             continue;
         }
@@ -1289,8 +1327,8 @@ bool check_temp_layout_diff(Ctx *c, const Coff *obj, const FuncResult *f, const 
         }
         const X86Op *oo = &io.ops[mo], *ot = &it.ops[mt];
         if (oo->seg != ot->seg || oo->base != ot->base || oo->index != ot->index || oo->scale != ot->scale ||
-            oo->size != ot->size || oo->disp == ot->disp || !is_temp_base_disp(oo->base, oo->disp) ||
-            !is_temp_base_disp(ot->base, ot->disp)) {
+            oo->size != ot->size || oo->disp == ot->disp || !is_temp_base_disp(oo->base, oo->disp, has_ebx_frame) ||
+            !is_temp_base_disp(ot->base, ot->disp, has_ebx_frame)) {
             ok = false;
             break;
         }
@@ -1404,28 +1442,31 @@ static void compare_func(Cmp *m, FuncResult *fr) {
     } else if (k.ndiff) {
         fr->status = ST_DIFF;
         bool relocs_clean = k.wrong == 0 && k.unresolved == 0 && k.extra_addr == 0;
+        bool reloc_crc_diff = false;
         if (relocs_clean && fr->sec_offset == 0 && len == sec->raw_size) {
             const PdbContrib *pc = pdbtab_contrib_at(&c->tabs, fr->va);
             if (pc && pc->has_crc && contrib_reloc_crc_comparable(m->obj, fr->section)) {
-                u32 rcrc = contrib_reloc_crc_original(c, m->obj, fr->section, fr->va, fr->hash_ours, fr->hash_theirs);
-                if (rcrc != pc->reloc_crc) relocs_clean = false;
+                u32 rcrc = contrib_reloc_crc_original_ex(c, m->obj, fr->section, fr->va, fr->hash_ours,
+                                                         fr->hash_theirs, fr->pch_hash_ours, fr->pch_hash_theirs);
+                if (rcrc != pc->reloc_crc) reloc_crc_diff = true;
             }
         }
         u32 nslots = 0;
         i32 fdelta = 0;
         if (relocs_clean && check_temp_layout_diff(c, m->obj, fr, ours, theirs, k.mask, len, &nslots, &fdelta, NULL,
                                                    NULL)) {
-            fr->temp_layout = true;
+            fr->temp_layout = !reloc_crc_diff;
             fr->temp_slots = nslots;
             fr->temp_frame_delta = fdelta;
+            const char *crc_note = reloc_crc_diff ? "; reloc CRC differs" : "";
             if (fdelta) {
                 fr->detail = xprintf("%u bytes differ, first at +0x%X; %.1f%%; temp layout: $T wrap (%u slot%s, "
-                                     "frame %c0x%X)",
+                                     "frame %c0x%X%s)",
                                      k.ndiff, k.first_diff, fr->similarity, nslots, nslots == 1 ? "" : "s",
-                                     fdelta > 0 ? '+' : '-', (u32)(fdelta > 0 ? fdelta : -fdelta));
+                                     fdelta > 0 ? '+' : '-', (u32)(fdelta > 0 ? fdelta : -fdelta), crc_note);
             } else {
-                fr->detail = xprintf("%u bytes differ, first at +0x%X; %.1f%%; temp layout: $T wrap (%u slot%s)",
-                                     k.ndiff, k.first_diff, fr->similarity, nslots, nslots == 1 ? "" : "s");
+                fr->detail = xprintf("%u bytes differ, first at +0x%X; %.1f%%; temp layout: $T wrap (%u slot%s%s)",
+                                     k.ndiff, k.first_diff, fr->similarity, nslots, nslots == 1 ? "" : "s", crc_note);
             }
         } else {
             fr->detail = xprintf("%u bytes differ, first at +0x%X; %.1f%%", k.ndiff, k.first_diff, fr->similarity);
