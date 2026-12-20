@@ -63,6 +63,8 @@ template <typename T> inline const char *GetTypeDesc() { return "Unknown"; }
 template <> inline const char *GetTypeDesc<float>() { return "Float"; }
 // match: 0x00B6B910
 template <> inline const char *GetTypeDesc<Asura_Vector_3>() { return "Vector"; }
+// match: 0x00C87250
+template <> inline const char *GetTypeDesc<Asura_GuidAndUserData>() { return "Object"; }
 }
 
 // pdbx: 0x1225, 4 bytes
@@ -109,8 +111,6 @@ private:
     static Asura_ResizingMempool s_x32ByteMempool;
     static const unsigned int uCURRENT_CHUNK_VERSION;
 public:
-
-
 
 
 
