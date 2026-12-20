@@ -10,12 +10,13 @@ the core helpers `cmdline.h`, `pathmap.h`, `pdbtab.h` and `pool.h`.
 
 ```
 match.exe src/<path>.cpp [--summary] [--keep] [--verbose]   compile and compare one unit
-match.exe src/<path>.cpp --diff <name|0xVA>                  ours against the target's, side by side
+match.exe src/<path>.cpp --diff <name|0xVA> [--diff ...]    ours against the target's, side by side (repeatable)
 match.exe src/<path>.cpp --diff-all                          the --diff view of every function that is not MATCH
 match.exe src/<path>.cpp --temp-offset                       measure the VC9 -ZI $T counter offset (mod 1024)
 match.exe src/<path>.cpp --cmd                               the command lines and the environment, no compile
 match.exe --all [--summary] [--jobs N]                       every unit under src/: one line per unit, then totals
 match.exe --gate [--report <report.json>] [--jobs N]         every unit, then the byte gate (and the progress report)
+match.exe --temp-stops [<unit>...] [--write] [--jobs N]      stop temp-layout DIFFs, lift temp stops that MATCH again
 match.exe --disasm <0xVA|name> [<0xVA|name> ...] [--size N]  the target's code, referents and float constants named
 ```
 
@@ -327,7 +328,8 @@ makes the exit code 1; a header's annotation of a function this compile did not 
 
 `--diff <name>` takes `0x<va>`, the PDB name or the decorated name, or a short form of the name: its last
 components (`ReadFromChunkStream`, `SetTriggerTime::ReadFromChunkStream`), then the same case-insensitively, then a
-case-insensitive substring. The first of these rules that finds anything must find one function of the unit: when
+case-insensitive substring. Passing `--diff` several times (`--diff A --diff B ...`) diffs each named function in
+order, separated by a blank line. The first of these rules that finds anything must find one function of the unit: when
 it finds several, they are listed with their addresses. It prints the status, both contribution CRCs, then
 our code and the target's side by side, aligned on the masked instruction bytes; calls name their callee (the
 target's through the ILT), relocated fields their referent, rel32 branches inside the function their offset; a
@@ -395,6 +397,21 @@ offsets `Δ mod 1024` that match each temp-layout `DIFF` function's target slot 
 function's slot order), intersects them across the unit, and verifies the representative offset by compiling a
 scratch copy of the unit with throwaway declarations prepended after the PCH (and `#line` restoring original line
 numbers and `__FILE__`). It is a measurement only: nothing it generates enters `src\` or `build\obj\`.
+
+**Managing temp-layout stops (`--temp-stops`).** `match.exe --temp-stops [<unit>...] [--write] [--jobs N]` runs
+across the named units (all units under `src\` when none is named), finds every claimed function labelled
+`temp layout: $T wrap` that fails in its deciding unit (following the linker's `SHARED` rule for header functions:
+the owning unit decides when it exists under `src\`, else a header function fails only when no unit produces
+`MATCH`), and every function stopped with `// stop: VC9 -ZI temp layout...` whose deciding status is now `MATCH`.
+Without `--write` it lists the planned `STOP`, `LIFT` and `BLOCKED` edits; with `--write` it applies them
+atomically without ever touching a function stopped for another reason (or `// pending:`) and without moving any
+line:
+- **Stopping** writes `// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)`
+  at the `// match:` line's indentation, either taking the blank line above `// match:` (or an empty line before the
+  signature) or, when none exists and `{` stands alone on the function's PDB first line, joining the signature onto
+  that `{` line. Otherwise the function is reported `BLOCKED` and left untouched.
+- **Lifting** removes the temp-layout `// stop:` line, moves `// match:` down into its slot (preserving indentation
+  and any intervening comments), and restores a blank line above `// match:`.
 
 **What an honest fix looks like.** Never add dummy declarations, unused code or reordered declarations to `src\` to
 steer the counter. The fix is to make the precompiled header's content match the original `Sniper2_PC_PCH1.obj`
