@@ -9,22 +9,39 @@ public:
     virtual void Reset();
     virtual void Update();
     virtual void Render();
-    virtual bool CanBeHidden() const;
-    virtual void SetDown(bool, bool);
-    virtual bool CanSupplyInput() const;
+    // match: 0x013F6200
+    // Asura_PC_ConsoleWindowIO::CanBeHidden
+    virtual bool CanBeHidden() const { return false; }
+    // match: 0x013F6240
+    // Asura_PC_ConsoleWindowIO::SetDown
+    virtual void SetDown(bool, bool) {}
+    // match: 0x013F6280
+    // Asura_PC_ConsoleWindowIO::CanSupplyInput
+    virtual bool CanSupplyInput() const { return true; }
     virtual void GetInput(void (__cdecl *)(wchar_t));
-    virtual bool CanArchiveOutput() const;
+    // match: 0x013F62C0
+    // Asura_PC_ConsoleWindowIO::CanArchiveOutput
+    virtual bool CanArchiveOutput() const { return true; }
     virtual void AddOutput(const wchar_t *);
     virtual void ClearOutput();
-    virtual void Scroll(bool, bool);
-    virtual void SetTextScale(float);
-    virtual void SetBorderX(float);
+    // match: 0x013F6300
+    // Asura_PC_ConsoleWindowIO::Scroll
+    virtual void Scroll(bool, bool) {}
+    // match: 0x013F6340
+    // Asura_PC_ConsoleWindowIO::SetTextScale
+    virtual void SetTextScale(float) {}
+    // match: 0x013F6380
+    // Asura_PC_ConsoleWindowIO::SetBorderX
+    virtual void SetBorderX(float) {}
     virtual const wchar_t *GetLineSplitPoint(const wchar_t *);
     virtual int __cdecl Printf(int, int, const char *, ...);
     virtual int PrintArgs(int, int, const char *, char *&);
     virtual int PrintStr(int, int, const char *);
     static bool IsQuitRequested();
-    static void RequestQuit();
+    // match: 0x013F5CE0
+    // Asura_PC_ConsoleWindowIO::RequestQuit
+    static void RequestQuit() { s_bQuitRequested = true; }
+
 private:
     void ClearInputBfrDisplay();
     void RefreshInputBfrDisplay(bool, bool);
