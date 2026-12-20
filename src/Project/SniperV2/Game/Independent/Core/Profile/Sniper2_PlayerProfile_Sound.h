@@ -29,10 +29,14 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void SetMixerVolume(SNIPER2_MIXER eMixerID, float fVolume);
     void UpdateMixer(SNIPER2_MIXER eMixerID);
-    float GetVolume(SNIPER2_MIXER eMixerID) const;
+    // match: 0x0150D2D0
+    // Sniper2_SoundSettings::GetVolume
+    float GetVolume(SNIPER2_MIXER eMixerID) const { return m_afVolume[eMixerID]; }
     void SetLocalToDefaults();
     void ApplySettings();
     static const float s_afDEFAULT_VOLUME[4];
 private:
     /* 0x0000 */ float m_afVolume[4];
 };
+
+extern const unsigned int s_aID_Mixers[MAX_MIXERS];
