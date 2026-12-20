@@ -15,8 +15,10 @@ struct Asura_FacialAnimation_Face_EyeBone {
     /* 0x0010 */ float m_fAngMax;
     union {
         /* 0x0014 */ unsigned int m_uFlags;
-        /* 0x0014:0 */ unsigned int m_bEye : 1;
-        /* 0x0014:1 */ unsigned int m_bRight : 1;
+        struct {
+            /* 0x0014:0 */ unsigned int m_bEye : 1;
+            /* 0x0014:1 */ unsigned int m_bRight : 1;
+        };
     };
 };
 

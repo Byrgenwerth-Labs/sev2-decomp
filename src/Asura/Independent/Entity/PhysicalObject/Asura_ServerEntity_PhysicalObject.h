@@ -221,11 +221,13 @@ protected:
 private:
     union {
         /* 0x0058 */ unsigned int m_uFlags;
-        /* 0x0058:0 */ unsigned int m_bIsDestructible : 1;
-        /* 0x0058:1 */ unsigned int m_bBlockedLinks : 1;
-        /* 0x0058:2 */ unsigned int m_bPhysicsObjectIgnoredByDeactivate : 1;
-        /* 0x0058:3 */ unsigned int m_bHasBrain : 1;
-        /* 0x0058:4 */ unsigned int A_SE_PO_Unused : 28;
+        struct {
+            /* 0x0058:0 */ unsigned int m_bIsDestructible : 1;
+            /* 0x0058:1 */ unsigned int m_bBlockedLinks : 1;
+            /* 0x0058:2 */ unsigned int m_bPhysicsObjectIgnoredByDeactivate : 1;
+            /* 0x0058:3 */ unsigned int m_bHasBrain : 1;
+            /* 0x0058:4 */ unsigned int A_SE_PO_Unused : 28;
+        };
     };
     /* 0x005C */ Axon_Brain_OwnerInterface *m_pxBrainInterface;
     /* 0x0060 */ Axon_Brain *m_pxBrain;

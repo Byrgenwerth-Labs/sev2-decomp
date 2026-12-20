@@ -123,16 +123,18 @@ private:
     /* 0x0044 */ unsigned int m_uFrameStamp;
     union {
         /* 0x0048 */ unsigned int m_uFlags;
-        /* 0x0048:0 */ unsigned int m_bFinished : 1;
-        /* 0x0048:1 */ unsigned int m_bGravityIgnored : 1;
-        /* 0x0048:2 */ unsigned int m_bAlwaysCheckNextMoves : 1;
-        /* 0x0048:3 */ unsigned int m_bLoopAtEnd : 1;
-        /* 0x0048:4 */ unsigned int m_bSnapToPosAndOri : 1;
-        /* 0x0048:5 */ unsigned int m_bClampVelocityY : 1;
-        /* 0x0048:6 */ unsigned int m_bSuppressStartMessage : 1;
-        /* 0x0048:7 */ unsigned int m_bSuppressAbortMessage : 1;
-        /* 0x0048:8 */ unsigned int m_bSuppressFinishMessage : 1;
-        /* 0x0048:9 */ unsigned int m_eOrientationUsage : 4;
-        /* 0x0048:13 */ unsigned int m_ePositionUsage : 4;
+        struct {
+            /* 0x0048:0 */ unsigned int m_bFinished : 1;
+            /* 0x0048:1 */ unsigned int m_bGravityIgnored : 1;
+            /* 0x0048:2 */ unsigned int m_bAlwaysCheckNextMoves : 1;
+            /* 0x0048:3 */ unsigned int m_bLoopAtEnd : 1;
+            /* 0x0048:4 */ unsigned int m_bSnapToPosAndOri : 1;
+            /* 0x0048:5 */ unsigned int m_bClampVelocityY : 1;
+            /* 0x0048:6 */ unsigned int m_bSuppressStartMessage : 1;
+            /* 0x0048:7 */ unsigned int m_bSuppressAbortMessage : 1;
+            /* 0x0048:8 */ unsigned int m_bSuppressFinishMessage : 1;
+            /* 0x0048:9 */ unsigned int m_eOrientationUsage : 4;
+            /* 0x0048:13 */ unsigned int m_ePositionUsage : 4;
+        };
     };
 };

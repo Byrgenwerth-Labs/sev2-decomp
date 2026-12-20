@@ -226,14 +226,16 @@ protected:
     /* 0x019B */ bool m_bUpdateConsoleVar;
     union {
         /* 0x019C */ unsigned int m_uListBoxFlags;
-        /* 0x019C:0 */ unsigned int m_bLoopSelection : 1;
-        /* 0x019C:1 */ unsigned int m_bCarousel : 1;
-        /* 0x019C:2 */ unsigned int m_bAllowSubScroll : 1;
-        /* 0x019C:3 */ unsigned int m_bIgnore1 : 1;
-        /* 0x019C:4 */ unsigned int m_bIgnore2 : 1;
-        /* 0x019C:5 */ unsigned int m_bUpdateEveryFrame : 1;
-        /* 0x019C:6 */ unsigned int m_bOverrideCarouselOffset : 1;
-        /* 0x019C:7 */ unsigned int m_uUnsedBits : 25;
+        struct {
+            /* 0x019C:0 */ unsigned int m_bLoopSelection : 1;
+            /* 0x019C:1 */ unsigned int m_bCarousel : 1;
+            /* 0x019C:2 */ unsigned int m_bAllowSubScroll : 1;
+            /* 0x019C:3 */ unsigned int m_bIgnore1 : 1;
+            /* 0x019C:4 */ unsigned int m_bIgnore2 : 1;
+            /* 0x019C:5 */ unsigned int m_bUpdateEveryFrame : 1;
+            /* 0x019C:6 */ unsigned int m_bOverrideCarouselOffset : 1;
+            /* 0x019C:7 */ unsigned int m_uUnsedBits : 25;
+        };
     };
     /* 0x01A0 */ unsigned int m_uCarouselOffsetOverride;
     /* 0x01A4 */ Asura_Bounding_Rectangle m_xDisplayAreaInPixels;
