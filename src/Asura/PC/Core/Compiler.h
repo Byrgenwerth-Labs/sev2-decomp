@@ -23,5 +23,5 @@
 // call gmtime under -W4 -WX with no -D_CRT_SECURE_NO_WARNINGS on the command line.
 #define _CRT_SECURE_NO_WARNINGS
 
-// guess: GetTimeFromAsctimeDate uses the old CRT name stricmp under -W4 -WX.
+// guess: Asura_String.cpp uses the POSIX comparison names under -W4 -WX.
 #define _CRT_NONSTDC_NO_WARNINGS

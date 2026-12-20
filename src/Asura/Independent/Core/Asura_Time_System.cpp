@@ -396,8 +396,8 @@ int Asura_Time_System::GetDaysSoFarInYear(const Asura_Time &xTime, bool bInclude
 
 
 
+
 // match: 0x00CF5FA0
-// stop: MATCH? static xRefTime guard $S1 unresolved in .bss (tool gap)
 int Asura_Time_System::GetDayNumber(const Asura_Time &xTime)
 {
 
@@ -418,8 +418,8 @@ int Asura_Time_System::GetDayNumber(const Asura_Time &xTime)
 
 
 
+
 // match: 0x00CF6130
-// stop: MATCH? static xRefTime guard $S2 unresolved in .bss (tool gap)
 int Asura_Time_System::GetDayOfWeek(const Asura_Time &xTime)
 {
 

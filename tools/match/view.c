@@ -5,40 +5,75 @@
 
 #include "match.h"
 
+static u16 rd16(const u8 *p) { return (u16)((u16)p[0] | (u16)p[1] << 8); }
 static u32 rd32(const u8 *p) { return (u32)p[0] | (u32)p[1] << 8 | (u32)p[2] << 16 | (u32)p[3] << 24; }
 
 /* ---- names ----------------------------------------------------------------------------------------------------- */
 
-/* A printable C string at va (at least 3 characters), quoted and shortened; NULL if there is none. */
-static char *string_at(Ctx *c, u32 va) {
+static void append_escaped_char(StrBuf *sb, u32 ch) {
+    if (ch == '\n') sb_puts(sb, "\\n");
+    else if (ch == '\t') sb_puts(sb, "\\t");
+    else if (ch == '\r') sb_puts(sb, "\\r");
+    else if (ch == '"') sb_puts(sb, "\\\"");
+    else if (ch >= 0x20 && ch < 0x7F) sb_putc(sb, (char)ch);
+    else if (ch < 0x100) sb_printf(sb, "\\x%02X", ch);
+    else sb_printf(sb, "\\x%04X", ch);
+}
+
+/* A narrow C string at va (in full); when `confirmed` is false, requires at least 3 printable ASCII characters. */
+static char *narrow_string_at(Ctx *c, u32 va, bool confirmed) {
     const PeSection *s = pe_section_at(&c->pe, va - c->pe.image_base);
     if (!s || (s->characteristics & PE_SCN_CODE)) return NULL;
     const char *str = pe_rva_cstr(&c->pe, va - c->pe.image_base);
     if (!str) return NULL;
     size_t n = strlen(str);
-    if (n < 3) return NULL;
-    for (size_t i = 0; i < n; i++) {
-        unsigned char ch = (unsigned char)str[i];
-        if ((ch < 0x20 && ch != '\n' && ch != '\t' && ch != '\r') || ch >= 0x7F) return NULL;
+    if (!confirmed) {
+        if (n < 3) return NULL;
+        for (size_t i = 0; i < n; i++) {
+            unsigned char ch = (unsigned char)str[i];
+            if ((ch < 0x20 && ch != '\n' && ch != '\t' && ch != '\r') || ch >= 0x7F) return NULL;
+        }
     }
     StrBuf sb = {0};
     sb_putc(&sb, '"');
-    for (size_t i = 0; i < n && i < 48; i++) {
-        char ch = str[i];
-        if (ch == '\n') {
-            sb_puts(&sb, "\\n");
-        } else if (ch == '\t') {
-            sb_puts(&sb, "\\t");
-        } else if (ch == '\r') {
-            sb_puts(&sb, "\\r");
-        } else if (ch == '"') {
-            sb_puts(&sb, "\\\"");
-        } else {
-            sb_putc(&sb, ch);
-        }
-    }
-    sb_puts(&sb, n > 48 ? "\"..." : "\"");
+    for (size_t i = 0; i < n; i++) append_escaped_char(&sb, (unsigned char)str[i]);
+    sb_putc(&sb, '"');
     return sb_detach(&sb);
+}
+
+/* A UTF-16LE wide string (L"...") at va (in full); when `confirmed` is false, requires at least 3 printable ASCII
+ * code units before the NUL terminator. */
+static char *wide_string_at(Ctx *c, u32 va, bool confirmed) {
+    u32 rva = va - c->pe.image_base;
+    const PeSection *s = pe_section_at(&c->pe, rva);
+    if (!s || (s->characteristics & PE_SCN_CODE)) return NULL;
+    u32 off = 0;
+    if (!pe_rva_to_offset(&c->pe, rva, &off) || off >= s->raw_offset + s->raw_size) return NULL;
+    u32 max_units = (s->raw_offset + s->raw_size - off) / 2;
+    if (max_units > 65536) max_units = 65536;
+    const u8 *p = c->pe.data + off;
+    u32 n = 0;
+    bool nul = false;
+    while (n < max_units) {
+        u16 ch = rd16(p + (size_t)n * 2);
+        if (ch == 0) {
+            nul = true;
+            break;
+        }
+        if (!confirmed && ((ch < 0x20 && ch != '\n' && ch != '\t' && ch != '\r') || ch >= 0x7F)) return NULL;
+        n++;
+    }
+    if (!nul || (!confirmed && n < 3)) return NULL;
+    StrBuf sb = {0};
+    sb_puts(&sb, "L\"");
+    for (u32 i = 0; i < n; i++) append_escaped_char(&sb, rd16(p + (size_t)i * 2));
+    sb_putc(&sb, '"');
+    return sb_detach(&sb);
+}
+
+static char *string_at(Ctx *c, u32 va) {
+    char *s = narrow_string_at(c, va, false);
+    return s ? s : wide_string_at(c, va, false);
 }
 
 static char *name_direct(Ctx *c, u32 va) {
@@ -60,7 +95,9 @@ static char *name_direct(Ctx *c, u32 va) {
         const PdbPublic *p = pdbtab_public_at(t, va);
         if (p && *p->name) {
             if (str_prefix(p->name, "??_C@") && c->have_pe) {
-                char *s = string_at(c, va);
+                char *s = str_prefix(p->name, "??_C@_1")   ? wide_string_at(c, va, true)
+                          : str_prefix(p->name, "??_C@_0") ? narrow_string_at(c, va, true)
+                                                           : string_at(c, va);
                 if (s) return s;
             }
             return undecorate_name(p->name);
@@ -97,12 +134,17 @@ typedef struct {
     u32 off;   /* from the start of the range */
     u32 size;
     u64 key;   /* hash of the bytes with relocated fields zeroed */
-    char text[200];
+    StrBuf text;
     bool bad;  /* a referent of ours that is wrong or unresolved */
     bool data; /* not decoded: one byte, or a data row */
 } Line;
 
 typedef VEC(Line) LineList;
+
+static void lines_free(LineList *l) {
+    for (size_t i = 0; i < l->len; i++) sb_free(&l->data[i].text);
+    vec_free(l);
+}
 
 static u64 fnv(const u8 *p, const u8 *mask, u32 n) {
     u64 h = 1469598103934665603ull;
@@ -132,11 +174,11 @@ static void decode(Ctx *c, const u8 *p, const u8 *mask, u32 code, u32 len, u32 v
         l->off = at;
         if (dis_one(c->dis, p + at, code - at, va + at, &insn)) {
             l->size = insn.size;
-            snprintf(l->text, sizeof l->text, "%-7s %s", insn.mnemonic, insn.operands);
+            sb_printf(&l->text, "%-7s %s", insn.mnemonic, insn.operands);
         } else {
             l->size = 1;
             l->data = true;
-            snprintf(l->text, sizeof l->text, "db      %02X", p[at]);
+            sb_printf(&l->text, "db      %02X", p[at]);
         }
         l->key = fnv(p + at, mask ? mask + at : NULL, l->size);
         at += l->size;
@@ -148,16 +190,13 @@ static void decode(Ctx *c, const u8 *p, const u8 *mask, u32 code, u32 len, u32 v
         l->data = true;
         char hex[64];
         hex_bytes(hex, sizeof hex, p + at, l->size);
-        snprintf(l->text, sizeof l->text, "db      %s", hex);
+        sb_printf(&l->text, "db      %s", hex);
         l->key = fnv(p + at, mask ? mask + at : NULL, l->size);
         at += l->size;
     }
 }
 
-static void append(Line *l, const char *s) {
-    size_t n = strlen(l->text);
-    snprintf(l->text + n, sizeof l->text - n, "%s", s);
-}
+static void append(Line *l, const char *s) { sb_puts(&l->text, s); }
 
 /* Names the target's referents of a line: rel32 branches through the ILT, and the fields that carry a base
  * relocation. */
@@ -179,15 +218,14 @@ static void name_target_line(Ctx *c, Line *l, const u8 *p, u32 va, u32 fstart, u
     u32 at = va + l->off;
     if (insn.imm_size == 4 && is_branch(insn.mnemonic) && insn.imm_offset + 4 == insn.size) {
         u32 to = at + insn.size + rd32(p + l->off + insn.imm_offset);
-        char buf[220];
+        sb_clear(&l->text);
         if (to >= fstart && to < fstart + flen) {
-            snprintf(buf, sizeof buf, "%-7s +0x%X", insn.mnemonic, to - fstart);
+            sb_printf(&l->text, "%-7s +0x%X", insn.mnemonic, to - fstart);
         } else {
             char *n = name_target(c, to);
-            snprintf(buf, sizeof buf, "%-7s %s", insn.mnemonic, n);
+            sb_printf(&l->text, "%-7s %s", insn.mnemonic, n);
             free(n);
         }
-        snprintf(l->text, sizeof l->text, "%s", buf);
         return;
     }
     const u8 fields[2][2] = {{insn.disp_offset, insn.disp_size}, {insn.imm_offset, insn.imm_size}};
@@ -209,11 +247,27 @@ static char *short_symbol(const Coff *obj, u32 index) {
     if (!s) return xstrdup("?");
     if ((str_prefix(s->name, "??_C@") || str_prefix(s->name, "$SG")) && s->section > 0 && s->section <= obj->nsections) {
         const CoffSection *sec = &obj->sections[s->section - 1];
-        if (sec->data && s->value < sec->raw_size && (str_prefix(s->name, "??_C@_0") || str_prefix(s->name, "$SG"))) {
-            const char *str = (const char *)sec->data + s->value;
-            size_t max = sec->raw_size - s->value, n = 0;
-            while (n < max && str[n] && n < 48) n++;
-            return xprintf("\"%.*s\"%s", (int)n, str, n == 48 ? "..." : "");
+        if (sec->data && s->value < sec->raw_size) {
+            if (str_prefix(s->name, "??_C@_0") || str_prefix(s->name, "$SG")) {
+                const char *str = (const char *)sec->data + s->value;
+                size_t max = sec->raw_size - s->value, n = 0;
+                while (n < max && str[n]) n++;
+                StrBuf sb = {0};
+                sb_putc(&sb, '"');
+                for (size_t i = 0; i < n; i++) append_escaped_char(&sb, (unsigned char)str[i]);
+                sb_putc(&sb, '"');
+                return sb_detach(&sb);
+            }
+            if (str_prefix(s->name, "??_C@_1")) {
+                const u8 *p = sec->data + s->value;
+                size_t max = (sec->raw_size - s->value) / 2, n = 0;
+                while (n < max && rd16(p + n * 2) != 0) n++;
+                StrBuf sb = {0};
+                sb_puts(&sb, "L\"");
+                for (size_t i = 0; i < n; i++) append_escaped_char(&sb, rd16(p + i * 2));
+                sb_putc(&sb, '"');
+                return sb_detach(&sb);
+            }
         }
         return xstrdup("string");
     }
@@ -234,7 +288,8 @@ static void name_our_line(Ctx *c, Line *l, const FuncResult *f, const Coff *obj,
         if (dis_one(c->dis, p + l->off, l->size, va + l->off, &insn) && insn.imm_size == 4 &&
             is_branch(insn.mnemonic) && insn.imm_offset + 4 == insn.size) {
             u32 to = l->off + insn.size + rd32(p + l->off + insn.imm_offset);
-            snprintf(l->text, sizeof l->text, "%-7s +0x%X", insn.mnemonic, to);
+            sb_clear(&l->text);
+            sb_printf(&l->text, "%-7s +0x%X", insn.mnemonic, to);
         }
         return;
     }
@@ -242,12 +297,15 @@ static void name_our_line(Ctx *c, Line *l, const FuncResult *f, const Coff *obj,
         const RelocCheck *rc = in[k];
         if (rc->state != REF_OK) l->bad = true;
         char *s = short_symbol(obj, rc->sym_index);
-        bool label = rc->has_ours && rc->ours >= f->va && rc->ours < f->va + f->length;
+        const CoffSymbol *cs = coff_symbol(obj, rc->sym_index);
+        bool is_fn = cs && ((cs->type >> 4) & 3) == 2;
+        bool label = rc->has_ours && rc->ours >= f->va && rc->ours < f->va + f->length && !is_fn;
         char *what = label ? xprintf("+0x%X", rc->ours - f->va) : xstrdup(s);
         Insn insn;
         if (!l->data && rc->type == COFF_REL_I386_REL32 && dis_one(c->dis, p + l->off, l->size, va + l->off, &insn) &&
             is_branch(insn.mnemonic)) {
-            snprintf(l->text, sizeof l->text, "%-7s %s", insn.mnemonic, what);
+            sb_clear(&l->text);
+            sb_printf(&l->text, "%-7s %s", insn.mnemonic, what);
         } else {
             append(l, "  ; ");
             append(l, what);
@@ -294,8 +352,8 @@ double code_similarity(Ctx *c, const u8 *a, const u8 *amask, u32 alen, const u8 
         free(ka);
         free(kb);
     }
-    vec_free(&la);
-    vec_free(&lb);
+    lines_free(&la);
+    lines_free(&lb);
     return r;
 }
 
@@ -325,10 +383,10 @@ bool view_disasm(Ctx *c, u32 va, u32 size) {
         name_target_line(c, l, p, va, va, size);
         char hex[40];
         hex_bytes(hex, sizeof hex, p + l->off, l->size > 8 ? 8 : l->size);
-        printf("  %08X  +%04X  %-24s %s\n", va + l->off, l->off, l->data ? "" : hex, l->text);
+        printf("  %08X  +%04X  %-24s %s\n", va + l->off, l->off, l->data ? "" : hex, sb_cstr(&l->text));
     }
     free(mask);
-    vec_free(&lines);
+    lines_free(&lines);
     return true;
 }
 
@@ -373,6 +431,255 @@ static void align(const LineList *x, const LineList *y, PairList *out) {
     free(t);
 }
 
+/* ---- CRC relocation diagnostics (for ST_CRC in --diff) -------------------------------------------------------- */
+
+typedef struct {
+    u32 offset;
+    u16 type;
+} TargetReloc;
+
+/* All publics at `va` in `publics.tsv`: sets [*lo_out, *hi_out) to the range of matching indices. */
+static void publics_at_range(const PdbTables *t, u32 va, size_t *lo_out, size_t *hi_out) {
+    size_t lo = 0, hi = t->npublics;
+    while (lo < hi) {
+        size_t mid = lo + (hi - lo) / 2;
+        if (t->publics[mid].va < va) lo = mid + 1;
+        else hi = mid;
+    }
+    size_t end = lo;
+    while (end < t->npublics && t->publics[end].va == va) end++;
+    *lo_out = lo;
+    *hi_out = end;
+}
+
+/* Whether any public at `va` in `publics.tsv` has `name`; if `first_out` is non-NULL, sets it to the first public
+ * at `va` (or NULL when none exists). */
+static bool public_at_matches(const PdbTables *t, u32 va, const char *name, const PdbPublic **first_out) {
+    size_t lo, hi;
+    publics_at_range(t, va, &lo, &hi);
+    if (first_out) *first_out = lo < hi ? &t->publics[lo] : NULL;
+    for (size_t i = lo; i < hi; i++) {
+        if (strcmp(t->publics[i].name, name) == 0) return true;
+    }
+    return false;
+}
+
+static int cmp_target_reloc(const void *a, const void *b) {
+    const TargetReloc *x = a, *y = b;
+    if (x->offset != y->offset) return x->offset < y->offset ? -1 : 1;
+    return x->type < y->type ? -1 : x->type > y->type ? 1 : 0;
+}
+
+/* Reconstructs the target's relocations in [f->va, f->va + tlen): DIR32 from PE base relocations, and REL32 from
+ * branches targeting addresses outside [f->va, f->va + tlen). */
+static void collect_target_relocs(Ctx *c, const FuncResult *f, const u8 *theirs, u32 tcode, u32 tlen,
+                                  TargetReloc **out, size_t *nout) {
+    VEC(TargetReloc) list = {0};
+    u32 rva = f->va - c->pe.image_base;
+    for (size_t k = pe_reloc_lower_bound(&c->relocs, rva); k < c->relocs.count && c->relocs.rvas[k] < rva + tlen;
+         k++) {
+        TargetReloc tr = {c->relocs.rvas[k] - rva, COFF_REL_I386_DIR32};
+        vec_push(&list, tr);
+    }
+    u32 at = 0;
+    while (at < tcode) {
+        Insn insn;
+        if (!dis_one(c->dis, theirs + at, tcode - at, f->va + at, &insn)) {
+            at++;
+            continue;
+        }
+        if (insn.imm_size == 4 && is_branch(insn.mnemonic) && insn.imm_offset + 4 == insn.size) {
+            u32 to = f->va + at + insn.size + rd32(theirs + at + insn.imm_offset);
+            if (to < f->va || to >= f->va + tlen) {
+                TargetReloc tr = {at + insn.imm_offset, COFF_REL_I386_REL32};
+                vec_push(&list, tr);
+            }
+        }
+        at += insn.size;
+    }
+    if (list.len > 1) qsort(list.data, list.len, sizeof *list.data, cmp_target_reloc);
+    *out = list.data;
+    *nout = list.len;
+}
+
+/* Prints which relocations differ between our section and the target (symbol name, offset, type, or addend) when
+ * a byte-equal function has a contribution CRC mismatch. */
+static void print_crc_diagnostics(Ctx *c, const Coff *obj, const FuncResult *f, const PdbContrib *pc,
+                                  const u8 *theirs, u32 tcode, u32 tlen, u32 our_dcrc, u32 our_rcrc) {
+    const CoffSection *sec = &obj->sections[f->section - 1];
+    if (our_dcrc != pc->data_crc) {
+        printf("  CRC data mismatch (ours 0x%08X, target 0x%08X): stored addends in relocated fields:\n", our_dcrc,
+               pc->data_crc);
+        for (u16 i = 0; i < sec->nrelocs; i++) {
+            const CoffReloc *r = &sec->relocs[i];
+            if (r->offset + 4 > sec->raw_size) continue;
+            u32 addend = rd32(sec->data + r->offset);
+            if (!addend) continue;
+            const CoffSymbol *s = coff_symbol(obj, r->symbol);
+            printf("    +0x%04X  %-6s  addend 0x%08X  %s\n", r->offset, coff_reloc_type_name(r->type), addend,
+                   s ? s->name : "?");
+        }
+    }
+    if (our_rcrc == pc->reloc_crc || !contrib_reloc_crc_comparable(obj, f->section)) return;
+    printf("  CRC relocation diagnostics (ours 0x%08X, target 0x%08X):\n", our_rcrc, pc->reloc_crc);
+    const char *our_start = contrib_reloc_crc_start(obj, f->section);
+    if (f->pdb && *f->pdb->mangled && strcmp(our_start, f->pdb->mangled) != 0) {
+        printf("    section symbol: ours %s, target %s\n", our_start, f->pdb->mangled);
+    }
+    TargetReloc *trels = NULL;
+    size_t ntrels = 0;
+    collect_target_relocs(c, f, theirs, tcode, tlen, &trels, &ntrels);
+    u32 nstruct = 0;
+    for (u16 i = 0; i < sec->nrelocs; i++) {
+        const CoffReloc *r = &sec->relocs[i];
+        bool found = false;
+        for (size_t k = 0; k < ntrels; k++) {
+            if (trels[k].offset == r->offset && trels[k].type == r->type) {
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            const CoffSymbol *s = coff_symbol(obj, r->symbol);
+            printf("    +0x%04X  %-6s  only in ours: %s\n", r->offset, coff_reloc_type_name(r->type),
+                   s ? s->name : "?");
+            nstruct++;
+        }
+    }
+    for (size_t k = 0; k < ntrels; k++) {
+        bool found = false;
+        for (u16 i = 0; i < sec->nrelocs; i++) {
+            if (sec->relocs[i].offset == trels[k].offset && sec->relocs[i].type == trels[k].type) {
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            u32 field = trels[k].offset + 4 <= tlen ? rd32(theirs + trels[k].offset) : 0;
+            u32 tgt = trels[k].type == COFF_REL_I386_DIR32 ? field : f->va + trels[k].offset + 4 + field;
+            char *tn = name_target(c, tgt);
+            printf("    +0x%04X  %-6s  only in target: %s\n", trels[k].offset, coff_reloc_type_name(trels[k].type),
+                   tn);
+            free(tn);
+            nstruct++;
+        }
+    }
+    free(trels);
+
+    char **tgt_names = xcalloc(sec->nrelocs ? sec->nrelocs : 1, sizeof *tgt_names);
+    U32Vec unpublic = {0};
+    u32 nmismatch = 0;
+    for (u16 i = 0; i < sec->nrelocs; i++) {
+        const CoffReloc *r = &sec->relocs[i];
+        const CoffSymbol *s = coff_symbol(obj, r->symbol);
+        char *orig = contrib_reloc_original_name(c, obj, f->section, f->va, i, f->hash_ours, f->hash_theirs,
+                                                 f->pch_hash_ours, f->pch_hash_theirs);
+        const char *our_name = orig ? orig : (s ? s->name : "");
+        u32 addend = r->offset + 4 <= sec->raw_size ? rd32(sec->data + r->offset) : 0;
+        u32 field = r->offset + 4 <= tlen ? rd32(theirs + r->offset) : 0;
+        u32 target_raw = r->type == COFF_REL_I386_DIR32 ? field - addend : f->va + r->offset + 4 + field - addend;
+        u32 followed = pdbtab_follow_thunks(&c->tabs, target_raw);
+        const PdbPublic *pub_raw = NULL, *pub_fol = NULL;
+        bool ok = public_at_matches(&c->tabs, target_raw, our_name, &pub_raw) ||
+                  (followed != target_raw && public_at_matches(&c->tabs, followed, our_name, &pub_fol));
+        if (!ok && followed != target_raw && !pub_fol) public_at_matches(&c->tabs, followed, our_name, &pub_fol);
+        if (ok) {
+            tgt_names[i] = xstrdup(our_name);
+        } else {
+            const PdbPublic *tpub = r->type == COFF_REL_I386_REL32 ? (pub_fol ? pub_fol : pub_raw)
+                                                                   : (pub_raw ? pub_raw : pub_fol);
+            if (tpub) {
+                printf("    +0x%04X  %-6s  ours %s, target %s\n", r->offset, coff_reloc_type_name(r->type), our_name,
+                       tpub->name);
+                tgt_names[i] = xstrdup(tpub->name);
+                nmismatch++;
+            } else {
+                tgt_names[i] = xstrdup(our_name);
+                vec_push(&unpublic, i);
+            }
+        }
+        free(orig);
+    }
+    u32 model_crc = contrib_reloc_crc(obj, f->section, (const char *const *)tgt_names);
+    /* When a VA has multiple publics (e.g. oldnames.lib aliases __imp___wcsicmp / __imp__wcsicmp at one IAT slot),
+     * try each alternate public at a single relocation (or all of one symbol's relocations at once) to see if it
+     * reproduces the target's relocation CRC. */
+    if (model_crc != pc->reloc_crc) {
+        for (u16 i = 0; i < sec->nrelocs && model_crc != pc->reloc_crc; i++) {
+            const CoffReloc *r = &sec->relocs[i];
+            u32 addend = r->offset + 4 <= sec->raw_size ? rd32(sec->data + r->offset) : 0;
+            u32 field = r->offset + 4 <= tlen ? rd32(theirs + r->offset) : 0;
+            u32 target_raw = r->type == COFF_REL_I386_DIR32 ? field - addend : f->va + r->offset + 4 + field - addend;
+            u32 followed = pdbtab_follow_thunks(&c->tabs, target_raw);
+            u32 vas[2] = {target_raw, followed != target_raw ? followed : 0};
+            for (int v = 0; v < 2 && vas[v] && model_crc != pc->reloc_crc; v++) {
+                size_t lo, hi;
+                publics_at_range(&c->tabs, vas[v], &lo, &hi);
+                if (hi - lo < 2) continue;
+                char *saved_name = tgt_names[i];
+                for (size_t pi = lo; pi < hi; pi++) {
+                    const char *alt = c->tabs.publics[pi].name;
+                    if (strcmp(alt, saved_name) == 0) continue;
+                    /* replace every relocation using this same symbol with `alt` */
+                    char **trial = xmalloc((sec->nrelocs ? sec->nrelocs : 1) * sizeof *trial);
+                    u32 nrep = 0;
+                    for (u16 j = 0; j < sec->nrelocs; j++) {
+                        if (strcmp(tgt_names[j], saved_name) == 0) {
+                            trial[j] = (char *)alt;
+                            nrep++;
+                        } else {
+                            trial[j] = tgt_names[j];
+                        }
+                    }
+                    u32 tcrc = contrib_reloc_crc(obj, f->section, (const char *const *)trial);
+                    free(trial);
+                    if (tcrc == pc->reloc_crc) {
+                        for (u16 j = 0; j < sec->nrelocs; j++) {
+                            if (strcmp(tgt_names[j], saved_name) != 0) continue;
+                            printf("    +0x%04X  %-6s  ours %s, target %s (alias at 0x%08X)\n", sec->relocs[j].offset,
+                                   coff_reloc_type_name(sec->relocs[j].type), saved_name, alt, vas[v]);
+                            if (j != i) {
+                                free(tgt_names[j]);
+                                tgt_names[j] = xstrdup(alt);
+                            }
+                        }
+                        free(saved_name);
+                        tgt_names[i] = xstrdup(alt);
+                        nmismatch += nrep;
+                        model_crc = tcrc;
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    if (nmismatch && model_crc == pc->reloc_crc) {
+        printf("    (replacing %u relocation name%s above gives the target's relocation CRC 0x%08X)\n", nmismatch,
+               nmismatch == 1 ? "" : "s", pc->reloc_crc);
+    } else if (unpublic.len) {
+        printf("    non-public relocation%s (static/local names not in publics.tsv):\n",
+               unpublic.len == 1 ? "" : "s");
+        for (size_t k = 0; k < unpublic.len; k++) {
+            u16 i = (u16)unpublic.data[k];
+            const CoffReloc *r = &sec->relocs[i];
+            const CoffSymbol *s = coff_symbol(obj, r->symbol);
+            u32 addend = r->offset + 4 <= sec->raw_size ? rd32(sec->data + r->offset) : 0;
+            u32 field = r->offset + 4 <= tlen ? rd32(theirs + r->offset) : 0;
+            u32 target_raw = r->type == COFF_REL_I386_DIR32 ? field - addend : f->va + r->offset + 4 + field - addend;
+            char *tn = target_raw >= f->va && target_raw < f->va + tlen ? xprintf("+0x%X", target_raw - f->va)
+                                                                        : name_target(c, target_raw);
+            printf("    +0x%04X  %-6s  ours %s, target %s (0x%08X)\n", r->offset, coff_reloc_type_name(r->type),
+                   s ? s->name : "?", tn, target_raw);
+            free(tn);
+        }
+    } else if (!nmismatch && !nstruct) {
+        printf("    (every relocation offset, type and public name matches; relocation order may differ)\n");
+    }
+    for (u16 i = 0; i < sec->nrelocs; i++) free(tgt_names[i]);
+    free(tgt_names);
+    vec_free(&unpublic);
+}
+
 bool view_diff(Ctx *c, const Coff *obj, const FuncResult *f) {
     if (f->status == ST_MISSING) {
         printf("%s is MISSING from the object: the target's code follows\n", f->name);
@@ -409,18 +716,21 @@ bool view_diff(Ctx *c, const Coff *obj, const FuncResult *f) {
     printf("%s  0x%08X  %s%s%s\n", status_name(f->status), f->va, f->name, f->detail ? "  " : "",
            f->detail ? f->detail : "");
     const PdbContrib *pc = pdbtab_contrib_at(&c->tabs, f->va);
-    if (pc && pc->has_crc && f->sec_offset == 0 && f->length == sec->raw_size) {
-        u32 d = contrib_data_crc(sec->data, sec->raw_size),
-            r = contrib_reloc_crc_original(c, obj, f->section, f->va, f->hash_ours, f->hash_theirs);
+    u32 dcrc = 0, rcrc = 0;
+    bool have_crc = pc && pc->has_crc && f->sec_offset == 0 && f->length == sec->raw_size;
+    if (have_crc) {
+        dcrc = contrib_data_crc(sec->data, sec->raw_size);
+        rcrc = contrib_reloc_crc_original_ex(c, obj, f->section, f->va, f->hash_ours, f->hash_theirs, f->pch_hash_ours,
+                                             f->pch_hash_theirs);
         char dt[48] = " (the same)", rt[120] = " (the same)";
-        if (d != pc->data_crc) snprintf(dt, sizeof dt, " (the target's 0x%08X)", pc->data_crc);
-        if (r != pc->reloc_crc) {
+        if (dcrc != pc->data_crc) snprintf(dt, sizeof dt, " (the target's 0x%08X)", pc->data_crc);
+        if (rcrc != pc->reloc_crc) {
             snprintf(rt, sizeof rt, " (the target's 0x%08X%s)", pc->reloc_crc,
                      contrib_reloc_crc_comparable(obj, f->section)
                          ? ""
                          : "; not compared: the object stores no relocation CRC that the model gives");
         }
-        printf("  contribution CRCs: data 0x%08X%s, relocations 0x%08X%s\n", d, dt, r, rt);
+        printf("  contribution CRCs: data 0x%08X%s, relocations 0x%08X%s\n", dcrc, dt, rcrc, rt);
     }
     printf("  %-62s | %s\n", "ours", "target");
     u32 marked = 0;
@@ -428,11 +738,14 @@ bool view_diff(Ctx *c, const Coff *obj, const FuncResult *f) {
         const Line *a = pairs.data[i].a >= 0 ? &lo.data[pairs.data[i].a] : NULL;
         const Line *b = pairs.data[i].b >= 0 ? &lt.data[pairs.data[i].b] : NULL;
         bool same = a && b && a->key == b->key && !a->bad;
-        char left[80] = "", right[80] = "";
-        if (a) snprintf(left, sizeof left, "+%04X %s", a->off, a->text);
-        if (b) snprintf(right, sizeof right, "+%04X %s", b->off, b->text);
-        printf("%c %-62.62s | %s\n", same ? ' ' : (a && a->bad && a->key == (b ? b->key : 0) ? '?' : '*'), left,
-               right);
+        char left[80] = "";
+        if (a) snprintf(left, sizeof left, "+%04X %s", a->off, sb_cstr(&a->text));
+        if (b) {
+            printf("%c %-62.62s | +%04X %s\n", same ? ' ' : (a && a->bad && a->key == b->key ? '?' : '*'), left, b->off,
+                   sb_cstr(&b->text));
+        } else {
+            printf("%c %-62.62s | \n", same ? ' ' : '*', left);
+        }
         marked += !same;
     }
     printf("%u of %zu lines differ\n", marked, pairs.len);
@@ -441,9 +754,12 @@ bool view_diff(Ctx *c, const Coff *obj, const FuncResult *f) {
         if (rc->state == REF_OK) continue;
         printf("  %s %s\n", rc->state == REF_WRONG ? "WRONG     " : "UNRESOLVED", rc->detail ? rc->detail : "");
     }
+    if (have_crc && (f->status == ST_CRC || (marked == 0 && (dcrc != pc->data_crc || rcrc != pc->reloc_crc)))) {
+        print_crc_diagnostics(c, obj, f, pc, theirs, tcode, tlen, dcrc, rcrc);
+    }
     vec_free(&pairs);
-    vec_free(&lo);
-    vec_free(&lt);
+    lines_free(&lo);
+    lines_free(&lt);
     free(omask);
     free(tmask);
     return true;

@@ -51,13 +51,13 @@ static inline float RadToDeg(float fRad)
 }
 
 
-// match: 0x00FFC100
+// match: 0x00CE7EE0
 template <typename T>
 static inline T Max(const T &tA, const T &tB)
 {
     return (tA > tB) ? tA : tB;
 }
-// match: 0x00FFC170
+// match: 0x00CE5F00
 template <typename T>
 static inline T Min(const T &tA, const T &tB)
 {
@@ -300,11 +300,11 @@ static inline int FloatToInt_Chop(float f)
 
 
 
-
-
-
-
-
+// match: 0x00CE8140
+static inline double FtoD(float f)
+{
+    return f;
+}
 
 
 

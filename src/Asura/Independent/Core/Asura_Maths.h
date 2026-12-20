@@ -363,13 +363,13 @@ public:
     Asura_Vector_3 GetFar(const Asura_Vector_3 &);
 };
 
+namespace Asura_Maths {
+// addr: 0x013ED220
+void OrientationFromDirection(Asura_Matrix_3x3 &, const Asura_Vector_3 &);
 
-
-
-
-
-
-
+// addr: 0x00CA8560
+bool RayIntersectsSphere(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, float, float *, bool);
+}
 
 
 
