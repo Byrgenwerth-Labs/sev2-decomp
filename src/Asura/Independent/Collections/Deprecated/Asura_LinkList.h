@@ -235,6 +235,65 @@ template <class T>
 void (__cdecl *Asura_LinkList<T>::s_pMemReturnFuncPtr)(void *) = 0;
 
 template <typename T>
+class Asura_LinkList_It {
+public:
+    Asura_LinkList_It(Asura_LinkList<T> *pxList, Asura_ListElt<T> *pxListElt = NULL)
+    {
+        m_pxList = pxList;
+        if (pxListElt == NULL)
+        {
+            Restart();
+        }
+        else
+        {
+            m_pxCurrentNode = pxListElt;
+        }
+    }
+    Asura_LinkList_It(Asura_LinkList<T> &xList, Asura_ListElt<T> *pxListElt = NULL)
+    {
+        m_pxList = &xList;
+        if (pxListElt == NULL)
+        {
+            Restart();
+        }
+        else
+        {
+            m_pxCurrentNode = pxListElt;
+        }
+    }
+    T *GetCurrent() const
+    {
+        return &m_pxCurrentNode->Data();
+    }
+    Asura_ListElt<T> *GetCurrentNode() const;
+    T *GetNext() const;
+    void DeleteCurrent();
+    void Next()
+    {
+        if (m_pxCurrentNode == NULL)
+        {
+            m_pxCurrentNode = m_pxList->Front();
+        }
+        else
+        {
+            m_pxCurrentNode = m_pxCurrentNode->Next();
+        }
+    }
+    bool Done() const
+    {
+        return m_pxCurrentNode == NULL;
+    }
+    void Restart()
+    {
+        m_pxCurrentNode = NULL;
+        Next();
+    }
+private:
+    Asura_LinkList<T> *m_pxList;
+    Asura_ListElt<T> *m_pxCurrentNode;
+};
+
+template <typename T>
 class Asura_LinkList_ConstIt {
 public:
     Asura_LinkList_ConstIt(const Asura_LinkList<T> &xList, bool bReverse = false);
