@@ -10,7 +10,7 @@ public:
 
 template<class T> class Asura_List_It;
 template<class T> class Asura_List_ReverseIt;
-
+template<class T> class Asura_List_ConstIt;
 template<class T>
 class Asura_List {
     friend class Asura_List_It<T>;

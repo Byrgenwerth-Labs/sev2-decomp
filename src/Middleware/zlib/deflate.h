@@ -122,6 +122,7 @@ extern const uch _dist_code[];
 extern const uch _length_code[];
 
 void _tr_init OF((deflate_state *s));
+int _tr_tally OF((deflate_state *s, unsigned dist, unsigned lc));
 void _tr_align OF((deflate_state *s));
 void _tr_flush_block OF((deflate_state *s, charf *buf, ulg stored_len, int eof));
 void _tr_stored_block OF((deflate_state *s, charf *buf, ulg stored_len, int eof));

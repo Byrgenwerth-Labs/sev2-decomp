@@ -1,0 +1,124 @@
+#pragma once
+
+#include "Core/Asura_Maths.h"
+#include "Physics/Asura_Physics_EnvironmentCache.h"
+
+class Asura_Animation;
+class Asura_Hierarchy_Tween;
+class Asura_Hierarchy_Bone_RestFrame;
+class Asura_Animation_IK_Link;
+
+class Asura_Animation_IK_Chain {
+    Asura_Animation_IK_Chain(const Asura_Animation_IK_Chain &);
+
+public:
+    Asura_Animation_IK_Chain(const int *piBoneArray, const int *piTwistBoneArray);
+    Asura_Animation_IK_Chain(const unsigned int uNumLinks);
+    virtual ~Asura_Animation_IK_Chain();
+
+    void Shutdown();
+    void SetBonesArrays(const int *piBoneArray, const int *piTwistBoneArray);
+    float GetLength() const;
+    float GetExtendLimit() const;
+    void SetExtendLimit(float fLimit);
+    void SetDistanceFadeRange(float fStart, float fEnd);
+    void SetDistanceFadeBaseVerticalFieldOfView(float fFOV);
+    float GetDistanceFadeStart() const;
+    float GetDistanceFadeEnd() const;
+    float GetDistanceFadeBaseVerticalFieldOfView() const;
+    void SetDistanceFade(float fFade);
+    void SetMoveLimit(float fLimit);
+    void SetPosSmoothing(bool bSmooth);
+    void SetOriSmoothing(bool bSmooth);
+    void SetPosSmoothingSpeed(float fSpeed);
+    void SetOriSmoothingSpeed(float fSpeed);
+    virtual bool GetBoneDataFromAnim(const Asura_Animation &xAnim, const Asura_Hierarchy_Tween &xTween);
+    virtual bool PushBoneDataToAnim(const Asura_Animation &xAnim, const Asura_Hierarchy_Tween &xTween, const float fWeight);
+    const Asura_AVector3 &GetBasePosition() const;
+    const Asura_AVector3 &GetEndPosition() const;
+    float GetGroundOffset() const;
+    Asura_Animation_IK_Chain *GetNextChain() const;
+    void SetNextChain(Asura_Animation_IK_Chain *pxChain);
+    void SetTargetLerp(float fLerp, bool bImmediate);
+    void SetAnimVeto(bool bVeto);
+    void Enable(bool bImmediate);
+    void Disable(bool bImmediate);
+    void SetElbowHintDir(const Asura_AVector3 &vDir);
+    void SetIsRootBoneMover(bool bRootBoneMover);
+    void SetDoJointConstraints(bool bDo);
+    void SetDoCollisionConstraints(bool bDo);
+    void SetEnvCacheFlagsToIgnore(unsigned short usFlags);
+    void SetNeedsTargetUpdate();
+    virtual void SetAxesFromRestPose(Asura_Hierarchy_Bone_RestFrame *pxRestFrame);
+    bool GetTarget(Asura_AVector3 *pvPos, Asura_Quat *pqOri, const bool bWorld);
+    void SetMinGroundOffset(const float fMin);
+    void SetMaxGroundOffset(const float fMax);
+    bool Solve();
+    bool SolveChildChains();
+    void AddChildChain(Asura_Animation_IK_Chain &xChild);
+    void RemoveChildChain(Asura_Animation_IK_Chain &xChild);
+    void SetOwnedBySolver(bool bOwned);
+    bool IsOwnedBySolver() const;
+    void SetBoneCollisionRadius(const float fRadius);
+    int GetFirstLinkBoneID() const;
+    static void AddConsoleVars();
+
+protected:
+    virtual bool CalculateTarget() = 0;
+    virtual bool SolveInitFunction();
+    virtual bool SolveLoopFunction();
+    virtual bool SolveEndFunction();
+    virtual bool CollideNodes();
+    virtual bool SolveChain();
+    bool SatisfyLinearConstraints();
+    bool SatisfyAngularConstraints();
+    void UpdateLerpTimer();
+
+    Asura_Physics_EnvironmentCache m_xEnvironmentCache;
+    Asura_AVector3 m_xElbowHintDir;
+    Asura_AVector3 m_xTargetPosition;
+    Asura_AVector3 m_xAnimPosition;
+    Asura_Quat m_xTargetOrientationDelta;
+    Asura_Quat m_xChainOri;
+    Asura_Quat m_xAnimOrientation;
+    Asura_Quat m_xAnimInvOrientation;
+    unsigned int m_uFrameStamp;
+    unsigned int m_uLerpFrameStamp;
+    unsigned int m_uNumLinks;
+    int m_iAnimFlagsForLastFrame;
+    union {
+        unsigned int m_uIKChainFlags;
+        struct {
+            unsigned int m_bRootBoneMover : 1;
+            unsigned int m_bDoJointConstraints : 1;
+            unsigned int m_bDoCollisionConstraints : 1;
+            unsigned int m_bAnimVeto : 1;
+            unsigned int m_bTargetOK : 1;
+            unsigned int m_bNoPosSmoothing : 1;
+            unsigned int m_bNoOriSmoothing : 1;
+            unsigned int m_bOwnedBySolver : 1;
+        };
+    };
+    float m_fLength;
+    float m_fLerp;
+    float m_fTargetLerp;
+    float m_fDistanceFade;
+    float m_fDistanceFadeStart;
+    float m_fDistanceFadeEnd;
+    float m_fDistanceFadeBaseFOV;
+    float m_fGroundOffset;
+    float m_fMinGroundOffset;
+    float m_fMaxGroundOffset;
+    float m_fExtendLimit;
+    float m_fMoveLimit;
+    float m_fPosSmoothingSpeed;
+    float m_fOriSmoothingSpeed;
+    float m_fBoneCollisionRadius;
+    Asura_Animation_IK_Link *m_pxFirstLink;
+    Asura_Animation_IK_Link *m_pxLastLink;
+    Asura_Animation_IK_Chain *m_pxNextChain;
+    Asura_Animation_IK_Chain *m_pxFirstChildChain;
+
+private:
+    Asura_Animation_IK_Chain &operator=(const Asura_Animation_IK_Chain &);
+};

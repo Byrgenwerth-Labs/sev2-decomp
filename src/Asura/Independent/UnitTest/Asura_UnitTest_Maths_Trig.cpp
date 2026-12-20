@@ -210,7 +210,7 @@ void TrigSinCosTest::PerformTest() {
 }
 
 // match: 0x0134D390
-// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void TrigSinCos2Test::PerformTest() {
     float fSin0, fCos0;
     float fSin1, fCos1;

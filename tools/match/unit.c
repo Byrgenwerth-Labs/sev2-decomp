@@ -909,6 +909,64 @@ bool unit_print_cmd(Ctx *c, const Unit *u) {
     return true;
 }
 
+char *unit_scratch_dir(Ctx *c) { return scratch_dir(c); }
+bool unit_remove_tree(const char *dir) { return remove_tree(dir); }
+
+bool unit_compile_scratch(Ctx *c, const Unit *u, const char *source_path, const char *scratch,
+                          const char *obj_out_path, const char *asm_out_path, char **compile_err_out) {
+    if (compile_err_out) *compile_err_out = NULL;
+    CmdLine line;
+    cmdline_parse(&c->paths, u->mod->cmd, u->mod->cwd, u->mod->source, &line);
+    if (line.yc) {
+        cmdline_free(&line);
+        return err_set("%s is a precompiled header source (-Yc)", u->rel);
+    }
+    Pch p = {0};
+    UnitLog log = {0};
+    bool ok = true;
+    if (line.yu) ok = pch_find(c, &line, &p);
+    if (ok) ok = fs_mkdirs(scratch);
+    if (ok && line.yu) ok = pch_ensure(c, &p, NULL, scratch, &log);
+    if (ok) {
+        free(line.source);
+        line.source = xstrdup(source_path);
+        char *fd = line.yu ? path_join(scratch, p.fd_base)
+                           : path_join(scratch, line.orig_fd && *line.orig_fd && !str_suffix(line.orig_fd, "\\")
+                                                    ? path_basename(line.orig_fd)
+                                                    : "vc90.pdb");
+        char *fp = line.yu ? xstrdup(p.pch) : NULL;
+        cmdline_set_outputs(&line, obj_out_path, fd, fp);
+        StrList extras = {0};
+        char *unit_dir = path_dirname(u->path);
+        vec_push(&extras, xprintf("-I%s", unit_dir));
+        free(unit_dir);
+        if (asm_out_path) {
+            vec_push(&extras, xstrdup("-FAs"));
+            vec_push(&extras, xprintf("-Fa%s", asm_out_path));
+        }
+        StrList args = {0};
+        cmdline_final(&line, (const char *const *)extras.data, extras.len, &args);
+        strlist_free(&extras);
+        ClRun run;
+        ok = run_cl(c, line.cwd, &args, &run);
+        if (ok) {
+            if (!run.ok) {
+                if (compile_err_out) *compile_err_out = xstrdup(run.output);
+                ok = err_set("scratch compile failed for %s", u->rel);
+            }
+            clrun_free(&run);
+        }
+        strlist_free(&args);
+        free(fd);
+        free(fp);
+    }
+    for (size_t i = 0; i < log.chunks.len; i++) free(log.chunks.data[i].text);
+    vec_free(&log.chunks);
+    pch_free(&p);
+    cmdline_free(&line);
+    return ok;
+}
+
 const PdbModule *verify_pick_module(Ctx *c) {
     for (size_t i = 0; i < c->tabs.nmodules; i++) {
         const PdbModule *m = &c->tabs.modules[i];
