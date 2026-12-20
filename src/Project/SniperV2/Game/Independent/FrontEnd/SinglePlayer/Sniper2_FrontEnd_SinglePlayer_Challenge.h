@@ -6,7 +6,8 @@ public:
     static void AddCommands();
     static void AddVariables();
     static unsigned int GetCurrentChallengeMission();
-    static void ResetCurrentChallengeMission();
+    // match: 0x0166EA10
+    static void ResetCurrentChallengeMission() { s_uSelectedChallengeMissionHash = 0u; }
 private:
     static bool Cmd_OnInit(bool bHelp);
     static bool Cmd_OnUpdate(bool bHelp);

@@ -4,8 +4,8 @@
 
 class Asura_Chunk_Stream;
 class Asura_ContainerStateEntry;
-class Asura_ContainerState_DamageOverride;
 class Asura_ContainerStateMachine;
+class Asura_ContainerState_DamageOverride;
 class Asura_Container_InputState_Index;
 
 const unsigned int uASURA_MAX_NUM_CONTAINER_INPUTS = 8;

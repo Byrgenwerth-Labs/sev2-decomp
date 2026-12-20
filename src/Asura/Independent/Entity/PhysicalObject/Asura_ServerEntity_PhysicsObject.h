@@ -12,12 +12,32 @@ class Asura_ServerEntity_PhysicsObject : virtual public Asura_ServerEntity_Physi
 public:
     static Asura_ServerEntity_PhysicsObject *FindEntity(unsigned int uGUID);
     static const Asura_Hashed_List<Asura_ServerEntity_PhysicsObject> *GetList();
-    bool GetClientUpdated() const;
-    virtual bool HandleMessage(const Asura_Message *pxMsg);
-    bool IsStatic() const;
-    void SetClientUpdated(bool bUpdated);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01595D10
+    bool GetClientUpdated() const { return m_bClientUpdated; }
+    // match: 0x00E40C90
+    virtual bool HandleMessage(const Asura_Message *pxMsg) { return false; }
+    // match: 0x00E3F870
+    bool IsStatic() const { return (m_uPhysicalObjectFlags & 2) != 0; }
+    // match: 0x01595D50
+    void SetClientUpdated(bool bUpdated) { m_bClientUpdated = bUpdated; }
     void SetupPhysicsObject(ASURA_PHYSICS_OBJECT_TYPE ePhysicsObjectType, bool bUpdateWaypointBlocking);
-    virtual void Update();
+    // match: 0x00E40C20
+    virtual void Update() {}
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
 protected:
@@ -31,10 +51,29 @@ private:
     static Asura_Hashed_List<Asura_ServerEntity_PhysicsObject> s_xList;
     /* 0x0004 */ bool m_bClientUpdated;
 };
-
 // pdbx: 0x14F6C, 80 bytes
 class Asura_MsgData_PhysicsObject_ClientUpdate : public Asura_Message_PhysicalObject_ClientUpdate {
 public:
     void FillPhysics(const Asura_ServerEntity_PhysicsObject *pxPhysicsObj);
     typedef Asura_Message_PhysicalObject_ClientUpdate PARENT;
 };
+// match: 0x00E40D50
+inline void Asura_ServerEntity_PhysicsObject::ForceUpdateMessage()
+{
+    m_bClientUpdated = false;
+}
+
+
+
+
+
+
+
+
+
+
+// match: 0x00E401F0
+inline void Asura_MsgData_PhysicsObject_ClientUpdate::FillPhysics(const Asura_ServerEntity_PhysicsObject *pxPhysicsObj)
+{
+    FillPhysical(pxPhysicsObj);
+}

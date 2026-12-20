@@ -12,7 +12,8 @@ class Axon_Behaviour;
 // pdbx: 0x7706, 20 bytes
 struct Axon_ChooseNode_ObjectData {
     void SetServerEntity(const Asura_Entity_Server *pxServerEntity);
-    const Asura_Entity_Server *GetServerEntity() const;
+    // match: 0x0149AD60
+    const Asura_Entity_Server *GetServerEntity() const { return m_pxServerEntity; }
     void SetPosition(const Asura_Vector_3 &xPosition);
     const Asura_Vector_3 &GetPosition() const;
     void ResetScore();

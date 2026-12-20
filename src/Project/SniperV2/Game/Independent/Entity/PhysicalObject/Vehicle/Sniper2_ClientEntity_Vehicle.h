@@ -47,7 +47,8 @@ public:
     virtual float GetMovementAngle() const; // vtable +0xB8
     // match: 0x015EB850
     bool IsVehicleDestroyed() const { return m_bIsDestroyed; }
-    unsigned int GetNumberOfPassengers() const;
+    // match: 0x01740FE0
+    unsigned int GetNumberOfPassengers() const { return m_uPassengerCount; }
     virtual float GetCurrentAIVisionTimer(unsigned int uPlayer) const;
     virtual bool SupportsTagging() const;
     virtual unsigned int GetPassengerFlinchBPHash(Sniper2_ClientEntity_Actor &xActor); // vtable +0xBC

@@ -96,12 +96,16 @@ private:
     static Asura_Vector_2 s_xTextPosition;
 };
 
+// vtable: 0x019C6A34
 // pdbx: 0x3B9C, 8 bytes, vtable 0x019C6A34
 class Axon_Move_DescNode {
 public:
-    Axon_Move_DescNode(const char *pzName);
-    virtual ~Axon_Move_DescNode(); // vtable +0x00
-    virtual const char *GetMoveName() const; // vtable +0x04
+    // match: 0x014384E0
+    Axon_Move_DescNode(const char *pzName) : m_pzMoveName(pzName) {}
+    // match: 0x014385B0
+    virtual ~Axon_Move_DescNode() {} // vtable +0x00
+    // match: 0x01438430
+    virtual const char *GetMoveName() const { return m_pzMoveName; } // vtable +0x04
     virtual Asura_Msg_Move *CreateMoveMessage() const = 0; // vtable +0x08
     virtual unsigned int GetSizeOfMoveMessage() const = 0; // vtable +0x0C
     virtual void WriteToChunkStream(Asura_Msg_Move *, Asura_Chunk_Stream &) const = 0; // vtable +0x10

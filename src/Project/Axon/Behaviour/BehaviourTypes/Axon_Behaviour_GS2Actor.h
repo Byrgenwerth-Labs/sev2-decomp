@@ -35,10 +35,13 @@ public:
     void SetInitialNodeGuid(const unsigned int uGuid);
     void SetTeleportToInitialNode(const bool bVal);
     unsigned int GetCurrentEntityGuid() const;
-    const Asura_LinkList<unsigned int> &GetLinksToTake() const;
-    const Asura_LinkList<unsigned int> &GetRoute() const;
+    // match: 0x01806960
+    const Asura_LinkList<unsigned int> &GetLinksToTake() const { return m_xLinksToTake; }
+    // match: 0x018069A0
+    const Asura_LinkList<unsigned int> &GetRoute() const { return m_xRoute; }
     void IncrementAlongRoute();
-    void ClearRoute();
+    // match: 0x018069E0
+    void ClearRoute() { m_xRoute.Clear(); }
     void AppendRoute(const Asura_LinkList<unsigned int> &xRoute);
     static bool FollowSurfaceTest(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, float &fDistanceToIntersection, Asura_Vector_3 &xSurfaceNormal);
 protected:

@@ -107,10 +107,10 @@ void Asura_PCCLI_Manager::EarlyCommandLineCheck()
 void Asura_PCCLI_Manager::LateCommandLineCheck()
 {
 }
+
 // match: 0x013E8250
 // Asura_PCCLI_Manager::Initialise
-bool Asura_PCCLI_Manager::Initialise(char *&lpCmdLine)
-{
+bool Asura_PCCLI_Manager::Initialise(char *&lpCmdLine) {
     Asura_FileAccess::Platform_SetWorkingDirectory();
 
     Project_EarlyInitialise();

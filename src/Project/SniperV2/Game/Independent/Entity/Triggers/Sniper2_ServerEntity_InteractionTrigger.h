@@ -45,7 +45,8 @@ private:
 class Sniper2_Message_Interaction_Trigger_Triggered {
 public:
     Sniper2_Message_Interaction_Trigger_Triggered();
-    void SetTriggeringEntity(unsigned int uEntity);
+    // match: 0x0151FF90
+    void SetTriggeringEntity(unsigned int uEntity) { m_uTriggeringEntity = uEntity; }
     unsigned int GetTriggeringEntity() const;
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);

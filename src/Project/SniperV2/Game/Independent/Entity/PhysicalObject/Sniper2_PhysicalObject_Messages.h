@@ -83,3 +83,57 @@ private:
 public:
     typedef Asura_StaticMessage_Base PARENT;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0153C390
+inline float Sniper2_Message_PhysicalObject_SetHealth::GetValue() const { return m_fValue; }
+// match: 0x0153C120
+inline unsigned int Sniper2_Message_PhysicalObject_SetHealth::GetDamageSource() const { return m_uDamageFromGuid; }
+// match: 0x0153C160
+inline unsigned int Sniper2_Message_PhysicalObject_SetHealth::GetDamageType() const { return m_uDamageType; }
+// match: 0x0153C3D0
+inline Sniper2_Message_PhysicalObject_SetHealth::SET_HEALTH_METHOD Sniper2_Message_PhysicalObject_SetHealth::GetSetMethod() const { return m_eSetHealthMethod; }

@@ -2478,9 +2478,9 @@ void Bounding_BoxExtentTest::PerformTest()
 
     ASURA_UNITTEST_CHECK_EQUAL(xBox2.CalculateExtents(), Asura_Vector_3(6.0f, 8.0f, 10.0f));
 }
+
 // match: 0x01325570
-void Bounding_BoxRadiusTest::PerformTest()
-{
+void Bounding_BoxRadiusTest::PerformTest() {
 
     Asura_Vector_3 xVec1(2.0f, 5.0f, 0.0f);
 

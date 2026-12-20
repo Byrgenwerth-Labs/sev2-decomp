@@ -9,7 +9,7 @@ class Asura_Vector_2;
 class Axon_BehaviourParams;
 class Axon_Brain;
 
-// pdbx: 0x4A54, 64 bytes, vtable 0x01A13270
+// vtable: 0x01A13270
 class Axon_Behaviour_GS2Node : public Axon_Behaviour_GS2Interface {
 public:
     enum State {
@@ -22,11 +22,16 @@ public:
     Axon_Behaviour_GS2Node(Axon_Brain &xBrain);
     Axon_Behaviour_GS2Node(const unsigned int uBehaviourType, Axon_Brain &xBrain);
     virtual bool IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const;
-    virtual Axon_Behaviour::CanRunResult CanRun();
-    virtual const char *GetName() const;
-    virtual bool HasNextGuidControl();
-    virtual unsigned int GetNextGamesceneEntityGuid();
-    virtual float GetRemainingTimeslice();
+    // match: 0x01805700
+    virtual Axon_Behaviour::CanRunResult CanRun() { return Axon_Behaviour::CAN_RUN; }
+    // match: 0x01805740
+    virtual const char *GetName() const { return "GS2 Node"; }
+    // match: 0x01805780
+    virtual bool HasNextGuidControl() { return m_iExitConditions == 3; }
+    // match: 0x018057D0
+    virtual unsigned int GetNextGamesceneEntityGuid() { return m_uLinkToTake; }
+    // match: 0x01805810
+    virtual float GetRemainingTimeslice() { return m_fRemainingTimeslice; }
     virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos);
 protected:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
@@ -53,5 +58,5 @@ private:
     /* 0x0038 */ unsigned int m_uLinkToTake;
     /* 0x003C */ float m_fRemainingTimeslice;
     static const char *s_pszStateStrings[3];
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

@@ -30,7 +30,8 @@ public:
     Asura_Bounding_Box *GetVolumeBox(unsigned int);
     Asura_Quat *GetVolumeOrient(unsigned int);
     void SetForce(Asura_Vector_3);
-    const Asura_Vector_3 GetForce() const;
+    // match: 0x00DCA830
+    const Asura_Vector_3 GetForce() const { return m_xForce; }
     void SetForceEuler(Asura_Euler_3);
     const Asura_Euler_3 GetForceEuler() const;
     void CreatePhysicsFields();

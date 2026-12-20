@@ -11,11 +11,16 @@ class Sniper2_ServerProjectile_GenericProjectile;
 // pdbx: 0x24CA1, 100 bytes
 class Sniper2_Message_ProjectileClientUpdate : public Asura_Message_PhysicalObject_ClientUpdate {
 public:
-    unsigned int GetOwnerGuid() const;
-    float GetScale() const;
-    bool IsLaunched() const;
-    unsigned int GetBPType() const;
-    unsigned int GetMyBP() const;
+    // match: 0x015BD800
+    unsigned int GetOwnerGuid() const { return m_uOwnerGuid; }
+    // match: 0x015BE940
+    float GetScale() const { return m_fScale; }
+    // match: 0x015BD840
+    bool IsLaunched() const { return m_bLaunched; }
+    // match: 0x015BE980
+    unsigned int GetBPType() const { return m_uBPType; }
+    // match: 0x015BE9C0
+    unsigned int GetMyBP() const { return m_uMyBP; }
     void SetOwnerGuid(unsigned int);
     void SetScale(float);
     void SetLaunched(bool);
@@ -35,7 +40,8 @@ protected:
 // pdbx: 0x24CA3, 104 bytes
 class Sniper2_Message_GenericProjectileClientUpdate : public Sniper2_Message_ProjectileClientUpdate {
 public:
-    unsigned int GetTargetGuid() const;
+    // match: 0x015BFB70
+    unsigned int GetTargetGuid() const { return m_uTargetGuid; }
     void SetTargetGuid(unsigned int);
     void FillGenericProjectile(const Sniper2_ServerProjectile_GenericProjectile *pxData);
     static void RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);

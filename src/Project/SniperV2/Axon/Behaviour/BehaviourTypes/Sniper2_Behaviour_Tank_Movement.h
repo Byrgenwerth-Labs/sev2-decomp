@@ -12,6 +12,7 @@ class Asura_Vector_3;
 class Sniper2_Brain_Vehicle;
 class Sniper2_ServerVehicle_Tank;
 
+// vtable: 0x019CAF48
 // pdbx: 0x23E23, 304 bytes, vtable 0x019CAF48
 class Sniper2_Behaviour_Tank_Movement : public Axon_Behaviour {
 public:
@@ -60,7 +61,8 @@ protected:
     void UpdateAngVelocityForTurn(const float fTimeslice);
     void UpdateThreatStatus();
     void CheckForSplineEvents();
-    Sniper2_Brain_Vehicle &GetVehicleBrain() const;
+    // match: 0x014735E0
+    Sniper2_Brain_Vehicle &GetVehicleBrain() const { return m_xBrain; }
     void BuildSplineEvents();
     void ClearUsedSplineEventsList();
     bool NodeHasNoSpline(unsigned int uNodeGuid) const;
