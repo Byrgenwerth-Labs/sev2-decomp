@@ -24,5 +24,35 @@ private:
     /* 0x003C */ Sniper2_Brain_Vehicle &m_xVehicleBrain;
     /* 0x0040 */ Sniper2_Behaviour_Tank_Movement *m_pxTankMovementChild;
     /* 0x0044 */ Sniper2_Behaviour_Truck_Movement *m_pxTruckMovementChild;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x014A46C0
+inline Sniper2_Brain_Vehicle &Sniper2_Behaviour_BTA_VehicleMovement::GetVehicleBrain() { return m_xVehicleBrain; }

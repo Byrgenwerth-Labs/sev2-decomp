@@ -6,7 +6,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x16D81, 104 bytes, vtable 0x019D1430
+// vtable: 0x019D1430
 class Sniper2_BehaviourParams_BTA_FindPositionBehindNode : public Axon_BehaviourParams_BTA_Base {
 public:
     typedef Axon_BehaviourParams_BTA_Base PARENT;
@@ -14,12 +14,46 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014AE1E0
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x014AE230
+    static const char *GetTypeNameStatic() { return "Find Position Behind Node"; }
     /* 0x0020 */ Axon_MetaValue m_xNodeGuid;
     /* 0x0040 */ Axon_MetaValue m_xDistance;
     /* 0x0060 */ Asura_Blackboard_Var_Ref m_xBlackboardVarPos;
 private:
     void OnVarSelectionIndexChanged();
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 6;
 };

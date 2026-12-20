@@ -21,7 +21,7 @@ public:
     /* 0x0064 */ int m_iCompareType;
     /* 0x0068 */ Axon_MetaValue m_xRHS;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 4;
 };
 
 // pdbx: 0x7635, 72 bytes, vtable 0x01A1F11C
@@ -37,5 +37,81 @@ public:
     static const char *GetTypeNameStatic();
     /* 0x0044 */ Asura_Any_Expression m_xExpression;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };
+
+
+
+// match: 0x01865060
+// Axon_BehaviourParams_BTC_Condition::GetTypeName
+inline const char *Axon_BehaviourParams_BTC_Condition::GetTypeName() const { return GetTypeNameStatic(); }
+// match: 0x018650B0
+// Axon_BehaviourParams_BTC_Condition::GetTypeNameStatic
+inline const char *Axon_BehaviourParams_BTC_Condition::GetTypeNameStatic() { return "Condition"; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01865B00
+// Axon_BehaviourParams_BTC_ExprCondition::GetTypeName
+inline const char *Axon_BehaviourParams_BTC_ExprCondition::GetTypeName() const { return GetTypeNameStatic(); }
+// match: 0x01865B50
+// Axon_BehaviourParams_BTC_ExprCondition::GetTypeNameStatic
+inline const char *Axon_BehaviourParams_BTC_ExprCondition::GetTypeNameStatic() { return "Expr. Condition"; }
