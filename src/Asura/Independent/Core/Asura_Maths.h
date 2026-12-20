@@ -451,3 +451,9 @@ private:
     static unsigned int I2U(int);
     Asura_Ranrot m_xGenerator;
 };
+
+// match: 0x00BF68C0
+inline int Asura_Random::GetInt(int iMin, int iMax)
+{
+    return s_xSharedGenerator.GetInt(iMin, iMax);
+}

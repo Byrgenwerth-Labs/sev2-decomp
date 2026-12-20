@@ -30,6 +30,7 @@ public:
     bool PopFront();
     const T &operator[](const unsigned int) const;
     T &operator[](const unsigned int);
+    bool IsIndexValid(const unsigned int) const;
     unsigned int GetSize() const;
     unsigned int GetCapacity() const;
     bool IsEmpty() const;
