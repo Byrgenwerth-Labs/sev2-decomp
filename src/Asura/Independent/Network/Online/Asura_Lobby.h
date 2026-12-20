@@ -151,7 +151,8 @@ class Asura_Lobby_Attributes {
 public:
     Asura_Lobby_Attributes();
     void SetIntAttribute(unsigned int uAttributeIndex, int iData);
-    int GetIntAttribute(unsigned int uAttributeIndex) const;
+    // match: 0x010C6B70
+    int GetIntAttribute(unsigned int uAttributeIndex) const { return m_aiAttributes[uAttributeIndex]; }
     void SetBinaryData(const void *pData);
     const void *GetBinaryData() const;
     void Project_ChangeByteOrder();

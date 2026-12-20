@@ -12,7 +12,8 @@ public:
     static void Shutdown(const bool bForced);
     static void AddConsoleCmdsAndVars();
     static bool Update();
-    static bool IsInitialised();
+    // match: 0x014E6C60
+    static bool IsInitialised() { return s_bIsInitialised; }
     static void CreateLobby();
 private:
     static bool CreateLobby(bool bHelp);
@@ -65,7 +66,8 @@ private:
     static bool Browse_ListGameJoin(unsigned int uGameIndex, bool bInterrogate, bool bHelp);
 public:
     static bool Browse_Refresh(bool bHelp);
-    static const int *GetSearchFilters();
+    // match: 0x01677130
+    static const int *GetSearchFilters() { return s_aiLobbySearchFilters; }
 private:
     static void Platform_Initialise();
     static void Platform_Shutdown();
