@@ -18,12 +18,16 @@ command line and source lines. The executable and the PDB come from the archive
 
 ## Status
 
-New. The tools (`contract.exe`, `pdbx.exe`, `match.exe`, `rules.exe`, `progress.exe`) are in place and two objects
-match in full (`Asura_PC_PIX1.obj`, `Asura_Message_TimelineTrigger_SetTriggerTime.obj`); `match.exe --all` prints
-the current state, and the byte gate (`match.exe --gate`) splices every matched function that passes the code rules
-into a copy of the executable and checks its hashes against the contract. `pdbx.exe pick` suggests what to write
-next and `pdbx.exe header` drafts the headers it needs. Progress can be tracked on [bytematch.dev](https://bytematch.dev)
-([docs/progress.md](docs/progress.md)).
+<!-- status:begin -->
+![Progress map](docs/status.svg)
+
+<sub>Left: every function of `SniperV2_CLI_Debug.exe` in address order; green is matched (the byte gate's claimed set), yellow-green is in progress (compiled, not counted), grey is not started. Right: every started unit sized by its functions, in one column per category, filled from the bottom with its matched and in-progress shares; hatched blocks hold the units not started yet.</sub>
+
+23982 of 60942 functions matched (39.4%), 3852 of 10916 KB of code.
+<!-- status:end -->
+
+Full breakdown by category and how each figure is counted: [docs/status.md](docs/status.md)
+([progress tracking](docs/progress.md)).
 
 ## Prerequisites
 
