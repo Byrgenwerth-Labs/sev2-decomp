@@ -5,12 +5,13 @@
  *   pdbx.exe func <0xVA|name|decorated> the function card: sizes, signature, module, frame, locals, line table
  *   pdbx.exe module <object|index|path> the module card: command line, functions, globals, contributions
  *   pdbx.exe type <name|0xTI>           a class, struct, union or enum as a C++ declaration with offsets
- *   pdbx.exe skeleton <object|path>     a starting .cpp for a module, functions on their original lines
+ *   pdbx.exe skeleton <object|path> [--lift]  a starting .cpp for a module, functions on their original lines
  *   pdbx.exe header <path|substring>    a draft of one header: its inline functions on their lines, its classes
  *   pdbx.exe header --list [pattern]    the project headers with their counts, most inline functions first
  *   pdbx.exe find <pattern>             functions, publics, globals and types by name (substring or * ? glob)
  *   pdbx.exe pick [options]               the modules to reconstruct next (docs/pdbx.md)
  *   pdbx.exe xref [--from] <0xVA|name>  the references to a procedure or global, or what a procedure refers to
+ *   pdbx.exe lift [target] [--all-trivial] [--stats]  lift VC9 -Od machine code to C++ body drafts
  *
  * The inputs are config/local.json's "pdb" and "exe" and the tables go to build/pdb/; --pdb, --exe and --out
  * override them. The lookups extract first when the tables are missing or stale. */
@@ -30,7 +31,7 @@ static int usage(void) {
                     "       pdbx.exe func <0xVA|name|decorated name>\n"
                     "       pdbx.exe module <object|index|path substring>\n"
                     "       pdbx.exe type <name|0xTI>\n"
-                    "       pdbx.exe skeleton <object|path substring>\n"
+                    "       pdbx.exe skeleton <object|path substring> [--lift]\n"
                     "       pdbx.exe header <path|substring>\n"
                     "       pdbx.exe header --list [pattern]\n"
                     "       pdbx.exe find <pattern>\n"
@@ -38,12 +39,16 @@ static int usage(void) {
                     "                     [--include-existing] [--include-empty] [--lanes K] | --missing-headers [--top N]\n"
                     "       pdbx.exe xref <0xVA|name> [--kind call|jmp|addr|data] [--max N]\n"
                     "       pdbx.exe xref --from <0xVA|name> [--max N]\n"
+                    "       pdbx.exe lift [<0xVA|name|object|path substring>] [--all-trivial] [--stats] [--max N]\n"
                     "options: --pdb <file> --exe <file> --out <folder> (default: config/local.json, build/pdb)\n");
     return 2;
 }
 
-/* pick and xref read their own options: every argument after the command goes to them */
-static bool own_options(const char *cmd) { return strcmp(cmd, "pick") == 0 || strcmp(cmd, "xref") == 0; }
+/* pick, xref, lift and skeleton read their own options: every argument after the command goes to them */
+static bool own_options(const char *cmd) {
+    return strcmp(cmd, "pick") == 0 || strcmp(cmd, "xref") == 0 || strcmp(cmd, "lift") == 0 ||
+           strcmp(cmd, "skeleton") == 0;
+}
 
 static char *self_path(void) {
     static wchar_t buf[32768];
@@ -102,14 +107,16 @@ static int run(int argc, char **argv) {
         Tables ts;
         memset(&ts, 0, sizeof ts);
         ts.dir = dir;
+        ts.exe = exe;
         if (strcmp(cmd, "func") == 0) rc = cmd_func(&ts, arg);
         else if (strcmp(cmd, "module") == 0) rc = cmd_module(&ts, arg);
         else if (strcmp(cmd, "type") == 0) rc = cmd_type(&ts, arg);
-        else if (strcmp(cmd, "skeleton") == 0) rc = cmd_skeleton(&ts, arg);
+        else if (strcmp(cmd, "skeleton") == 0) rc = cmd_skeleton(&ts, nrest, rest);
         else if (strcmp(cmd, "header") == 0) rc = cmd_header(&ts, arg, list);
         else if (strcmp(cmd, "find") == 0) rc = cmd_find(&ts, arg);
         else if (strcmp(cmd, "pick") == 0) rc = cmd_pick(&ts, nrest, rest);
         else if (strcmp(cmd, "xref") == 0) rc = cmd_xref(&ts, nrest, rest);
+        else if (strcmp(cmd, "lift") == 0) rc = cmd_lift(&ts, nrest, rest);
         else rc = usage();
     }
     free(rest);
