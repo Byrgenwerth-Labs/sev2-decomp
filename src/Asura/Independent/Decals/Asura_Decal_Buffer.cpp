@@ -86,8 +86,8 @@ void Asura_DecalBuffer_Trilist::RemoveOldestStrip()
     m_uNumTris -= uNumTrisInFirstDecal;
 }
 // match: 0x013C6630
-// stop: REFERENT self-call through ILT 0x00AE3CC2 resolves to this procedure (tool gap)
-unsigned int Asura_DecalBuffer_Trilist::GetNextIndex(const unsigned int uStripLength, const unsigned int uNumNewIndices) {
+unsigned int Asura_DecalBuffer_Trilist::GetNextIndex(const unsigned int uStripLength, const unsigned int uNumNewIndices)
+{
 
     unsigned int uFirstIndex = 0;
     if (m_uNumDecals) {
