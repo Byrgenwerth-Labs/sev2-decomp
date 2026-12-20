@@ -225,6 +225,8 @@ enum ASURA_MSG_ID {
 // pdbx: 0x385B, 32 bytes
 class Asura_Message {
     friend class Asura_MessageHeader;
+    friend class Asura_Network;
+    friend class Asura_Network_MessageBuffer;
 public:
     Asura_Message();
 private:
