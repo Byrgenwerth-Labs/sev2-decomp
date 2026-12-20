@@ -36,6 +36,12 @@ struct Asura_Message_CutsceneEventState {
     /* 0x0000 */ unsigned int m_uEnabledEvents;
 };
 
+// RULE-EXCEPTION: R1, PDB defines distinct struct Asura_Message_Cutscene_SetCamera (0x1FCDB) in this header separate from StaticMessages class (0x23F4A)
+// pdbx: 0x1FCDB, 4 bytes
+struct Asura_Message_Cutscene_SetCamera {
+    /* 0x0000 */ unsigned int m_uCameraHash;
+};
+
 // guess: Asura_Msg_ActivateCutscene: read by 2 modules; narrowest common header (3 readers)
 // pdbx: 0x1FCD5, 16 bytes
 struct Asura_Msg_ActivateCutscene {
