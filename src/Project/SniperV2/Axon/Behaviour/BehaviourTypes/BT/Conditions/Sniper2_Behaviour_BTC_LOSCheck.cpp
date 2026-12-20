@@ -5,7 +5,7 @@
 #include "Core/Asura_Any_Type.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
 #include "Entity/PhysicalObject/Sniper2_ClientEntity_PhysicalObject.h"
-
+#include "Animation/Asura_Hierarchy.h"
 
 
 

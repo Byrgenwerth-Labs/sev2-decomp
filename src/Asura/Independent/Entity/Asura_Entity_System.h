@@ -528,7 +528,6 @@ private:
 
 
 
-
 // match: 0x00BD6360
 template<class TFunctor>
 void Asura_Entity_System::TestEntitiesWithLOSFunctor(const Asura_LOS_InputData *pxInputData, TFunctor &xFunctor)

@@ -9,7 +9,7 @@
 #include "Network/Asura_Network.h"
 #include "Volume/Asura_Volume.h"
 #include "Volume/Asura_VolumeGroup.h"
-
+#include "Animation/Asura_Hierarchy.h"
 
 
 
@@ -87,7 +87,6 @@ void Asura_ServerEntity_VolumeTrigger::MakeCreateMessage(unsigned int uRequestin
 
 
 
-
 // match: 0x00E90F30
 // stop: 1-byte codegen diff (neg/sbb/add vs sete/movzx on unsigned bitfield bool compare)
 bool Asura_ServerEntity_VolumeTrigger::ShouldTrigger()
@@ -147,7 +146,6 @@ void Asura_ServerEntity_VolumeTrigger::OnUnTrigger()
         SetEntityActive(false);
     }
 }
-
 
 
 

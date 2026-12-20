@@ -190,7 +190,7 @@ inline bool Asura_Physics_Environment_LOSPenetrationData::operator<(const Asura_
 
 
 
-// match: 0x00BD3A70
+
 inline const Asura_AVector3 &Asura_Physics_Environment_Vertex::GetPosition() const
 {
     return m_xPosition;

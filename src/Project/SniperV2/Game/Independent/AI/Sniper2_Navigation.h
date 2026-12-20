@@ -34,7 +34,7 @@ private:
     static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };
 
-// vtable: 0x01A0E250
+// vtable 0x01A0E250: relocation CRC differs (inherited Asura_AI_Navigation_System vtable slot)
 // pdbx: 0xFF3F, 4 bytes, vtable 0x01A0E250
 class Sniper2_Navigation_System : public Asura_AI_Navigation_System {
 public:

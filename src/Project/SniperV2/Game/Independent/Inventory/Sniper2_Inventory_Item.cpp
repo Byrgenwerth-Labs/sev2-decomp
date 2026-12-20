@@ -1,5 +1,5 @@
 #include "Inventory/Sniper2_Inventory_Item.h"
-
+#include "Animation/Asura_Hierarchy.h"
 #include "Blueprint/Asura_Blueprint.h"
 #include "Blueprint/Asura_Blueprint_System.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
@@ -192,7 +192,7 @@ bool Sniper2_Inventory_Item::DoesClientStateMatchServerState(const Sniper2_Clien
 
 
 // match: 0x016A8260
-// Sniper2_Inventory_Item::RequestIdling
+// stop: REFERENT ucIgnore count mismatch (our body vs target's 7 ucIgnore statics)
 bool Sniper2_Inventory_Item::RequestIdling(Sniper2_Inventory_Item::State eSourceState, const bool bInstant, const unsigned int uTransitionType)
 {
 
@@ -418,7 +418,7 @@ bool Sniper2_Inventory_Item::RequestIdling(Sniper2_Inventory_Item::State eSource
 
 
 // match: 0x016A8DE0
-// Sniper2_Inventory_Item::RequestNextIdlingState
+// stop: relocation CRC differs (ucIgnore scope numbering)
 bool Sniper2_Inventory_Item::RequestNextIdlingState()
 {
 
@@ -543,7 +543,7 @@ bool Sniper2_Inventory_Item::RequestNextIdlingState()
 
 
 // match: 0x016A9330
-// Sniper2_Inventory_Item::RequestUsing
+// stop: incomplete: 340 bytes differ in RequestUsing
 bool Sniper2_Inventory_Item::RequestUsing(Sniper2_Inventory_Item::State eSourceState, const unsigned int uUsageType, const unsigned int uTransitionType)
 {
 
@@ -731,7 +731,7 @@ bool Sniper2_Inventory_Item::RequestUsing(Sniper2_Inventory_Item::State eSourceS
 
 
 // match: 0x016A9D40
-// Sniper2_Inventory_Item::RequestNextUsingState
+// stop: relocation CRC differs (ucIgnore scope numbering)
 bool Sniper2_Inventory_Item::RequestNextUsingState()
 {
     State eCurrentState = GetCurrentState();
@@ -792,7 +792,7 @@ bool Sniper2_Inventory_Item::RequestNextUsingState()
 
 
 // match: 0x016AA090
-// Sniper2_Inventory_Item::RequestInactive
+// stop: relocation CRC differs (ucIgnore scope numbering)
 bool Sniper2_Inventory_Item::RequestInactive(Sniper2_Inventory_Item::State eSourceState, const bool bInstant, const unsigned int uTransitionType)
 {
 
@@ -918,7 +918,7 @@ bool Sniper2_Inventory_Item::RequestInactive(Sniper2_Inventory_Item::State eSour
 
 
 // match: 0x016AA500
-// Sniper2_Inventory_Item::RequestNextInactiveState
+// stop: relocation CRC differs (ucIgnore scope numbering)
 bool Sniper2_Inventory_Item::RequestNextInactiveState()
 {
 
@@ -1103,7 +1103,7 @@ void Sniper2_Inventory_Item::InitialiseFromBlueprint()
 
 
 // match: 0x016AB650
-// Sniper2_Inventory_Item::CreateItemFromBlueprint
+// stop: relocation CRC differs (ucIgnore scope numbering)
 Sniper2_Inventory_Item *Sniper2_Inventory_Item::CreateItemFromBlueprint(unsigned int uBPHash, Sniper2_Inventory_Group &xGroup)
 {
 
@@ -1365,7 +1365,7 @@ bool Sniper2_Inventory_Item::RequestEndUsage(const bool bInstant, const unsigned
 
 
 // match: 0x016AC680
-// Sniper2_Inventory_Item::RequestActivation
+// stop: relocation CRC differs (ucIgnore scope numbering)
 bool Sniper2_Inventory_Item::RequestActivation(const bool bInstant, const unsigned int uTransitionType)
 {
 
@@ -1417,7 +1417,7 @@ bool Sniper2_Inventory_Item::RequestActivation(const bool bInstant, const unsign
 
 
 // match: 0x016AC810
-// Sniper2_Inventory_Item::RequestDeactivation
+// stop: relocation CRC differs (ucIgnore scope numbering)
 bool Sniper2_Inventory_Item::RequestDeactivation(const bool bInstant, const unsigned int uTransitionType)
 {
 

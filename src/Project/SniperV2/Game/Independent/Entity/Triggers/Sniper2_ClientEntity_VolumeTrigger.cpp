@@ -7,7 +7,7 @@
 #include "Entity/PhysicalObject/Trap/Sniper2_ClientEntity_TripMine.h"
 #include "Inventory/Items/Sniper2_InventoryItem_TripMine.h"
 #include "Network/Asura_Message.h"
-
+#include "Animation/Asura_Hierarchy.h"
 
 
 

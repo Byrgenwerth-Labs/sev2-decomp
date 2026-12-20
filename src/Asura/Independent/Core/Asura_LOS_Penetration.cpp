@@ -1,5 +1,5 @@
 #include "Core/Asura_LOS_Penetration.h"
-
+#include "Animation/Asura_Hierarchy.h"
 #include "Collections/Asura_Collection_SortedVector.h"
 #include "Collections/Deprecated/Asura_FixedArray.h"
 #include "Core/Asura_Core.h"
