@@ -2702,8 +2702,8 @@ void Bounding_RectangleShrinkTest::PerformTest()
     ASURA_UNITTEST_CHECK(xBox1.MinX == 6.0f && xBox1.MaxX == 6.0f && xBox1.MinY == 12.0f && xBox1.MaxY == 12.0f);
 }
 // match: 0x01328910
-void Bounding_RectangleGrowTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Bounding_RectangleGrowTest::PerformTest() {
     Asura_Bounding_Rectangle xBox1(2.0f, 5.0f, 3.0f, 6.0f);
 
     xBox1.Grow(2.0f);

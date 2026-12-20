@@ -7,8 +7,7 @@ class Asura_Chunk_Stream;
 class Asura_Vector_2;
 class Axon_Brain;
 
-// guess: Axon_Behaviour_BTD_Stopwatch: out-of-line functions in Axon_Behaviour_BTD_Stopwatch.cpp (8)
-// pdbx: 0x2460F, 72 bytes, vtable 0x01A1B410
+// vtable: 0x01A1B410
 class Axon_Behaviour_BTD_Stopwatch : public Axon_Behaviour_BTD_Base {
 public:
     typedef Axon_Behaviour_BTD_Base PARENT;
@@ -24,5 +23,5 @@ protected:
 private:
     /* 0x003C */ Asura_Blackboard_Var_Ref m_xDestBBVar;
     /* 0x0044 */ float m_fTime;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

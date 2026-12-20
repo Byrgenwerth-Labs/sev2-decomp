@@ -18,8 +18,7 @@ enum Axon_BTD_SendMessage_Event {
     AXON_BTD_SENDMESSAGES_LASTEVENT = 4,
 };
 
-// guess: Axon_Behaviour_BTD_SendMessages: out-of-line functions in Axon_Behaviour_BTD_SendMessages.cpp (10)
-// pdbx: 0x53A4, 92 bytes, vtable 0x01A1AE00
+// vtable: 0x01A1AE00
 class Axon_Behaviour_BTD_SendMessages : public Axon_Behaviour_BTD_Base {
 public:
     typedef Axon_Behaviour_BTD_Base PARENT;
@@ -36,5 +35,5 @@ protected:
     void TriggerEvent(Axon_BTD_SendMessage_Event eEvent);
     /* 0x003C */ Axon_BTD_SendMessages_Messages m_axMessages[4];
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

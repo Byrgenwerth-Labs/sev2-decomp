@@ -7,8 +7,7 @@ class Asura_Vector_2;
 class Axon_BehaviourParams_BTD_Dbg_Breakpoint;
 class Axon_Brain;
 
-// guess: Axon_Behaviour_BTD_Dbg_Breakpoint: out-of-line functions in Axon_Behaviour_BTD_Dbg_Breakpoint.cpp (9)
-// pdbx: 0x532C, 64 bytes, vtable 0x01A1A3B0
+// vtable: 0x01A1A3B0
 class Axon_Behaviour_BTD_Dbg_Breakpoint : public Axon_Behaviour_BTD_Base {
 public:
     typedef Axon_Behaviour_BTD_Base PARENT;
@@ -28,5 +27,5 @@ private:
     /* 0x003D */ bool m_bCachedIsInError;
     /* 0x003E */ bool m_bBreakOnExitDueToSuccess;
     /* 0x003F */ bool m_bBreakOnExitDueToFailure;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };
