@@ -58,7 +58,6 @@ public:
     void Clear();
     bool PopBack();
     bool PopFront();
-    T &operator[](const unsigned int uIndex);
 
 
 
@@ -163,8 +162,9 @@ public:
 
 
 
-    // match: 0x00D22D70
-    const T &operator[](const unsigned int uIndex) const { ASURA_ASSERT(IsIndexValid(uIndex), "Index out of range"); return m_pxData[uIndex]; }
+    // match: 0x0179D730
+    T &operator[](const unsigned int uIndex) { ASURA_ASSERT(IsIndexValid(uIndex), "Index out of range"); return m_pxData[uIndex]; }
+    const T &operator[](const unsigned int uIndex) const { ASURA_ASSERT(IsIndexValid(uIndex), "Index out of range"); return m_pxData[uIndex]; } // match: 0x00D22D70
 
 
 
