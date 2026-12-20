@@ -42,3 +42,37 @@ protected:
     static void *(__cdecl *s_pMemSupplyFuncPtr)();
     static void (__cdecl *s_pMemReturnFuncPtr)(void *);
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template<class T> class Asura_List_It;
+template<class T> class Asura_List_ConstIt;
+
+template<class T>
+inline Asura_List<T>::Asura_List()
+    : m_pxHead(NULL), m_pxTail(NULL), m_iNumEntries(0)
+{
+}
+
+template<class T>
+inline Asura_List<T>::~Asura_List() {
+    ClearList();
+}
