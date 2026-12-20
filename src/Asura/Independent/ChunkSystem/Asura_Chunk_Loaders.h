@@ -255,4 +255,10 @@ private:
 // match: 0x00C284F0
 inline int Asura_ChunkLoading_System::GetRecursionLevel() { return s_iRecursionLevel; }
 
+// match: 0x00F592D0
+inline void Asura_ChunkLoading_System::TerminateLoading() { if (s_iAllowTerminationCounter > 0) { s_bShouldTerminate = true; } }
+
+// match: 0x00F59320
+inline bool Asura_ChunkLoading_System::IsTerminatingLoading() { return s_bShouldTerminate; }
+
 bool LoadAsuraFile(const char *szName);

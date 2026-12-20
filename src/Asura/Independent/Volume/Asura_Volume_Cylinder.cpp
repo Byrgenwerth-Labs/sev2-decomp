@@ -345,8 +345,8 @@ void Asura_Volume_Cylinder::RotateAbout(const Asura_Vector_3 &xCentre, const Asu
     m_xPosition += xCentre;
 }
 // match: 0x013AC8A0
-void Asura_Volume_Cylinder::MoveVolume(const Asura_Quat &xRotate, const Asura_Vector_3 &xOffset)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Volume_Cylinder::MoveVolume(const Asura_Quat &xRotate, const Asura_Vector_3 &xOffset) {
     if (xRotate.w == 1.0f) {
 
         m_xPosition += xOffset;

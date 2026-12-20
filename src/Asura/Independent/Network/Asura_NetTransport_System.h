@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Network/Asura_Network_Session.h"
+#include "Network/Asura_NetworkUtilities.h"
 #include "Network/Asura_Platform_NetSocket.h"
 
 class Asura_HashTree;
@@ -136,7 +137,8 @@ public:
     static unsigned int GetNetAdapterIP(int iAdapter);
     static const char *GetNetAdapterIPStr(int iAdapter);
     static const wchar_t *GetNetAdapterIPWStr(int iAdapter);
-    static const char *GetStringFromAddress(Asura_NetAddress xAddress, unsigned short usPort);
+    // match: 0x01037020
+    static const char *GetStringFromAddress(Asura_NetAddress xAddress, unsigned short usPort) { return Asura_NetworkUtilities::GetStringFromAddress(xAddress, usPort); }
     static void GetAddressFromString(const char *szAddress, Asura_NetAddress *xAddress, unsigned short *pusPort);
     static void SetPassword(const char *szPassword);
     static unsigned int GetPasswordHash();
@@ -152,7 +154,8 @@ public:
     static float GetTimeBetweenBandwidthCalculations();
     static void SetTimeBetweenBandwidthCalculations(float fInterval);
     static unsigned int GetMaxNumberOfMachines();
-    static unsigned int GetServerSessionID();
+    // match: 0x010370A0
+    static unsigned int GetServerSessionID() { return s_uServerSessionID; }
     static void SetServerSessionID(unsigned int uServerSessionID);
     static void StartGame();
     static bool SendMessageToAddress(const void *pMessage, int iLength, Asura_NetAddress xAddress, bool bEncrypted);
@@ -199,8 +202,10 @@ private:
     static void SendAsuraMessage(Asura_NetConnection *pxConnection, const Asura_Message *pxMessage);
     static bool Project_ShouldAddMessageToQueue(unsigned int uMsgID);
     static void UpdateBandwidthStats();
-    static void AddDirectSendBytes(unsigned int uBytes);
-    static void AddDirectReceivedBytes(unsigned int uBytes);
+    // match: 0x01036CB0
+    static void AddDirectSendBytes(unsigned int uBytes) { s_uDirectSendBytes += s_iPacketHeaderSize + uBytes; }
+    // match: 0x01067050
+    static void AddDirectReceivedBytes(unsigned int uBytes) { s_uDirectReceiveBytes += s_iPacketHeaderSize + uBytes; }
     static bool GetMsgIDDesc(unsigned int uMsgID, const char **pszDesc);
     static void HandleClientLatencies(const char *pcMessage, int iLength);
     static void SendLatenciesToClients();
@@ -224,6 +229,8 @@ private:
     static void PlatformProject_UpdateInternetSession();
     static unsigned int s_uInitialiseCount;
     static bool s_bSocketCreatedByANTS;
+    friend class Asura_LanGameFinder;
+    friend class Asura_NetSocket;
     static Asura_NetSocket *s_pxSocket;
     static unsigned short s_usPort;
     static int s_iNetAdapter;
@@ -275,7 +282,8 @@ public:
     void SetPing(unsigned int uPing);
     unsigned int GetIdleTime() const;
     void AddSentBytes(unsigned int uNumBytes);
-    void AddReceivedBytes(unsigned int uNumBytes);
+    // match: 0x010670A0
+    void AddReceivedBytes(unsigned int uNumBytes) { m_uRecvBytes += Asura_NetTransport_System::GetPacketHeaderSize() + uNumBytes; }
     void GetNetworkBandwidthUsage(unsigned int &uSentBPS, unsigned int &uRecvBPS) const;
     void GetPeakNetworkBandwidthUsage(unsigned int &uSentBPS, unsigned int &uRecvBPS) const;
     void GetAndClearBytes(float fCurrentTime, unsigned int &uSent, unsigned int &uRecv);
@@ -308,23 +316,38 @@ private:
     Asura_Network_SessionInfo(const Asura_Network_SessionInfo &);
 public:
     ~Asura_Network_SessionInfo();
-    void SetHostQosPort(unsigned short usQosPort);
+    // match: 0x01037D90
+    void SetHostQosPort(unsigned short usQosPort) { m_usHostQosPort = usQosPort; }
     bool Platform_IsSameHost(Asura_Network_SessionInfo *pxSession);
     void Refresh(unsigned int uPing, const void *pPlatformData, unsigned int uPlatformDataSize, const void *pSessionData, unsigned int uSessionDataSize, const wchar_t *pszSessionName, unsigned char ucNumPlayers, unsigned char ucMaxPlayers);
-    Asura_NetAddress GetHostAddr() const;
-    unsigned short GetHostPort() const;
-    unsigned short GetHostQosPort() const;
-    unsigned int GetNumPlayers() const;
-    unsigned int GetMaxPlayers() const;
-    const wchar_t *GetSessionName() const;
-    const void *GetSessionData() const;
-    unsigned int GetSessionDataSize() const;
-    const void *GetPlatformData() const;
-    unsigned int GetPlatformDataSize() const;
-    const void *GetLobbyData() const;
-    unsigned int GetLobbyDataSize() const;
-    unsigned int GetPing() const;
-    unsigned int GetServerSessionID() const;
+    // match: 0x0107E590
+    Asura_NetAddress GetHostAddr() const { return m_xHostAddr; }
+    // match: 0x0107E5F0
+    unsigned short GetHostPort() const { return m_usHostPort; }
+    // match: 0x0107E630
+    unsigned short GetHostQosPort() const { return m_usHostQosPort; }
+    // match: 0x0107E670
+    unsigned int GetNumPlayers() const { return m_ucNumPlayers; }
+    // match: 0x0107E6B0
+    unsigned int GetMaxPlayers() const { return m_ucMaxPlayers; }
+    // match: 0x0107E6F0
+    const wchar_t *GetSessionName() const { return m_wszSessionName; }
+    // match: 0x0107E730
+    const void *GetSessionData() const { return m_pSessionData; }
+    // match: 0x0107E770
+    unsigned int GetSessionDataSize() const { return m_uSessionDataSize; }
+    // match: 0x0107E7B0
+    const void *GetPlatformData() const { return m_pPlatformData; }
+    // match: 0x0107E7F0
+    unsigned int GetPlatformDataSize() const { return m_uPlatformDataSize; }
+    // match: 0x0107E830
+    const void *GetLobbyData() const { return m_pLobbyData; }
+    // match: 0x0107E870
+    unsigned int GetLobbyDataSize() const { return m_uLobbyDataSize; }
+    // match: 0x0107E8B0
+    unsigned int GetPing() const { return m_uPing; }
+    // match: 0x0107E8F0
+    unsigned int GetServerSessionID() const { return m_uServerSessionID; }
     float GetLastUpdateTime() const;
     void GetAddress(Asura_NetAddress *, unsigned short *) const;
 private:

@@ -37,7 +37,7 @@ public:
     bool EqualsIgnoringExtension(const char *const, const bool) const;
     bool LessThanIgnoringExtension(const char *const, const bool) const;
     bool GreaterThanIgnoringExtension(const char *const, const bool) const;
-    int Compare(const char *, const bool) const;
+    int Compare(const char *, const bool = false) const;
     bool operator<(const char *const) const;
     bool operator>(const char *const) const;
     bool operator==(const char *const) const;
