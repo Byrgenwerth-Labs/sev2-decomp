@@ -183,8 +183,10 @@ public:
     Sniper2_Move_ClimbUp(Asura_Movement_System &xParentSystem);
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual void Finish();
-    virtual const char *GetName() const;
-    static unsigned int GetStaticHash();
+    // match: 0x015B7A90
+    virtual const char *GetName() const { return "Sniper2_Move_ClimbUp"; }
+    // match: 0x015B7AD0
+    static unsigned int GetStaticHash() { return 0xA7C84F3Eu; }
     typedef Sniper2_Generic_Move PARENT;
 };
 
