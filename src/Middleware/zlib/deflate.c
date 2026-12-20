@@ -480,6 +480,7 @@ uLong ZEXPORT deflateBound(z_streamp strm, uLong sourceLen)
               ((sourceLen + 7) >> 3) +
               ((sourceLen + 63) >> 6) + 11;
 
+
     if (strm == Z_NULL || strm->state == Z_NULL) {
         return destLen;
     }
@@ -491,7 +492,6 @@ uLong ZEXPORT deflateBound(z_streamp strm, uLong sourceLen)
 
     return compressBound(sourceLen);
 }
-
 
 
 
@@ -818,14 +818,13 @@ int ZEXPORT deflate(z_streamp strm, int flush)
         put_byte(s, (strm->total_in >> 8) & 0xff);
         put_byte(s, (strm->total_in >> 16) & 0xff);
         put_byte(s, (strm->total_in >> 24) & 0xff);
-    }
-    else {
+    } else {
+
 
         putShortMSB(s, strm->adler >> 16);
         putShortMSB(s, strm->adler & 0xffff);
     }
     flush_pending(strm);
-
 
 
 
@@ -1287,12 +1286,12 @@ local void fill_window(deflate_state *s)
                 *p = (Pos)(m >= wsize ? m - wsize : NIL);
 
 
+
             } while (--n);
 
             more += wsize;
         }
         if (s->strm->avail_in == 0) return;
-
 
 
 
@@ -1479,16 +1478,16 @@ local block_state deflate_fast(deflate_state *s, int flush)
                     INSERT_STRING(s, s->strstart, hash_head);
 
 
+
                 } while (--s->match_length != 0);
                 s->strstart++;
             } else {
+
 
                 s->strstart += s->match_length;
                 s->match_length = 0;
                 s->ins_h = s->window[s->strstart];
                 UPDATE_HASH(s, s->ins_h, s->window[s->strstart + 1]);
-
-
 
 
 
