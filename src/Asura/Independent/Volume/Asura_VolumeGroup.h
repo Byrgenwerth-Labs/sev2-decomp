@@ -58,3 +58,9 @@ private:
     static const unsigned int s_uCHUNK_FLAG_HAS_LBAABB;
     static Asura_VolumeGroup_Test_Parameters s_xTestParams;
 };
+
+// match: 0x00E760E0
+inline Asura_Volume *Asura_VolumeGroup::GetVolume(unsigned int uIndex)
+{
+    return m_ppxVolumes[uIndex];
+}
