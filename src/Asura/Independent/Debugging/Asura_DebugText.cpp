@@ -75,52 +75,52 @@ void Asura_DebugText::AddTextBlock_Internal(const unsigned int uX, const unsigne
         if (iNumCharsRemaining < 0) {
 
             ASURA_ASSERT(iNumCharsRemaining >= 0, "Sanity check");
-        }
-        else if (iNumCharsRemaining == 0) {
-            return;
-        }
-        else {
-
-            Asura_PrintfToBfr(&s_acTextBuffer[s_uNumCharsUsed], szString, xVAList, iNumCharsRemaining, true);
+        } else {
+            if (iNumCharsRemaining == 0) {
+                return;
+            }
 
 
+            { // PDB scope +0x98..+0x228 starts after the full-buffer return.
+                Asura_PrintfToBfr(&s_acTextBuffer[s_uNumCharsUsed], szString, xVAList, iNumCharsRemaining, true);
 
 
-            unsigned int uRequestedID = iFormatFlags & DEBUGTEXT_ID_MASK;
-            unsigned int uBlockToUse = s_uNumTextBlocksUsed;
 
-            if (uRequestedID) {
+                unsigned int uRequestedID = iFormatFlags & DEBUGTEXT_ID_MASK;
+                unsigned int uBlockToUse = s_uNumTextBlocksUsed;
 
-                for (uBlockToUse = 0; uBlockToUse < s_uNumTextBlocksUsed; ++uBlockToUse) {
-                    // NOTE: the original also clears non-ID flags on every block it examines.
-                    unsigned int uBlockID = s_axDebugTextBlocks[uBlockToUse].iFormatFlags &= DEBUGTEXT_ID_MASK;
-                    if (uBlockID == uRequestedID) {
+                if (uRequestedID) {
 
-                        break;
+                    for (uBlockToUse = 0; uBlockToUse < s_uNumTextBlocksUsed; ++uBlockToUse) {
+                        // NOTE: the original also clears non-ID flags on every block it examines.
+                        unsigned int uBlockID = s_axDebugTextBlocks[uBlockToUse].iFormatFlags &= DEBUGTEXT_ID_MASK;
+                        if (uBlockID == uRequestedID) {
+
+                            break;
+                        }
                     }
                 }
-            }
 
-            s_axDebugTextBlocks[uBlockToUse].uX = uX;
-            s_axDebugTextBlocks[uBlockToUse].uY = uY;
-            if (iFormatFlags & DEBUGTEXT_FRAME_MASK) {
+                s_axDebugTextBlocks[uBlockToUse].uX = uX;
+                s_axDebugTextBlocks[uBlockToUse].uY = uY;
+                if (iFormatFlags & DEBUGTEXT_FRAME_MASK) {
 
-                s_axDebugTextBlocks[uBlockToUse].iFormatFlags = iFormatFlags;
+                    s_axDebugTextBlocks[uBlockToUse].iFormatFlags = iFormatFlags;
 
-            }
-            else {
+                }
+                else {
 
-                s_axDebugTextBlocks[uBlockToUse].iFormatFlags = iFormatFlags | (1 << DEBUGTEXT_FRAME_SHIFT);
-            }
-            s_axDebugTextBlocks[uBlockToUse].uARGB = uARGB;
-            ASURA_ASSERT(uARGB & 0xff000000, "Did you intend to make a fully alpha'd debug text block?");
-            s_axDebugTextBlocks[uBlockToUse].szText = &s_acTextBuffer[s_uNumCharsUsed];
-            s_uNumCharsUsed += Asura_StringUtil::GetLength(s_axDebugTextBlocks[uBlockToUse].szText) + 1;
+                    s_axDebugTextBlocks[uBlockToUse].iFormatFlags = iFormatFlags | (1 << DEBUGTEXT_FRAME_SHIFT);
+                }
+                s_axDebugTextBlocks[uBlockToUse].uARGB = uARGB;
+                ASURA_ASSERT(uARGB & 0xff000000, "Did you intend to make a fully alpha'd debug text block?");
+                s_axDebugTextBlocks[uBlockToUse].szText = &s_acTextBuffer[s_uNumCharsUsed];
+                s_uNumCharsUsed += Asura_StringUtil::GetLength(s_axDebugTextBlocks[uBlockToUse].szText) + 1;
 
 
-            if (uBlockToUse == s_uNumTextBlocksUsed) {
-
-                ++s_uNumTextBlocksUsed;
+                if (uBlockToUse == s_uNumTextBlocksUsed) {
+                    ++s_uNumTextBlocksUsed;
+                }
             }
         }
     }
