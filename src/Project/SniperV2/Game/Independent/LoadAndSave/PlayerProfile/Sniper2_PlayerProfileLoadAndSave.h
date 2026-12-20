@@ -3,7 +3,7 @@
 class Asura_Chunk_Memory_Stream;
 class Asura_SaveBlock_Base;
 class Asura_StaticSaveBlock;
-template <int N> class Asura_StringBuffer;
+template <unsigned int BUFFER_SIZE> class Asura_StringBuffer;
 class Sniper2_PlayerProfile;
 
 // guess: SNIPER2_LOADSAVE_RESULT: read by 21 modules; narrowest common header (21 readers)
