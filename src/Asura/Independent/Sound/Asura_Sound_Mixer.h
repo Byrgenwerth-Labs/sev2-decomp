@@ -69,7 +69,9 @@ public:
     // Asura_Sound_Mixer_System::SetUnMuteOnFocus
     static void SetUnMuteOnFocus(bool bUnMuteOnFocus) { s_bUnMuteOnFocus = bUnMuteOnFocus; }
     static bool ShouldUnMuteOnFocus();
-    static bool MixerChangedThisFrame();
+    // match: 0x011BE050
+    // Asura_Sound_Mixer_System::MixerChangedThisFrame
+    static bool MixerChangedThisFrame() { return s_bMixerChangedThisFrame; }
     static unsigned int GetCutsceneChannel();
     static unsigned int GetMusicChannel();
     static unsigned int GetStreamingSoundChannel();
