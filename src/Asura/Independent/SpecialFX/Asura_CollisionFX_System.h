@@ -101,7 +101,6 @@ public:
         return m_iType == 0 || m_iType == 1;
     }
     // match: 0x011DADC0
-    // stop: incomplete: needs Collections/Deprecated/Asura_HashTable.h template bodies to emit operator==
     bool operator==(const Asura_CollisionFX_Entry &xRight) const
     {
         return m_uGuid1 == xRight.m_uGuid1 &&
@@ -109,7 +108,6 @@ public:
                m_iType == xRight.m_iType;
     }
     // match: 0x011DAAE0
-    // stop: incomplete: needs Collections/Deprecated/Asura_HashTable.h template bodies to emit GetHashID
     unsigned int GetHashID() const { return m_uGuid1 + m_uGuid2 * 4; }
 
     unsigned int GetGuid1() const;

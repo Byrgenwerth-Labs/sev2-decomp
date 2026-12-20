@@ -783,7 +783,6 @@ void Asura_CollisionFX_System::RemoveAllCollisions(unsigned int uGuid, bool bImm
 
 
 // match: 0x011D6230
-// stop: incomplete: needs Collections/Deprecated/Asura_HashTable.h for Asura_HashTable_ConstIt to dump each entry
 void Asura_CollisionFX_System::DebugDumpTable()
 {
     ASURA_OUTPUT_TO_DEBUGGER("Collision FX Table:  Number of entries: %u   (time = %.2f)\n", s_xCollisionList.GetNumEntries(), Asura_Timers::GetLocalScaledTime());
@@ -793,15 +792,16 @@ void Asura_CollisionFX_System::DebugDumpTable()
         ASURA_OUTPUT_TO_DEBUGGER("Num    Guid 1   Guid 2   Type      Start       Last      Slide    Destroy\n");
     }
 
-
-
-
-
-
-
-
-
-
+    int u = 0;
+    for (Asura_HashTable_ConstIt<Asura_CollisionFX_Entry> xIt(&s_xCollisionList); !xIt.Done(); xIt.Next()) {
+        const Asura_CollisionFX_Entry *pxEntry = xIt.GetCurrent();
+        if (pxEntry != NULL) {
+            ASURA_OUTPUT_TO_DEBUGGER("%3u: %8u %8u %6d %10.2f %10.2f %10.2f %10.2f\n",
+                u, pxEntry->m_uGuid1, pxEntry->m_uGuid2, pxEntry->m_iType,
+                pxEntry->m_fStartTime, pxEntry->m_fLastCollisionTime, pxEntry->m_fSlideStartTime, pxEntry->m_fDestroyTime);
+            ++u;
+        }
+    }
 
     ASURA_OUTPUT_TO_DEBUGGER("\n");
 }
@@ -809,7 +809,6 @@ void Asura_CollisionFX_System::DebugDumpTable()
 
 
 // match: 0x011D63F0
-// stop: incomplete: needs Collections/Deprecated/Asura_HashTable.h for Asura_HashTable_ConstIt to render each entry
 void Asura_CollisionFX_System::RenderDebugInfo()
 {
 
@@ -824,26 +823,27 @@ void Asura_CollisionFX_System::RenderDebugInfo()
         Asura_Primitive_Render::DrawConsoleText("Num    Guid 1   Guid 2  Type      Start       Last      Slide    Destroy Started        SE       PFX");
     }
 
+    int u = 0;
+    for (Asura_HashTable_ConstIt<Asura_CollisionFX_Entry> xIt(&s_xCollisionList); !xIt.Done(); xIt.Next()) {
+        const Asura_CollisionFX_Entry *pxEntry = xIt.GetCurrent();
+        if (pxEntry != NULL) {
+            Asura_CFX_Effect *const pxEffect = pxEntry->m_pxEffect;
+            const bool bStarted = pxEffect ? pxEffect->GetStartedState() : false;
+            const Asura_CFX_PFX_Handle *const pxPFXHandle = pxEffect ? pxEffect->GetPFXHandle() : NULL;
+            const Asura_CFX_SE_Handle *const pxSEHandle = pxEffect ? pxEffect->GetSEHandle() : NULL;
+            const unsigned int uPFXHash = pxPFXHandle ? pxPFXHandle->m_uPFXHash : 0;
+            const unsigned int uSEHash = pxSEHandle ? pxSEHandle->m_uSEHash : 0;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            Asura_Primitive_Render::DrawConsoleText("%3u: %8u %8u %5d %10.2f %10.2f %10.2f %10.2f %7u  %08x  %08x",
+                u, pxEntry->m_uGuid1, pxEntry->m_uGuid2, pxEntry->m_iType,
+                pxEntry->m_fStartTime, pxEntry->m_fLastCollisionTime, pxEntry->m_fSlideStartTime, pxEntry->m_fDestroyTime,
+                bStarted ? 1u : 0u, uSEHash, uPFXHash);
+            ++u;
+        }
+    }
 }
+
+
 
 
 
