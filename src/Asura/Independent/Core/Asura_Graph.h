@@ -398,10 +398,6 @@ void Asura_Graph<T>::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 
 
 
-
-
-
-
         ASURA_ASSERT(uChunkFlags & ASURA_GRAPH_CHUNK_FLAG_SAMPLES, "Should not be loading spline data outside tools");
 
 
