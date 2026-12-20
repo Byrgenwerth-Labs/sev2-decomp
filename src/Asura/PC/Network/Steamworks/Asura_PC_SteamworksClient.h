@@ -23,7 +23,8 @@ public:
     static bool IsFriend(const CSteamID);
     static bool IsBlocked(const CSteamID);
     static bool IsMuted(const CSteamID);
-    static bool IsConnectedToServer();
+    // match: 0x013F9C10
+    static bool IsConnectedToServer() { return s_bConnectedToServer; }
     static bool InitiateServerConnection(const ASURA_PC_STEAMWORKS_AUTH_LEVEL, const Asura_NetAddress, const unsigned short);
     static void TerminateServerConnection();
     static Asura_NetAddress GetServerAddress();
@@ -42,7 +43,8 @@ public:
     static void UnregisterCallback_ClientReject(const bool, const void *);
     static void StartVoiceRecording();
     static void StopVoiceRecording();
-    static bool IsVoiceRecordingActive();
+    // match: 0x013FF120
+    static bool IsVoiceRecordingActive() { return s_bVoiceRecActive; }
     static void SetVoicePlaybackEnabled(const bool);
     static bool IsVoicePlaybackEnabled();
     static bool IsPeerVoicePlaying(const CSteamID);

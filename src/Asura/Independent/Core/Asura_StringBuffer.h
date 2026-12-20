@@ -841,6 +841,17 @@ inline int Asura_StringBuffer<BUFFER_SIZE>::VPrint(const char *const szFormat, v
     return iLen;
 }
 
+// match: 0x0140A9C0
+template<unsigned int BUFFER_SIZE>
+inline int __cdecl Asura_StringBuffer<BUFFER_SIZE>::Print(const char *const szFormat, ...)
+{
+    va_list xArgs;
+    va_start(xArgs, szFormat);
+    int iRet = VPrint(szFormat, xArgs);
+    va_end(xArgs);
+    return iRet;
+}
+
 
 
 
