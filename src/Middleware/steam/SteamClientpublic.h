@@ -471,11 +471,11 @@ private:
 
 
 
-
-
-
-
-
+// match: 0x013F8540
+inline unsigned __int64 CSteamID::ConvertToUint64() const
+{
+    return m_steamid.m_unAll64Bits;
+}
 
 
 
