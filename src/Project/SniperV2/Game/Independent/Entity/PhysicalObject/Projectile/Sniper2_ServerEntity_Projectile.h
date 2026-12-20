@@ -1,13 +1,13 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/PhysicalObject/Sniper2_ServerEntity_PhysicalObject.h"
 
-template <typename T> class Asura_Hashed_List;
 class Asura_Matrix_3x3;
 class Asura_Vector_3;
 class Sniper2_EntityDamage_ApplyToEntity;
 
-// pdbx: 0x24CC2, 296 bytes, vtable 0x019E7140
+// vtable: 0x019E7140
 class Sniper2_ServerEntity_Projectile : public Sniper2_ServerEntity_PhysicalObject {
 public:
     virtual void Update();
@@ -28,8 +28,47 @@ private:
     Sniper2_ServerEntity_Projectile(const Sniper2_ServerEntity_Projectile &);
 protected:
     virtual ~Sniper2_ServerEntity_Projectile();
-    virtual void OnApplyDamage(const Sniper2_EntityDamage_ApplyToEntity &xDamage);
-    virtual void OnLaunch(); // vtable +0x5C
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x015C3CA0
+    virtual void OnApplyDamage(const Sniper2_EntityDamage_ApplyToEntity &xDamage) { PARENT::OnApplyDamage(xDamage); }
+    // match: 0x015C3D00
+    virtual void OnLaunch() {} // vtable +0x5C
     unsigned int GetLastHitGuid();
     float GetTimeSinceLastHit();
     float GetTimer() const;
