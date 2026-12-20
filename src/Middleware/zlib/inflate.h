@@ -43,15 +43,15 @@ struct inflate_state {
     int havedict;
     int flags;
     unsigned dmax;
-    unsigned long check;
-    unsigned long total;
+    uLong check;
+    uLong total;
     struct gz_header_s *head;
     unsigned wbits;
     unsigned wsize;
     unsigned whave;
     unsigned write;
     unsigned char FAR *window;
-    unsigned long hold;
+    uLong hold;
     unsigned bits;
     unsigned length;
     unsigned offset;
