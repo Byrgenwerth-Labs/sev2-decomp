@@ -1445,11 +1445,11 @@ inline void Asura_Bounding_Rectangle::Reset()
 
 
 
-
-
-
-
-
+// match: 0x00B80720
+inline float Asura_Bounding_Box::CalculateRadius() const
+{
+    return CalculateExtents().Magnitude() * 0.5f;
+}
 
 
 

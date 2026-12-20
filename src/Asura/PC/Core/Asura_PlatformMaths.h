@@ -1522,11 +1522,11 @@ inline bool Asura_Bounding_Box::Intersects(const Asura_Bounding_Box &b, const As
 
 
 
-
-
-
-
-
+// match: 0x00B80830
+inline Asura_Vector_3 Asura_Bounding_Box::CalculateExtents() const
+{
+    return Asura_Vector_3(MaxX - MinX, MaxY - MinY, MaxZ - MinZ);
+}
 
 // match: 0x00CD3F70
 inline bool Asura_Bounding_Box::Contains(const Asura_Vector_3 &point) const

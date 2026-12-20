@@ -1628,61 +1628,60 @@ private:
     };
 };
 
+// match: 0x00B811B0
+inline Asura_AVector4::Asura_AVector4(const float fX, const float fY, const float fZ, const float fW)
+{
+    m_afElements[0] = fX;
+    m_afElements[1] = fY;
+    m_afElements[2] = fZ;
+    m_afElements[3] = fW;
+}
 
+// match: 0x00B80F20
+inline Asura_AVector4::Asura_AVector4(const Asura_Vector_3 &xOther, const float fW)
+{
+    m_afElements[0] = xOther.x;
+    m_afElements[1] = xOther.y;
+    m_afElements[2] = xOther.z;
+    m_afElements[3] = fW;
+}
 
+// match: 0x00B81560
+inline void Asura_AVector4::ZeroW1()
+{
+    m_afElements[0] = m_afElements[1] = m_afElements[2] = 0.0f;
+    m_afElements[3] = 1.0f;
+}
 
+// match: 0x00B81230
+inline void Asura_AVector4::operator=(const Asura_AVector4 &xOther)
+{
+    m_afElements[0] = xOther.m_afElements[0];
+    m_afElements[1] = xOther.m_afElements[1];
+    m_afElements[2] = xOther.m_afElements[2];
+    m_afElements[3] = xOther.m_afElements[3];
+}
 
+// match: 0x00B81300
+inline float Asura_AVector4::DotProduct4(const Asura_AVector4 &xOther) const
+{
+    return (m_afElements[0] * xOther.m_afElements[0]) + (m_afElements[1] * xOther.m_afElements[1]) + (m_afElements[2] * xOther.m_afElements[2]) + (m_afElements[3] * xOther.m_afElements[3]);
+}
 
+// match: 0x00B815F0
+inline void Asura_AVector4::operator-=(const Asura_AVector4 &xOther)
+{
+    m_afElements[0] -= xOther.m_afElements[0];
+    m_afElements[1] -= xOther.m_afElements[1];
+    m_afElements[2] -= xOther.m_afElements[2];
+    m_afElements[3] -= xOther.m_afElements[3];
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00B812A0
+inline float Asura_AVector4::operator*(const Asura_AVector4 &xOther) const
+{
+    return DotProduct4(xOther);
+}
 
 
 
@@ -1956,16 +1955,17 @@ inline float Asura_AVector4::GetW() const
     return m_afElements[3];
 }
 
+// match: 0x00B816A0
+inline void Asura_AVector4::SetW(const float fW)
+{
+    m_afElements[3] = fW;
+}
 
-
-
-
-
-
-
-
-
-
+// match: 0x00B81820
+inline float Asura_AVector4::GetElement(const unsigned int uIndex) const
+{
+    return m_afElements[uIndex];
+}
 
 
 
@@ -2294,17 +2294,17 @@ inline void Asura_AMatrix4x4::Invert()
 
     xTemp.Invert(*this);
 }
-
-
-
-
-
-
-
-
-
-
-
+inline Asura_AVector4 operator*(const Asura_AVector4 &xVec, const Asura_AMatrix4x4 &xMat);
+// match: 0x00B81380
+inline void Asura_AMatrix4x4::InvertOrthogonal(Asura_AMatrix4x4 &xOther) const
+{
+    xOther.m_axColumns[0].SetElements(m_axColumns[0].GetX(), m_axColumns[1].GetX(), m_axColumns[2].GetX(), 0.0f);
+    xOther.m_axColumns[1].SetElements(m_axColumns[0].GetY(), m_axColumns[1].GetY(), m_axColumns[2].GetY(), 0.0f);
+    xOther.m_axColumns[2].SetElements(m_axColumns[0].GetZ(), m_axColumns[1].GetZ(), m_axColumns[2].GetZ(), 0.0f);
+    xOther.m_axColumns[3].ZeroW1();
+    xOther.m_axColumns[3] -= m_axColumns[3] * xOther;
+    xOther.m_axColumns[3].SetW(1.0f);
+}
 
 
 // match: 0x00C12080
@@ -2414,45 +2414,46 @@ inline void Asura_AMatrix4x4::SetElement(const unsigned int uRow, const unsigned
     m_axColumns[uCol].SetElement(uRow, fValue);
 }
 
+// match: 0x00B81770
+inline Asura_AVector4 Asura_AMatrix4x4::GetRow0() const
+{
+    return Asura_AVector4(m_axColumns[0].GetElement(0), m_axColumns[1].GetElement(0), m_axColumns[2].GetElement(0), m_axColumns[3].GetElement(0));
+}
 
+// match: 0x00B81870
+inline Asura_AVector4 Asura_AMatrix4x4::GetRow1() const
+{
+    return Asura_AVector4(m_axColumns[0].GetElement(1), m_axColumns[1].GetElement(1), m_axColumns[2].GetElement(1), m_axColumns[3].GetElement(1));
+}
 
+// match: 0x00B81920
+inline Asura_AVector4 Asura_AMatrix4x4::GetRow2() const
+{
+    return Asura_AVector4(m_axColumns[0].GetElement(2), m_axColumns[1].GetElement(2), m_axColumns[2].GetElement(2), m_axColumns[3].GetElement(2));
+}
 
+// match: 0x00B819D0
+inline Asura_AVector4 Asura_AMatrix4x4::GetRow3() const
+{
+    return Asura_AVector4(m_axColumns[0].GetElement(3), m_axColumns[1].GetElement(3), m_axColumns[2].GetElement(3), m_axColumns[3].GetElement(3));
+}
 
+// match: 0x00B81040
+inline Asura_AVector4 Asura_AMatrix4x4::Apply(const Asura_AVector4 &xInput) const
+{
+    Asura_AVector4 axRows[4];
+    axRows[0] = GetRow0();
+    axRows[1] = GetRow1();
+    axRows[2] = GetRow2();
+    axRows[3] = GetRow3();
+    return Asura_AVector4(axRows[0] * xInput, axRows[1] * xInput, axRows[2] * xInput, axRows[3] * xInput);
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00B81500
+inline Asura_AVector4 operator*(const Asura_AVector4 &xVec, const Asura_AMatrix4x4 &xMat)
+{
+    return xMat.Apply(xVec);
+}
 
 
 

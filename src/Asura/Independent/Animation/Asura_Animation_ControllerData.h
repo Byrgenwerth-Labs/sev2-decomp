@@ -67,3 +67,8 @@ protected:
     /* 0x003C */ unsigned int m_uVelocityUpdateStamp;
     /* 0x0040 */ unsigned int m_uAnimFlagUpdateStamp;
 };
+
+// match: 0x00B81A80
+inline unsigned int Asura_Animation_ControllerData::GetBonesUpdateStamp() const { return m_uBonesUpdateStamp; }
+// match: 0x00B81ED0
+inline unsigned int Asura_Animation_ControllerData::GetBoneZeroUpdateStamp() const { return m_uBoneZeroUpdateStamp; }
