@@ -1,0 +1,325 @@
+#pragma once
+
+#include "AI/Sniper2_Nav_Types.h"
+#include "Collections/Deprecated/Asura_List.h"
+#include "Core/Asura_Enum_Wrapper.h"
+#include "Core/Axon_Brain.h"
+#include "Core/Sniper2_CollisionAvoidance_Controller.h"
+#include "Core/Sniper2_TacticalNavigation.h"
+#include "Entity/Asura_Entity.h"
+
+class Asura_Any_Type;
+class Asura_Blackboard;
+struct Asura_Blackboard_Var_Ref;
+class Asura_Blueprint;
+class Asura_Chunk_Stream;
+class Asura_Ent_Prop_Enumerator;
+template <typename T> class Asura_Graph;
+class Asura_Matrix_3x3;
+class Asura_Message;
+namespace Asura_Navigation { class TestParams; }
+class Asura_String;
+class Asura_Vector_2;
+class Asura_Vector_3;
+class Axon_Behaviour;
+class Sniper2_Actor_BrainInterface;
+class Sniper2_BehaviourParams_BTD_ModifyTraversal;
+class Sniper2_ClientEntity_Actor;
+class Sniper2_Knowledge;
+class Sniper2_Knowledge_System_Actor;
+class Sniper2_ServerEntity_Actor;
+class Sniper2_ServerEntity_Squad_Infantry;
+class Sniper2_SquadTarget;
+
+// guess: Sniper2_SquadTargetingInfo: out-of-line functions in Axon_Project_Brain.cpp (1)
+// pdbx: 0xD7E7, 24 bytes
+class Sniper2_SquadTargetingInfo {
+public:
+    Sniper2_SquadTargetingInfo();
+    /* 0x0000 */ Asura_Enum_Wrapper m_xRole;
+    /* 0x0008 */ unsigned int m_uTargetGuid;
+    /* 0x000C */ Asura_Vector_3 m_xTargetPosition;
+};
+
+// pdbx: 0x247FE, 888 bytes, vtable 0x019C7820
+class Axon_Project_Brain : public Axon_Brain {
+public:
+    enum AI_SKILL_LEVELS {
+        AI_SKILL_LEVEL_LOW = 0,
+        AI_SKILL_LEVEL_MEDIUM = 1,
+        AI_SKILL_LEVEL_HIGH = 2,
+        NUM_AI_SKILL_LEVELS = 3,
+    };
+    enum WEAPON_STATES {
+        WEAPON_STATE_IDLE = 0,
+        WEAPON_STATE_FIREING = 1,
+        WEAPON_STATE_RELOADING = 2,
+    };
+    enum WEAPON_MODE {
+        WEAPON_MODE_NORMAL = 0,
+        WEAPON_MODE_SCOPED = 1,
+    };
+    struct WPInfo {
+        /* 0x0000 */ unsigned int m_uWPID;
+        /* 0x0004 */ unsigned int m_uScore;
+    };
+    typedef Axon_Brain PARENT;
+    Axon_Project_Brain(Sniper2_Actor_BrainInterface &xOwnerInterface);
+    virtual ~Axon_Project_Brain();
+    virtual void DoPerFrameUpdate(const float fTimeslice);
+    virtual void Shutdown();
+    virtual void Initialise();
+    virtual void PostLoadInitialise();
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint);
+    virtual void CreateInitialBehaviours();
+    virtual bool IsInRangeOfFinalDestination(float fRange); // vtable +0x124
+    virtual Asura_Blackboard *GetBlackboard(const unsigned int uBlackboardTemplateHashID) const;
+    virtual bool GetBlackboardVar(const Asura_Blackboard_Var_Ref &xBlackboardVarRef, Asura_Any_Type &xAnyType) const;
+    virtual bool SetBlackboardVar(const Asura_Blackboard_Var_Ref &xBlackboardVarRef, const Asura_Any_Type &xAnyType);
+    virtual bool GetBlackboardVarName(const Asura_Blackboard_Var_Ref &xBlackboardVarRef, Asura_String &xName) const;
+    float GetAnimationMovementSpeed(float fApproximation) const;
+    virtual void GetVelocity(Asura_Vector_3 &xVelocity) const;
+    virtual void SetVelocity(const Asura_Vector_3 &xVelocity, const Axon_Brain::SetParams &xSetParams);
+    virtual void GetOrientation(Asura_Matrix_3x3 &xOrientation) const;
+    virtual void SetOrientation(const Asura_Matrix_3x3 &xOrientation, const Axon_Brain::SetParams &xSetParams);
+    virtual void SetOrientation(const Asura_Vector_3 &xForwardDirection, const Axon_Brain::SetParams &xSetParams);
+    virtual void GetLookDirection(Asura_Vector_3 &xDirection) const;
+    virtual void SetLookDirection(const Asura_Vector_3 &xDirection, const Axon_Brain::SetParams &xSetParams);
+    virtual void SetLookPosition(const Asura_Vector_3 &xPosition, const Axon_Brain::SetParams &xSetParams);
+    virtual float GetLookAheadDistance() const;
+    void ResetOrientationToActorOrientation();
+    void SetMaxAimDirAngularVelocity(float);
+    float GetMaxAimDirAngularVelocity() const;
+    const Asura_Vector_3 &ResetMovementDirection();
+    void ForceMovementDirection(const Asura_Vector_3 &xMovementDirection);
+    const Asura_Vector_3 &SetMovementDirection(const Asura_Vector_3 &xDirection);
+    const Asura_Vector_3 &GetMovementDirection() const;
+    const Asura_Vector_3 &GetDesiredMovementDirection() const;
+    void SetMaxMoveDirAngularVelocity(float fVelocity);
+    float GetMaxMoveDirAngularVelocity() const;
+    bool WillOrbitPosition(const Asura_Vector_3 &xPosition) const;
+    const Sniper2_BehaviourParams_BTD_ModifyTraversal *GetModifyTraversalParams(const Axon_Behaviour &xThisBehaviour) const;
+    Sniper2_Knowledge_System_Actor *GetActorKnowledgeSystem() const;
+    void CreateInitialKnowledge(bool bPlayerKnowledge);
+    void CreateVisionKnowledgeOfTarget(unsigned int uTargetGuid, const Asura_Vector_3 &xTargetPosition, const Asura_Vector_3 &xTargetFootPosition);
+    void CreateHearingKnowledgeOfTarget(unsigned int uTargetGuid, const Asura_Vector_3 &xTargetPosition, unsigned int uSoundType, unsigned int uUniqueSoundID);
+    void UpdateKnowledgeOfTarget(const Sniper2_SquadTarget *pxTarget);
+    Sniper2_Actor_BrainInterface &GetInterface();
+    const Sniper2_Actor_BrainInterface &GetInterface() const;
+    Sniper2_ClientEntity_Actor *GetClientActor();
+    Sniper2_ServerEntity_Actor &GetActor();
+    const Sniper2_ServerEntity_Actor &GetActor() const;
+    void SendTurnMessage(float fTurnAngle);
+    void RegisterDamage(unsigned int uSourceGuid, float fDamageAmount, unsigned int uDamageType);
+    virtual const Asura_Navigation::TestParams &GetTestParams() const;
+    void SetAISniperShouldMiss(bool bAISniperShouldMiss);
+    bool GetAISniperShouldMiss() const;
+    void GetAISniperShotAimDir(const Asura_Vector_3 &xMuzzlePosition, Asura_Vector_3 &xShotAimDir);
+    void GetAISniperNearMissPosition(const Sniper2_ServerEntity_Actor &xTargetActor, const Asura_Vector_3 &xMuzzlePosition, Asura_Vector_3 &xTargetPosition);
+    void DecrementNumInitialMisses();
+    float GetSniperTimeDelayBetweenShots() const;
+    float GetSniperTimeShootLastSeenTarget() const;
+    float GetCosineProneSniperMaxAngleToTarget() const;
+    void GenerateNumShotsBeforeRelocateFromMinMax();
+    void DecrementNumShotsBeforeRelocate();
+    unsigned int GetNumShotsBeforeRelocate() const;
+    bool ShouldSniperDoGlint() const;
+    void SniperDoGlint();
+    void ForceVelocity(const Asura_Vector_3 &xVelocity);
+    SNIPER2_AI_ALERT_STATE GetAlertState() const;
+    Sniper2_ServerEntity_Squad_Infantry *GetSquad() const;
+    Sniper2_CollisionAvoider_Actor &GetCollisionAvoider();
+    void RequestActiveCollisionAvoidance(const Sniper2_CollisionAvoider::AvoidanceData &xObjectToAvoid);
+    void SetActiveAvoidance(bool bActivelyAvoiding);
+    unsigned int GetCurrentAnimTemplateID();
+    bool GetInitiallyAlerted() const;
+    virtual Sniper2_Knowledge_System_Actor *CreateKnowledgeSystem(); // vtable +0x128
+    Sniper2_Knowledge_System_Actor *GetKnowledgeSystem() const;
+    unsigned int GetBestTargetGuid() const;
+    const Sniper2_Knowledge *GetBestKnowledge() const;
+    const Sniper2_Knowledge *GetBestHearingKnowledge() const;
+    const Sniper2_Knowledge *GetKnowledgeOfActor(unsigned int uActorGuid) const;
+    bool ShouldDiscardOldKnowledge() const;
+    virtual bool CanSee(const unsigned int uTargetGuid, const float fMaxKnowledgeAge) const;
+    virtual void DoRenderDebugInfo();
+    void RenderTacticalRoute();
+    virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
+    virtual bool SetProperty(const unsigned int uProperty, const Asura_Any_Type &xValueToSet, const Asura_Any_Type &xAdditionalData);
+    virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
+    TacticalNavData &GetTacticalNavData();
+    void SetActorToRescueGuid(unsigned int uGuid);
+    unsigned int GetActorToRescueGuid() const;
+    void TestAndSetRescuePositionAsLeftOrRight();
+    Asura_Vector_3 GetRescueApproachPosition() const;
+    Asura_Vector_3 GetRescuePosition() const;
+    bool IsRescuingFromLeft() const;
+    void SetResuscitateOnTheSpotUsingProbability();
+    Asura_Vector_3 GetTurretToMountPosition() const;
+    Asura_Vector_3 GetTurretToMountApproachPosition() const;
+    Asura_Vector_3 GetTurretIdleAimPosition() const;
+    void SetTurretToMountGuid(unsigned int uTurretToMountGuid, bool bDesignerForced);
+    unsigned int GetTurretToMountGuid() const;
+    void RequestDismountTurret();
+    void ClearDismountTurretRequest();
+    void SetIsDismountingTurret(bool bIsDismountingTurret);
+    void ClearMemberVariablesInRescuedActor();
+    void SetCurrentSniperPointGuid(unsigned int uSniperPointGuid);
+    unsigned int GetCurrentSniperPointGuid() const;
+    void CreateAndActivateInitialBehaviourTree();
+    void CreateAndPushNewBehaviourTree(unsigned int uBTHashID);
+    void ResetToBeingContentWithRole();
+    float GetBurstFireMinPause() const;
+    float GetBurstFireMaxPause() const;
+    void GetBurstFireMinAndMaxPause(float &fMinPause, float &fMaxPause, float fDistanceToTaget);
+    float GetBurstFireTurretMinPause() const;
+    float GetBurstFireTurretMaxPause() const;
+    void GetBurstFireTurretMinAndMaxPause(float &fMinPause, float &fMaxPause, float fDistanceToTaget);
+    bool HasForcedTarget() const;
+    bool IsForcedTargetAnActor() const;
+    unsigned int GetFidgetTemplateOverride() const;
+    void SetFidgetTemplateOverride(unsigned int uFidgetTemplate);
+    void SetReactingToGrenade(bool bReacting);
+    bool IsReactingToGrenade() const;
+    static float GetFriendlyFireRange();
+    static float GetFriendlyFireSineHalfHorizontalConeAngle();
+    static float GetFriendlyFireSineHalfVerticalConeAngle();
+    const Sniper2_SquadTargetingInfo &GetCurrentTargetingInfo() const;
+    Axon_Project_Brain::AI_SKILL_LEVELS GetAISkillLevel() const;
+    void SetWeaponModeScoped();
+    void SetWeaponModeNormal();
+    void SetWeaponState(Axon_Project_Brain::WEAPON_STATES eWeaponState);
+    Axon_Project_Brain::WEAPON_STATES GetWeaponState() const;
+    Asura_Vector_3 &GetDesiredAimDirection();
+    Asura_Vector_3 &GetCurrentAimDirection();
+    /* 0x0138 */ Asura_List<Axon_Project_Brain::WPInfo> m_xWPInfoList;
+    void RenderPosEvalResults();
+    void DestroyList();
+    static unsigned int s_uPosEvalRenderGuid;
+    Axon_Behaviour *GetBehaviour(unsigned int uBehaviourID);
+protected:
+    virtual void RegisterCallbacks();
+    virtual void UnregisterCallbacks();
+    virtual bool HandleMessage(const Asura_Message *pxMessage);
+    virtual void UpdateKnowledge(float fTimeslice); // vtable +0x12C
+    virtual void OnActivate();
+    virtual void OnDeactivate();
+    virtual void OnPause();
+    virtual bool IsPosAndOriContextHigherPriority(unsigned int uCurrentContext, unsigned int uRequestedContext);
+    virtual void PushOwnerPhysicsObjectType(const int iType);
+    virtual void PopOwnerPhysicsObjectType();
+    virtual unsigned int GetBehaviourSize(const unsigned int uBehaviourType) const;
+    virtual Asura_String GetBehaviourName(const unsigned int uBehaviourType) const;
+    virtual Axon_Behaviour *CreateBehaviourHere(const unsigned int uBehaviourType, void *pMemory);
+    virtual void InitialiseTestParams(const Asura_Blueprint &xBlueprint);
+    void DoKnowledgeUpdate(float fTimeslice);
+    void DoKnowledgePerFrameUpdate(float fTimeslice);
+    void UpdateMovementDirection(float fTimeslice);
+    void UpdateAimDirection(float fTimeslice);
+    bool UpdateClientActorPointer();
+    void UpdateShouldUseTurretBehaviour();
+    bool GetCurrentThreatVisible() const;
+    bool HasGrenade() const;
+    Asura_Vector_3 GetPredictedProjectileImpactPos() const;
+    void SetAlertState(SNIPER2_AI_ALERT_STATE eAlertState);
+    void AddToSquad();
+    void RemoveFromSquad();
+    bool UseRescueBehaviour() const;
+    bool ShouldResuscitateOnTheSpot() const;
+    bool UseTurretBehaviour() const;
+    bool ShouldDismountTurret() const;
+    bool IsAtSniperPoint() const;
+    float GetAISniperHitTargetProbabilityAtDistance(float fDistanceToTarget) const;
+    void CullInactiveReferences(Axon_Behaviour *pxBehaviour) const;
+    /* 0x0144 */ int m_iKnowledgeUpdateHandle;
+    /* 0x0148 */ Sniper2_Knowledge_System_Actor *m_pxKnowledgeSystem;
+private:
+    /* 0x014C */ Asura_Blackboard *m_pxBlackboard;
+    /* 0x0150 */ Sniper2_Actor_BrainInterface &m_xActorInterface;
+    /* 0x0154 */ Sniper2_ClientEntity_Actor *m_pxClientOwnerActor;
+    /* 0x0158 */ Asura_Navigation::Sniper2_TestParams m_xTestParams;
+    /* 0x019C */ Asura_Vector_3 m_xCurrentAimDirection;
+    /* 0x01A8 */ Asura_Vector_3 m_xDesiredAimDirection;
+    /* 0x01B4 */ float m_fMaxAimDirAngularVelocity;
+    /* 0x01B8 */ float m_fAimingEaseTimer;
+    /* 0x01BC */ Asura_Vector_3 m_xCurrentMovementDirection;
+    /* 0x01C8 */ Asura_Vector_3 m_xDesiredMovementDirection;
+    /* 0x01D4 */ float m_fMaxMoveDirAngularVelocity;
+    /* 0x01D8 */ bool m_bUseAnimMovement;
+    /* 0x01DC */ float m_fTurnLimit;
+    /* 0x01E0 */ Axon_Project_Brain::WEAPON_STATES m_eWeaponState;
+    /* 0x01E4 */ Axon_Project_Brain::WEAPON_MODE m_eWeaponMode;
+    /* 0x01E8 */ Axon_Project_Brain::AI_SKILL_LEVELS m_eSkillLevel;
+    /* 0x01EC */ bool m_bNextShotHit;
+    /* 0x01F0 */ SNIPER2_AI_ALERT_STATE m_eAlertState;
+    /* 0x01F4 */ bool m_bInitiallyAlerted;
+    /* 0x01F5 */ bool m_bCouldAttackObstruction;
+    /* 0x01F8 */ Sniper2_CollisionAvoider_Actor m_xCollisionAvoider;
+    /* 0x0258 */ int m_iCollisionUpdateHandle;
+    /* 0x025C */ TacticalNavData m_xNavData;
+    /* 0x0270 */ Asura_Vector_3 m_xOldFwdForAimDirReset;
+    /* 0x027C */ bool m_bGotOldFwdForAimDirReset;
+    /* 0x027D */ bool m_bContentWithRole;
+    /* 0x0280 */ Sniper2_SquadTargetingInfo m_xCurrentTargetingInfo;
+    /* 0x0298 */ Sniper2_SquadTargetingInfo m_xDesiredTargetingInfo;
+    /* 0x02B0 */ unsigned int m_uActorToRescueGuid;
+    /* 0x02B4 */ bool m_bRescuingFromLeft;
+    /* 0x02B5 */ bool m_bResuscitateOnTheSpot;
+    /* 0x02B8 */ unsigned int m_uTurretToMountGuid;
+    /* 0x02BC */ bool m_bForcedToMountTurret;
+    /* 0x02BD */ bool m_bUseTurretBehaviour;
+    /* 0x02BE */ bool m_bRequestDismountTurret;
+    /* 0x02BF */ bool m_bIsDismountingTurret;
+    /* 0x02C0 */ Asura_GuidAndUserData m_xForcedTarget;
+    /* 0x02C8 */ Asura_GuidAndUserData m_xDesiredCoverpoint;
+    /* 0x02D0 */ Asura_GuidAndUserData m_xCurrentCoverpoint;
+    /* 0x02D8 */ Asura_Hash_ID_Wrapper m_xReturnToCoverAnim;
+    /* 0x02E0 */ Asura_GuidAndUserData m_xDesiredSniperPoint;
+    /* 0x02E8 */ Asura_GuidAndUserData m_xCurrentSniperPoint;
+    /* 0x02F0 */ unsigned int m_uCurrentSniperPoint;
+    /* 0x02F4 */ bool m_bAISniperShouldMiss;
+    /* 0x02F8 */ unsigned int m_uNumInitialMisses;
+    /* 0x02FC */ float m_fInitialMissesMinRange;
+    /* 0x0300 */ float m_fAlwaysMissHitObjectProbability;
+    /* 0x0304 */ float m_fAlwaysMissHitObjectCooldownTime;
+    /* 0x0308 */ float m_fNearMissMaxRange;
+    /* 0x030C */ float m_fNearMissHitObjectProbability;
+    /* 0x0310 */ float m_fNearMissHitObjectCooldownTime;
+    /* 0x0314 */ float m_fNearMissHitObjectCooldownTimer;
+    /* 0x0318 */ float m_fNearMissHitPolyProbability;
+    /* 0x031C */ unsigned int m_uNumShotsBeforeRelocate;
+    /* 0x0320 */ unsigned int m_uMinShotsBeforeRelocate;
+    /* 0x0324 */ unsigned int m_uMaxShotsBeforeRelocate;
+    /* 0x0328 */ float m_fHitProbability;
+    /* 0x032C */ float m_fHitProbabilityRange;
+    /* 0x0330 */ Asura_Graph<float> *m_pxAISniperHitProbabilityDistanceGraph;
+    /* 0x0334 */ float m_fSniperTimeDelayBetweenShots;
+    /* 0x0338 */ float m_fSniperTimeShootLastSeenTarget;
+    /* 0x033C */ float m_fCosineProneSniperMaxAngleToTarget;
+    /* 0x0340 */ float m_fSniperTimeDelayBetweenGlints;
+    /* 0x0344 */ float m_fSniperTimeSinceLastGlint;
+    /* 0x0348 */ float m_fCosinePlayerLookAngleToSeeGlint;
+    /* 0x034C */ int m_iCurrentAIRequestedPhysicsObjectType;
+    /* 0x0350 */ float m_fBurstFireMinPause;
+    /* 0x0354 */ float m_fBurstFireMaxPause;
+    /* 0x0358 */ Asura_Graph<Asura_Vector_2> *m_pxBurstFirePauseVSDistanceGraph;
+    /* 0x035C */ float m_fBurstFireMaxDistance;
+    /* 0x0360 */ float m_fBurstFireTurretMinPause;
+    /* 0x0364 */ float m_fBurstFireTurretMaxPause;
+    /* 0x0368 */ Asura_Graph<Asura_Vector_2> *m_pxBurstFireTurretPauseVSDistanceGraph;
+    /* 0x036C */ float m_fBurstFireTurretMaxDistance;
+    /* 0x0370 */ unsigned int m_uFidgetTemplateOverride;
+    /* 0x0374 */ bool m_bReactingToGrenade;
+    /* 0x0375 */ bool m_bActivelyAvoiding;
+    static bool s_bAISkillLevelProbabilityLoaded;
+    static float s_afAISkillLevelHitProbabilities[3];
+    static unsigned int s_auAISkillBPsHashIDs[3];
+    static bool s_bFriendlyFireParamsLoaded;
+    static float s_fFriendlyFireRange;
+    static float s_fFriendlyFireHorizontalConeAngle;
+    static float s_fFriendlyFireVerticalConeAngle;
+    static float s_fFriendlyFireSineHalfHorizontalConeAngle;
+    static float s_fFriendlyFireSineHalfVerticalConeAngle;
+    static const unsigned int uCURRENT_CHUNK_VERSION;
+};

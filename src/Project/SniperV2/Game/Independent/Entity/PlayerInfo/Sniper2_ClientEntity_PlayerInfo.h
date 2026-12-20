@@ -1,0 +1,69 @@
+#pragma once
+
+#include "Core/Sniper2_Settings.h"
+#include "Entity/ActorController/Asura_ClientEntity_ActorController.h"
+#include "Multiplayer/Sniper2_Multiplayer_GameMessageSystem.h"
+
+class Asura_Entity;
+template <typename T> class Asura_Hashed_List;
+class Asura_Message;
+class Sniper2_Message_PlayerInfo_ClientCreate;
+class Sniper2_Message_PlayerInfo_ClientUpdate;
+class Sniper2_PlayerInfo_Stats;
+
+// pdbx: 0x249A7, 176 bytes
+class Sniper2_ClientEntity_PlayerInfo : public Asura_ClientEntity_ActorController {
+public:
+    typedef Asura_ClientEntity_ActorController PARENT;
+    Sniper2_ClientEntity_PlayerInfo(unsigned short usClassification, unsigned int uGuid, Sniper2_PlayerInfo_Stats &xStats);
+    virtual ~Sniper2_ClientEntity_PlayerInfo();
+    virtual bool HandleMessage(const Asura_Message *pxMessage);
+    virtual void Update();
+    virtual void PostCreateInitialise();
+    void ProcessClientUpdate(const Sniper2_Message_PlayerInfo_ClientUpdate *pxData, float fServerTime);
+    void ProcessClientCreate(const Sniper2_Message_PlayerInfo_ClientCreate *pxData, float fServerTime);
+    virtual void ChangePuppetGuid(const unsigned int uNewGuid);
+    void SetAllowToRespawn(bool bAllowToRespawn);
+    bool GetAllowToRespawn() const;
+    void SetPaused(bool bIsPaused);
+    bool IsPaused() const;
+    void SetHasCheckpoint(bool bHasCheckpoint);
+    bool GetHasCheckpoint() const;
+    const wchar_t *GetPlayerName() const;
+    void SetMultiplayerTeam(Sniper2_Settings::Team eMultiplayerTeam);
+    Sniper2_Settings::Team GetMultiplayerTeam() const;
+    void SetPlayerSlot(PlayerSlot ePlayerSlot);
+    PlayerSlot GetPlayerSlot() const;
+    Sniper2_PlayerInfo_Stats &GetStats();
+    const Sniper2_PlayerInfo_Stats &GetStats() const;
+    void SetPatch(unsigned int uPatchHash);
+    unsigned int GetPatchHash();
+    Sniper2_Multiplayer_GameMessageSystem::MessageEntryIcon &GetPatchIcon();
+    const Sniper2_Multiplayer_GameMessageSystem::MessageEntryIcon &GetPatchIcon() const;
+    void SetAccolade(unsigned int uAccoladeHash);
+    unsigned int GetAccoladeHash();
+    Sniper2_Multiplayer_GameMessageSystem::MessageEntryIcon &GetAccoladeIcon();
+    const Sniper2_Multiplayer_GameMessageSystem::MessageEntryIcon &GetAccoladeIcon() const;
+    void SetAccoladeText(unsigned int);
+    unsigned int GetAccoladeTextHash() const;
+    static Sniper2_ClientEntity_PlayerInfo *Create(const Asura_Message *pxCreateMessage, Sniper2_PlayerInfo_Stats &xStats);
+    static Asura_Entity *Create(const Asura_Message *pxCreateMessage);
+    static Sniper2_ClientEntity_PlayerInfo *FindEntity(unsigned int uGuid);
+    static Asura_Hashed_List<Sniper2_ClientEntity_PlayerInfo> *GetList();
+    void InitialisePlayerData(const wchar_t *pwcCurrentPlayerName);
+protected:
+    void InitFromBlueprint();
+    /* 0x0014 */ Sniper2_PlayerInfo_Stats &m_xStats;
+    /* 0x0018 */ PlayerSlot m_ePlayerSlot;
+    /* 0x001C */ unsigned int m_uPatchHash;
+    /* 0x0020 */ Sniper2_Multiplayer_GameMessageSystem::MessageEntryIcon m_xPatchIcon;
+    /* 0x0034 */ unsigned int m_uAccoladeHash;
+    /* 0x0038 */ Sniper2_Multiplayer_GameMessageSystem::MessageEntryIcon m_xAccoladeIcon;
+    /* 0x004C */ unsigned int m_uAccoladeTextHash;
+    /* 0x0050 */ wchar_t m_awcPlayerName[32];
+    /* 0x0090 */ bool m_bAllowToRespawn;
+    /* 0x0091 */ bool m_bIsPaused;
+    /* 0x0092 */ bool m_bHasCheckpoint;
+private:
+    static Asura_Hashed_List<Sniper2_ClientEntity_PlayerInfo> s_xList;
+};
