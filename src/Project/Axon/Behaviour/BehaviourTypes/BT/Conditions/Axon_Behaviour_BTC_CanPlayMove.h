@@ -24,5 +24,5 @@ protected:
     };
     /* 0x0048 */ float m_fCachedCheckConditionTimeStamp;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

@@ -439,9 +439,25 @@ int cmd_lift(Tables *ts, int argc, char **argv);
 int cmd_place(Tables *ts, int argc, char **argv);
 int cmd_linecheck(Tables *ts, int argc, char **argv);
 int cmd_linealign(Tables *ts, int argc, char **argv);
+int cmd_stop(Tables *ts, int argc, char **argv);
 int cmd_data(Tables *ts, int argc, char **argv);
 /* True when `a` and `b` are byte-identical with ASCII whitespace stripped (token-stream neutrality check). */
 bool linealign_tokens_equal(const char *a, size_t alen, const char *b, size_t blen);
+
+typedef struct {
+    bool applied;
+    u32 annot_line;  /* 1-based line of // match: or // data: in the original file */
+    u32 stop_line;   /* 1-based line where // stop: is inserted (or removed for --lift) */
+    u32 blank_line;  /* 1-based line of deleted/restored blank (0 if signature joined onto '{') */
+    char *method;    /* allocated description of the edit or refusal reason */
+    char *stop_text; /* allocated trimmed text of inserted/removed // stop: line */
+} StopPlan;
+
+void stop_plan_free(StopPlan *p);
+/* Pure line-neutral stop insertion/lift (exposed for unit tests): keeps total line count and every annotated
+ * function's opening/closing brace lines identical, or sets plan->applied = false and returns NULL. */
+char *stop_insert_text(const char *text, size_t len, u32 va, u32 pdb_line, const char *reason, StopPlan *plan);
+char *stop_lift_text(const char *text, size_t len, u32 va, StopPlan *plan);
 
 /* Shared by the lookups: the module rows that match arg (index, object, path substring). */
 void find_modules(Tables *ts, const char *arg, U32Vec *rows);

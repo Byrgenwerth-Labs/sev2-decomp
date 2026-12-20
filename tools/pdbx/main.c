@@ -49,6 +49,8 @@ static int usage(void) {
                     "       pdbx.exe place --missing <header> [--object <obj>] [--write]\n"
                     "       pdbx.exe linecheck [<file|dir>...]\n"
                     "       pdbx.exe linealign <file|dir>... [--write] [--no-statements]\n"
+                    "       pdbx.exe stop <file> <0xVA|name> \"<reason>\" [--write]\n"
+                    "       pdbx.exe stop --lift <file> <0xVA|name> [--write]\n"
                     "       pdbx.exe data <0xVA|name> [--count N] [--as float|double|int|uint|str|wstr|bytes]\n"
                     "options: --pdb <file> --exe <file> --out <folder> (default: config/local.json, build/pdb)\n");
     return 2;
@@ -59,7 +61,8 @@ static bool own_options(const char *cmd) {
     return strcmp(cmd, "func") == 0 || strcmp(cmd, "module") == 0 || strcmp(cmd, "type") == 0 ||
            strcmp(cmd, "data") == 0 || strcmp(cmd, "pick") == 0 || strcmp(cmd, "xref") == 0 ||
            strcmp(cmd, "lift") == 0 || strcmp(cmd, "skeleton") == 0 || strcmp(cmd, "header") == 0 ||
-           strcmp(cmd, "place") == 0 || strcmp(cmd, "linecheck") == 0 || strcmp(cmd, "linealign") == 0;
+           strcmp(cmd, "place") == 0 || strcmp(cmd, "linecheck") == 0 || strcmp(cmd, "linealign") == 0 ||
+           strcmp(cmd, "stop") == 0;
 }
 
 static char *self_path(void) {
@@ -138,6 +141,7 @@ static int run(int argc, char **argv) {
         else if (strcmp(cmd, "place") == 0) rc = cmd_place(&ts, nrest, rest);
         else if (strcmp(cmd, "linecheck") == 0) rc = cmd_linecheck(&ts, nrest, rest);
         else if (strcmp(cmd, "linealign") == 0) rc = cmd_linealign(&ts, nrest, rest);
+        else if (strcmp(cmd, "stop") == 0) rc = cmd_stop(&ts, nrest, rest);
         else if (strcmp(cmd, "data") == 0) rc = cmd_data(&ts, nrest, rest);
         else rc = usage();
     }
