@@ -220,82 +220,103 @@ public:
 
 
 
+
+
+
+
     // match: 0x00FF3CD0
     bool RemoveFromListIfPresent(T *pxObject)
     {
         Asura_List_Node<T> *pxNode = m_pxHead;
+
         while (pxNode != NULL) {
+
             if (pxNode->m_pxObject == pxObject) {
+
                 RemoveNodeFromList(pxNode);
                 return true;
             }
+
             pxNode = pxNode->m_pxNext;
         }
+
         return false;
     }
-
-
-
-
-
-
-
-
-
-
     // match: 0x00FF32B0
     void RemoveFromList(T *pxObject)
     {
+
+
+
         bool bFound = RemoveFromListIfPresent(pxObject);
-
-
 
         ASURA_ASSERT(bFound, "Asura_List<T>::RemoveFromList - Node not found");
     }
-
     // match: 0x00FF3370
     T *FindObject(T *pxObject)
     {
         Asura_List_Node<T> *pxNode = m_pxHead;
+
         while (pxNode != NULL) {
+
             if (pxNode->m_pxObject == pxObject) {
+
                 return pxNode->m_pxObject;
             }
+
             pxNode = pxNode->m_pxNext;
         }
+
         return NULL;
     }
+    // match: 0x013F5520
+    T *GetHeadObject() { return m_pxHead == NULL ? NULL : m_pxHead->m_pxObject; }
 
     // match: 0x00FF3450
     const T *GetHeadObject() const { return m_pxHead == NULL ? NULL : m_pxHead->m_pxObject; }
-    // match: 0x013F5520
-    T *GetHeadObject() { return m_pxHead == NULL ? NULL : m_pxHead->m_pxObject; }
-    const T *GetTailObject() const;
-    T *GetTailObject();
+
     // match: 0x00FF34C0
     T *PopHeadObject()
     {
         if (m_pxHead == NULL) {
+
             return NULL;
         }
+
         Asura_List_Node<T> *pxNode = m_pxHead;
         T *pxObject = pxNode->m_pxObject;
+
         if (pxNode->m_pxNext != NULL) {
+
             pxNode->m_pxNext->m_pxPrev = pxNode->m_pxPrev;
             m_pxHead = pxNode->m_pxNext;
+
         } else {
+
             m_pxHead = NULL;
             m_pxTail = NULL;
         }
+
         if (s_pMemReturnFuncPtr == NULL) {
+
             delete pxNode;
+
         } else {
+
             s_pMemReturnFuncPtr(pxNode);
         }
+
         --m_iNumEntries;
+
         return pxObject;
     }
+
+    const T *GetTailObject() const;
+    T *GetTailObject();
     T *PopTailObject();
+
+
+
 
 
 
@@ -350,12 +371,11 @@ public:
 
         m_iNumEntries = 0;
     }
-
-
-
-
     // match: 0x01419390
-    bool IsEmpty() const { return m_pxHead == NULL; }
+    bool IsEmpty() const
+    {
+        return m_pxHead == NULL;
+    }
     // match: 0x013F5590
     int GetNumEntries() const { return m_iNumEntries; }
 
@@ -375,27 +395,6 @@ void *(__cdecl *Asura_List<T>::s_pMemSupplyFuncPtr)() = NULL;
 
 template<class T>
 void (__cdecl *Asura_List<T>::s_pMemReturnFuncPtr)(void *) = NULL;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -458,19 +457,19 @@ inline void Asura_List<T>::RemoveNodeFromList(Asura_List_Node<T> *pxNode)
 
 
 
+
 template<class T>
 class Asura_List_It {
 public:
-
     // match: 0x014120C0
     Asura_List_It(Asura_List<T> &xList)
     {
+
         m_pxList = &xList;
         Restart();
     }
     // match: 0x013F57B0
-    Asura_List_It(Asura_List<T> *pxList)
-    {
+    Asura_List_It(Asura_List<T> *pxList) {
 
         ASURA_ASSERT(pxList, "");
         m_pxList = pxList;
@@ -585,23 +584,18 @@ private:
 
 
 
-
-
-
-
 template<class T>
 class Asura_List_ReverseIt {
 public:
     // match: 0x0140A360
     Asura_List_ReverseIt(Asura_List<T> &xList)
     {
+
         m_pxList = &xList;
         Restart();
     }
-
     // match: 0x013F55D0
-    Asura_List_ReverseIt(Asura_List<T> *pxList)
-    {
+    Asura_List_ReverseIt(Asura_List<T> *pxList) {
 
         ASURA_ASSERT(pxList, "");
         m_pxList = pxList;
@@ -618,22 +612,14 @@ public:
     void DeleteCurrent()
     {
         if (m_pxCurrentNode) {
-            Asura_List_Node<T> *pxNode = m_pxCurrentNode;
+
+            Asura_List_Node<T> *pxToDelete = m_pxCurrentNode;
             Next();
-            m_pxList->RemoveNodeFromList(pxNode);
+
+
+            m_pxList->RemoveNodeFromList(pxToDelete);
         }
     }
-
-
-
-
-
-
-
-
-
-
-
 
     // match: 0x013F56D0
     void Next()
@@ -657,11 +643,10 @@ public:
     }
 
     // match: 0x0140A500
-    bool Done() const { return m_pxCurrentNode == NULL; }
-
-
-
-
+    bool Done() const
+    {
+        return m_pxCurrentNode == NULL;
+    }
 
     // match: 0x013F5750
     void Restart()
