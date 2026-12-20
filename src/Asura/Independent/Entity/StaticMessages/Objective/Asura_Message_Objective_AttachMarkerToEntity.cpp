@@ -2,8 +2,6 @@
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Entity/Asura_Entity.h"
 #include "Entity/Asura_StaticMessage_System.h"
-#include "Core/Asura_Maths.h"
-#include "Core/Asura_PlatformMaths.h"
 #include "Entity/Container/Asura_ContainerState.h"
 #include "Animation/Asura_PlatformHierarchy.h"
 #include "Core/MetaElements/Asura_MetaTag_Query.h"
@@ -15,6 +13,8 @@
 Asura_Message_Objective_AttachMarkerToEntity *Asura_Message_Objective_AttachMarkerToEntity::s_pxData;
 // data: 0x01BA62F0
 Asura_Dialog *Asura_Message_Objective_AttachMarkerToEntity::s_pxEventMarkerDialog;
+
+
 
 
 
@@ -51,7 +51,7 @@ void Asura_Message_Objective_AttachMarkerToEntity::ReadFromChunkStream(Asura_Chu
     unsigned int uVersion;
     xStream >> uVersion;
 
-    if (uVersion <= 0u) {
+    if (uVersion <= CURRENT_VERSION) {
 
         xStream >> m_uEntity;
     }
