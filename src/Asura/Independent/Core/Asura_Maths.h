@@ -1996,8 +1996,8 @@ inline Asura_Euler_3::Asura_Euler_3() { }
 
 
 
-
 namespace Asura_Maths {
+// match: 0x00B6AFE0
 template <typename T>
 inline T ClampToRange(const T &tValue, const T &tMin, const T &tMax)
 {

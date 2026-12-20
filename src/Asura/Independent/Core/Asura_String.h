@@ -2,9 +2,6 @@
 
 class Asura_Vector_3;
 
-// addr: 0x00CDFAF0
-unsigned int Asura_PrintfToBfr(char *, const char *, unsigned int, bool, ...);
-
 class Asura_String {
 public:
     Asura_String(const char *, unsigned int);
@@ -94,7 +91,11 @@ private:
     enum { NULL_STRING_CHUNK = 0x00FFFF00 };
 };
 
+unsigned int Asura_PrintfToBfr(char *szBfr, const char *szFormat, char *xArgs, unsigned int uMaxChars, bool bForceNul);
+unsigned int Asura_PrintfToBfr(char *szBfr, const char *szFormat, unsigned int uMaxChars, bool bForceNul, ...);
+
 class Asura_StringUtil {
 public:
+    static unsigned int GetLength(const char *szString);
     static char *Duplicate(const char *);
 };
