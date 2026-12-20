@@ -9,10 +9,14 @@ public:
         ASURA_PC_NETLINK_PHASE_IDLE = 0,
         ASURA_PC_NETLINK_PHASE_STARTING = 1,
     };
-    static unsigned int GetStaticClassHash();
-    virtual unsigned int GetClassHash() const;
-    Asura_LAN_NetLinkManager();
-    virtual ~Asura_LAN_NetLinkManager();
+    // match: 0x010CA320
+    static unsigned int GetStaticClassHash() { return 0xA842B699u; }
+    // match: 0x010CA460
+    virtual unsigned int GetClassHash() const { return GetStaticClassHash(); }
+    // match: 0x010CA400
+    Asura_LAN_NetLinkManager() {}
+    // match: 0x010CA520
+    virtual ~Asura_LAN_NetLinkManager() {}
 protected:
     virtual void API_UpdateConnecting();
     virtual void API_UpdateDisconnecting();
