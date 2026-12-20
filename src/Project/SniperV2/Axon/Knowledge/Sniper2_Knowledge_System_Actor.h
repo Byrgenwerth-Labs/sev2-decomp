@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/BrainTypes/Axon_Project_Brain.h"
 #include "Knowledge/Sniper2_Knowledge_System.h"
 
 class Asura_Chunk_Stream;
@@ -31,7 +32,8 @@ public:
     Sniper2_ServerEntity_Actor &GetOwnerActor() const;
     virtual void UpdatePositionAndDirection(Asura_Vector_3 &xPosition, Asura_Vector_3 &xDirection); // vtable +0x4C
     virtual void RenderDebugInfo();
-    virtual Sniper2_Knowledge *GetBestKnowledge() const;
+    // match: 0x014BFA10
+    virtual Sniper2_Knowledge *GetBestKnowledge() const { return m_pxBestThreatKnowledge; }
     Sniper2_Knowledge *GetBestHearingKnowledge() const;
     Sniper2_Knowledge *GetKnowledgeOfActor(const unsigned int uActorGuid);
     void UpdateKnowledgeFromSquad(const Sniper2_SquadTarget *pxTarget);
@@ -46,7 +48,8 @@ public:
     bool GetClassificationAndPositions(const unsigned int uGuid, unsigned short &usClassification, Asura_Vector_3 &xPosition, Asura_Vector_3 &xEyePosition, Asura_Vector_3 &xUsToThreatVec, float &fUsToThreatDist) const;
     bool ShouldDiscardOldKnowledge() const;
     void OnPause();
-    Axon_Project_Brain &GetProjectBrain() const;
+    // match: 0x014C0AC0
+    Axon_Project_Brain &GetProjectBrain() const { return static_cast<Axon_Project_Brain &>(GetBrain()); }
 protected:
     virtual Sniper2_Sense_Vision *CreateVisionSense();
     virtual Sniper2_Sense_Hearing *CreateHearingSense();

@@ -15,7 +15,8 @@ class Axon_BehaviourParams;
 class Asura_Any_Expression {
 public:
     struct Context {
-        Context();
+        // match: 0x00D70570
+        Context() : m_uOwnerGuid(999u), m_uEnumerationAccessFlags(0u) {}
         Context(const unsigned int, const Axon_BehaviourParams &);
         // match: 0x01821470
         Context(const unsigned int uOwnerGuid, const Axon_Behaviour &xBehaviour)

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/Asura_Entity.h"
 
 class Asura_Chunk_Stream;
@@ -14,14 +15,21 @@ protected:
     virtual ~Sniper2_ClientEntity_ViewPoint();
 public:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-    Asura_Vector_3 &GetPosition();
-    const Asura_Vector_3 &GetPosition() const;
-    Asura_Matrix_3x3 &GetOrientation();
-    const Asura_Matrix_3x3 &GetOrientation() const;
-    bool CanTrackPasserBy();
+    // match: 0x017947A0
+    Asura_Vector_3 &GetPosition() { return m_xPosition; }
+    // match: 0x01796CB0
+    const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
+    // match: 0x017947E0
+    Asura_Matrix_3x3 &GetOrientation() { return m_xOrientation; }
+    // match: 0x01796CF0
+    const Asura_Matrix_3x3 &GetOrientation() const { return m_xOrientation; }
+    // match: 0x01794820
+    bool CanTrackPasserBy() { return m_bCanTrackPasserBy; }
     static Asura_Entity *CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
-    static Sniper2_ClientEntity_ViewPoint *FindEntity(unsigned int uGuid);
-    static const Asura_Hashed_List<Sniper2_ClientEntity_ViewPoint> *GetList();
+    // match: 0x01794860
+    static Sniper2_ClientEntity_ViewPoint *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid); }
+    // match: 0x017948C0
+    static const Asura_Hashed_List<Sniper2_ClientEntity_ViewPoint> *GetList() { return &s_xList; }
 private:
     /* 0x000C */ Asura_Vector_3 m_xPosition;
     /* 0x0018 */ Asura_Matrix_3x3 m_xOrientation;

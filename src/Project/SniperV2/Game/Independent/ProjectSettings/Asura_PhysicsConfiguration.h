@@ -1,3 +1,5 @@
 #pragma once
 
 #define ASURA_PHYSICS_SPATIALHASHSIZE 131072
+
+const float fASURA_PHYSICS_GRAVITY = 10.0f;

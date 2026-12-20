@@ -132,7 +132,17 @@ public:
     static void EnumerateRenderedTemplates(void (__cdecl *)(void *, unsigned int, float, const Asura_FSFX_Template *), void *, unsigned int);
     static void SetValueInDefaultHandler(const unsigned int, const float, const float);
     static float GetFirstValueFromAllHandlers(const unsigned int);
-    static void SetViewport(const float fX, const float fY, const float fWidth, const float fHeight);
+    // match: 0x00D445B0
+    static void SetViewport(const float fX, const float fY, const float fWidth, const float fHeight)
+    {
+        if (m_fX != fX || m_fY != fY || m_fWidth != fWidth || m_fHeight != fHeight) {
+            m_fHeight = fHeight;
+            m_fWidth = fWidth;
+            m_fY = fY;
+            m_fX = fX;
+            Platform_SetViewport(m_fX, m_fY, m_fWidth, m_fHeight);
+        }
+    }
     static void EnableOverrideMap(unsigned int uHash, bool bDisableAllPreviouslyEnabledMaps);
     static void DisableOverrideMap(unsigned int);
     static bool IsOverrideMapEnabled(unsigned int);

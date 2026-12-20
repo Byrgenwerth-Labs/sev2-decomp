@@ -5,7 +5,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x7591, 224 bytes, vtable 0x01A1F850
+// vtable: 0x01A1F850
 class Axon_BehaviourParams_BTC_LOSCheck : public Axon_BehaviourParams_BTC_Base {
 public:
     enum TestAgainstType {
@@ -19,8 +19,6 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
     /* 0x0044 */ Axon_MetaValue m_xSourcePosition;
     /* 0x0064 */ unsigned int m_uSourceHashID;
     /* 0x0068 */ Axon_MetaValue m_xTargetPosition;
@@ -33,5 +31,14 @@ public:
     /* 0x00D8 */ bool m_bBoundingBoxOnly;
     /* 0x00DC */ unsigned int m_uTestAgainstType;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 3;
+public:
+
+
+
+
+    // match: 0x014B69D0
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x014B6A20
+    static const char *GetTypeNameStatic() { return "LOS Check"; }
 };

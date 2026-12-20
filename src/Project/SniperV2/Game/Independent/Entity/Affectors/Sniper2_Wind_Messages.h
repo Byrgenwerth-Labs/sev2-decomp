@@ -8,13 +8,16 @@ class Sniper2_Message_Wind_ClientCreate {
 public:
     // match: 0x0162CBC0
     void SetVelocity(Asura_Vector_3 xVelocity) { m_xVelocity = xVelocity; }
-    Asura_Vector_3 GetVelocity() const;
+    // match: 0x0162AFA0
+    Asura_Vector_3 GetVelocity() const { return m_xVelocity; }
     // match: 0x0162CC20
     void SetMaxSpeed(float fSpeed) { m_fMaxWindSpeed = fSpeed; }
-    float GetMaxWindSpeed() const;
+    // match: 0x0162B000
+    float GetMaxWindSpeed() const { return m_fMaxWindSpeed; }
     // match: 0x0162CC70
     void SetBlueprintHashID(const unsigned int uHashID) { m_uBlueprintHashID = uHashID; }
-    unsigned int GetBlueprintHashID() const;
+    // match: 0x0162B040
+    unsigned int GetBlueprintHashID() const { return m_uBlueprintHashID; }
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
     // match: 0x0162D930
@@ -30,7 +33,8 @@ class Sniper2_Message_Wind_ClientUpdate {
 public:
     // match: 0x0162CD80
     void SetVelocity(Asura_Vector_3 xVelocity) { m_xVelocity = xVelocity; }
-    Asura_Vector_3 GetVelocity() const;
+    // match: 0x0162B080
+    Asura_Vector_3 GetVelocity() const { return m_xVelocity; }
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
     // match: 0x0162DD60

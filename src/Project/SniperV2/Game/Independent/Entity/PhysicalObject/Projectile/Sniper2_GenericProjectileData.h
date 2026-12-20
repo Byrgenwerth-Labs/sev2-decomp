@@ -16,15 +16,21 @@ public:
     Sniper2_GenericProjectileData();
     ~Sniper2_GenericProjectileData();
     void InitialiseFromBlueprint(const unsigned int uBlueprintHash, const unsigned int uTypeBP, const unsigned int uMyBP);
-    unsigned int GetSkin() const;
-    unsigned int GetContainerTrailHash() const;
-    unsigned int GetTrailPFX() const;
+    // match: 0x015BEA00
+    unsigned int GetSkin() const { return m_uSkinHash; }
+    // match: 0x015BFD40
+    unsigned int GetContainerTrailHash() const { return m_uContainerTrailHash; }
+    // match: 0x015BF3A0
+    unsigned int GetTrailPFX() const { return m_uPFXTrail; }
     unsigned int GetExplosionFX() const;
     unsigned int GetPreviewArcPFX() const;
-    unsigned int GetTrailMarkerPoint() const;
+    // match: 0x015BF3E0
+    unsigned int GetTrailMarkerPoint() const { return m_uMarkerPointTrail; }
     unsigned int GetLinkMarkerPoint() const;
-    unsigned int GetRestAnim() const;
-    unsigned int GetSoundEventHash() const;
+    // match: 0x015BEA40
+    unsigned int GetRestAnim() const { return m_uRestAnim; }
+    // match: 0x015BF5E0
+    unsigned int GetSoundEventHash() const { return m_uSoundEventHash; }
     unsigned int GetProjectileHash() const;
     unsigned int GetCameraShakeHash() const;
     unsigned int GetVibrationHash() const;

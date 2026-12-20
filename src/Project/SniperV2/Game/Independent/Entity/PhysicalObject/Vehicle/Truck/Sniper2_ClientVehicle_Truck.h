@@ -1,7 +1,9 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/PhysicalObject/Moves/Sniper2_Moves.h"
 #include "Entity/PhysicalObject/Vehicle/Sniper2_ClientEntity_Vehicle.h"
+#include "Knowledge/Sniper2_Knowledge.h"
 
 class Asura_AnimationAttachment_Animation;
 class Asura_Entity;
@@ -57,11 +59,14 @@ public:
     void SetVelocity(Asura_Vector_3 &);
     const Asura_Vector_3 &GetVelocityVector() const;
     void SetMovementAngle(float);
-    virtual float GetMovementAngle() const;
+    // match: 0x015EB190
+    virtual float GetMovementAngle() const { return m_fMovementAngle; }
     void StopTruckSounds();
     virtual unsigned int GetPassengerFlinchBPHash(Sniper2_ClientEntity_Actor &xActor);
-    virtual bool GetCanGenerateShake() const;
-    virtual float GetCurrentAIVisionTimer(unsigned int uPlayer) const;
+    // match: 0x015EB1D0
+    virtual bool GetCanGenerateShake() const { return true; }
+    // match: 0x015EB210
+    virtual float GetCurrentAIVisionTimer(unsigned int uPlayer) const { return fSNIPER2_KNOWLEDGE_INVALID_TIMER; }
 protected:
     void CreateSounds();
     void UpdateTruckSounds();
