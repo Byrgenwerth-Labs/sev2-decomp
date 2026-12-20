@@ -30,28 +30,7 @@ class Sniper2_EntityDamage_RequestVictim : public Sniper2_EntityDamage_Request {
 public:
     Sniper2_EntityDamage_RequestVictim();
     Sniper2_EntityDamage_RequestVictim(const Sniper2_EntityDamage_RequestVictim &);
-    // match: 0x01607E80
-    Sniper2_EntityDamage_RequestVictim &operator=(const Sniper2_EntityDamage_RequestVictim &xOther)
-    {
-        m_uEntityToDamage = xOther.m_uEntityToDamage;
-        m_xPointOfImpact = xOther.m_xPointOfImpact;
-        m_xDirection = xOther.m_xDirection;
-        m_xNormal = xOther.m_xNormal;
-        m_fImpulseStrength = xOther.m_fImpulseStrength;
-        m_uSurfaceHash = xOther.m_uSurfaceHash;
-        m_uCollisionType = xOther.m_uCollisionType;
-        m_iBoneID = xOther.m_iBoneID;
-        m_iPFXBoneIDOverride = xOther.m_iPFXBoneIDOverride;
-        m_iAttachmentID = xOther.m_iAttachmentID;
-        m_bSilent = xOther.m_bSilent;
-        m_bDoNotFlinch = xOther.m_bDoNotFlinch;
-        m_bBulletCamDeath = xOther.m_bBulletCamDeath;
-        m_bScoped = xOther.m_bScoped;
-        m_bHeadshot = xOther.m_bHeadshot;
-        m_bGutshot = xOther.m_bGutshot;
-        Sniper2_EntityDamage_Request::operator=(xOther);
-        return *this;
-    }
+    Sniper2_EntityDamage_RequestVictim &operator=(const Sniper2_EntityDamage_RequestVictim &xOther);
     bool Apply();
     unsigned int GetEntityToDamage() const;
     void GetPointOfImpact(Asura_Vector_3 &xPointOfImpact) const;
@@ -338,4 +317,27 @@ private:
 inline Sniper2_EntityDamage_Request::Sniper2_EntityDamage_Request(const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const float fInitialDamage, const unsigned int uFromGuid, const unsigned int uFromMarkerPointHash, const float fTimeStamp, const unsigned int uParentGuid, unsigned int uDamageTicket)
     : Sniper2_EntityDamage(uTypeHash, uWeaponBPHash, fInitialDamage, uFromGuid, fTimeStamp, uParentGuid, uDamageTicket), m_uFromMarkerPointHash(uFromMarkerPointHash)
 {
+}
+
+// match: 0x01607E80
+inline Sniper2_EntityDamage_RequestVictim &Sniper2_EntityDamage_RequestVictim::operator=(const Sniper2_EntityDamage_RequestVictim &xOther)
+{
+    m_uEntityToDamage = xOther.m_uEntityToDamage;
+    m_xPointOfImpact = xOther.m_xPointOfImpact;
+    m_xDirection = xOther.m_xDirection;
+    m_xNormal = xOther.m_xNormal;
+    m_fImpulseStrength = xOther.m_fImpulseStrength;
+    m_uSurfaceHash = xOther.m_uSurfaceHash;
+    m_uCollisionType = xOther.m_uCollisionType;
+    m_iBoneID = xOther.m_iBoneID;
+    m_iPFXBoneIDOverride = xOther.m_iPFXBoneIDOverride;
+    m_iAttachmentID = xOther.m_iAttachmentID;
+    m_bSilent = xOther.m_bSilent;
+    m_bDoNotFlinch = xOther.m_bDoNotFlinch;
+    m_bBulletCamDeath = xOther.m_bBulletCamDeath;
+    m_bScoped = xOther.m_bScoped;
+    m_bHeadshot = xOther.m_bHeadshot;
+    m_bGutshot = xOther.m_bGutshot;
+    Sniper2_EntityDamage_Request::operator=(xOther);
+    return *this;
 }
