@@ -140,8 +140,16 @@ public:
     public:
         SkippedServerData();
         ~SkippedServerData();
-        void SetReadEvents(bool bSet);
-        void TakeOwnershipOfEvents(int &iNumberOfEvents, Asura_EventAndMessage *&pxEvents);
+        // match: 0x00E74AD0
+        void SetReadEvents(bool bSet) { m_bReadEvents = bSet; }
+        // match: 0x00E74B20
+        void TakeOwnershipOfEvents(int &iNumberOfEvents, Asura_EventAndMessage *&pxEvents)
+        {
+            iNumberOfEvents = m_iNumberOfEvents;
+            m_iNumberOfEvents = 0;
+            pxEvents = m_pxEvents;
+            m_pxEvents = NULL;
+        }
         /* 0x0000 */ unsigned int m_uBlueprintHashID;
         /* 0x0004 */ unsigned int m_uBlueprintTypeHashID;
         /* 0x0008 */ Asura_Entity::Status m_xStatus;

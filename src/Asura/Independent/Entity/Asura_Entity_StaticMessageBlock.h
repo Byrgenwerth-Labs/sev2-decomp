@@ -26,3 +26,9 @@ public:
 private:
     unsigned short m_usBlockIndex;
 };
+
+// pdbx: 0x14DCE, 4 bytes
+struct Asura_EventAndMessage {
+    /* 0x0000 */ unsigned short m_usEventID;
+    /* 0x0002 */ Asura_Entity_StaticMessageBlock m_xMessageBlock;
+};
