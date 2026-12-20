@@ -30,10 +30,6 @@ public:
     /* 0x00D4 */ unsigned int m_uFlagsToTestFor;
     /* 0x00D8 */ bool m_bBoundingBoxOnly;
     /* 0x00DC */ unsigned int m_uTestAgainstType;
-    // match: 0x014B69D0
-    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
-    // match: 0x014B6A20
-    static const char *GetTypeNameStatic() { return "LOS Check"; }
 private:
     static const unsigned int uCURRENT_CHUNK_VERSION = 3;
 public:
