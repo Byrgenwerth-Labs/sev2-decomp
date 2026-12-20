@@ -33,13 +33,13 @@
 
 
 // match: 0x01815800
-Axon_Behaviour_BTA_Dbg_OutputToActor::Axon_Behaviour_BTA_Dbg_OutputToActor(Axon_Brain &xBrain) : Axon_Behaviour_BTA_Base(119u, xBrain), m_fTimeLeft(0.0f)
+Axon_Behaviour_BTA_Dbg_OutputToActor::Axon_Behaviour_BTA_Dbg_OutputToActor(Axon_Brain &xBrain) : PARENT(AXON_BEHAVIOUR_TYPE_BTA_DBG_OUTPUT_TO_ACTOR, xBrain), m_fTimeLeft(0.0f)
 {
 }
 // match: 0x01815980
 bool Axon_Behaviour_BTA_Dbg_OutputToActor::IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const
 {
-    return (uBehaviourType == 119u) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
+    return (uBehaviourType == AXON_BEHAVIOUR_TYPE_BTA_DBG_OUTPUT_TO_ACTOR) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
 // match: 0x01815A00
 void Axon_Behaviour_BTA_Dbg_OutputToActor::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
@@ -55,41 +55,40 @@ void Axon_Behaviour_BTA_Dbg_OutputToActor::ReadFromChunkStream(Asura_Chunk_Strea
 
     PARENT::ReadFromChunkStream(xStream);
 
-    if (uVersion == 1u)
+    if (uVersion == 1)
     {
         xStream >> m_fTimeLeft;
     }
 }
 // match: 0x01815B50
-// Axon_Behaviour_BTA_Dbg_OutputToActor::WriteToChunkStream
 void Axon_Behaviour_BTA_Dbg_OutputToActor::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << uCURRENT_CHUNK_VERSION;
+
     PARENT::WriteToChunkStream(xStream);
+
     xStream << m_fTimeLeft;
 }
-
 // match: 0x01815BD0
-// Axon_Behaviour_BTA_Dbg_OutputToActor::PostLoadInitialise
 void Axon_Behaviour_BTA_Dbg_OutputToActor::PostLoadInitialise()
 {
     PARENT::PostLoadInitialise();
 
+
     if (m_fTimeLeft > 0.0f)
     {
         const Axon_BehaviourParams &xParams = GetParams();
-        if (xParams.IsBaseOrDerivativeOf(119u))
+        if (xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTA_DBG_OUTPUT_TO_ACTOR))
         {
+
             const Axon_BehaviourParams_BTA_Dbg_OutputToActor &xOTAParams = static_cast<const Axon_BehaviourParams_BTA_Dbg_OutputToActor &>(xParams);
+
             GetBrain().AddHeadDebugText(xOTAParams.m_xString, m_fTimeLeft, xOTAParams.m_fRange, 0xFFFFFFFFu, 0u);
         }
     }
+
 }
-
-
-
 // match: 0x01815CC0
-// Axon_Behaviour_BTA_Dbg_OutputToActor::Activate
 bool Axon_Behaviour_BTA_Dbg_OutputToActor::Activate()
 {
     if (!PARENT::Activate())
@@ -97,38 +96,38 @@ bool Axon_Behaviour_BTA_Dbg_OutputToActor::Activate()
         return false;
     }
 
+
     const Axon_BehaviourParams &xParams = GetParams();
-    if (!xParams.IsBaseOrDerivativeOf(119u))
+    if (!xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTA_DBG_OUTPUT_TO_ACTOR))
     {
         return false;
     }
 
+
     const Axon_BehaviourParams_BTA_Dbg_OutputToActor &xOTAParams = static_cast<const Axon_BehaviourParams_BTA_Dbg_OutputToActor &>(xParams);
+
     m_fTimeLeft = xOTAParams.m_fDuration;
+
     GetBrain().AddHeadDebugText(xOTAParams.m_xString, xOTAParams.m_fDuration, xOTAParams.m_fRange, 0xFFFFFFFFu, 0u);
+
+
+
     SetFinished(Asura_Maths::Abs(m_fTimeLeft) < 0.1f);
+
     return true;
 }
 
-
-
-
-
-
-
-
 // match: 0x01815E70
-// Axon_Behaviour_BTA_Dbg_OutputToActor::RenderDebugInfo
 void Axon_Behaviour_BTA_Dbg_OutputToActor::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 {
     PARENT::RenderDebugInfo(xTextPos);
-    Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 4098u, "A: %s", GetParams().GetName());
+
+
+    Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002u, "A: %s", GetParams().GetName());
     xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }
 
-
 // match: 0x01815F60
-// Axon_Behaviour_BTA_Dbg_OutputToActor::PerFrameUpdate
 void Axon_Behaviour_BTA_Dbg_OutputToActor::PerFrameUpdate(const float fTimeslice)
 {
     PARENT::PerFrameUpdate(fTimeslice);
