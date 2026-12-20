@@ -61,7 +61,7 @@ public:
     void SetDifficultyBPHash(unsigned int);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-    bool TutorialsEnabled() const { return m_xGeneralGameSettings.TutorialsEnabled(); }
+    bool TutorialsEnabled() const;
     void SetTutorialsEnabled(bool bEnabled) { m_xGeneralGameSettings.SetTutorialsEnabled(bEnabled); }
     bool HasTutorialBeenDisplayed(SNIPER2_HUD_PROMPT_ID eID) const { return m_xGeneralGameSettings.HasTutorialBeenDisplayed(eID); }
     void SetTutorialDisplayed(SNIPER2_HUD_PROMPT_ID eID, bool bDisplayed) { m_xGeneralGameSettings.SetTutorialDisplayed(eID, bDisplayed); }
