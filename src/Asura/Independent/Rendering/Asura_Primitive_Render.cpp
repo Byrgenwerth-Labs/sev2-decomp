@@ -251,9 +251,9 @@ void ResetCommandList()
 // match: 0x0115D220
 void Reset()
 {
-    ResetCommandList(); }
+    ResetCommandList();
+}
 // match: 0x0115D270
-// stop: switch table matches but the relocation CRC differs (0xAEC470CF vs 0x1278929E)
 void RenderCommandList(unsigned char *const pucListEnd, const bool bDrawIgnoreZBuffer)
 {
     while (s_pucListNext < pucListEnd) {
@@ -281,143 +281,143 @@ void RenderCommandList(unsigned char *const pucListEnd, const bool bDrawIgnoreZB
         switch (eCommand) {
 
 
-        case ASURA_DO_SPHERE:
+        case ASURA_DO_SPHERE: {
             bOK = RenderSphere(bWorldSpace, bIgnoreZBuffer);
-            break;
-
-
-        case ASURA_DO_LINE:
-            bOK = RenderFlatLine(bWorldSpace, bIgnoreZBuffer);
-            break;
-
-
-        case ASURA_DO_ARROW:
-            bOK = RenderArrow(bWorldSpace, bIgnoreZBuffer);
-            break;
-
-
-        case ASURA_DO_CROSS:
-            bOK = RenderCross(bWorldSpace, bIgnoreZBuffer);
-            break;
-
-
-        case ASURA_DO_OBB:
-            bOK = RenderOBB(bWorldSpace, bIgnoreZBuffer);
-            break;
-
-
-        case ASURA_DO_AXIS:
-            bOK = RenderAxis(bWorldSpace, bIgnoreZBuffer);
-            break;
-
-
-        case ASURA_DO_BOUNDING_BOX:
-            bOK = RenderBoundingBox(bWorldSpace, bIgnoreZBuffer);
-            break;
-
-
-        case ASURA_DO_ELLIPSOID:
-            bOK = RenderEllipsoid(bWorldSpace, bIgnoreZBuffer);
-            break;
-
-
-        case ASURA_DO_FRUSTUM:
-            bOK = RenderFrustum(bWorldSpace, bIgnoreZBuffer);
-            break;
-
-
-        case ASURA_DO_CYLINDER:
-            bOK = RenderCylinder(bWorldSpace, bIgnoreZBuffer);
-            break;
-
-
-        case ASURA_DO_CAPSULE:
-            bOK = RenderCapsule(bWorldSpace, bIgnoreZBuffer);
-            break;
-
-
-        case ASURA_DO_CONSOLE_STRING:
-            bOK = RenderConsoleString(uNumBytes);
-            break;
-
-
-        case ASURA_DO_DEBUG_STRING:
-            bOK = RenderDebugString(bWorldSpace, bIgnoreZBuffer, uNumBytes);
-            break;
-
-
-        case ASURA_DO_FONT_STRING:
-            bOK = RenderFontString(bWorldSpace, bIgnoreZBuffer, uNumBytes);
-            break;
-
-
-        case ASURA_DO_RECTANGLE:
-            bOK = RenderRectangle(bWorldSpace, bIgnoreZBuffer);
-            break;
-
-
-        case ASURA_DO_QUAD:
-            bOK = RenderQuad(bWorldSpace, bIgnoreZBuffer);
-            break;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        default:
-            ASURA_ASSERTF(false, "RenderCommandList unknown eCommand %d\n", eCommand);
             break;
         }
 
+        case ASURA_DO_LINE: {
+            bOK = RenderFlatLine(bWorldSpace, bIgnoreZBuffer);
+            break;
+        }
+
+        case ASURA_DO_ARROW: {
+            bOK = RenderArrow(bWorldSpace, bIgnoreZBuffer);
+            break;
+        }
+
+        case ASURA_DO_CROSS: {
+            bOK = RenderCross(bWorldSpace, bIgnoreZBuffer);
+            break;
+        }
+
+        case ASURA_DO_OBB: {
+            bOK = RenderOBB(bWorldSpace, bIgnoreZBuffer);
+            break;
+        }
+
+        case ASURA_DO_AXIS: {
+            bOK = RenderAxis(bWorldSpace, bIgnoreZBuffer);
+            break;
+        }
+
+        case ASURA_DO_BOUNDING_BOX: {
+            bOK = RenderBoundingBox(bWorldSpace, bIgnoreZBuffer);
+            break;
+        }
+
+        case ASURA_DO_ELLIPSOID: {
+            bOK = RenderEllipsoid(bWorldSpace, bIgnoreZBuffer);
+            break;
+        }
+
+        case ASURA_DO_FRUSTUM: {
+            bOK = RenderFrustum(bWorldSpace, bIgnoreZBuffer);
+            break;
+        }
+
+        case ASURA_DO_CYLINDER: {
+            bOK = RenderCylinder(bWorldSpace, bIgnoreZBuffer);
+            break;
+        }
+
+        case ASURA_DO_CAPSULE: {
+            bOK = RenderCapsule(bWorldSpace, bIgnoreZBuffer);
+            break;
+        }
+
+        case ASURA_DO_CONSOLE_STRING: {
+            bOK = RenderConsoleString(uNumBytes);
+            break;
+        }
+
+        case ASURA_DO_DEBUG_STRING: {
+            bOK = RenderDebugString(bWorldSpace, bIgnoreZBuffer, uNumBytes);
+            break;
+        }
+
+        case ASURA_DO_FONT_STRING: {
+            bOK = RenderFontString(bWorldSpace, bIgnoreZBuffer, uNumBytes);
+            break;
+        }
+
+        case ASURA_DO_RECTANGLE: {
+            bOK = RenderRectangle(bWorldSpace, bIgnoreZBuffer);
+            break;
+        }
+
+        case ASURA_DO_QUAD: {
+            bOK = RenderQuad(bWorldSpace, bIgnoreZBuffer);
+            break;
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        default: {
+            ASURA_ASSERTF(false, "RenderCommandList unknown eCommand %d\n", eCommand);
+            break;
+        }
+        }
         if (!bOK) {
 
 
@@ -523,115 +523,115 @@ void Render()
 
 
 
+// match: 0x0115DCD0
+bool RenderSphere(const bool bWorldSpace, const bool bIgnoreZBuffer)
+{
+    Asura_Vector_3 xCentre;
+    if (!ReadVector(xCentre, false)) {
 
+        ASURA_ASSERT(false, "RenderSphere failed to read centre vector");
+        return false;
+    }
+    float fRadius;
+    if (!ReadFloat(fRadius, false)) {
 
+        ASURA_ASSERT(false, "RenderSphere failed to read radius value");
+        return false;
+    }
+    unsigned int uARGB;
+    if (!ReadARGB(uARGB, false)) {
 
+        ASURA_ASSERT(false, "RenderSphere failed to read ARGB value");
+        return false;
+    }
+    unsigned int uNumSegments;
+    if (!ReadUint(uNumSegments, false)) {
 
+        ASURA_ASSERT(false, "RenderSphere failed to read num segments value");
+        return false;
+    }
+    unsigned int uNumSlices;
+    if (!ReadUint(uNumSlices, false)) {
 
+        ASURA_ASSERT(false, "RenderSphere failed to read num slices value");
+        return false;
+    }
+    if (!uNumSegments || (!uNumSlices && bWorldSpace)) {
 
+        return true;
+    }
 
+    if (!bWorldSpace) {
 
+        Asura_Vector_2 xLastVertex;
+        for (unsigned int uSegment = 0; uSegment <= uNumSegments; ++uSegment) {
 
+            const float xAngle = uSegment * Asura_Maths::Deg360 / uNumSegments;
 
+            const float fY = Asura_Maths::Cosine(xAngle) * fRadius + xCentre.y;
+            const float fX = Asura_Maths::Sine(xAngle) * fRadius + xCentre.x;
 
+            Asura_Vector_2 xThisVertex(fX, fY);
 
+            if (uSegment > 0) {
 
+                Asura_Render::Render2DLine(xLastVertex, xThisVertex, uARGB);
+            }
+            xLastVertex = xThisVertex;
+        }
 
+    } else {
 
 
 
+        for (unsigned int uSlice = 1; uSlice < uNumSlices; ++uSlice) {
 
+            const float xSliceAngle = uSlice * Asura_Maths::Deg180 / uNumSlices;
+            const float fSliceRadius = Asura_Maths::Sine(xSliceAngle) * fRadius;
+            const float fY = Asura_Maths::Cosine(xSliceAngle) * fRadius + xCentre.y;
 
+            Asura_Vector_3 xLastVertex;
+            for (unsigned int uSegment = 0; uSegment <= uNumSegments; ++uSegment) {
 
+                const float xAngle = uSegment * Asura_Maths::Deg360 / uNumSegments;
+                const float fX = Asura_Maths::Sine(xAngle) * fSliceRadius + xCentre.x;
+                const float fZ = Asura_Maths::Cosine(xAngle) * fSliceRadius + xCentre.z;
+                Asura_Vector_3 xThisVertex(fX, fY, fZ);
 
+                if (uSegment > 0) {
 
+                    Asura_Render::RenderLine(xLastVertex, xThisVertex, uARGB);
+                }
+                xLastVertex = xThisVertex;
+            }
+        }
 
 
+        for (unsigned int uSegment = 0; uSegment < uNumSegments; ++uSegment) {
 
+            Asura_Vector_3 xLastVertex;
+            for (unsigned int uSlice = 0; uSlice <= uNumSlices; ++uSlice) {
 
+                const float xSliceAngle = uSlice * Asura_Maths::Deg180 / uNumSlices;
+                const float fSliceRadius = Asura_Maths::Sine(xSliceAngle) * fRadius;
+                const float xAngle = uSegment * Asura_Maths::Deg360 / uNumSegments;
 
+                const float fX = Asura_Maths::Sine(xAngle) * fSliceRadius + xCentre.x;
+                const float fY = Asura_Maths::Cosine(xSliceAngle) * fRadius + xCentre.y;
+                const float fZ = Asura_Maths::Cosine(xAngle) * fSliceRadius + xCentre.z;
+                Asura_Vector_3 xThisVertex(fX, fY, fZ);
 
+                if (uSlice > 0) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                    Asura_Render::RenderLine(xLastVertex, xThisVertex, uARGB);
+                }
+                xLastVertex = xThisVertex;
+            }
+        }
+    }
+
+    return true;
+}
 // match: 0x0115E790
 bool RenderFlatLine(const bool bWorldSpace, const bool bIgnoreZBuffer)
 {
@@ -664,19 +664,106 @@ bool RenderFlatLine(const bool bWorldSpace, const bool bIgnoreZBuffer)
 
     return true;
 }
+// match: 0x0115EA50
+bool RenderArrow(const bool bWorldSpace, const bool bIgnoreZBuffer)
+{
+    Asura_Vector_3 xStart;
+    if (!ReadVector(xStart, false)) {
+
+        ASURA_ASSERT(false, "RenderArrow failed to read start vector");
+        return false;
+    }
+    Asura_Vector_3 xEnd;
+    if (!ReadVector(xEnd, false)) {
+
+        ASURA_ASSERT(false, "RenderArrow failed to read end vector");
+        return false;
+    }
+    unsigned int uARGB;
+    if (!ReadARGB(uARGB, false)) {
 
+        ASURA_ASSERT(false, "RenderArrow failed to read ARGB value");
+        return false;
+    }
+    float fHeadProportion;
+    if (!ReadFloat(fHeadProportion, false)) {
 
+        ASURA_ASSERT(false, "RenderArrow failed to read head proportion value");
+        return false;
+    }
+    float fCrossSize;
+    if (!ReadFloat(fCrossSize, false)) {
 
+        ASURA_ASSERT(false, "RenderArrow failed to read cross size value");
+        return false;
+    }
 
+    Asura_Vector_3 xDirection = xEnd - xStart;
+    const float fLength = xDirection.Normalise();
 
+    Asura_Vector_3 xHeadStart;
+    Asura_Vector_3 xXAxis;
+    Asura_Vector_3 xYAxis;
 
 
+    xHeadStart.Lerp(xEnd, xStart, fHeadProportion);
 
+    if (Asura_Maths::Abs(xDirection.GetY()) > 0.707f) {
 
+        xXAxis = xDirection ^ Asura_Vector_3(0.0f, 0.0f, 1.0f);
+        xYAxis = xXAxis ^ xDirection;
 
+    } else {
 
+        xXAxis = xDirection ^ Asura_Vector_3(0.0f, 1.0f, 0.0f);
+        xYAxis = xXAxis ^ xDirection;
+    }
 
 
+    if (fCrossSize > 0.0f) {
+        if (bWorldSpace) {
+            Asura_Render::RenderLine(xStart - xDirection * fCrossSize, xEnd, uARGB);
+            Asura_Vector_3 xXHalfCross = xXAxis * fCrossSize;
+            Asura_Render::RenderLine(xStart - xXHalfCross, xStart + xXHalfCross, uARGB);
+            Asura_Vector_3 xYHalfCross = xYAxis * fCrossSize;
+            Asura_Render::RenderLine(xStart - xYHalfCross, xStart + xYHalfCross, uARGB);
+        } else {
+            Asura_Vector_2 x2DStart(xStart.x, xStart.y);
+            Asura_Vector_2 x2DDir(xDirection.x, xDirection.y);
+            Asura_Vector_2 x2DEnd(xEnd.x, xEnd.y);
+            Asura_Render::Render2DLine(x2DStart - x2DDir * fCrossSize, x2DEnd, uARGB);
+            Asura_Vector_2 xXHalfCross = Asura_Vector_2(xXAxis.x, xXAxis.y) * fCrossSize;
+            Asura_Render::Render2DLine(x2DStart - xXHalfCross, x2DStart + xXHalfCross, uARGB);
+            // NOTE: the original takes the second component from xXAxis.
+            Asura_Vector_2 xYHalfCross = Asura_Vector_2(xYAxis.x, xXAxis.y) * fCrossSize;
+            Asura_Render::Render2DLine(x2DStart - xYHalfCross, x2DStart + xYHalfCross, uARGB);
+        }
+    } else {
+        if (bWorldSpace) {
+            Asura_Render::RenderLine(xStart, xEnd, uARGB);
+        } else {
+            Asura_Render::Render2DLine(Asura_Vector_2(xStart.x, xStart.y), Asura_Vector_2(xEnd.x, xEnd.y), uARGB);
+        }
+    }
+    if (bWorldSpace) {
+        const float fHeadSize = fLength * fHeadProportion;
+        Asura_Vector_3 xXHalfHead = xXAxis * fHeadSize;
+        Asura_Vector_3 xYHalfHead = xYAxis * fHeadSize;
+        Asura_Render::RenderLine(xHeadStart + xXHalfHead, xEnd, uARGB);
+        Asura_Render::RenderLine(xHeadStart - xXHalfHead, xEnd, uARGB);
+        Asura_Render::RenderLine(xHeadStart + xYHalfHead, xEnd, uARGB);
+        Asura_Render::RenderLine(xHeadStart - xYHalfHead, xEnd, uARGB);
+    } else {
+        const float fHeadSize = fLength * fHeadProportion;
+        Asura_Vector_2 xXHalfHead = Asura_Vector_2(xXAxis.x, xXAxis.y) * fHeadSize;
+        Asura_Vector_2 xYHalfHead = Asura_Vector_2(xYAxis.x, xYAxis.y) * fHeadSize;
+        Asura_Vector_2 x2DHeadStart(xHeadStart.x, xHeadStart.y);
+        Asura_Vector_2 x2DEnd(xEnd.x, xEnd.y);
+        Asura_Render::Render2DLine(x2DHeadStart + xXHalfHead, x2DEnd, uARGB);
+        Asura_Render::Render2DLine(x2DHeadStart - xXHalfHead, x2DEnd, uARGB);
+        Asura_Render::Render2DLine(x2DHeadStart + xYHalfHead, x2DEnd, uARGB);
+        Asura_Render::Render2DLine(x2DHeadStart - xYHalfHead, x2DEnd, uARGB);
+    }
 
 
 
@@ -698,95 +785,8 @@ bool RenderFlatLine(const bool bWorldSpace, const bool bIgnoreZBuffer)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return true;
+}
 // match: 0x0115F8A0
 bool RenderCross(const bool bWorldSpace, const bool bIgnoreZBuffer)
 {
@@ -990,112 +990,112 @@ bool RenderBoundingBox(const bool bWorldSpace, const bool bIgnoreZBuffer)
 
     return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x01160FB0
+bool RenderEllipsoid(const bool bWorldSpace, const bool bIgnoreZBuffer)
+{
+    Asura_Vector_3 xCentre;
+    if (!ReadVector(xCentre, false)) {
+
+        ASURA_ASSERT(false, "RenderEllipsoid failed to read centre vector");
+        return false;
+    }
+    Asura_Quat xQuat;
+    if (!ReadQuat(xQuat, false)) {
+
+        ASURA_ASSERT(false, "RenderEllipsoid failed to read orient quaternion");
+        return false;
+    }
+    Asura_Vector_3 xRadii;
+    if (!ReadVector(xRadii, false)) {
+
+        ASURA_ASSERT(false, "RenderEllipsoid failed to read radii vector");
+        return false;
+    }
+    unsigned int uARGB;
+    if (!ReadARGB(uARGB, false)) {
+
+        ASURA_ASSERT(false, "RenderEllipsoid failed to read ARGB value");
+        return false;
+    }
+    unsigned int uNumSegments;
+    if (!ReadUint(uNumSegments, false)) {
+
+        ASURA_ASSERT(false, "RenderEllipsoid failed to read num segments value");
+        return false;
+    }
+    unsigned int uNumSlices;
+    if (!ReadUint(uNumSlices, false)) {
+
+        ASURA_ASSERT(false, "RenderEllipsoid failed to read num slices value");
+        return false;
+    }
+    if (!uNumSegments || (!uNumSlices && bWorldSpace)) {
+
+        return true;
+    }
+
+    // RULE-EXCEPTION: R17, lines 1037 and 1041 branch around an unconditional jump to the final return.
+    if (!bWorldSpace) {
+
+
+    } else {
+
+
+
+        for (unsigned int uSlice = 1; uSlice < uNumSlices; ++uSlice) {
+
+            const float xSliceAngle = uSlice * Asura_Maths::Deg180 / uNumSlices;
+            const float fY = xRadii.GetY() * Asura_Maths::Cosine(xSliceAngle);
+
+            Asura_Vector_3 xLastVertex;
+            for (unsigned int uSegment = 0; uSegment <= uNumSegments; ++uSegment) {
+
+                const float xAngle = uSegment * Asura_Maths::Deg360 / uNumSegments;
+                const float fSliceRadiusX = xRadii.GetX() * Asura_Maths::Sine(xSliceAngle);
+                const float fSliceRadiusZ = xRadii.GetZ() * Asura_Maths::Sine(xSliceAngle);
+                const float fX = Asura_Maths::Sine(xAngle) * fSliceRadiusX;
+                const float fZ = Asura_Maths::Cosine(xAngle) * fSliceRadiusZ;
+                Asura_Vector_3 xThisVertex(fX, fY, fZ);
+                xThisVertex = xQuat.RotateVector(xThisVertex);
+                xThisVertex += xCentre;
+
+                if (uSegment > 0) {
+
+                    Asura_Render::RenderLine(xLastVertex, xThisVertex, uARGB);
+                }
+                xLastVertex = xThisVertex;
+            }
+        }
+
+
+        for (unsigned int uSegment = 0; uSegment < uNumSegments; ++uSegment) {
+
+            Asura_Vector_3 xLastVertex;
+            for (unsigned int uSlice = 0; uSlice <= uNumSlices; ++uSlice) {
+
+                const float xSliceAngle = uSlice * Asura_Maths::Deg180 / uNumSlices;
+                const float fSliceRadiusX = xRadii.GetX() * Asura_Maths::Sine(xSliceAngle);
+                const float fSliceRadiusZ = xRadii.GetZ() * Asura_Maths::Sine(xSliceAngle);
+                const float xAngle = uSegment * Asura_Maths::Deg360 / uNumSegments;
+
+                const float fX = Asura_Maths::Sine(xAngle) * fSliceRadiusX;
+                const float fY = xRadii.GetY() * Asura_Maths::Cosine(xSliceAngle);
+                const float fZ = Asura_Maths::Cosine(xAngle) * fSliceRadiusZ;
+                Asura_Vector_3 xThisVertex(fX, fY, fZ);
+                xThisVertex = xQuat.RotateVector(xThisVertex);
+                xThisVertex += xCentre;
+
+                if (uSlice > 0) {
+
+                    Asura_Render::RenderLine(xLastVertex, xThisVertex, uARGB);
+                }
+                xLastVertex = xThisVertex;
+            }
+        }
+    }
+
+    return true;
+}
 // match: 0x01161A00
 bool RenderFrustum(const bool bWorldSpace, const bool bIgnoreZBuffer)
 {
@@ -1168,47 +1168,164 @@ bool RenderFrustum(const bool bWorldSpace, const bool bIgnoreZBuffer)
 
     return true;
 }
+// match: 0x01162160
+bool RenderCylinder(const bool bWorldSpace, const bool bIgnoreZBuffer)
+{
+    Asura_Vector_3 xPosition;
+    if (!ReadVector(xPosition, false)) {
+
+        ASURA_ASSERT(false, "RenderCylinder failed to read position vector");
+        return false;
+    }
+    Asura_Quat xQuat;
+    if (!ReadQuat(xQuat, false)) {
+
+        ASURA_ASSERT(false, "RenderCylinder failed to read orient quaternion");
+        return false;
+    }
+    float fHeight;
+    if (!ReadFloat(fHeight, false)) {
+
+        ASURA_ASSERT(false, "RenderCylinder failed to read height float");
+        return false;
+    }
+    float fRadius;
+    if (!ReadFloat(fRadius, false)) {
 
+        ASURA_ASSERT(false, "RenderCylinder failed to read radius float");
+        return false;
+    }
+    unsigned int uNumSegments = 16;
+    if (!ReadUint(uNumSegments, false)) {
 
+        ASURA_ASSERT(false, "RenderCylinder failed to read num segments u_int");
+        return false;
+    }
+    unsigned int uARGB;
+    if (!ReadARGB(uARGB, false)) {
 
+        ASURA_ASSERT(false, "RenderCylinder failed to read ARGB value");
+        return false;
+    }
 
+    Asura_AVector3 xOldBottomVertex(0.0f, 0.0f, fRadius);
+    Asura_AVector3 xOldTopVertex(0.0f, fHeight, fRadius);
 
+    Asura_AVector3 xTransformedOldBottomVertex;
+    Asura_AVector3 xTransformedOldTopVertex;
 
 
+    xTransformedOldBottomVertex = xQuat.RotateVector(xOldBottomVertex);
+    xTransformedOldTopVertex = xQuat.RotateVector(xOldTopVertex);
 
+    xTransformedOldBottomVertex += Asura_AVector3(xPosition);
+    xTransformedOldTopVertex += Asura_AVector3(xPosition);
 
+    for (unsigned int uSegment = 1; uSegment <= uNumSegments; ++uSegment) {
 
+        const float xAngle = uSegment * Asura_Maths::Deg360 / uNumSegments;
+        const float fX = Asura_Maths::Sine(xAngle) * fRadius;
+        const float fZ = Asura_Maths::Cosine(xAngle) * fRadius;
 
+        Asura_AVector3 xNewBottomVertex(fX, 0.0f, fZ);
+        Asura_AVector3 xNewTopVertex(fX, fHeight, fZ);
 
+        Asura_AVector3 xTransformedNewBottomVertex;
+        Asura_AVector3 xTransformedNewTopVertex;
 
+        xTransformedNewBottomVertex = xQuat.RotateVector(xNewBottomVertex);
+        xTransformedNewTopVertex = xQuat.RotateVector(xNewTopVertex);
 
+        xTransformedNewBottomVertex += Asura_AVector3(xPosition);
+        xTransformedNewTopVertex += Asura_AVector3(xPosition);
 
+        Asura_Render::RenderLine(xTransformedOldBottomVertex, xTransformedNewBottomVertex, uARGB);
+        Asura_Render::RenderLine(xTransformedNewBottomVertex, xTransformedNewTopVertex, uARGB);
+        Asura_Render::RenderLine(xTransformedNewTopVertex, xTransformedOldTopVertex, uARGB);
 
 
+        xTransformedOldBottomVertex = xTransformedNewBottomVertex;
+        xTransformedOldTopVertex = xTransformedNewTopVertex;
+    }
 
+    return true;
+}
+// match: 0x01162A50
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool RenderCapsule(const bool bWorldSpace, const bool bIgnoreZBuffer) {
+    Asura_Vector_3 xPosition;
+    if (!ReadVector(xPosition, false)) {
 
+        ASURA_ASSERT(false, "RenderCapsule failed to read position vector");
+        return false;
+    }
+    Asura_Quat xQuat;
+    if (!ReadQuat(xQuat, false)) {
 
+        ASURA_ASSERT(false, "RenderCapsule failed to read orient quaternion");
+        return false;
+    }
+    Asura_Vector_3 xExtents;
+    if (!ReadVector(xExtents, false)) {
 
+        ASURA_ASSERT(false, "RenderCapsule failed to read extents vector");
+        return false;
+    }
+    unsigned int uARGB;
+    if (!ReadARGB(uARGB, false)) {
 
+        ASURA_ASSERT(false, "RenderCapsule failed to read ARGB value");
+        return false;
+    }
 
+    const unsigned int uNumSlices = 4;
 
+    const unsigned int uNumSegments = 8;
+    const float fRadius = xExtents.x;
+    const float fHalfCylinderLength = Asura_Maths::Max(0.0f, xExtents.z - fRadius);
 
+    Asura_AVector3 xOldBottomVertex(0.0f, fRadius, -fHalfCylinderLength);
+    Asura_AVector3 xOldTopVertex(0.0f, fRadius, fHalfCylinderLength);
 
+    Asura_AVector3 xTransformedOldBottomVertex;
+    Asura_AVector3 xTransformedOldTopVertex;
 
 
 
 
 
+    xTransformedOldBottomVertex = xQuat.RotateVector(xOldBottomVertex);
+    xTransformedOldTopVertex = xQuat.RotateVector(xOldTopVertex);
 
+    xTransformedOldBottomVertex += Asura_AVector3(xPosition);
+    xTransformedOldTopVertex += Asura_AVector3(xPosition);
 
+    for (unsigned int uSegment = 1; uSegment <= uNumSegments; ++uSegment) {
 
+        const float xAngle = uSegment * Asura_Maths::Deg360 / uNumSegments;
+        const float fX = Asura_Maths::Sine(xAngle) * fRadius;
+        const float fY = Asura_Maths::Cosine(xAngle) * fRadius;
 
+        Asura_AVector3 xNewBottomVertex(fX, fY, -fHalfCylinderLength);
+        Asura_AVector3 xNewTopVertex(fX, fY, fHalfCylinderLength);
 
+        Asura_AVector3 xTransformedNewBottomVertex;
+        Asura_AVector3 xTransformedNewTopVertex;
 
+        xTransformedNewBottomVertex = xQuat.RotateVector(xNewBottomVertex);
+        xTransformedNewTopVertex = xQuat.RotateVector(xNewTopVertex);
 
+        xTransformedNewBottomVertex += Asura_AVector3(xPosition);
+        xTransformedNewTopVertex += Asura_AVector3(xPosition);
 
+        Asura_Render::RenderLine(xTransformedOldBottomVertex, xTransformedNewBottomVertex, uARGB);
+        Asura_Render::RenderLine(xTransformedNewBottomVertex, xTransformedNewTopVertex, uARGB);
+        Asura_Render::RenderLine(xTransformedNewTopVertex, xTransformedOldTopVertex, uARGB);
 
 
+        xTransformedOldBottomVertex = xTransformedNewBottomVertex;
+        xTransformedOldTopVertex = xTransformedNewTopVertex;
+    }
 
 
 
@@ -1216,205 +1333,88 @@ bool RenderFrustum(const bool bWorldSpace, const bool bIgnoreZBuffer)
 
 
 
+    for (unsigned int uSlice = 1; uSlice < uNumSlices; ++uSlice) {
 
+        const float xSliceAngle = uSlice * Asura_Maths::Deg90 / uNumSlices;
+        const float fSliceRadius = Asura_Maths::Sine(xSliceAngle) * fRadius;
+        const float fZ = Asura_Maths::Cosine(xSliceAngle) * fRadius + fHalfCylinderLength;
+        const float fZ2 = -fHalfCylinderLength - Asura_Maths::Cosine(xSliceAngle) * fRadius;
 
+        Asura_Vector_3 xLastVertex[2];
+        for (unsigned int uSegment = 0; uSegment <= uNumSegments; ++uSegment) {
 
+            const float xAngle = uSegment * Asura_Maths::Deg360 / uNumSegments;
+            const float fX = Asura_Maths::Sine(xAngle) * fSliceRadius;
+            const float fY = Asura_Maths::Cosine(xAngle) * fSliceRadius;
 
+            for (unsigned int n = 0; n < 2; ++n) {
 
+                Asura_Vector_3 xThisVertex(fX, fY, n == 0 ? fZ : fZ2);
 
+                if (uSegment > 0) {
 
+                    Asura_AVector3 xTransformed[2];
 
+                    xTransformed[0] = xQuat.RotateVector(xLastVertex[n]);
+                    xTransformed[1] = xQuat.RotateVector(xThisVertex);
 
+                    xTransformed[0] += Asura_AVector3(xPosition);
+                    xTransformed[1] += Asura_AVector3(xPosition);
 
+                    Asura_Render::RenderLine(xTransformed[0], xTransformed[1], uARGB);
+                }
+                xLastVertex[n] = xThisVertex;
+            }
+        }
+    }
 
 
+    for (unsigned int uSegment = 0; uSegment < uNumSegments; ++uSegment) {
 
+        Asura_Vector_3 xLastVertex[2];
+        for (unsigned int uSlice = 0; uSlice <= uNumSlices; ++uSlice) {
 
+            const float xSliceAngle = uSlice * Asura_Maths::Deg90 / uNumSlices;
+            const float fSliceRadius = Asura_Maths::Sine(xSliceAngle) * fRadius;
+            const float xAngle = uSegment * Asura_Maths::Deg360 / uNumSegments;
 
+            const float fX = Asura_Maths::Sine(xAngle) * fSliceRadius;
+            const float fY = Asura_Maths::Cosine(xAngle) * fSliceRadius;
 
+            for (unsigned int n = 0; n < 2; ++n) {
 
+                float fZ;
 
+                if (n == 0) {
 
+                    fZ = Asura_Maths::Cosine(xSliceAngle) * fRadius + fHalfCylinderLength;
 
+                } else {
 
+                    fZ = -fHalfCylinderLength - Asura_Maths::Cosine(xSliceAngle) * fRadius;
+                }
 
+                Asura_Vector_3 xThisVertex(fX, fY, fZ);
 
+                if (uSlice > 0) {
 
+                    Asura_AVector3 xTransformed[2];
 
+                    xTransformed[0] = xQuat.RotateVector(xLastVertex[n]);
+                    xTransformed[1] = xQuat.RotateVector(xThisVertex);
 
+                    xTransformed[0] += Asura_AVector3(xPosition);
+                    xTransformed[1] += Asura_AVector3(xPosition);
 
+                    Asura_Render::RenderLine(xTransformed[0], xTransformed[1], uARGB);
+                }
+                xLastVertex[n] = xThisVertex;
+            }
+        }
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return true;
+}
 
 // match: 0x01163A00
 bool RenderRectangle(const bool bWorldSpace, const bool bIgnoreZBuffer)
