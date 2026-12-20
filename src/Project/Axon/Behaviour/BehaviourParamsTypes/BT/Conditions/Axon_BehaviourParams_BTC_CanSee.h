@@ -19,5 +19,29 @@ public:
     /* 0x0064 */ Axon_MetaValue m_xTargetObject;
     /* 0x0084 */ Axon_MetaValue m_xMaxKnowledgeLifeTime;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01864BB0
+inline const char *Axon_BehaviourParams_BTC_CanSee::GetTypeName() const { return GetTypeNameStatic(); }
+// match: 0x01864C00
+inline const char *Axon_BehaviourParams_BTC_CanSee::GetTypeNameStatic() { return "Can See"; }
