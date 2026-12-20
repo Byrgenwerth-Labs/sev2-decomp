@@ -384,28 +384,28 @@ namespace Asura_Maths {
     static inline float Lerp(const float fFrom, const float fTo, const float fWeight)
     {
         if (fFrom == fTo)
-
+        {
             return fFrom;
-
+        }
         if (fWeight <= 0.0f) {
 
             ASURA_ASSERT((fWeight == 0.0f), "Invalid weight specified for Lerp.");
             return fFrom;
 
+        } else if (fWeight >= 1.0f) {
+
+            ASURA_ASSERT((fWeight == 1.0f), "Invalid weight specified for Lerp.");
+            return fTo;
+
         } else {
-            if (fWeight >= 1.0f) {
-                ASURA_ASSERT((fWeight == 1.0f), "Invalid weight specified for Lerp.");
-                return fTo;
 
-            } else {
-
-                const float fFromWeight = 1.0f - fWeight;
+            const float fFromWeight = 1.0f - fWeight;
 
 
-                return (fFrom * fFromWeight) + (fTo * fWeight);
-            }
+            return (fFrom * fFromWeight) + (fTo * fWeight);
         }
     }
+
 }
 
 class Asura_Ranrot {
@@ -594,8 +594,8 @@ inline void Asura_Random::GetCurrentState(int &iLow, int &iHigh) { s_xSharedGene
 // match: 0x01393EE0
 inline void Asura_Random::SetCurrentState(int iLow, int iHigh) { s_xSharedGenerator.SetCurrentState(iLow, iHigh); }
 
-
-
+// match: 0x011882D0
+inline Asura_RandomGenerator *Asura_Random::GetSharedGenerator() { return &s_xSharedGenerator; }
 
 
 
@@ -772,11 +772,11 @@ inline Asura_Vector_3 &Asura_Vector_3::RandomDirection() { return RandomDirectio
 
 
 
-
-
-
-
-
+// match: 0x010DA870
+inline bool Asura_Vector_3::AnyComponentIsNaN() const
+{
+    return Asura_Maths::IsNaN(x) || Asura_Maths::IsNaN(y) || Asura_Maths::IsNaN(z);
+}
 
 
 

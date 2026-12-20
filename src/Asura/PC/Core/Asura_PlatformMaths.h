@@ -345,30 +345,29 @@ static inline float AngleToRange(float fAngle, float fMin, float fMax)
 // match: 0x00CFF120
 static inline float RadiansToZeroCentredRange(float fRadians) { return AngleToRange(fRadians, -Pi, Pi); }
 static inline float RadiansToZeroMinimumRange(float fRadians) { return AngleToRange(fRadians, 0.0f, Pi * 2.0f); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01188D10
+static inline bool IsNaN(const float fNum)
+{
+    return (fNum != fNum);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 

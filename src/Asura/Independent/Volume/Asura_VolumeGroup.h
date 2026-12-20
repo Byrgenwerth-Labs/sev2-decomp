@@ -19,7 +19,6 @@ public:
     void Clear();
     unsigned int GetNumberOfVolumes() const;
     Asura_Volume *GetVolume(unsigned int uIndex);
-    const Asura_Volume *GetVolume(unsigned int uIndex) const;
     void AddVolume(Asura_Volume *pxVolume);
     void RemoveAndDestroyVolume(Asura_Volume *pxVolume);
     void RemoveAndDestroyVolume(unsigned int uIndex);
@@ -48,6 +47,8 @@ public:
     static void LBAABBIntersectsOBBCallback(const unsigned int uIndex);
     static void LBAABBReduceSphereRadiusCallback(const unsigned int uIndex);
     void RemoveLBAABBTree();
+    // match: 0x011868F0
+    const Asura_Volume *GetVolume(unsigned int uIndex) const { return m_ppxVolumes[uIndex]; }
 protected:
     /* 0x0004 */ unsigned int m_uNumberOfVolumes;
     /* 0x0008 */ Asura_Volume **m_ppxVolumes;
