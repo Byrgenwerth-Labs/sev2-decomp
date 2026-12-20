@@ -656,8 +656,8 @@ bool Asura_ServerNode_GS2Spline::HandleMessage(const Asura_Message *pxMessage)
     {
 
 
-        for (Asura_LinkList_ConstIt<unsigned int> xIt(m_xOccupierGuids, NULL); !xIt.Done(); xIt.Next())
-        {
+        for (Asura_LinkList_ConstIt<unsigned int> xIt(m_xOccupierGuids, NULL); !xIt.Done(); xIt.Next()) {
+
             Asura_Network::Forward(pxMessage, *xIt.GetCurrent(), GetGuid(), false, true);
         }
 
@@ -669,8 +669,8 @@ bool Asura_ServerNode_GS2Spline::HandleMessage(const Asura_Message *pxMessage)
     {
 
         Asura_LinkList<unsigned int> xOccupierCopy(m_xOccupierGuids);
-        for (Asura_LinkList_ConstIt<unsigned int> xIt(xOccupierCopy, NULL); !xIt.Done(); xIt.Next())
-        {
+        for (Asura_LinkList_ConstIt<unsigned int> xIt(xOccupierCopy, NULL); !xIt.Done(); xIt.Next()) {
+
             Asura_Network::Forward(pxMessage, *xIt.GetCurrent(), GetGuid(), false, true);
         }
 
@@ -802,9 +802,9 @@ float Asura_ServerNode_GS2Spline::GetFinalSpeed() const
 {
     return GetSpeedFromTime(1.0f);
 }
-
 // match: 0x00DF4440
-float Asura_ServerNode_GS2Spline::GetProportionFromTime(float fTimeElapsed) const {
+float Asura_ServerNode_GS2Spline::GetProportionFromTime(float fTimeElapsed) const
+{
 
     if (((m_bOverrideDuration || m_bDistanceVsTimeGraph) && m_fDurationOverride <= 0.0f) || m_fTotalTimeRequired <= 0.0f) {
 
