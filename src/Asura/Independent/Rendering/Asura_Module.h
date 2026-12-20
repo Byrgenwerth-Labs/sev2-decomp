@@ -14,8 +14,7 @@ public:
     static bool IsInitialised();
     static int GetNumberOfModules();
     static const Asura_Module *GetModuleData(int);
-    // match: 0x00C27DB0
-    static Asura_Module_Handler &GetCurrentHandler() { return s_xHandler; }
+    static Asura_Module_Handler &GetCurrentHandler();
 private:
     static Asura_Module_Handler s_xHandler;
 };
@@ -35,7 +34,6 @@ public:
 // guess: Asura_Module_Handler: out-of-line functions in Asura_Module.cpp (6)
 // pdbx: 0x24D66, 16 bytes
 class Asura_Module_Handler {
-    friend class Asura_Chunk_Environment_ModuleList;
 public:
     Asura_Module_Handler();
     ~Asura_Module_Handler();

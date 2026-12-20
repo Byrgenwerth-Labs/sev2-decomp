@@ -17,8 +17,7 @@ public:
     static bool DestroyEnvironment(const unsigned int);
     static void CreateAndSetEnvironment(const char *);
     static void SetCurrentEnvironment(const unsigned int);
-    // match: 0x00C27D20
-    static void SetCurrentEnvironment(Asura_Environment *pxEnvironment) { s_pxCurrentEnvironment = pxEnvironment; }
+    static void SetCurrentEnvironment(Asura_Environment *);
     // match: 0x00C5C730
     static Asura_Environment &GetCurrentEnvironment() { return *s_pxCurrentEnvironment; }
     // match: 0x00C5C6E0
@@ -30,8 +29,7 @@ public:
     {
         return s_xEnvironmentTree.GetDataByHash(uHash, true);
     }
-    // match: 0x00C27D60
-    static unsigned int GetNumEnvironments() { return s_xEnvironmentTree.GetNumberOfNodes(); }
+    static unsigned int GetNumEnvironments();
 private:
     static Asura_Environment *s_pxCurrentEnvironment;
     static Asura_TemplateHashTree<Asura_Environment> s_xEnvironmentTree;
