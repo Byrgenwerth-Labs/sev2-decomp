@@ -212,8 +212,8 @@ public:
     const Asura_Value &GetValue() const { return m_xValue; }
     // match: 0x00BFFA00
     Asura_Blueprint_Override_Type GetOverrideType() const { return m_eOverrideType; }
-    unsigned int GetTemplate() const;
-
+    // match: 0x018955E0
+    unsigned int GetTemplate() const { return m_uTemplate; }
     // match: 0x00C043A0
     Asura_Parameter &operator=(const Asura_Parameter &xRhs)
     {
@@ -802,6 +802,3 @@ void Asura_Blueprint_SmallHashedList<T, N>::AddEntryWithPreallocation(const T &x
     m_pxList[uListIdx] = xValue;
     ++m_usNumEntries;
 }
-
-// match: 0x018955E0
-inline unsigned int Asura_Parameter::GetTemplate() const { return m_uTemplate; }
