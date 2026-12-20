@@ -422,8 +422,8 @@ int tcol(const Tsv *t, const char *column);
 /* case-insensitive glob ('*', '?') when the pattern has one, else a case-insensitive substring */
 bool name_matches(const char *pattern, const char *s);
 
-int cmd_func(Tables *ts, const char *arg);
-int cmd_module(Tables *ts, const char *arg);
+int cmd_func(Tables *ts, int argc, char **argv);
+int cmd_module(Tables *ts, int argc, char **argv);
 int cmd_type(Tables *ts, const char *arg);
 int cmd_find(Tables *ts, const char *arg);
 int cmd_skeleton(Tables *ts, int argc, char **argv);
@@ -435,6 +435,7 @@ int cmd_pick(Tables *ts, int argc, char **argv);
 int cmd_xref(Tables *ts, int argc, char **argv);
 int cmd_lift(Tables *ts, int argc, char **argv);
 int cmd_place(Tables *ts, int argc, char **argv);
+int cmd_data(Tables *ts, int argc, char **argv);
 
 /* Shared by the lookups: the module rows that match arg (index, object, path substring). */
 void find_modules(Tables *ts, const char *arg, U32Vec *rows);

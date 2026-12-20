@@ -29,8 +29,8 @@
 
 static int usage(void) {
     fprintf(stderr, "usage: pdbx.exe extract [--force]\n"
-                    "       pdbx.exe func <0xVA|name|decorated name>\n"
-                    "       pdbx.exe module <object|index|path substring>\n"
+                    "       pdbx.exe func <0xVA|name|decorated name> [<0xVA|name> ...]\n"
+                    "       pdbx.exe module <object|index|path substring> [--cards]\n"
                     "       pdbx.exe type <name|0xTI>\n"
                     "       pdbx.exe skeleton <object|path substring> [--lift]\n"
                     "       pdbx.exe header <path|substring>\n"
@@ -43,13 +43,15 @@ static int usage(void) {
                     "       pdbx.exe xref --from <0xVA|name> [--max N]\n"
                     "       pdbx.exe lift [<0xVA|name|object|path substring>] [--all-trivial] [--stats] [--max N]\n"
                     "       pdbx.exe place <header> <0xVA> [--from <file>] [--write]\n"
+                    "       pdbx.exe data <0xVA|name> [--count N] [--as float|double|int|uint|str|wstr|bytes]\n"
                     "options: --pdb <file> --exe <file> --out <folder> (default: config/local.json, build/pdb)\n");
     return 2;
 }
 
 /* these commands read their own options: every argument after the command goes to them */
 static bool own_options(const char *cmd) {
-    return strcmp(cmd, "pick") == 0 || strcmp(cmd, "xref") == 0 || strcmp(cmd, "lift") == 0 ||
+    return strcmp(cmd, "func") == 0 || strcmp(cmd, "module") == 0 || strcmp(cmd, "data") == 0 ||
+           strcmp(cmd, "pick") == 0 || strcmp(cmd, "xref") == 0 || strcmp(cmd, "lift") == 0 ||
            strcmp(cmd, "skeleton") == 0 || strcmp(cmd, "header") == 0 || strcmp(cmd, "place") == 0;
 }
 
@@ -117,8 +119,8 @@ static int run(int argc, char **argv) {
         memset(&ts, 0, sizeof ts);
         ts.dir = dir;
         ts.exe = exe;
-        if (strcmp(cmd, "func") == 0) rc = cmd_func(&ts, arg);
-        else if (strcmp(cmd, "module") == 0) rc = cmd_module(&ts, arg);
+        if (strcmp(cmd, "func") == 0) rc = cmd_func(&ts, nrest, rest);
+        else if (strcmp(cmd, "module") == 0) rc = cmd_module(&ts, nrest, rest);
         else if (strcmp(cmd, "type") == 0) rc = cmd_type(&ts, arg);
         else if (strcmp(cmd, "skeleton") == 0) rc = cmd_skeleton(&ts, nrest, rest);
         else if (strcmp(cmd, "header") == 0) rc = cmd_header(&ts, nrest, rest);
@@ -127,6 +129,7 @@ static int run(int argc, char **argv) {
         else if (strcmp(cmd, "xref") == 0) rc = cmd_xref(&ts, nrest, rest);
         else if (strcmp(cmd, "lift") == 0) rc = cmd_lift(&ts, nrest, rest);
         else if (strcmp(cmd, "place") == 0) rc = cmd_place(&ts, nrest, rest);
+        else if (strcmp(cmd, "data") == 0) rc = cmd_data(&ts, nrest, rest);
         else rc = usage();
     }
     free(rest);

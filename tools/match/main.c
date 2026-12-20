@@ -36,7 +36,8 @@ typedef struct {
     bool diff_all;
     bool temp_offset;
     bool disasm;
-    u32 disasm_va, disasm_size;
+    StrList disasm_targets;
+    u32 disasm_size;
 } Options;
 
 static int usage(void) {
@@ -44,7 +45,7 @@ static int usage(void) {
             "usage: match.exe <src/unit.cpp> [--summary] [--diff <name|0xVA> | --diff-all | --temp-offset] [--cmd] [--keep] [--verbose] [--rebuild]\n"
             "       match.exe --all [--summary] [--keep] [--verbose] [--rebuild] [--jobs N]\n"
             "       match.exe --gate [--report <report.json>] [--keep] [--rebuild] [--jobs N]\n"
-            "       match.exe --disasm 0x<va> [--size N]\n");
+            "       match.exe --disasm <0xVA|name> [<0xVA|name> ...] [--size N]\n");
     return 2;
 }
 
@@ -393,10 +394,7 @@ static bool parse_args(int argc, char **argv, Options *o) {
             o->temp_offset = true;
         } else if (strcmp(a, "--disasm") == 0 && i + 1 < argc) {
             o->disasm = true;
-            if (!str_parse_u32(argv[++i], &o->disasm_va)) {
-                fprintf(stderr, "match: --disasm: \"%s\" is not an address\n", argv[i]);
-                return false;
-            }
+            if (!str_prefix(argv[i + 1], "--")) vec_push(&o->disasm_targets, xstrdup(argv[++i]));
         } else if (strcmp(a, "--size") == 0 && i + 1 < argc) {
             if (!str_parse_u32(argv[++i], &o->disasm_size)) {
                 fprintf(stderr, "match: --size: \"%s\" is not a number\n", argv[i]);
@@ -405,6 +403,8 @@ static bool parse_args(int argc, char **argv, Options *o) {
         } else if (a[0] == '-' && a[1] == '-') {
             fprintf(stderr, "match: unknown option %s\n", a);
             return false;
+        } else if (o->disasm) {
+            vec_push(&o->disasm_targets, xstrdup(a));
         } else if (!o->unit) {
             o->unit = a;
         } else {
@@ -414,6 +414,7 @@ static bool parse_args(int argc, char **argv, Options *o) {
     }
     int modes = (o->unit != NULL) + o->all + o->gate + o->disasm;
     if (modes != 1) return false;
+    if (o->disasm && !o->disasm_targets.len) return false;
     if ((o->diff || o->diff_all || o->temp_offset || o->cmd) && !o->unit) return false;
     if ((o->diff != NULL) + o->diff_all + o->temp_offset > 1) return false;
     if (o->report && !o->gate) return false;
@@ -423,11 +424,15 @@ static bool parse_args(int argc, char **argv, Options *o) {
 
 static int run(int argc, char **argv) {
     Options o;
-    if (!parse_args(argc, argv, &o)) return usage();
+    if (!parse_args(argc, argv, &o)) {
+        strlist_free(&o.disasm_targets);
+        return usage();
+    }
     Ctx c;
     if (!ctx_open(&c, !o.cmd)) {
         fprintf(stderr, "match: %s\n", err_msg());
         ctx_close(&c);
+        strlist_free(&o.disasm_targets);
         return 2;
     }
     c.keep = o.keep;
@@ -436,9 +441,15 @@ static int run(int argc, char **argv) {
     int rc = 0;
     Totals tot = {0};
     if (o.disasm) {
-        if (!view_disasm(&c, o.disasm_va, o.disasm_size)) {
-            fprintf(stderr, "match: %s\n", err_msg());
-            rc = 2;
+        bool printed = false;
+        for (size_t i = 0; i < o.disasm_targets.len; i++) {
+            if (printed) printf("\n");
+            if (!view_disasm_target(&c, o.disasm_targets.data[i], o.disasm_size)) {
+                fprintf(stderr, "match: %s\n", err_msg());
+                rc = 2;
+            } else {
+                printed = true;
+            }
         }
     } else if (o.unit) {
         StrList units = {0};
@@ -485,6 +496,7 @@ static int run(int argc, char **argv) {
             rc = g > rc ? g : rc;
         }
     }
+    strlist_free(&o.disasm_targets);
     ctx_close(&c);
     return rc;
 }

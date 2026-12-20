@@ -443,6 +443,8 @@ int gate_finish(Gate *g, const char *report_path);
 char *name_target(Ctx *c, u32 va);
 /* --disasm: the target's code at [va, va + size) (size 0: the procedure's contribution). */
 bool view_disasm(Ctx *c, u32 va, u32 size);
+/* --disasm target resolver: accepts 0xVA, decorated name, exact name, ::last component, or substring. */
+bool view_disasm_target(Ctx *c, const char *arg, u32 size);
 /* --diff: ours against the target's, side by side. */
 bool view_diff(Ctx *c, const Coff *obj, const FuncResult *f);
 /* --diff-all: the --diff view of every function of r that is not MATCH; *shown gets the count printed. */

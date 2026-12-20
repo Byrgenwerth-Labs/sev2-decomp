@@ -8,6 +8,111 @@
 static u16 rd16(const u8 *p) { return (u16)((u16)p[0] | (u16)p[1] << 8); }
 static u32 rd32(const u8 *p) { return (u32)p[0] | (u32)p[1] << 8 | (u32)p[2] << 16 | (u32)p[3] << 24; }
 
+static void format_float_lit(float v, StrBuf *sb) {
+    char buf[64];
+    snprintf(buf, sizeof buf, "%.9g", (double)v);
+    if (!strchr(buf, '.') && !strchr(buf, 'e') && !strchr(buf, 'E') && !strchr(buf, 'n') && !strchr(buf, 'i') &&
+        !strchr(buf, 'N') && !strchr(buf, 'I')) {
+        sb_printf(sb, "%s.0f", buf);
+    } else {
+        sb_printf(sb, "%sf", buf);
+    }
+}
+
+static void format_double_lit(double v, StrBuf *sb) {
+    char buf[64];
+    snprintf(buf, sizeof buf, "%.17g", v);
+    if (!strchr(buf, '.') && !strchr(buf, 'e') && !strchr(buf, 'E') && !strchr(buf, 'n') && !strchr(buf, 'i') &&
+        !strchr(buf, 'N') && !strchr(buf, 'I')) {
+        sb_printf(sb, "%s.0", buf);
+    } else {
+        sb_puts(sb, buf);
+    }
+}
+
+static bool parse_hex_bytes(const char *hex, size_t nbytes, u8 *out) {
+    for (size_t i = 0; i < nbytes; i++) {
+        char a = hex[i * 2], b = hex[i * 2 + 1];
+        u32 hi = (a >= '0' && a <= '9')   ? (u32)(a - '0')
+                 : (a >= 'a' && a <= 'f') ? (u32)(a - 'a' + 10)
+                 : (a >= 'A' && a <= 'F') ? (u32)(a - 'A' + 10)
+                                          : 16;
+        u32 lo = (b >= '0' && b <= '9')   ? (u32)(b - '0')
+                 : (b >= 'a' && b <= 'f') ? (u32)(b - 'a' + 10)
+                 : (b >= 'A' && b <= 'F') ? (u32)(b - 'A' + 10)
+                                          : 16;
+        if (hi > 15 || lo > 15) return false;
+        /* VC9 writes __real@ and __xmm@ hex big-endian (most significant byte first) */
+        out[nbytes - 1 - i] = (u8)((hi << 4) | lo);
+    }
+    return true;
+}
+
+/* Formats a VC9 __real@<hex> or __xmm@<hex> symbol with its decoded floating-point value(s). */
+static char *format_real_symbol(const char *sym_name, const u8 *bytes, size_t avail) {
+    if (str_prefix(sym_name, "__real@")) {
+        const char *hex = sym_name + 7;
+        size_t hlen = strlen(hex);
+        u8 buf[8];
+        if (hlen == 8) {
+            const u8 *src = (bytes && avail >= 4) ? bytes : (parse_hex_bytes(hex, 4, buf) ? buf : NULL);
+            if (src) {
+                float f = 0.0f;
+                memcpy(&f, src, 4);
+                StrBuf sb = {0};
+                sb_printf(&sb, "%s (", sym_name);
+                format_float_lit(f, &sb);
+                sb_putc(&sb, ')');
+                return sb_detach(&sb);
+            }
+        } else if (hlen == 16) {
+            const u8 *src = (bytes && avail >= 8) ? bytes : (parse_hex_bytes(hex, 8, buf) ? buf : NULL);
+            if (src) {
+                double d = 0.0;
+                memcpy(&d, src, 8);
+                StrBuf sb = {0};
+                sb_printf(&sb, "%s (", sym_name);
+                format_double_lit(d, &sb);
+                sb_putc(&sb, ')');
+                return sb_detach(&sb);
+            }
+        }
+        return xstrdup(sym_name);
+    }
+    if (str_prefix(sym_name, "__xmm@")) {
+        const char *hex = sym_name + 6;
+        size_t hlen = strlen(hex);
+        u8 buf[16];
+        if (hlen == 32) {
+            const u8 *src = (bytes && avail >= 16) ? bytes : (parse_hex_bytes(hex, 16, buf) ? buf : NULL);
+            if (src) {
+                StrBuf sb = {0};
+                sb_printf(&sb, "%s (", sym_name);
+                bool all_float = true;
+                for (int k = 0; k < 4; k++) {
+                    u32 w = rd32(src + k * 4);
+                    u32 exp = (w >> 23) & 0xFF;
+                    if (exp == 0xFF || (exp == 0 && (w & 0x7FFFFFu) != 0)) all_float = false;
+                }
+                for (int k = 0; k < 4; k++) {
+                    if (k) sb_puts(&sb, ", ");
+                    if (all_float) {
+                        float f = 0.0f;
+                        memcpy(&f, src + k * 4, 4);
+                        format_float_lit(f, &sb);
+                    } else {
+                        sb_printf(&sb, "0x%08X", rd32(src + k * 4));
+                    }
+                }
+                sb_putc(&sb, ')');
+                return sb_detach(&sb);
+            }
+        }
+        return xstrdup(sym_name);
+    }
+    return NULL;
+}
+
 /* ---- names ----------------------------------------------------------------------------------------------------- */
 
 static void append_escaped_char(StrBuf *sb, u32 ch) {
@@ -99,6 +204,12 @@ static char *name_direct(Ctx *c, u32 va) {
                           : str_prefix(p->name, "??_C@_0") ? narrow_string_at(c, va, true)
                                                            : string_at(c, va);
                 if (s) return s;
+            }
+            if (str_prefix(p->name, "__real@") || str_prefix(p->name, "__xmm@")) {
+                size_t want = str_prefix(p->name, "__xmm@") ? 16 : (strlen(p->name) == 7 + 16 ? 8 : 4);
+                const u8 *bytes = c->have_pe ? pe_va_ptr(&c->pe, va, (u32)want) : NULL;
+                char *rf = format_real_symbol(p->name, bytes, bytes ? want : 0);
+                if (rf) return rf;
             }
             return undecorate_name(p->name);
         }
@@ -237,6 +348,41 @@ static void name_target_line(Ctx *c, Line *l, const u8 *p, u32 va, u32 fstart, u
         char *n = value >= fstart && value < fstart + flen ? xprintf("+0x%X", value - fstart) : name_target(c, value);
         append(l, "  ; ");
         append(l, n);
+        /* For unnamed .rdata float/double loads, also print the floating constant value. */
+        if (str_prefix(n, "0x") && c->have_pe) {
+            const PeSection *sec = pe_section_at(&c->pe, value - c->pe.image_base);
+            if (sec && !(sec->characteristics & PE_SCN_CODE)) {
+                bool is_f32 = strstr(insn.operands, "dword ptr") != NULL &&
+                              (str_isuffix(insn.mnemonic, "ss") || insn.mnemonic[0] == 'f');
+                bool is_f64 = strstr(insn.operands, "qword ptr") != NULL &&
+                              (str_isuffix(insn.mnemonic, "sd") || insn.mnemonic[0] == 'f');
+                if (is_f32) {
+                    const u8 *bp = pe_va_ptr(&c->pe, value, 4);
+                    if (bp) {
+                        float fv = 0.0f;
+                        memcpy(&fv, bp, 4);
+                        StrBuf sb = {0};
+                        sb_puts(&sb, " (");
+                        format_float_lit(fv, &sb);
+                        sb_putc(&sb, ')');
+                        append(l, sb_cstr(&sb));
+                        sb_free(&sb);
+                    }
+                } else if (is_f64) {
+                    const u8 *bp = pe_va_ptr(&c->pe, value, 8);
+                    if (bp) {
+                        double dv = 0.0;
+                        memcpy(&dv, bp, 8);
+                        StrBuf sb = {0};
+                        sb_puts(&sb, " (");
+                        format_double_lit(dv, &sb);
+                        sb_putc(&sb, ')');
+                        append(l, sb_cstr(&sb));
+                        sb_free(&sb);
+                    }
+                }
+            }
+        }
         free(n);
     }
 }
@@ -270,6 +416,19 @@ static char *short_symbol(const Coff *obj, u32 index) {
             }
         }
         return xstrdup("string");
+    }
+    if (str_prefix(s->name, "__real@") || str_prefix(s->name, "__xmm@")) {
+        const u8 *bytes = NULL;
+        size_t avail = 0;
+        if (s->section > 0 && s->section <= obj->nsections) {
+            const CoffSection *sec = &obj->sections[s->section - 1];
+            if (sec->data && s->value < sec->raw_size) {
+                bytes = sec->data + s->value;
+                avail = sec->raw_size - s->value;
+            }
+        }
+        char *rf = format_real_symbol(s->name, bytes, avail);
+        if (rf) return rf;
     }
     return undecorate_name(s->name);
 }
@@ -388,6 +547,71 @@ bool view_disasm(Ctx *c, u32 va, u32 size) {
     free(mask);
     lines_free(&lines);
     return true;
+}
+
+static bool disasm_ends_with_components(const char *full, const char *part, bool icase) {
+    size_t nf = strlen(full), np = strlen(part);
+    if (!np || nf < np) return false;
+    bool tail = icase ? str_ieq(full + nf - np, part) : strcmp(full + nf - np, part) == 0;
+    return tail && (nf == np || (nf > np + 1 && full[nf - np - 1] == ':' && full[nf - np - 2] == ':'));
+}
+
+static bool disasm_contains_icase(const char *s, const char *part) {
+    for (; *s; s++) {
+        if (str_iprefix(s, part)) return true;
+    }
+    return false;
+}
+
+bool view_disasm_target(Ctx *c, const char *arg, u32 size) {
+    u32 va = 0;
+    if (str_iprefix(arg, "0x") && str_parse_u32(arg, &va)) {
+        if (!size && !pdbtab_func_at(&c->tabs, va)) {
+            const PdbFunc *inside = pdbtab_func_containing(&c->tabs, va);
+            if (inside) va = inside->va;
+        }
+        return view_disasm(c, va, size);
+    }
+    const PdbTables *t = &c->tabs;
+    if (arg[0] == '?') {
+        const u64 *v = smap_get(&t->func_by_mangled, arg);
+        if (v) return view_disasm(c, t->funcs[*v].va, size);
+        const PdbPublic *pub = pdbtab_public(t, arg);
+        if (pub) return view_disasm(c, pub->va, size);
+        return err_set("%s: no procedure of that decorated name in the PDB", arg);
+    }
+    for (int rule = 0; rule < 4; rule++) {
+        const PdbFunc *found = NULL;
+        u32 n = 0;
+        StrBuf all = {0};
+        for (size_t i = 0; i < t->nfuncs; i++) {
+            const PdbFunc *f = &t->funcs[i];
+            if (f->kind == PDB_THUNK || f->kind == PDB_OTHER || !*f->name) continue;
+            bool yes = rule == 0   ? strcmp(f->name, arg) == 0
+                       : rule == 1 ? disasm_ends_with_components(f->name, arg, false)
+                       : rule == 2 ? disasm_ends_with_components(f->name, arg, true)
+                                   : disasm_contains_icase(f->name, arg);
+            if (!yes) continue;
+            found = f;
+            n++;
+            if (n <= 12) {
+                const PdbModule *m = pdbtab_module(t, f->mod);
+                sb_printf(&all, "\n  0x%08X  %s  (%s)", f->va, f->name, m ? m->object : "?");
+            }
+        }
+        if (n == 1) {
+            sb_free(&all);
+            return view_disasm(c, found->va, size);
+        }
+        if (n > 1) {
+            err_set("%s matches %u procedures in the PDB; give more of the name or the address:%s%s", arg, n,
+                    sb_cstr(&all), n > 12 ? "\n  ..." : "");
+            sb_free(&all);
+            return false;
+        }
+        sb_free(&all);
+    }
+    return err_set("%s: no procedure of that name in the PDB", arg);
 }
 
 /* ---- --diff ---------------------------------------------------------------------------------------------------- */
