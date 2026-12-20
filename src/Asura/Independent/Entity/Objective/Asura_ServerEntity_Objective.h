@@ -118,17 +118,17 @@ private:
     /* 0x0014 */ float m_fObjectiveTime;
 };
 
-// match: 0x00E0A130
-static Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Collection_Vector<unsigned int> &xVector)
-{
-    Asura_CollectionHelper_Serialisation::ReadFromChunkStream(xVector, xStream);
-    return xStream;
-}
+
+
+
+
+
+
 
 // match: 0x00E08B30
-static Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Asura_Collection_Vector<unsigned int> &xVector)
+static inline Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Asura_Collection_Vector<unsigned int> &xTextureFrames)
 {
-    Asura_CollectionHelper_Serialisation::WriteToChunkStream(xVector, xStream);
+    Asura_CollectionHelper_Serialisation::WriteToChunkStream(xTextureFrames, xStream);
     return xStream;
 }
 
@@ -151,8 +151,8 @@ public:
 };
 
 // match: 0x00E03DE0
-static Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Collection_Vector<unsigned int> &xMarkers)
+static inline Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Collection_Vector<unsigned int> &xTextureFrames)
 {
-    Asura_CollectionHelper_Serialisation::ReadFromChunkStream<Asura_Collection_Vector<unsigned int> >(xMarkers, xStream);
+    Asura_CollectionHelper_Serialisation::ReadFromChunkStream<Asura_Collection_Vector<unsigned int> >(xTextureFrames, xStream);
     return xStream;
 }
