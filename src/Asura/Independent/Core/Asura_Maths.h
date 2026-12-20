@@ -1,5 +1,12 @@
 #pragma once
 
+const float Pi = 3.14159265358979323846f;
+
+namespace Asura_Maths {
+    const float DegToRadConstant = Pi / 180.0f;
+    const float RadToDegConstant = 180.0f / Pi;
+}
+
 #include "Core/Asura_PlatformMaths.h"
 
 class Asura_Vector_2;
@@ -356,7 +363,6 @@ public:
 };
 
 const float LargeFloat = 1.0e30f;
-const float Pi = 3.14159265358979323846f;
 
 class Asura_Ranrot {
 public:
