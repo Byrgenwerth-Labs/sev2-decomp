@@ -76,7 +76,12 @@ public:
     unsigned int GetPrimitivesID() const { return m_usPrimitivesID; }
     // match: 0x0114E170
     bool ShouldRenderForCubemapFace(int iFace) const { return (m_usCubemapFrustaFlags & (1 << iFace)) != 0; }
-    void Set(unsigned int uPrimitivesID, unsigned int uCubemapFrustaFlags);
+    // match: 0x01147DC0
+    void Set(unsigned int uPrimitivesID, unsigned int uCubeMapFrustaFlags)
+    {
+        m_usPrimitivesID = static_cast<unsigned short>(uPrimitivesID);
+        m_usCubemapFrustaFlags = static_cast<unsigned short>(uCubeMapFrustaFlags);
+    }
 private:
     /* 0x0000 */ unsigned short m_usPrimitivesID;
     /* 0x0002 */ unsigned short m_usCubemapFrustaFlags;
@@ -85,9 +90,18 @@ private:
 // pdbx: 0x185B0, 8 bytes
 class Asura_ObjShadowCaster {
 public:
-    Asura_Animation *GetAnimation() const;
+    // match: 0x01147950
+    Asura_Animation *GetAnimation() const
+    {
+        return m_pxAnimation;
+    }
     bool ShouldRenderForCubemapFace(int iFace) const;
-    void Set(Asura_Animation *pxAnimation, unsigned int uCubemapFrustaFlags);
+    // match: 0x011477D0
+    void Set(Asura_Animation *pxAnimation, unsigned int uCubeMapFrustaFlags)
+    {
+        m_pxAnimation = pxAnimation;
+        m_uCubemapFrustaFlags = uCubeMapFrustaFlags;
+    }
 private:
     /* 0x0000 */ Asura_Animation *m_pxAnimation;
     /* 0x0004 */ unsigned int m_uCubemapFrustaFlags;
@@ -98,8 +112,10 @@ class Asura_RenderPhotonData {
 public:
     float GetDistanceFade() const;
     float GetShadowStrength() const;
-    const Asura_Photon &GetPhoton() const;
-    const Asura_Photon &GetProjector() const;
+    // match: 0x01145930
+    const Asura_Photon &GetPhoton() const { return m_xPhoton; }
+    // match: 0x01148B30
+    const Asura_Photon &GetProjector() const { return m_xPhoton; }
     const Asura_Vector_3 &GetLightPosition() const;
     const Asura_Matrix_3x3 &GetOrientation() const;
     Asura_Vector_3 GetLightDirection() const;
@@ -110,7 +126,8 @@ public:
     void GetViewMatrix(Asura_AMatrix4x4 &) const;
     void GetProjMatrix(Asura_AMatrix4x4 &) const;
     void GetViewProjMatrix(Asura_AMatrix4x4 &) const;
-    const Asura_Frustum &GetFrustum() const;
+    // match: 0x01148B70
+    const Asura_Frustum &GetFrustum() const { return m_xFrustum; }
     void GetViewMatrixForFace(unsigned int, Asura_AMatrix4x4 &) const;
     void GetProjMatrixForFace(Asura_AMatrix4x4 &) const;
     void FirstShadowCaster() const;
@@ -132,7 +149,8 @@ public:
     void AddInstanceShadowCaster(unsigned int, const Asura_Bounding_Box &);
     Asura_RenderPhotonData(const Asura_Photon &, float, float);
     ~Asura_RenderPhotonData();
-    Asura_RenderPhotonData *GetNext() const;
+    // match: 0x01145F80
+    Asura_RenderPhotonData *GetNext() const { return m_pxNext; }
 protected:
     int CalculateCubemapFrustaFlags(const Asura_Bounding_Box &) const;
     /* 0x0000 */ const Asura_Photon &m_xPhoton;

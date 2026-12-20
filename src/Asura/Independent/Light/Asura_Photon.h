@@ -39,7 +39,8 @@ public:
     const float *GetRGB() const;
     void SetRange(const float fMin, const float fMax);
     float GetMaxRange() const;
-    float GetMinRange() const;
+    // match: 0x01149200
+    float GetMinRange() const { return m_fMinRange; }
     bool HasCorona() const;
     void SetCorona(bool);
     int GetHandle() const;
@@ -65,7 +66,8 @@ public:
     bool GetIsSpotlight() const;
     void SetIsSunlight(bool bSun);
     bool GetIsSunlight() const;
-    unsigned int GetFlags() const;
+    // match: 0x01145BF0
+    unsigned int GetFlags() const { return m_uFlags; }
     const Asura_Vector_3 GetLightDirection() const;
     void SetOrientation(const Asura_Matrix_3x3 &xOrient);
     const Asura_Matrix_3x3 &GetOrientation() const;
@@ -76,7 +78,8 @@ public:
     bool GetLimitAnglesEnabled() const;
     void SetFOV(float fFoV);
     void SetAngularFalloff(float fInnerAngle, float fOuterAngle);
-    float GetFoV() const;
+    // match: 0x01149240
+    float GetFoV() const { return m_fFoV; }
     float GetAngularFalloffOffset() const;
     float GetAngularFalloffScale() const;
     float GetArcCosLimitAngle(unsigned int uNumSides) const;
@@ -150,9 +153,12 @@ public:
     int GetTextureIndex() const;
     int GetDetailTextureIndex() const;
     int GetFalloffTextureIndex() const;
-    const Asura_Vector_3 *GetVertices() const;
-    float GetScale() const;
-    float GetUVAspect() const;
+    // match: 0x01145100
+    const Asura_Vector_3 *GetVertices() const { return m_axVertices; }
+    // match: 0x01148E50
+    float GetScale() const { return m_fScale; }
+    // match: 0x01148E90
+    float GetUVAspect() const { return m_fUVAspect; }
     float GetIntensity() const;
     float GetUScrollOfs() const;
     float GetVScrollOfs() const;

@@ -2592,7 +2592,6 @@ inline Asura_AVector4 operator*(const Asura_AVector4 &xVec, const Asura_AMatrix4
 
 
 
-
 // match: 0x00C123B0
 inline void Asura_AMatrix4x4::SetPerspectiveForLH(const float fFovYRadians, const float fAspectRatio, const float fZNear, const float fZFar)
 {
@@ -2616,6 +2615,23 @@ inline void Asura_AMatrix4x4::SetPerspectiveForLH(const float fFovYRadians, cons
     m_axColumns[2].SetElements(0.0f, 0.0f, fT1, 1.0f);
     m_axColumns[3].SetElements(0.0f, 0.0f, fT2, 0.0f);
 }
+
+// match: 0x01148BB0
+inline void Asura_AMatrix4x4::SetOrthographicForLH(const float fWidth, const float fHeight, const float fZNear, const float fZFar)
+{
+    ASURA_ASSERT(fWidth != 0.0f && fHeight != 0, "Width or height is 0.");
+    ASURA_ASSERTF(fZNear < fZFar, "Near z (%3.3f) must be < far z (%3.3f).", fZNear, fZFar);
+    const float fW = 2.0f / fWidth;
+    const float fH = 2.0f / fHeight;
+    const float fRcpRange = 1.0f / (fZFar - fZNear);
+    const float fT1 = fRcpRange;
+    const float fT2 = -fZNear * fRcpRange;
+    m_axColumns[0].SetElements(fW, 0.0f, 0.0f, 0.0f);
+    m_axColumns[1].SetElements(0.0f, -fH, 0.0f, 0.0f);
+    m_axColumns[2].SetElements(0.0f, 0.0f, fT1, 0.0f);
+    m_axColumns[3].SetElements(0.0f, 0.0f, fT2, 1.0f);
+}
+
 
 class Asura_Bounding_Box;
 

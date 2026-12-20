@@ -302,10 +302,10 @@ public:
     static float GetVerticalFieldOfView();
     static float GetXOverYAspectRatio();
     static float GetYOverXAspectRatio();
-    static float GetTanHalfFovX();
-    static float GetTanHalfFovY();
-
-
+    // match: 0x01145530
+    static float GetTanHalfFovX() { return s_pxCurrentCamera->m_fTanHalfFovX; }
+    // match: 0x01145570
+    static float GetTanHalfFovY() { return s_pxCurrentCamera->m_fTanHalfFovY; }
 
 
 
@@ -315,7 +315,7 @@ public:
     static float GetOneOverTanHalfFovY() { return s_pxCurrentCamera->m_fOneOverTanHalfFovY; }
     static float GetDistanceToNearPlaneCorner();
     static float GetLODMetric(unsigned int uCameraIndex = s_uCameraIndex);
-    static float GetLODMetricForSphere(const Asura_Vector_3 &, float, unsigned int);
+    static float GetLODMetricForSphere(const Asura_Vector_3 &, float, unsigned int uCameraIndex = s_uCameraIndex);
     static const Asura_CameraData &GetCameraData(unsigned int);
     static const Asura_CameraData &GetCurrentCameraData();
     static unsigned int GetEntityToIgnore();
