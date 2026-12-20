@@ -20,11 +20,13 @@ public:
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
     static unsigned char GetNumFields();
 protected:
-    /* 0x0004:0 */ unsigned int m_bAllowToRespawn : 1;
-    /* 0x0004:1 */ unsigned int m_bPlayerPaused : 1;
-    /* 0x0004:2 */ unsigned int m_bHasCheckpoint : 1;
     union {
-        /* 0x0004:3 */ unsigned int _UNUSED : 29;
+        struct {
+            /* 0x0004:0 */ unsigned int m_bAllowToRespawn : 1;
+            /* 0x0004:1 */ unsigned int m_bPlayerPaused : 1;
+            /* 0x0004:2 */ unsigned int m_bHasCheckpoint : 1;
+            /* 0x0004:3 */ unsigned int _UNUSED : 29;
+        };
         /* 0x0004 */ unsigned int m_uPlayerInfoFlags;
     };
 };

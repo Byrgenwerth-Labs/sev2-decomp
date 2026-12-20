@@ -21,3 +21,13 @@ private:
     /* 0x008C */ bool m_bParticleAgeSet;
     /* 0x008D */ bool m_bNeedsToSetAge;
 };
+
+
+
+
+
+
+
+
+// match: 0x01698CE0
+inline void Sniper2_GlintPFX_Particle_Source::SetNeedsToSetAge(bool bNeed) { m_bNeedsToSetAge = bNeed; }

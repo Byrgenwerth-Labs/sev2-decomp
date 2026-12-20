@@ -32,10 +32,12 @@ private:
     /* 0x0048 */ Asura_LinkList<Axon_Behaviour *> m_xExecutedChildren;
     union {
         /* 0x0054 */ unsigned int m_uContinuousNodeFlags;
-        /* 0x0054:0 */ unsigned int m_bAnyChildFinishedInError : 1;
-        /* 0x0054:1 */ unsigned int m_bAnyChildFinishedWithSuccess : 1;
-        /* 0x0054:2 */ unsigned int m_bWaitingForChildToTerminate : 1;
-        /* 0x0054:3 */ unsigned int m_bExternallyRequestedChildToTerminate : 1;
+        struct {
+            /* 0x0054:0 */ unsigned int m_bAnyChildFinishedInError : 1;
+            /* 0x0054:1 */ unsigned int m_bAnyChildFinishedWithSuccess : 1;
+            /* 0x0054:2 */ unsigned int m_bWaitingForChildToTerminate : 1;
+            /* 0x0054:3 */ unsigned int m_bExternallyRequestedChildToTerminate : 1;
+        };
     };
     /* 0x0058 */ Axon_Behaviour *m_pxActiveChild;
     static const unsigned int uCURRENT_CHUNK_VERSION;

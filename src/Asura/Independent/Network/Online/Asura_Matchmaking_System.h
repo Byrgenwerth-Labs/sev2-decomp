@@ -35,8 +35,10 @@ struct Asura_Matchmaking_States {
     Asura_Matchmaking_States(ASURA_MATCHMAKING_STATE eState, ASURA_MATCHMAKING_STATE ePreviousState);
     union {
         /* 0x0000 */ unsigned int uStates;
-        /* 0x0000:0 */ ASURA_MATCHMAKING_STATE m_eState : 16;
-        /* 0x0000:16 */ ASURA_MATCHMAKING_STATE m_ePreviousState : 16;
+        struct {
+            /* 0x0000:0 */ ASURA_MATCHMAKING_STATE m_eState : 16;
+            /* 0x0000:16 */ ASURA_MATCHMAKING_STATE m_ePreviousState : 16;
+        };
     };
 };
 

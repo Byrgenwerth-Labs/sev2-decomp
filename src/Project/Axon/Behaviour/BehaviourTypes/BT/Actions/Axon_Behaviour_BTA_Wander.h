@@ -47,8 +47,10 @@ private:
     /* 0x005C */ float m_fWaitAtPositionTimer;
     union {
         /* 0x0060 */ unsigned int m_uWanderFlags;
-        /* 0x0060:0 */ unsigned int m_bInRange : 1;
-        /* 0x0060:1 */ unsigned int _UNUSED : 31;
+        struct {
+            /* 0x0060:0 */ unsigned int m_bInRange : 1;
+            /* 0x0060:1 */ unsigned int _UNUSED : 31;
+        };
     };
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };

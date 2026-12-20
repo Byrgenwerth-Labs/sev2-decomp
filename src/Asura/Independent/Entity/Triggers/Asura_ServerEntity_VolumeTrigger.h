@@ -65,13 +65,15 @@ protected:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     /* 0x0028 */ Asura_VolumeGroup *m_pxVolumeGroup;
     /* 0x002C */ unsigned int m_uSpecificGuid;
-    /* 0x0030:0 */ unsigned int m_bHasAlreadyTriggered : 1;
-    /* 0x0030:1 */ unsigned int m_bTriggerOnce : 1;
-    /* 0x0030:2 */ unsigned int m_bTriggerOnNotOccupied : 1;
-    /* 0x0030:3 */ unsigned int m_bTriggersOnClient : 1;
-    /* 0x0030:4 */ unsigned int m_bRotateWithParent : 1;
     union {
-        /* 0x0030:5 */ unsigned int SpareBits : 27;
+        struct {
+            /* 0x0030:0 */ unsigned int m_bHasAlreadyTriggered : 1;
+            /* 0x0030:1 */ unsigned int m_bTriggerOnce : 1;
+            /* 0x0030:2 */ unsigned int m_bTriggerOnNotOccupied : 1;
+            /* 0x0030:3 */ unsigned int m_bTriggersOnClient : 1;
+            /* 0x0030:4 */ unsigned int m_bRotateWithParent : 1;
+            /* 0x0030:5 */ unsigned int SpareBits : 27;
+        };
         /* 0x0030 */ unsigned int m_uFlags;
     };
     /* 0x0034 */ unsigned int m_uTriggeringGuid;

@@ -109,13 +109,15 @@ protected:
 private:
     union {
         /* 0x005C */ unsigned int m_uControllerAnimationFlags;
-        /* 0x005C:0 */ unsigned int m_eCurrentState : 8;
-        /* 0x005C:8 */ unsigned int m_eNewState : 8;
-        /* 0x005C:16 */ unsigned int m_bUseParametricTargetTime : 1;
-        /* 0x005C:17 */ unsigned int m_bIsDeltaAnimation : 1;
-        /* 0x005C:18 */ unsigned int m_bWillBeReadyForDestruction : 1;
-        /* 0x005C:19 */ unsigned int m_bReadyForDestruction : 1;
-        /* 0x005C:20 */ unsigned int m_bCanPlaySounds : 1;
+        struct {
+            /* 0x005C:0 */ unsigned int m_eCurrentState : 8;
+            /* 0x005C:8 */ unsigned int m_eNewState : 8;
+            /* 0x005C:16 */ unsigned int m_bUseParametricTargetTime : 1;
+            /* 0x005C:17 */ unsigned int m_bIsDeltaAnimation : 1;
+            /* 0x005C:18 */ unsigned int m_bWillBeReadyForDestruction : 1;
+            /* 0x005C:19 */ unsigned int m_bReadyForDestruction : 1;
+            /* 0x005C:20 */ unsigned int m_bCanPlaySounds : 1;
+        };
     };
     Asura_AnimationController_Animation &operator=(const Asura_AnimationController_Animation &);
 };

@@ -21,10 +21,12 @@ public:
     class AvoidanceData {
     public:
         /* 0x0000 */ unsigned int m_uEntity;
-        /* 0x0004:0 */ unsigned int m_bActor : 1;
-        /* 0x0004:1 */ unsigned int m_bMoveAsVehicle : 1;
         union {
-            /* 0x0004:2 */ unsigned int m_bSphereStack : 1;
+            struct {
+                /* 0x0004:0 */ unsigned int m_bActor : 1;
+                /* 0x0004:1 */ unsigned int m_bMoveAsVehicle : 1;
+                /* 0x0004:2 */ unsigned int m_bSphereStack : 1;
+            };
             /* 0x0004 */ unsigned int m_uFlags;
         };
         /* 0x0008 */ Asura_Vector_3 m_xVelocity;

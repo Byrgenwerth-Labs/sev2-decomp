@@ -347,45 +347,53 @@ public:
     /* 0x0044 */ unsigned int m_uInt27bits;
     /* 0x0048 */ unsigned int m_uInt0to4;
     /* 0x004C */ bool m_bBoolAs1bit;
-    /* 0x0050:0 */ unsigned int m_bIsControlledByAnyPlayer : 1;
-    /* 0x0050:1 */ unsigned int m_bDamaged : 1;
-    /* 0x0050:2 */ unsigned int m_bCloaked : 1;
-    /* 0x0050:3 */ unsigned int m_bTargeted : 1;
-    /* 0x0050:4 */ unsigned int m_bRemoteControllingVehicle : 1;
-    /* 0x0050:5 */ unsigned int m_bLocalShieldActive : 1;
-    /* 0x0050:6 */ unsigned int m_bCorpseAlphaOut : 1;
-    /* 0x0050:7 */ unsigned int m_bOnGamescene : 1;
-    /* 0x0050:8 */ unsigned int m_bShowHeroFX : 1;
-    /* 0x0050:9 */ unsigned int m_bHero : 1;
-    /* 0x0050:10 */ unsigned int m_bIsIndoors : 1;
     union {
-        /* 0x0050:11 */ unsigned int m_bClientPosAndOriTimeValid : 1;
+        struct {
+            /* 0x0050:0 */ unsigned int m_bIsControlledByAnyPlayer : 1;
+            /* 0x0050:1 */ unsigned int m_bDamaged : 1;
+            /* 0x0050:2 */ unsigned int m_bCloaked : 1;
+            /* 0x0050:3 */ unsigned int m_bTargeted : 1;
+            /* 0x0050:4 */ unsigned int m_bRemoteControllingVehicle : 1;
+            /* 0x0050:5 */ unsigned int m_bLocalShieldActive : 1;
+            /* 0x0050:6 */ unsigned int m_bCorpseAlphaOut : 1;
+            /* 0x0050:7 */ unsigned int m_bOnGamescene : 1;
+            /* 0x0050:8 */ unsigned int m_bShowHeroFX : 1;
+            /* 0x0050:9 */ unsigned int m_bHero : 1;
+            /* 0x0050:10 */ unsigned int m_bIsIndoors : 1;
+            /* 0x0050:11 */ unsigned int m_bClientPosAndOriTimeValid : 1;
+        };
         /* 0x0050 */ unsigned int m_uCUAllFlags;
     };
-    /* 0x0054:0 */ unsigned int m_bActive : 1;
-    /* 0x0054:1 */ unsigned int m_bForceTargetFoot : 1;
-    /* 0x0054:2 */ unsigned int m_bForceTargetVehicle : 1;
-    /* 0x0054:3 */ unsigned int m_bForceTargetIonStrike : 1;
     union {
-        /* 0x0054:4 */ unsigned int m_bTargetable : 1;
+        struct {
+            /* 0x0054:0 */ unsigned int m_bActive : 1;
+            /* 0x0054:1 */ unsigned int m_bForceTargetFoot : 1;
+            /* 0x0054:2 */ unsigned int m_bForceTargetVehicle : 1;
+            /* 0x0054:3 */ unsigned int m_bForceTargetIonStrike : 1;
+            /* 0x0054:4 */ unsigned int m_bTargetable : 1;
+        };
         /* 0x0054 */ unsigned int m_uBF3PhysicalFlags;
     };
-    /* 0x0058:0 */ unsigned int m_u2bitsCB1 : 2;
-    /* 0x0058:2 */ unsigned int m_u7bitsCB1 : 7;
-    /* 0x0058:9 */ unsigned int m_u1bitCB1A : 1;
-    /* 0x0058:10 */ unsigned int m_u13bitsCB1 : 13;
-    /* 0x0058:23 */ unsigned int m_u1bitCB1B : 1;
     union {
-        /* 0x0058:24 */ unsigned int m_u8bitsCB1 : 8;
+        struct {
+            /* 0x0058:0 */ unsigned int m_u2bitsCB1 : 2;
+            /* 0x0058:2 */ unsigned int m_u7bitsCB1 : 7;
+            /* 0x0058:9 */ unsigned int m_u1bitCB1A : 1;
+            /* 0x0058:10 */ unsigned int m_u13bitsCB1 : 13;
+            /* 0x0058:23 */ unsigned int m_u1bitCB1B : 1;
+            /* 0x0058:24 */ unsigned int m_u8bitsCB1 : 8;
+        };
         /* 0x0058 */ unsigned int m_uComplexBitfield1;
     };
-    /* 0x005C:0 */ unsigned int m_u2bitsCB2 : 2;
-    /* 0x005C:2 */ unsigned int m_u7bitsCB2 : 7;
-    /* 0x005C:9 */ unsigned int m_u1bitCB2A : 1;
-    /* 0x005C:10 */ unsigned int m_u13bitsCB2 : 13;
-    /* 0x005C:23 */ unsigned int m_u1bitCB2B : 1;
     union {
-        /* 0x005C:24 */ unsigned int m_u8bitsCB2 : 8;
+        struct {
+            /* 0x005C:0 */ unsigned int m_u2bitsCB2 : 2;
+            /* 0x005C:2 */ unsigned int m_u7bitsCB2 : 7;
+            /* 0x005C:9 */ unsigned int m_u1bitCB2A : 1;
+            /* 0x005C:10 */ unsigned int m_u13bitsCB2 : 13;
+            /* 0x005C:23 */ unsigned int m_u1bitCB2B : 1;
+            /* 0x005C:24 */ unsigned int m_u8bitsCB2 : 8;
+        };
         /* 0x005C */ unsigned int m_uComplexBitfield2;
     };
     /* 0x0060 */ wchar_t m_awcName32[32];
@@ -457,9 +465,11 @@ class Asura_NetMsg_UprightQuatData {
 public:
     void FromQuat(const Asura_Quat &xQuat);
     void ToQuat(Asura_Quat &xQuat) const;
-    /* 0x0000:0 */ unsigned short m_bQuatYNegative : 1;
     union {
-        /* 0x0000:1 */ unsigned short m_usEulerY : 15;
+        struct {
+            /* 0x0000:0 */ unsigned short m_bQuatYNegative : 1;
+            /* 0x0000:1 */ unsigned short m_usEulerY : 15;
+        };
         /* 0x0000 */ unsigned short m_usData;
     };
 };

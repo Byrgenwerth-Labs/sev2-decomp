@@ -39,13 +39,15 @@ protected:
     virtual void MakeClientUpdateMessage();
     /* 0x002C */ Asura_VolumeGroup *m_pxVolumeGroup;
     /* 0x0030 */ float m_fDamageRate;
-    /* 0x0034:0 */ unsigned int m_bUsesDynamicsWhenActive : 1;
-    /* 0x0034:1 */ unsigned int m_bVolumesBlockWaypointCreation : 1;
-    /* 0x0034:2 */ unsigned int m_bInstantDeath : 1;
-    /* 0x0034:3 */ unsigned int m_bDoneTestWhenUsingDynamics : 1;
-    /* 0x0034:4 */ unsigned int m_bRotateWithParent : 1;
     union {
-        /* 0x0034:5 */ unsigned int SpareBits : 27;
+        struct {
+            /* 0x0034:0 */ unsigned int m_bUsesDynamicsWhenActive : 1;
+            /* 0x0034:1 */ unsigned int m_bVolumesBlockWaypointCreation : 1;
+            /* 0x0034:2 */ unsigned int m_bInstantDeath : 1;
+            /* 0x0034:3 */ unsigned int m_bDoneTestWhenUsingDynamics : 1;
+            /* 0x0034:4 */ unsigned int m_bRotateWithParent : 1;
+            /* 0x0034:5 */ unsigned int SpareBits : 27;
+        };
         /* 0x0034 */ unsigned int m_uFlags;
     };
     static const int s_iMaxNumberOfLists;
