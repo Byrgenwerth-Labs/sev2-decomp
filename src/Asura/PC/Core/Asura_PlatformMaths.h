@@ -64,3 +64,152 @@ namespace Asura_Maths {
         return tA < tB ? tA : tB;
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+namespace Asura_Maths {
+    // match: 0x011E8180
+    static inline float Sine(float angle)
+    {
+        return sinf(angle);
+    }
+    // match: 0x011E81E0
+    static inline float Cosine(float angle)
+    {
+        return cosf(angle);
+    }
+
+
+
+
+
+
+
+
+
+    // match: 0x011E8240
+    static inline float ArcCosine(float cosine)
+    {
+        return acosf(cosine);
+    }
+    // match: 0x011E82A0
+    static inline float ArcTangent(float x, float y) {
+        return atan2f(x, y);
+    }
+}
