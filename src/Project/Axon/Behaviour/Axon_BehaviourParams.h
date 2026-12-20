@@ -1,5 +1,11 @@
 #pragma once
 
+#include "BehaviourTrees/Axon_BehaviourTree_Types.h"
+#include "Blackboard/Asura_Blackboard_System.h"
+#include "Blackboard/Asura_Blackboard.h"
+#include "Blueprint/Asura_Blueprint.h"
+#include "Entity/Asura_Entity_Property.h"
+
 enum Axon_BehaviourParams_Types {
     AXON_BP_TYPE_NONE = 0,
     AXON_BP_TYPE_BLANK = 1,

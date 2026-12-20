@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Collections/Deprecated/Asura_FixedArray.h"
+#include "Core/Asura_ClassFactory.h"
 #include "Network/Asura_Network.h"
 #include "Network/Asura_NetworkUtilities.h"
 #include "Network/Asura_Platform_NetSocket.h"

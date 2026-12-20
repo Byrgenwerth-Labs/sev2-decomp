@@ -1,5 +1,10 @@
 #pragma once
 
+#include "Collections/Deprecated/Asura_HashTable.h"
+#include "Collections/Deprecated/Asura_HashTree.h"
+#include "Core/Asura_ClassFactory.h"
+#include "Core/Asura_Mempool.h"
+
 class Asura_Blackboard;
 class Asura_Chunk_Stream;
 class Asura_FlowGraph;

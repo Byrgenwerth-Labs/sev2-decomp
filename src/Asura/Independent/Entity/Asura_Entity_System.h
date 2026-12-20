@@ -1,5 +1,15 @@
 #pragma once
 
+#include "Camera/Asura_Camera.h"
+#include "Core/Asura_ClassFactory.h"
+#include "Core/Asura_DynamicBVH.h"
+#include "Core/Asura_LOS.h"
+#include "Core/Asura_Mempool.h"
+#include "Core/Asura_Timers.h"
+#include "Interface/Asura_CommandConsole.h"
+#include "Network/Asura_Network.h"
+#include "Visibility/Asura_Visibility_System.h"
+
 class Asura_Entity;
 class Asura_Entity_Client;
 class Asura_Entity_PeriodicClientUpdateList;

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Entity/Asura_Entity_System.h"
+
 class Asura_Any_Type;
 class Asura_Blueprint;
 class Asura_Chunk_Memory_Stream;
