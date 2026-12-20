@@ -274,7 +274,8 @@ public:
     static bool IsStartingGame();
     static bool IsInitialised();
     static bool IsInvitationPending();
-    static bool WasInvitedToGame();
+    // match: 0x0166A210
+    static bool WasInvitedToGame() { return s_bInvitedToGame; }
     static bool IsPlayingOnline();
     static void CreateLobby(unsigned int uMaxPlayers, unsigned int uPrivateSlots, unsigned char ucNumTeams, const Asura_Lobby_Attributes &xAttributes);
     static void SetLobbySearchType(ASURA_LOBBY_SEARCH eType);

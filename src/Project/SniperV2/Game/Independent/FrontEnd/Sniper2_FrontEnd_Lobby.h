@@ -40,7 +40,8 @@ private:
     static bool Filter_DeInit(bool bHelp);
 public:
     static void RequestLobbyEntry();
-    static void ClearLobbyRequest();
+    // match: 0x01656590
+    static void ClearLobbyRequest() { s_bRequestLobbyEntry = false; }
     static bool IsLobbyEntryRequested();
     static void SetupTeamNames();
     static bool RequestMap(const unsigned int uMapHash);
