@@ -23,6 +23,10 @@ typedef struct {
     u32 func_va;
     u32 va;
     char *name;
+    u32 depth;
+    u32 block_start;
+    u32 block_len;
+    u32 ordinal; /* 1-based index among statics of the same name in func_va */
 } LocalStatic;
 
 typedef struct {
@@ -358,6 +362,9 @@ u32 func_code_length_target(Ctx *c, const FuncResult *f);
 u32 target_code_end(Ctx *c, u32 va, u32 len);
 u32 func_code_length_ours(const Coff *obj, const FuncResult *f);
 
+/* Parses a VC9 function-local static name "?<local>@?<scope>?<enclosing>@..." into its local name and numeric
+ * lexical scope (MSVC encoding: '0'..'9' -> 1..10; 'A'..'P'+ ending in '@' -> base-16). */
+bool parse_local_static(const char *name, char **local_out, u32 *scope_out);
 /* The CRC variant of contribs.tsv (compare.c): data CRC of the object section's raw bytes. */
 u32 contrib_data_crc(const u8 *data, size_t n);
 /* reloc CRC as cl computes it: a code COMDAT's symbol name (no name for other sections), then the relocations in

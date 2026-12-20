@@ -71,7 +71,7 @@ void ctx_load_local_statics(Ctx *c) {
         return;
     }
     /* parse header columns (# func_va\tkind\t...) */
-    int c_func = -1, c_kind = -1, c_name = -1, c_va = -1;
+    int c_func = -1, c_kind = -1, c_off = -1, c_name = -1, c_depth = -1, c_len = -1, c_va = -1;
     const char *hp = p;
     if (hp + 2 <= nl && hp[0] == '#' && hp[1] == ' ') hp += 2;
     int col = 0;
@@ -82,7 +82,10 @@ void ctx_load_local_statics(Ctx *c) {
         if (clen && hp[clen - 1] == '\r') clen--;
         if (clen == 7 && memcmp(hp, "func_va", 7) == 0) c_func = col;
         else if (clen == 4 && memcmp(hp, "kind", 4) == 0) c_kind = col;
+        else if (clen == 6 && memcmp(hp, "offset", 6) == 0) c_off = col;
         else if (clen == 4 && memcmp(hp, "name", 4) == 0) c_name = col;
+        else if (clen == 5 && memcmp(hp, "depth", 5) == 0) c_depth = col;
+        else if (clen == 6 && memcmp(hp, "length", 6) == 0) c_len = col;
         else if (clen == 2 && memcmp(hp, "va", 2) == 0) c_va = col;
         col++;
         if (!tab) break;
@@ -94,29 +97,44 @@ void ctx_load_local_statics(Ctx *c) {
     }
     int max_col = c_func;
     if (c_kind > max_col) max_col = c_kind;
+    if (c_off > max_col) max_col = c_off;
     if (c_name > max_col) max_col = c_name;
+    if (c_depth > max_col) max_col = c_depth;
+    if (c_len > max_col) max_col = c_len;
     if (c_va > max_col) max_col = c_va;
     VEC(LocalStatic) list = {0};
+    enum { MAX_BLK_DEPTH = 64 };
+    u32 cur_func = 0;
+    u32 blk_start[MAX_BLK_DEPTH] = {0}, blk_len[MAX_BLK_DEPTH] = {0};
+    bool blk_valid[MAX_BLK_DEPTH] = {0};
     p = nl + 1;
     while (p < end) {
         nl = memchr(p, '\n', (size_t)(end - p));
         const char *le = nl ? nl : end;
         if (le > p && le[-1] == '\r') le--;
-        /* fast filter: skip lines without "\tldata\t" */
-        bool has_ldata = false;
+        /* fast filter: only inspect lines with "\tldata\t", "\tblock\t", or "\tend\t" */
+        int row_kind = 0; /* 1=ldata, 2=block, 3=end */
         const char *s = p;
-        while (s + 7 <= le) {
+        while (s + 5 <= le) {
             const char *t = memchr(s, '\t', (size_t)(le - s));
-            if (!t || t + 7 > le) break;
-            if (memcmp(t, "\tldata\t", 7) == 0) {
-                has_ldata = true;
+            if (!t) break;
+            if (t + 7 <= le && memcmp(t, "\tldata\t", 7) == 0) {
+                row_kind = 1;
+                break;
+            }
+            if (t + 7 <= le && memcmp(t, "\tblock\t", 7) == 0) {
+                row_kind = 2;
+                break;
+            }
+            if (t + 5 <= le && memcmp(t, "\tend\t", 5) == 0) {
+                row_kind = 3;
                 break;
             }
             s = t + 1;
         }
-        if (has_ldata) {
-            const char *f_p = NULL, *k_p = NULL, *n_p = NULL, *v_p = NULL;
-            size_t f_n = 0, k_n = 0, n_n = 0, v_n = 0;
+        if (row_kind) {
+            const char *f_p = NULL, *k_p = NULL, *o_p = NULL, *n_p = NULL, *d_p = NULL, *l_p = NULL, *v_p = NULL;
+            size_t f_n = 0, k_n = 0, o_n = 0, n_n = 0, d_n = 0, l_n = 0, v_n = 0;
             const char *cp = p;
             for (int ci = 0; ci <= max_col && cp <= le; ci++) {
                 const char *tab = memchr(cp, '\t', (size_t)(le - cp));
@@ -124,22 +142,69 @@ void ctx_load_local_statics(Ctx *c) {
                 size_t clen = (size_t)(ce - cp);
                 if (ci == c_func) { f_p = cp; f_n = clen; }
                 if (ci == c_kind) { k_p = cp; k_n = clen; }
+                if (ci == c_off) { o_p = cp; o_n = clen; }
                 if (ci == c_name) { n_p = cp; n_n = clen; }
+                if (ci == c_depth) { d_p = cp; d_n = clen; }
+                if (ci == c_len) { l_p = cp; l_n = clen; }
                 if (ci == c_va) { v_p = cp; v_n = clen; }
                 if (!tab) break;
                 cp = tab + 1;
             }
-            if (k_n == 5 && memcmp(k_p, "ldata", 5) == 0 && n_n > 0 && f_n > 0 && v_n > 0) {
-                char fbuf[32], vbuf[32];
-                if (f_n < sizeof fbuf && v_n < sizeof vbuf) {
-                    memcpy(fbuf, f_p, f_n);
-                    fbuf[f_n] = 0;
-                    memcpy(vbuf, v_p, v_n);
-                    vbuf[v_n] = 0;
-                    u32 fva = 0, dva = 0;
-                    if (str_parse_u32(fbuf, &fva) && str_parse_u32(vbuf, &dva)) {
-                        LocalStatic ls = {fva, dva, xstrndup(n_p, n_n)};
-                        vec_push(&list, ls);
+            char fbuf[32];
+            u32 fva = 0;
+            if (f_n > 0 && f_n < sizeof fbuf) {
+                memcpy(fbuf, f_p, f_n);
+                fbuf[f_n] = 0;
+                if (str_parse_u32(fbuf, &fva)) {
+                    if (fva != cur_func) {
+                        cur_func = fva;
+                        memset(blk_valid, 0, sizeof blk_valid);
+                    }
+                    u32 depth = 0;
+                    if (d_n > 0 && d_n < sizeof fbuf) {
+                        memcpy(fbuf, d_p, d_n);
+                        fbuf[d_n] = 0;
+                        str_parse_u32(fbuf, &depth);
+                    }
+                    if (k_n == 5 && memcmp(k_p, "block", 5) == 0) {
+                        u32 boff = 0, blen = 0;
+                        if (o_n > 0 && o_n < sizeof fbuf) {
+                            memcpy(fbuf, o_p, o_n);
+                            fbuf[o_n] = 0;
+                            str_parse_u32(fbuf, &boff);
+                        }
+                        if (l_n > 0 && l_n < sizeof fbuf) {
+                            memcpy(fbuf, l_p, l_n);
+                            fbuf[l_n] = 0;
+                            str_parse_u32(fbuf, &blen);
+                        }
+                        if (depth < MAX_BLK_DEPTH) {
+                            blk_start[depth] = boff;
+                            blk_len[depth] = blen;
+                            blk_valid[depth] = true;
+                        }
+                    } else if (k_n == 3 && memcmp(k_p, "end", 3) == 0) {
+                        if (depth < MAX_BLK_DEPTH) blk_valid[depth] = false;
+                    } else if (k_n == 5 && memcmp(k_p, "ldata", 5) == 0 && n_n > 0 && v_n > 0 && v_n < sizeof fbuf) {
+                        memcpy(fbuf, v_p, v_n);
+                        fbuf[v_n] = 0;
+                        u32 dva = 0;
+                        if (str_parse_u32(fbuf, &dva)) {
+                            u32 bs = 0, bl = 0;
+                            if (depth > 0 && depth - 1 < MAX_BLK_DEPTH && blk_valid[depth - 1]) {
+                                bs = blk_start[depth - 1];
+                                bl = blk_len[depth - 1];
+                            }
+                            u32 ord = 1;
+                            for (size_t j = list.len; j-- > 0 && list.data[j].func_va == fva;) {
+                                if (strlen(list.data[j].name) == n_n && memcmp(list.data[j].name, n_p, n_n) == 0) {
+                                    ord = list.data[j].ordinal + 1;
+                                    break;
+                                }
+                            }
+                            LocalStatic ls = {fva, dva, xstrndup(n_p, n_n), depth, bs, bl, ord};
+                            vec_push(&list, ls);
+                        }
                     }
                 }
             }
