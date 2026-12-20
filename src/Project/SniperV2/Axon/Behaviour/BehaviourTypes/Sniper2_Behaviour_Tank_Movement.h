@@ -11,7 +11,6 @@ class Asura_Vector_2;
 class Asura_Vector_3;
 class Sniper2_Brain_Vehicle;
 class Sniper2_ServerVehicle_Tank;
-
 // vtable: 0x019CAF48
 // pdbx: 0x23E23, 304 bytes, vtable 0x019CAF48
 class Sniper2_Behaviour_Tank_Movement : public Axon_Behaviour {
@@ -48,7 +47,8 @@ public:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos);
-    void SetShouldTurnToFaceMGThreat(bool bVal);
+    // match: 0x014A4700
+    void SetShouldTurnToFaceMGThreat(bool bVal) { m_bTurnToFaceMGThreat = bVal; }
 protected:
     void SwitchToTraversalState(Sniper2_Behaviour_Tank_Movement::TRAVERSAL_STATE eState);
     void ChooseLinkToTake(const unsigned int uSourceNodeGuid, unsigned int &uLinkGuid);
@@ -111,6 +111,3 @@ private:
     static float s_fAngVelocityAcceleration;
 public:
 };
-
-// match: 0x014A4700
-inline void Sniper2_Behaviour_Tank_Movement::SetShouldTurnToFaceMGThreat(bool bVal) { m_bTurnToFaceMGThreat = bVal; }
