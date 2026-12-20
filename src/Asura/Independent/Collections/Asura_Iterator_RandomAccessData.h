@@ -14,6 +14,7 @@ public:
     typedef typename CollectionType::DataType DataType;
     typedef Asura_IteratorTag_RandomAccess CategoryType;
 
+    Asura_ConstIterator_RandomAccess();
     Asura_ConstIterator_RandomAccess(const Asura_ConstIterator_RandomAccess<CollectionType> &xOther);
     THIS_CLASS &operator=(const THIS_CLASS &xOther);
     int operator-(const THIS_CLASS &xOther) const;
@@ -40,7 +41,6 @@ protected:
     };
     unsigned int m_uCurrent;
 };
-
 
 
 

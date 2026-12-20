@@ -26,9 +26,19 @@ public:
     bool Update(const float fTimeStep);
     bool Update(const float fTimeStep, const Asura_Quat &xLSMOCurrentOrientation, const Asura_Quat &xLSMOFinalOrientation);
     void Finish();
-    bool HasReachedFinal(const Asura_Quat &xCurrent) const;
+    // match: 0x00E4D9E0
+    // Asura_MoveData_OrientationInterpolation::HasReachedFinal
+    bool HasReachedFinal(const Asura_Quat &xCurrent) const { return xCurrent.ApproximatelyEquals(m_xFinal, m_fReachedFinalEpsilon); }
     bool HasExceededDuration() const;
-    void SetInitial(const Asura_Quat &xInitial);
+    // match: 0x00E4E3A0
+    // Asura_MoveData_OrientationInterpolation::SetInitial
+    void SetInitial(const Asura_Quat &xInitial)
+    {
+        m_bInitialSet = 1;
+        m_xInitial = xInitial;
+        m_xCurrent = m_xInitial;
+        m_xActual = m_xInitial;
+    }
     void SetInitial(const Asura_Matrix_3x3 &xInitial);
     void SetFinal(const Asura_Quat &xFinal);
     void SetFinal(const Asura_Matrix_3x3 &xFinal);
@@ -39,9 +49,13 @@ public:
     void SetSnapToFinal(const bool);
     bool IsDurationBased() const;
     bool IsSpeedBased() const;
-    bool IsHermiteBlend() const;
+    // match: 0x00E4C930
+    // Asura_MoveData_OrientationInterpolation::IsHermiteBlend
+    bool IsHermiteBlend() const { return static_cast<bool>(m_bHermiteBlend); }
     void SetMovementOffsetOperation(Asura_MoveData_OrientationInterpolation::MovementOffsetOperation eOperation);
-    Asura_MoveData_OrientationInterpolation::MovementOffsetOperation GetMovementOffsetOperation() const;
+    // match: 0x00E4E470
+    // Asura_MoveData_OrientationInterpolation::GetMovementOffsetOperation
+    Asura_MoveData_OrientationInterpolation::MovementOffsetOperation GetMovementOffsetOperation() const { return static_cast<MovementOffsetOperation>(m_eMovementOffsetOperation); }
     const Asura_Quat &GetInitial() const;
     const Asura_Quat &GetCurrent() const;
     const Asura_Quat &GetFinal() const;
@@ -77,14 +91,16 @@ private:
     /* 0x00B0 */ float m_fSingularityAngle;
     union {
         /* 0x00B4 */ unsigned int m_uFlags;
-        /* 0x00B4:0 */ unsigned int m_bInitialSet : 1;
-        /* 0x00B4:1 */ unsigned int m_bFinalSet : 1;
-        /* 0x00B4:2 */ unsigned int m_bSnapToFinal : 1;
-        /* 0x00B4:3 */ unsigned int m_bDurationBased : 1;
-        /* 0x00B4:4 */ unsigned int m_bSpeedBased : 1;
-        /* 0x00B4:5 */ unsigned int m_bHermiteBlend : 1;
-        /* 0x00B4:6 */ unsigned int m_bHasSingularityHintAxis : 1;
-        /* 0x00B4:7 */ unsigned int m_eMovementOffsetOperation : 4;
+        struct {
+            /* 0x00B4:0 */ unsigned int m_bInitialSet : 1;
+            /* 0x00B4:1 */ unsigned int m_bFinalSet : 1;
+            /* 0x00B4:2 */ unsigned int m_bSnapToFinal : 1;
+            /* 0x00B4:3 */ unsigned int m_bDurationBased : 1;
+            /* 0x00B4:4 */ unsigned int m_bSpeedBased : 1;
+            /* 0x00B4:5 */ unsigned int m_bHermiteBlend : 1;
+            /* 0x00B4:6 */ unsigned int m_bHasSingularityHintAxis : 1;
+            /* 0x00B4:7 */ unsigned int m_eMovementOffsetOperation : 4;
+        };
     };
     Asura_MoveData_OrientationInterpolation &operator=(const Asura_MoveData_OrientationInterpolation &);
 };

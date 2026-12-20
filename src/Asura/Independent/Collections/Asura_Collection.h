@@ -18,6 +18,16 @@ private:
     Asura_Collection();
 };
 
+template <typename T>
+class Asura_ReferenceWrapper {
+public:
+    Asura_ReferenceWrapper(T &xReference) : m_pxReference(&xReference) {}
+    Asura_ReferenceWrapper(const Asura_ReferenceWrapper<T> &xOther) : m_pxReference(xOther.m_pxReference) {}
+    operator T &() { return *m_pxReference; }
+private:
+    T *m_pxReference;
+};
+
 
 
 

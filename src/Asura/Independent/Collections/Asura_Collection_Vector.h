@@ -200,11 +200,11 @@ public:
     Iterator GetEnd();
 
 
-
-
-
-
-
+    const T *GetBack() const;
+    T *GetBack();
+    const T *GetFront() const;
+    T *GetFront();
+    bool Contains(ParamType xData) const;
     // match: 0x00D227F0
     Iterator BeginIteration() { return GetBegin(); }
     // match: 0x00D22850

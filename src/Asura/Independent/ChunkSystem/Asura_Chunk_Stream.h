@@ -36,7 +36,7 @@ class Asura_WriteToStream_Bitfield_Wrapper {
 public:
     Asura_WriteToStream_Bitfield_Wrapper(const T &xValue) : m_xValue(xValue) {}
     // match: 0x00B35AB0
-    void Add(const unsigned int xValue, const unsigned int uNumberOfBits) {}
+    void Add(const T xValue, const unsigned int uNumberOfBits) {}
 private:
     Asura_WriteToStream_Bitfield_Wrapper &operator=(const Asura_WriteToStream_Bitfield_Wrapper &);
     const T &m_xValue;
@@ -81,7 +81,9 @@ public:
     void SkipPadding(const unsigned int);
     void Skip2BytePadding();
     void Skip4BytePadding();
-    void SkipString();
+    // match: 0x00BDE3A0
+    // Asura_Chunk_Stream::SkipString
+    void SkipString() { ReadString(static_cast<Asura_String *>(NULL)); }
     unsigned int WriteString(const Asura_String &);
     unsigned int ReadString(char *, unsigned int);
     unsigned int ReadString(Asura_String *);
@@ -169,8 +171,6 @@ protected:
     int m_iChunkSize;
     unsigned int m_uResourceFileSizeOffset;
     static unsigned char s_ucPaddingValue;
-
-
 
 
 
