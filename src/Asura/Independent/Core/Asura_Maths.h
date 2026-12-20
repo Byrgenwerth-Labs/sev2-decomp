@@ -2989,3 +2989,32 @@ private:
     Asura_AVector3 m_xCentre;
     Asura_AMatrix3x3 m_xOrientation;
 };
+namespace Asura_Maths {
+    // addr: 0x01A488AC
+    extern const Asura_Euler_3 ZeroEuler3;
+    // addr: 0x01A488D0
+    extern const Asura_AVector4 ZeroAVector4W0;
+    // addr: 0x01A488E0
+    extern const Asura_AVector4 ZeroAVector4W1;
+    // addr: 0x01A48920
+    extern const Asura_AMatrix4x4 IdentityAMatrix4x4;
+
+    // match: 0x00CC38A0
+    // Asura_Maths::ApproximatelyEquals
+    static inline bool ApproximatelyEquals(const float fValue1, const float fValue2, const float fEpsilon)
+    {
+        return Asura_Maths::Abs(fValue1 - fValue2) < fEpsilon;
+    }
+}
+
+// match: 0x00D208D0
+inline Asura_Bounding_Rectangle::Asura_Bounding_Rectangle(const float fMinX, const float fMinY, const float fMaxX, const float fMaxY)
+    : MinX(fMinX), MinY(fMinY), MaxX(fMaxX), MaxY(fMaxY)
+{
+}
+
+// match: 0x00CF0CB0
+inline float Asura_Bounding_Rectangle::GetWidth() const { return Asura_Maths::Abs(MaxX - MinX); }
+
+// match: 0x00CF0D20
+inline float Asura_Bounding_Rectangle::GetHeight() const { return Asura_Maths::Abs(MaxY - MinY); }

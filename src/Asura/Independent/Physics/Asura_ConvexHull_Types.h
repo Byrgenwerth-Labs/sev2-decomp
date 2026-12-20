@@ -152,6 +152,44 @@ private:
 
 
 
+class Asura_ConvexHull_OBB {
+public:
+    // match: 0x00CC4860
+    Asura_ConvexHull_OBB(const Asura_OBB &xOBB)
+    {
+        Asura_Matrix_3x3 xOrient;
+        xOBB.GetOrientation().ToMat3(xOrient);
+        Asura_Vector_3 xHalfExtents(xOBB.GetHalfExtents());
+        m_xCentre = Asura_Vector_3(xOBB.GetCentre());
+        m_xOffsetX = xOrient.GetColumn0() * xHalfExtents.GetX();
+        m_xOffsetY = xOrient.GetColumn1() * xHalfExtents.GetY();
+        m_xOffsetZ = xOrient.GetColumn2() * xHalfExtents.GetZ();
+    }
+    Asura_ConvexHull_OBB(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Matrix_3x3 &);
+    // match: 0x00CC5400
+    Asura_Vector_3 GetSupportPoint(const Asura_Vector_3 &xAxis) const
+    {
+        const float fX = xAxis * m_xOffsetX;
+        const float fY = xAxis * m_xOffsetY;
+        const float fZ = xAxis * m_xOffsetZ;
+        Asura_Vector_3 xPoint(m_xCentre);
+        xPoint += (fX >= 0.0f) ? -m_xOffsetX : m_xOffsetX;
+        xPoint += (fY >= 0.0f) ? -m_xOffsetY : m_xOffsetY;
+        xPoint += (fZ >= 0.0f) ? -m_xOffsetZ : m_xOffsetZ;
+        return xPoint;
+    }
+    // match: 0x00CC5610
+    Asura_Vector_3 GetCentre() const
+    {
+        return m_xCentre;
+    }
+private:
+    Asura_Vector_3 m_xCentre;
+    Asura_Vector_3 m_xOffsetX;
+    Asura_Vector_3 m_xOffsetY;
+    Asura_Vector_3 m_xOffsetZ;
+};
+
 class Asura_ConvexHull_Cylinder {
 public:
     // match: 0x00CC4A60

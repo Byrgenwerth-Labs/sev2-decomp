@@ -87,3 +87,22 @@ public:
         }
     }
 };
+
+template <typename TBaseIter, typename TData>
+class Asura_IteratorAdapter_KeyDataPair : public TBaseIter {
+public:
+    typedef Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> THIS_CLASS;
+    typedef TBaseIter PARENT;
+    typedef typename TBaseIter::CollectionType CollectionType;
+    typedef typename TBaseIter::DataType KeyDataPairType;
+    typedef typename KeyDataPairType::Type1 KeyType;
+    typedef TData DataType;
+
+    Asura_IteratorAdapter_KeyDataPair();
+    Asura_IteratorAdapter_KeyDataPair(const Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &);
+    Asura_IteratorAdapter_KeyDataPair(const TBaseIter &);
+    Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &operator=(const Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &);
+    KeyType GetKey();
+    TData *GetDataPointer();
+    TData &GetData();
+};

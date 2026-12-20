@@ -354,6 +354,8 @@ private:
 
 
 
+// match: 0x01405900
+inline CSteamID::CSteamID(unsigned int unAccountID, unsigned int unAccountInstance, EUniverse eUniverse, EAccountType eAccountType) { InstancedSet(unAccountID, unAccountInstance, eUniverse, eAccountType); }
 
 
 
@@ -404,6 +406,8 @@ private:
 
 
 
+// match: 0x01405970
+inline void CSteamID::InstancedSet(unsigned int unAccountID, unsigned int unInstance, EUniverse eUniverse, EAccountType eAccountType) { m_steamid.m_comp.m_unAccountID = unAccountID; m_steamid.m_comp.m_EUniverse = eUniverse; m_steamid.m_comp.m_EAccountType = eAccountType; m_steamid.m_comp.m_unAccountInstance = unInstance; }
 
 
 
@@ -616,12 +620,8 @@ inline unsigned __int64 CSteamID::ConvertToUint64() const
 
 
 
-
-
-
-
-
-
+// match: 0x01414CE0
+inline bool CSteamID::operator!=(const CSteamID &val) const { return !operator==(val); }
 
 
 

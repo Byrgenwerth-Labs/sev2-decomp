@@ -577,12 +577,12 @@ inline bool Asura_ClassFactory_Base::Create_Internal(const T &xClass, T *&pxNewC
 
 
 
-
-
-
-
-
-
+template <class T>
+inline void Asura_ClassFactory_Base::Destroy_Internal(T *&pxClass) const
+{
+    delete pxClass;
+    pxClass = NULL;
+}
 
 template <class T>
 class Asura_AbstractClassFactory_CreationFunctor : public Asura_ClassFactory_CreationFunctor_Base {
@@ -699,8 +699,12 @@ inline bool Asura_AbstractClassFactory<T>::Create(const T &xClass, T *&pxNewClas
 }
 
 template <class T>
-inline void Asura_ClassFactory_Base::Destroy_Internal(T *&pxClass) const
-{
-    delete pxClass;
-    pxClass = NULL;
-}
+class Asura_ConcreteClassFactory_CreationFunctor : public Asura_ClassFactory_CreationFunctor_Base {
+    Asura_ConcreteClassFactory_CreationFunctor(const Asura_ConcreteClassFactory_CreationFunctor<T> &);
+public:
+    Asura_ConcreteClassFactory_CreationFunctor();
+    virtual void *Create(const void *) const;
+    virtual void *Create() const;
+private:
+    Asura_ConcreteClassFactory_CreationFunctor<T> &operator=(const Asura_ConcreteClassFactory_CreationFunctor<T> &);
+};

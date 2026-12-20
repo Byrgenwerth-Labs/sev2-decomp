@@ -1,10 +1,9 @@
 #pragma once
 
 #include "Collections/Asura_Collection.h"
+#include "Collections/Asura_Iterator_HashTable.h"
 
 struct Asura_CollectionTag_UnsortedKeyData;
-template <typename T1, typename T2, typename T3> class Asura_ConstIterator_HashTable;
-template <typename T1, typename T2, typename T3> class Asura_Iterator_HashTable;
 template <typename T1, typename T2> class Asura_Pair;
 
 // pdbx: class template (43 instances in PDB); trait-varying methods omitted
@@ -51,16 +50,23 @@ public:
     typedef Asura_Iterator_HashTable<Asura_Collection_HashTable<T1, T2, T3>, T2, Asura_CollectionNode_HashTable<T1, T2> > Iterator;
     typedef Asura_ConstIterator_HashTable<Asura_Collection_HashTable<T1, T2, T3>, T2, Asura_CollectionNode_HashTable<T1, T2> > ConstIterator;
     typedef Asura_ConstIterator_HashTable<Asura_Collection_HashTable<T1, T2, T3>, Asura_Pair<T1, T2>, Asura_CollectionNode_HashTable<T1, T2> > SaveIterator;
-    Asura_Collection_HashTable(const unsigned int uNumBuckets = 0, Asura_CollectionHelper_Allocation *pxAllocator = NULL);
+    Asura_Collection_HashTable(const Asura_Collection_HashTable<T1, T2, T3> &);
+    Asura_Collection_HashTable(const unsigned int, Asura_CollectionHelper_Allocation * = 0);
+    Asura_Collection_HashTable(Asura_CollectionHelper_Allocation * = 0);
     ~Asura_Collection_HashTable();
     Asura_Collection_HashTable<T1, T2, T3> &operator=(const Asura_Collection_HashTable<T1, T2, T3> &);
     void SetNumBuckets(const unsigned int);
-    bool Insert(const Asura_Pair<T1, T2> &);
     bool Insert(const T1, const T2);
+    bool Insert(const Asura_Pair<T1, T2> &);
     Asura_Iterator_HashTable<Asura_Collection_HashTable<T1, T2, T3>, T2, Asura_CollectionNode_HashTable<T1, T2> > InsertReturningIterator(const Asura_Pair<T1, T2> &);
     void Clear();
     void Release();
     bool Erase(Asura_Iterator_HashTable<Asura_Collection_HashTable<T1, T2, T3>, T2, Asura_CollectionNode_HashTable<T1, T2> > &);
+    bool Erase(const T1);
+    T2 *Find(const T1) const;
+    Asura_ConstIterator_HashTable<Asura_Collection_HashTable<T1, T2, T3>, T2, Asura_CollectionNode_HashTable<T1, T2> > FindIterator(const T1) const;
+    Asura_Iterator_HashTable<Asura_Collection_HashTable<T1, T2, T3>, T2, Asura_CollectionNode_HashTable<T1, T2> > FindIterator(const T1);
+    bool Contains(const T1) const;
     unsigned int GetSize() const;
     bool IsEmpty() const;
     Asura_Iterator_HashTable<Asura_Collection_HashTable<T1, T2, T3>, T2, Asura_CollectionNode_HashTable<T1, T2> > GetBegin();

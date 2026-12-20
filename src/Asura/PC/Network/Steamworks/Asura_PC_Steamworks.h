@@ -213,7 +213,8 @@ public:
     static void ShowSteamOverlayToUser(const CSteamID, bool);
     static void ShowSteamOverlayToWebPage(const char *const);
     static bool IsSteamOverlayActive();
-    static unsigned int GetLoopbackAddress();
+    // match: 0x014133B0
+    static unsigned int GetLoopbackAddress() { return 0x7F000001; }
     static void BypassApplicationMutex();
     static bool IsSteamCommandLineParam(const char *);
     static void DealWithCommandLineParam(const char *, const char *);
@@ -261,7 +262,6 @@ private:
     static Asura_PC_Steam_Callback<GameOverlayActivated_t> s_xCallback_OverlayToggled;
     static Asura_PC_Steam_Callback<SteamShutdown_t> s_xCallback_Shutdown;
 };
-
 
 
 
@@ -471,8 +471,8 @@ private:
 
 
 
-
-
+// match: 0x013E8510
+inline void Asura_PC_Steamworks::BypassApplicationMutex() { s_bShouldUseAppMutex = false; }
 
 
 
