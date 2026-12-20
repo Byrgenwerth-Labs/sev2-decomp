@@ -25,6 +25,7 @@ public:
     void Release();
     bool PushBack(const T);
     bool PushFront(const T);
+    bool Insert(const T);
     void Clear();
     bool PopBack();
     bool PopFront();
