@@ -32,6 +32,8 @@ class Asura_Matrix_3x3;
 class Asura_Quat;
 class Asura_Vector_3;
 
+#define ASURA_ANIMATION_SKIN_COUNT 3
+
 // pdbx: 0x669A, 72 bytes
 class Asura_Cached_KeyFrame {
 public:
@@ -112,7 +114,8 @@ public:
     Asura_Hierarchy_Tween *GetTweenStore();
     Asura_Animation_ControllerData &GetControllerData();
     void SetSkin(unsigned int uHashSkin, unsigned int uSkinIndex);
-    void SetParent(Asura_Animation *pxParentAnimation);
+    // match: 0x0116D330
+    void SetParent(Asura_Animation *pxParentAnimation) { m_pxParent = pxParentAnimation; }
     void SetParentEntity(unsigned int uGUID);
     bool GetRespectMaterialOverrides() const;
     void SetRespectMaterialOverrides(bool bRespectMaterialOverrides, bool bPropagateToAttachments);
