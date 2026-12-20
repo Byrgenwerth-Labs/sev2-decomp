@@ -1,0 +1,33 @@
+#pragma once
+
+class Asura_Environment;
+class Asura_String;
+template <typename T> class Asura_TemplateHashTree;
+
+// pdbx: 0x1411C, 1 bytes
+class Asura_Environment_System {
+public:
+    static void Initialise();
+    static void Shutdown();
+    static void Reset();
+    static void Update();
+    static bool EnvironmentExists();
+    static Asura_Environment *CreateEnvironment(const char *);
+    static bool DestroyEnvironment(const unsigned int);
+    static void CreateAndSetEnvironment(const char *);
+    static void SetCurrentEnvironment(const unsigned int);
+    static void SetCurrentEnvironment(Asura_Environment *);
+    static Asura_Environment &GetCurrentEnvironment();
+    static Asura_Environment *GetEnvironment();
+    static Asura_Environment *GetEnvironment(const Asura_String &);
+    static Asura_Environment *GetEnvironment(const char *);
+    static Asura_Environment *GetEnvironment(const unsigned int);
+    static unsigned int GetNumEnvironments();
+private:
+    static Asura_Environment *s_pxCurrentEnvironment;
+    static Asura_TemplateHashTree<Asura_Environment> s_xEnvironmentTree;
+    static void Platform_Initialise();
+    static void Platform_Update();
+    static void Platform_Reset();
+    static void Platform_Shutdown();
+};
