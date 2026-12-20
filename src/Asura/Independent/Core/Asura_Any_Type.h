@@ -461,3 +461,7 @@ inline bool Asura_Any_Type::CopyTo(T &xValue) const
     xValue = static_cast<const Any<T> *>(m_pxAnyBase)->m_xValue;
     return true;
 }
+
+class Asura_Chunk_Stream;
+Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Any_Type &xValue);
+Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Asura_Any_Type &xValue);
