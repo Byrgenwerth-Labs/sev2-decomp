@@ -304,6 +304,7 @@ public:
     static int GetMultipleStripInstancingThreshold();
     static void Platform_RenderInstanceHierarchyDecal(const Asura_Animation *pxAnim, unsigned int uCamVisFlags);
 private:
+    friend class Asura_Animation_System;
     static void Initialise();
     static void Shutdown();
     static void Reset();
@@ -338,4 +339,42 @@ inline void Asura_Hierarchy_Anim::Initialise(int bones, float duration, bool bHa
     Duration = duration;
     m_bHasMovementData = bHasMovementData;
     BoneAnims = (GetBoneArraySize() > 0) ? new Asura_Hierarchy_Bone_Anim[GetBoneArraySize()] : NULL;
+}
+
+// match: 0x00B8BA60
+inline unsigned int Asura_Hierarchy_Skin::GetBoneHierarchyHash() const
+{
+    return m_uBoneHierarchyHash;
+}
+
+// match: 0x00B8BAA0
+inline unsigned int Asura_Hierarchy_Skin::GetBoneHashID(int iBoneID) const
+{
+    return (iBoneID < NumberOfBones) ? (m_puBoneIDs ? m_puBoneIDs[iBoneID] : 0u) : 0u;
+}
+
+// match: 0x00B8B670
+inline Asura_Hierarchy_Anim::Asura_Hierarchy_Anim()
+{
+    Initialise();
+}
+
+// match: 0x00B8BB50
+inline unsigned int Asura_Hierarchy_Anim::GetBoneHierarchyHash() const
+{
+    return m_uBoneHierarchyHash;
+}
+
+// match: 0x00B8BB90
+inline int Asura_Hierarchy_Anim::GetBoneIDFromHash(unsigned int uBoneHash) const
+{
+    if (m_puBoneIDs == NULL) {
+        return -1;
+    }
+    for (int i = 0; i < NumberOfBones; ++i) {
+        if (m_puBoneIDs[i] == uBoneHash) {
+            return i;
+        }
+    }
+    return -1;
 }

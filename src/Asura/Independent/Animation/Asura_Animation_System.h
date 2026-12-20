@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Core/Resources/Asura_ResourceSet.h"
+
 class Asura_Animation_SoundInstance;
 template <typename T1, typename T2, typename T3> class Asura_Collection_HashTable;
 template <typename T> class Asura_Collection_Vector;
@@ -77,3 +79,15 @@ public:
     /* 0x001C */ unsigned int m_uAltSoundEvent;
     /* 0x0020 */ unsigned int m_uDialogueEvent;
 };
+
+// match: 0x00B8B6E0
+inline Asura_Hierarchy_Anim *Asura_Animation_System::GetAnimByHash(unsigned int uHash)
+{
+    return s_xAnimResourceSet.GetResource(uHash);
+}
+
+// match: 0x00B71B40
+inline Asura_Hierarchy_Skin *Asura_Animation_System::GetSkinByHash(unsigned int uHash)
+{
+    return s_xSkinResourceSet.GetResource(uHash);
+}
