@@ -5,7 +5,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x16B1D, 96 bytes, vtable 0x019D3A34
+// vtable: 0x019D3A34
 class Sniper2_BehaviourParams_BTD_Attach : public Axon_BehaviourParams_BTD_Base {
 public:
     typedef Axon_BehaviourParams_BTD_Base PARENT;
@@ -19,5 +19,30 @@ protected:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x014B7390
+inline const char *Sniper2_BehaviourParams_BTD_Attach::GetTypeName() const { return GetTypeNameStatic(); }
+// match: 0x014B73E0
+inline const char *Sniper2_BehaviourParams_BTD_Attach::GetTypeNameStatic() { return "Attach"; }
