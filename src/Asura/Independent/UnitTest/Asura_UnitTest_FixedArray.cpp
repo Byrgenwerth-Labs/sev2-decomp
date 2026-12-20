@@ -15,7 +15,6 @@ bool evilg_Asura_UnitTest_FixedArray;
 
 
 
-
 // vtable: 0x019A93C0
 class FixedArrayGeneralTestsTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -28,6 +27,7 @@ protected:
 // data: 0x01E59900
 FixedArrayGeneralTestsTest FixedArrayGeneralTestsInstance;
 // match: 0x012E1020
+// stop: DIFF 7479/7479 (reloc CRC identical): unnamed temp slots ($T) wrap at a different offset after PCH growth (matched 100% at commit 7b6c82f before Asura_PlatformMaths.h additions)
 void FixedArrayGeneralTestsTest::PerformTest() {
     Asura_FixedArray<int, 4> xArray;
     xArray[0] = 10;

@@ -61,7 +61,6 @@ class SixtyFourBitSortTest : public Asura_UnitTest_Test { typedef Asura_UnitTest
 // data: 0x01E592E8
 SixtyFourBitClampToRangeTest SixtyFourBitClampToRangeInstance;
 // match: 0x01235730
-// stop: DIFF 8557/8557 (reloc CRC identical): first const-ref temp (1LL) allocated at [ebp-0xd8] instead of [ebp-0x1388], shifting 199 remaining temps by -0x10
 void SixtyFourBitMin_Max_TestsTest::PerformTest() {
     ASURA_UNITTEST_CHECK(0LL == Asura_Maths::Min( 0LL, 1LL ));
     ASURA_UNITTEST_CHECK(0LL == Asura_Maths::Min( 1LL, 0LL ));
@@ -107,6 +106,7 @@ void SixtyFourBitMin_Max_TestsTest::PerformTest() {
     ASURA_UNITTEST_CHECK(999ULL == Asura_Maths::Max( 998ULL, 999ULL ));
     ASURA_UNITTEST_CHECK((0ULL - 1) == Asura_Maths::Max( 0ULL, (0ULL - 1) ));
 }
+
 
 
 // match: 0x01238100
