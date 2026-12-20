@@ -48,6 +48,7 @@
 #include "Inventory/Sniper2_Inventory_System.h"
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
+#include "Network/Sniper2_Player.h"
 #include "Rendering/Asura_Render.h"
 #include "Sound/Asura_Sound_Event_Storage.h"
 #include "Sound/Asura_Sound_Event_System.h"
@@ -177,7 +178,6 @@ float Sniper2_Actor_InputHandler::s_fTimeInLockedAirlock = 0.0f;
 
 // data: 0x01A396DC
 static float dbg_fAimDirectionLimitAngleLeewayMultiplier = 1.05f;
-
 
 
 
@@ -2098,242 +2098,242 @@ void Sniper2_Actor_InputHandler::UpdateZoom(Sniper2_ClientEntity_Actor &xClient)
 
 
 
+
 // match: 0x01713FC0
-// stop: incomplete: not yet reconstructed
 // Sniper2_Actor_InputHandler::UpdateAiming
-void Sniper2_Actor_InputHandler::UpdateAiming(Sniper2_ClientEntity_Actor &)
+void Sniper2_Actor_InputHandler::UpdateAiming(Sniper2_ClientEntity_Actor &xClient)
 {
+    Sniper2_Actor_Camera *pxCamera = xClient.GetActorCamera();
+    if (pxCamera == NULL) {
+        return;
+    }
+
+    m_fTimeInAim += Asura_Timers::GetFrameTime();
+
+    const Sniper2_Player *pxPlayer = Sniper2_Game_Core::GetPlayer();
+    const bool bInBulletCam = (pxPlayer != NULL && pxPlayer->IsBulletCamActive());
+
+    Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = xClient.GetCurrentWeapon();
+    const Sniper2_Inventory_Item *pxItem = xClient.GetCurrentItem();
+    const Sniper2_InventoryItem_Projectile *pxProj = NULL;
+    if (pxItem != NULL && pxItem->GetItemType() == SNIPER2_INVENTORYITEMTYPE_PROJECTILE) {
+        pxProj = static_cast<const Sniper2_InventoryItem_Projectile *>(pxItem);
+    }
+
+    const bool bCurrentWeaponBinoculars = (pxCurrentWeapon != NULL && pxCurrentWeapon->GetWeaponType() == SNIPER2_WT_BINS);
+
+    if (!bInBulletCam) {
+        bool bADSOrScope = (GetControlMapValue(ADS_OR_SCOPE) > 0.0f);
+        bool bADSOrScopeToggle = (GetControlMapValue(ADS_OR_SCOPE_TOGGLE) > 0.0f);
+        bool bADSOnly = (GetControlMapValue(ADS_ONLY) > 0.0f);
+        bool bADSOnlyToggle = (GetControlMapValue(ADS_ONLY_TOGGLE) > 0.0f);
+        bool bBinoculars = (GetControlMapValue(BINOCULARS) > 0.0f);
+        bool bBinocularsToggle = (GetControlMapValue(BINOCULARS_TOGGLE) > 0.0f);
+        if (!xClient.GetWeaponInSlot(SNIPER2_WEAPON_SLOT_BINOS)) {
+            bBinoculars = false;
+        }
+
+        const bool bSprinting = (xClient.GetMovementSpeed() == SNIPER2_MOVESPEED_FAST);
+
+        if (xClient.IsPlayerOnGS2() || xClient.IsCarryingBody() || xClient.IsMounted() || xClient.IsIncapacitated() || bSprinting) {
+            m_eRequestedAim = AT_NOT_AIMING;
+            m_bScopeToggled = false;
+            m_bADSToggled = false;
+            m_bBinsToggled = false;
+        } else {
+            if (bBinoculars) {
+                m_eRequestedAim = AT_BINOCULARS;
+                m_bScopeToggled = false;
+                m_bADSToggled = false;
+                m_bBinsToggled = false;
+            } else if (bADSOrScope) {
+                m_eRequestedAim = AT_SCOPE;
+                m_bScopeToggled = false;
+                m_bADSToggled = false;
+                m_bBinsToggled = false;
+            } else if (bADSOnly) {
+                m_eRequestedAim = AT_ADS;
+                m_bScopeToggled = false;
+                m_bADSToggled = false;
+                m_bBinsToggled = false;
+            } else {
+                m_eRequestedAim = AT_NOT_AIMING;
+            }
+
+            if (bBinocularsToggle) {
+                m_bBinsToggled = !m_bBinsToggled;
+                m_bADSToggled = false;
+                m_bScopeToggled = false;
+            }
+            if (m_bBinsToggled) {
+                m_eRequestedAim = AT_BINOCULARS;
+            }
+
+            bool bHoldingRifle = false;
+            if (pxCurrentWeapon != NULL) {
+                if (pxCurrentWeapon->GetWeaponType() == SNIPER2_WT_RIFLE) {
+                    bHoldingRifle = true;
+                } else if (pxCurrentWeapon->GetWeaponType() == SNIPER2_WT_BINS) {
+                    Sniper2_Inventory_System *pxInventory = xClient.GetInventorySystem();
+                    if (pxInventory != NULL) {
+                        Sniper2_Inventory_Group *pxGroup = pxInventory->GetGroup(0xD0CDC21C);
+                        if (pxGroup != NULL) {
+                            Sniper2_Inventory_Item *pxPreviousWeapon = pxGroup->GetLastUsedInventoryItem();
+                            if (pxPreviousWeapon != NULL && pxPreviousWeapon->GetWeaponType() == SNIPER2_WT_RIFLE) {
+                                bHoldingRifle = true;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (bADSOrScopeToggle) {
+                if (bHoldingRifle) {
+                    m_bADSToggled = false;
+                    m_bScopeToggled = !m_bScopeToggled;
+                } else {
+                    bADSOnlyToggle = true;
+                }
+                m_bBinsToggled = false;
+            }
+            if (m_bScopeToggled) {
+                if (bHoldingRifle) {
+                    m_eRequestedAim = AT_SCOPE;
+                } else {
+                    m_bADSToggled = true;
+                    m_bScopeToggled = false;
+                }
+            }
+
+            if (bADSOnlyToggle) {
+                m_bScopeToggled = false;
+                m_bADSToggled = !m_bADSToggled;
+                m_bBinsToggled = false;
+            }
+            if (m_bADSToggled) {
+                m_eRequestedAim = AT_ADS;
+            }
+        }
+
+        if (m_eRequestedAim == AT_SCOPE && bADSOrScope) {
+            if (GetControlMapValue(SCOPE_ADS_TOGGLE) > 0.0f) {
+                m_bScopeADSToggled = !m_bScopeADSToggled;
+            }
+            if (m_bScopeADSToggled) {
+                m_eRequestedAim = AT_ADS;
+            }
+        } else {
+            m_bScopeADSToggled = false;
+        }
+    }
+
+    if (m_bLockZoom) {
+        m_eRequestedAim = AT_SCOPE;
+    }
+
+    AIMING_TYPE eFinalAim = m_eRequestedAim;
+    bool bForce = false;
+
+    bool bShouldWait = (m_fTimeInAim <= dvs_fMinAimTime);
+
+    if (m_eRequestedAim == AT_SCOPE && m_eCurrentAim == AT_ADS && pxCamera->GetPreviousMode() == Sniper2_Actor_Camera::THIRD_PERSON_CAM && pxCamera->IsInTransition()) {
+        bShouldWait = false;
+    } else if (m_eRequestedAim == AT_NOT_AIMING && m_eCurrentAim == AT_ADS && pxCamera->GetPreviousMode() == Sniper2_Actor_Camera::FIRST_PERSON_CAM && pxCamera->IsInTransition()) {
+        bShouldWait = false;
+    }
+
+    bool bCanSwapWeapon = false;
+    if (!xClient.IsSwappingWeapon() &&
+        xClient.DoesMoveAllowWeaponUsage() &&
+        (pxItem == NULL || !pxItem->IsUsing(false)) &&
+        !xClient.IsMounted() &&
+        !bShouldWait &&
+        m_uCycledWeapon == 0) {
+        bCanSwapWeapon = true;
+    }
+
+    if (eFinalAim == AT_BINOCULARS && !bCurrentWeaponBinoculars) {
+        eFinalAim = AT_NOT_AIMING;
+        if (bCanSwapWeapon) {
+            Sniper2_Inventory_System *pxInventory = xClient.GetInventorySystem();
+            Sniper2_Inventory_Group *pxGroup = pxInventory->GetGroup(0xD0CDC21C);
+            if (pxGroup != NULL) {
+                pxGroup->SetCurrentItem(xClient.GetWeaponInSlot(SNIPER2_WEAPON_SLOT_BINOS), false);
+            }
+        }
+    } else if (eFinalAim != AT_BINOCULARS && bCurrentWeaponBinoculars) {
+        eFinalAim = AT_NOT_AIMING;
+        if (bCanSwapWeapon) {
+            Sniper2_Inventory_System *pxInventory = xClient.GetInventorySystem();
+            Sniper2_Inventory_Group *pxGroup = pxInventory->GetGroup(0xD0CDC21C);
+            if (pxGroup != NULL) {
+                pxGroup->ChangeToLastUsedItem();
+            }
+        }
+    }
+
+    if (eFinalAim == AT_SCOPE && pxCurrentWeapon != NULL && pxCurrentWeapon->GetWeaponType() != SNIPER2_WT_RIFLE) {
+        eFinalAim = AT_ADS;
+    }
+
+    if (pxCurrentWeapon != NULL && pxCurrentWeapon->IsReloading() && eFinalAim == AT_SCOPE) {
+        eFinalAim = AT_ADS;
+    }
+
+    if (xClient.IsEmergedFromCover()) {
+        if (xClient.IsPlayerThrowingGrenadeFromCover() || (xClient.IsMoveInProgress() && !xClient.DoesMoveAllowWeaponUsage())) {
+            eFinalAim = AT_NOT_AIMING;
+        }
+    } else {
+        if ((xClient.IsFalling() && !xClient.DoesFallAllowADSChange()) ||
+            (xClient.IsMoveInProgress() && !xClient.DoesMoveAllowWeaponUsage()) ||
+            (pxItem != NULL && pxItem->IsUsing(false)) ||
+            xClient.IsInCover(false) ||
+            xClient.IsIncapacitated()) {
+            eFinalAim = AT_NOT_AIMING;
+        }
+    }
+
+    if (m_eCurrentAim == AT_SCOPE && pxCurrentWeapon != NULL && pxCurrentWeapon->GetWeaponType() != SNIPER2_WT_RIFLE) {
+        bForce = true;
+    }
+
+    if (pxProj != NULL && pxProj->HasArc()) {
+        eFinalAim = AT_THROW;
+    }
+
+    if (bForce || !bShouldWait || m_bLockZoom) {
+        SetAimType(eFinalAim);
+    }
+
+    if (m_eCurrentAim == AT_ADS || m_eCurrentAim == AT_SCOPE) {
+        UpdateZoom(xClient);
+        if (pxCamera->GetCurrentMode() == Sniper2_Actor_Camera::FIRST_PERSON_CAM && pxCamera->GetTransitionProgression() > 0.5f) {
+            Sniper2_FrontEnd_InGame::RequestScopeScreen(false);
+        }
+    } else if (eFinalAim == AT_NOT_AIMING && s_bDefaultZoomEnabled) {
+        if (pxCurrentWeapon != NULL && pxCurrentWeapon->GetWeaponType() == SNIPER2_WT_RIFLE && !pxCurrentWeapon->IsReloading()) {
+            pxCurrentWeapon->ResetCurrenZoomLevel();
+            m_fCurrentWeaponZoom = pxCurrentWeapon->GetCurrentWeaponZoom();
+            pxCamera->SetZoomScale(m_fCurrentWeaponZoom, true);
+        }
+    }
+
+    if (m_eCurrentAim == AT_BINOCULARS) {
+        if (pxCurrentWeapon != NULL && pxCurrentWeapon->GetWeaponType() == SNIPER2_WT_BINS) {
+            if (pxCamera->GetTransitionProgression() > 0.5f) {
+                Sniper2_FrontEnd_InGame::RequestBinocularsScreen(false);
+            }
+            UpdateZoom(xClient);
+        }
+    } else if (eFinalAim == AT_NOT_AIMING && s_bDefaultZoomEnabled) {
+        if (pxCurrentWeapon != NULL && pxCurrentWeapon->GetWeaponType() == SNIPER2_WT_BINS) {
+            pxCurrentWeapon->ResetCurrenZoomLevel();
+            m_fCurrentWeaponZoom = pxCurrentWeapon->GetCurrentWeaponZoom();
+            pxCamera->SetZoomScale(m_fCurrentWeaponZoom, true);
+        }
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
