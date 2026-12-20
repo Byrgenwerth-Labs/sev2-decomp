@@ -56,9 +56,11 @@ public:
     unsigned int GetQuantity() const;
     union {
         /* 0x0008 */ unsigned int m_uFlags;
-        /* 0x0008:0 */ unsigned int m_uTransitionType : 8;
-        /* 0x0008:8 */ unsigned int m_uUsageType : 8;
-        /* 0x0008:16 */ unsigned int m_uQuantity : 16;
+        struct {
+            /* 0x0008:0 */ unsigned int m_uTransitionType : 8;
+            /* 0x0008:8 */ unsigned int m_uUsageType : 8;
+            /* 0x0008:16 */ unsigned int m_uQuantity : 16;
+        };
     };
 };
 
@@ -75,9 +77,11 @@ public:
     unsigned int GetQuantity() const;
     union {
         /* 0x0008 */ unsigned int m_uFlags;
-        /* 0x0008:0 */ unsigned int m_uTransitionType : 8;
-        /* 0x0008:8 */ unsigned int m_uUsageType : 8;
-        /* 0x0008:16 */ unsigned int m_uQuantity : 16;
+        struct {
+            /* 0x0008:0 */ unsigned int m_uTransitionType : 8;
+            /* 0x0008:8 */ unsigned int m_uUsageType : 8;
+            /* 0x0008:16 */ unsigned int m_uQuantity : 16;
+        };
     };
 };
 
@@ -92,8 +96,10 @@ public:
     unsigned int GetUsageType() const;
     union {
         /* 0x0008 */ unsigned int m_uFlags;
-        /* 0x0008:0 */ unsigned int m_uTransitionType : 8;
-        /* 0x0008:8 */ unsigned int m_uUsageType : 8;
+        struct {
+            /* 0x0008:0 */ unsigned int m_uTransitionType : 8;
+            /* 0x0008:8 */ unsigned int m_uUsageType : 8;
+        };
     };
 };
 
@@ -108,7 +114,9 @@ public:
     bool IsInstant() const;
     union {
         /* 0x0008 */ unsigned int m_uFlags;
-        /* 0x0008:0 */ unsigned int m_uTransitionType : 8;
-        /* 0x0008:8 */ unsigned int m_bInstant : 1;
+        struct {
+            /* 0x0008:0 */ unsigned int m_uTransitionType : 8;
+            /* 0x0008:8 */ unsigned int m_bInstant : 1;
+        };
     };
 };
