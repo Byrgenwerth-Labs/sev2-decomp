@@ -1309,3 +1309,353 @@ void Asura_Message_CFX_ClientUpdate::Unpack(Asura_BitUnpacker &xUnpacker)
         m_axEntry[u].Unpack(xUnpacker);
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x011D8740
+void Asura_Message_CFX_ClientUpdate_Entry::Pack(Asura_BitPacker &xPacker) const
+{
+
+
+    const bool bShortID = m_uGuid2 == 0 && (m_iType == 0 || m_iType == 1) &&
+                          m_uGuid1 >= 100000 &&
+                          m_uGuid1 < 100000 + (1u << 14);
+
+
+    xPacker.PackBool(bShortID);
+
+    if (bShortID) {
+
+
+
+        const unsigned int uGuidOffset = m_uGuid1 - 100000;
+        xPacker.Pack(uGuidOffset, 14);
+        xPacker.PackBool(m_iType == 1);
+    }
+    else {
+
+
+
+        Asura_MessagePacking::PackGuid(m_uGuid1, &xPacker);
+        Asura_MessagePacking::PackGuid(m_uGuid2, &xPacker);
+
+
+
+        const int iType = Asura_Maths::ClampToRange(m_iType, 0, iASURA_CFX_MAX_NUM_TYPES);
+        ASURA_ASSERT(iType == m_iType, "Clamped CFX entry type to fit range");
+        xPacker.Pack(iType, 3);
+    }
+
+
+
+    xPacker.PackBool(GetCreatedSE());
+    xPacker.PackBool(GetCreatedPFX());
+
+
+    if (!GetCreatedSE() && !GetCreatedPFX()) {
+
+        xPacker.PackBool(GetUpdatedPosition());
+        xPacker.PackBool(GetUpdatedNormal());
+        xPacker.PackBool(GetUpdatedVolume());
+    }
+
+
+
+    if (GetCreatedSE()) {
+
+        xPacker.Pack(m_uSEHash, 32);
+    }
+
+
+    if (GetCreatedSE() || GetUpdatedVolume()) {
+
+        if (m_fVolumeScale >= 0.99f) {
+
+            xPacker.PackBool(false);
+        }
+        else {
+
+            xPacker.PackBool(true);
+            Asura_CompressedFloat xFloat(0.0f, 1.0f, 7);
+            xFloat.FromFloat(m_fVolumeScale, false);
+            xFloat.Pack(xPacker);
+        }
+    }
+
+
+
+    if (GetCreatedPFX()) {
+
+        xPacker.Pack(m_uPFXHash, 32);
+
+        if (m_uPFXFlags == 0xF) {
+
+            xPacker.PackBool(false);
+        }
+        else {
+
+
+            xPacker.PackBool(true);
+            xPacker.Pack(m_uPFXFlags, 16);
+        }
+    }
+
+
+
+    if (GetCreatedSE() || GetCreatedPFX() || GetUpdatedPosition()) {
+
+        Asura_NetMsg_System::CompressPosition(m_xPosition, xPacker);
+    }
+
+
+    if (GetCreatedPFX() || GetUpdatedNormal()) {
+
+        unsigned short usNormal = 0;
+        Asura_NetMsg_Data_CompressedNormal::To16Bits(m_xNormal, &usNormal);
+        xPacker.Pack(usNormal, 16);
+    }
+}
+
+
+// match: 0x011D91E0
+void Asura_Message_CFX_ClientUpdate_Entry::Unpack(Asura_BitUnpacker &xUnpacker)
+{
+
+    const bool bShortID = xUnpacker.UnpackBool();
+
+    if (bShortID) {
+
+
+
+        const unsigned int uGuidOffset = xUnpacker.Unpack(14);
+
+        m_uGuid1 = uGuidOffset + 100000;
+        m_uGuid2 = 0;
+
+        const bool bTypeOne = xUnpacker.UnpackBool();
+        m_iType = bTypeOne ? 1 : 0;
+    }
+    else {
+
+
+
+        m_uGuid1 = Asura_MessagePacking::UnpackGuid(&xUnpacker);
+        m_uGuid2 = Asura_MessagePacking::UnpackGuid(&xUnpacker);
+
+
+
+        m_iType = xUnpacker.Unpack(3);
+    }
+
+
+
+    m_uStateFlags = 0;
+
+    if (xUnpacker.UnpackBool()) {
+
+        m_uStateFlags |= 0x04000000;
+    }
+    if (xUnpacker.UnpackBool()) {
+
+        m_uStateFlags |= 0x08000000;
+    }
+
+
+    if (!GetCreatedSE() && !GetCreatedPFX()) {
+
+        if (xUnpacker.UnpackBool()) {
+
+            m_uStateFlags |= 0x10000000;
+        }
+        if (xUnpacker.UnpackBool()) {
+
+            m_uStateFlags |= 0x20000000;
+        }
+        if (xUnpacker.UnpackBool()) {
+
+            m_uStateFlags |= 0x40000000;
+        }
+    }
+
+
+
+    if (GetCreatedSE()) {
+
+        m_uSEHash = xUnpacker.Unpack(32);
+    }
+
+
+    if (GetCreatedSE() || GetUpdatedVolume()) {
+
+        const bool bVolumeSent = xUnpacker.UnpackBool();
+        if (!bVolumeSent) {
+
+            m_fVolumeScale = 1.0f;
+        }
+        else {
+
+            Asura_CompressedFloat xFloat(0.0f, 1.0f, 7);
+            xFloat.Unpack(xUnpacker);
+            xFloat.ToFloat(m_fVolumeScale);
+        }
+    }
+
+
+
+    if (GetCreatedPFX()) {
+
+        m_uPFXHash = xUnpacker.Unpack(32);
+
+        const bool bFlagsSent = xUnpacker.UnpackBool();
+        if (!bFlagsSent) {
+
+            m_uPFXFlags = 0xF;
+        }
+        else {
+
+
+            m_uPFXFlags = xUnpacker.Unpack(16);
+        }
+    }
+
+
+
+    if (GetCreatedSE() || GetCreatedPFX() || GetUpdatedPosition()) {
+
+        Asura_NetMsg_System::UncompressPosition(m_xPosition, xUnpacker);
+    }
+
+
+    if (GetCreatedPFX() || GetUpdatedNormal()) {
+
+        const unsigned short usNormal = static_cast<unsigned short>(xUnpacker.Unpack(16));
+        Asura_NetMsg_Data_CompressedNormal::From16Bits(usNormal, &m_xNormal);
+        m_xNormal.Normalise();
+    }
+}
+
+
+
+
+
+// match: 0x011D9880
+Asura_Message_CFX_ClientCreateDecal::Asura_Message_CFX_ClientCreateDecal()
+    : m_xHandle(NULL),
+      m_xPosition(Asura_Maths::ZeroVector3),
+      m_xNormal(0.0f, -1.0f, 0.0f),
+      m_bAlignWithVelocity(false),
+      m_xTopDirection(1.0f, 0.0f, 0.0f)
+{
+}
+
+
+
+// match: 0x011D9940
+Asura_Message_CFX_ClientCreateDecal::Asura_Message_CFX_ClientCreateDecal(const Asura_CFX_Decal_Handle &xHandle, const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xNormal, const Asura_Vector_3 *pxTopDirection)
+    : m_xHandle(xHandle),
+      m_xPosition(xPosition),
+      m_xNormal(xNormal)
+{
+    if (pxTopDirection) {
+
+        m_bAlignWithVelocity = true;
+        m_xTopDirection = *pxTopDirection;
+        m_xTopDirection.Normalise();
+    }
+    else {
+
+        m_bAlignWithVelocity = false;
+    }
+}
+// match: 0x011D9A80
+void Asura_Message_CFX_ClientCreateDecal::Reset()
+{
+    m_xHandle.Reset();
+    m_xPosition.Zero();
+    m_xNormal = Asura_Vector_3(0.0f, -1.0f, 0.0f);
+    m_bAlignWithVelocity = false;
+    m_xTopDirection = Asura_Vector_3(1.0f, 0.0f, 0.0f);
+}
+
+// match: 0x011D9B50
+void Asura_Message_CFX_ClientCreateDecal::Pack(Asura_BitPacker &xPacker) const
+{
+
+    m_xHandle.Pack(xPacker);
+
+
+    Asura_NetMsg_System::CompressPosition(m_xPosition, xPacker);
+
+
+    unsigned short usNormal = 0;
+    Asura_NetMsg_Data_CompressedNormal::To16Bits(m_xNormal, &usNormal);
+    xPacker.Pack(usNormal, 16);
+
+
+    xPacker.PackBool(m_bAlignWithVelocity);
+
+
+    if (m_bAlignWithVelocity) {
+
+        unsigned short usTopDirection = 0;
+        Asura_NetMsg_Data_CompressedNormal::To16Bits(m_xTopDirection, &usTopDirection);
+        xPacker.Pack(usTopDirection, 16);
+    }
+}
+
+
+// match: 0x011D9D00
+void Asura_Message_CFX_ClientCreateDecal::Unpack(Asura_BitUnpacker &xUnpacker)
+{
+
+    m_xHandle.Unpack(xUnpacker);
+
+
+    Asura_NetMsg_System::UncompressPosition(m_xPosition, xUnpacker);
+
+
+    const unsigned short usNormal = static_cast<unsigned short>(xUnpacker.Unpack(16));
+    Asura_NetMsg_Data_CompressedNormal::From16Bits(usNormal, &m_xNormal);
+    m_xNormal.Normalise();
+
+
+    m_bAlignWithVelocity = xUnpacker.UnpackBool();
+
+
+    if (m_bAlignWithVelocity) {
+
+        const unsigned short usTopDirection = static_cast<unsigned short>(xUnpacker.Unpack(16));
+        Asura_NetMsg_Data_CompressedNormal::From16Bits(usTopDirection, &m_xTopDirection);
+        m_xTopDirection.Normalise();
+    }
+}
+
+// match: 0x011D9E70
+bool Asura_Message_CFX_ClientCreateDecal::GetTopDirection(Asura_Vector_3 &xTopDirection) const
+{
+    if (m_bAlignWithVelocity) {
+
+        xTopDirection = m_xTopDirection;
+        return true;
+    }
+    else {
+
+        return false;
+    }
+}
