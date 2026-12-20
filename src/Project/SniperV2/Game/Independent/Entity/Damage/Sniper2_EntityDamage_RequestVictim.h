@@ -28,7 +28,6 @@ public:
 
 // pdbx: 0xF529, 108 bytes, vtable 0x019DD820
 class Sniper2_EntityDamage_RequestVictim : public Sniper2_EntityDamage_Request {
-    friend class Sniper2_EntityDamage_Messages;
 public:
     Sniper2_EntityDamage_RequestVictim();
     Sniper2_EntityDamage_RequestVictim(const Sniper2_EntityDamage_RequestVictim &);
@@ -73,8 +72,7 @@ protected:
     /* 0x0069 */ bool m_bGutshot;
 public:
     typedef Sniper2_EntityDamage_Request PARENT;
-
-
+    friend class Sniper2_EntityDamage_Messages;
 
 
 
@@ -165,7 +163,6 @@ public:
 
 // pdbx: 0xF542, 48 bytes, vtable 0x019E7790
 class Sniper2_EntityDamage_RequestSpatial : public Sniper2_EntityDamage_Request {
-    friend class Sniper2_EntityDamage_Messages;
 public:
     float GetMaxImpulseStrength() const;
     unsigned int GetIgnoreGuid() const;
@@ -183,7 +180,7 @@ protected:
     bool ApplyToEnvironment(const Asura_LOS_InputData &xLOSInput, const Asura_LOS_OutputData &xLOSOutput) const;
 public:
     typedef Sniper2_EntityDamage_Request PARENT;
-
+    friend class Sniper2_EntityDamage_Messages;
 
 
 
