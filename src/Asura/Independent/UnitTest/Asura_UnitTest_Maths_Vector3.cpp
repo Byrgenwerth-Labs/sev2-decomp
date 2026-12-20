@@ -165,8 +165,8 @@ void Asura_AVector3TimesEqualsTest::PerformTest()
     ASURA_UNITTEST_CHECK(xVector == Asura_Maths::ZeroAVector3);
 }
 // match: 0x01353800
-void Asura_AVector3DivideEqualsTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_AVector3DivideEqualsTest::PerformTest() {
     Asura_AVector3 xVector(xVec246);
     xVector /= 2.0f;
     ASURA_UNITTEST_CHECK(xVector.ApproximatelyEquals(xVec123));
