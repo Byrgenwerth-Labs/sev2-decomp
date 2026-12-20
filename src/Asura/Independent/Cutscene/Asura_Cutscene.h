@@ -32,7 +32,8 @@ public:
     virtual void PerformEndOfCutsceneTasks();
     virtual void Update(float fDeltaTime);
     void AdvanceToTime(float fTime);
-    bool IsAdvancingToTime();
+    // match: 0x00D3B930
+    bool IsAdvancingToTime() { return m_bAdvancingToTime; }
     virtual void Render();
     virtual void RenderShadows();
     virtual void RenderSubtitles();

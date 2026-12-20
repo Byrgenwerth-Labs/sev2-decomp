@@ -29,7 +29,11 @@ public:
     {
         s_xBBGlobalConstraints = xBB;
     }
-    static const Asura_Bounding_Box &GetGlobalDirectionalAffectorBoundingBoxConstraints();
+    // match: 0x011FF390
+    static const Asura_Bounding_Box &GetGlobalDirectionalAffectorBoundingBoxConstraints()
+    {
+        return s_xBBGlobalConstraints;
+    }
     static void ResizeGlobalDirectionalAffectorBoundingBoxConstraints();
     // match: 0x00B37210
     static void ResetGlobalDirectionalAffectorBoundingBoxConstraints()

@@ -36,43 +36,43 @@ public:
     unsigned int GetAnimFlagUpdateStamp() const;
     Asura_AnimationController_Group &GetRootControllerGroup();
     const Asura_AnimationController_Group &GetRootControllerGroup() const;
-    Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int uHash);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00BA31E0
+    Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int uHash)
+    {
+        Asura_AnimationController_Group **ppxGroup = m_xControllerGroupContainer.Find(uHash);
+        return (ppxGroup != NULL) ? *ppxGroup : NULL;
+    }
     const Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int) const;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -89,7 +89,14 @@ public:
     bool GetVelocity(Asura_Vector_3 *pxOutput) const;
     bool GetAngularVelocity(Asura_Vector_3 *pxOutputAxis, float *pfOutputAngle) const;
     bool GetMovementOffset(Asura_Vector_3 *pxOutputPos, Asura_Quat *pxOutputQuat) const;
-    int GetAnimFlagsForLastFrame() const;
+
+
+
+
+
+
+    // match: 0x00BCEE70
+    int GetAnimFlagsForLastFrame() const { return m_iLastAnimFlagQueryData; }
     Asura_AnimationController_Group *CreateControllerGroup(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority, Asura_AnimationBlend *pxBlend, Asura_AnimationController_Group *pxParentGroup, Asura_Animation *pxParentAnim);
     Asura_AnimationController_Animation *CreateControllerAnimation(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority, const unsigned int uAnimationHash, Asura_AnimationBlend *pxBlend, Asura_AnimationController_Group *pxParentGroup, Asura_Animation *pxParentAnim);
     Asura_AnimationController_Animation *CreateControllerAnimation(const unsigned int uInitialFlags, const unsigned int uPriority, const unsigned int uAnimationHash, Asura_AnimationBlend *pxBlend, Asura_AnimationController_Group *pxParentGroup, Asura_Animation *pxParentAnim);

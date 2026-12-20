@@ -5,18 +5,29 @@
 class Asura_AnimationController;
 class Asura_AnimationController_Group;
 
-// pdbx: 0x61E8, 32 bytes, vtable 0x0191FF68
+// vtable: 0x0191FF68
 class Asura_AnimationBlend {
 public:
-    Asura_AnimationBlend(const float fWeight, const bool bSyncToNext);
-    Asura_AnimationBlend(const float fWeight);
+    // match: 0x00BA4390
+    Asura_AnimationBlend(const float fWeight, const bool bSyncToNext)
+        : m_pxNextController(NULL), m_pxPreviousController(NULL), m_fBlendWeight(fWeight), m_fLODWeight(1.0f), m_fLODScaledDistanceFar(LargeFloat), m_fInvLODScaledDistanceRange(LargeFloat), m_uBlendFlags(0)
+    {
+        m_bSyncToNext = bSyncToNext;
+    }
+    // match: 0x00BA4020
+    Asura_AnimationBlend(const float fWeight)
+        : m_pxNextController(NULL), m_pxPreviousController(NULL), m_fBlendWeight(fWeight), m_fLODWeight(1.0f), m_fLODScaledDistanceFar(LargeFloat), m_fInvLODScaledDistanceRange(LargeFloat), m_uBlendFlags(0)
+    {
+    }
 private:
     Asura_AnimationBlend(const Asura_AnimationBlend &);
 public:
     virtual ~Asura_AnimationBlend(); // vtable +0x00
     virtual void Update(const float fTimeStep, Asura_AnimationController &xPreviousController); // vtable +0x04
-    virtual void PreDestructionShutdown(); // vtable +0x08
-    virtual bool IsTween() const; // vtable +0x0C
+    // match: 0x00BA35F0
+    virtual void PreDestructionShutdown() {} // vtable +0x08
+    // match: 0x00BA3630
+    virtual bool IsTween() const { return false; } // vtable +0x0C
     // match: 0x00BA7880
     void SetNextController(Asura_AnimationController *pxNextController) { m_pxNextController = pxNextController; }
     // match: 0x00BA78D0
@@ -27,9 +38,11 @@ public:
     Asura_AnimationController *GetPreviousController() const { return m_pxPreviousController; }
     void SetWeight(const float fWeight);
     float GetBlendWeight() const;
-    float GetWeight() const;
+    // match: 0x00BA3D90
+    float GetWeight() const { return m_fBlendWeight * m_fLODWeight; }
     void SetDeltasUseBlends(const bool bSet);
-    bool GetDeltasUseBlends() const;
+    // match: 0x00BA4230
+    bool GetDeltasUseBlends() const { return m_bDeltasUseBlends; }
     void SetSlerpVelocity(const bool bSet);
     // match: 0x00BB6490
     bool GetSlerpVelocity() const { return static_cast<bool>(m_bSlerpVelocity); }
@@ -58,7 +71,7 @@ private:
     Asura_AnimationBlend &operator=(const Asura_AnimationBlend &);
 };
 
-// pdbx: 0x69FC, 48 bytes, vtable 0x01920030
+// vtable: 0x01920030
 class Asura_AnimationBlend_Tween : public Asura_AnimationBlend {
 public:
     enum State {
@@ -109,7 +122,8 @@ protected:
     /* 0x0028 */ float m_fTweenInDuration;
     /* 0x002C */ float m_fTweenOutDuration;
     virtual void UpdateWeightFromTween(float fTweenParameter); // vtable +0x18
-    virtual bool IsTween() const;
+    // match: 0x00BA4470
+    virtual bool IsTween() const { return true; }
     bool ChangeState(Asura_AnimationBlend_Tween::State eNewState);
     virtual bool BeginNewState(Asura_AnimationBlend_Tween::State eNewState, Asura_AnimationController &xPreviousController); // vtable +0x1C
     void SendDestroyFromTweenMessage();
@@ -117,10 +131,14 @@ private:
     Asura_AnimationBlend_Tween &operator=(const Asura_AnimationBlend_Tween &);
 };
 
-// pdbx: 0x6A11, 52 bytes, vtable 0x01920348
+// vtable: 0x01920348
 class Asura_AnimationBlend_TweenOut : public Asura_AnimationBlend {
 public:
-    Asura_AnimationBlend_TweenOut(const float fDuration);
+    // match: 0x00BA6860
+    Asura_AnimationBlend_TweenOut(const float fDuration)
+        : Asura_AnimationBlend(1.0f), m_fTimer(0.0f), m_fDuration(fDuration), m_fInitialWeight(-1.0f), m_bTweenOutImmediate(false), m_eCurveType(Asura_Interpolate::CURVE_NONE)
+    {
+    }
 private:
     Asura_AnimationBlend_TweenOut();
     Asura_AnimationBlend_TweenOut(const Asura_AnimationBlend_TweenOut &);
@@ -141,8 +159,7 @@ private:
     Asura_AnimationBlend_TweenOut &operator=(const Asura_AnimationBlend_TweenOut &);
 };
 
-// guess: Asura_AnimationBlend_AnimatedTween: out-of-line functions in Asura_AnimationBlend.cpp (6)
-// pdbx: 0x6A3E, 48 bytes, vtable 0x01920170
+// vtable: 0x01920170
 class Asura_AnimationBlend_AnimatedTween : public Asura_AnimationBlend_Tween {
 public:
     Asura_AnimationBlend_AnimatedTween(const float fTweenInDuration, const bool bSyncToNext);
@@ -160,7 +177,7 @@ private:
     Asura_AnimationBlend_AnimatedTween &operator=(const Asura_AnimationBlend_AnimatedTween &);
 };
 
-// pdbx: 0x6A2D, 52 bytes, vtable 0x01920364
+// vtable: 0x01920364
 class Asura_AnimationBlend_Secondary : public Asura_AnimationBlend_AnimatedTween {
 public:
     typedef Asura_AnimationBlend_AnimatedTween PARENT;

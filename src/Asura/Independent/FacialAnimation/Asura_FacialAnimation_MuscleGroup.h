@@ -27,9 +27,11 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     void SetNumAnimations(const unsigned int);
-    unsigned int GetNumAnimations() const;
+    // match: 0x013DC070
+    unsigned int GetNumAnimations() const { return m_uNumAnimations; }
     void SetAnimationHash(const unsigned int, const unsigned int);
-    unsigned int GetAnimationHash(const unsigned int uIndex) const;
+    // match: 0x013DC0B0
+    unsigned int GetAnimationHash(const unsigned int uIndex) const { return m_auAnimationHashes[uIndex]; }
     void SetControlType(const Asura_FacialAnimation_MuscleGroup::ControlType);
     Asura_FacialAnimation_MuscleGroup::ControlType GetControlType() const;
 private:

@@ -9,7 +9,8 @@ public:
     Asura_Lighting_Solution();
     ~Asura_Lighting_Solution();
     void Reset();
-    bool IsStaticValid() const;
+    // match: 0x0116EFD0
+    bool IsStaticValid() const { return m_bStaticValid; }
     void SetPosition(const Asura_Vector_3 &xPosition);
     void RecalculateLighting(bool bIncludeStaticLight, bool bIncludeDynamicLight);
     void RecalculateLighting(Asura_SphericalHarmonics_Order2_RGB &xResult, bool bIncludeStaticLight, bool bIncludeDynamicLight);
