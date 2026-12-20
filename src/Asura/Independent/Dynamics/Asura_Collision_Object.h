@@ -67,3 +67,13 @@ protected:
     short m_sOverallMaterial;
     unsigned int m_uOverallMaterialResponse;
 };
+
+class Asura_Collision_Box : public Asura_Collision_Object {
+public:
+    Asura_Collision_Box(const Asura_Bounding_Box &xBB);
+    Asura_Collision_Box(float fMinX, float fMaxX, float fMinY, float fMaxY, float fMinZ, float fMaxZ);
+    virtual ~Asura_Collision_Box();
+    void ChangeBB(const Asura_Bounding_Box &xBB);
+protected:
+    void CalculateRadius();
+};
