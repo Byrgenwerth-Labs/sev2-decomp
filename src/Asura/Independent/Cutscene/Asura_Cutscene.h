@@ -53,14 +53,16 @@ public:
     virtual int GetCutsceneType() const;
     void SetSubtitle(unsigned int uHash, float fDuration);
     void ResetEventsForActor(Asura_Cutscene_Actor *pxActor);
-    void EnableAllEvents();
+    // match: 0x00D45D00
+    void EnableAllEvents() { m_uEnabledEvents = 0xFFFFFFFFu; }
     virtual void SetProfiling(bool bProfiling);
     bool IsProfiling() const;
     const ProfileData *GetProfileData() const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, const Asura_Chunk_Cutscene *pxChunk);
     bool ControlsCamera() const;
     bool IsControllingCamera() const;
-    bool IsSkippable() const;
+    // match: 0x00D45F10
+    bool IsSkippable() const { return (m_iCutsceneFlags & 512) != 0; }
     bool GetCoarseBoundingBox(Asura_Bounding_Box &xBox) const;
     bool IsUsingSoundTrack();
     virtual void LocaliseSoundName(const char *szIn, char *szOut, unsigned int uOutSize) const;

@@ -92,7 +92,8 @@ public:
     static void ResetPlayerStatus();
     static int AddMachineToGame(const unsigned int uMaxNumberOfPlayers);
     static bool RemoveMachineFromGame(const int iHandle);
-    static bool IsExternalNetworkActive();
+    // match: 0x00D43F00
+    static bool IsExternalNetworkActive() { return s_bExternalNetworkActive; }
     static bool IsPlayingOnInternet();
     static bool IsClient();
     static bool IsServer();

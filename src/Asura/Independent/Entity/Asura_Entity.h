@@ -199,7 +199,8 @@ public:
     static Asura_Chunk_Memory_Stream &AcquireCreateStream();
     static Asura_Entity_Server *FindEntity(unsigned int uGuid, bool bIgnoreDestroyedEntities);
     static Asura_Entity_Server *FindObject(unsigned int, bool);
-    static const Asura_Classified_List<Asura_Entity_Server> *GetList();
+    // match: 0x00D45420
+    static const Asura_Classified_List<Asura_Entity_Server> *GetList() { return &s_xList; }
     static const Asura_Classified_List<Asura_Entity_Server> *GetUpdateableList();
     static void DestroyAllEntities();
     static unsigned int GetNumUpdating();

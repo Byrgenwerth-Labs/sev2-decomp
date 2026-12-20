@@ -10,6 +10,7 @@ class Asura_Vector_3;
 
 // pdbx: 0x1063E, 1 bytes
 class Asura_Cutscene_System {
+    friend class Asura_Cutscene_Handler;
 public:
     static void Initialise();
     static void Shutdown();
@@ -78,6 +79,7 @@ private:
 // guess: Asura_Cutscene_Handler: out-of-line functions in Asura_Cutscene_System.cpp (38)
 // pdbx: 0x10376, 128 bytes
 class Asura_Cutscene_Handler {
+    friend class Asura_Cutscene_System;
 public:
     Asura_Cutscene_Handler();
     ~Asura_Cutscene_Handler();
