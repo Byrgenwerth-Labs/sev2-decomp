@@ -2,13 +2,10 @@
 
 #include "Collections/Deprecated/Asura_TemplateTree.h"
 #include "Collections/Deprecated/Asura_LinkList.h"
+#include "Core/Resources/Asura_ResourceSetWithOverride.h"
+#include "FSFX/Asura_FSFX_Template.h"
 
 class Asura_Chunk_Stream;
-class Asura_FSFX_Template;
-template <typename T> class Asura_ResourceSetOverrideMap;
-template <typename T, int N> class Asura_ResourceSetWithOverride;
-template <typename T, int N> class Asura_ResourceSetWithOverride_ResourceIterator;
-template <typename T, int N> class Asura_ResourceSetWithOverride_ConstResourceIterator;
 
 class Asura_FSFX_HandlerItem {
 public:
