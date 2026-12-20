@@ -50,8 +50,10 @@ public:
     // match: 0x0146A820
     virtual void SetArrivalRange(const float fRange) { m_fArrivalRange = fRange; } // vtable +0xA8
     const Asura_LinkList<Asura_Navigation::PathPoint> &GetPath() const;
-    Asura_LinkList<Asura_Navigation::PathPoint> &GetPath();
-    const Asura_ListElt<Asura_Navigation::PathPoint> *GetCurrentPathPoint() const;
+    // match: 0x0146B520
+    Asura_LinkList<Asura_Navigation::PathPoint> &GetPath() { return m_xPath; }
+    // match: 0x0144F600
+    const Asura_ListElt<Asura_Navigation::PathPoint> *GetCurrentPathPoint() const { return m_pxCurrPathPointElt; }
     void SetCurrentPathPoint(const Asura_ListElt<Asura_Navigation::PathPoint> *pxPathPointElt);
     void IncrementCurrentPathPoint();
     float GetPathRemainingLength() const;
@@ -106,3 +108,35 @@ protected:
 private:
     static const unsigned int uCURRENT_CHUNK_VERSION = 4;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0146FCC0
+inline float Axon_Behaviour_Movement::GetArrivalRange() const { return m_fArrivalRange; }

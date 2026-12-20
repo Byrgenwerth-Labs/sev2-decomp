@@ -2,12 +2,20 @@
 
 #include "Core/Asura_Maths.h"
 
+#ifdef PlaySound
+#undef PlaySound
+#endif
+
 template <typename T> class Asura_HashTable;
+template <typename T> class Asura_Spline;
+class Asura_Animation;
 class Asura_AnimationAttachment;
 class Asura_Blueprint;
 class Asura_Matrix_3x3;
+class Asura_Physics_Object;
 class Sniper2_Ephemeron_Emitter;
 class Sniper2_InventoryWeapon_RangedWeapon;
+class Sniper2_BulletPathNode;
 
 // pdbx: 0x2477A, 124 bytes, vtable 0x01A019AC
 class Sniper2_RangedWeapon_ClientEffectsHandler {
@@ -35,8 +43,9 @@ public:
         EFFECT_UNSTOW = 18,
         NUM_EFFECT_TYPES = 19,
     };
+    // pdbx: 0xAE0D, 264 bytes
     struct Sniper2_RangedWeapon_ClientData {
-        Sniper2_RangedWeapon_ClientData(const Asura_Blueprint *);
+        Sniper2_RangedWeapon_ClientData(const Asura_Blueprint *pxBlueprint);
         unsigned int GetHashID() const;
         unsigned int GetMuzzleMarker() const;
         unsigned int GetScopeGlintMarker() const;
@@ -121,4 +130,111 @@ public:
     Asura_Vector_3 m_axPos[20];
     unsigned int m_uPFXHash;
     unsigned int m_uRicochetPFXHash;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x016E1950
+inline unsigned int Sniper2_RangedWeapon_ClientEffectsHandler::Sniper2_RangedWeapon_ClientData::GetHashID() const { return m_uBlueprintHash; }
+
+// match: 0x016DF520
+inline unsigned int Sniper2_RangedWeapon_ClientEffectsHandler::Sniper2_RangedWeapon_ClientData::GetScopeGlintMarker() const { return m_uScopeGlintMarkerHash; }
+
+// pdbx: 0x24C9F, 1 bytes
+class Sniper2_BulletTrail_Manager {
+public:
+    static void Initialise();
+    static void Shutdown();
+    static void AddNewTrail(const Asura_Vector_3 &xDirection, const Asura_Vector_3 *pxPositions, unsigned int uNumPositions, unsigned int uPFXHash, unsigned int uRicochet, unsigned int uRicochetPFXHash);
+    static unsigned int ConvertNodesToPositions(const Sniper2_BulletPathNode *pxNodes, unsigned int uNumNodes, Asura_Vector_3 *pxOutPositions);
+    static void Update();
+    static void CleanUnusedPFX(bool bForce);
+    static unsigned int GetNewSplineIndex();
+private:
+    Sniper2_BulletTrail_Manager();
+    static Asura_Spline<Asura_Vector_3> *s_axBulletTracerSplines[100];
+    static unsigned int s_auBulletPFXID[100];
+    static float s_afPFXAge[100];
+};
+
+// pdbx: 0x24789, 48 bytes
+class Sniper2_Ephemeron_Emitter {
+public:
+    Sniper2_Ephemeron_Emitter(unsigned int uOwnerGuid, unsigned int uModelHash, unsigned int uMaxItems, bool bSphereStack);
+    virtual ~Sniper2_Ephemeron_Emitter();
+    void Render();
+    void Launch(const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xOri, const Asura_Vector_3 &xVel);
+    void SetMaxTime(float fMaxTime);
+    void SetMaxImpactsForSound(unsigned int uMaxImpacts);
+    void SetSoundEventHash(unsigned int uSoundHash);
+    void SetFOVScaledVisibleDistanceFromCam(float fDist);
+    bool NeedsRender() const;
+private:
+    void PlayImpactSound(const Asura_Vector_3 &xPosition, float fVol);
+    // pdbx: 0x2478A, 12 bytes
+    struct Item {
+        /* 0x0000 */ Asura_Physics_Object *m_pxDynamicObject;
+        /* 0x0004 */ float m_fTimer;
+        /* 0x0008 */ unsigned int m_uNumImpacts;
+    };
+    /* 0x0004 */ Sniper2_Ephemeron_Emitter::Item *m_pxItems;
+    /* 0x0008 */ Asura_Animation **m_ppxAnimations;
+    /* 0x000C */ unsigned int m_uNextIndex;
+    /* 0x0010 */ unsigned int m_uOwnerGuid;
+    /* 0x0014 */ bool m_bSphereStack;
+    /* 0x0015 */ bool m_bNeedsRender;
+    /* 0x0018 */ unsigned int m_uMaxNumItems;
+    /* 0x001C */ unsigned int m_uMaxImpactsForSound;
+    /* 0x0020 */ unsigned int m_uSoundEventHash;
+    /* 0x0024 */ float m_fMaxTime;
+    /* 0x0028 */ float m_fFOVScaledVisibleDistanceFromCam;
+    /* 0x002C */ float m_fYOffset;
 };

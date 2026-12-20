@@ -111,7 +111,8 @@ public:
     void DisableFacialAnimation();
     virtual void UpdateWeaponHoldAndLoweredAnims(const Sniper2_Actor_AnimStateData *pxStateData, Asura_AnimationController_Group *pxDestGroup, bool bHoldAnimOnly);
     void ChangeWeaponLoweredTimer();
-    void ResetRestTweenTimer();
+    // match: 0x016F0180
+    void ResetRestTweenTimer() { m_fFidgetRestFakeTweenTimer = 0.0f; }
     Sniper2_MovementState GetCurrentMovementState() const;
     Sniper2_MovementState GetNewMovementState() const;
     Sniper2_AimingState GetCurrentAimingState() const;

@@ -1,13 +1,13 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/Asura_Entity.h"
 #include "Entity/Lightshaft/Asura_ServerEntity_Lightshaft.h"
 
-template <typename T> class Asura_Hashed_List;
 class Asura_LightShaft;
 class Asura_Message;
 
-// pdbx: 0x1FB25, 256 bytes
+// vtable: 0x0194C008
 class Asura_ClientEntity_LightShaft : public Asura_Entity_Client {
 public:
     Asura_ClientEntity_LightShaft(unsigned short usClassification, unsigned int uGuid);
@@ -23,7 +23,8 @@ public:
 protected:
     virtual void OnEntityActivate();
     virtual void OnEntityDeactivate();
-    virtual bool AllowOverwriteOnLoad() const;
+    // match: 0x00DD3CB0
+    virtual bool AllowOverwriteOnLoad() const { return true; }
 public:
     typedef Asura_Entity_Client PARENT;
 private:

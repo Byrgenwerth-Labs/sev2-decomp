@@ -22,3 +22,19 @@ public:
     /* 0x0018 */ float m_fInitialDamage;
     /* 0x001C */ float m_fTimeStamp;
 };
+
+
+
+
+
+// match: 0x01527890
+inline Sniper2_EntityDamage::Sniper2_EntityDamage(unsigned int uTypeHash, unsigned int uWeaponBPHash, float fInitialDamage, unsigned int uAttackerGuid, float fTimeStamp, unsigned int uParentID, unsigned int uDamageTicket)
+    : m_uTypeHash(uTypeHash), m_uWeaponBPHash(uWeaponBPHash), m_uAttackerGuid(uAttackerGuid), m_uParentGuid(uParentID), m_uDamageTicket(uDamageTicket)
+{
+    m_fInitialDamage = fInitialDamage;
+    m_fTimeStamp = fTimeStamp;
+}
+
+// match: 0x015279A0
+inline Sniper2_EntityDamage::~Sniper2_EntityDamage()
+{ }

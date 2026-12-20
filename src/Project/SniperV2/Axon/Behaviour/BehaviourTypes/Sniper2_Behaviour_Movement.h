@@ -17,13 +17,15 @@ class Axon_Project_Brain;
 class Sniper2_Behaviour_Movement;
 
 // pdbx: 0x1718E, 60 bytes, vtable 0x019CA358
+// vtable: 0x019CA358
 class Sniper2_LinkTraverser_Standard : public Axon_LinkTraverser_Standard {
 public:
     typedef Axon_LinkTraverser_Standard PARENT;
     Sniper2_LinkTraverser_Standard();
     virtual void UpdateStuckDetection(const float fTimeslice);
     const Asura_Vector_3 GetNearestPointOnPath() const;
-    const Asura_Vector_3 GetFollowPoint() const;
+    // match: 0x0146ED50
+    const Asura_Vector_3 GetFollowPoint() const { return m_xFollowPoint; }
 protected:
     virtual void ApplyVelocity();
     Sniper2_Behaviour_Movement &GetSniper2Movement();
@@ -42,6 +44,7 @@ public:
 
 // guess: Sniper2_LinkTraverser_EnvHook: out-of-line functions in Sniper2_Behaviour_Movement.cpp (14)
 // pdbx: 0x171E2, 40 bytes, vtable 0x019CA4AC
+// vtable: 0x019CA4AC
 class Sniper2_LinkTraverser_EnvHook : public Axon_LinkTraverser {
 public:
     typedef Axon_LinkTraverser PARENT;
@@ -67,7 +70,10 @@ private:
 };
 
 // pdbx: 0x171BB, 348 bytes, vtable 0x019CA510
+// vtable: 0x019CA510
 class Sniper2_Behaviour_Movement : public Axon_Behaviour_Movement_Traversal<Sniper2_LinkTraverser_Standard,Axon_LinkTraverser_GS2> {
+    friend class Sniper2_LinkTraverser_Standard;
+    friend class Sniper2_LinkTraverser_EnvHook;
 public:
     enum MOVEMENT_MODE {
         MOVEMENT_IDLE = 0,
@@ -131,3 +137,80 @@ private:
     /* 0x013C */ Asura_Collection_LinkedList<Sniper2_Behaviour_Movement::OBBAndColour> s_xDebugRenderList;
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01469110
+inline void Sniper2_Behaviour_Movement::SetShouldForceMoveDirection(bool bVal) { m_bForceMoveDir = bVal; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0146A2A0
+inline void Sniper2_Behaviour_Movement::SetMovementMode(Sniper2_Behaviour_Movement::MOVEMENT_MODE eMode) { m_eMovementMode = eMode; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0146EDB0
+inline Sniper2_Behaviour_Movement::OBBAndColour::OBBAndColour(const Asura_OBB &xOBB, unsigned int uColour)
+    : m_xOBB(xOBB)
+    , m_uColour(uColour)
+{
+}

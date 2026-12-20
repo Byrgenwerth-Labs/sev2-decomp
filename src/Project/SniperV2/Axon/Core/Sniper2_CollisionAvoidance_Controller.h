@@ -80,3 +80,5 @@ public:
 protected:
     /* 0x005C */ Sniper2_Brain_Vehicle *m_pxBrain;
 };
+// match: 0x0146B660
+inline Asura_Collection_LinkedList<Sniper2_CollisionAvoider::AvoidanceData> &Sniper2_CollisionAvoider::GetPassiveAvoidanceList() { return m_xPassiveAvoidance; }

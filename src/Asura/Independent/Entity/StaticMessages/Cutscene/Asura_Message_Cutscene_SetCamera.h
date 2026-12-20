@@ -21,6 +21,7 @@ public:
     void SetCameraHashID(unsigned int);
     unsigned int GetCameraHashID() const;
 private:
+    friend class Asura_ClientEntity_CutsceneController;
     /* 0x0000 */ unsigned int m_uCameraHash;
 public:
 };

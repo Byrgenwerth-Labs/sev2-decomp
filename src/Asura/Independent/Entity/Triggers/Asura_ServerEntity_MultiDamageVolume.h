@@ -1,13 +1,13 @@
 #pragma once
 
 #include "Entity/Triggers/Asura_ServerEntity_Activatable.h"
+#include "Volume/Asura_VolumeGroup.h"
 
 class Asura_Bounding_Box;
 class Asura_Chunk_Stream;
 template <typename T> class Asura_Hashed_List;
 class Asura_OBB;
 class Asura_Vector_3;
-class Asura_VolumeGroup;
 
 // pdbx: 0x1592B, 88 bytes, vtable 0x01958B58
 class Asura_ServerEntity_MultiDamageVolume : public Asura_ServerEntity_Activatable {
@@ -23,7 +23,8 @@ public:
     /* 0x0028 */ int m_iListFlags;
     bool Overlaps(const Asura_Bounding_Box &xBox);
     bool Contains(const Asura_Vector_3 &xPos) const;
-    bool IntersectsOBB(const Asura_OBB &xOBB) const;
+    // match: 0x01527270
+    bool IntersectsOBB(const Asura_OBB &xOBB) const { return m_pxVolumeGroup->IntersectsOBB(xOBB); }
     void SetPhysicalObjectParentGuid(const unsigned int);
     unsigned int GetPhysicalObjectParentGuid() const;
     void UpdatePreviousParentObjectPosition();

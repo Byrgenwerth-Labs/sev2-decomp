@@ -8,7 +8,6 @@ class Asura_Chunk_Stream;
 class Axon_Brain;
 
 // vtable: 0x019CF928
-// pdbx: 0x16FA7, 68 bytes, vtable 0x019CF928
 class Sniper2_Behaviour_BTC_HasThreat : public Axon_Behaviour_BTC_HasThreat {
 public:
     typedef Axon_Behaviour_BTC_HasThreat PARENT;
@@ -40,5 +39,8 @@ private:
 
 
 
+
+
 // match: 0x014A5DB0
-inline Axon_Project_Brain &Sniper2_Behaviour_BTC_HasThreat::GetActorBrain() { return static_cast<Axon_Project_Brain &>(GetBrain()); }
+inline Axon_Project_Brain &Sniper2_Behaviour_BTC_HasThreat::GetActorBrain()
+{ return static_cast<Axon_Project_Brain &>(GetBrain()); }
