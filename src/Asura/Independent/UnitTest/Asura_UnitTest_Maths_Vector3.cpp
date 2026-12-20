@@ -45,8 +45,8 @@ static Asura_AMatrix3x3 xMatrix9to1(9.0f, 8.0f, 7.0f, 6.0f, 5.0f, 4.0f, 3.0f, 2.
 
 
 
+
 // match: 0x01351CB0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AVector3ConstructorsTest::PerformTest()
 {
 
@@ -559,8 +559,8 @@ void Asura_AVector3SetElementTest::PerformTest()
     xVec4.SetElement(2u, 6.0f);
     ASURA_UNITTEST_CHECK(xVec4 == xVec456);
 }
-
 // match: 0x0135CF50
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AVector3SelectTest::PerformTest() {
     Asura_AVector3 xTemp;
 
@@ -827,8 +827,8 @@ void Asura_AMatrix3x3InqualityTest::PerformTest() {
 }
 
 
-
 // match: 0x01363820
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_QuatRotateVectorAlignedTest::PerformTest() {
     Asura_AVector3 xTemp = Asura_Maths::IdentityQuat.RotateVector(xVec123);
     ASURA_UNITTEST_CHECK(xVec123 == xTemp);

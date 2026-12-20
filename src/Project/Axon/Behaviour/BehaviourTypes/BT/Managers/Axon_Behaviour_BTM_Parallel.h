@@ -8,7 +8,7 @@ class Asura_Vector_2;
 class Axon_Behaviour;
 class Axon_Brain;
 
-// pdbx: 0x4E1E, 84 bytes, vtable 0x01A1BC60
+// vtable: 0x01A1BC60
 class Axon_Behaviour_BTM_Parallel : public Axon_Behaviour_BTM_Base {
 public:
     typedef Axon_Behaviour_BTM_Base PARENT;
@@ -21,13 +21,15 @@ public:
 protected:
     virtual bool Activate();
     virtual void Update(const float fTimeslice);
-    virtual void RequestTerminate();
-    virtual unsigned int GetDebugTextColour() const;
+    // match: 0x0184F470
+    virtual void RequestTerminate() { m_bWaitingForChildToTerminate = true; }
+    // match: 0x0184F4B0
+    virtual unsigned int GetDebugTextColour() const { return 0xFFF9B464; }
 private:
     void OnActiveChildFinished(Axon_Behaviour *pxFinishedChild);
     /* 0x0040 */ Asura_Collection_Vector<Axon_Behaviour *> m_xExecutedChildren;
     /* 0x0050 */ bool m_bAnyChildFinishedInError;
     /* 0x0051 */ bool m_bAnyChildFinishedWithSuccess;
     /* 0x0052 */ bool m_bWaitingForChildToTerminate;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 2;
 };

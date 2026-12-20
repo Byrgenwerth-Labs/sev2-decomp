@@ -27,7 +27,8 @@ public:
     static const Axon_Brain *GetBrain(const unsigned int uOwnerGuid);
     static Asura_Scheduler &GetBehaviourUpdateScheduler();
     static Asura_Scheduler &GetKnowledgeUpdateScheduler();
-    static Axon_Sound_Registry *GetSoundRegistry();
+    // match: 0x0188DA10
+    static Axon_Sound_Registry *GetSoundRegistry() { return s_pxSoundRegistry; }
     static Axon_Move_Registry *GetMoveRegistry();
     static bool ConsoleCmd_AIActorBreakpointsToggle(unsigned int uGuid, bool bInterrogate, bool bHelp);
     static bool ConsoleCmd_AIActorBreakpointsUnpause(unsigned int uGuid, bool bInterrogate, bool bHelp);
