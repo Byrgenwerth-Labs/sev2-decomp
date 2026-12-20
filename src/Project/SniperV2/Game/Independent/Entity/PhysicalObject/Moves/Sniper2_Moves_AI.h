@@ -467,3 +467,51 @@ class Sniper2_Message_VehicleDeathIdleFromCheckpoint : public Sniper2_Msg_MoveSt
 public:
     /* 0x003C */ unsigned int m_uDeathIdleAnimHashID;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01469160
+inline void Sniper2_Msg_MoveStart_AITurn::SetTurnAngle(float fAngle) { m_fTurnAngle = fAngle; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x014691B0
+inline unsigned int Sniper2_Move_AITurn::GetStaticHash() { return 0xA1CC7B7; }

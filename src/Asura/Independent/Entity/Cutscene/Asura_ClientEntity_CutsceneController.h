@@ -6,8 +6,7 @@ class Asura_Bounding_Box;
 class Asura_Cutscene;
 class Asura_Message;
 
-// guess: Asura_ClientEntity_CutsceneController: out-of-line functions in Asura_ClientEntity_CutsceneController.cpp (7)
-// pdbx: 0x1FCD3, 128 bytes
+// vtable: 0x0194A118
 class Asura_ClientEntity_CutsceneController : public Asura_Entity_Renderable {
 public:
     Asura_ClientEntity_CutsceneController(unsigned short usClassification);

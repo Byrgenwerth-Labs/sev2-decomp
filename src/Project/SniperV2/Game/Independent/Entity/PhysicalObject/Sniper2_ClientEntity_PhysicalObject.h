@@ -54,7 +54,8 @@ public:
     static bool CanUseForSurfaceReorientation(unsigned int uGuid);
     bool GetObjectSpaceMarkerPoint(const unsigned int uMarkerPointHash, Asura_Vector_3 *pxPosition, Asura_Matrix_3x3 *pxOrientation) const;
     bool GetWorldSpaceMarkerPoint(const unsigned int uMarkerPointHash, Asura_Vector_3 *pxPosition, Asura_Matrix_3x3 *pxOrientation) const;
-    Asura_Physics_Object *GetPhysicsObject() const;
+    // match: 0x015272D0
+    Asura_Physics_Object *GetPhysicsObject() const { return m_pxDynamicObject; }
     Asura_Physics_Object *GetControllingPhysicsObject() const;
     virtual void PostCreateInitialise();
     virtual bool MakeRagdoll(const Asura_Vector_3 &xImpactStrength, const Asura_Vector_3 &xImpactPosition, const Asura_Vector_3 *pxRagdollPosOverride, const Asura_Matrix_3x3 *pxRagdollOriOverride); // vtable +0x10
@@ -109,7 +110,8 @@ public:
     virtual void RegisterControlledByBulletCam(const Asura_Vector_3 &xPredictedPosition, const Asura_Matrix_3x3 &xPredictedOrientation, const bool bFatalHit, const bool bFirer, const bool bIndirectRegistration); // vtable +0x84
     virtual void UnregisterControlledByBulletCam(); // vtable +0x88
     bool IsControlledByBulletCam() const;
-    static void SetUseIgnoreForAIVisionFlagInLOSTest(const bool bUseIgnoreForAIVision);
+    // match: 0x01498AF0
+    static void SetUseIgnoreForAIVisionFlagInLOSTest(const bool bUseIgnoreForAIVision) { s_bUseIgnoreForAIVisionFlagInLOSTest = bUseIgnoreForAIVision; }
     static bool UseIgnoreForAIVisionFlagInLOSTest();
     virtual bool IsHostileToPlayer(bool bCheckAlive) const; // vtable +0x8C
 protected:
