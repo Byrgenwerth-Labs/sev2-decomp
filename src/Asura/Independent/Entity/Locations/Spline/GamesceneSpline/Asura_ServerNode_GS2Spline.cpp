@@ -114,7 +114,7 @@ void Asura_ServerNode_GS2Spline::ReadFromChunkStream(Asura_Chunk_Stream &xStream
         unsigned int uNumOccupiers;
 
         xStream >> uNumOccupiers;
-        for (unsigned int u = 0u; u < uNumOccupiers; u = u + 1) {
+        for (unsigned int u = 0u; u < uNumOccupiers; ++u) {
 
             unsigned int uOccupierGuid;
             xStream >> uOccupierGuid;
@@ -187,7 +187,7 @@ void Asura_ServerNode_GS2Spline::ReadFromChunkStream(Asura_Chunk_Stream &xStream
 
         unsigned int uNumOccupiers;
         xStream >> uNumOccupiers;
-        for (unsigned int u = 0u; u < uNumOccupiers; u = u + 1) {
+        for (unsigned int u = 0u; u < uNumOccupiers; ++u) {
 
             unsigned int uOccupierGuid;
             xStream >> uOccupierGuid;
@@ -677,7 +677,7 @@ bool Asura_ServerNode_GS2Spline::HandleMessage(const Asura_Message *pxMessage)
         bHandled = true;
         break;
     }
-    default: ;
+    default: break;
     }
 
 
