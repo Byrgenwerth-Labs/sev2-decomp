@@ -802,3 +802,6 @@ void Asura_Blueprint_SmallHashedList<T, N>::AddEntryWithPreallocation(const T &x
     m_pxList[uListIdx] = xValue;
     ++m_usNumEntries;
 }
+
+// match: 0x018955E0
+inline unsigned int Asura_Parameter::GetTemplate() const { return m_uTemplate; }

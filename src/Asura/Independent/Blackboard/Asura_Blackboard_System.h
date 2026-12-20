@@ -463,3 +463,6 @@ inline bool Asura_Blackboard_Var_Ref::ReadFromChunkStream(Asura_Chunk_Stream &xS
 
     return true;
 }
+
+// addr: 0x01E5CDB4
+extern const Asura_Blackboard_Var_Ref xASURA_BBD_VAR_REF_UNSET;
