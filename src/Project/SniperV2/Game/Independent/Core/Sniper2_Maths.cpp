@@ -386,8 +386,8 @@ void Sniper2_Maths::FindClosestPointOnEdge(const Asura_AVector3 &xPoint, const A
 
 
 
-
 // match: 0x01503550
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_Maths::OffsetDirectionInCone
 Asura_Vector_3 Sniper2_Maths::OffsetDirectionInCone(const Asura_Vector_3 &xOriginalDirection, const Asura_Vector_2 &xNewDirection, const float fMaxTheta)
 {

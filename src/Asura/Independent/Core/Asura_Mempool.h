@@ -733,8 +733,8 @@ public:
         m_pxHandleList = NULL;
         m_pxNextNode = NULL;
     }
+
     // match: 0x011DBF40
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     ~Asura_TrackingHandlePool_Node() {
         delete[] m_pxElementPool;
         delete m_pxHandleList;
