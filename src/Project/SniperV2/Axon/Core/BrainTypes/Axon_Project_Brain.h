@@ -170,7 +170,8 @@ public:
     unsigned int GetCurrentSniperPointGuid() const;
     void CreateAndActivateInitialBehaviourTree();
     void CreateAndPushNewBehaviourTree(unsigned int uBTHashID);
-    void ResetToBeingContentWithRole();
+    // match: 0x01634850
+    void ResetToBeingContentWithRole() { m_bContentWithRole = true; }
     float GetBurstFireMinPause() const;
     float GetBurstFireMaxPause() const;
     void GetBurstFireMinAndMaxPause(float &fMinPause, float &fMaxPause, float fDistanceToTaget);
