@@ -1,12 +1,12 @@
 #pragma once
 
-#include "Core/Asura_PlatformMaths.h"
-
 const float Pi = 3.14159265358979323846f;
 
 class Asura_AVector3;
 class Asura_Matrix_3x3;
 class Asura_RandomGenerator;
+
+
 
 
 
@@ -750,4 +750,530 @@ public:
     float x;
     float y;
     float z;
+};
+
+#include "Core/Asura_PlatformMaths.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class Asura_Bounding_Box {
+public:
+    union {
+        // The PDB overlays the named coordinates and the array at offset zero.
+        __pragma(warning(push))
+        __pragma(warning(disable: 4201))
+        struct {
+            float MinX;
+            float MaxX;
+            float MinY;
+            float MaxY;
+            float MinZ;
+            float MaxZ;
+        };
+        __pragma(warning(pop))
+        float m_fElement[6];
+    };
+
+    void Reset();
+    void Set(const Asura_Bounding_Box &);
+    void Set(const Asura_Vector_3 &);
+    void SetToPoint(const Asura_Vector_3 &);
+    bool IsValid() const;
+    void Grow(const float);
+    void Shrink(const float);
+    void Scale(const Asura_Vector_3 &);
+    void Scale(const float);
+    void Zero();
+    // addr: 0x00B4F710
+    Asura_Vector_3 CalculateCentre() const;
+    Asura_Vector_3 CalculateExtents() const;
+    float GetVolume() const;
+    float GetSurfaceArea() const;
+    bool Intersects(const Asura_Bounding_Box &, const Asura_Vector_3 &) const;
+    bool Intersects(const Asura_Bounding_Box &) const;
+    bool IntersectsSphere(const Asura_Vector_3 &, const float) const;
+    bool DoesRayIntersect_NoDivisions(const Asura_Vector_3 &, const Asura_Vector_3 &, float &) const;
+    bool DoesRayIntersect(const Asura_Vector_3 &, const Asura_Vector_3 &, float &) const;
+    bool DoesRayIntersectVertDown(const Asura_Vector_3 &, float &) const;
+    bool Contains(const Asura_Bounding_Box &) const;
+    bool Contains(const Asura_Vector_3 &) const;
+    void Displace(const Asura_Vector_3 &);
+    float GetSqdMinDistFromBB(const Asura_Bounding_Box &) const;
+    float GetSqdMinDistFromPoint(const Asura_Vector_3 &) const;
+    void CalcMinVectorIntoBox(const Asura_Vector_3 &, Asura_Vector_3 &) const;
+    bool operator==(const Asura_Bounding_Box &) const;
+    bool operator!=(const Asura_Bounding_Box &) const;
+    void FromOBB(const Asura_Bounding_Box &, const Asura_Matrix_3x3 &, bool);
+    Asura_Bounding_Box Intersection(const Asura_Bounding_Box &) const;
+    float CalculateRadius() const;
+    Asura_Vector_3 GetMax() const;
+    Asura_Vector_3 GetMin() const;
+    Asura_Vector_3 GetNear(const Asura_Vector_3 &);
+    Asura_Vector_3 GetFar(const Asura_Vector_3 &);
 };
