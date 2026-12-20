@@ -191,3 +191,6 @@ private:
     /* 0x018C */ unsigned int m_uDifficultyCoopWeaponBPHash;
     /* 0x0190 */ unsigned int m_uDifficultyCoopTacticalBPHash;
 };
+
+// match: 0x0152A6F0
+inline bool Sniper2_GeneralGameSettings::TutorialsEnabled() const { return m_bTutorialsEnabled; }

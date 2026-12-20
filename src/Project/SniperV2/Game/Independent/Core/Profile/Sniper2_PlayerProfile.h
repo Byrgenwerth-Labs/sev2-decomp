@@ -81,3 +81,14 @@ private:
     /* 0x0288 */ bool m_bDisableTutorialAlreadyPoppedUp;
     /* 0x0289 */ bool m_bHasCompletedGame;
 };
+
+
+
+
+
+
+
+
+
+// match: 0x0152A690
+inline bool Sniper2_PlayerProfile::TutorialsEnabled() const { return m_xGeneralGameSettings.TutorialsEnabled(); }
