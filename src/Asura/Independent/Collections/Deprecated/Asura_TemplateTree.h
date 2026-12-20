@@ -34,8 +34,8 @@ class Asura_TemplateTree_Node {
     Asura_TemplateTree_Node &operator=(const Asura_TemplateTree_Node &);
 
 public:
-    Asura_TemplateTree_Node(const KEY xKey);
     Asura_TemplateTree_Node(const KEY xKey, Asura_Chunk_Stream &xStream);
+
 
 
 
@@ -130,6 +130,15 @@ public:
 
 protected:
     float CalculateCulmulativeDepthOfNodes(const unsigned short) const;
+
+
+
+public:
+    Asura_TemplateTree_Node(const KEY xKey)
+        : m_xKey(xKey), m_pxLower(NULL), m_pxHigher(NULL),
+          m_sBalanceFactor(0), m_usDepth(0)
+    {
+    }
 
 private:
     KEY m_xKey;
@@ -369,15 +378,6 @@ private:
 
 
 
-
-
-
-
-
-
-
-
-
 // match: 0x0140DC40
 template <class KEY, class DATA, class COMPARE_CLASS>
 DATA *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::AddNode(const KEY xKey, const DATA &xData)
@@ -441,36 +441,36 @@ DATA *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::AddNode(const KEY xKey, cons
 
 
 
+template <class KEY, class DATA, class COMPARE_CLASS>
+DATA *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::AddNode(const KEY xKey)
+{
+    if (m_bTraversalInProgress)
+    {
+        ASURA_ASSERT(false, "Cannot add a binary-tree node during a traversal.");
+        return NULL;
+    }
+    else if (m_uIterationCount > 0)
+    {
+        ASURA_ASSERT(false, "Cannot add a binary-tree node during iteration.");
+        return NULL;
+    }
+    else
+    {
+        Node *pxNewNode = new Node(xKey);
+        DATA *pxData = Insert(*pxNewNode);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        if (!pxData)
+        {
+            delete pxNewNode;
+            return NULL;
+        }
+        else
+        {
+            return pxData;
+        }
+    }
+}
 
 
 
