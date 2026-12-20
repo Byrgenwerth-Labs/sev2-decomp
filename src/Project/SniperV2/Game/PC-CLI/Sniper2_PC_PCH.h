@@ -1,9 +1,4 @@
 #pragma once
 
-// guess: C4100 is off in every unit. Under -W4 -WX, with no -wd option on any command line, functions of many
-// modules keep named parameters their bodies never read: empty bodies whose braces sit on adjacent lines
-// (Asura_Message_TimelineTrigger_SetTriggerTime::Initialise, Asura_LAN_Chat_System::API_AddPlayer,
-// Asura_NetTransport_System::Project_FillOutExtraConnectData) and the header inline
-// Asura_StaticMessage_Base::GetDataSize. The PCH build read Asura\PC-CLI\Core\Compiler.h and
-// Asura\PC\Core\Compiler.h, a likely original home of this line.
-#pragma warning(disable : 4100)
+#include "ProjectSettings/Asura_EngineConfiguration.h"
+#include "Core/Asura.h"
