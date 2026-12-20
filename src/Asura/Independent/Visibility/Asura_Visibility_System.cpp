@@ -281,7 +281,6 @@ void Asura_Visibility_System::SetOcclusionMapSize(int iWidth, int iHeight)
     s_iOcclusionMapH = iHeight;
 }
 // match: 0x013A88E0
-// Asura_Visibility_System::ShouldUsePlatformVersion
 bool Asura_Visibility_System::ShouldUsePlatformVersion()
 {
     return g_bUsePlatformVersion;
