@@ -61,8 +61,8 @@ void Asura_SoA_FloatEqualityTest::PerformTest() {
     ASURA_UNITTEST_CHECK(!(xSoaFloat0000 == xSoaFloat1230));
     ASURA_UNITTEST_CHECK(!(xSoaFloat0000 == xSoaFloat1111));
 }
-
 // match: 0x01342E20
+// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 void Asura_SoA_FloatInequalityTest::PerformTest() {
     ASURA_UNITTEST_CHECK(!(xSoaFloat1234 != xSoaFloat1234));
     ASURA_UNITTEST_CHECK(!(xSoaFloat1234 != xSoaFloat1234B));

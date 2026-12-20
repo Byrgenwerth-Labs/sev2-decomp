@@ -124,20 +124,20 @@ static inline float Abs(float f)
 
 
 
+// match: 0x00BE1660
+static inline unsigned int GetCeilLog2(unsigned int uValue)
+{
+    unsigned int uLog2 = 0;
+    unsigned int uCmp = 1;
 
+    while (uCmp < uValue)
+    {
+        uCmp <<= 1;
+        uLog2++;
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
+    return uLog2;
+}
 
 
 
