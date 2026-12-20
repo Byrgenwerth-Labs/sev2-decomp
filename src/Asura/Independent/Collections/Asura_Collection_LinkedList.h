@@ -3,7 +3,7 @@
 #include "Collections/Asura_Collection.h"
 #include "Collections/Asura_Iterator_ListData.h"
 #include <new>
-
+#include "Core/Asura_MemoryManagement_DebugOff.h"
 // guess: T denotes the stored type in the PDB instantiations.
 
 
@@ -384,7 +384,7 @@ public:
     ConstIterator GetBegin() const { return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this); }
     Iterator GetEnd();
     ConstIterator GetEnd() const;
-    Iterator BeginIteration();
+    Iterator BeginIteration() { return GetBegin(); }
     ConstIterator BeginIteration() const { return GetBegin(); }
     SaveIterator BeginSaveIteration() const;
 
@@ -716,3 +716,5 @@ private:
         ASURA_ASSERT(GetBackSentinel()->GetNext() == GetBackSentinel(), "Back sentinel's next pointer should reference self");
     }
 };
+
+#include "Core/Asura_MemoryManagement_DebugOn.h"
