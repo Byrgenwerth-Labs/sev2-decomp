@@ -248,3 +248,55 @@ u32 rules_errors_in(const RulesResult *r, u32 va) {
 }
 
 const char *rules_severity_name(RulesSeverity s) { return s == RULES_ERROR ? "error" : "warning"; }
+
+bool rules_scan_types(const char *root_in, const char *dir, RulesTypeDefVec *out) {
+    memset(out, 0, sizeof *out);
+    if (!dir || !fs_is_dir(dir)) return true;
+    char *root = root_in ? fs_abspath(root_in) : NULL;
+    RulesResult dummy = {0};
+    Run run = {&dummy, root, {0}, NULL};
+    StrMap seen = {0};
+    bool ok = collect(&run, &seen, dir, true);
+    for (size_t i = 0; ok && i < run.files.len; i++) {
+        SrcFile *f = run.files.data[i];
+        char *abs = f->abs;
+        char *shown = shown_path(root, abs);
+        if (!rl_src_load(f, abs, shown)) {
+            ok = false;
+            f->abs = NULL;
+        }
+        free(shown);
+        free(abs);
+    }
+    if (ok) {
+        for (size_t i = 0; i < run.files.len; i++) {
+            SrcFile *f = run.files.data[i];
+            rl_parse_brackets(f);
+            rl_parse_structure(&run, f);
+            for (size_t c = 0; c < f->classes.len; c++) {
+                const ClassDef *cd = &f->classes.data[c];
+                if (cd->anonymous || cd->local || !cd->name || !*cd->name) continue;
+                RulesTypeDef td = {xstrdup(cd->name), xstrdup(f->path), cd->templated};
+                vec_push(out, td);
+            }
+        }
+    }
+    for (size_t i = 0; i < run.files.len; i++) {
+        rl_src_free(run.files.data[i]);
+        free(run.files.data[i]);
+    }
+    vec_free(&run.files);
+    smap_free(&seen);
+    rules_result_free(&dummy);
+    free(root);
+    if (!ok) rules_typedefs_free(out);
+    return ok;
+}
+
+void rules_typedefs_free(RulesTypeDefVec *v) {
+    for (size_t i = 0; i < v->len; i++) {
+        free(v->data[i].name);
+        free(v->data[i].file);
+    }
+    vec_free(v);
+}

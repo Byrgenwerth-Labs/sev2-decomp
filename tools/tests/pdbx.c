@@ -4,6 +4,7 @@
 #include <stdlib.h>
 
 #include "pdbx.h"
+#include "rules.h"
 #include "sev2/fs.h"
 #include "test.h"
 
@@ -284,6 +285,81 @@ static int test_header(const char *out, const Tsv *t) {
     CHECK(str_prefix(lines.data[1], "           7           5       2       1  "));
     strlist_free(&lines);
     sb_free(&list);
+
+    /* --bank: dry-run writes nothing; real run writes compile-ready declaration header with exact members,
+     * declared-only inline functions, parameter names, guessed .cpp classes and generalised Box<T> template */
+    char *bank_dry = path_join(out, "bank_dry");
+    char *bank_out = path_join(out, "bank_out");
+    if (fs_is_dir(bank_dry)) {
+        StrList old = {0};
+        if (fs_list_files(bank_dry, &old))
+            for (size_t i = 0; i < old.len; i++) fs_remove(old.data[i]);
+        strlist_free(&old);
+    }
+    if (fs_is_dir(bank_out)) {
+        StrList old = {0};
+        if (fs_list_files(bank_out, &old))
+            for (size_t i = 0; i < old.len; i++) fs_remove(old.data[i]);
+        strlist_free(&old);
+    }
+    char *dry_argv[] = {"--bank", "--all", "--dry-run", "--out", bank_dry};
+    CHECK_U64((u64)cmd_header_bank(&ts, 5, dry_argv), 0);
+    StrList dry_files = {0};
+    if (fs_is_dir(bank_dry)) fs_list_files(bank_dry, &dry_files);
+    CHECK_U64(dry_files.len, 0);
+    strlist_free(&dry_files);
+
+    char *run_argv[] = {"--bank", "--all", "--out", bank_out};
+    CHECK_U64((u64)cmd_header_bank(&ts, 4, run_argv), 0);
+    StrList bank_files = {0};
+    REQUIRE(fs_is_dir(bank_out) && fs_list_files(bank_out, &bank_files));
+    CHECK_U64(bank_files.len, 1);
+    u8 *hdr_buf = NULL;
+    size_t hdr_sz = 0;
+    REQUIRE(fs_read(bank_files.data[0], &hdr_buf, &hdr_sz));
+    char *hdr_text = (char *)hdr_buf;
+    lines = str_split(hdr_text, '\n');
+    CHECK(has_line(&lines, "#pragma once"));
+    CHECK(has_line(&lines, "class Counter {"));
+    CHECK(has_line(&lines, "    int Get() const;"));
+    CHECK(has_line(&lines, "    void Add(int iStep);"));
+    CHECK(has_line(&lines, "    /* 0x0000 */ int m_iCount;"));
+    CHECK(has_line(&lines, "    enum Limits {"));
+    CHECK(has_line(&lines, "        LIMIT_MAX = 100,"));
+    CHECK(has_line(&lines, "template <typename T>"));
+    CHECK(has_line(&lines, "struct Box {"));
+    CHECK(has_line(&lines, "    /* 0x0000 */ T m_x;"));
+    CHECK(has_line(&lines, "    T Value() const;"));
+    CHECK(has_line(&lines, "// guess: Shape: out-of-line functions in pdbx_fixture.cpp (3)"));
+    CHECK(has_line(&lines, "// guess: Base: out-of-line functions in pdbx_fixture.cpp (2)"));
+    CHECK(has_line(&lines, "class Shape : public Base {"));
+    CHECK(has_line(&lines, "    virtual void Set(int iValue); // vtable +0x04"));
+    CHECK(has_line(&lines, "    /* 0x0008:1 */ unsigned int m_uLayer : 3;"));
+    CHECK(has_line(&lines, "    /* 0x0018 */ __int64 m_iBig;"));
+    CHECK(has_line(&lines, "    float Area(float fScale) const;"));
+    /* declared-only: no match/vtable annotations, no compiler-generated __vecDelDtor */
+    CHECK(strstr(hdr_text, "// match:") == NULL);
+    CHECK(strstr(hdr_text, "// vtable:") == NULL);
+    CHECK(strstr(hdr_text, "__vecDelDtor") == NULL);
+
+    /* rules_scan_types sees every generated definition in bank_out */
+    RulesTypeDefVec defs = {0};
+    REQUIRE(rules_scan_types(out, bank_out, &defs));
+    bool saw_counter = false, saw_shape = false, saw_base = false, saw_box = false;
+    for (size_t i = 0; i < defs.len; i++) {
+        if (strcmp(defs.data[i].name, "Counter") == 0) saw_counter = true;
+        else if (strcmp(defs.data[i].name, "Shape") == 0) saw_shape = true;
+        else if (strcmp(defs.data[i].name, "Base") == 0) saw_base = true;
+        else if (strcmp(defs.data[i].name, "Box") == 0) saw_box = true;
+    }
+    CHECK(saw_counter && saw_shape && saw_base && saw_box);
+    rules_typedefs_free(&defs);
+
+    strlist_free(&lines);
+    free(hdr_text);
+    strlist_free(&bank_files);
+    free(bank_dry), free(bank_out);
+
     for (int i = 0; i < T_COUNT; i++)
         if (ts.loaded[i]) tsv_free(&ts.t[i]);
     free(ts.dir);
