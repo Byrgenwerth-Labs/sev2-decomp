@@ -736,44 +736,45 @@ private:
     unsigned int m_uType;
 };
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template<class R, class A1>
+class Asura_Callback_Wrapper_1Arg {
+public:
+    Asura_Callback_Wrapper_1Arg(const Asura_Callback_Wrapper_1Arg &);
+    Asura_Callback_Wrapper_1Arg(const Asura_Callback_Base_1Arg<R, A1> &);
+    Asura_Callback_Wrapper_1Arg(const Asura_Callback_Base_1Arg<R, A1> *);
+    // match: 0x00D43210
+    Asura_Callback_Wrapper_1Arg()
+    {
+        m_pxCallback = NULL;
+    }
+    const Asura_Callback_Wrapper_1Arg &operator=(const Asura_Callback_Wrapper_1Arg &);
+    // match: 0x00D43260
+    ~Asura_Callback_Wrapper_1Arg()
+    {
+        delete m_pxCallback;
+    }
+    bool operator==(const Asura_Callback_Wrapper_1Arg &) const;
+    void SetCallback(const Asura_Callback_Base_1Arg<R, A1> *pxCallback)
+    {
+        delete m_pxCallback;
+        m_pxCallback = pxCallback ? pxCallback->Clone() : NULL;
+    }
+    const Asura_Callback_Base_1Arg<R, A1> *GetCallback() const;
+    // match: 0x00D42E00
+    bool IsValid() const
+    {
+        return (m_pxCallback != NULL && !m_pxCallback->IsNull());
+    }
+    bool IsNull() const { return !m_pxCallback || m_pxCallback->IsNull(); }
+    void MakeNull();
+    // match: 0x00D42EA0
+    R Execute(A1 xArg) const
+    {
+        return m_pxCallback->Execute(xArg);
+    }
+private:
+    Asura_Callback_Base_1Arg<R, A1> *m_pxCallback;
+};
 
 
 
