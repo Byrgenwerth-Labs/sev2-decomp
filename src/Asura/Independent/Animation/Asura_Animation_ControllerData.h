@@ -36,7 +36,12 @@ public:
     unsigned int GetAnimFlagUpdateStamp() const;
     Asura_AnimationController_Group &GetRootControllerGroup();
     const Asura_AnimationController_Group &GetRootControllerGroup() const;
-    Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int uHash);
+    // match: 0x00BA31E0
+    Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int uHash)
+    {
+        Asura_AnimationController_Group **ppxGroup = m_xControllerGroupContainer.Find(uHash);
+        return (ppxGroup != NULL) ? *ppxGroup : NULL;
+    }
     const Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int) const;
     Asura_AnimationController_Animation *GetControllerAnimationFromHash(const unsigned int uHash);
     const Asura_AnimationController_Animation *GetControllerAnimationFromHash(const unsigned int) const;

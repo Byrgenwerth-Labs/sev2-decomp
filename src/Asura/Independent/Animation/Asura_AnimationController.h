@@ -33,11 +33,13 @@ public:
     virtual bool IsReadyForDestruction() const = 0; // vtable +0x30
     virtual float GetTimeUntilFinished() const = 0; // vtable +0x34
     const char *GetName() const;
-    Asura_Animation *GetAsuraAnimation();
+    // match: 0x00BA30E0
+    Asura_Animation *GetAsuraAnimation() { return m_pxAsuraAnimation; }
     const Asura_Animation *GetAsuraAnimation() const;
     Asura_AnimationBlend *GetBlendToNextController() const;
     Asura_AnimationBlend *GetBlendToPreviousController() const;
-    unsigned int GetControllerHash() const;
+    // match: 0x00BA3880
+    unsigned int GetControllerHash() const { return m_uControllerHash; }
     unsigned int GetParentControllerHash() const;
     unsigned int GetPriority() const;
     unsigned int GetControllerFlags() const;

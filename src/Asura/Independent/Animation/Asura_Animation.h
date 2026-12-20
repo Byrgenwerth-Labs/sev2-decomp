@@ -105,9 +105,11 @@ public:
     unsigned int GetParentEntityGUID() const;
     unsigned int GetRootParentEntityGUID() const;
     const Asura_AnimationController_Group &GetRootControllerGroup() const;
-    Asura_AnimationController_Group &GetRootControllerGroup();
+    // match: 0x00BA3120
+    Asura_AnimationController_Group &GetRootControllerGroup() { return m_xControllerData.GetRootControllerGroup(); }
     const Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int uHash) const;
-    Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int uHash);
+    // match: 0x00BA3180
+    Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int uHash) { return m_xControllerData.GetControllerGroupFromHash(uHash); }
     const Asura_AnimationController_Animation *GetControllerAnimationFromHash(const unsigned int uHash) const;
     Asura_AnimationController_Animation *GetControllerAnimationFromHash(const unsigned int uHash);
     const Asura_Hierarchy_Tween *GetTweenStore() const;
