@@ -33,9 +33,21 @@ public:
     void SetPosition(const Asura_Vector_3 &xPosition);
     const Asura_Vector_3 &GetPosition() const;
     void SetColours(const float fRed, const float fGreen, const float fBlue);
-    float GetRedComponent() const;
-    float GetGreenComponent() const;
-    float GetBlueComponent() const;
+    // match: 0x01020450
+    float GetRedComponent() const
+    {
+        return m_afRGB[0];
+    }
+    // match: 0x01020490
+    float GetGreenComponent() const
+    {
+        return m_afRGB[1];
+    }
+    // match: 0x010204D0
+    float GetBlueComponent() const
+    {
+        return m_afRGB[2];
+    }
     const float *GetRGB() const;
     void SetRange(const float fMin, const float fMax);
     float GetMaxRange() const;
@@ -198,7 +210,8 @@ public:
     static void FinishedWithPhotonBVH();
     static Asura_TrackingHandlePool<Asura_Photon> *GetDynamicPhotonList();
     static unsigned int GetLightsForAABB(const Asura_Bounding_Box &xAABB, const Asura_Photon **ppxPhotonArray, unsigned int uArraySize);
-    static Asura_Photon *GetSunlightPhoton();
+    // match: 0x01020510
+    static Asura_Photon *GetSunlightPhoton() { return s_pxSunlight; }
 protected:
     static void SetSunlightPhoton(Asura_Photon *pxSunlight);
 private:
