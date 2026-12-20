@@ -3026,3 +3026,9 @@ public:
         /* 0x0000 */ float m_afCoefficient[12];
     };
 };
+
+// match: 0x00CF0CB0
+inline float Asura_Bounding_Rectangle::GetWidth() const { return Asura_Maths::Abs(MaxX - MinX); }
+
+// match: 0x00CF0D20
+inline float Asura_Bounding_Rectangle::GetHeight() const { return Asura_Maths::Abs(MaxY - MinY); }
