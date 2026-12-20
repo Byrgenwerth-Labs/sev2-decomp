@@ -150,7 +150,8 @@ public:
     virtual bool SetProperty(const unsigned int uProperty, const Asura_Any_Type &xValueToSet, const Asura_Any_Type &xAdditionalData);
     virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
     TacticalNavData &GetTacticalNavData();
-    void SetActorToRescueGuid(unsigned int uGuid);
+    // match: 0x014A8EA0
+    void SetActorToRescueGuid(const unsigned int uGuid) { m_uActorToRescueGuid = uGuid; }
     unsigned int GetActorToRescueGuid() const;
     void TestAndSetRescuePositionAsLeftOrRight();
     Asura_Vector_3 GetRescueApproachPosition() const;
