@@ -161,5 +161,5 @@ void Axon_Behaviour_BTA_PlayAnim::RenderDebugInfo(Asura_Vector_2 &xTextPos)
         Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002u, "A: %s: %u", GetParams().GetName(), m_uAnimTemplateSequenceID);
     }
 
-    xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
+    xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }

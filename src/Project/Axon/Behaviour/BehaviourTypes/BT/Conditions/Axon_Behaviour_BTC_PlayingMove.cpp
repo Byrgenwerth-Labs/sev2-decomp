@@ -69,9 +69,9 @@ void Axon_Behaviour_BTC_PlayingMove::ReadFromChunkStream(Asura_Chunk_Stream &xSt
 
     PARENT::ReadFromChunkStream(xStream);
 
-    if (uVersion == 2) { // RULE-EXCEPTION: R17, the original's empty version-2 arm emits the comparison and branch the bytes need
-    }
+    if (uVersion == 2) { // RULE-EXCEPTION: R17, version 2 reads nothing more; the target compares with 2 and jumps past the older versions' arms
 
+    }
     else if (uVersion == 1) {
 
         Axon_MetaValue xMetaValue;
@@ -117,13 +117,13 @@ void Axon_Behaviour_BTC_PlayingMove::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 
 
         Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002u, "C(%s): %s: %s", GetConditionString(), GetParams().GetName(), pxMoveDescNode->GetMoveName());
-        xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
+        xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 
         return;
     }
 
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002u, "C(%s): %s: %u", GetConditionString(), GetParams().GetName(), xPMParams.m_uMoveHashID);
-    xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
+    xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 
 }
 
@@ -169,7 +169,7 @@ bool Axon_Behaviour_BTC_PlayingMove::CheckCondition(const Axon_Behaviour_BTC_Bas
 
     const Axon_BehaviourParams_BTC_PlayingMove &xPMParams = static_cast<const Axon_BehaviourParams_BTC_PlayingMove &>(xParams);
 
-
+    // two nested ifs on one line: the line table puts both tests on it, and && numbers the target's $LN labels one short (match.exe CRC)
     Asura_Any_Type xAnyType;
     Asura_GuidAndUserData xGuidAndType;
     if (xPMParams.m_xObjectToCheck.ResolveToValue(*this, xAnyType, Asura_Any_Type::s_xEmpty)) { if (xAnyType.CopyTo<Asura_GuidAndUserData>(xGuidAndType)) {
