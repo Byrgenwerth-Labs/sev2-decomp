@@ -38,7 +38,8 @@ public:
     static unsigned int ReadLine(int, char *, unsigned int);
     static void Close(int, unsigned char *, bool);
     static unsigned int GetFilePosition(int);
-    static bool IsFileRaw(const int);
+    // match: 0x00F5BAB0
+    static bool IsFileRaw(const int iFileHandle) { return s_abFileIsRaw[iFileHandle]; }
     static bool ProcessAsuraFileHeader(int, const bool);
     static int LoadAsynchronous(const char *);
     static ASURA_ASYNCLOADING_STATUS GetAsynchronousLoadingStatus(int);
@@ -50,7 +51,8 @@ public:
     static ASURA_COMPRESSION_TYPE GetCompressionType(int);
     static bool DiskExists();
     static bool FileExists(const char *);
-    static unsigned int GetFileSize(const int);
+    // match: 0x00F5D840
+    static unsigned int GetFileSize(const int iFileHandle) { return Platform_GetFileSize(iFileHandle); }
     static unsigned int GetFileSize(const char *);
     static const Asura_String &GetDefaultFileToLoad();
     static bool HasDefaultFileToLoad();
