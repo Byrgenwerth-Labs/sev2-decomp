@@ -76,6 +76,7 @@ public:
 
 // pdbx: 0xA378, 1 bytes
 class Asura_PC_SteamworksServer {
+    friend class Asura_PC_Steamworks;
 public:
     static void Create(const Asura_PC_Steamworks_ServerConfig *pxConfig);
     static void Terminate();
