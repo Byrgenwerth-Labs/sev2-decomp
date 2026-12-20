@@ -40,11 +40,13 @@ public:
     const wchar_t *GetString(unsigned int uStringID) const;
     const wchar_t *GetStringByIndex(unsigned int uIndex) const;
     bool IsValidString(unsigned int uStringID) const;
-    int GetNumberOfStrings() const;
+    // match: 0x00CA2E30
+    int GetNumberOfStrings() const { return m_iNumStrings; }
 private:
     friend class Asura_Chunk_HashedLocalisedText;
     void AddString(unsigned int uHash, wchar_t *wszString);
-    unsigned int GetTableIndex(unsigned int uHash) const;
+    // match: 0x00CA3410
+    unsigned int GetTableIndex(unsigned int uHash) const { return uHash & m_uTableMask; }
     const Asura_HashedLocalisedText_Node *GetNodeByHash(unsigned int uHash) const;
     /* 0x0000 */ int m_iArraySize;
     /* 0x0004 */ int m_iNumStrings;

@@ -34,18 +34,127 @@ class Asura_ResourceSet : private Asura_ResourceSet_Base {
     };
 
 public:
-    Asura_ResourceSet(const char *pName);
-    virtual ~Asura_ResourceSet();
-    unsigned int GetNumResources() const;
-    const Asura_String &GetName() const;
-    const T *GetResource(TKey) const;
-    T *GetResource(TKey);
-    T **GetResourceAddress(TKey);
-    bool AddResource(TKey, T &, bool);
-    void Reset();
+    // match: 0x00CA3F60
+    Asura_ResourceSet(const char *pName) : Asura_ResourceSet_Base(pName) { }
+    // match: 0x00CA45A0
+    virtual ~Asura_ResourceSet() { DestroyAllResourceBanks(); }
+    // match: 0x00CA3810
+    unsigned int GetNumResources() const { return Asura_ResourceSet_Base::GetNumResources(); }
+    // match: 0x00CA3D60
+    const Asura_String &GetName() const { return Asura_ResourceSet_Base::GetName(); }
+    const T *GetResource(TKey xKey) const;
+    T *GetResource(TKey xKey);
+    T **GetResourceAddress(TKey xKey);
+    bool AddResource(TKey xKey, T &xResource, bool bAssertIfAlreadyInBank = true);
+    // match: 0x00CA3860
+    void Reset() { DestroyAllResourceBanks(); }
     void ResetBank(const unsigned int);
-    virtual void CreateEfficiencyReport(Asura_ResourceSet_EfficencyReport &) const;
-    virtual void Verify() const;
+    // match: 0x00CA3FD0
+    virtual void CreateEfficiencyReport(Asura_ResourceSet_EfficencyReport &xReport) const
+    {
+        unsigned int uMaxBucketCount = 0;
+        unsigned int uMinBucketCount = m_uNumResources;
+        unsigned int uNumEmptyBuckets = 0;
+        unsigned int uNumLightBuckets = 0;
+        unsigned int uNumAvgBuckets = 0;
+        unsigned int uNumHeavyBuckets = 0;
+        unsigned int uNumVeryLightBuckets = 0;
+        unsigned int uNumVeryHeavyBuckets = 0;
+        unsigned int uAvgBucketCount = (m_uNumResources + NUM_BUCKETS - 1) >> LOG2_NUM_BUCKETS;
+        for (unsigned int uBucket = 0; uBucket < NUM_BUCKETS; uBucket++)
+        {
+            ResourceNode *pxResource = m_apxBuckets[uBucket];
+            unsigned int uBucketCount = 0;
+            for (; pxResource != NULL; pxResource = pxResource->m_pxNext)
+            {
+                uBucketCount++;
+            }
+            uMaxBucketCount = Asura_Maths::Max(uMaxBucketCount, uBucketCount);
+            uMinBucketCount = Asura_Maths::Min(uMinBucketCount, uBucketCount);
+            if (uBucketCount == 0)
+                uNumEmptyBuckets++;
+            else if (uBucketCount < (uAvgBucketCount >> 1))
+                uNumVeryLightBuckets++;
+            else if (uBucketCount < uAvgBucketCount)
+                uNumLightBuckets++;
+            else if (uBucketCount > (uAvgBucketCount << 1))
+                uNumVeryHeavyBuckets++;
+            else if (uBucketCount > uAvgBucketCount)
+                uNumHeavyBuckets++;
+            else if (uBucketCount == uAvgBucketCount)
+                uNumAvgBuckets++;
+            else
+            {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                ASURA_ASSERT(0, "");
+            }
+        }
+        xReport.m_uLargestBucketSize = uMaxBucketCount;
+        xReport.m_uSmallestBucketSize = uMinBucketCount;
+        xReport.m_uNumEmptyBuckets = uNumEmptyBuckets;
+        xReport.m_uNumVeryLightBuckets = uNumVeryLightBuckets;
+        xReport.m_uNumLightBuckets = uNumLightBuckets;
+        xReport.m_uNumAvgBuckets = uNumAvgBuckets;
+        xReport.m_uNumHeavyBuckets = uNumHeavyBuckets;
+        xReport.m_uNumVeryHeavyBuckets = uNumVeryHeavyBuckets;
+        xReport.m_uNumBuckets = NUM_BUCKETS;
+        xReport.m_uNumResources = m_uNumResources;
+        xReport.m_uAvgBucketSize = uAvgBucketCount;
+    }
+    // match: 0x00CA4340
+    virtual void Verify() const
+    {
+        unsigned int uTotalCount = 0;
+        for (unsigned int uBucket = 0; uBucket < NUM_BUCKETS; uBucket++)
+        {
+            for (ResourceNode *pxResource = m_apxBuckets[uBucket]; pxResource != NULL; pxResource = pxResource->m_pxNext) {
+                uTotalCount++;
+                ASURA_ASSERT(GetBucketFromKey(pxResource->m_xKey) == uBucket, "");
+                ASURA_ASSERT(!pxResource->m_pxNext || pxResource->m_pxNext->m_xKey > pxResource->m_xKey, "");
+            }
+        }
+        ASURA_ASSERT(uTotalCount == m_uNumResources, "");
+    }
+
 
     struct ResourceNode {
         TKey m_xKey;
@@ -53,20 +162,216 @@ public:
         T *m_pxResource;
         ResourceNode *m_pxNext;
 
-        ResourceNode(TKey, T *, unsigned int);
-        ~ResourceNode();
-        void Unlink(ResourceNode *&);
-        void Link(ResourceNode *&);
+        ResourceNode(TKey xKey, T *pxResource, unsigned int uBanks);
+        // match: 0x00CA4A10
+        ~ResourceNode() { delete m_pxResource; }
+        void Unlink(ResourceNode *&pxPrevNext);
+        void Link(ResourceNode *&pxPrevNext);
     };
 
 private:
     ResourceNode *m_apxBuckets[NUM_BUCKETS];
-    virtual void DestroyResourceBank(const unsigned int);
+    virtual void DestroyResourceBank(const unsigned int uResourceBankIndex);
     virtual void DestroyAllResourceBanks();
-    unsigned int GetBucketFromKey(TKey) const;
-    ResourceNode *LinearSearchForKeyPosition(TKey, unsigned int);
-    ResourceNode *LinearSearchForBeforeKeyPosition(ResourceNode *&, TKey, unsigned int);
+    // match: 0x00CA3970
+    unsigned int GetBucketFromKey(TKey xKey) const { return xKey & (NUM_BUCKETS - 1); }
+    ResourceNode *LinearSearchForKeyPosition(TKey xKey, unsigned int uBucket);
+    ResourceNode *LinearSearchForBeforeKeyPosition(ResourceNode *&pxNode, TKey xKey, unsigned int uBucket);
 };
+
+// match: 0x00CA3EB0
+template <typename T, typename TKey, int NLog2Buckets>
+inline Asura_ResourceSet<T, TKey, NLog2Buckets>::ResourceNode::ResourceNode(TKey xKey, T *pxResource, unsigned int uBanks)
+    : m_xKey(xKey), m_uBanks(uBanks), m_pxResource(pxResource)
+{
+}
+
+// match: 0x00CA3F10
+template <typename T, typename TKey, int NLog2Buckets>
+inline void Asura_ResourceSet<T, TKey, NLog2Buckets>::ResourceNode::Link(ResourceNode *&pxPrevNext)
+{
+    m_pxNext = pxPrevNext;
+    pxPrevNext = this;
+}
+
+// match: 0x00CA4AB0
+template <typename T, typename TKey, int NLog2Buckets>
+inline void Asura_ResourceSet<T, TKey, NLog2Buckets>::ResourceNode::Unlink(ResourceNode *&pxPrevNext)
+{
+    pxPrevNext = m_pxNext;
+}
+
+// match: 0x00CA3DB0
+template <typename T, typename TKey, int NLog2Buckets>
+inline typename Asura_ResourceSet<T, TKey, NLog2Buckets>::ResourceNode *Asura_ResourceSet<T, TKey, NLog2Buckets>::LinearSearchForKeyPosition(TKey xKey, unsigned int uBucket)
+{
+    ResourceNode *pxResourceNode = m_apxBuckets[uBucket];
+    for (; pxResourceNode != NULL && pxResourceNode->m_xKey < xKey; pxResourceNode = pxResourceNode->m_pxNext)
+    {
+    }
+    return pxResourceNode;
+}
+
+// match: 0x00CA3E20
+template <typename T, typename TKey, int NLog2Buckets>
+inline typename Asura_ResourceSet<T, TKey, NLog2Buckets>::ResourceNode *Asura_ResourceSet<T, TKey, NLog2Buckets>::LinearSearchForBeforeKeyPosition(ResourceNode *&pxNode, TKey xKey, unsigned int uBucket)
+{
+    ResourceNode *pxPrevResourceNode = NULL;
+    ResourceNode *pxResourceNode = m_apxBuckets[uBucket];
+    for (; pxResourceNode != NULL && pxResourceNode->m_xKey < xKey; pxResourceNode = pxResourceNode->m_pxNext)
+    {
+        pxPrevResourceNode = pxResourceNode;
+    }
+    pxNode = pxResourceNode;
+    return pxPrevResourceNode;
+}
+
+// match: 0x00CA38C0
+template <typename T, typename TKey, int NLog2Buckets>
+inline T *Asura_ResourceSet<T, TKey, NLog2Buckets>::GetResource(TKey xKey)
+{
+    ResourceNode *pxResourceNode = LinearSearchForKeyPosition(xKey, GetBucketFromKey(xKey));
+    return (pxResourceNode != NULL && pxResourceNode->m_xKey == xKey) ? pxResourceNode->m_pxResource : NULL;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00CA39B0
+template <typename T, typename TKey, int NLog2Buckets>
+inline bool Asura_ResourceSet<T, TKey, NLog2Buckets>::AddResource(TKey xKey, T &xResource, bool bAssertIfAlreadyInBank)
+{
+    const unsigned int uBucket = GetBucketFromKey(xKey);
+    ResourceNode *pxResourceNode;
+    ResourceNode *pxPrevResourceNode = LinearSearchForBeforeKeyPosition(pxResourceNode, xKey, uBucket);
+    if (pxResourceNode != NULL && pxResourceNode->m_xKey == xKey)
+    {
+        unsigned int uBankMask = 1 << Asura_Resource_System::GetCurrentResourceBankIndex();
+
+
+
+        ASURA_ASSERTF((pxResourceNode->m_uBanks & uBankMask) == 0 || !bAssertIfAlreadyInBank, "Resource already present in this Resource Bank for Resource Set %s", GetName().GetString());
+        pxResourceNode->m_uBanks |= uBankMask;
+        if (&xResource != pxResourceNode->m_pxResource)
+        {
+            delete &xResource;
+        }
+        return true;
+    }
+
+
+
+
+
+
+
+    ResourceNode *pxNewNode = new ResourceNode(xKey, &xResource, 1 << Asura_Resource_System::GetCurrentResourceBankIndex());
+    if (pxNewNode != NULL)
+    {
+        m_uNumResources++;
+        if (pxPrevResourceNode != NULL)
+        {
+            pxNewNode->Link(pxPrevResourceNode->m_pxNext);
+        }
+        else
+        {
+            pxNewNode->Link(m_apxBuckets[uBucket]);
+        }
+
+
+
+
+
+
+
+
+
+
+        ASURA_ASSERT(GetResource(xKey) == &xResource, "Internal Error");
+    }
+    return pxNewNode != NULL;
+}
+
+// match: 0x00CA4610
+template <typename T, typename TKey, int NLog2Buckets>
+inline void Asura_ResourceSet<T, TKey, NLog2Buckets>::DestroyResourceBank(const unsigned int uResourceBankIndex)
+{
+    const unsigned int uBankMask = ~(1 << uResourceBankIndex);
+    for (unsigned int uBucket = 0; uBucket < NUM_BUCKETS; uBucket++)
+    {
+        ResourceNode *pxResource = m_apxBuckets[uBucket];
+        ResourceNode *pxPrevResource = NULL;
+        while (pxResource != NULL)
+        {
+            ResourceNode *pxNextResource = pxResource->m_pxNext;
+            pxResource->m_uBanks &= uBankMask;
+            if (pxResource->m_uBanks == 0)
+            {
+                m_uNumResources--;
+                pxResource->Unlink(pxPrevResource ? pxPrevResource->m_pxNext : m_apxBuckets[uBucket]);
+                delete pxResource;
+            }
+            else
+            {
+                pxPrevResource = pxResource;
+            }
+            pxResource = pxNextResource;
+        }
+    }
+}
+
+// match: 0x00CA47B0
+template <typename T, typename TKey, int NLog2Buckets>
+inline void Asura_ResourceSet<T, TKey, NLog2Buckets>::DestroyAllResourceBanks()
+{
+    for (unsigned int uBucket = 0; uBucket < NUM_BUCKETS; uBucket++)
+    {
+        ResourceNode *pxResource = m_apxBuckets[uBucket];
+        while (pxResource != NULL)
+        {
+            ResourceNode *pxNextResource = pxResource->m_pxNext;
+            delete pxResource;
+            pxResource = pxNextResource;
+        }
+    }
+    m_uNumResources = 0;
+    memset(m_apxBuckets, 0, sizeof(m_apxBuckets));
+}
 
 template <typename T, typename TKey, int NLog2Buckets>
 class Asura_ResourceSet_Iterator {
