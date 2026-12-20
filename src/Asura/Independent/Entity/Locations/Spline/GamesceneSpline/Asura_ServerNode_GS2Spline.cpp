@@ -12,43 +12,43 @@
 #include "Debugging/Asura_DebugLineRender.h"
 #include "Rendering/Asura_Font_System.h"
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // data: 0x01BA2E40
 Asura_Hashed_List<Asura_ServerNode_GS2Spline> Asura_ServerNode_GS2Spline::s_xList(7, false);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00DF26C0
 Asura_ServerNode_GS2Spline::Asura_ServerNode_GS2Spline(unsigned short usClassification, unsigned int uGuid)
     : Asura_ServerNode_Spline(usClassification, uGuid)
@@ -228,9 +228,9 @@ void Asura_ServerNode_GS2Spline::ReadFromChunkStream(Asura_Chunk_Stream &xStream
 
                     delete pxBespokeBT;
                 }
-
             }
             else {
+
                 delete pxParams;
             }
         }
@@ -544,9 +544,9 @@ void Asura_ServerNode_GS2Spline::ReadFromChunkStream(Asura_Chunk_Stream &xStream
 
 
 
-
     }
     else {
+
         ASURA_ASSERTF(false, "Asura_ServerNode_GS2Spline::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
     }
 }
