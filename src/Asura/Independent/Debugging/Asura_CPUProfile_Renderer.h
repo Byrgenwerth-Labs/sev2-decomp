@@ -1,5 +1,12 @@
 #pragma once
 
+// guess: SetName and StartProfile share a source line and one scope before the timer assertions.
+#define ASURA_CPU_PROFILE_START(type, name) \
+    { \
+        Asura_CPUProfile_Renderer::SetName((type), (name)); \
+        Asura_CPUProfile_Renderer::StartProfile((type)); \
+    }
+
 // pdbx: 0x2452A, 1 bytes
 class Asura_CPUProfile_Renderer {
 public:
