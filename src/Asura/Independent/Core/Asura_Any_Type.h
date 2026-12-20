@@ -197,8 +197,6 @@ private:
 
 
 
-
-
 // match: 0x00DDAE70
 template <typename T>
 inline Asura_Any_Type::Asura_Any_Type(const T &xValue)
