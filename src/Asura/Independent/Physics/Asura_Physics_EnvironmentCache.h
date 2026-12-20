@@ -60,8 +60,9 @@ public:
     bool GetFacesOnly() const;
     void SetFacesOnly(const bool bFacesOnly);
     Asura_Physics_EnvironmentCache_Face *GetFaceList() const;
-    Asura_Physics_EnvironmentCache_Edge *GetEdgeList() const;
-    Asura_Physics_EnvironmentCache_Vertex *GetVertexList() const;
+    // match: 0x010D3BD0
+    Asura_Physics_EnvironmentCache_Edge *GetEdgeList() const { return m_pxEdgeList; }
+    Asura_Physics_EnvironmentCache_Vertex *GetVertexList() const { return m_pxVertexList; }
     const Asura_Bounding_Box &GetCacheBoundingBox() const;
     void SetMatchingMaterialResponseID(const unsigned int uID);
     unsigned int GetMatchingMaterialResponseID() const;
@@ -83,3 +84,16 @@ private:
     unsigned short m_usFlagsOfPolysToIgnore;
     unsigned short m_bFacesOnly : 1;
 };
+
+// match: 0x010EFC70
+inline unsigned short Asura_Physics_EnvironmentCache::GetFlagsOfPolysToIgnore() const { return m_usFlagsOfPolysToIgnore; }
+// match: 0x010EFCB0
+inline bool Asura_Physics_EnvironmentCache::GetFacesOnly() const { return m_bFacesOnly; }
+// match: 0x010EF7C0
+inline const Asura_Bounding_Box &Asura_Physics_EnvironmentCache::GetCacheBoundingBox() const { return m_xCacheBoundingBox; }
+// match: 0x013CBF40
+inline void Asura_Physics_EnvironmentCache::SetMatchingMaterialResponseID(const unsigned int uID) { m_uMatchingMaterialResponseID = uID; }
+// match: 0x010EFD00
+inline unsigned int Asura_Physics_EnvironmentCache::GetMatchingMaterialResponseID() const { return m_uMatchingMaterialResponseID; }
+// match: 0x010EFD40
+inline bool Asura_Physics_EnvironmentCache::HasMatchingMaterialResponseID() const { return m_uMatchingMaterialResponseID != 0; }

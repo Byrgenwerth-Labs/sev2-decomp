@@ -252,9 +252,9 @@ void Asura_Cutscene_Track::CalculateEndControlPoints()
     }
 
 }
+
 // match: 0x00D4A2F0
-void Asura_Cutscene_Track::CalculateLengths()
-{
+void Asura_Cutscene_Track::CalculateLengths() {
     if (NumberOfPivots == 1) { return; }
     CalculateEndControlPoints();
 

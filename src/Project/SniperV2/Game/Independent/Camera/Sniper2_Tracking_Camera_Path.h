@@ -112,9 +112,10 @@ protected:
 
 
 
-
 // match: 0x017986E0
 inline SNIPER2_BULLET_INTERPOLATOR_TYPE Sniper2_Tracking_Camera_Interpolator::GetType() const { return m_eType; }
+
+
 
 // match: 0x0179C320
 inline bool Sniper2_Tracking_Camera_Interpolator::IsIgnoredByPathCorrecter() const { return m_bIgnoredByPathCorrecter; }

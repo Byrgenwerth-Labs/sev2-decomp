@@ -223,3 +223,12 @@ private:
     /* 0x0000 */ Asura_RGBA m_xLightingValues;
     /* 0x0010 */ Asura_Lighting_Solution m_xLightingSolution;
 };
+
+// match: 0x011F5310
+inline float Asura_PFX_Effect::CalculateAirResistanceScale(const float fInputScale, const float fTimeSlice)
+{
+    const float fIdealScaleFactor = Asura_Maths::Max<float>(0.0f, 1.0f - fInputScale * fASURA_PFX_PHYSICS_TIMESLICE);
+    const float fExponent = fTimeSlice * fASURA_PFX_PHYSICS_FRAMERATE;
+    const float fDivisor = fIdealScaleFactor + fExponent - fExponent * fIdealScaleFactor;
+    return (fDivisor > 0.0f) ? (fIdealScaleFactor / fDivisor) : 0.0f;
+}

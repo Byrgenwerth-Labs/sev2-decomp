@@ -18,8 +18,8 @@ public:
     Asura_ConstIterator_RandomAccess();
     Asura_ConstIterator_RandomAccess(const Asura_ConstIterator_RandomAccess<TCollection> &xOther);
     THIS_CLASS &operator=(const THIS_CLASS &xOther);
+    THIS_CLASS operator+(const unsigned int uOffset) const { THIS_CLASS xResult(*this); xResult.Increment(uOffset); return xResult; }
     int operator-(const THIS_CLASS &xOther) const;
-    THIS_CLASS operator+(const unsigned int uOffset) const;
     bool operator==(const THIS_CLASS &) const;
     bool operator!=(const THIS_CLASS &) const;
     void Next();
@@ -36,6 +36,7 @@ protected:
     Asura_ConstIterator_RandomAccess(const bool bValid, const CollectionType &xCollection);
     Asura_ConstIterator_RandomAccess(const CollectionType &xCollection, const DataType &xInitialData);
     void Increment(const unsigned int uOffset);
+    void Decrement(const unsigned int uOffset);
 
     union {
         const CollectionType *m_pxConstCollection;
@@ -44,14 +45,15 @@ protected:
     unsigned int m_uCurrent;
 };
 
-// match: 0x00C19600
-template <class CollectionType>
-inline Asura_ConstIterator_RandomAccess<CollectionType> Asura_ConstIterator_RandomAccess<CollectionType>::operator+(const unsigned int uOffset) const
-{
-    THIS_CLASS xResult(*this);
-    xResult.Increment(uOffset);
-    return xResult;
-}
+
+
+
+
+
+
+
+
+
 
 
 
@@ -90,9 +92,9 @@ inline Asura_ConstIterator_RandomAccess<CollectionType> Asura_ConstIterator_Rand
 // match: 0x00D228B0
 template <class CollectionType>
 inline void Asura_ConstIterator_RandomAccess<CollectionType>::Next() { Increment(1u); }
-
-
-
+// match: 0x010F2D30
+template <class CollectionType>
+inline void Asura_ConstIterator_RandomAccess<CollectionType>::Previous() { Decrement(1u); }
 
 // match: 0x00D22910
 template <class CollectionType>
@@ -106,6 +108,9 @@ inline bool Asura_ConstIterator_RandomAccess<CollectionType>::IsDone() const { r
 // match: 0x00D04510
 template <class CollectionType>
 inline bool Asura_ConstIterator_RandomAccess<CollectionType>::IsValid() const { return IsIterating(); }
+// match: 0x00D13610
+template <class CollectionType>
+inline bool Asura_ConstIterator_RandomAccess<CollectionType>::IsInvalid() const { return !IsIterating(); }
 
 // match: 0x00D05000
 template <class CollectionType>
@@ -123,10 +128,6 @@ inline int Asura_ConstIterator_RandomAccess<CollectionType>::operator-(const THI
 {
     return static_cast<int>(m_uCurrent - xOther.m_uCurrent);
 }
-
-
-
-
 
 
 
@@ -208,7 +209,6 @@ protected:
     // match: 0x00D25C50
     Asura_Iterator_RandomAccess(TCollection &xCollection, DataType &xInitialData) : PARENT(xCollection, xInitialData) {}
 };
-
 
 // match: 0x00D26FB0
 template <class CollectionType>
@@ -314,4 +314,11 @@ template <class CollectionType>
 inline void Asura_ConstIterator_RandomAccess<CollectionType>::Increment(const unsigned int uOffset)
 {
     m_uCurrent += uOffset;
+}
+
+// match: 0x010F2F40
+template <class CollectionType>
+inline void Asura_ConstIterator_RandomAccess<CollectionType>::Decrement(const unsigned int uOffset)
+{
+    m_uCurrent -= uOffset;
 }

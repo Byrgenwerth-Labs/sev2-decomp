@@ -39,9 +39,11 @@ private:
     /* 0x02A4 */ Asura_Visibility_Query m_xVisibilityQuery;
     union {
         /* 0x02A8 */ unsigned int m_uFlags;
-        /* 0x02A8:0 */ unsigned int m_bReady : 1;
-        /* 0x02A8:1 */ unsigned int m_bTestsPassedLastFrame : 1;
-        /* 0x02A8:2 */ unsigned int m_bDebugTextBuffered : 1;
+        struct {
+            /* 0x02A8:0 */ unsigned int m_bReady : 1;
+            /* 0x02A8:1 */ unsigned int m_bTestsPassedLastFrame : 1;
+            /* 0x02A8:2 */ unsigned int m_bDebugTextBuffered : 1;
+        };
     };
 public:
     typedef Asura_Entity_Renderable PARENT;

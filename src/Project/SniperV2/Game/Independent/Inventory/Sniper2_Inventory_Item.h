@@ -217,26 +217,32 @@ private:
     /* 0x004C */ float m_fTimeInState;
     union {
         /* 0x0050 */ unsigned int m_uGeneralFlags;
-        /* 0x0050:0 */ unsigned int m_bChangeOnZeroQuantity : 1;
-        /* 0x0050:1 */ unsigned int m_bHidden : 1;
+        struct {
+            /* 0x0050:0 */ unsigned int m_bChangeOnZeroQuantity : 1;
+            /* 0x0050:1 */ unsigned int m_bHidden : 1;
+        };
     };
     union {
         /* 0x0054 */ unsigned int m_uStateFlags;
-        /* 0x0054:0 */ unsigned int m_ePreviousState : 4;
-        /* 0x0054:4 */ unsigned int m_eCurrentState : 4;
-        /* 0x0054:8 */ unsigned int m_eNewState : 4;
-        /* 0x0054:12 */ unsigned int m_bHasNewState : 1;
-        /* 0x0054:13 */ unsigned int m_eSourceState : 4;
-        /* 0x0054:17 */ unsigned int m_eDestinationState : 4;
-        /* 0x0054:21 */ unsigned int m_bForcingDestinationState : 1;
+        struct {
+            /* 0x0054:0 */ unsigned int m_ePreviousState : 4;
+            /* 0x0054:4 */ unsigned int m_eCurrentState : 4;
+            /* 0x0054:8 */ unsigned int m_eNewState : 4;
+            /* 0x0054:12 */ unsigned int m_bHasNewState : 1;
+            /* 0x0054:13 */ unsigned int m_eSourceState : 4;
+            /* 0x0054:17 */ unsigned int m_eDestinationState : 4;
+            /* 0x0054:21 */ unsigned int m_bForcingDestinationState : 1;
+        };
     };
     union {
         /* 0x0058 */ unsigned int m_uUsageFlags;
-        /* 0x0058:0 */ unsigned int m_uCurrentUsageType : 4;
-        /* 0x0058:4 */ unsigned int m_uCurrentTransitionType : 4;
-        /* 0x0058:8 */ unsigned int m_uPendingUsageType : 4;
-        /* 0x0058:12 */ unsigned int m_uPendingTransitionType : 4;
-        /* 0x0058:16 */ unsigned int m_uPreviousUsageType : 4;
+        struct {
+            /* 0x0058:0 */ unsigned int m_uCurrentUsageType : 4;
+            /* 0x0058:4 */ unsigned int m_uCurrentTransitionType : 4;
+            /* 0x0058:8 */ unsigned int m_uPendingUsageType : 4;
+            /* 0x0058:12 */ unsigned int m_uPendingTransitionType : 4;
+            /* 0x0058:16 */ unsigned int m_uPreviousUsageType : 4;
+        };
     };
     Sniper2_Inventory_Item &operator=(const Sniper2_Inventory_Item &);
     bool RequestStateChange(Sniper2_Inventory_Item::State eNewState);

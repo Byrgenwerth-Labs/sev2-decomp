@@ -39,17 +39,17 @@ bool Equal(const TItr1 &xStart1, const TItr1 &xEnd1, const TItr2 &xStart2)
     }
     return true;
 }
+
+template <typename TItr, typename TKey, typename TComparisonFunctor>
+TItr BinarySearch(const TItr &xBegin, const TItr &xEnd, const TKey &xKey, const TComparisonFunctor &xComparisonFunctor)
+{
+    TItr xRtn = LowerBound(xBegin, xEnd, xKey, xComparisonFunctor);
+    if (xRtn.IsIterating() && xComparisonFunctor(xKey, xRtn.GetData())) {
+        xRtn = xEnd;
+    }
+    return xRtn;
 }
-
-
-
-
-
-
-
-
-
-
+}
 
 
 

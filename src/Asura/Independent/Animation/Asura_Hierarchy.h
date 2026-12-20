@@ -79,11 +79,11 @@ public:
     Asura_Hierarchy_SectionBoundingBox();
     /* 0x0000 */ Asura_Bounding_Box m_xBB;
     union {
-        /* 0x0018 */ unsigned int m_uFlags;
         struct {
             /* 0x0018:0 */ unsigned int m_uValid : 1;
             /* 0x0018:1 */ unsigned int m_uPad : 31;
         };
+        /* 0x0018 */ unsigned int m_uFlags;
     };
 };
 

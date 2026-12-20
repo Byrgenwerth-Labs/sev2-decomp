@@ -28,7 +28,9 @@ private:
     /* 0x0034 */ float m_fInvTweenTime;
     union {
         /* 0x0038 */ unsigned int m_uFlags;
-        /* 0x0038:0 */ unsigned int m_bTweenIn : 1;
-        /* 0x0038:1 */ unsigned int m_bRescale : 1;
+        struct {
+            /* 0x0038:0 */ unsigned int m_bTweenIn : 1;
+            /* 0x0038:1 */ unsigned int m_bRescale : 1;
+        };
     };
 };

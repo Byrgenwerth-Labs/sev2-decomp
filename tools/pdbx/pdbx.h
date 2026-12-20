@@ -436,7 +436,10 @@ int cmd_xref(Tables *ts, int argc, char **argv);
 int cmd_lift(Tables *ts, int argc, char **argv);
 int cmd_place(Tables *ts, int argc, char **argv);
 int cmd_linecheck(Tables *ts, int argc, char **argv);
+int cmd_linealign(Tables *ts, int argc, char **argv);
 int cmd_data(Tables *ts, int argc, char **argv);
+/* True when `a` and `b` are byte-identical with ASCII whitespace stripped (token-stream neutrality check). */
+bool linealign_tokens_equal(const char *a, size_t alen, const char *b, size_t blen);
 
 /* Shared by the lookups: the module rows that match arg (index, object, path substring). */
 void find_modules(Tables *ts, const char *arg, U32Vec *rows);
@@ -523,3 +526,10 @@ bool type_resolve_for_module(Tables *ts, const U32Vec *cands, u32 mod_row, u32 *
 /* A class, struct, union or enum (types.tsv row) as `pdbx.exe type` prints it, indented by depth levels; opt NULL:
  * as the PDB has it, no hook. */
 void udt_write(Tables *ts, u32 row, Writer *w, int depth, const UdtOptions *opt);
+/* Byte size of a member row's type from types.tsv (at least 1 when unknown). */
+u64 udt_member_size(const Tsv *t, const Tsv *mem, u32 mem_row);
+typedef void (*UdtMemberEmitFn)(void *ctx, u32 mem_row, Writer *w, int depth);
+/* Emits a contiguous run of `member` rows, wrapping overlapping offset ranges in anonymous `union { ... };` and
+ * grouping multi-field or shared-storage-unit bitfield union arms in anonymous `struct { ... };`. */
+void udt_emit_member_run(const Tsv *t, const Tsv *mem, const U32Vec *mrows, bool in_union, Writer *w, int depth,
+                         UdtMemberEmitFn emit_one, void *ctx);

@@ -119,9 +119,11 @@ private:
     /* 0x004C */ Sniper2_Inventory_Group::GroupType m_eGroupType;
     union {
         /* 0x0050 */ unsigned int m_uFlags;
-        /* 0x0050:0 */ unsigned int m_bHasNewState : 1;
-        /* 0x0050:1 */ unsigned int m_bAllowSelectionOfEmptyItems : 1;
-        /* 0x0050:2 */ unsigned int m_bIgnoredByChunkStream : 1;
+        struct {
+            /* 0x0050:0 */ unsigned int m_bHasNewState : 1;
+            /* 0x0050:1 */ unsigned int m_bAllowSelectionOfEmptyItems : 1;
+            /* 0x0050:2 */ unsigned int m_bIgnoredByChunkStream : 1;
+        };
     };
     /* 0x0054 */ bool m_bSentClientCreate;
     /* 0x0058 */ float m_fTimeInState;

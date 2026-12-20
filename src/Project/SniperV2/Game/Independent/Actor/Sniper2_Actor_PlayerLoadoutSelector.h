@@ -1,0 +1,74 @@
+#pragma once
+
+class Asura_Blueprint;
+template <typename T> class Asura_Collection_Vector;
+
+// pdbx: 0x24B56, 1 bytes
+class Sniper2_Actor_PlayerLoadoutSelector {
+public:
+    static void Initialise();
+    static void Update();
+    static void Reset();
+    static const wchar_t *GetRifleName();
+    static unsigned int GetRifleTextureHash();
+    static unsigned int GetRifleDescriptionHash();
+    static bool GetRifleNew();
+    static const wchar_t *GetPistolName();
+    static unsigned int GetPistolTextureHash();
+    static unsigned int GetPistolDescriptionHash();
+    static bool GetPistolNew();
+    static const wchar_t *GetSecondaryName();
+    static unsigned int GetSecondaryTextureHash();
+    static unsigned int GetSecondaryDescriptionHash();
+    static bool GetSecondaryNew();
+    static const wchar_t *GetItemName(int iValue);
+    static unsigned int GetItemTextureHash(int iValue);
+    static unsigned int GetItemDescriptionHash(int iValue);
+    static unsigned int GetRemainingItemCount();
+    static unsigned int GetItemCount(int iValue);
+    static bool GetItemNew(int iValue);
+    static bool HasRemainingItemCountChanged();
+    static bool CanSelectItem(int iValue);
+    static bool CanSelectRifles();
+    static bool CanSelectPistols();
+    static bool CanSelectSecondaryWeapons();
+    static unsigned int GetRifleCount();
+    static unsigned int GetSecondaryCount();
+    static unsigned int GetPistolCount();
+    static unsigned int GetNumberOfItems();
+    static unsigned int GetPlayerLoadout();
+    static unsigned int GetRifleOverride();
+    static unsigned int GetPistolOverride();
+    static unsigned int GetSMGOverride();
+    static unsigned int GetItemOverride(unsigned int uItemIndex);
+    static unsigned int GetItemCountOverride(unsigned int uItemCount);
+    static unsigned int GetNumberOfItemsSelectedByPlayer();
+    static unsigned int GetNumberOfAvailableItems();
+    static unsigned int GetTotalPlayerItemQuantity();
+    static unsigned int GetBinoculars();
+    static unsigned int GetRocks();
+private:
+    static void InitialiseListOfAvaiableInventory(const Asura_Blueprint &xLoudout);
+    static void FilterWeaponListOnUnlocks(Asura_Collection_Vector<unsigned int> &xList);
+    static void InitialiseDefaultLoadout(const Asura_Blueprint &xLoudout);
+    static unsigned int s_uPlayerLoudout;
+    static Asura_Collection_Vector<unsigned int> s_xRifleList;
+    static Asura_Collection_Vector<unsigned int> s_xPistolList;
+    static Asura_Collection_Vector<unsigned int> s_xSecondaryWeaponList;
+    static Asura_Collection_Vector<unsigned int> s_xItemsList;
+    static unsigned int s_uBinoculars;
+    static unsigned int s_uRocks;
+    static unsigned int s_uCurrentRifle;
+    static unsigned int s_uCurrentPistol;
+    static unsigned int s_uCurrentSecondaryWeapon;
+    static unsigned int s_uMaxItemCount;
+    static unsigned int s_uRemainingItemCount;
+    static unsigned int s_uPreviousRemainingItemCount;
+    static unsigned int s_uCurrentItem;
+    static unsigned int s_uItemCount_1;
+    static unsigned int s_uItemCount_2;
+    static unsigned int s_uItemCount_3;
+    static unsigned int s_uItemCount_4;
+    static unsigned int s_uItemCount_5;
+    static unsigned int s_uItemCount_6;
+};

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <wchar.h>
-
+#include "Core/Asura_Hash.h"
 class Asura_Vector_3;
 class Asura_String;
 
@@ -320,9 +320,9 @@ public:
 
 
     int GetLength() const;
-    int GetSizeInBytes() const;
-    int GetSizeInInts() const;
-    unsigned int GetHash() const;
+    int GetSizeInBytes() const { return MemoryAllocatedInBytes; }
+    int GetSizeInInts() const { if (IsNull()) { return 1; } else { return (GetSizeInBytes() + 3) / 4; } }
+
     unsigned int GetHash_IgnoreExtension() const;
     bool IsNull() const;
     void MakeNull();
@@ -339,12 +339,12 @@ public:
 
 
 
-
-
-
-
-
-
+    // match: 0x00C23AE0
+    // Asura_String::GetHash
+    unsigned int GetHash() const
+    {
+        return Asura_GetHashID(Buffer);
+    }
 
 
 
@@ -404,8 +404,9 @@ public:
 
 
 
-    Asura_String &operator=(const Asura_String &);
+    Asura_String &operator=(const Asura_String &xSource) { operator=(xSource.Buffer); return *this; }
     Asura_String &operator=(const char *);
+
 
 
 
@@ -440,7 +441,7 @@ public:
     void operator+=(const unsigned __int64);
     void operator+=(const __int64);
     void operator+=(const Asura_String &);
-    void operator+=(const char *);
+    void operator+=(const char *szSource) { if (szSource != NULL) { Append(szSource, static_cast<int>(strlen(szSource))); } }
 
 
 
@@ -488,7 +489,7 @@ public:
     bool GreaterThanIgnoringExtension(const Asura_String &) const;
     bool GreaterThanIgnoringExtension(const char *) const;
     int Compare(const char *, bool = true) const;
-    int Compare(const Asura_String &, bool = true) const;
+    int Compare(const Asura_String &string, bool ignoreCase = true) const { return Compare(string.Buffer, ignoreCase); }
     bool operator<(const Asura_String &) const;
     bool operator<(const char *) const;
     bool operator>(const Asura_String &) const;
@@ -557,6 +558,7 @@ public:
 
 
 
+
     // match: 0x00CE82F0
     bool Contains(const char *szString, int *piPositionInString) const
     {
@@ -566,8 +568,9 @@ public:
 
     void TidyFilename();
     bool SplitFilename(Asura_String *, Asura_String *, Asura_String *) const;
-    void MakeLowercase();
+    void MakeLowercase() { Asura_StringUtil::MakeLowercase(Buffer); }
     void MakeUppercase();
+
 
 
 

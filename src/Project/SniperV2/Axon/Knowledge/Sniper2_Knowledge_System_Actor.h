@@ -1,0 +1,66 @@
+#pragma once
+
+#include "Knowledge/Sniper2_Knowledge_System.h"
+
+class Asura_Chunk_Stream;
+class Asura_Vector_3;
+class Axon_Project_Brain;
+class Sniper2_Knowledge;
+class Sniper2_Sense_Hearing;
+class Sniper2_Sense_Hearing_Actor;
+class Sniper2_Sense_Touch;
+class Sniper2_Sense_Touch_Actor;
+class Sniper2_Sense_Vision;
+class Sniper2_Sense_Vision_Actor;
+class Sniper2_ServerEntity_Actor;
+class Sniper2_SquadTarget;
+
+// pdbx: 0x24C6D, 108 bytes, vtable 0x019D4408
+class Sniper2_Knowledge_System_Actor : public Sniper2_Knowledge_System {
+public:
+    enum {
+        CURRENT_CHUNK_VERSION = 0,
+    };
+    typedef Sniper2_Knowledge_System PARENT;
+    Sniper2_Knowledge_System_Actor(Axon_Project_Brain &xBrain);
+    virtual ~Sniper2_Knowledge_System_Actor();
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    virtual void Update(const float fTimeslice);
+    virtual void Shutdown();
+    Sniper2_ServerEntity_Actor &GetOwnerActor() const;
+    virtual void UpdatePositionAndDirection(Asura_Vector_3 &xPosition, Asura_Vector_3 &xDirection); // vtable +0x4C
+    virtual void RenderDebugInfo();
+    virtual Sniper2_Knowledge *GetBestKnowledge() const;
+    Sniper2_Knowledge *GetBestHearingKnowledge() const;
+    Sniper2_Knowledge *GetKnowledgeOfActor(const unsigned int uActorGuid);
+    void UpdateKnowledgeFromSquad(const Sniper2_SquadTarget *pxTarget);
+    bool HasThreat() const;
+    void AddTouchData(const unsigned int uSourceGuid, const unsigned int uClassification, const float fDamage, const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xDirection, const unsigned int uDamageType, const float fDistance);
+    Sniper2_Sense_Hearing_Actor *GetActorHearingSense();
+    const Sniper2_Sense_Hearing_Actor *GetActorHearingSense() const;
+    Sniper2_Sense_Touch_Actor *GetActorTouchSense();
+    Sniper2_Sense_Vision_Actor *GetActorVisionSense();
+    bool IsInVision(unsigned int uEntityGuid);
+    unsigned int GetResolvedGuid(const unsigned int uGuid) const;
+    bool GetClassificationAndPositions(const unsigned int uGuid, unsigned short &usClassification, Asura_Vector_3 &xPosition, Asura_Vector_3 &xEyePosition, Asura_Vector_3 &xUsToThreatVec, float &fUsToThreatDist) const;
+    bool ShouldDiscardOldKnowledge() const;
+    void OnPause();
+    Axon_Project_Brain &GetProjectBrain() const;
+protected:
+    virtual Sniper2_Sense_Vision *CreateVisionSense();
+    virtual Sniper2_Sense_Hearing *CreateHearingSense();
+    virtual Sniper2_Sense_Touch *CreateTouchSense();
+    void CheckForDialogueEvent(Sniper2_Knowledge *pxVisionKnowledge, Sniper2_Knowledge *pxHearingKnowledge, Sniper2_Knowledge *pxTouchKnowledge);
+    virtual void UpdateBestKnowledge(const float fTimeslice); // vtable +0x50
+    virtual void UpdateForcedTargetKnowledge(const float fTimeslice); // vtable +0x54
+    Sniper2_Knowledge *EvaluateBestKnowledge(Sniper2_Knowledge *pxVisionKnowledgeToConsider, Sniper2_Knowledge *pxHearingKnowledgeToConsider, Sniper2_Knowledge *pxTouchKnowledgeToConsider);
+    /* 0x0054 */ Sniper2_Knowledge *m_pxBestThreatKnowledge;
+    /* 0x0058 */ Sniper2_Knowledge *m_pxBestHearingKnowledge;
+    /* 0x005C */ Sniper2_Knowledge *m_pxForcedTargetKnowledge;
+    /* 0x0060 */ unsigned int m_uBestThreatGuid;
+    unsigned int GetBestThreatGuid() const;
+    /* 0x0064 */ unsigned int m_uLastKnowledgeIDThatPlayedDialogue;
+    /* 0x0068 */ bool m_bLastKnowledgeThatPlayedDialogueWasHistorical;
+public:
+};

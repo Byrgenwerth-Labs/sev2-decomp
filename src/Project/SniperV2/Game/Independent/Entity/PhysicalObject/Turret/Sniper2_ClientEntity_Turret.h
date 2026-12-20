@@ -1,0 +1,66 @@
+#pragma once
+
+#include "Entity/PhysicalObject/Sniper2_ClientEntity_PhysicalObject.h"
+
+class Asura_Chunk_Memory_Stream;
+class Asura_Entity;
+template <typename T> class Asura_Hashed_List;
+class Asura_Matrix_3x3;
+class Asura_Message;
+class Asura_Vector_3;
+class Sniper2_InventoryWeapon_RangedWeapon;
+class Sniper2_Inventory_System;
+class Sniper2_Turret_AnimationHandler;
+
+// pdbx: 0x24A67, 516 bytes, vtable 0x019EABA8
+class Sniper2_ClientEntity_Turret : public Sniper2_ClientEntity_PhysicalObject {
+public:
+    static Asura_Entity *Create(const Asura_Message *pxMsg);
+    virtual Sniper2_InventoryWeapon_RangedWeapon *GetCurrentWeapon() const;
+    static Sniper2_ClientEntity_Turret *FindEntity(unsigned int uGUID);
+    static const Asura_Hashed_List<Sniper2_ClientEntity_Turret> *GetList();
+    void GetMountPosition(Asura_Vector_3 &xPos);
+    void GetMountOrientation(Asura_Matrix_3x3 &xOri);
+    float GetMaxHorizontalAngle();
+    float GetMaxVerticalAngle();
+    const Asura_Matrix_3x3 *GetStandardOrientation();
+    void SetOccupierGuid(unsigned int uOccupier);
+    unsigned int GetOccupierGuid() const;
+    bool IsOccupied() const;
+    bool IsDirectionInFieldOfFire(const Asura_Vector_3 &xDirection) const;
+    virtual bool IsLocalPlayer() const;
+    virtual Sniper2_Inventory_System *GetInventorySystem() const;
+    Sniper2_Turret_AnimationHandler *GetTurretAnimationHandler();
+    const Sniper2_Turret_AnimationHandler *GetTurretAnimationHandler() const;
+    virtual void Update();
+    virtual int GetPhysicsObjectHandle() const;
+    unsigned int GetActorSettleAnim(bool bLeft) const;
+    unsigned int GetActorMountAnim() const;
+    unsigned int GetActorDismountAnim() const;
+protected:
+    Sniper2_ClientEntity_Turret();
+    virtual ~Sniper2_ClientEntity_Turret();
+    virtual bool HandleMessage(const Asura_Message *pxMessage);
+    virtual void CreateAnimationHandler(); // vtable +0xB0
+    virtual void PostCreateInitialise();
+    virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime);
+    void InitialiseInventorySystem();
+    void ForceDismountTurret();
+public:
+    typedef Sniper2_ClientEntity_PhysicalObject PARENT;
+protected:
+    static Asura_Hashed_List<Sniper2_ClientEntity_Turret> s_xList;
+    /* 0x007C */ Sniper2_Turret_AnimationHandler *m_pxTurretAnimationHandler;
+    /* 0x0080 */ Sniper2_Inventory_System *m_pxInventorySystem;
+    /* 0x0084 */ Asura_Matrix_3x3 m_xStandardOri;
+    /* 0x00A8 */ float m_fHorizLimit;
+    /* 0x00AC */ float m_fVertLimit;
+    /* 0x00B0 */ Asura_Vector_3 m_xSeatPosition;
+    /* 0x00BC */ unsigned int m_uOccupier;
+    /* 0x00C0 */ bool m_bOccupierLocalPlayer;
+    /* 0x00C4 */ int m_xPhysObjHandle;
+    /* 0x00C8 */ unsigned int m_uActorSettleLeft;
+    /* 0x00CC */ unsigned int m_uActorSettleRight;
+    /* 0x00D0 */ unsigned int m_uActorMount;
+    /* 0x00D4 */ unsigned int m_uActorDismount;
+};
