@@ -48,7 +48,7 @@ PDB nowhere).
 | `MISSING` | a procedure (`gproc`, `lproc`) the PDB places in the module that the object does not hold |
 | `EXTRA` | a function of the object that the PDB has nowhere (or not unambiguously) |
 | `SHARED` | a function of the object whose kept copy the PDB places in another module (header inline functions, template instances, a function defined in the wrong unit): compared against that copy, the detail gives its status; it does not count for the unit |
-| `INSTANCE` | another `MATCH` instantiation of an annotated template definition (not the address its `// match:` names): reported separately and not counted (not spliced by `--gate`) |
+| `INSTANCE` | another `MATCH` instantiation of a claimed template definition (not the address its `// match:` names): reported separately, and it counts (`--gate` splices it, under the code rules of the definition's body) |
 
 Example (`src/Asura/PC/Debugging/Asura_PlatformLogfile.cpp` while only one function is written):
 
@@ -286,7 +286,7 @@ template or a member of a class template, written with its generic template para
 address it names: the name check accepts the generic name against the PDB instance once template arguments are set
 aside, and checks the parameter count against the PDB's `nparams`; other `MATCH` instantiations of the same
 annotated template definition (same generic name, parameter count, and defining file and line) are reported as
-`INSTANCE` and not counted. A `// data:` address must be a global of the PDB
+`INSTANCE`, and count when the annotation is claimed (no `stop:` or `pending:`). A `// data:` address must be a global of the PDB
 (`globals.tsv`), its name the definition's, and a `// data:` line of the unit must name a global of the unit's
 module; a `// vtable:` address must be a vtable's public, of the class defined next; a claimed global or vtable (no
 `stop:` or `pending:`) that is not `MATCH` makes the exit code 1, as a claimed function does. A `// addr:` line
@@ -324,6 +324,8 @@ target's addresses, each item that counts:
 - a function that is `MATCH` and claimed, or that no source can annotate: a compiler-generated function (a name with
   a backquote, `` `dynamic initializer for 'x'' ``, `` `scalar deleting destructor' ``, or no line entries: implicit
   members) counts when `MATCH`;
+- an `INSTANCE`: another `MATCH` instantiation of a claimed template definition, checked against the code rules of
+  that definition's body;
 - a global that is `MATCH` and claimed, or one that counts without a `// data:` line (above);
 - a vtable that is `MATCH` and claimed;
 - the `.rtc` sections of a unit that claims anything, when `MATCH`.
@@ -356,8 +358,6 @@ gate: PASS
 - Two statics of the module with the same undecorated name and size are `EXTRA` (ambiguous) until they differ.
 - A SHARED function compares our copy with the kept one; a header inline function's annotation lives in its header
   and is checked in every unit that compiles it.
-- Other `MATCH` instantiations of an annotated template definition are reported as `INSTANCE` and not counted
-  (not spliced by `--gate`).
 - A deps record does not see a file that would now shadow one the compile read (`--rebuild`); a file replaced by
   another of the same size and time is not seen either.
 - A run checks the precompiled header once: a header of it edited during a run is seen by the next run.

@@ -228,7 +228,7 @@ typedef struct {
     size_t nrelocs;
     bool claimed;       /* an annotation claims it (match without stop/pending) */
     bool claim_failed;
-    bool instance;      /* another MATCH instance of an annotated template definition (not counted) */
+    bool instance;      /* another MATCH instance of a claimed template definition: it counts */
     u32 instance_of;    /* VA named by that template's // match: annotation */
     u32 hash_ours, hash_theirs; /* source path hashes of our compile and of the kept copy's module */
 } FuncResult;
