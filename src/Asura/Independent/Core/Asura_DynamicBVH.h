@@ -240,7 +240,6 @@ private:
 
 
 
-
 // match: 0x011DC490
 template<typename T>
 void Asura_DynamicBVH<T>::Reset()
