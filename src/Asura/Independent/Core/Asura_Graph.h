@@ -1221,3 +1221,11 @@ void Asura_Graph<T>::ReCalculateDiscreteSamples()
         }
     }
 }
+
+// match: 0x00C4BB90
+template <typename T>
+inline Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Graph<T> &xGraph)
+{
+    xGraph.ReadFromChunkStream(xStream);
+    return xStream;
+}

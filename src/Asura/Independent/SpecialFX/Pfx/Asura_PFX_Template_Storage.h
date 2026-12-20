@@ -26,13 +26,34 @@ public:
     typedef Asura_ResourceSetWithOverride<T1, N1> ResourceSet;
     static void Clear();
     static bool AddTemplate(unsigned int, T1 *);
-    static bool AddTemplate(unsigned int, T1 *, Asura_String &);
+    // match: 0x00C48300
+    static bool AddTemplate(unsigned int uNameHash, T1 *pxTemplate, Asura_String &xName)
+    {
+        if (pxTemplate != NULL) {
+            pxTemplate->m_xName = xName;
+            return s_xResourceSet.AddResource(uNameHash, *pxTemplate, true);
+        }
+        return false;
+    }
     static bool CanTemplateBeAdded(unsigned int);
     static T1 *GetTemplateByHash(unsigned int, bool);
-    static bool DoesHashExist(unsigned int);
+    // match: 0x00C48480
+    static bool DoesHashExist(unsigned int uHashID)
+    {
+        return s_xResourceSet.GetResource(uHashID) != NULL;
+    }
     // match: 0x00C4E2C0
     static Asura_ResourceSetWithOverride<T1, N1> &GetResourceSet() { return s_xResourceSet; }
-    static bool AddExistingTemplateToCurrentBank(unsigned int);
+    // match: 0x00C48380
+    static bool AddExistingTemplateToCurrentBank(unsigned int uNameHash)
+    {
+        T1 *pxTemplate = s_xResourceSet.GetResourceWithoutOverride(uNameHash);
+        if (pxTemplate != NULL) {
+            s_xResourceSet.AddResource(uNameHash, *pxTemplate, false);
+            return true;
+        }
+        return false;
+    }
 private:
     static T1 *GetTemplateByHash_Internal(unsigned int uHashID, bool bCheckForOverrides)
     {

@@ -54,7 +54,8 @@ struct Asura_PFX_Volume_Torusoid_Desc {
 // pdbx: 0x93AA, 32 bytes
 class Asura_PFX_Volume {
 public:
-    Asura_PFX_Volume();
+    // match: 0x00C44EE0
+    Asura_PFX_Volume() : m_eType(ASURA_PFX_VOLUME_POINT), m_uFlags(0) {}
     Asura_PFX_Volume(const Asura_Bounding_Box &xBB);
     Asura_PFX_Volume(float);
     Asura_PFX_Volume(const Asura_Vector_3 &);
@@ -85,3 +86,11 @@ public:
         /* 0x001C */ unsigned int m_uFlags;
     };
 };
+
+// match: 0x00C49650
+// stop: match.exe cannot disambiguate multiple static operator>> lprocs in one module
+static inline Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_PFX_Volume &xVolume)
+{
+    xVolume.ReadFromChunkStream(xStream);
+    return xStream;
+}

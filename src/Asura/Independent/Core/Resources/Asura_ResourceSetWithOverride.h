@@ -51,7 +51,8 @@ public:
     void ResetBank(const unsigned int);
     const Asura_String &GetName() const;
     unsigned int GetHash() const;
-    bool AddResource(const unsigned int uResourceHash, T &xData, bool bAssertIfAlreadyInBank);
+    // match: 0x00C49D70
+    bool AddResource(const unsigned int uResourceHash, T &xData, bool bAssertIfAlreadyInBank = true) { return m_xResourceSet.AddResource(uResourceHash, xData, bAssertIfAlreadyInBank); }
     // match: 0x0120A2C0
     T *GetResource(const unsigned int uResourceHash) { return m_xResourceSet.GetResource(GetOverride(uResourceHash)); }
     const T *GetResource(const unsigned int) const;

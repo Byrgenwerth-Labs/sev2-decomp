@@ -21,6 +21,14 @@ struct Asura_PFX_TextureFrame {
     void WriteToChunkStream(Asura_Chunk_Stream &) const;
 };
 
+// match: 0x00C45890
+// stop: match.exe cannot disambiguate multiple static operator>> lprocs in one module
+static inline Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_PFX_TextureFrame &xTextureFrame)
+{
+    xTextureFrame.ReadFromChunkStream(xStream);
+    return xStream;
+}
+
 // pdbx: 0x93C5, 104 bytes
 class Asura_PFX_Effect_Template {
 public:
@@ -312,6 +320,14 @@ public:
     };
     /* 0x0108 */ Asura_String m_xName;
 };
+
+// match: 0x00C48970
+// stop: match.exe cannot disambiguate multiple static operator>> lprocs in one module
+static inline Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_PFX_TextureInfo &xTextureInfo)
+{
+    xTextureInfo.ReadFromChunkStream(xStream);
+    return xStream;
+}
 
 // match: 0x0120FE00
 inline void Asura_PFX_Effect_Template::CopySourceData(unsigned int uTargetIndex, const Asura_PFX_Effect_Template *pxSourceTemplate, unsigned int uSourceIndex)
