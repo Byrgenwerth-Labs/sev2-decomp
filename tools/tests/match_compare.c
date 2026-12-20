@@ -2869,6 +2869,373 @@ static int test_annotation_parsing_edge_cases(const char *base_dir) {
     return 0;
 }
 
+/* ---- line-table comparison (.debug$S C13 lines vs lines.tsv) --------------------------------------------------- */
+
+static void append_le16(StrBuf *sb, u16 v) {
+    u8 b[2] = {(u8)v, (u8)(v >> 8)};
+    sb_append(sb, b, 2);
+}
+
+static void append_le32(StrBuf *sb, u32 v) {
+    u8 b[4] = {(u8)v, (u8)(v >> 8), (u8)(v >> 16), (u8)(v >> 24)};
+    sb_append(sb, b, 4);
+}
+
+static int test_line_table_comparison(const char *base_dir) {
+    /* 1. Pure line-table alignment tests */
+    {
+        static const CodeLine a[] = {{0x00, 10}, {0x10, 12}, {0x18, 14}, {0x24, 16}};
+        static const CodeLine b_exact[] = {{0x00, 10}, {0x10, 12}, {0x18, 14}, {0x24, 16}};
+        static const CodeLine b_shift[] = {{0x00, 10}, {0x10, 13}, {0x18, 14}, {0x24, 16}};
+        static const CodeLine b_struct[] = {{0x00, 10}, {0x10, 13}, {0x20, 15}, {0x24, 16}};
+        FuncLines fl;
+        LineDiffEntry *diffs = NULL;
+        size_t ndiffs = 0;
+
+        compare_func_line_entries(a, COUNTOF(a), b_exact, COUNTOF(b_exact), &diffs, &ndiffs, &fl);
+        CHECK(fl.checked && fl.has_entries && fl.exact);
+        CHECK_U64(fl.extra, 0);
+        CHECK_U64(fl.missing, 0);
+        CHECK_U64(fl.shifted, 0);
+        CHECK_STR(fl.summary, "exact");
+        CHECK_U64(ndiffs, 4);
+        free(fl.summary);
+        free(diffs);
+
+        compare_func_line_entries(a, COUNTOF(a), b_shift, COUNTOF(b_shift), &diffs, &ndiffs, &fl);
+        CHECK(fl.checked && fl.has_entries && !fl.exact);
+        CHECK_U64(fl.extra, 0);
+        CHECK_U64(fl.missing, 0);
+        CHECK_U64(fl.shifted, 1);
+        CHECK(fl.summary && strstr(fl.summary, "1 shifted (+0x0010 L12 vs L13)") != NULL);
+        free(fl.summary);
+        free(diffs);
+
+        compare_func_line_entries(a, COUNTOF(a), b_struct, COUNTOF(b_struct), &diffs, &ndiffs, &fl);
+        CHECK(fl.checked && fl.has_entries && !fl.exact);
+        CHECK_U64(fl.extra, 1);
+        CHECK_U64(fl.missing, 1);
+        CHECK_U64(fl.shifted, 1);
+        CHECK(fl.summary && strstr(fl.summary, "1 extra (+0x0018 L14)") != NULL);
+        CHECK(fl.summary && strstr(fl.summary, "1 missing (+0x0020 L15)") != NULL);
+        CHECK(fl.summary && strstr(fl.summary, "1 shifted (+0x0010 L12 vs L13)") != NULL);
+        CHECK_U64(ndiffs, 5);
+        CHECK(diffs[1].kind == LINE_SHIFTED && diffs[1].offset == 0x10);
+        CHECK(diffs[2].kind == LINE_EXTRA && diffs[2].offset == 0x18 && diffs[2].ours_line == 14);
+        CHECK(diffs[3].kind == LINE_MISSING && diffs[3].offset == 0x20 && diffs[3].target_line == 15);
+        free(fl.summary);
+        free(diffs);
+
+        /* Empty on both sides: no line table */
+        compare_func_line_entries(NULL, 0, NULL, 0, NULL, NULL, &fl);
+        CHECK(fl.checked && !fl.has_entries && !fl.exact && fl.summary == NULL);
+    }
+
+    /* 2. Synthetic COFF .debug$S C13 DEBUG_S_LINES extraction + compare_unit */
+    {
+        char *dir = path_join(base_dir, "line_cmp");
+        REQUIRE(fs_mkdirs(dir));
+        static u8 code[12] = {0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0xC3};
+        static u8 img[IMG_SIZE];
+        build_image(img);
+        memcpy(img + 0x200, code, sizeof code);
+
+        /* Build C13 .debug$S payload: sig=4, DEBUG_S_LINES (0xF2) with 3 entries: (0,10), (4,11), (11,12). */
+        StrBuf ds = {0};
+        append_le32(&ds, 4);                /* CV_SIGNATURE_C13 */
+        append_le32(&ds, 0xF2);             /* DEBUG_S_LINES */
+        append_le32(&ds, 12 + 12 + 3 * 8);  /* sub_len = 48 */
+        u32 off_con_pos = (u32)ds.len;
+        append_le32(&ds, 0);                /* off_con (SECREL -> _f) */
+        append_le16(&ds, 0);                /* seg_con (SECTION -> _f) */
+        append_le16(&ds, 0);                /* flags */
+        append_le32(&ds, sizeof code);      /* cb_contrib */
+        append_le32(&ds, 0);                /* file_id */
+        append_le32(&ds, 3);                /* n = 3 */
+        append_le32(&ds, 12 + 3 * 8);       /* cb = 36 */
+        append_le32(&ds, 0);  append_le32(&ds, 0x80000000u | 10u);
+        append_le32(&ds, 4);  append_le32(&ds, 0x80000000u | 11u);
+        append_le32(&ds, 11); append_le32(&ds, 0x80000000u | 12u);
+
+        CoffReloc ds_relocs[2] = {
+            {off_con_pos, 1, COFF_REL_I386_SECREL},
+            {off_con_pos + 4, 1, COFF_REL_I386_SECTION},
+        };
+        CoffSection secs[2];
+        memset(secs, 0, sizeof secs);
+        secs[0].name = ".text";
+        secs[0].characteristics = COFF_SCN_CNT_CODE | COFF_SCN_LNK_COMDAT;
+        secs[0].data = code;
+        secs[0].raw_size = sizeof code;
+        secs[1].name = ".debug$S";
+        secs[1].characteristics = COFF_SCN_CNT_INIT_DATA | COFF_SCN_LNK_COMDAT;
+        secs[1].data = (const u8 *)ds.data;
+        secs[1].raw_size = (u32)ds.len;
+        secs[1].relocs = ds_relocs;
+        secs[1].nrelocs = 2;
+
+        CoffSymbol syms[2];
+        memset(syms, 0, sizeof syms);
+        syms[0].name = ".text";
+        syms[0].section = 1;
+        syms[0].storage_class = COFF_CLASS_STATIC;
+        syms[0].aux_kind = COFF_AUX_SECTION;
+        syms[0].section_def.selection = COFF_COMDAT_NODUPLICATES;
+        syms[1].name = "_f";
+        syms[1].section = 1;
+        syms[1].type = 0x20;
+        syms[1].storage_class = COFF_CLASS_EXTERNAL;
+
+        Coff obj;
+        memset(&obj, 0, sizeof obj);
+        obj.sections = secs;
+        obj.nsections = 2;
+        obj.symbols = syms;
+        obj.nsymbols = 2;
+
+        CodeLine *extracted = NULL;
+        size_t nextracted = 0;
+        obj_extract_lines(&obj, 1, 0, sizeof code, &extracted, &nextracted);
+        REQUIRE(nextracted == 3);
+        CHECK_U64(extracted[0].offset, 0); CHECK_U64(extracted[0].line, 10);
+        CHECK_U64(extracted[1].offset, 4); CHECK_U64(extracted[1].line, 11);
+        CHECK_U64(extracted[2].offset, 11); CHECK_U64(extracted[2].line, 12);
+        free(extracted);
+
+        u32 dcrc = contrib_data_crc(code, sizeof code);
+        u32 rcrc = contrib_reloc_crc(&obj, 1, NULL);
+        REQUIRE(write_table(dir, "modules.tsv", "# mod\tobject\tsource\tcwd\tcmd\n0\tf.obj\tC:/f.cpp\tC:/\t-Od\n"));
+        REQUIRE(write_table(dir, "functions.tsv",
+                            "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\tend_line\n"
+                            "0x00401000\t12\t12\tgproc\tf\t_f\t0\tf.obj\tc:/f.cpp\t10\t12\n"));
+        REQUIRE(write_table(dir, "publics.tsv", "# va\tname\n0x00401000\t_f\n"));
+        REQUIRE(write_table(dir, "globals.tsv", "# va\tkind\tname\tmod\n"));
+        char contribs[200];
+        snprintf(contribs, sizeof contribs,
+                 "# va\tsize\tmod\tdata_crc_hex\treloc_crc_hex\n0x00401000\t12\t0\t0x%08X\t0x%08X\n", dcrc, rcrc);
+        REQUIRE(write_table(dir, "contribs.tsv", contribs));
+        REQUIRE(write_table(dir, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+
+        /* Case A: exact line table */
+        REQUIRE(write_table(dir, "lines.tsv",
+                            "# func_va\toffset\tline\tis_statement\tfile\tmod\tva\n"
+                            "0x00401000\t0\t10\t1\tc:/f.cpp\t0\t0x00401000\n"
+                            "0x00401000\t4\t11\t1\tc:/f.cpp\t0\t0x00401004\n"
+                            "0x00401000\t11\t12\t1\tc:/f.cpp\t0\t0x0040100B\n"));
+        Ctx c;
+        memset(&c, 0, sizeof c);
+        REQUIRE(pdbtab_load(&c.tabs, dir, PDBTAB_ALL));
+        c.have_tabs = true;
+        REQUIRE(pe_parse(&c.pe, img, sizeof img, "img"));
+        c.have_pe = true;
+        c.dis = dis_open();
+        UnitResult r;
+        compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+        REQUIRE(r.nfuncs == 1);
+        CHECK(r.funcs[0].status == ST_MATCH);
+        CHECK(r.funcs[0].lines.checked && r.funcs[0].lines.exact);
+        CHECK_STR(r.funcs[0].lines.summary, "exact");
+        unit_result_free(&r);
+        ctx_close(&c);
+
+        /* Case B: structural extra entry (target lacks offset 4) -> still MATCH, lines flag extra */
+        REQUIRE(write_table(dir, "lines.tsv",
+                            "# func_va\toffset\tline\tis_statement\tfile\tmod\tva\n"
+                            "0x00401000\t0\t10\t1\tc:/f.cpp\t0\t0x00401000\n"
+                            "0x00401000\t11\t12\t1\tc:/f.cpp\t0\t0x0040100B\n"));
+        memset(&c, 0, sizeof c);
+        REQUIRE(pdbtab_load(&c.tabs, dir, PDBTAB_ALL));
+        c.have_tabs = true;
+        REQUIRE(pe_parse(&c.pe, img, sizeof img, "img"));
+        c.have_pe = true;
+        c.dis = dis_open();
+        compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+        REQUIRE(r.nfuncs == 1);
+        CHECK(r.funcs[0].status == ST_MATCH);
+        CHECK(r.funcs[0].lines.checked && !r.funcs[0].lines.exact);
+        CHECK_U64(r.funcs[0].lines.extra, 1);
+        CHECK(r.funcs[0].lines.summary && strstr(r.funcs[0].lines.summary, "1 extra (+0x0004 L11)") != NULL);
+        unit_result_free(&r);
+        ctx_close(&c);
+
+        sb_free(&ds);
+        free(dir);
+    }
+    return 0;
+}
+
+/* ---- relocation-CRC solver ($LN labels, multi-static scopes, joint, guards, unsolvable) ----------------------- */
+
+static void make_crc_obj(const char *comdat, const ModelReloc *rel, u32 n, Coff *obj, CoffSection *sec,
+                         CoffSymbol *syms, CoffReloc *relocs) {
+    memset(obj, 0, sizeof *obj);
+    memset(sec, 0, sizeof *sec);
+    memset(syms, 0, (2 + n) * sizeof *syms);
+    syms[0].name = ".text";
+    syms[0].section = 1;
+    syms[0].storage_class = COFF_CLASS_STATIC;
+    syms[0].aux_kind = COFF_AUX_SECTION;
+    syms[0].section_def.selection = COFF_COMDAT_NODUPLICATES;
+    syms[1].name = (char *)comdat;
+    syms[1].section = 1;
+    syms[1].type = 0x20;
+    syms[1].storage_class = COFF_CLASS_EXTERNAL;
+    for (u32 i = 0; i < n; i++) {
+        syms[2 + i].name = (char *)rel[i].name;
+        syms[2 + i].storage_class = rel[i].name[0] == '$' ? COFF_CLASS_STATIC : COFF_CLASS_EXTERNAL;
+        relocs[i] = (CoffReloc){rel[i].offset, 2 + i, rel[i].type};
+    }
+    sec->name = ".text";
+    sec->characteristics = 0x60501020;
+    sec->nrelocs = (u16)n;
+    sec->relocs = relocs;
+    obj->sections = sec;
+    obj->nsections = 1;
+    obj->symbols = syms;
+    obj->nsymbols = 2 + n;
+}
+
+static void test_crc_solver(void) {
+    /* 1. Uniform $LN base shift (+3) */
+    {
+        static const ModelReloc ours[] = {
+            {0x05, COFF_REL_I386_REL32, "?Helper@@YAXXZ"},
+            {0x20, COFF_REL_I386_DIR32, "$LN14"},
+            {0x30, COFF_REL_I386_DIR32, "$LN13"},
+            {0x40, COFF_REL_I386_DIR32, "$LN12"},
+        };
+        static const char *const base[] = {"?Helper@@YAXXZ", "$LN14", "$LN13", "$LN12"};
+        static const char *const tgt[] = {"?Helper@@YAXXZ", "$LN17", "$LN16", "$LN15"};
+        static const u32 unpub[] = {1, 2, 3};
+        Coff obj;
+        CoffSection sec;
+        CoffSymbol syms[8];
+        CoffReloc relocs[8];
+        make_crc_obj("?Fn@@YAXXZ", ours, COUNTOF(ours), &obj, &sec, syms, relocs);
+        u32 want = contrib_reloc_crc(&obj, 1, tgt);
+        CrcSolveResult sr;
+        CHECK(crc_solve_relocs(&obj, 1, base, NULL, NULL, unpub, COUNTOF(unpub), want, &sr));
+        CHECK(sr.solved && sr.ln_uniform && sr.ln_base_delta == 3);
+        CHECK_U64(sr.nlns, 3);
+        CHECK_U64(sr.lns[0].solved_num, 15);
+        CHECK_U64(sr.lns[2].solved_num, 17);
+        crc_solve_free(&sr);
+
+        /* Unsolvable CRC -> no solution in window */
+        CHECK(!crc_solve_relocs(&obj, 1, base, NULL, NULL, unpub, COUNTOF(unpub), want ^ 0x12345678u, &sr));
+        CHECK(!sr.solved && sr.had_vars);
+        crc_solve_free(&sr);
+    }
+
+    /* 2. Split $LN shift (lo unchanged, hi +2 at $LN20) */
+    {
+        static const ModelReloc ours[] = {
+            {0x10, COFF_REL_I386_DIR32, "$LN5"},
+            {0x14, COFF_REL_I386_DIR32, "$LN10"},
+            {0x40, COFF_REL_I386_DIR32, "$LN20"},
+            {0x4C, COFF_REL_I386_DIR32, "$LN21"},
+        };
+        static const char *const base[] = {"$LN5", "$LN10", "$LN20", "$LN21"};
+        static const char *const tgt[] = {"$LN5", "$LN10", "$LN22", "$LN23"};
+        static const u32 unpub[] = {0, 1, 2, 3};
+        Coff obj;
+        CoffSection sec;
+        CoffSymbol syms[8];
+        CoffReloc relocs[8];
+        make_crc_obj("?Sw@@YAXH@Z", ours, COUNTOF(ours), &obj, &sec, syms, relocs);
+        u32 want = contrib_reloc_crc(&obj, 1, tgt);
+        CrcSolveResult sr;
+        CHECK(crc_solve_relocs(&obj, 1, base, NULL, NULL, unpub, COUNTOF(unpub), want, &sr));
+        CHECK(sr.solved && sr.ln_split && sr.ln_split_num == 20 && sr.ln_lo_delta == 0 && sr.ln_hi_delta == 2);
+        crc_solve_free(&sr);
+    }
+
+    /* 3. Four ucIgnore statics with per-gap steps (+4, +1, +1, +1 -> 8->12, 22->27, 32->38, 49->56) */
+    {
+        static const ModelReloc ours[] = {
+            {0x10, COFF_REL_I386_DIR32, "?ucIgnore@?7??Proc@@YAXXZ@4EA"},
+            {0x20, COFF_REL_I386_DIR32, "?ucIgnore@?BG@??Proc@@YAXXZ@4EA"},
+            {0x30, COFF_REL_I386_DIR32, "?ucIgnore@?CA@??Proc@@YAXXZ@4EA"},
+            {0x40, COFF_REL_I386_DIR32, "?ucIgnore@?DB@??Proc@@YAXXZ@4EA"},
+        };
+        static const char *const base[] = {
+            "?ucIgnore@?7??Proc@@YAXXZ@4EA",
+            "?ucIgnore@?BG@??Proc@@YAXXZ@4EA",
+            "?ucIgnore@?CA@??Proc@@YAXXZ@4EA",
+            "?ucIgnore@?DB@??Proc@@YAXXZ@4EA",
+        };
+        static const char *const tgt[] = {
+            "?ucIgnore@?M@??Proc@@YAXXZ@4EA",
+            "?ucIgnore@?BL@??Proc@@YAXXZ@4EA",
+            "?ucIgnore@?CG@??Proc@@YAXXZ@4EA",
+            "?ucIgnore@?DI@??Proc@@YAXXZ@4EA",
+        };
+        static const u32 unpub[] = {0, 1, 2, 3};
+        Coff obj;
+        CoffSection sec;
+        CoffSymbol syms[8];
+        CoffReloc relocs[8];
+        make_crc_obj("?Proc@@YAXXZ", ours, COUNTOF(ours), &obj, &sec, syms, relocs);
+        u32 want = contrib_reloc_crc(&obj, 1, tgt);
+        CrcSolveResult sr;
+        CHECK(crc_solve_relocs(&obj, 1, base, NULL, NULL, unpub, COUNTOF(unpub), want, &sr));
+        CHECK(sr.solved && sr.nlocals == 4);
+        CHECK_U64(sr.locals[0].solved_scope, 12);
+        CHECK_U64(sr.locals[1].solved_scope, 27);
+        CHECK_U64(sr.locals[2].solved_scope, 38);
+        CHECK_U64(sr.locals[3].solved_scope, 56);
+        crc_solve_free(&sr);
+    }
+
+    /* 4. Joint local static + split $LN shift */
+    {
+        static const ModelReloc ours[] = {
+            {0x10, COFF_REL_I386_DIR32, "?ucIgnore@?GO@??Cam@@YAXXZ@4EA"},
+            {0x20, COFF_REL_I386_DIR32, "$LN15"},
+            {0x30, COFF_REL_I386_DIR32, "$LN26"},
+            {0x40, COFF_REL_I386_DIR32, "$LN52"},
+        };
+        static const char *const base[] = {"?ucIgnore@?GO@??Cam@@YAXXZ@4EA", "$LN15", "$LN26", "$LN52"};
+        static const char *const tgt[] = {"?ucIgnore@?GK@??Cam@@YAXXZ@4EA", "$LN14", "$LN24", "$LN50"};
+        static const u32 unpub[] = {0, 1, 2, 3};
+        Coff obj;
+        CoffSection sec;
+        CoffSymbol syms[8];
+        CoffReloc relocs[8];
+        make_crc_obj("?Cam@@YAXXZ", ours, COUNTOF(ours), &obj, &sec, syms, relocs);
+        u32 want = contrib_reloc_crc(&obj, 1, tgt);
+        CrcSolveResult sr;
+        CHECK(crc_solve_relocs(&obj, 1, base, NULL, NULL, unpub, COUNTOF(unpub), want, &sr));
+        CHECK(sr.solved && sr.nlocals == 1 && sr.nlns == 3);
+        CHECK_U64(sr.locals[0].solved_scope, 106);
+        CHECK(sr.ln_split && sr.ln_split_num == 26 && sr.ln_lo_delta == -1 && sr.ln_hi_delta == -2);
+        crc_solve_free(&sr);
+    }
+
+    /* 5. Static guard $S1 -> $S4 + scope shift 5 -> 7 */
+    {
+        static const ModelReloc ours[] = {
+            {0x10, COFF_REL_I386_DIR32, "?$S1@?4??Init@@YAXXZ@4IA"},
+        };
+        static const char *const base[] = {"?$S1@?4??Init@@YAXXZ@4IA"};
+        static const char *const tgt[] = {"?$S4@?6??Init@@YAXXZ@4IA"};
+        static const char *const tglobs[] = {"$S4"};
+        static const u32 unpub[] = {0};
+        Coff obj;
+        CoffSection sec;
+        CoffSymbol syms[4];
+        CoffReloc relocs[4];
+        make_crc_obj("?Init@@YAXXZ", ours, COUNTOF(ours), &obj, &sec, syms, relocs);
+        u32 want = contrib_reloc_crc(&obj, 1, tgt);
+        CrcSolveResult sr;
+        CHECK(crc_solve_relocs(&obj, 1, base, NULL, tglobs, unpub, COUNTOF(unpub), want, &sr));
+        CHECK(sr.solved && sr.nlocals == 1);
+        CHECK_U64(sr.locals[0].solved_guard_num, 4);
+        CHECK_U64(sr.locals[0].solved_scope, 7);
+        crc_solve_free(&sr);
+    }
+}
+
 static int run_tests(int argc, char **argv) {
     (void)argc;
     (void)argv;
@@ -3037,6 +3404,8 @@ static int run_tests(int argc, char **argv) {
     if (test_merge_check_new_shifts(dir)) return 1;
     if (test_aligned_ebx_temp_layout(dir)) return 1;
     if (test_annotation_parsing_edge_cases(dir)) return 1;
+    if (test_line_table_comparison(dir)) return 1;
+    test_crc_solver();
     return 0;
 }
 
