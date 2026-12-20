@@ -48,3 +48,17 @@ public:
 private:
     unsigned int m_xAppID;
 };
+
+struct DLCList_File_Header {
+    enum { CURRENT_VERSION = 1 };
+
+    unsigned int uVersion;
+    unsigned char aucChecksum[16];
+    int iAppID;
+    unsigned int uNumFileRecords;
+
+    const unsigned char *ChecksumStartPoint();
+    static int BytesToChecksum();
+    void *EncryptionStartPoint();
+    static int BytesToEncrypt();
+};
