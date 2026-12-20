@@ -200,7 +200,7 @@ T *Asura_Hashed_List<T>::FindObject(const unsigned int uGuid, const bool bIgnore
     while (pxNode) {
         if (!pxNode->m_bDeleted) {
             if (pxNode->m_pxObject->GetGuid() == uGuid) {
-                if (bIgnoreDestroyedEntities && pxNode->m_pxObject->IsDestroyed()) {
+                if (bIgnoreDestroyedEntities && pxNode->m_pxObject->IsDestroyed()) { // RULE-EXCEPTION: R17, empty if-branch emits the target's je/jmp over return
                 } else {
                     return pxNode->m_pxObject;
                 }
