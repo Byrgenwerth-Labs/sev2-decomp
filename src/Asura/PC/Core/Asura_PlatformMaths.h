@@ -585,6 +585,13 @@ static inline float Round(float f)
 
 
 
+// match: 0x01186F30
+inline Asura_Vector_3::Asura_Vector_3(const float *fPtr)
+{
+    x = fPtr[0];
+    y = fPtr[1];
+    z = fPtr[2];
+}
 
 
 
@@ -706,14 +713,7 @@ static inline float Round(float f)
 
 
 
-
-
-
-
-
-
-
-
+// match: 0x01188310
 inline Asura_Vector_3 &Asura_Vector_3::RandomDirection(Asura_RandomGenerator *pxRNG)
 {
     float fLength2;
@@ -729,7 +729,7 @@ inline Asura_Vector_3 &Asura_Vector_3::RandomDirection(Asura_RandomGenerator *px
 
         fLength2 = x * x + y * y + z * z;
 
-    } while (fLength2 > 1.0f || fLength2 == 0.0f);
+    } while (fLength2 > 1.0f || 0.01f > fLength2);
 
     fLength2 = 1.0f / Asura_Maths::Sqrt(fLength2);
 
@@ -1193,4 +1193,3 @@ inline void Asura_Quat::Normalise()
         w *= rm;
     }
 }
-

@@ -94,16 +94,16 @@ static inline __m128 _mm_asura_zero_ps()
     return afZero;
 }
 
+// match: 0x01223720
+static inline __m128 _mm_asura_loadu3_ps(const float *const afV)
+{
 
+    __m128 afX = _mm_load_ss(afV);
+    __m128 afY = _mm_load_ss(afV + 1);
+    __m128 afZ = _mm_load_ss(afV + 2);
 
-
-
-
-
-
-
-
-
+    return _mm_shuffle_ps(_mm_movelh_ps(afX, afY), afZ, _MM_SHUFFLE(3, 0, 2, 0));
+}
 
 
 
@@ -144,7 +144,7 @@ class Asura_AVector3 {
     };
 public:
     Asura_AVector3(const Asura_AVector4 &);
-    Asura_AVector3(const Asura_Vector_3 &);
+
     // addr: 0x00B3C190
     Asura_AVector3(const float, const float, const float);
     Asura_AVector3();
@@ -249,22 +249,22 @@ public:
     {
         m_afQ = _mm_asura_zero_ps();
     }
-    void operator=(const Asura_AVector3 &);
-    void operator=(const Asura_Vector_3 &);
-    float GetX() const;
-    float GetY() const;
-    float GetZ() const;
+    // match: 0x00B3C350
+    Asura_AVector3(const Asura_Vector_3 &xV) {
+
+        m_afQ = _mm_asura_loadu3_ps(&xV.x);
+    }
     void SetX(const float);
     void SetY(const float);
     void SetZ(const float);
     float GetElement(const unsigned int) const;
     void SetElement(const unsigned int, const float);
     void LoadAligned(const float *);
-    void StoreAligned(float *) const;
-    void LoadUnaligned(const float *);
-    void StoreUnaligned(float *) const;
-    void StoreAlignedHalf(Asura_HalfFloat *) const;
-    __m128 GetM128() const;
+    // match: 0x00BCEA40
+    void operator=(const Asura_Vector_3 &xV)
+    {
+        m_afQ = _mm_asura_loadu3_ps(&xV.x);
+    }
     // addr: 0x00BCEB20
     Asura_AVector3 operator-(const Asura_AVector3 &) const;
     Asura_AVector3 operator-() const;
@@ -277,15 +277,15 @@ public:
     Asura_AVector3 operator*(const Asura_AMatrix3x3 &) const;
     Asura_AVector3 operator*(const Asura_Matrix_3x3 &) const;
 
-
-
-
-
-
-
-
-
-
+    void operator=(const Asura_AVector3 &);
+    float GetX() const;
+    float GetY() const;
+    float GetZ() const;
+    void StoreAligned(float *) const;
+    void LoadUnaligned(const float *);
+    void StoreUnaligned(float *) const;
+    void StoreAlignedHalf(Asura_HalfFloat *) const;
+    __m128 GetM128() const;
 
 
 
