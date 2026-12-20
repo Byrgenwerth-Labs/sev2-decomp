@@ -114,7 +114,6 @@ public:
 
 
 
-
     // match: 0x00F80CA0
     static void ClearZBuffer() { Platform_ClearZBuffer(); }
     // match: 0x00D43C70
@@ -166,8 +165,31 @@ public:
     static void RenderAxes(const Asura_Vector_3 &, const Asura_Matrix_3x3 &, const float, const float);
     static void RenderAxes(const Asura_AVector3 &, const Asura_AMatrix3x3 &, const float, const float);
     static void RenderTestCard();
-    static void SetEnableBatchedLineRendering(bool bEnable);
-    static bool GetEnableBatchedLineRendering();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01022B70
+    static void SetEnableBatchedLineRendering(bool bEnable) { s_bEnableBatchedLineRendering = bEnable; }
+
+
+    // match: 0x01022BB0
+    static bool GetEnableBatchedLineRendering() { return s_bEnableBatchedLineRendering; }
     static ASURA_RENDERSTYLE_ID GetRenderStyle();
     static void SetRenderStyle(ASURA_RENDERSTYLE_ID);
     static bool GetEnableScreenClear();
@@ -180,29 +202,6 @@ public:
     static void SetStaticSubdivision(bool);
     static bool GetCutsceneHasCameraControl();
     static void SetCutsceneHasCameraControl(bool b);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

@@ -315,7 +315,54 @@ public:
     static float GetOneOverTanHalfFovY() { return s_pxCurrentCamera->m_fOneOverTanHalfFovY; }
     static float GetDistanceToNearPlaneCorner();
     static float GetLODMetric(unsigned int);
-    static float GetLODMetricForSphere(const Asura_Vector_3 &, float, unsigned int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x010263A0
+    static float GetLODMetricForSphere(const Asura_Vector_3 &xPos, float fRadius, unsigned int uCameraIndex = s_uCameraIndex) {
+        Asura_Vector_3 xDisp = xPos - s_axCameraStorage[uCameraIndex].m_xPosition;
+        float fDist = Asura_Maths::Max<float>(1.0e-5f, xDisp.Magnitude());
+        return (fRadius / fDist) * s_axCameraStorage[uCameraIndex].m_fOneOverTanHalfFovY;
+    }
     static const Asura_CameraData &GetCameraData(unsigned int);
     static const Asura_CameraData &GetCurrentCameraData();
     static unsigned int GetEntityToIgnore();
@@ -335,53 +382,6 @@ public:
     static void GetUpVector(Asura_Vector_3 &);
     static bool ProjectWorldCoordsToScreenSpace(Asura_Vector_3 &, const bool);
     static void SetPhysicalScreenAspectRatio(float);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
