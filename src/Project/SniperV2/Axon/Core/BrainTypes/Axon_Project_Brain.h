@@ -174,7 +174,8 @@ public:
     unsigned int GetCurrentSniperPointGuid() const;
     void CreateAndActivateInitialBehaviourTree();
     void CreateAndPushNewBehaviourTree(unsigned int uBTHashID);
-    void ResetToBeingContentWithRole();
+    // match: 0x01634850
+    void ResetToBeingContentWithRole() { m_bContentWithRole = true; }
     float GetBurstFireMinPause() const;
     float GetBurstFireMaxPause() const;
     void GetBurstFireMinAndMaxPause(float &fMinPause, float &fMaxPause, float fDistanceToTaget);
@@ -184,7 +185,8 @@ public:
     bool HasForcedTarget() const;
     bool IsForcedTargetAnActor() const;
     unsigned int GetFidgetTemplateOverride() const;
-    void SetFidgetTemplateOverride(unsigned int uFidgetTemplate);
+    // match: 0x01496100
+    void SetFidgetTemplateOverride(unsigned int uFidgetTemplate) { m_uFidgetTemplateOverride = uFidgetTemplate; }
     void SetReactingToGrenade(bool bReacting);
     bool IsReactingToGrenade() const;
     static float GetFriendlyFireRange();

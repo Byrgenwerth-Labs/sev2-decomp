@@ -43,7 +43,8 @@ public:
     Sniper2_ClientEntity_PhysicalObject *GetParentClient() const { return m_pxParentClient; }
     Sniper2_ServerEntity_PhysicalObject *GetParentServer() const;
     Sniper2_ClientEntity_Actor *GetParentClientActor() const;
-    Sniper2_ServerEntity_Actor *GetParentServerActor() const;
+    // match: 0x016B3DB0
+    Sniper2_ServerEntity_Actor *GetParentServerActor() const { return m_pxParentServerActor; }
     Sniper2_AmmoStore *GetAmmoStore() const;
     Sniper2_Inventory_Group *GetGroup(const unsigned int uHash) const;
     Sniper2_Inventory_Item *GetItem(const unsigned int uHash) const;

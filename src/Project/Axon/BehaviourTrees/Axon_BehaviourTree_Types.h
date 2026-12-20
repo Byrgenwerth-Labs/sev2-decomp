@@ -287,6 +287,27 @@ inline Axon_MetaValue &Axon_MetaValue::operator=(const T &xRHS)
 inline const Asura_Any_Type &Axon_MetaValue::GetMetaValue() const { return m_xMetaValue; }
 // match: 0x01863120
 inline int Axon_MetaValue::GetMetaType() const { return m_iMetaType; }
+
+// match: 0x0185D3E0
+// Axon_MetaValue::GetPropertyHashID
+inline unsigned int Axon_MetaValue::GetPropertyHashID(const unsigned int uIndex)
+{
+    if (uIndex < 3) {
+        return m_auAdditionalHashID[uIndex];
+    } else {
+        return 0;
+    }
+}
+
+// match: 0x0185D440
+// Axon_MetaValue::SetPropertyHashID
+inline void Axon_MetaValue::SetPropertyHashID(const unsigned int uIndex, const unsigned int uHashID)
+{
+    m_auAdditionalHashID[uIndex] = uHashID;
+    for (unsigned int u = uIndex + 1; u < 3; ++u) {
+        m_auAdditionalHashID[u] = 0;
+    }
+}
 // match: 0x014B26E0
 inline void Axon_MetaValue::ForceValue(const Asura_Any_Type &xValue) { m_xMetaValue = xValue; }
 // match: 0x014B2740

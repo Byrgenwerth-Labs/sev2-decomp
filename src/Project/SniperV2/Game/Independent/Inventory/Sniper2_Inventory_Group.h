@@ -52,7 +52,8 @@ public:
     unsigned int FindNextLowestPriorityItem() const;
     unsigned int FindNextHighestPriorityItem(const unsigned int uHash) const;
     unsigned int FindNextHighestPriorityItem() const;
-    void SetAllowSelectionOfEmptyItems(const bool bSet);
+    // match: 0x016B4430
+    void SetAllowSelectionOfEmptyItems(const bool bSet) { m_bAllowSelectionOfEmptyItems = bSet; }
     void SetIgnoredByChunkStream(const bool);
     bool IsIgnoredByChunkStream() const;
     // match: 0x016A3FA0
@@ -61,7 +62,8 @@ public:
     // match: 0x016A5510
     unsigned int GetHash() const { return m_uHashID; }
     Sniper2_Inventory_Group::GroupType GetGroupType() const;
-    void SetGroupType(Sniper2_Inventory_Group::GroupType eType);
+    // match: 0x016B4490
+    void SetGroupType(Sniper2_Inventory_Group::GroupType eType) { m_eGroupType = eType; }
     void SetTweenDuration(const float);
     float GetTweenDuration() const;
     // match: 0x01582A60

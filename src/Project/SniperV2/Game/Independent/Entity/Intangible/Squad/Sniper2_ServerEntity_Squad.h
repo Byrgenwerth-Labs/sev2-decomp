@@ -2,6 +2,7 @@
 
 #include "Collections/Asura_Collection_Vector.h"
 #include "Core/Asura_Enum_Wrapper.h"
+#include "Core/Asura_HashedList.h"
 #include "Entity/Asura_Entity.h"
 
 class Asura_Any_Type;
@@ -17,34 +18,47 @@ class Sniper2_ServerEntity_Actor;
 class Sniper2_ServerEntity_Squad;
 class Sniper2_SquadTarget;
 
+// vtable: 0x019EEA40
 // pdbx: 0x14B0F, 64 bytes, vtable 0x019EEA40
 class Sniper2_SquadMember {
 public:
     Sniper2_SquadMember();
-    virtual ~Sniper2_SquadMember(); // vtable +0x00
+    // match: 0x0162FC40
+    virtual ~Sniper2_SquadMember() {} // vtable +0x00
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x04
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const; // vtable +0x08
     virtual void Reset(); // vtable +0x0C
     virtual void Update(); // vtable +0x10
     void ResetKnowledgeData();
-    int GetTargetKnowledgeSenseType() const;
-    float GetTargetAge() const;
-    float GetTargetDistance() const;
-    unsigned int GetGuid() const;
-    unsigned int GetTargetGuid() const;
-    const Asura_Vector_3 &GetTargetPosition() const;
-    Sniper2_ServerEntity_Actor *GetActor() const;
-    const Asura_Vector_3 &GetPosition() const;
-    const Asura_Enum_Wrapper &GetCurrentRole() const;
-    bool HasRequestedRoleChange() const;
-    void SetGuid(const unsigned int uGuid);
-    void SetTargetGuid(const unsigned int uGuid);
-    void SetTargetPosition(const Asura_Vector_3 &xPos);
-    void SetTargetAge(const float);
-    void SetDistanceToTarget(const float);
-    void SetTargetKnowledgeSenseType(const int);
-    void ResetRoleChangeRequest();
-    void SetCurrentRole(const Asura_Enum_Wrapper &xCurrentRole);
+    // match: 0x01636B30
+    int GetTargetKnowledgeSenseType() const { return m_iTargetKnowledgeSenseType; }
+    // match: 0x016367C0
+    float GetTargetAge() const { return m_fThreatAge; }
+    float GetTargetDistance() const { return m_fDistToThreat; }
+    unsigned int GetGuid() const { return m_uGuid; }
+    // match: 0x016305E0
+    unsigned int GetTargetGuid() const { return m_uTargetGuid; }
+    // match: 0x01636800
+    const Asura_Vector_3 &GetTargetPosition() const { return m_xThreatPosition; }
+    // match: 0x016346E0
+    Sniper2_ServerEntity_Actor *GetActor() const { return m_pxActor; }
+    const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
+    // match: 0x01634720
+    const Asura_Enum_Wrapper &GetCurrentRole() const { return m_xCurrentRole; }
+    // match: 0x016325D0
+    bool HasRequestedRoleChange() const { return m_bHasRequestedRoleChange; }
+    // match: 0x016351C0
+    void SetGuid(const unsigned int uGuid) { m_uGuid = uGuid; }
+    // match: 0x01634760
+    void SetTargetGuid(const unsigned int uGuid) { m_uTargetGuid = uGuid; }
+    void SetTargetPosition(const Asura_Vector_3 &xPos) { m_xThreatPosition = xPos; }
+    void SetTargetAge(const float fAge) { m_fThreatAge = fAge; }
+    void SetDistanceToTarget(const float fDist) { m_fDistToThreat = fDist; }
+    void SetTargetKnowledgeSenseType(const int iType) { m_iTargetKnowledgeSenseType = iType; }
+    // match: 0x016347B0
+    void ResetRoleChangeRequest() { m_bHasRequestedRoleChange = 0; }
+    // match: 0x01634800
+    void SetCurrentRole(const Asura_Enum_Wrapper &xCurrentRole) { m_xCurrentRole = xCurrentRole; }
     void UpdateKnowledgeOfTarget(const Sniper2_SquadTarget *pxTarget) const;
 protected:
     /* 0x0004 */ unsigned int m_uGuid;
@@ -67,23 +81,45 @@ private:
     static const unsigned int s_uCURRENT_CHUNK_VERSION;
 };
 
+// vtable: 0x019EF0E8
 // pdbx: 0x14B2A, 56 bytes, vtable 0x019EF0E8
 class Sniper2_SquadTarget {
 public:
-    Sniper2_SquadTarget(Sniper2_ServerEntity_Squad &xOwnerSquad);
-    virtual ~Sniper2_SquadTarget(); // vtable +0x00
+    // match: 0x01637260
+    Sniper2_SquadTarget(Sniper2_ServerEntity_Squad &xOwnerSquad)
+        : m_xOwnerSquad(xOwnerSquad)
+        , m_uGuid(999u)
+        , m_fBestKnowledgeTime(0.0f)
+        , m_xBestKnowledgePosition(Asura_Maths::ZeroVector3)
+        , m_xBestKnowledgeFootPosition(Asura_Maths::ZeroVector3)
+        , m_iBestKnowledgeSenseType(-1)
+        , m_uSourceOfKnowledge(999u)
+        , m_uSoundID(0u)
+        , m_bDataGathered(false)
+        , m_bToBeDeleted(false)
+    {}
+    // match: 0x01637400
+    virtual ~Sniper2_SquadTarget() {} // vtable +0x00
     virtual void Update(); // vtable +0x04
-    virtual void Initialise(); // vtable +0x08
+    // match: 0x01637350
+    virtual void Initialise() {} // vtable +0x08
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x0C
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const; // vtable +0x10
     virtual void UpdateTargetsBestKnowledgeData(const Sniper2_Knowledge *pxKnowledge, unsigned int uSourceOfKnowledge); // vtable +0x14
-    void SetGuid(const unsigned int uGuid);
-    void SetBestKnowledgeTime(const float fStamp);
-    void SetBestKnowledgePosition(const Asura_Vector_3 &xPos);
-    void SetBestKnowledgeFootPosition(const Asura_Vector_3 &xPos);
-    void SetBestKnowledgeSenseType(const int iType);
-    void SetSourceOfKnowledge(const unsigned int uGuid);
-    void SetBestKnowledgeSoundID(const unsigned int uSoundID);
+    // match: 0x016359D0
+    void SetGuid(const unsigned int uGuid) { m_uGuid = uGuid; }
+    // match: 0x01630CD0
+    void SetBestKnowledgeTime(const float fStamp) { m_fBestKnowledgeTime = fStamp; }
+    // match: 0x01630D20
+    void SetBestKnowledgePosition(const Asura_Vector_3 &xPos) { m_xBestKnowledgePosition = xPos; }
+    // match: 0x01630D80
+    void SetBestKnowledgeFootPosition(const Asura_Vector_3 &xPos) { m_xBestKnowledgeFootPosition = xPos; }
+    // match: 0x01630DE0
+    void SetBestKnowledgeSenseType(const int iType) { m_iBestKnowledgeSenseType = iType; }
+    // match: 0x01630E30
+    void SetSourceOfKnowledge(const unsigned int uGuid) { m_uSourceOfKnowledge = uGuid; }
+    // match: 0x01630E80
+    void SetBestKnowledgeSoundID(const unsigned int uSoundID) { m_uSoundID = uSoundID; }
     // match: 0x014C33D0
     float GetBestKnowledgeTime() const { return m_fBestKnowledgeTime; }
     // match: 0x014C3410
@@ -98,7 +134,8 @@ public:
     unsigned int GetSourceOfKnowledge() const { return m_uSourceOfKnowledge; }
     // match: 0x014C3550
     unsigned int GetBestKnowledgeSoundID() const { return m_uSoundID; }
-    bool IsToBeDeleted() const;
+    // match: 0x016327F0
+    bool IsToBeDeleted() const { return m_bToBeDeleted; }
 protected:
     /* 0x0004 */ Sniper2_ServerEntity_Squad &m_xOwnerSquad;
     /* 0x0008 */ unsigned int m_uGuid;
@@ -114,6 +151,7 @@ private:
     static const unsigned int s_uCURRENT_CHUNK_VERSION;
 };
 
+// vtable: 0x019EEB30
 // pdbx: 0x24D71, 136 bytes, vtable 0x019EEB30
 class Sniper2_ServerEntity_Squad : public Asura_Entity_Server {
 public:
@@ -126,22 +164,26 @@ public:
     static const unsigned int uSNIPER2_DEBUG_RENDER_SQUADS;
     Sniper2_ServerEntity_Squad(unsigned short usClassification, unsigned int uGuid);
     virtual ~Sniper2_ServerEntity_Squad() = 0;
-    virtual bool CanBeSavedToChunk() const;
+    // match: 0x01631070
+    virtual bool CanBeSavedToChunk() const { return true; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void PostLoadInitialise();
     virtual bool HandleMessage(const Asura_Message *pxMessage);
-    virtual bool HasClientEntities() const;
+    // match: 0x016310B0
+    virtual bool HasClientEntities() const { return false; }
     virtual void Update();
     virtual void PreDestructionShutdown();
     virtual void AddMember(const unsigned int uGuid); // vtable +0x7C
     virtual void RemoveMember(const unsigned int uGuid); // vtable +0x80
     virtual bool CanBeAddedToThisSquad(const unsigned int uEntityGuid); // vtable +0x84
-    virtual bool DoesSquadShareKnowledge() const; // vtable +0x88
+    // match: 0x016310F0
+    virtual bool DoesSquadShareKnowledge() const { return false; } // vtable +0x88
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
     virtual bool SetProperty(const unsigned int uProperty, const Asura_Any_Type &xValueToSet, const Asura_Any_Type &xAdditionalData);
     virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
-    unsigned int GetSquadAllegianceBPHashID() const;
+    // match: 0x01630920
+    unsigned int GetSquadAllegianceBPHashID() const { return m_uSquadAllegianceBPHashID; }
     bool IsMemberOfSquad(const unsigned int uGuid) const;
     bool IsTargetOfSquad(const unsigned int uGuid) const;
     bool IsValidTarget(const Sniper2_Knowledge *pxKnowledge) const;
@@ -154,25 +196,31 @@ public:
     void ResetGrenadeThrowTimer();
     void KickMembersOutOfInitiallyAlertState() const;
     unsigned int GetNumSquadMembers() const;
-    unsigned int GetNumSquadTargets() const;
+    // match: 0x01638470
+    unsigned int GetNumSquadTargets() const { return m_xTargets.GetSize(); }
     Sniper2_SquadTarget *GetSquadTarget(const unsigned int uGuid);
     const Sniper2_SquadTarget *GetSquadTarget(const unsigned int uGuid) const;
     Sniper2_SquadMember *GetSquadMember(const unsigned int uGuid);
     const Sniper2_SquadMember *GetSquadMember(const unsigned int uGuid) const;
-    const Asura_Vector_3 &GetSquadPosition() const;
-    const Asura_Collection_Vector<Sniper2_SquadMember *> &GetMemberCollection() const;
-    const Asura_Collection_Vector<Sniper2_SquadTarget *> &GetTargetCollection() const;
-    virtual void AddNodeToSearchedList(const unsigned int uNodeGuid); // vtable +0x8C
+    // match: 0x016363C0
+    const Asura_Vector_3 &GetSquadPosition() const { return m_xSquadPosition; }
+    const Asura_Collection_Vector<Sniper2_SquadMember *> &GetMemberCollection() const { return m_xMembers; }
+    const Asura_Collection_Vector<Sniper2_SquadTarget *> &GetTargetCollection() const { return m_xTargets; }
+    // match: 0x01631130
+    virtual void AddNodeToSearchedList(const unsigned int /*uNodeGuid*/) {} // vtable +0x8C
     bool ShouldMemberDiscardKnowledge() const;
     virtual void RenderDebugInfo();
     static void RenderAllSquads();
     static unsigned int GetSquadInfoRenderGuid();
     static void SetSquadInfoRenderGuid(unsigned int);
-    static Asura_Hashed_List<Sniper2_ServerEntity_Squad> *GetList();
-    static Sniper2_ServerEntity_Squad *FindEntity(const unsigned int uGuid);
+    // match: 0x01638760
+    static Asura_Hashed_List<Sniper2_ServerEntity_Squad> *GetList() { return &s_xList; }
+    static Sniper2_ServerEntity_Squad *FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid); }
 protected:
-    virtual Asura_Mempool *GetTargetDataMempool() const; // vtable +0x90
-    virtual Asura_Mempool *GetMemberDataMempool() const; // vtable +0x94
+    // match: 0x01631170
+    virtual Asura_Mempool *GetTargetDataMempool() const { return NULL; } // vtable +0x90
+    // match: 0x016311B0
+    virtual Asura_Mempool *GetMemberDataMempool() const { return NULL; } // vtable +0x94
     virtual Sniper2_SquadTarget *CreateAndReturnSquadTarget(void *pxMemory); // vtable +0x98
     virtual Sniper2_SquadMember *CreateAndReturnSquadMember(void *pxMemory); // vtable +0x9C
     virtual void ReturnMemberData(Sniper2_SquadMember *pxMemberData); // vtable +0xA0
@@ -186,7 +234,8 @@ protected:
     virtual bool GetSquadTargetBestKnowledgePosFromMember(unsigned int uMemberGuid, Asura_Vector_3 &xPos); // vtable +0xC0
     virtual bool GetSquadTargetBestKnowledgeSenseTypeFromTarget(unsigned int uMemberGuid, int &iSenseType); // vtable +0xC4
     virtual bool GetSquadTargetBestKnowledgeSenseTypeFromMember(unsigned int uMemberGuid, int &iSenseType); // vtable +0xC8
-    virtual void SetSquadAllegianceBPHashID(const unsigned int uSquadAllegianceBPHashID); // vtable +0xCC
+    // match: 0x016311F0
+    virtual void SetSquadAllegianceBPHashID(const unsigned int uSquadAllegianceBPHashID) { m_uSquadAllegianceBPHashID = uSquadAllegianceBPHashID; } // vtable +0xCC
     virtual void UpdateSquadRoles(); // vtable +0xD0
     virtual void UpdateTransientData(); // vtable +0xD4
     virtual int GetMaxClosers() const; // vtable +0xD8
@@ -197,13 +246,16 @@ protected:
     void RemoveTargetFromCollection(Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadTarget *> > &xIterator);
     void RemoveMemberFromCollection(const unsigned int uGuid);
     void RemoveMemberFromCollection(Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadMember *> > &xIterator);
-    bool IsDefaultSquad() const;
-    void SetHasHadMembers(bool bVal);
-    bool GetHasHadMembers() const;
-    void SetShouldUpdateRoles(bool bVal);
+    bool IsDefaultSquad() const { return m_bIsDefaultSquad; }
+    // match: 0x01632610
+    void SetHasHadMembers(bool bVal) { m_bHasHadMembers = bVal; }
+    bool GetHasHadMembers() const { return m_bHasHadMembers; }
+    void SetShouldUpdateRoles(bool bVal) { m_bShouldUpdateRoles = bVal; }
     bool CanThrowGrenade() const;
-    bool CanPoint() const;
-    void SetCanPoint(bool bCanPoint);
+    // match: 0x01636400
+    bool CanPoint() const { return m_bCanPoint; }
+    // match: 0x01636540
+    void SetCanPoint(bool bCanPoint) { m_bCanPoint = bCanPoint; }
     /* 0x0028 */ Asura_Collection_Vector<Sniper2_SquadMember *> m_xMembers;
     /* 0x0038 */ Asura_Collection_Vector<Sniper2_SquadTarget *> m_xTargets;
     /* 0x0048 */ bool m_bUseCoopParams;

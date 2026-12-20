@@ -12,6 +12,7 @@ the core helpers `cmdline.h`, `pathmap.h`, `pdbtab.h` and `pool.h`.
 match.exe src/<path>.cpp [--summary] [--keep] [--verbose]   compile and compare one unit
 match.exe src/<path>.cpp --diff <name|0xVA> [--diff ...]    ours against the target's, side by side (repeatable)
 match.exe src/<path>.cpp --diff-all                          the --diff view of every function that is not MATCH
+match.exe src/<path>.cpp --lines [--summary] [--verbose]     compare C13 line tables (.debug$S) against lines.tsv
 match.exe src/<path>.cpp --temp-offset                       measure the VC9 -ZI $T counter offset (mod 1024)
 match.exe src/<path>.cpp --includes                          original PDB headers + MD5s against our deps record
 match.exe src/<path>.cpp --cmd                               the command lines and the environment, no compile
@@ -60,9 +61,29 @@ Example (`src/Asura/PC/Debugging/Asura_PlatformLogfile.cpp` while only one funct
 Asura\PC\Debugging\Asura_PlatformLogfile.cpp  Asura_PlatformLogfile1.obj  mod 644
 MISSING  0x013F0A80    243  Asura_Logfile_Manager::Platform_OpenFile  ?Platform_OpenFile@Asura_Logfile_Manager@@AAEPAXPBDW4LOGFILE_TYPE@1@@Z
 ...
-MATCH    0x013F1640    229  __Asura_OutputToDebugger
-total: 19 functions: 1 MATCH, 18 MISSING; claimed 1
+MATCH    0x013F1640    229  __Asura_OutputToDebugger  lines: exact
+total: 19 functions: 1 MATCH, 18 MISSING; claimed 1; lines 1/1 exact
 ```
+
+## Line-table comparison (`--lines`)
+
+For every compared function, `match.exe` reads the compiled object's C13 `.debug$S` line records (`DEBUG_S_LINES`
+`0xF2`, resolved via `SECREL`/`SECTION` relocations or associative COMDAT section) as `(offset, line)` pairs and
+compares them against the procedure's entries in `lines.tsv`. Bytes and exit codes are unaffected: this is a
+structural and placement quality signal for matching and review.
+
+- **Normal output:** every byte-equal function (`MATCH`, `CRC`, `REFERENT`, `MATCH?`, including `INSTANCE` and
+  `SHARED` copies) with line entries carries `lines: exact` or the counts and first differences (`N extra (+0xOFF Lx)`,
+  `M missing (+0xOFF Lx)`, `K shifted (+0xOFF Lx vs Ly)`). Single-unit and `--all` totals include
+  `lines X/Y exact (S structural, P placement)` over own `MATCH` functions with line entries.
+- **`--lines` (`match.exe src/<path>.cpp --lines [--summary] [--verbose]`):** lists the aligned `(offset, line)`
+  entries side by side for each compared function of the unit (` ` exact, `*` same offset on a different line, `+`
+  only in ours, `-` only in target). `--summary` prints only functions whose line tables are not exact; exact
+  `SHARED` functions print their one-line header unless `--verbose` is given.
+- **Reading the differences:** an **extra or missing entry** at the same byte offset set is a **structural tell**:
+  under VC9 `-Od`, nested `if`s emit different line entries than `&&`, and `else { if (...) }` emits a line entry
+  on the jump over the `else` (the closing brace) that `else if (...)` does not. A **same-offset, different-line**
+  entry (`shifted`) is line placement.
 
 ## Globals and the .rtc sections
 
@@ -379,10 +400,14 @@ at) is shown as rows of bytes. Then every relocation that is not right, with its
 contribution CRC mismatch), `--diff` also prints CRC diagnostics: stored addends on a `data_crc` mismatch, and on a
 `reloc_crc` mismatch the relocations whose offset, type or symbol name differs between ours and the target (as
 reconstructed from the image's base relocations, branches and publics — including `oldnames.lib` aliases at the
-same IAT slot — plus function-local static scope ordinals and `$S<n>` guard numbers). For non-public function-local
-statics (`ucIgnore`, `$S<n>`, etc.), `--diff` decodes the scope ordinals, solves the target's scope ordinals and
-`$S<n>` guard numbers against `reloc_crc`, and cross-references `locals.tsv` (`S_BLOCK32`) and `lines.tsv` to report
-each differing static's ordinal, enclosing block range, depth, source line and scope delta. When a `__LINE__Var`
+same IAT slot — plus function-local static scope ordinals, `$S<n>` guard numbers and `$LN` internal labels). For
+non-public function-local statics (`ucIgnore`, `$S<n>`, etc.) and `$LN` labels, `--diff` runs a bounded solver over
+cl's `reloc_crc` model (`crcsolve.c`): searching `$LN` uniform base shifts and single split-point shifts, single-
+and multi-static scope shifts (with `$S<n>` guard substitution), and joint local-static + `$LN` assignments. On a
+hit it prints each differing relocation's target symbol, cross-references `locals.tsv` (`S_BLOCK32`) and `lines.tsv`
+for each static's ordinal, block range, depth, source line and VC9 scope-delta hint (e.g. `+2: 2 more scopes (e.g.
+unbraced if, braced else { }, or braced loop/switch)`), and prints the `$LN` base or split-point shift; otherwise
+it prints `no solution in the window` and lists the non-public relocations. When a `__LINE__Var`
 relocation or an `add reg, imm` line offset after a `__LINE__Var` load differs, `--diff` prints
 `ours line L1, the target's line L2 (delta D)`.
 

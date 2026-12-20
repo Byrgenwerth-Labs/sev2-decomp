@@ -67,8 +67,10 @@ public:
     // match: 0x00E02580
     unsigned int GetObjectiveNumber() const { return m_uObjectiveNumber; }
     const wchar_t *GetObjectiveText() const;
-    unsigned int GetTextHash() const;
-    unsigned int GetTextPage() const;
+    // match: 0x0166A760
+    unsigned int GetTextHash() const { return m_uTextHash; }
+    // match: 0x0166A7A0
+    unsigned int GetTextPage() const { return m_uTextPage; }
     unsigned int GetMarker(unsigned int uIndex) const;
     unsigned int GetCurrentVolumeMarker() const;
     // match: 0x00E026B0
@@ -90,7 +92,8 @@ public:
     virtual void SetValue(unsigned int uValue); // vtable +0x50
     void SetMarker(unsigned int uIndex, unsigned int uMarker);
     virtual void OnCreate(); // vtable +0x54
-    static const Asura_List<Asura_ClientEntity_Objective> *GetSortedList();
+    // match: 0x0166A7E0
+    static const Asura_List<Asura_ClientEntity_Objective> *GetSortedList() { return &s_xSortedList; }
     static Asura_ClientEntity_Objective *FindEntity(unsigned int uGUID);
     typedef void __cdecl ObjectiveChangedCallback(const Asura_ClientEntity_Objective *, bool, unsigned int, unsigned int, unsigned int, unsigned int);
     static void SetObjectiveChangedCallback(void (__cdecl *pfnChangeCallbackFunction)(const Asura_ClientEntity_Objective *, bool, unsigned int, unsigned int, unsigned int, unsigned int));

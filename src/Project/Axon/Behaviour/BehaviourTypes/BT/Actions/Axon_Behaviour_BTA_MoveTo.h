@@ -34,5 +34,5 @@ private:
     /* 0x0040 */ Asura_Vector_3 m_xDestinationPos;
     /* 0x004C */ float m_fDestinationOffsetMin;
     /* 0x0050 */ float m_fDestinationOffsetMax;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 6;
 };
