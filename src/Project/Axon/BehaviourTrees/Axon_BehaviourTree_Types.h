@@ -26,6 +26,14 @@ public:
     Axon_MetaValue(const Asura_Any_Type &xDefaultValue, Axon_MetaValue::MetaType eInitialType);
     Axon_MetaValue(const Axon_MetaValue &xRHS);
     Axon_MetaValue &operator=(const Axon_MetaValue &xRHS);
+    // match: 0x00B6B130
+    template <typename T>
+    Axon_MetaValue &operator=(const T &xRHS)
+    {
+        m_xMetaValue = xRHS;
+        m_iMetaType = METATYPE_CONSTANT;
+        return *this;
+    }
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     bool ResolveToValue(const Axon_Behaviour &xOwnerBehaviour, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
