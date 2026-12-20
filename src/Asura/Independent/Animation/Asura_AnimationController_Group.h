@@ -23,7 +23,8 @@ public:
     bool DestroyChildController(Asura_AnimationController *pxController);
     bool DestroyChildControllers(bool (__cdecl *pfnShouldDeleteCallback)(const Asura_AnimationController *));
     bool DestroyAllChildControllers();
-    Asura_AnimationController *GetFirstChildController() const;
+    // match: 0x014DEC50
+    Asura_AnimationController *GetFirstChildController() const { return m_pxFirstChildController; }
     void CloneTweenStore(const Asura_AnimationController_Group &xGroup);
     virtual void Deactivate();
     virtual int GetFlagsForLastFrame() const;

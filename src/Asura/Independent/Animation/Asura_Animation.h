@@ -104,7 +104,8 @@ public:
     unsigned int GetRootParentEntityGUID() const;
     const Asura_AnimationController_Group &GetRootControllerGroup() const;
     Asura_AnimationController_Group &GetRootControllerGroup();
-    const Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int uHash) const;
+    // match: 0x014DEC90
+    const Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int uHash) const { return const_cast<Asura_Animation_ControllerData &>(m_xControllerData).GetControllerGroupFromHash(uHash); }
     Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int uHash);
     const Asura_AnimationController_Animation *GetControllerAnimationFromHash(const unsigned int uHash) const;
     Asura_AnimationController_Animation *GetControllerAnimationFromHash(const unsigned int uHash);
