@@ -12,6 +12,13 @@
 #include "Core/Memory/Asura_Mem.h"
 #include "Decals/Asura_Decal_Manager.h"
 #include "SpecialFX/Pfx/Asura_PFX_Enums.h"
+#include "Debugging/Asura_Logfile.h"
+
+
+
+
+
+
 // data: 0x019A0BC0
 const int iASURA_CFX_MAX_NUM_TYPES = 7;
 
@@ -31,16 +38,9 @@ const int iASURA_CFX_MAX_NUM_TYPES = 7;
 
 
 
-
-
-
-
-
-
-
 // data: 0x01BEC1E8
 Asura_CollisionFX_System *Asura_CollisionFX_System::s_pxCFXSystem = NULL;
-
+// The two initializers embed lines 45 and 46. The second data annotation occupies line 46.
 // data: 0x01BEC204
 Asura_ResizingMempool Asura_CollisionFX_System::s_xListNodeMempool(16, Asura_CollisionFX_List::GetMemoryElementSize(), __FILE__, __LINE__);
 // data: 0x01BEC238
@@ -782,6 +782,47 @@ void Asura_CollisionFX_System::RemoveAllCollisions(unsigned int uGuid, bool bImm
 
 
 
+// match: 0x011D6230
+// stop: incomplete: needs Collections/Deprecated/Asura_HashTable.h for Asura_HashTable_ConstIt to dump each entry
+void Asura_CollisionFX_System::DebugDumpTable()
+{
+    ASURA_OUTPUT_TO_DEBUGGER("Collision FX Table:  Number of entries: %u   (time = %.2f)\n", s_xCollisionList.GetNumEntries(), Asura_Timers::GetLocalScaledTime());
+
+    if (s_xCollisionList.GetNumEntries() > 0) {
+
+        ASURA_OUTPUT_TO_DEBUGGER("Num    Guid 1   Guid 2   Type      Start       Last      Slide    Destroy\n");
+    }
+
+
+
+
+
+
+
+
+
+
+
+    ASURA_OUTPUT_TO_DEBUGGER("\n");
+}
+
+
+
+// match: 0x011D63F0
+// stop: incomplete: needs Collections/Deprecated/Asura_HashTable.h for Asura_HashTable_ConstIt to render each entry
+void Asura_CollisionFX_System::RenderDebugInfo()
+{
+
+    static const unsigned int s_uCatHash = Asura_GetHashID("CollisionFX");
+    Asura_Primitive_Render::SetRenderParams(0.0f, s_uCatHash, true);
+
+    Asura_Primitive_Render::DrawConsoleText("Collision FX Table:  Number of entries: %u   (time = %.2f)", s_xCollisionList.GetNumEntries(), Asura_Timers::GetLocalScaledTime());
+
+    if (s_xCollisionList.GetNumEntries() > 0) {
+
+        Asura_Primitive_Render::DrawConsoleText("");
+        Asura_Primitive_Render::DrawConsoleText("Num    Guid 1   Guid 2  Type      Start       Last      Slide    Destroy Started        SE       PFX");
+    }
 
 
 
@@ -802,48 +843,7 @@ void Asura_CollisionFX_System::RemoveAllCollisions(unsigned int uGuid, bool bImm
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
