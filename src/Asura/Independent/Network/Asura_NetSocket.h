@@ -51,7 +51,11 @@ protected:
     bool Platform_SetToNonBlocking();
     void Platform_Update();
     void RejectConnection(Asura_NetAddress xAddress, unsigned short &usPort, int iRejectReason);
-    static bool HandleMessage_Callback(void *pInstance, const char *pcMessage, int iLength, Asura_NetAddress xAddress, unsigned short usPort);
+    // match: 0x01068BE0
+    static bool HandleMessage_Callback(void *pInstance, const char *pcMessage, int iLength, Asura_NetAddress xAddress, unsigned short usPort)
+    {
+        return static_cast<Asura_NetSocket *>(pInstance)->HandleMessage(pcMessage, iLength, xAddress, usPort);
+    }
     /* 0x0008 */ unsigned int m_xSocket;
     /* 0x0010 */ Asura_NetAddress m_xAddress;
     /* 0x0020 */ unsigned short m_usPort;
