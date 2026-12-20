@@ -334,3 +334,17 @@ private:
     static Asura_TemplateHashTree<Var *> s_xVarTree;
     static unsigned int s_uVersionCount;
 };
+
+// match: 0x00F7A1A0
+// Asura_CommandConsole_VarRepository::Var::GetName
+inline const wchar_t *Asura_CommandConsole_VarRepository::Var::GetName() const
+{
+    return m_wszName;
+}
+
+// match: 0x00F7B3A0
+// Asura_CommandConsole_VarRepository::GetVersionCount
+inline unsigned int Asura_CommandConsole_VarRepository::GetVersionCount()
+{
+    return s_uVersionCount;
+}

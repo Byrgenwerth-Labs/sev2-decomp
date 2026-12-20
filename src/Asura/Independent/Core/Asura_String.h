@@ -435,7 +435,6 @@ public:
     }
 
     void operator+=(const Asura_Vector_3 &);
-    void operator+=(const float);
     void operator+=(const unsigned int);
     void operator+=(const int);
     void operator+=(const unsigned __int64);
@@ -467,14 +466,13 @@ public:
 
 
 
-
-
-
-
-
-
-
-
+    // match: 0x00F7D5A0
+    void operator+=(const float fValue)
+    {
+        Asura_String xNumberString;
+        Asura_StringUtil::ToString(fValue, xNumberString);
+        Append(xNumberString.Buffer, xNumberString.LengthInCharacters);
+    }
 
 
 
@@ -489,8 +487,8 @@ public:
     bool LessThanIgnoringExtension(const char *) const;
     bool GreaterThanIgnoringExtension(const Asura_String &) const;
     bool GreaterThanIgnoringExtension(const char *) const;
-    int Compare(const char *, bool) const;
-    int Compare(const Asura_String &, bool) const;
+    int Compare(const char *, bool = true) const;
+    int Compare(const Asura_String &, bool = true) const;
     bool operator<(const Asura_String &) const;
     bool operator<(const char *) const;
     bool operator>(const Asura_String &) const;
