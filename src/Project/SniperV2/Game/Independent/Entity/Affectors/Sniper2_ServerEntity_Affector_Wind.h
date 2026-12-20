@@ -29,7 +29,7 @@ protected:
     virtual void MakeClientUpdateMessage();
 private:
     static Asura_Hashed_List<Sniper2_ServerEntity_Affector_Wind> s_xList;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 2;
     /* 0x0028 */ float m_fCurrentWindSpeed;
     /* 0x002C */ float m_fLastGustAttempt;
     /* 0x0030 */ float m_fWindSpeedToMoveTo;
