@@ -1,8 +1,15 @@
 #pragma once
 
-class Asura_Environment_StartPosition;
 class Asura_Matrix_3x3;
 class Asura_Vector_3;
+
+// pdbx: 0x14109, 52 bytes
+class Asura_Environment_StartPosition {
+public:
+    /* 0x0000 */ Asura_Vector_3 Position;
+    /* 0x000C */ Asura_Matrix_3x3 Orientation;
+    /* 0x0030 */ int TeamNumber;
+};
 
 // pdbx: 0x140E3, 12 bytes
 class Asura_Environment_Module {
@@ -17,8 +24,23 @@ public:
 // pdbx: 0x140FE, 40 bytes
 class Asura_Environment {
 public:
-    Asura_Environment();
-    ~Asura_Environment();
+    // match: 0x010318E0
+    Asura_Environment()
+    {
+        Valid = false;
+        m_iNumberOfModules = 0;
+        Modules = NULL;
+        NumberOfStartPositions = 0;
+        StartPositions = NULL;
+        m_uReqdRegionsThisFrame = 0;
+        m_uVisRegionsThisFrame = 0;
+    }
+    // match: 0x01031250
+    ~Asura_Environment()
+    {
+        delete[] Modules;
+        delete[] StartPositions;
+    }
     const Asura_Vector_3 &GetStartPosition(int iIndex) const;
     const Asura_Matrix_3x3 &GetStartOrientation(int iIndex) const;
     int GetNumberOfStartPositions() const;
@@ -29,7 +51,12 @@ public:
     unsigned int GetModuleRegion(int) const;
     unsigned int GetRequiredRegions(int) const;
     void SetRequiredRegions(int, unsigned int);
-    void ResetReqdAndVisRgnsForThisFrame();
+    // match: 0x01030C90
+    void ResetReqdAndVisRgnsForThisFrame()
+    {
+        m_uReqdRegionsThisFrame = 0;
+        m_uVisRegionsThisFrame = 0;
+    }
     void AddReqdRgnsForThisFrame(int);
     void AddVisRgnsForThisFrame(int);
     unsigned int GetReqdRgnsForThisFrame() const;

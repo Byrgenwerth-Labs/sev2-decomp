@@ -1,8 +1,9 @@
 #pragma once
 
+#include "Collections/Deprecated/Asura_HashTree.h"
+
 class Asura_Environment;
 class Asura_String;
-template <typename T> class Asura_TemplateHashTree;
 
 // pdbx: 0x1411C, 1 bytes
 class Asura_Environment_System {
@@ -23,7 +24,11 @@ public:
     static Asura_Environment *GetEnvironment() { return &GetCurrentEnvironment(); }
     static Asura_Environment *GetEnvironment(const Asura_String &);
     static Asura_Environment *GetEnvironment(const char *);
-    static Asura_Environment *GetEnvironment(const unsigned int);
+    // match: 0x01030AC0
+    static Asura_Environment *GetEnvironment(const unsigned int uHash)
+    {
+        return s_xEnvironmentTree.GetDataByHash(uHash, true);
+    }
     static unsigned int GetNumEnvironments();
 private:
     static Asura_Environment *s_pxCurrentEnvironment;
