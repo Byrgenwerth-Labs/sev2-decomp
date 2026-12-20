@@ -1,9 +1,19 @@
 #pragma once
 
-class CSteamID;
+#include "steam/SteamClientpublic.h"
 struct LeaderboardEntry_t;
-struct UserStatsReceived_t;
-struct UserStatsStored_t;
+struct UserStatsReceived_t {
+    enum { k_iCallback = 1101 };
+    unsigned __int64 m_nGameID;
+    EResult m_eResult;
+    CSteamID m_steamIDUser;
+};
+
+struct UserStatsStored_t {
+    enum { k_iCallback = 1102 };
+    unsigned __int64 m_nGameID;
+    EResult m_eResult;
+};
 
 enum ELeaderboardSortMethod {
     k_ELeaderboardSortMethodNone = 0,

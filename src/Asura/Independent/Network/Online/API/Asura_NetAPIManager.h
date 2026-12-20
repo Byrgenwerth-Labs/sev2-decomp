@@ -1,34 +1,80 @@
 #pragma once
 
-// pdbx: 0x147D8, 1 bytes
+#include "Core/Asura_ClassFactory.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Asura_NetAPIManager {
 public:
-    class InstanceHelper {
-    };
-    static bool Initialise(int &iType);
+    static bool Initialise(int &);
     static void Shutdown();
     static void Update();
     static unsigned int GetAPI(int &iType);
     static unsigned int GetActiveAPI();
-    static const char *GetAPIName(unsigned int uAPI);
-    static const char *GetAPIName(int iNetlinkType);
+    static const char *GetAPIName(unsigned int);
+    static const char *GetAPIName(int);
+
+    class InstanceHelper {
+    public:
+        template <class T>
+        static void Set(T *&pxInstance, T *pxAPI)
+        {
+            ASURA_ASSERT(!pxInstance, "Instance already assigned");
+            pxInstance = pxAPI;
+        }
+
+        template <class T>
+        static void Clear(T *&pxInstance)
+        {
+            ASURA_ASSERT(pxInstance, "No instance to clear");
+            pxInstance = NULL;
+        }
+    };
+
     static void AddConsoleCmdsAndVars();
-    static bool ConsoleCmd_CurrentAPI(bool bHelp);
+    static bool ConsoleCmd_CurrentAPI(bool);
+
 private:
-    static unsigned int ChooseAPI(int &iRequestedNetLinkType);
-    static unsigned int Platform_ChooseAPI(int &iRequestedNetLink);
+    static unsigned int ChooseAPI(int &);
+    static unsigned int Platform_ChooseAPI(int &);
     static bool s_bInitialised;
     static bool s_bCreatedFullClasses;
     static unsigned int s_uActiveAPI;
-};
-
-// pdbx: class template (9 instances in PDB)
-template <typename T>
-class Asura_NetAPIManager_Instance {
-public:
-    static bool CreateAPI(unsigned int);
-    static bool ReleaseAPI();
-    static T *GetAPI();
-private:
-    static T *s_pxAPI;
 };

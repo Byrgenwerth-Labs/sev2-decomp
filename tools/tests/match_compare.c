@@ -1323,6 +1323,210 @@ static int test_crc_diagnostics_and_disasm_strings(const char *base_dir) {
         }                                                                                                         \
     } while (0)
 
+/* ---- temporary-layout DIFF detection and $T mod-1024 offset solver --------------------------------------------- */
+
+static int test_temp_layout_and_offset(const char *base_dir) {
+    char *dir = path_join(base_dir, "temp_layout");
+    REQUIRE(fs_mkdirs(dir));
+
+    /* 61-byte VC9 -RTC1 -ZI function:
+     *   +00 push ebp; mov ebp, esp; sub esp, 0x140; lea edi, [ebp-0x140]; mov ecx, 0x50; mov eax, 0xCCCCCCCC; rep stosd
+     *   +1B lea ecx, [ebp-0x100]; mov [ebp-0x120], eax; mov eax, [ebp-0x100]; mov edx, [ebp-0x120]
+     *   +33 add esp, 0x140; mov esp, ebp; pop ebp; ret */
+    static const u8 BASE_CODE[61] = {
+        0x55, 0x8B, 0xEC,
+        0x81, 0xEC, 0x40, 0x01, 0x00, 0x00,
+        0x8D, 0xBD, 0xC0, 0xFE, 0xFF, 0xFF,
+        0xB9, 0x50, 0x00, 0x00, 0x00,
+        0xB8, 0xCC, 0xCC, 0xCC, 0xCC,
+        0xF3, 0xAB,
+        0x8D, 0x8D, 0x00, 0xFF, 0xFF, 0xFF,
+        0x89, 0x85, 0xE0, 0xFE, 0xFF, 0xFF,
+        0x8B, 0x85, 0x00, 0xFF, 0xFF, 0xFF,
+        0x8B, 0x95, 0xE0, 0xFE, 0xFF, 0xFF,
+        0x81, 0xC4, 0x40, 0x01, 0x00, 0x00,
+        0x8B, 0xE5, 0x5D, 0xC3,
+    };
+    u8 ours[61];
+    memcpy(ours, BASE_CODE, sizeof ours);
+
+    static u8 img[IMG_SIZE];
+    build_image(img);
+    u8 *t = img + 0x200;
+    memcpy(t, BASE_CODE, sizeof BASE_CODE);
+
+    /* Case 1: swap [ebp-0x100] <-> [ebp-0x120] in target (same frame size) */
+    put32(t + 29, (u32)(i32)-0x120);
+    put32(t + 35, (u32)(i32)-0x100);
+    put32(t + 41, (u32)(i32)-0x120);
+    put32(t + 47, (u32)(i32)-0x100);
+
+    REQUIRE(write_table(dir, "modules.tsv", "# mod\tobject\tsource\tcwd\tcmd\n0\tt.obj\tC:/t.cpp\tC:/\t-Od -ZI\n"));
+    REQUIRE(write_table(dir, "functions.tsv",
+                        "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\n"
+                        "0x00401000\t61\t61\tgproc\tTWrap\t?TWrap@@YAXXZ\t0\tt.obj\n"));
+    REQUIRE(write_table(dir, "publics.tsv", "# va\tname\n0x00401000\t?TWrap@@YAXXZ\n"));
+    REQUIRE(write_table(dir, "globals.tsv", "# va\tkind\tname\tmod\n"));
+    REQUIRE(write_table(dir, "contribs.tsv", "# va\tsize\tmod\tdata_crc_hex\treloc_crc_hex\n"));
+    REQUIRE(write_table(dir, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+    REQUIRE(write_table(dir, "types.tsv", "# ti_hex\tkind\tname\tsize\n0x1000\tstructure\tBigLocal\t16\n"));
+    REQUIRE(write_table(dir, "locals.tsv",
+                        "# func_va\tkind\toffset\tregister\ttype_hex\ttype_name\tname\tdepth\tlength\tdecl\tva\n"
+                        "0x00401000\tbprel\t-16\t\t0x0074\tint\txNamed\t0\t\tint xNamed\t\n"));
+
+    CoffSection sec;
+    memset(&sec, 0, sizeof sec);
+    sec.name = ".text";
+    sec.characteristics = 0x60501020;
+    sec.data = ours;
+    sec.raw_size = sizeof ours;
+    CoffSymbol syms[2];
+    memset(syms, 0, sizeof syms);
+    syms[0].name = ".text";
+    syms[0].section = 1;
+    syms[0].storage_class = COFF_CLASS_STATIC;
+    syms[0].aux_kind = COFF_AUX_SECTION;
+    syms[1].name = "?TWrap@@YAXXZ";
+    syms[1].section = 1;
+    syms[1].type = 0x20;
+    syms[1].storage_class = COFF_CLASS_EXTERNAL;
+    Coff obj;
+    memset(&obj, 0, sizeof obj);
+    obj.sections = &sec;
+    obj.nsections = 1;
+    obj.symbols = syms;
+    obj.nsymbols = 2;
+
+    Ctx c;
+    memset(&c, 0, sizeof c);
+    REQUIRE(pe_parse(&c.pe, img, sizeof img, "temp_layout.exe"));
+    c.have_pe = true;
+    REQUIRE(pdbtab_load(&c.tabs, dir, PDBTAB_ALL));
+    c.have_tabs = true;
+    c.dis = dis_open();
+
+    /* Case 1: pure 2-slot temporary swap -> DIFF with temp_layout=true */
+    UnitResult r;
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    REQUIRE(r.nfuncs == 1);
+    CHECK(r.funcs[0].status == ST_DIFF);
+    CHECK(r.funcs[0].temp_layout);
+    CHECK_U64(r.funcs[0].temp_slots, 2);
+    CHECK_U64((u64)(i64)r.funcs[0].temp_frame_delta, 0);
+    CHECK(r.funcs[0].detail && strstr(r.funcs[0].detail, "temp layout: $T wrap (2 slots)"));
+    unit_result_free(&r);
+
+    /* Case 2: +0x10 alignment frame shift alongside the 2-slot temporary swap */
+    put32(t + 5, 0x150);
+    put32(t + 11, (u32)(i32)-0x150);
+    put32(t + 16, 0x54);
+    put32(t + 53, 0x150);
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    REQUIRE(r.nfuncs == 1);
+    CHECK(r.funcs[0].status == ST_DIFF);
+    CHECK(r.funcs[0].temp_layout);
+    CHECK_U64(r.funcs[0].temp_slots, 2);
+    CHECK(r.funcs[0].temp_frame_delta == 0x10);
+    CHECK(r.funcs[0].detail && strstr(r.funcs[0].detail, "frame +0x10"));
+    unit_result_free(&r);
+
+    /* Case 3: frame shift > 0x10 (+0x20) -> NOT temp_layout */
+    put32(t + 5, 0x160);
+    put32(t + 11, (u32)(i32)-0x160);
+    put32(t + 16, 0x58);
+    put32(t + 53, 0x160);
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    REQUIRE(r.nfuncs == 1);
+    CHECK(r.funcs[0].status == ST_DIFF);
+    CHECK(!r.funcs[0].temp_layout);
+    unit_result_free(&r);
+
+    /* Restore frame size to 0x140 */
+    put32(t + 5, 0x140);
+    put32(t + 11, (u32)(i32)-0x140);
+    put32(t + 16, 0x50);
+    put32(t + 53, 0x140);
+
+    /* Case 4: inconsistent (non-bijective) mapping -> NOT temp_layout */
+    put32(t + 41, (u32)(i32)-0x130); /* [ebp-0x100] mapped to -0x120 at +29 and -0x130 at +41 */
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    REQUIRE(r.nfuncs == 1);
+    CHECK(r.funcs[0].status == ST_DIFF);
+    CHECK(!r.funcs[0].temp_layout);
+    unit_result_free(&r);
+    put32(t + 41, (u32)(i32)-0x120);
+
+    /* Case 5: real instruction change (mov edx -> mov ebx at +45) -> NOT temp_layout */
+    t[46] = 0x9D; /* mov ebx, [ebp-0x100] */
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    REQUIRE(r.nfuncs == 1);
+    CHECK(r.funcs[0].status == ST_DIFF);
+    CHECK(!r.funcs[0].temp_layout);
+    unit_result_free(&r);
+    t[46] = 0x95;
+
+    /* Case 6: moved slot overlaps a PDB named local -> NOT temp_layout */
+    REQUIRE(write_table(dir, "locals.tsv",
+                        "# func_va\tkind\toffset\tregister\ttype_hex\ttype_name\tname\tdepth\tlength\tdecl\tva\n"
+                        "0x00401000\tbprel\t-260\t\t0x1000\tBigLocal\txLocal\t0\t\tBigLocal xLocal\t\n"));
+    /* Reset lazy cache so updated locals.tsv is loaded */
+    free(c.frame_locals);
+    c.frame_locals = NULL;
+    c.nframe_locals = 0;
+    umap_free(&c.frame_locals_first);
+    c.frame_locals_loaded = false;
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    REQUIRE(r.nfuncs == 1);
+    CHECK(r.funcs[0].status == ST_DIFF);
+    CHECK(!r.funcs[0].temp_layout); /* -0x100 = -256 lies inside [-260, -244) */
+    unit_result_free(&r);
+
+    /* Analytical mod-1024 solver tests */
+    {
+        /* FloatConstructorsTest: IDs 68822,68828 (mod 214,220) placed above 69501..69506 (mod 893..898) -> +131..+803 */
+        static const u32 ids[8] = {68822, 68828, 69501, 69502, 69503, 69504, 69505, 69506};
+        static const i32 toffs[8] = {-256, -224, -432, -384, -364, -344, -296, -276};
+        u64 mask[16];
+        temp_offset_solve_deltas(ids, toffs, 8, mask);
+        for (u32 d = 0; d < 1024; d++) {
+            bool got = (mask[d >> 6] & (1ull << (d & 63))) != 0;
+            bool want = d >= 131 && d <= 803;
+            CHECK(got == want);
+        }
+    }
+    {
+        /* Mod-1024 collision (e2_coll2): 3498 (-224), 4522 (-256), 3497 (-288), 4521 (-320) -> valid when
+         * bucket(426 + d) > bucket(425 + d), i.e., every d except d == 598 (where 426+598=1024=0 < 1023). */
+        static const u32 ids[4] = {3498, 4522, 3497, 4521};
+        static const i32 toffs[4] = {-224, -256, -288, -320};
+        u64 mask[16];
+        temp_offset_solve_deltas(ids, toffs, 4, mask);
+        for (u32 d = 0; d < 1024; d++) {
+            bool got = (mask[d >> 6] & (1ull << (d & 63))) != 0;
+            bool want = d != 598;
+            CHECK(got == want);
+        }
+    }
+    {
+        /* Non-cyclic impossible permutation (middle element swapped out of order) -> 0 valid deltas */
+        static const u32 ids[4] = {10, 20, 30, 40};
+        static const i32 toffs[4] = {-100, -300, -200, -400};
+        u64 mask[16];
+        temp_offset_solve_deltas(ids, toffs, 4, mask);
+        u64 any = 0;
+        for (int i = 0; i < 16; i++) any |= mask[i];
+        CHECK_U64(any, 0);
+    }
+
+    free(c.frame_locals);
+    umap_free(&c.frame_locals_first);
+    dis_close(c.dis);
+    pdbtab_free(&c.tabs);
+    pe_free(&c.pe);
+    free(dir);
+    return 0;
+}
+
 static int run_tests(int argc, char **argv) {
     (void)argc;
     (void)argv;

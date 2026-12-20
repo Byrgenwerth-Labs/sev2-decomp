@@ -50,8 +50,8 @@ class TrigSquareRootTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_T
 // vtable: 0x019B0F90
 class TrigInvSquareRootTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public: TrigInvSquareRootTest(); protected: virtual void PerformTest(); };
 
+
 // match: 0x01347930
-// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 void TrigDegToRadTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(Pi, 3.14159274f, fSMALLEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(0.0f, Asura_Maths::DegToRad(0.0f), 0.0f);
@@ -210,7 +210,7 @@ void TrigSinCosTest::PerformTest() {
 }
 
 // match: 0x0134D390
-// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void TrigSinCos2Test::PerformTest() {
     float fSin0, fCos0;
     float fSin1, fCos1;

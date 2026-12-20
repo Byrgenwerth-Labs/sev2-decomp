@@ -1,25 +1,45 @@
 #pragma once
 
-// pdbx: class template (25 instances in PDB)
-namespace Asura_CollectionHelper_Serialisation { namespace Implementation {
-template <typename T1, typename T2, typename T3>
+class Asura_Chunk_Stream;
+
+namespace Asura_CollectionHelper_Serialisation {
+namespace Implementation {
+
+template <class DataType, class SerialisationDataType>
+struct SerialisationPolicy {
+public:
+    SerialisationPolicy(Asura_Chunk_Stream &);
+private:
+    Asura_Chunk_Stream &m_xStream;
+    SerialisationPolicy &operator=(const SerialisationPolicy &);
+};
+
+template <class CollectionType, class SerialisationDataType, class PolicyType>
 struct ReadFromChunkStream {
-    bool operator()(T1 &, T3 &);
+    bool operator()(CollectionType &, PolicyType &);
 };
-} }
 
-// pdbx: class template (23 instances in PDB)
-namespace Asura_CollectionHelper_Serialisation { namespace Implementation {
-template <typename T1, typename T2, typename T3>
+template <class CollectionType, class SerialisationDataType, class PolicyType>
 struct WriteToChunkStream {
-    bool operator()(const T1 &, T3 &);
+    bool operator()(const CollectionType &, PolicyType &);
 };
-} }
 
-// pdbx: class templates owned here that were not generalised:
-//   Asura_CollectionHelper_Serialisation::Implementation::BeginWritingCollection (23 instances: base or data member count differs across instances (partial specialization))
-//   Asura_CollectionHelper_Serialisation::Implementation::InsertReadDataIntoCollection (25 instances: base or data member count differs across instances (partial specialization))
-//   Asura_CollectionHelper_Serialisation::Implementation::EndReadingCollection (25 instances: base or data member count differs across instances (partial specialization))
-//   Asura_CollectionHelper_Serialisation::Implementation::BeginReadingCollection (25 instances: base or data member count differs across instances (partial specialization))
-//   Asura_CollectionHelper_Serialisation::Implementation::EndWritingCollection (23 instances: base or data member count differs across instances (partial specialization))
-//   Asura_CollectionHelper_Serialisation::Implementation::SerialisationPolicy (17 instances: base or data member count differs across instances (partial specialization))
+} // namespace Implementation
+
+template <class CollectionType>
+static inline bool ReadFromChunkStream(CollectionType &xCollection, Asura_Chunk_Stream &xStream)
+{
+    typedef Implementation::SerialisationPolicy<typename CollectionType::DataType, typename CollectionType::SerialisationDataType> SerialisationPolicy;
+    SerialisationPolicy xSerialisationPolicy(xStream);
+    return Implementation::ReadFromChunkStream<CollectionType, typename CollectionType::SerialisationDataType, SerialisationPolicy>()(xCollection, xSerialisationPolicy);
+}
+
+template <class CollectionType>
+static inline bool WriteToChunkStream(const CollectionType &xCollection, Asura_Chunk_Stream &xStream)
+{
+    typedef Implementation::SerialisationPolicy<typename CollectionType::DataType, typename CollectionType::SerialisationDataType> SerialisationPolicy;
+    SerialisationPolicy xSerialisationPolicy(xStream);
+    return Implementation::WriteToChunkStream<CollectionType, typename CollectionType::SerialisationDataType, SerialisationPolicy>()(xCollection, xSerialisationPolicy);
+}
+
+} // namespace Asura_CollectionHelper_Serialisation

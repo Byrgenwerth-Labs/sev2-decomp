@@ -1,0 +1,29 @@
+#pragma once
+
+#include "Animation/IK/Asura_Animation_IK_Chain.h"
+
+class Asura_Animation_IK_Chain_MarkerPoint : public Asura_Animation_IK_Chain {
+public:
+    Asura_Animation_IK_Chain_MarkerPoint(const int *piBoneArray, const int *piTwistBoneArray, const unsigned int uMarkerPointHash, Asura_Animation *pxAnim, bool bUseOri = false);
+    Asura_Animation_IK_Chain_MarkerPoint(const unsigned int uNumLinks, const unsigned int uMarkerPointHash, Asura_Animation *pxAnim, bool bUseOri = false);
+    virtual ~Asura_Animation_IK_Chain_MarkerPoint();
+
+    void SetMarkerPointHash(const unsigned int uHash);
+    void SetAnim(Asura_Animation *pxAnim);
+    void SetUseOri(bool bUseOri);
+    void SetMatrixOffset(const Asura_Matrix_3x3 &mOffset);
+    void SetAttachmentID(int iAttachmentID);
+    static void AddConsoleVars();
+
+protected:
+    virtual bool CalculateTarget();
+
+    unsigned int m_uMarkerPointHash;
+    Asura_Animation *m_pxAnim;
+    bool m_bUseOri;
+    int m_iAttachmentID;
+    bool m_bAddOriOffset;
+    Asura_Matrix_3x3 m_xOriOffset;
+
+    typedef Asura_Animation_IK_Chain PARENT;
+};

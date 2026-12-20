@@ -16,18 +16,24 @@ public:
     Asura_Huffman_Package m_xHuffmanPackage;
 };
 
+class Asura_Huffman_Encoder {
+public:
+    static bool AllocateAndCompressForASR(const void *pvSrc, unsigned int uNumBytes, Asura_Huffman_CompressedFileHdr **ppxHdr, unsigned int *puTotalSize, bool bSwapEndianness);
+    static unsigned int GetReqdBfrSize(unsigned int);
+    static bool CompressToBfr(const void *pvSrc, unsigned int uNumBytes, unsigned int *puTotalPackageSize, Asura_Chunk_Memory_Stream &xStream);
+};
+
 class Asura_Huffman_Decoder {
 public:
-    static unsigned int AllocateAndDecompressAllFromASR(const Asura_Huffman_CompressedFileHdr *, void **);
-    static unsigned int DecompressAll(const Asura_Huffman_Package *, void *);
+    static unsigned int AllocateAndDecompressAllFromASR(const Asura_Huffman_CompressedFileHdr *pxCompFileHdr, void **ppvBfr);
+    static unsigned int DecompressAll(const Asura_Huffman_Package *pxPackage, void *pvDest);
     Asura_Huffman_Decoder();
     ~Asura_Huffman_Decoder();
-    void Begin(int);
-    void Begin(const Asura_Huffman_Package *);
+    void Begin(int iFileHandle);
+    void Begin(const Asura_Huffman_Package *pxPackage);
     // match: 0x00C67D50
-    // Asura_Huffman_Decoder::GetDecompressedSize
     unsigned int GetDecompressedSize() const { return m_xPackage.m_uUncompressedDataSize; }
-    unsigned int Decompress(void *, unsigned int);
+    unsigned int Decompress(void *pvDest, unsigned int uNumBytes);
     void End();
 private:
     void SetupCommonState();
@@ -43,11 +49,4 @@ private:
     int m_iFill;
     unsigned int m_uBytesRead;
     bool m_bJumpIntoLoop;
-};
-
-class Asura_Huffman_Encoder {
-public:
-    static bool AllocateAndCompressForASR(const void *, unsigned int, Asura_Huffman_CompressedFileHdr **, unsigned int *, bool);
-    static unsigned int GetReqdBfrSize(unsigned int);
-    static bool CompressToBfr(const void *, unsigned int, unsigned int *, Asura_Chunk_Memory_Stream &);
 };

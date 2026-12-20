@@ -10,7 +10,7 @@ public:
 
 template<class T> class Asura_List_It;
 template<class T> class Asura_List_ReverseIt;
-
+template<class T> class Asura_List_ConstIt;
 template<class T>
 class Asura_List {
     friend class Asura_List_It<T>;
@@ -361,28 +361,7 @@ public:
     T *GetEntryByIndex(int);
     const T *GetEntryByIndex(int) const;
 protected:
-    // match: 0x00FF4520
-    void RemoveNodeFromList(Asura_List_Node<T> *pxNode)
-    {
-        if (pxNode != NULL) {
-            if (pxNode->m_pxNext != NULL) {
-                pxNode->m_pxNext->m_pxPrev = pxNode->m_pxPrev;
-            } else {
-                m_pxTail = pxNode->m_pxPrev;
-            }
-            if (pxNode->m_pxPrev != NULL) {
-                pxNode->m_pxPrev->m_pxNext = pxNode->m_pxNext;
-            } else {
-                m_pxHead = pxNode->m_pxNext;
-            }
-            if (s_pMemReturnFuncPtr == NULL) {
-                delete pxNode;
-            } else {
-                s_pMemReturnFuncPtr(pxNode);
-            }
-            --m_iNumEntries;
-        }
-    }
+    void RemoveNodeFromList(Asura_List_Node<T> *);
     Asura_List_Node<T> *m_pxHead;
     Asura_List_Node<T> *m_pxTail;
     int m_iNumEntries;
@@ -425,20 +404,41 @@ void (__cdecl *Asura_List<T>::s_pMemReturnFuncPtr)(void *) = NULL;
 
 
 
+// match: 0x018874E0
+template<class T>
+inline void Asura_List<T>::RemoveNodeFromList(Asura_List_Node<T> *pxNode)
+{
+    if (pxNode) {
 
+        if (pxNode->m_pxNext) {
 
+            pxNode->m_pxNext->m_pxPrev = pxNode->m_pxPrev;
 
+        } else {
 
+            m_pxTail = pxNode->m_pxPrev;
+        }
+        if (pxNode->m_pxPrev) {
 
+            pxNode->m_pxPrev->m_pxNext = pxNode->m_pxNext;
 
+        } else {
 
+            m_pxHead = pxNode->m_pxNext;
+        }
 
+        if (!s_pMemReturnFuncPtr) {
 
+            delete pxNode;
 
+        } else {
 
+            s_pMemReturnFuncPtr(pxNode);
+        }
 
-
-
+        --m_iNumEntries;
+    }
+}
 
 
 
@@ -482,18 +482,18 @@ public:
         return m_pxCurrentNode->m_pxObject;
     }
 
-    void DeleteCurrent();
+    // match: 0x018873B0
+    void DeleteCurrent()
+    {
+        if (m_pxCurrentNode) {
+
+            Asura_List_Node<T> *pxToDelete = m_pxCurrentNode;
+            Next();
 
 
-
-
-
-
-
-
-
-
-
+            m_pxList->RemoveNodeFromList(pxToDelete);
+        }
+    }
 
     // match: 0x013F58B0
     void Next()
