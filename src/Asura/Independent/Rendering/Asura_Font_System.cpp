@@ -1721,174 +1721,174 @@ bool Asura_Font_System::PrintLongString(const wchar_t *pcString, const Asura_Bou
     return bDrawnAnything;
 } // pdbx: the closing brace's line entry is line 1755
 // pdbx: overlap: the first line entry of Asura_Font_System::DefaultRenderSpecialEffects is line 1759, but line 1761 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01156F30
-// stop: incomplete: partial lift
-// Asura_Font_System::DefaultRenderSpecialEffects
 bool Asura_Font_System::DefaultRenderSpecialEffects(Asura_Font_System::Render_Effects_Glyph_Data *pxCharData)
 {
-    // pdbx: partial lift (22 of 387 instructions unrecognised)
-    float fCharAge;
-    bool bDrawnAnything;
-    static unsigned char ucIgnore;
-    float fBlinkRate;
-    float fTime;
-    int iBlink;
-    unsigned int uNewColour;
-    const Asura_Font *pxFont;
-    const Asura_Font_GlyphPage *pxGlyphPage;
-    const Asura_Font_Glyph *pxThisGlyph;
-    wchar_t wCurChar;
-    unsigned int encryptChar = 0u;
-    bDrawnAnything = false;
+    bool bDrawnAnything = false;
+
     ASURA_ASSERT(pxCharData->m_pxSpecialEffectsSettings != NULL, "pxSpecialEffectsSettings == NULL");
-    fCharAge = pxCharData->m_pxSpecialEffectsSettings->CalcCharacterAge(pxCharData->m_uCharCount, pxCharData->m_uStringLength, pxCharData->m_uStartLinePos, pxCharData->m_uEndLinePos);
-    if (pxCharData->m_bRenderCursor) {
+    float fCharAge = pxCharData->m_pxSpecialEffectsSettings->CalcCharacterAge(pxCharData->m_uCharCount, pxCharData->m_uStringLength, pxCharData->m_uStartLinePos, pxCharData->m_uEndLinePos);
+    if (pxCharData->m_bRenderCursor == true) {
         if (!pxCharData->m_pxSpecialEffectsSettings->GetCursor()) {
             return bDrawnAnything;
         }
         if (pxCharData->m_uCharCount >= pxCharData->m_uStringLength) {
-            // unrec +0x00E2: fxch st(1)
-            // unrec +0x00E4: fcompi st(1)
-            // unrec +0x00E6: fstp st(0)
-            // unrec +0x00E8: jbe 0x1157036
-            if (fCharAge > pxCharData->m_pxSpecialEffectsSettings->GetCursorStopTime()) {
+            if (pxCharData->m_pxSpecialEffectsSettings->GetCursorStopTime() > 0.0f && fCharAge > pxCharData->m_pxSpecialEffectsSettings->GetCursorStopTime()) {
                 return bDrawnAnything;
             }
-            fBlinkRate = pxCharData->m_pxSpecialEffectsSettings->GetCursorFlashTime();
+            float fBlinkRate = pxCharData->m_pxSpecialEffectsSettings->GetCursorFlashTime();
             if (fBlinkRate > 0.0f) {
-                fTime = pxCharData->m_pxSpecialEffectsSettings->GetTime();
-                iBlink = (int)(fTime * 1000.0f) % (int)(fBlinkRate * 2.0f * 1000.0f);
-                if (fBlinkRate * 1000.0f > (float)iBlink) {
+                float fTime = pxCharData->m_pxSpecialEffectsSettings->GetTime();
+                int iBlink = (int)(fTime * 1000.0f) % (int)(fBlinkRate * 2.0f * 1000.0f);
+                if ((float)iBlink < fBlinkRate * 1000.0f) {
                     return bDrawnAnything;
                 }
             }
         }
     }
 
+    if (pxCharData->m_bRenderCursor == true || !pxCharData->m_pxSpecialEffectsSettings->GetTeletype() || fCharAge > 0.0f) {
+        unsigned int uNewColour = pxCharData->m_uColour;
 
+        if (!pxCharData->m_bRenderCursor) {
+            Asura_RGBA xColour(pxCharData->m_uColour);
+            xColour.m_fA = pxCharData->m_pxSpecialEffectsSettings->GetAlpha(fCharAge) * xColour.m_fA;
+            Asura_Font_System::s_uCharacterColour = xColour.ToUIntARGB(true);
+        }
 
-
-
-    if (!pxCharData->m_bRenderCursor) {
-        if (pxCharData->m_pxSpecialEffectsSettings->GetTeletype()) {
-            if (fCharAge > 0.0f) {
-                uNewColour = pxCharData->m_uColour;
-
-                if (!pxCharData->m_bRenderCursor) {
-
-                    Asura_RGBA xColour(pxCharData->m_uColour);
-
-
-                    xColour.m_fA = pxCharData->m_pxSpecialEffectsSettings->GetAlpha(fCharAge) * xColour.m_fA;
-
-                    Asura_Font_System::s_uCharacterColour = xColour.ToUIntARGB(true);
-                }
-
-
-
-
-
-
-                if (pxCharData->m_wCurChar != 32 && !pxCharData->m_bRenderCursor) {
-                    if (pxCharData->m_pxSpecialEffectsSettings->GetDecrypt()) {
-                        // unrec +0x023D: fxch st(1)
-                        // unrec +0x023F: fcompi st(1)
-                        // unrec +0x0241: fstp st(0)
-                        // unrec +0x0243: jbe 0x11573be
-                        // unrec +0x0256: fxch st(1)
-                        // unrec +0x0258: fcompi st(1)
-                        // unrec +0x025A: fstp st(0)
-                        // unrec +0x025C: jbe 0x11573be
-                        pxFont = pxCharData->m_pxFont;
-                        pxGlyphPage = pxCharData->m_pxGlyphPage;
-                        pxThisGlyph = pxCharData->m_pxThisGlyph;
-                        wCurChar = pxCharData->m_wCurChar;
-                        // unrec +0x02A5: fnstcw word ptr [ebp - 0x15e]
-                        // unrec +0x02AB: movzx eax, word ptr [ebp - 0x15e]
-                        // unrec +0x02B2: or eax, 0xc00
-                        // unrec +0x02B7: mov dword ptr [ebp - 0x164], eax
-                        // unrec +0x02BD: fldcw word ptr [ebp - 0x164]
-                        // unrec +0x02C3: fistp qword ptr [ebp - 0x16c]
-                        // unrec +0x02C9: fldcw word ptr [ebp - 0x15e]
-                        // unrec +0x02CF: mov edx, dword ptr [ebp - 0x16c]
-                        // unrec +0x02D5: add esi, edx
-                        // unrec +0x02D7: mov dword ptr [ebp - 0x98], esi
-                        if (wCurChar >= 65 && wCurChar <= 90) {
-                            encryptChar = encryptChar % 25;
-                            wCurChar = static_cast<wchar_t>(encryptChar + 65);
-                        } else {
-                            if (wCurChar >= 97 && wCurChar <= 122) {
-                                encryptChar = encryptChar % 25;
-                                wCurChar = static_cast<wchar_t>(encryptChar + 97);
-                            } else {
-                                if (wCurChar >= 48 && wCurChar <= 57) {
-                                    encryptChar = encryptChar % 10;
-                                    wCurChar = static_cast<wchar_t>(encryptChar + 48);
-                                } else {
-                                    encryptChar = encryptChar % 25;
-                                    wCurChar = static_cast<wchar_t>(encryptChar + 65);
-                                }
-                            }
-                        }
-                        pxThisGlyph = pxFont->GetGlyphData(wCurChar, pxCharData->m_uFormat, &pxGlyphPage, true, true);
-                        if (pxThisGlyph == NULL) {
-                            return bDrawnAnything;
-                        }
-                        if (pxCharData->m_bGlyphRequiresProjectRender) {
-
-
-                            bDrawnAnything = bDrawnAnything | Asura_Font_System::Project_PrintChar(&pxCharData->m_xClipPixelRect, pxCharData->m_fX, pxCharData->m_fY, pxCharData->m_fGlyphScale, uNewColour, wCurChar);
-
-                        } else {
-
-
-
-
-
-
-
-                            bDrawnAnything = bDrawnAnything | Asura_Font_System::PrintChar(&pxCharData->m_xClipPixelRect, pxCharData->m_fX, pxCharData->m_fY, pxCharData->m_fScale, uNewColour, pxThisGlyph, pxGlyphPage);
-                        }
-
-                    } else {
-
-
-                        if (pxCharData->m_bGlyphRequiresProjectRender) {
-
-
-
-
-
-
-                            bDrawnAnything = bDrawnAnything | Asura_Font_System::Project_PrintChar(&pxCharData->m_xClipPixelRect, pxCharData->m_fX, pxCharData->m_fY, pxCharData->m_fGlyphScale, uNewColour, pxCharData->m_wCurChar);
-
-                        } else {
-
-
-
-
-
-
-
-                            bDrawnAnything = bDrawnAnything | Asura_Font_System::PrintChar(&pxCharData->m_xClipPixelRect, pxCharData->m_fX, pxCharData->m_fY, pxCharData->m_fScale, uNewColour, pxCharData->m_pxThisGlyph, pxCharData->m_pxGlyphPage);
-                        }
-                    }
-
-
-                    Asura_Font_System::s_uCharacterColour = pxCharData->m_uColour;
-
-
-
-
-
-
-
-                }
+        if (pxCharData->m_wCurChar != 32 && !pxCharData->m_bRenderCursor && pxCharData->m_pxSpecialEffectsSettings->GetDecrypt() == true && pxCharData->m_pxSpecialEffectsSettings->GetDecryptTime() > fCharAge && pxCharData->m_pxSpecialEffectsSettings->GetDecryptChangeCharTime() > 0.0f) {
+            const Asura_Font *pxFont = pxCharData->m_pxFont;
+            const Asura_Font_GlyphPage *pxGlyphPage = pxCharData->m_pxGlyphPage;
+            const Asura_Font_Glyph *pxThisGlyph = pxCharData->m_pxThisGlyph;
+            wchar_t wCurChar = pxCharData->m_wCurChar;
+            unsigned int encryptChar = wCurChar + pxCharData->m_uCharCount + static_cast<unsigned int>(fCharAge / pxCharData->m_pxSpecialEffectsSettings->GetDecryptChangeCharTime());
+            if (wCurChar >= 65 && wCurChar <= 90) {
+                encryptChar = encryptChar % 25;
+                wCurChar = static_cast<wchar_t>(encryptChar + 65);
+            } else if (wCurChar >= 97 && wCurChar <= 122) {
+                encryptChar = encryptChar % 25;
+                wCurChar = static_cast<wchar_t>(encryptChar + 97);
+            } else if (wCurChar >= 48 && wCurChar <= 57) {
+                encryptChar = encryptChar % 10;
+                wCurChar = static_cast<wchar_t>(encryptChar + 48);
+            } else {
+                encryptChar = encryptChar % 25;
+                wCurChar = static_cast<wchar_t>(encryptChar + 65);
+            }
+            pxThisGlyph = pxFont->GetGlyphData(wCurChar, pxCharData->m_uFormat, &pxGlyphPage, true, true);
+            if (pxThisGlyph == NULL) {
+                return bDrawnAnything;
+            }
+            if (pxCharData->m_bGlyphRequiresProjectRender) {
+                bDrawnAnything = bDrawnAnything | Asura_Font_System::Project_PrintChar(&pxCharData->m_xClipPixelRect, pxCharData->m_fX, pxCharData->m_fY, pxCharData->m_fGlyphScale, uNewColour, wCurChar);
+            } else {
+                bDrawnAnything = bDrawnAnything | Asura_Font_System::PrintChar(&pxCharData->m_xClipPixelRect, pxCharData->m_fX, pxCharData->m_fY, pxCharData->m_fScale, uNewColour, pxThisGlyph, pxGlyphPage);
+            }
+        } else {
+            if (pxCharData->m_bGlyphRequiresProjectRender) {
+                bDrawnAnything = bDrawnAnything | Asura_Font_System::Project_PrintChar(&pxCharData->m_xClipPixelRect, pxCharData->m_fX, pxCharData->m_fY, pxCharData->m_fGlyphScale, uNewColour, pxCharData->m_wCurChar);
+            } else {
+                bDrawnAnything = bDrawnAnything | Asura_Font_System::PrintChar(&pxCharData->m_xClipPixelRect, pxCharData->m_fX, pxCharData->m_fY, pxCharData->m_fScale, uNewColour, pxCharData->m_pxThisGlyph, pxCharData->m_pxGlyphPage);
             }
         }
+
+        Asura_Font_System::s_uCharacterColour = pxCharData->m_uColour;
     }
+
     return bDrawnAnything;
-} // pdbx: the closing brace's line entry is line 1925
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// pdbx: the closing brace's line entry is line 1925
 
 
 
