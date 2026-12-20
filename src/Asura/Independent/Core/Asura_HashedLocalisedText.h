@@ -1,5 +1,7 @@
 #pragma once
 
+typedef wchar_t Asura_UnicodeChar;
+
 struct Asura_HashedLocalisedText_Node;
 class Asura_HashedLocalisedText_Page;
 template <typename T1, typename T2, int N1> class Asura_ResourceSet;
@@ -22,6 +24,7 @@ public:
     static unsigned int GetNumberOfPages();
     static const Asura_ResourceSet<Asura_HashedLocalisedText_Page,unsigned int,4> &GetPageContainer();
 private:
+    friend class Asura_Chunk_HashedLocalisedText;
     static Asura_HashedLocalisedText_Page *AllocateStorage(unsigned int uPageID, int iNumEntries, unsigned int uNumBytes);
     static Asura_ResourceSet<Asura_HashedLocalisedText_Page,unsigned int,4> s_xPageContainer;
 };
@@ -36,6 +39,7 @@ public:
     bool IsValidString(unsigned int uStringID) const;
     int GetNumberOfStrings() const;
 private:
+    friend class Asura_Chunk_HashedLocalisedText;
     void AddString(unsigned int uHash, wchar_t *wszString);
     unsigned int GetTableIndex(unsigned int uHash) const;
     const Asura_HashedLocalisedText_Node *GetNodeByHash(unsigned int uHash) const;
