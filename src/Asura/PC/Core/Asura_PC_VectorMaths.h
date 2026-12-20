@@ -2615,3 +2615,23 @@ inline void Asura_AMatrix4x4::SetPerspectiveForLH(const float fFovYRadians, cons
     m_axColumns[2].SetElements(0.0f, 0.0f, fT1, 1.0f);
     m_axColumns[3].SetElements(0.0f, 0.0f, fT2, 0.0f);
 }
+
+class Asura_Ray;
+class Asura_Bounding_Box;
+
+class Asura_QuadAABB {
+public:
+    // addr: 0x00B4F7E0
+    void Set(const Asura_Bounding_Box &, const Asura_Bounding_Box &, const Asura_Bounding_Box &, const Asura_Bounding_Box &);
+    void Set(const Asura_Bounding_Box &);
+    unsigned int TestAABBs(const Asura_QuadAABB &) const;
+    unsigned int TestRay(const Asura_Ray &, float) const;
+    void GetAABB(Asura_Bounding_Box &, unsigned int) const;
+private:
+    __m128 m_xMinX;
+    __m128 m_xMinY;
+    __m128 m_xMinZ;
+    __m128 m_xMaxX;
+    __m128 m_xMaxY;
+    __m128 m_xMaxZ;
+};
