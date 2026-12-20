@@ -1,9 +1,10 @@
 #pragma once
 
+#include "Core/Asura_MemPool.h"
+
 class Asura_Blueprint;
 class Asura_Chunk_Stream;
 class Asura_Message;
-class Asura_ResizingMempool;
 
 // pdbx: class template (2 instances in PDB)
 template <typename T>
@@ -91,12 +92,42 @@ public:
 
     virtual void RenderDebugInfo() {}
     T *CreateKnowledge();
-    void DestroyKnowledge(T *&);
-    static unsigned int GetNewKnowledgeID();
-    static void RegisterKnowledgeID(const unsigned int);
+    void DestroyKnowledge(T *&pxKnowledge);
+    // match: 0x0188E110
+    static unsigned int GetNewKnowledgeID() { return ++s_uCurrentKnowledgeID; }
+    // match: 0x0188E160
+    static void RegisterKnowledgeID(const unsigned int uKnowledgeID) { s_uCurrentKnowledgeID = Asura_Maths::Max(s_uCurrentKnowledgeID, uKnowledgeID); }
     static void SetMempoolPageSize(const int);
 protected:
     static int s_iMempoolPageSize;
     static Asura_ResizingMempool *s_pxKnowledgeMempool;
     static unsigned int s_uCurrentKnowledgeID;
 };
+
+template <typename T>
+Asura_ResizingMempool *Axon_Knowledge_System<T>::s_pxKnowledgeMempool = NULL;
+
+template <typename T>
+unsigned int Axon_Knowledge_System<T>::s_uCurrentKnowledgeID = 0;
+
+#include "Core/Asura_MemoryManagement_DebugOff.h"
+// match: 0x0188EA40
+template <typename T>
+inline T *Axon_Knowledge_System<T>::CreateKnowledge()
+{
+    void *pMemory = s_pxKnowledgeMempool->Allocate();
+    if (pMemory != NULL) {
+        return new (pMemory) T();
+    } else {
+        return NULL;
+    }
+}
+#include "Core/Asura_MemoryManagement_DebugOn.h"
+
+// match: 0x0188EC10
+template <typename T>
+inline void Axon_Knowledge_System<T>::DestroyKnowledge(T *&pxKnowledge)
+{
+    s_pxKnowledgeMempool->Deallocate(pxKnowledge);
+    pxKnowledge = NULL;
+}

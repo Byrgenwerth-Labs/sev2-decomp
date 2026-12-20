@@ -23,8 +23,10 @@ public:
 protected:
     virtual bool Activate();
     virtual void Update(const float fTimeslice);
-    virtual void RequestTerminate();
-    virtual unsigned int GetDebugTextColour() const;
+    // match: 0x0184D010
+    virtual void RequestTerminate() { m_bExternallyRequestedChildToTerminate = 1; }
+    // match: 0x0184D060
+    virtual unsigned int GetDebugTextColour() const { return 0xFFFF0000; }
 private:
     void OnActiveChildFinished();
     /* 0x0040 */ float m_fUpdatePeriod;
@@ -40,5 +42,5 @@ private:
         };
     };
     /* 0x0058 */ Axon_Behaviour *m_pxActiveChild;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 3;
 };

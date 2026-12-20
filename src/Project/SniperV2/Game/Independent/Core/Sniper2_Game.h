@@ -33,7 +33,8 @@ public:
     static void Update();
     static void Shutdown();
     static SNIPER2_GAMESTATE GetState();
-    static SNIPER2_GAMESTATE GetPendingState();
+    // match: 0x017BC0E0
+    static SNIPER2_GAMESTATE GetPendingState() { return s_ePendingState; }
     static void Terminate(int iNetworkDisconnectReason);
     static void Restart(bool bFromCheckpoint);
 private:
@@ -45,7 +46,8 @@ public:
     static void ContinueFromCheckPoint();
     static void ContinueToNextLevel();
     static void UpdateDisconnectionReason();
-    static int GetReasonForDisconnection();
+    // match: 0x017BE730
+    static int GetReasonForDisconnection() { return s_iNetworkDisconnectReason; }
     static void ClearReasonForDisconnection();
     static bool ShouldShowConnectionMenu();
     static bool IsInGame();

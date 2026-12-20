@@ -4,7 +4,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x78A2, 68 bytes, vtable 0x01A1E704
+// vtable: 0x01A1E704
 class Axon_BehaviourParams_BTC_AND : public Axon_BehaviourParams_BTC_Base {
 public:
     typedef Axon_BehaviourParams_BTC_Base PARENT;
@@ -12,8 +12,10 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+    // match: 0x01862850
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x018628A0
+    static const char *GetTypeNameStatic() { return "AND"; }
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

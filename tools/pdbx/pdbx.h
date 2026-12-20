@@ -432,6 +432,8 @@ int cmd_header_bank(Tables *ts, int argc, char **argv);
 /* pick (pick.c), xref (xrefcmd.c), lift (lift.c) and header (header.c) take their own options: argv[0] is the first
  * argument after the command. */
 int cmd_pick(Tables *ts, int argc, char **argv);
+/* Parses a --busy file's text into lower-case .obj names and normalised header paths (exposed for tests). */
+void pick_parse_busy_text(const char *text, size_t len, const char *repo, StrMap *objs, StrMap *hdrs);
 int cmd_xref(Tables *ts, int argc, char **argv);
 int cmd_lift(Tables *ts, int argc, char **argv);
 int cmd_place(Tables *ts, int argc, char **argv);
@@ -533,3 +535,8 @@ typedef void (*UdtMemberEmitFn)(void *ctx, u32 mem_row, Writer *w, int depth);
  * grouping multi-field or shared-storage-unit bitfield union arms in anonymous `struct { ... };`. */
 void udt_emit_member_run(const Tsv *t, const Tsv *mem, const U32Vec *mrows, bool in_union, Writer *w, int depth,
                          UdtMemberEmitFn emit_one, void *ctx);
+
+/* Bank declaration helpers exposed for unit testing. */
+char *bank_strip_decl_top_cv(const char *decl);
+bool bank_scan_header_const_mask(const char *path, const char *cls, const char *method, size_t nparams, bool is_const,
+                                 u64 *out_mask);

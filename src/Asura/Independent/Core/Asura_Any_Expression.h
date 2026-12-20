@@ -17,7 +17,9 @@ public:
     struct Context {
         Context();
         Context(const unsigned int, const Axon_BehaviourParams &);
-        Context(const unsigned int uOwnerGuid, const Axon_Behaviour &xBehaviour);
+        // match: 0x01821470
+        Context(const unsigned int uOwnerGuid, const Axon_Behaviour &xBehaviour)
+            : m_uOwnerGuid(uOwnerGuid), m_xBlackboardFetcher(xBehaviour), m_uEnumerationAccessFlags(1) {}
         // match: 0x00C9E530
         Context(const unsigned int uOwnerGuid, const Asura_FlowGraph &xFlowGraph)
             : m_uOwnerGuid(uOwnerGuid), m_xBlackboardFetcher(xFlowGraph), m_uEnumerationAccessFlags(1) {}

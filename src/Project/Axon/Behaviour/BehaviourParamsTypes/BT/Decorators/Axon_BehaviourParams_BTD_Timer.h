@@ -5,18 +5,44 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x578E, 64 bytes, vtable 0x01A215AC
+// vtable: 0x01A215AC
 class Axon_BehaviourParams_BTD_Timer : public Axon_BehaviourParams_BTD_Base {
 public:
     typedef Axon_BehaviourParams_BTD_Base PARENT;
     Axon_BehaviourParams_BTD_Timer(const unsigned int uBehaviourType);
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01870590
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x018705E0
+    static const char *GetTypeNameStatic() { return "Timer"; }
     /* 0x0020 */ Axon_MetaValue m_xMaxDuration;
 protected:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 2;
 };

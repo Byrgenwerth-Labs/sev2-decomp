@@ -4,7 +4,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x747A, 32 bytes, vtable 0x01A20444
+// vtable: 0x01A20444
 class Axon_BehaviourParams_BTD_AlwaysFail : public Axon_BehaviourParams_BTD_Base {
 public:
     typedef Axon_BehaviourParams_BTD_Base PARENT;
@@ -12,8 +12,34 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0186B330
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x0186B380
+    static const char *GetTypeNameStatic() { return "Always Fail"; }
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

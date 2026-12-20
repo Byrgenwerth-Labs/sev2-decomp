@@ -14,7 +14,8 @@ public:
     typedef Asura_StaticMessage_Base PARENT;
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
-    void SetNameHash(unsigned int uHash);
+    // match: 0x018487E0
+    void SetNameHash(unsigned int uHash) { m_uNameHash = uHash; }
     unsigned int GetNameHash() const;
 protected:
     void EditTriggerEventMessage(Asura_StaticMessage *);

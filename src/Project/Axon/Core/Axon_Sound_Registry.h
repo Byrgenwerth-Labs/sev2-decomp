@@ -26,7 +26,8 @@ public:
     virtual void Clear(); // vtable +0x14
     static void SetMempoolPageSize(const int);
     static void SetSoundDuration(const float fDuration);
-    const Asura_List<Axon_Sound_Registry::SoundEntry> &GetEntryList() const;
+    // match: 0x0188D9D0
+    const Asura_List<Axon_Sound_Registry::SoundEntry> &GetEntryList() const { return m_xEntryList; }
 protected:
     /* 0x0004 */ Asura_ResizingMempool *m_pxEntryMempool;
     /* 0x0008 */ Asura_ResizingMempool *m_pxListEntryMempool;

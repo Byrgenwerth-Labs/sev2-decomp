@@ -304,8 +304,8 @@ void Asura_MathsAbsTest::PerformTest()
     ASURA_UNITTEST_CHECK_EQUAL(985, Asura_Maths::Abs(-985));
 }
 // match: 0x012F5820
-void Asura_MathsSignTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_MathsSignTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(0.0f, Asura_Maths::Sign(0.0f));
     ASURA_UNITTEST_CHECK_EQUAL(1.0f, Asura_Maths::Sign(1.0f));
     ASURA_UNITTEST_CHECK_EQUAL(1.0f, Asura_Maths::Sign(2.0f));
@@ -328,8 +328,8 @@ void Asura_MathsSignTest::PerformTest()
     ASURA_UNITTEST_CHECK_EQUAL(-1, Asura_Maths::Sign(-999));
     ASURA_UNITTEST_CHECK_EQUAL(-1, Asura_Maths::Sign(-INT_MAX));
 }
+
 // match: 0x012F6BC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_MathsMinAndMaxTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(0.0f, Asura_Maths::Min(0.0f, 0.0f));
     ASURA_UNITTEST_CHECK_EQUAL(1.0f, Asura_Maths::Min(1.0f, 1.0f));
@@ -527,8 +527,8 @@ void Asura_MathsFloorTest::PerformTest()
     ASURA_UNITTEST_CHECK(-2.0f == Asura_Maths::Floor( -1.8f ));
 }
 // match: 0x013002B0
-void Asura_MathsCeilTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_MathsCeilTest::PerformTest() {
     ASURA_UNITTEST_CHECK(0.0f == Asura_Maths::Ceil( 0.0f ));
     ASURA_UNITTEST_CHECK(1.0f == Asura_Maths::Ceil( 0.1f ));
     ASURA_UNITTEST_CHECK(1.0f == Asura_Maths::Ceil( 1.0f ));
@@ -538,8 +538,8 @@ void Asura_MathsCeilTest::PerformTest()
     ASURA_UNITTEST_CHECK(-1.0f == Asura_Maths::Ceil( -1.0f ));
     ASURA_UNITTEST_CHECK(-2.0f == Asura_Maths::Ceil( -2.8f ));
 }
+
 // match: 0x01300940
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_MathsRoundTest::PerformTest() {
     ASURA_UNITTEST_CHECK(0.0f == Asura_Maths::Round( 0.0f ));
     ASURA_UNITTEST_CHECK(1.0f == Asura_Maths::Round( 0.5f ));
@@ -1123,8 +1123,8 @@ void Asura_Vector_3MagnitudeTest::PerformTest()
     ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::Sqrt(14.0f), xVec123.Magnitude(), 0.001f);
 }
 // match: 0x0130E740
-void Asura_Vector_3MagnitudeSquaredTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Vector_3MagnitudeSquaredTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVec001.MagnitudeSquared(), 0.001f);
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVec010.MagnitudeSquared(), 0.001f);
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVec100.MagnitudeSquared(), 0.001f);
@@ -1159,8 +1159,8 @@ void Asura_Vector_3ZeroTest::PerformTest()
     xVector.Zero();
     ASURA_UNITTEST_CHECK(xVector == Asura_Maths::ZeroVector3);
 }
+
 // match: 0x0130F4B0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Vector_3GetXYZTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVec123.GetX(), 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(2.0f, xVec123.GetY(), 0.0f);
@@ -1795,8 +1795,8 @@ void Asura_QuatAddTest::PerformTest()
     ASURA_UNITTEST_CHECK(xTemp3 == xTemp1 + xTemp1);
     ASURA_UNITTEST_CHECK(xTemp4 == xTemp1 + xTemp2);
 }
+
 // match: 0x0131BE80
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_QuatApproxEqualsTest::PerformTest() {
     Asura_Quat xTemp1(1.0f, 2.0f, 3.0f, 0.5f);
     Asura_Quat xTemp2(-1.0f, -2.0f, -3.0f, -0.5f);
@@ -2637,8 +2637,8 @@ void Bounding_BoxContainsTest::PerformTest()
     ASURA_UNITTEST_CHECK(!xBox1.Contains(xVec6));
 }
 // match: 0x01327850
-void Bounding_BoxMinDistanceTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Bounding_BoxMinDistanceTest::PerformTest() {
     Asura_Vector_3 xVec1(3.0f, 1.0f, 4.0f);
     Asura_Bounding_Box xBox1;
     xBox1.SetToPoint(xVec1);
@@ -2701,9 +2701,9 @@ void Bounding_RectangleShrinkTest::PerformTest()
 
     ASURA_UNITTEST_CHECK(xBox1.MinX == 6.0f && xBox1.MaxX == 6.0f && xBox1.MinY == 12.0f && xBox1.MaxY == 12.0f);
 }
+
 // match: 0x01328910
-void Bounding_RectangleGrowTest::PerformTest()
-{
+void Bounding_RectangleGrowTest::PerformTest() {
     Asura_Bounding_Rectangle xBox1(2.0f, 5.0f, 3.0f, 6.0f);
 
     xBox1.Grow(2.0f);

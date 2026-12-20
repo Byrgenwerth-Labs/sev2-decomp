@@ -507,29 +507,29 @@ template<class T> class Asura_TrackingHandlePool;
 
 
 
+// match: 0x00B59E10
+inline bool Asura_ResizingMempool::IsEmpty() const
+{
+    return m_pxHeadOfPoolList == NULL;
+}
 
+// match: 0x00B68740
+inline bool Asura_ResizingMempool::AllocatedThisMemory(const void *pMem) const
+{
+    const unsigned int uPoolSize = m_uElementSize * m_uNumElementsPerPool;
+    Asura_ResizingMempool_Node *pxNode = m_pxHeadOfPoolList;
+    unsigned int uElementIndex;
+    while (pxNode != NULL) {
+        if (pxNode->m_pucMemoryPool <= pMem && pMem < pxNode->m_pucMemoryPool + uPoolSize) {
+            uElementIndex = static_cast<unsigned int>(static_cast<const unsigned char *>(pMem) - pxNode->m_pucMemoryPool) / m_uElementSize;
+            return uElementIndex < m_uNumElementsPerPool;
+        }
 
+        pxNode = pxNode->m_pxNextNode;
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return false;
+}
 
 
 

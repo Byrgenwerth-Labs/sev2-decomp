@@ -307,7 +307,7 @@ Asura_CollectionNode_DoublyLinkedList<T>::Asura_CollectionNode_DoublyLinkedList(
 
 template<class T> struct Asura_Collection_LinkedList_Param { typedef const T &Type; };
 template<> struct Asura_Collection_LinkedList_Param<unsigned int> { typedef const unsigned int Type; };
-
+template<class T> struct Asura_Collection_LinkedList_Param<T *> { typedef T *const Type; };
 template<class T>
 class Asura_Collection_LinkedList : public Asura_Collection {
 public:
@@ -335,7 +335,7 @@ public:
     THIS_CLASS &operator=(const THIS_CLASS &);
     friend class Asura_ConstIterator_List<THIS_CLASS, DataType, NodeBaseType>;
     bool Insert(const DataType &);
-    bool Insert(Iterator &xIterator, const DataType &xData)
+    bool Insert(Iterator &xIterator, typename Asura_ListArgument<T>::Type xData)
     {
         NodeBaseType *pxNewNode = InsertReturningNode(xIterator, xData);
         xIterator = Asura_CollectionIterator_Factory<Iterator>::Create(*this, pxNewNode);
@@ -424,7 +424,7 @@ private:
     // match: 0x010354B0
     NodeBaseType *GetFrontSentinel() const { return &m_xFrontSentinel; }
 
-    NodeBaseType *InsertReturningNode(Iterator &xIterator, const DataType &xData)
+    NodeBaseType *InsertReturningNode(Iterator &xIterator, typename Asura_ListArgument<T>::Type xData)
     {
         NodeBaseType *const pxCurrentNode = xIterator.GetCurrentNode();
         NodeBaseType *pxNewNode = NULL;

@@ -521,8 +521,8 @@ public:
         _mm_store_ss(&fN, _mm_sqrt_ss(_mm_asura_hadd3_ps(_mm_mul_ps(m_afQ, m_afQ))));
         return fN;
     }
+
     // match: 0x00BD08E0
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     void Normalise() {
         ASURA_ASSERT(this->MagnitudeSquared() != 0.0f, "trying to Normalise Zero vector");
 

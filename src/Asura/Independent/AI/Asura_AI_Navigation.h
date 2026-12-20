@@ -29,17 +29,17 @@ struct Asura_AI_NavConnection {
     unsigned int GetIndex() const;
     unsigned int GetFlags() const;
     unsigned int GetBlockCount() const;
-    float GetLength() const;
-    bool IsBlocked() const;
+    // match: 0x00B5E040
+    float GetLength() const { return m_usLength * 0.01f; }
+    // match: 0x00B5A470
+    // stop: incomplete: 58 vs 55 bytes (neg/sbb/neg vs and/setne on m_usFlags & 1)
+    bool IsBlocked() const { return 0 != (m_usFlags & 1); }
     bool IsFall() const;
     bool IsLane() const;
     bool IsGS2() const;
     void SetIndex(const unsigned int);
     void SetFlags(const unsigned int);
     void SetBlockCount(const unsigned int);
-
-
-
 
 
 
@@ -204,7 +204,8 @@ class Asura_AI_NavVertex {
 public:
     Asura_AI_NavVertex();
     unsigned int GetID() const;
-    unsigned int GetZone() const;
+    // match: 0x00B5A4C0
+    unsigned int GetZone() const { return m_usZone; }
     unsigned int GetFlags() const;
     const Asura_Vector_3 &GetNormal() const;
     // match: 0x00B3DBF0
@@ -213,7 +214,8 @@ public:
     unsigned int GetNumLinks() const;
     const Asura_AI_NavConnection &GetLink(const unsigned int uIndex) const;
     Asura_AI_NavConnection &GetLink(const unsigned int);
-    const Asura_AI_NavConnection *GetLinkPtr(const unsigned int uIndex) const;
+    // match: 0x00B5D170
+    const Asura_AI_NavConnection *GetLinkPtr(const unsigned int uIndex) const { return &m_pxConnections[uIndex]; }
     const Asura_AI_NavConnection *GetLinkTo(const unsigned int uWPIndex) const;
     Asura_AI_NavConnection *GetLinkTo(const unsigned int);
     Asura_AI_NavVertex *GetLinkedWaypoint(const unsigned int uLinkIndex) const;
@@ -223,8 +225,6 @@ public:
     void SetFlags(const unsigned int);
     void SetNormal(const Asura_Vector_3 &xNormal);
     void SetPosition(const Asura_Vector_3 &);
-
-
 
 
 
@@ -546,15 +546,18 @@ public:
         ASURA_ASSERTF(uWaypointID == ASURA_INVALID_WAYPOINT_ID || uWaypointID < s_usNumWaypoints, "Asura_AI_Navigation_System::GetWaypoint - waypoint ID (%d) out of range (max %d)", uWaypointID, s_usNumWaypoints);
         return (uWaypointID < s_usNumWaypoints) ? &s_pxWaypointStorage[uWaypointID] : NULL;
     }
-    static float GetMaxWaypointRadius();
+    // match: 0x00B66890
+    static float GetMaxWaypointRadius() { return s_fMaxWaypointRadius; }
     static void SetWaypointWeightFactor(float);
-    static float GetWaypointWeightFactor();
+    // match: 0x00B5E0A0
+    static float GetWaypointWeightFactor() { return s_fWaypointWeightFactor; }
     static void AddWaypointWeight(const unsigned int uWaypointIndex, const unsigned char ucWaypointWeight);
     static void RemoveWaypointWeight(const unsigned int uWaypointIndex, const unsigned char ucWaypointWeight);
     static unsigned char GetWaypointWeight(const unsigned int uWaypointIndex);
     static unsigned int GetWaypointID(const Asura_AI_NavVertex &);
     static void MarkConnectionAsBlocked(const Asura_AI_NavConnection_Index &xConnectionIndex, const bool bBlock);
-    static unsigned int GetConnectionGeneration();
+    // match: 0x00B5CB20
+    static unsigned int GetConnectionGeneration() { return s_uConnectionGeneration; }
     static unsigned int GetConnectionOffset(const Asura_AI_NavConnection *pxConnection);
     static void SetBlockCallback(void (__cdecl *pfnCallback)(unsigned int, unsigned int, const bool));
     static const Asura_AI_NavConnection *GetWaypointLink(const unsigned int uStartWaypointIndex, const unsigned int uEndWaypointIndex);
@@ -574,7 +577,8 @@ public:
     virtual void DestroyWaypointLaneLink(Asura_AI_Navigation_System::WaypointLaneLink *pxWLL); // vtable +0x20
     virtual Asura_AI_Navigation_System::WaypointLaneStructure *CreateWaypointLaneStructure(); // vtable +0x24
     virtual void DestroyWaypointLaneStructure(Asura_AI_Navigation_System::WaypointLaneStructure *pxWLS); // vtable +0x28
-    static Asura_AI_LOFData *GetLOFData();
+    // match: 0x00B5F410
+    static Asura_AI_LOFData *GetLOFData() { return s_pxLOFData; }
     static const unsigned int CONNECTION_GENERATION_INVALID;
 protected:
     Asura_AI_Navigation_System();

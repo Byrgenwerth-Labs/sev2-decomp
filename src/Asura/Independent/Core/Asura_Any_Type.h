@@ -3,6 +3,7 @@
 #include "Blackboard/Asura_Blackboard_System.h"
 #include "Collections/Asura_Collection_Vector.h"
 #include "Core/Asura_Enum_Wrapper.h"
+#include "Core/Asura_Mempool.h"
 #include "Entity/Asura_Entity.h"
 #include "Network/Asura_Guid.h"
 
@@ -37,50 +38,43 @@ enum Type {
     TYPE_BBD_FETCHER = 19,
     TYPE_BEGIN_PROJECT_TYPES = 1000,
 };
+
+template <typename T> inline int GetThisType() { return TYPE_UNKNOWN; }
+// match: 0x00B6B4F0
+template <> inline int GetThisType<float>() { return TYPE_FLOAT; }
+// match: 0x00B6B3B0
+template <> inline int GetThisType<Asura_Vector_3>() { return TYPE_VECTOR_3; }
+template <typename T> inline const char *GetTypeDesc() { return "Unknown"; }
+// match: 0x00B6C030
+template <> inline const char *GetTypeDesc<float>() { return "Float"; }
+// match: 0x00B6B910
+template <> inline const char *GetTypeDesc<Asura_Vector_3>() { return "Vector"; }
 }
 
 // pdbx: 0x1225, 4 bytes
 class Asura_Any_Type {
 public:
-    class AnyBase {
-    public:
-        virtual ~AnyBase(); // vtable +0x00
-        virtual int GetType() const = 0; // vtable +0x04
-        virtual const char *GetTypeDesc() const = 0; // vtable +0x08
-        virtual unsigned int GetSize() const = 0; // vtable +0x0C
-        virtual Asura_Any_Type::AnyBase *Clone() const = 0; // vtable +0x10
-        virtual bool Equals(const Asura_Any_Type::AnyBase &) const = 0; // vtable +0x14
-        static void Destroy(Asura_Any_Type::AnyBase *pxAnyBase);
-    };
-    template <typename T>
-    class Any : public AnyBase {
-    public:
-        Any(const T &xValue);
-        virtual int GetType() const;
-        virtual const char *GetTypeDesc() const;
-        virtual unsigned int GetSize() const;
-        virtual AnyBase *Clone() const;
-        virtual bool Equals(const AnyBase &) const;
-        static AnyBase *Create(const T &xValue);
-        T m_xValue;
-    };
+    class AnyBase;
+    template <typename T> class Any;
     Asura_Any_Type();
     Asura_Any_Type(const Asura_Any_Type &xRHS);
-    template <typename T>
-    Asura_Any_Type(const T &xValue);
+
+
 private:
     Asura_Any_Type(const unsigned int);
 public:
     ~Asura_Any_Type();
     Asura_Any_Type &operator=(const Asura_Any_Type &xRHS);
-    template <typename T>
-    Asura_Any_Type &operator=(const T &xValue);
+
+
 private:
     Asura_Any_Type &operator=(const unsigned int);
 public:
     bool operator==(const Asura_Any_Type &xRHS) const;
     template <typename T>
     bool CopyTo(T &xValue) const;
+    template <typename T>
+    bool TypesMatch(const T &xValue) const;
     template <typename T>
     T *ToPtr();
     int GetType() const;
@@ -100,107 +94,370 @@ private:
     static Asura_ResizingMempool s_x16ByteMempool;
     static Asura_ResizingMempool s_x32ByteMempool;
     static const unsigned int uCURRENT_CHUNK_VERSION;
+public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00DDAE70
+    template <typename T>
+    Asura_Any_Type(const T &xValue)
+    {
+        m_pxAnyBase = Any<T>::Create(xValue);
+        ASURA_ASSERT(GetType() != Asura_Any_Types::TYPE_UNKNOWN, "Asura_Any_Type::Asura_Any_Type - unknown type");
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00B6B530
+    template <typename T>
+    Asura_Any_Type &operator=(const T &xValue)
+    {
+        if (m_pxAnyBase != NULL) {
+            if (m_pxAnyBase->GetType() == Asura_Any_Types::GetThisType<T>()) {
+                Any<T> *pxAny = static_cast<Any<T> *>(m_pxAnyBase);
+                pxAny->m_xValue = xValue;
+                return *this;
+            } else {
+                AnyBase::Destroy(m_pxAnyBase);
+            }
+        }
+        m_pxAnyBase = Any<T>::Create(xValue);
+        ASURA_ASSERT(GetType() != Asura_Any_Types::TYPE_UNKNOWN, "Asura_Any_Type::operator= - unknown type");
+        return *this;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    class AnyBase {
+    public:
+        // match: 0x00B6BBD0
+        virtual ~AnyBase() {} // vtable +0x00
+        virtual int GetType() const = 0; // vtable +0x04
+        virtual const char *GetTypeDesc() const = 0; // vtable +0x08
+        virtual unsigned int GetSize() const = 0; // vtable +0x0C
+        virtual Asura_Any_Type::AnyBase *Clone() const = 0; // vtable +0x10
+        virtual bool Equals(const Asura_Any_Type::AnyBase &) const = 0; // vtable +0x14
+
+        // match: 0x00B5ECA0
+        static void Destroy(Asura_Any_Type::AnyBase *pxAnyBase)
+        {
+            const unsigned int uSize = pxAnyBase->GetSize();
+            pxAnyBase->~AnyBase();
+            if (uSize <= 8u) {
+                s_x8ByteMempool.Deallocate(pxAnyBase);
+            } else if (uSize <= 16u) {
+                s_x16ByteMempool.Deallocate(pxAnyBase);
+            } else if (uSize <= 32u) {
+                s_x32ByteMempool.Deallocate(pxAnyBase);
+            } else {
+
+
+
+
+
+
+
+
+
+
+                ASURA_ASSERT(false, "AnyBase::Destroy - attempting to deallocate memory that can't fit in any of our mempools.");
+            }
+        }
+    };
+    template <typename T>
+    class Any : public AnyBase {
+    public:
+        // match: 0x00B6B7F0
+        Any(const T &xValue) : m_xValue(xValue) {}
+        // match: 0x00B6B870
+        virtual int GetType() const { return Asura_Any_Types::GetThisType<T>(); }
+        // match: 0x00B6B8C0
+        virtual const char *GetTypeDesc() const { return Asura_Any_Types::GetTypeDesc<T>(); }
+        // match: 0x00B6B950
+        virtual unsigned int GetSize() const { return sizeof(Any<T>); }
+        // match: 0x00B6B990
+        virtual AnyBase *Clone() const { return Create(m_xValue); }
+        // match: 0x00B6B9F0
+        virtual bool Equals(const AnyBase &xRHS) const {
+            if (xRHS.GetType() == GetType()) {
+                const Any<T> *pxAny = static_cast<const Any<T> *>(&xRHS);
+                return m_xValue == pxAny->m_xValue;
+            } else {
+                return false;
+            }
+        }
+        static AnyBase *Create(const T &xValue);
+        T m_xValue;
+    };
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x00DDAE70
+#include "Core/Asura_MemoryManagement_DebugOff.h"
+// match: 0x00B6B670
 template <typename T>
-inline Asura_Any_Type::Asura_Any_Type(const T &xValue)
+inline Asura_Any_Type::AnyBase *Asura_Any_Type::Any<T>::Create(const T &xValue)
 {
-    m_pxAnyBase = Any<T>::Create(xValue);
-    ASURA_ASSERT(GetType() != Asura_Any_Types::TYPE_UNKNOWN, "Asura_Any_Type::Asura_Any_Type - unknown type");
+    void *pMemory;
+    const unsigned int uSize = sizeof(Any<T>);
+    if (uSize <= 8u) {
+        pMemory = s_x8ByteMempool.Allocate();
+    } else if (uSize <= 16u) {
+        pMemory = s_x16ByteMempool.Allocate();
+    } else if (uSize <= 32u) {
+        pMemory = s_x32ByteMempool.Allocate();
+    } else {
+        ASURA_ASSERT(false, "Any< T >::Create - need to add a larger mempool to support types of this size");
+        pMemory = NULL;
+    }
+    return (pMemory != NULL) ? new (pMemory) Any<T>(xValue) : NULL;
+}
+#include "Core/Asura_MemoryManagement_DebugOn.h"
+
+// match: 0x00B5EBE0
+inline Asura_Any_Type::Asura_Any_Type() : m_pxAnyBase(NULL) {}
+
+
+
+
+
+
+
+
+
+
+inline Asura_Any_Type::~Asura_Any_Type()
+{
+    if (m_pxAnyBase != NULL) {
+        AnyBase::Destroy(m_pxAnyBase);
+        m_pxAnyBase = NULL;
+    }
+}
+
+// match: 0x00B6B3F0
+inline int Asura_Any_Type::GetType() const
+{
+    return (m_pxAnyBase != NULL) ? m_pxAnyBase->GetType() : Asura_Any_Types::TYPE_NONE;
+}
+
+// match: 0x00B6B340
+template <typename T>
+inline bool Asura_Any_Type::TypesMatch(const T &xValue) const
+{
+    return Asura_Any_Types::GetThisType<T>() == GetType();
+}
+
+// match: 0x00B6AD60
+template <typename T>
+inline bool Asura_Any_Type::CopyTo(T &xValue) const
+{
+    if (!TypesMatch(xValue)) {
+        return false;
+    }
+    xValue = static_cast<const Any<T> *>(m_pxAnyBase)->m_xValue;
+    return true;
 }

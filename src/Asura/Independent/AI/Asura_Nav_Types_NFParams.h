@@ -5,10 +5,11 @@
 class Asura_Chunk_Stream;
 
 namespace Asura_Navigation {
-// pdbx: 0x73D9, 8 bytes, vtable 0x0191CD18
+// vtable: 0x0191CD18
 class NavigationFunctorParams {
 public:
-    NavigationFunctorParams(const int iType);
+    // match: 0x00B6C700
+    NavigationFunctorParams(const int iType) : m_iType(iType) {}
     virtual ~NavigationFunctorParams() = 0; // vtable +0x00
     Asura_Navigation::NavigationFunctorParams &operator=(const Asura_Navigation::NavigationFunctorParams &xRHS);
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x04
@@ -17,13 +18,13 @@ public:
     int GetType() const;
 private:
     /* 0x0004 */ int m_iType;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };
 }
 
 // guess: Asura_Navigation::AwayFromNFParams: out-of-line functions in Asura_Nav_Types_NFParams.cpp (5)
 namespace Asura_Navigation {
-// pdbx: 0x22D1E, 44 bytes, vtable 0x0191CD54
+// vtable: 0x0191CD54
 class AwayFromNFParams : public Asura_Navigation::NavigationFunctorParams {
 public:
     AwayFromNFParams(const int iType);
@@ -41,7 +42,7 @@ private:
 
 // guess: Asura_Navigation::AwayFromCombinedNFParams: out-of-line functions in Asura_Nav_Types_NFParams.cpp (5)
 namespace Asura_Navigation {
-// pdbx: 0x22D30, 172 bytes, vtable 0x0191CD68
+// vtable: 0x0191CD68
 class AwayFromCombinedNFParams : public Asura_Navigation::AwayFromNFParams {
 public:
     AwayFromCombinedNFParams();
@@ -69,7 +70,7 @@ private:
 
 // guess: Asura_Navigation::AwayFromInDirNFParams: out-of-line functions in Asura_Nav_Types_NFParams.cpp (5)
 namespace Asura_Navigation {
-// pdbx: 0x22D42, 76 bytes, vtable 0x0191CD7C
+// vtable: 0x0191CD7C
 class AwayFromInDirNFParams : public Asura_Navigation::AwayFromNFParams {
 public:
     AwayFromInDirNFParams();
@@ -86,7 +87,7 @@ private:
 
 // guess: Asura_Navigation::AwayFromInRangeNFParams: out-of-line functions in Asura_Nav_Types_NFParams.cpp (5)
 namespace Asura_Navigation {
-// pdbx: 0x22D54, 80 bytes, vtable 0x0191CD90
+// vtable: 0x0191CD90
 class AwayFromInRangeNFParams : public Asura_Navigation::AwayFromNFParams {
 public:
     AwayFromInRangeNFParams();
@@ -104,7 +105,7 @@ private:
 
 // guess: Asura_Navigation::BreadthFirstNFParams: out-of-line functions in Asura_Nav_Types_NFParams.cpp (5)
 namespace Asura_Navigation {
-// pdbx: 0xFF78, 12 bytes, vtable 0x0191CDA4
+// vtable: 0x0191CDA4
 class BreadthFirstNFParams : public Asura_Navigation::NavigationFunctorParams {
 public:
     BreadthFirstNFParams(const int iType);
@@ -121,7 +122,7 @@ private:
 
 // guess: Asura_Navigation::BreadthFirstInDirNFParams: out-of-line functions in Asura_Nav_Types_NFParams.cpp (5)
 namespace Asura_Navigation {
-// pdbx: 0x22D66, 44 bytes, vtable 0x0191CDB8
+// vtable: 0x0191CDB8
 class BreadthFirstInDirNFParams : public Asura_Navigation::BreadthFirstNFParams {
 public:
     BreadthFirstInDirNFParams(const int iType);
@@ -138,7 +139,7 @@ private:
 
 // guess: Asura_Navigation::BreadthFirstInDirToIdealNFParams: out-of-line functions in Asura_Nav_Types_NFParams.cpp (5)
 namespace Asura_Navigation {
-// pdbx: 0x22D78, 48 bytes, vtable 0x0191CDCC
+// vtable: 0x0191CDCC
 class BreadthFirstInDirToIdealNFParams : public Asura_Navigation::BreadthFirstInDirNFParams {
 public:
     BreadthFirstInDirToIdealNFParams();
@@ -155,7 +156,7 @@ private:
 
 // guess: Asura_Navigation::FromToCombinedNFParams: out-of-line functions in Asura_Nav_Types_NFParams.cpp (5)
 namespace Asura_Navigation {
-// pdbx: 0x7405, 136 bytes, vtable 0x0191CD2C
+// vtable: 0x0191CD2C
 class FromToCombinedNFParams : public Asura_Navigation::NavigationFunctorParams {
 public:
     FromToCombinedNFParams();
@@ -183,7 +184,7 @@ private:
 
 // guess: Asura_Navigation::FromToWithRangeNFParams: out-of-line functions in Asura_Nav_Types_NFParams.cpp (5)
 namespace Asura_Navigation {
-// pdbx: 0x22D0C, 52 bytes, vtable 0x0191CD40
+// vtable: 0x0191CD40
 class FromToWithRangeNFParams : public Asura_Navigation::NavigationFunctorParams {
 public:
     FromToWithRangeNFParams();

@@ -328,24 +328,21 @@ private:
 // match: 0x00B4CF10
 inline Asura_Collection::~Asura_Collection() {}
 
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00B4CE60
-inline Asura_Collection::Asura_Collection(Asura_CollectionHelper_Allocation *pxAllocator)
-    : m_pxAllocator(pxAllocator)
-{
-}
+inline Asura_Collection::Asura_Collection(Asura_CollectionHelper_Allocation *pxAllocator) : m_pxAllocator(pxAllocator) {}
+inline Asura_Collection::Asura_Collection(const Asura_Collection &xOther) : m_pxAllocator(xOther.m_pxAllocator) {}
 
-inline Asura_Collection::Asura_Collection(const Asura_Collection &xOther)
-    : m_pxAllocator(xOther.m_pxAllocator)
+// match: 0x00B5AF10
+inline void Asura_Collection::SetAllocator(Asura_CollectionHelper_Allocation *pxAllocator)
 {
+    if (m_pxAllocator == NULL || pxAllocator == NULL) {
+        m_pxAllocator = pxAllocator;
+    } else {
+
+
+
+
+
+        ASURA_ASSERT(false, "Trying to set a collection allocator a second time");
+    }
 }

@@ -226,15 +226,16 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
+    // match: 0x0180F8E0
+    Asura_ListElt<T> *operator[](unsigned int uIndex) const
+    {
+        for (Asura_ListElt<T> *pxCurr = m_pxFront; pxCurr != NULL; pxCurr = pxCurr->Next(), --uIndex) {
+            if (uIndex == 0) {
+                return pxCurr;
+            }
+        }
+        return NULL;
+    }
 
 
 
