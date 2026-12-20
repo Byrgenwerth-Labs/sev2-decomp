@@ -19,6 +19,7 @@ public:
     Asura_ConstIterator_RandomAccess(const Asura_ConstIterator_RandomAccess<TCollection> &xOther);
     THIS_CLASS &operator=(const THIS_CLASS &xOther);
     int operator-(const THIS_CLASS &xOther) const;
+    THIS_CLASS operator+(const unsigned int uOffset) const;
     bool operator==(const THIS_CLASS &) const;
     bool operator!=(const THIS_CLASS &) const;
     void Next();
@@ -43,15 +44,14 @@ protected:
     unsigned int m_uCurrent;
 };
 
-
-
-
-
-
-
-
-
-
+// match: 0x00C19600
+template <class CollectionType>
+inline Asura_ConstIterator_RandomAccess<CollectionType> Asura_ConstIterator_RandomAccess<CollectionType>::operator+(const unsigned int uOffset) const
+{
+    THIS_CLASS xResult(*this);
+    xResult.Increment(uOffset);
+    return xResult;
+}
 
 
 

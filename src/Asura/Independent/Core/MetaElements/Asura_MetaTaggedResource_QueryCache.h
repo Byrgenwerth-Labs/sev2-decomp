@@ -1,11 +1,12 @@
 #pragma once
 
+#include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Collections/Asura_Collection_HashTable.h"
+#include "Collections/Asura_Collection_Vector.h"
+#include "Collections/Asura_CollectionHelper_Algorithms.h"
+#include "Core/Asura_GeneralPurposeFunctors.h"
 #include "Core/MetaElements/Asura_MetaTag_Query.h"
 
-class Asura_Chunk_Stream;
-template <typename T> class Asura_Collection_Vector;
-template <typename T> class Asura_ConstReferenceWrapper;
 template <typename T> class Asura_MetaTaggedResource_Library;
 
 // pdbx: 0x24625, 136 bytes
@@ -34,6 +35,8 @@ private:
     Asura_MetaTaggedResource_QueryCache(const Asura_MetaTaggedResource_QueryCache<T> &);
 public:
     void Clear();
+    template <typename TResourceFindFunctor>
+    bool ReadFromChunkStream(Asura_Chunk_Stream &xStream, TResourceFindFunctor &xResourceFindFunctor);
     bool WriteToChunkStream(Asura_Chunk_Stream &) const;
     const Asura_Collection_Vector<Asura_ConstReferenceWrapper<T> > *FindResources(const Asura_MetaTag_Query &) const;
     const Asura_Collection_Vector<Asura_ConstReferenceWrapper<T> > *FindResources(const Asura_MetaTag_Query &, typename Asura_MetaTaggedResource_Library<T>::NotFoundFunctor_Base *) const;
@@ -46,3 +49,222 @@ private:
     static const unsigned int s_uChunkVersion;
     Asura_MetaTaggedResource_QueryCache<T> &operator=(const Asura_MetaTaggedResource_QueryCache<T> &);
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00C17CC0
+inline Asura_MetaTag_QueryCacheKey::Asura_MetaTag_QueryCacheKey(const Asura_MetaTag_Query &xQuery, unsigned int uNotFoundClassHash)
+    : m_xQuery(xQuery)
+    , m_uNotFoundClassHash(uNotFoundClassHash)
+{
+}
+// match: 0x00C19300
+inline unsigned int Asura_MetaTag_QueryCacheKey::GetHashID() const
+{
+    unsigned int uHash = m_xQuery.GetHashID();
+    if (m_uNotFoundClassHash != 0)
+    {
+        uHash = Asura_ConcatenateHashID_Binary(uHash, &m_uNotFoundClassHash, sizeof(m_uNotFoundClassHash));
+    }
+    return uHash;
+}
+// match: 0x00C18150
+inline bool Asura_MetaTag_QueryCacheKey::operator==(const Asura_MetaTag_QueryCacheKey &xOther) const
+{
+    if (m_uNotFoundClassHash != xOther.m_uNotFoundClassHash)
+    {
+        return false;
+    }
+    if (m_xQuery.GetSize() != xOther.m_xQuery.GetSize())
+    {
+        return false;
+    }
+    return Asura_CollectionHelper_Algorithms::Equal(m_xQuery.GetBegin(), m_xQuery.GetEnd(), xOther.m_xQuery.GetBegin());
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <typename T>
+template <typename TResourceFindFunctor>
+inline bool Asura_MetaTaggedResource_QueryCache<T>::ReadFromChunkStream(Asura_Chunk_Stream &xStream, TResourceFindFunctor &xResourceFindFunctor)
+{
+    Asura_Chunk_Stream_ReadHelper<1> xReadHelper(xStream);
+    if (xReadHelper.ReadAndCheckVersion(2, 0xFFFFFFFFu))
+    {
+        unsigned int uNumKeys;
+        if (xReadHelper.Read(1, uNumKeys))
+        {
+            for (unsigned int u = 0; u < uNumKeys; ++u)
+            {
+                Asura_MetaTag_Query xQuery;
+                xQuery.ReadFromChunkStream(xStream);
+
+                unsigned int uFilterClassHash;
+                xReadHelper.ReadOld(1, 2, uFilterClassHash);
+
+                unsigned int uNotFoundClassHash;
+                xReadHelper.Read(1, uNotFoundClassHash);
+
+                Asura_MetaTag_QueryCacheKey xKey(xQuery, uNotFoundClassHash);
+                const bool bKeyAlreadyExists = m_xCachedResults.Contains(xKey);
+
+                unsigned int uNumResources;
+                xReadHelper.Read(1, uNumResources);
+
+                Results xNewResults(uNumResources, NULL);
+                for (unsigned int v = 0; v < uNumResources; ++v)
+                {
+                    unsigned int uResourceHash;
+                    xReadHelper.Read(1, uResourceHash);
+
+                    if (!bKeyAlreadyExists)
+                    {
+                        const T *pxResource = xResourceFindFunctor.FindResource(uResourceHash);
+                        if (pxResource == NULL)
+                        {
+                            ASURA_ASSERTF(false, "Failed to find resource %08X when reading data for the mete-tag query-cache.", uResourceHash);
+                        }
+                        else
+                        {
+                            xNewResults.Insert(Asura_ConstReferenceWrapper<T>(*pxResource));
+                        }
+                    }
+                }
+
+                if (!bKeyAlreadyExists)
+                {
+                    m_xCachedResults.Insert(xKey, xNewResults);
+                }
+            }
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+    else
+    {
+        return false;
+    }
+}
