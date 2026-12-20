@@ -240,9 +240,11 @@ protected:
     virtual void OnEntityActivate();
     virtual void OnEntityDeactivate();
 private:
-    /* 0x0008:0 */ unsigned int m_bShouldAddToUpdateListWhenActivated : 1;
     union {
-        /* 0x0008:1 */ unsigned int m_bIsInClientUpdateableList : 1;
+        struct {
+            /* 0x0008:0 */ unsigned int m_bShouldAddToUpdateListWhenActivated : 1;
+            /* 0x0008:1 */ unsigned int m_bIsInClientUpdateableList : 1;
+        };
         /* 0x0008 */ unsigned int m_uClientFlags;
     };
     static Asura_Classified_List<Asura_Entity_Client> s_xList;
