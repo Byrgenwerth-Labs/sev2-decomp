@@ -210,11 +210,7 @@ public:
             } else {
                 m_pxFront = pxToRemove->m_pxNext;
             }
-            if (s_pMemReturnFuncPtr != NULL) {
-                s_pMemReturnFuncPtr(pxToRemove);
-            } else {
-                delete pxToRemove;
-            }
+            s_pMemReturnFuncPtr ? s_pMemReturnFuncPtr(pxToRemove) : delete pxToRemove;
             return true;
         } else {
             return false;
