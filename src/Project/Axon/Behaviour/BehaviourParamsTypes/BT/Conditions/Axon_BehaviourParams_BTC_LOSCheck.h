@@ -19,8 +19,6 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
     /* 0x0044 */ Axon_MetaValue m_xSourcePosition;
     /* 0x0064 */ unsigned int m_uSourceHashID;
     /* 0x0068 */ Axon_MetaValue m_xTargetPosition;
@@ -32,6 +30,10 @@ public:
     /* 0x00D4 */ unsigned int m_uFlagsToTestFor;
     /* 0x00D8 */ bool m_bBoundingBoxOnly;
     /* 0x00DC */ unsigned int m_uTestAgainstType;
+    // match: 0x014B69D0
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x014B6A20
+    static const char *GetTypeNameStatic() { return "LOS Check"; }
 private:
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };

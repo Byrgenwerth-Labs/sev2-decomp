@@ -16,5 +16,5 @@ public:
     static const char *GetTypeNameStatic();
     /* 0x00E0 */ bool m_bUseIgnoreForAIVisionLOSFlag;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1000;
 };
