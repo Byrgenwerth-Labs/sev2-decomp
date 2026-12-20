@@ -120,7 +120,7 @@ Every tool is a C program (tooling is written in C, not Python) built with `cmak
 | `class`: a class or enum as a C++ declaration with offsets (`--module` selects one module's layout) | `pdbx.exe type <name\|0xTI> [--module <object>]` |
 | `data`: value of a global or constant from the target image (typed from the PDB, or raw with `--as`) | `pdbx.exe data <0xVA\|name> [--count N] [--as float\|double\|int\|uint\|str\|wstr\|bytes]` |
 | `skeleton`: a starting unit (functions in line order, `// match:` lines, signatures, parameter and local names; `--lift` fills bodies with lifted drafts) | `pdbx.exe skeleton <object> [--lift]` |
-| `lift`: C++ body drafts lifted from VC9 `-Od` machine code (`--all-trivial`, `--stats`) | `pdbx.exe lift [<0xVA\|name\|object\|path>] [--all-trivial] [--stats]` |
+| `lift`: C++ body drafts lifted from VC9 `-Od` machine code (`--all-trivial`, `--stats`) | `pdbx.exe lift [<0xVA\|name\|object\|path> ...] [--all-trivial] [--stats]` |
 | `header`: a starting header (its classes with the PDB's layout, its inline functions on their lines with `// match:` lines), or a compile-ready declaration header bank (`--bank`) | `pdbx.exe header <path>` (`--list`: the headers by inline functions; `--bank [--top N \| --all \| <path>...] [--out <folder>] [--dry-run] [--verify]`: declaration bank) |
 | `place`: insert one or all missing inline functions into a header on their PDB lines without moving occupied lines | `pdbx.exe place <header> <0xVA> [--from <file>] [--write]`, `pdbx.exe place --missing <header> [--object <obj>] [--write]` |
 | `linecheck`: find `// match:` functions whose opening brace (or header range) drifted from the PDB | `pdbx.exe linecheck [<file\|dir>...]` |
@@ -131,6 +131,8 @@ Every tool is a C program (tooling is written in C, not Python) built with `cmak
 | `diff <function>`: ours against the target's, side by side, referents named (repeatable) | `match.exe src/<path>.cpp --diff <name> [--diff <name> ...]` (a short name will do: `ReadFromChunkStream`; `--diff-all` for every non-`MATCH` function) |
 | `temp-offset`: measure the VC9 `-ZI` `$T` counter offset (mod 1024) for temporary-layout `DIFF`s | `match.exe src/<path>.cpp --temp-offset` (measurement only, in scratch) |
 | `temp-stops`: stop claimed temp-layout `DIFF`s and lift temp-layout stops that `MATCH` again without moving lines | `match.exe --temp-stops [<unit>...] [--write] [--jobs N]` |
+| `includes`: original PDB headers and MD5 checksums against our compile's deps record | `match.exe src/<path>.cpp --includes` |
+| `merge-check`: post-merge check on changed files under `src\` for duplicate header definitions, duplicate annotations and linecheck shifts | `match.exe --merge-check [<git-rev>]` |
 | `build`: every unit | `match.exe --all` (in parallel, `--jobs N`; unchanged objects are reused, `--rebuild` compiles all) |
 | the unit's command line as compiled here | `match.exe src/<path>.cpp --cmd` |
 | `disasm`: the target's code, referents and float constants named | `match.exe --disasm <0xVA\|name> [...] [--size N]` |

@@ -1402,7 +1402,7 @@ inline float Asura_Bounding_Box::GetSurfaceArea() const
 
 
 // match: 0x00FCE420
-// stop: SHARED REFERENT module-local helper copy (tool gap)
+// stop: SHARED REFERENT module-local LargeFloat copy (tool gap)
 inline void Asura_Bounding_Rectangle::Reset()
 {
 

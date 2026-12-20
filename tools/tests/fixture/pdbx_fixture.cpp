@@ -102,3 +102,13 @@ extern "C" int fixture_header_user(void)
     float fTwice = Twice(1.5f);
     return xCounter.Get() + xInts.Value() + xChars.Value() + Twice(3) + (fTwice > 2.0f);
 }
+
+static int WideSink(const wchar_t *wszName)
+{
+    return (int)wszName[0];
+}
+
+extern "C" int fixture_wide_user(void)
+{
+    return WideSink(L"Network.DLC.OpenStore") + WideSink(L"A");
+}

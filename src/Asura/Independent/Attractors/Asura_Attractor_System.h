@@ -57,10 +57,10 @@ private:
 
 
 
-
-
-
-
+// match: 0x017B5580
+inline const Asura_Attractor_Compiled *Asura_Attractor_Handler::GetAttractor(const int iIndex) const { return &m_pxCompiledAttractors[iIndex]; }
+// match: 0x017B5630
+inline int Asura_Attractor_Handler::GetNumAttractors() const { return m_iNumCompiledAttractors; }
 
 
 
@@ -133,8 +133,10 @@ public:
     static void Reset();
     // match: 0x00C15A10
     static Asura_Attractor_System *GetInstance() { ASURA_ASSERT(s_pxInstance != NULL, "Asura_Attractor_System not created"); return s_pxInstance; }
-    const Asura_Attractor_Compiled *GetAttractor(const int iIndex);
-    int GetNumAttractors();
+    // match: 0x017B5520
+    const Asura_Attractor_Compiled *GetAttractor(const int iIndex) { return GetCurrentHandler().GetAttractor(iIndex); }
+    // match: 0x017B55D0
+    int GetNumAttractors() { return GetCurrentHandler().GetNumAttractors(); }
     const Asura_Attractor_Compiled *GetAttractorByID(unsigned int);
     void CollectAttractors(const Asura_Vector_3 &, const Asura_Matrix_3x3 &, const float, const float, void (__cdecl *)(void *, const Asura_Attractor_Compiled *const), void *, bool);
     void CollectAttractors(const Asura_Vector_3 &, const Asura_Vector_3 &, const float, const float, void (__cdecl *)(void *, const Asura_Attractor_Compiled *const), void *, bool);

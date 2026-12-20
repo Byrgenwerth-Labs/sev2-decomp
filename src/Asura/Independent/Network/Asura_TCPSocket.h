@@ -14,9 +14,11 @@ class Asura_TCPSocket_Listener;
 class Asura_TCPSocket {
 public:
     static void UnitTest();
-    static ASURA_TCP_LOGGING_LEVEL GetLoggingLevel();
+    // match: 0x01087E40
+    static ASURA_TCP_LOGGING_LEVEL GetLoggingLevel() { return s_eLoggingLevel; }
     static void SetLoggingLevel(ASURA_TCP_LOGGING_LEVEL eLevel);
-    unsigned int GetSocket() const;
+    // match: 0x0108C480
+    unsigned int GetSocket() const { return m_xSocketHandle; }
 protected:
     Asura_TCPSocket(int iType, int iProtocol);
     virtual ~Asura_TCPSocket();
@@ -135,3 +137,31 @@ protected:
     unsigned int m_uLastSuspectListCheck;
     static Asura_ReliableConnectionID s_xNextConnectionID;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01088CF0
+inline Asura_ReliableConnectionID Asura_TCPSocket_Connection::GetID() const { return m_xID; }
+// match: 0x01088A00
+inline int Asura_TCPSocket_Connection::GetIDAsInt() const { return m_xID.AsInt(); }
+// match: 0x0141A790
+inline unsigned int Asura_TCPSocket_Connection::GetRemoteAddress() const { return m_uRemoteAddress; }
+// match: 0x0141A7D0
+inline unsigned short Asura_TCPSocket_Connection::GetRemotePort() const { return m_usRemotePort; }
+// match: 0x0141A810
+inline void Asura_TCPSocket_Connection::SetRemoteSteamID(CSteamID xSteamID) { m_xSteamID = xSteamID; }
+// match: 0x010892E0
+inline CSteamID Asura_TCPSocket_Connection::GetRemoteSteamID() const { return m_xSteamID; }

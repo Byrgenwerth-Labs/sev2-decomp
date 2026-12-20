@@ -149,14 +149,14 @@ public:
     void SetScale(const unsigned int, const float);
     bool IsActive() const;
     float GetValue(const unsigned int) const;
-    unsigned int GetNumMappings() const;
+    // match: 0x00C12990
+    unsigned int GetNumMappings() const { return m_uNumberOfMappings; }
     unsigned int GetNumMappingsOfType(const unsigned int) const;
     const Asura_ControlMapping *GetMapping(const unsigned int) const;
     const Asura_ControlMapping_DeviceShake *GetMappingAsDeviceShake(const unsigned int) const;
     void ResetValues();
     void ResetValue(const unsigned int);
     void SetControllerIndex(unsigned int);
-
 
 
 

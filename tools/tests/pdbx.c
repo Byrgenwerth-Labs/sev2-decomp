@@ -434,13 +434,32 @@ static int test_lift(const char *out, const char *exe, const Tsv *t) {
     CHECK_STR(lr.stmts.data[0].text, "return x + x;");
     lift_result_free(&lr);
 
-    /* CLI entry points: lift --stats, lift Base::Get, skeleton --lift */
+    /* fixture_wide_user -> UTF-16 string literals L"Network.DLC.OpenStore" and L"A" */
+    r = row(f, "name", "fixture_wide_user");
+    REQUIRE(r >= 0 && lift_function(lc, (u32)r, &lr));
+    CHECK(lr.ok && lr.full);
+    {
+        bool saw_long = false, saw_short = false;
+        for (size_t i = 0; i < lr.stmts.len; i++) {
+            if (strstr(lr.stmts.data[i].text, "L\"Network.DLC.OpenStore\"")) saw_long = true;
+            if (strstr(lr.stmts.data[i].text, "L\"A\"")) saw_short = true;
+        }
+        CHECK(saw_long);
+        CHECK(saw_short);
+    }
+    lift_result_free(&lr);
+
+    /* CLI entry points: lift --stats, lift Base::Get, multi-target lift, skeleton --lift */
     char *stats_args[] = {"--stats"};
     char *one_args[] = {"Base::Get"};
+    char *multi_args[] = {"Base::Get", "Base::Set"};
+    char *multi_bad[] = {"Base::Get", "NoSuchLiftTarget"};
     char *bad_args[] = {"NoSuchLiftTarget"};
     char *skel_args[] = {"pdbx_fixture.obj", "--lift"};
     CHECK_U64((u64)cmd_lift(&ts, 1, stats_args), 0);
     CHECK_U64((u64)cmd_lift(&ts, 1, one_args), 0);
+    CHECK_U64((u64)cmd_lift(&ts, 2, multi_args), 0);
+    CHECK_U64((u64)cmd_lift(&ts, 2, multi_bad), 1);
     CHECK_U64((u64)cmd_lift(&ts, 1, bad_args), 1);
     CHECK_U64((u64)cmd_skeleton(&ts, 2, skel_args), 0);
 

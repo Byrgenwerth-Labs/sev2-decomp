@@ -300,3 +300,391 @@ void rules_typedefs_free(RulesTypeDefVec *v) {
     }
     vec_free(v);
 }
+
+/* ---- rules_scan_file_defs: function definitions and canonical signatures for a single file -------------------- */
+
+typedef struct {
+    u32 line;
+    RulesCondBranch *stack;
+    size_t len;
+} CondSnap;
+typedef VEC(CondSnap) CondSnapVec;
+
+static void build_cond_snaps(const SrcFile *f, CondSnapVec *snaps) {
+    VEC(RulesCondBranch) st = {0};
+    u32 next_id = 1;
+    for (size_t i = 0; i < f->toks.len; i++) {
+        const Tok *t = &f->toks.data[i];
+        if (t->kind != TK_HASH || !t->dir || i + 1 >= f->toks.len) continue;
+        const Tok *kw = &f->toks.data[i + 1];
+        if (kw->dir != t->dir || kw->kind != TK_IDENT) continue;
+        bool changed = false;
+        if (rl_teq(f, kw, "if") || rl_teq(f, kw, "ifdef") || rl_teq(f, kw, "ifndef")) {
+            RulesCondBranch b = {next_id++, 0};
+            vec_push(&st, b);
+            changed = true;
+        } else if (rl_teq(f, kw, "elif") || rl_teq(f, kw, "else")) {
+            if (st.len) st.data[st.len - 1].branch++;
+            changed = true;
+        } else if (rl_teq(f, kw, "endif")) {
+            if (st.len) st.len--;
+            changed = true;
+        }
+        if (changed) {
+            CondSnap sn = {t->line, NULL, st.len};
+            if (st.len) {
+                sn.stack = xmalloc(st.len * sizeof *sn.stack);
+                memcpy(sn.stack, st.data, st.len * sizeof *sn.stack);
+            }
+            vec_push(snaps, sn);
+        }
+    }
+    vec_free(&st);
+}
+
+static void copy_cond_at(const CondSnapVec *snaps, u32 line, RulesCondBranch **out, size_t *nout) {
+    *out = NULL;
+    *nout = 0;
+    const CondSnap *best = NULL;
+    for (size_t i = 0; i < snaps->len; i++) {
+        if (snaps->data[i].line <= line) best = &snaps->data[i];
+        else break;
+    }
+    if (!best || !best->len) return;
+    *out = xmalloc(best->len * sizeof **out);
+    memcpy(*out, best->stack, best->len * sizeof **out);
+    *nout = best->len;
+}
+
+/* Walks backwards from `gt` (a '>' token) to its matching '<' within [0, gt]. Returns NONE if unbalanced. */
+static u32 scan_back_angles(const SrcFile *f, u32 gt) {
+    int depth = 0;
+    for (u32 k = gt + 1; k-- > 0;) {
+        if (rl_ceq(f, k, ">")) depth++;
+        else if (rl_ceq(f, k, ">>")) depth += 2;
+        else if (rl_ceq(f, k, "<") && --depth == 0) return k;
+        else if (rl_ceq(f, k, ";") || rl_ceq(f, k, "{") || rl_ceq(f, k, "}")) return NONE;
+    }
+    return NONE;
+}
+
+/* Extracts template parameter names from a `template <...>` list spanning (lt, gt) and appends them to `tparams`. */
+static void collect_tparams_from_angles(const SrcFile *f, u32 lt, u32 gt, StrList *tparams) {
+    u32 cur = lt + 1;
+    while (cur < gt) {
+        u32 end = cur;
+        int pd = 0, ad = 0, bd = 0;
+        while (end < gt) {
+            if (rl_ceq(f, end, "(")) pd++;
+            else if (rl_ceq(f, end, ")") && pd) pd--;
+            else if (rl_ceq(f, end, "<")) ad++;
+            else if (rl_ceq(f, end, ">") && ad) ad--;
+            else if (rl_ceq(f, end, "[")) bd++;
+            else if (rl_ceq(f, end, "]") && bd) bd--;
+            else if (rl_ceq(f, end, ",") && !pd && !ad && !bd) break;
+            end++;
+        }
+        /* Truncate at top-level '=' (default template argument). */
+        u32 cut = end;
+        pd = ad = bd = 0;
+        for (u32 k = cur; k < end; k++) {
+            if (rl_ceq(f, k, "(")) pd++;
+            else if (rl_ceq(f, k, ")") && pd) pd--;
+            else if (rl_ceq(f, k, "<")) ad++;
+            else if (rl_ceq(f, k, ">") && ad) ad--;
+            else if (rl_ceq(f, k, "[")) bd++;
+            else if (rl_ceq(f, k, "]") && bd) bd--;
+            else if (rl_ceq(f, k, "=") && !pd && !ad && !bd) {
+                cut = k;
+                break;
+            }
+        }
+        if (cut > cur && rl_cident(f, cut - 1) && !rl_is_builtin_type(f, cut - 1) &&
+            !rl_ceq(f, cut - 1, "class") && !rl_ceq(f, cut - 1, "typename")) {
+            vec_push(tparams, rl_ctext(f, cut - 1));
+        }
+        cur = end < gt ? end + 1 : gt;
+    }
+}
+
+/* Collects template parameter names from any `template<...>` immediately preceding code token `tok`. Returns true if
+ * at least one `template<...>` prefix was found. */
+static bool collect_preceding_tparams(const SrcFile *f, u32 tok, StrList *tparams) {
+    bool found = false;
+    /* Collect outermost-first by recording ranges then adding in forward order. */
+    u32 lts[8], gts[8];
+    size_t n = 0;
+    u32 cur = tok;
+    while (cur >= 2 && rl_ceq(f, cur - 1, ">") && n < COUNTOF(lts)) {
+        u32 lt = scan_back_angles(f, cur - 1);
+        if (lt == NONE || lt == 0 || !rl_ceq(f, lt - 1, "template")) break;
+        lts[n] = lt;
+        gts[n] = cur - 1;
+        n++;
+        cur = lt - 1;
+    }
+    for (size_t i = n; i-- > 0;) {
+        found = true;
+        collect_tparams_from_angles(f, lts[i], gts[i], tparams);
+    }
+    return found;
+}
+
+static int find_tparam(const StrList *tparams, const char *s, size_t n) {
+    for (size_t i = 0; i < tparams->len; i++) {
+        if (strlen(tparams->data[i]) == n && memcmp(tparams->data[i], s, n) == 0) return (int)i;
+    }
+    return -1;
+}
+
+static bool is_word_char_byte(char c) {
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '$';
+}
+
+static void sb_append_tok_norm(StrBuf *sb, const char *s, size_t n, const StrList *tparams) {
+    char tbuf[32];
+    int tp = find_tparam(tparams, s, n);
+    if (tp >= 0) {
+        int wn = snprintf(tbuf, sizeof tbuf, "$T%d", tp);
+        s = tbuf;
+        n = (size_t)wn;
+    }
+    if (sb->len && n && is_word_char_byte(sb->data[sb->len - 1]) && is_word_char_byte(s[0])) sb_putc(sb, ' ');
+    sb_append(sb, s, n);
+}
+
+/* Normalizes a name string (e.g. "Asura_StringBuffer<BUFFER_SIZE>::Print") by substituting template params and
+ * removing extraneous whitespace. */
+static void normalize_name_str(const char *name, const StrList *tparams, StrBuf *sb) {
+    const char *p = name;
+    while (*p) {
+        while (*p == ' ' || *p == '\t') p++;
+        if (!*p) break;
+        if (is_word_char_byte(*p)) {
+            const char *s = p;
+            while (is_word_char_byte(*p)) p++;
+            sb_append_tok_norm(sb, s, (size_t)(p - s), tparams);
+        } else if (p[0] == ':' && p[1] == ':') {
+            sb_puts(sb, "::");
+            p += 2;
+        } else {
+            sb_putc(sb, *p++);
+        }
+    }
+}
+
+static bool is_type_kw_or_qual(const SrcFile *f, u32 ci) {
+    return rl_is_builtin_type(f, ci) || rl_ceq(f, ci, "const") || rl_ceq(f, ci, "volatile") ||
+           rl_ceq(f, ci, "struct") || rl_ceq(f, ci, "class") || rl_ceq(f, ci, "union") || rl_ceq(f, ci, "enum") ||
+           rl_ceq(f, ci, "typename");
+}
+
+static void normalize_one_param(const SrcFile *f, u32 pa, u32 pb, const StrList *tparams, StrBuf *sb) {
+    /* Strip default value '= ...'. */
+    int pd = 0, ad = 0, bd = 0;
+    for (u32 k = pa; k < pb; k++) {
+        if (rl_ceq(f, k, "(")) pd++;
+        else if (rl_ceq(f, k, ")") && pd) pd--;
+        else if (rl_ceq(f, k, "<")) ad++;
+        else if (rl_ceq(f, k, ">") && ad) ad--;
+        else if (rl_ceq(f, k, "[")) bd++;
+        else if (rl_ceq(f, k, "]") && bd) bd--;
+        else if (rl_ceq(f, k, "=") && !pd && !ad && !bd) {
+            pb = k;
+            break;
+        }
+    }
+    while (pa < pb && rl_ceq(f, pa, "register")) pa++;
+    if (pa >= pb) return;
+    if (rl_ceq(f, pa, "...")) {
+        sb_puts(sb, "...");
+        return;
+    }
+
+    /* Locate optional parameter declarator name to omit (e.g. `int x`, `int a[4]`, `void (*pfn)(int)`). */
+    u32 omit = NONE;
+    /* Check function-pointer / member-pointer declarator: `(... * [const] name ...)(...)`. */
+    for (u32 k = pa; k < pb; k++) {
+        if (!rl_ceq(f, k, "(")) continue;
+        u32 rp = f->match[k];
+        if (rp == NONE || rp >= pb) continue;
+        bool has_ptr = false;
+        u32 last_id = NONE;
+        for (u32 m = k + 1; m < rp; m++) {
+            if (rl_ceq(f, m, "*") || rl_ceq(f, m, "&")) has_ptr = true;
+            else if (rl_cident(f, m) && !is_type_kw_or_qual(f, m)) last_id = m;
+        }
+        if (has_ptr && last_id != NONE && rp + 1 < pb && (rl_ceq(f, rp + 1, "(") || rl_ceq(f, rp + 1, "["))) {
+            omit = last_id;
+            break;
+        }
+    }
+    if (omit == NONE) {
+        /* Find end before any trailing array bounds `[...]`. */
+        u32 base_end = pb;
+        while (base_end > pa && rl_ceq(f, base_end - 1, "]")) {
+            u32 lb = f->match[base_end - 1];
+            if (lb == NONE || lb < pa) break;
+            base_end = lb;
+        }
+        if (base_end > pa + 1 && rl_cident(f, base_end - 1) && !is_type_kw_or_qual(f, base_end - 1) &&
+            !rl_ceq(f, base_end - 2, "::")) {
+            omit = base_end - 1;
+        }
+    }
+
+    /* Check top-level const/volatile to drop (C++ ignores top-level cv-qualifiers on parameter types). */
+    bool has_indirection = false;
+    u32 last_star = NONE;
+    for (u32 k = pa; k < pb; k++) {
+        if (k == omit) continue;
+        if (rl_ceq(f, k, "*") || rl_ceq(f, k, "&")) {
+            has_indirection = true;
+            if (rl_ceq(f, k, "*")) last_star = k;
+        }
+    }
+    for (u32 k = pa; k < pb; k++) {
+        if (k == omit) continue;
+        /* Drop top-level const/volatile when no pointer/ref at all, or after the last '*' (not inside parens). */
+        if (rl_ceq(f, k, "const") || rl_ceq(f, k, "volatile")) {
+            if (!has_indirection) continue;
+            if (last_star != NONE && k > last_star) {
+                bool after_only_cv_or_omit = true;
+                for (u32 m = last_star + 1; m < pb; m++) {
+                    if (m == omit) continue;
+                    if (!rl_ceq(f, m, "const") && !rl_ceq(f, m, "volatile")) {
+                        after_only_cv_or_omit = false;
+                        break;
+                    }
+                }
+                if (after_only_cv_or_omit) continue;
+            }
+        }
+        const Tok *t = rl_ctok(f, k);
+        sb_append_tok_norm(sb, f->text + t->off, t->len, tparams);
+    }
+}
+
+static char *build_body_sig_key(const SrcFile *f, const Body *b, bool *templated_out) {
+    StrList tparams = {0};
+    bool tpl = false;
+    /* Collect template parameters from enclosing templated classes first (outermost -> innermost). */
+    if (b->cls != NONE) {
+        u32 chain[16];
+        size_t nc = 0;
+        for (u32 ci = b->cls; ci != NONE && nc < COUNTOF(chain); ci = f->classes.data[ci].owner) {
+            chain[nc++] = ci;
+        }
+        for (size_t i = nc; i-- > 0;) {
+            const ClassDef *cd = &f->classes.data[chain[i]];
+            if (cd->templated) {
+                tpl = true;
+                collect_preceding_tparams(f, cd->key_tok, &tparams);
+            }
+        }
+    }
+    if (collect_preceding_tparams(f, b->sig, &tparams)) tpl = true;
+    if (strchr(b->name, '<')) tpl = true;
+    *templated_out = tpl;
+
+    StrBuf sb = {0};
+    normalize_name_str(b->name, &tparams, &sb);
+    sb_putc(&sb, '(');
+    u32 lp = b->lparen, rp = b->rparen;
+    if (lp != NONE && rp != NONE && rp > lp) {
+        bool only_void = (rp == lp + 2 && rl_ceq(f, lp + 1, "void"));
+        if (!only_void) {
+            u32 cur = lp + 1;
+            bool first = true;
+            while (cur < rp) {
+                u32 end = cur;
+                int pd = 0, ad = 0, bd = 0;
+                while (end < rp) {
+                    if (rl_ceq(f, end, "(")) pd++;
+                    else if (rl_ceq(f, end, ")") && pd) pd--;
+                    else if (rl_ceq(f, end, "<")) ad++;
+                    else if (rl_ceq(f, end, ">") && ad) ad--;
+                    else if (rl_ceq(f, end, "[")) bd++;
+                    else if (rl_ceq(f, end, "]") && bd) bd--;
+                    else if (rl_ceq(f, end, ",") && !pd && !ad && !bd) break;
+                    end++;
+                }
+                if (!first) sb_putc(&sb, ',');
+                first = false;
+                normalize_one_param(f, cur, end, &tparams, &sb);
+                cur = end < rp ? end + 1 : rp;
+            }
+        }
+    }
+    sb_putc(&sb, ')');
+    /* Trailing cv-qualifiers between ')' and '{' (before any ':' ctor init list or 'throw'). */
+    if (rp != NONE && b->open != NONE) {
+        for (u32 k = rp + 1; k < b->open; k++) {
+            if (rl_ceq(f, k, ":") || rl_ceq(f, k, "throw")) break;
+            if (rl_ceq(f, k, "const")) sb_puts(&sb, " const");
+            else if (rl_ceq(f, k, "volatile")) sb_puts(&sb, " volatile");
+        }
+    }
+    strlist_free(&tparams);
+    return sb_detach(&sb);
+}
+
+bool rules_scan_file_defs(const char *path, RulesFuncDefVec *out) {
+    memset(out, 0, sizeof *out);
+    char *abs = fs_abspath(path);
+    SrcFile sf;
+    if (!rl_src_load(&sf, abs, path)) {
+        free(abs);
+        return false;
+    }
+    free(abs);
+    RulesResult dummy = {0};
+    Run run = {&dummy, NULL, {0}, NULL};
+    rl_parse_brackets(&sf);
+    rl_parse_structure(&run, &sf);
+
+    CondSnapVec snaps = {0};
+    build_cond_snaps(&sf, &snaps);
+
+    for (size_t i = 0; i < sf.bodies.len; i++) {
+        const Body *b = &sf.bodies.data[i];
+        if (!b->name || !*b->name) continue;
+        RulesFuncDef d = {0};
+        d.name = xstrdup(b->name);
+        char *nk = rl_name_key(b->name);
+        d.erased_name = rl_name_erased(nk);
+        free(nk);
+        d.sig_key = build_body_sig_key(&sf, b, &d.templated);
+        d.line = b->sig < sf.code.len ? rl_ctok(&sf, b->sig)->line : 0;
+        d.open_line = b->open < sf.code.len ? rl_ctok(&sf, b->open)->line : 0;
+        d.close_line = b->close < sf.code.len ? rl_ctok(&sf, b->close)->line : 0;
+        d.in_class = b->cls != NONE;
+        copy_cond_at(&snaps, d.open_line ? d.open_line : d.line, &d.conds, &d.nconds);
+        vec_push(out, d);
+    }
+
+    for (size_t i = 0; i < snaps.len; i++) free(snaps.data[i].stack);
+    vec_free(&snaps);
+    rl_src_free(&sf);
+    rules_result_free(&dummy);
+    return true;
+}
+
+void rules_funcdefs_free(RulesFuncDefVec *v) {
+    for (size_t i = 0; i < v->len; i++) {
+        free(v->data[i].name);
+        free(v->data[i].erased_name);
+        free(v->data[i].sig_key);
+        free(v->data[i].conds);
+    }
+    vec_free(v);
+}
+
+bool rules_defs_exclusive(const RulesFuncDef *a, const RulesFuncDef *b) {
+    for (size_t i = 0; i < a->nconds; i++) {
+        for (size_t j = 0; j < b->nconds; j++) {
+            if (a->conds[i].if_id == b->conds[j].if_id && a->conds[i].branch != b->conds[j].branch) return true;
+        }
+    }
+    return false;
+}
