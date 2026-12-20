@@ -32,6 +32,8 @@ class Asura_Matrix_3x3;
 class Asura_Quat;
 class Asura_Vector_3;
 
+#define ASURA_ANIMATION_SKIN_COUNT 3
+
 // pdbx: 0x669A, 72 bytes
 class Asura_Cached_KeyFrame {
 public:
@@ -89,13 +91,14 @@ public:
     bool GetVelocity(Asura_Vector_3 *pxOutput) const;
     bool GetAngularVelocity(Asura_Vector_3 *pxOutputAxis, float *pfOutputAngle) const;
     bool GetMovementOffset(Asura_Vector_3 *pxOutputPos, Asura_Quat *pxOutputQuat) const;
-    int GetFlagsForAllAnimsLastFrame() const;
+    // match: 0x00BCEE00
+    int GetFlagsForAllAnimsLastFrame() const { m_xControllerData.UpdateAnimFlags(this); return m_xControllerData.GetAnimFlagsForLastFrame(); }
     const Asura_Vector_3 &GetPosition() const;
     const Asura_Matrix_3x3 &GetOrientation() const;
     const Asura_Quat &GetOrientQuat() const;
     unsigned int GetPositionUpdateStamp() const;
     unsigned int GetLastRenderedFrameStamp() const;
-    const Asura_Hierarchy_Skin *GetSkin(unsigned int uSkin) const;
+    const Asura_Hierarchy_Skin *GetSkin(unsigned int uSkin = 0) const;
     unsigned int GetSkinHashID(unsigned int uSkin) const;
     unsigned int GetSkinCount() const;
     unsigned int GetRenderSkinCount() const;
@@ -104,17 +107,20 @@ public:
     unsigned int GetParentEntityGUID() const;
     unsigned int GetRootParentEntityGUID() const;
     const Asura_AnimationController_Group &GetRootControllerGroup() const;
-    Asura_AnimationController_Group &GetRootControllerGroup();
+    // match: 0x00BA3120
+    Asura_AnimationController_Group &GetRootControllerGroup() { return m_xControllerData.GetRootControllerGroup(); }
     // match: 0x014DEC90
     const Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int uHash) const { return const_cast<Asura_Animation_ControllerData &>(m_xControllerData).GetControllerGroupFromHash(uHash); }
-    Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int uHash);
+    // match: 0x00BA3180
+    Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int uHash) { return m_xControllerData.GetControllerGroupFromHash(uHash); }
     const Asura_AnimationController_Animation *GetControllerAnimationFromHash(const unsigned int uHash) const;
     Asura_AnimationController_Animation *GetControllerAnimationFromHash(const unsigned int uHash);
     const Asura_Hierarchy_Tween *GetTweenStore() const;
     Asura_Hierarchy_Tween *GetTweenStore();
     Asura_Animation_ControllerData &GetControllerData();
     void SetSkin(unsigned int uHashSkin, unsigned int uSkinIndex);
-    void SetParent(Asura_Animation *pxParentAnimation);
+    // match: 0x0116D330
+    void SetParent(Asura_Animation *pxParentAnimation) { m_pxParent = pxParentAnimation; }
     void SetParentEntity(unsigned int uGUID);
     bool GetRespectMaterialOverrides() const;
     void SetRespectMaterialOverrides(bool bRespectMaterialOverrides, bool bPropagateToAttachments);
@@ -198,7 +204,8 @@ public:
     void RemoveFromUpdateBoneDataList(Asura_Animation_BoneDataModifier *pxModifier);
     void UpdateLighting(unsigned int uRenderFlags) const;
     virtual void UpdateLighting(const Asura_Vector_3 &xLightingPosition) const; // vtable +0x0C
-    unsigned int GetNumTimerUpdates() const;
+    // match: 0x014E1380
+    unsigned int GetNumTimerUpdates() const { return m_xControllerData.GetTimerUpdateStamp(); }
 protected:
     void Initialise();
     void UpdateBoneWorkspace(const Asura_Hierarchy_Tween &xTweenStore, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation) const;

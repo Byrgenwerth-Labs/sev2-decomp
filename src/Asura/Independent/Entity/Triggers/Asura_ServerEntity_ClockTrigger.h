@@ -7,7 +7,7 @@
 class Asura_Chunk_Stream;
 class Asura_Entity;
 
-// pdbx: 0x1F593, 112 bytes, vtable 0x01957690
+// vtable: 0x01957690
 class Asura_ServerEntity_ClockTrigger : public Asura_ServerEntity_Trigger {
 public:
     enum TriggerType {
@@ -59,13 +59,21 @@ public:
     };
     Asura_ServerEntity_ClockTrigger(unsigned short usClassification, const bool bInitiallyActive);
     Asura_ServerEntity_ClockTrigger(unsigned short usClassification, unsigned int uGuid);
-    virtual ~Asura_ServerEntity_ClockTrigger();
+    // match: 0x00E7A1D0
+    virtual ~Asura_ServerEntity_ClockTrigger() {}
     static Asura_Entity *Create(unsigned int uGuid);
     virtual void Update();
 protected:
-    virtual bool ShouldTrigger();
-    virtual void OnTrigger();
-    virtual void OnUnTrigger();
+
+
+
+
+    // match: 0x00E7A0A0
+    virtual bool ShouldTrigger() { return false; }
+    // match: 0x00E7A0E0
+    virtual void OnTrigger() {}
+    // match: 0x00E7A120
+    virtual void OnUnTrigger() {}
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void UpdateHourRepeat();

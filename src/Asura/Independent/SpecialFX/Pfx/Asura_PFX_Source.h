@@ -17,12 +17,18 @@ class Asura_RandomGenerator;
 template <typename T> class Asura_Spline;
 class Asura_Vector_3;
 
+// vtable: 0x019A29AC
 // pdbx: 0x93E3, 60 bytes, vtable 0x019A29AC
 class Asura_PFX_Source {
 public:
     typedef Asura_Collection_Vector<Asura_Photon *> PhotonCollection;
-    Asura_PFX_Source(Asura_PFX_Effect *pxEffect, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xDirection, unsigned int uTemplateNameHash);
-    virtual ~Asura_PFX_Source(); // vtable +0x00
+    // match: 0x011FB590
+    Asura_PFX_Source(Asura_PFX_Effect *pxEffect, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xDirection, unsigned int uTemplateNameHash)
+        : m_pxEffect(pxEffect), m_uTemplateNameHash(uTemplateNameHash), m_xPosition(xPosition), m_xDirection(xDirection)
+    {
+    }
+    // match: 0x011FB6A0
+    virtual ~Asura_PFX_Source() {} // vtable +0x00
     virtual void Update(bool, const Asura_Spline<Asura_Vector_3> *) = 0; // vtable +0x04
     virtual void Render() = 0; // vtable +0x08
     virtual void Stop(bool) = 0; // vtable +0x0C
@@ -37,13 +43,15 @@ public:
     virtual unsigned int GetRenderSortKey(const unsigned int) const = 0; // vtable +0x30
     const Asura_Vector_3 &GetPosition() const;
 protected:
-    Asura_RandomGenerator *GetRNG() const;
+    // match: 0x011FDA60
+    Asura_RandomGenerator *GetRNG() const { return Asura_Random::GetSharedGenerator(); }
     /* 0x0004 */ Asura_PFX_Effect *m_pxEffect;
     /* 0x0008 */ unsigned int m_uTemplateNameHash;
     /* 0x000C */ Asura_Vector_3 m_xPosition;
     /* 0x0018 */ Asura_Matrix_3x3 m_xDirection;
 };
 
+// vtable: 0x019A296C
 // pdbx: 0x94E0, 140 bytes, vtable 0x019A296C
 class Asura_PFX_Particle_Source : public Asura_PFX_Source {
 public:
@@ -55,7 +63,8 @@ public:
     virtual void Stop(bool bImmediate);
     virtual void Restart();
     virtual void ExpandBoundingBox(Asura_Bounding_Box &xOutputBB, const float fEffectLifeTime) const;
-    virtual bool IsRunning() const;
+    // match: 0x011FB6E0
+    virtual bool IsRunning() const { return m_uNumParticles > 0; }
     virtual void SetPosAndOri(const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 *pxOri, const bool bForceMoveParticles);
     virtual void SetAge(const float fAgeInSeconds);
     virtual void Pregenerate(const float fEffectLifetime);
@@ -65,8 +74,10 @@ public:
     void SetTrailSource(Asura_PFX_Trail_Source *pxTrailSource);
     // match: 0x011F01A0
     unsigned int GetNumParticles() const { return m_uNumParticles; }
-    const Asura_Vector_3 &GetPosition() const;
-    const Asura_Matrix_3x3 &GetOrientation() const;
+    // match: 0x012004C0
+    const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
+    // match: 0x01200500
+    const Asura_Matrix_3x3 &GetOrientation() const { return m_xDirection; }
     const Asura_PFX_Volume &GetVolume() const;
     void SetVolume(const Asura_PFX_Volume &xVolume);
     // match: 0x01699200

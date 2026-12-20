@@ -53,8 +53,8 @@ Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Axon_ChooseNod
 
 
 
-
-
+// match: 0x01859B90
+inline unsigned int Axon_ChooseNode_PickItem::GetType() const { return m_uType; }
 
 
 

@@ -1986,8 +1986,8 @@ void Asura_Decal_System::Render()
 
 
 
-
 // match: 0x013CEF20
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Decal_System::CalculateNormalTangentAndBinormal(const Asura_Vector_3 *pxPositions, const Asura_Vector_2 *pxTextureCoords, Asura_Vector_3 &rxNormal, Asura_Vector_3 &rxTangent, Asura_Vector_3 &rxBinormal)
 {
     float afDU[2];

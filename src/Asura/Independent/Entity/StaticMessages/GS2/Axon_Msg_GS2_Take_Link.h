@@ -15,7 +15,42 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
-    void SetLinkGuid(unsigned int uLinkGuid);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0181A170
+    void SetLinkGuid(unsigned int uLinkGuid) { m_uLinkGuid = uLinkGuid; }
     unsigned int GetLinkGuid() const;
 private:
     /* 0x0000 */ unsigned int m_uLinkGuid;

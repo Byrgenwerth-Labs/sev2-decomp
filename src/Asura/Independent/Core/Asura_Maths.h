@@ -2311,29 +2311,28 @@ public:
 
     }
 
-    void ScaleCoefficientsForIrradiance();
-    float operator[](unsigned int) const;
+    // match: 0x0101ECB0
+    void ScaleCoefficientsForIrradiance()
+    {
+        const float fConst1 = 4.0f / 17.0f;
+        const float fConst2 = 8.0f / 17.0f;
 
+        m_afRedCoefficients[0] *= fConst1;
+        m_afRedCoefficients[1] *= fConst2;
+        m_afRedCoefficients[2] *= fConst2;
+        m_afRedCoefficients[3] *= fConst2;
 
+        m_afGreenCoefficients[0] *= fConst1;
+        m_afGreenCoefficients[1] *= fConst2;
+        m_afGreenCoefficients[2] *= fConst2;
+        m_afGreenCoefficients[3] *= fConst2;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    // match: 0x0101EB80
+        m_afBlueCoefficients[0] *= fConst1;
+        m_afBlueCoefficients[1] *= fConst2;
+        m_afBlueCoefficients[2] *= fConst2;
+        m_afBlueCoefficients[3] *= fConst2;
+    }
+    float operator[](unsigned int) const;    // match: 0x0101EB80
     float &operator[](unsigned int u)
     {
         return m_afCoefficient[u];

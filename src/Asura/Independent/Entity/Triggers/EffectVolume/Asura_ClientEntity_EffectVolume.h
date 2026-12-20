@@ -14,11 +14,14 @@ public:
     typedef Asura_Entity_Client PARENT;
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     static Asura_Entity *CreateFromCreateMessage(const Asura_Message *pxMessage);
-    Asura_EffectVolume_EntityParameters &GetData();
+    // match: 0x01219450
+    Asura_EffectVolume_EntityParameters &GetData() { return m_xData; }
     Asura_ClientEntity_EffectVolume(unsigned short usClassification, unsigned int uGuid);
     virtual ~Asura_ClientEntity_EffectVolume();
-    static Asura_ClientEntity_EffectVolume *FindEntity(unsigned int uGuid);
-    static const Asura_Hashed_List<Asura_ClientEntity_EffectVolume> *GetList();
+    // match: 0x01219BE0
+    static Asura_ClientEntity_EffectVolume *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
+    // match: 0x01219490
+    static const Asura_Hashed_List<Asura_ClientEntity_EffectVolume> *GetList() { return &s_xList; }
 private:
     virtual void ReadFromClientCreateStream(Asura_Chunk_Stream &xStream); // vtable +0x04
     static Asura_Hashed_List<Asura_ClientEntity_EffectVolume> s_xList;
