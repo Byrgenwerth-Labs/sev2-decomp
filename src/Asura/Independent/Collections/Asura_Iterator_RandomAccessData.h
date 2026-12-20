@@ -106,6 +106,9 @@ inline bool Asura_ConstIterator_RandomAccess<CollectionType>::IsDone() const { r
 // match: 0x00D04510
 template <class CollectionType>
 inline bool Asura_ConstIterator_RandomAccess<CollectionType>::IsValid() const { return IsIterating(); }
+// match: 0x00D13610
+template <class CollectionType>
+inline bool Asura_ConstIterator_RandomAccess<CollectionType>::IsInvalid() const { return !IsIterating(); }
 
 // match: 0x00D05000
 template <class CollectionType>
@@ -123,9 +126,6 @@ inline int Asura_ConstIterator_RandomAccess<CollectionType>::operator-(const THI
 {
     return static_cast<int>(m_uCurrent - xOther.m_uCurrent);
 }
-
-
-
 
 
 
