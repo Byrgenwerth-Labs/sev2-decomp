@@ -60,7 +60,9 @@ public:
     static bool Dedicated_CanStartGame();
     static void Dedicated_RequestStartGame();
     static void Dedicated_CreateLobby();
-    static unsigned int GetDedicatedMapHash();
+    // match: 0x01654C30
+    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
+    static unsigned int GetDedicatedMapHash() { return s_uDedicatedMapHash; }
     static const Asura_Lobby_ListEntry *Browse_GetListGame(unsigned int uGameIndex);
     static void Browse_ListGameJoin(unsigned int uGameIndex);
 private:
