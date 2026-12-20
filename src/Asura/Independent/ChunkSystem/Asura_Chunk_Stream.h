@@ -1117,3 +1117,19 @@ private:
     bool m_bCanResize;
     Asura_Chunk_Memory_Stream &operator=(const Asura_Chunk_Memory_Stream &);
 };
+
+class Asura_SaveBlock_Base;
+
+class Asura_Chunk_SaveBlock_Stream : public Asura_Chunk_Stream {
+public:
+    Asura_Chunk_SaveBlock_Stream(Asura_SaveBlock_Base *pxSaveBlock);
+    virtual ~Asura_Chunk_SaveBlock_Stream();
+    virtual unsigned int Read(unsigned int uSize, void *pBuffer);
+    virtual unsigned int Skip(unsigned int uSize);
+    virtual unsigned int Write(unsigned int uSize, const void *pBuffer, unsigned int uPadding);
+    virtual unsigned int Write(unsigned int uSize, const void *pBuffer);
+    virtual unsigned int GetPosition() const;
+    virtual int PeekInt();
+private:
+    Asura_SaveBlock_Base *m_pxSaveBlock;
+};
