@@ -33,10 +33,10 @@ void Asura_FSFX_System::Platform_EndRender() { }
 // match: 0x013E6EB0
 void Asura_FSFX_System::Platform_SetViewport(float, float, float, float) { }
 // match: 0x013E6EE0
-int Asura_FSFX_Template::Platform_GetPlatformFlag()
-{
+int Asura_FSFX_Template::Platform_GetPlatformFlag() {
     return 0;
 }
+
 
 
 
