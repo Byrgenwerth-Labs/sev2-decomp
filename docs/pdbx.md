@@ -10,9 +10,10 @@ tests do).
 | command | what it prints |
 |---|---|
 | `pdbx.exe extract [--force]` | writes every table (atomically) and prints the counts per table and the time; does nothing when every table is newer than the PDB, the exe and `pdbx.exe` itself, unless `--force` |
-| `pdbx.exe func <0xVA\|name\|decorated name>` | the function card; several matches are listed |
-| `pdbx.exe module <object\|index\|path substring>` | the module card; several matches are listed |
+| `pdbx.exe func <0xVA\|name\|decorated name> [...]` | one or more function cards separated by a blank line; several matches per argument are listed |
+| `pdbx.exe module <object\|index\|path substring> [--cards]` | the module card (`--cards` appends every function card of the module in source-line order); several matches are listed |
 | `pdbx.exe type <name\|0xTI>` | a class, struct, union or enum as a C++ declaration with offsets; every complete definition of the name |
+| `pdbx.exe data <0xVA\|name> [--count N] [--as float\|double\|int\|uint\|str\|wstr\|bytes]` | the value of a global or constant from the target image, typed from the PDB when known, raw otherwise |
 | `pdbx.exe skeleton <object\|path substring> [--lift]` | a starting `.cpp` for the module, on stdout (`--lift` replaces each body with its lifted draft) |
 | `pdbx.exe header <path\|substring>` | a draft of one header, on stdout; several matches are listed |
 | `pdbx.exe header --list [pattern]` | the project's headers with their counts, most inline functions first |
@@ -58,7 +59,8 @@ lines (4):
 
 The card also names the vtable slots that hold the function. Locals are indented by block depth; a block shows its
 code range, and the unnamed static data inside a function (its -RTC1 frame descriptor, switch tables) is marked as
-such.
+such. Several addresses or names may be passed in one call (`pdbx.exe func 0xA 0xB Name`), printing each card
+separated by a blank line.
 
 ### module
 
@@ -69,6 +71,27 @@ source first, then the headers whose inline functions it compiled, then those wi
 with their CRCs, then the files the object read (`files.tsv`): index, number of line entries, checksum (kind and the
 first 8 hex digits) and path, headers and the `.pch` included, `>` marking the module's source and `*` the files
 the repository already has under `src/` (the path map `config/paths.tsv`; without a path map no file is marked).
+With `--cards`, every non-thunk function card of the module is appended in source-line order (the module's source
+first, then headers, then functions without line entries).
+
+### data
+
+Reads the bytes of a global or constant from the target PE image (`exe`) and prints its value:
+
+```
+pdbx.exe data <0xVA|name> [--count N] [--as float|double|int|uint|str|wstr|bytes]
+```
+
+The subject is an address (`0x<VA>`) or a name looked up in `publics.tsv` (exact decorated name) and `globals.tsv`
+(exact name, `::last` component, else substring/glob across globals and publics; multiple hits are listed). Without
+`--as`, a global known to the PDB is formatted recursively from `types.tsv` and `members.tsv`: scalars (including
+`bool`, enums by enumerator name, bitfields, pointers with target symbol or string preview), arrays (printable
+`char[]`/`wchar_t[]` as strings; other arrays element-by-element up to 64 or `--count N`), and structs/classes/unions
+(base subobjects, `vfptr`s and typed members with offsets). Without a PDB global type, known publics (`__real@`,
+`__xmm@`, `??_C@_0`/`??_C@_1` strings, `??_7` vtables) are decoded automatically, and any other address falls back
+to a hex/ASCII dump (`--count N` bytes, default 64). With `--as`, the bytes are decoded directly as `float`, `double`,
+`int`, `uint`, narrow `str`, UTF-16LE `wstr`, or raw `bytes` (`--count N` elements or bytes). Uninitialised addresses
+in virtual-only section tails (`.bss` / `.data` tail) are zero-filled and marked `uninitialised in image`.
 
 ### type
 
@@ -309,20 +332,27 @@ the selected module or all hand-written functions.
 What it lifts:
 
 - **Prologue and epilogue:** skips `[0, dbg_start)` and `[dbg_end, end)`, trailing `_RTC_CheckStackVars` /
-  `__security_check_cookie` / SEH unwind / constructor `mov eax, [ebp-this]` idioms, and indirect-call
-  `mov esi, esp` / `cmp esi, esp` / `_RTC_CheckEsp` checks.
+  `__security_check_cookie` / SEH unwind / constructor `mov eax, [ebp-this]` idioms, and mid-body `-RTC1`
+  instrumentation (`mov esi/edi/ebx, esp` / `cmp reg, esp` / `_RTC_CheckEsp` checks and `cmp byte ptr [ebp-X], 0` /
+  `_RTC_UninitUse` uninitialised-local guard blocks).
 - **Data, types and members:** resolves parameters and locals by `[ebp±n]` and `[ebx±n]` (16-byte SSE-aligned
   frames) and `S_BLOCK32` scope, selects the exact complete class definition for multi-definition classes via the
-  method's `mfunction` type index, follows pointer and member chains (including bitfields, arrays and base
-  classes), formats enum constants, `bool` literals, `NULL`, character escapes, unsigned suffixes for overloaded
-  calls, and narrowing `static_cast<T>(...)` for `-W4 -WX`.
-- **Trivial and compound idioms:** empty bodies, `return` (scalars, floats, enums, members, globals, and `sret`
-  return-by-value UDTs), member/local/global assignments, POD struct copies (`m_xBox = xBox`), constructors (vptr
-  stores skipped, base/member initializer lists), destructors (vptr stores and base/member dtor calls skipped),
-  direct calls through the ILT, IAT imports, virtual calls via vtables, operator sugar (`>>`, `<<`, `=`, `[]`,
-  ...), arithmetic/bitwise/SSE2/x87 float ops, carry-flag `sbb` boolean idioms, `if`/`else`, `for`/`while` loops,
-  short-circuit `&&` and ternary/boolean temp materialisation, and `Asura_AssertFired` macro blocks (collapsed to
-  `ASURA_ASSERT(cond)` / `ASURA_ASSERT(cond, "desc")`).
+  method's `mfunction` type index, reads `__LINE__Var` statics, follows pointer and member chains (including
+  bitfields, arrays and base classes), formats enum constants, `bool` literals, `NULL`, character escapes, unsigned
+  suffixes for overloaded calls, and narrowing `static_cast<T>(...)` for `-W4 -WX`.
+- **Trivial and compound idioms:** empty bodies, `return` (scalars, floats, enums, members, globals, `sret`
+  return-by-value UDTs, and early `return`s / `break` / `continue` inside `if` and loops), member/local/global
+  assignments, POD struct copies (`m_xBox = xBox`), constructors (vptr stores skipped, base/member initializer lists),
+  destructors (vptr stores and base/member dtor calls skipped), `new T(args)` / `new T[N]` expressions through debug
+  `operator new(size, file, line, 0)` and `operator new[]` (with overflow-checked `mul`/`seto`/`neg`/`or` and
+  `` `vector constructor iterator' ``), implicit local/member array construction/destruction
+  (`` `vector constructor iterator' `` / `` `vector destructor iterator' ``), direct calls through the ILT, IAT
+  imports, virtual calls via `vfptr` vtables (even across intervening instructions), calls through member function
+  pointers (`(obj->*pmf)(...)`) and plain function pointers (using `types.tsv` and `S_CALLSITEINFO`), operator sugar
+  (`>>`, `<<`, `=`, `[]`, ...), arithmetic/bitwise/SSE2/x87 float ops, SSE2 `ucomiss`/`lahf`/`test ah` and x87
+  `fcomp`/`fnstsw`/`test ah` floating-point compares, carry-flag `sbb` boolean idioms, `if`/`else`, `for`/`while`
+  loops, short-circuit `&&` and ternary/boolean temp materialisation, and `Asura_AssertFired` macro blocks (collapsed
+  to `ASURA_ASSERT(cond)` / `ASURA_ASSERT(cond, "desc")`).
 - **Honesty:** instructions that cannot be cleanly lifted are never guessed — they are printed as
   `// unrec +0xOFFSET: <insn>` comments on their source line and counted in `partial lift`. Only `match.exe`
   verifies whether a draft matches.
@@ -367,4 +397,5 @@ and the `xref` command over them. Its header `fixture/pdbx_fixture.h` (included 
 `header` a class with one-line and multi-line inline functions and a nested enum, a class template and a function
 template instantiated twice each, and the source's classes to guess; the test checks the draft's lines, `--list`,
 and `header --bank` (`--dry-run`, exact declarations, declared-only inline methods, parameter names, guessed `.cpp`
-owners, generalised `Box<T>` and `rules_scan_types`). `pick` is checked on the target only.
+owners, generalised `Box<T>` and `rules_scan_types`), plus batched `func`, `module --cards` and `data` (typed and
+raw `--as`). `pick` is checked on the target only.
