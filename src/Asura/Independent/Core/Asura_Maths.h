@@ -355,3 +355,6 @@ public:
     Asura_Vector_3 GetFar(const Asura_Vector_3 &);
 };
 
+const float LargeFloat = 1.0e30f;
+
+
