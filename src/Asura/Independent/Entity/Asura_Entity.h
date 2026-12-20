@@ -103,8 +103,10 @@ public:
 protected:
     void Send(Asura_Message *pxMessage, unsigned int uTo) const;
     virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint); // vtable +0x34
-    const Asura_Entity::Status &GetStatus() const;
-    const Asura_Entity::Status &GetTemplateStatus() const;
+    // match: 0x00E0F910
+    const Asura_Entity::Status &GetStatus() const { return m_xStatus; }
+    // match: 0x00E0F950
+    const Asura_Entity::Status &GetTemplateStatus() const { return m_xTemplateStatus; }
     void SetStatusFromLoad(Asura_Entity::Status xStatus);
     void SetTemplateInstanceStatusFromLoad(Asura_Entity::Status xStatus);
     void InitialiseClientEntityStatus();
