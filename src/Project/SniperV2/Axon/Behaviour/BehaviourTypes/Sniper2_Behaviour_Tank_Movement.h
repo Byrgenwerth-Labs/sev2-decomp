@@ -109,3 +109,6 @@ private:
     static float s_fAngVelocityAcceleration;
 public:
 };
+
+// match: 0x014A4700
+inline void Sniper2_Behaviour_Tank_Movement::SetShouldTurnToFaceMGThreat(bool bVal) { m_bTurnToFaceMGThreat = bVal; }
