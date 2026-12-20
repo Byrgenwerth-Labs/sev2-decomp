@@ -326,8 +326,10 @@ class AwayFromInRangePathFindFunctor : public Asura_Navigation::AwayFromPathFind
 public:
     AwayFromInRangePathFindFunctor();
     virtual ~AwayFromInRangePathFindFunctor();
-    void SetMaxDistanceFromCenter(const float fDistance);
-    void SetCentralPosition(const Asura_Vector_3 &xPosition);
+    // match: 0x01827B40
+    void SetMaxDistanceFromCenter(const float fDistance) { m_fMaxDistanceFromCenterSQ = fDistance * fDistance; }
+    // match: 0x01827B90
+    void SetCentralPosition(const Asura_Vector_3 &xPosition) { m_xCentralPosition = xPosition; }
     const Asura_Vector_3 &GetCentralPosition() const;
     float GetMaxDistanceFromCenterSQ() const;
     virtual bool IsBaseOrDerivativeOf(const int iSearchFunctorType) const;
