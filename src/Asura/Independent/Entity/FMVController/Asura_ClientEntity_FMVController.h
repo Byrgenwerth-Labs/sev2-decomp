@@ -5,7 +5,7 @@
 
 class Asura_Chunk_Stream;
 class Asura_Entity;
-template <typename T> class Asura_Hashed_List;
+#include "Core/Asura_HashedList.h"
 class Asura_Message;
 class Asura_Message_FMVController_ClientCreate;
 class Asura_VideoToTexture;
