@@ -82,10 +82,6 @@ public:
 
 
 
-
-
-
-
     // match: 0x00C00240
     Asura_Value() : m_eValueType(VT_INT), m_xValue()
     {

@@ -174,11 +174,6 @@ struct Asura_AI_NavConnection {
 
 
 
-
-
-
-
-
     // match: 0x00C42CB0
     void SetLength(const float fLength)
     {
