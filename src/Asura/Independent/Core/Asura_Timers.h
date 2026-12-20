@@ -8,39 +8,195 @@ public:
     static void Reset();
     static void Shutdown();
     static void HandlePrimaryTimer();
-    static float GetFrameRate() { return s_fFrameRate; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    static float GetFrameRate()
+    {
+        return s_fFrameRate;
+    }
+
     static float GetSmoothedFrameRate() { return s_fSmoothedFrameRate; }
-    static float GetFrameTime() { return s_fFrameTime; }
+
+    static float GetFrameTime()
+    {
+        return s_fFrameTime;
+    }
     static float GetTimeInFrame();
     static float GetTimeInFrame_Uncapped();
-    static float GetGameTimeSlice() { return s_fGameTime; }
+
+
+
+
+    static float GetGameTimeSlice()
+    {
+        return s_fGameTime;
+    }
     static float GetPreviousFrameTime();
-    static float GetLocalUnscaledTime() { return s_fLocalUnscaledTime; }
-    static float GetLocalScaledTime() { return s_fLocalScaledTime; }
+
+
+
+
+
+    static float GetLocalUnscaledTime()
+    {
+        return s_fLocalUnscaledTime;
+    }
+
+    static float GetLocalScaledTime()
+    {
+        return s_fLocalScaledTime;
+    }
     static void SetGameTimeScale(float);
-    static float GetGameTimeScale() { return s_fGameTimeScale; }
-    static unsigned int GetFrameNumber() { return s_uFrameNumber; }
-    static float GetServerAbsoluteTime() { return s_fServerAbsoluteTime; }
-    static float GetGlobalGameTime() { return s_fLocalScaledTime; }
+
+
+
+
+
+
+
+
+
+    // match: 0x00BDB020
+    // Asura_Timers::GetGameTimeScale
+    static float GetGameTimeScale()
+    {
+        return s_bSystemPause ? 0.0f : s_fGameTimeScale;
+    }
+
+    static unsigned int GetFrameNumber()
+    {
+        return s_uFrameNumber;
+    }
+
+
+
+
+    static float GetServerAbsoluteTime()
+    {
+        return s_fServerAbsoluteTime;
+    }
+
+
+    static float GetGlobalGameTime()
+    {
+        return s_fLocalScaledTime;
+    }
     static void UpdateServerAbsoluteTime(float, float, bool);
     static void NeedToResyncServerAbsoluteTime();
     static bool HasServerAbsoluteTimeBeenSynchronised();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00CF8310
+    // Asura_Timers::GetMSecsSinceStart
     static unsigned int GetMSecsSinceStart() { return s_uMilliSecondsSinceStart; }
     static unsigned int GetMSecsSinceStart_Continuous();
     static void SetFixedFrameRate(float);
     static void SetFixedFrameTime(float);
     static float GetFixedFrameRate();
     static float GetFixedFrameTime();
-    static float GetActualFrameRate() { return s_fActualFrameRate; }
-    static float GetActualFrameTime() { return s_fActualFrameTime; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    static float GetActualFrameRate()
+    {
+        return s_fActualFrameRate;
+    }
+    static float GetActualFrameTime()
+    {
+        return s_fActualFrameTime;
+    }
+
+
+
     static void SetMaxFrameRate(float fMaxFrameRate) { s_fMaxFrameRate = fMaxFrameRate; }
     static float GetMaxFrameRate() { return s_fMaxFrameRate; }
     static float GetEffectiveMinFrameTime();
-    static __int64 GetCurTicks() { return Platform_GetCurTicks(); }
-    static __int64 GetElapsedTicks(__int64 xStartTicks) { return Platform_GetElapsedTicks(xStartTicks); }
-    static float TicksToSeconds(__int64 uTicks) { return Platform_TicksToSeconds(uTicks); }
-    static __int64 SecondsToTicks(float fSeconds) { return Platform_SecondsToTicks(fSeconds); }
+
+
+
+
+
+
+
+    static __int64 GetCurTicks()
+    {
+        return Platform_GetCurTicks();
+    }
+    static __int64 GetElapsedTicks(__int64 xStartTicks)
+    {
+        return Platform_GetElapsedTicks(xStartTicks);
+    }
+    static float TicksToSeconds(__int64 uTicks)
+    {
+        return Platform_TicksToSeconds(uTicks);
+    }
+    static __int64 SecondsToTicks(float fSeconds)
+    {
+        return Platform_SecondsToTicks(fSeconds);
+    }
     static void SetSystemPause(bool);
+
     static bool GetSystemPause() { return s_bSystemPause; }
 
 private:

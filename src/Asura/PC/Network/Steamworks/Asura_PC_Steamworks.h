@@ -1,8 +1,7 @@
 #pragma once
 
-#include "steam/steam_api.h"
-
 #include "Collections/Deprecated/Asura_List.h"
+#include "steam/steam_api.h"
 
 struct Asura_NetAddress;
 class Asura_PC_Steamworks_KeyValuePair;
@@ -282,17 +281,18 @@ private:
 
 
 
-
-
-
-
-
+// vtable: 0x019C0034
 template<class T>
 class Asura_PC_Steam_Callback : public CCallbackBase {
 private:
     Asura_PC_Steam_Callback();
 
 public:
+
+
+
+
+    // match: 0x0140E370
     Asura_PC_Steam_Callback(void (__cdecl *pfnVoidFunc)(const T *const))
     {
 
@@ -301,9 +301,9 @@ public:
         m_eType = TYPE_NOT_SET;
         m_xAPICall = 0;
     }
-
+    // match: 0x0140E7F0
     ~Asura_PC_Steam_Callback() {}
-
+    // match: 0x0140E400
     virtual void Run(void *pxParam)
     {
         if (m_pfnFunction) {
@@ -311,7 +311,7 @@ public:
             m_pfnFunction(static_cast<const T *>(pxParam));
         }
     }
-
+    // match: 0x0140E470
     virtual void Run(void *pxParam, bool bIOFailure, unsigned __int64 xSteamAPICall)
     {
         ASURA_ASSERT(xSteamAPICall == m_xAPICall, "");
@@ -324,7 +324,7 @@ public:
             m_pfnFunction(static_cast<const T *>(pxParam));
         }
     }
-
+    // match: 0x0140DE30
     virtual void Register(bool bGameServer)
     {
         ASURA_ASSERT(m_eType == TYPE_NOT_SET, "Register or Set has already been called");
@@ -343,14 +343,14 @@ public:
 
         m_eType = TYPE_CALLBACK;
     }
-
+    // match: 0x0140DF50
     virtual void Unregister()
     {
         ASURA_ASSERT(m_eType == TYPE_CALLBACK, "Should not be unregistering");
 
         SteamAPI_UnregisterCallback(this);
     }
-
+    // match: 0x0140E5D0
     virtual void Set(unsigned __int64 xAPICall)
     {
         m_iCallback = T::k_iCallback;
@@ -368,7 +368,7 @@ public:
         m_xAPICall = xAPICall;
         m_eType = TYPE_CALLRESULT;
     }
-
+    // match: 0x0140E6C0
     virtual void UnSet()
     {
         ASURA_ASSERT(m_eType == TYPE_CALLRESULT, "Should not be unsetting");
@@ -378,19 +378,19 @@ public:
             SteamAPI_UnregisterCallResult(this, m_xAPICall);
         }
     }
-
+    // match: 0x0140E7B0
     virtual int GetCallbackSizeBytes()
     {
         return sizeof(T);
     }
 
+private:
     enum STEAM_CALLBACK_TYPE {
         TYPE_NOT_SET,
         TYPE_CALLBACK,
         TYPE_CALLRESULT
     };
 
-private:
     void (__cdecl *m_pfnFunction)(const T *const);
     unsigned __int64 m_xAPICall;
     STEAM_CALLBACK_TYPE m_eType;
