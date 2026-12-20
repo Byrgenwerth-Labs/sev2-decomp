@@ -62,8 +62,12 @@ public:
     static Asura_DSP_Params_Compressor &GetCompressorParams() { return s_xCompressorParams; }
     static void MuteMaster();
     static void UnmuteMaster();
-    static bool IsMasterMuted();
-    static void SetUnMuteOnFocus(bool bUnMuteOnFocus);
+    // match: 0x011C36A0
+    // Asura_Sound_Mixer_System::IsMasterMuted
+    static bool IsMasterMuted() { return s_bMuteMaster; }
+    // match: 0x011C33E0
+    // Asura_Sound_Mixer_System::SetUnMuteOnFocus
+    static void SetUnMuteOnFocus(bool bUnMuteOnFocus) { s_bUnMuteOnFocus = bUnMuteOnFocus; }
     static bool ShouldUnMuteOnFocus();
     static bool MixerChangedThisFrame();
     static unsigned int GetCutsceneChannel();
@@ -85,8 +89,12 @@ private:
 
     class PresetListItem {
     public:
-        PresetListItem();
-        void Reset();
+        // match: 0x011CC440
+        // Asura_Sound_Mixer_System::PresetListItem::PresetListItem
+        PresetListItem() { Reset(); }
+        // match: 0x011C3950
+        // Asura_Sound_Mixer_System::PresetListItem::Reset
+        void Reset() { m_uHashID = 0; m_fExpiryTime = 0.0f; }
 
         unsigned int m_uHashID;
         float m_fExpiryTime;
@@ -121,11 +129,15 @@ public:
     bool GetUseOcclusion(const Asura_Sound_Mixer_Channel *const);
     float GetMasterDSPWetDryMix(const Asura_Sound_Mixer_Channel *const) const;
     float GetReverbSendLevel(const Asura_Sound_Mixer_Channel *const) const;
-    void SetChanged();
+    // match: 0x011C4E40
+    // Asura_Sound_Mixer::SetChanged
+    void SetChanged() { m_bChanged = true; }
     unsigned int GetNumChannels() const;
     const Asura_Sound_Mixer_Channel *GetChannel(unsigned int) const;
     Asura_Sound_Mixer_Channel *GetChannel(unsigned int);
-    bool MixerChangedThisFrame() const;
+    // match: 0x011C3830
+    // Asura_Sound_Mixer::MixerChangedThisFrame
+    bool MixerChangedThisFrame() const { return m_bMixerUpdatedThisFrame; }
 
 private:
     Asura_HeapArray<Asura_Sound_Mixer_Channel *> m_xChannelsArray;
@@ -137,11 +149,14 @@ private:
 };
 
 class Asura_Sound_Mixer_Channel {
+    friend class Asura_Sound_Mixer;
     friend class Asura_Chunk_SoundEvent_Mixer;
 public:
     Asura_Sound_Mixer_Channel(const char *);
     ~Asura_Sound_Mixer_Channel();
-    float GetCurrentVolume() const;
+    // match: 0x011C6BE0
+    // Asura_Sound_Mixer_Channel::GetCurrentVolume
+    float GetCurrentVolume() const { return m_fCurrentVolume; }
     void GetCurrentPan(Asura_SurroundPan &) const;
     float GetVolume() const;
     void GetPan(Asura_SurroundPan &) const;
@@ -156,28 +171,106 @@ public:
     }
     void SetPan(const Asura_SurroundPan &);
     void SetSolo(bool);
-    void SetMute(bool bIsMute);
+    // match: 0x011C8200
+    // Asura_Sound_Mixer_Channel::SetMute
+    void SetMute(bool bIsMute)
+    {
+        m_xSettings.m_bMute = bIsMute;
+        m_bFadeToMute = bIsMute;
+        m_fMuteFadeTimer = bIsMute ? 0.0f : 1.0f;
+        Asura_Sound_Mixer_System::SetChanged();
+    }
     void SetPanOverride(bool);
     void SetIgnoreGameSpeedPitch(const bool bIgnore);
-    void SetReverbSendLevel(float fReverbSend);
-    void SetMasterDSPWetDry(float fWetDry);
+    // match: 0x011C82B0
+    // Asura_Sound_Mixer_Channel::SetReverbSendLevel
+    void SetReverbSendLevel(float fReverbSend)
+    {
+        m_xSettings.m_fReverbSendLevel = fReverbSend;
+        m_fFadeEndReverbSendLevel = fReverbSend;
+        Asura_Sound_Mixer_System::SetChanged();
+    }
+    // match: 0x011C8320
+    // Asura_Sound_Mixer_Channel::SetMasterDSPWetDry
+    void SetMasterDSPWetDry(float fWetDry)
+    {
+        m_xSettings.m_fMasterDSPWetDryMix = fWetDry;
+        m_fFadeEndMasterDSPWetDry = fWetDry;
+        Asura_Sound_Mixer_System::SetChanged();
+    }
     void SetUseDistanceFilter(const bool);
     void SetUseDoppler(const bool);
     void SetUseOcclusion(const bool);
     bool IsSolo() const;
-    bool IsMute() const;
+    // match: 0x011C7F70
+    // Asura_Sound_Mixer_Channel::IsMute
+    bool IsMute() const { return m_xSettings.m_bMute; }
     bool IsPanOverride() const;
-    bool IsIgnoreGameSpeedPitch() const;
-    float GetReverbSendLevel() const;
-    bool GetUseDistanceFilter() const;
-    bool GetUseDoppler() const;
-    bool GetUseOcclusion() const;
-    float GetMasterDSPWetDryMix() const;
+    // match: 0x011C7150
+    // Asura_Sound_Mixer_Channel::IsIgnoreGameSpeedPitch
+    bool IsIgnoreGameSpeedPitch() const
+    {
+        if (m_pxOutput) {
+            return m_xSettings.m_bIgnoreGameSpeedPitch || m_pxOutput->IsIgnoreGameSpeedPitch();
+        }
+        return m_xSettings.m_bIgnoreGameSpeedPitch;
+    }
+    // match: 0x011C7370
+    // Asura_Sound_Mixer_Channel::GetReverbSendLevel
+    float GetReverbSendLevel() const
+    {
+        if (m_pxOutput) {
+            return m_pxOutput->GetReverbSendLevel() * m_xSettings.m_fReverbSendLevel;
+        }
+        return m_xSettings.m_fReverbSendLevel;
+    }
+    // match: 0x011C7260
+    // Asura_Sound_Mixer_Channel::GetUseDistanceFilter
+    bool GetUseDistanceFilter() const
+    {
+        if (m_pxOutput) {
+            return m_xSettings.m_bUseDistanceFilter && m_pxOutput->GetUseDistanceFilter();
+        }
+        return m_xSettings.m_bUseDistanceFilter;
+    }
+    // match: 0x011C7440
+    // Asura_Sound_Mixer_Channel::GetUseDoppler
+    bool GetUseDoppler() const
+    {
+        if (m_pxOutput) {
+            return m_xSettings.m_bUseDoppler && m_pxOutput->GetUseDoppler();
+        }
+        return m_xSettings.m_bUseDoppler;
+    }
+    // match: 0x011C7550
+    // Asura_Sound_Mixer_Channel::GetUseOcclusion
+    bool GetUseOcclusion() const
+    {
+        if (m_pxOutput) {
+            return m_xSettings.m_bUseOcclusion && m_pxOutput->GetUseOcclusion();
+        }
+        return m_xSettings.m_bUseOcclusion;
+    }
+    // match: 0x0119FBD0
+    // Asura_Sound_Mixer_Channel::GetMasterDSPWetDryMix
+    float GetMasterDSPWetDryMix() const
+    {
+        if (m_pxOutput) {
+            return m_pxOutput->GetMasterDSPWetDryMix() * m_xSettings.m_fMasterDSPWetDryMix;
+        }
+        return m_xSettings.m_fMasterDSPWetDryMix;
+    }
     const Asura_Sound_Mixer_Channel_Settings &GetSettings() const;
     void Set(const Asura_Sound_Mixer_Channel_Settings &, float);
-    unsigned int GetHashID() const;
-    bool IsCodeMixer() const;
-    const char *GetName() const;
+    // match: 0x011C4C80
+    // Asura_Sound_Mixer_Channel::GetHashID
+    unsigned int GetHashID() const { return m_uHashID; }
+    // match: 0x011C40D0
+    // Asura_Sound_Mixer_Channel::IsCodeMixer
+    bool IsCodeMixer() const { return m_bCodeMixer; }
+    // match: 0x011C6C20
+    // Asura_Sound_Mixer_Channel::GetName
+    const char *GetName() const { return m_xName.GetString(); }
     const char *GetOutputMixerName() const;
     void SetOutputMixerName(const char *);
 
@@ -213,8 +306,12 @@ class Asura_Sound_Mixer_ChannelPreset {
     friend class Asura_Chunk_SoundEvent_Mixer;
 public:
     Asura_Sound_Mixer_ChannelPreset(const Asura_Sound_Mixer_Channel_Settings &, const char *);
-    const Asura_Sound_Mixer_Channel_Settings &GetSettings() const;
-    unsigned int GetChannelHashID() const;
+    // match: 0x011C4110
+    // Asura_Sound_Mixer_ChannelPreset::GetSettings
+    const Asura_Sound_Mixer_Channel_Settings &GetSettings() const { return m_xSettings; }
+    // match: 0x011C4150
+    // Asura_Sound_Mixer_ChannelPreset::GetChannelHashID
+    unsigned int GetChannelHashID() const { return m_uChannelHashID; }
     const char *GetChannelName() const;
 
 private:
@@ -232,18 +329,36 @@ public:
     Asura_Sound_Mixer_Preset(const char *);
     ~Asura_Sound_Mixer_Preset();
     void Reset();
-    unsigned int GetNumChannels() const;
-    const Asura_Sound_Mixer_ChannelPreset *GetChannel(unsigned int uChannel) const;
-    Asura_Sound_Mixer_ChannelPreset *GetChannel(unsigned int uChannel);
+    // match: 0x011C4190
+    // Asura_Sound_Mixer_Preset::GetNumChannels
+    unsigned int GetNumChannels() const { return m_xChannelsArray.Size(); }
+    // match: 0x011C6C80
+    // Asura_Sound_Mixer_Preset::GetChannel
+    const Asura_Sound_Mixer_ChannelPreset *GetChannel(unsigned int uChannel) const { return m_xChannelsArray[uChannel]; }
+    // match: 0x011C41E0
+    // Asura_Sound_Mixer_Preset::GetChannel
+    Asura_Sound_Mixer_ChannelPreset *GetChannel(unsigned int uChannel) { return m_xChannelsArray[uChannel]; }
     unsigned int GetHashID() const;
-    unsigned char GetPriority() const;
-    float GetFadeInTime() const;
-    float GetFadeOutTime() const;
+    // match: 0x011C5610
+    // Asura_Sound_Mixer_Preset::GetPriority
+    unsigned char GetPriority() const { return m_ucPriority; }
+    // match: 0x011C5650
+    // Asura_Sound_Mixer_Preset::GetFadeInTime
+    float GetFadeInTime() const { return m_fFadeInTime; }
+    // match: 0x011C5BB0
+    // Asura_Sound_Mixer_Preset::GetFadeOutTime
+    float GetFadeOutTime() const { return m_fFadeOutTime; }
     // match: 0x011B5630
     float GetLifeTime() const { return m_fLifeTime; }
-    const char *GetName() const;
-    unsigned int GetDSPChain() const;
-    bool GetUseSidechain() const;
+    // match: 0x011C5EF0
+    // Asura_Sound_Mixer_Preset::GetName
+    const char *GetName() const { return m_xName.GetString(); }
+    // match: 0x011C4240
+    // Asura_Sound_Mixer_Preset::GetDSPChain
+    unsigned int GetDSPChain() const { return m_uDSPChain; }
+    // match: 0x011C4280
+    // Asura_Sound_Mixer_Preset::GetUseSidechain
+    bool GetUseSidechain() const { return m_bUseSidechain; }
 
 private:
     Asura_HeapArray<Asura_Sound_Mixer_ChannelPreset *> m_xChannelsArray;
