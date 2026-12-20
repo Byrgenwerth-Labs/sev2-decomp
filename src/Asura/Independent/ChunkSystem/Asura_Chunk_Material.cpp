@@ -43,8 +43,8 @@
 
 
 
-
 // match: 0x00C3CB50
+// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_Chunk_Material::Process(int iFileHandle) const
 {
     ASURA_ASSERT(Version<=ASURA_CHUNK_MATERIAL_VERSION, "Unknown chunk version");
@@ -56,9 +56,9 @@ bool Asura_Chunk_Material::Process(int iFileHandle) const
 
 
         int iMaterialIndex = Asura_Material_System::CreateMaterial(i);
-        if (iMaterialIndex == -1) {
+        if (iMaterialIndex == -1)
             return false;
-        }
+
         Asura_Material *pxMaterial = Asura_Material_System::GetMaterial(iMaterialIndex);
         ASURA_ASSERT(pxMaterial, "");
 
