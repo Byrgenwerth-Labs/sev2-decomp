@@ -509,12 +509,12 @@
 // match: 0x00C14AF0
 bool Asura_Chunk_AnimationTable::Process(int fileHandle)
 {
-    ASURA_ASSERT_MSG(false, "Anim table not supported");
+    ASURA_ASSERT(false, "Anim table not supported");
     return false;
 }
 // match: 0x00C14BA0
 bool Asura_Chunk_ExportedAnimationTable::Process(Asura_Chunk_Stream &xStream) const
 {
-    ASURA_ASSERT_MSG(false, "Exported anim table not supported");
+    ASURA_ASSERT(false, "Exported anim table not supported");
     return false;
 }

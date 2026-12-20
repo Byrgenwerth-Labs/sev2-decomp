@@ -7,3 +7,7 @@
 // Asura_StaticMessage_Base::GetDataSize. The PCH build read Asura\PC-CLI\Core\Compiler.h and
 // Asura\PC\Core\Compiler.h, a likely original home of this line.
 #pragma warning(disable : 4100)
+
+// guess: C4127 is off in every unit too: assertions on literal conditions (ASURA_ASSERT(false, ...) in
+// Asura_Chunk_AnimationTable.cpp) compile under -W4 -WX with no -wd option on any command line.
+#pragma warning(disable : 4127)

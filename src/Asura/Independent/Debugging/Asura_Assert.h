@@ -2,20 +2,36 @@
 
 #include "Debugging/Asura_Platform_Assert.h"
 
-// addr: 0x00D51180
-void AsuraAssert_CheckForInitialise();
 // addr: 0x01A2D235
 extern unsigned char g_ucAssertIgnoreCounter;
+// addr: 0x00D51180
+void AsuraAssert_CheckForInitialise();
 
-// guess: macro spelling from the assertion calls and their per-site ignore byte.
-// VC9 C4127: the animation table assertions pass literal false under -W4 -WX.
-#define ASURA_ASSERT_MSG(condition, message) \
+// guess: each assertion has its own ucIgnore and stringized condition.
+#define ASURA_ASSERT(condition, desc) \
     { \
         static unsigned char ucIgnore; \
         AsuraAssert_CheckForInitialise(); \
-        __pragma(warning(suppress: 4127)) \
-        if (ucIgnore != g_ucAssertIgnoreCounter && !(condition) && \
-            Asura_AssertFired(__FILE__, __LINE__, #condition, (message), &ucIgnore)) { \
-            __debugbreak(); \
+        if (ucIgnore != g_ucAssertIgnoreCounter) { \
+            if (!(condition)) { \
+                if (Asura_AssertFired(__FILE__, __LINE__, #condition, (desc), &ucIgnore)) { \
+                    __debugbreak(); \
+                } \
+            } \
+        } \
+    }
+
+// guess: formatted assertions have a nested bSetupOK and a separate variadic call.
+#define ASURA_ASSERTF(condition, ...) \
+    { \
+        static unsigned char ucIgnore; \
+        AsuraAssert_CheckForInitialise(); \
+        if (ucIgnore != g_ucAssertIgnoreCounter && !(condition)) { \
+            const bool bSetupOK = Asura_AssertfSetup(__FILE__, __LINE__, #condition, &ucIgnore); \
+            if (bSetupOK) { \
+                if (Asura_AssertfFired(__VA_ARGS__)) { \
+                    __debugbreak(); \
+                } \
+            } \
         } \
     }
