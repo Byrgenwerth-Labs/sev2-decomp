@@ -248,7 +248,8 @@ public:
     static float GetFloat(float, float);
     static float GetFloat();
     static float GetSeededFloat(float, float);
-    static float GetSeededFloat();
+    // match: 0x013ED130
+    static float GetSeededFloat() { return GetFloat(); }
     static float GetNormalFloat();
     static void GetCurrentState(int &, int &);
     static void SetCurrentState(int, int);
@@ -292,7 +293,8 @@ public:
     Asura_Vector_2 &RandomVector();
     Asura_Vector_2 ChooseRandomDirectionInSegment(const float, const float) const;
     Asura_Vector_2 ChooseRandomVectorInSegment(const float, const float, const float, const float) const;
-    Asura_Vector_2 &RandomDirectionSeeded();
+    // match: 0x013ED4A0
+    Asura_Vector_2 &RandomDirectionSeeded() { return RandomDirection(); }
     Asura_Vector_2 &RandomVectorSeeded();
     Asura_Vector_2 ChooseRandomDirectionInSegmentSeeded(const float, const float) const;
     Asura_Vector_2 ChooseRandomVectorInSegmentSeeded(const float, const float, const float, const float) const;
@@ -406,4 +408,43 @@ namespace Asura_Maths {
             }
         }
     }
+
+    extern const Asura_Vector_2 ZeroVector2;
+    extern const Asura_Vector_3 ZeroVector3;
+    extern const Asura_Matrix_3x3 IdentityMatrix3x3;
+    extern const Asura_Quat IdentityQuat;
+
+    void OrientationFromDirection(Asura_Matrix_3x3 &Orientation, const Asura_Vector_3 &d);
 }
+
+class Asura_Ranrot {
+public:
+    Asura_Ranrot();
+    void Initialise(int);
+    int GetInt();
+    void GetState(int &, int &);
+    void SetState(int, int);
+private:
+    int m_iHigh;
+    int m_iLow;
+};
+
+class Asura_RandomGenerator {
+public:
+    Asura_RandomGenerator(int);
+    Asura_RandomGenerator();
+    void SetSeed(int);
+    int GetInt(int, int);
+    int GetInt();
+    unsigned int GetIntU(unsigned int, unsigned int);
+    unsigned int GetIntU();
+    float GetFloat(float, float);
+    float GetFloat();
+    float GetNormalFloat();
+    void GetCurrentState(int &, int &);
+    void SetCurrentState(int, int);
+private:
+    int GetIntInternal();
+    static unsigned int I2U(int);
+    Asura_Ranrot m_xGenerator;
+};

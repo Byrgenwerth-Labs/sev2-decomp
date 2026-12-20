@@ -303,4 +303,14 @@ static inline int FloatToInt_Near(float f)
     return _mm_cvtss_si32(_mm_load_ss(&f));
 }
 
+static inline float Abs(float f)
+{
+    return fabsf(f);
+}
+
+static inline float Cosine(float f)
+{
+    return cosf(f);
+}
+
 }
