@@ -31,10 +31,10 @@ static float dbg_fOverLoadTimeout = 3.0f;
 
 
 
+
 // match: 0x01467270
-// Sniper2_Behaviour_GS2Actor::Sniper2_Behaviour_GS2Actor
 Sniper2_Behaviour_GS2Actor::Sniper2_Behaviour_GS2Actor(Axon_Project_Brain &xBrain)
-    : Axon_Behaviour_GS2Actor(xBrain)
+    : PARENT(xBrain)
 {
 
 }
@@ -56,7 +56,7 @@ bool Sniper2_Behaviour_GS2Actor::HandleMessage(const Asura_Message *pxMessage)
 
             if (pxTemplate->GetExitEntry() || (!pxTemplate->GetExitEntry() && !pxTemplate->GetFirstEntry())) {
 
-                SwitchToState(4, 999u);
+                SwitchToState(FINISHED, ASURA_GUID_UNREGISTERED);
 
 
             } else {
@@ -71,7 +71,7 @@ bool Sniper2_Behaviour_GS2Actor::HandleMessage(const Asura_Message *pxMessage)
     }
 
     default:
-        return Axon_Behaviour_GS2Actor::HandleMessage(pxMessage);
+        return PARENT::HandleMessage(pxMessage);
     }
 
 }
