@@ -985,4 +985,623 @@ private:
     CallbackFnPtr m_pCallbackFnPtr;
 };
 
+template<class R, class A1, class A2>
+class Asura_Callback_Base_2Arg {
+public:
+    virtual ~Asura_Callback_Base_2Arg();
+    virtual Asura_Callback_Base_2Arg<R, A1, A2> *Clone(void *) const = 0;
+    virtual Asura_Callback_Base_2Arg<R, A1, A2> *Clone() const = 0;
+    virtual R Execute(A1, A2) const = 0;
+    virtual bool IsNull() const = 0;
+    virtual unsigned int GetSize() const = 0;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template<class R, class A1, class A2>
+inline Asura_Callback_Base_2Arg<R, A1, A2>::~Asura_Callback_Base_2Arg() { }
+
+
+
+
+
+
+
+template<class R, class A1, class A2>
+class Asura_Callback_Wrapper_2Arg {
+public:
+    Asura_Callback_Wrapper_2Arg(const Asura_Callback_Wrapper_2Arg &);
+    Asura_Callback_Wrapper_2Arg(const Asura_Callback_Base_2Arg<R, A1, A2> &);
+    Asura_Callback_Wrapper_2Arg(const Asura_Callback_Base_2Arg<R, A1, A2> *);
+
+
+
+
+
+
+    // match: 0x010876D0
+    Asura_Callback_Wrapper_2Arg()
+    {
+        m_pxCallback = NULL;
+    }
+    const Asura_Callback_Wrapper_2Arg &operator=(const Asura_Callback_Wrapper_2Arg &);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01087880
+    ~Asura_Callback_Wrapper_2Arg()
+    {
+        delete m_pxCallback;
+    }
+
+
+    void SetCallback(const Asura_Callback_Base_2Arg<R, A1, A2> *pxCallback)
+    {
+        MakeNull();
+        m_pxCallback = pxCallback && !pxCallback->IsNull() ? pxCallback->Clone() : NULL;
+    }
+
+    const Asura_Callback_Base_2Arg<R, A1, A2> *GetCallback() const { return m_pxCallback; }
+    // match: 0x01087510
+    bool IsValid() const { return m_pxCallback && !m_pxCallback->IsNull(); }
+    bool IsNull() const { return !m_pxCallback || m_pxCallback->IsNull(); }
+
+
+
+    void MakeNull()
+    {
+        delete m_pxCallback;
+        m_pxCallback = NULL;
+    }
+
+    // match: 0x010875B0
+    R Execute(A1 xArg1, A2 xArg2) const
+    {
+        return m_pxCallback->Execute(xArg1, xArg2);
+    }
+private:
+    Asura_Callback_Base_2Arg<R, A1, A2> *m_pxCallback;
+};
+
+template<class R, class A1, class A2, class A3, class A4>
+class Asura_Callback_Base_4Arg {
+public:
+    virtual ~Asura_Callback_Base_4Arg();
+    virtual Asura_Callback_Base_4Arg<R, A1, A2, A3, A4> *Clone(void *) const = 0;
+    virtual Asura_Callback_Base_4Arg<R, A1, A2, A3, A4> *Clone() const = 0;
+    virtual R Execute(A1, A2, A3, A4) const = 0;
+    virtual bool IsNull() const = 0;
+    virtual unsigned int GetSize() const = 0;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template<class R, class A1, class A2, class A3, class A4>
+inline Asura_Callback_Base_4Arg<R, A1, A2, A3, A4>::~Asura_Callback_Base_4Arg() { }
+
+
+
+
+
+
+
+template<class R, class A1, class A2, class A3, class A4>
+class Asura_Callback_Wrapper_4Arg {
+public:
+    Asura_Callback_Wrapper_4Arg(const Asura_Callback_Wrapper_4Arg &);
+    Asura_Callback_Wrapper_4Arg(const Asura_Callback_Wrapper_4Arg *);
+
+
+
+
+
+
+
+    // match: 0x01087630
+    Asura_Callback_Wrapper_4Arg()
+    {
+        m_pxCallback = NULL;
+    }
+    const Asura_Callback_Wrapper_4Arg &operator=(const Asura_Callback_Wrapper_4Arg &);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01087720
+    ~Asura_Callback_Wrapper_4Arg()
+    {
+        delete m_pxCallback;
+    }
+
+    bool operator==(Asura_Callback_Wrapper_4Arg &) const;
+
+
+
+
+
+    void SetCallback(const Asura_Callback_Base_4Arg<R, A1, A2, A3, A4> *pxCallback)
+    {
+        MakeNull();
+        m_pxCallback = pxCallback && !pxCallback->IsNull() ? pxCallback->Clone() : NULL;
+    }
+
+    const Asura_Callback_Base_4Arg<R, A1, A2, A3, A4> *GetCallback() const { return m_pxCallback; }
+    // match: 0x010872D0
+    bool IsValid() const { return m_pxCallback && !m_pxCallback->IsNull(); }
+    bool IsNull() const { return !m_pxCallback || m_pxCallback->IsNull(); }
+
+
+
+    void MakeNull()
+    {
+        delete m_pxCallback;
+        m_pxCallback = NULL;
+    }
+
+    // match: 0x01087370
+    R Execute(A1 xArg1, A2 xArg2, A3 xArg3, A4 xArg4) const
+    {
+        return m_pxCallback->Execute(xArg1, xArg2, xArg3, xArg4);
+    }
+private:
+    Asura_Callback_Base_4Arg<R, A1, A2, A3, A4> *m_pxCallback;
+};
+
 #include "Core/Asura_MemoryManagement_DebugOn.h"

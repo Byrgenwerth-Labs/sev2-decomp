@@ -36,7 +36,7 @@ public:
     void ForceValue(const Asura_Any_Type &xValue);
     int GetMetaType() const;
     void ForceMetaType(const int iMetaType);
-    static const unsigned int uMAX_INDIRECTIONS;
+    static const unsigned int uMAX_INDIRECTIONS = 3;
     unsigned int GetPropertyHashID(const unsigned int uIndex);
     void SetPropertyHashID(const unsigned int uIndex, const unsigned int uHashID);
 private:
@@ -47,7 +47,7 @@ private:
     /* 0x0004 */ Asura_Any_Type m_xMetaValue;
     /* 0x0008 */ unsigned int m_auAdditionalHashID[3];
     /* 0x0014 */ unsigned int m_auBPTypeHashID[3];
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 7;
 };
 
 // addr: 0x018957D0
@@ -55,8 +55,8 @@ Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Axon_MetaValue
 // addr: 0x01895770
 Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Axon_MetaValue &xValue);
 
-
-
+// addr: 0x01E6B32C
+extern const Asura_GuidAndUserData xASURA_GUID_AND_USERDATA_UNSET;
 
 
 
@@ -308,3 +308,7 @@ inline void Axon_MetaValue::SetPropertyHashID(const unsigned int uIndex, const u
         m_auAdditionalHashID[u] = 0;
     }
 }
+// match: 0x014B26E0
+inline void Axon_MetaValue::ForceValue(const Asura_Any_Type &xValue) { m_xMetaValue = xValue; }
+// match: 0x014B2740
+inline void Axon_MetaValue::ForceMetaType(const int iMetaType) { m_iMetaType = iMetaType; }

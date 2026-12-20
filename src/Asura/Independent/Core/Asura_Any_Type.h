@@ -465,3 +465,19 @@ inline bool Asura_Any_Type::CopyTo(T &xValue) const
 class Asura_Chunk_Stream;
 Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Any_Type &xValue);
 Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Asura_Any_Type &xValue);
+
+struct Asura_Blueprint_Param_Reference;
+namespace Asura_Any_Types {
+// match: 0x00C82100
+template <> inline int GetThisType<Asura_Blueprint_Param_Reference>() { return TYPE_BP_PARAM_REF; }
+// match: 0x00C04860
+template <> inline int GetThisType<Asura_Hash_ID_Wrapper>() { return TYPE_HASH_ID_WRAPPER; }
+// match: 0x00C86E90
+template <> inline int GetThisType<Asura_Blackboard_Var_Ref>() { return TYPE_BLACKBOARD_VAR_REF; }
+// match: 0x00C82190
+template <> inline const char *GetTypeDesc<Asura_Blueprint_Param_Reference>() { return "Blueprint Param"; }
+// match: 0x00C86F20
+template <> inline const char *GetTypeDesc<Asura_Blackboard_Var_Ref>() { return "Blackboard Var"; }
+// match: 0x00C05470
+template <> inline const char *GetTypeDesc<Asura_Hash_ID_Wrapper>() { return "Hash ID"; }
+}

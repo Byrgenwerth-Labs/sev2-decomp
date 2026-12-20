@@ -25,5 +25,33 @@ protected:
 private:
     bool CreateReferencedTree();
     /* 0x0040 */ unsigned int m_uCurrentBTHashID;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01854F40
+inline unsigned int Axon_Behaviour_BTM_Reference::GetDebugTextColour() const { return 0xFF808080; }

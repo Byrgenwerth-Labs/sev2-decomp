@@ -69,3 +69,6 @@ private:
     static Asura_Hashed_List<Sniper2_ServerProjectile_GenericProjectile> s_xList;
     Sniper2_ServerProjectile_GenericProjectile &operator=(const Sniper2_ServerProjectile_GenericProjectile &);
 };
+
+// match: 0x015C34D0
+inline unsigned int Sniper2_ServerProjectile_GenericProjectile::GetTargetGuid() const { return m_uTargetGuid; }

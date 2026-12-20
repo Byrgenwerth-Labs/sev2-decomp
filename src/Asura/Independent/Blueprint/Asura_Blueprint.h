@@ -212,8 +212,8 @@ public:
     const Asura_Value &GetValue() const { return m_xValue; }
     // match: 0x00BFFA00
     Asura_Blueprint_Override_Type GetOverrideType() const { return m_eOverrideType; }
-    unsigned int GetTemplate() const;
-
+    // match: 0x018955E0
+    unsigned int GetTemplate() const { return m_uTemplate; }
     // match: 0x00C043A0
     Asura_Parameter &operator=(const Asura_Parameter &xRhs)
     {

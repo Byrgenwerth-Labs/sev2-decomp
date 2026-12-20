@@ -16,8 +16,20 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+
+
+
+
+
+
+
+
+    // match: 0x014B64D0
+    // Sniper2_BehaviourParams_BTC_IsAtEmergePoint::GetTypeName
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x014B6520
+    // Sniper2_BehaviourParams_BTC_IsAtEmergePoint::GetTypeNameStatic
+    static const char *GetTypeNameStatic() { return "Is At Emerge Point"; }
     /* 0x0044 */ Axon_MetaValue m_xCoverpoint;
     /* 0x0064 */ Axon_MetaValue m_xPositionToTest;
     /* 0x0084 */ Axon_MetaValue m_xRangeToTest;
