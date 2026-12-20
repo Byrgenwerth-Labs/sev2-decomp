@@ -9,10 +9,13 @@ public:
 };
 
 template<typename T>
+class Asura_Hashed_List_It;
+template<typename T>
 class Asura_Hashed_List_Deleter_It;
 
 template<typename T>
 class Asura_Hashed_List {
+    friend class Asura_Hashed_List_It<T>;
     friend class Asura_Hashed_List_Deleter_It<T>;
 public:
     Asura_Hashed_List(const unsigned int uLog2NumBins, bool bTreatAsuraGuidUnregisteredAsANormalID = false);
@@ -39,9 +42,6 @@ protected:
     int m_iNumEntries;
     bool m_bTreatAsuraGuidUnregisteredAsANormalID;
 };
-
-
-
 
 
 
@@ -295,98 +295,88 @@ int Asura_Hashed_List<T>::GetHashIndex(const unsigned int uGuid) const
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template<typename T>
+class Asura_Hashed_List_It {
+    Asura_Hashed_List_It(const Asura_Hashed_List_It<T> &);
+public:
+    Asura_Hashed_List_It(const Asura_Hashed_List<T> &xList, const bool bIgnoreDestroyedEntities = true)
+    {
+        m_pxList = &xList;
+        m_pxList->StartIteration();
+        m_bIgnoreDestroyedEntities = bIgnoreDestroyedEntities;
+        Restart();
+    }
+    // match: 0x010D73C0
+    Asura_Hashed_List_It(const Asura_Hashed_List<T> *pxList, const bool bIgnoreDestroyedEntities = true)
+    {
+        ASURA_ASSERT(pxList, "");
+        m_pxList = pxList;
+        m_pxList->StartIteration();
+        m_bIgnoreDestroyedEntities = bIgnoreDestroyedEntities;
+        Restart();
+    }
+    // match: 0x010D7490
+    ~Asura_Hashed_List_It()
+    {
+        m_pxList->FinishIteration();
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x010D74F0
+    T *GetCurrent() const
+    {
+        ASURA_ASSERT(m_pxCurrentNode, "");
+        return m_pxCurrentNode->m_pxObject;
+    }
+    T *operator()() const { return GetCurrent(); }
+    // match: 0x010D75A0
+    void Next()
+    {
+        if (m_pxCurrentNode)
+        {
+            goto ReEnterLoop;
+        }
+        for (; m_uHashIndex < m_pxList->m_uHashSize; ++m_uHashIndex)
+        {
+            m_pxCurrentNode = m_pxList->m_ppxHeadOfList[m_uHashIndex];
+            while (m_pxCurrentNode)
+            {
+                if (!m_pxCurrentNode->m_bDeleted && (!m_bIgnoreDestroyedEntities || !m_pxCurrentNode->m_pxObject->IsDestroyed()))
+                {
+                    return;
+                }
+            ReEnterLoop:
+                m_pxCurrentNode = m_pxCurrentNode->m_pxNext;
+            }
+        }
+    }
+    // match: 0x010D76E0
+    bool Done() const { return m_pxCurrentNode == NULL; }
+    // match: 0x010D7B30
+    void Restart()
+    {
+        m_uHashIndex = 0;
+        m_pxCurrentNode = NULL;
+        Next();
+    }
+private:
+    Asura_Hashed_List_It<T> &operator=(const Asura_Hashed_List_It<T> &);
+    const Asura_Hashed_List<T> *m_pxList;
+    unsigned int m_uHashIndex;
+    const Asura_Hashed_Node<T> *m_pxCurrentNode;
+    bool m_bIgnoreDestroyedEntities;
+};
 
 
 

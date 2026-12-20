@@ -60,8 +60,9 @@ public:
     bool GetFacesOnly() const;
     void SetFacesOnly(const bool bFacesOnly);
     Asura_Physics_EnvironmentCache_Face *GetFaceList() const;
-    Asura_Physics_EnvironmentCache_Edge *GetEdgeList() const;
-    Asura_Physics_EnvironmentCache_Vertex *GetVertexList() const;
+    // match: 0x010D3BD0
+    Asura_Physics_EnvironmentCache_Edge *GetEdgeList() const { return m_pxEdgeList; }
+    Asura_Physics_EnvironmentCache_Vertex *GetVertexList() const { return m_pxVertexList; }
     const Asura_Bounding_Box &GetCacheBoundingBox() const;
     void SetMatchingMaterialResponseID(const unsigned int uID);
     unsigned int GetMatchingMaterialResponseID() const;

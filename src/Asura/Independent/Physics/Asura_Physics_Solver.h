@@ -921,7 +921,7 @@ inline float Asura_Physics_Solver_SingleBodyConstraint::CalculateAngularJacobian
 }
 
 // match: 0x0113E8F0
-static float ApproxAbsArcTan2(float fY, float fX)
+static inline float ApproxAbsArcTan2(float fY, float fX)
 {
     float fAbsY = Asura_Maths::Abs(fY);
     float fAngle = Pi * 0.25f;

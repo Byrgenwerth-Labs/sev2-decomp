@@ -495,6 +495,36 @@ inline void Asura_Primitive_Render::DrawLineWorld(const Asura_Vector_3 &xStart, 
     Internal_AddLine(bWorldSpace, bIgnoreZBuffer, xStart, xEnd, uARGB);
 }
 
+// match: 0x010D22B0
+inline void Asura_Primitive_Render::DrawLineWorld(const Asura_AVector3 &xStart, const Asura_AVector3 &xEnd, const unsigned int uARGB)
+{
+    bool *pbCategoryEnabled = s_xCategoryTree.GetDataByHash(s_uCurrentCategoryHash, true);
+    if (!s_bActive || (pbCategoryEnabled && !*pbCategoryEnabled))
+    {
+        return;
+    }
+    Asura_Vector_3 xStart3(xStart);
+    Asura_Vector_3 xEnd3(xEnd);
+    const bool bWorldSpace = true;
+    const bool bIgnoreZBuffer = !s_bUseZBuffer;
+    Internal_AddLine(bWorldSpace, bIgnoreZBuffer, xStart3, xEnd3, uARGB);
+}
+
+// match: 0x010D23E0
+inline void Asura_Primitive_Render::DrawBoundingBoxWorld(const Asura_Bounding_Box &xBB, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const unsigned int uARGB)
+{
+    bool *pbCategoryEnabled = s_xCategoryTree.GetDataByHash(s_uCurrentCategoryHash, true);
+    if (!s_bActive || (pbCategoryEnabled && !*pbCategoryEnabled))
+    {
+        return;
+    }
+    const bool bWorldSpace = true;
+    const bool bIgnoreZBuffer = !s_bUseZBuffer;
+    Asura_Quat xQuat;
+    xQuat.FromMatrix(xOrientation);
+    Internal_AddBoundingBox(bWorldSpace, bIgnoreZBuffer, xBB.GetMin(), xBB.GetMax(), xPosition, xQuat, uARGB);
+}
+
 // match: 0x010F73B0
 inline void Asura_Primitive_Render::DrawOBBWorld(const Asura_OBB &xOBB, const unsigned int uARGB)
 {

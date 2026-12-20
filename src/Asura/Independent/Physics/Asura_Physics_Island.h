@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Memory/Asura_Mem.h"
 class Asura_Physics_Constraint_OneBody;
 class Asura_Physics_Constraint_TwoBody;
 class Asura_Physics_Island_ObjectNode;
@@ -8,16 +9,68 @@ class Asura_Physics_Island_RagdollNode;
 class Asura_Physics_Island_SingleBodyConstraintNode;
 class Asura_Physics_Island_TwoBodyConstraintNode;
 #include "Physics/Asura_Physics_Pairing.h"
-class Asura_Physics_Ragdoll;
+#include "Physics/Asura_Physics_Ragdoll.h"
 #include "Physics/Asura_Physics_RigidBody.h"
 
 // pdbx: 0x1CCEB, 12 bytes
 class Asura_Physics_MemoryPool {
 public:
-    Asura_Physics_MemoryPool(unsigned int uSize);
-    void Reset();
-    ~Asura_Physics_MemoryPool();
-    unsigned char *AllocateBytes(unsigned int uBytes);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x010D8960
+    Asura_Physics_MemoryPool(unsigned int uSize)
+    {
+        m_pucBuffer = static_cast<unsigned char *>(Asura_AllocateAlign(uSize, ASURA_ALIGN_16_BYTE, __FILE__, __LINE__, 0));
+        m_pucEndOfBuffer = m_pucBuffer + uSize;
+        Reset();
+    }
+    // match: 0x010D10A0
+    void Reset() { m_pucFreeMem = m_pucBuffer; }
+
+
+
+
+    // match: 0x010D89F0
+    ~Asura_Physics_MemoryPool()
+    {
+        Asura_DeallocateAlign(m_pucBuffer, __FILE__, __LINE__);
+    }
+
+    // match: 0x010D11B0
+    unsigned char *AllocateBytes(unsigned int uBytes)
+    {
+        unsigned char *pucMemory = m_pucFreeMem;
+        m_pucFreeMem += uBytes;
+        if (m_pucFreeMem <= m_pucEndOfBuffer)
+        {
+            return pucMemory;
+        }
+
+
+
+        ASURA_ASSERT(false, "out of memory for physics islands");
+        return NULL;
+    }
 private:
     /* 0x0000 */ unsigned char *m_pucFreeMem;
     /* 0x0004 */ unsigned char *m_pucBuffer;
@@ -59,8 +112,10 @@ public:
 // pdbx: 0x1CDA8, 8 bytes
 class Asura_Physics_Island_RagdollNode {
 public:
-    Asura_Physics_Island_RagdollNode(Asura_Physics_Ragdoll *const pxData);
-    unsigned int GetID() const;
+    // match: 0x010D8420
+    Asura_Physics_Island_RagdollNode(Asura_Physics_Ragdoll *const pxData) : m_pxData(pxData) {}
+    // match: 0x010D8470
+    unsigned int GetID() const { return reinterpret_cast<unsigned int>(m_pxData); } // RULE-EXCEPTION: R4, ragdoll pointer used as sort key
     /* 0x0000 */ Asura_Physics_Island_RagdollNode *m_pxNextNode;
     /* 0x0004 */ Asura_Physics_Ragdoll *m_pxData;
 };
@@ -70,95 +125,40 @@ class Asura_Physics_Island {
     typedef Asura_Physics_Island_ObjectNode ObjectNode;
     typedef Asura_Physics_Island_RagdollNode RagdollNode;
 public:
-    static void ResetAllIslands();
-    void Initialise();
-    Asura_Physics_Island_ObjectNode *GetFirstObjectNode();
+    // match: 0x010D1040
+    static void ResetAllIslands() { s_xMemory.Reset(); s_pxFirstIsland = NULL; }
+    // match: 0x010D1290
+    void Initialise() { m_pxObjectNode = NULL; m_pxPairingNode = NULL; m_pxRagdollNode = NULL; m_pxSingleBodyConstraintNode = NULL; m_pxTwoBodyConstraintNode = NULL; m_bRequestWakeAllObjects = false; }
+    // match: 0x010CFD90
+    Asura_Physics_Island_ObjectNode *GetFirstObjectNode() { return m_pxObjectNode; }
     Asura_Physics_Island_PairingNode *GetFirstPairingNode();
     Asura_Physics_Island_RagdollNode *GetFirstRagdollNode() { return m_pxRagdollNode; }
     Asura_Physics_Island_SingleBodyConstraintNode *GetFirstSingleBodyConstraintNode();
     Asura_Physics_Island_TwoBodyConstraintNode *GetFirstTwoBodyConstraintNode();
     // match: 0x0113D3D0
     void RequestWakeAllObjects() { m_bRequestWakeAllObjects = true; }
+    // match: 0x010D1690
     bool ShouldWakeAllObjects() { return m_bRequestWakeAllObjects; }
-    static Asura_Physics_Island *GetFirstIsland();
-    static Asura_Physics_Island *Create();
-    void MergeIsland(Asura_Physics_Island *pxOtherIsland);
-    void Add(Asura_Physics_RigidBodyInstance *pxObject);
-    void Add(Asura_Physics_Ragdoll *const pxRagdoll);
+    // match: 0x010D10F0
+    static Asura_Physics_Island *GetFirstIsland() { return s_pxFirstIsland; }
+    // match: 0x010D1130
+    static Asura_Physics_Island *Create()
+    {
+        Asura_Physics_Island *pxIsland = reinterpret_cast<Asura_Physics_Island *>(s_xMemory.AllocateBytes(sizeof(Asura_Physics_Island))); // RULE-EXCEPTION: R4, pool returns raw bytes
+        if (pxIsland != NULL) { pxIsland->Initialise(); pxIsland->m_pxNextIsland = s_pxFirstIsland; s_pxFirstIsland = pxIsland; }
+        return pxIsland;
+    }
+    // match: 0x010D16D0
+    void Add(Asura_Physics_RigidBodyInstance *pxObject) { if (pxObject->IsDynamic()) { AddNode<Asura_Physics_RigidBodyInstance, Asura_Physics_Island_ObjectNode>(pxObject, m_pxObjectNode); pxObject->SetIsland(this); } }
+    // match: 0x010D1750
+    void Add(Asura_Physics_Ragdoll *const pxRagdoll) { AddNodeSorted<Asura_Physics_Ragdoll, Asura_Physics_Island_RagdollNode>(pxRagdoll, m_pxRagdollNode); pxRagdoll->SetIsland(this); }
     // match: 0x0113D410
     void Add(Asura_Physics_Constraint_OneBody *const pxConstraint) { AddNode(pxConstraint, m_pxSingleBodyConstraintNode); }
     // match: 0x0113FA50
     void Add(Asura_Physics_Constraint_TwoBody *const pxConstraint) { AddNode(pxConstraint, m_pxTwoBodyConstraintNode); }
     Asura_Physics_Island *GetNextIsland();
-    Asura_Physics_Island *GetNext();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    // match: 0x010D17C0
+    Asura_Physics_Island *GetNext() { return m_pxNextIsland; }
 
 
 
@@ -282,7 +282,48 @@ public:
             pxIsland->AddPairing(pxPairing);
         }
     }
+    // match: 0x010D1310
+    // stop: relocation CRC on ASURA_ASSERT ucIgnore local-static scope numbering (0 insns differ)
+    void MergeIsland(Asura_Physics_Island *pxOtherIsland)
+    {
+        ASURA_ASSERT(pxOtherIsland != this, "Cannot merge with self");
+        for (Asura_Physics_Island_ObjectNode *pxNode = pxOtherIsland->m_pxObjectNode; pxNode != NULL; pxNode = pxNode->m_pxNextNode)
+        {
+            pxNode->m_pxData->SetIsland(this);
+        }
+        for (Asura_Physics_Island_RagdollNode *pxNode = pxOtherIsland->m_pxRagdollNode; pxNode != NULL; pxNode = pxNode->m_pxNextNode)
+        {
+            pxNode->m_pxData->SetIsland(this);
+        }
+        MergeList<Asura_Physics_Island_ObjectNode>(m_pxObjectNode, pxOtherIsland->m_pxObjectNode);
+        MergeList<Asura_Physics_Island_RagdollNode>(m_pxRagdollNode, pxOtherIsland->m_pxRagdollNode);
+        MergeList<Asura_Physics_Island_SingleBodyConstraintNode>(m_pxSingleBodyConstraintNode, pxOtherIsland->m_pxSingleBodyConstraintNode);
+        MergeList<Asura_Physics_Island_TwoBodyConstraintNode>(m_pxTwoBodyConstraintNode, pxOtherIsland->m_pxTwoBodyConstraintNode);
 
+        if (m_pxPairingNode != NULL)
+        {
+            Asura_Physics_Island_PairingNode *pxPrevNode = NULL;
+            Asura_Physics_Island_PairingNode *pxNextNode = m_pxPairingNode;
+            Asura_Physics_Island_PairingNode *pxOtherNode = pxOtherIsland->m_pxPairingNode;
+            while (pxNextNode != NULL && pxOtherNode != NULL)
+            {
+                if (pxNextNode->m_pxData->GetPairingHashID() < pxOtherNode->m_pxData->GetPairingHashID())
+                {
+                    pxPrevNode = pxNextNode;
+                    pxNextNode = pxNextNode->m_pxNextNode;
+                }
+                else
+                {
+                    Asura_Physics_Island_PairingNode *pxNodeToInsert = pxOtherNode;
+                    pxOtherNode = pxOtherNode->m_pxNextNode;
+                    AddNodeAfter<Asura_Physics_Island_PairingNode>(pxNodeToInsert, m_pxPairingNode, pxPrevNode);
+                    pxPrevNode = pxNodeToInsert;
+                }
+            }
+            if (pxOtherNode != NULL)
+            {
+                if (pxPrevNode != NULL)
+                {
 
 
 
@@ -310,60 +351,19 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                ASURA_ASSERT(m_pxPairingNode != pxOtherNode, "Fail");
+                ASURA_ASSERT(pxPrevNode != pxOtherNode, "Fail");
+                pxPrevNode->m_pxNextNode = pxOtherNode;
+                }
+            }
+        }
+        else
+        {
+            m_pxPairingNode = pxOtherIsland->m_pxPairingNode;
+        }
+        pxOtherIsland->m_pxPairingNode = NULL;
+        m_bRequestWakeAllObjects |= pxOtherIsland->ShouldWakeAllObjects();
+    }
 
 
 
@@ -418,8 +418,8 @@ public:
 private:
     Asura_Physics_Island();
     ~Asura_Physics_Island();
-    template <typename NodeType>
-    void AddNodeAfter(NodeType *const pxNewNode, NodeType *&pxListHead, NodeType *pxLocation);
+
+
 
 
 
@@ -480,6 +480,49 @@ private:
                 AddNodeAfter<NodeType>(pxNewNode, pxListHead, pxLocation);
             }
         }
+    }
+
+
+    // match: 0x010D8120
+    template <typename NodeType>
+    void AddNodeAfter(NodeType *const pxNewNode, NodeType *&pxListHead, NodeType *pxLocation)
+    {
+        ASURA_ASSERT(pxLocation != pxNewNode, "Atempting to add node twice");
+        if (pxNewNode != NULL)
+        {
+            if (pxLocation != NULL)
+            {
+                pxNewNode->m_pxNextNode = pxLocation->m_pxNextNode;
+                pxLocation->m_pxNextNode = pxNewNode;
+                return;
+            }
+            pxNewNode->m_pxNextNode = pxListHead;
+            pxListHead = pxNewNode;
+        }
+    }
+
+
+
+
+    // match: 0x010D7CE0
+    template <typename NodeType>
+    void MergeList(NodeType *&pxDestinationListHead, NodeType *&pxSourceListHead)
+    {
+        ASURA_ASSERT(!pxDestinationListHead || ( pxDestinationListHead != pxSourceListHead ), "Attempting to merge with self");
+        if (pxDestinationListHead != NULL)
+        {
+            NodeType *pxNode = pxDestinationListHead;
+            while (pxNode->m_pxNextNode != NULL)
+            {
+                pxNode = pxNode->m_pxNextNode;
+            }
+            pxNode->m_pxNextNode = pxSourceListHead;
+        }
+        else
+        {
+            pxDestinationListHead = pxSourceListHead;
+        }
+        pxSourceListHead = NULL;
     }
 
     // match: 0x01141270

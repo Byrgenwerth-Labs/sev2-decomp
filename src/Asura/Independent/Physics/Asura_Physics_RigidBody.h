@@ -22,6 +22,7 @@ class Asura_Physics_RigidBodyInstance {
     friend class Asura_Physics_Solver;
     friend class Asura_Physics_Pairing;
     friend class Asura_Physics_Constraint_TwoBody;
+    friend class Asura_Physics_System;
 public:
     enum COLLISION_PROXY {
         COLLISION_PROXY_OBB = 0,
@@ -49,7 +50,6 @@ public:
     bool ShouldWakePartner() const { return (!m_bMotionless && !m_bAsleep); }
     bool HasContacts() const;
     bool HasConstraints() const;
-    bool IsMeshDefinitionInvalid();
     const Asura_AVector3 &GetForceEffect() const;
     const Asura_AMatrix3x3 &GetOrientation() const;
     const Asura_AVector3 &GetRenderingPosition() const;
@@ -110,12 +110,23 @@ public:
     const Asura_AVector3 &GetGravityDirection() const;
     const Asura_AVector3 &GetOwnGravityDirection() const;
     void SetOwnGravityDirection(const Asura_AVector3 &xDirection);
-    bool GetUseOwnGravityDirection() const;
+    // match: 0x010CFC40
+    bool GetUseOwnGravityDirection() const { return m_bUseOwnGravityDirection; }
     void SetUseOwnGravityDirection(bool bUseOwnGravityDirection);
     float GetElasticity() const;
     void SetElasticity(float fElasticity);
     float GetFriction() const;
     void SetFriction(float fFriction);
+    // match: 0x010CFB20
+    bool IsMeshDefinitionInvalid()
+    {
+        if (m_pxDefinition == NULL)
+        {
+            ASURA_ASSERTF(m_pxDefinition, "Rigid body definition not yet set for object with handle 0x%x (entity guid %u). Flagging as ignore.", m_iHandle, m_uEntityGuid);
+            m_bIgnore = 1;
+        }
+        return m_pxDefinition == NULL;
+    }
     float GetDrag() const;
     void SetDrag(float fDrag);
     float GetAngularDrag() const;
@@ -144,7 +155,8 @@ public:
     void CheckSleepStatus();
     static Asura_TrackingHandlePool<Asura_Physics_RigidBodyInstance> *GetPool();
     Asura_Physics_RigidBodyInstance *GetNextInstance() const;
-    Asura_Physics_RigidBodyInstance *GetNext() const;
+    // match: 0x010D7380
+    Asura_Physics_RigidBodyInstance *GetNext() const { return m_pxNextInstance; }
     void RemoveFromCurrentList();
     void AddToList(Asura_Physics_RigidBodyInstance **ppxListHead);
     static Asura_Physics_RigidBodyInstance *&GetDynamicList();
@@ -160,7 +172,8 @@ public:
     bool HasHitAnObject() const;
     bool IsSupported() const;
     Asura_Physics_Island *GetIsland();
-    void SetIsland(Asura_Physics_Island *pxIsland);
+    // match: 0x010CFC90
+    void SetIsland(Asura_Physics_Island *pxIsland) { m_pxIsland = pxIsland; }
     int GetHandle() const;
     void SetHandleToIgnore(int);
     int GetHandleToIgnore() const;
@@ -201,11 +214,13 @@ public:
     void SetIgnoreDynamicObjects(bool);
     // match: 0x010D9850
     bool GetIgnoreDynamicObjects() const { return m_bIgnoreDynamicObjects; }
-    const Asura_Physics_ObjectCollisionReport *GetObjectCollisionReportList() const;
+    // match: 0x010D0D90
+    const Asura_Physics_ObjectCollisionReport *GetObjectCollisionReportList() const { return m_pxObjectCollisionReports; }
     const Asura_Physics_EnvironmentCollisionReport *GetEnvironmentCollisionReportList() const;
     void ClearCollisionReports();
     void AddObjectCollisionReport(const Asura_Physics_RigidBodyInstance *xCollidee);
-    const Asura_Bounding_Box &GetBroadphaseAABB() const;
+    // match: 0x010D0DD0
+    const Asura_Bounding_Box &GetBroadphaseAABB() const { return m_xBoundingBox; }
     void SetCollisionGroups(unsigned int uGroups);
     // match: 0x010DD060
     unsigned int GetCollisionGroups() const { return m_uCollisionGroupsBelongedTo; }

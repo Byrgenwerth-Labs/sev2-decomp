@@ -44,7 +44,12 @@ public:
     {
         FreeAll();
     }
-    void Reset();
+    // match: 0x010D6E20
+    void Reset()
+    {
+        FreeAll();
+        m_pxHead = NULL;
+    }
     // match: 0x0110AA50
     T *AddNode(const unsigned int uHash, bool &bNewNodeCreated)
     {
@@ -92,7 +97,19 @@ public:
     void DeleteNode(T *);
     void RemoveNodesUsingInstance(const Asura_Physics_RigidBodyInstance *pxInstance);
 protected:
-    void FreeAll();
+    // match: 0x010D7970
+    void FreeAll()
+    {
+        Asura_MempoolHashListTemplate_Node<T> *pxNode = m_pxHead;
+        while (pxNode != NULL)
+        {
+            Asura_MempoolHashListTemplate_Node<T> *pxNodeToDelete = pxNode;
+            pxNode = pxNode->m_pxNext;
+            pxNodeToDelete->m_xData.OnDeletion(false);
+            m_xMempool.Deallocate(pxNodeToDelete);
+        }
+        m_xMempool.Reset();
+    }
     /* 0x0000 */ Asura_ResizingMempool m_xMempool;
     /* 0x0034 */ Asura_MempoolHashListTemplate_Node<T> *m_pxHead;
 };
@@ -100,9 +117,16 @@ protected:
 // pdbx: 0x1CD8B, 28 bytes
 class Asura_Physics_Pairing {
 public:
-    static void Initialise();
-    static void Reset();
-    static void Shutdown();
+    // match: 0x010CF120
+    static void Initialise() { s_uNumberOfActivePairings = 0; }
+    // match: 0x010CF280
+    static void Reset()
+    {
+        s_uNumberOfActivePairings = 0;
+        s_xPairingsList.Reset();
+    }
+    // match: 0x010CF500
+    static void Shutdown() { s_xPairingsList.Reset(); }
     static unsigned int GetNumberOfActivePairings();
     static Asura_Physics_Pairing *GetOrCreatePairing(Asura_Physics_RigidBodyInstance *, Asura_Physics_RigidBodyInstance *, bool);
     static void RemovePairingsUsingInstance(const Asura_Physics_RigidBodyInstance *pxInstance);
@@ -117,6 +141,7 @@ public:
     Asura_Physics_RigidBodyInstance *GetInstanceA() const { return m_pxInstanceA; }
     // match: 0x011332B0
     Asura_Physics_RigidBodyInstance *GetInstanceB() const { return m_pxInstanceB; }
+    // match: 0x010D1650
     unsigned int GetPairingHashID() const { return m_uPairingHashID; }
 private:
     bool ShouldResolveCollision() const;

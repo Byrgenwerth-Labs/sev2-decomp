@@ -28,8 +28,10 @@ public:
     static void ResetRagdollBroadphase();
     // match: 0x010D9640
     static bool IsDynamicBroadphaseValid() { return s_bIsDynamicBroadphaseValid; }
-    static void SetDynamicBroadphaseAsValid();
-    static void SetDynamicBroadphaseAsInvalid();
+    // match: 0x010D0A50
+    static void SetDynamicBroadphaseAsValid() { s_bIsDynamicBroadphaseValid = true; }
+    // match: 0x010D0A90
+    static void SetDynamicBroadphaseAsInvalid() { s_bIsDynamicBroadphaseValid = false; }
     static void AddObjectToStaticBroadphase(Asura_Physics_Ragdoll *pxInstance, const bool bMakePairings);
     static void AddObjectToStaticBroadphase(Asura_Physics_RigidBodyInstance *pxInstance, const bool bMakePairings, const bool bRememberObject);
     static void AddObjectToDynamicBroadphase(Asura_Physics_Ragdoll *pxInstance, const bool bMakePairings);

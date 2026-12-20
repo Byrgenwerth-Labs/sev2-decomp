@@ -15,7 +15,7 @@ class Asura_Bounding_Box;
 class Asura_Chunk_Stream;
 class Asura_CollisionMesh;
 class Asura_Matrix_3x3;
-template <typename T> class Asura_MempoolFactory_Template;
+#include "Core/Asura_MempoolFactory_Template.h"
 class Asura_Physics_Island;
 class Asura_Physics_Island_RagdollNode;
 class Asura_Physics_MPR_Body;
@@ -101,12 +101,14 @@ public:
     void ClearConstraints();
     bool IsAsleep() const;
     bool ShouldWakePartner() const;
-    bool IsIgnore() const;
+    // match: 0x010D0E10
+    bool IsIgnore() const { return false; }
     bool IsStatic() const;
     // match: 0x010DDA00
     bool IsDynamic() const { return true; }
     bool IsExternallyControlled() const;
-    Asura_Physics_Island *GetIsland() const;
+    // match: 0x010D0E50
+    Asura_Physics_Island *GetIsland() const { return m_pxIsland; }
     void SetIsland(Asura_Physics_Island *const pxIsland);
     void CreateIsland();
     void FindEnvironmentContacts(Asura_Physics_Solver_Data *const, Asura_Physics_Solver_Body *);
@@ -117,11 +119,14 @@ public:
     void Sleep();
     unsigned short GetFlagsOfPolysToIgnore() const;
     void SetFlagsOfPolysToIgnore(const unsigned short usFlags);
-    bool GetIgnoreStaticObjects() const;
+    // match: 0x010D0E90
+    bool GetIgnoreStaticObjects() const { return m_bIgnoreStaticObjects; }
     void SetIgnoreStaticObjects(bool);
-    bool GetIgnoreExternalControlObjects() const;
+    // match: 0x010D0EE0
+    bool GetIgnoreExternalControlObjects() const { return m_bIgnoreExternalControlObjects; }
     void SetIgnoreExternalControlObjects(bool);
-    bool GetIgnoreDynamicObjects() const;
+    // match: 0x010D0F30
+    bool GetIgnoreDynamicObjects() const { return m_bIgnoreDynamicObjects; }
     void SetIgnoreDynamicObjects(bool);
     bool GetIgnoreRagdolls() const;
     void SetIgnoreRagdolls(bool);
@@ -133,7 +138,8 @@ public:
     bool GetWakeOnContact() const;
     void SetWakeOnContact(bool bWake);
     bool GetIsInContactWithObject() const;
-    void SetIsInContactWithObject(bool bFlag);
+    // match: 0x010D0F80
+    void SetIsInContactWithObject(bool bFlag) { m_bIsInContactWithObject = bFlag; }
     int GetHandleToIgnore() const;
     void SetHandleToIgnore(int);
     void DebugRender();
@@ -264,7 +270,8 @@ public:
     static void DestroyRagdoll(const int iHandle);
     static Asura_Physics_Ragdoll_Description *CreateNewRagdollDescription(const Asura_String &xName);
     static Asura_Physics_Ragdoll *GetRagdollPointer(const int iHandle);
-    static Asura_TrackingHandlePool_Iterator<Asura_Physics_Ragdoll> GetIterator();
+    // match: 0x010D0FE0
+    static Asura_TrackingHandlePool_Iterator<Asura_Physics_Ragdoll> GetIterator() { return s_xFactory.GetPool()->GetIterator(); }
     static unsigned int GetNumberOfActiveRagdolls();
     static unsigned int GetNumberOfRagdolls();
     static float GetTimeSlice();
