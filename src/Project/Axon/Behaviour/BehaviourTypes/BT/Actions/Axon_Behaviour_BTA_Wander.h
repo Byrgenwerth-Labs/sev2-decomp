@@ -7,14 +7,42 @@ class Asura_Vector_2;
 class Asura_Vector_3;
 class Axon_Brain;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // vtable: 0x01A16B38
 class Axon_Behaviour_BTA_Wander : public Axon_Behaviour_BTA_Base {
 public:
-    enum State {
-        WAITING_AT_POSITION = 0,
-        MOVING_TO_POSITION = 1,
-        MOVING_INTO_RANGE = 2,
-    };
     typedef Axon_Behaviour_BTA_Base PARENT;
     Axon_Behaviour_BTA_Wander(Axon_Brain &xBrain);
     virtual bool IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const;
@@ -25,6 +53,11 @@ public:
     const Asura_Vector_3 &GetCentralWanderPos() const;
     float GetWanderRange() const;
     virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos);
+    enum State {
+        WAITING_AT_POSITION = 0,
+        MOVING_TO_POSITION = 1,
+        MOVING_INTO_RANGE = 2,
+    };
 protected:
     virtual void PostLoadInitialise();
     virtual void PerFrameUpdate(const float fTimeslice);
