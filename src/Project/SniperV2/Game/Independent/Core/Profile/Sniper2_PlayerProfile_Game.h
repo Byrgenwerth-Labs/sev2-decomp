@@ -106,6 +106,7 @@ public:
     bool GetBottleFound(unsigned int uBottleIndex) const;
     unsigned int GetNumBottlesFound() const;
     void FindBottle(unsigned int uBottleIndex);
+    // match: 0x0166F040
     unsigned int GetMaxBottles() const { return 37u; }
     bool GetGoldFound(unsigned int uGoldIndex) const;
     unsigned int GetNumGoldFound() const;
