@@ -1095,6 +1095,9 @@ Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::FindIterator(const KeyType xKey)
     return Asura_CollectionIterator_Factory<Iterator>::Create(*this, pxNode);
 }
 
+
+
+
 // match: 0x00BF23A0
 template <class KeyT, class DataT, class CmpT>
 inline typename Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::Node *
