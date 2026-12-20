@@ -90,6 +90,8 @@ inline unsigned short Asura_Physics_EnvironmentCache::GetFlagsOfPolysToIgnore() 
 inline bool Asura_Physics_EnvironmentCache::GetFacesOnly() const { return m_bFacesOnly; }
 // match: 0x010EF7C0
 inline const Asura_Bounding_Box &Asura_Physics_EnvironmentCache::GetCacheBoundingBox() const { return m_xCacheBoundingBox; }
+// match: 0x013CBF40
+inline void Asura_Physics_EnvironmentCache::SetMatchingMaterialResponseID(const unsigned int uID) { m_uMatchingMaterialResponseID = uID; }
 // match: 0x010EFD00
 inline unsigned int Asura_Physics_EnvironmentCache::GetMatchingMaterialResponseID() const { return m_uMatchingMaterialResponseID; }
 // match: 0x010EFD40
