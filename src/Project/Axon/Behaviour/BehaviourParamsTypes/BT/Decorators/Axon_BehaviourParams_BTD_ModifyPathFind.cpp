@@ -55,7 +55,7 @@
 // match: 0x0186DD90
 // Axon_BehaviourParams_BTD_ModifyPathFind::Axon_BehaviourParams_BTD_ModifyPathFind
 Axon_BehaviourParams_BTD_ModifyPathFind::Axon_BehaviourParams_BTD_ModifyPathFind(const unsigned int uBehaviourType)
-    : Axon_BehaviourParams_BTD_Base(AXON_BP_TYPE_BTD_MODIFY_PATH_FIND, uBehaviourType), m_iPathFindFunctorType(10), m_iPathFindFunctorParamsType(0), m_pxPFFParams(NULL), m_iRefineFunctorType(511)
+    : PARENT(AXON_BP_TYPE_BTD_MODIFY_PATH_FIND, uBehaviourType), m_iPathFindFunctorType(10), m_iPathFindFunctorParamsType(0), m_pxPFFParams(NULL), m_iRefineFunctorType(511)
 {
 }
 // match: 0x0186DF30
@@ -171,7 +171,7 @@ void Axon_BehaviourParams_BTD_ModifyPathFind::ReadFromChunkStream(Asura_Chunk_St
 // match: 0x0186E610
 void Axon_BehaviourParams_BTD_ModifyPathFind::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
-    xStream << 3u;
+    xStream << uCURRENT_CHUNK_VERSION;
 
     PARENT::WriteToChunkStream(xStream);
 
