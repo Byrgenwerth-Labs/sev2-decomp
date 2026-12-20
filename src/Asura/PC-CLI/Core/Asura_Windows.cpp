@@ -56,7 +56,6 @@ struct LoadModuleSymbolsCallbackData {
 
 
 
-
 // match: 0x013E54B0
 // Asura_Windows::Initialise
 void Asura_Windows::Initialise(HINSTANCE hInstance, HINSTANCE hPrevInstance, const char *szCmdLine, int nCmdShow, void *const guid, bool bFullScreen)
@@ -67,14 +66,23 @@ void Asura_Windows::Initialise(HINSTANCE hInstance, HINSTANCE hPrevInstance, con
 // match: 0x013E5510
 // Asura_Windows::Shutdown
 void Asura_Windows::Shutdown() {}
-
 // match: 0x013E5540
 // Asura_Windows::IsApplicationActive
 bool Asura_Windows::IsApplicationActive() { return m_bApplicationIsActive; }
 
+
 // match: 0x013E5580
 // Asura_Windows::GetWindowHandle
 HWND Asura_Windows::GetWindowHandle(unsigned int uWindowIndex) { return GetConsoleWindow(); }
+
+
+
+
+
+
+
+
+
 
 // match: 0x013E5A50
 static BOOL CALLBACK LoadModuleSymbolsCallback(PCSTR szModuleName, DWORD64 uModuleBase, ULONG uModuleSize, PVOID pUserContext)
@@ -83,6 +91,14 @@ static BOOL CALLBACK LoadModuleSymbolsCallback(PCSTR szModuleName, DWORD64 uModu
     SymLoadModule64(pxCBData->xProcessHandle, NULL, pxCBData->szExePath, szModuleName, uModuleBase, uModuleSize);
     return TRUE;
 }
+
+
+
+
+
+
+
+
 
 // match: 0x013E55E0
 // Asura_Windows::InitialiseSymbols
@@ -141,6 +157,15 @@ void Asura_Windows::InitialiseSymbols(HANDLE xProcessHandle)
     }
 }
 
+
+
+
+
+
+
+
+
+
 // match: 0x013E5AE0
 // Asura_Windows::InitialiseWindow
 bool Asura_Windows::InitialiseWindow(HINSTANCE hInstance, int nCmdShow) { return false; }
@@ -174,31 +199,6 @@ void Asura_Windows::SetDefaultWindowsFunctionPointers() {}
 // match: 0x013E5D00
 // Asura_Windows::IsRunningUnderRemoteDesktop
 bool Asura_Windows::IsRunningUnderRemoteDesktop() { return false; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x013E5D30
 // Asura_Windows::MakeUserLocalAppDataPath
 bool Asura_Windows::MakeUserLocalAppDataPath(char *pcMaxPathBuffer, const char *szFilename, bool bCreate)
@@ -235,7 +235,6 @@ void Asura_Windows::SetWindowTitle(const char *szTitle)
 
     ASURA_ASSERT(bWorked, "Failed to set console title");
 }
-
 // match: 0x013E60F0
 // Asura_Windows::GetUserNameFromPC
 unsigned int Asura_Windows::GetUserNameFromPC(char *szUserNameBuffer, unsigned int uUserNameBufferLength)
@@ -252,6 +251,7 @@ unsigned int Asura_Windows::GetUserNameFromPC(char *szUserNameBuffer, unsigned i
     }
     return uLength;
 }
+
 
 
 
