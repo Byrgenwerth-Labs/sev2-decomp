@@ -1,0 +1,41 @@
+#pragma once
+
+#include "Entity/Asura_Entity.h"
+#include "Entity/ParticleGenerator/Asura_Entity_PFX_Effect_Data.h"
+
+class Asura_Any_Type;
+class Asura_Chunk_Memory_Stream;
+class Asura_Chunk_Stream;
+template <typename T> class Asura_Hashed_List;
+class Asura_Matrix_3x3;
+class Asura_Vector_3;
+
+// pdbx: 0x1582D, 168 bytes, vtable 0x01950808
+class Asura_ServerEntity_PFX_Effect : public Asura_Entity_Server {
+public:
+    typedef Asura_Entity_Server PARENT;
+    static Asura_ServerEntity_PFX_Effect *FindEntity(unsigned int);
+    static const Asura_Hashed_List<Asura_ServerEntity_PFX_Effect> *GetList();
+    Asura_ServerEntity_PFX_Effect(unsigned short usClassification, unsigned int uGuid);
+    Asura_ServerEntity_PFX_Effect(unsigned short usClassification, unsigned int uGuid, const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xDir);
+    virtual ~Asura_ServerEntity_PFX_Effect();
+    static Asura_Entity *Create(unsigned int uGuid);
+    virtual void MakeCreateMessage(unsigned int uRequestingClient, bool bSendGuaranteed);
+    static void CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
+    virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
+    unsigned int GetTemplateHashID() const;
+    virtual bool CanBeSavedToChunk() const;
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    bool IsActive() const;
+    const Asura_Vector_3 &GetPosition() const;
+    float GetAge() const;
+    float CalculateSquaredDistanceTo(const Asura_Vector_3 &xPosition) const;
+protected:
+    void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
+    /* 0x0028 */ Asura_Vector_3 m_xPosition;
+    /* 0x0034 */ Asura_Matrix_3x3 m_xOrientation;
+    /* 0x0058 */ Asura_Entity_PFX_Effect_Data m_xPFXEffectData;
+private:
+    static Asura_Hashed_List<Asura_ServerEntity_PFX_Effect> s_xList;
+};
