@@ -22,12 +22,99 @@ enum ASURA_TIME_FORMAT {
 
 class Asura_Time {
 public:
-    Asura_Time();
-    Asura_Time(unsigned short usYear, unsigned char ucMonth, unsigned char ucDay, unsigned char ucHour, unsigned char ucMinute, unsigned char ucSecond);
-    void FillFromLibCTime(unsigned int uLibCTime);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00CF6FE0
+    Asura_Time() {}
+
+    // match: 0x00CF60B0
+    Asura_Time(unsigned short usYear, unsigned char ucMonth, unsigned char ucDay,
+               unsigned char ucHour, unsigned char ucMinute, unsigned char ucSecond)
+        : m_usYear(usYear), m_ucMonth(ucMonth),
+          m_ucDayOfMonth(ucDay), m_ucHour(ucHour),
+          m_ucMinute(ucMinute),
+          m_ucSecond(ucSecond)
+    {
+    }
+
+    // match: 0x00CF6F30
+    void FillFromLibCTime(unsigned int uLibCTime)
+    {
+        Platform_FillFromLibCTime(uLibCTime);
+    }
+
     void ConvertUTCToLocalTime();
-    bool operator==(const Asura_Time &xTime) const;
-    bool operator>(const Asura_Time &xTime) const;
+    // match: 0x00CF6860
+    bool operator==(const Asura_Time &xTime) const
+    {
+        return (
+            m_usYear == xTime.m_usYear &&
+            m_ucMonth == xTime.m_ucMonth &&
+            m_ucDayOfMonth == xTime.m_ucDayOfMonth &&
+            m_ucHour == xTime.m_ucHour &&
+            m_ucMinute == xTime.m_ucMinute &&
+            m_ucSecond == xTime.m_ucSecond
+        );
+    }
+    // match: 0x00CF6940
+    bool operator>(const Asura_Time &xTime) const
+    {
+        if (m_usYear < xTime.m_usYear) { return false; }
+        else if (m_usYear > xTime.m_usYear) { return true; }
+        else if (m_ucMonth < xTime.m_ucMonth) { return false; }
+        else if (m_ucMonth > xTime.m_ucMonth) { return true; }
+        else if (m_ucDayOfMonth < xTime.m_ucDayOfMonth) { return false; }
+        else if (m_ucDayOfMonth > xTime.m_ucDayOfMonth) { return true; }
+        else if (m_ucHour < xTime.m_ucHour) { return false; }
+        else if (m_ucHour > xTime.m_ucHour) { return true; }
+        else if (m_ucMinute < xTime.m_ucMinute) { return false; }
+        else if (m_ucMinute > xTime.m_ucMinute) { return true; }
+        else if (m_ucSecond <= xTime.m_ucSecond) { return false; }
+        return true;
+    }
 
     unsigned short m_usYear;
     unsigned char m_ucMonth;
@@ -56,9 +143,29 @@ public:
     static unsigned int GetSecondsSince(const Asura_Time &, const Asura_Time &);
     static bool GetTimeFromAsctimeDate(const char *, Asura_Time &);
     static bool GetTimeFromAsctimeTime(const char *, Asura_Time &);
-    static int GetTimeZoneBias();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00CF6F90
+    static int GetTimeZoneBias() { return Platform_GetTimeZoneBias(); }
 
 private:
+    friend class Asura_Time;
+
     static ASURA_DATE_FORMAT Project_GetDateFormat();
     static ASURA_TIME_FORMAT Project_GetTimeFormat();
     static const wchar_t *Project_GetDayOfWeekName(int);
