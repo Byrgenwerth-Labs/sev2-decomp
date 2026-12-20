@@ -25,7 +25,7 @@
 // Sniper2_BehaviourParams_BTA_SelectEmergePoint::Sniper2_BehaviourParams_BTA_SelectEmergePoint
 Sniper2_BehaviourParams_BTA_SelectEmergePoint::Sniper2_BehaviourParams_BTA_SelectEmergePoint(const unsigned int uBehaviourType)
     : PARENT(SNIPER2_BP_TYPE_BTA_SELECTEMERGEPOINT, uBehaviourType)
-    , m_xCoverNode(Asura_Guid_Wrapper(999u), Axon_MetaValue::METATYPE_BLACKBOARD_VAR_REF)
+    , m_xCoverNode(Asura_Guid_Wrapper(ASURA_GUID_UNREGISTERED), Axon_MetaValue::METATYPE_BLACKBOARD_VAR_REF)
     , m_xThreatPosition(Asura_Maths::ZeroVector3, Axon_MetaValue::METATYPE_BLACKBOARD_VAR_REF)
     , m_xPosition(Asura_Maths::ZeroVector3, Axon_MetaValue::METATYPE_BLACKBOARD_VAR_REF)
     , m_xOrientation(Asura_Maths::IdentityQuat, Axon_MetaValue::METATYPE_BLACKBOARD_VAR_REF)

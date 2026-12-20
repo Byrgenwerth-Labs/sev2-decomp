@@ -49,7 +49,7 @@ Axon_Behaviour_BTC_ProvidesCoverFrom::Axon_Behaviour_BTC_ProvidesCoverFrom(Axon_
 // match: 0x0183EB10
 bool Axon_Behaviour_BTC_ProvidesCoverFrom::IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const
 {
-    return (uBehaviourType == AXON_BEHAVIOUR_TYPE_BTC_RANGE_CHECK) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
+    return (uBehaviourType == AXON_BEHAVIOUR_TYPE_BTC_RANGE_CHECK) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType); // BUG: tests RangeCheck's type, not AXON_BEHAVIOUR_TYPE_BTC_PROVIDES_COVER_FROM
 }
 // match: 0x0183EB90
 void Axon_Behaviour_BTC_ProvidesCoverFrom::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
@@ -81,7 +81,7 @@ void Axon_Behaviour_BTC_ProvidesCoverFrom::RenderDebugInfo(Asura_Vector_2 &xText
 
 
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002u, "C(%s): %s", GetConditionString(), GetParams().GetName());
-    xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
+    xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }
 
 

@@ -2,7 +2,7 @@
 #include "Behaviour/Sniper2_BehaviourParam_Types.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Entity/Asura_Entity.h"
-
+#include "Entity/Asura_Entity_Classification.h"
 
 
 
@@ -34,7 +34,7 @@
 // Sniper2_BehaviourParams_BTC_IsAtEmergePoint::Sniper2_BehaviourParams_BTC_IsAtEmergePoint
 Sniper2_BehaviourParams_BTC_IsAtEmergePoint::Sniper2_BehaviourParams_BTC_IsAtEmergePoint(const unsigned int uBehaviourType)
     : PARENT(SNIPER2_BP_TYPE_BTC_IS_AT_EMERGE_POINT, uBehaviourType)
-    , m_xCoverpoint(Asura_GuidAndUserData(999u, 56), Axon_MetaValue::METATYPE_CONSTANT)
+    , m_xCoverpoint(Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, AsuraEntityClass_CoverpointNode), Axon_MetaValue::METATYPE_CONSTANT)
     , m_xPositionToTest(Asura_Maths::ZeroVector3, Axon_MetaValue::METATYPE_CONSTANT)
     , m_xRangeToTest(0.0f, Axon_MetaValue::METATYPE_CONSTANT)
 {

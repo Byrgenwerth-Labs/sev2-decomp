@@ -40,7 +40,7 @@ bool Sniper2_Behaviour_BTA_VehicleMovement::Activate()
 
     bool bTurnToFaceMGThreat = true;
 
-    if (xParams.IsBaseOrDerivativeOf(5u)) {
+    if (xParams.IsBaseOrDerivativeOf(AXON_BEHAVIOUR_TYPE_MOVEMENT)) { // BUG: tests type 5 (guess: AXON_BEHAVIOUR_TYPE_MOVEMENT); no params type is 5 (these params are 1018), so this never runs
 
         const Sniper2_BehaviourParams_BTA_VehicleMovement &xTTParams = static_cast<const Sniper2_BehaviourParams_BTA_VehicleMovement &>(xParams);
 
@@ -49,7 +49,7 @@ bool Sniper2_Behaviour_BTA_VehicleMovement::Activate()
 
     if (GetVehicleBrain().GetOwnerVehicle()->GetClassification() == SNIPER2_ENTITYCLASS_TANK) {
 
-        m_pxTankMovementChild = static_cast<Sniper2_Behaviour_Tank_Movement *>(CreateChildWithType(5u, NULL, true));
+        m_pxTankMovementChild = static_cast<Sniper2_Behaviour_Tank_Movement *>(CreateChildWithType(AXON_BEHAVIOUR_TYPE_MOVEMENT, NULL, true));
 
         if (m_pxTankMovementChild == NULL) {
 
@@ -63,7 +63,7 @@ bool Sniper2_Behaviour_BTA_VehicleMovement::Activate()
     }
     else if (GetVehicleBrain().GetOwnerVehicle()->GetClassification() != SNIPER2_ENTITYCLASS_TANK) {
 
-        m_pxTruckMovementChild = static_cast<Sniper2_Behaviour_Truck_Movement *>(CreateChildWithType(5u, NULL, true));
+        m_pxTruckMovementChild = static_cast<Sniper2_Behaviour_Truck_Movement *>(CreateChildWithType(AXON_BEHAVIOUR_TYPE_MOVEMENT, NULL, true));
 
         if (m_pxTruckMovementChild == NULL) {
 
@@ -108,5 +108,5 @@ void Sniper2_Behaviour_BTA_VehicleMovement::RenderDebugInfo(Asura_Vector_2 &xTex
 
 
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 2u, "A: Vehicle Movement ");
-    xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
+    xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }

@@ -166,14 +166,14 @@ void Axon_Behaviour_BTM_Reference::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 
 
         Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002, "M: %s: *unset*", GetParams().GetName());
-        xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
+        xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 
         return;
     }
 
 
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002, "M: %s: 0x%08X", GetParams().GetName(), m_uCurrentBTHashID);
-    xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
+    xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 
 
 }
@@ -197,8 +197,8 @@ bool Axon_Behaviour_BTM_Reference::CreateReferencedTree()
 
     Asura_Any_Expression::Context xContext(GetBrain().GetOwnerGuid(), *this);
     for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Axon_BehaviourParams_BTM_Reference::ExpressionAndTarget> > xIter = xRParams.m_xReferences.GetBegin();
-
-        xIter.IsIterating(); xIter.Next()) {
+        xIter.IsIterating();
+        xIter.Next()) {
 
         const Axon_BehaviourParams_BTM_Reference::ExpressionAndTarget &xEnT = xIter.GetData();
 
