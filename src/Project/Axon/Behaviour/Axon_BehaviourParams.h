@@ -97,7 +97,8 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const; // vtable +0x04
     unsigned int GetParamsType() const;
     unsigned int GetBehaviourType() const;
-    bool IsEnabled() const;
+    // match: 0x018537A0
+    bool IsEnabled() const { return m_bEnabled; }
     // match: 0x014B3CA0
     void SetRequestUpdateOnFinish(const bool bRequestUpdate) { m_bRequestUpdateOnFinish = bRequestUpdate; }
     bool ShouldRequestUpdateOnFinish() const;

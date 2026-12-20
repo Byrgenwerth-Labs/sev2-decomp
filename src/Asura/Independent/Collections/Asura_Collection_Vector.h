@@ -58,7 +58,7 @@ public:
     void Clear();
     bool PopBack();
     bool PopFront();
-
+    bool FindIndex(ParamType xTarget, unsigned int &uIndex) const;
 
 
 
@@ -697,18 +697,18 @@ inline void Asura_Collection_Vector<T>::Clear()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x01850A50
+template <class T>
+inline bool Asura_Collection_Vector<T>::FindIndex(ParamType xTarget, unsigned int &uIndex) const
+{
+    for (unsigned int u = 0u; u < m_uSize; ++u) {
+        if (m_pxData[u] == xTarget) {
+            uIndex = u;
+            return true;
+        }
+    }
+    return false;
+}
 
 
 
