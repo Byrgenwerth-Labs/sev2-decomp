@@ -203,25 +203,16 @@ float Asura_Font_System::GetWidthOfChar_Unscaled(wchar_t wChar, float fScale)
 } // pdbx: the closing brace's line entry is line 214
 // pdbx: overlap: the first line entry of Asura_Font_System::GetWidthOfString is line 217, but line 218 is the first free one
 // match: 0x01152DC0
-// stop: incomplete: partial lift
 // Asura_Font_System::GetWidthOfString
 float Asura_Font_System::GetWidthOfString(const char *szStr, float fScale, unsigned int uNumCharsToCount)
 {
-    // pdbx: partial lift (3 of 88 instructions unrecognised)
-    float fCurrentWidth;
-    float fMaxWidth;
-    char cCurChar;
-    char cPrevChar = 0;
     if (szStr == NULL) {
         return 0.0f;
     }
-    fMaxWidth = 0.0f;
-    fCurrentWidth = 0.0f;
-    // unrec +0x0045: jmp 0x1152e19
-    uNumCharsToCount = uNumCharsToCount - 1;
-    szStr = szStr + 1;
-    while (uNumCharsToCount != 0u) {
-        cCurChar = *szStr;
+    float fMaxWidth = 0.0f;
+    float fCurrentWidth = 0.0f;
+    for (; uNumCharsToCount != 0u; --uNumCharsToCount, ++szStr) {
+        char cCurChar = *szStr;
         if (!cCurChar) {
             break;
         } else {
@@ -240,16 +231,14 @@ float Asura_Font_System::GetWidthOfString(const char *szStr, float fScale, unsig
 
 
                 if (fCurrentWidth != 0.0f) {
-
-                    // unrec +0x00BD: mov cl, byte ptr [eax - 1]
-                    // unrec +0x00C0: mov byte ptr [ebp - 0x29], cl
+                    char cPrevChar = szStr[-1];
                     if (cPrevChar != '\n') {
                         fCurrentWidth = Asura_Font_System::GetCharSpacing(cPrevChar, cCurChar, fScale) + fCurrentWidth;
                         fCurrentWidth = AdjustCoordToWholePixel(fCurrentWidth, false);
                     }
                 }
 
-                fCurrentWidth = Asura_Font_System::GetWidthOfChar(cCurChar, fScale) + fCurrentWidth;
+                fCurrentWidth = Asura_Font_System::GetWidthOfChar(static_cast<wchar_t>(cCurChar), fScale) + fCurrentWidth;
             }
         }
     }
@@ -258,27 +247,26 @@ float Asura_Font_System::GetWidthOfString(const char *szStr, float fScale, unsig
 
     return fMaxWidth;
 }
+
+
+
+
+
+
+
+
 // pdbx: overlap: the first line entry of Asura_Font_System::GetWidthOfString is line 277, but line 274 is the first free one
 // match: 0x01153120
-// stop: incomplete: partial lift
 // Asura_Font_System::GetWidthOfString
 float Asura_Font_System::GetWidthOfString(const wchar_t *wszStr, float fScale, unsigned int uNumCharsToCount)
 {
-    // pdbx: partial lift (3 of 85 instructions unrecognised)
-    float fCurrentWidth;
-    float fMaxWidth;
-    wchar_t wCurChar;
-    wchar_t wPrevChar = 0;
     if (wszStr == NULL) {
         return 0.0f;
     }
-    fMaxWidth = 0.0f;
-    fCurrentWidth = 0.0f;
-    // unrec +0x0045: jmp 0x1153179
-    uNumCharsToCount = uNumCharsToCount - 1;
-    wszStr = wszStr + 1;
-    while (uNumCharsToCount != 0u) {
-        wCurChar = *wszStr;
+    float fMaxWidth = 0.0f;
+    float fCurrentWidth = 0.0f;
+    for (; uNumCharsToCount != 0u; --uNumCharsToCount, ++wszStr) {
+        wchar_t wCurChar = *wszStr;
         if (!wCurChar) {
             break;
         } else {
@@ -287,9 +275,7 @@ float Asura_Font_System::GetWidthOfString(const wchar_t *wszStr, float fScale, u
                 fCurrentWidth = 0.0f;
             } else {
                 if (fCurrentWidth != 0.0f) {
-
-                    // unrec +0x00BF: mov cx, word ptr [eax - 2]
-                    // unrec +0x00C3: mov word ptr [ebp - 0x2c], cx
+                    wchar_t wPrevChar = wszStr[-1];
                     if (wPrevChar != 10) {
                         fCurrentWidth = Asura_Font_System::GetCharSpacing(wPrevChar, wCurChar, fScale) + fCurrentWidth;
                         fCurrentWidth = AdjustCoordToWholePixel(fCurrentWidth, false);
@@ -301,9 +287,23 @@ float Asura_Font_System::GetWidthOfString(const wchar_t *wszStr, float fScale, u
         }
     }
     fMaxWidth = Asura_Maths::Max<float>(fCurrentWidth, fMaxWidth);
-
     return fMaxWidth;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -784,10 +784,8 @@ bool Asura_Font_System::Print(const Asura_Bounding_Rectangle &xRect, const float
 
 
 // match: 0x01154260
-// stop: incomplete: partial lift
 // Asura_Font_System::GetInlinedScaleFactor
-float Asura_Font_System::GetInlinedScaleFactor(const wchar_t *pcString)
-{
+float Asura_Font_System::GetInlinedScaleFactor(const wchar_t *pcString) {
     if (pcString != NULL && *pcString == 0xE000) {
         const int iMaxScaleChars = 10;
         char szScale[iMaxScaleChars];
@@ -797,20 +795,22 @@ float Asura_Font_System::GetInlinedScaleFactor(const wchar_t *pcString)
             if (*pcString == 0xE000) {
                 pcString++;
                 break;
-            } else if (iScaleChar < iMaxScaleChars - 1) {
-                if (*pcString == 0) {
+            } else if (iScaleChar >= iMaxScaleChars - 1 || *pcString == 0) {
 
 
 
 
 
-                    ASURA_ASSERT(false, "Expected ASURA_FONT_SIZE_SPECIAL_CHAR");
-                    break;
-                }
-                szScale[iScaleChar++] = static_cast<char>(*pcString++);
-            } else {
+
+
+
+
+
+                ASURA_ASSERT(false, "Expected ASURA_FONT_SIZE_SPECIAL_CHAR");
                 break;
             }
+            szScale[iScaleChar++] = static_cast<char>(*pcString);
+            pcString++;
         }
         szScale[iScaleChar] = '\0';
         float fScaleFactor;
@@ -820,27 +820,27 @@ float Asura_Font_System::GetInlinedScaleFactor(const wchar_t *pcString)
     return 1.0f;
 }
 // match: 0x01154450
-// stop: incomplete: partial lift
 // Asura_Font_System::GetPixelClipRectAndScaleOffsets
 void Asura_Font_System::GetPixelClipRectAndScaleOffsets(Asura_Bounding_Rectangle &xClipPixelRect, float &fXOffset, float &fYOffset, const Asura_Bounding_Rectangle *pxClipRect, const unsigned int uFormat)
 {
-    // pdbx: partial lift (10 of 173 instructions unrecognised)
     const Asura_ViewingArea *pxViewArea;
     if (pxClipRect != NULL) {
         xClipPixelRect = *pxClipRect;
+    } else {
+        xClipPixelRect = Asura_DisplayLimits::Platform_GetBoundingRectangle();
     }
-    // unrec +0x0070: je 0x115455c
-    if (pxClipRect != NULL) {
-        xClipPixelRect.MinX = (float)Asura_Viewport::GetWidth() * xClipPixelRect.MinX;
-        xClipPixelRect.MaxX = (float)Asura_Viewport::GetWidth() * xClipPixelRect.MaxX;
-        xClipPixelRect.MinY = (float)Asura_Viewport::GetHeight() * xClipPixelRect.MinY;
-        xClipPixelRect.MaxY = (float)Asura_Viewport::GetHeight() * xClipPixelRect.MaxY;
+    if ((uFormat & 0x1) != 0) {
+        if (pxClipRect != NULL) {
+            xClipPixelRect.MinX = (float)Asura_Viewport::GetWidth() * xClipPixelRect.MinX;
+            xClipPixelRect.MaxX = (float)Asura_Viewport::GetWidth() * xClipPixelRect.MaxX;
+            xClipPixelRect.MinY = (float)Asura_Viewport::GetHeight() * xClipPixelRect.MinY;
+            xClipPixelRect.MaxY = (float)Asura_Viewport::GetHeight() * xClipPixelRect.MaxY;
+        }
+        fXOffset = (float)Asura_Viewport::GetWidth() * fXOffset;
+        fYOffset = (float)Asura_Viewport::GetHeight() * fYOffset;
     }
-    fXOffset = (float)Asura_Viewport::GetWidth() * fXOffset;
-    fYOffset = (float)Asura_Viewport::GetHeight() * fYOffset;
     pxViewArea = Asura_Camera::GetViewingArea();
-    // unrec +0x011A: je 0x1154703
-    if (pxViewArea != NULL) {
+    if ((uFormat & 0x10) != 0 && pxViewArea != NULL) {
         if (pxClipRect != NULL) {
             xClipPixelRect.MinX = (float)Asura_Viewport::GetWidth() * pxViewArea->m_fWidth * xClipPixelRect.MinX;
             xClipPixelRect.MinX = (float)Asura_Viewport::GetWidth() * pxViewArea->m_fXOffset + xClipPixelRect.MinX;
@@ -852,14 +852,12 @@ void Asura_Font_System::GetPixelClipRectAndScaleOffsets(Asura_Bounding_Rectangle
 
             xClipPixelRect.MaxY = (float)Asura_Viewport::GetHeight() * pxViewArea->m_fHeight * xClipPixelRect.MaxY;
             xClipPixelRect.MaxY = (float)Asura_Viewport::GetHeight() * pxViewArea->m_fYOffset + xClipPixelRect.MaxY;
-
-            return;
+        } else {
+            fXOffset = (float)Asura_Viewport::GetWidth() * pxViewArea->m_fWidth * fXOffset;
+            fXOffset = (float)Asura_Viewport::GetWidth() * pxViewArea->m_fXOffset + fXOffset;
+            fYOffset = (float)Asura_Viewport::GetHeight() * pxViewArea->m_fHeight * fYOffset;
+            fYOffset = (float)Asura_Viewport::GetHeight() * pxViewArea->m_fYOffset + fYOffset;
         }
-        fXOffset = (float)Asura_Viewport::GetWidth() * pxViewArea->m_fWidth * fXOffset;
-        fXOffset = (float)Asura_Viewport::GetWidth() * pxViewArea->m_fXOffset + fXOffset;
-        fYOffset = (float)Asura_Viewport::GetHeight() * pxViewArea->m_fHeight * fYOffset;
-        fYOffset = (float)Asura_Viewport::GetHeight() * pxViewArea->m_fYOffset + fYOffset;
-
     }
 }
 
@@ -1212,74 +1210,54 @@ const wchar_t *Asura_Font_System::FindSplitPoint_Unscaled(const wchar_t *wszStri
 } // pdbx: the closing brace's line entry is line 1211
 // pdbx: overlap: the first line entry of Asura_Font_System::GetTextHeight is line 1220, but line 1226 is the first free one
 // match: 0x011557A0
-// stop: incomplete: partial lift
 // Asura_Font_System::GetTextHeight
 float Asura_Font_System::GetTextHeight(const wchar_t *wszString, const unsigned int uFormat, const float fCharacterHeight, const float fRectWidthPixels, const float fScale, const float fLineHeight)
 {
-    // pdbx: partial lift (1 of 63 instructions unrecognised)
-    const wchar_t *wszCurrent;
-    float fTextHeight = 0.0f;
-    int iNumWords;
-    float fLineWidth;
-    bool bNeedHyphen;
-    wszCurrent = wszString;
-    if ((uFormat & 0x10) == 0) {
-
-        fTextHeight = fCharacterHeight;
-
+    const wchar_t *wszCurrent = wszString;
+    if ((uFormat & 0x80) == 0) {
+        float fTextHeight = fCharacterHeight;
         while (*wszCurrent) { if (*wszCurrent == 10) fTextHeight += fLineHeight; wszCurrent++; }
-
         return fTextHeight;
-
+    } else {
+        float fTextHeight = 0.0f;
+        float fLineWidth;
+        int iNumWords;
+        bool bNeedHyphen;
+        while (*wszCurrent) {
+            wszCurrent = Asura_Font_System::FindSplitPoint_Unscaled(wszCurrent, fRectWidthPixels, fScale, &fLineWidth, &iNumWords, &bNeedHyphen);
+            fTextHeight += (0.0f == fTextHeight) ? fCharacterHeight : fLineHeight;
+        }
+        return fTextHeight;
     }
-    fTextHeight = 0.0f;
-
-
-    while (*wszCurrent) {
-
-
-
-
-
-
-        wszCurrent = Asura_Font_System::FindSplitPoint_Unscaled(wszCurrent, fRectWidthPixels, fScale, &fLineWidth, &iNumWords, &bNeedHyphen);
-
-
-        
-        fTextHeight = fTextHeight + fLineHeight;
-    }
-    return fTextHeight;
 }
 
 
 
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01155970
-// stop: incomplete: partial lift
 // Asura_Font_System::GetTextWidth
 float Asura_Font_System::GetTextWidth(const wchar_t *wszString, const unsigned int uFormat, const float fRectWidthPixels, const float fScale)
 {
-    // pdbx: partial lift (2 of 44 instructions unrecognised)
-    const wchar_t *wszCurrent;
-    float fSplitWidth;
+    const wchar_t *wszCurrent = wszString;
+    float fSplitWidth = ((uFormat & 0x80) == 0) ? LargeFloat : fRectWidthPixels;
     float fTextWidth = 0.0f;
-    int iNumWords;
     float fLineWidth;
+    int iNumWords;
     bool bNeedHyphen;
-    wszCurrent = wszString;
-    // unrec +0x002C: jne 0x11559b0
-    // unrec +0x003E: jmp 0x11559bd
-    fSplitWidth = fRectWidthPixels;
-    fTextWidth = 0.0f;
     while (*wszCurrent) {
-
-
         wszCurrent = Asura_Font_System::FindSplitPoint_Unscaled(wszCurrent, fSplitWidth, fScale, &fLineWidth, &iNumWords, &bNeedHyphen);
-
-
         fTextWidth = Asura_Maths::Max<float>(fTextWidth, fLineWidth);
     }
-
-
     return fTextWidth;
 }
 
@@ -2344,118 +2322,156 @@ bool Asura_Font_System::PrintSpecialEffectsString(const wchar_t *wszString, cons
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01158DA0
-// stop: incomplete: partial lift
 // Asura_Font_System::GetHeightOfText
 float Asura_Font_System::GetHeightOfText(const wchar_t *wszString, const Asura_Bounding_Rectangle *pxClipRect, const float fLineSpacing, float fScale, const unsigned int uFormat)
 {
-    // pdbx: partial lift (2 of 142 instructions unrecognised)
-    const Asura_ViewingArea *pxViewArea;
-    float fPlatformYScale;
-    float fCharacterHeight;
-    float fTextHeight = 0.0f;
-    float fRectWidthPixels;
-    float fRectHeightPixels;
-    float fLineHeight;
-    float fYOffset;
-    float fXOffset;
-    static unsigned char ucIgnore;
-    if (Asura_Font_System::s_bAnyFontHasLoaded) {
-        if (wszString == NULL) {
-            return 0.0f;
-        }
-        fScale = Asura_Font_System::GetInlinedScaleFactor(wszString) * fScale;
-        fScale = fScale * Asura_Font_System::s_apxFontStorage[Asura_Font_System::s_iCurrentFontHandle]->m_fFontScale;
-        
-        fPlatformYScale = 1.0f;
-        fCharacterHeight = Asura_Font_System::s_apxFontStorage[Asura_Font_System::s_iCurrentFontHandle]->GetFontHeight() * fScale * fPlatformYScale;
-        fLineHeight = fCharacterHeight * fLineSpacing;
-        Asura_Bounding_Rectangle xClipPixelRect;
-        fXOffset = 0.0f;
-        fYOffset = 0.0f;
-        Asura_Font_System::GetPixelClipRectAndScaleOffsets(xClipPixelRect, fXOffset, fYOffset, pxClipRect, uFormat);
-        fRectWidthPixels = xClipPixelRect.MaxX - xClipPixelRect.MinX;
-        fRectHeightPixels = xClipPixelRect.MaxY - xClipPixelRect.MinY;
-        if (0.0f < fRectWidthPixels) {
-            if (0.0f >= fRectHeightPixels) {
-                ASURA_ASSERT(fRectWidthPixels >= 0.f && fRectHeightPixels >= 0.f, "Invalid Rectangle");
-                return 0.0f;
-            }
-            fTextHeight = Asura_Font_System::GetTextHeight(wszString, uFormat, fCharacterHeight, fRectWidthPixels, fScale, fLineHeight);
-            pxViewArea = Asura_Camera::GetViewingArea();
-            // unrec +0x01DD: je 0x1158fc3
-            if (pxViewArea != NULL) {
-                fTextHeight = fTextHeight - (float)Asura_Viewport::GetHeight() * pxViewArea->m_fYOffset;
-                fTextHeight = fTextHeight / ((float)Asura_Viewport::GetHeight() * pxViewArea->m_fHeight);
-            }
-            // unrec +0x0229: je 0x1158fe2
-            fTextHeight = fTextHeight / (float)Asura_Viewport::GetHeight();
-        }
+    if (!Asura_Font_System::s_bAnyFontHasLoaded || wszString == NULL) {
+        return 0.0f;
+    }
+    fScale = Asura_Font_System::GetInlinedScaleFactor(wszString) * fScale;
+    fScale = fScale * Asura_Font_System::s_apxFontStorage[Asura_Font_System::s_iCurrentFontHandle]->m_fFontScale;
+    const float fPlatformYScale = Asura_Font_System::s_bUsePlatformYScaleFactor ? Asura_Font_System::GetPlatformYScaleFactor() : 1.0f;
+    const float fCharacterHeight = Asura_Font_System::s_apxFontStorage[Asura_Font_System::s_iCurrentFontHandle]->GetFontHeight() * fScale * fPlatformYScale;
+    const float fLineHeight = fCharacterHeight * fLineSpacing;
+    Asura_Bounding_Rectangle xClipPixelRect;
+    float fXOffset = 0.0f;
+    float fYOffset = 0.0f;
+    Asura_Font_System::GetPixelClipRectAndScaleOffsets(xClipPixelRect, fXOffset, fYOffset, pxClipRect, uFormat);
+    float fRectWidthPixels = xClipPixelRect.MaxX - xClipPixelRect.MinX;
+    float fRectHeightPixels = xClipPixelRect.MaxY - xClipPixelRect.MinY;
+    if (fRectWidthPixels <= 0.0f || fRectHeightPixels <= 0.0f) {
+
+
+
+
+
+
+
+
+
+
+        ASURA_ASSERT(fRectWidthPixels >= 0.f && fRectHeightPixels >= 0.f, "Invalid Rectangle");
+        return 0.0f;
+    }
+    float fTextHeight = Asura_Font_System::GetTextHeight(wszString, uFormat, fCharacterHeight, fRectWidthPixels, fScale, fLineHeight);
+    const Asura_ViewingArea *pxViewArea = Asura_Camera::GetViewingArea();
+    if ((uFormat & 0x10) != 0 && pxViewArea != NULL) {
+        fTextHeight = fTextHeight - (float)Asura_Viewport::GetHeight() * pxViewArea->m_fYOffset;
+        fTextHeight = fTextHeight / ((float)Asura_Viewport::GetHeight() * pxViewArea->m_fHeight);
+    }
+    if ((uFormat & 0x1) != 0) {
+        fTextHeight = fTextHeight / (float)Asura_Viewport::GetHeight();
     }
     return fTextHeight;
 } // pdbx: the closing brace's line entry is line 2428
 
+
+
+
+
+
+
+
+
 // match: 0x01159110
-// stop: incomplete: partial lift
 // Asura_Font_System::GetWidthOfText
 float Asura_Font_System::GetWidthOfText(const wchar_t *wszString, const Asura_Bounding_Rectangle *pxClipRect, float fScale, const unsigned int uFormat)
 {
-    // pdbx: partial lift (6 of 112 instructions unrecognised)
-    const Asura_Font *pxFont;
-    float fYOffset;
-    float fXOffset;
-    static unsigned char ucIgnore;
-    const Asura_ViewingArea *pxViewArea;
-    float fTextWidth = 0.0f;
-    float fScreenWidth;
     if (Asura_Font_System::s_bAnyFontHasLoaded && wszString != NULL) {
-        pxFont = Asura_Font_System::s_apxFontStorage[Asura_Font_System::s_iCurrentFontHandle];
-        fXOffset = 0.0f;
-        fYOffset = 0.0f;
+        const Asura_Font *pxFont = Asura_Font_System::s_apxFontStorage[Asura_Font_System::s_iCurrentFontHandle];
+        float fXOffset = 0.0f;
+        float fYOffset = 0.0f;
         Asura_Bounding_Rectangle xClipPixelRect;
         fScale = Asura_Font_System::GetInlinedScaleFactor(wszString) * fScale;
         fScale = fScale * pxFont->m_fFontScale;
 
         Asura_Font_System::GetPixelClipRectAndScaleOffsets(xClipPixelRect, fXOffset, fYOffset, pxClipRect, uFormat);
 
-
-        if (xClipPixelRect.MinX < xClipPixelRect.MaxX) {
-            if (xClipPixelRect.MinY >= xClipPixelRect.MaxY) {
-                ASURA_ASSERT(false, "Invalid clip-rectangle");
-                return 0.0f;
-
-
-            } else {
-
-                pxViewArea = Asura_Camera::GetViewingArea();
-                fScreenWidth = (float)Asura_Viewport::GetWidth();
-
-                // unrec +0x013C: push ecx
-                // unrec +0x013D: fstp dword ptr [esp]
-                // unrec +0x0148: call 0xb1aa9c
-                // unrec +0x0150: fstp dword ptr [ebp - 0x5c]
-                // unrec +0x0159: je 0x11592a6
-                if (pxViewArea != NULL) {
-                    fTextWidth = fTextWidth - pxViewArea->m_fXOffset * fScreenWidth;
-                    fTextWidth = fTextWidth / (pxViewArea->m_fWidth * fScreenWidth);
-                }
-                // unrec +0x019C: je 0x11592bd
-
-                fTextWidth = fTextWidth / fScreenWidth;
+        if (xClipPixelRect.MinX >= xClipPixelRect.MaxX || xClipPixelRect.MinY >= xClipPixelRect.MaxY) {
 
 
 
-                return fTextWidth;
+
+
+
+
+
+
+
+            ASURA_ASSERT(false, "Invalid clip-rectangle");
+            return 0.0f;
+        } else {
+            const Asura_ViewingArea *pxViewArea = Asura_Camera::GetViewingArea();
+            float fScreenWidth = (float)Asura_Viewport::GetWidth();
+            float fTextWidth = Asura_Font_System::GetTextWidth(wszString, uFormat, xClipPixelRect.GetWidth(), fScale);
+            if ((uFormat & 0x10) != 0 && pxViewArea != NULL) {
+                fTextWidth = fTextWidth - pxViewArea->m_fXOffset * fScreenWidth;
+                fTextWidth = fTextWidth / (pxViewArea->m_fWidth * fScreenWidth);
             }
-
-
-
-
-
-
+            if ((uFormat & 0x1) != 0) {
+                fTextWidth = fTextWidth / fScreenWidth;
+            }
+            return fTextWidth;
         }
+    } else {
+        return 0.0f;
     }
-    return 0.0f;
 } // pdbx: the closing brace's line entry is line 2490
 
 
@@ -2498,6 +2514,25 @@ float Asura_Font_System::GetFontHeight()
     return 0.0f;
 }
 // pdbx: overlap: the first line entry of Asura_Font_System::DestroyFont is line 2545, but line 2546 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -2662,40 +2697,25 @@ void Asura_Font_System::DestroyFont(int iFontHandle)
 
 
 // match: 0x01159820
-// stop: incomplete: partial lift
 // Asura_Font_System::GetCharSpacing
 float Asura_Font_System::GetCharSpacing(wchar_t wChar, wchar_t wNextChar, float fScale)
 {
-    // pdbx: partial lift (2 of 82 instructions unrecognised)
-    float fSpacing;
-    const Asura_Font *pxFont;
-    const Asura_Font_KerningData *pxKerningData;
-    const Asura_Font_Glyph *pxCurCharGlyph;
-    unsigned int uIdx;
-    unsigned int uNumKerningValues;
-    float fKernAmount;
-    fSpacing = 0.0f;
-    pxFont = Asura_Font_System::s_apxFontStorage[Asura_Font_System::s_iCurrentFontHandle];
-    
-    pxKerningData = NULL;
+    float fSpacing = 0.0f;
+    const Asura_Font *pxFont = Asura_Font_System::s_apxFontStorage[Asura_Font_System::s_iCurrentFontHandle];
+    const Asura_Font_KerningData *pxKerningData = (pxFont != NULL) ? pxFont->m_pxKerningData : NULL;
     if (pxKerningData != NULL && dbg_bUseKerningData) {
-        pxCurCharGlyph = pxFont->GetGlyphData(wChar, 0u, NULL, true, true);
-        uIdx = pxCurCharGlyph->usKerningIndex;
+        const Asura_Font_Glyph *pxCurCharGlyph = pxFont->GetGlyphData(wChar, 0u, NULL, true, true);
         if (pxCurCharGlyph != NULL) {
-            uIdx = pxCurCharGlyph->usKerningIndex;
+            unsigned int uIdx = pxCurCharGlyph->usKerningIndex;
             if (uIdx != 65535u) {
-                // unrec +0x00B5: lea edx, [ecx + eax*2]
-                // unrec +0x00B8: mov dword ptr [ebp - 0x20], edx
-                uNumKerningValues = pxKerningData->usCount;
-                pxKerningData = pxKerningData + 1;
-                uNumKerningValues = uNumKerningValues - 1;
-                while (uNumKerningValues != 0u) {
+                pxKerningData += uIdx;
+                unsigned int uNumKerningValues = (pxKerningData++)->usCount;
+                while (uNumKerningValues--) {
                     if (pxKerningData->wFollowingChar == wNextChar) {
-                        fKernAmount = static_cast<float>(pxKerningData[1].sKernAmount);
+                        float fKernAmount = static_cast<float>(pxKerningData[1].sKernAmount);
                         fSpacing = fKernAmount * fScale + fSpacing;
                         break;
                     }
-
                     pxKerningData = pxKerningData + 2;
                 }
             }
@@ -2717,8 +2737,17 @@ float Asura_Font_System::GetCharSpacing(wchar_t wChar, wchar_t wNextChar, float 
 
 
 
+
+
+
+
+
+
+
+
+
+
 // match: 0x011599E0
-// stop: incomplete: partial lift
 // Asura_Font_System::StoreFontDetails
 bool Asura_Font_System::StoreFontDetails(Asura_Font *pxNewFont)
 {
@@ -2746,52 +2775,23 @@ bool Asura_Font_System::StoreFontDetails(Asura_Font *pxNewFont)
 
         return true;
 
+    } else {
+
+
+
+
+
+
+
+
+
+
+
+        ASURA_ASSERT(false, "Too many fonts loaded. May need to increase ASURA_MAX_FONTS.");
+        return false;
     }
-
-
-    ASURA_ASSERT(false, "Too many fonts loaded. May need to increase ASURA_MAX_FONTS.");
-    return false;
 }
-// pdbx: overlap: the first line entry of Asura_Font_System::StoreKerningData is line 2796, but line 2793 is the first free one
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01159B90
-// Asura_Font_System::StoreKerningData
 bool Asura_Font_System::StoreKerningData(Asura_Font_KerningData *pxKerningData, unsigned int uNumEntries)
 {
     Asura_Font *pxFont;
@@ -2942,95 +2942,103 @@ Asura_Font::Asura_Font()
     m_pxKerningData = NULL;
     m_fFontScale = 1.0f;
     m_bIsDistanceFieldFont = false;
-} // pdbx: the closing brace's line entry is line 2945
-// pdbx: overlap: the first line entry of Asura_Font::~Asura_Font is line 2948, but line 2976 is the first free one
+}
 // match: 0x0115A330
-// Asura_Font::~Asura_Font
 Asura_Font::~Asura_Font()
 {
     delete[] m_pxKerningData;
     delete[] m_pxGlyphPages;
 }
-// pdbx: overlap: the first line entry of Asura_Font::GetGlyphData is line 2954, but line 2986 is the first free one
 // match: 0x0115A3F0
-// stop: incomplete: partial lift
-// Asura_Font::GetGlyphData
 const Asura_Font_Glyph *Asura_Font::GetGlyphData(wchar_t wcThisChar, unsigned int uFormat, const Asura_Font_GlyphPage **ppxGlyphPage, bool bAssertIfUndefined, bool bReturnUnsupportedCharacterGlyph) const
 {
-    // pdbx: partial lift (11 of 220 instructions unrecognised)
-    const Asura_Font_Glyph *pxThisGlyph;
-    Asura_Font_GlyphPage *pxThisPage;
-    unsigned int uSearchEnd;
-    unsigned int uSearchStart;
-    unsigned int uSearchPos;
-    static unsigned char ucIgnore;
-    bool bSetupOK;
-    wchar_t wcUnsupportedCharacterGlyph;
-    if (!wcThisChar) {
+    if (!wcThisChar)
         return NULL;
-    }
-    pxThisGlyph = Asura_Font_System::Project_GetGlyphData(wcThisChar, uFormat, ppxGlyphPage, bAssertIfUndefined);
-    if (pxThisGlyph != NULL) {
+
+    const Asura_Font_Glyph *pxThisGlyph = Asura_Font_System::Project_GetGlyphData(wcThisChar, uFormat, ppxGlyphPage, bAssertIfUndefined);
+    if (pxThisGlyph != NULL)
         return pxThisGlyph;
+
+    if ((uFormat & 0x200) != 0) {
+        if (wcThisChar >= 97 && wcThisChar <= 122)
+            wcThisChar = static_cast<wchar_t>(wcThisChar + 65504);
+
     }
-    // unrec +0x0065: je 0x115a476
-    if (wcThisChar >= 97 && wcThisChar <= 122) {
-        wcThisChar = static_cast<wchar_t>(wcThisChar + 65504);
-    }
-    pxThisPage = m_pxGlyphPages;
-    for (; pxThisPage < m_pxGlyphPages + m_uNumGlyphPages; pxThisPage = pxThisPage + 1) {
+    for (Asura_Font_GlyphPage *pxThisPage = m_pxGlyphPages; pxThisPage < m_pxGlyphPages + m_uNumGlyphPages; pxThisPage = pxThisPage + 1) {
         if (wcThisChar >= pxThisPage->m_wcRangeMin && wcThisChar <= pxThisPage->m_wcRangeMax) {
-            if (static_cast<unsigned int>(pxThisPage->m_wcRangeMax - pxThisPage->m_wcRangeMin + 1) != pxThisPage->m_uNumChars) {
-                if (wcThisChar == pxThisPage->m_wcRangeMin) {
-                    if (ppxGlyphPage != NULL) {
-                        *ppxGlyphPage = pxThisPage;
-                    }
-                    return pxThisPage->m_pxGlyphArray + (wcThisChar - pxThisPage->m_wcRangeMin);
-                } else {
-                    if (wcThisChar == pxThisPage->m_wcRangeMax) {
-                        if (ppxGlyphPage != NULL) {
+            if (static_cast<unsigned int>(pxThisPage->m_wcRangeMax - pxThisPage->m_wcRangeMin + 1) == pxThisPage->m_uNumChars || wcThisChar == pxThisPage->m_wcRangeMin) {
+                if (ppxGlyphPage != NULL)
+                    *ppxGlyphPage = pxThisPage;
+
+                return (pxThisPage->m_pxGlyphArray + wcThisChar) - pxThisPage->m_wcRangeMin;
+            } else if (wcThisChar == pxThisPage->m_wcRangeMax) {
+                if (ppxGlyphPage != NULL)
+                    *ppxGlyphPage = pxThisPage;
+
+                return &pxThisPage->m_pxGlyphArray[static_cast<unsigned short>(pxThisPage->m_uNumChars - 1)];
+            } else {
+                unsigned int uSearchStart = 0u;
+                unsigned int uSearchEnd = pxThisPage->m_uNumChars - 1;
+                while (true) {
+                    unsigned int uSearchPos = (uSearchEnd + uSearchStart) >> 1;
+                    if (pxThisPage->m_pxGlyphArray[uSearchPos].wcThisChar == wcThisChar) {
+                        if (ppxGlyphPage != NULL)
                             *ppxGlyphPage = pxThisPage;
-                        }
-                        return pxThisPage->m_pxGlyphArray + (pxThisPage->m_uNumChars - 1);
+
+                        return &pxThisPage->m_pxGlyphArray[static_cast<unsigned short>(uSearchPos)];
+                    } else if (pxThisPage->m_pxGlyphArray[uSearchPos].wcThisChar > wcThisChar) {
+                        uSearchEnd = uSearchPos;
                     } else {
-                        uSearchStart = 0u;
-                        uSearchEnd = pxThisPage->m_uNumChars - 1;
-                        while (true) {
-                            uSearchPos = (uSearchEnd + uSearchStart) >> 1;
-                            if (pxThisPage->m_pxGlyphArray[uSearchPos].wcThisChar == wcThisChar) {
-                                if (ppxGlyphPage != NULL) {
-                                    *ppxGlyphPage = pxThisPage;
-                                }
-                                return &pxThisPage->m_pxGlyphArray[uSearchPos];
-                            } else if (pxThisPage->m_pxGlyphArray[uSearchPos].wcThisChar > wcThisChar) {
-                                uSearchEnd = uSearchPos;
-                            } else {
-                                uSearchStart = uSearchPos;
-                            }
-                            if (uSearchEnd - uSearchStart <= 1u) {
-                                break;
-                            }
-                        }
+                        uSearchStart = uSearchPos;
                     }
-                }
-                // unrec +0x020E: jmp 0x115a481
-                if (true) {
-                    return NULL;
-                }
-                AsuraAssert_CheckForInitialise();
-                if (ucIgnore != g_ucAssertIgnoreCounter && bAssertIfUndefined) {
-                    bSetupOK = Asura_AssertfSetup("c:\\sourcecode\\asura_root\\asura\\independent\\rendering\\asura_font_system.cpp", 2954 + 81, "!bAssertIfUndefined", &ucIgnore);
-                    
-                }
-                if (bReturnUnsupportedCharacterGlyph) {
-                    wcUnsupportedCharacterGlyph = static_cast<wchar_t>(Asura_Font_System::Project_GetUnsupportedGlyphReplacementCharacter());
-                    
-                    return NULL;
+                    if (uSearchEnd - uSearchStart <= 1u) {
+                        break;
+                    }
                 }
             }
         }
     }
-    return NULL;
+    switch (wcThisChar) {
+    case L'\r':
+        return NULL;
+    default:
+        break;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    ASURA_ASSERTF(!bAssertIfUndefined, "Undefined character (%i) (0x%x) encountered", wcThisChar, wcThisChar);
+    if (bReturnUnsupportedCharacterGlyph) {
+        wchar_t wcUnsupportedCharacterGlyph = Asura_Font_System::Project_GetUnsupportedGlyphReplacementCharacter();
+        return (wcUnsupportedCharacterGlyph != 0) ? GetGlyphData(wcUnsupportedCharacterGlyph, uFormat, ppxGlyphPage, true, true) : NULL;
+    } else {
+        return NULL;
+    }
 } // pdbx: the closing brace's line entry is line 3050
 // pdbx: overlap: the first line entry of Asura_Font::GetFontHeight is line 3053, but line 3077 is the first free one
 // match: 0x0115A7B0
