@@ -31,7 +31,8 @@ public:
     void SetDeltasUseBlends(const bool bSet);
     bool GetDeltasUseBlends() const;
     void SetSlerpVelocity(const bool bSet);
-    bool GetSlerpVelocity() const;
+    // match: 0x00BB6490
+    bool GetSlerpVelocity() const { return static_cast<bool>(m_bSlerpVelocity); }
     bool GetSyncToNext() const;
     void SetLODRange(float fFOVScaledDistNear, float fFOVScaledDistFar);
     virtual Asura_AnimationBlend *Duplicate() const; // vtable +0x10
@@ -47,9 +48,11 @@ protected:
     /* 0x0018 */ float m_fInvLODScaledDistanceRange;
     union {
         /* 0x001C */ unsigned int m_uBlendFlags;
-        /* 0x001C:0 */ unsigned int m_bSyncToNext : 1;
-        /* 0x001C:1 */ unsigned int m_bDeltasUseBlends : 1;
-        /* 0x001C:2 */ unsigned int m_bSlerpVelocity : 1;
+        struct {
+            /* 0x001C:0 */ unsigned int m_bSyncToNext : 1;
+            /* 0x001C:1 */ unsigned int m_bDeltasUseBlends : 1;
+            /* 0x001C:2 */ unsigned int m_bSlerpVelocity : 1;
+        };
     };
 private:
     Asura_AnimationBlend &operator=(const Asura_AnimationBlend &);
