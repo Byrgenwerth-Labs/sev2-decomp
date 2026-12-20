@@ -2,7 +2,7 @@
 
 
 
-
+// RULE-EXCEPTION: R35, braces on early guards change the scope number of later ucIgnore relocations.
 
 
 
@@ -84,22 +84,22 @@ void Asura_Cutscene_Track::Copy(const Asura_Cutscene_Track *pxTrack)
 }
 
 
+// guess: m_uTrackFlags controls blending, orientation, looping and interpolation.
+#define TRACK_BLEND_TO_NEXT       0x01
+#define TRACK_POINT_ORIENTATION   0x02
+#define TRACK_POINT_ROLL          0x04
+#define TRACK_FOLLOW_PITCH        0x08
+#define TRACK_LOOP                0x10
+#define TRACK_CLOSED              0x20
+#define TRACK_USE_SUBLENGTHS      0x40
+#define TRACK_USE_POINT_SPEEDS    0x80
 
+// guess: PointFlags selects linear interpolation and zero speed at the point.
+#define TRACK_POINT_STRAIGHT      0x01
+#define TRACK_POINT_STOP          0x02
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// guess: each section has 21 samples, including both endpoints.
+#define TRACK_SUBSECTIONS         20
 
 
 
@@ -145,8 +145,8 @@ void Asura_Cutscene_Track::Copy(const Asura_Cutscene_Track *pxTrack)
 
 
 // match: 0x00D49980
-void Asura_Cutscene_Track::SetPoints(int numberOfPoints, const Asura_Vector_3 *points)
-{
+// stop: MATCH? repeated ucIgnore statics (tool gap)
+void Asura_Cutscene_Track::SetPoints(int numberOfPoints, const Asura_Vector_3 *points) {
 
     int i;
 
@@ -240,7 +240,7 @@ void Asura_Cutscene_Track::CalculateEndControlPoints()
     if (NumberOfPivots < 4) return;
     ASURA_ASSERT(Pivots, "");
 
-    if ((m_uTrackFlags & 0x20) && GetNumberOfPoints() >= 3) {
+    if ((m_uTrackFlags & TRACK_CLOSED) && GetNumberOfPoints() >= 3) {
 
         Pivots[0] = Pivots[NumberOfPivots - 3];
         Pivots[NumberOfPivots - 1] = Pivots[2];
@@ -264,9 +264,9 @@ void Asura_Cutscene_Track::CalculateLengths()
         TotalLengths = NumberOfSections >= 0 ? new(__FILE__, __LINE__, 0) float[NumberOfSections + 1] : NULL;
     }
 
-    if (!m_pfSubTotalLengths && (m_uTrackFlags & 0x40)) {
+    if (!m_pfSubTotalLengths && (m_uTrackFlags & TRACK_USE_SUBLENGTHS)) {
 
-        m_pfSubTotalLengths = NumberOfSections * 20 >= 0 ? new(__FILE__, __LINE__, 0) float[NumberOfSections * 20 + 1] : NULL;
+        m_pfSubTotalLengths = NumberOfSections * TRACK_SUBSECTIONS >= 0 ? new(__FILE__, __LINE__, 0) float[NumberOfSections * TRACK_SUBSECTIONS + 1] : NULL;
     }
 
     TotalLengths[0] = 0.0f;
@@ -276,15 +276,15 @@ void Asura_Cutscene_Track::CalculateLengths()
 
         float fLength = 0.0f;
 
-        if (PointFlags[i] & 1) {
+        if (PointFlags[i] & TRACK_POINT_STRAIGHT) {
 
             fLength = (Pivots[i + 2] - Pivots[i + 1]).Magnitude();
 
-            if (m_uTrackFlags & 0x40) {
+            if (m_uTrackFlags & TRACK_USE_SUBLENGTHS) {
 
-                for (int j = 0; j < 20; ++j) {
+                for (int j = 0; j < TRACK_SUBSECTIONS; ++j) {
 
-                    *pfSubTotal++ = TrackLength + j * fLength / 20.0f;
+                    *pfSubTotal++ = TrackLength + j * fLength / static_cast<float>(TRACK_SUBSECTIONS);
                 }
             }
 
@@ -292,17 +292,17 @@ void Asura_Cutscene_Track::CalculateLengths()
 
 
 
-            Asura_Vector_3 axSegmentPoints[21];
+            Asura_Vector_3 axSegmentPoints[TRACK_SUBSECTIONS + 1];
 
-            for (int j = 0; j <= 20; ++j) {
+            for (int j = 0; j <= TRACK_SUBSECTIONS; ++j) {
 
-                float f = static_cast<float>(j) / 20.0f;
+                float f = static_cast<float>(j) / static_cast<float>(TRACK_SUBSECTIONS);
                 GetPosition(i, f, &axSegmentPoints[j]);
             }
 
-            for (int j = 0; j < 20; ++j) {
+            for (int j = 0; j < TRACK_SUBSECTIONS; ++j) {
 
-                if (m_uTrackFlags & 0x40) {
+                if (m_uTrackFlags & TRACK_USE_SUBLENGTHS) {
 
                     *pfSubTotal++ = TrackLength + fLength;
                 }
@@ -319,7 +319,7 @@ void Asura_Cutscene_Track::CalculateLengths()
 
 
 
-    if (m_uTrackFlags & 0x80) {
+    if (m_uTrackFlags & TRACK_USE_POINT_SPEEDS) {
 
         if (!m_pfPointSpeeds) {
 
@@ -330,7 +330,7 @@ void Asura_Cutscene_Track::CalculateLengths()
 
         for (int i = 0; i <= NumberOfSections; ++i) {
 
-            if (PointFlags[i] & 2) {
+            if (PointFlags[i] & TRACK_POINT_STOP) {
 
                 m_pfPointSpeeds[i] = 0.0f;
                 continue;
@@ -354,7 +354,7 @@ void Asura_Cutscene_Track::CalculateLengths()
 
         for (int i = 0; i <= NumberOfSections; ++i) {
 
-            if (PointFlags[i] & 2) { continue; }
+            if (PointFlags[i] & TRACK_POINT_STOP) { continue; }
 
 
             float fSpeed1 = m_pfPointSpeeds[i];
@@ -387,7 +387,7 @@ void Asura_Cutscene_Track::CalculateLengths()
 
             m_pfPointSpeeds[i] = (fSpeed1 + fSpeed2) / 2.0f;
         }
-        if ((m_uTrackFlags & 0x10) && (m_uTrackFlags & 0x20)) {
+        if ((m_uTrackFlags & TRACK_LOOP) && (m_uTrackFlags & TRACK_CLOSED)) {
 
 
             if (m_pfPointSpeeds[0] == 0.0f || m_pfPointSpeeds[NumberOfSections] == 0.0f) {
@@ -428,8 +428,8 @@ void Asura_Cutscene_Track::GetPositionFromDistance(float distanceAlongTrack, Asu
 
 }
 // match: 0x00D4AF30
-void Asura_Cutscene_Track::GetPositionFromTime(float fTime, Asura_Vector_3 *pxOutput, const Asura_Cutscene_Track *pxNextTrack) const
-{
+// stop: REFERENT self-call through ILT 0x00B0C35C resolves to this procedure (tool gap)
+void Asura_Cutscene_Track::GetPositionFromTime(float fTime, Asura_Vector_3 *pxOutput, const Asura_Cutscene_Track *pxNextTrack) const {
 
     if (NumberOfPivots == 1) {
 
@@ -451,7 +451,7 @@ void Asura_Cutscene_Track::GetPositionFromTime(float fTime, Asura_Vector_3 *pxOu
     }
 
 
-    if (m_uTrackFlags & 1) {
+    if (m_uTrackFlags & TRACK_BLEND_TO_NEXT) {
 
         float fEndTime = GetEndTime();
         if (fTime > fEndTime && pxNextTrack) {
@@ -500,8 +500,8 @@ void Asura_Cutscene_Track::GetDirectionFromDistance(float distanceAlongTrack, As
     }
 }
 // match: 0x00D4B360
-void Asura_Cutscene_Track::GetDirectionFromTime(float fTime, Asura_Vector_3 *pxOutput, const Asura_Cutscene_Track *pxNextTrack) const
-{
+// stop: REFERENT self-call through ILT 0x00B1F0E7 resolves to this procedure (tool gap)
+void Asura_Cutscene_Track::GetDirectionFromTime(float fTime, Asura_Vector_3 *pxOutput, const Asura_Cutscene_Track *pxNextTrack) const {
     if (NumberOfPivots == 1) {
 
 
@@ -520,7 +520,7 @@ void Asura_Cutscene_Track::GetDirectionFromTime(float fTime, Asura_Vector_3 *pxO
     }
 
 
-    if (m_uTrackFlags & 1) {
+    if (m_uTrackFlags & TRACK_BLEND_TO_NEXT) {
 
         float fEndTime = GetEndTime();
         if (fTime > fEndTime && pxNextTrack) {
@@ -559,8 +559,8 @@ void Asura_Cutscene_Track::GetDirectionFromTime(float fTime, Asura_Vector_3 *pxO
     }
 }
 // match: 0x00D4B720
-void Asura_Cutscene_Track::GetPointOrientationFromDistance(float fDistance, Asura_Matrix_3x3 *pxOutput) const
-{
+// stop: MATCH? repeated ucIgnore statics (tool gap)
+void Asura_Cutscene_Track::GetPointOrientationFromDistance(float fDistance, Asura_Matrix_3x3 *pxOutput) const {
     ASURA_ASSERT(pxOutput, "");
     ASURA_ASSERT(NumberOfPivots, "");
 
@@ -584,8 +584,8 @@ void Asura_Cutscene_Track::GetPointOrientationFromDistance(float fDistance, Asur
 
 }
 // match: 0x00D4B920
-void Asura_Cutscene_Track::GetPointOrientationFromTime(float fTime, Asura_Matrix_3x3 *pxOutput) const
-{
+// stop: MATCH? repeated ucIgnore statics (tool gap)
+void Asura_Cutscene_Track::GetPointOrientationFromTime(float fTime, Asura_Matrix_3x3 *pxOutput) const {
     ASURA_ASSERT(pxOutput, "");
     ASURA_ASSERT(NumberOfPivots, "");
 
@@ -614,13 +614,13 @@ void Asura_Cutscene_Track::GetOrientationFromDistance(float fDistanceAlongTrack,
 
 
     Asura_Euler_3 xEulerFromPoints;
-    if (m_uTrackFlags & 6) {
+    if (m_uTrackFlags & (TRACK_POINT_ORIENTATION | TRACK_POINT_ROLL)) {
 
         Asura_Matrix_3x3 xMat;
         GetPointOrientationFromDistance(fDistanceAlongTrack, &xMat);
 
 
-        if (m_uTrackFlags & 2) {
+        if (m_uTrackFlags & TRACK_POINT_ORIENTATION) {
 
             *pxOutput = xMat;
             return;
@@ -638,7 +638,7 @@ void Asura_Cutscene_Track::GetOrientationFromDistance(float fDistanceAlongTrack,
 
         GetDirectionFromDistance(fDistanceAlongTrack, &xDirection);
 
-        if (!(m_uTrackFlags & 8)) {
+        if (!(m_uTrackFlags & TRACK_FOLLOW_PITCH)) {
 
             xDirection.y = 0.0f;
             if (xDirection.x == 0.0f && xDirection.z == 0.0f) { xDirection.x = 1.0f; }
@@ -649,7 +649,7 @@ void Asura_Cutscene_Track::GetOrientationFromDistance(float fDistanceAlongTrack,
         Asura_Maths::OrientationFromDirection(xMat, xDirection);
 
 
-        if (!(m_uTrackFlags & 4)) {
+        if (!(m_uTrackFlags & TRACK_POINT_ROLL)) {
 
             *pxOutput = xMat;
             return;
@@ -669,13 +669,13 @@ void Asura_Cutscene_Track::GetOrientationFromTimeMain(float fTime, Asura_Matrix_
 
 
     Asura_Euler_3 xEulerFromPoints;
-    if (m_uTrackFlags & 6) {
+    if (m_uTrackFlags & (TRACK_POINT_ORIENTATION | TRACK_POINT_ROLL)) {
 
         Asura_Matrix_3x3 xMat;
         GetPointOrientationFromTime(fTime, &xMat);
 
 
-        if (m_uTrackFlags & 2) {
+        if (m_uTrackFlags & TRACK_POINT_ORIENTATION) {
 
             *pxOutput = xMat;
             return;
@@ -696,7 +696,7 @@ void Asura_Cutscene_Track::GetOrientationFromTimeMain(float fTime, Asura_Matrix_
 
         GetDirectionFromDistance(fDistance, &xDirection);
 
-        if (!(m_uTrackFlags & 8)) {
+        if (!(m_uTrackFlags & TRACK_FOLLOW_PITCH)) {
 
             xDirection.y = 0.0f;
             if (xDirection.x == 0.0f && xDirection.z == 0.0f) { xDirection.x = 1.0f; }
@@ -707,7 +707,7 @@ void Asura_Cutscene_Track::GetOrientationFromTimeMain(float fTime, Asura_Matrix_
         Asura_Maths::OrientationFromDirection(xMat, xDirection);
 
 
-        if (!(m_uTrackFlags & 4)) {
+        if (!(m_uTrackFlags & TRACK_POINT_ROLL)) {
 
             *pxOutput = xMat;
             return;
@@ -730,7 +730,7 @@ void Asura_Cutscene_Track::GetOrientationFromTime(float fTime, Asura_Matrix_3x3 
 
 
 
-    if (m_uTrackFlags & 1) {
+    if (m_uTrackFlags & TRACK_BLEND_TO_NEXT) {
 
         float fEndTime = GetEndTime();
         if (fTime > fEndTime && pxNextTrack) {
@@ -769,7 +769,7 @@ float Asura_Cutscene_Track::GetDistanceFromTime(float fTime) const
 
     int iSection;
     float fLerp;
-    GetLerpAndSectionFromTime(fTime, fLerp, iSection, 0x40);
+    GetLerpAndSectionFromTime(fTime, fLerp, iSection, TRACK_USE_SUBLENGTHS);
 
 
     float fDistance = TotalLengths[iSection];
@@ -815,7 +815,7 @@ float Asura_Cutscene_Track::GetSpeedFromTime(float fTime) const
 
     int iSection;
     float fLerp;
-    GetLerpAndSectionFromTime(fTime, fLerp, iSection, 0xc0);
+    GetLerpAndSectionFromTime(fTime, fLerp, iSection, TRACK_USE_SUBLENGTHS | TRACK_USE_POINT_SPEEDS);
 
     if (iSection == NumberOfSections) return 0.0f;
 
@@ -828,7 +828,7 @@ float Asura_Cutscene_Track::GetSpeedFromTime(float fTime) const
         }
     }
 
-    if (m_uTrackFlags & 0x80) {
+    if (m_uTrackFlags & TRACK_USE_POINT_SPEEDS) {
 
         ASURA_ASSERT(m_pfPointSpeeds, "Speeds should have been calculated");
 
@@ -917,7 +917,7 @@ float Asura_Cutscene_Track::GetSpeedFromDistance(float fDistanceAlongTrack) cons
 
 
 
-    if (m_uTrackFlags & 0x80) {
+    if (m_uTrackFlags & TRACK_USE_POINT_SPEEDS) {
 
         ASURA_ASSERT(m_pfPointSpeeds, "Speeds should have been calculated");
 
@@ -1011,7 +1011,7 @@ float Asura_Cutscene_Track::ConvertTimeToBeInRange(float fTime) const
     if (fTime > fEndTime) {
 
         float fDuration = fEndTime - fStartTime;
-        if ((m_uTrackFlags & 0x10) && fDuration > 0.0f) {
+        if ((m_uTrackFlags & TRACK_LOOP) && fDuration > 0.0f) {
 
 
             float fLoops = (fTime - fStartTime) / fDuration;
@@ -1064,28 +1064,28 @@ void Asura_Cutscene_Track::GetLerpAndSectionFromDistance(float fDistance, float 
     }
 
 
-    if ((m_uTrackFlags & 0x40) && m_pfSubTotalLengths) {
+    if ((m_uTrackFlags & TRACK_USE_SUBLENGTHS) && m_pfSubTotalLengths) {
 
-        if (!(PointFlags[iSection] & 1)) {
+        if (!(PointFlags[iSection] & TRACK_POINT_STRAIGHT)) {
 
 
             float fNewDistance = TotalLengths[iSection] + (TotalLengths[iSection + 1] - TotalLengths[iSection]) * u;
 
             int iSubSection = 0;
-            int iIndex = iSection * 20;
-            for (; iSubSection < 20; ++iSubSection, ++iIndex) {
+            int iIndex = iSection * TRACK_SUBSECTIONS;
+            for (; iSubSection < TRACK_SUBSECTIONS; ++iSubSection, ++iIndex) {
 
                 if (fNewDistance <= m_pfSubTotalLengths[iIndex + 1]) { break; }
             }
 
-            u = static_cast<float>(iSubSection) / 20.0f;
+            u = static_cast<float>(iSubSection) / static_cast<float>(TRACK_SUBSECTIONS);
 
             float fSubSectionLength = m_pfSubTotalLengths[iIndex + 1] - m_pfSubTotalLengths[iIndex];
             float fDistanceInSubSection = fNewDistance - m_pfSubTotalLengths[iIndex];
 
             if (fSubSectionLength > 0.0f && fDistanceInSubSection > 0.0f) {
 
-                u += fDistanceInSubSection / fSubSectionLength / 20.0f;
+                u += fDistanceInSubSection / fSubSectionLength / static_cast<float>(TRACK_SUBSECTIONS);
                 if (u > 1.0f) { u = 1.0f; }
             }
         }
@@ -1093,8 +1093,8 @@ void Asura_Cutscene_Track::GetLerpAndSectionFromDistance(float fDistance, float 
     fLerp = u;
 }
 // match: 0x00D4D400
-void Asura_Cutscene_Track::GetLerpAndSectionFromTime(float fTime, float &fLerp, int &iSection, unsigned int uTrackFlagsToIgnore) const
-{
+// stop: MATCH? repeated ucIgnore statics (tool gap)
+void Asura_Cutscene_Track::GetLerpAndSectionFromTime(float fTime, float &fLerp, int &iSection, unsigned int uTrackFlagsToIgnore) const {
     ASURA_ASSERT(NumberOfPivots>=4, "Shouldn't be using this function on single point tracks");
 
     fTime = ConvertTimeToBeInRange(fTime);
@@ -1125,7 +1125,7 @@ void Asura_Cutscene_Track::GetLerpAndSectionFromTime(float fTime, float &fLerp, 
     unsigned int uTrackFlags = m_uTrackFlags & ~uTrackFlagsToIgnore;
 
 
-    if (fSectionLength > 0.0f && (uTrackFlags & 0x80)) {
+    if (fSectionLength > 0.0f && (uTrackFlags & TRACK_USE_POINT_SPEEDS)) {
 
         ASURA_ASSERT(m_pfPointSpeeds, "Speeds should have been calculated");
 
@@ -1179,28 +1179,28 @@ void Asura_Cutscene_Track::GetLerpAndSectionFromTime(float fTime, float &fLerp, 
 
 
 
-    if ((uTrackFlags & 0x40) && m_pfSubTotalLengths) {
+    if ((uTrackFlags & TRACK_USE_SUBLENGTHS) && m_pfSubTotalLengths) {
 
-        if (!(PointFlags[iSection] & 1)) {
+        if (!(PointFlags[iSection] & TRACK_POINT_STRAIGHT)) {
 
 
             float fDistance = TotalLengths[iSection] + (TotalLengths[iSection + 1] - TotalLengths[iSection]) * u;
 
             int iSubSection = 0;
-            int iIndex = iSection * 20;
-            for (; iSubSection < 20; ++iSubSection, ++iIndex) {
+            int iIndex = iSection * TRACK_SUBSECTIONS;
+            for (; iSubSection < TRACK_SUBSECTIONS; ++iSubSection, ++iIndex) {
 
                 if (fDistance <= m_pfSubTotalLengths[iIndex + 1]) { break; }
             }
 
-            u = static_cast<float>(iSubSection) / 20.0f;
+            u = static_cast<float>(iSubSection) / static_cast<float>(TRACK_SUBSECTIONS);
 
             float fSubSectionLength = m_pfSubTotalLengths[iIndex + 1] - m_pfSubTotalLengths[iIndex];
             float fDistanceInSubSection = fDistance - m_pfSubTotalLengths[iIndex];
 
             if (fSubSectionLength > 0.0f && fDistanceInSubSection > 0.0f) {
 
-                u += fDistanceInSubSection / fSubSectionLength / 20.0f;
+                u += fDistanceInSubSection / fSubSectionLength / static_cast<float>(TRACK_SUBSECTIONS);
                 if (u > 1.0f) { u = 1.0f; }
             }
         }
@@ -1211,7 +1211,7 @@ void Asura_Cutscene_Track::GetLerpAndSectionFromTime(float fTime, float &fLerp, 
 void Asura_Cutscene_Track::GetPosition(int iSection, float fLerp, Asura_Vector_3 *pxOutput) const
 {
 
-    if (PointFlags[iSection] & 1) {
+    if (PointFlags[iSection] & TRACK_POINT_STRAIGHT) {
 
         *pxOutput = Pivots[iSection + 1] * (1.0f - fLerp) + Pivots[iSection + 2] * fLerp;
 
@@ -1219,8 +1219,8 @@ void Asura_Cutscene_Track::GetPosition(int iSection, float fLerp, Asura_Vector_3
 
 
 
-        bool bStraightBefore = iSection > 0 ? (PointFlags[iSection - 1] & 1) != 0 : false;
-        bool bStraightAfter = iSection < NumberOfSections - 1 ? (PointFlags[iSection + 1] & 1) != 0 : false;
+        bool bStraightBefore = iSection > 0 ? (PointFlags[iSection - 1] & TRACK_POINT_STRAIGHT) != 0 : false;
+        bool bStraightAfter = iSection < NumberOfSections - 1 ? (PointFlags[iSection + 1] & TRACK_POINT_STRAIGHT) != 0 : false;
 
         if (bStraightBefore || bStraightAfter) {
 
@@ -1264,7 +1264,7 @@ void Asura_Cutscene_Track::GetPosition(int iSection, float fLerp, Asura_Vector_3
 // match: 0x00D4DE70
 float LengthOfTrackSection(Asura_Vector_3 *axPivots, int iSectionFlags)
 {
-    if (iSectionFlags & 1) {
+    if (iSectionFlags & TRACK_POINT_STRAIGHT) {
 
         return (axPivots[2] - axPivots[1]).Magnitude();
 
@@ -1272,17 +1272,17 @@ float LengthOfTrackSection(Asura_Vector_3 *axPivots, int iSectionFlags)
 
 
 
-        Asura_Vector_3 axSegmentPoints[21];
+        Asura_Vector_3 axSegmentPoints[TRACK_SUBSECTIONS + 1];
         int i;
 
-        for (i = 0; i <= 20; ++i) {
+        for (i = 0; i <= TRACK_SUBSECTIONS; ++i) {
 
-            float f = static_cast<float>(i) / 20.0f;
+            float f = static_cast<float>(i) / static_cast<float>(TRACK_SUBSECTIONS);
             SmoothTrackPosition(axPivots, f, &axSegmentPoints[i]);
         }
 
         float fLength = 0.0f;
-        for (i = 0; i < 20; ++i) {
+        for (i = 0; i < TRACK_SUBSECTIONS; ++i) {
 
             fLength += (axSegmentPoints[i] - axSegmentPoints[i + 1]).Magnitude();
         }
@@ -1294,8 +1294,8 @@ float LengthOfTrackSection(Asura_Vector_3 *axPivots, int iSectionFlags)
 
 
 // match: 0x00D4E070
-void SmoothTrackPosition(const Asura_Vector_3 *pivots, float u, Asura_Vector_3 *output)
-{
+// stop: MATCH? ucIgnore embeds PAV2 in its enclosing name, the procedure uses PAV1 (tool gap)
+void SmoothTrackPosition(const Asura_Vector_3 *pivots, float u, Asura_Vector_3 *output) {
     ASURA_ASSERT(u >= 0.0f && u <= 1.0f, "cubic spline parameter out of range");
 
     const Asura_Vector_3 &pivot_0 = *pivots++;
