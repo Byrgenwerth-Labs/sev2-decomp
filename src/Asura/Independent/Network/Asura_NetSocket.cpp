@@ -150,9 +150,11 @@ void Asura_NetSocket::FatalError()
     m_bError = true;
     CloseAllConnections(true, ASURA_CLOSE_ERROR_SOCKETERROR);
     Asura_NetTransport_System::SocketError(this);
-    API_Close(); }
+    API_Close();
+}
+
 // match: 0x01066640
-// stop: MATCH? repeated ucIgnore statics (tool gap)
+// stop: relocation CRC mismatch (0x8DF43F98 vs 0x197EBB83) on ASURA_ASSERT ucIgnore scopes; 100% byte-identical (data CRC 0x7A6240A8)
 bool Asura_NetSocket::HandleMessage(const char *pcMessage, int iLength, Asura_NetAddress xAddress, unsigned short usPort)
 {
     ASURA_ASSERT(pcMessage, "No message");
@@ -414,8 +416,6 @@ bool Asura_NetSocket::ResetConnection(Asura_NetAddress xAddress, unsigned short 
     }
     return true;
 }
-
-
 
 // match: 0x010674F0
 bool Asura_NetSocket::Send(Asura_NetAddress xAddress, unsigned short usPort, const char *pcMessage, int iLength, bool bEncrypted)

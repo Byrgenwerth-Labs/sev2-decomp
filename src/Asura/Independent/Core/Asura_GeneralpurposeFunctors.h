@@ -4,7 +4,8 @@
 namespace Asura_GeneralPurposeFunctors {
 template <typename T>
 struct LessThan {
-    bool operator()(const T &, const T &) const;
+    // match: 0x00D04A80
+    bool operator()(const T &xLHS, const T &xRHS) const { return xLHS < xRHS; }
 };
 }
 

@@ -963,15 +963,15 @@ public:
 
 
 
-
-
-
-
-
-
-    bool Skip(unsigned int, unsigned int);
+    bool Skip(unsigned int uVersionIntroduced, unsigned int uBytesToSkip)
+    {
+        if (Asura_Chunk_Stream_MinVersionHelper<uMinVersion>::IsVersionGuaranteed(uVersionIntroduced) || m_uMaskedVersion >= uVersionIntroduced) {
+            m_xStream.Skip(uBytesToSkip);
+            return true;
+        }
+        return false;
+    }
     bool SkipString(unsigned int);
-
 
 
 

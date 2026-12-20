@@ -324,3 +324,8 @@ inline Asura_Collection::Asura_Collection(Asura_CollectionHelper_Allocation *pxA
     : m_pxAllocator(pxAllocator)
 {
 }
+
+inline Asura_Collection::Asura_Collection(const Asura_Collection &xOther)
+    : m_pxAllocator(xOther.m_pxAllocator)
+{
+}

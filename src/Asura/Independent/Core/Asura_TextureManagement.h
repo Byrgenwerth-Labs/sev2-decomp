@@ -45,7 +45,7 @@ public:
     static int ConvertIndex(int);
     static int GetLastAddedTexID();
     static int GetTextureIndex(const char *);
-    static int GetTextureIndex(const Asura_String &);
+
     static const Asura_String *GetTextureName(int);
     static int GetNumberOfTextures();
     static int GetTextureFlags(int);
@@ -202,8 +202,8 @@ public:
 
 
 
-
-
+// match: 0x00CF0EE0
+    static int GetTextureIndex(const Asura_String &name) { return GetTextureIndex(name.GetString()); }
 
 
 

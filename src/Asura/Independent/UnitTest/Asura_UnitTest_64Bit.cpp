@@ -56,11 +56,11 @@ void SixtyFourBitOverflowTestsTest::PerformTest() {
 }
 // vtable: 0x019A5E48
 class SixtyFourBitSortTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public:
-// match: 0x01239B30
     SixtyFourBitSortTest() : PARENT("SixtyFourBit: Sort") {} protected: virtual void PerformTest(); };
 // data: 0x01E592E8
 SixtyFourBitClampToRangeTest SixtyFourBitClampToRangeInstance;
 // match: 0x01235730
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void SixtyFourBitMin_Max_TestsTest::PerformTest() {
     ASURA_UNITTEST_CHECK(0LL == Asura_Maths::Min( 0LL, 1LL ));
     ASURA_UNITTEST_CHECK(0LL == Asura_Maths::Min( 1LL, 0LL ));
