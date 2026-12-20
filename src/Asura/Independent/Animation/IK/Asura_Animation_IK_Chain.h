@@ -46,7 +46,9 @@ public:
     void SetElbowHintDir(const Asura_AVector3 &vDir);
     void SetIsRootBoneMover(bool bRootBoneMover);
     void SetDoJointConstraints(bool bDo);
-    void SetDoCollisionConstraints(bool bDo);
+    // match: 0x00BDF4D0
+    // Asura_Animation_IK_Chain::SetDoCollisionConstraints
+    void SetDoCollisionConstraints(bool bSet) { m_bDoCollisionConstraints = bSet; }
     void SetEnvCacheFlagsToIgnore(unsigned short usFlags);
     void SetNeedsTargetUpdate();
     virtual void SetAxesFromRestPose(Asura_Hierarchy_Bone_RestFrame *pxRestFrame);
@@ -59,7 +61,9 @@ public:
     void RemoveChildChain(Asura_Animation_IK_Chain &xChild);
     void SetOwnedBySolver(bool bOwned);
     bool IsOwnedBySolver() const;
-    void SetBoneCollisionRadius(const float fRadius);
+    // match: 0x00BDF530
+    // Asura_Animation_IK_Chain::SetBoneCollisionRadius
+    void SetBoneCollisionRadius(const float fSet) { m_fBoneCollisionRadius = fSet; }
     int GetFirstLinkBoneID() const;
     static void AddConsoleVars();
 
