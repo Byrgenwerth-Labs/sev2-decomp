@@ -6,7 +6,7 @@ class Asura_Chunk_Stream;
 class Asura_Vector_2;
 class Axon_Brain;
 
-// pdbx: 0x4C6F, 68 bytes, vtable 0x01A19330
+// vtable: 0x01A19330
 class Axon_Behaviour_BTC_PhysicsCheck : public Axon_Behaviour_BTC_Base {
 public:
     typedef Axon_Behaviour_BTC_Base PARENT;
@@ -19,5 +19,19 @@ public:
 protected:
     virtual bool CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext);
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0183CFB0
+inline Axon_Behaviour_BTC_PhysicsCheck::~Axon_Behaviour_BTC_PhysicsCheck() {}
