@@ -409,6 +409,8 @@ typedef struct {
     u32 va;
     AnnotKind kind;
     bool stop, pending;
+    bool temp_stop; /* a // stop: line starts with TEMP_STOP_PREFIX */
+    u32 stop_line;  /* 1-based line of that temp-layout // stop: line (0 if none) */
     char *def_name;  /* the name the next definition or declaration gives ("" when none was found) */
     char *alt_name;  /* ANNOT_ADDR: the name read as a variable's (def_name reads it as a function's), or NULL */
     u32 def_line;
@@ -446,6 +448,38 @@ void gate_problem(Gate *g, const char *unit, const char *why);
 /* Writes the copy to build\gate\, checks its hashes against config/target.json, prints the result, writes the
  * progress report to report_path (NULL: none) and frees g. Returns 0 (PASS), 1 (FAIL) or 2 (the report failed). */
 int gate_finish(Gate *g, const char *report_path);
+
+/* ---- temp-layout stops (tempstops.c) -------------------------------------------------------------------------- */
+
+extern const char TEMP_STOP_PREFIX[];
+extern const char TEMP_STOP_LINE[];
+
+typedef enum { TS_NONE, TS_STOP, TS_LIFT } TempStopOp;
+
+typedef struct {
+    u32 va;
+    u32 annot_line; /* 1-based line of // match: */
+    u32 stop_line;  /* 1-based line of temp-layout // stop: (for TS_LIFT) */
+    u32 pdb_line;   /* PDB first line entry (for joining signature onto standalone '{') */
+    TempStopOp op;
+    bool applied;
+    char *method;   /* allocated description of edit or block reason */
+} TempStopEdit;
+
+/* Pure line-preserving editor (exposed for unit tests): applies `edits` (for one file) to `text` without ever
+ * changing line count or moving any line outside a function's local annotation/signature+'{' window. Sets
+ * `edits[i].applied` and `edits[i].method`. Returns the new text (allocated, caller frees). */
+char *temp_stop_apply_text(const char *text, size_t len, TempStopEdit *edits, size_t nedits);
+
+typedef struct TempStopTracker TempStopTracker;
+
+TempStopTracker *temp_stops_new(Ctx *c);
+/* Records one unit's annotations and comparison results (applying the SHARED linker rule). */
+void temp_stops_record(TempStopTracker *t, const Unit *u, const AnnotList *annots, const UnitResult *r);
+/* Resolves all STOP / LIFT / BLOCKED actions across recorded units, prints them, applies them atomically when
+ * `do_write` is true, prints the summary, and frees `t`. Returns 0 if no blocked/IO errors, else 1. */
+int temp_stops_finish(TempStopTracker *t, bool do_write, size_t nunits);
+void temp_stops_free(TempStopTracker *t);
 
 /* ---- views (view.c) ------------------------------------------------------------------------------------------- */
 

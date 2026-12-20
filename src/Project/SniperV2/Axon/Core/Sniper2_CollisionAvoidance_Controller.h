@@ -1,0 +1,79 @@
+#pragma once
+
+#include "Collections/Asura_Collection_LinkedList.h"
+
+class Axon_Project_Brain;
+class Sniper2_Brain_Vehicle;
+
+// guess: SNIPER2_AI_ALERT_STATE: read by 169 modules; narrowest common header (169 readers)
+// pdbx: 0xD0A0, 4 bytes
+enum SNIPER2_AI_ALERT_STATE {
+    SNIPER2_ALERT_STATE_PASSIVE = 0,
+    SNIPER2_ALERT_STATE_SUSPICIOUS = 1,
+    SNIPER2_ALERT_STATE_ALERT = 2,
+    SNIPER2_ALERT_STATE_AGGRESSIVE = 3,
+    SNIPER2_ALERT_STATE_NUM_ENTRIES = 4,
+};
+
+// pdbx: 0xD3DB, 92 bytes, vtable 0x019C7178
+class Sniper2_CollisionAvoider {
+public:
+    class AvoidanceData {
+    public:
+        /* 0x0000 */ unsigned int m_uEntity;
+        /* 0x0004:0 */ unsigned int m_bActor : 1;
+        /* 0x0004:1 */ unsigned int m_bMoveAsVehicle : 1;
+        union {
+            /* 0x0004:2 */ unsigned int m_bSphereStack : 1;
+            /* 0x0004 */ unsigned int m_uFlags;
+        };
+        /* 0x0008 */ Asura_Vector_3 m_xVelocity;
+        /* 0x0020 */ Asura_OBB m_xOBB;
+        /* 0x0070 */ Asura_Bounding_Box m_xAABB;
+    };
+    typedef Asura_Collection_LinkedList<Sniper2_CollisionAvoider::AvoidanceData> AvoidanceCollection;
+    Sniper2_CollisionAvoider();
+    virtual ~Sniper2_CollisionAvoider(); // vtable +0x00
+    virtual void Update(const float fTimeslice); // vtable +0x04
+    virtual void UpdateBoundingBox(); // vtable +0x08
+    virtual unsigned int GetCollisionGroupsToCollideWith(); // vtable +0x0C
+    virtual bool ShouldIgnoreHandle(int iHandleToIgnore); // vtable +0x10
+    void RequestActiveAvoidance(const Sniper2_CollisionAvoider::AvoidanceData &xData);
+    void AvoidanceComplete(unsigned int uEntityAvoided);
+    Asura_Collection_LinkedList<Sniper2_CollisionAvoider::AvoidanceData> &GetPassiveAvoidanceList();
+    Asura_Collection_LinkedList<Sniper2_CollisionAvoider::AvoidanceData> &GetActiveAvoidanceList();
+protected:
+    /* 0x0004 */ Asura_Bounding_Box m_xAABB;
+    /* 0x001C */ Asura_Collection_LinkedList<Sniper2_CollisionAvoider::AvoidanceData> m_xPassiveAvoidance;
+    /* 0x003C */ Asura_Collection_LinkedList<Sniper2_CollisionAvoider::AvoidanceData> m_xActiveAvoidance;
+};
+
+// pdbx: 0xD447, 96 bytes, vtable 0x019C7190
+class Sniper2_CollisionAvoider_Actor : public Sniper2_CollisionAvoider {
+public:
+    typedef Sniper2_CollisionAvoider PARENT;
+    Sniper2_CollisionAvoider_Actor();
+    virtual ~Sniper2_CollisionAvoider_Actor();
+    virtual void Update(const float fTimeslice);
+    virtual void UpdateBoundingBox();
+    virtual unsigned int GetCollisionGroupsToCollideWith();
+    virtual bool ShouldIgnoreHandle(int iHandleToIgnore);
+    void SetBrain(Axon_Project_Brain *pxBrain);
+protected:
+    /* 0x005C */ Axon_Project_Brain *m_pxBrain;
+};
+
+// pdbx: 0xD4D7, 96 bytes, vtable 0x019C71A8
+class Sniper2_CollisionAvoider_Vehicle : public Sniper2_CollisionAvoider {
+public:
+    typedef Sniper2_CollisionAvoider PARENT;
+    Sniper2_CollisionAvoider_Vehicle();
+    virtual ~Sniper2_CollisionAvoider_Vehicle();
+    virtual void Update(const float fTimeslice);
+    virtual void UpdateBoundingBox();
+    virtual unsigned int GetCollisionGroupsToCollideWith();
+    virtual bool ShouldIgnoreHandle(int iHandleToIgnore);
+    void SetBrain(Sniper2_Brain_Vehicle *pxBrain);
+protected:
+    /* 0x005C */ Sniper2_Brain_Vehicle *m_pxBrain;
+};

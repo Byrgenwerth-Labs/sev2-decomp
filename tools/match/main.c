@@ -2,12 +2,13 @@
  * relocations with the target exe (docs/match.md).
  *
  *   match.exe src/<path>.cpp [--summary] [--keep] [--verbose]   compile and compare one unit
- *   match.exe src/<path>.cpp --diff <name|0xVA>                  ours against the target's, side by side
+ *   match.exe src/<path>.cpp --diff <name|0xVA> [--diff ...]    ours against the target's, side by side
  *   match.exe src/<path>.cpp --diff-all                          the --diff view of every function that is not MATCH
  *   match.exe src/<path>.cpp --temp-offset                       measure the VC9 -ZI $T counter offset (mod 1024)
  *   match.exe src/<path>.cpp --cmd                               the command lines and the environment
  *   match.exe --all [--summary] [--jobs N]                       every unit under src/
  *   match.exe --gate [--report <file>] [--jobs N]                every unit, spliced into a copy of the target
+ *   match.exe --temp-stops [<unit>...] [--write] [--jobs N]      stop temp-layout DIFFs, lift temp stops that MATCH
  *   match.exe --disasm 0x<va> [--size N]                         the target's code, referents named
  *
  * A unit's object is reused while its deps record is current (--rebuild: compile anyway). --all and --gate compile
@@ -32,9 +33,12 @@ typedef struct {
     bool rebuild;
     unsigned jobs; /* --jobs; 0: the default */
     const char *report;
-    const char *diff;
+    StrList diffs;
     bool diff_all;
     bool temp_offset;
+    bool temp_stops;
+    bool write;
+    StrList temp_stop_units;
     bool disasm;
     StrList disasm_targets;
     u32 disasm_size;
@@ -42,9 +46,10 @@ typedef struct {
 
 static int usage(void) {
     fprintf(stderr,
-            "usage: match.exe <src/unit.cpp> [--summary] [--diff <name|0xVA> | --diff-all | --temp-offset] [--cmd] [--keep] [--verbose] [--rebuild]\n"
+            "usage: match.exe <src/unit.cpp> [--summary] [--diff <name|0xVA> ... | --diff-all | --temp-offset] [--cmd] [--keep] [--verbose] [--rebuild]\n"
             "       match.exe --all [--summary] [--keep] [--verbose] [--rebuild] [--jobs N]\n"
             "       match.exe --gate [--report <report.json>] [--keep] [--rebuild] [--jobs N]\n"
+            "       match.exe --temp-stops [<src/unit.cpp> ...] [--write] [--keep] [--verbose] [--rebuild] [--jobs N]\n"
             "       match.exe --disasm <0xVA|name> [<0xVA|name> ...] [--size N]\n");
     return 2;
 }
@@ -65,6 +70,7 @@ typedef struct {
     VEC(SharedClaim) shared_claims;
     U32Map shared_claim_idx; /* va -> index + 1 into shared_claims */
     Gate *gate; /* --gate */
+    TempStopTracker *temp_stops; /* --temp-stops */
 } Totals;
 
 static void record_shared_claim(Totals *tot, const Unit *u, const FuncResult *f) {
@@ -230,6 +236,15 @@ static int run_unit(Ctx *c, Job *j, const Options *o, bool quiet, Totals *tot) {
     AnnotList annots = {0};
     StrList errors = {0};
     scan_annotations(c, &u, &annots, &errors);
+    if (tot->temp_stops) {
+        temp_stops_record(tot->temp_stops, &u, &annots, &r);
+        strlist_free(&errors);
+        annot_list_free(&annots);
+        unit_result_free(&r);
+        coff_free(&obj);
+        unit_free(&u);
+        return 0;
+    }
     u32 failed = annot_check(c, &u, &annots, &r, &errors);
     /* In multi-unit runs (--all / --gate), a claimed SHARED function whose owning module is not a unit counts if
      * any unit's copy is MATCH: defer its failure judgement until all units have been compared. */
@@ -274,14 +289,22 @@ static int run_unit(Ctx *c, Job *j, const Options *o, bool quiet, Totals *tot) {
         if (errors.len) gate_problem(tot->gate, u.rel, "annotation errors");
     }
 
-    if (o->diff) {
-        FuncResult *f = unit_result_find(&r, o->diff);
-        if (!f) {
-            fprintf(stderr, "match: %s: %s\n", u.rel, err_msg());
-            rc = 2;
-        } else if (!view_diff(c, &obj, f)) {
-            fprintf(stderr, "match: %s\n", err_msg());
-            rc = 2;
+    if (o->diffs.len) {
+        bool printed = false;
+        for (size_t i = 0; i < o->diffs.len; i++) {
+            FuncResult *f = unit_result_find(&r, o->diffs.data[i]);
+            if (!f) {
+                fprintf(stderr, "match: %s: %s\n", u.rel, err_msg());
+                rc = 2;
+                continue;
+            }
+            if (printed) printf("\n");
+            if (!view_diff(c, &obj, f)) {
+                fprintf(stderr, "match: %s\n", err_msg());
+                rc = 2;
+            } else {
+                printed = true;
+            }
         }
     } else if (o->temp_offset) {
         rc = run_temp_offset(c, &u, &obj, &r);
@@ -446,11 +469,15 @@ static bool parse_args(int argc, char **argv, Options *o) {
                 return false;
             }
         } else if (strcmp(a, "--diff") == 0 && i + 1 < argc) {
-            o->diff = argv[++i];
+            vec_push(&o->diffs, xstrdup(argv[++i]));
         } else if (strcmp(a, "--diff-all") == 0) {
             o->diff_all = true;
         } else if (strcmp(a, "--temp-offset") == 0) {
             o->temp_offset = true;
+        } else if (strcmp(a, "--temp-stops") == 0) {
+            o->temp_stops = true;
+        } else if (strcmp(a, "--write") == 0) {
+            o->write = true;
         } else if (strcmp(a, "--disasm") == 0 && i + 1 < argc) {
             o->disasm = true;
             if (!str_prefix(argv[i + 1], "--")) vec_push(&o->disasm_targets, xstrdup(argv[++i]));
@@ -464,6 +491,8 @@ static bool parse_args(int argc, char **argv, Options *o) {
             return false;
         } else if (o->disasm) {
             vec_push(&o->disasm_targets, xstrdup(a));
+        } else if (o->temp_stops) {
+            vec_push(&o->temp_stop_units, xstrdup(a));
         } else if (!o->unit) {
             o->unit = a;
         } else {
@@ -471,19 +500,22 @@ static bool parse_args(int argc, char **argv, Options *o) {
             return false;
         }
     }
-    int modes = (o->unit != NULL) + o->all + o->gate + o->disasm;
+    int modes = (o->unit != NULL) + o->all + o->gate + o->temp_stops + o->disasm;
     if (modes != 1) return false;
     if (o->disasm && !o->disasm_targets.len) return false;
-    if ((o->diff || o->diff_all || o->temp_offset || o->cmd) && !o->unit) return false;
-    if ((o->diff != NULL) + o->diff_all + o->temp_offset > 1) return false;
+    if ((o->diffs.len || o->diff_all || o->temp_offset || o->cmd) && !o->unit) return false;
+    if ((o->diffs.len != 0) + o->diff_all + o->temp_offset > 1) return false;
     if (o->report && !o->gate) return false;
-    if (o->jobs && !o->all && !o->gate) return false;
+    if (o->write && !o->temp_stops) return false;
+    if (o->jobs && !o->all && !o->gate && !o->temp_stops) return false;
     return true;
 }
 
 static int run(int argc, char **argv) {
     Options o;
     if (!parse_args(argc, argv, &o)) {
+        strlist_free(&o.diffs);
+        strlist_free(&o.temp_stop_units);
         strlist_free(&o.disasm_targets);
         return usage();
     }
@@ -491,6 +523,8 @@ static int run(int argc, char **argv) {
     if (!ctx_open(&c, !o.cmd)) {
         fprintf(stderr, "match: %s\n", err_msg());
         ctx_close(&c);
+        strlist_free(&o.diffs);
+        strlist_free(&o.temp_stop_units);
         strlist_free(&o.disasm_targets);
         return 2;
     }
@@ -510,6 +544,22 @@ static int run(int argc, char **argv) {
                 printed = true;
             }
         }
+    } else if (o.temp_stops) {
+        tot.temp_stops = temp_stops_new(&c);
+        StrList units = {0}, unmapped = {0};
+        if (o.temp_stop_units.len) {
+            for (size_t i = 0; i < o.temp_stop_units.len; i++) vec_push(&units, xstrdup(o.temp_stop_units.data[i]));
+        } else if (!unit_list_all(&c, &units, &unmapped)) {
+            fprintf(stderr, "match: %s\n", err_msg());
+            rc = 2;
+        }
+        int r = run_units(&c, &units, &o, true, &tot);
+        if (r > rc) rc = r;
+        int tr = temp_stops_finish(tot.temp_stops, o.write, units.len);
+        tot.temp_stops = NULL;
+        if (tr > rc) rc = tr;
+        strlist_free(&units);
+        strlist_free(&unmapped);
     } else if (o.unit) {
         StrList units = {0};
         vec_push(&units, xstrdup(o.unit));
@@ -571,6 +621,8 @@ static int run(int argc, char **argv) {
         }
     }
     totals_free(&tot);
+    strlist_free(&o.diffs);
+    strlist_free(&o.temp_stop_units);
     strlist_free(&o.disasm_targets);
     ctx_close(&c);
     return rc;

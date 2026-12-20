@@ -1,0 +1,12 @@
+#pragma once
+
+// guess: SNIPER2_SQUADROLE: read by 1 modules; narrowest common header (3 readers)
+// pdbx: 0x14AE6, 4 bytes
+enum SNIPER2_SQUADROLE {
+    SNIPER2_SQUADROLE_CLOSER = 0,
+    SNIPER2_SQUADROLE_ATTACKER = 1,
+    SNIPER2_SQUADROLE_DISTRACTED = 2,
+    SNIPER2_SQUADROLE_OTHER = 3,
+    SNIPER2_SQUADROLE_FLANKER = 4,
+    SNIPER2_MAX_NUM_SQUAD_ROLES = 5,
+};

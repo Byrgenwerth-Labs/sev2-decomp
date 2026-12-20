@@ -1,9 +1,13 @@
 #pragma once
 
+#include "Network/Asura_NetMsg.h"
+
 class Asura_BitPacker;
 class Asura_BitUnpacker;
 class Asura_Message;
 class Asura_MessageHeader;
+
+static const Asura_NetMsg_CompressedPositionSettings Asura_NetMsg_CompressedPositionSettings_Normal = { 9, 5, 9, 6 };
 
 class Asura_MessagePacking {
 public:

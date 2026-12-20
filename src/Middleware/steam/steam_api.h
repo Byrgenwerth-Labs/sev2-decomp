@@ -5,14 +5,14 @@
 #include "steam/ISteamUtils.h"
 extern "C" __declspec(dllimport) ISteamUserStats *__cdecl SteamUserStats();
 extern "C" __declspec(dllimport) ISteamUtils *__cdecl SteamUtils();
+#include "steam/ISteamMatchmaking.h"
+extern "C" __declspec(dllimport) ISteamMatchmaking *__cdecl SteamMatchmaking();
 
-
-
-
-
-
-
-
+class CCallbackBase;
+extern "C" __declspec(dllimport) void __cdecl SteamAPI_RegisterCallback(CCallbackBase *, int);
+extern "C" __declspec(dllimport) void __cdecl SteamAPI_UnregisterCallback(CCallbackBase *);
+extern "C" __declspec(dllimport) void __cdecl SteamAPI_RegisterCallResult(CCallbackBase *, unsigned __int64);
+extern "C" __declspec(dllimport) void __cdecl SteamAPI_UnregisterCallResult(CCallbackBase *, unsigned __int64);
 
 
 
@@ -171,7 +171,151 @@ protected:
     int m_iCallback;
 };
 
-extern "C" __declspec(dllimport) void __cdecl SteamAPI_RegisterCallback(CCallbackBase *, int);
-extern "C" __declspec(dllimport) void __cdecl SteamAPI_UnregisterCallback(CCallbackBase *);
-extern "C" __declspec(dllimport) void __cdecl SteamAPI_RegisterCallResult(CCallbackBase *, unsigned __int64);
-extern "C" __declspec(dllimport) void __cdecl SteamAPI_UnregisterCallResult(CCallbackBase *, unsigned __int64);
+
+// vtable: 0x019C023C
+template<class T, class P>
+class CCallResult : private CCallbackBase {
+    typedef void (T::*func_t)(P *, bool);
+public:
+
+    // match: 0x01411580
+    CCallResult()
+    {
+
+        m_hAPICall = 0;
+        m_pObj = NULL;
+        m_Func = NULL;
+        m_iCallback = P::k_iCallback;
+    }
+    // match: 0x01411620
+    void Set(unsigned __int64 hAPICall, T *p, func_t func)
+    {
+        if (m_hAPICall) {
+            SteamAPI_UnregisterCallResult(this, m_hAPICall);
+        }
+        m_hAPICall = hAPICall;
+        m_pObj = p;
+        m_Func = func;
+
+        if (hAPICall) {
+            SteamAPI_RegisterCallResult(this, hAPICall);
+        }
+    }
+
+    bool IsActive() const;
+
+
+    // match: 0x014124B0
+    void Cancel()
+    {
+        if (m_hAPICall) {
+
+            SteamAPI_UnregisterCallResult(this, m_hAPICall);
+            m_hAPICall = 0;
+        }
+
+    }
+    // match: 0x01411710
+    ~CCallResult()
+    {
+        Cancel();
+    }
+private:
+    // match: 0x01411770
+    virtual void Run(void *pvParam)
+    {
+        m_hAPICall = 0;
+        (m_pObj->*m_Func)(static_cast<P *>(pvParam), false);
+    }
+    // match: 0x014117F0
+    virtual void Run(void *pvParam, bool bIOFailure, unsigned __int64 hSteamAPICall) {
+        if (hSteamAPICall == m_hAPICall) {
+
+            m_hAPICall = 0;
+            (m_pObj->*m_Func)(static_cast<P *>(pvParam), bIOFailure);
+        }
+    }
+    // match: 0x014118B0
+    virtual int GetCallbackSizeBytes() {
+        return sizeof(P);
+    }
+
+    unsigned __int64 m_hAPICall;
+    T *m_pObj;
+    func_t m_Func;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x019C025C
+template<class T, class P, bool bGameServer>
+class CCallback : private CCallbackBase {
+    typedef void (T::*func_t)(P *);
+
+public:
+    // match: 0x01411C60
+    CCallback(T *pObj, func_t func) : m_pObj(pObj), m_Func(func)
+    {
+        if (pObj && func) {
+            Register(pObj, func);
+        }
+    }
+    // match: 0x01411D00
+    ~CCallback() {
+        if (m_nCallbackFlags & k_ECallbackFlagsRegistered) {
+            Unregister();
+        }
+    }
+    // match: 0x01412610
+    void Register(T *pObj, func_t func)
+    {
+        if (!pObj || !func) {
+            return;
+        }
+        if (m_nCallbackFlags & k_ECallbackFlagsRegistered) {
+            Unregister();
+        }
+        if (bGameServer) {
+
+            m_nCallbackFlags |= k_ECallbackFlagsGameServer;
+        }
+        m_pObj = pObj;
+        m_Func = func;
+
+        SteamAPI_RegisterCallback(this, P::k_iCallback);
+    }
+    // match: 0x014126E0
+    void Unregister()
+    {
+
+        SteamAPI_UnregisterCallback(this);
+    }
+    void SetGameserverFlag();
+private:
+    // match: 0x01411D70
+    virtual void Run(void *pvParam)
+    {
+        (m_pObj->*m_Func)(static_cast<P *>(pvParam));
+    }
+    // match: 0x01411DE0
+    virtual void Run(void *pvParam, bool, unsigned __int64) {
+        (m_pObj->*m_Func)(static_cast<P *>(pvParam));
+    }
+    // match: 0x01411E50
+    virtual int GetCallbackSizeBytes() {
+        return sizeof(P);
+    }
+
+    T *m_pObj;
+    func_t m_Func;
+};
