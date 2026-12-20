@@ -47,9 +47,9 @@ public:
     }
     // match: 0x00F80DF0
     static void ResetChanged() { s_bChanged = false; }
-    static void SetChanged();
     // match: 0x00F80E30
     static bool HasChanged() { return s_bChanged; }
+    static void SetChanged();
 
     static float CentreX;
     static float CentreY;
