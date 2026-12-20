@@ -1,5 +1,11 @@
 #pragma once
 
+#include "BehaviourTrees/Axon_BehaviourTree_Types.h"
+#include "Blackboard/Asura_Blackboard_System.h"
+#include "Blackboard/Asura_Blackboard.h"
+#include "Blueprint/Asura_Blueprint.h"
+#include "Entity/Asura_Entity_Property.h"
+
 enum Axon_BehaviourParams_Types {
     AXON_BP_TYPE_NONE = 0,
     AXON_BP_TYPE_BLANK = 1,
@@ -147,3 +153,50 @@ private:
     static const unsigned int uCURRENT_TREE_CHUNK_VERSION;
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x017F7240
+inline unsigned int Axon_BehaviourParams::GetPerTreeUniqueID() const { return m_uPerTreeUniqueID; }
+// match: 0x017F7870
+inline unsigned int Axon_BehaviourParams::GetParamsType() const { return m_uParamsType; }
+
+
+// match: 0x018049E0
+inline bool Axon_BehaviourParams::ShouldRequestUpdateOnFinish() const { return m_bRequestUpdateOnFinish; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x017F6FA0
+inline Axon_BehaviourParams *Axon_BehaviourParams::GetChild() const { return m_pxChild; }
+
+
+// match: 0x01480C20
+inline const char *Axon_BehaviourParams::GetName() const
+{
+
+
+
+    return GetTypeName();
+
+}
+// match: 0x017F6D60
+inline const char *Axon_BehaviourParams::GetTypeNameStatic() { return "BT Node"; }

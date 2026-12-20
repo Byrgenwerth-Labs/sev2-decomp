@@ -42,7 +42,9 @@ public:
     void SetDeathCamera(const Sniper2_Actor_Camera *pxCamera, const Sniper2_EntityDamage_ApplyToEntity &xDamage, Sniper2_Spectator_Camera::DeathCam_Phase ePhase);
     void SetBulletCamera(const Sniper2_Actor_Camera *pxCamera, const Sniper2_BulletPathNode *pxPoints, const unsigned int uNumPoints, const unsigned int uFirerGuid, const unsigned int uShotTicket, const unsigned int uBlueprintID, const float fScore, const bool bMPSync);
     void SetBulletCameraByMessage(const Sniper2_Actor_Camera *pxCamera, const Asura_Message *pxMessage);
-    Sniper2_Actor_InputHandler *GetInputHandler();
+    // match: 0x014E4A80
+    // stop: EXTRA .rtc$IMZ/.rtc$TMZ in Sniper2_Chunk_InputState.obj (target .obj has no .rtc contributions; byte-exact)
+    Sniper2_Actor_InputHandler *GetInputHandler() { return m_pxInputHandler; }
     const Sniper2_Actor_InputHandler *GetInputHandler() const;
     Sniper2_Actor_Tagging_System *GetTaggingSystem();
     const Sniper2_Actor_Tagging_System *GetTaggingSystem() const;

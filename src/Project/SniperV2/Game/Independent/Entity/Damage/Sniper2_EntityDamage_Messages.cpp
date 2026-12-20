@@ -4,26 +4,27 @@
 #include "Entity/Damage/Sniper2_EntityDamage_RequestVictim.h"
 #include "Network/Sniper2_Message_Compression.h"
 #include "SpecialFX/PFX/Asura_PFX_Enums.h"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x016093F0
+#include "Core/Asura_Mempool.h"
+#include "Camera/Asura_Frustum_Planes.h"
+#include "Core/Asura_DynamicBVH.h"
+#include "Collections/Asura_Collection_BinaryTree.h"
+#include "Entity/Asura_Entity_System.h"
+#include "Collections/Asura_Collection_Vector.h"
+#include "Collections/Asura_Collection_HashTable.h"
+#include "Core/Asura_Classified_List.h"
+#include "Collections/Asura_Collection_LinkedList.h"
+#include "Collections/Deprecated/Asura_HashTree.h"
+#include "Collections/Deprecated/Asura_TemplateTree.h"
+#include "Core/Asura_FunctionSequencer.h"
+#include "Core/Maths/Asura_Interpolator.h"
+#include "Network/Asura_Network.h"
+#include "ChunkSystem/Asura_Chunk_Stream.h"
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
+#include "Core/Asura_StringBuffer.h"
+#include "Input/Asura_Input.h"
+#include "Interface/Asura_CommandConsole.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
+#include "Core/Sniper2_Enums.h"// match: 0x016093F0
 void Sniper2_EntityDamage_Messages::Pack(Asura_BitPacker &xBitPacker, const Sniper2_EntityDamage &xData)
 {
     Sniper2_Compression::PackDamageHash(xBitPacker, xData.m_uTypeHash);

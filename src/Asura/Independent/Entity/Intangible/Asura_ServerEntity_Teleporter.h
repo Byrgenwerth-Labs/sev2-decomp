@@ -2,6 +2,8 @@
 
 #include "Entity/Asura_Entity.h"
 
+#define ASURA_TELEPORTER_ENTITY_MAX_DESTINATIONS 2
+
 class Asura_Chunk_Stream;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;

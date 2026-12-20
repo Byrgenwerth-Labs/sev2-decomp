@@ -1,5 +1,27 @@
 #pragma once
 
+#include "Camera/Asura_Camera.h"
+#include "Collections/Asura_Collection_HashTable.h"
+#include "Core/Asura_ClassFactory.h"
+#include "Core/Asura_Classified_List.h"
+#include "Core/Asura_ClassifiedList_System.h"
+#include "Core/Asura_DynamicBVH.h"
+#include "Core/Asura_FunctionSequencer.h"
+#include "Core/Asura_HashedList.h"
+#include "Core/Asura_LOS.h"
+#include "Core/Asura_Mempool.h"
+#include "Core/Asura_StringBuffer.h"
+#include "Core/Asura_Timers.h"
+#include "Debugging/Asura_CPUProfile.h"
+#include "Debugging/Asura_CPUProfile_Renderer.h"
+#include "Debugging/Asura_Logfile.h"
+#include "Entity/Asura_Entity_PeriodicClientUpdateList.h"
+#include "Input/Asura_Input.h"
+#include "Interface/Asura_CommandConsole.h"
+#include "Network/Asura_Guid.h"
+#include "Network/Asura_Network.h"
+#include "Visibility/Asura_Visibility_System.h"
+
 class Asura_Entity;
 class Asura_Entity_Client;
 class Asura_Entity_PeriodicClientUpdateList;
@@ -95,9 +117,271 @@ public:
     template<class TFunctor>
     static void TestEntitiesWithLOSFunctor(const Asura_LOS_InputData *pxInputData, TFunctor &xFunctor);
     static const Asura_DynamicBVH<Asura_Entity_Renderable> &GetLineOfSightBVH();
-    static void SetNextClientGuid(unsigned int);
-    // match: 0x00D6FCA0
-    static Asura_Entity_PeriodicClientUpdateList *GetPeriodicClientUpdateList() { return &s_xPeriodicClientUpdateList; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00E73250
+    static void SetNextClientGuid(unsigned int uGuid) { NextClientGuid = uGuid; }
+    static Asura_Entity_PeriodicClientUpdateList *GetPeriodicClientUpdateList();
+
+
+
     // match: 0x00D6FD30
     static Asura_Hashed_List<Asura_Entity_Server> *GetConstantClientUpdateList() { return &s_xConstantClientUpdateList; }
     static bool IsDestroyingAllEntities();
@@ -161,326 +445,22 @@ private:
     static void (__cdecl *s_pfnProjectHandleRadialForceMessage)(const Asura_Message *);
     static void (__cdecl *s_pfnProjectApplyRadialForceMessage)(const ApplyForceMsg_ImpulseData &, const Asura_Vector_3 &, unsigned int, unsigned int);
 };
-
-#include "Core/Asura_DynamicBVH.h"
-#include "Network/Asura_Network.h"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x014F5720
+inline Asura_FunctionSequencer &Asura_Entity_System::GetDebugRenderSequence() { return Asura_Entity_System::s_xDebugRenderFunctionSequencer; }
+// match: 0x01687180
+inline void Asura_Entity_System::SetProjectDeliverMessageToServerEntityFunction(bool (__cdecl *const pfnProjectDeliverMessageToServerEntity)(const Asura_Message *)) { Asura_Entity_System::s_pfnProjectDeliverMessageToServerEntity = pfnProjectDeliverMessageToServerEntity; }
+// match: 0x00D6FCA0
+inline Asura_Entity_PeriodicClientUpdateList *Asura_Entity_System::GetPeriodicClientUpdateList() { return &Asura_Entity_System::s_xPeriodicClientUpdateList; }
+// match: 0x00B4B370
+inline bool Asura_Entity_System::IsDestroyingAllEntities() { return Asura_Entity_System::s_bCurrentlyDestroyingAllEntities; }
+// match: 0x00E34730
+inline bool Asura_Entity_System::ShouldRenderServerPosOri() { return Asura_Entity_System::s_bRenderServerPosOri; }
+// match: 0x00D84AB0
+inline bool Asura_Entity_System::IsDebugRenderEnabled() { return Asura_Entity_System::s_bDebugRender; }
+// match: 0x00D7BED0
+inline unsigned int Asura_Entity_System::GetPrimitiveRenderCategoryHash() { return Asura_Entity_System::s_uPrimitiveRenderCategoryHash; }
+// match: 0x014E6050
+inline void Asura_Entity_System::SetApplyRadialForceMessageFunction(void (__cdecl *const pfnFunction)(const ApplyForceMsg_ImpulseData &, const Asura_Vector_3 &, unsigned int, unsigned int)) { Asura_Entity_System::s_pfnProjectApplyRadialForceMessage = pfnFunction; }
 
 
 

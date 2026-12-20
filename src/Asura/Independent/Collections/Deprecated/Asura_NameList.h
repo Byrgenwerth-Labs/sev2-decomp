@@ -4,10 +4,55 @@
 
 class Asura_Chunk_Stream;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Asura_NameList {
 public:
-    Asura_NameList(const bool bFilenameList = false);
-    ~Asura_NameList();
+    // match: 0x00D27B50
+    // Asura_NameList::Asura_NameList
+    Asura_NameList(const bool bFilenameList = false)
+    {
+
+        m_iNumEntries = 0;
+        m_iNumEntriesAllocated = 8;
+        m_bFilenameList = bFilenameList;
+        m_pxList = new Asura_String[8];
+    }
+    // match: 0x00D281B0
+    ~Asura_NameList()
+    {
+        delete[] m_pxList;
+    }
 
     void Clear();
     int AddName(const Asura_String &xName);

@@ -14,7 +14,9 @@ public:
     typedef Sniper2_ClientEntity_InteractionTrigger PARENT;
     virtual ~Sniper2_ClientEntity_SearchTrigger();
     static Asura_Entity *CreateFromCreateMessage(const Asura_Message *pxMessage);
-    static const Asura_Hashed_List<Sniper2_ClientEntity_SearchTrigger> *GetList();
+    // match: 0x0170DF30
+    // Sniper2_ClientEntity_SearchTrigger::GetList
+    static const Asura_Hashed_List<Sniper2_ClientEntity_SearchTrigger> *GetList() { return &s_xList; }
     static Sniper2_ClientEntity_SearchTrigger *FindEntity(unsigned int);
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     bool UsedForSearchingParts() const;

@@ -19,7 +19,9 @@ public:
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     // match: 0x00E75550
     virtual bool Contains(const Asura_Vector_3 &xPosition) const { return m_pxVolumeGroup->Contains(xPosition); } // vtable +0x2C
-    float DistanceFrom(const Asura_Vector_3 &xPosition) const;
+    // match: 0x01712450
+    // Asura_ClientEntity_VolumeTrigger::DistanceFrom
+    float DistanceFrom(const Asura_Vector_3 &xPosition) const { return m_pxVolumeGroup->DistanceFrom(xPosition); }
     unsigned int GetNumberOfVolumes() const;
     Asura_Quat *GetVolumeOrient(unsigned int) const;
     Asura_Volume *GetVolume(unsigned int);
@@ -27,7 +29,9 @@ public:
     void RemoveVolume(Asura_Volume *);
     void RemoveVolume(unsigned int);
     void DisplaceVolumes(Asura_Vector_3 &);
-    const Asura_VolumeGroup *GetVolumeGroup() const;
+    // match: 0x017124B0
+    // Asura_ClientEntity_VolumeTrigger::GetVolumeGroup
+    const Asura_VolumeGroup *GetVolumeGroup() const { return m_pxVolumeGroup; }
     void SetSpecificGuid(unsigned int);
     unsigned int GetSpecificGuid() const;
     virtual void Update();

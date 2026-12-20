@@ -55,8 +55,8 @@ Asura_PFX_Trail::~Asura_PFX_Trail() {}
 
 
 
-
 // match: 0x01211FB0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_PFX_Trail::InitialiseFromSpline(const Asura_Spline<Asura_Vector_3> *pxSpline)
 {
     ASURA_ASSERT(pxSpline, "Missing spline");
@@ -102,8 +102,8 @@ void Asura_PFX_Trail::InitialiseFromSpline(const Asura_Spline<Asura_Vector_3> *p
 
 
 
-
 // match: 0x012124D0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_PFX_Trail::InitialiseFromRay(const Asura_AVector3 &xStartPos, const Asura_AVector3 &xDir, const float fLength)
 {
     ASURA_ASSERT(m_pxTemplate, "Missing trail template");
@@ -153,8 +153,8 @@ bool Asura_PFX_Trail::IsFinished() const { return m_fAge > 1.0f; }
 
 
 
-
 // match: 0x01212930
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_PFX_Trail::UpdatePosition(const Asura_AVector3 &xPos, const Asura_Matrix_3x3 *pxOri)
 {
     Asura_AVector3 xDir = Asura_Maths::ZeroAVector3;
@@ -322,8 +322,8 @@ void Asura_PFX_Trail::Restart()
 
 
 
-
 // match: 0x01213490
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void *Asura_PFX_Trail::PrepareRenderData(const unsigned int uCameraFlags, ASURA_PFX_RENDER_TYPE eRenderType, void *pUser, Asura_AVector3 &xCameraPos, void *(__cdecl *AllocateCallback)(void *, unsigned int, unsigned int), void (__cdecl *AddTrailVerticesCallback)(void *, const Asura_AVector3 &, Asura_AVector3 &, const float, const float)) const
 {
     const Asura_RingBuffer<Asura_PFX_Trail_Element, 0> &xElements = GetElements();
@@ -524,8 +524,8 @@ void Asura_PFX_Trail::Teleport(const Asura_AVector3 &xDelta)
 
 
 
+
 // match: 0x012142E0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_PFX_Trail::SetPath
 void Asura_PFX_Trail::SetPath(const Asura_Vector_3 *pxPositions, const unsigned int uNumPositions, const Asura_Vector_3 *pxDirections)
 {

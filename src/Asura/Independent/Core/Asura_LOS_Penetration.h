@@ -104,13 +104,16 @@ public:
 
 // pdbx: 0x1CB39, 1 bytes
 class Asura_LOS_Penetration {
+    friend class Asura_DynamicBVH_Penetration_Functor;
 public:
     static void TestAgainstEverything(const Asura_LOS_InputData *const pxData, const Asura_Penetration &xFunctor);
     static void TestAgainstEnvironment(const Asura_LOS_InputData *const pxData, const Asura_Penetration &xFunctor);
-    static int GetNumberOfHits();
+    // match: 0x00CAEC50
+    static int GetNumberOfHits() { return s_iNumHits; }
     static const Asura_LOS_OutputData *GetHit(int iHitNumber);
     static float GetTotalStoppingPower(int iHitNumber);
-    static float GetMaxDistance();
+    // match: 0x00CAC420
+    static float GetMaxDistance() { return s_fMaxDistance; }
     static bool HasHitEntity(unsigned int uGuid);
     static void Dump();
     static void SetShouldBeRunningOnMainThread(bool);
@@ -122,19 +125,4 @@ private:
     static bool s_bShouldBeRunningOnMainThread;
 };
 
-// guess: Asura_DynamicBVH_Penetration_Functor: out-of-line functions in Asura_LOS_Penetration.cpp (6)
-// pdbx: 0x21605, 16 bytes
-class Asura_DynamicBVH_Penetration_Functor {
-public:
-    Asura_DynamicBVH_Penetration_Functor(int iLOSCounter, float fInitialMaxDistance, const Asura_Penetration &xFunctor);
-    bool ShouldIgnore(const unsigned int uGuid, Asura_Entity_Renderable &xEntity) const;
-    bool TestRay(Asura_Entity_Renderable &xEntity, const Asura_LOS_InputData &xInputData);
-    float GetInitialMaxDistance() const;
-    float GetMaxDistance();
-    bool ShouldStop() const;
-private:
-    /* 0x0000 */ const Asura_Penetration &m_xFunctor;
-    /* 0x0004 */ int m_iLOSCounter;
-    /* 0x0008 */ float m_fInitialMaxDistance;
-    /* 0x000C */ bool m_bStop;
-};
+class Asura_DynamicBVH_Penetration_Functor;

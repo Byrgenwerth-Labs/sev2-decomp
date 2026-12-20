@@ -14,11 +14,19 @@ class Sniper2_ClientEntity_Airlock : public Asura_ClientEntity_VolumeTrigger {
 public:
     virtual ~Sniper2_ClientEntity_Airlock();
     static Asura_Entity *CreateFromCreateMessage(const Asura_Message *pxMessage);
-    static const Asura_Hashed_List<Sniper2_ClientEntity_Airlock> *GetList();
+    // match: 0x017124F0
+    // Sniper2_ClientEntity_Airlock::GetList
+    static const Asura_Hashed_List<Sniper2_ClientEntity_Airlock> *GetList() { return &s_xList; }
     static Sniper2_ClientEntity_Airlock *FindEntity(unsigned int);
-    const Asura_Vector_3 &GetCurrentDirection() const;
-    bool IsBlocker() const;
-    bool IsReversed() const;
+    // match: 0x01712530
+    // Sniper2_ClientEntity_Airlock::GetCurrentDirection
+    const Asura_Vector_3 &GetCurrentDirection() const { return m_xCurrentDirection; }
+    // match: 0x01712570
+    // Sniper2_ClientEntity_Airlock::IsBlocker
+    bool IsBlocker() const { return m_bBlocker; }
+    // match: 0x017125B0
+    // Sniper2_ClientEntity_Airlock::IsReversed
+    bool IsReversed() const { return m_bReversed; }
 protected:
     Sniper2_ClientEntity_Airlock(unsigned int uGuid);
     virtual void ReadFromClientCreateStream(Asura_Chunk_Stream &xStream);

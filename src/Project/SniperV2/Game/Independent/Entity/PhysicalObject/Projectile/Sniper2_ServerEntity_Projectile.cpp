@@ -7,12 +7,12 @@
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
 #include "Physics/Asura_Physics_Object.h"
+#include "Blueprint/Asura_Blueprint.h"
+#include "Core/Asura_Graph.h"
+#include "Animation/Asura_Hierarchy.h"
 
 // data: 0x01A355D0
 static float dbg_fAfterHitTimerReset = 1.0f;
-
-
-
 
 
 
