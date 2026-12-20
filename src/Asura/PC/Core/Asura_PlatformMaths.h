@@ -286,6 +286,18 @@
 
 namespace Asura_Maths {
 
+// match: 0x0115CD60
+static inline float Sine(float angle)
+{
+    return sinf(angle);
+}
+
+// match: 0x0115CDC0
+static inline float Cosine(float angle)
+{
+    return cosf(angle);
+}
+
 // match: 0x011E5410
 static inline int FloatToInt_Chop(float f)
 {
