@@ -13,6 +13,7 @@ class Sniper2_ServerEntity_PhysicalObject;
 
 // pdbx: 0xF514, 36 bytes, vtable 0x019DD824
 class Sniper2_EntityDamage_Request : public Sniper2_EntityDamage {
+    friend class Sniper2_EntityDamage_Messages;
 public:
     unsigned int GetFromMarkerPointHash() const;
 protected:
@@ -27,6 +28,7 @@ public:
 
 // pdbx: 0xF529, 108 bytes, vtable 0x019DD820
 class Sniper2_EntityDamage_RequestVictim : public Sniper2_EntityDamage_Request {
+    friend class Sniper2_EntityDamage_Messages;
 public:
     Sniper2_EntityDamage_RequestVictim();
     Sniper2_EntityDamage_RequestVictim(const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const float fInitialDamage, const unsigned int uFromGuid, const unsigned int uFromMarkerPointHash, const float fTimeStamp, const unsigned int uEntityToDamage, const Asura_Vector_3 &xPointOfImpact, const Asura_Vector_3 &xDirection, const Asura_Vector_3 &xNormal, const unsigned int uSurfaceHash, const unsigned int uCollisionType, const bool bSilentDamage, const float fImpulseStrength, const int iBoneID, const unsigned int uParentGuid, const int iAttachmentID, const bool bDoNotFlinch, const int iPFXBoneIDOverride, const bool bBulletCamDeath, const bool bScoped, const bool bHeadshot, const bool bGutshot, unsigned int uDamageTicket);
@@ -76,6 +78,7 @@ public:
 
 // pdbx: 0xF542, 48 bytes, vtable 0x019E7790
 class Sniper2_EntityDamage_RequestSpatial : public Sniper2_EntityDamage_Request {
+    friend class Sniper2_EntityDamage_Messages;
 public:
     float GetMaxImpulseStrength() const;
     unsigned int GetIgnoreGuid() const;
