@@ -43,6 +43,152 @@ enum ASURA_PC_STEAMWORKS_GAMESOCKET_TYPE {
     ASURA_PC_STEAMWORKS_GAMESOCKET_STEAMWORKS = 1
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class Asura_PC_Steamworks_KeyValuePair {
+public:
+    Asura_PC_Steamworks_KeyValuePair();
+
+    // match: 0x0140F4E0
+    Asura_PC_Steamworks_KeyValuePair(Asura_String &xKey)
+    {
+
+        m_szValue[0] = 0;
+        SetKey(xKey.GetString());
+    }
+    // match: 0x0140F890
+    Asura_PC_Steamworks_KeyValuePair(const Asura_PC_Steamworks_KeyValuePair &xToCopy) {
+
+        Asura_Mem::Copy(m_szKey, xToCopy.m_szKey, sizeof(m_szKey));
+        Asura_Mem::Copy(m_szValue, xToCopy.m_szValue, sizeof(m_szValue));
+        m_uKey = Asura_GetHashID(m_szKey);
+    }
+
+    int GetValueAsInteger() const;
+    void WriteValueAsRaw(void *, unsigned int) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014101E0
+    unsigned int GetKeyHash() const { return m_uKey; }
+    const char *GetKey() const;
+    const char *GetValue() const;
+    void __cdecl SetKey(const char *, ...);
+    void __cdecl SetValue(const char *, ...);
+    void SetRawValue(const void *, unsigned int);
+
+private:
+    unsigned int m_uKey;
+    char m_szKey[32];
+    char m_szValue[128];
+};
+
+
+
+
+
+
+
+
+
+
+
+
 class Asura_PC_Steamworks {
 public:
     static void Initialise(const bool);
@@ -115,152 +261,6 @@ private:
     static Asura_PC_Steam_Callback<GameOverlayActivated_t> s_xCallback_OverlayToggled;
     static Asura_PC_Steam_Callback<SteamShutdown_t> s_xCallback_Shutdown;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

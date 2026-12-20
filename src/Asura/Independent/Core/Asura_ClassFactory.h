@@ -235,12 +235,12 @@ protected:
     bool RegisterCreation_Internal(const unsigned int, const char *, const char *, const Asura_ClassFactory_CreationFunctor_Base &);
     template <class T>
     bool Create_Internal(const T &xClass, T *&pxNewClass, const bool bCheckOverrides) const;
+    template <class T>
+    void Destroy_Internal(T *&pxClass) const;
 private:
     static const unsigned int s_uChunkVersion;
     Asura_ClassFactory_Base &operator=(const Asura_ClassFactory_Base &);
 };
-
-
 
 
 
@@ -577,12 +577,12 @@ inline bool Asura_ClassFactory_Base::Create_Internal(const T &xClass, T *&pxNewC
 
 
 
-
-
-
-
-
-
+template <class T>
+inline void Asura_ClassFactory_Base::Destroy_Internal(T *&pxClass) const
+{
+    delete pxClass;
+    pxClass = NULL;
+}
 
 template <class T>
 class Asura_AbstractClassFactory_CreationFunctor : public Asura_ClassFactory_CreationFunctor_Base {
@@ -624,12 +624,12 @@ public:
     bool Create(const T &xClass, T *&pxNewClass, const bool bCheckOverrides = true) const;
     bool Create(Asura_Chunk_Stream &xStream, T *&pxNewClass, const bool bCheckOverrides = true) const;
     bool WriteToChunkStream(Asura_Chunk_Stream &, const T *) const;
+    template <class U>
+    void Destroy(U *&pxClass) const { Destroy_Internal<U>(pxClass); }
     typedef Asura_ClassFactory_Base PARENT;
 private:
     Asura_AbstractClassFactory<T> &operator=(const Asura_AbstractClassFactory<T> &);
 };
-
-
 
 
 
@@ -697,3 +697,14 @@ inline bool Asura_AbstractClassFactory<T>::Create(const T &xClass, T *&pxNewClas
 {
     return Create_Internal(xClass, pxNewClass, bCheckOverrides);
 }
+
+template <class T>
+class Asura_ConcreteClassFactory_CreationFunctor : public Asura_ClassFactory_CreationFunctor_Base {
+    Asura_ConcreteClassFactory_CreationFunctor(const Asura_ConcreteClassFactory_CreationFunctor<T> &);
+public:
+    Asura_ConcreteClassFactory_CreationFunctor();
+    virtual void *Create(const void *) const;
+    virtual void *Create() const;
+private:
+    Asura_ConcreteClassFactory_CreationFunctor<T> &operator=(const Asura_ConcreteClassFactory_CreationFunctor<T> &);
+};

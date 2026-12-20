@@ -130,6 +130,8 @@ void gate_unit(Gate *g, const Unit *u, const Coff *obj, const UnitResult *r, int
         u64 sim = (u64)(f->similarity * 100.0 + 0.5);
         if (sim > *best) *best = sim;
         if (f->status != ST_MATCH || !(f->claimed || f->instance || func_auto_counts(f->pdb))) continue;
+        /* Follow the linker: when the owning module is a unit under src\, only its own copy decides and splices. */
+        if (f->shared && unit_exists_for_module(g->c, f->owner)) continue;
         if (umap_get(&g->spliced, f->va)) continue; /* a header's function, compiled by several units */
         /* an INSTANCE has no annotation of its own: the rules of its template definition's body apply */
         u32 broken = g->have_rules ? rules_errors_in(&g->rules, f->instance ? f->instance_of : f->va) : 0;

@@ -10,7 +10,7 @@ public:
     typedef typename CollectionType::DataType DataType;
 
     Asura_ConstIterator_RandomAccess();
-    Asura_ConstIterator_RandomAccess(const THIS_CLASS &);
+    Asura_ConstIterator_RandomAccess(const Asura_ConstIterator_RandomAccess<CollectionType> &);
     bool operator==(const THIS_CLASS &) const;
     bool operator!=(const THIS_CLASS &) const;
     void Next();
@@ -31,13 +31,16 @@ protected:
     unsigned int m_uCurrent;
 };
 
-template <class CollectionType>
-class Asura_Iterator_RandomAccess : public Asura_ConstIterator_RandomAccess<CollectionType> {
+template <class TCollection>
+class Asura_Iterator_RandomAccess : public Asura_ConstIterator_RandomAccess<TCollection> {
 public:
-    typedef Asura_Iterator_RandomAccess<CollectionType> THIS_CLASS;
-    typedef Asura_ConstIterator_RandomAccess<CollectionType> PARENT;
-    typedef typename CollectionType::DataType DataType;
+    typedef Asura_Iterator_RandomAccess<TCollection> THIS_CLASS;
+    typedef Asura_ConstIterator_RandomAccess<TCollection> PARENT;
+    typedef TCollection CollectionType;
+    typedef typename TCollection::DataType DataType;
 
+    Asura_Iterator_RandomAccess();
+    Asura_Iterator_RandomAccess(const Asura_Iterator_RandomAccess<TCollection> &);
     DataType *GetDataPointer() const;
     DataType &GetData() const;
 };

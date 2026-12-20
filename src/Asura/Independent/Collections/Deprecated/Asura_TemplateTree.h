@@ -475,24 +475,24 @@ DATA *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::AddNode(const KEY xKey)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class KEY, class DATA, class COMPARE_CLASS>
+DATA *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::AddOrFindNode(const KEY xKey, bool *pbDidExist, const bool bSearchParentTree)
+{
+    DATA *pxExistingData = GetData(xKey, bSearchParentTree);
+    const bool bDidExist = (pxExistingData != NULL);
+    if (pbDidExist != NULL)
+    {
+        *pbDidExist = bDidExist;
+    }
+    if (bDidExist)
+    {
+        return pxExistingData;
+    }
+    else
+    {
+        return AddNode(xKey);
+    }
+}
 
 
 

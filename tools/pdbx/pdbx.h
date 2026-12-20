@@ -422,9 +422,9 @@ int tcol(const Tsv *t, const char *column);
 /* case-insensitive glob ('*', '?') when the pattern has one, else a case-insensitive substring */
 bool name_matches(const char *pattern, const char *s);
 
-int cmd_func(Tables *ts, const char *arg);
-int cmd_module(Tables *ts, const char *arg);
-int cmd_type(Tables *ts, const char *arg);
+int cmd_func(Tables *ts, int argc, char **argv);
+int cmd_module(Tables *ts, int argc, char **argv);
+int cmd_type(Tables *ts, int argc, char **argv);
 int cmd_find(Tables *ts, const char *arg);
 int cmd_skeleton(Tables *ts, int argc, char **argv);
 int cmd_header(Tables *ts, int argc, char **argv);
@@ -435,6 +435,8 @@ int cmd_pick(Tables *ts, int argc, char **argv);
 int cmd_xref(Tables *ts, int argc, char **argv);
 int cmd_lift(Tables *ts, int argc, char **argv);
 int cmd_place(Tables *ts, int argc, char **argv);
+int cmd_linecheck(Tables *ts, int argc, char **argv);
+int cmd_data(Tables *ts, int argc, char **argv);
 
 /* Shared by the lookups: the module rows that match arg (index, object, path substring). */
 void find_modules(Tables *ts, const char *arg, U32Vec *rows);
@@ -513,6 +515,11 @@ bool is_udt_kind(const char *kind);
 i64 type_row(const Tsv *types, const char *ti_hex); /* the types.tsv row of a type index, or -1 */
 /* The members.tsv rows of a class's field list, in the PDB's order or with overloads in declaration order. */
 void udt_rows(Tables *ts, u32 row, bool declaration_order, U32Vec *rows);
+/* Resolves which complete definition among `cands` (rows in types.tsv) module `mod_row` (row in modules.tsv) saw,
+ * using the module's locals, globals, methods, and enclosing UDT layouts, falling back to the latest merged
+ * definition. Sets *chosen_out to the winning types.tsv row; if evidence_out is non-NULL, sets it to an allocated
+ * description of the evidence used. */
+bool type_resolve_for_module(Tables *ts, const U32Vec *cands, u32 mod_row, u32 *chosen_out, char **evidence_out);
 /* A class, struct, union or enum (types.tsv row) as `pdbx.exe type` prints it, indented by depth levels; opt NULL:
  * as the PDB has it, no hook. */
 void udt_write(Tables *ts, u32 row, Writer *w, int depth, const UdtOptions *opt);

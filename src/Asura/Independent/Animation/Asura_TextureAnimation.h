@@ -70,6 +70,7 @@ public:
     void SetSpeed(float fSpeed);
     void UpdateGlobalControllerTimer();
 private:
+    friend class Asura_Chunk_TextureAnimation;
     /* 0x0000 */ Asura_String m_xName;
     /* 0x000C */ unsigned int m_uNumberOfSequences;
     /* 0x0010 */ Asura_TextureAnimationSequence *m_pxSequences;
@@ -84,6 +85,7 @@ public:
     float GetDuration() const;
     Asura_TextureAnimationSequence &operator=(const Asura_TextureAnimationSequence &xSeq);
 private:
+    friend class Asura_Chunk_TextureAnimation;
     /* 0x0000 */ unsigned int m_uNumberOfFrames;
     /* 0x0004 */ Asura_TextureAnimationFrame *m_pxFrames;
     /* 0x0008 */ float m_fDuration;
@@ -150,3 +152,33 @@ private:
     static void UpdateAnimationControllersCallback(unsigned int uHash, Asura_TextureAnimation *pxAnim);
     static Asura_ResourceSet<Asura_TextureAnimation,unsigned int,10> s_xAnimSet;
 };
+
+// match: 0x00C653E0
+inline bool Asura_TextureAnimation_System::NewAnimation(const char *pszName, Asura_TextureAnimation *&pxOutputAnim)
+{
+    return GetCurrentHandler().NewAnimation(pszName, pxOutputAnim);
+}
+
+// match: 0x00C65440
+inline Asura_TextureAnimation_Handler &Asura_TextureAnimation_System::GetCurrentHandler()
+{
+    return s_xHandler;
+}
+
+// match: 0x00C65480
+inline const char *Asura_TextureAnimation::GetName() const
+{
+    return m_xName.GetString();
+}
+
+// match: 0x00CB67C0
+inline bool Asura_TextureAnimation_System::GetAnimationState(unsigned int uAnimHash, const Asura_TextureAnimationController *pxController, Asura_TextureAnimationOutput *pxOutput)
+{
+    return GetCurrentHandler().GetAnimationState(uAnimHash, pxController, pxOutput);
+}
+
+// match: 0x00CB6880
+inline unsigned int Asura_TextureAnimation_System::GetMaterialFlags(unsigned int uAnimHash, const Asura_TextureAnimationController *pxController, unsigned int uInitialFlags)
+{
+    return GetCurrentHandler().GetMaterialFlags(uAnimHash, pxController, uInitialFlags);
+}

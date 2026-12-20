@@ -699,8 +699,6 @@ template<class T> class Asura_TrackingHandlePool;
 
 
 
-
-
 template<class T>
 class Asura_TrackingHandlePool_Node {
 public:

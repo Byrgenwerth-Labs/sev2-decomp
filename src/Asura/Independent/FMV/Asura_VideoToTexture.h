@@ -143,12 +143,12 @@ public:
 
     Asura_VideoToTexture::RENDER_OPTION GetRenderOption() const;
 
-
-
-
-
-
-    void SetRenderOption(Asura_VideoToTexture::RENDER_OPTION eRenderOption);
+    // match: 0x013B7540
+    // Asura_VideoToTexture::SetRenderOption
+    void SetRenderOption(Asura_VideoToTexture::RENDER_OPTION eRenderOption)
+    {
+        m_eRenderOption = eRenderOption;
+    }
 
 
 

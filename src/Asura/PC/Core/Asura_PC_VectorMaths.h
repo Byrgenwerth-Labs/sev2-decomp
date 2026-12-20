@@ -105,19 +105,19 @@ static inline __m128 _mm_asura_loadu3_ps(const float *const afV)
     return _mm_shuffle_ps(_mm_movelh_ps(afX, afY), afZ, _MM_SHUFFLE(3, 0, 2, 0));
 }
 
+// match: 0x01364210
+static inline __m128 _mm_asura_loadnsu3_ps(const float afV0, const float afV1, const float afV2)
+{
+    __m128 afX = _mm_load_ss(&afV0);
+    __m128 afY = _mm_load_ss(&afV1);
+    __m128 afZ = _mm_load_ss(&afV2);
+
+    return _mm_shuffle_ps(_mm_movelh_ps(afX, afY), afZ, _MM_SHUFFLE(3, 0, 2, 0));
+}
 
 
 
-
-
-
-
-
-
-
-
-
-
+// match: 0x0135C620
 static inline void _mm_asura_storeu3_ps(float *const afV, const __m128 afQ)
 {
 
@@ -128,6 +128,58 @@ static inline void _mm_asura_storeu3_ps(float *const afV, const __m128 afQ)
     _mm_store_ss(afV + 1, xY);
     _mm_store_ss(afV + 2, xZ);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0135C4B0
+static inline __m128 _mm_asura_load3_ps(const float *const afV)
+{
+
+
+
+
+
+
+
+
+
+    return _mm_asura_loadu3_ps(afV);
+
+}
+
+
+// match: 0x0135C5A0
+static inline void _mm_asura_store3_ps(float *const afV, __m128 afQ)
+{
+
+
+
+
+
+
+    _mm_asura_storeu3_ps(afV, afQ);
+
+}
+
+
+
+
+
+
+
+
 
 
 class Asura_AVector3 {
@@ -144,58 +196,6 @@ class Asura_AVector3 {
     };
 public:
     Asura_AVector3(const Asura_AVector4 &);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -281,19 +281,49 @@ public:
 
 
     float GetElement(const unsigned int) const;
-    void SetElement(const unsigned int, const float);
-    void LoadAligned(const float *);
-    void StoreAligned(float *) const;
-    void LoadUnaligned(const float *);
-    void StoreUnaligned(float *) const;
-    void StoreAlignedHalf(Asura_HalfFloat *) const;
+
+
+    // match: 0x0135CBA0
+    void SetElement(const unsigned int fI, const float fN)
+    {
+        m_afV[fI] = fN;
+    }
+    // match: 0x0135C410
+    void LoadAligned(const float afT[3])
+    {
+        m_afQ = _mm_asura_load3_ps(afT);
+    }
+    // match: 0x0135C530
+    void StoreAligned(float afT[3]) const
+    {
+        _mm_asura_store3_ps(afT, m_afQ);
+    }
+    // match: 0x0135C700
+    void LoadUnaligned(const float afT[3])
+    {
+        m_afQ = _mm_asura_loadu3_ps(afT);
+    }
+    // match: 0x0135CBF0
+    void StoreUnaligned(float afT[3]) const
+    {
+        _mm_asura_storeu3_ps(afT, m_afQ);
+    }
+    // match: 0x0135CC60
+    void StoreAlignedHalf(Asura_HalfFloat afT[3]) const
+    {
+        afT[0] = m_fX;
+        afT[1] = m_fY;
+        afT[2] = m_fZ;
+    }
+
+
     __m128 GetM128() const;
 
 
     Asura_AVector3 operator-() const;
     void operator+=(const Asura_AVector3 &);
     void operator-=(const Asura_AVector3 &);
-    void operator*=(const Asura_AVector3 &);
+
     void operator*=(const float);
     void operator/=(const float);
 
@@ -307,11 +337,7 @@ public:
 
     bool operator==(const Asura_AVector3 &) const;
     bool operator!=(const Asura_AVector3 &) const;
-    bool ApproximatelyEquals(const Asura_AVector3 &, const float) const;
-    bool operator>(const Asura_AVector3 &) const;
-    bool operator<(const Asura_AVector3 &) const;
-    bool operator>=(const Asura_AVector3 &) const;
-    bool operator<=(const Asura_AVector3 &) const;
+    bool ApproximatelyEquals(const Asura_AVector3 &, const float = 0.000001f) const;
 
 
 
@@ -324,37 +350,11 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    // match: 0x0135CDB0
+    void operator*=(const Asura_AVector3 &xV)
+    {
+        m_afQ = _mm_mul_ps(m_afQ, xV.m_afQ);
+    }
 
 
 
@@ -482,26 +482,26 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    // match: 0x0135EDA0
+    bool operator>(const Asura_AVector3 &xV) const
+    {
+        return (_mm_movemask_ps(_mm_cmpgt_ps(m_afQ, xV.m_afQ)) & 7) == 7;
+    }
+    // match: 0x0135EE40
+    bool operator<(const Asura_AVector3 &xV) const
+    {
+        return (_mm_movemask_ps(_mm_cmplt_ps(m_afQ, xV.m_afQ)) & 7) == 7;
+    }
+    // match: 0x0135EEE0
+    bool operator>=(const Asura_AVector3 &xV) const
+    {
+        return (_mm_movemask_ps(_mm_cmpge_ps(m_afQ, xV.m_afQ)) & 7) == 7;
+    }
+    // match: 0x0135EF80
+    bool operator<=(const Asura_AVector3 &xV) const
+    {
+        return (_mm_movemask_ps(_mm_cmple_ps(m_afQ, xV.m_afQ)) & 7) == 7;
+    }
 
 
 
@@ -544,250 +544,227 @@ public:
     float NormaliseReturningMagnitude();
     void ApproximateNormalise();
     float ApproximateNormaliseReturningMagnitude();
-    void Floor();
-    void Ceiling();
-    void Lerp(const Asura_AVector3 &, const Asura_AVector3 &, const float);
+
+
+
     void Lerp(const Asura_AVector3 &, const float);
     void Max(const Asura_AVector3 &, const Asura_AVector3 &);
     void Min(const Asura_AVector3 &, const Asura_AVector3 &);
-    void SelectGE(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &);
-    void SelectGT(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &);
-    void SelectLE(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &);
-    void SelectLT(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &);
-    void SelectEQ(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &);
-    void SelectNE(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0135F020
+    void Floor()
+    {
+        m_fX = floorf(m_fX);
+        m_fY = floorf(m_fY);
+        m_fZ = floorf(m_fZ);
+    }
+    // match: 0x0135F0C0
+    void Ceiling()
+    {
+        m_fX = ceilf(m_fX);
+        m_fY = ceilf(m_fY);
+        m_fZ = ceilf(m_fZ);
+    }
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00D56D20
+    void Lerp(const Asura_AVector3 &xFrom, const Asura_AVector3 &xTo, const float fWeight)
+    {
+        const float fFromWeight = 1.0f - fWeight;
+
+
+        m_fX = xFrom.m_fX * fFromWeight + xTo.m_fX * fWeight;
+        m_fY = xFrom.m_fY * fFromWeight + xTo.m_fY * fWeight;
+        m_fZ = xFrom.m_fZ * fFromWeight + xTo.m_fZ * fWeight;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0135F160
+    void SelectGE(const Asura_AVector3 &xLHS, const Asura_AVector3 &xRHS,
+                  const Asura_AVector3 &xTrue, const Asura_AVector3 &xFalse)
+    {
+        __m128 aiMask = _mm_cmpge_ps(xLHS.m_afQ, xRHS.m_afQ);
+
+
+        m_afQ = _mm_or_ps(
+            _mm_and_ps(aiMask, xTrue.m_afQ),
+            _mm_andnot_ps(aiMask, xFalse.m_afQ));
+    }
+
+
+
+
+    // match: 0x0135F260
+    void SelectGT(const Asura_AVector3 &xLHS, const Asura_AVector3 &xRHS,
+                  const Asura_AVector3 &xTrue, const Asura_AVector3 &xFalse)
+    {
+        __m128 aiMask = _mm_cmpgt_ps(xLHS.m_afQ, xRHS.m_afQ);
+
+
+        m_afQ = _mm_or_ps(
+            _mm_and_ps(aiMask, xTrue.m_afQ),
+            _mm_andnot_ps(aiMask, xFalse.m_afQ));
+    }
+
+
+
+
+    // match: 0x0135F360
+    void SelectLE(const Asura_AVector3 &xLHS, const Asura_AVector3 &xRHS,
+                  const Asura_AVector3 &xTrue, const Asura_AVector3 &xFalse)
+    {
+        __m128 aiMask = _mm_cmple_ps(xLHS.m_afQ, xRHS.m_afQ);
+
+
+        m_afQ = _mm_or_ps(
+            _mm_and_ps(aiMask, xTrue.m_afQ),
+            _mm_andnot_ps(aiMask, xFalse.m_afQ));
+    }
+
+
+
+
+    // match: 0x0135F460
+    void SelectLT(const Asura_AVector3 &xLHS, const Asura_AVector3 &xRHS,
+                  const Asura_AVector3 &xTrue, const Asura_AVector3 &xFalse)
+    {
+        __m128 aiMask = _mm_cmplt_ps(xLHS.m_afQ, xRHS.m_afQ);
+
+
+        m_afQ = _mm_or_ps(
+            _mm_and_ps(aiMask, xTrue.m_afQ),
+            _mm_andnot_ps(aiMask, xFalse.m_afQ));
+    }
+
+
+
+
+    // match: 0x0135F560
+    void SelectEQ(const Asura_AVector3 &xLHS, const Asura_AVector3 &xRHS,
+                  const Asura_AVector3 &xTrue, const Asura_AVector3 &xFalse)
+    {
+        __m128 aiMask = _mm_cmpeq_ps(xLHS.m_afQ, xRHS.m_afQ);
+
+
+        m_afQ = _mm_or_ps(
+            _mm_and_ps(aiMask, xTrue.m_afQ),
+            _mm_andnot_ps(aiMask, xFalse.m_afQ));
+    }
+
+
+
+
+    // match: 0x0135F660
+    void SelectNE(const Asura_AVector3 &xLHS, const Asura_AVector3 &xRHS,
+                  const Asura_AVector3 &xTrue, const Asura_AVector3 &xFalse)
+    {
+        __m128 aiMask = _mm_cmpneq_ps(xLHS.m_afQ, xRHS.m_afQ);
+
+
+        m_afQ = _mm_or_ps(
+            _mm_and_ps(aiMask, xTrue.m_afQ),
+            _mm_andnot_ps(aiMask, xFalse.m_afQ));
+    }
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x00D56D20
-// Asura_AVector3::Lerp
-inline void Asura_AVector3::Lerp(const Asura_AVector3 &xFrom, const Asura_AVector3 &xTo, const float fWeight)
-{
-    const float fFromWeight = 1.0f - fWeight;
-
-    m_fX = xFrom.m_fX * fFromWeight + xTo.m_fX * fWeight;
-    m_fY = xFrom.m_fY * fFromWeight + xTo.m_fY * fWeight;
-    m_fZ = xFrom.m_fZ * fFromWeight + xTo.m_fZ * fWeight;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -826,6 +803,29 @@ class Asura_AMatrix3x3 {
     Asura_AVector3 m_xC1;
     Asura_AVector3 m_xC2;
 public:
+
+    // match: 0x00D5ED10
+    Asura_AMatrix3x3()
+    {
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     Asura_AMatrix3x3(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &);
     // match: 0x00CC63E0
     Asura_AMatrix3x3(const float e11, const float e12, const float e13,
@@ -850,7 +850,7 @@ public:
         m_xC2 = Asura_AVector3(e13, e23, e33);
     }
     Asura_AMatrix3x3(const Asura_Matrix_3x3 &);
-    Asura_AMatrix3x3();
+
     void Zero();
     void Identity();
 
@@ -913,6 +913,16 @@ public:
 
 
 
+// match: 0x012448A0
+inline bool Asura_AMatrix3x3::operator==(const Asura_AMatrix3x3 &xM) const
+{
+    return m_xC0 == xM.m_xC0 && m_xC1 == xM.m_xC1 && m_xC2 == xM.m_xC2;
+}
+// match: 0x01363760
+inline bool Asura_AMatrix3x3::operator!=(const Asura_AMatrix3x3 &xM) const
+{
+    return m_xC0 != xM.m_xC0 || m_xC1 != xM.m_xC1 || m_xC2 != xM.m_xC2;
+}
 
 
 
@@ -1011,37 +1021,27 @@ inline Asura_AVector3 Asura_AVector3::operator*(const Asura_AMatrix3x3 &xM) cons
 
 
 
+// match: 0x00E5D110
+inline Asura_AVector3 Asura_AVector3::operator*(const Asura_Matrix_3x3 &xM) const
+{
+    __m128 afC0 = _mm_asura_loadnsu3_ps(xM.e11, xM.e21, xM.e31);
+    __m128 afC1 = _mm_asura_loadnsu3_ps(xM.e12, xM.e22, xM.e32);
+    __m128 afC2 = _mm_asura_loadnsu3_ps(xM.e13, xM.e23, xM.e33);
+
+    Asura_AVector3 xO;
 
 
 
 
 
+    xO.m_afQ = _mm_add_ps(
+        _mm_mul_ps(_mm_shuffle_ps(m_afQ, m_afQ, _MM_SHUFFLE(0, 0, 0, 0)), afC0),
+        _mm_add_ps(
+            _mm_mul_ps(_mm_shuffle_ps(m_afQ, m_afQ, _MM_SHUFFLE(1, 1, 1, 1)), afC1),
+            _mm_mul_ps(_mm_shuffle_ps(m_afQ, m_afQ, _MM_SHUFFLE(2, 2, 2, 2)), afC2)));
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return xO;
+}
 
 
 
@@ -1238,40 +1238,40 @@ public:
         return Asura_SoA_Vector_3(xOutX, xOutY, xOutZ);
     }
 };
+// match: 0x00D60860
+inline void Asura_Quat::ToMatrix(Asura_AMatrix3x3 &m) const
+{
 
 
+    float s = 2.0f;
 
+    float xs = x * s;
+    float ys = y * s;
+    float zs = z * s;
 
+    float wx = w * xs;
+    float wy = w * ys;
+    float wz = w * zs;
 
+    float xx = x * xs;
+    float xy = x * ys;
+    float xz = x * zs;
 
+    float yy = y * ys;
+    float yz = y * zs;
+    float zz = z * zs;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    m.SetColumn0(Asura_AVector3(1.0f - (yy + zz), xy + wz, xz - wy));
+    m.SetColumn1(Asura_AVector3(xy - wz, 1.0f - (xx + zz), yz + wx));
+    m.SetColumn2(Asura_AVector3(xz + wy, yz - wx, 1.0f - (xx + yy)));
+}
+// match: 0x00D60B20
+inline void Asura_Quat::FromMatrix(const Asura_AMatrix3x3 &xM4)
+{
+    Asura_Matrix_3x3 xM3;
+    xM4.ToMat3(xM3);
+    FromMatrix(xM3);
+}
 
 
 
@@ -1980,11 +1980,11 @@ private:
 
 
 
-
-
-
-
-
+// match: 0x00C12360
+inline void Asura_AVector4::SetElement(const unsigned int uIndex, const float fValue)
+{
+    m_afElements[uIndex] = fValue;
+}
 // match: 0x00B816F0
 inline void Asura_AVector4::SetElements(const float fX, const float fY, const float fZ, const float fW)
 {
@@ -2229,19 +2229,71 @@ private:
 
 
 
+// match: 0x00C11DA0
+inline float Asura_AMatrix4x4::Cofactor(const unsigned int uRow, const unsigned int uCol) const
+{
+    static const unsigned int aauIndices[4][3] = { {1, 2, 3}, {0, 2, 3}, {0, 1, 3}, {0, 1, 2} };
+    const unsigned int *puRowsToUse = aauIndices[uRow];
+    const unsigned int *puColsToUse = aauIndices[uCol];
 
 
+    const float fA = GetElement(puRowsToUse[0], puColsToUse[0]);
+    const float fB = GetElement(puRowsToUse[0], puColsToUse[1]);
+    const float fC = GetElement(puRowsToUse[0], puColsToUse[2]);
 
+    const float fD = GetElement(puRowsToUse[1], puColsToUse[0]);
+    const float fE = GetElement(puRowsToUse[1], puColsToUse[1]);
+    const float fF = GetElement(puRowsToUse[1], puColsToUse[2]);
 
+    const float fG = GetElement(puRowsToUse[2], puColsToUse[0]);
+    const float fH = GetElement(puRowsToUse[2], puColsToUse[1]);
+    const float fI = GetElement(puRowsToUse[2], puColsToUse[2]);
 
+    return (fA * fE * fI + fD * fH * fC + fG * fB * fF) -
+           (fA * fH * fF + fD * fB * fI + fG * fE * fC);
+}
+// match: 0x00C11F80
+inline float Asura_AMatrix4x4::Determinant() const
+{
+    const float fElement00 = GetElement(0, 0);
+    const float fElement01 = GetElement(0, 1);
+    const float fElement02 = GetElement(0, 2);
+    const float fElement03 = GetElement(0, 3);
 
+    const float fCofactor00 = Cofactor(0, 0);
+    const float fCofactor01 = Cofactor(0, 1);
+    const float fCofactor02 = Cofactor(0, 2);
+    const float fCofactor03 = Cofactor(0, 3);
 
+    return fElement00 * fCofactor00 - fElement01 * fCofactor01 + fElement02 * fCofactor02 - fElement03 * fCofactor03;
+}
+// match: 0x00C11B90
+inline void Asura_AMatrix4x4::Invert(Asura_AMatrix4x4 &xOther) const
+{
+    const float fDeterminant = Determinant();
+    const float fOneOverDeterminant = 1.0f / fDeterminant;
+    Asura_AMatrix4x4 xResult; // NOTE: the original constructs xResult but writes directly to xOther.
 
 
+    ASURA_ASSERT(fDeterminant != 0.f, "Trying to calculate the inverse of a non-invertable matrix");
+    for (int iRow = 0; iRow < 4; ++iRow) {
 
+        for (int iCol = 0; iCol < 4; ++iCol) {
 
+            const float fSign = ((iRow + iCol) & 1) == 0 ? 1.0f : -1.0f;
+            const float fCofactor = Cofactor(iRow, iCol);
 
+            xOther.SetElement(iCol, iRow, fSign * fCofactor * fOneOverDeterminant);
+        }
+    }
+}
+// match: 0x00C11AF0
+inline void Asura_AMatrix4x4::Invert()
+{
+    Asura_AMatrix4x4 xTemp(*this);
 
+    xTemp.Invert(*this);
+}
 
 
 
@@ -2255,7 +2307,13 @@ private:
 
 
 
+// match: 0x00C12080
+inline void Asura_AMatrix4x4::InvertOrthogonal()
+{
+    Asura_AMatrix4x4 xTemp(*this);
 
+    xTemp.InvertOrthogonal(*this);
+}
 
 
 
@@ -2341,77 +2399,20 @@ private:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00C12120
+inline float Asura_AMatrix4x4::GetElement(const unsigned int uRow, const unsigned int uCol) const
+{
+    ASURA_ASSERT(uRow <= 3, "Invalid matrix row index passed to Asura_AMatrix4x4::GetElement");
+    ASURA_ASSERT(uCol <= 3, "Invalid matrix column index passed to Asura_AMatrix4x4::GetElement");
+    return m_axColumns[uCol].GetElement(uRow);
+}
+// match: 0x00C12240
+inline void Asura_AMatrix4x4::SetElement(const unsigned int uRow, const unsigned int uCol, const float fValue)
+{
+    ASURA_ASSERT(uRow <= 3, "Invalid matrix row index passed to Asura_AMatrix4x4::SetElement");
+    ASURA_ASSERT(uCol <= 3, "Invalid matrix column index passed to Asura_AMatrix4x4::SetElement");
+    m_axColumns[uCol].SetElement(uRow, fValue);
+}
 
 
 
@@ -2592,7 +2593,6 @@ private:
 
 
 // match: 0x00C123B0
-// stop: SHARED REFERENT module-local const Pi copy (tool gap)
 inline void Asura_AMatrix4x4::SetPerspectiveForLH(const float fFovYRadians, const float fAspectRatio, const float fZNear, const float fZFar)
 {
     ASURA_ASSERT(fAspectRatio != 0.0f, "Aspect ratio is 0.");

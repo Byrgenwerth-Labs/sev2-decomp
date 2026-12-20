@@ -535,9 +535,158 @@ static int test_place(const char *out, const char *exe, const Tsv *t) {
     free(l_ann), free(l_brace), free(l60), free(want_ann), free(text);
 
     free(hdr), free(snip);
+
+    /* 4. place --missing: places Counter::Add and Counter::Get into a fresh header, skips already-present ones,
+     * refuses occupied lines, and honours --object filter */
+    StrBuf init2 = {0};
+    sb_puts(&init2, "#pragma once\n");
+    for (u32 i = 2; i < 60; i++) sb_putc(&init2, '\n');
+    sb_puts(&init2, "// sentinel-line-60\n");
+    char *mh = path_join(out, "pdbx_fixture.h");
+    REQUIRE(fs_write_atomic(mh, init2.data, init2.len));
+    sb_free(&init2);
+
+    char *am1[] = {"--missing", mh, "--object", "pdbx_fixture.obj", "--write"};
+    CHECK_U64((u64)cmd_place(&ts, 5, am1), 0);
+    /* Running --missing a second time skips all 5 already-present functions */
+    CHECK_U64((u64)cmd_place(&ts, 5, am1), 0);
+    REQUIRE(fs_read(mh, &data, &sz));
+    text = xstrndup((const char *)data, sz);
+    free(data);
+    l_ann = nth_line(text, line_add - 2);
+    l_brace = nth_line(text, line_add);
+    want_ann = xprintf("// match: %s", va_add);
+    CHECK_STR(l_ann, want_ann);
+    CHECK_STR(l_brace, "{");
+    free(l_ann), free(l_brace), free(want_ann);
+
+    /* 5. linecheck: exact lines -> exit 0; shifted by +2 -> exit 1 */
+    char *lc_ok_hdr = path_join(out, "lc_ok.h");
+    StrBuf lc_buf = {0};
+    for (u32 i = 1; i < line_add - 2; i++) sb_putc(&lc_buf, '\n');
+    sb_printf(&lc_buf, "// match: %s\n", va_add);
+    sb_puts(&lc_buf, "inline int Counter::Add(int x)\n{\n");
+    for (u32 i = line_add + 1; i < end_add; i++) sb_puts(&lc_buf, "    return x;\n");
+    sb_puts(&lc_buf, "}\n");
+    REQUIRE(fs_write_atomic(lc_ok_hdr, lc_buf.data, lc_buf.len));
+    char *lc_a1[] = {lc_ok_hdr};
+    CHECK_U64((u64)cmd_linecheck(&ts, 1, lc_a1), 0);
+    /* Prepend 2 blank lines to shift opening brace by +2 */
+    char *lc_bad_hdr = path_join(out, "lc_bad.h");
+    StrBuf lc_bad = {0};
+    sb_puts(&lc_bad, "\n\n");
+    sb_append(&lc_bad, lc_buf.data, lc_buf.len);
+    REQUIRE(fs_write_atomic(lc_bad_hdr, lc_bad.data, lc_bad.len));
+    char *lc_a2[] = {lc_bad_hdr};
+    CHECK_U64((u64)cmd_linecheck(&ts, 1, lc_a2), 1);
+    sb_free(&lc_buf), sb_free(&lc_bad);
+    free(lc_ok_hdr), free(lc_bad_hdr), free(mh), free(text);
+
     for (int i = 0; i < T_COUNT; i++)
         if (ts.loaded[i]) tsv_free(&ts.t[i]);
     free(ts.dir);
+    return 0;
+}
+
+/* ---- module-aware types (type --module & lift) on synthetic multi-definition PDB tables ------------------------- */
+
+static bool write_tsv(const char *dir, const char *name, const char *content) {
+    char *p = path_join(dir, name);
+    bool ok = fs_write_atomic(p, content, strlen(content));
+    free(p);
+    return ok;
+}
+
+static int test_module_aware_types(const char *base_dir) {
+    char *dir = path_join(base_dir, "mod_types");
+    REQUIRE(fs_mkdirs(dir));
+    REQUIRE(write_tsv(dir, "modules.tsv",
+                      "# mod\tobject\tobj_path\tsource\tcwd\tcmd\n"
+                      "0\tmod0.obj\tC:\\\\out\\\\mod0.obj\tC:\\\\src\\\\mod0.cpp\tC:\\\\\t-Od\n"
+                      "1\tmod1.obj\tC:\\\\out\\\\mod1.obj\tC:\\\\src\\\\mod1.cpp\tC:\\\\\t-Od\n"));
+    /* Widget has two complete layouts:
+     *   0x1002 (8 bytes: m_a@0, m_b@4) seen by mod0.obj via local + unique method 0x1006
+     *   0x1003 (12 bytes: m_a@0, m_pad@4, m_b@8) seen by mod1.obj via local + unique method 0x1007
+     * Inner has two complete layouts (0x100A=4 bytes, 0x100B=8 bytes), disambiguated in mod1 via enclosing
+     * Holder (0x100C, 12 bytes: m_inner@0 (fwdref 0x1009), m_tail@8). */
+    REQUIRE(write_tsv(dir, "types.tsv",
+                      "# ti_hex\tkind\tname\tsize\tfwdref\tunique\tfields_hex\tdetail\tcomplete_hex\tproperty_hex\tndefs\n"
+                      "0x1000\tclass\tWidget\t8\t1\tVWidget@@\t\tcount=0\t0x1002\t0x0280\t2\n"
+                      "0x1001\tpointer\tWidget *\t4\t0\t\t\tpointee=0x1000 mode=ptr size=4\t\t\t\n"
+                      "0x1002\tclass\tWidget\t8\t0\tVWidget@@\t0x1004\tcount=3\t\t0x0200\t2\n"
+                      "0x1003\tclass\tWidget\t12\t0\tVWidget@@\t0x1005\tcount=4\t\t0x0200\t2\n"
+                      "0x1004\tfieldlist\t\t0\t0\t\t\t\t\t\t\n"
+                      "0x1005\tfieldlist\t\t0\t0\t\t\t\t\t\t\n"
+                      "0x1006\tmfunction\tint __thiscall()\t0\t0\t\t\tret=0x0074 class=0x1000 this=0x1001 call=__thiscall args=0x1008 nparams=0\t\t\t\n"
+                      "0x1007\tmfunction\tvoid __thiscall()\t0\t0\t\t\tret=0x0003 class=0x1000 this=0x1001 call=__thiscall args=0x1008 nparams=0\t\t\t\n"
+                      "0x1008\targlist\t\t0\t0\t\t\t\t\t\t\n"
+                      "0x1009\tstructure\tInner\t4\t1\tUInner@@\t\tcount=0\t0x100A\t0x0280\t2\n"
+                      "0x100A\tstructure\tInner\t4\t0\tUInner@@\t0x100D\tcount=1\t\t0x0200\t2\n"
+                      "0x100B\tstructure\tInner\t8\t0\tUInner@@\t0x100E\tcount=2\t\t0x0200\t2\n"
+                      "0x100C\tstructure\tHolder\t12\t0\tUHolder@@\t0x100F\tcount=2\t\t0x0200\t1\n"
+                      "0x100D\tfieldlist\t\t0\t0\t\t\t\t\t\t\n"
+                      "0x100E\tfieldlist\t\t0\t0\t\t\t\t\t\t\n"
+                      "0x100F\tfieldlist\t\t0\t0\t\t\t\t\t\t\n"));
+    REQUIRE(write_tsv(dir, "members.tsv",
+                      "# owner_ti_hex\towner\tkind\toffset\ttype_hex\ttype_name\tname\tattr\tvtoff\tdecl\tbitpos\tbitlen\n"
+                      "0x1002\tWidget\tmember\t0\t0x0074\tint\tm_a\tpublic\t\tint m_a\t\t\n"
+                      "0x1002\tWidget\tmember\t4\t0x0074\tint\tm_b\tpublic\t\tint m_b\t\t\n"
+                      "0x1002\tWidget\tonemethod\t\t0x1006\tint __thiscall()\tOldGet\tpublic\t\tint OldGet()\t\t\n"
+                      "0x1003\tWidget\tmember\t0\t0x0074\tint\tm_a\tpublic\t\tint m_a\t\t\n"
+                      "0x1003\tWidget\tmember\t4\t0x0074\tint\tm_pad\tpublic\t\tint m_pad\t\t\n"
+                      "0x1003\tWidget\tmember\t8\t0x0074\tint\tm_b\tpublic\t\tint m_b\t\t\n"
+                      "0x1003\tWidget\tonemethod\t\t0x1007\tvoid __thiscall()\tNewTouch\tpublic\t\tvoid NewTouch()\t\t\n"
+                      "0x100A\tInner\tmember\t0\t0x0074\tint\tx\tpublic\t\tint x\t\t\n"
+                      "0x100B\tInner\tmember\t0\t0x0074\tint\tx\tpublic\t\tint x\t\t\n"
+                      "0x100B\tInner\tmember\t4\t0x0074\tint\ty\tpublic\t\tint y\t\t\n"
+                      "0x100C\tHolder\tmember\t0\t0x1009\tInner\tm_inner\tpublic\t\tInner m_inner\t\t\n"
+                      "0x100C\tHolder\tmember\t8\t0x0074\tint\tm_tail\tpublic\t\tint m_tail\t\t\n"));
+    REQUIRE(write_tsv(dir, "functions.tsv",
+                      "# va\trva\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\tend_line\ttype_hex\tsig\tdbg_start\tdbg_end\tframe_size\tframe_flags_hex\tcallconv\tret_type\tnparams\tclass\tmethod\n"
+                      "0x00401000\t0x00001000\t16\t16\tgproc\tWidget::OldGet\t?OldGet@Widget@@QAEHXZ\t0\tmod0.obj\tc:\\\\src\\\\mod0.cpp\t10\t12\t0x1006\tint __thiscall Widget::OldGet()\t0\t16\t0\t0x0\t__thiscall\tint\t0\tWidget\tmember\n"
+                      "0x00401020\t0x00001020\t16\t16\tgproc\tWidget::NewTouch\t?NewTouch@Widget@@QAEXXZ\t1\tmod1.obj\tc:\\\\src\\\\mod1.cpp\t20\t22\t0x1007\tvoid __thiscall Widget::NewTouch()\t0\t16\t0\t0x0\t__thiscall\tvoid\t0\tWidget\tmember\n"));
+    REQUIRE(write_tsv(dir, "locals.tsv",
+                      "# func_va\tkind\toffset\tregister\ttype_hex\ttype_name\tname\tdepth\tlength\tdecl\tva\tvalue\tparam\n"
+                      "0x00401000\tbprel\t-8\t\t0x1002\tWidget\tw0\t0\t\tWidget w0\t\t\t0\n"
+                      "0x00401020\tbprel\t-16\t\t0x1003\tWidget\tw1\t0\t\tWidget w1\t\t\t0\n"
+                      "0x00401020\tbprel\t-32\t\t0x100C\tHolder\th\t0\t\tHolder h\t\t\t0\n"));
+    REQUIRE(write_tsv(dir, "globals.tsv", "# va\trva\tkind\tname\ttype_hex\ttype_name\tmod\tfunc_va\tsize\tcontrib_mod\tdecl\n"));
+
+    Tables ts;
+    memset(&ts, 0, sizeof ts);
+    ts.dir = dir;
+    U32Vec cands = {0};
+    vec_push(&cands, 2); /* 0x1002 */
+    vec_push(&cands, 3); /* 0x1003 */
+    u32 chosen = 0;
+    char *ev = NULL;
+    REQUIRE(type_resolve_for_module(&ts, &cands, 0, &chosen, &ev));
+    CHECK_U64(chosen, 2); /* mod0 saw 0x1002 */
+    free(ev);
+    REQUIRE(type_resolve_for_module(&ts, &cands, 1, &chosen, &ev));
+    CHECK_U64(chosen, 3); /* mod1 saw 0x1003 */
+    free(ev);
+
+    /* Transitive enclosing-member byte-span resolution for Inner in mod1 */
+    cands.len = 0;
+    vec_push(&cands, 10); /* 0x100A (4 bytes) */
+    vec_push(&cands, 11); /* 0x100B (8 bytes) */
+    REQUIRE(type_resolve_for_module(&ts, &cands, 1, &chosen, &ev));
+    CHECK_U64(chosen, 11); /* Holder has m_inner@0, m_tail@8 -> span 8 -> Inner 0x100B */
+    free(ev);
+    vec_free(&cands);
+
+    /* cmd_type --module */
+    char *t_a0[] = {"Widget", "--module", "mod0.obj"};
+    char *t_a1[] = {"Widget", "--module", "mod1.obj"};
+    char *t_bad[] = {"Widget", "--module", "no_such.obj"};
+    CHECK_U64((u64)cmd_type(&ts, 3, t_a0), 0);
+    CHECK_U64((u64)cmd_type(&ts, 3, t_a1), 0);
+    CHECK_U64((u64)cmd_type(&ts, 3, t_bad), 1);
+
+    for (int i = 0; i < T_COUNT; i++)
+        if (ts.loaded[i]) tsv_free(&ts.t[i]);
+    free(dir);
     return 0;
 }
 
@@ -642,12 +791,24 @@ static int test_fixture(const char *dir, const char *out) {
     Tables ts;
     memset(&ts, 0, sizeof ts);
     ts.dir = (char *)out;
+    ts.exe = exe;
     char *to_fast[] = {"FastHelper"}, *from_entry[] = {"--from", "fixture_entry"}, *nobody[] = {"Shape::Area"},
          *unknown[] = {"NoSuchFunction"};
     CHECK_U64((u64)cmd_xref(&ts, 1, to_fast), 0);
     CHECK_U64((u64)cmd_xref(&ts, 2, from_entry), 0);
     CHECK_U64((u64)cmd_xref(&ts, 1, nobody), 0);
     CHECK_U64((u64)cmd_xref(&ts, 1, unknown), 1);
+    /* batched func, module --cards, and data */
+    char *batch_fn[] = {"Base::Get", "Shape::Get"};
+    CHECK_U64((u64)cmd_func(&ts, 2, batch_fn), 0);
+    char *mod_cards[] = {"pdbx_fixture.obj", "--cards"};
+    CHECK_U64((u64)cmd_module(&ts, 2, mod_cards), 0);
+    char *data_typed[] = {"Shape::s_iCount"};
+    CHECK_U64((u64)cmd_data(&ts, 1, data_typed), 0);
+    char *data_raw[] = {"Shape::s_iCount", "--as", "int", "--count", "1"};
+    CHECK_U64((u64)cmd_data(&ts, 5, data_raw), 0);
+    char *data_missing[] = {"NoSuchGlobalSymbol"};
+    CHECK_U64((u64)cmd_data(&ts, 1, data_missing), 1);
     for (int i = 0; i < T_COUNT; i++)
         if (ts.loaded[i]) tsv_free(&ts.t[i]);
 
@@ -674,6 +835,7 @@ static int test_fixture(const char *dir, const char *out) {
     int rc = test_header(out, &t[0]);
     if (!rc) rc = test_lift(out, exe, &t[0]);
     if (!rc) rc = test_place(out, exe, &t[0]);
+    if (!rc) rc = test_module_aware_types(out);
     for (int i = 0; i < T_COUNT; i++) tsv_free(&t[i]);
     free(pdb), free(exe);
     return rc;

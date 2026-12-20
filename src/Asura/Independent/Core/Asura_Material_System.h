@@ -320,3 +320,49 @@ private:
     static int *s_piConversionArray;
     static int s_iConversionArraySize;
 };
+
+// match: 0x00CB65A0
+inline unsigned int Asura_Material_System::GetMaterialFlags(int iMaterialID)
+{
+    Asura_Material *pxMaterial = GetMaterial(iMaterialID);
+    if (pxMaterial == NULL) return 0;
+    if (pxMaterial->m_uAnimHash == 0) return pxMaterial->m_uMaterialFlags;
+    return GetAnimatedMaterialFlags(pxMaterial);
+}
+
+// match: 0x00CB6BC0
+inline unsigned int Asura_Material_System::GetMaterialFlagsIgnoringAnim(int iMaterialID)
+{
+    Asura_Material *pxMaterial = GetMaterial(iMaterialID);
+    return (pxMaterial != NULL) ? pxMaterial->m_uMaterialFlags : 0;
+}
+
+// match: 0x00CB6B60
+inline bool Asura_Material_System::IsMaterialTransparent(int iMaterialID)
+{
+    return (GetMaterialFlagsIgnoringAnim(iMaterialID) & 0x00000002) != 0;
+}
+
+// match: 0x00CB6C40
+inline bool Asura_Material_System::IsMaterialPS2AdditiveAlpha(int iMaterialID)
+{
+    return (GetMaterialFlagsIgnoringAnim(iMaterialID) & 0x00001000) != 0;
+}
+
+// match: 0x00CB6540
+inline bool Asura_Material_System::IsMaterialSpecularSoft(int iMaterialID)
+{
+    return (GetMaterialFlags(iMaterialID) & 0x00008000) != 0;
+}
+
+// match: 0x00CB6630
+inline bool Asura_Material_System::IsMaterialSpecularSharp(int iMaterialID)
+{
+    return (GetMaterialFlags(iMaterialID) & 0x00010000) != 0;
+}
+
+// match: 0x00CB6CA0
+inline bool Asura_Material_System::IsMaterialAlphaDecal(int iMaterialID)
+{
+    return (GetMaterialFlagsIgnoringAnim(iMaterialID) & 0x00020000) != 0;
+}

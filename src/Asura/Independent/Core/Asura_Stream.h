@@ -177,3 +177,17 @@ protected:
 private:
     Asura_Stream &operator=(const Asura_Stream &);
 };
+
+// match: 0x00CB6E50
+inline Asura_Stream &Asura_Stream::operator<<(char *szText)
+{
+    WriteData(Asura_StringUtil::GetLength(szText), szText);
+    return *this;
+}
+
+// match: 0x00CB6ED0
+inline Asura_Stream &Asura_Stream::operator<<(const char *szText)
+{
+    WriteData(Asura_StringUtil::GetLength(szText), szText);
+    return *this;
+}

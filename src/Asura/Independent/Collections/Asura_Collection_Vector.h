@@ -14,6 +14,11 @@ struct Asura_Collection_Param<int> {
 };
 
 template <class T>
+struct Asura_Collection_Param<T *> {
+    typedef T *const Type;
+};
+
+template <class T>
 class Asura_Collection_Vector : public Asura_Collection {
 public:
     typedef Asura_Collection_Vector<T> THIS_CLASS;
@@ -55,6 +60,8 @@ public:
     Iterator GetBegin();
     ConstIterator GetEnd() const;
     Iterator GetEnd();
+    ConstIterator BeginIteration() const;
+    Iterator BeginIteration();
 
 private:
     unsigned int m_uCapacity;
