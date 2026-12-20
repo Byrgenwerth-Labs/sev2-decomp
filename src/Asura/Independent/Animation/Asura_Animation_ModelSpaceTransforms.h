@@ -1,0 +1,26 @@
+#pragma once
+
+class Asura_AMatrix4x4;
+class Asura_Animation;
+class Asura_Hierarchy_Skin;
+
+// pdbx: 0x6CE1, 140 bytes
+class Asura_Animation_ModelSpaceTransforms {
+public:
+    Asura_Animation_ModelSpaceTransforms();
+    Asura_Animation_ModelSpaceTransforms(const Asura_Animation_ModelSpaceTransforms &xOther);
+    ~Asura_Animation_ModelSpaceTransforms();
+    Asura_Animation_ModelSpaceTransforms &operator=(const Asura_Animation_ModelSpaceTransforms &xOther);
+    void Update(const Asura_Animation *pxAnim);
+    const Asura_AMatrix4x4 *GetBoneTransformArray() const;
+    const Asura_AMatrix4x4 &GetBoneTransform(const unsigned int uBone) const;
+    const Asura_AMatrix4x4 &GetBaseTransform() const;
+    const Asura_AMatrix4x4 &GetInverseBaseTransform() const;
+    void CalculateRestPoseSpaceTransforms(const Asura_Hierarchy_Skin &xSkin, Asura_AMatrix4x4 *pxOutputTransforms) const;
+protected:
+    /* 0x0000 */ Asura_AMatrix4x4 m_xBaseTransform;
+    /* 0x0040 */ Asura_AMatrix4x4 m_xInverseBaseTransform;
+    /* 0x0080 */ unsigned int m_uMaxBones;
+    /* 0x0084 */ Asura_AMatrix4x4 *m_pxBoneTransforms;
+    /* 0x0088 */ unsigned int m_uModelSpaceUpdateStamp;
+};

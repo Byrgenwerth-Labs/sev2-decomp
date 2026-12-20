@@ -1,0 +1,52 @@
+#pragma once
+
+class Asura_Chunk_Stream;
+
+// pdbx: 0x9BC8, 16 bytes
+class Sniper2_ControlsSettings {
+public:
+    enum CONTROL_LAYOUT {
+        CONTROL_LAYOUT_A = 0,
+        CONTROL_LAYOUT_B = 1,
+        CONTROL_LAYOUT_C = 2,
+        CONTROL_LAYOUT_MAX = 3,
+    };
+    enum {
+        INVALID_CHUNK_VERSION = 0,
+        CURRENT_CHUNK_VERSION = 3,
+    };
+    Sniper2_ControlsSettings();
+    bool operator!=(const Sniper2_ControlsSettings &xOther) const;
+    void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    void AddConsoleCommands();
+    void SetLocalToDefaults();
+    bool IsLookInverted() const;
+    void ToggleLookInverted();
+    void SetControlLayout(Sniper2_ControlsSettings::CONTROL_LAYOUT eLayout);
+    Sniper2_ControlsSettings::CONTROL_LAYOUT GetControllerLayout() const;
+    void ResetSensitivity();
+    void SetSensitivityX(float);
+    void SetSensitivityY(float);
+    float GetSensitivityX() const;
+    float GetSensitivityY() const;
+    float GetMaxXSensitivity() const;
+    float GetMaxYSensitivity() const;
+    float GetMinXSensitivity() const;
+    float GetMinYSensitivity() const;
+    float GetDefaultXSensitivity() const;
+    float GetDefaultYSensitivity() const;
+    void ApplySettings();
+    float Platform_GetMaxXSensitivity() const;
+    float Platform_GetMaxYSensitivity() const;
+    float Platform_GetMinXSensitivity() const;
+    float Platform_GetMinYSensitivity() const;
+    float Platform_GetDefaultXSensitivity() const;
+    float Platform_GetDefaultYSensitivity() const;
+    void Platform_SetLocalToDefaults();
+private:
+    /* 0x0000 */ Sniper2_ControlsSettings::CONTROL_LAYOUT m_eControlLayout;
+    /* 0x0004 */ bool m_bInvertYAxis;
+    /* 0x0008 */ float m_fXAxisSensitivity;
+    /* 0x000C */ float m_fYAxisSensitivity;
+};

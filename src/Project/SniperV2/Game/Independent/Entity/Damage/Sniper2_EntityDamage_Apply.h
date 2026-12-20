@@ -1,0 +1,98 @@
+#pragma once
+
+#include "Entity/Damage/Sniper2_EntityDamage.h"
+
+class Asura_Vector_3;
+
+// pdbx: 0xB0DC, 72 bytes, vtable 0x019DE254
+class Sniper2_EntityDamage_ApplyDirectional : public Sniper2_EntityDamage {
+public:
+    void GetPointOfImpact(Asura_Vector_3 &xPointOfImpact) const;
+    void GetDirection(Asura_Vector_3 &xDirection) const;
+    void GetNormal(Asura_Vector_3 &xNormal) const;
+    unsigned int GetCollisionTypeHash() const;
+protected:
+    /* 0x0020 */ Asura_Vector_3 m_xPointOfImpact;
+    /* 0x002C */ Asura_Vector_3 m_xDirection;
+    /* 0x0038 */ Asura_Vector_3 m_xNormal;
+    /* 0x0044 */ unsigned int m_uCollisionTypeHash;
+    Sniper2_EntityDamage_ApplyDirectional();
+    Sniper2_EntityDamage_ApplyDirectional(const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const float fInitialDamage, const unsigned int uFromGuid, const float fTimeStamp, const Asura_Vector_3 &xPointOfImpact, const Asura_Vector_3 &xDirection, const Asura_Vector_3 &xNormal, const unsigned int uCollisionTypeHash, const unsigned int uParentGuid, unsigned int uDamageTicket);
+    Sniper2_EntityDamage_ApplyDirectional(const Sniper2_EntityDamage_ApplyDirectional &);
+    Sniper2_EntityDamage_ApplyDirectional &operator=(const Sniper2_EntityDamage_ApplyDirectional &xOther);
+public:
+    typedef Sniper2_EntityDamage PARENT;
+};
+
+// pdbx: 0xB0F2, 116 bytes, vtable 0x019DE250
+class Sniper2_EntityDamage_ApplyToEntity : public Sniper2_EntityDamage_ApplyDirectional {
+public:
+    Sniper2_EntityDamage_ApplyToEntity();
+    Sniper2_EntityDamage_ApplyToEntity(const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const float fInitialDamage, const unsigned int uFromGuid, const float fTimeStamp, const Asura_Vector_3 &xPointOfImpact, const Asura_Vector_3 &xDirection, const Asura_Vector_3 &xNormal, const unsigned int uHitGuid, const float fHealth, const float fAmount, const unsigned int uSurface, const unsigned int uCollisionTypeHash, const float fImpulseStrength, bool bSilentDamage, const int iBoneID, const unsigned int uNewDestroyedSkinElements, const unsigned int uGibbedSkinElements, const unsigned int uParentGuid, const int iAttachmentID, bool bScoped, bool bHeadshot, int iPFXAttachBoneID, unsigned int uDamageTicket);
+    Sniper2_EntityDamage_ApplyToEntity(const Sniper2_EntityDamage_ApplyToEntity &);
+    Sniper2_EntityDamage_ApplyToEntity &operator=(const Sniper2_EntityDamage_ApplyToEntity &xOther);
+    unsigned int GetHitGuid() const;
+    float GetHealth() const;
+    float GetAmount() const;
+    unsigned int GetSurfaceHash() const;
+    float GetImpulseStrength() const;
+    int GetBoneID() const;
+    int GetPFXAttachBoneID() const;
+    unsigned int GetNewDestroyedSkinElementFlags() const;
+    unsigned int GetGibbedSkinElementFlags() const;
+    int GetAttachmentID() const;
+    bool GetIsSilent() const;
+    bool GetScoped() const;
+    bool GetHeadshot() const;
+    void SetToDestroyAndGibBodyPart(unsigned int);
+protected:
+    /* 0x0048 */ unsigned int m_uHitGuid;
+    /* 0x004C */ float m_fHealth;
+    /* 0x0050 */ float m_fAmount;
+    /* 0x0054 */ unsigned int m_uSurfaceHash;
+    /* 0x0058 */ float m_fImpulseStrength;
+    /* 0x005C */ int m_iBoneID;
+    /* 0x0060 */ int m_iPFXAttachBoneID;
+    /* 0x0064 */ unsigned int m_uNewDestroyedSkinElementFlags;
+    /* 0x0068 */ unsigned int m_uGibbedSkinElementFlags;
+    /* 0x006C */ int m_iAttachmentID;
+    /* 0x0070 */ bool m_bSilent;
+    /* 0x0071 */ bool m_bScoped;
+    /* 0x0072 */ bool m_bHeadshot;
+public:
+    typedef Sniper2_EntityDamage_ApplyDirectional PARENT;
+};
+
+// pdbx: 0xB105, 84 bytes, vtable 0x019E7788
+class Sniper2_EntityDamage_ApplyToEnvironment : public Sniper2_EntityDamage_ApplyDirectional {
+public:
+    Sniper2_EntityDamage_ApplyToEnvironment();
+    Sniper2_EntityDamage_ApplyToEnvironment(const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const float fInitialDamage, const unsigned int uFromGuid, const float fTimeStamp, const Asura_Vector_3 &xPointOfImpact, const Asura_Vector_3 &xDirection, const Asura_Vector_3 &xNormal, const unsigned int uMaterialResponseHash, const unsigned short usPolyFlags, const unsigned int uCollisionTypeHash, const unsigned int uParentGuid, const unsigned int uShakeHash);
+    Sniper2_EntityDamage_ApplyToEnvironment(const Sniper2_EntityDamage_ApplyToEnvironment &);
+    Sniper2_EntityDamage_ApplyToEnvironment &operator=(const Sniper2_EntityDamage_ApplyToEnvironment &xOther);
+    unsigned int GetMaterialResponseHash() const;
+    unsigned short GetPolyFlags() const;
+    unsigned int GetShakeHash() const;
+protected:
+    /* 0x0048 */ unsigned int m_uMaterialResponseHash;
+    /* 0x004C */ unsigned short m_usPolyFlags;
+    /* 0x0050 */ unsigned int m_uShakeHash;
+public:
+    typedef Sniper2_EntityDamage_ApplyDirectional PARENT;
+};
+
+// pdbx: 0xB117, 80 bytes, vtable 0x019DE258
+class Sniper2_EntityDamage_ApplyExit_ToEntity : public Sniper2_EntityDamage_ApplyDirectional {
+public:
+    Sniper2_EntityDamage_ApplyExit_ToEntity();
+    Sniper2_EntityDamage_ApplyExit_ToEntity(const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const unsigned int uHitGuid, const unsigned int uSurfaceHash, const unsigned int uFromGuid, const float fTimeStamp, const Asura_Vector_3 &xPointOfImpact, const Asura_Vector_3 &xDirection, const Asura_Vector_3 &xNormal, const unsigned int uCollisionType, const unsigned int uParentGuid, unsigned int uDamageTicket);
+    Sniper2_EntityDamage_ApplyExit_ToEntity(const Sniper2_EntityDamage_ApplyExit_ToEntity &);
+    Sniper2_EntityDamage_ApplyExit_ToEntity &operator=(const Sniper2_EntityDamage_ApplyExit_ToEntity &xOther);
+    unsigned int GetHitGuid() const;
+    unsigned int GetSurfaceHash() const;
+protected:
+    /* 0x0048 */ unsigned int m_uHitGuid;
+    /* 0x004C */ unsigned int m_uSurfaceHash;
+public:
+    typedef Sniper2_EntityDamage_ApplyDirectional PARENT;
+};

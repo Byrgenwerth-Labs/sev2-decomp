@@ -1,0 +1,124 @@
+#pragma once
+
+#include "Core/MetaElements/Asura_MetaTag_Query.h"
+#include "Entity/PhysicalObject/Moves/Asura_MoveData.h"
+
+class Asura_AVector3;
+class Asura_Animation;
+class Asura_AnimationController_Animation;
+class Asura_ClientEntity_PhysicalObject;
+class Asura_Hierarchy_Anim;
+class Asura_Hierarchy_Skin;
+class Asura_Quat;
+class Axon_Gamescene_AnimTemplate;
+class Axon_Gamescene_AnimTemplate_Entry;
+
+// pdbx: 0x7B83, 60 bytes, vtable 0x01953B98
+class Asura_MoveData_Animation : public Asura_MoveData {
+public:
+    Asura_MoveData_Animation(const unsigned int uAnimHash, const unsigned int uFlags, const unsigned int uPriority, const unsigned int uControllerGroupHash);
+private:
+    Asura_MoveData_Animation();
+    Asura_MoveData_Animation(const Asura_MoveData_Animation &);
+public:
+    virtual ~Asura_MoveData_Animation();
+    virtual void Reset();
+    virtual bool Start(const bool bLoopAtEnd, Asura_Animation &xAnimation); // vtable +0x08
+    virtual bool Update(const float fTimeStep); // vtable +0x0C
+    virtual void Finish(); // vtable +0x10
+    virtual void StopLoopedAnims(); // vtable +0x14
+    virtual bool CalculateMovementOffset(const float fParametricTimer, Asura_AVector3 *pxPosition, Asura_Quat *pxOrientation) const; // vtable +0x18
+    bool CalculateMovementOffset(Asura_AVector3 *pxPosition, Asura_Quat *pxOrientation) const;
+    virtual bool CalculateVelocity(const float fParametricTimer, Asura_AVector3 &xVelocity) const; // vtable +0x1C
+    bool CalculateVelocity(Asura_AVector3 &xVelocity) const;
+    virtual bool CalculateAngularVelocity(const float fParametricTimer, Asura_AVector3 &xAxis, float &fAngle) const; // vtable +0x20
+    bool CalculateAngularVelocity(Asura_AVector3 &xAxis, float &fAngle) const;
+    virtual unsigned int GetAnimationControllerHash() const; // vtable +0x24
+    virtual const Asura_AnimationController_Animation *GetAnimationController() const; // vtable +0x2C
+    virtual Asura_AnimationController_Animation *GetAnimationController(); // vtable +0x28
+    virtual float GetAnimationDuration() const; // vtable +0x30
+    virtual const Asura_Hierarchy_Anim *GetHierarchyAnim() const; // vtable +0x34
+    const Asura_Hierarchy_Skin *GetHierarchySkin() const;
+    virtual void SetAnimHash(const unsigned int uHash); // vtable +0x38
+    void SetAnimFlags(const unsigned int uFlagsToSet);
+    void ClearAnimFlags(const unsigned int uFlagsToClear);
+    void SetAnimPriority(const unsigned int uPriority);
+    void SetControllerGroupHash(const unsigned int uHash);
+    void SetLeaveAnimAtEnd(const bool bValue);
+    void SetWaitForCompletion(const bool bValue);
+    void SetDontCalculateVelocity(const bool bValue);
+    void SetDontCalculateAngularVelocity(const bool bValue);
+    void SetTweenData(const float fTweenInDuration, const float fTweenOutDuration, const bool bAnimatedTween);
+    void SetParametricTimes(const float fStartTime, const float fEndTime);
+    void RequestAnimationDuration(const float fAnimDuration);
+    virtual bool HasValidAnimation() const; // vtable +0x3C
+    bool IsLooped() const;
+    bool IsWaitingForCompletion() const;
+    bool GetLeaveAnimAtEnd() const;
+    bool GetUseAnimatedTween() const;
+    unsigned int GetAnimPriority() const;
+    virtual float GetParametricTimer() const; // vtable +0x40
+    float GetTweenInDuration() const;
+    float GetTweenOutDuration() const;
+    unsigned int GetAnimHash() const;
+    unsigned int GetControllerGroupHash() const;
+    float GetRequestAnimationDuration() const;
+    virtual void UpdateTweenData(); // vtable +0x44
+protected:
+    /* 0x000C */ unsigned int m_uAnimHash;
+    /* 0x0010 */ unsigned int m_uAnimFlags;
+    /* 0x0014 */ unsigned int m_uAnimPriority;
+    /* 0x0018 */ unsigned int m_uControllerGroupHash;
+    /* 0x001C */ Asura_Animation *m_pxAnimation;
+    /* 0x0020 */ unsigned int m_uControllerAnimationHash;
+    /* 0x0024 */ float m_fTweenInDuration;
+    /* 0x0028 */ float m_fTweenOutDuration;
+    /* 0x002C */ float m_fParametricStartTime;
+    /* 0x0030 */ float m_fParametricEndTime;
+    /* 0x0034 */ float m_fRequestAnimDuration;
+    union {
+        /* 0x0038 */ unsigned int m_uFlags;
+        /* 0x0038:0 */ unsigned int m_bAnimatedTween : 1;
+        /* 0x0038:1 */ unsigned int m_bWaitForCompletion : 1;
+        /* 0x0038:2 */ unsigned int m_bLeaveAnimAtEnd : 1;
+        /* 0x0038:3 */ unsigned int m_bDontCalculateVelocity : 1;
+        /* 0x0038:4 */ unsigned int m_bDontCalculateAngularVelocity : 1;
+    };
+public:
+    typedef Asura_MoveData PARENT;
+private:
+    Asura_MoveData_Animation &operator=(const Asura_MoveData_Animation &);
+};
+
+// pdbx: 0x246DE, 212 bytes, vtable 0x01953FC8
+class Asura_MoveData_GS2AnimationTemplate : public Asura_MoveData_Animation {
+public:
+    Asura_MoveData_GS2AnimationTemplate(Asura_ClientEntity_PhysicalObject &xOwner, const unsigned int uAnimTemplateUniqueID, const unsigned int uPriority, const unsigned int uControllerGroupHash);
+private:
+    Asura_MoveData_GS2AnimationTemplate();
+    Asura_MoveData_GS2AnimationTemplate(const Asura_MoveData_GS2AnimationTemplate &);
+public:
+    virtual void Reset();
+    virtual bool Start(const bool bLoopAtEnd, Asura_Animation &xAnimation);
+    virtual bool Update(const float fTimeStep);
+    virtual void StopLoopedAnims();
+    virtual bool CalculateMovementOffset(const float fParametricTimer, Asura_AVector3 *pxPosition, Asura_Quat *pxOrientation) const;
+    virtual bool CalculateVelocity(const float fParametricTimer, Asura_AVector3 &xVelocity) const;
+    virtual bool CalculateAngularVelocity(const float fParametricTimer, Asura_AVector3 &xAxis, float &fAngle) const;
+    virtual float GetAnimationDuration() const;
+    virtual void SetAnimHash(const unsigned int uHash);
+    virtual float GetParametricTimer() const;
+    void SetTemplateTime(const float fTime);
+    const Axon_Gamescene_AnimTemplate_Entry *GetCurrentEntry() const;
+private:
+    bool PlayAnimForEntry(const Axon_Gamescene_AnimTemplate_Entry &xEntry, const float fTimeRemainder, Asura_Animation &xAnimation);
+    /* 0x003C */ Asura_ClientEntity_PhysicalObject &m_xOwner;
+    /* 0x0040 */ Axon_Gamescene_AnimTemplate *m_pxAnimTemplate;
+    /* 0x0044 */ Asura_MetaTag_Query m_xMetaTagContext;
+    /* 0x00C8 */ const Axon_Gamescene_AnimTemplate_Entry *m_pxCurrentEntry;
+    /* 0x00CC */ float m_fTemplateDuration;
+    /* 0x00D0 */ float m_fTemplateTime;
+    Asura_MoveData_GS2AnimationTemplate &operator=(const Asura_MoveData_GS2AnimationTemplate &);
+public:
+    typedef Asura_MoveData_Animation PARENT;
+};

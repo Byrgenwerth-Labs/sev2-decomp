@@ -1,0 +1,25 @@
+#pragma once
+
+#include "Network/Asura_NetworkUtilities.h"
+
+// pdbx: 0x9B1F, 40 bytes
+class Asura_Lobby_GameConnectData {
+public:
+    void Fill();
+    void ChangeByteOrder();
+    union {
+        /* 0x0000 */ Asura_NetPlayerID m_xPlayerID;
+        /* 0x0000 */ unsigned int m_auDummy[10];
+    };
+    bool operator==(const Asura_Lobby_GameConnectData &) const;
+    bool operator!=(const Asura_Lobby_GameConnectData &) const;
+};
+
+// pdbx: 0x9B25, 48 bytes
+class Asura_Lobby_MigrationConnectData : public Asura_Lobby_GameConnectData {
+public:
+    typedef Asura_Lobby_GameConnectData PARENT;
+    void Fill(bool bInGame);
+    void ChangeByteOrder();
+    /* 0x0028 */ bool m_bInGame;
+};

@@ -1,0 +1,38 @@
+#pragma once
+
+#include "SpecialFX/Pfx/Asura_PFX_Volume.h"
+
+template <typename T1, int N1> class Asura_ResourceSetWithOverride;
+class Asura_String;
+
+// guess: Asura_PFX_Effect_SourceProperties: read by 3 modules; narrowest common header (16 readers)
+// pdbx: 0x9569, 96 bytes
+struct Asura_PFX_Effect_SourceProperties {
+    /* 0x0000 */ unsigned int m_uTemplate;
+    /* 0x0004 */ Asura_Vector_3 m_xOffset;
+    /* 0x0010 */ Asura_Matrix_3x3 m_xOrient;
+    /* 0x0034 */ float m_fTimeOffset;
+    /* 0x0038 */ Asura_PFX_Volume m_xVolume;
+    /* 0x0058 */ int m_iOrientationID;
+    /* 0x005C */ char m_cTargetTrailSource;
+    /* 0x005D */ bool m_bTrail;
+    void SetToDefault();
+};
+
+// pdbx: class template (4 instances in PDB)
+template <typename T1, int N1>
+class Asura_PFX_TemplateStorage {
+public:
+    typedef Asura_ResourceSetWithOverride<T1, N1> ResourceSet;
+    static void Clear();
+    static bool AddTemplate(unsigned int, T1 *);
+    static bool AddTemplate(unsigned int, T1 *, Asura_String &);
+    static bool CanTemplateBeAdded(unsigned int);
+    static T1 *GetTemplateByHash(unsigned int, bool);
+    static bool DoesHashExist(unsigned int);
+    static Asura_ResourceSetWithOverride<T1, N1> &GetResourceSet();
+    static bool AddExistingTemplateToCurrentBank(unsigned int);
+private:
+    static T1 *GetTemplateByHash_Internal(unsigned int, bool);
+    static Asura_ResourceSetWithOverride<T1, N1> s_xResourceSet;
+};
