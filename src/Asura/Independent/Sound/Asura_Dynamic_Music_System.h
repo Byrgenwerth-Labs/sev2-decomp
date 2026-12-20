@@ -3,6 +3,8 @@
 #include "Collections/Deprecated/Asura_List.h"
 #include "Core/Asura_String.h"
 
+#define ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS 3
+
 class Asura_Chunk_Stream;
 class Asura_Dynamic_Music_ActiveTrack;
 class Asura_Dynamic_Music_ActiveTrigger;
