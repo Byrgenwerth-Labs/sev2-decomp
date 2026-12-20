@@ -135,3 +135,29 @@ protected:
     unsigned int m_uLastSuspectListCheck;
     static Asura_ReliableConnectionID s_xNextConnectionID;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01088CF0
+inline Asura_ReliableConnectionID Asura_TCPSocket_Connection::GetID() const { return m_xID; }
+// match: 0x0141A790
+inline unsigned int Asura_TCPSocket_Connection::GetRemoteAddress() const { return m_uRemoteAddress; }
+// match: 0x0141A7D0
+inline unsigned short Asura_TCPSocket_Connection::GetRemotePort() const { return m_usRemotePort; }
+// match: 0x0141A810
+inline void Asura_TCPSocket_Connection::SetRemoteSteamID(CSteamID xSteamID) { m_xSteamID = xSteamID; }
+// match: 0x010892E0
+inline CSteamID Asura_TCPSocket_Connection::GetRemoteSteamID() const { return m_xSteamID; }
