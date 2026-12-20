@@ -28,3 +28,17 @@ protected:
     };
     unsigned int m_uCurrent;
 };
+
+template <class CollectionType>
+class Asura_Iterator_RandomAccess : public Asura_ConstIterator_RandomAccess<CollectionType> {
+public:
+    typedef Asura_Iterator_RandomAccess<CollectionType> THIS_CLASS;
+    typedef Asura_ConstIterator_RandomAccess<CollectionType> PARENT;
+    typedef typename CollectionType::DataType DataType;
+
+    Asura_Iterator_RandomAccess();
+    Asura_Iterator_RandomAccess(const THIS_CLASS &);
+    THIS_CLASS &operator=(const THIS_CLASS &);
+    DataType *GetDataPointer() const;
+    DataType &GetData() const;
+};
