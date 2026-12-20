@@ -68,6 +68,9 @@ public:
 namespace Asura_Maths {
     template<class T>
     T ClampToRange(const T &tValue, const T &tMin, const T &tMax);
+
+    // addr: 0x013ED220
+    void OrientationFromDirection(Asura_Matrix_3x3 &, const Asura_Vector_3 &);
 }
 
 // guess: VC9 C4201 is disabled for the overlapping named components and arrays in the PDB.

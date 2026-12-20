@@ -521,3 +521,36 @@ inline float Asura_AVector3::Magnitude() const
     _mm_store_ss(&fN, _mm_sqrt_ss(_mm_asura_hadd3_ps(_mm_mul_ps(m_afQ, m_afQ))));
     return fN;
 }
+
+class Asura_AMatrix3x3 {
+    Asura_AVector3 m_xC0;
+    Asura_AVector3 m_xC1;
+    Asura_AVector3 m_xC2;
+
+public:
+    Asura_AMatrix3x3(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &);
+    Asura_AMatrix3x3(const float, const float, const float, const float, const float, const float, const float, const float, const float);
+    Asura_AMatrix3x3(const Asura_Matrix_3x3 &);
+    Asura_AMatrix3x3();
+    void Zero();
+    void Identity();
+    Asura_AVector3 GetColumn0() const;
+    Asura_AVector3 GetColumn1() const;
+    Asura_AVector3 GetColumn2() const;
+    Asura_AVector3 GetColumn(unsigned int) const;
+    float GetElement(const unsigned int, const unsigned int) const;
+    void SetColumn0(const Asura_AVector3 &);
+    void SetColumn1(const Asura_AVector3 &);
+    void SetColumn2(const Asura_AVector3 &);
+    void ToMat3(Asura_Matrix_3x3 &) const;
+    void FromMat3(const Asura_Matrix_3x3 &);
+    bool operator==(const Asura_AMatrix3x3 &) const;
+    bool operator!=(const Asura_AMatrix3x3 &) const;
+    Asura_AMatrix3x3 operator*(const float) const;
+    Asura_AMatrix3x3 operator*(const Asura_AMatrix3x3 &) const;
+    void Tilde(const Asura_AVector3 &);
+    void Orthogonalise();
+    void Add(const Asura_AMatrix3x3 &);
+    void Transpose();
+    Asura_AVector3 ApplyTranspose(const Asura_AVector3 &) const;
+};
