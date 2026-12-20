@@ -77,8 +77,8 @@ MutexAndSemaphoreMultithreadTest MutexAndSemaphoreMultithreadInstance;
 
 
 
-
 // match: 0x013940F0
+// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 void MutexAndSemaphoreMultithreadTest::PerformTest()
 {
 
