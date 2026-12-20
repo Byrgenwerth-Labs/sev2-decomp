@@ -1643,3 +1643,8 @@ inline Asura_Complex Asura_Complex::operator-(const Asura_Complex &xOther) const
 {
     return Asura_Complex(m_fR - xOther.m_fR, m_fI - xOther.m_fI);
 }
+
+// match: 0x00C5E350
+inline void Asura_Comp_Quat::SetBits(unsigned int uBits) { m_uBits = uBits; }
+// match: 0x00C5E4F0
+inline void Asura_Comp_Quat_Fast::SetBits(unsigned int uBits) { m_uBits = uBits; }

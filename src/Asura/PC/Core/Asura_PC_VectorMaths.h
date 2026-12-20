@@ -874,9 +874,9 @@ public:
     Asura_AVector3 GetColumn(unsigned int u) const { return (&m_xC0)[u]; }
     // match: 0x00CC6050
     float GetElement(const unsigned int uR, const unsigned int uC) const { return GetColumn(uC).GetElement(uR); }
-    void SetColumn0(const Asura_AVector3 &);
-    void SetColumn1(const Asura_AVector3 &);
-    void SetColumn2(const Asura_AVector3 &);
+    void SetColumn0(const Asura_AVector3 &xC0) { m_xC0 = xC0; }
+    void SetColumn1(const Asura_AVector3 &xC1) { m_xC1 = xC1; }
+    void SetColumn2(const Asura_AVector3 &xC2) { m_xC2 = xC2; }
     // match: 0x00CC5F40
     void ToMat3(Asura_Matrix_3x3 &xM3) const
     {
@@ -1950,11 +1950,11 @@ private:
 
 
 
-
-
-
-
-
+// match: 0x00C62670
+inline float Asura_AVector4::GetW() const
+{
+    return m_afElements[3];
+}
 
 
 
