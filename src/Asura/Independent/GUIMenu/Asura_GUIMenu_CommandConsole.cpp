@@ -1063,7 +1063,7 @@ bool Asura_GUIMenu_ConditionVar::IsConditionMet()
 }
 
 
-
+// match: 0x00F7D040
 template <typename T>
 bool Asura_GUIMenu_ConditionVar::IsConditionMet(T tVarVal, T tCompVal) const
 {
