@@ -1,34 +1,30 @@
 #pragma once
 
-template <typename T> class Asura_ConstIterator_RandomAccess;
+template <class CollectionType>
+class Asura_Iterator_RandomAccess;
 
-// pdbx: class template (57 instances in PDB); trait-varying methods omitted
-template <typename T>
-class Asura_Iterator_RandomAccess : public Asura_ConstIterator_RandomAccess<T> {
+template <class CollectionType>
+class Asura_ConstIterator_RandomAccess {
 public:
-    typedef Asura_Iterator_RandomAccess<T> THIS_CLASS;
-    typedef Asura_ConstIterator_RandomAccess<T> PARENT;
-    typedef T CollectionType;
-    Asura_Iterator_RandomAccess(const Asura_Iterator_RandomAccess<T> &);
+    typedef Asura_ConstIterator_RandomAccess<CollectionType> THIS_CLASS;
+    typedef typename CollectionType::DataType DataType;
+
+    bool operator==(const THIS_CLASS &) const;
+    bool operator!=(const THIS_CLASS &) const;
+    void Next();
+    void Previous();
+    const CollectionType *GetCollection() const;
+    const DataType *GetDataPointer() const;
+    const DataType &GetData() const;
+    bool IsIterating() const;
+    bool IsDone() const;
+    bool IsValid() const;
+    bool IsInvalid() const;
+
 protected:
-    Asura_Iterator_RandomAccess(const bool, T &);
-private:
-    Asura_Iterator_RandomAccess();
-public:
-    Asura_Iterator_RandomAccess<T> &operator=(const Asura_Iterator_RandomAccess<T> &);
-    int operator-(const Asura_Iterator_RandomAccess<T> &) const;
-    Asura_Iterator_RandomAccess<T> operator-(const unsigned int) const;
-    const Asura_Iterator_RandomAccess<T> &operator+=(const unsigned int);
-    const Asura_Iterator_RandomAccess<T> &operator-=(const unsigned int);
-    Asura_Iterator_RandomAccess<T> operator+(const unsigned int) const;
-    const Asura_Iterator_RandomAccess<T> &operator++();
-    Asura_Iterator_RandomAccess<T> operator++(int);
-    const Asura_Iterator_RandomAccess<T> &operator--();
-    Asura_Iterator_RandomAccess<T> operator--(int);
-    const T *GetCollection() const;
-    T *GetCollection();
-    // pdbx: omitted 3 method(s) with varying/trait-dependent signatures
+    union {
+        const CollectionType *m_pxConstCollection;
+        CollectionType *m_pxCollection;
+    };
+    unsigned int m_uCurrent;
 };
-
-// pdbx: class templates owned here that were not generalised:
-//   Asura_ConstIterator_RandomAccess (71 instances: contains overlapping data members (anonymous union))

@@ -292,10 +292,10 @@ static inline int FloatToInt_Chop(float f)
     return _mm_cvttss_si32(_mm_load_ss(&f));
 }
 
-
-
-
-
+static inline int FloatToInt_Near(float f)
+{
+    return _mm_cvtss_si32(_mm_load_ss(&f));
+}
 
 
 

@@ -374,9 +374,9 @@ bool RayIntersectsSphere(const Asura_Vector_3 &, const Asura_Vector_3 &, const A
 extern const Asura_Vector_2 ZeroVector2;
 // addr: 0x01E5F788
 extern const Asura_Vector_3 ZeroVector3;
+// addr: 0x01E5F794
+extern const Asura_Matrix_3x3 IdentityMatrix3x3;
 }
-
-
 
 
 
@@ -2656,8 +2656,8 @@ public:
     Asura_OBB(const Asura_Bounding_Box &, const Asura_AVector3 &, const Asura_AMatrix3x3 &);
     Asura_OBB(const Asura_Bounding_Box &, const Asura_AMatrix3x3 &);
     Asura_OBB(const Asura_Bounding_Box &, const Asura_AVector3 &);
-
     // match: 0x00DA5E30
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     // Asura_OBB::Asura_OBB
     Asura_OBB(const Asura_Bounding_Box &xBB)
     {
@@ -2916,7 +2916,7 @@ public:
         return true;
     }
     // match: 0x013AEEB0
-    // stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (frame 0x1C8 vs 0x1B8, same reloc CRC)
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; frame 0x1C8 vs 0x1B8, same reloc CRC)
     // Asura_OBB::IntersectsSphere
     bool IntersectsSphere(const Asura_AVector3 &xSphereCentre, const float fSphereRadius) const {
 
