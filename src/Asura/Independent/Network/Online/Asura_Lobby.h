@@ -272,7 +272,8 @@ public:
     static bool IsWaitingForPassword();
     static bool IsEndingGame();
     static bool IsStartingGame();
-    static bool IsInitialised();
+    // match: 0x01036D00
+    static bool IsInitialised() { return s_bInitialised; }
     static bool IsInvitationPending();
     // match: 0x0166A210
     static bool WasInvitedToGame() { return s_bInvitedToGame; }
@@ -324,7 +325,8 @@ public:
     static int PlayerJoined(const Asura_ReliableConnectionID &xID, unsigned short usMsgSize, const char *pcMsgBody);
     static void ClientDisconnected(ASURA_RELIABLE_SOCKET_DISCONNECT_REASON eReason);
     static ASURA_LOBBY_GAMESTATE GetGameState();
-    static ASURA_LOBBY_STATE GetState();
+    // match: 0x010370E0
+    static ASURA_LOBBY_STATE GetState() { return s_eLobbyState; }
     static ASURA_LOBBY_SEARCHSTATE GetSearchState();
     static int GetErrorCode();
     static void ClearErrorCode();
@@ -343,7 +345,8 @@ public:
     static bool PlayerIsInLobby(const Asura_Lobby_GameConnectData &xConnectData);
     static unsigned int FindHighestPlayerGuid();
     static unsigned int FindLocalPlayerGuid();
-    static const Asura_Lobby *GetLobby();
+    // match: 0x01037120
+    static const Asura_Lobby *GetLobby() { return s_pxLobby; }
     static void SetPlayerLatencyByGuid(unsigned int uClientGuid, short sLatency);
     static void RebalanceTeams();
     static void SetPlayerTeamByGuid(unsigned int uClientGuid, unsigned char ucTeam);
@@ -359,7 +362,8 @@ public:
     static void SetForceTeamBalancingInGame(bool);
     static bool ChangeNumberOfTeams(unsigned char ucNumTeams);
     static void SetUseRankedLobbies(bool bUseRankedLobbies);
-    static bool IsUsingRankedLobbies();
+    // match: 0x01037160
+    static bool IsUsingRankedLobbies() { return s_bUseRankedLobbies; }
     static void SetAllowJoinInProgress(bool bAllowJoinInProgress);
     static bool GetAllowJoinInProgress();
     static bool IsJoiningGameInProgress();
@@ -949,19 +953,23 @@ public:
     void AddPlayerToTeam(unsigned int uPlayerIndex, unsigned char ucTeam);
     void RemovePlayerFromTeam(unsigned int uPlayerIndex, unsigned char ucTeam);
     bool ChangeMaxPlayers(unsigned int uMaxPlayers);
-    ASURA_LOBBY_GAMESTATE GetGameState() const;
+    // match: 0x010371A0
+    ASURA_LOBBY_GAMESTATE GetGameState() const { return static_cast<ASURA_LOBBY_GAMESTATE>(m_xData.m_ucGameState); }
     bool IsAutomatching() const;
     unsigned int GetAutomatchPlayersAwaited() const;
     unsigned int GetNumPrivateSlots() const;
-    unsigned int GetMaxPlayers() const;
-    unsigned int GetNumPlayers() const;
+    // match: 0x010375F0
+    unsigned int GetMaxPlayers() const { return m_xData.m_ucMaxPlayers; }
+    // match: 0x01037630
+    unsigned int GetNumPlayers() const { return m_uNumPlayers; }
     unsigned int GetNumPartySlotsReserved() const;
     unsigned int GetNumFreeSlots() const;
     unsigned char GetRound() const;
     Asura_ReliableConnectionID GetHostID() const;
     bool GetAllowJoinInProgress() const;
     const wchar_t *GetPlayerNameByIndex(unsigned int uIndex) const;
-    const Asura_Lobby_Attributes &GetAttributes() const;
+    // match: 0x01037670
+    const Asura_Lobby_Attributes &GetAttributes() const { return m_xData.m_xAttributes; }
     bool AreAllPlayersReady() const;
     bool FindPlayerIndex(Asura_ReliableConnectionID xID, unsigned int &uIndex) const;
     Asura_Lobby_Player &GetPlayerByIndex(unsigned int uIndex) const;
