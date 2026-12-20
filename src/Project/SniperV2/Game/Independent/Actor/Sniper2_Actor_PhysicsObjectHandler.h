@@ -73,7 +73,7 @@ private:
     /* 0x000C */ Asura_Quat m_xOrientationPassedIntoPhysics;
     /* 0x001C */ unsigned int m_uOwnerGuid;
     /* 0x0020 */ unsigned short m_usFlagsToIgnore;
-    /* 0x0024 */ unsigned int m_uLastNumPhysicsUpdates;
+    /* 0x0024 */ mutable unsigned int m_uLastNumPhysicsUpdates;
     /* 0x0028 */ float m_fReorientingTimer;
     /* 0x002C */ unsigned char m_ucExternalControlRequests;
     /* 0x002D */ unsigned char m_ucSurfaceNormalRequests;
