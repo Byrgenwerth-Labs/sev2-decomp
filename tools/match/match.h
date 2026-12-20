@@ -50,6 +50,7 @@ typedef struct {
     StrMap ldata_modules; /* name of an internal-linkage global -> the number of modules that have one */
     U32Map ilt_first;     /* procedure va -> the first incremental-link thunk that jumps to it */
     U32Map ilt_count;     /* procedure va -> how many thunks jump to it */
+    U32Map mod_has_unit;  /* module index -> 2 if its source exists under src\, 1 if not (cached) */
     bool local_statics_loaded; /* lazy-loaded ldata records from locals.tsv, in PDB declaration order */
     LocalStatic *local_statics;
     size_t nlocal_statics;
@@ -133,6 +134,8 @@ typedef struct {
 
 /* The module whose `source`, rewritten through config/paths.tsv, is the unit (case-insensitive). */
 bool unit_resolve(Ctx *c, const char *unit_arg, Unit *out);
+/* True when the PDB module's source exists as a unit file under src\ (cached per module on c). */
+bool unit_exists_for_module(Ctx *c, const PdbModule *m);
 /* Every .c/.cpp under src\ that maps to a module, sorted. Files that map to none are listed in `unmapped`. */
 bool unit_list_all(Ctx *c, StrList *units, StrList *unmapped);
 /* On one thread, in unit order, before the compiles: makes the precompiled header of the unit's line current (built

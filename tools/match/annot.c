@@ -732,7 +732,9 @@ u32 annot_check(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList
             FuncResult *fr = &r->funcs[k];
             if (!fr->pdb || fr->va != a->va) continue;
             fr->claimed = claimed;
-            if (claimed && fr->status != ST_MATCH) {
+            /* Follow the linker: when the module owning the kept copy is a unit under src\, its copy decides, so a
+             * non-owning unit's SHARED copy is reported without failing the claim. */
+            if (claimed && fr->status != ST_MATCH && !(fr->shared && unit_exists_for_module(c, fr->owner))) {
                 fr->claim_failed = true;
                 failed++;
             }

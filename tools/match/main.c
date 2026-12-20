@@ -50,10 +50,56 @@ static int usage(void) {
 }
 
 typedef struct {
+    u32 va;
+    char *name;
+    char *owner_object;
+    bool matched;
+    u32 nfailed;
+    char *first_unit;
+    Status first_status;
+} SharedClaim;
+
+typedef struct {
     u32 counts[ST_COUNT], shared[ST_COUNT], globals[ST_COUNT], rtcs[ST_COUNT], vtables[ST_COUNT];
     u32 instances, claims, data_claims, vtable_claims, claims_failed, annot_errors;
+    VEC(SharedClaim) shared_claims;
+    U32Map shared_claim_idx; /* va -> index + 1 into shared_claims */
     Gate *gate; /* --gate */
 } Totals;
+
+static void record_shared_claim(Totals *tot, const Unit *u, const FuncResult *f) {
+    bool inserted = false;
+    u64 *slot = umap_put(&tot->shared_claim_idx, f->va, &inserted);
+    SharedClaim *sc;
+    if (inserted) {
+        sc = vec_push_zero(&tot->shared_claims);
+        *slot = tot->shared_claims.len;
+        sc->va = f->va;
+        sc->name = xstrdup(f->name ? f->name : "?");
+        sc->owner_object = xstrdup(f->owner ? f->owner->object : "another module");
+    } else {
+        sc = &tot->shared_claims.data[*slot - 1];
+    }
+    if (f->status == ST_MATCH) {
+        sc->matched = true;
+    } else {
+        if (!sc->nfailed) {
+            sc->first_unit = xstrdup(u->rel);
+            sc->first_status = f->status;
+        }
+        sc->nfailed++;
+    }
+}
+
+static void totals_free(Totals *tot) {
+    for (size_t i = 0; i < tot->shared_claims.len; i++) {
+        free(tot->shared_claims.data[i].name);
+        free(tot->shared_claims.data[i].owner_object);
+        free(tot->shared_claims.data[i].first_unit);
+    }
+    vec_free(&tot->shared_claims);
+    umap_free(&tot->shared_claim_idx);
+}
 
 static void print_counts(StrBuf *sb, const u32 counts[ST_COUNT]) {
     bool any = false;
@@ -185,6 +231,19 @@ static int run_unit(Ctx *c, Job *j, const Options *o, bool quiet, Totals *tot) {
     StrList errors = {0};
     scan_annotations(c, &u, &annots, &errors);
     u32 failed = annot_check(c, &u, &annots, &r, &errors);
+    /* In multi-unit runs (--all / --gate), a claimed SHARED function whose owning module is not a unit counts if
+     * any unit's copy is MATCH: defer its failure judgement until all units have been compared. */
+    if (quiet) {
+        for (size_t i = 0; i < r.nfuncs; i++) {
+            FuncResult *f = &r.funcs[i];
+            if (!f->shared || !f->claimed || !f->pdb || unit_exists_for_module(c, f->owner)) continue;
+            record_shared_claim(tot, &u, f);
+            if (f->claim_failed) {
+                f->claim_failed = false;
+                if (failed) failed--;
+            }
+        }
+    }
     u32 claims = 0, instances = 0, data_claims = 0, vtable_claims = 0;
     for (size_t i = 0; i < r.nfuncs; i++) {
         claims += r.funcs[i].claimed;
@@ -465,6 +524,21 @@ static int run(int argc, char **argv) {
         }
         int r = run_units(&c, &units, &o, true, &tot);
         if (r > rc) rc = r;
+        for (size_t i = 0; i < tot.shared_claims.len; i++) {
+            const SharedClaim *sc = &tot.shared_claims.data[i];
+            if (sc->matched) continue;
+            tot.claims_failed++;
+            if (rc < 1) rc = 1;
+            printf("SHARED   0x%08X  %s  claimed in %u unit%s (first %s: %s) and MATCH in none; owner %s is not a unit\n",
+                   sc->va, sc->name, sc->nfailed, sc->nfailed == 1 ? "" : "s", sc->first_unit ? sc->first_unit : "?",
+                   status_name(sc->first_status), sc->owner_object);
+            if (tot.gate) {
+                char *why = xprintf("0x%08X %s: claimed SHARED function did not MATCH in any of %u unit%s", sc->va,
+                                    sc->name, sc->nfailed, sc->nfailed == 1 ? "" : "s");
+                gate_problem(tot.gate, sc->first_unit ? sc->first_unit : "(shared)", why);
+                free(why);
+            }
+        }
         for (size_t i = 0; i < unmapped.len; i++) {
             printf("NOMODULE %s  (no module of the PDB has this source)\n", unmapped.data[i]);
         }
@@ -496,6 +570,7 @@ static int run(int argc, char **argv) {
             rc = g > rc ? g : rc;
         }
     }
+    totals_free(&tot);
     strlist_free(&o.disasm_targets);
     ctx_close(&c);
     return rc;

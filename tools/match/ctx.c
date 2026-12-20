@@ -374,6 +374,7 @@ void ctx_close(Ctx *c) {
     smap_free(&c->ldata_modules);
     umap_free(&c->ilt_first);
     umap_free(&c->ilt_count);
+    umap_free(&c->mod_has_unit);
     for (size_t i = 0; i < c->nlocal_statics; i++) free(c->local_statics[i].name);
     free(c->local_statics);
     umap_free(&c->local_statics_first);
