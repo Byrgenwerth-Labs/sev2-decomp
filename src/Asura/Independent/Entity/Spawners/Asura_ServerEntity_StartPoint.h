@@ -7,6 +7,7 @@ template <typename T> class Asura_Hashed_List;
 class Asura_Matrix_3x3;
 class Asura_Vector_3;
 
+// vtable: 0x01955EC0
 // pdbx: 0x140DA, 88 bytes, vtable 0x01955EC0
 class Asura_ServerEntity_StartPoint : public Asura_Entity_Server {
 public:
@@ -16,7 +17,8 @@ public:
 protected:
     Asura_ServerEntity_StartPoint(unsigned short usClassification, unsigned int uGuid);
     virtual ~Asura_ServerEntity_StartPoint();
-    virtual bool CanBeSavedToChunk() const;
+    // match: 0x00E68520
+    virtual bool CanBeSavedToChunk() const { return true; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
 public:
