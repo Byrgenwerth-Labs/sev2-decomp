@@ -73,7 +73,7 @@ function.
 | R4 | a C-style cast of `this` to a pointer or integer type; `reinterpret_cast` anywhere; fixed-offset access: a pointer cast of `(x + N)` or `(x - N)` (N an integer literal) that is dereferenced (`*(int *)(p + 0x10)`), followed by `->`, `.` or `[`, or whose `x` is itself a byte-pointer or integer cast (`(T *)((char *)p + 8)`); indexing through a pointer cast with a literal index (`((int *)p)[3]`) |
 | R7 | decompiler names: Ghidra's `FUN_`, `DAT_`, `LAB_`, `SUB_`, `UNK_`, `PTR_..._<address>`, `switchD_`, `caseD_`, `thunk_FUN_`, `local_<hex>`, `param_<n>`, `[a-z]{1,5}Var<n>` (`iVar1`, `pvVar2`), `[a-z]{1,5}Stack_<hex>`, `in_<REG>`, `in_stack_`, `extraout_`, `unaff_`, `stack0x`, `undefined`, `undefined1/2/4/8`; IDA's `sub_<hex>` (unless AGENTS.md's `sub_%08X`), `loc_`, `off_`, `unk_`, `byte_`, `word_`, `dword_`, `qword_`, `flt_`, `dbl_`, `stru_`, `asc_`, `var_`, `arg_`, `j_sub_`, `nullsub_` with a hex tail. The project profile forbids these outright: the PDB names everything |
 | R22 | C++11: `nullptr`, `static_assert`, `constexpr`, `decltype`, `noexcept`, `alignas`, `alignof`, `thread_local`, `char16_t`, `char32_t`; `auto` not followed by a type keyword; `enum class` / `enum struct`; `override`, `final`, `sealed` as specifiers; `= delete`, `= default`; `using X = ...`; string and character literals with a `u8`, `u`, `U` or `R` prefix |
-| R23 | a UTF-8 BOM |
+| R23 | a UTF-8 BOM, or UTF-16 text (sources are UTF-8 without a BOM) |
 | R1 | a type (class, struct, union, enum; `typedef struct { } X` counts as `X`; function-local types aside) defined in two files: a unit's definition of a type a header defines is reported; between headers, or between units, every definition is |
 | R1 | a forward declaration whose class key differs from the definition's; a definition or forward declaration whose class key differs from the PDB's (`class` against LF_STRUCTURE): the key is part of the decorated name |
 | R1 | a unit (`.c`/`.cpp`) defines a type the PDB has and the PDB shows it shared: a method of it in a header, or in another module |
@@ -108,7 +108,7 @@ address-of or dereference arguments (`InitializeCriticalSection(&m_xCriticalSect
 - **Arbitrary blocks** (R17): a non-empty bare `{ }` scope is genuine when the PDB has an S_BLOCK32 for it; the
   checker does not compare block ranges.
 - **Offset macros** (R4) and **typedef names** (R7: the TPI has no typedef names).
-- **Comments** (R21), **layout** (R23 beyond the BOM), **statement order and lines**: the reader's job, and
+- **Comments** (R21), **layout** (R23 beyond the encoding), **statement order and lines**: the reader's job, and
   match.exe's.
 - **Unused in every `#if` branch**: the checker does not preprocess. It reads every branch of an `#if` and does not
   expand macros; a macro invocation without a `;` at namespace or class scope is skipped when its name is upper

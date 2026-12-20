@@ -124,6 +124,7 @@ Every tool is a C program (tooling is written in C, not Python) built with `cmak
 | `header`: a starting header (its classes with the PDB's layout, its inline functions on their lines with `// match:` lines), or a compile-ready declaration header bank (`--bank`) | `pdbx.exe header <path>` (`--list`: the headers by inline functions; `--bank [--top N \| --all \| <path>...] [--out <folder>] [--dry-run] [--verify]`: declaration bank) |
 | `place`: insert one or all missing inline functions into a header on their PDB lines without moving occupied lines | `pdbx.exe place <header> <0xVA> [--from <file>] [--write]`, `pdbx.exe place --missing <header> [--object <obj>] [--write]` |
 | `linecheck`: find `// match:` functions whose opening brace (or header range) drifted from the PDB | `pdbx.exe linecheck [<file\|dir>...]` |
+| `linealign`: align `// match:` functions to their PDB lines in blank gaps and report off-table statements | `pdbx.exe linealign <file\|dir>... [--write] [--no-statements]` |
 | `pick`: the modules to reconstruct next (small, their headers written), lanes for parallel workers, the headers to write first | `pdbx.exe pick [--top N] [--lanes K] [--busy <running lanes>]`, `pdbx.exe pick --missing-headers` |
 | `xref`: who calls or refers to a procedure or global, or what one refers to | `pdbx.exe xref <0xVA\|name>`, `pdbx.exe xref --from <0xVA\|name>` |
 | `rules`: the code rules checked mechanically ([docs/rules.md](docs/rules.md)) | `rules.exe [<path>...]` (`--warnings`: the style tier too) |

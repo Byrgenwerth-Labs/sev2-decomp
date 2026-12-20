@@ -36,3 +36,61 @@ private:
     static void (__cdecl *s_pfnPlatformOverride)(const Asura_DebugTextBlock *);
     static void AddTextBlock_Internal(const unsigned int, const unsigned int, const unsigned int, const int, const char *, char *&);
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x011741B0
+inline int Asura_DebugText::GetNearestBlockCoordX(const float fX) { return static_cast<int>(static_cast<float>(static_cast<int>(fX + 5.0f)) / 10.0f); }
+// match: 0x01174280
+inline int Asura_DebugText::GetNearestBlockCoordY(const float fY) { return static_cast<int>(static_cast<float>(static_cast<int>(fY + 7.0f)) / 14.0f); }
+// match: 0x01174140
+inline float Asura_DebugText::GetNearestBlockPosX(const float fX) { return static_cast<float>(GetNearestBlockCoordX(fX)) * 10.0f; }
+// match: 0x01174210
+inline float Asura_DebugText::GetNearestBlockPosY(const float fY) { return static_cast<float>(GetNearestBlockCoordY(fY)) * 14.0f; }

@@ -4,16 +4,27 @@ class Asura_Chunk_Stream;
 
 class Asura_Affector {
 public:
-    void Reset();
+    // match: 0x00B37C70
+    void Reset()
+    {
+        m_uFlags = 0;
+        m_bActive = 1;
+        m_fRange = 1.0f;
+        m_fStrength = 1.0f;
+        m_xPosition.Zero();
+    }
     void ReadFromChunkStream(Asura_Chunk_Stream &);
     void WriteToChunkStream(Asura_Chunk_Stream &) const;
     void SetAsActive(const bool bFlag);
-    bool IsActive() const;
+    // match: 0x00B37780
+    bool IsActive() const { return m_bActive; }
     void SetPosition(const Asura_Vector_3 &);
-    const Asura_Vector_3 GetPosition() const;
+    // match: 0x00B38500
+    const Asura_Vector_3 GetPosition() const { return Asura_Vector_3(m_xPosition); }
     const Asura_AVector3 &GetPositionA() const;
     void SetRange(const float);
-    float GetRange() const;
+    // match: 0x00B38560
+    float GetRange() const { return m_fRange; }
     void SetStrength(const float);
     float GetStrength() const;
     void SetFlags(const unsigned int);

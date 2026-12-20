@@ -10,8 +10,12 @@ class Asura_Message;
 class Asura_Vector_2;
 class Asura_Vector_3;
 
+#define ASURA_DIALOGUE_MAX_ACTIVE_LINES 6
+#define ASURA_DIALOGUE_MAX_ACTIVE_EVENTS 4
+
 // pdbx: 0x8A0D, 1 bytes
 class Asura_Dialogue_System {
+    friend class Asura_Chunk_Dialogue_InGame;
 public:
     static void Initialise();
     static void Reset();

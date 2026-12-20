@@ -425,9 +425,11 @@ typedef VEC(Annot) AnnotList;
 
 /* Appends the annotations of one file; malformed ones become error lines. */
 bool annot_scan(const char *path, AnnotList *out, StrList *errors);
-/* Checks the annotations against the PDB and the unit's results: names, modules, claims. Appends error lines;
- * marks claimed results. Returns the number of claims that are not MATCH. */
+/* Checks the annotations against the PDB and the unit's results: names, modules, claims. Appends error lines
+ * (and optional non-fatal warning lines for unattached annotations); marks claimed results. Returns the number
+ * of claims that are not MATCH. */
 u32 annot_check(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList *errors);
+u32 annot_check_ex(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList *errors, StrList *warnings);
 void annot_list_free(AnnotList *l);
 
 /* ---- the byte gate and the progress report (gate.c) ----------------------------------------------------------- */

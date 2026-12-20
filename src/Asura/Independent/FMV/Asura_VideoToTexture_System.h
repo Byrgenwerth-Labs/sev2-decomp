@@ -26,11 +26,11 @@ public:
     static void Update();
     static void Render();
     static void Render_Subtitles();
-    // addr: 0x013B8010
-    static void AddVideo(Asura_VideoToTexture *pxVideo);
+    // match: 0x013B8010
+    static void AddVideo(Asura_VideoToTexture *pxVideo) { s_xVideoStorage.Push_Back(pxVideo); }
     static bool RemoveVideo(Asura_VideoToTexture *pxVideo);
-    // addr: 0x013B8A60
-    static Asura_LinkList<Asura_VideoToTexture *> &GetVideoStorage();
+    // match: 0x013B8A60
+    static Asura_LinkList<Asura_VideoToTexture *> &GetVideoStorage() { return s_xVideoStorage; }
 
 private:
     static void Platform_Initialise();

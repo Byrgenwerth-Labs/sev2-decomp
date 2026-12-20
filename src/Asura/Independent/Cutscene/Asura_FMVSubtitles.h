@@ -25,7 +25,14 @@ public:
             m_xLines[uElement] = NULL;
         }
     }
-    ~Asura_FMVSubtitle_FMV();
+    // match: 0x00D4EF60
+    ~Asura_FMVSubtitle_FMV()
+    {
+        for (unsigned int u = 0; u < m_xLines.GetSize(); ++u) {
+            delete m_xLines[u];
+        }
+        m_xLines.Clear();
+    }
     unsigned int m_uFMVName;
     Asura_Collection_Vector<Asura_FMVSubtitle_Line *> m_xLines;
 };

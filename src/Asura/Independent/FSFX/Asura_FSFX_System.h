@@ -146,7 +146,9 @@ public:
     static unsigned int GetOverride(unsigned int);
     // match: 0x00C2B120
     static Asura_ResourceSetWithOverride<Asura_FSFX_Template, 6> &GetResourceSet() { return s_xTemplateContainer; }
-    static void SetViewportForFinalRender();
+    // match: 0x00F5E8F0
+    // Asura_FSFX_System::SetViewportForFinalRender
+    static void SetViewportForFinalRender() { Platform_SetViewport(m_fX, m_fY, m_fWidth, m_fHeight); }
     typedef Asura_ListElt<Asura_FSFX_Handler *> HandlerContainerElement;
     typedef Asura_LinkList<Asura_FSFX_Handler *> HandlerContainer;
     typedef Asura_LinkList_It<Asura_FSFX_Handler *> HandlerIterator;

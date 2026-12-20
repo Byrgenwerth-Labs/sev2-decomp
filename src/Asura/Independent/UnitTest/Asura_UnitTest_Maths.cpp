@@ -1965,8 +1965,8 @@ void Asura_QuatFromRotationTest::PerformTest()
     ASURA_UNITTEST_CHECK(xQuat.ApproximatelyEquals(xQuat2));
 }
 // match: 0x0131E7D0
-void Asura_QuatToRotationTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_QuatToRotationTest::PerformTest() {
     Asura_Vector_3 xAxisIn;
     Asura_Vector_3 xAxisOut;
     float fAngleOut;

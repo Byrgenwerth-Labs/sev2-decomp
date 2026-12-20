@@ -224,8 +224,8 @@ Asura_NG_Node::Asura_NG_Node()
     , m_xOutputConnectors(16u, NULL)
 {
 }
-
 // match: 0x00D1FFE0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_NG_Node::~Asura_NG_Node()
 {
     for (ConnectorIter xIter = m_xInputConnectors.BeginIteration(); xIter.IsIterating(); xIter.Next()) {

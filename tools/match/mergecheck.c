@@ -67,14 +67,7 @@ static const char *skip_ws(const char *s) {
 }
 
 static void split_lines(const char *text, size_t len, StrList *out) {
-    const char *p = text, *end = text + len;
-    while (p < end) {
-        const char *nl = memchr(p, '\n', (size_t)(end - p));
-        const char *le = nl ? nl : end;
-        if (le > p && le[-1] == '\r') le--;
-        vec_push(out, xstrndup(p, (size_t)(le - p)));
-        p = nl ? nl + 1 : end;
-    }
+    *out = str_split_lines(text, len);
 }
 
 static bool is_any_annot_line(const char *s) {
@@ -317,47 +310,69 @@ typedef VEC(AnnotOcc) AnnotOccVec;
 
 /* Fast line-level annotation scanner for non-target files under src\ (only records match:/data:/vtable:). */
 static void scan_annots_light(const char *path, bool in_target, AnnotOccVec *out) {
-    u8 *data = NULL;
+    char *data = NULL;
     size_t size = 0;
-    if (!fs_read(path, &data, &size)) return;
-    const char *p = (const char *)data, *end = p + size;
-    u32 line = 0;
-    while (p < end) {
-        line++;
-        const char *nl = memchr(p, '\n', (size_t)(end - p));
-        const char *le = nl ? nl : end;
-        if (le > p && le[-1] == '\r') le--;
-        const char *s = p;
-        while (s < le && (*s == ' ' || *s == '\t')) s++;
-        if (s + 9 < le && s[0] == '/' && s[1] == '/') {
-            s += 2;
-            while (s < le && (*s == ' ' || *s == '\t')) s++;
-            int kind = -1;
-            size_t klen = 0;
-            if ((size_t)(le - s) >= 6 && memcmp(s, "match:", 6) == 0) { kind = ANNOT_MATCH; klen = 6; }
-            else if ((size_t)(le - s) >= 5 && memcmp(s, "data:", 5) == 0) { kind = ANNOT_DATA; klen = 5; }
-            else if ((size_t)(le - s) >= 7 && memcmp(s, "vtable:", 7) == 0) { kind = ANNOT_VTABLE; klen = 7; }
-            else if (in_target && (size_t)(le - s) >= 5 && memcmp(s, "addr:", 5) == 0) { kind = ANNOT_ADDR; klen = 5; }
-            if (kind >= 0) {
-                s += klen;
-                while (s < le && (*s == ' ' || *s == '\t')) s++;
-                const char *e = s;
-                while (e < le && *e != ' ' && *e != '\t') e++;
-                if (e > s + 2 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X') && (size_t)(e - s) < 24) {
-                    char buf[24];
-                    memcpy(buf, s, (size_t)(e - s));
-                    buf[e - s] = 0;
-                    u32 va = 0;
-                    if (str_parse_u32(buf, &va)) {
-                        AnnotOcc occ = {xstrdup(path), line, va, (AnnotKind)kind, in_target};
-                        vec_push(out, occ);
+    if (!fs_read_text(path, &data, &size, NULL)) return;
+    StrList lines = str_split_lines(data, size);
+    free(data);
+    bool in_block = false;
+    for (size_t i = 0; i < lines.len; i++) {
+        const char *line = lines.data[i];
+        if (!in_block) {
+            const char *s = skip_ws(line);
+            if (s[0] == '/' && s[1] == '/') {
+                s = skip_ws(s + 2);
+                int kind = -1;
+                size_t klen = 0;
+                if (str_prefix(s, "match:")) { kind = ANNOT_MATCH; klen = 6; }
+                else if (str_prefix(s, "data:")) { kind = ANNOT_DATA; klen = 5; }
+                else if (str_prefix(s, "vtable:")) { kind = ANNOT_VTABLE; klen = 7; }
+                else if (in_target && str_prefix(s, "addr:")) { kind = ANNOT_ADDR; klen = 5; }
+                if (kind >= 0) {
+                    s = skip_ws(s + klen);
+                    const char *e = s;
+                    while (*e && *e != ' ' && *e != '\t') e++;
+                    if (e > s + 2 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X') && (size_t)(e - s) < 24) {
+                        char buf[24];
+                        memcpy(buf, s, (size_t)(e - s));
+                        buf[e - s] = 0;
+                        u32 va = 0;
+                        if (str_parse_u32(buf, &va)) {
+                            AnnotOcc occ = {xstrdup(path), (u32)(i + 1), va, (AnnotKind)kind, in_target};
+                            vec_push(out, occ);
+                        }
                     }
                 }
+                continue;
             }
         }
-        p = nl ? nl + 1 : end;
+        bool in_str = false, in_chr = false;
+        for (const char *p = line; *p;) {
+            if (in_block) {
+                if (p[0] == '*' && p[1] == '/') { in_block = false; p += 2; }
+                else p++;
+                continue;
+            }
+            if (in_str) {
+                if (*p == '\\' && p[1]) p += 2;
+                else if (*p == '"') { in_str = false; p++; }
+                else p++;
+                continue;
+            }
+            if (in_chr) {
+                if (*p == '\\' && p[1]) p += 2;
+                else if (*p == '\'') { in_chr = false; p++; }
+                else p++;
+                continue;
+            }
+            if (p[0] == '/' && p[1] == '/') break;
+            if (p[0] == '/' && p[1] == '*') { in_block = true; p += 2; continue; }
+            if (*p == '"') in_str = true;
+            else if (*p == '\'') in_chr = true;
+            p++;
+        }
     }
-    free(data);
+    strlist_free(&lines);
 }
 
 /* ---- merge_check_files ---------------------------------------------------------------------------------------- */
@@ -486,11 +501,11 @@ int merge_check_files(const char *root, const char *src_dir, const PdbTables *ta
     if (tabs && tabs->nfuncs) {
         for (size_t fi = 0; fi < files->len; fi++) {
             const char *path = files->data[fi];
-            u8 *data = NULL;
+            char *data = NULL;
             size_t size = 0;
-            if (!fs_read(path, &data, &size)) continue;
+            if (!fs_read_text(path, &data, &size, NULL)) continue;
             StrList lines = {0};
-            split_lines((const char *)data, size, &lines);
+            split_lines(data, size, &lines);
             free(data);
 
             MatchSpanVec spans = {0};
