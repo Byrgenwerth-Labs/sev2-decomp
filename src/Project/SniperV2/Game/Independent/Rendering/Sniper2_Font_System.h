@@ -1,0 +1,45 @@
+#pragma once
+
+#include "Input/Asura_ControlMapping.h"
+
+class Asura_Bounding_Rectangle;
+struct Asura_Font_Glyph;
+class Asura_Font_GlyphPage;
+template <typename T> class Asura_TemplateHashTree;
+
+// pdbx: 0x2476B, 1 bytes
+class Sniper2_Font_System {
+public:
+    static void Initialise();
+    static void Shutdown();
+    static bool PrintChar(const Asura_Bounding_Rectangle *pxRect, const float fStartX, const float fStartY, float fScale, const unsigned int uColour, const wchar_t wcThisChar);
+    static const Asura_Font_Glyph *GetGlyphData(wchar_t wcThisChar, unsigned int uFormat, const Asura_Font_GlyphPage **ppxGlyphPage, bool &bNextGlyphRequiresProjectRender, bool bAssertIfUndefined);
+    static float GetWidthOfChar(wchar_t wcChar, float fScale);
+    static unsigned short GetTileOrStringIndexFromCharMap(wchar_t wcChar, unsigned int &uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES &eControlType, bool bAssertIfUndefined);
+    static unsigned int GetTileHashFromIndex(const wchar_t &wcChar, const unsigned short uIndex, const unsigned int uControllerIndex, ASURA_CONTROL_MAPPING_TYPES eControlType);
+    static bool GetCharMapUseTileForDisplay(wchar_t wcChar, const unsigned int uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES eControlType);
+    static unsigned short GetStringIndexFromControlType(ASURA_CONTROL_MAPPING_TYPES eControlType, const unsigned short uKeyID);
+    static bool CheckTileOrStringHash(wchar_t wcChar, unsigned short uLookUp, const unsigned int uKeyID, const unsigned int uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES eControlType);
+    static unsigned int ReturnHashForIconTile(unsigned int uIndex);
+    static unsigned short GetTileOrStringIndexForIconCharMap(const wchar_t wcChar, unsigned int &uControllerIndex);
+    static unsigned int GetDefaultFont();
+    static int GetDefaultFontHandle();
+private:
+    static void Platform_Initialise();
+    static unsigned short Platform_GetTileOrStringIndexFromKeyID(const wchar_t &wcChar, const unsigned int uKeyID, const unsigned int uCurrentControllerIndex, const bool bIsAxis);
+    static bool Platform_GetCharMapUsesTileForDisplay(const wchar_t wcChar, const unsigned int uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES eControlType);
+    static unsigned short GetKeyIDFromCharMap(unsigned short uCharMap, unsigned int &uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES &eControlType, bool &bIsAxis);
+    static unsigned short GetKeyIDFromCharMapUsingBlueprints(unsigned short uCharMap, unsigned int &uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES &eControlType, bool &bIsAxis, bool bUseAxisNegativeID);
+    static bool Platform_PrintChar(const Asura_Bounding_Rectangle *pxRect, const float fStartX, const float fStartY, float fScale, const unsigned int uColour, const wchar_t wcChar, const unsigned int uTileOrStringHash, ASURA_CONTROL_MAPPING_TYPES eControlType);
+    static float Platform_GetWidthOfChar(const wchar_t wcChar, const unsigned int uTileOrStringHash, ASURA_CONTROL_MAPPING_TYPES eControlType, float fScale);
+    static unsigned short Platform_GetTileOrStringIndexForSpecialCaseCharMap(const wchar_t wcChar, unsigned int &uControllerIndex);
+    static unsigned short Platform_GetStringIndexFromControlType(ASURA_CONTROL_MAPPING_TYPES eControlType, const unsigned short uKeyID);
+    static unsigned int Platform_ReturnHashForControlTypeString(unsigned int uIndex);
+    static bool Platform_CheckTileOrStringHash(wchar_t wcChar, const unsigned int uTileOrStringHash, const unsigned int uKeyID, ASURA_CONTROL_MAPPING_TYPES eControlType);
+    static unsigned short Platform_GetKeyIDFromCharMapUsingBlueprints(unsigned short uCharMap, unsigned int &uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES &eControlType, bool &bIsAxis, bool bUseAxisNegativeID);
+    static Asura_TemplateHashTree<unsigned int const *> s_xCharMapStringTiles;
+    static Asura_TemplateHashTree<unsigned int const *> s_xCharMapTiles;
+    static unsigned short s_uCachedTileOrStringIndex;
+    static unsigned int s_uCachedKeyId;
+    static unsigned int s_uCachedControllerIndex;
+};
