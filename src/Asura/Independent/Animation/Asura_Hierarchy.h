@@ -295,10 +295,12 @@ public:
     static void Project_RenderHierarchy(const Asura_Animation *pxAnim, unsigned int uCamVisFlags, unsigned int uRenderFlags);
     static void Platform_RenderSkin(const Asura_Animation *pxAnim, float fAlpha, unsigned int uCamVisFlags, unsigned int uRenderFlags);
     static void Project_RenderSkin(const Asura_Animation *pxAnim, unsigned int uCamVisFlags, unsigned int uRenderFlags);
-    static void SetNoCullingFlag(bool bOn);
+    // match: 0x00F80C20
+    static void SetNoCullingFlag(bool bOn) { s_bNoCulling = bOn; }
     static void SetJustRenderForCurCamFlag(bool);
     static void EnableBoneUpdates(bool);
-    static bool ShouldCull();
+    // match: 0x00F80C60
+    static bool ShouldCull() { return !s_bNoCulling; }
     // match: 0x01170580
     static bool ShouldJustRenderForCurCam() { return s_bJustRenderForCurCam; }
     static bool AreBoneUpdatesEnabled();

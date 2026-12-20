@@ -507,9 +507,11 @@ public:
 
     // match: 0x00C11A50
     static float GetPhysicalScreenAspectRatio() { return s_fPhysicalScreenXOverYAspectRatio; }
-    static void ResetCameraChanged();
+    // match: 0x00F80D70
+    static void ResetCameraChanged() { s_bCameraHasChanged = false; }
     static void SetCameraChanged();
-    static bool HasCameraChanged();
+    // match: 0x00F80DB0
+    static bool HasCameraChanged() { return s_bCameraHasChanged; }
     static float FindAdjustedMinDistSqdFromCam(const Asura_Vector_3 &, unsigned int);
     static void GetViewMatrix(Asura_AMatrix4x4 &);
     static void GetInvViewMatrix(Asura_AMatrix4x4 &);

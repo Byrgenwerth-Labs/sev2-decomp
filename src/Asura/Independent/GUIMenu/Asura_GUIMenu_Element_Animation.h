@@ -10,14 +10,15 @@ class Asura_GUIMenu_Root;
 class Asura_RGBA;
 class Asura_Vector_3;
 
-// pdbx: 0x24D5E, 264 bytes, vtable 0x01969AA8
+// vtable: 0x01969AA8
 class Asura_GUIMenu_Element_Animation : public Asura_GUIMenu_Element_Base {
 public:
     typedef Asura_GUIMenu_Element_Base PARENT;
     Asura_GUIMenu_Element_Animation();
     virtual ~Asura_GUIMenu_Element_Animation();
     virtual void Update(float fElapsedTime);
-    virtual void Render(unsigned int uState);
+    // match: 0x00F7FB90
+    virtual void Render(unsigned int uState) { PARENT::Render(uState); }
     virtual void Render(unsigned int uState, const Asura_Bounding_Rectangle &xBounds);
     virtual void Copy(const Asura_GUIMenu_Root *pxSource);
     void DeleteAnimation();

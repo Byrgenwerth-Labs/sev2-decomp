@@ -3,6 +3,7 @@
 #include "Core/Asura_Maths.h"
 #include "Rendering/Asura_Overlay_Quad.h"
 #include "Rendering/Asura_RenderStates.h"
+#include "Rendering/Asura_Viewport.h"
 
 enum ASURA_RENDERSTYLE_ID {
     ASURA_RENDERSTYLE_NORMAL = 0,
@@ -67,7 +68,8 @@ public:
     static void Reset();
     static void BeginFrame();
     static void EndFrame();
-    static void ClearZBuffer();
+    // match: 0x00F80CA0
+    static void ClearZBuffer() { Platform_ClearZBuffer(); }
     // match: 0x00D43C70
     // Asura_Render::FlushDisplay
     static void FlushDisplay() { Platform_FlushDisplay(); }
@@ -82,7 +84,15 @@ public:
     static void EndSkyboxRendering();
     static void AllowFullScreenRendering();
     static bool SetVideoMode(int, int, bool);
-    static void ApplyCameraSettings();
+    // match: 0x00F80CF0
+    static void ApplyCameraSettings()
+    {
+        if (Asura_Camera::HasCameraChanged() || Asura_Viewport::HasChanged() || Asura_Camera::GetNumberOfCameras() > 1) {
+            Platform_ApplyCameraSettings();
+            Asura_Camera::ResetCameraChanged();
+            Asura_Viewport::ResetChanged();
+        }
+    }
     static void RenderLine(const Asura_Vector_3 &, const Asura_Vector_3 &, unsigned int);
     static void RenderLine(const Asura_AVector3 &, const Asura_AVector3 &, unsigned int);
     static void Render2DLine(float, float, float, float, unsigned int);
