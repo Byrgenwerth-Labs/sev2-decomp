@@ -20,7 +20,8 @@ public:
     };
     Axon_Sense_Touch(Axon_Knowledge_System<Axon_Knowledge> *pxKnowledgeSystem);
     virtual ~Axon_Sense_Touch();
-    virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint);
+    // match: 0x0188ED90
+    virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint) {}
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void Update(const float fTimeslice);
@@ -37,5 +38,5 @@ protected:
     /* 0x0028 */ Asura_Hashed_List<Axon_Knowledge> m_xTouchList;
     static float s_fTouchDuration;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };
