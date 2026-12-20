@@ -18,15 +18,19 @@ public:
     void Reset() { m_uFlags = 0u; }
     unsigned int *GetFlagsPtr();
     void SetStopHereOn(bool);
-    bool GetStopHereOn() const;
+    // match: 0x00DE9A20
+    bool GetStopHereOn() const { return static_cast<bool>(m_bStopHereOn); }
     void SetStopHereOff(bool);
-    bool GetStopHereOff() const;
+    // match: 0x00DE9A60
+    bool GetStopHereOff() const { return static_cast<bool>(m_bStopHereOff); }
 private:
     union {
         /* 0x0000 */ unsigned int m_uFlags;
-        /* 0x0000:0 */ unsigned int m_bStopHereOn : 1;
-        /* 0x0000:1 */ unsigned int m_bStopHereOff : 1;
-        /* 0x0000:2 */ unsigned int m_uSpareFlags : 30;
+        struct {
+            /* 0x0000:0 */ unsigned int m_bStopHereOn : 1;
+            /* 0x0000:1 */ unsigned int m_bStopHereOff : 1;
+            /* 0x0000:2 */ unsigned int m_uSpareFlags : 30;
+        };
     };
 public:
 };
