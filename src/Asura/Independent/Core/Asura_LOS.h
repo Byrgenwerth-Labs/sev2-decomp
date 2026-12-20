@@ -98,9 +98,9 @@ bool RayIntersectsBoundingBox_AllowInside(const Asura_Vector_3 &, const Asura_Ve
 float GetMinDistSqdBetweenLineSegmentAndRay(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &);
 }
 
-
-
-
+// match: 0x0183B3C0
+inline Asura_LOS_InputData::Asura_LOS_InputData(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const float fMaxRange, const bool bBoundingBoxOnly, const unsigned int uFlagsToIgnore, const unsigned int uFlagsToTestFor)
+{ Initialise(xOrigin, xDirection, uEntityToIgnore, fMaxRange, bBoundingBoxOnly, uFlagsToIgnore, uFlagsToTestFor); }
 
 
 

@@ -7,8 +7,7 @@ class Asura_Chunk_Stream;
 class Asura_Vector_2;
 class Axon_Brain;
 
-// guess: Axon_Behaviour_BTC_Condition: out-of-line functions in Axon_Behaviour_BTC_Condition.cpp (17)
-// pdbx: 0x5201, 68 bytes, vtable 0x01A18250
+// vtable: 0x01A18250
 class Axon_Behaviour_BTC_Condition : public Axon_Behaviour_BTC_Base {
 public:
     enum Compare {
@@ -48,11 +47,10 @@ private:
     bool EvalGreaterOrEqual(const Asura_Any_Type &xLHSValue, const Asura_Any_Type &xRHSValue);
     bool EvalGreaterThan(const Asura_Any_Type &xLHSValue, const Asura_Any_Type &xRHSValue);
     bool EvalNotEqualTo(const Asura_Any_Type &xLHSValue, const Asura_Any_Type &xRHSValue);
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 4;
 };
 
-// guess: Axon_Behaviour_BTC_ExprCondition: out-of-line functions in Axon_Behaviour_BTC_Condition.cpp (6)
-// pdbx: 0x5213, 68 bytes, vtable 0x01A183D8
+// vtable: 0x01A183D8
 class Axon_Behaviour_BTC_ExprCondition : public Axon_Behaviour_BTC_Base {
 public:
     typedef Axon_Behaviour_BTC_Base PARENT;
@@ -64,5 +62,5 @@ public:
 protected:
     virtual bool CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext);
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 2;
 };

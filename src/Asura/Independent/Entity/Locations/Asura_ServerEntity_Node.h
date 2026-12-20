@@ -28,8 +28,39 @@ public:
     const Asura_Vector_3 &GetPosition() const;
     virtual void SetIsOccupied(const bool bIsOccupied); // vtable +0x80
     void SetPosition(const Asura_Vector_3 &xPos);
-    unsigned int GetNumberLinks() const;
-    unsigned int GetLink(unsigned int uIndex) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00DE1E40
+    unsigned int GetNumberLinks() const { return m_uNumberOfSplines; }
+    // match: 0x00DE1E90
+    unsigned int GetLink(unsigned int uIndex) const {
+        ASURA_ASSERT(uIndex < m_uNumberOfSplines, "Sanity check");
+        return m_puSplines[uIndex];
+    }
     unsigned int GetNumIncomingLinks() const;
     virtual bool IsBaseOrDerivativeOf(unsigned short usClassification) const;
     virtual bool HandleMessage(const Asura_Message *pxMessage);
@@ -46,7 +77,8 @@ public:
     static void CreateKDTree();
     static void ResetKDTree();
 protected:
-    Asura_Vector_3 &GetDebugTextPos();
+    // match: 0x00DE3AA0
+    Asura_Vector_3 &GetDebugTextPos() { return m_xDebugTextPos; }
     bool DebugTextPosOnScreen() const;
     virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
 private:

@@ -56,6 +56,8 @@ public:
     float GetWeaponZoomMin() const { return m_fWeaponZoomMin; }
     float GetWeaponZoomSpeedScale() const;
     float GetCurrentWeaponZoom() const { return m_fCurrentZoomLevel; }
+    // match: 0x01714FB0
+    // Sniper2_InventoryItem_Weapon::ResetCurrenZoomLevel
     void ResetCurrenZoomLevel() { m_fCurrentZoomLevel = m_fDefaultZoomLevel; }
     unsigned int GetNumZoomSteps() const;
     float GetWeaponZoomADS() const { return m_fWeaponZoomADS; }

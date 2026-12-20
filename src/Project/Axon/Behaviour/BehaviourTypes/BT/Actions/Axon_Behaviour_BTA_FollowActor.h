@@ -8,8 +8,7 @@ class Asura_Vector_3;
 class Axon_Behaviour_Movement;
 class Axon_Brain;
 
-// guess: Axon_Behaviour_BTA_FollowActor: out-of-line functions in Axon_Behaviour_BTA_FollowActor.cpp (18)
-// pdbx: 0x24600, 108 bytes, vtable 0x01A14BD0
+// vtable: 0x01A14BD0
 class Axon_Behaviour_BTA_FollowActor : public Axon_Behaviour_BTA_Base {
 public:
     enum State {
@@ -59,5 +58,5 @@ private:
     /* 0x0058 */ Axon_Behaviour_Movement *m_pxMovementChild;
     /* 0x005C */ Axon_Behaviour_BTA_FollowActor::Range m_eRange;
     /* 0x0060 */ Asura_Vector_3 m_xPathfindBasePos;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 2;
 };

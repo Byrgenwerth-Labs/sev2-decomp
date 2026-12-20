@@ -52,6 +52,8 @@ public:
     Sniper2_PlayerStats &GetLocalStats() { return m_xLocalStats; }
     const Sniper2_PlayerStats &GetLocalStats() const;
     void SetFPKeyMappings(Asura_ControlMap &xFPControlMap);
+    // match: 0x0170C780
+    // Sniper2_PlayerProfile::UnsetFPKeyMappings
     void UnsetFPKeyMappings() { m_pxFPControlMap = NULL; }
     Asura_ControlMap *GetKeyMappings();
     unsigned int GetKeyIDFromControlID(unsigned int uControlID, unsigned int &uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES &eControlType);
@@ -59,7 +61,7 @@ public:
     void SetDifficultyBPHash(unsigned int);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-    bool TutorialsEnabled() const { return m_xGeneralGameSettings.TutorialsEnabled(); }
+    bool TutorialsEnabled() const;
     void SetTutorialsEnabled(bool bEnabled) { m_xGeneralGameSettings.SetTutorialsEnabled(bEnabled); }
     bool HasTutorialBeenDisplayed(SNIPER2_HUD_PROMPT_ID eID) const { return m_xGeneralGameSettings.HasTutorialBeenDisplayed(eID); }
     void SetTutorialDisplayed(SNIPER2_HUD_PROMPT_ID eID, bool bDisplayed) { m_xGeneralGameSettings.SetTutorialDisplayed(eID, bDisplayed); }
@@ -81,3 +83,14 @@ private:
     /* 0x0288 */ bool m_bDisableTutorialAlreadyPoppedUp;
     /* 0x0289 */ bool m_bHasCompletedGame;
 };
+
+
+
+
+
+
+
+
+
+// match: 0x0152A690
+inline bool Sniper2_PlayerProfile::TutorialsEnabled() const { return m_xGeneralGameSettings.TutorialsEnabled(); }

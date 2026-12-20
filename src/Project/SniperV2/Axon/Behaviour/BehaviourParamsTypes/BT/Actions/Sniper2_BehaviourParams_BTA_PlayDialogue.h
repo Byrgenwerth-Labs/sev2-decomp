@@ -5,7 +5,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x16CE1, 64 bytes, vtable 0x019D1F18
+// vtable: 0x019D1F18
 class Sniper2_BehaviourParams_BTA_PlayDialogue : public Axon_BehaviourParams_BTA_Base {
 public:
     typedef Axon_BehaviourParams_BTA_Base PARENT;
@@ -13,9 +13,42 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014B0420
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x014B0470
+    static const char *GetTypeNameStatic() { return "S2 Play Dialogue"; }
     /* 0x0020 */ Axon_MetaValue m_xDialogueTypeValue;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

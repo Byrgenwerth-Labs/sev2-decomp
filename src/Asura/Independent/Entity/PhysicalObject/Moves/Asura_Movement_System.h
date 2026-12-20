@@ -19,11 +19,14 @@ public:
         ASURA_MSG_MOVE_FLAG_IGNOREDBYOWNER = 1,
         ASURA_MSG_MOVE_START_FLAG_FORCEABORT = 2,
     };
-    unsigned int GetMoveID() const;
+    // match: 0x00E521B0
+    unsigned int GetMoveID() const { return m_uID; }
     void SetMoveID(const unsigned int uInput);
-    bool GetIgnoredByOwner() const;
+    // match: 0x00E521F0
+    bool GetIgnoredByOwner() const { return (m_usAsuraFlags & ASURA_MSG_MOVE_FLAG_IGNOREDBYOWNER) != 0; }
     void SetIgnoredByOwner(const bool bInput);
-    bool GetForceAbort() const;
+    // match: 0x00E52240
+    bool GetForceAbort() const { return (m_usAsuraFlags & ASURA_MSG_MOVE_START_FLAG_FORCEABORT) != 0; }
     void SetForceAbort(const bool bInput);
     void ClearFlags();
     unsigned short GetProjectFlags() const;
@@ -36,7 +39,7 @@ protected:
     /* 0x0004 */ unsigned short m_usAsuraFlags;
     /* 0x0006 */ unsigned short m_usProjectFlags;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 public:
 };
 
@@ -44,9 +47,11 @@ public:
 class Asura_Msg_MoveChainComplete {
 public:
     unsigned int GetInitialMoveID() const;
-    void SetInitialMoveID(const unsigned int uID);
+    // match: 0x00E539B0
+    void SetInitialMoveID(const unsigned int uID) { m_uInitialMoveID = uID; }
     unsigned int GetFinalMoveID() const;
-    void SetFinalMoveID(const unsigned int uID);
+    // match: 0x00E53A00
+    void SetFinalMoveID(const unsigned int uID) { m_uFinalMoveID = uID; }
 private:
     /* 0x0000 */ unsigned int m_uInitialMoveID;
     /* 0x0004 */ unsigned int m_uFinalMoveID;
@@ -63,14 +68,22 @@ public:
     const Asura_Quat &GetOrientQ() const;
     bool GetIsStartNotDestPosOri() const;
     bool GetOwnerIsExternalControl() const;
-    void SetControllerGroupHash(const unsigned int uControllerGroupHash);
-    void SetAnimTemplateUniqueID(const unsigned int uUniqueID);
-    void SetAnimPriority(const unsigned int uAnimPriority);
-    void SetTemplateStartTime(const float fParametricStartTime);
-    void SetPosition(const Asura_Vector_3 &xPos);
-    void SetOrientQ(const Asura_Quat &xOriQ);
-    void SetIsStartNotDestPosOri(const bool bIsStartNotDestPosOri);
-    void SetOwnerIsExternalControl(const bool bIsExternalControl);
+    // match: 0x017DE230
+    void SetControllerGroupHash(const unsigned int uControllerGroupHash) { m_uControllerGroupHash = uControllerGroupHash; }
+    // match: 0x017DE280
+    void SetAnimTemplateUniqueID(const unsigned int uUniqueID) { m_uAnimTemplateUniqueID = uUniqueID; }
+    // match: 0x017DE2D0
+    void SetAnimPriority(const unsigned int uAnimPriority) { m_uAnimPriority = uAnimPriority; }
+    // match: 0x017DE320
+    void SetTemplateStartTime(const float fParametricStartTime) { m_fTemplateStartTime = fParametricStartTime; }
+    // match: 0x017DE370
+    void SetPosition(const Asura_Vector_3 &xPos) { m_xPos = xPos; }
+    // match: 0x017DE3D0
+    void SetOrientQ(const Asura_Quat &xOriQ) { m_xOriQ = xOriQ; }
+    // match: 0x017DE430
+    void SetIsStartNotDestPosOri(const bool bIsStartNotDestPosOri) { m_bIsStartNotDestPosOri = bIsStartNotDestPosOri; }
+    // match: 0x017DE480
+    void SetOwnerIsExternalControl(const bool bIsExternalControl) { m_bOwnerIsExternalControl = bIsExternalControl; }
 private:
     /* 0x0008 */ unsigned int m_uControllerGroupHash;
     /* 0x000C */ unsigned int m_uAnimTemplateUniqueID;
@@ -93,9 +106,11 @@ public:
     virtual void Reset(); // vtable +0x10
     void AddInitialMove(Asura_Move *pxMove);
     bool AbortCurrentMove(bool bForceAbort, bool bSuppressAbortMessage);
-    virtual bool IsControlledByAnyPlayer(const unsigned int uGuid) const; // vtable +0x14
+    // match: 0x00E51580
+    virtual bool IsControlledByAnyPlayer(const unsigned int uGuid) const { return false; } // vtable +0x14
     bool IsControlledByAnyPlayer() const;
-    virtual bool IsControlledByLocalPlayer(const unsigned int uGuid) const; // vtable +0x18
+    // match: 0x00E515C0
+    virtual bool IsControlledByLocalPlayer(const unsigned int uGuid) const { return false; } // vtable +0x18
     bool IsControlledByLocalPlayer() const;
     void GetCurrentMoveOrientation(Asura_Matrix_3x3 &xOrientation) const;
     void GetCurrentMoveOrientation(Asura_Quat &xOrientation) const;
@@ -110,13 +125,15 @@ public:
     void GetInitialMovePosition(Asura_Vector_3 &xPosition) const;
     void GetInitialMovePosition(Asura_AVector3 &) const;
     void GetCurrentMoveVelocity(Asura_Vector_3 &xVelocity) const;
-    void GetCurrentMoveVelocity(Asura_AVector3 &xVelocity) const;
+    // match: 0x00E52FE0
+    void GetCurrentMoveVelocity(Asura_AVector3 &xVelocity) const { xVelocity = m_xCurrentMoveVelocity; }
     void GetInitialMoveVelocity(Asura_Vector_3 &) const;
     void GetInitialMoveVelocity(Asura_AVector3 &) const;
     unsigned int GetOwnerGuid() const;
     const Asura_ClientEntity_PhysicalObject &GetOwner() const;
     Asura_ClientEntity_PhysicalObject &GetOwner();
-    const Asura_Move *GetCurrentMove() const;
+    // match: 0x00E18C20
+    const Asura_Move *GetCurrentMove() const { return m_pxCurrentMove; }
     bool IsMoveInProgress() const;
     const Asura_Move *GetMove(const unsigned int uHashID) const;
     Asura_Move *GetMove(const unsigned int uHashID);
@@ -124,11 +141,14 @@ public:
     void UpdateMovePositionFromVelocity(const float fTimeStep, const Asura_AVector3 &xVelocity, const bool bWorldSpace);
     void UpdateMoveOrientationFromAngularVelocity(const float fTimerStep, const Asura_AVector3 &xAxis, const float fAngle, const bool bWorldSpace);
     void SetCurrentMoveOrientation(const Asura_Matrix_3x3 &xOrientation);
-    void SetCurrentMoveOrientation(const Asura_Quat &xOrientation);
+    // match: 0x00E53660
+    void SetCurrentMoveOrientation(const Asura_Quat &xOrientation) { m_xPreviousMoveOrientation = m_xCurrentMoveOrientation; m_xCurrentMoveOrientation = xOrientation; }
     void SetCurrentMovePosition(const Asura_Vector_3 &xPosition);
-    void SetCurrentMovePosition(const Asura_AVector3 &xPosition);
+    // match: 0x00E53040
+    void SetCurrentMovePosition(const Asura_AVector3 &xPosition) { m_xPreviousMovePosition = m_xCurrentMovePosition; m_xCurrentMovePosition = xPosition; }
     void SetCurrentMoveVelocity(const Asura_Vector_3 &xVelocity);
-    void SetCurrentMoveVelocity(const Asura_AVector3 &xVelocity);
+    // match: 0x00E530C0
+    void SetCurrentMoveVelocity(const Asura_AVector3 &xVelocity) { SetCurrentMoveVelocity(Asura_Vector_3(xVelocity)); }
     void SetInitialMoveOrientation(const Asura_Matrix_3x3 &xOrientation);
     void SetInitialMoveOrientation(const Asura_Quat &);
     void SetInitialMovePosition(const Asura_Vector_3 &xPosition);

@@ -11,23 +11,46 @@ class Asura_Vector_2;
 class Axon_Brain;
 
 // pdbx: 0x4ACB, 16 bytes, vtable 0x019CA3AC
+// vtable: 0x019CA3AC
 class Axon_LinkTraverser {
 public:
-    Axon_LinkTraverser(const unsigned int uType);
-    virtual ~Axon_LinkTraverser(); // vtable +0x00
+    // match: 0x01469280
+    Axon_LinkTraverser(const unsigned int uType)
+        : m_pxMovement(NULL)
+        , m_uType(uType)
+        , m_uFlags(0)
+    {}
+    // match: 0x01467C90
+    virtual ~Axon_LinkTraverser() {} // vtable +0x00
     // match: 0x0180EE10
     void SetMovement(Axon_Behaviour_Movement &xMovement) { m_pxMovement = &xMovement; }
-    virtual bool ShouldStart(); // vtable +0x04
-    virtual bool CanBeInterrupted() const; // vtable +0x08
-    virtual void Start(); // vtable +0x0C
-    virtual bool HandleMessage(const Asura_Message *pxMessage); // vtable +0x10
-    virtual void PerFrameUpdate(const float fTimeslice); // vtable +0x14
-    virtual void Update(const float fTimeslice); // vtable +0x18
-    virtual void Stop(); // vtable +0x1C
-    virtual void Pause(); // vtable +0x20
-    virtual void Unpause(); // vtable +0x24
-    virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos) const; // vtable +0x28
-    unsigned int GetType() const;
+    // match: 0x01467CD0
+    virtual bool ShouldStart() { return false; } // vtable +0x04
+    // match: 0x014679C0
+    virtual bool CanBeInterrupted() const { return true; } // vtable +0x08
+    // match: 0x01467D10
+    virtual void Start()
+    {
+        m_bFinished = false;
+        m_bStuck = false;
+        m_bInError = false;
+    } // vtable +0x0C
+    // match: 0x01467A00
+    virtual bool HandleMessage(const Asura_Message *) { return false; } // vtable +0x10
+    // match: 0x01467D80
+    virtual void PerFrameUpdate(const float) {} // vtable +0x14
+    // match: 0x01467A40
+    virtual void Update(const float) {} // vtable +0x18
+    // match: 0x01467A80
+    virtual void Stop() {} // vtable +0x1C
+    // match: 0x01467AC0
+    virtual void Pause() {} // vtable +0x20
+    // match: 0x01467B00
+    virtual void Unpause() {} // vtable +0x24
+    // match: 0x01467DC0
+    virtual void RenderDebugInfo(Asura_Vector_2 &) const {} // vtable +0x28
+    // match: 0x0146ED10
+    unsigned int GetType() const { return m_uType; }
     // match: 0x0180F6E0
     bool IsFinished() const { return m_bFinished; }
     // match: 0x0180F720
@@ -35,13 +58,44 @@ public:
     // match: 0x0180EB00
     bool IsInError() const { return m_bInError; }
 protected:
-    virtual bool IsValidLinkToTraverse(const Asura_AI_NavConnection *pxLink); // vtable +0x2C
-    virtual bool IsValidPathPointToTraverse(const Asura_ListElt<Asura_Navigation::PathPoint> *pxPathPoint); // vtable +0x30
-    Axon_Behaviour_Movement &GetMovement() const;
+    // match: 0x01467E00
+    virtual bool IsValidLinkToTraverse(const Asura_AI_NavConnection *) { return true; } // vtable +0x2C
+    // match: 0x01467E40
+    virtual bool IsValidPathPointToTraverse(const Asura_ListElt<Asura_Navigation::PathPoint> *) { return true; } // vtable +0x30
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01468060
+    Axon_Behaviour_Movement &GetMovement() const
+    {
+        ASURA_ASSERT(m_pxMovement, "GetMovement - this must/can never be NULL");
+        return *m_pxMovement;
+    }
     Axon_Brain &GetBrain() const;
-    void SetFinished(bool bFinished);
+    // match: 0x0146A240
+    void SetFinished(bool bFinished) { m_bFinished = bFinished; }
     void SetStuck(bool bStuck);
-    void SetInError(bool bInError);
+    // match: 0x01469E40
+    void SetInError(bool bInError) { m_bInError = bInError; }
 private:
     /* 0x0004 */ Axon_Behaviour_Movement *m_pxMovement;
     /* 0x0008 */ unsigned int m_uType;
@@ -117,3 +171,110 @@ private:
     /* 0x0080 */ T1 m_xStandardLinkTraverser;
     /* 0x00BC */ T2 m_xGS2LinkTraverser;
 };
+
+
+
+
+
+
+
+// match: 0x01467B40
+inline bool Axon_LinkTraverser_Standard::ShouldStart() { return true; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01470370
+template <typename T1, typename T2>
+inline Axon_Behaviour_Movement_Traversal<T1, T2>::Axon_Behaviour_Movement_Traversal(Axon_Brain &xBrain)
+    : Axon_Behaviour_Movement(xBrain)
+{
+    RegisterTraverser(&m_xGS2LinkTraverser);
+    RegisterTraverser(&m_xStandardLinkTraverser);
+}
+
+// match: 0x01470430
+template <typename T1, typename T2>
+inline const T1 &Axon_Behaviour_Movement_Traversal<T1, T2>::GetStandardTraverser() const { return m_xStandardLinkTraverser; }

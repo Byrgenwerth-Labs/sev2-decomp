@@ -215,15 +215,34 @@ public:
     static unsigned int GetNumberOfObjectives();
     Asura_ClientEntity_Objective *FindObjectiveByIndex(unsigned int uIndex) const;
     static float GetMaxVisionTimerForAI(const Sniper2_ClientEntity_PhysicalObject &xAttacker);
-    static void ShowSearchProgressBar(bool bPlacingPart);
-    static void HideSearchProgressBar();
-    static void SetSearchProgress(float fProgress);
-    static void SetCarryingPart(bool bCarrying);
-    static bool IsCarryingPart();
+    // match: 0x01521A00
+    static void ShowSearchProgressBar(bool bPlacingPart) { s_bDisplaySearchProgressBar = true; s_bIsPlacingPart = bPlacingPart; }
+    // match: 0x01521B90
+    static void HideSearchProgressBar() { s_bDisplaySearchProgressBar = false; }
+    // match: 0x01521A50
+    static void SetSearchProgress(float fProgress) { s_fSearchProgress = fProgress; }
+    // match: 0x01521BD0
+    static void SetCarryingPart(bool bCarrying) { s_bCarryingPart = bCarrying; }
+    // match: 0x01521A90
+    static bool IsCarryingPart() { return s_bCarryingPart; }
     static void DisplayWeaponsAndAmmo();
     static bool IsDisplayingWeaponsAndAmmo();
-    static void DisplayNextItemModifier(bool bDisplay);
-    static void DisplayPreviousItemModifier(bool bDisplay);
+    // match: 0x01713A10
+    // Sniper2_Actor_HUDHandler::DisplayNextItemModifier
+    static void DisplayNextItemModifier(bool bDisplay)
+    {
+        if (s_pxHUDHandler != NULL) {
+            s_bDisplayNextItemModifier = bDisplay;
+        }
+    }
+    // match: 0x01713A60
+    // Sniper2_Actor_HUDHandler::DisplayPreviousItemModifier
+    static void DisplayPreviousItemModifier(bool bDisplay)
+    {
+        if (s_pxHUDHandler != NULL) {
+            s_bDisplayPreviousItemModifier = bDisplay;
+        }
+    }
     static void DisplayRifleModifier(bool bDisplay);
     static void DisplayWeaponModifier(bool bDisplay);
     static bool AllowNoiseLevelForTagsOnly();

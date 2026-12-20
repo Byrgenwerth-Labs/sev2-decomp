@@ -59,3 +59,57 @@ private:
     /* 0x0000 */ Sniper2_ShotScoreTracker::Node m_axData[32];
     /* 0x0280 */ unsigned int m_uNextNode;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01629300
+inline PlayerSlot Sniper2_PlayerInfo_Stats::GetPlayerSlot() const { return m_ePlayerSlot; }
+
+// match: 0x01626850
+inline Sniper2_Settings::Team Sniper2_PlayerInfo_Stats::GetMultiplayerTeam() const { return m_eMultiplayerTeam; }
+
+
+
+
+
+// match: 0x014F9D30
+inline unsigned int Sniper2_PlayerInfo_Stats::GetGuid() { return m_uPlayerGuid; }
+
+
+
+
+
+
+
+// match: 0x014F60F0
+inline const Sniper2_ShotScoreTracker *Sniper2_PlayerInfo_Stats::GetShotScoreTracker() const { return m_pxShotScoreTracker; }

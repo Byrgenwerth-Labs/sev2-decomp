@@ -52,7 +52,9 @@ public:
     const Asura_Physics_Object *GetPhysicsObject() const;
     bool IsReorienting() const;
     unsigned int GetExtCtrlRequests() const;
-    const Asura_Quat &GetOrientationPassedIntoPhysics() const;
+    // match: 0x0170FEE0
+    // Sniper2_Actor_PhysicsObjectHandler::GetOrientationPassedIntoPhysics
+    const Asura_Quat &GetOrientationPassedIntoPhysics() const { return m_xOrientationPassedIntoPhysics; }
     void SetExtCtrlRequests(const unsigned int uRequests);
     void SetOrientationPassedIntoPhysics(const Asura_Matrix_3x3 &xOri);
     void SetSettingsForStance(Sniper2_ActorStance eStance);
@@ -73,7 +75,7 @@ private:
     /* 0x000C */ Asura_Quat m_xOrientationPassedIntoPhysics;
     /* 0x001C */ unsigned int m_uOwnerGuid;
     /* 0x0020 */ unsigned short m_usFlagsToIgnore;
-    /* 0x0024 */ unsigned int m_uLastNumPhysicsUpdates;
+    /* 0x0024 */ mutable unsigned int m_uLastNumPhysicsUpdates;
     /* 0x0028 */ float m_fReorientingTimer;
     /* 0x002C */ unsigned char m_ucExternalControlRequests;
     /* 0x002D */ unsigned char m_ucSurfaceNormalRequests;

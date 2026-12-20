@@ -94,8 +94,11 @@ public:
     // match: 0x014E6D40
     static bool IsSinglePlayer() { return s_bIsSinglePlayer; }
     static bool IsMultiPlayer() { return s_bIsSinglePlayer == 0; }
+    // match: 0x0152A730
     static bool IsCoop() { return IsMultiPlayer() && !s_bAdversarialMP; }
+    // match: 0x0152A7B0
     static bool IsCompetitiveCoop() { return IsCoop() && s_bCompetitiveCoop; }
+    // match: 0x0152A830
     static bool IsAsymmetricalCoop() { return IsCoop() && !s_bCompetitiveCoop; }
     static bool IsAdversarialMP() { return IsMultiPlayer() && s_bAdversarialMP; }
     // match: 0x01506A20
@@ -116,6 +119,7 @@ public:
     static bool ConsoleCmd_GetNumOfTeams(const bool bHelp);
     static bool ConsoleCmd_DisplayLevelName(const bool bHelp);
     static bool ConsoleCmd_IsCampaign(const bool bHelp);
+    // match: 0x015D2110
     static bool ShouldMoveTestsVolumesBeRendered() { return s_bShowMoveTestsVolumes; }
     static void SetRenderTestVolumes(bool);
     static bool UseSpectatorCamera() { return s_bSpectatorCamera; }

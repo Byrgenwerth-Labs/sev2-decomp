@@ -70,7 +70,8 @@ public:
     void GetSurfaceNormalOurPosition(Asura_Vector_3 &xSurfaceNormal);
     Sniper2_Brain_Vehicle *GetVehicleBrain() const;
     const Asura_OBB &GetCollisionAvoidanceOBB() const;
-    void SetMovementMode(unsigned int uMoveMode);
+    // match: 0x01476D00
+    void SetMovementMode(unsigned int uMoveMode) { m_eMovementState = uMoveMode; }
     unsigned int GetMovementMode() const;
     void PassengerHasDismounted(unsigned int uPassengerGuid);
     virtual void DriverIsDismounting(bool bIsFastMethod); // vtable +0x70
@@ -85,7 +86,8 @@ public:
     unsigned int GetWheelsDestroyedFlags() const;
     static unsigned int GetWheelAttachHash(unsigned int uIndex);
     static void InitialisePassengerDismountShcemes();
-    void SetBehaviourVelocity(float fVelocity);
+    // match: 0x01476D50
+    void SetBehaviourVelocity(float fVelocity) { m_fBehaviourVelocity = fVelocity; }
     float GetBehaviourVelocity() const;
 protected:
     Sniper2_ServerEntity_Vehicle(unsigned short usClassification, unsigned int uGUID);

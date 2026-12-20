@@ -409,8 +409,10 @@ class FromToWithRangePathFindFunctor : public Asura_Navigation::FromToPathFindFu
 public:
     FromToWithRangePathFindFunctor();
     virtual ~FromToWithRangePathFindFunctor();
-    void SetBasePos(const Asura_Vector_3 &xBasePos);
-    void SetIdealRange(const float fIdealRange);
+    // match: 0x01818C80
+    void SetBasePos(const Asura_Vector_3 &xBasePos) { m_xBasePos = xBasePos; }
+    // match: 0x01818CE0
+    void SetIdealRange(const float fIdealRange) { m_fIdealRangeSq = fIdealRange * fIdealRange; }
     void SetSmallerThenRangeMultiplier(const float);
     void SetLargerThenRangeMultiplier(const float);
     virtual bool IsBaseOrDerivativeOf(const int iSearchFunctorType) const;
@@ -571,8 +573,10 @@ public:
     virtual bool IsSearchInvalidated(const Asura_Collection_LinkedList<unsigned int> &xChangedWPIDs) const;
     bool SetStartPosition(const Asura_Vector_3 &xPos);
     void SetStartWPID(const unsigned int uWPID);
-    void SetRange(const float fRange);
-    void SetDirection(const Asura_Vector_3 &xDirection);
+    // match: 0x01818D30
+    void SetRange(const float fRange) { m_fRangeSq = fRange * fRange; }
+    // match: 0x01818D80
+    void SetDirection(const Asura_Vector_3 &xDirection) { m_xDirection = xDirection; }
     unsigned int GetConnectionGeneration() const;
     virtual bool IsBaseOrDerivativeOf(const int iSearchFunctorType) const;
     virtual void SetNFParams(const Axon_Behaviour &xOwnerBehaviour, const Asura_Navigation::NavigationFunctorParams &xParams);
@@ -609,8 +613,10 @@ namespace Asura_Navigation {
 class InDirectionToIdealFunctor : public Asura_Navigation::InDirectionFunctor {
 public:
     InDirectionToIdealFunctor();
-    void SetIdealDistance(const float fIdealDistance);
-    unsigned int GetBestWPID() const;
+    // match: 0x01818DE0
+    void SetIdealDistance(const float fIdealDistance) { m_fIdealDistanceSq = fIdealDistance * fIdealDistance; }
+    // match: 0x01818E30
+    unsigned int GetBestWPID() const { return m_uBestWPID; }
     virtual bool IsBaseOrDerivativeOf(const int iSearchFunctorType) const;
     virtual void SetNFParams(const Axon_Behaviour &xOwnerBehaviour, const Asura_Navigation::NavigationFunctorParams &xParams);
 protected:

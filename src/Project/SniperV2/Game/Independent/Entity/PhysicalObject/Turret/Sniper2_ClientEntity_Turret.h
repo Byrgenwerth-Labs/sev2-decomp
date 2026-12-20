@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Entity/PhysicalObject/Sniper2_ClientEntity_PhysicalObject.h"
+#include "Physics/Asura_Physics_Object.h"
 
 class Asura_Chunk_Memory_Stream;
 class Asura_Entity;
@@ -25,15 +26,18 @@ public:
     float GetMaxVerticalAngle();
     const Asura_Matrix_3x3 *GetStandardOrientation();
     void SetOccupierGuid(unsigned int uOccupier);
-    unsigned int GetOccupierGuid() const;
+    // match: 0x015FCD20
+    unsigned int GetOccupierGuid() const { return m_uOccupier; }
     bool IsOccupied() const;
     bool IsDirectionInFieldOfFire(const Asura_Vector_3 &xDirection) const;
     virtual bool IsLocalPlayer() const;
-    virtual Sniper2_Inventory_System *GetInventorySystem() const;
+    // match: 0x015FBA40
+    virtual Sniper2_Inventory_System *GetInventorySystem() const { return m_pxInventorySystem; }
     Sniper2_Turret_AnimationHandler *GetTurretAnimationHandler();
     const Sniper2_Turret_AnimationHandler *GetTurretAnimationHandler() const;
     virtual void Update();
-    virtual int GetPhysicsObjectHandle() const;
+    // match: 0x015FBA80
+    virtual int GetPhysicsObjectHandle() const { return (m_pxDynamicObject != NULL) ? m_pxDynamicObject->GetHandle() : m_xPhysObjHandle; }
     unsigned int GetActorSettleAnim(bool bLeft) const;
     unsigned int GetActorMountAnim() const;
     unsigned int GetActorDismountAnim() const;

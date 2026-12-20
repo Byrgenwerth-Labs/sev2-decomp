@@ -13,12 +13,18 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual const char *GetTypeName() const;
     static const char *GetTypeNameStatic();
-    unsigned int GetAnimSet() const;
-    int GetTraverseMode() const;
-    float GetDestinationOffset() const;
-    bool ShouldMoveExactlyToDestination() const;
-    bool ShouldPreserveMomentumPostGS2() const;
-    int GetNumMovementAttemptsBeforeTeleport() const;
+    // match: 0x018081C0
+    unsigned int GetAnimSet() const { return m_uAnimSet; }
+    // match: 0x01808200
+    int GetTraverseMode() const { return m_iTraverseMode; }
+    // match: 0x01808240
+    float GetDestinationOffset() const { return m_bUseDestinationOffset ? m_fDestinationOffset : 0.0f; }
+    // match: 0x018082C0
+    bool ShouldMoveExactlyToDestination() const { return m_bMoveExactlyToDestination; }
+    // match: 0x01808300
+    bool ShouldPreserveMomentumPostGS2() const { return m_bPreserveMomentumPostGS2; }
+    // match: 0x01808340
+    int GetNumMovementAttemptsBeforeTeleport() const { return m_iNumMovementAttemptsBeforeTeleport; }
 protected:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
