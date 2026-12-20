@@ -15,7 +15,8 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetOutputIndex(unsigned int);
-    unsigned int GetOutputIndex() const;
+    // match: 0x00E8BF80
+    unsigned int GetOutputIndex() const { return m_uOutputIndex; }
 private:
     /* 0x0000 */ unsigned int m_uOutputIndex;
 public:

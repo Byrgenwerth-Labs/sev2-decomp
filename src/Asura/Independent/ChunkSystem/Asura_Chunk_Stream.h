@@ -35,7 +35,7 @@ class Asura_WriteToStream_Bitfield_Wrapper {
 public:
     Asura_WriteToStream_Bitfield_Wrapper(const T &xValue) : m_xValue(xValue) {}
     // match: 0x00B35AB0
-    void Add(const unsigned int xValue, const unsigned int uNumberOfBits) {}
+    void Add(const T xValue, const unsigned int uNumberOfBits) {}
 private:
     Asura_WriteToStream_Bitfield_Wrapper &operator=(const Asura_WriteToStream_Bitfield_Wrapper &);
     const T &m_xValue;
