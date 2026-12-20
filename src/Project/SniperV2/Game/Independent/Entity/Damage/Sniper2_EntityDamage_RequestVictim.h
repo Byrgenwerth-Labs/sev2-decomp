@@ -266,7 +266,7 @@ public:
 
 // pdbx: 0xF55D, 72 bytes, vtable 0x019E778C
 class Sniper2_EntityDamage_RequestRadial : public Sniper2_EntityDamage_RequestSpatial {
-    friend class Sniper2_Message_EntityDamage_RequestRadial;
+    friend class Sniper2_Message_EntityDamage_RequestRadial; // guess: Sniper2_Message_EntityDamage_RequestRadial reads RequestRadial protected members in Pack and Unpack
 public:
     Sniper2_EntityDamage_RequestRadial();
     Sniper2_EntityDamage_RequestRadial(const Asura_Vector_3 &xOrigin, const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const unsigned int uFromGuid, const unsigned int uFromMarkerPointHash, const float fTimeStamp, const float finitialDamage, const float fMaxImpulseStrength, const unsigned int uIgnoreGuid, const float fRadiusFor100PercentDamage, const float fRadiusFor0PercentDamage, const bool bPerformLOSTest, const unsigned int uCollisionTypeHash, unsigned int uParentGuid, const bool bSecondary, unsigned int uDamageTicket);

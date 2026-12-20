@@ -22,7 +22,36 @@ private:
     /* 0x005C */ Asura_BitUnpacker m_xBitUnpacker;
     Sniper2_Message_EntityDamage_RequestRadial(const void *pData);
     Sniper2_Message_EntityDamage_RequestRadial(const Sniper2_Message_EntityDamage_RequestRadial &);
-    // match: 0x01607200
-    ~Sniper2_Message_EntityDamage_RequestRadial() {}
+    ~Sniper2_Message_EntityDamage_RequestRadial();
     Sniper2_Message_EntityDamage_RequestRadial &operator=(const Sniper2_Message_EntityDamage_RequestRadial &);
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01607200
+inline Sniper2_Message_EntityDamage_RequestRadial::~Sniper2_Message_EntityDamage_RequestRadial() {}
