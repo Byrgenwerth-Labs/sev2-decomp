@@ -75,4 +75,3 @@ private:
     static unsigned int s_xNextLobbyHandle;
     static unsigned int s_xCurrentLobbySystemLobbyHandle;
 };
-

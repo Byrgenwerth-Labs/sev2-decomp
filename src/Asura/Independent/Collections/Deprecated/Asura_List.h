@@ -460,10 +460,10 @@ inline void Asura_List<T>::RemoveNodeFromList(Asura_List_Node<T> *pxNode)
 template<class T>
 class Asura_List_It {
 public:
+
     // match: 0x014120C0
     Asura_List_It(Asura_List<T> &xList)
     {
-
         m_pxList = &xList;
         Restart();
     }
