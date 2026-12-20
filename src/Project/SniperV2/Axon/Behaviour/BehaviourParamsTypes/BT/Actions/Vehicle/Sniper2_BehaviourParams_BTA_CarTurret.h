@@ -4,7 +4,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x16BD8, 36 bytes, vtable 0x019D30B8
+// vtable: 0x019D30B8
 class Sniper2_BehaviourParams_BTA_CarTurret : public Axon_BehaviourParams_BTA_Base {
 public:
     typedef Axon_BehaviourParams_BTA_Base PARENT;
@@ -12,10 +12,12 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+    // match: 0x014B4660
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x014B46B0
+    static const char *GetTypeNameStatic() { return "Car Turret"; }
     /* 0x0020 */ bool m_bOnlyFireOnMessage;
     /* 0x0021 */ bool m_bAimContinuously;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };
