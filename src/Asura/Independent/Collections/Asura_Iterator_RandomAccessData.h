@@ -98,6 +98,10 @@ inline const typename Asura_ConstIterator_RandomAccess<CollectionType>::DataType
 template <class CollectionType>
 inline bool Asura_ConstIterator_RandomAccess<CollectionType>::IsIterating() const
 { return m_uCurrent < m_pxConstCollection->GetSize(); }
+// match: 0x00D4F190
+template <class CollectionType>
+inline bool Asura_ConstIterator_RandomAccess<CollectionType>::IsDone() const
+{ return !IsIterating(); }
 
 
 
@@ -172,31 +176,27 @@ inline bool Asura_ConstIterator_RandomAccess<CollectionType>::IsIterating() cons
 
 
 
+template <class CollectionType>
+class Asura_Iterator_RandomAccess : public Asura_ConstIterator_RandomAccess<CollectionType> {
+    friend class Asura_CollectionIterator_Factory<Asura_Iterator_RandomAccess<CollectionType> >;
+public:
+    typedef Asura_Iterator_RandomAccess<CollectionType> THIS_CLASS;
+    typedef Asura_ConstIterator_RandomAccess<CollectionType> PARENT;
+    typedef typename CollectionType::DataType DataType;
 
+    // match: 0x00D4F2E0
+    DataType *GetDataPointer() const { return this->m_pxCollection->GetPointerToBegin() + this->m_uCurrent; }
+    // match: 0x00D4F0E0
+    DataType &GetData() const { return *GetDataPointer(); }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+protected:
+    // match: 0x00D4FB70
+    Asura_Iterator_RandomAccess(const bool bValid, CollectionType &xCollection)
+        : PARENT(bValid, xCollection) {}
+    // match: 0x00D4FBD0
+    Asura_Iterator_RandomAccess(CollectionType &xCollection, DataType &xInitialData)
+        : PARENT(xCollection, xInitialData) {}
+};
 
 
 

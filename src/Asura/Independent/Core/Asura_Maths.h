@@ -366,10 +366,10 @@ public:
 namespace Asura_Maths {
 // addr: 0x013ED220
 void OrientationFromDirection(Asura_Matrix_3x3 &, const Asura_Vector_3 &);
-
 // addr: 0x00CA8560
 bool RayIntersectsSphere(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, float, float *, bool);
-
+// match: 0x00D50370
+static inline bool IsPowerOf2(unsigned int uValue) { return ((uValue - 1) & uValue) == 0; }
 // addr: 0x01E5F780
 extern const Asura_Vector_2 ZeroVector2;
 // addr: 0x01E5F788

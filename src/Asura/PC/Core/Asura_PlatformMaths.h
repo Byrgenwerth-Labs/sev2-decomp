@@ -161,23 +161,23 @@ static inline unsigned int GetCeilLog2(unsigned int uValue)
 
 
 
+// match: 0x00D503C0
+static inline unsigned int GetCeilPow2(unsigned int uValueOld)
+{
+    if (uValueOld <= 1u) {
+        return uValueOld;
+    }
+    unsigned int uNShift = 0u;
+    for (unsigned int uValue = uValueOld; uValue != 0u; uValue >>= 1, ++uNShift) {
+    }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    unsigned int uValueNew = 1 << (uNShift - 1);
+    if (uValueNew < uValueOld) {
+        uValueNew = uValueNew << 1;
+    }
+    return uValueNew;
+}
 
 
 

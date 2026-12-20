@@ -46,9 +46,12 @@ public:
     Iterator GetBegin();
     ConstIterator GetEnd() const;
     Iterator GetEnd();
+    Iterator BeginIteration();
+    ConstIterator BeginIteration() const;
 
 private:
     T *InsertIndexReturningData(const unsigned int uIndex, const T &xData);
+    T *GetPointerToBegin();
     const T *GetPointerToBegin() const;
     T *Allocate(const unsigned int uCapacity);
     void Deallocate(T *&pxDataArray);
@@ -59,9 +62,6 @@ private:
     unsigned int m_uSize;
     T *m_pxData;
 };
-
-
-
 
 
 
@@ -191,6 +191,9 @@ inline unsigned int Asura_Collection_Vector<T>::GetCapacity() const { return m_u
 template <class T>
 inline bool Asura_Collection_Vector<T>::IsFull() const { return m_uSize == m_uCapacity; }
 
+// match: 0x00D4F020
+template <class T>
+inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>::BeginIteration() { return GetBegin(); }
 
 
 
@@ -225,15 +228,10 @@ inline bool Asura_Collection_Vector<T>::IsFull() const { return m_uSize == m_uCa
 
 
 
-
-
-
-
-
-
-
-
-
+// match: 0x00D4F400
+template <class T>
+inline T *Asura_Collection_Vector<T>::GetPointerToBegin()
+{ return m_pxData; }
 // match: 0x01211A40
 template <class T>
 inline const T *Asura_Collection_Vector<T>::GetPointerToBegin() const
@@ -412,10 +410,12 @@ void Asura_Collection_Vector<T>::Release()
     Deallocate(m_pxData);
     m_uCapacity = 0;
 }
-
-
-
-
+// match: 0x00D4F570
+template <class T>
+typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>::GetBegin()
+{
+    return Asura_CollectionIterator_Factory<Iterator>::Create(*this, GetPointerToBegin());
+}
 
 
 

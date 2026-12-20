@@ -69,13 +69,13 @@ public:
 
 
 
-
-
-
-
-
-
-
+    // match: 0x00D4FAB0
+    template <class Collection>
+    static Iterator Create(Collection &xCollection)
+    {
+        const bool bIsEmpty = xCollection.IsEmpty();
+        return Iterator(!bIsEmpty, xCollection);
+    }
 
 
 

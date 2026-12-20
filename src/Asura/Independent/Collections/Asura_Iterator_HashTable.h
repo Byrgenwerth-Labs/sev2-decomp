@@ -1,66 +1,114 @@
 #pragma once
 
+#include "Collections/Asura_CollectionHelper_Iteration.h"
+
 struct Asura_IteratorTag_Forward;
 
-// pdbx: class template (53 instances in PDB)
 namespace Asura_CollectionHelper_Algorithms { namespace Implementation {
 template <typename T>
 class HashTable_InitialData {
 public:
-    HashTable_InitialData(const unsigned int, T *);
+    HashTable_InitialData(const unsigned int uBucket, T *pxNode) : m_uBucket(uBucket), m_pxNode(pxNode) {}
 private:
     HashTable_InitialData();
     HashTable_InitialData(const Asura_CollectionHelper_Algorithms::Implementation::HashTable_InitialData<T> &);
 public:
-    unsigned int GetBucket() const;
-    T *GetNode() const;
+    unsigned int GetBucket() const { return m_uBucket; }
+    T *GetNode() const { return m_pxNode; }
 private:
-    /* 0x0000 */ unsigned int m_uBucket;
-    /* 0x0004 */ T *m_pxNode;
+    unsigned int m_uBucket;
+    T *m_pxNode;
     Asura_CollectionHelper_Algorithms::Implementation::HashTable_InitialData<T> &operator=(const Asura_CollectionHelper_Algorithms::Implementation::HashTable_InitialData<T> &);
 };
 } }
 
-// pdbx: class template (40 instances in PDB); trait-varying methods omitted
 template <typename T1, typename T2, typename T3>
 class Asura_ConstIterator_HashTable {
+    friend class Asura_CollectionIterator_Factory<Asura_ConstIterator_HashTable<T1, T2, T3> >;
 public:
     typedef Asura_ConstIterator_HashTable<T1, T2, T3> THIS_CLASS;
     typedef T1 CollectionType;
     typedef Asura_IteratorTag_Forward CategoryType;
     typedef T2 DataType;
+
     Asura_ConstIterator_HashTable<T1, T2, T3> &operator=(const Asura_ConstIterator_HashTable<T1, T2, T3> &);
     const Asura_ConstIterator_HashTable<T1, T2, T3> &operator++();
     Asura_ConstIterator_HashTable<T1, T2, T3> operator++(int);
-    void Next();
+
+    // match: 0x00D4F850
+    void Next()
+    {
+        T3 *pxNode = m_pxNode;
+        if (pxNode == NULL) {
+            return;
+        }
+        pxNode = pxNode->GetNext();
+        unsigned int uBucketNum = m_uBucketNum;
+        unsigned int uBucketsSize = m_pxCollection->m_uBucketsSize;
+        while (pxNode == NULL && ++uBucketNum < uBucketsSize) {
+            pxNode = m_pxCollection->m_ppBucketArray[uBucketNum];
+        }
+        m_pxNode = pxNode;
+        m_uBucketNum = uBucketNum;
+    }
+
     const T2 &GetData() const;
     const T2 *GetDataPointer() const;
-    const T3 *GetCurrentNode() const;
-    bool IsIterating() const;
-    bool IsDone() const;
-    bool IsValid() const;
-    bool IsInvalid() const;
+    const T3 *GetCurrentNode() const { return m_pxNode; }
+    bool IsIterating() const { return m_pxNode != NULL; }
+    // match: 0x00D4F290
+    bool IsDone() const { return m_pxNode == NULL; }
+    bool IsValid() const { return m_pxNode != NULL; }
+    bool IsInvalid() const { return m_pxNode == NULL; }
     bool operator==(const Asura_ConstIterator_HashTable<T1, T2, T3> &) const;
     bool operator!=(const Asura_ConstIterator_HashTable<T1, T2, T3> &) const;
+
 protected:
-    /* 0x0000 */ const T1 *m_pxCollection;
-    /* 0x0004 */ unsigned int m_uBucketNum;
-    /* 0x0008 */ T3 *m_pxNode;
-    // pdbx: omitted 4 method(s) with varying/trait-dependent signatures
+    // match: 0x00D4FF10
+    Asura_ConstIterator_HashTable(const bool bBegin, const T1 &xCollection)
+        : m_pxCollection(&xCollection)
+        , m_uBucketNum(0)
+        , m_pxNode(bBegin ? xCollection.m_ppBucketArray[0] : NULL)
+    {
+        if (bBegin) {
+            while (m_pxNode == NULL && ++m_uBucketNum < m_pxCollection->m_uBucketsSize) {
+                m_pxNode = m_pxCollection->m_ppBucketArray[m_uBucketNum];
+            }
+        }
+    }
+
+    const T1 *m_pxCollection;
+    unsigned int m_uBucketNum;
+    T3 *m_pxNode;
 };
 
-// pdbx: class template (37 instances in PDB); trait-varying methods omitted
 template <typename T1, typename T2, typename T3>
 class Asura_Iterator_HashTable : public Asura_ConstIterator_HashTable<T1, T2, T3> {
+    friend class Asura_CollectionIterator_Factory<Asura_Iterator_HashTable<T1, T2, T3> >;
 public:
     typedef Asura_Iterator_HashTable<T1, T2, T3> THIS_CLASS;
     typedef Asura_ConstIterator_HashTable<T1, T2, T3> PARENT;
     typedef T1 CollectionType;
     typedef Asura_IteratorTag_Forward CategoryType;
     typedef T2 DataType;
+
     Asura_Iterator_HashTable<T1, T2, T3> &operator=(const Asura_Iterator_HashTable<T1, T2, T3> &);
-    T2 &GetData() const;
+
+    // match: 0x00D4F1F0
+    T2 &GetData() const
+    {
+        T2 *pxData;
+        this->m_pxNode->GetData(pxData);
+        return *pxData;
+    }
+
     T2 *GetDataPointer() const;
-    T3 *GetCurrentNode() const;
-    // pdbx: omitted 3 method(s) with varying/trait-dependent signatures
+    T3 *GetCurrentNode() const { return this->m_pxNode; }
+
+protected:
+    // match: 0x00D4FC30
+    Asura_Iterator_HashTable(const bool bBegin, T1 &xCollection)
+        : Asura_ConstIterator_HashTable<T1, T2, T3>(bBegin, xCollection)
+    {
+    }
 };
