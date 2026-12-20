@@ -1435,23 +1435,18 @@ bool Asura_MemoryManagement_Core::RegisterAllocation(void *pMem, const unsigned 
 
 
 
-
-
-
-
 // pdbx: overlap: the first line entry of Asura_MemoryManagement_Core::UnregisterAllocation is line 1442, but line 1439 is the first free one
 // match: 0x00CCE2C0
-// stop: incomplete: partial lift
-// Asura_MemoryManagement_Core::UnregisterAllocation
+// stop: CRC ucIgnore scope id differs (0 bytes differ)
 bool Asura_MemoryManagement_Core::UnregisterAllocation(void *pMem, ASURA_MM_EVENT_ID eEventID, const char *szFile, const int iLine, const unsigned int uPlatformFlags, void **ppActualAddress, unsigned int *puActualSize, const char *szExternalFunctionName, const bool bRegisterForCheckpoint)
 {
-    Asura_MemoryNode *node;
-    const char *szFileToOutput;
+    const char *szFileToOutput = (szFile == NULL) ? szUNKNOWN_FILE : szFile;
     Asura_MemoryNode *pxPrevNode;
-    unsigned int uMinSizeToReport;
-    
-    szFileToOutput = szFile;
-    node = FindMemoryNode(pMem, &pxPrevNode);
+    Asura_MemoryNode *node = FindMemoryNode(pMem, &pxPrevNode);
+
+
+
+
     ASURA_ASSERT(node!=0, "No matching address found for deallocate");
     if (node == NULL) {
         __Asura_LogfileOutput(MEMORYLOGFILE, "No matching address found for deallocate\n");
@@ -1459,7 +1454,7 @@ bool Asura_MemoryManagement_Core::UnregisterAllocation(void *pMem, ASURA_MM_EVEN
         return false;
     }
     if (dbg_bLogAllMemDeallocs) {
-        uMinSizeToReport = dbg_uMinDeallocSizeToReport;
+        unsigned int uMinSizeToReport = dbg_uMinDeallocSizeToReport;
         if (node->GetReportedSize() >= uMinSizeToReport) {
 
 
@@ -1474,28 +1469,32 @@ bool Asura_MemoryManagement_Core::UnregisterAllocation(void *pMem, ASURA_MM_EVEN
 
     if (!g_bIgnoreNewAndDeleteTypeMismatch) {
 
-        if (eEventID == ASURA_DELETE && eEventID != ASURA_DELETE) {
+        if (eEventID == ASURA_DELETE && node->m_uAllocationType != ASURA_NEW) {
+
+
+
+
 
 
             ASURA_ASSERT(0, "delete called for memory not alloced with new");
             __Asura_LogfileOutput(MEMORYLOGFILE, "delete called for memory not alloced with new\n");
             __Asura_LogfileOutput(MEMORYLOGFILE, "no information on location of delete\n");
         } else {
-            if (eEventID == ASURA_DELETEARRAY && node->m_uAllocationType != 2u) {
+            if (eEventID == ASURA_DELETEARRAY && node->m_uAllocationType != ASURA_NEWARRAY) {
 
 
                 ASURA_ASSERT(0, "delete [] called for memory not alloced with new []");
                 __Asura_LogfileOutput(MEMORYLOGFILE, "delete [] called for memory not alloced with new []\n");
                 __Asura_LogfileOutput(MEMORYLOGFILE, "no information on location of delete\n");
             } else {
-                if (eEventID == ASURA_DELETEALIGN && node->m_uAllocationType != 1u) {
+                if (eEventID == ASURA_DELETEALIGN && node->m_uAllocationType != ASURA_NEWALIGN) {
 
 
                     ASURA_ASSERT(0, "delete align called for memory not alloced with new align");
                     __Asura_LogfileOutput(MEMORYLOGFILE, "delete align called for memory not alloced with new align\n");
                     __Asura_LogfileOutput(MEMORYLOGFILE, "called from %s, line %d\n", szFileToOutput, iLine);
                 } else {
-                    if (eEventID == ASURA_DEALLOC && node->m_uAllocationType != 3u) {
+                    if (eEventID == ASURA_DEALLOC && node->m_uAllocationType != ASURA_ALLOC) {
 
                         ASURA_ASSERT(0, "Deallocate called for memory not alloced by Allocate");
                         __Asura_LogfileOutput(MEMORYLOGFILE, "Deallocate called for memory not alloced my Allocate\n");
@@ -1528,25 +1527,24 @@ bool Asura_MemoryManagement_Core::UnregisterAllocation(void *pMem, ASURA_MM_EVEN
     ReleaseMemoryNode(node, pxPrevNode, bRegisterForCheckpoint);
     return true;
 }
-// pdbx: overlap: the first line entry of Asura_MemoryManagement_Core::Allocate is line 1532, but line 1529 is the first free one
 // match: 0x00CCE880
-// stop: incomplete: partial lift
-// Asura_MemoryManagement_Core::Allocate
 void *Asura_MemoryManagement_Core::Allocate(unsigned int uNumBytes, ASURA_MM_EVENT_ID eEventID, unsigned int uAlignment, const char *szFile, int iLine, unsigned int uPlatformFlags, unsigned int uReturnAddr)
 {
-    // pdbx: partial lift (5 of 351 instructions unrecognised)
-    bool bRegisterForCheckpoint;
-    unsigned int uBytesToAllocate;
-    void *pActualAddress;
-    void *pMem;
-    unsigned int uActualSize;
-    bool bDumpSummary;
-    unsigned int uOffset;
-    bRegisterForCheckpoint = true;
+    bool bRegisterForCheckpoint = true;
     if (szFile == NULL) {
         szFile = szUNKNOWN_FILE;
         bRegisterForCheckpoint = false;
     }
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1568,53 +1566,53 @@ void *Asura_MemoryManagement_Core::Allocate(unsigned int uNumBytes, ASURA_MM_EVE
 
     g_bInsideAllocate = true;
 
-    if (eEventID <= ASURA_REGISTER_EXTERNAL_ALLOC) {
-        // unrec +0x00C6: jmp dword ptr [ecx*4 + 0xccedb4]
+    switch (eEventID) {
+    case ASURA_NEW:
+        {
+            m_uEventCount_New++;
 
-
-        m_uEventCount_New = m_uEventCount_New + 1;
-        ASURA_ASSERT(!uAlignment, "cannot be aligned");
-        // unrec +0x012C: jmp 0xcceb02
-
-
-
-        m_uEventCount_NewArray = m_uEventCount_NewArray + 1;
-        ASURA_ASSERT(!uAlignment, "cannot be aligned");
-        // unrec +0x0190: jmp 0xcceb02
-
-
-
-        m_uEventCount_NewAlign = m_uEventCount_NewAlign + 1;
-        // unrec +0x01AA: jmp 0xcceb02
-
-
-
-        m_uEventCount_Alloc = m_uEventCount_Alloc + 1;
-        ASURA_ASSERT(!uAlignment, "cannot be aligned");
-        // unrec +0x020E: jmp 0xcceb02
-
-
-
-        m_uEventCount_RegisterExternalAlloc = m_uEventCount_RegisterExternalAlloc + 1;
-    } else {
-
-
-
-        ASURA_ASSERT(0, "Unexpected case");
-        g_bInsideAllocate = false;
-        return NULL;
+            ASURA_ASSERT(!uAlignment, "cannot be aligned");
+            break;
+        }
+    case ASURA_NEWARRAY:
+        {
+            m_uEventCount_NewArray++;
+            ASURA_ASSERT(!uAlignment, "cannot be aligned");
+            break;
+        }
+    case ASURA_NEWALIGN:
+        {
+            m_uEventCount_NewAlign++;
+            break;
+        }
+    case ASURA_ALLOC:
+        {
+            m_uEventCount_Alloc++;
+            ASURA_ASSERT(!uAlignment, "cannot be aligned");
+            break;
+        }
+    case ASURA_REGISTER_EXTERNAL_ALLOC:
+        {
+            m_uEventCount_RegisterExternalAlloc++;
+            break;
+        }
+    default:
+        {
+            ASURA_ASSERT(0, "Unexpected case");
+            g_bInsideAllocate = false;
+            return NULL;
+        }
     }
 
 
 
 
-
-    uBytesToAllocate = uNumBytes + uAlignment;
-
+    unsigned int uBytesToAllocate = uNumBytes + uAlignment;
 
 
 
 
+    void *pMem;
     if (g_uMaxMemToAllocate != 0u && m_uTotalMemoryCurrentlyAlloced + uBytesToAllocate > g_uMaxMemToAllocate) {
 
         ASURA_ASSERT(false, "Out of memory (based on limit set by SetMaxMemToAllocate)");
@@ -1636,7 +1634,7 @@ void *Asura_MemoryManagement_Core::Allocate(unsigned int uNumBytes, ASURA_MM_EVE
 
         if (dbg_bDumpMallocInfoWhenOutOfMemory) {
 
-            bDumpSummary = true;
+            bool bDumpSummary = true;
             if (bDumpSummary) {
 
                 DumpMallocSummary(NULL, NULL);
@@ -1652,10 +1650,10 @@ void *Asura_MemoryManagement_Core::Allocate(unsigned int uNumBytes, ASURA_MM_EVE
     }
 
 
-    pActualAddress = pMem;
+    void *pActualAddress = pMem;
 
 
-    uActualSize = uBytesToAllocate;
+    unsigned int uActualSize = uBytesToAllocate;
 
     if (!RegisterAllocation(pMem, uNumBytes, uBytesToAllocate, eEventID, uAlignment, szFile, iLine, uPlatformFlags, uReturnAddr, NULL, bRegisterForCheckpoint)) {
 
@@ -1671,9 +1669,11 @@ void *Asura_MemoryManagement_Core::Allocate(unsigned int uNumBytes, ASURA_MM_EVE
 
     if (uAlignment != 0u) {
 
-        uOffset = (uAlignment - reinterpret_cast<unsigned int>(pMem)) & (uAlignment - 1); // RULE-EXCEPTION: R4, pointer alignment arithmetic
+        unsigned int uOffset = (uAlignment - reinterpret_cast<unsigned int>(pMem)) & (uAlignment - 1); // RULE-EXCEPTION: R4, pointer alignment arithmetic
         pMem = static_cast<unsigned char *>(pMem) + uOffset;
     }
+
+
 
 
 
