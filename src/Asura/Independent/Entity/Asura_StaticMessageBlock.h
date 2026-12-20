@@ -12,7 +12,9 @@ public:
 
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void ReadOldStaticMessageChunkFromChunkStream(Asura_Chunk_Stream &xStream, unsigned int uVersion, bool bOld);
-    unsigned int GetNumberOfMessagesInBlock() const;
+    // match: 0x00D804C0
+    // Asura_StaticMessageBlock::GetNumberOfMessagesInBlock
+    unsigned int GetNumberOfMessagesInBlock() const { return m_uNumMessages; }
     const Asura_StaticMessage *GetMessagePointer(unsigned int uIndex) const;
     Asura_StaticMessage *GetMessagePointer(unsigned int uIndex);
     void SendMessages(unsigned int uSenderGuid, float fDelay) const;
