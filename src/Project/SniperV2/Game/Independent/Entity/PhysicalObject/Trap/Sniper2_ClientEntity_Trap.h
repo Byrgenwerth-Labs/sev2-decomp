@@ -10,7 +10,7 @@ template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Sniper2_EntityDamage_ApplyToEntity;
 
-// pdbx: 0x249A5, 464 bytes, vtable 0x019E7F90
+// vtable: 0x019E7F90
 class Sniper2_ClientEntity_Trap : public Sniper2_ClientEntity_PhysicalObject {
 public:
     Sniper2_ClientEntity_Trap(unsigned short usClassification);
@@ -22,9 +22,11 @@ public:
     unsigned int GetOwnerGuid() const;
     unsigned int GetPlayerWhoDestroyedThisTrap();
     bool WasTrapShot();
-    void SetCreationTimeStamp(float fTime);
+    // match: 0x015CEA80
+    void SetCreationTimeStamp(float fTime) { m_fCreationTime = fTime; }
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime);
-    virtual void PostCreateInitialise();
+    // match: 0x015CF0E0
+    virtual void PostCreateInitialise() { CreatePlacementEffect(); }
     static Asura_Entity *Create(const Asura_Message *pxMsg);
     static const Asura_Hashed_List<Sniper2_ClientEntity_Trap> *GetList();
     static Sniper2_ClientEntity_Trap *FindEntity(unsigned int uGuid);

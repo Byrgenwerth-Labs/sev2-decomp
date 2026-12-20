@@ -18,7 +18,7 @@ enum Sniper2_Dynamic_Audio_State {
 };
 
 // guess: Sniper2_Spectator_Camera: out-of-line functions in Sniper2_Spectator_Camera.cpp (10)
-// pdbx: 0x247B0, 1116 bytes, vtable 0x01A0DA74
+// vtable: 0x01A0DA74
 class Sniper2_Spectator_Camera : public Sniper2_Actor_Camera {
 public:
     enum Spectator_Mode {

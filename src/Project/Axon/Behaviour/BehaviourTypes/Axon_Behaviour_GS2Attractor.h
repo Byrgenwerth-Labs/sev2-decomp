@@ -7,6 +7,7 @@ class Asura_Vector_2;
 class Axon_BehaviourParams;
 class Axon_Brain;
 
+// vtable: 0x01A12EC0
 // pdbx: 0x4A32, 60 bytes, vtable 0x01A12EC0
 class Axon_Behaviour_GS2AttractorEnRoute : public Axon_Behaviour_GS2Interface {
 public:
@@ -20,7 +21,8 @@ public:
     typedef Axon_Behaviour_GS2Interface PARENT;
     Axon_Behaviour_GS2AttractorEnRoute(Axon_Brain &xBrain);
     virtual bool IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const;
-    virtual const char *GetName() const;
+    // match: 0x018043A0
+    virtual const char *GetName() const { return "GS2 Attractor En-Route"; }
 protected:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
@@ -37,7 +39,7 @@ private:
     /* 0x002C */ Asura_Vector_3 m_xTargetPosition;
     /* 0x0038 */ int m_iNumMovementAttemptsBeforeTeleport;
     static const char *s_pszStateStrings[4];
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 5;
 };
 
 // guess: BehaviourData: read by 1 modules; narrowest common header (2 readers)

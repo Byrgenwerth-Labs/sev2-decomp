@@ -28,7 +28,8 @@ private:
     static unsigned int s_uCacheIndex;
     Sniper2_Message_EntityDamage_RequestVictim(const void *pData);
     Sniper2_Message_EntityDamage_RequestVictim(const Sniper2_Message_EntityDamage_RequestVictim &);
-    ~Sniper2_Message_EntityDamage_RequestVictim();
+    // match: 0x01607B90
+    ~Sniper2_Message_EntityDamage_RequestVictim() {}
     Sniper2_Message_EntityDamage_RequestVictim &operator=(const Sniper2_Message_EntityDamage_RequestVictim &);
 };
 

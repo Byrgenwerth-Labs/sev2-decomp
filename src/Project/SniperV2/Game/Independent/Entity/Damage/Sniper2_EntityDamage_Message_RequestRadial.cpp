@@ -70,11 +70,11 @@ unsigned short Sniper2_Message_EntityDamage_RequestRadial::GetMessageID() const
 {
     if (Sniper2_Game_Core::ShouldCompressDamageMessages()) {
 
-        return 32859;
+        return SNIPER2_MSGID_ENTITYDAMAGE_REQUEST_RADIAL_COMPRESSED;
 
     } else {
 
-        return 32858;
+        return SNIPER2_MSGID_ENTITYDAMAGE_REQUEST_RADIAL;
     }
 }
 // match: 0x01607490

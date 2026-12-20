@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/Triggers/Sniper2_ClientEntity_InteractionTrigger.h"
 
 class Asura_Chunk_Stream;
@@ -19,7 +20,8 @@ public:
     static Sniper2_ClientEntity_SearchTrigger *FindEntity(unsigned int);
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     bool UsedForSearchingParts() const;
-    bool UsedForPlacingParts() const;
+    // match: 0x01521E00
+    bool UsedForPlacingParts() const { return m_bIsPlaced; }
     bool ProcessInput(bool bControlActive);
 protected:
     Sniper2_ClientEntity_SearchTrigger(unsigned short uClassification, unsigned int uGuid);

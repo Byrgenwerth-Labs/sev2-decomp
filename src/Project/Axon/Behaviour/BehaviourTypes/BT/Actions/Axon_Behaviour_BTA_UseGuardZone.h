@@ -7,8 +7,7 @@ class Asura_ServerNode_OrientedNode;
 class Asura_Vector_2;
 class Axon_Brain;
 
-// guess: Axon_Behaviour_BTA_UseGuardZone: out-of-line functions in Axon_Behaviour_BTA_UseGuardZone.cpp (12)
-// pdbx: 0x5185, 76 bytes, vtable 0x01A168C0
+// vtable: 0x01A168C0
 class Axon_Behaviour_BTA_UseGuardZone : public Axon_Behaviour_BTA_Base {
 public:
     enum State {
@@ -36,5 +35,5 @@ private:
     /* 0x0040 */ unsigned int m_uGuardPointGuid;
     /* 0x0044 */ int m_iState;
     /* 0x0048 */ float m_fWaitTimer;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 2;
 };

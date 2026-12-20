@@ -430,6 +430,149 @@ void ctx_load_frame_locals(Ctx *c) {
     }
 }
 
+static bool parse_u32_span(const char *s, size_t n, u32 *out) {
+    if (!n) return false;
+    u64 v = 0;
+    if (n > 2 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X')) {
+        for (size_t i = 2; i < n; i++) {
+            unsigned char ch = (unsigned char)s[i];
+            u32 d = (ch >= '0' && ch <= '9')   ? (u32)(ch - '0')
+                    : (ch >= 'a' && ch <= 'f') ? (u32)(ch - 'a' + 10)
+                    : (ch >= 'A' && ch <= 'F') ? (u32)(ch - 'A' + 10)
+                                               : 16u;
+            if (d > 15u) return false;
+            v = (v << 4) | d;
+            if (v > UINT32_MAX) return false;
+        }
+    } else {
+        for (size_t i = 0; i < n; i++) {
+            unsigned char ch = (unsigned char)s[i];
+            if (ch < '0' || ch > '9') return false;
+            v = v * 10u + (u32)(ch - '0');
+            if (v > UINT32_MAX) return false;
+        }
+    }
+    *out = (u32)v;
+    return true;
+}
+
+typedef struct {
+    u32 func_va;
+    u32 offset;
+    u32 line;
+    u32 order;
+} PdbLineSort;
+
+static int cmp_pdb_line_sort(const void *a, const void *b) {
+    const PdbLineSort *x = a, *y = b;
+    if (x->func_va != y->func_va) return x->func_va < y->func_va ? -1 : 1;
+    if (x->offset != y->offset) return x->offset < y->offset ? -1 : 1;
+    return x->order < y->order ? -1 : x->order > y->order ? 1 : 0;
+}
+
+void ctx_load_pdb_lines(Ctx *c) {
+    if (c->pdb_lines_loaded || !c->have_tabs || !c->tabs.dir) return;
+    c->pdb_lines_loaded = true;
+    char *path = path_join(c->tabs.dir, "lines.tsv");
+    if (!fs_is_file(path)) {
+        free(path);
+        return;
+    }
+    u8 *data = NULL;
+    size_t size = 0;
+    if (!fs_read(path, &data, &size)) {
+        free(path);
+        return;
+    }
+    free(path);
+    const char *p = (const char *)data, *end = p + size;
+    const char *nl = memchr(p, '\n', (size_t)(end - p));
+    if (!nl) {
+        free(data);
+        return;
+    }
+    int c_func = -1, c_off = -1, c_line = -1;
+    const char *hp = p;
+    if (hp + 2 <= nl && hp[0] == '#' && hp[1] == ' ') hp += 2;
+    int col = 0;
+    while (hp < nl) {
+        const char *tab = memchr(hp, '\t', (size_t)(nl - hp));
+        const char *ce = tab ? tab : nl;
+        size_t clen = (size_t)(ce - hp);
+        if (clen && hp[clen - 1] == '\r') clen--;
+        if (clen == 7 && memcmp(hp, "func_va", 7) == 0) c_func = col;
+        else if (clen == 6 && memcmp(hp, "offset", 6) == 0) c_off = col;
+        else if (clen == 4 && memcmp(hp, "line", 4) == 0) c_line = col;
+        col++;
+        if (!tab) break;
+        hp = tab + 1;
+    }
+    if (c_func < 0 || c_off < 0 || c_line < 0) {
+        free(data);
+        return;
+    }
+    c->have_pdb_lines = true;
+    int max_col = c_func;
+    if (c_off > max_col) max_col = c_off;
+    if (c_line > max_col) max_col = c_line;
+    VEC(PdbLineRec) list = {0};
+    bool need_sort = false;
+    u32 prev_fva = 0, prev_off = 0;
+    bool have_prev = false;
+    p = nl + 1;
+    while (p < end) {
+        nl = memchr(p, '\n', (size_t)(end - p));
+        const char *le = nl ? nl : end;
+        if (le > p && le[-1] == '\r') le--;
+        const char *f_p = NULL, *o_p = NULL, *l_p = NULL;
+        size_t f_n = 0, o_n = 0, l_n = 0;
+        const char *cp = p;
+        for (int ci = 0; ci <= max_col && cp <= le; ci++) {
+            const char *tab = memchr(cp, '\t', (size_t)(le - cp));
+            const char *ce = tab ? tab : le;
+            size_t clen = (size_t)(ce - cp);
+            if (ci == c_func) { f_p = cp; f_n = clen; }
+            if (ci == c_off) { o_p = cp; o_n = clen; }
+            if (ci == c_line) { l_p = cp; l_n = clen; }
+            if (!tab) break;
+            cp = tab + 1;
+        }
+        u32 fva = 0, off = 0, lno = 0;
+        if (f_n && o_n && l_n && parse_u32_span(f_p, f_n, &fva) && parse_u32_span(o_p, o_n, &off) &&
+            parse_u32_span(l_p, l_n, &lno)) {
+            if (have_prev && (fva < prev_fva || (fva == prev_fva && off < prev_off))) need_sort = true;
+            prev_fva = fva;
+            prev_off = off;
+            have_prev = true;
+            PdbLineRec rec = {fva, off, lno};
+            vec_push(&list, rec);
+        }
+        p = nl ? nl + 1 : end;
+    }
+    free(data);
+    if (need_sort && list.len > 1) {
+        PdbLineSort *tmp = xmalloc(list.len * sizeof *tmp);
+        for (size_t i = 0; i < list.len; i++) {
+            tmp[i] = (PdbLineSort){list.data[i].func_va, list.data[i].offset, list.data[i].line, (u32)i};
+        }
+        qsort(tmp, list.len, sizeof *tmp, cmp_pdb_line_sort);
+        for (size_t i = 0; i < list.len; i++) {
+            list.data[i] = (PdbLineRec){tmp[i].func_va, tmp[i].offset, tmp[i].line};
+        }
+        free(tmp);
+    }
+    c->pdb_lines = list.data;
+    c->npdb_lines = list.len;
+    for (size_t i = 0; i < c->npdb_lines;) {
+        u32 fva = c->pdb_lines[i].func_va;
+        size_t j = i + 1;
+        while (j < c->npdb_lines && c->pdb_lines[j].func_va == fva) j++;
+        umap_set(&c->pdb_lines_first, fva, i);
+        umap_set(&c->pdb_lines_count, fva, j - i);
+        i = j;
+    }
+}
+
 void ctx_close(Ctx *c) {
     free(c->src_dir);
     free(c->build_dir);
@@ -446,6 +589,9 @@ void ctx_close(Ctx *c) {
     umap_free(&c->local_statics_first);
     free(c->frame_locals);
     umap_free(&c->frame_locals_first);
+    free(c->pdb_lines);
+    umap_free(&c->pdb_lines_first);
+    umap_free(&c->pdb_lines_count);
     if (c->have_pe) {
         pe_relocs_free(&c->relocs);
         pe_imports_free(c->imports, c->nimports);

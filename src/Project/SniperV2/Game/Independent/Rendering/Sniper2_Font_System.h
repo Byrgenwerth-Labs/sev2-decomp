@@ -43,8 +43,10 @@ public:
     static float GetWidthOfChar(wchar_t wcChar, float fScale);
     static unsigned short GetTileOrStringIndexFromCharMap(wchar_t wcChar, unsigned int &uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES &eControlType, bool bAssertIfUndefined);
     static unsigned int GetTileHashFromIndex(const wchar_t &wcChar, const unsigned short uIndex, const unsigned int uControllerIndex, ASURA_CONTROL_MAPPING_TYPES eControlType);
-    static bool GetCharMapUseTileForDisplay(wchar_t wcChar, const unsigned int uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES eControlType);
-    static unsigned short GetStringIndexFromControlType(ASURA_CONTROL_MAPPING_TYPES eControlType, const unsigned short uKeyID);
+    // match: 0x0168FE20
+    static bool GetCharMapUseTileForDisplay(wchar_t wcChar, const unsigned int uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES eControlType) { return Platform_GetCharMapUsesTileForDisplay(wcChar, uCurrentControllerIndex, eControlType); }
+    // match: 0x01690020
+    static unsigned short GetStringIndexFromControlType(ASURA_CONTROL_MAPPING_TYPES eControlType, const unsigned short uKeyID) { return Platform_GetStringIndexFromControlType(eControlType, uKeyID); }
     static bool CheckTileOrStringHash(wchar_t wcChar, unsigned short uLookUp, const unsigned int uKeyID, const unsigned int uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES eControlType);
     static unsigned int ReturnHashForIconTile(unsigned int uIndex);
     static unsigned short GetTileOrStringIndexForIconCharMap(const wchar_t wcChar, unsigned int &uControllerIndex);
@@ -55,7 +57,8 @@ private:
     static unsigned short Platform_GetTileOrStringIndexFromKeyID(const wchar_t &wcChar, const unsigned int uKeyID, const unsigned int uCurrentControllerIndex, const bool bIsAxis);
     static bool Platform_GetCharMapUsesTileForDisplay(const wchar_t wcChar, const unsigned int uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES eControlType);
     static unsigned short GetKeyIDFromCharMap(unsigned short uCharMap, unsigned int &uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES &eControlType, bool &bIsAxis);
-    static unsigned short GetKeyIDFromCharMapUsingBlueprints(unsigned short uCharMap, unsigned int &uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES &eControlType, bool &bIsAxis, bool bUseAxisNegativeID);
+    // match: 0x01690550
+    static unsigned short GetKeyIDFromCharMapUsingBlueprints(unsigned short uCharMap, unsigned int &uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES &eControlType, bool &bIsAxis, bool bUseAxisNegativeID) { return Platform_GetKeyIDFromCharMapUsingBlueprints(uCharMap, uCurrentControllerIndex, eControlType, bIsAxis, bUseAxisNegativeID); }
     static bool Platform_PrintChar(const Asura_Bounding_Rectangle *pxRect, const float fStartX, const float fStartY, float fScale, const unsigned int uColour, const wchar_t wcChar, const unsigned int uTileOrStringHash, ASURA_CONTROL_MAPPING_TYPES eControlType);
     static float Platform_GetWidthOfChar(const wchar_t wcChar, const unsigned int uTileOrStringHash, ASURA_CONTROL_MAPPING_TYPES eControlType, float fScale);
     static unsigned short Platform_GetTileOrStringIndexForSpecialCaseCharMap(const wchar_t wcChar, unsigned int &uControllerIndex);

@@ -106,13 +106,13 @@ private:
 
 
 
-
-
-
-
-
-
-
+// match: 0x00D6ECA0
+inline void Asura_Blueprint_Param_Reference::Reset()
+{
+    m_uBPTypeHashID = 0u;
+    m_uBPHashID = 0u;
+    m_uBPParamHashID = 0u;
+}
 
 
 

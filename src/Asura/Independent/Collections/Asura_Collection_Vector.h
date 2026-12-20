@@ -63,8 +63,8 @@ public:
     Iterator FindIterator(ParamType xTarget);
     ConstIterator FindIterator(ParamType xTarget) const;
     bool FindAndErase(ParamType xData);
-
-
+    Iterator InsertReturningIterator(ParamType xData);
+    Iterator Assign(const unsigned int uSize, ParamType xData);
 
 
 
@@ -561,45 +561,45 @@ inline bool Asura_Collection_Vector<T>::Insert(ParamType xData)
 
 
 
+template <typename T>
+// match: 0x014BCD40
+inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>::InsertReturningIterator(ParamType xData)
+{
+
+    return InsertIndexReturningIterator(m_uSize, xData);
+}
+
+template <typename T>
+// match: 0x014BC920
+inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>::Assign(const unsigned int uSize, ParamType xData)
+{
+    if (uSize > 0)
+    {
+        const unsigned int uNewSize = m_uSize + uSize;
 
 
+        if (uNewSize <= m_uCapacity)
+        {
+            Iterator xFirstIterator = InsertReturningIterator(xData);
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            for (unsigned int u = 1; u < uSize; ++u)
+            {
+                PushBack(xData);
+            }
+            return xFirstIterator;
+        }
+        else
+        {
+            ASURA_ASSERT(false, "Number of elements requested in Assign exceeds capacity of collection.");
+            return Asura_CollectionIterator_Factory<Iterator>::CreateInvalid(*this);
+        }
+    }
+    else
+    {
+        return Asura_CollectionIterator_Factory<Iterator>::CreateInvalid(*this);
+    }
+}
 
 
 

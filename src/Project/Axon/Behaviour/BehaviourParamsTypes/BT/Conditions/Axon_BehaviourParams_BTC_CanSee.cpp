@@ -1,7 +1,7 @@
 #include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_CanSee.h"
 
 #include "ChunkSystem/Asura_Chunk_Stream.h"
-
+#include "Entity/Asura_Entity_Classification.h"
 
 
 
@@ -40,8 +40,8 @@
 // match: 0x01864A50
 Axon_BehaviourParams_BTC_CanSee::Axon_BehaviourParams_BTC_CanSee(const unsigned int uBehaviourType)
     : PARENT(AXON_BP_TYPE_BTC_CAN_SEE, uBehaviourType)
-    , m_xSourceActor(Asura_GuidAndUserData(999u, 2))
-    , m_xTargetObject(Asura_GuidAndUserData(999u, 2))
+    , m_xSourceActor(Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, AsuraEntityClass_PhysicalObject))
+    , m_xTargetObject(Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, AsuraEntityClass_PhysicalObject))
     , m_xMaxKnowledgeLifeTime(1.0f, Axon_MetaValue::METATYPE_CONSTANT)
 {
 

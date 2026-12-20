@@ -13,6 +13,7 @@ public:
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
     int GetDataSize(Asura_StaticMessage *pxStaticMessage) const { return sizeof(*this); }
 
+    // match: 0x01479770
     unsigned int GetLinkGuid() const { return m_uLinkGuid; }
 
     enum {

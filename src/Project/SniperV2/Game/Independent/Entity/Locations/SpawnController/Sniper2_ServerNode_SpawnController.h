@@ -9,12 +9,14 @@ template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Asura_ServerEntity_PhysicalObject;
 
-// pdbx: 0x15404, 28 bytes, vtable 0x019ED464
+// vtable: 0x019ED464
 class Sniper2_SpawnTypeBlueprintAndWeight : public Asura_SpawnTypeBlueprintAndWeight {
 public:
     typedef Asura_SpawnTypeBlueprintAndWeight PARENT;
-    Sniper2_SpawnTypeBlueprintAndWeight();
-    virtual ~Sniper2_SpawnTypeBlueprintAndWeight();
+    // match: 0x01620530
+    Sniper2_SpawnTypeBlueprintAndWeight() : m_xAlertState(Asura_Enum_Wrapper(0, 0xD36B84F3)), m_bPlayerKnowledge(true) {}
+    // match: 0x01620630
+    virtual ~Sniper2_SpawnTypeBlueprintAndWeight() {}
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void Reset();
@@ -38,8 +40,10 @@ public:
     static Asura_Hashed_List<Sniper2_ServerNode_SpawnController> *GetList();
     static Asura_Entity *Create(const unsigned int uGuid);
     void SetSquadGuid(unsigned int);
-    unsigned int GetSquadGuid() const;
-    unsigned int GetAnchorGuid() const;
+    // match: 0x01620380
+    unsigned int GetSquadGuid() const { return m_uSquadGuid; }
+    // match: 0x016203C0
+    unsigned int GetAnchorGuid() const { return m_uAnchorGuid; }
     virtual int GetMaxInPlay() const;
     virtual int GetNumToSpawnInWave() const;
     virtual int GetMaxToSpawn() const;

@@ -454,8 +454,6 @@ public:
 
 
 
-
-
     // match: 0x01022A60
     static unsigned int AddBoundingBox(const Asura_Bounding_Box &, const Asura_Vector_3 &, const Asura_Matrix_3x3 &, const unsigned int) { return 0; }
     static unsigned int AddFrustum(const Asura_Frustum &, const Asura_Vector_3 &, const Asura_Quat &, const unsigned int);

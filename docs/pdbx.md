@@ -28,6 +28,8 @@ tests do).
 | `pdbx.exe place --missing <header> [--object <obj>] [--write]` | inserts every missing PDB inline function of `<header>` (optionally only those `<obj>` owns or references via `xrefs.tsv`) as lifted drafts on their PDB lines, refusing and listing occupied ones |
 | `pdbx.exe linecheck [<file\|dir>...]` | compares every `// match:` function's opening brace (and header closing-brace range) against the PDB's line entries, listing shifts and the nearest blank lines that absorb them |
 | `pdbx.exe linealign <file\|dir>... [--write] [--no-statements]` | aligns each `// match:` function's opening brace to its PDB line by inserting or deleting blank lines only in gaps outside function bodies, reporting partial/blocked shifts and per-function statement line differences against `lines.tsv` |
+| `pdbx.exe stop <file> <0xVA\|name> "<reason>" [--write]` | inserts `// stop: <reason>` after a `// match:` or `// data:` annotation without shifting any annotated function's lines (or refuses); prints the plan without `--write` |
+| `pdbx.exe stop --lift <file> <0xVA\|name> [--write]` | removes the `// stop:` line on `<0xVA\|name>` and restores a blank line above the annotation so all lines below stay in place |
 
 The lookups run `extract` first when a table is missing or stale. A pattern is a case-insensitive substring, or a
 glob when it has `*` or `?` (`find "Asura_Volume::*"`). `func` takes an address inside a function, a decorated
@@ -454,6 +456,33 @@ pdbx.exe linealign <file|dir>... [--write] [--no-statements]
   `new` and `__LINE__` users with `[__LINE__]`), and PDB body lines with no code on them. Exits `0` when every
   checked function is on its PDB line, `1` when any could not reach it, and `2` on usage or I/O errors.
 
+### stop
+
+Inserts or removes a `// stop:` annotation in `<file>` without changing the line count or moving any annotated
+function's opening or closing brace (preserving `__LINE__` in asserts below):
+
+```
+pdbx.exe stop <file> <0xVA|name> "<reason>" [--write]
+pdbx.exe stop --lift <file> <0xVA|name> [--write]
+```
+
+- **Target resolution.** `<0xVA|name>` selects one `// match:` or `// data:` annotation in `<file>` by hex VA,
+  decorated name, exact PDB name, `::last` component(s) (case-sensitive then case-insensitive), or case-insensitive
+  substring; ambiguous matches are listed on stderr.
+- **Line-neutral insertion.** Refuses if the annotation already has `// stop:` or `// pending:`. Otherwise inserts
+  `// stop: <reason>` at the annotation's indentation after `// match:`/`// data:` and absorbs the extra line in
+  priority order: (1) delete a blank line immediately above the annotation (or above attached `//` comment lines),
+  (2) replace a blank line between the annotation and the definition, (3) delete a blank line from the nearest
+  multi-line blank run (else nearest single blank line) above the annotation without crossing any function body,
+  other annotation, multiline comment, backslash-continued macro or `__LINE__`/`ASURA_ASSERT` line, or (4) for
+  `// match:` functions, join the signature onto a standalone `{` on the function's PDB line. Verifies before
+  writing that every annotated function's opening and closing brace lines are unchanged; refuses otherwise.
+- **Line-neutral lift (`--lift`).** Removes the `// stop:` line on `<0xVA|name>` and restores a blank line above the
+  annotation (or above attached `//` comments), keeping every line below in place.
+- **Output and exit codes.** Without `--write`, prints the plan and leaves `<file>` untouched; with `--write`,
+  writes atomically preserving `\r\n` or `\n` line endings. Exits `0` on success, `1` when refused (already
+  stopped, no stop to lift, or no line-neutral placement exists), and `2` on usage, lookup or I/O errors.
+
 ## Performance
 
 On the target (79 MB PDB): `extract` takes about 6 s and writes about 245 MB of tables (lines.tsv 51 MB,
@@ -473,5 +502,5 @@ and the `xref` command over them. Its header `fixture/pdbx_fixture.h` (included 
 template instantiated twice each, and the source's classes to guess; the test checks the draft's lines, `--list`,
 and `header --bank` (`--dry-run`, exact declarations, declared-only inline methods, parameter names, guessed `.cpp`
 owners, generalised `Box<T>` and `rules_scan_types`), plus batched `func`, `module --cards`, `data` (typed and raw
-`--as`), `place --missing [--object]`, `linecheck`, `linealign`, union bitfield grouping, and module-aware
-`type --module`. `pick` is checked on the target only.
+`--as`), `place --missing [--object]`, `linecheck`, `linealign`, `stop` (insert strategies, refusal, CRLF, `--lift`
+and CLI), union bitfield grouping, and module-aware `type --module`. `pick` is checked on the target only.

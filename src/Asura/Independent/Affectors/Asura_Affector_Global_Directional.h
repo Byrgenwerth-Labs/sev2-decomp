@@ -21,7 +21,8 @@ public:
     void SetAsActive(const bool);
     // match: 0x00B37880
     bool IsActive() const { return m_bActive; }
-    void SetVelocity(const Asura_Vector_3 &xVel);
+    // match: 0x0162B6F0
+    void SetVelocity(const Asura_Vector_3 &xVel) { m_xVelocity = xVel; }
     // match: 0x00B38720
     const Asura_Vector_3 &GetVelocity() { return m_xVelocity; }
     // match: 0x00B36400

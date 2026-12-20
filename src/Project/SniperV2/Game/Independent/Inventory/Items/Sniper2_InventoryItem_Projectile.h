@@ -13,7 +13,7 @@ class Sniper2_GenericProjectileData;
 class Sniper2_Inventory_Group;
 class Sniper2_Projectile_Arc;
 
-// pdbx: 0x24ADF, 196 bytes, vtable 0x01A02208
+// vtable: 0x01A02208
 class Sniper2_InventoryItem_Projectile : public Sniper2_Inventory_Item {
 public:
     enum ProjectileUsageTypes {
@@ -28,11 +28,13 @@ public:
     virtual ~Sniper2_InventoryItem_Projectile();
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     virtual bool CanUse() const;
-    virtual unsigned int GetUsageType() const;
+    // match: 0x016B6060
+    virtual unsigned int GetUsageType() const { return UT_PROJECTILE; }
     virtual bool RequestEndUsage(const bool bInstant, const unsigned int uTransitionType);
     virtual bool GetCanUseIdling(const bool bInstant, const unsigned int uTransitionType) const;
     virtual void AttachItem(unsigned int uBPHash, Asura_PhysicalObject_AttachmentManager &xAttachmentManager);
-    virtual bool GetReorientateWhenUsing() const;
+    // match: 0x016B60A0
+    virtual bool GetReorientateWhenUsing() const { return GetCurrentState() == Sniper2_Inventory_Item::END_USING; }
     unsigned int GetMaxActiveProjectiles() const;
     void SetProjectileGuid(const unsigned int uGuid);
     unsigned int GetProjectileGuid() const;
@@ -47,7 +49,8 @@ public:
     virtual Sniper2_MovementSpeed GetMovementSpeedLimit() const;
     virtual bool IsAttachIDCritical(unsigned int uAttachID) const;
     virtual unsigned int GetCriticalInventoryItem() const;
-    virtual bool CanCancelUsing() const;
+    // match: 0x016B6100
+    virtual bool CanCancelUsing() const { return true; }
 protected:
     const Sniper2_InventoryItem_Projectile *GetClientProjectile() const;
     virtual void OnStateChange(const unsigned int uOldState, const unsigned int uNewState);
@@ -78,16 +81,16 @@ private:
     /* 0x0074 */ bool m_bDropProjectile;
     /* 0x0078 */ float m_fOwnerLastHealth;
     /* 0x007C */ bool m_bQuickThrow;
-    /* 0x0080 */ unsigned int m_uMarkerHash;
+    /* 0x0080 */ mutable unsigned int m_uMarkerHash;
     unsigned int GetMarkerHash() const;
-    static const unsigned int uMARKERSAMPLES;
+    static const unsigned int uMARKERSAMPLES = 2;
     /* 0x0084 */ Asura_Vector_3 m_axMarkerPosHistory[2];
     /* 0x009C */ Asura_Quat m_axMarkerOriHistory[2];
     /* 0x00BC */ float m_afMarkerHistoryTimes[2];
     Sniper2_InventoryItem_Projectile &operator=(const Sniper2_InventoryItem_Projectile &);
 };
 
-// pdbx: 0x11513, 100 bytes, vtable 0x01A02604
+// vtable: 0x01A02604
 class Sniper2_Projectile_Arc {
 public:
     enum ProjectileArcState {
@@ -104,9 +107,11 @@ public:
     void SetLaunchParameters(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const Asura_Vector_3 &xVelocity);
     Asura_Vector_3 GetArcPosAtTime(const Asura_Vector_3 &xStart, const Asura_Vector_3 &xStartVel, float t);
     /* 0x0004 */ const Sniper2_GenericProjectileData *m_pxProjectileData;
-    void FadeIn();
+    // match: 0x016B8CC0
+    void FadeIn() { m_eFadeState = SNIPER2_PROJECTILE_ARC_FADE_IN; }
     void FadeOut();
-    void SetFadedOut();
+    // match: 0x016B8D10
+    void SetFadedOut() { m_eFadeState = SNIPER2_PROJECTILE_ARC_OFF; m_fAlpha = 0.0f; }
     /* 0x0008 */ unsigned int m_uPFXHandle;
     /* 0x000C */ Asura_Vector_3 m_xPosition;
     /* 0x0018 */ Asura_Matrix_3x3 m_xOrientation;
