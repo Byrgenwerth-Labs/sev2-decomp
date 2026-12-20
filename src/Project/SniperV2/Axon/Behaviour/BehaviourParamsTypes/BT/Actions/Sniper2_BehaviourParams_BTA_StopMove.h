@@ -13,9 +13,11 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+    // match: 0x014B37D0
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x014B3820
+    static const char *GetTypeNameStatic() { return "Stop Move"; }
     /* 0x0020 */ unsigned int m_uMoveID;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

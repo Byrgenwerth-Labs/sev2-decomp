@@ -55,7 +55,8 @@ public:
     unsigned int GetStartupOverrideWidgetID() const;
     void SetStartupOverrideWidgetID(unsigned int uHashStartupOverrideWidgetID);
     unsigned int GetActiveWidgetHash() const;
-    Asura_GUIMenu_Root *GetActiveWidget();
+    // match: 0x00FA1040
+    Asura_GUIMenu_Root *GetActiveWidget() { return m_pxActiveWidget; }
     const Asura_GUIMenu_Root *GetActiveWidget() const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion);
     const Asura_Vector_2 &GetVirtualSize() const;

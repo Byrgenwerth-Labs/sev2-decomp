@@ -173,6 +173,6 @@ private:
     /* 0x0008 */ int m_iRigidBodyHandle;
     /* 0x000C */ Asura_Physics_RigidBodyInstance *m_pxRigidBodyInstance;
     /* 0x0010 */ const Asura_Collision_Object *m_pxCollisionObject;
-    /* 0x0014 */ Asura_Vector_3 m_xPosition;
-    /* 0x0020 */ Asura_Matrix_3x3 m_xOrientation;
+    /* 0x0014 */ mutable Asura_Vector_3 m_xPosition;
+    /* 0x0020 */ mutable Asura_Matrix_3x3 m_xOrientation;
 };

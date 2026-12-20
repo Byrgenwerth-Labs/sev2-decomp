@@ -227,14 +227,14 @@ public:
 
 
 
-
-
+// match: 0x00C71C70
+inline void Asura_Chunk_Stream::Write2BytePadding() { WritePadding((2 - m_iChunkSize) & 1); }
 // match: 0x012416F0
 inline void Asura_Chunk_Stream::Write2BytePadding(const unsigned char ucPad) { WritePadding((2 - m_iChunkSize) & 1, ucPad); }
 // match: 0x01241760
 inline void Asura_Chunk_Stream::Write4BytePadding(const unsigned char ucPad) { WritePadding((4 - m_iChunkSize) & 3, ucPad); }
-
-
+// match: 0x00C719A0
+inline void Asura_Chunk_Stream::Skip2BytePadding() { SkipPadding((2 - m_iChunkSize) & 1); }
 
 
 

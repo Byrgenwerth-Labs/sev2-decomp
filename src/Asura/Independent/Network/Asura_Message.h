@@ -255,10 +255,12 @@ private:
     /* 0x000E */ unsigned short m_usEntityClassification;
     /* 0x0010 */ unsigned int m_uDataSize;
     /* 0x0014 */ void *m_pData;
-    /* 0x0018:0 */ unsigned int m_bGuaranteed : 1;
-    /* 0x0018:1 */ unsigned int m_bIsForwarded : 1;
     union {
-        /* 0x0018:2 */ unsigned int m_bAllocatedOwnData : 1;
+        struct {
+            /* 0x0018:0 */ unsigned int m_bGuaranteed : 1;
+            /* 0x0018:1 */ unsigned int m_bIsForwarded : 1;
+            /* 0x0018:2 */ unsigned int m_bAllocatedOwnData : 1;
+        };
         /* 0x0018 */ unsigned int m_uFlags;
     };
     /* 0x001C */ float SentTime;

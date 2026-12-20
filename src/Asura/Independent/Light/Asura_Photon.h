@@ -106,14 +106,16 @@ private:
     /* 0x0020 */ int m_iHandle;
     union {
         /* 0x0024 */ unsigned int m_uFlags;
-        /* 0x0024:0 */ unsigned int m_bActive : 1;
-        /* 0x0024:1 */ unsigned int m_bHasCorona : 1;
-        /* 0x0024:2 */ unsigned int m_bUsingCustomLightVolume : 1;
-        /* 0x0024:3 */ unsigned int m_bIsDirectional : 1;
-        /* 0x0024:4 */ unsigned int m_bHasAngularLimits : 1;
-        /* 0x0024:5 */ unsigned int m_bIsSunlight : 1;
-        /* 0x0024:6 */ unsigned int m_bIsProjector : 1;
-        /* 0x0024:7 */ unsigned int m_bIsSpotlight : 1;
+        struct {
+            /* 0x0024:0 */ unsigned int m_bActive : 1;
+            /* 0x0024:1 */ unsigned int m_bHasCorona : 1;
+            /* 0x0024:2 */ unsigned int m_bUsingCustomLightVolume : 1;
+            /* 0x0024:3 */ unsigned int m_bIsDirectional : 1;
+            /* 0x0024:4 */ unsigned int m_bHasAngularLimits : 1;
+            /* 0x0024:5 */ unsigned int m_bIsSunlight : 1;
+            /* 0x0024:6 */ unsigned int m_bIsProjector : 1;
+            /* 0x0024:7 */ unsigned int m_bIsSpotlight : 1;
+        };
     };
     /* 0x0028 */ Asura_ShadowParameters m_xShadowParams;
     /* 0x0038 */ float m_fFalloffScale;

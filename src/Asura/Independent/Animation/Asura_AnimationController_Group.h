@@ -57,10 +57,12 @@ public:
 protected:
     union {
         /* 0x0024 */ unsigned int m_uGroupFlags;
-        /* 0x0024:0 */ unsigned int m_uNumChildControllers : 16;
-        /* 0x0024:16 */ unsigned int m_bIsUsingSubsetOfBones : 1;
-        /* 0x0024:17 */ unsigned int m_bDeltasUseBlends : 1;
-        /* 0x0024:18 */ unsigned int m_bNeedsToDeleteTweenStore : 1;
+        struct {
+            /* 0x0024:0 */ unsigned int m_uNumChildControllers : 16;
+            /* 0x0024:16 */ unsigned int m_bIsUsingSubsetOfBones : 1;
+            /* 0x0024:17 */ unsigned int m_bDeltasUseBlends : 1;
+            /* 0x0024:18 */ unsigned int m_bNeedsToDeleteTweenStore : 1;
+        };
     };
     /* 0x0028 */ Asura_Hierarchy_Tween *m_pxTweenStore;
     /* 0x002C */ Asura_AnimationController *m_pxFirstChildController;

@@ -93,8 +93,8 @@ void AsuraAssert_LogClearLog()
 
 
 
+
 // match: 0x00D50810
-// stop: CRC relocation CRC 0x8AC3C2EA vs 0x830FFDEB (data CRC 0xA033CAA7 and all 135 instructions/referents match; likely ucIgnore scope number from logfile macros)
 void AsuraAssert_SetIgnoreAll(bool bIgnore)
 {
     if (bIgnore != g_bIgnoreAllAsserts)
@@ -103,30 +103,30 @@ void AsuraAssert_SetIgnoreAll(bool bIgnore)
 
         if (bIgnore)
         {
-            __Asura_LogfileOutput(Asura_Platform_Assert_GetLogFileName(), "****************************************************************\n");
-            __Asura_LogfileOutput(Asura_Platform_Assert_GetLogFileName(), "*** About to prevent all subsequent asserts from appearing...***\n");
-            __Asura_LogfileOutput(Asura_Platform_Assert_GetLogFileName(), "****************************************************************\n");
-            __Asura_LogfileOutput(Asura_Platform_Assert_GetLogFileName(), "\n\n");
+            ASURA_LOGFILE_OUTPUT(Asura_Platform_Assert_GetLogFileName(), "****************************************************************\n");
+            ASURA_LOGFILE_OUTPUT(Asura_Platform_Assert_GetLogFileName(), "*** About to prevent all subsequent asserts from appearing...***\n");
+            ASURA_LOGFILE_OUTPUT(Asura_Platform_Assert_GetLogFileName(), "****************************************************************\n");
+            ASURA_LOGFILE_OUTPUT(Asura_Platform_Assert_GetLogFileName(), "\n\n");
 
-            __Asura_OutputToDebugger("\n\n");
-            __Asura_OutputToDebugger("****************************************************************\n");
-            __Asura_OutputToDebugger("*** About to prevent all subsequent asserts from appearing...***\n");
-            __Asura_OutputToDebugger("****************************************************************\n");
-            __Asura_OutputToDebugger("* \\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\ \n");
-            __Asura_OutputToDebugger("*  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\\n\n");
+            ASURA_OUTPUT_TO_DEBUGGER("\n\n");
+            ASURA_OUTPUT_TO_DEBUGGER("****************************************************************\n");
+            ASURA_OUTPUT_TO_DEBUGGER("*** About to prevent all subsequent asserts from appearing...***\n");
+            ASURA_OUTPUT_TO_DEBUGGER("****************************************************************\n");
+            ASURA_OUTPUT_TO_DEBUGGER("* \\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\ \n");
+            ASURA_OUTPUT_TO_DEBUGGER("*  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\\n\n");
         }
         else
         {
-            __Asura_LogfileOutput(Asura_Platform_Assert_GetLogFileName(), "****************************************************************\n");
-            __Asura_LogfileOutput(Asura_Platform_Assert_GetLogFileName(), "*** ...re-enabling asserts.                                  ***\n");
-            __Asura_LogfileOutput(Asura_Platform_Assert_GetLogFileName(), "****************************************************************\n");
-            __Asura_LogfileOutput(Asura_Platform_Assert_GetLogFileName(), "\n\n");
+            ASURA_LOGFILE_OUTPUT(Asura_Platform_Assert_GetLogFileName(), "****************************************************************\n");
+            ASURA_LOGFILE_OUTPUT(Asura_Platform_Assert_GetLogFileName(), "*** ...re-enabling asserts.                                  ***\n");
+            ASURA_LOGFILE_OUTPUT(Asura_Platform_Assert_GetLogFileName(), "****************************************************************\n");
+            ASURA_LOGFILE_OUTPUT(Asura_Platform_Assert_GetLogFileName(), "\n\n");
 
-            __Asura_OutputToDebugger("* \\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\ \n");
-            __Asura_OutputToDebugger("*   \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\\n");
-            __Asura_OutputToDebugger("****************************************************************\n");
-            __Asura_OutputToDebugger("*** ...re-enabling asserts.                                  ***\n");
-            __Asura_OutputToDebugger("****************************************************************\n\n");
+            ASURA_OUTPUT_TO_DEBUGGER("* \\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\  /\\ \n");
+            ASURA_OUTPUT_TO_DEBUGGER("*   \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\/  \\\n");
+            ASURA_OUTPUT_TO_DEBUGGER("****************************************************************\n");
+            ASURA_OUTPUT_TO_DEBUGGER("*** ...re-enabling asserts.                                  ***\n");
+            ASURA_OUTPUT_TO_DEBUGGER("****************************************************************\n\n");
         }
 
         g_bIgnoreAllAsserts = bIgnore;

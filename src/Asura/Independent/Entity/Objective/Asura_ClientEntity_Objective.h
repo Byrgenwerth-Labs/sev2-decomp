@@ -1,0 +1,101 @@
+#pragma once
+
+#include "Entity/Asura_Entity_Renderable.h"
+#include "Entity/Objective/Asura_ServerEntity_Objective.h"
+
+class Asura_Chunk_Memory_Stream;
+class Asura_Entity;
+template <typename T> class Asura_Hashed_List;
+template <typename T> class Asura_List;
+class Asura_Message;
+class Asura_Vector_3;
+
+// pdbx: 0x11B78, 200 bytes
+class Asura_ClientEntity_Objective : public Asura_Entity_Renderable {
+public:
+    virtual ~Asura_ClientEntity_Objective();
+    static Asura_Entity *CreateFromCreateMessage(const Asura_Message *pxMessage);
+    virtual void PostCreateInitialise();
+    static bool ConsoleCmd_Objective_GetNumber(unsigned int uIndex, bool bInterrogate, bool bHelp);
+    static bool ConsoleCmd_Objective_GetText(unsigned int uIndex, bool bInterrogate, bool bHelp);
+    static bool ConsoleCmd_Objective_PrintCurrentValue(unsigned int uIndex, bool bInterrogate, bool bHelp);
+    static bool ConsoleCmd_Objective_PrintTargetValue(unsigned int uIndex, bool bInterrogate, bool bHelp);
+    static bool ConsoleCmd_Objective_IsPending(unsigned int uIndex, bool bInterrogate, bool bHelp);
+    static bool ConsoleCmd_Objective_IsReady(unsigned int uIndex, bool bInterrogate, bool bHelp);
+    static bool ConsoleCmd_Objective_IsComplete(unsigned int uIndex, bool bInterrogate, bool bHelp);
+    static bool ConsoleCmd_Objective_IsFailed(unsigned int uIndex, bool bInterrogate, bool bHelp);
+    static bool ConsoleCmd_Objective_IsSkipped(unsigned int uIndex, bool bInterrogate, bool bHelp);
+    static void AddConsoleCommands();
+    virtual bool HandleMessage(const Asura_Message *pxMessage);
+    virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime); // vtable +0x40
+    virtual void Update();
+    virtual void Render();
+    bool IsPending() const;
+    bool IsReady() const;
+    bool IsComplete() const;
+    bool IsFailed() const;
+    bool IsSkipped() const;
+    ASURA_OBJECTIVE_STATE GetState() const;
+    unsigned int GetObjectiveNumber() const;
+    const wchar_t *GetObjectiveText() const;
+    unsigned int GetTextHash() const;
+    unsigned int GetTextPage() const;
+    unsigned int GetMarker(unsigned int uIndex) const;
+    unsigned int GetCurrentVolumeMarker() const;
+    unsigned int GetTargetValue() const;
+    unsigned int GetCurrentValue() const;
+    bool CanDisplay() const;
+    bool GetIsPermanentDisplay() const;
+    bool HasBreadcrumbs() const;
+    float GetObjectiveTime() const;
+    bool IsUpdatingTimer() const;
+    void SetTimerRunning(bool bRunning);
+    void SetEndTime(float fEndTime, float fAssociatedTimeScale);
+    void SetObjectiveTime(float fObjectiveTime);
+    float GetUpdatedTime() const;
+    virtual void SetStatus(ASURA_OBJECTIVE_STATE eNewStatus); // vtable +0x44
+    virtual void SetObjectiveNumber(unsigned int uNewNumber); // vtable +0x48
+    virtual void SetText(unsigned int uTextHash, unsigned int uTextPage); // vtable +0x4C
+    virtual void SetValue(unsigned int uValue); // vtable +0x50
+    void SetMarker(unsigned int uIndex, unsigned int uMarker);
+    virtual void OnCreate(); // vtable +0x54
+    static const Asura_List<Asura_ClientEntity_Objective> *GetSortedList();
+    static Asura_ClientEntity_Objective *FindEntity(unsigned int uGUID);
+    typedef void __cdecl ObjectiveChangedCallback(const Asura_ClientEntity_Objective *, bool, unsigned int, unsigned int, unsigned int, unsigned int);
+    static void SetObjectiveChangedCallback(void (__cdecl *pfnChangeCallbackFunction)(const Asura_ClientEntity_Objective *, bool, unsigned int, unsigned int, unsigned int, unsigned int));
+    typedef void __cdecl ObjectiveTimerChangeCallback(const Asura_ClientEntity_Objective *, bool);
+    static void SetTimerChangeCallback(void (__cdecl *pfnTimerChangeFunction)(const Asura_ClientEntity_Objective *, bool));
+    typedef void __cdecl ObjectiveMarkerVolumeTestPositionCallback(Asura_Vector_3 &);
+    static void SetObjectiveMarkerVolumeTestPositionCallback(void (__cdecl *pfnGetPositionFunction)(Asura_Vector_3 &));
+protected:
+    Asura_ClientEntity_Objective(unsigned short usClassification);
+    virtual void OnEntityActivate();
+    virtual void OnEntityDeactivate();
+    static int Compare(const Asura_ClientEntity_Objective &xOne, const Asura_ClientEntity_Objective &xTwo);
+    /* 0x0058 */ ASURA_OBJECTIVE_STATE m_eObjectiveState;
+    /* 0x005C */ unsigned int m_uTextHash;
+    /* 0x0060 */ unsigned int m_uTextPage;
+    /* 0x0064 */ unsigned int m_uObjectiveNumber;
+    /* 0x0068 */ unsigned int m_uCurrentValue;
+    /* 0x006C */ unsigned int m_uTargetValue;
+    /* 0x0070 */ unsigned int m_uCurrentVolumeMarker;
+    /* 0x0074 */ unsigned int m_auMarkers[8];
+    /* 0x0094 */ bool m_bInitialised;
+    /* 0x0095 */ bool m_bTimerCountingUp;
+    /* 0x0096 */ bool m_bObjectiveTimerRunning;
+    /* 0x0097 */ bool m_bDisplayPermanently;
+    /* 0x0098 */ bool m_bDisplayOnUpdate;
+    /* 0x0099 */ bool m_bFollowingBreadcrumbs;
+    /* 0x009C */ float m_fObjectiveTime;
+    /* 0x00A0 */ float m_fObjectiveEndTime;
+    /* 0x00A4 */ float m_fTimeScaleFromServerEntity;
+    /* 0x00A8 */ float m_fTimeRemaining;
+private:
+    static Asura_List<Asura_ClientEntity_Objective> s_xSortedList;
+    static Asura_Hashed_List<Asura_ClientEntity_Objective> s_xList;
+    static void (__cdecl *s_pfnChangeCallbackFunction)(const Asura_ClientEntity_Objective *, bool, unsigned int, unsigned int, unsigned int, unsigned int);
+    static void (__cdecl *s_pfnTimerChangeCallback)(const Asura_ClientEntity_Objective *, bool);
+    static void (__cdecl *s_pfnGetPositionCallback)(Asura_Vector_3 &);
+public:
+    typedef Asura_Entity_Renderable PARENT;
+};

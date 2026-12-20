@@ -192,8 +192,10 @@ public:
     bool HasDataChanged() const;
     bool IsGettingData() const;
     bool IsWritingData() const;
-    void GetData_Start();
-    bool GetData_Update();
+    // match: 0x0104D510
+    void GetData_Start() { API_GetData_Start(); }
+    // match: 0x0104D5F0
+    bool GetData_Update() { return API_GetData_Update(); }
     void WriteData_Start();
     bool WriteData_Update();
 protected:
@@ -394,7 +396,8 @@ public:
     static const wchar_t *GetMOTD();
     static void SetServerBlacklistSize(unsigned int uSize);
     static void SetIsHostingDedicatedServer(bool bIsDedicated);
-    static bool IsHostingDedicatedServer();
+    // match: 0x0108E020
+    static bool IsHostingDedicatedServer() { return s_bIsHostingDedicatedServer; }
     static bool IsConnectedToDedicatedServer();
     static bool SetPassword(const wchar_t *wszPassword);
     static const wchar_t *GetPassword();
@@ -965,7 +968,8 @@ public:
     unsigned int GetNumPartySlotsReserved() const;
     unsigned int GetNumFreeSlots() const;
     unsigned char GetRound() const;
-    Asura_ReliableConnectionID GetHostID() const;
+    // match: 0x01090C80
+    Asura_ReliableConnectionID GetHostID() const { return m_xData.m_xHostID; }
     bool GetAllowJoinInProgress() const;
     const wchar_t *GetPlayerNameByIndex(unsigned int uIndex) const;
     // match: 0x01037670
@@ -1096,19 +1100,25 @@ public:
     void UpdateData(const Asura_Lobby_PlayerStatusMsg *pxData);
     // match: 0x010C3A00
     const Asura_Platform_Lobby_PlayerData &GetPlatformData() const { return m_xData; }
-    const Asura_ReliableConnectionID &GetID() const;
+    // match: 0x0108FD50
+    const Asura_ReliableConnectionID &GetID() const { return m_xData.m_xID; }
     const Asura_Lobby_PlayerData *GetDataPtr() const;
-    const Asura_NetPlayerID &GetPlayerID() const;
+    // match: 0x01090B40
+    const Asura_NetPlayerID &GetPlayerID() const { return m_xData; }
     bool GetHasClientGuid() const;
-    unsigned int GetClientGuid() const;
-    const wchar_t *GetName() const;
+    // match: 0x01090B80
+    unsigned int GetClientGuid() const { return m_xData.m_uClientGuid; }
+    // match: 0x01090BC0
+    const wchar_t *GetName() const { return m_xData.m_awcName; }
     bool GetReadyStatus() const;
     bool GetInGameStatus() const;
     bool HasRegistered() const;
-    unsigned char GetTeamIndex() const;
+    // match: 0x01090C00
+    unsigned char GetTeamIndex() const { return m_xData.m_ucTeam; }
     const unsigned char *GetProjectClientData() const;
     const unsigned char *GetProjectServerData() const;
-    const Asura_Chat_Data &GetChatData() const;
+    // match: 0x01090C40
+    const Asura_Chat_Data &GetChatData() const { return m_xData.m_xChatData; }
     ASURA_LOBBY_SLOT_TYPE GetAllowedSlotType() const;
     char GetHostScore() const;
     unsigned char GetPartyReservedSlots() const;
@@ -1123,10 +1133,12 @@ public:
     void SetLatency(short sLatency);
     short GetLatency() const;
     unsigned int GetConnectionTimeStamp() const;
-    bool IsLocalPlayer() const;
+    // match: 0x0108FD90
+    bool IsLocalPlayer() const { return m_bLocalPlayer; }
     bool IsBetterHost(const Asura_Lobby_Player *pxOther) const;
     bool IsABestHost() const;
-    bool IsMuted() const;
+    // match: 0x0108FAF0
+    bool IsMuted() const { return m_bMutedLocally; }
     void SetClientGuid(unsigned int uGuid);
     void SetHasClientGuid(bool bHasGuid);
     void SetReadyStatus(bool bReady);
@@ -1136,7 +1148,8 @@ public:
     void SetHostScore(const char cHostScore);
     void SetPartyReservedSlots(unsigned char ucNum);
     void SetPartySize(unsigned char);
-    void SetChatChannel(ASURA_CHAT_TYPE eType, unsigned char uChannels);
+    // match: 0x01091750
+    void SetChatChannel(ASURA_CHAT_TYPE eType, unsigned char uChannels) { m_xData.m_xChatData.m_aucDataChannels[eType] = uChannels; m_bDataChanged = 1; }
     void SetTeam(unsigned char ucTeam);
     void SetProjectClientData(const void *pData);
     void SetProjectServerData(const void *pData);
@@ -1158,11 +1171,13 @@ protected:
     /* 0x00A8 */ unsigned int m_uConnectionTimeStamp;
     union {
         /* 0x00AC */ unsigned char m_ucPlayerFlags;
-        /* 0x00AC:0 */ unsigned int m_bLocalPlayer : 1;
-        /* 0x00AC:1 */ unsigned int m_bDataChanged : 1;
-        /* 0x00AC:2 */ unsigned int m_bDataNew : 1;
-        /* 0x00AC:3 */ unsigned int m_bMutedLocally : 1;
-        /* 0x00AC:4 */ unsigned int PLAYER_UNUSED : 4;
+        struct {
+            /* 0x00AC:0 */ unsigned int m_bLocalPlayer : 1;
+            /* 0x00AC:1 */ unsigned int m_bDataChanged : 1;
+            /* 0x00AC:2 */ unsigned int m_bDataNew : 1;
+            /* 0x00AC:3 */ unsigned int m_bMutedLocally : 1;
+            /* 0x00AC:4 */ unsigned int PLAYER_UNUSED : 4;
+        };
     };
     /* 0x00B0 */ short m_sLatency;
     /* 0x00B4 */ ASURA_LOBBY_NATTYPE m_eNATType;

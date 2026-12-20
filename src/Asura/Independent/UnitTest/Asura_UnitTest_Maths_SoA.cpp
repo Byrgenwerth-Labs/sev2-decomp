@@ -43,8 +43,8 @@ static Asura_SoA_Float xSoaFloat2222(2.0f, 2.0f, 2.0f, 2.0f);
 static Asura_SoA_Float xSoaFloat3333(3.0f, 3.0f, 3.0f, 3.0f);
 
 
-
 // match: 0x01342420
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_SoA_FloatEqualityTest::PerformTest() {
     ASURA_UNITTEST_CHECK(xSoaFloat1234 == xSoaFloat1234);
     ASURA_UNITTEST_CHECK(xSoaFloat1234 == xSoaFloat1234B);
@@ -79,14 +79,14 @@ void Asura_SoA_FloatInequalityTest::PerformTest() {
     ASURA_UNITTEST_CHECK((xSoaFloat0000 != xSoaFloat1230));
     ASURA_UNITTEST_CHECK((xSoaFloat0000 != xSoaFloat1111));
 }
+
 // match: 0x01343820
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_SoA_FloatConstructorsTest::PerformTest() {
     ASURA_UNITTEST_CHECK(Asura_SoA_Float(0.0f) == xSoaFloat0000);
     ASURA_UNITTEST_CHECK(Asura_SoA_Float(1.0f) == xSoaFloat1111);
 }
+
 // match: 0x01343A00
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_SoA_FloatMultiplyTest::PerformTest() {
     ASURA_UNITTEST_CHECK(xSoaFloat0000 == (xSoaFloat0000 * xSoaFloat1234));
     ASURA_UNITTEST_CHECK(xSoaFloat1111 == (xSoaFloat1111 * xSoaFloat1111));
@@ -97,8 +97,8 @@ void Asura_SoA_FloatMultiplyTest::PerformTest() {
     ASURA_UNITTEST_CHECK(xSoaFloat1204 == (xSoaFloat1234 * xSoaFloat1101));
     ASURA_UNITTEST_CHECK(xSoaFloat1230 == (xSoaFloat1234 * xSoaFloat1110));
 }
+
 // match: 0x01344090
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_SoA_FloatAdditionTest::PerformTest() {
     ASURA_UNITTEST_CHECK(xSoaFloat0000 == (xSoaFloat0000 + xSoaFloat0000));
     ASURA_UNITTEST_CHECK(xSoaFloat1111 == (xSoaFloat1111 + xSoaFloat0000));

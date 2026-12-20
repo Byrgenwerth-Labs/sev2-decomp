@@ -19,7 +19,8 @@ public:
         ~CmdBase();
         CmdBase &SetRemoveType(REMOVE eRemove);
         CmdBase &SetRestrictions(unsigned int uRestrict);
-        CmdBase &SetArgumentClass(unsigned int uArgClass);
+        // match: 0x00FA03B0
+        CmdBase &SetArgumentClass(unsigned int) { return *this; }
         bool IsValid();
         static CmdBase &GetDummy();
     protected:

@@ -25,8 +25,10 @@ public:
 private:
     union {
         /* 0x0000 */ unsigned int m_uFlags;
-        /* 0x0000:0 */ unsigned int m_bChangeSequence : 1;
-        /* 0x0000:1 */ unsigned int m_bChangeSpeed : 1;
+        struct {
+            /* 0x0000:0 */ unsigned int m_bChangeSequence : 1;
+            /* 0x0000:1 */ unsigned int m_bChangeSpeed : 1;
+        };
     };
     /* 0x0004 */ unsigned int m_uSequence;
     /* 0x0008 */ float m_fSpeed;

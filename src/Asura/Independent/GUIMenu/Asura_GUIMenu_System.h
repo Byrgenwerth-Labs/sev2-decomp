@@ -214,7 +214,8 @@ public:
     static int GetCurrentLanguage();
     static void StartTextInput(unsigned int uID, wchar_t *wszBuffer, unsigned int uBufferMaxChars, unsigned int &uCursorPosition, bool bClear, const wchar_t *wszMessage);
     static bool IsDoingTextInput();
-    static unsigned int GetIDOfTextInputWidget();
+    // match: 0x00FE9970
+    static unsigned int GetIDOfTextInputWidget() { return s_uTextInputID; }
     static void EndTextInput(bool bCancelled);
     static void SetActiveWidgetConsoleVar(unsigned int uHash);
     static void SetFocusedPageConsoleVar(unsigned int uHash);

@@ -692,13 +692,6 @@ inline bool Asura_AbstractClassFactory<T>::RegisterCreation(const unsigned int u
     return RegisterCreation_Internal(uClassHash, szName, szDescription, xFunctor);
 }
 
-// match: 0x010C1110
-template <class T>
-inline bool Asura_AbstractClassFactory<T>::Create(const unsigned int uClassHash, T *&pxNewClass, const bool bCheckOverrides) const
-{
-    return Create_Internal(uClassHash, pxNewClass, bCheckOverrides);
-}
-
 template <class T>
 inline bool Asura_AbstractClassFactory<T>::Create(const T &xClass, T *&pxNewClass, const bool bCheckOverrides) const
 {
@@ -836,4 +829,11 @@ inline Asura_ConcreteClassFactory_CreationFunctor<T>::Asura_ConcreteClassFactory
     const char *szDescription = NULL;
     const bool bOK = Asura_ConcreteClassFactory::RegisterCreation(uClassHash, szName, szDescription, *this);
     ASURA_ASSERTF(bOK, "Unable to register class 0x%08X", uClassHash);
+}
+
+// match: 0x010C1110
+template <class T>
+inline bool Asura_AbstractClassFactory<T>::Create(const unsigned int uClassHash, T *&pxNewClass, const bool bCheckOverrides) const
+{
+    return Create_Internal(uClassHash, pxNewClass, bCheckOverrides);
 }

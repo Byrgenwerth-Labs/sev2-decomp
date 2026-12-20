@@ -68,6 +68,7 @@ protected:
     Asura_EventCondition &operator=(const Asura_EventCondition &xOther);
 };
 
+// vtable: 0x0193C10C
 // pdbx: 0xE1AE, 4 bytes, vtable 0x0193C10C
 class Asura_EventAction {
 public:
@@ -75,34 +76,47 @@ public:
     public:
         typedef Asura_AbstractClassFactory<Asura_EventAction::Cache> ClassFactory;
         virtual unsigned int GetClassHash() const = 0; // vtable +0x00
-        virtual Asura_EventAction::Cache *Duplicate() const; // vtable +0x04
-        static Asura_AbstractClassFactory<Asura_EventAction::Cache> &GetClassFactory();
-        virtual ~Cache(); // vtable +0x08
+        // match: 0x00D06480
+        virtual Asura_EventAction::Cache *Duplicate() const { Asura_EventAction::Cache *pxNewClass; if (Asura_EventAction::Cache::GetClassFactory().Create(*this, pxNewClass, true)) { return pxNewClass; } else { return NULL; } } // vtable +0x04
+        // match: 0x00D06540
+        static Asura_AbstractClassFactory<Asura_EventAction::Cache> &GetClassFactory() { static Asura_AbstractClassFactory<Asura_EventAction::Cache> xClassFactory; return xClassFactory; }
+        // match: 0x00D066D0
+        virtual ~Cache() { } // vtable +0x08
         virtual void Execute(Asura_EventContextCollection &) const = 0; // vtable +0x0C
-        virtual void OnTimerExpired(Asura_EventContextCollection &xContexts) const; // vtable +0x10
+        // match: 0x00D06620
+        virtual void OnTimerExpired(Asura_EventContextCollection &xContexts) const { } // vtable +0x10
     protected:
-        Cache();
-        Cache(const Asura_EventAction &xAction, const Asura_EventContextCollection &xContexts);
-        Cache(const Asura_EventAction::Cache &xOther);
-        const Asura_EventAction &GetAction() const;
+        Cache() { }
+        // match: 0x00D069A0
+        Cache(const Asura_EventAction &xAction, const Asura_EventContextCollection &xContexts) : m_pxAction(&xAction) { }
+        // match: 0x00D065C0
+        Cache(const Asura_EventAction::Cache &xOther) : m_pxAction(xOther.m_pxAction) { }
+        // match: 0x00D06C30
+        const Asura_EventAction &GetAction() const { return *m_pxAction; }
     private:
         /* 0x0004 */ const Asura_EventAction *m_pxAction;
         Asura_EventAction::Cache &operator=(const Asura_EventAction::Cache &);
     };
     typedef Asura_AbstractClassFactory<Asura_EventAction> ClassFactory;
     virtual unsigned int GetClassHash() const = 0; // vtable +0x00
-    virtual Asura_EventAction *Duplicate() const; // vtable +0x04
+    // match: 0x00D06F10
+    virtual Asura_EventAction *Duplicate() const { Asura_EventAction *pxNewClass; if (Asura_EventAction::GetClassFactory().Create(*this, pxNewClass, true)) { return pxNewClass; } else { return NULL; } } // vtable +0x04
     // match: 0x00CFFD00
     static Asura_AbstractClassFactory<Asura_EventAction> &GetClassFactory() { static Asura_AbstractClassFactory<Asura_EventAction> xClassFactory; return xClassFactory; }
-    virtual bool ReadFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x08
-    virtual bool WriteToChunkStream(Asura_Chunk_Stream &xStream) const; // vtable +0x0C
-    virtual ~Asura_EventAction(); // vtable +0x10
+    // match: 0x00D070D0
+    virtual bool ReadFromChunkStream(Asura_Chunk_Stream &xStream) { return true; } // vtable +0x08
+    // match: 0x00D07110
+    virtual bool WriteToChunkStream(Asura_Chunk_Stream &xStream) const { return true; } // vtable +0x0C
+    // match: 0x00D07090
+    virtual ~Asura_EventAction() { } // vtable +0x10
     virtual bool CanCreateCache(const Asura_EventContextCollection &) const = 0; // vtable +0x14
     virtual Asura_EventAction::Cache *CreateCache(const Asura_EventContextCollection &) const = 0; // vtable +0x18
 protected:
-    Asura_EventAction();
-    Asura_EventAction(const Asura_EventAction &xOther);
-    Asura_EventAction &operator=(const Asura_EventAction &xOther);
+    Asura_EventAction() { }
+    // match: 0x00D06FD0
+    Asura_EventAction(const Asura_EventAction &xOther) { }
+    // match: 0x00D074D0
+    Asura_EventAction &operator=(const Asura_EventAction &xOther) { return *this; }
 };
 
 // pdbx: 0xE215, 8 bytes

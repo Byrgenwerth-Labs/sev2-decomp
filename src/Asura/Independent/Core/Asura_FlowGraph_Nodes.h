@@ -14,7 +14,8 @@ class Asura_Message;
 class Asura_FlowGraph_NodeFactory {
 public:
     Asura_FlowGraph_NodeFactory();
-    virtual ~Asura_FlowGraph_NodeFactory(); // vtable +0x00
+    // match: 0x00C9B580
+    virtual ~Asura_FlowGraph_NodeFactory() {} // vtable +0x00
     void AddSupportedType(const unsigned int uNodeType);
     void RemoveSupportedType(const unsigned int uNodeType);
     virtual Asura_FlowGraph_Node *CreateNode(const unsigned int uNodeType) const; // vtable +0x04
@@ -27,7 +28,8 @@ protected:
 class Asura_FlowGraph_DefaultNodeFactory : public Asura_FlowGraph_NodeFactory {
 public:
     Asura_FlowGraph_DefaultNodeFactory();
-    virtual ~Asura_FlowGraph_DefaultNodeFactory();
+    // match: 0x00C9B520
+    virtual ~Asura_FlowGraph_DefaultNodeFactory() {}
     virtual Asura_FlowGraph_Node *CreateNode(const unsigned int uNodeType) const;
 };
 

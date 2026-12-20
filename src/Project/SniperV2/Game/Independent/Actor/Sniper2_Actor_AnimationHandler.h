@@ -19,10 +19,12 @@ public:
         /* 0x0004 */ unsigned int m_uRegion;
         union {
             /* 0x0008 */ unsigned int m_uFlags;
-            /* 0x0008:0 */ unsigned int m_bSync : 1;
-            /* 0x0008:1 */ unsigned int m_bSetTweenTimeOverride : 1;
-            /* 0x0008:2 */ unsigned int m_bSetSyncOverride : 1;
-            /* 0x0008:3 */ unsigned int m_bSetRegionOverride : 1;
+            struct {
+                /* 0x0008:0 */ unsigned int m_bSync : 1;
+                /* 0x0008:1 */ unsigned int m_bSetTweenTimeOverride : 1;
+                /* 0x0008:2 */ unsigned int m_bSetSyncOverride : 1;
+                /* 0x0008:3 */ unsigned int m_bSetRegionOverride : 1;
+            };
         };
     };
     Sniper2_Actor_AnimationHandler(Sniper2_ClientEntity_Actor &xOwner);
@@ -108,9 +110,11 @@ protected:
     /* 0x005C */ float m_fRagdollFlagParametric;
     union {
         /* 0x0060 */ unsigned int m_uFlags;
-        /* 0x0060:0 */ unsigned int m_bRequestedDefaultAnimation : 1;
-        /* 0x0060:1 */ unsigned int m_bNotFirstUpdate : 1;
-        /* 0x0060:2 */ unsigned int m_bDamaged : 1;
+        struct {
+            /* 0x0060:0 */ unsigned int m_bRequestedDefaultAnimation : 1;
+            /* 0x0060:1 */ unsigned int m_bNotFirstUpdate : 1;
+            /* 0x0060:2 */ unsigned int m_bDamaged : 1;
+        };
     };
 public:
 protected:

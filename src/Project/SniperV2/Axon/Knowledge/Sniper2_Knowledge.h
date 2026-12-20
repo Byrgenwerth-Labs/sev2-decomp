@@ -3,6 +3,8 @@
 class Asura_Chunk_Stream;
 class Asura_String;
 
+const float fSNIPER2_KNOWLEDGE_INVALID_TIMER = LargeFloat;
+
 // pdbx: 0xD7B3, 100 bytes
 class Sniper2_Knowledge {
 public:

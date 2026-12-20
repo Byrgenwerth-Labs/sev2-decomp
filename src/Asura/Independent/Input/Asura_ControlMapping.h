@@ -39,7 +39,7 @@ private:
 
 public:
     Asura_ControlMapping(const Asura_ControlMappingSetup &);
-    Asura_ControlMapping(const float);
+    Asura_ControlMapping(const float fScale) { m_fScale = fScale; m_pxNextMapping = NULL; m_pxOwner = NULL; m_uFlags = 0u; }
     // match: 0x00FF74D0
     virtual ~Asura_ControlMapping() { delete m_pxNextMapping; }
     virtual void ResetValue() = 0;

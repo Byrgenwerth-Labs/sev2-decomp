@@ -82,7 +82,13 @@ public:
     static unsigned int GetFaceMaterialResponse(unsigned int uFaceID);
     static void CalculateFaceNormal(unsigned int uFaceID, Asura_Vector_3 &xNormal);
     static const Asura_AVector3 &GetFaceVertex(unsigned int uFaceID, unsigned int uVertex);
-    static const Asura_AVector3 &GetVertex(unsigned int uVertexID);
+    // match: 0x010D3B10
+    // stop: in-class assert line 384 (push imm8 vs imm32)
+    static const Asura_AVector3 &GetVertex(unsigned int uVertexID)
+    {
+        ASURA_ASSERT(uVertexID < s_uTotalNumberOfVertices, "Code bug: invalid vertex");
+        return s_pxVertices[uVertexID].GetPosition();
+    }
     static bool DoesFaceIntersectAABB(const Asura_AVector3 &xV0, const Asura_AVector3 &xV1, const Asura_AVector3 &xV2, const Asura_Bounding_Box &xTestBB);
     static bool DoesFaceIntersectAABB(const unsigned int uFaceID, const Asura_Bounding_Box &xTestBB);
     static bool DoesEdgeIntersectAABB(const Asura_AVector3 &xEdge0, const Asura_AVector3 &xEdge1, const Asura_Bounding_Box &xTestBB);

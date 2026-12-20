@@ -39,17 +39,19 @@ public:
 private:
     union {
         /* 0x0000 */ unsigned int m_uFlags;
-        /* 0x0000:0 */ unsigned int m_bAutoReverseOn : 1;
-        /* 0x0000:1 */ unsigned int m_bAutoReverseOff : 1;
-        /* 0x0000:2 */ unsigned int m_bPauseOnCollideOn : 1;
-        /* 0x0000:3 */ unsigned int m_bPauseOnCollideOff : 1;
-        /* 0x0000:4 */ unsigned int m_bCollideEnvOn : 1;
-        /* 0x0000:5 */ unsigned int m_bCollideEnvOff : 1;
-        /* 0x0000:6 */ unsigned int m_bCollideStaticOn : 1;
-        /* 0x0000:7 */ unsigned int m_bCollideStaticOff : 1;
-        /* 0x0000:8 */ unsigned int m_bCollideDynamicOn : 1;
-        /* 0x0000:9 */ unsigned int m_bCollideDynamicOff : 1;
-        /* 0x0000:10 */ unsigned int m_uSpareFlags : 22;
+        struct {
+            /* 0x0000:0 */ unsigned int m_bAutoReverseOn : 1;
+            /* 0x0000:1 */ unsigned int m_bAutoReverseOff : 1;
+            /* 0x0000:2 */ unsigned int m_bPauseOnCollideOn : 1;
+            /* 0x0000:3 */ unsigned int m_bPauseOnCollideOff : 1;
+            /* 0x0000:4 */ unsigned int m_bCollideEnvOn : 1;
+            /* 0x0000:5 */ unsigned int m_bCollideEnvOff : 1;
+            /* 0x0000:6 */ unsigned int m_bCollideStaticOn : 1;
+            /* 0x0000:7 */ unsigned int m_bCollideStaticOff : 1;
+            /* 0x0000:8 */ unsigned int m_bCollideDynamicOn : 1;
+            /* 0x0000:9 */ unsigned int m_bCollideDynamicOff : 1;
+            /* 0x0000:10 */ unsigned int m_uSpareFlags : 22;
+        };
     };
 public:
 };

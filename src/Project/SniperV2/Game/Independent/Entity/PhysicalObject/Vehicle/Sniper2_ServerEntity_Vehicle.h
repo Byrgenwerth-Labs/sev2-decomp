@@ -1,0 +1,148 @@
+#pragma once
+
+#include "Entity/PhysicalObject/Sniper2_ServerEntity_PhysicalObject.h"
+
+class Asura_Blueprint;
+class Asura_Chunk_Memory_Stream;
+class Asura_Chunk_Stream;
+template <typename T> class Asura_Hashed_List;
+class Asura_Matrix_3x3;
+class Asura_Message;
+class Asura_OBB;
+class Asura_ServerEntity_PhysicalObject;
+class Asura_Vector_3;
+class Axon_Brain;
+class Sniper2_Brain_Vehicle;
+class Sniper2_Collision_Descriptor;
+class Sniper2_EntityDamage_RequestVictim;
+class Sniper2_ServerEntity_Actor;
+
+// pdbx: 0x2482E, 464 bytes, vtable 0x019E8E00
+class Sniper2_ServerEntity_Vehicle : public Sniper2_ServerEntity_PhysicalObject {
+public:
+    enum {
+        PASSENGER_DRIVER = 0,
+        FRONT_PASSENGER = 1,
+        BACK_PASSENGER_01 = 2,
+        BACK_PASSENGER_02 = 3,
+        BACK_PASSENGER_03 = 4,
+        BACK_PASSENGER_04 = 5,
+        BACK_PASSENGER_05 = 6,
+        BACK_PASSENGER_06 = 7,
+        MAX_PASSENGERS = 8,
+    };
+    enum DismountDirection {
+        DISMOUNT_DIRECTION_BACK = 0,
+        DISMOUNT_DIRECTION_LEFT_NEAR = 1,
+        DISMOUNT_DIRECTION_LEFT_OPPOSITE = 2,
+        DISMOUNT_DIRECTION_RIGHT_NEAR = 3,
+        DISMOUNT_DIRECTION_RIGHT_OPPOSITE = 4,
+    };
+    enum {
+        CURRENT_VEHICLE_CHUNK_VERSION = 6,
+    };
+    struct DismountScheme {
+        /* 0x0000 */ unsigned int m_uPassengerIndex;
+        /* 0x0004 */ Sniper2_ServerEntity_Vehicle::DismountDirection m_uDismountDirection;
+    };
+    static Sniper2_ServerEntity_Vehicle *FindEntity(unsigned int uGUID);
+    static const Asura_Hashed_List<Sniper2_ServerEntity_Vehicle> *GetList();
+    virtual bool HandleMessage(const Asura_Message *pxMessage);
+    virtual void Update();
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
+    virtual Axon_Brain *CreateBrain();
+    virtual void PostLoadInitialise();
+    virtual void PreDestructionShutdown();
+    virtual void OnEntityActivate();
+    virtual void OnEntityDeactivate();
+    virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint);
+    virtual void TakeDamageExtended(const Sniper2_EntityDamage_RequestVictim &xDamage, const bool bForceFatal, const bool bSendMessageToClient);
+    virtual void MakeDead();
+    virtual void TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const bool bInformClients);
+    virtual void CreateAndAddPassenger(unsigned int uPassengerGuid, unsigned int uPassengerBPHashID, unsigned int uPassengerIndex); // vtable +0x58
+    virtual void ReAddPassenger(Sniper2_ServerEntity_Actor *pxPassenger, unsigned int uPassengerIndex); // vtable +0x5C
+    virtual void SetMovementAngle(float fAngle); // vtable +0x60
+    virtual float GetMovementAngle() const; // vtable +0x64
+    virtual void SetTargetTurnDirection(Asura_Vector_3 &xTurnDir); // vtable +0x68
+    virtual const Asura_Vector_3 &GetTargetTurnDirection() const; // vtable +0x6C
+    void GetSurfaceNormalOurPosition(Asura_Vector_3 &xSurfaceNormal);
+    Sniper2_Brain_Vehicle *GetVehicleBrain() const;
+    const Asura_OBB &GetCollisionAvoidanceOBB() const;
+    void SetMovementMode(unsigned int uMoveMode);
+    unsigned int GetMovementMode() const;
+    void PassengerHasDismounted(unsigned int uPassengerGuid);
+    virtual void DriverIsDismounting(bool bIsFastMethod); // vtable +0x70
+    virtual void FrontPassengerIsDismounting(bool bIsFastMethod); // vtable +0x74
+    virtual void PassengerIsDismounting(bool bIsFastMethod, bool bIsLeft, bool bIsBack); // vtable +0x78
+    bool IsVehicleDestroyed() const;
+    void DismountAllPassengers();
+    unsigned int GetPassengerGuid(unsigned int uIndex) const;
+    void SetPassengerGuid(unsigned int, unsigned int);
+    virtual bool IsAPassenger(const unsigned int uGuid) const; // vtable +0x7C
+    virtual unsigned int CountPassengers() const; // vtable +0x80
+    unsigned int GetWheelsDestroyedFlags() const;
+    static unsigned int GetWheelAttachHash(unsigned int uIndex);
+    static void InitialisePassengerDismountShcemes();
+    void SetBehaviourVelocity(float fVelocity);
+    float GetBehaviourVelocity() const;
+protected:
+    Sniper2_ServerEntity_Vehicle(unsigned short usClassification, unsigned int uGUID);
+    virtual ~Sniper2_ServerEntity_Vehicle();
+    virtual void RemovePassenger(unsigned int uGuid); // vtable +0x84
+    virtual void MakeClientUpdateMessage();
+    void SetPassengersToDismount(bool *bPassengersTodismount);
+    void DismountPassengers();
+    void DismountDriverAndFrontPassenger();
+    void DismountOtherPassengers();
+    void DismountCarPassengers();
+    void DismountOtherPassenger();
+    Asura_Blueprint *GetPassengerBP(unsigned int uPassengerIndex);
+    virtual const Sniper2_Collision_Descriptor *GetDefaultCollisionDescriptor(); // vtable +0x88
+    void UpdateMovement();
+    void SetupPhysics();
+    void ShutDownPhysics();
+    virtual void KillPassengers(const Sniper2_EntityDamage_RequestVictim &xDamage); // vtable +0x8C
+    /* 0x007C */ unsigned int m_eMovementState;
+    /* 0x0080 */ bool m_bIsDestroyed;
+    bool GetDismountHasStarted() const;
+    void SetDismountHasStarted(bool bVal);
+    virtual unsigned int GetNumberOfWheels() const; // vtable +0x90
+    virtual void DetachPassengers(); // vtable +0x94
+    virtual void AttachPassengers(); // vtable +0x98
+    virtual unsigned int GetNumberOfFuelCaps() const; // vtable +0x9C
+    virtual unsigned int GetCapHash(unsigned int uIndex) const; // vtable +0xA0
+    virtual void FillCollisionAvoidanceData(); // vtable +0xA4
+    virtual void ProcessCollisions(); // vtable +0xA8
+    virtual unsigned int GetInitialStateForDestroyedContainer(bool bFuelCapKill, unsigned int uFuelCapIndex); // vtable +0xAC
+    unsigned int GetDestroyedVehicleContainerGuid();
+public:
+    typedef Sniper2_ServerEntity_PhysicalObject PARENT;
+    typedef Asura_ServerEntity_PhysicalObject PARENT_ASURA;
+private:
+    /* 0x0084 */ unsigned int m_auPassengers[8];
+    /* 0x00A4 */ bool m_abPassengersToDismount[8];
+    /* 0x00AC */ bool m_abPassengersToldToDismount[8];
+    /* 0x00B4 */ bool m_bWaypointLinksBlocked;
+    /* 0x00B5 */ bool m_bReAddActors;
+    /* 0x00B6 */ bool m_bDismountThreatStatusChecked;
+    /* 0x00B8 */ Sniper2_ServerEntity_Vehicle::DismountScheme *m_pxCurrentDismountScheme;
+    /* 0x00BC */ unsigned int m_uCurrentDismountIndex;
+    /* 0x00C0 */ float m_fDismountTimer;
+    /* 0x00C4 */ bool m_bHasCanvas;
+    /* 0x00C5 */ bool m_bDismountStarted;
+    /* 0x00C6 */ bool m_bDismountResume;
+    /* 0x00C8 */ unsigned int m_uWheelsDestroyedFlags;
+    /* 0x00D0 */ Asura_OBB m_xCollisionAvoidanceOBB;
+    /* 0x0120 */ float m_fBehaviourVelocity;
+    /* 0x0124 */ unsigned int m_uDestroyedVehicleContainerGuid;
+public:
+private:
+    static Asura_Hashed_List<Sniper2_ServerEntity_Vehicle> s_xList;
+    static Sniper2_ServerEntity_Vehicle::DismountScheme s_xSchemeBack[6];
+    static Sniper2_ServerEntity_Vehicle::DismountScheme s_xSchemeLeft1[6];
+    static Sniper2_ServerEntity_Vehicle::DismountScheme s_xSchemeRight1[6];
+    static Sniper2_ServerEntity_Vehicle::DismountScheme s_xSchemeLeft2[6];
+    static Sniper2_ServerEntity_Vehicle::DismountScheme s_xSchemeRight2[6];
+};

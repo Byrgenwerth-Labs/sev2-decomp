@@ -26,7 +26,6 @@
 
 
 // match: 0x00C5C390
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (4/4 functions MATCH, target Asura_Chunk_StartPosition.obj has no .rtc contributions)
 bool Asura_Chunk_StartPosition::Process(int fileHandle) const
 {
     Asura_Environment *env = Asura_Environment_System::GetEnvironment();

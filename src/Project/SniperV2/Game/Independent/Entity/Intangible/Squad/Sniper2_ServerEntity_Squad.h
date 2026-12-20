@@ -58,8 +58,10 @@ protected:
     /* 0x0034 */ Asura_Enum_Wrapper m_xCurrentRole;
     union {
         /* 0x003C */ unsigned int m_uTransientFlags;
-        /* 0x003C:0 */ unsigned int m_bHasRequestedRoleChange : 1;
-        /* 0x003C:1 */ unsigned int m_bIsPriorityTarget : 1;
+        struct {
+            /* 0x003C:0 */ unsigned int m_bHasRequestedRoleChange : 1;
+            /* 0x003C:1 */ unsigned int m_bIsPriorityTarget : 1;
+        };
     };
 private:
     static const unsigned int s_uCURRENT_CHUNK_VERSION;
@@ -205,13 +207,15 @@ private:
     /* 0x0060 */ float m_fTargetReevalutionTimer;
     union {
         /* 0x0064 */ unsigned int m_uFlags;
-        /* 0x0064:0 */ unsigned int m_bIsDefaultSquad : 1;
-        /* 0x0064:1 */ unsigned int m_bEliminatedEventSent : 1;
-        /* 0x0064:2 */ unsigned int m_bHasHadMembers : 1;
-        /* 0x0064:3 */ unsigned int m_bShouldUpdateRoles : 1;
-        /* 0x0064:4 */ unsigned int m_bDontDiscardKnowledge : 1;
-        /* 0x0064:5 */ unsigned int m_bDontDiscardKnowledge_Coop : 1;
-        /* 0x0064:6 */ unsigned int m_bCanPoint : 1;
+        struct {
+            /* 0x0064:0 */ unsigned int m_bIsDefaultSquad : 1;
+            /* 0x0064:1 */ unsigned int m_bEliminatedEventSent : 1;
+            /* 0x0064:2 */ unsigned int m_bHasHadMembers : 1;
+            /* 0x0064:3 */ unsigned int m_bShouldUpdateRoles : 1;
+            /* 0x0064:4 */ unsigned int m_bDontDiscardKnowledge : 1;
+            /* 0x0064:5 */ unsigned int m_bDontDiscardKnowledge_Coop : 1;
+            /* 0x0064:6 */ unsigned int m_bCanPoint : 1;
+        };
     };
     /* 0x0068 */ int m_aiSquadRoleLimits[5];
     /* 0x007C */ unsigned int m_uTransientDataUpdateFrameNumber;

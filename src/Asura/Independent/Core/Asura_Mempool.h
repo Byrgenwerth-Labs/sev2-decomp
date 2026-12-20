@@ -702,9 +702,9 @@ template<class T> class Asura_TrackingHandlePool;
 template<class T>
 class Asura_TrackingHandlePool_Node {
 public:
+
     // match: 0x011DC1A0
-    static Asura_TrackingHandlePool_Node *Create(unsigned int uNumberOfElementsPerPool, int iStartHandle)
-    {
+    static Asura_TrackingHandlePool_Node *Create(unsigned int uNumberOfElementsPerPool, int iStartHandle) {
         Asura_TrackingHandlePool_Node *pxNode = new Asura_TrackingHandlePool_Node;
 
         if (!pxNode) {
@@ -733,8 +733,8 @@ public:
         m_pxHandleList = NULL;
         m_pxNextNode = NULL;
     }
-
     // match: 0x011DBF40
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     ~Asura_TrackingHandlePool_Node() {
         delete[] m_pxElementPool;
         delete m_pxHandleList;

@@ -7,7 +7,8 @@ public:
     Asura_Physics_Vehicle();
     virtual ~Asura_Physics_Vehicle();
     unsigned int GetGuid() const;
-    bool IsDestroyed() const;
+    // match: 0x010D76A0
+    bool IsDestroyed() const { return false; }
     virtual void Update();
     virtual void DebuggingRender();
 
@@ -17,5 +18,6 @@ private:
     static Asura_Hashed_List<Asura_Physics_Vehicle> s_xVehicleList;
 
 public:
-    static Asura_Hashed_List<Asura_Physics_Vehicle> &GetVehicleList();
+    // match: 0x010CF2E0
+    static Asura_Hashed_List<Asura_Physics_Vehicle> &GetVehicleList() { return s_xVehicleList; }
 };

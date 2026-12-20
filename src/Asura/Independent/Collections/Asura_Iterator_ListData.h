@@ -25,7 +25,7 @@ public:
         return *this;
     }
     void Next() { m_pxCurrentNode = m_pxCurrentNode->GetNext(); }
-    void Previous();
+    void Previous() { m_pxCurrentNode = m_pxCurrentNode->GetPrevious(); }
     const THIS_CLASS &operator++();
     THIS_CLASS operator++(int);
     const THIS_CLASS &operator--();

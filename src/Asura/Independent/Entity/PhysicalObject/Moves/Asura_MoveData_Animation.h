@@ -78,11 +78,13 @@ protected:
     /* 0x0034 */ float m_fRequestAnimDuration;
     union {
         /* 0x0038 */ unsigned int m_uFlags;
-        /* 0x0038:0 */ unsigned int m_bAnimatedTween : 1;
-        /* 0x0038:1 */ unsigned int m_bWaitForCompletion : 1;
-        /* 0x0038:2 */ unsigned int m_bLeaveAnimAtEnd : 1;
-        /* 0x0038:3 */ unsigned int m_bDontCalculateVelocity : 1;
-        /* 0x0038:4 */ unsigned int m_bDontCalculateAngularVelocity : 1;
+        struct {
+            /* 0x0038:0 */ unsigned int m_bAnimatedTween : 1;
+            /* 0x0038:1 */ unsigned int m_bWaitForCompletion : 1;
+            /* 0x0038:2 */ unsigned int m_bLeaveAnimAtEnd : 1;
+            /* 0x0038:3 */ unsigned int m_bDontCalculateVelocity : 1;
+            /* 0x0038:4 */ unsigned int m_bDontCalculateAngularVelocity : 1;
+        };
     };
 public:
     typedef Asura_MoveData PARENT;
