@@ -276,7 +276,8 @@ public:
     void SetFlags(unsigned int uFlags);
     bool IsRenderingDisabled() const;
     void SetRenderingDisabledFlag(bool bDisableRendering, bool bNoAnims);
-    bool IsHiddenByConditionVar() const;
+    // match: 0x00F83C60
+    bool IsHiddenByConditionVar() const { return (m_uFlags & 512) != 0; }
     virtual void SetHiddenByConditionVar(bool bTF); // vtable +0x58
     unsigned int GetDisplayConditionCount();
     unsigned int GetDisplayConditionCountIncludingChildren();

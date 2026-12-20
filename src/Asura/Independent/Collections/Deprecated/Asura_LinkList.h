@@ -181,7 +181,27 @@ public:
     Asura_ListElt<T> *Front() const { return m_pxFront; }
     Asura_ListElt<T> *Back() const { return m_pxBack; }
     bool Remove(const T &);
-    bool Remove(Asura_ListElt<T> *);
+    bool Remove(Asura_ListElt<T> *pxToRemove)
+    {
+        if (pxToRemove)
+        {
+            m_uSize--;
+            if (pxToRemove->m_pxNext)
+                pxToRemove->m_pxNext->m_pxPrev = pxToRemove->m_pxPrev;
+            else
+                m_pxBack = pxToRemove->m_pxPrev;
+            if (pxToRemove->m_pxPrev)
+                pxToRemove->m_pxPrev->m_pxNext = pxToRemove->m_pxNext;
+            else
+                m_pxFront = pxToRemove->m_pxNext;
+            s_pMemReturnFuncPtr ? s_pMemReturnFuncPtr(pxToRemove) : delete pxToRemove;
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
 
     unsigned int Size() const { return m_uSize; }
     Asura_LinkList<T> &operator=(const Asura_LinkList<T> &);

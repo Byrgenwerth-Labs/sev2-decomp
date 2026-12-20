@@ -172,7 +172,8 @@ public:
         return s_pfnRenderSubtitleCB;
     }
 
-    void SetUseGameTimeScale(bool bUseGameTimeScale);
+    // match: 0x00F83120
+    void SetUseGameTimeScale(bool bUseGameTimeScale) { m_bUseGameTimeScale = bUseGameTimeScale; }
     bool SetPlaySpeed(float fSpeed);
     float GetPlayedTimeInSeconds();
     bool SetPlayPosition(float fTime);
@@ -193,7 +194,8 @@ public:
     const Asura_Overlay_Quad &GetOverlayQuad() const;
     void RenderDebugInfo();
     bool GetSRGB() const;
-    void SetSRGB(bool bSRGB);
+    // match: 0x00F83170
+    void SetSRGB(bool bSRGB) { m_bSRGB = bSRGB; }
     float GetIOBufferUsed() const;
     void GetAudioBufferInfo(float &fUsed, float &fCapacity);
     float GetTimeElapsedSinceOpen();
