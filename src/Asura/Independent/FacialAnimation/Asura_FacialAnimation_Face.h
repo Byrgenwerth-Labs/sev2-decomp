@@ -69,7 +69,8 @@ public:
     float GetEyeLeftRightScale() { return m_xEyeValues.m_fLeftRightScale; }
     // match: 0x013DB080
     float GetEyeUpDownScale() { return m_xEyeValues.m_fUpDownScale; }
-    unsigned int GetNumEyeBones() const;
+    // match: 0x013D6D00
+    unsigned int GetNumEyeBones() const { return m_uNumEyeBones; }
     const Asura_FacialAnimation_Face_EyeBone *GetEyeBone(unsigned int uIndex) const;
 private:
     /* 0x0000 */ unsigned int m_uNumMuscleGroups;
