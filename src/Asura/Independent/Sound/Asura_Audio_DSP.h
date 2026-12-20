@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Core/Asura_String.h"
+
 class Asura_Chunk_Stream;
 
 enum Asura_Audio_DSPType {
@@ -78,4 +80,17 @@ public:
     virtual Asura_DSP_Params &operator=(const Asura_DSP_Params &xOther);
 
     Params m_xParams;
+};
+
+class Asura_Audio_DSPChain {
+public:
+    Asura_Audio_DSPChain();
+    ~Asura_Audio_DSPChain();
+    void AddEffect(const Asura_Audio_DSPType eType);
+    void Clear();
+    Asura_Audio_DSPChain &operator=(const Asura_Audio_DSPChain &xOther);
+
+    unsigned int m_uNumEffects;
+    Asura_DSP_Params **m_ppxEffects;
+    Asura_String m_xName;
 };
