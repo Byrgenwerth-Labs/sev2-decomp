@@ -63,11 +63,12 @@ public:
 
 
 
-
-
-
-
-
+    // match: 0x00CBBC00
+    template <class Collection>
+    static Iterator CreateInvalid(Collection &xCollection)
+    {
+        return Iterator(false, xCollection);
+    }
 
     // match: 0x00D4FAB0
     template <class Collection>

@@ -49,7 +49,8 @@ public:
     void Reset();
     void SetSelfIllumination(float fContribution, float fColourise, const Asura_RGBA &xColour);
     void SetSelfIlluminationEnable(bool bEnable);
-    const Asura_TextureAnimationController_SelfIllumination *GetSelfIllumination() const;
+    // match: 0x00CB9260
+    const Asura_TextureAnimationController_SelfIllumination *GetSelfIllumination() const { return m_pxSelfIllumination; }
 private:
     void DeleteSelfIllumination();
     /* 0x0000 */ mutable float m_fTimer;
@@ -122,10 +123,14 @@ public:
         m_xColour = xColour;
         m_bEnabled = true;
     }
-    float GetContribution() const;
-    float GetColourise() const;
-    const Asura_RGBA &GetColour() const;
-    bool IsEnabled() const;
+    // match: 0x00CB92A0
+    float GetContribution() const { return m_fContribution; }
+    // match: 0x00CB92E0
+    float GetColourise() const { return m_fColourise; }
+    // match: 0x00CB9320
+    const Asura_RGBA &GetColour() const { return m_xColour; }
+    // match: 0x00CB9360
+    bool IsEnabled() const { return m_bEnabled; }
 private:
     /* 0x0000 */ float m_fContribution;
     /* 0x0004 */ float m_fColourise;
@@ -214,4 +219,10 @@ inline bool Asura_TextureAnimation_System::GetAnimationState(unsigned int uAnimH
 inline unsigned int Asura_TextureAnimation_System::GetMaterialFlags(unsigned int uAnimHash, const Asura_TextureAnimationController *pxController, unsigned int uInitialFlags)
 {
     return GetCurrentHandler().GetMaterialFlags(uAnimHash, pxController, uInitialFlags);
+}
+
+// match: 0x00CB91F0
+inline bool Asura_TextureAnimation_System::GetChangedMaterialFlags(unsigned int uAnimHash, const Asura_TextureAnimationController *pxController, unsigned int *puOutputAddedFlags, unsigned int *puOutputRemovedFlags)
+{
+    return GetCurrentHandler().GetChangedMaterialFlags(uAnimHash, pxController, puOutputAddedFlags, puOutputRemovedFlags);
 }

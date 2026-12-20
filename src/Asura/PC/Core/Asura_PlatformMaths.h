@@ -112,17 +112,17 @@ static inline float Sign(float a)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00CB7E20
+static inline unsigned int GetFloorLog2(unsigned int uValue)
+{
+    unsigned int uLog2 = 0;
+    unsigned int uTest = 2;
+    while (uTest <= uValue) {
+        uTest <<= 1;
+        ++uLog2;
+    }
+    return uLog2;
+}
 
 
 

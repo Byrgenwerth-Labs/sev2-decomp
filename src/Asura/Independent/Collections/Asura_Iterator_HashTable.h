@@ -31,6 +31,10 @@ public:
     typedef Asura_IteratorTag_Forward CategoryType;
     typedef T2 DataType;
 
+    Asura_ConstIterator_HashTable(const Asura_ConstIterator_HashTable<T1, T2, T3> &xOther)
+        : m_pxCollection(xOther.m_pxCollection), m_uBucketNum(xOther.m_uBucketNum), m_pxNode(xOther.m_pxNode)
+    {
+    }
     Asura_ConstIterator_HashTable<T1, T2, T3> &operator=(const Asura_ConstIterator_HashTable<T1, T2, T3> &);
     const Asura_ConstIterator_HashTable<T1, T2, T3> &operator++();
     Asura_ConstIterator_HashTable<T1, T2, T3> operator++(int);
@@ -52,18 +56,40 @@ public:
         m_uBucketNum = uBucketNum;
     }
 
-    const T2 &GetData() const;
-    const T2 *GetDataPointer() const;
+    const T2 &GetData() const
+    {
+        const T2 *pxData;
+        m_pxNode->GetData(pxData);
+        return *pxData;
+    }
+    const T2 *GetDataPointer() const
+    {
+        const T2 *pxData;
+        m_pxNode->GetData(pxData);
+        return pxData;
+    }
+    typename T1::KeyType GetKey() const { return m_pxNode->GetKey(); }
     const T3 *GetCurrentNode() const { return m_pxNode; }
     bool IsIterating() const { return m_pxNode != NULL; }
     // match: 0x00D4F290
     bool IsDone() const { return m_pxNode == NULL; }
-    bool IsValid() const { return m_pxNode != NULL; }
-    bool IsInvalid() const { return m_pxNode == NULL; }
+    bool IsValid() const { return IsIterating(); }
+    bool IsInvalid() const { return !IsIterating(); }
     bool operator==(const Asura_ConstIterator_HashTable<T1, T2, T3> &) const;
     bool operator!=(const Asura_ConstIterator_HashTable<T1, T2, T3> &) const;
 
 protected:
+    template <typename InitialNodeT>
+    Asura_ConstIterator_HashTable(const T1 &xCollection, const Asura_CollectionHelper_Algorithms::Implementation::HashTable_InitialData<InitialNodeT> &xInitial)
+        : m_pxCollection(&xCollection)
+        , m_uBucketNum(xInitial.GetBucket())
+        , m_pxNode(xInitial.GetNode())
+    {
+        while (m_pxNode == NULL && ++m_uBucketNum < m_pxCollection->m_uBucketsSize) {
+            m_pxNode = m_pxCollection->m_ppBucketArray[m_uBucketNum];
+        }
+    }
+
     // match: 0x00D4FF10
     Asura_ConstIterator_HashTable(const bool bBegin, const T1 &xCollection)
         : m_pxCollection(&xCollection)
@@ -102,10 +128,21 @@ public:
         return *pxData;
     }
 
-    T2 *GetDataPointer() const;
+    T2 *GetDataPointer() const
+    {
+        T2 *pxData;
+        this->m_pxNode->GetData(pxData);
+        return pxData;
+    }
     T3 *GetCurrentNode() const { return this->m_pxNode; }
 
 protected:
+    template <typename InitialNodeT>
+    Asura_Iterator_HashTable(T1 &xCollection, Asura_CollectionHelper_Algorithms::Implementation::HashTable_InitialData<InitialNodeT> &xInitial)
+        : Asura_ConstIterator_HashTable<T1, T2, T3>(xCollection, xInitial)
+    {
+    }
+
     // match: 0x00D4FC30
     Asura_Iterator_HashTable(const bool bBegin, T1 &xCollection)
         : Asura_ConstIterator_HashTable<T1, T2, T3>(bBegin, xCollection)

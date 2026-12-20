@@ -1,18 +1,17 @@
 #pragma once
 
 #include "Rendering/Asura_Colour.h"
+#include "Collections/Asura_Collection_HashTable.h"
+#include "Collections/Asura_Collection_BinaryTree.h"
+#include "Core/Asura_Maths.h"
 
 class Asura_Animation;
-template <typename T1, typename T2, typename T3> class Asura_Collection_BinaryTree;
-template <typename T1, typename T2, typename T3> class Asura_Collection_HashTable;
 template <typename T> class Asura_ConstReferenceWrapper;
-template <typename T> struct Asura_Default_Hash;
-namespace Asura_GeneralPurposeFunctors { template <typename T> struct LessThan; }
-class Asura_MaterialResponse_Override_HashTableWrapper;
 class Asura_TextureAnimationController;
 
 // pdbx: 0x6212, 344 bytes
 class Asura_MaterialResponse {
+    friend class Asura_MaterialResponse_System;
 public:
     enum TEXTURE_SLOT_ID {
         ALBEDO_TEXTURE = 0,
@@ -55,7 +54,8 @@ public:
     const Asura_RGBA &GetSpecularColourisation() const;
     float GetSpecularPower() const;
     float GetRimLightingIntensity() const;
-    const Asura_RGBA &GetAlbedoModifierColour() const;
+    // match: 0x00CB8670
+    const Asura_RGBA &GetAlbedoModifierColour() const { return m_xAlbedoModifierColour; }
     float GetReflectivity() const;
     float GetRefractivity() const;
     void GetSelfIllumination(const Asura_TextureAnimationController *const pxTextureAnimationController, float &fContribution, float &fColourise, Asura_RGBA &xColour) const;
@@ -65,7 +65,8 @@ public:
     int GetMaterialIndex() const;
     unsigned int GetTextureAnim() const;
     Asura_MaterialResponse::BLEND_MODE GetBlendMode() const;
-    Asura_MaterialResponse::RENDER_TYPE GetRenderType() const;
+    // match: 0x00CB7AE0
+    Asura_MaterialResponse::RENDER_TYPE GetRenderType() const { return m_eRenderType; }
     Asura_MaterialResponse::SPECIALFX_MODE GetSpecialFXMode() const;
     const Asura_RGBA &GetWaterReflectionColour() const;
     const Asura_RGBA &GetWaterRefractionColour() const;
@@ -76,7 +77,8 @@ public:
     float GetWaterEdgeSoftness() const;
     float GetWaterUVControl(int) const;
     float GetWaterWaveControl(int) const;
-    bool GetRemoveOnReset() const;
+    // match: 0x00CB7180
+    bool GetRemoveOnReset() const { return m_bRemoveOnReset; }
     bool GetDontRender() const;
     bool GetDontCastShadow() const;
     bool GetIgnoreLOS() const;
@@ -96,8 +98,10 @@ public:
     unsigned int GetLoadedTextureCount() const;
     float GetLoadedTexturesRatio() const;
     float GetDiffuseGraphScale() const;
-    unsigned int GetProjectContext() const;
-    unsigned __int64 GetPartialShaderHash() const;
+    // match: 0x00CB86B0
+    unsigned int GetProjectContext() const { return m_uProjectContext; }
+    // match: 0x00CB8380
+    unsigned __int64 GetPartialShaderHash() const { return m_uPartialShaderHash; }
 protected:
     void ValidateTextureIDs();
     bool GetAnimatedFlags(unsigned int &uFlags) const;
@@ -125,15 +129,19 @@ protected:
     /* 0x00B0 */ Asura_MaterialResponse::RENDER_TYPE m_eRenderType;
     union {
         /* 0x00B4 */ unsigned int m_uNonChunkedFlags;
-        /* 0x00B4:0 */ unsigned int m_bRemoveOnReset : 1;
+        struct {
+            /* 0x00B4:0 */ unsigned int m_bRemoveOnReset : 1;
+        };
     };
     union {
         /* 0x00B8 */ unsigned int m_uChunkedFlags;
-        /* 0x00B8:0 */ unsigned int m_bDecal : 1;
-        /* 0x00B8:1 */ unsigned int m_bZPrePass : 1;
-        /* 0x00B8:2 */ unsigned int m_bIgnoreSpecularPrelighting : 1;
-        /* 0x00B8:3 */ unsigned int m_bUseSelfIlluminationGraph : 1;
-        /* 0x00B8:4 */ unsigned int m_bRefractive : 1;
+        struct {
+            /* 0x00B8:0 */ unsigned int m_bDecal : 1;
+            /* 0x00B8:1 */ unsigned int m_bZPrePass : 1;
+            /* 0x00B8:2 */ unsigned int m_bIgnoreSpecularPrelighting : 1;
+            /* 0x00B8:3 */ unsigned int m_bUseSelfIlluminationGraph : 1;
+            /* 0x00B8:4 */ unsigned int m_bRefractive : 1;
+        };
     };
     /* 0x00BC */ unsigned int m_uProjectContext;
     /* 0x00C0 */ Asura_MaterialResponse::SPECIALFX_MODE m_eSpecialFXMode;
@@ -155,28 +163,251 @@ protected:
 // pdbx: 0x6233, 8 bytes
 class Asura_MaterialResponse_Override {
 public:
-    Asura_MaterialResponse_Override();
-    Asura_MaterialResponse_Override(const Asura_MaterialResponse_Override &xOther);
-    Asura_MaterialResponse_Override &operator=(const Asura_MaterialResponse_Override &xOther);
-    void SetMaterialHashIDToOverride(const unsigned int uHashID);
-    unsigned int GetMaterialHashIDToOverride() const;
-    void SetOverrideHashID(const unsigned int uHashID);
-    unsigned int GetOverrideHashID() const;
+    // match: 0x00CB9810
+    Asura_MaterialResponse_Override() {}
+    // match: 0x00CBFE50
+    Asura_MaterialResponse_Override(const Asura_MaterialResponse_Override &xOther) { operator=(xOther); }
+    // match: 0x00CBFEB0
+    Asura_MaterialResponse_Override &operator=(const Asura_MaterialResponse_Override &xOther)
+    {
+        m_uMaterialHashIDToOverride = xOther.m_uMaterialHashIDToOverride;
+        m_uOverrideHashID = xOther.m_uOverrideHashID;
+        return *this;
+    }
+    // match: 0x00CB9AC0
+    void SetMaterialHashIDToOverride(const unsigned int uHashID) { m_uMaterialHashIDToOverride = uHashID; }
+    unsigned int GetMaterialHashIDToOverride() const { return m_uMaterialHashIDToOverride; }
+    void SetOverrideHashID(const unsigned int uHashID) { m_uOverrideHashID = uHashID; }
+    // match: 0x00CB7850
+    unsigned int GetOverrideHashID() const { return m_uOverrideHashID; }
 protected:
     /* 0x0000 */ unsigned int m_uMaterialHashIDToOverride;
     /* 0x0004 */ unsigned int m_uOverrideHashID;
 };
 
+// pdbx: 0x6241, 8 bytes
+class Asura_MaterialResponse_Override_HashTableWrapper : public Asura_MaterialResponse_Override {
+public:
+    unsigned int GetHashID() const { return GetMaterialHashIDToOverride(); }
+};
+
 // pdbx: 0x6258, 8 bytes
 class Asura_MaterialResponse_OverrideMap {
 public:
-    Asura_MaterialResponse_OverrideMap();
+    // match: 0x00CB7CB0
+    Asura_MaterialResponse_OverrideMap()
+        : m_pxOverrides(NULL), m_pxDefaultOverride(NULL)
+    {
+    }
     ~Asura_MaterialResponse_OverrideMap();
-    void AllocateHashTable(unsigned int uExpectedNumOverrides);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00CB7D00
+    void AllocateHashTable(unsigned int uExpectedNumOverrides)
+    {
+        ASURA_ASSERT(!m_pxOverrides, "");
+        m_pxOverrides = new OverrideCollection(1 << Asura_Maths::GetFloorLog2(uExpectedNumOverrides), NULL);
+    }
     Asura_MaterialResponse_Override *CreateDefaultOverride();
     bool DestroyDefaultOverride();
-    Asura_MaterialResponse_Override *GetDefaultOverride();
-    const Asura_MaterialResponse_Override *GetDefaultOverride() const;
+    // match: 0x00CB7920
+    Asura_MaterialResponse_Override *GetDefaultOverride() { return m_pxDefaultOverride; }
+    const Asura_MaterialResponse_Override *GetDefaultOverride() const { return m_pxDefaultOverride; }
     Asura_MaterialResponse_Override *CreateOverride(const unsigned int uMaterialHashIDToOverride);
     bool DestroyOverride(const unsigned int uMaterialHashIDToOverride);
     Asura_MaterialResponse_Override *GetOverride(const unsigned int uHash);
@@ -218,7 +449,8 @@ public:
     static Asura_MaterialResponse_OverrideMap *GetCurrentOverrideMap();
     static unsigned int GetCurrentOverrideMapHash();
     static void SetDefaultSurfaceTypeHash(const unsigned int);
-    static unsigned int GetDefaultSurfaceTypeHash();
+    // match: 0x00CB8C30
+    static unsigned int GetDefaultSurfaceTypeHash() { return s_uDefaultSurfaceTypeHash; }
     static int GetNumGlobalMaterials();
     static bool IsGlobalResetPointHit();
     static void SetGlobalResetPointHit();
@@ -257,3 +489,30 @@ private:
     static void (__cdecl *s_pfnMaterialProjectContextCallback)(unsigned int, unsigned int);
     static void (__cdecl *s_pfnAlbedoModifierCallback)(const Asura_Animation *const, const unsigned int, Asura_RGBA &);
 };
+
+// match: 0x00CB7890
+inline Asura_MaterialResponse_Override *Asura_MaterialResponse_System::GetMaterialResponseOverride(const unsigned int uNameHashID)
+{
+    Asura_MaterialResponse_OverrideMap *pxCurrentOverrideMap = s_pxCurrentOverrideMap;
+    if (pxCurrentOverrideMap != NULL) {
+        Asura_MaterialResponse_Override *pxOverride = pxCurrentOverrideMap->GetOverride(uNameHashID);
+        if (pxOverride != NULL) {
+            return pxOverride;
+        } else {
+            return pxCurrentOverrideMap->GetDefaultOverride();
+        }
+    } else {
+        return NULL;
+    }
+}
+
+// match: 0x00CB77E0
+inline unsigned int Asura_MaterialResponse_System::GetOverriddenHash(const unsigned int uNameHashID)
+{
+    const Asura_MaterialResponse_Override *pxOverride = GetMaterialResponseOverride(uNameHashID);
+    if (pxOverride != NULL) {
+        return pxOverride->GetOverrideHashID();
+    } else {
+        return uNameHashID;
+    }
+}
