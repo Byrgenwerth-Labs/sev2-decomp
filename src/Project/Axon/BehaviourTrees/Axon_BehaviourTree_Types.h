@@ -55,8 +55,8 @@ Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Axon_MetaValue
 // addr: 0x01895770
 Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Axon_MetaValue &xValue);
 
-
-
+// addr: 0x01E6B32C
+extern const Asura_GuidAndUserData xASURA_GUID_AND_USERDATA_UNSET;
 
 
 

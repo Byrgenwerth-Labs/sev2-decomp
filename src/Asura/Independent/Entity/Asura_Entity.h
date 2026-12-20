@@ -864,6 +864,3 @@ inline void Asura_GuidAndUserData::SetForceClassification(bool bVal)
     }
     m_usControlFlags = static_cast<unsigned short>(m_usControlFlags & 0xFFFFFFFE);
 }
-
-// addr: 0x01E6B32C
-extern const Asura_GuidAndUserData xASURA_GUID_AND_USERDATA_UNSET;
