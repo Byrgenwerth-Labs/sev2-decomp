@@ -329,22 +329,22 @@ static inline float Round(float f)
     return Floor(f + 0.5f);
 }
 
+
+
+
+
+// match: 0x00CFF1A0
+static inline float AngleToRange(float fAngle, float fMin, float fMax)
+{
+    const float fRange = fMax - fMin;
+    const float fReturnAngle = fmodf(fAngle, fRange);
+    if (fReturnAngle < fMin) { return fReturnAngle + fRange; }
+    if (fReturnAngle >= fMax) { return fReturnAngle - fRange; }
+    return fReturnAngle;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00CFF120
+static inline float RadiansToZeroCentredRange(float fRadians) { return AngleToRange(fRadians, -Pi, Pi); }
+}
 
 
 
@@ -832,16 +832,16 @@ inline Asura_Euler_3::Asura_Euler_3(float x0, float y0, float z0)
 
 
 
+// match: 0x00CFF250
+inline Asura_Euler_3 Asura_Euler_3::operator+(const Asura_Euler_3 &xEuler) const { return Asura_Euler_3(x + xEuler.x, y + xEuler.y, z + xEuler.z); }
 
 
+// match: 0x00CFF300
+inline Asura_Euler_3 Asura_Euler_3::operator-(const Asura_Euler_3 &xEuler) const { return Asura_Euler_3(x - xEuler.x, y - xEuler.y, z - xEuler.z); }
 
 
-
-
-
-
-
-
+// match: 0x00CFF3B0
+inline Asura_Euler_3 Asura_Euler_3::operator*(float f) const { return Asura_Euler_3(x * f, y * f, z * f); }
 
 
 
@@ -1169,8 +1169,8 @@ inline void Asura_Quat::FromEuler(const Asura_Euler_3 &e)
 
 
 
-
 // match: 0x00B763C0
+// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 inline Asura_Quat Asura_Quat::operator*(const Asura_Quat &q) const
 {
     Asura_Vector_3 v1(x, y, z);

@@ -33,8 +33,18 @@ public:
     unsigned int m_uTexWidth;
     unsigned int m_uTexHeight;
     unsigned int m_uNumChars;
-    Asura_Font_GlyphPage();
-    ~Asura_Font_GlyphPage();
+    // match: 0x00C2A950
+    Asura_Font_GlyphPage()
+    {
+        m_pxGlyphArray = NULL;
+    }
+    // match: 0x00C2AB20
+    ~Asura_Font_GlyphPage()
+    {
+        if (m_pxGlyphArray != NULL) {
+            delete[] m_pxGlyphArray;
+        }
+    }
 };
 
 class Asura_Font_System {
@@ -138,6 +148,7 @@ public:
 };
 
 class Asura_Font {
+    friend class Asura_Chunk_Font;
 public:
     int FillFontData(Asura_Font *);
     const Asura_Font_Glyph *GetGlyphData(wchar_t, unsigned int, const Asura_Font_GlyphPage **, bool, bool) const;

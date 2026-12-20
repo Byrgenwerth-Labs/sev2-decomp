@@ -25,7 +25,9 @@ public:
     float GetRoll() const;
     float GetSpeedScale() const;
     float GetMinScale() const;
-    bool IsEnabled() const;
+    // match: 0x00D39C60
+    // Asura_Cutscene_Camera_Shake::IsEnabled
+    bool IsEnabled() const { return static_cast<bool>(m_bEnabled); }
     void SetFrequency(float);
     void SetPitch(float);
     void SetYaw(float);
