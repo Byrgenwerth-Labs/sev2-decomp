@@ -1,5 +1,7 @@
 #pragma once
 
+#include "steam/steam_api.h"
+
 #include "Collections/Deprecated/Asura_List.h"
 
 struct Asura_NetAddress;
@@ -113,4 +115,283 @@ private:
     static Asura_PC_Steam_Callback<GameLobbyJoinRequested_t> s_xCallback_GameJoinRequest;
     static Asura_PC_Steam_Callback<GameOverlayActivated_t> s_xCallback_OverlayToggled;
     static Asura_PC_Steam_Callback<SteamShutdown_t> s_xCallback_Shutdown;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template<class T>
+class Asura_PC_Steam_Callback : public CCallbackBase {
+private:
+    Asura_PC_Steam_Callback();
+
+public:
+    Asura_PC_Steam_Callback(void (__cdecl *pfnVoidFunc)(const T *const))
+    {
+
+        m_pfnFunction = pfnVoidFunc;
+
+        m_eType = TYPE_NOT_SET;
+        m_xAPICall = 0;
+    }
+
+    ~Asura_PC_Steam_Callback() {}
+
+    virtual void Run(void *pxParam)
+    {
+        if (m_pfnFunction) {
+
+            m_pfnFunction(static_cast<const T *>(pxParam));
+        }
+    }
+
+    virtual void Run(void *pxParam, bool bIOFailure, unsigned __int64 xSteamAPICall)
+    {
+        ASURA_ASSERT(xSteamAPICall == m_xAPICall, "");
+        ASURA_ASSERT(!bIOFailure, "Steam IO failure");
+
+        m_xAPICall = 0;
+
+        if (m_pfnFunction) {
+
+            m_pfnFunction(static_cast<const T *>(pxParam));
+        }
+    }
+
+    virtual void Register(bool bGameServer)
+    {
+        ASURA_ASSERT(m_eType == TYPE_NOT_SET, "Register or Set has already been called");
+
+        if (m_nCallbackFlags & k_ECallbackFlagsRegistered) {
+
+            Unregister();
+        }
+
+        if (bGameServer) {
+
+            m_nCallbackFlags |= k_ECallbackFlagsGameServer;
+        }
+
+        SteamAPI_RegisterCallback(this, T::k_iCallback);
+
+        m_eType = TYPE_CALLBACK;
+    }
+
+    virtual void Unregister()
+    {
+        ASURA_ASSERT(m_eType == TYPE_CALLBACK, "Should not be unregistering");
+
+        SteamAPI_UnregisterCallback(this);
+    }
+
+    virtual void Set(unsigned __int64 xAPICall)
+    {
+        m_iCallback = T::k_iCallback;
+
+        if (m_xAPICall) {
+
+            SteamAPI_UnregisterCallResult(this, m_xAPICall);
+        }
+
+        if (xAPICall) {
+
+            SteamAPI_RegisterCallResult(this, xAPICall);
+        }
+
+        m_xAPICall = xAPICall;
+        m_eType = TYPE_CALLRESULT;
+    }
+
+    virtual void UnSet()
+    {
+        ASURA_ASSERT(m_eType == TYPE_CALLRESULT, "Should not be unsetting");
+
+        if (m_xAPICall) {
+
+            SteamAPI_UnregisterCallResult(this, m_xAPICall);
+        }
+    }
+
+    virtual int GetCallbackSizeBytes()
+    {
+        return sizeof(T);
+    }
+
+    enum STEAM_CALLBACK_TYPE {
+        TYPE_NOT_SET,
+        TYPE_CALLBACK,
+        TYPE_CALLRESULT
+    };
+
+private:
+    void (__cdecl *m_pfnFunction)(const T *const);
+    unsigned __int64 m_xAPICall;
+    STEAM_CALLBACK_TYPE m_eType;
 };
