@@ -1,8 +1,12 @@
 #pragma once
 
 #include "Collections/Deprecated/Asura_HashTree.h"
+#include "Core/Asura_ClassFactory.h"
+#include "Core/Asura_Maths.h"
 
-template <typename T> class Asura_AbstractClassFactory;
+#define SNIPER2_ACTOR_ANIMSTATEDATA_MAX_BLEND_REGIONS 4
+#define SNIPER2_ACTOR_ANIMSTATEDATA_MAX_ANIMS_PER_REGION 5
+
 class Asura_Chunk_Stream;
 class Sniper2_Actor_AnimStateData;
 class Sniper2_Actor_AnimStateData_Directional_Region;
@@ -71,6 +75,7 @@ enum Sniper2_MovementState {
 // pdbx: 0x97C1, 704 bytes
 class Sniper2_Actor_AnimWeaponStateData {
     friend class Sniper2_Chunk_AnimStateData;
+    friend class Sniper2_Actor_AnimStateData;
 public:
     Sniper2_Actor_AnimWeaponStateData();
     ~Sniper2_Actor_AnimWeaponStateData();
@@ -95,37 +100,83 @@ public:
     };
     typedef Asura_AbstractClassFactory<Sniper2_Actor_AnimStateData> ClassFactory;
     virtual unsigned int GetClassHash() const = 0; // vtable +0x00
-    virtual Sniper2_Actor_AnimStateData *Duplicate() const; // vtable +0x04
-    static Asura_AbstractClassFactory<Sniper2_Actor_AnimStateData> &GetClassFactory();
+    // match: 0x016E4FE0
+    virtual Sniper2_Actor_AnimStateData *Duplicate() const
+    {
+        Sniper2_Actor_AnimStateData *pxNewClass;
+        if (GetClassFactory().Create(*this, pxNewClass, true))
+        {
+            return pxNewClass;
+        }
+        else
+        {
+            return NULL;
+        }
+    } // vtable +0x04
+    // match: 0x016E4DE0
+    static Asura_AbstractClassFactory<Sniper2_Actor_AnimStateData> &GetClassFactory()
+    {
+        static Asura_AbstractClassFactory<Sniper2_Actor_AnimStateData> xClassFactory;
+        return xClassFactory;
+    }
     virtual bool ReadFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x08
     virtual bool WriteToChunkStream(Asura_Chunk_Stream &xStream) const; // vtable +0x0C
     virtual ~Sniper2_Actor_AnimStateData(); // vtable +0x10
-    virtual unsigned int GetAnimHash() const; // vtable +0x14
-    virtual float GetAnimDurationModifier() const; // vtable +0x18
-    virtual unsigned int GetWeaponHoldAnimHash() const; // vtable +0x1C
-    virtual unsigned int GetWeaponLoweredAnimHash() const; // vtable +0x20
-    virtual float GetWeaponLoweredMinTimer() const; // vtable +0x24
-    virtual float GetWeaponLoweredMaxTimer() const; // vtable +0x28
-    virtual unsigned int GetAimDownUpAnimHash() const; // vtable +0x2C
-    virtual unsigned int GetAimRightLeftAnimHash() const; // vtable +0x30
-    virtual unsigned int GetLookDownUpAnimHash() const; // vtable +0x34
-    virtual unsigned int GetMovesBPHashID() const; // vtable +0x38
-    virtual unsigned int GetMovesRightFootBPHashID() const; // vtable +0x3C
-    virtual unsigned int GetBankLeftAnimHash() const; // vtable +0x40
-    virtual unsigned int GetBankRightAnimHash() const; // vtable +0x44
-    virtual unsigned int GetTurn45LeftAnimHash() const; // vtable +0x48
-    virtual unsigned int GetTurn45RightAnimHash() const; // vtable +0x4C
-    virtual unsigned int GetTurn90LeftAnimHash() const; // vtable +0x50
-    virtual unsigned int GetTurn90RightAnimHash() const; // vtable +0x54
-    virtual unsigned int GetTurn180LeftAnimHash() const; // vtable +0x58
-    virtual unsigned int GetTurn180RightAnimHash() const; // vtable +0x5C
-    virtual float GetAimMaxRightLeft() const; // vtable +0x60
-    virtual float GetAimMaxDownUp() const; // vtable +0x64
-    virtual unsigned int GetFidgetAnimTemplateID() const; // vtable +0x68
-    virtual unsigned int GetHitReactionBPHash() const; // vtable +0x6C
-    virtual unsigned int GetAnimBlendTemplateBlueprintHash() const; // vtable +0x70
-    virtual unsigned int GetNumBlendRegions() const; // vtable +0x74
-    virtual const Sniper2_Actor_AnimStateData_Directional_Region *GetBlendRegion(unsigned int uBlendRegion) const; // vtable +0x78
+    // match: 0x016E50A0
+    virtual unsigned int GetAnimHash() const { return 0u; } // vtable +0x14
+    // match: 0x016E50E0
+    virtual float GetAnimDurationModifier() const { return 1.0f; } // vtable +0x18
+    // match: 0x016E5120
+    virtual unsigned int GetWeaponHoldAnimHash() const { return 0u; } // vtable +0x1C
+    // match: 0x016E5160
+    virtual unsigned int GetWeaponLoweredAnimHash() const { return 0u; } // vtable +0x20
+    // match: 0x016E51A0
+    virtual float GetWeaponLoweredMinTimer() const { return 0.0f; } // vtable +0x24
+    // match: 0x016E51E0
+    virtual float GetWeaponLoweredMaxTimer() const { return 1.0f; } // vtable +0x28
+    // match: 0x016E5220
+    virtual unsigned int GetAimDownUpAnimHash() const { return 0u; } // vtable +0x2C
+    // match: 0x016E5260
+    virtual unsigned int GetAimRightLeftAnimHash() const { return 0u; } // vtable +0x30
+    // match: 0x016E52A0
+    virtual unsigned int GetLookDownUpAnimHash() const { return 0u; } // vtable +0x34
+    // match: 0x016E52E0
+    virtual unsigned int GetMovesBPHashID() const { return 0u; } // vtable +0x38
+    // match: 0x016E5320
+    virtual unsigned int GetMovesRightFootBPHashID() const { return 0u; } // vtable +0x3C
+    // match: 0x016E5360
+    virtual unsigned int GetBankLeftAnimHash() const { return 0u; } // vtable +0x40
+    // match: 0x016E53A0
+    virtual unsigned int GetBankRightAnimHash() const { return 0u; } // vtable +0x44
+    // match: 0x016E53E0
+    virtual unsigned int GetTurn45LeftAnimHash() const { return 0u; } // vtable +0x48
+    // match: 0x016E5420
+    virtual unsigned int GetTurn45RightAnimHash() const { return 0u; } // vtable +0x4C
+    // match: 0x016E5460
+    virtual unsigned int GetTurn90LeftAnimHash() const { return 0u; } // vtable +0x50
+    // match: 0x016E54A0
+    virtual unsigned int GetTurn90RightAnimHash() const { return 0u; } // vtable +0x54
+    // match: 0x016E54E0
+    virtual unsigned int GetTurn180LeftAnimHash() const { return 0u; } // vtable +0x58
+    // match: 0x016E5520
+    virtual unsigned int GetTurn180RightAnimHash() const { return 0u; } // vtable +0x5C
+    // match: 0x016E5560
+    virtual float GetAimMaxRightLeft() const { return Asura_Maths::Deg90; } // vtable +0x60
+    // match: 0x016E55A0
+    virtual float GetAimMaxDownUp() const { return Asura_Maths::Deg90; } // vtable +0x64
+    // match: 0x016E55E0
+    virtual unsigned int GetFidgetAnimTemplateID() const { return 0xFFFFFFFFu; } // vtable +0x68
+    // match: 0x016E5620
+    virtual unsigned int GetHitReactionBPHash() const { return 0u; } // vtable +0x6C
+    // match: 0x016E5660
+    virtual unsigned int GetAnimBlendTemplateBlueprintHash() const { return 0u; } // vtable +0x70
+    // match: 0x016E56A0
+    virtual unsigned int GetNumBlendRegions() const { return 0u; } // vtable +0x74
+    // match: 0x016E56E0
+    virtual const Sniper2_Actor_AnimStateData_Directional_Region *GetBlendRegion(unsigned int) const
+    {
+        return NULL;
+    } // vtable +0x78
     virtual bool IsDirectional() const = 0; // vtable +0x7C
     static Sniper2_Actor_AnimStateData *CreateFromChunkStream(Asura_Chunk_Stream &xStream);
     static const Sniper2_Actor_AnimStateData *GetAnimStateData(const unsigned int uWeaponHash, unsigned int uAimingState, unsigned int uMoveState, unsigned int uMoveSpeed);
@@ -147,17 +198,26 @@ public:
         CURRENT_CHUNK_VERSION = 2,
     };
     Sniper2_Actor_AnimStateData_Animation();
-    virtual ~Sniper2_Actor_AnimStateData_Animation();
+    // match: 0x016E6670
+    virtual ~Sniper2_Actor_AnimStateData_Animation() {}
     virtual bool WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-    virtual unsigned int GetAnimHash() const;
-    virtual float GetAnimDurationModifier() const;
-    virtual unsigned int GetMovesBPHashID() const;
-    virtual unsigned int GetMovesRightFootBPHashID() const;
-    virtual unsigned int GetHitReactionBPHash() const;
-    virtual float GetAimMaxRightLeft() const;
-    virtual float GetAimMaxDownUp() const;
-    virtual bool IsDirectional() const;
+    // match: 0x016E6400
+    virtual unsigned int GetAnimHash() const { return m_uAnimHash; }
+    // match: 0x016E6440
+    virtual float GetAnimDurationModifier() const { return m_fAnimDurationModifier; }
+    // match: 0x016E6480
+    virtual unsigned int GetMovesBPHashID() const { return m_uMovesBPHash; }
+    // match: 0x016E64C0
+    virtual unsigned int GetMovesRightFootBPHashID() const { return m_uMovesRightFootBPHash; }
+    // match: 0x016E6500
+    virtual unsigned int GetHitReactionBPHash() const { return m_uHitReactionBP; }
+    // match: 0x016E6540
+    virtual float GetAimMaxRightLeft() const { return m_fMaxRightToLeft; }
+    // match: 0x016E6580
+    virtual float GetAimMaxDownUp() const { return m_fMaxDownToUp; }
+    // match: 0x016E65C0
+    virtual bool IsDirectional() const { return false; }
 protected:
     /* 0x0004 */ unsigned int m_uAnimHash;
     /* 0x0008 */ float m_fAnimDurationModifier;
@@ -177,20 +237,31 @@ public:
         MIN_SUPPORTED_CHUNK_VERSION = 0,
         CURRENT_CHUNK_VERSION = 1,
     };
-    static unsigned int GetStaticClassHash();
-    virtual unsigned int GetClassHash() const;
+    // match: 0x016E6A80
+    static unsigned int GetStaticClassHash() { return 0x0F5125B8u; }
+    // match: 0x016E6A30
+    virtual unsigned int GetClassHash() const { return GetStaticClassHash(); }
     virtual bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual bool WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     Sniper2_Actor_AnimStateData_NonDirectional();
-    virtual ~Sniper2_Actor_AnimStateData_NonDirectional();
-    virtual unsigned int GetWeaponHoldAnimHash() const;
-    virtual unsigned int GetWeaponLoweredAnimHash() const;
-    virtual float GetWeaponLoweredMinTimer() const;
-    virtual float GetWeaponLoweredMaxTimer() const;
-    virtual unsigned int GetAimDownUpAnimHash() const;
-    virtual unsigned int GetAimRightLeftAnimHash() const;
-    virtual unsigned int GetLookDownUpAnimHash() const;
-    virtual unsigned int GetFidgetAnimTemplateID() const;
+    // match: 0x016E6D30
+    virtual ~Sniper2_Actor_AnimStateData_NonDirectional() {}
+    // match: 0x016E6AC0
+    virtual unsigned int GetWeaponHoldAnimHash() const { return m_uWeaponHoldAnimHash; }
+    // match: 0x016E6B00
+    virtual unsigned int GetWeaponLoweredAnimHash() const { return m_uWeaponLoweredAnimHash; }
+    // match: 0x016E6B40
+    virtual float GetWeaponLoweredMinTimer() const { return m_fWeaponLoweredMinTimer; }
+    // match: 0x016E6B80
+    virtual float GetWeaponLoweredMaxTimer() const { return m_fWeaponLoweredMaxTimer; }
+    // match: 0x016E6BC0
+    virtual unsigned int GetAimDownUpAnimHash() const { return m_uAimDownUpAnimHash; }
+    // match: 0x016E6C00
+    virtual unsigned int GetAimRightLeftAnimHash() const { return m_uAimRightLeftAnimHash; }
+    // match: 0x016E6C40
+    virtual unsigned int GetLookDownUpAnimHash() const { return m_uLookDownUpAnimHash; }
+    // match: 0x016E6C80
+    virtual unsigned int GetFidgetAnimTemplateID() const { return m_uFidgetAnimTemplateID; }
 protected:
     /* 0x0020 */ unsigned int m_uWeaponHoldAnimHash;
     /* 0x0024 */ unsigned int m_uWeaponLoweredAnimHash;
@@ -211,18 +282,27 @@ public:
         MIN_SUPPORTED_CHUNK_VERSION = 0,
         CURRENT_CHUNK_VERSION = 1,
     };
-    static unsigned int GetStaticClassHash();
-    virtual unsigned int GetClassHash() const;
+    // match: 0x016E7150
+    static unsigned int GetStaticClassHash() { return 0xAA26D04Fu; }
+    // match: 0x016E7100
+    virtual unsigned int GetClassHash() const { return GetStaticClassHash(); }
     virtual bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual bool WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     Sniper2_Actor_AnimStateData_Idle();
-    virtual ~Sniper2_Actor_AnimStateData_Idle();
-    virtual unsigned int GetTurn45LeftAnimHash() const;
-    virtual unsigned int GetTurn45RightAnimHash() const;
-    virtual unsigned int GetTurn90LeftAnimHash() const;
-    virtual unsigned int GetTurn90RightAnimHash() const;
-    virtual unsigned int GetTurn180LeftAnimHash() const;
-    virtual unsigned int GetTurn180RightAnimHash() const;
+    // match: 0x016E7380
+    virtual ~Sniper2_Actor_AnimStateData_Idle() {}
+    // match: 0x016E7190
+    virtual unsigned int GetTurn45LeftAnimHash() const { return m_uTurn45LeftAnimHash; }
+    // match: 0x016E71D0
+    virtual unsigned int GetTurn45RightAnimHash() const { return m_uTurn45RightAnimHash; }
+    // match: 0x016E7210
+    virtual unsigned int GetTurn90LeftAnimHash() const { return m_uTurn90LeftAnimHash; }
+    // match: 0x016E7250
+    virtual unsigned int GetTurn90RightAnimHash() const { return m_uTurn90RightAnimHash; }
+    // match: 0x016E7290
+    virtual unsigned int GetTurn180LeftAnimHash() const { return m_uTurn180LeftAnimHash; }
+    // match: 0x016E72D0
+    virtual unsigned int GetTurn180RightAnimHash() const { return m_uTurn180RightAnimHash; }
 protected:
     /* 0x0040 */ unsigned int m_uTurn45LeftAnimHash;
     /* 0x0044 */ unsigned int m_uTurn45RightAnimHash;
@@ -241,17 +321,23 @@ public:
         MIN_SUPPORTED_CHUNK_VERSION = 0,
         CURRENT_CHUNK_VERSION = 1,
     };
-    static unsigned int GetStaticClassHash();
-    virtual unsigned int GetClassHash() const;
+    // match: 0x016E7790
+    static unsigned int GetStaticClassHash() { return 0x59952F0Fu; }
+    // match: 0x016E7740
+    virtual unsigned int GetClassHash() const { return GetStaticClassHash(); }
     virtual bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual bool WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     Sniper2_Actor_AnimStateData_Directional();
     virtual ~Sniper2_Actor_AnimStateData_Directional();
-    virtual unsigned int GetAnimBlendTemplateBlueprintHash() const;
-    virtual unsigned int GetNumBlendRegions() const;
+    // match: 0x016E77D0
+    virtual unsigned int GetAnimBlendTemplateBlueprintHash() const { return m_uBlendTemplateHash; }
+    // match: 0x016E7810
+    virtual unsigned int GetNumBlendRegions() const { return m_uNumBlendRegions; }
     virtual const Sniper2_Actor_AnimStateData_Directional_Region *GetBlendRegion(unsigned int uBlendRegion) const;
-    virtual bool IsDirectional() const;
-    virtual unsigned int GetFidgetAnimTemplateID() const;
+    // match: 0x016E7850
+    virtual bool IsDirectional() const { return true; }
+    // match: 0x016E7890
+    virtual unsigned int GetFidgetAnimTemplateID() const { return m_uFidgetAnimTemplateID; }
 protected:
     /* 0x0004 */ unsigned int m_uBlendTemplateHash;
     /* 0x0008 */ unsigned int m_uNumBlendRegions;
@@ -281,16 +367,26 @@ public:
     float GetAngle(const unsigned int uAnimItr) const;
     unsigned int GetTweenOnAnimFlags(const unsigned int uAnimItr) const;
     const Sniper2_Actor_AnimStateData_RegionAngle *GetAnimData(const unsigned int uAnimItr) const;
-    unsigned int GetWeaponHoldAnimHash() const;
-    unsigned int GetWeaponLoweredAnimHash() const;
-    float GetWeaponLoweredMinTimer() const;
-    float GetWeaponLoweredMaxTimer() const;
-    unsigned int GetAimDownUpAnimHash() const;
-    unsigned int GetAimRightLeftAnimHash() const;
-    unsigned int GetLookDownUpAnimHash() const;
-    unsigned int GetBankLeftAnimHash() const;
-    unsigned int GetBankRightAnimHash() const;
-    unsigned int GetFidgetAnimTemplateID() const;
+    // match: 0x016E88D0
+    unsigned int GetWeaponHoldAnimHash() const { return m_uWeaponHoldAnimHash; }
+    // match: 0x016E8970
+    unsigned int GetWeaponLoweredAnimHash() const { return m_uWeaponLoweredAnimHash; }
+    // match: 0x016E8A10
+    float GetWeaponLoweredMinTimer() const { return m_fWeaponLoweredMinTimer; }
+    // match: 0x016E8AB0
+    float GetWeaponLoweredMaxTimer() const { return m_fWeaponLoweredMaxTimer; }
+    // match: 0x016E8B50
+    unsigned int GetAimDownUpAnimHash() const { return m_uAimDownUpAnimHash; }
+    // match: 0x016E8BF0
+    unsigned int GetAimRightLeftAnimHash() const { return m_uAimRightLeftAnimHash; }
+    // match: 0x016E8C90
+    unsigned int GetLookDownUpAnimHash() const { return m_uLookDownUpAnimHash; }
+    // match: 0x016E8D30
+    unsigned int GetBankLeftAnimHash() const { return m_uBankLeftAnimHash; }
+    // match: 0x016E8DD0
+    unsigned int GetBankRightAnimHash() const { return m_uBankRightAnimHash; }
+    // match: 0x016E8E70
+    unsigned int GetFidgetAnimTemplateID() const { return m_xParent.GetFidgetAnimTemplateID(); }
 private:
     /* 0x0000 */ const Sniper2_Actor_AnimStateData_Directional &m_xParent;
     /* 0x0004 */ float m_fTweenAngleACW;
@@ -318,22 +414,35 @@ public:
         MIN_SUPPORTED_CHUNK_VERSION = 0,
         CURRENT_CHUNK_VERSION = 0,
     };
-    static unsigned int GetStaticClassHash();
-    virtual unsigned int GetClassHash() const;
+    // match: 0x016E8830
+    static unsigned int GetStaticClassHash() { return 0x5DA18984u; }
+    // match: 0x016E87E0
+    virtual unsigned int GetClassHash() const { return GetStaticClassHash(); }
     virtual bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual bool WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     Sniper2_Actor_AnimStateData_RegionAngle(const Sniper2_Actor_AnimStateData_Directional_Region &xParent);
-    virtual ~Sniper2_Actor_AnimStateData_RegionAngle();
-    virtual unsigned int GetWeaponHoldAnimHash() const;
-    virtual unsigned int GetWeaponLoweredAnimHash() const;
-    virtual float GetWeaponLoweredMinTimer() const;
-    virtual float GetWeaponLoweredMaxTimer() const;
-    virtual unsigned int GetAimDownUpAnimHash() const;
-    virtual unsigned int GetAimRightLeftAnimHash() const;
-    virtual unsigned int GetLookDownUpAnimHash() const;
-    virtual unsigned int GetBankLeftAnimHash() const;
-    virtual unsigned int GetBankRightAnimHash() const;
-    virtual unsigned int GetFidgetAnimTemplateID() const;
+    // match: 0x016E8780
+    virtual ~Sniper2_Actor_AnimStateData_RegionAngle() {}
+    // match: 0x016E8870
+    virtual unsigned int GetWeaponHoldAnimHash() const { return m_xParent.GetWeaponHoldAnimHash(); }
+    // match: 0x016E8910
+    virtual unsigned int GetWeaponLoweredAnimHash() const { return m_xParent.GetWeaponLoweredAnimHash(); }
+    // match: 0x016E89B0
+    virtual float GetWeaponLoweredMinTimer() const { return m_xParent.GetWeaponLoweredMinTimer(); }
+    // match: 0x016E8A50
+    virtual float GetWeaponLoweredMaxTimer() const { return m_xParent.GetWeaponLoweredMaxTimer(); }
+    // match: 0x016E8AF0
+    virtual unsigned int GetAimDownUpAnimHash() const { return m_xParent.GetAimDownUpAnimHash(); }
+    // match: 0x016E8B90
+    virtual unsigned int GetAimRightLeftAnimHash() const { return m_xParent.GetAimRightLeftAnimHash(); }
+    // match: 0x016E8C30
+    virtual unsigned int GetLookDownUpAnimHash() const { return m_xParent.GetLookDownUpAnimHash(); }
+    // match: 0x016E8CD0
+    virtual unsigned int GetBankLeftAnimHash() const { return m_xParent.GetBankLeftAnimHash(); }
+    // match: 0x016E8D70
+    virtual unsigned int GetBankRightAnimHash() const { return m_xParent.GetBankRightAnimHash(); }
+    // match: 0x016E8E10
+    virtual unsigned int GetFidgetAnimTemplateID() const { return m_xParent.GetFidgetAnimTemplateID(); }
 protected:
     /* 0x0020 */ const Sniper2_Actor_AnimStateData_Directional_Region &m_xParent;
 public:
