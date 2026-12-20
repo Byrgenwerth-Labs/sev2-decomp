@@ -111,3 +111,36 @@ private:
     static bool s_bFogIsEnabled;
     static bool s_bHideFog;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0121FD20
+inline Asura_Fog_Parameters &Asura_Fog::GetInitialFog() { return s_xInitialFogParameters; }

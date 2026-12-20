@@ -17,8 +17,8 @@
 
 
 
+
 // match: 0x00C6D870
-// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 Asura_Zlib_Decoder::Asura_Zlib_Decoder()
 : m_pucSource(NULL)
 , m_iFileHandle(ASURA_INVALID_HANDLE)

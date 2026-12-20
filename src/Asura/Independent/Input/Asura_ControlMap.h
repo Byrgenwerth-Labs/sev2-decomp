@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Input/Asura_ControlMapping.h"
-
 #include "Input/Asura_ControlMapping_HoldKey.h"
 
 class Asura_Blueprint;
@@ -57,18 +56,19 @@ class Asura_ControlMapping_DeviceShake;
 
 
 
-
-
-
-
-
 class Asura_ControlMappingSetup {
 public:
     Asura_ControlMappingSetup();
     void Reset();
-    void SetKeyID(unsigned int);
+
+    // match: 0x00FF6700
+    void SetKeyID(unsigned int uKeyID)
+    {
 
 
+
+        m_uKeyID = uKeyID;
+    }
     // match: 0x00FFA030
     unsigned int GetKeyID() const
     {
