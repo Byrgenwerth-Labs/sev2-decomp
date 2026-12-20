@@ -990,8 +990,8 @@ void Asura_GUIMenu_Modifier::ReleaseExistingData()
     }
 }
 
-
 // match: 0x00FA5B60
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_GUIMenu_Modifier::AllocateDataSpace(Asura_GUIMenu_Modifier::MODIFIER_TYPE eNewDataType, unsigned int uStringAllocationSize)
 {
     ReleaseExistingData();

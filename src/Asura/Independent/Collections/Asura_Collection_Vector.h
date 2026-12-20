@@ -39,6 +39,8 @@ public:
     Iterator GetBegin();
     ConstIterator GetEnd() const;
     Iterator GetEnd();
+    ConstIterator BeginIteration() const;
+    Iterator BeginIteration();
 
 private:
     unsigned int m_uCapacity;

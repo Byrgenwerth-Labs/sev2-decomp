@@ -5,6 +5,15 @@
 
 class Asura_Message;
 
+class Asura_Message_Play_Fullscreen_FMV {
+public:
+    static const unsigned int uMAX_FMV_FILENAME = 64;
+    /* 0x0000 */ char m_szFMVName[64];
+    /* 0x0040 */ unsigned char m_ucRenderStyle;
+    /* 0x0041 */ unsigned char m_ucSecondsBeforeSkipAllowed;
+    /* 0x0042 */ bool m_bLoop;
+};
+
 class Asura_FMV {
 public:
     static void Initialise();

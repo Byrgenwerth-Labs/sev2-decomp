@@ -29,6 +29,7 @@ public:
     typedef T1 CollectionType;
     typedef Asura_IteratorTag_Forward CategoryType;
     typedef T2 DataType;
+    Asura_ConstIterator_HashTable(const Asura_ConstIterator_HashTable<T1, T2, T3> &);
     Asura_ConstIterator_HashTable<T1, T2, T3> &operator=(const Asura_ConstIterator_HashTable<T1, T2, T3> &);
     const Asura_ConstIterator_HashTable<T1, T2, T3> &operator++();
     Asura_ConstIterator_HashTable<T1, T2, T3> operator++(int);
@@ -58,6 +59,7 @@ public:
     typedef T1 CollectionType;
     typedef Asura_IteratorTag_Forward CategoryType;
     typedef T2 DataType;
+    Asura_Iterator_HashTable(const Asura_Iterator_HashTable<T1, T2, T3> &);
     Asura_Iterator_HashTable<T1, T2, T3> &operator=(const Asura_Iterator_HashTable<T1, T2, T3> &);
     T2 &GetData() const;
     T2 *GetDataPointer() const;

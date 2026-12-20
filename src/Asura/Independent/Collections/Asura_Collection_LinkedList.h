@@ -291,9 +291,6 @@ private:
 
 
 
-
-
-
 // Asura_DLC_Asset_TypeInfo instantiation at 0x010CC270.
 template<class T>
 Asura_CollectionNode_DoublyLinkedList_Base<T>::Asura_CollectionNode_DoublyLinkedList_Base()
@@ -307,6 +304,9 @@ Asura_CollectionNode_DoublyLinkedList<T>::Asura_CollectionNode_DoublyLinkedList(
 {
     m_pxData = &m_xData;
 }
+
+template<class T> struct Asura_Collection_LinkedList_Param { typedef const T &Type; };
+template<> struct Asura_Collection_LinkedList_Param<unsigned int> { typedef const unsigned int Type; };
 
 template<class T>
 class Asura_Collection_LinkedList : public Asura_Collection {
@@ -333,7 +333,7 @@ public:
 
     Asura_Collection_LinkedList(const THIS_CLASS &);
     THIS_CLASS &operator=(const THIS_CLASS &);
-    bool PushBack(const DataType &);
+    bool PushBack(typename Asura_Collection_LinkedList_Param<DataType>::Type);
     bool Insert(const DataType &);
     bool Insert(Iterator &, const DataType &);
     Iterator InsertReturningIterator(const DataType &);
@@ -349,7 +349,7 @@ public:
     bool PopBack();
     bool PopFront();
     bool Erase(Iterator &);
-    bool FindAndErase(const DataType &);
+    bool FindAndErase(typename Asura_Collection_LinkedList_Param<DataType>::Type);
     DataType *GetBack();
     const DataType *GetBack() const;
     DataType *GetFront();

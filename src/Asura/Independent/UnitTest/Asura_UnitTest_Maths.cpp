@@ -730,8 +730,8 @@ void AngleToRangeRadiansToZeroCentredRangeTest::PerformTest()
     ASURA_UNITTEST_CHECK_FLOAT(-fDelta, Asura_Maths::RadiansToZeroCentredRange(-fPi - fPi - fPi - fMoreThanPi), fEpsilon);
 }
 // match: 0x01305770
-void AngleToRangeRadiansToZeroMinimumRangeTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void AngleToRangeRadiansToZeroMinimumRangeTest::PerformTest() {
     const float fEpsilon = 0.001f;
     const float fDelta = 0.1f;
     const float fPi = Pi;
@@ -770,8 +770,8 @@ void AngleToRangeRadiansToZeroMinimumRangeTest::PerformTest()
 }
 
 
+
 // match: 0x01307AB0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Vector_2RandomVec2Test::PerformTest()
 {
 
@@ -2149,8 +2149,8 @@ void Asura_QuatFastPakTest::PerformTest()
     ASURA_UNITTEST_CHECK(xRot1.ApproximatelyEquals(xRot2,0.01f));
 }
 
+
 // match: 0x01320E20
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_ComplexConstructorsTest::PerformTest()
 {
     Asura_Complex xC1;
@@ -2971,8 +2971,8 @@ void SphericalHarmonics_2GetBrighestDirectionTest::PerformTest()
     ASURA_UNITTEST_CHECK(xTarget.ApproximatelyEquals(xDirection));
 }
 // match: 0x0132DF30
-void SphericalHarmonics_2ColouriseTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void SphericalHarmonics_2ColouriseTest::PerformTest() {
     Asura_Vector_3 xDirection;
     Asura_Vector_3 xNormal(1.0f, 1.0f, 0.0f);
     xNormal.Normalise();
@@ -2986,8 +2986,8 @@ void SphericalHarmonics_2ColouriseTest::PerformTest()
     ASURA_UNITTEST_CHECK_FLOAT(0.12f, xSH[8], 0.000001f);
 }
 
+
 // match: 0x0132E600
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void OBBConstructorsTest::PerformTest()
 {
     Asura_AVector3 xHalfExtents(2.0f, 1.0f, 1.0f);
