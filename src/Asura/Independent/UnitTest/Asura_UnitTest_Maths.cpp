@@ -1334,8 +1334,8 @@ void Asura_Matrix_3x3TransposeTest::PerformTest()
     ASURA_UNITTEST_CHECK(xC1 == xC2);
 }
 // match: 0x01312710
-void Asura_Matrix_3x3ApplyMatrixToVectorTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Matrix_3x3ApplyMatrixToVectorTest::PerformTest() {
     Asura_Matrix_3x3 xMatrix(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f);
     Asura_Vector_3 xVec = xVec111 * xMatrix;
     ASURA_UNITTEST_CHECK(xVec.ApproximatelyEquals(Asura_Vector_3(6.0f, 15.0f, 24.0f)));
@@ -1356,8 +1356,8 @@ void Asura_Matrix_3x3IdentityTest::PerformTest()
     ASURA_UNITTEST_CHECK(Asura_Maths::IdentityMatrix3x3 == xMatrix);
     ASURA_UNITTEST_CHECK(Asura_Maths::IdentityMatrix3x3 == xMatrix2);
 }
+
 // match: 0x01312D90
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Matrix_3x3OriFromDirectionTest::PerformTest() {
     Asura_Matrix_3x3 xMatrix1(-1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f);
     Asura_Matrix_3x3 xResultMatrix;
@@ -2072,9 +2072,9 @@ void Asura_QuatSlerpTest::PerformTest() {
     ASURA_UNITTEST_CHECK(xQuat.ApproximatelyEquals(xQuat3));
 
 }
+
 // match: 0x0131FE60
-void Asura_QuatNLerpTest::PerformTest()
-{
+void Asura_QuatNLerpTest::PerformTest() {
     Asura_Quat xQuat;
     Asura_Quat xQuat1(2.0f, 3.0f, 5.0f, -1.0f);
     Asura_Quat xQuat2(1.0f, 2.0f, 3.0f, 1.0f);
@@ -2839,8 +2839,8 @@ void SphericalHarmonics_3IntegrateTest::PerformTest()
     ASURA_UNITTEST_CHECK_FLOAT(0.716228f, f, 0.000001f);
 }
 // match: 0x0132B460
-void SphericalHarmonics_3ScaleTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void SphericalHarmonics_3ScaleTest::PerformTest() {
     Asura_SphericalHarmonics_Order3 xSH;
     xSH[0] = 1.0f; xSH[1] = 2.0f;
     xSH.ScaleCoefficientsForNSamples(2.0f);

@@ -645,10 +645,10 @@ inline Asura_Vector_2 &Asura_Vector_2::RandomDirectionSeeded() { return RandomDi
 
 
 
-
-
-
-
+// match: 0x01218520
+inline Asura_Vector_2 &Asura_Vector_2::RandomDirection() { return RandomDirection(Asura_Random::GetSharedGenerator()); }
+// match: 0x01218580
+inline Asura_Vector_2 &Asura_Vector_2::RandomVector() { return RandomVector(Asura_Random::GetSharedGenerator()); }
 
 
 
@@ -1375,15 +1375,15 @@ inline void Asura_Bounding_Box::Shrink(const float fDecrease)
 
 
 
+// match: 0x00CA7F70
+inline float Asura_Bounding_Box::GetSurfaceArea() const
+{
+    const float fLength = MaxX - MinX;
+    const float fWidth = MaxZ - MinZ;
+    const float fHeight = MaxY - MinY;
 
-
-
-
-
-
-
-
-
+    return (fLength * fWidth + fHeight * fWidth + fLength * fHeight) * 2.0f;
+}
 
 
 
@@ -3018,3 +3018,23 @@ inline float Asura_Bounding_Rectangle::GetWidth() const { return Asura_Maths::Ab
 
 // match: 0x00CF0D20
 inline float Asura_Bounding_Rectangle::GetHeight() const { return Asura_Maths::Abs(MaxY - MinY); }
+
+// match: 0x00FC4310
+inline void Asura_Bounding_Rectangle::Clip(const Asura_Bounding_Rectangle &xParentRect, const Asura_Bounding_Rectangle &xChildRect)
+{
+    if (xParentRect.MinX > xChildRect.MaxX || xChildRect.MinX > xParentRect.MaxX || xParentRect.MinY > xChildRect.MaxY || xChildRect.MinY > xParentRect.MaxY) {
+        MaxX = MinX;
+        MaxY = MinY;
+    } else {
+        MinX = (xParentRect.MinX > xChildRect.MinX) ? xParentRect.MinX : xChildRect.MinX;
+        MaxX = (xChildRect.MaxX > xParentRect.MaxX) ? xParentRect.MaxX : xChildRect.MaxX;
+        MinY = (xParentRect.MinY > xChildRect.MinY) ? xParentRect.MinY : xChildRect.MinY;
+        MaxY = (xChildRect.MaxY > xParentRect.MaxY) ? xParentRect.MaxY : xChildRect.MaxY;
+    }
+}
+
+// match: 0x00FC42B0
+inline void Asura_Bounding_Rectangle::Clip(const Asura_Bounding_Rectangle &xParentRect)
+{
+    Clip(xParentRect, *this);
+}

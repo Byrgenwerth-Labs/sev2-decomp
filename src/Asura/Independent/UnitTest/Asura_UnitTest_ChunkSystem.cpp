@@ -412,9 +412,9 @@ void Asura_UnitTest_ChunkSystem::DoStreamTestAsuraTypesRead(Asura_Chunk_Stream &
     xStreamReader >> xAbbTest;
     ASURA_UNITTEST_CHECK(g_xAbb == xAbbTest);
 }
+
 // match: 0x01240320
-void Asura_UnitTest_ChunkSystem::DoStreamTestGetPosition(Asura_Chunk_Stream &xStream)
-{
+void Asura_UnitTest_ChunkSystem::DoStreamTestGetPosition(Asura_Chunk_Stream &xStream) {
 
     unsigned int uStartPosition = xStream.GetPosition();
 
