@@ -97,7 +97,9 @@ public:
     static bool IsWaitingForConnection();
     static bool IsConnectionOkay();
     static void SetWaitingForConnection(bool b);
-    static void SetConnectionOkay(bool b);
+    // match: 0x01033070
+    // Asura_Network::SetConnectionOkay
+    static void SetConnectionOkay(bool b) { s_bConnectionOkay = b; }
     static unsigned int GetNumberOfMachines();
     static unsigned int GetMaxNumberOfMachines();
     // match: 0x01037530
@@ -132,7 +134,9 @@ public:
     static bool ConsoleCmd_SetMsgLogLevel(unsigned int uLevel, bool bInterrogate, bool bHelp);
     static unsigned int Console_GetGUIDFromInput(const wchar_t *wszInput);
     static bool RemovePlayer(unsigned int uGUID, ASURA_NETWORK_DISCONNECT_REASON eReason);
-    static void SetReasonForDisconnection(ASURA_NETWORK_DISCONNECT_REASON eReason);
+    // match: 0x010330B0
+    // Asura_Network::SetReasonForDisconnection
+    static void SetReasonForDisconnection(ASURA_NETWORK_DISCONNECT_REASON eReason) { s_eReasonForDisconnection = eReason; }
     static ASURA_NETWORK_DISCONNECT_REASON GetReasonForDisconnection();
     static const char *GetStringFromNDR(ASURA_NETWORK_DISCONNECT_REASON eReason);
     static void FlushBufferedMessages();
