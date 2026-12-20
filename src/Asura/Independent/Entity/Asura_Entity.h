@@ -558,8 +558,8 @@ inline bool Asura_Entity_Server::GetCanBeQuicksaved() const { return true; }
 inline bool Asura_Entity_Server::IsDestroyedOnQuickload() const { return true; }
 
 
-
-
+// match: 0x00E90000
+inline const Asura_EventAndMessage *Asura_Entity_Server::GetEvents() const { return m_pxEvents; }
 
 // match: 0x00E37820
 inline int Asura_Entity_Server::GetNumEvents() const { return m_iNumberOfEvents; }
