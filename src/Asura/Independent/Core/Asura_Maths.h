@@ -808,50 +808,50 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+class Asura_Matrix_3x3 {
+public:
+    union {
+        __pragma(warning(push))
+        __pragma(warning(disable: 4201))
+        struct {
+            float e11;
+            float e12;
+            float e13;
+            float e21;
+            float e22;
+            float e23;
+            float e31;
+            float e32;
+            float e33;
+        };
+        __pragma(warning(pop))
+        float Element[3][3];
+    };
+    Asura_Matrix_3x3(const Asura_Matrix_3x3 &);
+    Asura_Matrix_3x3(float, float, float, float, float, float, float, float, float);
+    Asura_Matrix_3x3();
+    void operator=(const Asura_Matrix_3x3 &);
+    const float *operator[](int) const;
+    float *operator[](int);
+    Asura_Vector_3 GetColumn(const unsigned int);
+    Asura_Vector_3 GetColumn0() const;
+    Asura_Vector_3 GetColumn1() const;
+    Asura_Vector_3 GetColumn2() const;
+    void SetColumn0(const Asura_Vector_3 &);
+    void SetColumn1(const Asura_Vector_3 &);
+    void SetColumn2(const Asura_Vector_3 &);
+    void Transpose();
+    Asura_Vector_3 ApplyTranspose(const Asura_Vector_3 &) const;
+    void Identity();
+    Asura_Matrix_3x3 operator*(const float) const;
+    Asura_Matrix_3x3 operator*(const Asura_Matrix_3x3 &) const;
+    void Zero();
+    bool ApproximatelyEquals(const Asura_Matrix_3x3 &, float) const;
+    bool operator==(const Asura_Matrix_3x3 &) const;
+    bool operator!=(const Asura_Matrix_3x3 &) const;
+    float Heading() const;
+    bool AnyComponentIsNaN() const;
+};
 
 
 
