@@ -3,8 +3,7 @@
 const float LargeFloat = 1.0e30f;
 const float Pi = 3.14159265358979323846f;
 
-class Asura_Vector_2;
-class Asura_Vector_3;
+class Asura_Vector_2; class Asura_Vector_3;
 class Asura_AVector3;
 class Asura_AMatrix3x3;
 class Asura_Matrix_3x3;
@@ -13,8 +12,7 @@ class Asura_RandomGenerator;
 class Asura_Quat;
 
 namespace Asura_Maths {
-extern const Asura_Vector_3 ZeroVector3;
-extern const Asura_AVector3 ZeroAVector3;
+extern const Asura_AVector3 ZeroAVector3; extern const Asura_Vector_3 ZeroVector3;
 extern const Asura_Quat IdentityQuat;
 }
 
