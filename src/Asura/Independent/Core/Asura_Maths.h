@@ -2651,248 +2651,21 @@ bool RayIntersectsBoundingBox(const Asura_Vector_3 &xRayOrigin, const Asura_Vect
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 class Asura_OBB {
 public:
     Asura_OBB(const Asura_Bounding_Box &, const Asura_AVector3 &, const Asura_AMatrix3x3 &);
     Asura_OBB(const Asura_Bounding_Box &, const Asura_AMatrix3x3 &);
     Asura_OBB(const Asura_Bounding_Box &, const Asura_AVector3 &);
-    Asura_OBB(const Asura_Bounding_Box &);
+    // match: 0x00DA5E30
+    // stop: VC9 reverses the Vector_3 and aligned AVector3 temporary slots, frame 0xf8 vs 0x108 (identical reloc CRC)
+    // Asura_OBB::Asura_OBB
+    Asura_OBB(const Asura_Bounding_Box &xBB)
+    {
+
+        SetHalfExtents(xBB);
+        m_xCentre = Asura_AVector3(xBB.CalculateCentre());
+        m_xOrientation.Identity();
+    }
     Asura_OBB(float);
     Asura_OBB(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AMatrix3x3 &);
     Asura_OBB();
@@ -2914,7 +2687,234 @@ public:
     void GetExtentsAlongAxis(const Asura_AVector3 &, float &, float &) const;
     unsigned int GetSupportFeature(Asura_AVector3 *, const Asura_AVector3 &) const;
     void GetPrimaryAxisAndItsRadius(Asura_AVector3 &, float &) const;
-    bool Intersects(const Asura_OBB &) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00E309C0
+    // Asura_OBB::Intersects
+    bool Intersects(const Asura_OBB &xOtherOBB) const
+    {
+        const Asura_AMatrix3x3 &xObjectAOrient = GetOrientation();
+        const Asura_AMatrix3x3 &xObjectBOrient = xOtherOBB.GetOrientation();
+
+
+
+
+
+        const unsigned int uNumberOfSeparatingAxes = 15;
+
+
+        Asura_AVector3 axAxes[uNumberOfSeparatingAxes] = {
+
+            xObjectAOrient.GetColumn0(),
+            xObjectAOrient.GetColumn1(),
+            xObjectAOrient.GetColumn2(),
+
+            xObjectBOrient.GetColumn0(),
+            xObjectBOrient.GetColumn1(),
+            xObjectBOrient.GetColumn2(),
+
+            xObjectAOrient.GetColumn0() ^ xObjectBOrient.GetColumn0(),
+            xObjectAOrient.GetColumn0() ^ xObjectBOrient.GetColumn1(),
+            xObjectAOrient.GetColumn0() ^ xObjectBOrient.GetColumn2(),
+
+            xObjectAOrient.GetColumn1() ^ xObjectBOrient.GetColumn0(),
+            xObjectAOrient.GetColumn1() ^ xObjectBOrient.GetColumn1(),
+            xObjectAOrient.GetColumn1() ^ xObjectBOrient.GetColumn2(),
+
+            xObjectAOrient.GetColumn2() ^ xObjectBOrient.GetColumn0(),
+            xObjectAOrient.GetColumn2() ^ xObjectBOrient.GetColumn1(),
+            xObjectAOrient.GetColumn2() ^ xObjectBOrient.GetColumn2()
+        };
+
+        for (unsigned int u = 0; u < uNumberOfSeparatingAxes; ++u) {
+
+            float fMinA = 0.0f;
+            float fMaxA = 0.0f;
+            float fMinB = 0.0f;
+            float fMaxB = 0.0f;
+
+
+
+
+
+            if (axAxes[u].MagnitudeSquared() < 0.01f) { continue; }
+
+            GetExtentsAlongAxis(axAxes[u], fMinA, fMaxA);
+            xOtherOBB.GetExtentsAlongAxis(axAxes[u], fMinB, fMaxB);
+
+
+            if (fMinB > fMaxA || fMinA > fMaxB) {
+
+
+                return false;
+            }
+        }
+
+
+        return true;
+    }
     // match: 0x013AEEB0
     // stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
     // Asura_OBB::IntersectsSphere
