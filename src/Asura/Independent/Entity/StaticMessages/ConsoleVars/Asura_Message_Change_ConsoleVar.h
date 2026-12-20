@@ -22,9 +22,11 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     int GetFlags() const;
-    void SetFlags(int iFlags);
+    // match: 0x00DC9180
+    void SetFlags(int iFlags) { m_iFlags = iFlags; }
     float GetData() const;
-    void SetData(float fData);
+    // match: 0x00DC91D0
+    void SetData(float fData) { m_fData = fData; }
 private:
     /* 0x0000 */ int m_iFlags;
     /* 0x0004 */ float m_fData;

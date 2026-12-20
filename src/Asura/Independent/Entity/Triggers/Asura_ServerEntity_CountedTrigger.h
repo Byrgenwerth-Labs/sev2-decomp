@@ -20,7 +20,8 @@ public:
     virtual bool IsBaseOrDerivativeOf(unsigned short usClassification) const;
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
     virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
-    int GetCount() const;
+    // match: 0x00DC8A10
+    int GetCount() const { return m_iCounter; }
     static void CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
     static Asura_Entity *Create(const unsigned int uGuid);
 protected:

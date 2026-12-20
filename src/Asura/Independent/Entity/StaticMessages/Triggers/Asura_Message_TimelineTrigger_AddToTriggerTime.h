@@ -12,7 +12,8 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetTimeDelta(float);
-    float GetTimeDelta() const;
+    // match: 0x00E8DDD0
+    float GetTimeDelta() const { return m_fTimeDelta; }
 private:
     /* 0x0004 */ float m_fTimeDelta;
 };

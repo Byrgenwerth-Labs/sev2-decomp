@@ -19,8 +19,10 @@ public:
     bool IsLooped() const { return static_cast<bool>(m_uTimeTriggerFlags & 1); }
     // match: 0x00E8EC70
     bool IsPaused() const { return (m_uTimeTriggerFlags & 4) ? true : false; }
-    float GetRemainingTime() const;
-    float GetElapsedTime() const;
+    // match: 0x00DC8A50
+    float GetRemainingTime() const { return m_fTimeRemaining; }
+    // match: 0x00DC8A90
+    float GetElapsedTime() const { return Time - m_fTimeRemaining; }
 protected:
     virtual bool ShouldTrigger();
     virtual void Reset();
