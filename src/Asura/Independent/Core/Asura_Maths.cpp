@@ -597,8 +597,8 @@ bool Asura_SphericalHarmonics_Order2_RGB::operator==(const Asura_SphericalHarmon
 
 
 
-
 // match: 0x00CC3C30
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_OBB::GetSupportFeature
 unsigned int Asura_OBB::GetSupportFeature(Asura_AVector3 *pxSupportPoints, const Asura_AVector3 &xAxis) const
 {

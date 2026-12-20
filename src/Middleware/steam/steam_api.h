@@ -7,6 +7,7 @@ extern "C" __declspec(dllimport) ISteamUserStats *__cdecl SteamUserStats();
 extern "C" __declspec(dllimport) ISteamUtils *__cdecl SteamUtils();
 #include "steam/ISteamMatchmaking.h"
 extern "C" __declspec(dllimport) ISteamMatchmaking *__cdecl SteamMatchmaking();
+extern "C" __declspec(dllimport) ISteamMatchmakingServers *__cdecl SteamMatchmakingServers();
 #include "steam/ISteamNetworking.h"
 #include "steam/ISteamUser.h"
 #include "steam/ISteamFriends.h"
@@ -15,6 +16,11 @@ extern "C" __declspec(dllimport) ISteamNetworking *__cdecl SteamNetworking();
 extern "C" __declspec(dllimport) ISteamUser *__cdecl SteamUser();
 extern "C" __declspec(dllimport) ISteamFriends *__cdecl SteamFriends();
 extern "C" __declspec(dllimport) ISteamRemoteStorage *__cdecl SteamRemoteStorage();
+
+extern "C" __declspec(dllimport) bool __cdecl SteamAPI_Init();
+extern "C" __declspec(dllimport) void __cdecl SteamAPI_Shutdown();
+extern "C" __declspec(dllimport) void __cdecl SteamAPI_RunCallbacks();
+extern "C" __declspec(dllimport) bool __cdecl SteamAPI_RestartAppIfNecessary(unsigned int);
 
 class CCallbackBase;
 extern "C" __declspec(dllimport) void __cdecl SteamAPI_RegisterCallback(CCallbackBase *, int);

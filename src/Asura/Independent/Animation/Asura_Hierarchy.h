@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Mesh/Asura_CollisionMesh.h"
+
 #include "Collections/Asura_Collection_Vector.h"
 
 class Asura_AMatrix4x4;
@@ -12,15 +14,7 @@ class Asura_CollisionMesh;
 class Asura_Collision_Object;
 class Asura_Comp_Quat_Fast;
 class Asura_Hierarchy_Bone;
-// pdbx: 0x6626, 20 bytes
-class Asura_Hierarchy_Bone_QuatKeyFrame {
-public:
-    /* 0x0000 */ Asura_Quat Quat;
-    /* 0x0010 */ float Time;
-};
-class Asura_Hierarchy_Bone_RestFrame;
 class Asura_Hierarchy_Section;
-class Asura_Hierarchy_Skin_Normal;
 class Asura_Hierarchy_Skin_Vertex;
 class Asura_Hierarchy_Sound;
 class Asura_Matrix_3x3;
@@ -30,6 +24,26 @@ class Asura_Quat;
 class Asura_String;
 class Asura_Vector_3;
 
+// pdbx: 0x6626, 20 bytes
+class Asura_Hierarchy_Bone_QuatKeyFrame {
+public:
+    /* 0x0000 */ Asura_Quat Quat;
+    /* 0x0010 */ float Time;
+};
+
+// pdbx: 0x5F6A, 28 bytes
+class Asura_Hierarchy_Bone_RestFrame {
+public:
+    /* 0x0000 */ Asura_Vector_3 Position;
+    /* 0x000C */ Asura_Quat Quat;
+};
+
+// pdbx: 0x6646, 48 bytes
+class Asura_Hierarchy_Skin_Normal {
+public:
+    /* 0x0000 */ Asura_Vector_3 VertexNormal[4];
+};
+
 // pdbx: 0x6611, 68 bytes
 class Asura_Hierarchy_Marker_Point {
 public:
@@ -38,7 +52,8 @@ public:
     /* 0x0030 */ int BoneIndex;
     /* 0x0034 */ unsigned int uNameHash;
     void SetName(const char *szName);
-    Asura_String &GetName();
+    // match: 0x00B88560
+    Asura_String &GetName() { return xName; }
     const Asura_String &GetName() const;
 private:
     /* 0x0038 */ Asura_String xName;
@@ -90,12 +105,18 @@ public:
 // pdbx: 0x662E, 8 bytes
 class Asura_Hierarchy_Skin_BoneLODLevel {
 public:
-    Asura_Hierarchy_Skin_BoneLODLevel();
+    // match: 0x00BB9670
+    Asura_Hierarchy_Skin_BoneLODLevel()
+    {
+        m_fFOVScaledDistance = 37.5f * Pi;
+        m_iMaxBone = 0x7FFFFFFF;
+    }
     /* 0x0000 */ float m_fFOVScaledDistance;
     /* 0x0004 */ int m_iMaxBone;
 };
 
-// pdbx: 0x5FCA, 176 bytes, vtable 0x0192182C
+// vtable: 0x0192182C
+// pdbx: 0x5FCA, 176 bytes
 class Asura_Hierarchy_Skin {
     friend class Asura_Chunk_Hierarchy_Skin;
 public:
@@ -112,8 +133,10 @@ public:
 private:
     void Initialise();
 public:
-    bool IsSkinnedModel() const;
-    virtual int GetMirroredBone(int iBone) const; // vtable +0x04
+    // match: 0x00BBB9A0
+    bool IsSkinnedModel() const { return NumberOfVertices != 0; }
+    // match: 0x00BB96E0
+    virtual int GetMirroredBone(int iBone) const { return (m_piMirroredBone != NULL) ? m_piMirroredBone[iBone] : iBone; } // vtable +0x04
     virtual void ApplyMirroring(int iBone, bool bDeltaAnim, Asura_Quat &xQuat, Asura_Vector_3 &xPos) const; // vtable +0x08
     /* 0x0004 */ int NumberOfBones;
     /* 0x0008 */ int NumberOfVertices;
@@ -131,7 +154,8 @@ public:
     bool HasCustomCollisionBox() const;
     void SetCollisionMesh(Asura_CollisionMesh *pxCollMesh);
     void RenderCollisionMesh(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const unsigned int uColour) const;
-    const Asura_CollisionMesh *GetCollisionMesh() const;
+    // match: 0x00BBE260
+    const Asura_CollisionMesh *GetCollisionMesh() const { return m_bHasCollisionMesh ? static_cast<const Asura_CollisionMesh *>(m_pxCollisionObject) : NULL; }
     Asura_CollisionMesh *GetCollisionMesh();
     bool HasCollisionMesh() const;
     void RenderLOSMesh(const Asura_Animation *pxAnim, const unsigned int uColour) const;
@@ -214,7 +238,8 @@ public:
     void Shutdown();
     void Reset();
     void AddBoneKeyFrame(const Asura_Vector_3 &position, const Asura_Quat &quat, float t, int f, int boneIndex);
-    bool HasCompressedKeyFrames() const;
+    // match: 0x00BBCE80
+    bool HasCompressedKeyFrames() const { return m_uTotalNumberOfCompressedKeyFrames != 0; }
     int GetNumberOfKeyFrames(const unsigned int uBone) const;
     void GetKeyFrameQuat(Asura_Quat &xQuat, const unsigned int uBone, const unsigned int uFrameNumber) const;
     void SlowGetKeyFrameQuat(Asura_Quat &xQuat, const unsigned int uBone, const unsigned int uFrameNumber) const;
@@ -224,7 +249,8 @@ public:
     static float FastGetCompressedKeyFrameTime(const unsigned short *usCompressedTimeKeyFrames, const unsigned int uBoneFirstKeyframeIndex, const unsigned int uFrameNumber);
     const Asura_Vector_3 &GetKeyFramePosition(const unsigned int uBone, const unsigned int uFrameNumber) const;
     int GetBoneArraySize() const;
-    bool HasMovementData() const;
+    // match: 0x017EF870
+    bool HasMovementData() const { return m_bHasMovementData; }
     int GetMovementBoneIndex() const;
     bool GetMovementOffset(const Asura_Hierarchy_Skin *pxSkin, float fTimer, Asura_Vector_3 *pxOutput, bool bMirrored) const;
     bool GetMovementOffset(const Asura_Hierarchy_Skin *pxSkin, float fTimer, Asura_Vector_3 *pxOutputPos, Asura_Quat *pxOutputQuat, bool bMirrored) const;
@@ -246,7 +272,7 @@ public:
     bool GetPositionOfFlagStart(int iFlag, float &fParametricPosition) const;
     bool GetPositionOfFlagEnd(int iFlag, float &fParametricPosition) const;
     Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList();
-    const Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList() const;
+    const Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList() const { return m_xMetaTagReferenceList; }
     /* 0x0000 */ Asura_String Name;
     /* 0x000C */ unsigned int m_uHashID;
     /* 0x0010 */ int NumberOfBones;
@@ -284,22 +310,28 @@ private:
 
 // pdbx: 0x66B1, 1 bytes
 class Asura_Hierarchy_System {
+    friend struct Asura_SortedRenderItem_Animation;
 public:
     static Asura_Hierarchy_Skin *Project_AllocateSkin();
     static void Platform_RenderHierarchy(const Asura_Animation *pxAnim, unsigned int uCamVisFlags, unsigned int uRenderFlags);
     static void Project_RenderHierarchy(const Asura_Animation *pxAnim, unsigned int uCamVisFlags, unsigned int uRenderFlags);
     static void Platform_RenderSkin(const Asura_Animation *pxAnim, float fAlpha, unsigned int uCamVisFlags, unsigned int uRenderFlags);
     static void Project_RenderSkin(const Asura_Animation *pxAnim, unsigned int uCamVisFlags, unsigned int uRenderFlags);
-    static void SetNoCullingFlag(bool bOn);
+    // match: 0x00F80C20
+    static void SetNoCullingFlag(bool bOn) { s_bNoCulling = bOn; }
     static void SetJustRenderForCurCamFlag(bool);
     static void EnableBoneUpdates(bool);
-    static bool ShouldCull();
-    static bool ShouldJustRenderForCurCam();
+    // match: 0x00F80C60
+    static bool ShouldCull() { return !s_bNoCulling; }
+    // match: 0x01170580
+    static bool ShouldJustRenderForCurCam() { return s_bJustRenderForCurCam; }
     static bool AreBoneUpdatesEnabled();
-    static bool IsInstancingEnabled();
+    // match: 0x0116FC10
+    static bool IsInstancingEnabled() { return s_bHierarchyInstancingEnabled; }
     static int GetMultipleStripInstancingThreshold();
     static void Platform_RenderInstanceHierarchyDecal(const Asura_Animation *pxAnim, unsigned int uCamVisFlags);
 private:
+    friend class Asura_Animation_System;
     static void Initialise();
     static void Shutdown();
     static void Reset();
@@ -334,4 +366,42 @@ inline void Asura_Hierarchy_Anim::Initialise(int bones, float duration, bool bHa
     Duration = duration;
     m_bHasMovementData = bHasMovementData;
     BoneAnims = (GetBoneArraySize() > 0) ? new Asura_Hierarchy_Bone_Anim[GetBoneArraySize()] : NULL;
+}
+
+// match: 0x00B8BA60
+inline unsigned int Asura_Hierarchy_Skin::GetBoneHierarchyHash() const
+{
+    return m_uBoneHierarchyHash;
+}
+
+// match: 0x00B8BAA0
+inline unsigned int Asura_Hierarchy_Skin::GetBoneHashID(int iBoneID) const
+{
+    return (iBoneID < NumberOfBones) ? (m_puBoneIDs ? m_puBoneIDs[iBoneID] : 0u) : 0u;
+}
+
+// match: 0x00B8B670
+inline Asura_Hierarchy_Anim::Asura_Hierarchy_Anim()
+{
+    Initialise();
+}
+
+// match: 0x00B8BB50
+inline unsigned int Asura_Hierarchy_Anim::GetBoneHierarchyHash() const
+{
+    return m_uBoneHierarchyHash;
+}
+
+// match: 0x00B8BB90
+inline int Asura_Hierarchy_Anim::GetBoneIDFromHash(unsigned int uBoneHash) const
+{
+    if (m_puBoneIDs == NULL) {
+        return -1;
+    }
+    for (int i = 0; i < NumberOfBones; ++i) {
+        if (m_puBoneIDs[i] == uBoneHash) {
+            return i;
+        }
+    }
+    return -1;
 }

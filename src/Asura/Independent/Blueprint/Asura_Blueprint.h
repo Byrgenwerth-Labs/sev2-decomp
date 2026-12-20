@@ -34,101 +34,485 @@ public:
         /* 0x0000 */ unsigned int m_uValue;
         /* 0x0000 */ Asura_String *m_pxStringValue;
     };
-    Asura_Value();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00C00240
+    Asura_Value() : m_eValueType(VT_INT), m_xValue()
+    {
+        m_xValue.m_iValue = 0;
+    }
     Asura_Value(const Asura_Value &);
-    ~Asura_Value();
+
+    // match: 0x00C002A0
+    ~Asura_Value()
+    {
+        if (m_eValueType == VT_STRING) {
+            delete m_xValue.m_pxStringValue;
+        }
+    }
+
     bool operator==(const Asura_Value &) const;
-    Asura_Value &operator=(const Asura_Value &xRhs);
+
+    // match: 0x00BFF950
+    Asura_Value &operator=(const Asura_Value &xRhs)
+    {
+        if (this != &xRhs) {
+            SetValue(xRhs);
+        }
+        return *this;
+    }
+
     void SetValue(const int iValue, const char *szString);
     void SetValue(const float fValue, const char *szString);
     void SetValue(const bool bValue, const char *szString);
     void SetValue(const Asura_String &xString);
     void SetValue(const unsigned int uHashID, const char *szString);
     void SetValue(const Asura_Value &xValue);
-    Asura_Value::VALUE_TYPE GetValueType() const;
-    int GetIntValue() const;
-    float GetFloatValue() const;
-    bool GetBoolValue() const;
-    unsigned int GetHashIDValue() const;
-    const char *GetStringValue() const;
+
+    // match: 0x00BFEEC0
+    Asura_Value::VALUE_TYPE GetValueType() const { return m_eValueType; }
+    // match: 0x00BFEF00
+    int GetIntValue() const { return m_xValue.m_iValue; }
+    // match: 0x00BFEF40
+    float GetFloatValue() const { return m_xValue.m_fValue; }
+    // match: 0x00BFEF80
+    bool GetBoolValue() const { return m_xValue.m_bValue; }
+    // match: 0x00BFEFC0
+    unsigned int GetHashIDValue() const { return m_xValue.m_uValue; }
+    // match: 0x00C008B0
+    const char *GetStringValue() const { return (m_eValueType == VT_STRING && m_xValue.m_pxStringValue != NULL) ? m_xValue.m_pxStringValue->GetString() : NULL; }
+
     bool ConvertToAnyType(Asura_Any_Type &xAnyType) const;
     void ApplyOverride(Asura_Blueprint_Override_Type eOverrideType, const Asura_Value &xValue);
+
 private:
     /* 0x0000 */ Asura_Value::VALUE_TYPE m_eValueType;
     /* 0x0004 */ Asura_Value::Value m_xValue;
-    void SetValueType(Asura_Value::VALUE_TYPE eValueType);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00BFE940
+    void SetValueType(Asura_Value::VALUE_TYPE eValueType)
+    {
+        if (m_eValueType == VT_STRING) {
+            delete m_xValue.m_pxStringValue;
+            m_xValue.m_pxStringValue = NULL;
+        }
+        m_eValueType = eValueType;
+    }
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // pdbx: 0x19B2, 20 bytes
 class Asura_Parameter {
 public:
-    Asura_Parameter();
+    // match: 0x00C00E90
+    Asura_Parameter() : m_uHashID(0), m_eOverrideType(ABOT_NONE), m_uTemplate(0) {}
     Asura_Parameter(const Asura_Parameter &);
-    void SetValue(const Asura_Value &xValue);
-    void SetOverrideType(Asura_Blueprint_Override_Type eOverrideType);
-    void SetTemplate(const unsigned int uTemplate);
-    unsigned int GetHashID() const;
-    Asura_Value &GetValue();
-    const Asura_Value &GetValue() const;
-    Asura_Blueprint_Override_Type GetOverrideType() const;
+
+    // match: 0x00C02D70
+    void SetValue(const Asura_Value &xValue) { m_xValue = xValue; }
+    // match: 0x00C02DD0
+    void SetOverrideType(Asura_Blueprint_Override_Type eOverrideType) { m_eOverrideType = eOverrideType; }
+    // match: 0x00C02E20
+    void SetTemplate(const unsigned int uTemplate) { m_uTemplate = uTemplate; }
+
+    // match: 0x00BFFBB0
+    unsigned int GetHashID() const { return m_uHashID; }
+    // match: 0x00BFF9C0
+    Asura_Value &GetValue() { return m_xValue; }
+    // match: 0x00BFFBF0
+    const Asura_Value &GetValue() const { return m_xValue; }
+    // match: 0x00BFFA00
+    Asura_Blueprint_Override_Type GetOverrideType() const { return m_eOverrideType; }
     unsigned int GetTemplate() const;
-    Asura_Parameter &operator=(const Asura_Parameter &xRhs);
+
+    // match: 0x00C043A0
+    Asura_Parameter &operator=(const Asura_Parameter &xRhs)
+    {
+        if (this != &xRhs) {
+            m_uHashID = xRhs.m_uHashID;
+            m_eOverrideType = xRhs.m_eOverrideType;
+            m_uTemplate = xRhs.m_uTemplate;
+            m_xValue = xRhs.m_xValue;
+        }
+        return *this;
+    }
+
 private:
-    void SetHashID(const unsigned int uHashID);
+    friend class Asura_Blueprint;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00C02E70
+    void SetHashID(const unsigned int uHashID) { m_uHashID = uHashID; }
     /* 0x0000 */ unsigned int m_uHashID;
     /* 0x0004 */ Asura_Blueprint_Override_Type m_eOverrideType;
     /* 0x0008 */ unsigned int m_uTemplate;
     /* 0x000C */ Asura_Value m_xValue;
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x01924A28
 // pdbx: 0x19C5, 4 bytes, vtable 0x01924A28
 class Asura_Blueprint_ParameterEnumerator {
 public:
-    virtual ~Asura_Blueprint_ParameterEnumerator(); // vtable +0x00
+    // match: 0x00C03400
+    virtual ~Asura_Blueprint_ParameterEnumerator() {} // vtable +0x00
     virtual void BeginEnumeration() = 0; // vtable +0x04
     virtual bool Enumerate(const unsigned int, const char *const, const Asura_Value &) = 0; // vtable +0x08
     virtual void EndEnumeration(const bool) = 0; // vtable +0x0C
-    virtual const char *GetParameterFormat() const; // vtable +0x10
+    // match: 0x00C03300
+    virtual const char *GetParameterFormat() const { return "%s%0*d"; } // vtable +0x10
 protected:
-    Asura_Blueprint_ParameterEnumerator();
+    // match: 0x00C03340
+    Asura_Blueprint_ParameterEnumerator() {}
 private:
     Asura_Blueprint_ParameterEnumerator(const Asura_Blueprint_ParameterEnumerator &);
     Asura_Blueprint_ParameterEnumerator &operator=(const Asura_Blueprint_ParameterEnumerator &);
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x01924A08
 // pdbx: 0x19D5, 4 bytes, vtable 0x01924A08
 class Asura_Blueprint_DummyParameterEnumerator : public Asura_Blueprint_ParameterEnumerator {
 public:
-    Asura_Blueprint_DummyParameterEnumerator();
-    virtual ~Asura_Blueprint_DummyParameterEnumerator();
-    virtual void BeginEnumeration();
-    virtual bool Enumerate(const unsigned int uIndex, const char *const szName, const Asura_Value &xValue);
-    virtual void EndEnumeration(const bool bSuccess);
+    // match: 0x00C032A0
+    Asura_Blueprint_DummyParameterEnumerator() {}
+    // match: 0x00C03440
+    virtual ~Asura_Blueprint_DummyParameterEnumerator() {}
+    // match: 0x00C034A0
+    virtual void BeginEnumeration() {}
+    // match: 0x00C034E0
+    virtual bool Enumerate(const unsigned int uIndex, const char *const szName, const Asura_Value &xValue) { return true; }
+    // match: 0x00C03520
+    virtual void EndEnumeration(const bool bSuccess) {}
 };
 
+
+
+
+
+
+
+
+
+
+// vtable: 0x01924A54
 // pdbx: 0x19E8, 4 bytes, vtable 0x01924A54
 class Asura_Blueprint_ParameterEnumerator_ByHash {
 public:
-    virtual ~Asura_Blueprint_ParameterEnumerator_ByHash(); // vtable +0x00
+    // match: 0x00C037C0
+    virtual ~Asura_Blueprint_ParameterEnumerator_ByHash() {} // vtable +0x00
     virtual void BeginEnumeration() = 0; // vtable +0x04
     virtual bool Enumerate(const unsigned int, const unsigned int, const Asura_Value &) = 0; // vtable +0x08
     virtual void EndEnumeration(const bool) = 0; // vtable +0x0C
 protected:
-    Asura_Blueprint_ParameterEnumerator_ByHash();
+    // match: 0x00C03700
+    Asura_Blueprint_ParameterEnumerator_ByHash() {}
 private:
     Asura_Blueprint_ParameterEnumerator_ByHash(const Asura_Blueprint_ParameterEnumerator_ByHash &);
     Asura_Blueprint_ParameterEnumerator_ByHash &operator=(const Asura_Blueprint_ParameterEnumerator_ByHash &);
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x01924A40
 // pdbx: 0x19F8, 4 bytes, vtable 0x01924A40
 class Asura_Blueprint_DummyParameterEnumerator_ByHash : public Asura_Blueprint_ParameterEnumerator_ByHash {
 public:
-    Asura_Blueprint_DummyParameterEnumerator_ByHash();
-    virtual ~Asura_Blueprint_DummyParameterEnumerator_ByHash();
-    virtual void BeginEnumeration();
-    virtual bool Enumerate(const unsigned int uIndex, const unsigned int uNameHash, const Asura_Value &xValue);
-    virtual void EndEnumeration(const bool bSuccess);
+    // match: 0x00C036A0
+    Asura_Blueprint_DummyParameterEnumerator_ByHash() {}
+    // match: 0x00C03800
+    virtual ~Asura_Blueprint_DummyParameterEnumerator_ByHash() {}
+    // match: 0x00C03860
+    virtual void BeginEnumeration() {}
+    // match: 0x00C038A0
+    virtual bool Enumerate(const unsigned int uIndex, const unsigned int uNameHash, const Asura_Value &xValue) { return true; }
+    // match: 0x00C038E0
+    virtual void EndEnumeration(const bool bSuccess) {}
 };
+
+// pdbx: 0x1A07, 4 bytes
+class Asura_BPP_Enumerator {
+public:
+    virtual ~Asura_BPP_Enumerator() {}
+    virtual void BeginEnumeration() = 0;
+    virtual void Enumerate(const Asura_Parameter &xParam) = 0;
+    virtual void EndEnumeration() = 0;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 template <typename T, int N>
 class Asura_Blueprint_SmallHashedList {
@@ -136,12 +520,14 @@ public:
     Asura_Blueprint_SmallHashedList();
     ~Asura_Blueprint_SmallHashedList() { Clear(); }
     void Clear();
-    unsigned int GetNumEntries() const;
-    T *GetByHash(unsigned int) const;
-    T *GetByIndex(unsigned int) const;
-    const T *GetList() const;
-    bool Preallocate(unsigned int);
-    void AddEntryWithPreallocation(const T &);
+    // match: 0x00C03D70
+    unsigned int GetNumEntries() const { return m_usNumEntries; }
+    T *GetByHash(unsigned int uHashID) const;
+    T *GetByIndex(unsigned int uIdx) const;
+    // match: 0x00C03DB0
+    const T *GetList() const { return m_pxList; }
+    bool Preallocate(unsigned int uCount);
+    void AddEntryWithPreallocation(const T &xValue);
     bool AddEntry(const T &);
     bool RemoveEntry(unsigned int);
 private:
@@ -149,6 +535,24 @@ private:
     unsigned short m_usNumEntries;
     T *m_pxList;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 class Asura_Blueprint {
 public:
@@ -160,11 +564,13 @@ public:
     };
     Asura_Blueprint();
     Asura_Blueprint(const Asura_Blueprint &xRhs);
-    unsigned int GetHashID() const;
+    // match: 0x00C00C70
+    unsigned int GetHashID() const { return m_uHashID; }
     const char *GetIdentifierString() const;
     // match: 0x00C06AA0
     unsigned int GetParentHashID() const { return m_uParentHashID; }
-    Asura_Blueprint *GetParent() const;
+    // match: 0x00C000A0
+    Asura_Blueprint *GetParent() const { return m_pxParent; }
     bool GetParameterValueByHashID(const unsigned int uParameterHashID, Asura_Value &xValue) const;
     bool GetParameterValueByIndex(const int iParameterIndex, Asura_Value &xValue) const;
     float GetParameterAsFloat(unsigned int uParameterID, float fDefaultValue) const;
@@ -200,3 +606,199 @@ private:
     /* 0x0008 */ Asura_Blueprint *m_pxParent;
     /* 0x000C */ Asura_Blueprint_SmallHashedList<Asura_Parameter, HASH_SIZE> m_xParameters;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00C03E50
+template <typename T, int N>
+void Asura_Blueprint_SmallHashedList<T, N>::Clear()
+{
+    delete[] m_pxList;
+    m_pxList = NULL;
+    m_usNumEntries = 0;
+    for (unsigned int u = 0; u <= N; ++u) {
+        m_ausBinOffsets[u] = 0;
+    }
+}
+
+// match: 0x00C03DF0
+template <typename T, int N>
+Asura_Blueprint_SmallHashedList<T, N>::Asura_Blueprint_SmallHashedList()
+{
+    m_pxList = NULL;
+    Clear();
+}
+
+
+
+
+// match: 0x00C03F30
+template <typename T, int N>
+T *Asura_Blueprint_SmallHashedList<T, N>::GetByHash(unsigned int uHashID) const
+{
+    unsigned int uBinIdx = uHashID & (N - 1);
+    unsigned int uBinStart = m_ausBinOffsets[uBinIdx];
+    unsigned int uBinEnd = m_ausBinOffsets[uBinIdx + 1];
+
+    for (unsigned int u = uBinStart; u < uBinEnd; ++u) {
+        if (m_pxList[u].GetHashID() == uHashID) {
+            return &m_pxList[u];
+        }
+    }
+
+    return NULL;
+}
+
+
+// match: 0x00C04000
+template <typename T, int N>
+T *Asura_Blueprint_SmallHashedList<T, N>::GetByIndex(unsigned int uIdx) const
+{
+    if (uIdx < m_usNumEntries) {
+        return &m_pxList[uIdx];
+    } else {
+        ASURA_ASSERT(false, "Asura_Blueprint_SmallHashedList::GetByIndex - bad index");
+        return NULL;
+    }
+}
+
+// match: 0x00C040D0
+template <typename T, int N>
+bool Asura_Blueprint_SmallHashedList<T, N>::Preallocate(unsigned int uCount)
+{
+    if (uCount > 65535u) {
+        ASURA_ASSERT(false, "Asura_Blueprint_SmallHashedList::Preallocate - count is too large");
+        return false;
+    }
+
+    Clear();
+    m_pxList = new T[uCount];
+    return m_pxList != NULL;
+}
+
+// match: 0x00C04270
+template <typename T, int N>
+void Asura_Blueprint_SmallHashedList<T, N>::AddEntryWithPreallocation(const T &xValue)
+{
+    unsigned int uBinIdx = xValue.GetHashID() & (N - 1);
+    unsigned int uListIdx = m_ausBinOffsets[uBinIdx + 1];
+
+    for (unsigned int u = uBinIdx + 1; u <= N; ++u) {
+        ++m_ausBinOffsets[u];
+    }
+
+    for (unsigned int u = m_usNumEntries; u > uListIdx; --u) {
+        m_pxList[u] = m_pxList[u - 1];
+    }
+
+    m_pxList[uListIdx] = xValue;
+    ++m_usNumEntries;
+}

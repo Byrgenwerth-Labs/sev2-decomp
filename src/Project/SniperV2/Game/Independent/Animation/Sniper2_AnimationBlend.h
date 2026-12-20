@@ -5,7 +5,7 @@
 class Asura_AnimationController;
 class Asura_AnimationController_Group;
 
-// pdbx: 0x11149, 52 bytes, vtable 0x019D5CD0
+// vtable: 0x019D5CD0
 class Sniper2_AnimationBlend_TweenInUseGroup : public Asura_AnimationBlend_AnimatedTween {
 public:
     Sniper2_AnimationBlend_TweenInUseGroup(const float fTweenInDuration, const bool bSyncToNext, const bool bAnimatedTweenIn, const bool bAnimatedTweenOut, const bool bSecondaryBlend);

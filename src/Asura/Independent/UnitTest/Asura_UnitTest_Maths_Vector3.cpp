@@ -346,8 +346,8 @@ void Asura_AVector3ComparisonsTest::PerformTest() {
 
 
 
-
 // match: 0x01357B50
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AVector3VectorTimesEqualsTest::PerformTest()
 {
     Asura_AVector3 xTemp;
@@ -494,8 +494,8 @@ void Asura_AVector3ZeroTest::PerformTest()
     ASURA_UNITTEST_CHECK(xVector == Asura_Maths::ZeroAVector3);
 }
 // match: 0x0135B100
-void Asura_AVector3GetXYZTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_AVector3GetXYZTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVec123.GetX(), 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(2.0f, xVec123.GetY(), 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(3.0f, xVec123.GetZ(), 0.0f);

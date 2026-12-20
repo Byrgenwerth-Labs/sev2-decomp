@@ -1522,11 +1522,11 @@ inline bool Asura_Bounding_Box::Intersects(const Asura_Bounding_Box &b, const As
 
 
 
-
-
-
-
-
+// match: 0x00B80830
+inline Asura_Vector_3 Asura_Bounding_Box::CalculateExtents() const
+{
+    return Asura_Vector_3(MaxX - MinX, MaxY - MinY, MaxZ - MinZ);
+}
 
 // match: 0x00CD3F70
 inline bool Asura_Bounding_Box::Contains(const Asura_Vector_3 &point) const
@@ -1614,6 +1614,31 @@ inline Asura_Complex &Asura_Complex::operator*=(const Asura_Complex &xOther)
     m_fI = fAD + fBC;
     return *this;
 }
+
+
+
+
+
+// match: 0x00BF2AA0
+inline int Asura_RandomGenerator::GetInt(int iMin, int iMax)
+{
+
+
+
+
+
+
+    ASURA_ASSERT(iMax >= iMin, "Asura_RandomGenerator::GetInt: iMax<iMin");
+    if (iMax < iMin) iMax = iMin;
+
+    return GetIntU() % (iMax - iMin + 1) + iMin;
+}
+// match: 0x00BF2A40
+inline unsigned int Asura_RandomGenerator::GetIntU(unsigned int uMin, unsigned int uMax)
+{
+    return GetInt(uMin, uMax);
+}
+
 // match: 0x01321970
 inline Asura_Complex &Asura_Complex::operator+=(const Asura_Complex &xOther)
 {

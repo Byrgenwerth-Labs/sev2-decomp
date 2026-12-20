@@ -15,6 +15,7 @@ struct P2PSessionConnectFail_t;
 struct PersonaStateChange_t;
 
 class Asura_PC_SteamworksClient {
+    friend class Asura_PC_Steamworks;
 public:
     static CSteamID GetSteamID();
     static unsigned __int64 GetSteamID_Int64();

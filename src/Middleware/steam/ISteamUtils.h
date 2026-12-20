@@ -17,6 +17,10 @@ enum ESteamAPICallFailure {
     k_ESteamAPICallFailureMismatchedCallback
 };
 
+struct SteamShutdown_t {
+    enum { k_iCallback = 704 };
+};
+
 class ISteamUtils {
 public:
     virtual unsigned int GetSecondsSinceAppActive() = 0; // vtable +0x00

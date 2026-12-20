@@ -94,7 +94,8 @@ public:
     static ASURA_NETLINK_TYPE GetType() { return static_cast<ASURA_NETLINK_TYPE>(s_uType); }
     // match: 0x0104D400
     static ASURA_NETLINK_LEVEL GetLevel() { return static_cast<ASURA_NETLINK_LEVEL>(s_uLevel); }
-    static ASURA_NETLINK_ERROR GetError();
+    // match: 0x017BD920
+    static ASURA_NETLINK_ERROR GetError() { return static_cast<ASURA_NETLINK_ERROR>(s_uError); }
     // match: 0x0104E6D0
     static bool GetReturnToBasicConnection() { return s_bCanReturnToBasicConnection && s_bShouldReturnToBasicConnection; }
     static bool IsConnecting();

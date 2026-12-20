@@ -17,7 +17,8 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     unsigned int GetFaceTypeHash() const;
-    float GetDuration() const;
+    // match: 0x013D7EA0
+    float GetDuration() const { return m_fDuration; }
 protected:
     Asura_FacialAnimation_MuscleGroupAnimation *CreateMuscleGroupAnimations(const unsigned int uNumMuscleGroups);
 private:

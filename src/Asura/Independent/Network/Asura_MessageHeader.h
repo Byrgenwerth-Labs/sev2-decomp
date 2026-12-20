@@ -1,10 +1,10 @@
 #pragma once
 
 #include "Network/Asura_NetMsg.h"
+#include "Network/Asura_Message.h"
 
 class Asura_BitPacker;
 class Asura_BitUnpacker;
-class Asura_Message;
 
 static const Asura_NetMsg_CompressedPositionSettings Asura_NetMsg_CompressedPositionSettings_Normal = { 9, 5, 9, 6 };
 
@@ -56,8 +56,10 @@ public:
     float GetSentTime() const { return m_fSentTime; }
     // match: 0x010381E0
     unsigned int GetDataSize() const { return m_uDataSizeAndGuaranteedBit & uASURA_MESSAGE_HEADER_DATA_SIZE_MASK; }
-    bool IsGuaranteed() const;
+    // match: 0x0107AAD0
+    bool IsGuaranteed() const { return (m_uDataSizeAndGuaranteedBit & uASURA_MESSAGE_HEADER_GUARANTEED_BIT_MASK) != 0; }
     void ChangeByteOrder();
+    const Asura_MessageHeader &operator=(const Asura_Message &m);
     /* 0x0000 */ unsigned short m_usMsgID;
     /* 0x0002 */ unsigned short m_usEntityClassification;
     /* 0x0004 */ unsigned int m_uToGuid;
@@ -67,6 +69,19 @@ public:
 private:
     /* 0x0010 */ unsigned int m_uDataSizeAndGuaranteedBit;
 };
+
+// match: 0x0106F0A0
+inline const Asura_MessageHeader &Asura_MessageHeader::operator=(const Asura_Message &m)
+{
+    m_usMsgID = m.m_usMsgID;
+    m_usEntityClassification = m.m_usEntityClassification;
+    m_uToGuid = m.To;
+    m_uFromGuid = m.From;
+    m_fSentTime = m.SentTime;
+    SetDataSize(m.m_uDataSize);
+    SetGuaranteed(m.IsUsingGuaranteedDelivery());
+    return *this;
+}
 
 class Asura_MessagePacking {
 public:
