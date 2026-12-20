@@ -1,6 +1,12 @@
 #pragma once
 
 #include "Input/Asura_ControlMap.h"
+#include "Input/Asura_ControlMapping_Axis.h"
+#include "Input/Asura_ControlMapping_Combination.h"
+#include "Input/Asura_ControlMapping_CursorSwipe.h"
+#include "Input/Asura_ControlMapping_HoldKey.h"
+#include "Input/Asura_ControlMapping_Key.h"
+#include "Interface/Asura_Cursor.h"
 
 class Asura_FlyCam_FileStorage {
     static const int c_iStorageCount = 10;
