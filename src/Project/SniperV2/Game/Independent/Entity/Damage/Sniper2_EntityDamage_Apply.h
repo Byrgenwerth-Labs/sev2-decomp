@@ -113,9 +113,11 @@ public:
         PARENT::operator=(xOther);
         return *this;
     }
-    unsigned int GetMaterialResponseHash() const;
+    // match: 0x01678680
+    unsigned int GetMaterialResponseHash() const { return m_uMaterialResponseHash; }
     unsigned short GetPolyFlags() const;
-    unsigned int GetShakeHash() const;
+    // match: 0x016786C0
+    unsigned int GetShakeHash() const { return m_uShakeHash; }
 protected:
     /* 0x0048 */ unsigned int m_uMaterialResponseHash;
     /* 0x004C */ unsigned short m_usPolyFlags;
