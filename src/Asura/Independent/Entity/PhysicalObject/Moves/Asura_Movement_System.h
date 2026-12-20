@@ -63,14 +63,22 @@ public:
     const Asura_Quat &GetOrientQ() const;
     bool GetIsStartNotDestPosOri() const;
     bool GetOwnerIsExternalControl() const;
-    void SetControllerGroupHash(const unsigned int uControllerGroupHash);
-    void SetAnimTemplateUniqueID(const unsigned int uUniqueID);
-    void SetAnimPriority(const unsigned int uAnimPriority);
-    void SetTemplateStartTime(const float fParametricStartTime);
-    void SetPosition(const Asura_Vector_3 &xPos);
-    void SetOrientQ(const Asura_Quat &xOriQ);
-    void SetIsStartNotDestPosOri(const bool bIsStartNotDestPosOri);
-    void SetOwnerIsExternalControl(const bool bIsExternalControl);
+    // match: 0x017DE230
+    void SetControllerGroupHash(const unsigned int uControllerGroupHash) { m_uControllerGroupHash = uControllerGroupHash; }
+    // match: 0x017DE280
+    void SetAnimTemplateUniqueID(const unsigned int uUniqueID) { m_uAnimTemplateUniqueID = uUniqueID; }
+    // match: 0x017DE2D0
+    void SetAnimPriority(const unsigned int uAnimPriority) { m_uAnimPriority = uAnimPriority; }
+    // match: 0x017DE320
+    void SetTemplateStartTime(const float fParametricStartTime) { m_fTemplateStartTime = fParametricStartTime; }
+    // match: 0x017DE370
+    void SetPosition(const Asura_Vector_3 &xPos) { m_xPos = xPos; }
+    // match: 0x017DE3D0
+    void SetOrientQ(const Asura_Quat &xOriQ) { m_xOriQ = xOriQ; }
+    // match: 0x017DE430
+    void SetIsStartNotDestPosOri(const bool bIsStartNotDestPosOri) { m_bIsStartNotDestPosOri = bIsStartNotDestPosOri; }
+    // match: 0x017DE480
+    void SetOwnerIsExternalControl(const bool bIsExternalControl) { m_bOwnerIsExternalControl = bIsExternalControl; }
 private:
     /* 0x0008 */ unsigned int m_uControllerGroupHash;
     /* 0x000C */ unsigned int m_uAnimTemplateUniqueID;
@@ -116,7 +124,8 @@ public:
     unsigned int GetOwnerGuid() const;
     const Asura_ClientEntity_PhysicalObject &GetOwner() const;
     Asura_ClientEntity_PhysicalObject &GetOwner();
-    const Asura_Move *GetCurrentMove() const;
+    // match: 0x00E18C20
+    const Asura_Move *GetCurrentMove() const { return m_pxCurrentMove; }
     bool IsMoveInProgress() const;
     const Asura_Move *GetMove(const unsigned int uHashID) const;
     Asura_Move *GetMove(const unsigned int uHashID);

@@ -17,7 +17,9 @@ class Axon_Gamescene_AnimSequenceData {
 public:
     Axon_Gamescene_AnimSequenceData();
     bool IsValid() const;
-    void SetInvalid();
+    // match: 0x0155A2F0
+    // stop: SHARED REFERENT module-local helper copy (tool gap)
+    void SetInvalid() { m_fStartTimer = -LargeFloat; }
     /* 0x0000 */ float m_fStartTimer;
     /* 0x0004 */ unsigned int m_uAnimTemplateSequenceID;
     /* 0x0008 */ Asura_Vector_3 m_xPosition;
@@ -62,15 +64,18 @@ public:
     void SetUseDestructiveTweeningIn(const bool bValue);
     bool ShouldUseDestructiveTweeningIn() const;
     void SetDestroyAnimsWhenFinished(const bool bValue);
-    bool ShouldDestroyAnimsWhenFinished() const;
+    // match: 0x00E4B550
+    bool ShouldDestroyAnimsWhenFinished() const { return m_bDestroyAnimsWhenFinished; }
     void SetAllowAnimDestructionFromTweenOverGroup(const bool bValue);
     bool ShouldAllowAnimDestructionFromTweenOverGroup() const;
     void SetDestroyGroupWhenEmpty(const bool bValue);
-    bool ShouldDestroyGroupWhenEmpty() const;
+    // match: 0x017DBF30
+    bool ShouldDestroyGroupWhenEmpty() const { return m_bDestroyGroupWhenEmpty; }
     void SetFidgetsHaveSamePriority(const bool bValue);
     bool ShouldFidgetsHaveSamePriority() const;
     void SetShouldPlayInParentGroup(const bool bValue);
-    bool ShouldPlayInParentGroup() const;
+    // match: 0x017DBF70
+    bool ShouldPlayInParentGroup() const { return m_bPlayInParentGroup; }
     void SetMainAnimPriority(unsigned int uMainAnimPriority);
     unsigned int GetMainAnimPriority() const;
     void SetFidgetAnimPriority(unsigned int uFidgetAnimPriority);
@@ -80,9 +85,11 @@ public:
     const Axon_Gamescene_AnimTemplate *GetAnimTemplate() const;
     bool IsNewAnimRequired() const;
 protected:
-    virtual void UpdateFromAnimFlags(); // vtable +0x08
-    virtual bool CanPlayExitAnim(); // vtable +0x0C
-    virtual void PlayExitAnim(const Asura_MetaTag_Query &xMetaTagContext, const Axon_Gamescene_AnimTemplate_Entry &xExitEntry); // vtable +0x10
+    virtual void UpdateFromAnimFlags() { } // vtable +0x08
+    // match: 0x017DB780
+    virtual bool CanPlayExitAnim() { return true; } // vtable +0x0C
+    // match: 0x017DB7C0
+    virtual void PlayExitAnim(const Asura_MetaTag_Query &xMetaTagContext, const Axon_Gamescene_AnimTemplate_Entry &xExitEntry) { } // vtable +0x10
     Asura_ClientEntity_PhysicalObject *GetOwnerPhyObj();
     const Asura_ClientEntity_PhysicalObject *GetOwnerPhyObj() const;
     const Axon_Gamescene_AnimTemplate_Entry *GetAnimTemplateEntry() const;
