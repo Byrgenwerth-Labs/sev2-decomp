@@ -183,9 +183,9 @@ inline Axon_Brain &Axon_Behaviour::GetBrain() const { return m_xBrain; }
 
 
 // match: 0x014672E0
-inline void Axon_Behaviour::HandleParams(const Axon_BehaviourParams *) {}
+inline void Axon_Behaviour::HandleParams(const Axon_BehaviourParams *pxParams) {}
 // match: 0x01467320
-inline void Axon_Behaviour::SetBTHashID(const unsigned int) {}
+inline void Axon_Behaviour::SetBTHashID(const unsigned int uBTHashID) {}
 // match: 0x01467360
 inline unsigned int Axon_Behaviour::GetBTHashID() const { return 0; }
 
@@ -222,18 +222,18 @@ inline void Axon_Behaviour::PostLoadInitialise() {}
 
 
 // match: 0x014674C0
-inline Asura_Blackboard *Axon_Behaviour::GetBlackboard(const unsigned int) const { return NULL; }
+inline Asura_Blackboard *Axon_Behaviour::GetBlackboard(const unsigned int uBlackboardTemplateHashID) const { return NULL; }
 // match: 0x01467500
-inline bool Axon_Behaviour::GetBlackboardVar(const Asura_Blackboard_Var_Ref &, Asura_Any_Type &) const { return false; }
+inline bool Axon_Behaviour::GetBlackboardVar(const Asura_Blackboard_Var_Ref &xBlackboardVarRef, Asura_Any_Type &xAnyType) const { return false; }
 // match: 0x01467540
-inline bool Axon_Behaviour::SetBlackboardVar(const Asura_Blackboard_Var_Ref &, const Asura_Any_Type &) { return false; }
+inline bool Axon_Behaviour::SetBlackboardVar(const Asura_Blackboard_Var_Ref &xBlackboardVarRef, const Asura_Any_Type &xAnyType) { return false; }
 // match: 0x01467580
 inline bool Axon_Behaviour::CanTerminate() const { return true; }
 // match: 0x014675C0
 inline void Axon_Behaviour::RequestTerminate() {}
 
 // match: 0x01467600
-inline bool Axon_Behaviour::GetBlackboardVarName(const Asura_Blackboard_Var_Ref &, Asura_String &) const { return false; }
+inline bool Axon_Behaviour::GetBlackboardVarName(const Asura_Blackboard_Var_Ref &xBlackboardVarRef, Asura_String &xName) const { return false; }
 
 
 
