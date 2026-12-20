@@ -15,11 +15,14 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetCounter(int);
-    int GetCounter() const;
+    // match: 0x00E7BCB0
+    int GetCounter() const { return m_iCounter; }
     void SetSendMessages(bool);
-    int GetSendMessages() const;
+    // match: 0x00E7BCF0
+    int GetSendMessages() const { return m_bSendMessages; }
     void SetSendInterveningMessages(bool);
-    int GetSendInterveningMessages() const;
+    // match: 0x00E7BD30
+    int GetSendInterveningMessages() const { return m_bSendInterveningMessages; }
 protected:
     static bool ShouldEnableSendMessages(void *);
     static bool ShouldEnableSendInterveningMessages(void *);

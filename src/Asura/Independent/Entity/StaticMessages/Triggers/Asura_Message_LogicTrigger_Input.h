@@ -15,7 +15,8 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetInputHash(unsigned int);
-    unsigned int GetInputHash() const;
+    // match: 0x00E819D0
+    unsigned int GetInputHash() const { return m_uInputHash; }
 private:
     static void EditInputMessage(Asura_StaticMessage *);
     /* 0x0000 */ unsigned int m_uInputHash;

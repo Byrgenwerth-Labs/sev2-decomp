@@ -12,7 +12,8 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetTriggerCount(int);
-    int GetTriggerCount() const;
+    // match: 0x00E7BD70
+    int GetTriggerCount() const { return m_iTriggerCount; }
 protected:
     static void EditMessageBlockHash(Asura_StaticMessage *);
 private:

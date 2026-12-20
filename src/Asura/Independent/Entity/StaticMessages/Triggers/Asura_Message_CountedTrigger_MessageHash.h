@@ -15,7 +15,8 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetMessageHash(unsigned int);
-    unsigned int GetMessageHash() const;
+    // match: 0x00E7BC70
+    unsigned int GetMessageHash() const { return m_uMessageHash; }
 protected:
     static void EditMessageBlockHashCallback(void *);
 private:
