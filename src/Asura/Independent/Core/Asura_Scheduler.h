@@ -2,6 +2,8 @@
 
 #include "Collections/Asura_Collection_Vector.h"
 #include "Collections/Deprecated/Asura_List.h"
+#include "Core/Asura_Mempool.h"
+#include "Core/Asura_Maths.h"
 
 template <typename T1, typename T2> class Asura_Callback_Base_1Arg;
 class Asura_ResizingMempool;
@@ -10,11 +12,40 @@ class Asura_Vector_2;
 // pdbx: 0x3AAE, 12 bytes
 class Asura_SampleStats {
 public:
-    Asura_SampleStats();
-    void Reset();
-    unsigned int GetNumSamples() const;
-    float GetMean() const;
-    float GetStdDev() const;
+    // match: 0x00CD4650
+    // Asura_SampleStats::Asura_SampleStats
+    Asura_SampleStats() { Reset(); }
+    // match: 0x00CD46B0
+    // Asura_SampleStats::Reset
+    void Reset()
+    {
+        m_uNumSamples = 0;
+        m_fA = 0.0f;
+        m_fQ = 0.0f;
+    }
+    template <typename T>
+    void AddSample(const T &xSample)
+    {
+        m_uNumSamples++;
+        const float fSample = static_cast<float>(xSample);
+        const float fPrevA = m_fA;
+        m_fA += (fSample - fPrevA) / m_uNumSamples;
+        m_fQ += (fSample - fPrevA) * (fSample - m_fA);
+    }
+    unsigned int GetNumSamples() const { return m_uNumSamples; }
+    // match: 0x00CD5270
+    // Asura_SampleStats::GetMean
+    float GetMean() const { return m_fA; }
+    // match: 0x00CD52B0
+    // Asura_SampleStats::GetStdDev
+    float GetStdDev() const
+    {
+        if (m_uNumSamples > 1) {
+            return Asura_Maths::Sqrt(m_fQ / (m_uNumSamples - 1));
+        } else {
+            return 0.0f;
+        }
+    }
 private:
     /* 0x0000 */ unsigned int m_uNumSamples;
     /* 0x0004 */ float m_fA;
@@ -25,7 +56,16 @@ private:
 class Asura_Scheduler {
 public:
     struct QueueEntry {
-        static int Compare(const Asura_Scheduler::QueueEntry &xOne, const Asura_Scheduler::QueueEntry &xTwo);
+        // match: 0x00CD5350
+        // Asura_Scheduler::QueueEntry::Compare
+        static int Compare(const Asura_Scheduler::QueueEntry &xOne, const Asura_Scheduler::QueueEntry &xTwo)
+        {
+            if (xTwo.m_fNextScaledExecutionTime > xOne.m_fNextScaledExecutionTime) {
+                return -1;
+            } else {
+                return 1;
+            }
+        }
         /* 0x0000 */ int m_iHandle;
         /* 0x0004 */ Asura_Callback_Base_1Arg<void,float> *m_pxCallback;
         /* 0x0008 */ float m_fScaledUpdatePeriod;
@@ -50,8 +90,12 @@ public:
     static void Shutdown();
 private:
     void ExecuteTaskAndUpdateStats(Asura_Scheduler::QueueEntry *pxTask, const float fInitialInFrameTimeThisIteration, const float fInitialScaledTimeThisIteration);
-    static void *AllocateFromQueueListNodeMempool();
-    static void DeallocateToQueueListNodeMempool(void *pMemory);
+    // match: 0x00CD5C80
+    // Asura_Scheduler::AllocateFromQueueListNodeMempool
+    static void *AllocateFromQueueListNodeMempool() { return s_xListNodeMempool.Allocate(); }
+    // match: 0x00CD5CD0
+    // Asura_Scheduler::DeallocateToQueueListNodeMempool
+    static void DeallocateToQueueListNodeMempool(void *pMemory) { s_xListNodeMempool.Deallocate(pMemory); }
     /* 0x0000 */ float m_fMaxPerFrameTime;
     /* 0x0004 */ int m_iNextHandle;
     /* 0x0008 */ bool m_bMidUpdate;

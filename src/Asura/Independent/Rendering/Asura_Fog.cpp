@@ -34,7 +34,6 @@ Asura_Fog_Parameters Asura_Fog::s_xInitialFogParameters;
 
 
 
-
 // match: 0x0114FE90
 void Asura_Fog::Initialise()
 {
@@ -46,7 +45,6 @@ void Asura_Fog::Reset()
     s_xInitialFogParameters.DestroyGraphFogGraph();
     s_xFogParameters.DestroyGraphFogGraph();
 }
-
 // match: 0x0114FF20
 void Asura_Fog::Shutdown()
 {
@@ -60,6 +58,8 @@ void Asura_Fog::EnableFog(bool b)
     Platform_UpdateForNewParameters();
 }
 
+
+
 // match: 0x0114FFC0
 void Asura_Fog::SetFogColour(float fRed, float fGreen, float fBlue)
 {
@@ -67,12 +67,14 @@ void Asura_Fog::SetFogColour(float fRed, float fGreen, float fBlue)
     Platform_UpdateForNewParameters();
 }
 
+
 // match: 0x01150030
 void Asura_Fog::SetFogNearPlane(float fNearPlane)
 {
     s_xFogParameters.SetFogNearPlane(fNearPlane);
     Platform_UpdateForNewParameters();
 }
+
 
 // match: 0x01150090
 void Asura_Fog::SetFogFarPlane(float fFarPlane)
@@ -94,6 +96,8 @@ void Asura_Fog::SetSkyboxFogBlendFactor(float fBlendFactor)
     s_xFogParameters.SetSkyboxFogBlendFactor(fBlendFactor);
     Platform_UpdateForNewParameters();
 }
+
+
 
 // match: 0x011501B0
 void Asura_Fog::SetInitialFogColour(const Asura_RGBA &xColour)
@@ -144,6 +148,7 @@ void Asura_Fog::SetInitialGraphFogPoint(const Asura_Vector_2 &xGraphPoint)
     SetGraphFogPoint(xGraphPoint);
 }
 
+
 // match: 0x01150530
 void Asura_Fog::BlendParameters(Asura_Fog_Parameters &xFogParametersToBlend, float fStrength)
 {
@@ -159,6 +164,10 @@ void Asura_Fog::BlendParameters(Asura_Fog_Parameters &xFogParametersToBlend, flo
 
     Platform_UpdateForNewParameters();
 }
+
+
+
+
 
 // match: 0x011505E0
 void Asura_Fog::EnableGraphFog(bool bEnable)
@@ -183,6 +192,9 @@ float Asura_Fog::GetFogDensityAtDistance(float fDistance)
     }
     return s_xFogParameters.GetFogDensityAtDistance(fDistance);
 }
+
+
+
 
 
 
@@ -262,18 +274,6 @@ void Asura_Fog::Render()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01150950
 Asura_Fog_Parameters &Asura_Fog_Parameters::operator=(const Asura_Fog_Parameters &xFog)
 {
@@ -311,20 +311,15 @@ Asura_Fog_Parameters &Asura_Fog_Parameters::operator=(const Asura_Fog_Parameters
 
 
 
-
-
-
 // match: 0x01150B60
 float Asura_Fog_Parameters::GetFogDensityAtDistance(float fDistance)
 {
     if (fDistance < m_fFogNearPlane) {
         return 0.0f;
     }
-
     if (fDistance > m_fFogFarPlane) {
         return m_fFogValueAtFarPlane;
     }
-
     if (m_bGraphFogEnabled) {
         if (m_pxGraphFogGraph == NULL) {
             return 0.0f;
@@ -334,7 +329,6 @@ float Asura_Fog_Parameters::GetFogDensityAtDistance(float fDistance)
         return (fDistance - m_fFogNearPlane) * m_fOneOverFogPlaneSeparation * m_fFogValueAtFarPlane;
     }
 }
-
 // match: 0x01150C50
 void Asura_Fog_Parameters::SetFogColour(const Asura_RGBA &xColour)
 {
@@ -347,6 +341,13 @@ void Asura_Fog_Parameters::SetFogColour(float fRed, float fGreen, float fBlue)
     m_xFogColour.Set(fRed, fGreen, fBlue, 0.0f);
     m_uFogColourRGB = m_xFogColour.ToUIntARGB(true);
 }
+
+
+
+
+
+
+
 
 // match: 0x01150D60
 void Asura_Fog_Parameters::SetFogNearPlane(float fNearPlane)
@@ -361,7 +362,6 @@ void Asura_Fog_Parameters::SetFogFarPlane(float fFarPlane)
     m_fFogFarPlane = fFarPlane;
     CalculateLerpConstant();
 }
-
 // match: 0x01150E40
 void Asura_Fog_Parameters::SetFogValueAtFarPlane(float fFogValueAtFarPlane)
 {
@@ -380,14 +380,8 @@ void Asura_Fog_Parameters::SetSkyboxFogBlendFactor(float fBlendFactor)
         ASURA_ASSERT(fBlendFactor>=1.0f, "Invalid blend factor");
         fBlendFactor = 0.0f;
     }
-
     m_fSkyboxFogBlendFactor = fBlendFactor;
 }
-
-
-
-
-
 // match: 0x01151080
 void Asura_Fog_Parameters::CalculateLerpConstant()
 {
@@ -398,6 +392,12 @@ void Asura_Fog_Parameters::CalculateLerpConstant()
         m_fOneOverFogPlaneSeparation = 1.0f;
     }
 }
+
+
+
+
+
+
 
 // match: 0x01151120
 void Asura_Fog_Parameters::EnableGraphFog(bool bEnable)
@@ -425,7 +425,6 @@ void Asura_Fog_Parameters::SetGraphFogPoint(const Asura_Vector_2 &xGraphPoint)
         m_pxGraphFogGraph->AddPoint(m_xGraphFogExtraPoint.y, m_xGraphFogExtraPoint.x);
     }
 }
-
 // match: 0x011513F0
 void Asura_Fog_Parameters::DestroyGraphFogGraph()
 {
@@ -449,13 +448,11 @@ Asura_Fog_Parameters::Asura_Fog_Parameters()
     m_uFogColourRGB = m_xFogColour.ToUIntARGB(true);
     CalculateLerpConstant();
 }
-
 // match: 0x011515C0
 Asura_Fog_Parameters::~Asura_Fog_Parameters()
 {
     DestroyGraphFogGraph();
 }
-
 // match: 0x01151610
 void Asura_Fog_Parameters::BlendParameters(Asura_Fog_Parameters &xFogParametersToBlend, float fStrength)
 {
@@ -468,6 +465,9 @@ void Asura_Fog_Parameters::BlendParameters(Asura_Fog_Parameters &xFogParametersT
     m_fSkyboxFogBlendFactor = Asura_Maths::Lerp(m_fSkyboxFogBlendFactor, xFogParametersToBlend.m_fSkyboxFogBlendFactor, fStrength);
     CalculateLerpConstant();
 }
+
+
+
 // match: 0x01151940
 bool Asura_Fog_Parameters::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
@@ -511,6 +511,7 @@ bool Asura_Fog_Parameters::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
     return true;
 }
 
+
 // match: 0x01151BE0
 void Asura_Fog_Parameters::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
@@ -532,6 +533,17 @@ void Asura_Fog_Parameters::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
         m_pxGraphFogGraph->WriteToChunkStream(xStream, bSamplesOnly, false);
     }
 }
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x01151D70
 void Asura_Fog::SetFog(const Asura_Fog_Parameters &xFogParameters)

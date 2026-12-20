@@ -20,7 +20,6 @@
 
 
 
-
 // match: 0x013E6DC0
 void Asura_FSFX_System::Platform_Initialise() { }
 // match: 0x013E6DF0
@@ -33,12 +32,14 @@ void Asura_FSFX_System::Platform_BeginRender() { }
 void Asura_FSFX_System::Platform_EndRender() { }
 // match: 0x013E6EB0
 void Asura_FSFX_System::Platform_SetViewport(float, float, float, float) { }
-
 // match: 0x013E6EE0
-int Asura_FSFX_Template::Platform_GetPlatformFlag()
-{
+int Asura_FSFX_Template::Platform_GetPlatformFlag() {
     return 0;
 }
+
+
+
+
 
 // match: 0x013E6F10
 void Asura_FSFX_Component_Test::Platform_Render(const float fIntensity) { }

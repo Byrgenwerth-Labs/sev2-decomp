@@ -80,6 +80,7 @@ enum SNIPER2_HUD_PROMPT_ID {
 
 // pdbx: 0x24732, 404 bytes
 class Sniper2_GeneralGameSettings {
+    friend class Sniper2_FrontEnd_Options_Game;
 public:
     enum {
         INVALID_CHUNK_VERSION = 0,

@@ -1,6 +1,7 @@
 #pragma once
 
-class Asura_Handle_List;
+#include "Core/Asura_Handle.h"
+
 class Asura_String;
 
 // pdbx: 0x1466A, 24 bytes
@@ -59,3 +60,36 @@ private:
 protected:
     /* 0x0014 */ bool m_bIgnoreExtensions;
 };
+
+// match: 0x00BC5D90
+inline void Asura_NameTree::Reset()
+{
+    FreeAll();
+    NumberOfNodes = 0;
+    FirstRoot = NULL;
+
+    if (HandleList != NULL) {
+        HandleList->Reset();
+    }
+}
+
+// match: 0x00BC5F50
+inline void Asura_NameTree::Traverse(void (__cdecl *function)(const Asura_String &, int)) const
+{
+    if (FirstRoot != NULL) {
+        TraverseRecursive(FirstRoot, function);
+    }
+}
+
+// match: 0x00BC5FC0
+inline void Asura_NameTree::TraverseRecursive(const Asura_NameTree_Node *nodePtr, void (__cdecl *function)(const Asura_String &, int)) const
+{
+    if (nodePtr->Lower != NULL) {
+        TraverseRecursive(nodePtr->Lower, function);
+    }
+    if (nodePtr->Higher != NULL) {
+        TraverseRecursive(nodePtr->Higher, function);
+    }
+
+    function(nodePtr->Name, nodePtr->Index);
+}

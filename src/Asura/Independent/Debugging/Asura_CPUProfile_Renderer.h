@@ -32,7 +32,9 @@ public:
     static void EnableFPS(bool);
     static bool IsFPSEnabled();
     static void SetPaused(bool bPaused);
-    static bool IsPaused();
+    // match: 0x00D53520
+    // Asura_CPUProfile_Renderer::IsPaused
+    static bool IsPaused() { return s_bPaused; }
     static float GetYOffset();
     static bool IsDetailedEntityRender();
     static bool IsDetailedSpecialFX();

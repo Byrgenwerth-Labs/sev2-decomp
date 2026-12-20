@@ -525,8 +525,6 @@ private:
 
 
 
-
-
 template<class T>
 class Asura_List_ConstIt {
 public:
@@ -538,12 +536,14 @@ public:
         Restart();
     }
 
-    Asura_List_ConstIt(const Asura_List<T> *);
+    // match: 0x00CD6FF0
+    Asura_List_ConstIt(const Asura_List<T> *pxList)
+    {
 
-
-
-
-
+        ASURA_ASSERT(pxList, "");
+        m_pxList = pxList;
+        Restart();
+    }
 
     // match: 0x01412270
     const T *GetCurrent() const

@@ -20,7 +20,13 @@ public:
         /* 0x0000 */ unsigned int m_uIndex;
         /* 0x0004 */ Asura_Bounding_Box m_xBB;
     };
-    Asura_LBAABB_Tree();
+    // match: 0x00C42EF0
+    Asura_LBAABB_Tree()
+    {
+        m_uNumberOfNodes = 0;
+        m_xRootBoundingBox.Reset();
+        m_pxNodes = NULL;
+    }
     typedef void (__cdecl *OutputCallback)(const unsigned int);
     void TestTreeWithPoint(const Asura_Vector_3 &xPos, void (__cdecl *pfnOutputCallback)(const unsigned int), const unsigned int uCache) const;
     void TestTreeWithBB(const Asura_Bounding_Box &xTestBB, void (__cdecl *pfnOutputCallback)(const unsigned int), const unsigned int uCache) const;
@@ -121,3 +127,10 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
 };
+
+// match: 0x00C42F60
+inline void Asura_LBAABB_Tree::DeleteNodes()
+{
+    delete[] m_pxNodes;
+    m_pxNodes = NULL;
+}

@@ -4,7 +4,11 @@
 #include "Collections/Asura_Pair.h"
 #include "Collections/Asura_Iterator_BinaryTreeData.h"
 #include "Core/Asura_GeneralPurposeFunctors.h"
-
+#include <new>
+#ifdef new
+#define ASURA_BINARYTREE_RESTORE_DEBUG_NEW
+#include "Core/Asura_MemoryManagement_DebugOff.h"
+#endif
 class Asura_Chunk_Stream;
 
 template <class KeyType, class DataType, class CmpType = Asura_GeneralPurposeFunctors::LessThan<KeyType> >
@@ -12,6 +16,23 @@ class Asura_CollectionNode_BinaryTree {
 public:
     typedef Asura_Pair<KeyType, DataType> KeyDataPair;
     typedef Asura_CollectionNode_BinaryTree<KeyType, DataType, CmpType> Node;
+
+    // match: 0x00BF2680
+    Asura_CollectionNode_BinaryTree(const KeyType xKey, DataType xData)
+        : m_xKeyDataPair(xKey, xData), m_pxLower(NULL), m_pxHigher(NULL), m_sBalanceFactor(0), m_usDepth(0)
+    {
+    }
+
+    KeyType GetKey() const;
+    // match: 0x00BEBAF0
+    void UpdateBalanceFactorAndDepth()
+    {
+        const unsigned short usLeftDepth = (m_pxLower == NULL) ? 0 : m_pxLower->m_usDepth + 1;
+        const unsigned short usRightDepth = (m_pxHigher == NULL) ? 0 : m_pxHigher->m_usDepth + 1;
+        m_sBalanceFactor = static_cast<short>(static_cast<short>(usRightDepth) - static_cast<short>(usLeftDepth));
+        m_usDepth = Asura_Maths::Max<unsigned short>(usLeftDepth, usRightDepth);
+    }
+    static Node *Insert(const bool bAutoBalance, Node &xItem, Node *&pxRoot);
 
     unsigned short CalculateDepth() const
     {
@@ -21,6 +42,8 @@ public:
     }
 
 private:
+    int Compare(const KeyType xKey, int iDummy = 0) const;
+    static void ReBalance(Node *&pxRoot);
     Asura_CollectionNode_BinaryTree(const Asura_CollectionNode_BinaryTree &);
     Asura_CollectionNode_BinaryTree();
     Asura_CollectionNode_BinaryTree &operator=(const Asura_CollectionNode_BinaryTree &);
@@ -47,15 +70,1052 @@ public:
     typedef Asura_ConstIterator_BinaryTree<THIS_CLASS, SerialisationDataType> SaveIterator;
 
     Asura_Collection_BinaryTree(Asura_CollectionHelper_Allocation *pxAllocator = 0)
-        : Asura_Collection(pxAllocator), m_pxRoot(0), m_iNumberOfNodes(0), m_bAutoBalancing(true)
+        : Asura_Collection(pxAllocator), m_pxFirstRoot(0), m_iNumberOfNodes(0), m_bAutoBalancing(true)
     {
     }
-    ~Asura_Collection_BinaryTree() {}
+    // match: 0x00BEA360
+    ~Asura_Collection_BinaryTree() { Clear(); }
 
+    void Clear();
     ConstIterator FindIterator(const KeyType) const;
+    Iterator InsertReturningIterator(const KeyType xKey, DataType xData);
 
 private:
-    Node *m_pxRoot;
+    Node *InsertReturningNode(const KeyType xKey, DataType xData);
+    Node *AllocateNode(const KeyType xKey, DataType xData);
+    void DeallocateNode(Node *pxNode);
+
+    Node *m_pxFirstRoot;
     int m_iNumberOfNodes;
     bool m_bAutoBalancing;
 };
+
+// match: 0x00BF2520
+template <class KeyType, class DataType, class CmpType>
+inline typename Asura_CollectionNode_BinaryTree<KeyType, DataType, CmpType>::Node *
+Asura_CollectionNode_BinaryTree<KeyType, DataType, CmpType>::Insert(const bool bAutoBalance, Node &xItem, Node *&pxRoot)
+{
+    if (pxRoot == NULL) {
+        pxRoot = &xItem;
+        return NULL;
+    } else {
+        const unsigned short usOldDepth = pxRoot->m_usDepth;
+        const int iResult = pxRoot->Compare(xItem.GetKey());
+        Node *pxFound = NULL;
+
+        if (iResult < 0) {
+            pxFound = Insert(bAutoBalance, xItem, pxRoot->m_pxLower);
+            if (pxFound != NULL) {
+                return pxFound;
+            }
+        } else if (iResult > 0) {
+            pxFound = Insert(bAutoBalance, xItem, pxRoot->m_pxHigher);
+            if (pxFound != NULL) {
+                return pxFound;
+            }
+        } else {
+            return pxRoot;
+        }
+
+        if (bAutoBalance) {
+            pxRoot->UpdateBalanceFactorAndDepth();
+            if (pxRoot->m_usDepth != usOldDepth) {
+                ReBalance(pxRoot);
+            }
+        }
+
+        return NULL;
+    }
+}
+
+// match: 0x00BF2100
+template <class KeyT, class DataT, class CmpT>
+inline typename Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::Iterator
+Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::InsertReturningIterator(const KeyType xKey, DataType xData)
+{
+    Node *pxNewNode = InsertReturningNode(xKey, xData);
+    return Asura_CollectionIterator_Factory<Iterator>::Create(*this, pxNewNode);
+}
+
+// match: 0x00BF21E0
+template <class KeyT, class DataT, class CmpT>
+inline typename Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::Node *
+Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::InsertReturningNode(const KeyType xKey, DataType xData)
+{
+    Node *pxNewNode = AllocateNode(xKey, xData);
+    if (pxNewNode == NULL) {
+        return NULL;
+    } else {
+        Node *pxExistingNode = Node::Insert(m_bAutoBalancing, *pxNewNode, m_pxFirstRoot);
+        if (pxExistingNode == NULL) {
+            ++m_iNumberOfNodes;
+            return pxNewNode;
+        } else {
+            DeallocateNode(pxNewNode);
+            return NULL;
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BF23A0
+template <class KeyT, class DataT, class CmpT>
+inline typename Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::Node *
+Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::AllocateNode(const KeyType xKey, DataType xData)
+{
+    Node *pxNewNode;
+    if (m_pxAllocator == NULL) {
+        pxNewNode = new (__FILE__, __LINE__, 0) Node(xKey, xData);
+    } else {
+        m_pxAllocator->Allocate(pxNewNode);
+        if (pxNewNode != NULL) {
+            new (pxNewNode) Node(xKey, xData);
+        }
+    }
+    return pxNewNode;
+}
+
+#ifdef ASURA_BINARYTREE_RESTORE_DEBUG_NEW
+#undef ASURA_BINARYTREE_RESTORE_DEBUG_NEW
+#include "Core/Asura_MemoryManagement_DebugOn.h"
+#endif

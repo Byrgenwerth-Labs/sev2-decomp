@@ -188,7 +188,9 @@ public:
     }
     bool IsEmpty() const;
     bool AllocatedThisMemory(const void *pMem) const;
-    unsigned int GetSizeOfElement() const;
+    // match: 0x00CD5700
+    // Asura_ResizingMempool::GetSizeOfElement
+    unsigned int GetSizeOfElement() const { return m_uElementSize; }
 private:
     Asura_ResizingMempool &operator=(const Asura_ResizingMempool &);
     bool AddANewPool();
@@ -203,8 +205,6 @@ private:
 #include "Core/Asura_Handle.h"
 
 template<class T> class Asura_TrackingHandlePool;
-
-
 
 
 

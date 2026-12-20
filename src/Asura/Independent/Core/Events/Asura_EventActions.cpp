@@ -36,10 +36,6 @@ static Asura_AbstractClassFactory_CreationFunctor<Asura_EventAction_SubActionCol
 
 
 
-
-
-
-
 // match: 0x00D06330
 // Asura_EventAction_SubActionCollection::Cache::Cache
 Asura_EventAction_SubActionCollection::Cache::Cache(const Asura_EventAction_SubActionCollection::Cache &xOther)
@@ -52,6 +48,17 @@ Asura_EventAction_SubActionCollection::Cache::Cache(const Asura_EventAction_SubA
         m_xSubActionCollection.PushBack(pxNewSubAction);
     }
 }
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00D06810
 // Asura_EventAction_SubActionCollection::Cache::Cache
@@ -70,6 +77,17 @@ Asura_EventAction_SubActionCollection::Cache::Cache(const Asura_EventAction_SubA
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00D06A40
 // Asura_EventAction_SubActionCollection::Cache::~Cache
 Asura_EventAction_SubActionCollection::Cache::~Cache()
@@ -81,6 +99,19 @@ Asura_EventAction_SubActionCollection::Cache::~Cache()
     }
     Asura_Event_System::UnregisterActionTimer(this);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00D06B70
 // Asura_EventAction_SubActionCollection::Cache::Execute
@@ -94,6 +125,18 @@ void Asura_EventAction_SubActionCollection::Cache::Execute(Asura_EventContextCol
     }
     OnTimerExpired(xContexts);
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00D06CB0
 // Asura_EventAction_SubActionCollection::Cache::OnTimerExpired
@@ -110,6 +153,34 @@ void Asura_EventAction_SubActionCollection::Cache::OnTimerExpired(Asura_EventCon
 // data: 0x01B9A788
 static Asura_AbstractClassFactory_CreationFunctor<Asura_EventAction_SubActionCollection> g_xAsura_AbstractClassFactory_Registration176;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00D06DB0
 // Asura_EventAction_SubActionCollection::Asura_EventAction_SubActionCollection
 Asura_EventAction_SubActionCollection::Asura_EventAction_SubActionCollection(const Asura_EventAction_SubActionCollection &xOther)
@@ -124,12 +195,28 @@ Asura_EventAction_SubActionCollection::Asura_EventAction_SubActionCollection(con
     }
 }
 
+
+
+
+
+
+
+
+
+
 // match: 0x00D07300
 // Asura_EventAction_SubActionCollection::~Asura_EventAction_SubActionCollection
 Asura_EventAction_SubActionCollection::~Asura_EventAction_SubActionCollection()
 {
     Clear();
 }
+
+
+
+
+
+
+
 
 // match: 0x00D07380
 // Asura_EventAction_SubActionCollection::operator=
@@ -147,6 +234,19 @@ Asura_EventAction_SubActionCollection &Asura_EventAction_SubActionCollection::op
     return *this;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00D07510
 // Asura_EventAction_SubActionCollection::CanCreateCache
 bool Asura_EventAction_SubActionCollection::CanCreateCache(const Asura_EventContextCollection &xContexts) const
@@ -159,106 +259,6 @@ bool Asura_EventAction_SubActionCollection::CanCreateCache(const Asura_EventCont
     }
     return false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -334,6 +334,13 @@ bool Asura_EventAction_SubActionCollection::ReadFromChunkStream(Asura_Chunk_Stre
     }
 }
 
+
+
+
+
+
+
+
 // match: 0x00D077E0
 // stop: incomplete: needs Asura_CollectionHelper_Serialisation::WriteToChunkStream definition (static inline)
 // Asura_EventAction_SubActionCollection::WriteToChunkStream
@@ -344,6 +351,18 @@ bool Asura_EventAction_SubActionCollection::WriteToChunkStream(Asura_Chunk_Strea
     xStream << m_fTimeDelay;
     return Asura_CollectionHelper_Serialisation::WriteToChunkStream<SubActionCollection, Asura_EventAction>(xClassFactory, m_xSubActionCollection, xStream);
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00D07880
 // Asura_EventAction_SubActionCollection::Clear

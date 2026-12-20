@@ -4,7 +4,6 @@
 
 // data: 0x01E5BFF8
 bool evilg_Asura_UnitTest_Maths_Vector4;
-
 // data: 0x01E5BFFC
 static Asura_AVector4 xVec1234(1.0f, 2.0f, 3.0f, 4.0f);
 // data: 0x01E5C00C
@@ -41,7 +40,6 @@ static Asura_AVector4 xVec4444(4.0f, 4.0f, 4.0f, 4.0f);
 static Asura_AVector4 xVecMinus1111(-1.0f, -1.0f, -1.0f, -1.0f);
 // data: 0x01E5C10C
 static Asura_AVector4 xVecMinus1234(-1.0f, -2.0f, -3.0f, -4.0f);
-
 // vtable: 0x19b5084
 class Asura_AVector4LoadAndStoreTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -63,6 +61,36 @@ void Asura_AVector4LoadAndStoreTest::PerformTest()
 class Asura_AVector4PlusEqualsTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x0138D550
     Asura_AVector4PlusEqualsTest() : PARENT("Asura_AVector4: PlusEquals") {}
 protected:
@@ -75,7 +103,6 @@ Asura_AVector4PlusEqualsTest Asura_AVector4PlusEqualsInstance;
 void Asura_AVector4PlusEqualsTest::PerformTest()
 {
 }
-
 // vtable: 0x19b50e0
 class Asura_AVector4MinusEqualsTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -92,7 +119,6 @@ Asura_AVector4MinusEqualsTest Asura_AVector4MinusEqualsInstance;
 void Asura_AVector4MinusEqualsTest::PerformTest()
 {
 }
-
 // vtable: 0x19b5110
 class Asura_AVector4TimesEqualsTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -109,7 +135,6 @@ Asura_AVector4TimesEqualsTest Asura_AVector4TimesEqualsInstance;
 void Asura_AVector4TimesEqualsTest::PerformTest()
 {
 }
-
 // vtable: 0x19b5140
 class Asura_AVector4DivideEqualsTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -126,7 +151,6 @@ Asura_AVector4DivideEqualsTest Asura_AVector4DivideEqualsInstance;
 void Asura_AVector4DivideEqualsTest::PerformTest()
 {
 }
-
 // vtable: 0x19b5170
 class Asura_AVector4UnaryMinusTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -143,7 +167,6 @@ Asura_AVector4UnaryMinusTest Asura_AVector4UnaryMinusInstance;
 void Asura_AVector4UnaryMinusTest::PerformTest()
 {
 }
-
 // vtable: 0x19b519c
 class Asura_AVector4AdditionTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -160,7 +183,6 @@ Asura_AVector4AdditionTest Asura_AVector4AdditionInstance;
 void Asura_AVector4AdditionTest::PerformTest()
 {
 }
-
 // vtable: 0x19b51c8
 class Asura_AVector4SubtractionTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -177,7 +199,6 @@ Asura_AVector4SubtractionTest Asura_AVector4SubtractionInstance;
 void Asura_AVector4SubtractionTest::PerformTest()
 {
 }
-
 // vtable: 0x19b51f8
 class Asura_AVector4ScalarMultiplicationTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -194,7 +215,6 @@ Asura_AVector4ScalarMultiplicationTest Asura_AVector4ScalarMultiplicationInstanc
 void Asura_AVector4ScalarMultiplicationTest::PerformTest()
 {
 }
-
 // vtable: 0x19b5230
 class Asura_AVector4ScalarDivisionTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -211,7 +231,6 @@ Asura_AVector4ScalarDivisionTest Asura_AVector4ScalarDivisionInstance;
 void Asura_AVector4ScalarDivisionTest::PerformTest()
 {
 }
-
 // vtable: 0x19b5264
 class Asura_AVector4ScalarProductTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -233,6 +252,11 @@ void Asura_AVector4ScalarProductTest::PerformTest()
 class Asura_AVector4CrossProductTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
+
+
+
+
+
     // match: 0x0138E270
     Asura_AVector4CrossProductTest() : PARENT("Asura_AVector4: CrossProduct") {}
 protected:
@@ -245,7 +269,6 @@ Asura_AVector4CrossProductTest Asura_AVector4CrossProductInstance;
 void Asura_AVector4CrossProductTest::PerformTest()
 {
 }
-
 // vtable: 0x19b52c4
 class Asura_AVector4ApproximateEqualityTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -262,7 +285,6 @@ Asura_AVector4ApproximateEqualityTest Asura_AVector4ApproximateEqualityInstance;
 void Asura_AVector4ApproximateEqualityTest::PerformTest()
 {
 }
-
 // vtable: 0x19b52fc
 class Asura_AVector4InequalityTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -279,7 +301,6 @@ Asura_AVector4InequalityTest Asura_AVector4InequalityInstance;
 void Asura_AVector4InequalityTest::PerformTest()
 {
 }
-
 // vtable: 0x19b5328
 class Asura_AVector4ComponentwiseProductTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -296,7 +317,6 @@ Asura_AVector4ComponentwiseProductTest Asura_AVector4ComponentwiseProductInstanc
 void Asura_AVector4ComponentwiseProductTest::PerformTest()
 {
 }
-
 // vtable: 0x19b5360
 class Asura_AVector4NormaliseTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -318,6 +338,18 @@ void Asura_AVector4NormaliseTest::PerformTest()
 class Asura_AVector4NormaliseReturningMagnitudeTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x0138E900
     Asura_AVector4NormaliseReturningMagnitudeTest() : PARENT("Asura_AVector4: NormaliseReturningMagnitude") {}
 protected:
@@ -335,6 +367,94 @@ void Asura_AVector4NormaliseReturningMagnitudeTest::PerformTest()
 class Asura_AVector4FloorTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x0138EA50
     Asura_AVector4FloorTest() : PARENT("Asura_AVector4: Floor") {}
 protected:
@@ -347,7 +467,6 @@ Asura_AVector4FloorTest Asura_AVector4FloorInstance;
 void Asura_AVector4FloorTest::PerformTest()
 {
 }
-
 // vtable: 0x19b53f4
 class Asura_AVector4CeilingTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -364,7 +483,6 @@ Asura_AVector4CeilingTest Asura_AVector4CeilingInstance;
 void Asura_AVector4CeilingTest::PerformTest()
 {
 }
-
 // vtable: 0x19b541c
 class Asura_AVector4MagnitudeTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -381,7 +499,6 @@ Asura_AVector4MagnitudeTest Asura_AVector4MagnitudeInstance;
 void Asura_AVector4MagnitudeTest::PerformTest()
 {
 }
-
 // vtable: 0x19b5448
 class Asura_AVector4MagnitudeSquaredTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -398,7 +515,6 @@ Asura_AVector4MagnitudeSquaredTest Asura_AVector4MagnitudeSquaredInstance;
 void Asura_AVector4MagnitudeSquaredTest::PerformTest()
 {
 }
-
 // vtable: 0x19b547c
 class Asura_AVector4GetXYZWTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -415,7 +531,6 @@ Asura_AVector4GetXYZWTest Asura_AVector4GetXYZWInstance;
 void Asura_AVector4GetXYZWTest::PerformTest()
 {
 }
-
 // vtable: 0x19b54a4
 class Asura_AVector4SetXYZWTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -432,7 +547,6 @@ Asura_AVector4SetXYZWTest Asura_AVector4SetXYZWInstance;
 void Asura_AVector4SetXYZWTest::PerformTest()
 {
 }
-
 // vtable: 0x19b54cc
 class Asura_AVector4GetElementTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -449,7 +563,6 @@ Asura_AVector4GetElementTest Asura_AVector4GetElementInstance;
 void Asura_AVector4GetElementTest::PerformTest()
 {
 }
-
 // vtable: 0x19b54f8
 class Asura_AVector4SetElementTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -466,7 +579,6 @@ Asura_AVector4SetElementTest Asura_AVector4SetElementInstance;
 void Asura_AVector4SetElementTest::PerformTest()
 {
 }
-
 // vtable: 0x19b5524
 class Asura_AVector4SelectTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -488,6 +600,104 @@ void Asura_AVector4SelectTest::PerformTest()
 class Asura_AVector4ZeroW0Test : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x0138F620
     Asura_AVector4ZeroW0Test() : PARENT("Asura_AVector4: ZeroW0") {}
 protected:
@@ -505,6 +715,8 @@ void Asura_AVector4ZeroW0Test::PerformTest()
 class Asura_AVector4ZeroW1Test : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
+
+
     // match: 0x0138F770
     Asura_AVector4ZeroW1Test() : PARENT("Asura_AVector4: ZeroW1") {}
 protected:
@@ -522,6 +734,8 @@ void Asura_AVector4ZeroW1Test::PerformTest()
 class Asura_AVector4MinTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
+
+
     // match: 0x0138F8C0
     Asura_AVector4MinTest() : PARENT("Asura_AVector4: Min") {}
 protected:
@@ -534,7 +748,6 @@ Asura_AVector4MinTest Asura_AVector4MinInstance;
 void Asura_AVector4MinTest::PerformTest()
 {
 }
-
 // vtable: 0x19b55c0
 class Asura_AVector4MaxTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -551,7 +764,6 @@ Asura_AVector4MaxTest Asura_AVector4MaxInstance;
 void Asura_AVector4MaxTest::PerformTest()
 {
 }
-
 // vtable: 0x19b55e4
 class Asura_AVector4ConstructorsTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -568,7 +780,6 @@ Asura_AVector4ConstructorsTest Asura_AVector4ConstructorsInstance;
 void Asura_AVector4ConstructorsTest::PerformTest()
 {
 }
-
 // vtable: 0x19b5614
 class Asura_AVector4AssignmentTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -585,7 +796,6 @@ Asura_AVector4AssignmentTest Asura_AVector4AssignmentInstance;
 void Asura_AVector4AssignmentTest::PerformTest()
 {
 }
-
 // vtable: 0x19b5640
 class Asura_AVector4EqualityTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -602,7 +812,6 @@ Asura_AVector4EqualityTest Asura_AVector4EqualityInstance;
 void Asura_AVector4EqualityTest::PerformTest()
 {
 }
-
 // vtable: 0x19b568c
 class Asura_AMatrix4x4ConstructorsTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -624,6 +833,89 @@ void Asura_AMatrix4x4ConstructorsTest::PerformTest()
 class Asura_AMatrix4x4UnaryMinusTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x013900A0
     Asura_AMatrix4x4UnaryMinusTest() : PARENT("Asura_AMatrix4x4: UnaryMinus") {}
 protected:
@@ -636,7 +928,6 @@ Asura_AMatrix4x4UnaryMinusTest Asura_AMatrix4x4UnaryMinusInstance;
 void Asura_AMatrix4x4UnaryMinusTest::PerformTest()
 {
 }
-
 // vtable: 0x19b56f0
 class Asura_AMatrix4x4GetElementTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -653,7 +944,6 @@ Asura_AMatrix4x4GetElementTest Asura_AMatrix4x4GetElementInstance;
 void Asura_AMatrix4x4GetElementTest::PerformTest()
 {
 }
-
 // vtable: 0x19b5720
 class Asura_AMatrix4x4SetElementTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -670,7 +960,6 @@ Asura_AMatrix4x4SetElementTest Asura_AMatrix4x4SetElementInstance;
 void Asura_AMatrix4x4SetElementTest::PerformTest()
 {
 }
-
 // vtable: 0x19b5750
 class Asura_AMatrix4x4AssignmentTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -687,7 +976,6 @@ Asura_AMatrix4x4AssignmentTest Asura_AMatrix4x4AssignmentInstance;
 void Asura_AMatrix4x4AssignmentTest::PerformTest()
 {
 }
-
 // vtable: 0x19b5780
 class Asura_AMatrix4x4GetColumnsTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -704,7 +992,6 @@ Asura_AMatrix4x4GetColumnsTest Asura_AMatrix4x4GetColumnsInstance;
 void Asura_AMatrix4x4GetColumnsTest::PerformTest()
 {
 }
-
 // vtable: 0x19b57b0
 class Asura_AMatrix4x4TransposeTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -721,7 +1008,6 @@ Asura_AMatrix4x4TransposeTest Asura_AMatrix4x4TransposeInstance;
 void Asura_AMatrix4x4TransposeTest::PerformTest()
 {
 }
-
 // vtable: 0x19b57e0
 class Asura_AMatrix4x4ApplyMatrixToVectorTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -738,7 +1024,6 @@ Asura_AMatrix4x4ApplyMatrixToVectorTest Asura_AMatrix4x4ApplyMatrixToVectorInsta
 void Asura_AMatrix4x4ApplyMatrixToVectorTest::PerformTest()
 {
 }
-
 // vtable: 0x19b581c
 class Asura_AMatrix4x4ApplyMatrixToVectorArrayTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -755,7 +1040,6 @@ Asura_AMatrix4x4ApplyMatrixToVectorArrayTest Asura_AMatrix4x4ApplyMatrixToVector
 void Asura_AMatrix4x4ApplyMatrixToVectorArrayTest::PerformTest()
 {
 }
-
 // vtable: 0x19b585c
 class Asura_AMatrix4x4IdentityTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -772,7 +1056,6 @@ Asura_AMatrix4x4IdentityTest Asura_AMatrix4x4IdentityInstance;
 void Asura_AMatrix4x4IdentityTest::PerformTest()
 {
 }
-
 // vtable: 0x19b5888
 class Asura_AMatrix4x4MatrixMultiplyTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -789,7 +1072,6 @@ Asura_AMatrix4x4MatrixMultiplyTest Asura_AMatrix4x4MatrixMultiplyInstance;
 void Asura_AMatrix4x4MatrixMultiplyTest::PerformTest()
 {
 }
-
 // vtable: 0x19b58bc
 class Asura_AMatrix4x4ApplyMatrixToMatrixArrayTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -806,7 +1088,6 @@ Asura_AMatrix4x4ApplyMatrixToMatrixArrayTest Asura_AMatrix4x4ApplyMatrixToMatrix
 void Asura_AMatrix4x4ApplyMatrixToMatrixArrayTest::PerformTest()
 {
 }
-
 // vtable: 0x19b58fc
 class Asura_AMatrix4x4ScalingTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -828,6 +1109,14 @@ void Asura_AMatrix4x4ScalingTest::PerformTest()
 class Asura_AMatrix4x4ZeroTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
+
+
+
+
+
+
+
+
     // match: 0x01391060
     Asura_AMatrix4x4ZeroTest() : PARENT("Asura_AMatrix4x4: Zero") {}
 protected:
@@ -840,7 +1129,6 @@ Asura_AMatrix4x4ZeroTest Asura_AMatrix4x4ZeroInstance;
 void Asura_AMatrix4x4ZeroTest::PerformTest()
 {
 }
-
 // vtable: 0x19b5950
 class Asura_AMatrix4x4EqualityTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -862,6 +1150,23 @@ void Asura_AMatrix4x4EqualityTest::PerformTest()
 class Asura_AMatrix4x4InqualityTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x01391300
     Asura_AMatrix4x4InqualityTest() : PARENT("Asura_AMatrix4x4: Inquality") {}
 protected:
@@ -879,6 +1184,29 @@ void Asura_AMatrix4x4InqualityTest::PerformTest()
 class Asura_AMatrix4x4DeterminantTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x01391450
     Asura_AMatrix4x4DeterminantTest() : PARENT("Asura_AMatrix4x4: Determinant") {}
 protected:
@@ -891,7 +1219,6 @@ Asura_AMatrix4x4DeterminantTest Asura_AMatrix4x4DeterminantInstance;
 void Asura_AMatrix4x4DeterminantTest::PerformTest()
 {
 }
-
 // vtable: 0x19b59dc
 class Asura_AMatrix4x4InverseTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -913,6 +1240,7 @@ void Asura_AMatrix4x4InverseTest::PerformTest()
 class Asura_AMatrix4x4InvertOrthogonalTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
+
     // match: 0x013916F0
     Asura_AMatrix4x4InvertOrthogonalTest() : PARENT("Asura_AMatrix4x4: InvertOrthogonal") {}
 protected:
@@ -930,6 +1258,43 @@ void Asura_AMatrix4x4InvertOrthogonalTest::PerformTest()
 class Asura_AMatrix4x4IdentityTransformTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x01391840
     Asura_AMatrix4x4IdentityTransformTest() : PARENT("Asura_AMatrix4x4: IdentityTransform") {}
 protected:
@@ -942,7 +1307,6 @@ Asura_AMatrix4x4IdentityTransformTest Asura_AMatrix4x4IdentityTransformInstance;
 void Asura_AMatrix4x4IdentityTransformTest::PerformTest()
 {
 }
-
 // vtable: 0x19b5a78
 class Asura_AMatrix4x4TranslationTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -959,7 +1323,6 @@ Asura_AMatrix4x4TranslationTest Asura_AMatrix4x4TranslationInstance;
 void Asura_AMatrix4x4TranslationTest::PerformTest()
 {
 }
-
 // vtable: 0x19b5aa8
 class Asura_AMatrix4x4RotationTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -976,7 +1339,6 @@ Asura_AMatrix4x4RotationTest Asura_AMatrix4x4RotationInstance;
 void Asura_AMatrix4x4RotationTest::PerformTest()
 {
 }
-
 // vtable: 0x19b5ad4
 class Asura_AMatrix4x4MultiplySequenceTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -993,7 +1355,6 @@ Asura_AMatrix4x4MultiplySequenceTest Asura_AMatrix4x4MultiplySequenceInstance;
 void Asura_AMatrix4x4MultiplySequenceTest::PerformTest()
 {
 }
-
 // vtable: 0x19b5b0c
 class Asura_AMatrix4x4FromAndToMatrixTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -1010,7 +1371,6 @@ Asura_AMatrix4x4FromAndToMatrixTest Asura_AMatrix4x4FromAndToMatrixInstance;
 void Asura_AMatrix4x4FromAndToMatrixTest::PerformTest()
 {
 }
-
 // vtable: 0x19b5b40
 class Asura_AMatrix4x4LoadAndStoreTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
@@ -1032,6 +1392,74 @@ void Asura_AMatrix4x4LoadAndStoreTest::PerformTest()
 class Asura_AMatrix4x4ProjectionTest : public Asura_UnitTest_Test {
     typedef Asura_UnitTest_Test PARENT;
 public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x01392020
     Asura_AMatrix4x4ProjectionTest() : PARENT("Asura_AMatrix4x4: Projection") {}
 protected:

@@ -14,7 +14,6 @@
 
 
 
-
 // match: 0x013E6B80
 void Asura_DeferredShading::Platform_Initialise()
 {
