@@ -14,6 +14,8 @@ class Asura_Quat;
 namespace Asura_Maths {
 extern const Asura_AVector3 ZeroAVector3;
 extern const Asura_Quat IdentityQuat;
+const float Deg180 = Pi;
+const float Deg360 = Pi * 2.0f;
 }
 
 class Asura_Vector_3 {
@@ -2013,6 +2015,64 @@ inline void Sort(T &tA, T &tB)
     tA = Min(tA, tB);
     tB = Max(tTemp, tB);
 }
+}
+
+class Asura_OBB {
+public:
+    Asura_OBB(const Asura_Bounding_Box &, const Asura_AVector3 &, const Asura_AMatrix3x3 &);
+    Asura_OBB(const Asura_Bounding_Box &, const Asura_AMatrix3x3 &);
+    Asura_OBB(const Asura_Bounding_Box &, const Asura_AVector3 &);
+    Asura_OBB(const Asura_Bounding_Box &);
+    Asura_OBB(float);
+    Asura_OBB(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AMatrix3x3 &);
+    Asura_OBB();
+    void SetHalfExtents(const Asura_AVector3 &);
+    void SetHalfExtents(const Asura_Bounding_Box &);
+    void SetCentre(const Asura_AVector3 &);
+    void SetOrientation(const Asura_AMatrix3x3 &);
+    const Asura_AVector3 &GetHalfExtents() const;
+    float GetHalfExtentX() const;
+    float GetHalfExtentY() const;
+    float GetHalfExtentZ() const;
+    float GetMinimumHalfExtent() const;
+    float GetMaximumHalfExtent() const;
+    const Asura_AVector3 &GetCentre() const;
+    const Asura_AMatrix3x3 &GetOrientation() const;
+    const Asura_AVector3 GetMinPosition() const;
+    const Asura_AVector3 GetMaxPosition() const;
+    void GetCentreAndHalfExtentAlongAxis(const Asura_AVector3 &, float &, float &) const;
+    void GetExtentsAlongAxis(const Asura_AVector3 &, float &, float &) const;
+    unsigned int GetSupportFeature(Asura_AVector3 *, const Asura_AVector3 &) const;
+    void GetPrimaryAxisAndItsRadius(Asura_AVector3 &, float &) const;
+    bool Intersects(const Asura_OBB &) const;
+    bool IntersectsSphere(const Asura_AVector3 &, const float) const;
+    bool IntersectsCylinder(const Asura_Vector_3 &, const Asura_Vector_3 &, float, float) const;
+    void CalculateEnclosingAABB(Asura_Bounding_Box &) const;
+private:
+    Asura_AVector3 m_xHalfExtents;
+    Asura_AVector3 m_xCentre;
+    Asura_AMatrix3x3 m_xOrientation;
+};
+
+// match: 0x00D56FC0
+// Asura_OBB::GetHalfExtentX
+inline float Asura_OBB::GetHalfExtentX() const
+{
+    return m_xHalfExtents.GetX();
+}
+
+// match: 0x00D57010
+// Asura_OBB::GetHalfExtentY
+inline float Asura_OBB::GetHalfExtentY() const
+{
+    return m_xHalfExtents.GetY();
+}
+
+// match: 0x00D57060
+// Asura_OBB::GetHalfExtentZ
+inline float Asura_OBB::GetHalfExtentZ() const
+{
+    return m_xHalfExtents.GetZ();
 }
 
 
