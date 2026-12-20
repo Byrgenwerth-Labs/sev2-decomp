@@ -10,7 +10,7 @@ class Asura_Vector_2;
 class Axon_BehaviourParams;
 class Axon_Brain;
 
-// pdbx: 0x4A77, 124 bytes, vtable 0x01A135A0
+// vtable: 0x01A135A0
 class Axon_Behaviour_GS2Spline : public Axon_Behaviour_GS2Interface {
 public:
     enum State {
@@ -26,9 +26,12 @@ public:
     Axon_Behaviour_GS2Spline(Axon_Brain &xBrain);
     Axon_Behaviour_GS2Spline(const unsigned int uBehaviourType, Axon_Brain &xBrain);
     virtual bool IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const;
-    virtual Axon_Behaviour::CanRunResult CanRun();
-    virtual const char *GetName() const;
-    virtual float GetRemainingTimeslice();
+    // match: 0x01807550
+    virtual Axon_Behaviour::CanRunResult CanRun() { return CAN_RUN; }
+    // match: 0x01807590
+    virtual const char *GetName() const { return "GS2 Spline"; }
+    // match: 0x018075D0
+    virtual float GetRemainingTimeslice() { return m_fRemainingTimeslice; }
     virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos);
     bool ShouldMoveExactlyToDestination() const;
 protected:
