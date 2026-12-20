@@ -20,6 +20,7 @@ enum ASURA_COMPRESSION_TYPE {
 };
 
 class Asura_FileAccess {
+    friend class Asura_Huffman_Decoder;
 public:
     static void Initialise();
     static void Shutdown();
