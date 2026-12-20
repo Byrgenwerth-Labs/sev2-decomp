@@ -32,3 +32,46 @@ enum ASURA_PFX_RENDER_TYPE {
     ASURA_PFX_RENDER_WATER_DISTORTER = 4,
     NUM_ASURA_PFX_RENDER_TYPES = 5,
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+static const float fASURA_PFX_PHYSICS_FRAMERATE = 30.0f;
+static const float fASURA_PFX_PHYSICS_TIMESLICE = 1.0f / fASURA_PFX_PHYSICS_FRAMERATE;
+static const char *szPFX_EFFECT_STATS_LOGFILE = "logfiles\\pfx_effect_stats.txt";
+static const char *szPFX_SOURCE_STATS_LOGFILE = "logfiles\\pfx_source_stats.txt";
