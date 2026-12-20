@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Entity/Triggers/Asura_ServerEntity_Trigger.h"
+#include "Volume/Asura_VolumeGroup.h"
 
 class Asura_Any_Type;
 class Asura_Chunk_Memory_Stream;
@@ -12,16 +13,21 @@ class Asura_OBB;
 class Asura_Quat;
 class Asura_Vector_3;
 class Asura_Volume;
-class Asura_VolumeGroup;
 
+#define iASURA_VOLUME_TRIGGER_CHUNK_VERSION_SERVER 5
+
+// vtable: 0x019598D0
 // pdbx: 0x24CB8, 96 bytes, vtable 0x019598D0
 class Asura_ServerEntity_VolumeTrigger : public Asura_ServerEntity_Trigger {
 public:
     virtual ~Asura_ServerEntity_VolumeTrigger();
     virtual void MakeCreateMessage(unsigned int uRequestingClient, bool bSendGuaranteed);
-    virtual bool Contains(const Asura_Vector_3 &xPosition) const; // vtable +0xA4
-    virtual bool IntersectsOBB(const Asura_OBB &xOBB) const; // vtable +0xA8
-    virtual bool HasClientEntities() const;
+    // match: 0x00E90A90
+    virtual bool Contains(const Asura_Vector_3 &xPosition) const { return m_pxVolumeGroup->Contains(xPosition); } // vtable +0xA4
+    // match: 0x00E90AF0
+    virtual bool IntersectsOBB(const Asura_OBB &xOBB) const { return m_pxVolumeGroup->IntersectsOBB(xOBB); } // vtable +0xA8
+    // match: 0x00E90B50
+    virtual bool HasClientEntities() const { return PARENT::HasClientEntities() || m_bTriggersOnClient; }
     unsigned int GetNumberOfVolumes() const;
     Asura_Quat *GetVolumeOrient(unsigned int) const;
     Asura_Volume *GetVolume(unsigned int uIndex);
@@ -35,7 +41,7 @@ public:
     void MoveVolumes(const Asura_Matrix_3x3 &, const Asura_Vector_3 &);
     void SetPhysicalObjectParentGuid(const unsigned int);
     unsigned int GetPhysicalObjectParentGuid() const;
-    static const Asura_Hashed_List<Asura_ServerEntity_VolumeTrigger> *GetList();
+    static const Asura_Hashed_List<Asura_ServerEntity_VolumeTrigger> *GetList() { return &s_xList; }
     static Asura_ServerEntity_VolumeTrigger *FindEntity(unsigned int);
     void SetSpecificGuid(unsigned int);
     unsigned int GetSpecificGuid() const;
@@ -51,15 +57,18 @@ protected:
     virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
     virtual bool ShouldTrigger();
     virtual bool ShouldUnTrigger();
-    virtual bool IsTriggered() const;
+    // match: 0x00E90BE0
+    virtual bool IsTriggered() const { return m_bHasAlreadyTriggered; }
     virtual void OnUnTrigger();
     virtual unsigned int GetOccupierGuid() const = 0; // vtable +0xAC
     virtual int GetNumOccupiers() const = 0; // vtable +0xB0
     virtual void OnActivation();
     virtual void OnDeactivation();
     virtual void OnDestruction();
-    virtual bool ShouldSkipUpdate() const; // vtable +0xB4
-    virtual void Reset();
+    // match: 0x00E90C20
+    virtual bool ShouldSkipUpdate() const { return m_bTriggersOnClient; } // vtable +0xB4
+    // match: 0x00E90C70
+    virtual void Reset() {}
     virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;

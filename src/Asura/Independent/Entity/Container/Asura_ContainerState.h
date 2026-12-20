@@ -23,8 +23,7 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &);
     void WriteToChunkStream(Asura_Chunk_Stream &) const;
     bool IsInvariant() const;
-    // match: 0x00F10BE0
-    static unsigned int GetOnStateHash() { return 3551u; }
+    static unsigned int GetOnStateHash();
     static unsigned int GetOffStateHash();
     static bool IsOff(const unsigned int);
 protected:

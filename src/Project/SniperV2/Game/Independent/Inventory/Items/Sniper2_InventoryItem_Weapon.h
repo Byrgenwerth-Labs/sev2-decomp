@@ -34,8 +34,8 @@ public:
     virtual void PostLoadInitialise();
     virtual void Update();
     virtual void ProcessPlayerInput(const Sniper2_ClientEntity_Actor &) = 0; // vtable +0xC0
-    void SetWeaponSlot(const unsigned int uWeaponSlot);
-    unsigned int GetWeaponSlot() const;
+    void SetWeaponSlot(const unsigned int uWeaponSlot) { SetPriority(uWeaponSlot); }
+    unsigned int GetWeaponSlot() const { return GetPriority(); }
     virtual unsigned int GetAmmoType() const; // vtable +0xC4
     virtual unsigned int GetCurrentAmmoQuantity() const; // vtable +0xC8
     virtual void SetCurrentAmmoQuantity(const unsigned int uQuantity); // vtable +0xCC
@@ -52,13 +52,15 @@ public:
     bool HandleZoomChange(float fZoomIO);
     bool HandleZoomChange(bool bIn, bool bOut);
     void ForceCurrentWeaponZoom(float fValue);
-    float GetWeaponZoomMax() const;
-    float GetWeaponZoomMin() const;
+    float GetWeaponZoomMax() const { return m_fWeaponZoomMax; }
+    float GetWeaponZoomMin() const { return m_fWeaponZoomMin; }
     float GetWeaponZoomSpeedScale() const;
-    float GetCurrentWeaponZoom() const;
-    void ResetCurrenZoomLevel();
+    float GetCurrentWeaponZoom() const { return m_fCurrentZoomLevel; }
+    // match: 0x01714FB0
+    // Sniper2_InventoryItem_Weapon::ResetCurrenZoomLevel
+    void ResetCurrenZoomLevel() { m_fCurrentZoomLevel = m_fDefaultZoomLevel; }
     unsigned int GetNumZoomSteps() const;
-    float GetWeaponZoomADS() const;
+    float GetWeaponZoomADS() const { return m_fWeaponZoomADS; }
     unsigned int GetVibrationHash() const;
     virtual float GetPenetrationStrength(); // vtable +0xE4
     virtual float GetUnaffectedRange(); // vtable +0xE8
@@ -78,12 +80,12 @@ public:
     void SetWeaponHolstered(const bool bHolstered);
     virtual bool GetIgnoreNearbyObstructions() const; // vtable +0x104
     unsigned int GetWeaponAnimBP() const;
-    unsigned int GetLocationID(Sniper2_InventoryItem_Weapon::WeaponLocationType eType) const;
-    bool IsPrimaryWeapon() const;
-    bool DirectSelectionOnly(bool bRequestOverrideDirectSelection) const;
+    unsigned int GetLocationID(Sniper2_InventoryItem_Weapon::WeaponLocationType eType) const { return m_auLocations[eType]; }
+    bool IsPrimaryWeapon() const { return m_bPrimaryWeapon; }
+    bool DirectSelectionOnly(bool bRequestOverrideDirectSelection) const { if (bRequestOverrideDirectSelection && m_bAllowOverrideDirectSelection) {    return false; }  return m_bDirectSelectionOnly; }
     void SetCurrentZoomStep(unsigned int);
     unsigned int GetNumOfZoomSteps() const;
-    float GetFlinchWeightModifier();
+    float GetFlinchWeightModifier() { return m_fFlinchWeightModifier; }
 protected:
     /* 0x005C */ bool m_bIsAlwaysAttached;
     /* 0x0060 */ float m_fWeaponZoomMax;

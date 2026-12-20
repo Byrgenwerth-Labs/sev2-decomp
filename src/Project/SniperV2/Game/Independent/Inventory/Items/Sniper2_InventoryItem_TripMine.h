@@ -28,7 +28,8 @@ public:
     virtual void InitialiseFromBlueprint();
     virtual bool GetReorientateWhenUsing() const;
     static void SetAlbedoModifier(const Asura_Animation *const pxAnim, const unsigned int uContext, Asura_RGBA &xColour);
-    Asura_Animation *GetTemporaryMine() const;
+    // match: 0x01523010
+    Asura_Animation *GetTemporaryMine() const { return m_pxMine; }
     virtual bool CanCancelUsing() const;
 protected:
     virtual void OnStateChange(const unsigned int uOldState, const unsigned int uNewState);

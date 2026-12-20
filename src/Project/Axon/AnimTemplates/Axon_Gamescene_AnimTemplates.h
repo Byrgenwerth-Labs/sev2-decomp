@@ -31,8 +31,10 @@ public:
     // match: 0x00E4C260
     bool ShouldLoop() const { return m_bLoop; }
     bool ShouldLoopForever() const;
-    bool IsTimedNotCountedLoop() const;
-    float GetLoopTime() const;
+    // match: 0x017DD150
+    bool IsTimedNotCountedLoop() const { return m_bLoopTimeInSeconds; }
+    // match: 0x017DD1A0
+    float GetLoopTime() const { return m_xLoopTimeCount.m_fLoopTime; }
     unsigned int GetLoopCount() const;
     // match: 0x00E4C2A0
     TweenType GetTweenType() const { return static_cast<TweenType>(m_uTweenType); }
@@ -47,7 +49,8 @@ public:
     bool ShouldPlayBackwards() const { return m_bBackwards; }
     // match: 0x00E4C4B0
     bool ShouldPlayMirrored() const { return m_bMirror; }
-    bool ShouldCalculateMovement() const;
+    // match: 0x017DC760
+    bool ShouldCalculateMovement() const { return m_bHasMovement; }
     const Asura_Collection_Vector<unsigned int> &GetMetaTagList() const;
     // match: 0x017EBC10
     bool ContainsAnim() const { return m_bContainsAnim; }
@@ -111,7 +114,8 @@ public:
     static const unsigned int uINVALID_ID;
     Axon_Gamescene_AnimTemplate(const TemplateType eType);
     virtual ~Axon_Gamescene_AnimTemplate(); // vtable +0x00
-    TemplateType GetType() const;
+    // match: 0x017DCA40
+    TemplateType GetType() const { return m_eTemplateType; }
     unsigned int GetUniqueID() const;
     unsigned int GetHashID() const;
     const Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList() const;
@@ -148,7 +152,8 @@ public:
     typedef Asura_Iterator_RandomAccess<Asura_Collection_Vector<FidgetEntry> > FidgetEntryIterator;
     typedef Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<FidgetEntry> > FidgetEntryConstIterator;
 
-    unsigned int GetNumFidgetTemplates() const;
+    // match: 0x017DC7B0
+    unsigned int GetNumFidgetTemplates() const { return m_xFidgetEntries.GetSize(); }
     unsigned int GetFidgetTemplateID(const unsigned int uIndex, const Asura_MetaTag_Query &xQuery, const unsigned int uSeed) const;
     const Asura_Collection_Vector<FidgetEntry> &GetFidgetEntries() const;
     Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<FidgetEntry> > GetFidgetEntryIterator() const;
@@ -174,17 +179,22 @@ public:
     struct SelectionData {
         const Axon_Gamescene_FidgetAnimTemplate_Entry *m_pxPrevFidget;
         Asura_PrimeSearch *m_pxCDRandomSearch;
-        void Initialise();
+        // match: 0x017DF2C0
+        void Initialise() { m_pxPrevFidget = NULL; m_pxCDRandomSearch = NULL; }
     };
     void InitialiseSelectionData(SelectionData &xData) const;
     void ShutdownSelectionData(SelectionData &xData) const;
     const Axon_Gamescene_FidgetAnimTemplate_Entry *ChooseFidget(SelectionData &xData) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, const unsigned int uVersion);
-    float GetMinFidgetDelay() const;
-    float GetMaxFidgetDelay() const;
+    // match: 0x017DCA80
+    float GetMinFidgetDelay() const { return m_fMinFidgetDelay; }
+    // match: 0x017DCAC0
+    float GetMaxFidgetDelay() const { return m_fMaxFidgetDelay; }
     bool IsLODEnabled() const;
-    float GetNearLODFOVScaledDistance() const;
-    float GetFarLODFOVScaledDistance() const;
+    // match: 0x017DEA00
+    float GetNearLODFOVScaledDistance() const { return m_bUseLOD ? m_fNearLODFOVScaledDistance : LargeFloat; }
+    // match: 0x017DD1E0
+    float GetFarLODFOVScaledDistance() const { return m_bUseLOD ? m_fFarLODFOVScaledDistance : LargeFloat; }
 
 private:
     void CalculateTotalWeighting();

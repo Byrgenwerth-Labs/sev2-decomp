@@ -7,6 +7,7 @@ template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Asura_Vector_3;
 
+// vtable: 0x01956B08
 // pdbx: 0x1F5CC, 44 bytes
 class Asura_ClientEntity_SoundController : public Asura_Entity_Client {
 public:

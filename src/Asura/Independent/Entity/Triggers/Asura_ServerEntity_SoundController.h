@@ -2,6 +2,8 @@
 
 #include "Entity/Triggers/Asura_ServerEntity_Activatable.h"
 
+#define ASURA_SERVERENTITY_SOUNDCONTROLLER_VERSION_NUMBER 1
+
 class Asura_Chunk_Stream;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;

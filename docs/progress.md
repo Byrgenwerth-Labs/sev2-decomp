@@ -23,8 +23,8 @@ it counts for the gate ([match.md](match.md), "The byte gate"), and only on a ga
 - **Functions:** every procedure the PDB places in the module (`gproc`, `lproc`): `name` the decorated name (the
   PDB's name for a static), `size` the contribution's size (the code and the RTC descriptors after it),
   `metadata.demangled_name` the PDB's name, `metadata.virtual_address` the address, `address` the offset in
-  `.text`. `fuzzy_match_percent` is 100 for a function that counts, else the best instruction similarity of any
-  compile of it (0 when no unit compiles it): navigation only.
+  `.text`. `fuzzy_match_percent` is 100 only for a function that counts, else the best instruction similarity of any
+  compile of it capped below 100 (0 when no unit compiles it): navigation only.
 - **Measures:** `total_code`/`matched_code` sum the functions' sizes, `total_data`/`matched_data` the module's
   globals' and kept vtables' sizes, `total_functions`/`matched_functions` count them; `fuzzy_match_percent` is the code-weighted mean.
   A unit is **complete** when every function and global of its module counts and its unit compiled with no `EXTRA`
@@ -77,3 +77,27 @@ report is stored against the commit, so it must describe that commit's sources.
 
 **Exit codes:** 0 sent and accepted (2xx); 1 the server refused (any other status) or the network failed; 2 usage or
 setup error (a missing setting, a dirty tree, a missing or invalid report).
+
+## Status page (progress.exe status)
+
+```
+build\tools\progress.exe status [--report <report.json>] [--out <dir>] [--readme <path>] [--no-readme]
+```
+
+Reads the gate's objdiff version-2 report (`--report`, default `build\report\report.json`, no network needed) and
+writes three deterministic outputs:
+
+- `<dir>/status.svg` (default `docs/status.svg`): the progress map. On the left, every function of the game's
+  modules in virtual-address order, one cell each: green for matched (counted by the gate, `fuzzy_match_percent`
+  100), yellow-green for in progress (compiled with non-zero similarity, below 100), grey for not started (0), with
+  runs of equal cells merged horizontally and vertically. On the right, a squarified treemap with one column per
+  category (`asura`, `game`, `axon`, `middleware`), every started unit as a block sized by its functions and filled
+  from the bottom with its matched and in-progress shares (the rest grey), and the unstarted units grouped into one
+  hatched block per category.
+- `<dir>/status.md` (default `docs/status.md`): the map, a table per category and in total (matched functions,
+  matched code KB, matched data KB with percentages, and complete units), and the counting rules.
+- `README.md` (`--readme`, default the repository root's `README.md`; skip with `--no-readme`): rewrites the span
+  between `<!-- status:begin -->` and `<!-- status:end -->` with the map image, a one-line caption, and the headline
+  `N of M functions matched (P%), X of Y KB of code.`.
+
+**Exit codes:** 0 written; 2 usage or setup error (missing or invalid report, missing README markers, I/O error).

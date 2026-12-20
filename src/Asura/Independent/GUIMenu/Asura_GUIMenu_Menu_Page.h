@@ -125,7 +125,8 @@ public:
     bool DeInitLayer(Asura_GUIMenu_Menu_Page *pxParentPage);
     bool WillRender();
     bool IsRenderToTexture();
-    void EnableRenderToTexture(bool bEnable);
+    // match: 0x0166CF70
+    void EnableRenderToTexture(bool bEnable) { m_bRenderToTexture = bEnable; }
     Asura_RGBA GetClearColour();
     void SetClearColour(Asura_RGBA);
     Asura_Collection_Vector<unsigned int> *GetInitialWidgetList();

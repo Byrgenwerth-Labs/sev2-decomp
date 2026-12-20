@@ -346,7 +346,8 @@ static bool write_report(Gate *g, const char *path) {
             u32 size = f->has_contrib ? f->contrib_size : f->size;
             bool matched = spliced_exact(g, f->va);
             const u64 *best = umap_get(&g->func_fuzzy, f->va);
-            double fuzzy = matched ? 100.0 : best ? (double)*best / 100.0 : 0.0;
+            u64 sim = best ? (*best >= 10000 ? 9999 : *best) : 0;
+            double fuzzy = matched ? 100.0 : (double)sim / 100.0;
             m.total_code += size;
             m.total_functions++;
             m.fuzzy_weighted += fuzzy * size;

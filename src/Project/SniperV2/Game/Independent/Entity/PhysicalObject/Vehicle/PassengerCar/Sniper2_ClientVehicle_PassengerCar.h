@@ -43,10 +43,14 @@ public:
     void SetTargetTurnDirection(Asura_Vector_3 &);
     const Asura_Vector_3 &GetTargetTurnDirection() const;
     void SetVelocity(Asura_Vector_3 &);
-    const Asura_Vector_3 &GetVelocityVector() const;
+    // match: 0x017C9070
+    // Sniper2_ClientVehicle_PassengerCar::GetVelocityVector
+    const Asura_Vector_3 &GetVelocityVector() const { return m_xVelocity; }
     void SetMovementAngle(float);
     virtual float GetMovementAngle() const;
-    void StopCarSounds();
+    // match: 0x017C97B0
+    // Sniper2_ClientVehicle_PassengerCar::StopCarSounds
+    void StopCarSounds() { m_bStopCarSounds = true; }
     virtual float GetCurrentAIVisionTimer(unsigned int uPlayer) const;
 protected:
     void CreateSounds();

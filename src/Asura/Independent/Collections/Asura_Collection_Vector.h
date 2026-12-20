@@ -60,9 +60,9 @@ public:
     void Clear();
     bool PopBack();
     bool PopFront();
+    Iterator FindIterator(ParamType xTarget);
     ConstIterator FindIterator(ParamType xTarget) const;
     bool FindAndErase(ParamType xData);
-
 
 
 
@@ -713,14 +713,14 @@ inline bool Asura_Collection_Vector<T>::FindIndex(ParamType xTarget, unsigned in
 
 
 
-
-
-
-
-
-
-
-
+// match: 0x012066A0
+template <class T>
+inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>::FindIterator(ParamType xTarget)
+{
+    unsigned int uIndex;
+    T *pxData = FindIndex(xTarget, uIndex) ? &m_pxData[uIndex] : NULL;
+    return Asura_CollectionIterator_Factory<Iterator>::Create(*this, pxData);
+}
 
 
 
