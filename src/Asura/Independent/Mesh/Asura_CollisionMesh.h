@@ -2,6 +2,9 @@
 
 #include "Collections/Asura_Collection_Vector.h"
 #include "Core/Asura_StaticBVH.h"
+#include "Core/Asura_LOS.h"
+#include "Core/Asura_MaterialResponse_System.h"
+#include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Dynamics/Asura_Collision_Object.h"
 
 class Asura_AVector3;
@@ -17,10 +20,12 @@ class Asura_Vector_3;
 // pdbx: 0x64E3, 8 bytes
 class Asura_CollisionMesh_Poly {
 public:
-    bool IsQuad() const;
+    // match: 0x0102B8A0
+    bool IsQuad() const { return m_usVertexID[3] != 0xFFFF; }
     /* 0x0000 */ unsigned short m_usVertexID[4];
 };
 
+// vtable: 0x019778C4
 // pdbx: 0x234BC, 80 bytes, vtable 0x019778C4
 class Asura_CollisionMesh : public Asura_Collision_Object {
 public:
@@ -28,17 +33,23 @@ public:
     class PolyTree_CreationFunctor;
     class PolyTree_TestRayFunctor {
     public:
-        PolyTree_TestRayFunctor(const Asura_CollisionMesh &xCollisionMesh, const Asura_Vector_3 &xAlpha, const Asura_Vector_3 &xBeta, const unsigned int uFlagsToIgnore, float &fMaxDistance);
+        // match: 0x0102C170
+        PolyTree_TestRayFunctor(const Asura_CollisionMesh &xCollisionMesh, const Asura_Vector_3 &xAlpha, const Asura_Vector_3 &xBeta, const unsigned int uFlagsToIgnore, float &fMaxDistance) : m_xCollisionMesh(xCollisionMesh), m_xAlpha(xAlpha), m_xBeta(xBeta), m_uFlagsToIgnore(uFlagsToIgnore), m_fMaxDistance(fMaxDistance), m_bHitPoly(false) {}
     private:
         PolyTree_TestRayFunctor();
         PolyTree_TestRayFunctor(const Asura_CollisionMesh::PolyTree_TestRayFunctor &);
     public:
-        float GetCurrentMaxDistance() const;
-        const Asura_Vector_3 &GetRayOrigin() const;
-        const Asura_Vector_3 &GetRayDirection() const;
+        // match: 0x0102F560
+        float GetCurrentMaxDistance() const { return m_fMaxDistance; }
+        // match: 0x0102F5A0
+        const Asura_Vector_3 &GetRayOrigin() const { return m_xAlpha; }
+        // match: 0x0102F5E0
+        const Asura_Vector_3 &GetRayDirection() const { return m_xBeta; }
         void operator()(const unsigned int uIndex);
-        bool DidHitPoly() const;
-        unsigned int GetHitPolyIndex() const;
+        // match: 0x0102C1F0
+        bool DidHitPoly() const { return m_bHitPoly; }
+        // match: 0x0102C230
+        unsigned int GetHitPolyIndex() const { return m_uHitPolyIndex; }
     private:
         /* 0x0000 */ const Asura_CollisionMesh &m_xCollisionMesh;
         /* 0x0004 */ const Asura_Vector_3 &m_xAlpha;
@@ -56,8 +67,10 @@ public:
         PolyTree_CreationFunctor();
         PolyTree_CreationFunctor(const Asura_CollisionMesh::PolyTree_CreationFunctor &);
     public:
-        unsigned int GetNumberOfItems() const;
-        void GetAABB(const unsigned int uItemIndex, Asura_Bounding_Box &xAABB) const;
+        // match: 0x0102F070
+        unsigned int GetNumberOfItems() const { return m_uNumberOfPolys; }
+        // match: 0x0102F0B0
+        void GetAABB(const unsigned int uItemIndex, Asura_Bounding_Box &xAABB) const { xAABB = m_xPolyBBs[uItemIndex]; }
         void ReorderItems(unsigned int *puNewOrder);
     private:
         /* 0x0000 */ Asura_CollisionMesh &m_xCollisionMesh;
@@ -75,13 +88,26 @@ public:
     virtual ~Asura_CollisionMesh();
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, bool bConvertMaterialIDs, int *piOutputVersion);
     bool LOSTestPolygons(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrient, const Asura_LOS_InputData *pxInput, Asura_LOS_OutputData *pxOutput) const;
-    virtual bool LOSTest(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrient, const Asura_LOS_InputData *pxInput, Asura_LOS_OutputData *pxOutput) const;
-    virtual const Asura_CollisionMesh *GetMesh() const;
-    unsigned int GetNumberOfPolys() const;
-    unsigned int GetNumberOfVertices() const;
-    int GetNumVerticesInPoly(unsigned int uPolyIndex) const;
-    bool IsQuad(unsigned int uPolyIndex) const;
-    void GetVertices(Asura_Vector_3 *axVertexArray, unsigned int uPolyIndex) const;
+    // match: 0x0102A9C0
+    virtual bool LOSTest(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrient, const Asura_LOS_InputData *pxInput, Asura_LOS_OutputData *pxOutput) const
+    {
+        if (pxInput->m_bBoundingSphereOnly)
+        {
+            return LOSTestSphere(xPosition, pxInput, pxOutput);
+        }
+        else if (pxInput->m_bBoundingBoxOnly)
+        {
+            return LOSTestRotatedBB(xPosition, xOrient, pxInput, pxOutput);
+        }
+        else
+        {
+            return LOSTestPolygons(xPosition, xOrient, pxInput, pxOutput);
+        }
+    }
+    // match: 0x0102AA90
+    virtual const Asura_CollisionMesh *GetMesh() const { return this; }
+    unsigned int GetNumberOfPolys() const { return m_uNumberOfPolys; }
+    unsigned int GetNumberOfVertices() const { return m_uNumberOfVertices; }
 
 
 
@@ -121,58 +147,32 @@ public:
 
 
 
+    // match: 0x0102C730
+    int GetNumVerticesInPoly(unsigned int uPolyIndex) const
+    {
+        ASURA_ASSERTF(uPolyIndex<m_uNumberOfPolys, "Invalid polygon-index %d (max %d)", uPolyIndex, m_uNumberOfPolys);
+        return m_pxPolys[uPolyIndex].IsQuad() ? 4 : 3;
+    }
+    // match: 0x0102C820
+    bool IsQuad(unsigned int uPolyIndex) const
+    {
+        ASURA_ASSERTF(uPolyIndex<m_uNumberOfPolys, "Invalid polygon-index %d (max %d)", uPolyIndex, m_uNumberOfPolys);
+        return m_pxPolys[uPolyIndex].IsQuad();
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    // match: 0x0102C900
+    void GetVertices(Asura_Vector_3 *const axVertexArray, unsigned int uPolyIndex) const
+    {
+        ASURA_ASSERTF(uPolyIndex<m_uNumberOfPolys, "Invalid polygon-index %d (max %d)", uPolyIndex, m_uNumberOfPolys);
+        const Asura_CollisionMesh_Poly &xPoly = m_pxPolys[uPolyIndex];
+        axVertexArray[0] = m_pxVertices[xPoly.m_usVertexID[0]];
+        axVertexArray[1] = m_pxVertices[xPoly.m_usVertexID[1]];
+        axVertexArray[2] = m_pxVertices[xPoly.m_usVertexID[2]];
+        if (xPoly.IsQuad())
+        {
+            axVertexArray[3] = m_pxVertices[xPoly.m_usVertexID[3]];
+        }
+    }
 
     // match: 0x010ECA00
     void GetVertices(Asura_AVector3 *const axVertexArray, unsigned int uPolyIndex, bool bGetFirstTriOfQuad) const
@@ -198,14 +198,97 @@ public:
     }
     const Asura_Vector_3 &GetVertex(unsigned int uIndex) const;
     unsigned int GetVertexIndex(unsigned int, unsigned int) const;
-    void GetNormal(unsigned int uPolyIndex, Asura_Vector_3 &xOutput) const;
-    short GetFlags(unsigned int uPolyIndex) const;
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0102BFE0
+    void GetNormal(unsigned int uPolyIndex, Asura_Vector_3 &xOutput) const
+    {
+        ASURA_ASSERTF(uPolyIndex<m_uNumberOfPolys, "Invalid polygon-index %d (max %d)", uPolyIndex, m_uNumberOfPolys);
+        const Asura_Vector_3 &xV0 = m_pxVertices[m_pxPolys[uPolyIndex].m_usVertexID[0]];
+        const Asura_Vector_3 &xV1 = m_pxVertices[m_pxPolys[uPolyIndex].m_usVertexID[1]];
+        const Asura_Vector_3 &xV2 = m_pxVertices[m_pxPolys[uPolyIndex].m_usVertexID[2]];
+        xOutput = (xV1 - xV0) ^ (xV2 - xV0);
+        xOutput.Normalise();
+    }
+    // match: 0x0102B8F0
+    short GetFlags(unsigned int uPolyIndex) const
+    {
+        unsigned short usFlags = (m_pusPolygonFlags != NULL) ? m_pusPolygonFlags[uPolyIndex] : m_usOverallFlags;
+        const unsigned int uMaterialResponseHashID = GetMaterialResponseHashID(uPolyIndex);
+        const unsigned short usMaterialFlags = Asura_MaterialResponse_System::GetCurrentPolygonFlags(uMaterialResponseHashID);
+        usFlags |= usMaterialFlags;
+        return usFlags;
+    }
     short GetFlagsIgnoringAnim(unsigned int) const;
     unsigned short GetOverallFlags() const;
     short GetOverallMaterial() const;
     short GetMaterialID(unsigned int) const;
     unsigned int GetOverallMaterialResponse() const;
-    unsigned int GetMaterialResponseHashID(unsigned int uPolyIndex) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0102B9C0
+    unsigned int GetMaterialResponseHashID(unsigned int uPolyIndex) const
+    {
+        ASURA_ASSERTF(uPolyIndex<m_uNumberOfPolys, "Invalid polygon-index %d (max %d)", uPolyIndex, m_uNumberOfPolys);
+        return (m_puMaterialResponseHashIDs != NULL) ? m_puMaterialResponseHashIDs[uPolyIndex] : m_uOverallMaterialResponse;
+    }
     virtual int FillPolyArray(int iMaxNumber, Asura_Collision_Poly *&pxPolyPtr, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 *pxOrient) const;
     void SetAllMaterialIDs(short iMaterialID);
     void SetAllMaterialResponseHashIDs(unsigned int uMaterialResponseHashID);
@@ -224,3 +307,11 @@ private:
     bool RayIntersectsPolygon(const Asura_Vector_3 &xAlpha, const Asura_Vector_3 &xBeta, const unsigned int uPolyIndex, const unsigned int uFlagsToIgnore, float &fMaxDistance) const;
 public:
 };
+
+// match: 0x0102FF60
+inline Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_CollisionMesh_Poly &xPoly)
+{
+    Asura_ReadFromStream_Array_Wrapper<unsigned short> xArrayWrapper(4, xPoly.m_usVertexID);
+    xStream >> xArrayWrapper;
+    return xStream;
+}
