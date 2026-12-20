@@ -151,8 +151,9 @@ inline Asura_PhysicsRayIntersectsTriTest::Asura_PhysicsRayIntersectsTriTest() : 
 // data: 0x01E5CA28
 Asura_PhysicsRayIntersectsTriTest Asura_PhysicsRayIntersectsTriInstance;
 
-#line 148
 // match: 0x01394A30
+// pending: R17 #line 149 stands in for the unit-test macro that put the constructor, the instance and PerformTest on line 148
+#line 149
 void Asura_PhysicsRayIntersectsTriTest::PerformTest()
 {
     bool bFacingTowards;
