@@ -201,3 +201,8 @@ private:
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
 }
+
+namespace Asura_Navigation {
+// match: 0x0186E5D0
+inline int NavigationFunctorParams::GetType() const { return m_iType; }
+}
