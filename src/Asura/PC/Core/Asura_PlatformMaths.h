@@ -512,6 +512,15 @@ inline Asura_Vector_2::Asura_Vector_2(const Asura_Vector_2 &v)
 
 
 
+// match: 0x01218D00
+inline Asura_Vector_2 &Asura_Vector_2::RandomVector(Asura_RandomGenerator *pxRNG)
+{
+    do {
+        x = pxRNG->GetFloat(-1.0f, 1.0f);
+        y = pxRNG->GetFloat(-1.0f, 1.0f);
+    } while (x * x + y * y > 1.0f);
+    return *this;
+}
 
 
 
@@ -519,29 +528,20 @@ inline Asura_Vector_2::Asura_Vector_2(const Asura_Vector_2 &v)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x01218DD0
+inline Asura_Vector_2 &Asura_Vector_2::RandomDirection(Asura_RandomGenerator *pxRNG)
+{
+    float fLength2;
+    do {
+        x = pxRNG->GetFloat(-1.0f, 1.0f);
+        y = pxRNG->GetFloat(-1.0f, 1.0f);
+        fLength2 = x * x + y * y;
+    } while (fLength2 > 1.0f || 0.01f > fLength2);
+    fLength2 = 1.0f / Asura_Maths::Sqrt(fLength2);
+    x *= fLength2;
+    y *= fLength2;
+    return *this;
+}
 
 
 
@@ -744,15 +744,16 @@ inline Asura_Vector_3 &Asura_Vector_3::RandomDirection(Asura_RandomGenerator *px
 
 
 
-
-
-
-
-
-
-
-
-
+// match: 0x01218FB0
+inline Asura_Vector_3 &Asura_Vector_3::RandomVector(Asura_RandomGenerator *pxRNG)
+{
+    do {
+        x = pxRNG->GetFloat(-1.0f, 1.0f);
+        y = pxRNG->GetFloat(-1.0f, 1.0f);
+        z = pxRNG->GetFloat(-1.0f, 1.0f);
+    } while (x * x + y * y + z * z > 1.0f);
+    return *this;
+}
 
 
 

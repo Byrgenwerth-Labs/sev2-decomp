@@ -646,11 +646,10 @@ inline Asura_Vector_2::Asura_Vector_2() { }
 
 
 
-
-
-
-
-
+// match: 0x01218520
+inline Asura_Vector_2 &Asura_Vector_2::RandomDirection() { return RandomDirection(Asura_Random::GetSharedGenerator()); }
+// match: 0x01218580
+inline Asura_Vector_2 &Asura_Vector_2::RandomVector() { return RandomVector(Asura_Random::GetSharedGenerator()); }
 
 
 
