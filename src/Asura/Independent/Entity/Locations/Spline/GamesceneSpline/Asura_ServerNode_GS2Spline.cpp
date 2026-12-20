@@ -802,8 +802,8 @@ float Asura_ServerNode_GS2Spline::GetFinalSpeed() const
 {
     return GetSpeedFromTime(1.0f);
 }
+
 // match: 0x00DF4440
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 float Asura_ServerNode_GS2Spline::GetProportionFromTime(float fTimeElapsed) const {
 
     if (((m_bOverrideDuration || m_bDistanceVsTimeGraph) && m_fDurationOverride <= 0.0f) || m_fTotalTimeRequired <= 0.0f) {
