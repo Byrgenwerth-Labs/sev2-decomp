@@ -48,6 +48,7 @@ PDB nowhere).
 | `MISSING` | a procedure (`gproc`, `lproc`) the PDB places in the module that the object does not hold |
 | `EXTRA` | a function of the object that the PDB has nowhere (or not unambiguously) |
 | `SHARED` | a function of the object whose kept copy the PDB places in another module (header inline functions, template instances, a function defined in the wrong unit): compared against that copy, the detail gives its status; it does not count for the unit |
+| `INSTANCE` | another `MATCH` instantiation of an annotated template definition (not the address its `// match:` names): reported separately and not counted (not spliced by `--gate`) |
 
 Example (`src/Asura/PC/Debugging/Asura_PlatformLogfile.cpp` while only one function is written):
 
@@ -203,9 +204,13 @@ ahead of the one the main thread is on.
     import table (the IAT slot's DLL and name, compared with the name without `__imp_` and its decoration);
   - a symbol of the same section (a label such as the RTC descriptor's `$LN`, or the section itself, as for jump
     tables): the same offset from the function's address;
-  - a function of another section of the object: as for the functions above; a static datum: its public, else the
-    module's globals by undecorated name, function-local statics (`?x@?1??Func...`) by name and enclosing
-    procedure;
+  - a function of another section of the object: as for the functions above; in a `SHARED` function, a call to a
+    module-local static helper (`lproc`, e.g. a `static inline` function in a header) resolves to the kept module's
+    copy of the same static (same name, same defining header file and line), keeping `REFERENT` when the callee
+    differs in name or origin; a static datum: its public, else function-local statics (`?x@?N??Func...`) resolved
+    against the enclosing procedure (undecorated so shifted MSVC back-references match) by pairing our symbols in
+    MSVC lexical-scope order against the PDB's `S_LDATA32` records in `locals.tsv` declaration order (a wrong count
+    or pairing is `REFERENT`), else the module's globals by undecorated name;
   - anything else (string literals, `$SG`, `__real@` constants, data without a PDB name): its **content**, the
     object section's bytes from the symbol to the next symbol or the section's end (relocated fields left out),
     against the target's bytes at the referent. A string that holds a path (`__FILE__`) is equal when the target's,
@@ -270,11 +275,18 @@ for every byte-equal function. `--diff` prints both CRCs, ours (with the origina
 
 The unit and every header under `src\` that its compile read (the PCH's recorded files included) are scanned for
 `// match: 0x<va>`, `// data: 0x<va>`, `// vtable: 0x<va>` and `// addr: 0x<va>` lines (AGENTS.md, "Units"), with
-the `// stop:` and `// pending:` lines that follow, then the name of the function defined next (the qualified name before its parameter list:
-`Class::Method`, `Class::operator==`, `Class::~Class`) or of the variable defined next (the qualified name before
+the `// stop:` and `// pending:` lines that follow, then the name of the function defined next (the qualified name
+before its parameter list, including every C++03 operator: `Class::Method`, `Class::~Class`, `operator new[]`,
+`operator delete[]`, `Class::operator==`, `Class::operator()`, conversion operators such as `operator const void *`,
+and template operators) or of the variable defined next (the qualified name before
 its initialiser, array bounds, constructor arguments or `;`: `Class::s_pxInstance`, `g_afTable`; for a pointer to a
 function, the name in the parentheses), of the class defined next (`class`/`struct` and its name), or of the
-declaration that follows (a function's or a variable's). A `// data:` address must be a global of the PDB
+declaration that follows (a function's or a variable's). A `// match:` line before a template definition (a function
+template or a member of a class template, written with its generic template parameters) claims the instance whose
+address it names: the name check accepts the generic name against the PDB instance once template arguments are set
+aside, and checks the parameter count against the PDB's `nparams`; other `MATCH` instantiations of the same
+annotated template definition (same generic name, parameter count, and defining file and line) are reported as
+`INSTANCE` and not counted. A `// data:` address must be a global of the PDB
 (`globals.tsv`), its name the definition's, and a `// data:` line of the unit must name a global of the unit's
 module; a `// vtable:` address must be a vtable's public, of the class defined next; a claimed global or vtable (no
 `stop:` or `pending:`) that is not `MATCH` makes the exit code 1, as a claimed function does. A `// addr:` line
@@ -321,9 +333,10 @@ rules: the gate runs the rule checker over `src\` once ([rules.md](rules.md)), a
 an error finding inside its body is not spliced and fails the gate (fix it, or mark it `// pending:`); an error
 outside any function's body (a type defined twice, a scattered `extern`, an annotation) fails the gate too. An item's bytes are our object section's, and each
 relocated field gets the value the linker writes, computed from our referent: its address in the target (a
-procedure's through its incremental-link thunk: the only one, or, when the procedure has several, the one the
-target's field reaches; a procedure with none directly; compiler-generated data where the target has the same
-content; an import's IAT slot) plus the addend our object stores, relative to the field's end for `REL32`. Each
+procedure's or thunk's — including import thunks such as `_purecall` in pure virtual vtable slots — through its
+incremental-link thunk: the only one, or, when it has several, the one the target's field reaches; one with none
+directly; compiler-generated data where the target has the same content; an import's IAT slot) plus the addend our
+object stores, relative to the field's end for `REL32`. Each
 spliced range must equal the target's bytes. The copy is written to `build\gate\SniperV2_CLI_Debug.exe`, and its
 SHA-256 and each section's are checked against `config/target.json`. The gate **fails** when a unit does not compile,
 a claim is not `MATCH`, an annotation is wrong, a code rule is broken, a spliced range differs, or a hash differs; then each problem is a
@@ -340,11 +353,11 @@ gate: PASS
 
 ## Limitations
 
-- Function-local statics with the same name in one procedure (in different scopes) are told apart only by name:
-  such a referent is resolved by content or stays `MATCH?`.
 - Two statics of the module with the same undecorated name and size are `EXTRA` (ambiguous) until they differ.
 - A SHARED function compares our copy with the kept one; a header inline function's annotation lives in its header
   and is checked in every unit that compiles it.
+- Other `MATCH` instantiations of an annotated template definition are reported as `INSTANCE` and not counted
+  (not spliced by `--gate`).
 - A deps record does not see a file that would now shadow one the compile read (`--rebuild`); a file replaced by
   another of the same size and time is not seen either.
 - A run checks the precompiled header once: a header of it edited during a run is seen by the next run.
