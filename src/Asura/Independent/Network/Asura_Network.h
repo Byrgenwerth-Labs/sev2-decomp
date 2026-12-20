@@ -1,5 +1,7 @@
 #pragma once
 
+const float ASURA_NETWORK_TIME_BETWEEN_ENTITY_UPDATES = 0.1f;
+
 #include "Collections/Deprecated/Asura_LinkList.h"
 
 class Asura_Entity_Server;
