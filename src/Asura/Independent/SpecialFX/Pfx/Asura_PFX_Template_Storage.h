@@ -30,7 +30,8 @@ public:
     static bool CanTemplateBeAdded(unsigned int);
     static T1 *GetTemplateByHash(unsigned int, bool);
     static bool DoesHashExist(unsigned int);
-    static Asura_ResourceSetWithOverride<T1, N1> &GetResourceSet();
+    // match: 0x00C4E2C0
+    static Asura_ResourceSetWithOverride<T1, N1> &GetResourceSet() { return s_xResourceSet; }
     static bool AddExistingTemplateToCurrentBank(unsigned int);
 private:
     static T1 *GetTemplateByHash_Internal(unsigned int uHashID, bool bCheckForOverrides)
