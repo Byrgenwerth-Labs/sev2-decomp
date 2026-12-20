@@ -8,8 +8,7 @@ class Asura_Vector_2;
 class Asura_Vector_3;
 class Axon_Brain;
 
-// guess: Axon_Behaviour_BTA_TeleportTo: out-of-line functions in Axon_Behaviour_BTA_TeleportTo.cpp (9)
-// pdbx: 0x519A, 72 bytes, vtable 0x01A16148
+// vtable: 0x01A16148
 class Axon_Behaviour_BTA_TeleportTo : public Axon_Behaviour_BTA_Base {
 public:
     typedef Axon_Behaviour_BTA_Base PARENT;
@@ -25,5 +24,5 @@ protected:
     bool GetTeleportToOrientation(Asura_Matrix_3x3 &xOrientation) const;
 private:
     /* 0x003C */ Asura_Vector_3 m_xTeleportToPosition;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

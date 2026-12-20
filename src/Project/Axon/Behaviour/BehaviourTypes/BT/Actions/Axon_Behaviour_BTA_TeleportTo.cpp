@@ -6,7 +6,7 @@
 #include "Entity/PhysicalObject/Asura_ServerEntity_PhysicalObject.h"
 #include "Rendering/Asura_Font_System.h"
 
-const unsigned int Axon_Behaviour_BTA_TeleportTo::uCURRENT_CHUNK_VERSION = 0;
+
 
 
 
@@ -59,7 +59,7 @@ bool Axon_Behaviour_BTA_TeleportTo::Activate()
     Asura_Vector_3 xTeleportPosition;
     Asura_Matrix_3x3 xTeleportOrientation;
     bOk = GetTeleportToPosition(xTeleportPosition);
-    bOk = bOk & GetTeleportToOrientation(xTeleportOrientation);
+    bOk &= GetTeleportToOrientation(xTeleportOrientation);
 
     Teleport(xTeleportPosition, xTeleportOrientation);
 
@@ -93,8 +93,8 @@ void Axon_Behaviour_BTA_TeleportTo::WriteToChunkStream(Asura_Chunk_Stream &xStre
 
 }
 // match: 0x01821BC0
-// stop: relocation CRC 0xBBE77BB8 vs 0xB0D5843A (0 of 86 lines differ, data CRC exact; RTC $LN5..$LN7 vs $LN7..$LN9, two more pre-RTC label ids; nested-if, else, ||, goto and early-return forms tested, none keeps bytes and PDB statement lines)
-bool Axon_Behaviour_BTA_TeleportTo::GetTeleportToPosition(Asura_Vector_3 &xPosition) const {
+bool Axon_Behaviour_BTA_TeleportTo::GetTeleportToPosition(Asura_Vector_3 &xPosition) const
+{
     Asura_Any_Type xAnyType;
     const Axon_BehaviourParams &xParams = GetParams();
     if (xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTA_TELEPORT_TO))
@@ -104,27 +104,27 @@ bool Axon_Behaviour_BTA_TeleportTo::GetTeleportToPosition(Asura_Vector_3 &xPosit
         {
             return true;
         }
+        else
+        { // RULE-EXCEPTION: R17, an else without code (no line entries L106..122); its $LN labels make the relocation CRC
+
+
+
+
+
+        }
     }
+    else
+    { // RULE-EXCEPTION: R17, an else without code (no line entries L106..122); its $LN labels make the relocation CRC
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+    }
     return false;
 }
 // match: 0x01821D10
-// stop: relocation CRC 0x988E4C75 vs 0xB69C4ECD (0 of 121 lines differ, data CRC exact; RTC $LN7..$LN10 vs $LN9..$LN12, two more pre-RTC label ids; nested-if, else, ||, goto and early-return forms tested, none keeps bytes and PDB statement lines)
-bool Axon_Behaviour_BTA_TeleportTo::GetTeleportToOrientation(Asura_Matrix_3x3 &xOrientation) const {
+bool Axon_Behaviour_BTA_TeleportTo::GetTeleportToOrientation(Asura_Matrix_3x3 &xOrientation) const
+{
     const Axon_BehaviourParams &xParams = GetParams();
     if (xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTA_TELEPORT_TO))
     {
@@ -150,22 +150,22 @@ bool Axon_Behaviour_BTA_TeleportTo::GetTeleportToOrientation(Asura_Matrix_3x3 &x
             xOriQuat.ToMatrix(xOrientation);
             return true;
         }
+        else
+        { // RULE-EXCEPTION: R17, an else without code (no line entries L152..159); its $LN labels make the relocation CRC
 
 
+
+
+        }
+    }
+    else
+    { // RULE-EXCEPTION: R17, an else without code (no line entries L161..168); its $LN labels make the relocation CRC
 
 
 
 
 
     }
-
-
-
-
-
-
-
-
     return false;
 }
 // match: 0x01821EF0
@@ -183,11 +183,11 @@ void Axon_Behaviour_BTA_TeleportTo::RenderDebugInfo(Asura_Vector_2 &xTextPos)
     Asura_Matrix_3x3 xTeleportToOrientation(Asura_Maths::IdentityMatrix3x3);
     if (GetTeleportToPosition(xTeleportToPosition) && GetTeleportToOrientation(xTeleportToOrientation))
     {
-
-
-
-
-        Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002u, "A: %s: Position(%.2f, %.2f, %.2f), Ori Forward(%.2f, %.2f, %.2f)", GetParams().GetName(), xTeleportToPosition.x, xTeleportToPosition.y, xTeleportToPosition.z, xTeleportToOrientation.e13, xTeleportToOrientation.e23, xTeleportToOrientation.e33);
+        Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f,
+                                 GetDebugTextColour(), 0x1002,
+                                 "A: %s: Position(%.2f, %.2f, %.2f), Ori Forward(%.2f, %.2f, %.2f)", GetParams().GetName(),
+                                 xTeleportToPosition.x, xTeleportToPosition.y, xTeleportToPosition.z,
+                                 xTeleportToOrientation.e13, xTeleportToOrientation.e23, xTeleportToOrientation.e33);
         xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
     }
 }
