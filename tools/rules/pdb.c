@@ -146,6 +146,23 @@ bool rl_pdb_type_known(Run *run, const char *key, bool templated) {
 
 void rl_pdb_want_owner(Run *run, const char *erased_key) { smap_set(&run->pdb->want_owner, erased_key, 1); }
 
+/* Member name key: spaces removed, and template arguments erased (for template constructors, destructors like
+ * ~Sniper2_Interpolator<float>, and member templates), except for operator punctuators (operator<, operator<<,
+ * operator->, ...). */
+static char *member_name_key(const char *name) {
+    char *k = rl_name_key(name);
+    if (str_prefix(k, "operator")) {
+        char ch = k[8];
+        if (ch == '<' || ch == '>' || ch == '-' || ch == '=' || ch == '!' || ch == '&' || ch == '|' || ch == '+' ||
+            ch == '*' || ch == '/' || ch == '%' || ch == '^' || ch == '~' || ch == '(' || ch == '[' || ch == ',') {
+            return k;
+        }
+    }
+    char *er = rl_name_erased(k);
+    free(k);
+    return er;
+}
+
 bool rl_pdb_members(Run *run) {
     Pdb *p = run->pdb;
     if (p->members == LOADED) return true;
@@ -166,7 +183,7 @@ bool rl_pdb_members(Run *run) {
             }
             smap_set(&p->mem_owner, er, 1);
             const char *kind = tsv_cell(&t, r, (size_t)ckind);
-            char *nkey = rl_name_key(tsv_cell(&t, r, (size_t)cname));
+            char *nkey = member_name_key(tsv_cell(&t, r, (size_t)cname));
             sb_clear(&k);
             sb_printf(&k, "%s\x01%s", er, nkey);
             u64 *v = smap_put(&p->mem, sb_cstr(&k), NULL);
@@ -188,7 +205,7 @@ PdbMember rl_pdb_member(Run *run, const char *erased_owner, const char *name) {
     PdbMember m = {0};
     if (!rl_pdb_members(run) || !smap_get(&run->pdb->mem_owner, erased_owner)) return m;
     m.known = true;
-    char *nkey = rl_name_key(name);
+    char *nkey = member_name_key(name);
     char *k = xprintf("%s\x01%s", erased_owner, nkey);
     u64 *v = smap_get(&run->pdb->mem, k);
     if (v) {
