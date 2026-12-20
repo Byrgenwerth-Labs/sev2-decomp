@@ -625,8 +625,8 @@ private:
 
 
 
-
-
+// match: 0x00C29E20
+inline Asura_Vector_2::Asura_Vector_2() { }
 
 
 
