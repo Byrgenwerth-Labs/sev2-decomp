@@ -381,6 +381,7 @@ bool RayIntersectsSphere(const Asura_Vector_3 &, const Asura_Vector_3 &, const A
 
 
 namespace Asura_Maths {
+    using ::LargeFloat;
     static inline float Lerp(const float fFrom, const float fTo, const float fWeight)
     {
         if (fFrom == fTo)
