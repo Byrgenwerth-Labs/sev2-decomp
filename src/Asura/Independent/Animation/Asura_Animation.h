@@ -94,7 +94,7 @@ public:
     const Asura_Quat &GetOrientQuat() const;
     unsigned int GetPositionUpdateStamp() const;
     unsigned int GetLastRenderedFrameStamp() const;
-    const Asura_Hierarchy_Skin *GetSkin(unsigned int uSkin) const;
+    const Asura_Hierarchy_Skin *GetSkin(unsigned int uSkin = 0) const;
     unsigned int GetSkinHashID(unsigned int uSkin) const;
     unsigned int GetSkinCount() const;
     unsigned int GetRenderSkinCount() const;
@@ -194,7 +194,8 @@ public:
     void RemoveFromUpdateBoneDataList(Asura_Animation_BoneDataModifier *pxModifier);
     void UpdateLighting(unsigned int uRenderFlags) const;
     virtual void UpdateLighting(const Asura_Vector_3 &xLightingPosition) const; // vtable +0x0C
-    unsigned int GetNumTimerUpdates() const;
+    // match: 0x014E1380
+    unsigned int GetNumTimerUpdates() const { return m_xControllerData.GetTimerUpdateStamp(); }
 protected:
     void Initialise();
     void UpdateBoneWorkspace(const Asura_Hierarchy_Tween &xTweenStore, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation) const;
