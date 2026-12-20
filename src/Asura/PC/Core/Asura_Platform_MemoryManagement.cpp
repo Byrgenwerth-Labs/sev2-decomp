@@ -56,19 +56,16 @@ void Asura_MemoryManagement_System::Platform_Initialise()
     InitializeCriticalSection(&MemoryManager);
 }
 // match: 0x013ED6B0
-// Asura_MemoryManagement_System::Platform_Lock
 void Asura_MemoryManagement_System::Platform_Lock()
 {
     EnterCriticalSection(&MemoryManager);
 }
 // match: 0x013ED710
-// Asura_MemoryManagement_System::Platform_Unlock
 void Asura_MemoryManagement_System::Platform_Unlock()
 {
     LeaveCriticalSection(&MemoryManager);
 }
 // match: 0x013ED770
-// Asura_MemoryManagement_System::Platform_Shutdown
 void Asura_MemoryManagement_System::Platform_Shutdown()
 {
     DeleteCriticalSection(&MemoryManager);
@@ -90,6 +87,9 @@ void Asura_MemoryManagement_System::Platform_Shutdown()
         }
     }
 }
+
+
+
 
 
 
@@ -228,30 +228,25 @@ void Asura_MemoryUtility::Platform_Initialise()
 {
 }
 // match: 0x013EDB30
-// Asura_MemoryUtility::Platform_Shutdown
 void Asura_MemoryUtility::Platform_Shutdown()
 {
 }
 // match: 0x013EDB60
-// Asura_MemoryUtility::Platform_PreAllocate
 void *Asura_MemoryUtility::Platform_PreAllocate(unsigned int uNumBytes)
 {
     return NULL;
 }
 // match: 0x013EDB90
-// Asura_MemoryUtility::Platform_PostAllocate
 void *Asura_MemoryUtility::Platform_PostAllocate(void *pMem)
 {
     return pMem;
 }
 // match: 0x013EDBD0
-// Asura_MemoryUtility::Platform_PreDeallocate
 bool Asura_MemoryUtility::Platform_PreDeallocate(void *pMem)
 {
     return false;
 }
 // match: 0x013EDC00
-// Asura_MemoryUtility::Platform_PostDeallocate
 void Asura_MemoryUtility::Platform_PostDeallocate(void *pMem)
 {
 }
