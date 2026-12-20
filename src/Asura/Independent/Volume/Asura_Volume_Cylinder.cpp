@@ -194,8 +194,8 @@ bool Asura_Volume_Cylinder::ReduceSphereRadius(const Asura_Vector_3 &xCentre, fl
 
 
 
-
 // match: 0x013ABDC0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Volume_Cylinder::RayIntersects(const Asura_Vector_3 &xRayOrigin,
     const Asura_Vector_3 &xRayDirection, float *pfDistance, Asura_Vector_3 *pxHitPosition,
     bool *pbInside, Asura_Vector_3 *pxNormal) const

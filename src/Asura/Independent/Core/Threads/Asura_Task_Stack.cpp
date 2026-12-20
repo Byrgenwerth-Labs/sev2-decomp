@@ -33,8 +33,8 @@ Asura_Task_Stack::Asura_Task_Stack(const char *szStackName, unsigned int uMaxSta
     SubmitTask();
     Asura_Task_System::SetExclusiveMode(true);
 }
+
 // match: 0x00CFA870
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_Task_Stack::~Asura_Task_Stack
 Asura_Task_Stack::~Asura_Task_Stack()
 {

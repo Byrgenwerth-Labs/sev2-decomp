@@ -43,8 +43,8 @@ Asura_DecalBuffer_Trilist::Asura_DecalBuffer_Trilist(const Asura_Decal_Template 
     m_pusIndices = new unsigned short[m_uMaxIndices];
 }
 // match: 0x013C6320
-Asura_DecalBuffer_Trilist::~Asura_DecalBuffer_Trilist()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+Asura_DecalBuffer_Trilist::~Asura_DecalBuffer_Trilist() {
     if (m_pxNextDecalBuffer) {
 
         delete m_pxNextDecalBuffer;
