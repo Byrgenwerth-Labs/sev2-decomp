@@ -276,9 +276,11 @@ public:
     /* 0x010C */ float m_fLastGameTimeScale;
     /* 0x0110 */ float m_fGameTimeScaledDrag;
     /* 0x0114 */ const Asura_Physics_Ragdoll_Desc_CollisionObject *m_pxDesc;
-    /* 0x0118:0 */ unsigned int m_bIgnoreObjects : 1;
     union {
-        /* 0x0118:1 */ unsigned int m_bIgnoreEnvironment : 1;
+        struct {
+            /* 0x0118:0 */ unsigned int m_bIgnoreObjects : 1;
+            /* 0x0118:1 */ unsigned int m_bIgnoreEnvironment : 1;
+        };
         /* 0x0118 */ unsigned int m_uAllBitFlags;
     };
 private:

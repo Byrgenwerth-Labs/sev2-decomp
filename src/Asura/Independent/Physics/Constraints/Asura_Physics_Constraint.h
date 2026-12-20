@@ -100,14 +100,16 @@ protected:
     /* 0x0018 */ float m_fTwistLimitZ;
 public:
 protected:
-    /* 0x001C:0 */ unsigned int m_bIsDestructible : 1;
-    /* 0x001C:1 */ unsigned int m_bUseSwingLimitX : 1;
-    /* 0x001C:2 */ unsigned int m_bUseSwingLimitY : 1;
-    /* 0x001C:3 */ unsigned int m_bUseTwistLimitZ : 1;
-    /* 0x001C:4 */ unsigned int m_bUseCombinedSwing : 1;
-    /* 0x001C:5 */ unsigned int m_bUseDamageHealth : 1;
     union {
-        /* 0x001C:6 */ unsigned int m_bUseDamageImpulse : 1;
+        struct {
+            /* 0x001C:0 */ unsigned int m_bIsDestructible : 1;
+            /* 0x001C:1 */ unsigned int m_bUseSwingLimitX : 1;
+            /* 0x001C:2 */ unsigned int m_bUseSwingLimitY : 1;
+            /* 0x001C:3 */ unsigned int m_bUseTwistLimitZ : 1;
+            /* 0x001C:4 */ unsigned int m_bUseCombinedSwing : 1;
+            /* 0x001C:5 */ unsigned int m_bUseDamageHealth : 1;
+            /* 0x001C:6 */ unsigned int m_bUseDamageImpulse : 1;
+        };
         /* 0x001C */ unsigned int m_uFlags;
     };
     /* 0x0020:0 */ unsigned int m_bDestroyed : 1;
