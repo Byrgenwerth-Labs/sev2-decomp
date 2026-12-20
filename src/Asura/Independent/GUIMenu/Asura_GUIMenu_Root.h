@@ -419,3 +419,9 @@ private:
     static bool s_bVisibileFromCallback;
     static Asura_GUIMenu_Root *s_pxPopulationObject;
 };
+
+// match: 0x00F8AB00
+inline const Asura_Bounding_Rectangle &Asura_GUIMenu_Root::GetUnscaledLocalBounds() const
+{
+    return m_xUnscaledLocalBounds;
+}

@@ -165,7 +165,7 @@ inline Asura_StringBuffer<BUFFER_SIZE>::Asura_StringBuffer()
 
 
 
-
+// match: 0x00CFBB00
 template <unsigned int BUFFER_SIZE>
 inline Asura_StringBuffer<BUFFER_SIZE>::Asura_StringBuffer(const char *const szFormat, ASURA_FORMATSTRING_TYPE eFormatString, ...)
 {
@@ -175,7 +175,7 @@ inline Asura_StringBuffer<BUFFER_SIZE>::Asura_StringBuffer(const char *const szF
     va_end(xArgs);
 }
 
-
+// match: 0x00CFBB70
 template <unsigned int BUFFER_SIZE>
 inline char *Asura_StringBuffer<BUFFER_SIZE>::GetString()
 {

@@ -166,6 +166,24 @@ static bool module_source_is(Ctx *c, const PdbModule *m, const char *abs_lower) 
     return yes;
 }
 
+bool unit_exists_for_module(Ctx *c, const PdbModule *m) {
+    if (!m || m->mod < 0 || !*m->source || !c->src_dir) return false;
+    const u64 *cached = umap_get(&c->mod_has_unit, (u32)m->mod);
+    if (cached) return *cached == 2;
+    char *mapped = pathmap_apply(&c->paths, m->source);
+    bool yes = false;
+    if (mapped) {
+        char *norm = path_normalise(mapped);
+        free(mapped);
+        char *src_prefix = xprintf("%s\\", c->src_dir);
+        yes = str_iprefix(norm, src_prefix) && fs_is_file(norm);
+        free(src_prefix);
+        free(norm);
+    }
+    umap_set(&c->mod_has_unit, (u32)m->mod, yes ? 2 : 1);
+    return yes;
+}
+
 bool unit_resolve(Ctx *c, const char *unit_arg, Unit *out) {
     memset(out, 0, sizeof *out);
     char *abs = fs_abspath(unit_arg);

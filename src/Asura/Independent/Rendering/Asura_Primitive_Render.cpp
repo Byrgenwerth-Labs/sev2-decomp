@@ -665,8 +665,8 @@ bool RenderFlatLine(const bool bWorldSpace, const bool bIgnoreZBuffer)
     return true;
 }
 // match: 0x0115EA50
-bool RenderArrow(const bool bWorldSpace, const bool bIgnoreZBuffer)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool RenderArrow(const bool bWorldSpace, const bool bIgnoreZBuffer) {
     Asura_Vector_3 xStart;
     if (!ReadVector(xStart, false)) {
 

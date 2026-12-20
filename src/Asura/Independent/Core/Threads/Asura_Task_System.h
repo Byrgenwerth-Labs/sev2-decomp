@@ -140,6 +140,7 @@ protected:
         m_uNumberOfThreadsToUse = uThreads;
     }
 private:
+    friend class Asura_Task_System;
     virtual void DoTaskCallback() = 0;
     virtual void OnSubmissionCallback() = 0;
     volatile bool m_bTerminate;

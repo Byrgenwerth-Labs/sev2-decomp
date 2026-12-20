@@ -62,3 +62,35 @@ private:
     /* 0x0008 */ Asura_String m_xName;
     Asura_ResourceSet_Base &operator=(const Asura_ResourceSet_Base &);
 };
+
+// match: 0x00CFC7F0
+inline int Asura_Resource_System::FindResourceBankIndex(const unsigned int uBankHash)
+{
+    for (int i = 0; i < 32; i++)
+    {
+        if (s_axResourceBanks[i].m_xHash == uBankHash)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// match: 0x00CFCD20
+inline int Asura_Resource_System::FindResourceSetIndex(Asura_ResourceSet_Base *pxSet)
+{
+    for (int i = 0; i < (int)s_uNumResourceSets; i++)
+    {
+        if (s_axResourceSets[i] == pxSet)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// match: 0x00CFBF70
+inline Asura_ResourceSet_Base *Asura_Resource_System::GetResourceSetByIndex(unsigned int uIndex)
+{
+    return s_axResourceSets[uIndex];
+}

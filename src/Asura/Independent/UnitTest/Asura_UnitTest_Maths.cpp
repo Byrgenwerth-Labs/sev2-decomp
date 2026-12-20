@@ -63,8 +63,8 @@ void SegmentGetMinDistSqdBetweenLineSegmentAndRayTest::PerformTest()
     Asura_Vector_3 xLineSegmentVector(0.0f, 0.0f, 1.0f);
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, Asura_Maths::GetMinDistSqdBetweenLineSegmentAndRay(xRayOrigin, xRayDirection, xLineSegmentOrigin, xLineSegmentVector), 0.000001f);
 }
+
 // match: 0x012EFCD0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void SegmentRayIntersectsTest::PerformTest() {
     Asura_Vector_3 xAlpha(0.0f, 0.0f, 0.0f);
     Asura_Vector_3 xBeta(0.0f, 0.0f, 1.0f);
@@ -770,8 +770,8 @@ void AngleToRangeRadiansToZeroMinimumRangeTest::PerformTest()
 }
 
 
-
 // match: 0x01307AB0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Vector_2RandomVec2Test::PerformTest()
 {
 
@@ -2149,8 +2149,8 @@ void Asura_QuatFastPakTest::PerformTest()
     ASURA_UNITTEST_CHECK(xRot1.ApproximatelyEquals(xRot2,0.01f));
 }
 
-
 // match: 0x01320E20
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_ComplexConstructorsTest::PerformTest()
 {
     Asura_Complex xC1;
@@ -2986,8 +2986,8 @@ void SphericalHarmonics_2ColouriseTest::PerformTest()
     ASURA_UNITTEST_CHECK_FLOAT(0.12f, xSH[8], 0.000001f);
 }
 
-
 // match: 0x0132E600
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void OBBConstructorsTest::PerformTest()
 {
     Asura_AVector3 xHalfExtents(2.0f, 1.0f, 1.0f);

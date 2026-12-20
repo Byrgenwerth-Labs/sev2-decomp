@@ -2591,8 +2591,8 @@ inline void Asura_AMatrix4x4::SetElement(const unsigned int uRow, const unsigned
 
 
 
+
 // match: 0x00C123B0
-// stop: SHARED REFERENT module-local const Pi copy (tool gap)
 inline void Asura_AMatrix4x4::SetPerspectiveForLH(const float fFovYRadians, const float fAspectRatio, const float fZNear, const float fZFar)
 {
     ASURA_ASSERT(fAspectRatio != 0.0f, "Aspect ratio is 0.");

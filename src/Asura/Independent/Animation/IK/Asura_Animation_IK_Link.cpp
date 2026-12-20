@@ -79,8 +79,8 @@ void Asura_Animation_IK_Link::SetQuat(const Asura_Quat &xNewQuat, bool bUpdateCh
         m_xQuat = xNewQuat;
     }
 }
+
 // match: 0x00BD8FB0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Animation_IK_Link::IncQuat(const Asura_Quat &xIncQuat, bool bUpdateChain)
 {
     m_xQuat = xIncQuat * m_xQuat;

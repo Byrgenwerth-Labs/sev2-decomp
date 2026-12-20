@@ -486,6 +486,12 @@ inline void Asura_Vector_2::operator+=(const Asura_Vector_2 &v) {
 
 
 
+// match: 0x00F8AFE0
+inline void Asura_Vector_2::operator-=(const Asura_Vector_2 &xOther)
+{
+    x -= xOther.x;
+    y -= xOther.y;
+}
 
 // match: 0x01308900
 inline void Asura_Vector_2::operator/=(float f)
@@ -493,6 +499,16 @@ inline void Asura_Vector_2::operator/=(float f)
     float fInv = 1.0f / f;
     x *= fInv;
     y *= fInv;
+}
+
+
+
+
+
+// match: 0x00F8B050
+inline float Asura_Vector_2::operator*(const Asura_Vector_2 &xOther) const
+{
+    return (x * xOther.x) + (y * xOther.y);
 }
 
 
@@ -557,27 +573,11 @@ inline void Asura_Vector_2::operator/=(float f)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00F8B0B0
+inline float Asura_Vector_2::MagnitudeSquared() const
+{
+    return (x * x) + (y * y);
+}
 
 
 

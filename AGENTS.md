@@ -115,9 +115,10 @@ Every tool is a C program (tooling is written in C, not Python) built with `cmak
 |---|---|
 | `contract`: the target and the toolchain against the contract | `contract.exe verify` (`write`: record `config/target.json`) |
 | `extract`: the PDB's tables into `build/pdb/` | `pdbx.exe extract` (`--force`: rebuild them) |
-| `func`: function card (module, signature, frame, locals, line table) | `pdbx.exe func <0xVA\|name>` |
-| `module`: module card (source, command line, functions in address and line order, globals, the files the object read) | `pdbx.exe module <object\|index\|path>` |
+| `func`: function card(s) (module, signature, frame, locals, line table) | `pdbx.exe func <0xVA\|name> [...]` |
+| `module`: module card (source, command line, functions, globals, files read; `--cards` appends every function card in line order) | `pdbx.exe module <object\|index\|path> [--cards]` |
 | `class`: a class or enum as a C++ declaration with offsets | `pdbx.exe type <name\|0xTI>` |
+| `data`: value of a global or constant from the target image (typed from the PDB, or raw with `--as`) | `pdbx.exe data <0xVA\|name> [--count N] [--as float\|double\|int\|uint\|str\|wstr\|bytes]` |
 | `skeleton`: a starting unit (functions in line order, `// match:` lines, signatures, parameter and local names; `--lift` fills bodies with lifted drafts) | `pdbx.exe skeleton <object> [--lift]` |
 | `lift`: C++ body drafts lifted from VC9 `-Od` machine code (`--all-trivial`, `--stats`) | `pdbx.exe lift [<0xVA\|name\|object\|path>] [--all-trivial] [--stats]` |
 | `header`: a starting header (its classes with the PDB's layout, its inline functions on their lines with `// match:` lines), or a compile-ready declaration header bank (`--bank`) | `pdbx.exe header <path>` (`--list`: the headers by inline functions; `--bank [--top N \| --all \| <path>...] [--out <folder>] [--dry-run] [--verify]`: declaration bank) |
@@ -130,7 +131,7 @@ Every tool is a C program (tooling is written in C, not Python) built with `cmak
 | `temp-offset`: measure the VC9 `-ZI` `$T` counter offset (mod 1024) for temporary-layout `DIFF`s | `match.exe src/<path>.cpp --temp-offset` (measurement only, in scratch) |
 | `build`: every unit | `match.exe --all` (in parallel, `--jobs N`; unchanged objects are reused, `--rebuild` compiles all) |
 | the unit's command line as compiled here | `match.exe src/<path>.cpp --cmd` |
-| `disasm`: the target's code, referents named | `match.exe --disasm 0x<va> [--size N]` |
+| `disasm`: the target's code, referents and float constants named | `match.exe --disasm <0xVA\|name> [...] [--size N]` |
 | `gate`: every unit, its counted functions, globals and `.rtc` sections spliced into a copy of the image, hashed against the contract | `match.exe --gate` |
 | `report`: the progress report (objdiff's `report.json`) from the gate | `match.exe --gate --report build/report/report.json`; sent to bytematch.dev by `progress.exe upload` ([docs/progress.md](docs/progress.md)) |
 

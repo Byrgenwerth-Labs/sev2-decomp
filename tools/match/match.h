@@ -23,6 +23,10 @@ typedef struct {
     u32 func_va;
     u32 va;
     char *name;
+    u32 depth;
+    u32 block_start;
+    u32 block_len;
+    u32 ordinal; /* 1-based index among statics of the same name in func_va */
 } LocalStatic;
 
 typedef struct {
@@ -50,6 +54,7 @@ typedef struct {
     StrMap ldata_modules; /* name of an internal-linkage global -> the number of modules that have one */
     U32Map ilt_first;     /* procedure va -> the first incremental-link thunk that jumps to it */
     U32Map ilt_count;     /* procedure va -> how many thunks jump to it */
+    U32Map mod_has_unit;  /* module index -> 2 if its source exists under src\, 1 if not (cached) */
     bool local_statics_loaded; /* lazy-loaded ldata records from locals.tsv, in PDB declaration order */
     LocalStatic *local_statics;
     size_t nlocal_statics;
@@ -133,6 +138,8 @@ typedef struct {
 
 /* The module whose `source`, rewritten through config/paths.tsv, is the unit (case-insensitive). */
 bool unit_resolve(Ctx *c, const char *unit_arg, Unit *out);
+/* True when the PDB module's source exists as a unit file under src\ (cached per module on c). */
+bool unit_exists_for_module(Ctx *c, const PdbModule *m);
 /* Every .c/.cpp under src\ that maps to a module, sorted. Files that map to none are listed in `unmapped`. */
 bool unit_list_all(Ctx *c, StrList *units, StrList *unmapped);
 /* On one thread, in unit order, before the compiles: makes the precompiled header of the unit's line current (built
@@ -355,6 +362,9 @@ u32 func_code_length_target(Ctx *c, const FuncResult *f);
 u32 target_code_end(Ctx *c, u32 va, u32 len);
 u32 func_code_length_ours(const Coff *obj, const FuncResult *f);
 
+/* Parses a VC9 function-local static name "?<local>@?<scope>?<enclosing>@..." into its local name and numeric
+ * lexical scope (MSVC encoding: '0'..'9' -> 1..10; 'A'..'P'+ ending in '@' -> base-16). */
+bool parse_local_static(const char *name, char **local_out, u32 *scope_out);
 /* The CRC variant of contribs.tsv (compare.c): data CRC of the object section's raw bytes. */
 u32 contrib_data_crc(const u8 *data, size_t n);
 /* reloc CRC as cl computes it: a code COMDAT's symbol name (no name for other sections), then the relocations in
@@ -443,6 +453,8 @@ int gate_finish(Gate *g, const char *report_path);
 char *name_target(Ctx *c, u32 va);
 /* --disasm: the target's code at [va, va + size) (size 0: the procedure's contribution). */
 bool view_disasm(Ctx *c, u32 va, u32 size);
+/* --disasm target resolver: accepts 0xVA, decorated name, exact name, ::last component, or substring. */
+bool view_disasm_target(Ctx *c, const char *arg, u32 size);
 /* --diff: ours against the target's, side by side. */
 bool view_diff(Ctx *c, const Coff *obj, const FuncResult *f);
 /* --diff-all: the --diff view of every function of r that is not MATCH; *shown gets the count printed. */

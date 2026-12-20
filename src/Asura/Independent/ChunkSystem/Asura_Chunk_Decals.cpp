@@ -110,8 +110,8 @@
 
 
 
+
 // match: 0x00C20160
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Chunk_Decals::Process(int iFileHandle) const
 {
     Asura_Chunk_File_Stream xStream(iFileHandle);
