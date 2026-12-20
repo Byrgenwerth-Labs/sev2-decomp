@@ -37,6 +37,7 @@ public:
     static float GetMaxFrameRate() { return s_fMaxFrameRate; }
     static float GetEffectiveMinFrameTime();
     static __int64 GetCurTicks() { return Platform_GetCurTicks(); }
+    // match: 0x00D65980
     static __int64 GetElapsedTicks(__int64 xStartTicks) { return Platform_GetElapsedTicks(xStartTicks); }
     static float TicksToSeconds(__int64 uTicks) { return Platform_TicksToSeconds(uTicks); }
     static __int64 SecondsToTicks(float fSeconds) { return Platform_SecondsToTicks(fSeconds); }
