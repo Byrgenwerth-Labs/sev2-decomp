@@ -71,6 +71,7 @@ template <typename T>
 class Asura_TemplateHashTree_Iterator : public Asura_TemplateTree_Iterator<unsigned int, T, Asura_TemplateTree_DefaultCompareFunction> {
 public:
     typedef Asura_TemplateTree_Iterator<unsigned int, T, Asura_TemplateTree_DefaultCompareFunction> PARENT;
-    Asura_TemplateHashTree_Iterator(Asura_TemplateHashTree<T> &);
+    // match: 0x00CEDB30
+    Asura_TemplateHashTree_Iterator(Asura_TemplateHashTree<T> &xHashTree) : PARENT(xHashTree) { }
     unsigned int GetCurrentHash() const;
 };

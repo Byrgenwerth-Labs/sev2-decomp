@@ -51,10 +51,10 @@ public:
     static bool StartsWith(const char *szString, const char *szPrefix, bool bIgnoreCase);
     static bool EndsWith(const char *szString, const char *szSuffix, bool bIgnoreCase);
     static bool CompareAgainstWildcardString(const char *szString, const char *szWildcard, bool bIgnoreCase);
-    static bool Contains(const wchar_t *wszString, const wchar_t *wszFindString, int *piPositionInString);
-    static bool Contains(const char *szString, const char *szFindString, int *piPositionInString);
-    static bool Contains_CaseInsensitive(const wchar_t *wszString, const wchar_t *wszFindString, int *piPositionInString);
-    static bool Contains_CaseInsensitive(const char *szString, const char *szFindString, int *piPositionInString);
+    static bool Contains(const wchar_t *wszString, const wchar_t *wszFindString, int *piPositionInString = NULL);
+    static bool Contains(const char *szString, const char *szFindString, int *piPositionInString = NULL);
+    static bool Contains_CaseInsensitive(const wchar_t *wszString, const wchar_t *wszFindString, int *piPositionInString = NULL);
+    static bool Contains_CaseInsensitive(const char *szString, const char *szFindString, int *piPositionInString = NULL);
     static void MakeLowercase(char *szString);
     static void MakeUppercase(char *szString);
     static bool FindStringPartByIndex(const char *szString, const char *szSeparator, unsigned int uSeparatorLen, unsigned int uStringPartIndex, unsigned int &uStringPartStart, unsigned int &uStringPartLen);
