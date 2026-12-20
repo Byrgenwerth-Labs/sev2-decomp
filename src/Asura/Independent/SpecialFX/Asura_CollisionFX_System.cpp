@@ -998,7 +998,7 @@ void Asura_CollisionFX_System::HandleClientUpdateMessage(const Asura_Message *px
         return;
     }
 
-    if (!pxMessage) { return; }
+    if (!pxMessage) return;
 
     if (pxMessage->GetMsgID() != 204) {
 
@@ -1104,9 +1104,9 @@ void Asura_CollisionFX_System::HandleClientUpdateMessageData(const Asura_Message
                 }
             }
         }
-        return;
     }
-    if (pxEntry) {
+    else if (pxEntry) {
+
 
 
         if (!bOldMessage) {
@@ -1242,7 +1242,7 @@ void Asura_CollisionFX_System::HandleClientCreateDecalMessage(const Asura_Messag
         return;
     }
 
-    if (!pxMessage) { return; }
+    if (!pxMessage) return;
 
     if (pxMessage->GetMsgID() != 205) {
 
@@ -1412,7 +1412,7 @@ void Asura_Message_CFX_ClientUpdate_Entry::Pack(Asura_BitPacker &xPacker) const
 
 
             xPacker.PackBool(true);
-            xPacker.Pack(m_uPFXFlags, 16);
+            xPacker.Pack(static_cast<unsigned short>(m_uPFXFlags), 16);
         }
     }
 
