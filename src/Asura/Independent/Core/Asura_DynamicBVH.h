@@ -297,8 +297,8 @@ void Asura_DynamicBVH<T>::CreateOrRefit(B &xBBRetrievalWrapper, I &xIt)
         m_uLastRefitStamp = uCurrentFrame;
     }
 }
+
 // match: 0x011DCB00
-// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 template<typename T>
 template<class B, class I>
 void Asura_DynamicBVH<T>::Create(B &xBBRetrievalWrapper, I &xIt)

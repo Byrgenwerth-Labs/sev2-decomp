@@ -106,8 +106,8 @@ void Asura_Zone::InitialiseFromChunkBuffer(const char *&pcChunkBuffer)
     Asura_Zone::ReadFromChunkStream(xStream);
 }
 
+
 // match: 0x013BD350
-// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 void Asura_Zone::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     int iVersion;
