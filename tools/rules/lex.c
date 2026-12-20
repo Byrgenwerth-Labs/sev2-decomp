@@ -429,7 +429,7 @@ static void annot_definition(Run *run, SrcFile *f, Annot *a) {
             if (rl_ceq(f, j, "(") && lparen == NONE && !call_op) lparen = j;
             if (f->match[j] == NONE) break;
             j = f->match[j];
-        } else if (rl_ceq(f, j, "=")) {
+        } else if (rl_ceq(f, j, "=") && !(j > 0 && rl_ceq(f, j - 1, "operator"))) { /* not operator=(...) */
             assign = true;
         } else if (rl_ceq(f, j, ";") || rl_ceq(f, j, "{") || rl_ceq(f, j, "}")) {
             break;
