@@ -221,3 +221,24 @@ private:
     static DVS_Item *s_pxRootDVSItem;
     static Asura_TemplateHashTree<DVS_Item *> s_xItemTree;
 };
+
+template <typename T>
+class Asura_CommandConsole_HelperObject {
+public:
+    Asura_CommandConsole_HelperObject(const T &, T &, Asura_CommandConsole_HelperObject<T> *&, unsigned int &, T);
+    virtual ~Asura_CommandConsole_HelperObject(); // RULE-EXCEPTION: R13, template class destructor is virtual in PDB (0x2341A)
+private:
+    Asura_CommandConsole_HelperObject<T> *m_pxParent;
+    T m_xLocalValue;
+    const T &m_xDefaultValue;
+    T &m_xGlobalValue;
+    Asura_CommandConsole_HelperObject<T> *&m_pxCurHelper;
+    unsigned int &m_uNumHelpers;
+};
+
+class Asura_CommandConsole_RemoveType : public Asura_CommandConsole_HelperObject<Asura_CommandConsole::REMOVE> {
+    typedef Asura_CommandConsole_HelperObject<Asura_CommandConsole::REMOVE> PARENT;
+public:
+    Asura_CommandConsole_RemoveType(Asura_CommandConsole::REMOVE);
+    virtual ~Asura_CommandConsole_RemoveType();
+};
