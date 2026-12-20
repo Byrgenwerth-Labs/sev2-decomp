@@ -22,7 +22,7 @@ public:
     bool RemoveFromListIfPresent(const T *);
     bool RemoveFromList(const T *);
     T *FindObject(const unsigned int, const bool) const;
-    T *FindEntity(const unsigned int, const bool) const;
+    T *FindEntity(const unsigned int uGuid, const bool bIncludeDestroyed = true) const;
     int GetHashIndex(const unsigned int) const;
     bool IsEmpty() const;
     int GetNumEntries() const;
@@ -215,6 +215,13 @@ template<typename T>
 int Asura_Hashed_List<T>::GetHashIndex(const unsigned int uGuid) const
 {
     return uGuid & (m_uHashSize - 1);
+}
+
+// match: 0x00DD9E90
+template <typename T>
+T *Asura_Hashed_List<T>::FindEntity(const unsigned int uGuid, const bool bIncludeDestroyed) const
+{
+    return FindObject(uGuid, bIncludeDestroyed);
 }
 
 
