@@ -25,6 +25,7 @@
 #include "Debugging/Asura_Assert.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_Actor_Messages.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
+#include "Entity/PhysicalObject/Moves/Asura_Moves.h"
 #include "Entity/PhysicalObject/Moves/Asura_Movement_System.h"
 #include "Entity/PhysicalObject/Moves/Sniper2_Actor_Movement_System.h"
 #include "Entity/PlayerInfo/Sniper2_ClientEntity_PlayerInfo.h"
@@ -178,7 +179,6 @@ float Sniper2_Actor_InputHandler::s_fTimeInLockedAirlock = 0.0f;
 
 // data: 0x01A396DC
 static float dbg_fAimDirectionLimitAngleLeewayMultiplier = 1.05f;
-
 
 
 
@@ -802,268 +802,268 @@ void Sniper2_Actor_InputHandler::UpdateInteractions(Sniper2_ClientEntity_Actor &
 
 
 
+
 // match: 0x0170DF70
-// stop: incomplete: not yet reconstructed
 // Sniper2_Actor_InputHandler::UpdateLookInput
-void Sniper2_Actor_InputHandler::UpdateLookInput(Sniper2_ClientEntity_Actor &)
+void Sniper2_Actor_InputHandler::UpdateLookInput(Sniper2_ClientEntity_Actor &xClient)
 {
+    if (GetControlMapValue(CAMERA_OFFSET_SWAP) != 0.0f) {
+        Sniper2_Actor_Camera *pxCamera = xClient.GetActorCamera();
+        if (pxCamera != NULL && IsAimingDownSights()) {
+            pxCamera->SwapXOffset();
+        }
+    }
+
+    Sniper2_ClientEntity_Actor::AimDirectionUsage eAimUsage = xClient.GetAimDirectionUsage();
+    Asura_Euler_3 xInputOrientation(0.0f, 0.0f, 0.0f);
+    Sniper2_Actor_Camera *pxCamera = xClient.GetActorCamera();
+    if (pxCamera != NULL) {
+        switch (pxCamera->GetCurrentMode()) {
+            case Sniper2_Actor_Camera::THIRD_PERSON_CAM:
+            case Sniper2_Actor_Camera::THROW_CAM:
+                {
+                    if (xClient.IsMounted()) {
+                        xInputOrientation.x = GetControlMapValue(LOOK_UP_DOWN_TURRET);
+                        xInputOrientation.y = GetControlMapValue(LOOK_LEFT_RIGHT_TURRET);
+                    } else {
+                        xInputOrientation.x = GetControlMapValue(LOOK_UP_DOWN);
+                        xInputOrientation.y = GetControlMapValue(LOOK_LEFT_RIGHT);
+                    }
+                    break;
+                }
+
+            case Sniper2_Actor_Camera::FIRST_PERSON_CAM:
+                {
+                    float fTurnSpeedX = 0.0f;
+                    float fTurnSpeedY = 0.0f;
+                    float fScaleX = 0.0f;
+                    float fScaleY = 0.0f;
+                    if (m_pxCurrentControlMap != NULL) {
+                        if (eAimUsage == Sniper2_ClientEntity_Actor::AIM_DIRECTION_NOT_USED || eAimUsage == Sniper2_ClientEntity_Actor::AIM_DIRECTION_LIMIT) {
+                            Sniper2_Actor_HeartRateHandler *pxHeartRateHandler = xClient.GetHeartRateHandler();
+                            if (pxHeartRateHandler != NULL && pxHeartRateHandler->GetIsEmptyLung()) {
+                                xInputOrientation.x = GetControlMapValue(LOOK_UP_DOWN_EMPTYLUNG);
+                                xInputOrientation.y = GetControlMapValue(LOOK_LEFT_RIGHT_EMPTYLUNG);
+                                fScaleX = m_pxCurrentControlMap->GetScale(LOOK_UP_DOWN_EMPTYLUNG);
+                                fScaleY = m_pxCurrentControlMap->GetScale(LOOK_LEFT_RIGHT_EMPTYLUNG);
+                            } else {
+                                xInputOrientation.x = GetControlMapValue(LOOK_UP_DOWN_SCOPED);
+                                xInputOrientation.y = GetControlMapValue(LOOK_LEFT_RIGHT_SCOPED);
+                                fScaleX = m_pxCurrentControlMap->GetScale(LOOK_UP_DOWN_SCOPED);
+                                fScaleY = m_pxCurrentControlMap->GetScale(LOOK_LEFT_RIGHT_SCOPED);
+                            }
+                            fTurnSpeedX = xInputOrientation.y / fScaleY;
+                            fTurnSpeedY = xInputOrientation.x / fScaleX;
+                            xInputOrientation *= GetZoomLookSpeedModifier(xClient);
+                        }
+                    }
+                    break;
+                }
+
+            case Sniper2_Actor_Camera::ADS_CAM:
+                {
+                    xInputOrientation.x = GetControlMapValue(LOOK_UP_DOWN_ADS);
+                    xInputOrientation.y = GetControlMapValue(LOOK_LEFT_RIGHT_ADS);
+                    break;
+                }
+
+            default:
+                {
+                    break;
+                }
+        }
+    }
+
+    Sniper2_ControlsSettings xControlSettings = Sniper2_Settings::GetPlayerProfile().GetControlsSettings();
+    xInputOrientation.x *= (xControlSettings.IsLookInverted() ? -1.0f : 1.0f);
+    xInputOrientation.x *= xControlSettings.GetSensitivityY();
+    xInputOrientation.y *= xControlSettings.GetSensitivityX();
+    xInputOrientation *= s_fBaseTurnSpeed;
+
+    if (xInputOrientation.MagnitudeSquared() > s_fScopeTurnInputThreshold * s_fScopeTurnInputThreshold) {
+        m_fTurnSize += Asura_Maths::Sqrt(xInputOrientation.MagnitudeSquared());
+    } else {
+        m_fTurnSize = 0.0f;
+    }
+
+    xInputOrientation *= Asura_Timers::GetGameTimeSlice();
+
+    Asura_Vector_3 xLookDir;
+    xClient.GetLookDirection(xLookDir);
+
+    if (!IsScoped() && !LookingThroughBins() && (xInputOrientation.x != 0.0f || xInputOrientation.y != 0.0f)) {
+        Asura_Vector_3 xOrigin;
+        xOrigin = *Asura_Camera::GetPosition();
+
+        unsigned int uHitGuid;
+        float fHitDistance;
+        float fHitRadiusParametric;
+        if (Sniper2_ClientEntity_Actor::TestRayAgainstTargetingSpheres(xOrigin, xLookDir, s_fLookAssistFarRange, xClient.GetGuid(), &uHitGuid, &fHitDistance, &fHitRadiusParametric)) {
+            const Sniper2_ClientEntity_Actor *pxTarget = Sniper2_ClientEntity_Actor::FindEntity(uHitGuid);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            ASURA_ASSERT(NULL != pxTarget, "Unable to find target entity");
+            if (pxTarget != NULL) {
+                Asura_Vector_3 xChestPos;
+                pxTarget->GetChestPosition(xChestPos, true);
+                Asura_Vector_3 xDir = xChestPos - xOrigin;
+                xDir.Normalise();
+                Asura_LOS_InputData xIn(xOrigin, xDir, xClient.GetGuid(), fHitDistance);
+                const Asura_LOS_OutputData *xOut = Asura_LOS::TestAgainstEnvironment(&xIn);
+                if (!xOut->m_bHitEnvironment) {
+                    float fWeight = Asura_Maths::ClampToRange<float>((s_fLookAssistFarRange - fHitDistance) / (s_fLookAssistFarRange - s_fLookAssistNearRange), 0.0f, 1.0f);
+                    fWeight = (1.0f - fHitRadiusParametric) * fWeight;
+                    xInputOrientation *= Asura_Maths::Lerp(s_fLookAssistOuterMultiplier, s_fLookAssistInnerMultiplier, fWeight);
+                }
+            }
+        }
+    }
+
+    if (xClient.GetMovementSpeed() == SNIPER2_MOVESPEED_FAST) {
+        xInputOrientation.y *= m_fSprintCameraTurnSpeedReduction;
+    }
+
+    Sniper2_Actor_HeartRateHandler *pxHeartRateHandler = xClient.GetHeartRateHandler();
+    if (pxHeartRateHandler != NULL && !pxHeartRateHandler->GetIsEmptyLung() && IsScoped() && dvs_bUseScopeMomentum) {
+        m_xScopeMomentum -= m_xScopeMomentum * dvs_fScopeMomentumDecay * Asura_Timers::GetGameTimeSlice();
+        m_xScopeMomentum.x += xInputOrientation.y * dvs_fScopeMomentumTurn * Asura_Timers::GetGameTimeSlice();
+        m_xScopeMomentum.y += xInputOrientation.x * dvs_fScopeMomentumTurn * Asura_Timers::GetGameTimeSlice();
+        if (Asura_Maths::Abs(xInputOrientation.x) < Asura_Maths::Abs(m_xScopeMomentum.y)) {
+            xInputOrientation.x = m_xScopeMomentum.y;
+        }
+        if (Asura_Maths::Abs(xInputOrientation.y) < Asura_Maths::Abs(m_xScopeMomentum.x)) {
+            xInputOrientation.y = m_xScopeMomentum.x;
+        }
+    } else {
+        m_xScopeMomentum.Zero();
+    }
+
+    const Asura_Movement_System *pxMovementSystem = xClient.GetMovementSystem();
+    const Asura_Move *pxCurrentMove = (pxMovementSystem != NULL) ? pxMovementSystem->GetCurrentMove() : NULL;
+    if (xClient.GetPhysicsObjectHandler() && xClient.GetPhysicsObjectHandler()->GetPhysicsObject() && (pxCurrentMove == NULL || pxCurrentMove->GetOrientationUsage() != Asura_Move::ORIENTATION_SET_DIRECTLY)) {
+        const float fCurrentPhysicsHeading = xClient.GetPhysicsObjectHandler()->GetPhysicsObject()->GetOrientation().Heading();
+        Asura_Matrix_3x3 xOldOri;
+        xClient.GetPhysicsObjectHandler()->GetOrientationPassedIntoPhysics().ToMatrix(xOldOri);
+        const float fLastPhysicsHeading = xOldOri.Heading();
+        Asura_Euler_3 xEulerRot(0.0f, Asura_Maths::RadiansToZeroMinimumRange(fCurrentPhysicsHeading - fLastPhysicsHeading), 0.0f);
+        Asura_Quat xRot(xEulerRot);
+        xLookDir = xRot.RotateVector(xLookDir);
+    }
+
+    Asura_Euler_3 xFlattenedEuler(0.0f, xClient.GetCurrentOrientation().Heading(), 0.0f);
+    Asura_Matrix_3x3 xOri;
+    xFlattenedEuler.ToMatrix(xOri);
+    xLookDir = xOri.ApplyTranspose(xLookDir);
+
+    Asura_Euler_3 xOSAim;
+    xOSAim.x = Asura_Maths::ArcSine(-xLookDir.GetY());
+    xOSAim.y = Asura_Maths::ArcTangent(xLookDir.GetX(), xLookDir.GetZ());
+
+    Asura_Euler_3 xCachedOSAim(xOSAim);
+    UpdateScopeDrift(xOSAim, xClient);
+
+    float fTheta = Asura_Maths::ClampToRange<float>(xOSAim.x + xInputOrientation.x, -(Asura_Maths::Deg90 - dbg_fGimbalEpsilonDown), Asura_Maths::Deg90 - dbg_fGimbalEpsilonUp);
+    float fPhi = Asura_Maths::RadiansToZeroCentredRange(xOSAim.y + xInputOrientation.y);
+
+    if (pxCamera->GetCurrentMode() == Sniper2_Actor_Camera::FIRST_PERSON_CAM) {
+        float fChangeX = (fPhi - xCachedOSAim.y) / Asura_Timers::GetGameTimeSlice();
+        float fChangeY = (fTheta - xCachedOSAim.x) / Asura_Timers::GetGameTimeSlice();
+        s_fAnimatorTurnSpeedScaleX = Asura_Maths::RadToDeg(fChangeX) / dvs_fFastTurnSpeed;
+        s_fAnimatorTurnSpeedScaleY = Asura_Maths::RadToDeg(fChangeY) / dvs_fFastTurnSpeed;
+        const float fReferenceAspectRation = 16.0f / 9.0f;
+        const float fCurrentAspectRatio = Asura_Camera::GetPhysicalScreenAspectRatio();
+        s_fAnimatorTurnSpeedScaleX = (fCurrentAspectRatio / fReferenceAspectRation) * s_fAnimatorTurnSpeedScaleX;
+
+        if (s_fAnimatorTurnSpeedScaleX > 1.0f) {
+            s_fAnimatorTurnSpeedScaleX = 1.0f;
+        } else if (s_fAnimatorTurnSpeedScaleX < -1.0f) {
+            s_fAnimatorTurnSpeedScaleX = -1.0f;
+        }
+        if (s_fAnimatorTurnSpeedScaleY > 1.0f) {
+            s_fAnimatorTurnSpeedScaleY = 1.0f;
+        } else if (s_fAnimatorTurnSpeedScaleY < -1.0f) {
+            s_fAnimatorTurnSpeedScaleY = -1.0f;
+        }
+
+        s_fAnimatorTurnSpeedScaleX += 1.0f;
+        s_fAnimatorTurnSpeedScaleX *= 0.5f;
+        s_fAnimatorTurnSpeedScaleY += 1.0f;
+        s_fAnimatorTurnSpeedScaleY *= 0.5f;
+    }
+
+    float fSinTheta;
+    float fCosTheta;
+    Asura_Maths::SinCos(fTheta, fSinTheta, fCosTheta);
+    float fSinPhi;
+    float fCosPhi;
+    Asura_Maths::SinCos(fPhi, fSinPhi, fCosPhi);
+
+    Asura_Vector_3 xNewAim(fCosTheta * fSinPhi, -fSinTheta, fCosTheta * fCosPhi);
+    xNewAim = xNewAim * xOri;
+
+    if (Asura_Maths::Abs(1.0f - xNewAim.MagnitudeSquared()) > 0.00001f) {
+        xNewAim.Normalise();
+    }
+
+    if ((m_bLockZoom || m_bLockCamera) && m_uLockZoomTarget != ASURA_GUID_UNREGISTERED) {
+        const Sniper2_ClientEntity_PhysicalObject *pxTarget = Sniper2_ClientEntity_PhysicalObject::FindEntity(m_uLockZoomTarget, true);
+        if (pxTarget != NULL) {
+            Asura_Vector_3 xToTarget = pxTarget->GetCurrentPosition() - xClient.GetCurrentPosition();
+            xToTarget.Normalise();
+            if (m_fLockZoomCone < 0.01f) {
+                xNewAim = xToTarget;
+            } else {
+                Asura_Matrix_3x3 xToTargetOri;
+                Asura_Maths::OrientationFromDirection(xToTargetOri, xToTarget);
+                Asura_Vector_3 xTargetAim = xToTargetOri.ApplyTranspose(xNewAim);
+                float fDPLimit = Asura_Maths::Cosine(m_fLockZoomCone);
+                if (xTargetAim.z < fDPLimit) {
+                    xTargetAim.z = Asura_Maths::Sqrt((fDPLimit * fDPLimit) * (xTargetAim.x * xTargetAim.x + xTargetAim.y * xTargetAim.y) / (1.0f - fDPLimit * fDPLimit));
+                    xTargetAim.Normalise();
+                    xNewAim = xTargetAim * xToTargetOri;
+                }
+            }
+        }
+    }
+
+    if (xClient.IsProned() || xClient.IsMounted()) {
+        xClient.GetMoveTestsHandler()->CheckLookInputLimitation(xNewAim);
+    }
+
+    xClient.SetLookDirection(xNewAim, -1.0f);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
