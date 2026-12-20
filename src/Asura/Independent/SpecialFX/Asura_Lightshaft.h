@@ -22,6 +22,7 @@ private:
 
 // pdbx: 0x127AA, 220 bytes
 class Asura_LightShaft {
+    friend class Asura_LightShaft_System;
 public:
     Asura_LightShaft();
     void ResetToDefaults();
@@ -81,3 +82,59 @@ private:
     /* 0x00C8 */ Asura_RGBA m_xInheritedColour;
     /* 0x00D8 */ Asura_LightShaftFunctor *m_pxPreRenderFunctor;
 };
+
+
+// match: 0x011E08C0
+// Asura_LightShaft::Asura_LightShaft
+inline Asura_LightShaft::Asura_LightShaft()
+{
+    ResetToDefaults();
+}
+
+// match: 0x011DF040
+// Asura_LightShaft::ResetToDefaults
+inline void Asura_LightShaft::ResetToDefaults()
+{
+    m_xPos = Asura_Vector_3(0.0f, 0.0f, 0.0f);
+    m_xOrient.Identity();
+    m_afDistances[0] = 0.0f;
+    m_afDistances[1] = 10.0f;
+
+    m_afRadii[0] = 0.0f;
+    m_afRadii[1] = 2.5f;
+
+    m_axColours[0] = Asura_RGBA(1.0f, 1.0f, 1.0f, 1.0f);
+    m_axColours[1] = Asura_RGBA(0.0f, 0.0f, 0.0f, 1.0f);
+
+    m_aiTextureIndices[0] = ASURA_TEXTURE_NONE;
+    m_aiTextureIndices[1] = ASURA_TEXTURE_NONE;
+
+    m_afTextureUScales[0] = 1.0f;
+    m_afTextureUScales[1] = 1.0f;
+
+    m_afTextureScrollRates[0] = 0.0f;
+    m_afTextureScrollRates[1] = 0.0f;
+
+    m_fDistFadeStart = 150.0f;
+    m_fDistFadeRange = 10.0f;
+    m_fCloseFadeStart = 0.0f;
+    m_fCloseFadeRange = 10.0f;
+
+    m_iCoronaTextureIndex = ASURA_TEXTURE_NONE;
+    m_fCoronaSize = 3.0f;
+    m_fCoronaAngleRange = 0.6f;
+    m_fCoronaDepth = 2.0f;
+    m_xCoronaColour = Asura_RGBA(1.0f, 1.0f, 1.0f, 1.0f);
+    m_xInheritedColour = Asura_RGBA(1.0f, 1.0f, 1.0f, 1.0f);
+
+    m_bEnabled = true;
+
+    m_pxPreRenderFunctor = NULL;
+}
+
+// match: 0x011E1D00
+// Asura_LightShaft::GetBoundingBox
+inline const Asura_Bounding_Box &Asura_LightShaft::GetBoundingBox() const
+{
+    return m_xBB;
+}

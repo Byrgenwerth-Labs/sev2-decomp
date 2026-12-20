@@ -4,7 +4,15 @@
 #include "Core/Asura_DynamicBVH.h"
 
 template <typename T> class Asura_TrackingHandlePool;
-class Asura_LightShaftVertex;
+
+class Asura_LightShaftVertex {
+public:
+    Asura_Vector_3 xPos;
+    float fU;
+    float fV;
+    float fAlpha;
+    float fBottom;
+};
 
 class Asura_LightShaft_System {
 public:
