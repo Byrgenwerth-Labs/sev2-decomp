@@ -7,6 +7,8 @@ class Asura_VolumeGroup;
 
 class Asura_Phonon {
     friend class Asura_Chunk_SoundEvent_Phonon;
+    friend class Asura_Phonon_Handler;
+    friend class Asura_Phonon_System;
 public:
     // match: 0x00C5AB90
     Asura_Phonon()
@@ -145,6 +147,7 @@ private:
 };
 
 class Asura_Phonon_System {
+    friend class Asura_Phonon_Handler;
 public:
     static void Initialise();
     static void Update();
