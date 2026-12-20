@@ -355,3 +355,55 @@ public:
     Asura_Vector_3 GetFar(const Asura_Vector_3 &);
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+namespace Asura_Maths {
+    static inline float Lerp(const float fFrom, const float fTo, const float fWeight)
+    {
+        if (fFrom == fTo)
+
+            return fFrom;
+
+        if (fWeight <= 0.0f) {
+
+            ASURA_ASSERT((fWeight == 0.0f), "Invalid weight specified for Lerp.");
+            return fFrom;
+
+        } else {
+            if (fWeight >= 1.0f) {
+                ASURA_ASSERT((fWeight == 1.0f), "Invalid weight specified for Lerp.");
+                return fTo;
+
+            } else {
+
+                const float fFromWeight = 1.0f - fWeight;
+
+
+                return (fFrom * fFromWeight) + (fTo * fWeight);
+            }
+        }
+    }
+}
