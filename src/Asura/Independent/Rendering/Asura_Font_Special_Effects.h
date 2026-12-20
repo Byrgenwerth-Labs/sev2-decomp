@@ -64,7 +64,8 @@ public:
 
 
 
-    unsigned int GetLastFrameNum() const;
+    // match: 0x00F8F3D0
+    unsigned int GetLastFrameNum() const { return m_uLastFrame; }
 
     void SetDelayTime(float);
     // match: 0x01158CC0

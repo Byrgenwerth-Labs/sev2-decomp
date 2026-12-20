@@ -9,8 +9,12 @@ class Asura_GUIMenu_Root;
 class Asura_GUIMenu_Widget_ListView_Type_Interface;
 struct Asura_Message_GUIMenu_Notify;
 
+// vtable: 0x019710F0
 // pdbx: 0x24E3C, 276 bytes, vtable 0x019710F0
 class Asura_GUIMenu_Widget_ListView : public Asura_GUIMenu_Widget_Base {
+    friend class Asura_GUIMenu_Widget_ListView_Type_Interface;
+    friend class Asura_GUIMenu_Widget_ListView_List;
+    friend class Asura_GUIMenu_Widget_ListView_Grid;
 public:
     enum ListViewTypeEnum {
         LISTVIEW_TYPE_LIST = 0,
@@ -32,7 +36,8 @@ public:
     virtual bool OnClicked(const Asura_Message_GUIMenu_Notify *pxMessage);
     virtual bool OnEnable(const Asura_Message_GUIMenu_Notify *pxMessage);
 protected:
-    virtual void SetupDefaultElements();
+    // match: 0x00FDD150
+    virtual void SetupDefaultElements() {}
 public:
     typedef Asura_GUIMenu_Widget_Base PARENT;
 private:
@@ -48,11 +53,20 @@ private:
     /* 0x0110 */ bool m_bSelectionChanging;
 };
 
+// vtable: 0x01971218
 // pdbx: 0x1DB73, 24 bytes, vtable 0x01971218
 class Asura_GUIMenu_Widget_ListView_Type_Interface {
 public:
-    Asura_GUIMenu_Widget_ListView_Type_Interface(Asura_GUIMenu_Widget_ListView &xListView);
-    virtual ~Asura_GUIMenu_Widget_ListView_Type_Interface(); // vtable +0x00
+    // match: 0x00FDD240
+    Asura_GUIMenu_Widget_ListView_Type_Interface(Asura_GUIMenu_Widget_ListView &xListView)
+        : m_xListView(xListView), m_uButtonRepeatPhase(0)
+    {
+        m_fInitialRepeatDelay = s_fASURA_GUIMENU_WIDGET_LISTVIEW_CONTROL_INITIAL_REPEAT_DELAY;
+        m_fCurrentRepeatDelay = 0.0f;
+        m_fSecondaryRepeatDelay = s_fASURA_GUIMENU_WIDGET_LISTVIEW_CONTROL_INITIAL_REPEAT_DELAY;
+    }
+    // match: 0x00FDD350
+    virtual ~Asura_GUIMenu_Widget_ListView_Type_Interface() {} // vtable +0x00
     virtual void Update() = 0; // vtable +0x04
     virtual void Render() = 0; // vtable +0x08
     virtual Asura_GUIMenu_Widget_ListView::ListViewTypeEnum GetType() const = 0; // vtable +0x0C
@@ -70,6 +84,7 @@ private:
     /* 0x0014 */ float m_fSecondaryRepeatDelay;
 };
 
+// vtable: 0x019711F4
 // pdbx: 0x1DB84, 64 bytes, vtable 0x019711F4
 class Asura_GUIMenu_Widget_ListView_List : public Asura_GUIMenu_Widget_ListView_Type_Interface {
 public:
@@ -78,10 +93,18 @@ public:
         SCROLLING_STATE_UP = 1,
         SCROLLING_STATE_DOWN = 2,
     };
-    Asura_GUIMenu_Widget_ListView_List(Asura_GUIMenu_Widget_ListView &xListView);
+    // match: 0x00FDD190
+    Asura_GUIMenu_Widget_ListView_List(Asura_GUIMenu_Widget_ListView &xListView)
+        : Asura_GUIMenu_Widget_ListView_Type_Interface(xListView), m_iNumRows(2)
+    {
+        m_fScrollOffset = 0.0f;
+        m_eScrollingState = SCROLLING_STATE_NONE;
+        m_xScrollTransitionTotalTimeMS = 500;
+    }
     virtual void Update();
     virtual void Render();
-    virtual Asura_GUIMenu_Widget_ListView::ListViewTypeEnum GetType() const;
+    // match: 0x00FDD390
+    virtual Asura_GUIMenu_Widget_ListView::ListViewTypeEnum GetType() const { return Asura_GUIMenu_Widget_ListView::LISTVIEW_TYPE_LIST; }
     virtual void Copy(const Asura_GUIMenu_Widget_ListView_Type_Interface *pxSource);
     virtual unsigned int ProcessInputActivity(const Asura_GUIMenu_Input &xInput);
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion);
@@ -96,32 +119,51 @@ private:
     /* 0x003C */ float m_fScrollTransitionEndValue;
 };
 
+// vtable: 0x019712A8
 // pdbx: 0x1DB95, 24 bytes, vtable 0x019712A8
 class Asura_GUIMenu_Widget_ListView_Dropdown : public Asura_GUIMenu_Widget_ListView_Type_Interface {
 public:
-    Asura_GUIMenu_Widget_ListView_Dropdown(Asura_GUIMenu_Widget_ListView &xListView);
-    virtual void Update();
-    virtual void Render();
-    virtual Asura_GUIMenu_Widget_ListView::ListViewTypeEnum GetType() const;
-    virtual void Copy(const Asura_GUIMenu_Widget_ListView_Type_Interface *pxSource);
-    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion);
-    virtual unsigned int ProcessInputActivity(const Asura_GUIMenu_Input &xInput);
+    // match: 0x00FDD8C0
+    Asura_GUIMenu_Widget_ListView_Dropdown(Asura_GUIMenu_Widget_ListView &xListView)
+        : Asura_GUIMenu_Widget_ListView_Type_Interface(xListView) {}
+    // match: 0x00FDD930
+    virtual void Update() {}
+    // match: 0x00FDD970
+    virtual void Render() {}
+    // match: 0x00FDD9B0
+    virtual Asura_GUIMenu_Widget_ListView::ListViewTypeEnum GetType() const { return Asura_GUIMenu_Widget_ListView::LISTVIEW_TYPE_DROPDOWN; }
+    // match: 0x00FDD9F0
+    virtual void Copy(const Asura_GUIMenu_Widget_ListView_Type_Interface *pxSource) {}
+    // match: 0x00FDDA30
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion) {}
+    // match: 0x00FDDA70
+    virtual unsigned int ProcessInputActivity(const Asura_GUIMenu_Input &xInput) { return 0; }
     typedef Asura_GUIMenu_Widget_ListView_Type_Interface PARENT;
 };
 
+// vtable: 0x019712CC
 // pdbx: 0x1DBA6, 24 bytes, vtable 0x019712CC
 class Asura_GUIMenu_Widget_ListView_Carousel : public Asura_GUIMenu_Widget_ListView_Type_Interface {
 public:
-    Asura_GUIMenu_Widget_ListView_Carousel(Asura_GUIMenu_Widget_ListView &xListView);
-    virtual void Update();
-    virtual void Render();
-    virtual Asura_GUIMenu_Widget_ListView::ListViewTypeEnum GetType() const;
-    virtual void Copy(const Asura_GUIMenu_Widget_ListView_Type_Interface *pxSource);
-    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion);
-    virtual unsigned int ProcessInputActivity(const Asura_GUIMenu_Input &xInput);
+    // match: 0x00FDDB70
+    Asura_GUIMenu_Widget_ListView_Carousel(Asura_GUIMenu_Widget_ListView &xListView)
+        : Asura_GUIMenu_Widget_ListView_Type_Interface(xListView) {}
+    // match: 0x00FDDBE0
+    virtual void Update() {}
+    // match: 0x00FDDC20
+    virtual void Render() {}
+    // match: 0x00FDDC60
+    virtual Asura_GUIMenu_Widget_ListView::ListViewTypeEnum GetType() const { return Asura_GUIMenu_Widget_ListView::LISTVIEW_TYPE_CAROUSEL; }
+    // match: 0x00FDDCA0
+    virtual void Copy(const Asura_GUIMenu_Widget_ListView_Type_Interface *pxSource) {}
+    // match: 0x00FDDCE0
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion) {}
+    // match: 0x00FDDD20
+    virtual unsigned int ProcessInputActivity(const Asura_GUIMenu_Input &xInput) { return 0; }
     typedef Asura_GUIMenu_Widget_ListView_Type_Interface PARENT;
 };
 
+// vtable: 0x019712F0
 // pdbx: 0x1DBB7, 72 bytes, vtable 0x019712F0
 class Asura_GUIMenu_Widget_ListView_Grid : public Asura_GUIMenu_Widget_ListView_Type_Interface {
 public:
@@ -132,13 +174,25 @@ public:
         SCROLLING_STATE_LEFT = 3,
         SCROLLING_STATE_RIGHT = 4,
     };
-    Asura_GUIMenu_Widget_ListView_Grid(Asura_GUIMenu_Widget_ListView &xListView);
+    // match: 0x00FDDE20
+    Asura_GUIMenu_Widget_ListView_Grid(Asura_GUIMenu_Widget_ListView &xListView)
+        : Asura_GUIMenu_Widget_ListView_Type_Interface(xListView),
+          m_iNumVisibleRows(2),
+          m_iNumVisibleColumns(2),
+          m_iNumColumns(2),
+          m_eScrollingState(SCROLLING_STATE_NONE),
+          m_xScrollTransitionTotalTimeMS(500)
+    {
+        m_fScrollOffsetX = 0.0f;
+        m_fScrollOffsetY = 0.0f;
+    }
     virtual void Update();
     virtual void Render();
-    virtual Asura_GUIMenu_Widget_ListView::ListViewTypeEnum GetType() const;
+    // match: 0x00FDDF00
+    virtual Asura_GUIMenu_Widget_ListView::ListViewTypeEnum GetType() const { return Asura_GUIMenu_Widget_ListView::LISTVIEW_TYPE_GRID; }
     virtual void Copy(const Asura_GUIMenu_Widget_ListView_Type_Interface *pxSource);
-    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion);
     virtual unsigned int ProcessInputActivity(const Asura_GUIMenu_Input &xInput);
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion);
     typedef Asura_GUIMenu_Widget_ListView_Type_Interface PARENT;
 private:
     /* 0x0018 */ int m_iNumVisibleRows;

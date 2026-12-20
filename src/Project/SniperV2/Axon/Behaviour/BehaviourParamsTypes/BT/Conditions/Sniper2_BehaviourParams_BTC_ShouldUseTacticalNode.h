@@ -5,7 +5,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x16B33, 100 bytes, vtable 0x019D3888
+// vtable: 0x019D3888
 class Sniper2_BehaviourParams_BTC_ShouldUseTacticalNode : public Axon_BehaviourParams_BTC_Base {
 public:
     enum {
@@ -16,7 +16,9 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+    // match: 0x014B6EF0
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x014B6F40
+    static const char *GetTypeNameStatic() { return "Should Use Tactical Node"; }
     /* 0x0044 */ Axon_MetaValue m_xObject;
 };

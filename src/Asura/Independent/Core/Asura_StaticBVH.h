@@ -512,8 +512,8 @@ public:
 
 
 
-
 // match: 0x0102E560
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename T>
 Asura_StaticBVH_Creator::Asura_StaticBVH_Creator(Asura_StaticBVH &xBVH, T &tHelper, bool bUseLeafThresholdAndReorder)
 {

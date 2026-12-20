@@ -531,3 +531,10 @@ private:
     static bool s_bCameraHasChanged;
     static float s_fOneOverTanHalfStandardFOV;
 };
+
+// match: 0x0117D610
+// Asura_Camera::IsCameraActive
+inline bool Asura_Camera::IsCameraActive(unsigned int uCameraIndex)
+{
+    return s_axCameraStorage[uCameraIndex].m_bIsActive;
+}

@@ -1,0 +1,140 @@
+#include "ChunkSystem/Asura_Chunk_CompoundAnimation.h"
+#include "Animation/CompoundAnimation/Asura_CompoundAnimation_System.h"
+#include "Animation/Asura_Hierarchy.h"
+#include "ChunkSystem/Asura_Chunk_Stream.h"
+#include "ChunkSystem/Asura_SaveBlock.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00C171E0
+// Asura_Chunk_CompoundAnimation::Process
+bool Asura_Chunk_CompoundAnimation::Process(Asura_Chunk_Stream &xStream) const
+{
+    const int iVersion = Version & 0xFFFF;
+    switch (iVersion)
+    {
+    case 1:
+        {
+            Asura_CompoundAnimation *pxCompoundAnimation;
+            unsigned int uHash;
+            xStream >> uHash;
+            pxCompoundAnimation = Asura_CompoundAnimation_System::CreateCompoundAnimation(xStream, uHash);
+            return pxCompoundAnimation != NULL;
+        }
+
+    default:
+        {
+
+
+
+
+            ASURA_ASSERTF(false, "Unknown chunk version %d for Asura_Container", iVersion);
+            return false;
+        }
+    }
+}
+
+
+// match: 0x00C17340
+// Asura_Chunk_CompoundAnimation::Create
+void Asura_Chunk_CompoundAnimation::Create(const unsigned int uHash, Asura_Chunk_Stream &xStream)
+{
+    const unsigned int uChunkFlags = 0u;
+    xStream.WriteChunk_Start(0x4E415043, 1, uChunkFlags);
+    {
+        Asura_AbstractClassFactory<Asura_CompoundAnimation> &xClassFactory = Asura_CompoundAnimation::GetClassFactory();
+        const Asura_CompoundAnimation *pxCompoundAnimation = Asura_CompoundAnimation_System::GetCompoundAnimation(uHash);
+        if (pxCompoundAnimation == NULL)
+        {
+
+
+
+            ASURA_ASSERTF(false, "Failed to find compound-animation %08X to write.", uHash);
+        }
+        else
+        {
+            xStream << uHash;
+            xClassFactory.WriteToChunkStream(xStream, pxCompoundAnimation);
+        }
+    }
+    xStream.WriteChunk_End();
+}
+
+
+
+
+// match: 0x00C174D0
+// Asura_Chunk_CompoundAnimation::Create
+void Asura_Chunk_CompoundAnimation::Create(const unsigned int uHash, Asura_SaveBlock *pxSaveBlock)
+{
+    Asura_Chunk_SaveBlock_Stream xStream(pxSaveBlock);
+    Create(uHash, xStream);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+// data: 0x0192651C
+const int Asura_Chunk_MetaTaggedResource_QueryCache_CompoundAnimation::s_iChunkVersion = 1;
+
+
+// match: 0x00C17580
+const Asura_CompoundAnimation *Asura_Chunk_MetaTaggedResource_QueryCache_CompoundAnimation::ResourceFindFunctor::FindResourceA(const unsigned int uResourceHash) const
+{
+    return Asura_CompoundAnimation_System::GetCompoundAnimation(uResourceHash);
+}
+// match: 0x00C175E0
+bool Asura_Chunk_MetaTaggedResource_QueryCache_CompoundAnimation::Process(Asura_Chunk_Stream &xStream) const
+{
+    if (Version > 0 && Version <= s_iChunkVersion)
+    {
+        Asura_MetaTaggedResource_QueryCache<Asura_CompoundAnimation> &xCache = Asura_CompoundAnimation_System::GetMetaTagQueryCache();
+        ResourceFindFunctor xFunctor;
+        return xCache.ReadFromChunkStream(xStream, xFunctor);
+    }
+    else
+    {
+
+        ASURA_ASSERTF(false, "Unexpected chunk-version %d when reading \"Asura_Chunk_MetaTaggedResource_QueryCache_CompoundAnimation\"", Version);
+        return false;
+    }
+}

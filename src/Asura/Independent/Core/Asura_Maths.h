@@ -3085,3 +3085,39 @@ inline float Asura_Vector_2::Normalise()
     y *= rm;
     return m;
 }
+
+// match: 0x00F8F320
+inline void Asura_Bounding_Rectangle::Displace(const Asura_Vector_2 &xDisp)
+{
+    MinX += xDisp.x;
+    MaxX += xDisp.x;
+    MinY += xDisp.y;
+    MaxY += xDisp.y;
+}
+
+// match: 0x00F89A80
+inline void Asura_Bounding_Rectangle::SetTopLeft(const Asura_Vector_2 &xTopLeft)
+{
+    MinX = xTopLeft.x;
+    MinY = xTopLeft.y;
+}
+
+// match: 0x00F89AE0
+inline void Asura_Bounding_Rectangle::SetBottomRight(const Asura_Vector_2 &xBottomRight)
+{
+    MaxX = xBottomRight.x;
+    MaxY = xBottomRight.y;
+}
+
+// match: 0x00F89130
+inline const Asura_Vector_2 Asura_Bounding_Rectangle::GetDimension() const
+{
+    return Asura_Vector_2(GetWidth(), GetHeight());
+}
+
+namespace Asura_Maths {
+union Asura_IntOrFloat {
+    int I;
+    float F;
+};
+}

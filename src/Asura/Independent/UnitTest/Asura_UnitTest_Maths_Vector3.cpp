@@ -62,8 +62,8 @@ void Asura_AVector3ConstructorsTest::PerformTest()
     Asura_AVector3 xVectorFromVec3(xVec3);
     ASURA_UNITTEST_CHECK(xVec123 == xVectorFromVec3);
 }
+
 // match: 0x01352050
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AVector3AssignmentTest::PerformTest() {
 
     Asura_Vector_3 xVector3(1.0f, 2.0f, 3.0f);
@@ -135,9 +135,9 @@ void Asura_AVector3PlusEqualsTest::PerformTest()
     xVector += xVecMinus123;
     ASURA_UNITTEST_CHECK(xVector == Asura_Maths::ZeroAVector3);
 }
+
 // match: 0x01353290
-void Asura_AVector3MinusEqualsTest::PerformTest()
-{
+void Asura_AVector3MinusEqualsTest::PerformTest() {
     Asura_AVector3 xVector;
     xVector.Zero();
     xVector -= xVec100;
@@ -376,8 +376,8 @@ void Asura_AVector3VectorTimesEqualsTest::PerformTest()
     ASURA_UNITTEST_CHECK(Asura_AVector3(1.0f, 0.0f, 0.0f) == xTemp);
 }
 // match: 0x01358130
-void Asura_AVector3NormaliseTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_AVector3NormaliseTest::PerformTest() {
     Asura_AVector3 xVector(xVec001);
     xVector.Normalise();
     ASURA_UNITTEST_CHECK(xVector.ApproximatelyEquals(xVec001));

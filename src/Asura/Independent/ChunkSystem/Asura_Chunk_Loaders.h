@@ -262,3 +262,4 @@ inline void Asura_ChunkLoading_System::TerminateLoading() { if (s_iAllowTerminat
 inline bool Asura_ChunkLoading_System::IsTerminatingLoading() { return s_bShouldTerminate; }
 
 bool LoadAsuraFile(const char *szName);
+void SetProjectSpecificChunkParser(bool (__cdecl *function)(Asura_Chunk_Header *, Asura_Chunk_File_Stream &));

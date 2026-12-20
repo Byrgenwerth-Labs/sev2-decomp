@@ -104,3 +104,22 @@ public:
     }
     bool operator!=(const Asura_NetPlayerID &) const;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0103ABD0
+inline void Asura_NetPlayerID::ChangeByteOrder()
+{
+
+}
