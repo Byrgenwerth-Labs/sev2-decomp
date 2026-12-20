@@ -81,6 +81,8 @@ public:
     bool operator==(const Asura_Any_Type &xRHS) const;
     template <typename T>
     bool CopyTo(T &xValue) const;
+    template <typename T>
+    T *ToPtr();
     int GetType() const;
     void InitialiseToType(Asura_Any_Types::Type eType);
     const char *GetTypeDesc() const;
