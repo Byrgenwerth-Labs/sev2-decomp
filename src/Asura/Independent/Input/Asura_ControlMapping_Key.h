@@ -53,7 +53,7 @@ public:
     virtual void SetControlID(int iKeyID) { m_iKeyID = iKeyID; }
     // match: 0x00FFD600
     virtual ASURA_CONTROL_MAPPING_TYPES GetType() const { return ASURA_CONTROL_MAPPING_KEY; }
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 2;
     virtual void WriteToChunkStream(Asura_Chunk_Stream &) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &);
 protected:
