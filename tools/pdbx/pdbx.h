@@ -435,6 +435,7 @@ int cmd_pick(Tables *ts, int argc, char **argv);
 int cmd_xref(Tables *ts, int argc, char **argv);
 int cmd_lift(Tables *ts, int argc, char **argv);
 int cmd_place(Tables *ts, int argc, char **argv);
+int cmd_linecheck(Tables *ts, int argc, char **argv);
 int cmd_data(Tables *ts, int argc, char **argv);
 
 /* Shared by the lookups: the module rows that match arg (index, object, path substring). */
