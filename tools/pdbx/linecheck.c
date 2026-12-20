@@ -47,14 +47,7 @@ static bool is_header_ext(const char *path) {
 }
 
 static void split_lines(const char *text, size_t len, StrList *out) {
-    const char *p = text, *end = text + len;
-    while (p < end) {
-        const char *nl = memchr(p, '\n', (size_t)(end - p));
-        const char *le = nl ? nl : end;
-        if (le > p && le[-1] == '\r') le--;
-        vec_push(out, xstrndup(p, (size_t)(le - p)));
-        p = nl ? nl + 1 : end;
-    }
+    *out = str_split_lines(text, len);
 }
 
 static bool is_any_annot_line(const char *s) {
@@ -472,15 +465,15 @@ int cmd_linecheck(Tables *ts, int argc, char **argv) {
     size_t checked = 0, shifted = 0, end_diff = 0;
     for (size_t fi = 0; fi < files.len; fi++) {
         const char *path = files.data[fi];
-        u8 *data = NULL;
+        char *text = NULL;
         size_t size = 0;
-        if (!fs_read(path, &data, &size)) {
+        if (!fs_read_text(path, &text, &size, NULL)) {
             fprintf(stderr, "pdbx: linecheck: %s: %s\n", path, err_msg());
             continue;
         }
         StrList lines = {0};
-        split_lines((const char *)data, size, &lines);
-        free(data);
+        split_lines(text, size, &lines);
+        free(text);
 
         MatchSpanVec spans = {0};
         scan_file_matches(&lines, &spans);

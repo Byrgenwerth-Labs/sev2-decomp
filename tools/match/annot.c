@@ -9,11 +9,6 @@
 
 static bool is_ident(char ch) { return isalnum((unsigned char)ch) || ch == '_'; }
 
-static char *skip_space(char *s) {
-    while (*s == ' ' || *s == '\t') s++;
-    return s;
-}
-
 static const char *skip_space_c(const char *s) {
     while (*s == ' ' || *s == '\t') s++;
     return s;
@@ -142,13 +137,34 @@ static char *parse_func_sig(const char *text, u32 *nparams_out, bool *has_nparam
             break;
         }
         if (*p == '(') {
-            /* A function pointer variable declaration `void (__cdecl *g_pfn)(int)` is not a function name. */
+            /* A function pointer variable declaration `void (__cdecl *g_pfn)(int)` is not a function name,
+             * whereas a function returning a function pointer `void (__cdecl *Foo::Bar(int))(int)` has a
+             * nested '(' for its own parameter list inside the outer `(...)`. */
             const char *q = skip_space_c(p + 1);
             while (str_prefix(q, "__")) {
                 while (is_ident(*q)) q++;
                 q = skip_space_c(q);
             }
-            if (*q == '*' || *q == '&') return NULL;
+            if (*q == '*' || *q == '&') {
+                const char *close = skip_balanced(p, '(', ')');
+                if (!close) return NULL;
+                const char *inner = q + 1;
+                const char *inner_paren = NULL;
+                for (const char *r = inner; r < close - 1; r++) {
+                    if (at_keyword(inner, r, "operator")) {
+                        op = r;
+                        break;
+                    }
+                    if (*r == '(') {
+                        inner_paren = r;
+                        break;
+                    }
+                }
+                if (!op && !inner_paren) return NULL;
+                if (inner_paren) paren = inner_paren;
+                base = inner;
+                break;
+            }
             paren = p;
             break;
         }
@@ -267,13 +283,81 @@ static char *class_name(const char *text) {
 
 static const char *const ANNOT_KEYWORDS[] = {"match:", "data:", "vtable:", "addr:"}; /* AnnotKind order */
 
-/* The kind of an annotation line ("// match: ..."), or -1. */
-static int annot_kind(const char *s) {
-    if (!str_prefix(s, "// ")) return -1;
+/* The body of a `//` comment line after `//` and any horizontal spaces/tabs, or NULL if not a `//` line. */
+static const char *slash_comment_body(const char *s) {
+    s = skip_space_c(s);
+    if (s[0] != '/' || s[1] != '/') return NULL;
+    return skip_space_c(s + 2);
+}
+
+/* The kind of an annotation line ("// match: ...", "//match: ...", "//  match: ..."), or -1. When `after_kw` is
+ * non-NULL and a kind matches, sets `*after_kw` right past the keyword. */
+static int annot_kind_ex(const char *s, const char **after_kw) {
+    const char *body = slash_comment_body(s);
+    if (!body) return -1;
     for (int k = 0; k < (int)COUNTOF(ANNOT_KEYWORDS); k++) {
-        if (str_prefix(s + 3, ANNOT_KEYWORDS[k])) return k;
+        size_t kwlen = strlen(ANNOT_KEYWORDS[k]);
+        if (strncmp(body, ANNOT_KEYWORDS[k], kwlen) == 0) {
+            if (after_kw) *after_kw = body + kwlen;
+            return k;
+        }
     }
     return -1;
+}
+
+static int annot_kind(const char *s) { return annot_kind_ex(s, NULL); }
+
+/* Updates block-comment state across a source line (ignoring string/char literals and `//` comments). */
+static void advance_block_comment(const char *line, bool *in_block) {
+    bool in_str = false, in_chr = false;
+    for (const char *p = line; *p;) {
+        if (*in_block) {
+            if (p[0] == '*' && p[1] == '/') {
+                *in_block = false;
+                p += 2;
+            } else {
+                p++;
+            }
+            continue;
+        }
+        if (in_str) {
+            if (*p == '\\' && p[1]) p += 2;
+            else if (*p == '"') {
+                in_str = false;
+                p++;
+            } else {
+                p++;
+            }
+            continue;
+        }
+        if (in_chr) {
+            if (*p == '\\' && p[1]) p += 2;
+            else if (*p == '\'') {
+                in_chr = false;
+                p++;
+            } else {
+                p++;
+            }
+            continue;
+        }
+        if (p[0] == '/' && p[1] == '/') break;
+        if (p[0] == '/' && p[1] == '*') {
+            *in_block = true;
+            p += 2;
+            continue;
+        }
+        if (*p == '"') {
+            in_str = true;
+            p++;
+            continue;
+        }
+        if (*p == '\'') {
+            in_chr = true;
+            p++;
+            continue;
+        }
+        p++;
+    }
 }
 
 /* Whether the accumulated header text `buf` holds the complete header for an annotation of `kind`. */
@@ -294,44 +378,135 @@ static bool ends_definition(AnnotKind kind, const char *buf) {
     return true;
 }
 
-/* Appends `line` up to any trailing `//` comment into `dst`. */
-static void append_code_line(StrBuf *dst, const char *line) {
+/* Appends code characters of `line` into `dst`, stripping both `//` line comments and `/* ... * /` block comments. */
+static void append_code_line(StrBuf *dst, const char *line, bool *in_block) {
     bool in_str = false, in_chr = false;
-    const char *end = line;
-    for (; *end; end++) {
-        if (*end == '\\' && (in_str || in_chr) && end[1]) {
-            end++;
+    for (const char *p = line; *p;) {
+        if (*in_block) {
+            if (p[0] == '*' && p[1] == '/') {
+                *in_block = false;
+                sb_putc(dst, ' ');
+                p += 2;
+            } else {
+                p++;
+            }
             continue;
         }
-        if (*end == '"' && !in_chr) in_str = !in_str;
-        else if (*end == '\'' && !in_str) in_chr = !in_chr;
-        else if (!in_str && !in_chr && end[0] == '/' && end[1] == '/') break;
+        if (in_str) {
+            sb_putc(dst, *p);
+            if (*p == '\\' && p[1]) {
+                sb_putc(dst, p[1]);
+                p += 2;
+            } else if (*p == '"') {
+                in_str = false;
+                p++;
+            } else {
+                p++;
+            }
+            continue;
+        }
+        if (in_chr) {
+            sb_putc(dst, *p);
+            if (*p == '\\' && p[1]) {
+                sb_putc(dst, p[1]);
+                p += 2;
+            } else if (*p == '\'') {
+                in_chr = false;
+                p++;
+            } else {
+                p++;
+            }
+            continue;
+        }
+        if (p[0] == '/' && p[1] == '/') break;
+        if (p[0] == '/' && p[1] == '*') {
+            *in_block = true;
+            p += 2;
+            continue;
+        }
+        if (*p == '"') in_str = true;
+        else if (*p == '\'') in_chr = true;
+        sb_putc(dst, *p++);
     }
-    sb_append(dst, line, (size_t)(end - line));
     sb_putc(dst, ' ');
 }
 
-bool annot_scan(const char *path, AnnotList *out, StrList *errors) {
-    u8 *data = NULL;
-    size_t size = 0;
-    if (!fs_read(path, &data, &size)) return false;
-    StrList lines = str_split((const char *)data, '\n');
-    free(data);
-    for (size_t i = 0; i < lines.len; i++) {
-        size_t n = strlen(lines.data[i]);
-        if (n && lines.data[i][n - 1] == '\r') lines.data[i][n - 1] = 0;
+/* Returns true if the tokens starting at line `start` (after `// match:`) hit a top-level `;` before `{`, indicating
+ * a function declaration rather than a definition. Stops without reporting if another annotation or EOF comes first. */
+static bool is_func_decl_only(const StrList *lines, size_t start) {
+    bool in_block = false, in_pp = false;
+    int paren = 0;
+    for (size_t k = start; k < lines->len && k < start + 64; k++) {
+        const char *line = lines->data[k];
+        if (!in_block && !in_pp && paren == 0 && k > start && annot_kind(line) >= 0) return false;
+        if (!in_block && !in_pp && *skip_space_c(line) == '#') {
+            size_t len = strlen(line);
+            in_pp = len > 0 && line[len - 1] == '\\';
+            continue;
+        } else if (in_pp) {
+            size_t len = strlen(line);
+            in_pp = len > 0 && line[len - 1] == '\\';
+            continue;
+        }
+        bool in_str = false, in_chr = false;
+        for (const char *p = line; *p;) {
+            if (in_block) {
+                if (p[0] == '*' && p[1] == '/') { in_block = false; p += 2; }
+                else p++;
+                continue;
+            }
+            if (in_str) {
+                if (*p == '\\' && p[1]) p += 2;
+                else if (*p == '"') { in_str = false; p++; }
+                else p++;
+                continue;
+            }
+            if (in_chr) {
+                if (*p == '\\' && p[1]) p += 2;
+                else if (*p == '\'') { in_chr = false; p++; }
+                else p++;
+                continue;
+            }
+            if (p[0] == '/' && p[1] == '/') break;
+            if (p[0] == '/' && p[1] == '*') { in_block = true; p += 2; continue; }
+            if (*p == '"') { in_str = true; p++; continue; }
+            if (*p == '\'') { in_chr = true; p++; continue; }
+            if (*p == '(') paren++;
+            else if (*p == ')' && paren > 0) paren--;
+            else if (paren == 0 && *p == '{') return false;
+            else if (paren == 0 && *p == ';') return true;
+            p++;
+        }
     }
+    return false;
+}
+
+bool annot_scan(const char *path, AnnotList *out, StrList *errors) {
+    char *text = NULL;
+    size_t size = 0;
+    if (!fs_read_text(path, &text, &size, NULL)) return false;
+    StrList lines = str_split_lines(text, size);
+    free(text);
+    bool in_block = false;
+    const char *temp_stop_body = TEMP_STOP_PREFIX + 3; /* "stop: VC9 -ZI temp layout" */
     for (size_t i = 0; i < lines.len; i++) {
-        char *t = skip_space(lines.data[i]);
-        int kind = annot_kind(t);
-        if (kind < 0) continue;
+        if (in_block) {
+            advance_block_comment(lines.data[i], &in_block);
+            continue;
+        }
+        const char *after_kw = NULL;
+        int kind = annot_kind_ex(lines.data[i], &after_kw);
+        if (kind < 0) {
+            advance_block_comment(lines.data[i], &in_block);
+            continue;
+        }
         const char *kw = ANNOT_KEYWORDS[kind];
-        char *v = skip_space(t + 3 + strlen(kw));
-        char *endv = v;
+        const char *v = skip_space_c(after_kw);
+        const char *endv = v;
         while (*endv && *endv != ' ' && *endv != '\t') endv++;
         char *tok = xstrndup(v, (size_t)(endv - v));
         u32 va = 0;
-        bool ok = str_iprefix(tok, "0x") && str_parse_u32(tok, &va) && !*skip_space(endv);
+        bool ok = str_iprefix(tok, "0x") && str_parse_u32(tok, &va) && !*skip_space_c(endv);
         free(tok);
         if (!ok) {
             vec_push(errors, xprintf("%s:%zu: `// %s` takes one address (0x%%08X)", path, i + 1, kw));
@@ -340,34 +515,67 @@ bool annot_scan(const char *path, AnnotList *out, StrList *errors) {
         Annot a = {xstrdup(path), (u32)(i + 1), va, (AnnotKind)kind, false, false, false, 0,
                    NULL,          NULL,         0,  0,               false, false};
         size_t j = i + 1;
+        bool skip_block = false;
         for (; j < lines.len; j++) {
-            char *s = skip_space(lines.data[j]);
+            const char *s = skip_space_c(lines.data[j]);
+            if (skip_block) {
+                advance_block_comment(lines.data[j], &skip_block);
+                continue;
+            }
             if (!*s) continue;
-            if (!str_prefix(s, "//") || annot_kind(s) >= 0) break;
-            if (str_prefix(s, "// stop:")) {
+            if (s[0] == '/' && s[1] == '*') {
+                /* Skip block comments on their own lines; if code follows the closing `* /` on the same line, stop. */
+                const char *close = strstr(s + 2, "*/");
+                if (!close) {
+                    skip_block = true;
+                    continue;
+                }
+                const char *after = skip_space_c(close + 2);
+                if (!*after || (after[0] == '/' && after[1] == '/')) continue;
+                break;
+            }
+            const char *cbody = slash_comment_body(s);
+            if (!cbody || annot_kind(s) >= 0) break;
+            if (str_prefix(cbody, "stop:")) {
                 a.stop = true;
-                if (str_prefix(s, TEMP_STOP_PREFIX)) {
+                if (str_prefix(cbody, temp_stop_body)) {
                     a.temp_stop = true;
                     a.stop_line = (u32)(j + 1);
                 }
             }
-            if (str_prefix(s, "// pending:")) a.pending = true;
+            if (str_prefix(cbody, "pending:")) a.pending = true;
         }
         StrBuf def = {0};
-        for (size_t k = j; k < lines.len && k < j + 16; k++) {
-            append_code_line(&def, lines.data[k]);
-            if (ends_definition(a.kind, sb_cstr(&def))) break;
+        bool def_block = false, def_pp = false;
+        for (size_t k = j; k < lines.len && k < j + 64; k++) {
+            const char *ln = lines.data[k];
+            if (!def_block && !def_pp && annot_kind(ln) >= 0) break;
+            if (!def_block && !def_pp && *skip_space_c(ln) == '#') {
+                size_t len = strlen(ln);
+                def_pp = len > 0 && ln[len - 1] == '\\';
+                continue;
+            } else if (def_pp) {
+                size_t len = strlen(ln);
+                def_pp = len > 0 && ln[len - 1] == '\\';
+                continue;
+            }
+            append_code_line(&def, ln, &def_block);
+            if (!def_block && ends_definition(a.kind, sb_cstr(&def))) break;
         }
         char *name = NULL;
-        if (j < lines.len && annot_kind(skip_space(lines.data[j])) < 0) {
-            const char *text = sb_cstr(&def);
+        bool decl_only = false;
+        if (j < lines.len && annot_kind(lines.data[j]) < 0) {
+            const char *text_def = sb_cstr(&def);
             switch (a.kind) {
-            case ANNOT_MATCH: name = parse_func_sig(text, &a.nparams, &a.has_nparams, &a.is_template); break;
-            case ANNOT_DATA: name = variable_name(text); break;
-            case ANNOT_VTABLE: name = class_name(text); break;
+            case ANNOT_MATCH:
+                name = parse_func_sig(text_def, &a.nparams, &a.has_nparams, &a.is_template);
+                if (name && is_func_decl_only(&lines, j)) decl_only = true;
+                break;
+            case ANNOT_DATA: name = variable_name(text_def); break;
+            case ANNOT_VTABLE: name = class_name(text_def); break;
             case ANNOT_ADDR:
-                name = parse_func_sig(text, &a.nparams, &a.has_nparams, &a.is_template);
-                a.alt_name = variable_name(text);
+                name = parse_func_sig(text_def, &a.nparams, &a.has_nparams, &a.is_template);
+                a.alt_name = variable_name(text_def);
                 if (!name && a.alt_name) {
                     name = a.alt_name;
                     a.alt_name = NULL;
@@ -382,6 +590,8 @@ bool annot_scan(const char *path, AnnotList *out, StrList *errors) {
             static const char *const what[] = {"function definition", "variable definition", "class definition",
                                                "declaration"};
             vec_push(errors, xprintf("%s:%zu: no %s follows the annotation", path, i + 1, what[a.kind]));
+        } else if (decl_only) {
+            vec_push(errors, xprintf("%s:%zu: a declaration follows `// match:` (no function definition)", path, i + 1));
         }
         vec_push(out, a);
     }
@@ -622,13 +832,14 @@ static const char *shown_path(const Ctx *c, const char *path) {
     return str_iprefix(path, c->root) && (path[n] == '\\') ? path + n + 1 : path;
 }
 
-u32 annot_check(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList *errors) {
+u32 annot_check_ex(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList *errors, StrList *warnings) {
     U32Map seen = {0};
     u32 failed = 0;
     VEC(const PdbFunc *) tpl_annots = {0};
     for (size_t i = 0; i < annots->len; i++) {
         Annot *a = &annots->data[i];
         const char *where = shown_path(c, a->file);
+        bool in_unit = str_ieq(a->file, u->path);
         if (a->stop && a->pending) {
             vec_push(errors, xprintf("%s:%u: 0x%08X has both `// stop:` and `// pending:`", where, a->line, a->va));
         }
@@ -671,10 +882,11 @@ u32 annot_check(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList
                 vec_push(errors, xprintf("%s:%u: the annotation's class is %s, the PDB's 0x%08X is the vtable of %s",
                                          where, a->def_line, a->def_name, a->va, cls));
             }
-            free(cls);
+            bool attached = false;
             for (size_t k = 0; k < r->ndata; k++) {
                 DataResult *d = &r->data[k];
                 if (d->kind != DATA_VTABLE || !d->has_target || d->va != a->va) continue;
+                attached = true;
                 d->claimed = claimed;
                 if (claimed && d->status != ST_MATCH) {
                     d->claim_failed = true;
@@ -682,6 +894,11 @@ u32 annot_check(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList
                 }
                 break;
             }
+            if (!attached && in_unit && warnings) {
+                vec_push(warnings, xprintf("%s:%u: `// vtable: 0x%08X` (%s) did not attach to any vtable in %s", where,
+                                           a->line, a->va, cls, u->mod->object));
+            }
+            free(cls);
             continue;
         }
         if (a->kind == ANNOT_DATA) {
@@ -694,21 +911,28 @@ u32 annot_check(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList
                 vec_push(errors, xprintf("%s:%u: the annotation's global is %s, the PDB's 0x%08X is %s", where,
                                          a->def_line, a->def_name, a->va, g->name));
             }
-            if (str_ieq(a->file, u->path) && !global_of_module(g, u->mod->mod)) {
+            bool wrong_mod = in_unit && !global_of_module(g, u->mod->mod);
+            if (wrong_mod) {
                 i32 m = g->mod >= 0 ? g->mod : g->contrib_mod;
                 const PdbModule *owner = pdbtab_module(&c->tabs, m);
                 vec_push(errors, xprintf("%s:%u: the PDB places %s (0x%08X) in %s, not in %s", where, a->line,
                                          g->name, a->va, owner ? owner->object : "another module", u->mod->object));
             }
+            bool attached = false;
             for (size_t k = 0; k < r->ndata; k++) {
                 DataResult *d = &r->data[k];
                 if (d->kind != DATA_GLOBAL || !d->has_target || d->va != a->va) continue;
+                attached = true;
                 d->claimed = claimed;
                 if (claimed && d->status != ST_MATCH) {
                     d->claim_failed = true;
                     failed++;
                 }
                 break;
+            }
+            if (!attached && in_unit && !wrong_mod && warnings) {
+                vec_push(warnings, xprintf("%s:%u: `// data: 0x%08X` (%s) did not attach to any global in %s", where,
+                                           a->line, a->va, g->name, u->mod->object));
             }
             continue;
         }
@@ -729,15 +953,18 @@ u32 annot_check(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList
                                          f->name, f->nparams));
             }
         }
-        if (str_ieq(a->file, u->path) && f->mod != u->mod->mod) {
+        bool wrong_mod = in_unit && f->mod != u->mod->mod;
+        if (wrong_mod) {
             const PdbModule *owner = pdbtab_module(&c->tabs, f->mod);
             vec_push(errors, xprintf("%s:%u: the PDB places %s (0x%08X) in %s, not in %s", where, a->line, f->name,
                                      a->va, owner ? owner->object : "another module", u->mod->object));
         }
         if (claimed && is_template_instance_name(f->name)) vec_push(&tpl_annots, f);
+        bool attached = false;
         for (size_t k = 0; k < r->nfuncs; k++) {
             FuncResult *fr = &r->funcs[k];
             if (!fr->pdb || fr->va != a->va) continue;
+            attached = true;
             fr->claimed = claimed;
             /* Follow the linker: when the module owning the kept copy is a unit under src\, its copy decides, so a
              * non-owning unit's SHARED copy is reported without failing the claim. */
@@ -746,6 +973,10 @@ u32 annot_check(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList
                 failed++;
             }
             break;
+        }
+        if (!attached && in_unit && !wrong_mod && warnings) {
+            vec_push(warnings, xprintf("%s:%u: `// match: 0x%08X` (%s) did not attach to any function in %s", where,
+                                       a->line, a->va, f->name, u->mod->object));
         }
     }
     /* Other MATCH instances of a claimed template definition are reported as INSTANCE; they count (owner's ruling). */
@@ -763,6 +994,10 @@ u32 annot_check(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList
     vec_free(&tpl_annots);
     umap_free(&seen);
     return failed;
+}
+
+u32 annot_check(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList *errors) {
+    return annot_check_ex(c, u, annots, r, errors, NULL);
 }
 
 void annot_list_free(AnnotList *l) {

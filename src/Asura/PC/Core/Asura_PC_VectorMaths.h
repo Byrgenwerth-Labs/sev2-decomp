@@ -319,8 +319,8 @@ public:
 
     __m128 GetM128() const;
 
-
-    Asura_AVector3 operator-() const;
+    // match: 0x00BD3450
+    Asura_AVector3 operator-() const { Asura_AVector3 xO; xO.m_afQ = _mm_sub_ps(_mm_asura_zero_ps(), m_afQ); return xO; }
     void operator+=(const Asura_AVector3 &);
     void operator-=(const Asura_AVector3 &);
 
@@ -2616,8 +2616,25 @@ inline void Asura_AMatrix4x4::SetPerspectiveForLH(const float fFovYRadians, cons
     m_axColumns[3].SetElements(0.0f, 0.0f, fT2, 0.0f);
 }
 
-class Asura_Ray;
 class Asura_Bounding_Box;
+
+class Asura_Ray {
+public:
+    Asura_Ray(const Asura_Vector_3 &, const Asura_Vector_3 &);
+    __m128 GetRayOriginX() const;
+    __m128 GetRayOriginY() const;
+    __m128 GetRayOriginZ() const;
+    __m128 GetInvRayDirX() const;
+    __m128 GetInvRayDirY() const;
+    __m128 GetInvRayDirZ() const;
+private:
+    __m128 m_xRayOriginX;
+    __m128 m_xRayOriginY;
+    __m128 m_xRayOriginZ;
+    __m128 m_xInvRayDirX;
+    __m128 m_xInvRayDirY;
+    __m128 m_xInvRayDirZ;
+};
 
 class Asura_QuadAABB {
 public:

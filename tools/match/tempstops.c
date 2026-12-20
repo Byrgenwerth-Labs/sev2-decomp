@@ -48,17 +48,22 @@ static bool has_line_comment(const char *line) {
     return false;
 }
 
-static bool is_any_annot(const char *s) {
+static const char *slash_body(const char *s) {
     const char *p = skip_ws(s);
-    if (!str_prefix(p, "// ")) return false;
-    p += 3;
+    if (p[0] != '/' || p[1] != '/') return NULL;
+    return skip_ws(p + 2);
+}
+
+static bool is_any_annot(const char *s) {
+    const char *p = slash_body(s);
+    if (!p) return false;
     return str_prefix(p, "match:") || str_prefix(p, "data:") || str_prefix(p, "vtable:") || str_prefix(p, "addr:");
 }
 
 static bool parse_match_va(const char *s, u32 *va_out) {
-    const char *p = skip_ws(s);
-    if (!str_prefix(p, "// match:")) return false;
-    p = skip_ws(p + 9);
+    const char *p = slash_body(s);
+    if (!p || !str_prefix(p, "match:")) return false;
+    p = skip_ws(p + 6);
     const char *e = p;
     while (*e && *e != ' ' && *e != '\t') e++;
     char *tok = xstrndup(p, (size_t)(e - p));
@@ -71,15 +76,8 @@ static bool parse_match_va(const char *s, u32 *va_out) {
 
 static void split_lines_preserve(const char *text, size_t len, StrList *out, bool *crlf_out, bool *trailing_nl_out) {
     *crlf_out = len >= 2 && memchr(text, '\r', len) != NULL;
-    *trailing_nl_out = len > 0 && text[len - 1] == '\n';
-    const char *p = text, *end = text + len;
-    while (p < end) {
-        const char *nl = memchr(p, '\n', (size_t)(end - p));
-        const char *le = nl ? nl : end;
-        if (le > p && le[-1] == '\r') le--;
-        vec_push(out, xstrndup(p, (size_t)(le - p)));
-        p = nl ? nl + 1 : end;
-    }
+    *trailing_nl_out = len > 0 && (text[len - 1] == '\n' || text[len - 1] == '\r');
+    *out = str_split_lines(text, len);
 }
 
 char *temp_stop_apply_text(const char *text, size_t len, TempStopEdit *edits, size_t nedits) {
@@ -111,8 +109,9 @@ char *temp_stop_apply_text(const char *text, size_t len, TempStopEdit *edits, si
             for (; code_idx < lines.len; code_idx++) {
                 const char *t = skip_ws(lines.data[code_idx]);
                 if (!*t) continue;
-                if (!str_prefix(t, "//") || is_any_annot(t)) break;
-                if (str_prefix(t, "// stop:") || str_prefix(t, "// pending:")) already_marked = true;
+                const char *cb = slash_body(t);
+                if (!cb || is_any_annot(t)) break;
+                if (str_prefix(cb, "stop:") || str_prefix(cb, "pending:")) already_marked = true;
             }
             if (already_marked) {
                 e->method = xstrdup("already has // stop: or // pending:");
@@ -142,7 +141,7 @@ char *temp_stop_apply_text(const char *text, size_t len, TempStopEdit *edits, si
             /* Strategy 3: join the signature onto its standalone '{' line on the function's PDB line. */
             size_t brace_idx = 0;
             bool found_brace = false;
-            for (size_t k = code_idx; k < lines.len && k < code_idx + 16; k++) {
+            for (size_t k = code_idx; k < lines.len && k < code_idx + 64; k++) {
                 if (k > code_idx && is_any_annot(lines.data[k])) break;
                 if (is_standalone_open_brace(lines.data[k])) {
                     brace_idx = k;
@@ -181,16 +180,20 @@ char *temp_stop_apply_text(const char *text, size_t len, TempStopEdit *edits, si
             /* Find the temp-layout // stop: line in the annotation block. */
             size_t s = 0;
             bool found_stop = false;
-            if (e->stop_line > e->annot_line && e->stop_line <= lines.len &&
-                str_prefix(skip_ws(lines.data[e->stop_line - 1]), TEMP_STOP_PREFIX)) {
+            const char *ts_body = TEMP_STOP_PREFIX + 3;
+            const char *cb0 = (e->stop_line > e->annot_line && e->stop_line <= lines.len)
+                                  ? slash_body(lines.data[e->stop_line - 1])
+                                  : NULL;
+            if (cb0 && str_prefix(cb0, ts_body)) {
                 s = e->stop_line - 1;
                 found_stop = true;
             } else {
                 for (size_t k = m + 1; k < lines.len; k++) {
                     const char *t = skip_ws(lines.data[k]);
                     if (!*t) continue;
-                    if (!str_prefix(t, "//") || is_any_annot(t)) break;
-                    if (str_prefix(t, TEMP_STOP_PREFIX)) {
+                    const char *cb = slash_body(t);
+                    if (!cb || is_any_annot(t)) break;
+                    if (str_prefix(cb, ts_body)) {
                         s = k;
                         found_stop = true;
                         break;
@@ -383,9 +386,9 @@ int temp_stops_finish(TempStopTracker *t, bool do_write, size_t nunits) {
         while (j < actions.len && str_ieq(actions.data[j].tf->file, file)) j++;
         size_t cnt = j - i;
 
-        u8 *data = NULL;
+        char *data = NULL;
         size_t size = 0;
-        if (!fs_read(file, &data, &size)) {
+        if (!fs_read_text(file, &data, &size, NULL)) {
             fprintf(stderr, "match: --temp-stops: %s: %s\n", file, err_msg());
             rc = 1;
             i = j;
@@ -402,7 +405,7 @@ int temp_stops_finish(TempStopTracker *t, bool do_write, size_t nunits) {
             edits[k].op = pa->op;
         }
 
-        char *updated = temp_stop_apply_text((const char *)data, size, edits, cnt);
+        char *updated = temp_stop_apply_text(data, size, edits, cnt);
         free(data);
 
         bool any_applied = false;

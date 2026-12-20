@@ -1402,7 +1402,7 @@ inline float Asura_Bounding_Box::GetSurfaceArea() const
 
 
 // match: 0x00FCE420
-// stop: SHARED REFERENT module-local helper copy (tool gap)
+// stop: SHARED REFERENT module-local LargeFloat copy (tool gap)
 inline void Asura_Bounding_Rectangle::Reset()
 {
 
@@ -2219,6 +2219,7 @@ static inline unsigned int Power(unsigned int x, unsigned int y)
 class Asura_RGBA;
 
 class Asura_SphericalHarmonics_Order2_RGB {
+    friend class Asura_Chunk_Stream;
     enum { NUMBER_OF_TERMS = 4, NUMBER_OF_COEFFICIENTS = 12 };
 
 public:
@@ -2662,8 +2663,8 @@ public:
         m_xCentre.Zero();
         m_xOrientation.Identity();
     }
-
     // match: 0x00DA5E30
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB)
     {
         SetHalfExtents(xBB);

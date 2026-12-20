@@ -57,6 +57,33 @@ static int run(int argc, char **argv) {
     CHECK(!fs_read(missing, &data, &size));
     CHECK(strstr(err_msg(), "missing.bin: cannot open") != NULL);
 
+    /* fs_read_text: UTF-8, UTF-8 BOM, UTF-16LE (BOM), UTF-16BE (BOM) */
+    {
+        char *p_bom = path_join(root, "bom.txt");
+        char *p_u16le = path_join(root, "u16le.txt");
+        char *p_u16be = path_join(root, "u16be.txt");
+        const u8 bom_bytes[] = {0xEF, 0xBB, 0xBF, 'a', '\n', 'b', '\n'};
+        const u8 u16le[] = {0xFF, 0xFE, '/', 0, '/', 0, ' ', 0, 'm', 0, '\n', 0};
+        const u8 u16be[] = {0xFE, 0xFF, 0, '/', 0, '/', 0, ' ', 0, 'm', 0, '\n'};
+        REQUIRE(fs_write_atomic(p_bom, bom_bytes, sizeof bom_bytes));
+        REQUIRE(fs_write_atomic(p_u16le, u16le, sizeof u16le));
+        REQUIRE(fs_write_atomic(p_u16be, u16be, sizeof u16be));
+        char *txt = NULL;
+        size_t tlen = 0;
+        FsTextEncoding enc = FS_TEXT_UTF8;
+        REQUIRE(fs_read_text(p_bom, &txt, &tlen, &enc));
+        CHECK(enc == FS_TEXT_UTF8_BOM && tlen == 4 && strcmp(txt, "a\nb\n") == 0);
+        free(txt);
+        REQUIRE(fs_read_text(p_u16le, &txt, &tlen, &enc));
+        CHECK(enc == FS_TEXT_UTF16LE && tlen == 5 && strcmp(txt, "// m\n") == 0);
+        free(txt);
+        REQUIRE(fs_read_text(p_u16be, &txt, &tlen, &enc));
+        CHECK(enc == FS_TEXT_UTF16BE && tlen == 5 && strcmp(txt, "// m\n") == 0);
+        free(txt);
+        fs_remove(p_bom), fs_remove(p_u16le), fs_remove(p_u16be);
+        free(p_bom), free(p_u16le), free(p_u16be);
+    }
+
     /* the tests run from the repository root (CTest's working directory) */
     const char *repo = sev2_root();
     REQUIRE(repo != NULL);

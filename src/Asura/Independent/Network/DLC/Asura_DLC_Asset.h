@@ -223,12 +223,11 @@ const Asura_DLC_RetailUnit *Asura_DLC_Asset<T>::GetDLCRetailUnit() const
 }
 
 
-
-
-
-
-
-
+template <typename T>
+unsigned int Asura_DLC_Asset<T>::GetBlueprintHash() const
+{
+    return m_uBlueprintHash;
+}
 
 
 
@@ -350,8 +349,8 @@ const T *Asura_DLC_Asset<T>::GetEntryByHash(unsigned int uHash)
 template <typename T>
 void Asura_DLC_Asset<T>::CreateAsset(Asura_Chunk_Stream &xStream)
 {
-    T *pxTemp = new T;
 
+    T *pxTemp = new T;
     if (pxTemp) {
 
         pxTemp->ReadFromChunkStream(xStream);

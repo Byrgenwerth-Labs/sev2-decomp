@@ -323,11 +323,13 @@ header inline functions), packing up to 32 statics per guard word within a funct
 ## Annotations
 
 The unit and every header under `src\` that its compile read (the PCH's recorded files included) are scanned for
-`// match: 0x<va>`, `// data: 0x<va>`, `// vtable: 0x<va>` and `// addr: 0x<va>` lines (AGENTS.md, "Units"), with
-the `// stop:` and `// pending:` lines that follow, then the name of the function defined next (the qualified name
+`// match: 0x<va>`, `// data: 0x<va>`, `// vtable: 0x<va>` and `// addr: 0x<va>` lines (AGENTS.md, "Units"), treating
+LF, CRLF, bare CR, UTF-8 BOM and UTF-16LE/BE alike, accepting flexible horizontal spacing after `//`, and skipping
+intervening `// stop:`, `// pending:`, qualified-name (`// Class::Method`) and `/* ... */` comments before single-
+or multi-line signatures. Then the name of the function defined next (the qualified name
 before its parameter list, including every C++03 operator: `Class::Method`, `Class::~Class`, `operator new[]`,
 `operator delete[]`, `Class::operator==`, `Class::operator()`, conversion operators such as `operator const void *`,
-and template operators) or of the variable defined next (the qualified name before
+function-pointer return types, and template operators) or of the variable defined next (the qualified name before
 its initialiser, array bounds, constructor arguments or `;`: `Class::s_pxInstance`, `g_afTable`; for a pointer to a
 function, the name in the parentheses), of the class defined next (`class`/`struct` and its name), or of the
 declaration that follows (a function's or a variable's). A `// match:` line before a template definition (a function
@@ -342,8 +344,10 @@ module; a `// vtable:` address must be a vtable's public, of the class defined n
 claims nothing: its address must be a procedure, global or public of the PDB, of the name the declaration gives. It
 may share an address with the `// match:` or `// data:` line of the unit that defines what it declares. Errors: an address where no PDB procedure starts, a name that is not the
 PDB's (an unqualified name may stand for the PDB's qualified one), a function annotated twice, both `stop:` and
-`pending:`, an annotation in the unit of a procedure that the PDB places in another module, no definition after
-the annotation. A **claimed** function (`match:` without `stop:` or `pending:`) that is compared and not `MATCH`
+`pending:`, an annotation in the unit of a procedure that the PDB places in another module, a `;`-terminated
+declaration after `// match:`, no definition after the annotation. A unit's own `// match:`, `// data:` or
+`// vtable:` annotation that could not be attached to any compared item in that unit prints a `WARN` line instead of
+being dropped silently. A **claimed** function (`match:` without `stop:` or `pending:`) that is compared and not `MATCH`
 makes the exit code 1; a header's annotation of a function this compile did not emit is ignored.
 
 ## --diff and --disasm

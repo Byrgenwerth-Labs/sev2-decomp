@@ -112,22 +112,34 @@ public:
     void Reset();
     void Copy(const Asura_GUIMenu_Trigger *pxSource);
     void SetEvent(Asura_GUIMenu_Trigger::Event_Type eEvent);
-    Asura_GUIMenu_Trigger::Event_Type GetEvent() const;
+    // match: 0x00F75000
+    Asura_GUIMenu_Trigger::Event_Type GetEvent() const { return m_eEventType; }
     void SetAction(Asura_GUIMenu_Trigger::Action_Type eAction);
     void RemoveAction(Asura_GUIMenu_Trigger::Action_Type eAction);
-    unsigned int GetActionSet() const;
-    unsigned int GetActionFlags() const;
-    void SetActionFlags(unsigned int uFlags);
+    // match: 0x00F75F20
+    unsigned int GetActionSet() const { return m_uActionFlags; }
+    // match: 0x00F75040
+    unsigned int GetActionFlags() const { return m_uActionFlags; }
+    // match: 0x00F767E0
+    void SetActionFlags(unsigned int uFlags) { m_uActionFlags = uFlags; }
     static Asura_GUIMenu_Trigger::Action_Type GetAction(unsigned int &uActionSet);
     bool IsActionSet(Asura_GUIMenu_Trigger::Action_Type eAction) const;
-    void SetPlaySoundEventHash(unsigned int uPlaySoundEvent);
-    unsigned int GetPlaySoundEventHash() const;
-    void SetDynamicMusicTriggerHash(unsigned int uDynamicMusicTrigger);
-    unsigned int GetDynamicMusicTriggerHash() const;
-    void SetDialogueEventHash(unsigned int uDynamicMusicTrigger);
-    unsigned int GetDialogueEventHash() const;
-    Asura_GUIMenu_ConditionVarManager *GetConditions();
-    bool IsConditionMet() const;
+    // match: 0x00F76830
+    void SetPlaySoundEventHash(unsigned int uPlaySoundEvent) { m_uPlaySoundEvent = uPlaySoundEvent; }
+    // match: 0x00F74550
+    unsigned int GetPlaySoundEventHash() const { return m_uPlaySoundEvent; }
+    // match: 0x00F76880
+    void SetDynamicMusicTriggerHash(unsigned int uDynamicMusicTrigger) { m_uDynamicMusicTrigger = uDynamicMusicTrigger; }
+    // match: 0x00F74590
+    unsigned int GetDynamicMusicTriggerHash() const { return m_uDynamicMusicTrigger; }
+    // match: 0x00F768D0
+    void SetDialogueEventHash(unsigned int uDynamicMusicTrigger) { m_uDynamicMusicTrigger = uDynamicMusicTrigger; }
+    // match: 0x00F745D0
+    unsigned int GetDialogueEventHash() const { return m_uDynamicMusicTrigger; }
+    // match: 0x00F76920
+    Asura_GUIMenu_ConditionVarManager *GetConditions() { return m_pxConditions; }
+    // match: 0x00F76120
+    bool IsConditionMet() const { return !m_pxConditions || m_pxConditions->IsConditionMet(); }
 private:
     /* 0x0000 */ Asura_GUIMenu_Trigger::Event_Type m_eEventType;
     /* 0x0004 */ unsigned int m_uActionFlags;
@@ -146,8 +158,10 @@ public:
     ~Asura_GUIMenu_Animator();
     void Initialise(bool bInitMenuPage);
     bool ShouldUseAnimator(unsigned int uStateFlags);
-    bool IsPlaying() const;
-    bool IsStartConditionMet() const;
+    // match: 0x00F71A80
+    bool IsPlaying() const { return m_bPlaying; }
+    // match: 0x00F713A0
+    bool IsStartConditionMet() const { return m_xStartConditions.IsConditionMet(); }
     void UpdateStartCondition();
     void UpdateConditionTriggers();
     bool ShouldStartActive();
@@ -156,7 +170,8 @@ public:
     bool IsLooping() const;
     bool IsAtEnd() const;
     float GetDuration() const;
-    float GetSpeed() const;
+    // match: 0x00F71BE0
+    float GetSpeed() const { return m_fSpeed; }
     float GetDelay() const;
     float GetTimer() const;
     Asura_Vector_2 GetVector2Data();
@@ -187,11 +202,13 @@ private:
     /* 0x0038 */ unsigned int m_uConditionsTriggered;
     union {
         /* 0x003C */ unsigned int m_uRuntimeFlags;
-        /* 0x003C:0 */ unsigned int m_bShouldStartActive : 1;
-        /* 0x003C:1 */ unsigned int m_bLastKnownIsStartConditionMet : 1;
-        /* 0x003C:2 */ unsigned int m_bInitialiseToEnd : 1;
-        /* 0x003C:3 */ unsigned int m_bPlaying : 1;
-        /* 0x003C:4 */ unsigned int m_bReverse : 1;
+        struct {
+            /* 0x003C:0 */ unsigned int m_bShouldStartActive : 1;
+            /* 0x003C:1 */ unsigned int m_bLastKnownIsStartConditionMet : 1;
+            /* 0x003C:2 */ unsigned int m_bInitialiseToEnd : 1;
+            /* 0x003C:3 */ unsigned int m_bPlaying : 1;
+            /* 0x003C:4 */ unsigned int m_bReverse : 1;
+        };
     };
 };
 
@@ -205,6 +222,7 @@ public:
 // guess: Asura_GUIMenu_Animator_Storage: out-of-line functions in Asura_GUIMenu_Animator.cpp (7)
 // pdbx: 0x1DCED, 1 bytes
 class Asura_GUIMenu_Animator_Storage {
+    friend class Asura_GUIMenu_Animator_Sequence;
 public:
     static void Initialise();
     static void Reset();
@@ -246,37 +264,58 @@ private:
     Asura_GUIMenu_Animator_Sequence(const Asura_GUIMenu_Animator_Sequence &);
 public:
     ~Asura_GUIMenu_Animator_Sequence();
-    ASURA_GUIMENU_ANIMATOR_DATA_TYPE GetDataType() const;
-    float GetDuration() const;
+    // match: 0x00F71ED0
+    ASURA_GUIMENU_ANIMATOR_DATA_TYPE GetDataType() const { return m_eDataType; }
+    // match: 0x00F71C20
+    float GetDuration() const { return m_fDuration; }
     float GetFrameTime(unsigned int u) const;
     void *GetFrameData(unsigned int u) const;
-    unsigned int GetNumberOfFrames() const;
-    unsigned int GetStateFlags() const;
-    unsigned int GetModifyType() const;
-    bool GetLoop() const;
-    bool GetInterpolate() const;
-    bool GetLoopBackAndForth() const;
-    bool GetPlayToEnd() const;
-    bool GetCrossFade() const;
-    bool GetUseGlobalTime() const;
+    // match: 0x00F73990
+    unsigned int GetNumberOfFrames() const { return m_uNumberOfFrames; }
+    // match: 0x00F71670
+    unsigned int GetStateFlags() const { return m_uStateFlags; }
+    // match: 0x00F71780
+    unsigned int GetModifyType() const { return m_uModifyType; }
+    // match: 0x00F718D0
+    bool GetLoop() const { return m_bLoop; }
+    // match: 0x00F72810
+    bool GetInterpolate() const { return m_bInterpolate; }
+    // match: 0x00F71910
+    bool GetLoopBackAndForth() const { return m_bLoopBackAndForth; }
+    // match: 0x00F72C40
+    bool GetPlayToEnd() const { return m_bPlayToEnd; }
+    // match: 0x00F72860
+    bool GetCrossFade() const { return m_bCrossFade; }
+    // match: 0x00F739D0
+    bool GetUseGlobalTime() const { return m_bUseGlobalTime; }
     void SetUseGlobalTime(bool);
-    void UpdateConsoleVar();
-    const Asura_GUIMenu_ConsoleVar &GetConsoleVar() const;
-    bool GetSmoothConsoleVar() const;
+    // match: 0x00F73A10
+    void UpdateConsoleVar() { m_xConsoleVar.UpdateConsoleVarPtr(); }
+    // match: 0x00F72DA0
+    const Asura_GUIMenu_ConsoleVar &GetConsoleVar() const { return m_xConsoleVar; }
+    // match: 0x00F73A70
+    bool GetSmoothConsoleVar() const { return m_bSmoothConsoleVar; }
     void SetSmoothConsoleVar(bool);
-    float GetSmoothFrameTime() const;
+    // match: 0x00F73AB0
+    float GetSmoothFrameTime() const { return m_fSmoothFrameTime; }
     void SetSmoothFrameTime(float);
-    ASURA_GUIMENU_ANIMATOR_EASE_TYPE GetEaseType() const;
+    // match: 0x00F73AF0
+    ASURA_GUIMENU_ANIMATOR_EASE_TYPE GetEaseType() const { return m_eEaseType; }
     void SetEaseType(ASURA_GUIMENU_ANIMATOR_EASE_TYPE);
-    unsigned int GetHashID() const;
+    // match: 0x00F74030
+    unsigned int GetHashID() const { return m_uHashID; }
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     static bool SkipChunkData(Asura_Chunk_Stream &xStream);
     static void Update();
-    static float GetGlobalTimer();
+    // match: 0x00F73B30
+    static float GetGlobalTimer() { return s_fGlobalAnimationTimer; }
     void AddTrigger(Asura_GUIMenu_Trigger xTrigger);
-    Asura_GUIMenu_Trigger_Collection *GetEditiableTriggerCollection();
-    const Asura_GUIMenu_Trigger_Collection *GetTriggerCollection() const;
-    static bool UseOldAnimStateFlags();
+    // match: 0x00F770C0
+    Asura_GUIMenu_Trigger_Collection *GetEditiableTriggerCollection() { return &m_xTriggers; }
+    // match: 0x00F714F0
+    const Asura_GUIMenu_Trigger_Collection *GetTriggerCollection() const { return &m_xTriggers; }
+    // match: 0x00F71200
+    static bool UseOldAnimStateFlags() { return s_bUseOldAnimStateFlags; }
     static void SetUseOldAnimStateFlags(bool);
 private:
     Asura_GUIMenu_Animator_Sequence &operator=(const Asura_GUIMenu_Animator_Sequence &);
@@ -297,11 +336,13 @@ private:
     /* 0x0044 */ ASURA_GUIMENU_ANIMATOR_EASE_TYPE m_eEaseType;
     union {
         /* 0x0048 */ unsigned int m_uFlags;
-        /* 0x0048:0 */ unsigned int m_bLoop : 1;
-        /* 0x0048:1 */ unsigned int m_bInterpolate : 1;
-        /* 0x0048:2 */ unsigned int m_bLoopBackAndForth : 1;
-        /* 0x0048:3 */ unsigned int m_bPlayToEnd : 1;
-        /* 0x0048:4 */ unsigned int m_bCrossFade : 1;
+        struct {
+            /* 0x0048:0 */ unsigned int m_bLoop : 1;
+            /* 0x0048:1 */ unsigned int m_bInterpolate : 1;
+            /* 0x0048:2 */ unsigned int m_bLoopBackAndForth : 1;
+            /* 0x0048:3 */ unsigned int m_bPlayToEnd : 1;
+            /* 0x0048:4 */ unsigned int m_bCrossFade : 1;
+        };
     };
     /* 0x004C */ unsigned int m_uHashID;
     static float s_fGlobalAnimationTimer;

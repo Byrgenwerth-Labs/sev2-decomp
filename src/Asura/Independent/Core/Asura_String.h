@@ -1,10 +1,10 @@
 #pragma once
 
 #include <wchar.h>
-
+#include "Core/Asura_Hash.h"
 class Asura_Vector_3;
 class Asura_String;
-unsigned int Asura_GetHashID_IgnoreExtension(const char *szString);
+
 class Asura_StringUtil {
 public:
     enum {
@@ -322,9 +322,8 @@ public:
     int GetLength() const;
     int GetSizeInBytes() const;
     int GetSizeInInts() const;
-    unsigned int GetHash() const;
-    // match: 0x00F89FC0
-    unsigned int GetHash_IgnoreExtension() const { return Asura_GetHashID_IgnoreExtension(Buffer); }
+
+
     bool IsNull() const;
     void MakeNull();
     bool IsBlank() const;
@@ -340,17 +339,17 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+    // match: 0x00C23AE0
+    // Asura_String::GetHash
+    unsigned int GetHash() const
+    {
+        return Asura_GetHashID(Buffer);
+    }
+    // match: 0x00F89FC0
+    unsigned int GetHash_IgnoreExtension() const
+    {
+        return Asura_GetHashID_IgnoreExtension(Buffer);
+    }
 
 
 

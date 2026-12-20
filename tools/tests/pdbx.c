@@ -709,6 +709,316 @@ static int test_module_aware_types(const char *base_dir) {
     return 0;
 }
 
+/* Union bitfield grouping in udt_write (used by `type` and `header`) and udt_emit_member_run (`header --bank`). */
+static int test_union_bitfields(const char *base_dir) {
+    char *dir = path_join(base_dir, "union_bf");
+    REQUIRE(fs_mkdirs(dir));
+
+    static const char types_tsv[] =
+        "# ti_hex\tkind\tname\tsize\tfwdref\tunique\tfields_hex\tdetail\tcomplete_hex\tproperty_hex\tndefs\n"
+        "0x1000\tbitfield\tunsigned int : 3\t4\t0\t\t\ttype=0x0075 bits=3 pos=0\t\t0x0000\t0\n"
+        "0x1001\tbitfield\tunsigned int : 7\t4\t0\t\t\ttype=0x0075 bits=7 pos=3\t\t0x0000\t0\n"
+        "0x1002\tbitfield\tunsigned int : 1\t4\t0\t\t\ttype=0x0075 bits=1 pos=10\t\t0x0000\t0\n"
+        "0x1003\tbitfield\tunsigned int : 1\t4\t0\t\t\ttype=0x0075 bits=1 pos=0\t\t0x0000\t0\n"
+        "0x1004\tbitfield\tunsigned int : 1\t4\t0\t\t\ttype=0x0075 bits=1 pos=1\t\t0x0000\t0\n"
+        "0x1005\tclass\tNode\t12\t0\tVNode@@\t0x2000\tcount=8\t\t0x0200\t1\n"
+        "0x1006\tstructure\tBfFirst\t4\t0\tUBfFirst@@\t0x2001\tcount=3\t\t0x0200\t1\n"
+        "0x1007\tunion\tExplicitUnion\t4\t0\tTExplicitUnion@@\t0x2002\tcount=5\t\t0x0200\t1\n"
+        "0x1008\tstructure\tPlainBf\t4\t0\tUPlainBf@@\t0x2003\tcount=2\t\t0x0200\t1\n";
+
+    static const char members_tsv[] =
+        "# owner_ti_hex\towner\tkind\toffset\ttype_hex\ttype_name\tname\tattr\tvtoff\tdecl\tbitpos\tbitlen\n"
+        /* Node: scalar + 3 consecutive bitfields at 0x0, then 2 scalars at 0x4 */
+        "0x1005\tNode\tmember\t0\t0x0075\tunsigned int\tm_uFlags\tpublic\t\tunsigned int m_uFlags\t\t\n"
+        "0x1005\tNode\tmember\t0\t0x1000\tunsigned int : 3\tm_eType\tpublic\t\tunsigned int m_eType : 3\t0\t3\n"
+        "0x1005\tNode\tmember\t0\t0x1001\tunsigned int : 7\tm_uBone\tpublic\t\tunsigned int m_uBone : 7\t3\t7\n"
+        "0x1005\tNode\tmember\t0\t0x1002\tunsigned int : 1\tm_bKill\tpublic\t\tunsigned int m_bKill : 1\t10\t1\n"
+        "0x1005\tNode\tmember\t4\t0x0075\tunsigned int\tm_uMeta\tpublic\t\tunsigned int m_uMeta\t\t\n"
+        "0x1005\tNode\tmember\t4\t0x0075\tunsigned int\tm_uEnt\tpublic\t\tunsigned int m_uEnt\t\t\n"
+        /* BfFirst: bitfields BEFORE overlapping scalar */
+        "0x1006\tBfFirst\tmember\t0\t0x1003\tunsigned int : 1\tm_bA\tpublic\t\tunsigned int m_bA : 1\t0\t1\n"
+        "0x1006\tBfFirst\tmember\t0\t0x1004\tunsigned int : 1\tm_bB\tpublic\t\tunsigned int m_bB : 1\t1\t1\n"
+        "0x1006\tBfFirst\tmember\t0\t0x0075\tunsigned int\tm_uRaw\tpublic\t\tunsigned int m_uRaw\t\t\n"
+        /* ExplicitUnion: scalar + two separate bitfield arms (resetting bitpos to 0) */
+        "0x1007\tExplicitUnion\tmember\t0\t0x0075\tunsigned int\tm_uRaw\tpublic\t\tunsigned int m_uRaw\t\t\n"
+        "0x1007\tExplicitUnion\tmember\t0\t0x1003\tunsigned int : 1\tm_bA\tpublic\t\tunsigned int m_bA : 1\t0\t1\n"
+        "0x1007\tExplicitUnion\tmember\t0\t0x1004\tunsigned int : 1\tm_bB\tpublic\t\tunsigned int m_bB : 1\t1\t1\n"
+        "0x1007\tExplicitUnion\tmember\t0\t0x1000\tunsigned int : 3\tm_uX\tpublic\t\tunsigned int m_uX : 3\t0\t3\n"
+        "0x1007\tExplicitUnion\tmember\t0\t0x1001\tunsigned int : 7\tm_uY\tpublic\t\tunsigned int m_uY : 7\t3\t7\n"
+        /* PlainBf: non-overlapping bitfields (must NOT wrap in union or struct) */
+        "0x1008\tPlainBf\tmember\t0\t0x1003\tunsigned int : 1\tm_bP\tpublic\t\tunsigned int m_bP : 1\t0\t1\n"
+        "0x1008\tPlainBf\tmember\t0\t0x1004\tunsigned int : 1\tm_bQ\tpublic\t\tunsigned int m_bQ : 1\t1\t1\n";
+
+    char *tp = path_join(dir, "types.tsv"), *mp = path_join(dir, "members.tsv");
+    REQUIRE(fs_write_atomic(tp, types_tsv, sizeof types_tsv - 1));
+    REQUIRE(fs_write_atomic(mp, members_tsv, sizeof members_tsv - 1));
+    free(tp), free(mp);
+
+    Tables ts;
+    memset(&ts, 0, sizeof ts);
+    ts.dir = dir;
+
+    /* 1. Node */
+    {
+        Writer w = {{0}, 1};
+        udt_write(&ts, 5, &w, 0, NULL);
+        const char *out = sb_cstr(&w.out);
+        CHECK(strstr(out, "    union {\n"
+                          "        /* 0x0000 */ unsigned int m_uFlags;\n"
+                          "        struct {\n"
+                          "            /* 0x0000:0 */ unsigned int m_eType : 3;\n"
+                          "            /* 0x0000:3 */ unsigned int m_uBone : 7;\n"
+                          "            /* 0x0000:10 */ unsigned int m_bKill : 1;\n"
+                          "        };\n"
+                          "    };\n") != NULL);
+        CHECK(strstr(out, "    union {\n"
+                          "        /* 0x0004 */ unsigned int m_uMeta;\n"
+                          "        /* 0x0004 */ unsigned int m_uEnt;\n"
+                          "    };\n") != NULL);
+        sb_free(&w.out);
+    }
+
+    /* 2. BfFirst (bitfields before scalar) */
+    {
+        Writer w = {{0}, 1};
+        udt_write(&ts, 6, &w, 0, NULL);
+        const char *out = sb_cstr(&w.out);
+        CHECK(strstr(out, "    union {\n"
+                          "        struct {\n"
+                          "            /* 0x0000:0 */ unsigned int m_bA : 1;\n"
+                          "            /* 0x0000:1 */ unsigned int m_bB : 1;\n"
+                          "        };\n"
+                          "        /* 0x0000 */ unsigned int m_uRaw;\n"
+                          "    };\n") != NULL);
+        sb_free(&w.out);
+    }
+
+    /* 3. ExplicitUnion (scalar + two separate bitfield arms) */
+    {
+        Writer w = {{0}, 1};
+        udt_write(&ts, 7, &w, 0, NULL);
+        const char *out = sb_cstr(&w.out);
+        CHECK(strstr(out, "    /* 0x0000 */ unsigned int m_uRaw;\n"
+                          "    struct {\n"
+                          "        /* 0x0000:0 */ unsigned int m_bA : 1;\n"
+                          "        /* 0x0000:1 */ unsigned int m_bB : 1;\n"
+                          "    };\n"
+                          "    struct {\n"
+                          "        /* 0x0000:0 */ unsigned int m_uX : 3;\n"
+                          "        /* 0x0000:3 */ unsigned int m_uY : 7;\n"
+                          "    };\n") != NULL);
+        sb_free(&w.out);
+    }
+
+    /* 4. PlainBf (no union/struct wrapper) */
+    {
+        Writer w = {{0}, 1};
+        udt_write(&ts, 8, &w, 0, NULL);
+        const char *out = sb_cstr(&w.out);
+        CHECK(strstr(out, "union {") == NULL);
+        CHECK(strstr(out, "    struct {") == NULL);
+        CHECK(strstr(out, "    /* 0x0000:0 */ unsigned int m_bP : 1;\n"
+                          "    /* 0x0000:1 */ unsigned int m_bQ : 1;\n") != NULL);
+        sb_free(&w.out);
+    }
+
+    for (int i = 0; i < T_COUNT; i++)
+        if (ts.loaded[i]) tsv_free(&ts.t[i]);
+    free(dir);
+    return 0;
+}
+
+/* linealign: blank-gap alignment for .cpp and .h, partial-gap handling, token neutrality, and statement report. */
+static int test_linealign(const char *base_dir) {
+    char *dir = path_join(base_dir, "linealign");
+    REQUIRE(fs_mkdirs(dir));
+
+    static const char funcs_tsv[] =
+        "# va\trva\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\tend_line\tret_type\tnparams\n"
+        "0x00401000\t0x00001000\t32\t32\tgproc\tFoo::Alpha\t?Alpha@Foo@@QAEXXZ\t0\tu.obj\tu.cpp\t10\t14\tvoid\t0\n"
+        "0x00401040\t0x00001040\t32\t32\tgproc\tFoo::Beta\t?Beta@Foo@@QAEXXZ\t0\tu.obj\tu.cpp\t24\t26\tvoid\t0\n"
+        "0x00401080\t0x00001080\t32\t32\tgproc\tFoo::Gamma\t?Gamma@Foo@@QAEXXZ\t0\tu.obj\tu.cpp\t27\t29\tvoid\t0\n"
+        "0x00402000\t0x00002000\t16\t16\tgproc\tBar::Get\t?Get@Bar@@QBEHXZ\t0\tu.obj\tu.h\t12\t12\tint\t0\n";
+    static const char lines_tsv[] =
+        "# func_va\toffset\tline\tis_statement\tfile\tmod\tva\n"
+        "0x00401000\t0\t10\t1\tu.cpp\t0\t0x00401000\n"
+        "0x00401000\t16\t11\t1\tu.cpp\t0\t0x00401010\n"
+        "0x00401000\t24\t14\t1\tu.cpp\t0\t0x00401018\n"
+        "0x00401040\t0\t24\t1\tu.cpp\t0\t0x00401040\n"
+        "0x00401040\t16\t25\t1\tu.cpp\t0\t0x00401050\n"
+        "0x00401040\t24\t26\t1\tu.cpp\t0\t0x00401058\n"
+        "0x00401080\t0\t27\t1\tu.cpp\t0\t0x00401080\n"
+        "0x00401080\t24\t29\t1\tu.cpp\t0\t0x00401098\n"
+        "0x00402000\t0\t12\t1\tu.h\t0\t0x00402000\n";
+
+    char *fp = path_join(dir, "functions.tsv"), *lp = path_join(dir, "lines.tsv");
+    REQUIRE(fs_write_atomic(fp, funcs_tsv, sizeof funcs_tsv - 1));
+    REQUIRE(fs_write_atomic(lp, lines_tsv, sizeof lines_tsv - 1));
+    free(fp), free(lp);
+
+    /* Case 1: .cpp with Alpha shifted down (+3, 6 blanks above -> exact), Beta shifted up (-2 -> exact),
+     * Gamma impossible to reach line 27 right after Beta's close at 26 because Gamma has 3 header lines
+     * (so gap exhausts and Gamma lands at 30 instead of 32, preserving all non-blank lines). */
+    char *cpp_path = path_join(dir, "u.cpp");
+    static const char orig_cpp[] =
+        "#include \"u.h\"\r\n"           /* L1 */
+        "\r\n"                           /* L2 */
+        "\r\n"                           /* L3 */
+        "\r\n"                           /* L4 */
+        "\r\n"                           /* L5 */
+        "\r\n"                           /* L6 */
+        "\r\n"                           /* L7 */
+        "\r\n"                           /* L8 */
+        "\r\n"                           /* L9 */
+        "// helper doc\r\n"              /* L10 */
+        "// match: 0x00401000\r\n"       /* L11 */
+        "// Foo::Alpha\r\n"              /* L12 */
+        "void Foo::Alpha()\r\n"          /* L13 */
+        "{\r\n"                          /* L14 (PDB 10 -> -4) */
+        "    int x = 1;\r\n"             /* L15 -> L11 (exact) */
+        "\r\n"                           /* L16 -> L12 (blank inside body MUST stay!) */
+        "    x = 2;\r\n"                 /* L17 -> L13 (off-table stmt!) */
+        "}\r\n"                          /* L18 -> L14 */
+        "\r\n"                           /* L19 */
+        "// match: 0x00401040\r\n"       /* L20 */
+        "// Foo::Beta\r\n"               /* L21 */
+        "void Foo::Beta()\r\n"           /* L22 */
+        "{\r\n"                          /* L23 -> L19 -> insert 5 -> L24 (PDB 24!) */
+        "    Alpha();\r\n"               /* L24 -> L25 */
+        "}\r\n"                          /* L25 -> L26 */
+        "\r\n"                           /* L26 */
+        "\r\n"                           /* L27 */
+        "// match: 0x00401080\r\n"       /* L28 */
+        "// Foo::Gamma\r\n"              /* L29 */
+        "void Foo::Gamma()\r\n"          /* L30 */
+        "{\r\n"                          /* L31 -> delete 2 blanks -> L30 (PDB 27, +3 partial) */
+        "    Beta();\r\n"
+        "}\r\n";
+    REQUIRE(fs_write_atomic(cpp_path, orig_cpp, sizeof orig_cpp - 1));
+
+    Tables ts;
+    memset(&ts, 0, sizeof ts);
+    ts.dir = dir;
+
+    /* Dry-run must not modify file and returns 1 because Gamma is partial. */
+    char *dry_argv[] = {cpp_path};
+    CHECK_U64((u64)cmd_linealign(&ts, 1, dry_argv), 1);
+    {
+        u8 *now = NULL;
+        size_t nsz = 0;
+        REQUIRE(fs_read(cpp_path, &now, &nsz));
+        CHECK(nsz == sizeof orig_cpp - 1 && memcmp(now, orig_cpp, nsz) == 0);
+        free(now);
+    }
+
+    /* Apply with --write. */
+    char *wr_argv[] = {cpp_path, "--write"};
+    CHECK_U64((u64)cmd_linealign(&ts, 2, wr_argv), 1);
+    {
+        u8 *now = NULL;
+        size_t nsz = 0;
+        REQUIRE(fs_read(cpp_path, &now, &nsz));
+        /* Token stream unchanged, CRLF preserved. */
+        CHECK(linealign_tokens_equal(orig_cpp, sizeof orig_cpp - 1, (const char *)now, nsz));
+        CHECK(strstr((const char *)now, "\r\n") != NULL);
+        StrList lines = str_split_lines((const char *)now, nsz);
+        /* Alpha's '{' at L10, doc comment at L6, internal blank at L12 preserved. */
+        CHECK(lines.len >= 32);
+        CHECK_STR(lines.data[5], "// helper doc");
+        CHECK_STR(lines.data[9], "{");
+        CHECK_STR(lines.data[11], "");
+        CHECK_STR(lines.data[13], "}");
+        /* Beta's '{' at L24, '}' at L26. */
+        CHECK_STR(lines.data[23], "{");
+        CHECK_STR(lines.data[25], "}");
+        /* Gamma immediately follows Beta (2 blanks deleted): // match: at L27, '{' at L30. */
+        CHECK_STR(lines.data[26], "// match: 0x00401080");
+        CHECK_STR(lines.data[29], "{");
+        strlist_free(&lines);
+        free(now);
+    }
+
+    /* Case 2: LF-only header with inline method inside class -> aligns cleanly to PDB line 12, preserves LF. */
+    char *h_path = path_join(dir, "u.h");
+    static const char orig_h[] =
+        "#pragma once\n"
+        "class Bar {\n"
+        "public:\n"
+        "    int m_v;\n"
+        "    // match: 0x00402000\n"
+        "    // Bar::Get\n"
+        "    int Get() const { return m_v; }\n" /* L7 -> PDB 12 (+5 blanks above) */
+        "};\n";
+    REQUIRE(fs_write_atomic(h_path, orig_h, sizeof orig_h - 1));
+    char *h_argv[] = {h_path, "--write"};
+    CHECK_U64((u64)cmd_linealign(&ts, 2, h_argv), 0);
+    {
+        u8 *now = NULL;
+        size_t nsz = 0;
+        REQUIRE(fs_read(h_path, &now, &nsz));
+        CHECK(linealign_tokens_equal(orig_h, sizeof orig_h - 1, (const char *)now, nsz));
+        CHECK(memchr(now, '\r', nsz) == NULL); /* LF preserved */
+        StrList lines = str_split_lines((const char *)now, nsz);
+        REQUIRE(lines.len >= 13);
+        CHECK(strstr(lines.data[11], "int Get() const { return m_v; }") != NULL);
+        strlist_free(&lines);
+        free(now);
+    }
+    /* linecheck on aligned header now returns 0! */
+    char *lc_argv[] = {h_path};
+    CHECK_U64((u64)cmd_linecheck(&ts, 1, lc_argv), 0);
+
+    /* Case 3: downstream already-aligned function caps earlier insertion so it stays on its PDB line. */
+    char *pin_path = path_join(dir, "pin.cpp");
+    static const char orig_pin[] =
+        "// match: 0x00401000\n"
+        "void Foo::Alpha()\n"
+        "{\n"  /* L3 vs PDB 10 (wants +7), but only 2 blanks before already-aligned Beta at L24 */
+        "}\n"  /* L4 */
+        "\n"   /* L5 (blank 1) */
+        "\n"   /* L6 (blank 2) */
+        "int g_sep1;\n" /* L7 */
+        "int g_sep2;\n" /* L8 */
+        "int g_sep3;\n" /* L9 */
+        "int g_sep4;\n" /* L10 */
+        "int g_sep5;\n" /* L11 */
+        "int g_sep6;\n" /* L12 */
+        "int g_sep7;\n" /* L13 */
+        "int g_sep8;\n" /* L14 */
+        "int g_sep9;\n" /* L15 */
+        "int g_sep10;\n" /* L16 */
+        "int g_sep11;\n" /* L17 */
+        "int g_sep12;\n" /* L18 */
+        "int g_sep13;\n" /* L19 */
+        "int g_sep14;\n" /* L20 */
+        "int g_sep15;\n" /* L21 */
+        "// match: 0x00401040\n" /* L22 */
+        "void Foo::Beta()\n"     /* L23 */
+        "{\n"                    /* L24 == PDB 24 (already aligned!) */
+        "}\n";                   /* L25 */
+    REQUIRE(fs_write_atomic(pin_path, orig_pin, sizeof orig_pin - 1));
+    char *pin_argv[] = {pin_path, "--write"};
+    CHECK_U64((u64)cmd_linealign(&ts, 2, pin_argv), 1); /* Alpha capped at +2 (L5 vs PDB 10) */
+    {
+        u8 *now = NULL;
+        size_t nsz = 0;
+        REQUIRE(fs_read(pin_path, &now, &nsz));
+        CHECK(linealign_tokens_equal(orig_pin, sizeof orig_pin - 1, (const char *)now, nsz));
+        StrList lines = str_split_lines((const char *)now, nsz);
+        REQUIRE(lines.len >= 25);
+        CHECK_STR(lines.data[4], "{");  /* Alpha moved from L3 -> L5 (+2) */
+        CHECK_STR(lines.data[23], "{"); /* Beta STAYED at L24 (PDB 24) */
+        strlist_free(&lines);
+        free(now);
+    }
+    free(pin_path);
+
+    for (int i = 0; i < T_COUNT; i++)
+        if (ts.loaded[i]) tsv_free(&ts.t[i]);
+    free(cpp_path), free(h_path), free(dir);
+    return 0;
+}
+
 static int test_fixture(const char *dir, const char *out) {
     char *pdb = path_join(dir, "pdbx_fixture.pdb"), *exe = path_join(dir, "pdbx_fixture.exe");
     if (!fs_is_file(pdb) || !fs_is_file(exe)) {
@@ -855,6 +1165,8 @@ static int test_fixture(const char *dir, const char *out) {
     if (!rc) rc = test_lift(out, exe, &t[0]);
     if (!rc) rc = test_place(out, exe, &t[0]);
     if (!rc) rc = test_module_aware_types(out);
+    if (!rc) rc = test_union_bitfields(out);
+    if (!rc) rc = test_linealign(out);
     for (int i = 0; i < T_COUNT; i++) tsv_free(&t[i]);
     free(pdb), free(exe);
     return rc;

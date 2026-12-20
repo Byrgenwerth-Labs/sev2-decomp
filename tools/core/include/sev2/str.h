@@ -38,6 +38,8 @@ char *str_replace_iprefix(const char *s, const char *prefix, const char *replace
 void str_lower(char *s);                         /* ASCII letters, in place */
 char *str_trim(char *s);                         /* strips spaces, tabs, CR and LF at both ends, in place */
 StrList str_split(const char *s, char sep);      /* every field, empty ones included: "a,,b" -> 3 fields */
+/* Splits text into lines on CRLF, LF, or bare CR, stripping line terminators ("a\nb\n" -> ["a", "b"]). */
+StrList str_split_lines(const char *text, size_t len);
 
 /* ---- numbers and hex -------------------------------------------------------------------------------------------
  * The parsers accept the whole string only (no spaces, no trailing text) and fail on overflow. str_parse_u64 and
