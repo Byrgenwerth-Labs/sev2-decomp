@@ -137,6 +137,11 @@ void Asura_MemHeap::SetCoreDetails(const Asura_Memheap_Core_Details *pxDetails)
 
 
 
+
+
+
+
+
 // match: 0x00CC6CE0
 // Asura_MemHeap::SetPageSize
 void Asura_MemHeap::SetPageSize(unsigned int uPageSize)
@@ -185,11 +190,6 @@ unsigned int Asura_MemHeap::GetFreeAllocatedSpace() const
 
     return uRet;
 }
-
-
-
-
-
 // match: 0x00CC7030
 // Asura_MemHeap::~Asura_MemHeap
 Asura_MemHeap::~Asura_MemHeap()
@@ -416,6 +416,10 @@ void Asura_MemHeap::SetContiguous()
 
 
 
+
+
+
+
 // match: 0x00CC77A0
 // Asura_MemHeap::GetChunkFromMemory
 Asura_Memheap_Malloc_Chunk *Asura_MemHeap::GetChunkFromMemory(void *pMem) const
@@ -474,6 +478,12 @@ const Asura_Memheap_Malloc_Chunk *Asura_MemHeap::GetBinAt(unsigned int uIndex) c
     const char *pcChunk = reinterpret_cast<const char *>(&m_xMallocState.m_apxMemoryBins[uIndex * 2]) - 8; // RULE-EXCEPTION: R4, dlmalloc bin pointer pun
     return reinterpret_cast<const Asura_Memheap_Malloc_Chunk *>(pcChunk); // RULE-EXCEPTION: R4, dlmalloc bin pointer pun
 }
+
+
+
+
+
+
 // match: 0x00CC7870
 // Asura_MemHeap::GetChunkAtOffset
 Asura_Memheap_Malloc_Chunk *Asura_MemHeap::GetChunkAtOffset(Asura_Memheap_Malloc_Chunk *pxChunk, unsigned int uOffset) const
@@ -487,6 +497,8 @@ Asura_Memheap_Malloc_Chunk *Asura_MemHeap::GetUnsortedChunks()
 {
     return GetBinAt(1u);
 } // pdbx: the closing brace's line entry is line 498
+
+
 
 
 
@@ -528,6 +540,14 @@ void Asura_MemHeap::MarkBin(unsigned int u)
 
 
 
+
+
+
+
+
+
+
+
 // match: 0x00CC88E0
 // Asura_MemHeap::GetLargebinIndex
 unsigned int Asura_MemHeap::GetLargebinIndex(unsigned int uSize) const
@@ -551,6 +571,13 @@ unsigned int Asura_MemHeap::GetLargebinIndex(unsigned int uSize) const
     m = 13 - n + (~(x >> 1) & x);
     return 32u + (m << 2) + ((uSize >> (m + 6)) & 3);
 }
+
+
+
+
+
+
+
 // match: 0x00CC8A00
 // Asura_MemHeap::GetFastbinIndex
 unsigned int Asura_MemHeap::GetFastbinIndex(unsigned int uSize) const
@@ -563,33 +590,6 @@ unsigned int Asura_MemHeap::GetSmallbinIndex(unsigned int uSize) const
 {
     return uSize >> 3;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00CC7340
 // Asura_MemHeap::Alloc
 void *Asura_MemHeap::Alloc(unsigned int uBytes, unsigned int uAlignment)
@@ -1108,6 +1108,12 @@ void *Asura_MemHeap::Alloc(unsigned int uBytes)
     MutexRelease();
     return pvMem;
 }
+
+
+
+
+
+
 // pdbx: overlap: the first line entry of Asura_MemHeap::MallocConsolidate is line 1121, but line 1121 is the first free one
 // match: 0x00CC8A90
 // Asura_MemHeap::MallocConsolidate
@@ -1189,6 +1195,12 @@ void Asura_MemHeap::MallocConsolidate()
         }
     } while (ppxFastbinChunk++ != ppxLastFastbinChunk);
 }
+
+
+
+
+
+
 // pdbx: overlap: the first line entry of Asura_MemHeap::MallocInitState is line 1208, but line 1206 is the first free one
 // match: 0x00CC8E20
 // Asura_MemHeap::MallocInitState
@@ -1210,6 +1222,7 @@ void Asura_MemHeap::MallocInitState()
     m_xMallocState.m_uPagesize = 4096u;
     m_xMallocState.m_uMaxPages = 0u;
 }
+
 // pdbx: overlap: the first line entry of Asura_MemHeap::Free is line 1230, but line 1227 is the first free one
 // match: 0x00CC8FA0
 // Asura_MemHeap::Free
@@ -1338,19 +1351,6 @@ void Asura_MemHeap::Free(void *pMem)
 
     MutexRelease();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1510,7 +1510,6 @@ void *Asura_MemHeap::Realloc(void *pvMemory, unsigned int uBytes)
 
 
 
-
     return GetMemoryFromChunk(pxNewChunk);
 }
 // pdbx: overlap: the first line entry of Asura_MemHeap::UpdateMallinfo is line 1519, but line 1521 is the first free one
@@ -1567,6 +1566,21 @@ void Asura_MemHeap::UpdateMallinfo() const
 
     m_bUpdateMallinfo = false;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00CC9B60
 // Asura_MemHeap::GetMallocInfo
 Asura_MallocInfo Asura_MemHeap::GetMallocInfo() const
@@ -1606,20 +1620,6 @@ void Asura_MemHeap::PrintMallocInfo() const
 
     MutexRelease();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -2337,6 +2337,8 @@ void Asura_MemHeap::Wipe()
 
     MutexRelease();
 }
+
+
 // match: 0x00CCAC60
 // Asura_MemHeap::EnableThreadSafety
 void Asura_MemHeap::EnableThreadSafety()
@@ -2358,8 +2360,6 @@ void Asura_MemHeap::DisableThreadSafetyWarning()
     m_bThreadSafetyWarningDisabled = true;
 } // pdbx: the closing brace's line entry is line 2362
 // pdbx: overlap: the first line entry of Asura_MemHeap::AcquireMutex is line 2366, but line 2366 is the first free one
-
-
 // match: 0x00CCAD50
 // Asura_MemHeap::AcquireMutex
 void Asura_MemHeap::AcquireMutex()
