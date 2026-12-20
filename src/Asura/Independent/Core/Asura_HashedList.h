@@ -1,7 +1,12 @@
 #pragma once
 
 template<typename T>
-class Asura_Hashed_Node;
+class Asura_Hashed_Node {
+public:
+    T *m_pxObject;
+    Asura_Hashed_Node<T> *m_pxNext;
+    bool m_bDeleted;
+};
 
 template<typename T>
 class Asura_Hashed_List {
@@ -30,11 +35,6 @@ protected:
     int m_iNumEntries;
     bool m_bTreatAsuraGuidUnregisteredAsANormalID;
 };
-
-
-
-
-
 
 
 
@@ -94,4 +94,139 @@ Asura_Hashed_List<T>::~Asura_Hashed_List()
 
     Clear();
     delete[] m_ppxHeadOfList;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template<typename T>
+bool Asura_Hashed_List<T>::AddToList(T *pxObject, bool bCheckForDuplicates)
+{
+    if (!bCheckForDuplicates || !FindObject(pxObject->GetGuid(), true)) {
+
+        int iIndex = GetHashIndex(pxObject->GetGuid());
+
+        Asura_Hashed_Node<T> *pxNewNode = new Asura_Hashed_Node<T>;
+
+        pxNewNode->m_pxObject = pxObject;
+        pxNewNode->m_pxNext = m_ppxHeadOfList[iIndex];
+        pxNewNode->m_bDeleted = false;
+
+        m_ppxHeadOfList[iIndex] = pxNewNode;
+        ++m_iNumEntries;
+        return true;
+    } else {
+
+
+        ASURA_ASSERTF(false, "Object (GUID %u) already exists in hashed list", pxObject->GetGuid());
+        return false;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template<typename T>
+T *Asura_Hashed_List<T>::FindObject(const unsigned int uGuid, const bool bIgnoreDestroyedEntities) const
+{
+    if (uGuid == 999 && !m_bTreatAsuraGuidUnregisteredAsANormalID) {
+        return NULL;
+    }
+    const int iIndex = GetHashIndex(uGuid);
+    Asura_Hashed_Node<T> *pxNode = m_ppxHeadOfList[iIndex];
+    while (pxNode != NULL) {
+        if (!pxNode->m_bDeleted && pxNode->m_pxObject->GetGuid() == uGuid) {
+            if (bIgnoreDestroyedEntities && pxNode->m_pxObject->IsDestroyed()) { // RULE-EXCEPTION: R17, target emits jmp over else at +0x91 (line 210)
+            } else {
+                return pxNode->m_pxObject;
+            }
+        }
+        pxNode = pxNode->m_pxNext;
+    }
+    return NULL;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template<typename T>
+int Asura_Hashed_List<T>::GetHashIndex(const unsigned int uGuid) const
+{
+    return (m_uHashSize - 1) & uGuid;
 }
