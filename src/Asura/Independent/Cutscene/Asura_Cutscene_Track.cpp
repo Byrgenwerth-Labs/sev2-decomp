@@ -427,8 +427,8 @@ void Asura_Cutscene_Track::GetPositionFromDistance(float distanceAlongTrack, Asu
 
 
 }
+
 // match: 0x00D4AF30
-// stop: REFERENT self-call through ILT 0x00B0C35C resolves to this procedure (tool gap)
 void Asura_Cutscene_Track::GetPositionFromTime(float fTime, Asura_Vector_3 *pxOutput, const Asura_Cutscene_Track *pxNextTrack) const {
 
     if (NumberOfPivots == 1) {
@@ -499,8 +499,8 @@ void Asura_Cutscene_Track::GetDirectionFromDistance(float distanceAlongTrack, As
         }
     }
 }
+
 // match: 0x00D4B360
-// stop: REFERENT self-call through ILT 0x00B1F0E7 resolves to this procedure (tool gap)
 void Asura_Cutscene_Track::GetDirectionFromTime(float fTime, Asura_Vector_3 *pxOutput, const Asura_Cutscene_Track *pxNextTrack) const {
     if (NumberOfPivots == 1) {
 
@@ -1208,8 +1208,8 @@ void Asura_Cutscene_Track::GetLerpAndSectionFromTime(float fTime, float &fLerp, 
     fLerp = u;
 }
 // match: 0x00D4DAF0
-void Asura_Cutscene_Track::GetPosition(int iSection, float fLerp, Asura_Vector_3 *pxOutput) const
-{
+// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
+void Asura_Cutscene_Track::GetPosition(int iSection, float fLerp, Asura_Vector_3 *pxOutput) const {
 
     if (PointFlags[iSection] & TRACK_POINT_STRAIGHT) {
 
