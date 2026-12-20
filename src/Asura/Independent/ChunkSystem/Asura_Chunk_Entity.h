@@ -19,7 +19,8 @@ public:
     static int GetCurrentMaskedVersion();
     /* 0x0010 */ int NumberOfMessageBlocks;
     static int s_iStaticMessageHeaderVersion;
-    static int GetStaticMessageHeaderVersion();
+    // match: 0x00F52550
+    static int GetStaticMessageHeaderVersion() { return s_iStaticMessageHeaderVersion; }
 };
 
 // guess: Asura_Chunk_Entity: out-of-line functions in Asura_Chunk_Entity.cpp (4)
