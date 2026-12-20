@@ -5,6 +5,7 @@
 
 class Asura_Blueprint;
 class Asura_Chunk_Stream;
+class Asura_Parameter;
 class Asura_String;
 
 struct Asura_BlueprintType {
@@ -15,21 +16,17 @@ struct Asura_BlueprintType {
     ~Asura_BlueprintType();
 };
 
-#include "Collections/Asura_Collection_HashTable.h"
-
-class Asura_Blueprint;
-struct Asura_BlueprintType;
-class Asura_Chunk_Stream;
-class Asura_Parameter;
-class Asura_String;
-
 // pdbx: 0x1400, 8 bytes
 struct Asura_Blueprint_Reference {
     /* 0x0000 */ unsigned int m_uBPTypeHashID;
     /* 0x0004 */ unsigned int m_uBPHashID;
     Asura_Blueprint_Reference();
     Asura_Blueprint_Reference(const Asura_Blueprint_Reference &xRef);
-    Asura_Blueprint_Reference(unsigned int uBPTypeHashID, unsigned int uBPHashID);
+    // match: 0x00C0DD30
+    Asura_Blueprint_Reference(unsigned int uBPTypeHashID, unsigned int uBPHashID)
+        : m_uBPTypeHashID(uBPTypeHashID), m_uBPHashID(uBPHashID)
+    {
+    }
     bool IsSet() const;
     void Reset();
     bool operator==(const Asura_Blueprint_Reference &xRHS) const;
@@ -43,15 +40,26 @@ struct Asura_Blueprint_Param_Reference {
     /* 0x0008 */ unsigned int m_uBPParamHashID;
     Asura_Blueprint_Param_Reference();
     Asura_Blueprint_Param_Reference(const Asura_Blueprint_Param_Reference &xRef);
-    Asura_Blueprint_Param_Reference(unsigned int uBPTypeHashID, unsigned int uBPHashID, unsigned int uBPParamHashID);
+    // match: 0x00C0DD80
+    Asura_Blueprint_Param_Reference(unsigned int uBPTypeHashID, unsigned int uBPHashID, unsigned int uBPParamHashID)
+        : m_uBPTypeHashID(uBPTypeHashID), m_uBPHashID(uBPHashID), m_uBPParamHashID(uBPParamHashID)
+    {
+    }
     bool IsSet() const;
     void Reset();
     bool operator==(const Asura_Blueprint_Param_Reference &xRHS) const;
     bool operator!=(const Asura_Blueprint_Param_Reference &) const;
 };
 
+extern const Asura_Blueprint_Reference xASURA_BP_REF_UNSET;
+extern const Asura_Blueprint_Param_Reference xASURA_BP_PARAM_REF_UNSET;
+
 // pdbx: 0x1DDF, 1 bytes
 class Asura_Blueprint_System {
+    friend class Asura_Blueprint_Type_Iterator;
+    friend class Asura_Blueprint_Type_ConstIterator;
+    friend class Asura_Blueprint_Iterator;
+    friend class Asura_Blueprint_ConstIterator;
 public:
     static void Initialise();
     static void Shutdown();
@@ -84,8 +92,526 @@ public:
 private:
     static Asura_BlueprintType *GetType(const unsigned int uTypeHashID);
 public:
-    typedef Asura_Collection_HashTable<unsigned int,Asura_BlueprintType *,Asura_Default_Hash<unsigned int> > TypeCollection;
+    typedef Asura_Collection_HashTable<unsigned int, Asura_BlueprintType *, Asura_Default_Hash<unsigned int> > TypeCollection;
 private:
-    static Asura_Collection_HashTable<unsigned int,Asura_BlueprintType *,Asura_Default_Hash<unsigned int> > s_xBlueprintTypes;
+    static Asura_Collection_HashTable<unsigned int, Asura_BlueprintType *, Asura_Default_Hash<unsigned int> > s_xBlueprintTypes;
     static const unsigned int uCURRENT_CHUNK_VERSION;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class Asura_Blueprint_Type_Iterator {
+public:
+    // match: 0x00C07760
+    Asura_Blueprint_Type_Iterator() : m_xIter(Asura_Blueprint_System::s_xBlueprintTypes.GetBegin()) {}
+    void Restart();
+    // match: 0x00C077C0
+    Asura_BlueprintType *GetCurrent() const { return m_xIter.GetData(); }
+    // match: 0x00C07820
+    bool Done() const { return m_xIter.IsDone(); }
+    // match: 0x00C07BA0
+    void Next() { m_xIter.Next(); }
+    // match: 0x00C07870
+    unsigned int GetCurrentHash() const { return m_xIter.GetKey(); }
+private:
+    Asura_Blueprint_System::TypeCollection::Iterator m_xIter;
+};
+
+class Asura_Blueprint_Type_ConstIterator {
+public:
+    // match: 0x00C06E10
+    Asura_Blueprint_Type_ConstIterator() : m_xIter(Asura_Blueprint_System::s_xBlueprintTypes.GetBegin()) {}
+    void Restart();
+    // match: 0x00C06E80
+    const Asura_BlueprintType *GetCurrent() const { return m_xIter.GetData(); }
+    // match: 0x00C06EE0
+    bool Done() const { return m_xIter.IsDone(); }
+    // match: 0x00C07260
+    void Next() { m_xIter.Next(); }
+    // match: 0x00C06F30
+    unsigned int GetCurrentHash() const { return m_xIter.GetKey(); }
+private:
+    Asura_Blueprint_System::TypeCollection::ConstIterator m_xIter;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+class Asura_Blueprint_Iterator {
+    Asura_Blueprint_Iterator(const Asura_Blueprint_Iterator &);
+    Asura_Blueprint_Iterator &operator=(const Asura_Blueprint_Iterator &);
+public:
+    // match: 0x00C07430
+    Asura_Blueprint_Iterator(const unsigned int uTypeHash = 0)
+        : m_uBlueprintTypeHash(uTypeHash), m_uCurrentBlueprintTypeHash(0), m_pxCurrentBlueprintType(NULL), m_pxBPTypeIter(NULL), m_pxBPIter(NULL)
+    {
+        Restart();
+    }
+    // match: 0x00C074D0
+    ~Asura_Blueprint_Iterator()
+    {
+        delete m_pxBPTypeIter;
+        delete m_pxBPIter;
+    }
+    void Restart(unsigned int uTypeHash);
+    // match: 0x00C07560
+    void Restart()
+    {
+        delete m_pxBPTypeIter;
+        m_pxBPTypeIter = NULL;
+        delete m_pxBPIter;
+        m_pxBPIter = NULL;
+
+        if (m_uBlueprintTypeHash == 0) {
+            m_pxBPTypeIter = new Asura_Blueprint_Type_Iterator;
+            if (!m_pxBPTypeIter->Done()) {
+                m_uCurrentBlueprintTypeHash = m_pxBPTypeIter->GetCurrentHash();
+                m_pxCurrentBlueprintType = m_pxBPTypeIter->GetCurrent();
+            }
+        } else {
+            m_pxBPTypeIter = NULL;
+            m_uCurrentBlueprintTypeHash = m_uBlueprintTypeHash;
+            m_pxCurrentBlueprintType = Asura_Blueprint_System::GetType(m_uBlueprintTypeHash);
+        }
+
+
+        if (m_pxCurrentBlueprintType != NULL) {
+
+
+
+            m_pxBPIter = new Asura_BlueprintType::BlueprintCollection::Iterator(m_pxCurrentBlueprintType->m_xBlueprints.GetBegin());
+        }
+    }
+
+
+
+
+
+
+    // match: 0x00C078C0
+    Asura_Blueprint *GetCurrent() const
+    {
+        return (m_pxBPIter != NULL) ? m_pxBPIter->GetData() : NULL;
+    }
+    // match: 0x00C07940
+    bool Done() const
+    {
+        return (m_pxBPIter != NULL) ? m_pxBPIter->IsDone() : true;
+    }
+    // match: 0x00C079C0
+    void Next()
+    {
+        if (m_pxBPIter == NULL) {
+            return;
+        }
+        m_pxBPIter->Next();
+        while (m_pxBPIter != NULL && m_pxBPIter->IsDone()) {
+            delete m_pxBPIter;
+            m_pxBPIter = NULL;
+            m_uCurrentBlueprintTypeHash = 0;
+            m_pxCurrentBlueprintType = NULL;
+
+            if (m_pxBPTypeIter != NULL && !m_pxBPTypeIter->Done()) {
+                m_pxBPTypeIter->Next();
+                if (!m_pxBPTypeIter->Done()) {
+                    m_uCurrentBlueprintTypeHash = m_pxBPTypeIter->GetCurrentHash();
+                    m_pxCurrentBlueprintType = m_pxBPTypeIter->GetCurrent();
+                    if (m_pxCurrentBlueprintType != NULL) {
+
+
+
+
+
+
+                        m_pxBPIter = new Asura_BlueprintType::BlueprintCollection::Iterator(m_pxCurrentBlueprintType->m_xBlueprints.GetBegin());
+                    }
+                }
+            }
+        }
+    }
+    unsigned int GetCurrentBlueprintTypeHash() const;
+    unsigned int GetBlueprintTypeHash() const;
+protected:
+    unsigned int m_uBlueprintTypeHash;
+    unsigned int m_uCurrentBlueprintTypeHash;
+    Asura_BlueprintType *m_pxCurrentBlueprintType;
+    Asura_Blueprint_Type_Iterator *m_pxBPTypeIter;
+    Asura_BlueprintType::BlueprintCollection::Iterator *m_pxBPIter;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+class Asura_Blueprint_ConstIterator {
+    Asura_Blueprint_ConstIterator(const Asura_Blueprint_ConstIterator &);
+    Asura_Blueprint_ConstIterator &operator=(const Asura_Blueprint_ConstIterator &);
+public:
+    // match: 0x00C06AE0
+    Asura_Blueprint_ConstIterator(const unsigned int uTypeHash = 0)
+        : m_uBlueprintTypeHash(uTypeHash), m_uCurrentBlueprintTypeHash(0), m_pxCurrentBlueprintType(NULL), m_pxBPTypeIter(NULL), m_pxBPIter(NULL)
+    {
+        Restart();
+    }
+    // match: 0x00C06B80
+    ~Asura_Blueprint_ConstIterator()
+    {
+        delete m_pxBPTypeIter;
+        delete m_pxBPIter;
+    }
+    // match: 0x00C06C10
+    void Restart()
+    {
+        delete m_pxBPTypeIter;
+        m_pxBPTypeIter = NULL;
+        delete m_pxBPIter;
+        m_pxBPIter = NULL;
+
+        if (m_uBlueprintTypeHash == 0) {
+            m_pxBPTypeIter = new Asura_Blueprint_Type_ConstIterator;
+            if (!m_pxBPTypeIter->Done()) {
+                m_uCurrentBlueprintTypeHash = m_pxBPTypeIter->GetCurrentHash();
+                m_pxCurrentBlueprintType = m_pxBPTypeIter->GetCurrent();
+            }
+        } else {
+            m_pxBPTypeIter = NULL;
+            m_uCurrentBlueprintTypeHash = m_uBlueprintTypeHash;
+            m_pxCurrentBlueprintType = Asura_Blueprint_System::GetType(m_uBlueprintTypeHash);
+        }
+
+
+
+        if (m_pxCurrentBlueprintType != NULL) {
+
+
+            m_pxBPIter = new Asura_BlueprintType::BlueprintCollection::ConstIterator(m_pxCurrentBlueprintType->m_xBlueprints.GetBegin());
+        }
+    }
+    // match: 0x00C06F80
+    const Asura_Blueprint *GetCurrent() const
+    {
+        return (m_pxBPIter != NULL) ? m_pxBPIter->GetData() : NULL;
+    }
+    // match: 0x00C07000
+    bool Done() const
+    {
+        return (m_pxBPIter != NULL) ? m_pxBPIter->IsDone() : true;
+    }
+    // match: 0x00C07080
+    void Next()
+    {
+        if (m_pxBPIter == NULL) {
+            return;
+        }
+        m_pxBPIter->Next();
+        while (m_pxBPIter != NULL && m_pxBPIter->IsDone()) {
+            delete m_pxBPIter;
+            m_pxBPIter = NULL;
+            m_uCurrentBlueprintTypeHash = 0;
+            m_pxCurrentBlueprintType = NULL;
+
+            if (m_pxBPTypeIter != NULL && !m_pxBPTypeIter->Done()) {
+                m_pxBPTypeIter->Next();
+                if (!m_pxBPTypeIter->Done()) {
+                    m_uCurrentBlueprintTypeHash = m_pxBPTypeIter->GetCurrentHash();
+                    m_pxCurrentBlueprintType = m_pxBPTypeIter->GetCurrent();
+                    if (m_pxCurrentBlueprintType != NULL) {
+
+
+
+
+
+
+                        m_pxBPIter = new Asura_BlueprintType::BlueprintCollection::ConstIterator(m_pxCurrentBlueprintType->m_xBlueprints.GetBegin());
+                    }
+                }
+            }
+        }
+    }
+    unsigned int GetCurrentBlueprintTypeHash() const;
+    unsigned int GetBlueprintTypeHash() const;
+protected:
+    unsigned int m_uBlueprintTypeHash;
+    unsigned int m_uCurrentBlueprintTypeHash;
+    const Asura_BlueprintType *m_pxCurrentBlueprintType;
+    Asura_Blueprint_Type_ConstIterator *m_pxBPTypeIter;
+    Asura_BlueprintType::BlueprintCollection::ConstIterator *m_pxBPIter;
 };

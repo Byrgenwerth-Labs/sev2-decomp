@@ -3,6 +3,26 @@
 #include "Collections/Asura_CollectionHelper_Allocation.h"
 #include "Collections/Asura_CollectionHelper_Iteration.h"
 
+template <class T>
+struct Asura_Collection_Param {
+    typedef const T &Type;
+};
+
+template <>
+struct Asura_Collection_Param<int> {
+    typedef const int Type;
+};
+
+template <>
+struct Asura_Collection_Param<unsigned int> {
+    typedef const unsigned int Type;
+};
+
+template <class T>
+struct Asura_Collection_Param<T *> {
+    typedef T *const Type;
+};
+
 class Asura_Collection {
 public:
     void SetAllocator(Asura_CollectionHelper_Allocation *);

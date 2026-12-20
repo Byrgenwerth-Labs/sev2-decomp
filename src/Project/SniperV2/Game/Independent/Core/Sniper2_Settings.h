@@ -49,9 +49,11 @@ public:
     static void SetLevelBriefingImageName(const char *szLevelName);
     static void SetLevelMapName(const char *szLevelName);
     static void SetLevelName(const char *szLevelName);
-    static const char *GetLevelName();
+    // match: 0x014EF3E0
+    static const char *GetLevelName() { return s_acLevelName; }
     static void SetGametypeName(const char *szGametypeName);
-    static const char *GetGametypeName();
+    // match: 0x01506CB0
+    static const char *GetGametypeName() { return s_acGametypeName; }
     static unsigned int GetLevelBriefingImageHashID();
     static unsigned int GetBaseLevelMapHashID();
     static unsigned int GetBaseMissionHashID();
@@ -62,8 +64,10 @@ public:
     static void SetExternalNetworkActive(bool bExternalNetwork);
     static void SetNumberOfLocalPlayers(unsigned int uNum);
     static void SetMaxNetPlayers(unsigned int uNum);
-    static void SetGameType(GameType eGameType);
-    static GameType GetGameType();
+    // match: 0x015069E0
+    static void SetGameType(GameType eGameType) { s_uGameType = eGameType; }
+    // match: 0x014FFAE0
+    static GameType GetGameType() { return static_cast<GameType>(s_uGameType); }
     static unsigned int GetGameTypeMinimumPlayers(GameType eGameType);
     static unsigned int GetGameTypeMaxScoreLimit(GameType eGameType);
     static void SetRequestedMultiplayerTeam(Sniper2_Settings::Team eTeam);
@@ -77,18 +81,22 @@ public:
     static bool GetIsUsingGameFrontEnd();
     static void SetIsUsingGameFrontEnd(bool bUsing);
     static bool GetIsDevelopment();
-    static bool IsSinglePlayer();
+    // match: 0x014E6D40
+    static bool IsSinglePlayer() { return s_bIsSinglePlayer; }
     static bool IsMultiPlayer();
     static bool IsCoop();
     static bool IsCompetitiveCoop();
     static bool IsAsymmetricalCoop();
     static bool IsAdversarialMP();
-    static void SetIsCompetitiveCoop(bool bCompetitiveCoop);
-    static void SetIsAdversarialMP(bool bAdversarialMP);
+    // match: 0x01506A20
+    static void SetIsCompetitiveCoop(bool bCompetitiveCoop) { s_bCompetitiveCoop = bCompetitiveCoop; }
+    // match: 0x01506A60
+    static void SetIsAdversarialMP(bool bAdversarialMP) { s_bAdversarialMP = bAdversarialMP; }
     static void SetIsSinglePlayer(bool bIsSinglePlayer);
     static bool IsTeamGameType(unsigned char ucGameType);
     static void LoadPlayerProfile(const Sniper2_PlayerProfile &xPlayerProfile);
-    static Sniper2_PlayerProfile &GetPlayerProfile();
+    // match: 0x014E88B0
+    static Sniper2_PlayerProfile &GetPlayerProfile() { return s_xPlayerProfile; }
     static void UpdatePlayerProfileAtMatchEnd(const Sniper2_PlayerInfo_Stats &xMatchEndStats, float fMatchTime);
     static void AddConsoleCommands();
     static bool ConsoleCmd_ChangeInvertedLook(const bool bHelp);
@@ -108,7 +116,8 @@ public:
     static bool GetIsGameEnding();
     static void SetIsGameEnding(bool bGameEnding);
     static bool GetIsChallengeMode();
-    static void SetIsChallengeMode(bool bChallengeMode);
+    // match: 0x015071F0
+    static void SetIsChallengeMode(bool bChallengeMode) { s_bChallengeMode = bChallengeMode; }
     static bool IsWindEnabled();
     static void SetWindEnabled(bool bUseWind);
     static bool IsGlintEnabled();
@@ -122,7 +131,8 @@ public:
     static void SetDifficultyBPWeapon(unsigned int uBPHash);
     static void SetDifficultyBPTactical(unsigned int uBPHash);
     static void SetDifficultyBPAI(unsigned int uBPHash);
-    static unsigned int GetDifficultyBPHash();
+    // match: 0x01506CF0
+    static unsigned int GetDifficultyBPHash() { return s_uDiffBPHash; }
     static const Asura_Blueprint *GetDifficultyBPWeapon();
     static const Asura_Blueprint *GetDifficultyBPTactical();
     static const Asura_Blueprint *GetDifficultyBPAI();
