@@ -224,7 +224,8 @@ public:
     bool IsRagdoll() const;
     bool IsClientPosAndOriTimeValid() const;
     float GetClientPosAndOriTime() const;
-    unsigned short GetFlagsToIgnore() const;
+    // match: 0x014987D0
+    unsigned short GetFlagsToIgnore() const { return m_usFlagsToIgnore; }
     void SetReady(bool);
     bool GetReady() const;
     bool IsInventoryFullAmmoInfo() const;

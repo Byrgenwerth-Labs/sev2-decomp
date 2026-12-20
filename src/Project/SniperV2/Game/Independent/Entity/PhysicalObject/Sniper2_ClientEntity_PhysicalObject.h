@@ -109,7 +109,8 @@ public:
     virtual void RegisterControlledByBulletCam(const Asura_Vector_3 &xPredictedPosition, const Asura_Matrix_3x3 &xPredictedOrientation, const bool bFatalHit, const bool bFirer, const bool bIndirectRegistration); // vtable +0x84
     virtual void UnregisterControlledByBulletCam(); // vtable +0x88
     bool IsControlledByBulletCam() const;
-    static void SetUseIgnoreForAIVisionFlagInLOSTest(const bool bUseIgnoreForAIVision);
+    // match: 0x01498AF0
+    static void SetUseIgnoreForAIVisionFlagInLOSTest(const bool bUseIgnoreForAIVision) { s_bUseIgnoreForAIVisionFlagInLOSTest = bUseIgnoreForAIVision; }
     static bool UseIgnoreForAIVisionFlagInLOSTest();
     virtual bool IsHostileToPlayer(bool bCheckAlive) const; // vtable +0x8C
 protected:
