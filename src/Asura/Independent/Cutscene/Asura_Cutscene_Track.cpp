@@ -805,22 +805,45 @@ float Asura_Cutscene_Track::GetEndTime() const
     }
     return fTime;
 }
+// match: 0x00D4C510
+float Asura_Cutscene_Track::GetSpeedFromTime(float fTime) const
+{
+    if (NumberOfPivots == 1) { return 0.0f; }
 
+    fTime = ConvertTimeToBeInRange(fTime);
 
 
+    int iSection;
+    float fLerp;
+    GetLerpAndSectionFromTime(fTime, fLerp, iSection, 0xc0);
 
+    if (iSection == NumberOfSections) { return 0.0f; }
 
+    if (PointDurations) {
 
 
+        if (fTime < PointArrivalTimes[iSection] + PointDurations[iSection]) {
 
+            return 0.0f;
+        }
+    }
 
+    if (m_uTrackFlags & 0x80) {
 
+        ASURA_ASSERT(m_pfPointSpeeds, "Speeds should have been calculated");
 
 
 
+        float v0 = m_pfPointSpeeds[iSection];
+        float v1 = m_pfPointSpeeds[iSection + 1];
 
 
+        float fDist = TotalLengths[iSection + 1] - TotalLengths[iSection];
+        if (fDist <= 0.0f) { return 0.0f; }
 
+        float fDuration = PointArrivalTimes[iSection + 1] - PointArrivalTimes[iSection];
+        if (PointDurations) { fDuration -= PointDurations[iSection]; }
+        if (fDuration <= 0.0f) { return 0.0f; }
 
 
 
@@ -840,8 +863,13 @@ float Asura_Cutscene_Track::GetEndTime() const
 
 
 
+        const float fScaledV0 = v0 * fDuration;
+        const float fScaledV1 = v1 * fDuration;
 
 
+        const float a = -4.0f * fDist + (fScaledV0 + fScaledV1) * 2.0f;
+        const float b = 6.0f * fDist - 4.0f * fScaledV0 - 2.0f * fScaledV1;
+        const float c = 2.0f * fScaledV0;
 
 
 
@@ -855,13 +883,30 @@ float Asura_Cutscene_Track::GetEndTime() const
 
 
 
+        return (3.0f * a * fLerp * fLerp + 2.0f * b * fLerp + c) / (2.0f * fDuration);
 
+    } else {
 
 
+        float fSectionLength = TotalLengths[iSection + 1] - TotalLengths[iSection];
+        float fSectionTime = PointArrivalTimes[iSection + 1] - PointArrivalTimes[iSection];
+        if (PointDurations) { fSectionTime -= PointDurations[iSection]; }
 
+        if (fSectionTime == 0.0f) { return 0.0f; }
+        return fSectionLength / fSectionTime;
+    }
+}
+// match: 0x00D4C960
+float Asura_Cutscene_Track::GetSpeedFromDistance(float fDistanceAlongTrack) const
+{
+    if (NumberOfPivots == 1) { return 0.0f; }
 
 
+    int iSection;
+    float fLerp;
+    GetLerpAndSectionFromDistance(fDistanceAlongTrack, fLerp, iSection);
 
+    if (iSection == NumberOfSections) { return 0.0f; }
 
 
 
@@ -872,13 +917,22 @@ float Asura_Cutscene_Track::GetEndTime() const
 
 
 
+    if (m_uTrackFlags & 0x80) {
 
+        ASURA_ASSERT(m_pfPointSpeeds, "Speeds should have been calculated");
 
 
 
+        float v0 = m_pfPointSpeeds[iSection];
+        float v1 = m_pfPointSpeeds[iSection + 1];
 
 
+        float fDist = TotalLengths[iSection + 1] - TotalLengths[iSection];
+        if (fDist <= 0.0f) { return 0.0f; }
 
+        float fDuration = PointArrivalTimes[iSection + 1] - PointArrivalTimes[iSection];
+        if (PointDurations) { fDuration -= PointDurations[iSection]; }
+        if (fDuration <= 0.0f) { return 0.0f; }
 
 
 
@@ -898,8 +952,13 @@ float Asura_Cutscene_Track::GetEndTime() const
 
 
 
+        const float fScaledV0 = v0 * fDuration;
+        const float fScaledV1 = v1 * fDuration;
 
 
+        const float a = -4.0f * fDist + (fScaledV0 + fScaledV1) * 2.0f;
+        const float b = 6.0f * fDist - 4.0f * fScaledV0 - 2.0f * fScaledV1;
+        const float c = 2.0f * fScaledV0;
 
 
 
@@ -913,78 +972,19 @@ float Asura_Cutscene_Track::GetEndTime() const
 
 
 
+        return (3.0f * a * fLerp * fLerp + 2.0f * b * fLerp + c) / (2.0f * fDuration);
 
+    } else {
 
 
+        float fSectionLength = TotalLengths[iSection + 1] - TotalLengths[iSection];
+        float fSectionTime = PointArrivalTimes[iSection + 1] - PointArrivalTimes[iSection];
+        if (PointDurations) { fSectionTime -= PointDurations[iSection]; }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        if (fSectionTime == 0.0f) { return 0.0f; }
+        return fSectionLength / fSectionTime;
+    }
+}
 
 
 
@@ -1033,4 +1033,294 @@ float Asura_Cutscene_Track::ConvertTimeToBeInRange(float fTime) const
         }
     }
     return fTime;
+}
+// match: 0x00D4D060
+void Asura_Cutscene_Track::GetLerpAndSectionFromDistance(float fDistance, float &fLerp, int &iSection) const
+{
+    ASURA_ASSERT(NumberOfPivots>=4, "Shouldn't be using this function on single point tracks");
+
+
+
+    if (fDistance < TotalLengths[0]) { fDistance = TotalLengths[0]; }
+    else if (fDistance > TotalLengths[NumberOfSections]) { fDistance = TotalLengths[NumberOfSections]; }
+
+
+    for (iSection = 0; iSection < NumberOfSections; ++iSection) {
+
+        if (fDistance <= TotalLengths[iSection + 1]) { break; }
+    }
+
+    float u;
+
+    float fSectionStart = TotalLengths[iSection];
+    float fSectionLength = TotalLengths[iSection + 1] - fSectionStart;
+    if (fSectionLength > 0.0f && fDistance > fSectionStart) {
+
+        u = (fDistance - fSectionStart) / fSectionLength;
+
+    } else {
+
+        u = 0.0f;
+    }
+
+
+    if ((m_uTrackFlags & 0x40) && m_pfSubTotalLengths) {
+
+        if (!(PointFlags[iSection] & 1)) {
+
+
+            float fNewDistance = TotalLengths[iSection] + (TotalLengths[iSection + 1] - TotalLengths[iSection]) * u;
+
+            int iSubSection = 0;
+            int iIndex = iSection * 20;
+            for (; iSubSection < 20; ++iSubSection, ++iIndex) {
+
+                if (fNewDistance <= m_pfSubTotalLengths[iIndex + 1]) { break; }
+            }
+
+            u = static_cast<float>(iSubSection) / 20.0f;
+
+            float fSubSectionLength = m_pfSubTotalLengths[iIndex + 1] - m_pfSubTotalLengths[iIndex];
+            float fDistanceInSubSection = fNewDistance - m_pfSubTotalLengths[iIndex];
+
+            if (fSubSectionLength > 0.0f && fDistanceInSubSection > 0.0f) {
+
+                u += fDistanceInSubSection / fSubSectionLength / 20.0f;
+                if (u > 1.0f) { u = 1.0f; }
+            }
+        }
+    }
+    fLerp = u;
+}
+// match: 0x00D4D400
+void Asura_Cutscene_Track::GetLerpAndSectionFromTime(float fTime, float &fLerp, int &iSection, unsigned int uTrackFlagsToIgnore) const
+{
+    ASURA_ASSERT(NumberOfPivots>=4, "Shouldn't be using this function on single point tracks");
+
+    fTime = ConvertTimeToBeInRange(fTime);
+
+
+    if (fTime < PointArrivalTimes[0]) { fTime = PointArrivalTimes[0]; }
+    else if (fTime > PointArrivalTimes[NumberOfSections]) { fTime = PointArrivalTimes[NumberOfSections]; }
+
+
+    for (iSection = 0; iSection < NumberOfSections; ++iSection) {
+
+        if (fTime <= PointArrivalTimes[iSection + 1]) { break; }
+    }
+
+    float u;
+
+    float fSectionStart = PointArrivalTimes[iSection] + (PointDurations ? PointDurations[iSection] : 0.0f);
+    float fSectionLength = PointArrivalTimes[iSection + 1] - fSectionStart;
+    if (fSectionLength > 0.0f && fTime > fSectionStart) {
+
+        u = (fTime - fSectionStart) / fSectionLength;
+
+    } else {
+
+        u = 0.0f;
+    }
+
+    unsigned int uTrackFlags = m_uTrackFlags & ~uTrackFlagsToIgnore;
+
+
+    if (fSectionLength > 0.0f && (uTrackFlags & 0x80)) {
+
+        ASURA_ASSERT(m_pfPointSpeeds, "Speeds should have been calculated");
+
+
+
+        float v0 = m_pfPointSpeeds[iSection];
+        float v1 = m_pfPointSpeeds[iSection + 1];
+
+
+        float fDist = TotalLengths[iSection + 1] - TotalLengths[iSection];
+        if (fDist > 0.0f) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            const float fScaledV0 = v0 * fSectionLength;
+            const float fScaledV1 = v1 * fSectionLength;
+
+
+            const float a = -4.0f * fDist + (fScaledV0 + fScaledV1) * 2.0f;
+            const float b = 6.0f * fDist - 4.0f * fScaledV0 - 2.0f * fScaledV1;
+            const float c = 2.0f * fScaledV0;
+
+
+            const float u2 = u * u;
+            const float u3 = u2 * u;
+
+            u = (a * u3 + b * u2 + c * u) / 2.0f;
+            u /= fDist;
+            if (u > 1.0f) { u = 1.0f; }
+            if (u < 0.0f) { u = 0.0f; }
+        }
+    }
+
+
+
+    if ((uTrackFlags & 0x40) && m_pfSubTotalLengths) {
+
+        if (!(PointFlags[iSection] & 1)) {
+
+
+            float fDistance = TotalLengths[iSection] + (TotalLengths[iSection + 1] - TotalLengths[iSection]) * u;
+
+            int iSubSection = 0;
+            int iIndex = iSection * 20;
+            for (; iSubSection < 20; ++iSubSection, ++iIndex) {
+
+                if (fDistance <= m_pfSubTotalLengths[iIndex + 1]) { break; }
+            }
+
+            u = static_cast<float>(iSubSection) / 20.0f;
+
+            float fSubSectionLength = m_pfSubTotalLengths[iIndex + 1] - m_pfSubTotalLengths[iIndex];
+            float fDistanceInSubSection = fDistance - m_pfSubTotalLengths[iIndex];
+
+            if (fSubSectionLength > 0.0f && fDistanceInSubSection > 0.0f) {
+
+                u += fDistanceInSubSection / fSubSectionLength / 20.0f;
+                if (u > 1.0f) { u = 1.0f; }
+            }
+        }
+    }
+    fLerp = u;
+}
+// match: 0x00D4DAF0
+void Asura_Cutscene_Track::GetPosition(int iSection, float fLerp, Asura_Vector_3 *pxOutput) const
+{
+
+    if (PointFlags[iSection] & 1) {
+
+        *pxOutput = Pivots[iSection + 1] * (1.0f - fLerp) + Pivots[iSection + 2] * fLerp;
+
+    } else {
+
+
+
+        bool bStraightBefore = iSection > 0 ? (PointFlags[iSection - 1] & 1) != 0 : false;
+        bool bStraightAfter = iSection < NumberOfSections - 1 ? (PointFlags[iSection + 1] & 1) != 0 : false;
+
+        if (bStraightBefore || bStraightAfter) {
+
+            Asura_Vector_3 axPivots[4];
+
+
+            axPivots[1] = Pivots[iSection + 1];
+            axPivots[2] = Pivots[iSection + 2];
+
+            if (bStraightBefore) {
+
+                axPivots[0] = Pivots[iSection + 2] + Pivots[iSection] - Pivots[iSection + 1];
+
+            } else {
+
+                axPivots[0] = Pivots[iSection];
+            }
+
+            if (bStraightAfter) {
+
+                axPivots[3] = Pivots[iSection + 1] + Pivots[iSection + 3] - Pivots[iSection + 2];
+
+            } else {
+
+                axPivots[3] = Pivots[iSection + 3];
+            }
+
+            SmoothTrackPosition(axPivots, fLerp, pxOutput);
+
+
+        } else {
+
+
+            SmoothTrackPosition(&Pivots[iSection], fLerp, pxOutput);
+        }
+    }
+
+}
+
+
+// match: 0x00D4DE70
+float LengthOfTrackSection(Asura_Vector_3 *axPivots, int iSectionFlags)
+{
+    if (iSectionFlags & 1) {
+
+        return (axPivots[2] - axPivots[1]).Magnitude();
+
+    } else {
+
+
+
+        Asura_Vector_3 axSegmentPoints[21];
+        int i;
+
+        for (i = 0; i <= 20; ++i) {
+
+            float f = static_cast<float>(i) / 20.0f;
+            SmoothTrackPosition(axPivots, f, &axSegmentPoints[i]);
+        }
+
+        float fLength = 0.0f;
+        for (i = 0; i < 20; ++i) {
+
+            fLength += (axSegmentPoints[i] - axSegmentPoints[i + 1]).Magnitude();
+        }
+        return fLength;
+    }
+}
+
+
+
+
+// match: 0x00D4E070
+void SmoothTrackPosition(const Asura_Vector_3 *pivots, float u, Asura_Vector_3 *output)
+{
+    ASURA_ASSERT(u >= 0.0f && u <= 1.0f, "cubic spline parameter out of range");
+
+    const Asura_Vector_3 &pivot_0 = *pivots++;
+    const Asura_Vector_3 &pivot_1 = *pivots++;
+    const Asura_Vector_3 &pivot_2 = *pivots++;
+    const Asura_Vector_3 &pivot_3 = *pivots;
+    float u2 = u * u;
+    float u3 = u2 * u;
+
+    {
+        float a = -pivot_0.x + 3.0f * pivot_1.x - 3.0f * pivot_2.x + pivot_3.x;
+        float b = 2.0f * pivot_0.x - 5.0f * pivot_1.x + 4.0f * pivot_2.x - pivot_3.x;
+        float c = -1.0f * pivot_0.x + pivot_2.x;
+        output->x = (a * u3 + b * u2 + c * u) / 2.0f + pivot_1.x;
+    }
+    {
+        float a = -pivot_0.y + 3.0f * pivot_1.y - 3.0f * pivot_2.y + pivot_3.y;
+        float b = 2.0f * pivot_0.y - 5.0f * pivot_1.y + 4.0f * pivot_2.y - pivot_3.y;
+        float c = -1.0f * pivot_0.y + pivot_2.y;
+        output->y = (a * u3 + b * u2 + c * u) / 2.0f + pivot_1.y;
+    }
+    {
+        float a = -pivot_0.z + 3.0f * pivot_1.z - 3.0f * pivot_2.z + pivot_3.z;
+        float b = 2.0f * pivot_0.z - 5.0f * pivot_1.z + 4.0f * pivot_2.z - pivot_3.z;
+        float c = -1.0f * pivot_0.z + pivot_2.z;
+        output->z = (a * u3 + b * u2 + c * u) / 2.0f + pivot_1.z;
+    }
 }
