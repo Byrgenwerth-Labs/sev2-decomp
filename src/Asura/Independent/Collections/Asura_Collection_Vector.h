@@ -2,9 +2,28 @@
 
 #include "Collections/Asura_Collection.h"
 #include "Collections/Asura_Iterator_RandomAccessData.h"
+#include <new>
+#include "Core/Asura_MemoryManagement_DebugOff.h"
+
+// guess: parameter-passing trait matching PDB's by-value for scalars/pointers and const-ref for aggregates.
+template <class T> struct Asura_Collection_Vector_Param { typedef const T &Type; };
+template <class T> struct Asura_Collection_Vector_Param<T *> { typedef T *const Type; };
+template <> struct Asura_Collection_Vector_Param<bool> { typedef const bool Type; };
+template <> struct Asura_Collection_Vector_Param<char> { typedef const char Type; };
+template <> struct Asura_Collection_Vector_Param<unsigned char> { typedef const unsigned char Type; };
+template <> struct Asura_Collection_Vector_Param<short> { typedef const short Type; };
+template <> struct Asura_Collection_Vector_Param<unsigned short> { typedef const unsigned short Type; };
+template <> struct Asura_Collection_Vector_Param<int> { typedef const int Type; };
+template <> struct Asura_Collection_Vector_Param<unsigned int> { typedef const unsigned int Type; };
+template <> struct Asura_Collection_Vector_Param<long> { typedef const long Type; };
+template <> struct Asura_Collection_Vector_Param<unsigned long> { typedef const unsigned long Type; };
+template <> struct Asura_Collection_Vector_Param<float> { typedef const float Type; };
+template <> struct Asura_Collection_Vector_Param<double> { typedef const double Type; };
 
 template <class T>
 class Asura_Collection_Vector : public Asura_Collection {
+    friend class Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<T> >;
+    friend class Asura_Iterator_RandomAccess<Asura_Collection_Vector<T> >;
 public:
     typedef Asura_Collection_Vector<T> THIS_CLASS;
     typedef Asura_Collection PARENT;
@@ -13,37 +32,782 @@ public:
     typedef Asura_Iterator_RandomAccess<THIS_CLASS> Iterator;
     typedef Asura_ConstIterator_RandomAccess<THIS_CLASS> ConstIterator;
     typedef Asura_ConstIterator_RandomAccess<THIS_CLASS> SaveIterator;
+    typedef typename Asura_Collection_Vector_Param<T>::Type ParamType;
 
     Asura_Collection_Vector(const Asura_Collection_Vector<T> &);
-    Asura_Collection_Vector(const unsigned int, Asura_CollectionHelper_Allocation * = 0);
-    Asura_Collection_Vector(Asura_CollectionHelper_Allocation * = 0);
+    Asura_Collection_Vector(const unsigned int uCapacity, Asura_CollectionHelper_Allocation *pxAllocator = 0);
+    Asura_Collection_Vector(Asura_CollectionHelper_Allocation *pxAllocator = 0);
     ~Asura_Collection_Vector();
     Asura_Collection_Vector<T> &operator=(const Asura_Collection_Vector<T> &);
     bool operator==(const Asura_Collection_Vector<T> &) const;
 
-    bool Reserve(const unsigned int);
+    bool Reserve(const unsigned int uCapacity);
     void Release();
-    bool PushBack(const T);
-    bool PushFront(const T);
+    bool PushBack(ParamType xData);
+    bool PushFront(ParamType xData);
     void Clear();
     bool PopBack();
     bool PopFront();
-    const T &operator[](const unsigned int) const;
-    T &operator[](const unsigned int);
-    bool IsIndexValid(const unsigned int) const;
-    unsigned int GetSize() const;
-    unsigned int GetCapacity() const;
-    bool IsEmpty() const;
-    bool IsFull() const;
+    T &operator[](const unsigned int uIndex);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00D22D70
+    const T &operator[](const unsigned int uIndex) const { ASURA_ASSERT(IsIndexValid(uIndex), "Index out of range"); return m_pxData[uIndex]; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00D22FD0
+    bool IsIndexValid(const unsigned int uIndex) const { return uIndex < m_uSize; }
+
+
+
+
+
+    // match: 0x00D227B0
+    unsigned int GetSize() const { return m_uSize; }
+    // match: 0x00D27040
+    unsigned int GetCapacity() const { return m_uCapacity; }
+    // match: 0x00BEDD60
+    bool IsEmpty() const { return m_uSize == 0; }
+    // match: 0x00D24380
+    bool IsFull() const { return m_uSize == m_uCapacity; }
     ConstIterator GetBegin() const;
     Iterator GetBegin();
     ConstIterator GetEnd() const;
     Iterator GetEnd();
-    ConstIterator BeginIteration() const;
-    Iterator BeginIteration();
+
+
+
+
+
+
+
+    // match: 0x00D227F0
+    Iterator BeginIteration() { return GetBegin(); }
+    // match: 0x00D22850
+    ConstIterator BeginIteration() const { return GetBegin(); }
 
 private:
     unsigned int m_uCapacity;
     unsigned int m_uSize;
     T *m_pxData;
+
+    T *Allocate(const unsigned int uCapacity);
+    void Deallocate(T *&pxDataArray);
+    static T *ElementConstructor(T *pxArray, const unsigned int uIndex, ParamType xData);
+    static T *ElementDestructor(T *pxArray, const unsigned int uIndex);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00D23020
+    T *GetPointerToBegin() { return m_pxData; }
+
+
+    // match: 0x00D243D0
+    const T *GetPointerToBegin() const { return m_pxData; }
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00D23CD0
+template <class T>
+inline Asura_Collection_Vector<T>::Asura_Collection_Vector(const unsigned int uCapacity, Asura_CollectionHelper_Allocation *pxAllocator)
+    : Asura_Collection(pxAllocator), m_uCapacity(0u), m_uSize(0u), m_pxData(NULL)
+{
+    Reserve(uCapacity);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00D23D60
+template <class T>
+inline Asura_Collection_Vector<T>::~Asura_Collection_Vector()
+{
+    Release();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00D23DC0
+template <class T>
+inline bool Asura_Collection_Vector<T>::Reserve(const unsigned int uCapacity)
+{
+    if (uCapacity > m_uCapacity) {
+        T *pxNewData = Allocate(uCapacity);
+        if (pxNewData == NULL) {
+            return false;
+        } else {
+            for (unsigned int u = 0u; u < m_uSize; ++u) {
+                ElementConstructor(pxNewData, u, m_pxData[u]);
+                ElementDestructor(m_pxData, u);
+            }
+
+            Deallocate(m_pxData);
+
+            m_pxData = pxNewData;
+            m_uCapacity = uCapacity;
+            return true;
+        }
+    } else {
+        return true;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00D255F0
+template <class T>
+inline void Asura_Collection_Vector<T>::Release()
+{
+    Clear();
+    Deallocate(m_pxData);
+    m_uCapacity = 0u;
+}
+
+
+
+
+
+
+
+// match: 0x00D240F0
+template <class T>
+inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>::GetBegin()
+{
+    return Asura_CollectionIterator_Factory<Iterator>::Create(*this, GetPointerToBegin());
+}
+
+
+
+
+
+
+// match: 0x00D24080
+template <class T>
+inline typename Asura_Collection_Vector<T>::ConstIterator Asura_Collection_Vector<T>::GetBegin() const
+{
+    return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this, GetPointerToBegin());
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00D23EE0
+template <class T>
+inline bool Asura_Collection_Vector<T>::PushBack(ParamType xData)
+{
+    if (IsFull()) {
+        ASURA_ASSERT(false, "Array size has reached capacity");
+        return false;
+    } else {
+        const T *pxElement = ElementConstructor(m_pxData, m_uSize++, xData);
+        return pxElement != NULL;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00D23FF0
+template <class T>
+inline void Asura_Collection_Vector<T>::Clear()
+{
+    for (unsigned int u = 0u; u < m_uSize; ++u) {
+        ElementDestructor(m_pxData, u);
+    }
+    m_uSize = 0u;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00D25660
+template <class T>
+inline T *Asura_Collection_Vector<T>::Allocate(const unsigned int uCapacity)
+{
+    T *pxDataArray;
+    if (m_pxAllocator == NULL) {
+        const unsigned int uNumBytes = uCapacity * sizeof(T);
+        pxDataArray = reinterpret_cast<T *>(new (__FILE__, __LINE__, 0) unsigned char[uNumBytes]); // RULE-EXCEPTION: R4, raw byte buffer allocation for placement-new vector storage
+    } else {
+        m_pxAllocator->AllocateArray<T>(pxDataArray, uCapacity);
+    }
+
+    return pxDataArray;
+}
+
+
+
+
+
+
+// match: 0x00D25750
+template <class T>
+inline void Asura_Collection_Vector<T>::Deallocate(T *&pxDataArray)
+{
+    if (m_pxAllocator == NULL) {
+        unsigned char *pucData = reinterpret_cast<unsigned char *>(pxDataArray); // RULE-EXCEPTION: R4, raw byte buffer deallocation for placement-new vector storage
+        delete [] pucData;
+    } else {
+        m_pxAllocator->DeallocateArray<T>(pxDataArray);
+    }
+    pxDataArray = NULL;
+}
+
+
+
+
+
+
+
+
+// match: 0x00D257F0
+template <class T>
+inline T *Asura_Collection_Vector<T>::ElementConstructor(T *pxArray, const unsigned int uIndex, ParamType xData)
+{
+    T *pxData = &pxArray[uIndex];
+    new (pxData) T(xData);
+    return pxData;
+}
+
+
+
+
+
+
+
+// match: 0x00D258A0
+template <class T>
+inline T *Asura_Collection_Vector<T>::ElementDestructor(T *pxArray, const unsigned int uIndex)
+{
+    T *pxData = &pxArray[uIndex];
+    pxData->~T();
+    return pxData;
+}
+
+#include "Core/Asura_MemoryManagement_DebugOn.h"

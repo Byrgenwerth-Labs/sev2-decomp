@@ -23,3 +23,84 @@ public:
     TData *GetDataPointer();
     TData &GetData();
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template<class Iterator>
+class Asura_CollectionIterator_Factory {
+public:
+    // match: 0x00CF3200
+    template<class Collection>
+    static Iterator CreateInvalid(Collection &xCollection)
+    {
+        return Iterator(false, xCollection);
+    }
+
+    // match: 0x00D25510
+    template<class Collection>
+    static Iterator Create(Collection &xCollection)
+    {
+        const bool bEmpty = xCollection.IsEmpty();
+        return Iterator(!bEmpty, xCollection);
+    }
+
+    // match: 0x00D258F0
+    template<class Collection, class InitialData>
+    static Iterator Create(Collection &xCollection, InitialData *pxInitial)
+    {
+        if (pxInitial == NULL) {
+            return Iterator(false, xCollection);
+        } else {
+            return Iterator(xCollection, *pxInitial);
+        }
+    }
+};

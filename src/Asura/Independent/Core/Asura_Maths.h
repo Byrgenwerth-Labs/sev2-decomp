@@ -620,8 +620,8 @@ inline void Asura_Random::SetCurrentState(int iLow, int iHigh) { s_xSharedGenera
 
 
 
-
-
+// match: 0x00CF0560
+inline float Asura_Vector_2::operator[](unsigned int u) const { return Element[u]; }
 
 
 
