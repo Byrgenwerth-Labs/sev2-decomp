@@ -22,6 +22,7 @@ enum ASURA_DIALOGUE_PLAYBACK_TYPE {
 
 // pdbx: 0x24702, 76 bytes
 class Asura_Dialogue_Event {
+    friend class Asura_Dialogue_Storage;
     friend class Asura_Chunk_Dialogue_Event;
     Asura_Dialogue_Event(const char *szName);
 public:
@@ -63,9 +64,9 @@ private:
     /* 0x002C */ float m_fReplayDelayTime;
     /* 0x0030 */ float m_fPlaybackDelayMin;
     /* 0x0034 */ float m_fPlaybackDelayMax;
-    /* 0x0038 */ float m_fLastPlayTime;
-    /* 0x003C */ int m_iPreviousItem;
-    /* 0x0040 */ int m_iNextItem;
+    /* 0x0038 */ mutable float m_fLastPlayTime;
+    /* 0x003C */ mutable int m_iPreviousItem;
+    /* 0x0040 */ mutable int m_iNextItem;
     /* 0x0044 */ Asura_PrimeSearch *m_pxPrimeSearch;
     /* 0x0048 */ unsigned char m_ucPlayProbability;
     /* 0x0049 */ unsigned char m_ucPriority;
@@ -74,6 +75,7 @@ private:
 
 // pdbx: 0x88C9, 108 bytes
 class Asura_Dialogue_Line {
+    friend class Asura_Dialogue_Storage;
     friend class Asura_Chunk_Dialogue_Event;
     friend class Asura_Chunk_Dialogue_Line;
     Asura_Dialogue_Line(const char *szName);
@@ -82,11 +84,13 @@ public:
     unsigned int GetCharacter() const;
     bool GetAlwaysShowSubtitle() const;
     const wchar_t *GetText() const;
-    unsigned int GetSoundHash() const;
+    // match: 0x0118C830
+    unsigned int GetSoundHash() const { return m_uSoundHash; }
     unsigned int GetHashID() const;
     unsigned int GetAnimation() const;
     float GetSoundLength() const;
-    unsigned int GetLineTemplateHash() const;
+    // match: 0x0118C870
+    unsigned int GetLineTemplateHash() const { return m_uLineTemplate; }
     const char *GetCharacterName() const;
     const char *GetTemplateName() const;
     const char *GetName() const;
@@ -167,6 +171,7 @@ private:
 // guess: Asura_Dialogue_Event_Template: out-of-line functions in Asura_Dialogue.cpp (3)
 // pdbx: 0x8AA2, 76 bytes
 class Asura_Dialogue_Event_Template {
+    friend class Asura_Dialogue_Storage;
     friend class Asura_Chunk_Dialogue_Event_Template;
     friend class Asura_Chunk_Dialogue_Line_Template;
     Asura_Dialogue_Event_Template(const char *szName);
@@ -199,13 +204,14 @@ public:
     /* 0x002C */ Asura_String m_xName;
     /* 0x0038 */ Asura_String m_xMixingChannelName;
 private:
-    /* 0x0044 */ const Asura_Sound_Mixer_Channel *m_pxMixingChannel;
-    /* 0x0048 */ unsigned int m_uMixerHash;
+    /* 0x0044 */ mutable const Asura_Sound_Mixer_Channel *m_pxMixingChannel;
+    /* 0x0048 */ mutable unsigned int m_uMixerHash;
 };
 
 // guess: Asura_Dialogue_Line_Template: out-of-line functions in Asura_Dialogue.cpp (2)
 // pdbx: 0x8AE0, 28 bytes
 class Asura_Dialogue_Line_Template {
+    friend class Asura_Dialogue_Storage;
     Asura_Dialogue_Line_Template(const char *szName);
 public:
     ~Asura_Dialogue_Line_Template();

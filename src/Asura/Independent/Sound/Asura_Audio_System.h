@@ -229,3 +229,34 @@ private:
     static float s_fOcclusionCPUTimePerFrame;
     static Asura_FixedArray<unsigned int, 4> s_auOcclusionGUIDsToIgnore;
 };
+
+class Asura_ProducerConsumerQueue;
+
+// pdbx: 0x24700, 16 bytes
+class Asura_Audio_Buffer {
+public:
+    Asura_Audio_Buffer();
+    virtual ~Asura_Audio_Buffer();
+    bool IsFlaggedForDynamicLoad() const;
+    virtual bool IsLoaded() const = 0;
+    void IncrementReferenceCount();
+    void DecrementReferenceCount();
+protected:
+    static Asura_ProducerConsumerQueue s_xBufferLoadQueue;
+    virtual void DynamicLoad_Internal() = 0;
+    virtual void DynamicUnload_Internal() = 0;
+    unsigned int GetReferenceCount() const;
+    void WaitToBeUnloaded(float fTime);
+    void SetDynamicLoadSourceFile(const char *const szFilename, unsigned int uOffset);
+    const char *GetSourceFile() const;
+    unsigned int GetSourceFileOffset() const;
+private:
+    static unsigned int AddSourceFile(const char *const szFilename);
+    static void RemoveSourceFile(unsigned int uHash);
+    static void Threaded_Load(void *pvData, unsigned int uSize);
+    static void Threaded_Unload(void *pvData, unsigned int uSize);
+    struct SourceFileReference;
+    /* 0x0004 */ unsigned int m_uSourceFileHash;
+    /* 0x0008 */ unsigned int m_uSourceFileOffset;
+    /* 0x000C */ unsigned int m_uReferenceCount;
+};
