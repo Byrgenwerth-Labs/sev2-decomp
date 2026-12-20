@@ -1,0 +1,54 @@
+#pragma once
+
+#include "Entity/Triggers/Sniper2_ServerEntity_InteractionTrigger.h"
+
+class Asura_Chunk_Memory_Stream;
+class Asura_Chunk_Stream;
+class Asura_Entity;
+template <typename T> class Asura_Hashed_List;
+class Asura_Message;
+class Asura_NetMsg;
+
+// pdbx: 0x24DB2, 140 bytes, vtable 0x019DD838
+class Sniper2_ServerEntity_SearchTrigger : public Sniper2_ServerEntity_InteractionTrigger {
+public:
+    typedef Sniper2_ServerEntity_InteractionTrigger PARENT;
+    virtual ~Sniper2_ServerEntity_SearchTrigger();
+    static const Asura_Hashed_List<Sniper2_ServerEntity_SearchTrigger> *GetList();
+    static Sniper2_ServerEntity_SearchTrigger *FindEntity(unsigned int);
+    static Asura_Entity *Create(unsigned int uGuid);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    virtual bool HandleMessage(const Asura_Message *pxMessage);
+    virtual unsigned int GetTriggeringEntity() const;
+    bool UsedForSearchingParts() const;
+    bool UsedForPlacingParts() const;
+protected:
+    Sniper2_ServerEntity_SearchTrigger(unsigned short usClassification, unsigned int uGuid);
+    virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
+    virtual void OnTrigger();
+    virtual void OnUnTrigger();
+    virtual void OnStartSearch(unsigned int uSearchingEntity); // vtable +0xBC
+    virtual void OnCancelSearch(); // vtable +0xC0
+private:
+    static Asura_Hashed_List<Sniper2_ServerEntity_SearchTrigger> s_xList;
+    static const unsigned int uSNIPER2_SEARCH_TRIGGER_CHUNK_VERSION;
+    /* 0x0080 */ float m_fMaxHoldTime;
+    /* 0x0084 */ unsigned int m_uSearchingEntity;
+    /* 0x0088 */ bool m_bSearching;
+    /* 0x0089 */ bool m_bIsSearched;
+    /* 0x008A */ bool m_bIsPlaced;
+};
+
+// pdbx: 0x16376, 4 bytes
+class Sniper2_Message_Search_Trigger_Begin_Search {
+public:
+    Sniper2_Message_Search_Trigger_Begin_Search();
+    void SetSearchingEntity(unsigned int uEntity);
+    unsigned int GetSearchingEntity() const;
+    static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
+    static void RegisterFields(Asura_NetMsg *pxNetMsg);
+    static unsigned char GetNumFields();
+private:
+    /* 0x0000 */ unsigned int m_uSearchingEntity;
+};

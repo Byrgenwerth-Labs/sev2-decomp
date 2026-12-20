@@ -216,7 +216,6 @@ public:
     static unsigned int GetLengthFromUTF8(const char *szSource);
     template <typename T> static bool GetIntegralValue(const char *szString, T *ptValue, const bool bForceHex = false);
 };
-
 unsigned int Asura_PrintfToBfr(char *szBfr, const char *szFormat, va_list xArgs, unsigned int uMaxChars, bool bForceNul);
 unsigned int Asura_PrintfToBfr(wchar_t *wszBfr, const wchar_t *wszFormat, va_list xArgs, unsigned int uMaxChars, bool bForceNul);
 unsigned int Asura_PrintfToBfr(char *szBfr, const char *szFormat, unsigned int uMaxChars, bool bForceNul, ...);

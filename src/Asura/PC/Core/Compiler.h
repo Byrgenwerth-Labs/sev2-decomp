@@ -17,7 +17,9 @@
 // Asura_Bounding_Box, Asura_MoveData), which compile under -W4 -WX with no -wd option.
 // C4512 (assignment operator could not be generated) too: classes with reference or const members
 // (Asura_Affector_Global) compile under -W4 -WX.
-#pragma warning(disable : 4201 4324 4512)
+// guess: C4355 too. Asura_PC_SteamworksLobby passes this to its CCallback member's constructor
+// in the initializer list, before the first body statement, under -W4 -WX.
+#pragma warning(disable : 4201 4324 4355 4512)
 
 // guess: CRT deprecation warnings are suppressed in the PCH; units such as Asura_Platform_Time_System.cpp
 // call gmtime under -W4 -WX with no -D_CRT_SECURE_NO_WARNINGS on the command line.

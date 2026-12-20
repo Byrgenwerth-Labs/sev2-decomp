@@ -459,8 +459,8 @@ bool Asura_GUIMenu_Modifier::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 }
 
 
-
 // match: 0x00FA5520
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_GUIMenu_Modifier::Copy(const Asura_GUIMenu_Modifier *pxOriginalModifier)
 {
     m_xActivationConditions.Copy(&pxOriginalModifier->m_xActivationConditions);

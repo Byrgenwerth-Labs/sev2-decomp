@@ -228,13 +228,13 @@ int Asura_Texture_Management::ConvertIndex(int index)
     }
     return Asura_Texture_Management::ConversionList[index];
 }
-
 // match: 0x00CEC450
 // Asura_Texture_Management::GetLastAddedTexID
 int Asura_Texture_Management::GetLastAddedTexID()
 {
     return Asura_Texture_Management::s_iLastAddedTextureID;
-}// match: 0x00CEC490
+}
+// match: 0x00CEC490
 // stop: CRC ucIgnore scope id differs by 1 (0 bytes differ; likely disabled debug-timer macro before assert)
 // Asura_Texture_Management::AddTexture
 int Asura_Texture_Management::AddTexture(const char *szName, int originalIndex, unsigned int uResetGroup)
@@ -248,7 +248,8 @@ int Asura_Texture_Management::AddTexture(const char *szName, int originalIndex, 
     Asura_Texture_Management::ConversionList[originalIndex] = iNewIndex;
     Asura_Texture_Management::s_xMutex.Unlock();
     return iNewIndex;
-}// match: 0x00CEC590
+}
+// match: 0x00CEC590
 // stop: CRC ucIgnore scope ids differ (0 bytes differ; likely disabled debug-timer macro before assert)
 // Asura_Texture_Management::AddTextureWithResetGroup
 int Asura_Texture_Management::AddTextureWithResetGroup(const char *szName, unsigned int uGroup, bool *pbWasNew)
@@ -257,7 +258,6 @@ int Asura_Texture_Management::AddTextureWithResetGroup(const char *szName, unsig
     if (szName == NULL || *szName == '\0') {
         return ASURA_TEXTURE_NONE;
     }
-
     Asura_Texture_Management::s_xMutex.Lock();
 
     ASURA_ASSERTF(( Asura_StringUtil::Contains( szName, "/" ) == false ), "Textures must not contain '/' in them %s", szName);

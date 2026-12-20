@@ -615,7 +615,357 @@ static void print_udt(Tables *ts, u32 r) {
     sb_free(&w.out);
 }
 
-int cmd_type(Tables *ts, const char *arg) {
+/* Parse a `key=0xHEX` field out of types.tsv `detail`. */
+static bool detail_hex(const char *detail, const char *key, char *buf, size_t cap) {
+    const char *p = strstr(detail, key);
+    if (!p) return false;
+    p += strlen(key);
+    size_t n = 0;
+    while (p[n] && p[n] != ' ' && p[n] != ',' && n + 1 < cap) buf[n] = p[n], n++;
+    buf[n] = 0;
+    return n > 0 && str_iprefix(buf, "0x");
+}
+
+/* Unwrap LF_MODIFIER / LF_ARRAY / LF_POINTER layers to the underlying types.tsv row (or -1). */
+static i64 peel_type_row(const Tsv *t, const char *ti_hex, bool unwrap_ptr) {
+    char cur[32];
+    snprintf(cur, sizeof cur, "%s", ti_hex);
+    int c_kind = tcol(t, "kind"), c_detail = tcol(t, "detail");
+    for (int depth = 0; depth < 8; depth++) {
+        i64 r = type_row(t, cur);
+        if (r < 0) return -1;
+        const char *kind = tsv_cell(t, (size_t)r, (size_t)c_kind);
+        const char *detail = tsv_cell(t, (size_t)r, (size_t)c_detail);
+        if (strcmp(kind, "modifier") == 0) {
+            if (!detail_hex(detail, "type=", cur, sizeof cur)) return r;
+        } else if (strcmp(kind, "array") == 0) {
+            if (!detail_hex(detail, "elem=", cur, sizeof cur)) return r;
+        } else if (unwrap_ptr && strcmp(kind, "pointer") == 0) {
+            if (!detail_hex(detail, "pointee=", cur, sizeof cur)) return r;
+        } else {
+            return r;
+        }
+    }
+    return type_row(t, cur);
+}
+
+static const char *last_component_name(const char *s) {
+    const char *last = s;
+    int angle = 0;
+    for (const char *p = s; *p; p++) {
+        if (*p == '<') angle++;
+        else if (*p == '>' && angle) angle--;
+        else if (!angle && p[0] == ':' && p[1] == ':') last = p + 2;
+    }
+    return last;
+}
+
+bool type_resolve_for_module(Tables *ts, const U32Vec *cands, u32 mod_row, u32 *chosen_out, char **evidence_out) {
+    if (!cands || !cands->len) return false;
+    if (cands->len == 1) {
+        *chosen_out = cands->data[0];
+        if (evidence_out) *evidence_out = xstrdup("only complete definition");
+        return true;
+    }
+    const Tsv *m = tables_get(ts, T_MODULES), *t = tables_get(ts, T_TYPES);
+    const Tsv *f = tables_get(ts, T_FUNCTIONS), *l = tables_get(ts, T_LOCALS), *mem = tables_get(ts, T_MEMBERS);
+    const Tsv *g = tables_get(ts, T_GLOBALS);
+    const char *mod_str = tcell(m, mod_row, "mod");
+    const char *target_name = tcell(t, cands->data[0], "name");
+
+    size_t nc = cands->len;
+    U32Map cand_idx = {0}; /* types.tsv row -> 1-based index in cands */
+    u64 *cand_size = xcalloc(nc, sizeof *cand_size);
+    u32 *direct_loc = xcalloc(nc, sizeof *direct_loc);
+    u32 *direct_glob = xcalloc(nc, sizeof *direct_glob);
+    u32 *method_hits = xcalloc(nc, sizeof *method_hits);
+    u32 *trans_direct = xcalloc(nc, sizeof *trans_direct);
+    u32 *trans_span = xcalloc(nc, sizeof *trans_span);
+    bool *alive = xmalloc(nc * sizeof *alive);
+    for (size_t i = 0; i < nc; i++) {
+        umap_set(&cand_idx, cands->data[i], i + 1);
+        cand_size[i] = num(tcell(t, cands->data[i], "size"));
+        alive[i] = true;
+    }
+
+    int c_kind = tcol(t, "kind"), c_fwd = tcol(t, "fwdref"), c_name = tcol(t, "name");
+    U32Vec mod_udts = {0};
+    U32Map mod_udt_seen = {0};
+    /* Tier 1a: locals of every function in this module */
+    U32Vec frows = {0};
+    rows_where(f, tcol(f, "mod"), mod_str, &frows);
+    int fl_fva = tcol(l, "func_va"), fl_type = tcol(l, "type_hex");
+    int ff_kind = tcol(f, "kind"), ff_va = tcol(f, "va"), ff_cls = tcol(f, "class");
+    int ff_type = tcol(f, "type_hex"), ff_name = tcol(f, "name");
+    U32Vec cls_methods = {0};
+    for (size_t i = 0; i < frows.len; i++) {
+        u32 fr = frows.data[i];
+        if (strcmp(tsv_cell(f, fr, (size_t)ff_kind), "thunk") == 0) continue;
+        if (strcmp(tsv_cell(f, fr, (size_t)ff_cls), target_name) == 0) vec_push(&cls_methods, fr);
+        u32 first = 0, count = 0;
+        group_rows(l, fl_fva, tsv_cell(f, fr, (size_t)ff_va), &first, &count);
+        for (u32 j = first; j < first + count; j++) {
+            const char *lt = tsv_cell(l, j, (size_t)fl_type);
+            if (!*lt) continue;
+            i64 r = peel_type_row(t, lt, true);
+            if (r < 0) continue;
+            const u64 *ci = umap_get(&cand_idx, (u32)r);
+            if (ci) direct_loc[*ci - 1]++;
+            if (is_udt_kind(tsv_cell(t, (size_t)r, (size_t)c_kind)) &&
+                strcmp(tsv_cell(t, (size_t)r, (size_t)c_fwd), "0") == 0) {
+                bool ins;
+                umap_put(&mod_udt_seen, (u32)r, &ins);
+                if (ins) vec_push(&mod_udts, (u32)r);
+            }
+        }
+    }
+
+    /* Tier 1b: globals of this module */
+    U32Vec grows = {0};
+    module_globals(ts, mod_str, &grows);
+    int fg_type = tcol(g, "type_hex");
+    for (size_t i = 0; i < grows.len; i++) {
+        const char *gt = tsv_cell(g, grows.data[i], (size_t)fg_type);
+        if (!*gt) continue;
+        i64 r = peel_type_row(t, gt, true);
+        if (r < 0) continue;
+        const u64 *ci = umap_get(&cand_idx, (u32)r);
+        if (ci) direct_glob[*ci - 1]++;
+        if (is_udt_kind(tsv_cell(t, (size_t)r, (size_t)c_kind)) &&
+            strcmp(tsv_cell(t, (size_t)r, (size_t)c_fwd), "0") == 0) {
+            bool ins;
+            umap_put(&mod_udt_seen, (u32)r, &ins);
+            if (ins) vec_push(&mod_udts, (u32)r);
+        }
+    }
+
+    size_t best_direct = nc;
+    u32 best_direct_n = 0;
+    for (size_t i = 0; i < nc; i++) {
+        u32 n = direct_loc[i] + direct_glob[i];
+        if (n > 0 && n >= best_direct_n) {
+            best_direct_n = n;
+            best_direct = i;
+        }
+    }
+    if (best_direct < nc) {
+        *chosen_out = cands->data[best_direct];
+        if (evidence_out) {
+            StrBuf sb = {0};
+            sb_puts(&sb, "from ");
+            if (direct_loc[best_direct])
+                sb_printf(&sb, "%u local%s", direct_loc[best_direct], direct_loc[best_direct] == 1 ? "" : "s");
+            if (direct_loc[best_direct] && direct_glob[best_direct]) sb_puts(&sb, " and ");
+            if (direct_glob[best_direct])
+                sb_printf(&sb, "%u global%s", direct_glob[best_direct], direct_glob[best_direct] == 1 ? "" : "s");
+            sb_puts(&sb, " in module");
+            *evidence_out = sb_detach(&sb);
+        }
+        goto done;
+    }
+
+    /* Tier 2: methods of target_name defined in this module */
+    int cm_owner = tcol(mem, "owner_ti_hex"), cm_kind = tcol(mem, "kind"), cm_type = tcol(mem, "type_hex");
+    int cm_name = tcol(mem, "name"), cm_off = tcol(mem, "offset"), cm_bitpos = tcol(mem, "bitpos");
+    if (cls_methods.len) {
+        u32 max_m = 0, min_m = UINT32_MAX;
+        for (size_t i = 0; i < nc; i++) {
+            u32 first = 0, count = 0;
+            group_rows(mem, cm_owner, tcell(t, cands->data[i], "ti_hex"), &first, &count);
+            StrMap mkeys = {0};
+            for (u32 j = first; j < first + count; j++) {
+                const char *mk = tsv_cell(mem, j, (size_t)cm_kind);
+                if (strcmp(mk, "method") != 0 && strcmp(mk, "onemethod") != 0) continue;
+                char *k = xprintf("%s\t%s", tsv_cell(mem, j, (size_t)cm_type), tsv_cell(mem, j, (size_t)cm_name));
+                smap_set(&mkeys, k, 1);
+                free(k);
+            }
+            for (size_t k = 0; k < cls_methods.len; k++) {
+                u32 fr = cls_methods.data[k];
+                const char *last = last_component_name(tsv_cell(f, fr, (size_t)ff_name));
+                char *key = xprintf("%s\t%s", tsv_cell(f, fr, (size_t)ff_type), last);
+                if (smap_get(&mkeys, key)) method_hits[i]++;
+                free(key);
+            }
+            smap_free(&mkeys);
+            if (method_hits[i] > max_m) max_m = method_hits[i];
+            if (method_hits[i] < min_m) min_m = method_hits[i];
+        }
+        if (max_m > min_m) {
+            size_t nalive = 0, last_alive = 0;
+            for (size_t i = 0; i < nc; i++) {
+                alive[i] = (method_hits[i] == max_m);
+                if (alive[i]) nalive++, last_alive = i;
+            }
+            if (nalive == 1) {
+                *chosen_out = cands->data[last_alive];
+                if (evidence_out) {
+                    *evidence_out = xprintf("from %u of %zu class method%s in module", max_m, cls_methods.len,
+                                            cls_methods.len == 1 ? "" : "s");
+                }
+                goto done;
+            }
+        }
+    }
+
+    /* Tier 3: transitive complete UDTs referenced by this module (direct member/base/nested or byte-span fit) */
+    const char *span_enclosing = NULL;
+    size_t qhead = 0, level_end = mod_udts.len;
+    int depth = 0;
+    while (qhead < mod_udts.len && depth < 3 && mod_udts.len < 512) {
+        u32 ur = mod_udts.data[qhead++];
+        u64 usize = num(tcell(t, ur, "size"));
+        u32 first = 0, count = 0;
+        group_rows(mem, cm_owner, tcell(t, ur, "ti_hex"), &first, &count);
+        for (u32 j = first; j < first + count; j++) {
+            const char *mk = tsv_cell(mem, j, (size_t)cm_kind);
+            if (strcmp(mk, "member") != 0 && strcmp(mk, "base") != 0 && strcmp(mk, "vbase") != 0 &&
+                strcmp(mk, "nested") != 0)
+                continue;
+            const char *mt = tsv_cell(mem, j, (size_t)cm_type);
+            i64 mr = peel_type_row(t, mt, false);
+            if (mr < 0) continue;
+            const u64 *ci = umap_get(&cand_idx, (u32)mr);
+            if (ci && alive[*ci - 1]) trans_direct[*ci - 1]++;
+            if (is_udt_kind(tsv_cell(t, (size_t)mr, (size_t)c_kind))) {
+                if (strcmp(tsv_cell(t, (size_t)mr, (size_t)c_fwd), "0") == 0) {
+                    bool ins;
+                    umap_put(&mod_udt_seen, (u32)mr, &ins);
+                    if (ins && mod_udts.len < 512) vec_push(&mod_udts, (u32)mr);
+                } else if ((strcmp(mk, "member") == 0 || strcmp(mk, "base") == 0) &&
+                           !*tsv_cell(mem, j, (size_t)cm_bitpos) &&
+                           strcmp(tsv_cell(t, (size_t)mr, (size_t)c_name), target_name) == 0 &&
+                           strcmp(tcell(t, (size_t)type_row(t, mt), "kind"), "array") != 0 && usize > 0) {
+                    u64 moff = num(tsv_cell(mem, j, (size_t)cm_off));
+                    u64 next_off = usize;
+                    for (u32 k = first; k < first + count; k++) {
+                        const char *kk = tsv_cell(mem, k, (size_t)cm_kind);
+                        if (strcmp(kk, "member") != 0 && strcmp(kk, "base") != 0) continue;
+                        u64 koff = num(tsv_cell(mem, k, (size_t)cm_off));
+                        if (koff > moff && koff < next_off) next_off = koff;
+                    }
+                    u64 span = next_off > moff ? next_off - moff : 0;
+                    u32 nfit = 0, nnofit = 0;
+                    for (size_t i = 0; i < nc; i++) {
+                        if (!alive[i]) continue;
+                        if (cand_size[i] > 0 && cand_size[i] <= span && span - cand_size[i] < 16) nfit++;
+                        else nnofit++;
+                    }
+                    if (nfit > 0 && nnofit > 0) {
+                        for (size_t i = 0; i < nc; i++) {
+                            if (alive[i] && cand_size[i] > 0 && cand_size[i] <= span && span - cand_size[i] < 16)
+                                trans_span[i]++;
+                        }
+                        if (!span_enclosing) span_enclosing = tcell(t, ur, "name");
+                    }
+                }
+            }
+        }
+        if (qhead == level_end) {
+            level_end = mod_udts.len;
+            depth++;
+        }
+    }
+
+    size_t best_td = nc;
+    u32 best_td_n = 0;
+    for (size_t i = 0; i < nc; i++) {
+        if (alive[i] && trans_direct[i] > 0 && trans_direct[i] >= best_td_n) {
+            best_td_n = trans_direct[i];
+            best_td = i;
+        }
+    }
+    if (best_td < nc) {
+        *chosen_out = cands->data[best_td];
+        if (evidence_out) *evidence_out = xprintf("from enclosing type%s in module", best_td_n == 1 ? "" : "s");
+        goto done;
+    }
+
+    size_t best_ts = nc;
+    u32 best_ts_n = 0;
+    for (size_t i = 0; i < nc; i++) {
+        if (alive[i] && trans_span[i] > 0 && trans_span[i] >= best_ts_n) {
+            best_ts_n = trans_span[i];
+            best_ts = i;
+        }
+    }
+    if (best_ts < nc) {
+        *chosen_out = cands->data[best_ts];
+        if (evidence_out) {
+            *evidence_out = xprintf("from member layout inside %s", span_enclosing ? span_enclosing : "enclosing type");
+        }
+        goto done;
+    }
+
+    /* Tier 4: fallback to latest merged among surviving candidates */
+    size_t fallback = nc - 1;
+    for (size_t i = nc; i-- > 0;) {
+        if (alive[i]) {
+            fallback = i;
+            break;
+        }
+    }
+    *chosen_out = cands->data[fallback];
+    if (evidence_out) {
+        *evidence_out = xprintf("no disambiguating symbol in module (%zu candidates; using latest merged)", nc);
+    }
+
+done:
+    vec_free(&cls_methods);
+    vec_free(&frows);
+    vec_free(&grows);
+    vec_free(&mod_udts);
+    umap_free(&mod_udt_seen);
+    umap_free(&cand_idx);
+    free(cand_size);
+    free(direct_loc);
+    free(direct_glob);
+    free(method_hits);
+    free(trans_direct);
+    free(trans_span);
+    free(alive);
+    return true;
+}
+
+int cmd_type(Tables *ts, int argc, char **argv) {
+    const char *arg = NULL, *mod_arg = NULL;
+    for (int i = 0; i < argc; i++) {
+        if (strcmp(argv[i], "--module") == 0 && i + 1 < argc) {
+            mod_arg = argv[++i];
+        } else if (argv[i][0] == '-' && argv[i][1] == '-') {
+            fprintf(stderr, "pdbx: type: unknown option %s\n", argv[i]);
+            fprintf(stderr, "usage: pdbx.exe type <name|0xTI> [--module <object|index|path>]\n");
+            return 2;
+        } else if (!arg) {
+            arg = argv[i];
+        } else {
+            fprintf(stderr, "usage: pdbx.exe type <name|0xTI> [--module <object|index|path>]\n");
+            return 2;
+        }
+    }
+    if (!arg) {
+        fprintf(stderr, "usage: pdbx.exe type <name|0xTI> [--module <object|index|path>]\n");
+        return 2;
+    }
+    u32 mod_row = 0;
+    if (mod_arg) {
+        U32Vec mrows = {0};
+        find_modules(ts, mod_arg, &mrows);
+        if (!mrows.len) {
+            fprintf(stderr, "pdbx: no module matches %s\n", mod_arg);
+            vec_free(&mrows);
+            return 1;
+        }
+        if (mrows.len > 1) {
+            printf("%zu modules match %s:\n", mrows.len, mod_arg);
+            list_modules(ts, &mrows);
+            vec_free(&mrows);
+            return 1;
+        }
+        mod_row = mrows.data[0];
+        vec_free(&mrows);
+    }
+
     const Tsv *t = tables_get(ts, T_TYPES);
     int c_name = tcol(t, "name"), c_kind = tcol(t, "kind"), c_fwd = tcol(t, "fwdref"), c_unique = tcol(t, "unique");
     U32Vec rows = {0};
@@ -652,7 +1002,7 @@ int cmd_type(Tables *ts, const char *arg) {
             if (is_udt_kind(tsv_cell(t, i, (size_t)c_kind)) && strcmp(tsv_cell(t, i, (size_t)c_fwd), "0") == 0 &&
                 strcmp(tsv_cell(t, i, (size_t)c_key), key) == 0)
                 vec_push(&rows, (u32)i);
-        if (rows.len > 1) {
+        if (rows.len > 1 && !mod_arg) {
             /* the index asked for first */
             for (size_t i = 0; i < rows.len; i++)
                 if (rows.data[i] == (u32)r) rows.data[i] = rows.data[0], rows.data[0] = (u32)r;
@@ -687,9 +1037,21 @@ int cmd_type(Tables *ts, const char *arg) {
             return 0;
         }
     }
+    if (mod_arg && rows.len) {
+        const Tsv *m = tables_get(ts, T_MODULES);
+        u32 chosen = rows.data[0];
+        char *ev = NULL;
+        type_resolve_for_module(ts, &rows, mod_row, &chosen, &ev);
+        printf("// module %s %s: %s (%s bytes; %s)\n", tcell(m, mod_row, "mod"), tcell(m, mod_row, "object"),
+               tcell(t, chosen, "ti_hex"), tcell(t, chosen, "size"), ev ? ev : "");
+        free(ev);
+        print_udt(ts, chosen);
+        vec_free(&rows);
+        return 0;
+    }
     if (rows.len > 1) {
-        printf("// %zu complete definitions of %s (an incremental link keeps each version of a header; a higher "
-               "index was merged later):",
+        printf("// %zu complete definitions of %s (several layouts/type indexes across modules; use --module <object> "
+               "to pick one module's layout):",
                rows.len, tcell(t, rows.data[0], "name"));
         for (size_t i = 0; i < rows.len; i++)
             printf(" %s (%s bytes)", tcell(t, rows.data[i], "ti_hex"), tcell(t, rows.data[i], "size"));

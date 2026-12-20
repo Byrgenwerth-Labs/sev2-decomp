@@ -23,12 +23,6 @@ public:
     static void Render();
     static void Update();
     static bool ModeIsRegistered(const int iMode);
-    static void SetActive(const bool bActive);
-    static bool IsActive();
-    static int GetCurrentMode();
-    static bool GetUseVectorFont();
-    static float GetVectorFontWidth();
-    static float GetVectorFontWHRatio();
     static void DrawSphereWorld(const int, const Asura_Vector_3 &, const float, const unsigned int, const unsigned int, const unsigned int);
     static void DrawLineWorld(const int, const Asura_Vector_3 &, const Asura_Vector_3 &, const unsigned int);
     static void DrawLineWorld(const int, const Asura_AVector3 &, const Asura_AVector3 &, const unsigned int);
@@ -46,6 +40,49 @@ public:
     static void DrawConsoleText(const int iMode, const char *const szFmtText, ...);
     static void DrawConsoleText(const int iMode, const unsigned int uARGB, const char *const szFmtText, ...);
     static void Printf(const int iMode, const char *const szFmtText, ...);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00D57E00
+    static bool GetUseVectorFont() { return s_bUseVectorFont; }
+    // match: 0x00D57E40
+    static float GetVectorFontWidth() { return s_fVectorFontWidth; }
+    // match: 0x00D57E80
+    static float GetVectorFontWHRatio() { return s_fVectorFontWHRatio; }
+    static void SetActive(const bool bActive);
+    static bool IsActive();
+    static int GetCurrentMode();
 private:
     static int s_iCurrentMode;
     static bool s_bActive;
@@ -75,3 +112,45 @@ struct Asura_DebugOverlayMode {
     /* 0x0048 */ void *m_pxUserData;
 };
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00D5D9E0
+inline void Asura_DebugOverlay::SetActive(const bool bActive) { s_bActive = bActive; }
+
+// match: 0x00D5DA20
+inline bool Asura_DebugOverlay::IsActive() { return s_bActive; }
+// match: 0x00D57A70
+inline int Asura_DebugOverlay::GetCurrentMode() { return s_iCurrentMode; }
