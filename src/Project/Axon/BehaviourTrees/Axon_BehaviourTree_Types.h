@@ -55,3 +55,8 @@ private:
     /* 0x0014 */ unsigned int m_auBPTypeHashID[3];
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
+
+// addr: 0x01895770
+Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Axon_MetaValue &xValue);
+// addr: 0x018957D0
+Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Axon_MetaValue &xValue);
