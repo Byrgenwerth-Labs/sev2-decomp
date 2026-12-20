@@ -3,14 +3,58 @@
 #include "Camera/Asura_Frustum_Planes.h"
 #include "Network/Asura_Guid.h"
 
+#define ASURA_MAX_NO_OF_CAMERAS 4
+
 class Asura_ViewingArea {
 public:
     float m_fWidth;
     float m_fHeight;
     float m_fXOffset;
     float m_fYOffset;
-    Asura_ViewingArea(float, float, float, float);
-    Asura_ViewingArea();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00C0E540
+    Asura_ViewingArea()
+        : m_fWidth(1.0f), m_fHeight(1.0f), m_fXOffset(0.0f), m_fYOffset(0.0f)
+    {}
+
+
+
+    // match: 0x00C111E0
+    Asura_ViewingArea(float fXOffset, float fYOffset, float fWidth, float fHeight)
+        : m_fWidth(fWidth), m_fHeight(fHeight), m_fXOffset(fXOffset), m_fYOffset(fYOffset)
+    {}
     float GetAspectRatio() const;
     float GetInvAspectRatio() const;
 };
@@ -72,15 +116,87 @@ public:
     HDRSettings m_xHDRSettings;
     void ResetNearFarClip();
 private:
-    bool HasPositionChanged(const Asura_Vector_3 &, bool) const;
-    bool HasOrientationChanged(const Asura_Quat &) const;
-    bool HasOrientationChanged(const Asura_Euler_3 &) const;
-    bool HasOrientationChanged(const Asura_Matrix_3x3 &, bool) const;
-    bool HasNearClipChanged(const float) const;
-    bool HasFarClipChanged(const float) const;
+    friend class Asura_Camera;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00C0FB40
+    bool HasPositionChanged(const Asura_Vector_3 &xPosition, bool bAllowAnyChange) const { return bAllowAnyChange ? m_xPosition != xPosition : !m_xPosition.ApproximatelyEquals(xPosition, 1.0e-6f); }
+    // match: 0x00C10830
+    bool HasOrientationChanged(const Asura_Matrix_3x3 &xOrientation, bool bAllowAnyChange) const { return bAllowAnyChange ? m_xOrientation != xOrientation : !m_xOrientation.ApproximatelyEquals(xOrientation, 1.0e-6f); }
+    // match: 0x00C10C50
+    bool HasOrientationChanged(const Asura_Euler_3 &xOrientation) const { return m_xOriEuler.x != xOrientation.x || m_xOriEuler.y != xOrientation.y || m_xOriEuler.z != xOrientation.z; }
+    // match: 0x00C0FBF0
+    bool HasOrientationChanged(const Asura_Quat &xOrientation) const { return !m_xOriQuat.ApproximatelyEquals(xOrientation, 1.0e-6f); }
+    // match: 0x00C0FC70
+    bool HasNearClipChanged(const float fNearClip) const { return m_fNearClip != fNearClip; }
+    // match: 0x00C0FCF0
+    bool HasFarClipChanged(const float fFarClip) const { return m_fFarClip != fFarClip; }
     bool HasHorizontalFieldOfViewChanged(float, float) const;
     bool HasVerticalFieldOfViewChanged(float, float) const;
-    bool HasFieldOfViewChanged(const float) const;
+    // match: 0x00C0FD70
+    bool HasFieldOfViewChanged(const float fLODMetric) const { return fLODMetric != m_fLODMetric; }
     bool HasViewingAreaChanged(const Asura_ViewingArea &) const;
     bool HasHDRSettingsChanged(const HDRSettings &) const;
     bool HasChanged(const Asura_CameraData &) const;
@@ -115,10 +231,71 @@ public:
     static void SetCurrentCameraData(const Asura_CameraData &);
     static const Asura_Vector_3 *GetPosition();
     static const Asura_Matrix_3x3 *GetOrientation();
-    static const Asura_Euler_3 *GetOriEuler();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00C10670
+    static const Asura_Euler_3 *GetOriEuler() { return &s_pxCurrentCamera->m_xOriEuler; }
     static const Asura_ViewingArea *GetViewingArea();
-    static float GetFarClip();
-    static float GetNearClip();
+    // match: 0x00C119D0
+    static float GetFarClip() { return s_pxCurrentCamera->m_fFarClip; }
+    // match: 0x00C11A10
+    static float GetNearClip() { return s_pxCurrentCamera->m_fNearClip; }
     static bool HasNearClipChanged(const float);
     static bool HasFarClipChanged(const float);
     static float GetHorizontalFieldOfView();
@@ -127,6 +304,11 @@ public:
     static float GetYOverXAspectRatio();
     static float GetTanHalfFovX();
     static float GetTanHalfFovY();
+
+
+
+
+
     // match: 0x013A41D0
     static float GetOneOverTanHalfFovX() { return s_pxCurrentCamera->m_fOneOverTanHalfFovX; }
     // match: 0x013A4210
@@ -153,7 +335,178 @@ public:
     static void GetUpVector(Asura_Vector_3 &);
     static bool ProjectWorldCoordsToScreenSpace(Asura_Vector_3 &, const bool);
     static void SetPhysicalScreenAspectRatio(float);
-    static float GetPhysicalScreenAspectRatio();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00C11A50
+    static float GetPhysicalScreenAspectRatio() { return s_fPhysicalScreenXOverYAspectRatio; }
     static void ResetCameraChanged();
     static void SetCameraChanged();
     static bool HasCameraChanged();
@@ -167,7 +520,9 @@ public:
     static void AddConsoleVars();
     static void DebugRender();
 private:
-    static Asura_CameraData s_axCameraStorage[4];
+    friend class Asura_CameraData;
+
+    static Asura_CameraData s_axCameraStorage[ASURA_MAX_NO_OF_CAMERAS];
     static Asura_CameraData *s_pxCurrentCamera;
     static unsigned char s_ucCameraIndexBitFlag;
     static unsigned int s_uCameraIndex;
