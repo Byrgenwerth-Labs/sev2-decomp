@@ -20,10 +20,10 @@
 
 
 
-
 // match: 0x00FF0B40
 Asura_Controller::Asura_Controller(unsigned int uControllerIndex, unsigned int uNumKeys, unsigned int uPlatformType)
-    : m_uControllerIndex(uControllerIndex), m_uNumKeys(uNumKeys),
+    : m_uControllerIndex(uControllerIndex),
+      m_uNumKeys(uNumKeys),
       m_uPlatformControllerType(uPlatformType)
 {
     m_pfCurrentKeys = new(__FILE__, __LINE__, 0) float[uNumKeys];
@@ -85,7 +85,7 @@ bool Asura_Controller::DebouncedHasAnyKeyBeenPressed(bool bShouldIncludeAxes) co
 
             if (bShouldIncludeAxes || !IsAxis(uKey)) {
 
-                if (m_pfCurrentKeys[uKey] > GetDeadZoneForKey(uKey) && m_pfPreviousKeys[uKey] <= GetDeadZoneForKey(uKey)) {
+                if (m_pfCurrentKeys[uKey] > GetDeadZoneForKey(uKey) && !(m_pfPreviousKeys[uKey] > GetDeadZoneForKey(uKey))) {
 
                     return true;
                 }
