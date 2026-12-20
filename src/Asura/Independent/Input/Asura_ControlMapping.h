@@ -22,6 +22,7 @@ enum ASURA_CONTROL_MAPPING_TYPES {
     ASURA_NUM_CONTROL_MAPPING_TYPES = 14
 };
 
+// vtable: 0x019731A0
 class Asura_ControlMapping {
 public:
     enum KeyHoldType {
@@ -39,92 +40,35 @@ private:
 public:
     Asura_ControlMapping(const Asura_ControlMappingSetup &);
     Asura_ControlMapping(const float);
-    virtual ~Asura_ControlMapping();
+    // match: 0x00FF74D0
+    virtual ~Asura_ControlMapping() { delete m_pxNextMapping; }
     virtual void ResetValue() = 0;
     virtual void UpdateValue(const bool, float &) = 0;
-    virtual ASURA_CONTROL_MAPPING_TYPES GetType() const;
-    bool IsActive() const;
-    virtual bool IsComboMapping() const;
+    // match: 0x00FF7590
+    virtual ASURA_CONTROL_MAPPING_TYPES GetType() const { return ASURA_CONTROL_MAPPING_NONE; }
+    // match: 0x00FF7BE0
+    bool IsActive() const { return m_bActive; }
+    // match: 0x00FF7250
+    virtual bool IsComboMapping() const { return false; }
     void SetScale(const float);
-    float GetScale() const;
-    void SetNextMapping(Asura_ControlMapping *);
-    Asura_ControlMapping *GetNextMapping() const;
-    virtual int GetControlID() const;
-    virtual void SetControlID(int);
-    virtual void SetOwner(Asura_ControlMap *);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    // match: 0x00FF7C20
+    float GetScale() const { return m_fScale; }
+    // match: 0x00FF5EE0
+    void SetNextMapping(Asura_ControlMapping *pxMapping) { m_pxNextMapping = pxMapping; }
+    // match: 0x00FF5F30
+    Asura_ControlMapping *GetNextMapping() const { return m_pxNextMapping; }
+    // match: 0x00FF7290
+    virtual int GetControlID() const { return -1; }
+    // match: 0x00FF72D0
+    virtual void SetControlID(int) {}
+    // match: 0x00FF7310
+    virtual void SetOwner(Asura_ControlMap *pxOwner) { m_pxOwner = pxOwner; }
     // match: 0x00FF8190
     void SetPauseWhileInactive(bool bPauseWhileInactive) { m_bPauseWhileInactive = bPauseWhileInactive; }
     // match: 0x00FFACA0
     bool GetPauseWhileInactive() const { return m_bPauseWhileInactive; }
-    void SetIgnoreDeadZone(bool);
+    // match: 0x00FF6E20
+    void SetIgnoreDeadZone(bool bIgnoreDeadZone) { m_bIgnoreDeadZone = bIgnoreDeadZone; }
     // match: 0x00FFACF0
     bool GetIgnoreDeadZone() const { return m_bIgnoreDeadZone; }
     static const unsigned int uCURRENT_CHUNK_VERSION;
