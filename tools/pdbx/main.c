@@ -4,7 +4,7 @@
  *                                       exe and pdbx.exe itself, unless --force
  *   pdbx.exe func <0xVA|name|decorated> the function card: sizes, signature, module, frame, locals, line table
  *   pdbx.exe module <object|index|path> the module card: command line, functions, globals, contributions
- *   pdbx.exe type <name|0xTI>           a class, struct, union or enum as a C++ declaration with offsets
+ *   pdbx.exe type <name|0xTI> [--module <obj>] a class, struct, union or enum as a C++ declaration with offsets
  *   pdbx.exe skeleton <object|path> [--lift]  a starting .cpp for a module, functions on their original lines
  *   pdbx.exe header <path|substring>    a draft of one header: its inline functions on their lines, its classes
  *   pdbx.exe header --list [pattern]    the project headers with their counts, most inline functions first
@@ -31,7 +31,7 @@ static int usage(void) {
     fprintf(stderr, "usage: pdbx.exe extract [--force]\n"
                     "       pdbx.exe func <0xVA|name|decorated name> [<0xVA|name> ...]\n"
                     "       pdbx.exe module <object|index|path substring> [--cards]\n"
-                    "       pdbx.exe type <name|0xTI>\n"
+                    "       pdbx.exe type <name|0xTI> [--module <object|index|path>]\n"
                     "       pdbx.exe skeleton <object|path substring> [--lift]\n"
                     "       pdbx.exe header <path|substring>\n"
                     "       pdbx.exe header --list [pattern]\n"
@@ -50,9 +50,10 @@ static int usage(void) {
 
 /* these commands read their own options: every argument after the command goes to them */
 static bool own_options(const char *cmd) {
-    return strcmp(cmd, "func") == 0 || strcmp(cmd, "module") == 0 || strcmp(cmd, "data") == 0 ||
-           strcmp(cmd, "pick") == 0 || strcmp(cmd, "xref") == 0 || strcmp(cmd, "lift") == 0 ||
-           strcmp(cmd, "skeleton") == 0 || strcmp(cmd, "header") == 0 || strcmp(cmd, "place") == 0;
+    return strcmp(cmd, "func") == 0 || strcmp(cmd, "module") == 0 || strcmp(cmd, "type") == 0 ||
+           strcmp(cmd, "data") == 0 || strcmp(cmd, "pick") == 0 || strcmp(cmd, "xref") == 0 ||
+           strcmp(cmd, "lift") == 0 || strcmp(cmd, "skeleton") == 0 || strcmp(cmd, "header") == 0 ||
+           strcmp(cmd, "place") == 0;
 }
 
 static char *self_path(void) {
@@ -121,7 +122,7 @@ static int run(int argc, char **argv) {
         ts.exe = exe;
         if (strcmp(cmd, "func") == 0) rc = cmd_func(&ts, nrest, rest);
         else if (strcmp(cmd, "module") == 0) rc = cmd_module(&ts, nrest, rest);
-        else if (strcmp(cmd, "type") == 0) rc = cmd_type(&ts, arg);
+        else if (strcmp(cmd, "type") == 0) rc = cmd_type(&ts, nrest, rest);
         else if (strcmp(cmd, "skeleton") == 0) rc = cmd_skeleton(&ts, nrest, rest);
         else if (strcmp(cmd, "header") == 0) rc = cmd_header(&ts, nrest, rest);
         else if (strcmp(cmd, "find") == 0) rc = cmd_find(&ts, arg);

@@ -112,7 +112,7 @@ struct LiftCtx {
     int cln_fva, cln_off, cln_line, cln_file;
     int ct_ti, ct_kind, ct_name, ct_size, ct_fwd, ct_detail, ct_complete;
     int cm_owner_ti, cm_owner, cm_kind, cm_off, cm_type, cm_tname, cm_name, cm_attr, cm_vtoff, cm_bitpos, cm_bitlen;
-    int cg_va, cg_kind, cg_name, cg_type, cg_size, cg_fva;
+    int cg_va, cg_kind, cg_name, cg_type, cg_size, cg_fva, cg_mod, cg_cmod;
     int cp_va, cp_name, cp_und;
     int cv_va, cv_cls, cv_slot, cv_tva, cv_tname;
 
@@ -123,10 +123,17 @@ struct LiftCtx {
     U32Map pub_by_va;       /* va -> publics.tsv row */
     U32Map vtable_by_va;    /* va -> first vtables.tsv row */
     U32Map members_by_ti;   /* owner_ti -> (first << 32) | count */
-    U32Map mfunc_owner_ti;  /* method/onemethod type_hex -> owner_ti (disambiguates multi-def classes!) */
+    U32Map mfunc_owner_ti;  /* method/onemethod type_hex -> unique owner_ti (UINT64_MAX if ambiguous) */
     U32Map locals_by_fva;   /* func_va -> (first << 32) | count */
     U32Map lines_by_fva;    /* func_va -> (first << 32) | count */
     StrMap class_ti_by_name;/* UDT name -> latest complete ti */
+    StrMap multi_cands;     /* multi-def UDT name -> index + 1 into multi_cand_vecs */
+    VEC(U32Vec) multi_cand_vecs; /* complete TIs per multi-def UDT name */
+    size_t nmods;
+    u32 *mod_func_off, *mod_func_rows; /* CSR: functions.tsv rows per module */
+    u32 *mod_glob_off, *mod_glob_rows; /* CSR: globals.tsv rows per module */
+    i32 cached_mod;         /* module whose overrides are loaded in mod_class_ti (-1: none) */
+    StrMap mod_class_ti;    /* multi-def UDT name -> complete ti for cached_mod */
     GlobRange *glob_ranges;
     size_t nglob_ranges;
 
@@ -240,6 +247,8 @@ LiftCtx *lift_open(Tables *ts) {
     lc->cg_type = tcol(lc->t_glob, "type_hex");
     lc->cg_size = tcol(lc->t_glob, "size");
     lc->cg_fva = tcol(lc->t_glob, "func_va");
+    lc->cg_mod = tcol(lc->t_glob, "mod");
+    lc->cg_cmod = tcol(lc->t_glob, "contrib_mod");
 
     lc->cp_va = tcol(lc->t_pub, "va");
     lc->cp_name = tcol(lc->t_pub, "name");
@@ -316,12 +325,16 @@ LiftCtx *lift_open(Tables *ts) {
         if (strcmp(mk, "method") != 0 && strcmp(mk, "onemethod") != 0) continue;
         u32 mti = (u32)u64_cell(tsv_cell(lc->t_mem, r, (size_t)lc->cm_type));
         u32 oti = (u32)u64_cell(tsv_cell(lc->t_mem, r, (size_t)lc->cm_owner_ti));
-        if (mti && oti) umap_set(&lc->mfunc_owner_ti, mti, oti);
+        if (!mti || !oti) continue;
+        bool ins;
+        u64 *slot = umap_put(&lc->mfunc_owner_ti, mti, &ins);
+        if (ins) *slot = oti;
+        else if (*slot != oti) *slot = UINT64_MAX;
     }
     build_group_map(lc->t_loc, lc->cl_fva, &lc->locals_by_fva);
     build_group_map(lc->t_line, lc->cln_fva, &lc->lines_by_fva);
 
-    /* types array + class name -> latest complete ti */
+    /* types array + class name -> latest complete ti + multi-def candidate lists */
     if (lc->t_type->nrows > 0) {
         lc->type_first_ti = (u32)u64_cell(tsv_cell(lc->t_type, 0, (size_t)lc->ct_ti));
         lc->ntypes = lc->t_type->nrows;
@@ -331,8 +344,62 @@ LiftCtx *lift_open(Tables *ts) {
             if (!is_udt_kind(kind)) continue;
             if (strcmp(tsv_cell(lc->t_type, r, (size_t)lc->ct_fwd), "0") != 0) continue;
             const char *name = tsv_cell(lc->t_type, r, (size_t)lc->ct_name);
-            if (*name) smap_set(&lc->class_ti_by_name, name, lc->type_first_ti + r);
+            if (!*name) continue;
+            u32 ti = lc->type_first_ti + (u32)r;
+            bool ins;
+            u64 *prev = smap_put(&lc->class_ti_by_name, name, &ins);
+            if (!ins) {
+                /* second or later complete definition of `name`: track all candidates */
+                bool mins;
+                u64 *mi = smap_put(&lc->multi_cands, name, &mins);
+                if (mins) {
+                    U32Vec *v = vec_push_zero(&lc->multi_cand_vecs);
+                    *mi = lc->multi_cand_vecs.len;
+                    vec_push(v, (u32)*prev);
+                }
+                vec_push(&lc->multi_cand_vecs.data[*mi - 1], ti);
+            }
+            *prev = ti;
         }
+    }
+
+    /* per-module CSR indexes for functions and globals (for module-aware type resolution) */
+    lc->cached_mod = -1;
+    lc->nmods = lc->t_mod->nrows;
+    if (lc->nmods > 0) {
+        lc->mod_func_off = xcalloc(lc->nmods + 1, sizeof *lc->mod_func_off);
+        for (size_t r = 0; r < lc->t_func->nrows; r++) {
+            if (strcmp(tsv_cell(lc->t_func, r, (size_t)lc->cf_kind), "thunk") == 0) continue;
+            i64 mod = i64_cell(tsv_cell(lc->t_func, r, (size_t)lc->cf_mod));
+            if (mod >= 0 && (size_t)mod < lc->nmods) lc->mod_func_off[mod + 1]++;
+        }
+        for (size_t m = 0; m < lc->nmods; m++) lc->mod_func_off[m + 1] += lc->mod_func_off[m];
+        u32 total_mf = lc->mod_func_off[lc->nmods];
+        lc->mod_func_rows = xmalloc((total_mf ? total_mf : 1) * sizeof *lc->mod_func_rows);
+        u32 *cur = xmalloc(lc->nmods * sizeof *cur);
+        memcpy(cur, lc->mod_func_off, lc->nmods * sizeof *cur);
+        for (size_t r = 0; r < lc->t_func->nrows; r++) {
+            if (strcmp(tsv_cell(lc->t_func, r, (size_t)lc->cf_kind), "thunk") == 0) continue;
+            i64 mod = i64_cell(tsv_cell(lc->t_func, r, (size_t)lc->cf_mod));
+            if (mod >= 0 && (size_t)mod < lc->nmods) lc->mod_func_rows[cur[mod]++] = (u32)r;
+        }
+
+        lc->mod_glob_off = xcalloc(lc->nmods + 1, sizeof *lc->mod_glob_off);
+        for (size_t r = 0; r < lc->t_glob->nrows; r++) {
+            i64 mod = i64_cell(tsv_cell(lc->t_glob, r, (size_t)lc->cg_mod));
+            if (mod < 0) mod = i64_cell(tsv_cell(lc->t_glob, r, (size_t)lc->cg_cmod));
+            if (mod >= 0 && (size_t)mod < lc->nmods) lc->mod_glob_off[mod + 1]++;
+        }
+        for (size_t m = 0; m < lc->nmods; m++) lc->mod_glob_off[m + 1] += lc->mod_glob_off[m];
+        u32 total_mg = lc->mod_glob_off[lc->nmods];
+        lc->mod_glob_rows = xmalloc((total_mg ? total_mg : 1) * sizeof *lc->mod_glob_rows);
+        memcpy(cur, lc->mod_glob_off, lc->nmods * sizeof *cur);
+        for (size_t r = 0; r < lc->t_glob->nrows; r++) {
+            i64 mod = i64_cell(tsv_cell(lc->t_glob, r, (size_t)lc->cg_mod));
+            if (mod < 0) mod = i64_cell(tsv_cell(lc->t_glob, r, (size_t)lc->cg_cmod));
+            if (mod >= 0 && (size_t)mod < lc->nmods) lc->mod_glob_rows[cur[mod]++] = (u32)r;
+        }
+        free(cur);
     }
     return lc;
 }
@@ -354,6 +421,14 @@ void lift_close(LiftCtx *lc) {
     umap_free(&lc->locals_by_fva);
     umap_free(&lc->lines_by_fva);
     smap_free(&lc->class_ti_by_name);
+    smap_free(&lc->multi_cands);
+    for (size_t i = 0; i < lc->multi_cand_vecs.len; i++) vec_free(&lc->multi_cand_vecs.data[i]);
+    vec_free(&lc->multi_cand_vecs);
+    free(lc->mod_func_off);
+    free(lc->mod_func_rows);
+    free(lc->mod_glob_off);
+    free(lc->mod_glob_rows);
+    smap_free(&lc->mod_class_ti);
     free(lc->glob_ranges);
     free(lc->types);
     free(lc);
@@ -435,14 +510,244 @@ static u32 ti_strip(LiftCtx *lc, u32 ti) {
     return ti;
 }
 
+static u32 ti_peel_udt(LiftCtx *lc, u32 ti, bool unwrap_ptr) {
+    for (int depth = 0; depth < 8; depth++) {
+        const TypeInfo *t = ti_info(lc, ti);
+        if (!t) return ti;
+        if ((t->kind == TK_MODIFIER || t->kind == TK_ARRAY || (unwrap_ptr && t->kind == TK_POINTER)) && t->target_ti) {
+            ti = t->target_ti;
+            continue;
+        }
+        return ti;
+    }
+    return ti;
+}
+
+static bool ti_is_complete_udt_raw(LiftCtx *lc, u32 ti) {
+    const TypeInfo *t = ti_info(lc, ti);
+    return t && !t->fwdref &&
+           (t->kind == TK_CLASS || t->kind == TK_STRUCT || t->kind == TK_UNION || t->kind == TK_ENUM);
+}
+
+static const char *lift_last_comp(const char *s) {
+    const char *last = s;
+    int angle = 0;
+    for (const char *p = s; *p; p++) {
+        if (*p == '<') angle++;
+        else if (*p == '>' && angle) angle--;
+        else if (!angle && p[0] == ':' && p[1] == ':') last = p + 2;
+    }
+    return last;
+}
+
+/* Populate lc->mod_class_ti for module `mod_id` (cached across functions in the same module). */
+static void lift_ensure_mod_types(LiftCtx *lc, i32 mod_id) {
+    if (mod_id == lc->cached_mod) return;
+    smap_free(&lc->mod_class_ti);
+    memset(&lc->mod_class_ti, 0, sizeof lc->mod_class_ti);
+    lc->cached_mod = mod_id;
+    if (mod_id < 0 || (size_t)mod_id >= lc->nmods || !lc->multi_cand_vecs.len) return;
+
+    U32Vec mod_udts = {0};
+    U32Map mod_udt_seen = {0};
+    U32Map direct_counts = {0}; /* complete ti -> hit count in this module */
+    StrMap mod_multi_cls = {0}; /* multi-def class name -> 1 (classes with methods in this module) */
+
+    u32 f_lo = lc->mod_func_off[mod_id], f_hi = lc->mod_func_off[mod_id + 1];
+    for (u32 idx = f_lo; idx < f_hi; idx++) {
+        u32 fr = lc->mod_func_rows[idx];
+        const char *cls = tsv_cell(lc->t_func, fr, (size_t)lc->cf_cls);
+        if (*cls && smap_get(&lc->multi_cands, cls)) smap_set(&mod_multi_cls, cls, 1);
+        u32 fva = (u32)u64_cell(tsv_cell(lc->t_func, fr, (size_t)lc->cf_va));
+        const u64 *lpacked = umap_get(&lc->locals_by_fva, fva);
+        if (!lpacked) continue;
+        u32 lfirst = (u32)(*lpacked >> 32), lcount = (u32)(*lpacked & 0xFFFFFFFFu);
+        for (u32 j = lfirst; j < lfirst + lcount; j++) {
+            u32 lti = (u32)u64_cell(tsv_cell(lc->t_loc, j, (size_t)lc->cl_type));
+            if (!lti) continue;
+            u32 uti = ti_peel_udt(lc, lti, true);
+            if (!ti_is_complete_udt_raw(lc, uti)) continue;
+            bool ins;
+            umap_put(&mod_udt_seen, uti, &ins);
+            if (ins) vec_push(&mod_udts, uti);
+            const TypeInfo *ut = ti_info(lc, uti);
+            if (ut && smap_get(&lc->multi_cands, ut->name)) {
+                u64 *cnt = umap_put(&direct_counts, uti, &ins);
+                *cnt = ins ? 1 : *cnt + 1;
+            }
+        }
+    }
+
+    u32 g_lo = lc->mod_glob_off[mod_id], g_hi = lc->mod_glob_off[mod_id + 1];
+    for (u32 idx = g_lo; idx < g_hi; idx++) {
+        u32 gr = lc->mod_glob_rows[idx];
+        u32 gti = (u32)u64_cell(tsv_cell(lc->t_glob, gr, (size_t)lc->cg_type));
+        if (!gti) continue;
+        u32 uti = ti_peel_udt(lc, gti, true);
+        if (!ti_is_complete_udt_raw(lc, uti)) continue;
+        bool ins;
+        umap_put(&mod_udt_seen, uti, &ins);
+        if (ins) vec_push(&mod_udts, uti);
+        const TypeInfo *ut = ti_info(lc, uti);
+        if (ut && smap_get(&lc->multi_cands, ut->name)) {
+            u64 *cnt = umap_put(&direct_counts, uti, &ins);
+            *cnt = ins ? 1 : *cnt + 1;
+        }
+    }
+
+    /* Tier 1: apply direct local/global hits (pick highest hit count, ties -> highest TI) */
+    for (size_t s = 0; s < direct_counts.cap; s++) {
+        if (!direct_counts.slots[s].used) continue;
+        u32 ti = direct_counts.slots[s].key;
+        const TypeInfo *ut = ti_info(lc, ti);
+        if (!ut || smap_get(&lc->mod_class_ti, ut->name)) continue;
+        const u64 *mi = smap_get(&lc->multi_cands, ut->name);
+        if (!mi) continue;
+        const U32Vec *cands = &lc->multi_cand_vecs.data[*mi - 1];
+        u32 best_ti = 0;
+        u64 best_n = 0;
+        for (size_t k = 0; k < cands->len; k++) {
+            const u64 *c = umap_get(&direct_counts, cands->data[k]);
+            if (c && *c >= best_n) {
+                best_n = *c;
+                best_ti = cands->data[k];
+            }
+        }
+        if (best_ti) smap_set(&lc->mod_class_ti, ut->name, best_ti);
+    }
+
+    /* Tier 2: score multi-def classes that have methods in this module */
+    for (size_t s = 0; s < mod_multi_cls.cap; s++) {
+        const char *cls = mod_multi_cls.slots[s].key;
+        if (!cls || smap_get(&lc->mod_class_ti, cls)) continue;
+        const u64 *mi = smap_get(&lc->multi_cands, cls);
+        if (!mi) continue;
+        const U32Vec *cands = &lc->multi_cand_vecs.data[*mi - 1];
+        u32 max_m = 0, min_m = UINT32_MAX, best_ti = 0;
+        for (size_t k = 0; k < cands->len; k++) {
+            u32 cti = cands->data[k];
+            const u64 *mpacked = umap_get(&lc->members_by_ti, cti);
+            if (!mpacked) {
+                if (0 < min_m) min_m = 0;
+                continue;
+            }
+            u32 mfirst = (u32)(*mpacked >> 32), mcount = (u32)(*mpacked & 0xFFFFFFFFu);
+            u32 hits = 0;
+            for (u32 idx = f_lo; idx < f_hi; idx++) {
+                u32 fr = lc->mod_func_rows[idx];
+                if (strcmp(tsv_cell(lc->t_func, fr, (size_t)lc->cf_cls), cls) != 0) continue;
+                u32 fti = (u32)u64_cell(tsv_cell(lc->t_func, fr, (size_t)lc->cf_type));
+                const char *flast = lift_last_comp(tsv_cell(lc->t_func, fr, (size_t)lc->cf_name));
+                for (u32 j = mfirst; j < mfirst + mcount; j++) {
+                    const char *mk = tsv_cell(lc->t_mem, j, (size_t)lc->cm_kind);
+                    if (strcmp(mk, "method") != 0 && strcmp(mk, "onemethod") != 0) continue;
+                    if ((u32)u64_cell(tsv_cell(lc->t_mem, j, (size_t)lc->cm_type)) == fti &&
+                        strcmp(tsv_cell(lc->t_mem, j, (size_t)lc->cm_name), flast) == 0) {
+                        hits++;
+                        break;
+                    }
+                }
+            }
+            if (hits >= max_m) {
+                max_m = hits;
+                best_ti = cti;
+            }
+            if (hits < min_m) min_m = hits;
+        }
+        if (max_m > min_m && best_ti) {
+            smap_set(&lc->mod_class_ti, cls, best_ti);
+            bool ins;
+            umap_put(&mod_udt_seen, best_ti, &ins);
+            if (ins) vec_push(&mod_udts, best_ti);
+        }
+    }
+
+    /* Tier 3: transitive complete UDTs referenced by this module (direct member/base/nested or byte-span fit) */
+    size_t qhead = 0, level_end = mod_udts.len;
+    int depth = 0;
+    while (qhead < mod_udts.len && depth < 3 && mod_udts.len < 256) {
+        u32 uti = mod_udts.data[qhead++];
+        const TypeInfo *ut = ti_info(lc, uti);
+        const u64 *mpacked = umap_get(&lc->members_by_ti, uti);
+        if (ut && mpacked) {
+            u32 mfirst = (u32)(*mpacked >> 32), mcount = (u32)(*mpacked & 0xFFFFFFFFu);
+            for (u32 j = mfirst; j < mfirst + mcount; j++) {
+                const char *mk = tsv_cell(lc->t_mem, j, (size_t)lc->cm_kind);
+                if (strcmp(mk, "member") != 0 && strcmp(mk, "base") != 0 && strcmp(mk, "vbase") != 0 &&
+                    strcmp(mk, "nested") != 0)
+                    continue;
+                u32 raw_mti = (u32)u64_cell(tsv_cell(lc->t_mem, j, (size_t)lc->cm_type));
+                u32 mti = ti_peel_udt(lc, raw_mti, false);
+                const TypeInfo *mt = ti_info(lc, mti);
+                if (!mt) continue;
+                if (ti_is_complete_udt_raw(lc, mti)) {
+                    bool ins;
+                    umap_put(&mod_udt_seen, mti, &ins);
+                    if (ins && mod_udts.len < 256) vec_push(&mod_udts, mti);
+                    if (smap_get(&lc->multi_cands, mt->name) && !smap_get(&lc->mod_class_ti, mt->name)) {
+                        smap_set(&lc->mod_class_ti, mt->name, mti);
+                    }
+                } else if (mt->fwdref && (strcmp(mk, "member") == 0 || strcmp(mk, "base") == 0) &&
+                           !*tsv_cell(lc->t_mem, j, (size_t)lc->cm_bitpos) && ut->size > 0 &&
+                           !smap_get(&lc->mod_class_ti, mt->name)) {
+                    const TypeInfo *raw_t = ti_info(lc, raw_mti);
+                    const u64 *mi = smap_get(&lc->multi_cands, mt->name);
+                    if (!mi || (raw_t && raw_t->kind == TK_ARRAY)) continue;
+                    const U32Vec *cands = &lc->multi_cand_vecs.data[*mi - 1];
+                    u32 moff = (u32)u64_cell(tsv_cell(lc->t_mem, j, (size_t)lc->cm_off));
+                    u32 next_off = ut->size;
+                    for (u32 k = mfirst; k < mfirst + mcount; k++) {
+                        const char *kk = tsv_cell(lc->t_mem, k, (size_t)lc->cm_kind);
+                        if (strcmp(kk, "member") != 0 && strcmp(kk, "base") != 0) continue;
+                        u32 koff = (u32)u64_cell(tsv_cell(lc->t_mem, k, (size_t)lc->cm_off));
+                        if (koff > moff && koff < next_off) next_off = koff;
+                    }
+                    u32 span = next_off > moff ? next_off - moff : 0;
+                    u32 nfit = 0, fit_ti = 0;
+                    for (size_t c = 0; c < cands->len; c++) {
+                        const TypeInfo *ct = ti_info(lc, cands->data[c]);
+                        if (ct && ct->size > 0 && ct->size <= span && span - ct->size < 16) {
+                            nfit++;
+                            fit_ti = cands->data[c];
+                        }
+                    }
+                    if (nfit == 1 && fit_ti) {
+                        smap_set(&lc->mod_class_ti, mt->name, fit_ti);
+                        bool ins;
+                        umap_put(&mod_udt_seen, fit_ti, &ins);
+                        if (ins && mod_udts.len < 256) vec_push(&mod_udts, fit_ti);
+                    }
+                }
+            }
+        }
+        if (qhead == level_end) {
+            level_end = mod_udts.len;
+            depth++;
+        }
+    }
+
+    vec_free(&mod_udts);
+    umap_free(&mod_udt_seen);
+    umap_free(&direct_counts);
+    smap_free(&mod_multi_cls);
+}
+
+static u32 ti_resolve_name(LiftCtx *lc, const char *name) {
+    if (!name || !*name) return 0;
+    const u64 *mv = smap_get(&lc->mod_class_ti, name);
+    if (mv) return (u32)*mv;
+    const u64 *v = smap_get(&lc->class_ti_by_name, name);
+    return v ? (u32)*v : 0;
+}
+
 static u32 ti_resolve(LiftCtx *lc, u32 ti) {
     ti = ti_strip(lc, ti);
     const TypeInfo *t = ti_info(lc, ti);
     if (!t) return ti;
     if (t->fwdref) {
+        u32 resolved = ti_resolve_name(lc, t->name);
+        if (resolved) return resolved;
         if (t->complete_ti) return t->complete_ti;
-        const u64 *v = smap_get(&lc->class_ti_by_name, t->name);
-        if (v) return (u32)*v;
     }
     return ti;
 }
@@ -2133,8 +2438,7 @@ static bool try_lift_new_wrapper(FuncCtx *fc, size_t *idx_io, u32 epilogue_va, b
         nv.expr = nexpr;
         nv.size = 4;
         nv.prec = 13;
-        const u64 *cv = smap_get(&lc->class_ti_by_name, fc->new_ctor_cls);
-        if (cv) nv.udt_ti = (u32)*cv;
+        nv.udt_ti = ti_resolve_name(lc, fc->new_ctor_cls);
         temp_set(fc, t_res, nv);
         fc->gpr[0] = val_none();
         fc->gpr[1] = val_none();
@@ -2427,8 +2731,7 @@ static bool lift_call(FuncCtx *fc, const X86Insn *in, u32 insn_off, u32 line, u3
         /* 1. Constructing an unnamed temporary on the stack: T(args) */
         if (recv->is_temp) {
             const char *texpr = arena_printf(&fc->ar, "%s(%s)", callee_cls, sb_cstr(&arglist));
-            const u64 *cv = smap_get(&lc->class_ti_by_name, callee_cls);
-            u32 cti = cv ? (u32)*cv : 0;
+            u32 cti = ti_resolve_name(lc, callee_cls);
             Val tv = val_expr(texpr, cti, (u8)ti_size(lc, cti), 14);
             temp_set(fc, recv->temp_bp, tv);
             /* VC9 ctors return `this` in EAX (pointer to the temp). */
@@ -4158,18 +4461,25 @@ bool lift_function(LiftCtx *lc, u32 fr, LiftResult *out) {
     fc.is_ctor = fc.is_member && is_ctor_name(fc.func_name, fc.cls_name);
     fc.is_dtor = fc.is_member && is_dtor_name(fc.func_name, fc.cls_name);
 
+    i32 func_mod = (i32)i64_cell(tsv_cell(lc->t_func, fr, (size_t)lc->cf_mod));
+    lift_ensure_mod_types(lc, func_mod);
+
     u32 proc_ti = (u32)u64_cell(tsv_cell(lc->t_func, fr, (size_t)lc->cf_type));
     const TypeInfo *pt = ti_info(lc, proc_ti);
     const u64 *exact_owner = proc_ti ? umap_get(&lc->mfunc_owner_ti, proc_ti) : NULL;
+    if (exact_owner && *exact_owner == UINT64_MAX) exact_owner = NULL;
     if (pt) {
         fc.ret_ti = pt->target_ti;
-        if (exact_owner) fc.cls_ti = (u32)*exact_owner;
-        else if (pt->class_ti) fc.cls_ti = ti_resolve(lc, pt->class_ti);
+        if (*fc.cls_name) {
+            const u64 *mv = smap_get(&lc->mod_class_ti, fc.cls_name);
+            if (mv) fc.cls_ti = (u32)*mv;
+        }
+        if (!fc.cls_ti) {
+            if (exact_owner) fc.cls_ti = (u32)*exact_owner;
+            else if (pt->class_ti) fc.cls_ti = ti_resolve(lc, pt->class_ti);
+        }
     }
-    if (!fc.cls_ti && *fc.cls_name) {
-        const u64 *v = smap_get(&lc->class_ti_by_name, fc.cls_name);
-        if (v) fc.cls_ti = (u32)*v;
-    }
+    if (!fc.cls_ti && *fc.cls_name) fc.cls_ti = ti_resolve_name(lc, fc.cls_name);
     u32 ret_base = ti_strip(lc, fc.ret_ti);
     fc.is_void = fc.is_ctor || fc.is_dtor || ret_base == 0 || ret_base == 0x0003;
 
@@ -4247,7 +4557,7 @@ bool lift_function(LiftCtx *lc, u32 fr, LiftResult *out) {
                     fc.has_this = true;
                     fc.this_bp = lv.bp_off;
                     fc.this_base_reg = lv.base_reg;
-                    if (!exact_owner) {
+                    if (!fc.cls_ti) {
                         u32 pti = 0;
                         if (ti_is_ptr(lc, lv.ti, &pti)) {
                             u32 resolved = ti_resolve(lc, pti);
