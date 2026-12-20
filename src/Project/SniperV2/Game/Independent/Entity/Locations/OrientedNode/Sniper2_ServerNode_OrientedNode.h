@@ -1,10 +1,10 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/Locations/OrientedNode/Asura_ServerNode_OrientedNode.h"
 
 class Asura_Chunk_Stream;
 class Asura_Entity;
-template <typename T> class Asura_Hashed_List;
 
 // vtable: 0x019EC850
 // pdbx: 0x155CD, 104 bytes, vtable 0x019EC850
@@ -23,9 +23,11 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     static Asura_Entity *Create(unsigned int uGuid);
-    static Sniper2_ServerNode_OrientedNode *FindEntity(unsigned int uGuid);
+    // match: 0x01616C10
+    static Sniper2_ServerNode_OrientedNode *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid); }
     static const Asura_Hashed_List<Sniper2_ServerNode_OrientedNode> *GetList();
-    unsigned int GetPatrolOrder() const;
+    // match: 0x01616FF0
+    unsigned int GetPatrolOrder() const { return m_uPatrolOrder; }
     unsigned int GetRandomWeighting() const;
     float GetWaitTime() const;
     bool GetRandomOffsetBool() const;

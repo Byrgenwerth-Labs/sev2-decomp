@@ -1,9 +1,9 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/Asura_Entity.h"
 
 class Asura_Chunk_Stream;
-template <typename T> class Asura_Hashed_List;
 class Asura_Quat;
 class Asura_Vector_3;
 
@@ -19,9 +19,12 @@ public:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     void TeleportTo(const Asura_Vector_3 &, const Asura_Quat &);
-    const Asura_Vector_3 &GetPosition() const;
-    const Asura_Quat &GetOrientation() const;
-    static Asura_ServerEntity_TeleportDestination *FindEntity(const unsigned int uGuid);
+    // match: 0x00DD15F0
+    const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
+    // match: 0x00DD1630
+    const Asura_Quat &GetOrientation() const { return m_xOrientation; }
+    // match: 0x00DD1670
+    static Asura_ServerEntity_TeleportDestination *FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid); }
     static const Asura_Hashed_List<Asura_ServerEntity_TeleportDestination> *GetList();
     static const unsigned int uTELEPORTDEST_CHUNK_VERSION;
 protected:

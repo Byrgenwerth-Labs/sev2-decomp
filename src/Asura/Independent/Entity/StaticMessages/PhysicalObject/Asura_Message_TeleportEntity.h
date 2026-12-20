@@ -16,7 +16,8 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetGuidToTeleport(unsigned int);
-    unsigned int GetGuidToTeleport() const;
+    // match: 0x00DD18B0
+    unsigned int GetGuidToTeleport() const { return m_uGuidToTeleport; }
     static Asura_Dialog *GetTeleportEntityDialog();
     static void SetTeleportEntityDialog(Asura_Dialog *);
 private:
