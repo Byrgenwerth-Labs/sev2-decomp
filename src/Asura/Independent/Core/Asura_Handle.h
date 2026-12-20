@@ -1,5 +1,7 @@
 #pragma once
 
+#define ASURA_INVALID_HANDLE -1
+
 class Asura_Tracking_Handle_List;
 
 // vtable: 0x019194FC
