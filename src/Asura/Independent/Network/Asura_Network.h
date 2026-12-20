@@ -65,7 +65,8 @@ public:
     typedef void (__cdecl *ClientCreateMessagesSentFn)(unsigned int);
     static void Initialise(bool bExternalNetworkRequired, bool bIsServer, void (__cdecl *pfnServerMessageHandler)(const Asura_Message *), void (__cdecl *pfnClientMessageHandler)(const Asura_Message *), unsigned int uNumberOfLocalPlayers, unsigned int uMaxNumberOfPlayers, unsigned int uMaxNumberOfMachines, const char *szIPAddressToConnectTo);
     static void Shutdown();
-    static bool IsNetworkInitialised();
+    // match: 0x0104EF00
+    static bool IsNetworkInitialised() { return s_pxMessagePool != NULL; }
     static void Update();
     static void EndOfFrameUpdate();
     static bool IsSendingDataAtEndOfFrame();
@@ -95,9 +96,12 @@ public:
     static bool IsServer();
     static bool IsDedicatedServer();
     static bool IsWaitingForConnection();
-    static bool IsConnectionOkay();
+    // match: 0x0104EF40
+    static bool IsConnectionOkay() { return s_bConnectionOkay; }
     static void SetWaitingForConnection(bool b);
-    static void SetConnectionOkay(bool b);
+    // match: 0x01033070
+    // Asura_Network::SetConnectionOkay
+    static void SetConnectionOkay(bool b) { s_bConnectionOkay = b; }
     static unsigned int GetNumberOfMachines();
     static unsigned int GetMaxNumberOfMachines();
     // match: 0x01037530
@@ -132,7 +136,9 @@ public:
     static bool ConsoleCmd_SetMsgLogLevel(unsigned int uLevel, bool bInterrogate, bool bHelp);
     static unsigned int Console_GetGUIDFromInput(const wchar_t *wszInput);
     static bool RemovePlayer(unsigned int uGUID, ASURA_NETWORK_DISCONNECT_REASON eReason);
-    static void SetReasonForDisconnection(ASURA_NETWORK_DISCONNECT_REASON eReason);
+    // match: 0x010330B0
+    // Asura_Network::SetReasonForDisconnection
+    static void SetReasonForDisconnection(ASURA_NETWORK_DISCONNECT_REASON eReason) { s_eReasonForDisconnection = eReason; }
     static ASURA_NETWORK_DISCONNECT_REASON GetReasonForDisconnection();
     static const char *GetStringFromNDR(ASURA_NETWORK_DISCONNECT_REASON eReason);
     static void FlushBufferedMessages();
@@ -330,3 +336,10 @@ private:
     /* 0x0000 */ Asura_Network_MessageBuffer **m_paxBufferArray[2];
     /* 0x0008 */ int m_iNumMachines;
 };
+
+// match: 0x0103AB00
+inline unsigned int Asura_Network::GetNumberOfMachines() { return s_uNumberOfMachines; }
+// match: 0x0103AB40
+inline unsigned int Asura_Network::GetMaxNumberOfMachines() { return s_uMaxNumberOfMachines; }
+// match: 0x0103B640
+inline bool Asura_Network::IsReadyForMessages() { return s_bReadyForMessages; }

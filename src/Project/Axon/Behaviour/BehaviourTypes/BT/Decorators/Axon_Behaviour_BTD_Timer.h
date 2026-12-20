@@ -22,5 +22,5 @@ protected:
 private:
     /* 0x003C */ float m_fTimeLeft;
     /* 0x0040 */ bool m_bWaitingForChildToTerminate;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 3;
 };

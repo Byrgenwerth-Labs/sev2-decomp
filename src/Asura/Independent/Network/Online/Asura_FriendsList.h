@@ -41,7 +41,8 @@ public:
     static bool IsFriendsGUIActive();
     static void FriendsGUIDeactivated();
     static bool IsPlayerAFriend(const Asura_Lobby_Player &);
-    static bool IsPlayerBlocked(const Asura_Lobby_Player &);
+    // match: 0x0108FA80
+    static bool IsPlayerBlocked(const Asura_Lobby_Player &xPlayer) { return s_pxInstance->API_IsPlayerBlocked(xPlayer); }
 
 protected:
     Asura_FriendsList();

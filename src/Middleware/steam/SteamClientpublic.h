@@ -368,10 +368,11 @@ inline CSteamID::CSteamID(unsigned int unAccountID, unsigned int unAccountInstan
 
 
 
-
-
-
-
+// match: 0x013FAD80
+inline CSteamID::CSteamID(unsigned __int64 ulSteamID)
+{
+    SetFromUint64(ulSteamID);
+}
 
 
 
@@ -431,10 +432,11 @@ inline void CSteamID::InstancedSet(unsigned int unAccountID, unsigned int unInst
 
 
 
-
-
-
-
+// match: 0x013FADE0
+inline void CSteamID::SetFromUint64(unsigned __int64 ulSteamID)
+{
+    m_steamid.m_unAll64Bits = ulSteamID;
+}
 
 
 
@@ -622,6 +624,7 @@ inline unsigned __int64 CSteamID::ConvertToUint64() const
 
 // match: 0x01414CE0
 inline bool CSteamID::operator!=(const CSteamID &val) const { return !operator==(val); }
+
 
 
 

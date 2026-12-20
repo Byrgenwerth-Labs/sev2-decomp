@@ -26,8 +26,10 @@ public:
     bool IsLookInverted() const;
     // match: 0x015070D0
     void ToggleLookInverted() { m_bInvertYAxis = !m_bInvertYAxis; }
-    void SetControlLayout(Sniper2_ControlsSettings::CONTROL_LAYOUT eLayout);
-    Sniper2_ControlsSettings::CONTROL_LAYOUT GetControllerLayout() const;
+    // match: 0x0166DB80
+    void SetControlLayout(Sniper2_ControlsSettings::CONTROL_LAYOUT eLayout) { m_eControlLayout = eLayout; }
+    // match: 0x0166DBD0
+    Sniper2_ControlsSettings::CONTROL_LAYOUT GetControllerLayout() const { return m_eControlLayout; }
     void ResetSensitivity();
     void SetSensitivityX(float);
     void SetSensitivityY(float);

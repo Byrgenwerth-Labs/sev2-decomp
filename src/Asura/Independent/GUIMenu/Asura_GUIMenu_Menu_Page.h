@@ -55,7 +55,8 @@ public:
     unsigned int GetStartupOverrideWidgetID() const;
     void SetStartupOverrideWidgetID(unsigned int uHashStartupOverrideWidgetID);
     unsigned int GetActiveWidgetHash() const;
-    Asura_GUIMenu_Root *GetActiveWidget();
+    // match: 0x00FA1040
+    Asura_GUIMenu_Root *GetActiveWidget() { return m_pxActiveWidget; }
     const Asura_GUIMenu_Root *GetActiveWidget() const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion);
     const Asura_Vector_2 &GetVirtualSize() const;
@@ -187,3 +188,6 @@ private:
     /* 0x0189 */ bool m_bAllowPageTurnLeft;
     /* 0x018A */ bool m_bAllowPageTurnRight;
 };
+
+extern const float fASURA_MAX_MENU_TRANSITION_TIME;
+extern const float fASURA_MAX_MENU_INPUT_DELAY_TIME;

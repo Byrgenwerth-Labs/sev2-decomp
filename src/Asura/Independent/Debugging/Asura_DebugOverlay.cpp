@@ -811,9 +811,9 @@ bool RenderAxis(const bool bWorldSpace, const bool bIgnoreZBuffer)
 
     return true;
 }
+
 // match: 0x00D5A380
-bool RenderBoundingBox(const bool bWorldSpace, const bool bIgnoreZBuffer)
-{
+bool RenderBoundingBox(const bool bWorldSpace, const bool bIgnoreZBuffer) {
     Asura_Vector_3 xMin;
     if (!ReadVector(xMin)) {
 

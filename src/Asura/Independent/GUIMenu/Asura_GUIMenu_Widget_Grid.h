@@ -12,6 +12,7 @@ class Asura_GUIMenu_Widget_Group;
 struct Asura_Message_GUIMenu_Notify;
 class Asura_Vector_2;
 
+// vtable: 0x01970450
 // pdbx: 0x24E43, 372 bytes, vtable 0x01970450
 class Asura_GUIMenu_Widget_Grid : public Asura_GUIMenu_Widget_Base {
 public:
@@ -42,9 +43,11 @@ public:
     virtual void ProcessTriggerEvent(Asura_GUIMenu_Trigger::Event_Type eEvent, bool bPassToChildren);
     Asura_GUIMenu_Widget_Group *GetTemplateGroup();
     Asura_GUIMenu_Element_Path *GetRowScrollbar();
-    void SetRowScrollbar(Asura_GUIMenu_Element_Path *pxPath);
+    // match: 0x00FCD880
+    void SetRowScrollbar(Asura_GUIMenu_Element_Path *pxPath) { m_pxRowScrollBar = pxPath; }
     Asura_GUIMenu_Element_Path *GetColumnScrollbar();
-    void SetColumnScrollbar(Asura_GUIMenu_Element_Path *pxPath);
+    // match: 0x00FCD8D0
+    void SetColumnScrollbar(Asura_GUIMenu_Element_Path *pxPath) { m_pxColumnScrollBar = pxPath; }
     virtual bool RemoveFromThisContainer(Asura_GUIMenu_Root *pxObject);
 protected:
     void CreateTemplateChildren(Asura_GUIMenu_Root *pxSourceRoot, Asura_GUIMenu_Root *pxDestRoot);

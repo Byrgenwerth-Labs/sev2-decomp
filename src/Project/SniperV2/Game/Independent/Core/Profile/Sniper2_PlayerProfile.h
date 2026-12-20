@@ -30,7 +30,9 @@ public:
     // match: 0x0166E360
     Sniper2_Platform_DisplaySettings &GetDisplaySettings() { return m_xDisplaySettings; }
     const Sniper2_SoundSettings &GetSoundSettings() const;
-    Sniper2_SoundSettings &GetSoundSettings();
+    // match: 0x0166D370
+    // Sniper2_PlayerProfile::GetSoundSettings
+    Sniper2_SoundSettings &GetSoundSettings() { return m_xSoundSettings; }
     const Sniper2_GeneralGameSettings &GetGeneralGameSettings() const;
     // match: 0x014E9F10
     Sniper2_GeneralGameSettings &GetGeneralGameSettings() { return m_xGeneralGameSettings; }

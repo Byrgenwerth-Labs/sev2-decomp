@@ -15,9 +15,13 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetHashID(unsigned int);
-    unsigned int GetHashID() const;
+    // match: 0x010330F0
+    // Asura_Message_SoundMixerPreset::GetHashID
+    unsigned int GetHashID() const { return m_uHashID; }
     void SetFadeTime(float);
-    float GetFadeTime() const;
+    // match: 0x01033130
+    // Asura_Message_SoundMixerPreset::GetFadeTime
+    float GetFadeTime() const { return m_fFadeTime; }
 private:
     /* 0x0000 */ unsigned int m_uHashID;
     /* 0x0004 */ float m_fFadeTime;

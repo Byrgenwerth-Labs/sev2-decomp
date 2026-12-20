@@ -1,8 +1,8 @@
 #pragma once
 
 #include "Network/Asura_NetworkUtilities.h"
+#include "Core/Asura_ClassFactory.h"
 
-template <typename T> class Asura_AbstractClassFactory;
 class Asura_Lobby;
 
 // guess: ASURA_CHAT_TYPE: read by 71 modules; narrowest common header (71 readers)
@@ -14,16 +14,128 @@ enum ASURA_CHAT_TYPE {
     ASURA_CHAT_ALL = 3,
 };
 
+#define ASURA_CHAT_MAX_CHANNELS 8
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x9F09, 4 bytes
 class Asura_Lobby_MuteFlags {
 public:
-    Asura_Lobby_MuteFlags();
-    void Clear();
-    void SetFlag(unsigned int uBitIndex);
-    bool GetFlag(unsigned int uBitIndex) const;
-    bool operator==(const Asura_Lobby_MuteFlags &xOther) const;
-    bool operator!=(const Asura_Lobby_MuteFlags &xOther) const;
-    unsigned int AsUInt() const;
+    // match: 0x01090040
+    Asura_Lobby_MuteFlags() : m_uMuteFlags(0) {}
+    // match: 0x0108E9C0
+    void Clear() { m_uMuteFlags = 0; }
+    // match: 0x0108F9C0
+    void SetFlag(unsigned int uBitIndex) {
+        ASURA_ASSERT(uBitIndex<32, "Flag is outside of the range of Asura_Lobby_MuteFlags, consider increasing it.");
+        if (uBitIndex < 32) {
+            m_uMuteFlags |= (1 << uBitIndex);
+        }
+    }
+
+
+    // match: 0x01090960
+    bool GetFlag(unsigned int uBitIndex) const {
+        ASURA_ASSERT(uBitIndex<32, "Flag is outside of the range of Asura_Lobby_MuteFlags, consider increasing it.");
+        if (uBitIndex < 32) {
+            return (m_uMuteFlags & (1 << uBitIndex)) != 0;
+        }
+        return false;
+    }
+    // match: 0x01090100
+    bool operator==(const Asura_Lobby_MuteFlags &xOther) const { return m_uMuteFlags == xOther.m_uMuteFlags; }
+    // match: 0x01090090
+    bool operator!=(const Asura_Lobby_MuteFlags &xOther) const { return !operator==(xOther); }
+    // match: 0x01090A30
+    unsigned int AsUInt() const { return m_uMuteFlags; }
 private:
     /* 0x0000 */ unsigned int m_uMuteFlags;
 };
@@ -31,11 +143,20 @@ private:
 // pdbx: 0x9F16, 12 bytes
 class Asura_Chat_Data {
 public:
-    Asura_Chat_Data();
-    void Clear();
-    bool IsMicrophoneAttached() const;
-    const Asura_Lobby_MuteFlags &GetMuteFlags() const;
-    unsigned char GetChannels(ASURA_CHAT_TYPE eType) const;
+    // match: 0x010929C0
+    Asura_Chat_Data() { Clear(); }
+    // match: 0x0108E950
+    void Clear() {
+        m_xMuteFlags.Clear();
+        Asura_Mem::Set(m_aucDataChannels, 0, sizeof(m_aucDataChannels));
+        m_bIsMicrophoneAttached = false;
+    }
+    // match: 0x01090A70
+    bool IsMicrophoneAttached() const { return m_bIsMicrophoneAttached; }
+    // match: 0x01090150
+    const Asura_Lobby_MuteFlags &GetMuteFlags() const { return m_xMuteFlags; }
+    // match: 0x01090AB0
+    unsigned char GetChannels(ASURA_CHAT_TYPE eType) const { return m_aucDataChannels[eType]; }
     /* 0x0000 */ unsigned char m_aucDataChannels[2];
     /* 0x0004 */ Asura_Lobby_MuteFlags m_xMuteFlags;
     /* 0x0008 */ bool m_bIsMicrophoneAttached;
@@ -44,21 +165,49 @@ public:
 // pdbx: 0x9F31, 296 bytes
 class Asura_Chat_Text_Data {
 public:
-    Asura_Chat_Text_Data();
+    // match: 0x0108EA00
+    Asura_Chat_Text_Data()
+        : m_uMagicNumber(s_uMagicNumber)
+        , m_uChecksum(0)
+        , m_uAvailableTextLength(100)
+        , m_uUsedTextLength(0)
+        , m_ucSendChannel(0)
+        , m_bDedicatedServer(false)
+    {
+        m_awcText[0] = 0;
+        m_awcSenderName[0] = 0;
+    }
     Asura_Chat_Text_Data(const Asura_Chat_Text_Data &);
     Asura_Chat_Text_Data &operator=(const Asura_Chat_Text_Data &xOther);
-    void Reset(const Asura_NetPlayerID *pxSender);
+    // match: 0x0108EAA0
+    void Reset(const Asura_NetPlayerID *pxSender) {
+        if (pxSender != NULL) {
+            m_xSenderID = *pxSender;
+        }
+        m_uUsedTextLength = 0;
+        m_awcText[0] = 0;
+        m_uChecksum = 0;
+        m_bDedicatedServer = false;
+    }
     const wchar_t *GetSenderName();
-    const wchar_t *GetSenderName() const;
+    // match: 0x0108F460
+    const wchar_t *GetSenderName() const { return m_awcSenderName; }
     bool PrepareForSend();
-    bool IsValid(int iSize) const;
-    int GetSize() const;
-    unsigned int GetAvailableTextLength() const;
-    unsigned int GetUsedTextLength() const;
+    bool IsValid(int iSize = -1) const;
+    // match: 0x0108E140
+    int GetSize() const {
+        return sizeof(*this) - ((m_uAvailableTextLength - m_uUsedTextLength) * sizeof(wchar_t) + sizeof(m_awcSenderName));
+    }
+    // match: 0x0108E310
+    unsigned int GetAvailableTextLength() const { return m_uAvailableTextLength; }
+    // match: 0x01090B00
+    unsigned int GetUsedTextLength() const { return m_uUsedTextLength; }
     const Asura_NetPlayerID &GetSenderID() const;
     unsigned char GetSendChannel() const;
-    const wchar_t *GetText() const;
-    wchar_t *GetTextPtr();
+    // match: 0x0108F360
+    const wchar_t *GetText() const { return m_awcText; }
+    // match: 0x0108E350
+    wchar_t *GetTextPtr() { return m_awcText; }
     bool GetDedicatedServer() const;
     void SetUsedTextLength(unsigned int uLength);
     void Set(const wchar_t *wszMessage, unsigned char ucChannel);
@@ -77,6 +226,7 @@ private:
 };
 
 // pdbx: 0x9F72, 4 bytes, vtable 0x01987ECC
+// vtable: 0x01987ECC
 class Asura_Chat_System {
 public:
     enum TEXT_SEND_RESULT {
@@ -86,8 +236,20 @@ public:
     };
     typedef Asura_AbstractClassFactory<Asura_Chat_System> ClassFactory;
     virtual unsigned int GetClassHash() const = 0; // vtable +0x00
-    virtual Asura_Chat_System *Duplicate() const; // vtable +0x04
-    static Asura_AbstractClassFactory<Asura_Chat_System> &GetClassFactory();
+    // match: 0x0108E4D0
+    virtual Asura_Chat_System *Duplicate() const {
+        Asura_Chat_System *pxNewClass;
+        if (GetClassFactory().Create(*this, pxNewClass, true)) {
+            return pxNewClass;
+        } else {
+            return NULL;
+        }
+    } // vtable +0x04
+    // match: 0x0108E590
+    static Asura_AbstractClassFactory<Asura_Chat_System> &GetClassFactory() {
+        static Asura_AbstractClassFactory<Asura_Chat_System> xClassFactory;
+        return xClassFactory;
+    }
     virtual ~Asura_Chat_System(); // vtable +0x08
     static void Initialise();
     static void Shutdown();
@@ -109,8 +271,10 @@ public:
     static const Asura_Chat_Data &GetLocalPlayersChatData();
     static bool IsInitialised();
     static bool IsPlayerMuted(const Asura_NetPlayerID &xPlayerID);
-    static bool IsPlayerTalking(const Asura_NetPlayerID &xPlayerID);
-    static bool IsMicrophoneAttached();
+    // match: 0x0108EF90
+    static bool IsPlayerTalking(const Asura_NetPlayerID &xPlayerID) { return s_pxInstance->API_IsPlayerTalking(xPlayerID); }
+    // match: 0x0108EE50
+    static bool IsMicrophoneAttached() { return s_pxInstance->API_IsMicrophoneAttached(); }
     // match: 0x010C39C0
     static unsigned int GetLocalPlayerMuteFlagsBitIndex() { return s_uLocalPlayerMuteFlagsBitIndex; }
     static void RefreshPrivileges();
@@ -140,7 +304,6 @@ protected:
     static bool ConsoleCmd_IsNewTextAvailable(bool bHelp);
     static void ClearOutgoingData(bool bConsume);
     static void RefreshTextBlob();
-    static unsigned int ConvertIndex(unsigned int uIndex);
     static void SetLocalPlayerDataChanged(unsigned int uDataFlags);
     static void UpdateDebugOutput();
     virtual void API_Initialise() = 0; // vtable +0x0C
@@ -166,24 +329,51 @@ protected:
     static unsigned int s_uLastHistoryEntry;
     static unsigned int s_uNumMessages;
     static Asura_Chat_System *s_pxInstance;
-};
 
-// guess: Asura_Lobby_PlayerIndexMap: out-of-line functions in Asura_Chat.cpp (5)
-// pdbx: 0x1D47A, 108 bytes
-class Asura_Lobby_PlayerIndexMap {
-public:
-    struct Data {
-        /* 0x0000 */ int m_iPlayerID;
-        /* 0x0004 */ unsigned int m_uPlayerIndex;
-    };
-    Asura_Lobby_PlayerIndexMap(const Asura_Lobby *pxLobby);
-    void Refresh();
-    unsigned int GetPlayerIndex(unsigned int uBitIndex) const;
-    unsigned int GetLocalPlayerBitIndex() const;
-private:
-    static int ComparePlayerData(const void *pData1, const void *pData2);
-    /* 0x0000 */ Asura_Lobby_PlayerIndexMap::Data m_axPlayerData[12];
-    /* 0x0060 */ const Asura_Lobby *const m_pxLobby;
-    /* 0x0064 */ unsigned int m_uNumPlayers;
-    /* 0x0068 */ unsigned int m_uLocalPlayerBitIndex;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01092270
+    static unsigned int ConvertIndex(unsigned int uIndex) {
+        int iConvertedIndex = static_cast<int>(s_uLastHistoryEntry - uIndex);
+        if (iConvertedIndex < 0) {
+            iConvertedIndex += 5;
+        }
+        if (iConvertedIndex >= 0 && iConvertedIndex < 5) {
+            return static_cast<unsigned int>(iConvertedIndex);
+        } else {
+            ASURA_ASSERTF(false, "Invalid converted index %d", iConvertedIndex);
+        }
+        return 0;
+    }
 };

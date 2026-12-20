@@ -100,11 +100,11 @@ public:
 
     // match: 0x0117C230
     // Asura_Audio_System::IsMono
-    static bool IsMono() { return s_iNumActiveSpeakers == 1; }
+    static bool IsMono() { return GetNumActiveSpeakers() == 1; }
 
     // match: 0x0117C2D0
     // Asura_Audio_System::IsStereo
-    static bool IsStereo() { return s_iNumActiveSpeakers == 2; }
+    static bool IsStereo() { return GetNumActiveSpeakers() == 2; }
 
     static Asura_Audio_StreamInfo *AddStreamInfo(const char *const szFilename, const char *const szPackage, const unsigned int uLocation, const bool bLooping, const unsigned int uDLCHash);
     static StreamInfoResourceSet &GetStreamInfoSet();
@@ -243,6 +243,8 @@ private:
 };
 
 class Asura_ProducerConsumerQueue;
+template <typename T> struct Asura_Default_Hash;
+template <typename TKey, typename TData, typename THash> class Asura_Collection_HashTable;
 
 // pdbx: 0x24700, 16 bytes
 class Asura_Audio_Buffer {
@@ -267,7 +269,11 @@ private:
     static void RemoveSourceFile(unsigned int uHash);
     static void Threaded_Load(void *pvData, unsigned int uSize);
     static void Threaded_Unload(void *pvData, unsigned int uSize);
-    struct SourceFileReference;
+    struct SourceFileReference {
+        /* 0x0000 */ Asura_String m_xFilename;
+        /* 0x000C */ unsigned int m_uReferenceCount;
+    };
+    static Asura_Collection_HashTable<unsigned int, SourceFileReference, Asura_Default_Hash<unsigned int> > s_xSourceFiles;
     /* 0x0004 */ unsigned int m_uSourceFileHash;
     /* 0x0008 */ unsigned int m_uSourceFileOffset;
     /* 0x000C */ unsigned int m_uReferenceCount;

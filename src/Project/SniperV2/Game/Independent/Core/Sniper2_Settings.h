@@ -92,7 +92,8 @@ public:
     static void SetIsCompetitiveCoop(bool bCompetitiveCoop) { s_bCompetitiveCoop = bCompetitiveCoop; }
     // match: 0x01506A60
     static void SetIsAdversarialMP(bool bAdversarialMP) { s_bAdversarialMP = bAdversarialMP; }
-    static void SetIsSinglePlayer(bool bIsSinglePlayer);
+    // match: 0x01651FE0
+    static void SetIsSinglePlayer(bool bIsSinglePlayer) { s_bIsSinglePlayer = bIsSinglePlayer; }
     static bool IsTeamGameType(unsigned char ucGameType);
     static void LoadPlayerProfile(const Sniper2_PlayerProfile &xPlayerProfile);
     // match: 0x014E88B0

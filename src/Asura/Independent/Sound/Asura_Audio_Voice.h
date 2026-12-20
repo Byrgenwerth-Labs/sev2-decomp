@@ -182,4 +182,5 @@ private:
     static unsigned short s_uActiveOcclusionCounter;
     static unsigned int s_uTicksSpentOnOcclusion;
     static Asura_Vector_3 s_xListenerPosition[2];
+    friend class Asura_Audio_System;
 };

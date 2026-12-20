@@ -10,16 +10,19 @@ class Asura_Vector_3;
 struct Axon_Knowledge;
 template <typename T> class Axon_Knowledge_System;
 
-// pdbx: 0x3812, 72 bytes, vtable 0x01A24D74
+// vtable: 0x01A24D74
 class Axon_Sense_Vision : public Axon_Sense<Axon_Knowledge> {
 public:
     Axon_Sense_Vision(Axon_Knowledge_System<Axon_Knowledge> *pxKnowledgeSystem);
     virtual ~Axon_Sense_Vision();
-    virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint);
+    // match: 0x01891110
+    virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint) {}
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual void Update(const float fTimeslice);
-    virtual bool HandleMessage(const Asura_Message *pxMessage);
+    // match: 0x01891150
+    virtual void Update(const float fTimeslice) {}
+    // match: 0x01891190
+    virtual bool HandleMessage(const Asura_Message *pxMessage) { return false; }
     float GetRange() const;
     const Asura_Hashed_List<Axon_Knowledge> *GetList() const;
     void DestroyAllKnowledge();
@@ -34,5 +37,5 @@ protected:
     /* 0x0030 */ float m_fRangeModifier;
     /* 0x0034 */ Asura_Hashed_List<Axon_Knowledge> m_xVisionList;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };
