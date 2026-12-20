@@ -35,6 +35,7 @@ typedef struct {
     const char *report;
     StrList diffs;
     bool diff_all;
+    bool lines;
     bool temp_offset;
     bool includes;
     bool temp_stops;
@@ -49,7 +50,7 @@ typedef struct {
 
 static int usage(void) {
     fprintf(stderr,
-            "usage: match.exe <src/unit.cpp> [--summary] [--diff <name|0xVA> ... | --diff-all | --temp-offset | --includes] [--cmd] [--keep] [--verbose] [--rebuild]\n"
+            "usage: match.exe <src/unit.cpp> [--summary] [--diff <name|0xVA> ... | --diff-all | --lines | --temp-offset | --includes] [--cmd] [--keep] [--verbose] [--rebuild]\n"
             "       match.exe --all [--summary] [--keep] [--verbose] [--rebuild] [--jobs N]\n"
             "       match.exe --gate [--report <report.json>] [--keep] [--rebuild] [--jobs N]\n"
             "       match.exe --temp-stops [<src/unit.cpp> ...] [--write] [--keep] [--verbose] [--rebuild] [--jobs N]\n"
@@ -71,6 +72,7 @@ typedef struct {
 typedef struct {
     u32 counts[ST_COUNT], shared[ST_COUNT], globals[ST_COUNT], rtcs[ST_COUNT], vtables[ST_COUNT];
     u32 instances, claims, data_claims, vtable_claims, claims_failed, annot_errors;
+    u32 lines_match_total, lines_match_exact, lines_match_structural, lines_match_placement;
     VEC(SharedClaim) shared_claims;
     U32Map shared_claim_idx; /* va -> index + 1 into shared_claims */
     Gate *gate; /* --gate */
@@ -127,23 +129,35 @@ static u32 sum_counts(const u32 counts[ST_COUNT]) {
     return n;
 }
 
+static bool show_lines_in_func(const FuncResult *f) {
+    return f->lines.checked && f->lines.has_entries && f->lines.summary &&
+           (f->status == ST_MATCH || f->status == ST_CRC || f->status == ST_REFERENT || f->status == ST_MATCHQ);
+}
+
 static void print_func(const FuncResult *f) {
     char status[64];
     snprintf(status, sizeof status, "%s",
              f->instance ? "INSTANCE" : f->shared ? "SHARED" : status_name(f->status));
     u32 size = f->pdb ? f->expected : f->length;
+    bool show_lines = show_lines_in_func(f);
     StrBuf detail = {0};
     if (f->instance) {
         sb_printf(&detail, "instance of 0x%08X", f->instance_of);
+        if (show_lines) sb_printf(&detail, "; lines: %s", f->lines.summary);
         if (f->shared) {
             sb_printf(&detail, "; the linker kept %s's copy", f->owner ? f->owner->object : "another module");
         }
     } else if (f->shared) {
         sb_printf(&detail, "%s", status_name(f->status));
         if (f->detail) sb_printf(&detail, ": %s", f->detail);
+        if (show_lines) sb_printf(&detail, "; lines: %s", f->lines.summary);
         sb_printf(&detail, "; the linker kept %s's copy", f->owner ? f->owner->object : "another module");
-    } else if (f->detail) {
-        sb_puts(&detail, f->detail);
+    } else {
+        if (f->detail) sb_puts(&detail, f->detail);
+        if (show_lines) {
+            if (detail.len) sb_puts(&detail, "; ");
+            sb_printf(&detail, "lines: %s", f->lines.summary);
+        }
     }
     if (f->claim_failed) sb_puts(&detail, detail.len ? "  [claimed]" : "[claimed]");
     if (f->pdb) {
@@ -319,6 +333,11 @@ static int run_unit(Ctx *c, Job *j, const Options *o, bool quiet, Totals *tot) {
         }
     } else if (o->temp_offset) {
         rc = run_temp_offset(c, &u, &obj, &r);
+    } else if (o->lines) {
+        if (!view_unit_lines(c, &u, &obj, &r, o->summary, o->verbose, stdout)) {
+            fprintf(stderr, "match: %s\n", err_msg());
+            rc = 2;
+        }
     } else if (o->diff_all) {
         u32 shown = 0;
         if (!view_diff_all(c, &obj, &r, &shown)) {
@@ -378,6 +397,21 @@ static int run_unit(Ctx *c, Job *j, const Options *o, bool quiet, Totals *tot) {
         if (data_claims) sb_printf(&line, " + %u global%s", data_claims, data_claims == 1 ? "" : "s");
         if (vtable_claims) sb_printf(&line, " + %u vtable%s", vtable_claims, vtable_claims == 1 ? "" : "s");
         if (failed) sb_printf(&line, " (%u not MATCH)", failed);
+        u32 u_lines_total = 0, u_lines_exact = 0, u_lines_struct = 0, u_lines_place = 0;
+        for (size_t i = 0; i < r.nfuncs; i++) {
+            const FuncResult *f = &r.funcs[i];
+            if (f->shared || f->status != ST_MATCH || !f->lines.checked || !f->lines.has_entries) continue;
+            u_lines_total++;
+            if (f->lines.exact) u_lines_exact++;
+            else if (f->lines.extra || f->lines.missing) u_lines_struct++;
+            else u_lines_place++;
+        }
+        if (u_lines_total) {
+            sb_printf(&line, "; lines %u/%u exact", u_lines_exact, u_lines_total);
+            if (!quiet && u_lines_exact < u_lines_total) {
+                sb_printf(&line, " (%u structural, %u placement)", u_lines_struct, u_lines_place);
+            }
+        }
         if (warnings.len) sb_printf(&line, "; %zu annotation warning%s", warnings.len, warnings.len == 1 ? "" : "s");
         if (errors.len) sb_printf(&line, "; %zu annotation error%s", errors.len, errors.len == 1 ? "" : "s");
         printf("%s%s\n", quiet ? "" : "total: ", sb_cstr(&line));
@@ -395,6 +429,10 @@ static int run_unit(Ctx *c, Job *j, const Options *o, bool quiet, Totals *tot) {
         tot->vtable_claims += vtable_claims;
         tot->claims_failed += failed;
         tot->annot_errors += (u32)errors.len;
+        tot->lines_match_total += u_lines_total;
+        tot->lines_match_exact += u_lines_exact;
+        tot->lines_match_structural += u_lines_struct;
+        tot->lines_match_placement += u_lines_place;
     }
     strlist_free(&warnings);
     strlist_free(&errors);
@@ -491,6 +529,8 @@ static bool parse_args(int argc, char **argv, Options *o) {
             vec_push(&o->diffs, xstrdup(argv[++i]));
         } else if (strcmp(a, "--diff-all") == 0) {
             o->diff_all = true;
+        } else if (strcmp(a, "--lines") == 0) {
+            o->lines = true;
         } else if (strcmp(a, "--temp-offset") == 0) {
             o->temp_offset = true;
         } else if (strcmp(a, "--includes") == 0) {
@@ -532,8 +572,8 @@ static bool parse_args(int argc, char **argv, Options *o) {
     int modes = (o->unit != NULL) + o->all + o->gate + o->temp_stops + o->merge_check + o->disasm;
     if (modes != 1) return false;
     if (o->disasm && !o->disasm_targets.len) return false;
-    if ((o->diffs.len || o->diff_all || o->temp_offset || o->includes || o->cmd) && !o->unit) return false;
-    if ((o->diffs.len != 0) + o->diff_all + o->temp_offset + o->includes + o->cmd > 1) return false;
+    if ((o->diffs.len || o->diff_all || o->lines || o->temp_offset || o->includes || o->cmd) && !o->unit) return false;
+    if ((o->diffs.len != 0) + o->diff_all + o->lines + o->temp_offset + o->includes + o->cmd > 1) return false;
     if (o->report && !o->gate) return false;
     if (o->write && !o->temp_stops) return false;
     if (o->jobs && !o->all && !o->gate && !o->temp_stops) return false;
@@ -641,6 +681,10 @@ static int run(int argc, char **argv) {
         if (tot.data_claims) sb_printf(&line, " + %u globals", tot.data_claims);
         if (tot.vtable_claims) sb_printf(&line, " + %u vtables", tot.vtable_claims);
         if (tot.claims_failed) sb_printf(&line, " (%u not MATCH)", tot.claims_failed);
+        if (tot.lines_match_total) {
+            sb_printf(&line, "; lines %u/%u exact (%u structural, %u placement)", tot.lines_match_exact,
+                      tot.lines_match_total, tot.lines_match_structural, tot.lines_match_placement);
+        }
         if (tot.annot_errors) sb_printf(&line, "; %u annotation errors", tot.annot_errors);
         printf("%s\n", sb_cstr(&line));
         sb_free(&line);
