@@ -20,6 +20,7 @@ public:
     // match: 0x01892350
     void SetRootNode(Axon_BehaviourParams *pxParams) { m_pxRootNode = pxParams; }
     Axon_BehaviourParams *GetRootNode() { return m_pxRootNode; }
+    // match: 0x014AAFA0
     const Axon_BehaviourParams *GetRootNode() const { return m_pxRootNode; }
     Axon_BehaviourParams *GetNodeByID(unsigned int uParamsID);
     const Axon_BehaviourParams *GetNodeByID(unsigned int uParamsID) const;
