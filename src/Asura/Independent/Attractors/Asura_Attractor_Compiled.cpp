@@ -50,8 +50,8 @@ bool Asura_Attractor_Compiled::Contains(const Asura_Vector_3 &xPos, float fEndAd
 
 
 
+
 // match: 0x013B2C90
-// stop: MATCH? ucIgnore embeds PAV3 in its enclosing name, the procedure uses PAV2 (tool gap)
 void Asura_Attractor_Compiled::GetRelativePosition(const Asura_Vector_3 &xPos, float fEndAdjustment,
     float *pfDistanceAlongAxis, Asura_Vector_3 *pxClosestPointOnAxis, float *pfDistanceFromAxis,
     Asura_Vector_3 *pxVectorFromAxis, bool bClampClosestPosToEnds) const

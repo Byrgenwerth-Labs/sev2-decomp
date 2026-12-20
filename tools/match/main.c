@@ -3,6 +3,7 @@
  *
  *   match.exe src/<path>.cpp [--summary] [--keep] [--verbose]   compile and compare one unit
  *   match.exe src/<path>.cpp --diff <name|0xVA>                  ours against the target's, side by side
+ *   match.exe src/<path>.cpp --diff-all                          the --diff view of every function that is not MATCH
  *   match.exe src/<path>.cpp --cmd                               the command lines and the environment
  *   match.exe --all [--summary] [--jobs N]                       every unit under src/
  *   match.exe --gate [--report <file>] [--jobs N]                every unit, spliced into a copy of the target
@@ -31,13 +32,14 @@ typedef struct {
     unsigned jobs; /* --jobs; 0: the default */
     const char *report;
     const char *diff;
+    bool diff_all;
     bool disasm;
     u32 disasm_va, disasm_size;
 } Options;
 
 static int usage(void) {
     fprintf(stderr,
-            "usage: match.exe <src/unit.cpp> [--summary] [--diff <name|0xVA>] [--cmd] [--keep] [--verbose] [--rebuild]\n"
+            "usage: match.exe <src/unit.cpp> [--summary] [--diff <name|0xVA> | --diff-all] [--cmd] [--keep] [--verbose] [--rebuild]\n"
             "       match.exe --all [--summary] [--keep] [--verbose] [--rebuild] [--jobs N]\n"
             "       match.exe --gate [--report <report.json>] [--keep] [--rebuild] [--jobs N]\n"
             "       match.exe --disasm 0x<va> [--size N]\n");
@@ -46,7 +48,7 @@ static int usage(void) {
 
 typedef struct {
     u32 counts[ST_COUNT], shared[ST_COUNT], globals[ST_COUNT], rtcs[ST_COUNT], vtables[ST_COUNT];
-    u32 claims, data_claims, vtable_claims, claims_failed, annot_errors;
+    u32 instances, claims, data_claims, vtable_claims, claims_failed, annot_errors;
     Gate *gate; /* --gate */
 } Totals;
 
@@ -68,10 +70,16 @@ static u32 sum_counts(const u32 counts[ST_COUNT]) {
 
 static void print_func(const FuncResult *f) {
     char status[64];
-    snprintf(status, sizeof status, "%s", f->shared ? "SHARED" : status_name(f->status));
+    snprintf(status, sizeof status, "%s",
+             f->instance ? "INSTANCE" : f->shared ? "SHARED" : status_name(f->status));
     u32 size = f->pdb ? f->expected : f->length;
     StrBuf detail = {0};
-    if (f->shared) {
+    if (f->instance) {
+        sb_printf(&detail, "instance of 0x%08X", f->instance_of);
+        if (f->shared) {
+            sb_printf(&detail, "; the linker kept %s's copy", f->owner ? f->owner->object : "another module");
+        }
+    } else if (f->shared) {
         sb_printf(&detail, "%s", status_name(f->status));
         if (f->detail) sb_printf(&detail, ": %s", f->detail);
         sb_printf(&detail, "; the linker kept %s's copy", f->owner ? f->owner->object : "another module");
@@ -174,8 +182,11 @@ static int run_unit(Ctx *c, Job *j, const Options *o, bool quiet, Totals *tot) {
     StrList errors = {0};
     scan_annotations(c, &u, &annots, &errors);
     u32 failed = annot_check(c, &u, &annots, &r, &errors);
-    u32 claims = 0, data_claims = 0, vtable_claims = 0;
-    for (size_t i = 0; i < r.nfuncs; i++) claims += r.funcs[i].claimed;
+    u32 claims = 0, instances = 0, data_claims = 0, vtable_claims = 0;
+    for (size_t i = 0; i < r.nfuncs; i++) {
+        claims += r.funcs[i].claimed;
+        instances += r.funcs[i].instance;
+    }
     for (size_t i = 0; i < r.ndata; i++) {
         if (r.data[i].kind == DATA_GLOBAL) data_claims += r.data[i].claimed;
         if (r.data[i].kind == DATA_VTABLE) vtable_claims += r.data[i].claimed;
@@ -209,6 +220,14 @@ static int run_unit(Ctx *c, Job *j, const Options *o, bool quiet, Totals *tot) {
         } else if (!view_diff(c, &obj, f)) {
             fprintf(stderr, "match: %s\n", err_msg());
             rc = 2;
+        }
+    } else if (o->diff_all) {
+        u32 shown = 0;
+        if (!view_diff_all(c, &obj, &r, &shown)) {
+            fprintf(stderr, "match: %s\n", err_msg());
+            rc = 2;
+        } else if (!shown) {
+            printf("%s: every function is MATCH\n", u.rel);
         }
     } else {
         if (!quiet) {
@@ -250,6 +269,7 @@ static int run_unit(Ctx *c, Job *j, const Options *o, bool quiet, Totals *tot) {
             sb_printf(&line, "; shared %u: ", shared);
             print_counts(&line, r.shared_counts);
         }
+        if (instances) sb_printf(&line, "; %u instance%s", instances, instances == 1 ? "" : "s");
         sb_printf(&line, "; claimed %u", claims);
         if (data_claims) sb_printf(&line, " + %u global%s", data_claims, data_claims == 1 ? "" : "s");
         if (vtable_claims) sb_printf(&line, " + %u vtable%s", vtable_claims, vtable_claims == 1 ? "" : "s");
@@ -264,6 +284,7 @@ static int run_unit(Ctx *c, Job *j, const Options *o, bool quiet, Totals *tot) {
             tot->rtcs[s] += r.rtc_counts[s];
             tot->vtables[s] += r.vtable_counts[s];
         }
+        tot->instances += instances;
         tot->claims += claims;
         tot->data_claims += data_claims;
         tot->vtable_claims += vtable_claims;
@@ -362,6 +383,8 @@ static bool parse_args(int argc, char **argv, Options *o) {
             }
         } else if (strcmp(a, "--diff") == 0 && i + 1 < argc) {
             o->diff = argv[++i];
+        } else if (strcmp(a, "--diff-all") == 0) {
+            o->diff_all = true;
         } else if (strcmp(a, "--disasm") == 0 && i + 1 < argc) {
             o->disasm = true;
             if (!str_parse_u32(argv[++i], &o->disasm_va)) {
@@ -385,7 +408,8 @@ static bool parse_args(int argc, char **argv, Options *o) {
     }
     int modes = (o->unit != NULL) + o->all + o->gate + o->disasm;
     if (modes != 1) return false;
-    if ((o->diff || o->cmd) && !o->unit) return false;
+    if ((o->diff || o->diff_all || o->cmd) && !o->unit) return false;
+    if (o->diff && o->diff_all) return false;
     if (o->report && !o->gate) return false;
     if (o->jobs && !o->all && !o->gate) return false;
     return true;
@@ -439,7 +463,9 @@ static int run(int argc, char **argv) {
             sb_printf(&line, "; %u vtables: ", sum_counts(tot.vtables));
             print_counts(&line, tot.vtables);
         }
-        sb_printf(&line, "; shared %u; claimed %u", sum_counts(tot.shared), tot.claims);
+        sb_printf(&line, "; shared %u", sum_counts(tot.shared));
+        if (tot.instances) sb_printf(&line, "; %u instance%s", tot.instances, tot.instances == 1 ? "" : "s");
+        sb_printf(&line, "; claimed %u", tot.claims);
         if (tot.data_claims) sb_printf(&line, " + %u globals", tot.data_claims);
         if (tot.vtable_claims) sb_printf(&line, " + %u vtables", tot.vtable_claims);
         if (tot.claims_failed) sb_printf(&line, " (%u not MATCH)", tot.claims_failed);

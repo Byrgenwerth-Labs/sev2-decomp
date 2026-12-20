@@ -6,10 +6,10 @@ class Asura_HalfFloat;
 class Asura_AMatrix3x3;
 class Asura_Matrix_3x3;
 
-
-
-
-
+namespace Asura_Maths {
+static inline float Abs(float f);
+static inline void SinCos(float fAngle, float &fOutputSine, float &fOutputCos);
+}
 
 
 
@@ -109,7 +109,29 @@ static inline __m128 _mm_asura_zero_ps()
 
 
 
+
+
+
+
+
+
+
+
+
+static inline void _mm_asura_storeu3_ps(float *const afV, const __m128 afQ)
+{
+    __m128 xY = _mm_shuffle_ps(afQ, afQ, _MM_SHUFFLE(3, 3, 3, 1));
+    __m128 xZ = _mm_movehl_ps(afQ, afQ);
+    _mm_store_ss(afV, afQ);
+    _mm_store_ss(afV + 1, xY);
+    _mm_store_ss(afV + 2, xZ);
+}
+
+
+
+
 class Asura_AVector3 {
+    friend class Asura_Quat;
     union {
         struct {
             float m_fX;
@@ -222,29 +244,7 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00B3C240
-// stop: the retained Asura_Affector_System.obj copy calls its own static _mm_asura_zero_ps.
 inline void Asura_AVector3::Zero()
 {
     m_afQ = _mm_asura_zero_ps();
@@ -409,8 +409,8 @@ inline void Asura_AVector3::Zero()
 
 
 
+
 // match: 0x00BAC430
-// stop: shared +0x5D calls module 745's static _mm_asura_hadd3_ps. Linker kept module 1350's copy. Both CRCs agree.
 inline float Asura_AVector3::operator*(const Asura_AVector3 &xV) const
 {
     float fN;
@@ -506,14 +506,14 @@ inline float Asura_AVector3::operator*(const Asura_AVector3 &xV) const
 
 
 
-
-
-
-
-
+inline float Asura_AVector3::MagnitudeSquared() const
+{
+    float fN;
+    _mm_store_ss(&fN, _mm_asura_hadd3_ps(_mm_mul_ps(m_afQ, m_afQ)));
+    return fN;
+}
 
 // match: 0x00BCED00
-// stop: the retained Asura_Animation_IK_Chain.obj copy calls its own static _mm_asura_hadd3_ps.
 inline float Asura_AVector3::Magnitude() const
 {
     float fN;
@@ -522,13 +522,13 @@ inline float Asura_AVector3::Magnitude() const
     return fN;
 }
 
-
-
-
-
-
-
-
+inline void Asura_AVector3::Normalise()
+{
+    ASURA_ASSERT(MagnitudeSquared() > 0.0f, "Attempting to normalise zero-length vector");
+    __m128 afMag = _mm_asura_hadd3_ps(_mm_mul_ps(m_afQ, m_afQ));
+    afMag = _mm_rsqrt_ss(afMag);
+    m_afQ = _mm_mul_ps(m_afQ, _mm_shuffle_ps(afMag, afMag, 0));
+}
 
 
 
@@ -862,13 +862,13 @@ public:
 
 
 
-
     // match: 0x00C61B50
     Asura_AVector3 GetColumn0() const { return m_xC0; }
     // match: 0x00C61C60
     Asura_AVector3 GetColumn1() const { return m_xC1; }
     // match: 0x00C61CD0
     Asura_AVector3 GetColumn2() const { return m_xC2; }
+
     Asura_AVector3 GetColumn(unsigned int) const;
     float GetElement(const unsigned int, const unsigned int) const;
     void SetColumn0(const Asura_AVector3 &);
@@ -1062,23 +1062,24 @@ class Asura_SoA_Float {
     };
 
 public:
+
+
     // match: 0x01346280
     Asura_SoA_Float() { }
-
     // match: 0x01346040
-    Asura_SoA_Float(const float fN)
-    {
+    Asura_SoA_Float(const float fN) {
+
         m_afQ = _mm_set1_ps(fN);
     }
     // match: 0x013460E0
-    Asura_SoA_Float(const float fV0, const float fV1, const float fV2, const float fV3)
-    {
+    Asura_SoA_Float(const float fV0, const float fV1, const float fV2, const float fV3) {
+
+
 
         m_afQ = _mm_set_ps(fV3, fV2, fV1, fV0);
     }
     // match: 0x013462C0
-    Asura_SoA_Float(const Asura_SoA_Float &xB)
-    {
+    Asura_SoA_Float(const Asura_SoA_Float &xB) {
 
         m_afQ = xB.m_afQ;
     }
@@ -1094,7 +1095,6 @@ public:
         xO.m_afQ = _mm_add_ps(m_afQ, xB.m_afQ);
         return xO;
     }
-
     Asura_SoA_Float operator*(const float) const;
 
 
@@ -1163,13 +1163,13 @@ public:
     }
 
 
-
     // match: 0x01346700
     Asura_SoA_Float GetXXXX() const { return m_xX; }
     // match: 0x01346760
     Asura_SoA_Float GetYYYY() const { return m_xY; }
     // match: 0x013467C0
     Asura_SoA_Float GetZZZZ() const { return m_xZ; }
+
 
 
 
@@ -1238,3 +1238,78 @@ public:
         return Asura_SoA_Vector_3(xOutX, xOutY, xOutZ);
     }
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline void Asura_Quat::FromRotation(float fAngle, const Asura_AVector3 &xAxis)
+{
+
+
+
+
+
+    ASURA_ASSERTF(fAngle == 0.0f || Asura_Maths::Abs(xAxis.MagnitudeSquared() - 1.0f) < 0.0001f,
+        "axis should be normalised, mag. sq. is %.6f", xAxis.MagnitudeSquared());
+    float fSine;
+    Asura_Maths::SinCos(fAngle * 0.5f, fSine, w);
+    __m128 afQ = _mm_mul_ps(xAxis.m_afQ, _mm_set1_ps(fSine));
+    _mm_asura_storeu3_ps(&x, afQ);
+}

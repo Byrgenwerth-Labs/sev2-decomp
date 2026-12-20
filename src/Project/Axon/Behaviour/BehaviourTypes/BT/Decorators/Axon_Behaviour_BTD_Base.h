@@ -1,0 +1,19 @@
+#pragma once
+
+#include "Behaviour/BehaviourTypes/BT/Axon_Behaviour_BT_Base.h"
+
+class Axon_Behaviour_BTD_Base : public Axon_Behaviour_BT_Base {
+    typedef Axon_Behaviour_BT_Base PARENT;
+public:
+    Axon_Behaviour_BTD_Base(const unsigned int uBehaviourType, Axon_Brain &xBrain) : PARENT(uBehaviourType, xBrain) {}
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &) const;
+    virtual Axon_Behaviour::CanRunResult CanRun();
+    virtual bool IsBaseOrDerivativeOf(const unsigned int) const;
+
+protected:
+    virtual unsigned int GetDebugTextColour() const;
+
+private:
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
+};

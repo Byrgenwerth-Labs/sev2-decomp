@@ -101,6 +101,8 @@ public:
     virtual bool HasAnyKeyBeenPressed(bool bShouldIncludeAxes) const;
     virtual bool DebouncedHasAnyKeyBeenPressed(bool bShouldIncludeAxes) const;
 
+
+
     // match: 0x00FF0DF0
     virtual bool IsAxis(unsigned int uKeyIndex) const { return false; }
 protected:
@@ -108,10 +110,8 @@ protected:
     virtual void Internal_Update() { }
     // match: 0x00FF0E70
     virtual void Platform_Update() { }
-
     // match: 0x00FF1B60
-    void SetKeyValue(unsigned int uKeyIndex, float fValue)
-    {
+    void SetKeyValue(unsigned int uKeyIndex, float fValue) {
         ASURA_ASSERT(uKeyIndex < m_uNumKeys, "Key index out of range");
         ASURA_ASSERT(0.f <= fValue && fValue <= fASURA_CONTROLLER_INPUT_MAX, "Key value out of range");
         m_pfCurrentKeys[uKeyIndex] = fValue;

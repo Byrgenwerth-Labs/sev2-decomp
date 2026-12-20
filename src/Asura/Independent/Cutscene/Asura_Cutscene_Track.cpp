@@ -71,7 +71,7 @@ void Asura_Cutscene_Track::Copy(const Asura_Cutscene_Track *pxTrack)
 
     if (pxTrack->PointDurations) {
 
-        PointDurations = new(__FILE__, __LINE__, 0) float[iNumberOfPoints];
+        PointDurations = new float[iNumberOfPoints];
         for (int i = 0; i < iNumberOfPoints; ++i) {
 
             PointDurations[i] = pxTrack->PointDurations[i];
@@ -144,8 +144,8 @@ void Asura_Cutscene_Track::Copy(const Asura_Cutscene_Track *pxTrack)
 
 
 
+
 // match: 0x00D49980
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 void Asura_Cutscene_Track::SetPoints(int numberOfPoints, const Asura_Vector_3 *points) {
 
     int i;
@@ -190,13 +190,13 @@ void Asura_Cutscene_Track::SetPoints(int numberOfPoints, const Asura_Vector_3 *p
 
 
         NumberOfPivots = 1;
-        Pivots = new(__FILE__, __LINE__, 0) Asura_Vector_3[NumberOfPivots];
+        Pivots = new Asura_Vector_3[NumberOfPivots];
         Pivots[0] = points[0];
 
     } else {
 
         NumberOfPivots = numberOfPoints + 2;
-        Pivots = new(__FILE__, __LINE__, 0) Asura_Vector_3[NumberOfPivots];
+        Pivots = new Asura_Vector_3[NumberOfPivots];
 
         for (i = 0; i < numberOfPoints; ++i) {
 
@@ -211,21 +211,21 @@ void Asura_Cutscene_Track::SetPoints(int numberOfPoints, const Asura_Vector_3 *p
 
 
 
-    PointArrivalTimes = numberOfPoints > 0 ? new(__FILE__, __LINE__, 0) float[numberOfPoints] : NULL;
+    PointArrivalTimes = numberOfPoints > 0 ? new float[numberOfPoints] : NULL;
     for (i = 0; i < numberOfPoints; ++i) {
 
         PointArrivalTimes[i] = static_cast<float>(i);
     }
 
 
-    PointFlags = numberOfPoints > 0 ? new(__FILE__, __LINE__, 0) int[numberOfPoints] : NULL;
+    PointFlags = numberOfPoints > 0 ? new int[numberOfPoints] : NULL;
     for (i = 0; i < numberOfPoints; ++i) {
 
         PointFlags[i] = 0;
     }
 
 
-    m_pxPointOrientations = numberOfPoints > 0 ? new(__FILE__, __LINE__, 0) Asura_Quat[numberOfPoints] : NULL;
+    m_pxPointOrientations = numberOfPoints > 0 ? new Asura_Quat[numberOfPoints] : NULL;
     for (i = 0; i < numberOfPoints; ++i) {
 
         m_pxPointOrientations[i].x = 0.0f;
@@ -261,12 +261,12 @@ void Asura_Cutscene_Track::CalculateLengths()
 
     if (!TotalLengths) {
 
-        TotalLengths = NumberOfSections >= 0 ? new(__FILE__, __LINE__, 0) float[NumberOfSections + 1] : NULL;
+        TotalLengths = NumberOfSections >= 0 ? new float[NumberOfSections + 1] : NULL;
     }
 
     if (!m_pfSubTotalLengths && (m_uTrackFlags & TRACK_USE_SUBLENGTHS)) {
 
-        m_pfSubTotalLengths = NumberOfSections * TRACK_SUBSECTIONS >= 0 ? new(__FILE__, __LINE__, 0) float[NumberOfSections * TRACK_SUBSECTIONS + 1] : NULL;
+        m_pfSubTotalLengths = NumberOfSections * TRACK_SUBSECTIONS >= 0 ? new float[NumberOfSections * TRACK_SUBSECTIONS + 1] : NULL;
     }
 
     TotalLengths[0] = 0.0f;
@@ -323,7 +323,7 @@ void Asura_Cutscene_Track::CalculateLengths()
 
         if (!m_pfPointSpeeds) {
 
-            m_pfPointSpeeds = NumberOfSections >= 0 ? new(__FILE__, __LINE__, 0) float[NumberOfSections + 1] : NULL;
+            m_pfPointSpeeds = NumberOfSections >= 0 ? new float[NumberOfSections + 1] : NULL;
         }
 
 
@@ -558,8 +558,8 @@ void Asura_Cutscene_Track::GetDirectionFromTime(float fTime, Asura_Vector_3 *pxO
         }
     }
 }
+
 // match: 0x00D4B720
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 void Asura_Cutscene_Track::GetPointOrientationFromDistance(float fDistance, Asura_Matrix_3x3 *pxOutput) const {
     ASURA_ASSERT(pxOutput, "");
     ASURA_ASSERT(NumberOfPivots, "");
@@ -583,8 +583,8 @@ void Asura_Cutscene_Track::GetPointOrientationFromDistance(float fDistance, Asur
     xQuat.ToMatrix(*pxOutput);
 
 }
+
 // match: 0x00D4B920
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 void Asura_Cutscene_Track::GetPointOrientationFromTime(float fTime, Asura_Matrix_3x3 *pxOutput) const {
     ASURA_ASSERT(pxOutput, "");
     ASURA_ASSERT(NumberOfPivots, "");
@@ -1092,8 +1092,8 @@ void Asura_Cutscene_Track::GetLerpAndSectionFromDistance(float fDistance, float 
     }
     fLerp = u;
 }
+
 // match: 0x00D4D400
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 void Asura_Cutscene_Track::GetLerpAndSectionFromTime(float fTime, float &fLerp, int &iSection, unsigned int uTrackFlagsToIgnore) const {
     ASURA_ASSERT(NumberOfPivots>=4, "Shouldn't be using this function on single point tracks");
 
@@ -1293,8 +1293,8 @@ float LengthOfTrackSection(Asura_Vector_3 *axPivots, int iSectionFlags)
 
 
 
+
 // match: 0x00D4E070
-// stop: MATCH? ucIgnore embeds PAV2 in its enclosing name, the procedure uses PAV1 (tool gap)
 void SmoothTrackPosition(const Asura_Vector_3 *pivots, float u, Asura_Vector_3 *output) {
     ASURA_ASSERT(u >= 0.0f && u <= 1.0f, "cubic spline parameter out of range");
 

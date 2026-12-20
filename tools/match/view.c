@@ -448,3 +448,22 @@ bool view_diff(Ctx *c, const Coff *obj, const FuncResult *f) {
     free(tmask);
     return true;
 }
+
+bool view_diff_all(Ctx *c, const Coff *obj, const UnitResult *r, u32 *shown) {
+    u32 n = 0;
+    for (size_t i = 0; i < r->nfuncs; i++) {
+        const FuncResult *f = &r->funcs[i];
+        if (f->status == ST_MATCH) continue;
+        if (n++) printf("\n");
+        if (!f->pdb) {
+            printf("EXTRA  -  %s  (not in the PDB: nothing to compare with)\n", f->name);
+            continue;
+        }
+        if (!view_diff(c, obj, f)) {
+            if (shown) *shown = n;
+            return false;
+        }
+    }
+    if (shown) *shown = n;
+    return true;
+}

@@ -26,8 +26,8 @@ Asura_Controller::Asura_Controller(unsigned int uControllerIndex, unsigned int u
       m_uNumKeys(uNumKeys),
       m_uPlatformControllerType(uPlatformType)
 {
-    m_pfCurrentKeys = new(__FILE__, __LINE__, 0) float[uNumKeys];
-    m_pfPreviousKeys = new(__FILE__, __LINE__, 0) float[uNumKeys];
+    m_pfCurrentKeys = new float[uNumKeys];
+    m_pfPreviousKeys = new float[uNumKeys];
     Asura_Mem::Set(m_pfCurrentKeys, 0, uNumKeys * sizeof(float));
     Asura_Mem::Set(m_pfPreviousKeys, 0, uNumKeys * sizeof(float));
     Asura_Input::RegisterController(m_uControllerIndex, this);

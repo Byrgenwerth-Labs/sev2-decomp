@@ -19,6 +19,28 @@ class Asura_Comp_Quat;
 class Asura_HalfFloat;
 class Asura_CompressedVector3_Base;
 
+template<typename T>
+class Asura_ReadFromStream_Bitfield_Wrapper {
+    friend class Asura_Chunk_Stream;
+public:
+    Asura_ReadFromStream_Bitfield_Wrapper(T &xValue) : m_xValue(xValue) {}
+private:
+    Asura_ReadFromStream_Bitfield_Wrapper &operator=(const Asura_ReadFromStream_Bitfield_Wrapper &);
+    T &m_xValue;
+};
+
+template<typename T>
+class Asura_WriteToStream_Bitfield_Wrapper {
+    friend class Asura_Chunk_Stream;
+public:
+    Asura_WriteToStream_Bitfield_Wrapper(const T &xValue) : m_xValue(xValue) {}
+    // match: 0x00B35AB0
+    void Add(const unsigned int xValue, const unsigned int uNumberOfBits) {}
+private:
+    Asura_WriteToStream_Bitfield_Wrapper &operator=(const Asura_WriteToStream_Bitfield_Wrapper &);
+    const T &m_xValue;
+};
+
 class Asura_Chunk_Stream {
 public:
     enum STREAM_STATE {
@@ -133,6 +155,18 @@ public:
     Asura_Chunk_Stream &operator<<(const Asura_SphericalHarmonics_Order2_RGB &);
     Asura_Chunk_Stream &operator<<(const Asura_Blueprint_Reference &);
 
+    template<typename T>
+    Asura_Chunk_Stream &operator<<(const Asura_WriteToStream_Bitfield_Wrapper<T> &xBitfield)
+    {
+        return (*this) << xBitfield.m_xValue;
+    }
+
+    template<typename T>
+    Asura_Chunk_Stream &operator>>(Asura_ReadFromStream_Bitfield_Wrapper<T> &xBitfield)
+    {
+        return (*this) >> xBitfield.m_xValue;
+    }
+
 protected:
     STREAM_STATE m_eState;
     union {
@@ -144,4 +178,30 @@ protected:
     int m_iChunkSize;
     unsigned int m_uResourceFileSizeOffset;
     static unsigned char s_ucPaddingValue;
+};
+
+class Asura_Chunk_ChunkBuffer_Stream : public Asura_Chunk_Stream {
+    Asura_Chunk_ChunkBuffer_Stream(const Asura_Chunk_ChunkBuffer_Stream &);
+    Asura_Chunk_ChunkBuffer_Stream();
+public:
+    Asura_Chunk_ChunkBuffer_Stream(const char *&);
+    Asura_Chunk_ChunkBuffer_Stream(char *&);
+    virtual unsigned int Read(unsigned int, void *);
+    virtual unsigned int Skip(unsigned int);
+    virtual unsigned int Write(unsigned int, const void *, unsigned int);
+    virtual unsigned int Write(unsigned int, const void *);
+    virtual unsigned int GetPosition() const;
+    virtual int PeekInt();
+private:
+    char *m_pcStartOfBlock;
+    char *&m_pcMovingStartOfBlock;
+    unsigned int m_uCurrentPosition;
+    char *m_pcPrePeekMovingStartOfBlock;
+    unsigned int m_uPrePeekCurrentPosition;
+    int m_iPrePeekChunkSize;
+    bool m_bPeekEnabled;
+    bool m_bReadOnly;
+    Asura_Chunk_ChunkBuffer_Stream &operator=(const Asura_Chunk_ChunkBuffer_Stream &);
+    virtual void BeginPeek();
+    virtual void EndPeek();
 };
