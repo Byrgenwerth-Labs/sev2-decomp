@@ -115,7 +115,8 @@ private:
 class Asura_Dialogue_CharacterMappingList {
 public:
     static const unsigned int uCHUNK_VERSION;
-    Asura_Dialogue_CharacterMappingList();
+    // match: 0x01194240
+    Asura_Dialogue_CharacterMappingList() {}
     Asura_Dialogue_CharacterMappingList(const Asura_Dialogue_CharacterMappingList *pxCopy);
     Asura_Dialogue_CharacterMappingList &operator=(const Asura_Dialogue_CharacterMappingList &xRHS);
     bool SharesGUID(const Asura_Dialogue_CharacterMappingList *pxOtherMapping) const;

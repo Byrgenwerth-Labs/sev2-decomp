@@ -38,7 +38,8 @@ public:
     bool NodeHasOutputs(int iNodeHandle);
     void SetParentFlowGraph(Asura_FlowGraph *pxParentFlowGraph);
     Asura_FlowGraph *GetParentFlowGraph() const;
-    void SetNodeFactory(Asura_FlowGraph_NodeFactory *pxNodeFactory);
+    // match: 0x011941F0
+    void SetNodeFactory(Asura_FlowGraph_NodeFactory *pxNodeFactory) { m_pxNodeFactory = pxNodeFactory; }
     int CreateNode(unsigned int uNodeType);
     virtual bool ReadFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x18
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x1C
