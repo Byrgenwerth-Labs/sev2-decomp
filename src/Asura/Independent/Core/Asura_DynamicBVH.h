@@ -172,6 +172,7 @@ public:
     template<class F> void TestVisibility(F &xCBFunctor) const;
     void RemoveObject(const T *);
     void TestRay(const Asura_LOS_InputData &, Asura_LOS_OutputData &) const;
+    template<class F> void TestRay_Functor(const Asura_LOS_InputData &xInputData, F &xFunctor) const;
     unsigned int GetNumberOfLeaves() const;
     unsigned int GetMaxDepth() const;
     void SetLeafObjectDeallocator(void (__cdecl *)(T *));
@@ -547,57 +548,71 @@ void Asura_DynamicBVH<T>::Refit(B &xBBRetrievalWrapper)
     }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template<typename T>
+template<class F>
+void Asura_DynamicBVH<T>::TestRay_Functor(const Asura_LOS_InputData &xInputData, F &xFunctor) const
+{
+    if (xFunctor.ShouldStop()) {
+        return;
+    }
+    if (m_pxTree == NULL) {
+        return;
+    }
+    const Asura_Vector_3 &xRayDirection = xInputData.m_xDirection;
+    const Asura_Vector_3 &xRayOrigin = xInputData.m_xOrigin;
+    Asura_Vector_3 xOneOverBeta;
+    for (int i = 0; i < 3; i++) {
+        const float fBETAEPSILON = 0.000001f;
+        if (Asura_Maths::Abs(xRayDirection[i]) < fBETAEPSILON) {
+            xOneOverBeta[i] = 0.0f;
+        } else {
+            xOneOverBeta[i] = 1.0f / xRayDirection[i];
+        }
+    }
+    float fMaxDistance = xFunctor.GetInitialMaxDistance();
+    float fDistance = fMaxDistance;
+    if (!m_pxTree->m_xAABB.DoesRayIntersect_NoDivisions(xRayOrigin, xOneOverBeta, fDistance)) {
+        return;
+    }
+    const unsigned int uIgnore = xInputData.m_uEntityToIgnore;
+    unsigned int auStack[32];
+    unsigned int uStack = 0u;
+    auStack[uStack] = 0u;
+    uStack++;
+    while (uStack != 0u) {
+        uStack--;
+        const Asura_DynamicBVH_Node<T> &xNode = m_pxTree[auStack[uStack]];
+        T *pxLeafObject = xNode.m_pxLeafObject;
+        if (pxLeafObject != NULL) {
+            if (uIgnore == 0u || !xFunctor.ShouldIgnore(uIgnore, *pxLeafObject)) {
+                if (xFunctor.TestRay(*pxLeafObject, xInputData)) {
+                    fMaxDistance = xFunctor.GetMaxDistance();
+                }
+                if (xFunctor.ShouldStop()) {
+                    return;
+                }
+            }
+        } else if (xNode.m_uLeftChild != 0u) {
+            const Asura_DynamicBVH_Node<T> &xLeftNode = m_pxTree[xNode.m_uLeftChild];
+            const Asura_DynamicBVH_Node<T> &xRightNode = m_pxTree[xNode.m_uLeftChild + 1];
+            float fLeftDistance = fMaxDistance;
+            bool bHitLeft = xLeftNode.m_xAABB.DoesRayIntersect_NoDivisions(xRayOrigin, xOneOverBeta, fLeftDistance);
+            float fRightDistance = fMaxDistance;
+            bool bHitRight = xRightNode.m_xAABB.DoesRayIntersect_NoDivisions(xRayOrigin, xOneOverBeta, fRightDistance);
+            if (bHitLeft && bHitRight && fRightDistance > fLeftDistance) {
+                auStack[uStack++] = xNode.m_uLeftChild + 1;
+                auStack[uStack++] = xNode.m_uLeftChild;
+            } else {
+                if (bHitLeft) {
+                    auStack[uStack++] = xNode.m_uLeftChild;
+                }
+                if (bHitRight) {
+                    auStack[uStack++] = xNode.m_uLeftChild + 1;
+                }
+            }
+        }
+    }
+}
 
 
 

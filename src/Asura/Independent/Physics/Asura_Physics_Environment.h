@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Core/Asura_MaterialResponse_System.h"
+
 class Asura_AVector3;
 class Asura_Bounding_Box;
 class Asura_Chunk_Stream;
@@ -184,3 +186,160 @@ inline Asura_Physics_Environment_LOSPenetrationData::Asura_Physics_Environment_L
 
 // match: 0x010F2BC0
 inline bool Asura_Physics_Environment_LOSPenetrationData::operator<(const Asura_Physics_Environment_LOSPenetrationData &xOther) const { return m_fDistance < xOther.m_fDistance; }
+
+
+
+
+// match: 0x00BD3A70
+inline const Asura_AVector3 &Asura_Physics_Environment_Vertex::GetPosition() const
+{
+    return m_xPosition;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00CAFAC0
+inline Asura_Physics_Environment_LOSPenetrationData::Asura_Physics_Environment_LOSPenetrationData(const Asura_Physics_Environment_LOSPenetrationData &xOther)
+{
+    m_fDistance = xOther.m_fDistance;
+    m_uFaceIndex = xOther.m_uFaceIndex;
+} // pdbx: the closing brace's line entry is line 251
+
+
+
+
+
+
+
+
+
+
+// match: 0x00CAD1D0
+inline float Asura_Physics_Environment_LOSPenetrationData::GetDistance() const { return m_fDistance; }
+// match: 0x00CAD210
+inline unsigned int Asura_Physics_Environment_LOSPenetrationData::GetFaceIndex() const { return m_uFaceIndex; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BD35C0
+inline unsigned short Asura_Physics_Environment::GetFaceFlags(unsigned int uFaceID)
+{
+    const Asura_Physics_Environment_Poly &xPoly = Asura_Physics_Environment::s_pxPolys[uFaceID >> 1];
+    return static_cast<unsigned short>(xPoly.GetPolyFlags() | Asura_MaterialResponse_System::GetCurrentPolygonFlags(xPoly.GetMaterialHash()));
+}
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00CAD250
+inline unsigned int Asura_Physics_Environment::GetFaceMaterialResponse(unsigned int uFaceID)
+{
+    return Asura_Physics_Environment::s_pxPolys[uFaceID >> 1].GetMaterialHash();
+}
+
+// match: 0x00CAD2B0
+inline void Asura_Physics_Environment::CalculateFaceNormal(unsigned int uFaceID, Asura_Vector_3 &xNormal)
+{
+    const Asura_Physics_Environment_Poly &xPoly = Asura_Physics_Environment::s_pxPolys[uFaceID >> 1];
+    const Asura_AVector3 &xV0 = Asura_Physics_Environment::s_pxVertices[xPoly.GetVertexID0()].GetPosition();
+    const Asura_AVector3 &xV1 = Asura_Physics_Environment::s_pxVertices[xPoly.GetVertexID1()].GetPosition();
+    const Asura_AVector3 &xV2 = Asura_Physics_Environment::s_pxVertices[xPoly.GetVertexID2()].GetPosition();
+    xNormal = (xV1 - xV0) ^ (xV2 - xV0);
+    xNormal.Normalise();
+} // pdbx: the closing brace's line entry is line 344

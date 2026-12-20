@@ -50,7 +50,8 @@ public:
         void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
         void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
         void SetState(Asura_Entity::Status::State eState);
-        Asura_Entity::Status::State GetState() const;
+        // match: 0x00CAC4F0
+        Asura_Entity::Status::State GetState() const { return static_cast<Asura_Entity::Status::State>(m_ucState); }
         void SetActive(const bool bActive);
         bool IsActive() const;
         bool IsInactive() const;
@@ -83,7 +84,8 @@ public:
     Asura_Blueprint *GetBlueprint() const;
     void SetEntityActive(bool bActive);
     void SetTemplateInstanceActive(bool bActive);
-    bool IsEntityActive() const;
+    // match: 0x00CAC460
+    bool IsEntityActive() const { return m_xStatus.GetState() == Asura_Entity::Status::ACTIVE && m_xTemplateStatus.GetState() == Asura_Entity::Status::ACTIVE; }
     bool GetEntityActiveIgnoringTemplate() const;
     bool GetTemplateInstanceActive() const;
     void SetEntityFrozen(bool bFrozen);
