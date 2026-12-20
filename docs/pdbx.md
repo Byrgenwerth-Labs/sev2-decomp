@@ -278,14 +278,15 @@ limits the rows.
 
 `--lanes K` splits the top N into K lanes for parallel workers, greedily in rank order: a unit goes to the lane
 that already owns one of its missing headers, to the least loaded lane (by effort) when none does, and is
-deferred (listed at the end) when its missing headers belong to two lanes. A lane prints its units and the
-missing headers it owns, which only that lane writes.
+deferred (listed at the end) when its missing headers belong to two lanes. A lane prints its units and every
+missing header it owns (`writes <path>`, untruncated), which only that lane writes.
 
 `--busy FILE` (repeatable) names what lanes already running hold: a saved `pick --lanes` output, or any text in
-its form. Every word ending in `.obj` is a module they hold, and every line `writes <path>` a header they write
-(compared case-insensitively, as the repository path `pick` prints or the PDB's path); the `deferred` and `held`
-lines are ignored. Their modules are no longer candidates; with `--lanes`, a unit that needs a header they write is
-held (listed at the end, apart from the deferred ones) and no new lane writes such a header.
+its form (UTF-8, UTF-8 BOM or UTF-16). Every word ending in `.obj` is a module they hold, and every `writes <path>`
+line (separated by spaces or tabs, with `\` or `/`, repo-relative, `src\`-relative or PDB path) a header they write
+(compared case-insensitively); the `deferred` and `held` lines are ignored. Their modules are no longer candidates;
+with `--lanes`, a unit that needs a header they write is held (listed at the end, apart from the deferred ones) and
+no new lane writes such a header.
 
 `pick --missing-headers` lists the project files that do not exist under `src/`, by the number of candidate units
 that read them (the `--category`, `--max-procs` and `--include-*` filters apply). Header names carry the case of

@@ -432,6 +432,8 @@ int cmd_header_bank(Tables *ts, int argc, char **argv);
 /* pick (pick.c), xref (xrefcmd.c), lift (lift.c) and header (header.c) take their own options: argv[0] is the first
  * argument after the command. */
 int cmd_pick(Tables *ts, int argc, char **argv);
+/* Parses a --busy file's text into lower-case .obj names and normalised header paths (exposed for tests). */
+void pick_parse_busy_text(const char *text, size_t len, const char *repo, StrMap *objs, StrMap *hdrs);
 int cmd_xref(Tables *ts, int argc, char **argv);
 int cmd_lift(Tables *ts, int argc, char **argv);
 int cmd_place(Tables *ts, int argc, char **argv);

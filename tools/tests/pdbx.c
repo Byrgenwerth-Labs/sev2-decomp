@@ -1172,8 +1172,43 @@ static int test_fixture(const char *dir, const char *out) {
     return rc;
 }
 
+static int test_pick_busy(void) {
+    StrBuf sb = {0};
+    sb_puts(&sb, "lane 1: 2 modules, effort 100, 55 missing headers to write\r\n");
+    sb_puts(&sb, "   123  Foo_Unit.obj  10 procs 500 bytes  score 50.0\r\n");
+    sb_puts(&sb, "   124  Bar_Unit.obj, Baz_Unit.obj\r\n");
+    for (u32 i = 0; i < 55; i++) {
+        if (i == 50) sb_printf(&sb, "    writes\tsrc/Asura/Independent/Hdr_%02u.h\r\n", i);
+        else if (i == 51) sb_printf(&sb, "    writes  E:\\repo\\src\\Asura\\Independent\\Hdr_%02u.h\r\n", i);
+        else sb_printf(&sb, "    writes  src\\Asura\\Independent\\Hdr_%02u.h\r\n", i);
+    }
+    sb_puts(&sb, "    writes  ... 12 more\r\n");
+    sb_puts(&sb, "deferred (their missing headers belong to more than one lane): 1 modules: Def_Unit.obj\r\n");
+    sb_puts(&sb, "held (they need a header a running lane writes): 1 modules: Held_Unit.obj\r\n");
+
+    StrMap objs = {0}, hdrs = {0};
+    pick_parse_busy_text(sb_cstr(&sb), sb.len, "E:\\repo\\", &objs, &hdrs);
+
+    CHECK(smap_get(&objs, "foo_unit.obj") != NULL);
+    CHECK(smap_get(&objs, "bar_unit.obj") != NULL);
+    CHECK(smap_get(&objs, "baz_unit.obj") != NULL);
+    CHECK(smap_get(&objs, "def_unit.obj") == NULL);
+    CHECK(smap_get(&objs, "held_unit.obj") == NULL);
+    for (u32 i = 0; i < 55; i++) {
+        char *key = xprintf("src\\asura\\independent\\hdr_%02u.h", i);
+        CHECK(smap_get(&hdrs, key) != NULL);
+        free(key);
+    }
+    CHECK(smap_get(&hdrs, "... 12 more") == NULL);
+    smap_free(&objs);
+    smap_free(&hdrs);
+    sb_free(&sb);
+    return 0;
+}
+
 static int run(int argc, char **argv) {
     if (test_printer()) return 1;
+    if (test_pick_busy()) return 1;
     if (argc < 3 || !*argv[1]) {
         printf("fixture part skipped: no fixture folder\n");
         return 0;
