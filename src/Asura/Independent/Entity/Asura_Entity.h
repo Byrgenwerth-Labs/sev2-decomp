@@ -111,7 +111,8 @@ protected:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const; // vtable +0x54
     virtual void PostCreateInitialise(); // vtable +0x58
     static void SkipDataInChunkStream(Asura_Chunk_Stream &xStream);
-    void SetGuid(unsigned int uGuid);
+    // match: 0x0107F810
+    void SetGuid(unsigned int uGuid) { m_uGuid = uGuid; }
     Asura_Entity_PeriodicClientUpdateList *GetPeriodicClientUpdateList() const;
     Asura_Hashed_List<Asura_Entity_Server> *GetConstantClientUpdateList() const;
 private:
