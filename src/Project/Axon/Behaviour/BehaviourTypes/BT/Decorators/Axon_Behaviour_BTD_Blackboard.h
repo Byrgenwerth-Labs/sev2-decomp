@@ -11,8 +11,7 @@ class Asura_Vector_2;
 class Axon_BehaviourParams;
 class Axon_Brain;
 
-// guess: Axon_Behaviour_BTD_Blackboard: out-of-line functions in Axon_Behaviour_BTD_Blackboard.cpp (13)
-// pdbx: 0x4CAD, 64 bytes, vtable 0x01A1A228
+// vtable: 0x01A1A228
 class Axon_Behaviour_BTD_Blackboard : public Axon_Behaviour_BTD_Base {
 public:
     typedef Axon_Behaviour_BTD_Base PARENT;
@@ -33,5 +32,5 @@ protected:
     virtual bool GetBlackboardVarName(const Asura_Blackboard_Var_Ref &xBlackboardVarRef, Asura_String &xName) const;
 private:
     /* 0x003C */ Asura_Blackboard *m_pxBlackboard;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

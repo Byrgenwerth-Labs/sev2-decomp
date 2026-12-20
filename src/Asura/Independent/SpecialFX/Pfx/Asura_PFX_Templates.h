@@ -38,14 +38,18 @@ public:
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream, unsigned int uVersion);
     void WriteToChunkStream(Asura_Chunk_Stream &, bool) const;
     void CopySourceData(unsigned int uTargetIndex, const Asura_PFX_Effect_Template *pxSourceTemplate, unsigned int uSourceIndex);
-    unsigned int GetNumInstances() const;
-    void IncrementNumInstances();
-    void DecrementNumInstances();
+    // match: 0x011ECAA0
+    unsigned int GetNumInstances() const { return m_uNumInstances; }
+    // match: 0x011EC490
+    void IncrementNumInstances() { ++m_uNumInstances; }
+    // match: 0x011ECAE0
+    void DecrementNumInstances() { --m_uNumInstances; }
     unsigned int GetNumOfSources() const;
     unsigned int GetSourceHash(unsigned int uSourceNum) const;
     // match: 0x011F8A00
     void SetPFXGroup(Asura_PFX_Group *pxGroup) { m_pxPFXGroup = pxGroup; }
-    Asura_PFX_Group *GetPFXGroup();
+    // match: 0x011EC4E0
+    Asura_PFX_Group *GetPFXGroup() { return m_pxPFXGroup; }
     /* 0x0000 */ unsigned int m_uNumSources;
     /* 0x0004 */ Asura_PFX_Effect_SourceProperties *m_pxSources;
     /* 0x0008 */ Asura_Graph<Asura_RGBA> m_xPhotonColour;
@@ -259,7 +263,8 @@ public:
     /* 0x00A8 */ unsigned int m_uSoundEvent;
     /* 0x00AC */ Asura_String m_xName;
     float GetLifetimeFromSeed(float fSeed) const;
-    float GetMaxLifetime() const;
+    // match: 0x011EC400
+    float GetMaxLifetime() const { return m_fMinLifetime + (m_bRandomLifetime ? m_fMaxLifetimeDiff : 0.0f); }
 };
 
 // pdbx: 0x941B, 276 bytes

@@ -38,3 +38,10 @@ struct Asura_Hash_ID_Wrapper {
 };
 
 extern const Asura_Hash_ID_Wrapper xASURA_HASH_ID_WRAPPER_UNSET;
+
+class Asura_HashedFilename_System {
+public:
+    static void Initialise();
+    static void Shutdown();
+    static const char *GetFilename(unsigned int, bool) { return NULL; }
+};

@@ -28,33 +28,147 @@ private:
 class Asura_Photon {
 public:
     void SetAsActive(const bool bFlag);
-    bool IsActive() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x010244C0
+    bool IsActive() const { return m_bActive; }
     bool IsTooFaintToRender() const;
     void SetPosition(const Asura_Vector_3 &xPosition);
     const Asura_Vector_3 &GetPosition() const;
     void SetColours(const float fRed, const float fGreen, const float fBlue);
-    float GetRedComponent() const;
-    float GetGreenComponent() const;
-    float GetBlueComponent() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01020450
+    float GetRedComponent() const
+    {
+        return m_afRGB[0];
+    }
+    // match: 0x01020490
+    float GetGreenComponent() const
+    {
+        return m_afRGB[1];
+    }
+    // match: 0x010204D0
+    float GetBlueComponent() const
+    {
+        return m_afRGB[2];
+    }
     const float *GetRGB() const;
     void SetRange(const float fMin, const float fMax);
-    float GetMaxRange() const;
+
+
+
+    // match: 0x01022800
+    float GetMaxRange() const { return m_fMaxRange; }
     float GetMinRange() const;
     bool HasCorona() const;
     void SetCorona(bool);
     int GetHandle() const;
-    const Asura_ShadowParameters &GetShadowParameters() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01022840
+    const Asura_ShadowParameters &GetShadowParameters() const { return m_xShadowParams; }
     void SetShadowParameters(const Asura_ShadowParameters &xParams);
     void SetFalloffScale(float fScale);
     void SetFalloffPower(float fPower);
-    float GetFalloffScale() const;
-    float GetFalloffPower() const;
-    bool GetCustomLightVolumeEnable() const;
+
+
+
+
+
+
+
+    // match: 0x01024500
+    float GetFalloffScale() const { return m_fFalloffScale; }
+    // match: 0x01024540
+    float GetFalloffPower() const { return m_fFalloffPower; }
+    // match: 0x01022880
+    bool GetCustomLightVolumeEnable() const { return m_bUsingCustomLightVolume; }
     void SetCustomLightVolumeEnable(bool bEnable);
     void SetCustomLightVolume(const Asura_Bounding_Box &xBB);
     void SetCustomLightVolumeOrient(const Asura_Quat &xOrient);
-    const Asura_Bounding_Box &GetCustomLightVolume() const;
-    const Asura_Quat &GetCustomLightVolumeOrient() const;
+    // match: 0x010228D0
+    const Asura_Bounding_Box &GetCustomLightVolume() const { return m_xCustomLightVolume; }
+    // match: 0x01022910
+    const Asura_Quat &GetCustomLightVolumeOrient() const { return m_xCustomLightVolumeOrient; }
     bool IsPointInCustomVolume(const Asura_Vector_3 &xWorldSpacePoint, float fAdjust) const;
     bool IsPointInLightVolume(const Asura_Vector_3 &xWorldSpacePoint, float fScale, float fAdjust) const;
     void SetIsDirectional(bool bEnable);
@@ -64,20 +178,40 @@ public:
     void SetIsSpotLight(bool);
     bool GetIsSpotlight() const;
     void SetIsSunlight(bool bSun);
-    bool GetIsSunlight() const;
+
+
+
+    // match: 0x01022950
+    bool GetIsSunlight() const { return m_bIsSunlight; }
     unsigned int GetFlags() const;
-    const Asura_Vector_3 GetLightDirection() const;
+
+
+
+    // match: 0x01024580
+    const Asura_Vector_3 GetLightDirection() const {
+        Asura_Vector_3 xDir;
+        xDir.x = -m_xOrient.e13;
+        xDir.y = -m_xOrient.e23;
+        xDir.z = -m_xOrient.e33;
+        return xDir;
+    }
     void SetOrientation(const Asura_Matrix_3x3 &xOrient);
     const Asura_Matrix_3x3 &GetOrientation() const;
-    bool GetDistanceFadeEnable() const;
-    float GetDistanceFadeStart() const;
-    float GetDistanceFadeDist() const;
+
+    // match: 0x010229A0
+    bool GetDistanceFadeEnable() const { return m_bDistanceFadeEnable; }
+    // match: 0x010229E0
+    float GetDistanceFadeStart() const { return m_fDistanceFadeStart; }
+    // match: 0x01022A20
+    float GetDistanceFadeDist() const { return m_fDistanceFadeDist; }
     void SetLimitAnglesEnabled(bool bEnable);
-    bool GetLimitAnglesEnabled() const;
+    // match: 0x010235E0
+    bool GetLimitAnglesEnabled() const { return m_bHasAngularLimits; }
     void SetFOV(float fFoV);
     void SetAngularFalloff(float fInnerAngle, float fOuterAngle);
     float GetFoV() const;
-    float GetAngularFalloffOffset() const;
+    // match: 0x01023DD0
+    float GetAngularFalloffOffset() const { return m_fAngularFalloffOffset; }
     float GetAngularFalloffScale() const;
     float GetArcCosLimitAngle(unsigned int uNumSides) const;
     unsigned int GetSphereLOD(unsigned int uSphereLodCount) const;
@@ -92,11 +226,32 @@ public:
     void RenderFrustum(unsigned int uColour, bool bShowText) const;
     bool IsVisible() const;
     void SetPreRenderFunctor(Asura_PhotonFunctor *pxFunctor);
-    void ExecutePreRenderFunctor();
-    bool HasPreRenderFunctor() const;
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01027CB0
+    void ExecutePreRenderFunctor() { if (m_pxPreRenderFunctor) m_pxPreRenderFunctor->Execute(*this); }
+    // match: 0x01028C60
+    bool HasPreRenderFunctor() const { return m_pxPreRenderFunctor != NULL; }
     bool GetLightIntensityAtPoint(const Asura_Vector_3 &xTestPoint, float &fR, float &fG, float &fB) const;
-    const Asura_Bounding_Box &GetAABB() const;
+
+
+
+
+
+
+
+    // match: 0x01023630
+    const Asura_Bounding_Box &GetAABB() const { if (!m_bBBValid) RecalculateBoundingBox(); return m_xBB; }
 private:
+    friend class Asura_Photon_System;
     void ResetParameters();
     void RecalculateBoundingBox() const;
     /* 0x0000 */ Asura_Vector_3 m_xPosition;
@@ -134,8 +289,8 @@ private:
     /* 0x008C */ Asura_Matrix_3x3 m_xOrient;
     /* 0x00B0 */ Asura_Visibility_Query m_xVisibilityQuery;
     /* 0x00B4 */ Asura_PhotonFunctor *m_pxPreRenderFunctor;
-    /* 0x00B8 */ Asura_Bounding_Box m_xBB;
-    /* 0x00D0 */ bool m_bBBValid;
+    /* 0x00B8 */ mutable Asura_Bounding_Box m_xBB;
+    /* 0x00D0 */ mutable bool m_bBBValid;
 public:
     void SetTextureIndex(int);
     void SetFalloffTextureIndex(int);
@@ -153,7 +308,39 @@ public:
     const Asura_Vector_3 *GetVertices() const;
     float GetScale() const;
     float GetUVAspect() const;
-    float GetIntensity() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x010232C0
+    float GetIntensity() const { return m_fIntensity; }
     float GetUScrollOfs() const;
     float GetVScrollOfs() const;
     float GetUScrollSpeed() const;
@@ -198,61 +385,70 @@ public:
     static void FinishedWithPhotonBVH();
     static Asura_TrackingHandlePool<Asura_Photon> *GetDynamicPhotonList();
     static unsigned int GetLightsForAABB(const Asura_Bounding_Box &xAABB, const Asura_Photon **ppxPhotonArray, unsigned int uArraySize);
-    static Asura_Photon *GetSunlightPhoton();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01020510
+    static Asura_Photon *GetSunlightPhoton() { return s_pxSunlight; }
 protected:
-    static void SetSunlightPhoton(Asura_Photon *pxSunlight);
+    friend class Asura_Photon_Iterator;
+    // match: 0x01028CB0
+    static void SetSunlightPhoton(Asura_Photon *pxSunlight) { s_pxSunlight = pxSunlight; }
 private:
     static Asura_TrackingHandlePool<Asura_Photon> *s_pxDynamicPhotonList;
     static Asura_Photon *s_pxSunlight;
     static void Platform_ProjectorShadersInitialise();
     static void Platform_ProjectorShadersShutdown();
     static void Platform_ProjectorShadersReset();
-};
-
-// guess: Asura_PhotonAABBFunctor: out-of-line functions in Asura_Photon.cpp (5)
-// pdbx: 0x1D8F8, 16 bytes
-class Asura_PhotonAABBFunctor {
-public:
-    Asura_PhotonAABBFunctor(const Asura_Bounding_Box &xAABB, const Asura_Photon **ppxPhotonArray, unsigned int uArraySize);
-private:
-    Asura_PhotonAABBFunctor(const Asura_PhotonAABBFunctor &);
-public:
-    bool ShouldStop() const;
-    unsigned int GetNumPhotons() const;
-    void operator()(Asura_Photon &xPhoton);
-    void AddPhoton(const Asura_Photon &xPhoton);
-private:
-    Asura_PhotonAABBFunctor &operator=(const Asura_PhotonAABBFunctor &);
-    /* 0x0000 */ const Asura_Photon **m_ppxPhotons;
-    /* 0x0004 */ const unsigned int m_uMaxPhotons;
-    /* 0x0008 */ const Asura_Bounding_Box &m_xAABB;
-    /* 0x000C */ unsigned int m_uNumPhotons;
-};
-
-// guess: Asura_Photon_Iterator: out-of-line functions in Asura_Photon.cpp (9)
-// pdbx: 0x1D8C5, 8 bytes
-class Asura_Photon_Iterator {
-public:
-    Asura_Photon_Iterator(Asura_TrackingHandlePool<Asura_Photon> *pxPhotonPool, bool bCacheSun);
-    ~Asura_Photon_Iterator();
-    void Next();
-    void Begin();
-    void Restart();
-    bool End() const;
-    Asura_Photon *GetCurrentPointer() const;
-    bool Done() const;
-    Asura_Photon *GetCurrent() const;
-private:
-    /* 0x0000 */ Asura_TrackingHandlePool_Iterator<Asura_Photon> *m_pxIterator;
-    /* 0x0004 */ bool m_bCacheSun;
-    /* 0x0005 */ bool m_bCacheSunRequested;
-    /* 0x0006 */ bool m_bBegan;
-    /* 0x0007 */ bool m_bEnded;
-};
-
-// guess: DynamicPhotonBVH_BBRetrievalWrapper: out-of-line functions in Asura_Photon.cpp (1)
-// pdbx: 0x1D8E7, 1 bytes
-class DynamicPhotonBVH_BBRetrievalWrapper {
-public:
-    static void GetAABB(const Asura_Photon &xPhoton, Asura_Bounding_Box &xAABB);
 };

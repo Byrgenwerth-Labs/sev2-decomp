@@ -28,10 +28,14 @@ public:
     virtual void PreDestructionShutdown() {} // vtable +0x08
     // match: 0x00BA3630
     virtual bool IsTween() const { return false; } // vtable +0x0C
-    void SetNextController(Asura_AnimationController *pxNextController);
-    Asura_AnimationController *GetNextController() const;
-    void SetPreviousController(Asura_AnimationController *pxPreviousController);
-    Asura_AnimationController *GetPreviousController() const;
+    // match: 0x00BA7880
+    void SetNextController(Asura_AnimationController *pxNextController) { m_pxNextController = pxNextController; }
+    // match: 0x00BA78D0
+    Asura_AnimationController *GetNextController() const { return m_pxNextController; }
+    // match: 0x00BA7910
+    void SetPreviousController(Asura_AnimationController *pxPreviousController) { m_pxPreviousController = pxPreviousController; }
+    // match: 0x00BA7960
+    Asura_AnimationController *GetPreviousController() const { return m_pxPreviousController; }
     void SetWeight(const float fWeight);
     float GetBlendWeight() const;
     // match: 0x00BA3D90
@@ -40,7 +44,8 @@ public:
     // match: 0x00BA4230
     bool GetDeltasUseBlends() const { return m_bDeltasUseBlends; }
     void SetSlerpVelocity(const bool bSet);
-    bool GetSlerpVelocity() const;
+    // match: 0x00BB6490
+    bool GetSlerpVelocity() const { return static_cast<bool>(m_bSlerpVelocity); }
     bool GetSyncToNext() const;
     void SetLODRange(float fFOVScaledDistNear, float fFOVScaledDistFar);
     virtual Asura_AnimationBlend *Duplicate() const; // vtable +0x10
@@ -89,8 +94,10 @@ public:
     void ChangeTweenDuration(const float fTweenInDuration, const float fTweenOutDuration);
     void SetPauseOnStateIn(bool);
     void SetPlayOnStateIn(bool bSet);
-    float GetTweenInDuration() const;
-    float GetTweenOutDuration() const;
+    // match: 0x014DEBD0
+    float GetTweenInDuration() const { return m_fTweenInDuration; }
+    // match: 0x014DEC10
+    float GetTweenOutDuration() const { return m_fTweenOutDuration; }
     bool GetPlayOnStateIn() const;
     bool IsTweeningIn(bool bOrIsAboutTo) const;
     bool IsTweeningOut(bool bOrIsAboutTo) const;

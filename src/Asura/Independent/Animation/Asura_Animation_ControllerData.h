@@ -36,6 +36,36 @@ public:
     unsigned int GetAnimFlagUpdateStamp() const;
     Asura_AnimationController_Group &GetRootControllerGroup();
     const Asura_AnimationController_Group &GetRootControllerGroup() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00BA31E0
     Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int uHash)
     {
@@ -43,13 +73,28 @@ public:
         return (ppxGroup != NULL) ? *ppxGroup : NULL;
     }
     const Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int) const;
-    Asura_AnimationController_Animation *GetControllerAnimationFromHash(const unsigned int uHash);
+
+
+
+
+
+    // match: 0x00B83940
+    Asura_AnimationController_Animation *GetControllerAnimationFromHash(const unsigned int uHash) {
+        Asura_AnimationController_Animation **ppxAnim = m_xControllerAnimationContainer.Find(uHash);
+        return ppxAnim ? *ppxAnim : NULL;
+    }
     const Asura_AnimationController_Animation *GetControllerAnimationFromHash(const unsigned int) const;
     Asura_Hierarchy_Tween *GetTweenStore();
     const Asura_Hierarchy_Tween *GetTweenStore() const;
     bool GetVelocity(Asura_Vector_3 *pxOutput) const;
     bool GetAngularVelocity(Asura_Vector_3 *pxOutputAxis, float *pfOutputAngle) const;
     bool GetMovementOffset(Asura_Vector_3 *pxOutputPos, Asura_Quat *pxOutputQuat) const;
+
+
+
+
+
+
     // match: 0x00BCEE70
     int GetAnimFlagsForLastFrame() const { return m_iLastAnimFlagQueryData; }
     Asura_AnimationController_Group *CreateControllerGroup(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority, Asura_AnimationBlend *pxBlend, Asura_AnimationController_Group *pxParentGroup, Asura_Animation *pxParentAnim);
@@ -61,6 +106,7 @@ public:
     void TraverseControllerAnimations(bool (__cdecl *pfnTraverse)(unsigned int, Asura_AnimationController_Animation *, void *), void *pUserData);
     void TraverseControllerGroups(bool (__cdecl *pfnTraverse)(unsigned int, Asura_AnimationController_Group *, void *), void *pUserData);
 protected:
+    friend class Asura_AnimationController_Group;
     bool UpdateBoneData(const Asura_Animation *pxAnim, const unsigned int uFirstBone, const unsigned int uLastBone, Asura_Animation_ControllerData::Asura_AnimationLODLevel eLOD);
     static bool GetFlagsForLastFrame_Traverse(unsigned int uHash, const Asura_AnimationController_Animation *pxAnimation, void *pvCulmulativeFlags);
     /* 0x0000 */ Asura_AnimationController_Group *m_pxRootControllerGroup;

@@ -12,7 +12,7 @@ class Asura_Vector_3;
 class Axon_Brain;
 class Axon_LinkTraverser;
 
-// pdbx: 0x245FE, 128 bytes, vtable 0x01A13880
+// vtable: 0x01A13880
 class Axon_Behaviour_Movement : public Axon_Behaviour {
 public:
     enum PathTraversalState {
@@ -29,7 +29,8 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void PostLoadInitialise();
     virtual void PerFrameUpdate(const float fTimeslice);
-    virtual const char *GetName() const;
+    // match: 0x0146A760
+    virtual const char *GetName() const { return "Movement"; }
     virtual bool FindPathTo(const Asura_Vector_3 &xDestPos); // vtable +0x74
     virtual bool FindPathToWithOri(const Asura_Vector_3 &xDestPos, const Asura_Matrix_3x3 &xDestOri); // vtable +0x78
     virtual bool FindPathAwayFrom(const Asura_Vector_3 &xAvoidPos, const float fAvoidDistance); // vtable +0x7C
@@ -40,11 +41,14 @@ public:
     virtual Asura_Navigation::NavigationFunctor::Status AsynchFindPathAwayFrom(const Asura_Vector_3 &xAvoidPos, const float fAvoidDistance); // vtable +0x8C
     virtual Asura_Navigation::NavigationFunctor::Status AsynchFindPath(Asura_Navigation::AStarFunctor &xAStarFunctor, Asura_Navigation::PathRefineFunctor *pxRefineFunctor); // vtable +0x90
     virtual void AsynchStopWork(); // vtable +0x94
-    virtual Asura_Navigation::NavigationFunctor::Status GetSearchStatus() const; // vtable +0x98
+    // match: 0x0146A7A0
+    virtual Asura_Navigation::NavigationFunctor::Status GetSearchStatus() const { return m_eSearchStatus; } // vtable +0x98
     virtual bool StartPathTraversal(); // vtable +0x9C
     virtual bool StopPathTraversal(); // vtable +0xA0
-    virtual void SetSpeed(const float fSpeed); // vtable +0xA4
-    virtual void SetArrivalRange(const float fRange); // vtable +0xA8
+    // match: 0x0146A7E0
+    virtual void SetSpeed(const float) {} // vtable +0xA4
+    // match: 0x0146A820
+    virtual void SetArrivalRange(const float fRange) { m_fArrivalRange = fRange; } // vtable +0xA8
     const Asura_LinkList<Asura_Navigation::PathPoint> &GetPath() const;
     Asura_LinkList<Asura_Navigation::PathPoint> &GetPath();
     const Asura_ListElt<Asura_Navigation::PathPoint> *GetCurrentPathPoint() const;
@@ -52,17 +56,21 @@ public:
     void IncrementCurrentPathPoint();
     float GetPathRemainingLength() const;
     float GetPathLength() const;
-    const Axon_LinkTraverser *GetCurrentTraverser() const;
+    // match: 0x0146ECD0
+    const Axon_LinkTraverser *GetCurrentTraverser() const { return m_pxCurrTraverser; }
     void SetDontForceIdleAtEnd();
     virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos);
 protected:
     virtual void Deactivate();
-    virtual void OnPathChanged(); // vtable +0xAC
+    // match: 0x0146C2B0
+    virtual void OnPathChanged() {} // vtable +0xAC
     virtual void SwitchToState(int iNextState); // vtable +0xB0
     virtual void CalculateIsAtFinalDestination(); // vtable +0xB4
     virtual bool CanTerminate() const;
-    bool GetIsAtFinalDestination() const;
-    void SetIsAtFinalDestination();
+    // match: 0x0180F6A0
+    bool GetIsAtFinalDestination() const { return m_bAtFinalDestination; }
+    // match: 0x0146FC70
+    void SetIsAtFinalDestination() { m_bAtFinalDestination = 1; }
     void RegisterTraverser(Axon_LinkTraverser *pxTraverser);
     void RegisterTraverserBefore(const Axon_LinkTraverser *pxTraverser, Axon_LinkTraverser *pxTraverserToRegister);
     void RegisterTraverserAfter(const Axon_LinkTraverser *pxTraverser, Axon_LinkTraverser *pxTraverserToRegister);
@@ -96,5 +104,5 @@ protected:
     };
     static const char *s_pszStateStrings[4];
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 4;
 };

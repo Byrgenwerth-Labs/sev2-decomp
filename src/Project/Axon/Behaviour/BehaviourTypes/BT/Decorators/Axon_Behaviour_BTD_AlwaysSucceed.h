@@ -6,8 +6,7 @@ class Asura_Chunk_Stream;
 class Asura_Vector_2;
 class Axon_Brain;
 
-// guess: Axon_Behaviour_BTD_AlwaysSucceed: out-of-line functions in Axon_Behaviour_BTD_AlwaysSucceed.cpp (7)
-// pdbx: 0x5319, 60 bytes, vtable 0x01A19FC0
+// vtable: 0x01A19FC0
 class Axon_Behaviour_BTD_AlwaysSucceed : public Axon_Behaviour_BTD_Base {
 public:
     typedef Axon_Behaviour_BTD_Base PARENT;
@@ -20,5 +19,5 @@ public:
 protected:
     virtual void Update(const float fTimeslice);
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

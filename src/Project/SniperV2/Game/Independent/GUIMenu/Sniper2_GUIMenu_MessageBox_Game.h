@@ -6,7 +6,20 @@
 class Sniper2_GUIMenu_MessageBox_Game : public Asura_GUIMenu_MessageBox {
 public:
     Sniper2_GUIMenu_MessageBox_Game();
-    virtual ~Sniper2_GUIMenu_MessageBox_Game();
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x017BBC00
+    virtual ~Sniper2_GUIMenu_MessageBox_Game() {}
     static Sniper2_GUIMenu_MessageBox_Game &GetInstance();
 protected:
     virtual Asura_GUIMenu_MessageBox::RETURN_VALUE OnUpdate();

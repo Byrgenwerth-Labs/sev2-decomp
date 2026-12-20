@@ -176,12 +176,14 @@ typedef struct {
     U32Vec readers;
     /* Generalization result */
     bool generalized;
+    bool has_explicit_specs; /* 1-instance template emitted as primary fwd + explicit specialization */
     bool has_fwd_arity; /* arity & param kinds are known (for forward declarations even if omitted) */
     char *omit_reason;
     u32 arity;
-    bool *is_nontype;   /* per param slot: true if integer/bool non-type param */
-    char **param_names; /* "T" or "T1", "T2", "N", ... */
-    bool *slot_by_value;/* per type slot: true if used by value in a data member */
+    bool *is_nontype;      /* per param slot: true if integer/bool non-type param */
+    bool *is_bool_nontype; /* per param slot: true if bool non-type param ("true"/"false") */
+    char **param_names;    /* "T" or "T1", "T2", "N", ... */
+    bool *slot_by_value;   /* per type slot: true if used by value in a data member */
     GenEntryVec bases;
     GenEntryVec entries;
     u32 omitted_methods;
@@ -239,6 +241,9 @@ typedef struct {
     /* Casing dictionary built from all PDB classes and module stems */
     StrMap word_case;    /* lower word -> cased word (heap) */
     StrList cased_names; /* all class names + module stems for prefix/substring case recovery */
+    /* Cached virtual method parameter top-level-const bitmasks parsed from existing src\ headers */
+    StrMap src_virt_cache; /* "Class\tMethod\tNParams\tIsConst" -> mask + 1 */
+    StrMap src_virt_files; /* src_file -> 1 once scanned */
 } Bank;
 
 /* ---- Casing helpers --------------------------------------------------------------------------------------------- */
@@ -429,13 +434,15 @@ static char *recover_filename_case(const Bank *b, const BHdr *h) {
 }
 
 /* Compute the include path relative to one of INCLUDE_ROOTS (or via PC-CLI partner for Asura\PC\). */
-static char *compute_include_path(const char *rel_cased) {
+static char *compute_include_path(const char *rel_cased, bool has_pccli_partner) {
     char *low = xstrdup(rel_cased);
     str_lower(low);
     const char *sub = rel_cased;
+    bool need_pc_prefix = false;
     if (str_prefix(low, "asura\\pc\\")) {
-        /* Reached through Asura\PC-CLI\<subpath> via -I...\Asura\PC-CLI */
+        /* Reached through Asura\PC-CLI\<subpath> when a PC-CLI partner exists, else "../PC/<subpath>" */
         sub = rel_cased + strlen("asura\\pc\\");
+        need_pc_prefix = !has_pccli_partner;
     } else {
         for (size_t i = 0; i < COUNTOF(INCLUDE_ROOTS); i++) {
             if (str_prefix(low, INCLUDE_ROOTS[i])) {
@@ -445,7 +452,7 @@ static char *compute_include_path(const char *rel_cased) {
         }
     }
     free(low);
-    char *inc = xstrdup(sub);
+    char *inc = need_pc_prefix ? xprintf("../PC/%s", sub) : xstrdup(sub);
     for (char *c = inc; *c; c++)
         if (*c == '\\') *c = '/';
     return inc;
@@ -1464,7 +1471,7 @@ static void bank_resolve_owners(Bank *b) {
             h->rel_cased = xstrdup(strlen(full) > strlen(b->proj_root) ? full + strlen(b->proj_root) : full);
             free(full), free(fname), free(dir_part), free(dir_cased_full);
         }
-        h->inc_path = compute_include_path(h->rel_cased);
+        h->inc_path = compute_include_path(h->rel_cased, h->pccli_partner >= 0);
     }
     /* Sync PC-CLI wrapper basename casing with its PC partner when the PC partner has types */
     for (size_t i = 0; i < b->hdrs.len; i++) {
@@ -1477,7 +1484,7 @@ static void bank_resolve_owners(Bank *b) {
         h->rel_cased = *dir ? xprintf("%s\\%s", dir, pc_base) : xstrdup(pc_base);
         free(dir);
         free(h->inc_path);
-        h->inc_path = compute_include_path(h->rel_cased);
+        h->inc_path = compute_include_path(h->rel_cased, false);
     }
 
     for (size_t i = 0; i < b->types.len; i++) {
@@ -1816,6 +1823,745 @@ static const char *access_from_attr(const char *attr) {
     return NULL;
 }
 
+/* Extract the `elem=0x...` hex token from an array type's detail column and resolve it in types.tsv. */
+static i64 array_elem_type_row(const Tsv *t, size_t arr_row) {
+    const char *det = tcell(t, arr_row, "detail");
+    const char *el = strstr(det, "elem=0x");
+    if (!el) return -1;
+    const char *hex = el + 5;
+    size_t len = 2;
+    while (isxdigit((unsigned char)hex[len])) len++;
+    char buf[32];
+    if (len >= sizeof buf) return -1;
+    memcpy(buf, hex, len);
+    buf[len] = 0;
+    return type_row(t, buf);
+}
+
+/* Emit an enumerator, rewriting `= -2147483648` as `= (-2147483647 - 1)` to avoid VC9 C4146 under -W4 -WX. */
+static void emit_enumerate_decl(Writer *w, int indent, const char *decl) {
+    static const char SUF[] = " = -2147483648";
+    size_t len = strlen(decl), slen = sizeof(SUF) - 1;
+    if (len >= slen && strcmp(decl + len - slen, SUF) == 0)
+        put_line(w, "%*s%.*s = (-2147483647 - 1),", indent, "", (int)(len - slen), decl);
+    else put_line(w, "%*s%s,", indent, "", decl);
+}
+
+static void sb_append_enumerate_decl(StrBuf *sb, int indent, const char *decl) {
+    static const char SUF[] = " = -2147483648";
+    size_t len = strlen(decl), slen = sizeof(SUF) - 1;
+    if (len >= slen && strcmp(decl + len - slen, SUF) == 0)
+        sb_printf(sb, "%*s%.*s = (-2147483647 - 1),\n", indent, "", (int)(len - slen), decl);
+    else sb_printf(sb, "%*s%s,\n", indent, "", decl);
+}
+
+/* Does `s[0..len)` contain whole-word `kw` outside `<...>` and `(...)`? */
+static bool has_top_word(const char *s, size_t len, const char *kw) {
+    size_t kl = strlen(kw);
+    int angle = 0, paren = 0;
+    for (size_t i = 0; i < len; i++) {
+        char c = s[i];
+        if (c == '<') angle++;
+        else if (c == '>') angle -= angle > 0;
+        else if (c == '(') paren++;
+        else if (c == ')') paren -= paren > 0;
+        else if (!angle && !paren && i + kl <= len && strncmp(s + i, kw, kl) == 0 &&
+                 (i == 0 || !is_ident_char(s[i - 1])) && (i + kl == len || !is_ident_char(s[i + kl])))
+            return true;
+    }
+    return false;
+}
+
+/* Split a method declaration into:
+ *   prefix: everything before the parameter list '('
+ *   params: trimmed parameter strings (empty if `()` or `(void)`)
+ *   suffix: everything after the matching ')' (e.g. " const = 0")
+ * Returns false if no parameter list is found. */
+static bool split_method_decl(const char *decl, char **out_prefix, StrList *out_params, char **out_suffix,
+                              bool *out_is_const) {
+    if (out_prefix) *out_prefix = NULL;
+    if (out_suffix) *out_suffix = NULL;
+    if (out_is_const) *out_is_const = false;
+    const char *lp = NULL;
+    int angle = 0;
+    for (const char *p = decl; *p; p++) {
+        if (*p == '<') angle++;
+        else if (*p == '>') angle -= angle > 0;
+        else if (!angle) {
+            /* Skip `operator()` token so we find the real parameter list '(' */
+            if (strncmp(p, "operator", 8) == 0 && (p == decl || !is_ident_char(p[-1])) && !is_ident_char(p[8])) {
+                const char *q = p + 8;
+                while (*q == ' ') q++;
+                if (q[0] == '(' && q[1] == ')') {
+                    p = q + 1;
+                    continue;
+                }
+            }
+            if (*p == '(') {
+                /* Function-pointer return type: `void (*GetFn(int))(float)` -> skip past `(*` to next `(` */
+                const char *q = p + 1;
+                while (*q == ' ') q++;
+                if (*q == '*') continue;
+                lp = p;
+                break;
+            }
+        }
+    }
+    if (!lp) return false;
+    const char *rp = NULL;
+    int paren = 0;
+    angle = 0;
+    for (const char *p = lp; *p; p++) {
+        if (*p == '<') angle++;
+        else if (*p == '>') angle -= angle > 0;
+        else if (*p == '(') paren++;
+        else if (*p == ')') {
+            if (--paren == 0) {
+                rp = p;
+                break;
+            }
+        }
+    }
+    if (!rp) return false;
+    if (out_prefix) *out_prefix = xstrndup(decl, (size_t)(lp - decl));
+    if (out_suffix) *out_suffix = xstrdup(rp + 1);
+    if (out_is_const) *out_is_const = has_top_word(rp + 1, strlen(rp + 1), "const");
+    if (out_params) {
+        const char *cur = lp + 1;
+        angle = 0;
+        paren = 0;
+        for (const char *p = lp + 1; p <= rp; p++) {
+            bool sep = (p == rp) || (*p == ',' && angle == 0 && paren == 0);
+            if (!sep) {
+                if (*p == '<') angle++;
+                else if (*p == '>') angle -= angle > 0;
+                else if (*p == '(') paren++;
+                else if (*p == ')') paren -= paren > 0;
+                continue;
+            }
+            char *seg = xstrndup(cur, (size_t)(p - cur));
+            char *tr = str_trim(seg);
+            if (*tr && strcmp(tr, "void") != 0) vec_push(out_params, xstrdup(tr));
+            free(seg);
+            cur = p + 1;
+        }
+    }
+    return true;
+}
+
+/* Strip any top-level default argument (`= ...`) from a parameter declaration copy. */
+static size_t param_len_no_default(const char *param) {
+    int angle = 0, paren = 0;
+    for (size_t i = 0; param[i]; i++) {
+        char c = param[i];
+        if (c == '<') angle++;
+        else if (c == '>') angle -= angle > 0;
+        else if (c == '(') paren++;
+        else if (c == ')') paren -= paren > 0;
+        else if (c == '=' && !angle && !paren) {
+            while (i > 0 && isspace((unsigned char)param[i - 1])) i--;
+            return i;
+        }
+    }
+    return strlen(param);
+}
+
+/* Inspect top-level declarator shape of a single C++ parameter (ignoring any `= default`). */
+static void analyze_param_shape(const char *param, size_t len, i64 *out_last_star, bool *out_non_top) {
+    i64 last_star = -1;
+    bool has_ref = false, has_fnptr = false, has_arr = false;
+    int angle = 0, paren = 0;
+    for (size_t i = 0; i < len; i++) {
+        char c = param[i];
+        if (c == '<') angle++;
+        else if (c == '>') angle -= angle > 0;
+        else if (c == '(') {
+            if (!angle && !paren) {
+                size_t j = i + 1;
+                while (j < len && isspace((unsigned char)param[j])) j++;
+                if (j < len && param[j] == '*') has_fnptr = true;
+            }
+            paren++;
+        } else if (c == ')') paren -= paren > 0;
+        else if (!angle && !paren) {
+            if (c == '*') last_star = (i64)i;
+            else if (c == '&') has_ref = true;
+            else if (c == '[') has_arr = true;
+        }
+    }
+    *out_last_star = last_star;
+    *out_non_top = has_ref || has_fnptr || has_arr;
+}
+
+/* True if a C++ parameter has top-level `const` (e.g. `const int x`, `int const x`, `Foo * const p`;
+ * false for `const Foo &`, `const Foo *`, `const float v[3]`, `Foo<const int>`). */
+static bool param_has_top_const(const char *param) {
+    size_t len = param_len_no_default(param);
+    if (!len) return false;
+    i64 last_star = -1;
+    bool non_top = false;
+    analyze_param_shape(param, len, &last_star, &non_top);
+    if (non_top) return false;
+    if (last_star >= 0) {
+        size_t off = (size_t)last_star + 1;
+        return has_top_word(param + off, len - off, "const");
+    }
+    return has_top_word(param, len, "const");
+}
+
+/* Strip top-level `const` and `volatile` from a single C++ parameter declaration, preserving pointee/referent
+ * qualifiers and template arguments. */
+static char *strip_param_top_cv(const char *param) {
+    size_t len = strlen(param);
+    size_t eff_len = param_len_no_default(param);
+    i64 last_star = -1;
+    bool non_top = false;
+    analyze_param_shape(param, eff_len, &last_star, &non_top);
+    if (non_top) return xstrdup(param);
+
+    StrBuf sb = {0};
+    size_t start = 0;
+    if (last_star >= 0) {
+        start = (size_t)last_star + 1;
+        sb_append(&sb, param, start);
+    }
+    int angle = 0, paren = 0;
+    for (size_t i = start; i < eff_len;) {
+        char c = param[i];
+        if (c == '<') angle++;
+        else if (c == '>') angle -= angle > 0;
+        else if (c == '(') paren++;
+        else if (c == ')') paren -= paren > 0;
+        if (!angle && !paren) {
+            size_t skip = 0;
+            if (i + 5 <= eff_len && strncmp(param + i, "const", 5) == 0 &&
+                (i == start || !is_ident_char(param[i - 1])) && (i + 5 == eff_len || !is_ident_char(param[i + 5])))
+                skip = 5;
+            else if (i + 8 <= eff_len && strncmp(param + i, "volatile", 8) == 0 &&
+                     (i == start || !is_ident_char(param[i - 1])) &&
+                     (i + 8 == eff_len || !is_ident_char(param[i + 8])))
+                skip = 8;
+            if (skip) {
+                i += skip;
+                while (i < eff_len && param[i] == ' ') i++;
+                continue;
+            }
+        }
+        if (c == ' ' && (!sb.len || sb.data[sb.len - 1] == ' ')) {
+            i++;
+            continue;
+        }
+        sb_putc(&sb, param[i++]);
+    }
+    while (sb.len && sb.data[sb.len - 1] == ' ') sb.len--;
+    if (eff_len < len) sb_append(&sb, param + eff_len, len - eff_len);
+    if (sb.data) sb.data[sb.len] = 0;
+    return sb_detach(&sb);
+}
+
+/* Add top-level `const` to a single C++ parameter declaration (when legal and not already present). */
+static char *add_param_top_const(const char *param) {
+    if (!param || !*param || strcmp(param, "...") == 0 || strcmp(param, "void") == 0) return xstrdup(param);
+    if (param_has_top_const(param)) return xstrdup(param);
+    size_t eff_len = param_len_no_default(param);
+    i64 last_star = -1;
+    bool non_top = false;
+    analyze_param_shape(param, eff_len, &last_star, &non_top);
+    if (non_top) return xstrdup(param);
+    if (last_star >= 0) {
+        size_t off = (size_t)last_star + 1;
+        const char *tail = param + off;
+        while (*tail == ' ') tail++;
+        StrBuf sb = {0};
+        sb_append(&sb, param, off);
+        sb_puts(&sb, " const");
+        if (*tail) {
+            sb_putc(&sb, ' ');
+            sb_puts(&sb, tail);
+        }
+        return sb_detach(&sb);
+    }
+    return xprintf("const %s", param);
+}
+
+/* Strip top-level `const`/`volatile` from all parameters of a method declaration. */
+static char *strip_decl_top_cv(const char *decl) {
+    char *prefix = NULL, *suffix = NULL;
+    StrList params = {0};
+    if (!split_method_decl(decl, &prefix, &params, &suffix, NULL)) return xstrdup(decl);
+    StrBuf sb = {0};
+    sb_puts(&sb, prefix);
+    sb_putc(&sb, '(');
+    for (size_t i = 0; i < params.len; i++) {
+        char *sp = strip_param_top_cv(params.data[i]);
+        sb_printf(&sb, "%s%s", i ? ", " : "", sp);
+        free(sp);
+    }
+    sb_putc(&sb, ')');
+    sb_puts(&sb, suffix);
+    free(prefix), free(suffix);
+    strlist_free(&params);
+    return sb_detach(&sb);
+}
+
+/* Extract the class/struct name from a covariant virtual return type (`Ret *` or `Ret &`) in method `prefix`. */
+static char *extract_covariant_ret_type(const char *prefix, const char *mname) {
+    if (!prefix || !mname || !*mname || mname[0] == '~' || str_prefix(mname, "operator")) return NULL;
+    const char *p = prefix;
+    for (;;) {
+        while (*p == ' ') p++;
+        if (str_prefix(p, "virtual ")) p += 8;
+        else if (str_prefix(p, "static ")) p += 7;
+        else if (str_prefix(p, "__thiscall ")) p += 11;
+        else if (str_prefix(p, "__cdecl ")) p += 8;
+        else if (str_prefix(p, "__stdcall ")) p += 10;
+        else if (str_prefix(p, "__fastcall ")) p += 11;
+        else break;
+    }
+    size_t plen = strlen(p);
+    while (plen && p[plen - 1] == ' ') plen--;
+    size_t mlen = strlen(mname);
+    if (plen <= mlen || strncmp(p + plen - mlen, mname, mlen) != 0) return NULL;
+    size_t rlen = plen - mlen;
+    while (rlen && p[rlen - 1] == ' ') rlen--;
+    if (!rlen || (p[rlen - 1] != '*' && p[rlen - 1] != '&')) return NULL;
+    rlen--;
+    /* Strip trailing const/volatile/spaces */
+    for (;;) {
+        while (rlen && p[rlen - 1] == ' ') rlen--;
+        if (rlen >= 5 && strncmp(p + rlen - 5, "const", 5) == 0 && (rlen == 5 || !is_ident_char(p[rlen - 6])))
+            rlen -= 5;
+        else if (rlen >= 8 && strncmp(p + rlen - 8, "volatile", 8) == 0 && (rlen == 8 || !is_ident_char(p[rlen - 9])))
+            rlen -= 8;
+        else break;
+    }
+    /* Reject pointer-to-pointer or primitives */
+    if (!rlen || p[rlen - 1] == '*' || p[rlen - 1] == '&') return NULL;
+    const char *s = p;
+    const char *end = p + rlen;
+    for (;;) {
+        while (s < end && *s == ' ') s++;
+        if (s + 6 <= end && strncmp(s, "const ", 6) == 0) s += 6;
+        else if (s + 9 <= end && strncmp(s, "volatile ", 9) == 0) s += 9;
+        else if (s + 6 <= end && strncmp(s, "class ", 6) == 0) s += 6;
+        else if (s + 7 <= end && strncmp(s, "struct ", 7) == 0) s += 7;
+        else if (s + 6 <= end && strncmp(s, "union ", 6) == 0) s += 6;
+        else break;
+    }
+    if (s >= end) return NULL;
+    char *ret = xstrndup(s, (size_t)(end - s));
+    if (is_cpp_keyword_or_prim(ret)) {
+        free(ret);
+        return NULL;
+    }
+    return ret;
+}
+
+/* ---- Scan existing src\ headers for exact virtual method parameter top-level const bitmasks -------------------- */
+
+/* Strip comments, preprocessor directives, and string/char literal bodies from C++ source for lightweight scanning. */
+static char *strip_cpp_for_scan(const char *src) {
+    StrBuf sb = {0};
+    bool line_start = true;
+    for (const char *p = src; *p;) {
+        if (line_start) {
+            const char *q = p;
+            while (*q == ' ' || *q == '\t') q++;
+            if (*q == '#') {
+                while (*q && *q != '\n') {
+                    if (*q == '\\' && q[1] == '\r' && q[2] == '\n') q += 3;
+                    else if (*q == '\\' && q[1] == '\n') q += 2;
+                    else q++;
+                }
+                if (*q == '\n') q++;
+                sb_putc(&sb, '\n');
+                p = q;
+                continue;
+            }
+            line_start = false;
+        }
+        if (p[0] == '/' && p[1] == '/') {
+            while (*p && *p != '\n') p++;
+            continue;
+        }
+        if (p[0] == '/' && p[1] == '*') {
+            p += 2;
+            while (*p && !(p[0] == '*' && p[1] == '/')) {
+                if (*p == '\n') sb_putc(&sb, '\n');
+                p++;
+            }
+            if (*p) p += 2;
+            sb_putc(&sb, ' ');
+            continue;
+        }
+        if (*p == '"' || *p == '\'') {
+            char q = *p++;
+            sb_putc(&sb, q);
+            while (*p && *p != q) {
+                if (*p == '\\' && p[1]) p += 2;
+                else p++;
+            }
+            if (*p) p++;
+            sb_putc(&sb, q);
+            continue;
+        }
+        if (*p == '\n') line_start = true;
+        sb_putc(&sb, *p++);
+    }
+    return sb_detach(&sb);
+}
+
+static void record_src_method_sig(Bank *b, const char *cls_name, const char *stmt) {
+    char *copy = xstrdup(stmt);
+    char *s = str_trim(copy);
+    if (!*s || str_prefix(s, "typedef ") || str_prefix(s, "friend ") || str_prefix(s, "using ") ||
+        str_prefix(s, "static ")) {
+        free(copy);
+        return;
+    }
+    /* Strip leading access labels (`public: ...`) if any stuck to the statement */
+    for (;;) {
+        if (str_prefix(s, "public:")) s = str_trim(s + 7);
+        else if (str_prefix(s, "protected:")) s = str_trim(s + 10);
+        else if (str_prefix(s, "private:")) s = str_trim(s + 8);
+        else break;
+    }
+    char *prefix = NULL, *suffix = NULL;
+    StrList params = {0};
+    bool is_const = false;
+    if (!split_method_decl(s, &prefix, &params, &suffix, &is_const)) {
+        free(copy);
+        return;
+    }
+    /* Extract method name at end of prefix */
+    char *pt = str_trim(prefix);
+    size_t plen = strlen(pt);
+    const char *mname = NULL;
+    if (plen) {
+        const char *op = strstr(pt, "operator");
+        if (op && (op == pt || !is_ident_char(op[-1])) && !is_ident_char(op[8])) {
+            mname = op;
+        } else {
+            size_t e = plen;
+            while (e > 0 && is_ident_char(pt[e - 1])) e--;
+            if (e > 0 && pt[e - 1] == '~') e--;
+            if (e < plen) mname = pt + e;
+        }
+    }
+    if (mname && *mname && mname[0] != '~') {
+        u64 mask = 0;
+        for (size_t i = 0; i < params.len && i < 63; i++) {
+            if (param_has_top_const(params.data[i])) mask |= (1ULL << i);
+        }
+        char *key = xprintf("%s\t%s\t%zu\t%d", cls_name, mname, params.len, is_const ? 1 : 0);
+        if (!smap_get(&b->src_virt_cache, key)) smap_set(&b->src_virt_cache, key, mask + 1);
+        free(key);
+    }
+    free(prefix), free(suffix), free(copy);
+    strlist_free(&params);
+}
+
+static void scan_src_virt_methods(Bank *b, const char *src_file) {
+    if (!src_file || !*src_file || smap_get(&b->src_virt_files, src_file)) return;
+    smap_set(&b->src_virt_files, src_file, 1);
+
+    char *full = b->root ? path_join(b->root, src_file) : xstrdup(src_file);
+    char *raw = NULL;
+    bool ok = fs_read_text(full, &raw, NULL, NULL);
+    free(full);
+    if (!ok || !raw) {
+        free(raw);
+        return;
+    }
+
+    char *clean = strip_cpp_for_scan(raw);
+    free(raw);
+
+    typedef struct {
+        char *name;
+        bool is_type;
+    } Scope;
+    VEC(Scope) scopes = {0};
+
+    StrBuf stmt = {0};
+    int paren = 0, angle = 0;
+    const char *p = clean;
+    while (*p) {
+        char c = *p;
+        if (c == '(') {
+            paren++;
+            sb_putc(&stmt, *p++);
+            continue;
+        }
+        if (c == ')') {
+            if (paren > 0) paren--;
+            sb_putc(&stmt, *p++);
+            continue;
+        }
+        if (c == '<' && paren == 0) {
+            angle++;
+            sb_putc(&stmt, *p++);
+            continue;
+        }
+        if (c == '>' && paren == 0 && angle > 0) {
+            angle--;
+            sb_putc(&stmt, *p++);
+            continue;
+        }
+        if (c == ';' && paren == 0) {
+            if (scopes.len && scopes.data[scopes.len - 1].is_type) {
+                /* Build qualified current class name */
+                StrBuf qn = {0};
+                for (size_t i = 0; i < scopes.len; i++) {
+                    if (scopes.data[i].name && *scopes.data[i].name)
+                        sb_printf(&qn, "%s%s", qn.len ? "::" : "", scopes.data[i].name);
+                }
+                if (qn.len) record_src_method_sig(b, sb_cstr(&qn), sb_cstr(&stmt));
+                sb_free(&qn);
+            }
+            sb_clear(&stmt);
+            angle = 0;
+            p++;
+            continue;
+        }
+        if (c == '{' && paren == 0) {
+            char *st = xstrdup(sb_cstr(&stmt));
+            char *tr = str_trim(st);
+            /* Strip leading access labels (`public: class Foo`) */
+            for (;;) {
+                if (str_prefix(tr, "public:")) tr = str_trim(tr + 7);
+                else if (str_prefix(tr, "protected:")) tr = str_trim(tr + 10);
+                else if (str_prefix(tr, "private:")) tr = str_trim(tr + 8);
+                else break;
+            }
+            /* Skip leading `template <...>` */
+            if (str_prefix(tr, "template") && !is_ident_char(tr[8])) {
+                const char *q = tr + 8;
+                while (*q && *q != '<') q++;
+                if (*q == '<') {
+                    int d = 0;
+                    while (*q) {
+                        if (*q == '<') d++;
+                        else if (*q == '>' && --d == 0) {
+                            q++;
+                            break;
+                        }
+                        q++;
+                    }
+                    tr = str_trim((char *)q);
+                }
+            }
+            bool is_ns = str_prefix(tr, "namespace") && !is_ident_char(tr[9]);
+            bool is_cls = (str_prefix(tr, "class") && !is_ident_char(tr[5])) ||
+                          (str_prefix(tr, "struct") && !is_ident_char(tr[6])) ||
+                          (str_prefix(tr, "union") && !is_ident_char(tr[5]));
+            bool is_en = str_prefix(tr, "enum") && !is_ident_char(tr[4]);
+            /* Only treat as class/struct/union definition if there is no '(' before ':' (excludes functions returning `struct Foo`) */
+            if (is_cls) {
+                const char *col = strchr(tr, ':');
+                const char *par = strchr(tr, '(');
+                if (par && (!col || par < col)) is_cls = false;
+            }
+            if (is_ns || is_cls) {
+                const char *q = tr;
+                while (is_ident_char(*q)) q++;
+                while (*q && isspace((unsigned char)*q)) q++;
+                /* Skip `__declspec(...)` or macro tokens before name if any? Usually just name. */
+                const char *ns = q;
+                while (is_ident_char(*q)) q++;
+                char *sname = q > ns ? xstrndup(ns, (size_t)(q - ns)) : xstrdup("");
+                Scope sc = {sname, is_cls};
+                vec_push(&scopes, sc);
+                sb_clear(&stmt);
+                angle = 0;
+                p++;
+                free(st);
+                continue;
+            }
+            if (!is_en && scopes.len && scopes.data[scopes.len - 1].is_type) {
+                /* Inline method body: record its signature, then skip `{ ... }` */
+                StrBuf qn = {0};
+                for (size_t i = 0; i < scopes.len; i++) {
+                    if (scopes.data[i].name && *scopes.data[i].name)
+                        sb_printf(&qn, "%s%s", qn.len ? "::" : "", scopes.data[i].name);
+                }
+                if (qn.len) record_src_method_sig(b, sb_cstr(&qn), tr);
+                sb_free(&qn);
+            }
+            free(st);
+            /* Skip balanced `{ ... }` (enum body, inline function body, initializer, etc.) */
+            int brace = 1;
+            p++;
+            while (*p && brace > 0) {
+                if (*p == '{') brace++;
+                else if (*p == '}') brace--;
+                p++;
+            }
+            sb_clear(&stmt);
+            angle = 0;
+            continue;
+        }
+        if (c == '}' && paren == 0) {
+            if (scopes.len) {
+                free(scopes.data[scopes.len - 1].name);
+                scopes.len--;
+            }
+            sb_clear(&stmt);
+            angle = 0;
+            p++;
+            continue;
+        }
+        if (isspace((unsigned char)c)) {
+            if (stmt.len && stmt.data[stmt.len - 1] != ' ') sb_putc(&stmt, ' ');
+            p++;
+        } else {
+            sb_putc(&stmt, *p++);
+        }
+    }
+    for (size_t i = 0; i < scopes.len; i++) free(scopes.data[i].name);
+    vec_free(&scopes);
+    sb_free(&stmt);
+    free(clean);
+}
+
+/* Check whether PDB class `cls_name` is already defined in `src\` and return its `src\` path if so. */
+static const char *src_file_of_class(const Bank *b, const char *cls_name) {
+    u64 *ti = smap_get(&b->type_by_name, cls_name);
+    if (ti) {
+        const BType *bt = &b->types.data[*ti - 1];
+        return bt->already_in_src ? bt->src_file : NULL;
+    }
+    if (strchr(cls_name, '<')) {
+        char *base = strip_tmpl_args(cls_name);
+        u64 *tmi = smap_get(&b->tmpl_by_base, base);
+        free(base);
+        if (tmi) {
+            const BTemplate *tm = &b->tmpls.data[*tmi - 1];
+            return tm->already_in_src ? tm->src_file : NULL;
+        }
+    }
+    u64 *sd = smap_get(&b->src_def_map, cls_name);
+    return sd ? (const char *)(uintptr_t)*sd : NULL;
+}
+
+/* BFS over ancestor classes of `cls_row` to find the overridden virtual method `(mname, nparams, is_const)`.
+ * - Sets `*out_mask` (if non-NULL) to the top-level parameter `const` bitmask of the governing base declaration
+ *   (from the existing `src\` header if defined in `src\`, else 0 for bank-generated introducing bases).
+ * - Sets `*out_base_ret` (if non-NULL) to the heap-allocated covariant return class name of the nearest overridden
+ *   base method (or NULL if not a pointer/ref class return).
+ * Returns true if an overridden virtual method was found in an ancestor. */
+static bool find_overridden_base_method(Bank *b, u32 cls_row, const char *mname, size_t nparams, bool is_const,
+                                        u64 *out_mask, char **out_base_ret) {
+    if (out_mask) *out_mask = 0;
+    if (out_base_ret) *out_base_ret = NULL;
+
+    U32Vec q = {0};
+    U32Map vis = {0};
+    umap_set(&vis, cls_row, 1);
+
+    /* Seed BFS with direct bases of `cls_row` */
+    U32Vec rows = {0};
+    udt_rows(b->ts, cls_row, true, &rows);
+    for (size_t i = 0; i < rows.len; i++) {
+        u32 r = rows.data[i];
+        const char *mk = tcell(b->mem, r, "kind");
+        if (strcmp(mk, "base") != 0 && strcmp(mk, "vbase") != 0) continue;
+        i64 btr = type_row(b->t, tcell(b->mem, r, "type_hex"));
+        if (btr >= 0 && strcmp(tcell(b->t, (size_t)btr, "fwdref"), "1") == 0)
+            btr = type_row(b->t, tcell(b->t, (size_t)btr, "complete_hex"));
+        if (btr >= 0 && !umap_get(&vis, (u32)btr)) {
+            umap_set(&vis, (u32)btr, 1);
+            vec_push(&q, (u32)btr);
+        }
+    }
+    vec_free(&rows);
+
+    bool found_any = false;
+    bool have_mask = false;
+    for (size_t qi = 0; qi < q.len; qi++) {
+        u32 atr = q.data[qi];
+        const char *aname = tcell(b->t, atr, "name");
+        const char *src_f = src_file_of_class(b, aname);
+
+        U32Vec arows = {0};
+        udt_rows(b->ts, atr, true, &arows);
+        bool matched_here = false;
+        bool introducing_here = false;
+        u64 pdb_mask = 0;
+        char *ret_here = NULL;
+        for (size_t i = 0; i < arows.len; i++) {
+            u32 r = arows.data[i];
+            const char *mk = tcell(b->mem, r, "kind");
+            if (strcmp(mk, "base") == 0 || strcmp(mk, "vbase") == 0) {
+                i64 btr = type_row(b->t, tcell(b->mem, r, "type_hex"));
+                if (btr >= 0 && strcmp(tcell(b->t, (size_t)btr, "fwdref"), "1") == 0)
+                    btr = type_row(b->t, tcell(b->t, (size_t)btr, "complete_hex"));
+                if (btr >= 0 && !umap_get(&vis, (u32)btr)) {
+                    umap_set(&vis, (u32)btr, 1);
+                    vec_push(&q, (u32)btr);
+                }
+                continue;
+            }
+            if ((strcmp(mk, "method") != 0 && strcmp(mk, "onemethod") != 0) ||
+                strcmp(tcell(b->mem, r, "name"), mname) != 0)
+                continue;
+            const char *attr = tcell(b->mem, r, "attr");
+            if (!strstr(attr, "virtual")) continue;
+            char *apfx = NULL;
+            StrList aparams = {0};
+            bool aconst = false;
+            if (!split_method_decl(tcell(b->mem, r, "decl"), &apfx, &aparams, NULL, &aconst)) continue;
+            if (aparams.len == nparams && aconst == is_const) {
+                matched_here = true;
+                if (*tcell(b->mem, r, "vtoff")) introducing_here = true;
+                pdb_mask = 0;
+                for (size_t pi = 0; pi < aparams.len && pi < 63; pi++) {
+                    if (param_has_top_const(aparams.data[pi])) pdb_mask |= (1ULL << pi);
+                }
+                if (!ret_here && out_base_ret) ret_here = extract_covariant_ret_type(apfx, mname);
+            }
+            free(apfx);
+            strlist_free(&aparams);
+        }
+        vec_free(&arows);
+
+        if (matched_here) {
+            if (!found_any) {
+                found_any = true;
+                if (out_base_ret && ret_here) {
+                    *out_base_ret = ret_here;
+                    ret_here = NULL;
+                }
+            }
+            if (!have_mask) {
+                if (src_f) {
+                    scan_src_virt_methods(b, src_f);
+                    char *key = xprintf("%s\t%s\t%zu\t%d", aname, mname, nparams, is_const ? 1 : 0);
+                    u64 *cv = smap_get(&b->src_virt_cache, key);
+                    free(key);
+                    if (!cv && strchr(aname, '<')) {
+                        char *base = strip_tmpl_args(aname);
+                        key = xprintf("%s\t%s\t%zu\t%d", base, mname, nparams, is_const ? 1 : 0);
+                        cv = smap_get(&b->src_virt_cache, key);
+                        free(key), free(base);
+                    }
+                    if (out_mask) *out_mask = cv ? (*cv - 1) : pdb_mask;
+                    have_mask = true;
+                } else if (introducing_here) {
+                    if (out_mask) *out_mask = 0;
+                    have_mask = true;
+                }
+            }
+        }
+        free(ret_here);
+        if (found_any && have_mask) break;
+    }
+
+    vec_free(&q);
+    umap_free(&vis);
+    return found_any;
+}
+
 static void generalize_template(Bank *b, BTemplate *tm) {
     /* Parse template args of every instance first so arity/param kinds are known for forward declarations even
      * when the template has only 1 instance or cannot be generalized completely. */
@@ -1842,24 +2588,31 @@ static void generalize_template(Bank *b, BTemplate *tm) {
         return;
     }
 
-    /* Determine parameter kind (type vs integer constant) and verify soundness per slot */
+    /* Determine parameter kind (type vs integer/bool constant) and verify soundness per slot */
     bool *is_nt = xcalloc(arity, sizeof *is_nt);
+    bool *is_bool_nt = xcalloc(arity, sizeof *is_bool_nt);
     char **pnames = xcalloc(arity, sizeof *pnames);
     u32 nt_idx = 0, ty_idx = 0;
     for (u32 s = 0; s < arity && ok; s++) {
-        bool any_int = false, any_nonint = false, any_bad = false;
+        bool any_int = false, any_nonint = false, any_bad = false, all_bool = true;
         for (size_t i = 0; i < K; i++) {
             const char *a = all_args[i].data[s];
             if (strchr(a, '&') && a[0] == '&') any_bad = true; /* address non-type arg */
-            if (is_unnamed_type(a)) any_bad = true;
-            if (is_int_literal(a)) any_int = true;
-            else any_nonint = true;
+            if (is_unnamed_type(a) || is_local_type(a)) any_bad = true;
+            if (is_int_literal(a)) {
+                any_int = true;
+                if (strcmp(a, "true") != 0 && strcmp(a, "false") != 0) all_bool = false;
+            } else {
+                any_nonint = true;
+                all_bool = false;
+            }
         }
         if (any_bad || (any_int && any_nonint)) {
             ok = false;
             tm->omit_reason = xstrdup("unsupported or mixed template parameter kinds");
         }
         is_nt[s] = any_int;
+        is_bool_nt[s] = any_int && all_bool;
         if (any_int) {
             nt_idx++;
             pnames[s] = arity == 1 ? xstrdup("N") : xprintf("N%u", nt_idx);
@@ -1870,7 +2623,7 @@ static void generalize_template(Bank *b, BTemplate *tm) {
     }
     if (!ok) {
         for (u32 s = 0; s < arity; s++) free(pnames[s]);
-        free(pnames), free(is_nt);
+        free(pnames), free(is_nt), free(is_bool_nt);
         for (size_t i = 0; i < K; i++) strlist_free(&all_args[i]);
         free(all_args);
         return;
@@ -1880,6 +2633,7 @@ static void generalize_template(Bank *b, BTemplate *tm) {
     tm->has_fwd_arity = true;
     tm->arity = arity;
     tm->is_nontype = is_nt;
+    tm->is_bool_nontype = is_bool_nt;
     tm->param_names = pnames;
 
     if (tm->already_in_src || tm->owner < 0) {
@@ -1888,7 +2642,9 @@ static void generalize_template(Bank *b, BTemplate *tm) {
         return;
     }
     if (K < 2) {
-        tm->omit_reason = xstrdup("only 1 complete instance (cannot distinguish template parameter from fixed types)");
+        /* 1 complete instance in PDB: emit primary forward declaration + exact explicit specialisation directly
+         * from the PDB (no guessed parameterisation). */
+        tm->has_explicit_specs = true;
         for (size_t i = 0; i < K; i++) strlist_free(&all_args[i]);
         free(all_args);
         return;
@@ -2134,7 +2890,7 @@ static void generalize_template(Bank *b, BTemplate *tm) {
                 udt_rows(b->ts, ntr, true, &erows);
                 for (size_t ei = 0; ei < erows.len; ei++)
                     if (strcmp(tcell(b->mem, erows.data[ei], "kind"), "enumerate") == 0)
-                        sb_printf(&eb, "        %s,\n", tcell(b->mem, erows.data[ei], "decl"));
+                        sb_append_enumerate_decl(&eb, 8, tcell(b->mem, erows.data[ei], "decl"));
                 vec_free(&erows);
                 sb_puts(&eb, "    }");
                 GenEntry ge = {0};
@@ -2143,22 +2899,209 @@ static void generalize_template(Bank *b, BTemplate *tm) {
                 ge.kind_id = 2;
                 vec_push(&entries, ge);
             }
-            /* Emit forward declarations for nested classes/structs inside the template (e.g. NotFoundFunctor_Base,
-             * Ordering, MetaTagQueryData) so method signatures and typedefs referencing them compile cleanly. */
+            /* Collect nested classes/structs/unions across ALL instances (preferring ref) and emit complete
+             * generalized definitions (e.g. NotFoundFunctor_Base, Ordering, MetaTagQueryData), falling back to a
+             * forward declaration only when unnamed or overlapping members prevent safe generalisation. */
+            typedef struct {
+                u32 trow;
+                size_t inst_i;
+                char *cname;
+            } TmplNestedCls;
+            VEC(TmplNestedCls) ncls_list = {0};
             StrMap seen_ncls = {0};
-            for (size_t k = 0; k < nested_rows.len; k++) {
-                u32 ntr = nested_rows.data[k];
+            for (size_t pass = 0; pass < K; pass++) {
+                size_t ii = pass == 0 ? ref : (pass <= ref ? pass - 1 : pass);
+                char *ipfx = xprintf("%s::", tm->inst_names.data[ii]);
+                U32Vec cands = {0};
+                for (size_t r = 0; r < inst_mem[ii].len; r++) {
+                    u32 row = inst_mem[ii].data[r];
+                    if (strcmp(tcell(b->mem, row, "kind"), "nested") != 0) continue;
+                    if (str_prefix(tcell(b->mem, row, "decl"), "typedef ")) continue;
+                    i64 ntr = type_row(b->t, tcell(b->mem, row, "type_hex"));
+                    if (ntr >= 0 && strcmp(tcell(b->t, (size_t)ntr, "fwdref"), "1") == 0)
+                        ntr = type_row(b->t, tcell(b->t, (size_t)ntr, "complete_hex"));
+                    if (ntr >= 0) vec_push(&cands, (u32)ntr);
+                }
+                u64 *inmi = smap_get(&b->nested_map, tm->inst_names.data[ii]);
+                if (inmi) {
+                    const U32Vec *nl = &b->nested_lists.data[*inmi - 1];
+                    for (size_t k = 0; k < nl->len; k++) vec_push(&cands, nl->data[k]);
+                }
+                for (size_t k = 0; k < cands.len; k++) {
+                    u32 ntr = cands.data[k];
+                    const char *nk = tcell(b->t, ntr, "kind");
+                    if (!is_udt_kind(nk) || strcmp(nk, "enum") == 0) continue;
+                    const char *nfull = tcell(b->t, ntr, "name");
+                    if (!str_prefix(nfull, ipfx)) continue;
+                    const char *cname = nfull + strlen(ipfx);
+                    if (strstr(cname, "::") || is_unnamed_type(cname) || strchr(cname, '<') ||
+                        smap_get(&seen_ncls, cname))
+                        continue;
+                    smap_set(&seen_ncls, cname, 1);
+                    TmplNestedCls nc = {ntr, ii, xstrdup(cname)};
+                    vec_push(&ncls_list, nc);
+                }
+                vec_free(&cands);
+                free(ipfx);
+            }
+            if (ncls_list.len > 1) {
+                for (size_t k = 0; k < ncls_list.len; k++) {
+                    GenEntry ge = {0};
+                    ge.decl = xprintf("%s %s", udt_kw(tcell(b->t, ncls_list.data[k].trow, "kind")),
+                                      ncls_list.data[k].cname);
+                    ge.access = xstrdup("public");
+                    ge.kind_id = 2;
+                    vec_push(&entries, ge);
+                }
+            }
+            for (size_t k = 0; k < ncls_list.len; k++) {
+                u32 ntr = ncls_list.data[k].trow;
+                size_t ii = ncls_list.data[k].inst_i;
+                const char *cname = ncls_list.data[k].cname;
                 const char *nk = tcell(b->t, ntr, "kind");
-                if (!is_udt_kind(nk) || strcmp(nk, "enum") == 0) continue;
-                const char *cname = last_comp(tcell(b->t, ntr, "name"));
-                if (is_unnamed_type(cname) || strchr(cname, '<') || smap_get(&seen_ncls, cname)) continue;
-                smap_set(&seen_ncls, cname, 1);
+                const char *nkw = udt_kw(nk);
+                U32Vec nrows = {0};
+                udt_rows(b->ts, ntr, true, &nrows);
+                bool can_emit_full = strcmp(tcell(b->t, ntr, "fwdref"), "1") != 0;
+                u64 prev_off = 0;
+                bool has_prev = false, prev_bf = false;
+                u32 prev_bp = 0;
+                for (size_t r = 0; can_emit_full && r < nrows.len; r++) {
+                    u32 row = nrows.data[r];
+                    if (strcmp(tcell(b->mem, row, "kind"), "member") != 0) continue;
+                    if (is_unnamed_type(tcell(b->mem, row, "type_name"))) {
+                        can_emit_full = false;
+                        break;
+                    }
+                    u64 off = num(tcell(b->mem, row, "offset"));
+                    bool is_bf = *tcell(b->mem, row, "bitpos") != 0;
+                    u32 bp = is_bf ? (u32)num(tcell(b->mem, row, "bitpos")) : 0;
+                    if (has_prev && off == prev_off && !(is_bf && prev_bf && bp > prev_bp) &&
+                        strcmp(nkw, "union") != 0) {
+                        can_emit_full = false;
+                        break;
+                    }
+                    prev_off = off, has_prev = true, prev_bf = is_bf, prev_bp = bp;
+                }
+                if (!can_emit_full) {
+                    if (ncls_list.len == 1) {
+                        GenEntry ge = {0};
+                        ge.decl = xprintf("%s %s", nkw, cname);
+                        ge.access = xstrdup("public");
+                        ge.kind_id = 2;
+                        vec_push(&entries, ge);
+                    }
+                    vec_free(&nrows);
+                    continue;
+                }
+                StrBuf cb = {0};
+                sb_printf(&cb, "%s %s", nkw, cname);
+                int nb = 0;
+                for (size_t r = 0; r < nrows.len; r++) {
+                    u32 row = nrows.data[r];
+                    const char *mk = tcell(b->mem, row, "kind");
+                    if (strcmp(mk, "base") != 0 && strcmp(mk, "vbase") != 0) continue;
+                    char *gb = generalize_expr(tcell(b->mem, row, "decl"), &all_args[ii], pnames, is_nt,
+                                               tm->inst_names.data[ii], self_gen);
+                    char *gbt = generalize_expr(tcell(b->mem, row, "type_name"), &all_args[ii], pnames, is_nt,
+                                                tm->inst_names.data[ii], self_gen);
+                    vec_push(&tm->complete_deps, gbt);
+                    sb_printf(&cb, "%s%s", nb++ ? ", " : " : ", gb);
+                    free(gb);
+                }
+                sb_puts(&cb, " {\n");
+                const char *cur_acc = strcmp(nk, "class") == 0 ? "private" : "public";
+                for (size_t r = 0; r < nrows.len; r++) {
+                    u32 row = nrows.data[r];
+                    const char *mk = tcell(b->mem, row, "kind"), *attr = tcell(b->mem, row, "attr");
+                    if (strcmp(mk, "base") == 0 || strcmp(mk, "vbase") == 0 || strcmp(mk, "ivbase") == 0 ||
+                        strcmp(mk, "vfptr") == 0)
+                        continue;
+                    if ((strcmp(mk, "method") == 0 || strcmp(mk, "onemethod") == 0) && strstr(attr, "compgen"))
+                        continue;
+                    const char *acc = access_from_attr(attr);
+                    if (strcmp(mk, "nested") == 0 && !acc) acc = "public";
+                    if (acc && strcmp(acc, cur_acc) != 0) {
+                        sb_printf(&cb, "    %s:\n", acc);
+                        cur_acc = acc;
+                    }
+                    if (strcmp(mk, "nested") == 0) {
+                        const char *ndecl = tcell(b->mem, row, "decl");
+                        const char *nn = tcell(b->mem, row, "name");
+                        if (str_prefix(nn, "?$")) continue;
+                        if (str_prefix(ndecl, "typedef ") && !is_unnamed_type(ndecl)) {
+                            char *gd = generalize_expr(ndecl, &all_args[ii], pnames, is_nt,
+                                                       tm->inst_names.data[ii], self_gen);
+                            char *gt = generalize_expr(tcell(b->mem, row, "type_name"), &all_args[ii], pnames, is_nt,
+                                                       tm->inst_names.data[ii], self_gen);
+                            vec_push(&tm->fwd_deps, gt);
+                            sb_printf(&cb, "        %s;\n", gd);
+                            free(gd);
+                        } else {
+                            i64 sub_tr = type_row(b->t, tcell(b->mem, row, "type_hex"));
+                            if (sub_tr >= 0 && strcmp(tcell(b->t, (size_t)sub_tr, "fwdref"), "1") == 0)
+                                sub_tr = type_row(b->t, tcell(b->t, (size_t)sub_tr, "complete_hex"));
+                            if (sub_tr >= 0 && strcmp(tcell(b->t, (size_t)sub_tr, "kind"), "enum") == 0) {
+                                const char *en = last_comp(tcell(b->t, (size_t)sub_tr, "name"));
+                                if (is_unnamed_type(en)) sb_puts(&cb, "        enum {\n");
+                                else sb_printf(&cb, "        enum %s {\n", en);
+                                U32Vec er = {0};
+                                udt_rows(b->ts, (u32)sub_tr, true, &er);
+                                for (size_t ei = 0; ei < er.len; ei++)
+                                    if (strcmp(tcell(b->mem, er.data[ei], "kind"), "enumerate") == 0)
+                                        sb_append_enumerate_decl(&cb, 12, tcell(b->mem, er.data[ei], "decl"));
+                                vec_free(&er);
+                                sb_puts(&cb, "        };\n");
+                            }
+                        }
+                    } else if (strcmp(mk, "member") == 0) {
+                        char *gd = generalize_expr(tcell(b->mem, row, "decl"), &all_args[ii], pnames, is_nt,
+                                                   tm->inst_names.data[ii], self_gen);
+                        char *gt = generalize_expr(tcell(b->mem, row, "type_name"), &all_args[ii], pnames, is_nt,
+                                                   tm->inst_names.data[ii], self_gen);
+                        vec_push(&tm->complete_deps, gt);
+                        u64 off = num(tcell(b->mem, row, "offset"));
+                        if (*tcell(b->mem, row, "bitpos"))
+                            sb_printf(&cb, "        /* 0x%04llX:%s */ %s;\n", (unsigned long long)off,
+                                      tcell(b->mem, row, "bitpos"), gd);
+                        else sb_printf(&cb, "        /* 0x%04llX */ %s;\n", (unsigned long long)off, gd);
+                        free(gd);
+                    } else if (strcmp(mk, "static") == 0) {
+                        char *gd = generalize_expr(tcell(b->mem, row, "decl"), &all_args[ii], pnames, is_nt,
+                                                   tm->inst_names.data[ii], self_gen);
+                        char *gt = generalize_expr(tcell(b->mem, row, "type_name"), &all_args[ii], pnames, is_nt,
+                                                   tm->inst_names.data[ii], self_gen);
+                        vec_push(&tm->fwd_deps, gt);
+                        sb_printf(&cb, "        %s;\n", gd);
+                        free(gd);
+                    } else if (strcmp(mk, "method") == 0 || strcmp(mk, "onemethod") == 0) {
+                        char *d1 = fix_conversion_op_decl(tcell(b->mem, row, "name"), tcell(b->mem, row, "decl"));
+                        char *d2 = fix_tmpl_structor_decl(cname, d1);
+                        char *gd = generalize_expr(d2, &all_args[ii], pnames, is_nt, tm->inst_names.data[ii],
+                                                   self_gen);
+                        char *gs = strip_decl_top_cv(gd);
+                        free(d1), free(d2), free(gd);
+                        if (!is_unnamed_type(gs)) {
+                            vec_push(&tm->fwd_deps, xstrdup(gs));
+                            const char *vtoff = tcell(b->mem, row, "vtoff");
+                            if (*vtoff)
+                                sb_printf(&cb, "        %s; // vtable +0x%02llX\n", gs,
+                                          (unsigned long long)num(vtoff));
+                            else sb_printf(&cb, "        %s;\n", gs);
+                        }
+                        free(gs);
+                    }
+                }
+                sb_puts(&cb, "    }");
                 GenEntry ge = {0};
-                ge.decl = xprintf("%s %s", udt_kw(nk), cname);
+                ge.decl = sb_detach(&cb);
                 ge.access = xstrdup("public");
                 ge.kind_id = 2;
                 vec_push(&entries, ge);
+                vec_free(&nrows);
             }
+            for (size_t k = 0; k < ncls_list.len; k++) free(ncls_list.data[k].cname);
+            vec_free(&ncls_list);
             smap_free(&seen_ncls);
             vec_free(&nested_rows);
             free(ref_prefix);
@@ -2174,6 +3117,7 @@ static void generalize_template(Bank *b, BTemplate *tm) {
                 } else if (strcmp(mk, "static") == 0 && si < statics.len) {
                     vec_push(&entries, statics.data[si++]);
                 } else if (strcmp(mk, "nested") == 0 && str_prefix(tcell(b->mem, row, "decl"), "typedef ")) {
+                    if (str_prefix(tcell(b->mem, row, "name"), "?$")) continue;
                     char *gd = generalize_expr(tcell(b->mem, row, "decl"), &all_args[ref], pnames, is_nt,
                                                tm->inst_names.data[ref], self_gen);
                     bool all_have = !is_unnamed_type(gd);
@@ -2204,7 +3148,8 @@ static void generalize_template(Bank *b, BTemplate *tm) {
                     }
                     if (all_have) {
                         GenEntry ge = {0};
-                        ge.decl = gd;
+                        ge.decl = strip_decl_top_cv(gd);
+                        free(gd);
                         const char *acc = access_from_attr(attr);
                         ge.access = acc ? xstrdup(acc) : NULL;
                         const char *vtoff = tcell(b->mem, row, "vtoff");
@@ -2439,7 +3384,7 @@ static void dep_add_type_expr(const Bank *b, DepSet *ds, const char *expr, bool 
 }
 
 /* Collect all dependencies of a complete UDT (recursing into nested classes and unnamed member structs/unions). */
-static void collect_udt_deps(const Bank *b, u32 trow, const char *self_name, DepSet *ds, U32Map *visited) {
+static void collect_udt_deps(Bank *b, u32 trow, const char *self_name, DepSet *ds, U32Map *visited) {
     if (umap_get(visited, trow)) return;
     umap_set(visited, trow, 1);
 
@@ -2459,11 +3404,8 @@ static void collect_udt_deps(const Bank *b, u32 trow, const char *self_name, Dep
                 /* Follow into unnamed struct/union/array element type */
                 i64 mtr = type_row(b->t, tcell(b->mem, r, "type_hex"));
                 /* Unwrap arrays */
-                while (mtr >= 0 && strcmp(tcell(b->t, (size_t)mtr, "kind"), "array") == 0) {
-                    const char *det = tcell(b->t, (size_t)mtr, "detail");
-                    const char *el = strstr(det, "elem=0x");
-                    mtr = el ? type_row(b->t, el + 5) : -1;
-                }
+                while (mtr >= 0 && strcmp(tcell(b->t, (size_t)mtr, "kind"), "array") == 0)
+                    mtr = array_elem_type_row(b->t, (size_t)mtr);
                 if (mtr >= 0 && strcmp(tcell(b->t, (size_t)mtr, "fwdref"), "1") == 0)
                     mtr = type_row(b->t, tcell(b->t, (size_t)mtr, "complete_hex"));
                 if (mtr >= 0 && is_udt_kind(tcell(b->t, (size_t)mtr, "kind")))
@@ -2475,6 +3417,8 @@ static void collect_udt_deps(const Bank *b, u32 trow, const char *self_name, Dep
             dep_add_type_expr(b, ds, tcell(b->mem, r, "type_name"), false);
         } else if (strcmp(mk, "nested") == 0) {
             const char *decl = tcell(b->mem, r, "decl");
+            const char *nn = tcell(b->mem, r, "name");
+            if (str_prefix(nn, "?$")) continue;
             i64 ntr = type_row(b->t, tcell(b->mem, r, "type_hex"));
             if (ntr >= 0 && strcmp(tcell(b->t, (size_t)ntr, "fwdref"), "1") == 0)
                 ntr = type_row(b->t, tcell(b->t, (size_t)ntr, "complete_hex"));
@@ -2487,8 +3431,31 @@ static void collect_udt_deps(const Bank *b, u32 trow, const char *self_name, Dep
                     collect_udt_deps(b, (u32)ntr, self_name, ds, visited);
             }
         } else if ((strcmp(mk, "method") == 0 || strcmp(mk, "onemethod") == 0) && !strstr(attr, "compgen")) {
-            /* Method signature: parameter & return types (non-complete unless enum or nested) */
-            dep_add_type_expr(b, ds, tcell(b->mem, r, "decl"), false);
+            /* Method signature: parameter & return types (non-complete unless enum, nested, or covariant return) */
+            const char *mdecl = tcell(b->mem, r, "decl");
+            dep_add_type_expr(b, ds, mdecl, false);
+            /* Covariant virtual return type (`DerivedRet *` overriding `BaseRet *`) requires complete types (C2555). */
+            const char *mname = tcell(b->mem, r, "name");
+            if (strstr(attr, "virtual") && !*tcell(b->mem, r, "vtoff") && mname[0] != '~') {
+                char *pfx = NULL;
+                StrList params = {0};
+                bool is_c = false;
+                if (split_method_decl(mdecl, &pfx, &params, NULL, &is_c)) {
+                    char *ret_cls = extract_covariant_ret_type(pfx, mname);
+                    if (ret_cls) {
+                        char *base_ret = NULL;
+                        if (find_overridden_base_method(b, trow, mname, params.len, is_c, NULL, &base_ret) &&
+                            base_ret && strcmp(ret_cls, base_ret) != 0) {
+                            dep_add_type(b, ds, ret_cls, true);
+                            dep_add_type(b, ds, base_ret, true);
+                        }
+                        free(base_ret);
+                        free(ret_cls);
+                    }
+                    free(pfx);
+                    strlist_free(&params);
+                }
+            }
         }
     }
     /* Also recurse into nested types discovered via nested_map (when VC9 omitted LF_NESTTYPE). */
@@ -2500,7 +3467,13 @@ static void collect_udt_deps(const Bank *b, u32 trow, const char *self_name, Dep
     vec_free(&rows);
 }
 
-static void collect_tmpl_deps(const Bank *b, const BTemplate *tm, DepSet *ds) {
+static void collect_tmpl_deps(Bank *b, const BTemplate *tm, DepSet *ds) {
+    if (tm->has_explicit_specs && tm->inst_rows.len) {
+        U32Map vis = {0};
+        collect_udt_deps(b, tm->inst_rows.data[0], tm->inst_names.data[0], ds, &vis);
+        umap_free(&vis);
+        return;
+    }
     if (!tm->generalized) return;
     for (size_t i = 0; i < tm->bases.len; i++) {
         /* Skip "public "/"protected "/"private "/"virtual " prefix */
@@ -2515,6 +3488,8 @@ static void collect_tmpl_deps(const Bank *b, const BTemplate *tm, DepSet *ds) {
         if (ge->kind_id == 3 && ge->type_only) dep_add_type_expr(b, ds, ge->type_only, true);
         else dep_add_type_expr(b, ds, ge->decl, false);
     }
+    for (size_t i = 0; i < tm->complete_deps.len; i++) dep_add_type_expr(b, ds, tm->complete_deps.data[i], true);
+    for (size_t i = 0; i < tm->fwd_deps.len; i++) dep_add_type_expr(b, ds, tm->fwd_deps.data[i], false);
 }
 
 /* Resolve the owning header index of a type/template name, or -1 if none / SDK. */
@@ -2528,18 +3503,24 @@ static i32 owner_of_name(const Bank *b, const char *name) {
 
 /* ---- Stage 7: Exact C++03 declaration emission ----------------------------------------------------------------- */
 
-static void emit_udt(const Bank *b, u32 type_row, Writer *w, int depth, bool short_name, bool emit_header_comment,
+static void emit_udt(Bank *b, u32 type_row, Writer *w, int depth, bool short_name, bool emit_header_comment,
                      U32Map *emitted_nested);
 
-/* Build a method declaration with parameter names from locals.tsv when functions.tsv has a matching procedure. */
-static char *format_method_decl(const Bank *b, const char *owner_cls, u32 mem_row) {
+/* Build a method declaration with parameter names from locals.tsv when functions.tsv has a matching procedure.
+ * Strips top-level parameter const/volatile by default and matches the overridden base declaration's top-level
+ * parameter const mask on virtual overrides (prevents VC9 C4373 under -W4 -WX). */
+static char *format_method_decl(Bank *b, u32 cls_row, const char *owner_cls, u32 mem_row) {
     const char *mname = tcell(b->mem, mem_row, "name");
     const char *mtype = tcell(b->mem, mem_row, "type_hex");
     const char *attr = tcell(b->mem, mem_row, "attr");
     const char *raw_decl = tcell(b->mem, mem_row, "decl");
+    const char *vtoff = tcell(b->mem, mem_row, "vtoff");
     bool is_virt = strstr(attr, "virtual") != NULL;
     bool is_pure = strstr(attr, "pure") != NULL;
     bool is_stat = strstr(attr, "static") != NULL;
+
+    char *short_base = strip_tmpl_args(last_comp(owner_cls));
+    char *base_decl = NULL;
 
     char *key = xprintf("%s\t%s\t%s", owner_cls, mname, mtype);
     u64 *fv = smap_get(&b->func_lookup, key);
@@ -2573,32 +3554,58 @@ static char *format_method_decl(const Bank *b, const char *owner_cls, u32 mem_ro
         smap_free(&seen_pnames);
         if (clean_params && got == want && !is_conversion_op(mname) && !strchr(tcell(b->f, fr, "ret_type"), '(')) {
             char *dsig = draft_signature(b->ts, fr, false, true);
-            char *clean = fix_tmpl_structor_decl(last_comp(owner_cls), dsig);
+            char *clean = fix_tmpl_structor_decl(short_base, dsig);
             free(dsig);
             StrBuf sb = {0};
             if (is_virt) sb_puts(&sb, "virtual ");
             if (is_stat) sb_puts(&sb, "static ");
             sb_puts(&sb, clean);
             free(clean);
-            return sb_detach(&sb);
+            base_decl = sb_detach(&sb);
         }
     }
-    char *fixed = fix_conversion_op_decl(mname, raw_decl);
-    char *clean = fix_tmpl_structor_decl(last_comp(owner_cls), fixed);
-    free(fixed);
-    return clean;
+    if (!base_decl) {
+        char *fixed = fix_conversion_op_decl(mname, raw_decl);
+        base_decl = fix_tmpl_structor_decl(short_base, fixed);
+        free(fixed);
+    }
+    free(short_base);
+
+    char *prefix = NULL, *suffix = NULL;
+    StrList params = {0};
+    bool is_const = false;
+    if (!split_method_decl(base_decl, &prefix, &params, &suffix, &is_const)) return base_decl;
+    free(base_decl);
+
+    u64 want_const_mask = 0;
+    if (is_virt && !*vtoff && mname[0] != '~' && params.len)
+        find_overridden_base_method(b, cls_row, mname, params.len, is_const, &want_const_mask, NULL);
+
+    StrBuf out = {0};
+    sb_puts(&out, prefix);
+    sb_putc(&out, '(');
+    for (size_t i = 0; i < params.len; i++) {
+        char *p1 = strip_param_top_cv(params.data[i]);
+        char *p2 = (i < 63 && ((want_const_mask >> i) & 1ULL)) ? add_param_top_const(p1) : xstrdup(p1);
+        sb_printf(&out, "%s%s", i ? ", " : "", p2);
+        free(p1), free(p2);
+    }
+    sb_putc(&out, ')');
+    sb_puts(&out, suffix);
+    free(prefix), free(suffix);
+    strlist_free(&params);
+    return sb_detach(&out);
 }
 
 typedef struct {
-    const Bank *b;
+    Bank *b;
     U32Map *emitted_nested;
 } BankMemberCtx;
 
-static void emit_member_run(const Bank *b, const U32Vec *mrows, bool in_union, Writer *w, int depth,
-                            U32Map *emitted_nested);
+static void emit_member_run(Bank *b, const U32Vec *mrows, bool in_union, Writer *w, int depth, U32Map *emitted_nested);
 
 /* Emit a single member row, inlining unnamed struct/union/enum types when needed. */
-static void emit_member_row(const Bank *b, u32 mem_row, Writer *w, int depth, U32Map *emitted_nested) {
+static void emit_member_row(Bank *b, u32 mem_row, Writer *w, int depth, U32Map *emitted_nested) {
     int in = 4 * depth;
     const char *tn = tcell(b->mem, mem_row, "type_name");
     const char *decl = tcell(b->mem, mem_row, "decl");
@@ -2609,11 +3616,8 @@ static void emit_member_row(const Bank *b, u32 mem_row, Writer *w, int depth, U3
         /* Unwrap array bounds if any (e.g. "Foo::<unnamed-type-x> [4]") */
         const char *dims = strchr(tn, '[');
         i64 tr = type_row(b->t, tcell(b->mem, mem_row, "type_hex"));
-        while (tr >= 0 && strcmp(tcell(b->t, (size_t)tr, "kind"), "array") == 0) {
-            const char *det = tcell(b->t, (size_t)tr, "detail");
-            const char *el = strstr(det, "elem=0x");
-            tr = el ? type_row(b->t, el + 5) : -1;
-        }
+        while (tr >= 0 && strcmp(tcell(b->t, (size_t)tr, "kind"), "array") == 0)
+            tr = array_elem_type_row(b->t, (size_t)tr);
         if (tr >= 0 && strcmp(tcell(b->t, (size_t)tr, "fwdref"), "1") == 0)
             tr = type_row(b->t, tcell(b->t, (size_t)tr, "complete_hex"));
         if (tr >= 0 && is_udt_kind(tcell(b->t, (size_t)tr, "kind"))) {
@@ -2623,7 +3627,7 @@ static void emit_member_row(const Bank *b, u32 mem_row, Writer *w, int depth, U3
             udt_rows(b->ts, (u32)tr, true, &sub);
             bool is_en = strcmp(kw, "enum") == 0;
             if (is_en) {
-                for (size_t i = 0; i < sub.len; i++) put_line(w, "%*s    %s,", in, "", tcell(b->mem, sub.data[i], "decl"));
+                for (size_t i = 0; i < sub.len; i++) emit_enumerate_decl(w, in + 4, tcell(b->mem, sub.data[i], "decl"));
             } else {
                 U32Vec subm = {0};
                 for (size_t i = 0; i < sub.len; i++) {
@@ -2651,13 +3655,12 @@ static void bank_emit_one_member(void *ctx, u32 mem_row, Writer *w, int depth) {
 
 /* Emit a contiguous slice of `member` rows in a class/struct/union, wrapping overlapping offset ranges in anonymous
  * `union { ... };` and multi-field or shared-storage-unit bitfield arms in anonymous `struct { ... };`. */
-static void emit_member_run(const Bank *b, const U32Vec *mrows, bool in_union, Writer *w, int depth,
-                            U32Map *emitted_nested) {
+static void emit_member_run(Bank *b, const U32Vec *mrows, bool in_union, Writer *w, int depth, U32Map *emitted_nested) {
     BankMemberCtx mc = {b, emitted_nested};
     udt_emit_member_run(b->t, b->mem, mrows, in_union, w, depth, bank_emit_one_member, &mc);
 }
 
-static void emit_udt(const Bank *b, u32 trow, Writer *w, int depth, bool short_name, bool emit_header_comment,
+static void emit_udt(Bank *b, u32 trow, Writer *w, int depth, bool short_name, bool emit_header_comment,
                      U32Map *emitted_nested) {
     const char *ti = tcell(b->t, trow, "ti_hex");
     const char *kind = tcell(b->t, trow, "kind");
@@ -2684,10 +3687,17 @@ static void emit_udt(const Bank *b, u32 trow, Writer *w, int depth, bool short_n
     else sb_printf(&head, "%*s%s %s", in, "", kw, shown);
 
     int nbases = 0;
+    bool has_virt_base = false;
     for (size_t i = 0; i < rows.len; i++) {
         const char *mk = tcell(b->mem, rows.data[i], "kind");
+        if (strcmp(mk, "vbase") == 0 || strcmp(mk, "ivbase") == 0) has_virt_base = true;
         if (strcmp(mk, "base") != 0 && strcmp(mk, "vbase") != 0) continue;
         sb_printf(&head, "%s%s", nbases++ ? ", " : " : ", tcell(b->mem, rows.data[i], "decl"));
+    }
+    bool wrap_c4250 = !is_enum && nbases >= 2 && has_virt_base;
+    if (wrap_c4250) {
+        put_line(w, "%*s#pragma warning(push)", in, "");
+        put_line(w, "%*s#pragma warning(disable : 4250)", in, "");
     }
     put_line(w, "%s {", sb_cstr(&head));
     sb_free(&head);
@@ -2695,7 +3705,7 @@ static void emit_udt(const Bank *b, u32 trow, Writer *w, int depth, bool short_n
     if (is_enum) {
         for (size_t i = 0; i < rows.len; i++) {
             if (strcmp(tcell(b->mem, rows.data[i], "kind"), "enumerate") == 0)
-                put_line(w, "%*s    %s,", in, "", tcell(b->mem, rows.data[i], "decl"));
+                emit_enumerate_decl(w, in + 4, tcell(b->mem, rows.data[i], "decl"));
         }
         put_line(w, "%*s};", in, "");
         vec_free(&rows);
@@ -2735,10 +3745,10 @@ static void emit_udt(const Bank *b, u32 trow, Writer *w, int depth, bool short_n
         }
     }
 
-    /* Pass 2: emit nested classes/structs/unions owned by this class in topological order (so base nested classes
-     * like Asura_CommandConsole_VarRepository::VarBase precede derived sibling nested classes like Var). */
-    U32Vec ncls = {0};
-    StrMap ncls_idx = {0};
+    /* Pass 2: emit nested classes/structs/unions (and nested class template explicit specialisations, e.g.
+     * Asura_FunctionSequencerT<void>::FunctionNode<void>) owned by this class in topological order. */
+    U32Vec ncls = {0}, ntmpls = {0};
+    StrMap ncls_idx = {0}, ntmpl_seen = {0};
     char *own_prefix = xprintf("%s::", name);
     for (size_t i = 0; i < all_nested_cands.len; i++) {
         u32 ntr = all_nested_cands.data[i];
@@ -2747,7 +3757,19 @@ static void emit_udt(const Bank *b, u32 trow, Writer *w, int depth, bool short_n
         const char *full_nested = tcell(b->t, ntr, "name");
         if (!str_prefix(full_nested, own_prefix)) continue;
         const char *sn = full_nested + strlen(own_prefix);
-        if (strstr(sn, "::") || is_unnamed_type(sn) || strchr(sn, '<')) continue;
+        if (is_unnamed_type(sn)) continue;
+        const char *lt = strchr(sn, '<');
+        if (lt) {
+            /* Direct nested template instantiation (no "::" before '<') */
+            const char *col = strstr(sn, "::");
+            if (col && col < lt) continue;
+            if (!smap_get(&ntmpl_seen, full_nested)) {
+                smap_set(&ntmpl_seen, full_nested, 1);
+                vec_push(&ntmpls, ntr);
+            }
+            continue;
+        }
+        if (strstr(sn, "::")) continue;
         if (!smap_get(&ncls_idx, full_nested)) {
             smap_set(&ncls_idx, full_nested, (u64)ncls.len + 1);
             vec_push(&ncls, ntr);
@@ -2755,6 +3777,46 @@ static void emit_udt(const Bank *b, u32 trow, Writer *w, int depth, bool short_n
     }
     free(own_prefix);
     vec_free(&all_nested_cands);
+    if (ntmpls.len) {
+        if (strcmp(access, "public") != 0) {
+            put_line(w, "%*spublic:", in, "");
+            access = "public";
+        }
+        StrMap emitted_prim = {0};
+        for (size_t k = 0; k < ntmpls.len; k++) {
+            u32 ntr = ntmpls.data[k];
+            const char *nk = udt_kw(tcell(b->t, ntr, "kind"));
+            const char *sn = last_comp(tcell(b->t, ntr, "name"));
+            char *base_sn = strip_tmpl_args(sn);
+            StrList targs = {0};
+            if (split_template_args(sn, &targs) && targs.len) {
+                if (!smap_get(&emitted_prim, base_sn)) {
+                    smap_set(&emitted_prim, base_sn, 1);
+                    StrBuf pl = {0};
+                    sb_printf(&pl, "%*s    template <", in, "");
+                    for (size_t a = 0; a < targs.len; a++) {
+                        const char *arg = targs.data[a];
+                        bool is_b = strcmp(arg, "true") == 0 || strcmp(arg, "false") == 0;
+                        bool is_i = is_int_literal(arg);
+                        const char *pk = is_b ? "bool" : is_i ? "int" : "typename";
+                        if (targs.len == 1) sb_printf(&pl, "%s %s", pk, is_i ? "N" : "T");
+                        else sb_printf(&pl, "%s%s %s%zu", a ? ", " : "", pk, is_i ? "N" : "T", a + 1);
+                    }
+                    sb_printf(&pl, "> %s %s;", nk, base_sn);
+                    put_line(w, "%s", sb_cstr(&pl));
+                    sb_free(&pl);
+                }
+                put_line(w, "%*s    template <>", in, "");
+                umap_set(emitted_nested, ntr, 1);
+                emit_udt(b, ntr, w, depth + 1, true, false, emitted_nested);
+            }
+            strlist_free(&targs);
+            free(base_sn);
+        }
+        smap_free(&emitted_prim);
+    }
+    vec_free(&ntmpls);
+    smap_free(&ntmpl_seen);
     if (ncls.len) {
         if (strcmp(access, "public") != 0) {
             put_line(w, "%*spublic:", in, "");
@@ -2857,11 +3919,12 @@ static void emit_udt(const Bank *b, u32 trow, Writer *w, int depth, bool short_n
         if (strcmp(mk, "nested") == 0) {
             const char *ndecl = tcell(b->mem, r, "decl");
             const char *nname = tcell(b->mem, r, "name");
+            if (str_prefix(nname, "?$")) continue;
             i64 ntr = type_row(b->t, tcell(b->mem, r, "type_hex"));
             if (ntr >= 0 && strcmp(tcell(b->t, (size_t)ntr, "fwdref"), "1") == 0)
                 ntr = type_row(b->t, tcell(b->t, (size_t)ntr, "complete_hex"));
             if (str_prefix(ndecl, "typedef ")) {
-                /* Skip typedefs of unnamed types or omitted templates? Emit real typedefs directly! */
+                /* Skip typedefs of unnamed types; emit real typedefs directly! */
                 if (!is_unnamed_type(ndecl)) put_line(w, "%*s    %s;", in, "", ndecl);
             } else if (ntr >= 0 && strcmp(tcell(b->t, (size_t)ntr, "kind"), "enum") == 0) {
                 if (!umap_get(emitted_nested, (u32)ntr)) {
@@ -2885,7 +3948,7 @@ static void emit_udt(const Bank *b, u32 trow, Writer *w, int depth, bool short_n
                 put_line(w, "%*s    %s;", in, "", ndecl);
             }
         } else if (strcmp(mk, "method") == 0 || strcmp(mk, "onemethod") == 0) {
-            char *mdecl = format_method_decl(b, name, r);
+            char *mdecl = format_method_decl(b, trow, name, r);
             const char *vtoff = tcell(b->mem, r, "vtoff");
             if (*vtoff)
                 put_line(w, "%*s    %s; // vtable +0x%02llX", in, "", mdecl, (unsigned long long)num(vtoff));
@@ -2898,6 +3961,7 @@ static void emit_udt(const Bank *b, u32 trow, Writer *w, int depth, bool short_n
     if (pending_members.len) emit_member_run(b, &pending_members, is_union, w, depth + 1, emitted_nested);
     vec_free(&pending_members);
     put_line(w, "%*s};", in, "");
+    if (wrap_c4250) put_line(w, "%*s#pragma warning(pop)", in, "");
     vec_free(&rows);
 }
 
@@ -3049,7 +4113,32 @@ static char *add_dependent_typename(const char *decl, const BTemplate *tm) {
     return sb_detach(&sb);
 }
 
-static void emit_template(const Bank *b, const BTemplate *tm, Writer *w) {
+static void emit_template(Bank *b, const BTemplate *tm, Writer *w) {
+    if (tm->has_explicit_specs && tm->inst_rows.len) {
+        if (tm->guess_reason) put_line(w, "// guess: %s: %s", tm->base_name, tm->guess_reason);
+        put_line(w, "// pdbx: class template explicit specialisation (%zu instance in PDB)", tm->inst_rows.len);
+        emit_ns_open(w, tm->ns);
+
+        StrBuf tline = {0};
+        sb_puts(&tline, "template <");
+        for (u32 s = 0; s < tm->arity; s++) {
+            const char *pk = (tm->is_bool_nontype && tm->is_bool_nontype[s]) ? "bool"
+                             : tm->is_nontype[s]                             ? "int"
+                                                                             : "typename";
+            sb_printf(&tline, "%s%s %s", s ? ", " : "", pk, tm->param_names[s]);
+        }
+        sb_printf(&tline, "> %s %s;", tm->kw, tm->short_name);
+        put_line(w, "%s", sb_cstr(&tline));
+        sb_free(&tline);
+
+        put_line(w, "template <>");
+        U32Map emitted_nested = {0};
+        emit_udt(b, tm->inst_rows.data[0], w, 0, *tm->ns != 0, true, &emitted_nested);
+        umap_free(&emitted_nested);
+        emit_ns_close(w, tm->ns);
+        return;
+    }
+
     if (tm->guess_reason) put_line(w, "// guess: %s: %s", tm->base_name, tm->guess_reason);
     put_line(w, "// pdbx: class template (%zu instances in PDB)%s", tm->inst_rows.len,
              tm->omitted_methods ? "; trait-varying methods omitted" : "");
@@ -3063,8 +4152,12 @@ static void emit_template(const Bank *b, const BTemplate *tm, Writer *w) {
 
     StrBuf tline = {0};
     sb_puts(&tline, "template <");
-    for (u32 s = 0; s < tm->arity; s++)
-        sb_printf(&tline, "%s%s %s", s ? ", " : "", tm->is_nontype[s] ? "int" : "typename", tm->param_names[s]);
+    for (u32 s = 0; s < tm->arity; s++) {
+        const char *pk = (tm->is_bool_nontype && tm->is_bool_nontype[s]) ? "bool"
+                         : tm->is_nontype[s]                             ? "int"
+                                                                         : "typename";
+        sb_printf(&tline, "%s%s %s", s ? ", " : "", pk, tm->param_names[s]);
+    }
     sb_putc(&tline, '>');
     put_line(w, "%s", sb_cstr(&tline));
     sb_free(&tline);
@@ -3077,42 +4170,6 @@ static void emit_template(const Bank *b, const BTemplate *tm, Writer *w) {
     sb_free(&head);
 
     const char *access = strcmp(tm->kw, "class") == 0 ? "private" : "public";
-    /* Emit forward declarations for nested classes found in nested_map across any instance that VC9 omitted from
-     * LF_NESTTYPE (e.g. Asura_MetaTaggedResource_Library<T>::NotFoundFunctor_Base). */
-    StrMap emitted_extra_nest = {0};
-    for (size_t ii = 0; ii < tm->inst_names.len; ii++) {
-        u64 *nmi = smap_get(&b->nested_map, tm->inst_names.data[ii]);
-        if (!nmi) continue;
-        const U32Vec *nl = &b->nested_lists.data[*nmi - 1];
-        for (size_t k = 0; k < nl->len; k++) {
-            u32 ntr = nl->data[k];
-            const char *nk = tcell(b->t, ntr, "kind");
-            if (!is_udt_kind(nk) || strcmp(nk, "enum") == 0) continue;
-            const char *sn = last_comp(tcell(b->t, ntr, "name"));
-            if (is_unnamed_type(sn) || strchr(sn, '<')) continue;
-            char *cand = xprintf("%s %s", udt_kw(nk), sn);
-            if (!smap_get(&emitted_extra_nest, cand)) {
-                bool have = false;
-                for (size_t e = 0; e < tm->entries.len; e++) {
-                    if (tm->entries.data[e].kind_id == 2 && strcmp(tm->entries.data[e].decl, cand) == 0) {
-                        have = true;
-                        break;
-                    }
-                }
-                if (!have) {
-                    if (strcmp(access, "public") != 0) {
-                        put_line(w, "public:");
-                        access = "public";
-                    }
-                    put_line(w, "    %s;", cand);
-                    smap_set(&emitted_extra_nest, cand, 1);
-                }
-            }
-            free(cand);
-        }
-    }
-    smap_free(&emitted_extra_nest);
-
     for (size_t i = 0; i < tm->entries.len; i++) {
         const GenEntry *ge = &tm->entries.data[i];
         if (ge->access && strcmp(ge->access, access) != 0) {
@@ -3141,9 +4198,20 @@ static void emit_template(const Bank *b, const BTemplate *tm, Writer *w) {
 
 static int cmp_strp(const void *a, const void *b) { return strcmp(*(const char *const *)a, *(const char *const *)b); }
 
+/* True when including header `hi` will actually provide a definition of `dn` (existing src\ headers may be
+ * partial stubs that omit some types the PDB assigns to them). */
+static bool hdr_defines_name(const Bank *b, u32 hi, const char *dn) {
+    if (!b->hdrs.data[hi].exists_src) return true;
+    u64 *ti = smap_get(&b->type_by_name, dn);
+    if (ti) return b->types.data[*ti - 1].already_in_src;
+    u64 *tmi = smap_get(&b->tmpl_by_base, dn);
+    if (tmi) return b->tmpls.data[*tmi - 1].already_in_src;
+    return smap_get(&b->src_def_map, dn) != NULL;
+}
+
 /* Generate the complete C++ source of header `hi`. Also appends its project #include dependencies (header indices)
  * to `out_inc_hdrs` when non-NULL. */
-static char *generate_header(const Bank *b, u32 hi, U32Vec *out_inc_hdrs) {
+static char *generate_header(Bank *b, u32 hi, U32Vec *out_inc_hdrs) {
     const BHdr *h = &b->hdrs.data[hi];
     Writer w = {{0}, 1};
     put_line(&w, "#pragma once");
@@ -3169,7 +4237,7 @@ static char *generate_header(const Bank *b, u32 hi, U32Vec *out_inc_hdrs) {
     for (size_t i = 0; i < h->tmpls.len; i++) {
         u32 tmid = h->tmpls.data[i];
         if (b->tmpls.data[tmid].already_in_src) continue;
-        if (b->tmpls.data[tmid].generalized) vec_push(&active_tmpls, tmid);
+        if (b->tmpls.data[tmid].generalized || b->tmpls.data[tmid].has_explicit_specs) vec_push(&active_tmpls, tmid);
         else vec_push(&omitted_tmpls, tmid);
     }
 
@@ -3275,7 +4343,8 @@ static char *generate_header(const Bank *b, u32 hi, U32Vec *out_inc_hdrs) {
                 continue;
             }
             i32 oh = owner_of_name(b, dn);
-            if (oh >= 0 && (u32)oh != hi && umap_get(&inc_hdr_set, (u32)oh)) continue; /* already #included */
+            if (oh >= 0 && (u32)oh != hi && umap_get(&inc_hdr_set, (u32)oh) && hdr_defines_name(b, (u32)oh, dn))
+                continue; /* already #included */
             smap_set(&fwd_set, dn, 1);
         }
     }
@@ -3312,9 +4381,9 @@ static char *generate_header(const Bank *b, u32 hi, U32Vec *out_inc_hdrs) {
     for (size_t s = 0; s < fwd_set.cap; s++) {
         const char *dn = fwd_set.slots[s].key;
         if (!dn) continue;
-        /* Skip if its owner header was already #included */
+        /* Skip if its owner header was already #included and defines it */
         i32 oh = owner_of_name(b, dn);
-        if (oh >= 0 && (u32)oh != hi && umap_get(&inc_hdr_set, (u32)oh)) continue;
+        if (oh >= 0 && (u32)oh != hi && umap_get(&inc_hdr_set, (u32)oh) && hdr_defines_name(b, (u32)oh, dn)) continue;
         vec_push(&fwd_list, xstrdup(dn));
     }
     if (fwd_list.len) {
@@ -3329,9 +4398,12 @@ static char *generate_header(const Bank *b, u32 hi, U32Vec *out_inc_hdrs) {
                 StrBuf tb = {0};
                 sb_ns_wrap_open(&tb, tm->ns);
                 sb_puts(&tb, "template <");
-                for (u32 s = 0; s < tm->arity; s++)
-                    sb_printf(&tb, "%s%s %s", s ? ", " : "", tm->is_nontype[s] ? "int" : "typename",
-                              tm->param_names[s]);
+                for (u32 s = 0; s < tm->arity; s++) {
+                    const char *pk = (tm->is_bool_nontype && tm->is_bool_nontype[s]) ? "bool"
+                                     : tm->is_nontype[s]                             ? "int"
+                                                                                     : "typename";
+                    sb_printf(&tb, "%s%s %s", s ? ", " : "", pk, tm->param_names[s]);
+                }
                 sb_printf(&tb, "> %s %s;", tm->kw, tm->short_name);
                 sb_ns_wrap_close(&tb, tm->ns);
                 put_line(&w, "%s", sb_cstr(&tb));
@@ -3446,7 +4518,7 @@ static void bank_free(Bank *b) {
             free(tm->guess_reason), free(tm->omit_reason);
         vec_free(&tm->inst_rows), strlist_free(&tm->inst_names), vec_free(&tm->readers);
         for (u32 s = 0; s < tm->arity; s++) free(tm->param_names[s]);
-        free(tm->param_names), free(tm->is_nontype), free(tm->slot_by_value);
+        free(tm->param_names), free(tm->is_nontype), free(tm->is_bool_nontype), free(tm->slot_by_value);
         for (size_t k = 0; k < tm->bases.len; k++)
             free(tm->bases.data[k].decl), free(tm->bases.data[k].type_only), free(tm->bases.data[k].access);
         for (size_t k = 0; k < tm->entries.len; k++)
@@ -3461,6 +4533,8 @@ static void bank_free(Bank *b) {
         if (b->word_case.slots[i].key) free((void *)(uintptr_t)b->word_case.slots[i].value);
     smap_free(&b->word_case);
     strlist_free(&b->cased_names);
+    smap_free(&b->src_virt_cache);
+    smap_free(&b->src_virt_files);
     free(b->src_dir), free(b->proj_root);
 }
 
@@ -3526,7 +4600,7 @@ static void bank_break_cycles(Bank *b) {
             }
             for (size_t k = 0; k < h->tmpls.len; k++) {
                 const BTemplate *tm = &b->tmpls.data[h->tmpls.data[k]];
-                if (!tm->already_in_src && tm->generalized) collect_tmpl_deps(b, tm, &ds);
+                if (!tm->already_in_src && (tm->generalized || tm->has_explicit_specs)) collect_tmpl_deps(b, tm, &ds);
             }
             U32Map seen_to = {0};
             for (size_t s = 0; s < ds.complete.cap; s++) {
@@ -3730,7 +4804,7 @@ int cmd_header_bank(Tables *ts, int argc, char **argv) {
         }
         for (size_t k = 0; k < h->tmpls.len; k++) {
             const BTemplate *tm = &b.tmpls.data[h->tmpls.data[k]];
-            if (tm->already_in_src || !tm->generalized) continue;
+            if (tm->already_in_src || (!tm->generalized && !tm->has_explicit_specs)) continue;
             n_tmpls_written++;
             if (tm->guess_reason) n_guessed_types++;
             else n_exact_types++;
@@ -3744,7 +4818,7 @@ int cmd_header_bank(Tables *ts, int argc, char **argv) {
         }
         /* Only verify non-PC-CLI forwarding headers? Verify ALL written headers (forwarding stubs verify too!). */
         if (verify && !dry_run) {
-            VerifyItem vi = {xstrdup(h->inc_path), xstrdup(h->rel_cased), false, NULL};
+            VerifyItem vi = {xstrdup(h->inc_path), xstrdup(h->rel_cased), xstrdup(dest), false, NULL};
             vec_push(&vitems, vi);
         }
         free(dest);
@@ -3771,7 +4845,7 @@ int cmd_header_bank(Tables *ts, int argc, char **argv) {
     u32 tm_gen = 0, tm_omit = 0, tm_src = 0;
     for (size_t i = 0; i < b.tmpls.len; i++) {
         if (b.tmpls.data[i].already_in_src) tm_src++;
-        else if (b.tmpls.data[i].generalized) tm_gen++;
+        else if (b.tmpls.data[i].generalized || b.tmpls.data[i].has_explicit_specs) tm_gen++;
         else tm_omit++;
     }
     printf("  project types (%zu): %u already in src\\, %u exact (inline), %u guessed (.cpp), %u guessed (narrowest), "
@@ -3789,7 +4863,8 @@ int cmd_header_bank(Tables *ts, int argc, char **argv) {
         for (size_t k = 0; k < h->types.len; k++)
             if (!b.types.data[h->types.data[k]].already_in_src) missing_t++;
         for (size_t k = 0; k < h->tmpls.len; k++)
-            if (!b.tmpls.data[h->tmpls.data[k]].already_in_src && b.tmpls.data[h->tmpls.data[k]].generalized)
+            if (!b.tmpls.data[h->tmpls.data[k]].already_in_src &&
+                (b.tmpls.data[h->tmpls.data[k]].generalized || b.tmpls.data[h->tmpls.data[k]].has_explicit_specs))
                 missing_t++;
         if (!missing_t) continue;
         if (!existing_with_pending++)
@@ -3803,7 +4878,7 @@ int cmd_header_bank(Tables *ts, int argc, char **argv) {
         }
         for (size_t k = 0; k < h->tmpls.len; k++) {
             const BTemplate *tm = &b.tmpls.data[h->tmpls.data[k]];
-            if (tm->already_in_src || !tm->generalized) continue;
+            if (tm->already_in_src || (!tm->generalized && !tm->has_explicit_specs)) continue;
             if (shown++ < 12) printf("%s %s<>", shown > 1 ? "," : "", tm->base_name);
         }
         if (shown > 12) printf(", ... +%u more", shown - 12);
@@ -3817,7 +4892,7 @@ int cmd_header_bank(Tables *ts, int argc, char **argv) {
         if (!in_set[i] || h->exists_src) continue;
         for (size_t k = 0; k < h->tmpls.len; k++) {
             const BTemplate *tm = &b.tmpls.data[h->tmpls.data[k]];
-            if (tm->already_in_src || tm->generalized) continue;
+            if (tm->already_in_src || tm->generalized || tm->has_explicit_specs) continue;
             if (!n_omitted_listed++) printf("\nomitted class templates in written headers:\n");
             printf("  %s  (%s, %zu inst: %s)\n", tm->base_name, h->rel_cased, tm->inst_rows.len,
                    tm->omit_reason ? tm->omit_reason : "unsupported");
@@ -3855,6 +4930,7 @@ int cmd_header_bank(Tables *ts, int argc, char **argv) {
     for (size_t i = 0; i < vitems.len; i++) {
         free(vitems.data[i].include_path);
         free(vitems.data[i].shown_path);
+        free(vitems.data[i].abs_path);
         free(vitems.data[i].first_error);
     }
     vec_free(&vitems);
@@ -3866,4 +4942,21 @@ int cmd_header_bank(Tables *ts, int argc, char **argv) {
     strlist_free(&pats);
     bank_free(&b);
     return rc;
+}
+
+char *bank_strip_decl_top_cv(const char *decl) { return strip_decl_top_cv(decl); }
+
+bool bank_scan_header_const_mask(const char *path, const char *cls, const char *method, size_t nparams, bool is_const,
+                                 u64 *out_mask) {
+    Bank b;
+    memset(&b, 0, sizeof b);
+    scan_src_virt_methods(&b, path);
+    char *key = xprintf("%s\t%s\t%zu\t%d", cls, method, nparams, is_const ? 1 : 0);
+    u64 *v = smap_get(&b.src_virt_cache, key);
+    free(key);
+    bool found = v != NULL;
+    if (out_mask) *out_mask = v ? (*v - 1) : 0;
+    smap_free(&b.src_virt_cache);
+    smap_free(&b.src_virt_files);
+    return found;
 }

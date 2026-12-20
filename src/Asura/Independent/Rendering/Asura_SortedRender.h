@@ -1,5 +1,8 @@
 #pragma once
 
+#define ASURA_SORTEDRENDER_QUEUESIZE 512
+#define ASURA_SORTEDRENDER_STORAGESIZE 65536
+
 class Asura_Animation;
 class Asura_Vector_3;
 
@@ -32,12 +35,17 @@ struct Asura_SortedRenderItem_Animation : public Asura_SortedRenderItem {
 
 // vtable: 0x01999F10
 class Asura_SortedRender_CustomRenderer {
+    friend class Asura_SortedRender;
 public:
     Asura_SortedRender_CustomRenderer();
-    virtual ~Asura_SortedRender_CustomRenderer();
-    virtual bool ShouldReplaceAsuraRender(Asura_Animation *);
-    virtual void RenderOpaque();
-    virtual void RenderTransparent();
+    // match: 0x0116F4D0
+    virtual ~Asura_SortedRender_CustomRenderer() {}
+    // match: 0x0116F3A0
+    virtual bool ShouldReplaceAsuraRender(Asura_Animation *pxAnimation) { return false; }
+    // match: 0x0116F3E0
+    virtual void RenderOpaque() {}
+    // match: 0x0116F420
+    virtual void RenderTransparent() {}
 
 private:
     Asura_SortedRender_CustomRenderer *m_pxStackPrevious;

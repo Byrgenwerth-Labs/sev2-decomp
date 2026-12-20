@@ -336,3 +336,10 @@ private:
     /* 0x0000 */ Asura_Network_MessageBuffer **m_paxBufferArray[2];
     /* 0x0008 */ int m_iNumMachines;
 };
+
+// match: 0x0103AB00
+inline unsigned int Asura_Network::GetNumberOfMachines() { return s_uNumberOfMachines; }
+// match: 0x0103AB40
+inline unsigned int Asura_Network::GetMaxNumberOfMachines() { return s_uMaxNumberOfMachines; }
+// match: 0x0103B640
+inline bool Asura_Network::IsReadyForMessages() { return s_bReadyForMessages; }

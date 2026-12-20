@@ -26,10 +26,11 @@ public:
     virtual Axon_Behaviour::CanRunResult CanRun();
     virtual bool IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const;
 protected:
-    int GetExecutionPolicy() const;
+    // match: 0x0184CD10
+    int GetExecutionPolicy() const { return m_iExecutionPolicy; }
     static const char *s_aszExecutionStrings[5];
 private:
     bool ShouldStopCanRunEvaluation(Axon_Behaviour::CanRunResult eChildResult, const bool bMoreChildrenToEvaluate) const;
     /* 0x003C */ int m_iExecutionPolicy;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

@@ -98,7 +98,8 @@ public:
     const char *GetFaceTypeName() const;
     bool HasBaseFacePose() const;
     const char *GetBaseFacePoseName() const;
-    unsigned int GetFaceAnimationHash() const;
+    // match: 0x013D6590
+    unsigned int GetFaceAnimationHash() const { return m_uFaceAnimationHash; }
 private:
     /* 0x0000 */ unsigned int m_xCharacterID;
     /* 0x0004 */ const wchar_t *m_wszText;

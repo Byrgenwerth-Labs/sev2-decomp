@@ -13,10 +13,12 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+    // match: 0x0185F5B0
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x0185F600
+    static const char *GetTypeNameStatic() { return "Play Sound Event"; }
     /* 0x0020 */ Axon_MetaValue m_xSoundEventHashID;
     /* 0x0040 */ bool m_bWaitForCompletion;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };
