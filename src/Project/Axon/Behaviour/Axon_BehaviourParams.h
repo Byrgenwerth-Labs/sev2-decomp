@@ -147,3 +147,28 @@ private:
     static const unsigned int uCURRENT_TREE_CHUNK_VERSION;
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x018049E0
+inline bool Axon_BehaviourParams::ShouldRequestUpdateOnFinish() const { return m_bRequestUpdateOnFinish; }
