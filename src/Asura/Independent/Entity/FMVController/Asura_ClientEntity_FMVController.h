@@ -12,6 +12,7 @@ class Asura_VideoToTexture;
 
 // pdbx: 0x1E42B, 88 bytes
 class Asura_ClientEntity_FMVController : public Asura_ClientEntity_Activatable {
+    friend class Asura_ServerEntity_FMVController;
 public:
     typedef Asura_ClientEntity_Activatable PARENT;
     Asura_ClientEntity_FMVController(unsigned short usClassification, unsigned int uGuid);
@@ -20,7 +21,8 @@ private:
 public:
     virtual ~Asura_ClientEntity_FMVController();
     static Asura_Entity *CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
-    static Asura_ClientEntity_FMVController *FindEntity(const unsigned int uGuid);
+    // match: 0x00F387E0
+    static Asura_ClientEntity_FMVController *FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid); }
     static Asura_Hashed_List<Asura_ClientEntity_FMVController> *GetList();
 protected:
     virtual bool HandleMessage(const Asura_Message *pxMessage);
