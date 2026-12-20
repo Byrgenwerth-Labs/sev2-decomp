@@ -27,15 +27,12 @@ bool Asura_Text_Output::s_bDisableText = false;
 
 
 
-
-
 // match: 0x01170C10
 // Asura_Text_Output::Initialise
 void Asura_Text_Output::Initialise()
 {
     FontTextureIndex = Asura_Texture_Management::AddTextureWithResetGroup(FontFilename, 1, NULL);
 }
-
 // match: 0x01170C70
 // Asura_Text_Output::Shutdown
 void Asura_Text_Output::Shutdown()
@@ -43,14 +40,12 @@ void Asura_Text_Output::Shutdown()
     Asura_Texture_Management::DestroyTexture(FontTextureIndex);
     FontTextureIndex = -1;
 }
-
 // match: 0x01170CD0
 // Asura_Text_Output::IsInitialised
 bool Asura_Text_Output::IsInitialised()
 {
     return FontTextureIndex != -1;
 }
-
 // match: 0x01170D10
 // Asura_Text_Output::LoadFonts
 void Asura_Text_Output::LoadFonts()
@@ -144,6 +139,28 @@ void Asura_Text_Output::Print(float x, float y, unsigned int colour, int formatf
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01171380
 // Asura_Text_Output::LengthOfString
 int Asura_Text_Output::LengthOfString(const char *string, ...)
@@ -172,8 +189,6 @@ void Asura_Text_Output::ConvertPixelsToPrintCoords(float &x, float &y)
     x /= 10.0f;
     y /= 14.0f;
 }
-
-
 // match: 0x01171550
 // Asura_Text_Output::WidthOfString
 float Asura_Text_Output::WidthOfString(const char *pszString, int iFormat)
@@ -189,6 +204,12 @@ float Asura_Text_Output::WidthOfString(const char *pszString, int iFormat)
         return static_cast<float>(strlen(pszString));
     }
 }
+
+
+
+
+
+
 
 // match: 0x01171620
 // Asura_Text_Output::HeightOfString
@@ -208,6 +229,14 @@ float Asura_Text_Output::HeightOfString(const char *pszString, int iFormat)
         return fHeight;
     }
 }
+
+
+
+
+
+
+
+
 
 // match: 0x011716C0
 // Asura_Text_Output::TrimStringToWidth
