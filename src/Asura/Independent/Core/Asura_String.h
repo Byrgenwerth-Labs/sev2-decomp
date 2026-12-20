@@ -214,6 +214,7 @@ public:
     static unsigned int UTF8ToUTF16(const char *szSource, wchar_t *wszDestination, unsigned int uDestLen);
     static unsigned int GetBytesForUTF8(const wchar_t *wszSource);
     static unsigned int GetLengthFromUTF8(const char *szSource);
+    template <typename T> static bool GetIntegralValue(const char *szString, T *ptValue, const bool bForceHex = false);
 };
 
 unsigned int Asura_PrintfToBfr(char *szBfr, const char *szFormat, va_list xArgs, unsigned int uMaxChars, bool bForceNul);

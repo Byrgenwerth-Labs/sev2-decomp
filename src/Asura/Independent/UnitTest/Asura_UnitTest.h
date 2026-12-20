@@ -65,6 +65,8 @@ Asura_String StringFrom(const char *);
 Asura_String StringFrom(int);
 // addr: 0x01234B10
 Asura_String StringFrom(unsigned int);
+// addr: 0x01234BE0
+Asura_String HexStringFrom(unsigned int);
 // addr: 0x01234CB0
 Asura_String StringFrom(float);
 // addr: 0x01234DB0
@@ -82,6 +84,12 @@ Asura_String StringFrom(const Asura_Vector_3 &);
 #define ASURA_UNITTEST_CHECK_EQUAL(expected, actual) \
     if ((expected) != (actual)) { \
         m_pxResult->AddFailure(Asura_UnitTest_Failure(m_xName, __FILE__, __LINE__, StringFrom(expected), StringFrom(actual))); \
+        __debugbreak(); \
+    }
+
+#define ASURA_UNITTEST_CHECK_HEX_EQUAL(expected, actual) \
+    if ((expected) != (actual)) { \
+        m_pxResult->AddFailure(Asura_UnitTest_Failure(m_xName, __FILE__, __LINE__, HexStringFrom(expected), HexStringFrom(actual))); \
         __debugbreak(); \
     }
 
