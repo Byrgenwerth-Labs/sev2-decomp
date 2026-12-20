@@ -4,7 +4,7 @@
 
 class Asura_Vector_3;
 class Asura_String;
-
+unsigned int Asura_GetHashID_IgnoreExtension(const char *szString);
 class Asura_StringUtil {
 public:
     enum {
@@ -323,7 +323,8 @@ public:
     int GetSizeInBytes() const;
     int GetSizeInInts() const;
     unsigned int GetHash() const;
-    unsigned int GetHash_IgnoreExtension() const;
+    // match: 0x00F89FC0
+    unsigned int GetHash_IgnoreExtension() const { return Asura_GetHashID_IgnoreExtension(Buffer); }
     bool IsNull() const;
     void MakeNull();
     bool IsBlank() const;

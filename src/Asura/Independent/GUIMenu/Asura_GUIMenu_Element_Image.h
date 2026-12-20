@@ -12,6 +12,8 @@ class Asura_String;
 class Asura_TiledTextureInfo;
 class Asura_Vector_2;
 
+#define ASURA_GUIMENU_MAX_UVLIST_SIZE 2
+
 // pdbx: 0xF2FC, 56 bytes
 class Asura_GUIMenu_ImageDesc {
 public:
@@ -20,16 +22,26 @@ public:
     Asura_GUIMenu_ImageDesc(int iTextureID);
     Asura_GUIMenu_ImageDesc(const Asura_RGBA &);
     Asura_GUIMenu_ImageDesc(const Asura_TiledTextureInfo &xTiledTexture);
-    bool HasRenderCoords() const;
-    bool HasTextureCoords() const;
-    bool HasColour() const;
-    int GetTextureID() const;
-    const Asura_GUIMenu_UV &GetTopLeftUV() const;
-    const Asura_GUIMenu_UV &GetBottomRightUV() const;
-    float GetPosX() const;
-    float GetPosY() const;
-    const Asura_Vector_2 &GetDims() const;
-    const Asura_RGBA &GetColour() const;
+    // match: 0x00F89B80
+    bool HasRenderCoords() const { return m_bHasRenderCoords; }
+    // match: 0x00F89BC0
+    bool HasTextureCoords() const { return m_bHasTextureCoords; }
+    // match: 0x00F89C00
+    bool HasColour() const { return m_bHasColour; }
+    // match: 0x00F89C40
+    int GetTextureID() const { return m_iTextureID; }
+    // match: 0x00F89C80
+    const Asura_GUIMenu_UV &GetTopLeftUV() const { return m_xTopLeftUV; }
+    // match: 0x00F89CC0
+    const Asura_GUIMenu_UV &GetBottomRightUV() const { return m_xBottomRightUV; }
+    // match: 0x00F89D00
+    float GetPosX() const { return m_fPosX; }
+    // match: 0x00F89D40
+    float GetPosY() const { return m_fPosY; }
+    // match: 0x00F89D80
+    const Asura_Vector_2 &GetDims() const { return m_xDims; }
+    // match: 0x00F89DC0
+    const Asura_RGBA &GetColour() const { return m_xColour; }
 private:
     /* 0x0000 */ bool m_bHasRenderCoords;
     /* 0x0001 */ bool m_bHasTextureCoords;
@@ -64,20 +76,32 @@ public:
     void SetUV(unsigned int uIndex, float fU, float fV);
     void SetUV(unsigned int uIndex, const Asura_GUIMenu_UV &xUV);
     void SetUV(unsigned int uIndex, const Asura_GUIMenu_UV *pxUV);
-    const Asura_String &GetTextureName() const;
+    // match: 0x00F84DD0
+    const Asura_String &GetTextureName() const { return m_xTextureName; }
     unsigned int GetTextureNameHash() const;
-    float GetRotation() const;
-    void SetRotation(const float fRotation);
-    unsigned int GetGouraudColorTL() const;
-    unsigned int GetGouraudColorTR() const;
-    unsigned int GetGouraudColorBL() const;
-    unsigned int GetGouraudColorBR() const;
-    void SetGouraudColorTL(const unsigned int uColor);
-    void SetGouraudColorTR(const unsigned int uColor);
-    void SetGouraudColorBL(const unsigned int uColor);
-    void SetGouraudColorBR(const unsigned int uColor);
+    // match: 0x00F84E10
+    float GetRotation() const { return m_fRotation; }
+    // match: 0x00F84E50
+    void SetRotation(const float fRotation) { m_fRotation = fRotation; }
+    // match: 0x00F84EA0
+    unsigned int GetGouraudColorTL() const { return m_uGouraudColourTL; }
+    // match: 0x00F84EE0
+    unsigned int GetGouraudColorTR() const { return m_uGouraudColourTR; }
+    // match: 0x00F84F20
+    unsigned int GetGouraudColorBL() const { return m_uGouraudColourBL; }
+    // match: 0x00F84F60
+    unsigned int GetGouraudColorBR() const { return m_uGouraudColourBR; }
+    // match: 0x00F84FA0
+    void SetGouraudColorTL(const unsigned int uColor) { m_uGouraudColourTL = uColor; }
+    // match: 0x00F84FF0
+    void SetGouraudColorTR(const unsigned int uColor) { m_uGouraudColourTR = uColor; }
+    // match: 0x00F85040
+    void SetGouraudColorBL(const unsigned int uColor) { m_uGouraudColourBL = uColor; }
+    // match: 0x00F85090
+    void SetGouraudColorBR(const unsigned int uColor) { m_uGouraudColourBR = uColor; }
     void SetTileHash(const unsigned int);
-    unsigned int GetTileHash() const;
+    // match: 0x00F850E0
+    unsigned int GetTileHash() const { return m_uTileHash; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion);
     void SetTexture(const Asura_String &xTextureName, bool bFromASR);
     void SetTexture(int iTextureID);

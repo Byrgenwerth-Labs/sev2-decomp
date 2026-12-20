@@ -20,7 +20,8 @@ public:
     Asura_RGBA operator*=(float fScale);
     bool operator==(const Asura_RGBA &c) const;
     bool operator!=(const Asura_RGBA &c) const;
-    void Zero();
+    // match: 0x00F89F30
+    void Zero() { m_fR = m_fG = m_fB = m_fA = 0.0f; }
     // match: 0x00D66600
     // Asura_RGBA::Set
     void Set(float fR, float fG, float fB, float fA)
