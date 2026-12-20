@@ -1401,17 +1401,17 @@ inline void Asura_Quat::Normalise()
 
 
 
+// match: 0x00FCE420
+// stop: SHARED REFERENT module-local helper copy (tool gap)
+inline void Asura_Bounding_Rectangle::Reset()
+{
 
+    MinX = LargeFloat;
+    MinY = LargeFloat;
 
-
-
-
-
-
-
-
-
-
+    MaxX = -LargeFloat;
+    MaxY = -LargeFloat;
+}
 
 
 
