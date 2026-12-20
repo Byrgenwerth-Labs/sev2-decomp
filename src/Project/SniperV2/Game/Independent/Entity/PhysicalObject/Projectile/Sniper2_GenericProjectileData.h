@@ -54,7 +54,8 @@ public:
     float GetCoverLeftThrowAngleLimitRight() const;
     float GetCoverLeftThrowAngleLimitLeft() const;
     Asura_Physics_Object::COLLISION_PROXY GetCollisionProxy() const;
-    const Asura_Collision_Box *GetCollisionBox() const;
+    // match: 0x0153B3A0
+    const Asura_Collision_Box *GetCollisionBox() const { return m_pxCollisionBox; }
     Sniper2_GenericProjectileData::ImpactType GetImpactType() const;
     bool GetDoBallisticAdjustment() const;
     bool GetAvoidedByAI() const;

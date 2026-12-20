@@ -17,12 +17,12 @@ public:
     class CmdBase {
     public:
         ~CmdBase();
-        CmdBase &SetRemoveType(REMOVE eRemove);
-        CmdBase &SetRestrictions(unsigned int uRestrict);
+        CmdBase &SetRemoveType(REMOVE eRemove) { m_eRemove = eRemove; return *this; }
+        CmdBase &SetRestrictions(unsigned int uRestrict) { m_uRestrictions = uRestrict; return *this; }
         // match: 0x00FA03B0
         CmdBase &SetArgumentClass(unsigned int) { return *this; }
         bool IsValid();
-        static CmdBase &GetDummy();
+        static CmdBase &GetDummy() { return s_xDummy; }
     protected:
         CmdBase(REMOVE eRemove, unsigned int uRestrictions, unsigned int uArgClass);
     private:
@@ -46,8 +46,8 @@ public:
         // Asura_CommandConsole::VarBase::SetRemoveType
         VarBase &SetRemoveType(REMOVE eRemove) { m_eRemove = eRemove; return *this; }
         VarBase &SetRestrictions(unsigned int);
-        bool IsValid();
-        static VarBase &GetDummy();
+        bool IsValid() { return this != &s_xDummy; }
+        static VarBase &GetDummy() { return s_xDummy; }
     protected:
         VarBase(bool *pbModified, bool bReadOnly, const char *szDesc, REMOVE eRemove, unsigned int uRestrictions);
     private:
@@ -212,15 +212,15 @@ public:
         void SetData(unsigned int *);
         void SetData(int *);
         void SetData(bool *);
-        void SetModified();
+        void SetModified() { if (m_pbModified != NULL) { *m_pbModified = true; } }
         bool HasData();
-        unsigned int GetRestrictions() const;
-        Var *GetNext() const;
+        unsigned int GetRestrictions() const { return m_uRestrictions; }
+        Var *GetNext() const { return m_pxNext; }
         const wchar_t *GetName() const;
-        const char *GetHelpText() const;
-        TYPE GetType() const;
-        Asura_CommandConsole::REMOVE GetRemoveType() const;
-        bool IsReadOnly() const;
+        const char *GetHelpText() const { return m_szDesc; }
+        TYPE GetType() const { return m_eType; }
+        Asura_CommandConsole::REMOVE GetRemoveType() const { return m_eRemove; }
+        bool IsReadOnly() const { return m_bReadOnly; }
         Data m_xData;
         static Var *Create(wchar_t *, const char *, bool, bool *, TYPE, Asura_CommandConsole::REMOVE,
             const Data &, unsigned int, Asura_CommandConsole::VarBase *&);
@@ -239,7 +239,7 @@ public:
     static Asura_CommandConsole::VarBase &Add(const wchar_t *, Var::TYPE, const Var::Data &, Asura_CommandConsole::REMOVE, bool);
     static bool Remove(const wchar_t *, const bool);
     static bool IsVarReadOnly(const wchar_t *);
-    static const Var *GetRootNode();
+    static const Var *GetRootNode() { return s_pxRoot; }
     static bool GetBoolValue(const unsigned int);
     static bool GetBoolValue(const char *);
     static int GetIntValue(const unsigned int);
@@ -278,12 +278,12 @@ public:
         virtual bool IsAvailableFromDVS() const;
         virtual void AddDVSText(wchar_t *, const unsigned int) const;
         virtual void AddInterogateText(wchar_t *, const unsigned int) const;
-        const wchar_t *GetName() const;
-        Asura_CommandConsole::REMOVE GetRemoveType() const;
-        unsigned int GetRestrictions() const;
-        Node *GetNext();
-        const Node *GetNext() const;
-        void SetNext(Node *);
+        const wchar_t *GetName() const { return m_wszName; }
+        Asura_CommandConsole::REMOVE GetRemoveType() const { return m_eRemove; }
+        unsigned int GetRestrictions() const { return m_uRestrictions; }
+        Node *GetNext() { return m_pxNext; }
+        const Node *GetNext() const { return m_pxNext; }
+        void SetNext(Asura_CommandConsole_CmdList::Node *pxNext) { m_pxNext = pxNext; }
     protected:
         Node(const wchar_t *, unsigned int);
     private:
@@ -308,7 +308,7 @@ public:
     static bool Exec(const wchar_t *, const wchar_t *, bool, bool *);
     static const Node *Find(const char *, bool);
     static const Node *Find(const wchar_t *, bool);
-    static const Node *GetRootNode();
+    static const Node *GetRootNode() { return s_pxRoot; }
 private:
     static Node *s_pxRoot;
     static Asura_TemplateHashTree<Node *> s_xNodeTree;
@@ -339,9 +339,9 @@ public:
     static void Update();
     static void UpdatePostRender();
     static void SetOpen(const bool);
-    static bool IsOpen();
+    static bool IsOpen() { return s_bShowDVS; }
     static bool ShouldCollapse();
-    static const wchar_t *GetSelectedPath();
+    static const wchar_t *GetSelectedPath() { return s_wszSelectedPath; }
     static void GetIncrementValues(unsigned int &, float &);
     static void SetCurrentItem(const DVS_Item &, unsigned int);
     static void CursorPosOnIncreaseValue();
@@ -360,7 +360,7 @@ public:
     static void DelCmd(const wchar_t *);
     static DVS_Item *FindItem(const unsigned int);
     static DVS_Item *FindItem(const wchar_t *);
-    static DVS_Item *RootItem();
+    static DVS_Item *RootItem() { return s_pxRootDVSItem; }
     static wchar_t *ConvertName(const wchar_t *);
     static void GetVariableValue(const Asura_CommandConsole_VarRepository::Var *, wchar_t *, unsigned int);
 private:

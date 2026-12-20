@@ -41,12 +41,12 @@ public:
     // match: 0x0170FDC0
     // Sniper2_ControlsSettings::GetSensitivityY
     float GetSensitivityY() const { return m_fYAxisSensitivity; }
-    float GetMaxXSensitivity() const;
-    float GetMaxYSensitivity() const;
-    float GetMinXSensitivity() const;
-    float GetMinYSensitivity() const;
-    float GetDefaultXSensitivity() const;
-    float GetDefaultYSensitivity() const;
+    float GetMaxXSensitivity() const { return Platform_GetMaxXSensitivity(); }
+    float GetMaxYSensitivity() const { return Platform_GetMaxYSensitivity(); }
+    float GetMinXSensitivity() const { return Platform_GetMinXSensitivity(); }
+    float GetMinYSensitivity() const { return Platform_GetMinYSensitivity(); }
+    float GetDefaultXSensitivity() const { return Platform_GetDefaultXSensitivity(); }
+    float GetDefaultYSensitivity() const { return Platform_GetDefaultYSensitivity(); }
     void ApplySettings();
     float Platform_GetMaxXSensitivity() const;
     float Platform_GetMaxYSensitivity() const;

@@ -2,6 +2,7 @@
 
 #include "ChunkSystem/Asura_Chunk_Hierarchy.h"
 #include "Mesh/Asura_CollisionMesh.h"
+#include "Animation/Asura_PlatformHierarchy.h"
 #include "Collections/Asura_Collection_Vector.h"
 
 class Asura_AMatrix4x4;
@@ -254,7 +255,6 @@ public:
     bool HasCompressedKeyFrames() const { return m_uTotalNumberOfCompressedKeyFrames != 0; }
     int GetNumberOfKeyFrames(const unsigned int uBone) const;
     void GetKeyFrameQuat(Asura_Quat &xQuat, const unsigned int uBone, const unsigned int uFrameNumber) const;
-
 
 
 

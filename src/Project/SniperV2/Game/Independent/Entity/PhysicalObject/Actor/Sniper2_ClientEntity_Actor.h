@@ -275,8 +275,10 @@ public:
     unsigned int GetCarryingBodyGuid() const;
     unsigned int GetBeingCarriedByGuid() const;
     virtual void OnBeginFalling(); // vtable +0xFC
-    float GetCurrentNearFocusDistance() const;
-    float GetCurrentFarFocusDistance() const;
+    // match: 0x016737F0
+    float GetCurrentNearFocusDistance() const { return m_fCurrNearFocusDistance; }
+    // match: 0x01673830
+    float GetCurrentFarFocusDistance() const { return m_fCurrFarFocusDistance; }
     void UpdateFocusDistances();
     Sniper2_Fall_Type GetFallType() const;
     // match: 0x01714EF0

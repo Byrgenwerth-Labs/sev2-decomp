@@ -24,7 +24,8 @@ public:
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime);
     virtual void PostCreateInitialise();
     static Asura_Entity *Create(const Asura_Message *pxMsg);
-    static const Asura_Hashed_List<Sniper2_ClientEntity_TripMine> *GetList();
+    // match: 0x01523050
+    static const Asura_Hashed_List<Sniper2_ClientEntity_TripMine> *GetList() { return &s_xList; }
     static Sniper2_ClientEntity_TripMine *FindEntity(unsigned int);
 protected:
     virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint);

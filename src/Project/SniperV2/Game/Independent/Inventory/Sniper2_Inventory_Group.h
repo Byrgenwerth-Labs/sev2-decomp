@@ -55,14 +55,17 @@ public:
     void SetAllowSelectionOfEmptyItems(const bool bSet);
     void SetIgnoredByChunkStream(const bool);
     bool IsIgnoredByChunkStream() const;
-    Sniper2_Inventory_System &GetParentSystem();
-    const Sniper2_Inventory_System &GetParentSystem() const;
-    unsigned int GetHash() const;
+    // match: 0x016A3FA0
+    Sniper2_Inventory_System &GetParentSystem() { return m_xParentSystem; }
+    const Sniper2_Inventory_System &GetParentSystem() const { return m_xParentSystem; }
+    // match: 0x016A5510
+    unsigned int GetHash() const { return m_uHashID; }
     Sniper2_Inventory_Group::GroupType GetGroupType() const;
     void SetGroupType(Sniper2_Inventory_Group::GroupType eType);
     void SetTweenDuration(const float);
     float GetTweenDuration() const;
-    unsigned int GetCurrentItem() const;
+    // match: 0x01582A60
+    unsigned int GetCurrentItem() const { return m_uCurrentItemHash; }
     bool SetCurrentItem(const unsigned int uHash, const bool bInstant);
     bool CollectItem(const unsigned int uHash, unsigned int &uQuantity, bool bSpawnPickup, bool bFillGun);
     bool CanCollectItem(const unsigned int uHash, bool bFillGun);
@@ -134,3 +137,83 @@ private:
     Sniper2_Inventory_Group &operator=(const Sniper2_Inventory_Group &);
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01485810
+inline Sniper2_Inventory_Item *Sniper2_Inventory_Group::GetItem(const unsigned int uHash) const
+{
+    Sniper2_Inventory_Item **ppxItem = m_xItemTree.GetDataByHash(uHash, true);
+    return (ppxItem == NULL) ? NULL : *ppxItem;
+}
+
+// match: 0x016ACAC0
+inline bool Sniper2_Inventory_Group::IsAnyItemActive() const { return GetCurrentState() != 0; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01485900
+inline Sniper2_Inventory_Group::State Sniper2_Inventory_Group::GetCurrentState() const { return m_eCurrentState; }

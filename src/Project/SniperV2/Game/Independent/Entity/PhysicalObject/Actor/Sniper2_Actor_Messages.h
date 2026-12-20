@@ -228,8 +228,3 @@ private:
     /* 0x00A8 */ float m_fResuscitationEndTime;
     Sniper2_Message_Actor_ClientUpdate &operator=(const Sniper2_Message_Actor_ClientUpdate &);
 };
-
-// pdbx: 0x11F9A, 4 bytes
-struct Sniper2_Message_Resuscitation_Start {
-    /* 0x0000 */ unsigned int m_uResuscitationTarget;
-};

@@ -10,6 +10,9 @@ template <typename T> class Asura_Hashed_List;
 class Asura_Matrix_3x3;
 class Asura_Vector_3;
 
+#define ASURA_SERVERENTITY_PFX_EFFECT_VERSION 11
+
+// vtable: 0x01950808
 // pdbx: 0x1582D, 168 bytes, vtable 0x01950808
 class Asura_ServerEntity_PFX_Effect : public Asura_Entity_Server {
 public:
@@ -24,11 +27,14 @@ public:
     static void CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
     unsigned int GetTemplateHashID() const;
-    virtual bool CanBeSavedToChunk() const;
+    // match: 0x00E0ECF0
+    virtual bool CanBeSavedToChunk() const { return true; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    bool IsActive() const;
-    const Asura_Vector_3 &GetPosition() const;
+    // match: 0x00E0F720
+    bool IsActive() const { return IsEntityActive(); }
+    // match: 0x00E0FAE0
+    const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
     float GetAge() const;
     float CalculateSquaredDistanceTo(const Asura_Vector_3 &xPosition) const;
 protected:

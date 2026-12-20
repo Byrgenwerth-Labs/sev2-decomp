@@ -59,7 +59,8 @@ public:
     const Asura_Matrix_3x3 &GetCameraOrientation() const;
     virtual bool GetCameraNearClipOverride(float *pfNearClip) const; // vtable +0x08
     bool GetAudioListenerPositionOverride(Asura_Vector_3 *pxListenerPos) const;
-    bool IsInTransition() const;
+    // match: 0x01673740
+    bool IsInTransition() const { return m_bInTransition; }
     // match: 0x01714EB0
     // Sniper2_Actor_Camera::GetTransitionProgression
     float GetTransitionProgression() const { return m_fADSProgression; }

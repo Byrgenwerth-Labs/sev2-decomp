@@ -32,7 +32,8 @@ public:
     void SetDisarmed(bool bDisarmed);
     float GetSelfDamageScale();
     void SetBlueprintHashes(unsigned int uBPType, unsigned int uBP);
-    const Sniper2_GenericProjectileData *GetProjectileData() const;
+    // match: 0x0153B3E0
+    const Sniper2_GenericProjectileData *GetProjectileData() const { return m_pxProjectileData; }
     static Sniper2_ServerProjectile_GenericProjectile *FindEntity(const unsigned int uGuid);
     static const Asura_Hashed_List<Sniper2_ServerProjectile_GenericProjectile> *GetList();
 protected:

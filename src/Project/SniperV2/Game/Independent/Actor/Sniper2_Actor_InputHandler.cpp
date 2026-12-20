@@ -5,6 +5,7 @@
 #include "Actor/Sniper2_Actor_HUDPromptHandler.h"
 #include "Actor/Sniper2_Actor_MoveTestsHandler.h"
 #include "Actor/Sniper2_Actor_PhysicsObjectHandler.h"
+#include "Actor/Sniper2_Actor_TaggingSystem.h"
 #include "Blueprint/Asura_Blueprint.h"
 #include "Blueprint/Asura_Blueprint_System.h"
 #include "Camera/Asura_Camera.h"
@@ -179,7 +180,6 @@ float Sniper2_Actor_InputHandler::s_fTimeInLockedAirlock = 0.0f;
 
 // data: 0x01A396DC
 static float dbg_fAimDirectionLimitAngleLeewayMultiplier = 1.05f;
-
 
 
 
