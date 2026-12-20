@@ -176,8 +176,8 @@ private:
 
 
 
+
 // match: 0x013EA690
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ in owning Asura_Platform_Shadow_System.obj (byte-exact)
 inline Asura_Shadow_System_Config::Asura_Shadow_System_Config()
 {
 

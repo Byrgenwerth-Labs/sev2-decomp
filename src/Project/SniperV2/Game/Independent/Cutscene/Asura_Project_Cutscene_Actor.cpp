@@ -1,4 +1,5 @@
 #include "Cutscene/Asura_Cutscene_Actor.h"
+#include "Animation/Asura_Hierarchy.h"
 
 
 
@@ -17,7 +18,6 @@
 
 
 // match: 0x0150D630
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
 // Asura_Cutscene_Actor::Project_AllocateActor
 Asura_Cutscene_Actor *Asura_Cutscene_Actor::Project_AllocateActor(int iActorType, bool bServer, Asura_Cutscene *pxCutscene)
 {
