@@ -1,6 +1,45 @@
 #pragma once
 
 #include "steam/SteamClientpublic.h"
+#include "steam/MatchmakingTypes.h"
+
+class ISteamMatchmakingPingResponse;
+class ISteamMatchmakingPlayersResponse;
+class ISteamMatchmakingRulesResponse;
+
+enum EMatchMakingServerResponse {
+    eServerResponded = 0,
+    eServerFailedToRespond = 1,
+    eNoServersListedOnMasterServer = 2,
+};
+
+class ISteamMatchmakingServerListResponse {
+public:
+    virtual void ServerResponded(void *, int) = 0;
+    virtual void ServerFailedToRespond(void *, int) = 0;
+    virtual void RefreshComplete(void *, EMatchMakingServerResponse) = 0;
+};
+
+class ISteamMatchmakingServers {
+public:
+    virtual void *RequestInternetServerList(unsigned int, MatchMakingKeyValuePair_t **, unsigned int, ISteamMatchmakingServerListResponse *) = 0;
+    virtual void *RequestLANServerList(unsigned int, ISteamMatchmakingServerListResponse *) = 0;
+    virtual void *RequestFriendsServerList(unsigned int, MatchMakingKeyValuePair_t **, unsigned int, ISteamMatchmakingServerListResponse *) = 0;
+    virtual void *RequestFavoritesServerList(unsigned int, MatchMakingKeyValuePair_t **, unsigned int, ISteamMatchmakingServerListResponse *) = 0;
+    virtual void *RequestHistoryServerList(unsigned int, MatchMakingKeyValuePair_t **, unsigned int, ISteamMatchmakingServerListResponse *) = 0;
+    virtual void *RequestSpectatorServerList(unsigned int, MatchMakingKeyValuePair_t **, unsigned int, ISteamMatchmakingServerListResponse *) = 0;
+    virtual void ReleaseRequest(void *) = 0;
+    virtual gameserveritem_t *GetServerDetails(void *, int) = 0;
+    virtual void CancelQuery(void *) = 0;
+    virtual void RefreshQuery(void *) = 0;
+    virtual bool IsRefreshing(void *) = 0;
+    virtual int GetServerCount(void *) = 0;
+    virtual void RefreshServer(void *, int) = 0;
+    virtual int PingServer(unsigned int, unsigned short, ISteamMatchmakingPingResponse *) = 0;
+    virtual int PlayerDetails(unsigned int, unsigned short, ISteamMatchmakingPlayersResponse *) = 0;
+    virtual int ServerRules(unsigned int, unsigned short, ISteamMatchmakingRulesResponse *) = 0;
+    virtual void CancelServerQuery(int) = 0;
+};
 
 enum ELobbyType {
     k_ELobbyTypePrivate = 0,
@@ -93,4 +132,23 @@ struct LobbyEnter_t {
     unsigned int m_rgfChatPermissions;
     bool m_bLocked;
     unsigned int m_EChatRoomEnterResponse;
+};
+
+struct LobbyInvite_t {
+    enum { k_iCallback = 503 };
+    unsigned __int64 m_ulSteamIDUser;
+    unsigned __int64 m_ulSteamIDLobby;
+    unsigned __int64 m_ulGameID;
+};
+
+struct LobbyDataUpdate_t {
+    enum { k_iCallback = 505 };
+    unsigned __int64 m_ulSteamIDLobby;
+    unsigned __int64 m_ulSteamIDMember;
+    unsigned char m_bSuccess;
+};
+
+struct LobbyMatchList_t {
+    enum { k_iCallback = 510 };
+    unsigned int m_nLobbiesMatching;
 };

@@ -1,10 +1,12 @@
 #pragma once
 
+#include <stdio.h>
 #include "steam/SteamClientpublic.h"
 
 // pdbx: 0x99EF, 512 bytes
 struct MatchMakingKeyValuePair_t {
-    MatchMakingKeyValuePair_t();
+    // match: 0x013FC4F0
+    MatchMakingKeyValuePair_t() { m_szKey[0] = m_szValue[0] = 0; }
     MatchMakingKeyValuePair_t(const char *, const char *);
     /* 0x0000 */ char m_szKey[256];
     /* 0x0100 */ char m_szValue[256];
@@ -16,11 +18,14 @@ public:
     void Init(unsigned int, unsigned short, unsigned short);
     unsigned short GetQueryPort() const;
     void SetQueryPort(unsigned short);
-    unsigned short GetConnectionPort() const;
+    // match: 0x013FF350
+    unsigned short GetConnectionPort() const { return m_usConnectionPort; }
     void SetConnectionPort(unsigned short);
-    unsigned int GetIP() const;
+    // match: 0x013FF390
+    unsigned int GetIP() const { return m_unIP; }
     void SetIP(unsigned int);
-    const char *GetConnectionAddressString() const;
+    // match: 0x013FF440
+    const char *GetConnectionAddressString() const { return ToString(m_unIP, m_usConnectionPort); }
     const char *GetQueryAddressString() const;
     bool operator<(const servernetadr_t &) const;
     void operator=(const servernetadr_t &);
@@ -31,11 +36,31 @@ private:
     /* 0x0004 */ unsigned int m_unIP;
 };
 
+// match: 0x013FF4A0
+inline const char *servernetadr_t::ToString(unsigned int unIP, unsigned short usPort) const
+{
+    static char s[4][64];
+    static int nBuf = 0;
+    unsigned char *ipByte = (unsigned char *)&unIP;
+    _snprintf(s[nBuf], sizeof(s[nBuf]), "%u.%u.%u.%u:%i", (int)ipByte[3], (int)ipByte[2], (int)ipByte[1], (int)ipByte[0], (int)usPort);
+    const char *pchRet = s[nBuf];
+    ++nBuf;
+    nBuf %= ((sizeof(s) / sizeof(s[0])));
+    return pchRet;
+}
+
 // pdbx: 0x9A10, 372 bytes
 class gameserveritem_t {
 public:
     gameserveritem_t();
-    const char *GetName() const;
+    // match: 0x013FF3D0
+    const char *GetName() const
+    {
+        if (m_szServerName[0] == '\0')
+            return m_NetAdr.GetConnectionAddressString();
+        else
+            return m_szServerName;
+    }
     void SetName(const char *);
     /* 0x0000 */ servernetadr_t m_NetAdr;
     /* 0x0008 */ int m_nPing;
