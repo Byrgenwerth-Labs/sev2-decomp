@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/PhysicalObject/Vehicle/Sniper2_ServerEntity_Vehicle.h"
 
 class Asura_Blueprint;
@@ -43,18 +44,21 @@ public:
     void SetMGAimDirection(Asura_Vector_3 &xAimDir) { m_xMGAimDir = xAimDir; }
     const Asura_Vector_3 &GetTurretAimDirection() const;
     void SetTurretAimDirection(Asura_Vector_3 &xAimDir);
-    static Sniper2_ServerVehicle_Tank *FindEntity(unsigned int uGUID);
+    // match: 0x01473620
+    static Sniper2_ServerVehicle_Tank *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID); }
     static const Asura_Hashed_List<Sniper2_ServerVehicle_Tank> *GetList();
     float GetTimeToPlayTurretAnimUntil() const;
     bool GetTurretAnimDirectionIsLeft() const;
     void SetTimeToPlayTurretAnimUntil(float fTime);
     void SetTurretAnimDirectionIsLeft(bool bDirIsLeft);
     void GetTurretPivotPosition(Asura_Vector_3 &xPosition) const;
-    bool GetStopForThreat() const;
+    // match: 0x01479390
+    bool GetStopForThreat() const { return m_bStopForThreat; }
     unsigned int GetCommanderGuid() const;
     virtual bool IsAPassenger(const unsigned int uGuid) const;
     virtual unsigned int CountPassengers() const;
-    bool GetIsDriverKilled() const;
+    // match: 0x01479670
+    bool GetIsDriverKilled() const { return m_bDriverKilled; }
     virtual bool IsHostileToPlayer(bool bCheckAlive) const;
     void CommanderIsEmerged();
     void CommanderIsUnemerged();

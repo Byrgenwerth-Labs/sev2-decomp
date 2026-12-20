@@ -43,8 +43,50 @@ public:
     bool ShouldTestForCollisions() const;
     bool ShouldIgnoreCollisions() const;
     bool ShouldFollowSurface(const bool bIgnoreToolsOptimisation) const;
-    bool ShouldUseLinkWeights() const;
-    float GetLinkWeight(const unsigned int uLink) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014784D0
+    bool ShouldUseLinkWeights() const { return m_bUseLinkWeights; }
+    // match: 0x01478520
+    float GetLinkWeight(const unsigned int uLink) const {
+        ASURA_ASSERT(uLink < GetNumberLinks(), "Asura_ServerNode_GS2Node::GetLinkWeight - bad link index");
+        return m_pfLinkWeights[uLink];
+    }
     unsigned short GetWaypointID() const;
     void SetWaypointID(const unsigned short usID);
     virtual void RenderDebugInfo();
