@@ -747,3 +747,82 @@ inline void Asura_Entity_Client::AddToUpdateableClientList(Asura_Entity_Client *
 }
 // match: 0x00DAD3A0
 inline void Asura_Entity_Client::RemoveFromUpdateableClientList(Asura_Entity_Client *pxEntity) { pxEntity->RemoveFromUpdateableList(); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00C7FEE0
+inline Asura_GuidAndUserData::Asura_GuidAndUserData()
+    : m_uGuid(999u), m_iUserData(0)
+{ }
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00C873E0
+inline bool Asura_GuidAndUserData::operator==(const Asura_GuidAndUserData &xRHS) const
+{
+    return (m_uGuid == xRHS.m_uGuid) && (m_iUserData == xRHS.m_iUserData);
+}
+
+// match: 0x018377D0
+inline bool Asura_GuidAndUserData::operator!=(const Asura_GuidAndUserData &xRHS) const
+{
+    return !(*this == xRHS);
+}
