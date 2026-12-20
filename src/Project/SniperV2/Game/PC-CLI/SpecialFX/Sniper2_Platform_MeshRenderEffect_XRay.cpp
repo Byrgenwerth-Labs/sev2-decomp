@@ -24,10 +24,10 @@ void Sniper2_Platform_MeshRenderEffect_XRay::Initialise()
 
 }
 // match: 0x017DB060
-void Sniper2_Platform_MeshRenderEffect_XRay::Shutdown()
-{
+void Sniper2_Platform_MeshRenderEffect_XRay::Shutdown() {
 
 }
+
 // match: 0x017DB090
 Sniper2_Platform_MeshRenderEffect_XRay::Sniper2_Platform_MeshRenderEffect_XRay()
 {
