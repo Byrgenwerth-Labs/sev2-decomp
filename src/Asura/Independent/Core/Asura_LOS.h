@@ -82,3 +82,16 @@ public:
     /* 0x0025 */ bool m_bStartedInside;
     bool operator==(const Asura_LOS_OutputData &) const;
 };
+
+#define ASURA_LOS_MAX_DISTANCE LargeFloat
+
+namespace Asura_Maths {
+// addr: 0x00CA87C0
+float RayIntersectsTri(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, bool &);
+// addr: 0x00CA8A40
+float RayIntersectsTri(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &, bool &);
+// addr: 0x00CA9520
+bool RayIntersectsBoundingBox_AllowInside(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Bounding_Box &, float *, Asura_Vector_3 *, bool *, Asura_Vector_3 *);
+// addr: 0x00CA9EE0
+float GetMinDistSqdBetweenLineSegmentAndRay(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &);
+}
