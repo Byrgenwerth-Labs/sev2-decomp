@@ -274,3 +274,25 @@ private:
     bool m_bCanResize;
     Asura_Chunk_Memory_Stream &operator=(const Asura_Chunk_Memory_Stream &);
 };
+
+template <unsigned int MIN_VERSION>
+class Asura_Chunk_Stream_ReadHelper {
+public:
+    Asura_Chunk_Stream_ReadHelper(Asura_Chunk_Stream &);
+    bool SetAndCheckVersion(unsigned int, unsigned int, unsigned int);
+    bool ReadAndCheckVersion(unsigned int, unsigned int = 0xFFFFFFFFu);
+    unsigned int GetVersion() const;
+    bool Skip(unsigned int, unsigned int);
+    bool SkipString(unsigned int);
+    bool ReadRaw(unsigned int, unsigned int, void *);
+    bool SkipOld(unsigned int, unsigned int, unsigned int);
+    template <class T>
+    bool Read(unsigned int, T &);
+protected:
+    bool CheckVersion(unsigned int) const;
+    Asura_Chunk_Stream &m_xStream;
+    unsigned int m_uReadVersion;
+    unsigned int m_uMaskedVersion;
+private:
+    Asura_Chunk_Stream_ReadHelper &operator=(const Asura_Chunk_Stream_ReadHelper &);
+};

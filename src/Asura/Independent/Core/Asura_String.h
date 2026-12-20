@@ -95,3 +95,8 @@ class Asura_StringUtil {
 public:
     static char *Duplicate(const char *);
 };
+
+// addr: 0x00CDFA10
+unsigned int __cdecl Asura_PrintfToBfr(char *szBfr, const char *szFormat, char *xArgs, unsigned int uMaxChars, bool bForceNul = true);
+// addr: 0x00CDFAF0
+unsigned int __cdecl Asura_PrintfToBfr(char *szBfr, const char *szFormat, unsigned int uMaxChars, bool bForceNul, ...);
