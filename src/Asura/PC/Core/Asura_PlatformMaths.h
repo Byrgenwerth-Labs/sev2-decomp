@@ -310,6 +310,31 @@ static inline float Cosine(float angle)
     return cosf(angle);
 }
 
+// match: 0x0115BC20
+static inline float Tangent(float angle)
+{
+    return tanf(angle);
+}
+
+// match: 0x0115BAC0
+static inline float ArcSine(float x)
+{
+    return asinf(x);
+}
+
+// match: 0x0115BB20
+static inline float ArcTangent(float x, float y)
+{
+    return atan2f(x, y);
+}
+
+// match: 0x0115BB80
+static inline float Sqrt(float f)
+{
+    _mm_store_ss(&f, _mm_sqrt_ss(_mm_load_ss(&f)));
+    return f;
+}
+
 // match: 0x00D6BB90
 static inline int FloatToInt(float f)
 {

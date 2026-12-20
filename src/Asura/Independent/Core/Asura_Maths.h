@@ -357,6 +357,16 @@ public:
 
 namespace Asura_Maths {
 
+const float LargeFloat = 1.0e30f;
+const float Pi = 3.14159265f;
+const float RadToDegConstant = 180.0f / Pi;
+
+// match: 0x0115BA20
+static inline float RadToDeg(float fRad)
+{
+    return fRad * RadToDegConstant;
+}
+
 template <typename T>
 inline T ClampToRange(const T &tValue, const T &tMin, const T &tMax)
 {
@@ -364,5 +374,30 @@ inline T ClampToRange(const T &tValue, const T &tMin, const T &tMax)
     return Min(Max(tValue, tMin), tMax);
 }
 
+}
+
+// match: 0x00B3D2F0
+// stop: SHARED REFERENT module-local helper copy (tool gap)
+inline float Asura_Vector_3::Magnitude() const
+{
+    return Asura_Maths::Sqrt(x * x + y * y + z * z);
+}
+
+// match: 0x00C123B0
+// stop: SHARED REFERENT module-local helper copy (tool gap)
+inline void Asura_AMatrix4x4::SetPerspectiveForLH(const float fFovYRadians, const float fAspectRatio, const float fZNear, const float fZFar)
+{
+    ASURA_ASSERT(fAspectRatio != 0.0f, "Aspect ratio is 0.");
+    ASURA_ASSERTF(fZNear < fZFar, "Near z (%3.3f) must be < far z (%3.3f).", fZNear, fZFar);
+    const float fH = Asura_Maths::Tangent(Asura_Maths::Pi * 0.5f - fFovYRadians * 0.5f);
+    const float fW = fH / fAspectRatio;
+    const float fRcpRange = 1.0f / (fZFar - fZNear);
+    const float fT1 = fZFar * fRcpRange;
+    const float fT2 = -fZNear * fT1;
+
+    m_axColumns[0].SetElements(fW, 0.0f, 0.0f, 0.0f);
+    m_axColumns[1].SetElements(0.0f, -fH, 0.0f, 0.0f);
+    m_axColumns[2].SetElements(0.0f, 0.0f, fT1, 1.0f);
+    m_axColumns[3].SetElements(0.0f, 0.0f, fT2, 0.0f);
 }
 
