@@ -1,10 +1,122 @@
 #pragma once
 
-class Asura_Chunk_Stream;
-template <typename T> class Asura_Graph_Point;
-template <typename T> class Asura_Graph_Source_Data;
+#include "ChunkSystem/Asura_Chunk_Stream.h"
 
-// pdbx: class template (4 instances in PDB)
+#define ASURA_GRAPH_CHUNK_FLAG_SAMPLES 0x01
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <typename T>
+class Asura_Graph_Point {
+public:
+    Asura_Graph_Point(const T &, float);
+    ~Asura_Graph_Point()
+    {
+        delete m_pxNext;
+    }
+    T GetValue() const;
+    float GetTime() const;
+    Asura_Graph_Point<T> *GetNext();
+    const Asura_Graph_Point<T> *GetNext() const;
+    Asura_Graph_Point<T> *GetPrev();
+    const Asura_Graph_Point<T> *GetPrev() const;
+    void SetValue(const T);
+    void ScaleValue(const float);
+    void SetTime(const float);
+    void AddTime(const float);
+    void SetNext(Asura_Graph_Point<T> *);
+    void SetPrev(Asura_Graph_Point<T> *);
+private:
+    T m_xValue;
+    float m_fTime;
+    Asura_Graph_Point<T> *m_pxNext;
+    Asura_Graph_Point<T> *m_pxPrev;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+template <typename T>
+class Asura_Graph_Source_Data {
+public:
+    Asura_Graph_Source_Data();
+    ~Asura_Graph_Source_Data()
+    {
+        delete m_pxSpline_Points;
+    }
+
+    const Asura_Graph_Source_Data &operator=(const Asura_Graph_Source_Data &);
+
+    Asura_Graph_Point<T> *m_pxSpline_Points;
+    float m_fClampMin;
+    float m_fClampMax;
+    union {
+        unsigned int m_uFlags;
+        struct {
+            unsigned int m_bUseClampMin : 1;
+            unsigned int m_bUseClampMax : 1;
+            unsigned int SpareBits : 30;
+        };
+    };
+};
+
+
+
+
+
+
+
+
+
+
 template <typename T>
 class Asura_Graph {
 public:
@@ -69,30 +181,474 @@ private:
     /* 0x0010 */ float m_fDomainMax;
 };
 
-// pdbx: class template (4 instances in PDB)
-template <typename T>
-class Asura_Graph_Point {
-public:
-    Asura_Graph_Point(const T &, float);
-    ~Asura_Graph_Point();
-    T GetValue() const;
-    float GetTime() const;
-    Asura_Graph_Point<T> *GetNext();
-    const Asura_Graph_Point<T> *GetNext() const;
-    Asura_Graph_Point<T> *GetPrev();
-    const Asura_Graph_Point<T> *GetPrev() const;
-    void SetValue(const T);
-    void ScaleValue(const float);
-    void SetTime(const float);
-    void AddTime(const float);
-    void SetNext(Asura_Graph_Point<T> *);
-    void SetPrev(Asura_Graph_Point<T> *);
-private:
-    /* 0x0000 */ T m_xValue;
-    /* 0x0010 */ float m_fTime;
-    /* 0x0014 */ Asura_Graph_Point<T> *m_pxNext;
-    /* 0x0018 */ Asura_Graph_Point<T> *m_pxPrev;
-};
 
-// pdbx: class templates owned here that were not generalised:
-//   Asura_Graph_Source_Data (4 instances: contains overlapping data members (anonymous union))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <typename T>
+Asura_Graph<T>::Asura_Graph(Asura_Chunk_Stream &xStream)
+    : m_pxGraphSourceData(NULL),
+      m_uNumberOfDiscreteSamples(0),
+      m_pxDiscreteSamples(NULL),
+      m_fDomainMin(0.0f),
+      m_fDomainMax(1.0f)
+{
+    ReadFromChunkStream(xStream);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <typename T>
+void Asura_Graph<T>::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
+
+    if (m_pxDiscreteSamples) {
+
+        delete[] m_pxDiscreteSamples;
+        m_pxDiscreteSamples = NULL;
+    }
+    if (m_pxGraphSourceData) {
+
+        delete m_pxGraphSourceData;
+        m_pxGraphSourceData = NULL;
+    }
+
+
+    unsigned int uVersionNumber;
+    xStream >> uVersionNumber;
+    if (uVersionNumber >= 10002) {
+
+
+        unsigned int uChunkFlags = 0;
+        xStream >> uChunkFlags;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        ASURA_ASSERT(uChunkFlags & ASURA_GRAPH_CHUNK_FLAG_SAMPLES, "Should not be loading spline data outside tools");
+
+
+
+        xStream >> m_uNumberOfDiscreteSamples;
+        m_pxDiscreteSamples = new T[m_uNumberOfDiscreteSamples];
+
+
+
+
+        for (unsigned int u = 0; u < m_uNumberOfDiscreteSamples; u++) {
+
+            xStream >> m_pxDiscreteSamples[u];
+        }
+
+
+    } else {
+
+
+        unsigned int uNumSplinePoints;
+        if (uVersionNumber < 10000) {
+
+
+            uNumSplinePoints = uVersionNumber;
+            uVersionNumber = 10000;
+
+        } else {
+
+            xStream >> uNumSplinePoints;
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        unsigned int uBytesToSkip = uNumSplinePoints * (sizeof(T) + sizeof(float));
+        if (uVersionNumber > 10000) {
+
+            uBytesToSkip += 2 * sizeof(float) + sizeof(unsigned int);
+        }
+        xStream.Skip(uBytesToSkip);
+
+
+        xStream >> m_uNumberOfDiscreteSamples;
+
+
+
+        m_pxDiscreteSamples = new T[m_uNumberOfDiscreteSamples];
+
+        for (unsigned int u = 0; u < m_uNumberOfDiscreteSamples; u++) {
+
+            xStream >> m_pxDiscreteSamples[u];
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <typename T>
+Asura_Graph<T>::~Asura_Graph()
+{
+    delete[] m_pxDiscreteSamples;
+    delete m_pxGraphSourceData;
+}

@@ -1,0 +1,255 @@
+#pragma once
+
+#include "Collections/Deprecated/Asura_HashTree.h"
+#include "Core/Asura_Graph.h"
+
+enum Asura_Graph_Type {
+    ASURA_GRAPHTYPE_NULL = 0,
+    ASURA_GRAPHTYPE_FLOAT = 1,
+    ASURA_GRAPHTYPE_VECTOR2 = 2,
+    ASURA_GRAPHTYPE_VECTOR3 = 3,
+    ASURA_GRAPHTYPE_RGBA = 4,
+    ASURA_GRAPHTYPE_FIRSTPROJECTDEFINED = 256
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x019331B4
+class Asura_GraphStoreNode {
+public:
+    // match: 0x00CA13D0
+    virtual ~Asura_GraphStoreNode() { }
+    virtual int GetNodeDataType() const;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <typename T>
+class Asura_GraphStoreNode_Graph : public Asura_GraphStoreNode {
+public:
+    Asura_GraphStoreNode_Graph(const Asura_Graph<T> &);
+
+    Asura_GraphStoreNode_Graph(Asura_Chunk_Stream &xStream)
+        : m_xGraph(xStream)
+    {
+    }
+
+    Asura_GraphStoreNode_Graph();
+
+private:
+    Asura_GraphStoreNode_Graph(const Asura_GraphStoreNode_Graph &);
+public:
+    virtual ~Asura_GraphStoreNode_Graph() { }
+
+    T GetCorrespondingValue(float) const;
+
+    virtual const Asura_Graph<T> *GetGraph() const { return &m_xGraph; }
+    virtual Asura_Graph<T> *GetGraph() { return &m_xGraph; }
+    virtual int GetNodeDataType() const;
+
+    static T GetDefaultValue();
+
+protected:
+    Asura_Graph<T> m_xGraph;
+
+private:
+    Asura_GraphStoreNode_Graph &operator=(const Asura_GraphStoreNode_Graph &);
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x01924C4C
+class Asura_Graph_Store {
+public:
+    Asura_Graph_Store();
+    virtual ~Asura_Graph_Store();
+    void Reset();
+    void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00CA0780
+    bool AddGraph(Asura_GraphStoreNode *pxNode, unsigned int uGraphID)
+    {
+        ASURA_ASSERT(pxNode, "Attempting to add graph to graph store, but no GraphStoreNode passed in.\n");
+        if (!pxNode) { return false; }
+
+        Asura_GraphStoreNode **ppxAddedNode = m_xGraphTree.AddNode(uGraphID, pxNode);
+        if (!ppxAddedNode) {
+
+            ASURA_ASSERTF(0, "Graph with hash ID 0x%08x already in graph store\n", uGraphID);
+            return false;
+        }
+
+        *ppxAddedNode = pxNode;
+        return true;
+    }
+
+    Asura_GraphStoreNode *GetGraphStoreNode(unsigned int uGraphID);
+    const Asura_GraphStoreNode *GetGraphStoreNode(unsigned int) const;
+    Asura_GraphStoreNode *RemoveGraph(unsigned int);
+    template <typename T> Asura_Graph<T> *GetGraph(Asura_GraphStoreNode_Graph<T> *pxNode);
+    template <typename T> Asura_Graph<T> *GetGraph(unsigned int uGraphID);
+    const Asura_TemplateHashTree<Asura_GraphStoreNode *> &GetTree() const;
+    Asura_TemplateHashTree<Asura_GraphStoreNode *> &GetTree();
+
+protected:
+    Asura_GraphStoreNode *CreateGraphNode(int iGraphType, Asura_Chunk_Stream &xStream);
+    Asura_TemplateHashTree<Asura_GraphStoreNode *> m_xGraphTree;
+};
