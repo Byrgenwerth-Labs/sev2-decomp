@@ -176,7 +176,8 @@ public:
     Asura_NetPort(unsigned short usPort);
     void Set(unsigned short usPort);
     void Set(unsigned short, unsigned short);
-    unsigned short GetPort() const;
+    // match: 0x010887F0
+    unsigned short GetPort() const { return m_usPort; }
     // match: 0x014137F0
     unsigned short GetVPort() const { return m_usVPort; }
 private:
@@ -188,20 +189,27 @@ private:
 // pdbx: 0x9DB5, 4 bytes
 class Asura_ReliableConnectionID {
 public:
-    Asura_ReliableConnectionID();
-    explicit Asura_ReliableConnectionID(unsigned int uInitialValue);
-    int AsInt() const;
-    bool IsValid() const;
-    void Invalidate();
-    Asura_ReliableConnectionID &operator=(const Asura_ReliableConnectionID &xOther);
+    Asura_ReliableConnectionID() : m_uValue(0) {}
+    // match: 0x0108DC80
+    explicit Asura_ReliableConnectionID(unsigned int uInitialValue) : m_uValue(uInitialValue) {}
+    // match: 0x01088A60
+    int AsInt() const { return m_uValue; }
+    // match: 0x01081E10
+    bool IsValid() const { return m_uValue != 0; }
+    void Invalidate() { m_uValue = 0; }
+    // match: 0x01082450
+    Asura_ReliableConnectionID &operator=(const Asura_ReliableConnectionID &xOther) { m_uValue = xOther.m_uValue; return *this; }
     bool operator<=(const Asura_ReliableConnectionID &) const;
     bool operator>=(const Asura_ReliableConnectionID &) const;
     bool operator<(const Asura_ReliableConnectionID &xOther) const;
     bool operator>(const Asura_ReliableConnectionID &) const;
-    bool operator==(const Asura_ReliableConnectionID &xOther) const;
-    bool operator!=(const Asura_ReliableConnectionID &xOther) const;
-    Asura_ReliableConnectionID &operator++();
-    Asura_ReliableConnectionID operator++(int);
+    bool operator==(const Asura_ReliableConnectionID &xOther) const { return m_uValue == xOther.m_uValue; }
+    // match: 0x01088CA0
+    bool operator!=(const Asura_ReliableConnectionID &xOther) const { return m_uValue != xOther.m_uValue; }
+    // match: 0x01089AB0
+    Asura_ReliableConnectionID &operator++() { ++m_uValue; return *this; }
+    // match: 0x01089A00
+    Asura_ReliableConnectionID operator++(int) { Asura_ReliableConnectionID xReturn = *this; ++(*this); return xReturn; }
     void Generate();
 private:
     /* 0x0000 */ unsigned int m_uValue;
