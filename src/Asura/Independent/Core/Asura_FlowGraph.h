@@ -12,6 +12,7 @@ class Asura_FlowGraph_NodeFactory;
 class Asura_Message;
 
 // pdbx: 0x187C2, 88 bytes, vtable 0x01932824
+// vtable: 0x01932824
 class Asura_FlowGraph {
 public:
     static const int iSTART_NODE_HANDLE;
@@ -37,7 +38,8 @@ public:
     bool NodeHasInputs(int iNodeHandle);
     bool NodeHasOutputs(int iNodeHandle);
     void SetParentFlowGraph(Asura_FlowGraph *pxParentFlowGraph);
-    Asura_FlowGraph *GetParentFlowGraph() const;
+    // match: 0x00C964E0
+    Asura_FlowGraph *GetParentFlowGraph() const { return m_pxParentFlowGraph; }
     // match: 0x011941F0
     void SetNodeFactory(Asura_FlowGraph_NodeFactory *pxNodeFactory) { m_pxNodeFactory = pxNodeFactory; }
     int CreateNode(unsigned int uNodeType);
@@ -61,7 +63,9 @@ private:
 };
 
 // pdbx: 0x18AB6, 36 bytes, vtable 0x01932918
+// vtable: 0x01932918
 class Asura_FlowGraph_Node {
+    friend class Asura_FlowGraph;
 public:
     enum FLOWGRAPH_NODE_EXECUTION {
         FLOWGRAPH_NODE_EXECUTION_IDLE = 0,
@@ -87,10 +91,14 @@ public:
 protected:
     static const int iNODE_MAX_OUTPUTS;
     void Finish(int iOutputNodeHandle);
-    virtual void OnEnterNode(); // vtable +0x0C
-    virtual void OnUpdateNode(); // vtable +0x10
-    virtual void OnPauseNode(bool bPaused); // vtable +0x14
-    virtual void OnExitNode(); // vtable +0x18
+    // match: 0x00C965D0
+    virtual void OnEnterNode() {} // vtable +0x0C
+    // match: 0x00C96610
+    virtual void OnUpdateNode() {} // vtable +0x10
+    // match: 0x00C96650
+    virtual void OnPauseNode(bool) {} // vtable +0x14
+    // match: 0x00C96690
+    virtual void OnExitNode() {} // vtable +0x18
     virtual bool ReadFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x1C
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x20
     virtual bool HandleMessage(const Asura_Message *pxMessage); // vtable +0x24
@@ -111,11 +119,13 @@ private:
 
 // pdbx: 0x18B6D, 8 bytes
 class Asura_FlowGraph_Comment {
+    friend class Asura_FlowGraph;
 protected:
     Asura_FlowGraph_Comment();
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream);
-    int GetHandle() const;
+    // match: 0x00C95B30
+    int GetHandle() const { return m_iHandle; }
 private:
     /* 0x0000 */ int m_iHandle;
     /* 0x0004 */ Asura_FlowGraph *m_pxParentFlowGraph;
