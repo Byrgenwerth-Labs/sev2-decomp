@@ -107,7 +107,8 @@ public:
     static bool ConsoleCmd_GetNumOfTeams(const bool bHelp);
     static bool ConsoleCmd_DisplayLevelName(const bool bHelp);
     static bool ConsoleCmd_IsCampaign(const bool bHelp);
-    static bool ShouldMoveTestsVolumesBeRendered();
+    // match: 0x015D2110
+    static bool ShouldMoveTestsVolumesBeRendered() { return s_bShowMoveTestsVolumes; }
     static void SetRenderTestVolumes(bool);
     static bool UseSpectatorCamera();
     static bool UseKillCamera();
