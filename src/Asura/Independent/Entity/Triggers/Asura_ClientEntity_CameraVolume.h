@@ -33,6 +33,7 @@ private:
 
 // pdbx: 0x15C22, 64 bytes
 class Asura_ClientEntity_CameraVolume : public Asura_ClientEntity_Activatable {
+    friend class Asura_ServerEntity_CameraVolume;
 public:
     typedef Asura_ClientEntity_Activatable PARENT;
     virtual ~Asura_ClientEntity_CameraVolume();

@@ -5,6 +5,7 @@
 class Asura_Chunk_Stream;
 class Asura_Message;
 
+// vtable: 0x019574B0
 // pdbx: 0x15BA5, 40 bytes, vtable 0x019574B0
 class Asura_ServerEntity_CameraVolume : public Asura_ServerEntity_Activatable {
 public:
@@ -12,8 +13,10 @@ public:
     virtual ~Asura_ServerEntity_CameraVolume();
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     virtual void Update();
-    virtual void OnActivation();
-    virtual void OnDeactivation();
+    // match: 0x00E79740
+    virtual void OnActivation() { SetActiveFlagAndUpdateClient(true); }
+    // match: 0x00E797A0
+    virtual void OnDeactivation() { SetActiveFlagAndUpdateClient(false); }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
 protected:
