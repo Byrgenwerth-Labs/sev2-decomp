@@ -80,7 +80,6 @@ public:
 
 
 
-
     // match: 0x014784D0
     bool ShouldUseLinkWeights() const { return m_bUseLinkWeights; }
     // match: 0x01478520

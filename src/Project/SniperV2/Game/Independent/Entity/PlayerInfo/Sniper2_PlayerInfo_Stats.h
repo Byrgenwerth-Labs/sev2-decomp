@@ -14,13 +14,11 @@ public:
     void SetPlayerSlot(PlayerSlot ePlayerSlot);
     PlayerSlot GetPlayerSlot() const;
     void SetMultiplayerTeam(Sniper2_Settings::Team eMultiplayerTeam);
-    // match: 0x01626850
-    Sniper2_Settings::Team GetMultiplayerTeam() const { return m_eMultiplayerTeam; }
+    Sniper2_Settings::Team GetMultiplayerTeam() const;
     unsigned int GetPlayerGuid() const;
     void SetPlayerGuid(unsigned int);
     void SetPlayerName(const wchar_t *pwszPlayerName);
-    // match: 0x014F9D30
-    unsigned int GetGuid() { return m_uPlayerGuid; }
+    unsigned int GetGuid();
     bool IsDestroyed();
     void Update();
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
