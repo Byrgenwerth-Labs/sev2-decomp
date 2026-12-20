@@ -58,9 +58,9 @@ void Axon_Behaviour_BTD_Dbg_OutputToActor::ReadFromChunkStream(Asura_Chunk_Strea
 void Axon_Behaviour_BTD_Dbg_OutputToActor::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << uCURRENT_CHUNK_VERSION;
+
     PARENT::WriteToChunkStream(xStream);
 }
-
 // match: 0x01844B40
 bool Axon_Behaviour_BTD_Dbg_OutputToActor::Activate()
 {
@@ -69,90 +69,90 @@ bool Axon_Behaviour_BTD_Dbg_OutputToActor::Activate()
         return false;
     }
 
+
     const PARAMS_TYPE *pxOTAParams = NULL;
+
     const Axon_BehaviourParams &xParams = GetParams();
     if (xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTD_DBG_OUTPUT_TO_ACTOR))
     {
         pxOTAParams = static_cast<const PARAMS_TYPE *>(&xParams);
+
         if (!pxOTAParams->m_axOutputStrings[PARAMS_TYPE::EVENT_ONENTRY].IsBlank())
         {
-            GetBrain().AddHeadDebugText(pxOTAParams->m_axOutputStrings[PARAMS_TYPE::EVENT_ONENTRY].GetString(), pxOTAParams->m_afDurations[PARAMS_TYPE::EVENT_ONENTRY], pxOTAParams->m_afRanges[PARAMS_TYPE::EVENT_ONENTRY], 0xFFFFFFFFu, 0u);
+            GetBrain().AddHeadDebugText(pxOTAParams->m_axOutputStrings[PARAMS_TYPE::EVENT_ONENTRY].GetString(),
+                                        pxOTAParams->m_afDurations[PARAMS_TYPE::EVENT_ONENTRY],
+                                        pxOTAParams->m_afRanges[PARAMS_TYPE::EVENT_ONENTRY],
+                                        0xFFFFFFFFu, 0u);
         }
     }
+
 
     if (!GetChild())
     {
         SetFinished(true);
         return true;
     }
-    else
+    else if (!GetChild()->Activate())
     {
-        if (!GetChild()->Activate())
+        SetFinished(true);
+        SetInError(true);
+        return false;
+    }
+    else if (GetChild()->IsFinished())
+    {
+        if (GetChild()->IsInError())
         {
-            SetFinished(true);
+
+            if (pxOTAParams != NULL && !pxOTAParams->m_axOutputStrings[PARAMS_TYPE::EVENT_ONFAILURE].IsBlank())
+            {
+                GetBrain().AddHeadDebugText(pxOTAParams->m_axOutputStrings[PARAMS_TYPE::EVENT_ONFAILURE].GetString(),
+                                            pxOTAParams->m_afDurations[PARAMS_TYPE::EVENT_ONFAILURE],
+                                            pxOTAParams->m_afRanges[PARAMS_TYPE::EVENT_ONFAILURE],
+                                            0xFFFFFFFFu, 0u);
+            }
+
             SetInError(true);
-            return false;
+
         }
         else
         {
-            if (GetChild()->IsFinished())
+            if (pxOTAParams != NULL && !pxOTAParams->m_axOutputStrings[PARAMS_TYPE::EVENT_ONSUCCESS].IsBlank())
             {
-                if (GetChild()->IsInError())
-                {
-                    if (pxOTAParams != NULL)
-                    {
-                        if (!pxOTAParams->m_axOutputStrings[PARAMS_TYPE::EVENT_ONFAILURE].IsBlank())
-                        {
-                            GetBrain().AddHeadDebugText(pxOTAParams->m_axOutputStrings[PARAMS_TYPE::EVENT_ONFAILURE].GetString(), pxOTAParams->m_afDurations[PARAMS_TYPE::EVENT_ONFAILURE], pxOTAParams->m_afRanges[PARAMS_TYPE::EVENT_ONFAILURE], 0xFFFFFFFFu, 0u);
-                        }
-                    }
-                    SetInError(true);
-                }
-                else
-                {
-                    if (pxOTAParams != NULL)
-                    {
-                        if (!pxOTAParams->m_axOutputStrings[PARAMS_TYPE::EVENT_ONSUCCESS].IsBlank())
-                        {
-                            GetBrain().AddHeadDebugText(pxOTAParams->m_axOutputStrings[PARAMS_TYPE::EVENT_ONSUCCESS].GetString(), pxOTAParams->m_afDurations[PARAMS_TYPE::EVENT_ONSUCCESS], pxOTAParams->m_afRanges[PARAMS_TYPE::EVENT_ONSUCCESS], 0xFFFFFFFFu, 0u);
-                        }
-                    }
-                }
-
-                SetFinished(true);
+                GetBrain().AddHeadDebugText(pxOTAParams->m_axOutputStrings[PARAMS_TYPE::EVENT_ONSUCCESS].GetString(),
+                                            pxOTAParams->m_afDurations[PARAMS_TYPE::EVENT_ONSUCCESS],
+                                            pxOTAParams->m_afRanges[PARAMS_TYPE::EVENT_ONSUCCESS],
+                                            0xFFFFFFFFu, 0u);
             }
         }
+
+
+        SetFinished(true);
     }
 
     return true;
 }
-
-
-
-
-
 // match: 0x01844E70
 void Axon_Behaviour_BTD_Dbg_OutputToActor::Deactivate()
 {
+
     const Axon_BehaviourParams &xParams = GetParams();
     if (xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTD_DBG_OUTPUT_TO_ACTOR))
     {
+
         const PARAMS_TYPE &xOTAParams = static_cast<const PARAMS_TYPE &>(xParams);
+
         if (!xOTAParams.m_axOutputStrings[PARAMS_TYPE::EVENT_ONEXIT].IsBlank())
         {
-            GetBrain().AddHeadDebugText(xOTAParams.m_axOutputStrings[PARAMS_TYPE::EVENT_ONEXIT].GetString(), xOTAParams.m_afDurations[PARAMS_TYPE::EVENT_ONEXIT], xOTAParams.m_afRanges[PARAMS_TYPE::EVENT_ONEXIT], 0xFFFFFFFFu, 0u);
+            GetBrain().AddHeadDebugText(xOTAParams.m_axOutputStrings[PARAMS_TYPE::EVENT_ONEXIT].GetString(),
+                                        xOTAParams.m_afDurations[PARAMS_TYPE::EVENT_ONEXIT],
+                                        xOTAParams.m_afRanges[PARAMS_TYPE::EVENT_ONEXIT],
+                                        0xFFFFFFFFu, 0u);
         }
     }
 
+
     Axon_Behaviour::Deactivate();
 }
-
-
-
-
-
-
-
 // match: 0x01844F90
 void Axon_Behaviour_BTD_Dbg_OutputToActor::Update(const float fTimeslice)
 {
@@ -170,52 +170,55 @@ void Axon_Behaviour_BTD_Dbg_OutputToActor::Update(const float fTimeslice)
         return;
     }
 
+
     const PARAMS_TYPE *pxOTAParams = NULL;
+
     const Axon_BehaviourParams &xParams = GetParams();
     if (xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTD_DBG_OUTPUT_TO_ACTOR))
     {
         pxOTAParams = static_cast<const PARAMS_TYPE *>(&xParams);
     }
 
+
     if (GetChild()->IsFinished())
     {
         if (GetChild()->IsInError())
         {
-            if (pxOTAParams != NULL)
+
+            if (pxOTAParams != NULL && !pxOTAParams->m_axOutputStrings[PARAMS_TYPE::EVENT_ONFAILURE].IsBlank())
             {
-                if (!pxOTAParams->m_axOutputStrings[PARAMS_TYPE::EVENT_ONFAILURE].IsBlank())
-                {
-                    GetBrain().AddHeadDebugText(pxOTAParams->m_axOutputStrings[PARAMS_TYPE::EVENT_ONFAILURE].GetString(), pxOTAParams->m_afDurations[PARAMS_TYPE::EVENT_ONFAILURE], pxOTAParams->m_afRanges[PARAMS_TYPE::EVENT_ONFAILURE], 0xFFFFFFFFu, 0u);
-                }
+                GetBrain().AddHeadDebugText(pxOTAParams->m_axOutputStrings[PARAMS_TYPE::EVENT_ONFAILURE].GetString(),
+                                            pxOTAParams->m_afDurations[PARAMS_TYPE::EVENT_ONFAILURE],
+                                            pxOTAParams->m_afRanges[PARAMS_TYPE::EVENT_ONFAILURE],
+                                            0xFFFFFFFFu, 0u);
             }
+
             SetInError(true);
+
         }
         else
         {
-            if (pxOTAParams != NULL)
+            if (pxOTAParams != NULL && !pxOTAParams->m_axOutputStrings[PARAMS_TYPE::EVENT_ONSUCCESS].IsBlank())
             {
-                if (!pxOTAParams->m_axOutputStrings[PARAMS_TYPE::EVENT_ONSUCCESS].IsBlank())
-                {
-                    GetBrain().AddHeadDebugText(pxOTAParams->m_axOutputStrings[PARAMS_TYPE::EVENT_ONSUCCESS].GetString(), pxOTAParams->m_afDurations[PARAMS_TYPE::EVENT_ONSUCCESS], pxOTAParams->m_afRanges[PARAMS_TYPE::EVENT_ONSUCCESS], 0xFFFFFFFFu, 0u);
-                }
+                GetBrain().AddHeadDebugText(pxOTAParams->m_axOutputStrings[PARAMS_TYPE::EVENT_ONSUCCESS].GetString(),
+                                            pxOTAParams->m_afDurations[PARAMS_TYPE::EVENT_ONSUCCESS],
+                                            pxOTAParams->m_afRanges[PARAMS_TYPE::EVENT_ONSUCCESS],
+                                            0xFFFFFFFFu, 0u);
             }
         }
+
 
         SetFinished(true);
     }
 }
 
-
-
-
-
-
-
-
 // match: 0x018451F0
 void Axon_Behaviour_BTD_Dbg_OutputToActor::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 {
     Axon_Behaviour::RenderDebugInfo(xTextPos);
-    Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 4098u, "D: %s", GetParams().GetName());
+    Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f,
+                             GetDebugTextColour(),
+                             0x1002,
+                             "D: %s", GetParams().GetName());
     xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }
