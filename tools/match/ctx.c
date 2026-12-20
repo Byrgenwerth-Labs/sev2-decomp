@@ -5,6 +5,8 @@
 #include <windows.h>
 #include <dbghelp.h>
 
+#include <capstone/x86.h>
+
 #include "match.h"
 #include "sev2/fs.h"
 
@@ -154,6 +156,214 @@ void ctx_load_local_statics(Ctx *c) {
     }
 }
 
+static u32 cv_prim_size(u32 ti) {
+    u32 mode = ti & 0xFF00u;
+    if (mode == 0x0600u) return 8;
+    if (mode >= 0x0400u) return 4;
+    switch (ti & 0xFFu) {
+        case 0x10: case 0x20: case 0x30: case 0x70: return 1;
+        case 0x11: case 0x21: case 0x31: case 0x71: case 0x72: case 0x73: return 2;
+        case 0x12: case 0x22: case 0x32: case 0x40: case 0x74: case 0x75: return 4;
+        case 0x13: case 0x23: case 0x33: case 0x41: case 0x76: case 0x77: return 8;
+        case 0x14: case 0x24: case 0x43: case 0x78: case 0x79: return 16;
+        default: return 4;
+    }
+}
+
+static void load_type_sizes(const char *dir, U32Map *out) {
+    char *path = path_join(dir, "types.tsv");
+    if (!fs_is_file(path)) {
+        free(path);
+        return;
+    }
+    u8 *data = NULL;
+    size_t size = 0;
+    if (!fs_read(path, &data, &size)) {
+        free(path);
+        return;
+    }
+    free(path);
+    const char *p = (const char *)data, *end = p + size;
+    const char *nl = memchr(p, '\n', (size_t)(end - p));
+    if (!nl) {
+        free(data);
+        return;
+    }
+    int c_ti = -1, c_sz = -1;
+    const char *hp = p;
+    if (hp + 2 <= nl && hp[0] == '#' && hp[1] == ' ') hp += 2;
+    int col = 0;
+    while (hp < nl) {
+        const char *tab = memchr(hp, '\t', (size_t)(nl - hp));
+        const char *ce = tab ? tab : nl;
+        size_t clen = (size_t)(ce - hp);
+        if (clen && hp[clen - 1] == '\r') clen--;
+        if (clen == 6 && memcmp(hp, "ti_hex", 6) == 0) c_ti = col;
+        else if (clen == 4 && memcmp(hp, "size", 4) == 0) c_sz = col;
+        col++;
+        if (!tab) break;
+        hp = tab + 1;
+    }
+    if (c_ti < 0 || c_sz < 0) {
+        free(data);
+        return;
+    }
+    int max_col = c_ti > c_sz ? c_ti : c_sz;
+    p = nl + 1;
+    while (p < end) {
+        nl = memchr(p, '\n', (size_t)(end - p));
+        const char *le = nl ? nl : end;
+        if (le > p && le[-1] == '\r') le--;
+        const char *ti_p = NULL, *sz_p = NULL;
+        size_t ti_n = 0, sz_n = 0;
+        const char *cp = p;
+        for (int ci = 0; ci <= max_col && cp <= le; ci++) {
+            const char *tab = memchr(cp, '\t', (size_t)(le - cp));
+            const char *ce = tab ? tab : le;
+            size_t clen = (size_t)(ce - cp);
+            if (ci == c_ti) { ti_p = cp; ti_n = clen; }
+            if (ci == c_sz) { sz_p = cp; sz_n = clen; }
+            if (!tab) break;
+            cp = tab + 1;
+        }
+        if (ti_n > 0 && sz_n > 0 && ti_n < 24 && sz_n < 24) {
+            char tbuf[24], sbuf[24];
+            memcpy(tbuf, ti_p, ti_n);
+            tbuf[ti_n] = 0;
+            memcpy(sbuf, sz_p, sz_n);
+            sbuf[sz_n] = 0;
+            u32 ti = 0, sz = 0;
+            if (str_parse_u32(tbuf, &ti) && str_parse_u32(sbuf, &sz) && sz > 0) umap_set(out, ti, sz);
+        }
+        p = nl ? nl + 1 : end;
+    }
+    free(data);
+}
+
+void ctx_load_frame_locals(Ctx *c) {
+    if (c->frame_locals_loaded || !c->have_tabs || !c->tabs.dir) return;
+    c->frame_locals_loaded = true;
+    char *path = path_join(c->tabs.dir, "locals.tsv");
+    if (!fs_is_file(path)) {
+        free(path);
+        return;
+    }
+    u8 *data = NULL;
+    size_t size = 0;
+    if (!fs_read(path, &data, &size)) {
+        free(path);
+        return;
+    }
+    free(path);
+    const char *p = (const char *)data, *end = p + size;
+    const char *nl = memchr(p, '\n', (size_t)(end - p));
+    if (!nl) {
+        free(data);
+        return;
+    }
+    int c_func = -1, c_kind = -1, c_off = -1, c_reg = -1, c_ti = -1;
+    const char *hp = p;
+    if (hp + 2 <= nl && hp[0] == '#' && hp[1] == ' ') hp += 2;
+    int col = 0;
+    while (hp < nl) {
+        const char *tab = memchr(hp, '\t', (size_t)(nl - hp));
+        const char *ce = tab ? tab : nl;
+        size_t clen = (size_t)(ce - hp);
+        if (clen && hp[clen - 1] == '\r') clen--;
+        if (clen == 7 && memcmp(hp, "func_va", 7) == 0) c_func = col;
+        else if (clen == 4 && memcmp(hp, "kind", 4) == 0) c_kind = col;
+        else if (clen == 6 && memcmp(hp, "offset", 6) == 0) c_off = col;
+        else if (clen == 8 && memcmp(hp, "register", 8) == 0) c_reg = col;
+        else if (clen == 8 && memcmp(hp, "type_hex", 8) == 0) c_ti = col;
+        col++;
+        if (!tab) break;
+        hp = tab + 1;
+    }
+    if (c_func < 0 || c_kind < 0 || c_off < 0) {
+        free(data);
+        return;
+    }
+    U32Map type_sizes = {0};
+    load_type_sizes(c->tabs.dir, &type_sizes);
+    int max_col = c_func;
+    if (c_kind > max_col) max_col = c_kind;
+    if (c_off > max_col) max_col = c_off;
+    if (c_reg > max_col) max_col = c_reg;
+    if (c_ti > max_col) max_col = c_ti;
+    VEC(FrameLocal) list = {0};
+    p = nl + 1;
+    while (p < end) {
+        nl = memchr(p, '\n', (size_t)(end - p));
+        const char *le = nl ? nl : end;
+        if (le > p && le[-1] == '\r') le--;
+        const char *f_p = NULL, *k_p = NULL, *o_p = NULL, *r_p = NULL, *t_p = NULL;
+        size_t f_n = 0, k_n = 0, o_n = 0, r_n = 0, t_n = 0;
+        const char *cp = p;
+        for (int ci = 0; ci <= max_col && cp <= le; ci++) {
+            const char *tab = memchr(cp, '\t', (size_t)(le - cp));
+            const char *ce = tab ? tab : le;
+            size_t clen = (size_t)(ce - cp);
+            if (ci == c_func) { f_p = cp; f_n = clen; }
+            if (ci == c_kind) { k_p = cp; k_n = clen; }
+            if (ci == c_off) { o_p = cp; o_n = clen; }
+            if (ci == c_reg) { r_p = cp; r_n = clen; }
+            if (ci == c_ti) { t_p = cp; t_n = clen; }
+            if (!tab) break;
+            cp = tab + 1;
+        }
+        u16 reg = 0;
+        bool is_cookie = false;
+        if (k_n == 5 && memcmp(k_p, "bprel", 5) == 0) {
+            reg = X86_REG_EBP;
+        } else if (k_n == 6 && memcmp(k_p, "regrel", 6) == 0) {
+            if (r_n == 3 && memcmp(r_p, "ebp", 3) == 0) reg = X86_REG_EBP;
+            else if (r_n == 3 && memcmp(r_p, "esp", 3) == 0) reg = X86_REG_ESP;
+        } else if (k_n == 11 && memcmp(k_p, "framecookie", 11) == 0) {
+            reg = X86_REG_EBP;
+            is_cookie = true;
+        }
+        if (reg && f_n > 0 && o_n > 0 && f_n < 24 && o_n < 24) {
+            char fbuf[24], obuf[24];
+            memcpy(fbuf, f_p, f_n);
+            fbuf[f_n] = 0;
+            memcpy(obuf, o_p, o_n);
+            obuf[o_n] = 0;
+            u32 fva = 0;
+            i64 off = 0;
+            if (str_parse_u32(fbuf, &fva) && str_parse_i64(obuf, &off)) {
+                u32 sz = 4;
+                if (!is_cookie && t_n > 0 && t_n < 24) {
+                    char tbuf[24];
+                    memcpy(tbuf, t_p, t_n);
+                    tbuf[t_n] = 0;
+                    u32 ti = 0;
+                    if (str_parse_u32(tbuf, &ti)) {
+                        if (ti < 0x1000u) {
+                            sz = cv_prim_size(ti);
+                        } else {
+                            const u64 *v = umap_get(&type_sizes, ti);
+                            if (v && *v > 0) sz = (u32)*v;
+                        }
+                    }
+                }
+                if (!sz) sz = 1;
+                FrameLocal fl = {fva, reg, (i32)off, sz};
+                vec_push(&list, fl);
+            }
+        }
+        p = nl ? nl + 1 : end;
+    }
+    umap_free(&type_sizes);
+    free(data);
+    c->frame_locals = list.data;
+    c->nframe_locals = list.len;
+    for (size_t i = 0; i < c->nframe_locals; i++) {
+        bool inserted = false;
+        u64 *first = umap_put(&c->frame_locals_first, c->frame_locals[i].func_va, &inserted);
+        if (inserted) *first = i;
+    }
+}
+
 void ctx_close(Ctx *c) {
     free(c->src_dir);
     free(c->build_dir);
@@ -167,6 +377,8 @@ void ctx_close(Ctx *c) {
     for (size_t i = 0; i < c->nlocal_statics; i++) free(c->local_statics[i].name);
     free(c->local_statics);
     umap_free(&c->local_statics_first);
+    free(c->frame_locals);
+    umap_free(&c->frame_locals_first);
     if (c->have_pe) {
         pe_relocs_free(&c->relocs);
         pe_imports_free(c->imports, c->nimports);

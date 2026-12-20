@@ -3,6 +3,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <capstone/x86.h>
+
 #include "match.h"
 #include "sev2/hash.h"
 
@@ -1012,6 +1014,256 @@ static Status crc_status(Cmp *m, int secno, const Place *pl, const PdbContrib *p
     return st;
 }
 
+/* ---- temporary-layout DIFF detection (VC9 -ZI $T mod-1024 wrap) ------------------------------------------------ */
+
+typedef struct {
+    u16 base;
+    i32 ours_disp;
+    i32 target_disp;
+    u32 op_size;
+} TempMove;
+
+typedef struct {
+    u16 base;
+    i32 disp;
+} TempSlot;
+
+static bool is_temp_base_disp(u16 base, i64 disp) {
+    if (base == X86_REG_EBP) return disp < 0 && disp >= (i64)INT32_MIN;
+    if (base == X86_REG_ESP) return disp >= 0 && disp <= (i64)INT32_MAX;
+    return false;
+}
+
+static bool is_rtc_frame_lea(const X86Insn *in) {
+    return in->id == X86_INS_LEA && in->op_count == 2 && in->ops[0].kind == X86OP_REG &&
+           in->ops[0].reg == X86_REG_EDI && in->ops[1].kind == X86OP_MEM && in->ops[1].base == X86_REG_EBP;
+}
+
+static int find_single_mem_op(const X86Insn *in) {
+    int idx = -1;
+    for (u8 k = 0; k < in->op_count; k++) {
+        if (in->ops[k].kind != X86OP_MEM) continue;
+        if (idx >= 0) return -1;
+        idx = (int)k;
+    }
+    return idx;
+}
+
+static bool overlaps_named_local(Ctx *c, u32 func_va, u16 base, i32 disp, u32 op_size) {
+    const u64 *first = umap_get(&c->frame_locals_first, func_va);
+    if (!first) return false;
+    i64 a0 = disp;
+    i64 a1 = (i64)disp + (op_size ? op_size : 1);
+    for (size_t i = (size_t)*first; i < c->nframe_locals && c->frame_locals[i].func_va == func_va; i++) {
+        const FrameLocal *fl = &c->frame_locals[i];
+        if (fl->reg != base) continue;
+        i64 b0 = fl->offset;
+        i64 b1 = (i64)fl->offset + fl->size;
+        if (a0 < b1 && b0 < a1) return true;
+    }
+    return false;
+}
+
+static bool bytes_differ_only_in(const u8 *a, const u8 *b, const u8 *mask, u32 off, u8 size, u8 field_off,
+                                 u8 field_size) {
+    if (!field_size || field_off + field_size > size) return false;
+    for (u8 i = 0; i < size; i++) {
+        bool in_field = i >= field_off && i < field_off + field_size;
+        if (in_field) {
+            if (mask && mask[off + i]) return false;
+        } else if ((!mask || !mask[off + i]) && a[off + i] != b[off + i]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool check_temp_layout_diff(Ctx *c, const Coff *obj, const FuncResult *f, const u8 *ours, const u8 *theirs,
+                            const u8 *mask, u32 len, u32 *nslots_out, i32 *frame_delta_out, TempSlotMap **maps_out,
+                            size_t *nmaps_out) {
+    if (nslots_out) *nslots_out = 0;
+    if (frame_delta_out) *frame_delta_out = 0;
+    if (maps_out) *maps_out = NULL;
+    if (nmaps_out) *nmaps_out = 0;
+    if (!c->dis || !ours || !theirs || !len) return false;
+    u32 ocode = func_code_length_ours(obj, f);
+    u32 tcode = func_code_length_target(c, f);
+    if (ocode != tcode || ocode > len) return false;
+    /* trailing data after code (RTC frame descriptors, jump tables) must match outside relocations */
+    for (u32 i = ocode; i < len; i++) {
+        if ((!mask || !mask[i]) && ours[i] != theirs[i]) return false;
+    }
+    VEC(TempMove) moves = {0};
+    VEC(TempSlot) unchanged = {0};
+    bool have_frame_shift = false;
+    i64 frame_ours = 0, frame_target = 0;
+    bool ok = true;
+    for (u32 off = 0; off < ocode;) {
+        X86Insn io, it;
+        if (!dis_one_x86(c->dis, ours + off, ocode - off, f->va + off, &io) ||
+            !dis_one_x86(c->dis, theirs + off, ocode - off, f->va + off, &it) || io.size != it.size) {
+            ok = false;
+            break;
+        }
+        bool any_diff = false;
+        for (u8 b = 0; b < io.size; b++) {
+            if ((!mask || !mask[off + b]) && ours[off + b] != theirs[off + b]) {
+                any_diff = true;
+                break;
+            }
+        }
+        if (!any_diff) {
+            if (!is_rtc_frame_lea(&io)) {
+                int mi = find_single_mem_op(&io);
+                if (mi >= 0 && io.disp_size > 0 && io.disp_offset + io.disp_size <= io.size) {
+                    bool rel_disp = false;
+                    for (u8 b = 0; b < io.disp_size; b++) {
+                        if (mask && mask[off + io.disp_offset + b]) rel_disp = true;
+                    }
+                    if (!rel_disp && is_temp_base_disp(io.ops[mi].base, io.ops[mi].disp)) {
+                        TempSlot ts = {io.ops[mi].base, (i32)io.ops[mi].disp};
+                        bool seen = false;
+                        for (size_t u = 0; u < unchanged.len; u++) {
+                            if (unchanged.data[u].base == ts.base && unchanged.data[u].disp == ts.disp) {
+                                seen = true;
+                                break;
+                            }
+                        }
+                        if (!seen) vec_push(&unchanged, ts);
+                    }
+                }
+            }
+            off += io.size;
+            continue;
+        }
+        if (io.id != it.id || io.op_count != it.op_count || memcmp(io.prefix, it.prefix, 4) != 0) {
+            ok = false;
+            break;
+        }
+        /* Small (<=16 byte) frame alignment shift in VC9 -RTC1 prologue/epilogue when 16-byte aligned temps wrap
+         * across 4-byte temps: sub esp, F / mov eax, F (__chkstk) / lea edi, [ebp-F] / mov ecx, F/4 / add esp, F. */
+        if (io.imm_size == 4 && io.imm_size == it.imm_size && io.imm_offset == it.imm_offset &&
+            bytes_differ_only_in(ours, theirs, mask, off, io.size, io.imm_offset, io.imm_size) && io.op_count == 2 &&
+            io.ops[0].kind == X86OP_REG && it.ops[0].kind == X86OP_REG && io.ops[0].reg == it.ops[0].reg &&
+            io.ops[1].kind == X86OP_IMM && it.ops[1].kind == X86OP_IMM) {
+            i64 vo = io.ops[1].imm, vt = it.ops[1].imm;
+            bool is_sub = io.id == X86_INS_SUB && io.ops[0].reg == X86_REG_ESP;
+            bool is_chkstk_eax = io.id == X86_INS_MOV && io.ops[0].reg == X86_REG_EAX && off < 0x30;
+            bool is_stosd_ecx = io.id == X86_INS_MOV && io.ops[0].reg == X86_REG_ECX && off < 0x40;
+            bool is_epilogue_add = io.id == X86_INS_ADD && io.ops[0].reg == X86_REG_ESP;
+            if ((is_sub || is_chkstk_eax) && vo > 0 && vt > 0 && (vo & 3) == 0 && (vt & 3) == 0 &&
+                llabs(vo - vt) <= 16) {
+                if (!have_frame_shift) {
+                    have_frame_shift = true;
+                    frame_ours = vo;
+                    frame_target = vt;
+                } else if (frame_ours != vo || frame_target != vt) {
+                    ok = false;
+                    break;
+                }
+                off += io.size;
+                continue;
+            }
+            if (is_stosd_ecx && have_frame_shift && vo * 4 == frame_ours && vt * 4 == frame_target) {
+                off += io.size;
+                continue;
+            }
+            if (is_epilogue_add && have_frame_shift && vo == frame_ours && vt == frame_target) {
+                off += io.size;
+                continue;
+            }
+            ok = false;
+            break;
+        }
+        if (io.disp_size == 0 || io.disp_size != it.disp_size || io.disp_offset != it.disp_offset ||
+            !bytes_differ_only_in(ours, theirs, mask, off, io.size, io.disp_offset, io.disp_size)) {
+            ok = false;
+            break;
+        }
+        if (is_rtc_frame_lea(&io) && is_rtc_frame_lea(&it) && have_frame_shift && -io.ops[1].disp == frame_ours &&
+            -it.ops[1].disp == frame_target) {
+            off += io.size;
+            continue;
+        }
+        int mo = find_single_mem_op(&io), mt = find_single_mem_op(&it);
+        if (mo < 0 || mo != mt) {
+            ok = false;
+            break;
+        }
+        const X86Op *oo = &io.ops[mo], *ot = &it.ops[mt];
+        if (oo->seg != ot->seg || oo->base != ot->base || oo->index != ot->index || oo->scale != ot->scale ||
+            oo->size != ot->size || oo->disp == ot->disp || !is_temp_base_disp(oo->base, oo->disp) ||
+            !is_temp_base_disp(ot->base, ot->disp)) {
+            ok = false;
+            break;
+        }
+        i32 od = (i32)oo->disp, td = (i32)ot->disp;
+        u32 opsz = oo->size ? oo->size : 1;
+        bool matched = false;
+        for (size_t i = 0; i < moves.len; i++) {
+            TempMove *mv = &moves.data[i];
+            if (mv->base == oo->base && mv->ours_disp == od) {
+                if (mv->target_disp != td) {
+                    ok = false;
+                    break;
+                }
+                if (opsz > mv->op_size) mv->op_size = opsz;
+                matched = true;
+                break;
+            }
+            if (mv->base == oo->base && mv->target_disp == td) {
+                ok = false; /* two different ours slots mapped to the same target slot */
+                break;
+            }
+        }
+        if (!ok) break;
+        if (!matched) {
+            TempMove mv = {oo->base, od, td, opsz};
+            vec_push(&moves, mv);
+        }
+        off += io.size;
+    }
+    if (ok && !moves.len) ok = false;
+    /* moved slots must not collide with any unchanged slot of the function */
+    for (size_t i = 0; ok && i < moves.len; i++) {
+        for (size_t u = 0; u < unchanged.len; u++) {
+            if (unchanged.data[u].base != moves.data[i].base) continue;
+            if (unchanged.data[u].disp == moves.data[i].ours_disp ||
+                unchanged.data[u].disp == moves.data[i].target_disp) {
+                ok = false;
+                break;
+            }
+        }
+    }
+    /* neither side's moved displacement may overlap any PDB named local of this procedure */
+    if (ok && f->pdb) {
+        ctx_load_frame_locals(c);
+        for (size_t i = 0; i < moves.len; i++) {
+            const TempMove *mv = &moves.data[i];
+            if (overlaps_named_local(c, f->va, mv->base, mv->ours_disp, mv->op_size) ||
+                overlaps_named_local(c, f->va, mv->base, mv->target_disp, mv->op_size)) {
+                ok = false;
+                break;
+            }
+        }
+    }
+    if (ok) {
+        if (nslots_out) *nslots_out = (u32)moves.len;
+        if (frame_delta_out) *frame_delta_out = have_frame_shift ? (i32)(frame_target - frame_ours) : 0;
+        if (maps_out && nmaps_out) {
+            TempSlotMap *out = xmalloc(moves.len * sizeof *out);
+            for (size_t i = 0; i < moves.len; i++) {
+                out[i] = (TempSlotMap){moves.data[i].base, moves.data[i].ours_disp, moves.data[i].target_disp};
+            }
+            *maps_out = out;
+            *nmaps_out = moves.len;
+        }
+    }
+    vec_free(&moves);
+    vec_free(&unchanged);
+    return ok;
+}
+
 /* ---- one function ---------------------------------------------------------------------------------------------- */
 
 static void compare_func(Cmp *m, FuncResult *fr) {
@@ -1054,7 +1306,33 @@ static void compare_func(Cmp *m, FuncResult *fr) {
         fr->detail = xprintf("ours %u bytes, the target's %u; %.1f%%", len, fr->expected, fr->similarity);
     } else if (k.ndiff) {
         fr->status = ST_DIFF;
-        fr->detail = xprintf("%u bytes differ, first at +0x%X; %.1f%%", k.ndiff, k.first_diff, fr->similarity);
+        bool relocs_clean = k.wrong == 0 && k.unresolved == 0 && k.extra_addr == 0;
+        if (relocs_clean && fr->sec_offset == 0 && len == sec->raw_size) {
+            const PdbContrib *pc = pdbtab_contrib_at(&c->tabs, fr->va);
+            if (pc && pc->has_crc && contrib_reloc_crc_comparable(m->obj, fr->section)) {
+                u32 rcrc = contrib_reloc_crc_original(c, m->obj, fr->section, fr->va, fr->hash_ours, fr->hash_theirs);
+                if (rcrc != pc->reloc_crc) relocs_clean = false;
+            }
+        }
+        u32 nslots = 0;
+        i32 fdelta = 0;
+        if (relocs_clean && check_temp_layout_diff(c, m->obj, fr, ours, theirs, k.mask, len, &nslots, &fdelta, NULL,
+                                                   NULL)) {
+            fr->temp_layout = true;
+            fr->temp_slots = nslots;
+            fr->temp_frame_delta = fdelta;
+            if (fdelta) {
+                fr->detail = xprintf("%u bytes differ, first at +0x%X; %.1f%%; temp layout: $T wrap (%u slot%s, "
+                                     "frame %c0x%X)",
+                                     k.ndiff, k.first_diff, fr->similarity, nslots, nslots == 1 ? "" : "s",
+                                     fdelta > 0 ? '+' : '-', (u32)(fdelta > 0 ? fdelta : -fdelta));
+            } else {
+                fr->detail = xprintf("%u bytes differ, first at +0x%X; %.1f%%; temp layout: $T wrap (%u slot%s)",
+                                     k.ndiff, k.first_diff, fr->similarity, nslots, nslots == 1 ? "" : "s");
+            }
+        } else {
+            fr->detail = xprintf("%u bytes differ, first at +0x%X; %.1f%%", k.ndiff, k.first_diff, fr->similarity);
+        }
     } else {
         fr->status = referent_status(&k, &fr->detail);
     }
@@ -1580,13 +1858,19 @@ static const PdbModule *find_pch_module(Ctx *c, const PdbModule *mod) {
 }
 
 bool compare_unit(Ctx *c, const PdbModule *mod, const Coff *obj, UnitResult *out) {
+    char *our_source = pathmap_apply(&c->paths, mod->source);
+    bool ok = compare_unit_as(c, mod, obj, our_source ? our_source : mod->source, out);
+    free(our_source);
+    return ok;
+}
+
+bool compare_unit_as(Ctx *c, const PdbModule *mod, const Coff *obj, const char *source_path, UnitResult *out) {
     memset(out, 0, sizeof *out);
     out->crc_checked = crc_variant_known;
     Cmp m = {c, mod, obj, {0}, {0}, {0}, {0}};
-    /* the path our compile was given: the module's source, rewritten; and its PCH's source when compiled with -Yu */
-    char *our_source = pathmap_apply(&c->paths, mod->source);
-    u32 hash_ours = source_path_hash(our_source ? our_source : mod->source);
-    free(our_source);
+    /* the path our compile was given (source_path: the module's source, rewritten); and its PCH's source when
+     * compiled with -Yu */
+    u32 hash_ours = source_path_hash(source_path ? source_path : mod->source);
     const PdbModule *pch_mod = find_pch_module(c, mod);
     u32 pch_ours = 0, pch_theirs = 0;
     if (pch_mod && *pch_mod->source) {

@@ -1787,32 +1787,32 @@ inline Asura_Quat::Asura_Quat() { }
 
 
 
+class Asura_IntVector_2 {
+public:
+    union {
+        struct {
+            int iX;
+            int iY;
+        };
+        int iElement[2];
+    };
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    int operator[](unsigned int) const;
+    int &operator[](unsigned int);
+    Asura_IntVector_2(int, int);
+    Asura_IntVector_2(const Asura_IntVector_2 &);
+    Asura_IntVector_2();
+    Asura_IntVector_2 operator*(int) const;
+    Asura_IntVector_2 operator+(const Asura_IntVector_2 &) const;
+    void operator+=(const Asura_IntVector_2 &);
+    Asura_IntVector_2 operator-(const Asura_IntVector_2 &) const;
+    void operator-=(const Asura_IntVector_2 &);
+    void operator*=(int);
+    void operator/=(int);
+    bool operator==(const Asura_IntVector_2 &) const;
+    bool operator!=(const Asura_IntVector_2 &) const;
+    void Zero();
+};
 
 
 
