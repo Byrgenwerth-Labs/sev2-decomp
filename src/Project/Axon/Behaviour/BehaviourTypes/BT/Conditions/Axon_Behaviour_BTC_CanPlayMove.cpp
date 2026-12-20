@@ -44,13 +44,13 @@
 
 
 
-
 // match: 0x01834090
 Axon_Behaviour_BTC_CanPlayMove::Axon_Behaviour_BTC_CanPlayMove(Axon_Brain &xBrain)
     : PARENT(AXON_BEHAVIOUR_TYPE_BTC_CAN_PLAY_MOVE, xBrain)
     , m_uCanPlayMoveFlags(0u)
+    , m_fCachedCheckConditionTimeStamp(Asura_Timers::GetServerAbsoluteTime())
 {
-    m_fCachedCheckConditionTimeStamp = Asura_Timers::GetServerAbsoluteTime(); }
+}
 // match: 0x018341E0
 bool Axon_Behaviour_BTC_CanPlayMove::IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const
 {
@@ -157,7 +157,7 @@ bool Axon_Behaviour_BTC_CanPlayMove::CheckCondition(const Axon_Behaviour_BTC_Bas
         return m_bCachedCheckConditionResult;
     }
 
-    m_bCachedCheckConditionResult = 0;
+    m_bCachedCheckConditionResult = false;
     m_fCachedCheckConditionTimeStamp = Asura_Timers::GetServerAbsoluteTime();
 
     const Axon_BehaviourParams &xParams = GetParams();
