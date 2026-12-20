@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/Asura_Entity.h"
 #include "Entity/Triggers/EffectVolume/Asura_EffectVolume_EntityParameters.h"
 

@@ -1,0 +1,455 @@
+#include "Entity/Locations/GuardZone/Sniper2_ServerNode_GuardZone.h"
+#include "Entity/Locations/OrientedNode/Sniper2_ServerNode_OrientedNode.h"
+#include "Core/Asura_HashedList.h"
+#include "ChunkSystem/Asura_Chunk_Stream.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// data: 0x01E65D78
+Asura_Hashed_List<Sniper2_ServerNode_GuardZone> Sniper2_ServerNode_GuardZone::s_xList(2);
+
+// match: 0x016167C0
+Sniper2_ServerNode_GuardZone::Sniper2_ServerNode_GuardZone(unsigned short usClassification, unsigned int uGuid)
+    : Asura_ServerNode_GuardZone(usClassification, uGuid)
+    , m_iPatrolType(0u)
+    , m_uPingPongDirection(0u)
+{
+    s_xList.AddToList(this, true);
+}
+
+// match: 0x016168D0
+Sniper2_ServerNode_GuardZone::~Sniper2_ServerNode_GuardZone()
+{
+    s_xList.RemoveFromList(this);
+}
+
+// match: 0x01616940
+void Sniper2_ServerNode_GuardZone::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
+{
+    xStream << static_cast<int>(CURRENT_CHUNK_VERSION);
+    Asura_ServerNode_GuardZone::WriteToChunkStream(xStream);
+    xStream << m_iPatrolType;
+}
+
+// match: 0x016169C0
+void Sniper2_ServerNode_GuardZone::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
+    unsigned int uVersion = 1001u;
+    xStream >> uVersion;
+    Asura_ServerNode_GuardZone::ReadFromChunkStream(xStream);
+    xStream >> m_iPatrolType;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01616A80
+Sniper2_ServerNode_OrientedNode *Sniper2_ServerNode_GuardZone::GetNearestGuardPoint(const Asura_Vector_3 &xPosition)
+{
+    if (m_iNumGuardPoints == 0) {
+
+
+        ASURA_ASSERT(false, "Sniper2_ServerNode_GuardZone::GetNearestGuardPoint - GuardZone has no guardpoints");
+        return NULL;
+    }
+    Sniper2_ServerNode_OrientedNode *pxBestPatrolPoint = NULL;
+    float fBestDistanceSq = LargeFloat;
+    for (unsigned int u = 0u; u < static_cast<unsigned int>(m_iNumGuardPoints); u++) {
+        Sniper2_ServerNode_OrientedNode *pxPatrolPoint = Sniper2_ServerNode_OrientedNode::FindEntity(m_puGuardPointGuids[u]);
+        if (pxPatrolPoint != NULL) {
+            if (pxPatrolPoint->IsOccupied()) {
+                continue;
+            }
+            float fDistanceSq = (xPosition - pxPatrolPoint->GetPosition()).MagnitudeSquared();
+            if (fBestDistanceSq > fDistanceSq) {
+                fBestDistanceSq = fDistanceSq;
+                pxBestPatrolPoint = pxPatrolPoint;
+            }
+        }
+    }
+    return pxBestPatrolPoint;
+}
+
+
+
+
+
+
+
+
+
+// match: 0x01616C70
+Sniper2_ServerNode_OrientedNode *Sniper2_ServerNode_GuardZone::GetRandomGuardPoint()
+{
+    if (m_iNumGuardPoints < 1) {
+
+        ASURA_ASSERT(false, "GuardZone::GetRandomGuardPoint - GuardZone has no Patrol Points");
+        return NULL;
+    }
+    Sniper2_ServerNode_OrientedNode *pxSelectedPoint = NULL;
+    bool bFound = false;
+    unsigned int uCount = 0u;
+    const unsigned int uCountLimit = m_iNumGuardPoints * 2;
+    while (!bFound && uCount < uCountLimit) {
+        const unsigned int uRandomIndex = Asura_Random::GetIntU(0u, m_iNumGuardPoints - 1);
+        Sniper2_ServerNode_OrientedNode *pxPatrolPoint = Sniper2_ServerNode_OrientedNode::FindEntity(m_puGuardPointGuids[uRandomIndex]);
+        uCount++;
+        if (pxPatrolPoint != NULL) {
+            if (pxPatrolPoint->IsOccupied()) {
+                continue;
+            }
+            pxSelectedPoint = pxPatrolPoint;
+            bFound = true;
+        }
+    }
+    return pxSelectedPoint;
+}
+
+// match: 0x01616DE0
+unsigned int Sniper2_ServerNode_GuardZone::GetNextLoopingPatrolOrderPos(unsigned int uPatrolOrderPos)
+{
+    unsigned int uCurrentPos = uPatrolOrderPos;
+    unsigned int uHighestPatrolPos = 0u;
+    for (unsigned int u = 0u; u < static_cast<unsigned int>(m_iNumGuardPoints); u++) {
+        Sniper2_ServerNode_OrientedNode *pxNode = Sniper2_ServerNode_OrientedNode::FindEntity(m_puGuardPointGuids[u]);
+        if (pxNode != NULL) {
+            if (pxNode->IsOccupied()) {
+                continue;
+            }
+            if (pxNode->GetPatrolOrder() > uHighestPatrolPos) {
+                uHighestPatrolPos = pxNode->GetPatrolOrder();
+            }
+        }
+    }
+
+    if (uCurrentPos >= uHighestPatrolPos) {
+        unsigned int uLowetPatrolOrderPos = 0xFFFFFFFF;
+        for (unsigned int u = 0u; u < static_cast<unsigned int>(m_iNumGuardPoints); u++) {
+            Sniper2_ServerNode_OrientedNode *pxNode = Sniper2_ServerNode_OrientedNode::FindEntity(m_puGuardPointGuids[u]);
+            if (pxNode != NULL) {
+                if (pxNode->IsOccupied()) {
+                    continue;
+                }
+                if (pxNode->GetPatrolOrder() < uLowetPatrolOrderPos) {
+                    uLowetPatrolOrderPos = pxNode->GetPatrolOrder();
+                }
+            }
+        }
+        return uLowetPatrolOrderPos;
+    } else {
+        unsigned int uBestPatrolPos = 0xFFFFFFFF;
+        for (unsigned int u = 0u; u < static_cast<unsigned int>(m_iNumGuardPoints); u++) {
+            Sniper2_ServerNode_OrientedNode *pxNode = Sniper2_ServerNode_OrientedNode::FindEntity(m_puGuardPointGuids[u]);
+            if (pxNode != NULL) {
+                if (pxNode->IsOccupied()) {
+                    continue;
+                }
+                if (pxNode->GetPatrolOrder() > uCurrentPos) {
+                    if (pxNode->GetPatrolOrder() < uBestPatrolPos) {
+                        uBestPatrolPos = pxNode->GetPatrolOrder();
+                    }
+                }
+            }
+        }
+        return uBestPatrolPos;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01617030
+Sniper2_ServerNode_OrientedNode *Sniper2_ServerNode_GuardZone::GetNextLoopingGuardPoint(const unsigned int uCurrentGPGuid)
+{
+    if (m_iNumGuardPoints < 1) {
+
+
+        ASURA_ASSERT(false, "GuardZone::GetNextLoopingGuardPoint - GuardZone has no guardpoints");
+        return NULL;
+    }
+    Sniper2_ServerNode_OrientedNode *pxCurrentPatrolPoint = Sniper2_ServerNode_OrientedNode::FindEntity(uCurrentGPGuid);
+    Sniper2_ServerNode_OrientedNode *pxSelectedPatrolPoint = NULL;
+    unsigned int uPatrolOrderPos = 0u;
+    if (pxCurrentPatrolPoint != NULL) {
+        uPatrolOrderPos = pxCurrentPatrolPoint->GetPatrolOrder();
+    } else {
+
+
+
+
+
+
+        ASURA_ASSERT(false, "GuardZone::GetNextLoopingGuardPoint - Couldn't Find Our Current Patrol Point");
+        return NULL;
+    }
+
+    uPatrolOrderPos = GetNextLoopingPatrolOrderPos(uPatrolOrderPos);
+
+    for (unsigned int u = 0u; u < static_cast<unsigned int>(m_iNumGuardPoints); u++) {
+        Sniper2_ServerNode_OrientedNode *pxPatrolPoint = Sniper2_ServerNode_OrientedNode::FindEntity(m_puGuardPointGuids[u]);
+        if (pxPatrolPoint != NULL) {
+            if (pxPatrolPoint->GetPatrolOrder() == uPatrolOrderPos) {
+                pxSelectedPatrolPoint = pxPatrolPoint;
+                break;
+            }
+        }
+    }
+    return pxSelectedPatrolPoint;
+}
+
+// match: 0x01617210
+unsigned int Sniper2_ServerNode_GuardZone::GetNextPingPongPatrolOrderPos(unsigned int uPatrolOrderPos)
+{
+    unsigned int uCurrentPos = uPatrolOrderPos;
+    unsigned int uHighestPatrolPos = 0u;
+    unsigned int uLowestPatrolPos = 0xFFFFFFFF;
+    for (unsigned int u = 0u; u < static_cast<unsigned int>(m_iNumGuardPoints); u++) {
+        Sniper2_ServerNode_OrientedNode *pxNode = Sniper2_ServerNode_OrientedNode::FindEntity(m_puGuardPointGuids[u]);
+        if (pxNode != NULL) {
+            if (pxNode->IsOccupied()) {
+                continue;
+            }
+            if (pxNode->GetPatrolOrder() > uHighestPatrolPos) {
+                uHighestPatrolPos = pxNode->GetPatrolOrder();
+            }
+            if (pxNode->GetPatrolOrder() < uLowestPatrolPos) {
+                uLowestPatrolPos = pxNode->GetPatrolOrder();
+            }
+        }
+    }
+
+    if (uCurrentPos >= uHighestPatrolPos) {
+        m_uPingPongDirection = 1u;
+    } else if (uPatrolOrderPos == 0u) {
+        m_uPingPongDirection = 0u;
+    }
+    if (m_uPingPongDirection == 1u) {
+        int iBestPatrolPos = -1;
+        for (int i = 0; i < m_iNumGuardPoints; i++) {
+            Sniper2_ServerNode_OrientedNode *pxNode = Sniper2_ServerNode_OrientedNode::FindEntity(m_puGuardPointGuids[i]);
+            if (pxNode != NULL) {
+                if (pxNode->IsOccupied()) {
+                    continue;
+                }
+                if (pxNode->GetPatrolOrder() < uCurrentPos) {
+                    if (static_cast<int>(pxNode->GetPatrolOrder()) > iBestPatrolPos) {
+                        iBestPatrolPos = pxNode->GetPatrolOrder();
+                    }
+                }
+            }
+        }
+        if (iBestPatrolPos == -1) {
+            for (int i = 0; i < m_iNumGuardPoints; i++) {
+                Sniper2_ServerNode_OrientedNode *pxNode = Sniper2_ServerNode_OrientedNode::FindEntity(m_puGuardPointGuids[i]);
+                if (pxNode != NULL) {
+                    if (pxNode->IsOccupied()) {
+                        continue;
+                    }
+                    iBestPatrolPos = pxNode->GetPatrolOrder();
+                    break;
+                }
+            }
+        }
+        if (iBestPatrolPos == -1) {
+            iBestPatrolPos = uPatrolOrderPos;
+        }
+        return iBestPatrolPos;
+    } else {
+        int iBestPatrolPos = m_iNumGuardPoints + 1;
+        for (int i = 0; i < m_iNumGuardPoints; i++) {
+            Sniper2_ServerNode_OrientedNode *pxNode = Sniper2_ServerNode_OrientedNode::FindEntity(m_puGuardPointGuids[i]);
+            if (pxNode != NULL) {
+                if (pxNode->IsOccupied()) {
+                    continue;
+                }
+                if (pxNode->GetPatrolOrder() > uCurrentPos) {
+                    if (static_cast<int>(pxNode->GetPatrolOrder()) < iBestPatrolPos) {
+                        iBestPatrolPos = pxNode->GetPatrolOrder();
+                    }
+                }
+            }
+        }
+        if (iBestPatrolPos == m_iNumGuardPoints + 1) {
+            for (int i = 0; i < m_iNumGuardPoints; i++) {
+                Sniper2_ServerNode_OrientedNode *pxNode = Sniper2_ServerNode_OrientedNode::FindEntity(m_puGuardPointGuids[i]);
+                if (pxNode != NULL) {
+                    if (pxNode->IsOccupied()) {
+                        continue;
+                    }
+                    iBestPatrolPos = pxNode->GetPatrolOrder();
+                    break;
+                }
+            }
+        }
+        if (iBestPatrolPos == m_iNumGuardPoints + 1) {
+            iBestPatrolPos = uPatrolOrderPos;
+        }
+        return iBestPatrolPos;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01617630
+Sniper2_ServerNode_OrientedNode *Sniper2_ServerNode_GuardZone::GetNextPingPongGuardPoint(const unsigned int uCurrentGPGuid)
+{
+    if (m_iNumGuardPoints == 0) {
+
+
+        ASURA_ASSERT(false, "GuardZone::GetRandomUnoccupiedGuardPoint - GuardZone has no guardpoints");
+        return NULL;
+    }
+    Sniper2_ServerNode_OrientedNode *pxCurrentPatrolPoint = Sniper2_ServerNode_OrientedNode::FindEntity(uCurrentGPGuid);
+    Sniper2_ServerNode_OrientedNode *pxSelectedPatrolPoint = NULL;
+    unsigned int uPatrolOrderPos = 0u;
+    if (pxCurrentPatrolPoint != NULL) {
+        uPatrolOrderPos = pxCurrentPatrolPoint->GetPatrolOrder();
+    } else {
+
+
+
+
+
+
+        ASURA_ASSERT(false, "GuardZone::GetNextLoopingGuardPoint - Couldn't Find Our Current Patrol Point");
+        return NULL;
+    }
+
+    uPatrolOrderPos = GetNextPingPongPatrolOrderPos(uPatrolOrderPos);
+
+    for (unsigned int u = 0u; u < static_cast<unsigned int>(m_iNumGuardPoints); u++) {
+        Sniper2_ServerNode_OrientedNode *pxPatrolPoint = Sniper2_ServerNode_OrientedNode::FindEntity(m_puGuardPointGuids[u]);
+        if (pxPatrolPoint != NULL) {
+            if (pxPatrolPoint->IsOccupied()) {
+                continue;
+            }
+            if (pxPatrolPoint->GetPatrolOrder() == uPatrolOrderPos) {
+                pxSelectedPatrolPoint = pxPatrolPoint;
+                break;
+            }
+        }
+    }
+    return pxSelectedPatrolPoint;
+}
+
+// match: 0x01617820
+unsigned int Sniper2_ServerNode_GuardZone::GetGuidFromGPPatrolOrder(const unsigned int uPatrolOrder) const
+{
+    Sniper2_ServerNode_OrientedNode *pxGuardPoint = NULL;
+    for (int i = 0; i < m_iNumGuardPoints; i++) {
+        pxGuardPoint = Sniper2_ServerNode_OrientedNode::FindEntity(m_puGuardPointGuids[i]);
+        if (uPatrolOrder == pxGuardPoint->GetPatrolOrder()) {
+            return m_puGuardPointGuids[i];
+        }
+    }
+    return 999u;
+}

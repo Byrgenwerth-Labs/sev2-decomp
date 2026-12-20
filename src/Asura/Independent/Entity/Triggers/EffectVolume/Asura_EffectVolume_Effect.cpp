@@ -1,0 +1,482 @@
+#include "Entity/Triggers/EffectVolume/Asura_EffectVolume_Effect.h"
+#include "SpecialFX/EffectVolume/Asura_EffectVolume_EffectState.h"
+#include "Collections/Deprecated/Asura_LinkList.h"
+#include "ChunkSystem/Asura_Chunk_Stream.h"
+
+// data: 0x01959D84
+const unsigned int Asura_EffectVolume_Effect::s_uChunkVersion = 1u;
+// data: 0x01959D88
+const unsigned int Asura_EffectVolume_Effect_Fog::s_uChunkVersion = 1u;
+// data: 0x01959D8C
+const unsigned int Asura_FSFXTemplate_Parameters::s_uChunkVersion = 1u;
+// data: 0x01959D90
+const unsigned int Asura_EffectVolume_Effect_FSFX::s_uChunkVersion = 1u;
+// data: 0x01959D94
+const unsigned int Asura_EffectVolume_Effect_HDRBloom::s_uChunkVersion = 1u;
+// data: 0x01959D98
+const unsigned int Asura_EffectVolume_Effect_Weather::s_uChunkVersion = 1u;
+// data: 0x01959D9C
+const unsigned int Asura_EffectVolume_Effect_PFX::s_uChunkVersion = 1u;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00E95920
+bool Asura_EffectVolume_Effect::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
+    unsigned int uVersion;
+    xStream >> uVersion;
+    if (uVersion > s_uChunkVersion) {
+
+
+        ASURA_ASSERTF(false, "Unknown chunk version %d for streaming Asura_EffectVolume_Effect", uVersion);
+        return false;
+    }
+    xStream >> m_uEffectTypeHash;
+    xStream >> m_uBlueprintHash;
+    return true;
+}
+
+// match: 0x00E95A70
+void Asura_EffectVolume_Effect::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
+{
+    xStream << s_uChunkVersion;
+    xStream << m_uEffectTypeHash;
+    xStream << m_uBlueprintHash;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00E95AF0
+Asura_EffectVolume_EffectState *Asura_EffectVolume_Effect_Fog::CreateEffectState()
+{
+    Asura_EffectVolume_EffectState_Fog *pxState = new Asura_EffectVolume_EffectState_Fog;
+    ASURA_ASSERT(pxState, "Failed to allocate memory for EffectState_Fog");
+    if (pxState != NULL) {
+        pxState->m_xFogParameters = m_xFogParamteres;
+    }
+    return pxState;
+}
+
+
+// match: 0x00E95C20
+bool Asura_EffectVolume_Effect_Fog::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
+    unsigned int uVersion;
+    xStream >> uVersion;
+    if (uVersion > s_uChunkVersion) {
+
+
+        ASURA_ASSERTF(false, "Unknown chunk version %d for streaming Asura_EffectVolume_Effect_Fog", uVersion);
+        return false;
+    }
+    if (!Asura_EffectVolume_Effect::ReadFromChunkStream(xStream)) {
+        return false;
+    }
+    m_xFogParamteres.ReadFromChunkStream(xStream);
+    return true;
+}
+
+// match: 0x00E95D70
+void Asura_EffectVolume_Effect_Fog::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
+{
+    xStream << s_uChunkVersion;
+    Asura_EffectVolume_Effect::WriteToChunkStream(xStream);
+    m_xFogParamteres.WriteToChunkStream(xStream);
+}
+
+// match: 0x00E95DF0
+void Asura_FSFXTemplate_Parameters::Clear()
+{
+    m_uTemplateHash = 0u;
+    m_fStrength = 0.0f;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00E95E50
+bool Asura_FSFXTemplate_Parameters::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
+    unsigned int uVersion;
+    xStream >> uVersion;
+    if (uVersion > s_uChunkVersion) {
+
+
+        ASURA_ASSERTF(false, "Unknown chunk version %d for Asura_FSFXTemplate_Parameters", uVersion);
+        return false;
+    }
+    xStream >> m_uTemplateHash;
+    xStream >> m_fStrength;
+    return true;
+}
+
+// match: 0x00E95FA0
+void Asura_FSFXTemplate_Parameters::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
+{
+    xStream << s_uChunkVersion;
+    xStream << m_uTemplateHash;
+    xStream << m_fStrength;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00E96020
+Asura_EffectVolume_EffectState *Asura_EffectVolume_Effect_FSFX::CreateEffectState()
+{
+    Asura_EffectVolume_EffectState_FSFX *pxState = new Asura_EffectVolume_EffectState_FSFX;
+    ASURA_ASSERT(pxState, "Failed to allocate memory for EffectState_FSFX");
+    if (pxState != NULL) {
+        pxState->SetTemplateParameter(m_xFSFXTemplateParameters);
+    }
+    return pxState;
+}
+
+
+
+
+// match: 0x00E961A0
+bool Asura_EffectVolume_Effect_FSFX::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
+    unsigned int uVersion;
+    xStream >> uVersion;
+    if (uVersion > s_uChunkVersion) {
+
+
+        ASURA_ASSERTF(false, "Unknown chunk version %d for streaming Asura_EffectVolume_Effect_FSFX", uVersion);
+        return false;
+    }
+    if (!Asura_EffectVolume_Effect::ReadFromChunkStream(xStream)) {
+        return false;
+    }
+    if (!m_xFSFXTemplateParameters.ReadFromChunkStream(xStream)) {
+        return false;
+    }
+    return true;
+}
+
+// match: 0x00E96300
+void Asura_EffectVolume_Effect_FSFX::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
+{
+    xStream << s_uChunkVersion;
+    Asura_EffectVolume_Effect::WriteToChunkStream(xStream);
+    m_xFSFXTemplateParameters.WriteToChunkStream(xStream);
+}
+
+// match: 0x00E96380
+Asura_EffectVolume_Effect_HDRBloom::Asura_EffectVolume_Effect_HDRBloom()
+    : Asura_EffectVolume_Effect(ASURA_EFFECTVOLUME_EFFECT_HDRBLOOM)
+{
+    m_xSettings.SetToDefaults();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00E965E0
+Asura_EffectVolume_EffectState *Asura_EffectVolume_Effect_HDRBloom::CreateEffectState()
+{
+    Asura_EffectVolume_EffectState_HDRBloom *pxState = new Asura_EffectVolume_EffectState_HDRBloom;
+    ASURA_ASSERT(pxState, "Failed to allocate memory for EffectState_HDRBloom");
+    if (pxState != NULL) {
+        pxState->SetHDRSettings(m_xSettings);
+    }
+    return pxState;
+}
+
+
+
+// match: 0x00E96760
+bool Asura_EffectVolume_Effect_HDRBloom::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
+    unsigned int uVersion;
+    xStream >> uVersion;
+    if (uVersion > s_uChunkVersion) {
+
+
+
+        ASURA_ASSERTF(false, "Unknown chunk version %d for streaming Asura_EffectVolume_Effect_HDRBloom", uVersion);
+        return false;
+    }
+    if (!Asura_EffectVolume_Effect::ReadFromChunkStream(xStream)) {
+        return false;
+    }
+    xStream >> m_xSettings.m_fKeyValue;
+    xStream >> m_xSettings.m_fWhitePoint;
+    xStream >> m_xSettings.m_fBlackPoint;
+    xStream >> m_xSettings.m_bDynamicExposure;
+    xStream >> m_xSettings.m_fAdaptationRate;
+    xStream >> m_xSettings.m_fMinLuminance;
+    xStream >> m_xSettings.m_fMaxLuminance;
+    xStream >> m_xSettings.m_fFixedLuminance;
+    xStream >> m_xSettings.m_bBloomEnabled;
+    xStream >> m_xSettings.m_fBloomCutoff;
+    xStream >> m_xSettings.m_fBloomStrength;
+    xStream >> m_xSettings.m_fBloomRadius;
+    xStream >> m_xSettings.m_iBloomBlurPasses;
+    xStream >> m_xSettings.m_fBloomBlurAlphaBlend;
+    return true;
+}
+
+// match: 0x00E969B0
+void Asura_EffectVolume_Effect_HDRBloom::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
+{
+    xStream << s_uChunkVersion;
+    Asura_EffectVolume_Effect::WriteToChunkStream(xStream);
+    xStream << m_xSettings.m_fKeyValue;
+    xStream << m_xSettings.m_fWhitePoint;
+    xStream << m_xSettings.m_fBlackPoint;
+    xStream << m_xSettings.m_bDynamicExposure;
+    xStream << m_xSettings.m_fAdaptationRate;
+    xStream << m_xSettings.m_fMinLuminance;
+    xStream << m_xSettings.m_fMaxLuminance;
+    xStream << m_xSettings.m_fFixedLuminance;
+    xStream << m_xSettings.m_bBloomEnabled;
+    xStream << m_xSettings.m_fBloomCutoff;
+    xStream << m_xSettings.m_fBloomStrength;
+    xStream << m_xSettings.m_fBloomRadius;
+    xStream << m_xSettings.m_iBloomBlurPasses;
+    xStream << m_xSettings.m_fBloomBlurAlphaBlend;
+}
+
+// match: 0x00E96B50
+Asura_EffectVolume_Effect_Weather::Asura_EffectVolume_Effect_Weather()
+    : Asura_EffectVolume_Effect(ASURA_EFFECTVOLUME_EFFECT_WEATHER)
+    , m_uWeatherEffectHash(0u)
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00E96C80
+Asura_EffectVolume_EffectState *Asura_EffectVolume_Effect_Weather::CreateEffectState()
+{
+
+    Asura_EffectVolume_EffectState_Weather *pxState = new Asura_EffectVolume_EffectState_Weather;
+    ASURA_ASSERT(pxState, "Failed to allocate memory for EffectState_Weather");
+    if (pxState != NULL) {
+        pxState->SetParameters(m_uWeatherEffectHash);
+    }
+    return pxState;
+}
+
+
+
+
+
+
+// match: 0x00E96E00
+bool Asura_EffectVolume_Effect_Weather::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
+    unsigned int uVersion;
+    xStream >> uVersion;
+    if (uVersion > s_uChunkVersion) {
+
+
+        ASURA_ASSERTF(false, "Unknown chunk version %d for streaming Asura_EffectVolume_Effect_Weather", uVersion);
+        return false;
+    }
+    if (!Asura_EffectVolume_Effect::ReadFromChunkStream(xStream)) {
+        return false;
+    }
+    xStream >> m_uWeatherEffectHash;
+    return true;
+}
+
+// match: 0x00E96F50
+void Asura_EffectVolume_Effect_Weather::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
+{
+    xStream << s_uChunkVersion;
+    Asura_EffectVolume_Effect::WriteToChunkStream(xStream);
+    xStream << m_uWeatherEffectHash;
+}
+
+
+
+
+
+
+
+// match: 0x00E96FD0
+Asura_EffectVolume_EffectState *Asura_EffectVolume_Effect_Shelter::CreateEffectState()
+{
+
+    Asura_EffectVolume_EffectState_Shelter *pxState = new Asura_EffectVolume_EffectState_Shelter;
+    ASURA_ASSERT(pxState, "Failed to allocate memory for EffectState_Shelter");
+    return pxState;
+}
+
+// data: 0x01BA4640
+Asura_LinkList<unsigned int> Asura_EffectVolume_Effect_PFX::s_xPFXGuidList;
+
+// match: 0x00E970E0
+Asura_EffectVolume_Effect_PFX::~Asura_EffectVolume_Effect_PFX()
+{
+    s_xPFXGuidList.Remove(m_uPFXGuid);
+}
+
+
+
+
+
+// match: 0x00E971C0
+Asura_EffectVolume_EffectState *Asura_EffectVolume_Effect_PFX::CreateEffectState()
+{
+
+    Asura_EffectVolume_EffectState_PFX *pxState = new Asura_EffectVolume_EffectState_PFX;
+    ASURA_ASSERT(pxState, "Failed to allocate memory for EffectState_PFX");
+    if (pxState != NULL) {
+        pxState->SetPFXGuid(m_uPFXGuid);
+    }
+    return pxState;
+}
+
+// match: 0x00E972F0
+void Asura_EffectVolume_Effect_PFX::SetGuid(unsigned int uGuid)
+{
+    if (m_uPFXGuid != 999u) {
+        s_xPFXGuidList.Remove(m_uPFXGuid);
+    }
+    m_uPFXGuid = uGuid;
+    s_xPFXGuidList.Push_Front(uGuid);
+}
+
+
+
+
+
+
+
+// match: 0x00E97380
+bool Asura_EffectVolume_Effect_PFX::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
+    unsigned int uVersion;
+    xStream >> uVersion;
+    if (uVersion > s_uChunkVersion) {
+
+
+        ASURA_ASSERTF(false, "Unknown chunk version %d for streaming Asura_EffectVolume_Effect_Weather", uVersion);
+        return false;
+    }
+    if (!Asura_EffectVolume_Effect::ReadFromChunkStream(xStream)) {
+        return false;
+    }
+    unsigned int uGuid;
+    xStream >> uGuid;
+    SetGuid(uGuid);
+    return true;
+}
+
+// match: 0x00E974F0
+void Asura_EffectVolume_Effect_PFX::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
+{
+    xStream << s_uChunkVersion;
+    Asura_EffectVolume_Effect::WriteToChunkStream(xStream);
+    xStream << m_uPFXGuid;
+}
+
+// match: 0x00E97570
+bool Asura_EffectVolume_Effect_PFX::PFXIsActivatedByEffectVolume(unsigned int xGuid)
+{
+    if (s_xPFXGuidList.Find(xGuid)) {
+        return true;
+    }
+    return false;
+}

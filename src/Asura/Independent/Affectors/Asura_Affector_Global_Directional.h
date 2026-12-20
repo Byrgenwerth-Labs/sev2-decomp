@@ -5,16 +5,25 @@ class Asura_Chunk_Stream;
 class Asura_Affector_Global_Directional {
 public:
     ~Asura_Affector_Global_Directional();
-    void Reset();
+    // match: 0x00B380D0
+    void Reset()
+    {
+        m_uFlags = 0;
+        m_bActive = 1;
+        m_xVelocity = Asura_Maths::ZeroVector3;
+        m_xBBConstraints.Reset();
+    }
     void SetConstraints(const Asura_Bounding_Box &);
     // match: 0x00B363C0
     const Asura_Bounding_Box &GetAffectorBoundingBox() const { return m_xBBConstraints; }
     void ReadFromChunkStream(Asura_Chunk_Stream &);
     void WriteToChunkStream(Asura_Chunk_Stream &) const;
     void SetAsActive(const bool);
-    bool IsActive() const;
+    // match: 0x00B37880
+    bool IsActive() const { return m_bActive; }
     void SetVelocity(const Asura_Vector_3 &xVel);
-    const Asura_Vector_3 &GetVelocity();
+    // match: 0x00B38720
+    const Asura_Vector_3 &GetVelocity() { return m_xVelocity; }
     // match: 0x00B36400
     static void SetGlobalDirectionalAffectorBoundingBoxConstraints(const Asura_Bounding_Box &xBB)
     {
@@ -22,7 +31,13 @@ public:
     }
     static const Asura_Bounding_Box &GetGlobalDirectionalAffectorBoundingBoxConstraints();
     static void ResizeGlobalDirectionalAffectorBoundingBoxConstraints();
-    static void ResetGlobalDirectionalAffectorBoundingBoxConstraints();
+    // match: 0x00B37210
+    static void ResetGlobalDirectionalAffectorBoundingBoxConstraints()
+    {
+        Asura_Bounding_Box xTempBB;
+        xTempBB.MinX = xTempBB.MinY = xTempBB.MinZ = xTempBB.MaxX = xTempBB.MaxY = xTempBB.MaxZ = 0.0f;
+        SetGlobalDirectionalAffectorBoundingBoxConstraints(xTempBB);
+    }
 
 protected:
     union {

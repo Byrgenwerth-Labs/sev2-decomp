@@ -31,7 +31,9 @@ protected:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     static Asura_ServerEntity_DynamicMusicTrigger *FindEntityByHash(unsigned int uHash);
-    static const Asura_Hashed_List<Asura_ServerEntity_DynamicMusicTrigger> *GetList();
+    // match: 0x00E7F5C0
+    // stop: EXTRA .rtc$IMZ/.rtc$TMZ in Asura_ServerEntity_DynamicMusicTrigger.obj
+    static const Asura_Hashed_List<Asura_ServerEntity_DynamicMusicTrigger> *GetList() { return &s_xList; }
     /* 0x0028 */ unsigned int m_uHash;
     /* 0x002C */ Asura_ServerEntity_DynamicMusicTrigger::DMS_TRIGGER_ENTITY_TYPE m_eType;
 public:

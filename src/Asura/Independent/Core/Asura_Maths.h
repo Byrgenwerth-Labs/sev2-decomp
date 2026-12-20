@@ -645,10 +645,10 @@ inline Asura_Vector_2 &Asura_Vector_2::RandomDirectionSeeded() { return RandomDi
 
 
 
-
-
-
-
+// match: 0x01218520
+inline Asura_Vector_2 &Asura_Vector_2::RandomDirection() { return RandomDirection(Asura_Random::GetSharedGenerator()); }
+// match: 0x01218580
+inline Asura_Vector_2 &Asura_Vector_2::RandomVector() { return RandomVector(Asura_Random::GetSharedGenerator()); }
 
 
 
@@ -1375,15 +1375,15 @@ inline void Asura_Bounding_Box::Shrink(const float fDecrease)
 
 
 
+// match: 0x00CA7F70
+inline float Asura_Bounding_Box::GetSurfaceArea() const
+{
+    const float fLength = MaxX - MinX;
+    const float fWidth = MaxZ - MinZ;
+    const float fHeight = MaxY - MinY;
 
-
-
-
-
-
-
-
-
+    return (fLength * fWidth + fHeight * fWidth + fLength * fHeight) * 2.0f;
+}
 
 
 
@@ -1402,7 +1402,7 @@ inline void Asura_Bounding_Box::Shrink(const float fDecrease)
 
 
 // match: 0x00FCE420
-// stop: SHARED REFERENT module-local helper copy (tool gap)
+// stop: SHARED REFERENT module-local LargeFloat copy (tool gap)
 inline void Asura_Bounding_Rectangle::Reset()
 {
 
@@ -2219,6 +2219,7 @@ static inline unsigned int Power(unsigned int x, unsigned int y)
 class Asura_RGBA;
 
 class Asura_SphericalHarmonics_Order2_RGB {
+    friend class Asura_Chunk_Stream;
     enum { NUMBER_OF_TERMS = 4, NUMBER_OF_COEFFICIENTS = 12 };
 
 public:
@@ -2670,8 +2671,8 @@ public:
         m_xCentre = Asura_AVector3(xBB.CalculateCentre());
         m_xOrientation.Identity();
     }
+
     // match: 0x00DCB160
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB, const Asura_AVector3 &xCentre)
     {
         SetHalfExtents(xBB);
@@ -2679,16 +2680,16 @@ public:
         m_xCentre += xCentre;
         m_xOrientation.Identity();
     }
+
     // match: 0x00E29CA0
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB, const Asura_AMatrix3x3 &xOrientation)
     {
         SetHalfExtents(xBB);
         m_xCentre = Asura_AVector3(xBB.CalculateCentre()) * xOrientation;
         SetOrientation(xOrientation);
     }
+
     // match: 0x00E2D250
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB, const Asura_AVector3 &xCentre, const Asura_AMatrix3x3 &xOrientation)
     {
         SetHalfExtents(xBB);
@@ -3023,3 +3024,23 @@ inline float Asura_Bounding_Rectangle::GetWidth() const { return Asura_Maths::Ab
 
 // match: 0x00CF0D20
 inline float Asura_Bounding_Rectangle::GetHeight() const { return Asura_Maths::Abs(MaxY - MinY); }
+
+// match: 0x00FC4310
+inline void Asura_Bounding_Rectangle::Clip(const Asura_Bounding_Rectangle &xParentRect, const Asura_Bounding_Rectangle &xChildRect)
+{
+    if (xParentRect.MinX > xChildRect.MaxX || xChildRect.MinX > xParentRect.MaxX || xParentRect.MinY > xChildRect.MaxY || xChildRect.MinY > xParentRect.MaxY) {
+        MaxX = MinX;
+        MaxY = MinY;
+    } else {
+        MinX = (xParentRect.MinX > xChildRect.MinX) ? xParentRect.MinX : xChildRect.MinX;
+        MaxX = (xChildRect.MaxX > xParentRect.MaxX) ? xParentRect.MaxX : xChildRect.MaxX;
+        MinY = (xParentRect.MinY > xChildRect.MinY) ? xParentRect.MinY : xChildRect.MinY;
+        MaxY = (xChildRect.MaxY > xParentRect.MaxY) ? xParentRect.MaxY : xChildRect.MaxY;
+    }
+}
+
+// match: 0x00FC42B0
+inline void Asura_Bounding_Rectangle::Clip(const Asura_Bounding_Rectangle &xParentRect)
+{
+    Clip(xParentRect, *this);
+}

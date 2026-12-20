@@ -1,0 +1,93 @@
+#include "Entity/GhostImage/Sniper2_ServerEntity_GhostImage.h"
+#include "Entity/GhostImage/Sniper2_Message_GhostImage.h"
+#include "Entity/Sniper2_Entity_Classification.h"
+#include "Network/Asura_Message.h"
+#include "Network/Asura_Network.h"
+
+
+
+
+
+
+
+
+
+
+// data: 0x01E6617C
+Asura_Hashed_List<Sniper2_ServerEntity_GhostImage> Sniper2_ServerEntity_GhostImage::s_xList(4);
+
+
+// match: 0x016463B0
+Sniper2_ServerEntity_GhostImage::Sniper2_ServerEntity_GhostImage(unsigned short uClassification, unsigned int uGuid)
+    : Asura_Entity_Server(uClassification, uGuid)
+    , m_uOwnerGuid(999)
+    , m_bIsVisible(false)
+    , m_xPosition(Asura_Maths::ZeroVector3)
+    , m_xOrientation(Asura_Maths::IdentityQuat)
+{
+    SetNeverUpdateClient();
+    SetNeverUpdates(true);
+
+    s_xList.AddToList(this, true);
+}
+
+// match: 0x01646560
+Sniper2_ServerEntity_GhostImage::~Sniper2_ServerEntity_GhostImage()
+{
+    s_xList.RemoveFromList(this);
+}
+
+
+// match: 0x016465D0
+Asura_Entity *Sniper2_ServerEntity_GhostImage::Create(unsigned int uGuid)
+{
+    Sniper2_ServerEntity_GhostImage *pxGhostImage = new Sniper2_ServerEntity_GhostImage(SNIPER2_ENTITYCLASS_GHOSTIMAGE, uGuid);
+    return pxGhostImage;
+}
+
+// match: 0x01646680
+Sniper2_ServerEntity_GhostImage *Sniper2_ServerEntity_GhostImage::Create(unsigned int uGuid, Asura_Vector_3 xPos, Asura_Matrix_3x3 xOri, unsigned int uOwnerGuid)
+{
+    Sniper2_ServerEntity_GhostImage *pxGhostImage = new Sniper2_ServerEntity_GhostImage(SNIPER2_ENTITYCLASS_GHOSTIMAGE, uGuid);
+    pxGhostImage->SetGhostImagePosition(xPos);
+    Asura_Quat xOriQuat;
+    xOriQuat.FromMatrix(xOri);
+    pxGhostImage->SetGhostImageOrientation(xOriQuat);
+    pxGhostImage->SetGhostImageOwnerGuid(uOwnerGuid);
+    return pxGhostImage;
+}
+
+// match: 0x01646990
+bool Sniper2_ServerEntity_GhostImage::HandleMessage(const Asura_Message *pxMessage)
+{
+    if (pxMessage != NULL) {
+        switch (pxMessage->GetMsgID()) {
+        case ASURA_MSG_CLIENT_REQUESTCREATEMSG:
+            MakeClientUpdateMessage();
+            return true;
+        }
+    }
+    return Asura_Entity_Server::HandleMessage(pxMessage);
+}
+
+// match: 0x01646A40
+void Sniper2_ServerEntity_GhostImage::MakeClientUpdateMessage()
+{
+    Asura_Message *pxMsg = Asura_Network::CreateMessage(ASURA_MSG_CLIENTUPDATE, sizeof(Sniper2_Message_GhostImage_ClientUpdate), GetClassification(), NULL);
+    if (pxMsg == NULL) {
+        return;
+    }
+    Sniper2_Message_GhostImage_ClientUpdate *pxMsgData = static_cast<Sniper2_Message_GhostImage_ClientUpdate *>(pxMsg->GetData());
+    pxMsgData->FillGhostImage(this);
+    pxMsg->UseGuaranteedDelivery();
+    Send(pxMsg, 2);
+}
+
+// match: 0x01646AF0
+void Sniper2_ServerEntity_GhostImage::SetIsGhostImageVisible(bool bVisible)
+{
+    if (bVisible != m_bIsVisible) {
+        m_bIsVisible = bVisible;
+        MakeClientUpdateMessage();
+    }
+}

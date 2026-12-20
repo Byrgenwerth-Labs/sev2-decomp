@@ -109,8 +109,10 @@ public:
     // match: 0x011576B0
     bool GetDecrypt() const { return m_bDecryptEnabled; }
     void SetDecryptTime(float);
+    // match: 0x011576F0
     float GetDecryptTime() const { return m_fDecryptTime; }
     void SetDecryptChangeCharTime(float);
+    // match: 0x01157730
     float GetDecryptChangeCharTime() const { return m_fDecryptChangeCharTime; }
 
     void SetAlphaFadeTime(float);

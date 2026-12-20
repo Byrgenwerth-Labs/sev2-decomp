@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/Asura_Entity.h"
 #include "Entity/Triggers/EffectVolume/Asura_EffectVolume_EntityParameters.h"
 
@@ -18,14 +19,16 @@ public:
     Asura_EffectVolume_EntityParameters &GetData();
     static Asura_Entity *Create(unsigned int uGuid);
     virtual void MakeCreateMessage(unsigned int uRequestingClient, bool bSendGuaranteed);
-    virtual void MakeClientUpdateMessage();
+    // match: 0x00E995F0
+    virtual void MakeClientUpdateMessage() {}
     static void CreateFromChunkStream(const unsigned int uGuid, Asura_Chunk_Stream &xStream);
     static Asura_ServerEntity_EffectVolume *FindEntity(unsigned int);
     static const Asura_Hashed_List<Asura_ServerEntity_EffectVolume> *GetList();
     Asura_ServerEntity_EffectVolume(unsigned short usClassification, unsigned int uGuid);
     virtual ~Asura_ServerEntity_EffectVolume();
 protected:
-    virtual bool CanBeSavedToChunk() const;
+    // match: 0x00E99630
+    virtual bool CanBeSavedToChunk() const { return true; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;

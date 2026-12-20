@@ -128,18 +128,21 @@ inline void Asura_Physics_Tri::GetNormal(Asura_AVector3 &xNormal) const
 }
 
 // match: 0x010E1A30
+// stop: incomplete: caller in Asura_Physics_CCD.cpp not yet reconstructed
 inline void Asura_Physics_Tri::GetEdge0(Asura_AVector3 &xEdge) const
 {
     xEdge = m_xV[1] - m_xV[0];
 }
 
 // match: 0x010E1AB0
+// stop: incomplete: caller in Asura_Physics_CCD.cpp not yet reconstructed
 inline void Asura_Physics_Tri::GetEdge1(Asura_AVector3 &xEdge) const
 {
     xEdge = m_xV[2] - m_xV[1];
 }
 
 // match: 0x010E1B30
+// stop: incomplete: caller in Asura_Physics_CCD.cpp not yet reconstructed
 inline void Asura_Physics_Tri::GetEdge2(Asura_AVector3 &xEdge) const
 {
     xEdge = m_xV[0] - m_xV[2];
@@ -172,6 +175,7 @@ inline void Asura_Physics_Tri::Transform(const Asura_AMatrix3x3 &xOri, const Asu
 }
 
 // match: 0x010E1C80
+// stop: incomplete: caller in Asura_Physics_CCD.cpp not yet reconstructed
 inline void Asura_Physics_Tri::GetCentreAndHalfExtentAlongAxis(const Asura_AVector3 &xAxis, float &fCentre, float &fHalfExtent) const
 {
     const float fDot0 = m_xV[0] * xAxis;
@@ -193,6 +197,7 @@ inline void Asura_Physics_Tri::GetCentreAndHalfExtentAlongAxis(const Asura_AVect
 }
 
 // match: 0x010E7D60
+// stop: incomplete: caller in Asura_Physics_CCD.cpp not yet reconstructed
 inline Asura_AVector3 Asura_Physics_Tri::GetSupportPoint(const Asura_AVector3 &xAxis) const
 {
     float fDot0 = m_xV[0] * xAxis;

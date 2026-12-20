@@ -137,5 +137,5 @@ protected:
     static const char *Platform_GetStatNameFromStatID(unsigned int);
     static bool Cmd_IsInitComplete(bool);
     static bool Cmd_ResetAllStats(bool);
-    static Sniper2_Stat_Data s_axStats[97];
+    static Sniper2_Stat_Data s_axStats[SNIPER2_MAX_NUM_STATID];
 };

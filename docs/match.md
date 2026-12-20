@@ -13,10 +13,12 @@ match.exe src/<path>.cpp [--summary] [--keep] [--verbose]   compile and compare 
 match.exe src/<path>.cpp --diff <name|0xVA> [--diff ...]    ours against the target's, side by side (repeatable)
 match.exe src/<path>.cpp --diff-all                          the --diff view of every function that is not MATCH
 match.exe src/<path>.cpp --temp-offset                       measure the VC9 -ZI $T counter offset (mod 1024)
+match.exe src/<path>.cpp --includes                          original PDB headers + MD5s against our deps record
 match.exe src/<path>.cpp --cmd                               the command lines and the environment, no compile
 match.exe --all [--summary] [--jobs N]                       every unit under src/: one line per unit, then totals
 match.exe --gate [--report <report.json>] [--jobs N]         every unit, then the byte gate (and the progress report)
 match.exe --temp-stops [<unit>...] [--write] [--jobs N]      stop temp-layout DIFFs, lift temp stops that MATCH again
+match.exe --merge-check [<git-rev>]                          check changed files for duplicate defs/annots and line shifts
 match.exe --disasm <0xVA|name> [<0xVA|name> ...] [--size N]  the target's code, referents and float constants named
 ```
 
@@ -97,6 +99,15 @@ them with it (module 376, for one: no matching contribution in the module, so ou
 first: matched and compared normally). A module's `.rtc` contribution that the object lacks is `MISSING`. A unit
 that claims anything claims its `.rtc` sections.
 
+In single-unit mode, when an `.rtc` section is not `MATCH` (or with `--verbose`), `match.exe` prints an `.rtc`
+association diagnostic (`rtc:` lines): each `.rtc$*` section's COFF COMDAT selection and associated section (with
+its symbol and ownership: module-owned, `SHARED` kept in another module, or `EXTRA`), whether the target module has
+any `.rtc` contribution, and when it has none, the likely triggers from the original object's PDB file list
+(`files.tsv`, `types.tsv`, `members.tsv`, `functions.tsv`): classes with member arrays of a type with a constructor
+or destructor whose inline constructor/destructor the PDB places in a header (grouped by erased template name,
+non-templates first), plus other header-inline callers of the vector constructor/destructor iterator helpers
+(`xrefs.tsv`), noting whether our source includes each header and defines those inline functions.
+
 **Vtables.** Each vtable (`??_7Class@@6B@`, a secondary one `??_7Class@@6BBase@@@`) is a COMDAT of its own in
 `.rdata`, one 4-byte address per slot, and the linker keeps one module's copy (`contribs.tsv`). The object's vtables
 are found by their publics and compared by size (slots), bytes and slot referents (a function, through its
@@ -130,6 +141,17 @@ vtables (the `??_7` publics whose contribution is the module's) that the object 
   scratch folders; two runs of the same unit at once race only on `build\obj\`.
 - `--cmd` prints the precompiled header's line, the unit's line, both working directories and the environment. The
   unit's line is the one its deps record keeps: the scratch folder shows as `build\tmp\match-<pid>-<n>`.
+- **`--includes`** (`match.exe src/<path>.cpp --includes`) compares the headers the original object read
+  (`files.tsv` and its MD5 checksums for the module) against the headers our compile read (its deps record,
+  reusing the cached object or compiling when needed): original headers our compile did not include (noting whether
+  each exists on disk and its MD5 comparison), our unit headers the original did not read (separating extra headers
+  pulled in by the precompiled header for `-Yu` units), and headers included in both with MD5 match/mismatch hints.
+- **`--merge-check [<git-rev>]`** runs a fast post-merge check without compiling on every `.c`/`.cpp`/`.h`/`.hpp`/`.inl`
+  file under `src\` changed since `<git-rev>` (default: `git merge-base HEAD main`): duplicate inline or template
+  function definitions within one header (ignoring distinct overloads and mutually exclusive `#if`/`#else` branches),
+  duplicate annotations (`// match:`, `// data:`, `// vtable:` within a file or across `src\`, and duplicate
+  `// addr:` in one file), and `linecheck` opening-brace / header-range shifts against the PDB. Exits `1` on any
+  duplicate definition or annotation, `0` when none are found, and `2` on git or setup errors.
 
 ## The precompiled header
 
@@ -301,11 +323,13 @@ header inline functions), packing up to 32 statics per guard word within a funct
 ## Annotations
 
 The unit and every header under `src\` that its compile read (the PCH's recorded files included) are scanned for
-`// match: 0x<va>`, `// data: 0x<va>`, `// vtable: 0x<va>` and `// addr: 0x<va>` lines (AGENTS.md, "Units"), with
-the `// stop:` and `// pending:` lines that follow, then the name of the function defined next (the qualified name
+`// match: 0x<va>`, `// data: 0x<va>`, `// vtable: 0x<va>` and `// addr: 0x<va>` lines (AGENTS.md, "Units"), treating
+LF, CRLF, bare CR, UTF-8 BOM and UTF-16LE/BE alike, accepting flexible horizontal spacing after `//`, and skipping
+intervening `// stop:`, `// pending:`, qualified-name (`// Class::Method`) and `/* ... */` comments before single-
+or multi-line signatures. Then the name of the function defined next (the qualified name
 before its parameter list, including every C++03 operator: `Class::Method`, `Class::~Class`, `operator new[]`,
 `operator delete[]`, `Class::operator==`, `Class::operator()`, conversion operators such as `operator const void *`,
-and template operators) or of the variable defined next (the qualified name before
+function-pointer return types, and template operators) or of the variable defined next (the qualified name before
 its initialiser, array bounds, constructor arguments or `;`: `Class::s_pxInstance`, `g_afTable`; for a pointer to a
 function, the name in the parentheses), of the class defined next (`class`/`struct` and its name), or of the
 declaration that follows (a function's or a variable's). A `// match:` line before a template definition (a function
@@ -320,8 +344,10 @@ module; a `// vtable:` address must be a vtable's public, of the class defined n
 claims nothing: its address must be a procedure, global or public of the PDB, of the name the declaration gives. It
 may share an address with the `// match:` or `// data:` line of the unit that defines what it declares. Errors: an address where no PDB procedure starts, a name that is not the
 PDB's (an unqualified name may stand for the PDB's qualified one), a function annotated twice, both `stop:` and
-`pending:`, an annotation in the unit of a procedure that the PDB places in another module, no definition after
-the annotation. A **claimed** function (`match:` without `stop:` or `pending:`) that is compared and not `MATCH`
+`pending:`, an annotation in the unit of a procedure that the PDB places in another module, a `;`-terminated
+declaration after `// match:`, no definition after the annotation. A unit's own `// match:`, `// data:` or
+`// vtable:` annotation that could not be attached to any compared item in that unit prints a `WARN` line instead of
+being dropped silently. A **claimed** function (`match:` without `stop:` or `pending:`) that is compared and not `MATCH`
 makes the exit code 1; a header's annotation of a function this compile did not emit is ignored.
 
 ## --diff and --disasm

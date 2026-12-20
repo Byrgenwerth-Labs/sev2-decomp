@@ -1,0 +1,199 @@
+#include "ChunkSystem/Asura_Chunk_DynamicMusic.h"
+#include "ChunkSystem/Asura_Chunk_Stream.h"
+#include "Collections/Asura_Collection_HashTable.h"
+#include "Sound/Asura_Dynamic_Music_System.h"
+#include "Sound/Asura_Dynamic_Music_System_Automation.h"
+#include "Sound/Asura_Dynamic_Music_System_Triggers.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00C23B40
+// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
+bool Asura_Chunk_DynamicMusic::Process(Asura_Chunk_Stream &xStream)
+{
+    ASURA_ASSERT(Version <= ASURA_CHUNK_DYNAMICMUSIC_VERSION, "Unknown chunk version");
+    if (Version < 2) {
+        int iNumLayers = 0;
+        xStream >> iNumLayers;
+        for (int i = 0; i < iNumLayers; i++) {
+            xStream >> Asura_Dynamic_Music_System::s_axLayerNames[i];
+        }
+    }
+
+    int iNumberOfTracks = 0;
+    xStream >> iNumberOfTracks;
+    for (int i = 0; i < iNumberOfTracks; i++) {
+        Asura_Dynamic_Music_TrackData *pxTrack = Asura_Dynamic_Music_System::CreateNewTrack();
+        if (pxTrack != NULL) {
+            pxTrack->ReadFromChunkStream(xStream);
+        }
+    }
+
+    int iNumTriggerData = 0;
+    xStream >> iNumTriggerData;
+    for (int i = 0; i < iNumTriggerData; i++) {
+        Asura_Dynamic_Music_Trigger_Data *pxData = Asura_Dynamic_Music_System::CreateNewTriggerData();
+        if (pxData != NULL) {
+            pxData->ReadFromChunkStream(xStream);
+        }
+    }
+
+    return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00C24280
+// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
+bool Asura_Chunk_DynamicMusic_Common::Process(Asura_Chunk_Stream &xStream)
+{
+    ASURA_ASSERT(Version <= ASURA_CHUNK_DYNAMICMUSIC_COMMON_VERSION, "Unknown chunk version");
+    int iNumLayers = 0;
+    xStream >> iNumLayers;
+    for (int i = 0; i < iNumLayers; i++) {
+        xStream >> Asura_Dynamic_Music_System::s_axLayerNames[i];
+    }
+
+    int iNumberOfTracks = 0;
+    xStream >> iNumberOfTracks;
+    for (int i = 0; i < iNumberOfTracks; i++) {
+        Asura_Dynamic_Music_TrackData *pxTrack = Asura_Dynamic_Music_System::CreateNewTrack();
+        if (pxTrack != NULL) {
+            pxTrack->ReadFromChunkStream(xStream);
+        }
+    }
+
+    int iNumTriggerData = 0;
+    xStream >> iNumTriggerData;
+    for (int i = 0; i < iNumTriggerData; i++) {
+        Asura_Dynamic_Music_Trigger_Data *pxData = Asura_Dynamic_Music_System::CreateNewTriggerData();
+        if (pxData != NULL) {
+            pxData->ReadFromChunkStream(xStream);
+        }
+    }
+
+    if (Version > 1) {
+        Asura_DMS_Automation::ClearPresetList();
+
+        Asura_Collection_HashTable<unsigned int, Asura_DMS_Automation_Preset *, Asura_Default_Hash<unsigned int> > *pxAutomationPresets = &Asura_DMS_Automation::s_xPresets;
+
+        int iNumAutomation = 0;
+        xStream >> iNumAutomation;
+
+        while (iNumAutomation) {
+            unsigned int uHash = 0u;
+            xStream >> uHash;
+
+            Asura_DMS_Automation_Preset *pxNewPreset = new Asura_DMS_Automation_Preset;
+            pxNewPreset->ReadFromChunkStream(xStream);
+
+            pxAutomationPresets->Insert(uHash, pxNewPreset);
+
+            iNumAutomation--;
+        }
+    }
+
+    return true;
+}
+
+// match: 0x00C24600
+// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
+bool Asura_Chunk_DynamicMusic_Ingame_State::Process(const char *pcChunkBuffer)
+{
+    Asura_Chunk_ChunkBuffer_Stream xStream(pcChunkBuffer);
+    return Process(xStream);
+}
+
+// match: 0x00C246C0
+// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
+bool Asura_Chunk_DynamicMusic_Ingame_State::Process(Asura_Chunk_Stream &xStream)
+{
+    Asura_Dynamic_Music_System::ReadStateFromChunkStream(xStream);
+    return true;
+}
+
+// match: 0x00C24720
+// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
+void Asura_Chunk_DynamicMusic_Ingame_State::Create(Asura_SaveBlock_Base &xSaveBlock)
+{
+    Asura_Chunk_SaveBlock_Stream xStream(&xSaveBlock);
+
+    xStream.WriteChunk_Start(0x474D5944, 0, 0);
+
+    Asura_Dynamic_Music_System::WriteStateToChunkStream(xStream);
+
+    xStream.WriteChunk_End();
+}

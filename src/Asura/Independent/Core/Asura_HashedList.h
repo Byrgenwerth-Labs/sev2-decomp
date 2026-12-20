@@ -25,7 +25,7 @@ public:
     bool RemoveFromListIfPresent(const T *);
     bool RemoveFromList(const T *);
     T *FindObject(const unsigned int, const bool) const;
-    T *FindEntity(const unsigned int, const bool) const;
+    T *FindEntity(const unsigned int uGuid, const bool bIncludeDestroyed = true) const;
     int GetHashIndex(const unsigned int) const;
     bool IsEmpty() const;
     int GetNumEntries() const;
@@ -217,13 +217,12 @@ int Asura_Hashed_List<T>::GetHashIndex(const unsigned int uGuid) const
     return uGuid & (m_uHashSize - 1);
 }
 
-
-
-
-
-
-
-
+// match: 0x00DD9E90
+template <typename T>
+T *Asura_Hashed_List<T>::FindEntity(const unsigned int uGuid, const bool bIncludeDestroyed) const
+{
+    return FindObject(uGuid, bIncludeDestroyed);
+}
 
 
 
@@ -309,6 +308,7 @@ public:
     // match: 0x010D73C0
     Asura_Hashed_List_It(const Asura_Hashed_List<T> *pxList, const bool bIgnoreDestroyedEntities = true)
     {
+
         ASURA_ASSERT(pxList, "");
         m_pxList = pxList;
         m_pxList->StartIteration();
@@ -468,3 +468,14 @@ void Asura_Hashed_List_Deleter_It<T>::Restart()
     m_pxCurrentNode = NULL;
     Next();
 }
+
+template <typename T>
+class Asura_Hashed_List_ConstIt : public Asura_Hashed_List_It<T> {
+    Asura_Hashed_List_ConstIt(const Asura_Hashed_List_ConstIt &);
+    Asura_Hashed_List_ConstIt &operator=(const Asura_Hashed_List_ConstIt &);
+public:
+    Asura_Hashed_List_ConstIt(const Asura_Hashed_List<T> &, const bool = true);
+    Asura_Hashed_List_ConstIt(const Asura_Hashed_List<T> *, const bool = true);
+    const T *GetCurrent() const;
+    const T *operator()() const;
+};

@@ -3,6 +3,7 @@
 #include "Core/Asura_Maths.h"
 
 class Asura_CompressedVector3_Base {
+    friend class Asura_Chunk_Stream;
 protected:
     unsigned int m_uCompressedData;
 };

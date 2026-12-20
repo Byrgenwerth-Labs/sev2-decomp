@@ -1,0 +1,770 @@
+#include "ChunkSystem/Asura_Chunk_StreamingBackgroundSound.h"
+#include "ChunkSystem/Asura_Chunk_Stream.h"
+#include "Sound/Asura_StreamingBackgroundSound_System.h"
+#include "Volume/Asura_VolumeGroup.h"
+#include "Core/Asura_AABB_Tree.h"
+#include "Core/Asura_ModificationInfo.h"
+
+static const int ASURA_CHUNK_STREAMINGBACKGROUNDSOUND_VERSION = 14;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00C629A0
+bool Asura_Chunk_StreamingBackgroundSound::Process(Asura_Chunk_Stream &xStream) const
+{
+    ASURA_ASSERT(Version<=ASURA_CHUNK_STREAMINGBACKGROUNDSOUND_VERSION, "Unknown chunk version");
+    Asura_StreamingBackgroundSound_System::StopAll();
+    if (Asura_StreamingBackgroundSound_System::s_iNumberOfSounds != 0) {
+
+
+
+        ASURA_ASSERT(0, "Background sounds already loaded");
+        return false;
+    }
+    if (Version >= 6) {
+        xStream >> Asura_StreamingBackgroundSound_System::s_uNextID;
+    }
+    int iNumDefaultSounds = 1;
+    if (Version >= 5) {
+        xStream >> iNumDefaultSounds;
+        if (iNumDefaultSounds != 1) {
+
+
+
+
+
+
+
+
+
+
+            ASURA_ASSERT(0, "Should only be getting one default streaming background sound in exports for retail builds");
+            return false;
+        }
+    }
+
+    for (int i = 0; i < iNumDefaultSounds; i++) {
+        unsigned int uLightSets;
+        if (Version >= 8) {
+            xStream >> uLightSets;
+        } else {
+            uLightSets = 1 << i;
+        }
+
+        Asura_Default_SB_Sound *pxDefaultSound = &Asura_StreamingBackgroundSound_System::s_xDefaultSound;
+        xStream >> pxDefaultSound->m_fVolume;
+
+        if (Version <= 12) {
+            char acFilename[256];
+            xStream.ReadString(acFilename, 256u);
+            if (acFilename[0]) {
+                pxDefaultSound->m_uStream = Asura_GetHashID(acFilename);
+            }
+        } else {
+            xStream >> pxDefaultSound->m_uStream;
+        }
+
+        if (Version >= 4) {
+            xStream >> pxDefaultSound->m_uMixerChannel;
+        }
+    }
+
+    if (Version < 3) {
+        Asura_StreamingBackgroundSound_System::s_uFlags = 0u;
+    } else {
+        Asura_StreamingBackgroundSound_System::s_uFlags = m_uSBSFlags;
+    }
+    Asura_StreamingBackgroundSound_System::s_iNumberOfSounds = m_iNumberOfSounds;
+
+    if (m_iNumberOfSounds != 0) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        Asura_Positional_SB_Sound *pxSound = new Asura_Positional_SB_Sound[m_iNumberOfSounds];
+        Asura_StreamingBackgroundSound_System::s_pxSounds = pxSound;
+        for (int i = 0; i < m_iNumberOfSounds; i++, pxSound++) {
+            pxSound->Clear();
+            if (Version == 0) {
+                xStream.Skip(4u);
+            }
+            xStream >> pxSound->m_fVolume;
+            xStream >> pxSound->m_xInnerBox;
+            xStream >> pxSound->m_xOuterBox;
+            if (Version < 2) {
+                pxSound->m_xOrient.Identity();
+            } else {
+                xStream >> pxSound->m_xOrient;
+            }
+            if (Version < 4) {
+                pxSound->m_uMixerChannel = 0u;
+            } else {
+                xStream >> pxSound->m_uMixerChannel;
+            }
+            if (Version >= 5) {
+                xStream.Skip(4u);
+            }
+            if (Version <= 12) {
+                char acFilename[256];
+                xStream.ReadString(acFilename, 256u);
+                if (acFilename[0]) {
+                    pxSound->m_uStream = Asura_GetHashID(acFilename);
+                } else {
+                    pxSound->m_uStream = 0u;
+                }
+            } else {
+                xStream >> pxSound->m_uStream;
+            }
+            if (Version < 6) {
+                pxSound->m_uFlags = 1u;
+                pxSound->m_uID = Asura_StreamingBackgroundSound_System::GenerateID();
+                pxSound->m_uGuid = 999u;
+            } else {
+                xStream >> pxSound->m_uFlags;
+                xStream >> pxSound->m_uID;
+                xStream >> pxSound->m_uGuid;
+            }
+            if (Version < 7) {
+                pxSound->m_fInnerRadius = 5.0f;
+                pxSound->m_fOuterRadius = 20.0f;
+                pxSound->m_xPosition = pxSound->m_xInnerBox.CalculateCentre();
+            } else {
+                xStream >> pxSound->m_fInnerRadius;
+                xStream >> pxSound->m_fOuterRadius;
+                xStream >> pxSound->m_xPosition;
+            }
+            if (Version < 9) {
+                pxSound->m_iPriority = 0;
+            } else {
+                xStream >> pxSound->m_iPriority;
+            }
+            if (Version < 10) { // RULE-EXCEPTION: R17, the target jumps over the else from an empty then-branch
+            } else {
+                xStream.Skip(8u);
+            }
+            if (Version < 11) {
+                pxSound->m_iType = (pxSound->m_uFlags & 2) != 0;
+                pxSound->m_uFlags &= ~2u;
+                pxSound->m_fInnerHeight = 5.0f;
+                pxSound->m_fOuterHeight = 5.0f;
+            } else {
+                xStream >> pxSound->m_iType;
+                xStream >> pxSound->m_fInnerHeight;
+                xStream >> pxSound->m_fOuterHeight;
+            }
+            xStream.SkipString();
+            if (pxSound->m_uFlags & 4) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                pxSound->m_pxClipVolume = new Asura_VolumeGroup;
+                pxSound->m_pxClipVolume->ReadFromChunkStream(xStream);
+            }
+            if (Version >= 14) {
+                Asura_ModificationInfo::SkipInChunkStream(xStream);
+            }
+        }
+
+
+
+
+
+
+
+
+        Asura_AABB_Tree *pxTree = new Asura_AABB_Tree;
+        Asura_StreamingBackgroundSound_System::s_pxVolumeTree = pxTree;
+        if (m_iNumberOfSounds > 1) {
+
+            pxTree->Nodes = new Asura_AABB_Tree_Node[m_iNumberOfSounds - 1];
+        } else {
+            pxTree->Nodes = NULL;
+        }
+        xStream >> pxTree->RootBoundingBox;
+        Asura_AABB_Tree_Node *pxNode = pxTree->Nodes;
+        for (int i = 0; i < m_iNumberOfSounds - 1; i++, pxNode++) {
+            pxNode->ReadFromChunkStream(xStream);
+        }
+    }
+    return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00C63800
+bool Asura_Chunk_StreamingBackgroundSound_InGame::Process(Asura_Chunk_Stream &xStream) const
+{
+    if (Version > CHUNK_VERSION) {
+
+
+
+
+        ASURA_ASSERTF(false, "Unknown chunk version %d for streaming background sound in-game state", Version);
+        return false;
+    }
+    int iNumSavedSounds;
+    xStream >> iNumSavedSounds;
+    if (iNumSavedSounds != Asura_StreamingBackgroundSound_System::s_iNumberOfSounds) {
+
+
+
+
+        ASURA_ASSERT(iNumSavedSounds == Asura_StreamingBackgroundSound_System::s_iNumberOfSounds, "Incorrect number of streaming background sounds in game state chunk");
+        return false;
+    }
+    Asura_Positional_SB_Sound *pxSound = Asura_StreamingBackgroundSound_System::s_pxSounds;
+    for (int i = 0; i < iNumSavedSounds; i++, pxSound++) {
+        xStream >> pxSound->m_uFlags;
+    }
+    return true;
+}
+
+// match: 0x00C63A00
+bool Asura_Chunk_StreamingBackgroundSound_InGame::Process(const char *pcChunkBuffer) const
+{
+    Asura_Chunk_ChunkBuffer_Stream xStream(pcChunkBuffer);
+    return Process(xStream);
+}
+
+// match: 0x00C63AC0
+void Asura_Chunk_StreamingBackgroundSound_InGame::Create(Asura_Chunk_Stream &xStream)
+{
+    if (Asura_StreamingBackgroundSound_System::s_iNumberOfSounds == 0) {
+        return;
+    }
+    unsigned int uChunkFlags = 0u;
+    xStream.WriteChunk_Start(0x47494253, CHUNK_VERSION, uChunkFlags);
+    int iNumberOfSounds = Asura_StreamingBackgroundSound_System::s_iNumberOfSounds;
+    xStream << iNumberOfSounds;
+    Asura_Positional_SB_Sound *pxSound = Asura_StreamingBackgroundSound_System::s_pxSounds;
+    for (int i = 0; i < iNumberOfSounds; i++, pxSound++) {
+        xStream << pxSound->m_uFlags;
+    }
+    xStream.WriteChunk_End();
+}
+
+// match: 0x00C63BA0
+void Asura_Chunk_StreamingBackgroundSound_InGame::Create(Asura_SaveBlock_Base *pxSaveBlock)
+{
+    Asura_Chunk_SaveBlock_Stream xStream(pxSaveBlock);
+    Create(xStream);
+}

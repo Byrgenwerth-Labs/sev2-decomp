@@ -1,10 +1,8 @@
 #pragma once
-
 #include "Physics/Asura_Physics_BodyState.h"
 #include "Physics/Asura_Physics_ContactCluster.h"
 #include "Physics/Asura_Physics_EnvironmentCache.h"
 #include "Physics/Constraints/Asura_Physics_Constraint_List.h"
-
 class Asura_AMatrix3x3;
 class Asura_AVector3;
 class Asura_Bounding_Box;
@@ -16,7 +14,6 @@ class Asura_Physics_RestFrame;
 class Asura_Physics_RigidBodyDefinition;
 #include "Core/Asura_Mempool.h"
 class Asura_Vector_3;
-
 // pdbx: 0x234BA, 432 bytes
 class Asura_Physics_RigidBodyInstance {
     friend class Asura_Physics_Solver;
@@ -53,12 +50,7 @@ public:
     bool HasConstraints() const;
     const Asura_AVector3 &GetForceEffect() const;
     const Asura_AMatrix3x3 &GetOrientation() const;
-    // match: 0x010E8030
-    const Asura_AVector3 &GetRenderingPosition() const
-    {
-        CalculateRenderingPosition();
-        return m_xInstancePosition;
-    }
+    const Asura_AVector3 &GetRenderingPosition() const;
     const Asura_AVector3 &GetCentreOfMass() const;
     // match: 0x010E6830
     const Asura_AVector3 &GetPreviousCentreOfMass() const { return m_xBodyState.m_xPreviousCentreOfMass; }
@@ -365,6 +357,14 @@ private:
     static Asura_Physics_RigidBodyInstance *s_pxStaticList;
 
 
+
+
+
+
+
+
+
+
 public:
     // match: 0x010F9810
     void RemoveFromCurrentList()
@@ -386,6 +386,14 @@ public:
 inline Asura_Physics_RigidBodyInstance *Asura_Physics_RigidBodyInstance::GetInstancePointer(int iHandle)
 {
     return GetPool()->GetPointer(iHandle);
+}
+
+// match: 0x010E8030
+// stop: incomplete: caller in Asura_Physics_CCD.cpp not yet reconstructed
+inline const Asura_AVector3 &Asura_Physics_RigidBodyInstance::GetRenderingPosition() const
+{
+    CalculateRenderingPosition();
+    return m_xInstancePosition;
 }
 
 // match: 0x010F9760

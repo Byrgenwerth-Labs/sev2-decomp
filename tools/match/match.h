@@ -6,6 +6,8 @@
  *   annot.c    the // match: annotations of the unit and of the headers it read
  *   view.c     names of target addresses, --diff and --disasm listings, instruction similarity */
 #pragma once
+#include <stdio.h>
+
 #include "sev2/base.h"
 #include "sev2/coff.h"
 #include "sev2/config.h"
@@ -423,9 +425,11 @@ typedef VEC(Annot) AnnotList;
 
 /* Appends the annotations of one file; malformed ones become error lines. */
 bool annot_scan(const char *path, AnnotList *out, StrList *errors);
-/* Checks the annotations against the PDB and the unit's results: names, modules, claims. Appends error lines;
- * marks claimed results. Returns the number of claims that are not MATCH. */
+/* Checks the annotations against the PDB and the unit's results: names, modules, claims. Appends error lines
+ * (and optional non-fatal warning lines for unattached annotations); marks claimed results. Returns the number
+ * of claims that are not MATCH. */
 u32 annot_check(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList *errors);
+u32 annot_check_ex(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList *errors, StrList *warnings);
 void annot_list_free(AnnotList *l);
 
 /* ---- the byte gate and the progress report (gate.c) ----------------------------------------------------------- */
@@ -480,6 +484,44 @@ void temp_stops_record(TempStopTracker *t, const Unit *u, const AnnotList *annot
  * `do_write` is true, prints the summary, and frees `t`. Returns 0 if no blocked/IO errors, else 1. */
 int temp_stops_finish(TempStopTracker *t, bool do_write, size_t nunits);
 void temp_stops_free(TempStopTracker *t);
+
+/* ---- .rtc association diagnostic (rtcdiag.c) ------------------------------------------------------------------ */
+
+/* Human-readable COFF COMDAT selection name ("ASSOCIATIVE", "ANY", ...). */
+const char *rtc_selection_name(u8 selection);
+/* Reads an object section's COMDAT selection and (for ASSOCIATIVE) associated 1-based section number. */
+bool rtc_section_comdat(const Coff *obj, int secno, u8 *selection_out, int *assoc_sec_out);
+/* Formats the short association description for an .rtc section of `obj` (allocated). */
+char *rtc_assoc_summary(const Coff *obj, const FuncResult *funcs, size_t nfuncs, int secno);
+/* Prints the full .rtc association diagnostic (our .rtc COMDAT associations, target module .rtc contributions, and
+ * when the target has none, likely header-inline ctor/dtor triggers with non-trivial member arrays and whether our
+ * source includes and defines them). */
+void rtc_diagnose_unit(Ctx *c, const Unit *u, const Coff *obj, const UnitResult *r, FILE *out);
+
+/* ---- --includes comparison (includes.c) ----------------------------------------------------------------------- */
+
+/* Compares the headers the original object read (files.tsv + MD5 checksums) against the headers our compile read
+ * (deps record / u->read_files) and prints missing, extra, and MD5-compared headers to `out`. */
+bool run_unit_includes(Ctx *c, const Unit *u, FILE *out);
+
+/* ---- post-merge check (mergecheck.c) -------------------------------------------------------------------------- */
+
+typedef struct {
+    size_t files_checked;
+    size_t dup_defs;
+    size_t dup_annots;
+    size_t line_shifts;
+    size_t line_end_diffs;
+} MergeCheckCounts;
+
+/* Checks `files` (absolute paths) without compiling for: duplicate inline/template definitions in a header,
+ * duplicate annotations (within a file or across `src_dir`), and PDB linecheck shifts. Returns 0 when no
+ * duplicates were found, 1 on any duplicate. */
+int merge_check_files(const char *root, const char *src_dir, const PdbTables *tabs, const StrList *files,
+                      MergeCheckCounts *counts_out, FILE *out);
+/* --merge-check [<git-rev>]: runs merge_check_files on source/header files changed since `rev` (NULL: merge base
+ * with `main`). Returns 0 (no duplicates), 1 (duplicate found), or 2 (git/setup error). */
+int run_merge_check(Ctx *c, const char *rev, FILE *out);
 
 /* ---- views (view.c) ------------------------------------------------------------------------------------------- */
 

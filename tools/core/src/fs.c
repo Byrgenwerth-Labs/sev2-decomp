@@ -42,6 +42,43 @@ bool fs_read(const char *path, u8 **data, size_t *size) {
     return true;
 }
 
+bool fs_read_text(const char *path, char **text_out, size_t *len_out, FsTextEncoding *enc_out) {
+    u8 *data = NULL;
+    size_t size = 0;
+    if (!fs_read(path, &data, &size)) return false;
+    FsTextEncoding enc = FS_TEXT_UTF8;
+    char *text = NULL;
+    size_t len = 0;
+    if (size >= 2 && ((data[0] == 0xFF && data[1] == 0xFE) || (data[0] == 0xFE && data[1] == 0xFF))) {
+        bool be = data[0] == 0xFE;
+        enc = be ? FS_TEXT_UTF16BE : FS_TEXT_UTF16LE;
+        size_t nunits = (size - 2) / 2;
+        wchar_t *w = xmalloc((nunits + 1) * sizeof *w);
+        for (size_t i = 0; i < nunits; i++) {
+            u8 b0 = data[2 + i * 2], b1 = data[2 + i * 2 + 1];
+            w[i] = (wchar_t)(be ? ((u16)b0 << 8 | b1) : ((u16)b1 << 8 | b0));
+        }
+        w[nunits] = 0;
+        text = wide_to_utf8(w);
+        len = strlen(text);
+        free(w);
+        free(data);
+    } else if (size >= 3 && data[0] == 0xEF && data[1] == 0xBB && data[2] == 0xBF) {
+        enc = FS_TEXT_UTF8_BOM;
+        len = size - 3;
+        memmove(data, data + 3, len);
+        data[len] = 0;
+        text = (char *)data;
+    } else {
+        text = (char *)data;
+        len = size;
+    }
+    if (enc_out) *enc_out = enc;
+    *text_out = text;
+    if (len_out) *len_out = len;
+    return true;
+}
+
 bool fs_write_atomic(const char *path, const void *data, size_t size) {
     char *tmp = xprintf("%s.tmp%lu", path, (unsigned long)GetCurrentProcessId());
     wchar_t *wtmp = win_long_path(tmp), *wpath = win_long_path(path);

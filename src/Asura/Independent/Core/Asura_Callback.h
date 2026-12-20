@@ -9,7 +9,7 @@ template<class R> class Asura_Callback_Base;
 template<class R>
 class Asura_Callback_Wrapper {
 public:
-    Asura_Callback_Wrapper();
+    Asura_Callback_Wrapper() : m_pxCallback(0) {}
     Asura_Callback_Wrapper(const Asura_Callback_Base<R> *);
     Asura_Callback_Wrapper(const Asura_Callback_Base<R> &);
     Asura_Callback_Wrapper(const Asura_Callback_Wrapper &);
@@ -19,7 +19,7 @@ public:
     void SetCallback(const Asura_Callback_Base<R> *);
     const Asura_Callback_Base<R> *GetCallback() const;
     bool IsValid() const;
-    bool IsNull() const;
+    bool IsNull() const { return !m_pxCallback || m_pxCallback->IsNull(); }
     void MakeNull();
     R Execute() const;
 

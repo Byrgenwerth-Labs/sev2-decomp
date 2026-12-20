@@ -1,0 +1,200 @@
+#include "Entity/Locations/TacticalNode/Sniper2_ServerEntity_TacticalNode.h"
+#include "Core/Asura_HashedList.h"
+#include "ChunkSystem/Asura_Chunk_Stream.h"
+#include "Entity/Asura_Entity_Property.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// data: 0x01E65EA8
+Asura_Hashed_List<Sniper2_ServerEntity_TacticalNode> Sniper2_ServerEntity_TacticalNode::s_xList(3);
+
+// match: 0x016216D0
+Sniper2_ServerEntity_TacticalNode::Sniper2_ServerEntity_TacticalNode(unsigned short usClassification, unsigned int uGuid)
+    : Asura_ServerEntity_Node(usClassification, uGuid)
+{
+    SetNeverUpdates(true);
+    SetNeverUpdateClient();
+    s_xList.AddToList(this, true);
+}
+
+// match: 0x01621840
+Sniper2_ServerEntity_TacticalNode::~Sniper2_ServerEntity_TacticalNode()
+{
+    Asura_List_It<unsigned int> xConnListIter(&m_xConnections);
+    while (!xConnListIter.Done()) {
+        unsigned int *pxToDelete = xConnListIter.GetCurrent();
+        if (pxToDelete != NULL) {
+            xConnListIter.DeleteCurrent();
+            delete pxToDelete;
+        }
+    }
+
+    Asura_List_It<unsigned int> xObsNodesListIter(&m_xObservationNodes);
+    while (!xObsNodesListIter.Done()) {
+        unsigned int *pxToDelete = xObsNodesListIter.GetCurrent();
+        if (pxToDelete != NULL) {
+            xObsNodesListIter.DeleteCurrent();
+            delete pxToDelete;
+        }
+    }
+
+    s_xList.RemoveFromList(this);
+}
+
+// match: 0x01621A00
+void Sniper2_ServerEntity_TacticalNode::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
+{
+    const int iVersion = CURRENT_CHUNK_VERSION;
+    xStream << iVersion;
+    Asura_ServerEntity_Node::WriteToChunkStream(xStream);
+
+    unsigned int uNumEntries = m_xConnections.GetNumEntries();
+    xStream << uNumEntries;
+    for (unsigned int u = 0u; u < uNumEntries; u++) {
+        const unsigned int *pGuid = m_xConnections.GetEntryByIndex(u);
+        xStream << *pGuid;
+    }
+
+    uNumEntries = m_xObservationNodes.GetNumEntries();
+    xStream << uNumEntries;
+    for (unsigned int u = 0u; u < uNumEntries; u++) {
+        const unsigned int *pGuid = m_xObservationNodes.GetEntryByIndex(u);
+        xStream << *pGuid;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01621B50
+void Sniper2_ServerEntity_TacticalNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
+    int iChunkVersion = -1;
+    xStream >> iChunkVersion;
+    Asura_ServerEntity_Node::ReadFromChunkStream(xStream);
+
+    if (iChunkVersion >= 1) {
+        unsigned int uNumEntries;
+        xStream >> uNumEntries;
+        for (unsigned int u = 0u; u < uNumEntries; u++) {
+
+
+
+
+
+
+
+            unsigned int *pGuid = new unsigned int;
+            xStream >> *pGuid;
+            m_xConnections.AddToList(pGuid, true);
+        }
+    }
+
+    if (iChunkVersion >= 2) {
+        unsigned int uNumEntries;
+        xStream >> uNumEntries;
+        for (unsigned int u = 0u; u < uNumEntries; u++) {
+
+
+
+
+            unsigned int *pGuid = new unsigned int;
+            xStream >> *pGuid;
+            m_xObservationNodes.AddToList(pGuid, true);
+        }
+    }
+
+    if (iChunkVersion > CURRENT_CHUNK_VERSION || iChunkVersion < 0) {
+
+
+        ASURA_ASSERT(0, "Unknown chunk buffer version for view point.\n");
+    }
+}
+
+// match: 0x01621DD0
+bool Sniper2_ServerEntity_TacticalNode::GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const
+{
+    return Asura_ServerEntity_Node::GetProperty(uProperty, xValue, xAdditionalData);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01621E30
+Asura_Entity *Sniper2_ServerEntity_TacticalNode::Create(unsigned int uGuid)
+{
+    return new Sniper2_ServerEntity_TacticalNode(32783, uGuid);
+}
+
+// match: 0x01621EE0
+void Sniper2_ServerEntity_TacticalNode::EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const
+{
+    Asura_ServerEntity_Node::EnumerateProperties(xEnumerator);
+}

@@ -1,0 +1,72 @@
+#include "Entity/Objective/Sniper2_ServerEntity_ObjectiveMarker.h"
+#include "ChunkSystem/Asura_Chunk_Stream.h"
+#include "Entity/Asura_Entity_Classification.h"
+
+
+
+
+
+
+// data: 0x01E66274
+Asura_Hashed_List<Sniper2_ServerEntity_ObjectiveMarker> Sniper2_ServerEntity_ObjectiveMarker::s_xList(2);
+// match: 0x0164DF00
+Sniper2_ServerEntity_ObjectiveMarker::Sniper2_ServerEntity_ObjectiveMarker(unsigned short usClassification, unsigned int uGuid)
+    : Asura_ServerEntity_ObjectiveMarker(usClassification, uGuid)
+    , m_eMarkerType(Sniper2_ClientEntity_ObjectiveMarker::MARKER_DEFAULT)
+{
+    s_xList.AddToList(this, true);
+}
+
+// match: 0x0164E080
+Sniper2_ServerEntity_ObjectiveMarker::~Sniper2_ServerEntity_ObjectiveMarker()
+{
+    s_xList.RemoveFromList(this);
+}
+
+// match: 0x0164E0F0
+Asura_Entity *Sniper2_ServerEntity_ObjectiveMarker::Create(unsigned int uGuid)
+{
+    return new Sniper2_ServerEntity_ObjectiveMarker(AsuraEntityClass_ObjectiveMarker, uGuid);
+}
+// match: 0x0164E1A0
+void Sniper2_ServerEntity_ObjectiveMarker::Create(unsigned int uGuid, Asura_Chunk_Stream &xStream)
+{
+
+    Sniper2_ServerEntity_ObjectiveMarker *pxObjectiveMarker = new Sniper2_ServerEntity_ObjectiveMarker(AsuraEntityClass_ObjectiveMarker, uGuid);
+    if (pxObjectiveMarker != NULL) {
+        pxObjectiveMarker->ReadFromChunkStream(xStream);
+    }
+}
+
+// match: 0x0164E270
+void Sniper2_ServerEntity_ObjectiveMarker::WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const
+{
+    Asura_ServerEntity_ObjectiveMarker::WriteToClientCreateStream(xStream);
+    xStream << static_cast<int>(m_eMarkerType);
+}
+
+// match: 0x0164E2E0
+void Sniper2_ServerEntity_ObjectiveMarker::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
+    Asura_ServerEntity_ObjectiveMarker::ReadFromChunkStream(xStream);
+    unsigned int uVerison = 0;
+    xStream >> uVerison;
+    if (uVerison == uCURRENT_CHUNK_VERSION) {
+        int iMarkerType = 0;
+        xStream >> iMarkerType;
+        m_eMarkerType = static_cast<Sniper2_ClientEntity_ObjectiveMarker::MARKER_TYPE>(iMarkerType);
+        if (m_eMarkerType < Sniper2_ClientEntity_ObjectiveMarker::MARKER_DEFAULT) {
+            m_eMarkerType = Sniper2_ClientEntity_ObjectiveMarker::MARKER_DEFAULT;
+        }
+    } else {
+        m_eMarkerType = Sniper2_ClientEntity_ObjectiveMarker::MARKER_DEFAULT;
+    }
+}
+
+// match: 0x0164E400
+void Sniper2_ServerEntity_ObjectiveMarker::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
+{
+    Asura_ServerEntity_ObjectiveMarker::WriteToChunkStream(xStream);
+    xStream << uCURRENT_CHUNK_VERSION;
+    xStream << static_cast<int>(m_eMarkerType);
+}

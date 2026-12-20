@@ -27,15 +27,19 @@ public:
     bool IsAutosaveOn();
     void SetAutosaveOn(bool bAutosaveOn);
     const Sniper2_Platform_DisplaySettings &GetDisplaySettings() const;
-    Sniper2_Platform_DisplaySettings &GetDisplaySettings();
+    // match: 0x0166E360
+    Sniper2_Platform_DisplaySettings &GetDisplaySettings() { return m_xDisplaySettings; }
     const Sniper2_SoundSettings &GetSoundSettings() const;
     Sniper2_SoundSettings &GetSoundSettings();
     const Sniper2_GeneralGameSettings &GetGeneralGameSettings() const;
-    Sniper2_GeneralGameSettings &GetGeneralGameSettings();
+    // match: 0x014E9F10
+    Sniper2_GeneralGameSettings &GetGeneralGameSettings() { return m_xGeneralGameSettings; }
     const Sniper2_ControlsSettings &GetControlsSettings() const;
-    Sniper2_ControlsSettings &GetControlsSettings();
+    // match: 0x01507120
+    Sniper2_ControlsSettings &GetControlsSettings() { return m_xControlsSettings; }
     void OnSaveLoadSuccess() const;
-    void SetChanged(bool bChanged);
+    // match: 0x01508BF0
+    void SetChanged(bool bChanged) { m_bChanged = m_bChanged || bChanged; }
     void ForceSetChanged(bool);
     bool HasChanged() const;
     void SetDisplaySettings(const Sniper2_Platform_DisplaySettings &xDisplaySettings);

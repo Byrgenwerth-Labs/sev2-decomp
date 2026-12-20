@@ -378,13 +378,46 @@ class Asura_ResourceSet_Iterator {
 public:
     typedef ::Asura_ResourceSet<T, TKey, NLog2Buckets> Asura_ResourceSet;
 
-    Asura_ResourceSet_Iterator(Asura_ResourceSet &xResourceSet);
-    void Begin();
-    void Next();
+    // match: 0x00BCAE60
+    Asura_ResourceSet_Iterator(Asura_ResourceSet &xResourceSet)
+        : m_pxResourceSet(&xResourceSet)
+    {
+        Begin();
+    }
+    // match: 0x00BCB430
+    void Begin()
+    {
+        if (m_pxResourceSet->m_uNumResources != 0)
+        {
+            m_uBucket = 0;
+            while ((m_pxResourceNode = m_pxResourceSet->m_apxBuckets[m_uBucket++]) == NULL)
+            {
+            }
+        }
+        else
+        {
+            m_uBucket = Asura_ResourceSet::NUM_BUCKETS;
+            m_pxResourceNode = NULL;
+        }
+    }
+    // match: 0x00BCB500
+    void Next()
+    {
+        do
+        {
+            if (m_pxResourceNode == NULL && m_uBucket == Asura_ResourceSet::NUM_BUCKETS)
+            {
+                return;
+            }
+        } while ((m_pxResourceNode = (m_pxResourceNode != NULL) ? m_pxResourceNode->m_pxNext : m_pxResourceSet->m_apxBuckets[m_uBucket++]) == NULL);
+    }
     void End();
-    bool Done() const;
-    TKey GetCurrentHash() const;
-    T *GetCurrent() const;
+    // match: 0x00BCAEC0
+    bool Done() const { return m_pxResourceNode == NULL; }
+    // match: 0x00BCAF10
+    TKey GetCurrentHash() const { return (m_pxResourceNode != NULL) ? m_pxResourceNode->m_xKey : 0; }
+    // match: 0x00BCAF80
+    T *GetCurrent() const { return (m_pxResourceNode != NULL) ? m_pxResourceNode->m_pxResource : NULL; }
 
 private:
     Asura_ResourceSet *m_pxResourceSet;

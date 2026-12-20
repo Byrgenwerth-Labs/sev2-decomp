@@ -18,7 +18,9 @@ public:
     virtual ~Asura_ServerEntity_FlowGraphBlock();
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     virtual void Update();
-    virtual bool CanBeSavedToChunk() const;
+    // match: 0x00E9ABC0
+    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target Asura_ServerEntity_FlowGraphBlock.obj has no .rtc contributions)
+    virtual bool CanBeSavedToChunk() const { return true; }
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual bool IsBaseOrDerivativeOf(unsigned short usClassification) const;
@@ -36,5 +38,5 @@ private:
     /* 0x0030 */ unsigned int *m_puInputHashIDs;
     /* 0x0034 */ bool *m_pbInputStates;
     /* 0x0038 */ Asura_String *m_pxInputNames;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

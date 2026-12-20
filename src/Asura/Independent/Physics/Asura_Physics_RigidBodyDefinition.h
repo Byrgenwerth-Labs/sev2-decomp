@@ -198,6 +198,7 @@ public:
     const Asura_AVector3 &GetOBBCentreOffset() const;
     bool HasCollisionMesh() const;
     // match: 0x010E81A0
+    // stop: incomplete: caller in Asura_Physics_CCD.cpp not yet reconstructed
     const Asura_CollisionMesh *GetCollisionMesh() const { return m_pxCollisionMesh; }
     Asura_Physics_RigidBodyDefinition(const Asura_Collision_Object *);
     Asura_Physics_RigidBodyDefinition();

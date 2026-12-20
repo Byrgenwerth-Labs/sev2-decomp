@@ -570,8 +570,8 @@ inline void Asura_Physics_Solver_PairingContact::Solve_LowPenetration(Asura_Phys
         }
     }
 }
+
 // match: 0x01137E70
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 inline void Asura_Physics_Solver_PairingContact::Solve_HighPenetration(Asura_Physics_Solver_PairingContact &xContact)
 {
     Asura_Physics_Solver_Body &xBodyA = *xContact.m_pxBodyA;
@@ -594,8 +594,8 @@ inline void Asura_Physics_Solver_PairingContact::Solve_HighPenetration(Asura_Phy
     xBodyB.m_xSeparationLinearVelocity -= xContact.m_xNormal * fNormalImpulse * xBodyB.m_fInvMass;
     xBodyB.m_xSeparationAngularVelocity -= xContact.m_xAngularComponentBodyB_Normal * fNormalImpulse;
 }
+
 // match: 0x01138170
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 inline void Asura_Physics_Solver_SingleBodyContact::Solve_Clamped(Asura_Physics_Solver_SingleBodyContact &xContact)
 {
     Asura_Physics_Solver_Body *pxBody = xContact.m_pxBody;

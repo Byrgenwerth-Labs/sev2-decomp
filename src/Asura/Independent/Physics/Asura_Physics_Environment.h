@@ -29,11 +29,13 @@ private:
     /* 0x0002 */ unsigned short m_usVertexID1_Low;
     /* 0x0004 */ unsigned short m_usVertexID2_Low;
     /* 0x0006 */ unsigned short m_usVertexID3_Low;
-    /* 0x0008:0 */ unsigned short m_usVertexID0_High : 4;
-    /* 0x0008:4 */ unsigned short m_usVertexID1_High : 4;
-    /* 0x0008:8 */ unsigned short m_usVertexID2_High : 4;
     union {
-        /* 0x0008:12 */ unsigned short m_usVertexID3_High : 4;
+        struct {
+            /* 0x0008:0 */ unsigned short m_usVertexID0_High : 4;
+            /* 0x0008:4 */ unsigned short m_usVertexID1_High : 4;
+            /* 0x0008:8 */ unsigned short m_usVertexID2_High : 4;
+            /* 0x0008:12 */ unsigned short m_usVertexID3_High : 4;
+        };
         /* 0x0008 */ unsigned short m_usHighBits;
     };
     /* 0x000A */ unsigned short m_usPolyFlags;
@@ -93,6 +95,7 @@ public:
     static bool DoesFaceIntersectOBB(const unsigned int uFaceID, const Asura_Collision_Object &xTestObject, const Asura_Vector_3 &xObjectPosition, const Asura_Matrix_3x3 &xObjectOrientation);
     static void FillCache(Asura_Physics_EnvironmentCache *pxCache);
     static void AddPolyToCache(const unsigned int uPolyIndex, Asura_Physics_EnvironmentCache *pxCache);
+    template <typename T> static void TestPoly(const unsigned int uPolyIndex, T &tFunctor);
 private:
     static unsigned int s_uTotalNumberOfPolys;
     static Asura_Physics_Environment_Poly *s_pxPolys;
@@ -133,15 +136,17 @@ private:
 // pdbx: 0x13FAC, 1 bytes
 class Asura_Physics_Environment_EdgeFlags {
 public:
-    /* 0x0000:0 */ unsigned char m_bEdge0IsConvex : 1;
-    /* 0x0000:1 */ unsigned char m_bEdge1IsConvex : 1;
-    /* 0x0000:2 */ unsigned char m_bEdge2IsConvex : 1;
-    /* 0x0000:3 */ unsigned char m_bEdge3IsConvex : 1;
-    /* 0x0000:4 */ unsigned char m_bVertex0IsConvex : 1;
-    /* 0x0000:5 */ unsigned char m_bVertex1IsConvex : 1;
-    /* 0x0000:6 */ unsigned char m_bVertex2IsConvex : 1;
     union {
-        /* 0x0000:7 */ unsigned char m_bVertex3IsConvex : 1;
+        struct {
+            /* 0x0000:0 */ unsigned char m_bEdge0IsConvex : 1;
+            /* 0x0000:1 */ unsigned char m_bEdge1IsConvex : 1;
+            /* 0x0000:2 */ unsigned char m_bEdge2IsConvex : 1;
+            /* 0x0000:3 */ unsigned char m_bEdge3IsConvex : 1;
+            /* 0x0000:4 */ unsigned char m_bVertex0IsConvex : 1;
+            /* 0x0000:5 */ unsigned char m_bVertex1IsConvex : 1;
+            /* 0x0000:6 */ unsigned char m_bVertex2IsConvex : 1;
+            /* 0x0000:7 */ unsigned char m_bVertex3IsConvex : 1;
+        };
         /* 0x0000 */ unsigned char m_ucFlags;
     };
 };
@@ -166,3 +171,16 @@ private:
     /* 0x0008 */ const Asura_LOS_InputData *m_pxInputData;
     /* 0x000C */ Asura_LOS_OutputData *m_pxOutputData;
 };
+
+// match: 0x010EFC10
+inline bool Asura_Physics_Environment_Poly::IsQuad() const { return GetVertexID3() != 0xFFFFF; }
+
+// match: 0x010F2B60
+inline Asura_Physics_Environment_LOSPenetrationData::Asura_Physics_Environment_LOSPenetrationData(float fDistance, const unsigned int uFaceIndex)
+{
+    m_fDistance = fDistance;
+    m_uFaceIndex = uFaceIndex;
+}
+
+// match: 0x010F2BC0
+inline bool Asura_Physics_Environment_LOSPenetrationData::operator<(const Asura_Physics_Environment_LOSPenetrationData &xOther) const { return m_fDistance < xOther.m_fDistance; }

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <wchar.h>
-
+#include "Core/Asura_Hash.h"
 class Asura_Vector_3;
 class Asura_String;
 
@@ -322,7 +322,7 @@ public:
     int GetLength() const;
     int GetSizeInBytes() const;
     int GetSizeInInts() const;
-    unsigned int GetHash() const;
+
     unsigned int GetHash_IgnoreExtension() const;
     bool IsNull() const;
     void MakeNull();
@@ -339,12 +339,12 @@ public:
 
 
 
-
-
-
-
-
-
+    // match: 0x00C23AE0
+    // Asura_String::GetHash
+    unsigned int GetHash() const
+    {
+        return Asura_GetHashID(Buffer);
+    }
 
 
 

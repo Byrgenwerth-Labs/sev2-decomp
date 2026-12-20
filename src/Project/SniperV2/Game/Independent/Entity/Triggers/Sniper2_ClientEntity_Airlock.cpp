@@ -1,0 +1,124 @@
+#include "Entity/Triggers/Sniper2_ClientEntity_Airlock.h"
+#include "ChunkSystem/Asura_Chunk_Stream.h"
+#include "Network/Asura_Message.h"
+#include "Network/Asura_Network.h"
+#include "Entity/Sniper2_Entity_Classification.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// data: 0x01E63F54
+Asura_Hashed_List<Sniper2_ClientEntity_Airlock> Sniper2_ClientEntity_Airlock::s_xList(3);
+
+// match: 0x0151DF70
+Sniper2_ClientEntity_Airlock::Sniper2_ClientEntity_Airlock(unsigned int uGuid)
+    : Asura_Entity(SNIPER2_ENTITYCLASS_AIRLOCK, uGuid)
+    , Asura_ClientEntity_VolumeTrigger(SNIPER2_ENTITYCLASS_AIRLOCK, uGuid)
+    , m_xCurrentDirection(0.0f, 0.0f, 1.0f)
+    , m_bReversed(false)
+{
+    s_xList.AddToList(this, true);
+}
+
+// match: 0x0151E0A0
+Sniper2_ClientEntity_Airlock::~Sniper2_ClientEntity_Airlock()
+{
+    s_xList.RemoveFromList(this);
+}
+
+// match: 0x0151E150
+Asura_Entity *Sniper2_ClientEntity_Airlock::CreateFromCreateMessage(const Asura_Message *pxMessage)
+{
+    ASURA_ASSERT(pxMessage, "No message to create from!");
+    if (pxMessage == NULL) {
+        return NULL;
+    }
+
+    ASURA_ASSERT(pxMessage->GetMsgID() == ASURA_MSG_CLIENTCREATE, "can only create from create message");
+    if (pxMessage->GetMsgID() != ASURA_MSG_CLIENTCREATE) {
+        return NULL;
+    }
+
+    Sniper2_ClientEntity_Airlock *pxTrigger = new Sniper2_ClientEntity_Airlock(pxMessage->GetFromGuid());
+    if (pxTrigger != NULL) {
+        pxTrigger->HandleMessage(pxMessage);
+    }
+
+    return pxTrigger;
+}
+
+// match: 0x0151E380
+void Sniper2_ClientEntity_Airlock::ReadFromClientCreateStream(Asura_Chunk_Stream &xStream)
+{
+    Asura_ClientEntity_VolumeTrigger::ReadFromClientCreateStream(xStream);
+    xStream >> m_xCurrentDirection;
+    xStream >> m_bBlocker;
+    xStream >> m_bReversed;
+    if (m_bReversed) {
+        m_xCurrentDirection *= -1.0f;
+    }
+}
+
+// match: 0x0151E440
+bool Sniper2_ClientEntity_Airlock::ShouldTrigger()
+{
+    return false;
+}
+
+// match: 0x0151E480
+bool Sniper2_ClientEntity_Airlock::ShouldUnTrigger()
+{
+    return false;
+}
+
+// match: 0x0151E4C0
+bool Sniper2_ClientEntity_Airlock::IsVolumeOccupied()
+{
+    return false;
+}
+
+// match: 0x0151E500
+void Sniper2_ClientEntity_Airlock::OnTrigger()
+{
+    if (!m_bReversed) {
+        m_bReversed = true;
+        m_xCurrentDirection *= -1.0f;
+    }
+}
+
+// match: 0x0151E580
+void Sniper2_ClientEntity_Airlock::OnUnTrigger()
+{
+    if (m_bHasAlreadyTriggered) {
+        m_bHasAlreadyTriggered = 0;
+        Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_UNTRIGGER, 0, 0, NULL);
+        if (pxMessage != NULL) {
+            pxMessage->UseGuaranteedDelivery();
+            Send(pxMessage, GetGuid());
+        }
+    }
+}

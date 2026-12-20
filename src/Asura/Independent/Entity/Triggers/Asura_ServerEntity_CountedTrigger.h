@@ -20,12 +20,14 @@ public:
     virtual bool IsBaseOrDerivativeOf(unsigned short usClassification) const;
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
     virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
-    int GetCount() const;
+    // match: 0x00DC8A10
+    int GetCount() const { return m_iCounter; }
     static void CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
     static Asura_Entity *Create(const unsigned int uGuid);
 protected:
     virtual bool HandleMessage(const Asura_Message *pxMessage);
-    virtual bool ShouldTrigger();
+    // match: 0x00E7B400
+    virtual bool ShouldTrigger() { return false; }
     virtual void OnTrigger();
     virtual void OnUnTrigger();
     void TriggerMessages(int iOldCounter, int iNewCounter);
@@ -47,7 +49,9 @@ public:
     /* 0x0008 */ Asura_Entity_StaticMessageBlock m_xMessageBlock;
     union {
         /* 0x000A */ unsigned short m_usFlags;
-        /* 0x000A:0 */ unsigned short m_bActive : 1;
-        /* 0x000A:1 */ unsigned short m_bRetriggerable : 1;
+        struct {
+            /* 0x000A:0 */ unsigned short m_bActive : 1;
+            /* 0x000A:1 */ unsigned short m_bRetriggerable : 1;
+        };
     };
 };

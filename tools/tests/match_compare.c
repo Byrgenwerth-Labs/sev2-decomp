@@ -2077,6 +2077,538 @@ static int test_temp_stops(const char *base_dir) {
     return 0;
 }
 
+static int test_rtc_diagnostic(const char *base_dir) {
+    char *dir = path_join(base_dir, "rtc_diag");
+    char *src_dir = path_join(dir, "src");
+    char *pdb_dir = path_join(dir, "pdb");
+    REQUIRE(fs_mkdirs(src_dir));
+    REQUIRE(fs_mkdirs(pdb_dir));
+
+    static u8 code[1] = {0xC3};
+    static u8 rtc_data[4] = {0, 0, 0, 0};
+    static u8 img[IMG_SIZE];
+    build_image(img);
+    u8 *t = img + 0x200;
+    t[0x000] = 0xC3;
+    t[0x500] = 0xC3;
+
+    REQUIRE(write_table(pdb_dir, "modules.tsv",
+                        "# mod\tobject\tsource\tcwd\tcmd\n"
+                        "0\tm.obj\tC:\\\\orig\\\\m.cpp\tC:\\\\orig\t-Od\n"
+                        "1\tother.obj\tC:\\\\orig\\\\other.cpp\tC:\\\\orig\t-Od\n"));
+    REQUIRE(write_table(pdb_dir, "functions.tsv",
+                        "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\tend_line\n"
+                        "0x00401000\t1\t1\tgproc\tFoo::Run\t?Run@Foo@@QAEXXZ\t0\tm.obj\tc:\\\\orig\\\\m.cpp\t10\t10\n"
+                        "0x00401500\t1\t1\tgproc\t_RTC_InitBase\t__RTC_InitBase\t1\tother.obj\t\t0\t0\n"
+                        "0x00401600\t1\t1\tgproc\tTrackData::TrackData\t??0TrackData@@QAE@XZ\t1\tother.obj\tc:\\\\orig\\\\track.h\t12\t12\n"));
+    REQUIRE(write_table(pdb_dir, "publics.tsv",
+                        "# va\tname\n"
+                        "0x00401000\t?Run@Foo@@QAEXXZ\n"
+                        "0x00401500\t__RTC_InitBase\n"
+                        "0x00401600\t??0TrackData@@QAE@XZ\n"));
+    REQUIRE(write_table(pdb_dir, "globals.tsv", "# va\tkind\tname\tmod\n"));
+    REQUIRE(write_table(pdb_dir, "contribs.tsv",
+                        "# va\tsize\tmod\tcharacteristics_hex\tdata_crc_hex\treloc_crc_hex\n"
+                        "0x00401000\t1\t0\t0x60501020\t0x00000000\t0x00000000\n"));
+    REQUIRE(write_table(pdb_dir, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+    REQUIRE(write_table(pdb_dir, "files.tsv",
+                        "# mod\tobject\tindex\tfile\tchecksum_kind\tchecksum_hex\tlines\n"
+                        "0\tm.obj\t0\tc:\\\\orig\\\\track.h\tmd5\t0123456789abcdef0123456789abcdef\t0\n"
+                        "0\tm.obj\t1\tc:\\\\orig\\\\m.cpp\tmd5\tfedcba9876543210fedcba9876543210\t1\n"));
+    REQUIRE(write_table(pdb_dir, "types.tsv",
+                        "# ti_hex\tkind\tname\tsize\tfwdref\tunique\tfields_hex\tdetail\tcomplete_hex\tproperty_hex\tndefs\n"
+                        "0x1000\tclass\tMyStr\t4\t0\t\t\t\t\t\t1\n"
+                        "0x1001\tarray\tMyStr [3]\t12\t0\t\t\telem=0x1000 index=0x0022\t\t\t\n"
+                        "0x1002\tclass\tTrackData\t12\t0\t\t\t\t\t\t1\n"));
+    REQUIRE(write_table(pdb_dir, "members.tsv",
+                        "# owner_ti_hex\towner\tkind\toffset\ttype_hex\ttype_name\tname\tattr\tvtoff\tdecl\tbitpos\tbitlen\n"
+                        "0x1000\tMyStr\tonemethod\t\t0x1010\tvoid __thiscall()\tMyStr\tpublic\t\tMyStr()\t\t\n"
+                        "0x1002\tTrackData\tonemethod\t\t0x1011\tvoid __thiscall()\tTrackData\tpublic\t\tTrackData()\t\t\n"
+                        "0x1002\tTrackData\tmember\t0\t0x1001\tMyStr [3]\tm_a\tpublic\t\tMyStr m_a[3]\t\t\n"));
+
+    char *hdr_path = path_join(src_dir, "track.h");
+    const char *hdr_decl_only = "class TrackData {\npublic:\n    TrackData();\n};\n";
+    REQUIRE(fs_write_atomic(hdr_path, hdr_decl_only, strlen(hdr_decl_only)));
+
+    Ctx c;
+    memset(&c, 0, sizeof c);
+    c.root = dir;
+    c.src_dir = xstrdup(src_dir);
+    REQUIRE(pdbtab_load(&c.tabs, pdb_dir, PDBTAB_ALL));
+    c.have_tabs = true;
+    REQUIRE(pe_parse(&c.pe, img, sizeof img, "rtc_diag.exe"));
+    c.have_pe = true;
+    c.dis = dis_open();
+    /* PathMap mapping C:\orig -> src_dir */
+    char *pm_text = xprintf("C:\\orig\t%s\n", src_dir);
+    REQUIRE(pathmap_parse(&c.paths, pm_text, "paths.tsv", NULL, dir));
+    free(pm_text);
+
+    CoffReloc rrel = {0, 3, COFF_REL_I386_DIR32};
+    CoffSection secs[2] = {
+        {.name = ".text", .raw_size = 1, .characteristics = COFF_SCN_CNT_CODE | COFF_SCN_LNK_COMDAT, .data = code},
+        {.name = ".rtc$IMZ",
+         .raw_size = 4,
+         .nrelocs = 1,
+         .characteristics = 0x40301040u,
+         .data = rtc_data,
+         .relocs = &rrel},
+    };
+    CoffSymbol syms[4] = {
+        {.name = "?Run@Foo@@QAEXXZ", .section = 1, .type = 0x20, .storage_class = COFF_CLASS_EXTERNAL},
+        {.name = ".rtc$IMZ",
+         .section = 2,
+         .storage_class = COFF_CLASS_STATIC,
+         .aux_kind = COFF_AUX_SECTION,
+         .section_def = {.length = 4, .nrelocs = 1, .number = 1, .selection = COFF_COMDAT_ASSOCIATIVE}},
+        {.name = "__RTC_InitBase.rtc$IMZ", .section = 2, .storage_class = COFF_CLASS_STATIC},
+        {.name = "__RTC_InitBase", .section = COFF_SYM_UNDEFINED, .type = 0x20, .storage_class = COFF_CLASS_EXTERNAL},
+    };
+    Coff obj = {0};
+    obj.sections = secs;
+    obj.nsections = 2;
+    obj.symbols = syms;
+    obj.nsymbols = 4;
+
+    CHECK_STR(rtc_selection_name(COFF_COMDAT_ASSOCIATIVE), "ASSOCIATIVE");
+    u8 sel = 0;
+    int assoc = 0;
+    REQUIRE(rtc_section_comdat(&obj, 2, &sel, &assoc));
+    CHECK_U64(sel, COFF_COMDAT_ASSOCIATIVE);
+    CHECK_U64((u64)assoc, 1);
+
+    UnitResult r;
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    CHECK_U64(r.rtc_counts[ST_EXTRA], 1);
+    CHECK(strstr(r.data[0].detail, "Foo::Run") != NULL);
+    CHECK(strstr(r.data[0].detail, "ASSOCIATIVE") != NULL);
+
+    Unit u;
+    memset(&u, 0, sizeof u);
+    u.mod = &c.tabs.modules[0];
+    char *hdr_low = path_normalise(hdr_path);
+    str_lower(hdr_low);
+    vec_push(&u.read_files, hdr_low);
+
+    char *out_path = path_join(dir, "diag1.txt");
+    FILE *fp = fopen(out_path, "wb");
+    REQUIRE(fp != NULL);
+    rtc_diagnose_unit(&c, &u, &obj, &r, fp);
+    fclose(fp);
+    u8 *buf = NULL;
+    size_t sz = 0;
+    REQUIRE(fs_read(out_path, &buf, &sz));
+    CHECK(strstr((const char *)buf, "Foo::Run (selection 5 ASSOCIATIVE, module-owned)") != NULL);
+    CHECK(strstr((const char *)buf, "has no .rtc contribution") != NULL);
+    CHECK(strstr((const char *)buf, "TrackData") != NULL);
+    CHECK(strstr((const char *)buf, "MyStr m_a[3]") != NULL);
+    CHECK(strstr((const char *)buf, "included, inline ctor NOT defined") != NULL);
+    free(buf);
+    free(out_path);
+
+    /* Now define TrackData() inline in track.h and re-check -> must report "included, defined". */
+    const char *hdr_def = "class TrackData {\npublic:\n    TrackData() {}\n};\n";
+    REQUIRE(fs_write_atomic(hdr_path, hdr_def, strlen(hdr_def)));
+    out_path = path_join(dir, "diag2.txt");
+    fp = fopen(out_path, "wb");
+    REQUIRE(fp != NULL);
+    rtc_diagnose_unit(&c, &u, &obj, &r, fp);
+    fclose(fp);
+    REQUIRE(fs_read(out_path, &buf, &sz));
+    CHECK(strstr((const char *)buf, "included, defined") != NULL);
+    free(buf);
+    free(out_path);
+
+    strlist_free(&u.read_files);
+    unit_result_free(&r);
+    pathmap_free(&c.paths);
+    dis_close(c.dis);
+    pdbtab_free(&c.tabs);
+    pe_free(&c.pe);
+    free(c.src_dir);
+    free(hdr_path);
+    free(pdb_dir);
+    free(src_dir);
+    free(dir);
+    return 0;
+}
+
+static int test_includes_diff(const char *base_dir) {
+    char *dir = path_join(base_dir, "includes_diff");
+    char *src_dir = path_join(dir, "src");
+    char *pdb_dir = path_join(dir, "pdb");
+    char *build_dir = path_join(dir, "build");
+    REQUIRE(fs_mkdirs(src_dir));
+    REQUIRE(fs_mkdirs(pdb_dir));
+    REQUIRE(fs_mkdirs(build_dir));
+
+    /* Files on disk: same.h ("abc" -> MD5 90015098...), diff.h ("xyz"), miss_on_disk.h ("abc"), extra.h ("extra"). */
+    char *same_h = path_join(src_dir, "same.h");
+    char *diff_h = path_join(src_dir, "diff.h");
+    char *miss_disk_h = path_join(src_dir, "miss_disk.h");
+    char *extra_h = path_join(src_dir, "extra.h");
+    char *unit_cpp = path_join(src_dir, "m.cpp");
+    REQUIRE(fs_write_atomic(same_h, "abc", 3));
+    REQUIRE(fs_write_atomic(diff_h, "xyz", 3));
+    REQUIRE(fs_write_atomic(miss_disk_h, "abc", 3));
+    REQUIRE(fs_write_atomic(extra_h, "extra", 5));
+    REQUIRE(fs_write_atomic(unit_cpp, "", 0));
+
+    REQUIRE(write_table(pdb_dir, "modules.tsv",
+                        "# mod\tobject\tsource\tcwd\tcmd\n"
+                        "0\tm.obj\tC:\\\\orig\\\\m.cpp\tC:\\\\orig\t-Od\n"));
+    REQUIRE(write_table(pdb_dir, "functions.tsv", "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\n"));
+    REQUIRE(write_table(pdb_dir, "publics.tsv", "# va\tname\n"));
+    REQUIRE(write_table(pdb_dir, "globals.tsv", "# va\tkind\tname\tmod\n"));
+    REQUIRE(write_table(pdb_dir, "contribs.tsv", "# va\tsize\tmod\tcharacteristics_hex\tdata_crc_hex\treloc_crc_hex\n"));
+    REQUIRE(write_table(pdb_dir, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+    REQUIRE(write_table(pdb_dir, "files.tsv",
+                        "# mod\tobject\tindex\tfile\tchecksum_kind\tchecksum_hex\tlines\n"
+                        "0\tm.obj\t0\tc:\\\\orig\\\\same.h\tmd5\t900150983cd24fb0d6963f7d28e17f72\t0\n"
+                        "0\tm.obj\t1\tc:\\\\orig\\\\diff.h\tmd5\t900150983cd24fb0d6963f7d28e17f72\t4\n"
+                        "0\tm.obj\t2\tc:\\\\orig\\\\miss_disk.h\tmd5\t900150983cd24fb0d6963f7d28e17f72\t0\n"
+                        "0\tm.obj\t3\tc:\\\\orig\\\\miss_gone.h\tmd5\t0cc175b9c0f1b6a831c399e269772661\t0\n"
+                        "0\tm.obj\t4\tc:\\\\orig\\\\m.cpp\tmd5\td41d8cd98f00b204e9800998ecf8427e\t1\n"));
+
+    Ctx c;
+    memset(&c, 0, sizeof c);
+    c.root = dir;
+    c.src_dir = xstrdup(src_dir);
+    c.build_dir = xstrdup(build_dir);
+    REQUIRE(pdbtab_load(&c.tabs, pdb_dir, PDBTAB_ALL));
+    c.have_tabs = true;
+    char *pm_text = xprintf("C:\\orig\t%s\n", src_dir);
+    REQUIRE(pathmap_parse(&c.paths, pm_text, "paths.tsv", NULL, dir));
+    free(pm_text);
+
+    Unit u;
+    memset(&u, 0, sizeof u);
+    u.path = xstrdup(unit_cpp);
+    u.rel = xstrdup("m.cpp");
+    u.mod = &c.tabs.modules[0];
+    const char *ours[] = {same_h, diff_h, extra_h, unit_cpp};
+    for (size_t i = 0; i < COUNTOF(ours); i++) {
+        char *p = path_normalise(ours[i]);
+        str_lower(p);
+        vec_push(&u.read_files, p);
+    }
+
+    char *out_path = path_join(dir, "inc.txt");
+    FILE *fp = fopen(out_path, "wb");
+    REQUIRE(fp != NULL);
+    REQUIRE(run_unit_includes(&c, &u, fp));
+    fclose(fp);
+
+    u8 *buf = NULL;
+    size_t sz = 0;
+    REQUIRE(fs_read(out_path, &buf, &sz));
+    const char *txt = (const char *)buf;
+    CHECK(strstr(txt, "original headers not included by ours (2):") != NULL);
+    CHECK(strstr(txt, "miss_disk.h  [on disk, md5 same (90015098)]") != NULL);
+    CHECK(strstr(txt, "miss_gone.h  [missing on disk; orig md5:0cc175b9]") != NULL);
+    CHECK(strstr(txt, "our headers not read by original (1):") != NULL);
+    CHECK(strstr(txt, "extra.h") != NULL);
+    CHECK(strstr(txt, "included in both (2: 1 md5 same, 1 md5 differs):") != NULL);
+    CHECK(strstr(txt, "same.h  [md5 same (90015098)]") != NULL);
+    CHECK(strstr(txt, "diff.h  [md5 differs: ours d16fb36f vs orig 90015098; has lines]") != NULL);
+    CHECK(strstr(txt, "md5 (4 recorded): 2 same, 1 differs, 1 missing on disk") != NULL);
+    free(buf);
+    free(out_path);
+
+    unit_free(&u);
+    pathmap_free(&c.paths);
+    pdbtab_free(&c.tabs);
+    free(c.src_dir);
+    free(c.build_dir);
+    free(same_h);
+    free(diff_h);
+    free(miss_disk_h);
+    free(extra_h);
+    free(unit_cpp);
+    free(build_dir);
+    free(pdb_dir);
+    free(src_dir);
+    free(dir);
+    return 0;
+}
+
+static int test_merge_check(const char *base_dir) {
+    char *dir = path_join(base_dir, "merge_check");
+    char *src_dir = path_join(dir, "src");
+    char *pdb_dir = path_join(dir, "pdb");
+    REQUIRE(fs_mkdirs(src_dir));
+    REQUIRE(fs_mkdirs(pdb_dir));
+
+    REQUIRE(write_table(pdb_dir, "modules.tsv", "# mod\tobject\tsource\tcwd\tcmd\n0\tm.obj\tC:\\\\orig\\\\m.cpp\tC:\\\\orig\t-Od\n"));
+    REQUIRE(write_table(pdb_dir, "functions.tsv",
+                        "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\tend_line\n"
+                        "0x00401000\t10\t10\tgproc\tBuf<32>::Print\t?Print@?$Buf@$0CA@@@QAAHPBDZZ\t0\tm.obj\tc:\\\\orig\\\\buf.h\t10\t12\n"
+                        "0x00401020\t10\t10\tgproc\tBuf<64>::Print\t?Print@?$Buf@$0EA@@@QAAHPBDZZ\t0\tm.obj\tc:\\\\orig\\\\buf.h\t10\t12\n"
+                        "0x00401040\t10\t10\tgproc\tBar::Get\t?Get@Bar@@QAEHXZ\t0\tm.obj\tc:\\\\orig\\\\clean.h\t4\t4\n"));
+    REQUIRE(write_table(pdb_dir, "publics.tsv", "# va\tname\n"));
+    REQUIRE(write_table(pdb_dir, "globals.tsv", "# va\tkind\tname\tmod\n"));
+    REQUIRE(write_table(pdb_dir, "contribs.tsv", "# va\tsize\tmod\tcharacteristics_hex\tdata_crc_hex\treloc_crc_hex\n"));
+    REQUIRE(write_table(pdb_dir, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+
+    PdbTables tabs;
+    REQUIRE(pdbtab_load(&tabs, pdb_dir, PDBTAB_ALL));
+
+    /* Case 1: Clean header with valid overloads and #ifdef/#else branches, plus a 1-line shift -> rc 0 (no dups). */
+    char *clean_h = path_join(src_dir, "clean.h");
+    const char *clean_src =
+        "class Bar {\n"
+        "public:\n"
+        "    // match: 0x00401040\n"
+        "    int Get()\n"
+        "    { return 1; }\n" /* open line 5 vs PDB 4 -> +1 shift */
+        "    int Get() const { return 2; }\n"
+        "    void Set(int x) { (void)x; }\n"
+        "    void Set(float y) { (void)y; }\n"
+        "#ifdef FOO\n"
+        "    int Branch() { return 1; }\n"
+        "#else\n"
+        "    int Branch() { return 2; }\n"
+        "#endif\n"
+        "};\n";
+    REQUIRE(fs_write_atomic(clean_h, clean_src, strlen(clean_src)));
+
+    /* Case 2: Duplicate template definition (even with renamed template param & top-level const) + dup // match: */
+    char *buf_h = path_join(src_dir, "buf.h");
+    const char *buf_src =
+        "template<unsigned int N> class Buf { public: int __cdecl Print(const char *const fmt, ...); };\n"
+        "// match: 0x00401000\n"
+        "template<unsigned int BUFFER_SIZE>\n"
+        "inline int __cdecl Buf<BUFFER_SIZE>::Print(const char *const szFormat, ...)\n"
+        "{\n"
+        "    return 0;\n"
+        "}\n"
+        "// match: 0x00401020\n"
+        "template <unsigned int SZ>\n"
+        "inline int __cdecl Buf<SZ>::Print(const char *szFmt, ...)\n"
+        "{\n"
+        "    return 0;\n"
+        "}\n";
+    REQUIRE(fs_write_atomic(buf_h, buf_src, strlen(buf_src)));
+
+    /* Case 3: Duplicate annotation across two files + // addr: sharing with // match: (allowed). */
+    char *other_h = path_join(src_dir, "other.h");
+    const char *other_src =
+        "// addr: 0x00401040\n"
+        "int Get();\n"
+        "// match: 0x00401000\n"
+        "void DupElsewhere() {}\n";
+    REQUIRE(fs_write_atomic(other_h, other_src, strlen(other_src)));
+
+    /* Run on clean.h only -> 0 dups, 1 line shift -> exit code 0. */
+    StrList only_clean = {0};
+    vec_push(&only_clean, xstrdup(clean_h));
+    char *out1 = path_join(dir, "mc1.txt");
+    FILE *fp = fopen(out1, "wb");
+    REQUIRE(fp != NULL);
+    MergeCheckCounts c1 = {0};
+    int rc1 = merge_check_files(dir, src_dir, &tabs, &only_clean, &c1, fp);
+    fclose(fp);
+    CHECK_U64((u64)rc1, 0);
+    CHECK_U64(c1.dup_defs, 0);
+    CHECK_U64(c1.dup_annots, 0);
+    CHECK_U64(c1.line_shifts, 1);
+    u8 *b1 = NULL;
+    size_t s1 = 0;
+    REQUIRE(fs_read(out1, &b1, &s1));
+    CHECK(strstr((const char *)b1, "SHIFT") != NULL);
+    CHECK(strstr((const char *)b1, "Bar::Get") != NULL);
+    free(b1);
+    free(out1);
+    strlist_free(&only_clean);
+
+    /* Run on buf.h -> 1 duplicate template def + 1 cross-file duplicate // match: (with other.h) -> exit code 1. */
+    StrList only_buf = {0};
+    vec_push(&only_buf, xstrdup(buf_h));
+    char *out2 = path_join(dir, "mc2.txt");
+    fp = fopen(out2, "wb");
+    REQUIRE(fp != NULL);
+    MergeCheckCounts c2 = {0};
+    int rc2 = merge_check_files(dir, src_dir, &tabs, &only_buf, &c2, fp);
+    fclose(fp);
+    CHECK_U64((u64)rc2, 1);
+    CHECK_U64(c2.dup_defs, 1);
+    CHECK_U64(c2.dup_annots, 1);
+    u8 *b2 = NULL;
+    size_t s2 = 0;
+    REQUIRE(fs_read(out2, &b2, &s2));
+    CHECK(strstr((const char *)b2, "DUPDEF") != NULL);
+    CHECK(strstr((const char *)b2, "Buf<SZ>::Print") != NULL);
+    CHECK(strstr((const char *)b2, "DUPANNOT") != NULL);
+    CHECK(strstr((const char *)b2, "0x00401000") != NULL);
+    free(b2);
+    free(out2);
+    strlist_free(&only_buf);
+
+    pdbtab_free(&tabs);
+    free(clean_h);
+    free(buf_h);
+    free(other_h);
+    free(pdb_dir);
+    free(src_dir);
+    free(dir);
+    return 0;
+}
+
+    /* Call test_rtc_diagnostic from run_tests below */
+/* Annotation parsing: LF vs CRLF vs UTF-16LE, // Class::Method + multi-line signature, block comments,
+ * flexible spacing, declaration-only rejection, and unattached annotation warnings. */
+static int test_annotation_parsing_edge_cases(const char *base_dir) {
+    char *dir = path_join(base_dir, "annot_edge");
+    REQUIRE(fs_mkdirs(dir));
+
+    static const char lf_src[] =
+        "// match: 0x00403000\n"
+        "// Foo::MultiLine\n"
+        "void\n"
+        "Foo::MultiLine(\n"
+        "    int a,\n"
+        "    /* comment (not params) */\n"
+        "    int b)\n"
+        "{\n"
+        "}\n"
+        "//match: 0x00403040\n"
+        "//  Foo::FlexSpace\n"
+        "int Foo::FlexSpace(void)\n"
+        "{\n"
+        "    return 0;\n"
+        "}\n"
+        "/*\n"
+        "// match: 0x00403080\n"
+        "void InsideBlockComment() {}\n"
+        "*/\n"
+        "// match: 0x004030C0\n"
+        "// Foo::RetFnPtr\n"
+        "void (*Foo::RetFnPtr(int x))(int)\n"
+        "{\n"
+        "    return 0;\n"
+        "}\n";
+
+    /* Write as LF, CRLF, and UTF-16LE (LF), and verify all three parse identically. */
+    char *p_lf = path_join(dir, "lf.cpp");
+    char *p_crlf = path_join(dir, "crlf.cpp");
+    char *p_u16 = path_join(dir, "u16le.cpp");
+    REQUIRE(fs_write_atomic(p_lf, lf_src, sizeof lf_src - 1));
+    StrBuf crlf_buf = {0};
+    for (const char *q = lf_src; *q; q++) {
+        if (*q == '\n') sb_puts(&crlf_buf, "\r\n");
+        else sb_putc(&crlf_buf, *q);
+    }
+    REQUIRE(fs_write_atomic(p_crlf, sb_cstr(&crlf_buf), crlf_buf.len));
+    sb_free(&crlf_buf);
+    size_t u16_len = 2 + (sizeof lf_src - 1) * 2;
+    u8 *u16 = xmalloc(u16_len);
+    u16[0] = 0xFF;
+    u16[1] = 0xFE;
+    for (size_t k = 0; k < sizeof lf_src - 1; k++) {
+        u16[2 + k * 2] = (u8)lf_src[k];
+        u16[2 + k * 2 + 1] = 0;
+    }
+    REQUIRE(fs_write_atomic(p_u16, u16, u16_len));
+    free(u16);
+
+    const char *paths[3] = {p_lf, p_crlf, p_u16};
+    for (int pi = 0; pi < 3; pi++) {
+        AnnotList al = {0};
+        StrList errs = {0};
+        REQUIRE(annot_scan(paths[pi], &al, &errs));
+        CHECK_U64(errs.len, 0);
+        REQUIRE(al.len == 3);
+        CHECK_U64(al.data[0].va, 0x00403000);
+        CHECK_STR(al.data[0].def_name, "Foo::MultiLine");
+        CHECK(al.data[0].has_nparams && al.data[0].nparams == 2);
+        CHECK_U64(al.data[1].va, 0x00403040);
+        CHECK_STR(al.data[1].def_name, "Foo::FlexSpace");
+        CHECK(al.data[1].has_nparams && al.data[1].nparams == 0);
+        CHECK_U64(al.data[2].va, 0x004030C0);
+        CHECK_STR(al.data[2].def_name, "Foo::RetFnPtr");
+        CHECK(al.data[2].has_nparams && al.data[2].nparams == 1);
+        annot_list_free(&al);
+        strlist_free(&errs);
+    }
+
+    /* Declaration-only after // match: is flagged, never silently accepted. */
+    char *p_decl = path_join(dir, "decl.cpp");
+    static const char decl_src[] =
+        "// match: 0x00403000\n"
+        "// Foo::MultiLine\n"
+        "void Foo::MultiLine(int a, int b);\n";
+    REQUIRE(fs_write_atomic(p_decl, decl_src, sizeof decl_src - 1));
+    {
+        AnnotList al = {0};
+        StrList errs = {0};
+        REQUIRE(annot_scan(p_decl, &al, &errs));
+        CHECK_U64(errs.len, 1);
+        if (errs.len) CHECK(strstr(errs.data[0], "declaration") != NULL);
+        annot_list_free(&al);
+        strlist_free(&errs);
+    }
+
+    /* annot_check_ex warns when a unit's own // match: did not attach to any function in UnitResult. */
+    {
+        static const char mods_tsv[] = "# mod\tobject\tlibrary\tobj_path\tsource\tcwd\tcompiler\tcmd\tmodule_pdb\n"
+                                       "0\tu.obj\t\tu.obj\tu.cpp\t.\tcl\t\t\n";
+        static const char funcs_tsv[] =
+            "# va\trva\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\tend_line\tret_type\tnparams\n"
+            "0x00403000\t0x00003000\t16\t16\tgproc\tFoo::MultiLine\t?MultiLine@Foo@@QAEXHH@Z\t0\tu.obj\tu.cpp\t8\t9\tvoid\t2\n";
+        static const char empty_pub[] = "# va\trva\tflags_hex\tname\tundecorated\n";
+        static const char empty_glob[] = "# va\trva\tkind\tname\ttype_hex\ttype_name\tmod\tfunc_va\tsize\tcontrib_mod\tdecl\n";
+        static const char empty_ct[] = "# va\trva\tsection\toffset_hex\tsize\tcharacteristics_hex\tmod\tdata_crc_hex\treloc_crc_hex\n";
+        static const char empty_th[] = "# va\tsize\ttarget_va\tkind\ttarget_name\n";
+        char *mpath = path_join(dir, "modules.tsv"), *fpath = path_join(dir, "functions.tsv"),
+             *ppath = path_join(dir, "publics.tsv"), *gpath = path_join(dir, "globals.tsv"),
+             *cpath = path_join(dir, "contribs.tsv"), *tpath = path_join(dir, "thunks.tsv");
+        REQUIRE(fs_write_atomic(mpath, mods_tsv, sizeof mods_tsv - 1));
+        REQUIRE(fs_write_atomic(fpath, funcs_tsv, sizeof funcs_tsv - 1));
+        REQUIRE(fs_write_atomic(ppath, empty_pub, sizeof empty_pub - 1));
+        REQUIRE(fs_write_atomic(gpath, empty_glob, sizeof empty_glob - 1));
+        REQUIRE(fs_write_atomic(cpath, empty_ct, sizeof empty_ct - 1));
+        REQUIRE(fs_write_atomic(tpath, empty_th, sizeof empty_th - 1));
+        free(mpath), free(fpath), free(ppath), free(gpath), free(cpath), free(tpath);
+
+        Ctx c;
+        memset(&c, 0, sizeof c);
+        c.root = dir;
+        REQUIRE(pdbtab_load(&c.tabs, dir, PDBTAB_ALL));
+        c.have_tabs = true;
+
+        char *u_path = path_join(dir, "u.cpp");
+        static const char u_src[] =
+            "// match: 0x00403000\n"
+            "// Foo::MultiLine\n"
+            "void\n"
+            "Foo::MultiLine(int a, int b)\n"
+            "{\n"
+            "}\n";
+        REQUIRE(fs_write_atomic(u_path, u_src, sizeof u_src - 1));
+        AnnotList al = {0};
+        StrList errs = {0}, warns = {0};
+        REQUIRE(annot_scan(u_path, &al, &errs));
+        CHECK_U64(errs.len, 0);
+        Unit u = {0};
+        u.path = u_path;
+        u.mod = &c.tabs.modules[0];
+        UnitResult empty_r;
+        memset(&empty_r, 0, sizeof empty_r);
+        annot_check_ex(&c, &u, &al, &empty_r, &errs, &warns);
+        CHECK_U64(errs.len, 0);
+        CHECK_U64(warns.len, 1);
+        if (warns.len) CHECK(strstr(warns.data[0], "did not attach") != NULL);
+        annot_list_free(&al);
+        strlist_free(&errs);
+        strlist_free(&warns);
+        pdbtab_free(&c.tabs);
+        free(u_path);
+    }
+
+    free(p_lf), free(p_crlf), free(p_u16), free(p_decl), free(dir);
+    return 0;
+}
+
 static int run_tests(int argc, char **argv) {
     (void)argc;
     (void)argv;
@@ -2239,6 +2771,10 @@ static int run_tests(int argc, char **argv) {
     if (test_crc_diagnostics_and_disasm_strings(dir)) return 1;
     if (test_batch3_match_features(dir)) return 1;
     if (test_temp_stops(dir)) return 1;
+    if (test_rtc_diagnostic(dir)) return 1;
+    if (test_includes_diff(dir)) return 1;
+    if (test_merge_check(dir)) return 1;
+    if (test_annotation_parsing_edge_cases(dir)) return 1;
     return 0;
 }
 

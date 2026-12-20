@@ -1,0 +1,207 @@
+#include "Entity/FMVController/Asura_ServerEntity_FMVSpeaker.h"
+#include "Entity/FMVController/Asura_ServerEntity_FMVController.h"
+#include "Core/Asura_HashedList.h"
+#include "ChunkSystem/Asura_Chunk_Stream.h"
+#include "Network/Asura_Message.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// data: 0x01BA618C
+Asura_Hashed_List<Asura_ServerEntity_FMVSpeaker> Asura_ServerEntity_FMVSpeaker::s_xList(2);
+
+
+
+
+
+// match: 0x00F3B4C0
+Asura_ServerEntity_FMVSpeaker::Asura_ServerEntity_FMVSpeaker(unsigned short usClassification, unsigned int uGuid)
+    : Asura_ServerEntity_ActivatableWithPosition(usClassification, uGuid)
+    , m_fInnerRange(0.5f)
+    , m_fOuterRange(1.5f)
+{
+    s_xList.AddToList(this, true);
+}
+
+// match: 0x00F3B5F0
+Asura_ServerEntity_FMVSpeaker::~Asura_ServerEntity_FMVSpeaker()
+{
+    Asura_TemplateTree_ConstIterator<unsigned int, unsigned int, Asura_TemplateTree_FastCompareFunction31Bit> xIterator(m_xLinkedControllerGuids);
+    while (!xIterator.Done()) {
+        const unsigned int *puControllerGuid = xIterator.GetCurrent();
+        if (puControllerGuid != NULL) {
+            Asura_ServerEntity_FMVController *pxController = Asura_ServerEntity_FMVController::FindEntity(*puControllerGuid);
+            if (pxController != NULL) {
+                pxController->RemoveLinkedSpeaker(GetGuid());
+            }
+        }
+        xIterator.Next();
+    }
+    s_xList.RemoveFromList(this);
+}
+
+
+
+
+
+
+
+
+
+
+// match: 0x00F3B790
+Asura_Entity *Asura_ServerEntity_FMVSpeaker::Create(unsigned int uGuid)
+{
+    return new Asura_ServerEntity_FMVSpeaker(88, uGuid);
+}
+
+
+
+
+// match: 0x00F3B840
+void Asura_ServerEntity_FMVSpeaker::CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream)
+{
+    Asura_ServerEntity_FMVSpeaker *pxNew = new Asura_ServerEntity_FMVSpeaker(88, uGuid);
+    if (pxNew != NULL) {
+        pxNew->ReadFromChunkStream(xStream);
+    }
+}
+
+
+
+
+
+// match: 0x00F3B920
+void Asura_ServerEntity_FMVSpeaker::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
+{
+    xStream << static_cast<int>(CURRENT_CHUNK_VERSION);
+    Asura_ServerEntity_ActivatableWithPosition::WriteToChunkStream(xStream);
+
+    xStream << m_fInnerRange;
+    xStream << m_fOuterRange;
+
+    xStream << m_xLinkedControllerGuids.GetNumberOfNodes();
+
+    Asura_TemplateTree_ConstIterator<unsigned int, unsigned int, Asura_TemplateTree_FastCompareFunction31Bit> xIterator(m_xLinkedControllerGuids);
+    while (!xIterator.Done()) {
+        const unsigned int *puControllerGuid = xIterator.GetCurrent();
+        if (puControllerGuid != NULL) {
+            Asura_ServerEntity_FMVController *pxController = Asura_ServerEntity_FMVController::FindEntity(*puControllerGuid);
+            if (pxController != NULL) {
+                xStream << *puControllerGuid;
+            } else {
+                xStream << 999u;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                ASURA_ASSERTF(false, "FMV Speaker linked to non-existent Controller Guid [%u]", *puControllerGuid);
+            }
+        }
+        xIterator.Next();
+    }
+}
+
+
+
+
+
+
+// match: 0x00F3BB30
+void Asura_ServerEntity_FMVSpeaker::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
+    int iVersion;
+    xStream >> iVersion;
+    Asura_ServerEntity_ActivatableWithPosition::ReadFromChunkStream(xStream);
+
+
+
+
+
+
+
+
+    ASURA_ASSERT((iVersion >= 0) && (iVersion <= CURRENT_CHUNK_VERSION), "Asura_ServerEntity_FMVSpeaker: Invalid chunk version");
+
+    if (iVersion >= 0) {
+        xStream >> m_fInnerRange;
+        xStream >> m_fOuterRange;
+
+        if (iVersion >= 1) {
+            unsigned int uTotalGuids;
+            xStream >> uTotalGuids;
+
+            for (unsigned int uGuidCount = 0u; uGuidCount < uTotalGuids; uGuidCount++) {
+                unsigned int uThisGuid;
+                xStream >> uThisGuid;
+                AddLinkedController(uThisGuid);
+            }
+        }
+    }
+}
+
+// match: 0x00F3BCF0
+bool Asura_ServerEntity_FMVSpeaker::HandleMessage(const Asura_Message *pxMessage)
+{
+    if (IsDestroyed()) {
+        return true;
+    }
+    if (pxMessage != NULL) {
+        return Asura_ServerEntity_Activatable::HandleMessage(pxMessage);
+    }
+    return false;
+}
+
+
+
+
+
+
+
+
+
+
+// match: 0x00F3BD70
+void Asura_ServerEntity_FMVSpeaker::AddLinkedController(unsigned int uGuid)
+{
+    if (uGuid == 999u) {
+        return;
+    }
+    unsigned int *pxGuid = m_xLinkedControllerGuids.AddNode(uGuid);
+
+
+    ASURA_ASSERTF(pxGuid, "Unable to add FMV Controller Guid %u", uGuid);
+    if (pxGuid != NULL) {
+        *pxGuid = uGuid;
+    }
+}
+
+// match: 0x00F3BE70
+void Asura_ServerEntity_FMVSpeaker::RemoveLinkedController(unsigned int uGuid)
+{
+    m_xLinkedControllerGuids.DeleteNode(uGuid);
+}

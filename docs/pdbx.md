@@ -23,10 +23,11 @@ tests do).
 | `pdbx.exe pick --missing-headers [--top N]` | the headers that most units read and that `src/` lacks |
 | `pdbx.exe xref <0xVA\|name> [--kind call\|jmp\|addr\|data] [--max N]` | every reference to a procedure or a global |
 | `pdbx.exe xref --from <0xVA\|name> [--kind ...] [--max N]` | what a procedure (or a vtable, or any global holding addresses) refers to |
-| `pdbx.exe lift [<0xVA\|name\|object\|path substring>] [--all-trivial] [--stats] [--max N]` | C++ body drafts lifted from VC9 `-Od` machine code (`--all-trivial` filters to empty or <= 32 body-byte functions; `--stats` prints coverage by body-size band) |
+| `pdbx.exe lift [<0xVA\|name\|object\|path substring> ...] [--all-trivial] [--stats] [--max N]` | C++ body drafts lifted from VC9 `-Od` machine code (`--all-trivial` filters to empty or <= 32 body-byte functions; `--stats` prints coverage by body-size band) |
 | `pdbx.exe place <header> <0xVA> [--from <file>] [--write]` | inserts an inline function definition (`lift` draft, or `--from <file>`) into `<header>` so its opening brace lands on its first PDB line without moving occupied lines; prints to stdout or applies with `--write` |
 | `pdbx.exe place --missing <header> [--object <obj>] [--write]` | inserts every missing PDB inline function of `<header>` (optionally only those `<obj>` owns or references via `xrefs.tsv`) as lifted drafts on their PDB lines, refusing and listing occupied ones |
 | `pdbx.exe linecheck [<file\|dir>...]` | compares every `// match:` function's opening brace (and header closing-brace range) against the PDB's line entries, listing shifts and the nearest blank lines that absorb them |
+| `pdbx.exe linealign <file\|dir>... [--write] [--no-statements]` | aligns each `// match:` function's opening brace to its PDB line by inserting or deleting blank lines only in gaps outside function bodies, reporting partial/blocked shifts and per-function statement line differences against `lines.tsv` |
 
 The lookups run `extract` first when a table is missing or stale. A pattern is a case-insensitive substring, or a
 glob when it has `*` or `?` (`find "Asura_Volume::*"`). `func` takes an address inside a function, a decorated
@@ -111,7 +112,9 @@ struct Asura_StaticMessage {
 ```
 
 Members carry their offsets (`/* 0x0030:1 */` for a bit field at bit 1), introducing virtuals their vtable offset,
-nested types their type index. When a name has several complete definitions (an incremental link keeps each
+nested types their type index. Overlapping member offsets are wrapped in anonymous `union { ... };`, and consecutive
+bitfields sharing a storage unit (or sequential non-overlapping fields) inside a union are grouped into an anonymous
+`struct { ... };` (shared with `header` and `header --bank`). When a name has several complete definitions (an incremental link keeps each
 version of a header that some object was compiled against: 729 names here), `type` notes that several layouts/type
 indexes exist across modules and prints all of them (the one asked for by index first). Passing
 `--module <object|index|path>` prints the single layout that module saw, resolved in order from: (1) complete type
@@ -325,16 +328,17 @@ Lifts VC9 `-Od -RTC1 -ZI` x86 machine code into C++ body drafts using the vendor
 base relocations, imports, string and floating-point literals).
 
 ```
-pdbx.exe lift <0xVA|name|object|path substring> [--all-trivial] [--stats] [--max N]
+pdbx.exe lift <0xVA|name|object|path substring> [<0xVA|name> ...] [--all-trivial] [--stats] [--max N]
 pdbx.exe lift --stats
 pdbx.exe lift --all-trivial [--max N]
 ```
 
-Target resolution accepts an address (`0x<VA>`), a module (`.obj`, source path, module index or path substring),
-or a function name (decorated, exact, `::last` component, substring or glob). `--all-trivial` filters to
-hand-written functions whose body between `dbg_start` and `dbg_end` is at most 32 bytes; `--max N` caps printed
-functions (0 prints all); `--stats` prints full-lift and instruction coverage broken down by body-size band over
-the selected module or all hand-written functions.
+Target resolution accepts one or more arguments, each an address (`0x<VA>`), a module (`.obj`, source path, module
+index or path substring), or a function name (decorated, exact, `::last` component, substring or glob); multiple
+targets are lifted in one pass (opening the PE and tables once) separated by blank lines, as `func` does.
+`--all-trivial` filters to hand-written functions whose body between `dbg_start` and `dbg_end` is at most 32 bytes;
+`--max N` caps printed functions (0 prints all); `--stats` prints full-lift and instruction coverage broken down by
+body-size band over the selected targets or all hand-written functions.
 
 What it lifts:
 
@@ -346,8 +350,10 @@ What it lifts:
   frames) and `S_BLOCK32` scope, resolves multi-definition classes using the layout of the function's own module
   (locals, globals, methods and enclosing UDT member spans, falling back to the latest merged definition rather than
   a stale `complete_hex`), reads `__LINE__Var` statics, follows pointer and member chains (including
-  bitfields, arrays and base classes), formats enum constants, `bool` literals, `NULL`, character escapes, unsigned
-  suffixes for overloaded calls, and narrowing `static_cast<T>(...)` for `-W4 -WX`.
+  bitfields, arrays and base classes), formats narrow (`"..."`) and UTF-16LE (`L"..."`, from `??_C@_1` publics,
+  target UTF-16LE bytes, or `wchar_t *` callee parameter types) string literals, enum constants, `bool` literals,
+  `NULL`, character escapes, unsigned suffixes for overloaded calls, and narrowing `static_cast<T>(...)` for
+  `-W4 -WX`.
 - **Trivial and compound idioms:** empty bodies, `return` (scalars, floats, enums, members, globals, `sret`
   return-by-value UDTs, and early `return`s / `break` / `continue` inside `if` and loops), member/local/global
   assignments, POD struct copies (`m_xBox = xBox`), constructors (vptr stores skipped, base/member initializer lists),
@@ -411,6 +417,29 @@ delta and the nearest blank line runs (above for positive shifts to delete, belo
 insertion, or inside the body for an expanded header function). Exits `0` when all checked functions match their PDB
 lines, `1` when any moved, and `2` on usage or missing-path errors.
 
+### linealign
+
+Aligns every `// match: 0x<VA>` function in one or more source files or folders (`.cpp` units or headers) so each
+opening brace `{` lands on its PDB first line entry (`functions.tsv` `line`), preserving the token stream:
+
+```
+pdbx.exe linealign <file|dir>... [--write] [--no-statements]
+```
+
+- **Blank-gap edits only.** Moves each annotated function (with its `// match:`, `// stop:`/`// pending:`,
+  qualified-name and immediately attached comment lines as one rigid block) by inserting or deleting blank lines
+  strictly in gaps outside function bodies, multiline block comments and backslash-continued macros — never inside a
+  function and never deleting a non-blank line. Insertions are capped by downstream blank-line slack so no
+  already-aligned function below is pushed off its PDB line. When a gap cannot absorb a full shift, places the
+  function as close as it can and reports `PARTIAL` or `BLOCKED`.
+- **Token-stream check.** Before writing (`--write`, preserving CRLF or LF line endings), verifies that the aligned
+  file is byte-identical to the original with ASCII whitespace stripped; refuses to write otherwise.
+- **Statement line report.** Unless `--no-statements` is passed, compares each function's aligned body against its
+  C13 line entries in `lines.tsv` (printed in detail for explicit files, or with `--statements` on directories),
+  reporting closing-brace diffs, executable statements sitting off the PDB line table (tagging `ASURA_ASSERT`,
+  `new` and `__LINE__` users with `[__LINE__]`), and PDB body lines with no code on them. Exits `0` when every
+  checked function is on its PDB line, `1` when any could not reach it, and `2` on usage or I/O errors.
+
 ## Performance
 
 On the target (79 MB PDB): `extract` takes about 6 s and writes about 245 MB of tables (lines.tsv 51 MB,
@@ -430,5 +459,5 @@ and the `xref` command over them. Its header `fixture/pdbx_fixture.h` (included 
 template instantiated twice each, and the source's classes to guess; the test checks the draft's lines, `--list`,
 and `header --bank` (`--dry-run`, exact declarations, declared-only inline methods, parameter names, guessed `.cpp`
 owners, generalised `Box<T>` and `rules_scan_types`), plus batched `func`, `module --cards`, `data` (typed and raw
-`--as`), `place --missing [--object]`, `linecheck`, and module-aware `type --module`. `pick` is checked on the
-target only.
+`--as`), `place --missing [--object]`, `linecheck`, `linealign`, union bitfield grouping, and module-aware
+`type --module`. `pick` is checked on the target only.

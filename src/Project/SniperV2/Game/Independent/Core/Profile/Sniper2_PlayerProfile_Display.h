@@ -5,8 +5,10 @@ class Asura_Chunk_Stream;
 class Sniper2_DisplaySettings {
 public:
     Sniper2_DisplaySettings();
+    // match: 0x01508810
     virtual ~Sniper2_DisplaySettings() {}
-    bool operator!=(const Sniper2_DisplaySettings &xOther) const;
+    // match: 0x01508B80
+    bool operator!=(const Sniper2_DisplaySettings &xOther) const { return Asura_Mem::Compare(this, &xOther, sizeof(Sniper2_DisplaySettings)) != 0; }
     virtual void WriteToChunkStream(Asura_Chunk_Stream &) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &);
     virtual void AddConsoleCommands();
@@ -23,6 +25,7 @@ public:
     };
 
 protected:
+    friend class Sniper2_FrontEnd_Options_Display;
     float m_fBrightness;
     static bool s_bBrightnessChanged;
 };

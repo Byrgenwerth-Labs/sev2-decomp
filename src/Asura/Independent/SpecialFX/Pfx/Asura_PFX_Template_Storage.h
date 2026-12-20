@@ -1,8 +1,8 @@
 #pragma once
 
+#include "Core/Resources/Asura_ResourceSetWithOverride.h"
 #include "SpecialFX/Pfx/Asura_PFX_Volume.h"
 
-template <typename T1, int N1> class Asura_ResourceSetWithOverride;
 class Asura_String;
 
 // guess: Asura_PFX_Effect_SourceProperties: read by 3 modules; narrowest common header (16 readers)
@@ -26,13 +26,39 @@ public:
     typedef Asura_ResourceSetWithOverride<T1, N1> ResourceSet;
     static void Clear();
     static bool AddTemplate(unsigned int, T1 *);
-    static bool AddTemplate(unsigned int, T1 *, Asura_String &);
+    // match: 0x00C48300
+    static bool AddTemplate(unsigned int uNameHash, T1 *pxTemplate, Asura_String &xName)
+    {
+        if (pxTemplate != NULL) {
+            pxTemplate->m_xName = xName;
+            return s_xResourceSet.AddResource(uNameHash, *pxTemplate, true);
+        }
+        return false;
+    }
     static bool CanTemplateBeAdded(unsigned int);
     static T1 *GetTemplateByHash(unsigned int, bool);
-    static bool DoesHashExist(unsigned int);
-    static Asura_ResourceSetWithOverride<T1, N1> &GetResourceSet();
-    static bool AddExistingTemplateToCurrentBank(unsigned int);
+    // match: 0x00C48480
+    static bool DoesHashExist(unsigned int uHashID)
+    {
+        return s_xResourceSet.GetResource(uHashID) != NULL;
+    }
+    // match: 0x00C4E2C0
+    static Asura_ResourceSetWithOverride<T1, N1> &GetResourceSet() { return s_xResourceSet; }
+    // match: 0x00C48380
+    static bool AddExistingTemplateToCurrentBank(unsigned int uNameHash)
+    {
+        T1 *pxTemplate = s_xResourceSet.GetResourceWithoutOverride(uNameHash);
+        if (pxTemplate != NULL) {
+            s_xResourceSet.AddResource(uNameHash, *pxTemplate, false);
+            return true;
+        }
+        return false;
+    }
 private:
-    static T1 *GetTemplateByHash_Internal(unsigned int, bool);
+    static T1 *GetTemplateByHash_Internal(unsigned int uHashID, bool bCheckForOverrides)
+    {
+        T1 *pxTemplate = bCheckForOverrides ? s_xResourceSet.GetResource(uHashID) : s_xResourceSet.GetResourceWithoutOverride(uHashID);
+        return pxTemplate;
+    }
     static Asura_ResourceSetWithOverride<T1, N1> s_xResourceSet;
 };

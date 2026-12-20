@@ -15,6 +15,7 @@
  *   pdbx.exe place <header> <0xVA> [--from <file>] [--write]  place an inline function at its PDB line in a header
  *   pdbx.exe place --missing <header> [--object <obj>] [--write]  place every missing inline function of a header
  *   pdbx.exe linecheck [<file>...]      check // match: function opening-brace lines against the PDB
+ *   pdbx.exe linealign <file>... [--write]  align // match: function opening braces to PDB lines in blank gaps
  *
  * The inputs are config/local.json's "pdb" and "exe" and the tables go to build/pdb/; --pdb, --exe and --out
  * override them. The lookups extract first when the tables are missing or stale. */
@@ -43,10 +44,11 @@ static int usage(void) {
                     "                     [--include-existing] [--include-empty] [--lanes K] | --missing-headers [--top N]\n"
                     "       pdbx.exe xref <0xVA|name> [--kind call|jmp|addr|data] [--max N]\n"
                     "       pdbx.exe xref --from <0xVA|name> [--max N]\n"
-                    "       pdbx.exe lift [<0xVA|name|object|path substring>] [--all-trivial] [--stats] [--max N]\n"
+                    "       pdbx.exe lift [<0xVA|name|object|path substring> ...] [--all-trivial] [--stats] [--max N]\n"
                     "       pdbx.exe place <header> <0xVA> [--from <file>] [--write]\n"
                     "       pdbx.exe place --missing <header> [--object <obj>] [--write]\n"
                     "       pdbx.exe linecheck [<file|dir>...]\n"
+                    "       pdbx.exe linealign <file|dir>... [--write] [--no-statements]\n"
                     "       pdbx.exe data <0xVA|name> [--count N] [--as float|double|int|uint|str|wstr|bytes]\n"
                     "options: --pdb <file> --exe <file> --out <folder> (default: config/local.json, build/pdb)\n");
     return 2;
@@ -57,7 +59,7 @@ static bool own_options(const char *cmd) {
     return strcmp(cmd, "func") == 0 || strcmp(cmd, "module") == 0 || strcmp(cmd, "type") == 0 ||
            strcmp(cmd, "data") == 0 || strcmp(cmd, "pick") == 0 || strcmp(cmd, "xref") == 0 ||
            strcmp(cmd, "lift") == 0 || strcmp(cmd, "skeleton") == 0 || strcmp(cmd, "header") == 0 ||
-           strcmp(cmd, "place") == 0 || strcmp(cmd, "linecheck") == 0;
+           strcmp(cmd, "place") == 0 || strcmp(cmd, "linecheck") == 0 || strcmp(cmd, "linealign") == 0;
 }
 
 static char *self_path(void) {
@@ -135,6 +137,7 @@ static int run(int argc, char **argv) {
         else if (strcmp(cmd, "lift") == 0) rc = cmd_lift(&ts, nrest, rest);
         else if (strcmp(cmd, "place") == 0) rc = cmd_place(&ts, nrest, rest);
         else if (strcmp(cmd, "linecheck") == 0) rc = cmd_linecheck(&ts, nrest, rest);
+        else if (strcmp(cmd, "linealign") == 0) rc = cmd_linealign(&ts, nrest, rest);
         else if (strcmp(cmd, "data") == 0) rc = cmd_data(&ts, nrest, rest);
         else rc = usage();
     }

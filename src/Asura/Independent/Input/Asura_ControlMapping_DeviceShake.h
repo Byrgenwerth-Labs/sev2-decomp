@@ -4,19 +4,35 @@
 
 class Asura_ControlMappingSetup;
 
-// pdbx: 0x23EAC, 20 bytes, vtable 0x01973170
+// vtable: 0x01973170
 class Asura_ControlMapping_DeviceShake : public Asura_ControlMapping {
 public:
-    virtual ASURA_CONTROL_MAPPING_TYPES GetType() const;
+    // match: 0x00FF7360
+    virtual ASURA_CONTROL_MAPPING_TYPES GetType() const { return ASURA_CONTROL_MAPPING_DEVICE_SHAKE; }
 protected:
-    Asura_ControlMapping_DeviceShake(const Asura_ControlMappingSetup &xMappingSetup);
+    // match: 0x00FF73A0
+    Asura_ControlMapping_DeviceShake(const Asura_ControlMappingSetup &xMappingSetup)
+        : Asura_ControlMapping(xMappingSetup)
+    {
+    }
 };
 
-// pdbx: 0x23EBB, 20 bytes, vtable 0x01973140
-class Asura_ControlMapping_DeviceShake_DefaultImpl : private Asura_ControlMapping_DeviceShake {
+// vtable: 0x01973140
+class Asura_ControlMapping_DeviceShake_DefaultImpl : public Asura_ControlMapping_DeviceShake {
+    friend class Asura_ControlMap;
 public:
-    virtual void ResetValue();
-    virtual void UpdateValue(const bool bActive, float &fValue);
+    // match: 0x00FF7640
+    virtual void ResetValue() {}
+    // match: 0x00FF7680
+    virtual void UpdateValue(const bool bActive, float &fValue)
+    {
+        m_bActive = bActive;
+        fValue = 0.0f;
+    }
 protected:
-    Asura_ControlMapping_DeviceShake_DefaultImpl(const Asura_ControlMappingSetup &xMappingSetup);
+    // match: 0x00FF71E0
+    Asura_ControlMapping_DeviceShake_DefaultImpl(const Asura_ControlMappingSetup &xMappingSetup)
+        : Asura_ControlMapping_DeviceShake(xMappingSetup)
+    {
+    }
 };

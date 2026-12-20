@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/Asura_Entity.h"
 
 class Asura_Any_Type;
@@ -41,7 +42,8 @@ public:
     Asura_ServerEntity_ActivatableWithPosition(unsigned short usClassification, unsigned int uGuid);
     virtual ~Asura_ServerEntity_ActivatableWithPosition();
     const Asura_Vector_3 &GetPosition() const;
-    const Asura_Matrix_3x3 &GetOrientation() const;
+    // match: 0x00E78990
+    const Asura_Matrix_3x3 &GetOrientation() const { return m_xOrientation; }
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
     static Asura_ServerEntity_ActivatableWithPosition *FindEntity(unsigned int);
     static Asura_Hashed_List<Asura_ServerEntity_ActivatableWithPosition> *GetList();
