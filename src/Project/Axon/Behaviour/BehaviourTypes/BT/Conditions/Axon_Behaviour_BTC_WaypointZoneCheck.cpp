@@ -79,11 +79,11 @@ void Axon_Behaviour_BTC_WaypointZoneCheck::WriteToChunkStream(Asura_Chunk_Stream
 void Axon_Behaviour_BTC_WaypointZoneCheck::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 {
     Axon_Behaviour::RenderDebugInfo(xTextPos);
-    Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 4098u, "C(%s): %s", GetConditionString(), GetParams().GetName());
+    Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f,
+                             GetDebugTextColour(), 0x1002,
+                             "C(%s): %s", GetConditionString(), GetParams().GetName());
     xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }
-
-
 
 
 
@@ -159,18 +159,22 @@ bool Axon_Behaviour_BTC_WaypointZoneCheck::CheckCondition(const Axon_Behaviour_B
 
     const Axon_BehaviourParams_BTC_WaypointZoneCheck &xWZCParams = static_cast<const Axon_BehaviourParams_BTC_WaypointZoneCheck &>(xParams);
 
+
     Asura_Any_Type xAnyType;
     Asura_Vector_3 xFromPosition;
     if (!xWZCParams.m_xPositionFrom.ResolveToValue(*this, xAnyType, Asura_Any_Type::s_xEmpty) || !xAnyType.CopyTo(xFromPosition))
     {
+
         return false;
     }
 
     Asura_Vector_3 xToPosition;
     if (!xWZCParams.m_xPositionTo.ResolveToValue(*this, xAnyType, Asura_Any_Type::s_xEmpty) || !xAnyType.CopyTo(xToPosition))
     {
+
         return false;
     }
+
 
     Asura_AI_Navigation_System::UpdateNearestWaypointID(xFromPosition, m_uFromPositionNearestWPID, GetBrain().GetTestParams());
     if (m_uFromPositionNearestWPID == ASURA_INVALID_WAYPOINT_ID)
@@ -195,6 +199,7 @@ bool Axon_Behaviour_BTC_WaypointZoneCheck::CheckCondition(const Axon_Behaviour_B
     {
         return false;
     }
+
 
     return pxFromWP->GetZone() == pxToWP->GetZone();
 }
