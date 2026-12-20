@@ -71,6 +71,16 @@ private:
     T *m_pxArray;
 };
 
+template<typename T>
+class Asura_WriteToStream_Array_Wrapper {
+    friend class Asura_Chunk_Stream;
+public:
+    Asura_WriteToStream_Array_Wrapper(unsigned int uCount, const T *pxArray) : m_uCount(uCount), m_pxArray(pxArray) {}
+private:
+    unsigned int m_uCount;
+    const T *m_pxArray;
+};
+
 class Asura_Chunk_Stream {
 public:
     enum STREAM_STATE {
@@ -210,6 +220,15 @@ public:
         int iValue;
         (*this) >> iValue;
         xEnum.m_xValue = static_cast<T>(iValue);
+        return *this;
+    }
+
+    template<typename T>
+    Asura_Chunk_Stream &operator<<(const Asura_WriteToStream_Array_Wrapper<T> &xArray)
+    {
+        for (unsigned int u = 0; u < xArray.m_uCount; ++u) {
+            (*this) << xArray.m_pxArray[u];
+        }
         return *this;
     }
 

@@ -85,6 +85,7 @@ inline Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Asura_L
 
 // pdbx: 0xF801, 32 bytes
 class Asura_LBAABB_Tree {
+    friend class Tools_LBAABB_Tree;
 public:
     // match: 0x00C42EF0
     Asura_LBAABB_Tree()
@@ -367,7 +368,40 @@ private:
     Tools_LBAABB_Tree(const unsigned int uNumberOfLeaves, const Asura_Bounding_Box *pxLeafBBs, const Asura_Vector_3 *pxLeafCentres);
     ~Tools_LBAABB_Tree();
     void SortNodes(const unsigned int uCurrentNode, const unsigned int uStartLeaf, const unsigned int uEndLeaf, const Asura_Bounding_Box &xParentBB);
-    static void FillRuntimeNode(const Asura_Bounding_Box &xParentBB, const Asura_Bounding_Box &xLeftBB, const Asura_Bounding_Box &xRightBB, char *pcArray);
+    // match: 0x00CA72B0
+    static void FillRuntimeNode(const Asura_Bounding_Box &xParentBB, const Asura_Bounding_Box &xLeftBB, const Asura_Bounding_Box &xRightBB, char *pcArray)
+    {
+        int iLeftValues[3];
+        int iRightValues[3];
+        for (int i = 0; i < 3; ++i) {
+            int iMinElement = i << 1;
+            int iMaxElement = iMinElement + 1;
+            float fParentDiff = xParentBB.m_fElement[iMaxElement] - xParentBB.m_fElement[iMinElement];
+            if (fParentDiff < 0.001f) {
+                fParentDiff = LargeFloat;
+            }
+            {
+                float fLeftNeg = (xParentBB.m_fElement[iMaxElement] - xLeftBB.m_fElement[iMaxElement]) / fParentDiff;
+                float fLeftPos = (xLeftBB.m_fElement[iMinElement] - xParentBB.m_fElement[iMinElement]) / fParentDiff;
+                float fValue = (fLeftNeg > fLeftPos) ? -fLeftNeg : fLeftPos;
+                iLeftValues[i] = Asura_Maths::FloatToInt_Chop(fValue * Asura_LBAABB_Tree::fCOMPRESSION_SCALE);
+            }
+            {
+                float fRightNeg = (xParentBB.m_fElement[iMaxElement] - xRightBB.m_fElement[iMaxElement]) / fParentDiff;
+                float fRightPos = (xRightBB.m_fElement[iMinElement] - xParentBB.m_fElement[iMinElement]) / fParentDiff;
+                float fValue = (fRightNeg > fRightPos) ? -fRightNeg : fRightPos;
+                iRightValues[i] = Asura_Maths::FloatToInt_Chop(fValue * Asura_LBAABB_Tree::fCOMPRESSION_SCALE);
+            }
+        }
+        const int iTempMin = iMIN_VALUE + 2;
+        const int iTempMax = iMAX_VALUE - 1;
+        pcArray[0] = static_cast<char>(Asura_Maths::ClampToRange<int>(iLeftValues[0], iTempMin, iTempMax));
+        pcArray[1] = static_cast<char>(Asura_Maths::ClampToRange<int>(iLeftValues[1], iTempMin, iTempMax));
+        pcArray[2] = static_cast<char>(Asura_Maths::ClampToRange<int>(iLeftValues[2], iTempMin, iTempMax));
+        pcArray[3] = static_cast<char>(Asura_Maths::ClampToRange<int>(iRightValues[0], iTempMin, iTempMax));
+        pcArray[4] = static_cast<char>(Asura_Maths::ClampToRange<int>(iRightValues[1], iTempMin, iTempMax));
+        pcArray[5] = static_cast<char>(Asura_Maths::ClampToRange<int>(iRightValues[2], iTempMin, iTempMax));
+    }
     /* 0x0000 */ Tools_LBAABB_Tree::TreeNode *m_pxNodes;
     /* 0x0004 */ unsigned int m_uNumberOfNodes;
     /* 0x0008 */ Asura_Bounding_Box m_xRootBoundingBox;

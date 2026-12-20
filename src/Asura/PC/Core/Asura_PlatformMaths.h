@@ -96,17 +96,17 @@ static inline float Abs(float f)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00CA8210
+static inline int Sign(int iVal)
+{
+    if (iVal > 0) {
+        return 1;
+    } else if (iVal < 0) {
+        return -1;
+    } else {
+        return 0;
+    }
+}
 
 
 

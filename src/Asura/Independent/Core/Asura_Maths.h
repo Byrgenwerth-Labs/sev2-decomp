@@ -1376,14 +1376,14 @@ inline Asura_Quat::Asura_Quat() { }
 
 
 
-
-
-
-
-
-
-
-
+// match: 0x00CA7F70
+inline float Asura_Bounding_Box::GetSurfaceArea() const
+{
+    const float fX = MaxX - MinX;
+    const float fZ = MaxZ - MinZ;
+    const float fY = MaxY - MinY;
+    return (fX * fZ + fY * fZ + fX * fY) * 2.0f;
+}
 
 
 
