@@ -1,10 +1,10 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/Triggers/Asura_ClientEntity_Activatable.h"
 #include "Volume/Asura_VolumeGroup.h"
 
 class Asura_Chunk_Stream;
-template <typename T> class Asura_Hashed_List;
 class Asura_OrientedVolume;
 class Asura_Vector_3;
 
@@ -14,7 +14,8 @@ public:
     Asura_CameraMultiVolume();
     virtual ~Asura_CameraMultiVolume(); // vtable +0x00
     int GetNumVolumes() const;
-    int GetPriority() const;
+    // match: 0x00E6E330
+    int GetPriority() const { return m_iPriority; }
     const Asura_OrientedVolume *GetVolume(const int) const;
     Asura_OrientedVolume *GetVolume(const int);
     void Displace(const Asura_Vector_3 &xMove);
@@ -40,12 +41,17 @@ public:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void Update();
     const Asura_VolumeGroup &GetMultiVolume() const;
-    virtual void SetOwnerGuid(const unsigned int uOwnerGuid); // vtable +0x18
-    virtual unsigned int GetOwnerGuid(); // vtable +0x1C
-    static Asura_ClientEntity_CameraVolume *FindEntity(unsigned int uGuid);
-    static const Asura_Hashed_List<Asura_ClientEntity_CameraVolume> *GetList();
+    // match: 0x00E6E010
+    virtual void SetOwnerGuid(const unsigned int uOwnerGuid) { m_uOwnerGuid = uOwnerGuid; } // vtable +0x18
+    // match: 0x00E6E060
+    virtual unsigned int GetOwnerGuid() { return m_uOwnerGuid; } // vtable +0x1C
+    // match: 0x00E6E700
+    static Asura_ClientEntity_CameraVolume *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid); }
+    // match: 0x00E6E760
+    static const Asura_Hashed_List<Asura_ClientEntity_CameraVolume> *GetList() { return &s_xList; }
     void SetPriority(int);
-    int GetPriority() const;
+    // match: 0x00E6E500
+    int GetPriority() const { return m_iPriority; }
     static const Asura_ClientEntity_CameraVolume *FindVolume(const Asura_Vector_3 &xPosition, const unsigned int uPreviousVolume, const unsigned int uGuidRequesting);
 protected:
     Asura_ClientEntity_CameraVolume(unsigned short usClassification, unsigned int uGuid);
