@@ -2,7 +2,7 @@
 
 #include "Camera/Asura_Camera.h"
 #include "Core/Sniper2_Game_Core.h"
-#include "Debugging/Asura_Assert.h"
+
 #include "Entity/Damage/Sniper2_EntityDamage_Messages.h"
 #include "Entity/Sniper2_Messages.h"
 #include "Network/Asura_Message.h"
