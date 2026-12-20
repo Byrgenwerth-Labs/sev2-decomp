@@ -11,8 +11,25 @@ public:
     typedef Asura_AbstractClassFactory<Asura_CompoundAnimation> ClassFactory;
 
     virtual unsigned int GetClassHash() const = 0;
-    virtual Asura_CompoundAnimation *Duplicate() const;
-    static Asura_AbstractClassFactory<Asura_CompoundAnimation> &GetClassFactory();
+    // match: 0x00BE18F0
+    virtual Asura_CompoundAnimation *Duplicate() const
+    {
+        Asura_CompoundAnimation *pxNewClass;
+        if (GetClassFactory().Create(*this, pxNewClass, true))
+        {
+            return pxNewClass;
+        }
+        else
+        {
+            return NULL;
+        }
+    }
+    // match: 0x00BE19B0
+    static Asura_AbstractClassFactory<Asura_CompoundAnimation> &GetClassFactory()
+    {
+        static Asura_AbstractClassFactory<Asura_CompoundAnimation> xClassFactory;
+        return xClassFactory;
+    }
     virtual bool ReadFromChunkStream(Asura_Chunk_Stream &);
     virtual bool WriteToChunkStream(Asura_Chunk_Stream &) const;
     virtual ~Asura_CompoundAnimation();
