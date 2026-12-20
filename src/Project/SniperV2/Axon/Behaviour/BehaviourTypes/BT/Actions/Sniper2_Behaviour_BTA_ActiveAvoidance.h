@@ -9,8 +9,7 @@ class Asura_Vector_2;
 class Axon_Brain;
 class Axon_Project_Brain;
 
-// guess: Sniper2_Behaviour_BTA_ActiveAvoidance: out-of-line functions in Sniper2_Behaviour_BTA_ActiveAvoidance.cpp (12)
-// pdbx: 0x173AE, 80 bytes, vtable 0x019CB730
+// vtable: 0x019CB730
 class Sniper2_Behaviour_BTA_ActiveAvoidance : public Axon_Behaviour_BTA_Base {
 public:
     typedef Axon_Behaviour_BTA_Base PARENT;
@@ -31,5 +30,5 @@ protected:
     /* 0x004C */ Asura_Navigation::PathRefineFunctor *m_pxRefineFunctor;
 private:
     Axon_Project_Brain &GetProjectBrain();
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

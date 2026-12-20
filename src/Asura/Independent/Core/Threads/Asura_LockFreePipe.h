@@ -164,7 +164,18 @@ public:
         m_pxDataAvailableSemaphore->Signal();
     }
 
-    bool TryToAdd(const T &tItem);
+    // match: 0x012068D0
+    bool TryToAdd(const T &tItem)
+    {
+        if (!m_pxFreeSpaceSemaphore->TryWait()) {
+            return false;
+        }
+        unsigned int uEntry = Asura_Atomic::Increment(m_uNextFree) - 1;
+        uEntry &= m_uPipeSize;
+        m_ptData[uEntry] = tItem;
+        m_pxDataAvailableSemaphore->Signal();
+        return true;
+    }
 
     // match: 0x00CFBA60
     void Get(T &tItem)
@@ -183,7 +194,18 @@ public:
         m_pxFreeSpaceSemaphore->Signal();
     }
 
-    bool TryToGet(T &tItem);
+    // match: 0x01206990
+    bool TryToGet(T &tItem)
+    {
+        if (!m_pxDataAvailableSemaphore->TryWait()) {
+            return false;
+        }
+        unsigned int uEntry = Asura_Atomic::Increment(m_uNextData) - 1;
+        uEntry &= m_uPipeSize;
+        tItem = m_ptData[uEntry];
+        m_pxFreeSpaceSemaphore->Signal();
+        return true;
+    }
 
 private:
     Asura_Semaphore *m_pxFreeSpaceSemaphore;

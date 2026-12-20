@@ -8,7 +8,7 @@ class Asura_Chunk_Stream;
 class Axon_ChooseNode_PickItem;
 class Axon_ChooseNode_ScoreItem;
 
-// pdbx: 0x7E2D, 168 bytes, vtable 0x01A1CB18
+// vtable: 0x01A1CB18
 class Axon_BehaviourParams_BTA_ChooseNode : public Axon_BehaviourParams_BTA_Base {
 public:
     typedef Axon_BehaviourParams_BTA_Base PARENT;
@@ -29,5 +29,5 @@ public:
     /* 0x0084 */ Axon_ChooseNode_PickItem *m_pxPickItem;
     /* 0x0088 */ Axon_MetaValue m_xNode;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 5;
 };

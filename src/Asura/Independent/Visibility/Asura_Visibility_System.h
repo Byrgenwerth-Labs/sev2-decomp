@@ -1,5 +1,8 @@
 #pragma once
 
+#include "Camera/Asura_Camera.h"
+#include "Core/Asura_Timers.h"
+
 class Asura_Bounding_Box;
 class Asura_Chunk_Stream;
 class Asura_OcclusionMap;
@@ -50,3 +53,130 @@ private:
     static int s_iOcclusionMapW;
     static int s_iOcclusionMapH;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x011F0AC0
+inline bool Asura_Visibility_Query::IsAABBVisibleFromCameraIndex(const Asura_Bounding_Box &xAABB, unsigned int uCameraIndex) const
+{
+
+    return IsAABBVisibleFromCurrentCamera(xAABB);
+}
+// match: 0x00E702E0
+inline bool Asura_Visibility_Query::IsPositionVisibleFromCurrentCamera(const Asura_Vector_3 &xPosition) const
+{
+    return IsSphereVisibleFromCurrentCamera(xPosition, 0.0f);
+}
+// match: 0x00E70340
+inline bool Asura_Visibility_Query::IsSphereVisibleFromCurrentCamera(const Asura_Vector_3 &xPosition, const float fRadius) const
+{
+    Asura_Bounding_Box xAABB;
+    if (Asura_Camera::IsSphereInFrustum(xPosition, fRadius)) {
+        const unsigned int uCurrentFrameStamp = Asura_Timers::GetFrameNumber();
+
+        if (m_uLastVisibleFrameStamp >= uCurrentFrameStamp) {
+            return true;
+        }
+        xAABB.SetToPoint(xPosition);
+        xAABB.Grow(fRadius);
+
+        if (Asura_Visibility_System::IsAABBVisible(xAABB, false, false)) {
+
+
+            UpdateStamp(uCurrentFrameStamp);
+            return true;
+        }
+    }
+
+    return false;
+}
+// match: 0x00E601E0
+inline bool Asura_Visibility_Query::IsAABBVisibleFromCurrentCamera(const Asura_Bounding_Box &xAABB) const
+{
+    if (Asura_Camera::IsAABBInFrustum(xAABB)) {
+        const unsigned int uCurrentFrameStamp = Asura_Timers::GetFrameNumber();
+
+
+        if (m_uLastVisibleFrameStamp >= uCurrentFrameStamp) {
+            return true;
+        }
+        if (Asura_Visibility_System::IsAABBVisible(xAABB, false, false)) {
+
+            UpdateStamp(uCurrentFrameStamp);
+            return true;
+        }
+    }
+
+    return false;
+}

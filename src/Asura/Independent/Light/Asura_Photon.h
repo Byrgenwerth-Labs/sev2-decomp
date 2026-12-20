@@ -172,7 +172,8 @@ public:
     bool IsPointInCustomVolume(const Asura_Vector_3 &xWorldSpacePoint, float fAdjust) const;
     bool IsPointInLightVolume(const Asura_Vector_3 &xWorldSpacePoint, float fScale, float fAdjust) const;
     void SetIsDirectional(bool bEnable);
-    bool GetIsDirectional() const;
+    // match: 0x0101FD80
+    bool GetIsDirectional() const { return m_bIsDirectional; }
     void SetIsProjector(bool bEnable);
     bool GetIsProjector() const;
     void SetIsSpotLight(bool);

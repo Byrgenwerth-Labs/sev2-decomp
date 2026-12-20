@@ -65,3 +65,6 @@ private:
     /* 0x008C */ float m_fKnowledgeLifetime;
 public:
 };
+
+// match: 0x014C6AA0
+inline unsigned int Sniper2_Sense_Vision_Vehicle::GetCupolaMarkerHash() const { return m_uCupolaViewPortMarkerHash; }

@@ -2,6 +2,8 @@
 
 #include "Collections/Asura_Collection_Vector.h"
 #include "Collections/Deprecated/Asura_LinkList.h"
+#include "Core/Asura_ClassFactory.h"
+#include "Core/Asura_Timers.h"
 
 // vtable: 0x0196B448
 // pdbx: 0x236CB, 32 bytes, vtable 0x0196B448

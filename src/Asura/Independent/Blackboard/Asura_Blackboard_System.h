@@ -1,5 +1,11 @@
 #pragma once
 
+#include "ChunkSystem/Asura_Chunk_Stream.h"
+#include "Collections/Deprecated/Asura_HashTable.h"
+#include "Collections/Deprecated/Asura_HashTree.h"
+#include "Core/Asura_ClassFactory.h"
+#include "Core/Asura_Mempool.h"
+
 class Asura_Blackboard;
 class Asura_Chunk_Stream;
 class Asura_FlowGraph;
@@ -149,3 +155,311 @@ struct Asura_Blackboard_Var_Ref {
 };
 
 Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Blackboard_Var_Ref &xBBVarRef);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00E664F0
+inline bool Asura_Blackboard_Fetcher::operator==(const Asura_Blackboard_Fetcher &xRHS) const
+{
+
+    return m_pxImpl == xRHS.m_pxImpl;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x013D2B10
+inline Asura_Blackboard_Fetcher::Impl::Impl(const unsigned int uImplID)
+    : m_uImplID(uImplID)
+{ }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x013D31F0
+inline Asura_Blackboard_Fetcher::Impl_Flow_Graph::Impl_Flow_Graph(const Asura_FlowGraph &xFlowGraph)
+    : Asura_Blackboard_Fetcher::Impl(2u), m_xFlowGraph(xFlowGraph)
+{ }
+// match: 0x013D3260
+inline Asura_Blackboard_Fetcher::Impl *Asura_Blackboard_Fetcher::Impl_Flow_Graph::Clone() const { return new Asura_Blackboard_Fetcher::Impl_Flow_Graph(*this); }
+
+
+
+
+
+
+
+
+
+
+// match: 0x013D3510
+inline Asura_Blackboard_Fetcher::Impl_Flow_Graph_WIP::Impl_Flow_Graph_WIP(const Asura_FlowGraph_WIP &xFlowGraph)
+    : Asura_Blackboard_Fetcher::Impl(2u), m_xFlowGraph(xFlowGraph)
+{ }
+// match: 0x013D3580
+inline Asura_Blackboard_Fetcher::Impl *Asura_Blackboard_Fetcher::Impl_Flow_Graph_WIP::Clone() const { return new Asura_Blackboard_Fetcher::Impl_Flow_Graph_WIP(*this); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x013D2AA0
+inline Asura_Blackboard_Fetcher::Impl_BehaviourParams::Impl_BehaviourParams(const Axon_BehaviourParams &xBehaviourParams)
+    : Asura_Blackboard_Fetcher::Impl(4u), m_xBehaviourParams(xBehaviourParams)
+{ }
+// match: 0x013D2C20
+inline Asura_Blackboard_Fetcher::Impl_BehaviourParams::Impl_BehaviourParams(const Asura_Blackboard_Fetcher::Impl_BehaviourParams &xRHS)
+    : Asura_Blackboard_Fetcher::Impl(4u), m_xBehaviourParams(xRHS.m_xBehaviourParams)
+{ }
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x013D2ED0
+inline Asura_Blackboard_Fetcher::Impl_Behaviour::Impl_Behaviour(const Axon_Behaviour &xBehaviour)
+    : Asura_Blackboard_Fetcher::Impl(5u), m_xBehaviour(xBehaviour)
+{ }
+// match: 0x013D2FF0
+inline Asura_Blackboard_Fetcher::Impl_Behaviour::Impl_Behaviour(const Asura_Blackboard_Fetcher::Impl_Behaviour &xRHS)
+    : Asura_Blackboard_Fetcher::Impl(5u), m_xBehaviour(xRHS.m_xBehaviour)
+{ }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00C7B270
+inline Asura_Blackboard_Var_Ref::Asura_Blackboard_Var_Ref()
+    : m_uBlackboardTemplateHashID(0u), m_uBlackboardVarHashID(0u)
+{
+}
+// match: 0x014B2690
+inline Asura_Blackboard_Var_Ref::Asura_Blackboard_Var_Ref(const unsigned int uBlackboardTemplateHashID, const unsigned int uBlackboardVarHashID)
+    : m_uBlackboardTemplateHashID(uBlackboardTemplateHashID), m_uBlackboardVarHashID(uBlackboardVarHashID)
+{
+}
+
+
+
+
+
+
+
+
+
+// match: 0x00C804D0
+inline bool Asura_Blackboard_Var_Ref::IsSet() const
+{
+    return (m_uBlackboardTemplateHashID != 0u && m_uBlackboardVarHashID != 0u);
+}
+
+
+
+// match: 0x00C7B4E0
+inline void Asura_Blackboard_Var_Ref::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
+{
+    xStream << 0u;
+    xStream << m_uBlackboardTemplateHashID;
+    xStream << m_uBlackboardVarHashID;
+}
+// match: 0x00C7B620
+inline bool Asura_Blackboard_Var_Ref::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
+    unsigned int uVer;
+    xStream >> uVer;
+    if (uVer > 0u) {
+
+        ASURA_ASSERT(false, "Unknown chunk version in BBD var ref");
+        return false;
+    }
+    xStream >> m_uBlackboardTemplateHashID;
+    xStream >> m_uBlackboardVarHashID;
+
+    return true;
+}

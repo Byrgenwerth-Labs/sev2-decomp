@@ -1,8 +1,13 @@
 #pragma once
 
 #include "AI/Asura_Nav_Types.h"
+#include "Camera/Asura_Camera.h"
+#include "Core/Asura_ClassFactory.h"
 #include "Core/Asura_HashedList.h"
 #include "Core/Asura_Spline.h"
+#include "Core/Asura_StaticBVH.h"
+#include "Core/Asura_Timers.h"
+#include "Visibility/Asura_Visibility_System.h"
 
 #define ASURA_INVALID_WAYPOINT_ID 65535
 #define ASURA_AI_MAX_LINK_LENGTH 650.0f
@@ -40,11 +45,6 @@ struct Asura_AI_NavConnection {
     void SetIndex(const unsigned int);
     void SetFlags(const unsigned int);
     void SetBlockCount(const unsigned int);
-
-
-
-
-
 
 
 

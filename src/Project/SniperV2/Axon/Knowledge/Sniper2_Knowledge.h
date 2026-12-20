@@ -54,6 +54,110 @@ private:
     static const unsigned int uMIN_SUPPORTED_CHUNK_VERSION;
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x014C4020
+inline void Sniper2_Knowledge::Reset()
+{
+    m_uKnowledgeID = 0u;
+    m_uSourceGuid = 999u;
+    m_uSourceClassification = 0u;
+    m_iSenseID = -1;
+    m_uTypeInformation = 0u;
+    m_fAge = 0.0f;
+    m_fAgeSinceCurrent = 0.0f;
+    m_fAgeForOwnKnowledge = 0.0f;
+    m_fThreatValue = 0.0f;
+    m_xPosition = Asura_Maths::ZeroVector3;
+    m_xFootPosition = Asura_Maths::ZeroVector3;
+    m_xDirection = Asura_Maths::ZeroVector3;
+    m_fDistance = 0.0f;
+    m_fTimer = fSNIPER2_KNOWLEDGE_INVALID_TIMER;
+    m_uStateInformation = 0u;
+    m_bPriorityTarget = false;
+    m_uPropagatedFrom = 999u;
+    m_uSourceUniqueID = 0u;
+    m_uActualSource = 999u;
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x014C0250
 inline void Sniper2_Knowledge::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
@@ -61,6 +165,8 @@ inline void Sniper2_Knowledge::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
     if (!xHelper.ReadAndCheckVersion(9u, ~0u)) {
         return;
     }
+
+
     xHelper.Read<unsigned int>(0u, m_uKnowledgeID);
     xHelper.Read<unsigned int>(0u, m_uSourceGuid);
     xHelper.Read<unsigned int>(0u, m_uSourceClassification);
@@ -71,10 +177,20 @@ inline void Sniper2_Knowledge::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
     xHelper.Read<Asura_Vector_3>(0u, m_xPosition);
     xHelper.Read<Asura_Vector_3>(0u, m_xDirection);
     xHelper.Read<float>(0u, m_fDistance);
+
+
     unsigned int uDummyProjectData;
     xHelper.ReadOld<unsigned int>(0u, 1u, uDummyProjectData);
+
+
+
     xHelper.Read<float>(1u, m_fTimer);
+
+
+
+
     xHelper.Read<unsigned int>(2u, m_uStateInformation, m_uTypeInformation);
+
     xHelper.Read<bool>(3u, m_bPriorityTarget, false);
     xHelper.Read<float>(4u, m_fAgeSinceCurrent, 0.0f);
     xHelper.Read<unsigned int>(5u, m_uPropagatedFrom, 999u);
@@ -84,11 +200,11 @@ inline void Sniper2_Knowledge::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
     xHelper.Read<float>(9u, m_fAgeForOwnKnowledge, 0.0f);
     Axon_Knowledge_System<Sniper2_Knowledge>::RegisterKnowledgeID(m_uKnowledgeID);
 }
-
 // match: 0x014C08F0
 inline void Sniper2_Knowledge::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << 9u;
+
     xStream << m_uKnowledgeID;
     xStream << m_uSourceGuid;
     xStream << m_uSourceClassification;
@@ -109,3 +225,5 @@ inline void Sniper2_Knowledge::WriteToChunkStream(Asura_Chunk_Stream &xStream) c
     xStream << m_uActualSource;
     xStream << m_fAgeForOwnKnowledge;
 }
+// match: 0x01453E90
+inline unsigned int Sniper2_Knowledge::GetGuid() const { return m_uSourceGuid; }

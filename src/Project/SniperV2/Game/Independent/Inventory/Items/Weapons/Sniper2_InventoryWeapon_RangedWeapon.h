@@ -90,26 +90,26 @@ public:
     virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
     float GetCurrentBaseSpread() const;
     float GetCurrentSpreadMultiplier() const;
-    float GetCurrentSpread() const;
+    float GetCurrentSpread() const { return m_fCurrentSpread; }
     float GetAISpreadVsDistanceModifier(const float fDistance) const;
-    float GetAISpreadInCoverModifier() const;
+    float GetAISpreadInCoverModifier() const { return m_fAISpreadInCoverModifier; }
     float GetAISpreadDistanceToTargetMultiplier(const unsigned int uTargetGuid, const Asura_Vector_3 &xFirerPos) const;
     float GetAISpreadTargetInCoverMultiplier(const unsigned int uTargetGuid) const;
-    bool CanReload() const;
+    bool CanReload() const { return m_bCanReload; }
     virtual bool ReadyToFire() const;
     virtual Asura_Animation *GetSkin();
     virtual const Asura_Blueprint *GetBlueprint() const;
     void CalculateAimPoint(Asura_Vector_3 &xAimPoint, const Asura_Vector_3 &xTargetVelocity) const;
-    unsigned int GetPrimaryProjectile() const;
-    float GetRateOfFire() const;
-    unsigned int GetBurstFireMinShots() const;
-    unsigned int GetBurstFireMaxShots() const;
-    float GetForceReloadWhenAmmoFallTo() const;
-    unsigned int GetNumProjectilesPerShot() const;
-    bool IsFullAuto() const;
-    bool GetEnableForceReloadFlag() const;
-    unsigned int GetClickHash() const;
-    unsigned int GetClickHashDirect() const;
+    unsigned int GetPrimaryProjectile() const { return m_uBPHashProjectile; }
+    float GetRateOfFire() const { return m_fRateOfFire; }
+    unsigned int GetBurstFireMinShots() const { return m_uBurstFireMinShots; }
+    unsigned int GetBurstFireMaxShots() const { return m_uBurstFireMaxShots; }
+    float GetForceReloadWhenAmmoFallTo() const { return m_fForceReloadWhenAmmoFallTo; }
+    unsigned int GetNumProjectilesPerShot() const { return m_uNumProjectilesPerShot; }
+    bool IsFullAuto() const { return (m_uFlags & 1) != 0; }
+    bool GetEnableForceReloadFlag() const { return (m_uFlags >> 1 & 1) != 0; }
+    unsigned int GetClickHash() const { return m_uClickHash; }
+    unsigned int GetClickHashDirect() const { return m_uClickHashDirect; }
     Asura_Graph<float> *GetWeaponRecoil() const;
     virtual unsigned int GetAmmoType() const;
     Sniper2_AmmoType *GetAmmoTypePtr() const;
@@ -123,15 +123,15 @@ public:
     virtual unsigned int IncreaseQuantityFromPickup(const unsigned int uQuantity, const bool bFillGun);
     virtual bool CanIncreaseFromPickup(const bool bFillGun);
     bool ReadyToAutoReloadNow() const;
-    bool IsReloading() const;
-    bool IsSingleBulletReload() const;
-    bool IsSilenced() const;
+    bool IsReloading() const { return m_bIsReloading; }
+    bool IsSingleBulletReload() const { return m_bSingleBulletReload; }
+    bool IsSilenced() const { return (m_uFlags >> 2 & 1) != 0; }
     float GetMaxRange() const;
-    unsigned int GetPickupWeaponBlueprintHash() const;
+    unsigned int GetPickupWeaponBlueprintHash() const { return m_uPickupWeaponBlueprintHash; }
     unsigned int GetPickupAmmoBlueprintHash() const;
     virtual void ProcessPlayerInput(const Sniper2_ClientEntity_Actor &xActor);
     unsigned int GetBurstSize() const;
-    const Asura_Vector_3 &GetTargetPosition() const;
+    const Asura_Vector_3 &GetTargetPosition() const { return m_xTargetPosition; }
     const Asura_Vector_3 &GetPreviousTargetPosition() const;
     virtual const Sniper2_RangedWeapon_ClientEffectsHandler *GetClientEffectsHandler() const; // vtable +0x10C
     void PlayZoomSound(bool bZoomInSound);
@@ -140,12 +140,12 @@ public:
     virtual bool GetIgnoreNearbyObstructions() const;
     unsigned int GetBulletStartMarker() const;
     void UpdatePlayerAimData();
-    Asura_Vector_3 GetADSProneOffset() const;
-    Asura_Vector_3 GetADSCrouchOffset() const;
-    Asura_Vector_3 GetADSEmergedLeftOffset() const;
-    Asura_Vector_3 GetADSCrouchMovingOffset() const;
-    Asura_Vector_3 GetADSStandOffset() const;
-    const Asura_Vector_3 &GetFirstImpact() const;
+    Asura_Vector_3 GetADSProneOffset() const { return m_xWeaponADSOffsetProne; }
+    Asura_Vector_3 GetADSCrouchOffset() const { return m_xWeaponADSOffsetCrouch; }
+    Asura_Vector_3 GetADSEmergedLeftOffset() const { return m_xWeaponADSOffsetEmergedLeft; }
+    Asura_Vector_3 GetADSCrouchMovingOffset() const { return m_xWeaponADSOffsetCrouchMoving; }
+    Asura_Vector_3 GetADSStandOffset() const { return m_xWeaponADSOffsetStand; }
+    const Asura_Vector_3 &GetFirstImpact() const { return m_xFirstImpact; }
     void RestartEffectActorAnim(Sniper2_RangedWeapon_ClientEffectsHandler::EffectType eEffect, float fTimer);
     void RenderEmitters();
     virtual void ChangeItemLocation(const unsigned int uNewMarkerPointID);
@@ -154,23 +154,23 @@ public:
     bool IsOwnerLocalPlayer() const;
     static void AddConsoleCmdsAndVars();
     static float GetFakeRange(float fActualRange);
-    static void ResetStaticData();
-    static float GetScoreStep();
+    static void ResetStaticData() { s_bScoreParamsLoaded = false; }
+    static float GetScoreStep() { return s_fScoreStep; }
     static float GetScoreMultiplierForMultiKill(unsigned int uKills);
     static float GetScoreMultiplierForKillStreak(unsigned int uStreak);
     static float GetScoreMultiplierForDifficulty();
-    static float GetBulletCamScoreThresholdInitialMultiplier();
-    static float GetBulletCamScoreThresholdReductionMultiplier();
-    static float GetBulletCamScoreThresholdHoldTime();
-    static float GetBulletCamScoreThresholdReductionTime();
-    static float GetBulletCamScoreThresholdZeroValue();
-    static bool GetBulletCamScoreThresholdAddNewScore();
-    static float GetBulletCamRecentSequenceLowScoreMultiplier();
-    static float GetBulletCamRecentSequenceLowScoreThreshold();
-    static float GetBulletCamRecentSequenceLowScoreDecayTime();
-    static float GetBulletCamRecentSequenceHighScoreMultiplier();
-    static float GetBulletCamRecentSequenceHighScoreThreshold();
-    static float GetBulletCamRecentSequenceHighScoreDecayTime();
+    static float GetBulletCamScoreThresholdInitialMultiplier() { return s_fBulletCamScoreThresholdInitialMultiplier; }
+    static float GetBulletCamScoreThresholdReductionMultiplier() { return s_fBulletCamScoreThresholdReductionMultiplier; }
+    static float GetBulletCamScoreThresholdHoldTime() { return s_fBulletCamScoreThresholdHoldTime; }
+    static float GetBulletCamScoreThresholdReductionTime() { return s_fBulletCamScoreThresholdReductionTime; }
+    static float GetBulletCamScoreThresholdZeroValue() { return s_fBulletCamScoreThresholdZeroValue; }
+    static bool GetBulletCamScoreThresholdAddNewScore() { return s_bBulletCamScoreThresholdAddNewScore; }
+    static float GetBulletCamRecentSequenceLowScoreMultiplier() { return s_fBulletCamRecentSequenceLowScoreMultiplier; }
+    static float GetBulletCamRecentSequenceLowScoreThreshold() { return s_fBulletCamRecentSequenceLowScoreThreshold; }
+    static float GetBulletCamRecentSequenceLowScoreDecayTime() { return s_fBulletCamRecentSequenceLowScoreDecayTime; }
+    static float GetBulletCamRecentSequenceHighScoreMultiplier() { return s_fBulletCamRecentSequenceHighScoreMultiplier; }
+    static float GetBulletCamRecentSequenceHighScoreThreshold() { return s_fBulletCamRecentSequenceHighScoreThreshold; }
+    static float GetBulletCamRecentSequenceHighScoreDecayTime() { return s_fBulletCamRecentSequenceHighScoreDecayTime; }
     static void SetupScoreBreakdown(unsigned int uFinalScoreForStats, unsigned int uShotTicket);
     static void RenderScoreBreakdown();
     virtual bool IsAttachIDCritical(unsigned int uAttachID) const;

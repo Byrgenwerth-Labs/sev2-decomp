@@ -41,7 +41,9 @@ public:
     static void Render();
     static void Shutdown();
     static void CreatePlayer();
-    static Sniper2_Player *GetPlayer();
+    // match: 0x014E4A40
+    // stop: EXTRA .rtc$IMZ/.rtc$TMZ in Sniper2_Chunk_InputState.obj (target .obj has no .rtc contributions; byte-exact)
+    static Sniper2_Player *GetPlayer() { return s_pxPlayer; }
     static Sniper2_ClientEntity_Actor *GetPlayerActor();
     static unsigned int GetPlayerGuid();
     static unsigned int FindOtherPlayerGuid();

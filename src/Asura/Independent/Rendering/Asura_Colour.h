@@ -28,7 +28,14 @@ public:
     {
         m_fR = fR, m_fG = fG, m_fB = fB, m_fA = fA;
     }
-    void Clamp();
+    // match: 0x0101F030
+    void Clamp()
+    {
+        m_fR = Asura_Maths::ClampToRange(m_fR, 0.0f, 1.0f);
+        m_fG = Asura_Maths::ClampToRange(m_fG, 0.0f, 1.0f);
+        m_fB = Asura_Maths::ClampToRange(m_fB, 0.0f, 1.0f);
+        m_fA = Asura_Maths::ClampToRange(m_fA, 0.0f, 1.0f);
+    }
     float GetLuminance() const;
     void ClampLuminance(float fMaxLuminance);
     // match: 0x00CFDFA0

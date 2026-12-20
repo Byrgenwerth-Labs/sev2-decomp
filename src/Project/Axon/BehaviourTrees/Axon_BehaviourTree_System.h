@@ -1,35 +1,36 @@
 #pragma once
 
+#include "Collections/Asura_Collection_HashTable.h"
+
 class Asura_Chunk_Stream;
-template <typename T1, typename T2, typename T3> class Asura_Collection_HashTable;
-template <typename T> struct Asura_Default_Hash;
 class Asura_String;
 class Axon_BehaviourParams;
 
 // pdbx: 0x2085, 12 bytes
 class Axon_BehaviourTree {
 public:
-    Axon_BehaviourTree();
+    Axon_BehaviourTree() : m_uHashID(0u), m_uNodeIDMarker(0u), m_pxRootNode(NULL) {}
     Axon_BehaviourTree(const Asura_String &xName);
     ~Axon_BehaviourTree();
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     bool WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     void SetHashID(const unsigned int uHashID);
-    unsigned int GetHashID() const;
+    unsigned int GetHashID() const { return m_uHashID; }
     unsigned int AllocateNewNodeID();
-    void SetRootNode(Axon_BehaviourParams *pxParams);
-    Axon_BehaviourParams *GetRootNode();
-    const Axon_BehaviourParams *GetRootNode() const;
+    // match: 0x01892350
+    void SetRootNode(Axon_BehaviourParams *pxParams) { m_pxRootNode = pxParams; }
+    Axon_BehaviourParams *GetRootNode() { return m_pxRootNode; }
+    const Axon_BehaviourParams *GetRootNode() const { return m_pxRootNode; }
     Axon_BehaviourParams *GetNodeByID(unsigned int uParamsID);
     const Axon_BehaviourParams *GetNodeByID(unsigned int uParamsID) const;
     void AdoptNodes(Axon_BehaviourParams *pxParams);
-    static const unsigned int uINVALID_NODE_ID;
+    static const unsigned int uINVALID_NODE_ID = 0;
 private:
     unsigned int CalculateUniqueID(const Asura_String &xName);
     /* 0x0000 */ unsigned int m_uHashID;
     /* 0x0004 */ unsigned int m_uNodeIDMarker;
     /* 0x0008 */ Axon_BehaviourParams *m_pxRootNode;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 3;
 };
 
 // pdbx: 0x2CA5, 4 bytes, vtable 0x019D4084
@@ -51,5 +52,5 @@ private:
     static bool Project_ConvertOldGnUDData(const int iOldUserData, unsigned short &usClassification);
     static Axon_BehaviourTree_System *s_pxThis;
     static Asura_Collection_HashTable<unsigned int,Axon_BehaviourTree *,Asura_Default_Hash<unsigned int> > s_xBTCollection;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

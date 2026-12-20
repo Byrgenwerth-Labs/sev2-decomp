@@ -108,15 +108,15 @@ protected:
     /* 0x0060 */ unsigned int m_uRenderFlagsToRemove;
 };
 
-// pdbx: 0x5FEF, 112 bytes
+// 0x5FEF: 112 bytes, unique name VAsura_AnimationAttachment_Animation@@, property 0x0236
 class Asura_AnimationAttachment_Animation : public Asura_AnimationAttachment {
 public:
     typedef Asura_AnimationAttachment PARENT;
-    Asura_AnimationAttachment_Animation(const Asura_AnimationAttachment_Animation *pxCopy);
-    Asura_AnimationAttachment_Animation(Asura_Animation *pxAnim, bool bDeleteOnUnlink);
+    Asura_AnimationAttachment_Animation(const Asura_AnimationAttachment_Animation *);
+    Asura_AnimationAttachment_Animation(Asura_Animation *, bool);
     virtual ~Asura_AnimationAttachment_Animation();
-    virtual bool LinkAttachment(Asura_Animation *, const char *, bool);
     virtual bool LinkAttachment(Asura_Animation *, unsigned int, bool);
+    virtual bool LinkAttachment(Asura_Animation *, const char *, bool);
     virtual void UnlinkAttachment();
     virtual void RenderWithCallback(Asura_AnimationAttachment_RenderCB &, bool, const unsigned int) const;
     virtual void DebugRenderMarkerPoints();
@@ -146,7 +146,6 @@ protected:
     /* 0x0069 */ bool m_bUseMovementOffset;
     /* 0x006C */ float m_fUpdateTimeOverride;
 };
-
 // pdbx: 0x6098, 108 bytes
 class Asura_AnimationAttachment_PFX : public Asura_AnimationAttachment {
 public:

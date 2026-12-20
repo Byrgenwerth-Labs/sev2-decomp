@@ -372,12 +372,12 @@ private:
 
 
 
-
-
-
-
-
-
+// match: 0x01204580
+template <class KEY, class DATA, class COMPARE_CLASS>
+bool Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::CanAddNode() const
+{
+    return !m_bTraversalInProgress && m_uIterationCount <= 0;
+}
 // match: 0x0140DC40
 template <class KEY, class DATA, class COMPARE_CLASS>
 DATA *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::AddNode(const KEY xKey, const DATA &xData)

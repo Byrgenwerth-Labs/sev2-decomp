@@ -170,6 +170,7 @@ public:
     void Reset();
     template<class B, class I> void CreateOrRefit(B &xBBRetrievalWrapper, I &xIt);
     template<class F> void TestVisibility(F &xCBFunctor) const;
+    template<class F> void TestPoint(const Asura_Vector_3 &xPoint, F &xCBFunctor) const;
     template<class F> void TestCameraFrustum(F &xCBFunctor) const;
     template<class F> void TestAABB(const Asura_Bounding_Box &xAABB, F &xCBFunctor) const;
     void RemoveObject(const T *);
@@ -190,7 +191,6 @@ private:
     /* 0x0018 */ unsigned int m_uMaxNumberOfRefits;
     /* 0x001C */ void (__cdecl *m_pfnLeafObjectDeallocator)(T *);
 };
-
 
 
 
@@ -548,7 +548,6 @@ void Asura_DynamicBVH<T>::Refit(B &xBBRetrievalWrapper)
 }
 
 
-
 // match: 0x00BD64D0
 template<typename T> template<class F>
 void Asura_DynamicBVH<T>::TestRay_Functor(const Asura_LOS_InputData &xInputData, F &xFunctor) const
@@ -711,7 +710,6 @@ void Asura_DynamicBVH<T>::TestRay_Functor(const Asura_LOS_InputData &xInputData,
 
 
 
-
 // match: 0x010278D0
 template<typename T>
 template<class F>
@@ -754,36 +752,36 @@ void Asura_DynamicBVH<T>::TestAABB(const Asura_Bounding_Box &xAABB, F &xCBFuncto
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x0101F6B0
+template<class T>
+template<class F>
+void Asura_DynamicBVH<T>::TestPoint(const Asura_Vector_3 &xPoint, F &xCBFunctor) const
+{
+    if (m_pxTree == NULL || !m_pxTree[0].m_xAABB.Contains(xPoint) || xCBFunctor.ShouldStop()) {
+        return;
+    }
+    unsigned int auNodeStack[32];
+    unsigned int uNodeStackIdx = 0u;
+    auNodeStack[uNodeStackIdx++] = 0u;
+    while (uNodeStackIdx) {
+        const Asura_DynamicBVH_Node<T> &xNode = m_pxTree[auNodeStack[--uNodeStackIdx]];
+        if (xNode.m_pxLeafObject != NULL) {
+            xCBFunctor(*xNode.m_pxLeafObject);
+            if (xCBFunctor.ShouldStop()) {
+                return;
+            }
+        } else if (xNode.m_uLeftChild != 0u) {
+            const unsigned int uLeftChild = xNode.m_uLeftChild;
+            if (m_pxTree[uLeftChild].m_xAABB.Contains(xPoint)) {
+                auNodeStack[uNodeStackIdx++] = uLeftChild;
+            }
+            const unsigned int uRightChild = uLeftChild + 1;
+            if (m_pxTree[uRightChild].m_xAABB.Contains(xPoint)) {
+                auNodeStack[uNodeStackIdx++] = uRightChild;
+            }
+        }
+    }
+}
 
 
 

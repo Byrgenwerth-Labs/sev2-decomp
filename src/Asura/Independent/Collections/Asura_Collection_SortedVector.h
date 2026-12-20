@@ -57,6 +57,8 @@ public:
     void Clear() { m_xMyCollection.Clear(); }
     // match: 0x00D03690
     bool Erase(Asura_Iterator_RandomAccess<Asura_Collection_Vector<T2> > &xIterator) { return m_xMyCollection.Erase(xIterator); }
+    T2 &operator[](const unsigned int uIndex) { return m_xMyCollection[uIndex]; }
+    const T2 &operator[](const unsigned int uIndex) const { return m_xMyCollection[uIndex]; }
     T2 *GetBack();
     const T2 *GetBack() const;
     T2 *GetFront();

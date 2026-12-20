@@ -2437,8 +2437,8 @@ inline Asura_AVector4 Asura_AMatrix4x4::GetRow3() const
 {
     return Asura_AVector4(m_axColumns[0].GetElement(3), m_axColumns[1].GetElement(3), m_axColumns[2].GetElement(3), m_axColumns[3].GetElement(3));
 }
-
 // match: 0x00B81040
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 inline Asura_AVector4 Asura_AMatrix4x4::Apply(const Asura_AVector4 &xInput) const
 {
     Asura_AVector4 axRows[4];

@@ -12,7 +12,9 @@ public:
     void Update();
     float GetHeartRate() const;
     void BoostHeartRate(float fBoost);
-    float GetRestingHeartRate() const;
+    // match: 0x01715A00
+    // Sniper2_Actor_HeartRateHandler::GetRestingHeartRate
+    float GetRestingHeartRate() const { return m_fRestingHeartRate; }
     bool GetIsEmptyLung() const;
     void SetIsEmptyLung(bool bSet);
     bool GetTargetAssist() const;

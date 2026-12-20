@@ -47,7 +47,8 @@ public:
     Asura_ResourceSetWithOverride(const char *szName) : m_xResourceSet(szName) {}
     // match: 0x0120AB10
     virtual ~Asura_ResourceSetWithOverride() { FreeAllOverrideMaps(); }
-    void Reset();
+    // match: 0x01206F30
+    void Reset() { m_xResourceSet.Reset(); FreeAllOverrideMaps(); }
     void ResetBank(const unsigned int);
     const Asura_String &GetName() const;
     unsigned int GetHash() const;
