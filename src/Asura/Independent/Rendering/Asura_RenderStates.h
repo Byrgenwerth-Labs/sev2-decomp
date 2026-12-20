@@ -166,3 +166,39 @@ inline void Asura_Render_States::RequestZBufferWriteEnabled(bool b)
 {
     if (ZBufferWriteEnabled != b) { SetZBufferWriteEnabled(b); }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x011E6FA0
+inline void Asura_Render_States::RequestStencilEnabled(bool b)
+{
+    if (StencilEnabled != b) {
+        SetStencilEnabled(b);
+    }
+}
