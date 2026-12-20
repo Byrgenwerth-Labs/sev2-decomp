@@ -20,12 +20,25 @@ public:
     bool operator==(const Asura_RGBA &c) const;
     bool operator!=(const Asura_RGBA &c) const;
     void Zero();
-    void Set(float fR, float fG, float fB, float fA);
+    // match: 0x00D66600
+    // Asura_RGBA::Set
+    void Set(float fR, float fG, float fB, float fA)
+    {
+        m_fR = fR, m_fG = fG, m_fB = fB, m_fA = fA;
+    }
     void Clamp();
     float GetLuminance() const;
     void ClampLuminance(float fMaxLuminance);
     Asura_RGBA Lerp(const Asura_RGBA &xOther, float fValue) const;
-    void Lerp(const Asura_RGBA &xA, const Asura_RGBA &xB, float fValue);
+    // match: 0x00D663F0
+    // Asura_RGBA::Lerp
+    void Lerp(const Asura_RGBA &xA, const Asura_RGBA &xB, float fValue)
+    {
+        m_fR = (xB.m_fR - xA.m_fR) * fValue + xA.m_fR;
+        m_fG = (xB.m_fG - xA.m_fG) * fValue + xA.m_fG;
+        m_fB = (xB.m_fB - xA.m_fB) * fValue + xA.m_fB;
+        m_fA = (xB.m_fA - xA.m_fA) * fValue + xA.m_fA;
+    }
 
     // match: 0x00B7BA20
     // stop: SHARED REFERENT module-local helper copy (tool gap)

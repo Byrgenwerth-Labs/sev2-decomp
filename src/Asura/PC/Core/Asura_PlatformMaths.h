@@ -286,6 +286,12 @@
 
 namespace Asura_Maths {
 
+// match: 0x00D674E0
+static inline float Power(float fVal, float fPower)
+{
+    return powf(fVal, fPower);
+}
+
 template <typename T>
 static inline T Max(const T &tA, const T &tB)
 {
@@ -351,6 +357,12 @@ static inline int FloatToInt_Chop(float f)
 static inline float Floor(float f)
 {
     return floorf(f);
+}
+
+// match: 0x00D67640
+static inline float Ceil(float f)
+{
+    return ceilf(f);
 }
 
 // match: 0x01171860

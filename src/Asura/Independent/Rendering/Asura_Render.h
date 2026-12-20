@@ -53,8 +53,6 @@ enum ASURA_RENDER_TTYPE {
     ASURA_RENDER_TTYPE_COUNT = 11
 };
 
-static const char *FontFilename = "\\tools\\font.dds";
-
 class Asura_Render {
     enum ScreenBorderType {
         SCREEN_BORDER_DISABLED = 0,
@@ -70,7 +68,9 @@ public:
     static void BeginFrame();
     static void EndFrame();
     static void ClearZBuffer();
-    static void FlushDisplay();
+    // match: 0x00D43C70
+    // Asura_Render::FlushDisplay
+    static void FlushDisplay() { Platform_FlushDisplay(); }
     static void ClearScreen(unsigned int);
     static void ApplyToneMapping();
     static bool IsCurrentlyHDR();

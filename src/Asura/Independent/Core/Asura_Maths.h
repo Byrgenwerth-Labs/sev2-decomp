@@ -374,6 +374,34 @@ inline T ClampToRange(const T &tValue, const T &tMin, const T &tMax)
     return Min(Max(tValue, tMin), tMax);
 }
 
+
+
+
+
+
+// match: 0x00D65F60
+// stop: MATCH? repeated ucIgnore statics (tool gap)
+static inline float Lerp(const float fFrom, const float fTo, const float fWeight)
+{
+    if (fFrom == fTo) {
+        return fFrom;
+    }
+
+    if (fWeight <= 0.0f) {
+
+        ASURA_ASSERT((fWeight == 0.0f), "Invalid weight specified for Lerp.");
+        return fFrom;
+    } else if (fWeight >= 1.0f) {
+
+
+        ASURA_ASSERT((fWeight == 1.0f), "Invalid weight specified for Lerp.");
+        return fTo;
+    } else {
+        const float fFromWeight = 1.0f - fWeight;
+        return fFrom * fFromWeight + fTo * fWeight;
+    }
+}
+
 }
 
 // match: 0x00B3D2F0

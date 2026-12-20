@@ -1,5 +1,7 @@
 #pragma once
 
+static const char *FontFilename = "\\tools\\font.dds";
+
 class Asura_Text_Output {
 public:
     static void Initialise();
