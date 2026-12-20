@@ -206,9 +206,7 @@ Asura_MemHeap::~Asura_MemHeap()
 }
 // pdbx: overlap: the first line entry of Asura_MemHeap::InitData is line 209, but line 206 is the first free one
 // match: 0x00CC7110
-// Asura_MemHeap::InitData
-void Asura_MemHeap::InitData()
-{
+void Asura_MemHeap::InitData() {
     m_pcBaseMem = NULL;
     m_uBaseMemSize = 0u;
     m_pfnAllocFunction = NULL;
@@ -223,6 +221,8 @@ void Asura_MemHeap::InitData()
     m_uCreationThread = Asura_Thread_System::GetCurrentThreadID();
     MallocInitState();
 }
+
+
 // pdbx: overlap: the first line entry of Asura_MemHeap::SetFastchunks is line 233, but line 230 is the first free one
 // match: 0x00CC9290
 // Asura_MemHeap::SetFastchunks
@@ -281,7 +281,6 @@ int Asura_MemHeap::GetInuseBitAtOffset(Asura_Memheap_Malloc_Chunk *pChunk, unsig
     return pOffsetChunk->m_uSize & 1;
 }
 // match: 0x00CC7740
-// Asura_MemHeap::GetSizeFromRequest
 unsigned int Asura_MemHeap::GetSizeFromRequest(unsigned int uRequest) const
 {
     if (uRequest + 19 < 16u) {
@@ -290,6 +289,7 @@ unsigned int Asura_MemHeap::GetSizeFromRequest(unsigned int uRequest) const
         return (uRequest + 19) & 0xFFFFFFF0;
     }
 }
+
 // pdbx: overlap: the first line entry of Asura_MemHeap::SetMaxFast is line 298, but line 299 is the first free one
 // match: 0x00CC8F10
 // Asura_MemHeap::SetMaxFast
@@ -492,11 +492,11 @@ Asura_Memheap_Malloc_Chunk *Asura_MemHeap::GetChunkAtOffset(Asura_Memheap_Malloc
 }
 // pdbx: overlap: the first line entry of Asura_MemHeap::GetUnsortedChunks is line 496, but line 494 is the first free one
 // match: 0x00CC87A0
-// Asura_MemHeap::GetUnsortedChunks
 Asura_Memheap_Malloc_Chunk *Asura_MemHeap::GetUnsortedChunks()
 {
     return GetBinAt(1u);
 } // pdbx: the closing brace's line entry is line 498
+
 
 
 
