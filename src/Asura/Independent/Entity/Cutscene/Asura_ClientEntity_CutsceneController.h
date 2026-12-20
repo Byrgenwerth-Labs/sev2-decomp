@@ -6,8 +6,7 @@ class Asura_Bounding_Box;
 class Asura_Cutscene;
 class Asura_Message;
 
-// guess: Asura_ClientEntity_CutsceneController: out-of-line functions in Asura_ClientEntity_CutsceneController.cpp (7)
-// pdbx: 0x1FCD3, 128 bytes
+// vtable: 0x0194A118
 class Asura_ClientEntity_CutsceneController : public Asura_Entity_Renderable {
 public:
     Asura_ClientEntity_CutsceneController(unsigned short usClassification);
@@ -34,6 +33,12 @@ private:
 // pdbx: 0x1FCD9, 4 bytes
 struct Asura_Message_CutsceneEventState {
     /* 0x0000 */ unsigned int m_uEnabledEvents;
+};
+
+// RULE-EXCEPTION: R1, PDB defines distinct struct Asura_Message_Cutscene_SetCamera (0x1FCDB) in this header separate from StaticMessages class (0x23F4A)
+// pdbx: 0x1FCDB, 4 bytes
+struct Asura_Message_Cutscene_SetCamera {
+    /* 0x0000 */ unsigned int m_uCameraHash;
 };
 
 // guess: Asura_Msg_ActivateCutscene: read by 2 modules; narrowest common header (3 readers)

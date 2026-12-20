@@ -1,8 +1,13 @@
 #pragma once
-
+#include "Core/Asura_StaticBVH.h"
 #include "AI/Asura_Nav_Types.h"
+#include "Camera/Asura_Camera.h"
+#include "Core/Asura_ClassFactory.h"
 #include "Core/Asura_HashedList.h"
 #include "Core/Asura_Spline.h"
+#include "Core/Asura_StaticBVH.h"
+#include "Core/Asura_Timers.h"
+#include "Visibility/Asura_Visibility_System.h"
 
 #define ASURA_INVALID_WAYPOINT_ID 65535
 #define ASURA_AI_MAX_LINK_LENGTH 650.0f
@@ -40,11 +45,6 @@ struct Asura_AI_NavConnection {
     void SetIndex(const unsigned int);
     void SetFlags(const unsigned int);
     void SetBlockCount(const unsigned int);
-
-
-
-
-
 
 
 
@@ -508,35 +508,35 @@ public:
     static bool LineSegmentIsInWaypointSpace(const Asura_Vector_3 &xStart, const Asura_Vector_3 &xFinish, const Asura_Navigation::TestParams &xParams);
     static void SearchWaypoints(const Asura_Vector_3 &, const Asura_Vector_3 &, float *, void (__cdecl *)(const unsigned int));
     static void SearchWaypoints(const Asura_Bounding_Box &xBB, void (__cdecl *pfnCallback)(const unsigned int));
+    template <typename T>
+    class OldFunctorWrapper {
+    public:
+        // match: 0x01471570
+        OldFunctorWrapper(T &xOldFunctor) : m_xOldFunctor(xOldFunctor) {}
+        // match: 0x01472220
+        void operator()(const unsigned int uNodeIndex)
+        {
+            m_xOldFunctor.VisitNode(uNodeIndex);
+        }
+    private:
+        OldFunctorWrapper &operator=(const OldFunctorWrapper &);
+        T &m_xOldFunctor;
+        Asura_Vector_3 m_xRayOrigin;
+        Asura_Vector_3 m_xRayDirection;
+        float m_fCurrentMaxDistance;
+    };
+    // match: 0x01471340
+    template <typename T>
+    static void SearchWaypoints(const Asura_Bounding_Box &xBB, T &xObject)
+    {
+        OldFunctorWrapper<T> xWrapper(xObject);
+        s_xWaypointTree.TestAABB(xBB, xWrapper);
+    }
     static Asura_Navigation::NavigationFunctor::Status AsynchSearchWaypoints(Asura_Navigation::SearchFunctor &xSearchFunctor);
     static void AsynchStopSearchingWaypoints(Asura_Navigation::SearchFunctor &xSearchFunctor);
     static Asura_Navigation::NavigationFunctor::Status AsynchRefineRoute(Asura_Navigation::PathRefineFunctor &xRefineFunctor);
     static void AsynchStopRefiningRoute(Asura_Navigation::PathRefineFunctor &xRefineFunctor);
     static const Asura_AI_NavVertex *GetWaypoints();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
     // match: 0x00B3CF60

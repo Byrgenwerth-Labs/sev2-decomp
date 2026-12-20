@@ -1044,8 +1044,8 @@ void Asura_Vector_3CrossProductTest::PerformTest()
     ASURA_UNITTEST_CHECK(xVec001.ApproximatelyEquals(xVec100 ^ xVec010));
     ASURA_UNITTEST_CHECK((xVec123 ^ xVec456) == -(xVec456 ^ xVec123));
 }
+
 // match: 0x0130BFD0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Vector_3EqualityTest::PerformTest() {
     ASURA_UNITTEST_CHECK(xVec100 == xVec100);
     ASURA_UNITTEST_CHECK(xVec010 == xVec010);
@@ -1664,8 +1664,8 @@ void Asura_Euler_3MultiRotateTest::PerformTest()
     }
 }
 // match: 0x01319370
-void Asura_Euler_3BinaryOperatorsTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Euler_3BinaryOperatorsTest::PerformTest() {
     Asura_Euler_3 xE1(0.0f, 0.0f, 0.0f);
     Asura_Euler_3 xE2(1.0f, 1.0f, 1.0f);
     xE1 += xE2;
@@ -2478,9 +2478,9 @@ void Bounding_BoxExtentTest::PerformTest()
 
     ASURA_UNITTEST_CHECK_EQUAL(xBox2.CalculateExtents(), Asura_Vector_3(6.0f, 8.0f, 10.0f));
 }
+
 // match: 0x01325570
-void Bounding_BoxRadiusTest::PerformTest()
-{
+void Bounding_BoxRadiusTest::PerformTest() {
 
     Asura_Vector_3 xVec1(2.0f, 5.0f, 0.0f);
 

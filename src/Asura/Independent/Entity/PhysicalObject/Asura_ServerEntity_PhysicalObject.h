@@ -65,18 +65,30 @@ public:
     bool HasAttachedWithPhysicsFlag() const;
     Asura_Physics_Object::COLLISION_PROXY GetCollisionProxy() const;
     void SetCollisionProxy(Asura_Physics_Object::COLLISION_PROXY eProxy);
-    float GetGravityScale() const;
-    void SetGravityScale(const float fValue);
-    float GetElasticity() const;
-    void SetElasticity(const float fValue);
-    float GetFriction() const;
-    void SetFriction(const float fValue);
-    float GetDrag() const;
-    void SetDrag(const float fValue);
-    float GetAngularDrag() const;
-    void SetAngularDrag(const float fValue);
-    float GetInvMass(bool bReturnEffectiveValue) const;
-    void SetInvMass(const float fValue);
+    // match: 0x00E3F510
+    float GetGravityScale() const { return !m_pxDynamicObject ? 1.0f : m_pxDynamicObject->GetGravityScale(); }
+    // match: 0x00E3FDC0
+    void SetGravityScale(const float fValue) { if (m_pxDynamicObject) { m_pxDynamicObject->SetGravityScale(fValue); } }
+    // match: 0x00E3F5A0
+    float GetElasticity() const { return !m_pxDynamicObject ? 1.0f : m_pxDynamicObject->GetElasticity(); }
+    // match: 0x00E3FE30
+    void SetElasticity(const float fValue) { if (m_pxDynamicObject) { m_pxDynamicObject->SetElasticity(fValue); } }
+    // match: 0x00E3F630
+    float GetFriction() const { return !m_pxDynamicObject ? 0.2f : m_pxDynamicObject->GetFriction(); }
+    // match: 0x00E3FEA0
+    void SetFriction(const float fValue) { if (m_pxDynamicObject) { m_pxDynamicObject->SetFriction(fValue); } }
+    // match: 0x00E3F6C0
+    float GetDrag() const { return !m_pxDynamicObject ? 0.001f : m_pxDynamicObject->GetDrag(); }
+    // match: 0x00E3FF10
+    void SetDrag(const float fValue) { if (m_pxDynamicObject) { m_pxDynamicObject->SetDrag(fValue); } }
+    // match: 0x00E3F750
+    float GetAngularDrag() const { return !m_pxDynamicObject ? 0.01f : m_pxDynamicObject->GetAngularDrag(); }
+    // match: 0x00E3FF80
+    void SetAngularDrag(const float fValue) { if (m_pxDynamicObject) { m_pxDynamicObject->SetAngularDrag(fValue); } }
+    // match: 0x00E3F7E0
+    float GetInvMass(bool bReturnEffectiveValue) const { return !m_pxDynamicObject ? 1.0f : m_pxDynamicObject->GetInvMass(bReturnEffectiveValue); }
+    // match: 0x00E3FFF0
+    void SetInvMass(const float fValue) { if (m_pxDynamicObject) { m_pxDynamicObject->SetInvMass(fValue); } }
     void SetOnlyCollideWithEnvironmentAndStaticObjects(bool bNewSetting);
     bool IsOnlyCollideWithEnvironmentAndStaticObjects() const;
     bool ShouldReactToEnvironmentCollisions() const;
@@ -351,18 +363,6 @@ private:
     /* 0x0000 */ unsigned int m_uDialogueHashID;
     /* 0x0004 */ bool m_bForcePlay;
 };
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

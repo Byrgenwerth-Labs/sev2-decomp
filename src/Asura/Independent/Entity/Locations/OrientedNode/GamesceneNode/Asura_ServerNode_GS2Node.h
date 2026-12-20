@@ -121,3 +121,9 @@ private:
     static const unsigned int uCURRENT_CHUNK_VERSION = 9;
     static Asura_Hashed_List<Asura_ServerNode_GS2Node> s_xList;
 };
+
+// match: 0x01805500
+inline bool Asura_ServerNode_GS2Node::ShouldFollowSurface(const bool bIgnoreToolsOptimisation) const
+{
+    return (bIgnoreToolsOptimisation && m_bFollowSurfaceTools) || (!bIgnoreToolsOptimisation && m_bFollowSurface);
+}

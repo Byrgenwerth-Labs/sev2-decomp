@@ -1,15 +1,15 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/PhysicalObject/Asura_ServerEntity_PhysicsObject.h"
 #include "Entity/PhysicalObject/Sniper2_ServerEntity_PhysicalObject.h"
 
 class Asura_Chunk_Memory_Stream;
 class Asura_Chunk_Stream;
 class Asura_Entity;
-template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 
-// pdbx: 0x24D81, 296 bytes, vtable 0x019E22F8
+// vtable: 0x019E22F8
 #pragma warning(push)
 #pragma warning(disable : 4250)
 class Sniper2_ServerEntity_PhysicsObject : public Sniper2_ServerEntity_PhysicalObject, virtual public Asura_ServerEntity_PhysicsObject {

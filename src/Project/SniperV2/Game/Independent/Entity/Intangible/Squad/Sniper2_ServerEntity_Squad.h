@@ -120,12 +120,19 @@ public:
     void SetSourceOfKnowledge(const unsigned int uGuid) { m_uSourceOfKnowledge = uGuid; }
     // match: 0x01630E80
     void SetBestKnowledgeSoundID(const unsigned int uSoundID) { m_uSoundID = uSoundID; }
+    // match: 0x014C33D0
     float GetBestKnowledgeTime() const { return m_fBestKnowledgeTime; }
+    // match: 0x014C3410
     unsigned int GetGuid() const { return m_uGuid; }
+    // match: 0x014C3450
     const Asura_Vector_3 &GetBestKnowledgePosition() const { return m_xBestKnowledgePosition; }
+    // match: 0x014C3490
     const Asura_Vector_3 &GetBestKnowledgeFootPosition() const { return m_xBestKnowledgeFootPosition; }
+    // match: 0x014C34D0
     int GetBestKnowledgeSenseType() const { return m_iBestKnowledgeSenseType; }
+    // match: 0x014C3510
     unsigned int GetSourceOfKnowledge() const { return m_uSourceOfKnowledge; }
+    // match: 0x014C3550
     unsigned int GetBestKnowledgeSoundID() const { return m_uSoundID; }
     // match: 0x016327F0
     bool IsToBeDeleted() const { return m_bToBeDeleted; }

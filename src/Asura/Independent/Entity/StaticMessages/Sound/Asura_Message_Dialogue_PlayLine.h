@@ -23,3 +23,44 @@ private:
     /* 0x0004 */ unsigned int m_uHandlerID;
 public:
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0119BE10
+inline unsigned int Asura_Message_Dialogue_PlayLine::GetLineID() const { return m_uLineID; }

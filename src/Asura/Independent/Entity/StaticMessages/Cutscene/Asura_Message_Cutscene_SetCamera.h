@@ -9,6 +9,7 @@ struct Asura_StaticMessage;
 
 // guess: Asura_Message_Cutscene_SetCamera: out-of-line functions in Asura_Message_Cutscene_SetCamera.cpp (2)
 // pdbx: 0x23F4A, 4 bytes
+// RULE-EXCEPTION: R1, PDB defines distinct class Asura_Message_Cutscene_SetCamera (0x23F4A) here separate from CutsceneController struct (0x1FCDB)
 class Asura_Message_Cutscene_SetCamera : public Asura_StaticMessage_Base {
 public:
     enum {
@@ -20,6 +21,7 @@ public:
     void SetCameraHashID(unsigned int);
     unsigned int GetCameraHashID() const;
 private:
+    friend class Asura_ClientEntity_CutsceneController;
     /* 0x0000 */ unsigned int m_uCameraHash;
 public:
 };

@@ -114,7 +114,7 @@ public:
     };
 
     HDRSettings m_xHDRSettings;
-    void ResetNearFarClip();
+    void ResetNearFarClip() { Platform_InitialiseNearFarClip(); }
 private:
     friend class Asura_Camera;
 
@@ -217,10 +217,10 @@ public:
     static void SetOrientation(const Asura_Matrix_3x3 &, bool);
     static void SetFarClip(const float);
     static void SetNearClip(const float);
-    static void ResetNearFarClip();
+    static void ResetNearFarClip() { s_pxCurrentCamera->ResetNearFarClip(); }
     static void SetHorizontalFieldOfView(float, float);
     static void SetVerticalFieldOfView(float, float);
-    static void SetFieldOfView(float, float);
+    static void SetFieldOfView(float fHorizontalFOV, float fNormalisedXOverYAspectRatio) { SetHorizontalFieldOfView(fHorizontalFOV, fNormalisedXOverYAspectRatio); }
     static void SetStandardFOV(float);
     static void SetViewingArea(const Asura_ViewingArea &);
     static void SetViewingArea(float, float, float, float);
@@ -292,7 +292,7 @@ public:
     static const Asura_Matrix_3x3 *GetOrientation() { return &s_pxCurrentCamera->m_xOrientation; }
     // match: 0x00C10670
     static const Asura_Euler_3 *GetOriEuler() { return &s_pxCurrentCamera->m_xOriEuler; }
-    static const Asura_ViewingArea *GetViewingArea();
+    static const Asura_ViewingArea *GetViewingArea() { return &s_pxCurrentCamera->m_xViewingArea; }
     // match: 0x00C119D0
     static float GetFarClip() { return s_pxCurrentCamera->m_fFarClip; }
     // match: 0x00C11A10
@@ -363,13 +363,13 @@ public:
         float fDist = Asura_Maths::Max<float>(1.0e-5f, xDisp.Magnitude());
         return (fRadius / fDist) * s_axCameraStorage[uCameraIndex].m_fOneOverTanHalfFovY;
     }
-    static const Asura_CameraData &GetCameraData(unsigned int);
+    static const Asura_CameraData &GetCameraData(unsigned int uCamIdx) { return s_axCameraStorage[uCamIdx]; }
     static const Asura_CameraData &GetCurrentCameraData();
     static unsigned int GetEntityToIgnore();
-    static int GetNumberOfCameras();
+    static int GetNumberOfCameras() { return s_iNumberOfCameras; }
     static bool IsCameraActive(unsigned int);
-    static bool IsCameraActive();
-    static unsigned char GetCameraIndexBitFlag();
+    static bool IsCameraActive() { return s_pxCurrentCamera->m_bIsActive; }
+    static unsigned char GetCameraIndexBitFlag() { return s_ucCameraIndexBitFlag; }
 
 
 
@@ -391,7 +391,7 @@ public:
 
     // match: 0x00BBBBC0
     static unsigned int GetCameraIndex() { return s_uCameraIndex; }
-    static const Asura_Frustum_Planes *GetFrustumPlanes();
+    static const Asura_Frustum_Planes *GetFrustumPlanes() { return &s_pxCurrentCamera->m_xFrustum; }
     static bool IsSphereInFrustum(const Asura_Vector_3 &, const float);
     static bool IsSphereInFrustumForCameraIndex(const Asura_Vector_3 &, const float, unsigned int);
     static bool IsAABBInFrustum(const Asura_Bounding_Box &, unsigned int &, unsigned int);
@@ -517,8 +517,8 @@ public:
     static void GetInvViewMatrix(Asura_AMatrix4x4 &);
     static void GetProjectionMatrix(Asura_AMatrix4x4 &);
     static void GetInvProjectionMatrix(Asura_AMatrix4x4 &);
-    static void GetHDRSettings(Asura_CameraData::HDRSettings &);
-    static void SetHDRSettings(const Asura_CameraData::HDRSettings &);
+    static void GetHDRSettings(Asura_CameraData::HDRSettings &xSettings) { xSettings.m_xRegion.MinX = s_pxCurrentCamera->m_xHDRSettings.m_xRegion.MinX; }
+    static void SetHDRSettings(const Asura_CameraData::HDRSettings &xSettings) { s_pxCurrentCamera->m_xHDRSettings.m_xRegion.MinX = xSettings.m_xRegion.MinX; }
     static void AddConsoleVars();
     static void DebugRender();
 private:

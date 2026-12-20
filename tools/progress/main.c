@@ -1,9 +1,9 @@
-/* progress.exe: progress tracking on bytematch.dev (docs/progress.md).
+/* progress.exe: progress tracking (bytematch.dev upload and local status page, docs/progress.md).
  *
  *   progress.exe upload [<report.json>] [--version <id>] [--dry-run] [--allow-dirty]
+ *   progress.exe status [--report <report.json>] [--out <dir>] [--readme <path>] [--no-readme]
  *
- * Sends the objdiff report (default build/report/report.json) of the current commit to the project's reports API.
- * Exit codes: 0 accepted, 1 refused by the server or the network failed, 2 usage or setup error. */
+ * Exit codes: 0 ok, 1 server refused or network failed (upload), 2 usage or setup error. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -15,6 +15,7 @@
 #include "sev2/fs.h"
 #include "sev2/proc.h"
 #include "sev2/win.h"
+#include "status.h"
 #include "upload.h"
 
 #define EXIT_REFUSED 1
@@ -135,10 +136,14 @@ done:
 }
 
 static int usage(void) {
-    fprintf(stderr, "usage: progress.exe upload [<report.json>] [--version <id>] [--dry-run] [--allow-dirty]\n"
-                    "  send the objdiff report (default build\\report\\report.json) of the current commit to\n"
-                    "  bytematch.dev; settings: config/local.json bytematch_project, bytematch_version,\n"
-                    "  bytematch_url, bytematch_token (or the environment variable BYTEMATCH_TOKEN)\n");
+    fprintf(stderr, "usage:\n"
+                    "  progress.exe upload [<report.json>] [--version <id>] [--dry-run] [--allow-dirty]\n"
+                    "    send the objdiff report (default build\\report\\report.json) of the current commit to\n"
+                    "    bytematch.dev; settings: config/local.json bytematch_project, bytematch_version,\n"
+                    "    bytematch_url, bytematch_token (or the environment variable BYTEMATCH_TOKEN)\n"
+                    "  progress.exe status [--report <report.json>] [--out <dir>] [--readme <path>] [--no-readme]\n"
+                    "    write <dir>/status.svg and <dir>/status.md (default docs) from the gate report and\n"
+                    "    update the <!-- status:begin --> .. <!-- status:end --> block in README.md\n");
     return EXIT_SETUP;
 }
 
@@ -240,8 +245,157 @@ static int cmd_upload(int argc, char **argv) {
     return 0;
 }
 
+static char *readme_image_rel(const char *readme_path, const char *svg_path) {
+    char *rdir = path_dirname(readme_path);
+    char *prefix = xprintf("%s\\", rdir);
+    StrBuf sb = {0};
+    const char *rel = svg_path;
+    if (*rdir && str_iprefix(svg_path, prefix)) rel = svg_path + strlen(prefix);
+    for (const char *p = rel; *p; p++) sb_putc(&sb, *p == '\\' ? '/' : *p);
+    free(prefix);
+    free(rdir);
+    return sb_detach(&sb);
+}
+
+static int cmd_status(int argc, char **argv) {
+    const char *report_arg = NULL, *out_arg = NULL, *readme_arg = NULL;
+    bool no_readme = false;
+    for (int i = 2; i < argc; i++) {
+        if (strcmp(argv[i], "--report") == 0 && i + 1 < argc) report_arg = argv[++i];
+        else if (strcmp(argv[i], "--out") == 0 && i + 1 < argc) out_arg = argv[++i];
+        else if (strcmp(argv[i], "--readme") == 0 && i + 1 < argc) readme_arg = argv[++i];
+        else if (strcmp(argv[i], "--no-readme") == 0) no_readme = true;
+        else return usage();
+    }
+
+    char *report_path = report_arg ? fs_abspath(report_arg) : sev2_path("build\\report\\report.json");
+    if (!report_path) return setup_error("%s", err_msg());
+    char *out_dir = out_arg ? fs_abspath(out_arg) : sev2_path("docs");
+    if (!out_dir) {
+        free(report_path);
+        return setup_error("%s", err_msg());
+    }
+    char *readme_path = NULL;
+    if (!no_readme) {
+        readme_path = readme_arg ? fs_abspath(readme_arg) : sev2_path("README.md");
+        if (!readme_path) {
+            free(report_path);
+            free(out_dir);
+            return setup_error("%s", err_msg());
+        }
+    }
+
+    u8 *data = NULL;
+    size_t size = 0;
+    if (!fs_is_file(report_path)) {
+        int rc = setup_error("%s: no such report (write it with match.exe --gate --report)", report_path);
+        free(report_path);
+        free(out_dir);
+        free(readme_path);
+        return rc;
+    }
+    if (!fs_read(report_path, &data, &size)) {
+        int rc = setup_error("%s", err_msg());
+        free(report_path);
+        free(out_dir);
+        free(readme_path);
+        return rc;
+    }
+
+    StatusReport rep;
+    bool ok = status_parse_report(report_path, data, size, &rep);
+    free(data);
+    if (!ok) {
+        int rc = setup_error("%s", err_msg());
+        free(report_path);
+        free(out_dir);
+        free(readme_path);
+        return rc;
+    }
+
+    StrBuf svg = {0}, md = {0};
+    status_render_svg(&rep, &svg);
+    status_render_markdown(&rep, "status.svg", &md);
+
+    char *svg_path = path_join(out_dir, "status.svg");
+    char *md_path = path_join(out_dir, "status.md");
+    if (!fs_mkdirs(out_dir) || !fs_write_atomic(svg_path, svg.data, svg.len) ||
+        !fs_write_atomic(md_path, md.data, md.len)) {
+        int rc = setup_error("%s", err_msg());
+        sb_free(&svg);
+        sb_free(&md);
+        free(svg_path);
+        free(md_path);
+        status_report_free(&rep);
+        free(report_path);
+        free(out_dir);
+        free(readme_path);
+        return rc;
+    }
+
+    if (readme_path) {
+        u8 *rdata = NULL;
+        size_t rsize = 0;
+        if (!fs_read(readme_path, &rdata, &rsize)) {
+            int rc = setup_error("%s", err_msg());
+            sb_free(&svg);
+            sb_free(&md);
+            free(svg_path);
+            free(md_path);
+            status_report_free(&rep);
+            free(report_path);
+            free(out_dir);
+            free(readme_path);
+            return rc;
+        }
+        char *img_rel = readme_image_rel(readme_path, svg_path);
+        StrBuf updated = {0};
+        bool rok = status_rewrite_readme_text(readme_path, (const char *)rdata, &rep, img_rel, &updated) &&
+                   fs_write_atomic(readme_path, updated.data, updated.len);
+        free(img_rel);
+        free(rdata);
+        sb_free(&updated);
+        if (!rok) {
+            int rc = setup_error("%s", err_msg());
+            sb_free(&svg);
+            sb_free(&md);
+            free(svg_path);
+            free(md_path);
+            status_report_free(&rep);
+            free(report_path);
+            free(out_dir);
+            free(readme_path);
+            return rc;
+        }
+    }
+
+    double fpct = rep.total.total_functions
+                      ? 100.0 * (double)rep.total.matched_functions / (double)rep.total.total_functions
+                      : 0.0;
+    double cpct = rep.total.total_code ? 100.0 * (double)rep.total.matched_code / (double)rep.total.total_code : 0.0;
+    printf("status: wrote %s (%zu bytes), %s%s%s\n", svg_path, svg.len, md_path, readme_path ? ", " : "",
+           readme_path ? readme_path : "");
+    printf("status: %u of %u functions matched (%.1f%%), %u in progress; %llu of %llu KB of code (%.1f%%); "
+           "%u of %u complete units\n",
+           rep.total.matched_functions, rep.total.total_functions, fpct, rep.total.in_progress_functions,
+           (unsigned long long)((rep.total.matched_code + 512) / 1024),
+           (unsigned long long)((rep.total.total_code + 512) / 1024), cpct, rep.total.complete_units,
+           rep.total.total_units);
+
+    sb_free(&svg);
+    sb_free(&md);
+    free(svg_path);
+    free(md_path);
+    status_report_free(&rep);
+    free(report_path);
+    free(out_dir);
+    free(readme_path);
+    return 0;
+}
+
 static int run(int argc, char **argv) {
     if (argc >= 2 && strcmp(argv[1], "upload") == 0) return cmd_upload(argc, argv);
+    if (argc >= 2 && strcmp(argv[1], "status") == 0) return cmd_status(argc, argv);
     return usage();
 }
 

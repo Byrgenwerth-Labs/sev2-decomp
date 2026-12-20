@@ -18,8 +18,10 @@ public:
     virtual ~Asura_ServerNode_LiftNode();
     void SendOnArrivalMessages(const bool bStoppingHere);
     void SendOnDepartureMessages();
-    bool GetStopHere() const;
-    bool GetBlockWhenOccupied() const;
+    // match: 0x00E2E3E0
+    bool GetStopHere() const { return m_bStopHere; }
+    // match: 0x00E2D7E0
+    bool GetBlockWhenOccupied() const { return m_bBlockWhenOccupied; }
     // match: 0x00DE99C0
     void SetStopHere(bool bStopHere) { m_bStopHere = bStopHere; }
     void SetBlockWhenOccupied(bool);
@@ -45,3 +47,24 @@ public:
 private:
     static Asura_Hashed_List<Asura_ServerNode_LiftNode> s_xNodeList;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00E2DEF0
+inline Asura_ServerNode_LiftNode *Asura_ServerNode_LiftNode::FindEntity(const unsigned int uGuid) { return Asura_ServerNode_LiftNode::s_xNodeList.FindEntity(uGuid, true); }

@@ -44,12 +44,17 @@ public:
     static bool ConsoleCmd_AISystemUpdate(bool bUpdate, bool bInterrogate, bool bHelp);
     static bool ConsoleCmd_AISystemPrintAllocations(bool bHelp);
     static bool ConsoleCmd_AISystemPrintBehaviourSizes(bool bHelp);
-    static bool GetRenderNavWPs();
-    static bool GetRenderNavLinksAll();
-    static bool GetRenderNavLinksBlocked();
+    // match: 0x01889220
+    static bool GetRenderNavWPs() { return s_bRenderNavWPs; }
+    // match: 0x01889260
+    static bool GetRenderNavLinksAll() { return s_bRenderNavLinksAll; }
+    // match: 0x018892A0
+    static bool GetRenderNavLinksBlocked() { return s_bRenderNavLinksBlocked; }
     static float GetRenderNavRangeSQ();
-    static bool GetShouldUpdateAI();
-    static bool GetRenderScheduler();
+    // match: 0x01889050
+    static bool GetShouldUpdateAI() { return s_bUpdateAI; }
+    // match: 0x018892E0
+    static bool GetRenderScheduler() { return s_bRenderScheduler; }
     static Asura_Vector_2 &GetTextRenderPos();
     static unsigned int GetOutputLevel();
 protected:
@@ -111,8 +116,7 @@ protected:
     /* 0x0004 */ const char *m_pzMoveName;
 };
 
-// guess: Axon_Move_Registry: out-of-line functions in Axon_System.cpp (6)
-// pdbx: 0x3B84, 36 bytes, vtable 0x01A247FC
+// vtable: 0x01A247FC
 class Axon_Move_Registry {
 public:
     Axon_Move_Registry();

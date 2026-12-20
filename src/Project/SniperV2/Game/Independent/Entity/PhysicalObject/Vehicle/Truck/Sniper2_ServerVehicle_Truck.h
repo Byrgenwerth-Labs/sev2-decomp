@@ -30,7 +30,8 @@ public:
     virtual float GetMovementAngle() const;
     virtual void SetTargetTurnDirection(Asura_Vector_3 &xTurnDir);
     virtual const Asura_Vector_3 &GetTargetTurnDirection() const;
-    bool GetShouldDismountPassengersOnThreat() const;
+    // match: 0x0147BF80
+    bool GetShouldDismountPassengersOnThreat() const { return m_bShouldDismountPassengersOnThreat; }
     void SetShouldDismountPassengersOnThreat(bool);
     static Sniper2_ServerVehicle_Truck *FindEntity(unsigned int);
     static const Asura_Hashed_List<Sniper2_ServerVehicle_Truck> *GetList();

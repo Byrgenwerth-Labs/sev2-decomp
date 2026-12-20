@@ -13,7 +13,7 @@ class Asura_String;
 class Asura_Vector_3;
 class Axon_PhysicsObjectData;
 
-// pdbx: 0x15ED0, 20 bytes, vtable 0x01952010
+// vtable: 0x01952010
 class Asura_PhysicalObject_BrainInterface : public Axon_Brain_OwnerInterface {
 public:
     Asura_PhysicalObject_BrainInterface(Asura_ServerEntity_PhysicalObject &xPhyObj);
@@ -52,10 +52,12 @@ public:
 protected:
     virtual void UpdateClient() const; // vtable +0x80
     Asura_ServerEntity_PhysicalObject &GetServer();
-    const Asura_ServerEntity_PhysicalObject &GetServer() const;
-    Asura_ClientEntity_PhysicalObject *GetClient() const;
-    /* 0x0008 */ Asura_ClientEntity_PhysicalObject *m_pxClient;
-    /* 0x000C */ unsigned int m_uClientUpdateFrameStamp;
+    // match: 0x00E2A830
+    const Asura_ServerEntity_PhysicalObject &GetServer() const { return m_xPhyObj; }
+    // match: 0x00E29550
+    Asura_ClientEntity_PhysicalObject *GetClient() const { UpdateClient(); return m_pxClient; }
+    /* 0x0008 */ mutable Asura_ClientEntity_PhysicalObject *m_pxClient;
+    /* 0x000C */ mutable unsigned int m_uClientUpdateFrameStamp;
 private:
     /* 0x0010 */ Asura_ServerEntity_PhysicalObject &m_xPhyObj;
 };

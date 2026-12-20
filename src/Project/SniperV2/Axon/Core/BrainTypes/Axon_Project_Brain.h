@@ -95,9 +95,11 @@ public:
     const Asura_Vector_3 &ResetMovementDirection();
     void ForceMovementDirection(const Asura_Vector_3 &xMovementDirection);
     const Asura_Vector_3 &SetMovementDirection(const Asura_Vector_3 &xDirection);
-    const Asura_Vector_3 &GetMovementDirection() const;
+    // match: 0x01470250
+    const Asura_Vector_3 &GetMovementDirection() const { return m_xCurrentMovementDirection; }
     const Asura_Vector_3 &GetDesiredMovementDirection() const;
-    void SetMaxMoveDirAngularVelocity(float fVelocity);
+    // match: 0x0146F4E0
+    void SetMaxMoveDirAngularVelocity(const float fVelocity) { m_fMaxMoveDirAngularVelocity = fVelocity; }
     float GetMaxMoveDirAngularVelocity() const;
     bool WillOrbitPosition(const Asura_Vector_3 &xPosition) const;
     const Sniper2_BehaviourParams_BTD_ModifyTraversal *GetModifyTraversalParams(const Axon_Behaviour &xThisBehaviour) const;
@@ -130,7 +132,8 @@ public:
     void ForceVelocity(const Asura_Vector_3 &xVelocity);
     SNIPER2_AI_ALERT_STATE GetAlertState() const;
     Sniper2_ServerEntity_Squad_Infantry *GetSquad() const;
-    Sniper2_CollisionAvoider_Actor &GetCollisionAvoider();
+    // match: 0x0146B6A0
+    Sniper2_CollisionAvoider_Actor &GetCollisionAvoider() { return m_xCollisionAvoider; }
     void RequestActiveCollisionAvoidance(const Sniper2_CollisionAvoider::AvoidanceData &xObjectToAvoid);
     // match: 0x01480A90
     void SetActiveAvoidance(bool bActivelyAvoiding) { m_bActivelyAvoiding = bActivelyAvoiding; }
@@ -150,7 +153,8 @@ public:
     virtual bool SetProperty(const unsigned int uProperty, const Asura_Any_Type &xValueToSet, const Asura_Any_Type &xAdditionalData);
     virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
     TacticalNavData &GetTacticalNavData();
-    void SetActorToRescueGuid(unsigned int uGuid);
+    // match: 0x014A8EA0
+    void SetActorToRescueGuid(const unsigned int uGuid) { m_uActorToRescueGuid = uGuid; }
     unsigned int GetActorToRescueGuid() const;
     void TestAndSetRescuePositionAsLeftOrRight();
     Asura_Vector_3 GetRescueApproachPosition() const;
@@ -326,3 +330,65 @@ private:
     static float s_fFriendlyFireSineHalfVerticalConeAngle;
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
+
+// addr: 0x01E61E48
+extern unsigned int uSNIPER2_COVER_LOW_POPIN_LEFT;
+// addr: 0x01E61E50
+extern unsigned int uSNIPER2_COVER_LOW_POPIN_RIGHT;
+// addr: 0x01E61E58
+extern unsigned int uSNIPER2_COVER_LOW_POPIN_BEHIND;
+// addr: 0x01E61E60
+extern unsigned int uSNIPER2_COVER_HIGH_POPIN_LEFT;
+// addr: 0x01E61E68
+extern unsigned int uSNIPER2_COVER_HIGH_POPIN_RIGHT;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0147FD60
+inline TacticalNavData &Axon_Project_Brain::GetTacticalNavData() { return m_xNavData; }
+
+
+
+
+// match: 0x0144ACB0
+inline unsigned int Axon_Project_Brain::GetActorToRescueGuid() const { return m_uActorToRescueGuid; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01456DC0
+inline unsigned int Axon_Project_Brain::GetTurretToMountGuid() const { return m_uTurretToMountGuid; }

@@ -17,7 +17,9 @@ class Axon_Gamescene_AnimSequenceData {
 public:
     Axon_Gamescene_AnimSequenceData();
     bool IsValid() const;
-    void SetInvalid();
+    // match: 0x0155A2F0
+    // stop: SHARED REFERENT module-local helper copy (tool gap)
+    void SetInvalid() { m_fStartTimer = -LargeFloat; }
     /* 0x0000 */ float m_fStartTimer;
     /* 0x0004 */ unsigned int m_uAnimTemplateSequenceID;
     /* 0x0008 */ Asura_Vector_3 m_xPosition;
@@ -59,30 +61,41 @@ public:
     void SetGamesceneAnimGroupData(unsigned int uParentControllerGroup, unsigned int uPriority);
     Asura_AnimationController_Group *GetGamesceneAnimGroup(const bool bCreateIfNecessary);
     void SetOwnerPhyObj(Asura_ClientEntity_PhysicalObject *pxPhyObj);
-    void SetUseDestructiveTweeningIn(const bool bValue);
+    // match: 0x016F06A0
+    void SetUseDestructiveTweeningIn(const bool bValue) { m_bUseDestructiveTweeningIn = bValue; }
     bool ShouldUseDestructiveTweeningIn() const;
     void SetDestroyAnimsWhenFinished(const bool bValue);
-    bool ShouldDestroyAnimsWhenFinished() const;
-    void SetAllowAnimDestructionFromTweenOverGroup(const bool bValue);
+    // match: 0x00E4B550
+    bool ShouldDestroyAnimsWhenFinished() const { return m_bDestroyAnimsWhenFinished; }
+    // match: 0x016F06F0
+    void SetAllowAnimDestructionFromTweenOverGroup(const bool bValue) { m_bAllowAnimDestructionFromTweenOverGroup = bValue; }
     bool ShouldAllowAnimDestructionFromTweenOverGroup() const;
     void SetDestroyGroupWhenEmpty(const bool bValue);
-    bool ShouldDestroyGroupWhenEmpty() const;
-    void SetFidgetsHaveSamePriority(const bool bValue);
+    // match: 0x017DBF30
+    bool ShouldDestroyGroupWhenEmpty() const { return m_bDestroyGroupWhenEmpty; }
+    // match: 0x016F0740
+    void SetFidgetsHaveSamePriority(const bool bValue) { m_bFidgetsHaveSamePriority = bValue; }
     bool ShouldFidgetsHaveSamePriority() const;
-    void SetShouldPlayInParentGroup(const bool bValue);
-    bool ShouldPlayInParentGroup() const;
-    void SetMainAnimPriority(unsigned int uMainAnimPriority);
+    // match: 0x016F0790
+    void SetShouldPlayInParentGroup(const bool bValue) { m_bPlayInParentGroup = bValue; }
+    // match: 0x017DBF70
+    bool ShouldPlayInParentGroup() const { return m_bPlayInParentGroup; }
+    // match: 0x016F07E0
+    void SetMainAnimPriority(unsigned int uMainAnimPriority) { m_uMainAnimPriority = uMainAnimPriority; }
     unsigned int GetMainAnimPriority() const;
-    void SetFidgetAnimPriority(unsigned int uFidgetAnimPriority);
+    // match: 0x016F0830
+    void SetFidgetAnimPriority(unsigned int uFidgetAnimPriority) { m_uFidgetAnimPriority = uFidgetAnimPriority; }
     unsigned int GetFidgetAnimPriority() const;
     void RequestDestroyFidgets(const float fMainAnimTweenOutDuration);
     unsigned int GetMainAnimControllerHashID() const;
     const Axon_Gamescene_AnimTemplate *GetAnimTemplate() const;
     bool IsNewAnimRequired() const;
 protected:
-    virtual void UpdateFromAnimFlags(); // vtable +0x08
-    virtual bool CanPlayExitAnim(); // vtable +0x0C
-    virtual void PlayExitAnim(const Asura_MetaTag_Query &xMetaTagContext, const Axon_Gamescene_AnimTemplate_Entry &xExitEntry); // vtable +0x10
+    virtual void UpdateFromAnimFlags() { } // vtable +0x08
+    // match: 0x017DB780
+    virtual bool CanPlayExitAnim() { return true; } // vtable +0x0C
+    // match: 0x017DB7C0
+    virtual void PlayExitAnim(const Asura_MetaTag_Query &xMetaTagContext, const Axon_Gamescene_AnimTemplate_Entry &xExitEntry) { } // vtable +0x10
     Asura_ClientEntity_PhysicalObject *GetOwnerPhyObj();
     const Asura_ClientEntity_PhysicalObject *GetOwnerPhyObj() const;
     const Axon_Gamescene_AnimTemplate_Entry *GetAnimTemplateEntry() const;

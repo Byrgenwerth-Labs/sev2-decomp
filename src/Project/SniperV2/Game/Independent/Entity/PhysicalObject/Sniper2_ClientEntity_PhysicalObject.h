@@ -2,6 +2,7 @@
 
 #include "Animation/Sniper2_Animation_ProjectData.h"
 #include "Collections/Asura_Collection_LinkedList.h"
+#include "Core/Asura_Classified_List.h"
 #include "Entity/PhysicalObject/Asura_ClientEntity_PhysicalObject.h"
 
 class Asura_AVector3;
@@ -32,8 +33,10 @@ class Sniper2_Vertebrate_AnimationHandler;
 class Sniper2_ClientEntity_PhysicalObject : virtual public Asura_ClientEntity_PhysicalObject {
 public:
     static Sniper2_ClientEntity_PhysicalObject *FindEntity(unsigned int uGUID, bool bIgnoreDestroyedEntities);
-    static Sniper2_ClientEntity_PhysicalObject *FindObject(unsigned int uGUID, bool bIgnoreDestroyedEntities);
-    static Asura_Classified_List<Sniper2_ClientEntity_PhysicalObject> *GetList();
+    // match: 0x01744970
+    static Sniper2_ClientEntity_PhysicalObject *FindObject(unsigned int uGUID, bool bIgnoreDestroyedEntities) { return s_xList.FindObject(uGUID, bIgnoreDestroyedEntities); }
+    // match: 0x01742F70
+    static Asura_Classified_List<Sniper2_ClientEntity_PhysicalObject> *GetList() { return &s_xList; }
     static void Create(const Asura_Message *);
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime); // vtable +0x00
     virtual bool HandleMessage(const Asura_Message *pxMsg);
@@ -54,7 +57,8 @@ public:
     static bool CanUseForSurfaceReorientation(unsigned int uGuid);
     bool GetObjectSpaceMarkerPoint(const unsigned int uMarkerPointHash, Asura_Vector_3 *pxPosition, Asura_Matrix_3x3 *pxOrientation) const;
     bool GetWorldSpaceMarkerPoint(const unsigned int uMarkerPointHash, Asura_Vector_3 *pxPosition, Asura_Matrix_3x3 *pxOrientation) const;
-    Asura_Physics_Object *GetPhysicsObject() const;
+    // match: 0x015272D0
+    Asura_Physics_Object *GetPhysicsObject() const { return m_pxDynamicObject; }
     Asura_Physics_Object *GetControllingPhysicsObject() const;
     virtual void PostCreateInitialise();
     virtual bool MakeRagdoll(const Asura_Vector_3 &xImpactStrength, const Asura_Vector_3 &xImpactPosition, const Asura_Vector_3 *pxRagdollPosOverride, const Asura_Matrix_3x3 *pxRagdollOriOverride); // vtable +0x10
@@ -109,7 +113,8 @@ public:
     virtual void RegisterControlledByBulletCam(const Asura_Vector_3 &xPredictedPosition, const Asura_Matrix_3x3 &xPredictedOrientation, const bool bFatalHit, const bool bFirer, const bool bIndirectRegistration); // vtable +0x84
     virtual void UnregisterControlledByBulletCam(); // vtable +0x88
     bool IsControlledByBulletCam() const;
-    static void SetUseIgnoreForAIVisionFlagInLOSTest(const bool bUseIgnoreForAIVision);
+    // match: 0x01498AF0
+    static void SetUseIgnoreForAIVisionFlagInLOSTest(const bool bUseIgnoreForAIVision) { s_bUseIgnoreForAIVisionFlagInLOSTest = bUseIgnoreForAIVision; }
     static bool UseIgnoreForAIVisionFlagInLOSTest();
     virtual bool IsHostileToPlayer(bool bCheckAlive) const; // vtable +0x8C
 protected:

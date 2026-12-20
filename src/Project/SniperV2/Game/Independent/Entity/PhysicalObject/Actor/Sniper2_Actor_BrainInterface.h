@@ -7,6 +7,7 @@ class Sniper2_ClientEntity_Actor;
 class Sniper2_ServerEntity_Actor;
 class Sniper2_ServerEntity_Squad_Infantry;
 
+// vtable: 0x019DEA68
 // pdbx: 0x24DA9, 28 bytes, vtable 0x019DEA68
 class Sniper2_Actor_BrainInterface : public Asura_PhysicalObject_BrainInterface {
 public:
@@ -24,5 +25,5 @@ public:
 protected:
     virtual void UpdateClient() const;
     /* 0x0014 */ Sniper2_ServerEntity_Actor &m_xActor;
-    /* 0x0018 */ Sniper2_ClientEntity_Actor *m_pxClientActor;
+    /* 0x0018 */ mutable Sniper2_ClientEntity_Actor *m_pxClientActor;
 };

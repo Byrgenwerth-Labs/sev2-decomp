@@ -2045,6 +2045,17 @@ bool RayIntersectsCylinder(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_
 
 template <class T>
 void GetNearestPointOnLineSegment(const T &xLineStart, const T &xLineEnd, const T &xPoint, T &xNearestPoint);
+
+// match: 0x01471000
+template <class T>
+inline void ResolveToPlane(const T &xPlaneNormal, const T &xVectorIn, T &xVectorOut)
+{
+    const float fVectorInLength = xVectorIn.Magnitude();
+    xVectorOut = xVectorIn ^ xPlaneNormal;
+    xVectorOut = xPlaneNormal ^ xVectorOut;
+    xVectorOut.Normalise();
+    xVectorOut *= fVectorInLength;
+}
 }
 
 namespace Asura_Maths {
@@ -2679,8 +2690,8 @@ public:
         m_xCentre += xCentre;
         m_xOrientation.Identity();
     }
-
     // match: 0x00E29CA0
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB, const Asura_AMatrix3x3 &xOrientation)
     {
         SetHalfExtents(xBB);

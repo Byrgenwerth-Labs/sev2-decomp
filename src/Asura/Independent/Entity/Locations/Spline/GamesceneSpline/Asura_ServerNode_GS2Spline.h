@@ -32,10 +32,14 @@ public:
     void ExitSpline(const unsigned int uActorGuid);
     Axon_BehaviourTree *GetBT() const;
     Axon_BehaviourParams *GetBespokeBTParams() const;
-    bool ShouldUsePointOrientation() const;
-    bool ShouldTestForCollisions() const;
-    bool ShouldIgnoreCollisions() const;
-    bool ShouldFollowSurface(bool bIgnoreToolsOptimisation) const;
+    // match: 0x0180A450
+    bool ShouldUsePointOrientation() const { return m_bUsePointOrientation; }
+    // match: 0x01808550
+    bool ShouldTestForCollisions() const { return m_bTestForCollisions; }
+    // match: 0x0180A4A0
+    bool ShouldIgnoreCollisions() const { return m_bIgnoreCollisions; }
+    // match: 0x0180A4F0
+    bool ShouldFollowSurface(bool bIgnoreToolsOptimisation) const { return (bIgnoreToolsOptimisation && m_bFollowSurfaceTools) || (!bIgnoreToolsOptimisation && m_bFollowSurface); }
     float GetAverageLinkSpeed() const;
     float GetPositionFromTime(const float fTimeElapsed, Asura_Vector_3 &xOutput, Asura_Quat *pxOutputOrientation) const;
     float GetTangentFromTime(const float fTimeElapsed, Asura_Vector_3 &xOutput) const;

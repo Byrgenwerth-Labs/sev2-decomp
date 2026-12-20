@@ -16,7 +16,8 @@ protected:
     virtual void MakeCommandMessageForServer() = 0; // vtable +0x08
 public:
     static Asura_Entity_Player *FindEntity(unsigned int uGuid);
-    static const Asura_Hashed_List<Asura_Entity_Player> *GetList();
+    // match: 0x00D43F40
+    static const Asura_Hashed_List<Asura_Entity_Player> *GetList() { return &s_xList; }
 private:
     static Asura_Hashed_List<Asura_Entity_Player> s_xList;
 };

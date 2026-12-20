@@ -7,8 +7,7 @@ class Asura_Vector_2;
 class Axon_BehaviourParams_BTC_LOSCheck;
 class Axon_Brain;
 
-// guess: Axon_Behaviour_BTC_LOSCheck: out-of-line functions in Axon_Behaviour_BTC_LOSCheck.cpp (9)
-// pdbx: 0x2460B, 68 bytes, vtable 0x01A18CF8
+// vtable: 0x01A18CF8
 class Axon_Behaviour_BTC_LOSCheck : public Axon_Behaviour_BTC_Base {
 public:
     typedef Axon_Behaviour_BTC_Base PARENT;
@@ -23,5 +22,5 @@ protected:
     virtual unsigned int GetFlagsToIgnore(Axon_Behaviour_BTC_Base::ConditionCheckContext eContext, const Axon_BehaviourParams_BTC_LOSCheck &xLCParams); // vtable +0x80
     virtual unsigned int GetFlagsToTestFor(Axon_Behaviour_BTC_Base::ConditionCheckContext eContext, const Axon_BehaviourParams_BTC_LOSCheck &xLCParams); // vtable +0x84
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

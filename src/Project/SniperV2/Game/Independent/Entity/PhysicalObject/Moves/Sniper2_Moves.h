@@ -39,7 +39,8 @@ public:
     bool IsWeaponUsageAllowed() const;
     bool IsStanceChangeAllowed() const;
     bool AreContextMovesAllowed() const;
-    bool AreFidgetsAllowed() const;
+    // match: 0x016F01D0
+    bool AreFidgetsAllowed() const { return m_bFidgetsAllowed; }
     bool AreHoldAnimsAllowed() const;
     bool ShouldResetBlendedMovementTimer() const;
     virtual bool GetForcedMovementInput(Asura_Vector_3 &xDirection, Sniper2_MovementSpeed &eSpeed) const; // vtable +0x68
@@ -166,14 +167,16 @@ public:
     typedef Sniper2_Generic_Move PARENT;
 };
 
-// pdbx: 0x24A75, 140 bytes, vtable 0x019E64F8
+// vtable: 0x019E64F8
 class Sniper2_Move_MantleOn : public Sniper2_Generic_Move {
 public:
     Sniper2_Move_MantleOn(Asura_Movement_System &xParentSystem);
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual void Finish();
-    virtual const char *GetName() const;
-    static unsigned int GetStaticHash();
+    // match: 0x015BC850
+    virtual const char *GetName() const { return "Sniper2_Move_MantleOn"; }
+    // match: 0x015BC890
+    static unsigned int GetStaticHash() { return 0x2317FD04; }
     typedef Sniper2_Generic_Move PARENT;
 };
 

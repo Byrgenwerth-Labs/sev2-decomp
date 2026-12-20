@@ -51,3 +51,43 @@ private:
     /* 0x00A4 */ unsigned int m_uNumSplineEvents;
 public:
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00DF4A50
+inline unsigned int Asura_ServerNode_Spline::GetSourceGuid() const { return m_uSourceNode; }
+// match: 0x00DD5C60
+inline unsigned int Asura_ServerNode_Spline::GetTargetGuid() const { return m_uTargetNode; }
+
+
+
+
+
+
+
+
+
+
+// match: 0x00E2DEB0
+inline unsigned int Asura_ServerNode_Spline::GetNumSplineEvents() const { return m_uNumSplineEvents; }

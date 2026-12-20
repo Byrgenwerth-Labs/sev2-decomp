@@ -14,7 +14,7 @@ class Sniper2_GenericProjectileData;
 class Sniper2_Message_GenericProjectileClientUpdate;
 class Sniper2_Message_ProjectileClientUpdate;
 
-// pdbx: 0x2499F, 472 bytes, vtable 0x019E6B70
+// vtable: 0x019E6B70
 class Sniper2_ClientProjectile_GenericProjectile : public Sniper2_ClientEntity_Projectile {
 public:
     static Asura_Entity *Create(const Asura_Message *pxMessage);

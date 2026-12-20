@@ -82,3 +82,53 @@ private:
     static unsigned int s_uNextUniqueSoundID;
     static Asura_Scheduler s_xCollisionUpdateScheduler;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0146EE40
+inline bool Axon_Project_System::GetRenderCollisionAvoidance() { return Axon_Project_System::s_bRenderCollisionAvoidance; }

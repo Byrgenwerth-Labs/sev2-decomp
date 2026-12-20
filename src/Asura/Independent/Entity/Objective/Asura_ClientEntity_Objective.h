@@ -29,14 +29,43 @@ public:
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime); // vtable +0x40
     virtual void Update();
-    virtual void Render();
-    bool IsPending() const;
-    bool IsReady() const;
-    bool IsComplete() const;
-    bool IsFailed() const;
-    bool IsSkipped() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00E01F50
+    virtual void Render()
+    {
+        ASURA_ASSERT(0, "Asura_ClientEntity_Objective::Render must be overriden if added to render list");
+    }
+    // match: 0x00E02920
+    bool IsPending() const { return m_eObjectiveState == ASURA_OBJECTIVE_PENDING; }
+    // match: 0x00E02490
+    bool IsReady() const { return m_eObjectiveState == ASURA_OBJECTIVE_READY; }
+    // match: 0x00E02AD0
+    bool IsComplete() const { return m_eObjectiveState == ASURA_OBJECTIVE_COMPLETE; }
+    // match: 0x00E02BD0
+    bool IsFailed() const { return m_eObjectiveState == ASURA_OBJECTIVE_FAILED; }
+    // match: 0x00E02CD0
+    bool IsSkipped() const { return m_eObjectiveState == ASURA_OBJECTIVE_SKIPPED; }
     ASURA_OBJECTIVE_STATE GetState() const;
-    unsigned int GetObjectiveNumber() const;
+    // match: 0x00E02580
+    unsigned int GetObjectiveNumber() const { return m_uObjectiveNumber; }
     const wchar_t *GetObjectiveText() const;
     // match: 0x0166A760
     unsigned int GetTextHash() const { return m_uTextHash; }
@@ -44,8 +73,10 @@ public:
     unsigned int GetTextPage() const { return m_uTextPage; }
     unsigned int GetMarker(unsigned int uIndex) const;
     unsigned int GetCurrentVolumeMarker() const;
-    unsigned int GetTargetValue() const;
-    unsigned int GetCurrentValue() const;
+    // match: 0x00E026B0
+    unsigned int GetTargetValue() const { return m_uTargetValue; }
+    // match: 0x00E026F0
+    unsigned int GetCurrentValue() const { return m_uCurrentValue; }
     bool CanDisplay() const;
     bool GetIsPermanentDisplay() const;
     bool HasBreadcrumbs() const;
@@ -92,7 +123,7 @@ protected:
     /* 0x009C */ float m_fObjectiveTime;
     /* 0x00A0 */ float m_fObjectiveEndTime;
     /* 0x00A4 */ float m_fTimeScaleFromServerEntity;
-    /* 0x00A8 */ float m_fTimeRemaining;
+    /* 0x00A8 */ mutable float m_fTimeRemaining;
 private:
     static Asura_List<Asura_ClientEntity_Objective> s_xSortedList;
     static Asura_Hashed_List<Asura_ClientEntity_Objective> s_xList;

@@ -1,12 +1,12 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/Triggers/Asura_ServerEntity_Trigger.h"
 
 class Asura_Chunk_Stream;
 class Asura_Entity;
-template <typename T> class Asura_Hashed_List;
 
-// pdbx: 0x16331, 44 bytes, vtable 0x019DDA40
+// vtable: 0x019DDA40
 class Sniper2_ServerEntity_StateTrigger : public Asura_ServerEntity_Trigger {
 public:
     Sniper2_ServerEntity_StateTrigger(unsigned int uGuid);
@@ -40,7 +40,7 @@ protected:
     };
 private:
     static Asura_Hashed_List<Sniper2_ServerEntity_StateTrigger> s_xList;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 public:
     typedef Asura_ServerEntity_Trigger PARENT;
 };

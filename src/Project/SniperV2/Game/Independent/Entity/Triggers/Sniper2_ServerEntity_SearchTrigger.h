@@ -44,8 +44,10 @@ private:
 class Sniper2_Message_Search_Trigger_Begin_Search {
 public:
     Sniper2_Message_Search_Trigger_Begin_Search();
-    void SetSearchingEntity(unsigned int uEntity);
-    unsigned int GetSearchingEntity() const;
+    // match: 0x01521290
+    void SetSearchingEntity(unsigned int uEntity) { m_uSearchingEntity = uEntity; }
+    // match: 0x01521170
+    unsigned int GetSearchingEntity() const { return m_uSearchingEntity; }
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
     static unsigned char GetNumFields();
