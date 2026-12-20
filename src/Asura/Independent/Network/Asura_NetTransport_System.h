@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Network/Asura_Network_Session.h"
+#include "Network/Asura_NetworkUtilities.h"
 #include "Network/Asura_Platform_NetSocket.h"
 
 class Asura_HashTree;
@@ -198,7 +199,8 @@ private:
     static void UpdateBandwidthStats();
     // match: 0x01036CB0
     static void AddDirectSendBytes(unsigned int uBytes) { s_uDirectSendBytes += s_iPacketHeaderSize + uBytes; }
-    static void AddDirectReceivedBytes(unsigned int uBytes);
+    // match: 0x01067050
+    static void AddDirectReceivedBytes(unsigned int uBytes) { s_uDirectReceiveBytes += s_iPacketHeaderSize + uBytes; }
     static bool GetMsgIDDesc(unsigned int uMsgID, const char **pszDesc);
     static void HandleClientLatencies(const char *pcMessage, int iLength);
     static void SendLatenciesToClients();
@@ -223,6 +225,7 @@ private:
     static unsigned int s_uInitialiseCount;
     static bool s_bSocketCreatedByANTS;
     friend class Asura_LanGameFinder;
+    friend class Asura_NetSocket;
     static Asura_NetSocket *s_pxSocket;
     static unsigned short s_usPort;
     static int s_iNetAdapter;
@@ -274,7 +277,8 @@ public:
     void SetPing(unsigned int uPing);
     unsigned int GetIdleTime() const;
     void AddSentBytes(unsigned int uNumBytes);
-    void AddReceivedBytes(unsigned int uNumBytes);
+    // match: 0x010670A0
+    void AddReceivedBytes(unsigned int uNumBytes) { m_uRecvBytes += Asura_NetTransport_System::GetPacketHeaderSize() + uNumBytes; }
     void GetNetworkBandwidthUsage(unsigned int &uSentBPS, unsigned int &uRecvBPS) const;
     void GetPeakNetworkBandwidthUsage(unsigned int &uSentBPS, unsigned int &uRecvBPS) const;
     void GetAndClearBytes(float fCurrentTime, unsigned int &uSent, unsigned int &uRecv);
