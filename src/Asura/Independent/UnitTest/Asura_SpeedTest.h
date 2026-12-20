@@ -78,8 +78,8 @@
 
 
 
-// Asura_SpeedTest.obj owns the base vtable. The gate resolves its two _purecall slots
-// directly, while the target stores the ILT thunk in each.
+
+// vtable: 0x019A3DC8
 class Asura_SpeedTest_Test {
 public:
     Asura_SpeedTest_Test(const Asura_String &);

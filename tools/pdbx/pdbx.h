@@ -390,6 +390,7 @@ bool xref_build(Pdb *p, const Pe *pe, TsvWriter *w, XrefStats *st);
 /* ---- lookups (query.c, skeleton.c) ------------------------------------------------------------------------------ */
 typedef struct {
     char *dir;
+    const char *exe; /* target exe path, for lift and skeleton --lift */
     Tsv t[16];
     bool loaded[16];
 } Tables;
@@ -425,11 +426,13 @@ int cmd_func(Tables *ts, const char *arg);
 int cmd_module(Tables *ts, const char *arg);
 int cmd_type(Tables *ts, const char *arg);
 int cmd_find(Tables *ts, const char *arg);
-int cmd_skeleton(Tables *ts, const char *arg);
+int cmd_skeleton(Tables *ts, int argc, char **argv);
 int cmd_header(Tables *ts, const char *arg, bool list); /* list: arg is an optional pattern */
-/* pick (pick.c) and xref (xrefcmd.c) take their own options: argv[0] is the first argument after the command. */
+/* pick (pick.c), xref (xrefcmd.c) and lift (lift.c) take their own options: argv[0] is the first argument after the
+ * command. */
 int cmd_pick(Tables *ts, int argc, char **argv);
 int cmd_xref(Tables *ts, int argc, char **argv);
+int cmd_lift(Tables *ts, int argc, char **argv);
 
 /* Shared by the lookups: the module rows that match arg (index, object, path substring). */
 void find_modules(Tables *ts, const char *arg, U32Vec *rows);
@@ -458,6 +461,37 @@ char *draft_signature(Tables *ts, u32 fr, bool c_lang, bool in_class);
 /* Its body: the opening brace on the next line, the locals in their blocks, `// +0x0010` markers on the lines that
  * have code, the closing brace on its last line (or later, with a note, when the text has passed it). */
 void draft_body(Tables *ts, Writer *w, u32 fr);
+
+/* ---- lifter (lift.c): VC9 -Od machine code -> C++ body drafts --------------------------------------------------- */
+typedef struct LiftCtx LiftCtx;
+
+typedef struct {
+    u32 line;        /* original source line (0 if unmapped) */
+    int indent;      /* nesting depth inside function body */
+    bool is_comment; /* true for unrecognised instruction comment */
+    char *text;
+} LiftStmt;
+
+typedef struct {
+    bool ok;
+    bool full;            /* true when zero unrecognised instructions remain in the body */
+    u32 body_bytes;       /* code bytes between prologue (dbg_start) and epilogue (dbg_end) */
+    u32 insn_total;       /* body instructions examined */
+    u32 insn_unrec;       /* body instructions not recognised */
+    char *init_list;      /* constructor member initializer list (without leading ": "), or NULL */
+    VEC(LiftStmt) stmts;
+    U32Vec skip_blocks;   /* locals.tsv block start offsets suppressed (e.g. collapsed assert blocks) */
+    U32Vec inline_locals; /* locals.tsv row indices declared inline at their constructor call */
+} LiftResult;
+
+LiftCtx *lift_open(Tables *ts);
+void lift_close(LiftCtx *lc);
+bool lift_function(LiftCtx *lc, u32 func_row, LiftResult *out);
+void lift_result_free(LiftResult *r);
+/* Writes a lifted body into w, keeping statements on their original lines and locals in their scopes. */
+void draft_body_lifted(Tables *ts, Writer *w, u32 fr, const LiftResult *lr);
+/* Whether a function is considered trivial for --all-trivial (hand-written, empty or <= 32 body bytes). */
+bool lift_is_trivial(const Tsv *funcs, u32 fr);
 /* A draft of one header (header.c, docs/pdbx.md "header"): file is a path as files.tsv has it. */
 void header_draft(Tables *ts, const char *file, StrBuf *out);
 /* The project headers with their counts, most procedures first; pattern NULL: all. */

@@ -102,8 +102,8 @@ const wchar_t *Asura_Time_System::GetTimeString(const Asura_Time &xTime, const b
 
 
 
+
 // match: 0x00CF5330
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 const wchar_t *Asura_Time_System::GetDateString(const Asura_Time &xTime, ASURA_DATE_STRING_FORMAT eStringFormat)
 {
     ASURA_DATE_FORMAT eFormat = Project_GetDateFormat();

@@ -65,8 +65,8 @@
 
 
 
+
 // match: 0x00FFBA30
-// stop: MATCH? constructor's ucIgnore unresolved in .bss despite identical relocation CRC (tool gap)
 Asura_ControlMapping_Combination::Asura_ControlMapping_Combination(Asura_ControlMapping *pxControlMapping1, Asura_ControlMapping *pxControlMapping2, const float fScale, CombinationType eCombineType) :
     Asura_ControlMapping(fScale),
     m_pxControlMapping1(pxControlMapping1),

@@ -97,6 +97,7 @@ public:
             m_ucHour == xTime.m_ucHour &&
             m_ucMinute == xTime.m_ucMinute &&
             m_ucSecond == xTime.m_ucSecond
+
         );
     }
     // match: 0x00CF6940
@@ -115,7 +116,6 @@ public:
         else if (m_ucSecond <= xTime.m_ucSecond) { return false; }
         return true;
     }
-
     unsigned short m_usYear;
     unsigned char m_ucMonth;
     unsigned char m_ucDayOfMonth;

@@ -290,6 +290,91 @@ static int test_header(const char *out, const Tsv *t) {
     return 0;
 }
 
+/* lift: verifies Phase 1 & Phase 2 lifting on the x86 pdbx fixture (getter, setter, bitfield getter, constructor
+ * member initializer, arithmetic + local assignment, for-loop float arithmetic, and CLI --stats / skeleton --lift). */
+static int test_lift(const char *out, const char *exe, const Tsv *t) {
+    const Tsv *f = &t[T_FUNCTIONS];
+    Tables ts;
+    memset(&ts, 0, sizeof ts);
+    ts.dir = xstrdup(out);
+    ts.exe = exe;
+    LiftCtx *lc = lift_open(&ts);
+
+    /* Base::Get -> return m_iBase; */
+    LiftResult lr = {0};
+    i64 r = row(f, "name", "Base::Get");
+    REQUIRE(r >= 0 && lift_function(lc, (u32)r, &lr));
+    CHECK(lr.ok && lr.full);
+    REQUIRE(lr.stmts.len == 1);
+    CHECK_STR(lr.stmts.data[0].text, "return m_iBase;");
+    lift_result_free(&lr);
+
+    /* Base::Set -> m_iBase = iValue; */
+    r = row(f, "name", "Base::Set");
+    REQUIRE(r >= 0 && lift_function(lc, (u32)r, &lr));
+    CHECK(lr.ok && lr.full);
+    REQUIRE(lr.stmts.len == 1);
+    CHECK_STR(lr.stmts.data[0].text, "m_iBase = iValue;");
+    lift_result_free(&lr);
+
+    /* Shape::Get -> bitfield read: return m_uLayer; */
+    r = row(f, "name", "Shape::Get");
+    REQUIRE(r >= 0 && lift_function(lc, (u32)r, &lr));
+    CHECK(lr.ok && lr.full);
+    REQUIRE(lr.stmts.len == 1);
+    CHECK_STR(lr.stmts.data[0].text, "return m_uLayer;");
+    lift_result_free(&lr);
+
+    /* Counter::Counter -> member initializer list m_iCount(0) and empty body */
+    r = row(f, "name", "Counter::Counter");
+    REQUIRE(r >= 0 && lift_function(lc, (u32)r, &lr));
+    CHECK(lr.ok && lr.full);
+    CHECK(lr.init_list != NULL && strcmp(lr.init_list, "m_iCount(0)") == 0);
+    CHECK_U64(lr.stmts.len, 0);
+    lift_result_free(&lr);
+
+    /* Counter::Add -> iNext = m_iCount + iStep; m_iCount = iNext; */
+    r = row(f, "name", "Counter::Add");
+    REQUIRE(r >= 0 && lift_function(lc, (u32)r, &lr));
+    CHECK(lr.ok && lr.full);
+    REQUIRE(lr.stmts.len == 2);
+    CHECK_STR(lr.stmts.data[0].text, "iNext = m_iCount + iStep;");
+    CHECK_STR(lr.stmts.data[1].text, "m_iCount = iNext;");
+    lift_result_free(&lr);
+
+    /* Box<int>::Value -> return m_x; */
+    r = row(f, "name", "Box<int>::Value");
+    REQUIRE(r >= 0 && lift_function(lc, (u32)r, &lr));
+    CHECK(lr.ok && lr.full);
+    REQUIRE(lr.stmts.len == 1);
+    CHECK_STR(lr.stmts.data[0].text, "return m_x;");
+    lift_result_free(&lr);
+
+    /* Twice<int> -> return x + x; */
+    r = row(f, "name", "Twice<int>");
+    REQUIRE(r >= 0 && lift_function(lc, (u32)r, &lr));
+    CHECK(lr.ok && lr.full);
+    REQUIRE(lr.stmts.len == 1);
+    CHECK_STR(lr.stmts.data[0].text, "return x + x;");
+    lift_result_free(&lr);
+
+    /* CLI entry points: lift --stats, lift Base::Get, skeleton --lift */
+    char *stats_args[] = {"--stats"};
+    char *one_args[] = {"Base::Get"};
+    char *bad_args[] = {"NoSuchLiftTarget"};
+    char *skel_args[] = {"pdbx_fixture.obj", "--lift"};
+    CHECK_U64((u64)cmd_lift(&ts, 1, stats_args), 0);
+    CHECK_U64((u64)cmd_lift(&ts, 1, one_args), 0);
+    CHECK_U64((u64)cmd_lift(&ts, 1, bad_args), 1);
+    CHECK_U64((u64)cmd_skeleton(&ts, 2, skel_args), 0);
+
+    lift_close(lc);
+    for (int i = 0; i < T_COUNT; i++)
+        if (ts.loaded[i]) tsv_free(&ts.t[i]);
+    free(ts.dir);
+    return 0;
+}
+
 static int test_fixture(const char *dir, const char *out) {
     char *pdb = path_join(dir, "pdbx_fixture.pdb"), *exe = path_join(dir, "pdbx_fixture.exe");
     if (!fs_is_file(pdb) || !fs_is_file(exe)) {
@@ -421,6 +506,7 @@ static int test_fixture(const char *dir, const char *out) {
     CHECK_U64(fl->nrows, total);
 
     int rc = test_header(out, &t[0]);
+    if (!rc) rc = test_lift(out, exe, &t[0]);
     for (int i = 0; i < T_COUNT; i++) tsv_free(&t[i]);
     free(pdb), free(exe);
     return rc;
