@@ -1,7 +1,5 @@
 #pragma once
-
 #include "Core/Asura_StaticBVH.h"
-
 #include "AI/Asura_Nav_Types.h"
 #include "Camera/Asura_Camera.h"
 #include "Core/Asura_ClassFactory.h"
@@ -539,6 +537,8 @@ public:
     static Asura_Navigation::NavigationFunctor::Status AsynchRefineRoute(Asura_Navigation::PathRefineFunctor &xRefineFunctor);
     static void AsynchStopRefiningRoute(Asura_Navigation::PathRefineFunctor &xRefineFunctor);
     static const Asura_AI_NavVertex *GetWaypoints();
+
+
     // match: 0x00B3CF60
     static Asura_AI_NavVertex *GetWaypoint(const unsigned int uWaypointID)
     {
