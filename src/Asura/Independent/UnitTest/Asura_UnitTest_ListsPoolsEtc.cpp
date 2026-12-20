@@ -171,8 +171,8 @@ void LinkListGeneralTestsTest::PerformTest()
     xList.Clear();
 }
 // match: 0x012E83C0
-void Asura_RingBufferGeneralTestsTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_RingBufferGeneralTestsTest::PerformTest() {
 
     const unsigned int uRING_BUFFER_SIZE = 2048;
     const unsigned int uBUFFERSIZE = 1024;

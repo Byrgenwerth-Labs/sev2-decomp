@@ -2637,8 +2637,8 @@ void Bounding_BoxContainsTest::PerformTest()
     ASURA_UNITTEST_CHECK(!xBox1.Contains(xVec6));
 }
 // match: 0x01327850
-void Bounding_BoxMinDistanceTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Bounding_BoxMinDistanceTest::PerformTest() {
     Asura_Vector_3 xVec1(3.0f, 1.0f, 4.0f);
     Asura_Bounding_Box xBox1;
     xBox1.SetToPoint(xVec1);
@@ -2701,8 +2701,8 @@ void Bounding_RectangleShrinkTest::PerformTest()
 
     ASURA_UNITTEST_CHECK(xBox1.MinX == 6.0f && xBox1.MaxX == 6.0f && xBox1.MinY == 12.0f && xBox1.MaxY == 12.0f);
 }
+
 // match: 0x01328910
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Bounding_RectangleGrowTest::PerformTest() {
     Asura_Bounding_Rectangle xBox1(2.0f, 5.0f, 3.0f, 6.0f);
 
