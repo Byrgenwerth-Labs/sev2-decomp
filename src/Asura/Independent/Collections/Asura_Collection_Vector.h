@@ -883,3 +883,16 @@ struct BeginReadingCollection<Asura_Collection_Vector<T> > {
 };
 }
 }
+
+template <class T>
+inline Asura_Collection_Vector<T> &Asura_Collection_Vector<T>::operator=(const Asura_Collection_Vector<T> &xOther)
+{
+    if (this != &xOther) {
+        Clear();
+        Reserve(xOther.GetCapacity());
+        for (ConstIterator xIterator = xOther.GetBegin(); xIterator.IsIterating(); xIterator.Next()) {
+            PushBack(xIterator.GetData());
+        }
+    }
+    return *this;
+}
