@@ -21,6 +21,19 @@ void sha256(const void *data, size_t n, u8 digest[32]);
 void sha256_hex(const void *data, size_t n, char out[65]); /* lower-case hex digest */
 
 typedef struct {
+    u32 h[4];
+    u64 total;
+    u8 block[64];
+    size_t used;
+} Md5;
+
+void md5_init(Md5 *m);
+void md5_update(Md5 *m, const void *data, size_t n);
+void md5_final(Md5 *m, u8 digest[16]);
+void md5(const void *data, size_t n, u8 digest[16]);
+void md5_hex(const void *data, size_t n, char out[33]); /* lower-case hex digest */
+
+typedef struct {
     u32 table[256];
     u32 init, xorout;
 } Crc32;
