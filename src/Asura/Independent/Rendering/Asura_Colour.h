@@ -45,7 +45,7 @@ public:
     }
 
     // match: 0x00B7BA20
-    // stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     // Asura_RGBA::ToUIntARGB
     unsigned int ToUIntARGB(bool bClamp) const
     {
