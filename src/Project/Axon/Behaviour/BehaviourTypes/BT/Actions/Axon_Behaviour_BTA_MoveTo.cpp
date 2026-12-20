@@ -145,13 +145,13 @@ void Axon_Behaviour_BTA_MoveTo::WriteToChunkStream(Asura_Chunk_Stream &xStream) 
 // match: 0x0181CD30
 void Axon_Behaviour_BTA_MoveTo::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 {
-    static const char *s_aszStateStrings[3] = {
-        "INITIAL",
-        "FINDING_ROUTE",
-        "TRAVERSING_ROUTE"
-    };
-
-
+    static const char *
+        s_aszStateStrings[3] =
+        {
+            "INITIAL",
+            "FINDING_ROUTE",
+            "TRAVERSING_ROUTE"
+        };
     Axon_Behaviour::RenderDebugInfo(xTextPos);
 
     Asura_Vector_3 xDestinationPos(Asura_Maths::ZeroVector3);
@@ -167,7 +167,7 @@ void Axon_Behaviour_BTA_MoveTo::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 
 
 
-            Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 4098, "A: %s: %s ( %0.2f, %0.2f, %0.2f ), %0.2f", GetParams().GetName(), s_aszStateStrings[m_iState], xDestinationPos.x, xDestinationPos.y, xDestinationPos.z, fArrivalRange);
+            Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002, "A: %s: %s ( %0.2f, %0.2f, %0.2f ), %0.2f", GetParams().GetName(), s_aszStateStrings[m_iState], xDestinationPos.x, xDestinationPos.y, xDestinationPos.z, fArrivalRange);
             xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
 
             return;
@@ -177,7 +177,7 @@ void Axon_Behaviour_BTA_MoveTo::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 
 
 
-    Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 4098, "A: %s: %s error resolving position and/or arrival range", GetParams().GetName(), s_aszStateStrings[m_iState]);
+    Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002, "A: %s: %s error resolving position and/or arrival range", GetParams().GetName(), s_aszStateStrings[m_iState]);
     xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
 }
 
@@ -380,7 +380,6 @@ void Axon_Behaviour_BTA_MoveTo::PerFrameUpdate(const float fTimeslice)
     case FINDING_ROUTE: {
 
 
-
         Asura_Navigation::NavigationFunctor::Status eStatus = pxMovementChild->GetSearchStatus();
         if (eStatus == Asura_Navigation::NavigationFunctor::STATUS_OK) {
 
@@ -396,15 +395,16 @@ void Axon_Behaviour_BTA_MoveTo::PerFrameUpdate(const float fTimeslice)
         return;
     }
 
+
+
     case TRAVERSING_ROUTE:
         SetInError(pxMovementChild->IsInError());
         SetFinished(pxMovementChild->IsInError() || pxMovementChild->IsFinished());
-        break;
     }
 
+
+
 }
-
-
 // match: 0x0181D670
 void Axon_Behaviour_BTA_MoveTo::FindAndStartRoute()
 {
@@ -421,22 +421,23 @@ void Axon_Behaviour_BTA_MoveTo::FindAndStartRoute()
     if (eStatus == Asura_Navigation::NavigationFunctor::STATUS_OK) {
 
         pxMovementChild->StartPathTraversal();
-        m_iState = TRAVERSING_ROUTE;
-        return;
+        m_iState = TRAVERSING_ROUTE; return;
     }
     if (eStatus == Asura_Navigation::NavigationFunctor::STATUS_WORKING) {
 
         m_iState = FINDING_ROUTE;
+
         return;
     }
     SetInError(true);
     SetFinished(true);
-}
 
+}
 // match: 0x0181D780
 void Axon_Behaviour_BTA_MoveTo::ApplyOffsetToDestination()
 {
     if (m_fDestinationOffsetMax > 0.0f) {
+
 
 
 
