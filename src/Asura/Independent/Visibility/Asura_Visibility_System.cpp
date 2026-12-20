@@ -78,9 +78,6 @@ void Asura_Visibility_System::Initialise()
 
 
 
-
-
-
 // match: 0x013A7BB0
 // Asura_Visibility_System::Reset
 void Asura_Visibility_System::Reset()
@@ -90,7 +87,6 @@ void Asura_Visibility_System::Reset()
     delete s_pxOcclusionMap;
     s_pxOcclusionMap = NULL;
 }
-
 // match: 0x013A7F00
 // Asura_Visibility_System::Shutdown
 void Asura_Visibility_System::Shutdown()
@@ -103,6 +99,12 @@ void Asura_Visibility_System::Shutdown()
     s_pxOcclusionMap = NULL;
 }
 
+
+
+
+
+
+
 // match: 0x013A8070
 // Asura_Visibility_System::AddConsoleCommands
 void Asura_Visibility_System::AddConsoleCommands()
@@ -111,6 +113,7 @@ void Asura_Visibility_System::AddConsoleCommands()
     Asura_CommandConsole::AddVar(L"Visibility.DebugRenderOpacity", &g_uDebugRenderOpacity, 0u, 10u);
     Asura_CommandConsole::AddVar(L"Visibility.XRayMode", &s_bXRayMode);
 }
+
 
 // match: 0x013A8100
 // Asura_Visibility_System::Update
@@ -128,6 +131,12 @@ void Asura_Visibility_System::Update()
     Asura_CPUProfile_Renderer::StopProfile(68);
 }
 
+
+
+
+
+
+
 // match: 0x013A81A0
 // Asura_Visibility_System::FinishUpdate
 void Asura_Visibility_System::FinishUpdate()
@@ -139,15 +148,6 @@ void Asura_Visibility_System::FinishUpdate()
     }
     Asura_CPUProfile_Renderer::StopProfile(68);
 }
-
-
-
-
-
-
-
-
-
 // match: 0x013A8230
 // Asura_Visibility_System::ThreadedUpdate
 void Asura_Visibility_System::ThreadedUpdate()
@@ -162,6 +162,9 @@ void Asura_Visibility_System::ThreadedUpdate()
     }
 }
 
+
+
+
 // match: 0x013A8540
 // Asura_Visibility_System::DebugRender
 void Asura_Visibility_System::DebugRender()
@@ -175,6 +178,21 @@ void Asura_Visibility_System::DebugRender()
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x013A85B0
 // Asura_Visibility_System::IsAABBVisible
 bool Asura_Visibility_System::IsAABBVisible(const Asura_Bounding_Box &xAABB, bool bDoFrustumCheck, bool bDoAccurateCheck)
@@ -186,38 +204,20 @@ bool Asura_Visibility_System::IsAABBVisible(const Asura_Bounding_Box &xAABB, boo
     if (s_bRenderEverything || s_pxOcclusionMap == NULL) {
         return true;
     }
-
     return s_pxOcclusionMap->TestAABB(xAABB, bDoAccurateCheck);
 }
-
 // match: 0x013A8650
 // Asura_Visibility_System::IsModuleLinkedInFromCurrentCamera
 bool Asura_Visibility_System::IsModuleLinkedInFromCurrentCamera(unsigned int uModuleIndex)
 {
     return true;
 }
-
 // match: 0x013A8680
 // Asura_Visibility_System::IsSkyboxVisibleFromCurrentCamera
 bool Asura_Visibility_System::IsSkyboxVisibleFromCurrentCamera()
 {
     return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -280,9 +280,7 @@ void Asura_Visibility_System::SetOcclusionMapSize(int iWidth, int iHeight)
     s_iOcclusionMapW = iWidth;
     s_iOcclusionMapH = iHeight;
 }
-
 // match: 0x013A88E0
-// Asura_Visibility_System::ShouldUsePlatformVersion
 bool Asura_Visibility_System::ShouldUsePlatformVersion()
 {
     return g_bUsePlatformVersion;

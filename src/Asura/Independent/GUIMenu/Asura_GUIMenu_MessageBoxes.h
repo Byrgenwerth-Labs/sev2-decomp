@@ -43,7 +43,8 @@ public:
     bool IsOpen();
     bool SetFlags(unsigned int uFlags);
     void SetDefaultText(unsigned int);
-    void SetDefaultTextPage(unsigned int uDefaultPageHash);
+    // match: 0x017BC680
+    void SetDefaultTextPage(unsigned int uDefaultPageHash) { m_uDefaultPageHash = uDefaultPageHash; }
     unsigned int GetDefaultText() const;
     unsigned int GetDefaultTextPage() const;
     unsigned int GetTimeOpened() const;

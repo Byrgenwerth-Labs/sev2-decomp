@@ -15,14 +15,17 @@ public:
 protected:
     virtual void ReadFromClientCreateStream(Asura_Chunk_Stream &xStream); // vtable +0x18
     virtual bool ShouldTrigger() = 0; // vtable +0x1C
-    virtual bool ShouldUnTrigger(); // vtable +0x20
-    virtual void Reset(); // vtable +0x24
+    // match: 0x00E74850
+    virtual bool ShouldUnTrigger() { return false; } // vtable +0x20
+    // match: 0x00E74890
+    virtual void Reset() {} // vtable +0x24
     virtual void OnActivation();
     virtual void OnDeactivation();
     virtual void OnTrigger();
     virtual void OnDestruction();
     virtual void OnUnTrigger();
-    virtual bool SendMessagesOnClient(); // vtable +0x28
+    // match: 0x00E748D0
+    virtual bool SendMessagesOnClient() { return false; } // vtable +0x28
     void SendMessages(int iEventID);
     /* 0x000C */ int m_iNumberOfEvents;
     /* 0x0010 */ Asura_EventAndMessage *m_pxEvents;

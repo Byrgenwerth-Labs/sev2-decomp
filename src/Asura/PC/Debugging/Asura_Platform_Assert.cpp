@@ -86,7 +86,6 @@ private:
 
 
 
-
 // match: 0x013F0700
 // CriticalSectionHolder::CriticalSectionHolder
 CriticalSectionHolder::CriticalSectionHolder(CRITICAL_SECTION &xAssertCritSec)
@@ -94,13 +93,12 @@ CriticalSectionHolder::CriticalSectionHolder(CRITICAL_SECTION &xAssertCritSec)
 {
     EnterCriticalSection(&m_xAssertCritSec);
 }
-
 // match: 0x013F0770
-// CriticalSectionHolder::~CriticalSectionHolder
-CriticalSectionHolder::~CriticalSectionHolder()
-{
+CriticalSectionHolder::~CriticalSectionHolder() {
     LeaveCriticalSection(&m_xAssertCritSec);
 }
+
+
 
 
 
@@ -129,6 +127,8 @@ Asura_AssertDialog::Asura_AssertDialog(const char *pszText)
 
 
 
+
+
 // match: 0x013EF840
 // Asura_AssertDialog::DoModal
 int Asura_AssertDialog::DoModal(const char *pszText)
@@ -140,6 +140,33 @@ int Asura_AssertDialog::DoModal(const char *pszText)
     int iRet = DialogBoxParamA(hInstance, MAKEINTRESOURCEA(IDD_ASSERT), hWnd, pxDlgProc, reinterpret_cast<LPARAM>(&xDialog)); // RULE-EXCEPTION: R4, Win32 DialogBoxParamA LPARAM pointer round-trip
     return iRet;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x013EF9E0
 // Asura_AssertDialog::WindowProc
@@ -178,6 +205,39 @@ INT_PTR CALLBACK Asura_AssertDialog::WindowProc(HWND hWnd, UINT uMsg, WPARAM wPa
 
     return FALSE;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x013EFB80
 // Asura_AssertDialog::OnInitDialog
@@ -237,6 +297,64 @@ void Asura_AssertDialog::OnInitDialog(HWND hWnd)
     SetWindowPos(hWnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x013EFF80
 // Asura_AssertDialog::ClearDialog
 void Asura_AssertDialog::ClearDialog(HWND hWnd)
@@ -251,11 +369,15 @@ void Asura_AssertDialog::ClearDialog(HWND hWnd)
     }
 }
 
+
 // match: 0x013F00A0
 void AsuraAssert_PlatformInitialise()
 {
     InitializeCriticalSection(&g_xAssertCritSec);
 }
+
+
+
 
 // match: 0x013F0100
 bool Asura_AssertFired(const char *file, int line, const char *condition, const char *desc, unsigned char *pucIgnore)
@@ -345,6 +467,164 @@ bool Asura_AssertFired(const char *file, int line, const char *condition, const 
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x013F07D0
 bool Asura_AssertfSetup(const char *szFile, int iLine, const char *szCondition, unsigned char *pucIgnore)
 {
@@ -357,7 +637,6 @@ bool Asura_AssertfSetup(const char *szFile, int iLine, const char *szCondition, 
     g_pucAsuraAssertfIgnore = pucIgnore;
     return true;
 }
-
 // match: 0x013F0840
 bool Asura_AssertfFired(const char *szFormat, ...)
 {
@@ -373,6 +652,8 @@ bool Asura_AssertfFired(const char *szFormat, ...)
     g_pucAsuraAssertfIgnore = NULL;
     return bRetVal;
 }
+
+
 
 // match: 0x013F0920
 const char *Asura_Platform_Assert_GetLogFileName()

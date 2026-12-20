@@ -24,6 +24,20 @@ struct Asura_PC_ThreadInfo {
 
 class Asura_PC_ThreadParams {
 public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x013EE250
     // Asura_PC_ThreadParams::Asura_PC_ThreadParams
     Asura_PC_ThreadParams(Asura_Semaphore *pxSyncEvent, void (__cdecl *pfnThreadFunc)(const void *), const void *pUserData, const char *pszThreadName)
@@ -38,6 +52,26 @@ public:
     const void *m_pUserData;
     const char *m_pszThreadName;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x013EDC30
 const char *Asura_PC_GetCurrentThreadName()
@@ -98,6 +132,15 @@ void Asura_PC_SetThreadName(const char *szThreadName)
     }
 }
 
+
+
+
+
+
+
+
+
+
 // match: 0x013EDED0
 void Asura_PC_FreeThreadNameStorage()
 {
@@ -111,6 +154,9 @@ void Asura_PC_FreeThreadNameStorage()
         }
     }
 }
+
+
+
 
 // match: 0x013EE2C0
 static unsigned int __stdcall Asura_PC_ThreadStartup(void *pParam)
@@ -134,58 +180,12 @@ static unsigned int __stdcall Asura_PC_ThreadStartup(void *pParam)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x013EDF80
 // Asura_Thread_System::Platform_GetNumHardwareThreads
 unsigned int Asura_Thread_System::Platform_GetNumHardwareThreads() { SYSTEM_INFO xSystemInfo; GetSystemInfo(&xSystemInfo); return xSystemInfo.dwNumberOfProcessors; }
+
+
+
 
 // match: 0x013EE020
 // Asura_Thread_System::Platform_CreateThread
@@ -220,53 +220,53 @@ bool Asura_Thread_System::Platform_CreateThread(const char *szThreadName, void (
         CloseHandle((HANDLE)pThreadHandle);
     }
 
-
     return bReturn;
 }
-
 // match: 0x013EE360
 // Asura_Thread_System::Platform_TerminateCurrentThread
 void Asura_Thread_System::Platform_TerminateCurrentThread() { ExitThread(0); }
+
+
 // match: 0x013EE3C0
 // Asura_Thread_System::IsMainThread
 bool Asura_Thread_System::IsMainThread() { return Asura_Core::IsMainThread(); }
+
+
+
+
+
+
+
+
 // match: 0x013EE410
 // Asura_Thread_System::Platform_YieldCurrentThread
 void Asura_Thread_System::Platform_YieldCurrentThread() { SwitchToThread(); }
+
+
+
 // match: 0x013EE470
 // Asura_Thread_System::Platform_DelayCurrentThread
 void Asura_Thread_System::Platform_DelayCurrentThread(float fTimeInSeconds, bool /*bAllowCallbacks*/) { Sleep(static_cast<DWORD>(fTimeInSeconds * 1000.0f)); }
+
+
 // match: 0x013EE510
 // Asura_Thread_System::Platform_GetCurrentThreadID
 unsigned int Asura_Thread_System::Platform_GetCurrentThreadID() { return GetCurrentThreadId(); }
+
+
 // match: 0x013EE570
 // Asura_Thread_System::Platform_GetInvalidThreadID
 unsigned int Asura_Thread_System::Platform_GetInvalidThreadID() { return static_cast<unsigned int>(-1); }
+
+
 // match: 0x013EE5B0
 // Asura_Mutex::Platform_Lock
 void Asura_Mutex::Platform_Lock() { ::EnterCriticalSection(&m_xCriticalSection); }
+
+
 // match: 0x013EE610
 // Asura_Mutex::Platform_Unlock
 void Asura_Mutex::Platform_Unlock() { ::LeaveCriticalSection(&m_xCriticalSection); }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -296,9 +296,7 @@ bool Asura_Semaphore::Platform_TryWait()
     ASURA_ASSERTF(uRet == WAIT_TIMEOUT, "Unexpected return value 0x%08x from WaitforSingleObject() in semaphore %s", uRet, GetName());
     return false;
 }
-
 // match: 0x013EE8A0
-// Asura_Semaphore::Platform_Signal
 bool Asura_Semaphore::Platform_Signal()
 {
     const BOOL bRet = ReleaseSemaphore(m_xSemaphoreHandle, 1, NULL);

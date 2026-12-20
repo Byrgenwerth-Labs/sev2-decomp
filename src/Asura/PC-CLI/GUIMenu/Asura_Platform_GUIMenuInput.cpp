@@ -103,7 +103,6 @@ void Asura_GUIMenu_System::Platform_InitInputMappings()
 }
 
 
-
 // match: 0x013E7720
 void Asura_GUIMenu_System::Platform_ShutdownInputMappings()
 {
@@ -119,6 +118,9 @@ void Asura_GUIMenu_System::Platform_ShutdownInputMappings()
 
 
 
+
+
+
 // match: 0x013E7800
 bool Asura_GUIMenu_System::Platform_ShouldUpdateControls()
 {
@@ -126,13 +128,11 @@ bool Asura_GUIMenu_System::Platform_ShouldUpdateControls()
 }
 
 
-
 // match: 0x013E7830
 bool Asura_GUIMenu_System::Platform_ShouldRenderMenuPages()
 {
     return true;
 }
-
 
 // match: 0x013E7860
 void Asura_GUIMenu_System::Platform_RenderSafetyBorder()
@@ -156,15 +156,11 @@ void Asura_GUIMenu_System::Platform_BeginTextInput(const wchar_t *wszMessage, wc
 {
     ASURA_ASSERT(true, "GUIMenu text input has not been implemented on PC-CLI");
 }
-
 // match: 0x013E7970
-void Asura_GUIMenu_System::Platform_UpdateTextInput()
-{
+void Asura_GUIMenu_System::Platform_UpdateTextInput() {
 }
-
 // match: 0x013E79A0
-void Asura_GUIMenu_System::Platform_RenderTextInput()
-{
+void Asura_GUIMenu_System::Platform_RenderTextInput() {
 }
 
 // match: 0x013E79D0
@@ -172,16 +168,13 @@ bool Asura_GUIMenu_System::Platform_IsTextInputFinished()
 {
     return true;
 }
-
 // match: 0x013E7A00
 bool Asura_GUIMenu_System::Platform_IsTextInputCancelled()
 {
     return true;
 }
-
 // match: 0x013E7A30
-void Asura_GUIMenu_System::Platform_EndTextInput()
-{
+void Asura_GUIMenu_System::Platform_EndTextInput() {
 }
 
 // match: 0x013E7A60

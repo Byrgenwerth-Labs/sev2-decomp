@@ -22,7 +22,8 @@ public:
     const Asura_SplitterBlockOutput *GetOutputs() const;
     Asura_SplitterBlockOutput *GetOutputs();
     bool HasTimerArray() const;
-    bool NeedsTimerArray() const;
+    // match: 0x00E8B830
+    bool NeedsTimerArray() const { return (m_uNumberOfOutputs != 0) && (m_uSplitterFlags & 4) && !(m_uSplitterFlags & 0x100); }
     static void CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
     static Asura_Entity *Create(const unsigned int uGuid);
 protected:
@@ -47,8 +48,10 @@ struct Asura_SplitterBlockOutput {
     /* 0x0000 */ Asura_Entity_StaticMessageBlock m_xMessageBlock;
     union {
         /* 0x0002 */ unsigned short m_usFlags;
-        /* 0x0002:0 */ unsigned short m_bActive : 1;
-        /* 0x0002:1 */ unsigned short m_usSpareBits : 15;
+        struct {
+            /* 0x0002:0 */ unsigned short m_bActive : 1;
+            /* 0x0002:1 */ unsigned short m_usSpareBits : 15;
+        };
     };
     /* 0x0004 */ unsigned int m_uWeight;
 };

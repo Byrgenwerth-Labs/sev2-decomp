@@ -10,23 +10,28 @@ class Asura_Message;
 class Asura_ServerEntity_Teleporter : public Asura_Entity_Server {
 public:
     static Asura_Entity *Create(const unsigned int uGuid);
-    virtual bool HasClientEntities() const;
+    // match: 0x00DD0BB0
+    virtual bool HasClientEntities() const { return false; }
     virtual bool SetActive(const bool bActive); // vtable +0x7C
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual bool HandleMessage(const Asura_Message *pxMessage);
-    virtual bool CanBeSavedToChunk() const;
-    bool IsActive() const;
+    // match: 0x00DD0BF0
+    virtual bool CanBeSavedToChunk() const { return true; }
+    // match: 0x00DD1270
+    bool IsActive() const { return static_cast<bool>(m_bActive); }
     void SetPerformFade(const bool);
     bool CanPerformFade() const;
     static Asura_ServerEntity_Teleporter *FindEntity(const unsigned int);
     static const Asura_Hashed_List<Asura_ServerEntity_Teleporter> *GetList();
-    static const unsigned int uTELEPORT_CHUNK_VERSION;
+    static const unsigned int uTELEPORT_CHUNK_VERSION = 1;
 protected:
     union {
         /* 0x0028 */ unsigned int m_uFlags;
-        /* 0x0028:0 */ unsigned int m_bActive : 1;
-        /* 0x0028:1 */ unsigned int m_bPerformFade : 1;
+        struct {
+            /* 0x0028:0 */ unsigned int m_bActive : 1;
+            /* 0x0028:1 */ unsigned int m_bPerformFade : 1;
+        };
     };
     /* 0x002C */ float m_fFadeOutDuration;
     /* 0x0030 */ float m_fFadeInDuration;

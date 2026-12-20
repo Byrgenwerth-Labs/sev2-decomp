@@ -1362,14 +1362,14 @@ typename Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Node *Asura_TemplateTree<
     }
 }
 
-
-
-
-
-
-
 // pdbx: 0x1E3F5, 1 bytes
 struct Asura_TemplateTree_FastCompareFunction31Bit {
+    // match: 0x00F3B010
+    template <typename T>
+    static int Compare(const T xKey1, const T xKey2)
+    {
+        return static_cast<int>(xKey2 - xKey1);
+    }
 };
 
 // pdbx: class template (7 instances in PDB)

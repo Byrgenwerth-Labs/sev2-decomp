@@ -7,8 +7,14 @@ class Asura_Message;
 // pdbx: 0x73E3, 8 bytes
 class Asura_EntityClass_Registration {
 public:
-    Asura_EntityClass_Registration(unsigned short usClassification, const char *szDescription);
-    const char *GetDescription() const;
+    // match: 0x00DA1110
+    Asura_EntityClass_Registration(unsigned short usClassification, const char *szDescription)
+        : m_usClassification(usClassification)
+        , m_szDescription(szDescription)
+    {
+    }
+    // match: 0x00DA0AC0
+    const char *GetDescription() const { return m_szDescription; }
     unsigned short GetClassification() const;
 protected:
     /* 0x0000 */ unsigned short m_usClassification;
@@ -23,7 +29,7 @@ public:
     Asura_Entity *CreateFromUpdateMessage(const Asura_Message *pxUpdateMsg) const;
     Asura_Entity *CreateFromCreateMessage(const Asura_Message *pxCreateMsg) const;
     Asura_Entity *CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream) const;
-    bool UsesCreateMessage() const;
+    bool UsesCreateMessage() const { return m_pfnCreateFromCreateMsg != NULL; }
 private:
     /* 0x0008 */ Asura_Entity *(__cdecl *m_pfnCreateFromUpdateMsg)(const Asura_Message *);
     /* 0x000C */ Asura_Entity *(__cdecl *m_pfnCreateFromCreateMsg)(const Asura_Message *);

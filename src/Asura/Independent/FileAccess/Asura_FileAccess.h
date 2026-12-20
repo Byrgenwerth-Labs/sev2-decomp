@@ -54,7 +54,8 @@ public:
     static bool FileExists(const char *);
     // match: 0x00F5D840
     static unsigned int GetFileSize(const int iFileHandle) { return Platform_GetFileSize(iFileHandle); }
-    static unsigned int GetFileSize(const char *);
+    // match: 0x00F5A580
+    static unsigned int GetFileSize(const char *szFilename) { return Platform_GetFileSize(szFilename); }
     static const Asura_String &GetDefaultFileToLoad();
     static bool HasDefaultFileToLoad();
     static void SetCorrectFilePathFlag();

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/Asura_Entity_Renderable.h"
 
 class Asura_Chunk_Memory_Stream;
@@ -16,7 +17,6 @@ public:
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime); // vtable +0x40
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     virtual void OnCreate(); // vtable +0x44
-    virtual void Render();
     Asura_Vector_3 GetPosition() const;
     static Sniper2_ClientEntity_AmmoMarker *FindEntity(const unsigned int);
     static Asura_Hashed_List<Sniper2_ClientEntity_AmmoMarker> *GetList();
@@ -27,4 +27,13 @@ public:
     typedef Asura_Entity_Renderable PARENT;
 private:
     static Asura_Hashed_List<Sniper2_ClientEntity_AmmoMarker> s_xList;
+public:
+
+
+
+    // match: 0x0164B170
+    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (20/21 functions MATCH, target Sniper2_ClientEntity_Coop_AmmoMarker.obj has no .rtc contributions)
+    virtual void Render() {
+        ASURA_ASSERT(0, "Sniper2_ClientEntity_AmmoMarker::Render must be overriden if added to render list");
+    }
 };

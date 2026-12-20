@@ -85,6 +85,16 @@ public:
 
 
 
+// match: 0x00BC5E10
+inline void Asura_Handle_List::Reset()
+{
+    Position = 0;
+
+    for (int i = 0; i < Size; ++i) {
+        List[i] = i;
+    }
+}
+
 // match: 0x00C3D060
 inline int Asura_Handle_List::GetNumberOfActiveHandles() const
 {
@@ -95,16 +105,6 @@ inline int Asura_Handle_List::GetTotalNumberOfHandles() const
 {
     return Size;
 }
-
-
-
-
-
-
-
-
-
-
 
 
 

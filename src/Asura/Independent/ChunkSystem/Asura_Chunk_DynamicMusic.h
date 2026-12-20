@@ -2,6 +2,9 @@
 
 #include "ChunkSystem/Asura_Chunk_Loaders.h"
 
+#define ASURA_CHUNK_DYNAMICMUSIC_VERSION 2
+#define ASURA_CHUNK_DYNAMICMUSIC_COMMON_VERSION 2
+
 class Asura_Chunk_Stream;
 class Asura_SaveBlock_Base;
 

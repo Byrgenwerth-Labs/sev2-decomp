@@ -412,9 +412,9 @@ void Asura_UnitTest_ChunkSystem::DoStreamTestAsuraTypesRead(Asura_Chunk_Stream &
     xStreamReader >> xAbbTest;
     ASURA_UNITTEST_CHECK(g_xAbb == xAbbTest);
 }
+
 // match: 0x01240320
-void Asura_UnitTest_ChunkSystem::DoStreamTestGetPosition(Asura_Chunk_Stream &xStream)
-{
+void Asura_UnitTest_ChunkSystem::DoStreamTestGetPosition(Asura_Chunk_Stream &xStream) {
 
     unsigned int uStartPosition = xStream.GetPosition();
 
@@ -557,8 +557,8 @@ void Asura_UnitTest_ChunkSystem::DoStreamTestOtherWrite(Asura_Chunk_Stream &xStr
 
     xStream << g_xWString;
 }
+
 // match: 0x012417D0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_UnitTest_ChunkSystem::DoStreamTestOtherRead(Asura_Chunk_Stream &xStreamReader, bool bTestPeek) {
 
     unsigned int uStartPosition = xStreamReader.GetPosition();

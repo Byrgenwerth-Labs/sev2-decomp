@@ -22,7 +22,7 @@ public:
     bool RemoveFromListIfPresent(const T *);
     bool RemoveFromList(const T *);
     T *FindObject(const unsigned int, const bool) const;
-    T *FindEntity(const unsigned int, const bool) const;
+    T *FindEntity(const unsigned int uGuid, const bool bIncludeDestroyed = true) const;
     int GetHashIndex(const unsigned int) const;
     bool IsEmpty() const;
     int GetNumEntries() const;
@@ -215,6 +215,13 @@ template<typename T>
 int Asura_Hashed_List<T>::GetHashIndex(const unsigned int uGuid) const
 {
     return uGuid & (m_uHashSize - 1);
+}
+
+// match: 0x00DD9E90
+template <typename T>
+T *Asura_Hashed_List<T>::FindEntity(const unsigned int uGuid, const bool bIncludeDestroyed) const
+{
+    return FindObject(uGuid, bIncludeDestroyed);
 }
 
 
@@ -478,3 +485,34 @@ void Asura_Hashed_List_Deleter_It<T>::Restart()
     m_pxCurrentNode = NULL;
     Next();
 }
+
+template <typename T>
+class Asura_Hashed_List_It {
+    Asura_Hashed_List_It(const Asura_Hashed_List_It &);
+    Asura_Hashed_List_It &operator=(const Asura_Hashed_List_It &);
+public:
+    Asura_Hashed_List_It(const Asura_Hashed_List<T> &, const bool = true);
+    Asura_Hashed_List_It(const Asura_Hashed_List<T> *, const bool = true);
+    ~Asura_Hashed_List_It();
+    T *GetCurrent() const;
+    T *operator()() const;
+    void Next();
+    bool Done() const;
+    void Restart();
+private:
+    /* 0x0000 */ const Asura_Hashed_List<T> *m_pxList;
+    /* 0x0004 */ unsigned int m_uHashIndex;
+    /* 0x0008 */ const Asura_Hashed_Node<T> *m_pxCurrentNode;
+    /* 0x000C */ bool m_bIgnoreDestroyedEntities;
+};
+
+template <typename T>
+class Asura_Hashed_List_ConstIt : public Asura_Hashed_List_It<T> {
+    Asura_Hashed_List_ConstIt(const Asura_Hashed_List_ConstIt &);
+    Asura_Hashed_List_ConstIt &operator=(const Asura_Hashed_List_ConstIt &);
+public:
+    Asura_Hashed_List_ConstIt(const Asura_Hashed_List<T> &, const bool = true);
+    Asura_Hashed_List_ConstIt(const Asura_Hashed_List<T> *, const bool = true);
+    const T *GetCurrent() const;
+    const T *operator()() const;
+};

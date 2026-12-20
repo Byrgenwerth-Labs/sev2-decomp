@@ -15,15 +15,16 @@ public:
     static void CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
     static Asura_Entity *Create(unsigned int uGuid);
     static void TriggerAction(unsigned int uActionHash);
-    static const Asura_Hashed_List<Asura_ServerEntity_ActionTrigger> *GetList();
+    // match: 0x00E768A0
+    static const Asura_Hashed_List<Asura_ServerEntity_ActionTrigger> *GetList() { return &s_xList; }
     static Asura_ServerEntity_ActionTrigger *FindEntity(unsigned int);
 protected:
     virtual bool ShouldTrigger();
     virtual void OnTrigger();
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-    static const unsigned int uCURRENT_CHUNK_VERSION;
-    static const unsigned int uMIN_SUPPORTED_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
+    static const unsigned int uMIN_SUPPORTED_CHUNK_VERSION = 0;
     /* 0x0028 */ unsigned int m_uActionHash;
     /* 0x002C */ bool m_bTriggerOnce;
     /* 0x002D */ bool m_bShouldTrigger;
