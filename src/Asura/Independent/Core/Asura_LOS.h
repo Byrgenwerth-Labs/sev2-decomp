@@ -97,3 +97,15 @@ bool RayIntersectsBoundingBox_AllowInside(const Asura_Vector_3 &, const Asura_Ve
 // addr: 0x00CA9EE0
 float GetMinDistSqdBetweenLineSegmentAndRay(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &);
 }
+
+
+
+
+
+
+
+
+
+
+// match: 0x010F20E0
+inline bool Asura_LOS_InputData::GetIncludeBackfacingTris() const { return m_bIncludeBackfacing; }

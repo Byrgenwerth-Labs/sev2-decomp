@@ -644,8 +644,8 @@ void Asura_MathsFloorPow2Test::PerformTest()
     ASURA_UNITTEST_CHECK_EQUAL(1024, Asura_Maths::GetFloorPow2(2000u));
 }
 // match: 0x01302F10
-void Asura_MathsCeilPow2Test::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_MathsCeilPow2Test::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(16, Asura_Maths::GetCeilPow2(10u));
     ASURA_UNITTEST_CHECK_EQUAL(256, Asura_Maths::GetCeilPow2(129u));
 }
@@ -679,8 +679,8 @@ void Asura_RandomFloatsTest::PerformTest()
 
 }
 
+
 // match: 0x013031F0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void AngleToRangeRadiansToZeroCentredRangeTest::PerformTest()
 {
     const float fEpsilon = 0.001f;
@@ -1290,8 +1290,8 @@ void Asura_Matrix_3x3AssignmentTest::PerformTest()
     ASURA_UNITTEST_CHECK(xMatrix1to9 == xMatrix);
 }
 // match: 0x01311CC0
-void Asura_Matrix_3x3ArrayOperatorsTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Matrix_3x3ArrayOperatorsTest::PerformTest() {
     Asura_Matrix_3x3 xMatrix(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f);
     ASURA_UNITTEST_CHECK(xVec123 == xMatrix[0]);
     ASURA_UNITTEST_CHECK(xVec456 == xMatrix[1]);
@@ -1964,8 +1964,8 @@ void Asura_QuatFromRotationTest::PerformTest()
     Asura_Quat xQuat2(1.0f * fSin45 * fInvMag123, 2.0f * fSin45 * fInvMag123, 3.0f * fSin45 * fInvMag123, fCos45);
     ASURA_UNITTEST_CHECK(xQuat.ApproximatelyEquals(xQuat2));
 }
+
 // match: 0x0131E7D0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_QuatToRotationTest::PerformTest() {
     Asura_Vector_3 xAxisIn;
     Asura_Vector_3 xAxisOut;
@@ -2838,8 +2838,8 @@ void SphericalHarmonics_3IntegrateTest::PerformTest()
     float f = xSH1.Integrate(xSH2);
     ASURA_UNITTEST_CHECK_FLOAT(0.716228f, f, 0.000001f);
 }
+
 // match: 0x0132B460
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void SphericalHarmonics_3ScaleTest::PerformTest() {
     Asura_SphericalHarmonics_Order3 xSH;
     xSH[0] = 1.0f; xSH[1] = 2.0f;

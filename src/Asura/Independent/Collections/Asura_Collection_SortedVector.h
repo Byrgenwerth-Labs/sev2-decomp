@@ -28,6 +28,7 @@ public:
     Asura_Collection_SortedVector<T1, T2, T3> &operator=(const Asura_Collection_SortedVector<T1, T2, T3> &);
     void Release();
     // match: 0x00D035B0
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     bool Insert(const T2 &xData)
     {
         Iterator xLocation = Asura_CollectionHelper_Algorithms::LowerBound(GetBegin(), GetEnd(), xData, T3());
@@ -43,7 +44,8 @@ public:
     T2 *GetFront();
     const T2 *GetFront() const;
     bool IsEmpty() const;
-    bool IsFull() const;
+    // match: 0x010F2C70
+    bool IsFull() const { return m_xMyCollection.IsFull(); }
     Asura_Iterator_RandomAccess<Asura_Collection_Vector<T2> > BeginIteration();
     Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<T2> > BeginIteration() const;
     Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<T2> > BeginSaveIteration() const;

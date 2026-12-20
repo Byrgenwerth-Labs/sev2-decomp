@@ -89,6 +89,7 @@ public:
     static bool DoesFaceIntersectOBB(const unsigned int uFaceID, const Asura_Collision_Object &xTestObject, const Asura_Vector_3 &xObjectPosition, const Asura_Matrix_3x3 &xObjectOrientation);
     static void FillCache(Asura_Physics_EnvironmentCache *pxCache);
     static void AddPolyToCache(const unsigned int uPolyIndex, Asura_Physics_EnvironmentCache *pxCache);
+    template <typename T> static void TestPoly(const unsigned int uPolyIndex, T &tFunctor);
 private:
     static unsigned int s_uTotalNumberOfPolys;
     static Asura_Physics_Environment_Poly *s_pxPolys;
@@ -164,3 +165,16 @@ private:
     /* 0x0008 */ const Asura_LOS_InputData *m_pxInputData;
     /* 0x000C */ Asura_LOS_OutputData *m_pxOutputData;
 };
+
+// match: 0x010EFC10
+inline bool Asura_Physics_Environment_Poly::IsQuad() const { return GetVertexID3() != 0xFFFFF; }
+
+// match: 0x010F2B60
+inline Asura_Physics_Environment_LOSPenetrationData::Asura_Physics_Environment_LOSPenetrationData(float fDistance, const unsigned int uFaceIndex)
+{
+    m_fDistance = fDistance;
+    m_uFaceIndex = uFaceIndex;
+}
+
+// match: 0x010F2BC0
+inline bool Asura_Physics_Environment_LOSPenetrationData::operator<(const Asura_Physics_Environment_LOSPenetrationData &xOther) const { return m_fDistance < xOther.m_fDistance; }
