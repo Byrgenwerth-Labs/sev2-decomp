@@ -34,6 +34,7 @@ protected:
     Asura_ConstIterator_RandomAccess(const bool bValid, const CollectionType &xCollection);
     Asura_ConstIterator_RandomAccess(const CollectionType &xCollection, const DataType &xInitialData);
     void Increment(const unsigned int uOffset);
+    void Decrement(const unsigned int uOffset);
 
     union {
         const CollectionType *m_pxConstCollection;
@@ -86,13 +87,12 @@ protected:
 
 
 
-
 // match: 0x00D228B0
 template <class CollectionType>
 inline void Asura_ConstIterator_RandomAccess<CollectionType>::Next() { Increment(1u); }
-
-
-
+// match: 0x010F2D30
+template <class CollectionType>
+inline void Asura_ConstIterator_RandomAccess<CollectionType>::Previous() { Decrement(1u); }
 
 // match: 0x00D22910
 template <class CollectionType>
@@ -314,4 +314,11 @@ template <class CollectionType>
 inline void Asura_ConstIterator_RandomAccess<CollectionType>::Increment(const unsigned int uOffset)
 {
     m_uCurrent += uOffset;
+}
+
+// match: 0x010F2F40
+template <class CollectionType>
+inline void Asura_ConstIterator_RandomAccess<CollectionType>::Decrement(const unsigned int uOffset)
+{
+    m_uCurrent -= uOffset;
 }

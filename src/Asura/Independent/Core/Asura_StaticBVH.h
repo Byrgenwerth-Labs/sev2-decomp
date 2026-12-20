@@ -160,22 +160,61 @@ private:
 
 
 
+// match: 0x010F1560
+template <typename T>
+void Asura_StaticBVH::TestAABB(const Asura_Bounding_Box &xAABB, T &tFunctor) const
+{
+    if (!m_pxNodes) return;
 
+    Asura_Mem::Prefetch128Bytes(m_pxNodes, 0);
 
 
+    Asura_QuadAABB xTestAABB;
+    xTestAABB.Set(xAABB);
 
 
+    unsigned int auNodeStack[128];
+    unsigned int uNodeStackIdx = 0;
 
+    auNodeStack[uNodeStackIdx++] = 0;
 
+    while (uNodeStackIdx)
+    {
 
 
+        unsigned int uNode = auNodeStack[--uNodeStackIdx];
 
+        const Asura_StaticBVH_Node &xNode = m_pxNodes[uNode];
 
+        unsigned int uIntersections = xNode.m_xQuadAABB.TestAABBs(xTestAABB);
 
 
+        for (unsigned int u = 0; u < 4; ++u)
+        {
+            if (uIntersections & (1 << u))
+            {
+                unsigned int uNumberOfLeaves = xNode.m_axLeafData[u].m_uNumberOfLeaves;
+                unsigned int uChild = xNode.m_axLeafData[u].m_uStartLeafIndex;
 
+                if (uNumberOfLeaves)
+                {
 
 
+                    do
+                    {
+                        tFunctor(uChild++);
+                    }
+                    while (--uNumberOfLeaves);
+                }
+                else if (uChild)
+                {
+                    Asura_Mem::Prefetch128Bytes(&m_pxNodes[uChild], 0);
+                    auNodeStack[uNodeStackIdx++] = uChild;
+                }
+            }
+        }
+    }
+}
 
 
 
@@ -225,98 +264,59 @@ private:
 
 
 
+// match: 0x010F18B0
+template <typename T>
+void Asura_StaticBVH::TestRay(T &tFunctor) const
+{
+    if (!m_pxNodes) return;
 
+    Asura_Mem::Prefetch128Bytes(m_pxNodes, 0);
 
+    Asura_Ray xRay(tFunctor.GetRayOrigin(), tFunctor.GetRayDirection());
 
 
+    unsigned int auNodeStack[128];
+    unsigned int uNodeStackIdx = 0;
 
+    auNodeStack[uNodeStackIdx++] = 0;
 
+    while (uNodeStackIdx)
+    {
 
 
+        unsigned int uNode = auNodeStack[--uNodeStackIdx];
 
+        const Asura_StaticBVH_Node &xNode = m_pxNodes[uNode];
 
+        unsigned int uIntersections = xNode.m_xQuadAABB.TestRay(xRay, tFunctor.GetCurrentMaxDistance());
 
 
+        for (unsigned int u = 0; u < 4; ++u)
+        {
+            if (uIntersections & (1 << u))
+            {
+                unsigned int uNumberOfLeaves = xNode.m_axLeafData[u].m_uNumberOfLeaves;
+                unsigned int uChild = xNode.m_axLeafData[u].m_uStartLeafIndex;
 
+                if (uNumberOfLeaves)
+                {
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                    do
+                    {
+                        tFunctor(uChild++);
+                    }
+                    while (--uNumberOfLeaves);
+                }
+                else if (uChild)
+                {
+                    Asura_Mem::Prefetch128Bytes(&m_pxNodes[uChild], 0);
+                    auNodeStack[uNodeStackIdx++] = uChild;
+                }
+            }
+        }
+    }
+}
 
 
 

@@ -43,7 +43,8 @@ public:
     T2 *GetFront();
     const T2 *GetFront() const;
     bool IsEmpty() const;
-    bool IsFull() const;
+    // match: 0x010F2C70
+    bool IsFull() const { return m_xMyCollection.IsFull(); }
     Asura_Iterator_RandomAccess<Asura_Collection_Vector<T2> > BeginIteration();
     Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<T2> > BeginIteration() const;
     Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<T2> > BeginSaveIteration() const;
