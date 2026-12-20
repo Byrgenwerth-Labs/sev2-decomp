@@ -40,32 +40,32 @@ static float dbg_fMinPathfindPeriod = 1.0f;
 // match: 0x0183CED0
 // Axon_Behaviour_BTC_PhysicsCheck::Axon_Behaviour_BTC_PhysicsCheck
 Axon_Behaviour_BTC_PhysicsCheck::Axon_Behaviour_BTC_PhysicsCheck(Axon_Brain &xBrain)
-    : Axon_Behaviour_BTC_Base(AXON_BEHAVIOUR_TYPE_BTC_PHYSICS_CHECK, xBrain)
+    : PARENT(AXON_BEHAVIOUR_TYPE_BTC_PHYSICS_CHECK, xBrain)
 {
 }
 // match: 0x0183D010
 bool Axon_Behaviour_BTC_PhysicsCheck::IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const
 {
-    return (uBehaviourType == AXON_BEHAVIOUR_TYPE_BTC_PHYSICS_CHECK) ? true : Axon_Behaviour_BTC_Base::IsBaseOrDerivativeOf(uBehaviourType);
+    return (uBehaviourType == AXON_BEHAVIOUR_TYPE_BTC_PHYSICS_CHECK) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
 // match: 0x0183D090
 void Axon_Behaviour_BTC_PhysicsCheck::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     Asura_Chunk_Stream_ReadHelper<0> xReadHelper(xStream);
-    if (!xReadHelper.ReadAndCheckVersion(uCURRENT_CHUNK_VERSION, 0xFFFFFFFFu)) {
+    if (!xReadHelper.ReadAndCheckVersion(uCURRENT_CHUNK_VERSION)) {
 
         ASURA_ASSERTF(false, "Axon_Behaviour_BTC_PhysicsCheck::ReadFromChunkStream - unhandled chunk version (%u)", xReadHelper.GetVersion());
         return;
     }
 
-    Axon_Behaviour_BTC_Base::ReadFromChunkStream(xStream);
+    PARENT::ReadFromChunkStream(xStream);
 }
 // match: 0x0183D1D0
 void Axon_Behaviour_BTC_PhysicsCheck::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << uCURRENT_CHUNK_VERSION;
 
-    Axon_Behaviour_BTC_Base::WriteToChunkStream(xStream);
+    PARENT::WriteToChunkStream(xStream);
 }
 
 
@@ -76,12 +76,12 @@ void Axon_Behaviour_BTC_PhysicsCheck::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 
 
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002, "C(%s): %s", GetConditionString(), GetParams().GetName());
-    xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
+    xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }
 // match: 0x0183D340
 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-// Axon_Behaviour_BTC_PhysicsCheck::CheckCondition
-bool Axon_Behaviour_BTC_PhysicsCheck::CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext) {
+bool Axon_Behaviour_BTC_PhysicsCheck::CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext)
+{
     const Axon_BehaviourParams &xBaseParams = GetParams();
     if (!xBaseParams.IsBaseOrDerivativeOf(AXON_BEHAVIOUR_TYPE_BTC_PHYSICS_CHECK)) { return false; }
     const Axon_BehaviourParams_BTC_PhysicsCheck &xParams = static_cast<const Axon_BehaviourParams_BTC_PhysicsCheck &>(xBaseParams);
@@ -160,11 +160,11 @@ bool Axon_Behaviour_BTC_PhysicsCheck::CheckCondition(const Axon_Behaviour_BTC_Ba
 
             return false;
         }
-        Asura_ServerEntity_PhysicalObject *pxObject;
-        pxObject = Asura_ServerEntity_PhysicalObject::FindEntity(xGandT.m_uGuid);
+
+        Asura_ServerEntity_PhysicalObject *pxObject = Asura_ServerEntity_PhysicalObject::FindEntity(xGandT.m_uGuid);
         if (pxObject != NULL) {
-            const Asura_Bounding_Box *pxBB;
-            pxBB = pxObject->GetBB();
+
+            const Asura_Bounding_Box *pxBB = pxObject->GetBB();
             if (pxBB != NULL) {
 
                 xOBB = Asura_OBB(*pxBB);
