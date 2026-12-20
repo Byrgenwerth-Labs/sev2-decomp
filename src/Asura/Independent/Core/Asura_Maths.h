@@ -358,4 +358,46 @@ public:
 const float LargeFloat = 1.0e30f;
 const float Pi = 3.14159265358979323846f;
 
+class Asura_Ranrot {
+public:
+    Asura_Ranrot();
+    void Initialise(int iSeed);
+    int GetInt();
+    void GetState(int &iLow, int &iHigh);
+    void SetState(int iLow, int iHigh);
+private:
+    int m_iHigh;
+    int m_iLow;
+};
+
+class Asura_RandomGenerator {
+public:
+    Asura_RandomGenerator(int iSeed);
+    Asura_RandomGenerator();
+    // match: 0x01393C80
+    void SetSeed(int iSeed) { m_xGenerator.Initialise(iSeed); }
+    int GetInt(int iMin, int iMax);
+    int GetInt();
+    unsigned int GetIntU(unsigned int uMin, unsigned int uMax);
+    unsigned int GetIntU();
+    float GetFloat(float fMin, float fMax);
+    float GetFloat();
+    float GetNormalFloat();
+    void GetCurrentState(int &iLow, int &iHigh);
+    void SetCurrentState(int iLow, int iHigh);
+private:
+    int GetIntInternal();
+    static unsigned int I2U(int);
+    Asura_Ranrot m_xGenerator;
+};
+
+// match: 0x01393C30
+inline void Asura_Random::SetSeed(int iSeed) { s_xSharedGenerator.SetSeed(iSeed); }
+// match: 0x01393CE0
+inline int Asura_Random::GetSeededInt() { return GetInt(); }
+// match: 0x01393E80
+inline void Asura_Random::GetCurrentState(int &iLow, int &iHigh) { s_xSharedGenerator.GetCurrentState(iLow, iHigh); }
+// match: 0x01393EE0
+inline void Asura_Random::SetCurrentState(int iLow, int iHigh) { s_xSharedGenerator.SetCurrentState(iLow, iHigh); }
+
 

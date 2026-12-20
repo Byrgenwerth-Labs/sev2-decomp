@@ -4,3 +4,5 @@
 #include <stdarg.h>
 #include <limits.h>
 #include <windows.h>
+
+typedef unsigned int ptr_uint;

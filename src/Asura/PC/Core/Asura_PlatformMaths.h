@@ -58,6 +58,12 @@
 
 
 namespace Asura_Maths {
+
+// match: 0x01393F40
+static inline float Power(float fBase, float fExponent)
+{
+    return powf(fBase, fExponent);
+}
 template <typename T>
 static inline T Min(const T &tA, const T &tB)
 {
