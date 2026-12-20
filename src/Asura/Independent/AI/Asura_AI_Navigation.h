@@ -5,6 +5,8 @@
 #include "Core/Asura_Spline.h"
 
 #define ASURA_INVALID_WAYPOINT_ID 65535
+#define ASURA_AI_MAX_LINK_LENGTH 650.0f
+#define ASURA_AI_MAX_WAYPOINT_RADIUS 650.0f
 
 class Asura_AI_LOFData;
 class Asura_AI_Nav_InWaypointedSpaceFunctor;
@@ -35,7 +37,150 @@ struct Asura_AI_NavConnection {
     void SetIndex(const unsigned int);
     void SetFlags(const unsigned int);
     void SetBlockCount(const unsigned int);
-    void SetLength(const float fLength);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00C42CB0
+    void SetLength(const float fLength)
+    {
+
+        ASURA_ASSERT(fLength <= ASURA_AI_MAX_LINK_LENGTH, "Asura_AI_NavConnection::SetLength - link length is too long");
+        m_usLength = static_cast<unsigned short>(static_cast<int>(fLength * 100.0f));
+    }
     /* 0x0000 */ unsigned short m_usIndex;
     /* 0x0002 */ unsigned short m_usFlags;
     /* 0x0004 */ unsigned short m_usBlockCount;
@@ -55,6 +200,7 @@ public:
 
 // pdbx: 0x3D17, 24 bytes
 class Asura_AI_NavVertex {
+    friend class Asura_Chunk_Navigation;
 public:
     Asura_AI_NavVertex();
     unsigned int GetID() const;
@@ -77,7 +223,84 @@ public:
     void SetFlags(const unsigned int);
     void SetNormal(const Asura_Vector_3 &xNormal);
     void SetPosition(const Asura_Vector_3 &);
-    void SetRadius(const float fRadius);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00C42D80
+    void SetRadius(const float fRadius)
+    {
+
+        ASURA_ASSERT(fRadius <= ASURA_AI_MAX_WAYPOINT_RADIUS, "Asura_AI_NavVertex::SetRadius - radius is too large");
+        m_usRadius = static_cast<unsigned short>(static_cast<int>(fRadius * 100.0f));
+    }
     void SetNumLinks(const unsigned int);
     bool IsSlopeWaypoint() const;
     bool IsChanged() const;
@@ -120,6 +343,7 @@ private:
 // pdbx: 0x3E7E, 4 bytes, vtable 0x01919BC8
 class Asura_AI_Navigation_System {
     friend class Asura_Chunk_WaypointingSettings;
+    friend class Asura_Chunk_Navigation;
 public:
     class CStyleCallbackWrapper;
     struct UserDefinedWaypoint;
@@ -150,7 +374,8 @@ public:
         virtual ~UserDefinedWaypoint(); // vtable +0x00
         virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x04
         virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const; // vtable +0x08
-        void AquireID();
+        // match: 0x00C42E90
+        void AquireID() { if (m_uID == 0) { m_uID = ++s_uCurrentID; } }
         unsigned int GetID() const;
         static const unsigned int uINVALID_ID;
     private:
@@ -314,231 +539,6 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     // match: 0x00B3CF60
     static Asura_AI_NavVertex *GetWaypoint(const unsigned int uWaypointID)
     {
@@ -562,7 +562,8 @@ public:
     void DestroyNavigationFunctor(Asura_Navigation::NavigationFunctor *pxNavigationFunctor);
     virtual Asura_Navigation::NavigationFunctorParams *CreateNavigationFunctorParams(const int iType); // vtable +0x00
     void DestroyNavigationFunctorParams(Asura_Navigation::NavigationFunctorParams *pxNavigationFunctorParams);
-    static GS2WaypointData &GetGS2WaypointData();
+    // match: 0x00C42E50
+    static GS2WaypointData &GetGS2WaypointData() { return s_xGS2WaypointData; }
     virtual unsigned short GetAIConnectionFlagLastMask() const; // vtable +0x04
     virtual const char **GetAIConnectionFlagStrings() const; // vtable +0x08
     virtual Asura_AI_Navigation_System::UserDefinedWaypoint *CreateUserDefinedWaypoint(); // vtable +0x0C
