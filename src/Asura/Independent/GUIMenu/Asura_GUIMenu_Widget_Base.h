@@ -43,7 +43,8 @@ public:
     virtual unsigned int ProcessInputActivity(const Asura_GUIMenu_Input &xInput);
     virtual void SetHiddenByConditionVar(bool bTF);
     bool IsSelectable() const;
-    void SetSelectable(bool bTF);
+    // match: 0x00FC3210
+    void SetSelectable(bool bTF) { m_bSelectable = bTF; }
     void SetCanBeSelectable(bool bTF);
     void SetIsAlwaysSelectable(bool);
     unsigned int GetNavExitID(Asura_GUIMenu_Navigation_Exit uExit) const;
@@ -53,14 +54,22 @@ public:
     virtual Asura_GUIMenu_Widget_Base *FindSelectableWidgetAtPos(const Asura_Vector_2 &xPos);
     virtual bool OnInit(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xB4
     virtual bool OnDeInit(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xB8
-    virtual bool OnDataChange(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xBC
-    virtual bool OnDataRequest(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xC0
-    virtual bool OnClicked(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xC4
-    virtual bool OnRollIn(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xC8
-    virtual bool OnRollOut(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xCC
-    virtual bool OnEnable(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xD0
-    const Asura_GUIMenu_ConsoleCmd *GetOnRollInCommand() const;
-    const Asura_GUIMenu_ConsoleCmd *GetOnRollOutCommand() const;
+    // match: 0x00FC25B0
+    virtual bool OnDataChange(const Asura_Message_GUIMenu_Notify *pxMessage) { return false; } // vtable +0xBC
+    // match: 0x00FC25F0
+    virtual bool OnDataRequest(const Asura_Message_GUIMenu_Notify *pxMessage) { return false; } // vtable +0xC0
+    // match: 0x00FC2630
+    virtual bool OnClicked(const Asura_Message_GUIMenu_Notify *pxMessage) { return false; } // vtable +0xC4
+    // match: 0x00FC2670
+    virtual bool OnRollIn(const Asura_Message_GUIMenu_Notify *pxMessage) { GetOnRollInCommand()->Execute(NULL, NULL); return true; } // vtable +0xC8
+    // match: 0x00FC26E0
+    virtual bool OnRollOut(const Asura_Message_GUIMenu_Notify *pxMessage) { GetOnRollOutCommand()->Execute(NULL, NULL); return true; } // vtable +0xCC
+    // match: 0x00FC2750
+    virtual bool OnEnable(const Asura_Message_GUIMenu_Notify *pxMessage) { return false; } // vtable +0xD0
+    // match: 0x00FC2790
+    const Asura_GUIMenu_ConsoleCmd *GetOnRollInCommand() const { return &m_xOnRollInCommand; }
+    // match: 0x00FC27D0
+    const Asura_GUIMenu_ConsoleCmd *GetOnRollOutCommand() const { return &m_xOnRollOutCommand; }
     void SetNavExitIDs(unsigned int uHashUp, unsigned int uHashDown, unsigned int uHashLeft, unsigned int uHashRight);
     virtual bool Whisper(const Asura_Message_GUIMenu_Notify *pxNotify);
     Asura_GUIMenu_Widget_State GetCurrentState() const;

@@ -1432,6 +1432,19 @@ inline void Asura_Bounding_Rectangle::Reset()
 
 
 
+// match: 0x00FC4310
+inline void Asura_Bounding_Rectangle::Clip(const Asura_Bounding_Rectangle &xParentRect, const Asura_Bounding_Rectangle &xChildRect)
+{
+    if (xParentRect.MinX > xChildRect.MaxX || xChildRect.MinX > xParentRect.MaxX || xParentRect.MinY > xChildRect.MaxY || xChildRect.MinY > xParentRect.MaxY) {
+        MaxX = MinX;
+        MaxY = MinY;
+    } else {
+        MinX = (xParentRect.MinX > xChildRect.MinX) ? xParentRect.MinX : xChildRect.MinX;
+        MaxX = (xChildRect.MaxX > xParentRect.MaxX) ? xParentRect.MaxX : xChildRect.MaxX;
+        MinY = (xParentRect.MinY > xChildRect.MinY) ? xParentRect.MinY : xChildRect.MinY;
+        MaxY = (xChildRect.MaxY > xParentRect.MaxY) ? xParentRect.MaxY : xChildRect.MaxY;
+    }
+}
 
 
 
@@ -1439,24 +1452,11 @@ inline void Asura_Bounding_Rectangle::Reset()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00FC42B0
+inline void Asura_Bounding_Rectangle::Clip(const Asura_Bounding_Rectangle &xParentRect)
+{
+    Clip(xParentRect, *this);
+}
 
 
 
