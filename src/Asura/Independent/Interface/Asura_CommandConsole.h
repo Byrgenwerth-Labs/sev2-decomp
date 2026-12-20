@@ -334,3 +334,20 @@ private:
     static Asura_TemplateHashTree<Var *> s_xVarTree;
     static unsigned int s_uVersionCount;
 };
+
+class Asura_CommandConsole_Restrictions : public Asura_CommandConsole_HelperObject<unsigned int> {
+public:
+    typedef Asura_CommandConsole_HelperObject<unsigned int> PARENT;
+    Asura_CommandConsole_Restrictions(unsigned int uRestriction);
+    virtual ~Asura_CommandConsole_Restrictions();
+    static bool IsAllowedInConsole(unsigned int);
+    static bool IsAllowed(unsigned int, unsigned int);
+    static bool IsAllowedInDVS(unsigned int);
+    static void SetAllowDVSInConsole(bool);
+    static bool GetAllowDVSInConsole();
+    static void SetAllowGUIMenuInDVS(bool);
+    static bool GetAllowGUIMenuInDVS();
+private:
+    Asura_CommandConsole_Restrictions(const Asura_CommandConsole_Restrictions &);
+    Asura_CommandConsole_Restrictions &operator=(const Asura_CommandConsole_Restrictions &);
+};
