@@ -1,5 +1,7 @@
 #pragma once
-
+#include <stdarg.h>
+#include <string.h>
+#include "Core/Asura_String.h"
 // guess: ASURA_FORMATSTRING_TYPE: read by 3 modules; narrowest common header (716 readers)
 // pdbx: 0x27E0, 4 bytes
 enum ASURA_FORMATSTRING_TYPE {
@@ -7,7 +9,7 @@ enum ASURA_FORMATSTRING_TYPE {
 };
 
 // pdbx: class template (8 instances in PDB)
-template <int N>
+template <unsigned int BUFFER_SIZE>
 class Asura_StringBuffer {
 public:
     Asura_StringBuffer();
@@ -42,7 +44,7 @@ public:
     bool Contains(const char *const, int *) const;
     void MakeLowercase();
     void MakeUppercase();
-    bool SplitFilename(Asura_StringBuffer<N> *const, Asura_StringBuffer<N> *const, Asura_StringBuffer<N> *const) const;
+    bool SplitFilename(Asura_StringBuffer<BUFFER_SIZE> *const, Asura_StringBuffer<BUFFER_SIZE> *const, Asura_StringBuffer<BUFFER_SIZE> *const) const;
     void RemovePrefix(const unsigned int);
     void Truncate(const unsigned int);
     void StripWhitespace(const unsigned int);
@@ -60,7 +62,7 @@ public:
     int __cdecl Print(const char *const, ...);
     int __cdecl CatPrint(const char *const, ...);
 private:
-    /* 0x0000 */ char m_szData[N];
+    /* 0x0000 */ char m_szData[BUFFER_SIZE];
 };
 
 
@@ -136,10 +138,8 @@ private:
 
 
 
-
-
-template <int N>
-inline Asura_StringBuffer<N>::Asura_StringBuffer()
+template <unsigned int BUFFER_SIZE>
+inline Asura_StringBuffer<BUFFER_SIZE>::Asura_StringBuffer()
 {
     m_szData[0] = '\0';
 }
@@ -166,18 +166,25 @@ inline Asura_StringBuffer<N>::Asura_StringBuffer()
 
 
 
-template <int N>
-inline Asura_StringBuffer<N>::Asura_StringBuffer(const char *const szFormat, ASURA_FORMATSTRING_TYPE eFormatString, ...)
+template <unsigned int BUFFER_SIZE>
+inline Asura_StringBuffer<BUFFER_SIZE>::Asura_StringBuffer(const char *const szFormat, ASURA_FORMATSTRING_TYPE eFormatString, ...)
 {
     va_list xArgs;
     va_start(xArgs, eFormatString);
-    Asura_PrintfToBfr(m_szData, szFormat, xArgs, N, true);
+    Asura_PrintfToBfr(m_szData, szFormat, xArgs, BUFFER_SIZE, true);
     va_end(xArgs);
 }
 
 
-template <int N>
-inline char *Asura_StringBuffer<N>::GetString()
+template <unsigned int BUFFER_SIZE>
+inline char *Asura_StringBuffer<BUFFER_SIZE>::GetString()
+{
+    return m_szData;
+}
+
+
+template <unsigned int BUFFER_SIZE>
+inline const char *Asura_StringBuffer<BUFFER_SIZE>::GetString() const
 {
     return m_szData;
 }
@@ -189,6 +196,11 @@ inline char *Asura_StringBuffer<N>::GetString()
 
 
 
+template <unsigned int BUFFER_SIZE>
+inline int Asura_StringBuffer<BUFFER_SIZE>::GetLength() const
+{
+    return static_cast<int>(strlen(m_szData));
+}
 
 
 
@@ -198,6 +210,11 @@ inline char *Asura_StringBuffer<N>::GetString()
 
 
 
+template <unsigned int BUFFER_SIZE>
+inline unsigned int Asura_StringBuffer<BUFFER_SIZE>::GetMaxLength() const
+{
+    return BUFFER_SIZE;
+}
 
 
 
@@ -226,36 +243,19 @@ inline char *Asura_StringBuffer<N>::GetString()
 
 
 
+template <unsigned int BUFFER_SIZE>
+inline bool Asura_StringBuffer<BUFFER_SIZE>::IsBlank() const
+{
+    return m_szData[0] == '\0';
+}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-template <int N>
-inline void Asura_StringBuffer<N>::MakeBlank()
+template <unsigned int BUFFER_SIZE>
+inline void Asura_StringBuffer<BUFFER_SIZE>::MakeBlank()
 {
     m_szData[0] = '\0';
 }
@@ -290,12 +290,27 @@ inline void Asura_StringBuffer<N>::MakeBlank()
 
 
 
-template <int N>
-inline void Asura_StringBuffer<N>::operator=(const char *const szFrom)
+template <unsigned int BUFFER_SIZE>
+inline void Asura_StringBuffer<BUFFER_SIZE>::operator=(const char *const szFrom)
 {
-    Asura_PrintfToBfr(m_szData, "%s", N, true, szFrom);
+    Asura_PrintfToBfr(m_szData, "%s", BUFFER_SIZE, true, szFrom);
 
-    m_szData[N - 1] = '\0';
+    m_szData[BUFFER_SIZE - 1] = '\0';
+}
+
+
+
+
+
+
+
+template <unsigned int BUFFER_SIZE>
+inline void Asura_StringBuffer<BUFFER_SIZE>::operator+=(const char *const szString)
+{
+    int iLen = GetLength();
+    Asura_PrintfToBfr(m_szData + iLen, "%s", BUFFER_SIZE - iLen, true, szString);
+
+    m_szData[BUFFER_SIZE - 1] = '\0';
 }
 
 
@@ -819,24 +834,42 @@ inline void Asura_StringBuffer<N>::operator=(const char *const szFrom)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-template <int N>
-inline int Asura_StringBuffer<N>::VPrint(const char *const szFormat, va_list &xArgs)
+template <unsigned int BUFFER_SIZE>
+inline int Asura_StringBuffer<BUFFER_SIZE>::VPrint(const char *const szFormat, va_list &xArgs)
 {
-    const int iLen = Asura_PrintfToBfr(m_szData, szFormat, xArgs, N, true);
+    const int iLen = Asura_PrintfToBfr(m_szData, szFormat, xArgs, BUFFER_SIZE, true);
     return iLen;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <unsigned int BUFFER_SIZE>
+inline int __cdecl Asura_StringBuffer<BUFFER_SIZE>::CatPrint(const char *const szFormat, ...)
+{
+    va_list xArgs;
+    va_start(xArgs, szFormat);
+
+    int iLen = GetLength();
+    int iRet = static_cast<int>(Asura_PrintfToBfr(m_szData + iLen, szFormat, xArgs, BUFFER_SIZE - iLen, true));
+
+    va_end(xArgs);
+    return iRet;
 }

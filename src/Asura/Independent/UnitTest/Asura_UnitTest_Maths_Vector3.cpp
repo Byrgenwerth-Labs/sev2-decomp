@@ -293,8 +293,8 @@ void Asura_AVector3InequalityTest::PerformTest()
     ASURA_UNITTEST_CHECK(!(xVecMinus123 != xVecMinus123));
     ASURA_UNITTEST_CHECK(xVec123 != xVecMinus123);
 }
+
 // match: 0x013564D0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AVector3ComparisonsTest::PerformTest() {
 
     ASURA_UNITTEST_CHECK((xVec100 <= xVec100));

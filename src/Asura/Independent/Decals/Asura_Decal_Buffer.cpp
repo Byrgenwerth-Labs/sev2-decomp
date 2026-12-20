@@ -42,9 +42,9 @@ Asura_DecalBuffer_Trilist::Asura_DecalBuffer_Trilist(const Asura_Decal_Template 
     m_uMaxIndices = (m_uMaxVertices - 2) * 3;
     m_pusIndices = new unsigned short[m_uMaxIndices];
 }
+
 // match: 0x013C6320
-Asura_DecalBuffer_Trilist::~Asura_DecalBuffer_Trilist()
-{
+Asura_DecalBuffer_Trilist::~Asura_DecalBuffer_Trilist() {
     if (m_pxNextDecalBuffer) {
 
         delete m_pxNextDecalBuffer;

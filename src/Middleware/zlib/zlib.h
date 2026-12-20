@@ -113,6 +113,13 @@ ZEXTERN int ZEXPORT inflate OF((z_streamp strm, int flush));
 ZEXTERN int ZEXPORT inflateEnd OF((z_streamp strm));
 ZEXTERN int ZEXPORT inflateInit_ OF((z_streamp strm, const char *version, int stream_size));
 ZEXTERN int ZEXPORT inflateInit2_ OF((z_streamp strm, int windowBits, const char *version, int stream_size));
+ZEXTERN int ZEXPORT inflateReset OF((z_streamp strm));
+ZEXTERN int ZEXPORT inflatePrime OF((z_streamp strm, int bits, int value));
+ZEXTERN int ZEXPORT inflateSetDictionary OF((z_streamp strm, const Bytef *dictionary, uInt dictLength));
+ZEXTERN int ZEXPORT inflateGetHeader OF((z_streamp strm, gz_headerp head));
+ZEXTERN int ZEXPORT inflateSync OF((z_streamp strm));
+ZEXTERN int ZEXPORT inflateSyncPoint OF((z_streamp strm));
+ZEXTERN int ZEXPORT inflateCopy OF((z_streamp dest, z_streamp source));
 #define inflateInit(strm) \
         inflateInit_((strm), ZLIB_VERSION, sizeof(z_stream))
 #define inflateInit2(strm, windowBits) \

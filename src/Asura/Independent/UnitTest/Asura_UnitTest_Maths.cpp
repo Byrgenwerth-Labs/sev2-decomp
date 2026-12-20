@@ -2186,8 +2186,8 @@ void Asura_ComplexAddEqualsTest::PerformTest()
 
     ASURA_UNITTEST_CHECK(xC2.GetR() == 3.0f && xC2.GetI() == 7.0f);
 }
+
 // match: 0x013219F0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_ComplexSubtractTest::PerformTest() {
     Asura_Complex xC1(1.0f, 3.0f);
     Asura_Complex xC2(2.0f, 4.0f);

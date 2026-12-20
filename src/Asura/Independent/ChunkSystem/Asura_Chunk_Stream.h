@@ -645,6 +645,33 @@ private:
 
 
 
+// match: 0x00C67620
+inline Asura_Chunk_Memory_Stream::Asura_Chunk_Memory_Stream(const unsigned int uSizeOfBlock, void *pStartOfBlock)
+    : m_pucStartOfBlock(static_cast<unsigned char *>(pStartOfBlock)),
+      m_uCurrentPosition(0),
+      m_uSizeOfBlock(uSizeOfBlock),
+      m_uPrePeekCurrentPosition(0),
+      m_iPrePeekChunkSize(0),
+      m_bPeekEnabled(false),
+      m_bReadOnly(false),
+      m_bOwnsBuffer(false),
+      m_bCanResize(false)
+{
+}
+
+// match: 0x00C26AF0
+inline Asura_Chunk_Memory_Stream::Asura_Chunk_Memory_Stream(const unsigned int uSizeOfBlock, const void *pStartOfBlock)
+    : m_pucStartOfBlock(static_cast<unsigned char *>(const_cast<void *>(pStartOfBlock))),
+      m_uCurrentPosition(0),
+      m_uSizeOfBlock(uSizeOfBlock),
+      m_uPrePeekCurrentPosition(0),
+      m_iPrePeekChunkSize(0),
+      m_bPeekEnabled(false),
+      m_bReadOnly(true),
+      m_bOwnsBuffer(false),
+      m_bCanResize(false)
+{
+}
 
 
 
@@ -665,35 +692,8 @@ private:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00C67B40
+inline void *Asura_Chunk_Memory_Stream::GetAddress() { return m_pucStartOfBlock + m_uCurrentPosition; }
 
 
 
