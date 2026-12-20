@@ -20,7 +20,7 @@ static float dbg_fSniper2PhysicalObjectPositionChangeThreshold = 0.01f;
 // data: 0x01A34874
 static float dbg_fSniper2PhysicalObjectOrientationChangeThreshold = 0.01f;
 
-// RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
+// RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance (guess: the macro and its name are ours)
 #define SNIPER2_NETMSG_OFFSET(xDummy, xMember) (reinterpret_cast<unsigned int>(&(xDummy).xMember) - reinterpret_cast<unsigned int>(&(xDummy)))
 
 
