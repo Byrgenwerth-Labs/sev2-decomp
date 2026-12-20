@@ -22,5 +22,31 @@ public:
     /* 0x00A0 */ Axon_MetaValue m_xPopOutAnim;
     /* 0x00C0 */ Axon_MetaValue m_xPopInAnim;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 2;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x014B2080
+inline const char *Sniper2_BehaviourParams_BTA_SelectEmergePoint::GetTypeName() const { return Sniper2_BehaviourParams_BTA_SelectEmergePoint::GetTypeNameStatic(); }
+// match: 0x014B20D0
+inline const char *Sniper2_BehaviourParams_BTA_SelectEmergePoint::GetTypeNameStatic() { return "Select Emerge Point"; }

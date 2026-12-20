@@ -308,3 +308,7 @@ inline void Axon_MetaValue::SetPropertyHashID(const unsigned int uIndex, const u
         m_auAdditionalHashID[u] = 0;
     }
 }
+// match: 0x014B26E0
+inline void Axon_MetaValue::ForceValue(const Asura_Any_Type &xValue) { m_xMetaValue = xValue; }
+// match: 0x014B2740
+inline void Axon_MetaValue::ForceMetaType(const int iMetaType) { m_iMetaType = iMetaType; }

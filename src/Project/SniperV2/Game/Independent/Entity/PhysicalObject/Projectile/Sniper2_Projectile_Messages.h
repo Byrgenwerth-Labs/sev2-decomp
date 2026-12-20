@@ -81,3 +81,8 @@ protected:
     /* 0x0034 */ unsigned int m_uTargetGuid;
     /* 0x0038 */ bool m_bExplodeImmediately;
 };
+
+// match: 0x015C3240
+inline unsigned char Sniper2_Message_ProjectileClientUpdate::GetNumFields() { return Asura_Message_PhysicalObject_ClientUpdate::GetNumFields() + 5; }
+// match: 0x015C36C0
+inline unsigned char Sniper2_Message_GenericProjectileClientUpdate::GetNumFields() { return Sniper2_Message_ProjectileClientUpdate::GetNumFields() + 1; }
