@@ -182,6 +182,15 @@ public:
     Asura_ListElt<T> *Back() const { return m_pxBack; }
     bool Remove(const T &);
     bool Remove(Asura_ListElt<T> *);
+    Asura_ListElt<T> *Find(const T &xToFind) const
+    {
+        for (Asura_ListElt<T> *pxElt = m_pxFront; pxElt != NULL; pxElt = pxElt->Next()) {
+            if (pxElt->Data() == xToFind) {
+                return pxElt;
+            }
+        }
+        return NULL;
+    }
 
     unsigned int Size() const { return m_uSize; }
     Asura_LinkList<T> &operator=(const Asura_LinkList<T> &);

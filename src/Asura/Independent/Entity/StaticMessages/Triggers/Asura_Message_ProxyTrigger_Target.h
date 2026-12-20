@@ -15,7 +15,8 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetTargetGuid(unsigned int uTargetGuid);
-    unsigned int GetTargetGuid() const;
+    // match: 0x00E86C50
+    unsigned int GetTargetGuid() const { return m_uTargetGuid; }
 private:
     /* 0x0000 */ unsigned int m_uTargetGuid;
 public:

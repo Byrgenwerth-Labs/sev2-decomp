@@ -198,7 +198,8 @@ protected:
     virtual void OnEntityDeactivateMessage();
     bool ExpectingBaseEventMessage(unsigned short usMsgID);
     bool SentBaseEventMessage() const;
-    void SetSentBaseEventMessage(bool bSet);
+    // match: 0x00E86BF0
+    void SetSentBaseEventMessage(bool bSet) { m_bSentBaseEventMessage = bSet; }
 private:
     /* 0x0018 */ int m_iNumberOfEvents;
     /* 0x001C */ Asura_EventAndMessage *m_pxEvents;
