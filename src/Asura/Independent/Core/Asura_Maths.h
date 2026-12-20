@@ -371,15 +371,13 @@ void OrientationFromDirection(Asura_Matrix_3x3 &, const Asura_Vector_3 &);
 
 // addr: 0x00CA8560
 bool RayIntersectsSphere(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, float, float *, bool);
+
+// addr: 0x00CA8DE0
+bool RayIntersectsBoundingBox(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Bounding_Box &, float *, Asura_Vector_3 *, bool *, Asura_Vector_3 *);
+
+// addr: 0x00CA9520
+bool RayIntersectsBoundingBox_AllowInside(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Bounding_Box &, float *, Asura_Vector_3 *, bool *, Asura_Vector_3 *);
 }
-
-
-
-
-
-
-
-
 
 
 namespace Asura_Maths {
@@ -964,12 +962,12 @@ inline Asura_Euler_3::Asura_Euler_3() { }
 
 
 
-
-
-
-
-
-
+// match: 0x015020A0
+// Asura_Euler_3::operator[]
+inline float Asura_Euler_3::operator[](unsigned int u) const
+{
+    return Element[u];
+}
 
 
 

@@ -80,17 +80,17 @@ static inline float Abs(float f)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x01504B30
+static inline float Sign(float a)
+{
+    if (a > 0.0f) {
+        return 1.0f;
+    } else if (a < 0.0f) {
+        return -1.0f;
+    } else {
+        return 0.0f;
+    }
+}
 
 
 
@@ -337,32 +337,32 @@ static inline float Round(float f)
 
 
 
+namespace Asura_Maths {
+// match: 0x01504E40
+static inline float AngleToRange(float fAngle, float fMin, float fMax)
+{
+    const float fRange = fMax - fMin;
+    const float fReturnAngle = fmodf(fAngle, fRange);
 
+    if (fReturnAngle < fMin) {
+        return fReturnAngle + fRange;
+    }
+    if (fReturnAngle >= fMax) {
+        return fReturnAngle - fRange;
+    }
+    return fReturnAngle;
+}
 
+static inline float RadiansToZeroCentredRange(float fRadians)
+{
+    return AngleToRange(fRadians, -Pi, Pi);
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static inline float RadiansToZeroMinimumRange(float fRadians)
+{
+    return AngleToRange(fRadians, 0.0f, Pi * 2.0f);
+}
+}
 
 
 
