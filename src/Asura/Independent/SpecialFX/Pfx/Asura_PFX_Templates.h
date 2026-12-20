@@ -8,7 +8,13 @@ class Asura_Chunk_Stream;
 struct Asura_PFX_Effect_SourceProperties;
 class Asura_PFX_Group;
 class Asura_PFX_Particle_Template;
-struct Asura_PFX_TextureFrame;
+// pdbx: 0x9506, 20 bytes
+struct Asura_PFX_TextureFrame {
+    /* 0x0000 */ float m_afTextureUVs[4];
+    /* 0x0010 */ float m_fTime;
+    void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+};
 class Asura_RGBA;
 class Asura_String;
 class Asura_Vector_3;
@@ -120,28 +126,30 @@ public:
     /* 0x00D8 */ float m_fAffectorScale;
     /* 0x00DC */ unsigned int m_uMaxParticles;
     /* 0x00E0 */ int m_iSpawnSourceIndex;
-    /* 0x00E4:0 */ unsigned int m_bUseGlobalDirectionalAffectors : 1;
-    /* 0x00E4:1 */ unsigned int m_bUseParticleDynamics : 1;
-    /* 0x00E4:2 */ unsigned int m_bUseSourceDynamics_Deprecated : 1;
-    /* 0x00E4:3 */ unsigned int m_bUseTimeScale : 1;
-    /* 0x00E4:4 */ unsigned int m_bMovePclesWithSource : 1;
-    /* 0x00E4:5 */ unsigned int m_bBurst : 1;
-    /* 0x00E4:6 */ unsigned int m_bLooping : 1;
-    /* 0x00E4:7 */ unsigned int m_bUseTurbulence : 1;
-    /* 0x00E4:8 */ unsigned int m_bARPTS : 1;
-    /* 0x00E4:9 */ unsigned int m_bFixedAirResistance : 1;
-    /* 0x00E4:10 */ unsigned int m_bDirectionalGravity : 1;
-    /* 0x00E4:11 */ unsigned int m_bPointGravity : 1;
-    /* 0x00E4:12 */ unsigned int m_bInheritVelocity : 1;
-    /* 0x00E4:13 */ unsigned int m_bUseRange : 1;
-    /* 0x00E4:14 */ unsigned int m_bPregenerate : 1;
-    /* 0x00E4:15 */ unsigned int m_bUseSpeedScale : 1;
-    /* 0x00E4:16 */ unsigned int m_bStopInstantly : 1;
-    /* 0x00E4:17 */ unsigned int m_bRotatePclesWithSource : 1;
-    /* 0x00E4:18 */ unsigned int m_bScaleReleaseRateWithVolume : 1;
-    /* 0x00E4:19 */ unsigned int m_bUseSourceBBForVisibility : 1;
     union {
-        /* 0x00E4:20 */ unsigned int m_bScaleReleaseRateWithSurfaceArea : 1;
+        struct {
+            /* 0x00E4:0 */ unsigned int m_bUseGlobalDirectionalAffectors : 1;
+            /* 0x00E4:1 */ unsigned int m_bUseParticleDynamics : 1;
+            /* 0x00E4:2 */ unsigned int m_bUseSourceDynamics_Deprecated : 1;
+            /* 0x00E4:3 */ unsigned int m_bUseTimeScale : 1;
+            /* 0x00E4:4 */ unsigned int m_bMovePclesWithSource : 1;
+            /* 0x00E4:5 */ unsigned int m_bBurst : 1;
+            /* 0x00E4:6 */ unsigned int m_bLooping : 1;
+            /* 0x00E4:7 */ unsigned int m_bUseTurbulence : 1;
+            /* 0x00E4:8 */ unsigned int m_bARPTS : 1;
+            /* 0x00E4:9 */ unsigned int m_bFixedAirResistance : 1;
+            /* 0x00E4:10 */ unsigned int m_bDirectionalGravity : 1;
+            /* 0x00E4:11 */ unsigned int m_bPointGravity : 1;
+            /* 0x00E4:12 */ unsigned int m_bInheritVelocity : 1;
+            /* 0x00E4:13 */ unsigned int m_bUseRange : 1;
+            /* 0x00E4:14 */ unsigned int m_bPregenerate : 1;
+            /* 0x00E4:15 */ unsigned int m_bUseSpeedScale : 1;
+            /* 0x00E4:16 */ unsigned int m_bStopInstantly : 1;
+            /* 0x00E4:17 */ unsigned int m_bRotatePclesWithSource : 1;
+            /* 0x00E4:18 */ unsigned int m_bScaleReleaseRateWithVolume : 1;
+            /* 0x00E4:19 */ unsigned int m_bUseSourceBBForVisibility : 1;
+            /* 0x00E4:20 */ unsigned int m_bScaleReleaseRateWithSurfaceArea : 1;
+        };
         /* 0x00E4 */ unsigned int m_uFlags;
     };
     /* 0x00E8 */ Asura_String m_xName;
@@ -203,36 +211,38 @@ public:
     /* 0x006C */ float m_fFarFadeDistance;
     /* 0x0070 */ float m_fFarZeroDistance;
     /* 0x0074 */ Asura_PFX_TextureInfo m_xTextureInfo;
-    /* 0x00A0:0 */ unsigned int m_bUseLighting : 1;
-    /* 0x00A0:1 */ unsigned int m_bUseMotionBlur : 1;
-    /* 0x00A0:2 */ unsigned int m_bUseRandomRotation_Unused : 1;
-    /* 0x00A0:3 */ unsigned int m_bLoopAnimation_Unused : 1;
-    /* 0x00A0:4 */ unsigned int m_bUseFPS_Unused : 1;
-    /* 0x00A0:5 */ unsigned int m_bSpriteRotation : 1;
-    /* 0x00A0:6 */ unsigned int m_bAlwaysVertical_Unused : 1;
-    /* 0x00A0:7 */ unsigned int m_bFlipU : 1;
-    /* 0x00A0:8 */ unsigned int m_bFlipV : 1;
-    /* 0x00A0:9 */ unsigned int m_b3DRotation : 1;
-    /* 0x00A0:10 */ unsigned int m_bMirrorRotation : 1;
-    /* 0x00A0:11 */ unsigned int m_bAlwaysExport_Unused : 1;
-    /* 0x00A0:12 */ unsigned int m_bAlignEffectX : 1;
-    /* 0x00A0:13 */ unsigned int m_bAlignEffectY : 1;
-    /* 0x00A0:14 */ unsigned int m_bAlignEffectZ : 1;
-    /* 0x00A0:15 */ unsigned int m_bFixedRotation : 1;
-    /* 0x00A0:16 */ unsigned int m_bNearCameraFade : 1;
-    /* 0x00A0:17 */ unsigned int m_bRandomLifetime : 1;
-    /* 0x00A0:18 */ unsigned int m_bUseSizeScale : 1;
-    /* 0x00A0:19 */ unsigned int m_bPreLighting : 1;
-    /* 0x00A0:20 */ unsigned int m_bFarCameraFade : 1;
-    /* 0x00A0:21 */ unsigned int m_bCrossfadeTextureFrames_Unused : 1;
-    /* 0x00A0:22 */ unsigned int m_bCanUseExpensiveClipping_Unused : 1;
-    /* 0x00A0:23 */ unsigned int m_bBillboardJustX : 1;
-    /* 0x00A0:24 */ unsigned int m_bBillboardJustY : 1;
-    /* 0x00A0:25 */ unsigned int m_bUseUVAsAspect : 1;
-    /* 0x00A0:26 */ unsigned int m_bLooped : 1;
-    /* 0x00A0:27 */ unsigned int m_bUseFogging : 1;
     union {
-        /* 0x00A0:28 */ unsigned int m_bRenderEarly : 1;
+        struct {
+            /* 0x00A0:0 */ unsigned int m_bUseLighting : 1;
+            /* 0x00A0:1 */ unsigned int m_bUseMotionBlur : 1;
+            /* 0x00A0:2 */ unsigned int m_bUseRandomRotation_Unused : 1;
+            /* 0x00A0:3 */ unsigned int m_bLoopAnimation_Unused : 1;
+            /* 0x00A0:4 */ unsigned int m_bUseFPS_Unused : 1;
+            /* 0x00A0:5 */ unsigned int m_bSpriteRotation : 1;
+            /* 0x00A0:6 */ unsigned int m_bAlwaysVertical_Unused : 1;
+            /* 0x00A0:7 */ unsigned int m_bFlipU : 1;
+            /* 0x00A0:8 */ unsigned int m_bFlipV : 1;
+            /* 0x00A0:9 */ unsigned int m_b3DRotation : 1;
+            /* 0x00A0:10 */ unsigned int m_bMirrorRotation : 1;
+            /* 0x00A0:11 */ unsigned int m_bAlwaysExport_Unused : 1;
+            /* 0x00A0:12 */ unsigned int m_bAlignEffectX : 1;
+            /* 0x00A0:13 */ unsigned int m_bAlignEffectY : 1;
+            /* 0x00A0:14 */ unsigned int m_bAlignEffectZ : 1;
+            /* 0x00A0:15 */ unsigned int m_bFixedRotation : 1;
+            /* 0x00A0:16 */ unsigned int m_bNearCameraFade : 1;
+            /* 0x00A0:17 */ unsigned int m_bRandomLifetime : 1;
+            /* 0x00A0:18 */ unsigned int m_bUseSizeScale : 1;
+            /* 0x00A0:19 */ unsigned int m_bPreLighting : 1;
+            /* 0x00A0:20 */ unsigned int m_bFarCameraFade : 1;
+            /* 0x00A0:21 */ unsigned int m_bCrossfadeTextureFrames_Unused : 1;
+            /* 0x00A0:22 */ unsigned int m_bCanUseExpensiveClipping_Unused : 1;
+            /* 0x00A0:23 */ unsigned int m_bBillboardJustX : 1;
+            /* 0x00A0:24 */ unsigned int m_bBillboardJustY : 1;
+            /* 0x00A0:25 */ unsigned int m_bUseUVAsAspect : 1;
+            /* 0x00A0:26 */ unsigned int m_bLooped : 1;
+            /* 0x00A0:27 */ unsigned int m_bUseFogging : 1;
+            /* 0x00A0:28 */ unsigned int m_bRenderEarly : 1;
+        };
         /* 0x00A0 */ unsigned int m_uFlags;
     };
     /* 0x00A4 */ float m_fVolumetricDepthScale;
@@ -278,24 +288,52 @@ public:
     /* 0x00FC */ float m_fFarFadeDistance;
     /* 0x0100 */ float m_fFarZeroDistance;
     union {
+        struct {
+            /* 0x0104:0 */ unsigned int m_bUseLength : 1;
+            /* 0x0104:1 */ unsigned int m_bUseGravity : 1;
+            /* 0x0104:2 */ unsigned int m_bUseTurbulence : 1;
+            /* 0x0104:3 */ unsigned int m_bSpawnFromSource : 1;
+            /* 0x0104:4 */ unsigned int m_bCameraFacing : 1;
+            /* 0x0104:5 */ unsigned int m_bNearCameraFade : 1;
+            /* 0x0104:6 */ unsigned int m_bFarCameraFade : 1;
+            /* 0x0104:7 */ unsigned int m_bUniform : 1;
+            /* 0x0104:8 */ unsigned int m_bUseInitialOffset : 1;
+            /* 0x0104:9 */ unsigned int m_bInstant : 1;
+            /* 0x0104:10 */ unsigned int m_bUseWidthAnim : 1;
+            /* 0x0104:11 */ unsigned int m_bProportionalMovement : 1;
+            /* 0x0104:12 */ unsigned int m_bSmoothing : 1;
+            /* 0x0104:13 */ unsigned int m_bDontAgeWhileActive : 1;
+            /* 0x0104:14 */ unsigned int m_bFadeParallelToCamera : 1;
+            /* 0x0104:15 */ unsigned int m_bUseLighting : 1;
+            /* 0x0104:16 */ unsigned int m_bStopInstantly : 1;
+        };
         /* 0x0104 */ unsigned int m_uFlags;
-        /* 0x0104:0 */ unsigned int m_bUseLength : 1;
-        /* 0x0104:1 */ unsigned int m_bUseGravity : 1;
-        /* 0x0104:2 */ unsigned int m_bUseTurbulence : 1;
-        /* 0x0104:3 */ unsigned int m_bSpawnFromSource : 1;
-        /* 0x0104:4 */ unsigned int m_bCameraFacing : 1;
-        /* 0x0104:5 */ unsigned int m_bNearCameraFade : 1;
-        /* 0x0104:6 */ unsigned int m_bFarCameraFade : 1;
-        /* 0x0104:7 */ unsigned int m_bUniform : 1;
-        /* 0x0104:8 */ unsigned int m_bUseInitialOffset : 1;
-        /* 0x0104:9 */ unsigned int m_bInstant : 1;
-        /* 0x0104:10 */ unsigned int m_bUseWidthAnim : 1;
-        /* 0x0104:11 */ unsigned int m_bProportionalMovement : 1;
-        /* 0x0104:12 */ unsigned int m_bSmoothing : 1;
-        /* 0x0104:13 */ unsigned int m_bDontAgeWhileActive : 1;
-        /* 0x0104:14 */ unsigned int m_bFadeParallelToCamera : 1;
-        /* 0x0104:15 */ unsigned int m_bUseLighting : 1;
-        /* 0x0104:16 */ unsigned int m_bStopInstantly : 1;
     };
     /* 0x0108 */ Asura_String m_xName;
 };
+
+// match: 0x011F6EF0
+inline void Asura_PFX_Particle_Template::GetTextureFrames(float fTime, const Asura_PFX_TextureFrame *&pxFrame0, const Asura_PFX_TextureFrame *&pxFrame1, float &fWeight, unsigned int uFrameOffset) const
+{
+    m_xTextureInfo.GetTextureFrames(fTime, m_fMinLifetime, pxFrame0, pxFrame1, fWeight, uFrameOffset);
+}
+
+// match: 0x011F5430
+inline float Asura_PFX_Particle_Template::GetLifetimeFromSeed(float fSeed) const
+{
+    if (m_bRandomLifetime)
+    {
+        const float fSeed10 = fSeed * 10.0f;
+        return m_fMinLifetime + (fSeed10 - Asura_Maths::FloatToInt_Chop(fSeed10)) * m_fMaxLifetimeDiff;
+    }
+    else
+    {
+        return m_fMinLifetime;
+    }
+}
+
+// match: 0x011F7B60
+inline void Asura_PFX_Trail_Template::GetTextureFrames(float fTime, const Asura_PFX_TextureFrame *&pxFrame0, const Asura_PFX_TextureFrame *&pxFrame1, float &fWeight) const
+{
+    m_xTextureInfo.GetTextureFrames(fTime, m_fTrailDuration, pxFrame0, pxFrame1, fWeight, 0);
+}
