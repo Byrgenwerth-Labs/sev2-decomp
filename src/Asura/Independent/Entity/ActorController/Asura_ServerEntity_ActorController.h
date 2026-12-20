@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Collections/Deprecated/Asura_HashTable.h"
 #include "Entity/Asura_Entity.h"
 
 class Asura_Any_Type;
@@ -58,3 +58,25 @@ public:
 private:
     /* 0x0000 */ unsigned int m_uPuppetGuid;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01086F00
+inline Asura_ServerEntity_ActorController *Asura_ServerEntity_ActorController::FindControllerForPuppet(const unsigned int uPuppetGuid)
+{
+    return s_xControllersByPuppet.FindObjectByHashID(uPuppetGuid);
+}
