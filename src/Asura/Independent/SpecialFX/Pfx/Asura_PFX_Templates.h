@@ -298,7 +298,6 @@ public:
     /* 0x00FC */ float m_fFarFadeDistance;
     /* 0x0100 */ float m_fFarZeroDistance;
     union {
-        /* 0x0104 */ unsigned int m_uFlags;
         struct {
             /* 0x0104:0 */ unsigned int m_bUseLength : 1;
             /* 0x0104:1 */ unsigned int m_bUseGravity : 1;
@@ -318,6 +317,7 @@ public:
             /* 0x0104:15 */ unsigned int m_bUseLighting : 1;
             /* 0x0104:16 */ unsigned int m_bStopInstantly : 1;
         };
+        /* 0x0104 */ unsigned int m_uFlags;
     };
     /* 0x0108 */ Asura_String m_xName;
 };
@@ -334,4 +334,30 @@ static inline Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_
 inline void Asura_PFX_Effect_Template::CopySourceData(unsigned int uTargetIndex, const Asura_PFX_Effect_Template *pxSourceTemplate, unsigned int uSourceIndex)
 {
     m_pxSources[uTargetIndex] = pxSourceTemplate->m_pxSources[uSourceIndex];
+}
+
+// match: 0x011F6EF0
+inline void Asura_PFX_Particle_Template::GetTextureFrames(float fTime, const Asura_PFX_TextureFrame *&pxFrame0, const Asura_PFX_TextureFrame *&pxFrame1, float &fWeight, unsigned int uFrameOffset) const
+{
+    m_xTextureInfo.GetTextureFrames(fTime, m_fMinLifetime, pxFrame0, pxFrame1, fWeight, uFrameOffset);
+}
+
+// match: 0x011F5430
+inline float Asura_PFX_Particle_Template::GetLifetimeFromSeed(float fSeed) const
+{
+    if (m_bRandomLifetime)
+    {
+        const float fSeed10 = fSeed * 10.0f;
+        return m_fMinLifetime + (fSeed10 - Asura_Maths::FloatToInt_Chop(fSeed10)) * m_fMaxLifetimeDiff;
+    }
+    else
+    {
+        return m_fMinLifetime;
+    }
+}
+
+// match: 0x011F7B60
+inline void Asura_PFX_Trail_Template::GetTextureFrames(float fTime, const Asura_PFX_TextureFrame *&pxFrame0, const Asura_PFX_TextureFrame *&pxFrame1, float &fWeight) const
+{
+    m_xTextureInfo.GetTextureFrames(fTime, m_fTrailDuration, pxFrame0, pxFrame1, fWeight, 0);
 }
