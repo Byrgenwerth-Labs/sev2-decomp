@@ -337,8 +337,8 @@ Asura_CfgFileReader::ListNode::ListNode(wchar_t *wszRawLine, wchar_t *wszName, w
     m_bIsUsed = false;
     m_pxNext = NULL;
 }
-
 // match: 0x01001EC0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_CfgFileReader::ListNode::~ListNode
 Asura_CfgFileReader::ListNode::~ListNode()
 {

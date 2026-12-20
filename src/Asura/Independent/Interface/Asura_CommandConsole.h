@@ -691,6 +691,9 @@ public:
 
 
 
+// match: 0x00F7A1A0
+// Asura_CommandConsole_VarRepository::Var::GetName
+inline const wchar_t *Asura_CommandConsole_VarRepository::Var::GetName() const { return m_wszName; }
 
 
 
@@ -763,12 +766,9 @@ public:
 
 
 
-
-
-
-
-
-
+// match: 0x00F7B3A0
+// Asura_CommandConsole_VarRepository::GetVersionCount
+inline unsigned int Asura_CommandConsole_VarRepository::GetVersionCount() { return s_uVersionCount; }
 
 
 

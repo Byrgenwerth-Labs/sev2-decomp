@@ -14,7 +14,8 @@ public:
     ~Asura_Zlib_Decoder();
     void Begin(const void *pSource);
     void Begin(int iFileHandle);
-    unsigned int GetDecompressedSize() const;
+    // match: 0x00F5D980
+    unsigned int GetDecompressedSize() const { return m_xHeader.m_uUncompressedSize; }
     unsigned int Decompress(void *pDest, unsigned int uNumBytes);
     void End();
 

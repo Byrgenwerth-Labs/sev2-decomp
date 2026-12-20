@@ -757,8 +757,15 @@ public:
     {
         m_pxHandleList->ReleaseHandle(iHandle - m_iLowestHandle);
     }
+    // match: 0x011E0580
+    T *GetPointer(int iHandle)
+    {
+        iHandle -= m_iLowestHandle;
+        ASURA_ASSERT(m_pxHandleList->IsValidHandle(iHandle), "Bad handle in tracking handle pool!");
 
-    T *GetPointer(int);
+        return m_pxHandleList->IsActiveHandle(iHandle) ? &m_pxElementPool[iHandle] : NULL;
+    }
+
     void Traverse(void (__cdecl *)(T *, void *), void *);
     void Traverse(void (__cdecl *)(T *));
 
@@ -767,13 +774,6 @@ public:
     int m_iLowestHandle;
     Asura_TrackingHandlePool_Node *m_pxNextNode;
 };
-
-
-
-
-
-
-
 
 
 
@@ -979,34 +979,34 @@ public:
         }
     }
 
-    T *GetPointer(const int iHandle);
+    // match: 0x011DFF10
+    T *GetPointer(const int iHandle)
+    {
+        if (iHandle == ASURA_INVALID_HANDLE) {
+            ASURA_ASSERT(false, "Invalid handle");
+            return NULL;
+        }
+
+
+        Asura_TrackingHandlePool_Node<T> *pxNode = FindNodeWithHandle(iHandle);
+        if (pxNode != NULL) {
+
+            T *pxElement = pxNode->GetPointer(iHandle);
+            if (pxElement != NULL) {
+
+                return pxElement;
+            }
+        } else {
+
+            ASURA_ASSERT(false, "Handle does not correspond to any in list");
+        }
+        return NULL;
+    }
     void Traverse(void (__cdecl *)(T *, void *), void *);
     void Traverse(void (__cdecl *)(T *));
     bool ContainsHandle(int);
 
 private:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1075,7 +1075,18 @@ private:
         return true;
     }
 
-    Asura_TrackingHandlePool_Node<T> *FindNodeWithHandle(const int) const;
+    // match: 0x011E0290
+    Asura_TrackingHandlePool_Node<T> *FindNodeWithHandle(const int iHandle) const
+    {
+        Asura_TrackingHandlePool_Node<T> *pxNode = m_pxHeadOfPoolList;
+        while (pxNode != NULL) {
+            if (pxNode->m_iLowestHandle <= iHandle && iHandle < (int)(pxNode->m_iLowestHandle + m_uNumberOfElementsPerPool)) {
+                return pxNode;
+            }
+            pxNode = pxNode->m_pxNextNode;
+        }
+        return NULL;
+    }
     friend class Asura_TrackingHandlePool_Iterator<T>;
     Asura_TrackingHandlePool_Node<T> *m_pxHeadOfPoolList;
     unsigned int m_uNumberOfElementsPerPool;

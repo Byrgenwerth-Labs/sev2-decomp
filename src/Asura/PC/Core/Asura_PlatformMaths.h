@@ -352,6 +352,7 @@ static inline float AngleToRange(float fAngle, float fMin, float fMax)
 }
 // match: 0x00CFF120
 static inline float RadiansToZeroCentredRange(float fRadians) { return AngleToRange(fRadians, -Pi, Pi); }
+
 }
 
 namespace Asura_Maths {
@@ -435,7 +436,6 @@ inline Asura_Matrix_3x3 Asura_Matrix_3x3::operator*(const float s) const
     return result;
 }
 
-
 // match: 0x00CA2250
 inline Asura_Vector_2::Asura_Vector_2(const Asura_Vector_2 &v)
 {
@@ -494,6 +494,7 @@ inline void Asura_Vector_2::operator/=(float f)
     x *= fInv;
     y *= fInv;
 }
+
 
 
 

@@ -813,8 +813,8 @@ void Asura_Vector_2ConstructorsTest::PerformTest()
     Asura_Vector_2 xVector2(xVector1);
     ASURA_UNITTEST_CHECK(xVector1 == xVector2);
 }
+
 // match: 0x01308250
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Vector_2BinaryOperatorsTest::PerformTest() {
     Asura_Vector_2 xVector1(2.0f, 2.0f);
     ASURA_UNITTEST_CHECK(xVec56 == xVector1 + xVec34);
@@ -1379,8 +1379,8 @@ void Asura_Matrix_3x3OriFromDirectionTest::PerformTest()
     ASURA_UNITTEST_CHECK_VECTOR3(Asura_Vector_3(xResultMatrix.e13, xResultMatrix.e23, xResultMatrix.e33) ^ Asura_Vector_3(xResultMatrix.e11, xResultMatrix.e21, xResultMatrix.e31), Asura_Vector_3(xResultMatrix.e12, xResultMatrix.e22, xResultMatrix.e32), fEPSILON);
 }
 // match: 0x01313CD0
-void Asura_Matrix_3x3OriFromNormalTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Matrix_3x3OriFromNormalTest::PerformTest() {
     Asura_Matrix_3x3 xResultMatrix;
     Asura_Vector_3 xNormal(1.0f, 2.0f, 3.0f);
     xNormal.Normalise();
@@ -1410,8 +1410,8 @@ void Asura_Matrix_3x3OriFromNormalTest::PerformTest()
     ASURA_UNITTEST_CHECK_VECTOR3(Asura_Vector_3(xResultMatrix.e12, xResultMatrix.e22, xResultMatrix.e32) ^ Asura_Vector_3(xResultMatrix.e13, xResultMatrix.e23, xResultMatrix.e33), Asura_Vector_3(xResultMatrix.e11, xResultMatrix.e21, xResultMatrix.e31), fEPSILON);
     ASURA_UNITTEST_CHECK_VECTOR3(Asura_Vector_3(xResultMatrix.e13, xResultMatrix.e23, xResultMatrix.e33) ^ Asura_Vector_3(xResultMatrix.e11, xResultMatrix.e21, xResultMatrix.e31), Asura_Vector_3(xResultMatrix.e12, xResultMatrix.e22, xResultMatrix.e32), fEPSILON);
 }
+
 // match: 0x01315310
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Matrix_3x3MatrixMultiplyTest::PerformTest() {
     Asura_Matrix_3x3 xMatrix1(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f);
     Asura_Matrix_3x3 xMatrix2(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f);
