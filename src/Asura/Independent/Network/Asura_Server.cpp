@@ -63,7 +63,7 @@ void Asura_Network::ServerMessageHandler(const Asura_Message *pxMessage)
 
 
     case ASURA_MSG_SKIP_CUTSCENES: {
-        Asura_Network::Forward(pxMessage, 10u, 999u, false, true);
+        Forward(pxMessage, 10u, 999u, false, true);
         return;
 
     }
@@ -91,7 +91,7 @@ void Asura_Network::ServerMessageHandler(const Asura_Message *pxMessage)
 
     }
     case ASURA_MSG_TRIGGER_REWARD_EVENT: {
-        Asura_Network::Forward(pxMessage, 8u, 999u, false, true);
+        Forward(pxMessage, 8u, 999u, false, true);
         return;
 
 
@@ -107,16 +107,16 @@ void Asura_Network::ServerMessageHandler(const Asura_Message *pxMessage)
 
     }
     default:
-        if (Asura_Network::Platform_ServerMessageHandler(pxMessage)) {
+        if (Platform_ServerMessageHandler(pxMessage)) {
 
             return;
         }
 
 
         ASURA_ASSERT(s_pfnProject_ServerMessageHandler, "This machine has been set to be server, but no server message handler has been provided for this project.");
-        if (Asura_Network::s_pfnProject_ServerMessageHandler != NULL) {
+        if (s_pfnProject_ServerMessageHandler != NULL) {
 
-            Asura_Network::s_pfnProject_ServerMessageHandler(pxMessage);
+            s_pfnProject_ServerMessageHandler(pxMessage);
         }
 
     }
@@ -129,11 +129,11 @@ void Asura_Network::ServerMessageHandler(const Asura_Message *pxMessage)
 
 
 // data: 0x01BCED30
-Asura_Callback_Wrapper_4Arg<bool,unsigned int const ,unsigned int const ,Asura_Any_Type &,Asura_Any_Type const &> Asura_Property_Interface::s_xGetCallback;
+Asura_Callback_Wrapper_4Arg<bool, const unsigned int, const unsigned int, Asura_Any_Type &, const Asura_Any_Type &> Asura_Property_Interface::s_xGetCallback;
 // data: 0x01BCED34
-Asura_Callback_Wrapper_4Arg<bool,unsigned int const ,unsigned int const ,Asura_Any_Type const &,Asura_Any_Type const &> Asura_Property_Interface::s_xSetCallback;
+Asura_Callback_Wrapper_4Arg<bool, const unsigned int, const unsigned int, const Asura_Any_Type &, const Asura_Any_Type &> Asura_Property_Interface::s_xSetCallback;
 // data: 0x01BCED38
-Asura_Callback_Wrapper_2Arg<void,unsigned int const ,Asura_Ent_Prop_Enumerator &> Asura_Property_Interface::s_xEnumerateCallback;
+Asura_Callback_Wrapper_2Arg<void, const unsigned int, Asura_Ent_Prop_Enumerator &> Asura_Property_Interface::s_xEnumerateCallback;
 
 
 
@@ -141,21 +141,21 @@ Asura_Callback_Wrapper_2Arg<void,unsigned int const ,Asura_Ent_Prop_Enumerator &
 // match: 0x01086D10
 bool Asura_Property_Interface::GetProperty(const unsigned int uGuid, const unsigned int uProperty, Asura_Any_Type &xOutputValue, const Asura_Any_Type &xAdditionalData)
 {
-    if (Asura_Property_Interface::s_xGetCallback.IsValid()) {
+    if (s_xGetCallback.IsValid()) {
 
-        if (Asura_Property_Interface::s_xGetCallback.Execute(uGuid, uProperty, xOutputValue, xAdditionalData)) {
+        if (s_xGetCallback.Execute(uGuid, uProperty, xOutputValue, xAdditionalData)) {
 
             return true;
         }
     }
 
-    const bool bIsPlayerGuid = ((uGuid >= 1000u) && (uGuid <= 0x1869Fu)) || (uGuid == 3u);
+    const bool bIsPlayerGuid = ((uGuid >= 1000u) && (uGuid <= 99999u)) || (uGuid == 3u);
     if (bIsPlayerGuid) {
 
 
-        const unsigned int uPlayerGuid = (uGuid == 3u) ? 0x3E8u : uGuid;
-        Asura_Entity_Server *pxServerEntity;
-        pxServerEntity = Asura_Entity_Server::FindEntity(uPlayerGuid, true);
+        const unsigned int uPlayerGuid = (uGuid == 3u) ? 1000u : uGuid;
+
+        Asura_Entity_Server *pxServerEntity = Asura_Entity_Server::FindEntity(uPlayerGuid, true);
         if (pxServerEntity == NULL) {
 
 
@@ -199,15 +199,15 @@ bool Asura_Property_Interface::GetProperty(const unsigned int uGuid, const unsig
 // match: 0x01086F50
 bool Asura_Property_Interface::SetProperty(const unsigned int uGuid, const unsigned int uProperty, const Asura_Any_Type &xValueToSet, const Asura_Any_Type &xAdditionalData)
 {
-    if (Asura_Property_Interface::s_xSetCallback.IsValid()) {
+    if (s_xSetCallback.IsValid()) {
 
-        if (Asura_Property_Interface::s_xSetCallback.Execute(uGuid, uProperty, xValueToSet, xAdditionalData)) {
+        if (s_xSetCallback.Execute(uGuid, uProperty, xValueToSet, xAdditionalData)) {
 
             return true;
         }
     }
 
-    const bool bIsPlayerGuid = ((uGuid >= 1000u) && (uGuid <= 0x1869Fu)) || (uGuid == 3u);
+    const bool bIsPlayerGuid = ((uGuid >= 1000u) && (uGuid <= 99999u)) || (uGuid == 3u);
     if (bIsPlayerGuid) {
 
 
@@ -234,12 +234,12 @@ bool Asura_Property_Interface::SetProperty(const unsigned int uGuid, const unsig
 // match: 0x01087090
 void Asura_Property_Interface::EnumerateProperties(const unsigned int uGuid, Asura_Ent_Prop_Enumerator &xEnumerator)
 {
-    if (Asura_Property_Interface::s_xEnumerateCallback.IsValid()) {
+    if (s_xEnumerateCallback.IsValid()) {
 
-        Asura_Property_Interface::s_xEnumerateCallback.Execute(uGuid, xEnumerator);
+        s_xEnumerateCallback.Execute(uGuid, xEnumerator);
     }
 
-    const bool bIsPlayerGuid = ((uGuid >= 1000u) && (uGuid <= 0x1869Fu)) || (uGuid == 3u);
+    const bool bIsPlayerGuid = ((uGuid >= 1000u) && (uGuid <= 99999u)) || (uGuid == 3u);
     if (bIsPlayerGuid) return;
 
 
@@ -258,7 +258,7 @@ void Asura_Property_Interface::EnumerateProperties(const unsigned int uGuid, Asu
 
 
 
-        if (uGuid == 0u) {
+    if (uGuid == 0u) {
 
 
 
@@ -266,7 +266,7 @@ void Asura_Property_Interface::EnumerateProperties(const unsigned int uGuid, Asu
 
 
 
-            xEnumerator.Enumerate(0xE6D744AE, Asura_Timers::GetGameTimeScale(), 3u, 1u, "Time Scale", "The current game time scale.");
+        xEnumerator.Enumerate(0xE6D744AE, Asura_Timers::GetGameTimeScale(), 3u, 1u, "Time Scale", "The current game time scale.");
 
 
 
@@ -274,6 +274,6 @@ void Asura_Property_Interface::EnumerateProperties(const unsigned int uGuid, Asu
 
 
 
-            xEnumerator.Enumerate(0x3AD9F98E, Asura_Timers::GetServerAbsoluteTime(), 3u, 1u, "Game Time", "The current game time.");
-        }
+        xEnumerator.Enumerate(0x3AD9F98E, Asura_Timers::GetServerAbsoluteTime(), 3u, 1u, "Game Time", "The current game time.");
+    }
 }
