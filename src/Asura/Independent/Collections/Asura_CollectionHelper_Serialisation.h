@@ -461,7 +461,7 @@ struct WriteToChunkStream {
 template <class CollectionType>
 static inline bool ReadFromChunkStream(CollectionType &xCollection, Asura_Chunk_Stream &xStream)
 {
-    typedef Implementation::SerialisationPolicy<typename CollectionType::DataType, typename CollectionType::SerialisationDataType> SerialisationPolicy;
+    typedef Implementation::SerialisationPolicy<typename CollectionType::SerialisationDataType, typename CollectionType::SerialisationDataType> SerialisationPolicy;
     SerialisationPolicy xSerialisationPolicy(xStream);
     return Implementation::ReadFromChunkStream<CollectionType, typename CollectionType::SerialisationDataType, SerialisationPolicy>()(xCollection, xSerialisationPolicy);
 }
@@ -469,7 +469,7 @@ static inline bool ReadFromChunkStream(CollectionType &xCollection, Asura_Chunk_
 template <class CollectionType>
 static inline bool WriteToChunkStream(const CollectionType &xCollection, Asura_Chunk_Stream &xStream)
 {
-    typedef Implementation::SerialisationPolicy<typename CollectionType::DataType, typename CollectionType::SerialisationDataType> SerialisationPolicy;
+    typedef Implementation::SerialisationPolicy<typename CollectionType::SerialisationDataType, typename CollectionType::SerialisationDataType> SerialisationPolicy;
     SerialisationPolicy xSerialisationPolicy(xStream);
     return Implementation::WriteToChunkStream<CollectionType, typename CollectionType::SerialisationDataType, SerialisationPolicy>()(xCollection, xSerialisationPolicy);
 }
