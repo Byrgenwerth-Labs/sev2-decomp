@@ -820,58 +820,55 @@ inline float Asura_AVector3::Magnitude() const
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 class Asura_AMatrix3x3 {
     Asura_AVector3 m_xC0;
     Asura_AVector3 m_xC1;
     Asura_AVector3 m_xC2;
 public:
     Asura_AMatrix3x3(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &);
-    Asura_AMatrix3x3(const float, const float, const float, const float, const float, const float, const float, const float, const float);
+    // match: 0x00CC63E0
+    Asura_AMatrix3x3(const float e11, const float e12, const float e13,
+                     const float e21, const float e22, const float e23,
+                     const float e31, const float e32, const float e33)
+    {
+
+
+
+
+
+
+
+
+
+
+
+
+
+        m_xC0 = Asura_AVector3(e11, e21, e31);
+        m_xC1 = Asura_AVector3(e12, e22, e32);
+        m_xC2 = Asura_AVector3(e13, e23, e33);
+    }
     Asura_AMatrix3x3(const Asura_Matrix_3x3 &);
     Asura_AMatrix3x3();
     void Zero();
     void Identity();
-    Asura_AVector3 GetColumn0() const;
-    Asura_AVector3 GetColumn1() const;
-    Asura_AVector3 GetColumn2() const;
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00C61B50
+    Asura_AVector3 GetColumn0() const { return m_xC0; }
+    // match: 0x00C61C60
+    Asura_AVector3 GetColumn1() const { return m_xC1; }
+    // match: 0x00C61CD0
+    Asura_AVector3 GetColumn2() const { return m_xC2; }
     Asura_AVector3 GetColumn(unsigned int) const;
     float GetElement(const unsigned int, const unsigned int) const;
     void SetColumn0(const Asura_AVector3 &);
@@ -889,6 +886,9 @@ public:
     void Transpose();
     Asura_AVector3 ApplyTranspose(const Asura_AVector3 &) const;
 };
+
+
+
 
 
 
