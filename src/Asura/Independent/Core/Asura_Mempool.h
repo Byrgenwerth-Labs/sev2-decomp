@@ -70,3 +70,29 @@ private:
     const int m_iLine;
     Asura_Mutex m_xAccess;
 };
+
+template<class T> class Asura_TrackingHandlePool_Node;
+template<class T> class Asura_TrackingHandlePool_Iterator;
+
+template<class T>
+class Asura_TrackingHandlePool {
+public:
+    typedef Asura_TrackingHandlePool_Iterator<T> Iterator;
+
+    Asura_TrackingHandlePool(unsigned int, int);
+    ~Asura_TrackingHandlePool();
+    Iterator GetIterator();
+    void Reset();
+    int Allocate();
+    void Deallocate(const int);
+    T *GetPointer(const int iHandle);
+    void Traverse(void (__cdecl *)(T *, void *), void *);
+    void Traverse(void (__cdecl *)(T *));
+    bool ContainsHandle(int);
+private:
+    bool AddANewPool();
+    Asura_TrackingHandlePool_Node<T> *FindNodeWithHandle(const int) const;
+    Asura_TrackingHandlePool_Node<T> *m_pxHeadOfPoolList;
+    unsigned int m_uNumberOfElementsPerPool;
+    int m_iStartHandle;
+};
