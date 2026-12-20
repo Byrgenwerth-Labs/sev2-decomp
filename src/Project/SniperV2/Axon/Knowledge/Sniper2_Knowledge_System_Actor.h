@@ -64,3 +64,15 @@ protected:
     /* 0x0068 */ bool m_bLastKnowledgeThatPlayedDialogueWasHistorical;
 public:
 };
+
+
+
+
+
+
+
+
+
+
+// match: 0x014A6130
+inline bool Sniper2_Knowledge_System_Actor::HasThreat() const { return m_pxBestThreatKnowledge != NULL; }
