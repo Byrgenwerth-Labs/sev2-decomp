@@ -6,6 +6,7 @@
 extern unsigned char g_ucAssertIgnoreCounter;
 // addr: 0x00D51180
 void AsuraAssert_CheckForInitialise();
+bool AsuraAssert_GetIgnoreAll();
 
 // guess: each assertion has its own ucIgnore and stringized condition.
 #define ASURA_ASSERT(condition, desc) \
