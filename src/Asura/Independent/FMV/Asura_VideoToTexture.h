@@ -74,9 +74,104 @@ public:
     Asura_VideoToTexture::RENDER_OPTION GetRenderOption() const;
     void SetRenderOption(Asura_VideoToTexture::RENDER_OPTION eRenderOption);
     const Asura_String *GetFilename() const;
-    unsigned int GetStrippedFilenameHash() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x013BC710
+    // Asura_VideoToTexture::GetStrippedFilenameHash
+    unsigned int GetStrippedFilenameHash() const
+    {
+        return m_uStrippedFilenameHash;
+    }
+
     static void SetSubtitleCallback(void (__cdecl *)(unsigned int, float));
-    static void (__cdecl *GetSubtitleCallback())(unsigned int, float);
+
+
+    // match: 0x013BC750
+    // Asura_VideoToTexture::GetSubtitleCallback
+    static RENDER_SUBTITLE_CB_FN GetSubtitleCallback()
+    {
+        return s_pfnRenderSubtitleCB;
+    }
+
     void SetUseGameTimeScale(bool bUseGameTimeScale);
     bool SetPlaySpeed(float fSpeed);
     float GetPlayedTimeInSeconds();
