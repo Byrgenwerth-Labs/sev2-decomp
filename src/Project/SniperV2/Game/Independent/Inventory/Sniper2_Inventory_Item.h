@@ -95,54 +95,54 @@ public:
     virtual void Update(); // vtable +0x30
     virtual bool IsSelectable() const; // vtable +0x34
     virtual bool AllowTurning() const; // vtable +0x38
-    bool IsActive() const;
+    bool IsActive() const { return IsActive(GetCurrentState()); }
 protected:
-    bool IsActive(Sniper2_Inventory_Item::State eState) const;
+    bool IsActive(Sniper2_Inventory_Item::State eState) const { return eState != INACTIVE; }
 public:
-    bool IsInactive() const;
+    bool IsInactive() const { return IsInactive(GetCurrentState()); }
 protected:
-    bool IsInactive(Sniper2_Inventory_Item::State eState) const;
+    bool IsInactive(Sniper2_Inventory_Item::State eState) const { return eState == INACTIVE; }
 public:
-    bool IsActivating() const;
+    bool IsActivating() const { return IsActivating(GetCurrentState()); }
 protected:
-    bool IsActivating(Sniper2_Inventory_Item::State eState) const;
+    bool IsActivating(Sniper2_Inventory_Item::State eState) const { return eState == ACTIVATING; }
 public:
-    bool IsIdling(const bool bFullyIdling) const;
+    bool IsIdling(const bool bFullyIdling) const { return IsIdling(GetCurrentState(), bFullyIdling); }
 protected:
     bool IsIdling(Sniper2_Inventory_Item::State eState, const bool bFullyIdling) const;
 public:
-    bool IsUsing(const bool bFullyUsing) const;
+    bool IsUsing(const bool bFullyUsing) const { return IsUsing(GetCurrentState(), bFullyUsing); }
 protected:
     bool IsUsing(Sniper2_Inventory_Item::State eState, const bool bFullyUsing) const;
 public:
-    bool IsDeactivating() const;
+    bool IsDeactivating() const { return IsDeactivating(GetCurrentState()); }
 protected:
-    bool IsDeactivating(Sniper2_Inventory_Item::State eState) const;
+    bool IsDeactivating(Sniper2_Inventory_Item::State eState) const { return eState == DEACTIVATING; }
 public:
     unsigned int GetPickupBlueprintHash() const;
     Sniper2_Inventory_System &GetParentSystem() const;
-    Sniper2_Inventory_Group &GetParentGroup() const;
-    Sniper2InventoryItemType GetItemType() const;
+    Sniper2_Inventory_Group &GetParentGroup() const { return m_xParentGroup; }
+    Sniper2InventoryItemType GetItemType() const { return m_eItemType; }
     virtual const Asura_Blueprint *GetBlueprint() const; // vtable +0x3C
-    unsigned int GetItemBlueprintHash() const;
-    void SetBlueprintHash(const unsigned int uHash);
-    unsigned int GetCurrentUsageType() const;
-    unsigned int GetCurrentTransitionType() const;
+    unsigned int GetItemBlueprintHash() const { return m_uBlueprintHash; }
+    void SetBlueprintHash(const unsigned int uHash) { m_uBlueprintHash = uHash; }
+    unsigned int GetCurrentUsageType() const { return m_uUsageFlags & 15; }
+    unsigned int GetCurrentTransitionType() const { return m_uUsageFlags >> 4 & 15; }
     void SetEntityGuid(const unsigned int);
-    unsigned int GetEntityGuid() const;
-    void SetPriority(const unsigned int uPriority);
-    unsigned int GetPriority() const;
-    SNIPER2_WEAPON_TYPE GetWeaponType() const;
+    unsigned int GetEntityGuid() const { return m_uEntityGuid; }
+    void SetPriority(const unsigned int uPriority) { m_uPriority = uPriority; }
+    unsigned int GetPriority() const { return m_uPriority; }
+    SNIPER2_WEAPON_TYPE GetWeaponType() const { return m_eWeaponType; }
     unsigned int GetCommonItemHash() const;
     void SetChangeOnZeroQuantity(const bool);
-    bool GetChangeOnZeroQuantity() const;
-    bool HasPendingStateChange() const;
+    bool GetChangeOnZeroQuantity() const { return (m_uGeneralFlags & 1) != 0; }
+    bool HasPendingStateChange() const { return (m_uStateFlags >> 17 & 15) != (m_uStateFlags >> 4 & 15); }
     bool IsHidden() const;
     void SetHidden(bool);
-    unsigned int GetAttachmentID() const;
+    unsigned int GetAttachmentID() const { return m_uAttachmentHash; }
     virtual void ChangeItemLocation(const unsigned int uNewMarkerPointID); // vtable +0x40
     unsigned int GetItemCurrentLocation() const;
-    unsigned int GetItemImageHash() const;
+    unsigned int GetItemImageHash() const { return m_uHUDImage_Hash; }
     virtual bool GetCanUseIdling(const bool bInstant, const unsigned int uTransitionType) const; // vtable +0x44
     virtual bool GetCanUseUsageType(const unsigned int uUsageType, const unsigned int uTransitionType) const; // vtable +0x48
     virtual bool IsAttachIDCritical(unsigned int uAttachID) const; // vtable +0x4C
@@ -157,7 +157,7 @@ public:
     virtual unsigned int GetMessagedQuantity() const; // vtable +0x70
     virtual void SetMaxQuantity(const unsigned int uQuantity); // vtable +0x74
     virtual unsigned int GetMaxQuantity() const; // vtable +0x78
-    void SetUnlimited(bool bUnlimited);
+    void SetUnlimited(bool bUnlimited) { m_bUnlimited = bUnlimited; }
     virtual bool IsEmpty() const; // vtable +0x7C
     virtual bool IsFull() const; // vtable +0x80
     virtual bool NeedsRenderingWithEntity() const; // vtable +0x84
@@ -187,11 +187,11 @@ protected:
     /* 0x0044 */ float m_fLastAttachmentMessageTimestamp;
     bool DoesClientStateMatchServerState(const Sniper2_ClientEntity_PhysicalObject &xClient) const;
     bool RequestIdling(Sniper2_Inventory_Item::State eSourceState, const bool bInstant, const unsigned int uTransitionType);
-    bool RequestIdling(const bool bInstant, const unsigned int uTransitionType);
+    bool RequestIdling(const bool bInstant, const unsigned int uTransitionType) { return RequestIdling(GetCurrentState(), bInstant, uTransitionType); }
     bool RequestUsing(Sniper2_Inventory_Item::State eSourceState, const unsigned int uUsageType, const unsigned int uTransitionType);
     virtual bool RequestUsing(const unsigned int uUsageType, const unsigned int uTransitionType); // vtable +0xA0
     bool RequestInactive(Sniper2_Inventory_Item::State eSourceState, const bool bInstant, const unsigned int uTransitionType);
-    bool RequestInactive(const bool bInstant, const unsigned int uTransitionType);
+    bool RequestInactive(const bool bInstant, const unsigned int uTransitionType) { return RequestInactive(GetCurrentState(), bInstant, uTransitionType); }
     bool RequestNextIdlingState();
     bool RequestNextUsingState();
     bool RequestNextInactiveState();
@@ -204,13 +204,13 @@ protected:
     virtual void AttachItem(unsigned int uBPHash, Asura_PhysicalObject_AttachmentManager &xAttachmentManager); // vtable +0xB8
     virtual void DetachItem(Asura_PhysicalObject_AttachmentManager &xAttachmentManager); // vtable +0xBC
     bool IsItemAttached() const;
-    float GetTimeInState() const;
-    Sniper2_Inventory_Item::State GetCurrentState() const;
+    float GetTimeInState() const { return m_fTimeInState; }
+    Sniper2_Inventory_Item::State GetCurrentState() const { return static_cast<Sniper2_Inventory_Item::State>((m_uStateFlags >> 4) & 15); }
     Sniper2_Inventory_Item::State GetPreviousState() const;
-    Sniper2_Inventory_Item::State GetSourceState() const;
-    Sniper2_Inventory_Item::State GetDestinationState() const;
-    void SetStateAsValid(Sniper2_Inventory_Item::State eState);
-    bool IsStateValid(Sniper2_Inventory_Item::State eState) const;
+    Sniper2_Inventory_Item::State GetSourceState() const { return static_cast<Sniper2_Inventory_Item::State>((m_uStateFlags >> 13) & 15); }
+    Sniper2_Inventory_Item::State GetDestinationState() const { return static_cast<Sniper2_Inventory_Item::State>((m_uStateFlags >> 17) & 15); }
+    void SetStateAsValid(Sniper2_Inventory_Item::State eState) { m_uValidStateBits = 1 << eState | m_uValidStateBits; }
+    bool IsStateValid(Sniper2_Inventory_Item::State eState) const { return (1 << eState & m_uValidStateBits) != 0; }
     void SetCurrentUsageType(unsigned int);
 private:
     /* 0x0048 */ unsigned int m_uValidStateBits;

@@ -1,5 +1,8 @@
 #pragma once
 
+#include "Camera/Asura_Camera.h"
+#include "Core/Asura_Timers.h"
+
 class Asura_Bounding_Box;
 class Asura_Chunk_Stream;
 class Asura_OcclusionMap;
