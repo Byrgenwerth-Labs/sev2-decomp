@@ -4,7 +4,7 @@
  * members, globals, publics, thunks, vtables) plus the target PE image (code bytes, base relocations, imports,
  * string and floating-point literals).
  *
- * Honesty invariant: instructions that are not cleanly recognised are never guessed — they are emitted as
+ * Honesty invariant: instructions that are not cleanly recognised are never guessed -- they are emitted as
  * `// unrec +0xOFFSET: ...` comments on their original source line and counted in `insn_unrec`. */
 #include <ctype.h>
 #include <math.h>
@@ -1284,6 +1284,11 @@ static const char *val_fmt(FuncCtx *fc, const Val *v, u32 want_ti, u8 min_prec) 
                 }
             }
         }
+        if (want_ti) {
+            u32 wbase = ti_strip(lc, want_ti);
+            if ((wbase == 0x0075 || wbase == 0x0022) && v->ival >= 0 && v->ival <= 65535)
+                return arena_printf(&fc->ar, "%lluu", (unsigned long long)v->ival);
+        }
         if (v->ival < 0 && v->ival > -1000000) return arena_printf(&fc->ar, "%lld", (long long)v->ival);
         if (v->ival >= 0 && v->ival <= 65535) return arena_printf(&fc->ar, "%lld", (long long)v->ival);
         if (eff_ti && ti_is_signed(lc, eff_ti) && (i32)v->ival < 0 && (i32)v->ival > -1000000)
@@ -1485,6 +1490,26 @@ static MemRef resolve_mem(FuncCtx *fc, const X86Insn *in, const X86Op *op, u32 i
         }
         const LocVar *lv = find_local_bp(fc, breg, off, insn_off);
         if (lv) {
+            u32 lsz = ti_size(lc, lv->ti);
+            if (op->size > 0 && lsz > op->size) {
+                MemberHit mh = {0};
+                if (ti_is_udt(lc, lv->ti) &&
+                    resolve_member_rec(lc, &fc->ar, lv->ti, 0, op->size, NULL, 0, &mh)) {
+                    mr.ok = true;
+                    mr.lval = arena_printf(&fc->ar, "%s.%s", lv->name, mh.path);
+                    mr.ti = mh.ti;
+                    mr.read_val = make_var_val(fc, mr.lval, mh.ti, op->size, false);
+                    return mr;
+                }
+                u32 elem_ti = 0, arr_sz = 0;
+                if (ti_is_array(lc, lv->ti, &elem_ti, &arr_sz) && ti_size(lc, elem_ti) == op->size) {
+                    mr.ok = true;
+                    mr.lval = arena_printf(&fc->ar, "%s[0]", lv->name);
+                    mr.ti = elem_ti;
+                    mr.read_val = make_var_val(fc, mr.lval, elem_ti, op->size, false);
+                    return mr;
+                }
+            }
             mr.ok = true;
             mr.lval = arena_strdup(&fc->ar, lv->name);
             mr.ti = lv->ti;
@@ -1543,6 +1568,26 @@ static MemRef resolve_mem(FuncCtx *fc, const X86Insn *in, const X86Op *op, u32 i
             if (gr >= 0) {
                 const char *gname = tsv_cell(lc->t_glob, (size_t)gr, (size_t)lc->cg_name);
                 u32 gti = (u32)u64_cell(tsv_cell(lc->t_glob, (size_t)gr, (size_t)lc->cg_type));
+                u32 gsz = ti_size(lc, gti);
+                if (op->size > 0 && gsz > op->size) {
+                    MemberHit mh = {0};
+                    if (ti_is_udt(lc, gti) &&
+                        resolve_member_rec(lc, &fc->ar, gti, 0, op->size, NULL, 0, &mh)) {
+                        mr.ok = true;
+                        mr.lval = arena_printf(&fc->ar, "%s.%s", gname, mh.path);
+                        mr.ti = mh.ti;
+                        mr.read_val = make_var_val(fc, mr.lval, mh.ti, op->size, false);
+                        return mr;
+                    }
+                    u32 elem_ti = 0, arr_sz = 0;
+                    if (ti_is_array(lc, gti, &elem_ti, &arr_sz) && ti_size(lc, elem_ti) == op->size) {
+                        mr.ok = true;
+                        mr.lval = arena_printf(&fc->ar, "%s[0]", gname);
+                        mr.ti = elem_ti;
+                        mr.read_val = make_var_val(fc, mr.lval, elem_ti, op->size, false);
+                        return mr;
+                    }
+                }
                 mr.ok = true;
                 mr.lval = arena_strdup(&fc->ar, gname);
                 mr.ti = gti;
@@ -1737,11 +1782,21 @@ static Val read_op(FuncCtx *fc, const X86Insn *in, const X86Op *op, u32 insn_off
     LiftCtx *lc = fc->lc;
     if (op->kind == X86OP_REG) {
         int g = reg_to_gpr(op->reg);
-        if (g >= 0) return fc->gpr[g];
+        if (g >= 0) {
+            Val v = fc->gpr[g];
+            fc->gpr[g].side_effect = false;
+            v.side_effect = false;
+            return v;
+        }
         int x = reg_to_xmm(op->reg);
         if (x >= 0) return fc->xmm[x];
         int s = reg_to_st(op->reg);
-        if (s >= 0 && s < fc->st_top) return fc->st[fc->st_top - 1 - s];
+        if (s >= 0 && s < fc->st_top) {
+            Val v = fc->st[fc->st_top - 1 - s];
+            fc->st[fc->st_top - 1 - s].side_effect = false;
+            v.side_effect = false;
+            return v;
+        }
         return val_none();
     }
     if (op->kind == X86OP_IMM) {
@@ -1890,7 +1945,8 @@ static bool is_binary_op_method(const char *mname, const char **sym) {
     const char *rest = mname + 8;
     for (size_t i = 0; i < COUNTOF(ops); i++) {
         size_t len = strlen(ops[i]);
-        if (strncmp(rest, ops[i], len) == 0 && (rest[len] == '\0' || (rest[len] == '<' && ops[i][0] != '<'))) {
+        if (strncmp(rest, ops[i], len) == 0 &&
+            (rest[len] == '\0' || (rest[len] == '<' && (ops[i][0] != '<' || len == 2)))) {
             *sym = ops[i];
             return true;
         }
@@ -2368,6 +2424,24 @@ typedef struct {
     u32 step_start, step_end;
 } OpenScope;
 
+static const char *prim_type_name(u32 ti) {
+    switch (ti) {
+    case 0x0010: return "signed char";
+    case 0x0020: return "unsigned char";
+    case 0x0070: return "char";
+    case 0x0011:
+    case 0x0072: return "short";
+    case 0x0021:
+    case 0x0073: return "unsigned short";
+    case 0x0071: return "wchar_t";
+    case 0x0012: return "long";
+    case 0x0022: return "unsigned long";
+    case 0x0074: return "int";
+    case 0x0075: return "unsigned int";
+    default: return NULL;
+    }
+}
+
 static bool lift_one_insn(FuncCtx *fc, size_t *idx_io, u32 epilogue_va, bool *stop_for_branch) {
     size_t i = *idx_io;
     const X86Insn *in = &fc->insns[i];
@@ -2382,6 +2456,10 @@ static bool lift_one_insn(FuncCtx *fc, size_t *idx_io, u32 epilogue_va, bool *st
     case X86_INS_MOVZX:
     case X86_INS_MOVSX: {
         const X86Op *dst = &in->ops[0], *src = &in->ops[1];
+        /* VC9 -RTC1 indirect call stack check: `mov esi, esp` before indirect call */
+        if (in->id == X86_INS_MOV && dst->kind == X86OP_REG && dst->reg == X86_REG_ESI &&
+            src->kind == X86OP_REG && src->reg == X86_REG_ESP)
+            return true;
         Val sv = read_op(fc, in, src, off);
         if (sv.kind == VK_NONE) return false;
         if (dst->kind == X86OP_REG) {
@@ -2404,6 +2482,17 @@ static bool lift_one_insn(FuncCtx *fc, size_t *idx_io, u32 epilogue_va, bool *st
             }
             const char *rhs = val_fmt(fc, &sv, mr.ti, 0);
             if (!rhs) return false;
+            /* Add static_cast<T>(...) on narrowing integer assignments so drafts compile cleanly under -W4 -WX. */
+            if (sv.kind != VK_INT && mr.ti && !ti_is_bool(lc, mr.ti)) {
+                u32 dti = ti_strip(lc, mr.ti);
+                u32 dsz = ti_size(lc, dti);
+                u32 ssz = sv.ti ? ti_size(lc, sv.ti) : 0;
+                if (sv.kind == VK_EXPR && sv.prec < 15 && ssz < 4) ssz = 4; /* integer promotion in expressions */
+                const char *dname = prim_type_name(dti);
+                if (dname && dsz > 0 && dsz < 4 && ssz > dsz) {
+                    rhs = arena_printf(&fc->ar, "static_cast<%s>(%s)", dname, rhs);
+                }
+            }
             /* Check for constructor member initializer on opening brace line (primitive member). */
             if (fc->is_ctor && !fc->seen_body_stmt && line <= fc->open_line &&
                 dst->base != X86_REG_EBP && dst->base != X86_REG_INVALID) {
@@ -2921,6 +3010,16 @@ static bool lift_one_insn(FuncCtx *fc, size_t *idx_io, u32 epilogue_va, bool *st
     case X86_INS_UCOMISD:
     case X86_INS_COMISS:
     case X86_INS_COMISD: {
+        /* VC9 -RTC1 indirect call stack check: `cmp esi, esp; call _RTC_CheckEsp` */
+        if (in->id == X86_INS_CMP && in->ops[0].kind == X86OP_REG && in->ops[0].reg == X86_REG_ESI &&
+            in->ops[1].kind == X86OP_REG && in->ops[1].reg == X86_REG_ESP) {
+            if (i + 1 < fc->ninsns && fc->insns[i + 1].id == X86_INS_CALL && fc->insns[i + 1].ops[0].kind == X86OP_IMM) {
+                i64 cfr = func_row_at(lc, (u32)fc->insns[i + 1].ops[0].imm);
+                if (cfr >= 0 && strcmp(tsv_cell(lc->t_func, (size_t)cfr, (size_t)lc->cf_name), "_RTC_CheckEsp") == 0)
+                    *idx_io = i + 1;
+            }
+            return true;
+        }
         Val l = read_op(fc, in, &in->ops[0], off);
         Val r = read_op(fc, in, &in->ops[1], off);
         if (l.kind == VK_NONE || r.kind == VK_NONE) return false;
@@ -3002,6 +3101,7 @@ static bool lift_one_insn(FuncCtx *fc, size_t *idx_io, u32 epilogue_va, bool *st
         if (target >= epilogue_va) {
             /* Early return! */
             if (fc->is_void) {
+                flush_all_side_effects(fc, line);
                 emit_stmt(fc, line, false, "return;");
             } else if (ti_is_float(lc, fc->ret_ti) || ti_is_double(lc, fc->ret_ti)) {
                 const char *rv = fc->st_top > 0 ? val_fmt(fc, &fc->st[fc->st_top - 1], fc->ret_ti, 0) : NULL;
@@ -3024,6 +3124,75 @@ static bool lift_one_insn(FuncCtx *fc, size_t *idx_io, u32 epilogue_va, bool *st
 
     default: return false;
     }
+}
+
+/* Format a VK_ADDR as the full UDT object expression at addr_off (e.g. "m_xBox" or "xBox") and return its resolved UDT TI. */
+static const char *addr_udt_obj(FuncCtx *fc, const Val *v, u32 *out_udt) {
+    if (v->kind != VK_ADDR || !v->udt_ti) return NULL;
+    if (v->addr_off == 0) {
+        if (v->is_this) {
+            if (out_udt) *out_udt = v->udt_ti;
+            return "*this";
+        }
+        if (out_udt) *out_udt = v->udt_ti;
+        return v->is_ref ? v->expr : arena_printf(&fc->ar, "*%s", v->expr);
+    }
+    if (v->addr_off > 0) {
+        MemberHit mh = {0};
+        if (resolve_member_rec(fc->lc, &fc->ar, v->udt_ti, (u32)v->addr_off, 0, NULL, 0, &mh) && !mh.is_base &&
+            ti_is_udt(fc->lc, mh.ti)) {
+            if (out_udt) *out_udt = ti_resolve(fc->lc, mh.ti);
+            return v->is_this ? mh.path
+                              : arena_printf(&fc->ar, "%s%s%s", v->expr, v->is_ref ? "." : "->", mh.path);
+        }
+    }
+    return NULL;
+}
+
+/* Detect VC9 POD struct copy: consecutive 4-byte `mov tmp, [src + k]; mov [dst + k], tmp` for k = 0, 4, ..., sz-4. */
+static bool try_pod_struct_copy(FuncCtx *fc, size_t *idx_io, u32 line) {
+    size_t i = *idx_io;
+    if (i + 3 >= fc->ninsns) return false;
+    const X86Insn *i0 = &fc->insns[i], *i1 = &fc->insns[i + 1];
+    if (i0->id != X86_INS_MOV || i1->id != X86_INS_MOV) return false;
+    if (i0->ops[0].kind != X86OP_REG || i0->ops[1].kind != X86OP_MEM || i0->ops[1].size != 4) return false;
+    if (i1->ops[0].kind != X86OP_MEM || i1->ops[1].kind != X86OP_REG || i1->ops[0].size != 4) return false;
+    if (i0->ops[0].reg != i1->ops[1].reg) return false;
+    if (i0->ops[1].index != X86_REG_INVALID || i1->ops[0].index != X86_REG_INVALID) return false;
+    if (i0->ops[1].disp != 0 || i1->ops[0].disp != 0) return false;
+
+    int sr = reg_to_gpr(i0->ops[1].base), dr = reg_to_gpr(i1->ops[0].base);
+    if (sr < 0 || dr < 0 || sr == dr) return false;
+    u32 src_udt = 0, dst_udt = 0;
+    const char *src_obj = addr_udt_obj(fc, &fc->gpr[sr], &src_udt);
+    const char *dst_obj = addr_udt_obj(fc, &fc->gpr[dr], &dst_udt);
+    if (!src_obj || !dst_obj || !src_udt || src_udt != dst_udt) return false;
+    u32 sz = ti_size(fc->lc, dst_udt);
+    if (sz < 8 || (sz % 4) != 0) return false;
+    u32 nwords = sz / 4;
+    if (i + (size_t)nwords * 2 > fc->ninsns) return false;
+
+    for (u32 w = 0; w < nwords; w++) {
+        const X86Insn *a = &fc->insns[i + (size_t)w * 2];
+        const X86Insn *b = &fc->insns[i + (size_t)w * 2 + 1];
+        if (a->id != X86_INS_MOV || b->id != X86_INS_MOV) return false;
+        if (a->ops[0].kind != X86OP_REG || a->ops[1].kind != X86OP_MEM || a->ops[1].size != 4) return false;
+        if (b->ops[0].kind != X86OP_MEM || b->ops[1].kind != X86OP_REG || b->ops[0].size != 4) return false;
+        if (a->ops[0].reg != b->ops[1].reg) return false;
+        if (a->ops[1].base != i0->ops[1].base || b->ops[0].base != i1->ops[0].base) return false;
+        if (a->ops[1].index != X86_REG_INVALID || b->ops[0].index != X86_REG_INVALID) return false;
+        if (a->ops[1].disp != (i64)w * 4 || b->ops[0].disp != (i64)w * 4) return false;
+    }
+
+    if (fc->is_ctor && !fc->seen_body_stmt && line <= fc->open_line && fc->gpr[dr].is_this) {
+        if (fc->init_list.len) sb_puts(&fc->init_list, ", ");
+        sb_printf(&fc->init_list, "%s(%s)", dst_obj, src_obj);
+    } else {
+        emit_stmt(fc, line, false, arena_printf(&fc->ar, "%s = %s;", dst_obj, src_obj));
+        fc->seen_body_stmt = true;
+    }
+    *idx_io = i + (size_t)nwords * 2 - 1;
+    return true;
 }
 
 /* Detect virtual method lookup: `mov r1, [obj]; mov r2, [r1 + vtoff]` (before `call r2`). */
@@ -3314,12 +3483,12 @@ static void lift_body_insns(FuncCtx *fc, u32 epilogue_va) {
                         OpenScope sc = {(u32)tgt, 0, 3, (u32)(tgt - 1), (u32)tgt, 0, 0};
                         scopes[nscopes++] = sc;
                     } else {
-                        /* Check if there's an `else` branch: `insns[tgt - 1]` is a forward jmp past `tgt` (not epilogue). */
+                        /* Check if there's an `else` branch: `insns[tgt - 1]` is a forward jmp past `tgt`. */
                         u32 else_at = 0;
                         if (tgt > (i64)(end_cond + 1) && (size_t)tgt < fc->ninsns &&
                             fc->insns[tgt - 1].id == X86_INS_JMP && fc->insns[tgt - 1].ops[0].kind == X86OP_IMM) {
                             i64 et = find_insn_at_va(fc, (u32)fc->insns[tgt - 1].ops[0].imm, epilogue_va);
-                            if (et > tgt && et < (i64)fc->ninsns) else_at = (u32)tgt;
+                            if (et > tgt && et <= (i64)fc->ninsns) else_at = (u32)tgt;
                         }
                         emit_stmt(fc, line, false, arena_printf(&fc->ar, "if (%s) {", sb_cstr(&cond)));
                         OpenScope sc = {(u32)tgt, else_at, 1, 0, 0, 0, 0};
@@ -3333,6 +3502,11 @@ static void lift_body_insns(FuncCtx *fc, u32 epilogue_va) {
                     continue;
                 }
             }
+        }
+
+        /* POD struct assignment sequence: `mov tmp, [src+0]; mov [dst+0], tmp; ...` */
+        if (try_pod_struct_copy(fc, &i, line)) {
+            continue;
         }
 
         /* Virtual call vtable load pair: `mov r1, [obj]; mov r2, [r1+vtoff]` */
