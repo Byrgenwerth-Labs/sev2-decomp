@@ -30,6 +30,13 @@ public:
 
 
 
+
+
+
+
+
+
+
     // match: 0x0186DE30
     virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
     // match: 0x0186DE80
