@@ -624,11 +624,11 @@ public:
     bool Create(const T &xClass, T *&pxNewClass, const bool bCheckOverrides = true) const;
     bool Create(Asura_Chunk_Stream &xStream, T *&pxNewClass, const bool bCheckOverrides = true) const;
     bool WriteToChunkStream(Asura_Chunk_Stream &, const T *) const;
+    template <class T2> void Destroy(T2 *&pxInstance) const;
     typedef Asura_ClassFactory_Base PARENT;
 private:
     Asura_AbstractClassFactory<T> &operator=(const Asura_AbstractClassFactory<T> &);
 };
-
 
 
 
