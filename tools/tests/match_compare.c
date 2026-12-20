@@ -2454,6 +2454,231 @@ static int test_merge_check(const char *base_dir) {
     return 0;
 }
 
+typedef struct {
+    const char *rev0;
+    const char *rev1;
+} MockMergeRefs;
+
+static bool mock_read_ref(void *ctx, const char *rel, size_t ref_idx, char **text_out, size_t *len_out) {
+    const MockMergeRefs *mr = ctx;
+    (void)rel;
+    const char *src = ref_idx == 0 ? mr->rev0 : ref_idx == 1 ? mr->rev1 : NULL;
+    if (!src) return false;
+    *text_out = xstrdup(src);
+    *len_out = strlen(src);
+    return true;
+}
+
+static int test_merge_check_new_shifts(const char *base_dir) {
+    char *dir = path_join(base_dir, "merge_check_new");
+    char *src_dir = path_join(dir, "src");
+    char *pdb_dir = path_join(dir, "pdb");
+    REQUIRE(fs_mkdirs(src_dir));
+    REQUIRE(fs_mkdirs(pdb_dir));
+
+    REQUIRE(write_table(pdb_dir, "modules.tsv", "# mod\tobject\tsource\tcwd\tcmd\n0\tm.obj\tC:\\\\orig\\\\m.cpp\tC:\\\\orig\t-Od\n"));
+    REQUIRE(write_table(pdb_dir, "functions.tsv",
+                        "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\tend_line\n"
+                        "0x00401000\t10\t10\tgproc\tFoo::OldShift\t?OldShift@Foo@@QAEXXZ\t0\tm.obj\tc:\\\\orig\\\\f.h\t2\t2\n"
+                        "0x00401020\t10\t10\tgproc\tFoo::BrokeFromBase\t?BrokeFromBase@Foo@@QAEXXZ\t0\tm.obj\tc:\\\\orig\\\\f.h\t6\t6\n"
+                        "0x00401040\t10\t10\tgproc\tFoo::BrokeFromP2\t?BrokeFromP2@Foo@@QAEXXZ\t0\tm.obj\tc:\\\\orig\\\\f.h\t10\t10\n"
+                        "0x00401060\t10\t10\tgproc\tFoo::EndExpanded\t?EndExpanded@Foo@@QAEXXZ\t0\tm.obj\tc:\\\\orig\\\\f.h\t14\t14\n"));
+    REQUIRE(write_table(pdb_dir, "publics.tsv", "# va\tname\n"));
+    REQUIRE(write_table(pdb_dir, "globals.tsv", "# va\tkind\tname\tmod\n"));
+    REQUIRE(write_table(pdb_dir, "contribs.tsv", "# va\tsize\tmod\tcharacteristics_hex\tdata_crc_hex\treloc_crc_hex\n"));
+    REQUIRE(write_table(pdb_dir, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+
+    PdbTables tabs;
+    REQUIRE(pdbtab_load(&tabs, pdb_dir, PDBTAB_ALL));
+
+    /* Base (rev0): OldShift is already shifted (L3 vs PDB 2); BrokeFromBase is aligned (L6 == PDB 6); EndExpanded is
+     * aligned (14..14 == PDB 14..14); BrokeFromP2 is absent. */
+    const char *rev0 =
+        "class Foo {\n"                         /* L1 */
+        "    // match: 0x00401000\n"            /* L2 */
+        "    void OldShift() {}\n"              /* L3 vs PDB 2 (already shifted) */
+        "\n"                                    /* L4 */
+        "    // match: 0x00401020\n"            /* L5 */
+        "    void BrokeFromBase() {}\n"         /* L6 == PDB 6 */
+        "\n\n\n\n\n\n"                          /* L7..12 */
+        "    // match: 0x00401060\n"            /* L13 */
+        "    void EndExpanded() {}\n"           /* L14..14 == PDB 14..14 */
+        "};\n";
+    /* Parent 2 (rev1): has BrokeFromP2 aligned at L10 == PDB 10. */
+    const char *rev1 =
+        "class Foo {\n"                         /* L1 */
+        "\n\n\n\n\n\n\n"                        /* L2..8 */
+        "    // match: 0x00401040\n"            /* L9 */
+        "    void BrokeFromP2() {}\n"           /* L10 == PDB 10 */
+        "};\n";
+    /* Current merged file: OldShift still L3 (pre-existing), BrokeFromBase pushed to L7 (new), BrokeFromP2 pushed to
+     * L11 (new), EndExpanded still opens at L14 but ends at L15 (new range-end diff). */
+    const char *cur =
+        "class Foo {\n"                         /* L1 */
+        "    // match: 0x00401000\n"            /* L2 */
+        "    void OldShift() {}\n"              /* L3 vs PDB 2 (pre-existing) */
+        "\n\n"                                  /* L4..5 */
+        "    // match: 0x00401020\n"            /* L6 */
+        "    void BrokeFromBase() {}\n"         /* L7 vs PDB 6 (NEW!) */
+        "\n\n"                                  /* L8..9 */
+        "    // match: 0x00401040\n"            /* L10 */
+        "    void BrokeFromP2() {}\n"           /* L11 vs PDB 10 (NEW!) */
+        "\n"                                    /* L12 */
+        "    // match: 0x00401060\n"            /* L13 */
+        "    void EndExpanded() {\n"            /* L14 == PDB 14, close L15 vs PDB 14 (NEW range-end!) */
+        "    }\n"                               /* L15 */
+        "};\n";
+
+    char *fh = path_join(src_dir, "f.h");
+    REQUIRE(fs_write_atomic(fh, cur, strlen(cur)));
+
+    StrList files = {0};
+    vec_push(&files, xstrdup(fh));
+    MockMergeRefs mr = {rev0, rev1};
+    const char *labels[2] = {"base", "HEAD^2"};
+    MergeCheckRefs refs = {labels, 2, mock_read_ref, &mr};
+
+    char *out_path = path_join(dir, "out.txt");
+    FILE *fp = fopen(out_path, "wb");
+    REQUIRE(fp != NULL);
+    MergeCheckCounts cnt = {0};
+    int rc = merge_check_files_ex(dir, src_dir, &tabs, &files, &refs, &cnt, fp);
+    fclose(fp);
+
+    CHECK_U64((u64)rc, 0);
+    CHECK_U64(cnt.line_shifts, 3);
+    CHECK_U64(cnt.new_line_shifts, 2);
+    CHECK_U64(cnt.line_end_diffs, 1);
+    CHECK_U64(cnt.new_line_end_diffs, 1);
+
+    u8 *buf = NULL;
+    size_t sz = 0;
+    REQUIRE(fs_read(out_path, &buf, &sz));
+    const char *txt = (const char *)buf;
+    CHECK(strstr(txt, "pre-existing linecheck shifts (1):") != NULL);
+    CHECK(strstr(txt, "SHIFT    src\\f.h:3") != NULL);
+    CHECK(strstr(txt, "new linecheck shifts introduced by this merge (3):") != NULL);
+    CHECK(strstr(txt, "NEWSHIFT src\\f.h:7") != NULL);
+    CHECK(strstr(txt, "[was aligned at base]") != NULL);
+    CHECK(strstr(txt, "NEWSHIFT src\\f.h:11") != NULL);
+    CHECK(strstr(txt, "[was aligned at HEAD^2]") != NULL);
+    CHECK(strstr(txt, "NEWSHIFT src\\f.h:14") != NULL);
+    CHECK(strstr(txt, "2 new linecheck shifts (+ 1 new header range-end diff), 1 pre-existing shift") != NULL);
+    free(buf);
+    free(out_path);
+    strlist_free(&files);
+    pdbtab_free(&tabs);
+    free(fh);
+    free(pdb_dir);
+    free(src_dir);
+    free(dir);
+    return 0;
+}
+
+static int test_aligned_ebx_temp_layout(const char *base_dir) {
+    char *dir = path_join(base_dir, "ebx_temp");
+    REQUIRE(fs_mkdirs(dir));
+    REQUIRE(write_table(dir, "modules.tsv", "# mod\tobject\tsource\tcwd\tcmd\n0\tm.obj\tC:\\\\m.cpp\tC:\\\\t\t-Od\n"));
+    REQUIRE(write_table(dir, "functions.tsv",
+                        "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\n"
+                        "0x00401000\t27\t27\tgproc\tAlignedFn\t?AlignedFn@@YAXH@Z\t0\tm.obj\n"));
+    REQUIRE(write_table(dir, "publics.tsv", "# va\tname\n0x00401000\t?AlignedFn@@YAXH@Z\n"));
+    REQUIRE(write_table(dir, "globals.tsv", "# va\tkind\tname\tmod\n"));
+    REQUIRE(write_table(dir, "contribs.tsv", "# va\tsize\tmod\tcharacteristics_hex\tdata_crc_hex\treloc_crc_hex\n"));
+    REQUIRE(write_table(dir, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+    /* Named parameter at regrel [ebx+8] (must never be treated as a temporary). */
+    REQUIRE(write_table(dir, "locals.tsv",
+                        "# func_va\tkind\toffset\tregister\ttype_hex\ttype_name\tname\tdepth\tparam\tdecl\tva\n"
+                        "0x00401000\tregrel\t8\tebx\t0x0074\tint\txParam\t0\t1\tint xParam\t\n"));
+    REQUIRE(write_table(dir, "types.tsv", "# ti_hex\tsize\n"));
+
+    Ctx c;
+    memset(&c, 0, sizeof c);
+    REQUIRE(pdbtab_load(&c.tabs, dir, PDBTAB_ALL));
+    c.have_tabs = true;
+    c.dis = dis_open();
+
+    /* SSE-aligned frame:
+     *   push ebx               (53)
+     *   mov  ebx, esp          (8B DC)
+     *   sub  esp, 8            (83 EC 08)
+     *   and  esp, -16          (83 E4 F0)
+     *   mov  eax, [ebx + 8]    (8B 43 08)  <- named param (unchanged)
+     *   mov  [ebx - 0x20], eax (89 43 E0)  <- temp slot A
+     *   mov  [ebx - 0x30], eax (89 43 D0)  <- temp slot B
+     *   mov  ecx, [ebx - 0x20] (8B 4B E0)  <- temp slot A
+     *   mov  esp, ebx          (8B E3)
+     *   pop  ebx               (5B)
+     *   ret                    (C3)
+     * Total: 25 bytes. */
+    static const u8 ours_ebx[25] = {
+        0x53, 0x8B, 0xDC, 0x83, 0xEC, 0x08, 0x83, 0xE4, 0xF0,
+        0x8B, 0x43, 0x08,
+        0x89, 0x43, 0xE0,
+        0x89, 0x43, 0xD0,
+        0x8B, 0x4B, 0xE0,
+        0x8B, 0xE3, 0x5B, 0xC3,
+    };
+    /* Target swaps temp slots -0x20 <-> -0x30. */
+    static const u8 tgt_ebx[25] = {
+        0x53, 0x8B, 0xDC, 0x83, 0xEC, 0x08, 0x83, 0xE4, 0xF0,
+        0x8B, 0x43, 0x08,
+        0x89, 0x43, 0xD0,
+        0x89, 0x43, 0xE0,
+        0x8B, 0x4B, 0xD0,
+        0x8B, 0xE3, 0x5B, 0xC3,
+    };
+    /* Target wrongly changes named param [ebx+8] -> [ebx+12] -> must be rejected! */
+    static const u8 tgt_param[25] = {
+        0x53, 0x8B, 0xDC, 0x83, 0xEC, 0x08, 0x83, 0xE4, 0xF0,
+        0x8B, 0x43, 0x0C,
+        0x89, 0x43, 0xE0,
+        0x89, 0x43, 0xD0,
+        0x8B, 0x4B, 0xE0,
+        0x8B, 0xE3, 0x5B, 0xC3,
+    };
+    /* Non-aligned function where ebx is a GP pointer: [ebx+0x10] vs [ebx+0x14] must be rejected! */
+    static const u8 ours_gp[9] = {0x53, 0x8B, 0xD9, 0x8B, 0x43, 0x10, 0x5B, 0xC3, 0x90};
+    static const u8 tgt_gp[9] = {0x53, 0x8B, 0xD9, 0x8B, 0x43, 0x14, 0x5B, 0xC3, 0x90};
+
+    CoffSection sec = {.name = ".text", .raw_size = 25, .characteristics = COFF_SCN_CNT_CODE, .data = (u8 *)ours_ebx};
+    Coff obj = {0};
+    obj.sections = &sec;
+    obj.nsections = 1;
+    FuncResult fr = {0};
+    fr.pdb = &c.tabs.funcs[0];
+    fr.va = 0x00401000;
+    fr.section = 1;
+    fr.length = 25;
+    fr.expected = 25;
+    c.tabs.funcs[0].size = 25;
+    c.tabs.funcs[0].contrib_size = 25;
+
+    u32 nslots = 0;
+    i32 fdelta = 0;
+    CHECK(check_temp_layout_diff(&c, &obj, &fr, ours_ebx, tgt_ebx, NULL, 25, &nslots, &fdelta, NULL, NULL));
+    CHECK_U64(nslots, 2);
+    CHECK_U64((u64)fdelta, 0);
+    /* Changing named param [ebx+8] must be rejected! */
+    CHECK(!check_temp_layout_diff(&c, &obj, &fr, ours_ebx, tgt_param, NULL, 25, &nslots, &fdelta, NULL, NULL));
+
+    /* Non-aligned GP ebx pointer diff must be rejected! */
+    sec.raw_size = 9;
+    sec.data = (u8 *)ours_gp;
+    fr.length = 9;
+    fr.expected = 9;
+    c.tabs.funcs[0].size = 9;
+    c.tabs.funcs[0].contrib_size = 9;
+    CHECK(!check_temp_layout_diff(&c, &obj, &fr, ours_gp, tgt_gp, NULL, 9, &nslots, &fdelta, NULL, NULL));
+
+    dis_close(c.dis);
+    free(c.frame_locals);
+    umap_free(&c.frame_locals_first);
+    pdbtab_free(&c.tabs);
+    free(dir);
+    return 0;
+}
+
     /* Call test_rtc_diagnostic from run_tests below */
 /* Annotation parsing: LF vs CRLF vs UTF-16LE, // Class::Method + multi-line signature, block comments,
  * flexible spacing, declaration-only rejection, and unattached annotation warnings. */
@@ -2774,6 +2999,8 @@ static int run_tests(int argc, char **argv) {
     if (test_rtc_diagnostic(dir)) return 1;
     if (test_includes_diff(dir)) return 1;
     if (test_merge_check(dir)) return 1;
+    if (test_merge_check_new_shifts(dir)) return 1;
+    if (test_aligned_ebx_temp_layout(dir)) return 1;
     if (test_annotation_parsing_edge_cases(dir)) return 1;
     return 0;
 }

@@ -388,8 +388,45 @@ static const PdbFunc *find_non_thunk_func(const PdbTables *tabs, u32 va) {
     return f;
 }
 
-int merge_check_files(const char *root, const char *src_dir, const PdbTables *tabs, const StrList *files,
-                      MergeCheckCounts *counts_out, FILE *out) {
+static void load_ref_aligned_maps(const MergeCheckRefs *refs, const char *rel, const PdbTables *tabs, bool is_hdr,
+                                  U32Map *was_open_aligned, U32Map *was_range_aligned) {
+    if (!refs || !refs->nrefs || !refs->read_file) return;
+    for (size_t ri = 0; ri < refs->nrefs; ri++) {
+        char *text = NULL;
+        size_t len = 0;
+        if (!refs->read_file(refs->ctx, rel, ri, &text, &len) || !text) {
+            free(text);
+            continue;
+        }
+        const char *body = text;
+        size_t blen = len;
+        if (blen >= 3 && (u8)body[0] == 0xEF && (u8)body[1] == 0xBB && (u8)body[2] == 0xBF) {
+            body += 3;
+            blen -= 3;
+        }
+        StrList lines = {0};
+        split_lines(body, blen, &lines);
+        free(text);
+        MatchSpanVec spans = {0};
+        scan_file_matches(&lines, &spans);
+        for (size_t k = 0; k < spans.len; k++) {
+            const MatchSpan *ms = &spans.data[k];
+            const PdbFunc *fn = find_non_thunk_func(tabs, ms->va);
+            if (!fn || !fn->line) continue;
+            if (ms->open_line == fn->line) {
+                if (!umap_get(was_open_aligned, ms->va)) umap_set(was_open_aligned, ms->va, ri + 1);
+                if (is_hdr && fn->end_line > 0 && ms->close_line == fn->end_line) {
+                    if (!umap_get(was_range_aligned, ms->va)) umap_set(was_range_aligned, ms->va, ri + 1);
+                }
+            }
+        }
+        vec_free(&spans);
+        strlist_free(&lines);
+    }
+}
+
+int merge_check_files_ex(const char *root, const char *src_dir, const PdbTables *tabs, const StrList *files,
+                         const MergeCheckRefs *refs, MergeCheckCounts *counts_out, FILE *out) {
     MergeCheckCounts cnt = {0};
     cnt.files_checked = files->len;
 
@@ -497,7 +534,9 @@ int merge_check_files(const char *root, const char *src_dir, const PdbTables *ta
     for (size_t i = 0; i < occs.len; i++) free(occs.data[i].file);
     vec_free(&occs);
 
-    /* 3. PDB linecheck shifts in changed files. */
+    /* 3. PDB linecheck shifts in changed files, separating newly introduced shifts when `refs` is provided. */
+    bool have_refs = refs && refs->nrefs > 0 && refs->read_file != NULL;
+    StrList new_lines = {0}, old_lines = {0};
     if (tabs && tabs->nfuncs) {
         for (size_t fi = 0; fi < files->len; fi++) {
             const char *path = files->data[fi];
@@ -513,6 +552,24 @@ int merge_check_files(const char *root, const char *src_dir, const PdbTables *ta
             bool is_hdr = is_header_ext(path);
             const char *disp = rel_path(root, path);
 
+            /* Lazy baseline load: only read git/baseline blobs if this file has at least one shift. */
+            bool has_any_shift = false;
+            for (size_t k = 0; k < spans.len; k++) {
+                const MatchSpan *ms = &spans.data[k];
+                const PdbFunc *fn = find_non_thunk_func(tabs, ms->va);
+                if (!fn || !fn->line) continue;
+                bool report_open = ms->open_line != fn->line;
+                bool report_range = is_hdr && fn->end_line > 0 && ms->close_line != fn->end_line;
+                if (report_open || report_range) {
+                    has_any_shift = true;
+                    break;
+                }
+            }
+            U32Map was_open_aligned = {0}, was_range_aligned = {0};
+            if (has_any_shift && have_refs) {
+                load_ref_aligned_maps(refs, disp, tabs, is_hdr, &was_open_aligned, &was_range_aligned);
+            }
+
             for (size_t k = 0; k < spans.len; k++) {
                 const MatchSpan *ms = &spans.data[k];
                 const PdbFunc *fn = find_non_thunk_func(tabs, ms->va);
@@ -523,9 +580,19 @@ int merge_check_files(const char *root, const char *src_dir, const PdbTables *ta
                 bool report_range = is_hdr && fn->end_line > 0 && end_delta != 0;
                 if (!report_open && !report_range) continue;
 
+                const u64 *ref_hit = have_refs ? umap_get(report_open ? &was_open_aligned : &was_range_aligned, ms->va)
+                                               : NULL;
+                bool is_new = ref_hit != NULL;
+                const char *ref_label = (is_new && refs->labels && *ref_hit - 1 < refs->nrefs)
+                                            ? refs->labels[*ref_hit - 1]
+                                            : NULL;
+
                 StrBuf advice = {0};
+                StrBuf row = {0};
+                const char *tag = is_new ? "NEWSHIFT" : "SHIFT   ";
                 if (report_open) {
                     cnt.line_shifts++;
+                    if (is_new) cnt.new_line_shifts++;
                     if (open_delta > 0) {
                         u32 need = (u32)open_delta;
                         sb_printf(&advice, "delete %u ", need);
@@ -536,15 +603,16 @@ int merge_check_files(const char *root, const char *src_dir, const PdbTables *ta
                         find_blanks_below(&lines, ms->close_line, need, &advice);
                     }
                     if (is_hdr && fn->end_line > 0) {
-                        fprintf(out, "SHIFT    %s:%u  0x%08X  %s  open %u vs PDB %u (%+d); range %u..%u vs %u..%u  | %s\n",
-                                disp, ms->open_line, ms->va, fn->name, ms->open_line, fn->line, open_delta,
-                                ms->open_line, ms->close_line, fn->line, fn->end_line, sb_cstr(&advice));
+                        sb_printf(&row, "%s %s:%u  0x%08X  %s  open %u vs PDB %u (%+d); range %u..%u vs %u..%u", tag,
+                                  disp, ms->open_line, ms->va, fn->name, ms->open_line, fn->line, open_delta,
+                                  ms->open_line, ms->close_line, fn->line, fn->end_line);
                     } else {
-                        fprintf(out, "SHIFT    %s:%u  0x%08X  %s  open %u vs PDB %u (%+d)  | %s\n", disp, ms->open_line,
-                                ms->va, fn->name, ms->open_line, fn->line, open_delta, sb_cstr(&advice));
+                        sb_printf(&row, "%s %s:%u  0x%08X  %s  open %u vs PDB %u (%+d)", tag, disp, ms->open_line,
+                                  ms->va, fn->name, ms->open_line, fn->line, open_delta);
                     }
                 } else {
                     cnt.line_end_diffs++;
+                    if (is_new) cnt.new_line_end_diffs++;
                     if (end_delta > 0) {
                         u32 need = (u32)end_delta;
                         sb_printf(&advice, "shrink %u: ", need);
@@ -554,29 +622,74 @@ int merge_check_files(const char *root, const char *src_dir, const PdbTables *ta
                         sb_printf(&advice, "expand %u; ", need);
                         find_blanks_below(&lines, ms->close_line, need, &advice);
                     }
-                    fprintf(out, "SHIFT    %s:%u  0x%08X  %s  range %u..%u vs PDB %u..%u (end %+d)  | %s\n", disp,
-                            ms->open_line, ms->va, fn->name, ms->open_line, ms->close_line, fn->line, fn->end_line,
-                            end_delta, sb_cstr(&advice));
+                    sb_printf(&row, "%s %s:%u  0x%08X  %s  range %u..%u vs PDB %u..%u (end %+d)", tag, disp,
+                              ms->open_line, ms->va, fn->name, ms->open_line, ms->close_line, fn->line, fn->end_line,
+                              end_delta);
                 }
+                if (ref_label) sb_printf(&row, "  [was aligned at %s]", ref_label);
+                sb_printf(&row, "  | %s", sb_cstr(&advice));
+                vec_push(is_new ? &new_lines : &old_lines, sb_detach(&row));
                 sb_free(&advice);
             }
+            umap_free(&was_open_aligned);
+            umap_free(&was_range_aligned);
             vec_free(&spans);
             strlist_free(&lines);
         }
     }
 
+    if (have_refs) {
+        if (old_lines.len) {
+            fprintf(out, "pre-existing linecheck shifts (%zu):\n", old_lines.len);
+            for (size_t i = 0; i < old_lines.len; i++) fprintf(out, "%s\n", old_lines.data[i]);
+        }
+        if (new_lines.len) {
+            fprintf(out, "new linecheck shifts introduced by this merge (%zu):\n", new_lines.len);
+            for (size_t i = 0; i < new_lines.len; i++) fprintf(out, "%s\n", new_lines.data[i]);
+        }
+    } else {
+        for (size_t i = 0; i < old_lines.len; i++) fprintf(out, "%s\n", old_lines.data[i]);
+    }
+    strlist_free(&new_lines);
+    strlist_free(&old_lines);
+
     smap_free(&target_set);
     if (counts_out) *counts_out = cnt;
 
-    fprintf(out,
-            "merge-check: %zu file%s checked: %zu duplicate definition%s, %zu duplicate annotation%s, %zu linecheck shift%s",
-            cnt.files_checked, cnt.files_checked == 1 ? "" : "s", cnt.dup_defs, cnt.dup_defs == 1 ? "" : "s",
-            cnt.dup_annots, cnt.dup_annots == 1 ? "" : "s", cnt.line_shifts, cnt.line_shifts == 1 ? "" : "s");
-    if (cnt.line_end_diffs) {
-        fprintf(out, " (+ %zu header range-end diff%s)", cnt.line_end_diffs, cnt.line_end_diffs == 1 ? "" : "s");
+    if (have_refs) {
+        size_t old_shifts = cnt.line_shifts - cnt.new_line_shifts;
+        size_t old_ends = cnt.line_end_diffs - cnt.new_line_end_diffs;
+        fprintf(out,
+                "merge-check: %zu file%s checked: %zu duplicate definition%s, %zu duplicate annotation%s, "
+                "%zu new linecheck shift%s",
+                cnt.files_checked, cnt.files_checked == 1 ? "" : "s", cnt.dup_defs, cnt.dup_defs == 1 ? "" : "s",
+                cnt.dup_annots, cnt.dup_annots == 1 ? "" : "s", cnt.new_line_shifts,
+                cnt.new_line_shifts == 1 ? "" : "s");
+        if (cnt.new_line_end_diffs) {
+            fprintf(out, " (+ %zu new header range-end diff%s)", cnt.new_line_end_diffs,
+                    cnt.new_line_end_diffs == 1 ? "" : "s");
+        }
+        fprintf(out, ", %zu pre-existing shift%s", old_shifts, old_shifts == 1 ? "" : "s");
+        if (old_ends) {
+            fprintf(out, " (+ %zu pre-existing range-end diff%s)", old_ends, old_ends == 1 ? "" : "s");
+        }
+        fprintf(out, "\n");
+    } else {
+        fprintf(out,
+                "merge-check: %zu file%s checked: %zu duplicate definition%s, %zu duplicate annotation%s, %zu linecheck shift%s",
+                cnt.files_checked, cnt.files_checked == 1 ? "" : "s", cnt.dup_defs, cnt.dup_defs == 1 ? "" : "s",
+                cnt.dup_annots, cnt.dup_annots == 1 ? "" : "s", cnt.line_shifts, cnt.line_shifts == 1 ? "" : "s");
+        if (cnt.line_end_diffs) {
+            fprintf(out, " (+ %zu header range-end diff%s)", cnt.line_end_diffs, cnt.line_end_diffs == 1 ? "" : "s");
+        }
+        fprintf(out, "\n");
     }
-    fprintf(out, "\n");
     return (cnt.dup_defs || cnt.dup_annots) ? 1 : 0;
+}
+
+int merge_check_files(const char *root, const char *src_dir, const PdbTables *tabs, const StrList *files,
+                      MergeCheckCounts *counts_out, FILE *out) {
+    return merge_check_files_ex(root, src_dir, tabs, files, NULL, counts_out, out);
 }
 
 /* ---- git integration ------------------------------------------------------------------------------------------ */
@@ -600,6 +713,47 @@ static bool run_git(const char *cwd, const char *const *argv, size_t argc, char 
     *out_text = xstrdup(res.output ? res.output : "");
     proc_result_free(&res);
     return true;
+}
+
+typedef struct {
+    const char *cwd;
+    StrList shas;
+} GitRefCtx;
+
+static bool git_read_ref_file(void *ctx, const char *rel, size_t ref_idx, char **text_out, size_t *len_out) {
+    GitRefCtx *g = ctx;
+    if (ref_idx >= g->shas.len) return false;
+    char *gpath = xstrdup(rel);
+    for (char *p = gpath; *p; p++) {
+        if (*p == '\\') *p = '/';
+    }
+    char *spec = xprintf("%s:%s", g->shas.data[ref_idx], gpath);
+    free(gpath);
+    const char *show_args[] = {"show", spec};
+    char *text = NULL;
+    bool ok = run_git(g->cwd, show_args, COUNTOF(show_args), &text);
+    free(spec);
+    if (!ok) return false;
+    *text_out = text;
+    *len_out = strlen(text);
+    return true;
+}
+
+static void add_git_ref(const char *cwd, const char *rev_expr, const char *label, GitRefCtx *g, StrList *labels,
+                        StrMap *seen_shas) {
+    const char *args[] = {"rev-parse", "--verify", "-q", rev_expr};
+    char *sha = NULL;
+    if (!run_git(cwd, args, COUNTOF(args), &sha)) return;
+    char *t = str_trim(sha);
+    if (*t) {
+        bool ins = false;
+        smap_put(seen_shas, t, &ins);
+        if (ins) {
+            vec_push(&g->shas, xstrdup(t));
+            vec_push(labels, xstrdup(label));
+        }
+    }
+    free(sha);
 }
 
 int run_merge_check(Ctx *c, const char *rev, FILE *out) {
@@ -657,7 +811,41 @@ int run_merge_check(Ctx *c, const char *rev, FILE *out) {
     smap_free(&seen);
     if (files.len > 1) qsort(files.data, files.len, sizeof *files.data, cmp_str_icase);
 
-    int rc = merge_check_files(c->root, c->src_dir, c->have_tabs ? &c->tabs : NULL, &files, NULL, out);
+    /* Collect baseline refs: base_rev, plus merge parents if a merge is in progress (MERGE_HEAD) or HEAD is a merge
+     * commit (HEAD^1, HEAD^2). */
+    GitRefCtx gctx = {c->root, {0}};
+    StrList ref_labels = {0};
+    StrMap seen_shas = {0};
+    add_git_ref(c->root, base_rev, rev ? rev : "merge-base", &gctx, &ref_labels, &seen_shas);
+    {
+        const char *mh_args[] = {"rev-parse", "--verify", "-q", "MERGE_HEAD"};
+        char *mh = NULL;
+        if (run_git(c->root, mh_args, COUNTOF(mh_args), &mh)) {
+            free(mh);
+            add_git_ref(c->root, "HEAD", "HEAD", &gctx, &ref_labels, &seen_shas);
+            add_git_ref(c->root, "MERGE_HEAD", "MERGE_HEAD", &gctx, &ref_labels, &seen_shas);
+        } else {
+            const char *p2_args[] = {"rev-parse", "--verify", "-q", "HEAD^2"};
+            char *p2 = NULL;
+            if (run_git(c->root, p2_args, COUNTOF(p2_args), &p2)) {
+                free(p2);
+                add_git_ref(c->root, "HEAD^1", "HEAD^1", &gctx, &ref_labels, &seen_shas);
+                add_git_ref(c->root, "HEAD^2", "HEAD^2", &gctx, &ref_labels, &seen_shas);
+            }
+        }
+    }
+    smap_free(&seen_shas);
+
+    MergeCheckRefs refs = {
+        (const char *const *)ref_labels.data,
+        gctx.shas.len,
+        git_read_ref_file,
+        &gctx,
+    };
+    int rc = merge_check_files_ex(c->root, c->src_dir, c->have_tabs ? &c->tabs : NULL, &files,
+                                  refs.nrefs ? &refs : NULL, NULL, out);
+    strlist_free(&gctx.shas);
+    strlist_free(&ref_labels);
     strlist_free(&files);
     free(base_alloc);
     return rc;

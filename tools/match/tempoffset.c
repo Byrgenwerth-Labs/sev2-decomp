@@ -330,7 +330,7 @@ static bool compute_diff_func_deltas(Ctx *c, const Coff *obj, const FuncResult *
         bool found = false;
         i32 toff = 0;
         for (size_t m = 0; m < nmaps; m++) {
-            if (maps[m].base != X86_REG_EBP) continue;
+            if (maps[m].base != X86_REG_EBP && maps[m].base != X86_REG_EBX) continue;
             if (maps[m].ours_disp >= t->off && maps[m].ours_disp < t->off + (i32)t->size) {
                 toff = maps[m].target_disp - (maps[m].ours_disp - t->off);
                 found = true;
