@@ -2219,6 +2219,7 @@ static inline unsigned int Power(unsigned int x, unsigned int y)
 class Asura_RGBA;
 
 class Asura_SphericalHarmonics_Order2_RGB {
+    friend class Asura_Chunk_Stream;
     enum { NUMBER_OF_TERMS = 4, NUMBER_OF_COEFFICIENTS = 12 };
 
 public:

@@ -33,6 +33,7 @@
 
 
 class Asura_HalfFloat {
+    friend class Asura_Chunk_Stream;
 public:
     Asura_HalfFloat();
     Asura_HalfFloat(const float);
