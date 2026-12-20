@@ -23,7 +23,7 @@ public:
         MODE_NUM_MODES = 2,
     };
     Axon_MetaValue();
-    Axon_MetaValue(const Asura_Any_Type &xDefaultValue, Axon_MetaValue::MetaType eInitialType);
+    Axon_MetaValue(const Asura_Any_Type &xDefaultValue, Axon_MetaValue::MetaType eInitialType = METATYPE_BLACKBOARD_VAR_REF);
     Axon_MetaValue(const Axon_MetaValue &xRHS);
     Axon_MetaValue &operator=(const Axon_MetaValue &xRHS);
     // match: 0x00B6B130
