@@ -46,7 +46,8 @@ public:
     static void Update();
     static void ResetControlMap();
     static void SetInvertY(const bool);
-    static Asura_FlyCam_FileStorage &GetFlyCamFileStorage();
+    // match: 0x00C13B50
+    static Asura_FlyCam_FileStorage &GetFlyCamFileStorage() { return s_xPosRotStorage; }
 
 private:
     static void ApplyAcceleration(Asura_Vector_3 &, float &, float &, float &);
