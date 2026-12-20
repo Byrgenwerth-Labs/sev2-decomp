@@ -1,8 +1,25 @@
 #pragma once
 
 class Asura_Chunk_Stream;
-struct Asura_StaticMessage;
 class Asura_StaticMessage_Handler;
+
+struct Asura_StaticMessage {
+    Asura_StaticMessage();
+
+    unsigned short m_usMsgID;
+    unsigned short m_usDataSize;
+    unsigned int m_uSendTo;
+    void *m_pData;
+    float m_fDelay;
+    float m_fProbability;
+    unsigned int m_uFlags;
+
+    void Initialise();
+    void AllocateMessageData(unsigned int uSize, bool bZero);
+    void DeallocateMessageData();
+    bool IsRandom() const;
+    void Copy(const Asura_StaticMessage *pxOther);
+};
 
 class Asura_StaticMessageBlock {
 public:
