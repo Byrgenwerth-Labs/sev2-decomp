@@ -15,7 +15,8 @@ public:
     virtual ~Asura_ServerEntity_CutsceneController();
     static Asura_Entity *Create(unsigned int uGuid);
     virtual bool HandleMessage(const Asura_Message *pxMessage);
-    const Asura_String *GetCutsceneName() const;
+    // match: 0x00D45460
+    const Asura_String *GetCutsceneName() const { return &CutsceneName; }
     virtual bool CanBeSavedToChunk() const;
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);

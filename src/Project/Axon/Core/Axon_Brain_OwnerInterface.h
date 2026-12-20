@@ -10,10 +10,11 @@ class Asura_String;
 class Asura_Vector_3;
 class Axon_PhysicsObjectData;
 
-// pdbx: 0x48C9, 8 bytes, vtable 0x019520B0
+// vtable: 0x019520B0
 class Axon_Brain_OwnerInterface {
 public:
-    virtual ~Axon_Brain_OwnerInterface(); // vtable +0x00
+    // match: 0x00E29350
+    virtual ~Axon_Brain_OwnerInterface() {} // vtable +0x00
     virtual void GetGuid(unsigned int &) const = 0; // vtable +0x04
     virtual void CanUpdateBehaviours(bool &) const = 0; // vtable +0x08
     virtual void GetBlueprintRef(Asura_Blueprint_Reference &) const = 0; // vtable +0x0C
@@ -31,10 +32,14 @@ public:
     virtual bool GetAnimLinearVelocity(Asura_Vector_3 &) const = 0; // vtable +0x3C
     virtual bool GetAnimAngularVelocity(Asura_Vector_3 &, float &) const = 0; // vtable +0x40
     virtual bool GetAnimMovementOffset(Asura_Vector_3 &, Asura_Quat &) const = 0; // vtable +0x44
-    virtual bool ShouldReactToEnvironmentCollisions() const; // vtable +0x48
-    virtual void SetShouldReactToEnvironmentCollisions(bool bIgnore); // vtable +0x4C
-    virtual bool ShouldReactToObjectCollisions() const; // vtable +0x50
-    virtual void SetShouldReactToObjectCollisions(bool bIgnore); // vtable +0x54
+    // match: 0x00E291E0
+    virtual bool ShouldReactToEnvironmentCollisions() const { return false; } // vtable +0x48
+    // match: 0x00E29220
+    virtual void SetShouldReactToEnvironmentCollisions(bool) {} // vtable +0x4C
+    // match: 0x00E29260
+    virtual bool ShouldReactToObjectCollisions() const { return false; } // vtable +0x50
+    // match: 0x00E292A0
+    virtual void SetShouldReactToObjectCollisions(bool) {} // vtable +0x54
     virtual void GetPhysicsObjectType(int &) const = 0; // vtable +0x58
     virtual void SetPhysicsObjectType(const int) = 0; // vtable +0x5C
     virtual void EnablePhysicsCollisions(const bool) = 0; // vtable +0x60

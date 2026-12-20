@@ -59,3 +59,14 @@ protected:
     static bool CreateWaypointTreeCallback(unsigned int, Asura_Bounding_Box *, Asura_Vector_3 *);
     static Sniper2_AttractorWaypointData s_xAttractorWaypointData;
 };
+
+
+
+
+
+
+
+
+
+// match: 0x0146A4A0
+inline Sniper2_AttractorWaypointData &Sniper2_Navigation_System::GetAttractorWaypointData() { return Sniper2_Navigation_System::s_xAttractorWaypointData; }

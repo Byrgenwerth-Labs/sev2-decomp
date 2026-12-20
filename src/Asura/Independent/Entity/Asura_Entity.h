@@ -245,7 +245,8 @@ public:
     static Asura_Chunk_Memory_Stream &AcquireCreateStream();
     static Asura_Entity_Server *FindEntity(unsigned int uGuid, bool bIgnoreDestroyedEntities);
     static Asura_Entity_Server *FindObject(unsigned int, bool);
-    static const Asura_Classified_List<Asura_Entity_Server> *GetList();
+    // match: 0x00D45420
+    static const Asura_Classified_List<Asura_Entity_Server> *GetList() { return &s_xList; }
     static const Asura_Classified_List<Asura_Entity_Server> *GetUpdateableList();
     static void DestroyAllEntities();
     static unsigned int GetNumUpdating();
@@ -616,8 +617,9 @@ inline Asura_EventAndMessage *Asura_Entity_Server::GetEvents() { return m_pxEven
 
 
 
-// match: 0x00D45420
-inline const Asura_Classified_List<Asura_Entity_Server> *Asura_Entity_Server::GetList() { return &Asura_Entity_Server::s_xList; }
+
+
+
 
 
 
@@ -769,13 +771,13 @@ inline const Asura_Classified_List<Asura_Entity_Client> *Asura_Entity_Client::Ge
 
 
 
-
-
 // match: 0x00DADF30
 inline void Asura_Entity_Client::AddToUpdateableClientList(Asura_Entity_Client *pxEntity)
 {
     pxEntity->AddToUpdateableList();
 }
+// match: 0x00DAD3A0
+inline void Asura_Entity_Client::RemoveFromUpdateableClientList(Asura_Entity_Client *pxEntity) { pxEntity->RemoveFromUpdateableList(); }
 
 
 
@@ -848,9 +850,8 @@ inline bool Asura_GuidAndUserData::operator==(const Asura_GuidAndUserData &xRHS)
 {
     return (m_uGuid == xRHS.m_uGuid && m_iUserData == xRHS.m_iUserData);
 }
-
-
-
+// match: 0x018377D0
+inline bool Asura_GuidAndUserData::operator!=(const Asura_GuidAndUserData &xRHS) const { return !(*this == xRHS); }
 
 
 

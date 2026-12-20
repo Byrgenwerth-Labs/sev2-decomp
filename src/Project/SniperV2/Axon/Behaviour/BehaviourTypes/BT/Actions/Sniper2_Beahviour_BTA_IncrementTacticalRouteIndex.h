@@ -6,7 +6,7 @@ class Asura_Chunk_Stream;
 class Asura_Vector_2;
 class Axon_Project_Brain;
 
-// guess: Sniper2_Behaviour_BTA_IncrementTacticalRouteIndex: out-of-line functions in Sniper2_Beahviour_BTA_IncrementTacticalRouteIndex.cpp (6)
+// vtable: 0x019CB558
 // pdbx: 0x173C1, 64 bytes, vtable 0x019CB558
 class Sniper2_Behaviour_BTA_IncrementTacticalRouteIndex : public Axon_Behaviour_BTA_Base {
 public:
@@ -21,5 +21,5 @@ protected:
     Axon_Project_Brain &GetProjectBrain();
 private:
     /* 0x003C */ Axon_Project_Brain &m_xProjectBrain;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

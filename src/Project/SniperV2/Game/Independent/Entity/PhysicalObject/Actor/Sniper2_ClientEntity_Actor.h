@@ -377,7 +377,8 @@ public:
     bool IsIdleForAutoCenter() const;
     void SetIdleForFidget(bool bSet);
     bool IsIdleForFidget() const;
-    unsigned int GetForcedFidgetOverride() const;
+    // match: 0x016F0490
+    unsigned int GetForcedFidgetOverride() const { return m_uForcedFidgetTemplateOverride; }
     virtual Sniper2_InventoryWeapon_RangedWeapon *GetCurrentWeapon() const;
     Sniper2_InventoryWeapon_RangedWeapon *GetCurrentWeaponNoBinos() const;
     Sniper2_Inventory_Item *GetCurrentItem();
@@ -559,8 +560,10 @@ public:
     virtual bool IsHostileToPlayer(bool bCheckAlive) const;
     virtual void GetBulletImpactCamPreferredInitialDirection(Asura_Vector_3 &xPreferredDir, const Asura_Vector_3 &xImpactPos) const;
     Asura_Ragdoll_Wrapper *GetRagdollWrapper() const;
-    static void SetUseBoundingBoxForTaggingLOS();
-    static void UnsetUseBoundingBoxForTaggingLOS();
+    // match: 0x01744F70
+    static void SetUseBoundingBoxForTaggingLOS() { s_bUseBoundingBoxForTaggingLOSTest = true; }
+    // match: 0x01744FB0
+    static void UnsetUseBoundingBoxForTaggingLOS() { s_bUseBoundingBoxForTaggingLOSTest = false; }
 protected:
     Sniper2_ClientEntity_Actor(unsigned short usClassification);
     virtual ~Sniper2_ClientEntity_Actor();

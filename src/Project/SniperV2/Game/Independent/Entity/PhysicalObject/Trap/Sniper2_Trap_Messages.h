@@ -37,7 +37,8 @@ class Sniper2_Message_DestructTrap {
 public:
     // match: 0x015D3720
     void SetShouldClientMakeExplosion(bool bExplode) { m_bExplode = bExplode; }
-    bool GetShouldClientMakeExplosion() const;
+    // match: 0x015CE7B0
+    bool GetShouldClientMakeExplosion() const { return m_bExplode; }
 protected:
     /* 0x0000 */ bool m_bExplode;
 };

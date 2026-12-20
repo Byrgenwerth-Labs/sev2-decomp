@@ -40,17 +40,33 @@ enum Type {
 };
 
 template <typename T> inline int GetThisType() { return TYPE_UNKNOWN; }
+// match: 0x00C04570
+template <> inline int GetThisType<int>() { return TYPE_INT; }
 // match: 0x00B6B4F0
 template <> inline int GetThisType<float>() { return TYPE_FLOAT; }
+// match: 0x00C046E0
+template <> inline int GetThisType<bool>() { return TYPE_BOOLEAN; }
 // match: 0x00B6B3B0
 template <> inline int GetThisType<Asura_Vector_3>() { return TYPE_VECTOR_3; }
 // match: 0x00D76250
 template <> inline int GetThisType<Asura_Blackboard_Fetcher>() { return TYPE_BBD_FETCHER; }
+// match: 0x00C865B0
+template <> inline int GetThisType<unsigned short>() { return TYPE_USHORT; }
+// match: 0x00C868A0
+template <> inline int GetThisType<unsigned char>() { return TYPE_UCHAR; }
+// match: 0x00C86B90
+template <> inline int GetThisType<Asura_Guid_Wrapper>() { return TYPE_GUID_WRAPPER; }
+// match: 0x00C82550
+template <> inline int GetThisType<Asura_GuidAndUserData>() { return TYPE_GUID_AND_TYPE; }
+// match: 0x00C878F0
+template <> inline int GetThisType<Asura_Enum_Wrapper>() { return TYPE_ENUM_WRAPPER; }
 template <typename T> inline const char *GetTypeDesc() { return "Unknown"; }
 // match: 0x00B6C030
 template <> inline const char *GetTypeDesc<float>() { return "Float"; }
 // match: 0x00B6B910
 template <> inline const char *GetTypeDesc<Asura_Vector_3>() { return "Vector"; }
+// match: 0x00C87250
+template <> inline const char *GetTypeDesc<Asura_GuidAndUserData>() { return "Object"; }
 }
 
 // pdbx: 0x1225, 4 bytes
@@ -97,22 +113,6 @@ private:
     static Asura_ResizingMempool s_x32ByteMempool;
     static const unsigned int uCURRENT_CHUNK_VERSION;
 public:
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

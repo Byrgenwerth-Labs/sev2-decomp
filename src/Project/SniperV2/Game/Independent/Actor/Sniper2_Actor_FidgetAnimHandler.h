@@ -5,7 +5,7 @@
 class Axon_GS2_AnimSequenceData_Handler;
 class Sniper2_ClientEntity_Actor;
 
-// pdbx: 0x24A60, 156 bytes, vtable 0x01A04FF8
+// vtable: 0x01A04FF8
 class Sniper2_Actor_FidgetAnimHandler {
 public:
     Sniper2_Actor_FidgetAnimHandler(Sniper2_ClientEntity_Actor &xOwner);

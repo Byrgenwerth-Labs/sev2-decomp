@@ -1,16 +1,16 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/Triggers/Asura_ServerEntity_MultiDamageVolume.h"
 
 class Asura_Bounding_Box;
 class Asura_Chunk_Stream;
 class Asura_Entity;
-template <typename T> class Asura_Hashed_List;
 class Asura_VolumeGroup;
 class Sniper2_ServerEntity_Actor;
 class Sniper2_ServerEntity_PhysicalObject;
 
-// pdbx: 0x24D83, 104 bytes, vtable 0x019DD550
+// vtable: 0x019DD550
 class Sniper2_ServerEntity_MultiDamageVolume : public Asura_ServerEntity_MultiDamageVolume {
 public:
     enum {
@@ -25,12 +25,14 @@ public:
     static const Asura_Hashed_List<Sniper2_ServerEntity_MultiDamageVolume> *GetList();
     static Sniper2_ServerEntity_MultiDamageVolume *FindEntity(unsigned int uGuid);
     virtual void ApplyDamage();
-    Asura_VolumeGroup *GetVolumeGroup() const;
+    // match: 0x01526DC0
+    Asura_VolumeGroup *GetVolumeGroup() const { return m_pxVolumeGroup; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     bool IsInstantDeathVolume() const;
     bool ContainsEntity(const Sniper2_ServerEntity_PhysicalObject *pxPhysical) const;
-    bool IsInverted() const;
+    // match: 0x01526E00
+    bool IsInverted() const { return m_bInverted; }
     void ApplyDamageToActor(const Sniper2_ServerEntity_Actor *pxActor);
 protected:
     /* 0x0058 */ float m_fDamageFrequency;
@@ -48,9 +50,11 @@ private:
 class Sniper2_ActorBVH_Damage_Callback {
 public:
     Sniper2_ActorBVH_Damage_Callback(Sniper2_ServerEntity_MultiDamageVolume *pxTrigger);
-    ~Sniper2_ActorBVH_Damage_Callback();
+    // match: 0x01526E40
+    ~Sniper2_ActorBVH_Damage_Callback() { }
     void operator()(const Sniper2_ServerEntity_Actor &xActor);
-    bool ShouldStop();
+    // match: 0x015285A0
+    bool ShouldStop() { return false; }
 protected:
     /* 0x0000 */ Sniper2_ServerEntity_MultiDamageVolume *m_pxOriginatingDamageVol;
 };
