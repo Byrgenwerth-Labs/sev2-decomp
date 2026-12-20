@@ -30,11 +30,11 @@ static float dbg_fOverLoadTimeout = 3.0f;
 bool Sniper2_Message_PlayerInfo_ClientUpdate::RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification)
 {
 
-    if (usMsgID == 152) {
+    if (usMsgID == ASURA_MSG_CLIENTUPDATE) {
 
         ASURA_ASSERT(!Asura_NetMsg::FindNetMsgObject(usMsgID, usEntityClassification), "already exists");
 
-        Asura_NetMsg *pxNetMsg = new Asura_NetMsg(usMsgID, usEntityClassification, Sniper2_Message_PlayerInfo_ClientUpdate::GetNumFields(), 8);
+        Asura_NetMsg *pxNetMsg = new Asura_NetMsg(usMsgID, usEntityClassification, Sniper2_Message_PlayerInfo_ClientUpdate::GetNumFields(), sizeof(Sniper2_Message_PlayerInfo_ClientUpdate));
         Sniper2_Message_PlayerInfo_ClientUpdate::RegisterFields(pxNetMsg);
         pxNetMsg->EndRegistration();
         return true;
@@ -45,7 +45,7 @@ bool Sniper2_Message_PlayerInfo_ClientUpdate::RegisterFields(unsigned short usMs
 // match: 0x01627B60
 void Sniper2_Message_PlayerInfo_ClientUpdate::RegisterFields(Asura_NetMsg *pxNetMsg)
 {
-    Asura_Msg_ActorController_ClientUpdate::RegisterFields(pxNetMsg);
+    PARENT::RegisterFields(pxNetMsg);
 
     Sniper2_Message_PlayerInfo_ClientUpdate xDummy;
     pxNetMsg->RegisterBitfieldFieldBits("m_uPlayerInfoFlags", Asura_FieldType_uint_Bitfield, static_cast<char *>(static_cast<void *>(&xDummy.m_uPlayerInfoFlags)) - static_cast<char *>(static_cast<void *>(&xDummy)), 32, 3, 0, Asura_Threshold_AnyChange, NULL);
@@ -54,15 +54,15 @@ void Sniper2_Message_PlayerInfo_ClientUpdate::RegisterFields(Asura_NetMsg *pxNet
 // Sniper2_Message_PlayerInfo_ClientCreate::Fill
 void Sniper2_Message_PlayerInfo_ClientCreate::Fill(const Sniper2_ServerEntity_PlayerInfo *pxEntity)
 {
-    const Asura_Lobby *pxLobby;
 
-    pxLobby = Asura_Lobby_System::GetLobby();
+
+    const Asura_Lobby *pxLobby = Asura_Lobby_System::GetLobby();
     if (pxLobby != NULL) {
-        Asura_Lobby_Player *pxPlayer;
-        pxPlayer = pxLobby->FindPlayer(pxEntity->GetGuid());
+
+        Asura_Lobby_Player *pxPlayer = pxLobby->FindPlayer(pxEntity->GetGuid());
         if (pxPlayer != NULL) {
-            const wchar_t *pwcCurrentPlayerName;
-            pwcCurrentPlayerName = pxPlayer->GetName();
+
+            const wchar_t *pwcCurrentPlayerName = pxPlayer->GetName();
 
             Asura_StringUtil::Copy(m_awcPlayerName, pwcCurrentPlayerName, 32u);
 
