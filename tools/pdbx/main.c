@@ -34,6 +34,7 @@ static int usage(void) {
                     "       pdbx.exe skeleton <object|path substring> [--lift]\n"
                     "       pdbx.exe header <path|substring>\n"
                     "       pdbx.exe header --list [pattern]\n"
+                    "       pdbx.exe header --bank [--top N | --all | <path>...] [--out <folder>] [--dry-run] [--verify]\n"
                     "       pdbx.exe find <pattern>\n"
                     "       pdbx.exe pick [--top N] [--max-procs N] [--category asura|game|axon|middleware]\n"
                     "                     [--include-existing] [--include-empty] [--lanes K] | --missing-headers [--top N]\n"
@@ -44,10 +45,10 @@ static int usage(void) {
     return 2;
 }
 
-/* pick, xref, lift and skeleton read their own options: every argument after the command goes to them */
+/* pick, xref, lift, skeleton and header read their own options: every argument after the command goes to them */
 static bool own_options(const char *cmd) {
     return strcmp(cmd, "pick") == 0 || strcmp(cmd, "xref") == 0 || strcmp(cmd, "lift") == 0 ||
-           strcmp(cmd, "skeleton") == 0;
+           strcmp(cmd, "skeleton") == 0 || strcmp(cmd, "header") == 0;
 }
 
 static char *self_path(void) {
@@ -59,15 +60,21 @@ static char *self_path(void) {
 
 static int run(int argc, char **argv) {
     const char *pdb = NULL, *exe = NULL, *out = NULL, *cmd = NULL, *arg = NULL;
-    bool force = false, list = false;
+    bool force = false;
+    bool header_bank = false;
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "--bank") == 0) header_bank = true;
+    }
     char **rest = xcalloc((size_t)argc + 1, sizeof *rest); /* the arguments of a command with options of its own */
     int nrest = 0;
     for (int i = 1; i < argc; i++) {
-        if (strcmp(argv[i], "--force") == 0) force = true;
-        else if (strcmp(argv[i], "--list") == 0) list = true;
+        if (strcmp(argv[i], "--force") == 0 && !cmd) force = true;
+        else if (strcmp(argv[i], "--force") == 0 && cmd && strcmp(cmd, "extract") == 0) force = true;
         else if (strcmp(argv[i], "--pdb") == 0 && i + 1 < argc) pdb = argv[++i];
         else if (strcmp(argv[i], "--exe") == 0 && i + 1 < argc) exe = argv[++i];
-        else if (strcmp(argv[i], "--out") == 0 && i + 1 < argc) out = argv[++i];
+        else if (strcmp(argv[i], "--out") == 0 && i + 1 < argc &&
+                 !(cmd && strcmp(cmd, "header") == 0 && header_bank))
+            out = argv[++i];
         else if (!cmd) cmd = argv[i];
         else if (own_options(cmd)) rest[nrest++] = argv[i];
         else if (!arg) arg = argv[i];
@@ -75,7 +82,7 @@ static int run(int argc, char **argv) {
     }
     if (!cmd) return usage();
     bool extract = strcmp(cmd, "extract") == 0;
-    if (!extract && !own_options(cmd) && !arg && !(list && strcmp(cmd, "header") == 0)) return usage();
+    if (!extract && !own_options(cmd) && !arg) return usage();
 
     Config local = {0};
     if (!pdb || !exe) {
@@ -112,7 +119,7 @@ static int run(int argc, char **argv) {
         else if (strcmp(cmd, "module") == 0) rc = cmd_module(&ts, arg);
         else if (strcmp(cmd, "type") == 0) rc = cmd_type(&ts, arg);
         else if (strcmp(cmd, "skeleton") == 0) rc = cmd_skeleton(&ts, nrest, rest);
-        else if (strcmp(cmd, "header") == 0) rc = cmd_header(&ts, arg, list);
+        else if (strcmp(cmd, "header") == 0) rc = cmd_header(&ts, nrest, rest);
         else if (strcmp(cmd, "find") == 0) rc = cmd_find(&ts, arg);
         else if (strcmp(cmd, "pick") == 0) rc = cmd_pick(&ts, nrest, rest);
         else if (strcmp(cmd, "xref") == 0) rc = cmd_xref(&ts, nrest, rest);

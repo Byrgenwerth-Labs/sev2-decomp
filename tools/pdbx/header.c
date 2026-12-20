@@ -1242,7 +1242,30 @@ void header_list(Tables *ts, const char *pattern, StrBuf *out) {
     free(root);
 }
 
-int cmd_header(Tables *ts, const char *arg, bool list) {
+int cmd_header(Tables *ts, int argc, char **argv) {
+    bool list = false, bank = false;
+    const char *arg = NULL;
+    for (int i = 0; i < argc; i++) {
+        if (strcmp(argv[i], "--bank") == 0) bank = true;
+    }
+    if (bank) return cmd_header_bank(ts, argc, argv);
+    for (int i = 0; i < argc; i++) {
+        if (strcmp(argv[i], "--list") == 0) list = true;
+        else if (argv[i][0] == '-' || arg) {
+            fprintf(stderr, "usage: pdbx.exe header <path|substring>\n"
+                            "       pdbx.exe header --list [pattern]\n"
+                            "       pdbx.exe header --bank [--top N | --all | <path>...] [--out <folder>] [--dry-run] [--verify]\n");
+            return 2;
+        } else {
+            arg = argv[i];
+        }
+    }
+    if (!list && !arg) {
+        fprintf(stderr, "usage: pdbx.exe header <path|substring>\n"
+                        "       pdbx.exe header --list [pattern]\n"
+                        "       pdbx.exe header --bank [--top N | --all | <path>...] [--out <folder>] [--dry-run] [--verify]\n");
+        return 2;
+    }
     StrBuf out = {0};
     if (list) {
         header_list(ts, arg, &out);
