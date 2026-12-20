@@ -18,9 +18,11 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+    // match: 0x014ACD20
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x014ACD70
+    static const char *GetTypeNameStatic() { return "Change Weapon"; }
     /* 0x0020 */ int m_iChangeWeaponToType;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };
