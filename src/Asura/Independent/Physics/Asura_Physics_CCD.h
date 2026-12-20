@@ -46,7 +46,8 @@ public:
     Asura_AVector3 GetCentre() const;
     Asura_AVector3 GetPreviousCentre() const;
     Asura_AVector3 GetLargestHalfExtent() const;
-    void SetCentre(const Asura_AVector3 &xCentre);
+    // match: 0x010EB960
+    void SetCentre(const Asura_AVector3 &xCentre) { m_xEnd = xCentre; }
 private:
     /* 0x0000 */ Asura_AVector3 m_xStart;
     /* 0x0010 */ Asura_AVector3 m_xEnd;
@@ -80,6 +81,8 @@ private:
     static Asura_AVector3 GetInitialVector(const Asura_Physics_MPR_Body &xBody1, const Asura_Physics_MPR_Body &xBody2, const bool bSwept);
 };
 
+const unsigned int uASURA_MAX_NUMBER_OF_SPHERES_IN_SPHEREGROUP = 4;
+
 // guess: Asura_Physics_SphereGroup: out-of-line functions in Asura_Physics_CCD.cpp (8)
 // pdbx: 0x1CEE2, 80 bytes
 class Asura_Physics_SphereGroup {
@@ -111,8 +114,51 @@ inline Asura_Physics_Tri::Asura_Physics_Tri(const Asura_AVector3 &xVertex0, cons
     m_xV[2] = xVertex2;
 }
 
+// match: 0x010E0530
+inline void Asura_Physics_Tri::GetUnnormalisedNormal(Asura_AVector3 &xNormal) const
+{
+    xNormal = (m_xV[1] - m_xV[0]) ^ (m_xV[2] - m_xV[0]);
+}
+
+// match: 0x010E4940
+inline void Asura_Physics_Tri::GetNormal(Asura_AVector3 &xNormal) const
+{
+    xNormal = (m_xV[1] - m_xV[0]) ^ (m_xV[2] - m_xV[0]);
+    xNormal.Normalise();
+}
+
+// match: 0x010E1A30
+inline void Asura_Physics_Tri::GetEdge0(Asura_AVector3 &xEdge) const
+{
+    xEdge = m_xV[1] - m_xV[0];
+}
+
+// match: 0x010E1AB0
+inline void Asura_Physics_Tri::GetEdge1(Asura_AVector3 &xEdge) const
+{
+    xEdge = m_xV[2] - m_xV[1];
+}
+
+// match: 0x010E1B30
+inline void Asura_Physics_Tri::GetEdge2(Asura_AVector3 &xEdge) const
+{
+    xEdge = m_xV[0] - m_xV[2];
+}
+
+// match: 0x010E1BB0
+inline Asura_AVector3 Asura_Physics_Tri::GetCentre() const
+{
+    return Asura_AVector3((m_xV[0] + m_xV[1] + m_xV[2]) * (1.0f / 3.0f));
+}
+
 // match: 0x010ECC20
 inline Asura_AVector3 *Asura_Physics_Tri::GetVertexArray()
+{
+    return m_xV;
+}
+
+// match: 0x010E05E0
+inline const Asura_AVector3 *Asura_Physics_Tri::GetVertexArray() const
 {
     return m_xV;
 }
@@ -123,4 +169,44 @@ inline void Asura_Physics_Tri::Transform(const Asura_AMatrix3x3 &xOri, const Asu
     for (unsigned int u = 0; u < 3; u++) {
         m_xV[u] = (m_xV[u] * xOri) + xPos;
     }
+}
+
+// match: 0x010E1C80
+inline void Asura_Physics_Tri::GetCentreAndHalfExtentAlongAxis(const Asura_AVector3 &xAxis, float &fCentre, float &fHalfExtent) const
+{
+    const float fDot0 = m_xV[0] * xAxis;
+    const float fDot1 = m_xV[1] * xAxis;
+    const float fDot2 = m_xV[2] * xAxis;
+    float fMin;
+    float fMax;
+    if (fDot0 > fDot1) {
+        fMin = fDot1;
+        fMax = fDot0;
+    } else {
+        fMin = fDot0;
+        fMax = fDot1;
+    }
+    fMin = Asura_Maths::Min(fMin, fDot2);
+    fMax = Asura_Maths::Max(fMax, fDot2);
+    fCentre = (fMax + fMin) * 0.5f;
+    fHalfExtent = fMax - fCentre;
+}
+
+// match: 0x010E7D60
+inline Asura_AVector3 Asura_Physics_Tri::GetSupportPoint(const Asura_AVector3 &xAxis) const
+{
+    float fDot0 = m_xV[0] * xAxis;
+    float fDot1 = m_xV[1] * xAxis;
+    float fDot2 = m_xV[2] * xAxis;
+    if (fDot0 >= fDot1) {
+        if (fDot0 >= fDot2) {
+            return m_xV[0];
+        } else {
+            return m_xV[2];
+        }
+    }
+    if (fDot1 >= fDot2) {
+        return m_xV[1];
+    }
+    return m_xV[2];
 }

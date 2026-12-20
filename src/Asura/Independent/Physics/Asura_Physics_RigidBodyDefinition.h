@@ -142,15 +142,54 @@ private:
 
 class Asura_Physics_RigidBodyDefinition {
 public:
-    float GetOBBHalfExtentsX() const;
-    float GetOBBHalfExtentsY() const;
-    float GetOBBHalfExtentsZ() const;
-    float GetMinimumRadius() const;
-    float GetMaximumRadius() const;
-    void GetSphereStackInfo(Asura_AVector3 &, float &) const;
+    // match: 0x010E5060
+    float GetOBBHalfExtentsX() const { return m_fOBBHalfExtentsX; }
+    // match: 0x010E50A0
+    float GetOBBHalfExtentsY() const { return m_fOBBHalfExtentsY; }
+    // match: 0x010E50E0
+    float GetOBBHalfExtentsZ() const { return m_fOBBHalfExtentsZ; }
+    // match: 0x010E4F70
+    float GetMinimumRadius() const
+    {
+        float fMinRadius = GetOBBHalfExtentsX();
+        fMinRadius = Asura_Maths::Min(fMinRadius, GetOBBHalfExtentsY());
+        fMinRadius = Asura_Maths::Min(fMinRadius, GetOBBHalfExtentsZ());
+        return fMinRadius;
+    }
+    // match: 0x010E5120
+    float GetMaximumRadius() const
+    {
+        float fMaxRadius = GetOBBHalfExtentsX();
+        fMaxRadius = Asura_Maths::Max(fMaxRadius, GetOBBHalfExtentsY());
+        fMaxRadius = Asura_Maths::Max(fMaxRadius, GetOBBHalfExtentsZ());
+        return fMaxRadius;
+    }
+    // match: 0x010E5210
+    // stop: temp layout: $T wrap (12 slots)
+    void GetSphereStackInfo(Asura_AVector3 &xAxis, float &fRadius) const
+    {
+        if (GetOBBHalfExtentsX() > GetOBBHalfExtentsY()) {
+            if (GetOBBHalfExtentsX() > GetOBBHalfExtentsZ()) {
+                xAxis = Asura_AVector3(GetOBBHalfExtentsX(), 0.0f, 0.0f);
+                fRadius = Asura_Maths::Max(GetOBBHalfExtentsY(), GetOBBHalfExtentsZ());
+            } else {
+                xAxis = Asura_AVector3(0.0f, 0.0f, GetOBBHalfExtentsZ());
+                fRadius = Asura_Maths::Max(GetOBBHalfExtentsX(), GetOBBHalfExtentsY());
+            }
+            return;
+        }
+        if (GetOBBHalfExtentsY() > GetOBBHalfExtentsZ()) {
+            xAxis = Asura_AVector3(0.0f, GetOBBHalfExtentsY(), 0.0f);
+            fRadius = Asura_Maths::Max(GetOBBHalfExtentsX(), GetOBBHalfExtentsZ());
+            return;
+        }
+        xAxis = Asura_AVector3(0.0f, 0.0f, GetOBBHalfExtentsZ());
+        fRadius = Asura_Maths::Max(GetOBBHalfExtentsX(), GetOBBHalfExtentsY());
+    }
     const Asura_AVector3 &GetOBBCentreOffset() const;
     bool HasCollisionMesh() const;
-    const Asura_CollisionMesh *GetCollisionMesh() const;
+    // match: 0x010E81A0
+    const Asura_CollisionMesh *GetCollisionMesh() const { return m_pxCollisionMesh; }
     Asura_Physics_RigidBodyDefinition(const Asura_Collision_Object *);
     Asura_Physics_RigidBodyDefinition();
     ~Asura_Physics_RigidBodyDefinition();

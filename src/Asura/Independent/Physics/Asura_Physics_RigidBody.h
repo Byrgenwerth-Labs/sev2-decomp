@@ -52,13 +52,20 @@ public:
     bool HasConstraints() const;
     const Asura_AVector3 &GetForceEffect() const;
     const Asura_AMatrix3x3 &GetOrientation() const;
-    const Asura_AVector3 &GetRenderingPosition() const;
+    // match: 0x010E8030
+    const Asura_AVector3 &GetRenderingPosition() const
+    {
+        CalculateRenderingPosition();
+        return m_xInstancePosition;
+    }
     const Asura_AVector3 &GetCentreOfMass() const;
-    const Asura_AVector3 &GetPreviousCentreOfMass() const;
+    // match: 0x010E6830
+    const Asura_AVector3 &GetPreviousCentreOfMass() const { return m_xBodyState.m_xPreviousCentreOfMass; }
     const Asura_AVector3 &GetCollisionMeshCentre() const;
     Asura_AVector3 GetHalfExtents() const;
     unsigned int GetSupportFeature(Asura_AVector3 *pxSupportPoints, const Asura_AVector3 &xAxis) const;
-    const Asura_Physics_RigidBodyDefinition *GetDefinition() const;
+    // match: 0x010E4E50
+    const Asura_Physics_RigidBodyDefinition *GetDefinition() const { return m_pxDefinition; }
     float GetInvMass(bool bReturnEffectiveValue) const;
     const Asura_AMatrix3x3 &GetInvInertiaTensorDiagonal() const;
     void SetOrientation(const Asura_AMatrix3x3 &xNewOrientation, bool bRotateAroundCentreOfMass);
@@ -179,7 +186,8 @@ public:
     int GetHandleToIgnore() const;
     void SetAssociatedEntityGuid(unsigned int uGuid);
     unsigned int GetAssociatedEntityGuid() const;
-    Asura_Physics_RigidBodyInstance::COLLISION_PROXY GetCollisionProxy() const;
+    // match: 0x010E4F30
+    Asura_Physics_RigidBodyInstance::COLLISION_PROXY GetCollisionProxy() const { return m_eCollisionProxy; }
     void SetCollisionProxy(Asura_Physics_RigidBodyInstance::COLLISION_PROXY eProxyType);
     void SetUseAsRestFrame(bool bUseAsRestFrame);
     // match: 0x0110A9A0

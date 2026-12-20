@@ -78,7 +78,8 @@ public:
     virtual bool LOSTest(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrient, const Asura_LOS_InputData *pxInput, Asura_LOS_OutputData *pxOutput) const;
     virtual const Asura_CollisionMesh *GetMesh() const;
     unsigned int GetNumberOfPolys() const;
-    unsigned int GetNumberOfVertices() const;
+    // match: 0x010E7ED0
+    unsigned int GetNumberOfVertices() const { return m_uNumberOfVertices; }
     int GetNumVerticesInPoly(unsigned int uPolyIndex) const;
     bool IsQuad(unsigned int uPolyIndex) const;
     void GetVertices(Asura_Vector_3 *axVertexArray, unsigned int uPolyIndex) const;
@@ -196,7 +197,11 @@ public:
 
         }
     }
-    const Asura_Vector_3 &GetVertex(unsigned int uIndex) const;
+    // match: 0x010E7F10
+    const Asura_Vector_3 &GetVertex(unsigned int uIndex) const {
+        ASURA_ASSERTF(uIndex<m_uNumberOfVertices, "Invalid vertex-index %d (max %d)", uIndex, m_uNumberOfVertices);
+        return m_pxVertices[uIndex];
+    }
     unsigned int GetVertexIndex(unsigned int, unsigned int) const;
     void GetNormal(unsigned int uPolyIndex, Asura_Vector_3 &xOutput) const;
     short GetFlags(unsigned int uPolyIndex) const;

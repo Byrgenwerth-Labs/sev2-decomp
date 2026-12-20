@@ -2823,8 +2823,8 @@ public:
 
 
 
+
     // match: 0x010E6440
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     void GetPrimaryAxisAndItsRadius(Asura_AVector3 &xAxis, float &fRadius) const
     {
         if (GetHalfExtentX() > GetHalfExtentY()) {
@@ -3005,6 +3005,11 @@ namespace Asura_Maths {
     {
         return Asura_Maths::Abs(fValue1 - fValue2) < fEpsilon;
     }
+
+    // addr: 0x00CC17A0
+    void FindClosestPointOnTriangle(const Asura_AVector3 &xP, const Asura_AVector3 &xA, const Asura_AVector3 &xB, const Asura_AVector3 &xC, Asura_AVector3 &xClosestPoint);
+    // addr: 0x00CC1E00
+    void FindClosestPointOnTriangle(const Asura_Vector_3 &xP, const Asura_Vector_3 &xA, const Asura_Vector_3 &xB, const Asura_Vector_3 &xC, Asura_Vector_3 &xClosestPoint);
 }
 
 // match: 0x00D208D0

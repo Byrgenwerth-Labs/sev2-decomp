@@ -292,9 +292,12 @@ public:
     Asura_Physics_BodyState *GetBodyState();
     const Asura_Physics_BodyState *GetBodyState() const;
     const Asura_AMatrix3x3 &GetOrientation() const;
-    const Asura_AVector3 &GetCentreOfMass() const;
-    const Asura_AVector3 &GetPosition() const;
-    const Asura_AVector3 &GetPreviousPosition() const;
+    // match: 0x010E6B80
+    const Asura_AVector3 &GetCentreOfMass() const { return m_xBodyState.m_xCentreOfMass; }
+    // match: 0x010E6B30
+    const Asura_AVector3 &GetPosition() const { return GetCentreOfMass(); }
+    // match: 0x010E6BC0
+    const Asura_AVector3 &GetPreviousPosition() const { return m_xBodyState.m_xPreviousCentreOfMass; }
     const Asura_AVector3 &GetLinearVelocity() const;
     const Asura_AVector3 &GetAngularVelocity() const;
     const Asura_AMatrix3x3 &GetWorldInvInertiaTensor() const;
@@ -329,9 +332,11 @@ public:
     /* 0x010C */ float m_fLastGameTimeScale;
     /* 0x0110 */ float m_fGameTimeScaledDrag;
     /* 0x0114 */ const Asura_Physics_Ragdoll_Desc_CollisionObject *m_pxDesc;
-    /* 0x0118:0 */ unsigned int m_bIgnoreObjects : 1;
     union {
-        /* 0x0118:1 */ unsigned int m_bIgnoreEnvironment : 1;
+        struct {
+            /* 0x0118:0 */ unsigned int m_bIgnoreObjects : 1;
+            /* 0x0118:1 */ unsigned int m_bIgnoreEnvironment : 1;
+        };
         /* 0x0118 */ unsigned int m_uAllBitFlags;
     };
 private:

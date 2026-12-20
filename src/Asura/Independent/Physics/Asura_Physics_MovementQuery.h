@@ -22,7 +22,8 @@ public:
     void SetOBB(const Asura_OBB &xOBB);
     const Asura_OBB &GetOBB() const;
     void SetCollisionProxy(Asura_Physics_MovementQuery::ASURA_PMQ_COLLISION_PROXY eProxy);
-    Asura_Physics_MovementQuery::ASURA_PMQ_COLLISION_PROXY GetCollisionProxy() const;
+    // match: 0x010E7FF0
+    Asura_Physics_MovementQuery::ASURA_PMQ_COLLISION_PROXY GetCollisionProxy() const { return m_eCollisionProxy; }
     void SetStopAtFirstCollision(bool bStop);
     bool GetStopAtFirstCollision() const;
     void SetFlagsToIgnore(unsigned short usFlags);
