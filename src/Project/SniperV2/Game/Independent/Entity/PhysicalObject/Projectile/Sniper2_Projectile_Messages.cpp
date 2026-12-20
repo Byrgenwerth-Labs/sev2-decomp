@@ -47,10 +47,10 @@ void Sniper2_Message_ProjectileClientUpdate::RegisterFields(unsigned short usMsg
 {
     ASURA_ASSERT(usMsgID == ASURA_MSG_CLIENTUPDATE, "invalid msg ID");
     ASURA_ASSERT(!Asura_NetMsg::FindNetMsgObject(usMsgID, usEntityClassification), "already exists");
-    unsigned char ucNumFields;
-    ucNumFields = static_cast<unsigned char>(Sniper2_Message_ProjectileClientUpdate::GetNumFields());
-    Asura_NetMsg *pxNetMsg;
-    pxNetMsg = new Asura_NetMsg(usMsgID, usEntityClassification, ucNumFields, 100);
+
+    unsigned char ucNumFields = Sniper2_Message_ProjectileClientUpdate::GetNumFields();
+
+    Asura_NetMsg *pxNetMsg = new Asura_NetMsg(usMsgID, usEntityClassification, ucNumFields, sizeof(Sniper2_Message_ProjectileClientUpdate));
     Sniper2_Message_ProjectileClientUpdate::RegisterFields(pxNetMsg);
     pxNetMsg->EndRegistration();
 }
@@ -80,10 +80,10 @@ void Sniper2_Message_GenericProjectileClientUpdate::RegisterFields(unsigned shor
 {
     ASURA_ASSERT(usMsgID == ASURA_MSG_CLIENTUPDATE, "invalid msg ID");
     ASURA_ASSERT(!Asura_NetMsg::FindNetMsgObject(usMsgID, usEntityClassification), "already exists");
-    unsigned char ucNumFields;
-    ucNumFields = static_cast<unsigned char>(Sniper2_Message_GenericProjectileClientUpdate::GetNumFields());
-    Asura_NetMsg *pxNetMsg;
-    pxNetMsg = new Asura_NetMsg(usMsgID, usEntityClassification, ucNumFields, 104);
+
+    unsigned char ucNumFields = Sniper2_Message_GenericProjectileClientUpdate::GetNumFields();
+
+    Asura_NetMsg *pxNetMsg = new Asura_NetMsg(usMsgID, usEntityClassification, ucNumFields, sizeof(Sniper2_Message_GenericProjectileClientUpdate));
     Sniper2_Message_GenericProjectileClientUpdate::RegisterFields(pxNetMsg);
     pxNetMsg->EndRegistration();
 }
