@@ -12,7 +12,7 @@ tests do).
 | `pdbx.exe extract [--force]` | writes every table (atomically) and prints the counts per table and the time; does nothing when every table is newer than the PDB, the exe and `pdbx.exe` itself, unless `--force` |
 | `pdbx.exe func <0xVA\|name\|decorated name> [...]` | one or more function cards separated by a blank line; several matches per argument are listed |
 | `pdbx.exe module <object\|index\|path substring> [--cards]` | the module card (`--cards` appends every function card of the module in source-line order); several matches are listed |
-| `pdbx.exe type <name\|0xTI>` | a class, struct, union or enum as a C++ declaration with offsets; every complete definition of the name |
+| `pdbx.exe type <name\|0xTI> [--module <object\|index\|path>]` | a class, struct, union or enum as a C++ declaration with offsets; every complete definition of the name, or with `--module` the layout that module saw |
 | `pdbx.exe data <0xVA\|name> [--count N] [--as float\|double\|int\|uint\|str\|wstr\|bytes]` | the value of a global or constant from the target image, typed from the PDB when known, raw otherwise |
 | `pdbx.exe skeleton <object\|path substring> [--lift]` | a starting `.cpp` for the module, on stdout (`--lift` replaces each body with its lifted draft) |
 | `pdbx.exe header <path\|substring>` | a draft of one header, on stdout; several matches are listed |
@@ -25,6 +25,8 @@ tests do).
 | `pdbx.exe xref --from <0xVA\|name> [--kind ...] [--max N]` | what a procedure (or a vtable, or any global holding addresses) refers to |
 | `pdbx.exe lift [<0xVA\|name\|object\|path substring>] [--all-trivial] [--stats] [--max N]` | C++ body drafts lifted from VC9 `-Od` machine code (`--all-trivial` filters to empty or <= 32 body-byte functions; `--stats` prints coverage by body-size band) |
 | `pdbx.exe place <header> <0xVA> [--from <file>] [--write]` | inserts an inline function definition (`lift` draft, or `--from <file>`) into `<header>` so its opening brace lands on its first PDB line without moving occupied lines; prints to stdout or applies with `--write` |
+| `pdbx.exe place --missing <header> [--object <obj>] [--write]` | inserts every missing PDB inline function of `<header>` (optionally only those `<obj>` owns or references via `xrefs.tsv`) as lifted drafts on their PDB lines, refusing and listing occupied ones |
+| `pdbx.exe linecheck [<file\|dir>...]` | compares every `// match:` function's opening brace (and header closing-brace range) against the PDB's line entries, listing shifts and the nearest blank lines that absorb them |
 
 The lookups run `extract` first when a table is missing or stale. A pattern is a case-insensitive substring, or a
 glob when it has `*` or `?` (`find "Asura_Volume::*"`). `func` takes an address inside a function, a decorated
@@ -110,8 +112,13 @@ struct Asura_StaticMessage {
 
 Members carry their offsets (`/* 0x0030:1 */` for a bit field at bit 1), introducing virtuals their vtable offset,
 nested types their type index. When a name has several complete definitions (an incremental link keeps each
-version of a header that some object was compiled against: 729 names here), all are printed, the one asked for by
-index first. `0x<TI>` of a forward reference prints its complete definitions; of any other type, its types.tsv row.
+version of a header that some object was compiled against: 729 names here), `type` notes that several layouts/type
+indexes exist across modules and prints all of them (the one asked for by index first). Passing
+`--module <object|index|path>` prints the single layout that module saw, resolved in order from: (1) complete type
+indices directly referenced by that module's locals or globals, (2) class methods defined in that module whose
+signatures match a definition's field list, (3) enclosing complete UDTs referenced by the module (direct member/base
+type or member byte-span fit), else (4) the latest merged surviving definition. `0x<TI>` of a forward reference
+prints its complete definitions; of any other type, its types.tsv row.
 A method's overloads are listed as the PDB's method list has them, which is the reverse of their declaration order (of
 the neighbouring overloads in a method list whose functions have their lines in one file, 2,773 pairs have decreasing
 lines and 303 increasing); `header` writes them in declaration order.
@@ -336,8 +343,9 @@ What it lifts:
   instrumentation (`mov esi/edi/ebx, esp` / `cmp reg, esp` / `_RTC_CheckEsp` checks and `cmp byte ptr [ebp-X], 0` /
   `_RTC_UninitUse` uninitialised-local guard blocks).
 - **Data, types and members:** resolves parameters and locals by `[ebp±n]` and `[ebx±n]` (16-byte SSE-aligned
-  frames) and `S_BLOCK32` scope, selects the exact complete class definition for multi-definition classes via the
-  method's `mfunction` type index, reads `__LINE__Var` statics, follows pointer and member chains (including
+  frames) and `S_BLOCK32` scope, resolves multi-definition classes using the layout of the function's own module
+  (locals, globals, methods and enclosing UDT member spans, falling back to the latest merged definition rather than
+  a stale `complete_hex`), reads `__LINE__Var` statics, follows pointer and member chains (including
   bitfields, arrays and base classes), formats enum constants, `bool` literals, `NULL`, character escapes, unsigned
   suffixes for overloaded calls, and narrowing `static_cast<T>(...)` for `-W4 -WX`.
 - **Trivial and compound idioms:** empty bodies, `return` (scalars, floats, enums, members, globals, `sret`
@@ -365,6 +373,7 @@ moving any line already occupied.
 
 ```
 pdbx.exe place <header> <0xVA> [--from <file>] [--write]
+pdbx.exe place --missing <header> [--object <obj>] [--write]
 ```
 
 - **Source text:** without `--from`, generates the function's lifted draft (`lift` + `draft_signature`, with
@@ -372,12 +381,35 @@ pdbx.exe place <header> <0xVA> [--from <file>] [--write]
   the first PDB line and statements/closing brace align to their PDB lines. With `--from <file>`, reads the
   definition from `<file>`, trims leading and trailing blank lines, finds its first opening brace `{` outside
   comments and literals, and prepends `// match: 0x<VA>` (at the first line's indentation) if none is present.
+- **Batch mode (`--missing`):** finds every non-generated inline function definition the PDB places in `<header>`
+  (grouping template instantiations and `static inline` copies by `(line, generic_name)`), skips definitions any of
+  whose addresses already carry a `// match:` annotation in `<header>`, and inserts each remaining one as a lifted
+  draft on its PDB lines. With `--object <obj>`, limits placement to definitions owned by `<obj>` or referenced from
+  `<obj>`'s procedures or contributions (`xrefs.tsv`). Definitions whose target lines are already occupied (or lack
+  room above their PDB first line) are refused and listed on stderr while non-conflicting ones are placed; exit code
+  is `1` when any definition is refused.
 - **Line preservation and conflicts:** pads the header with blank lines only when the function extends past the
   file's end; every line outside the inserted range stays at its exact original line number, preserving the file's
   line endings (`\r\n` or `\n`). If any line in the target range is already non-blank (or if the PDB first line
-  leaves no room for the lines preceding `{`), `place` refuses with exit code 1, lists the occupied line numbers
-  and their contents on stderr, and leaves `<header>` untouched.
+  leaves no room for the lines preceding `{`), single-function `place` refuses with exit code 1, lists the occupied
+  line numbers and their contents on stderr, and leaves `<header>` untouched.
 - **Output:** prints the resulting header to stdout, or applies it atomically to `<header>` with `--write`.
+
+### linecheck
+
+Checks every `// match: 0x<VA>` function definition in the given files or folders (all source and header files under
+`src\` when none is named) against the PDB's line entries (`functions.tsv` `line` and `end_line`):
+
+```
+pdbx.exe linecheck [<file|dir>...]
+```
+
+For each `// match:` function, `linecheck` locates its opening `{` and matching `}` (skipping comments, literals and
+preprocessor directives) and reports every function whose opening brace moved from `line` — and, for header inline
+functions (`.h`, `.hpp`, `.hxx`, `.inl`), any whose closing brace differs from `end_line` — showing the signed line
+delta and the nearest blank line runs (above for positive shifts to delete, below for negative shifts to absorb an
+insertion, or inside the body for an expanded header function). Exits `0` when all checked functions match their PDB
+lines, `1` when any moved, and `2` on usage or missing-path errors.
 
 ## Performance
 
@@ -397,5 +429,6 @@ and the `xref` command over them. Its header `fixture/pdbx_fixture.h` (included 
 `header` a class with one-line and multi-line inline functions and a nested enum, a class template and a function
 template instantiated twice each, and the source's classes to guess; the test checks the draft's lines, `--list`,
 and `header --bank` (`--dry-run`, exact declarations, declared-only inline methods, parameter names, guessed `.cpp`
-owners, generalised `Box<T>` and `rules_scan_types`), plus batched `func`, `module --cards` and `data` (typed and
-raw `--as`). `pick` is checked on the target only.
+owners, generalised `Box<T>` and `rules_scan_types`), plus batched `func`, `module --cards`, `data` (typed and raw
+`--as`), `place --missing [--object]`, `linecheck`, and module-aware `type --module`. `pick` is checked on the
+target only.

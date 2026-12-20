@@ -1,0 +1,55 @@
+#pragma once
+
+#include "Entity/Triggers/Asura_ClientEntity_Trigger.h"
+
+class Asura_Chunk_Stream;
+class Asura_Entity;
+class Asura_Message;
+class Asura_Quat;
+class Asura_Vector_3;
+class Asura_Volume;
+class Asura_VolumeGroup;
+
+// pdbx: 0x11E65, 68 bytes
+class Asura_ClientEntity_VolumeTrigger : public Asura_ClientEntity_Trigger {
+public:
+    virtual ~Asura_ClientEntity_VolumeTrigger();
+    static Asura_Entity *CreateFromCreateMessage(const Asura_Message *pxMessage);
+    virtual bool HandleMessage(const Asura_Message *pxMessage);
+    virtual bool Contains(const Asura_Vector_3 &xPosition) const; // vtable +0x2C
+    float DistanceFrom(const Asura_Vector_3 &xPosition) const;
+    unsigned int GetNumberOfVolumes() const;
+    Asura_Quat *GetVolumeOrient(unsigned int) const;
+    Asura_Volume *GetVolume(unsigned int);
+    void AddVolume(Asura_Volume *);
+    void RemoveVolume(Asura_Volume *);
+    void RemoveVolume(unsigned int);
+    void DisplaceVolumes(Asura_Vector_3 &);
+    const Asura_VolumeGroup *GetVolumeGroup() const;
+    void SetSpecificGuid(unsigned int);
+    unsigned int GetSpecificGuid() const;
+    virtual void Update();
+    virtual void RenderDebugInfo();
+protected:
+    Asura_ClientEntity_VolumeTrigger(unsigned short usClassification, unsigned int uGuid);
+    virtual void ReadFromClientCreateStream(Asura_Chunk_Stream &xStream);
+    virtual bool ShouldTrigger();
+    virtual bool ShouldUnTrigger();
+    virtual void OnUnTrigger();
+    virtual bool IsVolumeOccupied(); // vtable +0x30
+    virtual void Reset();
+    /* 0x0014 */ Asura_VolumeGroup *m_pxVolumeGroup;
+    /* 0x0018 */ unsigned int m_uSpecificGuid;
+    /* 0x001C:0 */ unsigned int m_bHasAlreadyTriggered : 1;
+    /* 0x001C:1 */ unsigned int m_bTriggerOnce : 1;
+    /* 0x001C:2 */ unsigned int m_bTriggerOnNotOccupied : 1;
+    /* 0x001C:3 */ unsigned int m_bTriggersOnClient : 1;
+    union {
+        /* 0x001C:4 */ unsigned int SpareBits : 28;
+        /* 0x001C */ unsigned int m_uFlags;
+    };
+    /* 0x0020 */ float m_fUntriggerDelay;
+    /* 0x0024 */ float m_fNextUntriggerTime;
+public:
+    typedef Asura_ClientEntity_Trigger PARENT;
+};
