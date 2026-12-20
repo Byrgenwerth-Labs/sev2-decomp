@@ -15,7 +15,8 @@ public:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x04
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const; // vtable +0x08
     virtual bool IsBaseOrDerivativeOf(const int iNavFunctorParamsType) const; // vtable +0x0C
-    int GetType() const;
+    // match: 0x0186E5D0
+    int GetType() const { return m_iType; }
 private:
     /* 0x0004 */ int m_iType;
     static const unsigned int uCURRENT_CHUNK_VERSION = 0;
@@ -200,9 +201,4 @@ public:
 private:
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
-}
-
-namespace Asura_Navigation {
-// match: 0x0186E5D0
-inline int NavigationFunctorParams::GetType() const { return m_iType; }
 }
