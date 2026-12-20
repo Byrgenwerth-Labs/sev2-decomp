@@ -1086,7 +1086,8 @@ public:
     void Initialise(const Asura_Lobby_PlayerData *pxData);
     void UpdateData(const Asura_Lobby_ClientStatusMsg *pxData);
     void UpdateData(const Asura_Lobby_PlayerStatusMsg *pxData);
-    const Asura_Platform_Lobby_PlayerData &GetPlatformData() const;
+    // match: 0x010C3A00
+    const Asura_Platform_Lobby_PlayerData &GetPlatformData() const { return m_xData; }
     const Asura_ReliableConnectionID &GetID() const;
     const Asura_Lobby_PlayerData *GetDataPtr() const;
     const Asura_NetPlayerID &GetPlayerID() const;

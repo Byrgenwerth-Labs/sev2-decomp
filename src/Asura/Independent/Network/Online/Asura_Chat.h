@@ -111,7 +111,8 @@ public:
     static bool IsPlayerMuted(const Asura_NetPlayerID &xPlayerID);
     static bool IsPlayerTalking(const Asura_NetPlayerID &xPlayerID);
     static bool IsMicrophoneAttached();
-    static unsigned int GetLocalPlayerMuteFlagsBitIndex();
+    // match: 0x010C39C0
+    static unsigned int GetLocalPlayerMuteFlagsBitIndex() { return s_uLocalPlayerMuteFlagsBitIndex; }
     static void RefreshPrivileges();
     static bool SendTextOnActiveChannel(const wchar_t *wszText, float &fTimeToNextSend);
     static bool SendTextOnChannel(unsigned char ucChannel, const wchar_t *wszText, float &fTimeToNextSend);
