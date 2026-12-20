@@ -2,6 +2,8 @@
 
 #define ASURA_HASH_ID_UNSET 0
 
+typedef unsigned __int64 Asura_Hash64_ID;
+
 unsigned int Asura_ConcatenateHashID(const unsigned int uInitialHash, const char *szString);
 unsigned __int64 Asura_ConcatenateHash64ID(const unsigned __int64 uInitialHash, const char *szString);
 unsigned int Asura_GetHashID(const char *szString);

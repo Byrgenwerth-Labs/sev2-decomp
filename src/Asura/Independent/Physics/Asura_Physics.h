@@ -96,11 +96,3 @@ public:
     /* 0x000C */ unsigned int m_uFlags;
     /* 0x0010 */ unsigned int m_uMarkerPoint;
 };
-
-// guess: Asura_Hierarchy_Bone_QuatKeyFrame: read by 1 modules; narrowest common header (35 readers)
-// pdbx: 0x6626, 20 bytes
-class Asura_Hierarchy_Bone_QuatKeyFrame {
-public:
-    /* 0x0000 */ Asura_Quat Quat;
-    /* 0x0010 */ float Time;
-};

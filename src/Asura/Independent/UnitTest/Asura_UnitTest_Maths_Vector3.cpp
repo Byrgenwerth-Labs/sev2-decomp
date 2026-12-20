@@ -213,8 +213,8 @@ void Asura_AVector3SubtractionTest::PerformTest() {
     xVector = xVec123 - xVecMinus123;
     ASURA_UNITTEST_CHECK(xVector == xVec246);
 }
+
 // match: 0x013543C0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AVector3ScalarMultiplicationTest::PerformTest() {
     Asura_AVector3 xVector;
     xVector = xVec123 * 2.0f;
@@ -226,8 +226,8 @@ void Asura_AVector3ScalarMultiplicationTest::PerformTest() {
     xVector = xVec123 * 0.0f;
     ASURA_UNITTEST_CHECK(xVector.ApproximatelyEquals(Asura_Maths::ZeroAVector3));
 }
+
 // match: 0x01354710
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AVector3ScalarDivisionTest::PerformTest() {
     Asura_AVector3 xVector;
     xVector = xVec246 / 2.0f;
@@ -239,9 +239,9 @@ void Asura_AVector3ScalarDivisionTest::PerformTest() {
     xVector = xVec123 / 1.0f;
     ASURA_UNITTEST_CHECK(xVector.ApproximatelyEquals(xVec123));
 }
+
 // match: 0x01354A60
-void Asura_AVector3DotProductTest::PerformTest()
-{
+void Asura_AVector3DotProductTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(0.0f, xVec001 * xVec100, 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(0.0f, xVec010 * xVec100, 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(0.0f, xVec100 * xVec010, 0.0f);
@@ -731,8 +731,8 @@ void Asura_AMatrix3x3MatrixMultiplyTest::PerformTest() {
     ASURA_UNITTEST_CHECK(Asura_AVector3(138.0f, 84.0f, 30.0f).ApproximatelyEquals(xMatrix.GetColumn2()));
 }
 // match: 0x013614A0
-void Asura_AMatrix3x3ScalingTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_AMatrix3x3ScalingTest::PerformTest() {
 
 
 
@@ -773,9 +773,9 @@ void Asura_AMatrix3x3ZeroTest::PerformTest()
         ASURA_UNITTEST_CHECK_EQUAL(0.0f, xMatrix.GetElement(u / 3, u % 3));
     }
 }
+
 // match: 0x01361B00
-void Asura_AMatrix3x3EqualityTest::PerformTest()
-{
+void Asura_AMatrix3x3EqualityTest::PerformTest() {
     Asura_AMatrix3x3 xMatrix0(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f);
     Asura_AMatrix3x3 xMatrix1(0.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f);
     Asura_AMatrix3x3 xMatrix2(1.0f, 0.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f);
@@ -799,9 +799,9 @@ void Asura_AMatrix3x3EqualityTest::PerformTest()
     ASURA_UNITTEST_CHECK(!(xMatrix0 == xMatrix8));
     ASURA_UNITTEST_CHECK(!(xMatrix0 == xMatrix9));
 }
+
 // match: 0x01362930
-void Asura_AMatrix3x3InqualityTest::PerformTest()
-{
+void Asura_AMatrix3x3InqualityTest::PerformTest() {
     Asura_AMatrix3x3 xMatrix0(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f);
     Asura_AMatrix3x3 xMatrix1(0.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f);
     Asura_AMatrix3x3 xMatrix2(1.0f, 0.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f);
@@ -827,8 +827,8 @@ void Asura_AMatrix3x3InqualityTest::PerformTest()
 }
 
 
+
 // match: 0x01363820
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_QuatRotateVectorAlignedTest::PerformTest() {
     Asura_AVector3 xTemp = Asura_Maths::IdentityQuat.RotateVector(xVec123);
     ASURA_UNITTEST_CHECK(xVec123 == xTemp);

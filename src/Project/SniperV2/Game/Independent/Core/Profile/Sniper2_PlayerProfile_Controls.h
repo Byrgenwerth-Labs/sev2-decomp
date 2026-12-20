@@ -4,6 +4,7 @@ class Asura_Chunk_Stream;
 
 // pdbx: 0x9BC8, 16 bytes
 class Sniper2_ControlsSettings {
+    friend class Sniper2_FrontEnd_Options_Controls;
 public:
     enum CONTROL_LAYOUT {
         CONTROL_LAYOUT_A = 0,

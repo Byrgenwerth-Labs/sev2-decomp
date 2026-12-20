@@ -279,8 +279,8 @@ public:
     void SetY(const float fY) { m_fY = fY; }
     void SetZ(const float fZ) { m_fZ = fZ; }
 
-
-    float GetElement(const unsigned int) const;
+    // match: 0x00CC60D0
+    float GetElement(const unsigned int fI) const { return m_afV[fI]; }
 
 
     // match: 0x0135CBA0
@@ -677,8 +677,8 @@ public:
 
 
 
-
     // match: 0x0135F160
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     void SelectGE(const Asura_AVector3 &xLHS, const Asura_AVector3 &xRHS,
                   const Asura_AVector3 &xTrue, const Asura_AVector3 &xFalse)
     {
@@ -870,12 +870,28 @@ public:
     // match: 0x00C61CD0
     Asura_AVector3 GetColumn2() const { return m_xC2; }
 
-    Asura_AVector3 GetColumn(unsigned int) const;
-    float GetElement(const unsigned int, const unsigned int) const;
+    // match: 0x00CC6120
+    Asura_AVector3 GetColumn(unsigned int u) const { return (&m_xC0)[u]; }
+    // match: 0x00CC6050
+    float GetElement(const unsigned int uR, const unsigned int uC) const { return GetColumn(uC).GetElement(uR); }
     void SetColumn0(const Asura_AVector3 &);
     void SetColumn1(const Asura_AVector3 &);
     void SetColumn2(const Asura_AVector3 &);
-    void ToMat3(Asura_Matrix_3x3 &) const;
+    // match: 0x00CC5F40
+    void ToMat3(Asura_Matrix_3x3 &xM3) const
+    {
+        xM3.e11 = GetElement(0u, 0u);
+        xM3.e12 = GetElement(0u, 1u);
+        xM3.e13 = GetElement(0u, 2u);
+
+        xM3.e21 = GetElement(1u, 0u);
+        xM3.e22 = GetElement(1u, 1u);
+        xM3.e23 = GetElement(1u, 2u);
+
+        xM3.e31 = GetElement(2u, 0u);
+        xM3.e32 = GetElement(2u, 1u);
+        xM3.e33 = GetElement(2u, 2u);
+    }
     void FromMat3(const Asura_Matrix_3x3 &);
     bool operator==(const Asura_AMatrix3x3 &) const;
     bool operator!=(const Asura_AMatrix3x3 &) const;
@@ -887,22 +903,6 @@ public:
     void Transpose();
     Asura_AVector3 ApplyTranspose(const Asura_AVector3 &) const;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -2004,7 +2004,8 @@ public:
     Asura_AMatrix4x4(const Asura_Quat &, const Asura_Vector_3 &);
     Asura_AMatrix4x4(const Asura_Matrix_3x3 &, const Asura_Vector_3 &);
     Asura_AMatrix4x4(const Asura_AMatrix4x4 &);
-    Asura_AMatrix4x4(float, float, float, float, float, float, float, float, float, float, float, float, float, float, float, float);
+    // match: 0x00CC6500
+    Asura_AMatrix4x4(const float fE11, const float fE12, const float fE13, const float fE14, const float fE21, const float fE22, const float fE23, const float fE24, const float fE31, const float fE32, const float fE33, const float fE34, const float fE41, const float fE42, const float fE43, const float fE44) { m_axColumns[0].SetElements(fE11, fE21, fE31, fE41); m_axColumns[1].SetElements(fE12, fE22, fE32, fE42); m_axColumns[2].SetElements(fE13, fE23, fE33, fE43); m_axColumns[3].SetElements(fE14, fE24, fE34, fE44); }
     void Identity();
     void Zero();
     void ToMatrix(Asura_Matrix_3x3 &) const;
@@ -2073,7 +2074,6 @@ public:
 private:
     Asura_AVector4 m_axColumns[4];
 };
-
 
 
 

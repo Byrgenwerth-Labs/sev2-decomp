@@ -240,6 +240,11 @@ extern bool evilg_Asura_UnitTest_Maths_Vector4;
 extern bool evilg_Asura_UnitTest_Memheap;
 extern bool evilg_Asura_UnitTest_Multithread;
 extern bool evilg_Asura_UnitTest_String;
+// match: 0x00CD99C0
+inline Asura_UnitTest_Test::~Asura_UnitTest_Test()
+{
+}
+
 // match: 0x012345F0
 inline void Asura_UnitTest_Test::Run(Asura_UnitTest_TestResult &xResult)
 {

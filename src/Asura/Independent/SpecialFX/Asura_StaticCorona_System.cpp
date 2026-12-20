@@ -183,9 +183,9 @@ int Asura_StaticCorona_Handler::AllocateOnLoad(int iNumberOfCoronas)
     }
     return iRetVal;
 }
+
 // match: 0x011E8650
-bool Asura_StaticCorona_Handler::IncreaseAllocation(int iAmount)
-{
+bool Asura_StaticCorona_Handler::IncreaseAllocation(int iAmount) {
 
     int iNewArraySize = m_iArraySize + iAmount;
 

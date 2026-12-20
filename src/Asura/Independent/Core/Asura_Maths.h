@@ -472,20 +472,18 @@ public:
 private:
     unsigned int m_uBits;
 };
-
-
-
+// match: 0x00CC6680
+inline Asura_Ranrot::Asura_Ranrot() { Initialise(0); }
+// match: 0x00CC66E0
+inline void Asura_Ranrot::Initialise(int iSeed) { m_iLow = iSeed; m_iHigh = ~iSeed; }
+// match: 0x00CC2F60
+inline void Asura_Ranrot::GetState(int &iLow, int &iHigh) { iLow = m_iLow; iHigh = m_iHigh; }
+// match: 0x00CC6620
+inline Asura_RandomGenerator::Asura_RandomGenerator() { m_xGenerator.Initialise(0); }
 // match: 0x01393C80
 inline void Asura_RandomGenerator::SetSeed(int iSeed) { m_xGenerator.Initialise(iSeed); }
-
-
-
-
-
-
-
-
-
+// match: 0x00CC2F00
+inline void Asura_RandomGenerator::GetCurrentState(int &iLow, int &iHigh) { m_xGenerator.GetState(iLow, iHigh); }
 
 
 
@@ -542,16 +540,14 @@ public:
 
 
 
-
-
+// match: 0x00BF68C0
+inline int Asura_Random::GetInt(int iMin, int iMax) { return s_xSharedGenerator.GetInt(iMin, iMax); }
 // match: 0x01393C30
 inline void Asura_Random::SetSeed(int iSeed) { s_xSharedGenerator.SetSeed(iSeed); }
-
-
 // match: 0x01393CE0
 inline int Asura_Random::GetSeededInt() { return GetInt(); }
-
-
+// match: 0x013ED130
+inline float Asura_Random::GetSeededFloat() { return GetFloat(); }
 
 
 
@@ -620,13 +616,15 @@ inline void Asura_Random::SetCurrentState(int iLow, int iHigh) { s_xSharedGenera
 
 
 
-
-
+// match: 0x00CF0560
+inline float Asura_Vector_2::operator[](unsigned int u) const { return Element[u]; }
 
 
 
 // match: 0x00C29E20
 inline Asura_Vector_2::Asura_Vector_2() { }
+// match: 0x013ED4A0
+inline Asura_Vector_2 &Asura_Vector_2::RandomDirectionSeeded() { return RandomDirection(); }
 
 
 
@@ -647,9 +645,10 @@ inline Asura_Vector_2::Asura_Vector_2() { }
 
 
 
-
-
-
+// match: 0x01218520
+inline Asura_Vector_2 &Asura_Vector_2::RandomDirection() { return RandomDirection(Asura_Random::GetSharedGenerator()); }
+// match: 0x01218580
+inline Asura_Vector_2 &Asura_Vector_2::RandomVector() { return RandomVector(Asura_Random::GetSharedGenerator()); }
 
 
 
@@ -875,9 +874,10 @@ inline float *Asura_Matrix_3x3::operator[](int iIdx)
 {
     return Element[iIdx];
 }
-
-
-
+// match: 0x00CC4B30
+inline Asura_Vector_3 Asura_Matrix_3x3::GetColumn0() const { return Asura_Vector_3(e11, e21, e31); }
+// match: 0x00CC4BB0
+inline Asura_Vector_3 Asura_Matrix_3x3::GetColumn1() const { return Asura_Vector_3(e12, e22, e32); }
 
 
 
@@ -1307,14 +1307,44 @@ public:
 
 
 
+// match: 0x013AA560
+// stop: VC9 -ZI emits __LINE__Var for out-of-line inline; original defined Shrink in-class at line 1311 (Asura_Bounding_Box is at line 315 in shared PCH)
+inline void Asura_Bounding_Box::Shrink(const float fDecrease)
+{
+    ASURA_ASSERT(( fDecrease >= 0.0f ), "Asura_Bounding_Box::Shrink - must shrink by a +ve amount.");
 
+    MinX = MinX + fDecrease;
+    if (MinX > MaxX) {
 
+        MinX = MaxX;
+    }
+    MinY = MinY + fDecrease;
+    if (MinY > MaxY) {
 
+        MinY = MaxY;
+    }
+    MinZ = MinZ + fDecrease;
+    if (MinZ > MaxZ) {
 
+        MinZ = MaxZ;
+    }
 
+    MaxX = MaxX - fDecrease;
+    if (MinX > MaxX) {
 
+        MaxX = MinX;
+    }
+    MaxY = MaxY - fDecrease;
+    if (MinY > MaxY) {
 
+        MaxY = MinY;
+    }
+    MaxZ = MaxZ - fDecrease;
+    if (MinZ > MaxZ) {
 
+        MaxZ = MinZ;
+    }
+}
 
 
 
@@ -1345,45 +1375,15 @@ public:
 
 
 
+// match: 0x00CA7F70
+inline float Asura_Bounding_Box::GetSurfaceArea() const
+{
+    const float fLength = MaxX - MinX;
+    const float fWidth = MaxZ - MinZ;
+    const float fHeight = MaxY - MinY;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return (fLength * fWidth + fHeight * fWidth + fLength * fHeight) * 2.0f;
+}
 
 
 
@@ -1813,6 +1813,8 @@ public:
     bool operator!=(const Asura_IntVector_2 &) const;
     void Zero();
 };
+// match: 0x00CC6390
+inline Asura_IntVector_2::Asura_IntVector_2(int x0, int y0) { iX = x0; iY = y0; }
 // match: 0x012F21C0
 inline int &Asura_IntVector_2::operator[](unsigned int u) { return iElement[u]; }
 
@@ -1867,8 +1869,6 @@ namespace Asura_Maths {
 // addr: 0x01A488A4
 extern const Asura_IntVector_2 ZeroIntVector2;
 }
-
-
 
 
 
@@ -2663,8 +2663,8 @@ public:
         m_xCentre.Zero();
         m_xOrientation.Identity();
     }
-
     // match: 0x00DA5E30
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB)
     {
         SetHalfExtents(xBB);
@@ -3019,3 +3019,23 @@ inline float Asura_Bounding_Rectangle::GetWidth() const { return Asura_Maths::Ab
 
 // match: 0x00CF0D20
 inline float Asura_Bounding_Rectangle::GetHeight() const { return Asura_Maths::Abs(MaxY - MinY); }
+
+// match: 0x00FC4310
+inline void Asura_Bounding_Rectangle::Clip(const Asura_Bounding_Rectangle &xParentRect, const Asura_Bounding_Rectangle &xChildRect)
+{
+    if (xParentRect.MinX > xChildRect.MaxX || xChildRect.MinX > xParentRect.MaxX || xParentRect.MinY > xChildRect.MaxY || xChildRect.MinY > xParentRect.MaxY) {
+        MaxX = MinX;
+        MaxY = MinY;
+    } else {
+        MinX = (xParentRect.MinX > xChildRect.MinX) ? xParentRect.MinX : xChildRect.MinX;
+        MaxX = (xChildRect.MaxX > xParentRect.MaxX) ? xParentRect.MaxX : xChildRect.MaxX;
+        MinY = (xParentRect.MinY > xChildRect.MinY) ? xParentRect.MinY : xChildRect.MinY;
+        MaxY = (xChildRect.MaxY > xParentRect.MaxY) ? xParentRect.MaxY : xChildRect.MaxY;
+    }
+}
+
+// match: 0x00FC42B0
+inline void Asura_Bounding_Rectangle::Clip(const Asura_Bounding_Rectangle &xParentRect)
+{
+    Clip(xParentRect, *this);
+}

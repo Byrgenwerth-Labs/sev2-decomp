@@ -344,9 +344,9 @@ void Asura_Volume_Cylinder::RotateAbout(const Asura_Vector_3 &xCentre, const Asu
     m_xPosition = m_xPosition * xOri;
     m_xPosition += xCentre;
 }
+
 // match: 0x013AC8A0
-void Asura_Volume_Cylinder::MoveVolume(const Asura_Quat &xRotate, const Asura_Vector_3 &xOffset)
-{
+void Asura_Volume_Cylinder::MoveVolume(const Asura_Quat &xRotate, const Asura_Vector_3 &xOffset) {
     if (xRotate.w == 1.0f) {
 
         m_xPosition += xOffset;

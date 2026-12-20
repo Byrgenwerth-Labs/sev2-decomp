@@ -1,0 +1,189 @@
+#pragma once
+
+#include "Collections/Asura_Collection_Vector.h"
+#include "GUIMenu/Asura_GUIMenu_CommandConsole.h"
+#include "GUIMenu/Asura_GUIMenu_Root.h"
+#include "Rendering/Asura_Colour.h"
+
+class Asura_Bounding_Rectangle;
+class Asura_Chunk_Stream;
+class Asura_GUIMenu_Widget_Base;
+class Asura_GUIMenu_Widget_Button;
+class Asura_GUIMenu_Widget_Group;
+template <typename T> class Asura_LinkList;
+struct Asura_Message_GUIMenu_Notify;
+class Asura_Vector_2;
+
+// pdbx: 0x24913, 396 bytes, vtable 0x0196AE88
+class Asura_GUIMenu_Menu_Page : public Asura_GUIMenu_Root {
+public:
+    enum DisplayPriority {
+        HUD_LOW = 50,
+        HUD_NORMAL = 60,
+        HUD_HIGH = 70,
+        BACKGROUND_LOW = 100,
+        BACKGROUND_NORMAL = 200,
+        BACKGROUND_HIGH = 300,
+        LOW = 400,
+        NORMAL = 500,
+        HIGH = 600,
+        POPUP_LOW = 700,
+        POPUP_NORMAL = 800,
+        POPUP_HIGH = 900,
+        FOREGROUND_LOW = 1000,
+        FOREGROUND_NORMAL = 1100,
+        FOREGROUND_HIGH = 1200,
+    };
+    typedef Asura_GUIMenu_Root PARENT;
+    Asura_GUIMenu_Menu_Page();
+    virtual ~Asura_GUIMenu_Menu_Page();
+    virtual bool HandleMessage(const Asura_Message_GUIMenu_Notify *pxMessage);
+    virtual void Update(float fElapsedTime);
+    virtual void Render(unsigned int uState);
+    virtual void Copy(const Asura_GUIMenu_Root *pxSource);
+    virtual void CopySpecial(const Asura_GUIMenu_Root *pxSource, Asura_GUIMenu_Root::Copy_Special eCopyType);
+    virtual void Resize(const Asura_Bounding_Rectangle &xBounds);
+    virtual void Resize(const float fNewWidth, const float fNewHeight); // vtable +0xB4
+    virtual unsigned int ProcessInputActivity(const Asura_GUIMenu_Input &xInput);
+    virtual bool IsWidgetOnMenu(unsigned int uHashId); // vtable +0xB8
+    virtual void ForceGenerateAllSubIDs();
+    virtual bool Whisper(const Asura_Message_GUIMenu_Notify *pxNotify);
+    virtual bool AddToThisContainer(Asura_GUIMenu_Root *pxObject);
+    unsigned int GetStartupWidgetID() const;
+    void ResetStartupWidgetID();
+    void ValidateStartUpWidgets();
+    unsigned int GetStartupOverrideWidgetID() const;
+    void SetStartupOverrideWidgetID(unsigned int uHashStartupOverrideWidgetID);
+    unsigned int GetActiveWidgetHash() const;
+    Asura_GUIMenu_Root *GetActiveWidget();
+    const Asura_GUIMenu_Root *GetActiveWidget() const;
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion);
+    const Asura_Vector_2 &GetVirtualSize() const;
+    void GetUnscaledVirtualBounds(Asura_Bounding_Rectangle &xBounds) const;
+    bool HasVirtualSize() const;
+    void GetBackMenuAndWidgetHash(unsigned int &uOutMenuHash, unsigned int &uOutWidgetHash, bool bGetLocalOnly);
+    unsigned int GetBackMenuHash(bool bGetLocalOnly) const;
+    void ClearBackMenuHash();
+    void SetBackMenuHash(unsigned int uBackMenuHash, unsigned int uBackWidgetHash);
+    unsigned int *GetMenuPageFlagsPtr();
+    void SetMenuPageFlags(unsigned int uFlags);
+    unsigned int GetMenuPageFlags() const;
+    bool DoesMenuRenderWidescreenBars() const;
+    bool CanBackIntoThisMenu() const;
+    bool CanBackOutOfThisMenu() const;
+    bool CanKeyPressBackOutOfThisMenu() const;
+    bool ShouldCloseMenuOnBackAction() const;
+    void BackOut();
+    bool CanAutoResize();
+    bool IsFadingOut() const;
+    bool IsFadingIn() const;
+    unsigned int GetState() const;
+    const Asura_GUIMenu_ConsoleCmd *GetOnInitCommand() const;
+    const Asura_GUIMenu_ConsoleCmd *GetOnDeInitCommand() const;
+    const Asura_GUIMenu_ConsoleCmd *GetOnUpdateCommand() const;
+    const Asura_GUIMenu_ConsoleCmd *GetOnBackCommand() const;
+    void IncRefCount();
+    void DecRefCount();
+    unsigned int GetRefCount();
+    float GetTimeActive() const;
+    float GetTransitionAnimTime() const;
+    float GetTimeFocused() const;
+    bool ShouldPause() const;
+    void AutoResize();
+    bool SelectBestWidget();
+    bool SelectWidget(unsigned int uWidgetHash);
+    void DeselectActiveWidget();
+    void EnableBackTransitionMode();
+    bool IsBackTransitionModeEnabled();
+    void EnableCloseImediateMode();
+    bool IsCloseImediateModeEnabled();
+    Asura_GUIMenu_Menu_Page::DisplayPriority GetDisplayPriority() const;
+    void SetDisplayPriority(Asura_GUIMenu_Menu_Page::DisplayPriority);
+    static int ComparePriorities(Asura_GUIMenu_Menu_Page::DisplayPriority ePriorityA, Asura_GUIMenu_Menu_Page::DisplayPriority ePriorityB);
+    static int CompareMenuPagePriorities(Asura_GUIMenu_Menu_Page *pxOne, Asura_GUIMenu_Menu_Page *pxTwo);
+    static Asura_GUIMenu_Menu_Page::DisplayPriority GetMinRenderPriority();
+    static void SetMinRenderPrioirty(Asura_GUIMenu_Menu_Page::DisplayPriority ePriority);
+    void SetAllowedFocus(bool bAllowedFocus);
+    bool GetAllowedFocus();
+    bool IsLayerType();
+    void SetLayerType(bool);
+    unsigned int GetNumberLayers();
+    Asura_LinkList<unsigned int> *GetLayerList();
+    void AddLayer(unsigned int uLayerHashID);
+    void AddLayer(Asura_GUIMenu_Menu_Page *pxPage);
+    void RemoveLayer(unsigned int uLayerHashID);
+    void RemoveLayer(Asura_GUIMenu_Menu_Page *pxPage);
+    void ReplaceLayer(unsigned int uOldLayerHashID, unsigned int uNewLayerHashID);
+    bool IsLayer(unsigned int uLayerHashID);
+    bool IsLayer(Asura_GUIMenu_Menu_Page *pxPage);
+    bool IsLayerRecursive(unsigned int uLayerHashID, int iDepth);
+    bool IsLayerRecursive(Asura_GUIMenu_Menu_Page *pxPage, int iDepth);
+    bool CanRecieveInput() const;
+    bool CanRecieveInputWhenNotSelected() const;
+    bool InitLayer(Asura_GUIMenu_Menu_Page *pxParentPage);
+    bool DeInitLayer(Asura_GUIMenu_Menu_Page *pxParentPage);
+    bool WillRender();
+    bool IsRenderToTexture();
+    void EnableRenderToTexture(bool bEnable);
+    Asura_RGBA GetClearColour();
+    void SetClearColour(Asura_RGBA);
+    Asura_Collection_Vector<unsigned int> *GetInitialWidgetList();
+    const Asura_Collection_Vector<unsigned int> *GetInitialWidgetListConst() const;
+    Asura_GUIMenu_Widget_Button *GetTrapBackKeyPressButton();
+protected:
+    Asura_GUIMenu_Widget_Button *GetTrapBackKeyPressButton(Asura_GUIMenu_Widget_Group *pxGroup);
+public:
+    void SuppressInputUntilClosed(Asura_GUIMenu_Menu_Page *pxPage);
+    bool IsSuppressingInputWhileMenuCloses();
+    float GetPageTurnOffset() const;
+protected:
+    void UpdateAllowPageTurn();
+    bool ActiveWidgetPreventsBackKey();
+    void SetState(unsigned int uState);
+    virtual bool OnInit(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xBC
+    virtual bool OnDeInit(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xC0
+    virtual bool OnDataChange(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xC4
+    virtual bool OnDataRequest(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xC8
+    virtual bool OnClicked(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xCC
+    virtual bool OnRollIn(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xD0
+    virtual bool OnRollOut(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xD4
+    virtual bool OnEnable(const Asura_Message_GUIMenu_Notify *pxMessage); // vtable +0xD8
+    virtual float GetLongestAnimatorDuration(unsigned int uStateFlags) const;
+    virtual float GetTransitionDuration(unsigned int uStateFlag) const;
+    void ProcessStateChangeTrigger(unsigned int uNewState);
+    /* 0x00A8 */ Asura_GUIMenu_Root *m_pxActiveWidget;
+    /* 0x00AC */ unsigned int m_uHashActiveWidget;
+    /* 0x00B0 */ unsigned int m_uStartupWidgetOverride;
+    /* 0x00B4 */ unsigned int m_uHashBackMenuID;
+    /* 0x00B8 */ unsigned int m_uHashBackWidgetID;
+    /* 0x00BC */ unsigned int m_uMenuPageFlags;
+    /* 0x00C0 */ Asura_GUIMenu_ConsoleCmd m_xOnInitCommand;
+    /* 0x00DC */ Asura_GUIMenu_ConsoleCmd m_xOnDeInitCommand;
+    /* 0x00F8 */ Asura_GUIMenu_ConsoleCmd m_xOnUpdateCommand;
+    /* 0x0114 */ Asura_GUIMenu_ConsoleCmd m_xOnBackCommand;
+    /* 0x0130 */ Asura_Vector_2 m_xVirtualSize;
+private:
+    Asura_GUIMenu_Widget_Base *FindWidget(const unsigned int uHashWidgetID) const;
+    Asura_GUIMenu_Widget_Base *FindBestWidget() const;
+    void RemoveActiveWidget();
+    /* 0x0138 */ unsigned int m_uMenuState;
+    /* 0x013C */ float m_fStateTimer;
+    /* 0x0140 */ float m_fFocusTimer;
+    /* 0x0144 */ unsigned int m_uRefCount;
+    /* 0x0148 */ bool m_bTransBack;
+    /* 0x0149 */ bool m_bCloseImediate;
+    /* 0x014C */ Asura_GUIMenu_Menu_Page::DisplayPriority m_eDisplayPriority;
+    /* 0x0150 */ bool m_bAllowedFocus;
+    /* 0x0154 */ Asura_LinkList<unsigned int> *m_pxLayerPages;
+    /* 0x0158 */ bool m_bLayer;
+    /* 0x0159 */ bool m_bRenderToTexture;
+    /* 0x015C */ Asura_RGBA m_xClearColour;
+    static Asura_GUIMenu_Menu_Page::DisplayPriority s_eMinRenderPriority;
+    /* 0x016C */ Asura_Collection_Vector<unsigned int> m_xInitialWidgetList;
+    /* 0x017C */ Asura_GUIMenu_Menu_Page *m_pxSuppressInputUntilMenuClosed;
+    /* 0x0180 */ float m_fPageTurnOffset;
+    /* 0x0184 */ float m_fPageTurnSnappedOffset;
+    /* 0x0188 */ bool m_bPageTurning;
+    /* 0x0189 */ bool m_bAllowPageTurnLeft;
+    /* 0x018A */ bool m_bAllowPageTurnRight;
+};
