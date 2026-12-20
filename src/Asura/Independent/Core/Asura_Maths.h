@@ -3038,3 +3038,10 @@ inline void Asura_Bounding_Rectangle::Clip(const Asura_Bounding_Rectangle &xPare
 {
     Clip(xParentRect, *this);
 }
+
+namespace Asura_Maths {
+union Asura_IntOrFloat {
+    int I;
+    float F;
+};
+}
