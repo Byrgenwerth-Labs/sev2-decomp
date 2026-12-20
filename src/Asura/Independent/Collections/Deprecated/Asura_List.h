@@ -592,7 +592,12 @@ private:
 template<class T>
 class Asura_List_ReverseIt {
 public:
-    Asura_List_ReverseIt(Asura_List<T> &);
+    // match: 0x0140A360
+    Asura_List_ReverseIt(Asura_List<T> &xList)
+    {
+        m_pxList = &xList;
+        Restart();
+    }
 
     // match: 0x013F55D0
     Asura_List_ReverseIt(Asura_List<T> *pxList)
@@ -609,7 +614,15 @@ public:
         return m_pxCurrentNode->m_pxObject;
     }
 
-    void DeleteCurrent();
+    // match: 0x0140A400
+    void DeleteCurrent()
+    {
+        if (m_pxCurrentNode) {
+            Asura_List_Node<T> *pxNode = m_pxCurrentNode;
+            Next();
+            m_pxList->RemoveNodeFromList(pxNode);
+        }
+    }
 
 
 
@@ -643,7 +656,8 @@ public:
         }
     }
 
-    bool Done() const;
+    // match: 0x0140A500
+    bool Done() const { return m_pxCurrentNode == NULL; }
 
 
 

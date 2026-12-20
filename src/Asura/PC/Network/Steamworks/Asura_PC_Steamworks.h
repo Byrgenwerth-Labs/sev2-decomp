@@ -281,7 +281,6 @@ private:
 
 
 
-
 // vtable: 0x019C0034
 template<class T>
 class Asura_PC_Steam_Callback : public CCallbackBase {
