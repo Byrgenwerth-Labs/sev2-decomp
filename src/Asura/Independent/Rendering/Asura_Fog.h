@@ -1,8 +1,52 @@
 #pragma once
 
-class Asura_Fog_Parameters;
-class Asura_RGBA;
-class Asura_Vector_2;
+#include "Rendering/Asura_Colour.h"
+
+class Asura_Chunk_Stream;
+template <typename T> class Asura_Graph;
+
+class Asura_Fog_Parameters {
+public:
+    unsigned int GetFogColourAsUint();
+    const Asura_RGBA &GetFogColour();
+    float GetFogNearPlane();
+    float GetFogFarPlane();
+    float GetFogValueAtFarPlane();
+    float GetOneOverFogPlaneSeparation();
+    float GetSkyboxFogBlendFactor();
+    const Asura_Vector_2 &GetGraphFogPoint();
+    bool IsGraphFogEnabled();
+    float GetFogDensityAtDistance(float);
+    void SetFogColour(float, float, float);
+    void SetFogColour(const Asura_RGBA &);
+    void SetFogNearPlane(float);
+    void SetFogFarPlane(float);
+    void SetFogValueAtFarPlane(float);
+    void SetSkyboxFogBlendFactor(float);
+    void CalculateLerpConstant();
+    void EnableGraphFog(bool);
+    void SetGraphFogPoint(const Asura_Vector_2 &);
+    void DestroyGraphFogGraph();
+    void BlendParameters(Asura_Fog_Parameters &, float);
+    bool ReadFromChunkStream(Asura_Chunk_Stream &);
+    void WriteToChunkStream(Asura_Chunk_Stream &) const;
+    Asura_Fog_Parameters();
+    ~Asura_Fog_Parameters();
+    Asura_Fog_Parameters &operator=(const Asura_Fog_Parameters &);
+
+private:
+    Asura_RGBA m_xFogColour;
+    unsigned int m_uFogColourRGB;
+    float m_fFogNearPlane;
+    float m_fFogFarPlane;
+    float m_fFogValueAtFarPlane;
+    float m_fOneOverFogPlaneSeparation;
+    float m_fSkyboxFogBlendFactor;
+    bool m_bGraphFogEnabled;
+    Asura_Vector_2 m_xGraphFogExtraPoint;
+    Asura_Graph<float> *m_pxGraphFogGraph;
+    static const unsigned int s_uChunkVersion;
+};
 
 class Asura_Fog {
 public:

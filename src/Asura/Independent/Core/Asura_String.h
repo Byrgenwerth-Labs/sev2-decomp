@@ -17,8 +17,8 @@ public:
     static bool GetBoolValue(const char *szToConvert, bool *pbValue);
     static bool GetFloatValue(const wchar_t *szToConvert, float *pfValue);
     static bool GetFloatValue(const char *szToConvert, float *pfValue);
-    static bool GetIntValue(const wchar_t *szToConvert, int *piValue, bool bForceHex);
-    static bool GetIntValue(const char *szToConvert, int *piValue, bool bForceHex);
+    static bool GetIntValue(const wchar_t *szToConvert, int *piValue, bool bForceHex = false);
+    static bool GetIntValue(const char *szToConvert, int *piValue, bool bForceHex = false);
 
 
     static void ToString(const Asura_Vector_3 &xValue, Asura_String &xString);

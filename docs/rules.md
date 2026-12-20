@@ -78,7 +78,7 @@ function.
 | R1 | a forward declaration whose class key differs from the definition's; a definition or forward declaration whose class key differs from the PDB's (`class` against LF_STRUCTURE): the key is part of the decorated name |
 | R1 | a unit (`.c`/`.cpp`) defines a type the PDB has and the PDB shows it shared: a method of it in a header, or in another module |
 | R2 | an `extern` variable declaration in a unit (namespace or block scope); a global defined in a header (not `extern`, `static`, a `typedef`, top-level `const`/`constexpr`, a template or `__declspec(selectany)`); a global declared `extern` in two headers (the message says when the types differ) |
-| R13 | a `virtual` method whose name the PDB's class (any of its definitions) has no virtual method of; a padding virtual (`vfunc3`, `Virtual12`, `vf`, `vfn`, `func`, `dummy`, `pad`, `unk` with a numeric tail) the PDB's class does not have |
+| R13 | a `virtual` method whose name the PDB's class (any of its definitions, with template arguments erased on owner and member names, e.g. `~Sniper2_Interpolator<T>`) has no virtual method of; a padding virtual (`vfunc3`, `Virtual12`, `vf`, `vfn`, `func`, `dummy`, `pad`, `unk` with a numeric tail) the PDB's class does not have |
 | annot | `// stop:` and `// pending:` on one annotation; `// pending:` without a rule id (`R<n>`) or without a reason; `// pending:` after anything but `match:`; `// stop:` without a reason, `// stop: ORIGINAL-ASM:` without evidence, `// stop:` after `addr:` or `vtable:`; a `stop:`/`pending:` line under no annotation; an address that is not one `0x` hex number; `match:` not followed by a function definition (a declaration takes `addr:`); `data:` not followed by a variable definition, or on an `extern`; `vtable:` not followed by a class definition; `addr:` followed by nothing; an address annotated twice by `match:` or `data:` |
 
 ### Style tier: warnings
@@ -96,7 +96,8 @@ function.
 
 Idioms of the era that pass: empty loop bodies (`while (*d++ = *s++) ;`, `while (x) { ; }`), `case X: ;` and
 `label: ;`, `x = y = 0;`, empty function bodies, `static_cast` and `const_cast` of `this`, byte-pointer arithmetic
-that no cast dereferences (`(char *)pBuf + uOffset`), `(void)Call();`, `*(float *)&uBits`.
+that no cast dereferences (`(char *)pBuf + uOffset`), `(void)Call();`, `*(float *)&uBits`, call statements with
+address-of or dereference arguments (`InitializeCriticalSection(&m_xCriticalSection);`, `Consume(*p);`).
 
 ## Not checked
 

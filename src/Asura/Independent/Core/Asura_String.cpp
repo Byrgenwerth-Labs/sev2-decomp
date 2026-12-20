@@ -1811,8 +1811,8 @@ int Asura_StringUtil::Compare(const wchar_t *wszString1, const wchar_t *wszStrin
         return wcscmp(wszString1, wszString2);
     }
 }
+
 // match: 0x00CE2AB0
-// stop: REFERENT recursive call at +0x149 targets ILT 0x00AE6E86 back to 0x00CE2AB0 (tool gap)
 bool Asura_StringUtil::CompareAgainstWildcardString(const char *szString, const char *szWildcard, bool bIgnoreCase)
 {
     if (!szString || !szWildcard) return false;

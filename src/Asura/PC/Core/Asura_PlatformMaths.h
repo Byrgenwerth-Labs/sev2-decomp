@@ -40,10 +40,10 @@ static inline float Power(float fVal, float fPower)
 }
 
 
-
-
-
-
+// match: 0x0134FB60
+static inline float DegToRad(float deg) {
+    return deg * DegToRadConstant;
+}
 // match: 0x0115BA20
 static inline float RadToDeg(float fRad)
 {
@@ -126,20 +126,20 @@ static inline float Abs(float f)
 
 
 
+// match: 0x00BE1660
+static inline unsigned int GetCeilLog2(unsigned int uValue)
+{
+    unsigned int uLog2 = 0;
+    unsigned int uCmp = 1;
 
+    while (uCmp < uValue)
+    {
+        uCmp <<= 1;
+        uLog2++;
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
+    return uLog2;
+}
 
 
 
@@ -204,7 +204,7 @@ static inline float ArcSine(float sine)
 {
     return asinf(sine);
 }
-// match: 0x011E8240
+// match: 0x0134FD60
 static inline float ArcCosine(float cosine) {
     return acosf(cosine);
 }
@@ -238,11 +238,11 @@ static inline void SinCos(float fAngle, float &fOutputSine, float &fOutputCos)
 }
 
 
-
-
-
-
-
+// match: 0x0134FE90
+static inline void SinCos2(float fAngle1, float fAngle2, float &fOutputSine1, float &fOutputCos1, float &fOutputSine2, float &fOutputCos2) {
+    SinCos(fAngle1, fOutputSine1, fOutputCos1);
+    SinCos(fAngle2, fOutputSine2, fOutputCos2);
+}
 
 // match: 0x0115BB80
 static inline float Sqrt(float f)
@@ -257,16 +257,16 @@ static inline float Sqrt(float f)
 
 }
 
+// match: 0x01350C40
+static inline float InvSqrt(float f) {
 
 
 
+    _mm_store_ss(&f, _mm_sqrt_ss(_mm_load_ss(&f)));
+    f = 1.0f / f;
 
-
-
-
-
-
-
+    return f;
+}
 
 
 // match: 0x00D6BB90
@@ -713,7 +713,7 @@ inline float Asura_Vector_3::operator*(const Asura_Vector_3 &v) const
 
 
 
-
+// match: 0x01188310
 inline Asura_Vector_3 &Asura_Vector_3::RandomDirection(Asura_RandomGenerator *pxRNG)
 {
     float fLength2;
@@ -729,7 +729,7 @@ inline Asura_Vector_3 &Asura_Vector_3::RandomDirection(Asura_RandomGenerator *px
 
         fLength2 = x * x + y * y + z * z;
 
-    } while (fLength2 > 1.0f || fLength2 == 0.0f);
+    } while (fLength2 > 1.0f || 0.01f > fLength2);
 
     fLength2 = 1.0f / Asura_Maths::Sqrt(fLength2);
 
@@ -1522,4 +1522,62 @@ inline Asura_Vector_3 Asura_Bounding_Box::CalculateCentre() const
 
 
     return Asura_Vector_3((MinX + MaxX) * 0.5f, (MinY + MaxY) * 0.5f, (MinZ + MaxZ) * 0.5f);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00CD3F70
+inline bool Asura_Bounding_Box::Contains(const Asura_Vector_3 &point) const
+{
+    if (point.x >= MinX && point.x <= MaxX &&
+        point.y >= MinY && point.y <= MaxY &&
+        point.z >= MinZ && point.z <= MaxZ) {
+        return true;
+    }
+    return false;
+
 }
