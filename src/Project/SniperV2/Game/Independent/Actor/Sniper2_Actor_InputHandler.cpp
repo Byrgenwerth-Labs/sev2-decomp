@@ -676,90 +676,90 @@ unsigned short Sniper2_Actor_InputHandler::GetKeyOrAxisForControl(unsigned int u
     return static_cast<unsigned short>(Asura_Input::GetNumKeys(uCurrentControllerIndex));
 }
 // match: 0x0170D680
-// stop: incomplete: not yet reconstructed
 // Sniper2_Actor_InputHandler::UpdateInteractions
-void Sniper2_Actor_InputHandler::UpdateInteractions(Sniper2_ClientEntity_Actor &)
+void Sniper2_Actor_InputHandler::UpdateInteractions(Sniper2_ClientEntity_Actor &xClient)
 {
+    unsigned int uNewResusTarget = ASURA_GUID_UNREGISTERED;
+
+    m_bInteractControlConsumed = xClient.IsIncapacitated();
+
+    const bool bIsBlockingMove = xClient.IsCarryingBody() || xClient.IsInCover(false) ||
+        (xClient.IsMoveInProgress() && !xClient.DoesMoveAllowContextMoves());
+
+    Sniper2_Inventory_Item *pxCurrentItem = xClient.GetCurrentItem();
+    const bool bUsingWeapon = (pxCurrentItem != NULL) ?
+        (((pxCurrentItem->GetWeaponType() == SNIPER2_WT_GRENADE || pxCurrentItem->GetWeaponType() == SNIPER2_WT_ROCK) && pxCurrentItem->IsUsing(true)) ||
+        IsScoped() || LookingThroughBins()) : false;
+
+    Sniper2_Actor_MoveTestsHandler *pxMoveTestHandler = xClient.GetMoveTestsHandler();
+    if (pxMoveTestHandler != NULL && !m_bInteractControlConsumed && !bUsingWeapon && (!bIsBlockingMove || xClient.IsResuscitating())) {
+        const Sniper2_ClientEntity_PlayerInfo *pxOtherPlayer = Sniper2_ClientEntity_PlayerInfo::FindEntity(Sniper2_Game_Core::FindOtherPlayerGuid());
+        if (pxOtherPlayer != NULL) {
+            unsigned int uTeamMateGuid = pxOtherPlayer->GetPuppetGuid();
+            if (uTeamMateGuid != ASURA_GUID_UNREGISTERED) {
+                const Sniper2_ClientEntity_Actor *pxActor = Sniper2_ClientEntity_Actor::FindEntity(uTeamMateGuid);
+                if (pxActor != NULL && pxActor->IsIncapacitated()) {
+                    if (pxMoveTestHandler->CheckResuscitation(*pxActor, xClient.IsResuscitating())) {
+                        uNewResusTarget = uTeamMateGuid;
+                        Sniper2_Actor_HUDPromptHandler::AddActionPromptForMove(19, NULL, ASURA_GUID_UNREGISTERED);
+                    }
+                }
+            }
+        }
+    }
+
+    xClient.SetResuscitationTarget(uNewResusTarget);
+    m_bInteractControlConsumed |= (uNewResusTarget != ASURA_GUID_UNREGISTERED);
+
+    if (GetControlMapValue(INTERACT) != 0.0f && uNewResusTarget != ASURA_GUID_UNREGISTERED) {
+        if (!xClient.IsResuscitating()) {
+            xClient.SetResuscitating(true);
+            Asura_Message *pxMessage = Asura_Network::CreateMessage(SNIPER2_MSGID_RESUSCITATION_START, sizeof(Sniper2_Message_Resuscitation_Start), 0, NULL);
+            if (pxMessage != NULL) {
+                Sniper2_Message_Resuscitation_Start *pxData = static_cast<Sniper2_Message_Resuscitation_Start *>(pxMessage->GetData());
+                pxData->m_uResuscitationTarget = uNewResusTarget;
+                pxMessage->SetFromGuid(xClient.GetGuid());
+                pxMessage->SetToGuid(xClient.GetGuid());
+                pxMessage->UseGuaranteedDelivery();
+                Asura_Network::Send(pxMessage, true, true);
+            }
+        }
+    } else if (xClient.IsResuscitating()) {
+        Asura_Message *pxMessage = Asura_Network::CreateMessage(SNIPER2_MSGID_RESUSCITATION_ABORT, 0, 0, NULL);
+        if (pxMessage != NULL) {
+            pxMessage->SetFromGuid(xClient.GetGuid());
+            pxMessage->SetToGuid(xClient.GetGuid());
+            pxMessage->UseGuaranteedDelivery();
+            Asura_Network::Send(pxMessage, true, true);
+        }
+        xClient.SetResuscitating(false);
+    }
+
+    if (!m_bInteractControlConsumed && !bUsingWeapon && (!bIsBlockingMove || xClient.IsPlayerOnGS2())) {
+        for (Asura_Hashed_List_It<Sniper2_ClientEntity_InteractionTrigger> xInteractionIt(Sniper2_ClientEntity_InteractionTrigger::GetList(), true);
+             !xInteractionIt.Done() && !m_bInteractControlConsumed; xInteractionIt.Next()) {
+            Sniper2_ClientEntity_InteractionTrigger *pxInteraction = xInteractionIt.GetCurrent();
+            if (pxInteraction != NULL && pxInteraction->GetClassification() != 0x8020) {
+                if (pxInteraction->CanBeTriggered()) {
+                    m_bInteractControlConsumed = 1;
+                    if (GetControlMapValue(INTERACT) != 0.0f) {
+                        pxInteraction->SetTriggered();
+                    }
+                }
+            }
+        }
+
+        for (Asura_Hashed_List_It<Sniper2_ClientEntity_SearchTrigger> xSearchIt(Sniper2_ClientEntity_SearchTrigger::GetList(), true);
+             !xSearchIt.Done(); xSearchIt.Next()) {
+            Sniper2_ClientEntity_SearchTrigger *pxSearch = xSearchIt.GetCurrent();
+            if (pxSearch != NULL) {
+                if (!m_bInteractControlConsumed && pxSearch->ProcessInput(GetControlMapValue(SEARCH) != 0.0f)) {
+                    m_bInteractControlConsumed = 1;
+                }
+            }
+        }
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1681,120 +1681,121 @@ void Sniper2_Actor_InputHandler::UpdateMovement(Sniper2_ClientEntity_Actor &xCli
 
 
 
+
 // match: 0x01712930
-// stop: incomplete: not yet reconstructed
 // Sniper2_Actor_InputHandler::UpdateWeapons
-void Sniper2_Actor_InputHandler::UpdateWeapons(Sniper2_ClientEntity_Actor &)
+void Sniper2_Actor_InputHandler::UpdateWeapons(Sniper2_ClientEntity_Actor &xClient)
 {
+    bool bValidToProcessInput = ((xClient.GetSpawnTimeStamp() + 0.25f) <= Asura_Timers::GetServerAbsoluteTime()) &&
+        !xClient.IsPlayerOnGS2() && !xClient.IsCarryingBody();
+    if (!bValidToProcessInput) {
+        return;
+    }
+
+    Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = xClient.GetCurrentWeapon();
+    Sniper2_Inventory_Item *pxItem = xClient.GetCurrentItem();
+    bool bUsingItem = (pxItem != NULL && pxItem->IsUsing(false));
+
+    bool bIsAntiTank = (pxCurrentWeapon != NULL && pxCurrentWeapon->GetWeaponType() == SNIPER2_WT_RPG);
+    if (bIsAntiTank && xClient.IsProned()) {
+        xClient.SetStance(SNIPER2_CROUCH, false);
+    }
+
+    if (pxCurrentWeapon != NULL && !bUsingItem) {
+        pxCurrentWeapon->ProcessPlayerInput(xClient);
+    }
+
+    if (xClient.IsIncapacitated()) {
+        return;
+    }
+
+    if (xClient.DoesMoveAllowWeaponUsage() && !bUsingItem && !xClient.IsMounted()) {
+        Sniper2_Inventory_System *pxInventory = xClient.GetInventorySystem();
+        if (pxInventory != NULL) {
+            Sniper2_Inventory_Group *pxGroup = pxInventory->GetGroup(0xD0CDC21C);
+
+
+
+
+
+
+
+
+
+
+            ASURA_ASSERT(pxGroup, "Player has inventory but no weapon group");
+
+            if (pxGroup != NULL) {
+                SNIPER2_WEAPON_SLOT eSlot = SNIPER2_WEAPON_SLOT_NUMSLOTS;
+                bool bDisplayWeaponsAndAmmoStat = false;
+                unsigned int uNextWeaponHash = 0;
+
+                if (GetControlMapValue(SELECT_WEAPON_RIFLE) != 0.0f) {
+                    eSlot = SNIPER2_WEAPON_SLOT_SNIPERRIFLE;
+                } else if (GetControlMapValue(SELECT_WEAPON_PISTOL) != 0.0f) {
+                    eSlot = SNIPER2_WEAPON_SLOT_PISTOL;
+                } else if (GetControlMapValue(SELECT_WEAPON_OTHER) != 0.0f) {
+                    eSlot = SNIPER2_WEAPON_SLOT_OTHER;
+                }
+
+                if (eSlot != SNIPER2_WEAPON_SLOT_NUMSLOTS) {
+                    m_uCycledWeapon = xClient.GetWeaponInSlot(eSlot);
+                    m_fWeaponCycleTimer = 0.0f;
+                } else if (!IsScoped() && !LookingThroughBins()) {
+                    unsigned int uStartWeapon = m_uCycledWeapon;
+                    if (uStartWeapon == 0) {
+                        uStartWeapon = pxGroup->GetCurrentItem();
+                    }
+
+                    if (GetControlMapValue(SELECT_DIRECT_NEXT_WEAPON) != 0.0f) {
+                        m_uCycledWeapon = pxGroup->GetNextItem(uStartWeapon, true, false, true);
+                        m_fWeaponCycleTimer = dvs_fWeaponCycleDelay;
+                    } else if (GetControlMapValue(SELECT_NEXT_WEAPON) != 0.0f) {
+                        m_uCycledWeapon = pxGroup->GetNextItem(uStartWeapon, true, false, false);
+                        m_fWeaponCycleTimer = dvs_fWeaponCycleDelay;
+                    } else if (GetControlMapValue(SELECT_DIRECT_LAST_WEAPON) != 0.0f) {
+                        m_uCycledWeapon = pxGroup->GetPreviousItem(uStartWeapon, true, true);
+                        m_fWeaponCycleTimer = dvs_fWeaponCycleDelay;
+                    } else if (GetControlMapValue(SELECT_LAST_WEAPON) != 0.0f) {
+                        m_uCycledWeapon = pxGroup->GetPreviousItem(uStartWeapon, true, false);
+                        m_fWeaponCycleTimer = dvs_fWeaponCycleDelay;
+                    }
+                } else {
+                    m_fWeaponCycleTimer = 0.0f;
+                }
+
+                if (m_uCycledWeapon != 0) {
+                    uNextWeaponHash = m_uCycledWeapon;
+                    bDisplayWeaponsAndAmmoStat = true;
+
+                    if (!xClient.IsSwappingWeapon() && m_fWeaponCycleTimer <= 0.0f) {
+                        if (uNextWeaponHash != pxGroup->GetCurrentItem()) {
+                            if (uNextWeaponHash == xClient.GetWeaponInSlot(SNIPER2_WEAPON_SLOT_PISTOL)) {
+                                Asura_ServerEntity_ActionTrigger::TriggerAction(0x9D4D7CC4);
+                            } else if (pxGroup->GetCurrentItem() == xClient.GetWeaponInSlot(SNIPER2_WEAPON_SLOT_PISTOL)) {
+                                Asura_ServerEntity_ActionTrigger::TriggerAction(0x37B1A29D);
+                            }
+                        }
+
+                        pxGroup->SetCurrentItem(uNextWeaponHash, false);
+                        m_uCycledWeapon = 0;
+                        m_fWeaponCycleTimer = 0.0f;
+                    }
+                }
+
+                if (bDisplayWeaponsAndAmmoStat) {
+                    Sniper2_Actor_HUDHandler::DisplayWeaponsAndAmmo();
+                    Sniper2_Actor_HUDHandler::DisplayPetalGraph(uNextWeaponHash);
+                } else {
+                    Sniper2_Actor_HUDHandler::DisplayRifleModifier(false);
+                    Sniper2_Actor_HUDHandler::DisplayWeaponModifier(false);
+                }
+            }
+        }
+    }
+
+    m_fWeaponCycleTimer -= Asura_Timers::GetFrameTime();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1819,122 +1820,121 @@ void Sniper2_Actor_InputHandler::UpdateWeapons(Sniper2_ClientEntity_Actor &)
 
 
 // match: 0x017130C0
-// stop: incomplete: not yet reconstructed
 // Sniper2_Actor_InputHandler::UpdateItems
-void Sniper2_Actor_InputHandler::UpdateItems(Sniper2_ClientEntity_Actor &)
+void Sniper2_Actor_InputHandler::UpdateItems(Sniper2_ClientEntity_Actor &xClient)
 {
+    if (xClient.IsPlayerOnGS2() || xClient.IsCarryingBody() || xClient.IsMounted() || xClient.IsIncapacitated()) {
+        return;
+    }
+
+    Sniper2_Inventory_Item *pxCurrentItem = xClient.GetCurrentItem();
+    const Sniper2_Inventory_Item *pxNewItem = NULL;
+    Sniper2_Inventory_Item *pxCurrentWeapon = xClient.GetCurrentWeapon();
+    Sniper2_Inventory_System *pxInventory = xClient.GetInventorySystem();
+
+    if (pxInventory != NULL && (pxCurrentItem == NULL || pxCurrentItem->IsIdling(true)) && !IsScoped() && !LookingThroughBins()) {
+        Sniper2_Inventory_Group *pxGroup = pxInventory->GetGroup(0x00317B13);
+        if (pxGroup != NULL) {
+            if (GetControlMapValue(SELECT_NEXT_ITEM) != 0.0f) {
+                const Sniper2_Inventory_Item *pxNextItem = pxInventory->GetItem(pxGroup->GetNextItem(true));
+                while (pxNextItem != NULL && !pxNextItem->IsSelectable() && pxNextItem != pxCurrentItem) {
+                    pxNextItem = pxInventory->GetItem(pxGroup->GetNextItem(pxNextItem->GetItemBlueprintHash(), true, false, false));
+                }
+
+                if (pxNextItem != NULL && pxNextItem != pxCurrentItem) {
+                    pxNewItem = pxNextItem;
+                    pxGroup->SetCurrentItem(pxNextItem->GetItemBlueprintHash(), false);
+                }
+
+                Sniper2_Actor_HUDHandler::DisplayWeaponsAndAmmo();
+                Sniper2_Actor_HUDHandler::DisplayNextItemModifier(true);
+            } else if (GetControlMapValue(SELECT_LAST_ITEM) != 0.0f) {
+                const Sniper2_Inventory_Item *pxPreviousItem = pxInventory->GetItem(pxGroup->GetPreviousItem(true));
+                while (pxPreviousItem != NULL && !pxPreviousItem->IsSelectable() && pxPreviousItem != pxCurrentItem) {
+                    pxPreviousItem = pxInventory->GetItem(pxGroup->GetPreviousItem(pxPreviousItem->GetItemBlueprintHash(), true, false));
+                }
+
+                if (pxPreviousItem != NULL && pxPreviousItem != pxCurrentItem) {
+                    pxNewItem = pxPreviousItem;
+                    pxGroup->SetCurrentItem(pxPreviousItem->GetItemBlueprintHash(), false);
+                }
+
+                Sniper2_Actor_HUDHandler::DisplayWeaponsAndAmmo();
+                Sniper2_Actor_HUDHandler::DisplayPreviousItemModifier(true);
+            } else if (GetControlMapValue(SELECT_GRENADE) != 0.0f && (pxCurrentItem == NULL || pxCurrentItem->GetWeaponType() != SNIPER2_WT_GRENADE)) {
+                unsigned int uNewItem = pxGroup->FindLowestPriorityItem();
+                do {
+                    pxNewItem = pxInventory->GetItem(uNewItem);
+                    if (pxNewItem != NULL && !pxNewItem->IsEmpty() && pxNewItem->GetWeaponType() == SNIPER2_WT_GRENADE) {
+                        pxGroup->SetCurrentItem(uNewItem, false);
+                        Sniper2_Actor_HUDHandler::DisplayWeaponsAndAmmo();
+                        break;
+                    }
+                    uNewItem = pxGroup->FindNextHighestPriorityItem(uNewItem);
+                } while (uNewItem != 0);
+            } else if (pxCurrentItem != NULL && pxCurrentItem->IsEmpty() && pxCurrentItem->GetWeaponType() == SNIPER2_WT_GRENADE) {
+                unsigned int uNewItem = pxGroup->FindLowestPriorityItem();
+                do {
+                    pxNewItem = pxInventory->GetItem(uNewItem);
+                    if (uNewItem != pxCurrentItem->GetItemBlueprintHash() && pxNewItem != NULL && !pxNewItem->IsEmpty() && pxNewItem->GetWeaponType() == SNIPER2_WT_GRENADE) {
+                        pxGroup->SetCurrentItem(uNewItem, false);
+                        Sniper2_Actor_HUDHandler::DisplayWeaponsAndAmmo();
+                        break;
+                    }
+                    uNewItem = pxGroup->FindNextHighestPriorityItem(uNewItem);
+                } while (uNewItem != 0);
+            } else {
+                Sniper2_Actor_HUDHandler::DisplayNextItemModifier(false);
+                Sniper2_Actor_HUDHandler::DisplayPreviousItemModifier(false);
+            }
+        }
+    }
+
+    if (pxCurrentItem->GetWeaponType() != SNIPER2_WT_TRIPMINE && pxNewItem != NULL && pxNewItem->GetWeaponType() == SNIPER2_WT_TRIPMINE) {
+        Asura_ServerEntity_ActionTrigger::TriggerAction(0xEE59BA56);
+    }
+    if (pxCurrentItem->GetWeaponType() == SNIPER2_WT_TRIPMINE && pxNewItem != NULL && pxNewItem->GetWeaponType() != SNIPER2_WT_TRIPMINE) {
+        Asura_ServerEntity_ActionTrigger::TriggerAction(0x76A4C3AF);
+    }
+    if (pxCurrentItem->GetWeaponType() != SNIPER2_WT_MINE && pxNewItem != NULL && pxNewItem->GetWeaponType() == SNIPER2_WT_MINE) {
+        Asura_ServerEntity_ActionTrigger::TriggerAction(0xB42D1A68);
+    }
+    if (pxCurrentItem->GetWeaponType() == SNIPER2_WT_MINE && pxNewItem != NULL && pxNewItem->GetWeaponType() != SNIPER2_WT_MINE) {
+        Asura_ServerEntity_ActionTrigger::TriggerAction(0x15206741);
+    }
+
+    pxCurrentItem = xClient.GetCurrentItem();
+    if (pxCurrentItem != NULL && GetControlMapValue(USE_ITEM_ONPRESS) > 0.0f) {
+        if (pxCurrentItem->IsIdling(true)) {
+            if (pxCurrentWeapon != NULL && pxCurrentWeapon->IsIdling(true) &&
+                !xClient.IsSwappingWeapon() && m_uCycledWeapon == 0 &&
+                m_eCurrentAim == AT_NOT_AIMING && m_eRequestedAim == AT_NOT_AIMING &&
+                (!xClient.IsMoveInProgress() || xClient.IsStanceTransitioning() || xClient.DoesMoveAllowWeaponUsage()) &&
+                xClient.GetMovementSpeed() != SNIPER2_MOVESPEED_FAST && pxCurrentItem->CanUse()) {
+                pxCurrentItem->RequestBeginUsage(pxCurrentItem->GetUsageType(), 0);
+                Sniper2_Actor_HUDPromptHandler::RemoveTutorialPrompt(HP_ID_USE_ITEM);
+            }
+        } else if (pxCurrentItem->IsUsing(true) && pxCurrentItem->CanUse()) {
+            pxCurrentItem->RequestEndUsage(false, 0);
+        }
+    }
+
+    if (pxCurrentItem != NULL && pxCurrentItem->IsUsing(false)) {
+        if (GetControlMapValue(USE_ITEM) <= 0.0f && pxCurrentItem->GetCanUseIdling(false, 1)) {
+            pxCurrentItem->RequestEndUsage(false, 1);
+        }
+
+        if (pxCurrentItem->IsUsing(true) && pxCurrentItem->CanCancelUsing()) {
+            if (Sniper2_Actor_HUDPromptHandler::CanRenderPromptForButtonPress(PRIMARY_ATTACK_ONPRESS)) {
+                Sniper2_Actor_HUDPromptHandler::AddPrompt(HP_TYPE_ACTION, HP_ID_CANCEL_USE_ITEM, NULL, ASURA_GUID_UNREGISTERED);
+            }
+
+            if (GetControlMapValue(PRIMARY_ATTACK_ONPRESS) > 0.0f) {
+                pxCurrentItem->RequestEndUsage(false, 2);
+            }
+        }
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

@@ -83,11 +83,11 @@ public:
     unsigned int GetNumItems() const;
     unsigned int GetNumSelectableItems() const;
     unsigned int GetNumInactiveItems() const;
-    unsigned int GetNextItem(const unsigned int uCurrentHash, const bool bAllowWrap, const bool bAllowUnselectable, bool bAllowDirectSelectionOverride) const;
+    unsigned int GetNextItem(const unsigned int uCurrentHash, const bool bAllowWrap, const bool bAllowUnselectable, const bool bAllowDirectSelectionOverride) const;
     // match: 0x01713AB0
     // Sniper2_Inventory_Group::GetNextItem
     unsigned int GetNextItem(const bool bAllowWrap) const { return GetNextItem(m_uCurrentItemHash, bAllowWrap, false, false); }
-    unsigned int GetPreviousItem(const unsigned int uCurrentHash, const bool bAllowWrap, bool bAllowDirectSelectionOverride) const;
+    unsigned int GetPreviousItem(const unsigned int uCurrentHash, const bool bAllowWrap, const bool bAllowDirectSelectionOverride) const;
     // match: 0x01713B20
     // Sniper2_Inventory_Group::GetPreviousItem
     unsigned int GetPreviousItem(const bool bAllowWrap) const { return GetPreviousItem(m_uCurrentItemHash, bAllowWrap, false); }
