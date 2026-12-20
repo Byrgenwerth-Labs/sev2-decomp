@@ -35,3 +35,10 @@ private:
     /* 0x0004 */ unsigned int m_uMaxEntries;
     /* 0x0008 */ unsigned int m_uNumEntries;
 };
+
+
+
+// match: 0x01203220
+inline bool Asura_PFX_RenderQueue::IsEmpty() const { return m_uNumEntries == 0u; }
+// match: 0x01202930
+inline void Asura_PFX_RenderQueue::Clear() { m_uNumEntries = 0u; }

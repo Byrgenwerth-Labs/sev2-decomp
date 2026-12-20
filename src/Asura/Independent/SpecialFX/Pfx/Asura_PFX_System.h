@@ -130,3 +130,82 @@ private:
     static Asura_Vector_3 s_xAffectorVelocity;
     static float s_fMaxLightingLuminance;
 };
+
+
+
+
+
+// match: 0x011EC520
+inline void Asura_PFX_System::AddEffectToMainUpdate(Asura_PFX_Effect *pxEffect) { Asura_PFX_System::AddEffectToTree(pxEffect, Asura_PFX_System::s_xEffectTreeMainUpdate, true); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01202000
+inline Asura_PFX_System::Asura_PFX_Deferred_Command::Asura_PFX_Deferred_Command()
+    : m_eCommandID(ASURA_PFX_DEFERRED_INVALID), m_uEffectID(0u)
+{ }
+
+
+
+
+// match: 0x01202050
+inline Asura_PFX_System::Asura_PFX_OneShotPFXSound::Asura_PFX_OneShotPFXSound()
+    : m_uSoundEventHash(0u), m_xPosition(Asura_Maths::ZeroVector3)
+{ }

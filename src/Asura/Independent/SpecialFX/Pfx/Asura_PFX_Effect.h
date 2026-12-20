@@ -232,3 +232,12 @@ inline float Asura_PFX_Effect::CalculateAirResistanceScale(const float fInputSca
     const float fDivisor = fIdealScaleFactor + fExponent - fExponent * fIdealScaleFactor;
     return (fDivisor > 0.0f) ? (fIdealScaleFactor / fDivisor) : 0.0f;
 }
+
+
+
+
+
+
+
+// match: 0x01202160
+inline void Asura_PFX_Effect::OnAddToThreadedUpdate() { m_uDynamicFlags = m_uDynamicFlags | 1024; }
