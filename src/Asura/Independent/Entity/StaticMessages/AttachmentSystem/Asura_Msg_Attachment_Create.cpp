@@ -81,6 +81,8 @@ void Asura_Msg_Attachment_Create::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
     Asura_Msg_Attachment::ReadFromChunkStream(xStream, pxStaticMessage);
     if (Asura_Chunk_StaticMessages::GetStaticMessageHeaderVersion() >= 8) {
 
+
+
         xStream >> m_uMarkerID;
         xStream >> m_uBlueprintID;
 
@@ -88,12 +90,13 @@ void Asura_Msg_Attachment_Create::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
 
 
 
-
     } else {
         unsigned int uOldVersion;
+
         xStream >> uOldVersion;
         switch (uOldVersion) {
         case 1: {
+
 
             xStream >> m_uMarkerID;
             xStream >> m_uBlueprintID;
@@ -101,12 +104,9 @@ void Asura_Msg_Attachment_Create::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
 
 
 
-
             break;
         }
         default: {
-
-
 
 
             ASURA_ASSERTF(false, "Chunk error, invalid version %d for reading", uOldVersion);

@@ -58,6 +58,7 @@ void Asura_Message_GUIMenu_Activate::ReadFromChunkStream(Asura_Chunk_Stream &xSt
     xStream >> uVersion;
 
     if (uVersion <= CURRENT_VERSION) {
+
         xStream >> m_uHashMenuPageID;
     }
 }

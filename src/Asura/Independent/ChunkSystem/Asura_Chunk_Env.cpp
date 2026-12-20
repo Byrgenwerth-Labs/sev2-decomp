@@ -60,7 +60,7 @@
 
 
 // match: 0x00C27380
-// stop: relocation CRC 0x0A0C6A86 vs 0x1304F79E (data CRC 0xBD72D05E and all 1485/1485 bytes/referents match; ucIgnore scope / $LN numbering)
+// stop: relocation CRC 0x0A0C6A86 vs 0x1304F79E with data CRC 0xBD72D05E and all 1485 bytes and referents equal; the --diff solver finds no ucIgnore scope / $LN assignment in its window (8 statics, 4 labels), nor does an unbraced if (Version >= 7)
 bool Asura_Chunk_Environment_ModuleList::Process(int fileHandle)
 {
     ASURA_ASSERT(Version<=ASURA_CHUNK_ENVIRONMENT_MODULELIST_VERSION, "Unknown chunk version");
@@ -114,16 +114,15 @@ bool Asura_Chunk_Environment_ModuleList::Process(int fileHandle)
 
 
 
-
     pxEnvironment = Asura_Environment_System::CreateEnvironment(envname);
 
     if (pxEnvironment == NULL) {
+
 
         ASURA_ASSERTF(false, "Failed to get environment \"%s\" when loading file \"%s\".", envname, Asura_FileAccess::GetFilename(fileHandle));
 
         return false;
     }
-
 
 
     Asura_Environment_System::SetCurrentEnvironment(pxEnvironment);
@@ -219,6 +218,7 @@ bool Asura_Chunk_Environment_ModuleList::Process(int fileHandle)
 
 
 
+
         Asura_FileAccess::ReadData(fileHandle, &pxDestEnvModule->m_uReqdRegions, sizeof(unsigned int), false);
         ASURA_ASSERT(pxDestEnvModule->m_uReqdRegions & (1u << pxDestEnvModule->m_uRegion), "");
 
@@ -243,11 +243,11 @@ bool Asura_Chunk_Environment_ModuleList::Process(int fileHandle)
 
 
 
-
         {
             int iChunkSize = 0;
             Asura_FileAccess::ReadData(fileHandle, &iChunkSize, sizeof(int), false);
             if (iChunkSize > 0) {
+
 
 
                 ASURA_ASSERTF(!pxDestModule->m_pxCollisionMesh, "Duplicate collision mesh for module %i.", iModule);
