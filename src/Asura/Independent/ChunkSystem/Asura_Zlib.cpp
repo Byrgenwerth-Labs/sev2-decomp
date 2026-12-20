@@ -112,7 +112,7 @@ void Asura_Zlib_Decoder::SetupCommonState()
 void Asura_Zlib_Decoder::End()
 {
     if (m_bStreamOpen) {
-        (void)inflateEnd(&m_xZlibStream);
+        inflateEnd(&m_xZlibStream);
         m_bStreamOpen = false;
     }
 }
