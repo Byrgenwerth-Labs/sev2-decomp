@@ -1303,8 +1303,8 @@ bool Asura_GUIMenu_ConditionVarManager::IsConditionMet() const
     }
     return bResult;
 }
-
 // match: 0x00F7CBA0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_GUIMenu_ConditionVarManager::Copy
 void Asura_GUIMenu_ConditionVarManager::Copy(const Asura_GUIMenu_ConditionVarManager *pxManager)
 {
