@@ -411,10 +411,10 @@ namespace Asura_Maths {
 class Asura_Ranrot {
 public:
     Asura_Ranrot();
-    void Initialise(int);
+    void Initialise(int iSeed);
     int GetInt();
-    void GetState(int &, int &);
-    void SetState(int, int);
+    void GetState(int &iLow, int &iHigh);
+    void SetState(int iLow, int iHigh);
 private:
     int m_iHigh;
     int m_iLow;
@@ -422,18 +422,19 @@ private:
 
 class Asura_RandomGenerator {
 public:
-    Asura_RandomGenerator(int);
+    Asura_RandomGenerator(int iSeed);
     Asura_RandomGenerator();
-    void SetSeed(int);
-    int GetInt(int, int);
+    // match: 0x01393C80
+    void SetSeed(int iSeed) { m_xGenerator.Initialise(iSeed); }
+    int GetInt(int iMin, int iMax);
     int GetInt();
-    unsigned int GetIntU(unsigned int, unsigned int);
+    unsigned int GetIntU(unsigned int uMin, unsigned int uMax);
     unsigned int GetIntU();
-    float GetFloat(float, float);
+    float GetFloat(float fMin, float fMax);
     float GetFloat();
     float GetNormalFloat();
-    void GetCurrentState(int &, int &);
-    void SetCurrentState(int, int);
+    void GetCurrentState(int &iLow, int &iHigh);
+    void SetCurrentState(int iLow, int iHigh);
 private:
     int GetIntInternal();
     static unsigned int I2U(int);
@@ -442,13 +443,14 @@ private:
 
 #include "Core/Asura_PlatformMaths.h"
 
-
-
-
-
-
-
-
+// match: 0x01393C30
+inline void Asura_Random::SetSeed(int iSeed) { s_xSharedGenerator.SetSeed(iSeed); }
+// match: 0x01393CE0
+inline int Asura_Random::GetSeededInt() { return GetInt(); }
+// match: 0x01393E80
+inline void Asura_Random::GetCurrentState(int &iLow, int &iHigh) { s_xSharedGenerator.GetCurrentState(iLow, iHigh); }
+// match: 0x01393EE0
+inline void Asura_Random::SetCurrentState(int iLow, int iHigh) { s_xSharedGenerator.SetCurrentState(iLow, iHigh); }
 
 
 
@@ -1994,8 +1996,6 @@ inline Asura_Euler_3::Asura_Euler_3() { }
 
 
 
-
-
 namespace Asura_Maths {
 // match: 0x00B6AFE0
 template <typename T>
@@ -2003,6 +2003,15 @@ inline T ClampToRange(const T &tValue, const T &tMin, const T &tMax)
 {
     ASURA_ASSERT(tMin <= tMax, "Invalid parameters passed to ClampToRange. Behaviour is undefined");
     return Min(Max(tValue, tMin), tMax);
+}
+
+// match: 0x01239450
+template <class T>
+inline void Sort(T &tA, T &tB)
+{
+    T tTemp = tA;
+    tA = Min(tA, tB);
+    tB = Max(tTemp, tB);
 }
 }
 

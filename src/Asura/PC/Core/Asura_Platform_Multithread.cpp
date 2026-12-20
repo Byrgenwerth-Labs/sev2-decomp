@@ -53,8 +53,8 @@ const char *Asura_PC_GetCurrentThreadName()
 
     return NULL;
 }
+
 // match: 0x013EDCB0
-// stop: match.exe cannot resolve compiler-generated function-local static guard $S1 in .bss (data and reloc CRCs match)
 void Asura_PC_SetThreadName(const char *szThreadName)
 {
     {
