@@ -36,7 +36,10 @@ typedef struct {
     StrList diffs;
     bool diff_all;
     bool temp_offset;
+    bool includes;
     bool temp_stops;
+    bool merge_check;
+    const char *merge_rev;
     bool write;
     StrList temp_stop_units;
     bool disasm;
@@ -46,10 +49,11 @@ typedef struct {
 
 static int usage(void) {
     fprintf(stderr,
-            "usage: match.exe <src/unit.cpp> [--summary] [--diff <name|0xVA> ... | --diff-all | --temp-offset] [--cmd] [--keep] [--verbose] [--rebuild]\n"
+            "usage: match.exe <src/unit.cpp> [--summary] [--diff <name|0xVA> ... | --diff-all | --temp-offset | --includes] [--cmd] [--keep] [--verbose] [--rebuild]\n"
             "       match.exe --all [--summary] [--keep] [--verbose] [--rebuild] [--jobs N]\n"
             "       match.exe --gate [--report <report.json>] [--keep] [--rebuild] [--jobs N]\n"
             "       match.exe --temp-stops [<src/unit.cpp> ...] [--write] [--keep] [--verbose] [--rebuild] [--jobs N]\n"
+            "       match.exe --merge-check [<git-rev>]\n"
             "       match.exe --disasm <0xVA|name> [<0xVA|name> ...] [--size N]\n");
     return 2;
 }
@@ -224,6 +228,12 @@ static int run_unit(Ctx *c, Job *j, const Options *o, bool quiet, Totals *tot) {
         unit_free(&u);
         return 2;
     }
+    if (o->includes) {
+        bool ok = run_unit_includes(c, &u, stdout);
+        if (!ok) fprintf(stderr, "match: %s\n", err_msg());
+        unit_free(&u);
+        return ok ? 0 : 2;
+    }
     Coff obj;
     if (!coff_load(&obj, u.obj_path)) {
         fprintf(stderr, "match: %s\n", err_msg());
@@ -329,6 +339,11 @@ static int run_unit(Ctx *c, Job *j, const Options *o, bool quiet, Totals *tot) {
                 if (o->summary && d->status == ST_MATCH && !d->claim_failed) continue;
                 print_data(d);
             }
+            bool rtc_bad = false;
+            for (size_t i = 0; i < r.ndata; i++) {
+                if (r.data[i].kind == DATA_RTC && r.data[i].status != ST_MATCH) rtc_bad = true;
+            }
+            if (rtc_bad || o->verbose) rtc_diagnose_unit(c, &u, &obj, &r, stdout);
             for (size_t i = 0; i < errors.len; i++) printf("ERROR    %s\n", errors.data[i]);
         }
         StrBuf line = {0};
@@ -474,8 +489,12 @@ static bool parse_args(int argc, char **argv, Options *o) {
             o->diff_all = true;
         } else if (strcmp(a, "--temp-offset") == 0) {
             o->temp_offset = true;
+        } else if (strcmp(a, "--includes") == 0) {
+            o->includes = true;
         } else if (strcmp(a, "--temp-stops") == 0) {
             o->temp_stops = true;
+        } else if (strcmp(a, "--merge-check") == 0) {
+            o->merge_check = true;
         } else if (strcmp(a, "--write") == 0) {
             o->write = true;
         } else if (strcmp(a, "--disasm") == 0 && i + 1 < argc) {
@@ -493,6 +512,12 @@ static bool parse_args(int argc, char **argv, Options *o) {
             vec_push(&o->disasm_targets, xstrdup(a));
         } else if (o->temp_stops) {
             vec_push(&o->temp_stop_units, xstrdup(a));
+        } else if (o->merge_check) {
+            if (o->merge_rev) {
+                fprintf(stderr, "match: --merge-check takes at most one git revision (%s, %s)\n", o->merge_rev, a);
+                return false;
+            }
+            o->merge_rev = a;
         } else if (!o->unit) {
             o->unit = a;
         } else {
@@ -500,11 +525,11 @@ static bool parse_args(int argc, char **argv, Options *o) {
             return false;
         }
     }
-    int modes = (o->unit != NULL) + o->all + o->gate + o->temp_stops + o->disasm;
+    int modes = (o->unit != NULL) + o->all + o->gate + o->temp_stops + o->merge_check + o->disasm;
     if (modes != 1) return false;
     if (o->disasm && !o->disasm_targets.len) return false;
-    if ((o->diffs.len || o->diff_all || o->temp_offset || o->cmd) && !o->unit) return false;
-    if ((o->diffs.len != 0) + o->diff_all + o->temp_offset > 1) return false;
+    if ((o->diffs.len || o->diff_all || o->temp_offset || o->includes || o->cmd) && !o->unit) return false;
+    if ((o->diffs.len != 0) + o->diff_all + o->temp_offset + o->includes + o->cmd > 1) return false;
     if (o->report && !o->gate) return false;
     if (o->write && !o->temp_stops) return false;
     if (o->jobs && !o->all && !o->gate && !o->temp_stops) return false;
@@ -520,7 +545,7 @@ static int run(int argc, char **argv) {
         return usage();
     }
     Ctx c;
-    if (!ctx_open(&c, !o.cmd)) {
+    if (!ctx_open(&c, !o.cmd && !o.includes && !o.merge_check)) {
         fprintf(stderr, "match: %s\n", err_msg());
         ctx_close(&c);
         strlist_free(&o.diffs);
@@ -544,6 +569,8 @@ static int run(int argc, char **argv) {
                 printed = true;
             }
         }
+    } else if (o.merge_check) {
+        rc = run_merge_check(&c, o.merge_rev, stdout);
     } else if (o.temp_stops) {
         tot.temp_stops = temp_stops_new(&c);
         StrList units = {0}, unmapped = {0};
