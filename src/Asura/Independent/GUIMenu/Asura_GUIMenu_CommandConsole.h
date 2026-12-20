@@ -21,6 +21,11 @@ enum Asura_GUIMenu_Display_Condition {
     NUM_ASURA_GUIMENU_CONDITIONS = 7,
 };
 
+struct Asura_GUIMenu_Display_Condition_Params {
+    int m_iDisplayConditionThreshold;
+    Asura_GUIMenu_Display_Condition m_eConditionCompare;
+};
+
 // guess: Asura_GUIMenu_LogicalOperator: read by 113 modules; narrowest common header (113 readers)
 // pdbx: 0xED56, 4 bytes
 enum Asura_GUIMenu_LogicalOperator {

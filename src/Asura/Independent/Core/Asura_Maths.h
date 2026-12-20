@@ -3039,6 +3039,15 @@ inline void Asura_Bounding_Rectangle::Clip(const Asura_Bounding_Rectangle &xPare
     Clip(xParentRect, *this);
 }
 
+// match: 0x00F8F320
+inline void Asura_Bounding_Rectangle::Displace(const Asura_Vector_2 &xDisp)
+{
+    MinX += xDisp.x;
+    MaxX += xDisp.x;
+    MinY += xDisp.y;
+    MaxY += xDisp.y;
+}
+
 namespace Asura_Maths {
 union Asura_IntOrFloat {
     int I;

@@ -301,7 +301,8 @@ public:
     void SetNameHash(const unsigned int);
     void GenerateHashID();
     virtual void ForceGenerateAllSubIDs(); // vtable +0x6C
-    const char *GetNameAsChar() const;
+    // match: 0x00F90DA0
+    const char *GetNameAsChar() const { return m_xName.GetString(); }
     const Asura_String *GetNamePointer() const;
     bool HasName();
     const Asura_String GenerateFullyQualifiedName() const;

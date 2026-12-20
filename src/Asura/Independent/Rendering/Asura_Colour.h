@@ -7,7 +7,8 @@ public:
     Asura_RGBA();
     Asura_RGBA(const Asura_RGBA &xOther);
     Asura_RGBA(float fR, float fG, float fB, float fA);
-    Asura_RGBA(unsigned int uRGB, unsigned int uAlpha);
+    // match: 0x00F8DEE0
+    Asura_RGBA(unsigned int uRGB, unsigned int uAlpha) { FromUIntARGB((uAlpha << 24) | uRGB); }
     Asura_RGBA(unsigned int uARGB);
 
     Asura_RGBA &operator=(const Asura_RGBA &xOther);
