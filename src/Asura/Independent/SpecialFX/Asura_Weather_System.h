@@ -1,6 +1,7 @@
 #pragma once
 
-class Asura_Vector_3;
+#include "Camera/Asura_Camera.h"
+
 class Asura_Weather_CylinderProperties;
 class Asura_Weather_CylinderVertex;
 

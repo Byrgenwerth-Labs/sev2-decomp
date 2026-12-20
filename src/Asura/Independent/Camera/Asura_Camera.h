@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Camera/Asura_Frustum_Planes.h"
+#include "Network/Asura_Guid.h"
 
 class Asura_ViewingArea {
 public:
@@ -85,4 +86,91 @@ private:
     bool HasChanged(const Asura_CameraData &) const;
     void UpdateFrustumPlanes();
     void Platform_InitialiseNearFarClip();
+};
+
+class Asura_Bounding_Box;
+class Asura_AMatrix4x4;
+
+class Asura_Camera {
+public:
+    static void SetCameraIndex(unsigned int);
+    static void SetToDefaults();
+    static void SetPosition(const Asura_Vector_3 &, bool);
+    static void SetOrientation(const Asura_Quat &);
+    static void SetOrientation(const Asura_Euler_3 &);
+    static void SetOrientation(const Asura_Matrix_3x3 &, bool);
+    static void SetFarClip(const float);
+    static void SetNearClip(const float);
+    static void ResetNearFarClip();
+    static void SetHorizontalFieldOfView(float, float);
+    static void SetVerticalFieldOfView(float, float);
+    static void SetFieldOfView(float, float);
+    static void SetStandardFOV(float);
+    static void SetViewingArea(const Asura_ViewingArea &);
+    static void SetViewingArea(float, float, float, float);
+    static void SetEntityToIgnore(unsigned int);
+    static void SetNumberOfCameras(int);
+    static void SetCameraActiveStatus(bool);
+    static void SetCameraData(unsigned int, const Asura_CameraData &);
+    static void SetCurrentCameraData(const Asura_CameraData &);
+    static const Asura_Vector_3 *GetPosition();
+    static const Asura_Matrix_3x3 *GetOrientation();
+    static const Asura_Euler_3 *GetOriEuler();
+    static const Asura_ViewingArea *GetViewingArea();
+    static float GetFarClip();
+    static float GetNearClip();
+    static bool HasNearClipChanged(const float);
+    static bool HasFarClipChanged(const float);
+    static float GetHorizontalFieldOfView();
+    static float GetVerticalFieldOfView();
+    static float GetXOverYAspectRatio();
+    static float GetYOverXAspectRatio();
+    static float GetTanHalfFovX();
+    static float GetTanHalfFovY();
+    static float GetOneOverTanHalfFovX();
+    static float GetOneOverTanHalfFovY();
+    static float GetDistanceToNearPlaneCorner();
+    static float GetLODMetric(unsigned int);
+    static float GetLODMetricForSphere(const Asura_Vector_3 &, float, unsigned int);
+    static const Asura_CameraData &GetCameraData(unsigned int);
+    static const Asura_CameraData &GetCurrentCameraData();
+    static unsigned int GetEntityToIgnore();
+    static int GetNumberOfCameras();
+    static bool IsCameraActive(unsigned int);
+    static bool IsCameraActive();
+    static unsigned char GetCameraIndexBitFlag();
+    static unsigned int GetCameraIndex();
+    static const Asura_Frustum_Planes *GetFrustumPlanes();
+    static bool IsSphereInFrustum(const Asura_Vector_3 &, const float);
+    static bool IsSphereInFrustumForCameraIndex(const Asura_Vector_3 &, const float, unsigned int);
+    static bool IsAABBInFrustum(const Asura_Bounding_Box &, unsigned int &, unsigned int);
+    static bool IsAABBInFrustum(const Asura_Bounding_Box &);
+    static bool IsAABBInFrustumForCameraIndex(const Asura_Bounding_Box &, unsigned int);
+    static void GetForwardVector(Asura_Vector_3 &, bool);
+    static void GetRightVector(Asura_Vector_3 &, bool);
+    static void GetUpVector(Asura_Vector_3 &);
+    static bool ProjectWorldCoordsToScreenSpace(Asura_Vector_3 &, const bool);
+    static void SetPhysicalScreenAspectRatio(float);
+    static float GetPhysicalScreenAspectRatio();
+    static void ResetCameraChanged();
+    static void SetCameraChanged();
+    static bool HasCameraChanged();
+    static float FindAdjustedMinDistSqdFromCam(const Asura_Vector_3 &, unsigned int);
+    static void GetViewMatrix(Asura_AMatrix4x4 &);
+    static void GetInvViewMatrix(Asura_AMatrix4x4 &);
+    static void GetProjectionMatrix(Asura_AMatrix4x4 &);
+    static void GetInvProjectionMatrix(Asura_AMatrix4x4 &);
+    static void GetHDRSettings(Asura_CameraData::HDRSettings &);
+    static void SetHDRSettings(const Asura_CameraData::HDRSettings &);
+    static void AddConsoleVars();
+    static void DebugRender();
+private:
+    static Asura_CameraData s_axCameraStorage[4];
+    static Asura_CameraData *s_pxCurrentCamera;
+    static unsigned char s_ucCameraIndexBitFlag;
+    static unsigned int s_uCameraIndex;
+    static int s_iNumberOfCameras;
+    static float s_fPhysicalScreenXOverYAspectRatio;
+    static bool s_bCameraHasChanged;
+    static float s_fOneOverTanHalfStandardFOV;
 };
