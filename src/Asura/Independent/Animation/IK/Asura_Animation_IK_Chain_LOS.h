@@ -6,7 +6,7 @@
 class Asura_AVector3;
 class Asura_Entity_Renderable;
 
-// pdbx: 0x2379D, 464 bytes, vtable 0x01922BC4
+// vtable: 0x01922BC4
 class Asura_Animation_IK_Chain_LOS : public Asura_Animation_IK_Chain {
 public:
     class ExceptionFunctor;
@@ -68,3 +68,18 @@ public:
 private:
     /* 0x01CC */ Asura_Animation_IK_Chain_LOS::TLOSFunctorWrapperBase *m_pxExternalLOSFunctorWrapper;
 };
+
+
+
+
+// match: 0x00BD4CE0
+inline Asura_Animation_IK_Chain_LOS::ExceptionFunctor::ExceptionFunctor(Asura_LOS_OutputData &xOutputData)
+    : m_rxOutData(xOutputData), m_uNumClassificationExceptions(0), m_ausClassification(NULL), m_uNumGuidExceptions(0), m_auGuid(NULL)
+{}
+
+// match: 0x00BD6A50
+inline float Asura_Animation_IK_Chain_LOS::ExceptionFunctor::GetInitialMaxDistance() { return m_rxOutData.m_fDistanceToIntersection; }
+// match: 0x00BD6A90
+inline float Asura_Animation_IK_Chain_LOS::ExceptionFunctor::GetMaxDistance() { return m_rxOutData.m_fDistanceToIntersection; }
+// match: 0x00BD6AD0
+inline bool Asura_Animation_IK_Chain_LOS::ExceptionFunctor::ShouldStop() { return false; }
