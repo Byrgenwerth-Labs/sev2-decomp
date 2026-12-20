@@ -2915,7 +2915,32 @@ public:
     unsigned int GetSupportFeature(Asura_AVector3 *, const Asura_AVector3 &) const;
     void GetPrimaryAxisAndItsRadius(Asura_AVector3 &, float &) const;
     bool Intersects(const Asura_OBB &) const;
-    bool IntersectsSphere(const Asura_AVector3 &, const float) const;
+    // match: 0x013AEEB0
+    // stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
+    // Asura_OBB::IntersectsSphere
+    bool IntersectsSphere(const Asura_AVector3 &xSphereCentre, const float fSphereRadius) const {
+
+
+
+        Asura_AVector3 xSphereCentreInOBBSpace = xSphereCentre - GetCentre();
+        xSphereCentreInOBBSpace = GetOrientation().ApplyTranspose(xSphereCentreInOBBSpace);
+
+        const float fSX = xSphereCentreInOBBSpace.GetX();
+        const float fSY = xSphereCentreInOBBSpace.GetY();
+        const float fSZ = xSphereCentreInOBBSpace.GetZ();
+
+
+        const float fPX = Asura_Maths::ClampToRange(fSX, -GetHalfExtentX(), GetHalfExtentX());
+        const float fPY = Asura_Maths::ClampToRange(fSY, -GetHalfExtentY(), GetHalfExtentY());
+        const float fPZ = Asura_Maths::ClampToRange(fSZ, -GetHalfExtentZ(), GetHalfExtentZ());
+
+        Asura_AVector3 xDisp(fPX - fSX, fPY - fSY, fPZ - fSZ);
+
+        float fDistanceSquared = xDisp.MagnitudeSquared();
+
+
+        return fDistanceSquared <= fSphereRadius * fSphereRadius;
+    }
     bool IntersectsCylinder(const Asura_Vector_3 &, const Asura_Vector_3 &, float, float) const;
     void CalculateEnclosingAABB(Asura_Bounding_Box &) const;
 private:
