@@ -1,5 +1,9 @@
 #pragma once
 
+#include "Core/Resources/Asura_ResourceSet.h"
+
+typedef wchar_t Asura_UnicodeChar;
+
 struct Asura_HashedLocalisedText_Node;
 class Asura_HashedLocalisedText_Page;
 template <typename T1, typename T2, int N1> class Asura_ResourceSet;
@@ -20,8 +24,10 @@ public:
     static const Asura_HashedLocalisedText_Page *GetPage(unsigned int uPageID);
     static unsigned int GetNumberOfStrings(unsigned int uPageID);
     static unsigned int GetNumberOfPages();
-    static const Asura_ResourceSet<Asura_HashedLocalisedText_Page,unsigned int,4> &GetPageContainer();
+    // match: 0x010CCD80
+    static const Asura_ResourceSet<Asura_HashedLocalisedText_Page,unsigned int,4> &GetPageContainer() { return s_xPageContainer; }
 private:
+    friend class Asura_Chunk_HashedLocalisedText;
     static Asura_HashedLocalisedText_Page *AllocateStorage(unsigned int uPageID, int iNumEntries, unsigned int uNumBytes);
     static Asura_ResourceSet<Asura_HashedLocalisedText_Page,unsigned int,4> s_xPageContainer;
 };
@@ -34,10 +40,13 @@ public:
     const wchar_t *GetString(unsigned int uStringID) const;
     const wchar_t *GetStringByIndex(unsigned int uIndex) const;
     bool IsValidString(unsigned int uStringID) const;
-    int GetNumberOfStrings() const;
+    // match: 0x00CA2E30
+    int GetNumberOfStrings() const { return m_iNumStrings; }
 private:
+    friend class Asura_Chunk_HashedLocalisedText;
     void AddString(unsigned int uHash, wchar_t *wszString);
-    unsigned int GetTableIndex(unsigned int uHash) const;
+    // match: 0x00CA3410
+    unsigned int GetTableIndex(unsigned int uHash) const { return uHash & m_uTableMask; }
     const Asura_HashedLocalisedText_Node *GetNodeByHash(unsigned int uHash) const;
     /* 0x0000 */ int m_iArraySize;
     /* 0x0004 */ int m_iNumStrings;

@@ -2,6 +2,37 @@
 
 class Asura_Physics_CollisionFX_Report;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Asura_Physics_CollisionFX_Report_Iterator {
 public:
     Asura_Physics_CollisionFX_Report_Iterator();
@@ -15,35 +46,69 @@ private:
     const Asura_Physics_CollisionFX_Report *m_pxCurrent;
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Asura_Physics_CollisionFX_Report {
     friend class Asura_Physics_CollisionFX_Report_System;
     friend class Asura_Physics_CollisionFX_Report_Iterator;
 public:
     Asura_Physics_CollisionFX_Report();
     ~Asura_Physics_CollisionFX_Report() {}
+
+
     bool IsObjectObjectCollision() const;
     bool IsEnvironmentCollision() const;
+
+
     unsigned int GetObject1EntityGuid() const;
-    unsigned int GetObject2EntityGuid() const;
+
+    // match: 0x011D5B20
+    unsigned int GetObject2EntityGuid() const { return m_uEntity2Guid; }
+
     int GetObject1PhysicsHandle() const;
     int GetObject2PhysicsHandle() const;
+
     // match: 0x010EBF40
     const Asura_AVector3 &GetPosition() const { return m_xPosition; }
+
+
     // match: 0x010EBF80
     const Asura_AVector3 &GetRelVelocity() const { return m_xRelVelocity; }
+
+
+
     const Asura_AVector3 &GetNormal() const;
+
+
     unsigned int GetEnvironmentFaceID() const;
     void SetPosition(const Asura_AVector3 &);
     void SetPosition(const Asura_Vector_3 &);
     // match: 0x010EC100
     void SetRelVelocity(const Asura_AVector3 &xRelVel) { m_xRelVelocity = xRelVel; }
+
+
     void SetRelVelocity(const Asura_Vector_3 &);
     void SetNormal(const Asura_AVector3 &);
     void SetNormal(const Asura_Vector_3 &);
     // match: 0x010EC160
     void SetEnvironmentFaceID(const unsigned int uID) { m_uEnvironmentFaceID = uID; }
+
     void SetObjectObjectCollision(const unsigned int uEntity1Guid, const int iEntity1PhysicsHandle, unsigned int uEntity2Guid, const int iEntity2PhysicsHandle);
     void SetObjectObjectCollision(const unsigned int, unsigned int);
+
+
+
     // match: 0x010EC370
     void SetEnvironmentCollision(const unsigned int uGuid, const int iPhysicsHandle, const unsigned int uFaceID)
     {
@@ -52,6 +117,13 @@ public:
         m_uEnvironmentFaceID = uFaceID;
     }
     void SetEnvironmentCollision(const unsigned int, const unsigned int);
+
+
+
+
+
+
+
 private:
     // match: 0x010EC1B0
     void SetEntity1(const unsigned int uGuid, const int iPhysicsHandle)
@@ -65,6 +137,8 @@ private:
         m_uEntity2Guid = uGuid;
         m_iEntity2PhysicsHandle = iPhysicsHandle;
     }
+
+
     // match: 0x010EC6B0
     const Asura_Physics_CollisionFX_Report *GetNext() const { return m_pxNext; }
 
@@ -79,6 +153,24 @@ private:
     Asura_Physics_CollisionFX_Report *m_pxNext;
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Asura_Physics_CollisionFX_Report_System {
     friend class Asura_Physics_CollisionFX_Report_Iterator;
 public:
@@ -90,6 +182,12 @@ public:
     static void ClearAllReports();
     static void DebugRender();
 private:
+
+
+
+
+
+
     // match: 0x010EC5B0
     static const Asura_Physics_CollisionFX_Report *GetFirstReport() { return s_pxFirstReport; }
     static Asura_Physics_CollisionFX_Report *s_pxFirstReport;

@@ -168,7 +168,7 @@ public:
     }
 
 
-
+    // match: 0x013E88C0
     static void SetMaxFrameRate(float fMaxFrameRate) { s_fMaxFrameRate = fMaxFrameRate; }
     static float GetMaxFrameRate() { return s_fMaxFrameRate; }
     static float GetEffectiveMinFrameTime();

@@ -17,6 +17,14 @@
 #include "Core/Asura_TextureManagement.h"
 
 static const unsigned int uASURA_ASYNCLOADER_MAX_QUEUE_LEN = 20;
+// data: 0x01A2E260
+static const char *szASURA_RESOURCE_BANK_NAME_COMMON = "Common";
+// data: 0x01A2E264
+static const char *szASURA_RESOURCE_BANK_NAME_FRONTEND = "Frontend";
+// data: 0x01A2E268
+static const char *szASURA_RESOURCE_BANK_NAME_INGAME = "InGame";
+// data: 0x01A2E26C
+static const char *szASURA_RESOURCE_BANK_NAME_LOADINGSCREEN = "LoadingScreen";
 
 // data: 0x01BA6300
 static __int64 g_xStartTick;
@@ -60,14 +68,6 @@ bool Asura_AsyncLoader::s_bUserReadyToContinue = true;
 bool Asura_AsyncLoader::s_bLoadProgressWillBeRequired = true;
 // data: 0x01BA632D
 bool Asura_AsyncLoader::s_bMultithreadingDisabled = false;
-
-
-
-
-
-
-
-
 // match: 0x00F58380
 void Asura_AsyncLoader::DisableMultithreading()
 {
@@ -82,8 +82,8 @@ void Asura_AsyncLoader::Initialise(bool bSingleThreaded)
     if (!bSingleThreaded) {
 
 
-        Asura_AsyncLoader::s_pxLoadThreadSemaphore = new Asura_Semaphore("Asura_AsyncLoader Semaphore", 0, 1);
-        Asura_AsyncLoader::s_pxProgressMutex = new Asura_Mutex();
+        Asura_AsyncLoader::s_pxLoadThreadSemaphore = new(__FILE__, __LINE__, 0) Asura_Semaphore("Asura_AsyncLoader Semaphore", 0, 1);
+        Asura_AsyncLoader::s_pxProgressMutex = new(__FILE__, __LINE__, 0) Asura_Mutex();
         Asura_AsyncLoader::s_bLoadThreadRunning = true;
         Asura_Thread_System::CreateThread("Asura_AsyncLoader Thread", Asura_AsyncLoader::LoadingThread, NULL, ASURA_MULTITHREAD_STACK_SIZE_LARGE);
     }

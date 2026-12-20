@@ -67,9 +67,12 @@ public:
     unsigned int GetLastFrameNum() const;
 
     void SetDelayTime(float);
-    float GetDelayTime() const;
-    float GetTime() const;
-    unsigned int GetNumChars() const;
+    // match: 0x01158CC0
+    float GetDelayTime() const { return m_fDelayTime; }
+    // match: 0x01157630
+    float GetTime() const { return m_fTime; }
+    // match: 0x01158D00
+    unsigned int GetNumChars() const { return m_uNumChars; }
 
 
 
@@ -87,7 +90,8 @@ public:
 
 
     void SetTeletype(bool);
-    bool GetTeletype() const;
+    // match: 0x01157670
+    bool GetTeletype() const { return m_bTeletypeEnabled; }
 
 
     // match: 0x01152980
@@ -102,21 +106,25 @@ public:
     TeletypeDir GetTeletypeDir() const;
 
     void SetDecrypt(bool);
-    bool GetDecrypt() const;
+    // match: 0x011576B0
+    bool GetDecrypt() const { return m_bDecryptEnabled; }
     void SetDecryptTime(float);
-    float GetDecryptTime() const;
+    float GetDecryptTime() const { return m_fDecryptTime; }
     void SetDecryptChangeCharTime(float);
-    float GetDecryptChangeCharTime() const;
+    float GetDecryptChangeCharTime() const { return m_fDecryptChangeCharTime; }
 
     void SetAlphaFadeTime(float);
     float GetAlphaFadeTime() const;
 
     void SetCursor(bool);
-    bool GetCursor() const;
+    // match: 0x01157770
+    bool GetCursor() const { return m_bCursor; }
     void SetCursorFlashTime(float);
-    float GetCursorFlashTime() const;
+    // match: 0x011577B0
+    float GetCursorFlashTime() const { return m_fCursorFlashTime; }
     void SetCursorStopTime(float);
-    float GetCursorStopTime() const;
+    // match: 0x011577F0
+    float GetCursorStopTime() const { return m_fCursorStopTime; }
 
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
 

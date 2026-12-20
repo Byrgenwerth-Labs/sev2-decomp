@@ -63,6 +63,22 @@ protected:
     /* 0x0008 */ void (__cdecl *m_pfnCallback_Message)(unsigned short, unsigned short, const char *);
 };
 
+#include "Debugging/Asura_Assert.h"
+
+
+
+
+
+
+// match: 0x014199E0
+template<typename T>
+const T *Asura_ReliableSocket_CheckAndExtractData(const void *pData, const unsigned int uDataSize)
+{
+    bool bSizeOK = (uDataSize == sizeof(T));
+    ASURA_ASSERTF(bSizeOK, "Invalid message payload. Size of data (%d) does not match type (%d)", uDataSize, sizeof(T));
+    return bSizeOK ? static_cast<const T *>(pData) : NULL;
+}
+
 // pdbx: 0x9DA5, 20 bytes, vtable 0x01986D3C
 class Asura_ReliableSocket_Listener {
 public:
@@ -152,7 +168,8 @@ public:
     void Set(unsigned short usPort);
     void Set(unsigned short, unsigned short);
     unsigned short GetPort() const;
-    unsigned short GetVPort() const;
+    // match: 0x014137F0
+    unsigned short GetVPort() const { return m_usVPort; }
 private:
     void Platform_Set(unsigned short usPort);
     /* 0x0000 */ unsigned short m_usPort;
@@ -163,7 +180,7 @@ private:
 class Asura_ReliableConnectionID {
 public:
     Asura_ReliableConnectionID();
-    Asura_ReliableConnectionID(unsigned int uInitialValue);
+    explicit Asura_ReliableConnectionID(unsigned int uInitialValue);
     int AsInt() const;
     bool IsValid() const;
     void Invalidate();

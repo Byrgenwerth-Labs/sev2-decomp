@@ -33,7 +33,7 @@ unsigned int Sniper2_GUIMenu_MessageBox_Generic::s_iCloseFrame = 0;
 void Sniper2_GUIMenu_MessageBox_Generic::OpenMsgBox(const unsigned int uTextID, const unsigned int uPageID, Asura_GUIMenu_MessageBox::PRIORITY ePriority, Asura_Callback_Base<void> *pxOnOKCallback, Asura_Callback_Base<void> *pxOnCancelCallback, Asura_GUIMenu_MessageBox::FLAGS eFlags, Asura_Callback_Base<void> *pxOnPopulateCallback)
 {
 
-    Sniper2_GUIMenu_MessageBox_Generic *pxMsgBox = new Sniper2_GUIMenu_MessageBox_Generic(uTextID, uPageID, ePriority, pxOnOKCallback, pxOnCancelCallback, eFlags, pxOnPopulateCallback);
+    Sniper2_GUIMenu_MessageBox_Generic *pxMsgBox = new(__FILE__, __LINE__, 0) Sniper2_GUIMenu_MessageBox_Generic(uTextID, uPageID, ePriority, pxOnOKCallback, pxOnCancelCallback, eFlags, pxOnPopulateCallback);
     if (pxMsgBox != NULL) {
 
         pxMsgBox->Open(true);

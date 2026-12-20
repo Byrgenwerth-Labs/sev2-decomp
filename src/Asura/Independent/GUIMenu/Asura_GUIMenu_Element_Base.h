@@ -8,7 +8,8 @@ struct Asura_Message_GUIMenu_Notify;
 
 // pdbx: 0xF2C6, 8 bytes
 struct Asura_GUIMenu_UV {
-    void Zero();
+    // match: 0x00FE47A0
+    void Zero() { u = 0.0f; v = 0.0f; }
     bool operator==(const Asura_GUIMenu_UV &xOther) const;
     bool operator!=(const Asura_GUIMenu_UV &xOther) const;
     /* 0x0000 */ float u;
@@ -17,7 +18,8 @@ struct Asura_GUIMenu_UV {
 
 // pdbx: 0xF2BD, 16 bytes
 struct Asura_GUIMenu_UV_Set {
-    void Zero();
+    // match: 0x00FE4740
+    void Zero() { xUV0.Zero(); xUV1.Zero(); }
     void Identity();
     /* 0x0000 */ Asura_GUIMenu_UV xUV0;
     /* 0x0008 */ Asura_GUIMenu_UV xUV1;

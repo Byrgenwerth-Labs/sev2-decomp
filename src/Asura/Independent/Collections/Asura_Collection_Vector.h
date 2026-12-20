@@ -36,6 +36,8 @@ public:
     unsigned int GetCapacity() const;
     bool IsEmpty() const;
     bool IsFull() const;
+    ConstIterator BeginIteration() const;
+    Iterator BeginIteration();
     ConstIterator GetBegin() const;
     Iterator GetBegin();
     ConstIterator GetEnd() const;

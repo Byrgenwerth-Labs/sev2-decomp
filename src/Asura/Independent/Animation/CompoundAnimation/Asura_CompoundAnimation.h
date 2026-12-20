@@ -26,7 +26,8 @@ public:
 
 protected:
     Asura_CompoundAnimation(const Asura_CompoundAnimation &);
-    Asura_CompoundAnimation();
+    // match: 0x00BED460
+    Asura_CompoundAnimation() : m_uHashID(0) {}
 
 private:
     Asura_Collection_Vector<unsigned int> m_xMetaTagList;

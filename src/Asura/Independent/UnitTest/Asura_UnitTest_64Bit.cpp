@@ -108,8 +108,8 @@ void SixtyFourBitMin_Max_TestsTest::PerformTest() {
 }
 
 
-
 // match: 0x01238100
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void SixtyFourBitClampToRangeTest::PerformTest() {
     ASURA_UNITTEST_CHECK(3 == Asura_Maths::ClampToRange<int64>( 1LL ,3LL ,5LL));
     ASURA_UNITTEST_CHECK(20 == Asura_Maths::ClampToRange<int64>(192LL, 12LL, 20LL));
@@ -120,8 +120,8 @@ void SixtyFourBitClampToRangeTest::PerformTest() {
 }
 
 
+
 // match: 0x01238850
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void SixtyFourBitSortTest::PerformTest() {
     int64 lA;
     int64 lB;

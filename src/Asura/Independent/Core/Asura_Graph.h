@@ -49,23 +49,26 @@
 template <typename T>
 class Asura_Graph_Point {
 public:
-    Asura_Graph_Point(const T &, float);
+    Asura_Graph_Point(const T &xValue, float fTime)
+        : m_xValue(xValue), m_fTime(fTime), m_pxNext(NULL), m_pxPrev(NULL)
+    {
+    }
     ~Asura_Graph_Point()
     {
         delete m_pxNext;
     }
-    T GetValue() const;
-    float GetTime() const;
-    Asura_Graph_Point<T> *GetNext();
-    const Asura_Graph_Point<T> *GetNext() const;
-    Asura_Graph_Point<T> *GetPrev();
-    const Asura_Graph_Point<T> *GetPrev() const;
-    void SetValue(const T);
+    T GetValue() const { return m_xValue; }
+    float GetTime() const { return m_fTime; }
+    Asura_Graph_Point<T> *GetNext() { return m_pxNext; }
+    const Asura_Graph_Point<T> *GetNext() const { return m_pxNext; }
+    Asura_Graph_Point<T> *GetPrev() { return m_pxPrev; }
+    const Asura_Graph_Point<T> *GetPrev() const { return m_pxPrev; }
+    void SetValue(const T xValue) { m_xValue = xValue; }
     void ScaleValue(const float);
     void SetTime(const float);
     void AddTime(const float);
-    void SetNext(Asura_Graph_Point<T> *);
-    void SetPrev(Asura_Graph_Point<T> *);
+    void SetNext(Asura_Graph_Point<T> *pxNext) { m_pxNext = pxNext; }
+    void SetPrev(Asura_Graph_Point<T> *pxPrev) { m_pxPrev = pxPrev; }
 private:
     T m_xValue;
     float m_fTime;
@@ -87,7 +90,10 @@ private:
 template <typename T>
 class Asura_Graph_Source_Data {
 public:
-    Asura_Graph_Source_Data();
+    Asura_Graph_Source_Data()
+        : m_pxSpline_Points(NULL), m_uFlags(0)
+    {
+    }
     ~Asura_Graph_Source_Data()
     {
         delete m_pxSpline_Points;
@@ -117,10 +123,49 @@ public:
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 template <typename T>
 class Asura_Graph {
 public:
-    T GetValueAtTime_Discrete(float) const;
+    T GetValueAtTime_Discrete(float fTime) const
+    {
+        ASURA_ASSERT(m_uNumberOfDiscreteSamples && m_pxDiscreteSamples, "No discrete samples");
+        int iNumDiscreteSamplesMinus1 = m_uNumberOfDiscreteSamples - 1;
+        float fIndex = ((fTime - m_fDomainMin) / (m_fDomainMax - m_fDomainMin)) * (float)iNumDiscreteSamplesMinus1;
+        int iIndex = Asura_Maths::FloatToInt_Chop(fIndex);
+        if (iIndex < 0) {
+            return m_pxDiscreteSamples[0];
+        }
+        if (iIndex >= iNumDiscreteSamplesMinus1) {
+            return m_pxDiscreteSamples[iNumDiscreteSamplesMinus1];
+        }
+        const float fScale = fIndex - (float)iIndex;
+        return (m_pxDiscreteSamples[iIndex] * (1.0f - fScale)) + (m_pxDiscreteSamples[iIndex + 1] * fScale);
+    }
     float GetDomainMin() const;
     float GetDomainMax() const;
     Asura_Graph();
@@ -202,99 +247,54 @@ private:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <typename T>
+Asura_Graph<T>::Asura_Graph(const Asura_Graph<T> &pxOriginal)
+    : m_pxGraphSourceData(NULL)
+    , m_uNumberOfDiscreteSamples(0)
+    , m_pxDiscreteSamples(NULL)
+    , m_fDomainMin(0.0f)
+    , m_fDomainMax(1.0f)
+{
+    CopyFrom(pxOriginal);
+}
+
+template <typename T>
+Asura_Graph<T>::Asura_Graph(unsigned int uDiscreteSamples, T xStartValue, T xEndValue, float fDomainMin, float fDomainMax)
+    : m_pxGraphSourceData(NULL)
+    , m_uNumberOfDiscreteSamples(0)
+    , m_pxDiscreteSamples(NULL)
+{
+    Initialise(uDiscreteSamples, xStartValue, xEndValue, fDomainMin, fDomainMax);
+}
+
+template <typename T>
+void Asura_Graph<T>::Initialise(unsigned int uDiscreteSamples, T xStartValue, T xEndValue, float fDomainMin, float fDomainMax)
+{
+    if (m_pxDiscreteSamples != NULL) {
+        delete[] m_pxDiscreteSamples;
+        m_pxDiscreteSamples = NULL;
+    }
+    if (m_pxGraphSourceData != NULL) {
+        delete m_pxGraphSourceData;
+        m_pxGraphSourceData = NULL;
+    }
+    m_pxGraphSourceData = new Asura_Graph_Source_Data<T>();
+    m_uNumberOfDiscreteSamples = uDiscreteSamples;
+    m_fDomainMin = fDomainMin;
+    m_fDomainMax = fDomainMax;
+
+
+
+
+
+    m_pxDiscreteSamples = new T[uDiscreteSamples];
+    AddPointInternal((xStartValue * 2.0f) - xEndValue, (fDomainMin * 2.0f) - fDomainMax);
+    AddPointInternal(xStartValue, fDomainMin);
+    AddPointInternal(xEndValue, fDomainMax);
+    AddPointInternal((xEndValue * 2.0f) - xStartValue, (fDomainMax * 2.0f) - fDomainMin);
+    ReCalculateEndPoints();
+    ReCalculateDiscreteSamples();
+}
 
 
 
@@ -655,4 +655,569 @@ Asura_Graph<T>::~Asura_Graph()
 {
     delete[] m_pxDiscreteSamples;
     delete m_pxGraphSourceData;
+}
+
+template <typename T>
+void Asura_Graph<T>::Update()
+{
+    ApplyClamp();
+    ReCalculateEndPoints();
+    ReCalculateDiscreteSamples();
+}
+
+template <typename T>
+T Asura_Graph<T>::GetValueAtTime(float fTime) const
+{
+    if (GetControlPoints()) {
+        const Asura_Graph_Point<T> *pxPoint = GetControlPoints();
+        while (pxPoint->GetNext() && pxPoint->GetNext()->GetTime() < fTime) {
+            pxPoint = pxPoint->GetNext();
+        }
+        if (pxPoint->GetNext()) {
+            float fProportion = (fTime - pxPoint->GetTime()) / (pxPoint->GetNext()->GetTime() - pxPoint->GetTime());
+            if (!pxPoint->GetPrev() || !pxPoint->GetNext()->GetNext()) {
+                return (pxPoint->GetNext()->GetValue() * fProportion) + (pxPoint->GetValue() * (1.0f - fProportion));
+            }
+            float fProp2 = fProportion * fProportion;
+            float fProp3 = fProportion * fProp2;
+
+            T xValue0 = pxPoint->GetPrev()->GetValue();
+            T xValue1 = pxPoint->GetValue();
+            T xValue2 = pxPoint->GetNext()->GetValue();
+            T xValue3 = pxPoint->GetNext()->GetNext()->GetValue();
+
+            T a = (xValue1 * 3.0f) - (xValue2 * 3.0f) + xValue3 - xValue0;
+            T b = (xValue0 * 2.0f) - (xValue1 * 5.0f) + (xValue2 * 4.0f) - xValue3;
+            T c = (xValue0 * -1.0f) + xValue2;
+            T xReturnValue = (((a * fProp3) + (b * fProp2) + (c * fProportion)) * 0.5f) + xValue1;
+            ClampValue(xReturnValue);
+            return xReturnValue;
+        } else {
+            return pxPoint->GetValue();
+        }
+    } else {
+        return GetValueAtTime_Discrete(fTime);
+    }
+}
+
+template <typename T>
+unsigned int Asura_Graph<T>::GetNumDiscreteSamples() const
+{
+    return m_uNumberOfDiscreteSamples;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <typename T>
+T Asura_Graph<T>::GetDiscreteSample(unsigned int uIndex) const
+{
+    ASURA_ASSERT(uIndex < GetNumDiscreteSamples(), "Invalid index");
+    return m_pxDiscreteSamples[uIndex];
+}
+
+template <typename T>
+Asura_Graph_Point<T> *Asura_Graph<T>::GetControlPoints() const
+{
+    if (m_pxGraphSourceData) {
+        return m_pxGraphSourceData->m_pxSpline_Points;
+    }
+    return NULL;
+}
+
+template <typename T>
+unsigned int Asura_Graph<T>::GetNumberOfSplinePoints() const
+{
+    unsigned int u = 0;
+    const Asura_Graph_Point<T> *pxPoint = GetControlPoints();
+    while (pxPoint != NULL) {
+        pxPoint = pxPoint->GetNext();
+        u++;
+    }
+    return u;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <typename T>
+void Asura_Graph<T>::AddPointInternal(T xValue, float fTime)
+{
+    if (!GetControlPoints()) {
+        if (m_pxGraphSourceData == NULL) {
+            m_pxGraphSourceData = new Asura_Graph_Source_Data<T>();
+        }
+        m_pxGraphSourceData->m_pxSpline_Points = new Asura_Graph_Point<T>(xValue, fTime);
+    } else {
+        Asura_Graph_Point<T> *pxPoint = GetControlPoints();
+        while (pxPoint->GetNext() && pxPoint->GetNext()->GetTime() <= fTime) {
+            pxPoint = pxPoint->GetNext();
+        }
+
+
+
+
+
+        Asura_Graph_Point<T> *pxNewPoint = new Asura_Graph_Point<T>(xValue, fTime);
+        pxNewPoint->SetNext(pxPoint->GetNext());
+        if (pxPoint->GetNext()) {
+            pxPoint->GetNext()->SetPrev(pxNewPoint);
+        }
+        pxPoint->SetNext(pxNewPoint);
+        pxNewPoint->SetPrev(pxPoint);
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <typename T>
+void Asura_Graph<T>::CopyFrom(const Asura_Graph<T> &xOriginal)
+{
+    if (m_pxDiscreteSamples != NULL) {
+        delete[] m_pxDiscreteSamples;
+        m_pxDiscreteSamples = NULL;
+    }
+    if (m_pxGraphSourceData != NULL) {
+        delete m_pxGraphSourceData;
+        m_pxGraphSourceData = NULL;
+    }
+    m_uNumberOfDiscreteSamples = xOriginal.m_uNumberOfDiscreteSamples;
+    m_fDomainMin = xOriginal.m_fDomainMin;
+    m_fDomainMax = xOriginal.m_fDomainMax;
+    m_pxDiscreteSamples = new T[m_uNumberOfDiscreteSamples];
+    if (xOriginal.m_pxGraphSourceData != NULL) {
+
+
+
+        m_pxGraphSourceData = new Asura_Graph_Source_Data<T>();
+        m_pxGraphSourceData->m_fClampMin = xOriginal.m_pxGraphSourceData->m_fClampMin;
+        m_pxGraphSourceData->m_fClampMax = xOriginal.m_pxGraphSourceData->m_fClampMax;
+        m_pxGraphSourceData->m_bUseClampMin = xOriginal.m_pxGraphSourceData->m_bUseClampMin;
+        m_pxGraphSourceData->m_bUseClampMax = xOriginal.m_pxGraphSourceData->m_bUseClampMax;
+        const Asura_Graph_Point<T> *pxPoint = xOriginal.GetControlPoints();
+        while (pxPoint != NULL) {
+            AddPointInternal(pxPoint->GetValue(), pxPoint->GetTime());
+            pxPoint = pxPoint->GetNext();
+        }
+    }
+    for (unsigned int uSample = 0; uSample < m_uNumberOfDiscreteSamples; uSample++) {
+        m_pxDiscreteSamples[uSample] = xOriginal.m_pxDiscreteSamples[uSample];
+    }
+}
+
+
+
+
+
+
+
+template <typename T>
+void Asura_Graph<T>::ApplyClamp()
+{
+    ASURA_ASSERT(m_pxGraphSourceData, "Graph needs source data to set clamping values");
+    if (GetNumberOfSplinePoints() >= 4) {
+        Asura_Graph_Point<T> *pxPoint = GetControlPoints()->GetNext();
+        while (pxPoint->GetNext()) {
+            T xValue = pxPoint->GetValue();
+            ClampValue(xValue);
+            pxPoint->SetValue(xValue);
+            pxPoint = pxPoint->GetNext();
+        }
+    }
+}
+
+
+
+template <typename T>
+void Asura_Graph<T>::ClampValue(T &xValue) const
+{
+    ASURA_ASSERT(m_pxGraphSourceData, "Graph needs source data to set clamping values");
+    if (m_pxGraphSourceData->m_bUseClampMin) {
+        ClampToMinimum(xValue, m_pxGraphSourceData->m_fClampMin);
+    }
+    if (m_pxGraphSourceData->m_bUseClampMax) {
+        ClampToMaximum(xValue, m_pxGraphSourceData->m_fClampMax);
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <typename T>
+void Asura_Graph<T>::ReCalculateEndPoints()
+{
+    ASURA_ASSERT(GetControlPoints(), "No points in graph - something seriously broken here, as four points are created in the constructor.");
+    if (!GetControlPoints()) {
+        return;
+    }
+    GetControlPoints()->SetValue((GetControlPoints()->GetNext()->GetValue() * 2.0f) - GetControlPoints()->GetNext()->GetNext()->GetValue());
+    Asura_Graph_Point<T> *pxPoint = GetControlPoints();
+    while (pxPoint->GetNext()) {
+        pxPoint = pxPoint->GetNext();
+    }
+    pxPoint->SetValue((pxPoint->GetPrev()->GetValue() * 2.0f) - pxPoint->GetPrev()->GetPrev()->GetValue());
+}
+
+template <typename T>
+void Asura_Graph<T>::ReCalculateDiscreteSamples()
+{
+    if (!GetControlPoints()) {
+        return;
+    }
+    if (m_uNumberOfDiscreteSamples == 1) {
+        m_pxDiscreteSamples[0] = GetValueAtTime(0.0f);
+    } else {
+        for (unsigned int u = 0; u < m_uNumberOfDiscreteSamples; u++) {
+            const float fProportion = (float)u / (float)(m_uNumberOfDiscreteSamples - 1);
+            const float fX = Asura_Maths::Lerp(m_fDomainMin, m_fDomainMax, fProportion);
+            m_pxDiscreteSamples[u] = GetValueAtTime(fX);
+        }
+    }
 }

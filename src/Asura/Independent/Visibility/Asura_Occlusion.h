@@ -14,10 +14,51 @@ public:
     float m_fOneOverZ;
 };
 
+
+
+
+
+
+
+
+
 class Asura_OcclusionMap {
 public:
-    Asura_OcclusionMap(unsigned int uWidth, unsigned int uHeight);
-    ~Asura_OcclusionMap();
+    // match: 0x013A8340
+    // Asura_OcclusionMap::Asura_OcclusionMap
+    Asura_OcclusionMap(unsigned int uWidth, unsigned int uHeight)
+        : m_iWidth(uWidth), m_iHeight(uHeight), m_fHalfWidth(static_cast<float>(uWidth >> 1)), m_fHalfHeight(static_cast<float>(uHeight >> 1))
+    {
+        m_pxQuad = NULL;
+        m_uNumberOfBuffers = 4;
+        m_ppfDepthBuffer = new float *[m_uNumberOfBuffers];
+
+
+        for (unsigned int u = 0; u < m_uNumberOfBuffers; ++u) {
+            m_ppfDepthBuffer[u] = static_cast<float *>(Asura_AllocateAlign(uWidth * uHeight * sizeof(float), ASURA_ALIGN_128_BYTE, __FILE__, __LINE__, 0));
+            uWidth >>= 1;
+            uHeight >>= 1;
+        }
+        m_xWorldToView.Identity();
+        m_xCameraPosition.Zero();
+        m_xCameraDirection.Zero();
+        m_fCameraPosDotDirection = 0.0f;
+        m_bIsBlank = true;
+    }
+
+
+
+    // match: 0x013A7DE0
+    // Asura_OcclusionMap::~Asura_OcclusionMap
+    ~Asura_OcclusionMap()
+    {
+        delete m_pxQuad;
+        for (unsigned int u = 0; u < m_uNumberOfBuffers; ++u) {
+            Asura_DeallocateAlign(m_ppfDepthBuffer[u], __FILE__, __LINE__);
+        }
+        delete[] m_ppfDepthBuffer;
+    }
+
     void Clear();
     void Reference_RenderTriangle(const Asura_Occ_SSVertex &, const Asura_Occ_SSVertex &, const Asura_Occ_SSVertex &);
     void Platform_RenderTriangle(const Asura_Occ_SSVertex &, const Asura_Occ_SSVertex &, const Asura_Occ_SSVertex &);
@@ -53,10 +94,56 @@ private:
     Asura_Textured_Quad *m_pxQuad;
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Asura_OcclusionMesh {
 public:
-    Asura_OcclusionMesh();
-    ~Asura_OcclusionMesh();
+    // match: 0x013A8790
+    // Asura_OcclusionMesh::Asura_OcclusionMesh
+    Asura_OcclusionMesh()
+    {
+        m_uNumberOfVertices = 0;
+        m_uNumberOfIndices = 0;
+        m_pxVertices = NULL;
+        m_pusIndices = NULL;
+        m_pxTransformedVertices = NULL;
+        m_pxScreenSpaceVertices = NULL;
+        m_pucTransformedVertexBitMask = NULL;
+    }
+
+    // match: 0x013A7D20
+    // Asura_OcclusionMesh::~Asura_OcclusionMesh
+    ~Asura_OcclusionMesh()
+    {
+        Reset();
+    }
+
     void Reset();
     void TransformVertices(const Asura_OcclusionMap *) const;
     void Render(Asura_OcclusionMap *) const;

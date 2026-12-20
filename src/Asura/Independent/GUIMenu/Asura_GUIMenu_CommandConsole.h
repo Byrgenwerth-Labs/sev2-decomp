@@ -2,6 +2,9 @@
 
 #include "Interface/Asura_CommandConsole.h"
 
+#define ASURA_GUIMENU_CONSOLEVAR_NONE " *None* "
+#define ASURA_GUIMENU_CONSOLEVAR_NONE_HASH 0x6bf01af8
+
 class Asura_Chunk_Stream;
 class Asura_String;
 
@@ -88,9 +91,9 @@ public:
     typedef Asura_GUIMenu_ConsoleItem PARENT;
 private:
     /* 0x0010 */ unsigned int m_uConsoleVarNameHash;
-    /* 0x0014 */ Asura_CommandConsole_VarRepository::Var::TYPE m_eConsoleVarType;
-    /* 0x0018 */ unsigned int m_uVersionCount;
-    /* 0x001C */ Asura_CommandConsole_VarRepository::Var *m_pxConsoleVar;
+    /* 0x0014 */ mutable Asura_CommandConsole_VarRepository::Var::TYPE m_eConsoleVarType;
+    /* 0x0018 */ mutable unsigned int m_uVersionCount;
+    /* 0x001C */ mutable Asura_CommandConsole_VarRepository::Var *m_pxConsoleVar;
 };
 
 // pdbx: 0xED46, 88 bytes
@@ -111,6 +114,8 @@ public:
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     static void CommandCallback(const wchar_t *pwszInput);
     const char *GetValue() const;
+    template <typename T>
+    bool IsConditionMet(T tVarVal, T tCompVal) const;
 private:
     /* 0x0000 */ Asura_GUIMenu_ConsoleCmd m_xCmd;
     /* 0x001C */ Asura_GUIMenu_ConsoleVar m_xVar;
@@ -143,3 +148,54 @@ public:
     /* 0x0008 */ Asura_GUIMenu_LogicalOperator m_eOperator;
     /* 0x000C */ bool m_bForcedHidden;
 };
+
+// match: 0x00F79C80
+// Asura_GUIMenu_ConsoleItem::Asura_GUIMenu_ConsoleItem
+inline Asura_GUIMenu_ConsoleItem::Asura_GUIMenu_ConsoleItem()
+    : m_xConsoleItemName("")
+{
+}
+
+// match: 0x00F79EC0
+// Asura_GUIMenu_ConsoleItem::Asura_GUIMenu_ConsoleItem
+inline Asura_GUIMenu_ConsoleItem::Asura_GUIMenu_ConsoleItem(const Asura_String &xName)
+    : m_xConsoleItemName(xName)
+{
+}
+
+// match: 0x00F79DA0
+// Asura_GUIMenu_ConsoleItem::Asura_GUIMenu_ConsoleItem
+inline Asura_GUIMenu_ConsoleItem::Asura_GUIMenu_ConsoleItem(const Asura_GUIMenu_ConsoleItem &xOther)
+    : m_xConsoleItemName(xOther.GetName())
+{
+}
+
+// match: 0x00F7B270
+// Asura_GUIMenu_ConsoleItem::IsBlank
+inline bool Asura_GUIMenu_ConsoleItem::IsBlank() const
+{
+    if (m_xConsoleItemName.IsBlank()) {
+        return true;
+    }
+    return false;
+}
+
+// match: 0x00F7B6C0
+// Asura_GUIMenu_ConsoleCmd::Asura_GUIMenu_ConsoleCmd
+inline Asura_GUIMenu_ConsoleCmd::Asura_GUIMenu_ConsoleCmd()
+{
+}
+
+// match: 0x00F7CAF0
+// Asura_GUIMenu_ConditionVar::IsCmdBlank
+inline bool Asura_GUIMenu_ConditionVar::IsCmdBlank() const
+{
+    return m_xCmd.IsBlank();
+}
+
+// match: 0x00F7CB40
+// Asura_GUIMenu_ConditionVar::IsVarBlank
+inline bool Asura_GUIMenu_ConditionVar::IsVarBlank() const
+{
+    return m_xVar.IsBlank();
+}

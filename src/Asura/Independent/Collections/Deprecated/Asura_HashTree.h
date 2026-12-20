@@ -53,7 +53,8 @@ public:
     DATA *GetDataByHash(const unsigned int uHash, const bool bSearchParents = true) const { return PARENT::GetData(uHash, bSearchParents); }
     bool DeleteNodeByHash(const unsigned int uHash) { return PARENT::DeleteNode(uHash); }
     bool ReplaceHash(const unsigned int, const unsigned int);
-    unsigned int *MakeHashList() const;
+    // match: 0x00FF36D0
+    unsigned int *MakeHashList() const { return PARENT::MakeKeyList(); }
 };
 
 // pdbx: class template (3 instances in PDB)
@@ -70,6 +71,7 @@ template <typename T>
 class Asura_TemplateHashTree_Iterator : public Asura_TemplateTree_Iterator<unsigned int, T, Asura_TemplateTree_DefaultCompareFunction> {
 public:
     typedef Asura_TemplateTree_Iterator<unsigned int, T, Asura_TemplateTree_DefaultCompareFunction> PARENT;
-    Asura_TemplateHashTree_Iterator(Asura_TemplateHashTree<T> &);
+    // match: 0x00CEDB30
+    Asura_TemplateHashTree_Iterator(Asura_TemplateHashTree<T> &xHashTree) : PARENT(xHashTree) { }
     unsigned int GetCurrentHash() const;
 };

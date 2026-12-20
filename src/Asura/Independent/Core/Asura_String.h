@@ -51,10 +51,10 @@ public:
     static bool StartsWith(const char *szString, const char *szPrefix, bool bIgnoreCase);
     static bool EndsWith(const char *szString, const char *szSuffix, bool bIgnoreCase);
     static bool CompareAgainstWildcardString(const char *szString, const char *szWildcard, bool bIgnoreCase);
-    static bool Contains(const wchar_t *wszString, const wchar_t *wszFindString, int *piPositionInString);
-    static bool Contains(const char *szString, const char *szFindString, int *piPositionInString);
-    static bool Contains_CaseInsensitive(const wchar_t *wszString, const wchar_t *wszFindString, int *piPositionInString);
-    static bool Contains_CaseInsensitive(const char *szString, const char *szFindString, int *piPositionInString);
+    static bool Contains(const wchar_t *wszString, const wchar_t *wszFindString, int *piPositionInString = NULL);
+    static bool Contains(const char *szString, const char *szFindString, int *piPositionInString = NULL);
+    static bool Contains_CaseInsensitive(const wchar_t *wszString, const wchar_t *wszFindString, int *piPositionInString = NULL);
+    static bool Contains_CaseInsensitive(const char *szString, const char *szFindString, int *piPositionInString = NULL);
     static void MakeLowercase(char *szString);
     static void MakeUppercase(char *szString);
     static bool FindStringPartByIndex(const char *szString, const char *szSeparator, unsigned int uSeparatorLen, unsigned int uStringPartIndex, unsigned int &uStringPartStart, unsigned int &uStringPartLen);
@@ -214,10 +214,8 @@ public:
     static unsigned int UTF8ToUTF16(const char *szSource, wchar_t *wszDestination, unsigned int uDestLen);
     static unsigned int GetBytesForUTF8(const wchar_t *wszSource);
     static unsigned int GetLengthFromUTF8(const char *szSource);
-    template <class T>
-    static bool GetIntegralValue(const char *szToConvert, T *piValue, bool bForceHex = false);
+    template <typename T> static bool GetIntegralValue(const char *szString, T *ptValue, const bool bForceHex = false);
 };
-
 unsigned int Asura_PrintfToBfr(char *szBfr, const char *szFormat, va_list xArgs, unsigned int uMaxChars, bool bForceNul);
 unsigned int Asura_PrintfToBfr(wchar_t *wszBfr, const wchar_t *wszFormat, va_list xArgs, unsigned int uMaxChars, bool bForceNul);
 unsigned int Asura_PrintfToBfr(char *szBfr, const char *szFormat, unsigned int uMaxChars, bool bForceNul, ...);
@@ -437,7 +435,6 @@ public:
     }
 
     void operator+=(const Asura_Vector_3 &);
-    void operator+=(const float);
     void operator+=(const unsigned int);
     void operator+=(const int);
     void operator+=(const unsigned __int64);
@@ -469,14 +466,13 @@ public:
 
 
 
-
-
-
-
-
-
-
-
+    // match: 0x00F7D5A0
+    void operator+=(const float fValue)
+    {
+        Asura_String xNumberString;
+        Asura_StringUtil::ToString(fValue, xNumberString);
+        Append(xNumberString.Buffer, xNumberString.LengthInCharacters);
+    }
 
 
 
@@ -491,8 +487,8 @@ public:
     bool LessThanIgnoringExtension(const char *) const;
     bool GreaterThanIgnoringExtension(const Asura_String &) const;
     bool GreaterThanIgnoringExtension(const char *) const;
-    int Compare(const char *, bool) const;
-    int Compare(const Asura_String &, bool) const;
+    int Compare(const char *, bool = true) const;
+    int Compare(const Asura_String &, bool = true) const;
     bool operator<(const Asura_String &) const;
     bool operator<(const char *) const;
     bool operator>(const Asura_String &) const;

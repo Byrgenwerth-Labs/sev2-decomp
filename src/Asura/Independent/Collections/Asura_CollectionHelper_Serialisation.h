@@ -1,6 +1,7 @@
 #pragma once
 
 class Asura_Chunk_Stream;
+template <class T> class Asura_AbstractClassFactory;
 
 namespace Asura_CollectionHelper_Serialisation {
 namespace Implementation {
@@ -41,5 +42,11 @@ static inline bool WriteToChunkStream(const CollectionType &xCollection, Asura_C
     SerialisationPolicy xSerialisationPolicy(xStream);
     return Implementation::WriteToChunkStream<CollectionType, typename CollectionType::SerialisationDataType, SerialisationPolicy>()(xCollection, xSerialisationPolicy);
 }
+
+template <class CollectionType, class FactoryBaseType>
+bool ReadFromChunkStream(const Asura_AbstractClassFactory<FactoryBaseType> &xClassFactory, CollectionType &xCollection, Asura_Chunk_Stream &xStream);
+
+template <class CollectionType, class FactoryBaseType>
+bool WriteToChunkStream(const Asura_AbstractClassFactory<FactoryBaseType> &xClassFactory, const CollectionType &xCollection, Asura_Chunk_Stream &xStream);
 
 } // namespace Asura_CollectionHelper_Serialisation

@@ -123,6 +123,9 @@ public:
     static void CloseSocket();
     static bool NeedToCloseSocketManually();
     static bool HasSocket();
+#ifdef SetPort
+#undef SetPort
+#endif
     static void SetPort(unsigned short usPort);
     static unsigned short GetPort();
     static void SetServerPort(unsigned short uPort);
