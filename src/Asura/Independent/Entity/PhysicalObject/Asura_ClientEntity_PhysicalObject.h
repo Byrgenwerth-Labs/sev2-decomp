@@ -1,0 +1,155 @@
+#pragma once
+
+#include "Entity/Asura_Entity_Renderable.h"
+#include "Network/Asura_Message.h"
+#include "Rendering/Asura_Skin_Instance.h"
+
+class Asura_Animation;
+class Asura_AnimationAttachment;
+class Asura_Bounding_Box;
+template <typename T> class Asura_Hashed_List;
+class Asura_LOS_InputData;
+class Asura_LOS_OutputData;
+class Asura_Matrix_3x3;
+class Asura_Message_PhysicalObject_ClientUpdate;
+class Asura_Message_PlayPFXOnEntity;
+class Asura_MetaTag_Query;
+class Asura_Movement_System;
+class Asura_PhysicalObject_AttachmentManager;
+class Asura_Quat;
+class Asura_Vector_3;
+class Axon_GS2_AnimSequenceData_Handler;
+class Axon_Gamescene_AnimSequenceData;
+
+// pdbx: 0x246DC, 296 bytes
+class Asura_ClientEntity_PhysicalObject : public Asura_Entity_Renderable {
+protected:
+    Asura_ClientEntity_PhysicalObject(unsigned short usClassification);
+    virtual ~Asura_ClientEntity_PhysicalObject();
+public:
+    bool IsDead() const;
+    virtual float GetHealth() const; // vtable +0x40
+    bool SetSkinAndAnimID(unsigned int uSkinID, unsigned int uAnimID, int iAnimFlags, float fAnimTimer, float fServerTime);
+    void SetShapeScale(const float);
+    void SetAmbientColour(unsigned int uARGB, bool bForceAmbient);
+    void InitialiseInstancePositionAndOrientation();
+    virtual bool HandleMessage(const Asura_Message *pxMessage);
+    virtual void MakeDead(); // vtable +0x44
+    void PlayDialogue(const unsigned int uDialogueHash, bool bForcePlay);
+    bool IsPlayingDialogue(const unsigned int uDialogueHash) const;
+    void StopDialogue();
+    void PlaySoundEvent(const unsigned int uSoundEventHash);
+    bool IsPlayingSoundEvent(const unsigned int uSoundEventHash) const;
+    virtual void TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation);
+    virtual Asura_Animation *GetAnimation() const; // vtable +0x48
+    const Asura_Skin_Instance &GetSkinInstance() const;
+    Asura_Skin_Instance &GetSkinInstance();
+    bool GetMarkerLocationFromHash(unsigned int uMarkerHash, Asura_Vector_3 *pxPosition, Asura_Matrix_3x3 *pxOrientMat, bool bUseWorldSpace, int iAttachmentID, const bool bUseCachedData) const;
+    virtual void HideForCutscene(bool bHide); // vtable +0x4C
+    virtual void RenderShadow();
+    virtual bool HasShadow();
+    virtual bool LOSTest(const Asura_LOS_InputData *pxInputData, Asura_LOS_OutputData *pxOutputData);
+    void RenderInSkybox(const Asura_Vector_3 &xOffset, float fRed, float fGreen, float fBlue, bool bUpdateTimer);
+    virtual bool LinkToParent(const unsigned int uParentGuid, const unsigned int uMarkerHash, float fServerTime, const bool bWithPhysics); // vtable +0x58
+    virtual bool LinkToParent(const unsigned int uParentGuid, const Asura_Vector_3 &xBoneRelativePos, const Asura_Quat &xBoneRelativeOri, const unsigned int uBoneID, float fServerTime, unsigned int uUniqueID); // vtable +0x54
+    virtual bool LinkToParent(const unsigned int uParentGuid, const unsigned int uMarkerHash, const unsigned int uBoneID, const Asura_Vector_3 &xPosition, float fServerTime); // vtable +0x50
+    virtual bool UnlinkFromParent(float fServerTime); // vtable +0x5C
+    unsigned int GetParentGuid() const;
+    Asura_AnimationAttachment *GetParentAttachment();
+    const Asura_AnimationAttachment *GetParentAttachment() const;
+    float GetParentLinkServerTime() const;
+    bool IsAttachedWithPhysics() const;
+    void SetParentLinkServerTime(float);
+    virtual void Update();
+    virtual bool CanCurrentlyUseMoves() const; // vtable +0x60
+    Asura_Movement_System *GetMovementSystem();
+    const Asura_Movement_System *GetMovementSystem() const;
+    virtual const Asura_Vector_3 &GetCurrentPosition() const;
+    virtual const Asura_Matrix_3x3 &GetCurrentOrientation() const;
+    virtual void GetCurrentVelocity(Asura_Vector_3 &xVelocity) const;
+    Asura_PhysicalObject_AttachmentManager *CreateDefaultAttachmentManager();
+    virtual Asura_PhysicalObject_AttachmentManager *CreateAttachmentManager(); // vtable +0x64
+    Asura_PhysicalObject_AttachmentManager *GetAttachmentManager();
+    const Asura_PhysicalObject_AttachmentManager *GetAttachmentManager() const;
+    Axon_GS2_AnimSequenceData_Handler *GetAnimSequenceHandler();
+    const Axon_GS2_AnimSequenceData_Handler *GetAnimSequenceHandler() const;
+    virtual void OnVisibilityChanged();
+    virtual void GetLineOfSightAABB(Asura_Bounding_Box &xAABB) const;
+    virtual bool GetCanPlayDialogue() const;
+    virtual void PreDestructionShutdown();
+    virtual void FetchCurrentMetaTagContext(Asura_MetaTag_Query &xQuery) const; // vtable +0x68
+    virtual void FetchGamesceneAnimMappingData(void *&pMappingData); // vtable +0x6C
+    virtual void ReturnGamesceneAnimMappingData(void *pMappingData); // vtable +0x70
+    void PlayPFXOnEntity(const unsigned int uPFXHash, const unsigned int uMarkerHash, const bool bAttach);
+    void AttachBoneRelativePFX(const unsigned int uPFXHash, const unsigned int uBoneIndex, const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xDirection);
+protected:
+    virtual void OnEntityActivate();
+    virtual void Render();
+    virtual void SetTexturePriority();
+    void SetParentGuid(unsigned int);
+    virtual void HandleAnimSequenceData(const Axon_Gamescene_AnimSequenceData &xData); // vtable +0x74
+    virtual Axon_GS2_AnimSequenceData_Handler *CreateAnimSequenceHandler(); // vtable +0x78
+    virtual void DestroyAnimSequenceHandler(Axon_GS2_AnimSequenceData_Handler *pxHandler); // vtable +0x7C
+    virtual void UpdateGamesceneAnims(); // vtable +0x80
+    virtual void UpdateAnimation(); // vtable +0x84
+    virtual void UpdateDialogue(); // vtable +0x88
+    void ProcessClientUpdate(const Asura_Message_PhysicalObject_ClientUpdate *pxData, float fServerTime, bool bProcessPosAndOri, ASURA_MSG_ID eMessageID);
+    void UpdateHealth(float fHealth, float fServerTime);
+    virtual void HealthChanged(float fHealth); // vtable +0x8C
+    void InitialiseHealth(float fHealth);
+    virtual void SetEntityCurrentlyMoving(bool bMoving);
+    void ForceUpdate();
+    float GetHealthTimestamp() const;
+    float GetSkinAnimTimestamp() const;
+    void SetClientControlsSkinAndAnim(bool bSet);
+    bool GetClientControlsSkinAndAnim() const;
+    bool GetIgnoreForLOS() const;
+    virtual bool HandlesOwnLOSWhenAttached() const; // vtable +0x90
+    virtual bool WasRenderedThisFrame() const;
+    void UpdateVisibilityWhileAttached();
+    void ProcessPlayPFXOnEntity(const Asura_Message_PlayPFXOnEntity *pxData);
+    void SetSkyboxObject(bool bSet);
+    bool GetSkyboxObject() const;
+    void SetIgnoreForLOS(bool bSet);
+    void SetStaticDoneUpdate(bool bSet);
+    bool GetStaticDoneUpdate() const;
+    void SetAnimChanged(bool bSet);
+    bool GetAnimChanged() const;
+    void FinishUnlinkingFromParent(float fServerTime);
+    int &GetSoundEventHandle();
+private:
+    void UpdateSoundEvent();
+protected:
+    /* 0x0058 */ Asura_Movement_System *m_pxMovementSystem;
+    /* 0x005C */ Asura_PhysicalObject_AttachmentManager *m_pxAttachmentManager;
+    /* 0x0060 */ Axon_GS2_AnimSequenceData_Handler *m_pxGS2SequenceHandler;
+private:
+    /* 0x0064 */ float m_fHealth;
+    /* 0x0068 */ float m_fLastHealthServerTimestamp;
+    /* 0x006C */ Asura_Skin_Instance m_xSkinInstance;
+    /* 0x00F0 */ float m_fLastSkinIDServerTimestamp;
+    union {
+        /* 0x00F4 */ unsigned int m_uFlags;
+        struct {
+            /* 0x00F4:0 */ unsigned int m_bStaticDoneUpdate : 1;
+            /* 0x00F4:1 */ unsigned int m_bAnimChanged : 1;
+            /* 0x00F4:2 */ unsigned int m_bClientControlsSkinAndAnim : 1;
+            /* 0x00F4:3 */ unsigned int m_bAttachedWithPhysics : 1;
+            /* 0x00F4:4 */ unsigned int m_bSkyboxObject : 1;
+            /* 0x00F4:5 */ unsigned int m_bUpdatableDueToGS2Anim : 1;
+        };
+    };
+    /* 0x00F8 */ unsigned int m_uParentGuid;
+    /* 0x00FC */ Asura_AnimationAttachment *m_pxParentAttachment;
+    /* 0x0100 */ float m_fParentLinkServerTime;
+    /* 0x0104 */ int m_iDialogueHandle;
+    /* 0x0108 */ int m_iSoundEventHandle;
+public:
+    static Asura_ClientEntity_PhysicalObject *FindEntity(unsigned int uGuid);
+    static Asura_ClientEntity_PhysicalObject *FindEntityIncludingDestroyed(unsigned int uGuid);
+    static const Asura_Hashed_List<Asura_ClientEntity_PhysicalObject> *GetList();
+private:
+    static Asura_Hashed_List<Asura_ClientEntity_PhysicalObject> s_xList;
+public:
+    typedef Asura_Entity_Renderable PARENT;
+};
