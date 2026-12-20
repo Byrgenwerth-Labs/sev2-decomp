@@ -526,8 +526,8 @@ void Asura_MathsFloorTest::PerformTest()
     ASURA_UNITTEST_CHECK(-1.0f == Asura_Maths::Floor( -1.0f ));
     ASURA_UNITTEST_CHECK(-2.0f == Asura_Maths::Floor( -1.8f ));
 }
+
 // match: 0x013002B0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_MathsCeilTest::PerformTest() {
     ASURA_UNITTEST_CHECK(0.0f == Asura_Maths::Ceil( 0.0f ));
     ASURA_UNITTEST_CHECK(1.0f == Asura_Maths::Ceil( 0.1f ));
@@ -1122,8 +1122,8 @@ void Asura_Vector_3MagnitudeTest::PerformTest()
     ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::Sqrt(56.0f), xVec246.Magnitude(), 0.001f);
     ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::Sqrt(14.0f), xVec123.Magnitude(), 0.001f);
 }
+
 // match: 0x0130E740
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Vector_3MagnitudeSquaredTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVec001.MagnitudeSquared(), 0.001f);
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVec010.MagnitudeSquared(), 0.001f);
