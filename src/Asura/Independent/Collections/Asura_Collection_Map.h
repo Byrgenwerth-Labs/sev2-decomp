@@ -3,6 +3,8 @@
 #include "Collections/Asura_Collection.h"
 #include "Collections/Asura_Collection_SortedVector.h"
 #include "Collections/Asura_CollectionHelper_Iteration.h"
+#include "Collections/Asura_Iterator_RandomAccessData.h"
+#include "Collections/Asura_Pair.h"
 
 class Asura_CollectionHelper_Allocation;
 struct Asura_CollectionTag_SortedKeyData;
@@ -12,7 +14,6 @@ namespace Asura_GeneralPurposeFunctors { template <typename T> struct LessThan; 
 template <typename T1, typename T2> class Asura_IteratorAdapter_KeyDataPair;
 template <typename T> class Asura_Iterator_RandomAccess;
 template <typename T1, typename T2, typename T3, typename T4> class Asura_Map_CompareKey;
-template <typename T1, typename T2> class Asura_Pair;
 template <typename T1, typename T2> struct Asura_Pair_ReadFirst;
 
 // pdbx: class template (9 instances in PDB); trait-varying methods omitted
@@ -74,14 +75,17 @@ public:
     typedef Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> Iterator;
     typedef Asura_IteratorAdapter_KeyDataPair<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, const T2> ConstIterator;
     typedef Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > > SaveIterator;
-    Asura_Collection_Map(Asura_CollectionHelper_Allocation *);
-    Asura_Collection_Map(const unsigned int, Asura_CollectionHelper_Allocation *);
+    Asura_Collection_Map(Asura_CollectionHelper_Allocation * = NULL);
+    Asura_Collection_Map(const unsigned int, Asura_CollectionHelper_Allocation * = NULL);
     Asura_Collection_Map(const Asura_Collection_Map<T1, T2> &);
     Asura_Collection_Map<T1, T2> &operator=(const Asura_Collection_Map<T1, T2> &);
     void Reserve(const unsigned int);
     void Release();
     bool Insert(const Asura_Pair<T1, T2> &);
     Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> InsertReturningIterator(const Asura_Pair<T1, T2> &);
+    Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> InsertReturningIterator(const T1, const T2);
+    Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> FindIterator(const T1);
+    bool Contains(const T1) const;
     void Clear();
     bool Erase(Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> &);
     T2 *GetBack();

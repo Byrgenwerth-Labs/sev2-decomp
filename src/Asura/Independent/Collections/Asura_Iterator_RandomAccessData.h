@@ -41,6 +41,7 @@ public:
 
     Asura_Iterator_RandomAccess();
     Asura_Iterator_RandomAccess(const Asura_Iterator_RandomAccess<TCollection> &);
+    THIS_CLASS &operator=(const THIS_CLASS &);
     DataType *GetDataPointer() const;
     DataType &GetData() const;
 };

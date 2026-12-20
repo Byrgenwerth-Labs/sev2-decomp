@@ -172,7 +172,7 @@ public:
     }
 
 
-
+    // match: 0x013E88C0
     static void SetMaxFrameRate(float fMaxFrameRate) { s_fMaxFrameRate = fMaxFrameRate; }
     // match: 0x00D53030
     // Asura_Timers::GetMaxFrameRate

@@ -122,6 +122,9 @@ public:
     static void CloseSocket();
     static bool NeedToCloseSocketManually();
     static bool HasSocket();
+#ifdef SetPort
+#undef SetPort
+#endif
     static void SetPort(unsigned short usPort);
     static unsigned short GetPort();
     // match: 0x013F92C0

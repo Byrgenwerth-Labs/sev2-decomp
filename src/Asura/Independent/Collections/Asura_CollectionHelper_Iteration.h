@@ -4,7 +4,89 @@ struct Asura_CollectionTag_UnsortedData {};
 struct Asura_IteratorTag_Forward {};
 struct Asura_IteratorTag_Bidirectional : public Asura_IteratorTag_Forward {};
 
-template<class Iterator> class Asura_CollectionIterator_Factory;
+template<class Iterator> class Asura_CollectionIterator_Factory {
+public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    template<class Collection>
+    static Iterator Create(Collection &xCollection)
+    {
+        const bool bEmpty = xCollection.IsEmpty();
+
+        return Iterator(!bEmpty, xCollection);
+    }
+
+    template<class Collection, class Node>
+    static Iterator Create(Collection &xCollection, Node *pxInitial)
+    {
+        if (!pxInitial) {
+            return Iterator(false, xCollection);
+        } else {
+            return Iterator(xCollection, *pxInitial);
+        }
+    }
+};
 
 template <typename TBaseIter, typename TData>
 class Asura_IteratorAdapter_KeyDataPair : public TBaseIter {
@@ -16,6 +98,7 @@ public:
     typedef typename KeyDataPairType::Type1 KeyType;
     typedef TData DataType;
 
+    Asura_IteratorAdapter_KeyDataPair();
     Asura_IteratorAdapter_KeyDataPair(const Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &);
     Asura_IteratorAdapter_KeyDataPair(const TBaseIter &);
     Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &operator=(const Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &);

@@ -13,20 +13,36 @@ public:
     };
 
     virtual unsigned int GetClassHash() const = 0;
-    virtual Asura_SinglePlayerStats *Duplicate() const;
-    static Asura_AbstractClassFactory<Asura_SinglePlayerStats> &GetClassFactory();
+    // match: 0x010BE090
+    virtual Asura_SinglePlayerStats *Duplicate() const
+    {
+        Asura_SinglePlayerStats *pxNewClass;
+        if (GetClassFactory().Create(*this, pxNewClass)) {
+            return pxNewClass;
+        } else {
+            return NULL;
+        }
+    }
+    // match: 0x010BE150
+    static Asura_AbstractClassFactory<Asura_SinglePlayerStats> &GetClassFactory()
+    {
+        static Asura_AbstractClassFactory<Asura_SinglePlayerStats> xClassFactory;
+        return xClassFactory;
+    }
     virtual ~Asura_SinglePlayerStats();
 
     static bool StartGame();
     static bool EndGame();
     static void Update();
     static void AddConsoleCmdsAndVars();
-    static Asura_SinglePlayerStats::STATE GetState();
+    // match: 0x010BE580
+    static Asura_SinglePlayerStats::STATE GetState() { return s_eState; }
     static const char *GetStateDebugText(Asura_SinglePlayerStats::STATE);
 
 protected:
     Asura_SinglePlayerStats();
-    static bool GetStartGameQueued();
+    // match: 0x010BE5C0
+    static bool GetStartGameQueued() { return s_bStartGameQueued; }
     virtual void API_EnterState_StartingGame() = 0;
     virtual void API_EnterState_EndingGame() = 0;
     virtual bool API_UpdateState_StartingGame() = 0;
