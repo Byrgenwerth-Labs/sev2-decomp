@@ -117,7 +117,8 @@ public:
     unsigned int GetEntryTemplateIndexFromEntryIndex(unsigned int uEntry) const;
     const Asura_GUIMenu_Widget_ListBoxEntry *GetEntryTemplateFromEntryIndex_Cached(unsigned int uEntry) const;
     unsigned int *GetSelectedIndexPtr();
-    unsigned int GetSelectedIndex() const;
+    // match: 0x00FC8470
+    unsigned int GetSelectedIndex() const { return m_uSelectedIndex; }
     unsigned int GetMaxAllowedEntries() const;
     const Asura_Vector_2 &GetOffsetVector() const;
     unsigned int GetEntryCount() const;
@@ -143,8 +144,10 @@ public:
     const Asura_GUIMenu_Element_Image *GetDecImage() const;
     const Asura_GUIMenu_Element_Image *GetIncImage() const;
     const Asura_GUIMenu_Element_Path *GetScrollBar() const;
-    void ShouldUpdateConsoleVar(bool bUpdate);
-    void SetDropDown(bool bDropDown);
+    // match: 0x00FC89C0
+    void ShouldUpdateConsoleVar(bool bUpdate) { m_bUpdateConsoleVar = bUpdate; }
+    // match: 0x00FC84B0
+    void SetDropDown(bool bDropDown) { m_bDropDown = bDropDown; }
     void SetDecImage(Asura_GUIMenu_Element_Image *pxDecImage);
     void SetIncImage(Asura_GUIMenu_Element_Image *pxIncImage);
     void SetScrollBar(Asura_GUIMenu_Element_Path *pxScrollBar);
@@ -164,8 +167,10 @@ public:
     const Asura_Vector_2 &GetListDisplayAreaPadding() const;
     virtual void ProcessTriggerEvent(Asura_GUIMenu_Trigger::Event_Type eEvent, bool bPassToChildren);
     void FixForScrollbar();
-    bool IsDraggingScrollbar();
-    Asura_GUIMenu_ConsoleVar *GetCurrentValueVar();
+    // match: 0x00FC8500
+    bool IsDraggingScrollbar() { return m_bDragging; }
+    // match: 0x00FC8540
+    Asura_GUIMenu_ConsoleVar *GetCurrentValueVar() { return &m_xCurrentValueVar; }
     typedef bool (__cdecl *EntryEnabledCallback)(int);
     void SetEntryEnabledCallback(bool (__cdecl *)(int));
     void ClearEntryEnabledCallback();
