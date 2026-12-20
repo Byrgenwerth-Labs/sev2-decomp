@@ -625,8 +625,8 @@ void Asura_MathsIntegerPowerTest::PerformTest()
     ASURA_UNITTEST_CHECK(Asura_Maths::Power( 5u , 9u ) == 1953125u);
     ASURA_UNITTEST_CHECK(Asura_Maths::Power( 46u, 2u ) == 2116u);
 }
-
 // match: 0x01302870
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_MathsFloorLog2Test::PerformTest()
 {
     ASURA_UNITTEST_CHECK_EQUAL(5, Asura_Maths::GetFloorLog2(50u));
@@ -643,8 +643,8 @@ void Asura_MathsFloorPow2Test::PerformTest()
     ASURA_UNITTEST_CHECK_EQUAL(8, Asura_Maths::GetFloorPow2(10u));
     ASURA_UNITTEST_CHECK_EQUAL(1024, Asura_Maths::GetFloorPow2(2000u));
 }
+
 // match: 0x01302F10
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_MathsCeilPow2Test::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(16, Asura_Maths::GetCeilPow2(10u));
     ASURA_UNITTEST_CHECK_EQUAL(256, Asura_Maths::GetCeilPow2(129u));
@@ -1289,8 +1289,8 @@ void Asura_Matrix_3x3AssignmentTest::PerformTest()
     Asura_Matrix_3x3 xMatrix = xMatrix1to9;
     ASURA_UNITTEST_CHECK(xMatrix1to9 == xMatrix);
 }
+
 // match: 0x01311CC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Matrix_3x3ArrayOperatorsTest::PerformTest() {
     Asura_Matrix_3x3 xMatrix(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f);
     ASURA_UNITTEST_CHECK(xVec123 == xMatrix[0]);
@@ -2787,8 +2787,8 @@ void SphericalHarmonics_3EqualityTest::PerformTest()
     ASURA_UNITTEST_CHECK(xSH == xSH2);
 }
 // match: 0x01329FF0
-void SphericalHarmonics_3AddSampleForDirectionTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void SphericalHarmonics_3AddSampleForDirectionTest::PerformTest() {
     Asura_SphericalHarmonics_Order3 xSH;
     xSH.Zero();
     Asura_Vector_3 xNormal(0.0f, 0.0f, 1.0f);

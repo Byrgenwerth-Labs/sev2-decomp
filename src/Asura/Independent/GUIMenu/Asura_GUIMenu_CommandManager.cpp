@@ -131,8 +131,8 @@ Asura_GUIMenu_CommandManager::~Asura_GUIMenu_CommandManager()
 {
     Shutdown();
 }
+
 // match: 0x00F7D760
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_GUIMenu_CommandManager::Initialise(unsigned int uMaxCommands)
 {
     ASURA_ASSERT(uMaxCommands > 0, "");

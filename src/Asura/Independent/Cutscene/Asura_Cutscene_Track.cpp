@@ -144,8 +144,8 @@ void Asura_Cutscene_Track::Copy(const Asura_Cutscene_Track *pxTrack)
 
 
 
-
 // match: 0x00D49980
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Cutscene_Track::SetPoints(int numberOfPoints, const Asura_Vector_3 *points) {
 
     int i;
@@ -252,8 +252,8 @@ void Asura_Cutscene_Track::CalculateEndControlPoints()
     }
 
 }
+
 // match: 0x00D4A2F0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Cutscene_Track::CalculateLengths() {
     if (NumberOfPivots == 1) { return; }
     CalculateEndControlPoints();
