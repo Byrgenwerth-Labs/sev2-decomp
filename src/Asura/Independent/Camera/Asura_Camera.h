@@ -356,8 +356,8 @@ public:
 
 
 
+
     // match: 0x010263A0
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     static float GetLODMetricForSphere(const Asura_Vector_3 &xPos, float fRadius, unsigned int uCameraIndex = s_uCameraIndex) {
         Asura_Vector_3 xDisp = xPos - s_axCameraStorage[uCameraIndex].m_xPosition;
         float fDist = Asura_Maths::Max<float>(1.0e-5f, xDisp.Magnitude());

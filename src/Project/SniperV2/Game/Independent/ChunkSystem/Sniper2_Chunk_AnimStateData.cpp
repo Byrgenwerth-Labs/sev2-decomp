@@ -59,8 +59,8 @@ static const unsigned int g_uChunkVersion = 2;
 
 
 
+
 // match: 0x014E1740
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Chunk_AnimStateData::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion = Version;

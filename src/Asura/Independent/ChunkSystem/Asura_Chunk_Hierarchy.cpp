@@ -2446,8 +2446,8 @@ bool Asura_Chunk_Hierarchy_CompressedAnim::Process(int iFileHandle) const
     }
     return true;
 }
+
 // match: 0x00C31920
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_Chunk_Hierarchy_CompressedAnim::Process(Asura_Chunk_Stream &xStream) const
 {
     Asura_Chunk_Stream_ReadHelper<0> xReader(xStream);
