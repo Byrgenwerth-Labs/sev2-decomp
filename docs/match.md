@@ -12,6 +12,7 @@ the core helpers `cmdline.h`, `pathmap.h`, `pdbtab.h` and `pool.h`.
 match.exe src/<path>.cpp [--summary] [--keep] [--verbose]   compile and compare one unit
 match.exe src/<path>.cpp --diff <name|0xVA>                  ours against the target's, side by side
 match.exe src/<path>.cpp --diff-all                          the --diff view of every function that is not MATCH
+match.exe src/<path>.cpp --temp-offset                       measure the VC9 -ZI $T counter offset (mod 1024)
 match.exe src/<path>.cpp --cmd                               the command lines and the environment, no compile
 match.exe --all [--summary] [--jobs N]                       every unit under src/: one line per unit, then totals
 match.exe --gate [--report <report.json>] [--jobs N]         every unit, then the byte gate (and the progress report)
@@ -43,7 +44,7 @@ PDB nowhere).
 | `MATCH?` | identical bytes, a relocation nobody resolved (the detail names it): give it a referent |
 | `REFERENT` | identical bytes, a relocation points at the wrong referent, or the target has an address where ours has a constant |
 | `CRC` | identical bytes and referents, but the contribution's data CRC differs (an addend or other relocated field differs from the original object's), or its relocation CRC does (a relocation's symbol name, offset or type differs) |
-| `DIFF` | the bytes differ: count, first offset, instruction-level similarity |
+| `DIFF` | the bytes differ: count, first offset, instruction-level similarity; when only unnamed temporary frame slots differ under `-ZI`, also `temp layout: $T wrap (N slots[, frame ±0x10])` |
 | `SIZE` | our section and the target's contribution differ in size (similarity as for `DIFF`) |
 | `MISSING` | a procedure (`gproc`, `lproc`) the PDB places in the module that the object does not hold |
 | `EXTRA` | a function of the object that the PDB has nowhere (or not unambiguously) |
@@ -327,6 +328,59 @@ every function matches, it says so).
 `--disasm 0x<va>` prints the target's code of the procedure that starts there (or `--size N` bytes), with the
 same naming: functions, publics, globals, imports (`[KERNEL32.dll!Sleep]`), narrow (`"..."`) and wide UTF-16LE
 (`L"..."`) string literals printed in full, `name+0x10`.
+
+## Compiler temporaries (`$T<n>`) and the precompiled header
+
+Under VC9 SP1 (`-Od -RTC1 -ZI`), a long function with several compiler temporaries (`Asura_String` /
+`Asura_UnitTest_Failure` in `ASURA_UNITTEST_CHECK`, `__m128` vector temporaries) can change between `MATCH` and
+`DIFF` when unrelated declarations are added to or removed from the precompiled header (`Sniper2_PC_PCH.h`) or
+earlier headers of the unit. Experiments with the project's compiler (`cl` 15.00.30729.01, `-FAs`) establish the
+exact mechanism:
+
+- **Front-end counter (`c1xx.dll`).** The C++ front end assigns every symbol it enters a sequential integer ID from
+  a single monotonic counter (starting around ~2550 for built-in symbols): globals, functions, parameters, typedefs,
+  enums, enumerators, classes, members, local variables, templates and template instantiations, unused inline
+  function declarations and bodies (including their locals and temporaries), `#line` directives and compiler
+  temporaries (`$T<id>`). The counter state is saved in the `.pch` (`-Yc`) and continued by every unit compiled with
+  `-Yu`; it does not reset per function. Temporaries without destructors (such as `__m128` / `Asura_SoA_Float`) get
+  their ID during parsing, while temporaries with destructors (such as `Asura_String` and `Asura_UnitTest_Failure`)
+  get theirs during a later IL-lowering / cleanup pass, so one function's temporaries can span several hundred IDs.
+- **Back-end frame layout (`c2.dll` under `-ZI`).** Without `-ZI` (plain `-Od`, `-RTC1` or `-Zi`), temporaries lay
+  out in creation order with no wrapping. With `-ZI` (Edit and Continue), named locals lay out first in declaration
+  order (unaffected by symbol IDs), followed by the 192-byte (`0xC0`) Edit-and-Continue slack area, and compiler
+  temporaries (`$T<id>`) are placed in a **1024-bucket (`0x400`) hash table keyed by `id & 0x3FF` (`id % 1024`)**,
+  then allocated downward from `ebp` from **bucket 1023 down to bucket 0** (earlier `id` first on a mod-1024
+  collision), with type alignment (up to 16 bytes for `__m128`) and `-RTC1` padding. Wrapping happens at every
+  multiple of **1024** (not at decimal width boundaries such as `$T9999`/`$T10000`).
+- **Effect on bytes.** A function's temporary layout depends only on `(id + Δ) mod 1024`. When a function's `$T`
+  IDs straddle a multiple of 1024 differently from the original build, its temporary `[ebp - disp32]` offsets
+  cyclically rotate; when 16-byte-aligned temporaries wrap across 4-byte ones, total frame size can also shift by up
+  to 16 bytes of alignment padding (`sub esp`, `lea edi`, `mov ecx`, `add esp`). Instruction opcodes, named locals
+  and relocations stay identical.
+
+**Detection.** When a `DIFF` function has the same contribution size, clean relocations (and matching relocation CRC
+when comparable), identical trailing data and identical instructions modulo a 1-to-1 bijection of unnamed temporary
+`[ebp - disp]` / `[esp + disp]` slots outside the PDB's named locals (`locals.tsv` + `types.tsv`, allowing a
+consistent `<= 0x10`-byte frame alignment shift), `match.exe` keeps the status `DIFF` (it is not a match) and tags
+the detail `temp layout: $T wrap (N slots[, frame ±0x10])` in normal output, `--summary`, `--diff` and `--diff-all`.
+
+**Measuring the offset (`--temp-offset`).** `match.exe src/<path>.cpp --temp-offset` compiles the unit once in a
+scratch folder with `-FAs` to read every function's `$T<id>` list, solves analytically for the set of counter
+offsets `Δ mod 1024` that match each temp-layout `DIFF` function's target slot order (and preserve every already-`MATCH`ing
+function's slot order), intersects them across the unit, and verifies the representative offset by compiling a
+scratch copy of the unit with throwaway declarations prepended after the PCH (and `#line` restoring original line
+numbers and `__FILE__`). It is a measurement only: nothing it generates enters `src\` or `build\obj\`.
+
+**What an honest fix looks like.** Never add dummy declarations, unused code or reordered declarations to `src\` to
+steer the counter. The fix is to make the precompiled header's content match the original `Sniper2_PC_PCH1.obj`
+(`pdbx.exe module Sniper2_PC_PCH1.obj`):
+1. Match the original PCH's exact 92 included files (for example, the original PCH did not include the 40+ extra
+   OLE/RPC/COM/WinSock headers that an unguarded `<windows.h>` pulls in without `WIN32_LEAN_AND_MEAN`).
+2. Complete the original declarations and inline function definitions in the 27 project headers read by the PCH
+   (`Asura_Maths.h`, `Asura_PlatformMaths.h`, `Asura_Reference_VectorMaths.h`, `Asura_PC_VectorMaths.h`,
+   `Asura_String.h`, `Asura_Hash.h`, `Asura_HalfFloat.h`, `Asura_Mem.h`, `Asura_MemoryManagement.h`, etc.), plus any
+   non-PCH headers included before the unit's functions. When the PCH's symbol count agrees with the original's mod
+   1024, every unit's `$T` wrap points match automatically.
 
 ## The byte gate
 

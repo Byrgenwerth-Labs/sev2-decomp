@@ -23,10 +23,14 @@ public:
     void Platform_RenderTriangle(const Asura_Occ_SSVertex &, const Asura_Occ_SSVertex &, const Asura_Occ_SSVertex &);
     void FillHierarchicalData();
     bool TestAABB(const Asura_Bounding_Box &, bool) const;
-    float GetHalfWidth() const;
-    float GetHalfHeight() const;
-    int GetWidth() const;
-    int GetHeight() const;
+    // match: 0x013A40D0
+    float GetHalfWidth() const { return m_fHalfWidth; }
+    // match: 0x013A4110
+    float GetHalfHeight() const { return m_fHalfHeight; }
+    // match: 0x013A4150
+    int GetWidth() const { return m_iWidth; }
+    // match: 0x013A4190
+    int GetHeight() const { return m_iHeight; }
     void DebugRender(unsigned int);
     bool IsBlank() const;
 

@@ -39,11 +39,19 @@ public:
     bool Init(unsigned int, unsigned int);
     void Update(const void *, DATATYPE, unsigned int, unsigned int, unsigned char, unsigned int);
     void Render();
-    void SetOpacity(unsigned int);
-    void SetRangeScale(float, float);
-    void SetRenderOption(RENDER_OPTION);
+    // match: 0x013A75B0
+    void SetOpacity(unsigned int uOpacity) { m_uOpacity = uOpacity; }
+    // match: 0x013A7600
+    void SetRangeScale(float fRangeScale, float fMin)
+    {
+        m_fRangeScale = fRangeScale;
+        m_fMin = fMin;
+    }
+    // match: 0x013A7660
+    void SetRenderOption(RENDER_OPTION eRenderOption) { m_eRenderOption = eRenderOption; }
     void SetInvertValues(bool, Asura_RGBA);
-    void SetInvertColors(bool);
+    // match: 0x013A76B0
+    void SetInvertColors(bool bEnabled) { m_bInvertColor = bEnabled; }
 
 private:
     float ReadValue(const void *&, DATATYPE);

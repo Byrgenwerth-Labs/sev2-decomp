@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Network/Steamworks/Asura_PC_Steamworks.h"
 #include "steam/steam_api.h"
 
+template<class T> class Asura_PC_Steam_Callback;
 class Asura_PC_SteamworksStats {
 public:
     static void Initialise();
@@ -26,7 +26,7 @@ private:
     static bool s_bStoreStats;
 };
 
-
+#include "Network/Steamworks/Asura_PC_Steamworks.h"
 
 
 

@@ -59,9 +59,9 @@ void TrigDegToRadTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(Pi, Asura_Maths::DegToRad(180.0f), fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(Pi * 2.0f, Asura_Maths::DegToRad(360.0f), fEPSILON);
 }
-
 // match: 0x01347F20
-void TrigRadToDegTest::PerformTest() {
+void TrigRadToDegTest::PerformTest()
+{
     ASURA_UNITTEST_CHECK_FLOAT(0.0f, Asura_Maths::RadToDeg(0.0f), 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(90.0f, Asura_Maths::RadToDeg(Pi / 2.0f), fEPSILON);
 
@@ -162,8 +162,8 @@ void TrigTanTest::PerformTest() {
         ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::Tangent(fRandomFloat), -1.0f * Asura_Maths::Tangent(-1.0f * fRandomFloat), fEPSILON);
     }
 }
+
 // match: 0x0134B950
-// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 void TrigArcTanTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::DegToRad(0.0f), Asura_Maths::ArcTangent(fTanZero, 1.0f), fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::DegToRad(45.0f), Asura_Maths::ArcTangent(fTan45, 1.0f), fEPSILON);
@@ -210,7 +210,7 @@ void TrigSinCosTest::PerformTest() {
 }
 
 // match: 0x0134D390
-// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void TrigSinCos2Test::PerformTest() {
     float fSin0, fCos0;
     float fSin1, fCos1;

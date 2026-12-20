@@ -435,7 +435,6 @@ public:
     }
 
     void operator+=(const Asura_Vector_3 &);
-    void operator+=(const float);
     void operator+=(const unsigned int);
     void operator+=(const int);
     void operator+=(const unsigned __int64);
@@ -467,14 +466,13 @@ public:
 
 
 
-
-
-
-
-
-
-
-
+    // match: 0x00F7D5A0
+    void operator+=(const float fValue)
+    {
+        Asura_String xNumberString;
+        Asura_StringUtil::ToString(fValue, xNumberString);
+        Append(xNumberString.Buffer, xNumberString.LengthInCharacters);
+    }
 
 
 
@@ -489,8 +487,8 @@ public:
     bool LessThanIgnoringExtension(const char *) const;
     bool GreaterThanIgnoringExtension(const Asura_String &) const;
     bool GreaterThanIgnoringExtension(const char *) const;
-    int Compare(const char *, bool) const;
-    int Compare(const Asura_String &, bool) const;
+    int Compare(const char *, bool = true) const;
+    int Compare(const Asura_String &, bool = true) const;
     bool operator<(const Asura_String &) const;
     bool operator<(const char *) const;
     bool operator>(const Asura_String &) const;
@@ -641,86 +639,86 @@ public:
     {
         Asura_StringUtil::Reverse(Buffer);
     }
+    // match: 0x013F5B00
+    void Replace(const char *szToReplace, const char *szReplacementText)
+    {
+        char *szNew = Asura_StringUtil::Replace(Buffer, szToReplace, szReplacementText);
+
+        delete[] Buffer;
+
+        Buffer = szNew;
+        LengthInCharacters = strlen(Buffer);
+        MemoryAllocatedInBytes = LengthInCharacters + 1;
+    }
 
     void Replace(unsigned int, unsigned int, const char *);
-    void Replace(const char *, const char *);
+
+
+
+
+
+
+
+
+
+
+
     void Truncate(int);
+
+
+
+
+
+
+
+
+
+
     void StripWhitespace(unsigned int);
+
+
+
+
+
+
+
+
+
+
+
     bool StripExtension();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     bool StripPath();
-    void ReplaceAllChars(const char, const char);
 
 
 
 
 
+    // match: 0x013F5BC0
+    void ReplaceAllChars(const char cSearch, const char cReplace)
+    {
+        if (Buffer != NULL) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            Asura_StringUtil::ReplaceAllChars(Buffer, cSearch, cReplace);
+        }
+    }
 
     void Append(const float, const char *);
     void Append(const unsigned int, const char *);

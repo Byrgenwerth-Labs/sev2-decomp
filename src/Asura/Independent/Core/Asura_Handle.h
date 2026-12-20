@@ -1,5 +1,7 @@
 #pragma once
 
+#define ASURA_INVALID_HANDLE -1
+
 class Asura_Tracking_Handle_List;
 
 // vtable: 0x019194FC
@@ -180,8 +182,6 @@ inline void Asura_Tracking_Handle_List_Iterator::Begin()
 {
     m_iIterationIndex = m_pxObjectToIterate->Position - 1;
 }
-
-
 
 
 

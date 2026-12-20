@@ -34,14 +34,14 @@ public:
         NUM_PLATFORMS = 7
     };
 
-    static Asura_FSFX_Component *CreateOfType(const Type);
+    static Asura_FSFX_Component *CreateOfType(const Asura_FSFX_Component::Type);
     Asura_FSFX_Component();
     virtual ~Asura_FSFX_Component();
     virtual Asura_FSFX_Component *CreateCopy() = 0;
     virtual void Platform_Render(const float) = 0;
     virtual void PrintDebugInfo(unsigned int, unsigned int, unsigned int) const;
-    virtual Type GetType() = 0;
-    bool IsPlatformEnabled(const Platform) const;
+    virtual Asura_FSFX_Component::Type GetType() = 0;
+    bool IsPlatformEnabled(const Asura_FSFX_Component::Platform) const;
     virtual const char *GetTypeDesc() const = 0;
     virtual void Deserialize(Asura_Chunk_Stream &) = 0;
     virtual unsigned int GetTextureCount() const;
@@ -52,7 +52,7 @@ public:
 protected:
     void ReadStandardHeader(Asura_Chunk_Stream &, int &, int &);
     virtual int GetVersion() const = 0;
-    static Asura_FSFX_Component *Project_CreateOfType(const Type);
+    static Asura_FSFX_Component *Project_CreateOfType(const Asura_FSFX_Component::Type);
     static void SetViewportForFinalRender();
 
     int m_iPlatformsActive;

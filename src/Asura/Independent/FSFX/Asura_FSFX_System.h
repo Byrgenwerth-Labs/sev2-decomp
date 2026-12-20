@@ -6,6 +6,8 @@
 #include "FSFX/Asura_FSFX_Template.h"
 
 class Asura_Chunk_Stream;
+template <typename T> class Asura_LinkList_It;
+template <typename T> class Asura_LinkList_ConstIt;
 
 class Asura_FSFX_HandlerItem {
 public:

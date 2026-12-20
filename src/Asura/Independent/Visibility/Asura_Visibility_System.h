@@ -33,7 +33,8 @@ public:
     static bool ShouldRenderEverything();
     static void ToggleRenderEverything();
     static void SetRenderEverything(bool);
-    static bool ShouldRenderInXRayMode();
+    // match: 0x01150910
+    static bool ShouldRenderInXRayMode() { return s_bXRayMode; }
     static void DebugRender();
     static bool LoadOcclusionMesh(Asura_Chunk_Stream &xStream, int iVersion);
     static void SetOcclusionMapSize(int iWidth, int iHeight);

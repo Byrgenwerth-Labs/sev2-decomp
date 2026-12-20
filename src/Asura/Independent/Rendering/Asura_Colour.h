@@ -29,7 +29,11 @@ public:
     void Clamp();
     float GetLuminance() const;
     void ClampLuminance(float fMaxLuminance);
-    Asura_RGBA Lerp(const Asura_RGBA &xOther, float fValue) const;
+    // match: 0x00CFDFA0
+    Asura_RGBA Lerp(const Asura_RGBA &xOther, float fValue) const
+    {
+        return Asura_RGBA((1.0f - fValue) * m_fR + xOther.m_fR * fValue, (1.0f - fValue) * m_fG + xOther.m_fG * fValue, (1.0f - fValue) * m_fB + xOther.m_fB * fValue, (1.0f - fValue) * m_fA + xOther.m_fA * fValue);
+    }
     // match: 0x00D663F0
     // Asura_RGBA::Lerp
     void Lerp(const Asura_RGBA &xA, const Asura_RGBA &xB, float fValue)

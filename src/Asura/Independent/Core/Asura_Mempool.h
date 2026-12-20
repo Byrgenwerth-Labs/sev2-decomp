@@ -1,17 +1,145 @@
 #pragma once
 
 #include "Core/Asura_Multithread.h"
-#include "Core/Asura_Handle.h"
 
 class Asura_Mempool {
 public:
     Asura_Mempool(unsigned int uElementSize, unsigned int uNumElements, unsigned char *pucPool = NULL);
     ~Asura_Mempool();
     bool DidAllocationSucceed() const;
-    void *Allocate();
-    void Deallocate(void *pMem);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00D62660
+    void *Allocate()
+    {
+        if (!m_pucNextFreeElement) {
+
+            return NULL;
+        }
+
+
+        if (m_pbAllocatedElement) {
+
+            m_pbAllocatedElement[(m_pucNextFreeElement - m_pucPool) / m_uElementSize] = true;
+        }
+
+        ++m_uNumAllocated;
+
+        void *pMem = m_pucNextFreeElement;
+        Asura_Mem::Copy(&m_pucNextFreeElement, pMem, sizeof(m_pucNextFreeElement));
+        return pMem;
+    }
+    // match: 0x00D62780
+    void Deallocate(void *pMem)
+    {
+        // guess: the allocation checks share a scope (ucIgnore publics in scopes 4, 14 and 27).
+        {
+            ASURA_ASSERT(m_pucPool <= pMem, "Pointer is off the front of the Mempool");
+            ASURA_ASSERT(pMem < (m_pucPool + (m_uElementSize * m_uNumElements)), "Pointer is off the end of the Mempool");
+            if (m_pbAllocatedElement) {
+
+                unsigned int uElementIndex = (static_cast<unsigned char *>(pMem) - m_pucPool) / m_uElementSize;
+
+
+
+                ASURA_ASSERT(m_pbAllocatedElement[uElementIndex], "Deallocate called on element not allocated");
+
+                m_pbAllocatedElement[uElementIndex] = false;
+            }
+        }
+
+
+        --m_uNumAllocated;
+
+        Asura_Mem::Copy(pMem, &m_pucNextFreeElement, sizeof(m_pucNextFreeElement));
+        m_pucNextFreeElement = static_cast<unsigned char *>(pMem);
+    }
+
     void Reset();
-    unsigned int GetNumAllocated() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00D62E00
+    unsigned int GetNumAllocated() const { return m_uNumAllocated; }
     // match: 0x013C5820
     unsigned int GetSizeOfElement() const { return m_uElementSize; }
     bool AllocatedThisMemory(const void *pMem) const;
@@ -72,93 +200,698 @@ private:
     Asura_Mutex m_xAccess;
 };
 
-template <typename T> class Asura_TrackingHandlePool;
-template <typename T> class Asura_TrackingHandlePool_Iterator;
+#include "Core/Asura_Handle.h"
 
-template <typename T>
+template<class T> class Asura_TrackingHandlePool;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template<class T>
 class Asura_TrackingHandlePool_Node {
 public:
-    static Asura_TrackingHandlePool_Node *Create(unsigned int, int);
-    Asura_TrackingHandlePool_Node();
-    ~Asura_TrackingHandlePool_Node();
-    int Allocate();
-    void Deallocate(int);
-    T *GetPointer(int);
+    // match: 0x011DC1A0
+    static Asura_TrackingHandlePool_Node *Create(unsigned int uNumberOfElementsPerPool, int iStartHandle)
+    {
+        Asura_TrackingHandlePool_Node *pxNode = new Asura_TrackingHandlePool_Node;
+
+        if (!pxNode) {
+
+            return NULL;
+        }
+
+        pxNode->m_pxElementPool = new T[uNumberOfElementsPerPool];
+        pxNode->m_pxHandleList = new Asura_Tracking_Handle_List(uNumberOfElementsPerPool);
+
+        if (!pxNode->m_pxElementPool || !pxNode->m_pxHandleList) {
+
+            delete pxNode;
+
+            return NULL;
+        }
+
+        pxNode->m_iLowestHandle = iStartHandle;
+
+        return pxNode;
+    }
+    // match: 0x011DC430
+    Asura_TrackingHandlePool_Node() {
+
+        m_pxElementPool = NULL;
+        m_pxHandleList = NULL;
+        m_pxNextNode = NULL;
+    }
+
+    // match: 0x011DBF40
+    ~Asura_TrackingHandlePool_Node() {
+        delete[] m_pxElementPool;
+        delete m_pxHandleList;
+        delete m_pxNextNode;
+    }
+    // match: 0x011DC060
+    int Allocate()
+    {
+        int iHandle = -1;
+
+        if (m_pxHandleList->GetNewHandle(iHandle)) {
+
+            iHandle += m_iLowestHandle;
+        }
+
+        return iHandle;
+    }
+    // match: 0x011DC120
+    void Deallocate(int iHandle)
+    {
+        m_pxHandleList->ReleaseHandle(iHandle - m_iLowestHandle);
+    }
+    // match: 0x011E0580
+    T *GetPointer(int iHandle)
+    {
+        iHandle -= m_iLowestHandle;
+        ASURA_ASSERT(m_pxHandleList->IsValidHandle(iHandle), "Bad handle in tracking handle pool!");
+
+        return m_pxHandleList->IsActiveHandle(iHandle) ? &m_pxElementPool[iHandle] : NULL;
+    }
+
     void Traverse(void (__cdecl *)(T *, void *), void *);
     void Traverse(void (__cdecl *)(T *));
+
     T *m_pxElementPool;
     Asura_Tracking_Handle_List *m_pxHandleList;
     int m_iLowestHandle;
     Asura_TrackingHandlePool_Node *m_pxNextNode;
 };
 
-template <typename T>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template<class T>
 class Asura_TrackingHandlePool_Iterator {
 public:
     Asura_TrackingHandlePool_Iterator(const Asura_TrackingHandlePool_Iterator &);
-    // match: 0x00B36D20
+
+
+
+
+    // match: 0x011DBEC0
     Asura_TrackingHandlePool_Iterator(Asura_TrackingHandlePool<T> *pxObjectToIterate)
     {
+
         m_pxObjectToIterate = pxObjectToIterate;
         m_pxCurrentNode = m_pxObjectToIterate->m_pxHeadOfPoolList;
         m_iCurrentHandle = -1;
     }
+
     Asura_TrackingHandlePool_Iterator();
-    // match: 0x00B365F0
+
+
+
+
+
+    // match: 0x011DDC20
     void Begin()
     {
         m_pxCurrentNode = NULL;
         m_pxCurrentPointer = NULL;
-        if (m_pxObjectToIterate->m_pxHeadOfPoolList == NULL)
-        {
+        if (!m_pxObjectToIterate->m_pxHeadOfPoolList) {
+
             return;
         }
         m_pxCurrentNode = m_pxObjectToIterate->m_pxHeadOfPoolList;
-        while (m_pxCurrentNode != NULL)
-        {
+
+
+        while (m_pxCurrentNode) {
+
             m_xHandleListIterator = m_pxCurrentNode->m_pxHandleList->GetIterator();
             m_xHandleListIterator.Begin();
-            if (!m_xHandleListIterator.End())
-            {
+            if (!m_xHandleListIterator.End()) {
+
                 m_iCurrentHandle = m_xHandleListIterator.GetCurrentHandle();
                 m_pxCurrentPointer = &m_pxCurrentNode->m_pxElementPool[m_iCurrentHandle];
-                return;
-            }
-            else
-            {
+                break;
+            } else {
+
+
                 m_pxCurrentNode = m_pxCurrentNode->m_pxNextNode;
             }
         }
     }
-    // match: 0x00B36950
+    // match: 0x011DD950
     bool End() const
     {
-        return (m_pxCurrentNode == NULL) || m_xHandleListIterator.End();
+        return !m_pxCurrentNode || m_xHandleListIterator.End();
     }
-    // match: 0x00B369E0
+    // match: 0x011DD7B0
     void Next()
     {
         m_xHandleListIterator.Next();
-        while (m_xHandleListIterator.End())
-        {
+        while (m_xHandleListIterator.End()) {
+
             m_pxCurrentNode = m_pxCurrentNode->m_pxNextNode;
-            if (m_pxCurrentNode == NULL)
-            {
+            if (!m_pxCurrentNode) {
+
                 return;
             }
+
             m_xHandleListIterator = m_pxCurrentNode->m_pxHandleList->GetIterator();
             m_xHandleListIterator.Begin();
         }
+
         m_iCurrentHandle = m_xHandleListIterator.GetCurrentHandle();
         m_pxCurrentPointer = &m_pxCurrentNode->m_pxElementPool[m_iCurrentHandle];
     }
-    int GetCurrentHandle() const;
-    // match: 0x00B36B30
-    T *GetCurrentPointer() const { return m_pxCurrentPointer; }
-    bool Done() const;
-    T *GetCurrent() const;
-    void Restart();
 
+    int GetCurrentHandle() const;
+
+
+
+    // match: 0x011DD9E0
+    T *GetCurrentPointer() const
+    {
+        return m_pxCurrentPointer;
+    }
+
+    // match: 0x011DD8B0
+    bool Done() const { return End(); }
+    // match: 0x011DD900
+    T *GetCurrent() const { return GetCurrentPointer(); }
+    // match: 0x011DDBD0
+    void Restart() { Begin(); }
 private:
     Asura_TrackingHandlePool<T> *m_pxObjectToIterate;
     Asura_TrackingHandlePool_Node<T> *m_pxCurrentNode;
@@ -167,26 +900,194 @@ private:
     T *m_pxCurrentPointer;
 };
 
-template <typename T>
-class Asura_TrackingHandlePool {
-    friend class Asura_TrackingHandlePool_Iterator<T>;
-    typedef Asura_TrackingHandlePool_Iterator<T> Iterator;
+template<class T> class Asura_TrackingHandlePool {
 public:
-    Asura_TrackingHandlePool(unsigned int, int);
-    ~Asura_TrackingHandlePool();
-    // match: 0x00B36590
-    Asura_TrackingHandlePool_Iterator<T> GetIterator() { return Asura_TrackingHandlePool_Iterator<T>(this); }
-    void Reset();
-    int Allocate();
-    void Deallocate(const int);
-    T *GetPointer(const int);
+    typedef Asura_TrackingHandlePool_Iterator<T> Iterator;
+    // match: 0x011DB920
+    Asura_TrackingHandlePool(unsigned int uNumberOfElementsPerPool, int iStartHandle)
+    {
+
+        m_pxHeadOfPoolList = NULL;
+        m_uNumberOfElementsPerPool = uNumberOfElementsPerPool;
+
+        m_iStartHandle = iStartHandle;
+    }
+    // match: 0x011DB980
+    ~Asura_TrackingHandlePool()
+    {
+        delete m_pxHeadOfPoolList;
+    }
+    // match: 0x011DBA20
+    Iterator GetIterator()
+    {
+        return Iterator(this);
+    }
+    // match: 0x011DBA80
+    void Reset()
+    {
+        delete m_pxHeadOfPoolList;
+        m_pxHeadOfPoolList = NULL;
+    }
+    // match: 0x011DBB20
+    int Allocate()
+    {
+        Asura_TrackingHandlePool_Node<T> *pxNode = m_pxHeadOfPoolList;
+
+
+        while (pxNode) {
+
+            const int iHandle = pxNode->Allocate();
+
+
+            if (iHandle != -1) {
+
+                return iHandle;
+            }
+
+
+            pxNode = pxNode->m_pxNextNode;
+        }
+
+
+        if (AddANewPool()) {
+
+            return m_pxHeadOfPoolList->Allocate();
+        } else {
+
+
+            return -1;
+        }
+    }
+    // match: 0x011DBBD0
+    void Deallocate(const int iHandle)
+    {
+        if (iHandle == -1) {
+
+            ASURA_ASSERT(false, "Invalid handle");
+            return;
+        }
+
+
+        Asura_TrackingHandlePool_Node<T> *pxNode = FindNodeWithHandle(iHandle);
+        if (pxNode) {
+
+            pxNode->Deallocate(iHandle);
+        } else {
+
+
+            ASURA_ASSERT(false, "Handle does not correspond to any in list");
+        }
+    }
+
+    // match: 0x011DFF10
+    T *GetPointer(const int iHandle)
+    {
+        if (iHandle == ASURA_INVALID_HANDLE) {
+            ASURA_ASSERT(false, "Invalid handle");
+            return NULL;
+        }
+
+
+        Asura_TrackingHandlePool_Node<T> *pxNode = FindNodeWithHandle(iHandle);
+        if (pxNode != NULL) {
+
+            T *pxElement = pxNode->GetPointer(iHandle);
+            if (pxElement != NULL) {
+
+                return pxElement;
+            }
+        } else {
+
+            ASURA_ASSERT(false, "Handle does not correspond to any in list");
+        }
+        return NULL;
+    }
     void Traverse(void (__cdecl *)(T *, void *), void *);
     void Traverse(void (__cdecl *)(T *));
     bool ContainsHandle(int);
 
 private:
-    bool AddANewPool();
-    Asura_TrackingHandlePool_Node<T> *FindNodeWithHandle(const int) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x011DBD80
+    bool AddANewPool()
+    {
+
+        int iLowestHandle = m_iStartHandle;
+
+        Asura_TrackingHandlePool_Node<T> *pxNode = m_pxHeadOfPoolList;
+
+        while (pxNode) {
+
+            if (pxNode->m_iLowestHandle == iLowestHandle) {
+
+                iLowestHandle += m_uNumberOfElementsPerPool;
+                pxNode = m_pxHeadOfPoolList;
+            } else {
+
+
+                pxNode = pxNode->m_pxNextNode;
+            }
+        }
+
+
+
+        pxNode = Asura_TrackingHandlePool_Node<T>::Create(m_uNumberOfElementsPerPool, iLowestHandle);
+
+        if (!pxNode) {
+
+
+            ASURA_ASSERT(false, "Out of memory!");
+
+            return false;
+        }
+
+
+        pxNode->m_pxNextNode = m_pxHeadOfPoolList;
+        m_pxHeadOfPoolList = pxNode;
+
+        return true;
+    }
+
+    // match: 0x011E0290
+    Asura_TrackingHandlePool_Node<T> *FindNodeWithHandle(const int iHandle) const
+    {
+        Asura_TrackingHandlePool_Node<T> *pxNode = m_pxHeadOfPoolList;
+        while (pxNode != NULL) {
+            if (pxNode->m_iLowestHandle <= iHandle && iHandle < (int)(pxNode->m_iLowestHandle + m_uNumberOfElementsPerPool)) {
+                return pxNode;
+            }
+            pxNode = pxNode->m_pxNextNode;
+        }
+        return NULL;
+    }
+    friend class Asura_TrackingHandlePool_Iterator<T>;
     Asura_TrackingHandlePool_Node<T> *m_pxHeadOfPoolList;
     unsigned int m_uNumberOfElementsPerPool;
     int m_iStartHandle;

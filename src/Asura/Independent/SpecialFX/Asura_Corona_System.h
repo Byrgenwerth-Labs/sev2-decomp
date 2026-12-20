@@ -1,10 +1,11 @@
 #pragma once
 
+#include "Core/Asura_Mempool.h"
+
 class Asura_Bounding_Box;
 class Asura_Corona;
 template <typename T> class Asura_DynamicBVH;
 class Asura_RGBA;
-template <typename T> class Asura_TrackingHandlePool;
 class Asura_Vector_3;
 
 // pdbx: 0x12711, 4 bytes, vtable 0x0195BF0C
@@ -27,11 +28,13 @@ public:
     /* 0x000C */ Asura_Vector_3 m_xDirection;
     union {
         /* 0x0018 */ unsigned int m_uFlags;
-        /* 0x0018:0 */ unsigned int m_bIsHidden : 1;
-        /* 0x0018:1 */ unsigned int m_bUseDirectionEffect : 1;
-        /* 0x0018:2 */ unsigned int m_bScaleWithDistance : 1;
-        /* 0x0018:3 */ unsigned int m_bDoNotFadeOutWithDistance : 1;
-        /* 0x0018:4 */ unsigned int m_bDoNotFadeOutNear : 1;
+        struct {
+            /* 0x0018:0 */ unsigned int m_bIsHidden : 1;
+            /* 0x0018:1 */ unsigned int m_bUseDirectionEffect : 1;
+            /* 0x0018:2 */ unsigned int m_bScaleWithDistance : 1;
+            /* 0x0018:3 */ unsigned int m_bDoNotFadeOutWithDistance : 1;
+            /* 0x0018:4 */ unsigned int m_bDoNotFadeOutNear : 1;
+        };
     };
     /* 0x001C */ float m_fRadius;
     /* 0x0020 */ int m_iTextureIndex;
@@ -48,6 +51,7 @@ protected:
 
 // pdbx: 0x12753, 1 bytes
 class Asura_Corona_System {
+    friend class Asura_Corona;
 public:
     static void Initialise();
     static void Reset();
@@ -82,7 +86,6 @@ private:
     static Asura_DynamicBVH<Asura_Corona> s_xBVH;
     static bool s_bCoronaListHasChanged;
 };
-
 // guess: CoronaBVH_BBRetrievalWrapper: out-of-line functions in Asura_Corona_System.cpp (1)
 // pdbx: 0x1C556, 1 bytes
 class CoronaBVH_BBRetrievalWrapper {
@@ -96,3 +99,142 @@ class CoronaBVH_RenderWrapper {
 public:
     void operator()(Asura_Corona &xCorona);
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x011E8F10
+inline void Asura_Corona_System::SetFlag_DontFadeNear(const int iHandle, const bool bStatus)
+{
+    Asura_Corona *pxCorona = s_pxCoronaPool->GetPointer(iHandle);
+    if (!pxCorona) { return; }
+
+    pxCorona->m_bDoNotFadeOutNear = bStatus;
+}

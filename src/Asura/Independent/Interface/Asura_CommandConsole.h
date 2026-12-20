@@ -254,3 +254,111 @@ public:
     static void SetAllowGUIMenuInDVS(bool);
     static bool GetAllowGUIMenuInDVS();
 };
+
+class Asura_CommandConsole_VarRepository {
+public:
+    class Var : private Asura_CommandConsole::VarBase {
+    public:
+        enum TYPE {
+            TYPE_INVALID = -1,
+            TYPE_BOOLEAN = 0,
+            TYPE_INT = 1,
+            TYPE_FLOAT = 2,
+            TYPE_STRING = 3
+        };
+
+        struct Data {
+            Data();
+            union {
+                unsigned int uPtrVal;
+                bool *pbData;
+                int *piData;
+                float *pfData;
+                wchar_t *wszData;
+            };
+            union {
+                int iLowerLimit;
+                float fLowerLimit;
+            };
+            union {
+                int iUpperLimit;
+                float fUpperLimit;
+                unsigned int uBfrSize;
+            };
+        };
+
+        ~Var();
+        void SetData(wchar_t *);
+        void SetData(float *);
+        void SetData(unsigned int *);
+        void SetData(int *);
+        void SetData(bool *);
+        void SetModified();
+        bool HasData();
+        unsigned int GetRestrictions() const;
+        Var *GetNext() const;
+        const wchar_t *GetName() const;
+        const char *GetHelpText() const;
+        TYPE GetType() const;
+        Asura_CommandConsole::REMOVE GetRemoveType() const;
+        bool IsReadOnly() const;
+        Data m_xData;
+        static Var *Create(wchar_t *, const char *, bool, bool *, TYPE, Asura_CommandConsole::REMOVE,
+            const Data &, unsigned int, Asura_CommandConsole::VarBase *&);
+    protected:
+        Var(wchar_t *, const char *, bool, bool *, TYPE, Asura_CommandConsole::REMOVE, const Data &, unsigned int);
+    private:
+        const Var &operator=(const Var &);
+        const wchar_t *m_wszName;
+        const TYPE m_eType;
+        Var *m_pxNext;
+    };
+
+    static void Initialise();
+    static void Reset();
+    static void Shutdown();
+    static Asura_CommandConsole::VarBase &Add(const wchar_t *, Var::TYPE, const Var::Data &, Asura_CommandConsole::REMOVE, bool);
+    static bool Remove(const wchar_t *, const bool);
+    static bool IsVarReadOnly(const wchar_t *);
+    static const Var *GetRootNode();
+    static bool GetBoolValue(const unsigned int);
+    static bool GetBoolValue(const char *);
+    static int GetIntValue(const unsigned int);
+    static int GetIntValue(const wchar_t *);
+    static int GetIntValue(const char *);
+    static float GetFloatValue(const unsigned int);
+    static float GetFloatValue(const char *);
+    static const wchar_t *GetUnicodeStringValue(const unsigned int);
+    static const wchar_t *GetUnicodeStringValue(const char *);
+    static bool SetBoolValue(const char *, bool);
+    static bool SetIntValue(const char *, int);
+    static bool SetFloatValue(const char *, float);
+    static bool SetUnicodeStringValue(const char *, const wchar_t *);
+    static bool ReportValue(const wchar_t *);
+    static bool ReportRange(const wchar_t *);
+    static bool SetValue(const char *, const wchar_t *, bool *);
+    static bool SetValue(const wchar_t *, const wchar_t *, bool *);
+    static Var *Find(const unsigned int);
+    static Var *Find(const char *);
+    static Var *Find(const wchar_t *);
+    static unsigned int GetVersionCount();
+private:
+    static void UnlinkVar(Var &);
+    static Var *s_pxRoot;
+    static Asura_TemplateHashTree<Var *> s_xVarTree;
+    static unsigned int s_uVersionCount;
+};
+
+// match: 0x00F7A1A0
+// Asura_CommandConsole_VarRepository::Var::GetName
+inline const wchar_t *Asura_CommandConsole_VarRepository::Var::GetName() const
+{
+    return m_wszName;
+}
+
+// match: 0x00F7B3A0
+// Asura_CommandConsole_VarRepository::GetVersionCount
+inline unsigned int Asura_CommandConsole_VarRepository::GetVersionCount()
+{
+    return s_uVersionCount;
+}
