@@ -37,6 +37,7 @@ unsigned int Asura_CompressedSaveBlock::s_uZlibMemLevel = 4;
 // data: 0x01A44F65
 static bool dbg_bUncompressed = false;
 
+
 // match: 0x00C69470
 bool Asura_SaveBlock_Base::AddAsuraTerminator()
 {
@@ -56,16 +57,15 @@ unsigned int Asura_SaveBlock_Base::GetSpaceUsed() const
 
 
 
+
+
+
+
 // match: 0x00C695A0
 Asura_ProtoSaveBlock::Asura_ProtoSaveBlock()
     : m_pcStart(NULL), m_pcCurrentPos(NULL), m_pcCurrentReadPos(NULL), m_uSize(0u), m_uSpaceLeft(0u), m_uSpaceUsed(0u), m_uBytesRead(0u), m_uBytesLeftToRead(0u)
 {
 }
-
-
-
-
-
 // match: 0x00C69940
 bool Asura_ProtoSaveBlock::AddData(const void *pSrc, unsigned int uSize)
 {
@@ -116,11 +116,13 @@ unsigned int Asura_ProtoSaveBlock::SkipData(unsigned int uSize) const
     m_uBytesLeftToRead = m_uBytesLeftToRead - uBytesToSkip;
     return uBytesToSkip;
 }
+
 // match: 0x00C69DD0
 unsigned int Asura_ProtoSaveBlock::GetBytesRead() const
 {
     return m_uBytesRead;
 }
+
 // match: 0x00C69E10
 unsigned int Asura_ProtoSaveBlock::GetBytesWritten() const
 {
@@ -143,8 +145,6 @@ void Asura_ProtoSaveBlock::Clear(bool bWriteFileID)
         AddData("Asura   ", 8u);
     }
 }
-
-
 
 
 
@@ -237,6 +237,9 @@ void Asura_ProtoSaveBlock::Truncate(unsigned int uLength)
     m_pcCurrentPos = m_pcCurrentPos - uDiff;
 }
 
+
+
+
 // match: 0x00C6A1F0
 Asura_SaveBlock::Asura_SaveBlock()
 {
@@ -246,7 +249,6 @@ Asura_SaveBlock::Asura_SaveBlock()
     m_uSpaceLeft = 0u;
     m_uSpaceUsed = 0u;
     m_uSmallestSize = 0x20000;
-
 
     AddData("Asura   ", 8u);
 }
@@ -261,15 +263,13 @@ Asura_SaveBlock::Asura_SaveBlock(const unsigned int uSmallestSize)
     m_uSmallestSize = uSmallestSize;
     AddData("Asura   ", 8u);
 }
+
+
 // match: 0x00C6A3E0
 Asura_SaveBlock::~Asura_SaveBlock()
 {
     delete[] m_pcStart;
 }
-
-
-
-
 
 
 
@@ -452,6 +452,8 @@ bool Asura_StaticSaveBlock::AddData(const void *pSrc, unsigned int uSize)
 
 
 
+
+
 // match: 0x00C6ABF0
 Asura_ExternalStaticSaveBlock::Asura_ExternalStaticSaveBlock(char *pBuffer, int iBufferSize, int iSpaceUsed)
 {
@@ -460,16 +462,14 @@ Asura_ExternalStaticSaveBlock::Asura_ExternalStaticSaveBlock(char *pBuffer, int 
         AddData("Asura   ", 8u);
     }
 }
+
+
+
 // match: 0x00C6AD70
 Asura_ExternalStaticSaveBlock::~Asura_ExternalStaticSaveBlock()
 {
     m_pcStart = NULL;
 }
-
-
-
-
-
 // match: 0x00C6ADE0
 bool Asura_ExternalStaticSaveBlock::SetBuffer(char *pBuffer, int iBufferSize, int iSpaceUsed)
 {
@@ -753,11 +753,20 @@ unsigned int Asura_CompressedSaveBlock::SkipData(unsigned int uSize) const
     }
     return uBytesRead;
 }
+
+
+
+
+
+
+
+
 // match: 0x00C6BFC0
 unsigned int Asura_CompressedSaveBlock::GetBytesRead() const
 {
     return m_uBytesRead;
 }
+
 // match: 0x00C6C000
 unsigned int Asura_CompressedSaveBlock::GetBytesWritten() const
 {
@@ -773,15 +782,6 @@ unsigned int Asura_CompressedSaveBlock::GetSpaceLeft() const
 {
     return m_uCompressedSize - m_uWritePosInCompressedBuffer;
 }
-
-
-
-
-
-
-
-
-
 // match: 0x00C6C0D0
 void Asura_CompressedSaveBlock::RestartRead() const
 {
@@ -797,6 +797,12 @@ void Asura_CompressedSaveBlock::RestartRead() const
 
     Decompress();
 }
+
+
+
+
+
+
 // match: 0x00C6C1D0
 void Asura_CompressedSaveBlock::Clear(bool bWriteFileID)
 {
@@ -821,6 +827,9 @@ void Asura_CompressedSaveBlock::Clear(bool bWriteFileID)
         AddData("Asura   ", 8u);
     }
 }
+
+
+
 // match: 0x00C6C2D0
 bool Asura_CompressedSaveBlock::AddAsuraTerminator()
 {
@@ -837,15 +846,6 @@ bool Asura_CompressedSaveBlock::AddAsuraTerminator()
 
     return bOK;
 }
-
-
-
-
-
-
-
-
-
 
 // match: 0x00C6C3C0
 void *Asura_CompressedSaveBlock::GetAccessPointer(int iNumBytesRequired)
