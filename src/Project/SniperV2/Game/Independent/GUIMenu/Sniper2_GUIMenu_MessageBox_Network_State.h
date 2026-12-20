@@ -6,7 +6,20 @@
 class Sniper2_GUIMenu_MessageBox_Network_State : public Asura_GUIMenu_MessageBox {
 public:
     Sniper2_GUIMenu_MessageBox_Network_State();
-    virtual ~Sniper2_GUIMenu_MessageBox_Network_State();
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x017BE600
+    virtual ~Sniper2_GUIMenu_MessageBox_Network_State() {}
     static Sniper2_GUIMenu_MessageBox_Network_State &GetInstance();
     const wchar_t *GetNDRText(unsigned int uStatus);
     virtual bool OnPopulate();

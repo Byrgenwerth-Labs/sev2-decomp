@@ -62,7 +62,8 @@ public:
     static void SetAddressToConnectTo(const Asura_NetAddress &xAddress, unsigned int uPort);
     static void SetIsServer(bool bIsServer);
     static void SetExternalNetworkActive(bool bExternalNetwork);
-    static void SetNumberOfLocalPlayers(unsigned int uNum);
+    // match: 0x017DA2E0
+    static void SetNumberOfLocalPlayers(unsigned int uNum) { s_uNumberOfLocalPlayers = uNum; }
     static void SetMaxNetPlayers(unsigned int uNum);
     // match: 0x015069E0
     static void SetGameType(GameType eGameType) { s_uGameType = eGameType; }

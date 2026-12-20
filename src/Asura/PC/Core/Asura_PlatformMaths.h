@@ -294,11 +294,11 @@ static inline int FloatToInt_Chop(float f)
 
 
 
-
-
-
-
-
+// match: 0x01679D60
+static inline int FloatToInt_Ceil(float f)
+{
+    return FloatToInt(ceilf(f));
+}
 
 // match: 0x00CE8140
 static inline double FtoD(float f)
