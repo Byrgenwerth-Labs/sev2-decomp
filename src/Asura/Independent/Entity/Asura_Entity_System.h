@@ -96,6 +96,8 @@ public:
     static void ApplyRadialForceMessage(const ApplyForceMsg_ImpulseData &, const Asura_Vector_3 &, unsigned int, unsigned int);
     static void SetHandleRadialForceMessageFunction(void (__cdecl *const)(const Asura_Message *));
     static void SetApplyRadialForceMessageFunction(void (__cdecl *const)(const ApplyForceMsg_ImpulseData &, const Asura_Vector_3 &, unsigned int, unsigned int));
+    // match: 0x00DA1490
+    static bool HaveDonePostLoadInitialise() { return s_bHaveDonePostLoadInitialise; }
 private:
     static bool ClientCreateEntity(const Asura_Message *);
     static bool Project_ClientCreateEntity(const Asura_Message *);

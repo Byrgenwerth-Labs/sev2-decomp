@@ -15,6 +15,7 @@ class Asura_Vector_3;
 
 // pdbx: 0x2B43, 24 bytes, vtable 0x01945110
 class Asura_Entity {
+    friend class Asura_EntityClass_Registry;
 public:
     class Status {
     public:
