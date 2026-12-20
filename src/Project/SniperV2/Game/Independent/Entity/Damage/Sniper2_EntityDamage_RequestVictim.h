@@ -31,7 +31,28 @@ public:
     Sniper2_EntityDamage_RequestVictim();
     Sniper2_EntityDamage_RequestVictim(const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const float fInitialDamage, const unsigned int uFromGuid, const unsigned int uFromMarkerPointHash, const float fTimeStamp, const unsigned int uEntityToDamage, const Asura_Vector_3 &xPointOfImpact, const Asura_Vector_3 &xDirection, const Asura_Vector_3 &xNormal, const unsigned int uSurfaceHash, const unsigned int uCollisionType, const bool bSilentDamage, const float fImpulseStrength, const int iBoneID, const unsigned int uParentGuid, const int iAttachmentID, const bool bDoNotFlinch, const int iPFXBoneIDOverride, const bool bBulletCamDeath, const bool bScoped, const bool bHeadshot, const bool bGutshot, unsigned int uDamageTicket);
     Sniper2_EntityDamage_RequestVictim(const Sniper2_EntityDamage_RequestVictim &);
-    Sniper2_EntityDamage_RequestVictim &operator=(const Sniper2_EntityDamage_RequestVictim &xOther);
+    // match: 0x01607E80
+    Sniper2_EntityDamage_RequestVictim &operator=(const Sniper2_EntityDamage_RequestVictim &xOther)
+    {
+        m_uEntityToDamage = xOther.m_uEntityToDamage;
+        m_xPointOfImpact = xOther.m_xPointOfImpact;
+        m_xDirection = xOther.m_xDirection;
+        m_xNormal = xOther.m_xNormal;
+        m_fImpulseStrength = xOther.m_fImpulseStrength;
+        m_uSurfaceHash = xOther.m_uSurfaceHash;
+        m_uCollisionType = xOther.m_uCollisionType;
+        m_iBoneID = xOther.m_iBoneID;
+        m_iPFXBoneIDOverride = xOther.m_iPFXBoneIDOverride;
+        m_iAttachmentID = xOther.m_iAttachmentID;
+        m_bSilent = xOther.m_bSilent;
+        m_bDoNotFlinch = xOther.m_bDoNotFlinch;
+        m_bBulletCamDeath = xOther.m_bBulletCamDeath;
+        m_bScoped = xOther.m_bScoped;
+        m_bHeadshot = xOther.m_bHeadshot;
+        m_bGutshot = xOther.m_bGutshot;
+        Sniper2_EntityDamage_Request::operator=(xOther);
+        return *this;
+    }
     bool Apply();
     unsigned int GetEntityToDamage() const;
     void GetPointOfImpact(Asura_Vector_3 &xPointOfImpact) const;
