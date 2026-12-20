@@ -326,7 +326,7 @@ void Asura_StaticBVH_Creator::CollapseTree(const unsigned int uConstructionNode,
     }
 }
 // match: 0x00CDDC90
-// stop: REFERENT 12 assertion statics, only 11 ucIgnore records in PDB (missing 0x01B7BF2A at line 548)
+// stop: REFERENT both CRCs exact, 12 assertion statics but only 11 ucIgnore records in PDB (missing 0x01B7BF2A at line 548)
 void Asura_StaticBVH_Creator::CollapseTree_BottomUp()
 {
 
@@ -371,7 +371,7 @@ void Asura_StaticBVH_Creator::CollapseTree_BottomUp()
         unsigned int uLeaves = xNode.m_uNumberOfLeavesToLeft + xNode.m_uNumberOfLeavesToRight;
 
 
-        if (uLeaves < 3) { continue; }
+        if (uLeaves < 3) continue; // RULE-EXCEPTION: R35, braces on the four continue guards change the assertion scopes and relocation CRC.
 
 
 
@@ -384,7 +384,7 @@ void Asura_StaticBVH_Creator::CollapseTree_BottomUp()
         const Asura_StaticBVH_ConstructionNode &xLeftNode = m_pxConstructionNode[uLeft];
         const Asura_StaticBVH_ConstructionNode &xRightNode = m_pxConstructionNode[uRight];
 
-        if (u && xLeftNode.IsQuadNode() && xRightNode.IsQuadNode()) { continue; }
+        if (u && xLeftNode.IsQuadNode() && xRightNode.IsQuadNode()) continue;
 
 
         xNode.m_uQuadNode = uNumberOfQuadNodes++;
@@ -397,7 +397,7 @@ void Asura_StaticBVH_Creator::CollapseTree_BottomUp()
 
         Asura_StaticBVH_ConstructionNode &xNode = m_pxConstructionNode[u];
 
-        if (!xNode.IsQuadNode()) { continue; }
+        if (!xNode.IsQuadNode()) continue;
 
         xNode.m_uQuadNode = uNumberOfQuadNodes - xNode.m_uQuadNode - 1;
     }
@@ -408,7 +408,7 @@ void Asura_StaticBVH_Creator::CollapseTree_BottomUp()
 
         Asura_StaticBVH_ConstructionNode &xNode = m_pxConstructionNode[u];
 
-        if (!xNode.IsQuadNode()) { continue; }
+        if (!xNode.IsQuadNode()) continue;
 
         Asura_StaticBVH_Node &xQuadNode = m_pxFinalNodes[m_uNumberOfNodes++];
 
