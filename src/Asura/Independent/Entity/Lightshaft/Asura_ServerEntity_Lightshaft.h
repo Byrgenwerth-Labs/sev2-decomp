@@ -70,3 +70,13 @@ private:
 public:
     typedef Asura_Entity_Server PARENT;
 };
+
+
+
+
+// match: 0x00DD2490
+inline Asura_LightShaft_Parameters::Asura_LightShaft_Parameters()
+{
+
+    SetDefaults();
+}

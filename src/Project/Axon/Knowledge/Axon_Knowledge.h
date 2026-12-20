@@ -17,11 +17,9 @@ struct Axon_Knowledge {
     /* 0x0034 */ float m_fDistance;
     /* 0x0038 */ unsigned int m_uProjectData;
     /* 0x003C */ float m_fIndividualLifeTime;
-    void Reset();
     bool Equals(const Axon_Knowledge &, const bool) const;
-    unsigned int GetGuid() const;
-    bool IsDestroyed() const;
     bool HasAnIndividualLifeTime() const;
+
 
 
 
@@ -69,21 +67,22 @@ struct Axon_Knowledge {
         : m_uKnowledgeID(0u), m_uSourceGuid(999u), m_uSourceClassification(0u), m_iSenseID(-1), m_uTypeInformation(0u), m_fAge(0.0f), m_fThreatValue(0.0f), m_xPosition(Asura_Maths::ZeroVector3), m_xDirection(Asura_Maths::ZeroVector3), m_fDistance(0.0f), m_uProjectData(0u), m_fIndividualLifeTime(0.0f)
     {
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    // match: 0x0188F730
+    void Reset()
+    {
+        m_uKnowledgeID = 0;
+        m_uSourceGuid = 999;
+        m_uSourceClassification = 0;
+        m_iSenseID = -1;
+        m_uTypeInformation = 0;
+        m_fAge = 0.0f;
+        m_fThreatValue = 0.0f;
+        m_xPosition = Asura_Maths::ZeroVector3;
+        m_xDirection = Asura_Maths::ZeroVector3;
+        m_fDistance = 0.0f;
+        m_uProjectData = 0;
+        m_fIndividualLifeTime = 0.0f;
+    }
 
 
 
@@ -108,6 +107,7 @@ struct Axon_Knowledge {
 
         if (xReadHelper.GetVersion() > uCURRENT_CHUNK_VERSION) {
 
+
             ASURA_ASSERTF(false, "Axon_Knowledge::ReadFromChunkStream\nUnhandled chunk version (%u)", xReadHelper.GetVersion());
         }
 
@@ -125,7 +125,6 @@ struct Axon_Knowledge {
         xReadHelper.Read(1, m_fIndividualLifeTime);
         Axon_Knowledge_System<Axon_Knowledge>::RegisterKnowledgeID(m_uKnowledgeID);
     }
-
     // match: 0x0188D620
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const
     {
@@ -143,6 +142,11 @@ struct Axon_Knowledge {
         xStream << m_uProjectData;
         xStream << m_fIndividualLifeTime;
     }
+
+    // match: 0x0188FE00
+    unsigned int GetGuid() const { return m_uSourceGuid; }
+    // match: 0x0188FF30
+    bool IsDestroyed() const { return false; }
 private:
     static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

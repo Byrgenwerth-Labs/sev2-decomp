@@ -28,7 +28,12 @@ template <> struct Asura_Collection_HashTable_Param<double> { typedef const doub
 template <class T> struct Asura_Collection_HashTable_Param<Asura_ConstReferenceWrapper<T> > { typedef const Asura_ConstReferenceWrapper<T> Type; };
 template <typename T>
 struct Asura_Default_Hash {
-    unsigned int operator()(T xKey, unsigned int uLN2BucketsSize) { return static_cast<unsigned int>(xKey); }
+    unsigned int operator()(const T &xKey, unsigned int uLN2BucketsSize) { return xKey.GetHashID(); }
+};
+
+template <typename T>
+struct Asura_Default_Hash<T *> {
+    unsigned int operator()(T *xKey, unsigned int uLN2BucketsSize) { return reinterpret_cast<unsigned int>(xKey); } // RULE-EXCEPTION: R4, pointer hash converts pointer to unsigned int
 };
 
 template <>
@@ -98,7 +103,7 @@ public:
 
     Asura_Collection_HashTable(const Asura_Collection_HashTable<T1, T2, T3> &);
     Asura_Collection_HashTable(const unsigned int uNumBuckets, Asura_CollectionHelper_Allocation *pxAllocator = 0);
-    Asura_Collection_HashTable(Asura_CollectionHelper_Allocation *pxAllocator = 0);
+    Asura_Collection_HashTable(Asura_CollectionHelper_Allocation *pxAllocator = 0) : Asura_Collection(pxAllocator), m_ppBucketArray(NULL), m_uBucketsSize(0u), m_iNumberOfNodes(0) {}
     ~Asura_Collection_HashTable();
     Asura_Collection_HashTable<T1, T2, T3> &operator=(const Asura_Collection_HashTable<T1, T2, T3> &);
     void SetNumBuckets(const unsigned int uNumBuckets);
@@ -113,7 +118,7 @@ public:
     T2 *Find(KeyParamType xKey) const;
     ConstIterator FindIterator(KeyParamType xKey) const;
     Iterator FindIterator(KeyParamType xKey);
-    bool Contains(KeyParamType xKey) const;
+    bool Contains(KeyParamType xKey) const { return Find(xKey) != NULL; }
     // match: 0x00D22330
     unsigned int GetSize() const { return m_iNumberOfNodes; }
     bool IsEmpty() const { return m_iNumberOfNodes == 0; }
@@ -139,11 +144,6 @@ private:
     unsigned int Hash(KeyParamType xKey) const;
     unsigned int InsertReturningBucket(KeyParamType xKey, DataParamType xData);
 };
-
-
-
-
-
 
 
 

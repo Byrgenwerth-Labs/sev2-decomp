@@ -23,7 +23,8 @@ public:
 protected:
     virtual bool Activate();
     virtual void Update(const float fTimeslice);
-    virtual unsigned int GetDebugTextColour() const;
+    // match: 0x01852070
+    virtual unsigned int GetDebugTextColour() const { return 0xFF00FF36; }
 private:
     Axon_Behaviour *PickChildToRun(const Axon_Behaviour *pxOldActiveChild);
     void OnActiveChildFinished();
@@ -31,5 +32,5 @@ private:
     /* 0x0050 */ bool m_bAnyChildFinishedInError;
     /* 0x0051 */ bool m_bAnyChildFinishedWithSuccess;
     /* 0x0054 */ Axon_Behaviour *m_pxActiveChild;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 2;
 };

@@ -483,3 +483,6 @@ public:
 protected:
     virtual void PerformTest();
 };
+
+// match: 0x01038BA0
+inline unsigned short Asura_NetMsg::GetDataSize() const { return m_usDataSize; }

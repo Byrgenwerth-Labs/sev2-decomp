@@ -197,7 +197,9 @@ class Asura_Sound_Event : public Asura_Sound_Playable {
     Asura_Sound_Event(const char *szName, unsigned int uHashID);
     virtual ~Asura_Sound_Event();
 public:
-    unsigned int GetHashID() const;
+    // match: 0x011BF1E0
+    // Asura_Sound_Event::GetHashID
+    unsigned int GetHashID() const { return m_uHashID; }
     virtual void FillInPlayParams(Asura_Sound_PlayParams &xParams) const;
     // match: 0x011B3240
     // Asura_Sound_Event::IsMetaEvent
@@ -252,11 +254,15 @@ public:
     const Asura_Sound_VariableParams *GetVariableParams() const;
     // match: 0x011B6220
     unsigned int GetMaxInstances() const { return m_uMaxInstances; }
-    ASURA_SOUND_CAPPING GetCappingBehaviour() const;
+    // match: 0x011C0080
+    // Asura_Sound_Event::GetCappingBehaviour
+    ASURA_SOUND_CAPPING GetCappingBehaviour() const { return m_eCappingBehaviour; }
     // match: 0x011B50D0
     unsigned int GetInstanceGroupID() const { return m_uInstanceGroupID ? m_uInstanceGroupID : m_uHashID; }
     unsigned char GetPlayProbability() const;
-    unsigned int GetSoundType() const;
+    // match: 0x011C00C0
+    // Asura_Sound_Event::GetSoundType
+    unsigned int GetSoundType() const { return m_uSoundType; }
     // match: 0x011BA340
     unsigned int GetDSPChainHash() const { return m_uDSPChainHash; }
     // match: 0x011B54D0
@@ -279,8 +285,12 @@ public:
     // match: 0x011BA3C0
     ASURA_AUDIO_UPMIX GetUpmix() const { return m_eUpmix; }
     bool GetSpatialiseInnerRadius() const;
-    float GetReplayDelay() const;
-    float GetLastPlayTime() const;
+    // match: 0x011C0100
+    // Asura_Sound_Event::GetReplayDelay
+    float GetReplayDelay() const { return m_fReplayDelay; }
+    // match: 0x011C0140
+    // Asura_Sound_Event::GetLastPlayTime
+    float GetLastPlayTime() const { return m_fLastPlayTime; }
     void SetPlaybackType(ASURA_SOUND_PLAYBACK_TYPE eType);
     // match: 0x011B5590
     void SetLastPlayTime(float fTime) const { m_fLastPlayTime = fTime; }
@@ -289,7 +299,7 @@ public:
     const char *GetName() const { return m_xEventName.GetString(); }
     const char *GetEventType() const;
     const char *GetEventSubType() const;
-    const char *GetMixerChannelName() const;
+    const char *GetMixerChannelName() const { return m_xMixerChannelName.GetString(); }
     const char *GetFilename() const;
     const char *GetInstanceGroupName() const;
     bool IsGlobalSound() const;

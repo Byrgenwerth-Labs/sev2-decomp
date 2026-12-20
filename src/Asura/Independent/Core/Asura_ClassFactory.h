@@ -830,3 +830,10 @@ inline Asura_ConcreteClassFactory_CreationFunctor<T>::Asura_ConcreteClassFactory
     const bool bOK = Asura_ConcreteClassFactory::RegisterCreation(uClassHash, szName, szDescription, *this);
     ASURA_ASSERTF(bOK, "Unable to register class 0x%08X", uClassHash);
 }
+
+// match: 0x010C1110
+template <class T>
+inline bool Asura_AbstractClassFactory<T>::Create(const unsigned int uClassHash, T *&pxNewClass, const bool bCheckOverrides) const
+{
+    return Create_Internal(uClassHash, pxNewClass, bCheckOverrides);
+}

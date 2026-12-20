@@ -33,9 +33,7 @@
 
 
 
-
 // match: 0x00C23B40
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 bool Asura_Chunk_DynamicMusic::Process(Asura_Chunk_Stream &xStream)
 {
     ASURA_ASSERT(Version <= ASURA_CHUNK_DYNAMICMUSIC_VERSION, "Unknown chunk version");
@@ -116,8 +114,8 @@ bool Asura_Chunk_DynamicMusic::Process(Asura_Chunk_Stream &xStream)
 
 
 
+
 // match: 0x00C24280
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 bool Asura_Chunk_DynamicMusic_Common::Process(Asura_Chunk_Stream &xStream)
 {
     ASURA_ASSERT(Version <= ASURA_CHUNK_DYNAMICMUSIC_COMMON_VERSION, "Unknown chunk version");
@@ -157,6 +155,31 @@ bool Asura_Chunk_DynamicMusic_Common::Process(Asura_Chunk_Stream &xStream)
             unsigned int uHash = 0u;
             xStream >> uHash;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             Asura_DMS_Automation_Preset *pxNewPreset = new Asura_DMS_Automation_Preset;
             pxNewPreset->ReadFromChunkStream(xStream);
 
@@ -170,7 +193,6 @@ bool Asura_Chunk_DynamicMusic_Common::Process(Asura_Chunk_Stream &xStream)
 }
 
 // match: 0x00C24600
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 bool Asura_Chunk_DynamicMusic_Ingame_State::Process(const char *pcChunkBuffer)
 {
     Asura_Chunk_ChunkBuffer_Stream xStream(pcChunkBuffer);
@@ -178,7 +200,6 @@ bool Asura_Chunk_DynamicMusic_Ingame_State::Process(const char *pcChunkBuffer)
 }
 
 // match: 0x00C246C0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 bool Asura_Chunk_DynamicMusic_Ingame_State::Process(Asura_Chunk_Stream &xStream)
 {
     Asura_Dynamic_Music_System::ReadStateFromChunkStream(xStream);
@@ -186,7 +207,6 @@ bool Asura_Chunk_DynamicMusic_Ingame_State::Process(Asura_Chunk_Stream &xStream)
 }
 
 // match: 0x00C24720
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_Chunk_DynamicMusic_Ingame_State::Create(Asura_SaveBlock_Base &xSaveBlock)
 {
     Asura_Chunk_SaveBlock_Stream xStream(&xSaveBlock);

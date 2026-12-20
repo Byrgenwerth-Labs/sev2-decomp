@@ -75,6 +75,8 @@ public:
     bool CopyTo(T &xValue) const;
     template <typename T>
     bool TypesMatch(const T &xValue) const;
+    template <typename T>
+    T *ToPtr();
     int GetType() const;
     void InitialiseToType(Asura_Any_Types::Type eType);
     const char *GetTypeDesc() const;
@@ -195,9 +197,6 @@ public:
 
 
 
-
-
-
     // match: 0x00DDAE70
     template <typename T>
     Asura_Any_Type(const T &xValue)
@@ -205,6 +204,7 @@ public:
         m_pxAnyBase = Any<T>::Create(xValue);
         ASURA_ASSERT(GetType() != Asura_Any_Types::TYPE_UNKNOWN, "Asura_Any_Type::Asura_Any_Type - unknown type");
     }
+
 
 
 

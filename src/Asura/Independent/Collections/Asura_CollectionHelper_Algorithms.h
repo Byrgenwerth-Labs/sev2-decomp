@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Collections/Asura_CollectionHelper_Iteration.h"
-
+#include "Core/Asura_GeneralPurposeFunctors.h"
 // pdbx: class template (2 instances in PDB)
 namespace Asura_CollectionHelper_Algorithms {
 namespace Implementation {
@@ -39,6 +39,16 @@ bool Equal(const TItr1 &xStart1, const TItr1 &xEnd1, const TItr2 &xStart2)
     }
     return true;
 }
+
+template <typename TItr, typename TKey, typename TComparisonFunctor>
+TItr BinarySearch(const TItr &xBegin, const TItr &xEnd, const TKey &xKey, const TComparisonFunctor &xComparisonFunctor)
+{
+    TItr xRtn = LowerBound(xBegin, xEnd, xKey, xComparisonFunctor);
+    if (xRtn.IsIterating() && xComparisonFunctor(xKey, xRtn.GetData())) {
+        xRtn = xEnd;
+    }
+    return xRtn;
+}
 }
 
 
@@ -158,37 +168,27 @@ bool Equal(const TItr1 &xStart1, const TItr1 &xEnd1, const TItr2 &xStart2)
 
 
 
+namespace Asura_CollectionHelper_Algorithms {
+template <typename TItr>
+TItr Find(const TItr &xBegin, const TItr &xEnd, const typename TItr::DataType &xKey)
+{
+    return Find(xBegin, xEnd, xKey, Asura_GeneralPurposeFunctors::Equal<typename TItr::DataType>());
+}
+
+// match: 0x00BF97D0
+template <typename TItr, typename TKey, typename TComparisonFunctor>
+TItr Find(const TItr &xBegin, const TItr &xEnd, const TKey &xKey, const TComparisonFunctor &xComparisonFunctor)
+{
+    TItr xItr(xBegin);
+    if (xBegin.IsIterating()) {
+        for (; xItr != xEnd && !xComparisonFunctor(xItr.GetData(), xKey); xItr.Next()) {}
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    }
+    return xItr;
+}
+}
 
 
 
@@ -682,5 +682,16 @@ inline TIterator LowerBound(const TIterator &xBegin, const TIterator &xEnd, cons
         }
     }
     return xItr;
+}
+
+namespace Implementation {
+template <typename TIterator>
+void Sort(TIterator xStart, TIterator xEnd, Asura_IteratorTag_RandomAccess);
+}
+
+template <typename TIterator>
+inline void Sort(TIterator xStart, TIterator xEnd)
+{
+    Implementation::Sort(xStart, xEnd, typename TIterator::CategoryType());
 }
 }

@@ -510,17 +510,32 @@ typedef struct {
     size_t files_checked;
     size_t dup_defs;
     size_t dup_annots;
-    size_t line_shifts;
-    size_t line_end_diffs;
+    size_t new_line_shifts;
+    size_t new_line_end_diffs;
+    size_t line_shifts;    /* total opening-brace shifts (new + pre-existing) */
+    size_t line_end_diffs; /* total header range-end diffs (new + pre-existing) */
 } MergeCheckCounts;
+
+typedef struct {
+    const char *const *labels; /* human-readable baseline labels (e.g. "<rev>", "HEAD^1", "HEAD^2") */
+    size_t nrefs;
+    /* Returns true and allocates *text_out (length *len_out) when repo-relative `rel_path` exists at ref `ref_idx`. */
+    bool (*read_file)(void *ctx, const char *rel_path, size_t ref_idx, char **text_out, size_t *len_out);
+    void *ctx;
+} MergeCheckRefs;
 
 /* Checks `files` (absolute paths) without compiling for: duplicate inline/template definitions in a header,
  * duplicate annotations (within a file or across `src_dir`), and PDB linecheck shifts. Returns 0 when no
  * duplicates were found, 1 on any duplicate. */
 int merge_check_files(const char *root, const char *src_dir, const PdbTables *tabs, const StrList *files,
                       MergeCheckCounts *counts_out, FILE *out);
-/* --merge-check [<git-rev>]: runs merge_check_files on source/header files changed since `rev` (NULL: merge base
- * with `main`). Returns 0 (no duplicates), 1 (duplicate found), or 2 (git/setup error). */
+/* Same as merge_check_files, separating shifts newly introduced relative to `refs` (functions whose opening brace
+ * was on its PDB line in at least one baseline ref and is not now) from pre-existing shifts. */
+int merge_check_files_ex(const char *root, const char *src_dir, const PdbTables *tabs, const StrList *files,
+                         const MergeCheckRefs *refs, MergeCheckCounts *counts_out, FILE *out);
+/* --merge-check [<git-rev>]: runs merge_check_files_ex on source/header files changed since `rev` (NULL: merge base
+ * with `main`), classifying new shifts against `rev` and any merge parents. Returns 0 (no duplicates), 1 (duplicate
+ * found), or 2 (git/setup error). */
 int run_merge_check(Ctx *c, const char *rev, FILE *out);
 
 /* ---- views (view.c) ------------------------------------------------------------------------------------------- */

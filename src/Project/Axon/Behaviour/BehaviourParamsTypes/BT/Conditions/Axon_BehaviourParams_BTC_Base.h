@@ -17,5 +17,5 @@ public:
     /* 0x0020 */ bool m_bInMonitorMode;
     /* 0x0024 */ Axon_MetaValue m_xUpdatePeriod;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 2;
 };

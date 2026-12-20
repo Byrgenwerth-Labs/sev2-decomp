@@ -366,8 +366,8 @@ bool Sniper2_Maths::IsAngleInRange(float fAngle, float fACWBound, float fCWBound
 }
 
 
+
 // match: 0x015033E0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_Maths::FindClosestPointOnEdge
 void Sniper2_Maths::FindClosestPointOnEdge(const Asura_AVector3 &xPoint, const Asura_AVector3 &xV0, const Asura_AVector3 &xV1, Asura_AVector3 &xClosestPointOnEdge)
 {

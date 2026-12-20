@@ -495,9 +495,9 @@ void Asura_RingBufferGeneralTestsTest::PerformTest()
     while (uTestRead < uNUMTESTS);
 
 }
+
 // match: 0x012E9BB0
-void TemplateTreeGeneralTestsTest::PerformTest()
-{
+void TemplateTreeGeneralTestsTest::PerformTest() {
     Asura_TemplateTree<unsigned int, unsigned int> xTree;
     ASURA_UNITTEST_CHECK_EQUAL(0, xTree.GetNumberOfNodes());
 

@@ -20,10 +20,8 @@
 
 
 // data: 0x01BA44A0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_Hashed_List<Asura_ServerEntity_DynamicMusicTrigger> Asura_ServerEntity_DynamicMusicTrigger::s_xList(4);
 // match: 0x00E7ED40
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_ServerEntity_DynamicMusicTrigger::Asura_ServerEntity_DynamicMusicTrigger(unsigned short usClassification, bool bActive)
     : Asura_ServerEntity_Trigger(usClassification, bActive)
 {
@@ -33,7 +31,6 @@ Asura_ServerEntity_DynamicMusicTrigger::Asura_ServerEntity_DynamicMusicTrigger(u
 }
 
 // match: 0x00E7EE50
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_ServerEntity_DynamicMusicTrigger::Asura_ServerEntity_DynamicMusicTrigger(unsigned short usClassification, unsigned int uGuid)
     : Asura_ServerEntity_Trigger(usClassification, uGuid)
 {
@@ -43,27 +40,24 @@ Asura_ServerEntity_DynamicMusicTrigger::Asura_ServerEntity_DynamicMusicTrigger(u
 }
 
 // match: 0x00E7EEF0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_ServerEntity_DynamicMusicTrigger::~Asura_ServerEntity_DynamicMusicTrigger()
 {
     s_xList.RemoveFromList(this);
 }
 
 // match: 0x00E7EF60
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 bool Asura_ServerEntity_DynamicMusicTrigger::IsBaseOrDerivativeOf(unsigned short usClassification) const
 {
     return (usClassification == 84) ? true : Asura_Entity::IsBaseOrDerivativeOf(usClassification);
 }
+
+
 // match: 0x00E7EFE0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_Entity *Asura_ServerEntity_DynamicMusicTrigger::Create(unsigned int uGuid)
 {
     return new Asura_ServerEntity_DynamicMusicTrigger(84, uGuid);
 }
-
 // match: 0x00E7F090
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_ServerEntity_DynamicMusicTrigger::CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream)
 {
     Asura_ServerEntity_DynamicMusicTrigger *pxEntity = new Asura_ServerEntity_DynamicMusicTrigger(84, uGuid);
@@ -73,7 +67,6 @@ void Asura_ServerEntity_DynamicMusicTrigger::CreateFromChunkStream(unsigned int 
 }
 
 // match: 0x00E7F160
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_ServerEntity_DynamicMusicTrigger::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     Asura_ServerEntity_Trigger::WriteToChunkStream(xStream);
@@ -83,13 +76,20 @@ void Asura_ServerEntity_DynamicMusicTrigger::WriteToChunkStream(Asura_Chunk_Stre
     xStream << static_cast<int>(m_eType);
 }
 
+
+
+
+
+
 // match: 0x00E7F200
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_ServerEntity_DynamicMusicTrigger::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     Asura_ServerEntity_Trigger::ReadFromChunkStream(xStream);
     int iVersion;
     xStream >> iVersion;
+
+
+
     ASURA_ASSERT(iVersion <= DYNAMIC_MUSIC_CURRENT_TRIGGER_ENTITY_VERSION, "Unknown dynamic music trigger chunk version, you need new code");
     xStream >> m_uHash;
     if (iVersion > 2) {
@@ -100,7 +100,6 @@ void Asura_ServerEntity_DynamicMusicTrigger::ReadFromChunkStream(Asura_Chunk_Str
 }
 
 // match: 0x00E7F350
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_ServerEntity_DynamicMusicTrigger::OnTrigger()
 {
     if (m_eType == DMS_TRIGGER_ENTITY_TYPE_TRIGGER) {
@@ -122,14 +121,12 @@ void Asura_ServerEntity_DynamicMusicTrigger::OnTrigger()
 }
 
 // match: 0x00E7F490
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 bool Asura_ServerEntity_DynamicMusicTrigger::ShouldTrigger()
 {
     return false;
 }
 
 // match: 0x00E7F4D0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_ServerEntity_DynamicMusicTrigger *Asura_ServerEntity_DynamicMusicTrigger::FindEntityByHash(unsigned int uHash)
 {
     Asura_ServerEntity_DynamicMusicTrigger *pxEntity = NULL;

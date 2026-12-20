@@ -292,11 +292,11 @@ static inline int FloatToInt_Chop(float f)
     return _mm_cvttss_si32(_mm_load_ss(&f));
 }
 
-
-
-
-
-
+// match: 0x01211E70
+static inline int FloatToInt_Ceil(float f)
+{
+    return FloatToInt(ceilf(f));
+}
 
 
 
@@ -1643,3 +1643,8 @@ inline Asura_Complex Asura_Complex::operator-(const Asura_Complex &xOther) const
 {
     return Asura_Complex(m_fR - xOther.m_fR, m_fI - xOther.m_fI);
 }
+
+// match: 0x00C5E350
+inline void Asura_Comp_Quat::SetBits(unsigned int uBits) { m_uBits = uBits; }
+// match: 0x00C5E4F0
+inline void Asura_Comp_Quat_Fast::SetBits(unsigned int uBits) { m_uBits = uBits; }

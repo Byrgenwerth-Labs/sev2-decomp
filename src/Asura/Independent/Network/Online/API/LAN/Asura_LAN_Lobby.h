@@ -17,10 +17,14 @@ enum ASURA_LAN_LOBBY_ENDGAMESTATE {
 // pdbx: 0x1824E, 4 bytes, vtable 0x01991928
 class Asura_LAN_Lobby_System : public Asura_Lobby_System {
 public:
-    static unsigned int GetStaticClassHash();
-    virtual unsigned int GetClassHash() const;
-    Asura_LAN_Lobby_System();
-    virtual ~Asura_LAN_Lobby_System();
+    // match: 0x010C92B0
+    static unsigned int GetStaticClassHash() { return 0xA842B699u; }
+    // match: 0x010C93F0
+    virtual unsigned int GetClassHash() const { return GetStaticClassHash(); }
+    // match: 0x010C9390
+    Asura_LAN_Lobby_System() {}
+    // match: 0x010C94B0
+    virtual ~Asura_LAN_Lobby_System() {}
 protected:
     virtual void API_Initialise();
     virtual void API_Shutdown();
@@ -70,8 +74,13 @@ protected:
 // pdbx: 0x1825D, 200 bytes, vtable 0x01991520
 class Asura_LAN_Lobby : public Asura_Lobby {
 public:
-    Asura_LAN_Lobby(unsigned int uMaxPlayers, unsigned int uPrivateSlots, const Asura_Lobby_Attributes &xAttributes, Asura_Lobby_HostScoreCalculator_Item **s_ppxHostCalculatorItems, bool bAllowJoinInProgress);
-    virtual ~Asura_LAN_Lobby();
+    // match: 0x010C6190
+    Asura_LAN_Lobby(unsigned int uMaxPlayers, unsigned int uPrivateSlots, const Asura_Lobby_Attributes &xAttributes, Asura_Lobby_HostScoreCalculator_Item **s_ppxHostCalculatorItems, bool bAllowJoinInProgress)
+        : Asura_Lobby(uMaxPlayers, uPrivateSlots, xAttributes, s_ppxHostCalculatorItems, bAllowJoinInProgress)
+    {
+    }
+    // match: 0x010C6280
+    virtual ~Asura_LAN_Lobby() {}
     virtual Asura_Lobby_Player *API_AllocatePlayer();
     virtual bool API_AddPlayer(const Asura_Lobby_Player &xPlayer);
     virtual void API_RemovePlayer(const Asura_Lobby_Player &xPlayer, int iRSDisconnectionReason);
@@ -82,8 +91,14 @@ public:
 // pdbx: 0x24E13, 184 bytes, vtable 0x019918B8
 class Asura_LAN_Lobby_Player : public Asura_Lobby_Player {
 public:
-    Asura_LAN_Lobby_Player(Asura_LAN_Lobby &xLobby);
-    virtual ~Asura_LAN_Lobby_Player();
+    // match: 0x010C87A0
+    Asura_LAN_Lobby_Player(Asura_LAN_Lobby &xLobby)
+        : Asura_Lobby_Player(xLobby)
+    {
+        m_xData.Clear();
+    }
+    // match: 0x010C8BC0
+    virtual ~Asura_LAN_Lobby_Player() {}
     virtual void API_Initialise();
     virtual void API_DoPlayerListAction(const Asura_Platform_Lobby_PlayerData &xPlatformData) const;
     virtual ASURA_LOBBY_NATTYPE API_GetNATType() const;
@@ -92,10 +107,14 @@ public:
 // pdbx: 0x18280, 32 bytes, vtable 0x019919FC
 class Asura_LAN_GameCompletionHistory : public Asura_GameCompletionHistory {
 public:
-    static unsigned int GetStaticClassHash();
-    virtual unsigned int GetClassHash() const;
-    Asura_LAN_GameCompletionHistory();
-    virtual ~Asura_LAN_GameCompletionHistory();
+    // match: 0x010C9940
+    static unsigned int GetStaticClassHash() { return 0xA842B699u; }
+    // match: 0x010C9A80
+    virtual unsigned int GetClassHash() const { return GetStaticClassHash(); }
+    // match: 0x010C9A20
+    Asura_LAN_GameCompletionHistory() {}
+    // match: 0x010C9B40
+    virtual ~Asura_LAN_GameCompletionHistory() {}
 protected:
     virtual void API_GetData_Start();
     virtual bool API_GetData_Update();

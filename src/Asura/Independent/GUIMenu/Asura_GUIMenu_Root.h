@@ -265,7 +265,8 @@ public:
     void SetColourFromRGBA(unsigned int uRGBAColourValue);
     void SetColourFromARGB(unsigned int uARGBColourValue);
     void SetParentObject(Asura_GUIMenu_Root *pxParent);
-    Asura_GUIMenu_Root *GetParentObject() const;
+    // match: 0x00F86F50
+    Asura_GUIMenu_Root *GetParentObject() const { return m_pxParent; }
     virtual Asura_GUIMenu_Root *GetParentObjectForIDGeneration() const; // vtable +0x54
     Asura_GUIMenu_Menu_Page *FindOwnerMenu() const;
     void ChangeFlag(unsigned int uNewFlag, bool bTF);
@@ -301,7 +302,8 @@ public:
     void SetNameHash(const unsigned int);
     void GenerateHashID();
     virtual void ForceGenerateAllSubIDs(); // vtable +0x6C
-    const char *GetNameAsChar() const;
+    // match: 0x00F90DA0
+    const char *GetNameAsChar() const { return m_xName.GetString(); }
     const Asura_String *GetNamePointer() const;
     bool HasName();
     const Asura_String GenerateFullyQualifiedName() const;
@@ -334,7 +336,8 @@ public:
     Asura_GUIMenu_Modifier *GetModifier(unsigned int uIndex) const;
     void CopyModifiers(const Asura_GUIMenu_Root &xSource);
     Asura_GUIMenu_Modifier *FindModifier(ASURA_GUIMENU_MODIFY_TYPE eType);
-    unsigned char GetAnimatorCount() const;
+    // match: 0x00F89280
+    unsigned char GetAnimatorCount() const { return m_ucAnimatorCount; }
     Asura_GUIMenu_Animator *GetAnimator(unsigned int uIndex) const;
     const Asura_GUIMenu_Animator *GetAnimatorBySequenceHash(unsigned int uHash) const;
     Asura_GUIMenu_Animator *GetAnimatorBySequenceHash(unsigned int uHash);
@@ -370,7 +373,8 @@ public:
     void SetVisibilityIndex(unsigned int uIndex);
     bool GetPopulationResult();
     bool ShouldApplyPageTurnOffset() const;
-    static Asura_GUIMenu_Root *GetPopulationObject();
+    // match: 0x00F89B40
+    static Asura_GUIMenu_Root *GetPopulationObject() { return s_pxPopulationObject; }
     void GetPageTurnLimitsRecursive(float &fMinX, float &fMaxX);
 protected:
     void StoreBoundsToTempList();

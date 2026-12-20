@@ -381,6 +381,18 @@ inline int Asura_Texture_Management::AddTexture(const char *szName, bool *pbWasN
     return AddTextureWithResetGroup(szName, s_uCurResetGroup, pbWasNew);
 }
 
+// match: 0x00F85550
+inline int Asura_Texture_Management::AddTextureWithResetGroup(const Asura_String &xName, unsigned int uGroup, bool *pbWasNew)
+{
+    return AddTextureWithResetGroup(xName.GetString(), uGroup, pbWasNew);
+}
+
+// match: 0x00F854F0
+inline int Asura_Texture_Management::AddTexture(const Asura_String &xName, bool *pbWasNew)
+{
+    return AddTextureWithResetGroup(xName, s_uCurResetGroup, pbWasNew);
+}
+
 // match: 0x00C2AA00
 inline int Asura_Texture_Management::GetTextureIndex(const char *pszName)
 {

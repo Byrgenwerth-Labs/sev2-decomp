@@ -332,8 +332,8 @@ void Asura_GUIMenu_Element_Path::FixUpForScrollbar()
 
 
 
+
 // match: 0x00F8B950
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_GUIMenu_Element_Path::ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion)
 {
     Asura_GUIMenu_Element_Base::ReadFromChunkStream(xStream, pxParentObject, 0xffffffffu);

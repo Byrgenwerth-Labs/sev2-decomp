@@ -78,9 +78,9 @@ public:
         ClearList();
     }
 
-    static unsigned int GetMemoryElementSize();
-    static void SetMemorySupplyFunction(void *(__cdecl *)());
-    static void SetMemoryReturnFunction(void (__cdecl *)(void *));
+    static unsigned int GetMemoryElementSize() { return sizeof(Asura_List_Node<T>); }
+    static void SetMemorySupplyFunction(void *(__cdecl *pMemSupplyFuncPtr)()) { s_pMemSupplyFuncPtr = pMemSupplyFuncPtr; }
+    static void SetMemoryReturnFunction(void (__cdecl *pMemReturnFuncPtr)(void *)) { s_pMemReturnFuncPtr = pMemReturnFuncPtr; }
 
 
 
@@ -138,9 +138,8 @@ public:
     }
 
 
-    void PushHead(T *);
+    void PushHead(T *pxObject) { AddToList(pxObject, true); }
     void PushTail(T *);
-    void InsertInList(T *, int (__cdecl *)(const T &, const T &));
 
 
 
@@ -151,56 +150,57 @@ public:
 
 
 
+    void InsertInList(T *pxObject, int (__cdecl *pfnComparison)(const T &, const T &))
+    {
+        ++m_iNumEntries;
 
+        Asura_List_Node<T> *pxNewNode = NULL;
+        if (s_pMemSupplyFuncPtr == NULL) {
 
+            pxNewNode = new Asura_List_Node<T>;
 
+        } else {
 
+            pxNewNode = static_cast<Asura_List_Node<T> *>(s_pMemSupplyFuncPtr());
+        }
 
+        pxNewNode->m_pxObject = pxObject;
+        pxNewNode->m_pxNext = NULL;
+        pxNewNode->m_pxPrev = NULL;
 
+        Asura_List_Node<T> *pxNode = m_pxHead;
 
+        while (pxNode != NULL) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            if (pfnComparison(*pxNewNode->m_pxObject, *pxNode->m_pxObject) <= 0) {
+                pxNewNode->m_pxPrev = pxNode->m_pxPrev;
+                pxNewNode->m_pxNext = pxNode;
+                if (pxNode->m_pxPrev != NULL) {
+                    pxNode->m_pxPrev->m_pxNext = pxNewNode;
+                }
+                pxNode->m_pxPrev = pxNewNode;
+                if (pxNode == m_pxHead) {
+                    m_pxHead = pxNewNode;
+                }
+                return;
+            } else {
+                if (pxNode->m_pxNext == NULL || pfnComparison(*pxNewNode->m_pxObject, *pxNode->m_pxNext->m_pxObject) <= 0) {
+                    pxNewNode->m_pxPrev = pxNode;
+                    pxNewNode->m_pxNext = pxNode->m_pxNext;
+                    if (pxNode->m_pxNext != NULL) {
+                        pxNode->m_pxNext->m_pxPrev = pxNewNode;
+                    } else {
+                        m_pxTail = pxNewNode;
+                    }
+                    pxNode->m_pxNext = pxNewNode;
+                    return;
+                }
+            }
+            pxNode = pxNode->m_pxNext;
+        }
+        m_pxHead = pxNewNode;
+        m_pxTail = pxNewNode;
+    }
 
 
 
