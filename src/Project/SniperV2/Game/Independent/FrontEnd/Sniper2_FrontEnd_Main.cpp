@@ -39,7 +39,7 @@ bool Sniper2_FrontEnd_Main::Cmd_OnInit(bool bHelp)
 {
     if (!bHelp) {
 
-        Sniper2_FrontEnd_Main::s_bLeaderboardsRequested = false;
+        s_bLeaderboardsRequested = false;
 
     } else {
 
@@ -56,18 +56,18 @@ bool Sniper2_FrontEnd_Main::Cmd_OnUpdate(bool bHelp)
 
         if (Asura_NetLinkManager::HasError() || Asura_NetLinkManager::IsDisconnected()) {
 
-            Sniper2_FrontEnd_Main::s_bLeaderboardsRequested = false;
+            s_bLeaderboardsRequested = false;
         }
 
 
-        if (Sniper2_FrontEnd_Main::s_bLeaderboardsRequested) {
+        if (s_bLeaderboardsRequested) {
 
             if (Asura_NetLinkManager::IsConnected(ASURA_NETLINK_BASIC)) {
-                Asura_GUIMenu_Menu_Page *pxLeaderboards;
-                Sniper2_FrontEnd_Main::s_bLeaderboardsRequested = false;
+
+                s_bLeaderboardsRequested = false;
                 Asura_GUIMenu_System::CloseAllMenuPages(false);
                 Asura_GUIMenu_System::OpenMenuPage(0xA024A773, true, true);
-                pxLeaderboards = Asura_GUIMenu_System::GetMenuPageByID(0xA024A773);
+                Asura_GUIMenu_Menu_Page *pxLeaderboards = Asura_GUIMenu_System::GetMenuPageByID(0xA024A773);
                 if (pxLeaderboards != NULL) {
 
                     pxLeaderboards->SetBackMenuHash(0x45EB29D6, 0u);
@@ -96,7 +96,7 @@ bool Sniper2_FrontEnd_Main::Cmd_OnDeInit(bool bHelp)
     if (!bHelp) {
 
 
-        Sniper2_FrontEnd_Main::s_bLeaderboardsRequested = false;
+        s_bLeaderboardsRequested = false;
 
     } else {
 
@@ -124,7 +124,7 @@ bool Sniper2_FrontEnd_Main::Cmd_OnCoopPressed(bool bHelp)
         }
 
 
-        Sniper2_FrontEnd_Main::s_bLeaderboardsRequested = false;
+        s_bLeaderboardsRequested = false;
 
     } else {
 
@@ -141,17 +141,17 @@ bool Sniper2_FrontEnd_Main::Cmd_OnLeaderboardsPressed(bool bHelp)
         if (Asura_NetLinkManager::IsConnecting()) {
 
 
-            Sniper2_FrontEnd_Main::s_bLeaderboardsRequested = true;
+            s_bLeaderboardsRequested = true;
 
         } else if (Asura_NetLinkManager::IsDisconnected()) {
 
 
             Asura_NetLinkManager::Connect(4);
-            Sniper2_FrontEnd_Main::s_bLeaderboardsRequested = true;
+            s_bLeaderboardsRequested = true;
 
         } else {
 
-            Sniper2_FrontEnd_Main::s_bLeaderboardsRequested = false;
+            s_bLeaderboardsRequested = false;
             Asura_GUIMenu_System::CloseAllMenuPages(false);
             Asura_GUIMenu_System::OpenMenuPage(0xA024A773, true, true);
             Sniper2_FrontEnd_3DMenuHandler::Cmd_ActivateCutscene(szSNIPER2_MAINLEADERBOARDS_CUTSCENE, false, false);
@@ -168,7 +168,7 @@ bool Sniper2_FrontEnd_Main::Cmd_OnLeaderboardsPressed(bool bHelp)
 bool Sniper2_FrontEnd_Main::RequestedBasicConnection()
 {
 
-    if (Sniper2_FrontEnd_Main::s_bLeaderboardsRequested) {
+    if (s_bLeaderboardsRequested) {
 
         return true;
     }
