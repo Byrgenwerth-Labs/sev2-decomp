@@ -548,7 +548,6 @@ void Asura_DynamicBVH<T>::Refit(B &xBBRetrievalWrapper)
 }
 
 
-
 // match: 0x00BD64D0
 template<typename T> template<class F>
 void Asura_DynamicBVH<T>::TestRay_Functor(const Asura_LOS_InputData &xInputData, F &xFunctor) const
@@ -711,7 +710,6 @@ void Asura_DynamicBVH<T>::TestRay_Functor(const Asura_LOS_InputData &xInputData,
 
 
 
-
 // match: 0x010278D0
 template<typename T>
 template<class F>
@@ -784,6 +782,13 @@ void Asura_DynamicBVH<T>::TestPoint(const Asura_Vector_3 &xPoint, F &xCBFunctor)
         }
     }
 }
+
+
+
+
+
+
+
 
 
 

@@ -14,6 +14,7 @@ class Sniper2_Sense_Hearing;
 class Sniper2_Sense_Touch;
 class Sniper2_ServerEntity_Vehicle;
 
+// vtable: 0x019D4728
 // pdbx: 0xD959, 124 bytes, vtable 0x019D4728
 class Sniper2_Knowledge_System_Vehicle : public Sniper2_Knowledge_System {
 public:
@@ -30,8 +31,10 @@ public:
     virtual void Update(const float fTimeslice);
     virtual void Shutdown();
     virtual bool HandleMessage(const Asura_Message *pxMessage);
-    virtual Sniper2_Knowledge *GetBestMGKnowledge() const; // vtable +0x4C
-    virtual Sniper2_Knowledge *GetBestTurretKnowledge() const; // vtable +0x50
+    // match: 0x014C39B0
+    virtual Sniper2_Knowledge *GetBestMGKnowledge() const { return m_pxBestMGThreatKnowledge; } // vtable +0x4C
+    // match: 0x014C39F0
+    virtual Sniper2_Knowledge *GetBestTurretKnowledge() const { return m_pxBestTurretThreatKnowledge; } // vtable +0x50
     virtual Sniper2_Knowledge *GetBestTruckKnowledge() const; // vtable +0x54
     virtual void RenderDebugInfo();
     void UpdateBestTankKnowledge();
@@ -66,3 +69,21 @@ private:
     bool UpdateOwnerVehicle();
 public:
 };
+// match: 0x014C3A30
+inline Sniper2_Knowledge *Sniper2_Knowledge_System_Vehicle::GetBestTruckKnowledge() const { return m_pxBestTruckThreatKnowledge; }
+
+
+
+
+
+
+
+
+
+
+// match: 0x014C4190
+inline Sniper2_Brain_Vehicle &Sniper2_Knowledge_System_Vehicle::GetBrain() const { return m_xBrain; }
+
+
+// match: 0x014C3E50
+inline Sniper2_ServerEntity_Vehicle *Sniper2_Knowledge_System_Vehicle::GetOwnerVehicle() { return m_pxOwnerVehicle; }

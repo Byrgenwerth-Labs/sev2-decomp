@@ -51,3 +51,179 @@ private:
     static const unsigned int uCURRENT_CHUNK_VERSION;
     static const unsigned int uMIN_SUPPORTED_CHUNK_VERSION;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x014C4020
+inline void Sniper2_Knowledge::Reset()
+{
+    m_uKnowledgeID = 0u;
+    m_uSourceGuid = 999u;
+    m_uSourceClassification = 0u;
+    m_iSenseID = -1;
+    m_uTypeInformation = 0u;
+    m_fAge = 0.0f;
+    m_fAgeSinceCurrent = 0.0f;
+    m_fAgeForOwnKnowledge = 0.0f;
+    m_fThreatValue = 0.0f;
+    m_xPosition = Asura_Maths::ZeroVector3;
+    m_xFootPosition = Asura_Maths::ZeroVector3;
+    m_xDirection = Asura_Maths::ZeroVector3;
+    m_fDistance = 0.0f;
+    m_fTimer = fSNIPER2_KNOWLEDGE_INVALID_TIMER;
+    m_uStateInformation = 0u;
+    m_bPriorityTarget = false;
+    m_uPropagatedFrom = 999u;
+    m_uSourceUniqueID = 0u;
+    m_uActualSource = 999u;
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01453E90
+inline unsigned int Sniper2_Knowledge::GetGuid() const { return m_uSourceGuid; }

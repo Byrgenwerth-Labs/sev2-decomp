@@ -106,31 +106,31 @@ public:
     bool GetBottleFound(unsigned int uBottleIndex) const;
     unsigned int GetNumBottlesFound() const;
     void FindBottle(unsigned int uBottleIndex);
-    unsigned int GetMaxBottles() const;
+    unsigned int GetMaxBottles() const { return 37u; }
     bool GetGoldFound(unsigned int uGoldIndex) const;
     unsigned int GetNumGoldFound() const;
     void FindGold(unsigned int uGoldIndex);
     unsigned int GetMaxGold() const;
-    bool TutorialsEnabled() const;
-    void SetTutorialsEnabled(bool bEnabled);
+    bool TutorialsEnabled() const { return m_bTutorialsEnabled; }
+    void SetTutorialsEnabled(bool bEnabled) { m_bTutorialsEnabled = bEnabled; }
     bool HasTutorialBeenDisplayed(SNIPER2_HUD_PROMPT_ID eID) const;
     void SetTutorialDisplayed(SNIPER2_HUD_PROMPT_ID eID, bool bDisplayed);
     unsigned int GetFirstPlayDay() const;
     unsigned int GetFirstPlayMonth() const;
     unsigned int GetFirstPlayYear() const;
-    unsigned int GetSPCampaignCurrentMission() const;
-    unsigned int GetCoopCampaignCurrentMission() const;
-    unsigned int GetSPCampaignLatestUnlockedMission() const;
-    unsigned int GetCoopCampaignLatestUnlockedMission() const;
+    unsigned int GetSPCampaignCurrentMission() const { return m_uSPCampaignCurrentMission; }
+    unsigned int GetCoopCampaignCurrentMission() const { return m_uCoopCampaignCurrentMission; }
+    unsigned int GetSPCampaignLatestUnlockedMission() const { return m_uSPCampaignLatestUnlockedMission; }
+    unsigned int GetCoopCampaignLatestUnlockedMission() const { return m_uCoopCampaignLatestUnlockedMission; }
     int GetLatestMissionIndex() const;
-    unsigned int GetDifficultyBPHash() const;
-    unsigned int GetDifficultyAIBPHash() const;
-    unsigned int GetDifficultyWeaponBPHash() const;
-    unsigned int GetDifficultyTacticalBPHash() const;
-    unsigned int GetDifficultyCoopBPHash() const;
-    unsigned int GetDifficultyCoopAIBPHash() const;
-    unsigned int GetDifficultyCoopWeaponBPHash() const;
-    unsigned int GetDifficultyCoopTacticalBPHash() const;
+    unsigned int GetDifficultyBPHash() const { return m_uDifficultyBPHash; }
+    unsigned int GetDifficultyAIBPHash() const { return m_uDifficultyAIBPHash; }
+    unsigned int GetDifficultyWeaponBPHash() const { return m_uDifficultyWeaponBPHash; }
+    unsigned int GetDifficultyTacticalBPHash() const { return m_uDifficultyTacticalBPHash; }
+    unsigned int GetDifficultyCoopBPHash() const { return m_uDifficultyCoopBPHash; }
+    unsigned int GetDifficultyCoopAIBPHash() const { return m_uDifficultyCoopAIBPHash; }
+    unsigned int GetDifficultyCoopWeaponBPHash() const { return m_uDifficultyCoopWeaponBPHash; }
+    unsigned int GetDifficultyCoopTacticalBPHash() const { return m_uDifficultyCoopTacticalBPHash; }
     void SetCampaignCurrentMission(unsigned int uMissionHash);
     bool GetLevelCompletedOnHard(int iIndex) const;
     void SetLevelCompletedOnHard(int iIndex);
@@ -141,19 +141,19 @@ public:
     bool IsWeaponNewlyUnlocked(unsigned int uWeaponHash) const;
     unsigned int GetLevelHighestScore(int iIndex) const;
     void SetLevelHighestScore(int iIndex, unsigned int uScore);
-    void SetDifficultyBPHash(unsigned int uDiffHash);
-    void SetDifficultyAIBPHash(unsigned int uDiffHash);
-    void SetDifficultyWeaponBPHash(unsigned int uDiffHash);
-    void SetDifficultyTacticalBPHash(unsigned int uDiffHash);
-    void SetDifficultyCoopBPHash(unsigned int uDiffHash);
-    void SetDifficultyCoopAIBPHash(unsigned int uDiffHash);
-    void SetDifficultyCoopWeaponBPHash(unsigned int uDiffHash);
-    void SetDifficultyCoopTacticalBPHash(unsigned int uDiffHash);
+    void SetDifficultyBPHash(unsigned int uDiffHash) { m_uDifficultyBPHash = uDiffHash; }
+    void SetDifficultyAIBPHash(unsigned int uDiffHash) { m_uDifficultyAIBPHash = uDiffHash; }
+    void SetDifficultyWeaponBPHash(unsigned int uDiffHash) { m_uDifficultyWeaponBPHash = uDiffHash; }
+    void SetDifficultyTacticalBPHash(unsigned int uDiffHash) { m_uDifficultyTacticalBPHash = uDiffHash; }
+    void SetDifficultyCoopBPHash(unsigned int uDiffHash) { m_uDifficultyCoopBPHash = uDiffHash; }
+    void SetDifficultyCoopAIBPHash(unsigned int uDiffHash) { m_uDifficultyCoopAIBPHash = uDiffHash; }
+    void SetDifficultyCoopWeaponBPHash(unsigned int uDiffHash) { m_uDifficultyCoopWeaponBPHash = uDiffHash; }
+    void SetDifficultyCoopTacticalBPHash(unsigned int uDiffHash) { m_uDifficultyCoopTacticalBPHash = uDiffHash; }
 private:
-    void SetSPCampaignCurrentMission(unsigned int uMission);
-    void SetSPCampaignLatestUnlockedMission(unsigned int uMission);
-    void SetCoopCampaignCurrentMission(unsigned int uMission);
-    void SetCoopCampaignLatestUnlockedMission(unsigned int uMission);
+    void SetSPCampaignCurrentMission(unsigned int uMission) { m_uSPCampaignCurrentMission = uMission; }
+    void SetSPCampaignLatestUnlockedMission(unsigned int uMission) { m_uSPCampaignLatestUnlockedMission = uMission; }
+    void SetCoopCampaignCurrentMission(unsigned int uMission) { m_uCoopCampaignCurrentMission = uMission; }
+    void SetCoopCampaignLatestUnlockedMission(unsigned int uMission) { m_uCoopCampaignLatestUnlockedMission = uMission; }
     static bool Cmd_GetCurrentCoopDifficulty(bool bHelp);
     static bool Cmd_GetCurrentDifficulty(bool bHelp);
     static bool Cmd_GetCurrentCoopDifficultyString(bool bHelp);

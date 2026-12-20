@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Collections/Deprecated/Asura_TemplateTree.h"
 #include "SpecialFX/Pfx/Asura_PFX_Enums.h"
 
 class Asura_Bounding_Box;
@@ -18,8 +19,14 @@ class Asura_Vector_3;
 
 // pdbx: 0xDD3F, 56 bytes
 struct Asura_PFX_SetPosAndOri_Command {
-    Asura_PFX_SetPosAndOri_Command();
-    Asura_PFX_SetPosAndOri_Command(const unsigned int uEffectID, const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 *pxOri, bool bTeleport);
+    // match: 0x01201F70
+    Asura_PFX_SetPosAndOri_Command()
+        : m_uEffectID(0u), m_xPos(Asura_Maths::ZeroVector3), m_xOri(Asura_Maths::IdentityMatrix3x3), m_bSetOri(false), m_bTeleport(false)
+    { }
+    // match: 0x01203560
+    Asura_PFX_SetPosAndOri_Command(const unsigned int uEffectID, const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 *pxOri, bool bTeleport)
+        : m_uEffectID(uEffectID), m_xPos(xPos), m_xOri(pxOri ? *pxOri : Asura_Maths::IdentityMatrix3x3), m_bSetOri(pxOri != NULL), m_bTeleport(bTeleport)
+    { }
     /* 0x0000 */ unsigned int m_uEffectID;
     /* 0x0004 */ Asura_Vector_3 m_xPos;
     /* 0x0010 */ Asura_Matrix_3x3 m_xOri;
@@ -54,7 +61,8 @@ public:
     static void Update();
     static void UpdateDependencies();
     static void Render(ASURA_PFX_RENDER_TYPE eRenderType);
-    static unsigned int GetNumEffects();
+    // match: 0x012030D0
+    static unsigned int GetNumEffects() { return s_xEffectTreeAll.GetNumberOfNodes(); }
     static bool CanCreateEffect();
     static Asura_PFX_Effect *GetEffectFromMainUpdate(unsigned int uEffectID);
     static bool DoesEffectExist(unsigned int uEffectID);
@@ -137,3 +145,88 @@ private:
     static Asura_Vector_3 s_xAffectorVelocity;
     static float s_fMaxLightingLuminance;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01202000
+inline Asura_PFX_System::Asura_PFX_Deferred_Command::Asura_PFX_Deferred_Command()
+    : m_eCommandID(ASURA_PFX_DEFERRED_INVALID), m_uEffectID(0u)
+{ }
+// match: 0x01204040
+inline Asura_PFX_System::Asura_PFX_Deferred_Command::Asura_PFX_Deferred_Command(ASURA_PFX_DEFERRED_COMMAND_ID eCommandID, const unsigned int uEffectID)
+    : m_eCommandID(eCommandID), m_uEffectID(uEffectID)
+{ }
+
+// match: 0x01202050
+inline Asura_PFX_System::Asura_PFX_OneShotPFXSound::Asura_PFX_OneShotPFXSound()
+    : m_uSoundEventHash(0u), m_xPosition(Asura_Maths::ZeroVector3)
+{ }
+// match: 0x01203D50
+inline Asura_PFX_System::Asura_PFX_OneShotPFXSound::Asura_PFX_OneShotPFXSound(const unsigned int uHash, const Asura_Vector_3 &xPos)
+    : m_uSoundEventHash(uHash), m_xPosition(xPos)
+{ }

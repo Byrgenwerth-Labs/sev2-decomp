@@ -1,5 +1,9 @@
 #pragma once
 
+#include "Collections/Asura_Collection_Vector.h"
+#include "Core/Asura_ClassFactory.h"
+#include "Core/Asura_Mempool.h"
+
 class Asura_Any_Type;
 class Asura_BPP_Enumerator;
 class Asura_Chunk_Stream;
@@ -34,10 +38,6 @@ public:
         /* 0x0000 */ unsigned int m_uValue;
         /* 0x0000 */ Asura_String *m_pxStringValue;
     };
-
-
-
-
 
 
 

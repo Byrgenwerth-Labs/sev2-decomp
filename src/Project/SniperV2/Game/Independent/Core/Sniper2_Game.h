@@ -1,5 +1,14 @@
 #pragma once
 
+#include "Core/Asura_ClassFactory.h"
+#include "Core/Sniper2_Enums.h"
+#include "Entity/Asura_StaticMessage_System.h"
+#include "Input/Asura_ControlMap.h"
+#include "Input/Asura_Input.h"
+#include "Interface/Asura_CommandConsole.h"
+#include "Network/Asura_Message.h"
+#include "Network/Asura_Network.h"
+
 class Asura_Chunk_Stream;
 template <typename T> class Asura_Collection_Vector;
 class Asura_Matrix_3x3;

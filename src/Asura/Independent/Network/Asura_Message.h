@@ -272,3 +272,292 @@ class Asura_MsgData_PlaySoundEvent {
 public:
     /* 0x0000 */ unsigned int m_uSoundEventHash;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline Asura_Message::Asura_Message()
+{
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline const void *Asura_Message::GetData() const
+{
+    return m_pData;
+}
+
+
+
+
+
+
+
+
+inline unsigned int Asura_Message::GetDataSize() const
+{
+    return m_uDataSize;
+}
+
+inline void Asura_Message::SetMsgID(unsigned short usMsgID)
+{
+    m_usMsgID = usMsgID;
+}
+inline unsigned short Asura_Message::GetMsgID() const
+{
+    return m_usMsgID;
+}
+
+inline void Asura_Message::SetEntityClassification(unsigned short usEntityClassification)
+{
+    m_usEntityClassification = usEntityClassification;
+}
+inline unsigned short Asura_Message::GetEntityClassification() const
+{
+    return m_usEntityClassification;
+}
+
+inline void Asura_Message::UseGuaranteedDelivery()
+{
+    m_bGuaranteed = 1;
+}
+
+inline bool Asura_Message::IsUsingGuaranteedDelivery() const
+{
+    return m_bGuaranteed != 0;
+}
+
+
+
+
+
+
+
+inline void Asura_Message::SetAsForwarded()
+{
+    m_bIsForwarded = 1;
+}
+
+
+
+
+
+
+inline float Asura_Message::GetSentTime() const
+{
+    return SentTime;
+}
+
+
+
+
+
+
+
+
+
+inline void Asura_Message::SetFromGuid(unsigned int uGuid)
+{
+    From = uGuid;
+}
+
+inline unsigned int Asura_Message::GetFromGuid() const
+{
+    return From;
+}
+
+inline void Asura_Message::SetToGuid(unsigned int uGuid)
+{
+    To = uGuid;
+}
+
+inline unsigned int Asura_Message::GetToGuid() const
+{
+    return To;
+}

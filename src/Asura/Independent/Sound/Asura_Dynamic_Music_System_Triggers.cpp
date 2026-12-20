@@ -171,8 +171,8 @@ float Asura_Dynamic_Music_Layer_Transition_Trigger_Data::GetVolumeAtTime(const f
         return m_xNewTrackAmplitude.Evaluate(fTime);
     }
 }
-
 // match: 0x011AB6A0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 float Asura_Dynamic_Music_Layer_Transition_Trigger_Data::GetFinishTime(const bool bNextTrackHasIntro, const bool bPrimaryTrackIsPlaying) const
 {
     float fFinishTime = LargeFloat;
