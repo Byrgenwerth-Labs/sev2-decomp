@@ -11,7 +11,8 @@ public:
     typedef Asura_Entity_Client PARENT;
     virtual ~Asura_ClientEntity_ActorController();
     virtual bool HandleMessage(const Asura_Message *pxMessage);
-    virtual void ChangePuppetGuid(const unsigned int uGuid); // vtable +0x04
+    // match: 0x00F3C8B0
+    virtual void ChangePuppetGuid(const unsigned int uGuid) { m_uPuppetGuid = uGuid; } // vtable +0x04
     unsigned int GetPuppetGuid() const;
     Asura_Entity_Client *GetPuppet() const;
     void SetLastUpdateTime(const float fTime);
