@@ -53,7 +53,8 @@ protected:
     void ClearUsedSplineEventsList();
     void PlayStartAnim();
     void PlayStopAnim();
-    Sniper2_Brain_Vehicle &GetVehicleBrain() const;
+    // match: 0x0147B5B0
+    Sniper2_Brain_Vehicle &GetVehicleBrain() const { return m_xBrain; }
 private:
     /* 0x0024 */ Sniper2_ServerEntity_Vehicle *m_pxOurVehicle;
     /* 0x0028 */ Sniper2_Brain_Vehicle &m_xBrain;

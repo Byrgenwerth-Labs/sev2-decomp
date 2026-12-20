@@ -277,7 +277,8 @@ public:
     const Asura_Vector_3 GetRescueApproachPositionFromLeft() const;
     const Asura_Vector_3 GetRescueApproachPositionFromRight() const;
     void SetIsBeingRescued(bool bIsBeingRescued);
-    bool IsBeingRescued() const;
+    // match: 0x014A8EF0
+    bool IsBeingRescued() const { return m_bIsBeingRescued; }
     void InitialiseResuscitation(unsigned int uRescuer, bool bAIRescuer, float fRequestTimestamp);
     void CancelResuscitation();
     float GetResuscitationTimer() const;

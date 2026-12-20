@@ -39,6 +39,12 @@ typedef struct {
 } FrameLocal;
 
 typedef struct {
+    u32 func_va;
+    u32 offset;
+    u32 line;
+} PdbLineRec;
+
+typedef struct {
     const char *root; /* repository root */
     char *src_dir;    /* root\src */
     char *build_dir;  /* root\build */
@@ -65,6 +71,12 @@ typedef struct {
     FrameLocal *frame_locals;
     size_t nframe_locals;
     U32Map frame_locals_first;  /* func_va -> first index into frame_locals */
+    bool pdb_lines_loaded;      /* lazy-loaded C13 line entries from lines.tsv */
+    bool have_pdb_lines;        /* true when lines.tsv existed and was parsed */
+    PdbLineRec *pdb_lines;
+    size_t npdb_lines;
+    U32Map pdb_lines_first;     /* func_va -> first index into pdb_lines */
+    U32Map pdb_lines_count;     /* func_va -> count of entries for func_va */
     Disasm *dis;
     bool keep;    /* --keep: leave the scratch folders */
     bool verbose; /* --verbose: compile output even on success */
@@ -78,6 +90,8 @@ void ctx_close(Ctx *c);
 void ctx_load_local_statics(Ctx *c);
 /* Lazy-loads PDB named-local frame ranges (bprel, ebp/esp regrel, framecookie) from locals.tsv + types.tsv. */
 void ctx_load_frame_locals(Ctx *c);
+/* Lazy-loads C13 line entries from lines.tsv once per context. */
+void ctx_load_pdb_lines(Ctx *c);
 
 /* ---- names ----------------------------------------------------------------------------------------------------- */
 
@@ -241,6 +255,37 @@ typedef struct {
 } RelocCheck;
 
 typedef struct {
+    u32 offset;
+    u32 line;
+} CodeLine;
+
+typedef enum {
+    LINE_EXACT,
+    LINE_SHIFTED, /* same offset, different line (placement) */
+    LINE_EXTRA,   /* in ours, not in target (structural) */
+    LINE_MISSING, /* in target, not in ours (structural) */
+} LineDiffKind;
+
+typedef struct {
+    LineDiffKind kind;
+    u32 offset;
+    u32 ours_line;   /* valid for EXACT, SHIFTED, EXTRA */
+    u32 target_line; /* valid for EXACT, SHIFTED, MISSING */
+} LineDiffEntry;
+
+typedef struct {
+    bool checked;     /* lines.tsv was loaded and function was compared */
+    bool has_entries; /* at least one line entry on ours or target side */
+    bool exact;       /* has_entries && extra == 0 && missing == 0 && shifted == 0 */
+    u32 nours;
+    u32 ntarget;
+    u32 extra;        /* entries only in ours (structural) */
+    u32 missing;      /* entries only in target (structural) */
+    u32 shifted;      /* entries at same offset with different line (placement) */
+    char *summary;    /* allocated: "exact" or first differences (NULL if !has_entries) */
+} FuncLines;
+
+typedef struct {
     const PdbFunc *pdb; /* NULL: EXTRA */
     u32 va;             /* the target's copy */
     int section;        /* our object section (1-based); 0: MISSING */
@@ -266,6 +311,7 @@ typedef struct {
     bool temp_layout;   /* DIFF solely in unnamed temporary [ebp/esp±disp] slots (VC9 -ZI $T mod-1024 wrap) */
     u32 temp_slots;     /* distinct unnamed temporary displacements that moved */
     i32 temp_frame_delta; /* target_frame - ours_frame when 16-byte temp alignment padding changed (0 usually) */
+    FuncLines lines;    /* C13 line-table comparison against lines.tsv */
 } FuncResult;
 
 typedef enum {
@@ -367,6 +413,56 @@ u32 func_code_length_ours(const Coff *obj, const FuncResult *f);
 /* Parses a VC9 function-local static name "?<local>@?<scope>?<enclosing>@..." into its local name and numeric
  * lexical scope (MSVC encoding: '0'..'9' -> 1..10; 'A'..'P'+ ending in '@' -> base-16). */
 bool parse_local_static(const char *name, char **local_out, u32 *scope_out);
+/* Parses a VC9 internal label "$LN<n>" (n >= 1). */
+bool parse_ln_label(const char *name, u32 *num_out);
+
+typedef struct {
+    const char *our_sym;
+    char *local_name;
+    u32 our_scope;
+    u32 target_va;
+    char *target_global; /* from globals.tsv (e.g. "$S4", "ucIgnore"), or NULL */
+    bool is_guard;
+    u32 our_guard_num;
+    u32 target_guard_num;
+    bool has_target_guard;
+    u32 solved_scope;
+    u32 solved_guard_num;
+    char *solved_sym;    /* allocated when changed, else NULL */
+    U32Vec reloc_idxs;
+} CrcLocalGroup;
+
+typedef struct {
+    const char *our_sym;
+    u32 our_num;
+    u32 target_va;
+    u32 solved_num;
+    char *solved_sym;    /* allocated when changed, else NULL */
+    U32Vec reloc_idxs;
+} CrcLnGroup;
+
+typedef struct {
+    bool solved;
+    bool had_vars; /* true when at least one local static or $LN label existed */
+    u32 evals;
+    CrcLocalGroup *locals;
+    size_t nlocals;
+    CrcLnGroup *lns;
+    size_t nlns;
+    bool ln_uniform;
+    i32 ln_base_delta;
+    bool ln_split;
+    u32 ln_split_num;
+    i32 ln_lo_delta;
+    i32 ln_hi_delta;
+} CrcSolveResult;
+
+/* Searches bounded windows over function-local static scope ordinals, $S<n> guard numbers, and $LN label
+ * numbering to find an assignment whose relocation CRC matches `want_crc`. */
+bool crc_solve_relocs(const Coff *obj, int secno, const char *const *base_names, const u32 *reloc_target_vas,
+                      const char *const *reloc_target_globals, const u32 *unpublic_idxs, size_t nunpublic,
+                      u32 want_crc, CrcSolveResult *out);
+void crc_solve_free(CrcSolveResult *r);
 /* The CRC variant of contribs.tsv (compare.c): data CRC of the object section's raw bytes. */
 u32 contrib_data_crc(const u8 *data, size_t n);
 /* reloc CRC as cl computes it: a code COMDAT's symbol name (no name for other sections), then the relocations in
@@ -503,6 +599,21 @@ void rtc_diagnose_unit(Ctx *c, const Unit *u, const Coff *obj, const UnitResult 
 /* Compares the headers the original object read (files.tsv + MD5 checksums) against the headers our compile read
  * (deps record / u->read_files) and prints missing, extra, and MD5-compared headers to `out`. */
 bool run_unit_includes(Ctx *c, const Unit *u, FILE *out);
+
+/* ---- C13 line-table comparison (lines.c) ---------------------------------------------------------------------- */
+
+/* Extracts sorted (offset, line) entries from all .debug$S C13 DEBUG_S_LINES subsections of `obj` belonging to
+ * `[sec_offset, sec_offset + length)` in 1-based section `secno`. */
+void obj_extract_lines(const Coff *obj, int secno, u32 sec_offset, u32 length, CodeLine **out, size_t *nout);
+/* Aligns sorted `ours` and `target` line tables, producing per-entry diffs (when `diffs_out` is non-NULL) and
+ * filling `summary_out` (counts + allocated summary string). */
+void compare_func_line_entries(const CodeLine *ours, size_t nours, const CodeLine *target, size_t ntarget,
+                               LineDiffEntry **diffs_out, size_t *ndiffs_out, FuncLines *summary_out);
+/* Populates `f->lines` for every compared function in `r` from `obj`'s .debug$S sections and `c`'s `lines.tsv`. */
+void compare_unit_lines(Ctx *c, const Coff *obj, UnitResult *r);
+/* `--lines`: prints the line-table comparison for every compared function of `r` to `out`. */
+bool view_unit_lines(Ctx *c, const Unit *u, const Coff *obj, const UnitResult *r, bool summary_only, bool verbose,
+                     FILE *out);
 
 /* ---- post-merge check (mergecheck.c) -------------------------------------------------------------------------- */
 

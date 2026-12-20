@@ -2,11 +2,10 @@
 
 #include "GUIMenu/Asura_GUIMenu_MessageBoxes.h"
 
-// pdbx: 0x23702, 32 bytes, vtable 0x01A10390
+// vtable: 0x01A10390
 class Sniper2_GUIMenu_MessageBox_Quickmatch : public Asura_GUIMenu_MessageBox {
 public:
     Sniper2_GUIMenu_MessageBox_Quickmatch();
-    virtual ~Sniper2_GUIMenu_MessageBox_Quickmatch();
     static Sniper2_GUIMenu_MessageBox_Quickmatch &GetInstance();
 protected:
     virtual Asura_GUIMenu_MessageBox::RETURN_VALUE OnUpdate();
@@ -16,6 +15,14 @@ protected:
     virtual void OnClose();
     virtual bool ShouldOpen();
     static Sniper2_GUIMenu_MessageBox_Quickmatch s_xQuickmatchMsgBox;
+public:
+
+
+
+
+
+    // match: 0x017BEE70
+    virtual ~Sniper2_GUIMenu_MessageBox_Quickmatch() {}
 };
 
 // guess: Sniper2_Lobby_SearchSpace_Union: read by 1 modules; narrowest common header (4 readers)

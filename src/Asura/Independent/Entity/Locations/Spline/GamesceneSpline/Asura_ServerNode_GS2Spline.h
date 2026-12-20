@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Collections/Deprecated/Asura_LinkList.h"
+#include "Core/Asura_HashedList.h"
 #include "Entity/Locations/Spline/Asura_ServerNode_Spline.h"
 
 class Asura_Any_Type;
@@ -31,10 +32,14 @@ public:
     void ExitSpline(const unsigned int uActorGuid);
     Axon_BehaviourTree *GetBT() const;
     Axon_BehaviourParams *GetBespokeBTParams() const;
-    bool ShouldUsePointOrientation() const;
-    bool ShouldTestForCollisions() const;
-    bool ShouldIgnoreCollisions() const;
-    bool ShouldFollowSurface(bool bIgnoreToolsOptimisation) const;
+    // match: 0x0180A450
+    bool ShouldUsePointOrientation() const { return m_bUsePointOrientation; }
+    // match: 0x01808550
+    bool ShouldTestForCollisions() const { return m_bTestForCollisions; }
+    // match: 0x0180A4A0
+    bool ShouldIgnoreCollisions() const { return m_bIgnoreCollisions; }
+    // match: 0x0180A4F0
+    bool ShouldFollowSurface(bool bIgnoreToolsOptimisation) const { return (bIgnoreToolsOptimisation && m_bFollowSurfaceTools) || (!bIgnoreToolsOptimisation && m_bFollowSurface); }
     float GetAverageLinkSpeed() const;
     float GetPositionFromTime(const float fTimeElapsed, Asura_Vector_3 &xOutput, Asura_Quat *pxOutputOrientation) const;
     float GetTangentFromTime(const float fTimeElapsed, Asura_Vector_3 &xOutput) const;
@@ -46,7 +51,8 @@ public:
     static void DoRenderDebugInfo();
     static Asura_Entity *Create(const unsigned int uGuid);
     static Asura_Hashed_List<Asura_ServerNode_GS2Spline> *GetList();
-    static Asura_ServerNode_GS2Spline *FindEntity(const unsigned int uGuid);
+    // match: 0x01473EE0
+    static Asura_ServerNode_GS2Spline *FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid); }
 protected:
     virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
 private:

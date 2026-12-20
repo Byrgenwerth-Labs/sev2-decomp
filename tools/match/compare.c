@@ -2086,6 +2086,7 @@ bool compare_unit_as(Ctx *c, const PdbModule *mod, const Coff *obj, const char *
     if (results.len) qsort(results.data, results.len, sizeof *results.data, cmp_result);
     out->funcs = results.data;
     out->nfuncs = results.len;
+    compare_unit_lines(c, obj, out);
     for (size_t i = 0; i < out->nfuncs; i++) {
         const FuncResult *fr = &out->funcs[i];
         if (fr->shared) {
@@ -2132,6 +2133,7 @@ void unit_result_free(UnitResult *r) {
         free(f->relocs);
         free(f->name);
         free(f->detail);
+        free(f->lines.summary);
     }
     free(r->funcs);
     for (size_t i = 0; i < r->ndata; i++) {

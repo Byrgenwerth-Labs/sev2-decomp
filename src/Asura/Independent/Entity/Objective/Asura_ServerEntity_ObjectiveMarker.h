@@ -49,8 +49,10 @@ public:
     const Asura_Vector_3 &GetPosition() const;
     unsigned int GetAttachToGuid() const;
     float GetRange() const;
-    bool IsBreadcrumb() const;
-    static Asura_ServerEntity_ObjectiveMarker *FindEntity(const unsigned int uGuid);
+    // match: 0x00E09030
+    bool IsBreadcrumb() const { return m_bIsBreadcrumb; }
+    // match: 0x00E09070
+    static Asura_ServerEntity_ObjectiveMarker *FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid); }
     static Asura_Hashed_List<Asura_ServerEntity_ObjectiveMarker> *GetList();
 protected:
     /* 0x0028 */ Asura_Vector_3 m_xPosition;

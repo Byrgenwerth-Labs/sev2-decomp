@@ -11,7 +11,37 @@ class Sniper2_ServerEntity_Actor;
 // pdbx: 0xD82B, 32 bytes
 class Sniper2_AI_FOV_Data {
 public:
-    Sniper2_AI_FOV_Data();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014BAFC0
+    Sniper2_AI_FOV_Data()
+        : m_fRange(0.0f)
+        , m_fTanFovX(0.0f)
+        , m_fTanFovYUp(0.0f)
+        , m_fTanFovYDown(0.0f)
+        , m_fDistanceScore(0.0f)
+        , m_fHalfFovX(0.0f)
+        , m_fFovYUp(0.0f)
+        , m_fFovYDown(0.0f)
+    {}
     /* 0x0000 */ float m_fRange;
     /* 0x0004 */ float m_fTanFovX;
     /* 0x0008 */ float m_fTanFovYUp;
@@ -28,7 +58,15 @@ public:
     Sniper2_Knowledge_Settings(Axon_Brain &xBrain);
     virtual ~Sniper2_Knowledge_Settings(); // vtable +0x00
     void Update();
-    unsigned int GetNumberOfVisionCones() const;
+
+
+
+
+
+
+
+    // match: 0x014BC0D0
+    unsigned int GetNumberOfVisionCones() const { return m_xFieldOfViewData.GetSize(); }
     const Sniper2_AI_FOV_Data &GetVisionCone(unsigned int uConeIndex) const;
     float GetMaximumVisionRange() const;
     float GetVisionThreatCanSeeThreshold() const;
@@ -62,7 +100,22 @@ protected:
     void UpdateHearingSettings();
     void UpdateTouchSettings();
     void UpdateVisionCones(Asura_Collection_Vector<Sniper2_AI_FOV_Data> &xCollection);
-    const Axon_Brain &GetBrain() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014BB130
+    const Axon_Brain &GetBrain() const { return m_xBrain; }
     const Asura_Blueprint *GetActorBlueprint() const;
     SNIPER2_AI_ALERT_STATE GetAlertState() const;
     const Asura_Blueprint *GetSettingsBlueprint(Axon_Sense_Type eSense, SNIPER2_AI_ALERT_STATE eState, const Asura_Blueprint *pxActorBlueprint) const;

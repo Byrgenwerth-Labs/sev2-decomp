@@ -5,7 +5,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x7591, 224 bytes, vtable 0x01A1F850
+// vtable: 0x01A1F850
 class Axon_BehaviourParams_BTC_LOSCheck : public Axon_BehaviourParams_BTC_Base {
 public:
     enum TestAgainstType {
@@ -35,5 +35,14 @@ public:
     // match: 0x014B6A20
     static const char *GetTypeNameStatic() { return "LOS Check"; }
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 3;
+public:
+
+
+
+
+    // match: 0x014B69D0
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x014B6A20
+    static const char *GetTypeNameStatic() { return "LOS Check"; }
 };

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Collections/Asura_Collection_Vector.h"
+#include "Core/Asura_HashedList.h"
 #include "Core/Sniper2_Enums.h"
 
 class Asura_Blueprint;
@@ -12,6 +13,7 @@ class Asura_Vector_3;
 class Sniper2_ClientEntity_PhysicalObject;
 
 // pdbx: 0x24AE6, 60 bytes, vtable 0x01A091F0
+// vtable: 0x01A091F0
 class Sniper2_Tag {
 public:
     enum Sniper2_Tag_State {
@@ -34,10 +36,13 @@ public:
     void RequestState(const Sniper2_Tag::Sniper2_Tag_State &eRequestedState);
     void SetLocationIndicator(unsigned int);
     void SetActor(unsigned int);
-    void SetAllegiance(unsigned int uAllegiance);
+    // match: 0x0173FCD0
+    void SetAllegiance(unsigned int uAllegiance) { m_uAllegiance = uAllegiance; }
     void SetLifeSpan(float);
-    void SetTaggedByBuddy(bool bTaggedByBuddy);
-    const Sniper2_Tag::Sniper2_Tag_State &GetCurrentState() const;
+    // match: 0x01743F90
+    void SetTaggedByBuddy(bool bTaggedByBuddy) { m_bTaggedByBuddy = bTaggedByBuddy; }
+    // match: 0x01743BC0
+    const Sniper2_Tag::Sniper2_Tag_State &GetCurrentState() const { return m_eCurrentState; }
     const float &GetDistanceFromPlayer() const;
     const float &GetLifeTimer() const;
     const unsigned int &GetAllegiance() const;
@@ -46,24 +51,34 @@ public:
     bool IsDestroyed() const;
     bool IsFriendly() const;
     bool GetUseTagBulletCam() const;
-    virtual STORED_WIDGETS GetGUIMenuWidgetID() const; // vtable +0x0C
-    virtual STORED_WIDGETS GetGUIMenuWidgetBackgroundID() const; // vtable +0x10
-    virtual STORED_WIDGETS GetGUIMenuOffScreenArrowID() const; // vtable +0x14
+    // match: 0x0173DB20
+    virtual STORED_WIDGETS GetGUIMenuWidgetID() const { return TAG_POSITION_INDICATOR; } // vtable +0x0C
+    // match: 0x0173DB60
+    virtual STORED_WIDGETS GetGUIMenuWidgetBackgroundID() const { return TAG_POSITION_INDICATOR_BG; } // vtable +0x10
+    // match: 0x0173DBA0
+    virtual STORED_WIDGETS GetGUIMenuOffScreenArrowID() const { return TAG_POSITION_ARROW; } // vtable +0x14
     static Sniper2_Tag *FindEntity(unsigned int uTagGuid);
     static Asura_Hashed_List<Sniper2_Tag> &GetList();
 protected:
     virtual void EnterStateInitialise(); // vtable +0x18
-    virtual void EnterStateAlive(); // vtable +0x1C
+    // match: 0x0173DBE0
+    virtual void EnterStateAlive() {} // vtable +0x1C
     virtual void EnterStateDead(); // vtable +0x20
     virtual void ExitStateInitialise(); // vtable +0x24
-    virtual void ExitStateAlive(); // vtable +0x28
-    virtual void ExitStateDead(); // vtable +0x2C
+    // match: 0x0173DC20
+    virtual void ExitStateAlive() {} // vtable +0x28
+    // match: 0x0173DC60
+    virtual void ExitStateDead() {} // vtable +0x2C
     virtual void RenderLocation_StateInitialise(); // vtable +0x30
-    virtual void RenderLocation_StateAlive(); // vtable +0x34
-    virtual void RenderLocation_StateDead(); // vtable +0x38
+    // match: 0x0173DCA0
+    virtual void RenderLocation_StateAlive() { RenderLocation_Internal(); } // vtable +0x34
+    // match: 0x0173DD00
+    virtual void RenderLocation_StateDead() { RenderLocation_Internal(); } // vtable +0x38
     virtual void Update_StateInitialise(); // vtable +0x3C
-    virtual void Update_StateAlive(); // vtable +0x40
-    virtual void Update_StateDead(); // vtable +0x44
+    // match: 0x0173DD60
+    virtual void Update_StateAlive() { Update_Internal(); } // vtable +0x40
+    // match: 0x0173DDC0
+    virtual void Update_StateDead() { Update_Internal(); } // vtable +0x44
     virtual void RenderLocation_Internal(); // vtable +0x48
     virtual void Update_Internal(); // vtable +0x4C
     void OnStateChange();
@@ -85,6 +100,7 @@ private:
 };
 
 // pdbx: 0x24AE9, 60 bytes, vtable 0x01A09308
+// vtable: 0x01A09308
 class Sniper2_Tag_Actor : public Sniper2_Tag {
 public:
     typedef Sniper2_Tag PARENT;
@@ -92,12 +108,16 @@ public:
 protected:
     Sniper2_Tag_Actor();
 public:
-    virtual ~Sniper2_Tag_Actor();
+    // match: 0x0173FE70
+    virtual ~Sniper2_Tag_Actor() { s_xList.RemoveFromList(this); }
     virtual bool IsDead();
     virtual void RenderInfo(int iRowID);
-    virtual STORED_WIDGETS GetGUIMenuWidgetID() const;
-    virtual STORED_WIDGETS GetGUIMenuWidgetBackgroundID() const;
-    virtual STORED_WIDGETS GetGUIMenuOffScreenArrowID() const;
+    // match: 0x0173FD20
+    virtual STORED_WIDGETS GetGUIMenuWidgetID() const { return TAG_POSITION_INDICATOR_FRIENDLY; }
+    // match: 0x0173FD60
+    virtual STORED_WIDGETS GetGUIMenuWidgetBackgroundID() const { return TAG_POSITION_INDICATOR_BG; }
+    // match: 0x0173FDA0
+    virtual STORED_WIDGETS GetGUIMenuOffScreenArrowID() const { return IsFriendly() ? TAG_POSITION_ARROW_FRIENDLY : TAG_POSITION_ARROW; }
     static Sniper2_Tag_Actor *FindEntity(unsigned int);
     static Asura_Hashed_List<Sniper2_Tag_Actor> &GetList();
 protected:
@@ -107,6 +127,7 @@ private:
 };
 
 // pdbx: 0x24AED, 76 bytes, vtable 0x01A093B0
+// vtable: 0x01A093B0
 class Sniper2_Tag_Vehicle : public Sniper2_Tag {
 public:
     enum Vehicle_Info {
@@ -122,12 +143,16 @@ public:
 protected:
     Sniper2_Tag_Vehicle();
 public:
-    virtual ~Sniper2_Tag_Vehicle();
+    // match: 0x01740A20
+    virtual ~Sniper2_Tag_Vehicle() { s_xList.RemoveFromList(this); m_xInfoDisplayList.Release(); }
     virtual bool IsDead();
     virtual void RenderInfo(int iRowID);
-    virtual STORED_WIDGETS GetGUIMenuWidgetID() const;
-    virtual STORED_WIDGETS GetGUIMenuWidgetBackgroundID() const;
-    virtual STORED_WIDGETS GetGUIMenuOffScreenArrowID() const;
+    // match: 0x017408F0
+    virtual STORED_WIDGETS GetGUIMenuWidgetID() const { return TAG_POSITION_INDICATOR_VEHICLE; }
+    // match: 0x01740930
+    virtual STORED_WIDGETS GetGUIMenuWidgetBackgroundID() const { return TAG_POSITION_INDICATOR_VEHICLE_BG; }
+    // match: 0x01740970
+    virtual STORED_WIDGETS GetGUIMenuOffScreenArrowID() const { return TAG_POSITION_ARROW_VEHICLE; }
     static Sniper2_Tag_Vehicle *FindEntity(unsigned int);
     static Asura_Hashed_List<Sniper2_Tag_Vehicle> &GetList();
 protected:
@@ -137,6 +162,7 @@ private:
 };
 
 // pdbx: 0x24B30, 64 bytes, vtable 0x01A09450
+// vtable: 0x01A09450
 class Sniper2_Tag_Environment : public Sniper2_Tag {
 public:
     typedef Sniper2_Tag PARENT;
@@ -145,17 +171,26 @@ protected:
     Sniper2_Tag_Environment();
 public:
     virtual ~Sniper2_Tag_Environment();
-    virtual bool IsDead();
-    virtual void RenderInfo(int iRowID);
-    virtual STORED_WIDGETS GetGUIMenuOffScreenArrowID() const;
-    static Sniper2_Tag_Environment *FindEntity(unsigned int uTagGuid);
+    // match: 0x01741230
+    virtual bool IsDead() { return false; }
+    // match: 0x01741270
+    virtual void RenderInfo(int) {}
+    // match: 0x017412B0
+    virtual STORED_WIDGETS GetGUIMenuOffScreenArrowID() const { return LOOKAT_ARROW; }
+    // match: 0x01744220
+    static Sniper2_Tag_Environment *FindEntity(unsigned int uTagGuid) { return s_xList.FindEntity(uTagGuid, true); }
     static Asura_Hashed_List<Sniper2_Tag_Environment> &GetList();
 protected:
-    virtual void EnterStateInitialise();
-    virtual void EnterStateDead();
-    virtual void ExitStateInitialise();
-    virtual void RenderLocation_StateInitialise();
-    virtual void Update_StateInitialise();
+    // match: 0x017412F0
+    virtual void EnterStateInitialise() {}
+    // match: 0x01741330
+    virtual void EnterStateDead() {}
+    // match: 0x01741370
+    virtual void ExitStateInitialise() {}
+    // match: 0x017413B0
+    virtual void RenderLocation_StateInitialise() { RenderLocation_Internal(); }
+    // match: 0x01741410
+    virtual void Update_StateInitialise() { Update_Internal(); }
     virtual void RenderLocation_Internal();
     virtual void Update_Internal();
 private:
@@ -165,6 +200,10 @@ private:
 
 // pdbx: 0x24B34, 72 bytes
 class Sniper2_Actor_Tagging_System {
+    friend class Sniper2_Tag;
+    friend class Sniper2_Tag_Actor;
+    friend class Sniper2_Tag_Vehicle;
+    friend class Sniper2_Tag_Environment;
 public:
     enum Sniper2_Tagging_Input_State {
         TIS_ENVIRONMENTAL_TAGS = 0,
@@ -195,8 +234,10 @@ public:
     void SetOwnerPuppet(unsigned int uOwner);
     unsigned int GetOwnerPuppet() const;
     static float GetMaxTagDisplayTime();
-    static float GetTagInitialLifeSpan();
-    static float GetTaggedBulletCamLimit();
+    // match: 0x0173F520
+    static float GetTagInitialLifeSpan() { return s_pxTaggingSystem ? s_pxTaggingSystem->m_fTageLifeSpan : 0.0f; }
+    // match: 0x0173F590
+    static float GetTaggedBulletCamLimit() { return s_fTaggedBulletCamLimit; }
     static int GetKillTallyAutoTagThreshold();
     void AddTag(const Sniper2_ClientEntity_PhysicalObject *pxActor, bool bTaggedByBuddy, bool bPlayerTag);
     void AddTag(unsigned int uActor, bool bTaggedByBuddy, bool bPlayerTag);
@@ -264,11 +305,18 @@ public:
 // pdbx: 0x11756, 36 bytes
 class Sniper2_Message_Tag_Complete {
 public:
-    Sniper2_Message_Tag_Complete();
+    // match: 0x017455A0
+    Sniper2_Message_Tag_Complete()
+        : m_uTagGuid(999u)
+        , s_uOwnerGuid(999u)
+        , m_xEnvironmentLookAtPosition(0.0f, 0.0f, 0.0f)
+        , m_uFlags(0u)
+    {}
 private:
     Sniper2_Message_Tag_Complete(const Sniper2_Message_Tag_Complete &);
 public:
-    ~Sniper2_Message_Tag_Complete();
+    // match: 0x01745640
+    ~Sniper2_Message_Tag_Complete() {}
     void SetOwnerGuid(unsigned int uGuid);
     unsigned int GetOwnerGuid() const;
     void SetTagGuid(unsigned int uGuid);
@@ -280,12 +328,15 @@ public:
     bool IsEnvironmentTag() const;
     void SetAsEnvironmentTag(bool bEnvironmentTag);
     const Asura_Vector_3 &GetEnvironmentPosition() const;
-    void SetEnvironmentPosition(Asura_Vector_3 xPosition);
+    // match: 0x01743460
+    void SetEnvironmentPosition(Asura_Vector_3 xPosition) { m_xEnvironmentLookAtPosition = xPosition; }
     const Asura_Vector_3 &GetEnvironmentDirection() const;
-    void SetEnvironmentDirection(Asura_Vector_3 xDirection);
+    // match: 0x017434C0
+    void SetEnvironmentDirection(Asura_Vector_3 xDirection) { m_xEnvironmentLookAtDirection = xDirection; }
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
-    static unsigned char GetNumFields();
+    // match: 0x01745450
+    static unsigned char GetNumFields() { return 3; }
 private:
     Sniper2_Message_Tag_Complete &operator=(const Sniper2_Message_Tag_Complete &);
     /* 0x0000 */ unsigned int m_uTagGuid;

@@ -13,7 +13,9 @@ public:
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
     int GetDataSize(Asura_StaticMessage *pxStaticMessage) const { return sizeof(*this); }
 
+    // match: 0x014796F0
     float GetMaxSpeed() const { return m_fMaxSpeed; }
+    // match: 0x01479730
     bool GetIsInstant() const { return m_bInstant; }
 
     enum {

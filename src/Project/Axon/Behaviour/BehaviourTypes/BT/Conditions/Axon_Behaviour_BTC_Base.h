@@ -47,3 +47,37 @@ private:
     /* 0x0041 */ bool m_bConditionOk;
     static const unsigned int uCURRENT_CHUNK_VERSION = 2;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x014A5CD0
+// Axon_Behaviour_BTC_Base::GetConditionString
+inline const char *Axon_Behaviour_BTC_Base::GetConditionString() const { return m_bConditionOk ? "T" : "F"; }

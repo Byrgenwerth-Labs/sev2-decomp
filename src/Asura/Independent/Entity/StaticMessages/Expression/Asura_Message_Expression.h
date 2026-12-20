@@ -2,6 +2,7 @@
 
 #include "Entity/StaticMessages/Asura_StaticMessage_ClassesBase.h"
 #include "Entity/Asura_StaticMessageBlock.h"
+#include "Network/Asura_Message.h"
 
 class Asura_Chunk_Stream;
 class Asura_Message;
@@ -20,7 +21,11 @@ public:
     {
         return (pxStaticMessage->m_usDataSize > 1) ? pxStaticMessage->m_usDataSize : 0;
     }
-    static unsigned int GetExpressionChunkDataSize(const Asura_Message *pxMessage);
+    // match: 0x00D705E0
+    static unsigned int GetExpressionChunkDataSize(const Asura_Message *pxMessage)
+    {
+        return pxMessage->GetDataSize();
+    }
     // match: 0x00F58150
     static const unsigned char *GetExpressionChunkDataPtr(const Asura_StaticMessage *pxStaticMessage)
     {
@@ -31,7 +36,11 @@ public:
     {
         return static_cast<unsigned char *>(pxStaticMessage->m_pData);
     }
-    static const unsigned char *GetExpressionChunkDataPtr(const Asura_Message *pxMessage);
+    // match: 0x00D70670
+    static const unsigned char *GetExpressionChunkDataPtr(const Asura_Message *pxMessage)
+    {
+        return static_cast<const unsigned char *>(pxMessage->GetData());
+    }
 private:
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };

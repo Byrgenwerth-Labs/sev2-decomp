@@ -1,5 +1,7 @@
 #pragma once
 
+
+
 #include "Collections/Deprecated/Asura_LinkList.h"
 
 class Asura_Entity_Server;
@@ -94,6 +96,7 @@ public:
     static void ResetPlayerStatus();
     static int AddMachineToGame(const unsigned int uMaxNumberOfPlayers);
     static bool RemoveMachineFromGame(const int iHandle);
+    // match: 0x00D43F00
     static bool IsExternalNetworkActive() { return s_bExternalNetworkActive; }
     static bool IsPlayingOnInternet() { return s_bIsPlayingOnInternet; }
     static bool IsClient() { return s_pfnProject_ClientMessageHandler != NULL; }

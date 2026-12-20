@@ -2,6 +2,7 @@
 
 #include "Animation/Sniper2_Animation_ProjectData.h"
 #include "Collections/Asura_Collection_LinkedList.h"
+#include "Core/Asura_Classified_List.h"
 #include "Entity/PhysicalObject/Asura_ClientEntity_PhysicalObject.h"
 
 class Asura_AVector3;
@@ -32,8 +33,10 @@ class Sniper2_Vertebrate_AnimationHandler;
 class Sniper2_ClientEntity_PhysicalObject : virtual public Asura_ClientEntity_PhysicalObject {
 public:
     static Sniper2_ClientEntity_PhysicalObject *FindEntity(unsigned int uGUID, bool bIgnoreDestroyedEntities);
-    static Sniper2_ClientEntity_PhysicalObject *FindObject(unsigned int uGUID, bool bIgnoreDestroyedEntities);
-    static Asura_Classified_List<Sniper2_ClientEntity_PhysicalObject> *GetList();
+    // match: 0x01744970
+    static Sniper2_ClientEntity_PhysicalObject *FindObject(unsigned int uGUID, bool bIgnoreDestroyedEntities) { return s_xList.FindObject(uGUID, bIgnoreDestroyedEntities); }
+    // match: 0x01742F70
+    static Asura_Classified_List<Sniper2_ClientEntity_PhysicalObject> *GetList() { return &s_xList; }
     static void Create(const Asura_Message *);
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime); // vtable +0x00
     virtual bool HandleMessage(const Asura_Message *pxMsg);
