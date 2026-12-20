@@ -324,3 +324,41 @@ private:
     static float s_fFriendlyFireSineHalfVerticalConeAngle;
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0147FD60
+inline TacticalNavData &Axon_Project_Brain::GetTacticalNavData() { return m_xNavData; }
