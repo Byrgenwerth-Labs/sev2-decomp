@@ -151,7 +151,7 @@ public:
     float GetValue(const unsigned int) const;
     unsigned int GetNumMappings() const;
     unsigned int GetNumMappingsOfType(const unsigned int) const;
-    const Asura_ControlMapping *GetMapping(const unsigned int) const;
+
     const Asura_ControlMapping_DeviceShake *GetMappingAsDeviceShake(const unsigned int) const;
     void ResetValues();
     void ResetValue(const unsigned int);
@@ -223,9 +223,8 @@ public:
 
 
 
-
-
-
+    // match: 0x01509180
+    const Asura_ControlMapping *GetMapping(const unsigned int uMapping) const { return m_ppxMappings[uMapping]; }
 
     // match: 0x00FFB250
     unsigned int GetControllerIndex() const { return m_uControllerIndex; }

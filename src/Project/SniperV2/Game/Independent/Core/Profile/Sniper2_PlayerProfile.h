@@ -35,7 +35,8 @@ public:
     const Sniper2_ControlsSettings &GetControlsSettings() const;
     Sniper2_ControlsSettings &GetControlsSettings();
     void OnSaveLoadSuccess() const;
-    void SetChanged(bool bChanged);
+    // match: 0x01508BF0
+    void SetChanged(bool bChanged) { m_bChanged = m_bChanged || bChanged; }
     void ForceSetChanged(bool);
     bool HasChanged() const;
     void SetDisplaySettings(const Sniper2_Platform_DisplaySettings &xDisplaySettings);
