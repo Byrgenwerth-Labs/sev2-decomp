@@ -38,14 +38,109 @@ public:
     Asura_AnimationBlend *GetBlendToNextController() const;
     Asura_AnimationBlend *GetBlendToPreviousController() const;
     unsigned int GetControllerHash() const;
-    unsigned int GetParentControllerHash() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00B83ED0
+    unsigned int GetParentControllerHash() const { return m_uParentControllerHash; }
     unsigned int GetPriority() const;
     unsigned int GetControllerFlags() const;
     void SetName(const char *szName);
     void SetAsuraAnimation(Asura_Animation *pxAsuraAnimation);
     void SetBlendToNextController(Asura_AnimationBlend *pxController);
     void SetBlendToPreviousController(Asura_AnimationBlend *pxController);
-    void SetControllerHash(const unsigned int uHash);
+    // match: 0x00B838F0
+    void SetControllerHash(const unsigned int uHash) { m_uControllerHash = uHash; }
     void SetParentControllerHash(const unsigned int uHash);
     void SetPriority(const unsigned int uPriority);
     void SetControllerFlags(unsigned int uFlags);

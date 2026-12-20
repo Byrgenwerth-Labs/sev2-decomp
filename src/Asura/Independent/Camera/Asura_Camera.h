@@ -229,66 +229,67 @@ public:
     static void SetCameraActiveStatus(bool);
     static void SetCameraData(unsigned int, const Asura_CameraData &);
     static void SetCurrentCameraData(const Asura_CameraData &);
-    static const Asura_Vector_3 *GetPosition();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00B82920
+    static const Asura_Vector_3 *GetPosition() { return &s_pxCurrentCamera->m_xPosition; }
     static const Asura_Matrix_3x3 *GetOrientation() { return &s_pxCurrentCamera->m_xOrientation; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     // match: 0x00C10670
     static const Asura_Euler_3 *GetOriEuler() { return &s_pxCurrentCamera->m_xOriEuler; }
     static const Asura_ViewingArea *GetViewingArea();
@@ -299,13 +300,12 @@ public:
     static bool HasNearClipChanged(const float);
     static bool HasFarClipChanged(const float);
     static float GetHorizontalFieldOfView();
-    static float GetVerticalFieldOfView();
+    // match: 0x00B82960
+    static float GetVerticalFieldOfView() { return s_pxCurrentCamera->m_xHalfFieldOfViewY * 2.0f; }
     static float GetXOverYAspectRatio();
     static float GetYOverXAspectRatio();
     static float GetTanHalfFovX();
     static float GetTanHalfFovY();
-
-
 
 
 
@@ -523,7 +523,6 @@ public:
     static void DebugRender();
 private:
     friend class Asura_CameraData;
-
     static Asura_CameraData s_axCameraStorage[ASURA_MAX_NO_OF_CAMERAS];
     static Asura_CameraData *s_pxCurrentCamera;
     static unsigned char s_ucCameraIndexBitFlag;
@@ -533,7 +532,6 @@ private:
     static bool s_bCameraHasChanged;
     static float s_fOneOverTanHalfStandardFOV;
 };
-
 // match: 0x0117D610
 // Asura_Camera::IsCameraActive
 inline bool Asura_Camera::IsCameraActive(unsigned int uCameraIndex)
