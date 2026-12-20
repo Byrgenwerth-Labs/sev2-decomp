@@ -21,6 +21,7 @@ class Asura_Vector_3;
 class Asura_Physics_RigidBodyInstance {
     friend class Asura_Physics_Solver;
     friend class Asura_Physics_Pairing;
+    friend class Asura_Physics_Constraint_TwoBody;
 public:
     enum COLLISION_PROXY {
         COLLISION_PROXY_OBB = 0,
@@ -99,7 +100,8 @@ public:
     void SetVelocitiesOfBody(const Asura_AVector3 &xLinearVelocity, const Asura_AVector3 &xAngularVelocity);
     void SetAngularVelocityOfBody(const Asura_AVector3 &xAngularVelocity);
     void SetLinearVelocityOfBody(const Asura_AVector3 &xLinearVelocity);
-    const Asura_AMatrix3x3 &GetWorldInvInertiaTensor() const;
+    // match: 0x011426B0
+    const Asura_AMatrix3x3 &GetWorldInvInertiaTensor() const { return m_xBodyState.m_xWorldInvInertiaTensor; }
     void ZeroMomentum();
     void ZeroAngularMomentum();
     void ZeroLinearMomentum();

@@ -77,20 +77,20 @@ public:
     Asura_Physics_Island_RagdollNode *GetFirstRagdollNode() { return m_pxRagdollNode; }
     Asura_Physics_Island_SingleBodyConstraintNode *GetFirstSingleBodyConstraintNode();
     Asura_Physics_Island_TwoBodyConstraintNode *GetFirstTwoBodyConstraintNode();
-    void RequestWakeAllObjects();
+    // match: 0x0113D3D0
+    void RequestWakeAllObjects() { m_bRequestWakeAllObjects = true; }
     bool ShouldWakeAllObjects() { return m_bRequestWakeAllObjects; }
     static Asura_Physics_Island *GetFirstIsland();
     static Asura_Physics_Island *Create();
     void MergeIsland(Asura_Physics_Island *pxOtherIsland);
     void Add(Asura_Physics_RigidBodyInstance *pxObject);
     void Add(Asura_Physics_Ragdoll *const pxRagdoll);
-    void Add(Asura_Physics_Constraint_OneBody *const pxConstraint);
-    void Add(Asura_Physics_Constraint_TwoBody *const pxConstraint);
+    // match: 0x0113D410
+    void Add(Asura_Physics_Constraint_OneBody *const pxConstraint) { AddNode(pxConstraint, m_pxSingleBodyConstraintNode); }
+    // match: 0x0113FA50
+    void Add(Asura_Physics_Constraint_TwoBody *const pxConstraint) { AddNode(pxConstraint, m_pxTwoBodyConstraintNode); }
     Asura_Physics_Island *GetNextIsland();
     Asura_Physics_Island *GetNext();
-
-
-
 
 
 
@@ -479,6 +479,19 @@ private:
                 pxNewNode->m_pxData = pxData;
                 AddNodeAfter<NodeType>(pxNewNode, pxListHead, pxLocation);
             }
+        }
+    }
+
+    // match: 0x01141270
+    template <typename T, typename NodeType>
+    void AddNode(T *const pxData, NodeType *&pxListHead)
+    {
+        NodeType *pxNode = reinterpret_cast<NodeType *>(s_xMemory.AllocateBytes(sizeof(NodeType))); // RULE-EXCEPTION: R4, pool returns raw bytes
+        if (pxNode != NULL)
+        {
+            pxNode->m_pxNextNode = pxListHead;
+            pxNode->m_pxData = pxData;
+            pxListHead = pxNode;
         }
     }
 

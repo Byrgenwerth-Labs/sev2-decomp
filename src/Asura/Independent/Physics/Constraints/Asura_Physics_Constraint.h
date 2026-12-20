@@ -26,11 +26,14 @@ public:
     Asura_Physics_Constraint_RigidBodyData &operator=(const Asura_Physics_Constraint_RigidBodyData &xOther);
     void Initialise(const Asura_AVector3 &xConstraintWorldPosition, const Asura_AMatrix3x3 &xConstraintWorldOrientation, const int iPhysicsHandle);
     bool IsAsleep() const;
-    bool IsValid() const;
-    int GetHandle() const;
+    // match: 0x0113CBD0
+    bool IsValid() const { return m_iHandle != -1; }
+    // match: 0x0113BA40
+    int GetHandle() const { return m_iHandle; }
     const Asura_AVector3 &GetRelativePosition() const;
     const Asura_AMatrix3x3 &GetRelativeJointSpace() const;
-    void SetHandle(const int iPhysicsHandle);
+    // match: 0x0113FF80
+    void SetHandle(const int iPhysicsHandle) { m_iHandle = iPhysicsHandle; }
     void SetRelativePosition(const Asura_AVector3 &xRelativePosition);
     void SetRelativeJointSpace(const Asura_AMatrix3x3 &xRelativeJointSpace);
     void SetRelativeJointSpace(const Asura_Quat &xQuatRelativeJointSpace);
@@ -61,19 +64,27 @@ public:
     enum {
         CURRENT_CHUNK_VERSION = 0,
     };
-    bool IsAsleep() const;
+    // match: 0x0113C2A0
+    bool IsAsleep() const { return m_bAsleep; }
     bool IsDestroyed() const;
     bool IsDestructible() const;
-    bool IsIgnore() const;
+    // match: 0x01140EF0
+    bool IsIgnore() const { return IsDestroyed(); }
     bool IsValid() const;
     void WakeUp();
     float GetHealth() const;
-    float GetImpulseThreshold() const;
-    float GetLOSSphereRadius() const;
-    float GetSeparationLimit() const;
-    float GetSwingLimitX() const;
-    float GetSwingLimitY() const;
-    float GetTwistLimit() const;
+    // match: 0x0113C2F0
+    float GetImpulseThreshold() const { return m_fImpulseThreshold; }
+    // match: 0x0113C330
+    float GetLOSSphereRadius() const { return m_fLOSSphereRadius; }
+    // match: 0x0113C370
+    float GetSeparationLimit() const { return m_fSeparationLimit; }
+    // match: 0x0113C3B0
+    float GetSwingLimitX() const { return m_fSwingLimitX; }
+    // match: 0x0113C3F0
+    float GetSwingLimitY() const { return m_fSwingLimitY; }
+    // match: 0x0113C430
+    float GetTwistLimit() const { return m_fTwistLimitZ; }
     bool GetUseSwingLimitX() const;
     bool GetUseSwingLimitY() const;
     bool GetUseTwistLimitZ() const;
@@ -89,7 +100,8 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
 protected:
     Asura_Physics_Constraint();
-    ~Asura_Physics_Constraint();
+    // match: 0x0113C930
+    ~Asura_Physics_Constraint() {}
     Asura_Physics_Constraint &operator=(const Asura_Physics_Constraint &xOther);
     /* 0x0000 */ float m_fHealth;
     /* 0x0004 */ float m_fImpulseThreshold;
@@ -100,14 +112,16 @@ protected:
     /* 0x0018 */ float m_fTwistLimitZ;
 public:
 protected:
-    /* 0x001C:0 */ unsigned int m_bIsDestructible : 1;
-    /* 0x001C:1 */ unsigned int m_bUseSwingLimitX : 1;
-    /* 0x001C:2 */ unsigned int m_bUseSwingLimitY : 1;
-    /* 0x001C:3 */ unsigned int m_bUseTwistLimitZ : 1;
-    /* 0x001C:4 */ unsigned int m_bUseCombinedSwing : 1;
-    /* 0x001C:5 */ unsigned int m_bUseDamageHealth : 1;
     union {
-        /* 0x001C:6 */ unsigned int m_bUseDamageImpulse : 1;
+        struct {
+            /* 0x001C:0 */ unsigned int m_bIsDestructible : 1;
+            /* 0x001C:1 */ unsigned int m_bUseSwingLimitX : 1;
+            /* 0x001C:2 */ unsigned int m_bUseSwingLimitY : 1;
+            /* 0x001C:3 */ unsigned int m_bUseTwistLimitZ : 1;
+            /* 0x001C:4 */ unsigned int m_bUseCombinedSwing : 1;
+            /* 0x001C:5 */ unsigned int m_bUseDamageHealth : 1;
+            /* 0x001C:6 */ unsigned int m_bUseDamageImpulse : 1;
+        };
         /* 0x001C */ unsigned int m_uFlags;
     };
     /* 0x0020:0 */ unsigned int m_bDestroyed : 1;
@@ -133,9 +147,12 @@ public:
     void AssignSameIsland();
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-    int GetHandle() const;
-    Asura_AVector3 GetPosition() const;
-    Asura_AMatrix3x3 GetOrientation() const;
+    // match: 0x0113CC90
+    int GetHandle() const { return m_xBody.GetHandle(); }
+    // match: 0x0113CD80
+    Asura_AVector3 GetPosition() const { return m_xWorldPosition; }
+    // match: 0x0113CDF0
+    Asura_AMatrix3x3 GetOrientation() const { return m_xWorldOrientation; }
     void SetWorldSpacePosAndOri(const Asura_AVector3 &xConstraintWorldPosition, const Asura_AMatrix3x3 &xConstraintWorldOrientation);
     void SetHandle(const int iHandle);
     void Reposition(const Asura_AVector3 &xPosition, const Asura_AMatrix3x3 &xOrientation);
@@ -176,8 +193,10 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     Asura_AVector3 GetPosition() const;
     Asura_AMatrix3x3 GetOrientation() const;
-    int GetHandleA() const;
-    int GetHandleB() const;
+    // match: 0x0113F220
+    int GetHandleA() const { return m_xBodyA.GetHandle(); }
+    // match: 0x0113F280
+    int GetHandleB() const { return m_xBodyB.GetHandle(); }
     const Asura_AVector3 &GetPositionRelativeToA() const;
     const Asura_AVector3 &GetPositionRelativeToB() const;
     const Asura_AMatrix3x3 &GetJointSpaceRelativeToA() const;
@@ -233,17 +252,51 @@ public:
     typedef Asura_Collection_HashTable<int, T, Asura_Default_Hash<int> > CollectionType;
     typedef Asura_ConstIterator_HashTable<Asura_Collection_HashTable<int, T, Asura_Default_Hash<int> >, T, Asura_CollectionNode_HashTable<int, T> > ConstIterator;
     typedef Asura_Iterator_HashTable<Asura_Collection_HashTable<int, T, Asura_Default_Hash<int> >, T, Asura_CollectionNode_HashTable<int, T> > Iterator;
-    Asura_Physics_Constraint_Collection();
+    // match: 0x01143540
+    Asura_Physics_Constraint_Collection() : m_xCollection(32, NULL) {}
     int Insert(const int, const T &);
     bool Erase(const int);
-    Asura_ConstIterator_HashTable<Asura_Collection_HashTable<int, T, Asura_Default_Hash<int> >, T, Asura_CollectionNode_HashTable<int, T> > GetBegin() const;
-    Asura_Iterator_HashTable<Asura_Collection_HashTable<int, T, Asura_Default_Hash<int> >, T, Asura_CollectionNode_HashTable<int, T> > GetBegin();
-    Asura_ConstIterator_HashTable<Asura_Collection_HashTable<int, T, Asura_Default_Hash<int> >, T, Asura_CollectionNode_HashTable<int, T> > GetEnd() const;
-    Asura_Iterator_HashTable<Asura_Collection_HashTable<int, T, Asura_Default_Hash<int> >, T, Asura_CollectionNode_HashTable<int, T> > GetEnd();
+    // match: 0x01142890
+    ConstIterator GetBegin() const { return m_xCollection.GetBegin(); }
+    // match: 0x01140880
+    Iterator GetBegin() { return m_xCollection.GetBegin(); }
+    ConstIterator GetEnd() const;
+    Iterator GetEnd();
     T *Find(int);
-    void EraseDestroyedEntries();
-    void Count(unsigned int &, unsigned int &, unsigned int &) const;
-    void Clear();
+    // match: 0x01140CF0
+    void EraseDestroyedEntries()
+    {
+        Iterator xItr = GetBegin();
+        while (xItr.IsIterating())
+        {
+            if (xItr.GetData().IsDestroyed())
+            {
+                m_xCollection.Erase(xItr);
+            }
+            else
+            {
+                xItr.Next();
+            }
+        }
+    }
+    // match: 0x01140DD0
+    void Count(unsigned int &uTotal, unsigned int &uActive, unsigned int &uAwake) const
+    {
+        for (ConstIterator xItr = GetBegin(); xItr.IsIterating(); xItr.Next())
+        {
+            uTotal++;
+            if (!xItr.GetData().IsIgnore())
+            {
+                uActive++;
+                if (!xItr.GetData().IsAsleep())
+                {
+                    uAwake++;
+                }
+            }
+        }
+    }
+    // match: 0x011408E0
+    void Clear() { m_xCollection.Clear(); }
 private:
     /* 0x0000 */ Asura_Collection_HashTable<int, T, Asura_Default_Hash<int> > m_xCollection;
 };

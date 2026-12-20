@@ -482,6 +482,19 @@ inline void Asura_Primitive_Render::SetActive(const bool bActive) { s_bActive = 
 
 
 
+// match: 0x0113D0A0
+inline void Asura_Primitive_Render::DrawLineWorld(const Asura_Vector_3 &xStart, const Asura_Vector_3 &xEnd, const unsigned int uARGB)
+{
+    bool *pbCategoryEnabled = s_xCategoryTree.GetDataByHash(s_uCurrentCategoryHash, true);
+    if (!s_bActive || (pbCategoryEnabled && !*pbCategoryEnabled))
+    {
+        return;
+    }
+    const bool bWorldSpace = true;
+    const bool bIgnoreZBuffer = !s_bUseZBuffer;
+    Internal_AddLine(bWorldSpace, bIgnoreZBuffer, xStart, xEnd, uARGB);
+}
+
 // match: 0x010F73B0
 inline void Asura_Primitive_Render::DrawOBBWorld(const Asura_OBB &xOBB, const unsigned int uARGB)
 {
