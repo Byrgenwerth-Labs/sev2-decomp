@@ -380,7 +380,18 @@ public:
     int GetNumEntries() const { return m_iNumEntries; }
 
     T *GetEntryByIndex(int);
-    const T *GetEntryByIndex(int) const;
+    // match: 0x0166ABC0
+    const T *GetEntryByIndex(int iIndex) const
+    {
+        if (iIndex < 0 || iIndex >= m_iNumEntries) {
+            return NULL;
+        }
+        const Asura_List_Node<T> *pxCurNode = m_pxHead;
+        while (iIndex--) {
+            pxCurNode = pxCurNode->m_pxNext;
+        }
+        return pxCurNode->m_pxObject;
+    }
 protected:
     void RemoveNodeFromList(Asura_List_Node<T> *);
     Asura_List_Node<T> *m_pxHead;
