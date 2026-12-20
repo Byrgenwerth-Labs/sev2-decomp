@@ -820,8 +820,10 @@ bool reloc_linked_value(Ctx *c, const Coff *obj, int secno, u32 sec_offset, u32 
         s = is_section_symbol(sym) && sym->section != secno ? rc->target - addend : rc->target;
     } else if (rc->has_ours) {
         s = rc->ours;
+        /* procedures and thunks (including import thunks like _purecall in pure virtual vtable slots) go through
+         * the incremental-link thunk table when the target has an ILT entry for them */
         const PdbFunc *f = sym->section != secno ? pdbtab_func_at(&c->tabs, s) : NULL;
-        if (f && f->kind != PDB_THUNK) s = ilt_entry(c, s, raw);
+        if (f && f->kind != PDB_OTHER) s = ilt_entry(c, s, raw);
     } else if (str_prefix(sym->name, "__imp_")) {
         u32 n = 0;
         for (size_t i = 0; i < c->nimports; i++) {
