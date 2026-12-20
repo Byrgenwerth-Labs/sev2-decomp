@@ -277,3 +277,6 @@ private:
     /* 0x0008 */ const unsigned int m_uMaxNumODs;
     /* 0x000C */ const bool m_bIncludeOccupiedNodes;
 };
+
+Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Axon_ChooseNode_ScoreItem &xValue);
+Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Axon_ChooseNode_ScoreItem &xValue);
