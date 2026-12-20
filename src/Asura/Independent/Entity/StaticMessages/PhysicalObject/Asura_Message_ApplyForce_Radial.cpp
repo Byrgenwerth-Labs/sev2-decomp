@@ -49,7 +49,7 @@ Asura_String Asura_Message_ApplyForce_Radial::s_xObjectNameString;
 // Asura_Message_ApplyForce_Radial::Initialise
 void Asura_Message_ApplyForce_Radial::Initialise(Asura_StaticMessage *pxMessage)
 {
-    m_uSourcePosObjectGuid = 999u;
+    m_uSourcePosObjectGuid = ASURA_GUID_UNREGISTERED;
     m_uExtraInfoBPHash = 0u;
 }
 
@@ -61,8 +61,8 @@ void Asura_Message_ApplyForce_Radial::ReadFromChunkStream(Asura_Chunk_Stream &xS
     unsigned int uVersion;
     xStream >> uVersion;
 
-    if (uVersion <= CURRENT_VERSION) {
-
+    if (uVersion <= CURRENT_VERSION)
+    {
         xStream >> m_uSourcePosObjectGuid;
         xStream >> m_uExtraInfoBPHash;
     }

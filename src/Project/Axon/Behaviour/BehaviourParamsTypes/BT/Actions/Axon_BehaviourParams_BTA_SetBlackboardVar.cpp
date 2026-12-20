@@ -51,25 +51,24 @@
 // match: 0x0185F980
 Axon_BehaviourParams_BTA_SetVariable::Axon_BehaviourParams_BTA_SetVariable(const unsigned int uBehaviourType) : PARENT(AXON_BP_TYPE_BTA_SET_VARIABLE, uBehaviourType)
 {
+
+
+
+
+
+
+
+
+
+
+
 }
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x0185FB80
 bool Axon_BehaviourParams_BTA_SetVariable::IsBaseOrDerivativeOf(const unsigned int uParamsType) const
 {
     return (uParamsType == AXON_BP_TYPE_BTA_SET_VARIABLE) ? true : PARENT::IsBaseOrDerivativeOf(uParamsType);
 }
 // match: 0x0185FC00
-// stop: incomplete: the Asura_Any_Type temporary of ForceValue takes its address from the constructor (push eax) where the target re-materialises it (lea ecx); 769 of the target 793 bytes
 void Axon_BehaviourParams_BTA_SetVariable::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion;
@@ -93,8 +92,8 @@ void Axon_BehaviourParams_BTA_SetVariable::ReadFromChunkStream(Asura_Chunk_Strea
         Asura_Blackboard_Var_Ref xBBVarRef;
         xStream >> xBBVarRef.m_uBlackboardTemplateHashID;
         xStream >> xBBVarRef.m_uBlackboardVarHashID;
-        m_xLHS.ForceMetaType(0);
-        m_xLHS.ForceValue(Asura_Any_Type(xBBVarRef));
+        m_xLHS.ForceMetaType(Axon_MetaValue::METATYPE_BLACKBOARD_VAR_REF);
+        m_xLHS.ForceValue(xBBVarRef);
 
         m_xRHS.ReadFromChunkStream(xStream);
     }
@@ -103,8 +102,8 @@ void Axon_BehaviourParams_BTA_SetVariable::ReadFromChunkStream(Asura_Chunk_Strea
         Asura_Blackboard_Var_Ref xBBVarRef;
         xStream >> xBBVarRef.m_uBlackboardTemplateHashID;
         xStream >> xBBVarRef.m_uBlackboardVarHashID;
-        m_xLHS.ForceMetaType(0);
-        m_xLHS.ForceValue(Asura_Any_Type(xBBVarRef));
+        m_xLHS.ForceMetaType(Axon_MetaValue::METATYPE_BLACKBOARD_VAR_REF);
+        m_xLHS.ForceValue(xBBVarRef);
 
         Asura_Any_Type xAnyType;
         xAnyType.ReadFromChunkStream(xStream);
@@ -115,8 +114,8 @@ void Axon_BehaviourParams_BTA_SetVariable::ReadFromChunkStream(Asura_Chunk_Strea
         Asura_Blackboard_Var_Ref xBBVarRef;
         xStream >> xBBVarRef.m_uBlackboardTemplateHashID;
         xStream >> xBBVarRef.m_uBlackboardVarHashID;
-        m_xLHS.ForceMetaType(0);
-        m_xLHS.ForceValue(Asura_Any_Type(xBBVarRef));
+        m_xLHS.ForceMetaType(Axon_MetaValue::METATYPE_BLACKBOARD_VAR_REF);
+        m_xLHS.ForceValue(xBBVarRef);
 
         Asura_Any_Type xAnyType;
         xAnyType.OldReadFromChunkStream(xStream);
@@ -127,7 +126,9 @@ void Axon_BehaviourParams_BTA_SetVariable::ReadFromChunkStream(Asura_Chunk_Strea
 void Axon_BehaviourParams_BTA_SetVariable::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << uCURRENT_CHUNK_VERSION;
+
     PARENT::WriteToChunkStream(xStream);
+
     m_xLHS.WriteToChunkStream(xStream);
     m_xRHS.WriteToChunkStream(xStream);
 }
@@ -257,14 +258,13 @@ void Axon_BehaviourParams_BTA_SetVariable::WriteToChunkStream(Asura_Chunk_Stream
 
 
 
-
 // match: 0x01860070
 Axon_BehaviourParams_BTA_ExprSetVariable::Axon_BehaviourParams_BTA_ExprSetVariable(const unsigned int uBehaviourType) : PARENT(AXON_BP_TYPE_BTA_EXPR_SET_VARIABLE, uBehaviourType)
 {
+
+
+
 }
-
-
-
 // match: 0x01860250
 bool Axon_BehaviourParams_BTA_ExprSetVariable::IsBaseOrDerivativeOf(const unsigned int uParamsType) const
 {
@@ -293,6 +293,8 @@ void Axon_BehaviourParams_BTA_ExprSetVariable::ReadFromChunkStream(Asura_Chunk_S
 void Axon_BehaviourParams_BTA_ExprSetVariable::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << uCURRENT_CHUNK_VERSION;
+
     PARENT::WriteToChunkStream(xStream);
+
     m_xExpression.WriteToChunkStream(xStream);
 }

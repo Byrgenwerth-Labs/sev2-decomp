@@ -49,9 +49,7 @@ public:
     /* 0x0064 */ unsigned int m_uMoveHashID;
     union {
         /* 0x0068 */ unsigned char m_ucFlags;
-        struct {
-            /* 0x0068:0 */ unsigned char m_bTrueOrFalse : 1;
-        };
+        /* 0x0068:0 */ unsigned char m_bTrueOrFalse : 1;
     };
 private:
     static const unsigned int uCURRENT_CHUNK_VERSION = 0;
