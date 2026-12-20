@@ -38,18 +38,16 @@ static inline float Power(float fVal, float fPower)
 {
     return powf(fVal, fPower);
 }
-
-
-
-
+const float DegToRadConstant = Pi / 180.0f;
 const float RadToDegConstant = 180.0f / Pi;
-
+// match: 0x0134FB60
+static inline float DegToRad(float deg) {
+    return deg * DegToRadConstant;
+}
 // match: 0x0115BA20
-static inline float RadToDeg(float fRad)
-{
+static inline float RadToDeg(float fRad) {
     return fRad * RadToDegConstant;
 }
-
 
 // match: 0x00CE7EE0
 template <typename T>
@@ -204,9 +202,10 @@ static inline float ArcSine(float sine)
 {
     return asinf(sine);
 }
-
-
-
+// match: 0x0134FD60
+static inline float ArcCosine(float cosine) {
+    return acosf(cosine);
+}
 // match: 0x0115BB20
 static inline float ArcTangent(float x, float y)
 {
@@ -239,10 +238,11 @@ static inline void SinCos(float fAngle, float &fOutputSine, float &fOutputCos)
 
 
 
-
-
-
-
+// match: 0x0134FE90
+static inline void SinCos2(float fAngle1, float fAngle2, float &fOutputSine1, float &fOutputCos1, float &fOutputSine2, float &fOutputCos2) {
+    SinCos(fAngle1, fOutputSine1, fOutputCos1);
+    SinCos(fAngle2, fOutputSine2, fOutputCos2);
+}
 
 // match: 0x0115BB80
 static inline float Sqrt(float f)
@@ -258,12 +258,12 @@ static inline float Sqrt(float f)
 }
 
 
-
-
-
-
-
-
+// match: 0x01350C40
+static inline float InvSqrt(float f) {
+    _mm_store_ss(&f, _mm_sqrt_ss(_mm_load_ss(&f)));
+    f = 1.0f / f;
+    return f;
+}
 
 
 

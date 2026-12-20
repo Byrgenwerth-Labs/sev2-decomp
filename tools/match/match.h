@@ -230,7 +230,8 @@ typedef struct {
     bool claim_failed;
     bool instance;      /* another MATCH instance of a claimed template definition: it counts */
     u32 instance_of;    /* VA named by that template's // match: annotation */
-    u32 hash_ours, hash_theirs; /* source path hashes of our compile and of the kept copy's module */
+    u32 hash_ours, hash_theirs;         /* source path hashes of our compile and of the kept copy's module */
+    u32 pch_hash_ours, pch_hash_theirs; /* PCH source path hashes when compiled with -Yu (0: none) */
 } FuncResult;
 
 typedef enum {
@@ -261,6 +262,7 @@ typedef struct {
     bool claimed;
     bool claim_failed;
     u32 hash_ours, hash_theirs;
+    u32 pch_hash_ours, pch_hash_theirs;
 } DataResult;
 
 typedef VEC(DataResult) DataResultList;
@@ -317,9 +319,17 @@ u32 contrib_reloc_crc(const Coff *obj, int secno, const char *const *names);
 /* The relocation CRC that cl -ZI stores in the second aux record of a section's symbol; false when it has none. */
 bool contrib_reloc_crc_stored(const Coff *obj, int secno, u32 *out);
 /* The section's reloc CRC with the names the original object had where ours differ honestly: a __LINE__Var's hash
- * (translate_suffix), a __FILE__ literal's name (the target's public at its referent). va: the section's address
- * in the target. */
+ * (translate_suffix, for both the unit's and its PCH's source paths), a __FILE__ literal's name (the target's
+ * public at its referent). va: the section's address in the target. */
 u32 contrib_reloc_crc_original(Ctx *c, const Coff *obj, int secno, u32 va, u32 hash_ours, u32 hash_theirs);
+u32 contrib_reloc_crc_original_ex(Ctx *c, const Coff *obj, int secno, u32 va, u32 hash_ours, u32 hash_theirs,
+                                  u32 pch_ours, u32 pch_theirs);
+/* The name relocation i of the section had in the original object where ours differs honestly (allocated), or
+ * NULL when the symbol's own name is used. */
+char *contrib_reloc_original_name(Ctx *c, const Coff *obj, int secno, u32 va, u16 i, u32 hash_ours, u32 hash_theirs,
+                                  u32 pch_ours, u32 pch_theirs);
+/* The name a code COMDAT's relocation CRC starts with (empty string for non-code / associative / non-COMDAT). */
+const char *contrib_reloc_crc_start(const Coff *obj, int secno);
 /* -ZI names a function's __LINE__Var static "<decorated>@<hash>", the hash a CRC-32 (0xEDB88320, init
  * 0xFFFFFFFF, no final xor) of the lower-case path of the compiled source: ours differs from the original's. */
 u32 source_path_hash(const char *path);
