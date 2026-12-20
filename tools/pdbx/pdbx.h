@@ -436,7 +436,10 @@ int cmd_xref(Tables *ts, int argc, char **argv);
 int cmd_lift(Tables *ts, int argc, char **argv);
 int cmd_place(Tables *ts, int argc, char **argv);
 int cmd_linecheck(Tables *ts, int argc, char **argv);
+int cmd_linealign(Tables *ts, int argc, char **argv);
 int cmd_data(Tables *ts, int argc, char **argv);
+/* True when `a` and `b` are byte-identical with ASCII whitespace stripped (token-stream neutrality check). */
+bool linealign_tokens_equal(const char *a, size_t alen, const char *b, size_t blen);
 
 /* Shared by the lookups: the module rows that match arg (index, object, path substring). */
 void find_modules(Tables *ts, const char *arg, U32Vec *rows);
