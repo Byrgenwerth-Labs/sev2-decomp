@@ -2,6 +2,8 @@
 
 #include "ChunkSystem/Asura_Chunk_Loaders.h"
 
+#define ASURA_CHUNK_SKYBOX_VERSION 13
+
 // guess: Asura_Chunk_SkyBox: out-of-line functions in Asura_Chunk_Skybox.cpp (1)
 // pdbx: 0x21F9B, 28 bytes
 class Asura_Chunk_SkyBox : public Asura_Chunk_Header {
