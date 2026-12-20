@@ -25,7 +25,7 @@ const char *szPRIMITIVE_RENDER_CATEGORY_FMV = "FMV";
 // guess: the category passed to IsCategoryActive is Asura_GetHashID("FMV").
 #define PRIMITIVE_RENDER_CATEGORY_FMV 0x18C8F
 
-
+// The list instantiations and s_pMemReturnFuncPtr need template definitions in Collections/Deprecated/Asura_LinkList.h.
 // data: 0x01E5CC74
 Asura_LinkList<Asura_VideoToTexture *> Asura_VideoToTexture_System::s_xVideoStorage;
 
