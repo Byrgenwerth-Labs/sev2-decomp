@@ -82,7 +82,7 @@ static void ParseFmtSpec(const CHAR_TYPE *pxSpec, va_list xArgs, FmtSpecInfo<CHA
 
 
 
-
+// match: 0x00CE7F50
 template<class OUT_CHAR_TYPE, class IN_CHAR_TYPE>
 static void ConvertInputCharToOutputChar(OUT_CHAR_TYPE *pxOut, const IN_CHAR_TYPE *pxIn)
 {
@@ -102,7 +102,7 @@ static void ConvertInputCharToOutputChar(wchar_t *pwOut, const char *pcIn)
 {
     *pwOut = *pcIn & 0xFF;
 }
-
+// match: 0x00CE7DE0
 template<class CHAR_TYPE>
 static void GetNarrowCopyOfFmtSpec(char *pxDst, const CHAR_TYPE *pxFmtSpec, unsigned int uNumChars)
 {
@@ -133,7 +133,7 @@ static void GetNullDescriptionString(const wchar_t **ppwNullDesc)
 {
     *ppwNullDesc = L"[NULL]";
 }
-
+// match: 0x00CE7D70
 template<class CHAR_TYPE>
 static bool IsDigit(CHAR_TYPE c)
 {
@@ -154,7 +154,7 @@ static bool IsDigit(CHAR_TYPE c)
 
 
 
-
+// match: 0x00CE5F70
 template<class CHAR_TYPE>
 static unsigned int StringCopy(CHAR_TYPE *pxDest, const CHAR_TYPE *pxSrc, unsigned int uMax)
 {
@@ -210,8 +210,8 @@ static unsigned int StringCopy(wchar_t *pxDest, const char *pxSrc, unsigned int 
 
 
 
-
-// Both relocation CRCs require scope 118 for the final ucIgnore. VC9 emits scope 105.
+// match: 0x00CE4C20
+// stop: Both relocation CRCs require scope 118 for the final ucIgnore. VC9 emits scope 105.
 template<class CHAR_TYPE, class OTHER_CHAR_TYPE>
 static unsigned int InternalPrintfToBfr(CHAR_TYPE *pxBfr, const CHAR_TYPE *pxFormat, unsigned int uMaxChars, bool bForceNul, va_list xArgs, bool bSuppressNumArgsCheck)
 {
@@ -546,7 +546,7 @@ unsigned int Asura_PrintfToBfr(wchar_t *wszBfr, const wchar_t *wszFormat, unsign
 
 
 
-
+// match: 0x00CE65B0
 template<class CHAR_TYPE, class SRC_CHAR_TYPE>
 static void OutputStr(CHAR_TYPE **ppxOut, unsigned int uMaxChars, const FmtSpecInfo<CHAR_TYPE> &xSpecInfo, const SRC_CHAR_TYPE *pxData, unsigned int uLen)
 {
@@ -657,7 +657,7 @@ static void OutputStr(CHAR_TYPE **ppxOut, unsigned int uMaxChars, const FmtSpecI
 
 
 
-
+// match: 0x00CE6450
 template<class CHAR_TYPE>
 void OutputUsingVsprintf(CHAR_TYPE **ppxOut, unsigned int uMaxChars, const FmtSpecInfo<CHAR_TYPE> &xSpecInfo, va_list xArgs, const CHAR_TYPE *pxFmtSpec, unsigned int uNumCharsInFmtSpec)
 {
@@ -696,7 +696,7 @@ void OutputUsingVsprintf(CHAR_TYPE **ppxOut, unsigned int uMaxChars, const FmtSp
 
 
 
-
+// match: 0x00CE6020
 template<class CHAR_TYPE>
 static void ParseFmtSpec(const CHAR_TYPE *pxSpec, va_list xArgs, FmtSpecInfo<CHAR_TYPE> *pxSpecInfo, unsigned int *puNumCharsInSpec, bool *pbNeedsWidthParam, bool *pbNeedsPrecisionParam)
 {
@@ -870,8 +870,8 @@ static void ParseFmtSpec(const CHAR_TYPE *pxSpec, va_list xArgs, FmtSpecInfo<CHA
 
     *puNumCharsInSpec = pxNext - pxSpec;
 }
+
 // match: 0x00CDFBF0
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_StringUtil::GetFloatValue(const char *szToConvert, float *pfValue)
 {
     ASURA_ASSERT(szToConvert, "");
@@ -938,8 +938,8 @@ bool Asura_StringUtil::GetFloatValue(const char *szToConvert, float *pfValue)
     *pfValue = sign == '-' ? -total : total;
     return true;
 }
+
 // match: 0x00CDFF20
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_StringUtil::GetIntValue(const char *szToConvert, int *piValue, bool bForceHex)
 {
     ASURA_ASSERT(szToConvert, "");
@@ -1030,8 +1030,8 @@ bool Asura_StringUtil::GetIntValue(const char *szToConvert, int *piValue, bool b
     *piValue = sign == '-' ? -total : total;
     return true;
 }
+
 // match: 0x00CE02F0
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_StringUtil::GetBoolValue(const char *szToConvert, bool *pbValue)
 {
     ASURA_ASSERT(szToConvert, "");
@@ -1059,8 +1059,8 @@ bool Asura_StringUtil::GetBoolValue(const char *szToConvert, bool *pbValue)
     }
 }
 
+
 // match: 0x00CE04B0
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_StringUtil::GetBoolValue(const wchar_t *szToConvert, bool *pbValue)
 {
     ASURA_ASSERT(szToConvert, "");
@@ -1088,8 +1088,8 @@ bool Asura_StringUtil::GetBoolValue(const wchar_t *szToConvert, bool *pbValue)
     }
 }
 
+
 // match: 0x00CE0670
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_StringUtil::GetFloatValue(const wchar_t *szToConvert, float *pfValue)
 {
     ASURA_ASSERT(szToConvert, "");
@@ -1162,8 +1162,8 @@ bool Asura_StringUtil::GetFloatValue(const wchar_t *szToConvert, float *pfValue)
 
 
 
+
 // match: 0x00CE09B0
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_StringUtil::GetIntValue(const wchar_t *szToConvert, int *piValue, bool bForceHex)
 {
     ASURA_ASSERT(szToConvert, "");
@@ -1335,30 +1335,30 @@ void Asura_StringUtil::ToString(unsigned int uValue, const char *szFormatString,
     Asura_PrintfToBfr(s_szBuffer, szFormatString, sizeof(s_szBuffer), true, uValue);
     xString = s_szBuffer;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00CE1160
+void Asura_StringUtil::ToString(float fValue, Asura_String &xString)
+{
+    enum { MAX_FLOAT_STRING_LENGTH = 64 };
+    char s_szBuffer[MAX_FLOAT_STRING_LENGTH];
+    Asura_PrintfToBfr(s_szBuffer, "%.6f", sizeof(s_szBuffer), true, Asura_Maths::FtoD(fValue));
+    xString = s_szBuffer;
+}
+// match: 0x00CE1240
+void Asura_StringUtil::ToString(float fValue, const char *szFormatString, Asura_String &xString)
+{
+    enum { MAX_FLOAT_STRING_LENGTH = 64 };
+    char s_szBuffer[MAX_FLOAT_STRING_LENGTH];
+    Asura_PrintfToBfr(s_szBuffer, szFormatString, sizeof(s_szBuffer), true, Asura_Maths::FtoD(fValue));
+    xString = s_szBuffer;
+}
+// match: 0x00CE1320
+void Asura_StringUtil::ToString(const Asura_Vector_3 &xValue, Asura_String &xString)
+{
+    enum { MAX_VECTOR_STRING_LENGTH = 128 };
+    char s_szBuffer[MAX_VECTOR_STRING_LENGTH];
+    Asura_PrintfToBfr(s_szBuffer, "( %.6f, %.6f, %.6f )", sizeof(s_szBuffer), true, Asura_Maths::FtoD(xValue.x), Asura_Maths::FtoD(xValue.y), Asura_Maths::FtoD(xValue.z));
+    xString = s_szBuffer;
+}
 // match: 0x00CE1440
 void Asura_StringUtil::ToFriendlyByteString(unsigned int uValue, Asura_String &xString)
 {
@@ -1475,12 +1475,12 @@ const wchar_t *Asura_StringUtil::StripWhitespace(const wchar_t *wszBfr, unsigned
     if (puNewLen) *puNewLen = wszEnd - wszBfr;
     return wszBfr;
 }
+
 // match: 0x00CE1AD0
-// stop: MATCH but the slot gate splices the wrong strlen thunk at +0x39 (tool gap)
 char *Asura_StringUtil::Duplicate(const char *szBfr)
 {
 
-    char *szNew = szBfr ? new (__FILE__, __LINE__, 0) char[strlen(szBfr) + 1] : NULL;
+    char *szNew = szBfr ? new char[strlen(szBfr) + 1] : NULL;
     if (szNew) strcpy(szNew, szBfr);
     return szNew;
 }
@@ -1488,7 +1488,7 @@ char *Asura_StringUtil::Duplicate(const char *szBfr)
 wchar_t *Asura_StringUtil::Duplicate(const wchar_t *wszBfr)
 {
 
-    wchar_t *wszNew = wszBfr ? new (__FILE__, __LINE__, 0) wchar_t[wcslen(wszBfr) + 1] : NULL;
+    wchar_t *wszNew = wszBfr ? new wchar_t[wcslen(wszBfr) + 1] : NULL;
     if (wszNew) wcscpy(wszNew, wszBfr);
     return wszNew;
 }
@@ -1645,8 +1645,8 @@ char *Asura_StringUtil::Replace(const char *szOriginal, const char *szToReplace,
     if (!szSearch) return Duplicate(szOriginal);
     return Replace(szOriginal, szSearch - szOriginal, uToReplaceLen, szReplacementText);
 }
+
 // match: 0x00CE2340
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 char *Asura_StringUtil::Replace(const char *szOriginal, unsigned int uToReplaceStart, unsigned int uToReplaceLen, const char *szReplacementText)
 {
     if (!szOriginal) { return NULL; }
@@ -1662,7 +1662,7 @@ char *Asura_StringUtil::Replace(const char *szOriginal, unsigned int uToReplaceS
 
     unsigned int uNewLen = uCharsBefore + uReplacementLen + uCharsAfter;
     unsigned int uNewSize = uNewLen + 1;
-    char *szNewBfr = new (__FILE__, __LINE__, 0) char[uNewSize];
+    char *szNewBfr = new char[uNewSize];
     *szNewBfr = 0;
 
     if (uCharsBefore) strncat(szNewBfr, szOriginal, uCharsBefore);
@@ -1734,8 +1734,8 @@ bool Asura_StringUtil::StartsWith(const char *szString, const char *szPrefix, bo
     }
     return true;
 }
+
 // match: 0x00CE27E0
-// stop: MATCH but the slot gate splices the wrong strcmp thunk at +0x9A (tool gap)
 bool Asura_StringUtil::EndsWith(const char *szString, const char *szSuffix, bool bIgnoreCase)
 {
     if (!szString || !szSuffix) return false;
@@ -1747,8 +1747,8 @@ bool Asura_StringUtil::EndsWith(const char *szString, const char *szSuffix, bool
     const char *szOffsetString = szString + (uStringLen - uSuffixLen);
     return (bIgnoreCase ? stricmp(szOffsetString, szSuffix) : strcmp(szOffsetString, szSuffix)) == 0;
 }
+
 // match: 0x00CE28E0
-// stop: MATCH but the slot gate splices the wrong strcmp thunk at +0x91 (tool gap)
 int Asura_StringUtil::Compare(const char *szString1, const char *szString2, bool bIgnoreCase)
 {
 
@@ -2040,8 +2040,8 @@ void Asura_StringUtil::MakeUppercase(char *szString)
 }
 
 
+
 // match: 0x00CE3390
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_StringUtil::FindStringPartByIndex(const wchar_t *wszString, const wchar_t wcSeparator, unsigned int uStringPartIndex, unsigned int &uStringPartStart, unsigned int &uStringPartLength)
 {
     uStringPartStart = 0;
@@ -2073,8 +2073,8 @@ bool Asura_StringUtil::FindStringPartByIndex(const wchar_t *wszString, const wch
 
 
 
+
 // match: 0x00CE3500
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_StringUtil::FindStringPartByIndex(const char *szString, const char cSeparator, unsigned int uStringPartIndex, unsigned int &uStringPartStart, unsigned int &uStringPartLength)
 {
     uStringPartStart = 0;
@@ -2112,8 +2112,8 @@ bool Asura_StringUtil::FindStringPartByIndex(const char *szString, const char cS
     return bFound;
 }
 
+
 // match: 0x00CE36A0
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_StringUtil::FindStringPartByIndex(const char *szString, const char *szSeparator, unsigned int uSeparatorLen, unsigned int uStringPartIndex, unsigned int &uStringPartStart, unsigned int &uStringPartLen)
 {
     uStringPartStart = 0;
@@ -2302,8 +2302,8 @@ bool Asura_StringUtil::StringContainsTokens(const Asura_String &xString, const A
 }
 
 
+
 // match: 0x00CE3E70
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 unsigned int Asura_StringUtil::Copy(char *szDest, const char *szSource, unsigned int uDestLen)
 {
     ASURA_ASSERT(szDest && szSource && uDestLen, "invalid arguments");
@@ -2325,8 +2325,8 @@ unsigned int Asura_StringUtil::Copy(char *szDest, const char *szSource, unsigned
     *szDest = 0;
     return szDest - szStartOfDest;
 }
+
 // match: 0x00CE3F90
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 unsigned int Asura_StringUtil::Copy(wchar_t *wszDest, const wchar_t *wszSource, unsigned int uDestLen)
 {
     ASURA_ASSERT(wszDest && wszSource && uDestLen, "invalid arguments");
@@ -2349,8 +2349,8 @@ unsigned int Asura_StringUtil::Copy(wchar_t *wszDest, const wchar_t *wszSource, 
 
     return wszDest - wszStartOfDest;
 }
+
 // match: 0x00CE40C0
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 unsigned int Asura_StringUtil::Concatenate(char *szDest, const char *szSource, unsigned int uDestLen)
 {
     ASURA_ASSERT(szDest && szSource && uDestLen, "invalid arguments");
@@ -2383,8 +2383,8 @@ unsigned int Asura_StringUtil::Concatenate(char *szDest, const char *szSource, u
 
     return szDest - szStartOfDest;
 }
+
 // match: 0x00CE4210
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 unsigned int Asura_StringUtil::Concatenate(wchar_t *wszDest, const wchar_t *wszSource, unsigned int uDestLen)
 {
     ASURA_ASSERT(wszDest && wszSource && uDestLen, "invalid arguments");
@@ -2494,8 +2494,8 @@ unsigned int Asura_StringUtil::UTF16ToUTF8(const wchar_t *wszSource, char *szDes
 
     return uTotalNumChars;
 }
+
 // match: 0x00CE4580
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 unsigned int Asura_StringUtil::UTF8ToUTF16(const char *szSource, wchar_t *wszDestination, unsigned int uDestLen)
 {
     unsigned int uTotalNumChars = 0;
@@ -2582,8 +2582,8 @@ unsigned int Asura_StringUtil::GetBytesForUTF8(const wchar_t *wszSource)
     ++uTotalNumChars;
     return uTotalNumChars;
 }
+
 // match: 0x00CE48E0
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 unsigned int Asura_StringUtil::GetLengthFromUTF8(const char *szSource)
 {
     unsigned int uTotalNumChars = 0;

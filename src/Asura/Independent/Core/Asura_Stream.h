@@ -156,8 +156,7 @@ public:
 
 
 
-
-
+    // pdbx: line 162 (IsWriting on 163 needs its annotation on 162).
     // match: 0x013F1D10
     bool IsReading() const { return m_bIsOpen && m_eOpenType == READ_DATA; }
     // match: 0x013F1F40

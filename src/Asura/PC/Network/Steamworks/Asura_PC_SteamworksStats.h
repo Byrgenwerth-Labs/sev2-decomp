@@ -59,7 +59,7 @@ private:
 
 
 
-
+// match: 0x017D8F80
 template<class T>
 bool Asura_PC_SteamworksStats::SetStat(const char *szStat, T xValue)
 {
@@ -73,7 +73,7 @@ bool Asura_PC_SteamworksStats::SetStat(const char *szStat, T xValue)
 
     return bResult;
 }
-
+// match: 0x017D9080
 template<class T>
 bool Asura_PC_SteamworksStats::IncrementStat(const char *szStat, T &xIncrement)
 {
@@ -92,7 +92,7 @@ bool Asura_PC_SteamworksStats::IncrementStat(const char *szStat, T &xIncrement)
 
     return bResult;
 }
-
+// match: 0x017D9470
 template<class T>
 bool Asura_PC_SteamworksStats::GetStat(const char *szStat, T &xStat)
 {

@@ -106,7 +106,8 @@ static bool load_functions(PdbTables *pt, const char *file) {
     int c_va = tsv_col(t, "va"), c_size = tsv_col(t, "size"), c_csize = tsv_col(t, "contrib_size"),
         c_kind = tsv_col(t, "kind"), c_name = tsv_col(t, "name"), c_mangled = tsv_col(t, "mangled"),
         c_mod = tsv_col(t, "mod"), c_obj = tsv_col(t, "object"), c_file = tsv_col(t, "file"),
-        c_line = tsv_col(t, "line"), c_end = tsv_col(t, "end_line"), c_sig = tsv_col(t, "sig");
+        c_line = tsv_col(t, "line"), c_end = tsv_col(t, "end_line"), c_sig = tsv_col(t, "sig"),
+        c_nparams = tsv_col(t, "nparams");
     pt->funcs = xcalloc(t->nrows ? t->nrows : 1, sizeof *pt->funcs);
     Row r = {t, file, 0, true};
     for (r.row = 0; r.row < t->nrows && r.ok; r.row++) {
@@ -127,6 +128,7 @@ static bool load_functions(PdbTables *pt, const char *file) {
         f->sig = cell(&r, c_sig);
         f->line = cell_u32(&r, c_line, NULL);
         f->end_line = cell_u32(&r, c_end, NULL);
+        f->nparams = cell_u32(&r, c_nparams, &f->has_nparams);
     }
     pt->nfuncs = t->nrows;
     return r.ok;

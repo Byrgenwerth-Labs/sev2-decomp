@@ -357,6 +357,491 @@ static void test_reloc_crc_model(void) {
     CHECK_U64(model_crc("?F@@YAXXZ", many, 35), 0x6BFF3B38);
 }
 
+/* ---- repeated function-local statics and back-reference resolution -------------------------------------------- */
+
+/* Synthetic COFF in memory: code section 1 (24 bytes), .bss section 2 (uninitialised).
+ * Tests: (1) back-reference mismatch (?ucIgnore@?5??Create@Foo@@SAPAV2@H@Z@4EA vs ?Create@Foo@@SAPAV1@H@Z),
+ * (2) two ucIgnore statics in one function with out-of-order VAs in locals.tsv,
+ * (3) swapped pairing -> REFERENT, (4) count mismatch (1 vs 2) -> REFERENT. */
+static int test_local_statics(const char *base_dir) {
+    char *dir = path_join(base_dir, "local_statics");
+    REQUIRE(fs_mkdirs(dir));
+    /* Create@Foo: mov al, [ucIgnore]; ret (6 bytes)
+     * Check@Foo:  mov al, [ucIgnore1]; mov al, [ucIgnore2]; ret (11 bytes) */
+    static u8 code_create[6] = {0xA0, 0, 0, 0, 0, 0xC3};
+    static u8 code_check[11] = {0xA0, 0, 0, 0, 0, 0xA0, 0, 0, 0, 0, 0xC3};
+    static u8 img[IMG_SIZE];
+    build_image(img);
+    u8 *t = img + 0x200;
+    memcpy(t + 0x000, code_create, sizeof code_create);
+    put32(t + 0x001, 0x401800); /* Create's ucIgnore */
+    memcpy(t + 0x100, code_check, sizeof code_check);
+    put32(t + 0x101, 0x401910); /* Check's first ucIgnore (higher VA!) */
+    put32(t + 0x106, 0x401900); /* Check's second ucIgnore (lower VA!) */
+
+    REQUIRE(write_table(dir, "modules.tsv", "# mod\tobject\tsource\tcwd\tcmd\n0\tfoo.obj\tC:/foo.cpp\tC:/\t-Od\n"));
+    REQUIRE(write_table(dir, "functions.tsv",
+                        "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\n"
+                        "0x00401000\t6\t6\tgproc\tFoo::Create\t?Create@Foo@@SAPAV1@H@Z\t0\tfoo.obj\n"
+                        "0x00401100\t11\t11\tgproc\tFoo::Check\t?Check@Foo@@SAXXZ\t0\tfoo.obj\n"));
+    REQUIRE(write_table(dir, "publics.tsv",
+                        "# va\tname\n"
+                        "0x00401000\t?Create@Foo@@SAPAV1@H@Z\n"
+                        "0x00401100\t?Check@Foo@@SAXXZ\n"));
+    REQUIRE(write_table(dir, "globals.tsv",
+                        "# va\tkind\tname\tmod\tfunc_va\tsize\tcontrib_mod\n"
+                        "0x00401800\tldata\tucIgnore\t0\t0x00401000\t1\t0\n"
+                        "0x00401900\tldata\tucIgnore\t0\t0x00401100\t1\t0\n"
+                        "0x00401910\tldata\tucIgnore\t0\t0x00401100\t1\t0\n"));
+    REQUIRE(write_table(dir, "locals.tsv",
+                        "# func_va\tkind\toffset\tregister\ttype_hex\ttype_name\tname\tdepth\tlength\tdecl\tva\n"
+                        "0x00401000\tldata\t\t\t0x0020\tunsigned char\tucIgnore\t1\t\tstatic unsigned char ucIgnore\t0x00401800\n"
+                        "0x00401100\tldata\t\t\t0x0020\tunsigned char\tucIgnore\t1\t\tstatic unsigned char ucIgnore\t0x00401910\n"
+                        "0x00401100\tldata\t\t\t0x0020\tunsigned char\tucIgnore\t1\t\tstatic unsigned char ucIgnore\t0x00401900\n"));
+    REQUIRE(write_table(dir, "contribs.tsv", "# va\tsize\tmod\tdata_crc_hex\treloc_crc_hex\n"));
+    REQUIRE(write_table(dir, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+
+    Ctx c;
+    memset(&c, 0, sizeof c);
+    REQUIRE(pdbtab_load(&c.tabs, dir, PDBTAB_ALL));
+    c.have_tabs = true;
+    REQUIRE(pe_parse(&c.pe, img, sizeof img, "local_statics.exe"));
+    c.have_pe = true;
+    static u32 rels[3] = {0x1001, 0x1101, 0x1106};
+    c.relocs.rvas = rels;
+    c.relocs.count = 3;
+    c.dis = dis_open();
+
+    /* Build in-memory Coff with 3 sections: sec1=Create, sec2=Check, sec3=.bss */
+    CoffSection secs[3];
+    memset(secs, 0, sizeof secs);
+    CoffReloc r_create[1] = {{1, 2, COFF_REL_I386_DIR32}};
+    CoffReloc r_check[2] = {{1, 3, COFF_REL_I386_DIR32}, {6, 4, COFF_REL_I386_DIR32}};
+    secs[0] = (CoffSection){.name = ".text",
+                            .raw_size = 6,
+                            .nrelocs = 1,
+                            .characteristics = COFF_SCN_CNT_CODE | COFF_SCN_LNK_COMDAT,
+                            .data = code_create,
+                            .relocs = r_create};
+    secs[1] = (CoffSection){.name = ".text",
+                            .raw_size = 11,
+                            .nrelocs = 2,
+                            .characteristics = COFF_SCN_CNT_CODE | COFF_SCN_LNK_COMDAT,
+                            .data = code_check,
+                            .relocs = r_check};
+    secs[2] = (CoffSection){.name = ".bss", .raw_size = 3, .characteristics = COFF_SCN_CNT_UNINIT_DATA};
+    CoffSymbol syms[5];
+    memset(syms, 0, sizeof syms);
+    syms[0] = (CoffSymbol){.name = "?Create@Foo@@SAPAV1@H@Z",
+                           .section = 1,
+                           .type = 0x20,
+                           .storage_class = COFF_CLASS_EXTERNAL};
+    syms[1] = (CoffSymbol){.name = "?Check@Foo@@SAXXZ",
+                           .section = 2,
+                           .type = 0x20,
+                           .storage_class = COFF_CLASS_EXTERNAL};
+    syms[2] = (CoffSymbol){.name = "?ucIgnore@?5??Create@Foo@@SAPAV2@H@Z@4EA",
+                           .value = 0,
+                           .section = 3,
+                           .storage_class = COFF_CLASS_STATIC};
+    syms[3] = (CoffSymbol){.name = "?ucIgnore@?5??Check@Foo@@SAXXZ@4EA",
+                           .value = 1,
+                           .section = 3,
+                           .storage_class = COFF_CLASS_STATIC};
+    syms[4] = (CoffSymbol){.name = "?ucIgnore@?BA@??Check@Foo@@SAXXZ@4EA",
+                           .value = 2,
+                           .section = 3,
+                           .storage_class = COFF_CLASS_STATIC};
+    Coff obj = {0};
+    obj.sections = secs;
+    obj.nsections = 3;
+    obj.symbols = syms;
+    obj.nsymbols = 5;
+
+    UnitResult r;
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    REQUIRE(r.nfuncs == 2);
+    CHECK(r.funcs[0].status == ST_MATCH); /* Create: back-ref SAPAV2 vs SAPAV1 resolved */
+    CHECK(r.funcs[1].status == ST_MATCH); /* Check: two ucIgnore paired in locals.tsv order (0x401910, 0x401900) */
+    u32 val = 0;
+    CHECK(reloc_linked_value(&c, &obj, 2, 0, 0x401100, &r.funcs[1].relocs[0], &val) && val == 0x401910);
+    CHECK(reloc_linked_value(&c, &obj, 2, 0, 0x401100, &r.funcs[1].relocs[1], &val) && val == 0x401900);
+    unit_result_free(&r);
+
+    /* Swapped in the target (0x401900 first, 0x401910 second): must be REFERENT */
+    put32(t + 0x101, 0x401900);
+    put32(t + 0x106, 0x401910);
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    REQUIRE(r.nfuncs == 2);
+    CHECK(r.funcs[1].status == ST_REFERENT);
+    unit_result_free(&r);
+    put32(t + 0x101, 0x401910);
+    put32(t + 0x106, 0x401900);
+
+    /* Count mismatch: our object has only 1 ucIgnore (used twice) while the PDB has 2 -> REFERENT */
+    r_check[1].symbol = 3;
+    obj.nsymbols = 4;
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    REQUIRE(r.nfuncs == 2);
+    CHECK(r.funcs[1].status == ST_REFERENT);
+    unit_result_free(&r);
+
+    dis_close(c.dis);
+    for (size_t i = 0; i < c.nlocal_statics; i++) free(c.local_statics[i].name);
+    free(c.local_statics);
+    umap_free(&c.local_statics_first);
+    pdbtab_free(&c.tabs);
+    pe_free(&c.pe);
+    free(dir);
+    return 0;
+}
+
+/* ---- module-local static helper copies in SHARED functions ----------------------------------------------------- */
+
+static int test_shared_static_helpers(const char *base_dir) {
+    char *dir = path_join(base_dir, "shared_helpers");
+    REQUIRE(fs_mkdirs(dir));
+    /* Vec::Zero (SHARED, kept in mod 1): call _mm_zero; ret (6 bytes)
+     * _mm_zero (static inline in header): ret (1 byte) */
+    static u8 code_zero[6] = {0xE8, 0, 0, 0, 0, 0xC3};
+    static u8 code_helper[1] = {0xC3};
+    static u8 img[IMG_SIZE];
+    build_image(img);
+    u8 *t = img + 0x200;
+    memcpy(t + 0x000, code_zero, sizeof code_zero);
+    put32(t + 0x001, 0x401100 - (0x401000 + 5)); /* calls ILT 0x401100 -> mod 1's _mm_zero at 0x401300 */
+    t[0x100] = 0xE9;
+    put32(t + 0x101, 0x401300 - (0x401100 + 5));
+    t[0x200] = 0xC3; /* mod 0's _mm_zero */
+    t[0x300] = 0xC3; /* mod 1's _mm_zero */
+    t[0x400] = 0xC3; /* mod 1's _mm_other */
+
+    REQUIRE(write_table(dir, "modules.tsv",
+                        "# mod\tobject\tsource\tcwd\tcmd\n"
+                        "0\ta.obj\tC:/a.cpp\tC:/\t-Od\n"
+                        "1\tb.obj\tC:/b.cpp\tC:/\t-Od\n"));
+    REQUIRE(write_table(dir, "functions.tsv",
+                        "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\n"
+                        "0x00401000\t6\t6\tgproc\tVec::Zero\t?Zero@Vec@@QAEXXZ\t1\tb.obj\tc:\\\\h.h\t249\n"
+                        "0x00401200\t1\t1\tlproc\t_mm_zero\t\t0\ta.obj\tc:\\\\h.h\t92\n"
+                        "0x00401300\t1\t1\tlproc\t_mm_zero\t\t1\tb.obj\tc:\\\\h.h\t92\n"
+                        "0x00401400\t1\t1\tlproc\t_mm_other\t\t1\tb.obj\tc:\\\\h.h\t100\n"));
+    REQUIRE(write_table(dir, "publics.tsv", "# va\tname\n0x00401000\t?Zero@Vec@@QAEXXZ\n"));
+    REQUIRE(write_table(dir, "globals.tsv", "# va\tkind\tname\tmod\n"));
+    REQUIRE(write_table(dir, "contribs.tsv", "# va\tsize\tmod\tdata_crc_hex\treloc_crc_hex\n"));
+    REQUIRE(write_table(dir, "thunks.tsv", "# va\tsize\ttarget_va\n0x00401100\t5\t0x00401300\n"));
+
+    Ctx c;
+    memset(&c, 0, sizeof c);
+    REQUIRE(pdbtab_load(&c.tabs, dir, PDBTAB_ALL));
+    c.have_tabs = true;
+    umap_set(&c.ilt_first, 0x401300, 0x401100);
+    umap_set(&c.ilt_count, 0x401300, 1);
+    REQUIRE(pe_parse(&c.pe, img, sizeof img, "shared_helpers.exe"));
+    c.have_pe = true;
+    c.dis = dis_open();
+
+    CoffReloc rel[1] = {{1, 1, COFF_REL_I386_REL32}};
+    CoffSection secs[2] = {
+        {.name = ".text",
+         .raw_size = 6,
+         .nrelocs = 1,
+         .characteristics = COFF_SCN_CNT_CODE | COFF_SCN_LNK_COMDAT,
+         .data = code_zero,
+         .relocs = rel},
+        {.name = ".text",
+         .raw_size = 1,
+         .characteristics = COFF_SCN_CNT_CODE | COFF_SCN_LNK_COMDAT,
+         .data = code_helper},
+    };
+    CoffSymbol syms[2] = {
+        {.name = "?Zero@Vec@@QAEXXZ", .section = 1, .type = 0x20, .storage_class = COFF_CLASS_EXTERNAL},
+        {.name = "?_mm_zero@@YAXXZ", .section = 2, .type = 0x20, .storage_class = COFF_CLASS_STATIC},
+    };
+    Coff obj = {0};
+    obj.sections = secs;
+    obj.nsections = 2;
+    obj.symbols = syms;
+    obj.nsymbols = 2;
+
+    /* Same name and same header line -> SHARED MATCH, and gate links to mod 1's ILT */
+    UnitResult r;
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    FuncResult *fz = unit_result_find(&r, "Vec::Zero");
+    REQUIRE(fz != NULL);
+    CHECK(fz->shared && fz->status == ST_MATCH);
+    u32 val = 0;
+    CHECK(reloc_linked_value(&c, &obj, 1, 0, 0x401000, &fz->relocs[0], &val) && val == 0x401100 - (0x401000 + 5));
+    unit_result_free(&r);
+
+    /* Different header line (99 vs 92) -> must remain REFERENT */
+    c.tabs.funcs[1].line = 99;
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    fz = unit_result_find(&r, "Vec::Zero");
+    REQUIRE(fz != NULL);
+    CHECK(fz->shared && fz->status == ST_REFERENT);
+    unit_result_free(&r);
+    c.tabs.funcs[1].line = 92;
+
+    /* Different defining file (c:\a.cpp vs c:\h.h) -> must remain REFERENT */
+    const char *orig_file = c.tabs.funcs[1].file;
+    c.tabs.funcs[1].file = "c:\\a.cpp";
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    fz = unit_result_find(&r, "Vec::Zero");
+    REQUIRE(fz != NULL);
+    CHECK(fz->shared && fz->status == ST_REFERENT);
+    unit_result_free(&r);
+    c.tabs.funcs[1].file = orig_file;
+
+    /* Target calls a differently named static (_mm_other at 0x401400) -> REFERENT */
+    put32(t + 0x001, 0x401400 - (0x401000 + 5));
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    fz = unit_result_find(&r, "Vec::Zero");
+    REQUIRE(fz != NULL);
+    CHECK(fz->shared && fz->status == ST_REFERENT);
+    unit_result_free(&r);
+
+    dis_close(c.dis);
+    umap_free(&c.ilt_first);
+    umap_free(&c.ilt_count);
+    pdbtab_free(&c.tabs);
+    pe_free(&c.pe);
+    free(dir);
+    return 0;
+}
+
+/* ---- vtables holding _purecall (PDB_THUNK routed through ILT in the gate) -------------------------------------- */
+
+static int test_purecall_vtable_gate(const char *base_dir) {
+    char *dir = path_join(base_dir, "purecall_vt");
+    REQUIRE(fs_mkdirs(dir));
+    static u8 vt_bytes[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    static u8 img[IMG_SIZE];
+    build_image(img);
+    u8 *t = img + 0x200;
+    /* vtable at 0x401800: slot 0 -> ILT 0x401100 (_purecall thunk at 0x401500),
+     * slot 1 -> ILT 0x401110 (dtor gproc at 0x401600) */
+    put32(t + 0x800, 0x401100);
+    put32(t + 0x804, 0x401110);
+    t[0x100] = 0xE9;
+    put32(t + 0x101, 0x401500 - (0x401100 + 5));
+    t[0x110] = 0xE9;
+    put32(t + 0x111, 0x401600 - (0x401110 + 5));
+    t[0x500] = 0xC3;
+    t[0x600] = 0xC3;
+
+    REQUIRE(write_table(dir, "modules.tsv", "# mod\tobject\tsource\tcwd\tcmd\n0\tm.obj\tC:/m.cpp\tC:/\t-Od\n"));
+    REQUIRE(write_table(dir, "functions.tsv",
+                        "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\n"
+                        "0x00401500\t6\t6\tthunk\t_purecall\t__purecall\t1\tImport:MSVCR90.dll\n"
+                        "0x00401600\t1\t1\tgproc\tBase::`scalar deleting destructor'\t??_GBase@@UAEPAXI@Z\t0\tm.obj\n"));
+    REQUIRE(write_table(dir, "publics.tsv",
+                        "# va\tname\n"
+                        "0x00401500\t__purecall\n"
+                        "0x00401600\t??_GBase@@UAEPAXI@Z\n"
+                        "0x00401800\t??_7Base@@6B@\n"));
+    REQUIRE(write_table(dir, "globals.tsv", "# va\tkind\tname\tmod\n"));
+    REQUIRE(write_table(dir, "contribs.tsv", "# va\tsize\tmod\tcharacteristics_hex\tdata_crc_hex\treloc_crc_hex\n"
+                                             "0x00401800\t8\t0\t0x40301040\t0x00000000\t0x00000000\n"));
+    REQUIRE(write_table(dir, "thunks.tsv",
+                        "# va\tsize\ttarget_va\n"
+                        "0x00401100\t5\t0x00401500\n"
+                        "0x00401110\t5\t0x00401600\n"));
+
+    Ctx c;
+    memset(&c, 0, sizeof c);
+    REQUIRE(pdbtab_load(&c.tabs, dir, PDBTAB_ALL));
+    c.have_tabs = true;
+    umap_set(&c.ilt_first, 0x401500, 0x401100);
+    umap_set(&c.ilt_count, 0x401500, 1);
+    umap_set(&c.ilt_first, 0x401600, 0x401110);
+    umap_set(&c.ilt_count, 0x401600, 1);
+    REQUIRE(pe_parse(&c.pe, img, sizeof img, "purecall_vt.exe"));
+    c.have_pe = true;
+    static u32 rels[2] = {0x1800, 0x1804};
+    c.relocs.rvas = rels;
+    c.relocs.count = 2;
+    c.dis = dis_open();
+
+    CoffReloc vrels[2] = {{0, 1, COFF_REL_I386_DIR32}, {4, 2, COFF_REL_I386_DIR32}};
+    CoffSection sec = {.name = ".rdata",
+                       .raw_size = 8,
+                       .nrelocs = 2,
+                       .characteristics = COFF_SCN_CNT_INIT_DATA | COFF_SCN_LNK_COMDAT,
+                       .data = vt_bytes,
+                       .relocs = vrels};
+    CoffSymbol syms[3] = {
+        {.name = "??_7Base@@6B@", .section = 1, .storage_class = COFF_CLASS_EXTERNAL},
+        {.name = "__purecall", .section = COFF_SYM_UNDEFINED, .type = 0x20, .storage_class = COFF_CLASS_EXTERNAL},
+        {.name = "??_GBase@@UAEPAXI@Z",
+         .section = COFF_SYM_UNDEFINED,
+         .type = 0x20,
+         .storage_class = COFF_CLASS_EXTERNAL},
+    };
+    Coff obj = {0};
+    obj.sections = &sec;
+    obj.nsections = 1;
+    obj.symbols = syms;
+    obj.nsymbols = 3;
+
+    UnitResult r;
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    DataResult *vt = NULL;
+    for (size_t i = 0; i < r.ndata; i++) {
+        if (r.data[i].kind == DATA_VTABLE) vt = &r.data[i];
+    }
+    REQUIRE(vt != NULL);
+    CHECK(vt->status == ST_MATCH);
+    REQUIRE(vt->nrelocs == 2);
+    u32 slot0 = 0, slot1 = 0;
+    CHECK(reloc_linked_value(&c, &obj, 1, 0, 0x401800, &vt->relocs[0], &slot0) && slot0 == 0x401100);
+    CHECK(reloc_linked_value(&c, &obj, 1, 0, 0x401800, &vt->relocs[1], &slot1) && slot1 == 0x401110);
+    unit_result_free(&r);
+
+    dis_close(c.dis);
+    umap_free(&c.ilt_first);
+    umap_free(&c.ilt_count);
+    pdbtab_free(&c.tabs);
+    pe_free(&c.pe);
+    free(dir);
+    return 0;
+}
+
+/* ---- template annotations (with INSTANCE reporting) and all C++03 operator names ------------------------------- */
+
+static int test_template_and_operator_annotations(const char *base_dir) {
+    char *dir = path_join(base_dir, "tpl_ops");
+    REQUIRE(fs_mkdirs(dir));
+    REQUIRE(write_table(dir, "modules.tsv", "# mod\tobject\tsource\tcwd\tcmd\n0\tu.obj\tC:/u.cpp\tC:/\t-Od\n"));
+    REQUIRE(write_table(
+        dir, "functions.tsv",
+        "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\tnparams\n"
+        "0x00402000\t16\t16\tgproc\tAsura_Endian::SwapBytes<unsigned int>\t?s1\t0\tu.obj\tc:\\\\endian.h\t93\t1\n"
+        "0x00402020\t16\t16\tgproc\tAsura_Endian::SwapBytes<int>\t?s2\t0\tu.obj\tc:\\\\endian.h\t93\t1\n"
+        "0x00402040\t16\t16\tgproc\tAsura_Endian::SwapBytes<short>\t?s3\t0\tu.obj\tc:\\\\endian.h\t93\t1\n"
+        "0x00402100\t16\t16\tgproc\tListNode<Item>::ListNode<Item>\t?n1\t0\tu.obj\tc:\\\\list.h\t298\t0\n"
+        "0x00402120\t16\t16\tgproc\tList<Item>::~List<Item>\t?l1\t0\tu.obj\tc:\\\\list.h\t345\t0\n"
+        "0x00402140\t16\t16\tgproc\tAlloc::Allocate<Node<Item> >\t?a1\t0\tu.obj\tc:\\\\alloc.h\t47\t1\n"
+        "0x00402200\t16\t16\tgproc\toperator new\t?nw\t0\tu.obj\tc:\\\\mem.h\t8\t4\n"
+        "0x00402220\t16\t16\tgproc\toperator new[]\t?nwa\t0\tu.obj\tc:\\\\mem.h\t9\t4\n"
+        "0x00402240\t16\t16\tgproc\toperator delete[]\t?dla\t0\tu.obj\tc:\\\\mem.h\t10\t1\n"
+        "0x00402260\t16\t16\tgproc\tFoo::operator void const *\t?op1\t0\tu.obj\tc:\\\\foo.h\t10\t0\n"
+        "0x00402280\t16\t16\tgproc\tFoo::operator Bar const &\t?op2\t0\tu.obj\tc:\\\\foo.h\t11\t0\n"
+        "0x004022A0\t16\t16\tgproc\tFoo::operator Bar &\t?op3\t0\tu.obj\tc:\\\\foo.h\t12\t0\n"
+        "0x004022C0\t16\t16\tgproc\tStream::operator<<<256>\t?op4\t0\tu.obj\tc:\\\\foo.h\t13\t1\n"
+        "0x004022E0\t16\t16\tgproc\tIter::operator<List<int> > Adapter<List<int> >\t?op5\t0\tu.obj\tc:\\\\foo.h\t14\t0\n"
+        "0x00402300\t16\t16\tgproc\tFoo::operator()\t?op6\t0\tu.obj\tc:\\\\foo.h\t15\t2\n"
+        "0x00402320\t16\t16\tgproc\tFoo::operator[]\t?op7\t0\tu.obj\tc:\\\\foo.h\t16\t1\n"
+        "0x00402340\t16\t16\tgproc\tFoo::operator->\t?op8\t0\tu.obj\tc:\\\\foo.h\t17\t0\n"));
+    REQUIRE(write_table(dir, "publics.tsv", "# va\tname\n"));
+    REQUIRE(write_table(dir, "globals.tsv", "# va\tkind\tname\tmod\n"));
+    REQUIRE(write_table(dir, "contribs.tsv", "# va\tsize\tmod\tdata_crc_hex\treloc_crc_hex\n"));
+    REQUIRE(write_table(dir, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+
+    Ctx c;
+    memset(&c, 0, sizeof c);
+    c.root = dir;
+    REQUIRE(pdbtab_load(&c.tabs, dir, PDBTAB_ALL));
+    c.have_tabs = true;
+
+    /* Valid annotations: templates + all operators */
+    char *good_path = path_join(dir, "good.h");
+    static const char good_src[] =
+        "// match: 0x00402000\n"
+        "template<class T> static T SwapBytes(const T xValue)\n"
+        "{ return xValue; }\n"
+        "// match: 0x00402100\n"
+        "template<class T>\n"
+        "ListNode<T>::ListNode()\n"
+        "{}\n"
+        "// match: 0x00402120\n"
+        "~List()\n"
+        "{}\n"
+        "// match: 0x00402140\n"
+        "template<class T>\n"
+        "void Allocate(T *&pxData) {}\n"
+        "// addr: 0x00402200\n"
+        "void *operator new(unsigned int uNumBytes, const char *szFile, int iLine, unsigned int uReturnAddr);\n"
+        "// addr: 0x00402220\n"
+        "void *operator new[](unsigned int uNumBytes, const char *szFile, int iLine, unsigned int uReturnAddr);\n"
+        "// addr: 0x00402240\n"
+        "void operator delete[](void *pMem);\n"
+        "// match: 0x00402260\n"
+        "operator const void *() const { return 0; }\n"
+        "// match: 0x00402280\n"
+        "operator const Bar &() const { return m_b; }\n"
+        "// match: 0x004022C0\n"
+        "template<class T> Stream &operator<<(const T &x) { return *this; }\n"
+        "// match: 0x004022E0\n"
+        "template<class T> operator Adapter<T>() const { return Adapter<T>(); }\n"
+        "// match: 0x00402300\n"
+        "void Foo::operator()(int a, int b) {}\n"
+        "// match: 0x00402320\n"
+        "int &Foo::operator[](unsigned int i) { return m_a[i]; }\n"
+        "// match: 0x00402340\n"
+        "Foo *Foo::operator->() const { return m_p; }\n";
+    REQUIRE(fs_write_atomic(good_path, good_src, sizeof good_src - 1));
+
+    AnnotList annots = {0};
+    StrList errors = {0};
+    REQUIRE(annot_scan(good_path, &annots, &errors));
+    CHECK_U64(errors.len, 0);
+    REQUIRE(annots.len == 14);
+    CHECK_STR(annots.data[5].def_name, "operator new[]");
+    CHECK_U64(annots.data[5].nparams, 4);
+    CHECK_STR(annots.data[6].def_name, "operator delete[]");
+    CHECK_STR(annots.data[7].def_name, "operator const void *");
+    CHECK_STR(annots.data[11].def_name, "Foo::operator()");
+    CHECK_U64(annots.data[11].nparams, 2);
+
+    /* Build a UnitResult with SwapBytes<unsigned int> (MATCH, annotated), SwapBytes<int> (MATCH, other instance),
+     * and SwapBytes<short> (DIFF, other instance not MATCH). */
+    FuncResult funcs[3];
+    memset(funcs, 0, sizeof funcs);
+    funcs[0] = (FuncResult){.pdb = &c.tabs.funcs[0], .va = 0x00402000, .status = ST_MATCH};
+    funcs[1] = (FuncResult){.pdb = &c.tabs.funcs[1], .va = 0x00402020, .status = ST_MATCH};
+    funcs[2] = (FuncResult){.pdb = &c.tabs.funcs[2], .va = 0x00402040, .status = ST_DIFF};
+    UnitResult r;
+    memset(&r, 0, sizeof r);
+    r.funcs = funcs;
+    r.nfuncs = 3;
+    Unit u = {0};
+    u.path = "other.cpp";
+    u.mod = &c.tabs.modules[0];
+
+    u32 failed = annot_check(&c, &u, &annots, &r, &errors);
+    CHECK_U64(failed, 0);
+    CHECK_U64(errors.len, 0);
+    CHECK(funcs[0].claimed && !funcs[0].instance);
+    CHECK(!funcs[1].claimed && funcs[1].instance && funcs[1].instance_of == 0x00402000);
+    CHECK(!funcs[2].claimed && !funcs[2].instance); /* DIFF instance is not marked INSTANCE */
+    annot_list_free(&annots);
+    strlist_free(&errors);
+
+    /* Negative checks: wrong parameter count on template, operator new[] vs operator new, const & vs & */
+    char *bad_path = path_join(dir, "bad.h");
+    static const char bad_src[] =
+        "// match: 0x00402000\n"
+        "static void SwapBytes(void *p, unsigned int n) {}\n" /* 2 params vs PDB's 1 */
+        "// addr: 0x00402200\n"
+        "void *operator new[](unsigned int u, const char *f, int l, unsigned int r);\n" /* new[] vs new */
+        "// match: 0x004022A0\n"
+        "operator const Bar &() const { return m_b; }\n"; /* const & vs non-const & */
+    REQUIRE(fs_write_atomic(bad_path, bad_src, sizeof bad_src - 1));
+    REQUIRE(annot_scan(bad_path, &annots, &errors));
+    CHECK_U64(errors.len, 0);
+    annot_check(&c, &u, &annots, &r, &errors);
+    CHECK_U64(errors.len, 3);
+    annot_list_free(&annots);
+    strlist_free(&errors);
+
+    pdbtab_free(&c.tabs);
+    free(good_path);
+    free(bad_path);
+    free(dir);
+    return 0;
+}
+
 #define CHECK_STATUS(c, obj, want)                                                                               \
     do {                                                                                                          \
         const char *d_;                                                                                           \
@@ -485,6 +970,22 @@ static int run_tests(int argc, char **argv) {
     umap_free(&c.ilt_first);
     umap_free(&c.ilt_count);
 
+    /* view_diff_all: skips MATCH, prints non-MATCH (DIFF and EXTRA) */
+    {
+        UnitResult r;
+        compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+        u32 shown = 99;
+        REQUIRE(view_diff_all(&c, &obj, &r, &shown));
+        CHECK_U64(shown, 0);
+        unit_result_free(&r);
+        img[0x200 + 0x15] = 0xC2;
+        compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+        REQUIRE(view_diff_all(&c, &obj, &r, &shown));
+        CHECK_U64(shown, 1);
+        unit_result_free(&r);
+        img[0x200 + 0x15] = 0xC3;
+    }
+
     test_find();
     if (test_data_annotations(dir)) return 1;
 
@@ -502,6 +1003,11 @@ static int run_tests(int argc, char **argv) {
     pdbtab_free(&c.tabs);
     pe_free(&c.pe);
     coff_free(&obj);
+
+    if (test_local_statics(dir)) return 1;
+    if (test_shared_static_helpers(dir)) return 1;
+    if (test_purecall_vtable_gate(dir)) return 1;
+    if (test_template_and_operator_annotations(dir)) return 1;
     return 0;
 }
 

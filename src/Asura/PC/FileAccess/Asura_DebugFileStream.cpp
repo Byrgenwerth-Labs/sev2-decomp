@@ -58,8 +58,8 @@
 
 
 
+
 // match: 0x013F18C0
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_DebugFileStream::Open(Asura_Stream::OpenType eOpenType)
 {
     const char *szFilename = m_xFilename.GetString();

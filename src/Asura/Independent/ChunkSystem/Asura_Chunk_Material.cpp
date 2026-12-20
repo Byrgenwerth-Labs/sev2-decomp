@@ -43,8 +43,8 @@
 
 
 
+
 // match: 0x00C3CB50
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_Chunk_Material::Process(int iFileHandle) const
 {
     ASURA_ASSERT(Version<=ASURA_CHUNK_MATERIAL_VERSION, "Unknown chunk version");

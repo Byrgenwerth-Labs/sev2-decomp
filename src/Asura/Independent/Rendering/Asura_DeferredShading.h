@@ -19,8 +19,12 @@ public:
     static bool IsShowingProjectorFrustums();
     static bool IsShowingLightingComplexity();
     static bool IsUsingZBufferOptimization();
-    static bool GetUseStencilBuffer();
-    static void SetUseStencilBuffer(bool);
+    // match: 0x00D65DE0
+    // Asura_DeferredShading::GetUseStencilBuffer
+    static bool GetUseStencilBuffer() { return s_bUseStencilBuffer; }
+    // match: 0x00D65E20
+    // Asura_DeferredShading::SetUseStencilBuffer
+    static void SetUseStencilBuffer(bool bUse) { s_bUseStencilBuffer = bUse; }
     static bool GetShowStencils();
     static void SetShowDeferredBuffers(bool);
     static void SetRenderPhotonOutlines(bool);

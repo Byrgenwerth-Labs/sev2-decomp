@@ -23,8 +23,8 @@ const int Asura_PrimeSearch::s_aiPrimeArray[] = {
     2099, 5003, 7411, 9901, 13001
 };
 
+
 // match: 0x00CD4030
-// stop: MATCH? data_address cannot distinguish the two ucIgnore statics in this constructor.
 Asura_PrimeSearch::Asura_PrimeSearch(int iNumElements)
 {
     ASURA_ASSERT(iNumElements > 0, "No elements in list");
@@ -39,8 +39,8 @@ void Asura_PrimeSearch::Restart()
     m_iCurrentPosition = Asura_Random::GetInt(0, m_iMaxElements - 1);
     m_iSearches = 0;
 }
+
 // match: 0x00CD41D0
-// stop: MATCH? data_address cannot distinguish the two ucIgnore statics in Regenerate.
 void Asura_PrimeSearch::Regenerate() {
     int iRandomA = Asura_Random::GetInt(1, 13);
     int iRandomB = Asura_Random::GetInt(1, 7);

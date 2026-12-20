@@ -171,16 +171,19 @@ static u32 block_last_line(const Mark *m, size_t n, u64 start, u64 end) {
     return line;
 }
 
-static void write_function(Tables *ts, Writer *w, u32 fr, bool c_lang) {
+static void write_function(Tables *ts, LiftCtx *lc, Writer *w, u32 fr, bool c_lang) {
     const Tsv *f = tables_get(ts, T_FUNCTIONS);
     const char *va = tcell(f, fr, "va"), *name = tcell(f, fr, "name");
     u32 open = (u32)num(tcell(f, fr, "line"));
     bool method = *tcell(f, fr, "class") != 0;
+    LiftResult lr = {0};
+    bool lifted = lc && lift_function(lc, fr, &lr);
     u32 header = method ? 3 : 2;
+    if (lifted && lr.init_list && *lr.init_list) header++;
     char *sig = draft_signature(ts, fr, c_lang, false);
     if (w->line + header <= open) {
         pad_to(w, open - header);
-    } else {
+    } else if (open > 0) {
         put_line(w, "// pdbx: overlap: the first line entry of %s is line %u, but line %u is the first free one", name,
                  open, w->line - 1);
     }
@@ -188,7 +191,13 @@ static void write_function(Tables *ts, Writer *w, u32 fr, bool c_lang) {
     if (method) put_line(w, "// %s", name);
     put_line(w, "%s", sig);
     free(sig);
-    draft_body(ts, w, fr);
+    if (lifted && lr.init_list && *lr.init_list) put_line(w, "    : %s", lr.init_list);
+    if (lifted) {
+        draft_body_lifted(ts, w, fr, &lr);
+        lift_result_free(&lr);
+    } else {
+        draft_body(ts, w, fr);
+    }
 }
 
 void draft_body(Tables *ts, Writer *w, u32 fr) {
@@ -323,7 +332,101 @@ void draft_body(Tables *ts, Writer *w, u32 fr) {
     }
 }
 
-int cmd_skeleton(Tables *ts, const char *arg) {
+static bool u32vec_has(const U32Vec *v, u32 x) {
+    for (size_t i = 0; i < v->len; i++)
+        if (v->data[i] == x) return true;
+    return false;
+}
+
+void draft_body_lifted(Tables *ts, Writer *w, u32 fr, const LiftResult *lr) {
+    const Tsv *f = tables_get(ts, T_FUNCTIONS), *l = tables_get(ts, T_LOCALS);
+    const char *va = tcell(f, fr, "va");
+    u32 open = (u32)num(tcell(f, fr, "line")), end_line = (u32)num(tcell(f, fr, "end_line"));
+
+    /* Collect non-parameter locals not emitted inline and not inside suppressed assert blocks. */
+    StrList top = {0};
+    StrMap seen_names = {0};
+    u32 first, n;
+    group_rows(l, tcol(l, "func_va"), va, &first, &n);
+    int skip_depth = 0;
+    int depth = 0;
+    for (u32 i = first; i < first + n; i++) {
+        const char *kind = tcell(l, i, "kind");
+        if (!strcmp(kind, "block")) {
+            u32 off = (u32)num(tcell(l, i, "offset"));
+            depth++;
+            if (skip_depth > 0 || u32vec_has(&lr->skip_blocks, off)) skip_depth++;
+            continue;
+        }
+        if (!strcmp(kind, "end")) {
+            if (skip_depth > 0) skip_depth--;
+            if (depth > 0) depth--;
+            continue;
+        }
+        if (skip_depth > 0) continue;
+        if (!strcmp(kind, "framecookie") || !strcmp(kind, "callsite") || !strcmp(kind, "label") ||
+            !strcmp(tcell(l, i, "param"), "1"))
+            continue;
+        if (!strcmp(kind, "ldata") && !*tcell(l, i, "name")) continue;
+        if (u32vec_has(&lr->inline_locals, i)) continue;
+        const char *lname = tcell(l, i, "name");
+        if (*lname && smap_get(&seen_names, lname)) continue;
+        if (*lname) smap_set(&seen_names, lname, 1);
+        vec_push(&top, xprintf("%s;", tcell(l, i, "decl")));
+    }
+    smap_free(&seen_names);
+
+    /* One-line function with 0 or 1 statement and no separate local declarations. */
+    if (open > 0 && end_line == open && lr->full && top.len == 0 && lr->stmts.len <= 1) {
+        if (lr->stmts.len == 0) put_line(w, "{ }");
+        else put_line(w, "{ %s }", lr->stmts.data[0].text);
+        strlist_free(&top);
+        return;
+    }
+
+    put_line(w, "{");
+    if (!lr->full) {
+        put_line(w, "    // pdbx: partial lift (%u of %u instructions unrecognised)", lr->insn_unrec, lr->insn_total);
+    }
+
+    for (size_t i = 0; i < top.len; i++) put_line(w, "    %s", top.data[i]);
+    strlist_free(&top);
+
+    for (size_t i = 0; i < lr->stmts.len; i++) {
+        const LiftStmt *s = &lr->stmts.data[i];
+        if (open > 0 && s->line > w->line && (end_line == 0 || s->line < end_line)) pad_to(w, s->line);
+        int ind = 4 * (1 + (s->indent > 0 ? s->indent : 0));
+        put_line(w, "%*s%s", ind, "", s->text);
+    }
+
+    if (end_line >= w->line && open > 0) {
+        pad_to(w, end_line);
+        put_line(w, "}");
+    } else if (open > 0 && end_line > open && w->line > end_line) {
+        put_line(w, "} // pdbx: the closing brace's line entry is line %u", end_line);
+    } else {
+        put_line(w, "}");
+    }
+}
+
+int cmd_skeleton(Tables *ts, int argc, char **argv) {
+    const char *arg = NULL;
+    bool do_lift = false;
+    for (int i = 0; i < argc; i++) {
+        if (strcmp(argv[i], "--lift") == 0) do_lift = true;
+        else if (argv[i][0] == '-') {
+            fprintf(stderr, "pdbx: skeleton: unknown option %s\n", argv[i]);
+            return 2;
+        } else if (!arg) arg = argv[i];
+        else {
+            fprintf(stderr, "pdbx: skeleton: unexpected argument %s\n", argv[i]);
+            return 2;
+        }
+    }
+    if (!arg) {
+        fprintf(stderr, "usage: pdbx.exe skeleton <object|path substring> [--lift]\n");
+        return 2;
+    }
     U32Vec mods = {0};
     find_modules(ts, arg, &mods);
     const Tsv *m = tables_get(ts, T_MODULES), *f = tables_get(ts, T_FUNCTIONS);
@@ -340,6 +443,7 @@ int cmd_skeleton(Tables *ts, const char *arg) {
     }
     u32 mr = mods.data[0];
     vec_free(&mods);
+    LiftCtx *lc = do_lift ? lift_open(ts) : NULL;
     const char *source = tcell(m, mr, "source");
     bool c_lang = strcmp(tcell(m, mr, "language"), "c") == 0;
     U32Vec rows = {0};
@@ -359,7 +463,7 @@ int cmd_skeleton(Tables *ts, const char *arg) {
             continue;
         }
         if (!strchr(name, '`')) {
-            write_function(ts, &w, k, c_lang);
+            write_function(ts, lc, &w, k, c_lang);
             continue;
         }
         /* compiler-generated: "`dynamic initializer for 'g_xFoo''" */
@@ -414,5 +518,6 @@ int cmd_skeleton(Tables *ts, const char *arg) {
     fwrite(w.out.data ? w.out.data : "", 1, w.out.len, stdout);
     sb_free(&w.out);
     vec_free(&rows);
+    if (lc) lift_close(lc);
     return 0;
 }

@@ -1,0 +1,131 @@
+#pragma once
+
+#include "Behaviour/BehaviourTypes/Axon_Behaviour_Types.h"
+
+class Asura_Chunk_Stream;
+class Axon_Brain;
+class Asura_Message;
+class Asura_Blackboard;
+struct Asura_Blackboard_Var_Ref;
+class Asura_Any_Type;
+class Asura_Vector_2;
+class Axon_BehaviourParams;
+
+class Axon_Behaviour {
+public:
+    enum CanRunResult {
+        CANNOT_RUN = 0,
+        KEEP_EVALUATING = 1,
+        CAN_RUN = 2,
+    };
+
+    Axon_Behaviour(const unsigned int, Axon_Brain &);
+    virtual ~Axon_Behaviour() = 0;
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &) const;
+    bool DoHandleMessage(const Asura_Message *);
+    bool DoActivate();
+    void DoDeactivate();
+    virtual void DoPause();
+    void DoUnpause();
+    void DoPostLoadInitialise();
+    void DoPerFrameUpdate(const float);
+    virtual void DoUpdate(const float);
+    Asura_Blackboard *DoGetBlackboardUp(const unsigned int) const;
+    Asura_Blackboard *DoGetBlackboardDown(const unsigned int) const;
+    bool DoGetBlackboardVar(const Asura_Blackboard_Var_Ref &, Asura_Any_Type &) const;
+    bool DoSetBlackboardVar(const Asura_Blackboard_Var_Ref &, const Asura_Any_Type &);
+    bool DoCanBeTerminated() const;
+    void DoRequestTerminate();
+    bool DoGetBlackboardVarName(const Asura_Blackboard_Var_Ref &, Asura_String &) const;
+    static unsigned int DoGetNumActiveBehaviours(const Axon_Behaviour &);
+    static void DoGetMinTextXOffset(const Axon_Behaviour &, float &, float &, unsigned int &, const unsigned int);
+    void DoRenderDebugInfo(Asura_Vector_2 &, unsigned int &, const unsigned int);
+    virtual const char *GetName() const;
+    Axon_Behaviour *CreateChildWithType(const unsigned int, const Asura_Message *, const bool);
+    void DestroyChildWithType(const unsigned int, const bool, const bool);
+    void DestroyChildWithID(const unsigned int, const bool);
+    void DestroyAllChildren();
+    void LinkChild(Axon_Behaviour *);
+    void LinkSibling(Axon_Behaviour *);
+    void LinkParent(Axon_Behaviour *);
+    void SetStackChild(Axon_Behaviour *);
+    unsigned int GetNumChildren(const bool) const;
+    Axon_Behaviour *GetSibling() const;
+    Axon_Behaviour *GetChild() const;
+    Axon_Behaviour *GetStackChild() const;
+    Axon_Behaviour *GetParent() const;
+    Axon_Behaviour *GetSiblingWithID(const unsigned int) const;
+    Axon_Behaviour *GetChildWithID(const unsigned int) const;
+    Axon_Behaviour *GetSiblingWithType(const unsigned int) const;
+    Axon_Behaviour *GetParentWithType(const unsigned int) const;
+    static Axon_Behaviour *GetChildWithType(const Axon_Behaviour *, const unsigned int, const bool);
+    Axon_Behaviour *GetSiblingWithParamsUniqueID(const unsigned int) const;
+    Axon_Behaviour *GetChildWithParamsUniqueID(const unsigned int) const;
+    bool UnlinkSibling(Axon_Behaviour *);
+    bool UnlinkChild(Axon_Behaviour *);
+    Axon_Behaviour *UnlinkSiblingWithID(const unsigned int);
+    Axon_Behaviour *UnlinkChildWithID(const unsigned int);
+    Axon_Behaviour *UnlinkSiblingWithType(const unsigned int);
+    Axon_Behaviour *UnlinkChildWithType(Axon_Behaviour *, const unsigned int, const bool);
+    Axon_Brain &GetBrain() const;
+    unsigned int GetID() const;
+    unsigned int GetType() const;
+    bool IsPaused() const;
+    bool IsFinished() const;
+    bool IsInError() const;
+    bool HasActivateBeenCalled() const;
+    virtual bool IsBaseOrDerivativeOf(const unsigned int) const;
+    void SetFinished(const bool);
+    void SetInError(const bool);
+    void SetRequestUpdateOnFinish(const bool);
+    static Axon_Behaviour *ReadTreeFromChunkStream(Axon_Brain *, Asura_Chunk_Stream &, bool &);
+    static void WriteTreeToChunkStream(const Axon_Behaviour *, Asura_Chunk_Stream &);
+    virtual void HandleParams(const Axon_BehaviourParams *);
+    virtual void SetBTHashID(const unsigned int);
+    virtual unsigned int GetBTHashID() const;
+    virtual unsigned int GetParamsUniqueID() const;
+    virtual const Axon_BehaviourParams &GetParams() const;
+    virtual Axon_Behaviour::CanRunResult CanRun();
+    virtual bool Activate();
+    virtual void Deactivate();
+    static const unsigned int uINVALID_ID;
+
+protected:
+    virtual bool HandleMessage(const Asura_Message *);
+    virtual void Pause();
+    virtual void Unpause();
+    virtual void PostLoadInitialise();
+    virtual void PerFrameUpdate(const float);
+    virtual void Update(const float);
+    virtual Asura_Blackboard *GetBlackboard(const unsigned int) const;
+    virtual bool GetBlackboardVar(const Asura_Blackboard_Var_Ref &, Asura_Any_Type &) const;
+    virtual bool SetBlackboardVar(const Asura_Blackboard_Var_Ref &, const Asura_Any_Type &);
+    virtual bool CanTerminate() const;
+    virtual void RequestTerminate();
+    virtual bool GetBlackboardVarName(const Asura_Blackboard_Var_Ref &, Asura_String &) const;
+    virtual void RenderDebugInfo(Asura_Vector_2 &);
+    virtual unsigned int GetDebugTextColour() const;
+
+private:
+    void DoDestroyChildren();
+    const unsigned int m_uID;
+    Axon_Brain &m_xBrain;
+    union {
+        unsigned int m_uBehaviourFlags;
+        struct {
+            unsigned int m_bActivateCalled : 1;
+            unsigned int m_bIsPaused : 1;
+            unsigned int m_bIsFinished : 1;
+            unsigned int m_bIsInError : 1;
+            unsigned int m_bRequestUpdateOnFinish : 1;
+        };
+    };
+    const unsigned int m_uType;
+    Axon_Behaviour *m_pxSibling;
+    Axon_Behaviour *m_pxChild;
+    Axon_Behaviour *m_pxStackChild;
+    Axon_Behaviour *m_pxParent;
+    static const unsigned int uCURRENT_TREE_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION;
+};
