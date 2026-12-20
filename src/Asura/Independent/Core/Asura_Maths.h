@@ -2004,6 +2004,14 @@ inline T ClampToRange(const T &tValue, const T &tMin, const T &tMax)
     ASURA_ASSERT(tMin <= tMax, "Invalid parameters passed to ClampToRange. Behaviour is undefined");
     return Min(Max(tValue, tMin), tMax);
 }
+
+template <typename T>
+inline void Swap(T &tA, T &tB)
+{
+    const T tTemp = tA;
+    tA = tB;
+    tB = tTemp;
+}
 }
 
 
