@@ -29,7 +29,7 @@ public:
         , m_eParametricCurve(Asura_Interpolate::CURVE_NONE)
     {
     }
-    virtual ~Asura_Interpolator() { }
+    virtual ~Asura_Interpolator() { } // RULE-EXCEPTION: R13, class template virtual destructor present in PDB instantiations Asura_Interpolator<T>
     virtual void SetValues(const T &xStartValue, const T &xTargetValue, float fDuration)
     {
         m_fTimer = 0.0f;
