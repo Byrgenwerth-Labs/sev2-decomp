@@ -367,9 +367,9 @@ void Axon_Behaviour_BTM_Serial::OnActiveChildFinished()
         }
     } break;
     case EXECUTE_CONTINUOUSLY: {
-    } break;
+        break;
+    }
     default: {
-
 
 
 
