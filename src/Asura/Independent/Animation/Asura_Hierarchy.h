@@ -228,7 +228,8 @@ public:
     static float FastGetCompressedKeyFrameTime(const unsigned short *usCompressedTimeKeyFrames, const unsigned int uBoneFirstKeyframeIndex, const unsigned int uFrameNumber);
     const Asura_Vector_3 &GetKeyFramePosition(const unsigned int uBone, const unsigned int uFrameNumber) const;
     int GetBoneArraySize() const;
-    bool HasMovementData() const;
+    // match: 0x017EF870
+    bool HasMovementData() const { return m_bHasMovementData; }
     int GetMovementBoneIndex() const;
     bool GetMovementOffset(const Asura_Hierarchy_Skin *pxSkin, float fTimer, Asura_Vector_3 *pxOutput, bool bMirrored) const;
     bool GetMovementOffset(const Asura_Hierarchy_Skin *pxSkin, float fTimer, Asura_Vector_3 *pxOutputPos, Asura_Quat *pxOutputQuat, bool bMirrored) const;

@@ -60,7 +60,7 @@ public:
     void Clear();
     bool PopBack();
     bool PopFront();
-
+    ConstIterator FindIterator(ParamType xTarget) const;
 
 
 
@@ -723,14 +723,14 @@ inline void Asura_Collection_Vector<T>::Clear()
 
 
 
-
-
-
-
-
-
-
-
+// match: 0x017F1470
+template <class T>
+inline typename Asura_Collection_Vector<T>::ConstIterator Asura_Collection_Vector<T>::FindIterator(ParamType xTarget) const
+{
+    unsigned int uIndex;
+    T *pxData = FindIndex(xTarget, uIndex) ? &m_pxData[uIndex] : NULL;
+    return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this, pxData);
+}
 
 
 

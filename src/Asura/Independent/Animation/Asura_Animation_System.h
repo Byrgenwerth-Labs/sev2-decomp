@@ -1,5 +1,10 @@
 #pragma once
 
+#include "Animation/Asura_Hierarchy.h"
+#include "Core/Asura_StringBuffer.h"
+#include "Core/MetaElements/Asura_MetaTag_Query.h"
+#include "Core/MetaElements/Asura_MetaTaggedResource_Library.h"
+#include "Core/MetaElements/Asura_MetaTaggedResource_QueryCache.h"
 #include "Core/Resources/Asura_ResourceSet.h"
 
 class Asura_Animation_SoundInstance;
@@ -90,4 +95,103 @@ inline Asura_Hierarchy_Anim *Asura_Animation_System::GetAnimByHash(unsigned int 
 inline Asura_Hierarchy_Skin *Asura_Animation_System::GetSkinByHash(unsigned int uHash)
 {
     return s_xSkinResourceSet.GetResource(uHash);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x017EBD50
+inline const Asura_Hierarchy_Anim *Asura_Animation_System::FindMatchingAnimation(const Asura_MetaTag_Query &xQuery)
+{
+    const Asura_Collection_Vector<Asura_ConstReferenceWrapper<Asura_Hierarchy_Anim> > *pxResults = FindAllMatchingAnimations(xQuery);
+    if (pxResults == NULL) {
+        return NULL;
+    } else {
+        Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ConstReferenceWrapper<Asura_Hierarchy_Anim> > > xIterator = pxResults->GetBegin();
+        if (xIterator.IsValid()) {
+            if (pxResults->GetSize() != 1u) {
+                Asura_StringBuffer<256> xTagBuffer;
+                xQuery.WriteTagsToString(xTagBuffer, &GetMetaTagLibrary());
+                Asura_StringBuffer<2048> xAssertString("We have found ");
+                xAssertString += pxResults->GetSize();
+                xAssertString += " matches for this query, expecting at most 1.\n";
+                xAssertString += "Query: ";
+                xAssertString += xTagBuffer.GetString();
+                xAssertString += "\nAnimations found:";
+                for (; xIterator.IsValid(); xIterator.Next()) {
+                    const Asura_Hierarchy_Anim &xAnimation = xIterator.GetData();
+                    xAssertString.CatPrint("\n\t%s", xAnimation.GetName());
+                }
+
+
+
+
+
+
+
+                ASURA_ASSERT(false, xAssertString.GetString());
+                return NULL;
+            } else {
+                const Asura_Hierarchy_Anim &xAnimation = xIterator.GetData();
+                return &xAnimation;
+            }
+        } else {
+            return NULL;
+        }
+    }
+}
+
+// match: 0x017EC040
+inline const Asura_Collection_Vector<Asura_ConstReferenceWrapper<Asura_Hierarchy_Anim> > *Asura_Animation_System::FindAllMatchingAnimations(const Asura_MetaTag_Query &xQuery)
+{
+    return s_xQueryCache.FindResources(xQuery);
 }
