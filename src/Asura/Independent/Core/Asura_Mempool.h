@@ -200,11 +200,14 @@ private:
     Asura_Mutex m_xAccess;
 };
 
+#include "Core/Asura_Handle.h"
+
 template<class T> class Asura_TrackingHandlePool_Node;
 template<class T> class Asura_TrackingHandlePool_Iterator;
 
 template<class T>
 class Asura_TrackingHandlePool {
+    friend class Asura_TrackingHandlePool_Iterator<T>;
 public:
     typedef Asura_TrackingHandlePool_Iterator<T> Iterator;
 
@@ -224,4 +227,44 @@ private:
     Asura_TrackingHandlePool_Node<T> *m_pxHeadOfPoolList;
     unsigned int m_uNumberOfElementsPerPool;
     int m_iStartHandle;
+};
+
+template<class T>
+class Asura_TrackingHandlePool_Node {
+public:
+    static Asura_TrackingHandlePool_Node *Create(unsigned int, int);
+    Asura_TrackingHandlePool_Node();
+    ~Asura_TrackingHandlePool_Node();
+    int Allocate();
+    void Deallocate(int);
+    T *GetPointer(int);
+    void Traverse(void (__cdecl *)(T *, void *), void *);
+    void Traverse(void (__cdecl *)(T *));
+
+    T *m_pxElementPool;
+    Asura_Tracking_Handle_List *m_pxHandleList;
+    int m_iLowestHandle;
+    Asura_TrackingHandlePool_Node *m_pxNextNode;
+};
+
+template<class T>
+class Asura_TrackingHandlePool_Iterator {
+public:
+    Asura_TrackingHandlePool_Iterator(const Asura_TrackingHandlePool_Iterator &);
+    Asura_TrackingHandlePool_Iterator(Asura_TrackingHandlePool<T> *);
+    Asura_TrackingHandlePool_Iterator();
+    void Begin();
+    bool End() const;
+    void Next();
+    int GetCurrentHandle() const;
+    T *GetCurrentPointer() const;
+    bool Done() const;
+    T *GetCurrent() const;
+    void Restart();
+private:
+    Asura_TrackingHandlePool<T> *m_pxObjectToIterate;
+    Asura_TrackingHandlePool_Node<T> *m_pxCurrentNode;
+    Asura_Tracking_Handle_List_Iterator m_xHandleListIterator;
+    int m_iCurrentHandle;
+    T *m_pxCurrentPointer;
 };

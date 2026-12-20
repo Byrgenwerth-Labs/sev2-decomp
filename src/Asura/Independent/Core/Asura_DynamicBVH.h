@@ -11,12 +11,17 @@ public:
     Asura_DynamicBVH();
     ~Asura_DynamicBVH();
     void Reset();
+    template<class B, class I> void CreateOrRefit(I &xIt);
+    template<class B, class I> void CreateOrRefit(B &xBBRetrievalWrapper, I &xIt);
+    template<class F> void TestVisibility(F &xCBFunctor) const;
     void RemoveObject(const T *);
     void TestRay(const Asura_LOS_InputData &, Asura_LOS_OutputData &) const;
     unsigned int GetNumberOfLeaves() const;
     unsigned int GetMaxDepth() const;
     void SetLeafObjectDeallocator(void (__cdecl *)(T *));
 private:
+    template<class B, class I> void Create(B &xBBRetrievalWrapper, I &xIt);
+    template<class B> void Refit(B &xBBRetrievalWrapper);
     /* 0x0000 */ Asura_DynamicBVH_Node<T> *m_pxTree;
     /* 0x0004 */ unsigned int m_uNumberOfLeaves;
     /* 0x0008 */ unsigned int m_uNumberOfNodes;
