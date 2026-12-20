@@ -85,9 +85,12 @@ public:
 
 
 
+
+
     // match: 0x01526010
     Sniper2_Message_Interaction_Trigger_Triggered() : m_uTriggeringEntity(ASURA_GUID_UNREGISTERED) {}
-    void SetTriggeringEntity(unsigned int uEntity);
+    // match: 0x0151FF90
+    void SetTriggeringEntity(unsigned int uEntity) { m_uTriggeringEntity = uEntity; }
     // match: 0x01525C10
     unsigned int GetTriggeringEntity() const { return m_uTriggeringEntity; }
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);

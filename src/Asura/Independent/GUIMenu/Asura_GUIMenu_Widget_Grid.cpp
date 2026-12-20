@@ -1271,8 +1271,8 @@ void Asura_GUIMenu_Widget_Grid::BuildTemplateGroups()
         m_pxGroupTemplate->SetRenderingDisabledFlag(true, true);
     }
 }
+
 // match: 0x00FCF2C0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_GUIMenu_Widget_Grid::DeleteTemplateGroups()
 {
     if (m_bTemplateGroupBuilt == true) {

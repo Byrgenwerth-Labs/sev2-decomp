@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/PhysicalObject/Sniper2_ServerEntity_PhysicalObject.h"
 #include "Inventory/Items/Sniper2_InventoryItem_Trap.h"
 
@@ -22,7 +23,8 @@ public:
     Sniper2_ServerEntity_Trap(unsigned short usClassification, unsigned int uGuid, unsigned int uOwnerGuid);
     virtual ~Sniper2_ServerEntity_Trap();
     void Explode();
-    float GetCreationTimeStamp() const;
+    // match: 0x015D3250
+    float GetCreationTimeStamp() const { return m_fCreationTimestamp; }
     unsigned int GetPlayerWhoDestroyedThisTrap();
     virtual void SetThisAndClientsAsDestroyed(); // vtable +0x58
     virtual void Update();
@@ -62,6 +64,6 @@ protected:
 public:
     typedef Sniper2_ServerEntity_PhysicalObject PARENT;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
     static Asura_Hashed_List<Sniper2_ServerEntity_Trap> s_xList;
 };

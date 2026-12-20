@@ -6,8 +6,7 @@ class Asura_Chunk_Stream;
 class Asura_Vector_2;
 class Axon_Project_Brain;
 
-// guess: Sniper2_Behaviour_BTA_GetSquadTargetingData: out-of-line functions in Sniper2_Behaviour_BTA_GetSquadTargetingData.cpp (6)
-// pdbx: 0x172F7, 64 bytes, vtable 0x019CC698
+// vtable: 0x019CC698
 class Sniper2_Behaviour_BTA_GetSquadTargetingData : public Axon_Behaviour_BTA_Base {
 public:
     typedef Axon_Behaviour_BTA_Base PARENT;
@@ -21,5 +20,5 @@ protected:
     Axon_Project_Brain &GetProjectBrain();
 private:
     /* 0x003C */ Axon_Project_Brain &m_xProjectBrain;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

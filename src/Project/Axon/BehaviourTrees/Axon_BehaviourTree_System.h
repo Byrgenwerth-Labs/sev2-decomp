@@ -9,16 +9,20 @@ class Axon_BehaviourParams;
 // pdbx: 0x2085, 12 bytes
 class Axon_BehaviourTree {
 public:
+    // match: 0x00DE32B0
     Axon_BehaviourTree() : m_uHashID(0u), m_uNodeIDMarker(0u), m_pxRootNode(NULL) {}
-    Axon_BehaviourTree(const Asura_String &xName);
+    // match: 0x00DE2E10
+    Axon_BehaviourTree(const Asura_String &xName) : m_uHashID(CalculateUniqueID(xName)), m_uNodeIDMarker(0u), m_pxRootNode(NULL) {}
     ~Axon_BehaviourTree();
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     bool WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     void SetHashID(const unsigned int uHashID);
+    // match: 0x00DE2E90
     unsigned int GetHashID() const { return m_uHashID; }
     unsigned int AllocateNewNodeID();
     // match: 0x01892350
     void SetRootNode(Axon_BehaviourParams *pxParams) { m_pxRootNode = pxParams; }
+    // match: 0x00DE37A0
     Axon_BehaviourParams *GetRootNode() { return m_pxRootNode; }
     // match: 0x014AAFA0
     const Axon_BehaviourParams *GetRootNode() const { return m_pxRootNode; }

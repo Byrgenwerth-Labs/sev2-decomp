@@ -12,6 +12,17 @@ class Asura_Vector_3;
 class Sniper2_Knowledge;
 class Sniper2_Knowledge_System;
 
+enum Sniper2_Sound_Types {
+    SNIPER2_SOUND_TYPE_LOUD_FOOTSTEP = 65536,
+    SNIPER2_SOUND_TYPE_THROWN_OBJECT = 65537,
+    SNIPER2_SOUND_TYPE_SNIPER_FIRE = 65538,
+    SNIPER2_SOUND_TYPE_SNIPER_RICOCHET = 65539,
+    SNIPER2_SOUND_TYPE_ENVIRONMENTAL = 65540,
+    SNIPER2_SOUND_TYPE_GRENADE = 65541,
+    SNIPER2_SOUND_TYPE_MAX = 65542,
+    SNIPER2_NUM_SOUND_TYPES = 6
+};
+
 // pdbx: 0x24C05, 52 bytes, vtable 0x019D488C
 class Sniper2_Sense_Hearing : public Axon_Sense<Sniper2_Knowledge> {
 public:

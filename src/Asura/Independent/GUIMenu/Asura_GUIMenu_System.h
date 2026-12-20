@@ -240,7 +240,8 @@ public:
     static unsigned int GetCurrentButtonPresses() { return s_uButtonInput; }
     static void SetControlMapIndexToUse(unsigned int uControllerIndex);
     static unsigned int GetCurrentControlMapIndex();
-    static Asura_ControlMap *GetCurrentControlMap();
+    // match: 0x016905C0
+    static Asura_ControlMap *GetCurrentControlMap() { return (s_uControlMapIndexInUse < Platform_GetNumControlMaps()) ? &s_pxMenuControlMaps[s_uControlMapIndexInUse] : NULL; }
     static void Platform_InitInputMappings();
     static void Platform_ShutdownInputMappings();
     static void Platform_BeginTextInput(const wchar_t *wszMessage, wchar_t *wszBuffer, unsigned int uBufferMaxChars, unsigned int &uCursorPosition, bool bClear);

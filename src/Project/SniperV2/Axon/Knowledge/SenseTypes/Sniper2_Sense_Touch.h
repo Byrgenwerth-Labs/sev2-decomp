@@ -29,7 +29,8 @@ public:
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     virtual void TargetingPrioritiesChanged(); // vtable +0x20
     virtual void NewTouchData(const unsigned int uSourceGuid, const unsigned int uClassification, const float fDamage, const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xDirection, const unsigned int uDamageType, const float fDistance); // vtable +0x24
-    const Asura_Hashed_List<Sniper2_Knowledge> *GetList() const;
+    // match: 0x014C0520
+    const Asura_Hashed_List<Sniper2_Knowledge> *GetList() const { return &m_xTouchList; }
     Sniper2_Knowledge *GetKnowledgeByID(unsigned int uKnowledgeID);
     void DestroyAllKnowledge();
     static void SetTouchDuration(const float fDuration);

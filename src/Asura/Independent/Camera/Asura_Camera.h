@@ -305,9 +305,6 @@ public:
     static float GetXOverYAspectRatio();
     static float GetYOverXAspectRatio();
 
-
-
-
     // match: 0x01145530
     static float GetTanHalfFovX() { return s_pxCurrentCamera->m_fTanHalfFovX; }
     // match: 0x01145570

@@ -19,63 +19,89 @@ public:
     void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
     bool IsDestroyed() const;
     bool IsFull() const;
-    unsigned int GetTypeHash() const;
+    unsigned int GetTypeHash() const { return m_uTypeHash; }
     void SetTypeHash(unsigned int);
     unsigned int GetImpactDamageTypeHash() const;
-    void SetImpactDamageTypeHash(unsigned int uType);
+    // match: 0x0169F0B0
+    void SetImpactDamageTypeHash(unsigned int uType) { m_uImpactTypeHash = uType; }
     unsigned int GetCollisionTypeHash() const;
-    void SetCollisionTypeHash(unsigned int uType);
+    // match: 0x0169F100
+    void SetCollisionTypeHash(unsigned int uType) { m_uCollisionTypeHash = uType; }
     unsigned int GetRicochetCollisionTypeHash() const;
-    void SetRicochetCollisionTypeHash(unsigned int uType);
+    // match: 0x0169F150
+    void SetRicochetCollisionTypeHash(unsigned int uType) { m_uRicochetCollisionTypeHash = uType; }
     unsigned int GetExitCollisionTypeHash() const;
-    void SetExitCollisionTypeHash(unsigned int uType);
+    // match: 0x0169F1A0
+    void SetExitCollisionTypeHash(unsigned int uType) { m_uExitCollisionTypeHash = uType; }
     unsigned int GetTrailPFXHash() const;
-    void SetTrailPFXHash(unsigned int uHash);
+    // match: 0x0169F1F0
+    void SetTrailPFXHash(unsigned int uHash) { m_uTrailPFXHash = uHash; }
     unsigned int GetTrailRicochetPFXHash() const;
-    void SetTrailRicochetPFXHash(unsigned int uHash);
-    unsigned int GetWhizzBySoundHash() const;
-    void SetWhizzBySoundHash(unsigned int uHash);
-    unsigned int GetMuzzleFlashHash() const;
-    void SetMuzzleFlashHash(unsigned int uHash);
+    // match: 0x0169F240
+    void SetTrailRicochetPFXHash(unsigned int uHash) { m_uTrailRicochetPFXHash = uHash; }
+    // match: 0x0169F830
+    unsigned int GetWhizzBySoundHash() const { return m_uWhizzBySoundHashModifier; }
+    // match: 0x0169F290
+    void SetWhizzBySoundHash(unsigned int uHash) { m_uWhizzBySoundHashModifier = uHash; }
+    // match: 0x0169F870
+    unsigned int GetMuzzleFlashHash() const { return m_uMuzzleFlashPFX; }
+    // match: 0x0169F2E0
+    void SetMuzzleFlashHash(unsigned int uHash) { m_uMuzzleFlashPFX = uHash; }
     unsigned int GetShellCasingHash() const;
-    void SetShellCasingHash(unsigned int uHash);
+    // match: 0x0169F330
+    void SetShellCasingHash(unsigned int uHash) { m_uShellCasingHash = uHash; }
     unsigned int GetAmmoQuantity() const;
     void SetAmmoQuantity(unsigned int uAmmo);
     void AddAmmoQuantity(unsigned int uAmmo);
     void ReduceAmmoQuantity(unsigned int uAmmo);
-    unsigned int GetMaxQuantity() const;
-    void SetMaxQuantity(unsigned int uAmmo);
+    // match: 0x0169EAB0
+    unsigned int GetMaxQuantity() const { return m_uMaxQuantity; }
+    // match: 0x0169F380
+    void SetMaxQuantity(unsigned int uAmmo) { m_uMaxQuantity = uAmmo; }
     bool GetUnlimited() const;
-    void SetUnlimited(bool bUnlimited);
+    // match: 0x0169EB60
+    void SetUnlimited(bool bUnlimited) { m_bUnlimited = bUnlimited; }
     float GetWindDrift() const;
-    void SetWindDrift(float fDrift);
+    // match: 0x0169F3D0
+    void SetWindDrift(float fDrift) { m_fBulletWindDrift = fDrift; }
     float GetBulletGravity() const;
-    void SetBulletGravity(float fGravity);
+    // match: 0x0169F420
+    void SetBulletGravity(float fGravity) { m_fBulletGravity = fGravity; }
     float GetDamageModifier() const;
-    void SetDamageModifier(float fDamage);
+    // match: 0x0169F470
+    void SetDamageModifier(float fDamage) { m_fDamageModifier = fDamage; }
     float GetDamageRadius() const;
-    void SetDamageRadius(float fRadius);
+    // match: 0x0169F4C0
+    void SetDamageRadius(float fRadius) { m_fDamageRadius = fRadius; }
     float GetWhizzByModifier() const;
-    void SetWhizzByModifier(float fRadius);
+    // match: 0x0169F510
+    void SetWhizzByModifier(float fRadius) { m_fWhizzByRadiusModifier = fRadius; }
     float GetMaxSpreadModifier() const;
-    void SetMaxSpreadModifier(float fSpread);
+    // match: 0x0169F560
+    void SetMaxSpreadModifier(float fSpread) { m_fMaxSpreadModifier = fSpread; }
     float GetMinSpreadModifier() const;
-    void SetMinSpreadModifier(float fSpread);
+    // match: 0x0169F5B0
+    void SetMinSpreadModifier(float fSpread) { m_fMinSpreadModifier = fSpread; }
     float GetSpreadHeatUpModifier() const;
-    void SetSpreadHeatUpModifier(float fHeatUp);
+    // match: 0x0169F600
+    void SetSpreadHeatUpModifier(float fHeatUp) { m_fSpreadHeatUpModifier = fHeatUp; }
     float GetRecoilModifier() const;
-    void SetRecoilModifier(float fRecoil);
+    // match: 0x0169F650
+    void SetRecoilModifier(float fRecoil) { m_fRecoilModifier = fRecoil; }
     float GetPenetrationModifier() const;
-    void SetPenetrationModifier(float fPenetration);
+    // match: 0x0169F6A0
+    void SetPenetrationModifier(float fPenetration) { m_fPenetrationModifier = fPenetration; }
     float GetSurfaceTypeRicochetModifier() const;
-    void SetSurfaceTypeRicochetModifier(float fMod);
+    // match: 0x0169F6F0
+    void SetSurfaceTypeRicochetModifier(float fMod) { m_fSurfaceTypeRicochetModifier = fMod; }
     float GetImpulseStrength() const;
-    void SetImpulseStrength(float fImpulse);
+    // match: 0x0169F740
+    void SetImpulseStrength(float fImpulse) { m_fImpulseStrength = fImpulse; }
     void Reset();
     void OverrideEffects(Sniper2_RangedWeapon_ClientEffectsHandler *pxClientEffectsHandler);
 private:
     bool InitFromBlueprint();
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 14;
     static const unsigned int uMIN_SUPPORTED_CHUNK_VERSION;
     /* 0x0000 */ unsigned int m_uTypeHash;
     /* 0x0004 */ unsigned int m_uImpactTypeHash;

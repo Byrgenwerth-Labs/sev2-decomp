@@ -80,3 +80,76 @@ inline Asura_LightShaft_Parameters::Asura_LightShaft_Parameters()
 
     SetDefaults();
 }
+
+// match: 0x00DD2560
+inline void Asura_LightShaft_Parameters::SetDefaults()
+{
+    m_xPosition.Zero();
+    m_xOrientation.Identity();
+    m_uFlags = 0u;
+
+    m_afRadii[0] = 1.0f;
+    m_afRadii[1] = 2.0f;
+
+    m_afDistances[0] = 0.0f;
+    m_afDistances[1] = 5.0f;
+
+    m_axColours[0] = Asura_RGBA(1.0f, 1.0f, 1.0f, 1.0f);
+    m_axColours[1] = Asura_RGBA(0.0f, 0.0f, 0.0f, 1.0f);
+
+    m_axTextureIDs[0] = 0u;
+    m_axTextureIDs[1] = 0u;
+    m_axTextureNames[0] = "";
+    m_axTextureNames[1] = "";
+    m_afTextureUScales[0] = 1.0f;
+    m_afTextureUScales[1] = 1.0f;
+    m_afTextureScrollRates[0] = 0.0f;
+    m_afTextureScrollRates[1] = 0.0f;
+
+    m_fFadeoutStart = 100.0f;
+    m_fFadeoutDist = 50.0f;
+
+    m_fFadeCloseStart = 0.0f;
+    m_fFadeCloseDist = 10.0f;
+
+    m_xCoronaTextureID = 0u;
+    m_xCoronaTextureName = "";
+    m_fCoronaSize = 3.0f;
+    m_fCoronaAngleRange = 0.6f;
+    m_fCoronaDepth = 2.0f;
+    m_xCoronaColour = Asura_RGBA(1.0f, 1.0f, 1.0f, 1.0f);
+}
+
+// match: 0x00DD3360
+inline Asura_LightShaft_Parameters &Asura_LightShaft_Parameters::operator=(const Asura_LightShaft_Parameters &xParams)
+{
+    CopyToThis(xParams);
+    return *this;
+}
+
+// match: 0x00DD33C0
+inline void Asura_LightShaft_Parameters::CopyToThis(const Asura_LightShaft_Parameters &xParams)
+{
+    m_xPosition = xParams.m_xPosition;
+    m_xOrientation = xParams.m_xOrientation;
+    m_uFlags = xParams.m_uFlags;
+    for (unsigned int u = 0u; u < 2u; u++) {
+        m_afRadii[u] = xParams.m_afRadii[u];
+        m_afDistances[u] = xParams.m_afDistances[u];
+        m_axColours[u] = xParams.m_axColours[u];
+        m_axTextureIDs[u] = xParams.m_axTextureIDs[u];
+        m_axTextureNames[u] = xParams.m_axTextureNames[u];
+        m_afTextureUScales[u] = xParams.m_afTextureUScales[u];
+        m_afTextureScrollRates[u] = xParams.m_afTextureScrollRates[u];
+    }
+    m_fFadeoutStart = xParams.m_fFadeoutStart;
+    m_fFadeoutDist = xParams.m_fFadeoutDist;
+    m_fFadeCloseStart = xParams.m_fFadeCloseStart;
+    m_fFadeCloseDist = xParams.m_fFadeCloseDist;
+    m_xCoronaTextureID = xParams.m_xCoronaTextureID;
+    m_xCoronaTextureName = xParams.m_xCoronaTextureName;
+    m_fCoronaSize = xParams.m_fCoronaSize;
+    m_fCoronaAngleRange = xParams.m_fCoronaAngleRange;
+    m_fCoronaDepth = xParams.m_fCoronaDepth;
+    m_xCoronaColour = xParams.m_xCoronaColour;
+}

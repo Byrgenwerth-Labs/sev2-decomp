@@ -70,8 +70,10 @@ public:
     static bool CanUseForSurfaceReorientation(unsigned int uGuid);
     virtual void SendDamageMessageToClient(const Sniper2_EntityDamage_ApplyToEntity &xDamage); // vtable +0x0C
     Asura_Physics_Object *GetPhysicsObject() const;
-    bool HasPhysicsObject() const;
-    void SetOwnerGuid(unsigned int uOwner);
+    // match: 0x015C4310
+    bool HasPhysicsObject() const { return m_pxDynamicObject != NULL; }
+    // match: 0x015C3C50
+    void SetOwnerGuid(unsigned int uOwner) { m_uOwnerGuid = uOwner; }
     unsigned int GetOwnerGuid() const;
     virtual bool IsADeadBody() const; // vtable +0x10
     virtual bool ShouldTakeDamage(const Sniper2_EntityDamage_RequestVictim &xDamage); // vtable +0x14

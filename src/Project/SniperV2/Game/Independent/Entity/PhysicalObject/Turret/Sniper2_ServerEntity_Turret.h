@@ -1,19 +1,19 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/PhysicalObject/Sniper2_ServerEntity_PhysicalObject.h"
 
 class Asura_Blueprint;
 class Asura_Chunk_Memory_Stream;
 class Asura_Chunk_Stream;
 class Asura_Entity;
-template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Asura_Vector_3;
 class Sniper2_InventoryWeapon_RangedWeapon;
 class Sniper2_Inventory_System;
 class Sniper2_ServerEntity_Actor;
 
-// pdbx: 0x24CAB, 316 bytes, vtable 0x019EAFA0
+// vtable: 0x019EAFA0
 class Sniper2_ServerEntity_Turret : public Sniper2_ServerEntity_PhysicalObject {
 public:
     enum {
@@ -22,14 +22,17 @@ public:
     Sniper2_ServerEntity_Turret(unsigned int uGUID);
     virtual ~Sniper2_ServerEntity_Turret();
     static Sniper2_ServerEntity_Turret *FindEntity(unsigned int uGuid);
-    static const Asura_Hashed_List<Sniper2_ServerEntity_Turret> *GetList();
+    // match: 0x015FEA20
+    static const Asura_Hashed_List<Sniper2_ServerEntity_Turret> *GetList() { return &s_xList; }
     static Asura_Entity *Create(unsigned int uGUID);
     static unsigned int GetTurretInUseRange(const Sniper2_ServerEntity_Actor *pxActor);
     void GetMountPosition(Asura_Vector_3 &xPosition);
     void UpdateIgnorePhysics();
-    void SetOccupierGuid(unsigned int uOccupier);
+    // match: 0x015FEF70
+    void SetOccupierGuid(unsigned int uOccupier) { m_uOccupier = uOccupier; }
     unsigned int GetOccupierGuid() const;
-    virtual Sniper2_Inventory_System *GetInventorySystem() const;
+    // match: 0x015FDB70
+    virtual Sniper2_Inventory_System *GetInventorySystem() const { return m_pxInventorySystem; }
     virtual Sniper2_InventoryWeapon_RangedWeapon *GetCurrentWeapon() const;
     bool IsPositionInFieldOfFire(const Asura_Vector_3 &xPosition) const;
     virtual void Update();
@@ -42,7 +45,8 @@ public:
     void SetupInventory();
     float GetHorizAngleLimit() const;
     float GetVertAngleLimit() const;
-    float GetDelayForRemanning() const;
+    // match: 0x015FEFC0
+    float GetDelayForRemanning() const { return m_fDelayForRemanning; }
     float GetTimeForNextOccupancy() const;
 protected:
     virtual void OnEntityDeactivateMessage();

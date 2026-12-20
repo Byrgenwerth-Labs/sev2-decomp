@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/PhysicalObject/Asura_ServerEntity_PhysicalObject.h"
 
 class Asura_Chunk_Stream;
@@ -13,6 +14,7 @@ class Asura_ServerNode_LiftSpline;
 class Asura_Vector_3;
 
 // pdbx: 0x16081, 180 bytes, vtable 0x0195228C
+// vtable: 0x0195228C
 class Asura_ServerEntity_Lift : virtual public Asura_ServerEntity_PhysicalObject {
 public:
     static Asura_ServerEntity_Lift *FindEntity(unsigned int);
@@ -24,25 +26,33 @@ public:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     bool IsRunning() const;
-    bool GetReversing() const;
+    // match: 0x00E2C1E0
+    bool GetReversing() const { return m_bReversing; }
     void SetRunning(const bool bRunning);
     void SetReversing(bool bReversing);
     void GotoNode(unsigned int uGuid);
     void TeleportToNode(unsigned int uGuid);
     bool GetAutoReverse() const;
-    float GetProgress() const;
-    unsigned int GetSplineGuid() const;
+    // match: 0x00E2FF30
+    float GetProgress() const { return m_fProgress; }
+    // match: 0x00E2FF70
+    unsigned int GetSplineGuid() const { return m_uSplineGuid; }
     unsigned int *GetSplineGuidPtr();
     bool GetPauseOnCollide() const;
     bool GetCollideEnv() const;
     bool GetCollideStatic() const;
     bool GetCollideDynamic() const;
-    void SetAutoReverse(bool bAutoReverse);
+    // match: 0x00E2C440
+    void SetAutoReverse(bool bAutoReverse) { m_bAutoReverse = bAutoReverse; }
     void SetProgress(float);
-    void SetPauseOnCollide(bool bPauseOnCollide);
-    void SetCollideEnv(bool bCollideEnv);
-    void SetCollideStatic(bool bCollideStatic);
-    void SetCollideDynamic(bool bCollideDynamic);
+    // match: 0x00E2C4A0
+    void SetPauseOnCollide(bool bPauseOnCollide) { m_bPauseOnCollide = bPauseOnCollide; }
+    // match: 0x00E2C500
+    void SetCollideEnv(bool bCollideEnv) { m_bCollideEnv = bCollideEnv; }
+    // match: 0x00E2C560
+    void SetCollideStatic(bool bCollideStatic) { m_bCollideStatic = bCollideStatic; }
+    // match: 0x00E2C5C0
+    void SetCollideDynamic(bool bCollideDynamic) { m_bCollideDynamic = bCollideDynamic; }
     unsigned int GetStartSoundEventHash() const;
     unsigned int GetStopSoundEventHash() const;
     unsigned int *GetStartSoundEventHashPointer();

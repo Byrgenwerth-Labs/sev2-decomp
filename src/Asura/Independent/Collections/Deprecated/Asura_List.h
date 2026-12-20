@@ -441,19 +441,19 @@ inline void Asura_List<T>::RemoveNodeFromList(Asura_List_Node<T> *pxNode)
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x0166ABC0
+template<class T>
+inline const T *Asura_List<T>::GetEntryByIndex(int iIndex) const
+{
+    if (iIndex < 0 || iIndex >= m_iNumEntries) {
+        return NULL;
+    }
+    const Asura_List_Node<T> *pxCurNode = m_pxHead;
+    while (iIndex--) {
+        pxCurNode = pxCurNode->m_pxNext;
+    }
+    return pxCurNode->m_pxObject;
+}
 
 
 
