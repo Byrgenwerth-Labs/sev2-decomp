@@ -664,8 +664,8 @@ bool RenderFlatLine(const bool bWorldSpace, const bool bIgnoreZBuffer)
 
     return true;
 }
-
 // match: 0x0115EA50
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool RenderArrow(const bool bWorldSpace, const bool bIgnoreZBuffer) {
     Asura_Vector_3 xStart;
     if (!ReadVector(xStart, false)) {
@@ -1839,7 +1839,6 @@ bool AddData(const void *const pData, const unsigned int uNumBytes, bool bAddToS
     Asura_Mem::Copy(*pucListNext, pData, uNumBytes);
     *pucListNext += uNumBytes;
     return true;
-
 }
 // match: 0x01165CB0
 bool AddFloat(const float fValue, bool bAddToStaticData)
@@ -1915,6 +1914,7 @@ bool AddString(const char *const szString, const unsigned int uNumBytes, bool bA
 {
     return AddData(szString, uNumBytes, bAddToStaticData);
 }
+
 // match: 0x01166110
 bool AddHeader(ASURA_DO_COMMAND eCommand, const bool bWorldSpace, const bool bIgnoreZBuffer, float fTime, bool bAddToStaticData)
 {

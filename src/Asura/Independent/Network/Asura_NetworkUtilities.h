@@ -1,6 +1,7 @@
 #pragma once
 
-template <typename T> class Asura_AbstractClassFactory;
+#include "Core/Asura_ClassFactory.h"
+
 struct Asura_NetAddress;
 class Asura_NetPlayerID;
 class Asura_NetSocket;
@@ -9,11 +10,31 @@ class Asura_ReliableSocket_Listener;
 
 // pdbx: 0x9AB2, 4 bytes, vtable 0x019864B4
 class Asura_NetworkUtilities {
+    friend class Asura_NetPlayerID;
 public:
     typedef Asura_AbstractClassFactory<Asura_NetworkUtilities> ClassFactory;
     virtual unsigned int GetClassHash() const = 0; // vtable +0x00
-    virtual Asura_NetworkUtilities *Duplicate() const; // vtable +0x04
-    static Asura_AbstractClassFactory<Asura_NetworkUtilities> &GetClassFactory();
+    // match: 0x0107E9A0
+    // Asura_NetworkUtilities::Duplicate
+    virtual Asura_NetworkUtilities *Duplicate() const
+    {
+        Asura_NetworkUtilities *pxNewClass;
+        if (GetClassFactory().Create(*this, pxNewClass, true))
+        {
+            return pxNewClass;
+        }
+        else
+        {
+            return NULL;
+        }
+    }
+    // match: 0x0107EA60
+    // Asura_NetworkUtilities::GetClassFactory
+    static Asura_AbstractClassFactory<Asura_NetworkUtilities> &GetClassFactory()
+    {
+        static Asura_AbstractClassFactory<Asura_NetworkUtilities> xClassFactory;
+        return xClassFactory;
+    }
     virtual ~Asura_NetworkUtilities(); // vtable +0x08
     static const Asura_NetAddress &GetLoopbackAddress();
     static const Asura_NetPlayerID *GetLocalPlayerID();
@@ -75,6 +96,11 @@ public:
     void Clear();
     bool FillWithLocalPlayer();
     void ChangeByteOrder();
-    bool operator==(const Asura_NetPlayerID &xOther) const;
+    // match: 0x0107EE00
+    // Asura_NetPlayerID::operator==
+    bool operator==(const Asura_NetPlayerID &xOther) const
+    {
+        return Asura_NetworkUtilities::GetInstance()->API_Compare(*this, xOther) == true;
+    }
     bool operator!=(const Asura_NetPlayerID &) const;
 };

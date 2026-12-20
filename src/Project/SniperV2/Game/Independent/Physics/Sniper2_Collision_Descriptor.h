@@ -1,9 +1,8 @@
 #pragma once
 
 #include "Physics/Asura_Physics_Object.h"
-
-class Asura_Collision_Box;
-template <typename T> class Asura_TemplateHashTree;
+#include "Collections/Deprecated/Asura_HashTree.h"
+#include "Dynamics/Asura_Collision_Object.h"
 
 // pdbx: 0x10DA8, 8 bytes
 class Sniper2_Collision_Descriptor {
@@ -12,7 +11,11 @@ public:
 private:
     Sniper2_Collision_Descriptor(const Sniper2_Collision_Descriptor &);
 public:
-    ~Sniper2_Collision_Descriptor();
+    // match: 0x017618A0
+    ~Sniper2_Collision_Descriptor()
+    {
+        delete m_pxCollisionBox;
+    }
     void InitialiseFromBlueprint(const unsigned int uBlueprintHash);
     const Asura_Collision_Box *GetCollisionBox() const;
     Asura_Physics_Object::COLLISION_PROXY GetCollisionProxy() const;

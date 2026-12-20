@@ -136,9 +136,13 @@ public:
     void SetInitialMoveVelocity(const Asura_Vector_3 &xVelocity);
     void SetInitialMoveVelocity(const Asura_AVector3 &);
     void GetLSMOInitialOrientation(Asura_Quat &) const;
-    void GetLSMOCurrentOrientation(Asura_Quat &xOrientation) const;
+    // match: 0x00E4E4C0
+    // Asura_Movement_System::GetLSMOCurrentOrientation
+    void GetLSMOCurrentOrientation(Asura_Quat &xOrientation) const { xOrientation = m_xLSMOCurrentOrientation; }
     void GetLSMOPreviousOrientation(Asura_Quat &) const;
-    void GetLSMOFinalOrientation(Asura_Quat &xOrientation) const;
+    // match: 0x00E4E520
+    // Asura_Movement_System::GetLSMOFinalOrientation
+    void GetLSMOFinalOrientation(Asura_Quat &xOrientation) const { xOrientation = m_xLSMOFinalOrientation; }
     void GetLSMOInitialPosition(Asura_AVector3 &) const;
     void GetLSMOCurrentPosition(Asura_AVector3 &xPosition) const;
     void GetLSMOPreviousPosition(Asura_AVector3 &) const;
@@ -186,8 +190,10 @@ private:
     /* 0x0144 */ unsigned int m_uFirstMoveInChain;
     union {
         /* 0x0148 */ unsigned int m_uFlags;
-        /* 0x0148:0 */ unsigned int m_bUpdatingCurrentMove : 1;
-        /* 0x0148:1 */ unsigned int m_bSendChainCompleteMessages : 1;
+        struct {
+            /* 0x0148:0 */ unsigned int m_bUpdatingCurrentMove : 1;
+            /* 0x0148:1 */ unsigned int m_bSendChainCompleteMessages : 1;
+        };
     };
     static Asura_TemplateHashTree<Asura_Movement_System *> s_xDeferredUpdateTree;
     static bool s_bUseDeferredUpdate;

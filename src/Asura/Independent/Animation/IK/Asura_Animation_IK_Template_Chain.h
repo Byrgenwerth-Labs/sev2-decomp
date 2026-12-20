@@ -34,7 +34,7 @@ public:
 
     // match: 0x00BDE360
     // Asura_Animation_IK_Template_Chain::GetNumBones
-    unsigned int GetNumBones() const { return m_uBoneArraySize; }
+    unsigned int GetNumBones() const { return m_uBoneArraySize - 1; }
 
     virtual bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
 

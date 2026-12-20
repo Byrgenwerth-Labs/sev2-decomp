@@ -12,7 +12,12 @@ class Asura_CollisionMesh;
 class Asura_Collision_Object;
 class Asura_Comp_Quat_Fast;
 class Asura_Hierarchy_Bone;
-class Asura_Hierarchy_Bone_QuatKeyFrame;
+// pdbx: 0x6626, 20 bytes
+class Asura_Hierarchy_Bone_QuatKeyFrame {
+public:
+    /* 0x0000 */ Asura_Quat Quat;
+    /* 0x0010 */ float Time;
+};
 class Asura_Hierarchy_Bone_RestFrame;
 class Asura_Hierarchy_Section;
 class Asura_Hierarchy_Skin_Normal;
@@ -42,8 +47,20 @@ private:
 // pdbx: 0x6622, 16 bytes
 class Asura_Hierarchy_Bone_Anim {
 public:
-    Asura_Hierarchy_Bone_Anim();
-    ~Asura_Hierarchy_Bone_Anim();
+    Asura_Hierarchy_Bone_Anim()
+    {
+        KeyFrames = NULL;
+        Positions = NULL;
+        ConstantOffset = false;
+        NumberOfKeyFrames = 0;
+    }
+    ~Asura_Hierarchy_Bone_Anim()
+    {
+        delete[] KeyFrames;
+        KeyFrames = NULL;
+        delete[] Positions;
+        Positions = NULL;
+    }
     void Initialise(int numberOfKeyFrames, bool constantOffset);
     void InitialiseForCompressed(int, bool);
     const Asura_Hierarchy_Bone_Anim &operator=(const Asura_Hierarchy_Bone_Anim &xAnim);
@@ -305,3 +322,12 @@ public:
     ~Asura_Hierarchy_Section();
     /* 0x0000 */ Asura_CollisionMesh *m_pxLOSMesh;
 };
+
+inline void Asura_Hierarchy_Anim::Initialise(int bones, float duration, bool bHasMovementData)
+{
+    ASURA_ASSERT(!BoneAnims, "Already initialised");
+    NumberOfBones = bones;
+    Duration = duration;
+    m_bHasMovementData = bHasMovementData;
+    BoneAnims = (GetBoneArraySize() > 0) ? new Asura_Hierarchy_Bone_Anim[GetBoneArraySize()] : NULL;
+}

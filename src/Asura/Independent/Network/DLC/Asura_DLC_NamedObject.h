@@ -7,7 +7,28 @@ public:
     Asura_DLC_NamedObject();
     virtual ~Asura_DLC_NamedObject() = 0;
     const wchar_t *GetUserFriendlyName() const;
-    unsigned int GetHashID() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014E3790
+    unsigned int GetHashID() const { return m_uTextStringHash; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &);
 
 private:

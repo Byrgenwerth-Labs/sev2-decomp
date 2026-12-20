@@ -110,9 +110,11 @@ class Asura_Event {
 public:
     class Cache {
     public:
-        static unsigned int GetStaticClassHash();
+        // match: 0x00D05420
+        static unsigned int GetStaticClassHash() { return 0x224B6B95u; }
         unsigned int GetClassHash() const;
-        Cache();
+        // match: 0x00D05500
+        Cache() : m_pxCondition(NULL), m_pxAction(NULL) {}
         Cache(const Asura_Event::Cache &xOther);
         Cache(const Asura_Event &xEvent, const Asura_EventContextCollection &xContexts);
         ~Cache();
@@ -123,7 +125,8 @@ public:
         static const unsigned int s_uChunkVersion;
         Asura_Event::Cache &operator=(const Asura_Event::Cache &);
     };
-    static unsigned int GetStaticClassHash();
+    // match: 0x00D05850
+    static unsigned int GetStaticClassHash() { return 0xE0518C0Du; }
     unsigned int GetClassHash() const;
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     bool WriteToChunkStream(Asura_Chunk_Stream &xStream) const;

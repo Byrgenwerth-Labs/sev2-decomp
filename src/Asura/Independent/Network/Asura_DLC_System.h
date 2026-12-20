@@ -97,7 +97,8 @@ public:
     // match: 0x0140D7F0
     Asura_DLC_DownloadedFileData(const unsigned int uUsageRestrictions) : m_uUsageRestrictions(uUsageRestrictions) { }
 
-    unsigned int GetUsageRestrictions() const;
+    // match: 0x010335E0
+    unsigned int GetUsageRestrictions() const { return m_uUsageRestrictions; }
 
 private:
     unsigned int m_uUsageRestrictions;

@@ -137,21 +137,21 @@ private:
     unsigned int m_uType;
 };
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template<class R>
+class Asura_Callback_Void : public Asura_Callback_Base<R> {
+    typedef R (__cdecl *CallbackFnPtr)();
+public:
+    Asura_Callback_Void(CallbackFnPtr);
+    Asura_Callback_Void();
+    void SetCallback(CallbackFnPtr);
+    virtual Asura_Callback_Base<R> *Clone() const;
+    virtual Asura_Callback_Base<R> *Clone(void *) const;
+    virtual R Execute() const;
+    virtual bool IsNull() const;
+    virtual unsigned int GetSize() const;
+private:
+    CallbackFnPtr m_pCallbackFnPtr;
+};
 
 
 

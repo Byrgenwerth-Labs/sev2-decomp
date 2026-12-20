@@ -1,8 +1,9 @@
 #pragma once
 
+#include "Collections/Deprecated/Asura_HashTree.h"
+
 template <typename T> class Asura_AbstractClassFactory;
 class Asura_Chunk_Stream;
-template <typename T> class Asura_TemplateHashTree;
 class Sniper2_Actor_AnimStateData;
 class Sniper2_Actor_AnimStateData_Directional_Region;
 class Sniper2_Actor_AnimStateData_RegionAngle;
@@ -69,12 +70,17 @@ enum Sniper2_MovementState {
 
 // pdbx: 0x97C1, 704 bytes
 class Sniper2_Actor_AnimWeaponStateData {
+    friend class Sniper2_Chunk_AnimStateData;
 public:
     Sniper2_Actor_AnimWeaponStateData();
     ~Sniper2_Actor_AnimWeaponStateData();
 private:
     static Sniper2_Actor_AnimWeaponStateData *GetWeaponDataByHash(const unsigned int uWeaponHash);
-    static Sniper2_Actor_AnimWeaponStateData *AddNewWeaponData(const unsigned int uWeaponHash);
+    // match: 0x014E1D60
+    static Sniper2_Actor_AnimWeaponStateData *AddNewWeaponData(const unsigned int uWeaponHash)
+    {
+        return s_xHashTree.AddNode(uWeaponHash);
+    }
     static void ResetStorage();
     /* 0x0000 */ Sniper2_Actor_AnimStateData *m_aaapxAnimStateData[4][11][4];
     static Asura_TemplateHashTree<Sniper2_Actor_AnimWeaponStateData> s_xHashTree;

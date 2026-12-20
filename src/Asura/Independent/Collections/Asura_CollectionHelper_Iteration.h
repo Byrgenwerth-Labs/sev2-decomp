@@ -3,8 +3,93 @@
 struct Asura_CollectionTag_UnsortedData {};
 struct Asura_IteratorTag_Forward {};
 struct Asura_IteratorTag_Bidirectional : public Asura_IteratorTag_Forward {};
+struct Asura_IteratorTag_RandomAccess : public Asura_IteratorTag_Bidirectional {};
 
-template<class Iterator> class Asura_CollectionIterator_Factory;
+template<class Iterator> class Asura_CollectionIterator_Factory {
+public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00CF3200
+    template<class Collection>
+    static Iterator CreateInvalid(Collection &xCollection)
+    {
+        return Iterator(false, xCollection);
+    }
+
+    // match: 0x00D25510
+    template<class Collection>
+    static Iterator Create(Collection &xCollection)
+    {
+        const bool bEmpty = xCollection.IsEmpty();
+
+        return Iterator(!bEmpty, xCollection);
+    }
+
+    // match: 0x00D258F0
+    template<class Collection, class Node>
+    static Iterator Create(Collection &xCollection, Node *pxInitial)
+    {
+        if (!pxInitial) {
+            return Iterator(false, xCollection);
+        } else {
+            return Iterator(xCollection, *pxInitial);
+        }
+    }
+};
 
 template <typename TBaseIter, typename TData>
 class Asura_IteratorAdapter_KeyDataPair : public TBaseIter {
@@ -17,10 +102,14 @@ public:
     typedef TData DataType;
 
     Asura_IteratorAdapter_KeyDataPair();
-    Asura_IteratorAdapter_KeyDataPair(const Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &);
-    Asura_IteratorAdapter_KeyDataPair(const TBaseIter &);
+    // match: 0x00D01CC0
+    Asura_IteratorAdapter_KeyDataPair(const Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &xOther) : PARENT(xOther) {}
+    // match: 0x00D01C60
+    Asura_IteratorAdapter_KeyDataPair(const TBaseIter &xIterator) : PARENT(xIterator) {}
     Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &operator=(const Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &);
-    KeyType GetKey();
+    // match: 0x00D01740
+    KeyType GetKey() { return PARENT::GetData().GetValue1(); }
     TData *GetDataPointer();
-    TData &GetData();
+    // match: 0x00D017A0
+    TData &GetData() { return PARENT::GetData().GetValue2(); }
 };

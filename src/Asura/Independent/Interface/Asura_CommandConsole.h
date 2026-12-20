@@ -41,7 +41,9 @@ public:
         VarBase &SetPointerToModifiedFlag(bool *pbModified);
         VarBase &MakeReadOnly();
         VarBase &SetHelpText(const char *);
-        VarBase &SetRemoveType(REMOVE eRemove);
+        // match: 0x00BD7A00
+        // Asura_CommandConsole::VarBase::SetRemoveType
+        VarBase &SetRemoveType(REMOVE eRemove) { m_eRemove = eRemove; return *this; }
         VarBase &SetRestrictions(unsigned int);
         bool IsValid();
         static VarBase &GetDummy();

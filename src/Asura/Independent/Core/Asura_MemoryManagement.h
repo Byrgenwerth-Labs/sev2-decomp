@@ -114,10 +114,18 @@ enum ASURA_ALIGN_ID {
     ASURA_ALIGN_32768_BYTE = 32768,
 };
 
-// addr: 0x00C676E0
-void *__cdecl Asura_Allocate(unsigned int uNumBytes, const char *szFile, int iLine, unsigned int uReturnAddr);
-// addr: 0x00C67760
-void __cdecl Asura_Deallocate(void *pMem, const char *szFile, int iLine);
+// match: 0x00C676E0
+inline void *__cdecl Asura_Allocate(unsigned int uNumBytes, const char *szFile, int iLine, unsigned int uReturnAddr)
+{
+    const unsigned int uPlatformFlags = 0u;
+    const unsigned int uAlignment = 0u;
+    return Asura_MemoryManagement_System::Allocate(uNumBytes, ASURA_ALLOC, uPlatformFlags, szFile, iLine, uAlignment, uReturnAddr);
+}
+// match: 0x00C67760
+inline void __cdecl Asura_Deallocate(void *pMem, const char *szFile, int iLine)
+{
+    Asura_MemoryManagement_System::Deallocate(pMem, ASURA_DEALLOC, szFile, iLine);
+}
 extern "C" {
 void *__cdecl Asura_C_Allocate(unsigned int uNumBytes, unsigned int uAlignment, const char *szFile, int iLine, unsigned int uReturnAddr);
 void __cdecl Asura_C_Deallocate(void *pMem, const char *szFile, int iLine);

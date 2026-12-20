@@ -1,10 +1,12 @@
 #pragma once
 
+#include "Core/Asura_StringBuffer.h"
+#include "Core/Asura_TextureManagement.h"
+
 class Asura_Animation;
 class Asura_Entity_Renderable;
 class Asura_Semaphore;
 class Asura_String;
-template <int N> class Asura_StringBuffer;
 
 // pdbx: 0x18607, 40 bytes
 class Asura_Streaming_Texture {
@@ -19,7 +21,21 @@ public:
         AST_ERROR = 6,
     };
     void Initialise(unsigned int, int);
-    void Initialise(unsigned int uHashID, unsigned int uPositionInFile, unsigned int uFileSize, unsigned int uChunkFlags);
+    // match: 0x00C64B00
+    // Asura_Streaming_Texture::Initialise
+    void Initialise(unsigned int uHashID, unsigned int uPositionInFile, unsigned int uFileSize, unsigned int uChunkFlags)
+    {
+        m_uHashID = uHashID;
+        m_uPositionInFile = uPositionInFile;
+        m_uFileSize = uFileSize;
+        m_iTextureIndex = Asura_Texture_Management::GetIndexFromHashID(uHashID);
+        m_uPriority = 0;
+        m_uChunkFlags = uChunkFlags;
+        m_uLastUsedFrameStamp = 0;
+        m_eStatus = AST_NOTLOADED;
+        m_bForceUnload = false;
+        m_iTextureUsage = -1;
+    }
     void AddTextureUsage(int);
     int GetTextureIndex() const;
     unsigned int GetPriority() const;
@@ -56,6 +72,7 @@ private:
 
 // pdbx: 0x24DE8, 1 bytes
 class Asura_Texture_Streaming_System {
+    friend class Asura_Chunk_Texture_Streaming;
 public:
     static void Initialise();
     static void Reset();

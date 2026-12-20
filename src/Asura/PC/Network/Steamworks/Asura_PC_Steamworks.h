@@ -469,5 +469,15 @@ private:
 
 
 
+
+
 // match: 0x013E8510
 inline void Asura_PC_Steamworks::BypassApplicationMutex() { s_bShouldUseAppMutex = false; }
+
+
+
+
+
+
+// match: 0x013F82B0
+inline bool Asura_PC_Steamworks::IsUsingGameSocket(ASURA_PC_STEAMWORKS_GAMESOCKET_TYPE eType) { return s_eGameSocketType == eType; }
