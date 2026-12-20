@@ -176,7 +176,8 @@ public:
     static Asura_GUIMenu_Menu_Page *GetMenuPageByIndex(unsigned int uIndex);
     static Asura_GUIMenu_Menu_Page *GetMenuPageByID(unsigned int uHashID);
     static bool RemoveFromMenuList(Asura_GUIMenu_Menu_Page *pxMenuPage);
-    static unsigned int GetCurrentMenuListCount();
+    // match: 0x00F590B0
+    static unsigned int GetCurrentMenuListCount() { return s_uMenuPageCount; }
     static Asura_GUIMenu_Root *FindRootObjectByID(unsigned int uHashID);
     static Asura_GUIMenu_Widget_Base *FindWidgetObjectByID(unsigned int uHashID);
     static Asura_GUIMenu_Menu_Page *FindParentMenuOfObjectID(unsigned int uHashID);

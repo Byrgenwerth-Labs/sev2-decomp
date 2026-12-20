@@ -52,7 +52,8 @@ public:
     static bool DiskExists();
     static bool FileExists(const char *);
     static unsigned int GetFileSize(const int);
-    static unsigned int GetFileSize(const char *);
+    // match: 0x00F5A580
+    static unsigned int GetFileSize(const char *szFilename) { return Platform_GetFileSize(szFilename); }
     static const Asura_String &GetDefaultFileToLoad();
     static bool HasDefaultFileToLoad();
     static void SetCorrectFilePathFlag();

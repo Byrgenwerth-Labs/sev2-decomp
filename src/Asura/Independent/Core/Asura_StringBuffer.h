@@ -21,6 +21,39 @@ public:
     bool IsBlank() const { return m_szData[0] == '\0'; }
     void MakeBlank() { m_szData[0] = '\0'; }
 
+    void operator=(const char *const szFrom)
+    {
+        Asura_PrintfToBfr(m_szData, "%s", BUFFER_SIZE, true, szFrom);
+        m_szData[BUFFER_SIZE - 1] = '\0';
+    }
+
+    int Compare(const char *szStringBuffer, const bool bIgnoreCase = false) const
+    {
+        if (!m_szData[0])
+        {
+            if (!szStringBuffer || !*szStringBuffer)
+            {
+                return 0;
+            }
+            else
+            {
+                return -1;
+            }
+        }
+        else if (!szStringBuffer || !*szStringBuffer)
+        {
+            return 1;
+        }
+        if (bIgnoreCase)
+        {
+            return stricmp(m_szData, szStringBuffer);
+        }
+        else
+        {
+            return strcmp(m_szData, szStringBuffer);
+        }
+    }
+
     void operator+=(const char *const szString)
     {
         int iLen = GetLength();

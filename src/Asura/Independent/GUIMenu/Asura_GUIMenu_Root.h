@@ -296,7 +296,8 @@ public:
     virtual void ChildIDChanged(unsigned int uOldID, unsigned int uNewID); // vtable +0x60
     virtual void SetName(const Asura_String &xName); // vtable +0x68
     virtual void SetName(const char *szName); // vtable +0x64
-    unsigned int GetNameHash() const;
+    // match: 0x00F59070
+    unsigned int GetNameHash() const { return m_uHashName; }
     void SetNameHash(const unsigned int);
     void GenerateHashID();
     virtual void ForceGenerateAllSubIDs(); // vtable +0x6C

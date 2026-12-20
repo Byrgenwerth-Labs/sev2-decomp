@@ -4,6 +4,11 @@ class Asura_ResourceSet_Base;
 struct Asura_ResourceSet_EfficencyReport;
 class Asura_String;
 
+static const char *szASURA_RESOURCE_BANK_NAME_COMMON = "Common";
+static const char *szASURA_RESOURCE_BANK_NAME_FRONTEND = "Frontend";
+static const char *szASURA_RESOURCE_BANK_NAME_INGAME = "InGame";
+static const char *szASURA_RESOURCE_BANK_NAME_LOADINGSCREEN = "LoadingScreen";
+
 // pdbx: 0x6793, 1 bytes
 class Asura_Resource_System {
 public:
@@ -17,11 +22,70 @@ public:
     static void Shutdown();
     static unsigned int GetCurrentResourceBank();
     static int GetCurrentResourceBankIndex();
-    static void SetCurrentResourceBank(unsigned int xBankHash);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00F59960
+    static void SetCurrentResourceBank(unsigned int xBankHash)
+    {
+        int index = FindResourceBankIndex(xBankHash);
+        ASURA_ASSERT(index >= 0, "Tried to SetCurrentResourceBank() to non existant bank");
+        if (index >= 0) {
+            s_iCurrentResourceBankIndex = index;
+        }
+    }
     static void SetCurrentResourceBankIndex(int);
     static bool CreateResourceBank(const unsigned int uBankHash, const char *szBankName, const unsigned int uTextureResetGroup);
     static bool DestroyResourceBank(const unsigned int uBankHash);
-    static bool HasResourceBank(const unsigned int uBankHash);
+    // match: 0x00F59A20
+    static bool HasResourceBank(const unsigned int uBankHash) { return FindResourceBankIndex(uBankHash) >= 0; }
     static void DestroyAllResourceBanks();
     static void AssertOnRemainingProjectResourceBanks();
 private:

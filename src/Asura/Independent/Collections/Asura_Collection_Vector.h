@@ -24,6 +24,7 @@ public:
     bool Reserve(const unsigned int);
     void Release();
     bool PushBack(const T);
+    bool Insert(const T);
     bool PushFront(const T);
     void Clear();
     bool PopBack();
