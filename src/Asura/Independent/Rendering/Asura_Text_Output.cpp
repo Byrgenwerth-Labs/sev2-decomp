@@ -41,13 +41,11 @@ void Asura_Text_Output::Shutdown()
     FontTextureIndex = -1;
 }
 // match: 0x01170CD0
-// Asura_Text_Output::IsInitialised
 bool Asura_Text_Output::IsInitialised()
 {
     return FontTextureIndex != -1;
 }
 // match: 0x01170D10
-// Asura_Text_Output::LoadFonts
 void Asura_Text_Output::LoadFonts()
 {
     if (!Asura_Font_System::IsFontLoaded("\\fonts\\Arial_9")) {
@@ -55,6 +53,8 @@ void Asura_Text_Output::LoadFonts()
     }
     s_iSmallFontHandle = Asura_Font_System::GetFontHandle("\\fonts\\Arial_9");
 }
+
+
 
 // match: 0x01170D90
 // Asura_Text_Output::Print
@@ -190,7 +190,6 @@ void Asura_Text_Output::ConvertPixelsToPrintCoords(float &x, float &y)
     y /= 14.0f;
 }
 // match: 0x01171550
-// Asura_Text_Output::WidthOfString
 float Asura_Text_Output::WidthOfString(const char *pszString, int iFormat)
 {
     if (pszString == NULL) {
@@ -204,6 +203,7 @@ float Asura_Text_Output::WidthOfString(const char *pszString, int iFormat)
         return static_cast<float>(strlen(pszString));
     }
 }
+
 
 
 
