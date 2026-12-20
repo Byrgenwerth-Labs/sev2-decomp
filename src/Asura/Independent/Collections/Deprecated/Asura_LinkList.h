@@ -140,23 +140,24 @@ public:
     }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    // match: 0x00FA27C0
+    Asura_ListElt<T> *PushFront(const T &xNew)
+    {
+        m_uSize++;
+        if (s_pMemSupplyFuncPtr) {
+            Asura_ListElt<T> *pxNew = static_cast<Asura_ListElt<T> *>(s_pMemSupplyFuncPtr());
+            pxNew->SetPrev(0);
+            pxNew->SetNext(m_pxFront);
+            pxNew->SetData(xNew);
+            m_pxFront = pxNew;
+        } else {
+            m_pxFront = new Asura_ListElt<T>(xNew, m_pxFront, 0);
+        }
+        if (!m_pxBack) {
+            m_pxBack = m_pxFront;
+        }
+        return m_pxFront;
+    }
     Asura_ListElt<T> *Push_Front(const T &xNew);
     Asura_ListElt<T> *Push_Back(const T &xNew) { return PushBack(xNew); }
     Asura_ListElt<T> *PushBack(const T &xNew)
@@ -170,8 +171,7 @@ public:
             pxNew->SetData(xNew);
             m_pxBack = pxNew;
         }
-        else
-        {
+        else {
             m_pxBack = new Asura_ListElt<T>(xNew, 0, m_pxBack);
         }
         if (!m_pxFront) m_pxFront = m_pxBack;
@@ -214,6 +214,140 @@ public:
             return true;
         } else {
             return false;
+        }
+    }
+
+    // match: 0x00FA1F70
+    Asura_ListElt<T> *Insert(const T &xNew, int (__cdecl *pfnComparison)(const T &, const T &))
+    {
+        Asura_ListElt<T> *pxNode = Front();
+        while (pxNode != NULL) {
+            if (pfnComparison(xNew, pxNode->Data()) <= 0) {
+                return InsertBefore(pxNode, xNew);
+            }
+            pxNode = pxNode->Next();
+        }
+        return PushBack(xNew);
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00FA2530
+    Asura_ListElt<T> *InsertBefore(Asura_ListElt<T> *pxElt, const T &xNew)
+    {
+        if (pxElt != NULL) {
+            m_uSize++;
+            if (s_pMemSupplyFuncPtr) {
+                Asura_ListElt<T> *pxNew = static_cast<Asura_ListElt<T> *>(s_pMemSupplyFuncPtr());
+                pxNew->SetData(xNew);
+                pxNew->SetPrev(pxElt->Prev());
+                pxElt->SetPrev(pxNew);
+            } else {
+                pxElt->m_pxPrev = new Asura_ListElt<T>(xNew, pxElt, pxElt->m_pxPrev);
+            }
+            if (pxElt->m_pxPrev != NULL && pxElt->m_pxPrev->m_pxPrev == NULL) {
+                m_pxFront = pxElt->m_pxPrev;
+            }
+            return pxElt->m_pxPrev;
+        } else {
+            return PushFront(xNew);
         }
     }
 

@@ -199,11 +199,11 @@ public:
     ConstIterator GetEnd() const;
     Iterator GetEnd();
 
-
     const T *GetBack() const;
     T *GetBack();
     const T *GetFront() const;
     T *GetFront();
+    bool FindIndex(ParamType xTarget, unsigned int &uIndex) const;
     bool Contains(ParamType xData) const;
     // match: 0x00D227F0
     Iterator BeginIteration() { return GetBegin(); }
@@ -862,6 +862,27 @@ inline bool Asura_Collection_Vector<T>::Erase(Iterator &xIterator)
     } else {
         return false;
     }
+}
+
+// match: 0x00FA2D80
+template <class T>
+inline bool Asura_Collection_Vector<T>::FindIndex(ParamType xTarget, unsigned int &uIndex) const
+{
+    for (unsigned int u = 0; u < m_uSize; u++) {
+        if (m_pxData[u] == xTarget) {
+            uIndex = u;
+            return true;
+        }
+    }
+    return false;
+}
+
+// match: 0x00FA2E10
+template <class T>
+inline bool Asura_Collection_Vector<T>::Contains(ParamType xTarget) const
+{
+    unsigned int uIndex;
+    return FindIndex(xTarget, uIndex);
 }
 
 #ifdef ASURA_VECTOR_RESTORE_DEBUG_NEW
