@@ -349,12 +349,12 @@ Asura_CfgFileReader::ListNode::~ListNode()
     delete[] m_wszRawLine;
 }
 
+
 // match: 0x01001FD0
-// stop: REFERENT self-recursive call to own ILT thunk 0x00B235C0 (tool gap; data CRC matches)
 // Asura_CfgFileReader::ListNode::Find
 const Asura_CfgFileReader::ListNode *Asura_CfgFileReader::ListNode::Find(const wchar_t *wszName) const
 {
-    if (_wcsicmp(m_wszName, wszName) == 0)
+    if (wcsicmp(m_wszName, wszName) == 0)
     {
         m_bIsUsed = true;
         return this;
@@ -365,8 +365,8 @@ const Asura_CfgFileReader::ListNode *Asura_CfgFileReader::ListNode::Find(const w
     }
 }
 
+
 // match: 0x01002090
-// stop: REFERENT self-recursive call to own ILT thunk 0x00AEC156 (tool gap; data and reloc CRCs match)
 // Asura_CfgFileReader::ListNode::InsertAtEnd
 void Asura_CfgFileReader::ListNode::InsertAtEnd(ListNode *pxNewNode)
 {

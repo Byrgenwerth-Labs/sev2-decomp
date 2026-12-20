@@ -224,7 +224,7 @@ template <typename T>
 class Asura_CommandConsole_HelperObject {
 public:
     Asura_CommandConsole_HelperObject(const T &, T &, Asura_CommandConsole_HelperObject<T> *&, unsigned int &, T);
-    virtual ~Asura_CommandConsole_HelperObject(); // RULE-EXCEPTION: R13, template class destructor is virtual in PDB (0x2341A)
+    virtual ~Asura_CommandConsole_HelperObject();
 private:
     Asura_CommandConsole_HelperObject<T> *m_pxParent;
     T m_xLocalValue;

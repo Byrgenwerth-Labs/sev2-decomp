@@ -10,28 +10,28 @@ static Asura_MemoryManagement_System g_xMemManagementInitialiserObj;
 // Asura_MemoryManagement_System::Platform_Initialise
 void Asura_MemoryManagement_System::Platform_Initialise()
 {
-    InitializeCriticalSection(&MemoryManager); // RULE-EXCEPTION: R17, false positive on Win32 call taking &MemoryManager
+    InitializeCriticalSection(&MemoryManager);
 }
 
 // match: 0x013ED6B0
 // Asura_MemoryManagement_System::Platform_Lock
 void Asura_MemoryManagement_System::Platform_Lock()
 {
-    EnterCriticalSection(&MemoryManager); // RULE-EXCEPTION: R17, false positive on Win32 call taking &MemoryManager
+    EnterCriticalSection(&MemoryManager);
 }
 
 // match: 0x013ED710
 // Asura_MemoryManagement_System::Platform_Unlock
 void Asura_MemoryManagement_System::Platform_Unlock()
 {
-    LeaveCriticalSection(&MemoryManager); // RULE-EXCEPTION: R17, false positive on Win32 call taking &MemoryManager
+    LeaveCriticalSection(&MemoryManager);
 }
 
 // match: 0x013ED770
 // Asura_MemoryManagement_System::Platform_Shutdown
 void Asura_MemoryManagement_System::Platform_Shutdown()
 {
-    DeleteCriticalSection(&MemoryManager); // RULE-EXCEPTION: R17, false positive on Win32 call taking &MemoryManager
+    DeleteCriticalSection(&MemoryManager);
 
     if (s_bMemoryLeak && !AsuraAssert_GetIgnoreAll())
     {
