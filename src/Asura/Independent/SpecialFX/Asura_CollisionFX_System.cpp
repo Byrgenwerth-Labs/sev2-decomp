@@ -8,10 +8,10 @@
 #include "Network/Asura_MessageHeader.h"
 #include "Rendering/Asura_Primitive_Render.h"
 #include "Core/Maths/Asura_CompressedFloat.h"
-
-
-
-
+#include "Network/Asura_Message.h"
+#include "Core/Memory/Asura_Mem.h"
+#include "Decals/Asura_Decal_Manager.h"
+#include "SpecialFX/Pfx/Asura_PFX_Enums.h"
 // data: 0x019A0BC0
 const int iASURA_CFX_MAX_NUM_TYPES = 7;
 
@@ -351,4 +351,512 @@ void Asura_CollisionFX_System::UpdateThis()
     }
 
     UpdateDestroyOldEntries();
+}
+
+
+
+// match: 0x011D51F0
+void Asura_CollisionFX_System::UpdateProcessCollisionReports()
+{
+
+
+
+
+    Asura_Physics_CollisionFX_Report_Iterator xIt;
+
+    for (xIt.Start(); xIt.NotFinished(); xIt.Next()) {
+
+        const Asura_Physics_CollisionFX_Report *pxCollInfo = xIt.GetCurrentReport();
+        if (pxCollInfo) {
+
+
+
+
+
+
+
+
+
+
+
+
+            const float fSpeed = pxCollInfo->GetRelVelocity().Magnitude();
+            if (fSpeed < s_xParam.m_fThresholdMinSpeed) {
+
+
+                continue;
+            }
+
+
+            bool bSliding = false;
+
+            if (fSpeed > 0.0f) {
+
+                const float fDot = (pxCollInfo->GetNormal() * pxCollInfo->GetRelVelocity()) / fSpeed;
+
+                if (Asura_Maths::Abs(fDot) < s_xParam.m_fThresholdMinDotProduct) {
+
+
+
+                    if (s_xParam.m_bEnableSlidingCollisions) {
+
+                        bSliding = true;
+                    }
+                    else {
+
+
+                        continue;
+                    }
+                }
+            }
+
+
+            const int iType = bSliding ? 1 : 0;
+            RegisterCollision(*pxCollInfo, iType, false);
+        }
+    }
+}
+
+
+
+// match: 0x011D53F0
+void Asura_CollisionFX_System::UpdateDestroyOldEntries()
+{
+
+
+
+    const float fTime = Asura_Timers::GetLocalScaledTime();
+
+    if (fTime >= s_fNextDestroyTime) {
+
+        s_fNextDestroyTime = LargeFloat;
+
+        for (Asura_CollisionFX_List::Iterator xIt = s_xCollisionList.GetIterator(); !xIt.Done();) {
+
+            Asura_CollisionFX_Entry *pxEntry = xIt.GetCurrent();
+            if (pxEntry) {
+
+                if (fTime >= pxEntry->m_fDestroyTime) {
+
+
+                    DeleteEntry(pxEntry, false);
+
+
+                    xIt.DeleteCurrent();
+                    continue;
+                }
+                else {
+
+                    UpdateDestroyedTime(pxEntry->m_fDestroyTime);
+
+
+
+                    if (pxEntry->m_iType == 1 || (pxEntry->GetEffect() && pxEntry->GetEffect()->GetSlidingState())) {
+
+                        UpdateCollision_Sliding(pxEntry);
+                    }
+                }
+            }
+
+            xIt.Next();
+        }
+    }
+
+
+
+
+
+}
+
+
+
+// match: 0x011D55C0
+Asura_CFX_Effect *Asura_CollisionFX_System::CreateEffect(const Asura_Physics_CollisionFX_Report &xCollInfo, int iType)
+{
+    ASURA_ASSERT(0, "Asura_CollisionFX_System::CreateEffect() - No project virtual function for CreateEffect");
+    return NULL;
+}
+
+
+
+
+// match: 0x011D5670
+void Asura_CollisionFX_System::DeleteEffect(Asura_CFX_Effect *&pxEffect)
+{
+    if (pxEffect) {
+
+        delete pxEffect;
+        pxEffect = NULL;
+    }
+}
+
+
+
+
+// match: 0x011D5730
+void Asura_CollisionFX_System::DeleteEntry(Asura_CollisionFX_Entry *pxEntry, bool bImmediate)
+{
+    if (pxEntry) {
+
+
+        StopEffect(pxEntry, bImmediate);
+
+
+        DeleteEffect(pxEntry->m_pxEffect);
+
+
+        s_xEntryMempool.Deallocate(pxEntry);
+    }
+}
+
+
+
+
+
+
+
+// match: 0x011D57B0
+void Asura_CollisionFX_System::RegisterCollision(const Asura_Physics_CollisionFX_Report &xCollInfo, int iTypeID, bool bForceSlide)
+{
+
+    Asura_CollisionFX_Entry xTestEntry(xCollInfo.GetObject1EntityGuid(), xCollInfo.GetObject2EntityGuid(), iTypeID);
+
+
+
+
+    ASURA_ASSERT(xCollInfo.GetObject1EntityGuid() != ASURA_GUID_UNREGISTERED && xCollInfo.GetObject2EntityGuid() != ASURA_GUID_UNREGISTERED, "Unregistered guid in collision FX report");
+
+
+    Asura_CollisionFX_Entry *pxEntry = s_xCollisionList.FindObject(xTestEntry);
+
+
+
+    if (pxEntry && pxEntry->m_fLastCollisionTime == Asura_Timers::GetLocalScaledTime() &&
+        (!pxEntry->m_pxEffect || !pxEntry->m_pxEffect->IsOneShot())) {
+
+
+
+        return;
+    }
+
+
+
+
+    if (iTypeID == 1 || bForceSlide) {
+
+        if (s_xParam.m_bEnableSlidingCollisions) {
+
+            RegisterCollision_Sliding(xTestEntry, pxEntry, xCollInfo, iTypeID);
+        }
+        return;
+    }
+
+
+
+
+    if (pxEntry) {
+
+
+        Asura_CFX_Effect *pxEffect = pxEntry->m_pxEffect;
+        if (pxEffect && !pxEffect->IsOneShot()) {
+
+            pxEntry->UpdateDestroyTime(pxEffect->GetDestroyDelay());
+            pxEffect->Update(xCollInfo);
+        }
+    }
+
+
+
+
+    if (!pxEntry || (pxEntry && pxEntry->m_pxEffect && pxEntry->m_pxEffect->IsOneShot())) {
+
+
+        Asura_CFX_Effect *pxEffect = s_pxCFXSystem->CreateEffect(xCollInfo, iTypeID);
+        if (pxEffect) {
+
+            Asura_CollisionFX_Entry *pxNewEntry = AddEntry(xTestEntry);
+            if (pxNewEntry) {
+
+                pxNewEntry->SetEffect(pxEffect);
+                pxNewEntry->UpdateDestroyTime(pxEffect->GetDestroyDelay());
+                pxEffect->Start(xCollInfo);
+            }
+
+            if (!pxNewEntry) {
+
+
+                DeleteEffect(pxEffect);
+            }
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+// match: 0x011D5B60
+void Asura_CollisionFX_System::RegisterCollision_Sliding(const Asura_CollisionFX_Entry &xTestEntry, Asura_CollisionFX_Entry *pxEntry, const Asura_Physics_CollisionFX_Report &xCollInfo, int iTypeID)
+{
+
+
+    if (!pxEntry) {
+
+
+        Asura_CollisionFX_Entry *pxNewEntry = AddEntry(xTestEntry);
+        if (pxNewEntry) {
+
+            pxNewEntry->m_pxEffect = NULL;
+
+            pxNewEntry->UpdateDestroyTime(fASURA_CFX_DESTROY_DELAY);
+            pxNewEntry->m_fSlideStartTime = Asura_Timers::GetLocalScaledTime();
+        }
+        return;
+    }
+
+
+    const float fTime = Asura_Timers::GetLocalScaledTime();
+    const float fLastCollisionTime = pxEntry->m_fLastCollisionTime;
+    const float fSlideStartTime = pxEntry->m_fSlideStartTime;
+
+    Asura_CFX_Effect *pxEffect = pxEntry->m_pxEffect;
+    const bool bPlaying = pxEffect ? pxEffect->GetStartedState() : false;
+
+    const float fDestroyDelay = pxEffect ? pxEffect->GetDestroyDelay() : fASURA_CFX_DESTROY_DELAY;
+    pxEntry->UpdateDestroyTime(fDestroyDelay);
+
+    if (!bPlaying) {
+
+
+        if (fTime > fLastCollisionTime + s_xParam.m_fSlideDelayStopWaiting) {
+
+
+            pxEntry->m_fSlideStartTime = fTime;
+        }
+        else if (fSlideStartTime > fLastCollisionTime) {
+
+
+            pxEntry->m_fSlideStartTime = fTime;
+        }
+        else if (fTime >= fSlideStartTime + s_xParam.m_fSlideDelayBeforePlaying) {
+
+
+            if (!pxEffect) {
+
+                pxEffect = s_pxCFXSystem->CreateEffect(xCollInfo, iTypeID);
+                if (pxEffect) {
+
+
+                    pxEntry->SetEffect(pxEffect);
+
+                    pxEffect->SetSlidingState();
+                    pxEntry->UpdateDestroyTime(pxEffect->GetDestroyDelay());
+                    pxEffect->Start(xCollInfo);
+                }
+            }
+            else {
+
+
+                pxEffect->Restart(xCollInfo);
+            }
+        }
+    }
+    else {
+
+
+        if (fTime >= fLastCollisionTime + s_xParam.m_fSlideDelayStopPlaying) {
+
+
+            if (pxEffect) {
+
+                pxEffect->Stop(false);
+            }
+
+
+            pxEntry->m_fSlideStartTime = fTime;
+        }
+        else {
+
+
+            if (pxEffect) {
+
+                pxEffect->Update(xCollInfo);
+
+
+
+
+                UpdateDestroyedTime(fTime + s_xParam.m_fSlideDelayStopPlaying);
+            }
+        }
+    }
+}
+
+
+
+
+// match: 0x011D5F20
+void Asura_CollisionFX_System::UpdateCollision_Sliding(Asura_CollisionFX_Entry *pxEntry)
+{
+    if (!pxEntry) { return; }
+
+
+
+    Asura_CFX_Effect *pxEffect = pxEntry->m_pxEffect;
+    const bool bPlaying = pxEffect && pxEffect->GetStartedState();
+    if (!bPlaying) {
+
+
+        return;
+    }
+
+    const float fTime = Asura_Timers::GetLocalScaledTime();
+    const float fLastCollisionTime = pxEntry->m_fLastCollisionTime;
+
+    if (fTime >= fLastCollisionTime + s_xParam.m_fSlideDelayStopPlaying) {
+
+
+        if (pxEffect) {
+
+            pxEffect->Stop(false);
+        }
+
+
+        pxEntry->m_fSlideStartTime = fLastCollisionTime + 0.1f;
+    }
+    else {
+
+
+        UpdateDestroyedTime(fLastCollisionTime + s_xParam.m_fSlideDelayStopPlaying);
+    }
+}
+
+
+
+
+// match: 0x011D6060
+bool Asura_CollisionFX_System::RemoveCollision(unsigned int uGuid1, unsigned int uGuid2, int iTypeID, bool bImmediate)
+{
+    Asura_CollisionFX_Entry xTestEntry(uGuid1, uGuid2, iTypeID);
+
+    Asura_CollisionFX_Entry *pxEntry = s_xCollisionList.RemoveObject(xTestEntry);
+    if (pxEntry) {
+
+
+        DeleteEntry(pxEntry, bImmediate);
+        return true;
+    }
+
+    return false;
+}
+
+
+
+
+// match: 0x011D6130
+void Asura_CollisionFX_System::RemoveAllCollisions(unsigned int uGuid, bool bImmediate)
+{
+    for (Asura_CollisionFX_List::Iterator xIt = s_xCollisionList.GetIterator(); !xIt.Done();) {
+
+        Asura_CollisionFX_Entry *pxEntry = xIt.GetCurrent();
+        if (pxEntry) {
+
+            if (pxEntry->m_uGuid1 == uGuid || pxEntry->m_uGuid2 == uGuid) {
+
+
+                DeleteEntry(pxEntry, bImmediate);
+
+
+                xIt.DeleteCurrent();
+                continue;
+            }
+        }
+
+        xIt.Next();
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x011D6740
+bool Asura_CollisionFX_System::ShouldSendMessageToClients()
+{
+    return s_bEnableCFXClientUpdateMessages && Asura_Network::IsExternalNetworkActive() && Asura_Network::IsServer();
+}
+
+
+
+// match: 0x011D67D0
+bool Asura_CollisionFX_System::ShouldSendCreateClientDecalMessages()
+{
+    return s_bEnableCreateClientDecalMessages && Asura_Network::IsExternalNetworkActive() && Asura_Network::IsServer();
 }

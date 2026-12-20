@@ -1,7 +1,7 @@
 #pragma once
 
 #include "SpecialFX/Asura_CFX_Effect.h"
-
+#include "Network/Asura_Guid.h"
 
 
 
@@ -41,7 +41,7 @@ public:
     // match: 0x011D6F60
     void Reset()
     {
-        m_uGuid1 = 999;
+        m_uGuid1 = ASURA_GUID_UNREGISTERED;
         m_uGuid2 = 0;
         m_iType = 0;
         m_uStateFlags = 0;

@@ -7,7 +7,7 @@ class Asura_BitUnpacker;
 class Asura_Message;
 class Asura_MessageHeader;
 
-static Asura_NetMsg_CompressedPositionSettings Asura_NetMsg_CompressedPositionSettings_Normal = { 9, 5, 9, 6 };
+static const Asura_NetMsg_CompressedPositionSettings Asura_NetMsg_CompressedPositionSettings_Normal = { 9, 5, 9, 6 };
 
 class Asura_MessagePacking {
 public:
