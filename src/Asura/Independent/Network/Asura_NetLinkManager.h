@@ -94,7 +94,8 @@ public:
     static ASURA_NETLINK_TYPE GetType() { return static_cast<ASURA_NETLINK_TYPE>(s_uType); }
     // match: 0x0104D400
     static ASURA_NETLINK_LEVEL GetLevel() { return static_cast<ASURA_NETLINK_LEVEL>(s_uLevel); }
-    static ASURA_NETLINK_ERROR GetError();
+    // match: 0x017BD920
+    static ASURA_NETLINK_ERROR GetError() { return static_cast<ASURA_NETLINK_ERROR>(s_uError); }
     // match: 0x0104E6D0
     static bool GetReturnToBasicConnection() { return s_bCanReturnToBasicConnection && s_bShouldReturnToBasicConnection; }
     static bool IsConnecting();
@@ -107,7 +108,8 @@ public:
     static bool HasConnectionDropped() { return (s_uError & ASURA_NETLINK_ERROR_DROPPED_GENERIC) != 0; }
     // match: 0x0104E2F0
     static bool HasConnectionFailed() { return (s_uError & ASURA_NETLINK_ERROR_FAILED_GENERIC) != 0; }
-    static bool HasError();
+    // match: 0x016539E0
+    static bool HasError() { return HasConnectionDropped() || HasConnectionFailed(); }
     static bool DropConnection(ASURA_NETLINK_ERROR eDropStatus, ASURA_NETLINK_LEVEL eLevel);
     // match: 0x0104DAF0
     static ASURA_NETLINK_LEVEL GetTargetLevel() { return GetTargetLevelForType(GetType()); }

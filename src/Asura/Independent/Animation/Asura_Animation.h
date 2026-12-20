@@ -77,7 +77,8 @@ public:
     void GetCachedMovementOffset(Asura_Vector_3 *, Asura_Quat *) const;
     int GetCachedFlagsForAllAnimsLastFrame() const;
     const Asura_Animation_BoundsData &GetCachedBoundsData() const;
-    const Asura_Animation_ControllerData &GetCachedControllerData() const;
+    // match: 0x00B87A60
+    const Asura_Animation_ControllerData &GetCachedControllerData() const { return m_xControllerData; }
     const Asura_Animation_ModelSpaceTransforms &GetCachedModelSpaceTransforms() const;
     float GetTightBoundingSphereRadius() const;
     float GetCoarseBoundingSphereRadius() const;
@@ -117,11 +118,13 @@ public:
     bool GetRespectMaterialOverrides() const;
     void SetRespectMaterialOverrides(bool bRespectMaterialOverrides, bool bPropagateToAttachments);
     static void SetProjectAltSoundCallback(const Asura_Callback_Base_1Arg<bool,unsigned int const > &xAltSoundCallback);
-    Asura_AnimationController_Group *CreateControllerGroup(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority, Asura_AnimationBlend *pxBlend, Asura_AnimationController_Group *pxParentGroup);
+    // match: 0x00BB9250
+    Asura_AnimationController_Group *CreateControllerGroup(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority, Asura_AnimationBlend *pxBlend, Asura_AnimationController_Group *pxParentGroup) { return m_xControllerData.CreateControllerGroup(uControllerHash, uInitialFlags, uPriority, pxBlend, pxParentGroup, this); }
     Asura_AnimationController_Animation *CreateControllerAnimation(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority, const unsigned int uAnimationHash, Asura_AnimationBlend *pxBlend, Asura_AnimationController_Group *pxParentGroup);
     Asura_AnimationController_Animation *CreateControllerAnimation(const unsigned int uInitialFlags, const unsigned int uPriority, const unsigned int uAnimationHash, Asura_AnimationBlend *pxBlend, Asura_AnimationController_Group *pxParentGroup);
     Asura_AnimationController_RuntimeGeneratedAnimation *CreateControllerAnimationFromCurrentPose(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority, Asura_AnimationBlend *pxBlend, Asura_Vector_3 *pxCompassPositionOut, Asura_Quat *pxCompassOrientationOut, const Asura_AnimationFromPose_RootPosAndOriFunctor *pxPosAndOriFunctor, Asura_AnimationController_Group *pxParentGroup);
-    bool DestroyController(const unsigned int uControllerHash);
+    // match: 0x00BB4F70
+    bool DestroyController(const unsigned int uControllerHash) { return m_xControllerData.DestroyController(uControllerHash); }
     bool SetControllerAnimationID(const unsigned int, const unsigned int);
     void TraverseControllerAnimations(bool (__cdecl *pfnTraverse)(unsigned int, Asura_AnimationController_Animation *, void *), void *pUserData);
     void TraverseControllerGroups(bool (__cdecl *)(unsigned int, Asura_AnimationController_Group *, void *), void *);
@@ -251,6 +254,9 @@ protected:
     static Asura_Callback_Wrapper_1Arg<bool,unsigned int const > s_xAltSoundCallback;
 private:
     friend class Asura_Animation_BoundsData;
+    friend class Asura_Animation_ModelSpaceTransforms;
+    friend class Asura_Animation_MarkerPointData;
+    friend class Asura_AnimationController_Group;
     /* 0x01C8 */ Asura_Animation_ModelSpaceTransforms m_xModelSpaceTransforms;
 };
 

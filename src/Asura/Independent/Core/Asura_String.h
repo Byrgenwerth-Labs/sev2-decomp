@@ -323,7 +323,7 @@ public:
     int GetSizeInBytes() const { return MemoryAllocatedInBytes; }
     int GetSizeInInts() const { if (IsNull()) { return 1; } else { return (GetSizeInBytes() + 3) / 4; } }
 
-    unsigned int GetHash_IgnoreExtension() const;
+
     bool IsNull() const;
     void MakeNull();
     bool IsBlank() const;
@@ -345,11 +345,11 @@ public:
     {
         return Asura_GetHashID(Buffer);
     }
-
-
-
-
-
+    // match: 0x00F89FC0
+    unsigned int GetHash_IgnoreExtension() const
+    {
+        return Asura_GetHashID_IgnoreExtension(Buffer);
+    }
 
 
 

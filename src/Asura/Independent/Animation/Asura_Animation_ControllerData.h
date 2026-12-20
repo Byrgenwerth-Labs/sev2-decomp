@@ -55,6 +55,7 @@ public:
     void TraverseControllerAnimations(bool (__cdecl *pfnTraverse)(unsigned int, Asura_AnimationController_Animation *, void *), void *pUserData);
     void TraverseControllerGroups(bool (__cdecl *pfnTraverse)(unsigned int, Asura_AnimationController_Group *, void *), void *pUserData);
 protected:
+    friend class Asura_AnimationController_Group;
     bool UpdateBoneData(const Asura_Animation *pxAnim, const unsigned int uFirstBone, const unsigned int uLastBone, Asura_Animation_ControllerData::Asura_AnimationLODLevel eLOD);
     static bool GetFlagsForLastFrame_Traverse(unsigned int uHash, const Asura_AnimationController_Animation *pxAnimation, void *pvCulmulativeFlags);
     /* 0x0000 */ Asura_AnimationController_Group *m_pxRootControllerGroup;

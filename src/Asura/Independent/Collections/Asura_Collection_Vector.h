@@ -61,7 +61,7 @@ public:
     bool PopBack();
     bool PopFront();
     ConstIterator FindIterator(ParamType xTarget) const;
-
+    bool FindAndErase(ParamType xData);
 
 
 
@@ -204,8 +204,8 @@ public:
     T *GetBack() { return (m_uSize == 0) ? NULL : &m_pxData[m_uSize - 1]; }
     const T *GetFront() const { return (m_uSize == 0) ? NULL : m_pxData; }
     T *GetFront() { return (m_uSize == 0) ? NULL : m_pxData; }
-    bool Contains(ParamType xTarget) const { unsigned int uIndex; return FindIndex(xTarget, uIndex); }
-    bool FindIndex(ParamType xTarget, unsigned int &uIndex) const { for (unsigned int u = 0; u < m_uSize; ++u) { if (m_pxData[u] == xTarget) { uIndex = u; return true; } } return false; }
+    bool FindIndex(ParamType xTarget, unsigned int &uIndex) const;
+    bool Contains(ParamType xTarget) const;
     // match: 0x00D227F0
     Iterator BeginIteration() { return GetBegin(); }
     // match: 0x00D22850
@@ -697,16 +697,18 @@ inline void Asura_Collection_Vector<T>::Clear()
 
 
 
-
-
-
-
-
-
-
-
-
-
+// match: 0x01850A50
+template <class T>
+inline bool Asura_Collection_Vector<T>::FindIndex(ParamType xTarget, unsigned int &uIndex) const
+{
+    for (unsigned int u = 0u; u < m_uSize; ++u) {
+        if (m_pxData[u] == xTarget) {
+            uIndex = u;
+            return true;
+        }
+    }
+    return false;
+}
 
 
 
@@ -732,15 +734,13 @@ inline typename Asura_Collection_Vector<T>::ConstIterator Asura_Collection_Vecto
     return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this, pxData);
 }
 
-
-
-
-
-
-
-
-
-
+// match: 0x01850940
+template <class T>
+inline bool Asura_Collection_Vector<T>::Contains(ParamType xTarget) const
+{
+    unsigned int uIndex;
+    return FindIndex(xTarget, uIndex);
+}
 
 
 
@@ -760,10 +760,6 @@ inline T *Asura_Collection_Vector<T>::Allocate(const unsigned int uCapacity)
 
     return pxDataArray;
 }
-
-
-
-
 
 
 // match: 0x00D25750
@@ -862,6 +858,25 @@ inline bool Asura_Collection_Vector<T>::Erase(Iterator &xIterator)
     } else {
         return false;
     }
+}
+
+// match: 0x00F9F170
+template <class T>
+inline bool Asura_Collection_Vector<T>::PushFront(ParamType xData)
+{
+    return InsertIndex(0u, xData);
+}
+
+// match: 0x00F9F1D0
+template <class T>
+inline bool Asura_Collection_Vector<T>::FindAndErase(ParamType xData)
+{
+    for (unsigned int u = 0u; u < m_uSize; u++) {
+        if (m_pxData[u] == xData) {
+            return EraseIndex(u);
+        }
+    }
+    return false;
 }
 
 #ifdef ASURA_VECTOR_RESTORE_DEBUG_NEW

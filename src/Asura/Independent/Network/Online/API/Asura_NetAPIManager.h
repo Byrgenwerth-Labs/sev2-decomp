@@ -46,7 +46,8 @@ public:
     static bool Initialise(int &);
     static void Shutdown();
     static void Update();
-    static unsigned int GetAPI(int &iType);
+    // match: 0x010BF8D0
+    static unsigned int GetAPI(int &iType) { return ChooseAPI(iType); }
     static unsigned int GetActiveAPI();
     static const char *GetAPIName(unsigned int);
     static const char *GetAPIName(int);
@@ -78,3 +79,47 @@ private:
     static bool s_bCreatedFullClasses;
     static unsigned int s_uActiveAPI;
 };
+template <class T>
+class Asura_NetAPIManager_Instance {
+public:
+    static bool CreateAPI(unsigned int uAPI);
+    static bool ReleaseAPI();
+private:
+    static T *s_pxAPI;
+};
+template <class T>
+T *Asura_NetAPIManager_Instance<T>::s_pxAPI = NULL;
+// match: 0x010BFB20
+template <class T>
+bool Asura_NetAPIManager_Instance<T>::CreateAPI(unsigned int uAPI)
+{
+    bool bResult = false;
+
+    ASURA_ASSERT(!s_pxAPI, "API already created");
+    if (s_pxAPI == NULL) {
+        Asura_AbstractClassFactory<T> &xFactory = T::GetClassFactory();
+        bResult = xFactory.Create(uAPI, s_pxAPI, true);
+
+
+
+        ASURA_ASSERTF(bResult && s_pxAPI, "Couldn't create a %s API", Asura_NetAPIManager::GetAPIName(uAPI));
+    }
+
+    return (bResult && s_pxAPI != NULL);
+}
+
+// match: 0x010BFCC0
+template <class T>
+bool Asura_NetAPIManager_Instance<T>::ReleaseAPI()
+{
+    if (s_pxAPI != NULL) {
+        Asura_AbstractClassFactory<T> &xFactory = T::GetClassFactory();
+        xFactory.Destroy(s_pxAPI);
+
+
+
+        ASURA_ASSERT(!s_pxAPI, "Couldn't release API");
+    }
+
+    return (s_pxAPI == NULL);
+}

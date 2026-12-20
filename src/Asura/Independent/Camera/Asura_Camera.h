@@ -302,19 +302,41 @@ public:
     static float GetVerticalFieldOfView();
     static float GetXOverYAspectRatio();
     static float GetYOverXAspectRatio();
+
+
+
     // match: 0x01145530
     static float GetTanHalfFovX() { return s_pxCurrentCamera->m_fTanHalfFovX; }
     // match: 0x01145570
     static float GetTanHalfFovY() { return s_pxCurrentCamera->m_fTanHalfFovY; }
-
-
-
     // match: 0x013A41D0
     static float GetOneOverTanHalfFovX() { return s_pxCurrentCamera->m_fOneOverTanHalfFovX; }
     // match: 0x013A4210
     static float GetOneOverTanHalfFovY() { return s_pxCurrentCamera->m_fOneOverTanHalfFovY; }
     static float GetDistanceToNearPlaneCorner();
-    static float GetLODMetric(unsigned int uCameraIndex = s_uCameraIndex);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00BBBB70
+    static float GetLODMetric(unsigned int uCameraIndex = s_uCameraIndex) { return s_axCameraStorage[uCameraIndex].m_fLODMetric; }
     static float GetLODMetricForSphere(const Asura_Vector_3 &, float, unsigned int uCameraIndex = s_uCameraIndex);
     static const Asura_CameraData &GetCameraData(unsigned int);
     static const Asura_CameraData &GetCurrentCameraData();
@@ -323,7 +345,52 @@ public:
     static bool IsCameraActive(unsigned int);
     static bool IsCameraActive();
     static unsigned char GetCameraIndexBitFlag();
-    static unsigned int GetCameraIndex();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00BBBBC0
+    static unsigned int GetCameraIndex() { return s_uCameraIndex; }
     static const Asura_Frustum_Planes *GetFrustumPlanes();
     static bool IsSphereInFrustum(const Asura_Vector_3 &, const float);
     static bool IsSphereInFrustumForCameraIndex(const Asura_Vector_3 &, const float, unsigned int);
@@ -335,73 +402,6 @@ public:
     static void GetUpVector(Asura_Vector_3 &);
     static bool ProjectWorldCoordsToScreenSpace(Asura_Vector_3 &, const bool);
     static void SetPhysicalScreenAspectRatio(float);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -521,7 +521,6 @@ public:
     static void DebugRender();
 private:
     friend class Asura_CameraData;
-
     static Asura_CameraData s_axCameraStorage[ASURA_MAX_NO_OF_CAMERAS];
     static Asura_CameraData *s_pxCurrentCamera;
     static unsigned char s_ucCameraIndexBitFlag;
@@ -531,7 +530,6 @@ private:
     static bool s_bCameraHasChanged;
     static float s_fOneOverTanHalfStandardFOV;
 };
-
 // match: 0x0117D610
 // Asura_Camera::IsCameraActive
 inline bool Asura_Camera::IsCameraActive(unsigned int uCameraIndex)

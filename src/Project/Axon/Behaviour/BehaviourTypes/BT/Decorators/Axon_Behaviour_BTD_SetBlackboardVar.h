@@ -8,8 +8,7 @@ class Axon_BehaviourParams_BTD_ExprSetVariable;
 class Axon_BehaviourParams_BTD_SetVariable;
 class Axon_Brain;
 
-// guess: Axon_Behaviour_BTD_ExprSetVariable: out-of-line functions in Axon_Behaviour_BTD_SetBlackboardVar.cpp (9)
-// pdbx: 0x5367, 60 bytes, vtable 0x01A1B188
+// vtable: 0x01A1B188
 class Axon_Behaviour_BTD_ExprSetVariable : public Axon_Behaviour_BTD_Base {
 public:
     typedef Axon_Behaviour_BTD_Base PARENT;
@@ -25,11 +24,10 @@ protected:
     virtual void Update(const float fTimeslice);
 private:
     bool EvaluateExpressionForEvent(const unsigned int uEvent);
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };
 
-// guess: Axon_Behaviour_BTD_SetVariable: out-of-line functions in Axon_Behaviour_BTD_SetBlackboardVar.cpp (9)
-// pdbx: 0x53B8, 60 bytes, vtable 0x01A1B000
+// vtable: 0x01A1B000
 class Axon_Behaviour_BTD_SetVariable : public Axon_Behaviour_BTD_Base {
 public:
     typedef Axon_Behaviour_BTD_Base PARENT;
@@ -45,5 +43,5 @@ protected:
     virtual void Update(const float fTimeslice);
 private:
     bool SetBBVarForEvent(const unsigned int uEvent);
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

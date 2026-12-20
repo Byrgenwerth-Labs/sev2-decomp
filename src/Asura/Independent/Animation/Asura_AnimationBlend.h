@@ -17,17 +17,22 @@ public:
     virtual void Update(const float fTimeStep, Asura_AnimationController &xPreviousController); // vtable +0x04
     virtual void PreDestructionShutdown(); // vtable +0x08
     virtual bool IsTween() const; // vtable +0x0C
-    void SetNextController(Asura_AnimationController *pxNextController);
-    Asura_AnimationController *GetNextController() const;
-    void SetPreviousController(Asura_AnimationController *pxPreviousController);
-    Asura_AnimationController *GetPreviousController() const;
+    // match: 0x00BA7880
+    void SetNextController(Asura_AnimationController *pxNextController) { m_pxNextController = pxNextController; }
+    // match: 0x00BA78D0
+    Asura_AnimationController *GetNextController() const { return m_pxNextController; }
+    // match: 0x00BA7910
+    void SetPreviousController(Asura_AnimationController *pxPreviousController) { m_pxPreviousController = pxPreviousController; }
+    // match: 0x00BA7960
+    Asura_AnimationController *GetPreviousController() const { return m_pxPreviousController; }
     void SetWeight(const float fWeight);
     float GetBlendWeight() const;
     float GetWeight() const;
     void SetDeltasUseBlends(const bool bSet);
     bool GetDeltasUseBlends() const;
     void SetSlerpVelocity(const bool bSet);
-    bool GetSlerpVelocity() const;
+    // match: 0x00BB6490
+    bool GetSlerpVelocity() const { return static_cast<bool>(m_bSlerpVelocity); }
     bool GetSyncToNext() const;
     void SetLODRange(float fFOVScaledDistNear, float fFOVScaledDistFar);
     virtual Asura_AnimationBlend *Duplicate() const; // vtable +0x10
@@ -43,9 +48,11 @@ protected:
     /* 0x0018 */ float m_fInvLODScaledDistanceRange;
     union {
         /* 0x001C */ unsigned int m_uBlendFlags;
-        /* 0x001C:0 */ unsigned int m_bSyncToNext : 1;
-        /* 0x001C:1 */ unsigned int m_bDeltasUseBlends : 1;
-        /* 0x001C:2 */ unsigned int m_bSlerpVelocity : 1;
+        struct {
+            /* 0x001C:0 */ unsigned int m_bSyncToNext : 1;
+            /* 0x001C:1 */ unsigned int m_bDeltasUseBlends : 1;
+            /* 0x001C:2 */ unsigned int m_bSlerpVelocity : 1;
+        };
     };
 private:
     Asura_AnimationBlend &operator=(const Asura_AnimationBlend &);

@@ -7,7 +7,7 @@ class Asura_Vector_2;
 class Asura_Vector_3;
 class Axon_Brain;
 
-// pdbx: 0x4C1B, 100 bytes, vtable 0x01A16B38
+// vtable: 0x01A16B38
 class Axon_Behaviour_BTA_Wander : public Axon_Behaviour_BTA_Base {
 public:
     enum State {
@@ -32,7 +32,8 @@ protected:
     virtual void SwitchToState(int iNextState); // vtable +0x78
     virtual bool StartWanderMove(); // vtable +0x7C
     virtual bool StartMoveIntoRange(); // vtable +0x80
-    virtual void StartWaitAtPosition(); // vtable +0x84
+    // match: 0x01826A20
+    virtual void StartWaitAtPosition() { SetWaitAtPositionTimer(); } // vtable +0x84
     float GetWaitAtPositionTimer() const;
     bool GetIsInRange() const;
     int GetState() const;
@@ -52,5 +53,5 @@ private:
             /* 0x0060:1 */ unsigned int _UNUSED : 31;
         };
     };
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 2;
 };

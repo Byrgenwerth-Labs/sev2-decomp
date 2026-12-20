@@ -52,9 +52,59 @@ public:
     static void SetPrintFullDebugInfo(bool bFull);
     static bool GetPrintFullDebugInfo();
     static Asura_MetaTag_Library &GetMetaTagLibrary();
-    static Asura_MetaTaggedResource_Library<Asura_Hierarchy_Anim> &GetMetaTaggedResourceLibrary();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00BBC3F0
+    static Asura_MetaTaggedResource_Library<Asura_Hierarchy_Anim> &GetMetaTaggedResourceLibrary() { return s_xMetaTaggedResourceLibrary; }
     static Asura_MetaTaggedResource_QueryCache<Asura_Hierarchy_Anim> &GetMetaTagQueryCache();
-    static bool GetShouldRegisterHierarchyAnimsWithMetaTagLibrary();
+    // match: 0x00BBC430
+    static bool GetShouldRegisterHierarchyAnimsWithMetaTagLibrary() { return s_bRegisterAnimsWithTagLibrary; }
 private:
     static Asura_ResourceSet<Asura_Hierarchy_Anim,unsigned int,10> s_xAnimResourceSet;
     static Asura_ResourceSet<Asura_Hierarchy_Skin,unsigned int,10> s_xSkinResourceSet;
@@ -85,66 +135,16 @@ public:
     /* 0x0020 */ unsigned int m_uDialogueEvent;
 };
 
+
+
+
+
+
 // match: 0x00B8B6E0
 inline Asura_Hierarchy_Anim *Asura_Animation_System::GetAnimByHash(unsigned int uHash)
 {
     return s_xAnimResourceSet.GetResource(uHash);
 }
-
-// match: 0x00B71B40
-inline Asura_Hierarchy_Skin *Asura_Animation_System::GetSkinByHash(unsigned int uHash)
-{
-    return s_xSkinResourceSet.GetResource(uHash);
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -190,8 +190,23 @@ inline const Asura_Hierarchy_Anim *Asura_Animation_System::FindMatchingAnimation
     }
 }
 
+
+
+
+
+
+
 // match: 0x017EC040
 inline const Asura_Collection_Vector<Asura_ConstReferenceWrapper<Asura_Hierarchy_Anim> > *Asura_Animation_System::FindAllMatchingAnimations(const Asura_MetaTag_Query &xQuery)
 {
     return s_xQueryCache.FindResources(xQuery);
+}
+
+
+
+
+// match: 0x00B71B40
+inline Asura_Hierarchy_Skin *Asura_Animation_System::GetSkinByHash(unsigned int uHash)
+{
+    return s_xSkinResourceSet.GetResource(uHash);
 }

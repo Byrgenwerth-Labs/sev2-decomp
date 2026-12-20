@@ -21,7 +21,6 @@ public:
     float GetAnimationDuration(const Asura_MetaTag_Query &xQuery) const;
     float GetDuration(const bool bIsFinalEntry, const Axon_Gamescene_AnimTemplate_Entry *pxNextEntry, const Asura_MetaTag_Query &xQuery, const Asura_Hierarchy_Anim *pxAnim = NULL) const;
     unsigned int CalcAnimHashIDToPlay(const Asura_MetaTag_Query &xQuery, const unsigned int uSeed = 0) const;
-
     enum TweenType {
         TT_NONE = 0,
         TT_STANDARD = 1,
@@ -29,7 +28,6 @@ public:
         TT_SECONDARY = 3,
         TT_NUM_TWEEN_TYPES = 4,
     };
-
     // match: 0x00E4C260
     bool ShouldLoop() const { return m_bLoop; }
     bool ShouldLoopForever() const;

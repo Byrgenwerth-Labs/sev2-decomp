@@ -383,6 +383,7 @@ void ctx_load_frame_locals(Ctx *c) {
         } else if (k_n == 6 && memcmp(k_p, "regrel", 6) == 0) {
             if (r_n == 3 && memcmp(r_p, "ebp", 3) == 0) reg = X86_REG_EBP;
             else if (r_n == 3 && memcmp(r_p, "esp", 3) == 0) reg = X86_REG_ESP;
+            else if (r_n == 3 && memcmp(r_p, "ebx", 3) == 0) reg = X86_REG_EBX;
         } else if (k_n == 11 && memcmp(k_p, "framecookie", 11) == 0) {
             reg = X86_REG_EBP;
             is_cookie = true;

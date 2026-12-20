@@ -82,7 +82,14 @@ public:
     void RequestTranslucencyMode(ASURA_TRANSLUCENCY_MODE);
     void InvalidateTextureOpMode();
     void RequestTextureOpMode(ASURA_TEXTUREOP_ID);
-    void RequestAlphaTest(bool, int);
+    // match: 0x00F85620
+    void RequestAlphaTest(bool b, int iRefValue)
+    {
+        if (AlphaTest != b || m_iAlphaTestRef != iRefValue) {
+            m_iAlphaTestRef = iRefValue;
+            SetAlphaTest(b);
+        }
+    }
     void RequestCullMode(ASURA_CULLMODE_ID);
     void RequestStencilEnabled(bool);
 

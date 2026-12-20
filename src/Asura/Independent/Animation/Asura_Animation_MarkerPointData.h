@@ -24,5 +24,5 @@ public:
     typedef Asura_Collection_HashTable<unsigned int,Asura_Animation_MarkerPointData::MarkerPointData,Asura_Default_Hash<unsigned int> > MarkerPointDataStore;
 protected:
     bool Get(const Asura_Animation *pxAnim, unsigned int uMarkerHash, Asura_Animation_MarkerPointData::MarkerPointData &xData) const;
-    /* 0x0000 */ Asura_Collection_HashTable<unsigned int,Asura_Animation_MarkerPointData::MarkerPointData,Asura_Default_Hash<unsigned int> > m_xData;
+    /* 0x0000 */ mutable Asura_Collection_HashTable<unsigned int,Asura_Animation_MarkerPointData::MarkerPointData,Asura_Default_Hash<unsigned int> > m_xData;
 };

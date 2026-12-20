@@ -65,25 +65,124 @@ public:
     static bool IsUsingLightCentricShadows();
     static void Update();
     static void RenderStats();
-    static void SetHiResShadowMode(bool);
-    static void RegisterShadowCaster(Asura_Animation *, unsigned int);
+    static void SetHiResShadowMode(bool bEnable);
+    static void RegisterShadowCaster(Asura_Animation *pxAnimation, unsigned int uRenderFlags);
     static Asura_Shadow_System_Config &GetConfig();
     static bool AreShadowsEnabled();
-    static void EnableShadows(bool);
-    static void FindShadowCastersForPhoton(Asura_RenderPhotonData *);
-    static void FindShadowCastersForProjector(Asura_RenderPhotonData *);
+    static void EnableShadows(bool bEnable);
+    static void FindShadowCastersForPhoton(Asura_RenderPhotonData *pxData);
+    static void FindShadowCastersForProjector(Asura_RenderPhotonData *pxData);
     static unsigned int GetShadowTextureSize();
-    static void SetShadowTextureSize(unsigned int);
+    static void SetShadowTextureSize(unsigned int uSize);
 private:
     static unsigned int GetNumberOfShadowCasters();
-    static Asura_ShadowCaster &GetShadowCaster(unsigned int);
-    static void Traverse_RenderCutsceneShadows(unsigned int, Asura_Cutscene **);
+    static Asura_ShadowCaster &GetShadowCaster(unsigned int uIndex);
+    static void Traverse_RenderCutsceneShadows(unsigned int uNumCutscenes, Asura_Cutscene **ppxCutscenes);
     static void Platform_Initialise();
     static void Platform_Reset();
     static void Platform_Shutdown();
-    static void Platform_RenderCubicEnvOnToScene(Asura_ClientEntity_DynamicLight *);
+    static void Platform_RenderCubicEnvOnToScene(Asura_ClientEntity_DynamicLight *pxLight);
     static Asura_Shadow_System_Config s_xConfig;
     static bool s_bRenderEnable;
     static bool s_bHiResShadowMode;
     static unsigned int s_uMaxShadowTextureSize;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x013EA690
+inline Asura_Shadow_System_Config::Asura_Shadow_System_Config()
+{
+
+
+    m_bShowStats = false;
+    m_iDebugLevel = 0;
+    m_fMaxDistanceForShadowFiltering = 150.0f;
+}

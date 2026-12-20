@@ -71,7 +71,8 @@ typedef struct {
 static void verify_work(void *arg, size_t i) {
     VerifyJob *j = arg;
     VerifyItem *it = &j->items[i];
-    char *src = xprintf("#include \"%s\"\n", it->include_path);
+    const char *inc = (str_prefix(it->include_path, "../PC/") && it->abs_path) ? it->abs_path : it->include_path;
+    char *src = xprintf("#include \"%s\"\n", inc);
     bool ok = false;
     char *out = NULL;
     bool ran = verify_compile_snippet(j->ctx, j->mod, (const char *const *)j->extra_inc.data, j->extra_inc.len, src,

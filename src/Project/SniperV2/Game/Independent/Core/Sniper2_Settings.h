@@ -62,7 +62,8 @@ public:
     static void SetAddressToConnectTo(const Asura_NetAddress &xAddress, unsigned int uPort);
     static void SetIsServer(bool bIsServer);
     static void SetExternalNetworkActive(bool bExternalNetwork);
-    static void SetNumberOfLocalPlayers(unsigned int uNum);
+    // match: 0x017DA2E0
+    static void SetNumberOfLocalPlayers(unsigned int uNum) { s_uNumberOfLocalPlayers = uNum; }
     static void SetMaxNetPlayers(unsigned int uNum);
     // match: 0x015069E0
     static void SetGameType(GameType eGameType) { s_uGameType = eGameType; }
@@ -92,7 +93,8 @@ public:
     static void SetIsCompetitiveCoop(bool bCompetitiveCoop) { s_bCompetitiveCoop = bCompetitiveCoop; }
     // match: 0x01506A60
     static void SetIsAdversarialMP(bool bAdversarialMP) { s_bAdversarialMP = bAdversarialMP; }
-    static void SetIsSinglePlayer(bool bIsSinglePlayer);
+    // match: 0x01651FE0
+    static void SetIsSinglePlayer(bool bIsSinglePlayer) { s_bIsSinglePlayer = bIsSinglePlayer; }
     static bool IsTeamGameType(unsigned char ucGameType);
     static void LoadPlayerProfile(const Sniper2_PlayerProfile &xPlayerProfile);
     // match: 0x014E88B0

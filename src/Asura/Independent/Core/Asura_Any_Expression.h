@@ -17,8 +17,12 @@ public:
     struct Context {
         Context();
         Context(const unsigned int, const Axon_BehaviourParams &);
-        Context(const unsigned int uOwnerGuid, const Axon_Behaviour &xBehaviour);
-        Context(const unsigned int uOwnerGuid, const Asura_FlowGraph &xFlowGraph);
+        // match: 0x01821470
+        Context(const unsigned int uOwnerGuid, const Axon_Behaviour &xBehaviour)
+            : m_uOwnerGuid(uOwnerGuid), m_xBlackboardFetcher(xBehaviour), m_uEnumerationAccessFlags(1) {}
+        // match: 0x00C9E530
+        Context(const unsigned int uOwnerGuid, const Asura_FlowGraph &xFlowGraph)
+            : m_uOwnerGuid(uOwnerGuid), m_xBlackboardFetcher(xFlowGraph), m_uEnumerationAccessFlags(1) {}
         Context(const unsigned int uOwnerGuid, const Asura_FlowGraph_WIP &xFlowGraph);
         /* 0x0000 */ unsigned int m_uOwnerGuid;
         /* 0x0004 */ Asura_Blackboard_Fetcher m_xBlackboardFetcher;

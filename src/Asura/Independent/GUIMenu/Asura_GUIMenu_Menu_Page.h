@@ -188,3 +188,6 @@ private:
     /* 0x0189 */ bool m_bAllowPageTurnLeft;
     /* 0x018A */ bool m_bAllowPageTurnRight;
 };
+
+extern const float fASURA_MAX_MENU_TRANSITION_TIME;
+extern const float fASURA_MAX_MENU_INPUT_DELAY_TIME;

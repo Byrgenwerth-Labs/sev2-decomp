@@ -28,10 +28,10 @@ class SixtyFourBitClampToRangeTest : public Asura_UnitTest_Test { typedef Asura_
 // match: 0x012399E0
     SixtyFourBitClampToRangeTest() : PARENT("SixtyFourBit: ClampToRange") {} protected: virtual void PerformTest(); };
 // match: 0x01235030
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void SixtyFourBitSizeTestsTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(8, sizeof(int64));
     ASURA_UNITTEST_CHECK_EQUAL(8, sizeof(uint64));
-
 
 
     ASURA_UNITTEST_CHECK_EQUAL(8, sizeof(long long));
@@ -42,8 +42,8 @@ void SixtyFourBitSizeTestsTest::PerformTest() {
 }
 
 
+
 // match: 0x012354F0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void SixtyFourBitOverflowTestsTest::PerformTest() {
     int64 lZero = 0;
     int64 lOne = 1;
