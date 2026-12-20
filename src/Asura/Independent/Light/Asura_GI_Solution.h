@@ -115,43 +115,6 @@ private:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 class Asura_GI_Solution {
 public:
     static void DoDebugOverlay(void *const);
@@ -163,6 +126,7 @@ public:
     {
         GetCurrentHandler().GetStaticIrradiance(xResult, xPosition);
     }
+
     // match: 0x010203F0
     static void GetDynamicIrradiance(Asura_SphericalHarmonics_Order2_RGB &xResult, const Asura_Vector_3 &xPosition)
     {
@@ -171,6 +135,34 @@ public:
     static void GetTotalIrradiance(Asura_SphericalHarmonics_Order2_RGB &, const Asura_Vector_3 &);
     static void CalculateDiffuseAtPoint(Asura_RGBA &, const Asura_Vector_3 &);
     static void CalculateDiffuseAtPoint(Asura_RGBA &, const Asura_Vector_3 &, const Asura_Vector_3 &, bool);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
