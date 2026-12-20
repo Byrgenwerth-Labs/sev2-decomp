@@ -883,3 +883,11 @@ struct BeginReadingCollection<Asura_Collection_Vector<T> > {
 };
 }
 }
+
+// match: 0x00C34CB0
+template <class T>
+inline Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Collection_Vector<T> &xVector)
+{
+    Asura_CollectionHelper_Serialisation::ReadFromChunkStream(xVector, xStream);
+    return xStream;
+}
