@@ -1955,141 +1955,108 @@ void Asura_MemoryManagement_Core::DumpMallocInfo(const char *szFilenameNoPath, c
 
 
 // match: 0x00CCF950
-// stop: incomplete: partial lift
 // Asura_MemoryManagement_Core::DumpAllocationsInfo
 void Asura_MemoryManagement_Core::DumpAllocationsInfo(const bool bRegisterForCheckpoint, const unsigned int uFlags)
 {
-    // pdbx: partial lift (23 of 414 instructions unrecognised)
-    int iNumOutputToDebugger;
-    unsigned int uLen;
-    int i;
-    const Asura_MemoryNode *pxNode;
-
-
-
-
-
-
-
-
     if (bRegisterForCheckpoint) {
-
-
-
-        uLen = PrepareMallocDumpLine("Memory dump (tracked by checkpoint): %u bytes outstanding in %i allocations.\n", m_uTotalMemoryInCheckpointMemoryNodes, m_uNumberOfCheckpointMemoryNodes);
+        unsigned int uLen = PrepareMallocDumpLine("Memory dump (tracked by checkpoint): %u bytes outstanding in %i allocations.\n", m_uTotalMemoryInCheckpointMemoryNodes, m_uNumberOfCheckpointMemoryNodes);
         Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
     } else {
-
-
-
-        uLen = PrepareMallocDumpLine("\n\nMemory dump (NOT tracked by checkpoint): %u bytes outstanding in %i allocations.\n", m_uTotalMemoryInActiveMemoryNodes - m_uTotalMemoryInCheckpointMemoryNodes, m_uNumberOfActiveMemoryNodes - m_uNumberOfCheckpointMemoryNodes);
+        unsigned int uLen = PrepareMallocDumpLine("\n\nMemory dump (NOT tracked by checkpoint): %u bytes outstanding in %i allocations.\n", m_uTotalMemoryInActiveMemoryNodes - m_uTotalMemoryInCheckpointMemoryNodes, m_uNumberOfActiveMemoryNodes - m_uNumberOfCheckpointMemoryNodes);
         Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
     }
-    // unrec +0x00B3: je 0xccfa2e
-
-
-    uLen = PrepareMallocDumpLine("Current frame number: %u\n", Asura_Timers::GetFrameNumber());
-    Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
-
-    uLen = PrepareMallocDumpLine("\n");
-    Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
-    // unrec +0x0107: je 0xccfa7c
-    uLen = PrepareMallocDumpLine("File and line\t");
-    Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
-    // unrec +0x0134: je 0xccfaa9
-    uLen = PrepareMallocDumpLine("Platform flags\t");
-    Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
-    // unrec +0x015F: je 0xccfad4
-    uLen = PrepareMallocDumpLine("Bytes\t");
-    Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
-    // unrec +0x018C: je 0xccfb01
-    uLen = PrepareMallocDumpLine("Reported size\t");
-    Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
-    // unrec +0x01B7: je 0xccfb2c
-    uLen = PrepareMallocDumpLine("Return addr\t");
-    Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
-    // unrec +0x01E2: je 0xccfb57
-    uLen = PrepareMallocDumpLine("Extra info\t");
-    Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
-    // unrec +0x020D: je 0xccfb88
-    uLen = PrepareMallocDumpLine("Actual address\t");
-    Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
-    // unrec +0x0240: je 0xccfbbb
-    uLen = PrepareMallocDumpLine("Reported addr\t");
-    Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
-    // unrec +0x0271: je 0xccfbec
-    uLen = PrepareMallocDumpLine("Frame\t");
-    Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
-    uLen = PrepareMallocDumpLine("\n\n");
-    Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
-    iNumOutputToDebugger = 0;
-    i = 0;
-    for (; i < 32768; i = i + 1) {
-        pxNode = m_apxHashTable[i];
-        for (; pxNode != NULL; pxNode = pxNode->m_pxNextNode) {
-            // unrec +0x0332: je 0xccfd1a
-            iNumOutputToDebugger = iNumOutputToDebugger + 1;
-            if (iNumOutputToDebugger < 16) {
+    if (uFlags & 0x1) {
+        unsigned int uLen = PrepareMallocDumpLine("Current frame number: %u\n", Asura_Timers::GetFrameNumber());
+        Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
+    }
+    {
+        unsigned int uLen = PrepareMallocDumpLine("\n");
+        Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
+    }
+    if (uFlags & 0x4) {
+        unsigned int uLen = PrepareMallocDumpLine("File and line\t");
+        Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
+    }
+    if (uFlags & 0x400) {
+        unsigned int uLen = PrepareMallocDumpLine("Platform flags\t");
+        Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
+    }
+    if (uFlags & 0x2) {
+        unsigned int uLen = PrepareMallocDumpLine("Bytes\t");
+        Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
+    }
+    if (uFlags & 0x80) {
+        unsigned int uLen = PrepareMallocDumpLine("Reported size\t");
+        Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
+    }
+    if (uFlags & 0x8) {
+        unsigned int uLen = PrepareMallocDumpLine("Return addr\t");
+        Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
+    }
+    if (uFlags & 0x10) {
+        unsigned int uLen = PrepareMallocDumpLine("Extra info\t");
+        Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
+    }
+    if (uFlags & 0x20) {
+        unsigned int uLen = PrepareMallocDumpLine("Actual address\t");
+        Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
+    }
+    if (uFlags & 0x100) {
+        unsigned int uLen = PrepareMallocDumpLine("Reported addr\t");
+        Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
+    }
+    if (uFlags & 0x1) {
+        unsigned int uLen = PrepareMallocDumpLine("Frame\t");
+        Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
+    }
+    {
+        unsigned int uLen = PrepareMallocDumpLine("\n\n");
+        Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
+    }
+    int iNumOutputToDebugger = 0;
+    for (int i = 0; i < 32768; i = i + 1) {
+        for (const Asura_MemoryNode *pxNode = m_apxHashTable[i]; pxNode != NULL; pxNode = pxNode->m_pxNextNode) {
+            if ((uFlags & 0x200) && (iNumOutputToDebugger++ < 16)) {
                 __Asura_OutputToDebugger("%s(%u)\n\t(%i bytes)\tframe %i\t%s\n", pxNode->m_szFilename, pxNode->m_uLine, pxNode->GetReportedSize(), pxNode->m_uFrameNum, GetExtraNodeInfo(pxNode));
             }
-            // unrec +0x03D9: jne 0xccfd33
-            if (!bRegisterForCheckpoint) {
-                // unrec +0x03F2: je 0xccfd51
-                if (!bRegisterForCheckpoint) {
-                    continue;
-                }
-                // unrec +0x0407: je 0xccfd9f
-                uLen = PrepareMallocDumpLine("%s @ %u\t", pxNode->m_szFilename, pxNode->m_uLine);
+            if ((!pxNode->m_uRegisterForCheckpoint && bRegisterForCheckpoint) || (pxNode->m_uRegisterForCheckpoint && !bRegisterForCheckpoint)) {
+                continue;
+            }
+            if (uFlags & 0x4) {
+                unsigned int uLen = PrepareMallocDumpLine("%s @ %u\t", pxNode->m_szFilename, pxNode->m_uLine);
                 Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
-                // unrec +0x0457: je 0xccfddc
-                uLen = PrepareMallocDumpLine("0x%08X\t", pxNode->m_uPlatformFlags);
+            }
+            if (uFlags & 0x400) {
+                unsigned int uLen = PrepareMallocDumpLine("0x%08X\t", pxNode->m_uPlatformFlags);
                 Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
-                // unrec +0x0492: je 0xccfe17
-                uLen = PrepareMallocDumpLine("%u\t", pxNode->m_uActualSize);
+            }
+            if (uFlags & 0x2) {
+                unsigned int uLen = PrepareMallocDumpLine("%u\t", pxNode->m_uActualSize);
                 Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
-                // unrec +0x04CF: je 0xccfe56
-                uLen = PrepareMallocDumpLine("%u\t", pxNode->GetReportedSize());
+            }
+            if (uFlags & 0x80) {
+                unsigned int uLen = PrepareMallocDumpLine("%u\t", pxNode->GetReportedSize());
                 Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
-                // unrec +0x050C: je 0xccfe97
-                uLen = PrepareMallocDumpLine("%s\t", GetExtraNodeInfo(pxNode));
+            }
+            if (uFlags & 0x10) {
+                unsigned int uLen = PrepareMallocDumpLine("%s\t", GetExtraNodeInfo(pxNode));
                 Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
-                // unrec +0x054D: je 0xccfed1
-                uLen = PrepareMallocDumpLine("0x%08X\t", pxNode->m_pActualAddress);
+            }
+            if (uFlags & 0x20) {
+                unsigned int uLen = PrepareMallocDumpLine("0x%08X\t", pxNode->m_pActualAddress);
                 Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
-                // unrec +0x0589: je 0xccff10
-                uLen = PrepareMallocDumpLine("0x%08X\t", pxNode->GetReportedAddress());
+            }
+            if (uFlags & 0x100) {
+                unsigned int uLen = PrepareMallocDumpLine("0x%08X\t", pxNode->GetReportedAddress());
                 Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
-                // unrec +0x05C6: je 0xccff54
-                uLen = PrepareMallocDumpLine("%u\t", pxNode->m_uFrameNum);
+            }
+            if (uFlags & 0x1) {
+                unsigned int uLen = PrepareMallocDumpLine("%u\t", pxNode->m_uFrameNum);
                 Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
-                uLen = PrepareMallocDumpLine("\n");
+            }
+            {
+                unsigned int uLen = PrepareMallocDumpLine("\n");
                 Asura_MemoryManagement_System::AddMallocDumpLine(g_szMallocDumpLineBfr, uLen);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                // unrec +0x062D: jmp 0xccfc5e
-                // unrec +0x0632: jmp 0xccfc2b
-
-
-
             }
         }
     }
