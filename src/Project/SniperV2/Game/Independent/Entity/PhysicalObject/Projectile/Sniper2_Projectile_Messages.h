@@ -11,9 +11,11 @@ class Sniper2_ServerProjectile_GenericProjectile;
 // pdbx: 0x24CA1, 100 bytes
 class Sniper2_Message_ProjectileClientUpdate : public Asura_Message_PhysicalObject_ClientUpdate {
 public:
-    unsigned int GetOwnerGuid() const;
+    // match: 0x015BD800
+    unsigned int GetOwnerGuid() const { return m_uOwnerGuid; }
     float GetScale() const;
-    bool IsLaunched() const;
+    // match: 0x015BD840
+    bool IsLaunched() const { return m_bLaunched; }
     unsigned int GetBPType() const;
     unsigned int GetMyBP() const;
     void SetOwnerGuid(unsigned int);
