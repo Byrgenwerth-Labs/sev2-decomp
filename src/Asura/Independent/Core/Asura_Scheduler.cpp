@@ -672,7 +672,7 @@ void Asura_Scheduler::SetPerFrameLogFile(const char *szPerFrameLogFile)
 
 
 
-            m_szAccumulatedLog = new(__FILE__, __LINE__, 0) char[32768];
+            m_szAccumulatedLog = new char[32768];
             m_uAccumulatedLogLength = 0;
         }
     } else {

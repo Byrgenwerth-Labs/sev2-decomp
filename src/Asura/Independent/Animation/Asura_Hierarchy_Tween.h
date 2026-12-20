@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Animation/Asura_Hierarchy.h"
 class Asura_AMatrix4x4;
 class Asura_Hierarchy_Bone_RestFrame;
 class Asura_Hierarchy_Skin;
