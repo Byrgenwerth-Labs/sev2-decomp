@@ -1,5 +1,7 @@
 #pragma once
 
+#include <limits.h>
+
 class Asura_Matrix_3x3;
 class Asura_Vector_3;
 
@@ -14,8 +16,53 @@ public:
 // pdbx: 0x140E3, 12 bytes
 class Asura_Environment_Module {
 public:
-    Asura_Environment_Module();
-    ~Asura_Environment_Module();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00C27CC0
+    Asura_Environment_Module()
+    {
+        m_uRegion = 0u;
+        m_uReqdRegions = 1u;
+        m_uModuleFlags = 0u;
+    }
+
+
+
+
+    // match: 0x00C27340
+    ~Asura_Environment_Module()
+    {
+    }
     /* 0x0000 */ unsigned int m_uRegion;
     /* 0x0004 */ unsigned int m_uReqdRegions;
     /* 0x0008 */ unsigned int m_uModuleFlags;
@@ -24,6 +71,32 @@ public:
 // pdbx: 0x140FE, 40 bytes
 class Asura_Environment {
 public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x010318E0
     Asura_Environment()
     {
@@ -35,6 +108,7 @@ public:
         m_uReqdRegionsThisFrame = 0;
         m_uVisRegionsThisFrame = 0;
     }
+
     // match: 0x01031250
     ~Asura_Environment()
     {
@@ -46,11 +120,172 @@ public:
     int GetNumberOfStartPositions() const;
     int GetStartTeamNumber(int) const;
     bool DataIsValid() const;
-    void CreateModules(int numberOfModules);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00C27AC0
+    void CreateModules(int numberOfModules)
+    {
+        ASURA_ASSERT(!Valid, "Created modules twice!");
+        Valid = true;
+        ASURA_ASSERTF(numberOfModules <= SHRT_MAX, "Too many modules in environment. %d modules, maximum is %d.", numberOfModules, SHRT_MAX);
+        Modules = new Asura_Environment_Module[numberOfModules];
+        m_iNumberOfModules = numberOfModules;
+    }
     void SetModuleRegion(int, unsigned int);
     unsigned int GetModuleRegion(int) const;
     unsigned int GetRequiredRegions(int) const;
     void SetRequiredRegions(int, unsigned int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x01030C90
     void ResetReqdAndVisRgnsForThisFrame()
     {
