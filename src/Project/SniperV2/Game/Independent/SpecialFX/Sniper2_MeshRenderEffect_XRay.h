@@ -3,7 +3,8 @@
 #include "SpecialFX/Sniper2_MeshRenderEffect.h"
 #include "Core/Asura_Maths.h"
 
-// vtable: 0x019FF4B8
+// identity-TODO: vtable 0x019FF4B8 has a _purecall slot through ILT 0x00B111B8.
+// The gate splices the import thunk 0x01895F10 directly in that slot.
 class Sniper2_MeshRenderEffect_XRay : public Sniper2_MeshRenderEffect {
 public:
     Sniper2_MeshRenderEffect_XRay();

@@ -1,6 +1,7 @@
 #pragma once
 
-// vtable: 0x01973C0C
+// identity-TODO: vtable 0x01973C0C has three _purecall slots through ILT 0x00B111B8.
+// The gate splices the import thunk 0x01895F10 directly in those slots.
 class Asura_CfgFileReader {
 public:
     static bool ExecuteFile(const wchar_t *);

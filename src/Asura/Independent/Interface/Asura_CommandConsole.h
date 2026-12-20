@@ -1,7 +1,5 @@
 #pragma once
 
-#include "Core/Asura_Callback.h"
-
 class Asura_CommandConsole_IO;
 class Asura_ControlMap;
 class Asura_CommandConsole_VarRepository;
