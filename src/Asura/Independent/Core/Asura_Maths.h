@@ -443,11 +443,11 @@ private:
 
 
 
-
-
-
-
-
+namespace Asura_Maths {
+    using ::LargeFloat;
+    // match: 0x00CFE170
+    static inline int Lerp(const int iFrom, const int iTo, const float fWeight) { return static_cast<int>(Lerp(static_cast<float>(iFrom), static_cast<float>(iTo), fWeight)); }
+}
 
 
 
@@ -625,6 +625,8 @@ inline void Asura_Random::SetCurrentState(int iLow, int iHigh) { s_xSharedGenera
 
 
 
+// match: 0x00C29E20
+inline Asura_Vector_2::Asura_Vector_2() { }
 
 
 
@@ -674,10 +676,8 @@ inline void Asura_Random::SetCurrentState(int iLow, int iHigh) { s_xSharedGenera
 
 
 
-
-
-
-
+// match: 0x00CFED10
+inline void Asura_Vector_2::Lerp(const Asura_Vector_2 &xTo, const float fWeight) { const float fFromWeight = 1.0f - fWeight; x = x * fFromWeight + xTo.x * fWeight; y = y * fFromWeight + xTo.y * fWeight; }
 
 
 
@@ -980,8 +980,8 @@ inline Asura_Euler_3::Asura_Euler_3() { }
 
 
 
-
-
+// match: 0x00CFEE00
+inline float Asura_Euler_3::MagnitudeSquared() const { return (x * x) + (y * y) + (z * z); }
 
 
 
@@ -2019,6 +2019,14 @@ inline void Sort(T &tA, T &tB)
     tA = Min(tA, tB);
     tB = Max(tTemp, tB);
 }
+
+template <typename T>
+inline void Swap(T &tA, T &tB)
+{
+    const T tTemp = tA;
+    tA = tB;
+    tB = tTemp;
+}
 }
 
 namespace Asura_Maths {
@@ -2034,14 +2042,6 @@ bool RayIntersectsCylinder(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_
 template <class T>
 void GetNearestPointOnLineSegment(const T &xLineStart, const T &xLineEnd, const T &xPoint, T &xNearestPoint);
 }
-
-
-
-
-
-
-
-
 
 
 

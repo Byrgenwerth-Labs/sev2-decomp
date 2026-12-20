@@ -734,8 +734,8 @@ public:
         m_pxNextNode = NULL;
     }
     // match: 0x011DBF40
-    ~Asura_TrackingHandlePool_Node()
-    {
+    // stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
+    ~Asura_TrackingHandlePool_Node() {
         delete[] m_pxElementPool;
         delete m_pxHandleList;
         delete m_pxNextNode;

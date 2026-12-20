@@ -179,8 +179,8 @@ int Asura_Hierarchy_BodyPart_System::GetChunkBufferSize()
 
 
 
-
 // match: 0x00C36820
+// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 void Asura_Hierarchy_BodyType::LoadFromChunk(const Asura_Chunk_Header *pxChunk, const char *&pcChunkBuffer)
 {
     Asura_Chunk_ChunkBuffer_Stream xStream(pcChunkBuffer);

@@ -127,8 +127,10 @@ public:
     static float GetYOverXAspectRatio();
     static float GetTanHalfFovX();
     static float GetTanHalfFovY();
-    static float GetOneOverTanHalfFovX();
-    static float GetOneOverTanHalfFovY();
+    // match: 0x013A41D0
+    static float GetOneOverTanHalfFovX() { return s_pxCurrentCamera->m_fOneOverTanHalfFovX; }
+    // match: 0x013A4210
+    static float GetOneOverTanHalfFovY() { return s_pxCurrentCamera->m_fOneOverTanHalfFovY; }
     static float GetDistanceToNearPlaneCorner();
     static float GetLODMetric(unsigned int);
     static float GetLODMetricForSphere(const Asura_Vector_3 &, float, unsigned int);
