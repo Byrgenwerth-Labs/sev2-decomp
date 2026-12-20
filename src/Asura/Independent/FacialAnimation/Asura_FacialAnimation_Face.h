@@ -53,15 +53,24 @@ public:
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     unsigned int GetNumMuscleGroups() const;
     const Asura_FacialAnimation_MuscleGroup *GetMuscleGroup(unsigned int) const;
-    float GetEyeInLimit();
-    float GetEyeOutLimit();
-    float GetEyeUpLimit();
-    float GetEyeDownLimit();
-    float GetEyeUpSideLimit();
-    float GetEyeDownSideLimit();
-    float GetEyeLeftRightScale();
-    float GetEyeUpDownScale();
-    unsigned int GetNumEyeBones() const;
+    // match: 0x013DAEC0
+    float GetEyeInLimit() { return m_xEyeValues.m_fInLimit; }
+    // match: 0x013DAF00
+    float GetEyeOutLimit() { return m_xEyeValues.m_fOutLimit; }
+    // match: 0x013DAF40
+    float GetEyeUpLimit() { return m_xEyeValues.m_fUpLimit; }
+    // match: 0x013DAF80
+    float GetEyeDownLimit() { return m_xEyeValues.m_fDownLimit; }
+    // match: 0x013DAFC0
+    float GetEyeUpSideLimit() { return m_xEyeValues.m_fUpSideLimit; }
+    // match: 0x013DB000
+    float GetEyeDownSideLimit() { return m_xEyeValues.m_fDownSideLimit; }
+    // match: 0x013DB040
+    float GetEyeLeftRightScale() { return m_xEyeValues.m_fLeftRightScale; }
+    // match: 0x013DB080
+    float GetEyeUpDownScale() { return m_xEyeValues.m_fUpDownScale; }
+    // match: 0x013D6D00
+    unsigned int GetNumEyeBones() const { return m_uNumEyeBones; }
     const Asura_FacialAnimation_Face_EyeBone *GetEyeBone(unsigned int uIndex) const;
 private:
     /* 0x0000 */ unsigned int m_uNumMuscleGroups;

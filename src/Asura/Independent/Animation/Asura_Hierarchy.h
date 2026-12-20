@@ -310,19 +310,24 @@ private:
 
 // pdbx: 0x66B1, 1 bytes
 class Asura_Hierarchy_System {
+    friend struct Asura_SortedRenderItem_Animation;
 public:
     static Asura_Hierarchy_Skin *Project_AllocateSkin();
     static void Platform_RenderHierarchy(const Asura_Animation *pxAnim, unsigned int uCamVisFlags, unsigned int uRenderFlags);
     static void Project_RenderHierarchy(const Asura_Animation *pxAnim, unsigned int uCamVisFlags, unsigned int uRenderFlags);
     static void Platform_RenderSkin(const Asura_Animation *pxAnim, float fAlpha, unsigned int uCamVisFlags, unsigned int uRenderFlags);
     static void Project_RenderSkin(const Asura_Animation *pxAnim, unsigned int uCamVisFlags, unsigned int uRenderFlags);
-    static void SetNoCullingFlag(bool bOn);
+    // match: 0x00F80C20
+    static void SetNoCullingFlag(bool bOn) { s_bNoCulling = bOn; }
     static void SetJustRenderForCurCamFlag(bool);
     static void EnableBoneUpdates(bool);
-    static bool ShouldCull();
-    static bool ShouldJustRenderForCurCam();
+    // match: 0x00F80C60
+    static bool ShouldCull() { return !s_bNoCulling; }
+    // match: 0x01170580
+    static bool ShouldJustRenderForCurCam() { return s_bJustRenderForCurCam; }
     static bool AreBoneUpdatesEnabled();
-    static bool IsInstancingEnabled();
+    // match: 0x0116FC10
+    static bool IsInstancingEnabled() { return s_bHierarchyInstancingEnabled; }
     static int GetMultipleStripInstancingThreshold();
     static void Platform_RenderInstanceHierarchyDecal(const Asura_Animation *pxAnim, unsigned int uCamVisFlags);
 private:

@@ -128,25 +128,19 @@ inline void Asura_AnimationController::Deactivate() { m_uControllerFlags &= ~1; 
 
 
 
-
-
-
-
-
-
-
-
-
-
 // match: 0x00BB4E60
 inline Asura_AnimationBlend *Asura_AnimationController::GetBlendToNextController() const { return m_pxBlendToNextController; }
 // match: 0x00BB4EA0
 inline Asura_AnimationBlend *Asura_AnimationController::GetBlendToPreviousController() const { return m_pxBlendToPreviousController; }
+// match: 0x00B83ED0
+inline unsigned int Asura_AnimationController::GetParentControllerHash() const { return m_uParentControllerHash; }
 // match: 0x00BB4EE0
 inline unsigned int Asura_AnimationController::GetPriority() const { return m_uPriority; }
 // match: 0x00BA77E0
 inline void Asura_AnimationController::SetBlendToNextController(Asura_AnimationBlend *pxController) { m_pxBlendToNextController = pxController; }
 // match: 0x00BA7830
 inline void Asura_AnimationController::SetBlendToPreviousController(Asura_AnimationBlend *pxController) { m_pxBlendToPreviousController = pxController; }
+// match: 0x00B838F0
+inline void Asura_AnimationController::SetControllerHash(const unsigned int uHash) { m_uControllerHash = uHash; }
 // match: 0x00BB4F20
 inline void Asura_AnimationController::SetParentControllerHash(const unsigned int uHash) { m_uParentControllerHash = uHash; }

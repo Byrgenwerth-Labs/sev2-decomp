@@ -229,66 +229,67 @@ public:
     static void SetCameraActiveStatus(bool);
     static void SetCameraData(unsigned int, const Asura_CameraData &);
     static void SetCurrentCameraData(const Asura_CameraData &);
-    static const Asura_Vector_3 *GetPosition();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00B82920
+    static const Asura_Vector_3 *GetPosition() { return &s_pxCurrentCamera->m_xPosition; }
     static const Asura_Matrix_3x3 *GetOrientation() { return &s_pxCurrentCamera->m_xOrientation; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     // match: 0x00C10670
     static const Asura_Euler_3 *GetOriEuler() { return &s_pxCurrentCamera->m_xOriEuler; }
     static const Asura_ViewingArea *GetViewingArea();
@@ -299,11 +300,10 @@ public:
     static bool HasNearClipChanged(const float);
     static bool HasFarClipChanged(const float);
     static float GetHorizontalFieldOfView();
-    static float GetVerticalFieldOfView();
+    // match: 0x00B82960
+    static float GetVerticalFieldOfView() { return s_pxCurrentCamera->m_xHalfFieldOfViewY * 2.0f; }
     static float GetXOverYAspectRatio();
     static float GetYOverXAspectRatio();
-
-
 
     // match: 0x01145530
     static float GetTanHalfFovX() { return s_pxCurrentCamera->m_fTanHalfFovX; }
@@ -337,7 +337,32 @@ public:
 
     // match: 0x00BBBB70
     static float GetLODMetric(unsigned int uCameraIndex = s_uCameraIndex) { return s_axCameraStorage[uCameraIndex].m_fLODMetric; }
-    static float GetLODMetricForSphere(const Asura_Vector_3 &, float, unsigned int uCameraIndex = s_uCameraIndex);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x010263A0
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+    static float GetLODMetricForSphere(const Asura_Vector_3 &xPos, float fRadius, unsigned int uCameraIndex = s_uCameraIndex) {
+        Asura_Vector_3 xDisp = xPos - s_axCameraStorage[uCameraIndex].m_xPosition;
+        float fDist = Asura_Maths::Max<float>(1.0e-5f, xDisp.Magnitude());
+        return (fRadius / fDist) * s_axCameraStorage[uCameraIndex].m_fOneOverTanHalfFovY;
+    }
     static const Asura_CameraData &GetCameraData(unsigned int);
     static const Asura_CameraData &GetCurrentCameraData();
     static unsigned int GetEntityToIgnore();
@@ -345,31 +370,6 @@ public:
     static bool IsCameraActive(unsigned int);
     static bool IsCameraActive();
     static unsigned char GetCameraIndexBitFlag();
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -507,9 +507,11 @@ public:
 
     // match: 0x00C11A50
     static float GetPhysicalScreenAspectRatio() { return s_fPhysicalScreenXOverYAspectRatio; }
-    static void ResetCameraChanged();
+    // match: 0x00F80D70
+    static void ResetCameraChanged() { s_bCameraHasChanged = false; }
     static void SetCameraChanged();
-    static bool HasCameraChanged();
+    // match: 0x00F80DB0
+    static bool HasCameraChanged() { return s_bCameraHasChanged; }
     static float FindAdjustedMinDistSqdFromCam(const Asura_Vector_3 &, unsigned int);
     static void GetViewMatrix(Asura_AMatrix4x4 &);
     static void GetInvViewMatrix(Asura_AMatrix4x4 &);

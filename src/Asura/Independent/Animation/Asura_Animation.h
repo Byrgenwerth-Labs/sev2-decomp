@@ -105,7 +105,8 @@ public:
     unsigned int GetRootParentEntityGUID() const;
     const Asura_AnimationController_Group &GetRootControllerGroup() const;
     Asura_AnimationController_Group &GetRootControllerGroup();
-    const Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int uHash) const;
+    // match: 0x014DEC90
+    const Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int uHash) const { return const_cast<Asura_Animation_ControllerData &>(m_xControllerData).GetControllerGroupFromHash(uHash); }
     Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int uHash);
     const Asura_AnimationController_Animation *GetControllerAnimationFromHash(const unsigned int uHash) const;
     Asura_AnimationController_Animation *GetControllerAnimationFromHash(const unsigned int uHash);
@@ -209,8 +210,9 @@ protected:
     void DestroyAllControllers();
     static void PlaySoundsForLastFrame_Traverse(unsigned int uHash, const Asura_AnimationController_Animation *pxControllerAnimation);
     /* 0x0004 */ unsigned int m_uMaterialOverrideMapID;
+    friend class Asura_Animation_ControllerData;
     /* 0x0008 */ Asura_Animation_IK_Solver *m_pxIKSolver;
-    /* 0x000C */ unsigned int m_uIKUpdateStamp;
+    /* 0x000C */ mutable unsigned int m_uIKUpdateStamp;
     /* 0x0010 */ bool m_bDoIKUpdates;
 public:
     typedef Asura_Collection_LinkedList<Asura_Animation_BoneDataModifier *> BoneDataModifierCollection;

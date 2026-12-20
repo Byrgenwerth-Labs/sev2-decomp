@@ -2,7 +2,7 @@
 
 class Asura_Animation;
 
-// pdbx: 0xD0DB, 16 bytes, vtable 0x0191DD70
+// vtable: 0x0191DD70
 class Asura_Animation_BoneDataModifier {
 public:
     struct CompareUpdateTimersPriority;
@@ -24,3 +24,21 @@ private:
     /* 0x0008 */ unsigned int m_uUpdateTimersPriority;
     /* 0x000C */ unsigned int m_uUpdateBoneDataPriority;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B802D0
+inline void Asura_Animation_BoneDataModifier::UpdateTimers(const float fTime) {}
+
+// match: 0x00B80310
+inline void Asura_Animation_BoneDataModifier::UpdateBoneData(const int iFirstBone, const int iLastBone) {}

@@ -363,8 +363,8 @@ bool Asura_Animation_System::NewSkin(const char *szSkinName, Asura_Hierarchy_Ski
 
 
 
+
 // match: 0x00B8B810
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 const Asura_Collection_Vector<int> *Asura_Animation_System::GetBoneLookupTable(const Asura_Hierarchy_Skin *pxSkin, const Asura_Hierarchy_Anim *pxAnim)
 {
     if (pxSkin == NULL || pxAnim == NULL) return NULL;

@@ -81,8 +81,10 @@ public:
     void ChangeTweenDuration(const float fTweenInDuration, const float fTweenOutDuration);
     void SetPauseOnStateIn(bool);
     void SetPlayOnStateIn(bool bSet);
-    float GetTweenInDuration() const;
-    float GetTweenOutDuration() const;
+    // match: 0x014DEBD0
+    float GetTweenInDuration() const { return m_fTweenInDuration; }
+    // match: 0x014DEC10
+    float GetTweenOutDuration() const { return m_fTweenOutDuration; }
     bool GetPlayOnStateIn() const;
     bool IsTweeningIn(bool bOrIsAboutTo) const;
     bool IsTweeningOut(bool bOrIsAboutTo) const;
@@ -93,13 +95,15 @@ public:
 protected:
     union {
         /* 0x0020 */ unsigned int m_uTweenFlags;
-        /* 0x0020:0 */ unsigned int m_eState : 8;
-        /* 0x0020:8 */ unsigned int m_eNewState : 8;
-        /* 0x0020:16 */ unsigned int m_eTweenInCurveType : 2;
-        /* 0x0020:18 */ unsigned int m_eTweenOutCurveType : 2;
-        /* 0x0020:20 */ unsigned int m_bHasNewState : 1;
-        /* 0x0020:21 */ unsigned int m_bPauseOnStateIn : 1;
-        /* 0x0020:22 */ unsigned int m_bPlayOnStateIn : 1;
+        struct {
+            /* 0x0020:0 */ unsigned int m_eState : 8;
+            /* 0x0020:8 */ unsigned int m_eNewState : 8;
+            /* 0x0020:16 */ unsigned int m_eTweenInCurveType : 2;
+            /* 0x0020:18 */ unsigned int m_eTweenOutCurveType : 2;
+            /* 0x0020:20 */ unsigned int m_bHasNewState : 1;
+            /* 0x0020:21 */ unsigned int m_bPauseOnStateIn : 1;
+            /* 0x0020:22 */ unsigned int m_bPlayOnStateIn : 1;
+        };
     };
     /* 0x0024 */ float m_fTimer;
     /* 0x0028 */ float m_fTweenInDuration;
