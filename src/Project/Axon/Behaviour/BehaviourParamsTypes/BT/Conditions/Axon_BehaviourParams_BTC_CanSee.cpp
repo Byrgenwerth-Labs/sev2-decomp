@@ -44,12 +44,12 @@ Axon_BehaviourParams_BTC_CanSee::Axon_BehaviourParams_BTC_CanSee(const unsigned 
     , m_xTargetObject(Asura_GuidAndUserData(999u, 2))
     , m_xMaxKnowledgeLifeTime(1.0f, Axon_MetaValue::METATYPE_CONSTANT)
 {
+
+
+
+
+
 }
-
-
-
-
-
 // match: 0x01864D30
 bool Axon_BehaviourParams_BTC_CanSee::IsBaseOrDerivativeOf(const unsigned int uParamsType) const
 {
@@ -70,12 +70,12 @@ void Axon_BehaviourParams_BTC_CanSee::ReadFromChunkStream(Asura_Chunk_Stream &xS
     PARENT::ReadFromChunkStream(xStream);
 
     if (uVersion == 0) {
+
         m_xSourceActor.ReadFromChunkStream(xStream);
         m_xTargetObject.ReadFromChunkStream(xStream);
         m_xMaxKnowledgeLifeTime.ReadFromChunkStream(xStream);
     }
 }
-
 // match: 0x01864F20
 void Axon_BehaviourParams_BTC_CanSee::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
