@@ -4,6 +4,7 @@
  *   match.exe src/<path>.cpp [--summary] [--keep] [--verbose]   compile and compare one unit
  *   match.exe src/<path>.cpp --diff <name|0xVA>                  ours against the target's, side by side
  *   match.exe src/<path>.cpp --diff-all                          the --diff view of every function that is not MATCH
+ *   match.exe src/<path>.cpp --temp-offset                       measure the VC9 -ZI $T counter offset (mod 1024)
  *   match.exe src/<path>.cpp --cmd                               the command lines and the environment
  *   match.exe --all [--summary] [--jobs N]                       every unit under src/
  *   match.exe --gate [--report <file>] [--jobs N]                every unit, spliced into a copy of the target
@@ -33,13 +34,14 @@ typedef struct {
     const char *report;
     const char *diff;
     bool diff_all;
+    bool temp_offset;
     bool disasm;
     u32 disasm_va, disasm_size;
 } Options;
 
 static int usage(void) {
     fprintf(stderr,
-            "usage: match.exe <src/unit.cpp> [--summary] [--diff <name|0xVA> | --diff-all] [--cmd] [--keep] [--verbose] [--rebuild]\n"
+            "usage: match.exe <src/unit.cpp> [--summary] [--diff <name|0xVA> | --diff-all | --temp-offset] [--cmd] [--keep] [--verbose] [--rebuild]\n"
             "       match.exe --all [--summary] [--keep] [--verbose] [--rebuild] [--jobs N]\n"
             "       match.exe --gate [--report <report.json>] [--keep] [--rebuild] [--jobs N]\n"
             "       match.exe --disasm 0x<va> [--size N]\n");
@@ -221,6 +223,8 @@ static int run_unit(Ctx *c, Job *j, const Options *o, bool quiet, Totals *tot) {
             fprintf(stderr, "match: %s\n", err_msg());
             rc = 2;
         }
+    } else if (o->temp_offset) {
+        rc = run_temp_offset(c, &u, &obj, &r);
     } else if (o->diff_all) {
         u32 shown = 0;
         if (!view_diff_all(c, &obj, &r, &shown)) {
@@ -385,6 +389,8 @@ static bool parse_args(int argc, char **argv, Options *o) {
             o->diff = argv[++i];
         } else if (strcmp(a, "--diff-all") == 0) {
             o->diff_all = true;
+        } else if (strcmp(a, "--temp-offset") == 0) {
+            o->temp_offset = true;
         } else if (strcmp(a, "--disasm") == 0 && i + 1 < argc) {
             o->disasm = true;
             if (!str_parse_u32(argv[++i], &o->disasm_va)) {
@@ -408,8 +414,8 @@ static bool parse_args(int argc, char **argv, Options *o) {
     }
     int modes = (o->unit != NULL) + o->all + o->gate + o->disasm;
     if (modes != 1) return false;
-    if ((o->diff || o->diff_all || o->cmd) && !o->unit) return false;
-    if (o->diff && o->diff_all) return false;
+    if ((o->diff || o->diff_all || o->temp_offset || o->cmd) && !o->unit) return false;
+    if ((o->diff != NULL) + o->diff_all + o->temp_offset > 1) return false;
     if (o->report && !o->gate) return false;
     if (o->jobs && !o->all && !o->gate) return false;
     return true;
