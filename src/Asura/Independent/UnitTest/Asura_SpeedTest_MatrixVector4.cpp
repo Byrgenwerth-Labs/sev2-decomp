@@ -35,8 +35,8 @@ static Asura_AVector3 g_ax4VectorOutput[INPUT_COUNT];
 static Asura_AMatrix3x3 g_ax4MatrixOutput[INPUT_COUNT];
 // data: 0x01BF21C0
 speedTestInitialiserMatrixVector4 speedTestInitialiserMatrixVector4Instance;
-
 // match: 0x01223410
+// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 speedTestInitialiserMatrixVector4::speedTestInitialiserMatrixVector4()
 {
     Asura_Vector_3 xTempVec3;

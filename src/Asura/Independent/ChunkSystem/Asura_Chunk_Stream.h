@@ -41,6 +41,16 @@ private:
     const T &m_xValue;
 };
 
+template<typename T>
+class Asura_ReadFromStream_Array_Wrapper {
+    friend class Asura_Chunk_Stream;
+public:
+    Asura_ReadFromStream_Array_Wrapper(unsigned int uCount, T *pxArray) : m_uCount(uCount), m_pxArray(pxArray) {}
+private:
+    unsigned int m_uCount;
+    T *m_pxArray;
+};
+
 class Asura_Chunk_Stream {
 public:
     enum STREAM_STATE {
@@ -167,6 +177,15 @@ public:
         return (*this) >> xBitfield.m_xValue;
     }
 
+    template<typename T>
+    Asura_Chunk_Stream &operator>>(Asura_ReadFromStream_Array_Wrapper<T> &xArray)
+    {
+        for (unsigned int u = 0; u < xArray.m_uCount; ++u) {
+            (*this) >> xArray.m_pxArray[u];
+        }
+        return *this;
+    }
+
 protected:
     STREAM_STATE m_eState;
     union {
@@ -223,25 +242,6 @@ private:
     char *m_pcPeekedDataPtr;
     unsigned int m_uPeekedBytesRemaining;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -931,26 +931,26 @@ public:
         return false;
     }
 
+    template<typename T>
+    bool ReadArray(unsigned int uVersionIntroduced, unsigned int uValueCount, T *pxValues)
+    {
+        if (VersionHelper::IsVersionGuaranteed(uVersionIntroduced) || m_uMaskedVersion >= uVersionIntroduced) {
+            Asura_ReadFromStream_Array_Wrapper<T> xArrayWrapper(uValueCount, pxValues);
+            m_xStream >> xArrayWrapper;
+            return true;
+        }
+        return false;
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    template<typename T>
+    bool Read(unsigned int uVersionIntroduced, T &xValue, T xDefaultValue)
+    {
+        const bool bSuccess = Read(uVersionIntroduced, xValue);
+        if (!bSuccess) {
+            xValue = xDefaultValue;
+        }
+        return bSuccess;
+    }
 
 
 
@@ -999,38 +999,38 @@ public:
         return false;
     }
 
+    template<typename T>
+    bool ReadOld(unsigned int uVersionIntroduced, unsigned int uVersionRemoved, T &xValue)
+    {
+        const bool bInRange = (uVersionIntroduced <= m_uMaskedVersion && m_uMaskedVersion < uVersionRemoved);
+        if (!VersionHelper::IsVersionGuaranteed(uVersionRemoved) && bInRange) {
+            m_xStream >> xValue;
+            return true;
+        }
+        return false;
+    }
 
+    template<typename T>
+    bool ReadOldArray(unsigned int uVersionIntroduced, unsigned int uVersionRemoved, unsigned int uValueCount, T *pxValues)
+    {
+        const bool bInRange = (uVersionIntroduced <= m_uMaskedVersion && m_uMaskedVersion < uVersionRemoved);
+        if (VersionHelper::IsVersionGuaranteed(uVersionIntroduced) || bInRange) {
+            Asura_ReadFromStream_Array_Wrapper<T> xArrayWrapper(uValueCount, pxValues);
+            m_xStream >> xArrayWrapper;
+            return true;
+        }
+        return false;
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    bool SkipOld(unsigned int, unsigned int, unsigned int);
-
-
-
-
-
-
-
-
-
-
-
-
-
+    bool SkipOld(unsigned int uVersionIntroduced, unsigned int uVersionRemoved, unsigned int uBytesToSkip)
+    {
+        const bool bInRange = (uVersionIntroduced <= m_uMaskedVersion && m_uMaskedVersion < uVersionRemoved);
+        if (!VersionHelper::IsVersionGuaranteed(uVersionRemoved) && bInRange) {
+            m_xStream.Skip(uBytesToSkip);
+            return true;
+        }
+        return false;
+    }
 
 
 

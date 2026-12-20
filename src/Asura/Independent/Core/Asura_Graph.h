@@ -139,7 +139,11 @@ public:
     void *WriteDataBlock(void *) const;
     unsigned int GetDataBlockSize() const;
     ~Asura_Graph();
-    void AddPoint(T, float);
+    void AddPoint(T xValue, float fTime)
+    {
+        AddPointInternal(xValue, fTime);
+        ReCalculateEndPoints();
+    }
     void RemovePoint(Asura_Graph_Point<T> *);
     void SetClampingValues(bool, bool, float, float);
     bool GetClampMin(float &);

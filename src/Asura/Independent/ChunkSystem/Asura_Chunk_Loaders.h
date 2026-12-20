@@ -251,3 +251,8 @@ private:
     static void (__cdecl *s_pfnBeginLoadCallback)(const char *);
     static void (__cdecl *s_pfnEndLoadCallback)(bool);
 };
+
+// match: 0x00C284F0
+inline int Asura_ChunkLoading_System::GetRecursionLevel() { return s_iRecursionLevel; }
+
+bool LoadAsuraFile(const char *szName);
