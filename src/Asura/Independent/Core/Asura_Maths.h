@@ -355,3 +355,14 @@ public:
     Asura_Vector_3 GetFar(const Asura_Vector_3 &);
 };
 
+namespace Asura_Maths {
+
+template <typename T>
+inline T ClampToRange(const T &tValue, const T &tMin, const T &tMax)
+{
+    ASURA_ASSERT(tMin <= tMax, "Invalid parameters passed to ClampToRange. Behaviour is undefined");
+    return Min(Max(tValue, tMin), tMax);
+}
+
+}
+

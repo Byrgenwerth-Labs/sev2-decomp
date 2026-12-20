@@ -286,6 +286,18 @@
 
 namespace Asura_Maths {
 
+template <typename T>
+static inline T Max(const T &tA, const T &tB)
+{
+    return (tA > tB) ? tA : tB;
+}
+
+template <typename T>
+static inline T Min(const T &tA, const T &tB)
+{
+    return (tA < tB) ? tA : tB;
+}
+
 // match: 0x0115CD60
 static inline float Sine(float angle)
 {
@@ -296,6 +308,12 @@ static inline float Sine(float angle)
 static inline float Cosine(float angle)
 {
     return cosf(angle);
+}
+
+// match: 0x00D6BB90
+static inline int FloatToInt(float f)
+{
+    return _mm_cvtss_si32(_mm_load_ss(&f));
 }
 
 // match: 0x011E5410
