@@ -1,0 +1,195 @@
+#pragma once
+
+#include "Collections/Deprecated/Asura_HashTree.h"
+#include "Collections/Deprecated/Asura_List.h"
+
+class Asura_AVector3;
+class Asura_Chunk_Stream;
+class Asura_ClientEntity_PhysicalObject;
+class Asura_Matrix_3x3;
+class Asura_Message;
+class Asura_Move;
+class Asura_Quat;
+class Asura_Vector_3;
+
+// pdbx: 0x79A3, 8 bytes
+class Asura_Msg_Move {
+public:
+    enum {
+        ASURA_MSG_MOVE_FLAG_IGNOREDBYOWNER = 1,
+        ASURA_MSG_MOVE_START_FLAG_FORCEABORT = 2,
+    };
+    unsigned int GetMoveID() const;
+    void SetMoveID(const unsigned int uInput);
+    bool GetIgnoredByOwner() const;
+    void SetIgnoredByOwner(const bool bInput);
+    bool GetForceAbort() const;
+    void SetForceAbort(const bool bInput);
+    void ClearFlags();
+    unsigned short GetProjectFlags() const;
+    void SetProjectFlags(unsigned short);
+    void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    unsigned int GetSizeOfChunkData() const;
+protected:
+    /* 0x0000 */ unsigned int m_uID;
+    /* 0x0004 */ unsigned short m_usAsuraFlags;
+    /* 0x0006 */ unsigned short m_usProjectFlags;
+private:
+    static const unsigned int uCURRENT_CHUNK_VERSION;
+public:
+};
+
+// pdbx: 0x7C7C, 8 bytes
+class Asura_Msg_MoveChainComplete {
+public:
+    unsigned int GetInitialMoveID() const;
+    void SetInitialMoveID(const unsigned int uID);
+    unsigned int GetFinalMoveID() const;
+    void SetFinalMoveID(const unsigned int uID);
+private:
+    /* 0x0000 */ unsigned int m_uInitialMoveID;
+    /* 0x0004 */ unsigned int m_uFinalMoveID;
+};
+
+// pdbx: 0x7C93, 56 bytes
+class Asura_Msg_Move_Start_AnimTemplateAnim : public Asura_Msg_Move {
+public:
+    unsigned int GetControllerGroupHash() const;
+    unsigned int GetAnimTemplateUniqueID() const;
+    unsigned int GetAnimPriority() const;
+    float GetTemplateStartTime() const;
+    const Asura_Vector_3 &GetPosition() const;
+    const Asura_Quat &GetOrientQ() const;
+    bool GetIsStartNotDestPosOri() const;
+    bool GetOwnerIsExternalControl() const;
+    void SetControllerGroupHash(const unsigned int uControllerGroupHash);
+    void SetAnimTemplateUniqueID(const unsigned int uUniqueID);
+    void SetAnimPriority(const unsigned int uAnimPriority);
+    void SetTemplateStartTime(const float fParametricStartTime);
+    void SetPosition(const Asura_Vector_3 &xPos);
+    void SetOrientQ(const Asura_Quat &xOriQ);
+    void SetIsStartNotDestPosOri(const bool bIsStartNotDestPosOri);
+    void SetOwnerIsExternalControl(const bool bIsExternalControl);
+private:
+    /* 0x0008 */ unsigned int m_uControllerGroupHash;
+    /* 0x000C */ unsigned int m_uAnimTemplateUniqueID;
+    /* 0x0010 */ unsigned int m_uAnimPriority;
+    /* 0x0014 */ float m_fTemplateStartTime;
+    /* 0x0018 */ Asura_Vector_3 m_xPos;
+    /* 0x0024 */ Asura_Quat m_xOriQ;
+    /* 0x0034 */ bool m_bIsStartNotDestPosOri;
+    /* 0x0035 */ bool m_bOwnerIsExternalControl;
+};
+
+// pdbx: 0x7AC4, 336 bytes, vtable 0x019548AC
+class Asura_Movement_System {
+public:
+    Asura_Movement_System(Asura_ClientEntity_PhysicalObject &xOwner);
+    virtual ~Asura_Movement_System(); // vtable +0x00
+    virtual void Update(); // vtable +0x04
+    virtual void Render() const; // vtable +0x08
+    virtual bool HandleMessage(const Asura_Message *pxMessage); // vtable +0x0C
+    virtual void Reset(); // vtable +0x10
+    void AddInitialMove(Asura_Move *pxMove);
+    bool AbortCurrentMove(bool bForceAbort, bool bSuppressAbortMessage);
+    virtual bool IsControlledByAnyPlayer(const unsigned int uGuid) const; // vtable +0x14
+    bool IsControlledByAnyPlayer() const;
+    virtual bool IsControlledByLocalPlayer(const unsigned int uGuid) const; // vtable +0x18
+    bool IsControlledByLocalPlayer() const;
+    void GetCurrentMoveOrientation(Asura_Matrix_3x3 &xOrientation) const;
+    void GetCurrentMoveOrientation(Asura_Quat &xOrientation) const;
+    void GetPreviousMoveOrientation(Asura_Matrix_3x3 &) const;
+    void GetPreviousMoveOrientation(Asura_Quat &) const;
+    void GetInitialMoveOrientation(Asura_Matrix_3x3 &xOrientation) const;
+    void GetInitialMoveOrientation(Asura_Quat &) const;
+    void GetCurrentMovePosition(Asura_Vector_3 &xPosition) const;
+    void GetCurrentMovePosition(Asura_AVector3 &xPosition) const;
+    void GetPreviousMovePosition(Asura_Vector_3 &) const;
+    void GetPreviousMovePosition(Asura_AVector3 &xPosition) const;
+    void GetInitialMovePosition(Asura_Vector_3 &xPosition) const;
+    void GetInitialMovePosition(Asura_AVector3 &) const;
+    void GetCurrentMoveVelocity(Asura_Vector_3 &xVelocity) const;
+    void GetCurrentMoveVelocity(Asura_AVector3 &xVelocity) const;
+    void GetInitialMoveVelocity(Asura_Vector_3 &) const;
+    void GetInitialMoveVelocity(Asura_AVector3 &) const;
+    unsigned int GetOwnerGuid() const;
+    const Asura_ClientEntity_PhysicalObject &GetOwner() const;
+    Asura_ClientEntity_PhysicalObject &GetOwner();
+    const Asura_Move *GetCurrentMove() const;
+    bool IsMoveInProgress() const;
+    const Asura_Move *GetMove(const unsigned int uHashID) const;
+    Asura_Move *GetMove(const unsigned int uHashID);
+    void UpdateMoveVelocityFromPosition(const float fTimeStep, const Asura_AVector3 &xPosition, const bool bWorldSpace);
+    void UpdateMovePositionFromVelocity(const float fTimeStep, const Asura_AVector3 &xVelocity, const bool bWorldSpace);
+    void UpdateMoveOrientationFromAngularVelocity(const float fTimerStep, const Asura_AVector3 &xAxis, const float fAngle, const bool bWorldSpace);
+    void SetCurrentMoveOrientation(const Asura_Matrix_3x3 &xOrientation);
+    void SetCurrentMoveOrientation(const Asura_Quat &xOrientation);
+    void SetCurrentMovePosition(const Asura_Vector_3 &xPosition);
+    void SetCurrentMovePosition(const Asura_AVector3 &xPosition);
+    void SetCurrentMoveVelocity(const Asura_Vector_3 &xVelocity);
+    void SetCurrentMoveVelocity(const Asura_AVector3 &xVelocity);
+    void SetInitialMoveOrientation(const Asura_Matrix_3x3 &xOrientation);
+    void SetInitialMoveOrientation(const Asura_Quat &);
+    void SetInitialMovePosition(const Asura_Vector_3 &xPosition);
+    void SetInitialMovePosition(const Asura_AVector3 &);
+    void SetInitialMoveVelocity(const Asura_Vector_3 &xVelocity);
+    void SetInitialMoveVelocity(const Asura_AVector3 &);
+    void GetLSMOInitialOrientation(Asura_Quat &) const;
+    void GetLSMOCurrentOrientation(Asura_Quat &xOrientation) const;
+    void GetLSMOPreviousOrientation(Asura_Quat &) const;
+    void GetLSMOFinalOrientation(Asura_Quat &xOrientation) const;
+    void GetLSMOInitialPosition(Asura_AVector3 &) const;
+    void GetLSMOCurrentPosition(Asura_AVector3 &xPosition) const;
+    void GetLSMOPreviousPosition(Asura_AVector3 &) const;
+    void GetLSMOFinalPosition(Asura_AVector3 &xPosition) const;
+    static void DeferredUpdate();
+    static void SetUseDeferredUpdate(bool bUseDeferred);
+protected:
+    void AddMove(Asura_Move *pxMove);
+    bool StartMove(Asura_Move &xMove, const Asura_Msg_Move *pxStartMsg);
+    void ResetStationaryTimer();
+    bool UpdateStationaryTimer(const float fTimeStep, const float fMaxDuration);
+    void SetLSMOInitialOrientation(const Asura_Quat &xOrientation);
+    void SetLSMOCurrentOrientation(const Asura_Quat &xOrientation);
+    void SetLSMOFinalOrientation(const Asura_Quat &xOrientation);
+    void SetLSMOInitialPosition(const Asura_AVector3 &xPosition);
+    void SetLSMOCurrentPosition(const Asura_AVector3 &xPosition);
+    void SetLSMOFinalPosition(const Asura_AVector3 &xPosition);
+    void SetSendChainCompleteMessages(bool bSendMessages);
+    virtual void SendChainCompleteMessage(unsigned int uFinalMoveID) const; // vtable +0x1C
+    unsigned int GetFirstMoveInChain() const;
+    /* 0x0010 */ Asura_ClientEntity_PhysicalObject &m_xOwner;
+    /* 0x0014 */ unsigned int m_uOwnerGuid;
+    /* 0x0018 */ Asura_Message *m_pxPendingMoveMessage;
+    /* 0x001C */ Asura_Move *m_pxCurrentMove;
+private:
+    /* 0x0020 */ Asura_List<Asura_Move> m_xInitialMoveList;
+    /* 0x002C */ Asura_TemplateHashTree<Asura_Move *> m_xMasterMoveTree;
+    /* 0x004C */ Asura_Vector_3 m_xCurrentMovePosition;
+    /* 0x0058 */ Asura_Vector_3 m_xCurrentMoveVelocity;
+    /* 0x0064 */ Asura_Quat m_xCurrentMoveOrientation;
+    /* 0x0074 */ Asura_Vector_3 m_xInitialMovePosition;
+    /* 0x0080 */ Asura_Vector_3 m_xInitialMoveVelocity;
+    /* 0x008C */ Asura_Quat m_xInitialMoveOrientation;
+    /* 0x00A0 */ Asura_AVector3 m_xPreviousMovePosition;
+    /* 0x00B0 */ Asura_Quat m_xPreviousMoveOrientation;
+    /* 0x00C0 */ Asura_AVector3 m_xLSMOInitialPosition;
+    /* 0x00D0 */ Asura_Quat m_xLSMOInitialOrientation;
+    /* 0x00E0 */ Asura_AVector3 m_xLSMOPreviousPosition;
+    /* 0x00F0 */ Asura_Quat m_xLSMOPreviousOrientation;
+    /* 0x0100 */ Asura_AVector3 m_xLSMOCurrentPosition;
+    /* 0x0110 */ Asura_Quat m_xLSMOCurrentOrientation;
+    /* 0x0120 */ Asura_AVector3 m_xLSMOFinalPosition;
+    /* 0x0130 */ Asura_Quat m_xLSMOFinalOrientation;
+    /* 0x0140 */ float m_fStationaryTimer;
+    /* 0x0144 */ unsigned int m_uFirstMoveInChain;
+    union {
+        /* 0x0148 */ unsigned int m_uFlags;
+        /* 0x0148:0 */ unsigned int m_bUpdatingCurrentMove : 1;
+        /* 0x0148:1 */ unsigned int m_bSendChainCompleteMessages : 1;
+    };
+    static Asura_TemplateHashTree<Asura_Movement_System *> s_xDeferredUpdateTree;
+    static bool s_bUseDeferredUpdate;
+    static bool s_bRunningDeferredUpdate;
+};

@@ -1,0 +1,342 @@
+#pragma once
+
+#include "Network/Asura_Network_Session.h"
+#include "Network/Asura_Platform_NetSocket.h"
+
+class Asura_HashTree;
+class Asura_Message;
+class Asura_NetConnection;
+class Asura_NetSocket;
+class Asura_Network_ConnectData;
+struct Asura_Network_LatencyData;
+class Asura_Network_MachineInfo;
+class Asura_Network_SessionData;
+class Asura_Network_SessionInfo;
+
+// guess: Asura_Close_Reason: read by 174 modules; narrowest common header (189 readers)
+// pdbx: 0x9AE3, 4 bytes
+enum Asura_Close_Reason {
+    ASURA_CLOSE_LOCAL = 0,
+    ASURA_CLOSE_REMOTE = 1,
+    ASURA_CLOSE_ERROR_COMMUNICATION = 2,
+    ASURA_CLOSE_ERROR_SOCKETERROR = 3,
+    ASURA_CLOSE_ERROR_OUTOFMEMORY = 4,
+    ASURA_CLOSE_ERROR_BUFFERFULL = 5,
+    ASURA_CLOSE_ERROR_HOSTUNREACHABLE = 6,
+    ASURA_CLOSE_ERROR_MESSAGETOOLARGE = 7,
+    ASURA_CLOSE_ERROR_WRONGVERSION = 8,
+    ASURA_CLOSE_ERROR_CHECKSUM = 9,
+};
+
+// pdbx: 0x9B33, 16 bytes
+class Asura_Network_Buffer_Entry {
+public:
+    Asura_Network_Buffer_Entry();
+    ~Asura_Network_Buffer_Entry();
+    void DeleteBuffer();
+    void RemoveEntry();
+    bool IsValid() const;
+    unsigned int GetSendTime() const;
+    unsigned int GetBufferSize() const;
+    const char *GetBuffer() const;
+private:
+    /* 0x0000 */ unsigned int m_uSendTime;
+    /* 0x0004 */ char *m_pcBuffer;
+    /* 0x0008 */ unsigned int m_uBufferSize;
+    /* 0x000C */ unsigned short m_usSN;
+};
+
+// pdbx: 0x9B47, 2068 bytes
+class Asura_Network_Buffer {
+public:
+    Asura_Network_Buffer();
+    ~Asura_Network_Buffer();
+    void Reset();
+    void RemoveMessage(unsigned short usSN);
+    bool AddMessage(unsigned int uSendTime, char *pcMessage, unsigned int uMessageLength);
+    const Asura_Network_Buffer_Entry *GetMessageA(unsigned int uIndex) const;
+    unsigned int GetNumberOfEntries() const;
+    float GetBufferUsage() const;
+    float GetPeakBufferUsage(bool bReset) const;
+    void CheckIntegrity() const;
+    void PrintContentsToDebugger() const;
+private:
+    void CalculateBufferUsage();
+    /* 0x0000 */ Asura_HashTree *m_pxIndexTree;
+    /* 0x0004 */ Asura_Network_Buffer_Entry m_axMessageBuffer[128];
+    /* 0x0804 */ unsigned int m_uNumberOfMessages;
+    /* 0x0808 */ unsigned int m_uTotalMessageSize;
+    /* 0x080C */ float m_fCurrentBufferUsage;
+    /* 0x0810 */ float m_fPeakBufferUsage;
+};
+
+// pdbx: 0x9BA0, 1 bytes
+class Asura_NetTransport_System {
+public:
+    enum ClientConnectionState {
+        CCS_NotConnected = 0,
+        CCS_WaitingForNatNeg = 1,
+        CCS_ReadyToConnect = 2,
+        CCS_WaitingForConnection = 3,
+        CCS_Connected = 4,
+        NumClientConnectionStates = 5,
+    };
+    static bool IsInitialised();
+    static bool IsGameNetworkingInitialised();
+    static void Initialise();
+    static void InitialiseGameNetworking();
+    static void ShutdownGameNetworking();
+    static void Shutdown();
+    static void Update();
+    static void EndOfFrame();
+    static void AddConsoleCmdsAndVars();
+    static void UpdateSocket();
+    static void StartSessionManager(bool bUseCustomSocket);
+    static void StopSessionManager();
+    static void UpdateLANSessions();
+    static bool StartServerAndHostSession(bool bInternetGame);
+    static void StopServer();
+    static void SetServerLANReporting(bool bEnable);
+    static void SendMessageToClient(unsigned int uMachine, const Asura_Message *pxMessage);
+    static void SendMessageToAllClients(const Asura_Message *pxMessage);
+    static void SetServerName(const wchar_t *wszServerName);
+    static void SetSessionData(const Asura_Network_SessionData *, unsigned int);
+    static unsigned int GetLatencyForMachine(unsigned int uMachine);
+    static float GetPacketLossPercentForMachine(unsigned int uMachine);
+    static void CloseConnection(unsigned int uMachine, float fTime);
+    static void SetConnectionsTimeOutLimit(unsigned int uTimeInMS);
+    static unsigned int GetConnectionsTimeOutLimit();
+    static bool CanConnectionsTimeOut();
+    static bool IsConnectionsTimeOutEnabled();
+    static void SetConnectionsTimeOutEnabled(bool bOnOff);
+    static unsigned int GetIdleTimeForMachine(unsigned int uMachine);
+    static unsigned int GetIdleTime();
+    static void StartClient(Asura_NetAddress xAddress);
+    static void StopClient();
+    static void ConnectToSession(unsigned int);
+    static void SendMessageToServer(const Asura_Message *pxMessage);
+    static unsigned int GetLatency();
+    static float GetPacketLossPercent();
+    static unsigned int GetNumberOfActiveSessions();
+    static Asura_NetSocket *GetSocket();
+    static void CloseSocket();
+    static bool NeedToCloseSocketManually();
+    static bool HasSocket();
+    static void SetPort(unsigned short usPort);
+    static unsigned short GetPort();
+    static void SetServerPort(unsigned short uPort);
+    static unsigned short GetServerPort();
+    static void SetNetAdapter(int);
+    static int GetNetAdapter();
+    static unsigned int GetNetAdapterIP(int iAdapter);
+    static const char *GetNetAdapterIPStr(int iAdapter);
+    static const wchar_t *GetNetAdapterIPWStr(int iAdapter);
+    static const char *GetStringFromAddress(Asura_NetAddress xAddress, unsigned short usPort);
+    static void GetAddressFromString(const char *szAddress, Asura_NetAddress *xAddress, unsigned short *pusPort);
+    static void SetPassword(const char *szPassword);
+    static unsigned int GetPasswordHash();
+    static unsigned int GetMaxPlayersPerMachine();
+    static void SetMaxPlayersPerMachine(unsigned int);
+    static const void *GetSessionData();
+    static unsigned int GetSessionDataSize();
+    static unsigned short Project_GetVersionID();
+    static void GetNetworkBandwidthUsage(unsigned int &uSend, unsigned int &uReceive);
+    static void GetPeakNetworkBandwidthUsage(unsigned int &uSend, unsigned int &uReceive);
+    static void ResetNetworkBandwidthStats();
+    static float GetTimeOfLastBandwidthCalculation();
+    static float GetTimeBetweenBandwidthCalculations();
+    static void SetTimeBetweenBandwidthCalculations(float fInterval);
+    static unsigned int GetMaxNumberOfMachines();
+    static unsigned int GetServerSessionID();
+    static void SetServerSessionID(unsigned int uServerSessionID);
+    static void StartGame();
+    static bool SendMessageToAddress(const void *pMessage, int iLength, Asura_NetAddress xAddress, bool bEncrypted);
+    static bool SendMessageToAddressAndPort(const void *pMessage, int iLength, Asura_NetAddress xAddress, unsigned short usPort, bool bEncrypted);
+    static Asura_Network_MachineInfo *GetMachineInfoFromIndex(unsigned int uMachine);
+    static unsigned int GetMachineIndexFromInfo(const Asura_Network_MachineInfo *pxMachine);
+    static bool ShouldAddMessageToQueue(unsigned int uMsgID);
+    static bool GetOutgoingBufferState(unsigned int uPlayerGuid);
+    static void BroadcastTestNetMsg(const void *pData, unsigned int uDataSize);
+    static void ProcessTestNetMsg(Asura_NetAddress xAddress, unsigned short usPort, const char *pcData, unsigned int uDataLength);
+    static unsigned short ComputeChecksum(const void *pData, int iLength);
+    static int GetPacketHeaderSize();
+    static unsigned int GetSendBPS();
+    static unsigned int GetReceiveBPS();
+    static unsigned int GetPeakSendBPS();
+    static unsigned int GetPeakReceiveBPS();
+protected:
+    static Asura_Network_MachineInfo *GetMachineInfo(Asura_NetConnection *pxConnection);
+    static void SocketError(Asura_NetSocket *pxSocket);
+    static unsigned int GetSizeOfConnectData();
+    static void FillOutConnectData(char *pcUserConnectData);
+public:
+    static void ProcessMachineConnection(Asura_NetConnection *pxConnection, const Asura_Network_ConnectData *pxConnectData, unsigned int uPing, const void *pExtraConnectData);
+private:
+    static void ProcessEnumHostsRequest(Asura_NetAddress xAddress, unsigned short usPort, const char *pcData, unsigned int uDataLength);
+    static void Project_RefreshSessionData();
+    static unsigned int Project_GetExtraConnectDataSize();
+    static void Project_FillOutExtraConnectData(void *pData);
+    static bool Project_CheckExtraConnectData(const void *pData, unsigned int &uDisconnectReason);
+    static void Project_ProcessConnection(Asura_NetAddress xAddress, unsigned short usPort, unsigned int uGuid, const void *pConnectData);
+    static void Project_ProcessDisconnection(unsigned int uGuid);
+    static void Server_ClientDisconnected(Asura_NetConnection *pxConnection);
+    static void ProcessEnumHostsResponse(Asura_NetAddress xAddress, unsigned short usPort, const char *pcData, int iDataSize);
+    static void SendEnumHostsBroadcast();
+    static void ConnectToHost(Asura_NetAddress xAddress, unsigned short uPort);
+    static void Client_ClientConnected(Asura_NetConnection *pxConnection, Asura_Network_Result eResult, const char *pucMessage, int iMessageLen);
+    static void Client_ClientDisconnected(Asura_NetConnection *pxConnection);
+    static void PingCallback(Asura_NetConnection *pxConnection, int iLatency);
+    static bool HandleMessage(Asura_NetAddress xAddress, unsigned short usPort, const char *pcMessage, int iLength);
+    static unsigned int Project_GetApplicationGuid();
+    static unsigned int Project_GetNumPlayers(const void *);
+    static unsigned int Project_GetMaxNumPlayers(const void *);
+    static unsigned int SetTempGlobalBufferFromAsuraMessage(const Asura_Message *pxMessage);
+    static void SendAsuraMessage(Asura_NetConnection *pxConnection, const Asura_Message *pxMessage);
+    static bool Project_ShouldAddMessageToQueue(unsigned int uMsgID);
+    static void UpdateBandwidthStats();
+    static void AddDirectSendBytes(unsigned int uBytes);
+    static void AddDirectReceivedBytes(unsigned int uBytes);
+    static bool GetMsgIDDesc(unsigned int uMsgID, const char **pszDesc);
+    static void HandleClientLatencies(const char *pcMessage, int iLength);
+    static void SendLatenciesToClients();
+    static bool ConsoleCmd_BandwidthLog(bool bEnable, bool bInterrogate, bool bHelp);
+    static void Platform_Initialise();
+    static void Platform_Update();
+    static void Platform_Shutdown();
+    static void Platform_StartServer(bool bInternetGame);
+    static void Platform_StopServer();
+    static bool Platform_SendEnumHostsBroadcast();
+    static void Platform_SendEnumHostsResponse(Asura_NetAddress xAddress, unsigned short usPort);
+    static void Platform_ProcessEnumHostsRequest(Asura_NetAddress xAddress, unsigned short usPort, const char *pcData, unsigned int uDataLength);
+    static void Platform_ProcessEnumHostsResponse(Asura_NetAddress xAddress, unsigned short usPort, const char *pcData, int iDataSize);
+    static void Platform_Client_ClientConnected(Asura_NetConnection *pxConnection);
+    static void Platform_Client_ClientDisconnected(Asura_NetConnection *pxConnection);
+    static bool Platform_HandleMessage(Asura_NetAddress xAddress, unsigned short usPort, const char *pcMessage, int iLength);
+    static void Platform_StartGame();
+    static unsigned int Platform_GetNetAdaptorIP(int iAdapter);
+    static void PlatformProject_StartInternetSession();
+    static void PlatformProject_StopInternetSession();
+    static void PlatformProject_UpdateInternetSession();
+    static unsigned int s_uInitialiseCount;
+    static bool s_bSocketCreatedByANTS;
+    static Asura_NetSocket *s_pxSocket;
+    static unsigned short s_usPort;
+    static int s_iNetAdapter;
+    static unsigned short s_usServerPort;
+    static unsigned int s_uPasswordHash;
+    static unsigned int s_uServerSessionID;
+    static unsigned int s_auServerChallenge[2];
+    static unsigned int s_uServerChallengeTime;
+    static Asura_Network_MachineInfo *s_pxMachineInfo;
+    static unsigned int s_uMaxNumberOfMachines;
+    static unsigned char *s_pucSessionData;
+    static unsigned int s_uSessionDataSize;
+    static float s_fTimeOfLastBandwidthCalculation;
+    static float s_fTimeBetweenBandwidthCalculations;
+    static unsigned int s_uSendBPS;
+    static unsigned int s_uReceiveBPS;
+    static unsigned int s_uPeakSendBPS;
+    static unsigned int s_uPeakReceiveBPS;
+    static unsigned int s_uDirectSendBytes;
+    static unsigned int s_uDirectReceiveBytes;
+    static unsigned int s_uNetConnectionTimeOut;
+    static bool s_bDoConnectionTimeouts;
+    static bool s_bServerReportingOn;
+    static unsigned int s_uMaxPlayersPerMachine;
+    static unsigned int s_uLastLatencySendTime;
+    static unsigned int s_uLastLatencySendMachine;
+    static Asura_Network_LatencyData *s_pxLatencyDataScratch;
+    static Asura_NetTransport_System::ClientConnectionState s_eClientConnectionState;
+    static unsigned int s_uNumberOfActiveSessions;
+    static Asura_Network_SessionInfo **s_ppxSessionsStorage;
+    static float s_fLastSessionRequestBroadcastTime;
+    static Asura_NetAddress s_xAddressToConnectTo;
+    static bool s_bPortSetExternally;
+    static int s_iPacketHeaderSize;
+};
+
+// pdbx: 0x9BAF, 68 bytes
+class Asura_Network_MachineInfo {
+public:
+    Asura_Network_MachineInfo();
+    void SetConnectionHandle(Asura_NetConnection *pxConnection);
+    Asura_NetConnection *GetConnectionHandle();
+    void ClearConnection();
+    bool IsValid() const;
+    unsigned int GetPing() const;
+    unsigned int GetTimeOfLastPing() const;
+    void SetTimeOfLastPing(unsigned int uTime);
+    void InitPing(unsigned int uPing);
+    void SetPing(unsigned int uPing);
+    unsigned int GetIdleTime() const;
+    void AddSentBytes(unsigned int uNumBytes);
+    void AddReceivedBytes(unsigned int uNumBytes);
+    void GetNetworkBandwidthUsage(unsigned int &uSentBPS, unsigned int &uRecvBPS) const;
+    void GetPeakNetworkBandwidthUsage(unsigned int &uSentBPS, unsigned int &uRecvBPS) const;
+    void GetAndClearBytes(float fCurrentTime, unsigned int &uSent, unsigned int &uRecv);
+    void IncrementNumRetries();
+    void AddAcks(unsigned int uNumAcks);
+    float GetPacketLossPercent() const;
+    void ResetPacketLossStats();
+private:
+    /* 0x0000 */ Asura_NetConnection *m_pxConnectionHandle;
+    /* 0x0004 */ unsigned int m_uPing;
+    /* 0x0008 */ unsigned int m_auPingTable[4];
+    /* 0x0018 */ unsigned int m_uPingTableEntry;
+    /* 0x001C */ unsigned int m_uTimeOfLastPing;
+    /* 0x0020 */ float m_fClearTimestamp;
+    /* 0x0024 */ unsigned int m_uSentBytes;
+    /* 0x0028 */ unsigned int m_uRecvBytes;
+    /* 0x002C */ unsigned int m_uSentBPS;
+    /* 0x0030 */ unsigned int m_uRecvBPS;
+    /* 0x0034 */ unsigned int m_uPeakSentBPS;
+    /* 0x0038 */ unsigned int m_uPeakRecvBPS;
+    /* 0x003C */ unsigned int m_uNumRetries;
+    /* 0x0040 */ unsigned int m_uNumAcks;
+};
+
+// pdbx: 0x9A6A, 128 bytes
+class Asura_Network_SessionInfo {
+public:
+    Asura_Network_SessionInfo(Asura_NetAddress xAddress, unsigned short usHostPort, unsigned int uPing, unsigned int uServerSessionID, const void *pLobbyData, unsigned int uLobbyDataSize, const void *pPlatformData, unsigned int uPlatformDataSize, const void *pSessionData, unsigned int uSessionDataSize, const wchar_t *pszSessionName, unsigned char ucNumPlayers, unsigned char ucMaxPlayers);
+private:
+    Asura_Network_SessionInfo(const Asura_Network_SessionInfo &);
+public:
+    ~Asura_Network_SessionInfo();
+    void SetHostQosPort(unsigned short usQosPort);
+    bool Platform_IsSameHost(Asura_Network_SessionInfo *pxSession);
+    void Refresh(unsigned int uPing, const void *pPlatformData, unsigned int uPlatformDataSize, const void *pSessionData, unsigned int uSessionDataSize, const wchar_t *pszSessionName, unsigned char ucNumPlayers, unsigned char ucMaxPlayers);
+    Asura_NetAddress GetHostAddr() const;
+    unsigned short GetHostPort() const;
+    unsigned short GetHostQosPort() const;
+    unsigned int GetNumPlayers() const;
+    unsigned int GetMaxPlayers() const;
+    const wchar_t *GetSessionName() const;
+    const void *GetSessionData() const;
+    unsigned int GetSessionDataSize() const;
+    const void *GetPlatformData() const;
+    unsigned int GetPlatformDataSize() const;
+    const void *GetLobbyData() const;
+    unsigned int GetLobbyDataSize() const;
+    unsigned int GetPing() const;
+    unsigned int GetServerSessionID() const;
+    float GetLastUpdateTime() const;
+    void GetAddress(Asura_NetAddress *, unsigned short *) const;
+private:
+    Asura_Network_SessionInfo &operator=(Asura_Network_SessionInfo &);
+    /* 0x0000 */ Asura_NetAddress m_xHostAddr;
+    /* 0x0010 */ unsigned short m_usHostPort;
+    /* 0x0012 */ unsigned short m_usHostQosPort;
+    /* 0x0014 */ float m_fLastUpdateTime;
+    /* 0x0018 */ unsigned int m_uPing;
+    /* 0x001C */ unsigned int m_uServerSessionID;
+    /* 0x0020 */ void *m_pPlatformData;
+    /* 0x0024 */ unsigned int m_uPlatformDataSize;
+    /* 0x0028 */ void *m_pSessionData;
+    /* 0x002C */ unsigned int m_uSessionDataSize;
+    /* 0x0030 */ void *m_pLobbyData;
+    /* 0x0034 */ unsigned int m_uLobbyDataSize;
+    /* 0x0038 */ unsigned char m_ucNumPlayers;
+    /* 0x0039 */ unsigned char m_ucMaxPlayers;
+    /* 0x003A */ wchar_t m_wszSessionName[32];
+};

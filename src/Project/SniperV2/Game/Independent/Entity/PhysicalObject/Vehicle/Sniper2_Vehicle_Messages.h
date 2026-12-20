@@ -1,0 +1,176 @@
+#pragma once
+
+#include "Entity/PhysicalObject/Sniper2_PhysicalObject_Messages.h"
+
+class Asura_NetMsg;
+class Asura_Vector_3;
+class Sniper2_ServerEntity_Vehicle;
+class Sniper2_ServerVehicle_ArmouredCar;
+class Sniper2_ServerVehicle_PassengerCar;
+class Sniper2_ServerVehicle_Tank;
+class Sniper2_ServerVehicle_Truck;
+
+// pdbx: 0x2483A, 76 bytes
+class Sniper2_Message_Vehicle_ClientUpdate : public Sniper2_Message_ActorPhysicalObject_ClientUpdate {
+public:
+    Sniper2_Message_Vehicle_ClientUpdate();
+private:
+    Sniper2_Message_Vehicle_ClientUpdate(const Sniper2_Message_Vehicle_ClientUpdate &);
+public:
+    ~Sniper2_Message_Vehicle_ClientUpdate();
+    void FillVehicle(const Sniper2_ServerEntity_Vehicle &xVehicle);
+    static void RegisterFields(Asura_NetMsg *pxNetMsg);
+    static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
+    static unsigned char GetNumFields();
+    float GetVelocity() const;
+    float GetAngVelocity() const;
+    unsigned int GetMovementMode() const;
+    unsigned int GetisVehicleDestroyed() const;
+    unsigned int GetWheelsDestroyedFlags() const;
+    unsigned int GetPassengerCount() const;
+private:
+    /* 0x0034 */ float m_fVelocity;
+    /* 0x0038 */ unsigned int m_eMovementMode;
+    /* 0x003C */ float m_fAngVelocity;
+    /* 0x0040 */ unsigned int m_uIsVehicleDestroyed;
+    /* 0x0044 */ unsigned int m_uWheelsDestroyedFlags;
+    /* 0x0048 */ unsigned int m_uPassengerCount;
+public:
+    typedef Sniper2_Message_ActorPhysicalObject_ClientUpdate PARENT;
+private:
+    Sniper2_Message_Vehicle_ClientUpdate &operator=(const Sniper2_Message_Vehicle_ClientUpdate &);
+};
+
+// pdbx: 0x2483E, 108 bytes
+class Sniper2_Message_Truck_ClientUpdate : public Sniper2_Message_Vehicle_ClientUpdate {
+public:
+    Sniper2_Message_Truck_ClientUpdate();
+private:
+    Sniper2_Message_Truck_ClientUpdate(const Sniper2_Message_Truck_ClientUpdate &);
+public:
+    void FillTruck(const Sniper2_ServerVehicle_Truck &xTruck);
+    static void RegisterFields(Asura_NetMsg *pxNetMsg);
+    static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
+    static unsigned char GetNumFields();
+    void SetMovementAngle(float);
+    float GetMovementAngle() const;
+    void SetTargetTurnDirection(Asura_Vector_3 &);
+    const Asura_Vector_3 &GetTargetTurnDirection() const;
+    void SetVelocity(Asura_Vector_3 &);
+    const Asura_Vector_3 &GetVelocity() const;
+    unsigned int GetDriverHasDismounted() const;
+private:
+    /* 0x004C */ float m_fMovementAngle;
+    /* 0x0050 */ Asura_Vector_3 m_xTargetTurnDirection;
+    /* 0x005C */ Asura_Vector_3 m_xVelocity;
+    /* 0x0068 */ unsigned int m_uDriverHasDismounted;
+public:
+    typedef Sniper2_Message_Vehicle_ClientUpdate PARENT;
+private:
+    Sniper2_Message_Truck_ClientUpdate &operator=(const Sniper2_Message_Truck_ClientUpdate &);
+};
+
+// pdbx: 0x24842, 104 bytes
+class Sniper2_Message_PassengerCar_ClientUpdate : public Sniper2_Message_Vehicle_ClientUpdate {
+public:
+    Sniper2_Message_PassengerCar_ClientUpdate();
+private:
+    Sniper2_Message_PassengerCar_ClientUpdate(const Sniper2_Message_PassengerCar_ClientUpdate &);
+public:
+    void FillPassengerCar(const Sniper2_ServerVehicle_PassengerCar &xCar);
+    static void RegisterFields(Asura_NetMsg *pxNetMsg);
+    static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
+    static unsigned char GetNumFields();
+    void SetMovementAngle(float);
+    float GetMovementAngle() const;
+    void SetTargetTurnDirection(Asura_Vector_3 &);
+    const Asura_Vector_3 &GetTargetTurnDirection() const;
+    void SetVelocity(Asura_Vector_3 &);
+    const Asura_Vector_3 &GetVelocity() const;
+private:
+    /* 0x004C */ float m_fMovementAngle;
+    /* 0x0050 */ Asura_Vector_3 m_xTargetTurnDirection;
+    /* 0x005C */ Asura_Vector_3 m_xVelocity;
+public:
+    typedef Sniper2_Message_Vehicle_ClientUpdate PARENT;
+private:
+    Sniper2_Message_PassengerCar_ClientUpdate &operator=(const Sniper2_Message_PassengerCar_ClientUpdate &);
+};
+
+// pdbx: 0x24848, 136 bytes
+class Sniper2_Message_ArmouredCar_ClientUpdate : public Sniper2_Message_Vehicle_ClientUpdate {
+public:
+    Sniper2_Message_ArmouredCar_ClientUpdate();
+private:
+    Sniper2_Message_ArmouredCar_ClientUpdate(const Sniper2_Message_ArmouredCar_ClientUpdate &);
+public:
+    void FillArmouredCar(const Sniper2_ServerVehicle_ArmouredCar &xCar);
+    static void RegisterFields(Asura_NetMsg *pxNetMsg);
+    static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
+    static unsigned char GetNumFields();
+    void SetMovementAngle(float);
+    float GetMovementAngle() const;
+    void SetTargetTurnDirection(Asura_Vector_3 &);
+    const Asura_Vector_3 &GetTargetTurnDirection() const;
+    void SetVelocity(Asura_Vector_3 &);
+    const Asura_Vector_3 &GetVelocity() const;
+    float GetTimeToPlayTurretAnimUntil() const;
+    unsigned int GetTurretAnimIsToTheLeft() const;
+    unsigned int GetKnowledgeState() const;
+    void SetTurretAimDirection(Asura_Vector_3 &);
+    const Asura_Vector_3 &GetTurretAimDirection() const;
+    void SetPlayerVisionTimer(const Sniper2_ServerEntity_Vehicle &xVehicle);
+    void SetPlayerVisionTimer(float fTimer, unsigned int uPlayer);
+    float GetPlayerVisionTimer(unsigned int uPlayer) const;
+private:
+    /* 0x004C */ float m_fMovementAngle;
+    /* 0x0050 */ Asura_Vector_3 m_xTargetTurnDirection;
+    /* 0x005C */ Asura_Vector_3 m_xVelocity;
+    /* 0x0068 */ float m_fTimeToPlayTurretAnimUntil;
+    /* 0x006C */ unsigned int m_uTurretAnimDirectionIsLeft;
+    /* 0x0070 */ Asura_Vector_3 m_xTurretAimDir;
+    /* 0x007C */ float m_fVisionTimer_Player1;
+    /* 0x0080 */ float m_fVisionTimer_Player2;
+    /* 0x0084 */ unsigned int m_eKnowledgeState;
+public:
+    typedef Sniper2_Message_Vehicle_ClientUpdate PARENT;
+private:
+    Sniper2_Message_ArmouredCar_ClientUpdate &operator=(const Sniper2_Message_ArmouredCar_ClientUpdate &);
+};
+
+// pdbx: 0x2484E, 124 bytes
+class Sniper2_Message_Tank_ClientUpdate : public Sniper2_Message_Vehicle_ClientUpdate {
+public:
+    Sniper2_Message_Tank_ClientUpdate();
+private:
+    Sniper2_Message_Tank_ClientUpdate(const Sniper2_Message_Tank_ClientUpdate &);
+public:
+    void FillTank(const Sniper2_ServerVehicle_Tank &xTank);
+    static void RegisterFields(Asura_NetMsg *pxNetMsg);
+    static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
+    static unsigned char GetNumFields();
+    float GetTimeToPlayTurretAnimUntil() const;
+    unsigned int GetTurretAnimIsToTheLeft() const;
+    unsigned int GetKnowledgeState() const;
+    void SetMGAimDirection(Asura_Vector_3 &);
+    const Asura_Vector_3 &GetMGAimDirection() const;
+    void SetTurretAimDirection(Asura_Vector_3 &);
+    const Asura_Vector_3 &GetTurretAimDirection() const;
+    bool GetIsDriverKilled() const;
+    void SetPlayerVisionTimer(const Sniper2_ServerEntity_Vehicle &xVehicle);
+    void SetPlayerVisionTimer(float fTimer, unsigned int uPlayer);
+    float GetPlayerVisionTimer(unsigned int uPlayer) const;
+private:
+    /* 0x004C */ float m_fTimeToPlayTurretAnimUntil;
+    /* 0x0050 */ unsigned int m_uTurretAnimDirectionIsLeft;
+    /* 0x0054 */ Asura_Vector_3 m_xMGAimDir;
+    /* 0x0060 */ Asura_Vector_3 m_xTurretAimDir;
+    /* 0x006C */ unsigned int m_uDriverKilled;
+    /* 0x0070 */ float m_fVisionTimer_Player1;
+    /* 0x0074 */ float m_fVisionTimer_Player2;
+    /* 0x0078 */ unsigned int m_eKnowledgeState;
+public:
+    typedef Sniper2_Message_Vehicle_ClientUpdate PARENT;
+private:
+    Sniper2_Message_Tank_ClientUpdate &operator=(const Sniper2_Message_Tank_ClientUpdate &);
+};
