@@ -18,3 +18,16 @@ private:
     static bool s_bInLeaderboards;
     static unsigned int s_uCurrentRow;
 };
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0166A0A0
+inline bool Sniper2_FrontEnd_Leaderboards::InLeaderboards() { return s_bInLeaderboards; }

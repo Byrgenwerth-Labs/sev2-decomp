@@ -1,5 +1,5 @@
 #include "FrontEnd/Sniper2_FrontEnd_Main.h"
-#include "FrontEnd/Sniper2_FrontEnd_Leaderboards.h"
+#include "FrontEnd/Sniper2_FrontEnd_LeaderBoards.h"
 #include "FrontEnd/Sniper2_FrontEnd_HashIDs.h"
 #include "FrontEnd/Sniper2_FrontEnd_3DMenuHandler.h"
 #include "GUIMenu/Asura_GUIMenu_System.h"
