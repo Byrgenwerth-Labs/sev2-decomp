@@ -162,7 +162,7 @@ bool Asura_FileAccess::Platform_FileExists(const char *szFilename)
     return GetFileAttributesEx(szRealFilename, GetFileExInfoStandard, &xFileInfo) != 0;
 }
 // match: 0x013F25D0
-// stop: relocation CRC 0x5220B1D4 vs 0x617AD6DF, names of two ucIgnore statics and four RTC labels unresolved
+// stop: relocation CRC requires ucIgnore scopes 10 and 20, VC9 emits 9 and 19. All four RTC labels agree.
 unsigned int Asura_FileAccess::Platform_GetFileSize(const char *szFilename) {
     const char *szRealFilename = szFilename;
 
