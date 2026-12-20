@@ -29,14 +29,16 @@ public:
     void UpdatePreviousParentObjectPosition();
     virtual void RenderDebugInfo();
     static void DoRenderDebugInfo();
-    static const Asura_Hashed_List<Asura_ServerEntity_MultiDamageVolume> *GetList();
+    // match: 0x00E85080
+    static const Asura_Hashed_List<Asura_ServerEntity_MultiDamageVolume> *GetList() { return &s_xList; }
     static Asura_ServerEntity_MultiDamageVolume *FindEntity(unsigned int);
 protected:
     virtual void Update();
     virtual void ApplyDamage(); // vtable +0x90
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual void MakeClientUpdateMessage();
+    // match: 0x00E84080
+    virtual void MakeClientUpdateMessage() {}
     /* 0x002C */ Asura_VolumeGroup *m_pxVolumeGroup;
     /* 0x0030 */ float m_fDamageRate;
     union {
