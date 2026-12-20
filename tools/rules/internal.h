@@ -115,6 +115,7 @@ typedef struct {
     bool header, c_lang; /* .h/.hpp/.hxx/.inl; .c */
     bool target;         /* findings are reported for it */
     bool bom;
+    bool utf16;
     TokVec toks; /* every token, those of preprocessor directives included */
     U32Vec code; /* indices into toks of the tokens outside directives */
     u32 *match;  /* per code token: the matching bracket's code index for ( ) [ ] { }, else NONE */

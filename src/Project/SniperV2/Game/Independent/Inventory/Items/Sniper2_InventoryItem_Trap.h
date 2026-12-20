@@ -57,8 +57,10 @@ protected:
     /* 0x008C */ bool m_bCanPlaceAtTargetPos;
     union {
         /* 0x0090 */ unsigned int m_uUsingStatusFlags;
-        /* 0x0090:0 */ unsigned int m_bItemAttached : 1;
-        /* 0x0090:1 */ unsigned int m_bWeaponStowed : 1;
+        struct {
+            /* 0x0090:0 */ unsigned int m_bItemAttached : 1;
+            /* 0x0090:1 */ unsigned int m_bWeaponStowed : 1;
+        };
     };
     /* 0x0094 */ unsigned int m_uPlacingAACAHash;
 private:

@@ -292,10 +292,12 @@ private:
     /* 0x0004 */ unsigned int s_uOwnerGuid;
     /* 0x0008 */ Asura_Vector_3 m_xEnvironmentLookAtPosition;
     /* 0x0014 */ Asura_Vector_3 m_xEnvironmentLookAtDirection;
-    /* 0x0020:0 */ unsigned int m_bIsNewTag : 1;
-    /* 0x0020:1 */ unsigned int m_bTaggedByPlayer : 1;
     union {
-        /* 0x0020:2 */ unsigned int m_bIsEnvironmentTag : 1;
+        struct {
+            /* 0x0020:0 */ unsigned int m_bIsNewTag : 1;
+            /* 0x0020:1 */ unsigned int m_bTaggedByPlayer : 1;
+            /* 0x0020:2 */ unsigned int m_bIsEnvironmentTag : 1;
+        };
         /* 0x0020 */ unsigned int m_uFlags;
     };
 };

@@ -1151,9 +1151,9 @@ void Asura_CompressedSaveBlock::SetMemLevel(unsigned int uMemLevel)
     ASURA_ASSERT(1 <= uMemLevel && uMemLevel <= 9, "Mem level out of range");
     Asura_CompressedSaveBlock::s_uZlibMemLevel = Asura_Maths::ClampToRange<unsigned int>(uMemLevel, 1, 9);
 }
+
 // match: 0x00C6D650
-void Asura_CompressedSaveBlock::SetWindowBits(unsigned int uWindowBits)
-{
+void Asura_CompressedSaveBlock::SetWindowBits(unsigned int uWindowBits) {
     ASURA_ASSERT(8 <= uWindowBits && uWindowBits <= 15, "Window bits out of range");
     Asura_CompressedSaveBlock::s_uZLibWindowBits = Asura_Maths::ClampToRange<unsigned int>(uWindowBits, 8, 15);
 }

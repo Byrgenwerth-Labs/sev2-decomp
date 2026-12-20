@@ -21,8 +21,10 @@ public:
 private:
     union {
         /* 0x0000 */ unsigned int m_uFlags;
-        /* 0x0000:0 */ unsigned int m_bTeleportToNode : 1;
-        /* 0x0000:1 */ unsigned int m_uSpareFlags : 31;
+        struct {
+            /* 0x0000:0 */ unsigned int m_bTeleportToNode : 1;
+            /* 0x0000:1 */ unsigned int m_uSpareFlags : 31;
+        };
     };
     /* 0x0004 */ unsigned int m_uNodeGuid;
     static Asura_Message_Lift_Goto_Node *s_pxLiftGotoNodeMessage;

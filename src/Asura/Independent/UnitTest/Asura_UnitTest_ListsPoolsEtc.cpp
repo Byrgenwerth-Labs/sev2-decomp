@@ -528,8 +528,8 @@ struct CompFuncType
         return u1 - u2;
     }
 };
-
 // match: 0x012EA180
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void TemplateTreeCompFuncGeneralTestsTest::PerformTest()
 {
     Asura_TemplateTree<unsigned int, unsigned int, CompFuncType> xTree;

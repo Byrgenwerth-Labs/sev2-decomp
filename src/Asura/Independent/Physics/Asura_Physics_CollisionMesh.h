@@ -8,7 +8,8 @@ class Asura_Physics_Tri;
 class Asura_Physics_CollisionMesh_Iterator {
 public:
     Asura_Physics_CollisionMesh_Iterator(const Asura_CollisionMesh *pxCollisionMesh);
-    ~Asura_Physics_CollisionMesh_Iterator();
+    // match: 0x010F7170
+    ~Asura_Physics_CollisionMesh_Iterator() {}
     void AccessFirstTri();
     bool GetCurrentTri(Asura_Physics_Tri &xTri) const;
     unsigned short GetFlagsOfCurrentTri() const;

@@ -2455,6 +2455,160 @@ static int test_merge_check(const char *base_dir) {
 }
 
     /* Call test_rtc_diagnostic from run_tests below */
+/* Annotation parsing: LF vs CRLF vs UTF-16LE, // Class::Method + multi-line signature, block comments,
+ * flexible spacing, declaration-only rejection, and unattached annotation warnings. */
+static int test_annotation_parsing_edge_cases(const char *base_dir) {
+    char *dir = path_join(base_dir, "annot_edge");
+    REQUIRE(fs_mkdirs(dir));
+
+    static const char lf_src[] =
+        "// match: 0x00403000\n"
+        "// Foo::MultiLine\n"
+        "void\n"
+        "Foo::MultiLine(\n"
+        "    int a,\n"
+        "    /* comment (not params) */\n"
+        "    int b)\n"
+        "{\n"
+        "}\n"
+        "//match: 0x00403040\n"
+        "//  Foo::FlexSpace\n"
+        "int Foo::FlexSpace(void)\n"
+        "{\n"
+        "    return 0;\n"
+        "}\n"
+        "/*\n"
+        "// match: 0x00403080\n"
+        "void InsideBlockComment() {}\n"
+        "*/\n"
+        "// match: 0x004030C0\n"
+        "// Foo::RetFnPtr\n"
+        "void (*Foo::RetFnPtr(int x))(int)\n"
+        "{\n"
+        "    return 0;\n"
+        "}\n";
+
+    /* Write as LF, CRLF, and UTF-16LE (LF), and verify all three parse identically. */
+    char *p_lf = path_join(dir, "lf.cpp");
+    char *p_crlf = path_join(dir, "crlf.cpp");
+    char *p_u16 = path_join(dir, "u16le.cpp");
+    REQUIRE(fs_write_atomic(p_lf, lf_src, sizeof lf_src - 1));
+    StrBuf crlf_buf = {0};
+    for (const char *q = lf_src; *q; q++) {
+        if (*q == '\n') sb_puts(&crlf_buf, "\r\n");
+        else sb_putc(&crlf_buf, *q);
+    }
+    REQUIRE(fs_write_atomic(p_crlf, sb_cstr(&crlf_buf), crlf_buf.len));
+    sb_free(&crlf_buf);
+    size_t u16_len = 2 + (sizeof lf_src - 1) * 2;
+    u8 *u16 = xmalloc(u16_len);
+    u16[0] = 0xFF;
+    u16[1] = 0xFE;
+    for (size_t k = 0; k < sizeof lf_src - 1; k++) {
+        u16[2 + k * 2] = (u8)lf_src[k];
+        u16[2 + k * 2 + 1] = 0;
+    }
+    REQUIRE(fs_write_atomic(p_u16, u16, u16_len));
+    free(u16);
+
+    const char *paths[3] = {p_lf, p_crlf, p_u16};
+    for (int pi = 0; pi < 3; pi++) {
+        AnnotList al = {0};
+        StrList errs = {0};
+        REQUIRE(annot_scan(paths[pi], &al, &errs));
+        CHECK_U64(errs.len, 0);
+        REQUIRE(al.len == 3);
+        CHECK_U64(al.data[0].va, 0x00403000);
+        CHECK_STR(al.data[0].def_name, "Foo::MultiLine");
+        CHECK(al.data[0].has_nparams && al.data[0].nparams == 2);
+        CHECK_U64(al.data[1].va, 0x00403040);
+        CHECK_STR(al.data[1].def_name, "Foo::FlexSpace");
+        CHECK(al.data[1].has_nparams && al.data[1].nparams == 0);
+        CHECK_U64(al.data[2].va, 0x004030C0);
+        CHECK_STR(al.data[2].def_name, "Foo::RetFnPtr");
+        CHECK(al.data[2].has_nparams && al.data[2].nparams == 1);
+        annot_list_free(&al);
+        strlist_free(&errs);
+    }
+
+    /* Declaration-only after // match: is flagged, never silently accepted. */
+    char *p_decl = path_join(dir, "decl.cpp");
+    static const char decl_src[] =
+        "// match: 0x00403000\n"
+        "// Foo::MultiLine\n"
+        "void Foo::MultiLine(int a, int b);\n";
+    REQUIRE(fs_write_atomic(p_decl, decl_src, sizeof decl_src - 1));
+    {
+        AnnotList al = {0};
+        StrList errs = {0};
+        REQUIRE(annot_scan(p_decl, &al, &errs));
+        CHECK_U64(errs.len, 1);
+        if (errs.len) CHECK(strstr(errs.data[0], "declaration") != NULL);
+        annot_list_free(&al);
+        strlist_free(&errs);
+    }
+
+    /* annot_check_ex warns when a unit's own // match: did not attach to any function in UnitResult. */
+    {
+        static const char mods_tsv[] = "# mod\tobject\tlibrary\tobj_path\tsource\tcwd\tcompiler\tcmd\tmodule_pdb\n"
+                                       "0\tu.obj\t\tu.obj\tu.cpp\t.\tcl\t\t\n";
+        static const char funcs_tsv[] =
+            "# va\trva\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\tend_line\tret_type\tnparams\n"
+            "0x00403000\t0x00003000\t16\t16\tgproc\tFoo::MultiLine\t?MultiLine@Foo@@QAEXHH@Z\t0\tu.obj\tu.cpp\t8\t9\tvoid\t2\n";
+        static const char empty_pub[] = "# va\trva\tflags_hex\tname\tundecorated\n";
+        static const char empty_glob[] = "# va\trva\tkind\tname\ttype_hex\ttype_name\tmod\tfunc_va\tsize\tcontrib_mod\tdecl\n";
+        static const char empty_ct[] = "# va\trva\tsection\toffset_hex\tsize\tcharacteristics_hex\tmod\tdata_crc_hex\treloc_crc_hex\n";
+        static const char empty_th[] = "# va\tsize\ttarget_va\tkind\ttarget_name\n";
+        char *mpath = path_join(dir, "modules.tsv"), *fpath = path_join(dir, "functions.tsv"),
+             *ppath = path_join(dir, "publics.tsv"), *gpath = path_join(dir, "globals.tsv"),
+             *cpath = path_join(dir, "contribs.tsv"), *tpath = path_join(dir, "thunks.tsv");
+        REQUIRE(fs_write_atomic(mpath, mods_tsv, sizeof mods_tsv - 1));
+        REQUIRE(fs_write_atomic(fpath, funcs_tsv, sizeof funcs_tsv - 1));
+        REQUIRE(fs_write_atomic(ppath, empty_pub, sizeof empty_pub - 1));
+        REQUIRE(fs_write_atomic(gpath, empty_glob, sizeof empty_glob - 1));
+        REQUIRE(fs_write_atomic(cpath, empty_ct, sizeof empty_ct - 1));
+        REQUIRE(fs_write_atomic(tpath, empty_th, sizeof empty_th - 1));
+        free(mpath), free(fpath), free(ppath), free(gpath), free(cpath), free(tpath);
+
+        Ctx c;
+        memset(&c, 0, sizeof c);
+        c.root = dir;
+        REQUIRE(pdbtab_load(&c.tabs, dir, PDBTAB_ALL));
+        c.have_tabs = true;
+
+        char *u_path = path_join(dir, "u.cpp");
+        static const char u_src[] =
+            "// match: 0x00403000\n"
+            "// Foo::MultiLine\n"
+            "void\n"
+            "Foo::MultiLine(int a, int b)\n"
+            "{\n"
+            "}\n";
+        REQUIRE(fs_write_atomic(u_path, u_src, sizeof u_src - 1));
+        AnnotList al = {0};
+        StrList errs = {0}, warns = {0};
+        REQUIRE(annot_scan(u_path, &al, &errs));
+        CHECK_U64(errs.len, 0);
+        Unit u = {0};
+        u.path = u_path;
+        u.mod = &c.tabs.modules[0];
+        UnitResult empty_r;
+        memset(&empty_r, 0, sizeof empty_r);
+        annot_check_ex(&c, &u, &al, &empty_r, &errs, &warns);
+        CHECK_U64(errs.len, 0);
+        CHECK_U64(warns.len, 1);
+        if (warns.len) CHECK(strstr(warns.data[0], "did not attach") != NULL);
+        annot_list_free(&al);
+        strlist_free(&errs);
+        strlist_free(&warns);
+        pdbtab_free(&c.tabs);
+        free(u_path);
+    }
+
+    free(p_lf), free(p_crlf), free(p_u16), free(p_decl), free(dir);
+    return 0;
+}
+
 static int run_tests(int argc, char **argv) {
     (void)argc;
     (void)argv;
@@ -2620,6 +2774,7 @@ static int run_tests(int argc, char **argv) {
     if (test_rtc_diagnostic(dir)) return 1;
     if (test_includes_diff(dir)) return 1;
     if (test_merge_check(dir)) return 1;
+    if (test_annotation_parsing_edge_cases(dir)) return 1;
     return 0;
 }
 

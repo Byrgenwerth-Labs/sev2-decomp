@@ -798,7 +798,6 @@ inline float Asura_Vector_3::GetElement(unsigned int u) const
 
 
 
-
 // match: 0x00D593F0
 inline void Asura_Vector_3::Lerp(const Asura_Vector_3 &xFrom, const Asura_Vector_3 &xTo, const float fWeight)
 {
@@ -1540,6 +1539,7 @@ inline Asura_Complex &Asura_Complex::operator=(const Asura_Complex &xOther)
 // match: 0x00C722E0
 inline bool Asura_Bounding_Box::Intersects(const Asura_Bounding_Box &b) const
 {
+
     if (MaxX >= b.MinX && b.MaxX >= MinX && MaxY >= b.MinY && b.MaxY >= MinY && MaxZ >= b.MinZ && b.MaxZ >= MinZ) {
 
         return true;
@@ -2663,16 +2663,16 @@ public:
         m_xCentre.Zero();
         m_xOrientation.Identity();
     }
+
     // match: 0x00DA5E30
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB)
     {
         SetHalfExtents(xBB);
         m_xCentre = Asura_AVector3(xBB.CalculateCentre());
         m_xOrientation.Identity();
     }
+
     // match: 0x00DCB160
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB, const Asura_AVector3 &xCentre)
     {
         SetHalfExtents(xBB);
@@ -2680,16 +2680,16 @@ public:
         m_xCentre += xCentre;
         m_xOrientation.Identity();
     }
+
     // match: 0x00E29CA0
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB, const Asura_AMatrix3x3 &xOrientation)
     {
         SetHalfExtents(xBB);
         m_xCentre = Asura_AVector3(xBB.CalculateCentre()) * xOrientation;
         SetOrientation(xOrientation);
     }
+
     // match: 0x00E2D250
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB, const Asura_AVector3 &xCentre, const Asura_AMatrix3x3 &xOrientation)
     {
         SetHalfExtents(xBB);
@@ -2920,8 +2920,8 @@ public:
 
         return true;
     }
-
     // match: 0x013AEEB0
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     // Asura_OBB::IntersectsSphere
     bool IntersectsSphere(const Asura_AVector3 &xSphereCentre, const float fSphereRadius) const {
 
@@ -3006,6 +3006,11 @@ namespace Asura_Maths {
     {
         return Asura_Maths::Abs(fValue1 - fValue2) < fEpsilon;
     }
+
+    // addr: 0x00CC17A0
+    void FindClosestPointOnTriangle(const Asura_AVector3 &xP, const Asura_AVector3 &xA, const Asura_AVector3 &xB, const Asura_AVector3 &xC, Asura_AVector3 &xClosestPoint);
+    // addr: 0x00CC1E00
+    void FindClosestPointOnTriangle(const Asura_Vector_3 &xP, const Asura_Vector_3 &xA, const Asura_Vector_3 &xB, const Asura_Vector_3 &xC, Asura_Vector_3 &xClosestPoint);
 }
 
 // match: 0x00D208D0

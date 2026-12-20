@@ -1158,11 +1158,13 @@ protected:
     /* 0x00A8 */ unsigned int m_uConnectionTimeStamp;
     union {
         /* 0x00AC */ unsigned char m_ucPlayerFlags;
-        /* 0x00AC:0 */ unsigned int m_bLocalPlayer : 1;
-        /* 0x00AC:1 */ unsigned int m_bDataChanged : 1;
-        /* 0x00AC:2 */ unsigned int m_bDataNew : 1;
-        /* 0x00AC:3 */ unsigned int m_bMutedLocally : 1;
-        /* 0x00AC:4 */ unsigned int PLAYER_UNUSED : 4;
+        struct {
+            /* 0x00AC:0 */ unsigned int m_bLocalPlayer : 1;
+            /* 0x00AC:1 */ unsigned int m_bDataChanged : 1;
+            /* 0x00AC:2 */ unsigned int m_bDataNew : 1;
+            /* 0x00AC:3 */ unsigned int m_bMutedLocally : 1;
+            /* 0x00AC:4 */ unsigned int PLAYER_UNUSED : 4;
+        };
     };
     /* 0x00B0 */ short m_sLatency;
     /* 0x00B4 */ ASURA_LOBBY_NATTYPE m_eNATType;

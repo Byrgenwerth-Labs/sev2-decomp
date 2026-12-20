@@ -100,3 +100,36 @@ protected:
     static float s_fLastOffsetAngle;
     static float s_fLastFOV;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x017986E0
+inline SNIPER2_BULLET_INTERPOLATOR_TYPE Sniper2_Tracking_Camera_Interpolator::GetType() const { return m_eType; }
+
+
+
+// match: 0x0179C320
+inline bool Sniper2_Tracking_Camera_Interpolator::IsIgnoredByPathCorrecter() const { return m_bIgnoredByPathCorrecter; }
+// match: 0x0179C360
+inline bool Sniper2_Tracking_Camera_Interpolator::GetMattersInPathBalance() const { return m_bMattersInPathBalance; }
+// match: 0x0179C820
+inline float Sniper2_Tracking_Camera_Interpolator::GetValueEnd() const { return m_fValueEnd; }
+// match: 0x0179C860
+inline float Sniper2_Tracking_Camera_Interpolator::GetValueStart() const { return m_fValueStart; }
+// match: 0x0179D6B0
+inline float Sniper2_Tracking_Camera_Interpolator::GetDistanceStart() const { return m_fDistanceStart; }
+// match: 0x0179D6F0
+inline float Sniper2_Tracking_Camera_Interpolator::GetDistanceEnd() const { return m_fDistanceEnd; }
+// match: 0x0179C8A0
+inline void Sniper2_Tracking_Camera_Interpolator::SetValueStart(float fValue) { m_fValueStart = fValue; }
+// match: 0x0179C8F0
+inline void Sniper2_Tracking_Camera_Interpolator::SetValueEnd(float fValue) { m_fValueEnd = fValue; }

@@ -1,5 +1,26 @@
 #pragma once
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x24921, 1 bytes
 class Sniper2_FrontEnd {
 public:
@@ -16,7 +37,8 @@ public:
     static void Initialise();
     static void Shutdown();
     static void Update();
-    static Sniper2_FrontEnd::SNIPER2_FRONTEND_STATE GetState();
+    // match: 0x01677600
+    static Sniper2_FrontEnd::SNIPER2_FRONTEND_STATE GetState() { return s_eState; }
     static void AddVariables();
     static void AddCommands();
     static void CustomiseMainLoop(bool bAdd);

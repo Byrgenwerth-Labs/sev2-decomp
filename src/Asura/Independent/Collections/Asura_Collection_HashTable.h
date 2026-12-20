@@ -25,7 +25,7 @@ template <> struct Asura_Collection_HashTable_Param<long> { typedef const long T
 template <> struct Asura_Collection_HashTable_Param<unsigned long> { typedef const unsigned long Type; };
 template <> struct Asura_Collection_HashTable_Param<float> { typedef const float Type; };
 template <> struct Asura_Collection_HashTable_Param<double> { typedef const double Type; };
-
+template <class T> struct Asura_Collection_HashTable_Param<Asura_ConstReferenceWrapper<T> > { typedef const Asura_ConstReferenceWrapper<T> Type; };
 template <typename T>
 struct Asura_Default_Hash {
     unsigned int operator()(T xKey, unsigned int uLN2BucketsSize) { return static_cast<unsigned int>(xKey); }
@@ -104,6 +104,7 @@ public:
     void SetNumBuckets(const unsigned int uNumBuckets);
     bool Insert(KeyParamType xKey, DataParamType xData);
     bool Insert(const Asura_Pair<T1, T2> &);
+    Iterator InsertReturningIterator(KeyParamType xKey, DataParamType xData);
     Iterator InsertReturningIterator(const Asura_Pair<T1, T2> &);
     void Clear();
     void Release();
@@ -429,7 +430,6 @@ inline Asura_Collection_HashTable<T1, T2, T3>::~Asura_Collection_HashTable()
 
 
 
-
 // match: 0x00D24490
 template <typename T1, typename T2, typename T3>
 inline void Asura_Collection_HashTable<T1, T2, T3>::SetNumBuckets(const unsigned int uNumBuckets)
@@ -524,18 +524,18 @@ inline bool Asura_Collection_HashTable<T1, T2, T3>::Insert(KeyParamType xKey, Da
     return uBucket < m_uBucketsSize;
 }
 
+template <typename T1, typename T2, typename T3>
+inline typename Asura_Collection_HashTable<T1, T2, T3>::Iterator Asura_Collection_HashTable<T1, T2, T3>::InsertReturningIterator(KeyParamType xKey, DataParamType xData)
+{
+    const unsigned int uBucket = InsertReturningBucket(xKey, xData);
+    if (uBucket < m_uBucketsSize) {
+        Asura_CollectionHelper_Algorithms::Implementation::HashTable_InitialData<Node> xInitial(uBucket, m_ppBucketArray[uBucket]);
+        return Asura_CollectionIterator_Factory<Iterator>::Create(*this, &xInitial);
+    } else {
+        return Asura_CollectionIterator_Factory<Iterator>::CreateInvalid(*this);
+    }
 
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 

@@ -517,10 +517,174 @@ void udt_rows(Tables *ts, u32 r, bool declaration_order, U32Vec *rows) {
     }
 }
 
+u64 udt_member_size(const Tsv *t, const Tsv *mem, u32 mem_row) {
+    const char *thex = tcell(mem, mem_row, "type_hex");
+    i64 tr = type_row(t, thex);
+    if (tr >= 0) {
+        u64 sz = num(tcell(t, (size_t)tr, "size"));
+        if (sz) return sz;
+        if (strcmp(tcell(t, (size_t)tr, "fwdref"), "1") == 0) {
+            i64 ctr = type_row(t, tcell(t, (size_t)tr, "complete_hex"));
+            if (ctr >= 0) {
+                sz = num(tcell(t, (size_t)ctr, "size"));
+                if (sz) return sz;
+            }
+        }
+    }
+    u64 ti = num(thex);
+    if (ti < 0x1000) {
+        if (ti >= 0x0400) return 4; /* 32-bit pointer */
+        u32 base = (u32)(ti & 0xFF);
+        if (base == 0x10 || base == 0x20 || base == 0x30 || base == 0x68 || base == 0x69 || base == 0x70) return 1;
+        if (base == 0x11 || base == 0x21 || base == 0x71 || base == 0x72 || base == 0x73) return 2;
+        if (base == 0x12 || base == 0x22 || base == 0x40 || base == 0x74 || base == 0x75 || base == 0x08) return 4;
+        if (base == 0x13 || base == 0x23 || base == 0x41 || base == 0x76 || base == 0x77) return 8;
+    }
+    return 1;
+}
+
+/* Partition [start, end) of `mrows` inside a union into one arm [start, e): consecutive bitfields sharing a storage
+ * unit (same byte offset, same storage unit size, strictly increasing bitpos) or non-overlapping sequential fields
+ * (offset >= arm_end) belong to the same anonymous struct arm. */
+static size_t next_union_arm(const Tsv *t, const Tsv *mem, const U32Vec *mrows, size_t start, size_t end) {
+    u32 r0 = mrows->data[start];
+    u64 aoff = num(tcell(mem, r0, "offset"));
+    u64 asz = udt_member_size(t, mem, r0);
+    u64 aend = aoff + asz;
+    bool last_bf = *tcell(mem, r0, "bitpos") != 0;
+    u64 last_bf_off = last_bf ? aoff : UINT64_MAX;
+    u64 last_bf_pos = last_bf ? num(tcell(mem, r0, "bitpos")) : 0;
+    u64 last_bf_sz = last_bf ? asz : 0;
+
+    size_t e = start + 1;
+    while (e < end) {
+        u32 re = mrows->data[e];
+        u64 eo = num(tcell(mem, re, "offset"));
+        u64 esz = udt_member_size(t, mem, re);
+        bool ebf = *tcell(mem, re, "bitpos") != 0;
+        u64 epos = ebf ? num(tcell(mem, re, "bitpos")) : 0;
+        if (ebf && last_bf && eo == last_bf_off && esz == last_bf_sz && epos > last_bf_pos) {
+            last_bf_pos = epos;
+            if (eo + esz > aend) aend = eo + esz;
+            e++;
+        } else if (eo >= aend) {
+            aend = eo + esz;
+            last_bf = ebf;
+            last_bf_off = ebf ? eo : UINT64_MAX;
+            last_bf_pos = epos;
+            last_bf_sz = ebf ? esz : 0;
+            e++;
+        } else {
+            break;
+        }
+    }
+    return e;
+}
+
+static void emit_union_arms(const Tsv *t, const Tsv *mem, const U32Vec *mrows, size_t start, size_t end, Writer *w,
+                            int depth, UdtMemberEmitFn emit_one, void *ctx) {
+    int in = 4 * depth;
+    for (size_t a = start; a < end;) {
+        size_t e = next_union_arm(t, mem, mrows, a, end);
+        if (e - a > 1) {
+            put_line(w, "%*sstruct {", in, "");
+            for (size_t k = a; k < e; k++) emit_one(ctx, mrows->data[k], w, depth + 1);
+            put_line(w, "%*s};", in, "");
+        } else {
+            emit_one(ctx, mrows->data[a], w, depth);
+        }
+        a = e;
+    }
+}
+
+void udt_emit_member_run(const Tsv *t, const Tsv *mem, const U32Vec *mrows, bool in_union, Writer *w, int depth,
+                         UdtMemberEmitFn emit_one, void *ctx) {
+    if (!mrows->len) return;
+    int in = 4 * depth;
+    if (in_union) {
+        emit_union_arms(t, mem, mrows, 0, mrows->len, w, depth, emit_one, ctx);
+        return;
+    }
+
+    /* Suffix minimum offset lets us detect multi-field struct arms followed by an overlapping union arm. */
+    u64 *min_after = xmalloc(mrows->len * sizeof *min_after);
+    min_after[mrows->len - 1] = num(tcell(mem, mrows->data[mrows->len - 1], "offset"));
+    for (size_t k = mrows->len - 1; k-- > 0;) {
+        u64 o = num(tcell(mem, mrows->data[k], "offset"));
+        min_after[k] = o < min_after[k + 1] ? o : min_after[k + 1];
+    }
+
+    for (size_t i = 0; i < mrows->len;) {
+        u32 ri = mrows->data[i];
+        u64 cur_off = num(tcell(mem, ri, "offset"));
+        u64 cur_sz = udt_member_size(t, mem, ri);
+        u64 max_end = cur_off + cur_sz;
+        bool cur_bf = *tcell(mem, ri, "bitpos") != 0;
+        u64 last_bf_off = cur_bf ? cur_off : UINT64_MAX;
+        u64 last_bf_pos = cur_bf ? num(tcell(mem, ri, "bitpos")) : 0;
+        u64 last_bf_sz = cur_bf ? cur_sz : 0;
+
+        size_t j = i + 1;
+        bool has_overlap = false;
+        while (j < mrows->len) {
+            u32 rj = mrows->data[j];
+            u64 noff = num(tcell(mem, rj, "offset"));
+            u64 nsz = udt_member_size(t, mem, rj);
+            bool nbf = *tcell(mem, rj, "bitpos") != 0;
+            u64 npos = nbf ? num(tcell(mem, rj, "bitpos")) : 0;
+            if (nbf && last_bf_off != UINT64_MAX && noff == last_bf_off && nsz == last_bf_sz && npos > last_bf_pos) {
+                last_bf_pos = npos;
+                if (noff + nsz > max_end) max_end = noff + nsz;
+                j++;
+                continue;
+            }
+            if (noff < max_end) {
+                has_overlap = true;
+                if (noff + nsz > max_end) max_end = noff + nsz;
+                last_bf_off = nbf ? noff : UINT64_MAX;
+                last_bf_pos = npos;
+                last_bf_sz = nbf ? nsz : 0;
+                j++;
+                continue;
+            }
+            if (min_after[j] < max_end) {
+                if (noff + nsz > max_end) max_end = noff + nsz;
+                last_bf_off = nbf ? noff : UINT64_MAX;
+                last_bf_pos = npos;
+                last_bf_sz = nbf ? nsz : 0;
+                j++;
+                continue;
+            }
+            break;
+        }
+
+        if (!has_overlap) {
+            for (size_t k = i; k < j; k++) emit_one(ctx, mrows->data[k], w, depth);
+        } else {
+            put_line(w, "%*sunion {", in, "");
+            emit_union_arms(t, mem, mrows, i, j, w, depth + 1, emit_one, ctx);
+            put_line(w, "%*s};", in, "");
+        }
+        i = j;
+    }
+    free(min_after);
+}
+
+static void udt_emit_one_member(void *ctx, u32 k, Writer *w, int depth) {
+    const Tsv *mem = ctx;
+    int in = 4 * depth;
+    u64 off = num(tcell(mem, k, "offset"));
+    const char *decl = tcell(mem, k, "decl");
+    if (*tcell(mem, k, "bitpos"))
+        put_line(w, "%*s/* 0x%04llX:%s */ %s;", in, "", (unsigned long long)off, tcell(mem, k, "bitpos"), decl);
+    else put_line(w, "%*s/* 0x%04llX */ %s;", in, "", (unsigned long long)off, decl);
+}
+
 void udt_write(Tables *ts, u32 r, Writer *w, int depth, const UdtOptions *opt) {
     const Tsv *t = tables_get(ts, T_TYPES), *mem = tables_get(ts, T_MEMBERS);
     const char *ti = tcell(t, r, "ti_hex"), *kind = tcell(t, r, "kind"), *name = tcell(t, r, "name");
     bool is_enum = strcmp(kind, "enum") == 0;
+    bool is_union = strcmp(kind, "union") == 0;
     int in = 4 * depth;
     StrBuf sb = {0};
     sb_printf(&sb, "%*s// %s: %s bytes", in, "", ti, tcell(t, r, "size"));
@@ -564,6 +728,7 @@ void udt_write(Tables *ts, u32 r, Writer *w, int depth, const UdtOptions *opt) {
                      !strcmp(k, "base") ? "" : " (vbptr offset; virtual base index in vtoff)");
     }
     const char *access = strcmp(kind, "class") == 0 ? "private" : "public";
+    U32Vec pending_members = {0};
     for (size_t i = 0; i < rows.len; i++) {
         u32 k = rows.data[i];
         const char *mk = tcell(mem, k, "kind"), *attr = tcell(mem, k, "attr"), *decl = tcell(mem, k, "decl");
@@ -578,18 +743,25 @@ void udt_write(Tables *ts, u32 r, Writer *w, int depth, const UdtOptions *opt) {
                           : str_prefix(attr, "public")  ? "public"
                                                          : NULL;
         if (acc && strcmp(acc, access) != 0) {
+            if (pending_members.len) {
+                udt_emit_member_run(t, mem, &pending_members, is_union, w, depth + 1, udt_emit_one_member,
+                                    (void *)mem);
+                pending_members.len = 0;
+            }
             put_line(w, "%*s%s:", in, "", acc);
             access = acc;
         }
+        if (!strcmp(mk, "member")) {
+            vec_push(&pending_members, k);
+            continue;
+        }
+        if (pending_members.len) {
+            udt_emit_member_run(t, mem, &pending_members, is_union, w, depth + 1, udt_emit_one_member, (void *)mem);
+            pending_members.len = 0;
+        }
         bool hooked = !strcmp(mk, "method") || !strcmp(mk, "onemethod") || !strcmp(mk, "nested");
         if (hooked && opt && opt->hook && opt->hook(opt->ctx, w, k, depth + 1)) continue;
-        if (!strcmp(mk, "member")) {
-            u64 off = num(tcell(mem, k, "offset"));
-            if (*tcell(mem, k, "bitpos"))
-                put_line(w, "%*s    /* 0x%04llX:%s */ %s;", in, "", (unsigned long long)off, tcell(mem, k, "bitpos"),
-                         decl);
-            else put_line(w, "%*s    /* 0x%04llX */ %s;", in, "", (unsigned long long)off, decl);
-        } else if (!strcmp(mk, "vfptr")) {
+        if (!strcmp(mk, "vfptr")) {
             put_line(w, "%*s    /* 0x%04llX */ // vfptr (%s)", in, "", (unsigned long long)num(tcell(mem, k, "offset")),
                      tcell(mem, k, "type_name"));
         } else if (!strcmp(mk, "method") || !strcmp(mk, "onemethod")) {
@@ -604,6 +776,10 @@ void udt_write(Tables *ts, u32 r, Writer *w, int depth, const UdtOptions *opt) {
             put_line(w, "%*s    %s;", in, "", decl);
         }
     }
+    if (pending_members.len) {
+        udt_emit_member_run(t, mem, &pending_members, is_union, w, depth + 1, udt_emit_one_member, (void *)mem);
+    }
+    vec_free(&pending_members);
     put_line(w, "%*s};", in, "");
     vec_free(&rows);
 }

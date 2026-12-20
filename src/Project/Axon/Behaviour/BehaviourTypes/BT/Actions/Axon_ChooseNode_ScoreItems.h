@@ -1,0 +1,278 @@
+#pragma once
+
+#include "BehaviourTrees/Axon_BehaviourTree_Types.h"
+#include "Blueprint/Asura_Blueprint_System.h"
+
+class Asura_Chunk_Stream;
+class Asura_Entity_Server;
+class Asura_ServerEntity_Node;
+class Asura_Vector_3;
+class Axon_Behaviour;
+
+// pdbx: 0x7706, 20 bytes
+struct Axon_ChooseNode_ObjectData {
+    void SetServerEntity(const Asura_Entity_Server *pxServerEntity);
+    const Asura_Entity_Server *GetServerEntity() const;
+    void SetPosition(const Asura_Vector_3 &xPosition);
+    const Asura_Vector_3 &GetPosition() const;
+    void ResetScore();
+    float GetScore() const;
+    void AddToScore(const float fDelta);
+private:
+    /* 0x0000 */ const Asura_Entity_Server *m_pxServerEntity;
+    /* 0x0004 */ Asura_Vector_3 m_xPosition;
+    /* 0x0010 */ float m_fScore;
+};
+
+// pdbx: 0x76AA, 12 bytes, vtable 0x019CE89C
+class Axon_ChooseNode_ScoreItem {
+public:
+    Axon_ChooseNode_ScoreItem(const unsigned int uType);
+    Axon_ChooseNode_ScoreItem(const Axon_ChooseNode_ScoreItem &xRHS);
+    virtual ~Axon_ChooseNode_ScoreItem(); // vtable +0x00
+    unsigned int GetType() const;
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x04
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const; // vtable +0x08
+    virtual bool PreScoreInitialise(const Axon_Behaviour &xOwnerBehaviour); // vtable +0x0C
+    virtual void PostScoreShutdown(); // vtable +0x10
+    virtual Axon_ChooseNode_ScoreItem *Clone() const = 0; // vtable +0x14
+    float GetScore(const Axon_Behaviour &xOwnerBehaviour, const Axon_ChooseNode_ObjectData &xOD) const;
+    static Axon_ChooseNode_ScoreItem *Create(const unsigned int uScoreItemType);
+    static void Destroy(Axon_ChooseNode_ScoreItem *pxScoreItem);
+protected:
+    virtual float ScoreNode(const Axon_Behaviour &, const Axon_ChooseNode_ObjectData &) const = 0; // vtable +0x18
+    float GetWeight() const;
+private:
+    static Axon_ChooseNode_ScoreItem *Project_Create(const unsigned int uScoreItemType);
+    Axon_ChooseNode_ScoreItem &operator=(const Axon_ChooseNode_ScoreItem &);
+    /* 0x0004 */ unsigned int m_uType;
+    /* 0x0008 */ float m_fWeight;
+    static const unsigned int uCURRENT_CHUNK_VERSION;
+};
+
+// pdbx: 0x7768, 16 bytes, vtable 0x01A17088
+class Axon_ChooseNode_ScoreItem_NodeType : public Axon_ChooseNode_ScoreItem {
+public:
+    typedef Axon_ChooseNode_ScoreItem PARENT;
+    Axon_ChooseNode_ScoreItem_NodeType();
+    Axon_ChooseNode_ScoreItem_NodeType(const Axon_ChooseNode_ScoreItem_NodeType &xRHS);
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    virtual Axon_ChooseNode_ScoreItem *Clone() const;
+protected:
+    virtual float ScoreNode(const Axon_Behaviour &xOwnerBehaviour, const Axon_ChooseNode_ObjectData &xOD) const;
+private:
+    /* 0x000C */ unsigned int m_uClassification;
+    static const unsigned int uCURRENT_CHUNK_VERSION;
+};
+
+// pdbx: 0x777C, 52 bytes, vtable 0x01A17198
+class Axon_ChooseNode_ScoreItem_Blueprint : public Axon_ChooseNode_ScoreItem {
+public:
+    typedef Axon_ChooseNode_ScoreItem PARENT;
+    Axon_ChooseNode_ScoreItem_Blueprint();
+    Axon_ChooseNode_ScoreItem_Blueprint(const Axon_ChooseNode_ScoreItem_Blueprint &xRHS);
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    virtual bool PreScoreInitialise(const Axon_Behaviour &xOwnerBehaviour);
+    virtual Axon_ChooseNode_ScoreItem *Clone() const;
+protected:
+    virtual float ScoreNode(const Axon_Behaviour &xOwnerBehaviour, const Axon_ChooseNode_ObjectData &xOD) const;
+private:
+    /* 0x000C */ Axon_MetaValue m_xBlueprint;
+    /* 0x002C */ Asura_Blueprint_Reference m_xBPRef;
+    static const unsigned int uCURRENT_CHUNK_VERSION;
+};
+
+// pdbx: 0x7790, 52 bytes, vtable 0x01A1722C
+class Axon_ChooseNode_ScoreItem_Set : public Axon_ChooseNode_ScoreItem {
+public:
+    typedef Axon_ChooseNode_ScoreItem PARENT;
+    Axon_ChooseNode_ScoreItem_Set();
+    Axon_ChooseNode_ScoreItem_Set(const Axon_ChooseNode_ScoreItem_Set &xRHS);
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    virtual bool PreScoreInitialise(const Axon_Behaviour &xOwnerBehaviour);
+    virtual Axon_ChooseNode_ScoreItem *Clone() const;
+protected:
+    virtual float ScoreNode(const Axon_Behaviour &xOwnerBehaviour, const Axon_ChooseNode_ObjectData &xOD) const;
+private:
+    /* 0x000C */ bool m_bInSet;
+    /* 0x0010 */ Axon_MetaValue m_xNode;
+    /* 0x0030 */ unsigned int m_uNodeGuid;
+    static const unsigned int uCURRENT_CHUNK_VERSION;
+};
+
+// pdbx: 0x77A7, 132 bytes, vtable 0x01A172B4
+class Axon_ChooseNode_ScoreItem_Range : public Axon_ChooseNode_ScoreItem {
+public:
+    enum Preference {
+        PREF_NONE = 0,
+        PREF_NEAREST = 1,
+        PREF_FURTHEST = 2,
+        PREF_CENTRAL = 3,
+        PREF_NUM_PREFS = 4,
+    };
+    typedef Axon_ChooseNode_ScoreItem PARENT;
+    Axon_ChooseNode_ScoreItem_Range();
+    Axon_ChooseNode_ScoreItem_Range(const Axon_ChooseNode_ScoreItem_Range &xRHS);
+    virtual ~Axon_ChooseNode_ScoreItem_Range();
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    virtual bool PreScoreInitialise(const Axon_Behaviour &xOwnerBehaviour);
+    virtual Axon_ChooseNode_ScoreItem *Clone() const;
+protected:
+    virtual float ScoreNode(const Axon_Behaviour &xOwnerBehaviour, const Axon_ChooseNode_ObjectData &xOD) const;
+private:
+    float ScoreNodeInternal(const Asura_Vector_3 &xObjectPosition) const;
+public:
+private:
+    /* 0x000C */ unsigned int m_uPref;
+    /* 0x0010 */ Axon_MetaValue m_xMinRange;
+    /* 0x0030 */ Axon_MetaValue m_xMaxRange;
+    /* 0x0050 */ Axon_MetaValue m_xBasePosition;
+    /* 0x0070 */ float m_fMinRange;
+    /* 0x0074 */ float m_fMaxRange;
+    /* 0x0078 */ Asura_Vector_3 m_xBasePositionVec;
+    static const unsigned int uCURRENT_CHUNK_VERSION;
+};
+
+// pdbx: 0x77BB, 52 bytes, vtable 0x01A1739C
+class Axon_ChooseNode_ScoreItem_LOF : public Axon_ChooseNode_ScoreItem {
+public:
+    typedef Axon_ChooseNode_ScoreItem PARENT;
+    Axon_ChooseNode_ScoreItem_LOF();
+    Axon_ChooseNode_ScoreItem_LOF(const Axon_ChooseNode_ScoreItem_LOF &xRHS);
+    virtual ~Axon_ChooseNode_ScoreItem_LOF();
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    virtual bool PreScoreInitialise(const Axon_Behaviour &xOwnerBehaviour);
+    virtual Axon_ChooseNode_ScoreItem *Clone() const;
+protected:
+    virtual float ScoreNode(const Axon_Behaviour &xOwnerBehaviour, const Axon_ChooseNode_ObjectData &xOD) const;
+private:
+    /* 0x000C */ bool m_bShouldHaveLOF;
+    /* 0x0010 */ Axon_MetaValue m_xTargetPosition;
+    /* 0x0030 */ unsigned int m_uTargetWPID;
+    static const unsigned int uCURRENT_CHUNK_VERSION;
+};
+
+// pdbx: 0x77CF, 60 bytes, vtable 0x01A17424
+class Axon_ChooseNode_ScoreItem_CoverFrom : public Axon_ChooseNode_ScoreItem {
+public:
+    typedef Axon_ChooseNode_ScoreItem PARENT;
+    Axon_ChooseNode_ScoreItem_CoverFrom();
+    Axon_ChooseNode_ScoreItem_CoverFrom(const Axon_ChooseNode_ScoreItem_CoverFrom &xRHS);
+    virtual ~Axon_ChooseNode_ScoreItem_CoverFrom();
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    virtual bool PreScoreInitialise(const Axon_Behaviour &xOwnerBehaviour);
+    virtual Axon_ChooseNode_ScoreItem *Clone() const;
+protected:
+    virtual float ScoreNode(const Axon_Behaviour &xOwnerBehaviour, const Axon_ChooseNode_ObjectData &xOD) const;
+private:
+    /* 0x000C */ Axon_MetaValue m_xTargetPosition;
+    /* 0x002C */ bool m_bMustSeePositionFromEmerge;
+    /* 0x0030 */ Asura_Vector_3 m_xTargetPositionVec;
+    static const unsigned int uCURRENT_CHUNK_VERSION;
+};
+
+// pdbx: 0x77E3, 208 bytes, vtable 0x01A174B4
+class Axon_ChooseNode_ScoreItem_Direction : public Axon_ChooseNode_ScoreItem {
+public:
+    typedef Axon_ChooseNode_ScoreItem PARENT;
+    Axon_ChooseNode_ScoreItem_Direction();
+    Axon_ChooseNode_ScoreItem_Direction(const Axon_ChooseNode_ScoreItem_Direction &xRHS);
+    virtual ~Axon_ChooseNode_ScoreItem_Direction();
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    virtual bool PreScoreInitialise(const Axon_Behaviour &xOwnerBehaviour);
+    virtual Axon_ChooseNode_ScoreItem *Clone() const;
+protected:
+    virtual float ScoreNode(const Axon_Behaviour &xOwnerBehaviour, const Axon_ChooseNode_ObjectData &xOD) const;
+private:
+    /* 0x000C */ Axon_MetaValue m_xStart1;
+    /* 0x002C */ Axon_MetaValue m_xStart2;
+    /* 0x004C */ Axon_MetaValue m_xEnd2;
+    /* 0x006C */ Axon_MetaValue m_xAngle;
+    /* 0x008C */ Axon_MetaValue m_xMaxAngle;
+    /* 0x00AC */ Asura_Vector_3 m_xStart1V;
+    /* 0x00B8 */ Asura_Vector_3 m_xDirection2;
+    /* 0x00C4 */ float m_fIdealAngle;
+    /* 0x00C8 */ float m_fRangeScalar;
+    /* 0x00CC */ float m_fMaximumAngle;
+    static const unsigned int uCURRENT_CHUNK_VERSION;
+};
+
+// pdbx: 0x77F7, 48 bytes, vtable 0x01A17544
+class Axon_ChooseNode_ScoreItem_RandomRejection : public Axon_ChooseNode_ScoreItem {
+public:
+    typedef Axon_ChooseNode_ScoreItem PARENT;
+    Axon_ChooseNode_ScoreItem_RandomRejection();
+    Axon_ChooseNode_ScoreItem_RandomRejection(const Axon_ChooseNode_ScoreItem_RandomRejection &xRHS);
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    virtual bool PreScoreInitialise(const Axon_Behaviour &xOwnerBehaviour);
+    virtual Axon_ChooseNode_ScoreItem *Clone() const;
+protected:
+    virtual float ScoreNode(const Axon_Behaviour &xOwnerBehaviour, const Axon_ChooseNode_ObjectData &xOD) const;
+private:
+    /* 0x000C */ Axon_MetaValue m_xRejectionProbability;
+    /* 0x002C */ float m_fRejectionProbability;
+    static const unsigned int uCURRENT_CHUNK_VERSION;
+};
+
+// pdbx: 0x7810, 20 bytes, vtable 0x01A175D8
+class Axon_ChooseNode_ScoreItem_ObjectType : public Axon_ChooseNode_ScoreItem {
+public:
+    typedef Axon_ChooseNode_ScoreItem PARENT;
+    Axon_ChooseNode_ScoreItem_ObjectType();
+    Axon_ChooseNode_ScoreItem_ObjectType(const Axon_ChooseNode_ScoreItem_ObjectType &xRHS);
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    virtual Axon_ChooseNode_ScoreItem *Clone() const;
+    virtual unsigned short GetObjectClassification() const; // vtable +0x1C
+    virtual unsigned int GetMaxObjectCount() const; // vtable +0x20
+    virtual void BuildObjectDataList(const Axon_Behaviour &xOwnerBehaviour, const float fRange, const Asura_Vector_3 &xBasePosition, Axon_ChooseNode_ObjectData *pxODs, unsigned int &uNumODs, const unsigned int uMaxNumODs) const; // vtable +0x24
+    void ForceObjectType(const unsigned int);
+    bool GetIncludeOccupiedNodes() const;
+protected:
+    virtual float ScoreNode(const Axon_Behaviour &xOwnerBehaviour, const Axon_ChooseNode_ObjectData &xOD) const;
+    unsigned int GetObjectType() const;
+private:
+    /* 0x000C */ unsigned int m_uObjectType;
+    /* 0x0010 */ bool m_bIncludeOccupiedNodes;
+    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uMIN_SUPPORTED_CHUNK_VERSION;
+};
+
+// pdbx: 0x7824, 48 bytes, vtable 0x01A177A4
+class Axon_ChooseNode_ScoreItem_WaypointZone : public Axon_ChooseNode_ScoreItem {
+public:
+    typedef Axon_ChooseNode_ScoreItem PARENT;
+    Axon_ChooseNode_ScoreItem_WaypointZone();
+    Axon_ChooseNode_ScoreItem_WaypointZone(const Axon_ChooseNode_ScoreItem_WaypointZone &xRHS);
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    virtual bool PreScoreInitialise(const Axon_Behaviour &xOwnerBehaviour);
+    virtual Axon_ChooseNode_ScoreItem *Clone() const;
+protected:
+    virtual float ScoreNode(const Axon_Behaviour &xOwnerBehaviour, const Axon_ChooseNode_ObjectData &xOD) const;
+private:
+    /* 0x000C */ Axon_MetaValue m_xPositionOfValidWaypointZone;
+    /* 0x002C */ unsigned int m_uValidWaypointZone;
+    static const unsigned int uCURRENT_CHUNK_VERSION;
+};
+
+// guess: NodeResultFunctor: out-of-line functions in Axon_ChooseNode_ScoreItems.cpp (2)
+// pdbx: 0x8251, 16 bytes
+class NodeResultFunctor {
+public:
+    NodeResultFunctor(Axon_ChooseNode_ObjectData *pxODs, unsigned int &uNumODs, const unsigned int uMaxNumODs, const bool bIncludeOccupiedNodes);
+    void Result(const Asura_ServerEntity_Node *pxNode);
+private:
+    /* 0x0000 */ Axon_ChooseNode_ObjectData *m_pxODs;
+    /* 0x0004 */ unsigned int &m_uNumODs;
+    /* 0x0008 */ const unsigned int m_uMaxNumODs;
+    /* 0x000C */ const bool m_bIncludeOccupiedNodes;
+};

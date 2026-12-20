@@ -64,6 +64,7 @@ public:
     unsigned int GetSize() const { return m_xMyCollection.GetSize(); }
     unsigned int GetCapacity() const { return m_xMyCollection.GetCapacity(); }
     bool IsEmpty() const { return m_xMyCollection.IsEmpty(); }
+    // match: 0x010F2C70
     bool IsFull() const { return m_xMyCollection.IsFull(); }
     Asura_Iterator_RandomAccess<Asura_Collection_Vector<T2> > BeginIteration() { return m_xMyCollection.BeginIteration(); }
     Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<T2> > BeginIteration() const { return m_xMyCollection.BeginIteration(); }

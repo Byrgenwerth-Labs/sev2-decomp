@@ -1,1 +1,3 @@
 #pragma once
+
+#define ASURA_PHYSICS_SPATIALHASHSIZE 131072

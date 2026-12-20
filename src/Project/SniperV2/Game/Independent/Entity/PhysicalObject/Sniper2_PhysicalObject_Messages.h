@@ -14,9 +14,11 @@ public:
     bool IsDestructible() const;
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
     static unsigned char GetNumFields();
-    /* 0x0000:0 */ unsigned int m_bIsDestructible : 1;
     union {
-        /* 0x0000:1 */ unsigned int m_bHasBrain : 1;
+        struct {
+            /* 0x0000:0 */ unsigned int m_bIsDestructible : 1;
+            /* 0x0000:1 */ unsigned int m_bHasBrain : 1;
+        };
         /* 0x0000 */ unsigned int m_uSniper2PhysicalObjectFlags;
     };
     /* 0x0004 */ Asura_Quat m_xOrientation;

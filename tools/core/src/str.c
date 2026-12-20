@@ -130,6 +130,24 @@ StrList str_split(const char *s, char sep) {
     }
 }
 
+StrList str_split_lines(const char *text, size_t len) {
+    StrList out = {0};
+    const char *p = text, *end = text + len;
+    while (p < end) {
+        const char *q = p;
+        while (q < end && *q != '\n' && *q != '\r') q++;
+        const char *le = q;
+        while (le > p && le[-1] == '\r') le--;
+        vec_push(&out, xstrndup(p, (size_t)(le - p)));
+        if (q < end) {
+            if (*q == '\r' && q + 1 < end && q[1] == '\n') q += 2;
+            else q++;
+        }
+        p = q;
+    }
+    return out;
+}
+
 /* ---- numbers and hex ------------------------------------------------------------------------------------------- */
 
 static int hex_digit(char c) {

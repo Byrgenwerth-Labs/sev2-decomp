@@ -23,7 +23,7 @@ public:
     bool operator==(const THIS_CLASS &) const;
     bool operator!=(const THIS_CLASS &) const;
     void Next();
-    void Previous() { Decrement(1u); }
+    void Previous();
     const CollectionType *GetCollection() const;
     const DataType *GetDataPointer() const;
     const DataType &GetData() const;
@@ -36,7 +36,7 @@ protected:
     Asura_ConstIterator_RandomAccess(const bool bValid, const CollectionType &xCollection);
     Asura_ConstIterator_RandomAccess(const CollectionType &xCollection, const DataType &xInitialData);
     void Increment(const unsigned int uOffset);
-    void Decrement(const unsigned int uOffset) { m_uCurrent -= uOffset; }
+    void Decrement(const unsigned int uOffset);
 
     union {
         const CollectionType *m_pxConstCollection;
@@ -92,9 +92,9 @@ protected:
 // match: 0x00D228B0
 template <class CollectionType>
 inline void Asura_ConstIterator_RandomAccess<CollectionType>::Next() { Increment(1u); }
-
-
-
+// match: 0x010F2D30
+template <class CollectionType>
+inline void Asura_ConstIterator_RandomAccess<CollectionType>::Previous() { Decrement(1u); }
 
 // match: 0x00D22910
 template <class CollectionType>
@@ -179,6 +179,7 @@ inline int Asura_ConstIterator_RandomAccess<CollectionType>::operator-(const THI
 
 
 
+
 template <class TCollection>
 class Asura_Iterator_RandomAccess : public Asura_ConstIterator_RandomAccess<TCollection> {
     friend class Asura_CollectionIterator_Factory<Asura_Iterator_RandomAccess<TCollection> >;
@@ -208,7 +209,6 @@ protected:
     // match: 0x00D25C50
     Asura_Iterator_RandomAccess(TCollection &xCollection, DataType &xInitialData) : PARENT(xCollection, xInitialData) {}
 };
-
 
 // match: 0x00D26FB0
 template <class CollectionType>
@@ -314,4 +314,11 @@ template <class CollectionType>
 inline void Asura_ConstIterator_RandomAccess<CollectionType>::Increment(const unsigned int uOffset)
 {
     m_uCurrent += uOffset;
+}
+
+// match: 0x010F2F40
+template <class CollectionType>
+inline void Asura_ConstIterator_RandomAccess<CollectionType>::Decrement(const unsigned int uOffset)
+{
+    m_uCurrent -= uOffset;
 }

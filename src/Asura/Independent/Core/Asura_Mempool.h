@@ -703,8 +703,8 @@ template<class T>
 class Asura_TrackingHandlePool_Node {
 public:
     // match: 0x011DC1A0
-    static Asura_TrackingHandlePool_Node *Create(unsigned int uNumberOfElementsPerPool, int iStartHandle)
-    {
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+    static Asura_TrackingHandlePool_Node *Create(unsigned int uNumberOfElementsPerPool, int iStartHandle) {
         Asura_TrackingHandlePool_Node *pxNode = new Asura_TrackingHandlePool_Node;
 
         if (!pxNode) {
@@ -1091,4 +1091,16 @@ private:
     Asura_TrackingHandlePool_Node<T> *m_pxHeadOfPoolList;
     unsigned int m_uNumberOfElementsPerPool;
     int m_iStartHandle;
+};
+
+class Asura_Mempool_ConstIterator {
+public:
+    Asura_Mempool_ConstIterator(const Asura_Mempool &xMempool);
+    void Begin();
+    bool Done() const;
+    const unsigned char *GetCurrent() const;
+    void Next();
+private:
+    const Asura_Mempool &m_xMempool;
+    unsigned int m_uCurrentElement;
 };
