@@ -77,7 +77,9 @@ public:
     static bool GetCanLogIn();
     static void SetCanLogIn(bool);
     static bool IsProfileLoaded();
-    static void SetProfileLoaded(bool bSet);
+    // match: 0x017D85E0
+    // Sniper2_PlayerProfileLoadAndSave::SetProfileLoaded
+    static void SetProfileLoaded(bool bSet) { s_bProfileLoaded = bSet; }
     static void SetProfileFlowStarted(bool);
     static unsigned int GetProfileMaxSaveSize();
 private:
