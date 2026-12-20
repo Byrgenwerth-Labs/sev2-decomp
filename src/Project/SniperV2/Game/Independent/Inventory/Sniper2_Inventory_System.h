@@ -39,7 +39,8 @@ public:
     void Shutdown();
     void PostLoadInitialise();
     unsigned int GetOwnerGuid() const;
-    Sniper2_ClientEntity_PhysicalObject *GetParentClient() const;
+    // match: 0x016AB3D0
+    Sniper2_ClientEntity_PhysicalObject *GetParentClient() const { return m_pxParentClient; }
     Sniper2_ServerEntity_PhysicalObject *GetParentServer() const;
     Sniper2_ClientEntity_Actor *GetParentClientActor() const;
     Sniper2_ServerEntity_Actor *GetParentServerActor() const;
@@ -48,10 +49,13 @@ public:
     Sniper2_Inventory_Item *GetItem(const unsigned int uHash) const;
     void SetAsMaster();
     void SetAsSlave();
-    bool IsMaster() const;
-    bool IsSlave() const;
+    // match: 0x01553DE0
+    bool IsMaster() const { return m_bIsMaster; }
+    // match: 0x016A3FE0
+    bool IsSlave() const { return !m_bIsMaster; }
     bool IsClientSide() const;
-    bool IsServerSide() const;
+    // match: 0x016A5940
+    bool IsServerSide() const { return m_pxParentServer != NULL; }
     bool IsLocalPlayer() const;
     bool IsPlayer() const;
     bool IsAIActor() const;
@@ -84,3 +88,22 @@ private:
     Sniper2_Inventory_System &operator=(const Sniper2_Inventory_System &);
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
+
+
+
+
+
+// match: 0x016A5550
+inline unsigned int Sniper2_Inventory_System::GetOwnerGuid() const { return m_uOwnerGuid; }
+
+// match: 0x016A4740
+inline Sniper2_ClientEntity_Actor *Sniper2_Inventory_System::GetParentClientActor() const { return m_pxParentClientActor; }
+
+// match: 0x01485940
+inline Sniper2_Inventory_Group *Sniper2_Inventory_System::GetGroup(const unsigned int uHash) const
+{
+    Sniper2_Inventory_Group **ppxGroup = m_xGroupTree.GetDataByHash(uHash, true);
+    return (ppxGroup == NULL) ? NULL : *ppxGroup;
+}
+// match: 0x016AA9E0
+inline bool Sniper2_Inventory_System::IsClientSide() const { return m_pxParentClient != NULL; }
