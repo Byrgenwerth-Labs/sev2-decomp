@@ -32,3 +32,24 @@ private:
 
     virtual int GetVersion() const;
 };
+
+class Sniper2_FSFX_Component_UseStencil : public Asura_FSFX_Component {
+public:
+    Sniper2_FSFX_Component_UseStencil();
+    virtual Asura_FSFX_Component *CreateCopy();
+    virtual void Platform_Render(const float);
+    static Asura_FSFX_Component::Type GetTypeID();
+    virtual Asura_FSFX_Component::Type GetType();
+    static const char *GetTypeDescID();
+    virtual const char *GetTypeDesc() const;
+    virtual void Deserialize(Asura_Chunk_Stream &);
+    unsigned int GetBitsToCheck() const;
+    unsigned int GetBitValues() const;
+    void SetBitsToCheck(unsigned int);
+    void SetBitValues(unsigned int);
+
+private:
+    virtual int GetVersion() const;
+    unsigned int m_uBitsToCheck;
+    unsigned int m_uBitValues;
+};
