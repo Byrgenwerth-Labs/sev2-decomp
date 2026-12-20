@@ -7,6 +7,32 @@ class Asura_Mutex;
 class Asura_ProducerConsumerQueue;
 class Asura_String;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x14762, 276 bytes, vtable 0x019B994C
 class Asura_VideoToTexture {
 public:
@@ -54,7 +80,17 @@ public:
     typedef void (__cdecl *PREOPEN_CB_FN)(const char *, unsigned int &, bool, unsigned int &);
     typedef void (__cdecl *RENDER_SUBTITLE_CB_FN)(unsigned int, float);
     static void SetPreOpenCallback(void (__cdecl *)(const char *, unsigned int &, bool, unsigned int &));
+
+
+
+
+
+
+
     static void (__cdecl *GetPreOpenCallback())(const char *, unsigned int &, bool, unsigned int &);
+
+
+
     static void GetCodecVersionString(Asura_String &xCodecStr);
     static bool ObjectTestWorkingMutexLock(Asura_VideoToTexture *pxWorkTest);
     static void WorkingMutexUnlock();
@@ -66,17 +102,76 @@ public:
     void Update();
     void Render();
     void Destroy(bool bForce);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     Asura_VideoToTexture::PLAYER_STATE GetPlayerState() const;
+
+
+
+
     int GetTextureRTIndex() const;
+
+
+
+
     const Asura_String *GetTextureRTName() const;
     Asura_VideoToTexture::ASURA_FMV_FLAGS GetPlayFlags() const;
+
+
+
+
+
     void SetPlayFlags(Asura_VideoToTexture::ASURA_FMV_FLAGS eFlags);
+
+
+
     Asura_VideoToTexture::RENDER_OPTION GetRenderOption() const;
+
+
+
+
+
+
     void SetRenderOption(Asura_VideoToTexture::RENDER_OPTION eRenderOption);
+
+
+
     const Asura_String *GetFilename() const;
-    unsigned int GetStrippedFilenameHash() const;
+
+
+    // match: 0x013BC710
+    // Asura_VideoToTexture::GetStrippedFilenameHash
+    unsigned int GetStrippedFilenameHash() const
+    {
+        return m_uStrippedFilenameHash;
+    }
+
     static void SetSubtitleCallback(void (__cdecl *)(unsigned int, float));
-    static void (__cdecl *GetSubtitleCallback())(unsigned int, float);
+
+
+    // match: 0x013BC750
+    // Asura_VideoToTexture::GetSubtitleCallback
+    static RENDER_SUBTITLE_CB_FN GetSubtitleCallback()
+    {
+        return s_pfnRenderSubtitleCB;
+    }
+
     void SetUseGameTimeScale(bool bUseGameTimeScale);
     bool SetPlaySpeed(float fSpeed);
     float GetPlayedTimeInSeconds();

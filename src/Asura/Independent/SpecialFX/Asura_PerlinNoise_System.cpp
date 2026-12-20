@@ -12,8 +12,8 @@
 int Asura_PerlinNoise_System::s_aiPermutation[34];
 // data: 0x01BEC418
 bool Asura_PerlinNoise_System::s_bNoiseInitialised = false;
-
-
+// data: 0x01BEC420
+Asura_Vector_3 Asura_PerlinNoise_System::s_axGradients[34];
 
 // match: 0x011E2420
 void Asura_PerlinNoise_System::Initialise()
@@ -43,8 +43,8 @@ void Asura_PerlinNoise_System::Initialise()
         s_axGradients[16 + i] = s_axGradients[i];
     }
 }
-// data: 0x01BEC420
-Asura_Vector_3 Asura_PerlinNoise_System::s_axGradients[34];
+
+
 
 // match: 0x011E28B0
 static float s_curve(float fValue)

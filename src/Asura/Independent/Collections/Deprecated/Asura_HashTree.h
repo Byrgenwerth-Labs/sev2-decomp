@@ -44,14 +44,14 @@ private:
 };
 
 // pdbx: class template (47 instances in PDB)
-template <typename T>
-class Asura_TemplateHashTree : public Asura_TemplateTree<unsigned int, T, Asura_TemplateTree_DefaultCompareFunction> {
+template <class DATA>
+class Asura_TemplateHashTree : public Asura_TemplateTree<unsigned int, DATA, Asura_TemplateTree_DefaultCompareFunction> {
 public:
-    typedef Asura_TemplateTree<unsigned int, T, Asura_TemplateTree_DefaultCompareFunction> PARENT;
-    Asura_TemplateHashTree();
-    T *GetDataByName(const char *) const;
-    T *GetDataByHash(const unsigned int, const bool) const;
-    bool DeleteNodeByHash(const unsigned int);
+    typedef Asura_TemplateTree<unsigned int, DATA, Asura_TemplateTree_DefaultCompareFunction> PARENT;
+    Asura_TemplateHashTree() : PARENT() { }
+    DATA *GetDataByName(const char *) const;
+    DATA *GetDataByHash(const unsigned int uHash, const bool bSearchParents = true) const { return PARENT::GetData(uHash, bSearchParents); }
+    bool DeleteNodeByHash(const unsigned int uHash) { return PARENT::DeleteNode(uHash); }
     bool ReplaceHash(const unsigned int, const unsigned int);
     unsigned int *MakeHashList() const;
 };

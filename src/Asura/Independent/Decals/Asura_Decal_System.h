@@ -2,13 +2,57 @@
 
 #include "Core/Asura_Maths.h"
 
-class Asura_DecalBuffer;
 class Asura_Decal_CreationParams;
 class Asura_Decal_Material;
 class Asura_Decal_Template;
-class Asura_Decal_Vertex;
 class Asura_SphericalHarmonics_Order2_RGB;
 class Asura_Vector_2;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class Asura_Decal_Vertex {
+public:
+    Asura_Vector_3 m_xPosition;
+    float m_fU;
+    float m_fV;
+};
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x019BA954
+class Asura_DecalBuffer {
+protected:
+    // match: 0x013C61B0
+    Asura_DecalBuffer() {}
+
+public:
+    // match: 0x013C6270
+    virtual ~Asura_DecalBuffer() {}
+};
+
+
+
 
 // vtable: 0x019BAEB8
 class Asura_Decal_Handler {
