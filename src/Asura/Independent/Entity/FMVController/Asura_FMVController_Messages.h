@@ -5,6 +5,7 @@ class Asura_ServerEntity_FMVController;
 // guess: Asura_Message_FMVController_ClientCreate: out-of-line functions in Asura_FMVController_Messages.cpp (1)
 // pdbx: 0x1E433, 56 bytes
 class Asura_Message_FMVController_ClientCreate {
+    friend class Asura_ClientEntity_FMVController;
 public:
     void FillFMVController(Asura_ServerEntity_FMVController *pxServer);
 private:

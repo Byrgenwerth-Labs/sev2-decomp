@@ -10,6 +10,7 @@ class Asura_Message;
 
 // pdbx: 0x1E468, 96 bytes
 class Asura_ClientEntity_FMVSpeaker : public Asura_ClientEntity_ActivatableWithPosition {
+    friend class Asura_ClientEntity_FMVController;
 public:
     enum {
         CURRENT_CHUNK_VERSION = 1,
@@ -21,7 +22,8 @@ private:
 public:
     virtual ~Asura_ClientEntity_FMVSpeaker();
     static Asura_Entity *CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
-    static Asura_ClientEntity_FMVSpeaker *FindEntity(const unsigned int uGuid);
+    // match: 0x00F35D40
+    static Asura_ClientEntity_FMVSpeaker *FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid); }
     static Asura_Hashed_List<Asura_ClientEntity_FMVSpeaker> *GetList();
 protected:
     virtual bool HandleMessage(const Asura_Message *pxMessage);
