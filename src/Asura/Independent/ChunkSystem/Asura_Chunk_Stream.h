@@ -1071,6 +1071,7 @@ public:
           m_bCanResize(false)
     {
     }
+    Asura_Chunk_Memory_Stream(const unsigned int uSize, const void *pData);
     Asura_Chunk_Memory_Stream(const unsigned int uSize, void *pData)
         : m_pucStartOfBlock(static_cast<unsigned char *>(pData)),
           m_uCurrentPosition(0),
