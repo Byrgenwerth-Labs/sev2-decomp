@@ -1531,8 +1531,8 @@ void Asura_NG_Connector::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 
 
 
+
 // match: 0x00D20E80
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_NG_LinkIterator::Asura_NG_LinkIterator(Asura_NG_Node &xNode, const bool bOutputNotInputLinks)
     : m_xConnectorIter(bOutputNotInputLinks ? xNode.BeginOutputConnectorIteration() : xNode.BeginInputConnectorIteration())
     , m_pxLinkIter(NULL)
@@ -1595,8 +1595,8 @@ Asura_NG_Connector *Asura_NG_LinkIterator::GetCurrentConnector() const { return 
 
 
 
+
 // match: 0x00D21530
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_NG_LinkConstIterator::Asura_NG_LinkConstIterator(const Asura_NG_Node &xNode, const bool bOutputNotInputLinks)
     : m_xConnectorIter(bOutputNotInputLinks ? xNode.BeginOutputConnectorIteration() : xNode.BeginInputConnectorIteration())
     , m_pxLinkIter(NULL)
