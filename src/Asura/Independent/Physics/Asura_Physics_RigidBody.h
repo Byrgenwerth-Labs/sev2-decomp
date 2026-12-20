@@ -186,18 +186,22 @@ public:
     void SetActorsSlideOffMe(bool bSlide);
     bool GetActorsSlideOffMe() const;
     void SetActorsDontPushMe(bool bDontPush);
-    bool GetActorsDontPushMe() const;
+    // match: 0x010D9800
+    bool GetActorsDontPushMe() const { return m_bActorsDontPushMe; }
     void SetIgnoreDynamicObjects(bool);
-    bool GetIgnoreDynamicObjects() const;
+    // match: 0x010D9850
+    bool GetIgnoreDynamicObjects() const { return m_bIgnoreDynamicObjects; }
     const Asura_Physics_ObjectCollisionReport *GetObjectCollisionReportList() const;
     const Asura_Physics_EnvironmentCollisionReport *GetEnvironmentCollisionReportList() const;
     void ClearCollisionReports();
     void AddObjectCollisionReport(const Asura_Physics_RigidBodyInstance *xCollidee);
     const Asura_Bounding_Box &GetBroadphaseAABB() const;
     void SetCollisionGroups(unsigned int uGroups);
-    unsigned int GetCollisionGroups() const;
+    // match: 0x010DD060
+    unsigned int GetCollisionGroups() const { return m_uCollisionGroupsBelongedTo; }
     void SetCollisionGroupsToCollideWith(unsigned int uGroups);
-    unsigned int GetCollisionGroupsToCollideWith() const;
+    // match: 0x010DD0A0
+    unsigned int GetCollisionGroupsToCollideWith() const { return m_uCollisionGroupsToCollideWith; }
     bool CollisionGroupsAllowCollision(const Asura_Physics_RigidBodyInstance *pxOther) const;
     void AddConstraint(Asura_Physics_Constraint *const pxConstraint);
     void RemoveConstraint(const Asura_Physics_Constraint *const pxConstraint);
@@ -224,45 +228,49 @@ private:
     /* 0x00F4 */ Asura_Physics_RigidBodyInstance **m_ppxPrevInstanceNextPointer;
     /* 0x00F8 */ unsigned short m_usPolyFlagsToReturnForActorCollision;
     /* 0x00FA */ unsigned short m_usNotWalkableSurfaceFlags;
-    /* 0x00FC:0 */ unsigned int m_bAllSurfacesWalkable : 1;
-    /* 0x00FC:1 */ unsigned int m_bAsleep : 1;
-    /* 0x00FC:2 */ unsigned int m_bIgnore : 1;
-    /* 0x00FC:3 */ unsigned int m_bHasAwakePartner : 1;
-    /* 0x00FC:4 */ unsigned int m_bMotionless : 1;
-    /* 0x00FC:5 */ unsigned int m_bStatic : 1;
-    /* 0x00FC:6 */ unsigned int m_bExternallyControlled : 1;
-    /* 0x00FC:7 */ unsigned int m_bActor : 1;
-    /* 0x00FC:8 */ unsigned int m_bActor_MoveAsVehicle : 1;
-    /* 0x00FC:9 */ unsigned int m_bActor_DontPushActors : 1;
-    /* 0x00FC:10 */ unsigned int m_bOwnsRestFrame : 1;
-    /* 0x00FC:11 */ unsigned int m_bActorsSlideOffMe : 1;
-    /* 0x00FC:12 */ unsigned int m_bActorsDontPushMe : 1;
-    /* 0x00FC:13 */ unsigned int m_bActor_SuperSlidy : 1;
-    /* 0x00FC:14 */ unsigned int m_bActor_TreatSteepSlopesAsVertical : 1;
-    /* 0x00FC:15 */ unsigned int m_bReportObjectCollisions : 1;
-    /* 0x00FC:16 */ unsigned int m_bReportEnvironmentCollisions : 1;
-    /* 0x00FC:17 */ unsigned int m_bReportObjectCollisionFX : 1;
-    /* 0x00FC:18 */ unsigned int m_bReportEnvironmentCollisionFX : 1;
-    /* 0x00FC:19 */ unsigned int m_bReportedEnvCollisionFXThisFrame : 1;
-    /* 0x00FC:20 */ unsigned int m_bAxiallyAligned : 1;
-    /* 0x00FC:21 */ unsigned int m_bLockYAxisToBeVertical : 1;
-    /* 0x00FC:22 */ unsigned int m_bSelfRighting : 1;
-    /* 0x00FC:23 */ unsigned int m_bIgnoreExternalControlObjects : 1;
-    /* 0x00FC:24 */ unsigned int m_bIgnoreDynamicObjects : 1;
-    /* 0x00FC:25 */ unsigned int m_bWasInContactWithFloor : 1;
-    /* 0x00FC:26 */ unsigned int m_bIsInContactWithFloor : 1;
-    /* 0x00FC:27 */ unsigned int m_bHasHitSomething : 1;
-    /* 0x00FC:28 */ unsigned int m_bHasHitAnObject : 1;
-    /* 0x00FC:29 */ unsigned int m_bIsSupported : 1;
-    /* 0x00FC:30 */ unsigned int m_bFeelsGravity : 1;
     union {
-        /* 0x00FC:31 */ unsigned int m_bUseOwnGravityDirection : 1;
+        struct {
+            /* 0x00FC:0 */ unsigned int m_bAllSurfacesWalkable : 1;
+            /* 0x00FC:1 */ unsigned int m_bAsleep : 1;
+            /* 0x00FC:2 */ unsigned int m_bIgnore : 1;
+            /* 0x00FC:3 */ unsigned int m_bHasAwakePartner : 1;
+            /* 0x00FC:4 */ unsigned int m_bMotionless : 1;
+            /* 0x00FC:5 */ unsigned int m_bStatic : 1;
+            /* 0x00FC:6 */ unsigned int m_bExternallyControlled : 1;
+            /* 0x00FC:7 */ unsigned int m_bActor : 1;
+            /* 0x00FC:8 */ unsigned int m_bActor_MoveAsVehicle : 1;
+            /* 0x00FC:9 */ unsigned int m_bActor_DontPushActors : 1;
+            /* 0x00FC:10 */ unsigned int m_bOwnsRestFrame : 1;
+            /* 0x00FC:11 */ unsigned int m_bActorsSlideOffMe : 1;
+            /* 0x00FC:12 */ unsigned int m_bActorsDontPushMe : 1;
+            /* 0x00FC:13 */ unsigned int m_bActor_SuperSlidy : 1;
+            /* 0x00FC:14 */ unsigned int m_bActor_TreatSteepSlopesAsVertical : 1;
+            /* 0x00FC:15 */ unsigned int m_bReportObjectCollisions : 1;
+            /* 0x00FC:16 */ unsigned int m_bReportEnvironmentCollisions : 1;
+            /* 0x00FC:17 */ unsigned int m_bReportObjectCollisionFX : 1;
+            /* 0x00FC:18 */ unsigned int m_bReportEnvironmentCollisionFX : 1;
+            /* 0x00FC:19 */ unsigned int m_bReportedEnvCollisionFXThisFrame : 1;
+            /* 0x00FC:20 */ unsigned int m_bAxiallyAligned : 1;
+            /* 0x00FC:21 */ unsigned int m_bLockYAxisToBeVertical : 1;
+            /* 0x00FC:22 */ unsigned int m_bSelfRighting : 1;
+            /* 0x00FC:23 */ unsigned int m_bIgnoreExternalControlObjects : 1;
+            /* 0x00FC:24 */ unsigned int m_bIgnoreDynamicObjects : 1;
+            /* 0x00FC:25 */ unsigned int m_bWasInContactWithFloor : 1;
+            /* 0x00FC:26 */ unsigned int m_bIsInContactWithFloor : 1;
+            /* 0x00FC:27 */ unsigned int m_bHasHitSomething : 1;
+            /* 0x00FC:28 */ unsigned int m_bHasHitAnObject : 1;
+            /* 0x00FC:29 */ unsigned int m_bIsSupported : 1;
+            /* 0x00FC:30 */ unsigned int m_bFeelsGravity : 1;
+            /* 0x00FC:31 */ unsigned int m_bUseOwnGravityDirection : 1;
+        };
         /* 0x00FC */ unsigned int m_uAllBitFlags;
     };
-    /* 0x0100:0 */ unsigned int m_bReactToEnvironmentCollisions : 1;
-    /* 0x0100:1 */ unsigned int m_bReactToObjectCollisions : 1;
     union {
-        /* 0x0100:2 */ unsigned int m_bActor_SuperSlidyOnFloor : 1;
+        struct {
+            /* 0x0100:0 */ unsigned int m_bReactToEnvironmentCollisions : 1;
+            /* 0x0100:1 */ unsigned int m_bReactToObjectCollisions : 1;
+            /* 0x0100:2 */ unsigned int m_bActor_SuperSlidyOnFloor : 1;
+        };
         /* 0x0100 */ unsigned int m_uAllBitFlags2;
     };
     /* 0x0104 */ float m_fGravityScale;

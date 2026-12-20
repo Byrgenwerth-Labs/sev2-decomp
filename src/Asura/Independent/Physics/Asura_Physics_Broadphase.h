@@ -26,7 +26,8 @@ public:
     static void ResetExternalControlBroadphase();
     static void ResetDynamicBroadphase();
     static void ResetRagdollBroadphase();
-    static bool IsDynamicBroadphaseValid();
+    // match: 0x010D9640
+    static bool IsDynamicBroadphaseValid() { return s_bIsDynamicBroadphaseValid; }
     static void SetDynamicBroadphaseAsValid();
     static void SetDynamicBroadphaseAsInvalid();
     static void AddObjectToStaticBroadphase(Asura_Physics_Ragdoll *pxInstance, const bool bMakePairings);
@@ -67,8 +68,10 @@ public:
     const Asura_Physics_Broadphase_Entry *GetNextEntry() const;
     static void RemoveEntriesByType(Asura_Physics_Broadphase_Entry **ppxFirstEntry, bool bExternalControl, bool bActors, bool bDynamics);
 private:
-    Asura_Physics_Broadphase_Entry();
-    ~Asura_Physics_Broadphase_Entry();
+    // match: 0x010D9D00
+    Asura_Physics_Broadphase_Entry() {}
+    // match: 0x010D9F60
+    ~Asura_Physics_Broadphase_Entry() {}
     /* 0x0000 */ Asura_Physics_RigidBodyInstance *m_pxInstance;
     /* 0x0004 */ Asura_Physics_Broadphase_Entry *m_pxNextEntry;
 };

@@ -1,0 +1,62 @@
+#pragma once
+
+#include "Core/Asura_Mempool.h"
+
+template <typename T>
+class Asura_MempoolFactory_Template {
+public:
+    Asura_MempoolFactory_Template(const unsigned int uNumberOfInstancesPerPool)
+    {
+        m_pxInstancePool = new Asura_TrackingHandlePool<T>(uNumberOfInstancesPerPool, false);
+    }
+
+    virtual ~Asura_MempoolFactory_Template()
+    {
+        Reset();
+        delete m_pxInstancePool;
+    }
+
+    void Reset()
+    {
+        Asura_TrackingHandlePool_Iterator<T> xIterator = m_pxInstancePool->GetIterator();
+        for (xIterator.Begin(); !xIterator.End(); xIterator.Next())
+        {
+            int iHandle = xIterator.GetCurrentHandle();
+            DestroyInstance(iHandle);
+        }
+        m_pxInstancePool->Reset();
+    }
+
+    int CreateInstance()
+    {
+        return m_pxInstancePool->Allocate();
+    }
+
+    void DestroyInstance(const int iHandle)
+    {
+        m_pxInstancePool->Deallocate(iHandle);
+    }
+
+    T *GetInstancePointer(const int iHandle)
+    {
+        return m_pxInstancePool->GetPointer(iHandle);
+    }
+
+    const T *GetInstancePointer(const int iHandle) const
+    {
+        return m_pxInstancePool->GetPointer(iHandle);
+    }
+
+    Asura_TrackingHandlePool<T> *GetPool()
+    {
+        return m_pxInstancePool;
+    }
+
+    const Asura_TrackingHandlePool<T> *GetPool() const
+    {
+        return m_pxInstancePool;
+    }
+
+protected:
+    /* 0x0004 */ Asura_TrackingHandlePool<T> *m_pxInstancePool;
+};

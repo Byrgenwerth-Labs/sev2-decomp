@@ -4,6 +4,7 @@
 #include "Physics/Asura_Physics_Broadphase.h"
 #include "Physics/Asura_Physics_ContactCluster.h"
 #include "Physics/Asura_Physics_EnvironmentCache.h"
+#include "Physics/Asura_Physics_RigidBody.h"
 #include "Physics/Constraints/Asura_Physics_Constraint.h"
 #include "Physics/Constraints/Asura_Physics_Constraint_List.h"
 
@@ -69,7 +70,8 @@ public:
     void SetReportObjectCollisionFX(bool);
     bool GetReportObjectCollisionFX() const;
     void SetAssociatedEntityGuid(unsigned int uGuid);
-    unsigned int GetAssociatedEntityGuid() const;
+    // match: 0x010DBE10
+    unsigned int GetAssociatedEntityGuid() const { return m_uEntityGuid; }
     const Asura_Physics_Ragdoll_Description *GetRagdollDescription() const;
     const Asura_Bounding_Box &GetBoundingBox() const;
     const Asura_Bounding_Box &GetBroadphaseAABB() const;
@@ -99,7 +101,8 @@ public:
     bool ShouldWakePartner() const;
     bool IsIgnore() const;
     bool IsStatic() const;
-    bool IsDynamic() const;
+    // match: 0x010DDA00
+    bool IsDynamic() const { return true; }
     bool IsExternallyControlled() const;
     Asura_Physics_Island *GetIsland() const;
     void SetIsland(Asura_Physics_Island *const pxIsland);
@@ -120,7 +123,8 @@ public:
     void SetIgnoreDynamicObjects(bool);
     bool GetIgnoreRagdolls() const;
     void SetIgnoreRagdolls(bool);
-    bool GetIgnoreActorObjects() const;
+    // match: 0x010DCF80
+    bool GetIgnoreActorObjects() const { return m_bIgnoreActorObjects; }
     void SetIgnoreActorObjects(bool);
     bool GetIgnoreEnvironment() const;
     void SetIgnoreEnvironment(bool bIgnore);
@@ -136,23 +140,62 @@ public:
     // Asura_Physics_Ragdoll::SetBonePosition
     bool SetBonePosition(const unsigned int uBoneID, const Asura_Vector_3 &xPosition) { return false; }
     void SetCollisionGroups(unsigned int uGroups);
-    unsigned int GetCollisionGroups() const;
+    // match: 0x010DD0E0
+    unsigned int GetCollisionGroups() const { return m_uCollisionGroupsBelongedTo; }
     void SetCollisionGroupsToCollideWith(unsigned int uGroups);
-    unsigned int GetCollisionGroupsToCollideWith() const;
-    bool CollisionGroupsAllowCollision(const Asura_Physics_RigidBodyInstance *pxRigidBody) const;
+    // match: 0x010DD120
+    unsigned int GetCollisionGroupsToCollideWith() const { return m_uCollisionGroupsToCollideWith; }
+    // match: 0x010DCFD0
+    bool CollisionGroupsAllowCollision(const Asura_Physics_RigidBodyInstance *pxRigidBody) const
+    {
+        if ((GetCollisionGroupsToCollideWith() & pxRigidBody->GetCollisionGroups()) == 0)
+        {
+            return false;
+        }
+        return (GetCollisionGroups() & pxRigidBody->GetCollisionGroupsToCollideWith()) != 0;
+    }
     void ResetCFX();
     void ReportCFX();
     void RegisterEnvCFX(const Asura_AVector3 &xUnscaledVelocity, const Asura_AVector3 &xPosition, const Asura_AVector3 &xNormal, unsigned int uEnvironmentFaceID);
     void RegisterEntityCFX(const Asura_AVector3 &xUnscaledVelocity, const Asura_AVector3 &xPosition, const Asura_AVector3 &xNormal, unsigned int uHitGuid, const int iHitPhysicsHandle);
     void LinkToRestFrame(Asura_Physics_RestFrame *pxRestFrame);
     void MoveWithRestFrame();
-    bool ShouldIgnoreObject(const Asura_Physics_RigidBodyInstance *pxObject) const;
+    // match: 0x010DCE40
+    bool ShouldIgnoreObject(const Asura_Physics_RigidBodyInstance *pxObject) const
+    {
+        if (pxObject->GetHandle() == m_iHandleToIgnore)
+        {
+            return true;
+        }
+        if (!CollisionGroupsAllowCollision(pxObject))
+        {
+            return true;
+        }
+        if (GetIgnoreActorObjects() && pxObject->IsActor())
+        {
+            return true;
+        }
+        if (GetIgnoreStaticObjects() && pxObject->IsStatic())
+        {
+            return true;
+        }
+        if (GetIgnoreExternalControlObjects() && pxObject->IsExternallyControlled())
+        {
+            return true;
+        }
+        if (GetIgnoreDynamicObjects() && pxObject->IsDynamic())
+        {
+            return true;
+        }
+        return false;
+    }
     bool ShouldIgnoreObject(const Asura_Physics_Ragdoll *) const;
     bool ShouldIgnoreObject(const Asura_Physics_Ragdoll_CollisionObject *const pxObject, const Asura_Physics_Ragdoll *const pxParentRagdoll) const;
     void ClearCollisionList();
     const Asura_Physics_Broadphase_Entry *GetCollisionList();
     void AddToCollisionList(Asura_Physics_Ragdoll *);
-    void AddToCollisionList(Asura_Physics_RigidBodyInstance *pxInstance);
+    // match: 0x010DD160
+    void AddToCollisionList(Asura_Physics_RigidBodyInstance *pxInstance) { m_xCollisionList.AddEntry(pxInstance); }
     void CheckForObjectsWakingUs();
 private:
     void UpdateAnimation();
@@ -204,6 +247,7 @@ private:
 
 // pdbx: 0x5ED5, 1 bytes
 class Asura_Physics_Ragdoll_System {
+    friend class Asura_Ragdoll_Broadphase_Query;
 public:
     static void Initialise();
     static void Reset();
