@@ -146,36 +146,36 @@ private:
 
 
 
-
 // vtable: 0x01924C4C
 class Asura_Graph_Store {
 public:
-    Asura_Graph_Store();
-    virtual ~Asura_Graph_Store();
-    void Reset();
+    // match: 0x00C05F80
+    Asura_Graph_Store() {}
+
+
+
+
+    // match: 0x00C06060
+    virtual ~Asura_Graph_Store()
+    {
+        Reset();
+    }
+    // match: 0x00C060D0
+    void Reset()
+    {
+        Asura_TemplateHashTree_Iterator<Asura_GraphStoreNode *> xIt(m_xGraphTree);
+        while (!xIt.Done()) {
+            Asura_GraphStoreNode **ppxNode = xIt.GetCurrent();
+            if (ppxNode != NULL && *ppxNode != NULL) {
+                delete *ppxNode;
+                *ppxNode = NULL;
+            }
+            xIt.Next();
+        }
+        m_xGraphTree.Reset();
+    }
+
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -241,19 +241,18 @@ public:
         return true;
     }
 
-    Asura_GraphStoreNode *GetGraphStoreNode(unsigned int uGraphID);
+    // match: 0x00C07F20
+    Asura_GraphStoreNode *GetGraphStoreNode(unsigned int uGraphID)
+    {
+        Asura_GraphStoreNode **ppxNode = m_xGraphTree.GetDataByHash(uGraphID, true);
+        if (ppxNode != NULL) {
+            return *ppxNode;
+        }
+        return NULL;
+    }
+
     const Asura_GraphStoreNode *GetGraphStoreNode(unsigned int) const;
     Asura_GraphStoreNode *RemoveGraph(unsigned int);
-
-
-
-
-
-
-
-
-
-
 
 
 

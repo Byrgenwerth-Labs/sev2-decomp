@@ -484,15 +484,15 @@ inline typename Asura_Collection_HashTable<T1, T2, T3>::ConstIterator Asura_Coll
 
 
 
-
-
-
-
-
-
-
-
-
+// match: 0x00D13DB0
+template <typename T1, typename T2, typename T3>
+inline bool Asura_Collection_HashTable<T1, T2, T3>::Insert(const Asura_Pair<T1, T2> &xData)
+{
+    const T1 xKey = xData.GetValue1();
+    const T2 *pxData = xData.GetPointer2();
+    const unsigned int uBucket = InsertReturningBucket(xKey, *pxData);
+    return uBucket < m_uBucketsSize;
+}
 
 
 

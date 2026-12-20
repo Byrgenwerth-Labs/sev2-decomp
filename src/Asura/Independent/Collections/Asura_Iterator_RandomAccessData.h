@@ -6,16 +6,17 @@
 template <class CollectionType>
 class Asura_Iterator_RandomAccess;
 
-template <class CollectionType>
+template <class TCollection>
 class Asura_ConstIterator_RandomAccess {
-    friend class Asura_CollectionIterator_Factory<Asura_ConstIterator_RandomAccess<CollectionType> >;
+    friend class Asura_CollectionIterator_Factory<Asura_ConstIterator_RandomAccess<TCollection> >;
 public:
-    typedef Asura_ConstIterator_RandomAccess<CollectionType> THIS_CLASS;
+    typedef Asura_ConstIterator_RandomAccess<TCollection> THIS_CLASS;
+    typedef TCollection CollectionType;
     typedef typename CollectionType::DataType DataType;
     typedef Asura_IteratorTag_RandomAccess CategoryType;
 
     Asura_ConstIterator_RandomAccess();
-    Asura_ConstIterator_RandomAccess(const Asura_ConstIterator_RandomAccess<CollectionType> &xOther);
+    Asura_ConstIterator_RandomAccess(const Asura_ConstIterator_RandomAccess<TCollection> &xOther);
     THIS_CLASS &operator=(const THIS_CLASS &xOther);
     int operator-(const THIS_CLASS &xOther) const;
     bool operator==(const THIS_CLASS &) const;
