@@ -462,9 +462,9 @@ float Asura_EffectVolume_EntityParameters::CalculateStrengthFromTransitionVolume
             }
 
 
-
-            if (xLoc.y > pxPosition->y) { return 0.0f; }
-            if (xLoc.y < pxPosition->y - *pfHeight) { return 0.0f; }
+            // RULE-EXCEPTION: R35, braces on the height tests change the scope of the assertion static.
+            if (xLoc.y > pxPosition->y) return 0.0f;
+            if (xLoc.y < pxPosition->y - *pfHeight) return 0.0f;
 
             const float fRadiusSqr = *pfRadius * *pfRadius;
             Asura_Vector_3 xToSqr = *pxPosition - xLoc;
