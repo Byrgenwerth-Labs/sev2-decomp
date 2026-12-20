@@ -69,7 +69,9 @@ public:
     static void Platform_ControlConfigApply();
     static bool Platform_GetHasCheckpointSave();
     static bool Platform_IsCurrentUser();
-    static void SetCheckpointLoadedMissionHashID(unsigned int uHashID);
+    // match: 0x01676290
+    // stop: EXTRA .rtc$IMZ/.rtc$TMZ in Asura_Project_LoadAndSave.obj (target .obj has no .rtc contributions; byte-exact)
+    static void SetCheckpointLoadedMissionHashID(unsigned int uHashID) { s_uCheckpointLoadedMissionHashID = uHashID; }
     static SNIPER2_LOADSAVE_STATES GetLoadingState();
     static Asura_SaveBlock_Base &GetLevelStartBlock();
     static Asura_SaveBlock_Base &GetCheckpointBlock();
