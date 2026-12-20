@@ -240,3 +240,17 @@ public:
     Asura_CommandConsole_RemoveType(Asura_CommandConsole::REMOVE);
     virtual ~Asura_CommandConsole_RemoveType();
 };
+
+class Asura_CommandConsole_Restrictions : public Asura_CommandConsole_HelperObject<unsigned int> {
+    typedef Asura_CommandConsole_HelperObject<unsigned int> PARENT;
+public:
+    Asura_CommandConsole_Restrictions(unsigned int);
+    virtual ~Asura_CommandConsole_Restrictions();
+    static bool IsAllowedInConsole(unsigned int);
+    static bool IsAllowed(unsigned int, unsigned int);
+    static bool IsAllowedInDVS(unsigned int);
+    static void SetAllowDVSInConsole(bool);
+    static bool GetAllowDVSInConsole();
+    static void SetAllowGUIMenuInDVS(bool);
+    static bool GetAllowGUIMenuInDVS();
+};
