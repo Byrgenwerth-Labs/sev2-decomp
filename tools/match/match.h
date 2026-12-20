@@ -20,6 +20,12 @@
 /* ---- context: the target, its tables, the configuration ------------------------------------------------------- */
 
 typedef struct {
+    u32 func_va;
+    u32 va;
+    char *name;
+} LocalStatic;
+
+typedef struct {
     const char *root; /* repository root */
     char *src_dir;    /* root\src */
     char *build_dir;  /* root\build */
@@ -37,6 +43,10 @@ typedef struct {
     StrMap ldata_modules; /* name of an internal-linkage global -> the number of modules that have one */
     U32Map ilt_first;     /* procedure va -> the first incremental-link thunk that jumps to it */
     U32Map ilt_count;     /* procedure va -> how many thunks jump to it */
+    bool local_statics_loaded; /* lazy-loaded ldata records from locals.tsv, in PDB declaration order */
+    LocalStatic *local_statics;
+    size_t nlocal_statics;
+    U32Map local_statics_first; /* func_va -> first index into local_statics */
     Disasm *dis;
     bool keep;    /* --keep: leave the scratch folders */
     bool verbose; /* --verbose: compile output even on success */
@@ -46,6 +56,8 @@ typedef struct {
 /* Loads config, path rewrites and, when asked, the target and the PDB tables. Errors leave err_msg set. */
 bool ctx_open(Ctx *c, bool need_target);
 void ctx_close(Ctx *c);
+/* Lazy-loads named ldata rows from locals.tsv (in PDB declaration order) once per context. */
+void ctx_load_local_statics(Ctx *c);
 
 /* ---- names ----------------------------------------------------------------------------------------------------- */
 

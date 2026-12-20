@@ -234,7 +234,7 @@ static bool name_eq_nospace(const char *a, const char *b) {
 
 /* The PDB procedure of one of our function symbols: by decorated name (publics, mangled), else by name among the
  * unit module's procedures (statics). `length` breaks ties between overloads. */
-static const PdbFunc *find_pdb_func(Cmp *m, const CoffSymbol *s, u32 length, bool *ambiguous) {
+static const PdbFunc *find_pdb_func(Cmp *m, const CoffSymbol *s, u32 length, bool skip_taken, bool *ambiguous) {
     const PdbTables *t = &m->c->tabs;
     *ambiguous = false;
     if (s->storage_class == COFF_CLASS_EXTERNAL) {
@@ -252,7 +252,7 @@ static const PdbFunc *find_pdb_func(Cmp *m, const CoffSymbol *s, u32 length, boo
         const PdbFunc *f = &t->funcs[m->mod_funcs.data[i]];
         if (*f->mangled && s->storage_class == COFF_CLASS_EXTERNAL) continue; /* it would have been found */
         if (!name_eq_nospace(f->name, und)) continue;
-        if (umap_get(&m->taken, f->va)) continue;
+        if (skip_taken && umap_get(&m->taken, f->va)) continue;
         n++;
         best = f;
         u32 expect = f->has_contrib ? f->contrib_size : f->size;
@@ -268,40 +268,269 @@ static const PdbFunc *find_pdb_func(Cmp *m, const CoffSymbol *s, u32 length, boo
     return NULL;
 }
 
-/* The address of one of our data symbols in the target, by name: publics, then the module's globals and
- * function-local statics. */
-static bool data_address(Cmp *m, const CoffSymbol *s, const char *public_name, u32 *addr) {
+/* For a SHARED function whose kept copy lives in `owner`, a call to a module-local static helper (static inline
+ * in a header) calls our module's copy while the target's kept copy calls `owner`'s copy of the same static (same
+ * name, same defining header file and line). Returns `owner`'s copy, or NULL if no matching static exists there. */
+static const PdbFunc *find_shared_static_callee(Cmp *m, const PdbModule *owner, const CoffSymbol *sym, u32 length,
+                                                const PdbFunc *ours_f) {
+    const PdbTables *t = &m->c->tabs;
+    const PdbFunc *best = NULL, *fit = NULL;
+    u32 n = 0, nfit = 0;
+    if (ours_f) {
+        if (ours_f->kind != PDB_LPROC || !*ours_f->file || !ours_f->line) return NULL;
+        for (size_t i = 0; i < t->nfuncs; i++) {
+            const PdbFunc *f = &t->funcs[i];
+            if (f->mod != owner->mod || f->kind != PDB_LPROC) continue;
+            if (!name_eq_nospace(f->name, ours_f->name)) continue;
+            if (!*f->file || !str_ieq(f->file, ours_f->file) || f->line != ours_f->line) continue;
+            n++;
+            best = f;
+            u32 expect = f->has_contrib ? f->contrib_size : f->size;
+            if (expect == length) {
+                nfit++;
+                fit = f;
+            }
+        }
+        return n == 1 ? best : (n > 1 && nfit == 1 ? fit : NULL);
+    }
+    /* our module has no PDB copy of this helper (e.g. discarded by the linker): allow a unique header lproc in
+     * `owner` of the same name and size */
+    char *und = undecorate_name(sym->name);
+    for (size_t i = 0; i < t->nfuncs; i++) {
+        const PdbFunc *f = &t->funcs[i];
+        if (f->mod != owner->mod || f->kind != PDB_LPROC) continue;
+        if (!name_eq_nospace(f->name, und)) continue;
+        if (!*f->file || (*owner->source && str_ieq(f->file, owner->source))) continue;
+        u32 expect = f->has_contrib ? f->contrib_size : f->size;
+        if (expect != length) continue;
+        n++;
+        best = f;
+    }
+    free(und);
+    return n == 1 ? best : NULL;
+}
+
+/* Where a compared item (a function, a global, a section) lies: in our object and in the target. */
+typedef struct {
+    int section;    /* our object section (1-based) */
+    u32 sec_offset; /* the item's start in it */
+    u32 va;         /* the item's address in the target */
+    u32 hash_ours, hash_theirs; /* source path hashes (translate_suffix) */
+    const PdbFunc *func;        /* the target procedure when comparing a function, else NULL */
+    const PdbModule *owner;     /* the kept copy's module (for SHARED functions, differs from m->mod) */
+    bool shared;
+} Place;
+
+/* Parses a VC9 function-local static name "?<local>@?<scope>?<enclosing>@..." into its local name and numeric
+ * lexical scope (MSVC encoding: '0'..'9' -> 1..10; 'A'..'P'+ ending in '@' -> base-16). */
+static bool parse_local_static(const char *name, char **local_out, u32 *scope_out) {
+    if (name[0] != '?') return false;
+    const char *at = strchr(name + 1, '@');
+    if (!at || at == name + 1 || at[1] != '?') return false;
+    const char *p = at + 2;
+    u32 scope = 0;
+    if (*p >= '0' && *p <= '9') {
+        scope = (u32)(*p - '0') + 1;
+        p++;
+    } else if (*p >= 'A' && *p <= 'P' && !str_prefix(p, "A0x")) {
+        while (*p >= 'A' && *p <= 'P') {
+            scope = scope * 16 + (u32)(*p - 'A');
+            p++;
+        }
+        if (*p != '@') return false;
+        p++;
+    } else {
+        return false;
+    }
+    if (*p != '?') return false;
+    if (local_out) *local_out = xstrndup(name + 1, (size_t)(at - (name + 1)));
+    if (scope_out) *scope_out = scope;
+    return true;
+}
+
+/* Extracts the enclosing function's undecorated text from `<enclosing>'::`<scope>'::<local> inside `und`
+ * (matching nested backtick/quote pairs such as `anonymous namespace'). NULL if not in that form. */
+static char *extract_quoted_enclosing(const char *und, const char *local, u32 scope) {
+    char *needle = xprintf("'::`%u'::%s", scope, local);
+    size_t nlen = strlen(needle);
+    const char *hit = NULL;
+    for (const char *p = und; (p = strstr(p, needle)) != NULL; p++) {
+        char after = p[nlen];
+        if (after == 0 || after == '[' || after == ' ' || after == '(') {
+            hit = p;
+            break;
+        }
+    }
+    free(needle);
+    if (!hit) return NULL;
+    int depth = 1;
+    const char *q = hit;
+    while (q > und) {
+        q--;
+        if (*q == '\'') {
+            depth++;
+        } else if (*q == '`') {
+            if (--depth == 0) return xstrndup(q + 1, (size_t)(hit - (q + 1)));
+        }
+    }
+    return NULL;
+}
+
+static char *local_static_enclosing(const char *sym_name, const char *local, u32 scope) {
+    char *full = undecorate_full(sym_name);
+    char *enc = extract_quoted_enclosing(full, local, scope);
+    free(full);
+    return enc;
+}
+
+/* Whether function-local static `sym_name` belongs to PDB procedure `f`. Uses undecorated forms so MSVC
+ * name/type back-references (which shift inside local statics) resolve cleanly. */
+static bool local_static_matches_func(const char *sym_name, const char *enclosing_full, const char *local, u32 scope,
+                                      const PdbFunc *f) {
+    if (*f->mangled) {
+        if (enclosing_full) {
+            char *uf = undecorate_full(f->mangled);
+            bool yes = strcmp(enclosing_full, uf) == 0;
+            free(uf);
+            if (yes) return true;
+        }
+        return strstr(sym_name, f->mangled + 1) != NULL;
+    }
+    char *und = undecorate_name(sym_name);
+    char *enc = extract_quoted_enclosing(und, local, scope);
+    bool yes = enc ? name_eq_nospace(enc, f->name) : false;
+    free(enc);
+    free(und);
+    return yes;
+}
+
+typedef struct {
+    u32 scope;
+    const char *name;
+} ScopeSym;
+
+static int cmp_scope_sym(const void *a, const void *b) {
+    const ScopeSym *x = a, *y = b;
+    if (x->scope != y->scope) return x->scope < y->scope ? -1 : 1;
+    return strcmp(x->name, y->name);
+}
+
+/* Resolves a function-local static symbol by pairing our object's statics of that name in the enclosing procedure
+ * (ordered by MSVC lexical scope number) against the PDB's S_LDATA32 records (in locals.tsv declaration order,
+ * falling back to globals.tsv when locals.tsv is absent).
+ * Returns: 1 resolved (*addr set), -1 wrong count/pairing (*wrong_detail set), 0 not a PDB local static. */
+static int resolve_local_static(Cmp *m, const Place *fr, const CoffSymbol *s, u32 *addr, char **wrong_detail) {
+    char *local = NULL;
+    u32 scope = 0;
+    if (!parse_local_static(s->name, &local, &scope)) return 0;
+    char *enc = local_static_enclosing(s->name, local, scope);
+    const PdbTables *t = &m->c->tabs;
+    const PdbFunc *owner = NULL;
+    if (fr->func && local_static_matches_func(s->name, enc, local, scope, fr->func)) {
+        owner = fr->func;
+    } else {
+        u32 n = 0;
+        for (size_t i = 0; i < m->mod_funcs.len; i++) {
+            const PdbFunc *f = &t->funcs[m->mod_funcs.data[i]];
+            if (f->kind == PDB_THUNK) continue;
+            if (!local_static_matches_func(s->name, enc, local, scope, f)) continue;
+            owner = f;
+            n++;
+        }
+        if (n != 1) owner = NULL;
+    }
+    if (!owner) {
+        free(enc);
+        free(local);
+        return 0;
+    }
+    U32Vec pdb_vas = {0};
+    ctx_load_local_statics(m->c);
+    const u64 *first = umap_get(&m->c->local_statics_first, owner->va);
+    if (first) {
+        for (size_t i = (size_t)*first; i < m->c->nlocal_statics && m->c->local_statics[i].func_va == owner->va; i++) {
+            if (strcmp(m->c->local_statics[i].name, local) == 0) vec_push(&pdb_vas, m->c->local_statics[i].va);
+        }
+    }
+    if (!pdb_vas.len && !m->c->nlocal_statics) {
+        /* fallback when locals.tsv is absent (synthetic tests): globals.tsv rows for this procedure */
+        for (size_t i = 0; i < t->nglobals; i++) {
+            const PdbGlobal *g = &t->globals[i];
+            if (g->has_func && g->func_va == owner->va && strcmp(g->name, local) == 0) vec_push(&pdb_vas, g->va);
+        }
+    }
+    if (!pdb_vas.len) {
+        vec_free(&pdb_vas);
+        free(enc);
+        free(local);
+        return 0;
+    }
+    /* collect every distinct local static of `(owner, local)` in our object, sorted by lexical scope number */
+    VEC(ScopeSym) ours = {0};
+    for (u32 i = 0; i < m->obj->nsymbols; i++) {
+        const CoffSymbol *os = &m->obj->symbols[i];
+        if (os->is_aux || os->section <= 0 || os->section > m->obj->nsections || is_section_symbol(os)) continue;
+        if (((os->type >> 4) & 3) == 2) continue;
+        char *olocal = NULL;
+        u32 oscope = 0;
+        if (!parse_local_static(os->name, &olocal, &oscope)) continue;
+        bool name_ok = strcmp(olocal, local) == 0;
+        if (name_ok) {
+            char *oenc = local_static_enclosing(os->name, olocal, oscope);
+            bool same_fn = enc && oenc ? strcmp(enc, oenc) == 0
+                                       : local_static_matches_func(os->name, oenc, olocal, oscope, owner);
+            free(oenc);
+            if (same_fn) {
+                bool dup = false;
+                for (size_t k = 0; k < ours.len; k++) {
+                    if (ours.data[k].scope == oscope && strcmp(ours.data[k].name, os->name) == 0) {
+                        dup = true;
+                        break;
+                    }
+                }
+                if (!dup) {
+                    ScopeSym ss = {oscope, os->name};
+                    vec_push(&ours, ss);
+                }
+            }
+        }
+        free(olocal);
+    }
+    if (ours.len > 1) qsort(ours.data, ours.len, sizeof *ours.data, cmp_scope_sym);
+    int res = 0;
+    if (ours.len != pdb_vas.len) {
+        *wrong_detail = xprintf("ours has %zu local static%s named %s in %s, the PDB has %zu", ours.len,
+                                ours.len == 1 ? "" : "s", local, owner->name, pdb_vas.len);
+        res = -1;
+    } else {
+        for (size_t k = 0; k < ours.len; k++) {
+            if (ours.data[k].scope == scope && strcmp(ours.data[k].name, s->name) == 0) {
+                *addr = pdb_vas.data[k];
+                res = 1;
+                break;
+            }
+        }
+    }
+    vec_free(&ours);
+    vec_free(&pdb_vas);
+    free(enc);
+    free(local);
+    return res;
+}
+
+/* The address of one of our data symbols in the target, by name: publics, function-local statics, then the
+ * module's globals. Returns: 1 resolved, -1 definitely wrong (*wrong_detail set), 0 unresolved. */
+static int data_address(Cmp *m, const Place *fr, const CoffSymbol *s, const char *public_name, u32 *addr,
+                        char **wrong_detail) {
     const PdbTables *t = &m->c->tabs;
     const PdbPublic *pub = pdbtab_public(t, public_name);
     if (pub) {
         *addr = pub->va;
-        return true;
+        return 1;
     }
-    if (s->section == 0) return false;
-    /* a function-local static: ?name@?N??enclosing...: the module's global of that name whose procedure's
-     * decorated name is inside ours */
-    const char *name = s->name;
-    if (name[0] == '?' && strstr(name, "@?")) {
-        const char *at = strchr(name + 1, '@');
-        if (at) {
-            char *local = xstrndup(name + 1, (size_t)(at - name - 1));
-            const PdbGlobal *found = NULL;
-            u32 n = 0;
-            for (size_t i = 0; i < m->mod_globals.len; i++) {
-                const PdbGlobal *g = &t->globals[m->mod_globals.data[i]];
-                if (!g->has_func || strcmp(g->name, local) != 0) continue;
-                const PdbFunc *f = pdbtab_func_at(t, g->func_va);
-                if (f && *f->mangled && !strstr(name, f->mangled + 1)) continue;
-                found = g;
-                n++;
-            }
-            free(local);
-            if (n == 1) {
-                *addr = found->va;
-                return true;
-            }
-        }
-    }
+    if (s->section == 0) return 0;
+    int lres = resolve_local_static(m, fr, s, addr, wrong_detail);
+    if (lres != 0) return lres;
     char *und = undecorate_name(s->name);
     const PdbGlobal *found = NULL;
     u32 n = 0;
@@ -314,9 +543,9 @@ static bool data_address(Cmp *m, const CoffSymbol *s, const char *public_name, u
     free(und);
     if (n == 1) {
         *addr = found->va;
-        return true;
+        return 1;
     }
-    return false;
+    return 0;
 }
 
 /* "__imp__GetTickCount@0" against an import entry: the name without __imp_, its C decoration stripped. */
@@ -382,14 +611,6 @@ static void set_detail(RelocCheck *rc, RefState st, char *detail) {
     free(rc->detail);
     rc->detail = detail;
 }
-
-/* Where a compared item (a function, a global, a section) lies: in our object and in the target. */
-typedef struct {
-    int section;    /* our object section (1-based) */
-    u32 sec_offset; /* the item's start in it */
-    u32 va;         /* the item's address in the target */
-    u32 hash_ours, hash_theirs; /* source path hashes (translate_suffix) */
-} Place;
 
 /* theirs: our symbol's name as the original object had it (translate_suffix), or NULL */
 static void check_reloc_as(Cmp *m, const Place *fr, const CoffReloc *rel, RelocCheck *rc, const char *theirs) {
@@ -466,14 +687,26 @@ static void check_reloc_as(Cmp *m, const Place *fr, const CoffReloc *rel, RelocC
         }
         if (is_code_section(dsec) && is_function_symbol(sym)) {
             bool ambiguous = false;
-            const PdbFunc *f = find_pdb_func(m, sym, symbol_end(m->obj, sym->section, sym->value) - sym->value,
-                                             &ambiguous);
+            u32 flen = symbol_end(m->obj, sym->section, sym->value) - sym->value;
+            const PdbFunc *f = find_pdb_func(m, sym, flen, false, &ambiguous);
+            if (fr->shared && fr->owner && sym->storage_class == COFF_CLASS_STATIC) {
+                const PdbFunc *kept = find_shared_static_callee(m, fr->owner, sym, flen, f);
+                if (kept) f = kept;
+            }
             if (f) {
                 ours = f->va;
                 known = true;
             }
         } else {
-            known = data_address(m, sym, theirs ? theirs : sym->name, &ours);
+            char *wrong_detail = NULL;
+            int dres = data_address(m, fr, sym, theirs ? theirs : sym->name, &ours, &wrong_detail);
+            if (dres < 0) {
+                rc->target = target_raw;
+                set_detail(rc, REF_WRONG, xprintf("+0x%X %s: %s", rc->offset, sym->name, wrong_detail));
+                free(wrong_detail);
+                return;
+            }
+            known = dres > 0;
             /* a function-local static with initialised data belongs to the function: its content too (-ZI's
              * __LINE__Var holds the function's first line) */
             if (known && sym->name[0] == '?' && strstr(sym->name, "@?") && dsec->data && target_raw == ours) {
@@ -731,7 +964,7 @@ static void compare_func(Cmp *m, FuncResult *fr) {
         fr->detail = xprintf("the target's 0x%08X+0x%X is not file-backed", fr->va, cmp_len);
         return;
     }
-    Place pl = {fr->section, fr->sec_offset, fr->va, fr->hash_ours, fr->hash_theirs};
+    Place pl = {fr->section, fr->sec_offset, fr->va, fr->hash_ours, fr->hash_theirs, fr->pdb, fr->owner, fr->shared};
     RangeCheck k;
     check_range(m, &pl, len, theirs, cmp_len, &k);
     fr->relocs = k.relocs;
@@ -858,7 +1091,7 @@ static void compare_global(Cmp *m, DataResult *d, const CoffSymbol *s) {
                                       : "");
         return;
     }
-    Place pl = {d->section, d->sec_offset, d->va, d->hash_ours, d->hash_theirs};
+    Place pl = {d->section, d->sec_offset, d->va, d->hash_ours, d->hash_theirs, NULL, NULL, d->shared};
     const u8 *theirs = d->uninit ? NULL : pe_va_ptr(&c->pe, d->va, d->length);
     RangeCheck k;
     check_range(m, &pl, d->length, theirs, d->length, &k);
@@ -1067,7 +1300,7 @@ static void compare_rtcs(Cmp *m, const FuncResult *funcs, size_t nfuncs, DataRes
         umap_set(&taken, found->va, 1);
         d->has_target = true;
         d->va = found->va;
-        Place pl = {n, 0, d->va, hash_ours, hash_theirs};
+        Place pl = {n, 0, d->va, hash_ours, hash_theirs, NULL, NULL, false};
         const u8 *theirs = pe_va_ptr(&c->pe, d->va, d->length);
         RangeCheck k;
         check_range(m, &pl, d->length, theirs, d->length, &k);
@@ -1164,7 +1397,7 @@ static void compare_vtables(Cmp *m, DataResultList *out, u32 hash_ours, u32 hash
             continue;
         }
         d->length = extent;
-        Place pl = {d->section, d->sec_offset, d->va, hash_ours, hash_theirs};
+        Place pl = {d->section, d->sec_offset, d->va, hash_ours, hash_theirs, NULL, NULL, d->shared};
         const u8 *theirs = pe_va_ptr(&c->pe, d->va, d->length);
         RangeCheck k;
         check_range(m, &pl, d->length, theirs, d->length, &k);
@@ -1264,7 +1497,7 @@ bool compare_unit(Ctx *c, const PdbModule *mod, const Coff *obj, UnitResult *out
             continue;
         }
         bool ambiguous = false;
-        const PdbFunc *f = find_pdb_func(&m, of->sym, fr->length, &ambiguous);
+        const PdbFunc *f = find_pdb_func(&m, of->sym, fr->length, true, &ambiguous);
         if (f && umap_get(&m.taken, f->va)) f = NULL;
         if (!f) {
             fr->status = ST_EXTRA;
