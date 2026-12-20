@@ -22,8 +22,10 @@ public:
     const wchar_t *GetText() const;
     bool IsValidText() const;
     const wchar_t *GetResolvedText() const;
-    void SetCursorPosition(unsigned int uPosition);
-    void DisableCursor();
+    // match: 0x00FE9E80
+    void SetCursorPosition(unsigned int uPosition) { m_iCursorPosition = uPosition; }
+    // match: 0x00FE9ED0
+    void DisableCursor() { m_iCursorPosition = -1; }
     bool IsBlank() const;
     bool IsScrolling() const;
     void ClearText();
