@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/Asura_Entity.h"
 
 class Asura_Chunk_Stream;
@@ -37,3 +38,21 @@ public:
 private:
     static Asura_Hashed_List<Asura_ServerEntity_StartPoint> s_xList;
 };
+
+// match: 0x00E67770
+inline const Asura_Vector_3 &Asura_ServerEntity_StartPoint::GetPosition() const
+{
+    return m_xPosition;
+}
+
+// match: 0x00E677B0
+inline const Asura_Matrix_3x3 &Asura_ServerEntity_StartPoint::GetOrientation() const
+{
+    return m_xOrientation;
+}
+
+// match: 0x00E677F0
+inline Asura_ServerEntity_StartPoint *Asura_ServerEntity_StartPoint::FindEntity(unsigned int uGuid)
+{
+    return s_xList.FindEntity(uGuid, true);
+}
