@@ -38,7 +38,8 @@ public:
     /* 0x0030 */ int BoneIndex;
     /* 0x0034 */ unsigned int uNameHash;
     void SetName(const char *szName);
-    Asura_String &GetName();
+    // match: 0x00B88560
+    Asura_String &GetName() { return xName; }
     const Asura_String &GetName() const;
 private:
     /* 0x0038 */ Asura_String xName;

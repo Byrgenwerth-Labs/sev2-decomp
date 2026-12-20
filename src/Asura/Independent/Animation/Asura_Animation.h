@@ -77,7 +77,8 @@ public:
     void GetCachedMovementOffset(Asura_Vector_3 *, Asura_Quat *) const;
     int GetCachedFlagsForAllAnimsLastFrame() const;
     const Asura_Animation_BoundsData &GetCachedBoundsData() const;
-    const Asura_Animation_ControllerData &GetCachedControllerData() const;
+    // match: 0x00B87A60
+    const Asura_Animation_ControllerData &GetCachedControllerData() const { return m_xControllerData; }
     const Asura_Animation_ModelSpaceTransforms &GetCachedModelSpaceTransforms() const;
     float GetTightBoundingSphereRadius() const;
     float GetCoarseBoundingSphereRadius() const;
@@ -251,6 +252,7 @@ protected:
     static Asura_Callback_Wrapper_1Arg<bool,unsigned int const > s_xAltSoundCallback;
 private:
     friend class Asura_Animation_ModelSpaceTransforms;
+    friend class Asura_Animation_MarkerPointData;
     /* 0x01C8 */ Asura_Animation_ModelSpaceTransforms m_xModelSpaceTransforms;
 };
 

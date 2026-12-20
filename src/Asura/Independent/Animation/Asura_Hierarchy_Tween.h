@@ -112,7 +112,8 @@ public:
     void GetCachedAngularVelocity(Asura_Vector_3 &, float &) const;
     void GetCachedMovementOffset(Asura_Vector_3 *, Asura_Quat *) const;
     bool HasBoneData() const;
-    unsigned int GetNumberOfBones() const;
+    // match: 0x00B885A0
+    unsigned int GetNumberOfBones() const { return m_uNumberOfBones; }
     bool IsPositionDataValid() const;
     void SetPositionDataValid(const bool bSet);
     bool IsPositionDataInWorldspace() const;
