@@ -739,7 +739,6 @@ private:
 
 
 
-
 template <class T>
 class Asura_ConcreteClassFactory_CreationFunctor : public Asura_ClassFactory_CreationFunctor_Base {
     Asura_ConcreteClassFactory_CreationFunctor(const Asura_ConcreteClassFactory_CreationFunctor<T> &);

@@ -48,15 +48,15 @@ public:
     bool PushBack(ParamType xData);
     bool PushFront(ParamType xData);
     bool Insert(ParamType xData);
+    bool Insert(Iterator &xIterator, ParamType xData);
     bool InsertIndex(const unsigned int uIndex, ParamType xData);
+    Iterator InsertIndexReturningIterator(const unsigned int uIndex, ParamType xData);
+    bool Erase(Iterator &xIterator);
+    bool EraseIndex(const unsigned int uIndex);
     void Clear();
     bool PopBack();
     bool PopFront();
     T &operator[](const unsigned int uIndex);
-
-
-
-
 
 
 
@@ -241,8 +241,8 @@ private:
 
     // match: 0x00D23020
     T *GetPointerToBegin() { return m_pxData; }
-
-
+    // match: 0x00D04420
+    T *GetPointerToEnd() { return m_pxData + m_uSize; }
     // match: 0x00D243D0
     const T *GetPointerToBegin() const { return m_pxData; }
 };
@@ -808,6 +808,60 @@ inline T *Asura_Collection_Vector<T>::ElementDestructor(T *pxArray, const unsign
     T *pxData = &pxArray[uIndex];
     pxData->~T();
     return pxData;
+}
+
+// match: 0x00D03FE0
+template <class T>
+inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>::GetEnd()
+{
+    return Asura_CollectionIterator_Factory<Iterator>::Create(*this, GetPointerToEnd());
+}
+
+// match: 0x00D04560
+template <class T>
+inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>::InsertIndexReturningIterator(const unsigned int uIndex, ParamType xData)
+{
+    T *pxElement = InsertIndexReturningData(uIndex, xData);
+    return Asura_CollectionIterator_Factory<Iterator>::Create(*this, pxElement);
+}
+
+// match: 0x00D03E50
+template <class T>
+inline bool Asura_Collection_Vector<T>::Insert(Iterator &xIterator, ParamType xData)
+{
+    const unsigned int xIndex = xIterator - GetBegin();
+    xIterator = InsertIndexReturningIterator(xIndex, xData);
+    return xIterator.IsValid();
+}
+
+// match: 0x00D045E0
+template <class T>
+inline bool Asura_Collection_Vector<T>::EraseIndex(const unsigned int uIndex)
+{
+    if (ElementDestructor(m_pxData, uIndex)) {
+        Asura_CollectionHelper_Algorithms::Shift<T *, T>(m_pxData, m_uCapacity, uIndex + 1, m_uSize, -1);
+        --m_uSize;
+        return true;
+    } else {
+        return false;
+    }
+}
+
+// match: 0x00D03EF0
+template <class T>
+inline bool Asura_Collection_Vector<T>::Erase(Iterator &xIterator)
+{
+    const T *pxData = xIterator.GetDataPointer();
+    const int iIndex = static_cast<int>(pxData - m_pxData);
+    if (IsIndexValid(iIndex)) {
+        if (static_cast<unsigned int>(iIndex) == m_uSize - 1) {
+            T *pxNext = NULL;
+            xIterator = Asura_CollectionIterator_Factory<Iterator>::Create(*this, pxNext);
+        }
+        return EraseIndex(iIndex);
+    } else {
+        return false;
+    }
 }
 
 #include "Core/Asura_MemoryManagement_DebugOn.h"

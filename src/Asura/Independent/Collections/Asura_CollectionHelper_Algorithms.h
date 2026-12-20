@@ -655,4 +655,39 @@ inline bool Shift(TCollection &xCollection, const unsigned int uCapacity, const 
         }
     }
 }
+
+// match: 0x00D04740
+template <typename TIterator, typename TKey, typename TCompare>
+inline TIterator LowerBound(const TIterator &xBegin, const TIterator &xEnd, const TKey &xKey, const TCompare &xComparisonFunctor, Asura_IteratorTag_RandomAccess)
+{
+    TIterator xItr(xBegin);
+    if (xItr.IsIterating()) {
+        TIterator xLow(xBegin);
+        TIterator xHigh(xEnd);
+        unsigned int xLength = xHigh - xLow;
+        do {
+            xItr = xLow + (xLength >> 1);
+            if (xComparisonFunctor(xItr.GetData(), xKey)) {
+                xLow = xItr;
+            } else {
+                xHigh = xItr;
+            }
+            xLength = xHigh - xLow;
+        } while (xLength > 1u);
+
+        if (xComparisonFunctor(xLow.GetData(), xKey)) {
+            xItr = xHigh;
+        } else {
+            xItr = xLow;
+        }
+    }
+    return xItr;
+}
+
+// match: 0x00D040B0
+template <typename TIterator, typename TKey, typename TCompare>
+inline TIterator LowerBound(const TIterator &xBegin, const TIterator &xEnd, const TKey &xKey, const TCompare &xComparisonFunctor)
+{
+    return LowerBound(xBegin, xEnd, xKey, xComparisonFunctor, typename TIterator::CategoryType());
+}
 }

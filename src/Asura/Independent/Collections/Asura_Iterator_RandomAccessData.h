@@ -12,8 +12,11 @@ class Asura_ConstIterator_RandomAccess {
 public:
     typedef Asura_ConstIterator_RandomAccess<CollectionType> THIS_CLASS;
     typedef typename CollectionType::DataType DataType;
+    typedef Asura_IteratorTag_RandomAccess CategoryType;
 
     Asura_ConstIterator_RandomAccess(const Asura_ConstIterator_RandomAccess<CollectionType> &xOther);
+    THIS_CLASS &operator=(const THIS_CLASS &xOther);
+    int operator-(const THIS_CLASS &xOther) const;
     bool operator==(const THIS_CLASS &) const;
     bool operator!=(const THIS_CLASS &) const;
     void Next();
@@ -100,30 +103,26 @@ inline bool Asura_ConstIterator_RandomAccess<CollectionType>::IsIterating() cons
 // match: 0x00D229D0
 template <class CollectionType>
 inline bool Asura_ConstIterator_RandomAccess<CollectionType>::IsDone() const { return !IsIterating(); }
+// match: 0x00D04510
+template <class CollectionType>
+inline bool Asura_ConstIterator_RandomAccess<CollectionType>::IsValid() const { return IsIterating(); }
 
+// match: 0x00D05000
+template <class CollectionType>
+inline Asura_ConstIterator_RandomAccess<CollectionType> &Asura_ConstIterator_RandomAccess<CollectionType>::operator=(const THIS_CLASS &xOther)
+{
+    if (this != &xOther) {
+        m_pxConstCollection = xOther.m_pxConstCollection;
+        m_uCurrent = xOther.m_uCurrent;
+    }
+    return *this;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class CollectionType>
+inline int Asura_ConstIterator_RandomAccess<CollectionType>::operator-(const THIS_CLASS &xOther) const
+{
+    return static_cast<int>(m_uCurrent - xOther.m_uCurrent);
+}
 
 
 
@@ -191,6 +190,12 @@ public:
 
     // match: 0x00D02160
     Asura_Iterator_RandomAccess(const Asura_Iterator_RandomAccess<TCollection> &xOther) : PARENT(xOther) {}
+    // match: 0x00D04690
+    THIS_CLASS &operator=(const THIS_CLASS &xOther) { PARENT::operator=(xOther); return *this; }
+    // match: 0x00D04920
+    THIS_CLASS operator+(const unsigned int uOffset) const { THIS_CLASS xResult(*this); xResult.Increment(uOffset); return xResult; }
+    // match: 0x00D044B0
+    int operator-(const THIS_CLASS &xOther) const { return PARENT::operator-(xOther); }
     // match: 0x00D22E30
     DataType *GetDataPointer() const { return this->m_pxCollection->GetPointerToBegin() + this->m_uCurrent; }
     // match: 0x00D22A30
@@ -202,11 +207,6 @@ protected:
     // match: 0x00D25C50
     Asura_Iterator_RandomAccess(TCollection &xCollection, DataType &xInitialData) : PARENT(xCollection, xInitialData) {}
 };
-
-
-
-
-
 
 
 
