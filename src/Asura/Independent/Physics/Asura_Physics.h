@@ -39,7 +39,8 @@ public:
     static bool IsFirstUpdateThisFrame();
     static float GetTimeLeft();
     static float GetActorTimeDelta();
-    static unsigned int GetPhysicsUpdateCount();
+    // match: 0x01103800
+    static unsigned int GetPhysicsUpdateCount() { return s_uPhysicsUpdateCount; }
     static void SetGravityScalar(const float);
     static float GetGravityScalar();
     static void UpdateBroadphaseIfStaticObjectsHaveChanged();

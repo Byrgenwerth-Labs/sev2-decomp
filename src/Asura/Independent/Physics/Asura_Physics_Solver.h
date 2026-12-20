@@ -423,9 +423,11 @@ public:
         m_uNumberOfSingleBodyConstraints = 0;
     }
 
+    // match: 0x0110B670
     Asura_Physics_Solver_Body *GetBodiesArray()
     {
-        return static_cast<Asura_Physics_Solver_Body *>(static_cast<void *>(this + 1));
+        void *const pSolverData = this + 1;
+        return static_cast<Asura_Physics_Solver_Body *>(pSolverData);
     }
 
     // match: 0x011330A0
@@ -472,25 +474,10 @@ public:
     }
 
     template <typename T>
-    Asura_Physics_Solver_Body *FindSolverBody(T *const pxObject, bool bAddIfNotFound)
-    {
-        Asura_Physics_Solver_Body *pxBodies = GetBodiesArray();
-        ASURA_ASSERT(pxObject, "Code bug: passed in a null pointer");
-        for (unsigned int u = 0; u < m_uNumberOfSolverBodies; u++)
-        {
-            if (pxBodies[u].m_pxParentBody == pxObject->GetBodyState())
-            {
-                return &pxBodies[u];
-            }
-        }
-        if (bAddIfNotFound)
-        {
-            pxBodies[m_uNumberOfSolverBodies].Initialise(pxObject);
-            return &pxBodies[m_uNumberOfSolverBodies++];
-        }
-        ASURA_ASSERT(false, "Code bug: body not found");
-        return pxBodies;
-    }
+    Asura_Physics_Solver_Body *FindSolverBody(T *const pxObject, bool bAddIfNotFound);
+
+    template <typename T1, typename T2>
+    void AddPairingContact(T1 *pxObjectA, const Asura_AVector3 &xRelA, T2 *pxObjectB, const Asura_AVector3 &xRelB, const Asura_AVector3 &xNormal, float fPenetration);
 
     void AddPairingContact(Asura_Physics_Solver_Body *, const Asura_AVector3 &, Asura_Physics_Solver_Body *, const Asura_AVector3 &, const Asura_AVector3 &, float);
 
@@ -757,3 +744,167 @@ private:
     static unsigned int Platform_GetSolverBufferSize();
     static bool Platform_SolveAllContacts(Asura_Physics_Solver_Data *);
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0110B210
+template <typename T1, typename T2> inline void Asura_Physics_Solver_Data::AddPairingContact(T1 *pxObjectA, const Asura_AVector3 &xRelA, T2 *pxObjectB, const Asura_AVector3 &xRelB, const Asura_AVector3 &xNormal, float fPenetration)
+{
+    Asura_Physics_Solver_Body *const pxBodyA = FindSolverBody(pxObjectA, false);
+    Asura_Physics_Solver_Body *const pxBodyB = FindSolverBody(pxObjectB, false);
+
+    ASURA_ASSERT(pxBodyA->m_pxParentBody == pxObjectA->GetBodyState(), "Solver body mismatch");
+    ASURA_ASSERT(pxBodyB->m_pxParentBody == pxObjectB->GetBodyState(), "Solver body mismatch");
+
+    AddPairingContact(pxBodyA, xRelA, pxBodyB, xRelB, xNormal, fPenetration);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0110B4B0
+template <typename T> inline Asura_Physics_Solver_Body *Asura_Physics_Solver_Data::FindSolverBody(T *const pxObject, bool bAddIfNotFound)
+{
+    Asura_Physics_Solver_Body *pxBodies = GetBodiesArray();
+
+    ASURA_ASSERT(pxObject, "Code bug: passed in a null pointer");
+
+
+
+
+    for (unsigned int u = 0; u < m_uNumberOfSolverBodies; u++)
+    {
+        if (pxBodies[u].m_pxParentBody == pxObject->GetBodyState())
+        {
+            return &pxBodies[u];
+        }
+    }
+
+
+    if (bAddIfNotFound)
+    {
+        pxBodies[m_uNumberOfSolverBodies].Initialise(pxObject);
+        return &pxBodies[m_uNumberOfSolverBodies++];
+    }
+
+
+    ASURA_ASSERT(false, "Code bug: body not found");
+
+
+
+    return pxBodies;
+}

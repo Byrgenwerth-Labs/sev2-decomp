@@ -20,6 +20,7 @@ class Asura_Vector_3;
 // pdbx: 0x234BA, 432 bytes
 class Asura_Physics_RigidBodyInstance {
     friend class Asura_Physics_Solver;
+    friend class Asura_Physics_Pairing;
 public:
     enum COLLISION_PROXY {
         COLLISION_PROXY_OBB = 0,
@@ -43,7 +44,8 @@ public:
     bool IsStatic() const;
     bool IsAsleep() const;
     bool IsWideAwake() const;
-    bool ShouldWakePartner() const;
+    // match: 0x0110A920
+    bool ShouldWakePartner() const { return (!m_bMotionless && !m_bAsleep); }
     bool HasContacts() const;
     bool HasConstraints() const;
     bool IsMeshDefinitionInvalid();
@@ -89,7 +91,11 @@ public:
     void ApplyImpulseAtRelativePosition(const Asura_AVector3 &xRel, const Asura_AVector3 &xImpulse);
     void GetVelocitiesOfBody(Asura_AVector3 &xLinearVelocity, Asura_AVector3 &xAngularVelocity) const;
     Asura_AVector3 CalculateVelocityOfPointOnBody(const Asura_AVector3 &xPoint) const;
-    void CalculateVelocityOfRelativePointOnBody(const Asura_AVector3 &xRelPoint, Asura_AVector3 &xVelocity) const;
+    // match: 0x01105030
+    void CalculateVelocityOfRelativePointOnBody(const Asura_AVector3 &xRelPoint, Asura_AVector3 &xVelocity) const
+    {
+        xVelocity = m_xBodyState.m_xLinearVelocity + (m_xBodyState.m_xAngularVelocity ^ xRelPoint);
+    }
     void SetVelocitiesOfBody(const Asura_AVector3 &xLinearVelocity, const Asura_AVector3 &xAngularVelocity);
     void SetAngularVelocityOfBody(const Asura_AVector3 &xAngularVelocity);
     void SetLinearVelocityOfBody(const Asura_AVector3 &xLinearVelocity);
@@ -161,7 +167,8 @@ public:
     Asura_Physics_RigidBodyInstance::COLLISION_PROXY GetCollisionProxy() const;
     void SetCollisionProxy(Asura_Physics_RigidBodyInstance::COLLISION_PROXY eProxyType);
     void SetUseAsRestFrame(bool bUseAsRestFrame);
-    bool HasOwnRestFrame() const;
+    // match: 0x0110A9A0
+    bool HasOwnRestFrame() const { return m_bOwnsRestFrame; }
     void LinkToRestFrame(Asura_Physics_RestFrame *pxRestFrame);
     void UnlinkFromRestFrame();
     void MoveWithRestFrame();
@@ -203,7 +210,15 @@ public:
     void SetCollisionGroupsToCollideWith(unsigned int uGroups);
     // match: 0x010DD0A0
     unsigned int GetCollisionGroupsToCollideWith() const { return m_uCollisionGroupsToCollideWith; }
-    bool CollisionGroupsAllowCollision(const Asura_Physics_RigidBodyInstance *pxOther) const;
+    // match: 0x011034C0
+    bool CollisionGroupsAllowCollision(const Asura_Physics_RigidBodyInstance *pxOther) const
+    {
+        if ((GetCollisionGroupsToCollideWith() & pxOther->GetCollisionGroups()) == 0)
+        {
+            return false;
+        }
+        return (GetCollisionGroups() & pxOther->GetCollisionGroupsToCollideWith()) != 0;
+    }
     void AddConstraint(Asura_Physics_Constraint *const pxConstraint);
     void RemoveConstraint(const Asura_Physics_Constraint *const pxConstraint);
     void ClearConstraints();

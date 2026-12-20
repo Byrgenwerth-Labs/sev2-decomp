@@ -9,20 +9,86 @@ class Asura_Physics_Solver_Data;
 template <typename T>
 class Asura_MempoolHashListTemplate_Node {
 public:
-    /* 0x0000 */ T m_xData;
-    /* 0x001C */ unsigned int m_uHash;
-    /* 0x0020 */ Asura_MempoolHashListTemplate_Node<T> *m_pxNext;
+    /* 0x0000 */ unsigned int m_uHash;
+    /* 0x0004 */ Asura_MempoolHashListTemplate_Node<T> *m_pxNext;
+    /* 0x0008 */ T m_xData;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // pdbx: 0x1CD97, 56 bytes
 template <typename T>
 class Asura_MempoolHashListTemplate {
 public:
-    Asura_MempoolHashListTemplate(unsigned int uNumberOfNodesPerMempool);
-    ~Asura_MempoolHashListTemplate();
+    // match: 0x0110B7A0
+    Asura_MempoolHashListTemplate(unsigned int uNumberOfNodesPerMempool)
+        : m_xMempool(uNumberOfNodesPerMempool, sizeof(Asura_MempoolHashListTemplate_Node<T>), __FILE__, __LINE__)
+    {
+        m_pxHead = NULL;
+    }
+    // match: 0x0110B820
+    ~Asura_MempoolHashListTemplate()
+    {
+        FreeAll();
+    }
     void Reset();
-    T *AddNode(const unsigned int uHash, bool &bNewNodeCreated);
-    void RemoveBrokenParings();
+    // match: 0x0110AA50
+    T *AddNode(const unsigned int uHash, bool &bNewNodeCreated)
+    {
+        bNewNodeCreated = false;
+        Asura_MempoolHashListTemplate_Node<T> *pxNode = m_pxHead;
+        while (pxNode != NULL)
+        {
+            if (uHash == pxNode->m_uHash)
+            {
+                return &pxNode->m_xData;
+            }
+            pxNode = pxNode->m_pxNext;
+        }
+        pxNode = static_cast<Asura_MempoolHashListTemplate_Node<T> *>(m_xMempool.Allocate());
+        if (pxNode == NULL)
+        {
+            return NULL;
+        }
+        pxNode->m_uHash = uHash;
+        pxNode->m_pxNext = m_pxHead;
+        m_pxHead = pxNode;
+        bNewNodeCreated = true;
+        return &m_pxHead->m_xData;
+    }
+    // match: 0x0110AB30
+    void RemoveBrokenParings()
+    {
+        Asura_MempoolHashListTemplate_Node<T> **ppxNextNode = &m_pxHead;
+        while (*ppxNextNode != NULL)
+        {
+            Asura_MempoolHashListTemplate_Node<T> *pxNode = *ppxNextNode;
+            bool bShouldDelete = pxNode->m_xData.IsBroken();
+            if (bShouldDelete)
+            {
+                *ppxNextNode = pxNode->m_pxNext;
+                pxNode->m_xData.OnDeletion(false);
+                m_xMempool.Deallocate(pxNode);
+            }
+            else
+            {
+                ppxNextNode = &pxNode->m_pxNext;
+            }
+        }
+    }
     void DeleteNode(T *);
     void RemoveNodesUsingInstance(const Asura_Physics_RigidBodyInstance *pxInstance);
 protected:
@@ -51,7 +117,7 @@ public:
     Asura_Physics_RigidBodyInstance *GetInstanceA() const { return m_pxInstanceA; }
     // match: 0x011332B0
     Asura_Physics_RigidBodyInstance *GetInstanceB() const { return m_pxInstanceB; }
-    unsigned int GetPairingHashID() const;
+    unsigned int GetPairingHashID() const { return m_uPairingHashID; }
 private:
     bool ShouldResolveCollision() const;
     bool ShouldAddCollisionFXReport();
