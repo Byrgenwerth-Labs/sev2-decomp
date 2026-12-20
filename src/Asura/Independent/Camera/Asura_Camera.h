@@ -314,7 +314,8 @@ public:
     // match: 0x013A4210
     static float GetOneOverTanHalfFovY() { return s_pxCurrentCamera->m_fOneOverTanHalfFovY; }
     static float GetDistanceToNearPlaneCorner();
-    static float GetLODMetric(unsigned int);
+    // match: 0x00BBBB70
+    static float GetLODMetric(unsigned int uCameraIndex) { return s_axCameraStorage[uCameraIndex].m_fLODMetric; }
     static float GetLODMetricForSphere(const Asura_Vector_3 &, float, unsigned int);
     static const Asura_CameraData &GetCameraData(unsigned int);
     static const Asura_CameraData &GetCurrentCameraData();
@@ -323,7 +324,8 @@ public:
     static bool IsCameraActive(unsigned int);
     static bool IsCameraActive();
     static unsigned char GetCameraIndexBitFlag();
-    static unsigned int GetCameraIndex();
+    // match: 0x00BBBBC0
+    static unsigned int GetCameraIndex() { return s_uCameraIndex; }
     static const Asura_Frustum_Planes *GetFrustumPlanes();
     static bool IsSphereInFrustum(const Asura_Vector_3 &, const float);
     static bool IsSphereInFrustumForCameraIndex(const Asura_Vector_3 &, const float, unsigned int);
