@@ -908,3 +908,104 @@ bool unit_print_cmd(Ctx *c, const Unit *u) {
     cmdline_free(&line);
     return true;
 }
+
+const PdbModule *verify_pick_module(Ctx *c) {
+    for (size_t i = 0; i < c->tabs.nmodules; i++) {
+        const PdbModule *m = &c->tabs.modules[i];
+        if (*m->library || !*m->cmd || !*m->source || !strstr(m->cmd, "-Yu")) continue;
+        if (str_isuffix(m->source, ".cpp")) return m;
+    }
+    err_set("no C++ module with a precompiled header (-Yu) found in modules.tsv");
+    return NULL;
+}
+
+bool verify_prepare_pch(Ctx *c, const PdbModule *mod, char **error_out) {
+    if (error_out) *error_out = NULL;
+    CmdLine line;
+    cmdline_parse(&c->paths, mod->cmd, mod->cwd, mod->source, &line);
+    UnitLog log = {0};
+    bool ok = true;
+    if (line.yu) {
+        Pch p = {0};
+        ok = pch_find(c, &line, &p) && pch_ensure(c, &p, NULL, NULL, &log);
+        pch_free(&p);
+    }
+    if (!ok && error_out) {
+        StrBuf sb = {0};
+        for (size_t i = 0; i < log.chunks.len; i++) sb_puts(&sb, log.chunks.data[i].text);
+        if (!sb.len) sb_puts(&sb, err_msg());
+        *error_out = sb_detach(&sb);
+    }
+    for (size_t i = 0; i < log.chunks.len; i++) free(log.chunks.data[i].text);
+    vec_free(&log.chunks);
+    cmdline_free(&line);
+    return ok;
+}
+
+bool verify_compile_snippet(Ctx *c, const PdbModule *mod, const char *const *extra_includes, size_t nextra,
+                            const char *source_text, bool *ok_out, char **output_out) {
+    *ok_out = false;
+    *output_out = NULL;
+    CmdLine line;
+    cmdline_parse(&c->paths, mod->cmd, mod->cwd, mod->source, &line);
+    Pch p = {0};
+    UnitLog log = {0};
+    bool ok = true;
+    if (line.yu) ok = pch_find(c, &line, &p);
+    char *scratch = NULL;
+    if (ok) {
+        scratch = scratch_dir(c);
+        remove_tree(scratch);
+        ok = fs_mkdirs(scratch);
+    }
+    if (ok && line.yu) ok = pch_ensure(c, &p, NULL, scratch, &log);
+    if (ok) {
+        char *src_path = path_join(scratch, "verify.cpp");
+        ok = fs_write_atomic(src_path, source_text, strlen(source_text));
+        if (ok) {
+            free(line.source);
+            line.source = src_path;
+            char *fo = path_join(scratch, "verify.obj");
+            char *fd = line.yu ? path_join(scratch, p.fd_base) : path_join(scratch, "vc90.pdb");
+            char *fp = line.yu ? xstrdup(p.pch) : NULL;
+            cmdline_set_outputs(&line, fo, fd, fp);
+            /* Build final args with extra_includes prepended before the module's -I options. */
+            StrList args = {0};
+            bool inserted = false;
+            for (size_t i = 0; i < line.args.len; i++) {
+                if (!inserted && nextra && is_opt(line.args.data[i]) && line.args.data[i][1] == 'I') {
+                    for (size_t k = 0; k < nextra; k++) vec_push(&args, xprintf("-I%s", extra_includes[k]));
+                    inserted = true;
+                }
+                vec_push(&args, xstrdup(line.args.data[i]));
+            }
+            if (!inserted) {
+                for (size_t k = 0; k < nextra; k++) vec_push(&args, xprintf("-I%s", extra_includes[k]));
+            }
+            vec_push(&args, xstrdup(line.source));
+            ClRun run;
+            ok = run_cl(c, line.cwd, &args, &run);
+            if (ok) {
+                *ok_out = run.ok;
+                if (!run.ok) *output_out = xstrdup(run.output);
+                clrun_free(&run);
+            }
+            strlist_free(&args);
+            free(fo);
+            free(fd);
+            free(fp);
+        } else {
+            free(src_path);
+        }
+    }
+    if (!ok && !*output_out) *output_out = xstrdup(err_msg());
+    if (scratch) {
+        remove_tree(scratch);
+        free(scratch);
+    }
+    for (size_t i = 0; i < log.chunks.len; i++) free(log.chunks.data[i].text);
+    vec_free(&log.chunks);
+    pch_free(&p);
+    cmdline_free(&line);
+    return ok;
+}

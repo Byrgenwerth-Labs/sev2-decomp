@@ -77,3 +77,16 @@ u32 rules_errors_in(const RulesResult *r, u32 va);
 
 /* "error" or "warning". */
 const char *rules_severity_name(RulesSeverity s);
+
+/* A class, struct, union or enum definition found in a source or header file (non-anonymous, non-local). */
+typedef struct {
+    char *name; /* qualified name ("Asura_Chunk_Stream", "Asura_Chunk_Stream::STREAM_STATE") */
+    char *file; /* path relative to root (backslashes) when under it, else absolute */
+    bool templated;
+} RulesTypeDef;
+typedef VEC(RulesTypeDef) RulesTypeDefVec;
+
+/* Scans every source and header under `dir` (recursively) using the rules parser and appends every top-level and
+ * nested named type definition to `out`. A missing `dir` succeeds with zero definitions. */
+bool rules_scan_types(const char *root, const char *dir, RulesTypeDefVec *out);
+void rules_typedefs_free(RulesTypeDefVec *v);
