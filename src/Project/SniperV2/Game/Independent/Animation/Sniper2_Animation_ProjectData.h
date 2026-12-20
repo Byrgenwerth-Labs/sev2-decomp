@@ -7,7 +7,7 @@ class Asura_Blueprint;
 class Sniper2_MeshRenderEffect;
 class Sniper2_SkinEffect;
 
-// pdbx: 0xAD24, 28 bytes, vtable 0x019D5BEC
+// vtable: 0x019D5BEC
 class Sniper2_Animation_ProjectData : public Asura_SortedRender_CustomRenderer {
 public:
     Sniper2_Animation_ProjectData();

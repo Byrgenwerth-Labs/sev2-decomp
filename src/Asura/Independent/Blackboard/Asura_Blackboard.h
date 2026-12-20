@@ -37,7 +37,7 @@ private:
     /* 0x0004 */ Asura_String m_xRoot;
     /* 0x0010 */ Asura_String m_xName;
     /* 0x001C */ Asura_TemplateHashTree<Asura_Blackboard::ValueAndName> m_xValues;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 7;
 };
 
 // guess: ValueAndName: read by 5 modules; narrowest common header (395 readers)

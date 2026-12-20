@@ -48,7 +48,8 @@ public:
     void SetDefaultTextPage(unsigned int uDefaultPageHash) { m_uDefaultPageHash = uDefaultPageHash; }
     unsigned int GetDefaultText() const;
     unsigned int GetDefaultTextPage() const;
-    unsigned int GetTimeOpened() const;
+    // match: 0x017BDE60
+    unsigned int GetTimeOpened() const { return m_uTimeOpened; }
     // match: 0x00FA0AD0
     unsigned int GetFlags() const { return m_uFlags; }
     // match: 0x00FA0E80

@@ -24,3 +24,23 @@ protected:
     /* 0x0084 */ Asura_AMatrix4x4 *m_pxBoneTransforms;
     /* 0x0088 */ unsigned int m_uModelSpaceUpdateStamp;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B81AC0
+inline const Asura_AMatrix4x4 &Asura_Animation_ModelSpaceTransforms::GetBoneTransform(const unsigned int uBone) const { return m_pxBoneTransforms[uBone]; }
+// match: 0x00B81B10
+inline const Asura_AMatrix4x4 &Asura_Animation_ModelSpaceTransforms::GetInverseBaseTransform() const { return m_xInverseBaseTransform; }

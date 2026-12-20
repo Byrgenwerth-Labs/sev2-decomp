@@ -11,10 +11,62 @@ public:
     virtual unsigned int ReadData(const unsigned int, void *) = 0;
     virtual unsigned int SkipData(const unsigned int) = 0;
     virtual unsigned int WriteData(const unsigned int, const void *) = 0;
-    virtual unsigned int GetCurrentPosition() const;
-    virtual unsigned int GetFileSize() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00D68380
+    virtual unsigned int GetCurrentPosition() const { return 0; }
+    // match: 0x00D683C0
+    virtual unsigned int GetFileSize() const { return 0; }
     virtual bool Close() = 0;
-    virtual bool SetCurrentPosition(unsigned int);
+
+    // match: 0x00D68400
+    virtual bool SetCurrentPosition(unsigned int) {
+        ASURA_ASSERT(false, "SetCurrentPosition not implemented for this stream type.");
+        return false;
+    }
     Asura_Stream &operator<<(const char *);
     Asura_Stream &operator<<(char *);
     Asura_Stream &operator<<(const wchar_t);
@@ -25,57 +77,6 @@ public:
     Asura_Stream &operator<<(const float);
     Asura_Stream &operator<<(const unsigned int);
     Asura_Stream &operator<<(const int);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -172,19 +173,28 @@ protected:
 private:
     Asura_Stream(const Asura_Stream &);
 protected:
-    Asura_Stream();
-    virtual ~Asura_Stream();
+
+
+
+
+
+
+
+
+
+    // match: 0x00D68320
+    Asura_Stream() : m_bIsOpen(false), m_bSwapEndian(false) {}
+    // match: 0x00D68520
+    virtual ~Asura_Stream() {}
 private:
     Asura_Stream &operator=(const Asura_Stream &);
 };
-
 // match: 0x00CB6E50
 inline Asura_Stream &Asura_Stream::operator<<(char *szText)
 {
     WriteData(Asura_StringUtil::GetLength(szText), szText);
     return *this;
 }
-
 // match: 0x00CB6ED0
 inline Asura_Stream &Asura_Stream::operator<<(const char *szText)
 {

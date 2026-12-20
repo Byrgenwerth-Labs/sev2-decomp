@@ -124,7 +124,8 @@ public:
     static Asura_NetSocket *GetSocket();
     static void CloseSocket();
     static bool NeedToCloseSocketManually();
-    static bool HasSocket();
+    // match: 0x013FEDD0
+    static bool HasSocket() { return s_pxSocket != 0; }
 #ifdef SetPort
 #undef SetPort
 #endif

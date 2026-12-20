@@ -257,3 +257,100 @@ private:
     float m_fRadius;
     float m_fHalfHeight;
 };
+
+class Asura_ConvexHull_Mesh {
+public:
+    // match: 0x01145140
+    Asura_ConvexHull_Mesh(const Asura_Vector_3 *pxVertices, unsigned int uNumberOfVertices)
+        : m_pxVertices(pxVertices), m_uNumberOfVertices(uNumberOfVertices)
+    {
+        m_xCentre.Zero();
+        for (unsigned int u = 0; u < m_uNumberOfVertices; ++u) {
+            m_xCentre += m_pxVertices[u];
+        }
+        m_xCentre /= static_cast<float>(m_uNumberOfVertices);
+    }
+    // match: 0x01149DC0
+    Asura_Vector_3 GetSupportPoint(const Asura_Vector_3 &xAxis) const
+    {
+        Asura_Vector_3 xLocalAxis(xAxis);
+        float fMinDot = m_pxVertices[0] * xLocalAxis;
+        Asura_Vector_3 xSupport(m_pxVertices[0]);
+        for (unsigned int u = 1; u < m_uNumberOfVertices; ++u) {
+            Asura_Vector_3 xVertex(m_pxVertices[u]);
+            float fDot = xVertex * xLocalAxis;
+            float fSelectValue = fMinDot - fDot;
+            xSupport.x = (fSelectValue >= 0.0f) ? xVertex.x : xSupport.x;
+            xSupport.y = (fSelectValue >= 0.0f) ? xVertex.y : xSupport.y;
+            xSupport.z = (fSelectValue >= 0.0f) ? xVertex.z : xSupport.z;
+            fMinDot = (fSelectValue >= 0.0f) ? fDot : fMinDot;
+        }
+        return xSupport;
+    }
+    // match: 0x0114A050
+    Asura_Vector_3 GetCentre() const
+    {
+        return m_xCentre;
+    }
+private:
+    Asura_Vector_3 m_xCentre;
+    const Asura_Vector_3 *m_pxVertices;
+    unsigned int m_uNumberOfVertices;
+};
+
+class Asura_ConvexHull_CameraFrustum {
+public:
+    // match: 0x0114A6C0
+    Asura_ConvexHull_CameraFrustum()
+    {
+        for (unsigned int u = 0; u < 5; ++u) {
+            m_axVertices[u].Zero();
+        }
+        m_xCentre.Zero();
+    }
+    Asura_ConvexHull_CameraFrustum(float, float, const Asura_Vector_3 &, const Asura_Matrix_3x3 &);
+    // match: 0x011455B0
+    void Set(float fTanHalfHorFOV, float fTanHalfVerFOV, const Asura_Vector_3 &xCameraPos, const Asura_Matrix_3x3 &xCameraOri)
+    {
+        const float fFarPlane = 2000.0f;
+        const float fFarPlaneHalfX = fFarPlane * fTanHalfHorFOV;
+        const float fFarPlaneHalfY = fFarPlane * fTanHalfVerFOV;
+        for (unsigned int u = 0; u < 4; ++u) {
+            m_axVertices[u].x = (u & 1) ? -fFarPlaneHalfX : fFarPlaneHalfX;
+            m_axVertices[u].y = (u & 2) ? -fFarPlaneHalfY : fFarPlaneHalfY;
+            m_axVertices[u].z = fFarPlane;
+        }
+        m_axVertices[4].Zero();
+        m_xCentre.Zero();
+        for (unsigned int u = 0; u < 5; ++u) {
+            m_axVertices[u] = m_axVertices[u] * xCameraOri + xCameraPos;
+            m_xCentre += m_axVertices[u];
+        }
+        m_xCentre = m_xCentre * 0.2f;
+    }
+    // match: 0x0114A0B0
+    Asura_Vector_3 GetSupportPoint(const Asura_Vector_3 &xAxis) const
+    {
+        Asura_Vector_3 xLocalAxis(xAxis);
+        float fMinDot = m_axVertices[0] * xLocalAxis;
+        Asura_Vector_3 xSupport(m_axVertices[0]);
+        for (unsigned int u = 1; u < 5; ++u) {
+            Asura_Vector_3 xVertex(m_axVertices[u]);
+            float fDot = xVertex * xLocalAxis;
+            float fSelectValue = fMinDot - fDot;
+            xSupport.x = (fSelectValue >= 0.0f) ? xVertex.x : xSupport.x;
+            xSupport.y = (fSelectValue >= 0.0f) ? xVertex.y : xSupport.y;
+            xSupport.z = (fSelectValue >= 0.0f) ? xVertex.z : xSupport.z;
+            fMinDot = (fSelectValue >= 0.0f) ? fDot : fMinDot;
+        }
+        return xSupport;
+    }
+    // match: 0x0114A330
+    Asura_Vector_3 GetCentre() const
+    {
+        return m_xCentre;
+    }
+private:
+    Asura_Vector_3 m_axVertices[5];
+    Asura_Vector_3 m_xCentre;
+};

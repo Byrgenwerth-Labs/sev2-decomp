@@ -888,8 +888,12 @@ public:
     Asura_Lobby_ListEntry();
     unsigned __int64 GetLobbyId() const;
     void DoPlayerListAction() const;
-    unsigned int GetNumPlayers() const;
-    unsigned int GetMaxPlayers() const;
+    // match: 0x01655140
+    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
+    unsigned int GetNumPlayers() const { return m_uNumPlayers; }
+    // match: 0x01655180
+    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
+    unsigned int GetMaxPlayers() const { return m_uMaxPlayers; }
     unsigned int GetPrivateSlots() const;
     unsigned int GetPassword() const;
     bool IsRanked() const;

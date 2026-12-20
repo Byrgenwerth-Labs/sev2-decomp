@@ -42,7 +42,9 @@ private:
 public:
     static void EndGame();
     static void SetEndGameReason(const Sniper2_Message_EndLevel *pxMsgData);
-    static const Sniper2_Message_EndLevel &GetEndGameReason();
+    // match: 0x01671C60
+    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
+    static const Sniper2_Message_EndLevel &GetEndGameReason() { return s_xMessageEndLevel; }
     static void ContinueFromCheckPoint();
     static void ContinueToNextLevel();
     static void UpdateDisconnectionReason();

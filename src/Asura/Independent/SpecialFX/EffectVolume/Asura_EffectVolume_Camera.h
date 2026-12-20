@@ -35,3 +35,30 @@ private:
     bool DestroyEntityData(const unsigned int);
     Asura_EffectVolume_Camera_EntityData *FindEntityData(const unsigned int);
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x012195B0
+inline Asura_EffectVolume_Camera_EntityData *Asura_EffectVolume_Camera::FindEntityData(const unsigned int uHash)
+{
+    return m_xEntityDataContainer.GetDataByHash(uHash, true);
+}

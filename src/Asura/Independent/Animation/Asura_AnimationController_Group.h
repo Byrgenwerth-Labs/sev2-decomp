@@ -25,7 +25,8 @@ public:
     bool DestroyChildController(Asura_AnimationController *pxController);
     bool DestroyChildControllers(bool (__cdecl *pfnShouldDeleteCallback)(const Asura_AnimationController *));
     bool DestroyAllChildControllers();
-    Asura_AnimationController *GetFirstChildController() const;
+    // match: 0x014DEC50
+    Asura_AnimationController *GetFirstChildController() const { return m_pxFirstChildController; }
     void CloneTweenStore(const Asura_AnimationController_Group &xGroup);
     virtual void Deactivate();
     virtual int GetFlagsForLastFrame() const;
@@ -47,7 +48,8 @@ public:
     bool SetBlendWeights(const float *pfWeights, const unsigned int uNumWeights);
     bool SetControllerWeights(const float *pfWeights, const unsigned int uNumControllers);
     void SetDeltasUseBlends(const bool);
-    bool GetDeltasUseBlends() const;
+    // match: 0x00BA4280
+    bool GetDeltasUseBlends() const { return m_bDeltasUseBlends; }
     bool GetVelocity(Asura_Vector_3 &xOutput) const;
     bool GetAngularVelocity(Asura_Vector_3 &xOutputAxis, float &fOutputAngle) const;
     bool GetMovementOffset(Asura_Vector_3 *pxOutputPos, Asura_Quat *pxOutputQuat) const;

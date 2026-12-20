@@ -8,7 +8,7 @@ class Asura_Dialogue_Line;
 class Asura_FacialAnimation_BoneDataModifier;
 class Asura_FacialAnimation_FaceAnimationInstance;
 
-// pdbx: 0x10EF0, 108 bytes, vtable 0x019BB314
+// vtable: 0x019BB314
 class Asura_FacialAnimation_AnimationHandler {
 public:
     typedef Asura_TemplateHashTree<Asura_FacialAnimation_FaceAnimationInstance> FaceAnimationInstanceContainer;

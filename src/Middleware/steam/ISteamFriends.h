@@ -35,6 +35,17 @@ struct PersonaStateChange_t {
     int m_nChangeFlags;
 };
 
+struct GameOverlayActivated_t {
+    enum { k_iCallback = 331 };
+    unsigned char m_bActive;
+};
+
+struct GameLobbyJoinRequested_t {
+    enum { k_iCallback = 333 };
+    CSteamID m_steamIDLobby;
+    CSteamID m_steamIDFriend;
+};
+
 class ISteamFriends {
 public:
     virtual const char *GetPersonaName() = 0;
