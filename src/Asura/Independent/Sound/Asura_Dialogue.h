@@ -22,6 +22,7 @@ enum ASURA_DIALOGUE_PLAYBACK_TYPE {
 
 // pdbx: 0x24702, 76 bytes
 class Asura_Dialogue_Event {
+    friend class Asura_Chunk_Dialogue_Event;
     Asura_Dialogue_Event(const char *szName);
 public:
     ~Asura_Dialogue_Event();
@@ -73,6 +74,8 @@ private:
 
 // pdbx: 0x88C9, 108 bytes
 class Asura_Dialogue_Line {
+    friend class Asura_Chunk_Dialogue_Event;
+    friend class Asura_Chunk_Dialogue_Line;
     Asura_Dialogue_Line(const char *szName);
 public:
     ~Asura_Dialogue_Line();
@@ -138,6 +141,7 @@ public:
 // guess: Asura_Dialogue_EventLine: out-of-line functions in Asura_Dialogue.cpp (14)
 // pdbx: 0x889E, 24 bytes
 class Asura_Dialogue_EventLine {
+    friend class Asura_Chunk_Dialogue_Event;
 public:
     Asura_Dialogue_EventLine();
     ~Asura_Dialogue_EventLine();
@@ -163,6 +167,8 @@ private:
 // guess: Asura_Dialogue_Event_Template: out-of-line functions in Asura_Dialogue.cpp (3)
 // pdbx: 0x8AA2, 76 bytes
 class Asura_Dialogue_Event_Template {
+    friend class Asura_Chunk_Dialogue_Event_Template;
+    friend class Asura_Chunk_Dialogue_Line_Template;
     Asura_Dialogue_Event_Template(const char *szName);
 public:
     ~Asura_Dialogue_Event_Template();
@@ -173,14 +179,16 @@ public:
     /* 0x0010 */ float m_fMinGain;
     union {
         /* 0x0014 */ unsigned int m_uFlags;
-        /* 0x0014:0 */ unsigned int m_bVoiceover : 1;
-        /* 0x0014:1 */ unsigned int m_bIgnoreThisFlag : 1;
-        /* 0x0014:2 */ unsigned int m_bNoSubtitle : 1;
-        /* 0x0014:3 */ unsigned int m_bUseOcclusion : 1;
-        /* 0x0014:4 */ unsigned int m_bUseDistanceFilter : 1;
-        /* 0x0014:5 */ unsigned int m_bUseEnvironmentalReverb : 1;
-        /* 0x0014:6 */ unsigned int m_bBaseSubtitleDurationOnText : 1;
-        /* 0x0014:7 */ unsigned int m_bSidechainSource : 1;
+        struct {
+            /* 0x0014:0 */ unsigned int m_bVoiceover : 1;
+            /* 0x0014:1 */ unsigned int m_bIgnoreThisFlag : 1;
+            /* 0x0014:2 */ unsigned int m_bNoSubtitle : 1;
+            /* 0x0014:3 */ unsigned int m_bUseOcclusion : 1;
+            /* 0x0014:4 */ unsigned int m_bUseDistanceFilter : 1;
+            /* 0x0014:5 */ unsigned int m_bUseEnvironmentalReverb : 1;
+            /* 0x0014:6 */ unsigned int m_bBaseSubtitleDurationOnText : 1;
+            /* 0x0014:7 */ unsigned int m_bSidechainSource : 1;
+        };
     };
     /* 0x0018 */ unsigned int m_uMixerPreset;
     /* 0x001C */ unsigned int m_uDSPChain;
