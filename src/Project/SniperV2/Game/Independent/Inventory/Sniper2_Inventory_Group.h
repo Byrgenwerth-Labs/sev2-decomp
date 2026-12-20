@@ -1,0 +1,130 @@
+#pragma once
+
+#include "Collections/Deprecated/Asura_HashTree.h"
+#include "Inventory/Sniper2_Inventory_Item.h"
+
+class Asura_Chunk_Memory_Stream;
+class Asura_Chunk_Stream;
+class Asura_Message;
+class Sniper2_Inventory_System;
+
+// pdbx: 0x24A6B, 92 bytes, vtable 0x01A00BF0
+class Sniper2_Inventory_Group {
+public:
+    enum GroupType {
+        WEAPON = 0,
+        ITEM = 1,
+        NUM_GROUPS = 2,
+    };
+    enum State {
+        NO_ITEM_ACTIVE = 0,
+        DEACTIVATING_CURRENT_ITEM = 1,
+        SWAP_PENDING_ITEM_TO_CURRENT_ITEM = 2,
+        ACTIVATING_CURRENT_ITEM = 3,
+        ITEM_ACTIVE = 4,
+        MAX_STATES = 5,
+    };
+    Sniper2_Inventory_Group(Sniper2_Inventory_System &xParentSystem, unsigned int uHash, Sniper2_Inventory_Group::GroupType eType);
+private:
+    Sniper2_Inventory_Group(const Sniper2_Inventory_Group &);
+public:
+    virtual ~Sniper2_Inventory_Group(); // vtable +0x00
+    bool AddItem(const unsigned int uHash, Sniper2_Inventory_Item *pxNewItem);
+    bool DestroyItemIfExists(const unsigned int uHash);
+    void DestroyAllItems();
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x04
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const; // vtable +0x08
+    void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream);
+    void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
+    virtual void PostLoadInitialise(); // vtable +0x0C
+    virtual void Shutdown(); // vtable +0x10
+    virtual bool ChangeToLastUsedItem(); // vtable +0x14
+    virtual bool ChangeToNextItem(const bool bAllowWrap, bool bRequestDirectSelectOverride); // vtable +0x18
+    virtual bool ChangeToPreviousItem(const bool bAllowWrap, bool bRequestDirectSelectOverride); // vtable +0x1C
+    virtual void Activate(); // vtable +0x20
+    virtual void Deactivate(); // vtable +0x24
+    virtual bool HandleMessage(const Asura_Message *pxMessage); // vtable +0x28
+    virtual void Update(); // vtable +0x2C
+    unsigned int FindLowestPriorityItem() const;
+    unsigned int FindHighestPriorityItem() const;
+    unsigned int FindPriorityItem(unsigned int uPriority) const;
+    unsigned int FindNextLowestPriorityItem(const unsigned int uHash) const;
+    unsigned int FindNextLowestPriorityItem() const;
+    unsigned int FindNextHighestPriorityItem(const unsigned int uHash) const;
+    unsigned int FindNextHighestPriorityItem() const;
+    void SetAllowSelectionOfEmptyItems(const bool bSet);
+    void SetIgnoredByChunkStream(const bool);
+    bool IsIgnoredByChunkStream() const;
+    Sniper2_Inventory_System &GetParentSystem();
+    const Sniper2_Inventory_System &GetParentSystem() const;
+    unsigned int GetHash() const;
+    Sniper2_Inventory_Group::GroupType GetGroupType() const;
+    void SetGroupType(Sniper2_Inventory_Group::GroupType eType);
+    void SetTweenDuration(const float);
+    float GetTweenDuration() const;
+    unsigned int GetCurrentItem() const;
+    bool SetCurrentItem(const unsigned int uHash, const bool bInstant);
+    bool CollectItem(const unsigned int uHash, unsigned int &uQuantity, bool bSpawnPickup, bool bFillGun);
+    bool CanCollectItem(const unsigned int uHash, bool bFillGun);
+    void FakeActivate();
+    unsigned int GetPendingItem() const;
+    unsigned int GetDefaultItem() const;
+    void SetDefaultItem(const unsigned int uHash);
+    void SetCurrentItemToDefaultItem(const bool bInstant);
+    Sniper2_Inventory_Item *GetCurrentInventoryItem();
+    const Sniper2_Inventory_Item *GetCurrentInventoryItem() const;
+    Sniper2_Inventory_Item *GetLastUsedInventoryItem();
+    const Sniper2_Inventory_Item *GetLastUsedInventoryItem() const;
+    const Sniper2_Inventory_Item *GetItemByType(Sniper2InventoryItemType eWeaponType) const;
+    Sniper2_Inventory_Item *GetItemByType(Sniper2InventoryItemType eWeaponType);
+    Sniper2_Inventory_Item *GetItemByAttachmentID(const unsigned int uAttachID);
+    Sniper2_Inventory_Item *GetItemByCriticalAttachmentID(const unsigned int uAttachID);
+    Sniper2_Inventory_Item *GetItem(const unsigned int uHash) const;
+    unsigned int GetNumItems() const;
+    unsigned int GetNumSelectableItems() const;
+    unsigned int GetNumInactiveItems() const;
+    unsigned int GetNextItem(const unsigned int uCurrentHash, const bool bAllowWrap, const bool bAllowUnselectable, bool bAllowDirectSelectionOverride) const;
+    unsigned int GetNextItem(const bool bAllowWrap) const;
+    unsigned int GetPreviousItem(const unsigned int uCurrentHash, const bool bAllowWrap, bool bAllowDirectSelectionOverride) const;
+    unsigned int GetPreviousItem(const bool bAllowWrap) const;
+    bool IsAnyItemActive() const;
+    bool IsCurrentItemActive() const;
+    virtual bool IsItemSelectable(const unsigned int uHash, bool bRequestDirectSelectOverride) const; // vtable +0x30
+    Sniper2_Inventory_Item *FindItemByBlueprintHash(unsigned int uBlueprintHash) const;
+    bool IsGroupIdle() const;
+    const Asura_TemplateHashTree<Sniper2_Inventory_Item *> &GetItemTree() const;
+protected:
+    /* 0x0004 */ Sniper2_Inventory_System &m_xParentSystem;
+    /* 0x0008 */ unsigned int m_uHashID;
+    /* 0x000C */ float m_fTweenDuration;
+    /* 0x0010 */ unsigned int m_uLastUsedItemHash;
+    /* 0x0014 */ unsigned int m_uCurrentItemHash;
+    /* 0x0018 */ unsigned int m_uPendingItemHash;
+    /* 0x001C */ unsigned int m_uDefaultItemHash;
+    /* 0x0020 */ Asura_TemplateHashTree<Sniper2_Inventory_Item *> m_xItemTree;
+    bool SetCurrentItem_Internal(const unsigned int uHash, const bool bInstant, const bool bSendMessage, const bool bForceReactivate);
+    bool RequestStateChange(Sniper2_Inventory_Group::State eNewState);
+    bool CollectItem_Internal(const unsigned int uHash, unsigned int &uQuantity, bool bSpawnPickup, bool bFillGun);
+    virtual bool AddNewItem(const unsigned int uHash, unsigned int &uQuantity, bool bSpawnPickup); // vtable +0x34
+    virtual void OnStateChange(const unsigned int uOldState, const unsigned int uNewState); // vtable +0x38
+    virtual Sniper2_Inventory_Item *CreateItemFromType(const int iType, const unsigned int uBlueprintHash); // vtable +0x3C
+    static bool IsPriorityGreaterThan(const unsigned int uPriority1, const unsigned int uHash1, const unsigned int uPriority2, const unsigned int uHash2);
+    static bool IsPriorityLessThan(const unsigned int uPriority1, const unsigned int uHash1, const unsigned int uPriority2, const unsigned int uHash2);
+    Sniper2_Inventory_Group::State GetCurrentState() const;
+    virtual bool GetCanSetNewItem(const bool bInstant) const; // vtable +0x40
+private:
+    /* 0x0040 */ Sniper2_Inventory_Group::State m_ePreviousState;
+    /* 0x0044 */ Sniper2_Inventory_Group::State m_eCurrentState;
+    /* 0x0048 */ Sniper2_Inventory_Group::State m_eNewState;
+    /* 0x004C */ Sniper2_Inventory_Group::GroupType m_eGroupType;
+    union {
+        /* 0x0050 */ unsigned int m_uFlags;
+        /* 0x0050:0 */ unsigned int m_bHasNewState : 1;
+        /* 0x0050:1 */ unsigned int m_bAllowSelectionOfEmptyItems : 1;
+        /* 0x0050:2 */ unsigned int m_bIgnoredByChunkStream : 1;
+    };
+    /* 0x0054 */ bool m_bSentClientCreate;
+    /* 0x0058 */ float m_fTimeInState;
+    Sniper2_Inventory_Group &operator=(const Sniper2_Inventory_Group &);
+    static const unsigned int uCURRENT_CHUNK_VERSION;
+};

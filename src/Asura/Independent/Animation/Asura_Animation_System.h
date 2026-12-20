@@ -1,0 +1,79 @@
+#pragma once
+
+class Asura_Animation_SoundInstance;
+template <typename T1, typename T2, typename T3> class Asura_Collection_HashTable;
+template <typename T> class Asura_Collection_Vector;
+template <typename T> class Asura_ConstReferenceWrapper;
+template <typename T> struct Asura_Default_Hash;
+class Asura_Hierarchy_Anim;
+class Asura_Hierarchy_Skin;
+class Asura_MetaTag_Library;
+class Asura_MetaTag_Query;
+template <typename T> class Asura_MetaTaggedResource_Library;
+template <typename T> class Asura_MetaTaggedResource_QueryCache;
+class Asura_ResizingMempool;
+template <typename T1, typename T2, int N1> class Asura_ResourceSet;
+
+// pdbx: 0x67D5, 1 bytes
+class Asura_Animation_System {
+public:
+    typedef Asura_Collection_HashTable<unsigned int,Asura_Hierarchy_Anim,Asura_Default_Hash<unsigned int> > AnimCollection;
+    typedef Asura_Collection_HashTable<unsigned int,Asura_Hierarchy_Skin *,Asura_Default_Hash<unsigned int> > SkinCollection;
+    typedef Asura_MetaTaggedResource_Library<Asura_Hierarchy_Anim> MetaTaggedResourceLibrary;
+    typedef Asura_MetaTaggedResource_QueryCache<Asura_Hierarchy_Anim> QueryCache;
+    typedef Asura_Collection_Vector<int> Asura_Animation_BoneLookupTable;
+    typedef Asura_Collection_HashTable<unsigned int,Asura_Collection_Vector<int> *,Asura_Default_Hash<unsigned int> > BoneLookupTableCollection;
+    static void Initialise();
+    static void Shutdown();
+    static void Reset();
+    static Asura_Animation_SoundInstance *AllocateSoundInstance();
+    static void DeallocateSoundInstance(Asura_Animation_SoundInstance *pxSoundInstance);
+    static bool NewAnimation(const char *szAnimName, Asura_Hierarchy_Anim *&pxAnim);
+    static void DeleteAnimation(unsigned int);
+    static Asura_Hierarchy_Anim *GetAnimByHash(unsigned int uHash);
+    static Asura_Hierarchy_Anim *GetAnim(const char *szAnimName);
+    static const Asura_Hierarchy_Anim *FindMatchingAnimation(const Asura_MetaTag_Query &xQuery);
+    static const Asura_Collection_Vector<Asura_ConstReferenceWrapper<Asura_Hierarchy_Anim> > *FindAllMatchingAnimations(const Asura_MetaTag_Query &xQuery);
+    static bool NewSkin(const char *szSkinName, Asura_Hierarchy_Skin *&pxSkin);
+    static Asura_Hierarchy_Skin *GetSkinByHash(unsigned int uHash);
+    static Asura_Hierarchy_Skin *GetSkin(const char *szSkinName);
+    static const Asura_Collection_Vector<int> *GetBoneLookupTable(const Asura_Hierarchy_Skin *pxSkin, const Asura_Hierarchy_Anim *pxAnim);
+    static void SetPrintDebugInfoGuid(unsigned int uGuid);
+    static void SetDebugInfoScreenOffset(float fOffset);
+    static unsigned int GetDebugInfoGuid();
+    static float GetDebugInfoScreenOffset();
+    static void SetPrintFullDebugInfo(bool bFull);
+    static bool GetPrintFullDebugInfo();
+    static Asura_MetaTag_Library &GetMetaTagLibrary();
+    static Asura_MetaTaggedResource_Library<Asura_Hierarchy_Anim> &GetMetaTaggedResourceLibrary();
+    static Asura_MetaTaggedResource_QueryCache<Asura_Hierarchy_Anim> &GetMetaTagQueryCache();
+    static bool GetShouldRegisterHierarchyAnimsWithMetaTagLibrary();
+private:
+    static Asura_ResourceSet<Asura_Hierarchy_Anim,unsigned int,10> s_xAnimResourceSet;
+    static Asura_ResourceSet<Asura_Hierarchy_Skin,unsigned int,10> s_xSkinResourceSet;
+    static Asura_Collection_HashTable<unsigned int,Asura_Collection_Vector<int> *,Asura_Default_Hash<unsigned int> > s_xBoneTables;
+    static Asura_ResizingMempool s_xSoundInstanceMempool;
+    static Asura_MetaTag_Library s_xMetaTagLibrary;
+    static Asura_MetaTaggedResource_Library<Asura_Hierarchy_Anim> s_xMetaTaggedResourceLibrary;
+    static Asura_MetaTaggedResource_QueryCache<Asura_Hierarchy_Anim> s_xQueryCache;
+    static bool s_bAllAnimsLoaded;
+    static bool s_bRegisterAnimsWithTagLibrary;
+    static void ReleaseAll();
+    static void ReleaseSkins();
+    static void ReleaseBoneTables();
+};
+
+// guess: Asura_Hierarchy_Sound: read by 3 modules; narrowest common header (373 readers)
+// pdbx: 0x664E, 36 bytes
+class Asura_Hierarchy_Sound {
+public:
+    /* 0x0000 */ int m_iAnimSoundID;
+    /* 0x0004 */ unsigned int m_uSoundHash;
+    /* 0x0008 */ float m_fVolume;
+    /* 0x000C */ float m_fInnerRadius;
+    /* 0x0010 */ float m_fOuterRadius;
+    /* 0x0014 */ float m_fPitch;
+    /* 0x0018 */ unsigned int m_uSoundEvent;
+    /* 0x001C */ unsigned int m_uAltSoundEvent;
+    /* 0x0020 */ unsigned int m_uDialogueEvent;
+};

@@ -1,0 +1,29 @@
+#pragma once
+
+#include "Entity/Asura_Entity.h"
+
+class Asura_Chunk_Stream;
+template <typename T> class Asura_Hashed_List;
+class Asura_Matrix_3x3;
+class Asura_Vector_3;
+
+// pdbx: 0xB149, 88 bytes
+class Asura_ClientEntity_StartPoint : public Asura_Entity_Client {
+protected:
+    Asura_ClientEntity_StartPoint(unsigned short usClassification, unsigned int uGuid);
+    virtual ~Asura_ClientEntity_StartPoint();
+public:
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    Asura_Vector_3 &GetPosition();
+    const Asura_Vector_3 &GetPosition() const;
+    Asura_Matrix_3x3 &GetOrientation();
+    const Asura_Matrix_3x3 &GetOrientation() const;
+    static Asura_Entity *CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
+    static Asura_ClientEntity_StartPoint *FindEntity(unsigned int);
+    static const Asura_Hashed_List<Asura_ClientEntity_StartPoint> *GetList();
+protected:
+    /* 0x000C */ Asura_Vector_3 m_xPosition;
+    /* 0x0018 */ Asura_Matrix_3x3 m_xOrientation;
+private:
+    static Asura_Hashed_List<Asura_ClientEntity_StartPoint> s_xList;
+};
