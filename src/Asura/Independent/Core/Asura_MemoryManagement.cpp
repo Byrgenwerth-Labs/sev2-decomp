@@ -1880,18 +1880,17 @@ bool Asura_MemoryManagement_Core::Checkpoint(int iState)
 } // pdbx: the closing brace's line entry is line 1890
 // pdbx: overlap: the first line entry of Asura_MemoryManagement_Core::DumpMallocInfo is line 1893, but line 1893 is the first free one
 // match: 0x00CCF760
-// stop: incomplete: partial lift
 // Asura_MemoryManagement_Core::DumpMallocInfo
 void Asura_MemoryManagement_Core::DumpMallocInfo(const char *szFilenameNoPath, const char *szPath, unsigned int uFlags)
 {
-    bool bWasEnabled;
-    char szLineBfr[1024];
-    char szFileName[256];
-    bWasEnabled = bEnableMemoryManager;
+    bool bWasEnabled = bEnableMemoryManager;
     bEnableMemoryManager = false;
-    
-    
-    Asura_PrintfToBfr(szFileName, "%s%s", 256u, true, MALLOC_DUMP_DEFAULT_PATH, MALLOC_INFO_DUMP_DEFAULT_FILE);
+    char szFileName[256];
+    char szLineBfr[1024];
+
+    Asura_PrintfToBfr(szFileName, "%s%s", 256u, true, (szPath != NULL) ? szPath : MALLOC_DUMP_DEFAULT_PATH, (szFilenameNoPath != NULL) ? szFilenameNoPath : MALLOC_INFO_DUMP_DEFAULT_FILE);
+
+
 
 
     __Asura_OutputToDebugger("Dumping malloc info to \"%s\".\n", szFileName);
@@ -2147,20 +2146,19 @@ unsigned int Asura_GetHashID_Simple(const char *szString)
 }
 
 // match: 0x00CD0270
-// stop: incomplete: partial lift
 // Asura_MemoryManagement_Core::DumpMallocSummary
 void Asura_MemoryManagement_Core::DumpMallocSummary(const char *szFilenameNoPath, const char *szPath)
 {
-    bool bWasEnabled;
-    char szLineBfr[1024];
-    char szFileName[256];
-    bWasEnabled = bEnableMemoryManager;
+    bool bWasEnabled = bEnableMemoryManager;
     bEnableMemoryManager = false;
+    char szFileName[256];
+    char szLineBfr[1024];
+
+    Asura_PrintfToBfr(szFileName, "%s%s", 256u, true, (szPath != NULL) ? szPath : MALLOC_DUMP_DEFAULT_PATH, (szFilenameNoPath != NULL) ? szFilenameNoPath : MALLOC_SUMMARY_DUMP_DEFAULT_FILE);
 
 
-    
-    
-    Asura_PrintfToBfr(szFileName, "%s%s", 256u, true, MALLOC_DUMP_DEFAULT_PATH, MALLOC_SUMMARY_DUMP_DEFAULT_FILE);
+
+
     __Asura_OutputToDebugger("Dumping malloc summary to \"%s\".\n", szFileName);
     Asura_MemoryManagement_System::BeginMallocDump(szFileName);
     g_szMallocDumpLineBfr = szLineBfr;
