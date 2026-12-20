@@ -30,7 +30,8 @@ public:
     void SetAllowCollisionsWithRenderMesh(bool bAllow);
     bool GetAllowCollisionsWithRenderMesh() const;
     void SetIgnoreInitialOverlapIfMovingAway(bool bIgnore);
-    bool GetIgnoreInitialOverlapIfMovingAway() const;
+    // match: 0x010F6FC0
+    bool GetIgnoreInitialOverlapIfMovingAway() const { return m_bIgnoreInitialOverlapIfMovingAway; }
     void SetHandleToIgnore(int iHandle);
     int GetHandleToIgnore() const;
     void SetSecondHandleToIgnore(int iHandle);
@@ -92,7 +93,8 @@ private:
 class Asura_Physics_VehicleQuery : public Asura_Physics_MovementQuery {
 public:
     Asura_Physics_VehicleQuery(const Asura_AVector3 &xStartPosition, const Asura_AVector3 &xDisplacement, const Asura_OBB &xOBB, Asura_Physics_MovementQuery::ASURA_PMQ_COLLISION_PROXY eCollisionProxy, const Asura_Physics_EnvironmentCache &xEnvironmentCache, unsigned int uCollisionGroups, unsigned int uCollisionGroupsToCollideWith);
-    const Asura_Physics_EnvironmentCache &GetEnvCache() const;
+    // match: 0x010F8E90
+    const Asura_Physics_EnvironmentCache &GetEnvCache() const { return m_xEnvironmentCache; }
     void AdjustOrientation(Asura_AMatrix3x3 &xOrientation, const Asura_Euler_3 &xEulerDelta, const Asura_AVector3 &xCentreOfMassOffset);
 private:
     /* 0x0090 */ const Asura_Physics_EnvironmentCache &m_xEnvironmentCache;

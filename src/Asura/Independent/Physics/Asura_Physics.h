@@ -27,8 +27,10 @@ public:
     static bool GetDisplayDebugEnvCaches();
     static bool GetDisplayBroadPhaseBBs();
     static bool GetDisplayCanPlaceAtTests();
-    static bool GetDisplayMovementQueries();
-    static bool GetDisplayVehicleQueries();
+    // match: 0x010F7010
+    static bool GetDisplayMovementQueries() { return s_bDisplayDebugMovementQueries; }
+    // match: 0x010F8ED0
+    static bool GetDisplayVehicleQueries() { return s_bDisplayDebugVehicleQueries; }
     static float GetTimeStep();
     static float GetTimeSlice();
     static float GetGameTimeScale();

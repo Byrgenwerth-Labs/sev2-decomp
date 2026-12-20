@@ -824,9 +824,9 @@ public:
 
 
 
-
-
-    Asura_AMatrix3x3(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &);
+    // match: 0x010F7890
+    Asura_AMatrix3x3(const Asura_AVector3 &xC0, const Asura_AVector3 &xC1, const Asura_AVector3 &xC2)
+    { m_xC0 = xC0; m_xC1 = xC1; m_xC2 = xC2; }
     // match: 0x00CC63E0
     Asura_AMatrix3x3(const float e11, const float e12, const float e13,
                      const float e21, const float e22, const float e23,
@@ -928,11 +928,11 @@ inline bool Asura_AMatrix3x3::operator!=(const Asura_AMatrix3x3 &xM) const
 
 
 
-
-
-
-
-
+// match: 0x010F77E0
+inline Asura_AMatrix3x3 Asura_AMatrix3x3::operator*(const Asura_AMatrix3x3 &xM) const
+{
+    return Asura_AMatrix3x3(m_xC0 * xM, m_xC1 * xM, m_xC2 * xM);
+}
 
 
 

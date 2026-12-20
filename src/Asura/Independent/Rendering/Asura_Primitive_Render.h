@@ -482,20 +482,19 @@ inline void Asura_Primitive_Render::SetActive(const bool bActive) { s_bActive = 
 
 
 
+// match: 0x010F73B0
+inline void Asura_Primitive_Render::DrawOBBWorld(const Asura_OBB &xOBB, const unsigned int uARGB)
+{
+    bool *pbCategoryEnabled = s_xCategoryTree.GetDataByHash(s_uCurrentCategoryHash);
 
+    if (!s_bActive || (pbCategoryEnabled && !*pbCategoryEnabled)) {
 
-
-
-
-
-
-
-
-
-
-
-
-
+        return;
+    }
+    const bool bWorldSpace = true;
+    const bool bIgnoreZBuffer = !s_bUseZBuffer;
+    Internal_AddOBB(bWorldSpace, bIgnoreZBuffer, xOBB, uARGB);
+}
 // match: 0x013AC6B0
 inline void Asura_Primitive_Render::DrawCylinderWorld(const Asura_Vector_3 &xPosition,
     const Asura_Quat &xOrientation, float fHeight, float fRadius,

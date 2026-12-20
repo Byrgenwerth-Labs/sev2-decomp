@@ -98,6 +98,11 @@ private:
     /* 0x0010 */ Asura_AVector3 m_axSphereCentres[4];
 };
 
+// match: 0x010F7050
+inline Asura_Physics_Tri::Asura_Physics_Tri()
+{
+}
+
 // match: 0x010ED600
 inline Asura_Physics_Tri::Asura_Physics_Tri(const Asura_AVector3 &xVertex0, const Asura_AVector3 &xVertex1, const Asura_AVector3 &xVertex2)
 {
@@ -110,4 +115,12 @@ inline Asura_Physics_Tri::Asura_Physics_Tri(const Asura_AVector3 &xVertex0, cons
 inline Asura_AVector3 *Asura_Physics_Tri::GetVertexArray()
 {
     return m_xV;
+}
+
+// match: 0x010F70B0
+inline void Asura_Physics_Tri::Transform(const Asura_AMatrix3x3 &xOri, const Asura_AVector3 &xPos)
+{
+    for (unsigned int u = 0; u < 3; u++) {
+        m_xV[u] = (m_xV[u] * xOri) + xPos;
+    }
 }
