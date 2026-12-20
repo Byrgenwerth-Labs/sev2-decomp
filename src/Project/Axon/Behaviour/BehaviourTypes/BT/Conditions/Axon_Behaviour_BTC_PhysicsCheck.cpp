@@ -79,9 +79,9 @@ void Axon_Behaviour_BTC_PhysicsCheck::RenderDebugInfo(Asura_Vector_2 &xTextPos)
     xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
 }
 // match: 0x0183D340
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Axon_Behaviour_BTC_PhysicsCheck::CheckCondition
-bool Axon_Behaviour_BTC_PhysicsCheck::CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext)
-{
+bool Axon_Behaviour_BTC_PhysicsCheck::CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext) {
     const Axon_BehaviourParams &xBaseParams = GetParams();
     if (!xBaseParams.IsBaseOrDerivativeOf(AXON_BEHAVIOUR_TYPE_BTC_PHYSICS_CHECK)) { return false; }
     const Axon_BehaviourParams_BTC_PhysicsCheck &xParams = static_cast<const Axon_BehaviourParams_BTC_PhysicsCheck &>(xBaseParams);
