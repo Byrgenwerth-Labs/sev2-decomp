@@ -1,6 +1,22 @@
 #pragma once
 
+#include "Input/Asura_Platform_InputDefines.h"
+
 class Asura_Controller;
+
+// guess: the modifier flags accompany CheckKeyModifiers in the input API.
+enum ASURA_KEY_MODIFIERS {
+    ASURA_KEY_MOD_SHIFT = 1,
+    ASURA_KEY_MOD_L_SHIFT = 2,
+    ASURA_KEY_MOD_R_SHIFT = 4,
+    ASURA_KEY_MOD_CTRL = 8,
+    ASURA_KEY_MOD_L_CTRL = 16,
+    ASURA_KEY_MOD_R_CTRL = 32,
+    ASURA_KEY_MOD_ALT = 64,
+    ASURA_KEY_MOD_L_ALT = 128,
+    ASURA_KEY_MOD_R_ALT = 256,
+    ASURA_KEY_MOD_LIMIT = 512
+};
 
 class Asura_Input {
 public:
