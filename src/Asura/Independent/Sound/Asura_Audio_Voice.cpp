@@ -30,22 +30,22 @@ unsigned short Asura_Audio_Voice::s_uActiveOcclusionCounter = 0;
 unsigned int Asura_Audio_Voice::s_uTicksSpentOnOcclusion = 0;
 // data: 0x01BE68B8
 Asura_Vector_3 Asura_Audio_Voice::s_xListenerPosition[2];
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// vtable: 0x0199C378
+class Asura_Sound_Penetration : public Asura_Penetration {
+public:
+    Asura_Sound_Penetration();
+    virtual ~Asura_Sound_Penetration();
+    virtual float GetStoppingPower(unsigned int uMaterial) const;
+    virtual float GetStoppingPower(const Asura_LOS_OutputData &xLOSData, unsigned short uTriangle) const;
+    virtual unsigned int GetMaxEnvironmentLoSHits() const;
+    virtual unsigned int GetMaxEntityLoSHits() const;
+    void SetMaxEnvironmentLoSHits(const int iMaxHits);
+    void SetMaxEntityLoSHits(const int iMaxHits);
+    void SetDefaults();
+private:
+    int m_iMaxEnvLoS;
+    int m_iMaxEntityLoS;
+};
 
 // match: 0x0118B0C0
 Asura_Sound_Penetration::Asura_Sound_Penetration()

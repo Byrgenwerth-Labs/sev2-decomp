@@ -1,6 +1,5 @@
 #pragma once
 
-#include "Core/Asura_LOS_Penetration.h"
 #include "Sound/Asura_Audio_System.h"
 
 class Asura_Audio_Graph;
@@ -183,22 +182,4 @@ private:
     static unsigned short s_uActiveOcclusionCounter;
     static unsigned int s_uTicksSpentOnOcclusion;
     static Asura_Vector_3 s_xListenerPosition[2];
-};
-
-// vtable: 0x0199C378
-class Asura_Sound_Penetration : public Asura_Penetration {
-public:
-    Asura_Sound_Penetration();
-    virtual ~Asura_Sound_Penetration();
-    virtual float GetStoppingPower(unsigned int uMaterial) const;
-    virtual float GetStoppingPower(const Asura_LOS_OutputData &xLOSData, unsigned short uTriangle) const;
-    virtual unsigned int GetMaxEnvironmentLoSHits() const;
-    virtual unsigned int GetMaxEntityLoSHits() const;
-    void SetMaxEnvironmentLoSHits(const int iMaxHits);
-    void SetMaxEntityLoSHits(const int iMaxHits);
-    void SetDefaults();
-
-private:
-    int m_iMaxEnvLoS;
-    int m_iMaxEntityLoS;
 };

@@ -31,7 +31,8 @@ public:
     static void SetPitchScale(int iHandle, float fPitchScale);
     static float GetPitchScale(int iHandle);
     static float GetOuterRadius(int iHandle);
-    static unsigned int GetDefaultMaxInstances();
+    // match: 0x011B6260
+    static unsigned int GetDefaultMaxInstances() { return s_uDefaultMaxInstances; }
     // match: 0x00C5B4C0
     static void SetDefaultMaxInstances(unsigned int uMax) { s_uDefaultMaxInstances = uMax; }
     static void AddToActiveInstanceCount(unsigned int uGroupID);
@@ -43,7 +44,8 @@ public:
     static void Debug_GetActiveEvents(unsigned int &uActiveEvents, unsigned int &uMaxEvents);
     static void Debug_RenderEventDraw();
     static void Debug_RenderEventDrawSingle(int iHandle);
-    static float GetPosDelaySpeedOfSound();
+    // match: 0x011B82B0
+    static float GetPosDelaySpeedOfSound() { return s_fPosDelaySpeedOfSound; }
     static void SetPosDelaySpeedOfSound(float);
     static bool IsRangeCulled(int iHandle);
     static void SetSoundRegistryFunction(void (__cdecl *pfnFunction)(const unsigned int, const Asura_Vector_3 *, const unsigned int, const float), bool bIgnoresCulling);

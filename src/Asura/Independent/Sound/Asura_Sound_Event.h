@@ -71,7 +71,22 @@ public:
 
 class Asura_Sound_PlayParams {
 public:
-    void Initialise();
+    // match: 0x011B7840
+    void Initialise()
+    {
+        m_fVolume = 1.0f;
+        m_fPitch = 1.0f;
+        m_fDelay = 0.0f;
+        m_bUseOcclusion = true;
+        m_bUseDistanceFilter = true;
+        m_bUseDoppler = true;
+        m_bUseEnvReverb = true;
+        m_bUseMasterDSP = true;
+        m_pxMixingChannel = NULL;
+        m_pxAxDGraph = NULL;
+        m_bIsSideChainSource = true;
+        m_bSpatialiseInner = true;
+    }
 
     Asura_SurroundPan m_xSurroundPan;
     const Asura_Sound_Mixer_Channel *m_pxMixingChannel;
@@ -130,7 +145,8 @@ public:
     virtual void FillInPlayParams(Asura_Sound_PlayParams &xParams) const = 0;
     virtual bool IsMetaEvent() const = 0;
     virtual bool IsSample() const = 0;
-    bool IsEvent() const;
+    // match: 0x011B8040
+    bool IsEvent() const { return !IsSample(); }
 
 private:
     Asura_Sound_Playable(const Asura_Sound_Playable &);
@@ -153,8 +169,10 @@ public:
     // Asura_Sound_Sample::IsSample
     virtual bool IsSample() const { return true; }
     unsigned int GetHashID() const;
-    unsigned int GetWaveHash() const;
-    bool GetLooping() const;
+    // match: 0x011BA300
+    unsigned int GetWaveHash() const { return m_uWave; }
+    // match: 0x011B80B0
+    bool GetLooping() const { return m_bLooping; }
     bool GetStreaming() const;
 
     Asura_String m_xSampleName;
@@ -195,53 +213,77 @@ public:
     bool CheckPlayProbability() const;
     bool IsEndlessPlayback() const;
     float GetMaxOuterRadius() const;
-    ASURA_SOUND_PLAYBACK_TYPE GetPlaybackType() const;
+    // match: 0x011B59A0
+    ASURA_SOUND_PLAYBACK_TYPE GetPlaybackType() const { return m_ePlaybackType; }
     bool UsesOcclusion() const;
     bool UsesDistanceFilter() const;
     bool UsesDoppler() const;
     bool UsesEnvironmentalReverb() const;
     bool UsesMasterDSP() const;
-    bool GetPlayAfterIntro() const;
-    float GetMinVolume() const;
-    float GetMaxVolume() const;
-    float GetMinPitch() const;
-    float GetMaxPitch() const;
+    // match: 0x011B4DF0
+    bool GetPlayAfterIntro() const { return m_bPlayAfterIntro; }
+    // match: 0x011B9780
+    float GetMinVolume() const { return m_fMinVol; }
+    // match: 0x011B97C0
+    float GetMaxVolume() const { return m_fMaxVol; }
+    // match: 0x011B9800
+    float GetMinPitch() const { return m_fMinPitch; }
+    // match: 0x011B9840
+    float GetMaxPitch() const { return m_fMaxPitch; }
     float GetMinDelay() const;
     float GetMaxDelay() const;
     float GetMinDuration() const;
     float GetMaxDuration() const;
-    float GetFadeInDuration() const;
-    float GetFadeOutDuration() const;
-    float GetRandomDuration() const;
-    bool HasDuration() const;
+    // match: 0x011B8980
+    float GetFadeInDuration() const { return m_fFadeInDuration; }
+    // match: 0x011B64C0
+    float GetFadeOutDuration() const { return m_fFadeOutDuration; }
+    // match: 0x011B80F0
+    float GetRandomDuration() const { return Asura_Random::GetFloat(m_fMinDuration, m_fMaxDuration); }
+    // match: 0x011B8160
+    bool HasDuration() const { return m_fMaxDuration != 0.0f; }
     const Asura_SurroundPan &GetSurroundPan() const;
-    float GetInnerRadius() const;
-    float GetOuterRadius() const;
-    bool IsLooping() const;
+    // match: 0x011B6CD0
+    float GetInnerRadius() const { return m_fInnerRadius; }
+    // match: 0x011B6E90
+    float GetOuterRadius() const { return m_fOuterRadius; }
+    // match: 0x011B8DE0
+    bool IsLooping() const { return m_bEventLooping; }
     const Asura_Sound_VariableParams *GetVariableParams() const;
-    unsigned int GetMaxInstances() const;
+    // match: 0x011B6220
+    unsigned int GetMaxInstances() const { return m_uMaxInstances; }
     ASURA_SOUND_CAPPING GetCappingBehaviour() const;
-    unsigned int GetInstanceGroupID() const;
+    // match: 0x011B50D0
+    unsigned int GetInstanceGroupID() const { return m_uInstanceGroupID ? m_uInstanceGroupID : m_uHashID; }
     unsigned char GetPlayProbability() const;
     unsigned int GetSoundType() const;
-    unsigned int GetDSPChainHash() const;
-    unsigned int GetIntroEvent() const;
-    unsigned int GetOutroEvent() const;
-    unsigned int GetMixerPresetToQueue() const;
-    float GetMixerPresetFadeInOverride() const;
+    // match: 0x011BA340
+    unsigned int GetDSPChainHash() const { return m_uDSPChainHash; }
+    // match: 0x011B54D0
+    unsigned int GetIntroEvent() const { return m_uIntroEvent; }
+    // match: 0x011B4E40
+    unsigned int GetOutroEvent() const { return m_uOutroEvent; }
+    // match: 0x011B5510
+    unsigned int GetMixerPresetToQueue() const { return m_uMixerPresetToQueue; }
+    // match: 0x011B5550
+    float GetMixerPresetFadeInOverride() const { return m_fMP_FadeInOverride; }
     bool GetUseAxDGraph() const;
     const Asura_Audio_Graph *GetAxDGraph() const;
-    bool GetUsePostitionDelay() const;
+    // match: 0x011B81E0
+    bool GetUsePostitionDelay() const { return m_bUsePostitionDelay; }
     bool IsSideChainSource() const;
     // match: 0x00C593F0
     ASURA_AUDIO_SPEAKER_MAPPING GetSpeakerMapping() const { return m_eSpeakerMapping; }
-    ASURA_AUDIO_SPATIAL_SOURCE GetSpatialSource() const;
-    ASURA_AUDIO_UPMIX GetUpmix() const;
+    // match: 0x011BA380
+    ASURA_AUDIO_SPATIAL_SOURCE GetSpatialSource() const { return m_eSpatialSource; }
+    // match: 0x011BA3C0
+    ASURA_AUDIO_UPMIX GetUpmix() const { return m_eUpmix; }
     bool GetSpatialiseInnerRadius() const;
     float GetReplayDelay() const;
     float GetLastPlayTime() const;
     void SetPlaybackType(ASURA_SOUND_PLAYBACK_TYPE eType);
-    void SetLastPlayTime(float fTime) const;
+    // match: 0x011B5590
+    void SetLastPlayTime(float fTime) const { m_fLastPlayTime = fTime; }
     // match: 0x00B735D0
     // Asura_Sound_Event::GetName
     const char *GetName() const { return m_xEventName.GetString(); }

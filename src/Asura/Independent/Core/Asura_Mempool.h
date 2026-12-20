@@ -1092,3 +1092,15 @@ private:
     unsigned int m_uNumberOfElementsPerPool;
     int m_iStartHandle;
 };
+
+class Asura_Mempool_ConstIterator {
+public:
+    Asura_Mempool_ConstIterator(const Asura_Mempool &xMempool);
+    void Begin();
+    bool Done() const;
+    const unsigned char *GetCurrent() const;
+    void Next();
+private:
+    const Asura_Mempool &m_xMempool;
+    unsigned int m_uCurrentElement;
+};

@@ -4,7 +4,7 @@ class Asura_Entity_Renderable;
 class Asura_LOS_InputData;
 class Asura_LOS_OutputData;
 
-static const float fASURA_MAX_STOPPING_POWER = 1.0f;
+const float fASURA_MAX_STOPPING_POWER = 1.0f;
 
 
 

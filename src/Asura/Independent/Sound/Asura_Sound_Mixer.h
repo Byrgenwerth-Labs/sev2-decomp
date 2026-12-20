@@ -42,7 +42,8 @@ public:
     // match: 0x00C59430
     // Asura_Sound_Mixer_System::FindChannel
     static Asura_Sound_Mixer_Channel *FindChannel(unsigned int uHashID) { return FindChannelInternal(uHashID); }
-    static const Asura_Sound_Mixer_Preset *FindPreset(unsigned int uHashID);
+    // match: 0x011B55E0
+    static const Asura_Sound_Mixer_Preset *FindPreset(unsigned int uHashID) { return FindPresetInternal(uHashID); }
     static bool QueuePreset(unsigned int, float);
     static bool UnqueuePreset(unsigned int, float);
     static bool IsPresetQueued(unsigned int);
@@ -238,7 +239,8 @@ public:
     unsigned char GetPriority() const;
     float GetFadeInTime() const;
     float GetFadeOutTime() const;
-    float GetLifeTime() const;
+    // match: 0x011B5630
+    float GetLifeTime() const { return m_fLifeTime; }
     const char *GetName() const;
     unsigned int GetDSPChain() const;
     bool GetUseSidechain() const;

@@ -47,21 +47,21 @@ public:
     const Asura_Vector_3 *GetPositionPtr() const { return &m_xPosition; }
     Asura_Quat GetOrientation() const;
     // match: 0x011BA4C0
-    bool GetUseCuboidFalloff() const { return m_bUseCuboidFalloff != 0; }
+    bool GetUseCuboidFalloff() const { return m_bUseCuboidFalloff; }
     // match: 0x011BA500
     const Asura_Vector_3 &GetInnerCuboidRadius() const { return m_xInnerCuboidRadius; }
     // match: 0x011BA540
     const Asura_Vector_3 &GetOuterCuboidRadius() const { return m_xOuterCuboidRadius; }
     // match: 0x011BA580
-    bool GetUseClipVolume() const { return m_bUseClipVolume != 0; }
+    bool GetUseClipVolume() const { return m_bUseClipVolume; }
     // match: 0x011BA5D0
-    bool GetInvertClipVolume() const { return m_bInvertClipVolume != 0; }
+    bool GetInvertClipVolume() const { return m_bInvertClipVolume; }
     // match: 0x011BA620
     const Asura_VolumeGroup *GetClipVolume() const { return m_pxClipVolume; }
     // match: 0x011BA660
     float GetClipFadeRange() const { return m_fClipFadeRange; }
     // match: 0x011BA6A0
-    bool GetUseOrient() const { return m_bUseOrient != 0; }
+    bool GetUseOrient() const { return m_bUseOrient; }
     // match: 0x011BA6F0
     const Asura_Quat &GetOrient() const { return m_xOrient; }
     float GetReplayDelay() const;
