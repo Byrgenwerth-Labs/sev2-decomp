@@ -663,7 +663,7 @@ Asura_Graph<T>::~Asura_Graph()
 
 
 
-
+// match: 0x00DF5270
 template <typename T>
 void Asura_Graph<T>::SetClampingValues(bool bUseClampMin, bool bUseClampMax, float fMinClamp, float fMaxClamp)
 {
@@ -709,7 +709,7 @@ void Asura_Graph<T>::SetClampingValues(bool bUseClampMin, bool bUseClampMax, flo
 
 
 
-
+// match: 0x00DF5B70
 template <typename T>
 void Asura_Graph<T>::Update()
 {
@@ -1120,7 +1120,7 @@ void Asura_Graph<T>::CopyFrom(const Asura_Graph<T> &xOriginal)
 
 
 
-
+// match: 0x00DF5D90
 template <typename T>
 void Asura_Graph<T>::ApplyClamp()
 {
