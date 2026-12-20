@@ -58,7 +58,7 @@ public:
     void Clear();
     bool PopBack();
     bool PopFront();
-
+    bool FindAndErase(ParamType xData);
 
 
 
@@ -862,6 +862,25 @@ inline bool Asura_Collection_Vector<T>::Erase(Iterator &xIterator)
     } else {
         return false;
     }
+}
+
+// match: 0x00F9F170
+template <class T>
+inline bool Asura_Collection_Vector<T>::PushFront(ParamType xData)
+{
+    return InsertIndex(0u, xData);
+}
+
+// match: 0x00F9F1D0
+template <class T>
+inline bool Asura_Collection_Vector<T>::FindAndErase(ParamType xData)
+{
+    for (unsigned int u = 0u; u < m_uSize; u++) {
+        if (m_pxData[u] == xData) {
+            return EraseIndex(u);
+        }
+    }
+    return false;
 }
 
 #ifdef ASURA_VECTOR_RESTORE_DEBUG_NEW
