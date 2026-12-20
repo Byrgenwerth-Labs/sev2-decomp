@@ -2,6 +2,8 @@
 
 #include "Collections/Asura_Collection.h"
 #include "Collections/Asura_Iterator_RandomAccessData.h"
+#include "Collections/Asura_CollectionHelper_Algorithms.h"
+#include "Collections/Asura_CollectionHelper_Serialisation.h"
 #include <new>
 #include "Core/Asura_MemoryManagement_DebugOff.h"
 
@@ -45,14 +47,12 @@ public:
     void Release();
     bool PushBack(ParamType xData);
     bool PushFront(ParamType xData);
+    bool Insert(ParamType xData);
+    bool InsertIndex(const unsigned int uIndex, ParamType xData);
     void Clear();
     bool PopBack();
     bool PopFront();
     T &operator[](const unsigned int uIndex);
-
-
-
-
 
 
 
@@ -209,6 +209,7 @@ public:
     Iterator BeginIteration() { return GetBegin(); }
     // match: 0x00D22850
     ConstIterator BeginIteration() const { return GetBegin(); }
+    SaveIterator BeginSaveIteration() const;
 
 private:
     unsigned int m_uCapacity;
@@ -217,10 +218,9 @@ private:
 
     T *Allocate(const unsigned int uCapacity);
     void Deallocate(T *&pxDataArray);
+    T *InsertIndexReturningData(const unsigned int uIndex, ParamType xData);
     static T *ElementConstructor(T *pxArray, const unsigned int uIndex, ParamType xData);
     static T *ElementDestructor(T *pxArray, const unsigned int uIndex);
-
-
 
 
 
@@ -257,13 +257,12 @@ private:
 
 
 
-
-
-
-
-
-
-
+// match: 0x00BEE340
+template <class T>
+inline Asura_Collection_Vector<T>::Asura_Collection_Vector(Asura_CollectionHelper_Allocation *pxAllocator)
+    : Asura_Collection(pxAllocator), m_uCapacity(0u), m_uSize(0u), m_pxData(NULL)
+{
+}
 
 
 
@@ -289,16 +288,16 @@ inline Asura_Collection_Vector<T>::Asura_Collection_Vector(const unsigned int uC
     Reserve(uCapacity);
 }
 
-
-
-
-
-
-
-
-
-
-
+// match: 0x00BEE220
+template <class T>
+inline Asura_Collection_Vector<T>::Asura_Collection_Vector(const Asura_Collection_Vector<T> &xOther)
+    : Asura_Collection(xOther), m_uCapacity(0u), m_uSize(0u), m_pxData(NULL)
+{
+    Reserve(xOther.GetCapacity());
+    for (ConstIterator xIterator = xOther.GetBegin(); xIterator.IsIterating(); xIterator.Next()) {
+        PushBack(xIterator.GetData());
+    }
+}
 
 
 
@@ -450,6 +449,34 @@ inline typename Asura_Collection_Vector<T>::ConstIterator Asura_Collection_Vecto
     return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this, GetPointerToBegin());
 }
 
+// match: 0x00BEFF20
+template <class T>
+inline typename Asura_Collection_Vector<T>::SaveIterator Asura_Collection_Vector<T>::BeginSaveIteration() const
+{
+    return Asura_CollectionIterator_Factory<SaveIterator>::Create(*this);
+}
+
+// match: 0x00BF10E0
+template <class T>
+inline T *Asura_Collection_Vector<T>::InsertIndexReturningData(const unsigned int uIndex, ParamType xData)
+{
+
+
+
+
+
+
+    if (m_uSize >= m_uCapacity) {
+        ASURA_ASSERT(false, "Array size has reached capacity");
+        return NULL;
+    } else {
+        if (uIndex <= m_uSize) {
+            if (uIndex < m_uSize) {
+                Asura_CollectionHelper_Algorithms::Shift<T *, T>(m_pxData, m_uCapacity, uIndex, m_uSize, 1);
+            }
+            ++m_uSize;
+            return ElementConstructor(m_pxData, uIndex, xData);
+        } else {
 
 
 
@@ -461,46 +488,19 @@ inline typename Asura_Collection_Vector<T>::ConstIterator Asura_Collection_Vecto
 
 
 
+            ASURA_ASSERT(false, "Unexpected index for insertion.");
+            return NULL;
+        }
+    }
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00BF0480
+template <class T>
+inline bool Asura_Collection_Vector<T>::InsertIndex(const unsigned int uIndex, ParamType xData)
+{
+    T *pxElement = InsertIndexReturningData(uIndex, xData);
+    return pxElement != NULL;
+}
 
 
 
@@ -545,12 +545,12 @@ inline bool Asura_Collection_Vector<T>::PushBack(ParamType xData)
     }
 }
 
-
-
-
-
-
-
+// match: 0x00BEFEC0
+template <class T>
+inline bool Asura_Collection_Vector<T>::Insert(ParamType xData)
+{
+    return InsertIndex(m_uSize, xData);
+}
 
 
 
@@ -811,3 +811,18 @@ inline T *Asura_Collection_Vector<T>::ElementDestructor(T *pxArray, const unsign
 }
 
 #include "Core/Asura_MemoryManagement_DebugOn.h"
+
+namespace Asura_CollectionHelper_Serialisation {
+namespace Implementation {
+template <class T>
+struct BeginReadingCollection<Asura_Collection_Vector<T> > {
+    // match: 0x00BEF900
+    bool operator()(Asura_Collection_Vector<T> &xCollection, const unsigned int uNumElements)
+    {
+        const unsigned int uCurrentSize = xCollection.GetSize();
+        xCollection.Reserve(uCurrentSize + uNumElements);
+        return true;
+    }
+};
+}
+}

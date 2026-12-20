@@ -83,7 +83,6 @@ private:
 };
 
 // match: 0x00BEF6A0
-// stop: incomplete: needs inline Asura_CollectionHelper_Serialisation.h to instantiate
 inline Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Asura_CompoundAnimation_BlendTemplate_SweptAnim &xSweptAnim)
 {
     xSweptAnim.WriteToChunkStream(xStream);
@@ -91,7 +90,6 @@ inline Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Asura_C
 }
 
 // match: 0x00BEF5E0
-// stop: incomplete: needs inline Asura_CollectionHelper_Serialisation.h to instantiate
 inline Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_CompoundAnimation_BlendTemplate_SweptAnim &xSweptAnim)
 {
     xSweptAnim.ReadFromChunkStream(xStream);
@@ -99,7 +97,6 @@ inline Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Compoun
 }
 
 // match: 0x00BEF860
-// stop: incomplete: needs inline Asura_CollectionHelper_Serialisation.h to instantiate
 inline Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Asura_CompoundAnimation_BlendTemplate_Region &xRegion)
 {
     xRegion.WriteToChunkStream(xStream);
@@ -107,7 +104,6 @@ inline Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Asura_C
 }
 
 // match: 0x00BEF7A0
-// stop: incomplete: needs inline Asura_CollectionHelper_Serialisation.h to instantiate
 inline Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_CompoundAnimation_BlendTemplate_Region &xRegion)
 {
     xRegion.ReadFromChunkStream(xStream);

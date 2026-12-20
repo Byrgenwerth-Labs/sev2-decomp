@@ -1,27 +1,459 @@
 #pragma once
 
-class Asura_Chunk_Stream;
+#include "ChunkSystem/Asura_Chunk_Stream.h"
 
 namespace Asura_CollectionHelper_Serialisation {
 namespace Implementation {
 
+template <class CollectionType>
+struct BeginReadingCollection {
+    bool operator()(CollectionType &xCollection, const unsigned int uNumElements)
+    {
+        return true;
+    }
+};
+
+template <class CollectionType, class DataType>
+struct InsertReadDataIntoCollection {
+    // match: 0x00BEF970
+    bool operator()(CollectionType &xCollection, const unsigned int uIndex, const DataType &xData)
+    {
+        return xCollection.Insert(xData);
+    }
+};
+
+template <class CollectionType>
+struct EndReadingCollection {
+    // match: 0x00BEF9D0
+    bool operator()(CollectionType &xCollection, const unsigned int uNumElements)
+    {
+        return true;
+    }
+};
+
+template <class CollectionType>
+struct BeginWritingCollection {
+    // match: 0x00BEFA10
+    bool operator()(const CollectionType &xCollection, const unsigned int uNumElements)
+    {
+        return true;
+    }
+};
+
+template <class CollectionType>
+struct EndWritingCollection {
+    // match: 0x00BEFA50
+    bool operator()(const CollectionType &xCollection, const unsigned int uNumElements)
+    {
+        return true;
+    }
+};
+
 template <class DataType, class SerialisationDataType>
 struct SerialisationPolicy {
 public:
-    SerialisationPolicy(Asura_Chunk_Stream &);
+    // match: 0x00BEEC60
+    SerialisationPolicy(Asura_Chunk_Stream &xStream) : m_xStream(xStream) {}
+    // match: 0x00BEF580
+    bool ReadData(SerialisationDataType &xData)
+    {
+        m_xStream >> xData;
+        return true;
+    }
+    // match: 0x00BEF640
+    bool WriteData(const SerialisationDataType &xData)
+    {
+        m_xStream << xData;
+        return true;
+    }
+    // match: 0x00BEF700
+    Asura_Chunk_Stream &GetStream() { return m_xStream; }
 private:
     Asura_Chunk_Stream &m_xStream;
     SerialisationPolicy &operator=(const SerialisationPolicy &);
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 template <class CollectionType, class SerialisationDataType, class PolicyType>
 struct ReadFromChunkStream {
-    bool operator()(CollectionType &, PolicyType &);
+    // match: 0x00BEECB0
+    bool operator()(CollectionType &xCollection, PolicyType &xSerialisationPolicy)
+    {
+        Asura_Chunk_Stream &xStream = xSerialisationPolicy.GetStream();
+        unsigned int uVersion;
+        xStream >> uVersion;
+        switch (uVersion) {
+        case 1u:
+            {
+                unsigned int uCount;
+                xStream >> uCount;
+                if (BeginReadingCollection<CollectionType>()(xCollection, uCount)) {
+                    for (unsigned int u = 0u; u < uCount; ++u) {
+                        SerialisationDataType xSerialisationData;
+                        if (xSerialisationPolicy.ReadData(xSerialisationData)) {
+                            if (!InsertReadDataIntoCollection<CollectionType, SerialisationDataType>()(xCollection, u, xSerialisationData)) {
+                                return false;
+                            }
+                        } else {
+                            return false;
+                        }
+                    }
+                    return EndReadingCollection<CollectionType>()(xCollection, uCount);
+                } else {
+                    return false;
+                }
+            }
+        default:
+            {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                ASURA_ASSERT(false, "Unexpected chunk-version found when reading collection");
+                return false;
+            }
+        }
+    }
 };
 
 template <class CollectionType, class SerialisationDataType, class PolicyType>
 struct WriteToChunkStream {
-    bool operator()(const CollectionType &, PolicyType &);
+    // match: 0x00BEEF00
+    bool operator()(const CollectionType &xCollection, PolicyType &xSerialisationPolicy)
+    {
+        Asura_Chunk_Stream &xStream = xSerialisationPolicy.GetStream();
+        const unsigned int uCount = xCollection.GetSize();
+        xStream << 1u;
+        xStream << uCount;
+        if (BeginWritingCollection<CollectionType>()(xCollection, uCount)) {
+            for (typename CollectionType::SaveIterator xIterator = xCollection.BeginSaveIteration(); xIterator.IsIterating(); xIterator.Next()) {
+                const SerialisationDataType &xData = xIterator.GetData();
+                if (!xSerialisationPolicy.WriteData(xData)) {
+                    return false;
+                }
+            }
+            return EndWritingCollection<CollectionType>()(xCollection, uCount);
+        } else {
+            return false;
+        }
+    }
 };
 
 } // namespace Implementation
