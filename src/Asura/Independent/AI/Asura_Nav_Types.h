@@ -73,8 +73,6 @@ public:
     /* 0x0020 */ unsigned short m_usZone;
     /* 0x0024 */ Asura_Bounding_Box m_xNearestWaypointTestBB;
 };
-
-
 }
 
 namespace Asura_Navigation {
