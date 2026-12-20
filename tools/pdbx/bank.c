@@ -2589,30 +2589,13 @@ static char *format_method_decl(const Bank *b, const char *owner_cls, u32 mem_ro
     return clean;
 }
 
-/* Compute byte size of a member row's type (0 if unknown). */
-static u64 member_type_size(const Bank *b, u32 mem_row) {
-    const char *thex = tcell(b->mem, mem_row, "type_hex");
-    i64 tr = type_row(b->t, thex);
-    if (tr >= 0) {
-        u64 sz = num(tcell(b->t, (size_t)tr, "size"));
-        if (sz) return sz;
-        if (strcmp(tcell(b->t, (size_t)tr, "fwdref"), "1") == 0) {
-            i64 ctr = type_row(b->t, tcell(b->t, (size_t)tr, "complete_hex"));
-            if (ctr >= 0) return num(tcell(b->t, (size_t)ctr, "size"));
-        }
-    }
-    /* Primitive sizes */
-    u64 ti = num(thex);
-    if (ti < 0x1000) {
-        if (ti >= 0x0400) return 4; /* 32-bit pointer */
-        u32 base = (u32)(ti & 0xFF);
-        if (base == 0x10 || base == 0x20 || base == 0x30 || base == 0x68 || base == 0x69 || base == 0x70) return 1;
-        if (base == 0x11 || base == 0x21 || base == 0x71 || base == 0x72 || base == 0x73) return 2;
-        if (base == 0x12 || base == 0x22 || base == 0x40 || base == 0x74 || base == 0x75 || base == 0x08) return 4;
-        if (base == 0x13 || base == 0x23 || base == 0x41 || base == 0x76 || base == 0x77) return 8;
-    }
-    return 1;
-}
+typedef struct {
+    const Bank *b;
+    U32Map *emitted_nested;
+} BankMemberCtx;
+
+static void emit_member_run(const Bank *b, const U32Vec *mrows, bool in_union, Writer *w, int depth,
+                            U32Map *emitted_nested);
 
 /* Emit a single member row, inlining unnamed struct/union/enum types when needed. */
 static void emit_member_row(const Bank *b, u32 mem_row, Writer *w, int depth, U32Map *emitted_nested) {
@@ -2639,11 +2622,15 @@ static void emit_member_row(const Bank *b, u32 mem_row, Writer *w, int depth, U3
             U32Vec sub = {0};
             udt_rows(b->ts, (u32)tr, true, &sub);
             bool is_en = strcmp(kw, "enum") == 0;
-            for (size_t i = 0; i < sub.len; i++) {
-                u32 sr = sub.data[i];
-                const char *smk = tcell(b->mem, sr, "kind");
-                if (is_en) put_line(w, "%*s    %s,", in, "", tcell(b->mem, sr, "decl"));
-                else if (strcmp(smk, "member") == 0) emit_member_row(b, sr, w, depth + 1, emitted_nested);
+            if (is_en) {
+                for (size_t i = 0; i < sub.len; i++) put_line(w, "%*s    %s,", in, "", tcell(b->mem, sub.data[i], "decl"));
+            } else {
+                U32Vec subm = {0};
+                for (size_t i = 0; i < sub.len; i++) {
+                    if (strcmp(tcell(b->mem, sub.data[i], "kind"), "member") == 0) vec_push(&subm, sub.data[i]);
+                }
+                emit_member_run(b, &subm, strcmp(kw, "union") == 0, w, depth + 1, emitted_nested);
+                vec_free(&subm);
             }
             vec_free(&sub);
             put_line(w, "%*s} %s%s;", in, "", mname, dims ? dims : "");
@@ -2657,97 +2644,17 @@ static void emit_member_row(const Bank *b, u32 mem_row, Writer *w, int depth, U3
     else put_line(w, "%*s/* 0x%04llX */ %s;", in, "", (unsigned long long)off, decl);
 }
 
-/* Emit a contiguous slice of `member` rows in a class/struct, wrapping overlapping offset ranges in anonymous
- * `union { ... };` (and anonymous `struct { ... };` for multi-field union arms). */
+static void bank_emit_one_member(void *ctx, u32 mem_row, Writer *w, int depth) {
+    BankMemberCtx *mc = ctx;
+    emit_member_row(mc->b, mem_row, w, depth, mc->emitted_nested);
+}
+
+/* Emit a contiguous slice of `member` rows in a class/struct/union, wrapping overlapping offset ranges in anonymous
+ * `union { ... };` and multi-field or shared-storage-unit bitfield arms in anonymous `struct { ... };`. */
 static void emit_member_run(const Bank *b, const U32Vec *mrows, bool in_union, Writer *w, int depth,
                             U32Map *emitted_nested) {
-    int in = 4 * depth;
-    if (in_union) {
-        /* Inside a union: sequential non-zero-offset members form an anonymous struct arm. */
-        for (size_t i = 0; i < mrows->len;) {
-            size_t j = i + 1;
-            while (j < mrows->len && num(tcell(b->mem, mrows->data[j], "offset")) >
-                                         num(tcell(b->mem, mrows->data[j - 1], "offset")))
-                j++;
-            if (j - i > 1) {
-                put_line(w, "%*sstruct {", in, "");
-                for (size_t k = i; k < j; k++) emit_member_row(b, mrows->data[k], w, depth + 1, emitted_nested);
-                put_line(w, "%*s};", in, "");
-            } else {
-                emit_member_row(b, mrows->data[i], w, depth, emitted_nested);
-            }
-            i = j;
-        }
-        return;
-    }
-
-    for (size_t i = 0; i < mrows->len;) {
-        u64 cur_off = num(tcell(b->mem, mrows->data[i], "offset"));
-        u64 max_end = cur_off + member_type_size(b, mrows->data[i]);
-        bool cur_bf = *tcell(b->mem, mrows->data[i], "bitpos") != 0;
-        u64 last_bf_off = cur_bf ? cur_off : UINT64_MAX;
-        u64 last_bf_pos = cur_bf ? num(tcell(b->mem, mrows->data[i], "bitpos")) : 0;
-
-        /* Extend cluster while next member overlaps [cur_off, max_end) (excluding consecutive bitfields). */
-        size_t j = i + 1;
-        bool has_overlap = false;
-        while (j < mrows->len) {
-            u64 noff = num(tcell(b->mem, mrows->data[j], "offset"));
-            bool nbf = *tcell(b->mem, mrows->data[j], "bitpos") != 0;
-            u64 npos = nbf ? num(tcell(b->mem, mrows->data[j], "bitpos")) : 0;
-            if (nbf && noff == last_bf_off && npos > last_bf_pos) {
-                /* Continuing bitfield in same storage unit: not an overlap! */
-                last_bf_pos = npos;
-                u64 nend = noff + member_type_size(b, mrows->data[j]);
-                if (nend > max_end) max_end = nend;
-                if (!has_overlap) break;
-                j++;
-                continue;
-            }
-            if (noff < max_end) {
-                has_overlap = true;
-                u64 nend = noff + member_type_size(b, mrows->data[j]);
-                if (nend > max_end) max_end = nend;
-                last_bf_off = nbf ? noff : UINT64_MAX;
-                last_bf_pos = npos;
-                j++;
-            } else {
-                break;
-            }
-        }
-
-        if (!has_overlap) {
-            emit_member_row(b, mrows->data[i], w, depth, emitted_nested);
-            i++;
-            continue;
-        }
-
-        /* Partition [i, j) into union arms: each arm is a non-decreasing-offset sequence. */
-        put_line(w, "%*sunion {", in, "");
-        for (size_t a = i; a < j;) {
-            size_t e = a + 1;
-            u64 aend = num(tcell(b->mem, mrows->data[a], "offset")) + member_type_size(b, mrows->data[a]);
-            while (e < j) {
-                u64 eo = num(tcell(b->mem, mrows->data[e], "offset"));
-                if (eo >= aend) {
-                    aend = eo + member_type_size(b, mrows->data[e]);
-                    e++;
-                } else {
-                    break;
-                }
-            }
-            if (e - a > 1) {
-                put_line(w, "%*s    struct {", in, "");
-                for (size_t k = a; k < e; k++) emit_member_row(b, mrows->data[k], w, depth + 2, emitted_nested);
-                put_line(w, "%*s    };", in, "");
-            } else {
-                emit_member_row(b, mrows->data[a], w, depth + 1, emitted_nested);
-            }
-            a = e;
-        }
-        put_line(w, "%*s};", in, "");
-        i = j;
-    }
+    BankMemberCtx mc = {b, emitted_nested};
+    udt_emit_member_run(b->t, b->mem, mrows, in_union, w, depth, bank_emit_one_member, &mc);
 }
 
 static void emit_udt(const Bank *b, u32 trow, Writer *w, int depth, bool short_name, bool emit_header_comment,

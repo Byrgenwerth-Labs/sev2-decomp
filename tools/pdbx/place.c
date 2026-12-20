@@ -30,14 +30,7 @@ static const char *skip_ws(const char *s) {
 }
 
 static void split_lines(const char *text, size_t len, StrList *out) {
-    const char *p = text, *end = text + len;
-    while (p < end) {
-        const char *nl = memchr(p, '\n', (size_t)(end - p));
-        const char *le = nl ? nl : end;
-        if (le > p && le[-1] == '\r') le--;
-        vec_push(out, xstrndup(p, (size_t)(le - p)));
-        p = nl ? nl + 1 : end;
-    }
+    *out = str_split_lines(text, len);
 }
 
 /* 0-based index of the first line containing an opening brace '{' outside comments and string/char literals, or
@@ -145,15 +138,15 @@ static void build_lifted_block(Tables *ts, u32 fr, u32 va, u32 open_line, StrLis
 }
 
 static bool load_from_block(const char *from_path, u32 va, StrList *block, int *brace_idx) {
-    u8 *data = NULL;
+    char *text = NULL;
     size_t size = 0;
-    if (!fs_read(from_path, &data, &size)) {
+    if (!fs_read_text(from_path, &text, &size, NULL)) {
         fprintf(stderr, "pdbx: place: %s: %s\n", from_path, err_msg());
         return false;
     }
     StrList raw = {0};
-    split_lines((const char *)data, size, &raw);
-    free(data);
+    split_lines(text, size, &raw);
+    free(text);
 
     size_t first = 0, last = raw.len;
     while (first < last && line_is_blank(raw.data[first])) first++;
@@ -232,18 +225,50 @@ static char *generic_func_name(const char *s) {
 }
 
 static void collect_existing_match_vas(const StrList *hdr, U32Map *vas) {
+    bool in_block = false;
     for (size_t i = 0; i < hdr->len; i++) {
-        const char *p = skip_ws(hdr->data[i]);
-        if (p[0] != '/' || p[1] != '/') continue;
-        p = skip_ws(p + 2);
-        if (!str_prefix(p, "match:")) continue;
-        p = skip_ws(p + 6);
-        const char *e = p;
-        while (*e && *e != ' ' && *e != '\t') e++;
-        char *tok = xstrndup(p, (size_t)(e - p));
-        u32 va = 0;
-        if (str_iprefix(tok, "0x") && str_parse_u32(tok, &va)) umap_set(vas, va, 1);
-        free(tok);
+        const char *line = hdr->data[i];
+        if (!in_block) {
+            const char *p = skip_ws(line);
+            if (p[0] == '/' && p[1] == '/') {
+                p = skip_ws(p + 2);
+                if (str_prefix(p, "match:")) {
+                    p = skip_ws(p + 6);
+                    const char *e = p;
+                    while (*e && *e != ' ' && *e != '\t') e++;
+                    char *tok = xstrndup(p, (size_t)(e - p));
+                    u32 va = 0;
+                    if (str_iprefix(tok, "0x") && str_parse_u32(tok, &va)) umap_set(vas, va, 1);
+                    free(tok);
+                    continue;
+                }
+            }
+        }
+        bool in_str = false, in_chr = false;
+        for (const char *p = line; *p;) {
+            if (in_block) {
+                if (p[0] == '*' && p[1] == '/') { in_block = false; p += 2; }
+                else p++;
+                continue;
+            }
+            if (in_str) {
+                if (*p == '\\' && p[1]) p += 2;
+                else if (*p == '"') { in_str = false; p++; }
+                else p++;
+                continue;
+            }
+            if (in_chr) {
+                if (*p == '\\' && p[1]) p += 2;
+                else if (*p == '\'') { in_chr = false; p++; }
+                else p++;
+                continue;
+            }
+            if (p[0] == '/' && p[1] == '/') break;
+            if (p[0] == '/' && p[1] == '*') { in_block = true; p += 2; continue; }
+            if (*p == '"') in_str = true;
+            else if (*p == '\'') in_chr = true;
+            p++;
+        }
     }
 }
 
@@ -443,9 +468,9 @@ static int run_place_missing(Tables *ts, const char *header_path, const char *ob
         umap_free(&mod_fvas);
     }
 
-    u8 *hdr_data = NULL;
+    char *hdr_data = NULL;
     size_t hdr_size = 0;
-    if (!fs_read(header_path, &hdr_data, &hdr_size)) {
+    if (!fs_read_text(header_path, &hdr_data, &hdr_size, NULL)) {
         fprintf(stderr, "pdbx: place: %s: %s\n", header_path, err_msg());
         umap_free(&needed_vas);
         free(pdb_file);
@@ -453,7 +478,7 @@ static int run_place_missing(Tables *ts, const char *header_path, const char *ob
     }
     bool crlf = hdr_size >= 2 && memchr(hdr_data, '\r', hdr_size) != NULL;
     StrList hdr = {0};
-    split_lines((const char *)hdr_data, hdr_size, &hdr);
+    split_lines(hdr_data, hdr_size, &hdr);
     free(hdr_data);
 
     U32Map existing_vas = {0};
@@ -673,15 +698,15 @@ int cmd_place(Tables *ts, int argc, char **argv) {
         return 1;
     }
 
-    u8 *hdr_data = NULL;
+    char *hdr_data = NULL;
     size_t hdr_size = 0;
-    if (!fs_read(header_path, &hdr_data, &hdr_size)) {
+    if (!fs_read_text(header_path, &hdr_data, &hdr_size, NULL)) {
         fprintf(stderr, "pdbx: place: %s: %s\n", header_path, err_msg());
         return 1;
     }
     bool crlf = hdr_size >= 2 && memchr(hdr_data, '\r', hdr_size) != NULL;
     StrList hdr = {0};
-    split_lines((const char *)hdr_data, hdr_size, &hdr);
+    split_lines(hdr_data, hdr_size, &hdr);
     free(hdr_data);
 
     StrList block = {0};
