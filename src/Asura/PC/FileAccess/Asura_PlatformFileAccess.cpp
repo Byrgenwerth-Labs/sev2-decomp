@@ -210,8 +210,8 @@ unsigned int Asura_FileAccess::Platform_GetFileSize(const int iFileHandle)
     return ::GetFileSize(g_axOpenFiles[iFileHandle].hFile, NULL);
 }
 // match: 0x013F28E0
-// stop: relocation CRC 0xB23F38F9 vs 0xE7FB2020, names of two ucIgnore statics and three RTC labels unresolved
-bool Asura_FileAccess::Platform_Open(int iHandle, const char *szFilename) {
+bool Asura_FileAccess::Platform_Open(int iHandle, const char *szFilename)
+{
     const char *szRealFilename = szFilename;
 
     char szDLCFilename[MAX_PATH];
@@ -234,7 +234,7 @@ bool Asura_FileAccess::Platform_Open(int iHandle, const char *szFilename) {
 
     HANDLE hFile = CreateFile(szRealFilename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, NULL);
 
-    if (hFile == INVALID_HANDLE_VALUE) return false;
+    if (hFile == INVALID_HANDLE_VALUE) { return false; }
 
     DWORD uFileSize = ::GetFileSize(hFile, NULL);
     if (uFileSize == INVALID_FILE_SIZE) {
@@ -314,7 +314,7 @@ bool Asura_FileAccess::Platform_LoadAsynchronous(int iHandle, const char *szFile
 
     HANDLE hFile = CreateFile(szRealFilename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, NULL);
 
-    if (hFile == INVALID_HANDLE_VALUE) return false;
+    if (hFile == INVALID_HANDLE_VALUE) { return false; }
 
     DWORD uFileSize = ::GetFileSize(hFile, NULL);
     if (uFileSize == INVALID_FILE_SIZE) {
