@@ -66,12 +66,13 @@ protected:
 template<class T> class Asura_List_It;
 template<class T> class Asura_List_ConstIt;
 
+// match: 0x0121FE50
 template<class T>
 inline Asura_List<T>::Asura_List()
     : m_pxHead(NULL), m_pxTail(NULL), m_iNumEntries(0)
 {
 }
-
+// match: 0x01220050
 template<class T>
 inline Asura_List<T>::~Asura_List() {
     ClearList();

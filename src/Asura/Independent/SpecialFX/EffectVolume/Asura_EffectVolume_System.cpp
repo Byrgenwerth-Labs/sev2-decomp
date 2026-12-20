@@ -49,19 +49,16 @@ void Asura_EffectVolume_System::Initialise()
 
     s_xCamera.Reset();
 }
-
 // match: 0x0121FBB0
 void Asura_EffectVolume_System::Reset()
 {
     s_xCamera.Reset();
 }
-
 // match: 0x0121FC00
 void Asura_EffectVolume_System::Shutdown()
 {
     s_xCamera.Shutdown();
 }
-
 // match: 0x0121FC50
 void Asura_EffectVolume_System::Update()
 {
@@ -88,7 +85,6 @@ void Asura_EffectVolume_System::Update()
     }
 
 }
-
 // match: 0x0121FD60
 void Asura_EffectVolume_System::Render()
 {
