@@ -227,21 +227,34 @@ consistent set of class, struct, union, enum and template declarations.
   defined under `src/` is never emitted again, and any file that already exists under `src/` (including the
   precompiled header chain under `src/Asura/Independent/Core/Asura.h`) is never overwritten — its unimplemented owned
   types are listed in the report instead.
-- **Exact declarations.** Members carry the PDB's names, types, `/* 0x0010 */` offsets, bitfield positions, and
-  reconstructed anonymous unions/structs for overlapping offsets; bases, access specifiers, `virtual` methods in
-  vtable slot order, static members, nested enums/classes and parameter names (from `locals.tsv`) match the PDB.
-  Inline functions are declared only (no bodies and no `// match:` or `// vtable:` claiming annotations);
-  compiler-generated members are omitted. Class templates are emitted only when a single parameterised declaration
-  forward-instantiates identically to every complete PDB instance (arity >= 1, >= 2 instances, consistent bases and
-  data members); omitted templates are listed in the report and in a comment at the end of their owner header, while
-  still receiving forward declarations when referenced by pointer/reference.
-- **Includes and SDK headers.** Complete-type dependencies (bases, by-value members, enums, nested types) emit
-  `#include "..."` paths relative to the original include roots (`AGENTS.md`); pointer/reference/parameter-only
-  dependencies emit forward declarations with the PDB's class key. SDK types are mapped by scanning the `vc9`,
-  `winsdk` and `dxsdk` include trees in `config/local.json`, omitting headers already pulled in by the PCH chain.
+- **Exact declarations.** Members carry the PDB's names, types, `/* 0x0010 */` offsets, bitfield positions, inlined
+  unnamed nested structs/unions/enums (including arrays of unnamed types), and reconstructed anonymous unions/structs
+  for overlapping offsets; bases, access specifiers, `virtual` methods in vtable slot order, static members, nested
+  enums/classes and parameter names (from `locals.tsv`) match the PDB. Inline functions are declared only (no bodies
+  and no `// match:` or `// vtable:` claiming annotations); compiler-generated members are omitted.
+  - Top-level `const`/`volatile` qualifiers on by-value and pointer parameters are stripped by default (preserving
+    pointee/referent and array `const`) to avoid VC9 C4373 override mismatches under `-W4 -WX`; when a virtual
+    method overrides an ancestor already defined under `src/`, its parameter top-level `const` qualifiers are matched
+    to that base declaration in `src/`.
+  - Diamond virtual inheritance (`>= 2` direct bases with a direct or indirect virtual base) is wrapped in
+    `#pragma warning(push)` / `#pragma warning(disable : 4250)` / `#pragma warning(pop)`; enum values of
+    `-2147483648` are written `(-2147483647 - 1)` (C4146).
+  - Class templates with `>= 2` complete PDB instances are emitted when a single parameterised declaration
+    forward-instantiates identically to every complete instance (including generalised definitions of their nested
+    classes); class templates with a single complete PDB instance (and clean template arguments) are emitted as a
+    primary forward declaration plus an exact `template <>` explicit specialisation directly from the PDB (no guessed
+    parameterisation). Omitted templates are listed in the report and in a comment at the end of their owner header,
+    while still receiving forward declarations when referenced by pointer/reference.
+- **Includes and SDK headers.** Complete-type dependencies (bases, by-value members, enums, nested types, and
+  covariant virtual return types) emit `#include "..."` paths relative to the original include roots (`AGENTS.md`);
+  pointer/reference/parameter-only dependencies emit forward declarations with the PDB's class key (retained even
+  when an `#include`d existing `src/` header does not yet define that type). SDK types are mapped by scanning the
+  `vc9`, `winsdk` and `dxsdk` include trees in `config/local.json`, omitting headers already pulled in by the PCH
+  chain.
 - **`--verify` (`--jobs N`).** Compiles every written header in a scratch `.cpp` under `build/` in parallel using
   `match`'s VC9 SP1 compilation machinery (`-W4 -WX` with `Sniper2_PC_PCH.h` forced in and the bank's output folder
-  prepended to the include path), reporting passed/failed counts and the first error (or warning-as-error) for each
+  prepended to the include path; headers outside the 8 include roots, such as unpaired `Asura\PC\` headers, are
+  included by their written path), reporting passed/failed counts and the first error (or warning-as-error) for each
   failing header. Exits non-zero when any verified header fails.
 
 ### pick

@@ -535,3 +535,8 @@ typedef void (*UdtMemberEmitFn)(void *ctx, u32 mem_row, Writer *w, int depth);
  * grouping multi-field or shared-storage-unit bitfield union arms in anonymous `struct { ... };`. */
 void udt_emit_member_run(const Tsv *t, const Tsv *mem, const U32Vec *mrows, bool in_union, Writer *w, int depth,
                          UdtMemberEmitFn emit_one, void *ctx);
+
+/* Bank declaration helpers exposed for unit testing. */
+char *bank_strip_decl_top_cv(const char *decl);
+bool bank_scan_header_const_mask(const char *path, const char *cls, const char *method, size_t nparams, bool is_const,
+                                 u64 *out_mask);

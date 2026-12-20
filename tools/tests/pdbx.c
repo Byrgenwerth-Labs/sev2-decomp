@@ -1206,6 +1206,194 @@ static int test_pick_busy(void) {
     return 0;
 }
 
+/* Declaration bank fixes: top-level const stripping & src header scanning, array-of-unnamed-union unwrapping,
+ * covariant virtual returns, 1-instance template explicit specialisation (+ nested template + ?$ skip),
+ * generalized template nested classes, diamond C4250 pragma, and -2147483648 enum literal. */
+static int test_bank_fixes(const char *base_dir) {
+    /* 1. Parameter top-level const/volatile stripping */
+    {
+        char *s1 = bank_strip_decl_top_cv(
+            "virtual void Foo(const int a, float const b, const Bar * const p, const Bar &r, const float v[3], Box<const int> x) const");
+        CHECK_STR(s1, "virtual void Foo(int a, float b, const Bar * p, const Bar &r, const float v[3], Box<const int> x) const");
+        free(s1);
+    }
+
+    char *dir = path_join(base_dir, "bank_fixes");
+    char *out_dir = path_join(dir, "out");
+    REQUIRE(fs_mkdirs(dir));
+    REQUIRE(fs_mkdirs(out_dir));
+
+    /* 2. Existing src\ header virtual method top-level const bitmask scanner */
+    {
+        char *hdr_path = path_join(dir, "SrcBase.h");
+        static const char src_hdr[] =
+            "#pragma once\n"
+            "class SrcBase {\n"
+            "public:\n"
+            "    enum Mode { M0 = 0 };\n"
+            "    virtual bool Check(const Mode m, const bool flag = false) const = 0;\n"
+            "    virtual void Change(const unsigned int uGuid) { m_u = uGuid; }\n"
+            "    virtual void Mix(const SrcBase *p, const bool a, float b, const float c) = 0;\n"
+            "private:\n"
+            "    unsigned int m_u;\n"
+            "};\n";
+        REQUIRE(fs_write_atomic(hdr_path, src_hdr, sizeof src_hdr - 1));
+        u64 mask = 0;
+        REQUIRE(bank_scan_header_const_mask(hdr_path, "SrcBase", "Check", 2, true, &mask));
+        CHECK_U64(mask, 3); /* bits 0 and 1 */
+        REQUIRE(bank_scan_header_const_mask(hdr_path, "SrcBase", "Change", 1, false, &mask));
+        CHECK_U64(mask, 1); /* bit 0 */
+        REQUIRE(bank_scan_header_const_mask(hdr_path, "SrcBase", "Mix", 4, false, &mask));
+        CHECK_U64(mask, (1ULL << 1) | (1ULL << 3)); /* p is pointee const, b is non-const, a and c are top-level const */
+        free(hdr_path);
+    }
+
+    /* 3. End-to-end cmd_header_bank over synthetic PDB TSV tables */
+    REQUIRE(write_tsv(dir, "modules.tsv",
+                      "# mod\tobject\tobj_path\tsource\tcwd\tcmd\tlibrary\n"
+                      "0\tsynth.obj\tC:\\\\out\\\\synth.obj\tC:\\\\SourceCode\\\\ASURA_ROOT\\\\Asura\\\\Independent\\\\Core\\\\Synth.cpp\tC:\\\\\t-Od -YuPCH.h\t\n"
+                      "1\tdummy.obj\tC:\\\\out\\\\dummy.obj\tC:\\\\SourceCode\\\\ASURA_ROOT\\\\Project\\\\SniperV2\\\\Game\\\\Independent\\\\Dummy.cpp\tC:\\\\\t-Od -YuPCH.h\t\n"));
+    REQUIRE(write_tsv(dir, "files.tsv",
+                      "# mod\tobject\tfile\tchecksum_kind\tchecksum_hex\tlines\n"
+                      "0\tsynth.obj\tc:\\\\sourcecode\\\\asura_root\\\\asura\\\\independent\\\\core\\\\synth.cpp\tmd5\t00\t10\n"
+                      "0\tsynth.obj\tc:\\\\sourcecode\\\\asura_root\\\\asura\\\\independent\\\\core\\\\synth_retbase.h\tmd5\t00\t1\n"
+                      "0\tsynth.obj\tc:\\\\sourcecode\\\\asura_root\\\\asura\\\\independent\\\\core\\\\synth_retderived.h\tmd5\t00\t1\n"
+                      "0\tsynth.obj\tc:\\\\sourcecode\\\\asura_root\\\\asura\\\\independent\\\\core\\\\synth_cover.h\tmd5\t00\t1\n"
+                      "0\tsynth.obj\tc:\\\\sourcecode\\\\asura_root\\\\asura\\\\independent\\\\core\\\\synth_seq.h\tmd5\t00\t1\n"
+                      "0\tsynth.obj\tc:\\\\sourcecode\\\\asura_root\\\\asura\\\\independent\\\\core\\\\synth_lib.h\tmd5\t00\t1\n"
+                      "0\tsynth.obj\tc:\\\\sourcecode\\\\asura_root\\\\asura\\\\independent\\\\core\\\\synth_diamond.h\tmd5\t00\t1\n"));
+    REQUIRE(write_tsv(dir, "types.tsv",
+                      "# ti_hex\tkind\tname\tsize\tfwdref\tunique\tfields_hex\tdetail\tcomplete_hex\tproperty_hex\tndefs\n"
+                      /* Contiguous type indices 0x1000..0x1012 (matches real TPI invariant used by type_row) */
+                      "0x1000\tunion\tSynth_Cover::<unnamed-type-m_flags>\t1\t0\t\t0x2000\tcount=1\t\t0x0000\t1\n"
+                      "0x1001\tarray\tSynth_Cover::<unnamed-type-m_flags> [2]\t2\t0\t\t\telem=0x1000 index=0x0075 count=2\t\t0x0000\t0\n"
+                      "0x1002\tclass\tSynth_Cover\t4\t0\tVSynth_Cover@@\t0x2002\tcount=3\t\t0x0200\t1\n"
+                      "0x1003\tenum\tSynth_Cover::Flags\t4\t0\tW4Flags@Synth_Cover@@\t0x2003\tcount=1\t\t0x0200\t1\n"
+                      "0x1004\tclass\tSynth_RetBase\t4\t0\tVSynth_RetBase@@\t0x2004\tcount=1\t\t0x0200\t1\n"
+                      "0x1005\tclass\tSynth_RetDerived\t4\t0\tVSynth_RetDerived@@\t0x2005\tcount=1\t\t0x0200\t1\n"
+                      "0x1006\tclass\tSynth_SysBase\t4\t0\tVSynth_SysBase@@\t0x2006\tcount=1\t\t0x0200\t1\n"
+                      "0x1007\tclass\tSynth_SysDerived\t4\t0\tVSynth_SysDerived@@\t0x2007\tcount=2\t\t0x0200\t1\n"
+                      "0x1008\tclass\tSynth_SeqT<void>::Node<void>\t4\t0\tV?$Node@X@?$Synth_SeqT@X@@\t0x2008\tcount=2\t\t0x0200\t1\n"
+                      "0x1009\tclass\tSynth_SeqT<void>\t4\t0\tV?$Synth_SeqT@X@@\t0x2009\tcount=3\t\t0x0200\t1\n"
+                      "0x100A\tclass\tSynth_Seq\t4\t0\tVSynth_Seq@@\t0x200A\tcount=1\t\t0x0200\t1\n"
+                      "0x100B\tclass\tSynth_Lib<Synth_RetBase>\t4\t0\tV?$Synth_Lib@VSynth_RetBase@@@@\t0x200B\tcount=2\t\t0x0200\t1\n"
+                      "0x100C\tclass\tSynth_Lib<Synth_RetDerived>\t4\t0\tV?$Synth_Lib@VSynth_RetDerived@@@@\t0x200C\tcount=2\t\t0x0200\t1\n"
+                      "0x100D\tclass\tSynth_Lib<Synth_RetDerived>::Functor\t4\t0\tVFunctor@?$Synth_Lib@VSynth_RetDerived@@@@\t0x200D\tcount=2\t\t0x0200\t1\n"
+                      "0x100E\tclass\tSynth_VRoot\t4\t0\tVSynth_VRoot@@\t0x200E\tcount=1\t\t0x0200\t1\n"
+                      "0x100F\tclass\tSynth_VLeft\t8\t0\tVSynth_VLeft@@\t0x200F\tcount=1\t\t0x0200\t1\n"
+                      "0x1010\tclass\tSynth_VRight\t8\t0\tVSynth_VRight@@\t0x2010\tcount=1\t\t0x0200\t1\n"
+                      "0x1011\tclass\tSynth_Diamond\t12\t0\tVSynth_Diamond@@\t0x2011\tcount=3\t\t0x0200\t1\n"
+                      "0x1012\tmfunction\tvoid __thiscall()\t0\t0\t\t\tret=0x0003 class=0x1002 call=__thiscall nparams=0\t\t\t\n"));
+    REQUIRE(write_tsv(dir, "members.tsv",
+                      "# owner_ti_hex\towner\tkind\toffset\ttype_hex\ttype_name\tname\tattr\tvtoff\tdecl\tbitpos\tbitlen\n"
+                      "0x1000\tSynth_Cover::<unnamed-type-m_flags>\tmember\t0\t0x0020\tunsigned char\tm_ucRaw\tpublic\t\tunsigned char m_ucRaw\t\t\n"
+                      "0x1002\tSynth_Cover\tnested\t\t0x1003\tSynth_Cover::Flags\tFlags\tpublic\t\tenum Flags\t\t\n"
+                      "0x1002\tSynth_Cover\tmember\t0\t0x1001\tSynth_Cover::<unnamed-type-m_flags> [2]\tm_flags\tpublic\t\tSynth_Cover::<unnamed-type-m_flags> m_flags[2]\t\t\n"
+                      "0x1002\tSynth_Cover\tonemethod\t\t0x1012\tvoid __thiscall(const int)\tTouch\tpublic\t\tvoid Touch(const int)\t\t\n"
+                      "0x1003\tSynth_Cover::Flags\tenumerate\t\t\t\tFLAG_MIN\t\t\tFLAG_MIN = -2147483648\t\t\n"
+                      "0x1004\tSynth_RetBase\tmember\t0\t0x0074\tint\tm_a\tpublic\t\tint m_a\t\t\n"
+                      "0x1005\tSynth_RetDerived\tbase\t0\t0x1004\tSynth_RetBase\t\tpublic\t\tpublic Synth_RetBase\t\t\n"
+                      "0x1006\tSynth_SysBase\tonemethod\t\t0x1012\tSynth_RetBase * __thiscall()\tMake\tpublic virtual intro\t0\tvirtual Synth_RetBase *Make()\t\t\n"
+                      "0x1007\tSynth_SysDerived\tbase\t0\t0x1006\tSynth_SysBase\t\tpublic\t\tpublic Synth_SysBase\t\t\n"
+                      "0x1007\tSynth_SysDerived\tonemethod\t\t0x1012\tSynth_RetDerived * __thiscall()\tMake\tpublic virtual\t\tvirtual Synth_RetDerived *Make()\t\t\n"
+                      "0x1008\tSynth_SeqT<void>::Node<void>\tonemethod\t\t0x1012\tvoid __thiscall()\tNode<void>\tpublic\t\tNode<void>()\t\t\n"
+                      "0x1008\tSynth_SeqT<void>::Node<void>\tmember\t0\t0x0074\tint\tm_id\tpublic\t\tint m_id\t\t\n"
+                      "0x1009\tSynth_SeqT<void>\tnested\t\t0x1008\tSynth_SeqT<void>::Node<void>\t?$Node@X\tpublic\t\ttypedef Synth_SeqT<void>::Node<void> ?$Node@X\t\t\n"
+                      "0x1009\tSynth_SeqT<void>\tonemethod\t\t0x1012\tvoid __thiscall()\tSynth_SeqT<void>\tpublic\t\tSynth_SeqT<void>()\t\t\n"
+                      "0x1009\tSynth_SeqT<void>\tmember\t0\t0x0074\tint\tm_n\tpublic\t\tint m_n\t\t\n"
+                      "0x100A\tSynth_Seq\tbase\t0\t0x1009\tSynth_SeqT<void>\t\tpublic\t\tpublic Synth_SeqT<void>\t\t\n"
+                      "0x100B\tSynth_Lib<Synth_RetBase>\tmember\t0\t0x0074\tSynth_RetBase *\tm_p\tpublic\t\tSynth_RetBase *m_p\t\t\n"
+                      "0x100B\tSynth_Lib<Synth_RetBase>\tonemethod\t\t0x1012\tvoid __thiscall(const int)\tAdd\tpublic\t\tvoid Add(const int)\t\t\n"
+                      "0x100C\tSynth_Lib<Synth_RetDerived>\tmember\t0\t0x0074\tSynth_RetDerived *\tm_p\tpublic\t\tSynth_RetDerived *m_p\t\t\n"
+                      "0x100C\tSynth_Lib<Synth_RetDerived>\tonemethod\t\t0x1012\tvoid __thiscall(const int)\tAdd\tpublic\t\tvoid Add(const int)\t\t\n"
+                      "0x100D\tSynth_Lib<Synth_RetDerived>::Functor\tonemethod\t\t0x1012\tvoid __thiscall(const Synth_RetDerived &)\tRun\tpublic virtual intro\t0\tvirtual void Run(const Synth_RetDerived &)\t\t\n"
+                      "0x100D\tSynth_Lib<Synth_RetDerived>::Functor\tmember\t0\t0x1004\tSynth_RetBase\tm_dep\tpublic\t\tSynth_RetBase m_dep\t\t\n"
+                      "0x100E\tSynth_VRoot\tmember\t0\t0x0074\tint\tm_r\tpublic\t\tint m_r\t\t\n"
+                      "0x100F\tSynth_VLeft\tvbase\t0\t0x100E\tSynth_VRoot\t\tpublic\t\tpublic virtual Synth_VRoot\t\t\n"
+                      "0x1010\tSynth_VRight\tvbase\t0\t0x100E\tSynth_VRoot\t\tpublic\t\tpublic virtual Synth_VRoot\t\t\n"
+                      "0x1011\tSynth_Diamond\tbase\t0\t0x100F\tSynth_VLeft\t\tpublic\t\tpublic Synth_VLeft\t\t\n"
+                      "0x1011\tSynth_Diamond\tbase\t4\t0x1010\tSynth_VRight\t\tpublic\t\tpublic Synth_VRight\t\t\n"
+                      "0x1011\tSynth_Diamond\tivbase\t8\t0x100E\tSynth_VRoot\t\tpublic\t\tpublic virtual Synth_VRoot\t\t\n"));
+    REQUIRE(write_tsv(dir, "functions.tsv",
+                      "# va\trva\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\tend_line\ttype_hex\tsig\tdbg_start\tdbg_end\tframe_size\tframe_flags_hex\tcallconv\tret_type\tnparams\tclass\tmethod\n"
+                      "0x00401000\t0x1000\t16\t16\tgproc\tSynth_RetBase::F\t?F@Synth_RetBase@@QAEXXZ\t0\tsynth.obj\tc:\\\\sourcecode\\\\asura_root\\\\asura\\\\independent\\\\core\\\\synth_retbase.h\t10\t11\t0x1012\tvoid Synth_RetBase::F()\t0\t16\t0\t0x0\t__thiscall\tvoid\t0\tSynth_RetBase\tmember\n"
+                      "0x00401010\t0x1010\t16\t16\tgproc\tSynth_RetDerived::F\t?F@Synth_RetDerived@@QAEXXZ\t0\tsynth.obj\tc:\\\\sourcecode\\\\asura_root\\\\asura\\\\independent\\\\core\\\\synth_retderived.h\t10\t11\t0x1012\tvoid Synth_RetDerived::F()\t0\t16\t0\t0x0\t__thiscall\tvoid\t0\tSynth_RetDerived\tmember\n"
+                      "0x00401020\t0x1020\t16\t16\tgproc\tSynth_Cover::Touch\t?Touch@Synth_Cover@@QAEXH@Z\t0\tsynth.obj\tc:\\\\sourcecode\\\\asura_root\\\\asura\\\\independent\\\\core\\\\synth_cover.h\t10\t11\t0x1012\tvoid Synth_Cover::Touch(int)\t0\t16\t0\t0x0\t__thiscall\tvoid\t1\tSynth_Cover\tmember\n"
+                      "0x00401030\t0x1030\t16\t16\tgproc\tSynth_SysBase::Make\t?Make@Synth_SysBase@@UAEPAVSynth_RetBase@@XZ\t0\tsynth.obj\tc:\\\\sourcecode\\\\asura_root\\\\asura\\\\independent\\\\core\\\\synth_cover.h\t20\t21\t0x1012\tSynth_RetBase *Synth_SysBase::Make()\t0\t16\t0\t0x0\t__thiscall\tSynth_RetBase *\t0\tSynth_SysBase\tmember\n"
+                      "0x00401040\t0x1040\t16\t16\tgproc\tSynth_SysDerived::Make\t?Make@Synth_SysDerived@@UAEPAVSynth_RetDerived@@XZ\t0\tsynth.obj\tc:\\\\sourcecode\\\\asura_root\\\\asura\\\\independent\\\\core\\\\synth_cover.h\t30\t31\t0x1012\tSynth_RetDerived *Synth_SysDerived::Make()\t0\t16\t0\t0x0\t__thiscall\tSynth_RetDerived *\t0\tSynth_SysDerived\tmember\n"
+                      "0x00401050\t0x1050\t16\t16\tgproc\tSynth_SeqT<void>::Synth_SeqT<void>\t??0?$Synth_SeqT@X@@QAE@XZ\t0\tsynth.obj\tc:\\\\sourcecode\\\\asura_root\\\\asura\\\\independent\\\\core\\\\synth_seq.h\t10\t11\t0x1012\tvoid Synth_SeqT<void>::Synth_SeqT<void>()\t0\t16\t0\t0x0\t__thiscall\tvoid\t0\tSynth_SeqT<void>\tmember\n"
+                      "0x00401060\t0x1060\t16\t16\tgproc\tSynth_Seq::F\t?F@Synth_Seq@@QAEXXZ\t0\tsynth.obj\tc:\\\\sourcecode\\\\asura_root\\\\asura\\\\independent\\\\core\\\\synth_seq.h\t20\t21\t0x1012\tvoid Synth_Seq::F()\t0\t16\t0\t0x0\t__thiscall\tvoid\t0\tSynth_Seq\tmember\n"
+                      "0x00401070\t0x1070\t16\t16\tgproc\tSynth_Lib<Synth_RetBase>::Add\t?Add@?$Synth_Lib@VSynth_RetBase@@@@QAEXH@Z\t0\tsynth.obj\tc:\\\\sourcecode\\\\asura_root\\\\asura\\\\independent\\\\core\\\\synth_lib.h\t10\t11\t0x1012\tvoid Synth_Lib<Synth_RetBase>::Add(int)\t0\t16\t0\t0x0\t__thiscall\tvoid\t1\tSynth_Lib<Synth_RetBase>\tmember\n"
+                      "0x00401080\t0x1080\t16\t16\tgproc\tSynth_VRoot::F\t?F@Synth_VRoot@@QAEXXZ\t0\tsynth.obj\tc:\\\\sourcecode\\\\asura_root\\\\asura\\\\independent\\\\core\\\\synth_diamond.h\t10\t11\t0x1012\tvoid Synth_VRoot::F()\t0\t16\t0\t0x0\t__thiscall\tvoid\t0\tSynth_VRoot\tmember\n"
+                      "0x00401090\t0x1090\t16\t16\tgproc\tSynth_VLeft::F\t?F@Synth_VLeft@@QAEXXZ\t0\tsynth.obj\tc:\\\\sourcecode\\\\asura_root\\\\asura\\\\independent\\\\core\\\\synth_diamond.h\t20\t21\t0x1012\tvoid Synth_VLeft::F()\t0\t16\t0\t0x0\t__thiscall\tvoid\t0\tSynth_VLeft\tmember\n"
+                      "0x004010A0\t0x10A0\t16\t16\tgproc\tSynth_VRight::F\t?F@Synth_VRight@@QAEXXZ\t0\tsynth.obj\tc:\\\\sourcecode\\\\asura_root\\\\asura\\\\independent\\\\core\\\\synth_diamond.h\t30\t31\t0x1012\tvoid Synth_VRight::F()\t0\t16\t0\t0x0\t__thiscall\tvoid\t0\tSynth_VRight\tmember\n"
+                      "0x004010B0\t0x10B0\t16\t16\tgproc\tSynth_Diamond::F\t?F@Synth_Diamond@@QAEXXZ\t0\tsynth.obj\tc:\\\\sourcecode\\\\asura_root\\\\asura\\\\independent\\\\core\\\\synth_diamond.h\t40\t41\t0x1012\tvoid Synth_Diamond::F()\t0\t16\t0\t0x0\t__thiscall\tvoid\t0\tSynth_Diamond\tmember\n"));
+    REQUIRE(write_tsv(dir, "locals.tsv", "# func_va\tkind\toffset\tregister\ttype_hex\ttype_name\tname\tdepth\tlength\tdecl\tva\tvalue\tparam\n"));
+    REQUIRE(write_tsv(dir, "globals.tsv", "# va\trva\tkind\tname\ttype_hex\ttype_name\tmod\tfunc_va\tsize\tcontrib_mod\tdecl\n"));
+    REQUIRE(write_tsv(dir, "vtables.tsv", "# va\tname\tclass\tslot\tslot_va\ttarget_va\ttarget_name\tthunk_va\tfor_class\n"));
+
+    Tables ts;
+    memset(&ts, 0, sizeof ts);
+    ts.dir = dir;
+    char *argv[] = {"--bank", "--all", "--out", out_dir};
+    CHECK_U64((u64)cmd_header_bank(&ts, 4, argv), 0);
+
+    /* Verify Synth_Cover.h: unnamed union array unwrapped, -2147483648 rewritten, top-level const stripped,
+     * covariant virtual return #includes Synth_RetDerived.h */
+    {
+        char *p = path_join(out_dir, "Asura\\Independent\\Core\\Synth_Cover.h");
+        char *txt = NULL;
+        REQUIRE(fs_read_text(p, &txt, NULL, NULL));
+        CHECK(strstr(txt, "<unnamed-type-") == NULL);
+        CHECK(strstr(txt, "} m_flags[2];") != NULL);
+        CHECK(strstr(txt, "FLAG_MIN = (-2147483647 - 1),") != NULL);
+        CHECK(strstr(txt, "void Touch(int);") != NULL);
+        CHECK(strstr(txt, "#include \"Core/Synth_RetDerived.h\"") != NULL);
+        free(txt), free(p);
+    }
+    /* Verify Synth_Seq.h: 1-instance explicit specialisation + nested Node<void> + ?$ skipped + ctor stripped */
+    {
+        char *p = path_join(out_dir, "Asura\\Independent\\Core\\Synth_Seq.h");
+        char *txt = NULL;
+        REQUIRE(fs_read_text(p, &txt, NULL, NULL));
+        CHECK(strstr(txt, "template <typename T> class Synth_SeqT;") != NULL);
+        CHECK(strstr(txt, "template <>") != NULL);
+        CHECK(strstr(txt, "class Synth_SeqT<void>") != NULL);
+        CHECK(strstr(txt, "template <typename T> class Node;") != NULL);
+        CHECK(strstr(txt, "class Node<void>") != NULL);
+        CHECK(strstr(txt, "Node();") != NULL);
+        CHECK(strstr(txt, "Synth_SeqT();") != NULL);
+        CHECK(strstr(txt, "?$Node@X") == NULL);
+        free(txt), free(p);
+    }
+    /* Verify Synth_Lib.h: generalized nested class Functor defined completely + #includes Synth_RetBase.h */
+    {
+        char *p = path_join(out_dir, "Asura\\Independent\\Core\\Synth_Lib.h");
+        char *txt = NULL;
+        REQUIRE(fs_read_text(p, &txt, NULL, NULL));
+        CHECK(strstr(txt, "#include \"Core/Synth_RetBase.h\"") != NULL);
+        CHECK(strstr(txt, "class Functor {") != NULL);
+        CHECK(strstr(txt, "virtual void Run(const T &);") != NULL);
+        CHECK(strstr(txt, "Synth_RetBase m_dep;") != NULL);
+        CHECK(strstr(txt, "void Add(int);") != NULL);
+        free(txt), free(p);
+    }
+    /* Verify Synth_Diamond.h: C4250 pragma wrapper around diamond class only */
+    {
+        char *p = path_join(out_dir, "Asura\\Independent\\Core\\Synth_Diamond.h");
+        char *txt = NULL;
+        REQUIRE(fs_read_text(p, &txt, NULL, NULL));
+        CHECK(strstr(txt, "#pragma warning(push)\n#pragma warning(disable : 4250)\nclass Synth_Diamond") != NULL);
+        CHECK(strstr(txt, "#pragma warning(pop)") != NULL);
+        free(txt), free(p);
+    }
+
+    for (int i = 0; i < T_COUNT; i++)
+        if (ts.loaded[i]) tsv_free(&ts.t[i]);
+    free(out_dir), free(dir);
+    return 0;
+}
+
 static int run(int argc, char **argv) {
     if (test_printer()) return 1;
     if (test_pick_busy()) return 1;
@@ -1214,6 +1402,7 @@ static int run(int argc, char **argv) {
         return 0;
     }
     int rc = test_fixture(argv[1], argv[2]);
+    if (!rc) rc = test_bank_fixes(argv[2]);
     return rc == TEST_SKIP ? 0 : rc;
 }
 
