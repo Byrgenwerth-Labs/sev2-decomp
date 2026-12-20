@@ -6,7 +6,23 @@ public:
     static void AddCommands();
     static void AddVariables();
     static int GetMissionIndex();
-    static void SetMissionIndex(int iIndex);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0150BE50
+    static void SetMissionIndex(int iIndex) { s_iMissionIndex = iIndex; }
     static void CalculateBottlesCollected();
     static void CalculateGoldCollected();
 private:
