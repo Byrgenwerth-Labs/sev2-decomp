@@ -676,6 +676,71 @@ void Asura_Graph<T>::SetClampingValues(bool bUseClampMin, bool bUseClampMax, flo
     m_pxGraphSourceData->m_fClampMax = fMaxClamp;
     Update();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <typename T>
+void Asura_Graph<T>::Update()
+{
+    ApplyClamp();
+    ReCalculateEndPoints();
+    ReCalculateDiscreteSamples();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 template <typename T>
 T Asura_Graph<T>::GetValueAtTime(float fTime) const
 {
@@ -710,93 +775,29 @@ T Asura_Graph<T>::GetValueAtTime(float fTime) const
         return GetValueAtTime_Discrete(fTime);
     }
 }
-template <typename T>
-void Asura_Graph<T>::Update()
-{
-    ApplyClamp();
-    ReCalculateEndPoints();
-    ReCalculateDiscreteSamples();
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 template <typename T>
 unsigned int Asura_Graph<T>::GetNumDiscreteSamples() const
 {
     return m_uNumberOfDiscreteSamples;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1120,7 +1121,6 @@ void Asura_Graph<T>::CopyFrom(const Asura_Graph<T> &xOriginal)
 
 
 
-
 template <typename T>
 void Asura_Graph<T>::ApplyClamp()
 {
@@ -1151,6 +1151,7 @@ void Asura_Graph<T>::ClampValue(T &xValue) const
         ClampToMaximum(xValue, m_pxGraphSourceData->m_fClampMax);
     }
 }
+
 
 
 
@@ -1216,7 +1217,6 @@ void Asura_Graph<T>::ReCalculateDiscreteSamples()
         }
     }
 }
-
 
 // match: 0x00C4BB90
 template <typename T>
