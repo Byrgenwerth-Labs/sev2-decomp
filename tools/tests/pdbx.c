@@ -709,6 +709,125 @@ static int test_module_aware_types(const char *base_dir) {
     return 0;
 }
 
+/* Union bitfield grouping in udt_write (used by `type` and `header`) and udt_emit_member_run (`header --bank`). */
+static int test_union_bitfields(const char *base_dir) {
+    char *dir = path_join(base_dir, "union_bf");
+    REQUIRE(fs_mkdirs(dir));
+
+    static const char types_tsv[] =
+        "# ti_hex\tkind\tname\tsize\tfwdref\tunique\tfields_hex\tdetail\tcomplete_hex\tproperty_hex\tndefs\n"
+        "0x1000\tbitfield\tunsigned int : 3\t4\t0\t\t\ttype=0x0075 bits=3 pos=0\t\t0x0000\t0\n"
+        "0x1001\tbitfield\tunsigned int : 7\t4\t0\t\t\ttype=0x0075 bits=7 pos=3\t\t0x0000\t0\n"
+        "0x1002\tbitfield\tunsigned int : 1\t4\t0\t\t\ttype=0x0075 bits=1 pos=10\t\t0x0000\t0\n"
+        "0x1003\tbitfield\tunsigned int : 1\t4\t0\t\t\ttype=0x0075 bits=1 pos=0\t\t0x0000\t0\n"
+        "0x1004\tbitfield\tunsigned int : 1\t4\t0\t\t\ttype=0x0075 bits=1 pos=1\t\t0x0000\t0\n"
+        "0x1005\tclass\tNode\t12\t0\tVNode@@\t0x2000\tcount=8\t\t0x0200\t1\n"
+        "0x1006\tstructure\tBfFirst\t4\t0\tUBfFirst@@\t0x2001\tcount=3\t\t0x0200\t1\n"
+        "0x1007\tunion\tExplicitUnion\t4\t0\tTExplicitUnion@@\t0x2002\tcount=5\t\t0x0200\t1\n"
+        "0x1008\tstructure\tPlainBf\t4\t0\tUPlainBf@@\t0x2003\tcount=2\t\t0x0200\t1\n";
+
+    static const char members_tsv[] =
+        "# owner_ti_hex\towner\tkind\toffset\ttype_hex\ttype_name\tname\tattr\tvtoff\tdecl\tbitpos\tbitlen\n"
+        /* Node: scalar + 3 consecutive bitfields at 0x0, then 2 scalars at 0x4 */
+        "0x1005\tNode\tmember\t0\t0x0075\tunsigned int\tm_uFlags\tpublic\t\tunsigned int m_uFlags\t\t\n"
+        "0x1005\tNode\tmember\t0\t0x1000\tunsigned int : 3\tm_eType\tpublic\t\tunsigned int m_eType : 3\t0\t3\n"
+        "0x1005\tNode\tmember\t0\t0x1001\tunsigned int : 7\tm_uBone\tpublic\t\tunsigned int m_uBone : 7\t3\t7\n"
+        "0x1005\tNode\tmember\t0\t0x1002\tunsigned int : 1\tm_bKill\tpublic\t\tunsigned int m_bKill : 1\t10\t1\n"
+        "0x1005\tNode\tmember\t4\t0x0075\tunsigned int\tm_uMeta\tpublic\t\tunsigned int m_uMeta\t\t\n"
+        "0x1005\tNode\tmember\t4\t0x0075\tunsigned int\tm_uEnt\tpublic\t\tunsigned int m_uEnt\t\t\n"
+        /* BfFirst: bitfields BEFORE overlapping scalar */
+        "0x1006\tBfFirst\tmember\t0\t0x1003\tunsigned int : 1\tm_bA\tpublic\t\tunsigned int m_bA : 1\t0\t1\n"
+        "0x1006\tBfFirst\tmember\t0\t0x1004\tunsigned int : 1\tm_bB\tpublic\t\tunsigned int m_bB : 1\t1\t1\n"
+        "0x1006\tBfFirst\tmember\t0\t0x0075\tunsigned int\tm_uRaw\tpublic\t\tunsigned int m_uRaw\t\t\n"
+        /* ExplicitUnion: scalar + two separate bitfield arms (resetting bitpos to 0) */
+        "0x1007\tExplicitUnion\tmember\t0\t0x0075\tunsigned int\tm_uRaw\tpublic\t\tunsigned int m_uRaw\t\t\n"
+        "0x1007\tExplicitUnion\tmember\t0\t0x1003\tunsigned int : 1\tm_bA\tpublic\t\tunsigned int m_bA : 1\t0\t1\n"
+        "0x1007\tExplicitUnion\tmember\t0\t0x1004\tunsigned int : 1\tm_bB\tpublic\t\tunsigned int m_bB : 1\t1\t1\n"
+        "0x1007\tExplicitUnion\tmember\t0\t0x1000\tunsigned int : 3\tm_uX\tpublic\t\tunsigned int m_uX : 3\t0\t3\n"
+        "0x1007\tExplicitUnion\tmember\t0\t0x1001\tunsigned int : 7\tm_uY\tpublic\t\tunsigned int m_uY : 7\t3\t7\n"
+        /* PlainBf: non-overlapping bitfields (must NOT wrap in union or struct) */
+        "0x1008\tPlainBf\tmember\t0\t0x1003\tunsigned int : 1\tm_bP\tpublic\t\tunsigned int m_bP : 1\t0\t1\n"
+        "0x1008\tPlainBf\tmember\t0\t0x1004\tunsigned int : 1\tm_bQ\tpublic\t\tunsigned int m_bQ : 1\t1\t1\n";
+
+    char *tp = path_join(dir, "types.tsv"), *mp = path_join(dir, "members.tsv");
+    REQUIRE(fs_write_atomic(tp, types_tsv, sizeof types_tsv - 1));
+    REQUIRE(fs_write_atomic(mp, members_tsv, sizeof members_tsv - 1));
+    free(tp), free(mp);
+
+    Tables ts;
+    memset(&ts, 0, sizeof ts);
+    ts.dir = dir;
+
+    /* 1. Node */
+    {
+        Writer w = {{0}, 1};
+        udt_write(&ts, 5, &w, 0, NULL);
+        const char *out = sb_cstr(&w.out);
+        CHECK(strstr(out, "    union {\n"
+                          "        /* 0x0000 */ unsigned int m_uFlags;\n"
+                          "        struct {\n"
+                          "            /* 0x0000:0 */ unsigned int m_eType : 3;\n"
+                          "            /* 0x0000:3 */ unsigned int m_uBone : 7;\n"
+                          "            /* 0x0000:10 */ unsigned int m_bKill : 1;\n"
+                          "        };\n"
+                          "    };\n") != NULL);
+        CHECK(strstr(out, "    union {\n"
+                          "        /* 0x0004 */ unsigned int m_uMeta;\n"
+                          "        /* 0x0004 */ unsigned int m_uEnt;\n"
+                          "    };\n") != NULL);
+        sb_free(&w.out);
+    }
+
+    /* 2. BfFirst (bitfields before scalar) */
+    {
+        Writer w = {{0}, 1};
+        udt_write(&ts, 6, &w, 0, NULL);
+        const char *out = sb_cstr(&w.out);
+        CHECK(strstr(out, "    union {\n"
+                          "        struct {\n"
+                          "            /* 0x0000:0 */ unsigned int m_bA : 1;\n"
+                          "            /* 0x0000:1 */ unsigned int m_bB : 1;\n"
+                          "        };\n"
+                          "        /* 0x0000 */ unsigned int m_uRaw;\n"
+                          "    };\n") != NULL);
+        sb_free(&w.out);
+    }
+
+    /* 3. ExplicitUnion (scalar + two separate bitfield arms) */
+    {
+        Writer w = {{0}, 1};
+        udt_write(&ts, 7, &w, 0, NULL);
+        const char *out = sb_cstr(&w.out);
+        CHECK(strstr(out, "    /* 0x0000 */ unsigned int m_uRaw;\n"
+                          "    struct {\n"
+                          "        /* 0x0000:0 */ unsigned int m_bA : 1;\n"
+                          "        /* 0x0000:1 */ unsigned int m_bB : 1;\n"
+                          "    };\n"
+                          "    struct {\n"
+                          "        /* 0x0000:0 */ unsigned int m_uX : 3;\n"
+                          "        /* 0x0000:3 */ unsigned int m_uY : 7;\n"
+                          "    };\n") != NULL);
+        sb_free(&w.out);
+    }
+
+    /* 4. PlainBf (no union/struct wrapper) */
+    {
+        Writer w = {{0}, 1};
+        udt_write(&ts, 8, &w, 0, NULL);
+        const char *out = sb_cstr(&w.out);
+        CHECK(strstr(out, "union {") == NULL);
+        CHECK(strstr(out, "    struct {") == NULL);
+        CHECK(strstr(out, "    /* 0x0000:0 */ unsigned int m_bP : 1;\n"
+                          "    /* 0x0000:1 */ unsigned int m_bQ : 1;\n") != NULL);
+        sb_free(&w.out);
+    }
+
+    for (int i = 0; i < T_COUNT; i++)
+        if (ts.loaded[i]) tsv_free(&ts.t[i]);
+    free(dir);
+    return 0;
+}
+
 static int test_fixture(const char *dir, const char *out) {
     char *pdb = path_join(dir, "pdbx_fixture.pdb"), *exe = path_join(dir, "pdbx_fixture.exe");
     if (!fs_is_file(pdb) || !fs_is_file(exe)) {
@@ -855,6 +974,7 @@ static int test_fixture(const char *dir, const char *out) {
     if (!rc) rc = test_lift(out, exe, &t[0]);
     if (!rc) rc = test_place(out, exe, &t[0]);
     if (!rc) rc = test_module_aware_types(out);
+    if (!rc) rc = test_union_bitfields(out);
     for (int i = 0; i < T_COUNT; i++) tsv_free(&t[i]);
     free(pdb), free(exe);
     return rc;
