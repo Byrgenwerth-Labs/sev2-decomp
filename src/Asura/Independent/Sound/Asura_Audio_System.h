@@ -10,7 +10,26 @@ class Asura_Audio_Voice;
 class Asura_Audio_Buffer;
 class Asura_LOS_OutputData;
 class Asura_Audio_StreamInfo;
-class Asura_Audio_Reverb;
+class Asura_Audio_Reverb {
+public:
+    Asura_Audio_Reverb(const Asura_Audio_Reverb *pxA, const Asura_Audio_Reverb *pxB, const float fLerp);
+    Asura_Audio_Reverb();
+    bool operator==(const Asura_Audio_Reverb &xReverb);
+
+    Asura_String m_xName;
+    int m_iRoom;
+    int m_iRoomHF;
+    float m_fRoomRolloffFactor;
+    float m_fDecayTime;
+    float m_fDecayHFRatio;
+    int m_iReflections;
+    float m_fReflectionsDelay;
+    int m_iReverb;
+    float m_fReverbDelay;
+    float m_fDiffusion;
+    float m_fDensity;
+    float m_fHFReference;
+};
 
 template<typename T> class Asura_TemplateHashTree;
 template<typename T, typename TKey, unsigned int N> class Asura_ResourceSet;
