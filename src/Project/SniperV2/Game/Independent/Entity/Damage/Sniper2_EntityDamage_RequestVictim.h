@@ -261,7 +261,6 @@ public:
 
 
 
-
 };
 
 // pdbx: 0xF55D, 72 bytes, vtable 0x019E778C
@@ -320,45 +319,6 @@ inline Sniper2_EntityDamage_Request::Sniper2_EntityDamage_Request(const unsigned
 {
 }
 
-// match: 0x016077A0
-inline Sniper2_EntityDamage_Request &Sniper2_EntityDamage_Request::operator=(const Sniper2_EntityDamage_Request &xOther)
-{
-    m_uFromMarkerPointHash = xOther.m_uFromMarkerPointHash;
-    Sniper2_EntityDamage::operator=(xOther);
-    return *this;
-}
-
-// match: 0x016070F0
-inline Sniper2_EntityDamage_RequestSpatial::Sniper2_EntityDamage_RequestSpatial()
-{
-}
-
-// match: 0x01607710
-inline Sniper2_EntityDamage_RequestSpatial &Sniper2_EntityDamage_RequestSpatial::operator=(const Sniper2_EntityDamage_RequestSpatial &xOther)
-{
-    m_fMaxImpulseStrength = xOther.m_fMaxImpulseStrength;
-    m_uIgnoreGuid = xOther.m_uIgnoreGuid;
-    m_uCollisionTypeHash = xOther.m_uCollisionTypeHash;
-    Sniper2_EntityDamage_Request::operator=(xOther);
-    return *this;
-}
-
-// match: 0x01607080
-inline Sniper2_EntityDamage_RequestRadial::Sniper2_EntityDamage_RequestRadial()
-{
-}
-
-// match: 0x01607670
-inline Sniper2_EntityDamage_RequestRadial &Sniper2_EntityDamage_RequestRadial::operator=(const Sniper2_EntityDamage_RequestRadial &xOther)
-{
-    m_fRadiusFor100PercentDamage = xOther.m_fRadiusFor100PercentDamage;
-    m_fRadiusFor0PercentDamage = xOther.m_fRadiusFor0PercentDamage;
-    m_bPerformLOSTest = xOther.m_bPerformLOSTest;
-    m_xOrigin = xOther.m_xOrigin;
-    Sniper2_EntityDamage_RequestSpatial::operator=(xOther);
-    return *this;
-}
-
 // match: 0x01607E80
 inline Sniper2_EntityDamage_RequestVictim &Sniper2_EntityDamage_RequestVictim::operator=(const Sniper2_EntityDamage_RequestVictim &xOther)
 {
@@ -379,5 +339,43 @@ inline Sniper2_EntityDamage_RequestVictim &Sniper2_EntityDamage_RequestVictim::o
     m_bHeadshot = xOther.m_bHeadshot;
     m_bGutshot = xOther.m_bGutshot;
     Sniper2_EntityDamage_Request::operator=(xOther);
+    return *this;
+}
+
+// match: 0x016077A0
+inline Sniper2_EntityDamage_Request &Sniper2_EntityDamage_Request::operator=(const Sniper2_EntityDamage_Request &xOther)
+{
+    m_uFromMarkerPointHash = xOther.m_uFromMarkerPointHash;
+
+    Sniper2_EntityDamage::operator=(xOther);
+    return *this;
+}
+
+// match: 0x016070F0
+inline Sniper2_EntityDamage_RequestSpatial::Sniper2_EntityDamage_RequestSpatial() {}
+
+// match: 0x01607710
+inline Sniper2_EntityDamage_RequestSpatial &Sniper2_EntityDamage_RequestSpatial::operator=(const Sniper2_EntityDamage_RequestSpatial &xOther)
+{
+    m_fMaxImpulseStrength = xOther.m_fMaxImpulseStrength;
+    m_uIgnoreGuid = xOther.m_uIgnoreGuid;
+    m_uCollisionTypeHash = xOther.m_uCollisionTypeHash;
+
+    Sniper2_EntityDamage_Request::operator=(xOther);
+    return *this;
+}
+
+// match: 0x01607080
+inline Sniper2_EntityDamage_RequestRadial::Sniper2_EntityDamage_RequestRadial() {}
+
+// match: 0x01607670
+inline Sniper2_EntityDamage_RequestRadial &Sniper2_EntityDamage_RequestRadial::operator=(const Sniper2_EntityDamage_RequestRadial &xOther)
+{
+    m_fRadiusFor100PercentDamage = xOther.m_fRadiusFor100PercentDamage;
+    m_fRadiusFor0PercentDamage = xOther.m_fRadiusFor0PercentDamage;
+    m_bPerformLOSTest = xOther.m_bPerformLOSTest;
+    m_xOrigin = xOther.m_xOrigin;
+
+    Sniper2_EntityDamage_RequestSpatial::operator=(xOther);
     return *this;
 }
