@@ -63,6 +63,10 @@ static inline T Min(const T &tA, const T &tB)
 {
     return (tA < tB) ? tA : tB;
 }
+
+static inline float Abs(float f)
+{
+    return fabsf(f);
 }
 
 
@@ -196,19 +200,42 @@ static inline T Min(const T &tA, const T &tB)
 
 
 
+static inline float ArcSine(float sine)
+{
+    return asinf(sine);
+}
 
 
 
 
+static inline float ArcTangent(float x, float y)
+{
+    return atan2f(x, y);
+}
 
+// RULE-EXCEPTION: R18, original PC x86 SinCos helper uses inline __asm fsincos (PDB flags 0x228)
+static inline void SinCos(float fAngle, float &fOutputSine, float &fOutputCos)
+{
+    float c;
+    float s;
+    __asm
+    {
 
 
 
 
 
 
+        fld fAngle
+        fsincos
+        fstp c
+        fstp s
+    }
 
+    fOutputCos = c;
+    fOutputSine = s;
 
+}
 
 
 
@@ -218,12 +245,17 @@ static inline T Min(const T &tA, const T &tB)
 
 
 
+static inline float Sqrt(float f)
+{
 
 
 
 
 
+    _mm_store_ss(&f, _mm_sqrt_ss(_mm_load_ss(&f)));
+    return f;
 
+}
 
 
 
@@ -253,38 +285,6 @@ static inline T Min(const T &tA, const T &tB)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-namespace Asura_Maths {
 
 // match: 0x011E5410
 static inline int FloatToInt_Chop(float f)
@@ -293,3 +293,904 @@ static inline int FloatToInt_Chop(float f)
 }
 
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline Asura_Vector_3 &Asura_Vector_3::RandomDirection(Asura_RandomGenerator *pxRNG)
+{
+    float fLength2;
+    do
+    {
+
+
+
+
+        x = pxRNG->GetFloat(-1.0f, 1.0f);
+        y = pxRNG->GetFloat(-1.0f, 1.0f);
+        z = pxRNG->GetFloat(-1.0f, 1.0f);
+
+        fLength2 = x * x + y * y + z * z;
+
+    } while (fLength2 > 1.0f || fLength2 == 0.0f);
+
+    fLength2 = 1.0f / Asura_Maths::Sqrt(fLength2);
+
+    x *= fLength2;
+    y *= fLength2;
+    z *= fLength2;
+
+
+    return *this;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BD93B0
+inline Asura_Euler_3::Asura_Euler_3(float x0, float y0, float z0)
+{
+    x = x0;
+    y = y0;
+    z = z0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BD9420
+inline void Asura_Quat::ToEuler(Asura_Euler_3 &xEuler) const
+{
+
+
+
+
+    float fXX = x * x;
+    float fYY = y * y;
+    float fZZ = z * z;
+
+    float fXY = x * y;
+    float fXZ = x * z;
+    float fYZ = y * z;
+    float fWX = w * x;
+    float fWY = w * y;
+    float fWZ = w * z;
+
+
+
+
+
+    float fSineX = (fWX - fYZ) * 2.0f;
+
+    if (fSineX <= -1.0f)
+    {
+        xEuler.x = -Pi * 0.5f;
+    }
+    else if (fSineX >= 1.0f)
+    {
+        xEuler.x = Pi * 0.5f;
+    }
+    else
+    {
+        xEuler.x = Asura_Maths::ArcSine(fSineX);
+    }
+
+
+
+    xEuler.y = Asura_Maths::ArcTangent((fXZ + fWY) * 2.0f, 1.0f - (fXX + fYY) * 2.0f);
+
+    xEuler.z = Asura_Maths::ArcTangent((fXY + fWZ) * 2.0f, 1.0f - (fXX + fZZ) * 2.0f);
+}
+
+// match: 0x00BD9860
+inline void Asura_Quat::FromEuler(const Asura_Euler_3 &e)
+{
+    float fCx, fCy, fCz, fSx, fSy, fSz;
+    Asura_Maths::SinCos(e.x * 0.5f, fSx, fCx);
+    Asura_Maths::SinCos(e.y * 0.5f, fSy, fCy);
+    Asura_Maths::SinCos(e.z * 0.5f, fSz, fCz);
+
+
+    w = fCx * fCy * fCz + fSx * fSy * fSz;
+    x = fSx * fCy * fCz + fCx * fSy * fSz;
+    y = fCx * fSy * fCz - fSx * fCy * fSz;
+    z = fCx * fCy * fSz - fSx * fSy * fCz;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline void Asura_Quat::Normalise()
+{
+    const float m = Asura_Maths::Sqrt(x * x + y * y + z * z + w * w);
+
+    if (m > 0.0f)
+    {
+        const float rm = 1.0f / m;
+        x *= rm;
+        y *= rm;
+        z *= rm;
+        w *= rm;
+    }
+}
+
