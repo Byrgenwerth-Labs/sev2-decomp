@@ -1,13 +1,12 @@
 #pragma once
 
 #include "Rendering/Asura_Colour.h"
+#include "Collections/Asura_Collection_BinaryTree.h"
+#include "Collections/Asura_Collection_HashTable.h"
+#include "Core/Asura_GeneralPurposeFunctors.h"
 
 class Asura_Animation;
-template <typename T1, typename T2, typename T3> class Asura_Collection_BinaryTree;
-template <typename T1, typename T2, typename T3> class Asura_Collection_HashTable;
 template <typename T> class Asura_ConstReferenceWrapper;
-template <typename T> struct Asura_Default_Hash;
-namespace Asura_GeneralPurposeFunctors { template <typename T> struct LessThan; }
 class Asura_MaterialResponse_Override_HashTableWrapper;
 class Asura_TextureAnimationController;
 
@@ -172,6 +171,12 @@ protected:
     /* 0x0004 */ unsigned int m_uOverrideHashID;
 };
 
+// pdbx: 0x6241, 8 bytes
+class Asura_MaterialResponse_Override_HashTableWrapper : public Asura_MaterialResponse_Override {
+public:
+    unsigned int GetHashID() const;
+};
+
 // pdbx: 0x6258, 8 bytes
 class Asura_MaterialResponse_OverrideMap {
 public:
@@ -268,3 +273,26 @@ private:
     static void (__cdecl *s_pfnMaterialProjectContextCallback)(unsigned int, unsigned int);
     static void (__cdecl *s_pfnAlbedoModifierCallback)(const Asura_Animation *const, const unsigned int, Asura_RGBA &);
 };
+
+// match: 0x00C40030
+inline void Asura_MaterialResponse_Override::SetOverrideHashID(const unsigned int uHashID)
+{
+    m_uOverrideHashID = uHashID;
+}
+
+// match: 0x00C40080
+inline Asura_MaterialResponse_Override *Asura_MaterialResponse_OverrideMap::GetOverride(const unsigned int uHash)
+{
+    return m_pxOverrides->Find(uHash);
+}
+
+// match: 0x00C400E0
+inline Asura_MaterialResponse_OverrideMap *Asura_MaterialResponse_System::GetOverrideMap(const unsigned int uHash)
+{
+    OverrideMapCollection::Iterator xIterator = s_xOverrideMaps.FindIterator(uHash);
+    if (xIterator.IsValid()) {
+        return xIterator.GetDataPointer();
+    } else {
+        return NULL;
+    }
+}

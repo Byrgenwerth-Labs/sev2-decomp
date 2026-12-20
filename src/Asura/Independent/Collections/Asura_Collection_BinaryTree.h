@@ -23,7 +23,7 @@ public:
     {
     }
 
-    KeyType GetKey() const;
+    KeyType GetKey() const { return m_xKeyDataPair.GetValue1(); }
     // match: 0x00BEBAF0
     void UpdateBalanceFactorAndDepth()
     {
@@ -33,6 +33,11 @@ public:
         m_usDepth = Asura_Maths::Max<unsigned short>(usLeftDepth, usRightDepth);
     }
     static Node *Insert(const bool bAutoBalance, Node &xItem, Node *&pxRoot);
+    static Node **Find(const KeyType xKey, const Node *pxRoot);
+    void GetData(DataType *&pxData);
+    bool Compare(const Node &xOther) const;
+    Node *GetLowerNode() { return m_pxLower; }
+    Node *GetHigherNode() { return m_pxHigher; }
 
     unsigned short CalculateDepth() const
     {
@@ -42,7 +47,7 @@ public:
     }
 
 private:
-    int Compare(const KeyType xKey, int iDummy = 0) const;
+    int Compare(const KeyType xKey, const int iComparison = 0) const;
     static void ReBalance(Node *&pxRoot);
     Asura_CollectionNode_BinaryTree(const Asura_CollectionNode_BinaryTree &);
     Asura_CollectionNode_BinaryTree();
@@ -57,6 +62,7 @@ private:
 
 template <class KeyT, class DataT, class CmpT = Asura_GeneralPurposeFunctors::LessThan<KeyT> >
 class Asura_Collection_BinaryTree : public Asura_Collection {
+    friend class Asura_ConstIterator_BinaryTree<Asura_Collection_BinaryTree<KeyT, DataT, CmpT>, DataT>;
 public:
     typedef Asura_Collection PARENT;
     typedef Asura_Collection_BinaryTree<KeyT, DataT, CmpT> THIS_CLASS;
@@ -77,10 +83,13 @@ public:
     ~Asura_Collection_BinaryTree() { Clear(); }
 
     void Clear();
+    Iterator FindIterator(const KeyType xKey);
     ConstIterator FindIterator(const KeyType) const;
     Iterator InsertReturningIterator(const KeyType xKey, DataType xData);
+    Node *GetRootNode() const { return m_pxFirstRoot; }
 
 private:
+    Node **FindNode(const KeyType xKey) const;
     Node *InsertReturningNode(const KeyType xKey, DataType xData);
     Node *AllocateNode(const KeyType xKey, DataType xData);
     void DeallocateNode(Node *pxNode);
@@ -1012,91 +1021,79 @@ Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::InsertReturningNode(const KeyTyp
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class KeyType, class DataType, class CmpType>
+inline void Asura_CollectionNode_BinaryTree<KeyType, DataType, CmpType>::GetData(DataType *&pxData)
+{
+    pxData = m_xKeyDataPair.GetPointer2();
+}
+
+template <class KeyType, class DataType, class CmpType>
+inline bool Asura_CollectionNode_BinaryTree<KeyType, DataType, CmpType>::Compare(const Node &xOther) const
+{
+    const KeyType xKey = xOther.GetKey();
+    const int iResult = Compare(xKey, 0);
+    return iResult < 0;
+}
+
+template <class KeyType, class DataType, class CmpType>
+inline int Asura_CollectionNode_BinaryTree<KeyType, DataType, CmpType>::Compare(const KeyType xKey, const int iComparison) const
+{
+    if (iComparison < 0) {
+        return m_pxLower ? -1 : 0;
+    } else if (iComparison > 0) {
+        return m_pxHigher ? 1 : 0;
+    } else {
+        CmpType xCompare;
+        if (xCompare(xKey, GetKey())) {
+            return -1;
+        } else if (xCompare(GetKey(), xKey)) {
+            return 1;
+        } else {
+            return 0;
+        }
+    }
+}
+
+template <class KeyType, class DataType, class CmpType>
+inline typename Asura_CollectionNode_BinaryTree<KeyType, DataType, CmpType>::Node **
+Asura_CollectionNode_BinaryTree<KeyType, DataType, CmpType>::Find(const KeyType xKey, const Node *pxRoot)
+{
+    Node **ppxNode = (Node **)&pxRoot;
+    while (ppxNode != NULL) {
+        Node *pxNode = *ppxNode;
+        if (pxNode == NULL) {
+            return NULL;
+        } else {
+            CmpType xCompare;
+            if (xCompare(xKey, pxNode->GetKey())) {
+                ppxNode = &pxNode->m_pxLower;
+            } else {
+                if (xCompare(pxNode->GetKey(), xKey)) {
+                    ppxNode = &pxNode->m_pxHigher;
+                } else {
+                    return ppxNode;
+                }
+            }
+        }
+    }
+    return NULL;
+}
+
+template <class KeyT, class DataT, class CmpT>
+inline typename Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::Node **
+Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::FindNode(const KeyType xKey) const
+{
+    return Node::Find(xKey, m_pxFirstRoot);
+}
+
+template <class KeyT, class DataT, class CmpT>
+inline typename Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::Iterator
+Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::FindIterator(const KeyType xKey)
+{
+    Node **ppxNode = FindNode(xKey);
+    Node *pxNode = (ppxNode == NULL) ? NULL : *ppxNode;
+    return Asura_CollectionIterator_Factory<Iterator>::Create(*this, pxNode);
+}
 
 // match: 0x00BF23A0
 template <class KeyT, class DataT, class CmpT>
