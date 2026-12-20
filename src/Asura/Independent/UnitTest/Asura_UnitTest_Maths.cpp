@@ -554,8 +554,8 @@ void Asura_MathsRoundTest::PerformTest()
     ASURA_UNITTEST_CHECK(-2.0f == Asura_Maths::Round( -2.49f ));
 }
 // match: 0x01301210
-void Asura_MathsFloatModTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_MathsFloatModTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(0.3f, Asura_Maths::FloatMod(4.3f, 1.0f), 0.000001f);
     ASURA_UNITTEST_CHECK_FLOAT(0.1f, Asura_Maths::FloatMod(5.5f, 0.2f), 0.000001f);
 }

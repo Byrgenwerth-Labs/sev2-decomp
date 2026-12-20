@@ -146,8 +146,8 @@ void QuicksortSortAndSearchTest::PerformTest()
         ASURA_UNITTEST_CHECK_EQUAL(auSortedAscending[u], apxHashIDs[u]->GetHashID());
     }
 }
-
 // match: 0x00CD9070
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void QuicksortStringsSortAndSearchTest::PerformTest()
 {
     const char *aszStrings1[4] = { "banana", "Pear", "Banana", "apple" };
