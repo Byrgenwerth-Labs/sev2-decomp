@@ -70,7 +70,8 @@ public:
     Asura_MaterialResponse::BLEND_MODE GetBlendMode() const;
     // match: 0x00CB7AE0
     Asura_MaterialResponse::RENDER_TYPE GetRenderType() const { return m_eRenderType; }
-    Asura_MaterialResponse::SPECIALFX_MODE GetSpecialFXMode() const;
+    // match: 0x0114C850
+    Asura_MaterialResponse::SPECIALFX_MODE GetSpecialFXMode() const { return m_eSpecialFXMode; }
     const Asura_RGBA &GetWaterReflectionColour() const;
     const Asura_RGBA &GetWaterRefractionColour() const;
     const Asura_RGBA &GetWaterFogColour() const;
@@ -89,7 +90,8 @@ public:
     bool GetIsDecal() const;
     bool GetZPrePass() const;
     bool GetIgnoreSpecularPrelighting() const;
-    bool GetIsRefractive() const;
+    // match: 0x0114D8D0
+    bool GetIsRefractive() const { return m_bRefractive && IsTransparent(); }
     bool GetUseSelfIlluminationGraph() const;
     float GetAlbedoDetailMapUVScale() const;
     float GetAlbedoDetailMapValueScale() const;

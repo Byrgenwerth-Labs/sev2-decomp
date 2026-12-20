@@ -2653,3 +2653,15 @@ private:
     __m128 m_xMaxY;
     __m128 m_xMaxZ;
 };
+
+// match: 0x0114FDD0
+inline void Asura_QuadAABB::GetAABB(Asura_Bounding_Box &xAABB, unsigned int uIndex) const
+{
+    float *pfValues = const_cast<float *>(m_xMinX.m128_f32);
+    xAABB.MinX = pfValues[uIndex];
+    xAABB.MinY = pfValues[uIndex + 4];
+    xAABB.MinZ = pfValues[uIndex + 8];
+    xAABB.MaxX = pfValues[uIndex + 12];
+    xAABB.MaxY = pfValues[uIndex + 16];
+    xAABB.MaxZ = pfValues[uIndex + 20];
+}

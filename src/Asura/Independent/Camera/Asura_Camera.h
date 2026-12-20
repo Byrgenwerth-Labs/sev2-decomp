@@ -314,7 +314,7 @@ public:
     // match: 0x013A4210
     static float GetOneOverTanHalfFovY() { return s_pxCurrentCamera->m_fOneOverTanHalfFovY; }
     static float GetDistanceToNearPlaneCorner();
-    static float GetLODMetric(unsigned int);
+    static float GetLODMetric(unsigned int uCameraIndex = s_uCameraIndex);
     static float GetLODMetricForSphere(const Asura_Vector_3 &, float, unsigned int);
     static const Asura_CameraData &GetCameraData(unsigned int);
     static const Asura_CameraData &GetCurrentCameraData();
