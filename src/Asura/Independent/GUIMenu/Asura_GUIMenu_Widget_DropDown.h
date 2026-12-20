@@ -9,6 +9,7 @@ class Asura_GUIMenu_ConsoleCmd;
 class Asura_GUIMenu_Widget_ListBox;
 struct Asura_Message_GUIMenu_Notify;
 
+// vtable: 0x01970198
 // guess: Asura_GUIMenu_Widget_DropDown: out-of-line functions in Asura_GUIMenu_Widget_DropDown.cpp (31)
 // pdbx: 0x24E45, 316 bytes, vtable 0x01970198
 class Asura_GUIMenu_Widget_DropDown : public Asura_GUIMenu_Widget_Base {

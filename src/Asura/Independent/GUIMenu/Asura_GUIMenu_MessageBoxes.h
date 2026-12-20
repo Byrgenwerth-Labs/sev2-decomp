@@ -1,11 +1,12 @@
 #pragma once
 
-template <typename T> class Asura_Collection_Vector;
-template <typename T> class Asura_LinkList;
-template <typename T> class Asura_ListElt;
+#include "Collections/Asura_Collection_Vector.h"
+#include "Collections/Deprecated/Asura_LinkList.h"
 
+// vtable: 0x0196B448
 // pdbx: 0x236CB, 32 bytes, vtable 0x0196B448
 class Asura_GUIMenu_MessageBox {
+    friend class Asura_GUIMenu_MessageBox_System;
 public:
     enum FLAGS {
         BUTTON_NOBUTTONS = 0,
@@ -48,9 +49,12 @@ public:
     unsigned int GetDefaultText() const;
     unsigned int GetDefaultTextPage() const;
     unsigned int GetTimeOpened() const;
-    unsigned int GetFlags() const;
-    unsigned int GetPriority() const;
-    unsigned int GetNameHash() const;
+    // match: 0x00FA0AD0
+    unsigned int GetFlags() const { return m_uFlags; }
+    // match: 0x00FA0E80
+    unsigned int GetPriority() const { return m_uPriority; }
+    // match: 0x00FA12D0
+    unsigned int GetNameHash() const { return m_uNameHash; }
     static const int s_iMAX_MESSAGEBOXES;
 protected:
     virtual Asura_GUIMenu_MessageBox::RETURN_VALUE OnClickOK(); // vtable +0x04
@@ -58,8 +62,10 @@ protected:
     virtual Asura_GUIMenu_MessageBox::RETURN_VALUE OnUpdate(); // vtable +0x0C
     virtual bool OnPopulate(); // vtable +0x10
     virtual bool OnPopulateNumericLabel(); // vtable +0x14
-    virtual void OnOpen(); // vtable +0x18
-    virtual void OnClose(); // vtable +0x1C
+    // match: 0x00F9F660
+    virtual void OnOpen() {} // vtable +0x18
+    // match: 0x00F9F6A0
+    virtual void OnClose() {} // vtable +0x1C
     virtual bool ShouldOpen(); // vtable +0x20
 private:
     static void UpdateAll();
@@ -70,11 +76,16 @@ private:
     /* 0x0014 */ unsigned int m_uDefaultPageHash;
     /* 0x0018 */ bool m_bDeleteOnClose;
     /* 0x001C */ unsigned int m_uNameHash;
-    static Asura_Collection_Vector<Asura_GUIMenu_MessageBox *> &GetList();
+    // match: 0x00F9F6E0
+    static Asura_Collection_Vector<Asura_GUIMenu_MessageBox *> &GetList() {
+        static Asura_Collection_Vector<Asura_GUIMenu_MessageBox *> ls_xList(20, NULL);
+        return ls_xList;
+    }
 };
 
 // pdbx: 0x236CE, 1 bytes
 class Asura_GUIMenu_MessageBox_System {
+    friend class Asura_GUIMenu_MessageBox;
 public:
     static const unsigned int uARG_CLASS_MESSAGEBOX;
     struct GUIHashes;
@@ -82,7 +93,8 @@ public:
     static void Shutdown();
     static void Update();
     static void AddConsoleCmdsAndVars();
-    static bool IsAnyMsgBoxOpen();
+    // match: 0x00FA1C40
+    static bool IsAnyMsgBoxOpen() { return s_xActiveMessageBoxes.Size() > 0 || IsMsgBoxMenuPageOpen(); }
     static unsigned int GetMessageBoxPageHashID();
     static unsigned int GetLastOpenedMenuHashID();
     static void FreezeGameAndWaitForResponse();

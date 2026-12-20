@@ -19,8 +19,10 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+    // match: 0x014B5740
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x014B5790
+    static const char *GetTypeNameStatic() { return "Can Choose Position"; }
     /* 0x0044 */ int m_iSearchFunctorType;
     /* 0x0048 */ int m_iSearchFunctorParamsType;
     /* 0x004C */ Asura_Navigation::NavigationFunctorParams *m_pxSFParams;
