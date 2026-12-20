@@ -586,13 +586,11 @@ void Asura_GUIMenu_Widget_CheckBox::InitFromConsoleVar()
     m_xConsoleVar.GetBoolValue(m_bIsOn);
 }
 // match: 0x00FC7D20
-// Asura_GUIMenu_Widget_CheckBox::SetConsoleVar
 void Asura_GUIMenu_Widget_CheckBox::SetConsoleVar() const
 {
     m_xConsoleVar.SetBoolValue(m_bIsOn);
 }
 // match: 0x00FC7D90
-// Asura_GUIMenu_Widget_CheckBox::RenderFunctionalAdditionalInfo
 void Asura_GUIMenu_Widget_CheckBox::RenderFunctionalAdditionalInfo(unsigned int &uRow, unsigned int uCol)
 {
     unsigned int uTextColour = 0xFFFFFFFF;
