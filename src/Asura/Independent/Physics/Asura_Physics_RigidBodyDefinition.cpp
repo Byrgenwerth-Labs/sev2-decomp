@@ -233,8 +233,8 @@ Asura_Physics_RigidBody_ObjectMesh *Asura_Physics_RigidBody_ObjectMesh::CreateCu
     return pxMesh;
 }
 
-
 // match: 0x011308C0
+// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 Asura_Physics_RigidBody_ObjectMesh *Asura_Physics_RigidBody_ObjectMesh::CreateCuboid(const Asura_Bounding_Box &xBB)
 {
     Asura_Physics_RigidBody_ObjectMesh *pxMesh = new Asura_Physics_RigidBody_ObjectMesh;
