@@ -26,6 +26,13 @@ typedef struct {
 } LocalStatic;
 
 typedef struct {
+    u32 func_va;
+    u16 reg;    /* Capstone X86_REG_EBP or X86_REG_ESP */
+    i32 offset; /* signed displacement */
+    u32 size;   /* byte size (at least 1) */
+} FrameLocal;
+
+typedef struct {
     const char *root; /* repository root */
     char *src_dir;    /* root\src */
     char *build_dir;  /* root\build */
@@ -47,6 +54,10 @@ typedef struct {
     LocalStatic *local_statics;
     size_t nlocal_statics;
     U32Map local_statics_first; /* func_va -> first index into local_statics */
+    bool frame_locals_loaded;   /* lazy-loaded bprel/regrel/framecookie ranges from locals.tsv + types.tsv */
+    FrameLocal *frame_locals;
+    size_t nframe_locals;
+    U32Map frame_locals_first;  /* func_va -> first index into frame_locals */
     Disasm *dis;
     bool keep;    /* --keep: leave the scratch folders */
     bool verbose; /* --verbose: compile output even on success */
@@ -58,6 +69,8 @@ bool ctx_open(Ctx *c, bool need_target);
 void ctx_close(Ctx *c);
 /* Lazy-loads named ldata rows from locals.tsv (in PDB declaration order) once per context. */
 void ctx_load_local_statics(Ctx *c);
+/* Lazy-loads PDB named-local frame ranges (bprel, ebp/esp regrel, framecookie) from locals.tsv + types.tsv. */
+void ctx_load_frame_locals(Ctx *c);
 
 /* ---- names ----------------------------------------------------------------------------------------------------- */
 
@@ -136,6 +149,15 @@ void unit_log_print(Unit *u);
 /* --cmd: prints the PCH line (when there is one), the unit's line, the working directory and the environment. */
 bool unit_print_cmd(Ctx *c, const Unit *u);
 void unit_free(Unit *u);
+
+/* Compiles `source_path` (a scratch copy) with the unit's rewritten command line in `scratch_dir`, adding
+ * `-I<dirname of u->path>` so relative includes resolve, and optionally `-FAs -Fa<asm_out_path>` when
+ * `asm_out_path` is non-NULL. Copies the PCH's PDB/IDB under the PCH lock. Never modifies src/ or build/obj/. */
+bool unit_compile_scratch(Ctx *c, const Unit *u, const char *source_path, const char *scratch_dir,
+                          const char *obj_out_path, const char *asm_out_path, char **compile_err_out);
+/* Creates a fresh unique scratch directory under build\tmp\ and removes a directory tree. */
+char *unit_scratch_dir(Ctx *c);
+bool unit_remove_tree(const char *dir);
 
 /* Header verification over a real C++ module's command line (reuses match's command construction, PCH and cl runner).
  * Call verify_pick_module + verify_prepare_pch once on the main thread, then verify_compile_snippet from any thread. */
@@ -232,6 +254,9 @@ typedef struct {
     u32 instance_of;    /* VA named by that template's // match: annotation */
     u32 hash_ours, hash_theirs;         /* source path hashes of our compile and of the kept copy's module */
     u32 pch_hash_ours, pch_hash_theirs; /* PCH source path hashes when compiled with -Yu (0: none) */
+    bool temp_layout;   /* DIFF solely in unnamed temporary [ebp/esp±disp] slots (VC9 -ZI $T mod-1024 wrap) */
+    u32 temp_slots;     /* distinct unnamed temporary displacements that moved */
+    i32 temp_frame_delta; /* target_frame - ours_frame when 16-byte temp alignment padding changed (0 usually) */
 } FuncResult;
 
 typedef enum {
@@ -283,6 +308,27 @@ typedef struct {
 /* Compares every function the PDB places in mod and every function of the object, then the module's globals and
  * the object's data symbols, then the object's .rtc sections and the module's. */
 bool compare_unit(Ctx *c, const PdbModule *mod, const Coff *obj, UnitResult *out);
+/* Same, using `source_path` for our __LINE__Var path hash (e.g. a scratch compile). */
+bool compare_unit_as(Ctx *c, const PdbModule *mod, const Coff *obj, const char *source_path, UnitResult *out);
+
+typedef struct {
+    u16 base;        /* Capstone X86_REG_EBP or X86_REG_ESP */
+    i32 ours_disp;   /* displacement in our code */
+    i32 target_disp; /* displacement in the target */
+} TempSlotMap;
+
+/* True when a same-length, relocation-clean DIFF differs solely in [ebp-disp]/[esp+disp] displacements of unnamed
+ * temporary slots (outside PDB named locals) with a 1-to-1 bijection across the function (allowing a small <=16-byte
+ * frame alignment padding shift in the prologue/epilogue when 16-byte aligned temps wrap across 4-byte temps). */
+bool check_temp_layout_diff(Ctx *c, const Coff *obj, const FuncResult *f, const u8 *ours, const u8 *theirs,
+                            const u8 *mask, u32 len, u32 *nslots_out, i32 *frame_delta_out, TempSlotMap **maps_out,
+                            size_t *nmaps_out);
+
+/* --temp-offset: measures the VC9 -ZI $T counter offset (mod 1024) per function and per unit. */
+int run_temp_offset(Ctx *c, const Unit *u, const Coff *obj, const UnitResult *r);
+/* Analytical solver (exposed for tests): sets bit d in out_mask[0..15] for each Delta d in [0, 1023] such that
+ * VC9 -ZI's (id + d) % 1024 bucket order (descending bucket, ascending id on collision) matches target_offs desc. */
+void temp_offset_solve_deltas(const u32 *ids, const i32 *target_offs, size_t n, u64 out_mask[16]);
 /* The module's globals: data records of the PDB, not function-local, named, whose module (or, for a record of the
  * global stream only, whose contribution's module) is mod. */
 bool global_of_module(const PdbGlobal *g, i32 mod);

@@ -2,7 +2,7 @@
 
 #include "Core/Asura_String.h"
 
-
+void Asura_SpeedTest_RunAllTests();
 
 
 

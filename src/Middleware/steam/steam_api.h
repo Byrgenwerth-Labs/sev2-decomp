@@ -2,9 +2,9 @@
 
 #include "steam/isteamuserstats.h"
 #include "steam/ISteamapps.h"
-
+#include "steam/ISteamUtils.h"
 extern "C" __declspec(dllimport) ISteamUserStats *__cdecl SteamUserStats();
-
+extern "C" __declspec(dllimport) ISteamUtils *__cdecl SteamUtils();
 
 
 

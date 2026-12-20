@@ -30,8 +30,8 @@ Asura_Physics_ForceField::~Asura_Physics_ForceField()
 
 
 
-
 // match: 0x01139A00
+// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 void Asura_Physics_ForceField::UpdateAll()
 {
     Asura_Hashed_List_Deleter_It<Asura_Physics_ForceField> xIterator(&g_xForceFieldList);
