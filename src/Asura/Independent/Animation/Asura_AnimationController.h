@@ -41,7 +41,8 @@ public:
     unsigned int GetParentControllerHash() const;
     unsigned int GetPriority() const;
     unsigned int GetControllerFlags() const;
-    void SetName(const char *szName);
+    // match: 0x013DC100
+    void SetName(const char *szName) { m_szName = szName; }
     void SetAsuraAnimation(Asura_Animation *pxAsuraAnimation);
     void SetBlendToNextController(Asura_AnimationBlend *pxController);
     void SetBlendToPreviousController(Asura_AnimationBlend *pxController);
