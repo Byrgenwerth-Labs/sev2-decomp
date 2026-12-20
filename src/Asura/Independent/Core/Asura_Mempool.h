@@ -27,7 +27,19 @@ private:
     bool *m_pbAllocatedElement;
 };
 
-class Asura_ResizingMempool_Node;
+class Asura_ResizingMempool_Node {
+    friend class Asura_ResizingMempool;
+    static Asura_ResizingMempool_Node *Create(unsigned int, unsigned int, const char *, int);
+    Asura_ResizingMempool_Node();
+    ~Asura_ResizingMempool_Node();
+    void *Allocate();
+    void Deallocate(void *);
+    void Reset(unsigned int, unsigned int);
+    unsigned char *m_pucMemoryPool;
+    unsigned char *m_pucNextFreeElement;
+    unsigned int m_uNumAllocatedBlocks;
+    Asura_ResizingMempool_Node *m_pxNextNode;
+};
 
 class Asura_ResizingMempool {
 public:
@@ -36,7 +48,15 @@ public:
     void *Allocate();
     void Deallocate(void *pMem);
     void Reset();
-    void ForceReset();
+    // match: 0x010EC450
+    void ForceReset()
+    {
+        if (m_pxHeadOfPoolList != NULL)
+        {
+            delete m_pxHeadOfPoolList;
+            m_pxHeadOfPoolList = NULL;
+        }
+    }
     bool IsEmpty() const;
     bool AllocatedThisMemory(const void *pMem) const;
     unsigned int GetSizeOfElement() const;

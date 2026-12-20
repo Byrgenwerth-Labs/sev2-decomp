@@ -59,6 +59,9 @@
 
 namespace Asura_Maths {
 
+// addr: 0x01A488C0
+extern const Asura_AVector3 ZeroAVector3;
+
 // match: 0x01393F40
 static inline float Power(float fBase, float fExponent)
 {
