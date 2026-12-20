@@ -19,7 +19,8 @@ enum Asura_Audio_DSPType {
 class Asura_DSP_Params {
 public:
     Asura_DSP_Params();
-    virtual ~Asura_DSP_Params();
+    // match: 0x00C5A6E0
+    virtual ~Asura_DSP_Params() {}
 
     static Asura_DSP_Params *CreateEffect(const Asura_Audio_DSPType eType);
 

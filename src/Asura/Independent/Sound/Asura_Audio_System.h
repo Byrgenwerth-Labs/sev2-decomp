@@ -32,7 +32,7 @@ public:
 };
 
 template<typename T> class Asura_TemplateHashTree;
-template<typename T, typename TKey, unsigned int N> class Asura_ResourceSet;
+template<typename T, typename TKey, int N> class Asura_ResourceSet;
 template<typename T, unsigned int N> class Asura_FixedArray;
 
 class Asura_Audio_System {

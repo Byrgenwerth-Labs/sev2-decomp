@@ -140,7 +140,7 @@ private:
 // vtable: 0x0199E988
 class Asura_Sound_Sample : public Asura_Sound_Playable {
     friend class Asura_Sound_Event_Storage;
-    friend class Asura_Chunk_SoundEvent;
+    friend class Asura_Chunk_SoundEvent_Sample;
 
     Asura_Sound_Sample(const char *szName);
 public:
@@ -174,7 +174,7 @@ public:
 class Asura_Sound_Event : public Asura_Sound_Playable {
     friend class Asura_Sound_Event_Storage;
     friend class Asura_Sound_Event_Mapping;
-    friend class Asura_Chunk_SoundEvent;
+    friend class Asura_Chunk_SoundEvent_Event;
 
     Asura_Sound_Event(const char *szName, unsigned int uHashID);
     virtual ~Asura_Sound_Event();
@@ -233,7 +233,8 @@ public:
     const Asura_Audio_Graph *GetAxDGraph() const;
     bool GetUsePostitionDelay() const;
     bool IsSideChainSource() const;
-    ASURA_AUDIO_SPEAKER_MAPPING GetSpeakerMapping() const;
+    // match: 0x00C593F0
+    ASURA_AUDIO_SPEAKER_MAPPING GetSpeakerMapping() const { return m_eSpeakerMapping; }
     ASURA_AUDIO_SPATIAL_SOURCE GetSpatialSource() const;
     ASURA_AUDIO_UPMIX GetUpmix() const;
     bool GetSpatialiseInnerRadius() const;

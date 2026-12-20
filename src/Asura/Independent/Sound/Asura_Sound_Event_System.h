@@ -32,7 +32,8 @@ public:
     static float GetPitchScale(int iHandle);
     static float GetOuterRadius(int iHandle);
     static unsigned int GetDefaultMaxInstances();
-    static void SetDefaultMaxInstances(unsigned int uMax);
+    // match: 0x00C5B4C0
+    static void SetDefaultMaxInstances(unsigned int uMax) { s_uDefaultMaxInstances = uMax; }
     static void AddToActiveInstanceCount(unsigned int uGroupID);
     static void RemoveFromActiveInstanceCount(unsigned int uGroupID);
     static unsigned int GetNumActiveInstances(unsigned int uGroupID);

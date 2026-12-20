@@ -30,6 +30,7 @@ public:
 
 class Asura_Sound_Mixer_System {
     friend class Asura_Sound_Mixer_Channel;
+    friend class Asura_Chunk_SoundEvent_Mixer;
 public:
     static void Initialise();
     static void Update();
@@ -56,7 +57,8 @@ public:
     static void WriteToStream(Asura_Chunk_Stream &);
     static void ReadFromStream(Asura_Chunk_Stream &);
     static unsigned int GetTopPresetHash();
-    static Asura_DSP_Params_Compressor &GetCompressorParams();
+    // match: 0x00C5A5F0
+    static Asura_DSP_Params_Compressor &GetCompressorParams() { return s_xCompressorParams; }
     static void MuteMaster();
     static void UnmuteMaster();
     static bool IsMasterMuted();
@@ -104,6 +106,7 @@ private:
 };
 
 class Asura_Sound_Mixer {
+    friend class Asura_Chunk_SoundEvent_Mixer;
 public:
     Asura_Sound_Mixer();
     void Update();
@@ -133,6 +136,7 @@ private:
 };
 
 class Asura_Sound_Mixer_Channel {
+    friend class Asura_Chunk_SoundEvent_Mixer;
 public:
     Asura_Sound_Mixer_Channel(const char *);
     ~Asura_Sound_Mixer_Channel();
@@ -205,6 +209,7 @@ private:
 };
 
 class Asura_Sound_Mixer_ChannelPreset {
+    friend class Asura_Chunk_SoundEvent_Mixer;
 public:
     Asura_Sound_Mixer_ChannelPreset(const Asura_Sound_Mixer_Channel_Settings &, const char *);
     const Asura_Sound_Mixer_Channel_Settings &GetSettings() const;
@@ -212,7 +217,8 @@ public:
     const char *GetChannelName() const;
 
 private:
-    Asura_Sound_Mixer_ChannelPreset();
+    // match: 0x00C5A630
+    Asura_Sound_Mixer_ChannelPreset() {}
 
     Asura_Sound_Mixer_Channel_Settings m_xSettings;
     unsigned int m_uChannelHashID;
@@ -220,6 +226,7 @@ private:
 };
 
 class Asura_Sound_Mixer_Preset {
+    friend class Asura_Chunk_SoundEvent_Mixer;
 public:
     Asura_Sound_Mixer_Preset(const char *);
     ~Asura_Sound_Mixer_Preset();
