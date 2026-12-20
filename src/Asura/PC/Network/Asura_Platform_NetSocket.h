@@ -13,3 +13,22 @@ struct Asura_NetAddress {
     /* 0x0000 */ unsigned int m_uAddress;
     /* 0x0008 */ unsigned __int64 m_uSteamID;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x010857E0
+inline Asura_NetAddress::operator unsigned int() const { return m_uAddress; }

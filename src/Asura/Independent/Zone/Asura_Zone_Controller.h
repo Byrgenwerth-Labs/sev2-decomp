@@ -20,7 +20,9 @@ public:
 
 protected:
     virtual Asura_Zone *AllocateZone(const bool) = 0;
-    virtual bool UseMostRecentZoneByDefault() const { return false; }
+    // match: 0x013BD7A0
+    virtual bool UseMostRecentZoneByDefault() const { return true; }
+    // match: 0x013BD7E0
     virtual bool UsePriorityForOverlaps() const { return false; }
 
 private:
@@ -31,5 +33,5 @@ private:
     Asura_Zone **m_ppxZones;
     int m_iNumberOfVolumes;
     Asura_AABB_Tree *m_pxVolumeTree;
-    int m_iPreviousZoneIndex;
+    mutable int m_iPreviousZoneIndex;
 };
