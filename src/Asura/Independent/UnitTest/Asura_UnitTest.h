@@ -57,13 +57,31 @@ private:
     Asura_UnitTest_Test *m_pxTests;
 };
 
+// addr: 0x012348F0
+Asura_String StringFrom(bool);
+// addr: 0x012349E0
+Asura_String StringFrom(const char *);
+// addr: 0x01234A40
+Asura_String StringFrom(int);
+// addr: 0x01234B10
+Asura_String StringFrom(unsigned int);
 // addr: 0x01234CB0
 Asura_String StringFrom(float);
+// addr: 0x01234DB0
+Asura_String StringFrom(const Asura_String &);
+// addr: 0x01234E10
+Asura_String StringFrom(const Asura_Vector_3 &);
 
 // guess: macro names from the test failure paths and the single-line expansions.
 #define ASURA_UNITTEST_CHECK(condition) \
     if (!(condition)) { \
         m_pxResult->AddFailure(Asura_UnitTest_Failure(m_xName, __FILE__, __LINE__, #condition)); \
+        __debugbreak(); \
+    }
+
+#define ASURA_UNITTEST_CHECK_EQUAL(expected, actual) \
+    if ((expected) != (actual)) { \
+        m_pxResult->AddFailure(Asura_UnitTest_Failure(m_xName, __FILE__, __LINE__, StringFrom(expected), StringFrom(actual))); \
         __debugbreak(); \
     }
 
