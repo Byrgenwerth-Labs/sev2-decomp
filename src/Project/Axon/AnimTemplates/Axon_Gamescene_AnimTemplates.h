@@ -15,11 +15,12 @@ class Axon_Gamescene_AnimTemplate;
 class Axon_Gamescene_AnimTemplate_Entry {
 public:
     Axon_Gamescene_AnimTemplate_Entry();
-    virtual ~Axon_Gamescene_AnimTemplate_Entry(); // vtable +0x00
-    virtual void ReadFromChunkStream(Asura_Chunk_Stream &, Axon_Gamescene_AnimTemplate &, const unsigned int); // vtable +0x04
-    float GetAnimationDuration(const Asura_MetaTag_Query &) const;
-    float GetDuration(const bool, const Axon_Gamescene_AnimTemplate_Entry *, const Asura_MetaTag_Query &, const Asura_Hierarchy_Anim *) const;
-    unsigned int CalcAnimHashIDToPlay(const Asura_MetaTag_Query &, const unsigned int) const;
+    // match: 0x017EB0B0
+    virtual ~Axon_Gamescene_AnimTemplate_Entry() { }
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Axon_Gamescene_AnimTemplate &xTemplate, const unsigned int uVersion);
+    float GetAnimationDuration(const Asura_MetaTag_Query &xQuery) const;
+    float GetDuration(const bool bIsFinalEntry, const Axon_Gamescene_AnimTemplate_Entry *pxNextEntry, const Asura_MetaTag_Query &xQuery, const Asura_Hierarchy_Anim *pxAnim = NULL) const;
+    unsigned int CalcAnimHashIDToPlay(const Asura_MetaTag_Query &xQuery, const unsigned int uSeed = 0) const;
     enum TweenType {
         TT_NONE = 0,
         TT_STANDARD = 1,
@@ -27,28 +28,35 @@ public:
         TT_SECONDARY = 3,
         TT_NUM_TWEEN_TYPES = 4,
     };
-    bool ShouldLoop() const;
+    // match: 0x00E4C260
+    bool ShouldLoop() const { return m_bLoop; }
     bool ShouldLoopForever() const;
     bool IsTimedNotCountedLoop() const;
     float GetLoopTime() const;
     unsigned int GetLoopCount() const;
-    TweenType GetTweenType() const;
-    float GetTweenInTime() const;
+    // match: 0x00E4C2A0
+    TweenType GetTweenType() const { return static_cast<TweenType>(m_uTweenType); }
+    // match: 0x00E4C2E0
+    float GetTweenInTime() const { return (m_uTweenType == TT_NONE) ? 0.0f : m_fTweenInTime; }
     Asura_Interpolate::CURVE_TYPE GetTweenInCurve() const;
     float GetTweenOutTime() const;
     Asura_Interpolate::CURVE_TYPE GetTweenOutCurve() const;
     float GetMinBlendWeight() const;
     float GetMaxBlendWeight() const;
-    bool ShouldPlayBackwards() const;
-    bool ShouldPlayMirrored() const;
+    // match: 0x00E4C460
+    bool ShouldPlayBackwards() const { return m_bBackwards; }
+    // match: 0x00E4C4B0
+    bool ShouldPlayMirrored() const { return m_bMirror; }
     bool ShouldCalculateMovement() const;
     const Asura_Collection_Vector<unsigned int> &GetMetaTagList() const;
-    bool ContainsAnim() const;
+    // match: 0x017EBC10
+    bool ContainsAnim() const { return m_bContainsAnim; }
     unsigned int GetAnimHashID() const;
     unsigned int GetAnimFilenameHashID() const;
-    void ConvertFromOldEntryType(Asura_Chunk_Stream &, const unsigned int, Axon_Gamescene_AnimTemplate &, const unsigned int);
+    void ConvertFromOldEntryType(Asura_Chunk_Stream &xStream, const unsigned int uOldVersion, Axon_Gamescene_AnimTemplate &xTemplate, const unsigned int uTemplateVersion);
 protected:
-    void SetHasMovement(bool);
+    // match: 0x017EC670
+    void SetHasMovement(bool bHasMovement) { m_bHasMovement = bHasMovement; }
 private:
     union {
         struct {
@@ -83,8 +91,9 @@ private:
 class Axon_Gamescene_FidgetAnimTemplate_Entry : public Axon_Gamescene_AnimTemplate_Entry {
 public:
     Axon_Gamescene_FidgetAnimTemplate_Entry();
-    virtual void ReadFromChunkStream(Asura_Chunk_Stream &, Axon_Gamescene_AnimTemplate &, const unsigned int);
-    float GetFidgetWeight() const;
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Axon_Gamescene_AnimTemplate &xTemplate, const unsigned int uVersion);
+    // match: 0x017F08D0
+    float GetFidgetWeight() const { return m_fFidgetWeight; }
 private:
     /* 0x0040 */ float m_fFidgetWeight;
     static const unsigned int uCURRENT_CHUNK_VERSION;
@@ -112,9 +121,12 @@ public:
     typedef Asura_Iterator_RandomAccess<Asura_Collection_Vector<Axon_Gamescene_AnimTemplate_Entry *> > EntryIterator;
     typedef Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Axon_Gamescene_AnimTemplate_Entry *> > EntryConstIterator;
 
-    unsigned int GetNumEntries() const;
-    const Asura_Collection_Vector<Axon_Gamescene_AnimTemplate_Entry *> &GetEntries() const;
-    Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Axon_Gamescene_AnimTemplate_Entry *> > GetEntryIterator() const;
+    // match: 0x017F04A0
+    unsigned int GetNumEntries() const { return m_xEntries.GetSize(); }
+    // match: 0x017F0910
+    const Asura_Collection_Vector<Axon_Gamescene_AnimTemplate_Entry *> &GetEntries() const { return m_xEntries; }
+    // match: 0x017F0950
+    Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Axon_Gamescene_AnimTemplate_Entry *> > GetEntryIterator() const { return m_xEntries.GetBegin(); }
     const Axon_Gamescene_AnimTemplate_Entry *GetCurrentEntry(float fTime, const Asura_MetaTag_Query &xQuery, float &fEntryTime) const;
     const Axon_Gamescene_AnimTemplate_Entry *GetFirstEntry() const;
     const Axon_Gamescene_AnimTemplate_Entry *GetExitEntry() const;

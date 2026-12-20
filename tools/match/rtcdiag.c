@@ -1,7 +1,11 @@
 /* .rtc association diagnostic (match.h, docs/match.md): explains which section our .rtc$IMZ/.rtc$TMZ COMDATs
- * associate with, whether the target module has .rtc contributions, and when it has none, the headers the original
- * object read that define classes with non-trivial member arrays whose inline ctor/dtor the PDB places in a header,
- * with whether our source includes and defines them. */
+ * associate with, whether the target module has .rtc contributions, and when it has none, which VC9 mechanism
+ * caused the original object to attach .rtc to a discarded COMDAT:
+ *   1. Header early COMDAT (extern inline emitted before unit code, e.g. first .text contrib of an earlier module);
+ *   2. Immediate synthetic helper (??_I vector dtor, ??_E vector deleting dtor, ??__G vector copy ctor);
+ *   3. PCH ??_H ex-stream offset race (c2.dll sorts functions by ex-file offset without checking the PCH bit, so
+ *      once parsed header inline IL before the first .cpp function reaches the PCH's ??_H offset, ??_H is compiled
+ *      first and discarded by the linker along with its associative .rtc sections). */
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -289,13 +293,30 @@ typedef VEC(RtcTrigger) RtcTriggerVec;
 
 typedef struct {
     char *orig_file;
+    char *func_name;
+    char *erased_func;
+    u32 line;
+    u32 mod_lines;
+    i32 owner_mod;
+    const char *owner_obj;
+    char *our_path;
+    bool exists;
+    bool included;
+    bool defined;
+    int sort_rank;
+} RtcEarlyComdat;
+typedef VEC(RtcEarlyComdat) RtcEarlyComdatVec;
+
+typedef struct {
+    char *orig_file;
     char *func_name;    /* display name (erased + "<...>" for templates) */
     char *erased_func;
     bool is_template;
     u32 pdb_instances;
     u32 line;
     u32 mod_lines;
-    const char *helper; /* "vector ctor" / "vector dtor" / "vector copy ctor" */
+    const char *helper; /* "vector ctor (PCH ??_H)" / "vector dtor (??_I)" / "vector del dtor (??_E)" / "vector copy ctor (??__G)" */
+    bool immediate;     /* true for ??_I / ??_E / ??__G, false for PCH ??_H */
     char *our_path;
     bool exists;
     bool included;
@@ -414,8 +435,19 @@ static bool load_mod_files(const char *pdb_dir, i32 target_mod, const char *mod_
     return true;
 }
 
+static int cmp_early_comdat(const void *a, const void *b) {
+    const RtcEarlyComdat *x = a, *y = b;
+    if (x->sort_rank != y->sort_rank) return x->sort_rank < y->sort_rank ? -1 : 1;
+    int c = str_icmp(x->orig_file, y->orig_file);
+    if (c) return c;
+    return strcmp(x->func_name, y->func_name);
+}
+
 static int cmp_trigger(const void *a, const void *b) {
     const RtcTrigger *x = a, *y = b;
+    bool xi = x->has_dtor && x->elem_has_dtor;
+    bool yi = y->has_dtor && y->elem_has_dtor;
+    if (xi != yi) return xi ? -1 : 1; /* immediate ??_I triggers before PCH ??_H triggers */
     if (x->is_template != y->is_template) return x->is_template ? 1 : -1;
     if (x->sort_rank != y->sort_rank) return x->sort_rank < y->sort_rank ? -1 : 1;
     int c = str_icmp(x->orig_file, y->orig_file);
@@ -425,11 +457,105 @@ static int cmp_trigger(const void *a, const void *b) {
 
 static int cmp_vec_caller(const void *a, const void *b) {
     const RtcVecCaller *x = a, *y = b;
+    if (x->immediate != y->immediate) return x->immediate ? -1 : 1;
     if (x->is_template != y->is_template) return x->is_template ? 1 : -1;
     if (x->sort_rank != y->sort_rank) return x->sort_rank < y->sort_rank ? -1 : 1;
     int c = str_icmp(x->orig_file, y->orig_file);
     if (c) return c;
     return strcmp(x->func_name, y->func_name);
+}
+
+/* Finds header-defined functions that were emitted as the very first .text contribution of another module
+ * (typically an extern inline function in a header, which VC9 emits immediately even when uncalled). */
+static void find_early_comdats(Ctx *c, const Unit *u, const StrMap *orig_hdrs, const StrMap *our_read,
+                               RtcEarlyComdatVec *out) {
+    if (!c->tabs.ncontribs || !c->tabs.nmodules) return;
+    /* Find the minimum code-contribution VA for every module. */
+    U32Map min_code_va = {0};
+    for (size_t i = 0; i < c->tabs.ncontribs; i++) {
+        const PdbContrib *pc = &c->tabs.contribs[i];
+        if (!(pc->characteristics & COFF_SCN_CNT_CODE) || pc->mod < 0) continue;
+        u32 key = (u32)pc->mod;
+        bool ins = false;
+        u64 *slot = umap_put(&min_code_va, key, &ins);
+        if (ins || pc->va < (u32)*slot) *slot = pc->va;
+    }
+
+    VEC(RulesFuncDefVec) parsed_defs = {0};
+    StrMap parsed_idx = {0};
+    StrMap dedup = {0};
+
+    for (size_t i = 0; i < c->tabs.nmodules; i++) {
+        const PdbModule *m = &c->tabs.modules[i];
+        if (m->mod == u->mod->mod || m->mod < 0) continue;
+        const u64 *mvp = umap_get(&min_code_va, (u32)m->mod);
+        if (!mvp) continue;
+        const PdbFunc *fn = pdbtab_func_at(&c->tabs, (u32)*mvp);
+        if (!fn || !*fn->file || !fn->line || strchr(fn->name, '`') || strchr(fn->name, '<')) continue;
+        if (str_isuffix(fn->file, ".cpp") || str_isuffix(fn->file, ".c")) continue;
+        char *fl = xstrdup(fn->file);
+        str_lower(fl);
+        const u64 *hp = smap_get(orig_hdrs, fl);
+        if (!hp) {
+            free(fl);
+            continue;
+        }
+        char *erased = erase_name(fn->name);
+        char *key = xprintf("%s\t%s", fl, erased);
+        bool ins = false;
+        smap_put(&dedup, key, &ins);
+        free(key);
+        if (!ins) {
+            free(erased);
+            free(fl);
+            continue;
+        }
+        RtcEarlyComdat *ec = vec_push_zero(out);
+        ec->orig_file = fl;
+        ec->func_name = xstrdup(fn->name);
+        ec->erased_func = erased;
+        ec->line = fn->line;
+        ec->mod_lines = (u32)(*hp - 1);
+        ec->owner_mod = m->mod;
+        ec->owner_obj = m->object;
+        char *mapped = pathmap_apply(&c->paths, ec->orig_file);
+        if (mapped) {
+            ec->our_path = path_normalise(mapped);
+            free(mapped);
+            ec->exists = fs_is_file(ec->our_path);
+            char *low = xstrdup(ec->our_path);
+            str_lower(low);
+            ec->included = smap_get(our_read, low) != NULL;
+            if (ec->exists) {
+                bool pins = false;
+                u64 *pslot = smap_put(&parsed_idx, low, &pins);
+                if (pins) {
+                    RulesFuncDefVec *dv = vec_push_zero(&parsed_defs);
+                    *pslot = parsed_defs.len;
+                    if (!rules_scan_file_defs(ec->our_path, dv)) rules_funcdefs_free(dv);
+                }
+                const RulesFuncDefVec *dv = &parsed_defs.data[*pslot - 1];
+                for (size_t d = 0; d < dv->len; d++) {
+                    if (strcmp(dv->data[d].erased_name, ec->erased_func) == 0) {
+                        ec->defined = true;
+                        break;
+                    }
+                }
+            }
+            free(low);
+        }
+        if (ec->included && !ec->defined) ec->sort_rank = 0;
+        else if (ec->exists && !ec->included) ec->sort_rank = 1;
+        else if (!ec->exists) ec->sort_rank = 2;
+        else ec->sort_rank = 3;
+    }
+
+    if (out->len > 1) qsort(out->data, out->len, sizeof *out->data, cmp_early_comdat);
+    for (size_t i = 0; i < parsed_defs.len; i++) rules_funcdefs_free(&parsed_defs.data[i]);
+    vec_free(&parsed_defs);
+    smap_free(&parsed_idx);
+    smap_free(&dedup);
+    umap_free(&min_code_va);
 }
 
 /* Shortens a templated member array declaration like "Foo<Bar<int>, Baz> m_xArr[32]" to "Foo<...> m_xArr[32]". */
@@ -451,24 +577,39 @@ static char *shorten_template_decl(const char *decl) {
 
 static void find_vec_iter_callers(Ctx *c, const Unit *u, const StrMap *orig_hdrs, const StrMap *our_read,
                                   const StrMap *already_seen_keys, RtcVecCallerVec *out) {
-    /* Locate the vector constructor/destructor/copy-constructor iterator helpers in functions.tsv. */
-    u32 helper_vas[3] = {0};
-    const char *helper_names[3] = {"`vector constructor iterator'", "`vector destructor iterator'",
-                                   "`vector copy constructor iterator'"};
-    const char *helper_labels[3] = {"vector ctor", "vector dtor", "vector copy ctor"};
+    /* Locate the vector constructor/destructor/copy-constructor iterator helpers and all ??_E vector deleting
+     * destructors in functions.tsv. */
+    U32Map target_kind = {0}; /* VA -> 1: ??_H (PCH), 2: ??_I (imm), 3: ??__G (imm), 4: ??_E (imm) */
     for (size_t i = 0; i < c->tabs.nfuncs; i++) {
         const PdbFunc *f = &c->tabs.funcs[i];
-        for (int k = 0; k < 3; k++) {
-            if (!helper_vas[k] && strcmp(f->name, helper_names[k]) == 0) helper_vas[k] = f->va;
+        if (strcmp(f->name, "`vector constructor iterator'") == 0 || str_prefix(f->mangled, "??_H@")) {
+            umap_set(&target_kind, f->va, 1);
+        } else if (strcmp(f->name, "`vector destructor iterator'") == 0 || str_prefix(f->mangled, "??_I@")) {
+            umap_set(&target_kind, f->va, 2);
+        } else if (strcmp(f->name, "`vector copy constructor iterator'") == 0 || str_prefix(f->mangled, "??__G@")) {
+            umap_set(&target_kind, f->va, 3);
+        } else if (str_prefix(f->mangled, "??_E")) {
+            umap_set(&target_kind, f->va, 4);
         }
     }
-    if (!helper_vas[0] && !helper_vas[1] && !helper_vas[2]) return;
+    if (!target_kind.len) {
+        umap_free(&target_kind);
+        return;
+    }
+    static const char *const helper_labels[5] = {
+        "",
+        "vector ctor (PCH ??_H)",
+        "vector dtor (immediate ??_I)",
+        "vector copy ctor (immediate ??__G)",
+        "vector deleting dtor (immediate ??_E)",
+    };
 
     char *xpath = path_join(c->tabs.dir, "xrefs.tsv");
     u8 *xdata = NULL;
     size_t xsize = 0;
     if (!fs_is_file(xpath) || !fs_read(xpath, &xdata, &xsize)) {
         free(xpath);
+        umap_free(&target_kind);
         return;
     }
     free(xpath);
@@ -477,6 +618,7 @@ static void find_vec_iter_callers(Ctx *c, const Unit *u, const StrMap *orig_hdrs
     const char *nl = memchr(p, '\n', (size_t)(end - p));
     if (!nl) {
         free(xdata);
+        umap_free(&target_kind);
         return;
     }
     int c_tva = find_tsv_col(p, nl, "target_va");
@@ -484,13 +626,11 @@ static void find_vec_iter_callers(Ctx *c, const Unit *u, const StrMap *orig_hdrs
     int c_fva = find_tsv_col(p, nl, "func_va");
     if (c_tva < 0 || c_kind < 0 || c_fva < 0) {
         free(xdata);
+        umap_free(&target_kind);
         return;
     }
     int max_col = c_tva > c_kind ? c_tva : c_kind;
     if (c_fva > max_col) max_col = c_fva;
-
-    char hstr[3][16];
-    for (int k = 0; k < 3; k++) snprintf(hstr[k], sizeof hstr[k], "0x%08X", helper_vas[k]);
 
     StrMap dedup = {0};
     VEC(RulesFuncDefVec) parsed_defs = {0};
@@ -501,15 +641,10 @@ static void find_vec_iter_callers(Ctx *c, const Unit *u, const StrMap *orig_hdrs
         nl = memchr(p, '\n', (size_t)(end - p));
         const char *le = nl ? nl : end;
         if (le > p && le[-1] == '\r') le--;
-        int hit = -1;
+        u32 tva = 0;
+        const u64 *tk = NULL;
         if (c_tva == 0 && (size_t)(le - p) > 10 && p[10] == '\t') {
-            for (int k = 0; k < 3; k++) {
-                if (helper_vas[k] && memcmp(p, hstr[k], 10) == 0) {
-                    hit = k;
-                    break;
-                }
-            }
-            if (hit < 0) {
+            if (!parse_hex_field(p, 10, &tva) || !(tk = umap_get(&target_kind, tva))) {
                 p = nl ? nl + 1 : end;
                 continue;
             }
@@ -527,16 +662,10 @@ static void find_vec_iter_callers(Ctx *c, const Unit *u, const StrMap *orig_hdrs
             if (!tab) break;
             cur = tab + 1;
         }
-        if (hit < 0) {
-            u32 tva = 0;
-            if (parse_hex_field(tvp, tvn, &tva)) {
-                for (int k = 0; k < 3; k++) {
-                    if (helper_vas[k] && tva == helper_vas[k]) hit = k;
-                }
-            }
-        }
+        if (!tk && parse_hex_field(tvp, tvn, &tva)) tk = umap_get(&target_kind, tva);
         u32 fva = 0;
-        if (hit >= 0 && kn == 4 && memcmp(kp, "call", 4) == 0 && parse_hex_field(fvp, fvn, &fva)) {
+        if (tk && kn == 4 && memcmp(kp, "call", 4) == 0 && parse_hex_field(fvp, fvn, &fva)) {
+            int kind = (int)*tk;
             const PdbFunc *fn = pdbtab_func_at(&c->tabs, fva);
             if (fn && *fn->file && fn->line && !strchr(fn->name, '`')) {
                 char *fl = xstrdup(fn->file);
@@ -558,9 +687,14 @@ static void find_vec_iter_callers(Ctx *c, const Unit *u, const StrMap *orig_hdrs
                             vc->pdb_instances = 1;
                             vc->line = fn->line;
                             vc->mod_lines = (u32)(*hp - 1);
-                            vc->helper = helper_labels[hit];
+                            vc->helper = helper_labels[kind];
+                            vc->immediate = (kind != 1);
                         } else {
                             out->data[*slot - 1].pdb_instances++;
+                            if (kind != 1) {
+                                out->data[*slot - 1].immediate = true;
+                                out->data[*slot - 1].helper = helper_labels[kind];
+                            }
                         }
                     }
                     free(key);
@@ -573,6 +707,7 @@ static void find_vec_iter_callers(Ctx *c, const Unit *u, const StrMap *orig_hdrs
     }
     free(xdata);
     smap_free(&dedup);
+    umap_free(&target_kind);
 
     for (size_t i = 0; i < out->len; i++) {
         RtcVecCaller *vc = &out->data[i];
@@ -615,13 +750,42 @@ static void find_vec_iter_callers(Ctx *c, const Unit *u, const StrMap *orig_hdrs
     (void)u;
 }
 
-static void find_rtc_triggers(Ctx *c, const Unit *u, RtcTriggerVec *out, RtcVecCallerVec *callers_out) {
+static void find_rtc_triggers(Ctx *c, const Unit *u, RtcEarlyComdatVec *early_out, RtcTriggerVec *out,
+                              RtcVecCallerVec *callers_out, size_t *n_orig_hdrs_out, size_t *n_our_orig_out) {
+    if (n_orig_hdrs_out) *n_orig_hdrs_out = 0;
+    if (n_our_orig_out) *n_our_orig_out = 0;
     if (!c->have_tabs || !c->tabs.dir) return;
     StrMap orig_hdrs = {0};
     if (!load_mod_files(c->tabs.dir, u->mod->mod, u->mod->source, &orig_hdrs)) {
         smap_free(&orig_hdrs);
         return;
     }
+
+    /* Index our compiled read_files for fast membership test (needed for early COMDATs, triggers, and callers). */
+    StrMap our_read = {0};
+    for (size_t i = 0; i < u->read_files.len; i++) smap_set(&our_read, u->read_files.data[i], 1);
+
+    /* Count how many of the original module's headers our compile read. */
+    if (n_orig_hdrs_out || n_our_orig_out) {
+        size_t n_orig = 0, n_inc = 0;
+        for (size_t i = 0; i < orig_hdrs.cap; i++) {
+            const char *orig = orig_hdrs.slots[i].key;
+            if (!orig) continue;
+            n_orig++;
+            char *mapped = pathmap_apply(&c->paths, orig);
+            if (mapped) {
+                char *norm = path_normalise(mapped);
+                free(mapped);
+                str_lower(norm);
+                if (smap_get(&our_read, norm)) n_inc++;
+                free(norm);
+            }
+        }
+        if (n_orig_hdrs_out) *n_orig_hdrs_out = n_orig;
+        if (n_our_orig_out) *n_our_orig_out = n_inc;
+    }
+
+    if (early_out) find_early_comdats(c, u, &orig_hdrs, &our_read, early_out);
 
     /* Collect all inline ctors/dtors that the PDB places in any header read by u->mod. */
     VEC(RtcTrigger) cands = {0};
@@ -671,9 +835,6 @@ static void find_rtc_triggers(Ctx *c, const Unit *u, RtcTriggerVec *out, RtcVecC
         }
     }
     smap_free(&cand_key_idx);
-    /* Index our compiled read_files for fast membership test (needed for both triggers and vec-iter callers). */
-    StrMap our_read = {0};
-    for (size_t i = 0; i < u->read_files.len; i++) smap_set(&our_read, u->read_files.data[i], 1);
     StrMap seen_trigger_funcs = {0};
     if (!cands.len) {
         if (callers_out) find_vec_iter_callers(c, u, &orig_hdrs, &our_read, &seen_trigger_funcs, callers_out);
@@ -1073,6 +1234,31 @@ static void trigger_free_list(RtcTriggerVec *v) {
     vec_free(v);
 }
 
+static void early_free_list(RtcEarlyComdatVec *v) {
+    for (size_t i = 0; i < v->len; i++) {
+        free(v->data[i].orig_file);
+        free(v->data[i].func_name);
+        free(v->data[i].erased_func);
+        free(v->data[i].our_path);
+    }
+    vec_free(v);
+}
+
+static bool obj_defines_symbol_prefix(const Coff *obj, const char *prefix) {
+    if (!obj) return false;
+    for (u32 i = 0; i < obj->nsymbols; i++) {
+        const CoffSymbol *s = &obj->symbols[i];
+        if (s->is_aux || s->section <= 0) continue;
+        if (str_prefix(s->name, prefix)) return true;
+    }
+    return false;
+}
+
+static bool cmd_uses_pch(const char *cmd) {
+    if (!cmd) return false;
+    return strstr(cmd, "-Yu") != NULL || strstr(cmd, "/Yu") != NULL;
+}
+
 static void callers_free_list(RtcVecCallerVec *v) {
     for (size_t i = 0; i < v->len; i++) {
         free(v->data[i].orig_file);
@@ -1135,16 +1321,56 @@ void rtc_diagnose_unit(Ctx *c, const Unit *u, const Coff *obj, const UnitResult 
     sb_free(&target_rtcs);
     fprintf(out, "rtc: target module %s (mod %d) has no .rtc contribution\n", u->mod->object, u->mod->mod);
 
-    /* 3. Target has no .rtc contribution: list likely inline ctor/dtor non-trivial array triggers and other
-     *    header-inline callers of the vector iterator helpers. */
+    /* 3. Target has no .rtc contribution: diagnose all three VC9 mechanisms:
+     *    (a) early header COMDAT (extern inline emitted before unit code),
+     *    (b) immediate synthetic helpers (??_I / ??_E / ??__G),
+     *    (c) PCH ??_H ex-stream offset race (when compiling with -Yu). */
+    RtcEarlyComdatVec early = {0};
     RtcTriggerVec triggers = {0};
     RtcVecCallerVec callers = {0};
-    find_rtc_triggers(c, u, &triggers, &callers);
+    size_t n_orig_hdrs = 0, n_our_orig = 0;
+    find_rtc_triggers(c, u, &early, &triggers, &callers, &n_orig_hdrs, &n_our_orig);
+
+    if (early.len) {
+        fprintf(out, "rtc: header early COMDAT%s (extern inline emitted before unit code, %zu):\n",
+                early.len == 1 ? "" : "s", early.len);
+        for (size_t i = 0; i < early.len; i++) {
+            const RtcEarlyComdat *ec = &early.data[i];
+            const char *state = !ec->exists    ? "header missing from src"
+                                : !ec->included ? (ec->defined ? "header in src, not included; defined"
+                                                               : "header in src, not included; NOT defined")
+                                : ec->defined   ? "included, defined"
+                                                : "included, NOT defined";
+            fprintf(out, "  %s  %s  (L%u; first .text of %s mod %d)%s  [%s]\n",
+                    rel_or_orig(c, ec->our_path, ec->orig_file), ec->func_name, ec->line, ec->owner_obj,
+                    ec->owner_mod, ec->mod_lines ? " (has lines)" : "", state);
+        }
+    }
+
+    if (cmd_uses_pch(u->mod->cmd)) {
+        bool have_vec_ctor = obj_defines_symbol_prefix(obj, "??_H@");
+        if (have_vec_ctor) {
+            fprintf(out,
+                    "rtc: PCH ??_H ex-offset race: our object emits ??_H AFTER unit code (header inline IL before "
+                    "first .cpp function < PCH ??_H offset; included %zu/%zu original headers); include remaining "
+                    "original headers and/or define missing inline bodies in included headers\n",
+                    n_our_orig, n_orig_hdrs);
+        } else {
+            fprintf(out,
+                    "rtc: PCH ??_H ex-offset race: our object does not emit ??_H yet (included %zu/%zu original "
+                    "headers); include/define a header inline referencing ??_H below and enough original header "
+                    "inline IL before the first .cpp function to reach the PCH ??_H offset\n",
+                    n_our_orig, n_orig_hdrs);
+        }
+    }
+
     if (!triggers.len) {
         fprintf(out, "rtc: no header-inline ctor/dtor with a non-trivial member array found in %s's PDB file list\n",
                 u->mod->object);
     } else {
-        fprintf(out, "rtc: likely triggers (%zu class%s in original headers with non-trivial member arrays and inline ctor/dtor):\n",
+        fprintf(out,
+                "rtc: likely triggers (%zu class%s in original headers with non-trivial member arrays and inline "
+                "ctor/dtor):\n",
                 triggers.len, triggers.len == 1 ? "" : "es");
         for (size_t i = 0; i < triggers.len; i++) {
             const RtcTrigger *tr = &triggers.data[i];
@@ -1154,6 +1380,7 @@ void rtc_diagnose_unit(Ctx *c, const Unit *u, const Coff *obj, const UnitResult 
                 if (which.len) sb_puts(&which, ", ");
                 sb_printf(&which, "dtor@L%u", tr->dtor_line);
             }
+            const char *mech = (tr->has_dtor && tr->elem_has_dtor) ? "immediate ??_I" : "PCH ??_H race";
             StrBuf state = {0};
             if (!tr->exists) {
                 sb_puts(&state, "header missing from src");
@@ -1174,20 +1401,21 @@ void rtc_diagnose_unit(Ctx *c, const Unit *u, const Coff *obj, const UnitResult 
                 }
             }
             if (tr->is_template) {
-                fprintf(out, "  %s  %s  (%s; %s; template, %u PDB instance%s)%s  [%s]\n",
+                fprintf(out, "  %s  %s  (%s; %s; %s; template, %u PDB instance%s)%s  [%s]\n",
                         rel_or_orig(c, tr->our_path, tr->orig_file), tr->cls_name, tr->array_decl, sb_cstr(&which),
-                        tr->pdb_instances, tr->pdb_instances == 1 ? "" : "s", tr->mod_lines ? " (has lines)" : "",
-                        sb_cstr(&state));
+                        mech, tr->pdb_instances, tr->pdb_instances == 1 ? "" : "s",
+                        tr->mod_lines ? " (has lines)" : "", sb_cstr(&state));
             } else {
-                fprintf(out, "  %s  %s  (%s; %s)%s  [%s]\n", rel_or_orig(c, tr->our_path, tr->orig_file), tr->cls_name,
-                        tr->array_decl, sb_cstr(&which), tr->mod_lines ? " (has lines)" : "", sb_cstr(&state));
+                fprintf(out, "  %s  %s  (%s; %s; %s)%s  [%s]\n", rel_or_orig(c, tr->our_path, tr->orig_file),
+                        tr->cls_name, tr->array_decl, sb_cstr(&which), mech, tr->mod_lines ? " (has lines)" : "",
+                        sb_cstr(&state));
             }
             sb_free(&which);
             sb_free(&state);
         }
     }
     if (callers.len) {
-        fprintf(out, "rtc: other header-inline callers of vector ctor/dtor iterator (%zu):\n", callers.len);
+        fprintf(out, "rtc: other header-inline callers of vector helpers (%zu):\n", callers.len);
         for (size_t i = 0; i < callers.len; i++) {
             const RtcVecCaller *vc = &callers.data[i];
             const char *state = !vc->exists    ? "header missing from src"
@@ -1208,4 +1436,5 @@ void rtc_diagnose_unit(Ctx *c, const Unit *u, const Coff *obj, const UnitResult 
     }
     callers_free_list(&callers);
     trigger_free_list(&triggers);
+    early_free_list(&early);
 }

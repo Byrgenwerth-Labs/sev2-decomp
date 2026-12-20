@@ -170,6 +170,7 @@ public:
     void Reset();
     template<class B, class I> void CreateOrRefit(B &xBBRetrievalWrapper, I &xIt);
     template<class F> void TestVisibility(F &xCBFunctor) const;
+    template<class F> void TestCameraFrustum(F &xCBFunctor) const;
     template<class F> void TestAABB(const Asura_Bounding_Box &xAABB, F &xCBFunctor) const;
     void RemoveObject(const T *);
     void TestRay(const Asura_LOS_InputData &, Asura_LOS_OutputData &) const;
@@ -188,7 +189,6 @@ private:
     /* 0x0018 */ unsigned int m_uMaxNumberOfRefits;
     /* 0x001C */ void (__cdecl *m_pfnLeafObjectDeallocator)(T *);
 };
-
 
 
 
@@ -814,43 +814,43 @@ void Asura_DynamicBVH<T>::TestAABB(const Asura_Bounding_Box &xAABB, F &xCBFuncto
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x0114A390
+template<typename T>
+template<class F>
+void Asura_DynamicBVH<T>::TestCameraFrustum(F &xCBFunctor) const
+{
+    if (m_pxTree == NULL) {
+        return;
+    }
+    unsigned int auNodeStack[32];
+    unsigned int auClipMask[32];
+    unsigned int uNodeStackIdx = 0;
+    auNodeStack[uNodeStackIdx] = 0;
+    auClipMask[0] = 31;
+    ++uNodeStackIdx;
+    while (uNodeStackIdx != 0) {
+        --uNodeStackIdx;
+        Asura_DynamicBVH_Node<T> &xNode = m_pxTree[auNodeStack[uNodeStackIdx]];
+        unsigned int uClipMask = auClipMask[uNodeStackIdx];
+        if (uClipMask != 0) {
+            if (!Asura_Camera::IsAABBInFrustum(xNode.m_xAABB, uClipMask, uClipMask)) {
+                continue;
+            }
+        }
+        if (xNode.m_pxLeafObject != NULL) {
+            xCBFunctor(*xNode.m_pxLeafObject);
+        } else if (xNode.m_uLeftChild != 0) {
+            const unsigned int uLeftChild = xNode.m_uLeftChild;
+            auNodeStack[uNodeStackIdx] = uLeftChild;
+            auClipMask[uNodeStackIdx] = uClipMask;
+            ++uNodeStackIdx;
+            const unsigned int uRightChild = uLeftChild + 1;
+            auNodeStack[uNodeStackIdx] = uRightChild;
+            auClipMask[uNodeStackIdx] = uClipMask;
+            ++uNodeStackIdx;
+        }
+    }
+}
 
 
 

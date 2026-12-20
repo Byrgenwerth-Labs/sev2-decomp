@@ -262,11 +262,15 @@ protected:
     static void (__cdecl *s_pfnProjectShutdownCallback)(Asura_Animation *);
     static Asura_Callback_Wrapper_1Arg<bool,unsigned int const > s_xAltSoundCallback;
 private:
+    friend class Asura_Animation_BoundsData;
     friend class Asura_Animation_ModelSpaceTransforms;
     friend class Asura_Animation_MarkerPointData;
     friend class Asura_AnimationController_Group;
     /* 0x01C8 */ Asura_Animation_ModelSpaceTransforms m_xModelSpaceTransforms;
 };
+
+// match: 0x00B808E0
+inline unsigned int Asura_Animation::GetPositionUpdateStamp() const { return m_uPositionUpdateStamp; }
 
 // pdbx: 0x6B8C, 4 bytes, vtable 0x0191DCB8
 class Asura_AnimationFromPose_RootPosAndOriFunctor {

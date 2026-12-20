@@ -170,3 +170,31 @@ private:
     static bool Platform_ShouldModifyFogForSkyboxObjects();
     static Asura_Hashed_List<Asura_ClientEntity_PhysicalObject> s_xSkyboxObjects;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x011E6C40
+inline bool Asura_Skybox::IsSkyboxVisible()
+{
+    return s_bSkyboxVisible;
+}

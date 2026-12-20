@@ -779,7 +779,8 @@ public:
     static float FastGetCompressedKeyFrameTime(const unsigned short *usCompressedTimeKeyFrames, const unsigned int uBoneFirstKeyframeIndex, const unsigned int uFrameNumber);
     const Asura_Vector_3 &GetKeyFramePosition(const unsigned int uBone, const unsigned int uFrameNumber) const;
     int GetBoneArraySize() const;
-    bool HasMovementData() const;
+    // match: 0x017EF870
+    bool HasMovementData() const { return m_bHasMovementData; }
     int GetMovementBoneIndex() const;
     bool GetMovementOffset(const Asura_Hierarchy_Skin *pxSkin, float fTimer, Asura_Vector_3 *pxOutput, bool bMirrored) const;
     bool GetMovementOffset(const Asura_Hierarchy_Skin *pxSkin, float fTimer, Asura_Vector_3 *pxOutputPos, Asura_Quat *pxOutputQuat, bool bMirrored) const;
@@ -859,6 +860,7 @@ public:
     static int GetMultipleStripInstancingThreshold();
     static void Platform_RenderInstanceHierarchyDecal(const Asura_Animation *pxAnim, unsigned int uCamVisFlags);
 private:
+    friend class Asura_Animation_System;
     static void Initialise();
     static void Shutdown();
     static void Reset();
@@ -892,6 +894,45 @@ inline void Asura_Hierarchy_Anim::Initialise(int bones, float duration, bool bHa
     m_bHasMovementData = bHasMovementData;
     BoneAnims = (GetBoneArraySize() > 0) ? new Asura_Hierarchy_Bone_Anim[GetBoneArraySize()] : NULL;
 }
+
+// match: 0x00B8BA60
+inline unsigned int Asura_Hierarchy_Skin::GetBoneHierarchyHash() const
+{
+    return m_uBoneHierarchyHash;
+}
+
+// match: 0x00B8BAA0
+inline unsigned int Asura_Hierarchy_Skin::GetBoneHashID(int iBoneID) const
+{
+    return (iBoneID < NumberOfBones) ? (m_puBoneIDs ? m_puBoneIDs[iBoneID] : 0u) : 0u;
+}
+
+// match: 0x00B8B670
+inline Asura_Hierarchy_Anim::Asura_Hierarchy_Anim()
+{
+    Initialise();
+}
+
+// match: 0x00B8BB50
+inline unsigned int Asura_Hierarchy_Anim::GetBoneHierarchyHash() const
+{
+    return m_uBoneHierarchyHash;
+}
+
+// match: 0x00B8BB90
+inline int Asura_Hierarchy_Anim::GetBoneIDFromHash(unsigned int uBoneHash) const
+{
+    if (m_puBoneIDs == NULL) {
+        return -1;
+    }
+    for (int i = 0; i < NumberOfBones; ++i) {
+        if (m_puBoneIDs[i] == uBoneHash) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 // match: 0x00BC76B0
 inline unsigned int Asura_Hierarchy_Anim::GetBoneFirstKeyframeIndex(const unsigned int uBone) const
 {

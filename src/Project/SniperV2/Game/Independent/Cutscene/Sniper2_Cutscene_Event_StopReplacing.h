@@ -6,8 +6,7 @@ class Asura_Chunk_CutsceneEvent;
 class Asura_Chunk_Stream;
 class Asura_Cutscene;
 
-// guess: Sniper2_Cutscene_Event_StopReplacing: out-of-line functions in Sniper2_Cutscene_Event_StopReplacing.cpp (3)
-// pdbx: 0x16512, 76 bytes, vtable 0x019DB54C
+// vtable: 0x019DB54C
 class Sniper2_Cutscene_Event_StopReplacing : public Asura_Cutscene_Event {
 public:
     enum {

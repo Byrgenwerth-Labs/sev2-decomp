@@ -6,7 +6,21 @@
 class Sniper2_GUIMenu_MessageBox_PlayerProfile : public Asura_GUIMenu_MessageBox {
 public:
     Sniper2_GUIMenu_MessageBox_PlayerProfile();
-    virtual ~Sniper2_GUIMenu_MessageBox_PlayerProfile();
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x017BE9E0
+    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
+    virtual ~Sniper2_GUIMenu_MessageBox_PlayerProfile() {}
     void Open();
     static Sniper2_GUIMenu_MessageBox_PlayerProfile &GetInstance();
 protected:
