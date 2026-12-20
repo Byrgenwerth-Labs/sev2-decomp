@@ -702,9 +702,9 @@ template<class T> class Asura_TrackingHandlePool;
 template<class T>
 class Asura_TrackingHandlePool_Node {
 public:
+
     // match: 0x011DC1A0
-    static Asura_TrackingHandlePool_Node *Create(unsigned int uNumberOfElementsPerPool, int iStartHandle)
-    {
+    static Asura_TrackingHandlePool_Node *Create(unsigned int uNumberOfElementsPerPool, int iStartHandle) {
         Asura_TrackingHandlePool_Node *pxNode = new Asura_TrackingHandlePool_Node;
 
         if (!pxNode) {

@@ -32,7 +32,10 @@ enum ASURA_MATCHMAKING_STATE {
 
 // pdbx: 0xF1C7, 4 bytes
 struct Asura_Matchmaking_States {
-    Asura_Matchmaking_States(ASURA_MATCHMAKING_STATE eState, ASURA_MATCHMAKING_STATE ePreviousState);
+    // match: 0x010B9B90
+    Asura_Matchmaking_States(ASURA_MATCHMAKING_STATE eState, ASURA_MATCHMAKING_STATE ePreviousState)
+        : m_eState(eState), m_ePreviousState(ePreviousState)
+    {}
     union {
         /* 0x0000 */ unsigned int uStates;
         struct {
@@ -54,8 +57,10 @@ public:
     static bool IsInitialised();
     static bool IsFinished();
     static bool IsActive();
-    static bool HasErrorOccurred();
-    static bool ShouldPromptToCreateGame();
+    // match: 0x010BB7B0
+    static bool HasErrorOccurred() { return s_eMatchmakingState == ASURA_MATCHMAKING_STATE_ERROR; }
+    // match: 0x010BC810
+    static bool ShouldPromptToCreateGame() { return s_eMatchmakingState == ASURA_MATCHMAKING_STATE_PROMPTING_TO_CREATE; }
     static bool IsWaitingForPlayers();
     static unsigned int GetNumPlayersBeingWaitedFor();
     static float GetCurrentMatchQualityThreshold();
@@ -67,7 +72,8 @@ public:
     static float GetMatchQuality(const Asura_Lobby_Attributes &);
     static int GetLobbyAverageSkill(const Asura_Lobby_Attributes &);
     static void SetForceHost(bool);
-    static bool GetForceHost();
+    // match: 0x010BA1D0
+    static bool GetForceHost() { return s_bForceHost; }
     static void SetMinAndMaxPlayers(unsigned int uMinPlayers, unsigned int uMaxPlayers);
     static void SetInitialMatchQualityThreshold(float fInitialMatchThreshold);
     static void SetMatchQualityThresholdIncrement(float fMatchThresholdIncrement);

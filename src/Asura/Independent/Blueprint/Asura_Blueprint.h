@@ -134,7 +134,7 @@ template <typename T, int N>
 class Asura_Blueprint_SmallHashedList {
 public:
     Asura_Blueprint_SmallHashedList();
-    ~Asura_Blueprint_SmallHashedList();
+    ~Asura_Blueprint_SmallHashedList() { Clear(); }
     void Clear();
     unsigned int GetNumEntries() const;
     T *GetByHash(unsigned int) const;
@@ -162,7 +162,8 @@ public:
     Asura_Blueprint(const Asura_Blueprint &xRhs);
     unsigned int GetHashID() const;
     const char *GetIdentifierString() const;
-    unsigned int GetParentHashID() const;
+    // match: 0x00C06AA0
+    unsigned int GetParentHashID() const { return m_uParentHashID; }
     Asura_Blueprint *GetParent() const;
     bool GetParameterValueByHashID(const unsigned int uParameterHashID, Asura_Value &xValue) const;
     bool GetParameterValueByIndex(const int iParameterIndex, Asura_Value &xValue) const;

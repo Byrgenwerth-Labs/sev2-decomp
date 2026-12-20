@@ -1,6 +1,7 @@
 #pragma once
 
-template <typename T> class Asura_AbstractClassFactory;
+#include "Core/Asura_ClassFactory.h"
+
 class Asura_Leaderboard;
 class Asura_Leaderboard_Row;
 
@@ -12,21 +13,37 @@ enum ASURA_LB_DATAFORMAT {
 };
 
 // pdbx: 0xF223, 4 bytes, vtable 0x01988D5C
+// vtable: 0x01988D5C
 class Asura_Leaderboard_System {
 public:
     typedef Asura_AbstractClassFactory<Asura_Leaderboard_System> ClassFactory;
     virtual unsigned int GetClassHash() const = 0; // vtable +0x00
-    virtual Asura_Leaderboard_System *Duplicate() const; // vtable +0x04
-    static Asura_AbstractClassFactory<Asura_Leaderboard_System> &GetClassFactory();
+    // match: 0x010935B0
+    virtual Asura_Leaderboard_System *Duplicate() const {
+        Asura_Leaderboard_System *pxNewClass;
+        if (GetClassFactory().Create(*this, pxNewClass, true)) {
+            return pxNewClass;
+        } else {
+            return NULL;
+        }
+    } // vtable +0x04
+    // match: 0x01093670
+    static Asura_AbstractClassFactory<Asura_Leaderboard_System> &GetClassFactory() {
+        static Asura_AbstractClassFactory<Asura_Leaderboard_System> xClassFactory;
+        return xClassFactory;
+    }
     virtual ~Asura_Leaderboard_System(); // vtable +0x08
     static void AddConsoleCmdsAndVars();
     static bool Initialise(bool bHelp);
     static bool Update(bool bHelp);
     static bool Shutdown(bool bHelp);
-    static bool IsInitialised();
+    // match: 0x01093F80
+    static bool IsInitialised() { return s_ppxLeaderboards != NULL; }
     static Asura_Leaderboard *GetCurrentLeaderboard();
-    static unsigned int GetCurrentLeaderboardIndex();
-    static bool GetFriendsOnly();
+    // match: 0x010941C0
+    static unsigned int GetCurrentLeaderboardIndex() { return s_uCurrentLeaderboard; }
+    // match: 0x01094200
+    static bool GetFriendsOnly() { return s_bFriendsOnly; }
     static bool ConsoleCmd_GetNumEntries(bool bHelp);
     static bool ConsoleCmd_IsDataPending(bool bHelp);
     static bool ConsoleCmd_ResetErrorFlag(bool bHelp);
@@ -40,6 +57,8 @@ public:
     static bool ConsoleCmd_GotoTop(bool bHelp);
     static bool ConsoleCmd_GetRank(unsigned int uIndex, bool bInterrogate, bool bHelp);
     static bool ConsoleCmd_GetName(unsigned int uIndex, bool bInterrogate, bool bHelp);
+    template <typename T>
+    static bool ConsoleCmd_GetCol(unsigned int uIndex, bool bInterrogate, bool bHelp);
     static bool ConsoleCmd_DoPlayerListAction(unsigned int uIndex, bool bInterrogate, bool bHelp);
     static bool ConsoleCmd_LoggedInUserVisibility(unsigned int uIndex, bool bInterrogate, bool bHelp);
     static unsigned int Project_GetNumLeaderboards();
@@ -67,13 +86,29 @@ protected:
     static Asura_Leaderboard_System *s_pxInstance;
 };
 
+// match: 0x017BCCE0
+inline Asura_Leaderboard *Asura_Leaderboard_System::GetCurrentLeaderboard() { return s_pxLeaderboard; }
+
 // pdbx: 0xF275, 4 bytes, vtable 0x01989AEC
+// vtable: 0x01989AEC
 class Asura_Leaderboard_PreGameReader {
 public:
     typedef Asura_AbstractClassFactory<Asura_Leaderboard_PreGameReader> ClassFactory;
     virtual unsigned int GetClassHash() const = 0; // vtable +0x00
-    virtual Asura_Leaderboard_PreGameReader *Duplicate() const; // vtable +0x04
-    static Asura_AbstractClassFactory<Asura_Leaderboard_PreGameReader> &GetClassFactory();
+    // match: 0x01095260
+    virtual Asura_Leaderboard_PreGameReader *Duplicate() const {
+        Asura_Leaderboard_PreGameReader *pxNewClass;
+        if (GetClassFactory().Create(*this, pxNewClass, true)) {
+            return pxNewClass;
+        } else {
+            return NULL;
+        }
+    } // vtable +0x04
+    // match: 0x01095320
+    static Asura_AbstractClassFactory<Asura_Leaderboard_PreGameReader> &GetClassFactory() {
+        static Asura_AbstractClassFactory<Asura_Leaderboard_PreGameReader> xClassFactory;
+        return xClassFactory;
+    }
     virtual ~Asura_Leaderboard_PreGameReader(); // vtable +0x08
     static bool IsReady();
     static void FetchCurrentUser();
@@ -92,17 +127,23 @@ protected:
 };
 
 // pdbx: 0xF258, 56 bytes, vtable 0x01989B2C
+// vtable: 0x01989B2C
 class Asura_Leaderboard {
 public:
     Asura_Leaderboard(unsigned int uLeaderboardIndex, bool bFriendsOnly);
     virtual ~Asura_Leaderboard(); // vtable +0x00
     void Update();
-    bool HasErrorOccurred() const;
-    void ResetErrorFlag();
-    bool IsCurrentPagePending() const;
+    // match: 0x010940B0
+    bool HasErrorOccurred() const { return m_bError; }
+    // match: 0x01094750
+    void ResetErrorFlag() { m_bError = false; }
+    // match: 0x01094650
+    bool IsCurrentPagePending() const { return !m_bDataValid; }
     unsigned int GetNumAvailableRowsInPage() const;
-    unsigned int GetTotalEntries() const;
-    unsigned int GetViewPosition() const;
+    // match: 0x01094550
+    unsigned int GetTotalEntries() const { return m_uTotalEntries; }
+    // match: 0x01095000
+    unsigned int GetViewPosition() const { return m_uFirstRow + m_uViewOffset; }
     void SetViewPosition(unsigned int uPos, unsigned int uSuggestedPreFetch);
     void PageUp();
     void PageDown();
@@ -117,8 +158,10 @@ public:
     unsigned int GetNumRowsInMemory() const;
     unsigned int GetViewOffset() const;
     const void *GetPlatformPerUserData() const;
-    void PostCreate();
-    void PreDestruction();
+    // match: 0x01093FC0
+    void PostCreate() { API_Initialise(); }
+    // match: 0x01094470
+    void PreDestruction() { API_Shutdown(); }
 protected:
     bool UpdateFetch();
     void SetData(unsigned int uRow, unsigned int uColumn, float fData);

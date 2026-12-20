@@ -28,7 +28,8 @@ public:
     ~Asura_NetConnection();
     void Activate(Asura_NetSocket *pxSocket, Asura_NetAddress xAddress, unsigned short uRemotePort, int iTimeOut, bool bBlocking, bool bInitiate);
     void Deactivate();
-    bool IsActive() const;
+    // match: 0x010397A0
+    bool IsActive() const { return m_bActive; }
     void Reject(const char *pcMessage, int iLength);
     bool Accept();
     bool Ping();
@@ -62,7 +63,8 @@ public:
     Asura_NetAddress GetAddress() const { return m_xAddress; }
     // match: 0x01067410
     unsigned short GetPort() const { return m_usPort; }
-    Asura_Connection_State GetState() const;
+    // match: 0x0103CAD0
+    Asura_Connection_State GetState() const { return m_eState; }
     // match: 0x01067B20
     bool GetInitiated() const { return m_bInitiated; }
     // match: 0x01067140

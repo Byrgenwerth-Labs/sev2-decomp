@@ -496,8 +496,8 @@ void Asura_RingBufferGeneralTestsTest::PerformTest()
 
 }
 // match: 0x012E9BB0
-void TemplateTreeGeneralTestsTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void TemplateTreeGeneralTestsTest::PerformTest() {
     Asura_TemplateTree<unsigned int, unsigned int> xTree;
     ASURA_UNITTEST_CHECK_EQUAL(0, xTree.GetNumberOfNodes());
 

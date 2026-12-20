@@ -13,12 +13,14 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+    // match: 0x01862290
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x018622E0
+    static const char *GetTypeNameStatic() { return "Wander"; }
     /* 0x0020 */ Axon_MetaValue m_xBasePosition;
     /* 0x0040 */ float m_fRadius;
     /* 0x0044 */ float m_fMinWaitTime;
     /* 0x0048 */ float m_fMaxWaitTime;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 3;
 };

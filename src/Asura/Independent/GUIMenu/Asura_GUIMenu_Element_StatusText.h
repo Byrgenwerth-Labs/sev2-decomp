@@ -11,8 +11,14 @@ class Asura_Chunk_Stream;
 struct Asura_DF_Font_Settings;
 class Asura_Font_Special_Effects;
 class Asura_GUIMenu_Animator;
-struct Asura_GUIMenu_StatusText_Info;
 class Asura_String;
+
+struct Asura_GUIMenu_StatusText_Info {
+    Asura_GUIMenu_Display_Condition_Params m_xDisplayParams;
+    unsigned int m_uTextPage;
+    unsigned int m_uTextID;
+    Asura_RGBA m_xColour;
+};
 
 // pdbx: 0x24E38, 280 bytes, vtable 0x0196A598
 class Asura_GUIMenu_Element_StatusText : public Asura_GUIMenu_Element_Base {
@@ -29,28 +35,35 @@ public:
     void SetOffsetX(float);
     float GetOffsetY();
     void SetOffsetY(float);
-    void SetFontByName(const Asura_String &xFontName);
+    // match: 0x00FB4AE0
+    void SetFontByName(const Asura_String &xFontName) { SetFontByName(xFontName.GetString()); }
     void SetFontByName(const char *szFontName);
     int GetFontID() const;
     unsigned int GetFontNameHash() const;
-    void SetFontScale(float fFontScale);
+    // match: 0x00F8F800
+    void SetFontScale(float fFontScale) { m_fFontScale = fFontScale; }
     float GetFontScale() const;
     float *GetFontScalePointer();
     bool GetTextRenderFlag(unsigned int uFlag) const;
     void SetTextRenderFlag(unsigned int uNewFlag, bool bFlagSet);
     unsigned int GetTextRenderFlags() const;
-    void SetTextRenderFlags(unsigned int uFlags);
+    // match: 0x00F8F850
+    void SetTextRenderFlags(unsigned int uFlags) { m_uTextRenderFlags = uFlags; }
     void AddTextInfo(unsigned int uTextPage, unsigned int uTextID, Asura_GUIMenu_Display_Condition eCondition, int iDisplayThreshold, Asura_RGBA &xColour);
     void RemoveTextInfo(unsigned int uIndex);
-    unsigned int GetTextEntryCount() const;
+    // match: 0x00F8F580
+    unsigned int GetTextEntryCount() const { return m_uTextInfoEntryCount; }
     unsigned int GetMaxTextEntryCount() const;
     Asura_GUIMenu_StatusText_Info *GetTextEntry(unsigned int uIndex) const;
     void SetEnableSpecialEffects(bool bEnable);
-    bool AreSpecialEffectsEnabled() const;
-    Asura_Font_Special_Effects *GetSpecialEffectsSettings() const;
+    // match: 0x00F8F8A0
+    bool AreSpecialEffectsEnabled() const { return m_pxSpecialEffectsSettings != NULL; }
+    // match: 0x00F8F8F0
+    Asura_Font_Special_Effects *GetSpecialEffectsSettings() const { return m_pxSpecialEffectsSettings; }
     void CreateDFSettings();
     bool UsesDFFont() const;
-    Asura_DF_Font_Settings *GetDFSettings() const;
+    // match: 0x00F8F930
+    Asura_DF_Font_Settings *GetDFSettings() const { return m_pxDFSettings; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion);
 protected:
     void SwapTextEntries(unsigned int uIndex1, unsigned int uIndex2);

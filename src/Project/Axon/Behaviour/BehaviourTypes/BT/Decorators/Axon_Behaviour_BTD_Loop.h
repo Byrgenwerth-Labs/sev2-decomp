@@ -20,7 +20,8 @@ public:
     virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos);
 protected:
     virtual void Update(const float fTimeslice);
-    virtual void RequestTerminate();
+    // match: 0x01846680
+    virtual void RequestTerminate() { m_bWaitingForChildToTerminate = true; }
 private:
     /* 0x003C */ int m_iLoopMode;
     /* 0x0040 */ int m_iExitMode;
@@ -30,5 +31,5 @@ private:
     /* 0x004D */ bool m_bChildHasEverFinishedInError;
     /* 0x0050 */ int m_iExecutionCount;
     /* 0x0054 */ float m_fTimer;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

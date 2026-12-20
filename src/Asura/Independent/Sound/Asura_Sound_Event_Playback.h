@@ -64,7 +64,7 @@ public:
     // match: 0x011C13D0
     void IncrementNumSoundRegistryUpdates() { m_uNumSoundRegistryUpdates++; }
     // match: 0x011C01D0
-    void ResetNumSoundRegistryupdates() { m_uNumSoundRegistryUpdates = 0; }
+    void ResetNumSoundRegistryupdates() { m_uNumSoundRegistryUpdates = 1; }
     // match: 0x011C0220
     void SetSourceGuid(unsigned int uSourceGuid) { m_uSourceGuid = uSourceGuid; }
     // match: 0x011C1420

@@ -23,16 +23,11 @@ public:
         MODE_NUM_MODES = 2,
     };
     Axon_MetaValue();
-    Axon_MetaValue(const Asura_Any_Type &xDefaultValue, Axon_MetaValue::MetaType eInitialType);
+    Axon_MetaValue(const Asura_Any_Type &xDefaultValue, Axon_MetaValue::MetaType eInitialType = METATYPE_BLACKBOARD_VAR_REF);
     Axon_MetaValue(const Axon_MetaValue &xRHS);
     Axon_MetaValue &operator=(const Axon_MetaValue &xRHS);
     template <typename T>
-    Axon_MetaValue &operator=(const T &xRHS)
-    {
-        m_xMetaValue = xRHS;
-        m_iMetaType = METATYPE_CONSTANT;
-        return *this;
-    }
+    Axon_MetaValue &operator=(const T &xRHS);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     bool ResolveToValue(const Axon_Behaviour &xOwnerBehaviour, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
@@ -55,7 +50,250 @@ private:
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
 
-// addr: 0x01895770
-Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Axon_MetaValue &xValue);
 // addr: 0x018957D0
 Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Axon_MetaValue &xValue);
+// addr: 0x01895770
+Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Axon_MetaValue &xValue);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <typename T>
+inline Axon_MetaValue &Axon_MetaValue::operator=(const T &xRHS)
+{
+    m_xMetaValue = xRHS;
+    m_iMetaType = METATYPE_CONSTANT;
+    return *this;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x018630E0
+inline const Asura_Any_Type &Axon_MetaValue::GetMetaValue() const { return m_xMetaValue; }
+// match: 0x01863120
+inline int Axon_MetaValue::GetMetaType() const { return m_iMetaType; }

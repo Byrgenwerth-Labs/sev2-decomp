@@ -5,7 +5,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x7D3A, 68 bytes, vtable 0x01A1DAC0
+// vtable: 0x01A1DAC0
 class Axon_BehaviourParams_BTA_PlayDialogue : public Axon_BehaviourParams_BTA_Base {
 public:
     typedef Axon_BehaviourParams_BTA_Base PARENT;
@@ -13,13 +13,17 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+    // match: 0x0185E740
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x0185E790
+    static const char *GetTypeNameStatic() { return "Play Dialogue"; }
     /* 0x0020 */ Axon_MetaValue m_xDialogueMeta;
     union {
         /* 0x0040 */ unsigned int m_uFlags;
-        /* 0x0040:0 */ unsigned int m_bWaitForDialogueCompletion : 1;
+        struct {
+            /* 0x0040:0 */ unsigned int m_bWaitForDialogueCompletion : 1;
+        };
     };
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

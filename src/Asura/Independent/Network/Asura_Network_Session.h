@@ -110,8 +110,6 @@ private:
 
 
 
-
-
     // match: 0x0107E4A0
     static void CopyData(char *&pMemberData, unsigned int &uMemberDataSize, const void *const pNewData, unsigned int uNewDataSize)
     {

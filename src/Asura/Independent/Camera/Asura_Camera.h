@@ -230,7 +230,7 @@ public:
     static void SetCameraData(unsigned int, const Asura_CameraData &);
     static void SetCurrentCameraData(const Asura_CameraData &);
     static const Asura_Vector_3 *GetPosition();
-    static const Asura_Matrix_3x3 *GetOrientation();
+    static const Asura_Matrix_3x3 *GetOrientation() { return &s_pxCurrentCamera->m_xOrientation; }
 
 
 
@@ -531,3 +531,10 @@ private:
     static bool s_bCameraHasChanged;
     static float s_fOneOverTanHalfStandardFOV;
 };
+
+// match: 0x0117D610
+// Asura_Camera::IsCameraActive
+inline bool Asura_Camera::IsCameraActive(unsigned int uCameraIndex)
+{
+    return s_axCameraStorage[uCameraIndex].m_bIsActive;
+}

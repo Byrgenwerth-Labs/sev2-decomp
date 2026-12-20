@@ -160,24 +160,44 @@ class Asura_CFX_Effect {
     /* 0x0000 */ // vfptr (<vtshape 11> *)
 public:
     Asura_CFX_Effect(unsigned int);
-    virtual ~Asura_CFX_Effect(); // vtable +0x00
+    // match: 0x011D0F40
+    // Asura_CFX_Effect::~Asura_CFX_Effect
+    virtual ~Asura_CFX_Effect() {} // vtable +0x00
     virtual void Start(const Asura_Physics_CollisionFX_Report &) = 0; // vtable +0x04
     virtual void Update(const Asura_Physics_CollisionFX_Report &) = 0; // vtable +0x08
     virtual void Stop(bool) = 0; // vtable +0x0C
-    void Restart(const Asura_Physics_CollisionFX_Report &);
-    virtual bool UpdateParameters(const Asura_Physics_CollisionFX_Report &); // vtable +0x10
+    // match: 0x011D1710
+    // Asura_CFX_Effect::Restart
+    void Restart(const Asura_Physics_CollisionFX_Report &xCollInfo) { Stop(false); Start(xCollInfo); }
+    // match: 0x011D0D10
+    // Asura_CFX_Effect::UpdateParameters
+    virtual bool UpdateParameters(const Asura_Physics_CollisionFX_Report &xCollInfo) { return false; } // vtable +0x10
 
 
     // match: 0x011D5AE0
     float GetDestroyDelay() const { return m_fDestroyDelay; }
     void SetDestroyDelay(float);
-    bool GetUpdatePosition() const;
-    bool GetUpdateDirection() const;
-    bool GetAlignDecalTopWithVelocity() const;
-    bool GetShouldRestartIfFinished() const;
-    bool GetShouldRestartAfterDelay() const;
-    bool GetLocalEffect() const;
-    bool IsOneShot() const;
+    // match: 0x011D1DF0
+    // Asura_CFX_Effect::GetUpdatePosition
+    bool GetUpdatePosition() const { return (m_uFlags & 1) != 0; }
+    // match: 0x011D1E40
+    // Asura_CFX_Effect::GetUpdateDirection
+    bool GetUpdateDirection() const { return (m_uFlags & 2) != 0; }
+    // match: 0x011D2E10
+    // Asura_CFX_Effect::GetAlignDecalTopWithVelocity
+    bool GetAlignDecalTopWithVelocity() const { return (m_uFlags & 32) != 0; }
+    // match: 0x011D13E0
+    // Asura_CFX_Effect::GetShouldRestartIfFinished
+    bool GetShouldRestartIfFinished() const { return (m_uFlags & 4) != 0; }
+    // match: 0x011D12F0
+    // Asura_CFX_Effect::GetShouldRestartAfterDelay
+    bool GetShouldRestartAfterDelay() const { return (m_uFlags & 8) != 0; }
+    // match: 0x011D3100
+    // Asura_CFX_Effect::GetLocalEffect
+    bool GetLocalEffect() const { return (m_uFlags & 64) != 0; }
+    // match: 0x011D14F0
+    // Asura_CFX_Effect::IsOneShot
+    bool IsOneShot() const { return (m_uFlags & 128) != 0; }
     void SetFlags(unsigned int);
 
 
@@ -199,18 +219,30 @@ public:
 
     // match: 0x011D5E80
     bool GetStartedState() const { return (m_uFlags & 0x01000000) != 0; }
-    bool GetSlidingState() const;
+    // match: 0x011D17A0
+    // Asura_CFX_Effect::GetSlidingState
+    bool GetSlidingState() const { return (m_uFlags & 0x02000000) != 0; }
 
 
 
     // match: 0x011D5ED0
     void SetSlidingState() { m_uFlags |= 0x02000000; }
 
-    void SetCreatedSEState();
-    void SetCreatedPFXState();
-    void SetUpdatedPositionState();
-    void SetUpdatedNormalState();
-    void SetUpdatedVolumeState();
+    // match: 0x011D2400
+    // Asura_CFX_Effect::SetCreatedSEState
+    void SetCreatedSEState() { m_uFlags |= 0x04000000; }
+    // match: 0x011D1BC0
+    // Asura_CFX_Effect::SetCreatedPFXState
+    void SetCreatedPFXState() { m_uFlags |= 0x08000000; }
+    // match: 0x011D1C10
+    // Asura_CFX_Effect::SetUpdatedPositionState
+    void SetUpdatedPositionState() { m_uFlags |= 0x10000000; }
+    // match: 0x011D1C60
+    // Asura_CFX_Effect::SetUpdatedNormalState
+    void SetUpdatedNormalState() { m_uFlags |= 0x20000000; }
+    // match: 0x011D2950
+    // Asura_CFX_Effect::SetUpdatedVolumeState
+    void SetUpdatedVolumeState() { m_uFlags |= 0x40000000; }
     bool GetCreatedSEState();
     bool GetCreatedPFXState();
     bool GetUpdatedPositionState();
@@ -224,15 +256,31 @@ public:
     unsigned int GetStateFlags() const { return m_uFlags & 0xFF000000u; }
     void SetMinMaxRepeatDelay(float, float);
     void SetLastFaceID(const Asura_Physics_CollisionFX_Report &);
-    virtual Asura_CFX_PFX_Handle *GetPFXHandle(); // vtable +0x14
-    virtual Asura_CFX_SE_Handle *GetSEHandle(); // vtable +0x18
-    const Asura_Vector_3 &GetLastPosition() const;
+    // match: 0x011D0D50
+    // Asura_CFX_Effect::GetPFXHandle
+    virtual Asura_CFX_PFX_Handle *GetPFXHandle() { return NULL; } // vtable +0x14
+    // match: 0x011D0D90
+    // Asura_CFX_Effect::GetSEHandle
+    virtual Asura_CFX_SE_Handle *GetSEHandle() { return NULL; } // vtable +0x18
+    // match: 0x011D1F70
+    // Asura_CFX_Effect::GetLastPosition
+    const Asura_Vector_3 &GetLastPosition() const { return m_xLastPosition; }
     void SetLastPosition(const Asura_Physics_CollisionFX_Report &);
-    virtual void StartClient(const Asura_Vector_3 &, const Asura_Vector_3 &); // vtable +0x1C
-    virtual void UpdateClient(const Asura_Vector_3 *, const Asura_Vector_3 *, const float *); // vtable +0x20
-    virtual void StopClient(); // vtable +0x24
-    virtual void ReleaseHandles(); // vtable +0x28
-    const Asura_CollisionFX_Entry *GetEntry() const;
+    // match: 0x011D0DD0
+    // Asura_CFX_Effect::StartClient
+    virtual void StartClient(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xNormal) {} // vtable +0x1C
+    // match: 0x011D0E10
+    // Asura_CFX_Effect::UpdateClient
+    virtual void UpdateClient(const Asura_Vector_3 *pxPosition, const Asura_Vector_3 *pxNormal, const float *pfVolumeScale) {} // vtable +0x20
+    // match: 0x011D0E50
+    // Asura_CFX_Effect::StopClient
+    virtual void StopClient() {} // vtable +0x24
+    // match: 0x011D0E90
+    // Asura_CFX_Effect::ReleaseHandles
+    virtual void ReleaseHandles() {} // vtable +0x28
+    // match: 0x011D2450
+    // Asura_CFX_Effect::GetEntry
+    const Asura_CollisionFX_Entry *GetEntry() const { return m_pxEntry; }
 protected:
     void SetNextRepeatTime();
     bool ShouldRestart(bool) const;
@@ -343,7 +391,9 @@ public:
     void ReleaseHandle();
     bool IsPlaying() const;
     void SetVolumeScale(Asura_CFX_Effect &, float, bool);
-    float GetVolumeScale() const;
+    // match: 0x011D3E00
+    // Asura_CFX_SE_Handle::GetVolumeScale
+    float GetVolumeScale() const { return m_fVolumeScale; }
     unsigned int m_uSEHash;
     int m_iSoundHandle;
 private:
@@ -382,9 +432,13 @@ public:
     void Pack(Asura_BitPacker &xPacker) const { m_xProperties.Pack(xPacker); }
     // match: 0x011D9E10
     void Unpack(Asura_BitUnpacker &xUnpacker) { m_xProperties.Unpack(xUnpacker); }
-    const Asura_DecalSet_Properties &GetProperties() const;
+    // match: 0x011D4210
+    // Asura_CFX_Decal_Handle::GetProperties
+    const Asura_DecalSet_Properties &GetProperties() const { return m_xProperties; }
     Asura_DecalSet_Properties &GetProperties();
-    bool GetCreatedDecalSuccessfully() const;
+    // match: 0x011D4170
+    // Asura_CFX_Decal_Handle::GetCreatedDecalSuccessfully
+    bool GetCreatedDecalSuccessfully() const { return m_bCreatedDecalSuccessfully; }
     void SetCreatedDecalSuccessfully(bool);
 private:
     /* 0x0000 */ Asura_DecalSet_Properties m_xProperties;
@@ -475,12 +529,77 @@ public:
     void ClearPFXFlag(unsigned int);
     void SetVolumeScale(float, bool);
     float GetVolumeScale() const;
-    virtual Asura_CFX_PFX_Handle *GetPFXHandle();
-    virtual Asura_CFX_SE_Handle *GetSEHandle();
+    // match: 0x011D3870
+    // Asura_CFX_Effect_PFX_Sound_Event::GetPFXHandle
+    virtual Asura_CFX_PFX_Handle *GetPFXHandle() { return &m_xPFXHandle; }
+    // match: 0x011D38B0
+    // Asura_CFX_Effect_PFX_Sound_Event::GetSEHandle
+    virtual Asura_CFX_SE_Handle *GetSEHandle() { return &m_xSEHandle; }
     virtual void StartClient(const Asura_Vector_3 &, const Asura_Vector_3 &);
     virtual void UpdateClient(const Asura_Vector_3 *, const Asura_Vector_3 *, const float *);
     virtual void StopClient();
 protected:
     /* 0x002C */ Asura_CFX_PFX_Handle m_xPFXHandle;
     /* 0x0044 */ Asura_CFX_SE_Handle m_xSEHandle;
+};
+
+// vtable: 0x019A0AD8
+class Asura_CFX_Effect_PFX : public Asura_CFX_Effect {
+public:
+    Asura_CFX_Effect_PFX(unsigned int, unsigned int);
+    virtual void Start(const Asura_Physics_CollisionFX_Report &);
+    virtual void Update(const Asura_Physics_CollisionFX_Report &);
+    virtual void Stop(bool);
+    unsigned int GetPFXHash() const;
+    // match: 0x011D31D0
+    // Asura_CFX_Effect_PFX::GetPFXHandle
+    virtual Asura_CFX_PFX_Handle *GetPFXHandle() { return &m_xPFXHandle; }
+protected:
+    /* 0x002C */ Asura_CFX_PFX_Handle m_xPFXHandle;
+};
+
+// vtable: 0x019A0B0C
+class Asura_CFX_Effect_Sound_Event : public Asura_CFX_Effect {
+public:
+    Asura_CFX_Effect_Sound_Event(unsigned int, unsigned int, float);
+    virtual void Start(const Asura_Physics_CollisionFX_Report &);
+    virtual void Update(const Asura_Physics_CollisionFX_Report &);
+    virtual void Stop(bool);
+    virtual void ReleaseHandles();
+    unsigned int GetSEHash() const;
+    void SetVolumeScale(float, bool);
+    float GetVolumeScale() const;
+    // match: 0x011D34E0
+    // Asura_CFX_Effect_Sound_Event::GetSEHandle
+    virtual Asura_CFX_SE_Handle *GetSEHandle() { return &m_xSEHandle; }
+protected:
+    /* 0x002C */ Asura_CFX_SE_Handle m_xSEHandle;
+};
+
+// vtable: 0x019A0B74
+class Asura_CFX_Effect_PFX_SE_Decal : public Asura_CFX_Effect_PFX_Sound_Event {
+    typedef Asura_CFX_Effect_PFX_Sound_Event PARENT;
+public:
+    Asura_CFX_Effect_PFX_SE_Decal(unsigned int, unsigned int, const Asura_DecalSet_Properties *, unsigned int, float);
+    virtual void Start(const Asura_Physics_CollisionFX_Report &);
+    virtual void Update(const Asura_Physics_CollisionFX_Report &);
+    virtual void Stop(bool);
+    virtual void ReleaseHandles();
+    // match: 0x011D41B0
+    // Asura_CFX_Effect_PFX_SE_Decal::GetDecalSetHash
+    unsigned int GetDecalSetHash() const { return m_xDecalHandle.GetProperties().GetDecalSetHash(); }
+    int GetDecalIndex() const;
+    unsigned int GetMatchingMaterialID() const;
+    const Asura_Vector_3 &GetTopDirection() const;
+    bool GetCreatedDecalSuccessfully() const;
+    void SetCreatedDecalSuccessfully(bool);
+    void SetDecalSetHash(unsigned int);
+    void SetDecalIndex(int);
+    // match: 0x011D2E60
+    // Asura_CFX_Effect_PFX_SE_Decal::SetTopDirection
+    void SetTopDirection(const Asura_Vector_3 &xTopDirection) { m_xTopDirection = xTopDirection; }
+    virtual void StartClient(const Asura_Vector_3 &, const Asura_Vector_3 &);
+protected:
+    /* 0x0050 */ Asura_CFX_Decal_Handle m_xDecalHandle;
+    /* 0x0068 */ Asura_Vector_3 m_xTopDirection;
 };

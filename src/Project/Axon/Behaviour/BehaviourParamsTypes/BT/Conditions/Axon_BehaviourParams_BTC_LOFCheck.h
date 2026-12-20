@@ -5,7 +5,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x75B9, 164 bytes, vtable 0x01A1F560
+// vtable: 0x01A1F560
 class Axon_BehaviourParams_BTC_LOFCheck : public Axon_BehaviourParams_BTC_Base {
 public:
     typedef Axon_BehaviourParams_BTC_Base PARENT;
@@ -13,11 +13,13 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+    // match: 0x01866C70
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x01866CC0
+    static const char *GetTypeNameStatic() { return "Line-Of-Fire Check"; }
     /* 0x0044 */ Axon_MetaValue m_xPositionFrom;
     /* 0x0064 */ Axon_MetaValue m_xPositionTo;
     /* 0x0084 */ Axon_MetaValue m_xUseMinLOFDistance;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

@@ -97,6 +97,7 @@ public:
 
 // pdbx: 0x5FCA, 176 bytes, vtable 0x0192182C
 class Asura_Hierarchy_Skin {
+    friend class Asura_Chunk_Hierarchy_Skin;
 public:
     typedef bool __cdecl MaterialMatchesProperyFn(const unsigned int);
     Asura_Hierarchy_Skin();
@@ -196,6 +197,7 @@ private:
 
 // pdbx: 0x668F, 136 bytes
 class Asura_Hierarchy_Anim {
+    friend class Asura_Chunk_Hierarchy_CompressedAnim;
 public:
     Asura_Hierarchy_Anim();
     ~Asura_Hierarchy_Anim();

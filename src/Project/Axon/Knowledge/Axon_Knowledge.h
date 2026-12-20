@@ -17,12 +17,29 @@ struct Axon_Knowledge {
     /* 0x0038 */ unsigned int m_uProjectData;
     /* 0x003C */ float m_fIndividualLifeTime;
     Axon_Knowledge();
-    void Reset();
+    // match: 0x0188F730
+    void Reset()
+    {
+        m_uKnowledgeID = 0;
+        m_uSourceGuid = 999;
+        m_uSourceClassification = 0;
+        m_iSenseID = -1;
+        m_uTypeInformation = 0;
+        m_fAge = 0.0f;
+        m_fThreatValue = 0.0f;
+        m_xPosition = Asura_Maths::ZeroVector3;
+        m_xDirection = Asura_Maths::ZeroVector3;
+        m_fDistance = 0.0f;
+        m_uProjectData = 0;
+        m_fIndividualLifeTime = 0.0f;
+    }
     bool Equals(const Axon_Knowledge &, const bool) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    unsigned int GetGuid() const;
-    bool IsDestroyed() const;
+    // match: 0x0188FE00
+    unsigned int GetGuid() const { return m_uSourceGuid; }
+    // match: 0x0188FF30
+    bool IsDestroyed() const { return false; }
     bool HasAnIndividualLifeTime() const;
 private:
     static const unsigned int uCURRENT_CHUNK_VERSION;

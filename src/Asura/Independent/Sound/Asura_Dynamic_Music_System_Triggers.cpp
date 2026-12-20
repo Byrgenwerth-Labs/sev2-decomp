@@ -3,11 +3,9 @@
 #include "Core/Memory/Asura_Mem.h"
 
 // data: 0x0199E1CC
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 const float fASURA_DMS_TRIGGER_MIN_STOP_FINISH_TIME = 0.25f;
 
 // match: 0x011AADE0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_Dynamic_Music_Layer_Transition_Trigger_Data::Asura_Dynamic_Music_Layer_Transition_Trigger_Data()
 {
     m_uTrack = 0u;
@@ -22,8 +20,54 @@ Asura_Dynamic_Music_Layer_Transition_Trigger_Data::Asura_Dynamic_Music_Layer_Tra
     m_bLoop = true;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x011AAEE0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_Dynamic_Music_Layer_Transition_Trigger_Data::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     int iVersion;
@@ -40,9 +84,9 @@ void Asura_Dynamic_Music_Layer_Transition_Trigger_Data::ReadFromChunkStream(Asur
     m_xNewTrackAmplitude.ClearControlPoints();
 
     if (iVersion < 4) {
+        float fCPX, fCPY;
         for (int i = 0; i < 3; i++) {
             const float fNudge = static_cast<float>(i) * 0.0001f;
-            float fCPX, fCPY;
             xStream >> fCPX;
             xStream >> fCPY;
             m_xPrevTrackAmplitude.AddControlPoint(fCPX + fNudge, fCPY);
@@ -100,7 +144,6 @@ void Asura_Dynamic_Music_Layer_Transition_Trigger_Data::ReadFromChunkStream(Asur
 }
 
 // match: 0x011AB4C0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_Dynamic_Music_Layer_Transition_Trigger_Data::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     int iVersion = CURRENT_DATA_VERSION;
@@ -120,7 +163,6 @@ void Asura_Dynamic_Music_Layer_Transition_Trigger_Data::WriteToChunkStream(Asura
 }
 
 // match: 0x011AB620
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 float Asura_Dynamic_Music_Layer_Transition_Trigger_Data::GetVolumeAtTime(const float fTime, Asura_Dynamic_Music_Layer_Transition_Trigger_Data::Track eTrack) const
 {
     if (eTrack == TRACK_PREVIOUS) {
@@ -131,7 +173,6 @@ float Asura_Dynamic_Music_Layer_Transition_Trigger_Data::GetVolumeAtTime(const f
 }
 
 // match: 0x011AB6A0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 float Asura_Dynamic_Music_Layer_Transition_Trigger_Data::GetFinishTime(const bool bNextTrackHasIntro, const bool bPrimaryTrackIsPlaying) const
 {
     float fFinishTime = LargeFloat;
@@ -157,7 +198,6 @@ float Asura_Dynamic_Music_Layer_Transition_Trigger_Data::GetFinishTime(const boo
 }
 
 // match: 0x011AB880
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 bool Asura_Dynamic_Music_Layer_Transition_Trigger_Data::NeedToPlayOutro() const
 {
     const float fFinishTime = m_xPrevTrackAmplitude.GetLastChangeInY();
@@ -165,7 +205,6 @@ bool Asura_Dynamic_Music_Layer_Transition_Trigger_Data::NeedToPlayOutro() const
 }
 
 // match: 0x011AB910
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_Dynamic_Music_Layer_Transition_Trigger_Data &Asura_Dynamic_Music_Layer_Transition_Trigger_Data::operator=(const Asura_Dynamic_Music_Layer_Transition_Trigger_Data &xRhs)
 {
     m_uTrack = xRhs.m_uTrack;
@@ -187,7 +226,6 @@ Asura_Dynamic_Music_Layer_Transition_Trigger_Data &Asura_Dynamic_Music_Layer_Tra
 }
 
 // match: 0x011ABA90
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_Dynamic_Music_Stop_Trigger_Data::Asura_Dynamic_Music_Stop_Trigger_Data()
 {
     m_bJustOutro = false;
@@ -196,17 +234,118 @@ Asura_Dynamic_Music_Stop_Trigger_Data::Asura_Dynamic_Music_Stop_Trigger_Data()
 }
 
 // match: 0x011ABB10
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_Dynamic_Music_Stop_Trigger_Data::~Asura_Dynamic_Music_Stop_Trigger_Data()
 {
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x011ABB70
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_Dynamic_Music_Stop_Trigger_Data::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     int iVersion;
     xStream >> iVersion;
+
     ASURA_ASSERT(iVersion <= CURRENT_DATA_VERSION, "Unknown dynamic music trigger chunk version");
 
     m_xTrackAmplitude.ClearControlPoints();
@@ -224,20 +363,19 @@ void Asura_Dynamic_Music_Stop_Trigger_Data::ReadFromChunkStream(Asura_Chunk_Stre
     xStream >> m_fBodyEndTime;
 
     if (iVersion == 3) {
+        float fTime, fAmplitude;
         for (int i = 0; i < 4; i++) {
-            float fTime, fAmplitude;
             xStream >> fTime;
             xStream >> fAmplitude;
             m_xTrackAmplitude.AddControlPoint(fTime, fAmplitude);
         }
-        return;
+    } else {
+        m_xTrackAmplitude.ReadFromChunkStream(xStream);
     }
 
-    m_xTrackAmplitude.ReadFromChunkStream(xStream);
 }
 
 // match: 0x011ABD90
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_Dynamic_Music_Stop_Trigger_Data::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     int iVersion = CURRENT_DATA_VERSION;
@@ -249,28 +387,24 @@ void Asura_Dynamic_Music_Stop_Trigger_Data::WriteToChunkStream(Asura_Chunk_Strea
 }
 
 // match: 0x011ABE50
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 float Asura_Dynamic_Music_Stop_Trigger_Data::GetVolumeAtTime(const float fTime) const
 {
     return m_xTrackAmplitude.Evaluate(fTime);
 }
 
 // match: 0x011ABEB0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 float Asura_Dynamic_Music_Stop_Trigger_Data::GetFinishTime() const
 {
     return Asura_Maths::Max<float>(fASURA_DMS_TRIGGER_MIN_STOP_FINISH_TIME, m_xTrackAmplitude.GetLastChangeInY());
 }
 
 // match: 0x011ABF30
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 bool Asura_Dynamic_Music_Stop_Trigger_Data::NeedToPlayOutro() const
 {
     return GetFinishTime() > m_fBodyEndTime;
 }
 
 // match: 0x011ABFC0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_Dynamic_Music_Stop_Trigger_Data &Asura_Dynamic_Music_Stop_Trigger_Data::operator=(const Asura_Dynamic_Music_Stop_Trigger_Data &xRhs)
 {
     m_bActivateOnBarBoundry = xRhs.m_bActivateOnBarBoundry;
@@ -281,7 +415,6 @@ Asura_Dynamic_Music_Stop_Trigger_Data &Asura_Dynamic_Music_Stop_Trigger_Data::op
 }
 
 // match: 0x011AC050
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_Dynamic_Music_Play_Trigger_Data::Asura_Dynamic_Music_Play_Trigger_Data()
 {
     m_uTrack = 0u;
@@ -293,13 +426,42 @@ Asura_Dynamic_Music_Play_Trigger_Data::Asura_Dynamic_Music_Play_Trigger_Data()
 }
 
 // match: 0x011AC0E0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_Dynamic_Music_Play_Trigger_Data::~Asura_Dynamic_Music_Play_Trigger_Data()
 {
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x011AC120
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_Dynamic_Music_Play_Trigger_Data::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     int iVersion;
@@ -323,7 +485,6 @@ void Asura_Dynamic_Music_Play_Trigger_Data::ReadFromChunkStream(Asura_Chunk_Stre
 }
 
 // match: 0x011AC2C0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_Dynamic_Music_Play_Trigger_Data::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     int iVersion = CURRENT_DATA_VERSION;
@@ -341,7 +502,6 @@ void Asura_Dynamic_Music_Play_Trigger_Data::WriteToChunkStream(Asura_Chunk_Strea
 }
 
 // match: 0x011AC3B0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_Dynamic_Music_Play_Trigger_Data &Asura_Dynamic_Music_Play_Trigger_Data::operator=(const Asura_Dynamic_Music_Play_Trigger_Data &xRhs)
 {
     Asura_Mem::Copy(this, &xRhs, sizeof(Asura_Dynamic_Music_Play_Trigger_Data));
@@ -349,7 +509,6 @@ Asura_Dynamic_Music_Play_Trigger_Data &Asura_Dynamic_Music_Play_Trigger_Data::op
 }
 
 // match: 0x011AC420
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_Dynamic_Music_JoinRelease_Trigger_Data::Asura_Dynamic_Music_JoinRelease_Trigger_Data()
 {
     for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
@@ -359,13 +518,19 @@ Asura_Dynamic_Music_JoinRelease_Trigger_Data::Asura_Dynamic_Music_JoinRelease_Tr
 }
 
 // match: 0x011AC520
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_Dynamic_Music_JoinRelease_Trigger_Data::~Asura_Dynamic_Music_JoinRelease_Trigger_Data()
 {
 }
 
+
+
+
+
+
+
+
+
 // match: 0x011AC5E0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_Dynamic_Music_JoinRelease_Trigger_Data::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     int iVersion;
@@ -387,6 +552,10 @@ void Asura_Dynamic_Music_JoinRelease_Trigger_Data::ReadFromChunkStream(Asura_Chu
                 m_xLayerChanges[iLayer].m_xAmplitude.ClearControlPoints();
                 int iRes = 0;
                 xStream >> iRes;
+
+
+
+
                 ASURA_ASSERT(iRes == 4, "Unexpected fade resolution");
                 for (int iPoint = 0; iPoint < iRes; iPoint++) {
                     float fTime = 0.0f;
@@ -403,7 +572,6 @@ void Asura_Dynamic_Music_JoinRelease_Trigger_Data::ReadFromChunkStream(Asura_Chu
 }
 
 // match: 0x011AC980
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_Dynamic_Music_JoinRelease_Trigger_Data::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     int iVersion = CURRENT_DATA_VERSION;
@@ -423,14 +591,12 @@ void Asura_Dynamic_Music_JoinRelease_Trigger_Data::WriteToChunkStream(Asura_Chun
 }
 
 // match: 0x011ACA80
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 float Asura_Dynamic_Music_JoinRelease_Trigger_Data::GetVolumeAtTime(const int iLayer, const float fTime) const
 {
     return m_xLayerChanges[iLayer].m_xAmplitude.Evaluate(fTime);
 }
 
 // match: 0x011ACAF0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 float Asura_Dynamic_Music_JoinRelease_Trigger_Data::GetFinishTime() const
 {
     float fFinishTime = 0.0f;
@@ -443,7 +609,6 @@ float Asura_Dynamic_Music_JoinRelease_Trigger_Data::GetFinishTime() const
 }
 
 // match: 0x011ACC00
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_Dynamic_Music_JoinRelease_Trigger_Data &Asura_Dynamic_Music_JoinRelease_Trigger_Data::operator=(const Asura_Dynamic_Music_JoinRelease_Trigger_Data &xRhs)
 {
     m_bActivateOnBarBoundry = xRhs.m_bActivateOnBarBoundry;
@@ -455,7 +620,6 @@ Asura_Dynamic_Music_JoinRelease_Trigger_Data &Asura_Dynamic_Music_JoinRelease_Tr
 }
 
 // match: 0x011ACCC0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_Dynamic_Music_Trigger_Data::Asura_Dynamic_Music_Trigger_Data()
 {
     m_uHash = 0u;
@@ -468,82 +632,82 @@ Asura_Dynamic_Music_Trigger_Data::Asura_Dynamic_Music_Trigger_Data()
     m_uMixerPresetToUnqueue = 0u;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x011ACD80
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_Dynamic_Music_Trigger_Data::~Asura_Dynamic_Music_Trigger_Data()
 {
     switch (m_eType) {
-    case DYNAMIC_MUSIC_TRIGGER_TRANSITION:
-        delete TriggerData.m_pxLayerTransition;
-        TriggerData.m_pxLayerTransition = NULL;
-        break;
-    case DYNAMIC_MUSIC_TRIGGER_PLAY:
-        delete TriggerData.m_pxPlay;
-        TriggerData.m_pxPlay = NULL;
-        break;
-    case DYNAMIC_MUSIC_TRIGGER_STOP:
-        delete TriggerData.m_pxStop;
-        TriggerData.m_pxStop = NULL;
-        break;
-    case DYNAMIC_MUSIC_TRIGGER_JOINRELEASE:
-        delete TriggerData.m_pxJoinRelease;
-        TriggerData.m_pxJoinRelease = NULL;
-        break;
-    default:
+    case DYNAMIC_MUSIC_TRIGGER_TRANSITION: delete TriggerData.m_pxLayerTransition; TriggerData.m_pxLayerTransition = NULL; break;
+    case DYNAMIC_MUSIC_TRIGGER_PLAY: delete TriggerData.m_pxPlay; TriggerData.m_pxPlay = NULL; break;
+    case DYNAMIC_MUSIC_TRIGGER_STOP: delete TriggerData.m_pxStop; TriggerData.m_pxStop = NULL; break;
+    case DYNAMIC_MUSIC_TRIGGER_JOINRELEASE: delete TriggerData.m_pxJoinRelease; TriggerData.m_pxJoinRelease = NULL; break;
+    default: {
+
+
+
+
         ASURA_ASSERT(false, "Unrecognised trigger type");
-        break;
+        break; }
     }
 }
 
 // match: 0x011AD220
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_Dynamic_Music_Trigger_Data::SetTriggerType(Asura_Dynamic_Music_TriggerTypes eNewType)
 {
     switch (m_eType) {
-    case DYNAMIC_MUSIC_TRIGGER_TRANSITION:
-        delete TriggerData.m_pxLayerTransition;
-        TriggerData.m_pxLayerTransition = NULL;
-        break;
-    case DYNAMIC_MUSIC_TRIGGER_PLAY:
-        delete TriggerData.m_pxPlay;
-        TriggerData.m_pxPlay = NULL;
-        break;
-    case DYNAMIC_MUSIC_TRIGGER_STOP:
-        delete TriggerData.m_pxStop;
-        TriggerData.m_pxStop = NULL;
-        break;
-    case DYNAMIC_MUSIC_TRIGGER_JOINRELEASE:
-        delete TriggerData.m_pxJoinRelease;
-        TriggerData.m_pxJoinRelease = NULL;
-        break;
-    default:
+    case DYNAMIC_MUSIC_TRIGGER_TRANSITION: delete TriggerData.m_pxLayerTransition; TriggerData.m_pxLayerTransition = NULL; break;
+    case DYNAMIC_MUSIC_TRIGGER_PLAY: delete TriggerData.m_pxPlay; TriggerData.m_pxPlay = NULL; break;
+    case DYNAMIC_MUSIC_TRIGGER_STOP: delete TriggerData.m_pxStop; TriggerData.m_pxStop = NULL; break;
+    case DYNAMIC_MUSIC_TRIGGER_JOINRELEASE: delete TriggerData.m_pxJoinRelease; TriggerData.m_pxJoinRelease = NULL; break;
+    default: {
+
+
+
+
         ASURA_ASSERT(false, "Unrecognised trigger type");
-        break;
+        break; }
     }
 
+
+
+
     switch (eNewType) {
-    case DYNAMIC_MUSIC_TRIGGER_TRANSITION:
-        TriggerData.m_pxLayerTransition = new Asura_Dynamic_Music_Layer_Transition_Trigger_Data;
-        break;
-    case DYNAMIC_MUSIC_TRIGGER_PLAY:
-        TriggerData.m_pxPlay = new Asura_Dynamic_Music_Play_Trigger_Data;
-        break;
-    case DYNAMIC_MUSIC_TRIGGER_STOP:
-        TriggerData.m_pxStop = new Asura_Dynamic_Music_Stop_Trigger_Data;
-        break;
-    case DYNAMIC_MUSIC_TRIGGER_JOINRELEASE:
-        TriggerData.m_pxJoinRelease = new Asura_Dynamic_Music_JoinRelease_Trigger_Data;
-        break;
-    default:
+    case DYNAMIC_MUSIC_TRIGGER_TRANSITION: TriggerData.m_pxLayerTransition = new Asura_Dynamic_Music_Layer_Transition_Trigger_Data; break;
+    case DYNAMIC_MUSIC_TRIGGER_PLAY: TriggerData.m_pxPlay = new Asura_Dynamic_Music_Play_Trigger_Data; break;
+    case DYNAMIC_MUSIC_TRIGGER_STOP: TriggerData.m_pxStop = new Asura_Dynamic_Music_Stop_Trigger_Data; break;
+    case DYNAMIC_MUSIC_TRIGGER_JOINRELEASE: TriggerData.m_pxJoinRelease = new Asura_Dynamic_Music_JoinRelease_Trigger_Data; break;
+    default: {
+
+
+
         ASURA_ASSERT(false, "Unrecognised trigger type");
-        break;
+        break; }
     }
 
     m_eType = eNewType;
 }
 
 // match: 0x011AD6F0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_Dynamic_Music_Trigger_Data::ReplaceTrackReferences(const unsigned int uOldHash, const unsigned int uNewHash)
 {
     switch (m_eType) {
@@ -560,8 +724,20 @@ void Asura_Dynamic_Music_Trigger_Data::ReplaceTrackReferences(const unsigned int
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x011AD790
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_Dynamic_Music_Trigger_Data::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     int iVersion;
@@ -614,14 +790,30 @@ void Asura_Dynamic_Music_Trigger_Data::ReadFromChunkStream(Asura_Chunk_Stream &x
     case DYNAMIC_MUSIC_TRIGGER_JOINRELEASE:
         TriggerData.m_pxJoinRelease->ReadFromChunkStream(xStream);
         break;
-    default:
+    default: {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         ASURA_ASSERT(false, "Unrecognised trigger type");
-        break;
+        break; }
     }
 }
 
 // match: 0x011ADAF0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 void Asura_Dynamic_Music_Trigger_Data::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     int iVersion = CURRENT_DATA_VERSION;
@@ -635,26 +827,23 @@ void Asura_Dynamic_Music_Trigger_Data::WriteToChunkStream(Asura_Chunk_Stream &xS
     xStream << m_uMixerPresetToUnqueue;
 
     switch (m_eType) {
-    case DYNAMIC_MUSIC_TRIGGER_TRANSITION:
-        TriggerData.m_pxLayerTransition->WriteToChunkStream(xStream);
-        break;
-    case DYNAMIC_MUSIC_TRIGGER_PLAY:
-        TriggerData.m_pxPlay->WriteToChunkStream(xStream);
-        break;
-    case DYNAMIC_MUSIC_TRIGGER_STOP:
-        TriggerData.m_pxStop->WriteToChunkStream(xStream);
-        break;
-    case DYNAMIC_MUSIC_TRIGGER_JOINRELEASE:
-        TriggerData.m_pxJoinRelease->WriteToChunkStream(xStream);
-        break;
-    default:
+    case DYNAMIC_MUSIC_TRIGGER_TRANSITION: TriggerData.m_pxLayerTransition->WriteToChunkStream(xStream); break;
+    case DYNAMIC_MUSIC_TRIGGER_PLAY: TriggerData.m_pxPlay->WriteToChunkStream(xStream); break;
+    case DYNAMIC_MUSIC_TRIGGER_STOP: TriggerData.m_pxStop->WriteToChunkStream(xStream); break;
+    case DYNAMIC_MUSIC_TRIGGER_JOINRELEASE: TriggerData.m_pxJoinRelease->WriteToChunkStream(xStream); break;
+    default: {
+
+
+
+
+
         ASURA_ASSERT(false, "Unrecognised trigger type");
-        break;
+        break; }
     }
 }
 
+
 // match: 0x011ADCD0
-// stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
 Asura_Dynamic_Music_Trigger_Data &Asura_Dynamic_Music_Trigger_Data::operator=(const Asura_Dynamic_Music_Trigger_Data &xRhs)
 {
     if (&xRhs == this) {
@@ -669,21 +858,18 @@ Asura_Dynamic_Music_Trigger_Data &Asura_Dynamic_Music_Trigger_Data::operator=(co
     SetTriggerType(xRhs.m_eType);
 
     switch (m_eType) {
-    case DYNAMIC_MUSIC_TRIGGER_TRANSITION:
-        *TriggerData.m_pxLayerTransition = *xRhs.TriggerData.m_pxLayerTransition;
-        break;
-    case DYNAMIC_MUSIC_TRIGGER_PLAY:
-        *TriggerData.m_pxPlay = *xRhs.TriggerData.m_pxPlay;
-        break;
-    case DYNAMIC_MUSIC_TRIGGER_STOP:
-        *TriggerData.m_pxStop = *xRhs.TriggerData.m_pxStop;
-        break;
-    case DYNAMIC_MUSIC_TRIGGER_JOINRELEASE:
-        *TriggerData.m_pxJoinRelease = *xRhs.TriggerData.m_pxJoinRelease;
-        break;
-    default:
+    case DYNAMIC_MUSIC_TRIGGER_TRANSITION: *TriggerData.m_pxLayerTransition = *xRhs.TriggerData.m_pxLayerTransition; break;
+    case DYNAMIC_MUSIC_TRIGGER_PLAY: *TriggerData.m_pxPlay = *xRhs.TriggerData.m_pxPlay; break;
+    case DYNAMIC_MUSIC_TRIGGER_STOP: *TriggerData.m_pxStop = *xRhs.TriggerData.m_pxStop; break;
+    case DYNAMIC_MUSIC_TRIGGER_JOINRELEASE: *TriggerData.m_pxJoinRelease = *xRhs.TriggerData.m_pxJoinRelease; break;
+    default: {
+
+
+
+
+
         ASURA_ASSERT(false, "Unrecognised trigger type");
-        break;
+        break; }
     }
 
     return *this;
