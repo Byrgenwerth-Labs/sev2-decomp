@@ -475,11 +475,11 @@ inline void CSteamID::InstancedSet(unsigned int unAccountID, unsigned int unInst
 
 
 
-
-
-
-
-
+// match: 0x013F8540
+inline unsigned __int64 CSteamID::ConvertToUint64() const
+{
+    return m_steamid.m_unAll64Bits;
+}
 
 
 

@@ -1,4 +1,12 @@
 #pragma once
 
-// pdbx: class templates owned here that were not generalised:
-//   Sniper2_Asset_MetaData (1 instance: only 1 complete instance (cannot distinguish template parameter from fixed types))
+#include "Network/DLC/Asura_DLC_Asset.h"
+
+template <typename T>
+class Sniper2_Asset_MetaData : public Asura_DLC_Asset<T> {
+    typedef Asura_DLC_Asset<T> PARENT;
+public:
+    static const T *GetEntryByBPHash(unsigned int);
+private:
+    unsigned int GetUIntParam(unsigned int) const;
+};

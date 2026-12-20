@@ -65,11 +65,23 @@ public:
 
 // pdbx: 0xB105, 84 bytes, vtable 0x019E7788
 class Sniper2_EntityDamage_ApplyToEnvironment : public Sniper2_EntityDamage_ApplyDirectional {
+    friend class Sniper2_Message_EntityDamage_ApplyToEnvironment;
 public:
-    Sniper2_EntityDamage_ApplyToEnvironment();
+    // match: 0x01606740
+    Sniper2_EntityDamage_ApplyToEnvironment() {}
     Sniper2_EntityDamage_ApplyToEnvironment(const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const float fInitialDamage, const unsigned int uFromGuid, const float fTimeStamp, const Asura_Vector_3 &xPointOfImpact, const Asura_Vector_3 &xDirection, const Asura_Vector_3 &xNormal, const unsigned int uMaterialResponseHash, const unsigned short usPolyFlags, const unsigned int uCollisionTypeHash, const unsigned int uParentGuid, const unsigned int uShakeHash);
     Sniper2_EntityDamage_ApplyToEnvironment(const Sniper2_EntityDamage_ApplyToEnvironment &);
-    Sniper2_EntityDamage_ApplyToEnvironment &operator=(const Sniper2_EntityDamage_ApplyToEnvironment &xOther);
+    // match: 0x01606CE0
+    Sniper2_EntityDamage_ApplyToEnvironment &operator=(const Sniper2_EntityDamage_ApplyToEnvironment &xOther)
+    {
+        m_uMaterialResponseHash = xOther.m_uMaterialResponseHash;
+        m_usPolyFlags = xOther.m_usPolyFlags;
+        m_uCollisionTypeHash = xOther.m_uCollisionTypeHash;
+        m_uShakeHash = xOther.m_uShakeHash;
+
+        PARENT::operator=(xOther);
+        return *this;
+    }
     unsigned int GetMaterialResponseHash() const;
     unsigned short GetPolyFlags() const;
     unsigned int GetShakeHash() const;

@@ -52,29 +52,6 @@ static Asura_GUIMenu_Root::ConvertOldStyleFlagsMappings g_axConvertNumericStyleF
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00FE0730
 // Asura_GUIMenu_Widget_Numeric::Asura_GUIMenu_Widget_Numeric
 Asura_GUIMenu_Widget_Numeric::Asura_GUIMenu_Widget_Numeric()
@@ -102,12 +79,20 @@ Asura_GUIMenu_Widget_Numeric::Asura_GUIMenu_Widget_Numeric()
     m_usType = 2009;
     m_xFlashColour.Set(1.0f, 1.0f, 1.0f, 1.0f);
 }
+
+
+
+
 // pdbx: overlap: the first line entry of Asura_GUIMenu_Widget_Numeric::~Asura_GUIMenu_Widget_Numeric is line 90, but line 101 is the first free one
 // match: 0x00FE09F0
 // Asura_GUIMenu_Widget_Numeric::~Asura_GUIMenu_Widget_Numeric
 Asura_GUIMenu_Widget_Numeric::~Asura_GUIMenu_Widget_Numeric()
 {
 } // pdbx: the closing brace's line entry is line 92
+
+
+
+
 // pdbx: overlap: the first line entry of Asura_GUIMenu_Widget_Numeric::Render is line 100, but line 107 is the first free one
 // match: 0x00FE0A60
 // Asura_GUIMenu_Widget_Numeric::Render
@@ -144,6 +129,18 @@ void Asura_GUIMenu_Widget_Numeric::Render(unsigned int uState)
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00FE0CC0
 // Asura_GUIMenu_Widget_Numeric::Update
 void Asura_GUIMenu_Widget_Numeric::Update(float fElapsedTime)
@@ -177,6 +174,28 @@ void Asura_GUIMenu_Widget_Numeric::Update(float fElapsedTime)
     UpdateFlashingElements();
     UpdateFeedbackText();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: overlap: the first line entry of Asura_GUIMenu_Widget_Numeric::Copy is line 203, but line 200 is the first free one
 // match: 0x00FE0E40
 // Asura_GUIMenu_Widget_Numeric::Copy
@@ -235,6 +254,27 @@ void Asura_GUIMenu_Widget_Numeric::Copy(const Asura_GUIMenu_Root *pxSource)
         }
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00FE1250
 // Asura_GUIMenu_Widget_Numeric::ProcessInputActivity
 unsigned int Asura_GUIMenu_Widget_Numeric::ProcessInputActivity(const Asura_GUIMenu_Input &xInput)
@@ -400,6 +440,113 @@ unsigned int Asura_GUIMenu_Widget_Numeric::ProcessInputActivity(const Asura_GUIM
 
     return uButtonsTrapped;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: overlap: the first line entry of Asura_GUIMenu_Widget_Numeric::HandleInputAutoRepeat is line 554, but line 558 is the first free one
 // match: 0x00FE1C30
 // Asura_GUIMenu_Widget_Numeric::HandleInputAutoRepeat
@@ -506,6 +653,23 @@ bool Asura_GUIMenu_Widget_Numeric::HandleInputAutoRepeat(bool bHeldValue)
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00FE1E20
 // Asura_GUIMenu_Widget_Numeric::UpdateFlashingElements
 void Asura_GUIMenu_Widget_Numeric::UpdateFlashingElements()
@@ -521,170 +685,6 @@ void Asura_GUIMenu_Widget_Numeric::UpdateFlashingElements()
 
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x00FE1EE0
 // Asura_GUIMenu_Widget_Numeric::UpdateFeedbackText
@@ -799,6 +799,15 @@ void Asura_GUIMenu_Widget_Numeric::UpdateFeedbackText()
         m_pxFeedbackText->SetText(awszText);
     }
 }
+
+
+
+
+
+
+
+
+
 // pdbx: overlap: the first line entry of Asura_GUIMenu_Widget_Numeric::GetFlashColour is line 815, but line 819 is the first free one
 // match: 0x00FE25D0
 // Asura_GUIMenu_Widget_Numeric::GetFlashColour
@@ -837,6 +846,7 @@ float Asura_GUIMenu_Widget_Numeric::GetSecondaryControlRepeatDelay()
 {
     return m_fSecondaryRepeatDelay;
 } // pdbx: the closing brace's line entry is line 848
+
 // pdbx: overlap: the first line entry of Asura_GUIMenu_Widget_Numeric::OnInit is line 854, but line 857 is the first free one
 // match: 0x00FE27A0
 // Asura_GUIMenu_Widget_Numeric::OnInit
@@ -847,6 +857,9 @@ bool Asura_GUIMenu_Widget_Numeric::OnInit(const Asura_Message_GUIMenu_Notify *px
     Asura_GUIMenu_System::DispatchMessageA(0xFFFFFFFFu, GetID(), 2u, 2009u, 0u);
     return true;
 } // pdbx: the closing brace's line entry is line 862
+
+
+
 // pdbx: overlap: the first line entry of Asura_GUIMenu_Widget_Numeric::OnDeInit is line 867, but line 867 is the first free one
 // match: 0x00FE2830
 // Asura_GUIMenu_Widget_Numeric::OnDeInit
@@ -861,6 +874,9 @@ bool Asura_GUIMenu_Widget_Numeric::OnDeInit(const Asura_Message_GUIMenu_Notify *
     }
     return true;
 } // pdbx: the closing brace's line entry is line 879
+
+
+
 // pdbx: overlap: the first line entry of Asura_GUIMenu_Widget_Numeric::OnDataChange is line 884, but line 881 is the first free one
 // match: 0x00FE2920
 // Asura_GUIMenu_Widget_Numeric::OnDataChange
@@ -894,6 +910,8 @@ bool Asura_GUIMenu_Widget_Numeric::OnDataChange(const Asura_Message_GUIMenu_Noti
 
     return bHandled;
 }
+
+
 
 // match: 0x00FE2A30
 // Asura_GUIMenu_Widget_Numeric::OnDataRequest
@@ -957,24 +975,6 @@ bool Asura_GUIMenu_Widget_Numeric::OnEnable(const Asura_Message_GUIMenu_Notify *
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00FE2C90
 // Asura_GUIMenu_Widget_Numeric::SetMaximumValue
 void Asura_GUIMenu_Widget_Numeric::SetMaximumValue(float fMax)
@@ -1017,13 +1017,13 @@ void Asura_GUIMenu_Widget_Numeric::SetMinAndMaxValue(float fMin, float fMax)
     m_fMinValue = Asura_Maths::Min<float>(fMin, fMax);
     m_fMaxValue = Asura_Maths::Max<float>(fMin, fMax);
 } // pdbx: the closing brace's line entry is line 1019
+
 // match: 0x00FE2FB0
 // Asura_GUIMenu_Widget_Numeric::SetValue
 void Asura_GUIMenu_Widget_Numeric::SetValue(const float fValue)
 {
     m_fCurrentValue = Asura_Maths::ClampToRange<float>(fValue, m_fMinValue, m_fMaxValue);
 }
-
 
 // match: 0x00FE3030
 // Asura_GUIMenu_Widget_Numeric::SetStepValue
@@ -1044,6 +1044,7 @@ void Asura_GUIMenu_Widget_Numeric::SetStepValue(float fStep)
         m_fStepValue = fStep;
     }
 }
+
 // pdbx: overlap: the first line entry of Asura_GUIMenu_Widget_Numeric::GetStepValue is line 1052, but line 1054 is the first free one
 // match: 0x00FE3180
 // Asura_GUIMenu_Widget_Numeric::GetStepValue
@@ -1077,6 +1078,13 @@ void Asura_GUIMenu_Widget_Numeric::StartIncrementFlash()
 {
     m_fIncFlashTimerCountdown = GetFlashTime();
 } // pdbx: the closing brace's line entry is line 1080
+
+
+
+
+
+
+
 // match: 0x00FE3300
 // Asura_GUIMenu_Widget_Numeric::SetupDefaultElements
 void Asura_GUIMenu_Widget_Numeric::SetupDefaultElements()
@@ -1170,6 +1178,11 @@ void Asura_GUIMenu_Widget_Numeric::SetDecrementImage(Asura_GUIMenu_Element_Image
     }
 }
 
+
+
+
+
+
 // match: 0x00FE3400
 // Asura_GUIMenu_Widget_Numeric::SetIncrementImage
 void Asura_GUIMenu_Widget_Numeric::SetIncrementImage(Asura_GUIMenu_Element_Image *pxIncImage)
@@ -1190,19 +1203,6 @@ void Asura_GUIMenu_Widget_Numeric::SetIncrementImage(Asura_GUIMenu_Element_Image
         m_pxIncImage = pxIncImage;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1237,6 +1237,7 @@ void Asura_GUIMenu_Widget_Numeric::SetFeedbackTextElement(Asura_GUIMenu_Element_
     }
 }
 
+
 // match: 0x00FE3640
 // Asura_GUIMenu_Widget_Numeric::SetFeedbackTextAsInteger
 void Asura_GUIMenu_Widget_Numeric::SetFeedbackTextAsInteger()
@@ -1257,7 +1258,6 @@ bool Asura_GUIMenu_Widget_Numeric::IsFeedbackTextInteger() const
 {
     return m_bDisplayAsInteger;
 }
-
 
 // match: 0x00FE3720
 // Asura_GUIMenu_Widget_Numeric::SetFeedbackTextFloatingPointPrecision
@@ -1315,6 +1315,9 @@ void Asura_GUIMenu_Widget_Numeric::SetNumericFlag(unsigned int uNumericFlag, boo
         m_uNumericFlags &= (0xFFFFFFFFu - uNumericFlag);
     }
 }
+
+
+
 // pdbx: overlap: the first line entry of Asura_GUIMenu_Widget_Numeric::GetNumericFlags is line 1325, but line 1322 is the first free one
 // match: 0x00FE39D0
 // Asura_GUIMenu_Widget_Numeric::GetNumericFlags
@@ -1618,7 +1621,6 @@ void Asura_GUIMenu_Widget_Numeric::ReadFromChunkStream(Asura_Chunk_Stream &xStre
 // Asura_GUIMenu_Widget_Numeric::RemoveFromThisContainer
 bool Asura_GUIMenu_Widget_Numeric::RemoveFromThisContainer(Asura_GUIMenu_Root *pxObject)
 {
-
     if (m_pxDecImage == pxObject) {
         m_pxDecImage = NULL;
     }
@@ -1631,8 +1633,6 @@ bool Asura_GUIMenu_Widget_Numeric::RemoveFromThisContainer(Asura_GUIMenu_Root *p
     return Asura_GUIMenu_Root::RemoveFromThisContainer(pxObject);
 } // pdbx: the closing brace's line entry is line 1632
 // pdbx: overlap: the first line entry of Asura_GUIMenu_Widget_Numeric::InitFromConsoleVar is line 1639, but line 1637 is the first free one
-
-
 // match: 0x00FE3FC0
 // Asura_GUIMenu_Widget_Numeric::InitFromConsoleVar
 void Asura_GUIMenu_Widget_Numeric::InitFromConsoleVar()
@@ -1686,6 +1686,8 @@ void Asura_GUIMenu_Widget_Numeric::InitFromConsoleVar()
         ASURA_ASSERTF(false, "console var %s for numerical widget is not int or float type", m_xConsoleVar.GetName().GetString());
     }
 }
+
+
 // pdbx: overlap: the first line entry of Asura_GUIMenu_Widget_Numeric::SetConsoleVar is line 1695, but line 1696 is the first free one
 // match: 0x00FE42D0
 // Asura_GUIMenu_Widget_Numeric::SetConsoleVar
@@ -1703,8 +1705,6 @@ void Asura_GUIMenu_Widget_Numeric::SetConsoleVar(Asura_CommandConsole_VarReposit
     }
 } // pdbx: the closing brace's line entry is line 1709
 // pdbx: overlap: the first line entry of Asura_GUIMenu_Widget_Numeric::UpdateRangeFromConsoleVar is line 1714, but line 1712 is the first free one
-
-
 
 
 
