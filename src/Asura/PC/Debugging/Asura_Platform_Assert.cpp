@@ -94,11 +94,11 @@ CriticalSectionHolder::CriticalSectionHolder(CRITICAL_SECTION &xAssertCritSec)
     EnterCriticalSection(&m_xAssertCritSec);
 }
 // match: 0x013F0770
-// CriticalSectionHolder::~CriticalSectionHolder
-CriticalSectionHolder::~CriticalSectionHolder()
-{
+CriticalSectionHolder::~CriticalSectionHolder() {
     LeaveCriticalSection(&m_xAssertCritSec);
 }
+
+
 
 
 
