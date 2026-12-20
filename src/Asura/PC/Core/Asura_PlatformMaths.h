@@ -1169,8 +1169,8 @@ inline void Asura_Quat::FromEuler(const Asura_Euler_3 &e)
 
 
 
-
 // match: 0x00B763C0
+// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 inline Asura_Quat Asura_Quat::operator*(const Asura_Quat &q) const
 {
     Asura_Vector_3 v1(x, y, z);
