@@ -31,22 +31,39 @@ public:
     void ExitSpline(const unsigned int uActorGuid);
     Axon_BehaviourTree *GetBT() const;
     Axon_BehaviourParams *GetBespokeBTParams() const;
-    bool ShouldUsePointOrientation() const;
-    bool ShouldTestForCollisions() const;
-    bool ShouldIgnoreCollisions() const;
-    bool ShouldFollowSurface(bool bIgnoreToolsOptimisation) const;
+    // match: 0x0180A450
+    // Asura_ServerNode_GS2Spline::ShouldUsePointOrientation
+    bool ShouldUsePointOrientation() const { return m_bUsePointOrientation != 0; }
+    // match: 0x01808550
+    // Asura_ServerNode_GS2Spline::ShouldTestForCollisions
+    bool ShouldTestForCollisions() const { return m_bTestForCollisions != 0; }
+    // match: 0x0180A4A0
+    // Asura_ServerNode_GS2Spline::ShouldIgnoreCollisions
+    bool ShouldIgnoreCollisions() const { return m_bIgnoreCollisions != 0; }
+    // match: 0x0180A4F0
+    // Asura_ServerNode_GS2Spline::ShouldFollowSurface
+    bool ShouldFollowSurface(bool bIgnoreToolsOptimisation) const
+    {
+        return (bIgnoreToolsOptimisation && m_bFollowSurfaceTools) || (!bIgnoreToolsOptimisation && m_bFollowSurface);
+    }
     float GetAverageLinkSpeed() const;
     float GetPositionFromTime(const float fTimeElapsed, Asura_Vector_3 &xOutput, Asura_Quat *pxOutputOrientation) const;
     float GetTangentFromTime(const float fTimeElapsed, Asura_Vector_3 &xOutput) const;
     float GetSpeedFromTime(const float fTimeElapsed) const;
     float GetFinalSpeed() const;
-    float GetTotalLinkTime() const;
+    // match: 0x00DF4060
+    // Asura_ServerNode_GS2Spline::GetTotalLinkTime
+    float GetTotalLinkTime() const { return (m_bOverrideDuration || m_bDistanceVsTimeGraph) ? m_fDurationOverride : m_fTotalTimeRequired; }
     float GetProportionFromTime(float fTimeElapsed) const;
     virtual void RenderDebugInfo();
     static void DoRenderDebugInfo();
     static Asura_Entity *Create(const unsigned int uGuid);
-    static Asura_Hashed_List<Asura_ServerNode_GS2Spline> *GetList();
-    static Asura_ServerNode_GS2Spline *FindEntity(const unsigned int uGuid);
+    // match: 0x00DF4830
+    // Asura_ServerNode_GS2Spline::GetList
+    static Asura_Hashed_List<Asura_ServerNode_GS2Spline> *GetList() { return &s_xList; }
+    // match: 0x01473EE0
+    // Asura_ServerNode_GS2Spline::FindEntity
+    static Asura_ServerNode_GS2Spline *FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
 protected:
     virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
 private:
@@ -71,6 +88,6 @@ private:
     /* 0x00B4 */ float m_fDurationOverride;
     /* 0x00B8 */ unsigned int m_uBTHashID;
     /* 0x00BC */ Asura_LinkList<unsigned int> m_xOccupierGuids;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 5;
     static Asura_Hashed_List<Asura_ServerNode_GS2Spline> s_xList;
 };

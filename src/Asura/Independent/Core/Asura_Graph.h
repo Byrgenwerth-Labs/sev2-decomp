@@ -653,14 +653,29 @@ Asura_Graph<T>::~Asura_Graph()
     delete m_pxGraphSourceData;
 }
 
-template <typename T>
-void Asura_Graph<T>::Update()
-{
-    ApplyClamp();
-    ReCalculateEndPoints();
-    ReCalculateDiscreteSamples();
-}
 
+
+
+
+
+
+
+
+
+
+
+template <typename T>
+void Asura_Graph<T>::SetClampingValues(bool bUseClampMin, bool bUseClampMax, float fMinClamp, float fMaxClamp)
+{
+    ASURA_ASSERT(!bUseClampMin || !bUseClampMax || fMaxClamp > fMinClamp, "Minimum clamp is more or equal to maximum clamp");
+    ASURA_ASSERT(m_pxGraphSourceData, "Graph needs source data to set clamping values");
+    if (!m_pxGraphSourceData) return;
+    m_pxGraphSourceData->m_bUseClampMin = bUseClampMin;
+    m_pxGraphSourceData->m_bUseClampMax = bUseClampMax;
+    m_pxGraphSourceData->m_fClampMin = fMinClamp;
+    m_pxGraphSourceData->m_fClampMax = fMaxClamp;
+    Update();
+}
 template <typename T>
 T Asura_Graph<T>::GetValueAtTime(float fTime) const
 {
@@ -695,34 +710,18 @@ T Asura_Graph<T>::GetValueAtTime(float fTime) const
         return GetValueAtTime_Discrete(fTime);
     }
 }
-
+template <typename T>
+void Asura_Graph<T>::Update()
+{
+    ApplyClamp();
+    ReCalculateEndPoints();
+    ReCalculateDiscreteSamples();
+}
 template <typename T>
 unsigned int Asura_Graph<T>::GetNumDiscreteSamples() const
 {
     return m_uNumberOfDiscreteSamples;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1117,13 +1116,20 @@ void Asura_Graph<T>::CopyFrom(const Asura_Graph<T> &xOriginal)
 
 
 
+
+
+
+
+
 template <typename T>
 void Asura_Graph<T>::ApplyClamp()
 {
     ASURA_ASSERT(m_pxGraphSourceData, "Graph needs source data to set clamping values");
     if (GetNumberOfSplinePoints() >= 4) {
+
         Asura_Graph_Point<T> *pxPoint = GetControlPoints()->GetNext();
         while (pxPoint->GetNext()) {
+
             T xValue = pxPoint->GetValue();
             ClampValue(xValue);
             pxPoint->SetValue(xValue);
@@ -1132,26 +1138,19 @@ void Asura_Graph<T>::ApplyClamp()
     }
 }
 
-
-
 template <typename T>
 void Asura_Graph<T>::ClampValue(T &xValue) const
 {
     ASURA_ASSERT(m_pxGraphSourceData, "Graph needs source data to set clamping values");
     if (m_pxGraphSourceData->m_bUseClampMin) {
+
         ClampToMinimum(xValue, m_pxGraphSourceData->m_fClampMin);
     }
     if (m_pxGraphSourceData->m_bUseClampMax) {
+
         ClampToMaximum(xValue, m_pxGraphSourceData->m_fClampMax);
     }
 }
-
-
-
-
-
-
-
 
 
 
@@ -1217,6 +1216,7 @@ void Asura_Graph<T>::ReCalculateDiscreteSamples()
         }
     }
 }
+
 
 // match: 0x00C4BB90
 template <typename T>
