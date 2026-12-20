@@ -490,474 +490,474 @@ void Render()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00D58050
+bool RenderSphere(const bool bWorldSpace, const bool bIgnoreZBuffer)
+{
+    Asura_Vector_3 xCentre;
+    if (!ReadVector(xCentre)) {
+
+        ASURA_ASSERT(false, "RenderSphere failed to read centre vector");
+        return false;
+    }
+    float fRadius;
+    if (!ReadFloat(fRadius)) {
+
+        ASURA_ASSERT(false, "RenderSphere failed to read radius value");
+        return false;
+    }
+    unsigned int uARGB;
+    if (!ReadARGB(uARGB)) {
+
+        ASURA_ASSERT(false, "RenderSphere failed to read ARGB value");
+        return false;
+    }
+    unsigned int uNumSegments;
+    if (!ReadUint(uNumSegments)) {
+
+        ASURA_ASSERT(false, "RenderSphere failed to read num segments value");
+        return false;
+    }
+    unsigned int uNumSlices;
+    if (!ReadUint(uNumSlices)) {
+
+        ASURA_ASSERT(false, "RenderSphere failed to read num slices value");
+        return false;
+    }
+    if (uNumSegments == 0 || uNumSlices == 0) {
+
+        return true;
+    }
+
+
+
+    for (unsigned int uSlice = 1; uSlice < uNumSlices; ++uSlice) {
+
+        const float xSliceAngle = uSlice * Asura_Maths::Deg180 / uNumSlices;
+        const float fSliceRadius = Asura_Maths::Sine(xSliceAngle) * fRadius;
+        const float fY = Asura_Maths::Cosine(xSliceAngle) * fRadius + xCentre.y;
+
+        Asura_Vector_3 xLastVertex;
+        for (unsigned int uSegment = 0; uSegment <= uNumSegments; ++uSegment) {
+
+            const float xAngle = uSegment * Asura_Maths::Deg360 / uNumSegments;
+            const float fX = Asura_Maths::Sine(xAngle) * fSliceRadius + xCentre.x;
+            const float fZ = Asura_Maths::Cosine(xAngle) * fSliceRadius + xCentre.z;
+            Asura_Vector_3 xThisVertex(fX, fY, fZ);
+
+            if (uSegment > 0) {
+
+                Asura_Render::RenderLine(xLastVertex, xThisVertex, uARGB);
+            }
+            xLastVertex = xThisVertex;
+        }
+    }
+
+
+    for (unsigned int uSegment = 0; uSegment < uNumSegments; ++uSegment) {
+
+        Asura_Vector_3 xLastVertex;
+        for (unsigned int uSlice = 0; uSlice <= uNumSlices; ++uSlice) {
+
+            const float xSliceAngle = uSlice * Asura_Maths::Deg180 / uNumSlices;
+            const float fSliceRadius = Asura_Maths::Sine(xSliceAngle) * fRadius;
+            const float xAngle = uSegment * Asura_Maths::Deg360 / uNumSegments;
+
+            const float fX = Asura_Maths::Sine(xAngle) * fSliceRadius + xCentre.x;
+            const float fY = Asura_Maths::Cosine(xSliceAngle) * fRadius + xCentre.y;
+            const float fZ = Asura_Maths::Cosine(xAngle) * fSliceRadius + xCentre.z;
+            Asura_Vector_3 xThisVertex(fX, fY, fZ);
+
+            if (uSlice > 0) {
+
+                Asura_Render::RenderLine(xLastVertex, xThisVertex, uARGB);
+            }
+            xLastVertex = xThisVertex;
+        }
+    }
+
+    return true;
+}
+// match: 0x00D58960
+bool RenderFlatLine(const bool bWorldSpace, const bool bIgnoreZBuffer)
+{
+    Asura_Vector_3 xStart;
+    if (!ReadVector(xStart)) {
+
+        ASURA_ASSERT(false, "RenderLine failed to read start vector");
+        return false;
+    }
+    Asura_Vector_3 xEnd;
+    if (!ReadVector(xEnd)) {
+
+        ASURA_ASSERT(false, "RenderLine failed to read end vector");
+        return false;
+    }
+    unsigned int uARGB;
+    if (!ReadARGB(uARGB)) {
+
+        ASURA_ASSERT(false, "RenderLine failed to read ARGB value");
+        return false;
+    }
+    Asura_Render::RenderLine(xStart, xEnd, uARGB);
+
+    return true;
+}
+// match: 0x00D58BB0
+bool RenderArrow(const bool bWorldSpace, const bool bIgnoreZBuffer)
+{
+    Asura_Vector_3 xStart;
+    if (!ReadVector(xStart)) {
+
+        ASURA_ASSERT(false, "RenderArrow failed to read start vector");
+        return false;
+    }
+    Asura_Vector_3 xEnd;
+    if (!ReadVector(xEnd)) {
+
+        ASURA_ASSERT(false, "RenderArrow failed to read end vector");
+        return false;
+    }
+    unsigned int uARGB;
+    if (!ReadARGB(uARGB)) {
+
+        ASURA_ASSERT(false, "RenderArrow failed to read ARGB value");
+        return false;
+    }
+    float fHeadProportion;
+    if (!ReadFloat(fHeadProportion)) {
+
+        ASURA_ASSERT(false, "RenderArrow failed to read head proportion value");
+        return false;
+    }
+    float fCrossSize;
+    if (!ReadFloat(fCrossSize)) {
+
+        ASURA_ASSERT(false, "RenderArrow failed to read cross size value");
+        return false;
+    }
+
+    Asura_Vector_3 xDirection = xEnd - xStart;
+    const float fLength = xDirection.Normalise();
+
+    Asura_Vector_3 xHeadStart;
+    Asura_Vector_3 xXAxis;
+    Asura_Vector_3 xYAxis;
+
+
+    xHeadStart.Lerp(xEnd, xStart, fHeadProportion);
+
+    if (Asura_Maths::Abs(xDirection.GetY()) > 0.707f) {
+
+        xXAxis = xDirection ^ Asura_Vector_3(0.0f, 0.0f, 1.0f);
+        xYAxis = xXAxis ^ xDirection;
+    }
+    else {
+
+        xXAxis = xDirection ^ Asura_Vector_3(0.0f, 1.0f, 0.0f);
+        xYAxis = xXAxis ^ xDirection;
+    }
+
+
+    if (fCrossSize > 0.0f) {
+
+        Asura_Render::RenderLine(xStart - xDirection * fCrossSize, xEnd, uARGB);
+
+        Asura_Vector_3 xXHalfCross = xXAxis * fCrossSize;
+        Asura_Render::RenderLine(xStart - xXHalfCross, xStart + xXHalfCross, uARGB);
+        Asura_Vector_3 xYHalfCross = xYAxis * fCrossSize;
+        Asura_Render::RenderLine(xStart - xYHalfCross, xStart + xYHalfCross, uARGB);
+    }
+    else {
+
+        Asura_Render::RenderLine(xStart, xEnd, uARGB);
+    }
+
+    const float fHeadSize = fLength * fHeadProportion;
+    Asura_Vector_3 xXHalfHead = xXAxis * fHeadSize;
+    Asura_Render::RenderLine(xHeadStart + xXHalfHead, xEnd, uARGB);
+    Asura_Render::RenderLine(xHeadStart - xXHalfHead, xEnd, uARGB);
+    // NOTE: the second pair also uses the X axis.
+    Asura_Vector_3 xYHalfHead = xXAxis * fHeadSize;
+    Asura_Render::RenderLine(xHeadStart + xYHalfHead, xEnd, uARGB);
+    Asura_Render::RenderLine(xHeadStart - xYHalfHead, xEnd, uARGB);
+
+    return true;
+}
+// match: 0x00D595D0
+bool RenderCross(const bool bWorldSpace, const bool bIgnoreZBuffer)
+{
+    Asura_Vector_3 xPosition;
+    if (!ReadVector(xPosition)) {
+
+        ASURA_ASSERT(false, "RenderCross failed to read position vector");
+        return false;
+    }
+    unsigned int uARGB;
+    if (!ReadARGB(uARGB)) {
+
+        ASURA_ASSERT(false, "RenderCross failed to read ARGB value");
+        return false;
+    }
+    float fSize;
+    if (!ReadFloat(fSize)) {
+
+        ASURA_ASSERT(false, "RenderCross failed to read size value");
+        return false;
+    }
+    Asura_Vector_3 xXAxis(fSize, 0.0f, 0.0f);
+    Asura_Vector_3 xYAxis(0.0f, fSize, 0.0f);
+    Asura_Vector_3 xZAxis(0.0f, 0.0f, fSize);
+
+
+    Asura_Render::RenderLine(xPosition + xXAxis, xPosition - xXAxis, uARGB);
+    Asura_Render::RenderLine(xPosition + xYAxis, xPosition - xYAxis, uARGB);
+    Asura_Render::RenderLine(xPosition + xZAxis, xPosition - xZAxis, uARGB);
+
+    return true;
+}
+// match: 0x00D59980
+bool RenderOBB(const bool bWorldSpace, const bool bIgnoreZBuffer)
+{
+    Asura_Vector_3 xCentre;
+    if (!ReadVector(xCentre)) {
+
+        ASURA_ASSERT(false, "RenderOBB failed to read centre vector");
+        return false;
+    }
+    Asura_Quat xQuat;
+    if (!ReadQuat(xQuat)) {
+
+        ASURA_ASSERT(false, "RenderOBB failed to read orient quaternion");
+        return false;
+    }
+    Asura_Vector_3 xHalfExtents;
+    if (!ReadVector(xHalfExtents)) {
+
+        ASURA_ASSERT(false, "RenderOBB failed to read half extents vector");
+        return false;
+    }
+
+    unsigned int uARGB;
+    if (!ReadARGB(uARGB)) {
+
+        ASURA_ASSERT(false, "RenderOBB failed to read ARGB value");
+        return false;
+    }
+
+    const float fX = xHalfExtents.x;
+    const float fY = xHalfExtents.y;
+    const float fZ = xHalfExtents.z;
+    Asura_AMatrix3x3 xOrientation;
+    xQuat.ToMatrix(xOrientation);
+    Asura_AVector3 xCentreA(xCentre);
+
+    Asura_AVector3 axVertices[8];
+
+
+    for (unsigned int u = 0; u < 8; ++u) {
+
+        Asura_AVector3 xVertex((u & 1) == 0 ? fX : -fX, (u & 2) == 0 ? fY : -fY, (u & 4) == 0 ? fZ : -fZ);
+        axVertices[u] = xVertex * xOrientation + xCentreA;
+    }
+
+
+    Asura_Render::RenderLine(axVertices[0], axVertices[1], uARGB);
+    Asura_Render::RenderLine(axVertices[1], axVertices[3], uARGB);
+    Asura_Render::RenderLine(axVertices[3], axVertices[2], uARGB);
+    Asura_Render::RenderLine(axVertices[2], axVertices[0], uARGB);
+
+    Asura_Render::RenderLine(axVertices[4], axVertices[5], uARGB);
+    Asura_Render::RenderLine(axVertices[5], axVertices[7], uARGB);
+    Asura_Render::RenderLine(axVertices[7], axVertices[6], uARGB);
+    Asura_Render::RenderLine(axVertices[6], axVertices[4], uARGB);
+
+    Asura_Render::RenderLine(axVertices[0], axVertices[4], uARGB);
+    Asura_Render::RenderLine(axVertices[1], axVertices[5], uARGB);
+    Asura_Render::RenderLine(axVertices[2], axVertices[6], uARGB);
+    Asura_Render::RenderLine(axVertices[3], axVertices[7], uARGB);
+
+    return true;
+}
+// match: 0x00D5A050
+bool RenderAxis(const bool bWorldSpace, const bool bIgnoreZBuffer)
+{
+    Asura_Vector_3 xPosition;
+    if (!ReadVector(xPosition)) {
+
+        ASURA_ASSERT(false, "RenderAxis failed to read position vector");
+        return false;
+    }
+    Asura_Quat xQuat;
+    if (!ReadQuat(xQuat)) {
+
+        ASURA_ASSERT(false, "RenderAxis failed to read orient quaternion");
+        return false;
+    }
+    float fSize;
+    if (!ReadFloat(fSize)) {
+
+        ASURA_ASSERT(false, "RenderAxis failed to read size value");
+        return false;
+    }
+    float fAlpha;
+    if (!ReadFloat(fAlpha)) {
+
+        ASURA_ASSERT(false, "RenderAxis failed to read alpha value");
+        return false;
+    }
+    Asura_Matrix_3x3 xOrient;
+    xQuat.ToMatrix(xOrient);
+    Asura_Render::RenderAxes(xPosition, xOrient, fSize, fAlpha);
+
+    return true;
+}
+// match: 0x00D5A380
+bool RenderBoundingBox(const bool bWorldSpace, const bool bIgnoreZBuffer)
+{
+    Asura_Vector_3 xMin;
+    if (!ReadVector(xMin)) {
+
+        ASURA_ASSERT(false, "RenderBoundingBox failed to read min vector");
+        return false;
+    }
+    Asura_Vector_3 xMax;
+    if (!ReadVector(xMax)) {
+
+        ASURA_ASSERT(false, "RenderBoundingBox failed to read max vector");
+        return false;
+    }
+    Asura_Vector_3 xPosition;
+    if (!ReadVector(xPosition)) {
+
+        ASURA_ASSERT(false, "RenderBoundingBox failed to read position vector");
+        return false;
+    }
+    Asura_Quat xQuat;
+    if (!ReadQuat(xQuat)) {
+
+        ASURA_ASSERT(false, "RenderBoundingBox failed to read orient quaternion");
+        return false;
+    }
+    unsigned int uARGB;
+    if (!ReadARGB(uARGB)) {
+
+        ASURA_ASSERT(false, "RenderBoundingBox failed to read ARGB value");
+        return false;
+    }
+
+
+    const unsigned short ausIndices[24] = {
+        0, 2, 2, 3, 3, 1, 1, 0,
+        0, 4, 2, 6, 3, 7, 1, 5,
+        4, 6, 6, 7, 7, 5, 5, 4
+    };
+
+    Asura_Vector_3 axVertices[8];
+
+    Asura_Bounding_Box xBB;
+    xBB.MinX = xMin.x;
+    xBB.MinY = xMin.y;
+    xBB.MinZ = xMin.z;
+    xBB.MaxX = xMax.x;
+    xBB.MaxY = xMax.y;
+    xBB.MaxZ = xMax.z;
+
+    Asura_Matrix_3x3 xOrientation;
+    xQuat.ToMatrix(xOrientation);
+
+
+    for (unsigned int u = 0; u < 8; ++u) {
+
+        axVertices[u][0] = (u & 1) == 0 ? xBB.MinX : xBB.MaxX;
+        axVertices[u][1] = (u & 2) == 0 ? xBB.MinY : xBB.MaxY;
+        axVertices[u][2] = (u & 4) == 0 ? xBB.MinZ : xBB.MaxZ;
+
+        axVertices[u] = axVertices[u] * xOrientation + xPosition;
+    }
+
+
+    for (unsigned int u = 0; u < 24; u += 2) {
+
+        const Asura_Vector_3 &xStart = axVertices[ausIndices[u]];
+        const Asura_Vector_3 &xEnd = axVertices[ausIndices[u + 1]];
+
+        Asura_Render::RenderLine(xStart, xEnd, uARGB);
+    }
+
+    return true;
+}
+// match: 0x00D5ABB0
+bool RenderFrustum(const bool bWorldSpace, const bool bIgnoreZBuffer)
+{
+    float fNearPlane;
+    if (!ReadFloat(fNearPlane)) {
+
+        ASURA_ASSERT(false, "RenderFrustum failed to read near plane value");
+        return false;
+    }
+    float fFarPlane;
+    if (!ReadFloat(fFarPlane)) {
+
+        ASURA_ASSERT(false, "RenderFrustum failed to read far plane value");
+        return false;
+    }
+    float fTanHorizontalFOV;
+    if (!ReadFloat(fTanHorizontalFOV)) {
+
+        ASURA_ASSERT(false, "RenderFrustum failed to read tan horizontal FOV");
+        return false;
+    }
+    float fTanVerticalFOV;
+    if (!ReadFloat(fTanVerticalFOV)) {
+
+        ASURA_ASSERT(false, "RenderFrustum failed to read tan vertical FOV");
+        return false;
+    }
+    Asura_Frustum xFrustum;
+    xFrustum.SetForFOV(fNearPlane, fFarPlane, fTanHorizontalFOV, fTanVerticalFOV);
+
+    Asura_Vector_3 xPosition;
+    if (!ReadVector(xPosition)) {
+
+        ASURA_ASSERT(false, "RenderFrustum failed to read position vector");
+        return false;
+    }
+    Asura_Quat xQuat;
+    if (!ReadQuat(xQuat)) {
+
+        ASURA_ASSERT(false, "RenderFrustum failed to read orient quaternion");
+        return false;
+    }
+    unsigned int uARGB;
+    if (!ReadARGB(uARGB)) {
+
+        ASURA_ASSERT(false, "RenderFrustum failed to read ARGB value");
+        return false;
+    }
+
+    Asura_Vector_3 axVertices[Asura_Frustum::MAX_VERTICES];
+
+
+    xFrustum.GenerateVertices(axVertices, xPosition, xQuat);
+
+
+    Asura_Render::RenderLine(axVertices[Asura_Frustum::TOP_LEFT_NEAR], axVertices[Asura_Frustum::TOP_RIGHT_NEAR], uARGB);
+    Asura_Render::RenderLine(axVertices[Asura_Frustum::TOP_RIGHT_NEAR], axVertices[Asura_Frustum::BOTTOM_RIGHT_NEAR], uARGB);
+    Asura_Render::RenderLine(axVertices[Asura_Frustum::BOTTOM_RIGHT_NEAR], axVertices[Asura_Frustum::BOTTOM_LEFT_NEAR], uARGB);
+    Asura_Render::RenderLine(axVertices[Asura_Frustum::BOTTOM_LEFT_NEAR], axVertices[Asura_Frustum::TOP_LEFT_NEAR], uARGB);
+
+    Asura_Render::RenderLine(axVertices[Asura_Frustum::TOP_LEFT_FAR], axVertices[Asura_Frustum::TOP_RIGHT_FAR], uARGB);
+    Asura_Render::RenderLine(axVertices[Asura_Frustum::TOP_RIGHT_FAR], axVertices[Asura_Frustum::BOTTOM_RIGHT_FAR], uARGB);
+    Asura_Render::RenderLine(axVertices[Asura_Frustum::BOTTOM_RIGHT_FAR], axVertices[Asura_Frustum::BOTTOM_LEFT_FAR], uARGB);
+    Asura_Render::RenderLine(axVertices[Asura_Frustum::BOTTOM_LEFT_FAR], axVertices[Asura_Frustum::TOP_LEFT_FAR], uARGB);
+
+    Asura_Render::RenderLine(axVertices[Asura_Frustum::TOP_LEFT_NEAR], axVertices[Asura_Frustum::TOP_LEFT_FAR], uARGB);
+    Asura_Render::RenderLine(axVertices[Asura_Frustum::TOP_RIGHT_NEAR], axVertices[Asura_Frustum::TOP_RIGHT_FAR], uARGB);
+    Asura_Render::RenderLine(axVertices[Asura_Frustum::BOTTOM_LEFT_NEAR], axVertices[Asura_Frustum::BOTTOM_LEFT_FAR], uARGB);
+    Asura_Render::RenderLine(axVertices[Asura_Frustum::BOTTOM_RIGHT_NEAR], axVertices[Asura_Frustum::BOTTOM_RIGHT_FAR], uARGB);
+
+    return true;
+}
 // match: 0x00D5B380
 bool RenderConsoleString(const unsigned int uNumBytes)
 {

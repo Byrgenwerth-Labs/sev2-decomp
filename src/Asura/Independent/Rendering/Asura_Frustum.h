@@ -93,3 +93,8 @@ private:
     float m_fTanHalfVerFOV;
     Asura_Frustum &operator=(const Asura_Frustum &);
 };
+
+// match: 0x00D5B300
+inline Asura_Frustum::Asura_Frustum() {}
+// match: 0x00D5B340
+inline Asura_Frustum::~Asura_Frustum() {}
