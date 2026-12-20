@@ -1,8 +1,22 @@
 #pragma once
 
+#include "Core/Asura_Graph.h"
 #include "Core/Asura_StringBuffer.h"
+#include "Core/Asura_Time_System.h"
 #include "Core/Asura_Timers.h"
+#include "GUIMenu/Asura_GUIMenu_Animator.h"
+#include "GUIMenu/Asura_GUIMenu_CommandConsole.h"
+#include "GUIMenu/Asura_GUIMenu_Includes.h"
+#include "GUIMenu/Asura_GUIMenu_Modifier.h"
+#include "GUIMenu/Asura_GUIMenu_Root.h"
+#include "GUIMenu/Asura_GUIMenu_Widget_Base.h"
+#include "Input/Asura_ControlMap.h"
 #include "Input/Asura_ControlMapping.h"
+#include "Input/Asura_Input.h"
+#include "Interface/Asura_CommandConsole.h"
+#include "Interface/Asura_Cursor.h"
+#include "Network/Asura_Message.h"
+#include "Network/Asura_Network.h"
 
 class Asura_Bounding_Rectangle;
 class Asura_ControlMap;

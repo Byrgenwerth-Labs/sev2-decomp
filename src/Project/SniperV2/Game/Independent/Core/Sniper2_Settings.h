@@ -1,5 +1,14 @@
 #pragma once
 
+#include "Core/Asura_ClassFactory.h"
+#include "Core/Profile/Sniper2_PlayerProfile.h"
+#include "Core/Sniper2_Enums.h"
+#include "Network/Asura_Message.h"
+#include "Network/Asura_NetTransport_System.h"
+#include "Network/Asura_Network.h"
+#include "Network/Asura_Network_Session.h"
+#include "Network/Asura_NetworkUtilities.h"
+
 class Asura_Blueprint;
 class Asura_ControlMapping;
 struct Asura_NetAddress;
