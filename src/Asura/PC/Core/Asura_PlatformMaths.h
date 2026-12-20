@@ -292,11 +292,11 @@ static inline int FloatToInt_Chop(float f)
     return _mm_cvttss_si32(_mm_load_ss(&f));
 }
 
-
-
-
-
-
+// match: 0x00FDE8D0
+static inline int FloatToInt_Ceil(float f)
+{
+    return FloatToInt(ceilf(f));
+}
 
 
 

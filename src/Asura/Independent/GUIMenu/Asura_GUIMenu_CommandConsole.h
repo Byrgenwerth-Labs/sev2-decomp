@@ -140,7 +140,8 @@ public:
     bool IsConditionMet() const;
     // match: 0x00FC4D00
     void SetForceHidden(bool bForceHidden) { m_bForcedHidden = bForceHidden; }
-    bool GetForceHidden();
+    // match: 0x00FDE110
+    bool GetForceHidden() { return m_bForcedHidden; }
     void Copy(const Asura_GUIMenu_ConditionVarManager *pxManager);
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     /* 0x0000 */ unsigned int m_uNumConditionVars;
