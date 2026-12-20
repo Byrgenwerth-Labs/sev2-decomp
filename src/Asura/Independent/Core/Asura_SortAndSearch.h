@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdlib.h>
+#include <string.h>
 #include "Collections/Asura_Collection_HashTable.h"
 #include "Collections/Asura_Collection_LinkedList.h"
 #include "UnitTest/Asura_UnitTest.h"
@@ -14,13 +15,60 @@ class Asura_ResizingMempool;
 class Asura_SortAndSearch {
 public:
     template <typename T>
+    static int SortAscending(const void *pData1, const void *pData2)
+    {
+        const T &xData1 = *static_cast<const T *>(pData1);
+        const T &xData2 = *static_cast<const T *>(pData2);
+
+        if (xData1 < xData2) return -1;
+        if (xData1 > xData2) return 1;
+        return 0;
+    }
+
+    template <typename T>
+    static int SortDescending(const void *pData1, const void *pData2)
+    {
+        const T &xData1 = *static_cast<const T *>(pData1);
+        const T &xData2 = *static_cast<const T *>(pData2);
+
+        if (xData1 < xData2) return 1;
+        if (xData1 > xData2) return -1;
+        return 0;
+    }
+
+    template <typename T>
+    static int SortAscendingByHashID(const void *pData1, const void *pData2)
+    {
+        const T &xData1 = *static_cast<const T *>(pData1);
+        const T &xData2 = *static_cast<const T *>(pData2);
+
+        if (xData1->GetHashID() < xData2->GetHashID()) return -1;
+        if (xData1->GetHashID() > xData2->GetHashID()) return 1;
+        return 0;
+    }
+
+    // match: 0x00CD93D0
+    static int SortStringsCaseInsensitive(const void *p1, const void *p2)
+    {
+        const char *szOne = *static_cast<const char *const *>(p1);
+        const char *szTwo = *static_cast<const char *const *>(p2);
+        return stricmp(szOne, szTwo);
+    }
+
+    // match: 0x00CD9450
+    static int SortStringsCaseSensitive(const void *p1, const void *p2)
+    {
+        const char *szOne = *static_cast<const char *const *>(p1);
+        const char *szTwo = *static_cast<const char *const *>(p2);
+        return strcmp(szOne, szTwo);
+    }
+
+    template <typename T>
     static void Quicksort(T *const axData, unsigned int uNumElements, int (__cdecl *CompareElements)(const void *, const void *))
     {
         qsort(axData, uNumElements, sizeof(T), CompareElements);
     }
     static void Qsort(void *pData, unsigned int uNumElements, unsigned int uElementSize, int (__cdecl *CompareElements)(const void *, const void *));
-    static int SortStringsCaseInsensitive(const void *p1, const void *p2);
-    static int SortStringsCaseSensitive(const void *p1, const void *p2);
     static int SortAscendingInt(const void *pData1, const void *pData2);
     static int SortDescendingInt(const void *pData1, const void *pData2);
     static int SortAscendingFloat(const void *pData1, const void *pData2);
@@ -28,6 +76,11 @@ public:
     static int SortAscendingUint(const void *pData1, const void *pData2);
     static int SortDescendingUint(const void *pData1, const void *pData2);
 };
+
+template <> int Asura_SortAndSearch::SortAscending<int>(const void *pData1, const void *pData2);
+template <> int Asura_SortAndSearch::SortDescending<int>(const void *pData1, const void *pData2);
+template <> int Asura_SortAndSearch::SortAscending<float>(const void *pData1, const void *pData2);
+template <> int Asura_SortAndSearch::SortDescending<float>(const void *pData1, const void *pData2);
 
 // pdbx: class template (2 instances in PDB)
 template <typename T1, typename T2>
@@ -69,28 +122,34 @@ private:
 // pdbx: 0x211F4, 4 bytes
 class Asura_SortAndSearch_HashIDUnitTestClass {
 public:
-    unsigned int GetHashID() const;
-    void SetHashID(unsigned int uHashID);
+    // match: 0x00CD8F70
+    unsigned int GetHashID() const { return m_uHashID; }
+    // match: 0x00CD8FB0
+    void SetHashID(unsigned int uHashID) { m_uHashID = uHashID; }
 private:
     /* 0x0000 */ unsigned int m_uHashID;
 };
 
 // guess: QuicksortSortAndSearchTest: out-of-line functions in Asura_SortAndSearch.cpp (2)
 // pdbx: 0x211EC, 24 bytes, vtable 0x01938990
+// vtable: 0x01938990
 class QuicksortSortAndSearchTest : public Asura_UnitTest_Test {
 public:
     typedef Asura_UnitTest_Test PARENT;
-    QuicksortSortAndSearchTest();
+    // match: 0x00CD9870
+    QuicksortSortAndSearchTest() : PARENT("Quicksort: SortAndSearch") {}
 protected:
     virtual void PerformTest();
 };
 
 // guess: QuicksortStringsSortAndSearchTest: out-of-line functions in Asura_SortAndSearch.cpp (2)
 // pdbx: 0x211DE, 24 bytes, vtable 0x019389C8
+// vtable: 0x019389C8
 class QuicksortStringsSortAndSearchTest : public Asura_UnitTest_Test {
 public:
     typedef Asura_UnitTest_Test PARENT;
-    QuicksortStringsSortAndSearchTest();
+    // match: 0x00CD9A90
+    QuicksortStringsSortAndSearchTest() : PARENT("QuicksortStrings: SortAndSearch") {}
 protected:
     virtual void PerformTest();
 };
