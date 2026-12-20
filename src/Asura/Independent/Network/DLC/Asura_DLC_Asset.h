@@ -223,12 +223,11 @@ const Asura_DLC_RetailUnit *Asura_DLC_Asset<T>::GetDLCRetailUnit() const
 }
 
 
-
-
-
-
-
-
+template <typename T>
+unsigned int Asura_DLC_Asset<T>::GetBlueprintHash() const
+{
+    return m_uBlueprintHash;
+}
 
 
 
