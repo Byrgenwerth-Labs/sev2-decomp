@@ -1,0 +1,74 @@
+#pragma once
+
+class Asura_Chunk_Stream;
+
+template<typename T1, typename T2>
+class Asura_Pair {
+public:
+    typedef T1 Type1;
+    typedef T2 Type2;
+
+    Asura_Pair() {}
+    Asura_Pair(const T1 &xValue1) : m_xValue1(xValue1) {}
+    Asura_Pair(const T1 &xValue1, const T2 &xValue2) : m_xValue1(xValue1), m_xValue2(xValue2) {}
+    Asura_Pair(Asura_Chunk_Stream &xStream) { ReadFromChunkStream(xStream); }
+    Asura_Pair(const Asura_Pair<T1, T2> &xOther) : m_xValue1(xOther.m_xValue1), m_xValue2(xOther.m_xValue2) {}
+
+    Asura_Pair<T1, T2> &operator=(const Asura_Pair<T1, T2> &xOther)
+    {
+        m_xValue1 = xOther.m_xValue1;
+        m_xValue2 = xOther.m_xValue2;
+        return *this;
+    }
+
+    bool operator<(const Asura_Pair<T1, T2> &xOther) const { return m_xValue1 < xOther.m_xValue1; }
+    bool operator<=(const Asura_Pair<T1, T2> &xOther) const { return m_xValue1 <= xOther.m_xValue1; }
+    bool operator==(const Asura_Pair<T1, T2> &xOther) const { return m_xValue1 == xOther.m_xValue1; }
+    bool operator!=(const Asura_Pair<T1, T2> &xOther) const { return m_xValue1 != xOther.m_xValue1; }
+    bool operator>(const Asura_Pair<T1, T2> &xOther) const { return m_xValue1 > xOther.m_xValue1; }
+    bool operator>=(const Asura_Pair<T1, T2> &xOther) const { return m_xValue1 >= xOther.m_xValue1; }
+
+    bool ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+    {
+        xStream >> m_xValue1;
+        xStream >> m_xValue2;
+        return true;
+    }
+
+    bool WriteToChunkStream(Asura_Chunk_Stream &xStream) const
+    {
+        xStream << m_xValue1;
+        xStream << m_xValue2;
+        return true;
+    }
+
+    void SetValue1(const T1 &xValue1) { m_xValue1 = xValue1; }
+    void SetValue2(const T2 &xValue2) { m_xValue2 = xValue2; }
+
+    T1 *GetPointer1() { return &m_xValue1; }
+    const T1 *GetPointer1() const { return &m_xValue1; }
+    T1 &GetValue1() { return m_xValue1; }
+    const T1 &GetValue1() const { return m_xValue1; }
+
+    T2 *GetPointer2() { return &m_xValue2; }
+    const T2 *GetPointer2() const { return &m_xValue2; }
+    T2 &GetValue2() { return m_xValue2; }
+    const T2 &GetValue2() const { return m_xValue2; }
+
+private:
+    T1 m_xValue1;
+    T2 m_xValue2;
+};
+
+template<typename T1, typename T2>
+Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Pair<T1, T2> &xPair)
+{
+    xPair.ReadFromChunkStream(xStream);
+    return xStream;
+}
+
+template<typename TPair, typename TFirst>
+class Asura_Pair_ReadFirst {
+public:
+    const TFirst &operator()(const TPair &xPair) const { return xPair.GetValue1(); }
+};

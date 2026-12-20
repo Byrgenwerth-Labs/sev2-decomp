@@ -1055,3 +1055,64 @@ protected:
     unsigned int m_uReadVersion;
     unsigned int m_uMaskedVersion;
 };
+
+class Asura_Chunk_Memory_Stream : public Asura_Chunk_Stream {
+    Asura_Chunk_Memory_Stream(const Asura_Chunk_Memory_Stream &);
+public:
+    Asura_Chunk_Memory_Stream(const void *pData, const unsigned int uSize, const bool bReadOnly, const bool bOwnsBuffer)
+        : m_pucStartOfBlock(static_cast<unsigned char *>(const_cast<void *>(pData))),
+          m_uCurrentPosition(0),
+          m_uSizeOfBlock(uSize),
+          m_uPrePeekCurrentPosition(0),
+          m_iPrePeekChunkSize(0),
+          m_bPeekEnabled(false),
+          m_bReadOnly(bReadOnly),
+          m_bOwnsBuffer(bOwnsBuffer),
+          m_bCanResize(false)
+    {
+    }
+    Asura_Chunk_Memory_Stream(const unsigned int uSize, void *pData)
+        : m_pucStartOfBlock(static_cast<unsigned char *>(pData)),
+          m_uCurrentPosition(0),
+          m_uSizeOfBlock(uSize),
+          m_uPrePeekCurrentPosition(0),
+          m_iPrePeekChunkSize(0),
+          m_bPeekEnabled(false),
+          m_bReadOnly(false),
+          m_bOwnsBuffer(false),
+          m_bCanResize(false)
+    {
+    }
+    Asura_Chunk_Memory_Stream(const unsigned int, const bool);
+    virtual ~Asura_Chunk_Memory_Stream();
+    virtual unsigned int Read(unsigned int, void *);
+    virtual unsigned int Skip(unsigned int);
+    virtual unsigned int Write(unsigned int, const void *, unsigned int);
+    virtual unsigned int Write(unsigned int, const void *);
+    virtual unsigned int GetPosition() const;
+    virtual int PeekInt();
+    void SetPosition(unsigned int);
+    const void *GetAddress() const;
+    // match: 0x00C67B40
+    void *GetAddress() { return m_pucStartOfBlock + m_uCurrentPosition; }
+    const void *GetStartAddress() const;
+    void *GetStartAddress();
+    const void *GetEndAddress() const;
+    void *GetEndAddress();
+    unsigned int GetMemorySize() const;
+    unsigned char *TakeOwnershipOfMemory();
+private:
+    void BeginPeek();
+    void EndPeek();
+    void GrowBuffer(unsigned int);
+    unsigned char *m_pucStartOfBlock;
+    unsigned int m_uCurrentPosition;
+    unsigned int m_uSizeOfBlock;
+    unsigned int m_uPrePeekCurrentPosition;
+    int m_iPrePeekChunkSize;
+    bool m_bPeekEnabled;
+    bool m_bReadOnly;
+    bool m_bOwnsBuffer;
+    bool m_bCanResize;
+    Asura_Chunk_Memory_Stream &operator=(const Asura_Chunk_Memory_Stream &);
+};

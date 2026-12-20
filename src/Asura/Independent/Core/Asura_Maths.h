@@ -374,9 +374,9 @@ bool RayIntersectsSphere(const Asura_Vector_3 &, const Asura_Vector_3 &, const A
 extern const Asura_Vector_2 ZeroVector2;
 // addr: 0x01E5F788
 extern const Asura_Vector_3 ZeroVector3;
+// addr: 0x01E5F794
+extern const Asura_Matrix_3x3 IdentityMatrix3x3;
 }
-
-
 
 
 
@@ -2030,6 +2030,10 @@ inline void Swap(T &tA, T &tB)
 }
 
 namespace Asura_Maths {
+// addr: 0x00CA8DE0
+bool RayIntersectsBoundingBox(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection, const Asura_Bounding_Box &xBox,
+    float *pfDistance, Asura_Vector_3 *pxHitPosition, bool *pbInside, Asura_Vector_3 *pxNormal);
+
 // addr: 0x00CAA430
 bool RayIntersectsCylinder(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection,
     const Asura_Vector_3 &xCylinderStart, const Asura_Vector_3 &xCylinderVector,
@@ -2039,12 +2043,629 @@ template <class T>
 void GetNearestPointOnLineSegment(const T &xLineStart, const T &xLineEnd, const T &xPoint, T &xNearestPoint);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Asura_OBB {
 public:
     Asura_OBB(const Asura_Bounding_Box &, const Asura_AVector3 &, const Asura_AMatrix3x3 &);
     Asura_OBB(const Asura_Bounding_Box &, const Asura_AMatrix3x3 &);
     Asura_OBB(const Asura_Bounding_Box &, const Asura_AVector3 &);
-    Asura_OBB(const Asura_Bounding_Box &);
+    // match: 0x00DA5E30
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+    // Asura_OBB::Asura_OBB
+    Asura_OBB(const Asura_Bounding_Box &xBB)
+    {
+
+        SetHalfExtents(xBB);
+        m_xCentre = Asura_AVector3(xBB.CalculateCentre());
+        m_xOrientation.Identity();
+    }
     Asura_OBB(float);
     Asura_OBB(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AMatrix3x3 &);
     Asura_OBB();
@@ -2066,8 +2687,260 @@ public:
     void GetExtentsAlongAxis(const Asura_AVector3 &, float &, float &) const;
     unsigned int GetSupportFeature(Asura_AVector3 *, const Asura_AVector3 &) const;
     void GetPrimaryAxisAndItsRadius(Asura_AVector3 &, float &) const;
-    bool Intersects(const Asura_OBB &) const;
-    bool IntersectsSphere(const Asura_AVector3 &, const float) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00E309C0
+    // Asura_OBB::Intersects
+    bool Intersects(const Asura_OBB &xOtherOBB) const
+    {
+        const Asura_AMatrix3x3 &xObjectAOrient = GetOrientation();
+        const Asura_AMatrix3x3 &xObjectBOrient = xOtherOBB.GetOrientation();
+
+
+
+
+
+        const unsigned int uNumberOfSeparatingAxes = 15;
+
+
+        Asura_AVector3 axAxes[uNumberOfSeparatingAxes] = {
+
+            xObjectAOrient.GetColumn0(),
+            xObjectAOrient.GetColumn1(),
+            xObjectAOrient.GetColumn2(),
+
+            xObjectBOrient.GetColumn0(),
+            xObjectBOrient.GetColumn1(),
+            xObjectBOrient.GetColumn2(),
+
+            xObjectAOrient.GetColumn0() ^ xObjectBOrient.GetColumn0(),
+            xObjectAOrient.GetColumn0() ^ xObjectBOrient.GetColumn1(),
+            xObjectAOrient.GetColumn0() ^ xObjectBOrient.GetColumn2(),
+
+            xObjectAOrient.GetColumn1() ^ xObjectBOrient.GetColumn0(),
+            xObjectAOrient.GetColumn1() ^ xObjectBOrient.GetColumn1(),
+            xObjectAOrient.GetColumn1() ^ xObjectBOrient.GetColumn2(),
+
+            xObjectAOrient.GetColumn2() ^ xObjectBOrient.GetColumn0(),
+            xObjectAOrient.GetColumn2() ^ xObjectBOrient.GetColumn1(),
+            xObjectAOrient.GetColumn2() ^ xObjectBOrient.GetColumn2()
+        };
+
+        for (unsigned int u = 0; u < uNumberOfSeparatingAxes; ++u) {
+
+            float fMinA = 0.0f;
+            float fMaxA = 0.0f;
+            float fMinB = 0.0f;
+            float fMaxB = 0.0f;
+
+
+
+
+
+            if (axAxes[u].MagnitudeSquared() < 0.01f) { continue; }
+
+            GetExtentsAlongAxis(axAxes[u], fMinA, fMaxA);
+            xOtherOBB.GetExtentsAlongAxis(axAxes[u], fMinB, fMaxB);
+
+
+            if (fMinB > fMaxA || fMinA > fMaxB) {
+
+
+                return false;
+            }
+        }
+
+
+        return true;
+    }
+    // match: 0x013AEEB0
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; frame 0x1C8 vs 0x1B8, same reloc CRC)
+    // Asura_OBB::IntersectsSphere
+    bool IntersectsSphere(const Asura_AVector3 &xSphereCentre, const float fSphereRadius) const {
+
+
+
+        Asura_AVector3 xSphereCentreInOBBSpace = xSphereCentre - GetCentre();
+        xSphereCentreInOBBSpace = GetOrientation().ApplyTranspose(xSphereCentreInOBBSpace);
+
+        const float fSX = xSphereCentreInOBBSpace.GetX();
+        const float fSY = xSphereCentreInOBBSpace.GetY();
+        const float fSZ = xSphereCentreInOBBSpace.GetZ();
+
+
+        const float fPX = Asura_Maths::ClampToRange(fSX, -GetHalfExtentX(), GetHalfExtentX());
+        const float fPY = Asura_Maths::ClampToRange(fSY, -GetHalfExtentY(), GetHalfExtentY());
+        const float fPZ = Asura_Maths::ClampToRange(fSZ, -GetHalfExtentZ(), GetHalfExtentZ());
+
+        Asura_AVector3 xDisp(fPX - fSX, fPY - fSY, fPZ - fSZ);
+
+        float fDistanceSquared = xDisp.MagnitudeSquared();
+
+
+        return fDistanceSquared <= fSphereRadius * fSphereRadius;
+    }
     bool IntersectsCylinder(const Asura_Vector_3 &, const Asura_Vector_3 &, float, float) const;
     void CalculateEnclosingAABB(Asura_Bounding_Box &) const;
 private:

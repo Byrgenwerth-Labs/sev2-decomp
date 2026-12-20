@@ -292,10 +292,10 @@ static inline int FloatToInt_Chop(float f)
     return _mm_cvttss_si32(_mm_load_ss(&f));
 }
 
-
-
-
-
+static inline int FloatToInt_Near(float f)
+{
+    return _mm_cvtss_si32(_mm_load_ss(&f));
+}
 
 
 
@@ -1169,8 +1169,8 @@ inline void Asura_Quat::FromEuler(const Asura_Euler_3 &e)
 
 
 
+
 // match: 0x00B763C0
-// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 inline Asura_Quat Asura_Quat::operator*(const Asura_Quat &q) const
 {
     Asura_Vector_3 v1(x, y, z);
@@ -1401,17 +1401,17 @@ inline void Asura_Quat::Normalise()
 
 
 
+// match: 0x00FCE420
+// stop: SHARED REFERENT module-local helper copy (tool gap)
+inline void Asura_Bounding_Rectangle::Reset()
+{
 
+    MinX = LargeFloat;
+    MinY = LargeFloat;
 
-
-
-
-
-
-
-
-
-
+    MaxX = -LargeFloat;
+    MaxY = -LargeFloat;
+}
 
 
 

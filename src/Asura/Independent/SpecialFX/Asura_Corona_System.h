@@ -51,6 +51,7 @@ protected:
 
 // pdbx: 0x12753, 1 bytes
 class Asura_Corona_System {
+    friend class Asura_Corona;
 public:
     static void Initialise();
     static void Reset();
@@ -85,7 +86,6 @@ private:
     static Asura_DynamicBVH<Asura_Corona> s_xBVH;
     static bool s_bCoronaListHasChanged;
 };
-
 // guess: CoronaBVH_BBRetrievalWrapper: out-of-line functions in Asura_Corona_System.cpp (1)
 // pdbx: 0x1C556, 1 bytes
 class CoronaBVH_BBRetrievalWrapper {
