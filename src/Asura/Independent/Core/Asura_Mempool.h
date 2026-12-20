@@ -2,6 +2,31 @@
 
 #include "Core/Asura_Multithread.h"
 
+class Asura_Mempool {
+public:
+    Asura_Mempool(unsigned int uElementSize, unsigned int uNumElements, unsigned char *pucPool = NULL);
+    ~Asura_Mempool();
+    bool DidAllocationSucceed() const;
+    void *Allocate();
+    void Deallocate(void *pMem);
+    void Reset();
+    unsigned int GetNumAllocated() const;
+    // match: 0x013C5820
+    unsigned int GetSizeOfElement() const { return m_uElementSize; }
+    bool AllocatedThisMemory(const void *pMem) const;
+private:
+    unsigned char *GetElementAddress(const unsigned int uElement) const;
+    bool IsFree(const unsigned int uElement) const;
+
+    unsigned char *m_pucPool;
+    unsigned char *m_pucNextFreeElement;
+    bool m_bAllocatedOwnPool;
+    unsigned int m_uElementSize;
+    unsigned int m_uNumElements;
+    unsigned int m_uNumAllocated;
+    bool *m_pbAllocatedElement;
+};
+
 class Asura_ResizingMempool_Node;
 
 class Asura_ResizingMempool {
