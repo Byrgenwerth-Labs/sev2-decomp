@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Collections/Asura_CollectionHelper_Serialisation.h"
 #include "Collections/Asura_Collection_Vector.h"
 #include "Entity/Asura_Entity.h"
 #include "Entity/Asura_Entity_StaticMessageBlock.h"
@@ -23,6 +24,8 @@ enum ASURA_OBJECTIVE_STATE {
     ASURA_OBJECTIVE_SKIPPED = 4,
     ASURA_OBJECTIVE_NUM_STATES = 5,
 };
+
+static const unsigned int uASURA_OBJECTIVE_NUM_MARKERS = 8;
 
 // pdbx: 0x11B20, 116 bytes, vtable 0x0194FD90
 class Asura_ServerEntity_Objective : public Asura_Entity_Server {
@@ -121,3 +124,10 @@ public:
         };
     };
 };
+
+// match: 0x00E03DE0
+static Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Collection_Vector<unsigned int> &xMarkers)
+{
+    Asura_CollectionHelper_Serialisation::ReadFromChunkStream<Asura_Collection_Vector<unsigned int> >(xMarkers, xStream);
+    return xStream;
+}
