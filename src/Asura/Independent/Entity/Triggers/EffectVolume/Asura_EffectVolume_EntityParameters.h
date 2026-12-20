@@ -1,9 +1,10 @@
 #pragma once
 
+#include "Volume/Asura_VolumeGroup.h"
+
 class Asura_Chunk_Stream;
 class Asura_EffectVolume_Effect;
 class Asura_Vector_3;
-class Asura_VolumeGroup;
 
 
 
@@ -47,14 +48,17 @@ public:
     // match: 0x0121E1E0
     float GetFadeOutDuration() const { return m_fFadeOutDuration; }
 
-    unsigned int GetPriority() const;
+    // match: 0x01219350
+    unsigned int GetPriority() const { return m_uPriority; }
     void SetPriority(unsigned int);
 
     // match: 0x00E9A180
     unsigned int GetNumOfEffects() const { return m_uNumEffects; }
 
-    bool IsPositionWithinVolume(const Asura_Vector_3 &xPosition) const;
-    bool IsPositionWithinTransitionVolume(const Asura_Vector_3 &xPosition) const;
+    // match: 0x01219390
+    bool IsPositionWithinVolume(const Asura_Vector_3 &xPosition) const { return m_pxVolumeGroup->Contains(xPosition); }
+    // match: 0x012193F0
+    bool IsPositionWithinTransitionVolume(const Asura_Vector_3 &xPosition) const { return m_pxTransitionVolumeGroup->Contains(xPosition); }
     float CalculateStrengthFromTransitionVolume(const Asura_Vector_3 &xPosition) const;
 
     void AddNewEffect(Asura_EffectVolume_Effect *pxNewEffect);

@@ -102,11 +102,22 @@ that claims anything claims its `.rtc` sections.
 In single-unit mode, when an `.rtc` section is not `MATCH` (or with `--verbose`), `match.exe` prints an `.rtc`
 association diagnostic (`rtc:` lines): each `.rtc$*` section's COFF COMDAT selection and associated section (with
 its symbol and ownership: module-owned, `SHARED` kept in another module, or `EXTRA`), whether the target module has
-any `.rtc` contribution, and when it has none, the likely triggers from the original object's PDB file list
-(`files.tsv`, `types.tsv`, `members.tsv`, `functions.tsv`): classes with member arrays of a type with a constructor
-or destructor whose inline constructor/destructor the PDB places in a header (grouped by erased template name,
-non-templates first), plus other header-inline callers of the vector constructor/destructor iterator helpers
-(`xrefs.tsv`), noting whether our source includes each header and defines those inline functions.
+any `.rtc` contribution, and when it has none, the three VC9 mechanisms that cause an `-RTC1` object's `.rtc`
+sections to attach to a discarded COMDAT: (1) an early header COMDAT (an `extern inline` function emitted before
+unit code, detected as the first `.text` contribution of another module, such as
+`Asura_PlatformHierarchy_NeedIndependentSkinData` in `Asura_PlatformHierarchy.h`), (2) an immediate synthetic
+helper (`??_I` vector destructor iterator, `??_E` vector deleting destructor, or `??__G` vector copy constructor
+iterator) triggered by a header inline or destructible array, and (3) for `-Yu` PCH units, the VC9 `c2.dll`
+`ex`-stream offset race with `??_H` (`` `vector constructor iterator' ``): `c2.dll` (`0x51107F73..0x51107FC4`)
+sorts functions by their `ex` IL byte offset without checking whether the function came from the PCH's `ex` stream
+or the unit's own `ex` stream, so whenever a unit references `??_H` in a header (e.g. `Asura_Frustum_Planes.h` or
+`Asura_ClassFactory.h` via `Asura_Iterator_BinaryTreeData.h`) and its parsed header inline IL before the first
+`.cpp` function reaches the PCH's `??_H` offset, `c2.dll` compiles `??_H` first and `link.exe` discards it and its
+associative `.rtc` sections against the earlier-linked winner (`Asura_Affector_System.obj`, mod 1367). For header
+writers: preserve `extern inline` on headers whose functions are emitted uncalled, keep inline constructors,
+destructors, and `delete[]`/`new[]` bodies in the headers that own them (especially `Asura_Frustum_Planes.h`,
+`Asura_Iterator_BinaryTreeData.h`, and heavily shared non-PCH headers), and include the unit's real original
+headers from `files.tsv` so the header inline IL reaches the PCH threshold naturally rather than adding fake code.
 
 **Vtables.** Each vtable (`??_7Class@@6B@`, a secondary one `??_7Class@@6BBase@@@`) is a COMDAT of its own in
 `.rdata`, one 4-byte address per slot, and the linker keeps one module's copy (`contribs.tsv`). The object's vtables

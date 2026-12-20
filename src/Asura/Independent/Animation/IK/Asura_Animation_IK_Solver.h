@@ -64,3 +64,45 @@ public:
     /* 0x0000 */ Asura_Animation_IK_Chain *m_pxChain;
     /* 0x0004 */ Asura_TemplateHashTree<Asura_Animation_IK_Chain *> &m_xCollection;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B81F10
+inline bool Asura_Animation_IK_Solver::IsActive() const { return m_fLerp > 0.0f; }
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B81F80
+inline const Asura_Vector_3 &Asura_Animation_IK_Solver::GetRootBoneDisplacement() const { return m_xRootBoneDisplacement; }

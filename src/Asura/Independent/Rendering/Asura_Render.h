@@ -3,6 +3,8 @@
 #include "Core/Asura_Maths.h"
 #include "Rendering/Asura_Overlay_Quad.h"
 #include "Rendering/Asura_RenderStates.h"
+#include "Camera/Asura_Camera.h"
+#include "Rendering/Asura_Viewport.h"
 
 enum ASURA_RENDERSTYLE_ID {
     ASURA_RENDERSTYLE_NORMAL = 0,
@@ -67,7 +69,53 @@ public:
     static void Reset();
     static void BeginFrame();
     static void EndFrame();
-    static void ClearZBuffer();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00F80CA0
+    static void ClearZBuffer() { Platform_ClearZBuffer(); }
     // match: 0x00D43C70
     // Asura_Render::FlushDisplay
     static void FlushDisplay() { Platform_FlushDisplay(); }
@@ -82,7 +130,32 @@ public:
     static void EndSkyboxRendering();
     static void AllowFullScreenRendering();
     static bool SetVideoMode(int, int, bool);
-    static void ApplyCameraSettings();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00F80CF0
+    static void ApplyCameraSettings()
+    {
+        if (Asura_Camera::HasCameraChanged() || Asura_Viewport::HasChanged() || Asura_Camera::GetNumberOfCameras() > 1) {
+            Platform_ApplyCameraSettings();
+            Asura_Camera::ResetCameraChanged();
+            Asura_Viewport::ResetChanged();
+        }
+    }
     static void RenderLine(const Asura_Vector_3 &, const Asura_Vector_3 &, unsigned int);
     static void RenderLine(const Asura_AVector3 &, const Asura_AVector3 &, unsigned int);
     static void Render2DLine(float, float, float, float, unsigned int);
@@ -92,8 +165,31 @@ public:
     static void RenderAxes(const Asura_Vector_3 &, const Asura_Matrix_3x3 &, const float, const float);
     static void RenderAxes(const Asura_AVector3 &, const Asura_AMatrix3x3 &, const float, const float);
     static void RenderTestCard();
-    static void SetEnableBatchedLineRendering(bool bEnable);
-    static bool GetEnableBatchedLineRendering();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01022B70
+    static void SetEnableBatchedLineRendering(bool bEnable) { s_bEnableBatchedLineRendering = bEnable; }
+
+
+    // match: 0x01022BB0
+    static bool GetEnableBatchedLineRendering() { return s_bEnableBatchedLineRendering; }
     static ASURA_RENDERSTYLE_ID GetRenderStyle();
     static void SetRenderStyle(ASURA_RENDERSTYLE_ID);
     static bool GetEnableScreenClear();
@@ -144,102 +240,6 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     // match: 0x00C10210
     static bool ShouldRenderMirrored()
     {
@@ -249,7 +249,24 @@ public:
     static void SetRenderForWidescreen(bool);
     static bool ShouldRenderForWidescreen();
     static void SetSystemEnabled(const ASURA_RENDER_SYSTEMS, const bool);
-    static bool IsSystemEnabled(ASURA_RENDER_SYSTEMS eSystem);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00BC8660
+    static bool IsSystemEnabled(ASURA_RENDER_SYSTEMS eSystem) { return s_abSystemEnabled[eSystem]; }
     static void AddToTrianglesRendered(const int, const int, const ASURA_RENDER_TTYPE);
     static void AddToTriPassesRendered(int);
     static void AddToPatchesRendered(int);
@@ -260,15 +277,76 @@ public:
     static int GetNumPatchesRendered();
     static void AddToSkinHierarchiesOutOfView(unsigned int);
     static unsigned int GetSkinHierarchiesOutOfViewThisFrame();
-    static void AddToSmoothSkinsRendered(unsigned int uCount);
-    static void AddToHierarchiesRendered(unsigned int uCount);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00BC86A0
+    static void AddToSmoothSkinsRendered(unsigned int uCount) { s_uNumSmoothSkinsRendered += uCount; }
+    // match: 0x00BC86E0
+    static void AddToHierarchiesRendered(unsigned int uCount) { s_uNumHierarchiesRendered += uCount; }
     static void AddToShapesRendered(unsigned int);
     static unsigned int GetSmoothSkinsRenderedThisFrame();
     static unsigned int GetHierarchiesRenderedThisFrame();
     static unsigned int GetShapesRenderedThisFrame();
     static Asura_Overlay_Quad Overlay;
     static Asura_Render_States CurrentStates;
-    static void SetSubPixelOffset(const Asura_Vector_2 &xOffset);
 
 
 
@@ -277,89 +355,15 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    // match: 0x00D6A2D0
+    static void SetSubPixelOffset(const Asura_Vector_2 &xOffset) { s_xSubPixelOffset = xOffset; }
     // match: 0x00C10250
     static const Asura_Vector_2 &GetSubPixelOffset() { return s_xSubPixelOffset; }
-    static void EnableHiResScreenshotMode();
-    static void DisableHiResScreenshotMode();
+
+    // match: 0x00D6A320
+    static void EnableHiResScreenshotMode() { s_bEnableHiResScreenshotMode = true; }
+    // match: 0x00D6A360
+    static void DisableHiResScreenshotMode() { s_bEnableHiResScreenshotMode = false; }
     static bool IsHiResScreenshotModeEnabled();
     static void EnableMipMapping();
     static void DisableMipMapping();

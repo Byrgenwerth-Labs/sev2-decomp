@@ -43,8 +43,8 @@ static Asura_SoA_Float xSoaFloat2222(2.0f, 2.0f, 2.0f, 2.0f);
 static Asura_SoA_Float xSoaFloat3333(3.0f, 3.0f, 3.0f, 3.0f);
 
 
+
 // match: 0x01342420
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_SoA_FloatEqualityTest::PerformTest() {
     ASURA_UNITTEST_CHECK(xSoaFloat1234 == xSoaFloat1234);
     ASURA_UNITTEST_CHECK(xSoaFloat1234 == xSoaFloat1234B);

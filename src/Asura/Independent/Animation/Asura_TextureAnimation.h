@@ -226,3 +226,9 @@ inline bool Asura_TextureAnimation_System::GetChangedMaterialFlags(unsigned int 
 {
     return GetCurrentHandler().GetChangedMaterialFlags(uAnimHash, pxController, puOutputAddedFlags, puOutputRemovedFlags);
 }
+
+// match: 0x011E6A20
+inline void Asura_TextureAnimation_System::Update()
+{
+    GetCurrentHandler().Update();
+}

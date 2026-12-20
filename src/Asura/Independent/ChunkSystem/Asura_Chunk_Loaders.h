@@ -218,6 +218,13 @@ public:
     int Flags;
 };
 
+static const unsigned int uASURA_MAX_CHUNKHEADER_SIZE = 512;
+
+class Asura_ChunkBuffer : public Asura_Chunk_Header {
+public:
+    /* 0x0010 */ char m_acBuffer[uASURA_MAX_CHUNKHEADER_SIZE - sizeof(Asura_Chunk_Header)];
+};
+
 class Asura_ChunkLoading_System {
 public:
     static bool LoadAsuraFile(int);

@@ -1092,9 +1092,9 @@ public:
         m_bAutoBalancing = bSet;
     }
     bool IsAutoBalancing() const { return m_bAutoBalancing; }
-
 private:
     // match: 0x00BF23A0
+    // stop: temp layout ($T wrap)
     Node *AllocateNode(const KeyType xKey, typename Asura_CollectionParamType<DataType>::Type xData)
     {
         Node *pxNewNode;

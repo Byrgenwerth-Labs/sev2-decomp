@@ -105,11 +105,17 @@ public:
     // match: 0x00D01CC0
     Asura_IteratorAdapter_KeyDataPair(const Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &xOther) : PARENT(xOther) {}
     // match: 0x00D01C60
-    Asura_IteratorAdapter_KeyDataPair(const TBaseIter &xIterator) : PARENT(xIterator) {}
+    explicit Asura_IteratorAdapter_KeyDataPair(const TBaseIter &xIterator) : PARENT(xIterator) {}
     Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &operator=(const Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &);
     // match: 0x00D01740
     KeyType GetKey() { return PARENT::GetData().GetValue1(); }
     TData *GetDataPointer();
     // match: 0x00D017A0
     TData &GetData() { return PARENT::GetData().GetValue2(); }
+    // match: 0x01049B60
+    template <typename TOtherBaseIter>
+    operator Asura_IteratorAdapter_KeyDataPair<TOtherBaseIter, const TData>() const
+    {
+        return Asura_IteratorAdapter_KeyDataPair<TOtherBaseIter, const TData>(*this);
+    }
 };

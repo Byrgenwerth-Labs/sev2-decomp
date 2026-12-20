@@ -262,8 +262,8 @@ void IntVector2InequalityTest::PerformTest()
     ASURA_UNITTEST_CHECK(xTemp != xTemp2);
 }
 
-
 // match: 0x012F3DD0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void FloatingPointEnvironmentRoundingModeTest::PerformTest()
 {
 
@@ -303,8 +303,8 @@ void Asura_MathsAbsTest::PerformTest()
     ASURA_UNITTEST_CHECK_EQUAL(985, Asura_Maths::Abs(985));
     ASURA_UNITTEST_CHECK_EQUAL(985, Asura_Maths::Abs(-985));
 }
+
 // match: 0x012F5820
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_MathsSignTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(0.0f, Asura_Maths::Sign(0.0f));
     ASURA_UNITTEST_CHECK_EQUAL(1.0f, Asura_Maths::Sign(1.0f));
@@ -438,8 +438,8 @@ void Asura_MathsClampToRangeTest::PerformTest()
     ASURA_UNITTEST_CHECK_EQUAL(12.0f, Asura_Maths::ClampToRange(12.0f, 2.0f, 15.0f));
 }
 // match: 0x012FDAD0
-void Asura_MathsSmoothStepTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_MathsSmoothStepTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(0.0f, Asura_Maths::SmoothStep<float>(1.0f, 2.0f, 3.0f));
     ASURA_UNITTEST_CHECK_EQUAL(0.0f, Asura_Maths::SmoothStep<float>(2.0f, 2.0f, 3.0f));
     ASURA_UNITTEST_CHECK(Asura_Maths::SmoothStep<float>(2.1f, 2.0f, 3.0f) > Asura_Maths::SmoothStep<float>(2.0f, 2.0f, 3.0f));
@@ -526,8 +526,8 @@ void Asura_MathsFloorTest::PerformTest()
     ASURA_UNITTEST_CHECK(-1.0f == Asura_Maths::Floor( -1.0f ));
     ASURA_UNITTEST_CHECK(-2.0f == Asura_Maths::Floor( -1.8f ));
 }
+
 // match: 0x013002B0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_MathsCeilTest::PerformTest() {
     ASURA_UNITTEST_CHECK(0.0f == Asura_Maths::Ceil( 0.0f ));
     ASURA_UNITTEST_CHECK(1.0f == Asura_Maths::Ceil( 0.1f ));
@@ -1045,8 +1045,8 @@ void Asura_Vector_3CrossProductTest::PerformTest()
     ASURA_UNITTEST_CHECK((xVec123 ^ xVec456) == -(xVec456 ^ xVec123));
 }
 // match: 0x0130BFD0
-void Asura_Vector_3EqualityTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Vector_3EqualityTest::PerformTest() {
     ASURA_UNITTEST_CHECK(xVec100 == xVec100);
     ASURA_UNITTEST_CHECK(xVec010 == xVec010);
     ASURA_UNITTEST_CHECK(xVec001 == xVec001);
@@ -1122,8 +1122,8 @@ void Asura_Vector_3MagnitudeTest::PerformTest()
     ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::Sqrt(56.0f), xVec246.Magnitude(), 0.001f);
     ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::Sqrt(14.0f), xVec123.Magnitude(), 0.001f);
 }
+
 // match: 0x0130E740
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Vector_3MagnitudeSquaredTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVec001.MagnitudeSquared(), 0.001f);
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVec010.MagnitudeSquared(), 0.001f);
@@ -2636,8 +2636,8 @@ void Bounding_BoxContainsTest::PerformTest()
     ASURA_UNITTEST_CHECK(xBox1.Contains(xVec5));
     ASURA_UNITTEST_CHECK(!xBox1.Contains(xVec6));
 }
+
 // match: 0x01327850
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Bounding_BoxMinDistanceTest::PerformTest() {
     Asura_Vector_3 xVec1(3.0f, 1.0f, 4.0f);
     Asura_Bounding_Box xBox1;
@@ -3028,8 +3028,8 @@ void OBBConstructorsTest::PerformTest()
     ASURA_UNITTEST_CHECK(xRes1==xRes2);
 }
 // match: 0x0132F0A0
-void OBBBasicAccessorsTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void OBBBasicAccessorsTest::PerformTest() {
     Asura_Vector_3 xOrigin(0.0f, 0.0f, 0.0f);
     Asura_OBB xObb(1.0f);
 
@@ -3143,8 +3143,8 @@ void Asura_MathsHalfToFloatTest::PerformTest()
     ASURA_UNITTEST_CHECK(h3 == h2);
 }
 
-
 // match: 0x01330E30
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_MathsWrappedEulerLerpTest::PerformTest()
 {
     Asura_Interpolator_WrappedEulerLerp xLerp(Asura_Euler_3(0.0f, 0.0f, 0.0f));

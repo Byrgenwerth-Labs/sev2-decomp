@@ -122,3 +122,41 @@ protected:
     /* 0x0004 */ Asura_TemplateHashTree<Axon_Move_DescNode *> m_xMoveDescTree;
     static unsigned int s_uBuildNameListIndex;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x013D00D0
+inline Asura_Vector_2 &Axon_System::GetTextRenderPos() { return s_xTextPosition; }

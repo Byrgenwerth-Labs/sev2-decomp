@@ -425,8 +425,8 @@ public:
         delete m_pxBPIter;
     }
     void Restart(unsigned int uTypeHash);
+
     // match: 0x00C07560
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     void Restart() {
         delete m_pxBPTypeIter;
         m_pxBPTypeIter = NULL;

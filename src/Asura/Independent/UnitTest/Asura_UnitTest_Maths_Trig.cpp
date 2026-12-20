@@ -132,8 +132,8 @@ void TrigCosTest::PerformTest() {
         ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::Cosine(fRandomFloat), Asura_Maths::Sine((Pi * 0.5f) + fRandomFloat), fEPSILON);
     }
 }
-
 // match: 0x0134A7A0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void TrigArcCosTest::PerformTest() {
 
     ASURA_UNITTEST_CHECK_FLOAT(0.0f, Asura_Maths::ArcCosine(fCosZero), fEPSILON);
