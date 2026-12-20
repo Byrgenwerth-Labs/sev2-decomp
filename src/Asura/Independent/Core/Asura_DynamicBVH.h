@@ -311,7 +311,7 @@ void Asura_DynamicBVH<T>::Create(B &xBBRetrievalWrapper, I &xIt)
         ++m_uNumberOfLeaves;
     }
 
-    if (!m_uNumberOfLeaves) return;
+    if (!m_uNumberOfLeaves) return; // RULE-EXCEPTION: R35, braces shift both ucIgnore scopes and the relocation CRC.
 
     m_uNumberOfNodes = 2 * m_uNumberOfLeaves - 1;
 
@@ -457,7 +457,7 @@ void Asura_DynamicBVH<T>::Create(B &xBBRetrievalWrapper, I &xIt)
             if (uRight == uStart) {
 
                 uRight = (uStart + uEnd + 1) / 2;
-                uAxis = 0;
+                uAxis = 0; // NOTE: the fallback resets the axis after its last use.
 
 
                 xRightBB.Reset();

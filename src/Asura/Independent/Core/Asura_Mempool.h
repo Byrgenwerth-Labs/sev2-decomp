@@ -900,14 +900,13 @@ private:
     T *m_pxCurrentPointer;
 };
 
-template<class T>
-class Asura_TrackingHandlePool {
-    friend class Asura_TrackingHandlePool_Iterator<T>;
+template<class T> class Asura_TrackingHandlePool {
 public:
     typedef Asura_TrackingHandlePool_Iterator<T> Iterator;
     // match: 0x011DB920
     Asura_TrackingHandlePool(unsigned int uNumberOfElementsPerPool, int iStartHandle)
     {
+
         m_pxHeadOfPoolList = NULL;
         m_uNumberOfElementsPerPool = uNumberOfElementsPerPool;
 
@@ -933,6 +932,7 @@ public:
     int Allocate()
     {
         Asura_TrackingHandlePool_Node<T> *pxNode = m_pxHeadOfPoolList;
+
 
         while (pxNode) {
 
@@ -1076,6 +1076,7 @@ private:
     }
 
     Asura_TrackingHandlePool_Node<T> *FindNodeWithHandle(const int) const;
+    friend class Asura_TrackingHandlePool_Iterator<T>;
     Asura_TrackingHandlePool_Node<T> *m_pxHeadOfPoolList;
     unsigned int m_uNumberOfElementsPerPool;
     int m_iStartHandle;
