@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Core/Asura_Maths.h"
+#include "Core/Asura_Timers.h"
 
 class Asura_Interpolate {
 public:
@@ -32,29 +33,50 @@ public:
     virtual ~Asura_Interpolator() { } // RULE-EXCEPTION: R13, class template virtual destructor present in PDB instantiations Asura_Interpolator<T>
     virtual void SetValues(const T &xStartValue, const T &xTargetValue, float fDuration)
     {
-        m_fTimer = 0.0f;
-        m_fDuration = fDuration;
-        SetValues(xStartValue, xTargetValue);
+        SetTargetValue(xTargetValue, fDuration);
+        m_xStartValue = xStartValue;
     }
     virtual void SetValues(const T &xStartValue, const T &xTargetValue)
     {
+        SetTargetValue(xTargetValue);
         m_xStartValue = xStartValue;
-        m_xTargetValue = xTargetValue;
     }
     virtual void SetTargetValue(const T &xTargetValue, float fDuration)
     {
+        m_xTargetValue = xTargetValue;
+        m_xStartValue = m_xCurrentValue;
         m_fTimer = 0.0f;
         m_fDuration = fDuration;
-        SetTargetValue(xTargetValue);
+        if (0.0f >= fDuration) {
+            m_xCurrentValue = xTargetValue;
+        }
     }
     virtual void SetTargetValue(const T &xTargetValue)
     {
-        SetValues(m_xCurrentValue, xTargetValue);
+        m_xTargetValue = xTargetValue;
     }
     void SetCurve(Asura_Interpolate::CURVE_TYPE eCurveType) { m_eParametricCurve = eCurveType; }
-    virtual T UpdateTimer(float fTimeStep);
-    virtual T UpdateTimer(bool bUnscaled);
-    virtual T UpdateParametric(float fParametric);
+    virtual T UpdateTimer(bool bUnscaled)
+    {
+        const float fTimeStep = bUnscaled ? Asura_Timers::GetFrameTime() : Asura_Timers::GetGameTimeSlice();
+        return UpdateTimer(fTimeStep);
+    }
+    virtual T UpdateTimer(float fTimeStep)
+    {
+        if (m_fDuration > 0.0f) {
+            m_fTimer += fTimeStep;
+            if (m_fTimer > m_fDuration) {
+                m_fTimer = m_fDuration = 0.0f;
+            }
+        }
+        return Update();
+    }
+    virtual T UpdateParametric(float fParametric)
+    {
+        m_fDuration = 1.0f;
+        m_fTimer = fParametric;
+        return Update();
+    }
     const T &GetCurrentValue() const { return m_xCurrentValue; }
     const T &GetTargetValue() const { return m_xTargetValue; }
     const T &GetStartValue() const { return m_xStartValue; }
@@ -70,7 +92,15 @@ public:
     bool HasFinished() const { return m_fTimer >= m_fDuration; }
 
 protected:
-    virtual const T &Update();
+    virtual const T &Update()
+    {
+        if (m_fDuration > 0.0f) {
+            m_xCurrentValue = InterpolateInternal();
+        } else {
+            m_xCurrentValue = m_xTargetValue;
+        }
+        return m_xCurrentValue;
+    }
     virtual T InterpolateInternal() const = 0;
 
     T m_xStartValue;
