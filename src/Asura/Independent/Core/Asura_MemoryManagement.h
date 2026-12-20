@@ -4,4 +4,6 @@
 #include "Core/Asura_Platform_MemoryManagement_GetReturnAddr.h"
 #include "Core/Asura_MemoryManagement_DebugOn.h"
 
-void *operator new[](unsigned int, const char *, int, unsigned int);
+// addr: 0x00CCB970
+void *operator new(unsigned int uNumBytes, const char *szFile, int iLine, unsigned int uReturnAddr);
+void *operator new[](unsigned int uNumBytes, const char *szFile, int iLine, unsigned int uReturnAddr);
