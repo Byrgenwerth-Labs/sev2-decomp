@@ -1,6 +1,21 @@
 #pragma once
 
 #include "Collections/Asura_Collection_HashTable.h"
+#include "Core/Asura_Graph_Store.h"
+
+class Asura_Blueprint;
+class Asura_Chunk_Stream;
+class Asura_String;
+
+struct Asura_BlueprintType {
+    typedef Asura_Collection_HashTable<unsigned int, Asura_Blueprint *, Asura_Default_Hash<unsigned int> > BlueprintCollection;
+    Asura_Collection_HashTable<unsigned int, Asura_Blueprint *, Asura_Default_Hash<unsigned int> > m_xBlueprints;
+    Asura_Graph_Store m_xGraphStore;
+    Asura_BlueprintType();
+    ~Asura_BlueprintType();
+};
+
+#include "Collections/Asura_Collection_HashTable.h"
 
 class Asura_Blueprint;
 struct Asura_BlueprintType;
@@ -53,6 +68,15 @@ public:
     static unsigned int GetTypeByIndex(unsigned int uIndex);
     static Asura_Blueprint *GetBlueprintByIndex(const unsigned int uTypeHashID, unsigned int uIndex);
     static int GetGraphDataType(const unsigned int uTypeHashID, const unsigned int uGraphHashID);
+    template <typename T>
+    static Asura_Graph<T> *GetGraph(const unsigned int uTypeHashID, const unsigned int uGraphHashID)
+    {
+        Asura_BlueprintType *pxType = GetType(uTypeHashID);
+        if (pxType != NULL) {
+            return pxType->m_xGraphStore.GetGraph<T>(uGraphHashID);
+        }
+        return NULL;
+    }
     static void EstablishAllLinkage(const unsigned int uTypeHashID);
     static bool AppendTypeName(Asura_String &xString, const unsigned int uTypeHashID);
     static bool AppendBlueprintName(Asura_String &xString, const unsigned int uTypeHashID, const unsigned int uBPHashID, const bool bFullName);
