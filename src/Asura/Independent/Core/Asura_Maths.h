@@ -2078,18 +2078,18 @@ static inline unsigned int Power(unsigned int x, unsigned int y)
     }
     return uResult;
 }
+}
 
-// match: 0x01471000
-template <class T>
-void ResolveToPlane(const T &xPlaneNormal, const T &xVectorIn, T &xVectorOut)
-{
-    const float fVectorInLength = xVectorIn.Magnitude();
-    xVectorOut = xVectorIn ^ xPlaneNormal;
-    xVectorOut = xPlaneNormal ^ xVectorOut;
-    xVectorOut.Normalise();
-    xVectorOut *= fVectorInLength;
-}
-}
+
+
+
+
+
+
+
+
+
+
 
 
 
