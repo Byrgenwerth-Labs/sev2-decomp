@@ -35,8 +35,10 @@ public:
     void Release();
     virtual void Render(const Asura_Animation &, unsigned int, unsigned int) const = 0;
     virtual SNIPER2_MESHRENDEREFFECT_TYPE GetType() const = 0;
-    bool IsEnabled() const;
-    bool IsVisible() const;
+    // match: 0x014DDF10
+    bool IsEnabled() const { return m_bEnabled; }
+    // match: 0x014DDF50
+    bool IsVisible() const { return m_bVisible; }
     void SetEnabled(bool);
     void SetVisible(bool);
 protected:
