@@ -5,14 +5,28 @@
 // pdbx: 0x13B49, 12 bytes
 class Asura_PFX_Group_Entry {
 public:
-    Asura_PFX_Group_Entry();
-    unsigned int GetEffectID() const;
-    void SetEffectID(const unsigned int uEffectID);
-    float GetTimeAdded() const;
-    void SetTimeAdded(const float fTimeAdded);
-    bool IsStopped() const;
-    void SetStopped(const bool bStopped);
-    Asura_PFX_Group_Entry &operator=(const Asura_PFX_Group_Entry &xOther);
+    // match: 0x011F8560
+    Asura_PFX_Group_Entry() : m_uEffectID(0), m_fTimeAdded(0.0f), m_bAlreadyStopped(false) {}
+    // match: 0x011F8FD0
+    unsigned int GetEffectID() const { return m_uEffectID; }
+    // match: 0x011F8E10
+    void SetEffectID(const unsigned int uEffectID) { m_uEffectID = uEffectID; }
+    // match: 0x011F9270
+    float GetTimeAdded() const { return m_fTimeAdded; }
+    // match: 0x011F8E60
+    void SetTimeAdded(const float fTimeAdded) { m_fTimeAdded = fTimeAdded; }
+    // match: 0x011F92B0
+    bool IsStopped() const { return m_bAlreadyStopped; }
+    // match: 0x011F8EB0
+    void SetStopped(const bool bStopped) { m_bAlreadyStopped = bStopped; }
+    // match: 0x011F9010
+    Asura_PFX_Group_Entry &operator=(const Asura_PFX_Group_Entry &xOther)
+    {
+        m_uEffectID = xOther.m_uEffectID;
+        m_fTimeAdded = xOther.m_fTimeAdded;
+        m_bAlreadyStopped = xOther.m_bAlreadyStopped;
+        return *this;
+    }
 private:
     /* 0x0000 */ unsigned int m_uEffectID;
     /* 0x0004 */ float m_fTimeAdded;

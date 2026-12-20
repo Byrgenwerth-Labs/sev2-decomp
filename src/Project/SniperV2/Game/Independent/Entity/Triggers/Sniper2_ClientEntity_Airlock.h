@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/Triggers/Asura_ClientEntity_VolumeTrigger.h"
 
 class Asura_Chunk_Stream;

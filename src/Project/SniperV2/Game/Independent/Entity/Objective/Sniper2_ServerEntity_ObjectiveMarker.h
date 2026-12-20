@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Core/Asura_HashedList.h"
 #include "Entity/Objective/Asura_ServerEntity_ObjectiveMarker.h"
 #include "Entity/Objective/Sniper2_ClientEntity_ObjectiveMarker.h"
 
@@ -16,8 +17,10 @@ public:
     virtual ~Sniper2_ServerEntity_ObjectiveMarker();
     static Asura_Entity *Create(unsigned int uGuid);
     static void Create(unsigned int uGuid, Asura_Chunk_Stream &xStream);
-    virtual bool CanBeSavedToChunk() const;
-    virtual bool GetHasCreateMessage() const;
+    // match: 0x0164DF90
+    virtual bool CanBeSavedToChunk() const { return true; }
+    // match: 0x0164DFD0
+    virtual bool GetHasCreateMessage() const { return true; }
     virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
@@ -29,7 +32,7 @@ private:
 protected:
     /* 0x0044 */ Sniper2_ClientEntity_ObjectiveMarker::MARKER_TYPE m_eMarkerType;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
-    static const unsigned int uMIN_SUPPORTED_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
+    static const unsigned int uMIN_SUPPORTED_CHUNK_VERSION = 0;
     static Asura_Hashed_List<Sniper2_ServerEntity_ObjectiveMarker> s_xList;
 };

@@ -15,14 +15,19 @@ public:
     static Asura_Entity *Create(unsigned int uGuid);
     virtual void Update();
     virtual bool IsBaseOrDerivativeOf(unsigned short usClassification) const;
-    bool IsLooped() const;
-    bool IsPaused() const;
-    float GetRemainingTime() const;
-    float GetElapsedTime() const;
+    // match: 0x00E8EFB0
+    bool IsLooped() const { return static_cast<bool>(m_uTimeTriggerFlags & 1); }
+    // match: 0x00E8EC70
+    bool IsPaused() const { return (m_uTimeTriggerFlags & 4) ? true : false; }
+    // match: 0x00DC8A50
+    float GetRemainingTime() const { return m_fTimeRemaining; }
+    // match: 0x00DC8A90
+    float GetElapsedTime() const { return Time - m_fTimeRemaining; }
 protected:
     virtual bool ShouldTrigger();
     virtual void Reset();
-    virtual bool IsTriggered() const;
+    // match: 0x00E8E930
+    virtual bool IsTriggered() const { return (m_uTimeTriggerFlags & 0x80000000) != 0; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual bool HandleMessage(const Asura_Message *pxMessage);

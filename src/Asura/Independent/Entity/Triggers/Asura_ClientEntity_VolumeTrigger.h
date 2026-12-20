@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Entity/Triggers/Asura_ClientEntity_Trigger.h"
+#include "Volume/Asura_VolumeGroup.h"
 
 class Asura_Chunk_Stream;
 class Asura_Entity;
@@ -16,7 +17,8 @@ public:
     virtual ~Asura_ClientEntity_VolumeTrigger();
     static Asura_Entity *CreateFromCreateMessage(const Asura_Message *pxMessage);
     virtual bool HandleMessage(const Asura_Message *pxMessage);
-    virtual bool Contains(const Asura_Vector_3 &xPosition) const; // vtable +0x2C
+    // match: 0x00E75550
+    virtual bool Contains(const Asura_Vector_3 &xPosition) const { return m_pxVolumeGroup->Contains(xPosition); } // vtable +0x2C
     float DistanceFrom(const Asura_Vector_3 &xPosition) const;
     unsigned int GetNumberOfVolumes() const;
     Asura_Quat *GetVolumeOrient(unsigned int) const;
@@ -37,15 +39,18 @@ protected:
     virtual bool ShouldUnTrigger();
     virtual void OnUnTrigger();
     virtual bool IsVolumeOccupied(); // vtable +0x30
-    virtual void Reset();
+    // match: 0x00E755B0
+    virtual void Reset() {}
     /* 0x0014 */ Asura_VolumeGroup *m_pxVolumeGroup;
     /* 0x0018 */ unsigned int m_uSpecificGuid;
-    /* 0x001C:0 */ unsigned int m_bHasAlreadyTriggered : 1;
-    /* 0x001C:1 */ unsigned int m_bTriggerOnce : 1;
-    /* 0x001C:2 */ unsigned int m_bTriggerOnNotOccupied : 1;
-    /* 0x001C:3 */ unsigned int m_bTriggersOnClient : 1;
     union {
-        /* 0x001C:4 */ unsigned int SpareBits : 28;
+        struct {
+            /* 0x001C:0 */ unsigned int m_bHasAlreadyTriggered : 1;
+            /* 0x001C:1 */ unsigned int m_bTriggerOnce : 1;
+            /* 0x001C:2 */ unsigned int m_bTriggerOnNotOccupied : 1;
+            /* 0x001C:3 */ unsigned int m_bTriggersOnClient : 1;
+            /* 0x001C:4 */ unsigned int SpareBits : 28;
+        };
         /* 0x001C */ unsigned int m_uFlags;
     };
     /* 0x0020 */ float m_fUntriggerDelay;

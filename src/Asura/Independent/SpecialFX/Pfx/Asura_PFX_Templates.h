@@ -27,7 +27,8 @@ public:
     void DecrementNumInstances();
     unsigned int GetNumOfSources() const;
     unsigned int GetSourceHash(unsigned int uSourceNum) const;
-    void SetPFXGroup(Asura_PFX_Group *pxGroup);
+    // match: 0x011F8A00
+    void SetPFXGroup(Asura_PFX_Group *pxGroup) { m_pxPFXGroup = pxGroup; }
     Asura_PFX_Group *GetPFXGroup();
     /* 0x0000 */ unsigned int m_uNumSources;
     /* 0x0004 */ Asura_PFX_Effect_SourceProperties *m_pxSources;
@@ -41,31 +42,33 @@ public:
     /* 0x0044 */ float m_fLifeTime;
     /* 0x0048 */ unsigned int m_uSoundEvent;
     /* 0x004C */ float m_fDesaturateLighting;
-    /* 0x0050:0 */ unsigned int m_bHasPhoton : 1;
-    /* 0x0050:1 */ unsigned int m_bLooping : 1;
-    /* 0x0050:2 */ unsigned int m_bOrderedRender_Unused : 1;
-    /* 0x0050:3 */ unsigned int m_bMoveWithEffect : 1;
-    /* 0x0050:4 */ unsigned int m_bAlwaysExport : 1;
-    /* 0x0050:5 */ unsigned int m_bHasSound : 1;
-    /* 0x0050:6 */ unsigned int m_bPregenerate : 1;
-    /* 0x0050:7 */ unsigned int m_bSoundLoops : 1;
-    /* 0x0050:8 */ unsigned int m_bParticlePhotons : 1;
-    /* 0x0050:9 */ unsigned int m_bAlwaysOnTop : 1;
-    /* 0x0050:10 */ unsigned int m_bUseSoundRadiusAndVolume : 1;
-    /* 0x0050:11 */ unsigned int m_bForceRenderOnMainThread : 1;
-    /* 0x0050:12 */ unsigned int m_bHudEffect : 1;
-    /* 0x0050:13 */ unsigned int m_bProjectEffect : 1;
-    /* 0x0050:14 */ unsigned int m_bUsePhotonDistanceFade : 1;
-    /* 0x0050:15 */ unsigned int m_uUnused : 9;
-    /* 0x0050:24 */ unsigned int m_bProjectFlag0 : 1;
-    /* 0x0050:25 */ unsigned int m_bProjectFlag1 : 1;
-    /* 0x0050:26 */ unsigned int m_bProjectFlag2 : 1;
-    /* 0x0050:27 */ unsigned int m_bProjectFlag3 : 1;
-    /* 0x0050:28 */ unsigned int m_bProjectFlag4 : 1;
-    /* 0x0050:29 */ unsigned int m_bProjectFlag5 : 1;
-    /* 0x0050:30 */ unsigned int m_bProjectFlag6 : 1;
     union {
-        /* 0x0050:31 */ unsigned int m_bProjectFlag7 : 1;
+        struct {
+            /* 0x0050:0 */ unsigned int m_bHasPhoton : 1;
+            /* 0x0050:1 */ unsigned int m_bLooping : 1;
+            /* 0x0050:2 */ unsigned int m_bOrderedRender_Unused : 1;
+            /* 0x0050:3 */ unsigned int m_bMoveWithEffect : 1;
+            /* 0x0050:4 */ unsigned int m_bAlwaysExport : 1;
+            /* 0x0050:5 */ unsigned int m_bHasSound : 1;
+            /* 0x0050:6 */ unsigned int m_bPregenerate : 1;
+            /* 0x0050:7 */ unsigned int m_bSoundLoops : 1;
+            /* 0x0050:8 */ unsigned int m_bParticlePhotons : 1;
+            /* 0x0050:9 */ unsigned int m_bAlwaysOnTop : 1;
+            /* 0x0050:10 */ unsigned int m_bUseSoundRadiusAndVolume : 1;
+            /* 0x0050:11 */ unsigned int m_bForceRenderOnMainThread : 1;
+            /* 0x0050:12 */ unsigned int m_bHudEffect : 1;
+            /* 0x0050:13 */ unsigned int m_bProjectEffect : 1;
+            /* 0x0050:14 */ unsigned int m_bUsePhotonDistanceFade : 1;
+            /* 0x0050:15 */ unsigned int m_uUnused : 9;
+            /* 0x0050:24 */ unsigned int m_bProjectFlag0 : 1;
+            /* 0x0050:25 */ unsigned int m_bProjectFlag1 : 1;
+            /* 0x0050:26 */ unsigned int m_bProjectFlag2 : 1;
+            /* 0x0050:27 */ unsigned int m_bProjectFlag3 : 1;
+            /* 0x0050:28 */ unsigned int m_bProjectFlag4 : 1;
+            /* 0x0050:29 */ unsigned int m_bProjectFlag5 : 1;
+            /* 0x0050:30 */ unsigned int m_bProjectFlag6 : 1;
+            /* 0x0050:31 */ unsigned int m_bProjectFlag7 : 1;
+        };
         /* 0x0050 */ unsigned int m_uFlags;
     };
     /* 0x0054 */ unsigned int m_uNumInstances;

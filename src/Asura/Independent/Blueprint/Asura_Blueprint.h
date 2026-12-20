@@ -185,6 +185,13 @@ public:
     void EnumerateParameters(Asura_BPP_Enumerator &xEnumerator) const;
     unsigned int CountEnumeratedParameters(const char *szBaseText, const unsigned int uNumDigits) const;
     unsigned int CountEnumeratedParameters(const unsigned int uBaseHash, const unsigned int uNumDigits) const;
+    template <typename T>
+    unsigned int EnumerateParamsIntoCollection(const char *szBaseText, const unsigned int uNumDigits, Asura_Collection_Vector<T> &xCollection) const
+    {
+        return EnumerateParamsIntoCollection<T>(Asura_GetHashID(szBaseText), uNumDigits, xCollection);
+    }
+    template <typename T>
+    unsigned int EnumerateParamsIntoCollection(const unsigned int uBaseHash, const unsigned int uNumDigits, Asura_Collection_Vector<T> &xCollection) const;
 private:
     void ReadParameterFromStream(const int iChunkVersion, Asura_Chunk_Stream &xStream, Asura_Parameter &xParameter, const bool bHasToolsData);
     /* 0x0000 */ unsigned int m_uHashID;

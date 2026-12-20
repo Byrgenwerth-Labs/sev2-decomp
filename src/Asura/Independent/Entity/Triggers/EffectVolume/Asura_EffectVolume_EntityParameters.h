@@ -42,13 +42,16 @@ public:
     void SetFadeInDuration(float);
     void SetFadeOutDuration(float);
 
-    float GetFadeInDuration() const;
-    float GetFadeOutDuration() const;
+    // match: 0x0121E1A0
+    float GetFadeInDuration() const { return m_fFadeInDuration; }
+    // match: 0x0121E1E0
+    float GetFadeOutDuration() const { return m_fFadeOutDuration; }
 
     unsigned int GetPriority() const;
     void SetPriority(unsigned int);
 
-    unsigned int GetNumOfEffects() const;
+    // match: 0x00E9A180
+    unsigned int GetNumOfEffects() const { return m_uNumEffects; }
 
     bool IsPositionWithinVolume(const Asura_Vector_3 &xPosition) const;
     bool IsPositionWithinTransitionVolume(const Asura_Vector_3 &xPosition) const;

@@ -539,3 +539,39 @@ private:
     /* 0x0004 */ const Asura_HashTable_Node<T> *m_pxCurrentNode;
     /* 0x0008 */ unsigned int m_uCurrentRow;
 };
+
+// match: 0x00D63810
+template <typename T>
+inline T *Asura_HashTable<T>::FindObjectByHashID(const unsigned int uHashID)
+{
+    const Asura_HashTable_Node<T> *pxNode = FindNodeByHashID(uHashID);
+    return (pxNode != NULL) ? pxNode->m_pxObject : NULL;
+}
+
+// match: 0x00D638A0
+template <typename T>
+inline T *Asura_HashTable<T>::RemoveObjectByHashID(const unsigned int uHashID)
+{
+    Asura_HashTable_Node<T> *pxNode = FindNodeByHashID(uHashID);
+    if (pxNode != NULL) {
+        T *const pxObject = pxNode->m_pxObject;
+        RemoveNodeFromRow(pxNode, GetRow(pxObject));
+        return pxObject;
+    }
+    return NULL;
+}
+
+// match: 0x00D63F60
+template <typename T>
+inline Asura_HashTable_Node<T> *Asura_HashTable<T>::FindNodeByHashID(const unsigned int uHashID) const
+{
+    const unsigned int uRow = GetRowForHashID(uHashID);
+    Asura_HashTable_Node<T> *pxNode = m_ppxHead[uRow];
+    while (pxNode != NULL) {
+        if (pxNode->m_pxObject->GetHashID() == uHashID) {
+            return pxNode;
+        }
+        pxNode = pxNode->m_pxNext;
+    }
+    return NULL;
+}

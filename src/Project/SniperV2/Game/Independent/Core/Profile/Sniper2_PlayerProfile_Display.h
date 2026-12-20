@@ -25,6 +25,7 @@ public:
     };
 
 protected:
+    friend class Sniper2_FrontEnd_Options_Display;
     float m_fBrightness;
     static bool s_bBrightnessChanged;
 };

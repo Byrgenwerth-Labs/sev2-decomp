@@ -51,7 +51,7 @@ private:
     unsigned int m_uCount;
     T *m_pxArray;
 };
-
+template<typename T> class Asura_ReadFromStream_Enum_Wrapper; template<typename T> class Asura_WriteToStream_Enum_Wrapper; template<typename T> class Asura_WriteToStream_Array_Wrapper;
 class Asura_Chunk_Stream {
 public:
     enum STREAM_STATE {
@@ -160,6 +160,9 @@ public:
     }
     template<typename T>
     Asura_Chunk_Stream &operator>>(Asura_ReadFromStream_Array_Wrapper<T> &xArray);
+    template<typename T> Asura_Chunk_Stream &operator<<(const Asura_WriteToStream_Enum_Wrapper<T> &xEnum);
+    template<typename T> Asura_Chunk_Stream &operator>>(Asura_ReadFromStream_Enum_Wrapper<T> &xEnum);
+    template<typename T> Asura_Chunk_Stream &operator<<(const Asura_WriteToStream_Array_Wrapper<T> &xArray);
 protected:
     STREAM_STATE m_eState;
     union {
@@ -171,9 +174,6 @@ protected:
     int m_iChunkSize;
     unsigned int m_uResourceFileSizeOffset;
     static unsigned char s_ucPaddingValue;
-
-
-
 
 
 
@@ -963,15 +963,15 @@ public:
 
 
 
-
-
-
-
-
-
-    bool Skip(unsigned int, unsigned int);
+    bool Skip(unsigned int uVersionIntroduced, unsigned int uBytesToSkip)
+    {
+        if (Asura_Chunk_Stream_MinVersionHelper<uMinVersion>::IsVersionGuaranteed(uVersionIntroduced) || m_uMaskedVersion >= uVersionIntroduced) {
+            m_xStream.Skip(uBytesToSkip);
+            return true;
+        }
+        return false;
+    }
     bool SkipString(unsigned int);
-
 
 
 
@@ -1055,3 +1055,58 @@ protected:
     unsigned int m_uReadVersion;
     unsigned int m_uMaskedVersion;
 };
+
+template<typename T>
+class Asura_ReadFromStream_Enum_Wrapper {
+    friend class Asura_Chunk_Stream;
+public:
+    Asura_ReadFromStream_Enum_Wrapper(T &xValue) : m_xValue(xValue) {}
+private:
+    Asura_ReadFromStream_Enum_Wrapper &operator=(const Asura_ReadFromStream_Enum_Wrapper &);
+    T &m_xValue;
+};
+
+template<typename T>
+class Asura_WriteToStream_Enum_Wrapper {
+    friend class Asura_Chunk_Stream;
+public:
+    Asura_WriteToStream_Enum_Wrapper(const T &xValue) : m_xValue(xValue) {}
+private:
+    Asura_WriteToStream_Enum_Wrapper &operator=(const Asura_WriteToStream_Enum_Wrapper &);
+    const T &m_xValue;
+};
+
+template<typename T>
+class Asura_WriteToStream_Array_Wrapper {
+    friend class Asura_Chunk_Stream;
+public:
+    Asura_WriteToStream_Array_Wrapper(unsigned int uCount, const T *pxArray) : m_uCount(uCount), m_pxArray(pxArray) {}
+private:
+    unsigned int m_uCount;
+    const T *m_pxArray;
+};
+
+template<typename T>
+inline Asura_Chunk_Stream &Asura_Chunk_Stream::operator<<(const Asura_WriteToStream_Enum_Wrapper<T> &xEnum)
+{
+    int iValue = static_cast<int>(xEnum.m_xValue);
+    return (*this) << iValue;
+}
+
+template<typename T>
+inline Asura_Chunk_Stream &Asura_Chunk_Stream::operator>>(Asura_ReadFromStream_Enum_Wrapper<T> &xEnum)
+{
+    int iValue;
+    (*this) >> iValue;
+    xEnum.m_xValue = static_cast<T>(iValue);
+    return *this;
+}
+
+template<typename T>
+inline Asura_Chunk_Stream &Asura_Chunk_Stream::operator<<(const Asura_WriteToStream_Array_Wrapper<T> &xArray)
+{
+    for (unsigned int u = 0; u < xArray.m_uCount; ++u) {
+        (*this) << xArray.m_pxArray[u];
+    }
+    return *this;
+}

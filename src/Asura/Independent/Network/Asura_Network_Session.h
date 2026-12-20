@@ -20,15 +20,38 @@ enum Asura_Network_Result {
 // pdbx: 0x9A4E, 128 bytes
 class Asura_Network_Session {
 public:
-    Asura_Network_Session();
+    // match: 0x0107DA60
+    Asura_Network_Session()
+    {
+        m_uCurrentNumberOfPlayers = 0;
+        m_uMaxNumberOfPlayers = 0;
+        m_wszSessionName[0] = L'\0';
+        m_uRoundTripLatency = 999;
+        m_uServerSessionID = 0;
+        m_bValid = false;
+        m_pPlatformSessionData = NULL;
+        m_uPlatformSessionDataSize = 0;
+        m_pProjectSessionData = NULL;
+        m_uProjectSessionDataSize = 0;
+        m_pLobbyData = NULL;
+        m_uLobbyDataSize = 0;
+        m_usServerQosPort = 0;
+    }
 private:
     Asura_Network_Session(const Asura_Network_Session &);
 public:
-    ~Asura_Network_Session();
+    // match: 0x0107DC00
+    ~Asura_Network_Session()
+    {
+        delete[] m_pPlatformSessionData;
+        delete[] m_pProjectSessionData;
+        delete[] m_pLobbyData;
+    }
 private:
     Asura_Network_Session &operator=(const Asura_Network_Session &);
 public:
-    bool IsValid() const;
+    // match: 0x0107DFE0
+    bool IsValid() const { return m_bValid; }
     Asura_NetAddress GetAddress() const;
     unsigned short GetPort() const;
     unsigned short GetQosPort() const;
@@ -43,12 +66,65 @@ public:
     unsigned int GetProjectSessionDataSize() const;
     const void *GetLobbyData() const;
     unsigned int GetLobbyDataSize() const;
-    void Reset();
+    // match: 0x0107E250
+    void Reset() { m_bValid = false; }
     void Set(const Asura_Network_SessionInfo &xInfo);
     void PrepareConnection() const;
     void Platform_PrepareConnection() const;
 private:
-    static void CopyData(char *&pMemberData, unsigned int &uMemberDataSize, const void *const pNewData, unsigned int uNewDataSize);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0107E4A0
+    static void CopyData(char *&pMemberData, unsigned int &uMemberDataSize, const void *const pNewData, unsigned int uNewDataSize)
+    {
+        if (pMemberData != NULL && uMemberDataSize != uNewDataSize) {
+            delete[] pMemberData;
+            pMemberData = NULL;
+        }
+        if (pMemberData == NULL && uNewDataSize != 0) {
+            pMemberData = new char[uNewDataSize];
+        }
+        if (uNewDataSize != 0) {
+            Asura_Mem::Copy(pMemberData, pNewData, uNewDataSize);
+        }
+        uMemberDataSize = uNewDataSize;
+    }
     /* 0x0000 */ Asura_NetAddress m_xServerAddress;
     /* 0x0010 */ unsigned short m_usServerPort;
     /* 0x0012 */ unsigned short m_usServerQosPort;

@@ -27,7 +27,8 @@ public:
     bool IsAutosaveOn();
     void SetAutosaveOn(bool bAutosaveOn);
     const Sniper2_Platform_DisplaySettings &GetDisplaySettings() const;
-    Sniper2_Platform_DisplaySettings &GetDisplaySettings();
+    // match: 0x0166E360
+    Sniper2_Platform_DisplaySettings &GetDisplaySettings() { return m_xDisplaySettings; }
     const Sniper2_SoundSettings &GetSoundSettings() const;
     Sniper2_SoundSettings &GetSoundSettings();
     const Sniper2_GeneralGameSettings &GetGeneralGameSettings() const;

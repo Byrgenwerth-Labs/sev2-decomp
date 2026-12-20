@@ -8,6 +8,11 @@ public:
     Asura_RingBuffer(unsigned int uCapacity, ASURA_ALIGN_ID uAlignment);
     Asura_RingBuffer(unsigned char *pucBuffer, unsigned int uCapacity, unsigned int uRead, unsigned int uFillCount, unsigned int uDataSize);
     ~Asura_RingBuffer();
+    bool Create(unsigned int uCapacity, ASURA_ALIGN_ID uAlignment);
+    void Destroy();
+    void Reset();
+    unsigned int Write(const T *pxData, unsigned int uCount, bool bAllowPartial = false);
+    unsigned int Read(T *pxData, unsigned int uCount);
     T *Alloc();
     T *Alloc_Overwrite();
     void Drop(unsigned int uCount);

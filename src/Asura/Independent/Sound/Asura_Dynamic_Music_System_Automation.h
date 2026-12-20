@@ -12,15 +12,19 @@ class Asura_String;
 class Asura_DMS_FlowGraphNodeFactory : public Asura_FlowGraph_DefaultNodeFactory {
 public:
     Asura_DMS_FlowGraphNodeFactory();
-    virtual ~Asura_DMS_FlowGraphNodeFactory();
+    // match: 0x011A8E20
+    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
+    virtual ~Asura_DMS_FlowGraphNodeFactory() {}
     virtual Asura_FlowGraph_Node *CreateNode(const unsigned int uNodeType) const;
 };
 
 // pdbx: 0x1C8A4, 40 bytes, vtable 0x0199DF90
 class Asura_FlowGraph_ActivateTriggerNode : public Asura_FlowGraph_Node {
 public:
-    static const unsigned int uTYPE_HASH;
-    virtual unsigned int GetTypeHash() const;
+    static const unsigned int uTYPE_HASH = 0xBD0E9965u;
+    // match: 0x011A89A0
+    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
+    virtual unsigned int GetTypeHash() const { return uTYPE_HASH; }
     Asura_FlowGraph_ActivateTriggerNode();
 protected:
     virtual void OnEnterNode();
@@ -29,7 +33,7 @@ protected:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream);
     /* 0x0024 */ unsigned int m_uTriggerHash;
 private:
-    static const int iCHUNK_VERSION;
+    static const int iCHUNK_VERSION = 0;
 };
 
 // pdbx: 0x1C8B3, 104 bytes
@@ -42,9 +46,11 @@ public:
     void Stop();
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream);
-    Asura_String *GetName();
+    // match: 0x011A9C20
+    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions)
+    Asura_String *GetName() { return &m_xName; }
 private:
-    static const unsigned int uCHUNK_VERSION;
+    static const unsigned int uCHUNK_VERSION = 0u;
     /* 0x0000 */ Asura_FlowGraph m_xFlowgraph;
     /* 0x0058 */ Asura_String m_xName;
     /* 0x0064 */ float m_fLastFlowgraphRun;
@@ -53,6 +59,7 @@ private:
 // guess: Asura_DMS_Automation: out-of-line functions in Asura_Dynamic_Music_System_Automation.cpp (11)
 // pdbx: 0x1C932, 1 bytes
 class Asura_DMS_Automation {
+    friend class Asura_Chunk_DynamicMusic_Common;
 public:
     enum {
         DMS_AUTOMATION_LOADSAVE_STATE_VERSION = 0,
@@ -72,19 +79,4 @@ private:
     static unsigned int s_uActivePreset;
     static Asura_Collection_HashTable<unsigned int,Asura_DMS_Automation_Preset *,Asura_Default_Hash<unsigned int> > s_xPresets;
     static Asura_DMS_FlowGraphNodeFactory s_xNodeFactory;
-};
-
-// guess: Asura_MsgData_DynamicMusic_Automation: read by 2 modules; narrowest common header (4 readers)
-// pdbx: 0x1C991, 4 bytes
-class Asura_MsgData_DynamicMusic_Automation {
-public:
-    /* 0x0000 */ unsigned int m_uAutomationPreset;
-};
-
-// guess: Asura_MsgData_DynamicMusic_Trigger: read by 2 modules; narrowest common header (4 readers)
-// pdbx: 0x1C98F, 8 bytes
-class Asura_MsgData_DynamicMusic_Trigger {
-public:
-    /* 0x0000 */ unsigned int m_uTriggerHash;
-    /* 0x0004 */ bool m_bHaltAutomation;
 };

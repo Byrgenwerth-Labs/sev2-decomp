@@ -176,7 +176,8 @@ public:
     static Asura_GUIMenu_Menu_Page *GetMenuPageByIndex(unsigned int uIndex);
     static Asura_GUIMenu_Menu_Page *GetMenuPageByID(unsigned int uHashID);
     static bool RemoveFromMenuList(Asura_GUIMenu_Menu_Page *pxMenuPage);
-    static unsigned int GetCurrentMenuListCount();
+    // match: 0x00F590B0
+    static unsigned int GetCurrentMenuListCount() { return s_uMenuPageCount; }
     static Asura_GUIMenu_Root *FindRootObjectByID(unsigned int uHashID);
     static Asura_GUIMenu_Widget_Base *FindWidgetObjectByID(unsigned int uHashID);
     static Asura_GUIMenu_Menu_Page *FindParentMenuOfObjectID(unsigned int uHashID);
@@ -193,8 +194,10 @@ public:
     static int SetFocusedMenuByID(unsigned int uHashID);
     static unsigned int GetFocusedMenuHashID();
     static Asura_GUIMenu_Menu_Page *GetFocusedMenu();
-    static void SetPageHandledInputHash(unsigned int uPageHash);
-    static unsigned int GetPageHandledInputHash();
+    // match: 0x00FC5400
+    static void SetPageHandledInputHash(unsigned int uPageHash) { s_uPageHandlingInput = uPageHash; }
+    // match: 0x00FC5440
+    static unsigned int GetPageHandledInputHash() { return s_uPageHandlingInput; }
     static bool OpenMenuPage(unsigned int uHashMenuPage, float fWidth, float fHeight, bool bGiveControlFocus, bool bSetBackLink);
     static bool OpenMenuPage(unsigned int uHashMenuPage, bool bGiveControlFocus, bool bSetBackLink);
     static bool OpenMenuPageOnWidget(unsigned int uHashMenuPage, unsigned int uHashWidget, bool bGiveControlFocus, bool bSetBackLink);
@@ -217,7 +220,8 @@ public:
     static void InitTypeInstance(unsigned int uType, Asura_GUIMenu_Root *pxItem, const Asura_Bounding_Rectangle &xRect, bool bAddToList);
     static Asura_GUIMenu_Root *CreateCopy(Asura_GUIMenu_Root *pxDestParent, const Asura_GUIMenu_Root *pxSource, const char *const szDestName);
     static bool SetMenuPageDefaultPos(unsigned int uMenuPageID, Asura_Vector_2 &xPos);
-    static unsigned int GetCurrentButtonPresses();
+    // match: 0x00FC4DE0
+    static unsigned int GetCurrentButtonPresses() { return s_uButtonInput; }
     static void SetControlMapIndexToUse(unsigned int uControllerIndex);
     static unsigned int GetCurrentControlMapIndex();
     static Asura_ControlMap *GetCurrentControlMap();

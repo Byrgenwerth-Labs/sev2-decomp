@@ -120,7 +120,8 @@ public:
 
 
 
-    Asura_VideoToTexture::PLAYER_STATE GetPlayerState() const;
+    // match: 0x00F364D0
+    Asura_VideoToTexture::PLAYER_STATE GetPlayerState() const { return m_ePlayerState; }
 
 
 
@@ -137,7 +138,8 @@ public:
 
 
 
-    void SetPlayFlags(Asura_VideoToTexture::ASURA_FMV_FLAGS eFlags);
+    // match: 0x00F356B0
+    void SetPlayFlags(Asura_VideoToTexture::ASURA_FMV_FLAGS eFlags) { m_eFlags = eFlags; }
 
 
 
@@ -172,16 +174,19 @@ public:
         return s_pfnRenderSubtitleCB;
     }
 
-    void SetUseGameTimeScale(bool bUseGameTimeScale);
+    // match: 0x00F83120
+    void SetUseGameTimeScale(bool bUseGameTimeScale) { m_bUseGameTimeScale = bUseGameTimeScale; }
     bool SetPlaySpeed(float fSpeed);
     float GetPlayedTimeInSeconds();
     bool SetPlayPosition(float fTime);
     int GetSourceVoiceHandle() const;
     unsigned int GetSoundTrackIndex() const;
     unsigned int GetMixerChannel() const;
-    void SetMixerChannel(unsigned int uMixerChannelHash);
+    // match: 0x00F35700
+    void SetMixerChannel(unsigned int uMixerChannelHash) { m_uMixerChannel = uMixerChannelHash; }
     unsigned int GetMixerPreset() const;
-    void SetMixerPreset(unsigned int uMixerPresetHash);
+    // match: 0x00F35750
+    void SetMixerPreset(unsigned int uMixerPresetHash) { m_uMixerPreset = uMixerPresetHash; }
     void CreateSpeaker(Asura_VideoToTexture::SpeakerProperty &xSpeakerProperty);
     Asura_LinkList<Asura_VideoToTexture::SpeakerProperty> &GetSpeakerPropertyList();
     const Asura_VideoToTexture::VideoInfo *GetVideoInfo() const;
@@ -193,7 +198,8 @@ public:
     const Asura_Overlay_Quad &GetOverlayQuad() const;
     void RenderDebugInfo();
     bool GetSRGB() const;
-    void SetSRGB(bool bSRGB);
+    // match: 0x00F83170
+    void SetSRGB(bool bSRGB) { m_bSRGB = bSRGB; }
     float GetIOBufferUsed() const;
     void GetAudioBufferInfo(float &fUsed, float &fCapacity);
     float GetTimeElapsedSinceOpen();

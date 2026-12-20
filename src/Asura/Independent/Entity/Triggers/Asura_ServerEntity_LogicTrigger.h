@@ -56,7 +56,9 @@ struct Asura_LogicTriggerInput {
     /* 0x0000 */ unsigned int m_uHashID;
     union {
         /* 0x0004 */ unsigned int m_uFlags;
-        /* 0x0004:0 */ unsigned int m_bActive : 1;
-        /* 0x0004:1 */ unsigned int m_uSpareBits : 31;
+        struct {
+            /* 0x0004:0 */ unsigned int m_bActive : 1;
+            /* 0x0004:1 */ unsigned int m_uSpareBits : 31;
+        };
     };
 };

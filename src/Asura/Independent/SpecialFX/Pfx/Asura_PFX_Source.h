@@ -63,12 +63,14 @@ public:
     virtual bool GetRandomSpawnPosition(Asura_Vector_3 &xPosition, float fTime) const;
     virtual unsigned int GetRenderSortKey(const unsigned int uSourceIndex) const;
     void SetTrailSource(Asura_PFX_Trail_Source *pxTrailSource);
-    unsigned int GetNumParticles() const;
+    // match: 0x011F01A0
+    unsigned int GetNumParticles() const { return m_uNumParticles; }
     const Asura_Vector_3 &GetPosition() const;
     const Asura_Matrix_3x3 &GetOrientation() const;
     const Asura_PFX_Volume &GetVolume() const;
     void SetVolume(const Asura_PFX_Volume &xVolume);
-    float GetAge() const;
+    // match: 0x01699200
+    float GetAge() const { return m_fAge; }
     const Asura_PFX_Source_Template *GetSourceTemplate() const;
     const Asura_PFX_Particle_Template *GetParticleTemplate() const;
 protected:
@@ -87,8 +89,10 @@ protected:
     /* 0x0080 */ Asura_PFX_Trail_Source *m_pxTrailSource;
     union {
         /* 0x0084 */ unsigned int m_uFlags;
-        /* 0x0084:0 */ unsigned int m_bInRange : 1;
-        /* 0x0084:1 */ unsigned int m_bHasDoneBurst : 1;
+        struct {
+            /* 0x0084:0 */ unsigned int m_bInRange : 1;
+            /* 0x0084:1 */ unsigned int m_bHasDoneBurst : 1;
+        };
     };
     /* 0x0088 */ void *m_pPlatformRenderData;
     void Generate(float fStart, float fDuration);
