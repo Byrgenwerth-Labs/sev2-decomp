@@ -60,12 +60,12 @@ void Axon_Behaviour_BT_Base::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
         xStream >> m_uBTHashID;
     }
     else if (uVersion == 1) {
-        unsigned int uDummy; int iDummy;
+
         xStream >> m_uBehaviourParamsUniqueID;
         xStream >> m_uBTHashID;
-
+        unsigned int uDummy;
         xStream >> uDummy;
-
+        int iDummy;
         xStream >> iDummy;
     }
 }
@@ -99,7 +99,8 @@ void Axon_Behaviour_BT_Base::HandleParams(const Axon_BehaviourParams *pxParams)
         m_xName = m_pxParams->GetName();
     }
 
-}// match: 0x018136B0
+}
+// match: 0x018136B0
 const Axon_BehaviourParams &Axon_Behaviour_BT_Base::GetParams() const
 {
     if (m_pxParams != NULL) {
@@ -128,7 +129,6 @@ const Axon_BehaviourParams &Axon_Behaviour_BT_Base::GetParams() const
         return *m_pxParams;
     }
 }
-
 
 // match: 0x01813790
 const char *Axon_Behaviour_BT_Base::GetName() const
