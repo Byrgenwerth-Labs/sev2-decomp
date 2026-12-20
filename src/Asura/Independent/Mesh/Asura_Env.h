@@ -1,6 +1,6 @@
 #pragma once
 
-#include <limits.h>
+
 
 class Asura_Matrix_3x3;
 class Asura_Vector_3;
@@ -51,14 +51,14 @@ public:
     // match: 0x00C27CC0
     Asura_Environment_Module()
     {
+
         m_uRegion = 0u;
         m_uReqdRegions = 1u;
         m_uModuleFlags = 0u;
+
+
+
     }
-
-
-
-
     // match: 0x00C27340
     ~Asura_Environment_Module()
     {
@@ -100,6 +100,7 @@ public:
     // match: 0x010318E0
     Asura_Environment()
     {
+
         Valid = false;
         m_iNumberOfModules = 0;
         Modules = NULL;
@@ -108,7 +109,6 @@ public:
         m_uReqdRegionsThisFrame = 0;
         m_uVisRegionsThisFrame = 0;
     }
-
     // match: 0x01031250
     ~Asura_Environment()
     {

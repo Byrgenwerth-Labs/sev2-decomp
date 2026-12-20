@@ -35,7 +35,7 @@ public:
 // guess: Asura_Module_Handler: out-of-line functions in Asura_Module.cpp (6)
 // pdbx: 0x24D66, 16 bytes
 class Asura_Module_Handler {
-    friend class Asura_Chunk_Environment_ModuleList;
+    friend class Asura_Chunk_Environment_ModuleList; // guess: Asura_Chunk_Environment_ModuleList::Process (0x00C27380 +0x0258) indexes the private m_pxModuleStorage directly, not through GetModuleData
 public:
     Asura_Module_Handler();
     ~Asura_Module_Handler();
