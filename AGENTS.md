@@ -108,8 +108,8 @@ source file and lines are known (`pdbx.exe`; tables: [docs/pdb-tables.md](docs/p
 
 ## Project adapter
 
-Every tool is a C program built with `cmake --workflow --preset tools` in `tools/`; the executables land in
-`build/tools/`. Flags and outputs: [docs/building.md](docs/building.md).
+Every tool is a C program (tooling is written in C, not Python) built with `cmake --workflow --preset tools` in
+`tools/`; the executables land in `build/tools/`. Flags and outputs: [docs/building.md](docs/building.md).
 
 | verb | command (in `build/tools/`) |
 |---|---|
@@ -120,7 +120,7 @@ Every tool is a C program built with `cmake --workflow --preset tools` in `tools
 | `class`: a class or enum as a C++ declaration with offsets | `pdbx.exe type <name\|0xTI>` |
 | `skeleton`: a starting unit (functions in line order, `// match:` lines, signatures, parameter and local names) | `pdbx.exe skeleton <object>` |
 | `header`: a starting header (its classes with the PDB's layout, its inline functions on their lines with `// match:` lines) | `pdbx.exe header <path>` (`--list`: the headers by inline functions) |
-| `pick`: the modules to reconstruct next (small, their headers written), lanes for parallel workers, the headers to write first | `pdbx.exe pick [--top N] [--lanes K]`, `pdbx.exe pick --missing-headers` |
+| `pick`: the modules to reconstruct next (small, their headers written), lanes for parallel workers, the headers to write first | `pdbx.exe pick [--top N] [--lanes K] [--busy <running lanes>]`, `pdbx.exe pick --missing-headers` |
 | `xref`: who calls or refers to a procedure or global, or what one refers to | `pdbx.exe xref <0xVA\|name>`, `pdbx.exe xref --from <0xVA\|name>` |
 | `rules`: the code rules checked mechanically ([docs/rules.md](docs/rules.md)) | `rules.exe [<path>...]` (`--warnings`: the style tier too) |
 | `match <unit>`: the inner loop | `match.exe src/<path>.cpp` (`--summary`: the functions not `MATCH`, and the totals) |

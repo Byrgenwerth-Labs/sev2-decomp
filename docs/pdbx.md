@@ -17,7 +17,7 @@ tests do).
 | `pdbx.exe header <path\|substring>` | a draft of one header, on stdout; several matches are listed |
 | `pdbx.exe header --list [pattern]` | the project's headers with their counts, most inline functions first |
 | `pdbx.exe find <pattern>` | functions, publics, globals and types whose name matches (at most 300 of each) |
-| `pdbx.exe pick [--top N] [--max-procs N] [--category asura\|game\|axon\|middleware] [--include-existing] [--include-empty] [--lanes K]` | the modules to reconstruct next, ranked; `--lanes` splits them for parallel workers |
+| `pdbx.exe pick [--top N] [--max-procs N] [--category asura\|game\|axon\|middleware] [--include-existing] [--include-empty] [--lanes K] [--busy FILE]...` | the modules to reconstruct next, ranked; `--lanes` splits them for parallel workers; `--busy` leaves out what running lanes hold |
 | `pdbx.exe pick --missing-headers [--top N]` | the headers that most units read and that `src/` lacks |
 | `pdbx.exe xref <0xVA\|name> [--kind call\|jmp\|addr\|data] [--max N]` | every reference to a procedure or a global |
 | `pdbx.exe xref --from <0xVA\|name> [--kind ...] [--max N]` | what a procedure (or a vtable, or any global holding addresses) refers to |
@@ -202,6 +202,12 @@ limits the rows.
 that already owns one of its missing headers, to the least loaded lane (by effort) when none does, and is
 deferred (listed at the end) when its missing headers belong to two lanes. A lane prints its units and the
 missing headers it owns, which only that lane writes.
+
+`--busy FILE` (repeatable) names what lanes already running hold: a saved `pick --lanes` output, or any text in
+its form. Every word ending in `.obj` is a module they hold, and every line `writes <path>` a header they write
+(compared case-insensitively, as the repository path `pick` prints or the PDB's path); the `deferred` and `held`
+lines are ignored. Their modules are no longer candidates; with `--lanes`, a unit that needs a header they write is
+held (listed at the end, apart from the deferred ones) and no new lane writes such a header.
 
 `pick --missing-headers` lists the project files that do not exist under `src/`, by the number of candidate units
 that read them (the `--category`, `--max-procs` and `--include-*` filters apply). Header names carry the case of
