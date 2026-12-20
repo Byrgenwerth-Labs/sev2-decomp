@@ -15,7 +15,8 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetAnimSet(unsigned int);
-    unsigned int GetAnimSet() const;
+    // match: 0x01806410
+    unsigned int GetAnimSet() const { return m_uAnimSet; }
 private:
     /* 0x0000 */ unsigned int m_uAnimSet;
     static Axon_Msg_GS2_Anim_Change *s_pxGS2AnimChangeMessage;

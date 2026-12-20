@@ -40,7 +40,8 @@ public:
     bool RemoveFromList(const Asura_Entity_Server *pxEntity);
     // match: 0x00D79610
     unsigned int GetHashIndex(unsigned int uGUID) const { return uGUID & 31; }
-    bool IsInList(unsigned int uGUID) const;
+    // match: 0x00D70B40
+    bool IsInList(unsigned int uGUID) const { return FindEntry(uGUID) != NULL; }
     int GetUpdateMode(unsigned int uGuid) const;
     void DoSomeClientUpdates();
     void FinishClientUpdates();

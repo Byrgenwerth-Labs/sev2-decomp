@@ -61,24 +61,30 @@ public:
     void SetGamesceneAnimGroupData(unsigned int uParentControllerGroup, unsigned int uPriority);
     Asura_AnimationController_Group *GetGamesceneAnimGroup(const bool bCreateIfNecessary);
     void SetOwnerPhyObj(Asura_ClientEntity_PhysicalObject *pxPhyObj);
-    void SetUseDestructiveTweeningIn(const bool bValue);
+    // match: 0x016F06A0
+    void SetUseDestructiveTweeningIn(const bool bValue) { m_bUseDestructiveTweeningIn = bValue; }
     bool ShouldUseDestructiveTweeningIn() const;
     void SetDestroyAnimsWhenFinished(const bool bValue);
     // match: 0x00E4B550
     bool ShouldDestroyAnimsWhenFinished() const { return m_bDestroyAnimsWhenFinished; }
-    void SetAllowAnimDestructionFromTweenOverGroup(const bool bValue);
+    // match: 0x016F06F0
+    void SetAllowAnimDestructionFromTweenOverGroup(const bool bValue) { m_bAllowAnimDestructionFromTweenOverGroup = bValue; }
     bool ShouldAllowAnimDestructionFromTweenOverGroup() const;
     void SetDestroyGroupWhenEmpty(const bool bValue);
     // match: 0x017DBF30
     bool ShouldDestroyGroupWhenEmpty() const { return m_bDestroyGroupWhenEmpty; }
-    void SetFidgetsHaveSamePriority(const bool bValue);
+    // match: 0x016F0740
+    void SetFidgetsHaveSamePriority(const bool bValue) { m_bFidgetsHaveSamePriority = bValue; }
     bool ShouldFidgetsHaveSamePriority() const;
-    void SetShouldPlayInParentGroup(const bool bValue);
+    // match: 0x016F0790
+    void SetShouldPlayInParentGroup(const bool bValue) { m_bPlayInParentGroup = bValue; }
     // match: 0x017DBF70
     bool ShouldPlayInParentGroup() const { return m_bPlayInParentGroup; }
-    void SetMainAnimPriority(unsigned int uMainAnimPriority);
+    // match: 0x016F07E0
+    void SetMainAnimPriority(unsigned int uMainAnimPriority) { m_uMainAnimPriority = uMainAnimPriority; }
     unsigned int GetMainAnimPriority() const;
-    void SetFidgetAnimPriority(unsigned int uFidgetAnimPriority);
+    // match: 0x016F0830
+    void SetFidgetAnimPriority(unsigned int uFidgetAnimPriority) { m_uFidgetAnimPriority = uFidgetAnimPriority; }
     unsigned int GetFidgetAnimPriority() const;
     void RequestDestroyFidgets(const float fMainAnimTweenOutDuration);
     unsigned int GetMainAnimControllerHashID() const;

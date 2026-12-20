@@ -43,7 +43,8 @@ public:
     virtual const Asura_Navigation::TestParams &GetTestParams() const;
     Sniper2_ServerEntity_Vehicle *GetOwnerVehicle();
     virtual Sniper2_Knowledge_System_Vehicle *CreateKnowledgeSystem(); // vtable +0x128
-    Sniper2_Knowledge_System_Vehicle *GetKnowledgeSystem() const;
+    // match: 0x01476C70
+    Sniper2_Knowledge_System_Vehicle *GetKnowledgeSystem() const { return m_pxKnowledgeSystem; }
     const Sniper2_Knowledge *GetBestMGKnowledge() const;
     const Sniper2_Knowledge *GetBestTurretKnowledge() const;
     Sniper2_Knowledge *GetBestTruckKnowledge() const;
@@ -51,10 +52,14 @@ public:
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
     virtual bool SetProperty(const unsigned int uProperty, const Asura_Any_Type &xValueToSet, const Asura_Any_Type &xAdditionalData);
     virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
-    unsigned int GetVehicleStartGS2Guid() const;
-    void SetVehicleStartGS2Guid(unsigned int uGS2Guid);
-    void SetAngVelocity(float fAngVelocity);
-    float GetAngVelocity() const;
+    // match: 0x01472FC0
+    unsigned int GetVehicleStartGS2Guid() const { return m_uVehicleStartGS2Guid; }
+    // match: 0x01477FA0
+    void SetVehicleStartGS2Guid(unsigned int uGS2Guid) { m_uVehicleStartGS2Guid = uGS2Guid; }
+    // match: 0x01476CB0
+    void SetAngVelocity(float fAngVelocity) { m_fAngVelocity = fAngVelocity; }
+    // match: 0x0147A310
+    float GetAngVelocity() const { return m_fAngVelocity; }
     unsigned int GetTurretShootAtGuid() const;
     unsigned int GetMGBodyShootAtGuid() const;
     float GetBurstFireMinPause() const;

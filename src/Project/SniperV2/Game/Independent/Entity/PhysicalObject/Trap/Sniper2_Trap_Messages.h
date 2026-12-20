@@ -7,9 +7,11 @@ class Asura_Vector_3;
 class Sniper2_Message_CreateTrap {
 public:
     void SetPosition(const Asura_Vector_3 &xPos);
-    const Asura_Vector_3 &GetPosition() const;
+    // match: 0x015D3380
+    const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
     void SetOrientation(const Asura_Quat &xOri);
-    const Asura_Quat &GetOrientation() const;
+    // match: 0x015D33C0
+    const Asura_Quat &GetOrientation() const { return m_xOrientation; }
     void SetTrapHash(const unsigned int uHash);
     unsigned int GetTrapHash() const;
 protected:
@@ -33,8 +35,10 @@ protected:
 // pdbx: 0x13122, 1 bytes
 class Sniper2_Message_DestructTrap {
 public:
-    void SetShouldClientMakeExplosion(bool bExplode);
-    bool GetShouldClientMakeExplosion() const;
+    // match: 0x015D3720
+    void SetShouldClientMakeExplosion(bool bExplode) { m_bExplode = bExplode; }
+    // match: 0x015CE7B0
+    bool GetShouldClientMakeExplosion() const { return m_bExplode; }
 protected:
     /* 0x0000 */ bool m_bExplode;
 };

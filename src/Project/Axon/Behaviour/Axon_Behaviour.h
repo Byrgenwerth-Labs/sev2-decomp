@@ -79,7 +79,8 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int) const;
     void SetFinished(const bool);
     void SetInError(const bool);
-    void SetRequestUpdateOnFinish(const bool);
+    // match: 0x01497080
+    void SetRequestUpdateOnFinish(const bool bRequestUpdate) { m_bRequestUpdateOnFinish = bRequestUpdate; }
     static Axon_Behaviour *ReadTreeFromChunkStream(Axon_Brain *, Asura_Chunk_Stream &, bool &);
     static void WriteTreeToChunkStream(const Axon_Behaviour *, Asura_Chunk_Stream &);
     virtual void HandleParams(const Axon_BehaviourParams *);

@@ -8,8 +8,7 @@ class Asura_Vector_3;
 class Axon_Brain;
 class Axon_Project_Brain;
 
-// guess: Sniper2_Behaviour_BTA_Strafe: out-of-line functions in Sniper2_Behaviour_BTA_Strafe.cpp (11)
-// pdbx: 0x24E0A, 88 bytes, vtable 0x019CE3B0
+// vtable: 0x019CE3B0
 class Sniper2_Behaviour_BTA_Strafe : public Axon_Behaviour_BTA_Base {
 public:
     enum StrafeDirection {
@@ -46,5 +45,5 @@ protected:
     /* 0x0054 */ Sniper2_Behaviour_BTA_Strafe::StrafePathfindingStatus m_ePathfindingStatus;
 private:
     Axon_Project_Brain &GetProjectBrain();
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

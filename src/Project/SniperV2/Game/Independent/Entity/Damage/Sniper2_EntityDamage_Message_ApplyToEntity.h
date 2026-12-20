@@ -3,7 +3,7 @@
 #include "Core/Asura_BitPacker.h"
 #include "Entity/Damage/Sniper2_EntityDamage_Apply.h"
 
-// pdbx: 0x12ECD, 152 bytes, vtable 0x019EB9AC
+// vtable: 0x019EB9AC
 class Sniper2_Message_EntityDamage_ApplyToEntity {
 public:
     static void Receive(Sniper2_EntityDamage_ApplyToEntity &xData, const void *pData);
@@ -22,11 +22,12 @@ private:
     /* 0x008C */ Asura_BitUnpacker m_xBitUnpacker;
     Sniper2_Message_EntityDamage_ApplyToEntity(const void *pData);
     Sniper2_Message_EntityDamage_ApplyToEntity(const Sniper2_Message_EntityDamage_ApplyToEntity &);
-    ~Sniper2_Message_EntityDamage_ApplyToEntity();
+    // match: 0x01605350
+    ~Sniper2_Message_EntityDamage_ApplyToEntity() {}
     Sniper2_Message_EntityDamage_ApplyToEntity &operator=(const Sniper2_Message_EntityDamage_ApplyToEntity &);
 };
 
-// pdbx: 0x12EE7, 116 bytes, vtable 0x019EBA68
+// vtable: 0x019EBA68
 class Sniper2_Message_EntityDamage_ApplyExit_ToEntity {
 public:
     static void Receive(Sniper2_EntityDamage_ApplyExit_ToEntity &xData, const void *pxData);
@@ -45,6 +46,7 @@ private:
     /* 0x0068 */ Asura_BitUnpacker m_xBitUnpacker;
     Sniper2_Message_EntityDamage_ApplyExit_ToEntity(const void *pxData);
     Sniper2_Message_EntityDamage_ApplyExit_ToEntity(const Sniper2_Message_EntityDamage_ApplyExit_ToEntity &);
-    ~Sniper2_Message_EntityDamage_ApplyExit_ToEntity();
+    // match: 0x01606470
+    ~Sniper2_Message_EntityDamage_ApplyExit_ToEntity() {}
     Sniper2_Message_EntityDamage_ApplyExit_ToEntity &operator=(const Sniper2_Message_EntityDamage_ApplyExit_ToEntity &);
 };

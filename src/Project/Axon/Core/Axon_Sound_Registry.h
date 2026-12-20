@@ -5,6 +5,16 @@
 class Asura_ResizingMempool;
 class Asura_Vector_3;
 
+enum Axon_Sound_Type {
+    AXON_SOUND_TYPE_NO_TYPE = 0,
+    AXON_SOUND_TYPE_FOOTSTEP = 1,
+    AXON_SOUND_TYPE_GUNFIRE = 2,
+    AXON_SOUND_TYPE_RICOCHET = 3,
+    AXON_SOUND_TYPE_EXPLOSION = 4,
+    AXON_NUM_SOUND_TYPES = 5,
+    AXON_SOUND_TYPE_FIRST_PROJECT_SPECIFIC = 65536
+};
+
 // pdbx: 0x3A37, 24 bytes, vtable 0x019C6D28
 class Axon_Sound_Registry {
 public:

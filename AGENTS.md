@@ -125,11 +125,13 @@ Every tool is a C program (tooling is written in C, not Python) built with `cmak
 | `place`: insert one or all missing inline functions into a header on their PDB lines without moving occupied lines | `pdbx.exe place <header> <0xVA> [--from <file>] [--write]`, `pdbx.exe place --missing <header> [--object <obj>] [--write]` |
 | `linecheck`: find `// match:` functions whose opening brace (or header range) drifted from the PDB | `pdbx.exe linecheck [<file\|dir>...]` |
 | `linealign`: align `// match:` functions to their PDB lines in blank gaps and report off-table statements | `pdbx.exe linealign <file\|dir>... [--write] [--no-statements]` |
+| `stop`: insert or lift a `// stop:` annotation without shifting any function's lines | `pdbx.exe stop <file> <0xVA\|name> "<reason>" [--write]`, `pdbx.exe stop --lift <file> <0xVA\|name> [--write]` |
 | `pick`: the modules to reconstruct next (small, their headers written), lanes for parallel workers, the headers to write first | `pdbx.exe pick [--top N] [--lanes K] [--busy <running lanes>]`, `pdbx.exe pick --missing-headers` |
 | `xref`: who calls or refers to a procedure or global, or what one refers to | `pdbx.exe xref <0xVA\|name>`, `pdbx.exe xref --from <0xVA\|name>` |
 | `rules`: the code rules checked mechanically ([docs/rules.md](docs/rules.md)) | `rules.exe [<path>...]` (`--warnings`: the style tier too) |
 | `match <unit>`: the inner loop | `match.exe src/<path>.cpp` (`--summary`: the functions not `MATCH`, and the totals) |
 | `diff <function>`: ours against the target's, side by side, referents named (repeatable) | `match.exe src/<path>.cpp --diff <name> [--diff <name> ...]` (a short name will do: `ReadFromChunkStream`; `--diff-all` for every non-`MATCH` function) |
+| `lines`: compare our `.debug$S` C13 line table against the PDB's `lines.tsv` per function | `match.exe src/<path>.cpp --lines [--summary] [--verbose]` |
 | `temp-offset`: measure the VC9 `-ZI` `$T` counter offset (mod 1024) for temporary-layout `DIFF`s | `match.exe src/<path>.cpp --temp-offset` (measurement only, in scratch) |
 | `temp-stops`: stop claimed temp-layout `DIFF`s and lift temp-layout stops that `MATCH` again without moving lines | `match.exe --temp-stops [<unit>...] [--write] [--jobs N]` |
 | `includes`: original PDB headers and MD5 checksums against our compile's deps record | `match.exe src/<path>.cpp --includes` |
@@ -139,6 +141,7 @@ Every tool is a C program (tooling is written in C, not Python) built with `cmak
 | `disasm`: the target's code, referents and float constants named | `match.exe --disasm <0xVA\|name> [...] [--size N]` |
 | `gate`: every unit, its counted functions, globals and `.rtc` sections spliced into a copy of the image, hashed against the contract | `match.exe --gate` |
 | `report`: the progress report (objdiff's `report.json`) from the gate | `match.exe --gate --report build/report/report.json`; sent to bytematch.dev by `progress.exe upload` ([docs/progress.md](docs/progress.md)) |
+| `status`: the progress map (`docs/status.svg`), status page (`docs/status.md`) and README `## Status` block | `progress.exe status [--report <report.json>] [--out docs]` |
 
 `match.exe` compiles a unit with its module's own command line from the PDB, its paths rewritten by
 `config/paths.tsv` (the precompiled header built first when the line has `-Yu`), and compares every function the

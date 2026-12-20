@@ -106,12 +106,13 @@ public:
     bool GetBottleFound(unsigned int uBottleIndex) const;
     unsigned int GetNumBottlesFound() const;
     void FindBottle(unsigned int uBottleIndex);
+    // match: 0x0166F040
     unsigned int GetMaxBottles() const { return 37u; }
     bool GetGoldFound(unsigned int uGoldIndex) const;
     unsigned int GetNumGoldFound() const;
     void FindGold(unsigned int uGoldIndex);
     unsigned int GetMaxGold() const;
-    bool TutorialsEnabled() const { return m_bTutorialsEnabled; }
+    bool TutorialsEnabled() const;
     void SetTutorialsEnabled(bool bEnabled) { m_bTutorialsEnabled = bEnabled; }
     bool HasTutorialBeenDisplayed(SNIPER2_HUD_PROMPT_ID eID) const;
     void SetTutorialDisplayed(SNIPER2_HUD_PROMPT_ID eID, bool bDisplayed);
@@ -191,3 +192,6 @@ private:
     /* 0x018C */ unsigned int m_uDifficultyCoopWeaponBPHash;
     /* 0x0190 */ unsigned int m_uDifficultyCoopTacticalBPHash;
 };
+
+// match: 0x0152A6F0
+inline bool Sniper2_GeneralGameSettings::TutorialsEnabled() const { return m_bTutorialsEnabled; }

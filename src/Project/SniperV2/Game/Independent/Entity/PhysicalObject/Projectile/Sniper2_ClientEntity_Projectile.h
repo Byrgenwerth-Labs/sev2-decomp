@@ -6,7 +6,7 @@ template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Sniper2_Message_ProjectileClientUpdate;
 
-// pdbx: 0x24995, 436 bytes, vtable 0x019E6870
+// vtable: 0x019E6870
 class Sniper2_ClientEntity_Projectile : public Sniper2_ClientEntity_PhysicalObject {
 public:
     virtual bool HandleMessage(const Asura_Message *pxMessage);

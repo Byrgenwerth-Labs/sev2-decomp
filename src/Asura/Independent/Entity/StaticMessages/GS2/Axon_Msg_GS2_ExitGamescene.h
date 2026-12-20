@@ -12,6 +12,7 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
 
+    // match: 0x01806450
     bool ShouldPreserveMomentum() const { return m_bPreserveMomentum; }
     // match: 0x01816AD0
     void SetShouldPreserveMomentum(const bool bPreserve) { m_bPreserveMomentum = bPreserve; }

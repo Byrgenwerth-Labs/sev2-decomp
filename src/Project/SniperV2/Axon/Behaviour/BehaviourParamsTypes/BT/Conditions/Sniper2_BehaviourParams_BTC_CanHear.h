@@ -16,8 +16,10 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+    // match: 0x014B5EF0
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x014B5F40
+    static const char *GetTypeNameStatic() { return "Can Hear"; }
     /* 0x0044 */ Axon_MetaValue m_xSourceActor;
     /* 0x0064 */ Axon_MetaValue m_xTargetObject;
     /* 0x0084 */ Axon_MetaValue m_xMaxKnowledgeLifeTime;

@@ -87,5 +87,7 @@ inline unsigned int Asura_ServerNode_Spline::GetTargetGuid() const { return m_uT
 
 
 
+
+
 // match: 0x00E2DEB0
 inline unsigned int Asura_ServerNode_Spline::GetNumSplineEvents() const { return m_uNumSplineEvents; }

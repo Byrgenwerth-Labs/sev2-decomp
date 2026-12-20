@@ -14,8 +14,8 @@ class Asura_Vector_3;
 class Asura_AnimationAttachment {
 public:
     virtual ~Asura_AnimationAttachment();
-    virtual bool LinkAttachment(Asura_Animation *, unsigned int, bool);
     virtual bool LinkAttachment(Asura_Animation *, const char *, bool);
+    virtual bool LinkAttachment(Asura_Animation *, unsigned int, bool);
     void UnlinkAttachment(bool);
     virtual void UnlinkAttachment();
     virtual bool MoveAttachment(Asura_Animation *, unsigned int, bool);
@@ -108,6 +108,11 @@ protected:
     /* 0x0060 */ unsigned int m_uRenderFlagsToRemove;
 };
 
+class ApplyForceMsg_ImpulseData;
+class Asura_ClientContainerInstance;
+class Asura_Container_InputState;
+class Asura_ContainerInterface_ClientInstance;
+
 // 0x5FEF: 112 bytes, unique name VAsura_AnimationAttachment_Animation@@, property 0x0236
 class Asura_AnimationAttachment_Animation : public Asura_AnimationAttachment {
 public:
@@ -145,4 +150,128 @@ protected:
     /* 0x0068 */ bool m_bShouldDeleteAnimation;
     /* 0x0069 */ bool m_bUseMovementOffset;
     /* 0x006C */ float m_fUpdateTimeOverride;
+};
+// pdbx: 0x6098, 108 bytes
+class Asura_AnimationAttachment_PFX : public Asura_AnimationAttachment {
+public:
+    Asura_AnimationAttachment_PFX(const Asura_AnimationAttachment_PFX *pxOther);
+    Asura_AnimationAttachment_PFX(unsigned int uPFXHash, unsigned short usFlags, unsigned int uOwnerGuid);
+    Asura_AnimationAttachment_PFX(unsigned int uEffectGuid, bool bDeleteWhenFinished);
+    virtual ~Asura_AnimationAttachment_PFX();
+    virtual Asura_AnimationAttachment *Clone(Asura_Animation *pxAnim);
+    virtual void Update(float fTimeslice, bool bVisible);
+    virtual bool NeedsDeleting() const;
+    virtual void OnParentVisibilityChanged(bool bVisible);
+    virtual bool UpdateCachedPosition(const Asura_Hierarchy_Bone_RestFrame *pxRestFrame, const Asura_Hierarchy_Skin *pxSkin, bool bFlag) const;
+    // match: 0x015BF210
+    void SetDeleteWhenFinished(bool bSet) { m_uDeleteWhenFinished = bSet ? 1 : 0; }
+    void SetStartOnFirstUpdate(bool bStart);
+    static unsigned int GetStaticClassHash();
+    virtual unsigned int GetClassHash() const;
+protected:
+    virtual void Render(const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xOri, unsigned int uFlags);
+    /* 0x0064 */ unsigned int m_uEffectGuid;
+    /* 0x0068:0 */ unsigned int m_uDeleteWhenFinished : 1;
+    /* 0x0068:1 */ unsigned int m_uStartOnFirstUpdate : 1;
+};
+
+#include "Entity/Container/Asura_ContainerState.h"
+
+// pdbx: 0x6107, 108 bytes
+class Asura_AnimationAttachment_ContainerData {
+public:
+    Asura_AnimationAttachment_ContainerData(const Asura_AnimationAttachment_ContainerData &);
+    Asura_AnimationAttachment_ContainerData(unsigned int, const Asura_Container_InputState &, unsigned int);
+    ~Asura_AnimationAttachment_ContainerData();
+    bool IsOff() const;
+    const Asura_Container_InputState &GetInputState() const;
+    unsigned int GetContainerHash() const;
+    unsigned int GetOwnerGuid() const;
+    void OnParentVisibilityChanged(bool, Asura_AnimationAttachment *);
+    void ChangeState(const Asura_Container_InputState &, Asura_AnimationAttachment *);
+    bool LOSTest(const Asura_LOS_InputData *, Asura_LOS_OutputData *) const;
+    void Render(const Asura_Vector_3 &, const Asura_Matrix_3x3 &, unsigned int);
+    void RenderWithCallback(Asura_AnimationAttachment_RenderCB &, bool, const unsigned int) const;
+    void RegisterShadow(bool, bool);
+    bool GetTightBoundingSphere(Asura_Vector_3 &, float &) const;
+    bool GetCoarseBoundingSphere(Asura_Vector_3 &, float &) const;
+    void CreateInstance(Asura_AnimationAttachment *);
+    void DestroyInstance(bool, Asura_AnimationAttachment *);
+    void PreStateChange();
+    void PostStateChange();
+    void SetModifyDontRenderFlag(bool, bool);
+    void SetDisabled(bool, Asura_AnimationAttachment *);
+    void SetIgnorePhysics(bool, Asura_AnimationAttachment *);
+    bool GetIgnorePhysics() const;
+    void OnPositionChange(const Asura_Vector_3 &, const Asura_Matrix_3x3 &) const;
+protected:
+    void RegisterForExternalMovement();
+    void UnregisterForExternalMovement();
+public:
+    /* 0x0000 */ Asura_ContainerInterface_ClientInstance *m_pxInterface;
+    /* 0x0004 */ Asura_ClientContainerInstance *m_pxClientInstance;
+    /* 0x0008 */ unsigned int m_uContainerHash;
+    /* 0x000C */ Asura_Container_InputState m_xInputState;
+    /* 0x0030 */ unsigned int m_uOwnerGuid;
+    union {
+        /* 0x0034 */ unsigned int m_uFlags;
+        struct {
+            /* 0x0034:0 */ unsigned int m_bShouldCallRenderShadow : 1;
+            /* 0x0034:1 */ unsigned int m_bParentInvisible : 1;
+            /* 0x0034:2 */ unsigned int m_bEnableLOSTest : 1;
+            /* 0x0034:3 */ unsigned int m_bApplyDontRender : 1;
+            /* 0x0034:4 */ unsigned int m_bRemoveDontRender : 1;
+            /* 0x0034:5 */ unsigned int m_bDisabled : 1;
+            /* 0x0034:6 */ unsigned int m_bIgnorePhysics : 1;
+        };
+    };
+protected:
+    /* 0x0038 */ Asura_Vector_3 m_xLastRenderPosition;
+    /* 0x0044 */ Asura_Matrix_3x3 m_xLastRenderOrient;
+    /* 0x0068 */ int m_iNumExternalMovement;
+};
+
+// pdbx: 0x6134, 208 bytes
+class Asura_AnimationAttachment_ClientContainerInstance : public Asura_AnimationAttachment {
+    typedef Asura_AnimationAttachment PARENT;
+    Asura_AnimationAttachment_ClientContainerInstance(const Asura_AnimationAttachment_ClientContainerInstance &);
+public:
+    Asura_AnimationAttachment_ClientContainerInstance(const Asura_AnimationAttachment_ClientContainerInstance *);
+    Asura_AnimationAttachment_ClientContainerInstance(unsigned int, const Asura_Container_InputState &, unsigned int);
+    virtual ~Asura_AnimationAttachment_ClientContainerInstance();
+    virtual Asura_AnimationAttachment *Clone(Asura_Animation *);
+    virtual void OnParentVisibilityChanged(bool);
+    virtual bool LinkAttachment(Asura_Animation *, const char *, bool);
+    virtual bool LinkAttachment(Asura_Animation *, unsigned int, bool);
+    // match: 0x015BFF80
+    void UnlinkAttachment(bool bAndDelete) { PARENT::UnlinkAttachment(bAndDelete); }
+    virtual void UnlinkAttachment();
+    virtual bool MoveAttachment(Asura_Animation *, unsigned int, bool);
+    virtual bool MoveAttachment(Asura_Animation *, const char *, bool);
+    virtual void Render(const Asura_Vector_3 &, const Asura_Matrix_3x3 &, unsigned int);
+    virtual void RenderWithCallback(Asura_AnimationAttachment_RenderCB &, bool, const unsigned int) const;
+    virtual bool UpdateCachedPosition(const Asura_Hierarchy_Bone_RestFrame *, const Asura_Hierarchy_Skin *, bool) const;
+    virtual void DebugRenderMarkerPoints();
+    void ChangeState(const Asura_Container_InputState &);
+    void SetIgnorePhysics(bool);
+    bool IsOff() const;
+    const Asura_Container_InputState &GetInputState() const;
+    unsigned int GetContainerHash() const;
+    unsigned int GetOwnerGuid() const;
+    virtual Asura_Animation *GetAttachedAnimation() const;
+    const Asura_AnimationAttachment_ContainerData &GetCommonData() const;
+    Asura_AnimationAttachment_ContainerData &GetCommonData();
+    const Asura_ClientContainerInstance *GetClientContainerInstance() const;
+    Asura_ClientContainerInstance *GetClientContainerInstance();
+    virtual bool LOSTest(const Asura_Vector_3 &, const Asura_Matrix_3x3 &, const Asura_LOS_InputData *, Asura_LOS_OutputData *) const;
+    void ApplyLinearImpulseFromMsg(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, const ApplyForceMsg_ImpulseData &, int);
+    static unsigned int GetStaticClassHash();
+    virtual unsigned int GetClassHash() const;
+protected:
+    virtual bool GetTightBoundingSphere(Asura_Vector_3 &, float &) const;
+    virtual bool GetCoarseBoundingSphere(Asura_Vector_3 &, float &) const;
+private:
+    Asura_AnimationAttachment_ClientContainerInstance &operator=(const Asura_AnimationAttachment_ClientContainerInstance &);
+protected:
+    /* 0x0064 */ Asura_AnimationAttachment_ContainerData m_xData;
 };

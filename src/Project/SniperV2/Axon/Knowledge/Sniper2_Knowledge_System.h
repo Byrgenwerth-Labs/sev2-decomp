@@ -14,6 +14,7 @@ class Sniper2_Sense_Vision;
 
 // pdbx: 0xD902, 84 bytes, vtable 0x019D42A8
 class Sniper2_Knowledge_System : public Axon_Knowledge_System<Sniper2_Knowledge> {
+    friend class Sniper2_Knowledge_Settings;
 public:
     enum {
         CURRENT_CHUNK_VERSION = 1,
@@ -45,7 +46,8 @@ public:
     const Sniper2_Sense_Hearing *GetHearingSense() const;
     const Sniper2_Sense_Touch *GetTouchSense() const;
     const Sniper2_Knowledge_Settings &GetSettings() const;
-    Axon_Brain &GetBrain() const;
+    // match: 0x014C0B10
+    Axon_Brain &GetBrain() const { return m_xBrain; }
     Sniper2_Knowledge *GetKnowledgeByID(unsigned int uKnowledgeID);
     const Sniper2_Knowledge_System::TargetPriority &GetTargetPriority() const;
     bool ShouldIgnoreKnowledge(const Sniper2_Knowledge *pxKnowledge) const;
@@ -66,3 +68,6 @@ protected:
     /* 0x0044 */ Sniper2_Knowledge_System::TargetPriority m_xTargetingData;
 public:
 };
+
+Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Sniper2_Knowledge_System::TargetPriority &xValue);
+Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Sniper2_Knowledge_System::TargetPriority &xValue);

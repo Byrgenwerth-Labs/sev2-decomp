@@ -25,3 +25,33 @@ private:
     ~Sniper2_Message_EntityDamage_RequestRadial();
     Sniper2_Message_EntityDamage_RequestRadial &operator=(const Sniper2_Message_EntityDamage_RequestRadial &);
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01607200
+inline Sniper2_Message_EntityDamage_RequestRadial::~Sniper2_Message_EntityDamage_RequestRadial() {}

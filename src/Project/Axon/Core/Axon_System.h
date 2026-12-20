@@ -44,12 +44,17 @@ public:
     static bool ConsoleCmd_AISystemUpdate(bool bUpdate, bool bInterrogate, bool bHelp);
     static bool ConsoleCmd_AISystemPrintAllocations(bool bHelp);
     static bool ConsoleCmd_AISystemPrintBehaviourSizes(bool bHelp);
-    static bool GetRenderNavWPs();
-    static bool GetRenderNavLinksAll();
-    static bool GetRenderNavLinksBlocked();
+    // match: 0x01889220
+    static bool GetRenderNavWPs() { return s_bRenderNavWPs; }
+    // match: 0x01889260
+    static bool GetRenderNavLinksAll() { return s_bRenderNavLinksAll; }
+    // match: 0x018892A0
+    static bool GetRenderNavLinksBlocked() { return s_bRenderNavLinksBlocked; }
     static float GetRenderNavRangeSQ();
-    static bool GetShouldUpdateAI();
-    static bool GetRenderScheduler();
+    // match: 0x01889050
+    static bool GetShouldUpdateAI() { return s_bUpdateAI; }
+    // match: 0x018892E0
+    static bool GetRenderScheduler() { return s_bRenderScheduler; }
     static Asura_Vector_2 &GetTextRenderPos();
     static unsigned int GetOutputLevel();
 protected:
@@ -91,12 +96,16 @@ private:
     static Asura_Vector_2 s_xTextPosition;
 };
 
+// vtable: 0x019C6A34
 // pdbx: 0x3B9C, 8 bytes, vtable 0x019C6A34
 class Axon_Move_DescNode {
 public:
-    Axon_Move_DescNode(const char *pzName);
-    virtual ~Axon_Move_DescNode(); // vtable +0x00
-    virtual const char *GetMoveName() const; // vtable +0x04
+    // match: 0x014384E0
+    Axon_Move_DescNode(const char *pzName) : m_pzMoveName(pzName) {}
+    // match: 0x014385B0
+    virtual ~Axon_Move_DescNode() {} // vtable +0x00
+    // match: 0x01438430
+    virtual const char *GetMoveName() const { return m_pzMoveName; } // vtable +0x04
     virtual Asura_Msg_Move *CreateMoveMessage() const = 0; // vtable +0x08
     virtual unsigned int GetSizeOfMoveMessage() const = 0; // vtable +0x0C
     virtual void WriteToChunkStream(Asura_Msg_Move *, Asura_Chunk_Stream &) const = 0; // vtable +0x10
@@ -107,8 +116,7 @@ protected:
     /* 0x0004 */ const char *m_pzMoveName;
 };
 
-// guess: Axon_Move_Registry: out-of-line functions in Axon_System.cpp (6)
-// pdbx: 0x3B84, 36 bytes, vtable 0x01A247FC
+// vtable: 0x01A247FC
 class Axon_Move_Registry {
 public:
     Axon_Move_Registry();
