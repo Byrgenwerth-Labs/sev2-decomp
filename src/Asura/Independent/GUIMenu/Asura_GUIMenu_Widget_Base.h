@@ -73,8 +73,15 @@ public:
     void SetNavExitIDs(unsigned int uHashUp, unsigned int uHashDown, unsigned int uHashLeft, unsigned int uHashRight);
     virtual bool Whisper(const Asura_Message_GUIMenu_Notify *pxNotify);
     Asura_GUIMenu_Widget_State GetCurrentState() const;
-    void SetCurrentState(Asura_GUIMenu_Widget_State eState);
-    bool IsFocusedObject() const;
+    // match: 0x00FC4D50
+    void SetCurrentState(Asura_GUIMenu_Widget_State eState) {
+        if (eState != m_uCurrentState) {
+            ProcessStateChangeTrigger(m_uCurrentState, eState);
+        }
+        m_uCurrentState = eState;
+    }
+    // match: 0x00FC5600
+    bool IsFocusedObject() const { return m_bIsFocusedObject; }
     void SetAsFocusedObject(bool bIsFocusedObject);
     void ProcessStateChangeTrigger(Asura_GUIMenu_Widget_State eOldState, Asura_GUIMenu_Widget_State eNewState);
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion);
