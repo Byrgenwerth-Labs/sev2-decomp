@@ -199,3 +199,70 @@ void *(__cdecl *Asura_LinkList<T>::s_pMemSupplyFuncPtr)() = 0;
 
 template <class T>
 void (__cdecl *Asura_LinkList<T>::s_pMemReturnFuncPtr)(void *) = 0;
+
+template <class T>
+class Asura_LinkList_ConstIt {
+public:
+    Asura_LinkList_ConstIt(const Asura_LinkList<T> *pxList, const Asura_ListElt<T> *pxStart = NULL)
+        : m_pxList(pxList)
+    {
+        if (pxStart == NULL) {
+            Restart();
+        } else {
+            m_pxCurrentNode = pxStart;
+        }
+    }
+
+    // match: 0x013BB6C0
+    Asura_LinkList_ConstIt(const Asura_LinkList<T> &xList, const Asura_ListElt<T> *pxStart = NULL)
+        : m_pxList(&xList)
+    {
+        if (pxStart == NULL) {
+            Restart();
+        } else {
+            m_pxCurrentNode = pxStart;
+        }
+    }
+
+    // match: 0x013BB740
+    const T *GetCurrent() const
+    {
+        return &m_pxCurrentNode->Data();
+    }
+
+    const Asura_ListElt<T> *GetCurrentNode() const
+    {
+        return m_pxCurrentNode;
+    }
+
+    // match: 0x013BB7A0
+    // stop: target has unreachable Next() call after break in while loop under -W4 -WX (112 vs 114 bytes)
+    void Next()
+    {
+        if (m_pxCurrentNode == NULL) {
+            m_pxCurrentNode = m_pxList->Front();
+        } else {
+            m_pxCurrentNode = m_pxCurrentNode->Next();
+        }
+        while (m_pxCurrentNode != NULL) {
+            break;
+        }
+    }
+
+    // match: 0x013BB830
+    bool Done() const
+    {
+        return m_pxCurrentNode == NULL;
+    }
+
+    // match: 0x013BBE10
+    void Restart()
+    {
+        m_pxCurrentNode = NULL;
+        Next();
+    }
+
+private:
+    const Asura_LinkList<T> *m_pxList;
+    const Asura_ListElt<T> *m_pxCurrentNode;
+};

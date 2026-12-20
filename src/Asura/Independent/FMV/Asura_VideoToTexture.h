@@ -33,7 +33,7 @@ class Asura_String;
 
 
 
-// pdbx: 0x14762, 276 bytes, vtable 0x019B994C
+// vtable: 0x019B994C
 class Asura_VideoToTexture {
 public:
     enum ASURA_FMV_FLAGS {
@@ -87,7 +87,8 @@ public:
 
 
 
-    static void (__cdecl *GetPreOpenCallback())(const char *, unsigned int &, bool, unsigned int &);
+    // match: 0x013B89E0
+    static PREOPEN_CB_FN GetPreOpenCallback() { return s_pfnPreOpenCB; }
 
 
 
@@ -120,12 +121,14 @@ public:
 
 
 
-    Asura_VideoToTexture::PLAYER_STATE GetPlayerState() const;
+    // match: 0x00F364D0
+    Asura_VideoToTexture::PLAYER_STATE GetPlayerState() const { return m_ePlayerState; }
 
 
 
 
-    int GetTextureRTIndex() const;
+    // match: 0x013B8A20
+    int GetTextureRTIndex() const { return m_iTextureRTIndex; }
 
 
 
@@ -180,7 +183,8 @@ public:
     unsigned int GetSoundTrackIndex() const;
     unsigned int GetMixerChannel() const;
     void SetMixerChannel(unsigned int uMixerChannelHash);
-    unsigned int GetMixerPreset() const;
+    // match: 0x013B9F90
+    unsigned int GetMixerPreset() const { return m_uMixerPreset; }
     void SetMixerPreset(unsigned int uMixerPresetHash);
     void CreateSpeaker(Asura_VideoToTexture::SpeakerProperty &xSpeakerProperty);
     Asura_LinkList<Asura_VideoToTexture::SpeakerProperty> &GetSpeakerPropertyList();
@@ -194,8 +198,10 @@ public:
     void RenderDebugInfo();
     bool GetSRGB() const;
     void SetSRGB(bool bSRGB);
-    float GetIOBufferUsed() const;
-    void GetAudioBufferInfo(float &fUsed, float &fCapacity);
+    // match: 0x013BA530
+    float GetIOBufferUsed() const { return Platform_GetIOBufferUsed(); }
+    // match: 0x013BAC40
+    void GetAudioBufferInfo(float &fUsed, float &fCapacity) { Platform_GetAudioBufferInfo(fUsed, fCapacity); }
     float GetTimeElapsedSinceOpen();
     void EnableAudioVideoSync(bool);
     bool IsAudioVideoSynced() const;
