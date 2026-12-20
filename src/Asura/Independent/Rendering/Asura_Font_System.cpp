@@ -499,99 +499,65 @@ float Asura_Font_System::GetWidthOfString(const wchar_t *wszStr, float fScale, u
 
 
 // match: 0x01153320
-// stop: incomplete: partial lift
 // Asura_Font_System::PrintChar
 bool Asura_Font_System::PrintChar(const Asura_Bounding_Rectangle *pxPixelRect, float fStartX, float fStartY, const float fScale, const unsigned int uColour, const Asura_Font_Glyph *pxThisGlyph, const Asura_Font_GlyphPage *pxGlyphPage)
 {
-    // pdbx: partial lift (3 of 261 instructions unrecognised)
-    float fTrueFontHeight;
-    float fPlatformYScale;
-    float fStartU;
-    float fEndU;
-    float fEndY;
-    float fStartV;
-    float fEndX;
-    float fEndV;
-    unsigned int uCharARGB;
-    unsigned int uCharFormat;
-    float fClip;
-    unsigned int uShadowARGB;
-    float fCharAlpha;
-    float fShadowAlpha;
-    if (pxThisGlyph != NULL) {
-        if (pxGlyphPage == NULL) {
-            return false;
+    if (pxThisGlyph == NULL || pxGlyphPage == NULL) {
+        return false;
+    }
+    float fStartU = pxThisGlyph->u;
+    float fStartV = pxThisGlyph->v;
+    float fEndU = pxThisGlyph->width / pxGlyphPage->m_uTexWidth + fStartU;
+    float fTrueFontHeight = Asura_Font_System::s_apxFontStorage[Asura_Font_System::s_iCurrentFontHandle]->GetFontHeight();
+    float fEndV = fTrueFontHeight / pxGlyphPage->m_uTexHeight + fStartV;
+    float fPlatformYScale = Asura_Font_System::s_bUsePlatformYScaleFactor ? Asura_Font_System::GetPlatformYScaleFactor() : 1.0f;
+    float fEndX = pxThisGlyph->width * fScale + fStartX;
+    float fEndY = fTrueFontHeight * fScale * fPlatformYScale + fStartY;
+    Asura_Bounding_Rectangle xScreenRect = Asura_DisplayLimits::Platform_GetBoundingRectangle();
+    if (pxPixelRect == NULL) {
+        pxPixelRect = &xScreenRect;
+    }
+    if (pxPixelRect->MaxX > fStartX && pxPixelRect->MaxY > fStartY && fEndX > pxPixelRect->MinX && fEndY > pxPixelRect->MinY) {
+        if (pxPixelRect->MinX > fStartX) {
+            float fClip = (pxPixelRect->MinX - fStartX) / (fEndX - fStartX);
+            fStartU = (fEndU - fStartU) * fClip + fStartU;
+            fStartX = pxPixelRect->MinX;
         }
-        fStartU = pxThisGlyph->u;
-        fStartV = pxThisGlyph->v;
-        fEndU = pxThisGlyph->width / pxGlyphPage->m_uTexWidth + fStartU;
-        fTrueFontHeight = Asura_Font_System::s_apxFontStorage[Asura_Font_System::s_iCurrentFontHandle]->GetFontHeight();
-        fEndV = fTrueFontHeight / pxGlyphPage->m_uTexHeight + fStartV;
-        
-        fPlatformYScale = 1.0f;
-        fEndX = pxThisGlyph->width * fScale + fStartX;
-        fEndY = fTrueFontHeight * fScale * fPlatformYScale + fStartY;
-        Asura_Bounding_Rectangle xScreenRect = Asura_DisplayLimits::Platform_GetBoundingRectangle();
-        if (pxPixelRect == NULL) {
-            pxPixelRect = &xScreenRect;
+        if (fEndX > pxPixelRect->MaxX) {
+            float fClip = (pxPixelRect->MaxX - fStartX) / (fEndX - fStartX);
+            fEndU = (fEndU - fStartU) * fClip + fStartU;
+            fEndX = pxPixelRect->MaxX;
         }
-        if (pxPixelRect->MaxX > fStartX && pxPixelRect->MaxY > fStartY && fEndX > pxPixelRect->MinX && fEndY > pxPixelRect->MinY) {
+        if (pxPixelRect->MinY > fStartY) {
+            float fClip = (pxPixelRect->MinY - fStartY) / (fEndY - fStartY);
+            fStartV = (fEndV - fStartV) * fClip + fStartV;
+            fStartY = pxPixelRect->MinY;
+        }
+        if (fEndY > pxPixelRect->MaxY) {
+            float fClip = (pxPixelRect->MaxY - fStartY) / (fEndY - fStartY);
+            fEndV = (fEndV - fStartV) * fClip + fStartV;
+            fEndY = pxPixelRect->MaxY;
+        }
 
-            if (pxPixelRect->MinX > fStartX) {
+        Asura_Render::Overlay.TextureIndex = pxGlyphPage->m_iFontTextureIndex;
+        Asura_Render::Overlay.TranslucencyMode = Asura_Font_System::s_eTranslucencyMode;
+        Asura_Render::Overlay.m_bNonRotated = true;
+        Asura_Render::Overlay.m_bGouraudShaded = false;
 
-
-                fClip = (pxPixelRect->MinX - fStartX) / (fEndX - fStartX);
-                fStartU = (fEndU - fStartU) * fClip + fStartU;
-                fStartX = pxPixelRect->MinX;
-            }
-
-            if (fEndX > pxPixelRect->MaxX) {
-
-
-                fClip = (pxPixelRect->MaxX - fStartX) / (fEndX - fStartX);
-                fEndU = (fEndU - fStartU) * fClip + fStartU;
-                fEndX = pxPixelRect->MaxX;
-            }
-            if (pxPixelRect->MinY > fStartY) {
-
-
-                fClip = (pxPixelRect->MinY - fStartY) / (fEndY - fStartY);
-                fStartV = (fEndV - fStartV) * fClip + fStartV;
-                fStartY = pxPixelRect->MinY;
-            }
-
-            if (fEndY > pxPixelRect->MaxY) {
-
-
-                fClip = (pxPixelRect->MaxY - fStartY) / (fEndY - fStartY);
-                fEndV = (fEndV - fStartV) * fClip + fStartV;
-                fEndY = pxPixelRect->MaxY;
-            }
-
-            Asura_Render::Overlay.TextureIndex = pxGlyphPage->m_iFontTextureIndex;
-            Asura_Render::Overlay.TranslucencyMode = Asura_Font_System::s_eTranslucencyMode;
-            Asura_Render::Overlay.m_bNonRotated = true;
-            Asura_Render::Overlay.m_bGouraudShaded = false;
-
-            Asura_Render::Overlay.U[3] = fStartU;
-            Asura_Render::Overlay.U[0] = Asura_Render::Overlay.U[3];
-            Asura_Render::Overlay.V[1] = fStartV;
-            Asura_Render::Overlay.V[0] = Asura_Render::Overlay.V[1];
-            Asura_Render::Overlay.U[2] = fEndU;
-            Asura_Render::Overlay.U[1] = Asura_Render::Overlay.U[2];
-            Asura_Render::Overlay.V[3] = fEndV;
-            Asura_Render::Overlay.V[2] = Asura_Render::Overlay.V[3];
-            uCharARGB = Asura_Font_System::s_uCharacterColour;
-            uCharFormat = Asura_Font_System::s_uCharacterFormat;
-            // unrec +0x0387: je 0x11537fc
-            uShadowARGB = 0u;
-
-
-            fCharAlpha = (float)(uCharARGB >> 24 & 255);
-
-            // unrec +0x03BC: je 0x11536f0
-            // unrec +0x03CE: jmp 0x1153700
-            fShadowAlpha = dbg_fHeavyDropShadowAlpha;
+        Asura_Render::Overlay.U[3] = fStartU;
+        Asura_Render::Overlay.U[0] = Asura_Render::Overlay.U[3];
+        Asura_Render::Overlay.V[1] = fStartV;
+        Asura_Render::Overlay.V[0] = Asura_Render::Overlay.V[1];
+        Asura_Render::Overlay.U[2] = fEndU;
+        Asura_Render::Overlay.U[1] = Asura_Render::Overlay.U[2];
+        Asura_Render::Overlay.V[3] = fEndV;
+        Asura_Render::Overlay.V[2] = Asura_Render::Overlay.V[3];
+        unsigned int uCharARGB = Asura_Font_System::s_uCharacterColour;
+        unsigned int uCharFormat = Asura_Font_System::s_uCharacterFormat;
+        if ((uCharFormat & 0x6000) != 0) {
+            unsigned int uShadowARGB = 0u;
+            float fCharAlpha = static_cast<float>(static_cast<int>((uCharARGB >> 24) & 255));
+            float fShadowAlpha = ((uCharFormat & 0x4000) != 0) ? dbg_fLightDropShadowAlpha : dbg_fHeavyDropShadowAlpha;
             fShadowAlpha = fCharAlpha / 255.0f * fShadowAlpha;
             uShadowARGB = Asura_Maths::FloatToInt_Near(fShadowAlpha) << 24 | uShadowARGB;
 
@@ -606,23 +572,57 @@ bool Asura_Font_System::PrintChar(const Asura_Bounding_Rectangle *pxPixelRect, f
             Asura_Render::Overlay.X[2] = fEndX + Asura_Font_System::s_fShadowOffsetY;
             Asura_Render::Overlay.X[1] = Asura_Render::Overlay.X[2];
             Asura_Render::Overlay.Render(false);
-            Asura_Render::Overlay.Colour = uCharARGB;
-            Asura_Render::Overlay.Y[1] = fStartY;
-            Asura_Render::Overlay.Y[0] = Asura_Render::Overlay.Y[1];
-            Asura_Render::Overlay.Y[3] = fEndY;
-            Asura_Render::Overlay.Y[2] = Asura_Render::Overlay.Y[3];
-            Asura_Render::Overlay.X[3] = fStartX;
-            Asura_Render::Overlay.X[0] = Asura_Render::Overlay.X[3];
-            Asura_Render::Overlay.X[2] = fEndX;
-            Asura_Render::Overlay.X[1] = Asura_Render::Overlay.X[2];
-            Asura_Render::Overlay.Render(true);
-            return true;
         }
-
-
+        Asura_Render::Overlay.Colour = uCharARGB;
+        Asura_Render::Overlay.Y[1] = fStartY;
+        Asura_Render::Overlay.Y[0] = Asura_Render::Overlay.Y[1];
+        Asura_Render::Overlay.Y[3] = fEndY;
+        Asura_Render::Overlay.Y[2] = Asura_Render::Overlay.Y[3];
+        Asura_Render::Overlay.X[3] = fStartX;
+        Asura_Render::Overlay.X[0] = Asura_Render::Overlay.X[3];
+        Asura_Render::Overlay.X[2] = fEndX;
+        Asura_Render::Overlay.X[1] = Asura_Render::Overlay.X[2];
+        Asura_Render::Overlay.Render(true);
+        return true;
+    } else {
+        return false;
     }
-    return false;
-} // pdbx: the closing brace's line entry is line 638
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// pdbx: the closing brace's line entry is line 638
 
 
 // match: 0x01153AD0
