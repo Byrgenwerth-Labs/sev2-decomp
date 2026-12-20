@@ -51,7 +51,7 @@ public:
     static void SetDefaultFileToLoad(const char *);
     static ASURA_COMPRESSION_TYPE GetCompressionType(int);
     static bool DiskExists();
-    static bool FileExists(const char *);
+    static bool FileExists(const char *szFilename) { return Platform_FileExists(szFilename); }
     // match: 0x00F5D840
     static unsigned int GetFileSize(const int iFileHandle) { return Platform_GetFileSize(iFileHandle); }
     // match: 0x00F5A580
