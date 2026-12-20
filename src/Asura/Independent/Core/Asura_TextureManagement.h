@@ -85,3 +85,15 @@ private:
     static bool Platform_IsTextureCubemap(const int);
     static void PlatformProject_Initialise();
 };
+
+// match: 0x00C2A9A0
+inline int Asura_Texture_Management::AddTexture(const char *szName, bool *pbWasNew)
+{
+    return AddTextureWithResetGroup(szName, s_uCurResetGroup, pbWasNew);
+}
+
+// match: 0x00C2AA00
+inline int Asura_Texture_Management::GetTextureIndex(const char *pszName)
+{
+    return GetIndexFromHashID(Asura_GetHashID_IgnoreExtension(pszName));
+}
