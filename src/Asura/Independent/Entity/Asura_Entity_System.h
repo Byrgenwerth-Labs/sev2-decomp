@@ -75,7 +75,8 @@ public:
     static void SetProjectDeliverMessageToServerEntityFunction(bool (__cdecl *const)(const Asura_Message *));
     static void FindEntityInLOS(const Asura_LOS_InputData *, Asura_LOS_OutputData *);
     static const Asura_DynamicBVH<Asura_Entity_Renderable> &GetLineOfSightBVH();
-    static void SetNextClientGuid(unsigned int);
+    // match: 0x00E73250
+    static void SetNextClientGuid(unsigned int uGuid) { NextClientGuid = uGuid; }
     static Asura_Entity_PeriodicClientUpdateList *GetPeriodicClientUpdateList();
     static Asura_Hashed_List<Asura_Entity_Server> *GetConstantClientUpdateList();
     static bool IsDestroyingAllEntities();
