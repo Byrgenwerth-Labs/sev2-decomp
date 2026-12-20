@@ -9,6 +9,8 @@ public:
     typedef Asura_ConstIterator_RandomAccess<CollectionType> THIS_CLASS;
     typedef typename CollectionType::DataType DataType;
 
+    Asura_ConstIterator_RandomAccess();
+    Asura_ConstIterator_RandomAccess(const THIS_CLASS &);
     bool operator==(const THIS_CLASS &) const;
     bool operator!=(const THIS_CLASS &) const;
     void Next();

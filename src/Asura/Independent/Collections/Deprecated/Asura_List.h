@@ -15,7 +15,7 @@ template<class T>
 class Asura_List {
     friend class Asura_List_It<T>;
     friend class Asura_List_ReverseIt<T>;
-
+    friend class Asura_List_ConstIt<T>;
 public:
 
 
@@ -531,41 +531,50 @@ private:
 
 
 
+template<class T>
+class Asura_List_ConstIt {
+public:
+    Asura_List_ConstIt(const Asura_List<T> &);
 
+    // match: 0x00CD6FF0
+    Asura_List_ConstIt(const Asura_List<T> *pxList)
+    {
 
+        ASURA_ASSERT(pxList, "");
+        m_pxList = pxList;
+        Restart();
+    }
 
+    const T *GetCurrent() const
+    {
+        return m_pxCurrentNode->m_pxObject;
+    }
 
+    // match: 0x00CD70B0
+    void Next()
+    {
+        if (m_pxCurrentNode) {
 
+            m_pxCurrentNode = m_pxCurrentNode->m_pxNext;
+        }
+    }
 
+    // match: 0x00CD7110
+    bool Done() const
+    {
+        return m_pxCurrentNode == NULL;
+    }
 
+    // match: 0x00CD74F0
+    void Restart()
+    {
+        m_pxCurrentNode = m_pxList->m_pxHead;
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+private:
+    const Asura_List<T> *m_pxList;
+    const Asura_List_Node<T> *m_pxCurrentNode;
+};
 
 
 
