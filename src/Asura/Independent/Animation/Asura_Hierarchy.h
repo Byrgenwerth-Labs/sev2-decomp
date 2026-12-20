@@ -18,7 +18,11 @@ public:
     /* 0x0000 */ Asura_Quat Quat;
     /* 0x0010 */ float Time;
 };
-class Asura_Hierarchy_Bone_RestFrame;
+class Asura_Hierarchy_Bone_RestFrame {
+public:
+    /* 0x0000 */ Asura_Vector_3 Position;
+    /* 0x000C */ Asura_Quat Quat;
+};
 class Asura_Hierarchy_Section;
 class Asura_Hierarchy_Skin_Normal;
 class Asura_Hierarchy_Skin_Vertex;
