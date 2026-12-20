@@ -73,9 +73,3 @@ private:
     static const unsigned int s_uCHUNK_FLAG_HAS_LBAABB = 1u;
     static Asura_VolumeGroup_Test_Parameters s_xTestParams;
 };
-
-
-
-
-
-
