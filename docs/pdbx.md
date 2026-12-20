@@ -23,6 +23,7 @@ tests do).
 | `pdbx.exe xref <0xVA\|name> [--kind call\|jmp\|addr\|data] [--max N]` | every reference to a procedure or a global |
 | `pdbx.exe xref --from <0xVA\|name> [--kind ...] [--max N]` | what a procedure (or a vtable, or any global holding addresses) refers to |
 | `pdbx.exe lift [<0xVA\|name\|object\|path substring>] [--all-trivial] [--stats] [--max N]` | C++ body drafts lifted from VC9 `-Od` machine code (`--all-trivial` filters to empty or <= 32 body-byte functions; `--stats` prints coverage by body-size band) |
+| `pdbx.exe place <header> <0xVA> [--from <file>] [--write]` | inserts an inline function definition (`lift` draft, or `--from <file>`) into `<header>` so its opening brace lands on its first PDB line without moving occupied lines; prints to stdout or applies with `--write` |
 
 The lookups run `extract` first when a table is missing or stale. A pattern is a case-insensitive substring, or a
 glob when it has `*` or `?` (`find "Asura_Volume::*"`). `func` takes an address inside a function, a decorated
@@ -325,6 +326,28 @@ What it lifts:
 - **Honesty:** instructions that cannot be cleanly lifted are never guessed — they are printed as
   `// unrec +0xOFFSET: <insn>` comments on their source line and counted in `partial lift`. Only `match.exe`
   verifies whether a draft matches.
+
+### place
+
+Inserts an inline function definition into an existing header file so that its opening brace `{` lands on the
+function's first PDB line entry (`functions.tsv` `line`) and its `// match: 0x<VA>` annotation precedes it, without
+moving any line already occupied.
+
+```
+pdbx.exe place <header> <0xVA> [--from <file>] [--write]
+```
+
+- **Source text:** without `--from`, generates the function's lifted draft (`lift` + `draft_signature`, with
+  `inline` / `static inline`, falling back to `draft_body` if lifting fails), aligned so the opening brace sits on
+  the first PDB line and statements/closing brace align to their PDB lines. With `--from <file>`, reads the
+  definition from `<file>`, trims leading and trailing blank lines, finds its first opening brace `{` outside
+  comments and literals, and prepends `// match: 0x<VA>` (at the first line's indentation) if none is present.
+- **Line preservation and conflicts:** pads the header with blank lines only when the function extends past the
+  file's end; every line outside the inserted range stays at its exact original line number, preserving the file's
+  line endings (`\r\n` or `\n`). If any line in the target range is already non-blank (or if the PDB first line
+  leaves no room for the lines preceding `{`), `place` refuses with exit code 1, lists the occupied line numbers
+  and their contents on stderr, and leaves `<header>` untouched.
+- **Output:** prints the resulting header to stdout, or applies it atomically to `<header>` with `--write`.
 
 ## Performance
 
