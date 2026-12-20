@@ -36,7 +36,7 @@ public:
     void ForceValue(const Asura_Any_Type &xValue);
     int GetMetaType() const;
     void ForceMetaType(const int iMetaType);
-    static const unsigned int uMAX_INDIRECTIONS;
+    static const unsigned int uMAX_INDIRECTIONS = 3;
     unsigned int GetPropertyHashID(const unsigned int uIndex);
     void SetPropertyHashID(const unsigned int uIndex, const unsigned int uHashID);
 private:
@@ -47,7 +47,7 @@ private:
     /* 0x0004 */ Asura_Any_Type m_xMetaValue;
     /* 0x0008 */ unsigned int m_auAdditionalHashID[3];
     /* 0x0014 */ unsigned int m_auBPTypeHashID[3];
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 7;
 };
 
 // addr: 0x018957D0
