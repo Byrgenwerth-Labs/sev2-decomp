@@ -16,7 +16,7 @@ match.exe src/<path>.cpp --temp-offset                       measure the VC9 -ZI
 match.exe src/<path>.cpp --cmd                               the command lines and the environment, no compile
 match.exe --all [--summary] [--jobs N]                       every unit under src/: one line per unit, then totals
 match.exe --gate [--report <report.json>] [--jobs N]         every unit, then the byte gate (and the progress report)
-match.exe --disasm 0x<va> [--size N]                         the target's code, referents named
+match.exe --disasm <0xVA|name> [<0xVA|name> ...] [--size N]  the target's code, referents and float constants named
 ```
 
 A unit's object is reused while nothing its compile read has changed; `--rebuild` compiles anyway (any mode that
@@ -214,9 +214,11 @@ ahead of the one the main thread is on.
     copy of the same static (same name, same defining header file and line), keeping `REFERENT` when the callee
     differs in name or origin; a static datum: its public, else function-local statics (`?x@?N??Func...`) resolved
     against the enclosing procedure (undecorated so shifted MSVC back-references match) by pairing our symbols in
-    MSVC lexical-scope order against the PDB's `S_LDATA32` records in `locals.tsv` declaration order (a wrong count
-    or pairing is `REFERENT`), else a function-local static's `$S<n>` guard word or the module's globals by
-    undecorated name;
+    MSVC lexical-scope order against the PDB's `S_LDATA32` records in `locals.tsv` declaration order (when the PDB
+    omits an `S_LDATA32` record while code has more statics than the PDB, a strict 1-to-1 bijection covering every
+    PDB record plus unnamed slots in the same module contribution is accepted and verified by the CRCs; any other
+    count or pairing mismatch is `REFERENT`), else a function-local static's `$S<n>` guard word or the module's
+    globals by undecorated name;
   - anything else (string literals, `$SG`, `__real@` constants, data without a PDB name): its **content**, the
     object section's bytes from the symbol to the next symbol or the section's end (relocated fields left out),
     against the target's bytes at the referent. A string that holds a path (`__FILE__`) is equal when the target's,
@@ -230,8 +232,8 @@ ahead of the one the main thread is on.
     the original's (`c:\sourcecode\asura_root\...`). A name that ends in `@<our hash>` (either the unit's or its
     PCH's) is looked up with the hash of the module's (or its PCH's) original `source` (for a `SHARED` function, of
     the kept copy's module), in the publics and in the relocation CRC. A function-local static with initialised data
-    that resolves by name is also compared by content: a function whose `__LINE__Var` differs is `REFERENT`, "not
-    at its original line".
+    that resolves by name is also compared by content: a function whose `__LINE__Var` differs is `REFERENT`,
+    printing `ours line L1, the target's line L2 (delta D)`.
 - **Similarity** (`DIFF`, `SIZE`): the longest common subsequence of the two instruction lists (relocated fields
   masked), as `2 * LCS / (n + m)` in percent. Navigation only.
 
@@ -279,6 +281,22 @@ target's public at the field's referent. A `$SG` string's number counts across t
 for a function whose bytes are exact (-ZI pools strings as `??_C@` literals: none was seen). `data_crc` is checked
 for every byte-equal function. `--diff` prints both CRCs, ours (with the original's names) and the target's.
 
+**VC9 lexical scope and static-guard numbering (affecting `reloc_crc`).** Function-local statics carry a lexical
+scope ordinal in their decorated name (`?<local>@?<scope>??<enclosing>...`), encoded as `'0'..'9'` for scopes
+`1..10` and hex digits `'A'..'P'` terminated by `'@'` for scopes `>= 11` (`?L@` = 11, `?BE@` = 20, `?GJ@` = 105,
+`?HG@` = 118). VC9 (`c1xx`) maintains a monotonic per-function scope counter starting at **2** (`?1`) for the
+function body `{`:
+
+- each compound block `{ ... }` (even empty): **+1** (closing `}` adds 0);
+- `if (cond) stmt`: **+2** (+1 for the `if`, +1 for the `then` statement; **+3** with `{ ... }`);
+- `else stmt`: **+1** (**+2** with `{ ... }`), so `if (...) { } else { }` adds **+5**;
+- `for`, `while`, `do`, `switch`: **+1** each (**+2** with `{ ... }`; `case`/`default` labels add 0 unless braced);
+- `try { }` / `catch (...) { }`: **+1** each; expressions (`?:`, `&&`, `||`) add **0**.
+
+Static-initialisation guard words (`?$S<n>@?<scope>??...`) take their `$S<n>` number from a **per-translation-unit**
+counter starting at 1 in order of first dynamically-initialised function-local static parsed in the unit (including
+header inline functions), packing up to 32 statics per guard word within a function.
+
 ## Annotations
 
 The unit and every header under `src\` that its compile read (the PCH's recorded files included) are scanned for
@@ -319,15 +337,22 @@ at) is shown as rows of bytes. Then every relocation that is not right, with its
 contribution CRC mismatch), `--diff` also prints CRC diagnostics: stored addends on a `data_crc` mismatch, and on a
 `reloc_crc` mismatch the relocations whose offset, type or symbol name differs between ours and the target (as
 reconstructed from the image's base relocations, branches and publics — including `oldnames.lib` aliases at the
-same IAT slot — plus any non-public static/local relocations when the public names alone do not explain the CRC).
+same IAT slot — plus function-local static scope ordinals and `$S<n>` guard numbers). For non-public function-local
+statics (`ucIgnore`, `$S<n>`, etc.), `--diff` decodes the scope ordinals, solves the target's scope ordinals and
+`$S<n>` guard numbers against `reloc_crc`, and cross-references `locals.tsv` (`S_BLOCK32`) and `lines.tsv` to report
+each differing static's ordinal, enclosing block range, depth, source line and scope delta. When a `__LINE__Var`
+relocation or an `add reg, imm` line offset after a `__LINE__Var` load differs, `--diff` prints
+`ours line L1, the target's line L2 (delta D)`.
 
 `--diff-all` compiles the unit once and prints the `--diff` view of every function of the unit whose status is not
 `MATCH` (separated by a blank line; an `EXTRA` function has no PDB target and prints a single line instead; when
 every function matches, it says so).
 
-`--disasm 0x<va>` prints the target's code of the procedure that starts there (or `--size N` bytes), with the
-same naming: functions, publics, globals, imports (`[KERNEL32.dll!Sleep]`), narrow (`"..."`) and wide UTF-16LE
-(`L"..."`) string literals printed in full, `name+0x10`.
+`--disasm <0xVA|name> [<0xVA|name> ...] [--size N]` prints the target's code of one or more procedures (by address,
+decorated name, exact name, `::last` component, or substring; or `--size N` bytes at a raw address), separated by a
+blank line, with the same naming: functions, publics, globals, imports (`[KERNEL32.dll!Sleep]`), narrow (`"..."`)
+and wide UTF-16LE (`L"..."`) string literals printed in full, `__real@`/`__xmm@` (and unnamed `.rdata`) floating
+constants with their decoded float/double values (`__real@3f800000 (1.0f)`), `name+0x10`.
 
 ## Compiler temporaries (`$T<n>`) and the precompiled header
 
@@ -396,8 +421,12 @@ target's addresses, each item that counts:
 - a vtable that is `MATCH` and claimed;
 - the `.rtc` sections of a unit that claims anything, when `MATCH`.
 
-A header's function compiled by several units is spliced once. A function counts only when it also passes the code
-rules: the gate runs the rule checker over `src\` once ([rules.md](rules.md)), and a claimed `MATCH` function with
+A header's function compiled by several units follows the linker: when the module that owns the kept copy is a unit
+under `src\`, only its copy decides (it is the copy checked for claims and spliced into the gate; other units'
+`SHARED` copies are reported without failing). When the owning module is not a unit under `src\`, a claimed `SHARED`
+function counts in `--all` and `--gate` if at least one unit's copy is `MATCH` (the gate splices that matching copy
+once, and other units' non-`MATCH` `SHARED` copies are reported without failing); it fails only when no unit produces
+`MATCH`. A function counts only when it also passes the code rules: the gate runs the rule checker over `src\` once ([rules.md](rules.md)), and a claimed `MATCH` function with
 an error finding inside its body is not spliced and fails the gate (fix it, or mark it `// pending:`); an error
 outside any function's body (a type defined twice, a scattered `extern`, an annotation) fails the gate too. An item's bytes are our object section's, and each
 relocated field gets the value the linker writes, computed from our referent: its address in the target (a
@@ -423,8 +452,10 @@ gate: PASS
 ## Limitations
 
 - Two statics of the module with the same undecorated name and size are `EXTRA` (ambiguous) until they differ.
-- A SHARED function compares our copy with the kept one; a header inline function's annotation lives in its header
-  and is checked in every unit that compiles it.
+- A SHARED function compares our copy with the kept one; a header inline function's annotation lives in its header.
+  When the module that owns the kept copy is a unit under `src\`, its copy decides; when it is not, `--all` and
+  `--gate` count a claimed `SHARED` function if at least one unit's copy is `MATCH`, while a single-unit run checks
+  only that unit's copy.
 - A deps record does not see a file that would now shadow one the compile read (`--rebuild`); a file replaced by
   another of the same size and time is not seen either.
 - A run checks the precompiled header once: a header of it edited during a run is seen by the next run.

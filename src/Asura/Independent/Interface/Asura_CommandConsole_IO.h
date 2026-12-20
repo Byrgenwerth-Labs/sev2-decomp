@@ -21,8 +21,8 @@ public:
     virtual float GetBorderX() const;
     virtual void SetTexture(int);
     virtual void SetBackgroundColour(unsigned int);
-    virtual bool SetFont(int);
     virtual void SetFont(const char *);
+    virtual bool SetFont(int);
     virtual const wchar_t *GetLineSplitPoint(const wchar_t *) = 0;
     virtual float GetBottomY() const;
     virtual unsigned int GetFirstLineToDisplay();

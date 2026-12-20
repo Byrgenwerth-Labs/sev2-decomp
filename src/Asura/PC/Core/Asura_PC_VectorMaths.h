@@ -641,16 +641,16 @@ public:
 
 
 
+// match: 0x00D56D20
+// Asura_AVector3::Lerp
+inline void Asura_AVector3::Lerp(const Asura_AVector3 &xFrom, const Asura_AVector3 &xTo, const float fWeight)
+{
+    const float fFromWeight = 1.0f - fWeight;
 
-
-
-
-
-
-
-
-
-
+    m_fX = xFrom.m_fX * fFromWeight + xTo.m_fX * fWeight;
+    m_fY = xFrom.m_fY * fFromWeight + xTo.m_fY * fWeight;
+    m_fZ = xFrom.m_fZ * fFromWeight + xTo.m_fZ * fWeight;
+}
 
 
 
@@ -821,6 +821,7 @@ public:
 
 
 class Asura_AMatrix3x3 {
+    friend class Asura_AVector3;
     Asura_AVector3 m_xC0;
     Asura_AVector3 m_xC1;
     Asura_AVector3 m_xC2;
@@ -994,19 +995,18 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00D56E00
+// Asura_AVector3::operator*
+inline Asura_AVector3 Asura_AVector3::operator*(const Asura_AMatrix3x3 &xM) const
+{
+    Asura_AVector3 xO;
+    xO.m_afQ = _mm_add_ps(
+        _mm_mul_ps(_mm_shuffle_ps(m_afQ, m_afQ, _MM_SHUFFLE(0, 0, 0, 0)), xM.m_xC0.m_afQ),
+        _mm_add_ps(
+            _mm_mul_ps(_mm_shuffle_ps(m_afQ, m_afQ, _MM_SHUFFLE(1, 1, 1, 1)), xM.m_xC1.m_afQ),
+            _mm_mul_ps(_mm_shuffle_ps(m_afQ, m_afQ, _MM_SHUFFLE(2, 2, 2, 2)), xM.m_xC2.m_afQ)));
+    return xO;
+}
 
 
 

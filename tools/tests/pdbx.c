@@ -642,12 +642,24 @@ static int test_fixture(const char *dir, const char *out) {
     Tables ts;
     memset(&ts, 0, sizeof ts);
     ts.dir = (char *)out;
+    ts.exe = exe;
     char *to_fast[] = {"FastHelper"}, *from_entry[] = {"--from", "fixture_entry"}, *nobody[] = {"Shape::Area"},
          *unknown[] = {"NoSuchFunction"};
     CHECK_U64((u64)cmd_xref(&ts, 1, to_fast), 0);
     CHECK_U64((u64)cmd_xref(&ts, 2, from_entry), 0);
     CHECK_U64((u64)cmd_xref(&ts, 1, nobody), 0);
     CHECK_U64((u64)cmd_xref(&ts, 1, unknown), 1);
+    /* batched func, module --cards, and data */
+    char *batch_fn[] = {"Base::Get", "Shape::Get"};
+    CHECK_U64((u64)cmd_func(&ts, 2, batch_fn), 0);
+    char *mod_cards[] = {"pdbx_fixture.obj", "--cards"};
+    CHECK_U64((u64)cmd_module(&ts, 2, mod_cards), 0);
+    char *data_typed[] = {"Shape::s_iCount"};
+    CHECK_U64((u64)cmd_data(&ts, 1, data_typed), 0);
+    char *data_raw[] = {"Shape::s_iCount", "--as", "int", "--count", "1"};
+    CHECK_U64((u64)cmd_data(&ts, 5, data_raw), 0);
+    char *data_missing[] = {"NoSuchGlobalSymbol"};
+    CHECK_U64((u64)cmd_data(&ts, 1, data_missing), 1);
     for (int i = 0; i < T_COUNT; i++)
         if (ts.loaded[i]) tsv_free(&ts.t[i]);
 

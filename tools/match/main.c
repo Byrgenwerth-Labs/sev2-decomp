@@ -36,7 +36,8 @@ typedef struct {
     bool diff_all;
     bool temp_offset;
     bool disasm;
-    u32 disasm_va, disasm_size;
+    StrList disasm_targets;
+    u32 disasm_size;
 } Options;
 
 static int usage(void) {
@@ -44,15 +45,61 @@ static int usage(void) {
             "usage: match.exe <src/unit.cpp> [--summary] [--diff <name|0xVA> | --diff-all | --temp-offset] [--cmd] [--keep] [--verbose] [--rebuild]\n"
             "       match.exe --all [--summary] [--keep] [--verbose] [--rebuild] [--jobs N]\n"
             "       match.exe --gate [--report <report.json>] [--keep] [--rebuild] [--jobs N]\n"
-            "       match.exe --disasm 0x<va> [--size N]\n");
+            "       match.exe --disasm <0xVA|name> [<0xVA|name> ...] [--size N]\n");
     return 2;
 }
 
 typedef struct {
+    u32 va;
+    char *name;
+    char *owner_object;
+    bool matched;
+    u32 nfailed;
+    char *first_unit;
+    Status first_status;
+} SharedClaim;
+
+typedef struct {
     u32 counts[ST_COUNT], shared[ST_COUNT], globals[ST_COUNT], rtcs[ST_COUNT], vtables[ST_COUNT];
     u32 instances, claims, data_claims, vtable_claims, claims_failed, annot_errors;
+    VEC(SharedClaim) shared_claims;
+    U32Map shared_claim_idx; /* va -> index + 1 into shared_claims */
     Gate *gate; /* --gate */
 } Totals;
+
+static void record_shared_claim(Totals *tot, const Unit *u, const FuncResult *f) {
+    bool inserted = false;
+    u64 *slot = umap_put(&tot->shared_claim_idx, f->va, &inserted);
+    SharedClaim *sc;
+    if (inserted) {
+        sc = vec_push_zero(&tot->shared_claims);
+        *slot = tot->shared_claims.len;
+        sc->va = f->va;
+        sc->name = xstrdup(f->name ? f->name : "?");
+        sc->owner_object = xstrdup(f->owner ? f->owner->object : "another module");
+    } else {
+        sc = &tot->shared_claims.data[*slot - 1];
+    }
+    if (f->status == ST_MATCH) {
+        sc->matched = true;
+    } else {
+        if (!sc->nfailed) {
+            sc->first_unit = xstrdup(u->rel);
+            sc->first_status = f->status;
+        }
+        sc->nfailed++;
+    }
+}
+
+static void totals_free(Totals *tot) {
+    for (size_t i = 0; i < tot->shared_claims.len; i++) {
+        free(tot->shared_claims.data[i].name);
+        free(tot->shared_claims.data[i].owner_object);
+        free(tot->shared_claims.data[i].first_unit);
+    }
+    vec_free(&tot->shared_claims);
+    umap_free(&tot->shared_claim_idx);
+}
 
 static void print_counts(StrBuf *sb, const u32 counts[ST_COUNT]) {
     bool any = false;
@@ -184,6 +231,19 @@ static int run_unit(Ctx *c, Job *j, const Options *o, bool quiet, Totals *tot) {
     StrList errors = {0};
     scan_annotations(c, &u, &annots, &errors);
     u32 failed = annot_check(c, &u, &annots, &r, &errors);
+    /* In multi-unit runs (--all / --gate), a claimed SHARED function whose owning module is not a unit counts if
+     * any unit's copy is MATCH: defer its failure judgement until all units have been compared. */
+    if (quiet) {
+        for (size_t i = 0; i < r.nfuncs; i++) {
+            FuncResult *f = &r.funcs[i];
+            if (!f->shared || !f->claimed || !f->pdb || unit_exists_for_module(c, f->owner)) continue;
+            record_shared_claim(tot, &u, f);
+            if (f->claim_failed) {
+                f->claim_failed = false;
+                if (failed) failed--;
+            }
+        }
+    }
     u32 claims = 0, instances = 0, data_claims = 0, vtable_claims = 0;
     for (size_t i = 0; i < r.nfuncs; i++) {
         claims += r.funcs[i].claimed;
@@ -393,10 +453,7 @@ static bool parse_args(int argc, char **argv, Options *o) {
             o->temp_offset = true;
         } else if (strcmp(a, "--disasm") == 0 && i + 1 < argc) {
             o->disasm = true;
-            if (!str_parse_u32(argv[++i], &o->disasm_va)) {
-                fprintf(stderr, "match: --disasm: \"%s\" is not an address\n", argv[i]);
-                return false;
-            }
+            if (!str_prefix(argv[i + 1], "--")) vec_push(&o->disasm_targets, xstrdup(argv[++i]));
         } else if (strcmp(a, "--size") == 0 && i + 1 < argc) {
             if (!str_parse_u32(argv[++i], &o->disasm_size)) {
                 fprintf(stderr, "match: --size: \"%s\" is not a number\n", argv[i]);
@@ -405,6 +462,8 @@ static bool parse_args(int argc, char **argv, Options *o) {
         } else if (a[0] == '-' && a[1] == '-') {
             fprintf(stderr, "match: unknown option %s\n", a);
             return false;
+        } else if (o->disasm) {
+            vec_push(&o->disasm_targets, xstrdup(a));
         } else if (!o->unit) {
             o->unit = a;
         } else {
@@ -414,6 +473,7 @@ static bool parse_args(int argc, char **argv, Options *o) {
     }
     int modes = (o->unit != NULL) + o->all + o->gate + o->disasm;
     if (modes != 1) return false;
+    if (o->disasm && !o->disasm_targets.len) return false;
     if ((o->diff || o->diff_all || o->temp_offset || o->cmd) && !o->unit) return false;
     if ((o->diff != NULL) + o->diff_all + o->temp_offset > 1) return false;
     if (o->report && !o->gate) return false;
@@ -423,11 +483,15 @@ static bool parse_args(int argc, char **argv, Options *o) {
 
 static int run(int argc, char **argv) {
     Options o;
-    if (!parse_args(argc, argv, &o)) return usage();
+    if (!parse_args(argc, argv, &o)) {
+        strlist_free(&o.disasm_targets);
+        return usage();
+    }
     Ctx c;
     if (!ctx_open(&c, !o.cmd)) {
         fprintf(stderr, "match: %s\n", err_msg());
         ctx_close(&c);
+        strlist_free(&o.disasm_targets);
         return 2;
     }
     c.keep = o.keep;
@@ -436,9 +500,15 @@ static int run(int argc, char **argv) {
     int rc = 0;
     Totals tot = {0};
     if (o.disasm) {
-        if (!view_disasm(&c, o.disasm_va, o.disasm_size)) {
-            fprintf(stderr, "match: %s\n", err_msg());
-            rc = 2;
+        bool printed = false;
+        for (size_t i = 0; i < o.disasm_targets.len; i++) {
+            if (printed) printf("\n");
+            if (!view_disasm_target(&c, o.disasm_targets.data[i], o.disasm_size)) {
+                fprintf(stderr, "match: %s\n", err_msg());
+                rc = 2;
+            } else {
+                printed = true;
+            }
         }
     } else if (o.unit) {
         StrList units = {0};
@@ -454,6 +524,21 @@ static int run(int argc, char **argv) {
         }
         int r = run_units(&c, &units, &o, true, &tot);
         if (r > rc) rc = r;
+        for (size_t i = 0; i < tot.shared_claims.len; i++) {
+            const SharedClaim *sc = &tot.shared_claims.data[i];
+            if (sc->matched) continue;
+            tot.claims_failed++;
+            if (rc < 1) rc = 1;
+            printf("SHARED   0x%08X  %s  claimed in %u unit%s (first %s: %s) and MATCH in none; owner %s is not a unit\n",
+                   sc->va, sc->name, sc->nfailed, sc->nfailed == 1 ? "" : "s", sc->first_unit ? sc->first_unit : "?",
+                   status_name(sc->first_status), sc->owner_object);
+            if (tot.gate) {
+                char *why = xprintf("0x%08X %s: claimed SHARED function did not MATCH in any of %u unit%s", sc->va,
+                                    sc->name, sc->nfailed, sc->nfailed == 1 ? "" : "s");
+                gate_problem(tot.gate, sc->first_unit ? sc->first_unit : "(shared)", why);
+                free(why);
+            }
+        }
         for (size_t i = 0; i < unmapped.len; i++) {
             printf("NOMODULE %s  (no module of the PDB has this source)\n", unmapped.data[i]);
         }
@@ -485,6 +570,8 @@ static int run(int argc, char **argv) {
             rc = g > rc ? g : rc;
         }
     }
+    totals_free(&tot);
+    strlist_free(&o.disasm_targets);
     ctx_close(&c);
     return rc;
 }

@@ -153,10 +153,68 @@ static void print_local(const Tsv *l, u32 r) {
     printf("  %-11s %-12s %*s%s%s\n", kind, where, 2 * depth, "", decl, extra);
 }
 
-static void func_card(Tables *ts, u32 r) {
+/* Fast lookup of thunks and vtables by target VA when printing multiple function cards (batched func, module --cards). */
+typedef struct {
+    u32 va;
+    u32 row;
+} VaRow;
+
+typedef struct {
+    VaRow *thunks;
+    size_t nthunks;
+    VaRow *vtables;
+    size_t nvtables;
+} CardIndex;
+
+static int cmp_varow(const void *a, const void *b) {
+    const VaRow *x = a, *y = b;
+    if (x->va != y->va) return x->va < y->va ? -1 : 1;
+    return x->row < y->row ? -1 : x->row > y->row ? 1 : 0;
+}
+
+static void card_index_build(Tables *ts, CardIndex *idx) {
+    memset(idx, 0, sizeof *idx);
+    const Tsv *th = tables_get(ts, T_THUNKS), *vt = tables_get(ts, T_VTABLES);
+    int c_th = tcol(th, "target_va"), c_vt = tcol(vt, "target_va");
+    idx->nthunks = th->nrows;
+    idx->thunks = xmalloc((th->nrows ? th->nrows : 1) * sizeof *idx->thunks);
+    for (size_t i = 0; i < th->nrows; i++) {
+        idx->thunks[i].va = (u32)num(tsv_cell(th, i, (size_t)c_th));
+        idx->thunks[i].row = (u32)i;
+    }
+    if (idx->nthunks > 1) qsort(idx->thunks, idx->nthunks, sizeof *idx->thunks, cmp_varow);
+
+    idx->nvtables = vt->nrows;
+    idx->vtables = xmalloc((vt->nrows ? vt->nrows : 1) * sizeof *idx->vtables);
+    for (size_t i = 0; i < vt->nrows; i++) {
+        idx->vtables[i].va = (u32)num(tsv_cell(vt, i, (size_t)c_vt));
+        idx->vtables[i].row = (u32)i;
+    }
+    if (idx->nvtables > 1) qsort(idx->vtables, idx->nvtables, sizeof *idx->vtables, cmp_varow);
+}
+
+static void card_index_free(CardIndex *idx) {
+    free(idx->thunks);
+    free(idx->vtables);
+    memset(idx, 0, sizeof *idx);
+}
+
+static void card_index_find(const VaRow *arr, size_t n, u32 va, U32Vec *out) {
+    out->len = 0;
+    size_t lo = 0, hi = n;
+    while (lo < hi) {
+        size_t mid = lo + (hi - lo) / 2;
+        if (arr[mid].va < va) lo = mid + 1;
+        else hi = mid;
+    }
+    while (lo < n && arr[lo].va == va) vec_push(out, arr[lo++].row);
+}
+
+static void func_card_indexed(Tables *ts, u32 r, const CardIndex *idx) {
     const Tsv *f = tables_get(ts, T_FUNCTIONS), *l = tables_get(ts, T_LOCALS), *ln = tables_get(ts, T_LINES);
     const Tsv *th = tables_get(ts, T_THUNKS), *vt = tables_get(ts, T_VTABLES);
     const char *va = tcell(f, r, "va");
+    u32 va_num = (u32)num(va);
     printf("%s  %s\n", va, tcell(f, r, "name"));
     printf("  kind        %s%s%s\n", tcell(f, r, "kind"), *tcell(f, r, "thunk_kind") ? " " : "",
            tcell(f, r, "thunk_kind"));
@@ -178,10 +236,12 @@ static void func_card(Tables *ts, u32 r) {
                tcell(f, r, "frame_flags_hex"), tcell(f, r, "dbg_start"), tcell(f, r, "dbg_end"));
     /* calls reach it through the ILT; vtables may hold it */
     U32Vec hits = {0};
-    rows_where(th, tcol(th, "target_va"), va, &hits);
+    if (idx) card_index_find(idx->thunks, idx->nthunks, va_num, &hits);
+    else rows_where(th, tcol(th, "target_va"), va, &hits);
     for (size_t i = 0; i < hits.len; i++) printf("  ilt         %s\n", tcell(th, hits.data[i], "va"));
     hits.len = 0;
-    rows_where(vt, tcol(vt, "target_va"), va, &hits);
+    if (idx) card_index_find(idx->vtables, idx->nvtables, va_num, &hits);
+    else rows_where(vt, tcol(vt, "target_va"), va, &hits);
     for (size_t i = 0; i < hits.len && i < 20; i++)
         printf("  vtable      %s slot %s (%s%s%s)\n", tcell(vt, hits.data[i], "va"), tcell(vt, hits.data[i], "slot"),
                tcell(vt, hits.data[i], "class"), *tcell(vt, hits.data[i], "for_class") ? " for " : "",
@@ -203,20 +263,35 @@ static void func_card(Tables *ts, u32 r) {
     }
 }
 
-int cmd_func(Tables *ts, const char *arg) {
-    U32Vec rows = {0};
-    find_functions(ts, arg, &rows);
-    const Tsv *f = tables_get(ts, T_FUNCTIONS);
-    int rc = 0;
-    if (!rows.len) {
-        fprintf(stderr, "pdbx: no function matches %s\n", arg);
-        rc = 1;
-    } else if (rows.len == 1) {
-        func_card(ts, rows.data[0]);
-    } else {
-        printf("%zu functions match %s:\n", rows.len, arg);
-        list_functions(f, &rows);
+int cmd_func(Tables *ts, int argc, char **argv) {
+    if (argc <= 0) {
+        fprintf(stderr, "usage: pdbx.exe func <0xVA|name|decorated name> [<0xVA|name> ...]\n");
+        return 2;
     }
+    const Tsv *f = tables_get(ts, T_FUNCTIONS);
+    CardIndex idx;
+    bool use_idx = argc > 1;
+    if (use_idx) card_index_build(ts, &idx);
+    U32Vec rows = {0};
+    int rc = 0;
+    bool printed = false;
+    for (int i = 0; i < argc; i++) {
+        find_functions(ts, argv[i], &rows);
+        if (!rows.len) {
+            fprintf(stderr, "pdbx: no function matches %s\n", argv[i]);
+            rc = 1;
+        } else if (rows.len == 1) {
+            if (printed) printf("\n");
+            func_card_indexed(ts, rows.data[0], use_idx ? &idx : NULL);
+            printed = true;
+        } else {
+            if (printed) printf("\n");
+            printf("%zu functions match %s:\n", rows.len, argv[i]);
+            list_functions(f, &rows);
+            printed = true;
+        }
+    }
+    if (use_idx) card_index_free(&idx);
     vec_free(&rows);
     return rc;
 }
@@ -352,7 +427,25 @@ static void module_card(Tables *ts, u32 r) {
     vec_free(&rows);
 }
 
-int cmd_module(Tables *ts, const char *arg) {
+int cmd_module(Tables *ts, int argc, char **argv) {
+    const char *arg = NULL;
+    bool cards = false;
+    for (int i = 0; i < argc; i++) {
+        if (strcmp(argv[i], "--cards") == 0) cards = true;
+        else if (argv[i][0] == '-' && argv[i][1] == '-') {
+            fprintf(stderr, "pdbx: module: unknown option %s\n", argv[i]);
+            return 2;
+        } else if (!arg) {
+            arg = argv[i];
+        } else {
+            fprintf(stderr, "usage: pdbx.exe module <object|index|path substring> [--cards]\n");
+            return 2;
+        }
+    }
+    if (!arg) {
+        fprintf(stderr, "usage: pdbx.exe module <object|index|path substring> [--cards]\n");
+        return 2;
+    }
     U32Vec rows = {0};
     find_modules(ts, arg, &rows);
     int rc = 0;
@@ -361,6 +454,18 @@ int cmd_module(Tables *ts, const char *arg) {
         rc = 1;
     } else if (rows.len == 1) {
         module_card(ts, rows.data[0]);
+        if (cards) {
+            U32Vec frows = {0};
+            module_functions_by_line(ts, rows.data[0], &frows);
+            CardIndex idx;
+            card_index_build(ts, &idx);
+            for (size_t i = 0; i < frows.len; i++) {
+                printf("\n");
+                func_card_indexed(ts, frows.data[i], &idx);
+            }
+            card_index_free(&idx);
+            vec_free(&frows);
+        }
     } else {
         printf("%zu modules match %s:\n", rows.len, arg);
         list_modules(ts, &rows);

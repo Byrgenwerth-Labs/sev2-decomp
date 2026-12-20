@@ -1312,6 +1312,285 @@ static int test_crc_diagnostics_and_disasm_strings(const char *base_dir) {
     return 0;
 }
 
+/* ---- Batch 3 tests: local static scope CRC diagnostics, PDB gap pairing, __LINE__Var deltas, __real@ values,
+ * batched --disasm by name, and linker-following SHARED header rule ---------------------------------------------- */
+
+static int test_batch3_match_features(const char *base_dir) {
+    char *dir = path_join(base_dir, "batch3");
+    REQUIRE(fs_mkdirs(dir));
+
+    /* 1. parse_local_static: 1..10 ('0'..'9') and >=11 ('A'..'P' + '@') */
+    char *ln = NULL;
+    u32 sc = 0;
+    CHECK(parse_local_static("?ucIgnore@?0??F@@YAXXZ@4EA", &ln, &sc) && strcmp(ln, "ucIgnore") == 0 && sc == 1);
+    free(ln);
+    CHECK(parse_local_static("?ucIgnore@?8??F@@YAXXZ@4EA", &ln, &sc) && sc == 9);
+    free(ln);
+    CHECK(parse_local_static("?ucIgnore@?9??F@@YAXXZ@4EA", &ln, &sc) && sc == 10);
+    free(ln);
+    CHECK(parse_local_static("?ucIgnore@?L@??F@@YAXXZ@4EA", &ln, &sc) && sc == 11);
+    free(ln);
+    CHECK(parse_local_static("?ucIgnore@?BE@??F@@YAXXZ@4EA", &ln, &sc) && sc == 20);
+    free(ln);
+    CHECK(parse_local_static("?ucIgnore@?GJ@??F@@YAXXZ@4EA", &ln, &sc) && sc == 105);
+    free(ln);
+    CHECK(parse_local_static("?ucIgnore@?HG@??F@@YAXXZ@4EA", &ln, &sc) && sc == 118);
+    free(ln);
+
+    /* 2. Local static scope CRC mismatch + PDB S_BLOCK32 lookup + __real@3f800000 + __real@40000000 (all-digit hex) */
+    static u8 code_sc[12] = {0xA0, 0, 0, 0, 0, 0xA0, 0, 0, 0, 0, 0xC3, 0x90}; /* mov al, [u1]; mov al, [u2]; ret; nop */
+    static u8 img[IMG_SIZE];
+    build_image(img);
+    u8 *t = img + 0x200;
+    put32(img + 0x58 + 224 + 36, 0x60000020);
+    memcpy(t, code_sc, sizeof code_sc);
+    put32(t + 1, 0x401800);
+    put32(t + 6, 0x401801);
+    /* __real@3f800000 (1.0f) at 0x401820, __real@40000000 (2.0f) at 0x401824, __real@3ff0000000000000 (1.0) at 0x401828 */
+    put32(t + 0x820, 0x3F800000u);
+    put32(t + 0x824, 0x40000000u);
+    put32(t + 0x828, 0x00000000u);
+    put32(t + 0x82C, 0x3FF00000u);
+
+    REQUIRE(write_table(dir, "modules.tsv", "# mod\tobject\tsource\tcwd\tcmd\n0\tm.obj\tC:/m.cpp\tC:/\t-Od\n"));
+    REQUIRE(write_table(dir, "functions.tsv",
+                        "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\n"
+                        "0x00401000\t12\t12\tgproc\tScopeFn\t?ScopeFn@@YAXXZ\t0\tm.obj\tc:/m.cpp\t50\n"));
+    REQUIRE(write_table(dir, "publics.tsv",
+                        "# va\tname\n"
+                        "0x00401000\t?ScopeFn@@YAXXZ\n"
+                        "0x00401820\t__real@3f800000\n"
+                        "0x00401824\t__real@40000000\n"
+                        "0x00401828\t__real@3ff0000000000000\n"));
+    REQUIRE(write_table(dir, "globals.tsv",
+                        "# va\tkind\tname\ttype_name\tmod\tfunc_va\tsize\tcontrib_mod\n"
+                        "0x00401800\tldata\tucIgnore\tunsigned char\t0\t0x00401000\t1\t0\n"));
+    /* Only 1 ucIgnore in locals.tsv (testing PDB gap pairing when code has 2 statics 0x401800 and 0x401801!) */
+    REQUIRE(write_table(dir, "locals.tsv",
+                        "# func_va\tkind\toffset\tregister\ttype_hex\ttype_name\tname\tdepth\tlength\tdecl\tva\tvalue\tparam\n"
+                        "0x00401000\tblock\t0\t\t\t\t\t0\t5\t{\t0x00401000\t\t\n"
+                        "0x00401000\tldata\t\t\t0x0020\tunsigned char\tucIgnore\t1\t\tstatic unsigned char ucIgnore\t0x00401800\t\t\n"
+                        "0x00401000\tend\t\t\t\t\t\t0\t\t}\t\t\t\n"));
+    REQUIRE(write_table(dir, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+
+    CoffReloc frels[2] = {{1, 2, COFF_REL_I386_DIR32}, {6, 3, COFF_REL_I386_DIR32}};
+    static u8 aux_sc[36];
+    memset(aux_sc, 0, sizeof aux_sc);
+    CoffSection secs[2] = {
+        {.name = ".text",
+         .raw_size = 12,
+         .nrelocs = 2,
+         .characteristics = COFF_SCN_CNT_CODE | COFF_SCN_LNK_COMDAT,
+         .data = code_sc,
+         .relocs = frels},
+        {.name = ".bss", .raw_size = 2, .characteristics = COFF_SCN_CNT_UNINIT_DATA | 0xC0000000u, .data = NULL},
+    };
+    CoffSymbol syms[4] = {
+        {.name = ".text", .section = 1, .storage_class = COFF_CLASS_STATIC, .naux = 2, .aux_kind = COFF_AUX_SECTION, .aux = aux_sc},
+        {.name = "?ScopeFn@@YAXXZ", .section = 1, .type = 0x20, .storage_class = COFF_CLASS_EXTERNAL},
+        {.name = "?ucIgnore@?8??ScopeFn@@YAXXZ@4EA", .section = 2, .value = 0, .storage_class = COFF_CLASS_STATIC},
+        {.name = "?ucIgnore@?BD@??ScopeFn@@YAXXZ@4EA", .section = 2, .value = 1, .storage_class = COFF_CLASS_STATIC},
+    };
+    Coff obj = {0};
+    obj.sections = secs;
+    obj.nsections = 2;
+    obj.symbols = syms;
+    obj.nsymbols = 4;
+    u32 dcrc = contrib_data_crc(code_sc, sizeof code_sc);
+    u32 rcrc_ours = contrib_reloc_crc(&obj, 1, NULL);
+    put32(aux_sc + 18, rcrc_ours);
+    const char *tgt_names[2] = {"?ucIgnore@?9??ScopeFn@@YAXXZ@4EA", "?ucIgnore@?BE@??ScopeFn@@YAXXZ@4EA"};
+    u32 rcrc_shifted = contrib_reloc_crc(&obj, 1, tgt_names);
+
+    char *contribs = xprintf("# va\tsize\tmod\tcharacteristics_hex\tdata_crc_hex\treloc_crc_hex\n"
+                             "0x00401000\t12\t0\t0x60501020\t0x%08X\t0x%08X\n"
+                             "0x00401800\t16\t0\t0xC0300080\t0x00000000\t0x00000000\n",
+                             dcrc, rcrc_ours);
+    REQUIRE(write_table(dir, "contribs.tsv", contribs));
+    free(contribs);
+
+    Ctx c;
+    memset(&c, 0, sizeof c);
+    REQUIRE(pdbtab_load(&c.tabs, dir, PDBTAB_ALL));
+    c.have_tabs = true;
+    REQUIRE(pe_parse(&c.pe, img, sizeof img, "batch3.exe"));
+    c.have_pe = true;
+    static u32 rels[2] = {0x1001, 0x1006};
+    c.relocs.rvas = rels;
+    c.relocs.count = 2;
+    c.dis = dis_open();
+
+    /* PDB-omitted local static gap (2 in code, 1 in PDB) resolves and matches when CRCs match */
+    UnitResult r;
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    CHECK_U64(r.counts[ST_MATCH], 1);
+    REQUIRE(r.nfuncs == 1 && r.funcs[0].nrelocs == 2);
+    u32 v0 = 0, v1 = 0;
+    CHECK(reloc_linked_value(&c, &obj, 1, 0, 0x401000, &r.funcs[0].relocs[0], &v0) && v0 == 0x401800);
+    CHECK(reloc_linked_value(&c, &obj, 1, 0, 0x401000, &r.funcs[0].relocs[1], &v1) && v1 == 0x401801);
+    unit_result_free(&r);
+
+    /* Shifted scopes (9->10, 19->20) -> ST_CRC and view_diff solves both scopes */
+    c.tabs.contribs[0].reloc_crc = rcrc_shifted;
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    CHECK_U64(r.counts[ST_CRC], 1);
+    REQUIRE(r.nfuncs == 1 && view_diff(&c, &obj, &r.funcs[0]));
+    unit_result_free(&r);
+
+    /* __real@ float/double constant naming (including all-digit hex __real@40000000) */
+    char *r1 = name_target(&c, 0x401820);
+    CHECK_STR(r1, "__real@3f800000 (1.0f)");
+    free(r1);
+    char *r2 = name_target(&c, 0x401824);
+    CHECK_STR(r2, "__real@40000000 (2.0f)");
+    free(r2);
+    char *r3 = name_target(&c, 0x401828);
+    CHECK_STR(r3, "__real@3ff0000000000000 (1.0)");
+    free(r3);
+
+    /* view_disasm_target resolves by exact name and decorated name */
+    CHECK(view_disasm_target(&c, "ScopeFn", 0));
+    CHECK(view_disasm_target(&c, "?ScopeFn@@YAXXZ", 0));
+    CHECK(!view_disasm_target(&c, "NoSuchFuncName", 0));
+
+    /* 3. __LINE__Var delta in compare_unit + add reg, imm delta in view_diff */
+    static u8 code_ln[10] = {0xA1, 0, 0, 0, 0, 0x83, 0xC0, 0x05, 0xC3, 0x90}; /* mov eax, [__LINE__Var]; add eax, 5; ret; nop */
+    static u8 lv_ours[4] = {100, 0, 0, 0};
+    memcpy(t, code_ln, sizeof code_ln);
+    put32(t + 1, 0x401840);
+    t[7] = 0x08; /* target has add eax, 8 */
+    put32(t + 0x840, 105); /* target __LINE__Var = 105 (ours = 100, delta +5) */
+
+    char *dir2 = path_join(dir, "linevar");
+    REQUIRE(fs_mkdirs(dir2));
+    REQUIRE(write_table(dir2, "modules.tsv", "# mod\tobject\tsource\tcwd\tcmd\n0\tm.obj\tC:/m.cpp\tC:/\t-Od\n"));
+    REQUIRE(write_table(dir2, "functions.tsv",
+                        "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\n"
+                        "0x00401000\t10\t10\tgproc\tLineFn\t?LineFn@@YAXXZ\t0\tm.obj\tc:/m.cpp\t105\n"));
+    REQUIRE(write_table(dir2, "publics.tsv",
+                        "# va\tname\n"
+                        "0x00401000\t?LineFn@@YAXXZ\n"
+                        "0x00401840\t?__LINE__Var@?1??LineFn@@YAXXZ@4JA\n"));
+    REQUIRE(write_table(dir2, "globals.tsv", "# va\tkind\tname\tmod\n"));
+    REQUIRE(write_table(dir2, "contribs.tsv", "# va\tsize\tmod\tdata_crc_hex\treloc_crc_hex\n"));
+    REQUIRE(write_table(dir2, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+
+    Ctx c2;
+    memset(&c2, 0, sizeof c2);
+    REQUIRE(pdbtab_load(&c2.tabs, dir2, PDBTAB_ALL));
+    c2.have_tabs = true;
+    REQUIRE(pe_parse(&c2.pe, img, sizeof img, "linevar.exe"));
+    c2.have_pe = true;
+    static u32 rels2[1] = {0x1001};
+    c2.relocs.rvas = rels2;
+    c2.relocs.count = 1;
+    c2.dis = dis_open();
+
+    CoffReloc lrel = {1, 1, COFF_REL_I386_DIR32};
+    CoffSection lsecs[2] = {
+        {.name = ".text", .raw_size = 10, .nrelocs = 1, .characteristics = COFF_SCN_CNT_CODE, .data = code_ln, .relocs = &lrel},
+        {.name = ".data", .raw_size = 4, .characteristics = COFF_SCN_CNT_INIT_DATA, .data = lv_ours},
+    };
+    CoffSymbol lsyms[2] = {
+        {.name = "?LineFn@@YAXXZ", .section = 1, .type = 0x20, .storage_class = COFF_CLASS_EXTERNAL},
+        {.name = "?__LINE__Var@?1??LineFn@@YAXXZ@4JA", .section = 2, .value = 0, .storage_class = COFF_CLASS_EXTERNAL},
+    };
+    Coff lobj = {0};
+    lobj.sections = lsecs;
+    lobj.nsections = 2;
+    lobj.symbols = lsyms;
+    lobj.nsymbols = 2;
+
+    compare_unit(&c2, &c2.tabs.modules[0], &lobj, &r);
+    REQUIRE(r.nfuncs == 1 && r.funcs[0].nrelocs == 1);
+    CHECK(r.funcs[0].relocs[0].state == REF_WRONG);
+    CHECK(r.funcs[0].relocs[0].detail &&
+          strstr(r.funcs[0].relocs[0].detail, "ours line 100, the target's line 105 (delta +5)") != NULL);
+    REQUIRE(view_diff(&c2, &lobj, &r.funcs[0]));
+    unit_result_free(&r);
+
+    /* 4. Linker-following SHARED rule: owner exists under src\ -> non-owner SHARED claim does not fail */
+    char *src_root = path_join(dir, "src");
+    REQUIRE(fs_mkdirs(src_root));
+    char *owner_file = path_join(src_root, "owner.cpp");
+    char *hdr_file = path_join(src_root, "shared.h");
+    REQUIRE(fs_write_atomic(owner_file, "void dummy() {}\n", 16));
+    static const char hdr_src[] = "// match: 0x00401000\ninline void SharedFn() {}\n";
+    REQUIRE(fs_write_atomic(hdr_file, hdr_src, sizeof hdr_src - 1));
+
+    char *dir3 = path_join(dir, "shared_rule");
+    REQUIRE(fs_mkdirs(dir3));
+    REQUIRE(write_table(dir3, "modules.tsv",
+                        "# mod\tobject\tsource\tcwd\tcmd\n"
+                        "0\towner.obj\tc:/asura/owner.cpp\tc:/asura\t-Od\n"
+                        "1\tother.obj\tc:/asura/other.cpp\tc:/asura\t-Od\n"
+                        "2\tabsent.obj\tc:/asura/absent.cpp\tc:/asura\t-Od\n"));
+    REQUIRE(write_table(dir3, "functions.tsv",
+                        "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\n"
+                        "0x00401000\t10\t10\tgproc\tSharedFn\t?SharedFn@@YAXXZ\t0\towner.obj\n"
+                        "0x00401020\t10\t10\tgproc\tAbsentFn\t?AbsentFn@@YAXXZ\t2\tabsent.obj\n"));
+    REQUIRE(write_table(dir3, "publics.tsv", "# va\tname\n"));
+    REQUIRE(write_table(dir3, "globals.tsv", "# va\tkind\tname\tmod\n"));
+    REQUIRE(write_table(dir3, "contribs.tsv", "# va\tsize\tmod\tdata_crc_hex\treloc_crc_hex\n"));
+    REQUIRE(write_table(dir3, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+
+    Ctx c3;
+    memset(&c3, 0, sizeof c3);
+    c3.root = dir;
+    c3.src_dir = src_root;
+    char *pm_text = xprintf("c:/asura/\t%s\\\n", src_root);
+    REQUIRE(pathmap_parse(&c3.paths, pm_text, "test", NULL, NULL));
+    free(pm_text);
+    REQUIRE(pdbtab_load(&c3.tabs, dir3, PDBTAB_ALL));
+    c3.have_tabs = true;
+    CHECK(unit_exists_for_module(&c3, &c3.tabs.modules[0]));
+    CHECK(!unit_exists_for_module(&c3, &c3.tabs.modules[2]));
+
+    AnnotList annots = {0};
+    StrList errors = {0};
+    REQUIRE(annot_scan(hdr_file, &annots, &errors));
+    FuncResult fr_sh = {.pdb = &c3.tabs.funcs[0],
+                        .va = 0x00401000,
+                        .shared = true,
+                        .owner = &c3.tabs.modules[0],
+                        .status = ST_DIFF};
+    UnitResult ur_sh = {.funcs = &fr_sh, .nfuncs = 1};
+    Unit u_other = {.path = "other.cpp", .mod = &c3.tabs.modules[1]};
+    /* Owner IS a unit -> non-owner DIFF does not fail claim */
+    u32 failed_owner_exists = annot_check(&c3, &u_other, &annots, &ur_sh, &errors);
+    CHECK_U64(failed_owner_exists, 0);
+    CHECK(!fr_sh.claim_failed);
+
+    /* Owner is NOT a unit -> single-unit DIFF fails claim */
+    fr_sh.owner = &c3.tabs.modules[2];
+    u32 failed_owner_absent = annot_check(&c3, &u_other, &annots, &ur_sh, &errors);
+    CHECK_U64(failed_owner_absent, 1);
+    CHECK(fr_sh.claim_failed);
+
+    annot_list_free(&annots);
+    strlist_free(&errors);
+    pathmap_free(&c3.paths);
+    umap_free(&c3.mod_has_unit);
+    pdbtab_free(&c3.tabs);
+
+    dis_close(c2.dis);
+    pdbtab_free(&c2.tabs);
+    pe_free(&c2.pe);
+    dis_close(c.dis);
+    pdbtab_free(&c.tabs);
+    pe_free(&c.pe);
+    for (size_t i = 0; i < c.nlocal_statics; i++) free(c.local_statics[i].name);
+    free(c.local_statics);
+    umap_free(&c.local_statics_first);
+    free(owner_file);
+    free(hdr_file);
+    free(src_root);
+    free(dir2);
+    free(dir3);
+    free(dir);
+    return 0;
+}
+
 #define CHECK_STATUS(c, obj, want)                                                                               \
     do {                                                                                                          \
         const char *d_;                                                                                           \
@@ -1687,6 +1966,7 @@ static int run_tests(int argc, char **argv) {
     if (test_pch_linevar_hash(dir)) return 1;
     if (test_ilt_import_and_recursive_call(dir)) return 1;
     if (test_crc_diagnostics_and_disasm_strings(dir)) return 1;
+    if (test_batch3_match_features(dir)) return 1;
     return 0;
 }
 

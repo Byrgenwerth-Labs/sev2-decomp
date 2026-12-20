@@ -990,6 +990,7 @@ typedef enum {
     VK_CMP,
     VK_BITFIELD,
     VK_SBB, /* carry-flag boolean mask: -1 if cf_true else 0 */
+    VK_VPTR, /* loaded vtable pointer of udt_ti */
 } ValKind;
 
 typedef struct {
@@ -1009,6 +1010,7 @@ typedef struct {
     bool is_local_addr;
     bool is_vptr;
     bool is_str;
+    bool is_new_ptr;
     bool side_effect;
     u32 side_effect_line;
     i32 temp_bp;
@@ -1018,7 +1020,13 @@ typedef struct {
     u32 reloc_va;
     u32 bf_owner_ti;
     u32 bf_off;
+    const char *arr_count; /* for array-new mul/seto/neg/or byte-size computation */
 } Val;
+
+typedef struct {
+    u32 va;
+    u32 type_ti;
+} CallSite;
 
 typedef struct {
     u16 base_reg; /* X86_REG_EBP or X86_REG_EBX */
@@ -1084,6 +1092,7 @@ typedef struct {
 
     VEC(LocVar) locals;
     VEC(LocStatic) statics;
+    VEC(CallSite) callsites;
     u32 block_starts[64];
     u32 block_ends[64];
     bool block_only_ucignore[64];
@@ -1105,6 +1114,8 @@ typedef struct {
     Val cmp_lhs, cmp_rhs;
     bool cmp_is_test;
     bool cmp_is_float;
+    bool ah_has_fp_flags;
+    u8 cmp_ah_mask;
     bool has_cf;
     const char *cf_true;
     const char *cf_false;
@@ -1112,6 +1123,12 @@ typedef struct {
     int npush;
     TempSlot temps[64];
     int ntemps;
+    /* active new-expression wrapper capture */
+    bool in_new_ctor;
+    const char *new_ctor_cls;
+    const char *new_ctor_args;
+    const char *new_arr_count;
+    bool new_is_array;
 
     /* outputs */
     StrBuf init_list;
@@ -1208,6 +1225,8 @@ static void state_clear_regs(FuncCtx *fc) {
     for (int i = 0; i < 8; i++) fc->xmm[i] = val_none();
     fc->st_top = 0;
     fc->has_flags = false;
+    fc->ah_has_fp_flags = false;
+    fc->cmp_ah_mask = 0;
     fc->has_cf = false;
     fc->npush = 0;
 }
@@ -1619,6 +1638,19 @@ static MemRef resolve_mem(FuncCtx *fc, const X86Insn *in, const X86Op *op, u32 i
                     }
                 }
             }
+            /* __LINE__Var static (in publics.tsv, not globals.tsv) */
+            if (!is_write && op->size == 4) {
+                const u64 *pr = umap_get(&lc->pub_by_va, va);
+                if (pr && str_prefix(tsv_cell(lc->t_pub, *pr, (size_t)lc->cp_name), "?__LINE__Var@")) {
+                    const u8 *lp = pe_va_ptr(&lc->pe, va, 4);
+                    if (lp) {
+                        mr.ok = true;
+                        mr.ti = 0x0074;
+                        mr.read_val = val_int((i32)rd32(lp), 4);
+                        return mr;
+                    }
+                }
+            }
             /* Floating-point constant in .rdata (__real@...) */
             if (!is_write && (op->size == 4 || op->size == 8)) {
                 const u64 *pr = umap_get(&lc->pub_by_va, va);
@@ -1649,11 +1681,24 @@ static MemRef resolve_mem(FuncCtx *fc, const X86Insn *in, const X86Op *op, u32 i
         return mr;
     }
 
-    /* 3. [base + disp] (deref pointer, member access, reference access) */
+    /* 3. [base + disp] (deref pointer, member access, reference access, vtable slot lookup) */
     if (op->base != X86_REG_INVALID && op->index == X86_REG_INVALID) {
         int b = reg_to_gpr(op->base);
         if (b < 0 || fc->gpr[b].kind == VK_NONE) return mr;
         const Val *bv = &fc->gpr[b];
+        if (bv->kind == VK_VPTR && !is_write && op->disp >= 0) {
+            u32 mfunc_ti = 0;
+            const char *vname = find_vmethod(lc, bv->udt_ti, (u32)op->disp, &mfunc_ti, 0);
+            if (vname) {
+                mr.ok = true;
+                mr.is_vptr = true;
+                mr.ti = mfunc_ti;
+                mr.read_val = val_expr(arena_strdup(&fc->ar, vname), mfunc_ti, 4, 15);
+                mr.read_val.is_vptr = true;
+                return mr;
+            }
+            return mr;
+        }
         if (bv->kind == VK_ADDR) {
             i64 tot = (i64)bv->addr_off + op->disp;
             if (tot >= 0 && bv->udt_ti) {
@@ -1667,7 +1712,13 @@ static MemRef resolve_mem(FuncCtx *fc, const X86Insn *in, const X86Op *op, u32 i
                     mr.ti = mh.ti;
                     mr.lval = bv->is_this ? mh.path
                                           : arena_printf(&fc->ar, "%s%s%s", bv->expr, bv->is_ref ? "." : "->", mh.path);
-                    if (mh.is_bitfield_word) {
+                    if (mh.is_vptr && !is_write) {
+                        Val vv = val_none();
+                        vv.kind = VK_VPTR;
+                        vv.udt_ti = bv->udt_ti;
+                        vv.size = 4;
+                        mr.read_val = vv;
+                    } else if (mh.is_bitfield_word) {
                         Val v = val_none();
                         v.kind = VK_BITFIELD;
                         v.expr = mr.lval;
@@ -1679,6 +1730,16 @@ static MemRef resolve_mem(FuncCtx *fc, const X86Insn *in, const X86Op *op, u32 i
                     } else {
                         mr.read_val = make_var_val(fc, mr.lval, mh.ti, op->size, false);
                     }
+                    return mr;
+                }
+                if (tot == 0 && !is_write && op->size == 4 && find_vmethod(lc, bv->udt_ti, 0, NULL, 0) != NULL) {
+                    mr.ok = true;
+                    mr.is_vptr = true;
+                    Val vv = val_none();
+                    vv.kind = VK_VPTR;
+                    vv.udt_ti = bv->udt_ti;
+                    vv.size = 4;
+                    mr.read_val = vv;
                     return mr;
                 }
             }
@@ -1894,11 +1955,36 @@ static const char *setcc_op(u32 id) {
     }
 }
 
-static bool is_jcc(u32 id) { return jcc_op(id, false, false) != NULL; }
+static bool is_jcc(u32 id) {
+    return jcc_op(id, false, false) != NULL || id == X86_INS_JP || id == X86_INS_JNP;
+}
+
+static const char *fp_ah_jcc_op(u8 mask, u32 jcc_id, bool invert) {
+    /* Taken-branch condition for x87 fnstsw / SSE2 lahf + `test ah, mask` + jcc. */
+    const char *taken = NULL, *fall = NULL;
+    if (mask == 0x44) { /* ZF|PF (C3|C2): odd parity (jnp) iff equal; even parity (jp) iff != or NaN */
+        if (jcc_id == X86_INS_JP) { taken = "!="; fall = "=="; }
+        else if (jcc_id == X86_INS_JNP) { taken = "=="; fall = "!="; }
+    } else if (mask == 0x41) { /* C3|C0: 0 if >; 1 bit if < or ==; 2 bits if NaN */
+        if (jcc_id == X86_INS_JP || jcc_id == X86_INS_JE) { taken = ">"; fall = "<="; }
+        else if (jcc_id == X86_INS_JNP || jcc_id == X86_INS_JNE) { taken = "<="; fall = ">"; }
+    } else if (mask == 0x05) { /* C2|C0: 0 if >=; 1 bit if <; 2 bits if NaN */
+        if (jcc_id == X86_INS_JP || jcc_id == X86_INS_JE) { taken = ">="; fall = "<"; }
+        else if (jcc_id == X86_INS_JNP || jcc_id == X86_INS_JNE) { taken = "<"; fall = ">="; }
+    } else if (mask == 0x01) { /* C0: 1 if < */
+        if (jcc_id == X86_INS_JE) { taken = ">="; fall = "<"; }
+        else if (jcc_id == X86_INS_JNE) { taken = "<"; fall = ">="; }
+    } else if (mask == 0x40) { /* C3: 1 if == */
+        if (jcc_id == X86_INS_JE) { taken = "!="; fall = "=="; }
+        else if (jcc_id == X86_INS_JNE) { taken = "=="; fall = "!="; }
+    }
+    return invert ? fall : taken;
+}
 
 static const char *format_condition(FuncCtx *fc, u32 jcc_id, bool invert) {
     if (!fc->has_flags) return NULL;
-    const char *op = jcc_op(jcc_id, invert, fc->cmp_is_float);
+    const char *op = fc->cmp_ah_mask ? fp_ah_jcc_op(fc->cmp_ah_mask, jcc_id, invert)
+                                     : jcc_op(jcc_id, invert, fc->cmp_is_float);
     if (!op) return NULL;
     const Val *l = &fc->cmp_lhs, *r = &fc->cmp_rhs;
     if (fc->cmp_is_test) {
@@ -1968,7 +2054,105 @@ static bool is_dtor_name(const char *name, const char *cls) {
 
 /* ---- call lifting ----------------------------------------------------------------------------------------------- */
 
-static bool lift_call(FuncCtx *fc, const X86Insn *in, u32 insn_off, u32 line, size_t *idx_io) {
+static i64 find_insn_at_va(const FuncCtx *fc, u32 va, u32 epilogue_va);
+static bool lift_one_insn(FuncCtx *fc, size_t *idx_io, u32 epilogue_va, bool *stop_for_branch);
+
+static u32 find_callsite_ti(const FuncCtx *fc, u32 call_va) {
+    for (size_t i = 0; i < fc->callsites.len; i++) {
+        if (fc->callsites.data[i].va == call_va) return fc->callsites.data[i].type_ti;
+    }
+    return 0;
+}
+
+static bool try_lift_new_wrapper(FuncCtx *fc, size_t *idx_io, u32 epilogue_va, bool is_arr_new) {
+    LiftCtx *lc = fc->lc;
+    size_t i1 = *idx_io + 1;
+    if (i1 + 4 >= fc->ninsns) return false;
+    const X86Insn *m1 = &fc->insns[i1], *c2 = &fc->insns[i1 + 1], *j3 = &fc->insns[i1 + 2];
+    if (m1->id != X86_INS_MOV || m1->ops[0].kind != X86OP_MEM || m1->ops[0].base != X86_REG_EBP ||
+        m1->ops[0].index != X86_REG_INVALID || m1->ops[0].disp >= 0 || m1->ops[1].kind != X86OP_REG ||
+        m1->ops[1].reg != X86_REG_EAX)
+        return false;
+    i32 t_raw = (i32)m1->ops[0].disp;
+    if (c2->id != X86_INS_CMP || c2->ops[0].kind != X86OP_MEM || c2->ops[0].base != X86_REG_EBP ||
+        c2->ops[0].disp != t_raw || c2->ops[1].kind != X86OP_IMM || c2->ops[1].imm != 0)
+        return false;
+    if (j3->id != X86_INS_JE || j3->ops[0].kind != X86OP_IMM) return false;
+    i64 l_null = find_insn_at_va(fc, (u32)j3->ops[0].imm, epilogue_va);
+    if (l_null <= (i64)(i1 + 3) || l_null >= (i64)fc->ninsns) return false;
+    const X86Insn *mnull = &fc->insns[l_null];
+    const X86Insn *jdone = &fc->insns[l_null - 1];
+    const X86Insn *mres = &fc->insns[l_null - 2];
+    if (mnull->id != X86_INS_MOV || mnull->ops[0].kind != X86OP_MEM || mnull->ops[0].base != X86_REG_EBP ||
+        mnull->ops[0].disp >= 0 || mnull->ops[1].kind != X86OP_IMM || mnull->ops[1].imm != 0)
+        return false;
+    i32 t_res = (i32)mnull->ops[0].disp;
+    if (jdone->id != X86_INS_JMP || jdone->ops[0].kind != X86OP_IMM ||
+        find_insn_at_va(fc, (u32)jdone->ops[0].imm, epilogue_va) != l_null + 1)
+        return false;
+    if (mres->id != X86_INS_MOV || mres->ops[0].kind != X86OP_MEM || mres->ops[0].base != X86_REG_EBP ||
+        mres->ops[0].disp != t_res || mres->ops[1].kind != X86OP_REG)
+        return false;
+
+    Val np = val_none();
+    np.kind = VK_ADDR;
+    np.is_new_ptr = true;
+    np.expr = "__new_ptr";
+    np.size = 4;
+    np.prec = 15;
+    temp_set(fc, t_raw, np);
+
+    size_t prev_stmts = fc->out->stmts.len;
+    u32 prev_unrec = fc->out->insn_unrec;
+    fc->in_new_ctor = true;
+    fc->new_ctor_cls = NULL;
+    fc->new_ctor_args = NULL;
+    fc->new_arr_count = NULL;
+    fc->new_is_array = is_arr_new;
+    bool ok = true;
+    for (size_t k = i1 + 3; k < (size_t)(l_null - 2); k++) {
+        bool br = false;
+        if (!lift_one_insn(fc, &k, epilogue_va, &br)) {
+            ok = false;
+            break;
+        }
+    }
+    fc->in_new_ctor = false;
+    if (ok && fc->new_ctor_cls && fc->out->insn_unrec == prev_unrec && fc->out->stmts.len == prev_stmts) {
+        const char *nexpr;
+        if (fc->new_is_array) {
+            nexpr = arena_printf(&fc->ar, "new %s[%s]", fc->new_ctor_cls,
+                                 fc->new_arr_count ? fc->new_arr_count : "");
+        } else if (fc->new_ctor_args && *fc->new_ctor_args) {
+            nexpr = arena_printf(&fc->ar, "new %s(%s)", fc->new_ctor_cls, fc->new_ctor_args);
+        } else {
+            nexpr = arena_printf(&fc->ar, "new %s", fc->new_ctor_cls);
+        }
+        Val nv = val_none();
+        nv.kind = VK_ADDR;
+        nv.expr = nexpr;
+        nv.size = 4;
+        nv.prec = 13;
+        const u64 *cv = smap_get(&lc->class_ti_by_name, fc->new_ctor_cls);
+        if (cv) nv.udt_ti = (u32)*cv;
+        temp_set(fc, t_res, nv);
+        fc->gpr[0] = val_none();
+        fc->gpr[1] = val_none();
+        fc->gpr[2] = val_none();
+        fc->has_flags = false;
+        fc->ah_has_fp_flags = false;
+        fc->cmp_ah_mask = 0;
+        fc->has_cf = false;
+        *idx_io = (size_t)l_null;
+        return true;
+    }
+    for (size_t k = prev_stmts; k < fc->out->stmts.len; k++) free(fc->out->stmts.data[k].text);
+    fc->out->stmts.len = prev_stmts;
+    fc->out->insn_unrec = prev_unrec;
+    return false;
+}
+
+static bool lift_call(FuncCtx *fc, const X86Insn *in, u32 insn_off, u32 line, u32 epilogue_va, size_t *idx_io) {
     LiftCtx *lc = fc->lc;
     const X86Op *op0 = &in->ops[0];
     const char *callee_name = NULL;
@@ -1980,6 +2164,8 @@ static bool lift_call(FuncCtx *fc, const X86Insn *in, u32 insn_off, u32 line, si
     bool is_member_call = false;
     bool is_static_call = false;
     bool is_virtual_call = false;
+    bool is_pmf_call = false;
+    bool is_fnp_call = false;
     Val vcall_recv = val_none();
 
     if (op0->kind == X86OP_IMM) {
@@ -1996,10 +2182,50 @@ static bool lift_call(FuncCtx *fc, const X86Insn *in, u32 insn_off, u32 line, si
         is_member_call = *callee_cls != 0 && !is_static_call;
         const TypeInfo *pt = ti_info(lc, callee_ti);
         if (pt) ret_ti = pt->target_ti;
-        /* Skip _RTC_CheckEsp / _RTC_CheckStackVars / __security_check_cookie if encountered mid-body. */
+        /* Skip -RTC1 checks if encountered mid-body. */
         if (strcmp(callee_name, "_RTC_CheckEsp") == 0 || strcmp(callee_name, "_RTC_CheckStackVars") == 0 ||
             strcmp(callee_name, "__security_check_cookie") == 0)
             return true;
+        if (strcmp(callee_name, "_RTC_UninitUse") == 0) {
+            if (fc->npush > 0) fc->npush--;
+            size_t ni = *idx_io + 1;
+            if (ni < fc->ninsns && fc->insns[ni].id == X86_INS_ADD && fc->insns[ni].ops[0].kind == X86OP_REG &&
+                fc->insns[ni].ops[0].reg == X86_REG_ESP)
+                *idx_io = ni;
+            return true;
+        }
+        /* Array construction/destruction helpers: `vector constructor iterator'(ptr, size, count, ctor) */
+        if (strcmp(callee_name, "`vector constructor iterator'") == 0 ||
+            strcmp(callee_name, "`vector destructor iterator'") == 0 ||
+            strcmp(callee_name, "`eh vector constructor iterator'") == 0 ||
+            strcmp(callee_name, "`eh vector destructor iterator'") == 0) {
+            bool is_eh = str_prefix(callee_name, "`eh ");
+            bool is_vc = strstr(callee_name, "constructor") != NULL;
+            int want = is_eh ? 5 : 4;
+            if (fc->npush < want) return false;
+            Val p_ptr = fc->pushes[fc->npush - 1];
+            Val p_cnt = fc->pushes[fc->npush - 3];
+            Val p_ctor = fc->pushes[fc->npush - 4];
+            fc->npush -= want;
+            if (is_vc && fc->in_new_ctor && p_ptr.kind == VK_ADDR && p_ptr.is_new_ptr) {
+                i64 cfr = p_ctor.reloc_va ? func_row_at(lc, follow_thunk(lc, p_ctor.reloc_va)) : -1;
+                if (cfr >= 0) {
+                    const char *ccls = tsv_cell(lc->t_func, (size_t)cfr, (size_t)lc->cf_cls);
+                    if (*ccls) {
+                        fc->new_ctor_cls = ccls;
+                        fc->new_arr_count = val_fmt(fc, &p_cnt, 0, 0);
+                        fc->new_is_array = true;
+                        fc->gpr[0] = p_ptr;
+                        return true;
+                    }
+                }
+            }
+            /* Default construction/destruction of local, member, or temp arrays is implicit in C++. */
+            if (p_ptr.kind == VK_ADDR && (p_ptr.is_local_addr || p_ptr.is_this || p_ptr.is_temp)) {
+                return true;
+            }
+            return true;
+        }
     } else if (op0->kind == X86OP_MEM && op0->base == X86_REG_INVALID && op0->index == X86_REG_INVALID &&
                in->disp_size == 4 && has_reloc(lc, in->va + in->disp_offset)) {
         /* Indirect IAT import call: call [__imp__Sleep@4] */
@@ -2011,12 +2237,12 @@ static bool lift_call(FuncCtx *fc, const X86Insn *in, u32 insn_off, u32 line, si
         cc = "__stdcall";
         nparams = fc->npush; /* consume currently pushed args */
         ret_ti = 0x0074;
-    } else if (op0->kind == X86OP_REG) {
-        /* Indirect virtual call: mov eax, [ecx]; mov edx, [eax+vtoff]; call edx */
-        int r = reg_to_gpr(op0->reg);
-        if (r >= 0 && fc->gpr[r].kind == VK_EXPR && fc->gpr[r].is_vptr && fc->gpr[r].expr) {
-            callee_name = fc->gpr[r].expr;
-            callee_ti = fc->gpr[r].ti;
+    } else if (op0->kind == X86OP_REG || op0->kind == X86OP_MEM) {
+        Val fv = read_op(fc, in, op0, insn_off);
+        if (fv.kind == VK_EXPR && fv.is_vptr && fv.expr) {
+            /* Virtual call via vtable slot */
+            callee_name = fv.expr;
+            callee_ti = fv.ti;
             is_member_call = true;
             is_virtual_call = true;
             cc = "__thiscall";
@@ -2025,6 +2251,34 @@ static bool lift_call(FuncCtx *fc, const X86Insn *in, u32 insn_off, u32 line, si
             if (pt) {
                 ret_ti = pt->target_ti;
                 nparams = pt->nparams;
+            }
+        } else if (fv.kind != VK_NONE && fv.expr) {
+            /* Indirect call through member function pointer or function pointer (with S_CALLSITEINFO fallback). */
+            u32 fti = ti_strip(lc, fv.ti);
+            u32 pti = 0;
+            if (ti_is_ptr(lc, fti, &pti)) fti = ti_strip(lc, pti);
+            const TypeInfo *pt = ti_info(lc, fti);
+            if (!pt || (pt->kind != TK_PROC && pt->kind != TK_MFUNC)) {
+                u32 cs_ti = find_callsite_ti(fc, in->va);
+                if (cs_ti) {
+                    u32 cpti = 0;
+                    if (ti_is_ptr(lc, cs_ti, &cpti)) cs_ti = ti_strip(lc, cpti);
+                    pt = ti_info(lc, cs_ti);
+                    if (pt && (pt->kind == TK_PROC || pt->kind == TK_MFUNC)) fti = cs_ti;
+                }
+            }
+            if (!pt || (pt->kind != TK_PROC && pt->kind != TK_MFUNC)) return false;
+            callee_name = fv.expr;
+            callee_ti = fti;
+            ret_ti = pt->target_ti;
+            nparams = pt->nparams;
+            cc = pt->callconv ? pt->callconv : (pt->kind == TK_MFUNC ? "__thiscall" : "__cdecl");
+            if (pt->kind == TK_MFUNC || strcmp(cc, "__thiscall") == 0) {
+                is_member_call = true;
+                is_pmf_call = true;
+                vcall_recv = fc->gpr[1];
+            } else {
+                is_fnp_call = true;
             }
         } else {
             return false;
@@ -2041,6 +2295,32 @@ static bool lift_call(FuncCtx *fc, const X86Insn *in, u32 insn_off, u32 line, si
         fc->insns[next_i].ops[1].kind == X86OP_IMM) {
         stack_clean = (u32)fc->insns[next_i].ops[1].imm;
         *idx_io = next_i; /* consume the add esp */
+    }
+
+    /* Special case: debug `operator new(size, file, line, 0)` / `operator new[](size, file, line, 0)`! */
+    bool is_op_new = !is_member_call && callee_name &&
+                     (strcmp(callee_name, "operator new") == 0 || strcmp(callee_name, "operator new[]") == 0);
+    if (is_op_new && nparams <= fc->npush && nparams >= 1) {
+        bool is_arr_new = strcmp(callee_name, "operator new[]") == 0;
+        Val sz_val = fc->pushes[fc->npush - 1];
+        fc->npush -= nparams;
+        if (try_lift_new_wrapper(fc, idx_io, epilogue_va, is_arr_new)) return true;
+        /* POD `new` / `new[]` with no constructor wrapper: strip debug (__FILE__, __LINE__, 0) args. */
+        const char *sz_s = val_fmt(fc, &sz_val, 0x0075, 0);
+        const char *nexpr = sz_s ? arena_printf(&fc->ar, "%s(%s)", callee_name, sz_s) : arena_printf(&fc->ar, "%s()", callee_name);
+        flush_side_effect(fc, &fc->gpr[0], line);
+        fc->gpr[1] = val_none();
+        fc->gpr[2] = val_none();
+        fc->has_flags = false;
+        fc->ah_has_fp_flags = false;
+        fc->cmp_ah_mask = 0;
+        fc->has_cf = false;
+        Val rv = make_var_val(fc, nexpr, 0x0403, 4, false);
+        rv.prec = 14;
+        rv.side_effect = true;
+        rv.side_effect_line = line;
+        fc->gpr[0] = rv;
+        return true;
     }
 
     /* Determine if callee returns a UDT by value via hidden sret pointer (top of stack before call). */
@@ -2117,11 +2397,19 @@ static bool lift_call(FuncCtx *fc, const X86Insn *in, u32 insn_off, u32 line, si
     }
 
     /* Special case: constructor & destructor calls! */
-    bool callee_is_ctor = is_member_call && is_ctor_name(callee_name, callee_cls);
-    bool callee_is_dtor = is_member_call && is_dtor_name(callee_name, callee_cls);
-    const Val *recv = is_virtual_call ? &vcall_recv : &fc->gpr[1];
+    bool callee_is_ctor = is_member_call && !is_pmf_call && is_ctor_name(callee_name, callee_cls);
+    bool callee_is_dtor = is_member_call && !is_pmf_call && is_dtor_name(callee_name, callee_cls);
+    const Val *recv = (is_virtual_call || is_pmf_call) ? &vcall_recv : &fc->gpr[1];
 
     if (callee_is_ctor && recv->kind == VK_ADDR) {
+        /* -1. Constructing an object allocated by `new T(args)`! */
+        if (fc->in_new_ctor && recv->is_new_ptr) {
+            fc->new_ctor_cls = callee_cls;
+            fc->new_ctor_args = arena_strdup(&fc->ar, sb_cstr(&arglist));
+            fc->gpr[0] = *recv;
+            sb_free(&arglist);
+            return true;
+        }
         /* 0. Constructing directly into our function's hidden return-value buffer (sret)! */
         if (recv->is_sret) {
             bool is_copy = false;
@@ -2193,7 +2481,21 @@ static bool lift_call(FuncCtx *fc, const X86Insn *in, u32 insn_off, u32 line, si
 
     /* Format the call expression. */
     const char *call_expr = NULL;
-    if (is_member_call) {
+    if (is_pmf_call) {
+        if (recv->kind == VK_ADDR && recv->is_this && recv->addr_off == 0) {
+            call_expr = arena_printf(&fc->ar, "(this->*%s)(%s)", callee_name, sb_cstr(&arglist));
+        } else if (recv->kind == VK_ADDR && recv->expr) {
+            call_expr = arena_printf(&fc->ar, "(%s%s*%s)(%s)", recv->expr, recv->is_ref ? "." : "->", callee_name,
+                                     sb_cstr(&arglist));
+        } else if (recv->kind == VK_EXPR && recv->expr) {
+            call_expr = arena_printf(&fc->ar, "(%s->*%s)(%s)", recv->expr, callee_name, sb_cstr(&arglist));
+        } else {
+            sb_free(&arglist);
+            return false;
+        }
+    } else if (is_fnp_call) {
+        call_expr = arena_printf(&fc->ar, "%s(%s)", callee_name, sb_cstr(&arglist));
+    } else if (is_member_call) {
         if (recv->kind != VK_ADDR && recv->kind != VK_EXPR) {
             sb_free(&arglist);
             return false;
@@ -2268,6 +2570,8 @@ static bool lift_call(FuncCtx *fc, const X86Insn *in, u32 insn_off, u32 line, si
     fc->gpr[1] = val_none();
     fc->gpr[2] = val_none();
     fc->has_flags = false;
+    fc->ah_has_fp_flags = false;
+    fc->cmp_ah_mask = 0;
     fc->has_cf = false;
 
     if (popped_sret) {
@@ -2422,6 +2726,7 @@ typedef struct {
     int kind; /* 1=if, 2=else, 3=while/for, 4=do */
     u32 skip_from, skip_to; /* for-loop back-jump or step already lifted */
     u32 step_start, step_end;
+    u32 continue_va, break_va;
 } OpenScope;
 
 static const char *prim_type_name(u32 ti) {
@@ -2456,8 +2761,9 @@ static bool lift_one_insn(FuncCtx *fc, size_t *idx_io, u32 epilogue_va, bool *st
     case X86_INS_MOVZX:
     case X86_INS_MOVSX: {
         const X86Op *dst = &in->ops[0], *src = &in->ops[1];
-        /* VC9 -RTC1 indirect call stack check: `mov esi, esp` before indirect call */
-        if (in->id == X86_INS_MOV && dst->kind == X86OP_REG && dst->reg == X86_REG_ESI &&
+        /* VC9 -RTC1 indirect call stack check: `mov esi/edi/ebx, esp` before indirect call */
+        if (in->id == X86_INS_MOV && dst->kind == X86OP_REG &&
+            (dst->reg == X86_REG_ESI || dst->reg == X86_REG_EDI || dst->reg == X86_REG_EBX) &&
             src->kind == X86OP_REG && src->reg == X86_REG_ESP)
             return true;
         Val sv = read_op(fc, in, src, off);
@@ -2756,6 +3062,34 @@ static bool lift_one_insn(FuncCtx *fc, size_t *idx_io, u32 epilogue_va, bool *st
         return false;
     }
 
+    case X86_INS_MUL: {
+        /* Unsigned multiply (commonly VC9 `new T[N]` overflow-checked byte count: mul edx; seto cl; neg ecx; or ecx, eax) */
+        Val d = read_op(fc, in, &in->ops[0], off);
+        const char *ls = val_fmt(fc, &fc->gpr[0], 0, 12), *rs = val_fmt(fc, &d, 0, 12);
+        if (!ls || !rs) return false;
+        Val mv = val_expr(arena_printf(&fc->ar, "%s * %s", ls, rs), fc->gpr[0].ti ? fc->gpr[0].ti : 0x0075, 4, 12);
+        mv.arr_count = ls;
+        fc->gpr[0] = mv;
+        fc->gpr[2] = val_none();
+        return true;
+    }
+
+    case X86_INS_SETO: {
+        /* VC9 `new T[N]` overflow saturation idiom: `seto cl; neg ecx; or ecx, eax` */
+        if (in->ops[0].kind == X86OP_REG && i + 2 < fc->ninsns && fc->insns[i + 1].id == X86_INS_NEG &&
+            fc->insns[i + 2].id == X86_INS_OR && fc->insns[i + 1].ops[0].kind == X86OP_REG &&
+            fc->insns[i + 2].ops[0].kind == X86OP_REG && fc->insns[i + 2].ops[1].kind == X86OP_REG &&
+            fc->insns[i + 2].ops[1].reg == X86_REG_EAX) {
+            int r = reg_to_gpr(fc->insns[i + 2].ops[0].reg);
+            if (r >= 0 && fc->gpr[0].kind != VK_NONE) {
+                fc->gpr[r] = fc->gpr[0];
+                *idx_io = i + 2;
+                return true;
+            }
+        }
+        return false;
+    }
+
     case X86_INS_IDIV:
     case X86_INS_DIV: {
         Val d = read_op(fc, in, &in->ops[0], off);
@@ -3003,6 +3337,60 @@ static bool lift_one_insn(FuncCtx *fc, size_t *idx_io, u32 epilogue_va, bool *st
         return true;
     }
 
+    /* x87 FPU comparisons */
+    case X86_INS_FCOM:
+    case X86_INS_FCOMP:
+    case X86_INS_FCOMPP:
+    case X86_INS_FUCOM:
+    case X86_INS_FUCOMP:
+    case X86_INS_FUCOMPP:
+    case X86_INS_FCOMI:
+    case X86_INS_FCOMPI:
+    case X86_INS_FUCOMI:
+    case X86_INS_FUCOMPI: {
+        if (fc->st_top <= 0) return false;
+        Val lhs = fc->st[fc->st_top - 1], rhs = val_none();
+        if (in->op_count == 1) {
+            rhs = read_op(fc, in, &in->ops[0], off);
+        } else if (in->op_count == 2) {
+            lhs = read_op(fc, in, &in->ops[0], off);
+            rhs = read_op(fc, in, &in->ops[1], off);
+        } else if (fc->st_top >= 2) {
+            rhs = fc->st[fc->st_top - 2];
+        }
+        if (lhs.kind == VK_NONE || rhs.kind == VK_NONE) return false;
+        if (in->id == X86_INS_FCOMPP || in->id == X86_INS_FUCOMPP) {
+            fc->st_top = fc->st_top >= 2 ? fc->st_top - 2 : 0;
+        } else if (in->id == X86_INS_FCOMP || in->id == X86_INS_FUCOMP || in->id == X86_INS_FCOMPI ||
+                   in->id == X86_INS_FUCOMPI) {
+            fc->st_top--;
+        }
+        fc->has_flags = true;
+        fc->cmp_lhs = lhs;
+        fc->cmp_rhs = rhs;
+        fc->cmp_is_test = false;
+        fc->cmp_is_float = true;
+        fc->ah_has_fp_flags = false;
+        fc->cmp_ah_mask = 0;
+        return true;
+    }
+
+    case X86_INS_FNSTSW:
+    case X86_INS_LAHF: {
+        if (!fc->has_flags || !fc->cmp_is_float) return false;
+        fc->ah_has_fp_flags = true;
+        return true;
+    }
+
+    case X86_INS_SAHF: {
+        if (!fc->ah_has_fp_flags) return false;
+        fc->cmp_ah_mask = 0;
+        fc->cmp_is_test = false;
+        fc->has_flags = true;
+        fc->cmp_is_float = true;
+        return true;
+    }
+
     /* Comparisons */
     case X86_INS_CMP:
     case X86_INS_TEST:
@@ -3010,14 +3398,25 @@ static bool lift_one_insn(FuncCtx *fc, size_t *idx_io, u32 epilogue_va, bool *st
     case X86_INS_UCOMISD:
     case X86_INS_COMISS:
     case X86_INS_COMISD: {
-        /* VC9 -RTC1 indirect call stack check: `cmp esi, esp; call _RTC_CheckEsp` */
-        if (in->id == X86_INS_CMP && in->ops[0].kind == X86OP_REG && in->ops[0].reg == X86_REG_ESI &&
+        /* VC9 -RTC1 stack check: `cmp esi/edi/ebx/ebp, esp; call _RTC_CheckEsp` */
+        if (in->id == X86_INS_CMP && in->ops[0].kind == X86OP_REG &&
+            (in->ops[0].reg == X86_REG_ESI || in->ops[0].reg == X86_REG_EDI || in->ops[0].reg == X86_REG_EBX ||
+             in->ops[0].reg == X86_REG_EBP) &&
             in->ops[1].kind == X86OP_REG && in->ops[1].reg == X86_REG_ESP) {
             if (i + 1 < fc->ninsns && fc->insns[i + 1].id == X86_INS_CALL && fc->insns[i + 1].ops[0].kind == X86OP_IMM) {
                 i64 cfr = func_row_at(lc, (u32)fc->insns[i + 1].ops[0].imm);
                 if (cfr >= 0 && strcmp(tsv_cell(lc->t_func, (size_t)cfr, (size_t)lc->cf_name), "_RTC_CheckEsp") == 0)
                     *idx_io = i + 1;
             }
+            return true;
+        }
+        /* x87 fnstsw / SSE2 lahf + `test ah, MASK` floating-point comparison */
+        if (in->id == X86_INS_TEST && fc->ah_has_fp_flags && in->ops[0].kind == X86OP_REG &&
+            in->ops[0].reg == X86_REG_AH && in->ops[1].kind == X86OP_IMM) {
+            fc->cmp_ah_mask = (u8)in->ops[1].imm;
+            fc->cmp_is_test = false;
+            fc->has_flags = true;
+            fc->cmp_is_float = true;
             return true;
         }
         Val l = read_op(fc, in, &in->ops[0], off);
@@ -3028,6 +3427,8 @@ static bool lift_one_insn(FuncCtx *fc, size_t *idx_io, u32 epilogue_va, bool *st
         fc->cmp_rhs = r;
         fc->cmp_is_test = (in->id == X86_INS_TEST);
         fc->cmp_is_float = (in->id != X86_INS_CMP && in->id != X86_INS_TEST);
+        fc->ah_has_fp_flags = false;
+        fc->cmp_ah_mask = 0;
         if (in->id == X86_INS_CMP) {
             u32 hint = l.ti ? l.ti : r.ti;
             const char *ls = val_fmt(fc, &l, r.ti ? r.ti : 0, 10);
@@ -3092,17 +3493,25 @@ static bool lift_one_insn(FuncCtx *fc, size_t *idx_io, u32 epilogue_va, bool *st
     }
 
     case X86_INS_CALL: {
-        return lift_call(fc, in, off, line, idx_io);
+        return lift_call(fc, in, off, line, epilogue_va, idx_io);
     }
 
     case X86_INS_JMP: {
         if (in->ops[0].kind != X86OP_IMM) return false;
         u32 target = (u32)in->ops[0].imm;
         if (target >= epilogue_va) {
+            /* VC9 -Od emits a dead duplicate `jmp epilogue` at the end of an `if` branch that already ended in `return`. */
+            if (i > 0 && fc->insns[i - 1].id == X86_INS_JMP && fc->insns[i - 1].ops[0].kind == X86OP_IMM &&
+                (u32)fc->insns[i - 1].ops[0].imm >= epilogue_va) {
+                return true;
+            }
             /* Early return! */
-            if (fc->is_void) {
+            if (fc->is_void || fc->is_ctor || fc->is_dtor) {
                 flush_all_side_effects(fc, line);
                 emit_stmt(fc, line, false, "return;");
+            } else if (fc->has_sret && fc->sret_expr) {
+                emit_stmt(fc, line, false, arena_printf(&fc->ar, "return %s;", fc->sret_expr));
+                fc->sret_expr = NULL;
             } else if (ti_is_float(lc, fc->ret_ti) || ti_is_double(lc, fc->ret_ti)) {
                 const char *rv = fc->st_top > 0 ? val_fmt(fc, &fc->st[fc->st_top - 1], fc->ret_ti, 0) : NULL;
                 if (!rv) return false;
@@ -3292,6 +3701,22 @@ static void lift_body_insns(FuncCtx *fc, u32 epilogue_va) {
             continue;
         }
 
+        /* Skip -RTC1 _RTC_UninitUse guard blocks:
+         *   cmp byte ptr [ebp-X], 0; jne L_ok; push imm; call _RTC_UninitUse; add esp, 4; L_ok: */
+        if (i + 4 < fc->ninsns && fc->insns[i].id == X86_INS_CMP && fc->insns[i].ops[0].kind == X86OP_MEM &&
+            fc->insns[i].ops[0].base == X86_REG_EBP && fc->insns[i].ops[0].size == 1 &&
+            fc->insns[i].ops[1].kind == X86OP_IMM && fc->insns[i].ops[1].imm == 0 &&
+            fc->insns[i + 1].id == X86_INS_JNE && fc->insns[i + 1].ops[0].kind == X86OP_IMM &&
+            fc->insns[i + 2].id == X86_INS_PUSH && fc->insns[i + 3].id == X86_INS_CALL &&
+            fc->insns[i + 3].ops[0].kind == X86OP_IMM && fc->insns[i + 4].id == X86_INS_ADD &&
+            fc->insns[i + 4].ops[0].kind == X86OP_REG && fc->insns[i + 4].ops[0].reg == X86_REG_ESP) {
+            i64 cfr = func_row_at(fc->lc, (u32)fc->insns[i + 3].ops[0].imm);
+            if (cfr >= 0 && strcmp(tsv_cell(fc->lc->t_func, (size_t)cfr, (size_t)fc->lc->cf_name), "_RTC_UninitUse") == 0) {
+                i += 4;
+                continue;
+            }
+        }
+
         const X86Insn *in = &fc->insns[i];
         u32 line = fc->insn_lines[i];
 
@@ -3303,8 +3728,9 @@ static void lift_body_insns(FuncCtx *fc, u32 epilogue_va) {
         /* Check for `else` transition: unconditional forward jmp at `scopes[top].else_idx - 1`. */
         if (nscopes > 0 && scopes[nscopes - 1].kind == 1 && scopes[nscopes - 1].else_idx == i + 1 &&
             in->id == X86_INS_JMP && in->ops[0].kind == X86OP_IMM) {
-            i64 tgt = find_insn_at_va(fc, (u32)in->ops[0].imm, epilogue_va);
-            if (tgt > (i64)(i + 1) && tgt <= (i64)fc->ninsns) {
+            u32 jva = (u32)in->ops[0].imm;
+            i64 tgt = find_insn_at_va(fc, jva, epilogue_va);
+            if (jva < epilogue_va && tgt > (i64)(i + 1) && tgt <= (i64)fc->ninsns) {
                 flush_all_side_effects(fc, line);
                 if (fc->indent > 0) fc->indent--;
                 emit_stmt(fc, line, false, "} else {");
@@ -3315,6 +3741,33 @@ static void lift_body_insns(FuncCtx *fc, u32 epilogue_va) {
                 state_clear_regs(fc);
                 continue;
             }
+        }
+
+        /* Check for `break;` / `continue;` inside an enclosing loop. */
+        if (in->id == X86_INS_JMP && in->ops[0].kind == X86OP_IMM && (u32)in->ops[0].imm < epilogue_va) {
+            u32 jva = (u32)in->ops[0].imm;
+            bool handled_loop_jmp = false;
+            for (int s = nscopes - 1; s >= 0; s--) {
+                if (scopes[s].kind != 3) continue;
+                if (scopes[s].continue_va && jva == scopes[s].continue_va && i != scopes[s].skip_from) {
+                    flush_all_side_effects(fc, line);
+                    emit_stmt(fc, line, false, "continue;");
+                    fc->seen_body_stmt = true;
+                    state_clear_regs(fc);
+                    handled_loop_jmp = true;
+                    break;
+                }
+                if (scopes[s].break_va && jva == scopes[s].break_va) {
+                    flush_all_side_effects(fc, line);
+                    emit_stmt(fc, line, false, "break;");
+                    fc->seen_body_stmt = true;
+                    state_clear_regs(fc);
+                    handled_loop_jmp = true;
+                    break;
+                }
+                break; /* only innermost loop */
+            }
+            if (handled_loop_jmp) continue;
         }
 
         /* Check for VC9 boolean/ternary materialization into a stack temp:
@@ -3360,13 +3813,12 @@ static void lift_body_insns(FuncCtx *fc, u32 epilogue_va) {
             i64 cond_i = find_insn_at_va(fc, (u32)in->ops[0].imm, epilogue_va);
             size_t step_i = i + 1;
             if (cond_i > (i64)step_i && cond_i < (i64)fc->ninsns) {
-                /* Look for a backward `jmp step_i` later in the function! */
+                /* Look for the last backward `jmp step_i` later in the function (earlier ones are `continue;`)! */
                 size_t back_i = 0;
                 for (size_t k = (size_t)cond_i; k < fc->ninsns; k++) {
                     if (fc->insns[k].id == X86_INS_JMP && fc->insns[k].ops[0].kind == X86OP_IMM &&
                         fc->insns[k].ops[0].imm == (i64)fc->insns[step_i].va) {
                         back_i = k;
-                        break;
                     }
                 }
                 if (back_i > (size_t)cond_i) {
@@ -3415,7 +3867,9 @@ static void lift_body_insns(FuncCtx *fc, u32 epilogue_va) {
                         emit_stmt(fc, fc->insn_lines[step_i], false,
                                   arena_printf(&fc->ar, "for (; %s; %s) {", sb_cstr(&cond_sb), step_s));
                         sb_free(&cond_sb);
-                        OpenScope sc = {(u32)(back_i + 1), 0, 3, (u32)back_i, (u32)(back_i + 1), 0, 0};
+                        u32 bva = back_i + 1 < fc->ninsns ? fc->insns[back_i + 1].va : epilogue_va;
+                        OpenScope sc = {(u32)(back_i + 1), 0, 3, (u32)back_i, (u32)(back_i + 1), 0, 0,
+                                        fc->insns[step_i].va, bva};
                         scopes[nscopes++] = sc;
                         fc->indent++;
                         fc->seen_body_stmt = true;
@@ -3470,28 +3924,43 @@ static void lift_body_insns(FuncCtx *fc, u32 epilogue_va) {
 
                     /* Check if `tgt - 1` is a backward jump to a `while` header! */
                     bool is_while = false;
+                    u32 while_hdr_va = 0;
                     if (tgt > (i64)(end_cond + 1) && fc->insns[tgt - 1].id == X86_INS_JMP &&
                         fc->insns[tgt - 1].ops[0].kind == X86OP_IMM) {
-                        i64 back = find_insn_at_va(fc, (u32)fc->insns[tgt - 1].ops[0].imm, epilogue_va);
+                        u32 btarget = (u32)fc->insns[tgt - 1].ops[0].imm;
+                        i64 back = find_insn_at_va(fc, btarget, epilogue_va);
                         if (back >= 0 && back <= (i64)i && fc->insn_lines[back] == line) {
                             is_while = true;
+                            while_hdr_va = btarget;
                         }
                     }
 
                     if (is_while) {
                         emit_stmt(fc, line, false, arena_printf(&fc->ar, "while (%s) {", sb_cstr(&cond)));
-                        OpenScope sc = {(u32)tgt, 0, 3, (u32)(tgt - 1), (u32)tgt, 0, 0};
+                        u32 bva = (size_t)tgt < fc->ninsns ? fc->insns[tgt].va : epilogue_va;
+                        OpenScope sc = {(u32)tgt, 0, 3, (u32)(tgt - 1), (u32)tgt, 0, 0, while_hdr_va, bva};
                         scopes[nscopes++] = sc;
                     } else {
-                        /* Check if there's an `else` branch: `insns[tgt - 1]` is a forward jmp past `tgt`. */
+                        /* Check if there's an `else` branch: `insns[tgt - 1]` is a forward jmp past `tgt` that is
+                         * neither an early return (to epilogue_va) nor a `break`/`continue` of an enclosing loop. */
                         u32 else_at = 0;
                         if (tgt > (i64)(end_cond + 1) && (size_t)tgt < fc->ninsns &&
                             fc->insns[tgt - 1].id == X86_INS_JMP && fc->insns[tgt - 1].ops[0].kind == X86OP_IMM) {
-                            i64 et = find_insn_at_va(fc, (u32)fc->insns[tgt - 1].ops[0].imm, epilogue_va);
-                            if (et > tgt && et <= (i64)fc->ninsns) else_at = (u32)tgt;
+                            u32 jva = (u32)fc->insns[tgt - 1].ops[0].imm;
+                            i64 et = find_insn_at_va(fc, jva, epilogue_va);
+                            bool is_loop_ctl = false;
+                            for (int s = nscopes - 1; s >= 0; s--) {
+                                if (scopes[s].kind == 3) {
+                                    if (jva == scopes[s].break_va || jva == scopes[s].continue_va) is_loop_ctl = true;
+                                    break;
+                                }
+                            }
+                            if (jva < epilogue_va && !is_loop_ctl && et > tgt && et < (i64)fc->ninsns) {
+                                else_at = (u32)tgt;
+                            }
                         }
                         emit_stmt(fc, line, false, arena_printf(&fc->ar, "if (%s) {", sb_cstr(&cond)));
-                        OpenScope sc = {(u32)tgt, else_at, 1, 0, 0, 0, 0};
+                        OpenScope sc = {(u32)tgt, else_at, 1, 0, 0, 0, 0, 0, 0};
                         scopes[nscopes++] = sc;
                     }
                     sb_free(&cond);
@@ -3737,6 +4206,15 @@ bool lift_function(LiftCtx *lc, u32 fr, LiftResult *out) {
                 if (sp > 0) sp--;
                 continue;
             }
+            if (strcmp(kind, "callsite") == 0) {
+                u32 cva = (u32)u64_cell(tsv_cell(lc->t_loc, i, (size_t)lc->cl_va));
+                u32 cti = (u32)u64_cell(tsv_cell(lc->t_loc, i, (size_t)lc->cl_type));
+                if (cva && cti) {
+                    CallSite cs = {cva, cti};
+                    vec_push(&fc.callsites, cs);
+                }
+                continue;
+            }
             if (strcmp(kind, "ldata") == 0) {
                 const char *lname = tsv_cell(lc->t_loc, i, (size_t)lc->cl_name);
                 u32 lva = (u32)u64_cell(tsv_cell(lc->t_loc, i, (size_t)lc->cl_va));
@@ -3811,6 +4289,7 @@ bool lift_function(LiftCtx *lc, u32 fr, LiftResult *out) {
     if (!code) {
         vec_free(&fc.locals);
         vec_free(&fc.statics);
+        vec_free(&fc.callsites);
         arena_free(&fc.ar);
         return false;
     }
@@ -3823,6 +4302,7 @@ bool lift_function(LiftCtx *lc, u32 fr, LiftResult *out) {
             vec_free(&raw);
             vec_free(&fc.locals);
             vec_free(&fc.statics);
+            vec_free(&fc.callsites);
             arena_free(&fc.ar);
             return false;
         }
@@ -3883,6 +4363,7 @@ bool lift_function(LiftCtx *lc, u32 fr, LiftResult *out) {
     vec_free(&fc.regions);
     vec_free(&fc.locals);
     vec_free(&fc.statics);
+    vec_free(&fc.callsites);
     arena_free(&fc.ar);
     return true;
 }

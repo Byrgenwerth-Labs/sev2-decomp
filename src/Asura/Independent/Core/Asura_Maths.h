@@ -960,12 +960,12 @@ inline Asura_Euler_3::Asura_Euler_3() { }
 
 
 
-
-
-
-
-
-
+// match: 0x015020A0
+// Asura_Euler_3::operator[]
+inline float Asura_Euler_3::operator[](unsigned int u) const
+{
+    return Element[u];
+}
 
 
 
@@ -2034,6 +2034,10 @@ namespace Asura_Maths {
 bool RayIntersectsBoundingBox(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection, const Asura_Bounding_Box &xBox,
     float *pfDistance, Asura_Vector_3 *pxHitPosition, bool *pbInside, Asura_Vector_3 *pxNormal);
 
+// addr: 0x00CA9520
+bool RayIntersectsBoundingBox_AllowInside(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection, const Asura_Bounding_Box &xBox,
+    float *pfDistance, Asura_Vector_3 *pxHitPosition, bool *pbInside, Asura_Vector_3 *pxNormal);
+
 // addr: 0x00CAA430
 bool RayIntersectsCylinder(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection,
     const Asura_Vector_3 &xCylinderStart, const Asura_Vector_3 &xCylinderVector,
@@ -2948,3 +2952,24 @@ private:
     Asura_AVector3 m_xCentre;
     Asura_AMatrix3x3 m_xOrientation;
 };
+
+// match: 0x00D56FC0
+// Asura_OBB::GetHalfExtentX
+inline float Asura_OBB::GetHalfExtentX() const
+{
+    return m_xHalfExtents.GetX();
+}
+
+// match: 0x00D57010
+// Asura_OBB::GetHalfExtentY
+inline float Asura_OBB::GetHalfExtentY() const
+{
+    return m_xHalfExtents.GetY();
+}
+
+// match: 0x00D57060
+// Asura_OBB::GetHalfExtentZ
+inline float Asura_OBB::GetHalfExtentZ() const
+{
+    return m_xHalfExtents.GetZ();
+}
