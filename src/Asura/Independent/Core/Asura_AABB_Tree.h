@@ -1,7 +1,11 @@
 #pragma once
 
 struct Asura_AABB_Tree_Node;
-class Asura_AABB_Tree_Searcher;
+class Asura_AABB_Tree_Searcher {
+public:
+    virtual ~Asura_AABB_Tree_Searcher() { }
+    virtual bool VisitNode(const unsigned short) = 0;
+};
 class Asura_Bounding_Box;
 class Asura_Chunk_Stream;
 class Asura_Vector_3;
@@ -9,6 +13,7 @@ class Asura_Vector_3;
 // guess: Asura_AABB_Tree: out-of-line functions in Asura_AABB_Tree.cpp (15)
 // pdbx: 0x18EF0, 68 bytes
 class Asura_AABB_Tree {
+    friend class Asura_AABB_Tree_Creator;
 public:
     Asura_AABB_Tree();
     ~Asura_AABB_Tree();
@@ -67,14 +72,16 @@ struct Asura_AABB_Tree_Node {
     /* 0x0008 */ unsigned short RightIndex;
     union {
         /* 0x000A */ unsigned char m_ucFlags;
-        /* 0x000A:0 */ unsigned char MinXBelongsToLeft : 1;
-        /* 0x000A:1 */ unsigned char MinYBelongsToLeft : 1;
-        /* 0x000A:2 */ unsigned char MinZBelongsToLeft : 1;
-        /* 0x000A:3 */ unsigned char MaxXBelongsToLeft : 1;
-        /* 0x000A:4 */ unsigned char MaxYBelongsToLeft : 1;
-        /* 0x000A:5 */ unsigned char MaxZBelongsToLeft : 1;
-        /* 0x000A:6 */ unsigned char LeftIsLeaf : 1;
-        /* 0x000A:7 */ unsigned char RightIsLeaf : 1;
+        struct {
+            /* 0x000A:0 */ unsigned char MinXBelongsToLeft : 1;
+            /* 0x000A:1 */ unsigned char MinYBelongsToLeft : 1;
+            /* 0x000A:2 */ unsigned char MinZBelongsToLeft : 1;
+            /* 0x000A:3 */ unsigned char MaxXBelongsToLeft : 1;
+            /* 0x000A:4 */ unsigned char MaxYBelongsToLeft : 1;
+            /* 0x000A:5 */ unsigned char MaxZBelongsToLeft : 1;
+            /* 0x000A:6 */ unsigned char LeftIsLeaf : 1;
+            /* 0x000A:7 */ unsigned char RightIsLeaf : 1;
+        };
     };
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
