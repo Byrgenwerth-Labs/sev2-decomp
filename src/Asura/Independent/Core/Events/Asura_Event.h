@@ -45,6 +45,7 @@ public:
     // match: 0x00D0C4A0
     // Asura_EventCondition::Duplicate
     virtual Asura_EventCondition *Duplicate() const { Asura_EventCondition *pxNewClass; if (Asura_EventCondition::GetClassFactory().Create(*this, pxNewClass, true)) { return pxNewClass; } else { return NULL; } } // vtable +0x04
+    // match: 0x00CFFC80
     static Asura_AbstractClassFactory<Asura_EventCondition> &GetClassFactory() { static Asura_AbstractClassFactory<Asura_EventCondition> xClassFactory; return xClassFactory; }
     // match: 0x00D0C660
     // Asura_EventCondition::ReadFromChunkStream
@@ -91,7 +92,8 @@ public:
     typedef Asura_AbstractClassFactory<Asura_EventAction> ClassFactory;
     virtual unsigned int GetClassHash() const = 0; // vtable +0x00
     virtual Asura_EventAction *Duplicate() const; // vtable +0x04
-    static Asura_AbstractClassFactory<Asura_EventAction> &GetClassFactory();
+    // match: 0x00CFFD00
+    static Asura_AbstractClassFactory<Asura_EventAction> &GetClassFactory() { static Asura_AbstractClassFactory<Asura_EventAction> xClassFactory; return xClassFactory; }
     virtual bool ReadFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x08
     virtual bool WriteToChunkStream(Asura_Chunk_Stream &xStream) const; // vtable +0x0C
     virtual ~Asura_EventAction(); // vtable +0x10
@@ -133,8 +135,10 @@ public:
     bool CanCreateCache(const Asura_EventContextCollection &xContexts) const;
     Asura_Event::Cache *CreateCache(const Asura_EventContextCollection &xContexts) const;
     static void DestroyCache(Asura_Event::Cache *&pxCache);
-    const Asura_EventCondition *GetCondition() const;
-    const Asura_EventAction *GetAction() const;
+    // match: 0x00CFF680
+    const Asura_EventCondition *GetCondition() const { return m_pxCondition; }
+    // match: 0x00CFF6C0
+    const Asura_EventAction *GetAction() const { return m_pxAction; }
 private:
     /* 0x0000 */ Asura_EventCondition *m_pxCondition;
     /* 0x0004 */ Asura_EventAction *m_pxAction;
@@ -148,8 +152,10 @@ public:
     Asura_EventAction_CacheIdentifier(const Asura_EventAction_CacheIdentifier &xOther);
     Asura_EventAction_CacheIdentifier &operator=(const Asura_EventAction_CacheIdentifier &xOther);
     ~Asura_EventAction_CacheIdentifier();
-    const Asura_EventAction::Cache *GetCache() const;
-    int GetContextHandle() const;
+    // match: 0x00D00AE0
+    const Asura_EventAction::Cache *GetCache() const { return m_pxCache; }
+    // match: 0x00D00B20
+    int GetContextHandle() const { return m_iContextHandle; }
 private:
     /* 0x0000 */ const Asura_EventAction::Cache *m_pxCache;
     /* 0x0004 */ int m_iContextHandle;
