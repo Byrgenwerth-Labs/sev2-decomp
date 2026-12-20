@@ -205,3 +205,21 @@ private:
     virtual void BeginPeek();
     virtual void EndPeek();
 };
+
+class Asura_Chunk_File_Stream : public Asura_Chunk_Stream {
+public:
+    Asura_Chunk_File_Stream(int iFileHandle);
+    virtual ~Asura_Chunk_File_Stream();
+    virtual int GetFileHandle() const;
+    virtual unsigned int Read(unsigned int uNumBytes, void *pBuffer);
+    virtual unsigned int Skip(unsigned int uNumBytes);
+    virtual unsigned int Write(unsigned int uNumBytes, const void *pBuffer, unsigned int uElementSize);
+    virtual unsigned int Write(unsigned int uNumBytes, const void *pBuffer);
+    virtual unsigned int GetPosition() const;
+    virtual int PeekInt();
+private:
+    int m_iFileHandle;
+    char m_acPeekedBytes[4];
+    char *m_pcPeekedDataPtr;
+    unsigned int m_uPeekedBytesRemaining;
+};
