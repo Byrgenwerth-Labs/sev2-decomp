@@ -7,10 +7,139 @@ public:
     Asura_Mempool(unsigned int uElementSize, unsigned int uNumElements, unsigned char *pucPool = NULL);
     ~Asura_Mempool();
     bool DidAllocationSucceed() const;
-    void *Allocate();
-    void Deallocate(void *pMem);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00D62660
+    void *Allocate()
+    {
+        if (!m_pucNextFreeElement) {
+
+            return NULL;
+        }
+
+
+        if (m_pbAllocatedElement) {
+
+            m_pbAllocatedElement[(m_pucNextFreeElement - m_pucPool) / m_uElementSize] = true;
+        }
+
+        ++m_uNumAllocated;
+
+        void *pMem = m_pucNextFreeElement;
+        Asura_Mem::Copy(&m_pucNextFreeElement, pMem, sizeof(m_pucNextFreeElement));
+        return pMem;
+    }
+    // match: 0x00D62780
+    void Deallocate(void *pMem)
+    {
+        // guess: the allocation checks share a scope (ucIgnore publics in scopes 4, 14 and 27).
+        {
+            ASURA_ASSERT(m_pucPool <= pMem, "Pointer is off the front of the Mempool");
+            ASURA_ASSERT(pMem < (m_pucPool + (m_uElementSize * m_uNumElements)), "Pointer is off the end of the Mempool");
+            if (m_pbAllocatedElement) {
+
+                unsigned int uElementIndex = (static_cast<unsigned char *>(pMem) - m_pucPool) / m_uElementSize;
+
+
+
+                ASURA_ASSERT(m_pbAllocatedElement[uElementIndex], "Deallocate called on element not allocated");
+
+                m_pbAllocatedElement[uElementIndex] = false;
+            }
+        }
+
+
+        --m_uNumAllocated;
+
+        Asura_Mem::Copy(pMem, &m_pucNextFreeElement, sizeof(m_pucNextFreeElement));
+        m_pucNextFreeElement = static_cast<unsigned char *>(pMem);
+    }
+
     void Reset();
-    unsigned int GetNumAllocated() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00D62E00
+    unsigned int GetNumAllocated() const { return m_uNumAllocated; }
     // match: 0x013C5820
     unsigned int GetSizeOfElement() const { return m_uElementSize; }
     bool AllocatedThisMemory(const void *pMem) const;
