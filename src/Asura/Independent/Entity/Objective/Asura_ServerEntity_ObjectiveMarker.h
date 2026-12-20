@@ -1,14 +1,15 @@
 #pragma once
 
 #include "Entity/Asura_Entity.h"
+#include "Core/Asura_HashedList.h"
 
 class Asura_Chunk_Memory_Stream;
 class Asura_Chunk_Stream;
-template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Asura_Vector_3;
 class Asura_VolumeGroup;
 
+// vtable: 0x01950378
 // pdbx: 0x1F923, 68 bytes, vtable 0x01950378
 class Asura_ServerEntity_ObjectiveMarker : public Asura_Entity_Server {
 public:
@@ -16,6 +17,26 @@ public:
     virtual ~Asura_ServerEntity_ObjectiveMarker();
     static Asura_Entity *Create(unsigned int uGuid);
     static void Create(unsigned int uGuid, Asura_Chunk_Stream &xStream);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00E0A860
     virtual bool CanBeSavedToChunk() const { return true; }
     // match: 0x00E0A8A0

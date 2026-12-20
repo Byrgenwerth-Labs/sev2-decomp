@@ -50,7 +50,8 @@ public:
     static bool GetHasRequestedIIS();
     static bool GetCheatUnlockLevels();
 private:
-    static void RequestState(Sniper2_FrontEnd::SNIPER2_FRONTEND_STATE eState);
+    // match: 0x016552F0
+    static void RequestState(Sniper2_FrontEnd::SNIPER2_FRONTEND_STATE eState) { s_ePendingState = eState; }
     static void Enter_Void();
     static void Update_Void();
     static void Exit_Void();

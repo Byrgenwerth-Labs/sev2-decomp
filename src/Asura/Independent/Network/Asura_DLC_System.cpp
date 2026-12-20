@@ -8,7 +8,7 @@
 #include "Debugging/Asura_Assert.h"
 #include "GUIMenu/Asura_GUIMenu_System.h"
 #include "Blueprint/Asura_Blueprint.h"
-
+#include "Blueprint/Asura_Blueprint_System.h"
 
 
 

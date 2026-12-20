@@ -304,11 +304,14 @@ public:
     static float GetVerticalFieldOfView() { return s_pxCurrentCamera->m_xHalfFieldOfViewY * 2.0f; }
     static float GetXOverYAspectRatio();
     static float GetYOverXAspectRatio();
+
+
+
+
+    // match: 0x01145530
     static float GetTanHalfFovX() { return s_pxCurrentCamera->m_fTanHalfFovX; }
+    // match: 0x01145570
     static float GetTanHalfFovY() { return s_pxCurrentCamera->m_fTanHalfFovY; }
-
-
-
     // match: 0x013A41D0
     static float GetOneOverTanHalfFovX() { return s_pxCurrentCamera->m_fOneOverTanHalfFovX; }
     // match: 0x013A4210
@@ -336,7 +339,7 @@ public:
 
 
     // match: 0x00BBBB70
-    static float GetLODMetric(unsigned int uCameraIndex) { return s_axCameraStorage[uCameraIndex].m_fLODMetric; }
+    static float GetLODMetric(unsigned int uCameraIndex = s_uCameraIndex) { return s_axCameraStorage[uCameraIndex].m_fLODMetric; }
 
 
 

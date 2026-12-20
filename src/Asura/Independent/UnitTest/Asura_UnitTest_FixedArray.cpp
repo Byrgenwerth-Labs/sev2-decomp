@@ -26,8 +26,8 @@ protected:
 };
 // data: 0x01E59900
 FixedArrayGeneralTestsTest FixedArrayGeneralTestsInstance;
+
 // match: 0x012E1020
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void FixedArrayGeneralTestsTest::PerformTest() {
     Asura_FixedArray<int, 4> xArray;
     xArray[0] = 10;

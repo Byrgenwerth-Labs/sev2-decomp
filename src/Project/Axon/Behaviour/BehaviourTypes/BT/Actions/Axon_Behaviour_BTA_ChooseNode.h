@@ -6,8 +6,7 @@ class Asura_Chunk_Stream;
 class Asura_Vector_2;
 class Axon_Brain;
 
-// guess: Axon_Behaviour_BTA_ChooseNode: out-of-line functions in Axon_Behaviour_BTA_ChooseNode.cpp (7)
-// pdbx: 0x5080, 60 bytes, vtable 0x01A142F0
+// vtable: 0x01A142F0
 class Axon_Behaviour_BTA_ChooseNode : public Axon_Behaviour_BTA_Base {
 public:
     typedef Axon_Behaviour_BTA_Base PARENT;

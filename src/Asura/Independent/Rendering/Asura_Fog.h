@@ -139,8 +139,8 @@ private:
 
 
 
-
-
+// match: 0x0121E980
+inline Asura_Fog_Parameters &Asura_Fog::GetFog() { return s_xFogParameters; }
 
 // match: 0x0121FD20
 inline Asura_Fog_Parameters &Asura_Fog::GetInitialFog() { return s_xInitialFogParameters; }

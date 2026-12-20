@@ -48,7 +48,8 @@ public:
     bool SetBlendWeights(const float *pfWeights, const unsigned int uNumWeights);
     bool SetControllerWeights(const float *pfWeights, const unsigned int uNumControllers);
     void SetDeltasUseBlends(const bool);
-    bool GetDeltasUseBlends() const;
+    // match: 0x00BA4280
+    bool GetDeltasUseBlends() const { return m_bDeltasUseBlends; }
     bool GetVelocity(Asura_Vector_3 &xOutput) const;
     bool GetAngularVelocity(Asura_Vector_3 &xOutputAxis, float &fOutputAngle) const;
     bool GetMovementOffset(Asura_Vector_3 *pxOutputPos, Asura_Quat *pxOutputQuat) const;

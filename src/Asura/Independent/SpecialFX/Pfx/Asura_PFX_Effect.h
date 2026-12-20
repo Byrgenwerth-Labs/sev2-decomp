@@ -75,11 +75,13 @@ public:
     const Asura_Vector_3 &GetPosition() const;
     const Asura_Matrix_3x3 *GetOrientation() const;
     void DumpStats();
-    const Asura_PFX_Effect_Template *GetTemplate() const;
+    // match: 0x01200AD0
+    const Asura_PFX_Effect_Template *GetTemplate() const { return m_pxTemplate; }
     const Asura_PFX_Source *GetSource(unsigned int uSourceNum) const;
     Asura_PFX_Source *GetSource(unsigned int uSourceNum);
     void SetAge(float fAge);
-    float GetAge() const;
+    // match: 0x012041E0
+    float GetAge() const { return m_fAge; }
     void SetSpline(Asura_Spline<Asura_Vector_3> *pxSpline, bool bTakeOwnership);
     void SetCollisionPlane(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xDirection);
     bool GetCollisionPlane(Asura_Vector_3 &xPosition, Asura_Vector_3 &xDirection) const;
@@ -92,14 +94,17 @@ public:
     unsigned int GetID() const { return m_uEffectID; }
     // match: 0x011EB620
     ASURA_PFX_EFFECT_STATE GetState() const { return m_eState; }
-    const Asura_Vector_3 &GetDelta() const;
-    float GetSpeedScale() const;
+    // match: 0x011FDBA0
+    const Asura_Vector_3 &GetDelta() const { return m_xDelta; }
+    // match: 0x011FDBE0
+    float GetSpeedScale() const { return m_fSpeedScale; }
     void SetSpeedScale(float);
     // match: 0x011F04A0
     float GetSizeScale() const { return m_fSizeScale; }
     // match: 0x011F19F0
     void SetSizeScale(float fScale) { m_fSizeScale = fScale; }
-    float GetReleaseRateScale() const;
+    // match: 0x011FC4B0
+    float GetReleaseRateScale() const { return m_fReleaseRateScale; }
     void SetReleaseRateScale(float fScale);
     const Asura_Bounding_Box *GetThreadSafeBB() const;
     const Asura_Bounding_Box &GetBoundingBox() const;
@@ -110,7 +115,8 @@ public:
     bool IsRunning() const;
     bool IsStopping() const;
     bool IsStandingBy() const;
-    bool IsDestroyed() const;
+    // match: 0x01202100
+    bool IsDestroyed() const { return GetState() == ASURA_PFX_EFFECT_DESTROYED; }
     void RenderParticles(const Asura_PFX_Particle *const pxParticles, unsigned int uNumParticles, const Asura_PFX_Particle_Template *pxTemplate, const Asura_RGBA &xLightColour, void *pPlatformRenderData);
     void RenderTrail(const Asura_PFX_Trail *pxTrail);
     static void UpdateParticles(Asura_PFX_Particle *pxParticles, unsigned int uNumParticles, const Asura_PFX_Source_Template *pxSourceTemplate, bool bUseCollisionPlane, const Asura_Vector_3 &xCollisionPosition, const Asura_Vector_3 &xCollisionDirection, bool bUsePointGravity, const Asura_Vector_3 &xGravityPosition, const Asura_Vector_3 &xAffectorVelocity, float fSizeScale, float fTimeSlice, float fTurbulencePhase, const Asura_PFX_Particle_Template *pxPcleTemp, const Asura_Spline<Asura_Vector_3> *pxSpline);
@@ -240,3 +246,12 @@ inline float Asura_PFX_Effect::CalculateAirResistanceScale(const float fInputSca
     const float fDivisor = fIdealScaleFactor + fExponent - fExponent * fIdealScaleFactor;
     return (fDivisor > 0.0f) ? (fIdealScaleFactor / fDivisor) : 0.0f;
 }
+
+
+
+
+
+
+
+// match: 0x01202160
+inline void Asura_PFX_Effect::OnAddToThreadedUpdate() { m_bAddedToThreadedUpdate = true; }

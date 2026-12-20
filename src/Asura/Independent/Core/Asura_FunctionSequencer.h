@@ -246,6 +246,7 @@ inline Asura_FunctionSequencerT<void>::~Asura_FunctionSequencerT()
 }
 
 // match: 0x014FBEF0
+// stop: incomplete: lifted draft (SIZE)
 inline void Asura_FunctionSequencerT<void>::AddBefore(unsigned int uHash, const Asura_Callback_Base<void> &xCallback, unsigned int uNext, const char *szFunctionString, const char *szReadableString, unsigned int uProfileID)
 {
     UnregisterDVSVariables();
@@ -308,6 +309,7 @@ inline void Asura_FunctionSequencerT<void>::AddHead(unsigned int uHash, const As
 
 
 // match: 0x014FC4C0
+// stop: incomplete: lifted draft (SIZE)
 inline void Asura_FunctionSequencerT<void>::Remove(unsigned int uHash)
 {
     UnregisterDVSVariables();

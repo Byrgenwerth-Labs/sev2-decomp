@@ -26,7 +26,7 @@ public:
     float GetTangentFromDistance(float, T &) const;
     float GetCurvatureFromDistance(float, T &) const;
     float GetProportionAlongSpline(float) const;
-    unsigned int GetNumberOfPoints() const;
+    unsigned int GetNumberOfPoints() const { return m_uNumberOfPoints; }
     T &GetPointPosition(unsigned int);
     const T &GetPointPosition(unsigned int) const;
     unsigned char GetSectionFlags(unsigned int) const;

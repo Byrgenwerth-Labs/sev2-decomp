@@ -30,8 +30,8 @@ BitPackerGeneralTestsTest::BitPackerGeneralTestsTest()
 // data: 0x01E59338
 BitPackerGeneralTestsTest BitPackerGeneralTestsInstance;
 
+
 // match: 0x01239C80
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void BitPackerGeneralTestsTest::PerformTest() {
     Asura_BitPacker xBitPackerOneByte(1);
     Asura_BitPacker xBitPackerTwoBytes(2);

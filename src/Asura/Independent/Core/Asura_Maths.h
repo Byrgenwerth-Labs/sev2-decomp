@@ -447,8 +447,8 @@ namespace Asura_Maths {
     using ::LargeFloat;
     // match: 0x00CFE170
     static inline int Lerp(const int iFrom, const int iTo, const float fWeight) { return static_cast<int>(Lerp(static_cast<float>(iFrom), static_cast<float>(iTo), fWeight)); }
+    bool IsAngleInRange(float fAngle, float fAntiClockwiseBound, float fClockwiseBound, float *pfLerpParametric = NULL);
 }
-
 class Asura_Comp_Quat {
 public:
     Asura_Comp_Quat(const Asura_Quat &);
@@ -538,8 +538,8 @@ public:
 
 
 
-
-
+// match: 0x00BF29E0
+inline unsigned int Asura_Random::GetIntU(unsigned int uMin, unsigned int uMax) { return s_xSharedGenerator.GetIntU(uMin, uMax); }
 // match: 0x00BF68C0
 inline int Asura_Random::GetInt(int iMin, int iMax) { return s_xSharedGenerator.GetInt(iMin, iMax); }
 // match: 0x01393C30
@@ -1445,11 +1445,11 @@ inline void Asura_Bounding_Rectangle::Reset()
 
 
 
-
-
-
-
-
+// match: 0x00B80720
+inline float Asura_Bounding_Box::CalculateRadius() const
+{
+    return CalculateExtents().Magnitude() * 0.5f;
+}
 
 
 
@@ -2311,29 +2311,28 @@ public:
 
     }
 
-    void ScaleCoefficientsForIrradiance();
-    float operator[](unsigned int) const;
+    // match: 0x0101ECB0
+    void ScaleCoefficientsForIrradiance()
+    {
+        const float fConst1 = 4.0f / 17.0f;
+        const float fConst2 = 8.0f / 17.0f;
 
+        m_afRedCoefficients[0] *= fConst1;
+        m_afRedCoefficients[1] *= fConst2;
+        m_afRedCoefficients[2] *= fConst2;
+        m_afRedCoefficients[3] *= fConst2;
 
+        m_afGreenCoefficients[0] *= fConst1;
+        m_afGreenCoefficients[1] *= fConst2;
+        m_afGreenCoefficients[2] *= fConst2;
+        m_afGreenCoefficients[3] *= fConst2;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    // match: 0x0101EB80
+        m_afBlueCoefficients[0] *= fConst1;
+        m_afBlueCoefficients[1] *= fConst2;
+        m_afBlueCoefficients[2] *= fConst2;
+        m_afBlueCoefficients[3] *= fConst2;
+    }
+    float operator[](unsigned int) const;    // match: 0x0101EB80
     float &operator[](unsigned int u)
     {
         return m_afCoefficient[u];

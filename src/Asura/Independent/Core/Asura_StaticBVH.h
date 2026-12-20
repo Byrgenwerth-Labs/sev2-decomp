@@ -61,7 +61,7 @@ public:
 
     template<typename T> void TestAABB(const Asura_Bounding_Box &xAABB, T &tFunctor) const;
     template<typename T> void TestRay(T &tFunctor) const;
-    template<typename T> void TestVisibility(T *tFunctor) const;
+    template<typename T> void TestVisibility(T &tFunctor) const;
 
 private:
     void FixUpImplicitChildren();
@@ -318,53 +318,53 @@ void Asura_StaticBVH::TestRay(T &tFunctor) const
     }
 }
 
+// match: 0x0114FA60
+template <typename T>
+void Asura_StaticBVH::TestVisibility(T &tFunctor) const
+{
+    if (!m_pxNodes) return;
 
+    Asura_Mem::Prefetch128Bytes(m_pxNodes, 0);
 
+    unsigned int auNodeStack[128];
+    unsigned int uNodeStackIdx = 0;
+    const unsigned int uCurrentFrameStamp = Asura_Timers::GetFrameNumber();
 
+    auNodeStack[uNodeStackIdx] = 0;
+    ++uNodeStackIdx;
 
+    while (uNodeStackIdx) {
+        unsigned int uNode = auNodeStack[--uNodeStackIdx];
+        Asura_StaticBVH_Node &xNode = m_pxNodes[uNode];
 
+        for (unsigned int u = 0; u < 4; ++u) {
+            Asura_Bounding_Box xAABB;
+            xNode.m_xQuadAABB.GetAABB(xAABB, u);
 
+            unsigned int uNumberOfLeaves = xNode.m_axLeafData[u].m_uNumberOfLeaves;
+            unsigned int uChild = xNode.m_axLeafData[u].m_uStartLeafIndex;
 
+            if (Asura_Camera::IsAABBInFrustum(xAABB)) {
+                if (xNode.m_auVisStamps[u] < uCurrentFrameStamp) {
+                    bool bIsLeaf = (uNumberOfLeaves != 0);
+                    if (!Asura_Visibility_System::IsAABBVisible(xAABB, false, bIsLeaf)) {
+                        continue;
+                    }
+                    xNode.m_auVisStamps[u] = uCurrentFrameStamp + Asura_Random::GetIntU(10, 20);
+                }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                if (uNumberOfLeaves) {
+                    do {
+                        tFunctor(uChild++);
+                    } while (--uNumberOfLeaves);
+                } else if (uChild) {
+                    Asura_Mem::Prefetch128Bytes(&m_pxNodes[uChild], 0);
+                    auNodeStack[uNodeStackIdx++] = uChild;
+                }
+            }
+        }
+    }
+}
 
 
 

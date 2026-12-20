@@ -5,7 +5,7 @@
 class Asura_Chunk_Stream;
 class Asura_Entity;
 
-// guess: Asura_ServerEntity_FMVTrigger: out-of-line functions in Asura_ServerEntity_FMVTrigger.cpp (9)
+// vtable: 0x019581C0
 // pdbx: 0x1F54E, 60 bytes, vtable 0x019581C0
 class Asura_ServerEntity_FMVTrigger : public Asura_ServerEntity_Trigger {
 public:
@@ -13,7 +13,7 @@ public:
     Asura_ServerEntity_FMVTrigger(unsigned short usClassification, unsigned int uGuid);
     static Asura_Entity *Create(unsigned int uGuid);
 protected:
-    static const int iCHUNK_VERSION;
+    static const int iCHUNK_VERSION = 2;
     virtual void OnTrigger();
     virtual bool ShouldTrigger();
     virtual bool IsTriggered() const;

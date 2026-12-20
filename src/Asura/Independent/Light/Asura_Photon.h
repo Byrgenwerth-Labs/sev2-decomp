@@ -127,11 +127,11 @@ public:
 
     // match: 0x01022800
     float GetMaxRange() const { return m_fMaxRange; }
-    float GetMinRange() const;
+    // match: 0x01149200
+    float GetMinRange() const { return m_fMinRange; }
     bool HasCorona() const;
     void SetCorona(bool);
     int GetHandle() const;
-
 
 
 
@@ -172,7 +172,8 @@ public:
     bool IsPointInCustomVolume(const Asura_Vector_3 &xWorldSpacePoint, float fAdjust) const;
     bool IsPointInLightVolume(const Asura_Vector_3 &xWorldSpacePoint, float fScale, float fAdjust) const;
     void SetIsDirectional(bool bEnable);
-    bool GetIsDirectional() const;
+    // match: 0x0101FD80
+    bool GetIsDirectional() const { return m_bIsDirectional; }
     void SetIsProjector(bool bEnable);
     bool GetIsProjector() const;
     void SetIsSpotLight(bool);
@@ -183,9 +184,9 @@ public:
 
     // match: 0x01022950
     bool GetIsSunlight() const { return m_bIsSunlight; }
-    unsigned int GetFlags() const;
 
-
+    // match: 0x01145BF0
+    unsigned int GetFlags() const { return m_uFlags; }
 
     // match: 0x01024580
     const Asura_Vector_3 GetLightDirection() const {
@@ -209,7 +210,8 @@ public:
     bool GetLimitAnglesEnabled() const { return m_bHasAngularLimits; }
     void SetFOV(float fFoV);
     void SetAngularFalloff(float fInnerAngle, float fOuterAngle);
-    float GetFoV() const;
+    // match: 0x01149240
+    float GetFoV() const { return m_fFoV; }
     // match: 0x01023DD0
     float GetAngularFalloffOffset() const { return m_fAngularFalloffOffset; }
     float GetAngularFalloffScale() const;
@@ -226,7 +228,6 @@ public:
     void RenderFrustum(unsigned int uColour, bool bShowText) const;
     bool IsVisible() const;
     void SetPreRenderFunctor(Asura_PhotonFunctor *pxFunctor);
-
 
 
 
@@ -305,9 +306,6 @@ public:
     int GetTextureIndex() const;
     int GetDetailTextureIndex() const;
     int GetFalloffTextureIndex() const;
-    const Asura_Vector_3 *GetVertices() const;
-    float GetScale() const;
-    float GetUVAspect() const;
 
 
 
@@ -339,6 +337,12 @@ public:
 
 
 
+    // match: 0x01145100
+    const Asura_Vector_3 *GetVertices() const { return m_axVertices; }
+    // match: 0x01148E50
+    float GetScale() const { return m_fScale; }
+    // match: 0x01148E90
+    float GetUVAspect() const { return m_fUVAspect; }
     // match: 0x010232C0
     float GetIntensity() const { return m_fIntensity; }
     float GetUScrollOfs() const;
@@ -385,9 +389,6 @@ public:
     static void FinishedWithPhotonBVH();
     static Asura_TrackingHandlePool<Asura_Photon> *GetDynamicPhotonList();
     static unsigned int GetLightsForAABB(const Asura_Bounding_Box &xAABB, const Asura_Photon **ppxPhotonArray, unsigned int uArraySize);
-
-
-
 
 
 

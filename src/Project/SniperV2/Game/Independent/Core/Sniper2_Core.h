@@ -56,7 +56,8 @@ public:
     static bool HasQuitBeenRequested();
     static const char *GetLevelDir();
     static const char *GetLevelExt();
-    static Asura_FSFX_Handler *GetFSFXHandler();
+    // match: 0x01673940
+    static Asura_FSFX_Handler *GetFSFXHandler() { return s_pxFSFXHandler; }
     static unsigned int GetFreeMem();
     static void BeginFileLoadCallback(const char *);
     static void EndFileLoadCallback(bool);

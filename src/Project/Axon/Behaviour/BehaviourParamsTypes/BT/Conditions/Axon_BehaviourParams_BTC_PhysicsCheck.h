@@ -14,7 +14,9 @@ enum AxonPhysicsCheckType {
     AXON_PHYSCHECK_TYPE_NUM_ENTRIES = 3,
 };
 
-// pdbx: 0x7527, 240 bytes, vtable 0x01A1FCD0
+extern const char *s_aszAxonPhysicsCheckTypeStrings[AXON_PHYSCHECK_TYPE_NUM_ENTRIES];
+
+// vtable: 0x01A1FCD0
 class Axon_BehaviourParams_BTC_PhysicsCheck : public Axon_BehaviourParams_BTC_Base {
 public:
     typedef Axon_BehaviourParams_BTC_Base PARENT;
@@ -22,8 +24,6 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
     /* 0x0044 */ Axon_MetaValue m_xPositionFrom;
     /* 0x0064 */ Axon_MetaValue m_xPositionTo;
     /* 0x0084 */ AxonPhysicsCheckType m_ePhysicsCheckType;
@@ -37,4 +37,32 @@ public:
     /* 0x00D0 */ Axon_MetaValue m_xSecondObjectToIgnore;
 private:
     static const unsigned int uCURRENT_CHUNK_VERSION = 1;
+public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01868C10
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x01868C60
+    static const char *GetTypeNameStatic() { return "Physics Check"; }
 };

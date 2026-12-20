@@ -6,7 +6,7 @@ class Asura_Chunk_Stream;
 class Asura_Vector_2;
 class Axon_Brain;
 
-// guess: Axon_Behaviour_BTA_UseCoverpoint: out-of-line functions in Axon_Behaviour_BTA_UseCoverpoint.cpp (10)
+// vtable: 0x01A16518
 // pdbx: 0x5168, 84 bytes, vtable 0x01A16518
 class Axon_Behaviour_BTA_UseCoverpoint : public Axon_Behaviour_BTA_Base {
 public:

@@ -7,7 +7,7 @@
 #include "Entity/StaticMessages/Triggers/Asura_Message_LogicTrigger_Input.h"
 #include "Network/Asura_Message.h"
 #include "Blackboard/Asura_Blackboard_System.h"
-
+#include "Blackboard/Asura_Blackboard.h"
 
 
 

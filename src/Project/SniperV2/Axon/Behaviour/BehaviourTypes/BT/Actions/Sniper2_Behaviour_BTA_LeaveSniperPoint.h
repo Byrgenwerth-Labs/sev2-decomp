@@ -5,8 +5,8 @@
 
 class Asura_Chunk_Stream;
 class Asura_Vector_2;
-class Axon_Project_Brain;
 
+// vtable: 0x019CC858
 // pdbx: 0x172E4, 60 bytes, vtable 0x019CC858
 class Sniper2_Behaviour_BTA_LeaveSniperPoint : public Axon_Behaviour_BTA_Base {
 public:
@@ -18,6 +18,42 @@ public:
     virtual bool Activate();
     virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos);
 private:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x0148B350
     Axon_Project_Brain &GetProjectBrain() const { return static_cast<Axon_Project_Brain &>(GetBrain()); }
     static const unsigned int uCURRENT_CHUNK_VERSION = 1;

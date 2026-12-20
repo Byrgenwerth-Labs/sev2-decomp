@@ -60,3 +60,5 @@ struct Asura_TeleportedPlayerData {
     /* 0x0010 */ Asura_Quat m_xOrientation;
     /* 0x0020 */ bool m_bValid;
 };
+
+#define ASURA_TELEPORTER_ENTITY_MAX_DESTINATIONS 2

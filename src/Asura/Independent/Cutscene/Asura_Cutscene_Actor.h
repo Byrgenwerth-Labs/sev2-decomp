@@ -68,7 +68,8 @@ public:
     virtual void NotifyDestruction(const Asura_Entity_Server *pxEntity); // vtable +0x58
     virtual bool GetCoarseBoundingBox(Asura_Bounding_Box &xAABB); // vtable +0x5C
     virtual void HideEntityToReplace(bool bHide); // vtable +0x60
-    Asura_Cutscene *GetCutscene();
+    // match: 0x013D9840
+    Asura_Cutscene *GetCutscene() { return Cutscene; }
     virtual Asura_Vector_3 GetPositionForDialogue() const; // vtable +0x64
     virtual Asura_Vector_3 GetPosition() const; // vtable +0x68
     virtual Asura_Matrix_3x3 GetOrientation() const; // vtable +0x6C

@@ -7,7 +7,7 @@ class Asura_Vector_2;
 class Axon_Brain;
 class Axon_Project_Brain;
 
-// guess: Sniper2_Behaviour_BTA_ReloadWeapon: out-of-line functions in Sniper2_Behaviour_BTA_ReloadWeapon.cpp (11)
+// vtable: 0x019CD808
 // pdbx: 0x17174, 68 bytes, vtable 0x019CD808
 class Sniper2_Behaviour_BTA_ReloadWeapon : public Axon_Behaviour_BTA_Base {
 public:
@@ -32,5 +32,5 @@ private:
     const Axon_Project_Brain &GetProjectBrain() const;
     /* 0x003C */ Sniper2_Behaviour_BTA_ReloadWeapon::ReloadUpdateState m_eUpdateState;
     /* 0x0040 */ bool m_bReloaded;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 2;
 };

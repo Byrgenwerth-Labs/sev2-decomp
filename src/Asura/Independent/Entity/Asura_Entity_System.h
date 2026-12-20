@@ -96,8 +96,11 @@ public:
     static bool DeliverMessageToAllPlayers(const Asura_Message *);
     static void SetProjectDeliverMessageToServerEntityFunction(bool (__cdecl *const)(const Asura_Message *));
     static void FindEntityInLOS(const Asura_LOS_InputData *, Asura_LOS_OutputData *);
+    template<class TFunctor>
+    static void TestEntitiesWithLOSFunctor(const Asura_LOS_InputData *pxInputData, TFunctor &xFunctor);
     static const Asura_DynamicBVH<Asura_Entity_Renderable> &GetLineOfSightBVH();
-    static void SetNextClientGuid(unsigned int);
+    // match: 0x00E73250
+    static void SetNextClientGuid(unsigned int uGuid) { NextClientGuid = uGuid; }
     static Asura_Entity_PeriodicClientUpdateList *GetPeriodicClientUpdateList();
     static Asura_Hashed_List<Asura_Entity_Server> *GetConstantClientUpdateList();
     static bool IsDestroyingAllEntities();
@@ -381,9 +384,6 @@ inline void Asura_Entity_System::SetProjectDeliverMessageToServerEntityFunction(
 
 
 
-// match: 0x00E73250
-inline void Asura_Entity_System::SetNextClientGuid(unsigned int uGuid) { Asura_Entity_System::NextClientGuid = uGuid; }
-
 
 
 // match: 0x00D6FCA0
@@ -528,10 +528,19 @@ inline void Asura_Entity_System::SetApplyRadialForceMessageFunction(void (__cdec
 
 
 
+// match: 0x00BD6360
+template<class TFunctor>
+void Asura_Entity_System::TestEntitiesWithLOSFunctor(const Asura_LOS_InputData *pxInputData, TFunctor &xFunctor)
+{
+    if (pxInputData == NULL) {
 
+        ASURA_ASSERT(false, "LOS, input data is null");
+        return;
+    }
 
+    ASURA_ASSERT(Asura_Network::IsClient(), "Only valid to test LOS with Functor on clients");
+    if (Asura_Network::IsClient()) {
 
-
-
-
-
+        Asura_Entity_System::GetLineOfSightBVH().TestRay_Functor(*pxInputData, xFunctor);
+    }
+}
