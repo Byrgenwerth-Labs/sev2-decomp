@@ -58,8 +58,8 @@
 
 
 
-
 // match: 0x013F18C0
+// stop: MATCH? repeated ucIgnore statics (tool gap)
 bool Asura_DebugFileStream::Open(Asura_Stream::OpenType eOpenType)
 {
     const char *szFilename = m_xFilename.GetString();
@@ -80,7 +80,7 @@ bool Asura_DebugFileStream::Open(Asura_Stream::OpenType eOpenType)
 
 
         switch (eOpenType) {
-        case READ_DATA:
+        case READ_DATA: {
 
 
 
@@ -91,8 +91,8 @@ bool Asura_DebugFileStream::Open(Asura_Stream::OpenType eOpenType)
 
             m_xFileHandle = CreateFileA(szFilename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_SEQUENTIAL_SCAN, NULL);
             break;
-
-        case WRITE_DATA:
+        }
+        case WRITE_DATA: {
 
 
 
@@ -103,13 +103,13 @@ bool Asura_DebugFileStream::Open(Asura_Stream::OpenType eOpenType)
 
             m_xFileHandle = CreateFileA(szFilename, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL);
             break;
-
-        default:
+        }
+        default: {
 
 
             ASURA_ASSERTF(false, "Unexpected \"Asura_DebugFileStream\" open type specified for \"%s\".", szFilename);
         }
-
+        }
 
 
 
