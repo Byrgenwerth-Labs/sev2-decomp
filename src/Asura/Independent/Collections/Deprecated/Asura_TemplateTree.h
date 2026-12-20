@@ -71,10 +71,12 @@ private:
 
 template <class KEY, class DATA, class COMPARE_CLASS = Asura_TemplateTree_DefaultCompareFunction>
 class Asura_TemplateTree {
+public:
     typedef void __cdecl TraverseFunction(KEY, DATA *);
     typedef bool __cdecl TraverseWithUserDataFunction(KEY, DATA *, void *);
     typedef void __cdecl TraverseFunction_Const(KEY, const DATA *);
     typedef bool __cdecl TraverseWithUserDataFunction_Const(KEY, const DATA *, void *);
+private:
     typedef Asura_TemplateTree_Node<KEY, DATA, COMPARE_CLASS> Node;
 
     Asura_TemplateTree(const Asura_TemplateTree &);
@@ -146,7 +148,6 @@ public:
     void Traverse(TraverseWithUserDataFunction *pfnCallback, void *pvUserData);
     void Traverse(TraverseFunction *pfnCallback);
     void SetParent(Asura_TemplateTree *pxParent);
-
 private:
     void BeginIteration();
     void EndIteration();
@@ -181,7 +182,6 @@ private:
     Asura_TemplateTree<KEY, DATA, COMPARE_CLASS> *m_pxParentTree;
     bool m_bAutoBalancing;
 };
-
 
 
 
@@ -1246,3 +1246,62 @@ typename Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Node *Asura_TemplateTree<
         return pxFound;
     }
 }
+
+// pdbx: 0x1E3F5, 1 bytes
+struct Asura_TemplateTree_FastCompareFunction31Bit {
+};
+
+// pdbx: class template (7 instances in PDB)
+template <typename T1, typename T2, typename T3>
+class Asura_TemplateTree_ConstIterator {
+public:
+    Asura_TemplateTree_ConstIterator(const Asura_TemplateTree<T1, T2, T3> &);
+private:
+    Asura_TemplateTree_ConstIterator();
+    Asura_TemplateTree_ConstIterator(const Asura_TemplateTree_ConstIterator<T1, T2, T3> &);
+public:
+    ~Asura_TemplateTree_ConstIterator();
+    void Restart();
+    bool Done() const;
+    void Next();
+    const T2 *GetCurrent() const;
+    T1 GetCurrentKey() const;
+protected:
+    void Begin();
+    void End();
+    void FillItemArray(const Asura_TemplateTree_Node<T1, T2, T3> *);
+private:
+    /* 0x0000 */ Asura_TemplateTree<T1, T2, T3> &m_xTree;
+    /* 0x0004 */ const Asura_TemplateTree_Node<T1, T2, T3> **m_ppxNodes;
+    /* 0x0008 */ unsigned int m_uNumNodes;
+    /* 0x000C */ unsigned int m_uCurrentNode;
+    Asura_TemplateTree_ConstIterator<T1, T2, T3> &operator=(const Asura_TemplateTree_ConstIterator<T1, T2, T3> &);
+};
+
+// pdbx: class template (13 instances in PDB)
+template <typename T1, typename T2, typename T3>
+class Asura_TemplateTree_Iterator {
+public:
+    Asura_TemplateTree_Iterator(Asura_TemplateTree<T1, T2, T3> &);
+private:
+    Asura_TemplateTree_Iterator();
+    Asura_TemplateTree_Iterator(const Asura_TemplateTree_Iterator<T1, T2, T3> &);
+public:
+    ~Asura_TemplateTree_Iterator();
+    void Restart();
+    bool Done() const;
+    void Next();
+    T2 *GetCurrent() const;
+    T1 GetCurrentKey() const;
+protected:
+    void Begin();
+    void End();
+    void FillItemArray(Asura_TemplateTree_Node<T1, T2, T3> *);
+private:
+    /* 0x0000 */ Asura_TemplateTree<T1, T2, T3> &m_xTree;
+    /* 0x0004 */ Asura_TemplateTree_Node<T1, T2, T3> **m_ppxNodes;
+    /* 0x0008 */ unsigned int m_uNumNodes;
+    /* 0x000C */ unsigned int m_uCurrentNode;
+    /* 0x0010 */ bool m_bIterating;
+    Asura_TemplateTree_Iterator<T1, T2, T3> &operator=(const Asura_TemplateTree_Iterator<T1, T2, T3> &);
+};

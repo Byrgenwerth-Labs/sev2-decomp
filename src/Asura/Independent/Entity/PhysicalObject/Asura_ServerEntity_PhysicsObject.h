@@ -1,0 +1,40 @@
+#pragma once
+
+#include "Entity/PhysicalObject/Asura_ServerEntity_PhysicalObject.h"
+#include "Physics/Asura_Physics_Object.h"
+
+class Asura_Chunk_Stream;
+template <typename T> class Asura_Hashed_List;
+class Asura_Message;
+
+// pdbx: 0x14F45, 160 bytes
+class Asura_ServerEntity_PhysicsObject : virtual public Asura_ServerEntity_PhysicalObject {
+public:
+    static Asura_ServerEntity_PhysicsObject *FindEntity(unsigned int uGUID);
+    static const Asura_Hashed_List<Asura_ServerEntity_PhysicsObject> *GetList();
+    bool GetClientUpdated() const;
+    virtual bool HandleMessage(const Asura_Message *pxMsg);
+    bool IsStatic() const;
+    void SetClientUpdated(bool bUpdated);
+    void SetupPhysicsObject(ASURA_PHYSICS_OBJECT_TYPE ePhysicsObjectType, bool bUpdateWaypointBlocking);
+    virtual void Update();
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+protected:
+    Asura_ServerEntity_PhysicsObject(unsigned short usClassification, bool bAllocateDynamicsBlock);
+    virtual ~Asura_ServerEntity_PhysicsObject();
+    virtual void MakeClientUpdateMessage();
+    virtual void ForceUpdateMessage();
+public:
+    typedef Asura_ServerEntity_PhysicalObject PARENT;
+private:
+    static Asura_Hashed_List<Asura_ServerEntity_PhysicsObject> s_xList;
+    /* 0x0004 */ bool m_bClientUpdated;
+};
+
+// pdbx: 0x14F6C, 80 bytes
+class Asura_MsgData_PhysicsObject_ClientUpdate : public Asura_Message_PhysicalObject_ClientUpdate {
+public:
+    void FillPhysics(const Asura_ServerEntity_PhysicsObject *pxPhysicsObj);
+    typedef Asura_Message_PhysicalObject_ClientUpdate PARENT;
+};

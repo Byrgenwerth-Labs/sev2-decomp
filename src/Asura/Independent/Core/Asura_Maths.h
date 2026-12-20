@@ -363,13 +363,13 @@ public:
     Asura_Vector_3 GetFar(const Asura_Vector_3 &);
 };
 
+namespace Asura_Maths {
+// addr: 0x013ED220
+void OrientationFromDirection(Asura_Matrix_3x3 &, const Asura_Vector_3 &);
 
-
-
-
-
-
-
+// addr: 0x00CA8560
+bool RayIntersectsSphere(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, float, float *, bool);
+}
 
 
 
@@ -1996,12 +1996,12 @@ inline Asura_Euler_3::Asura_Euler_3() { }
 
 
 
-
 namespace Asura_Maths {
+// match: 0x00B6AFE0
 template <typename T>
 inline T ClampToRange(const T &tValue, const T &tMin, const T &tMax)
 {
-    ASURA_ASSERT(tMin <= tMax, "Invalid parameters passed to ClampToRange. Behaviour is undefined.");
+    ASURA_ASSERT(tMin <= tMax, "Invalid parameters passed to ClampToRange. Behaviour is undefined");
     return Min(Max(tValue, tMin), tMax);
 }
 }

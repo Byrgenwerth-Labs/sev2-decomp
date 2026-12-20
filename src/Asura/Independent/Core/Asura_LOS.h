@@ -1,0 +1,84 @@
+#pragma once
+
+class Asura_LOS_OutputData;
+class Asura_Vector_3;
+
+// pdbx: 0x218E, 56 bytes
+class Asura_LOS_InputData {
+public:
+    Asura_LOS_InputData(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore);
+    Asura_LOS_InputData(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const float fMaxRange);
+    Asura_LOS_InputData(const Asura_Vector_3 &, const Asura_Vector_3 &, const unsigned int, const bool);
+    Asura_LOS_InputData(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const float fMaxRange, const bool bBoundingBoxOnly);
+    Asura_LOS_InputData(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const float fMaxRange, const bool bBoundingBoxOnly, const unsigned int uFlagsToIgnore);
+    Asura_LOS_InputData(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const float fMaxRange, const bool bBoundingBoxOnly, const unsigned int uFlagsToIgnore, const unsigned int uFlagsToTestFor);
+protected:
+    Asura_LOS_InputData();
+public:
+    void Initialise(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore);
+    void Initialise(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const float fMaxRange);
+    void Initialise(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const bool bBoundingBoxOnly);
+    void Initialise(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const float fMaxRange, const bool bBoundingBoxOnly);
+    void Initialise(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const float fMaxRange, const bool bBoundingBoxOnly, const unsigned int uFlagsToIgnore);
+    void Initialise(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const float fMaxRange, const bool bBoundingBoxOnly, const unsigned int uFlagsToIgnore, const unsigned int uFlagsToTestFor);
+    void ResetBoneScale();
+    void SetBoneScale(const Asura_Vector_3 &);
+    void SetIncludeBackfacingTris(bool);
+    bool GetIncludeBackfacingTris() const;
+    void SetIgnoreNonStaticContainers(bool);
+    bool GetIgnoreNonStaticContainers() const;
+    void SetUpdateAnimationBoneData(bool);
+    bool GetUpdateAnimationBoneData() const;
+    Asura_LOS_InputData &operator=(const Asura_LOS_InputData &xRhs);
+    /* 0x0000 */ Asura_Vector_3 m_xOrigin;
+    /* 0x000C */ Asura_Vector_3 m_xDirection;
+    /* 0x0018 */ Asura_Vector_3 m_xBoneScale;
+    /* 0x0024 */ unsigned int m_uEntityToIgnore;
+    /* 0x0028 */ float m_fInitialMaximumRange;
+    union {
+        /* 0x002C */ unsigned int m_uFlags;
+        /* 0x002C:0 */ unsigned int m_bBoundingBoxOnly : 1;
+        /* 0x002C:1 */ unsigned int m_bBoundingSphereOnly : 1;
+        /* 0x002C:2 */ unsigned int m_bUseBoneScale : 1;
+        /* 0x002C:3 */ unsigned int m_bIncludeBackfacing : 1;
+        /* 0x002C:4 */ unsigned int m_bIgnoreNonStaticContainers : 1;
+        /* 0x002C:5 */ unsigned int m_bUpdateAnimationBoneData : 1;
+    };
+    /* 0x0030 */ unsigned int m_uPolyFlagsToIgnore;
+    /* 0x0034 */ unsigned int m_uPolyFlagsToTestFor;
+};
+
+// guess: Asura_LOS: out-of-line functions in Asura_LOS.cpp (7)
+// pdbx: 0x81D9, 1 bytes
+class Asura_LOS {
+public:
+    enum {
+        uNO_ENTITY = 0,
+    };
+    static void Initialise();
+    static void Shutdown();
+    static void BeginFrame();
+    static const Asura_LOS_OutputData *TestAgainstEverything(const Asura_LOS_InputData *pxInputData);
+    static const Asura_LOS_OutputData *TestAgainstEnvironment(const Asura_LOS_InputData *pxInputData);
+    static const Asura_LOS_OutputData *TestAgainstEntities(const Asura_LOS_InputData *pxInputData);
+    static void AddPrimitiveRenderArrow(const Asura_LOS_InputData *pxInputData, const unsigned int uARGB);
+protected:
+    static Asura_LOS_OutputData s_xData;
+};
+
+// guess: Asura_LOS_OutputData: out-of-line functions in Asura_LOS.cpp (1)
+// pdbx: 0x23358, 40 bytes
+class Asura_LOS_OutputData {
+public:
+    void Reset(float fInitialMaximumRange);
+    /* 0x0000 */ float m_fDistanceToIntersection;
+    /* 0x0004 */ unsigned int m_uHitEntity;
+    /* 0x0008 */ int m_iHitBoneID;
+    /* 0x000C */ int m_iHitAttachmentID;
+    /* 0x0010 */ unsigned short m_usPolyFlags;
+    /* 0x0014 */ unsigned int m_uMaterialResponseHashID;
+    /* 0x0018 */ Asura_Vector_3 m_xNormal;
+    /* 0x0024 */ bool m_bHitEnvironment;
+    /* 0x0025 */ bool m_bStartedInside;
+    bool operator==(const Asura_LOS_OutputData &) const;
+};

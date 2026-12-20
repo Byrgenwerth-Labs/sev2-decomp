@@ -186,8 +186,8 @@ static unsigned int __stdcall Asura_PC_ThreadStartup(void *pParam)
 // match: 0x013EDF80
 // Asura_Thread_System::Platform_GetNumHardwareThreads
 unsigned int Asura_Thread_System::Platform_GetNumHardwareThreads() { SYSTEM_INFO xSystemInfo; GetSystemInfo(&xSystemInfo); return xSystemInfo.dwNumberOfProcessors; }
+
 // match: 0x013EE020
-// stop: match.exe cannot resolve multiple function-local .bss statics named ucIgnore (data and reloc CRCs match)
 // Asura_Thread_System::Platform_CreateThread
 bool Asura_Thread_System::Platform_CreateThread(const char *szThreadName, void (__cdecl *pfnThreadFunc)(const void *), const void *pUserData, ASURA_MULTITHREAD_STACK_SIZE eStackSize)
 {

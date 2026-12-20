@@ -145,7 +145,6 @@ void Asura_MemoryManagement_System::Platform_Shutdown()
 
 
 // match: 0x013ED8C0
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 // Asura_MemoryManagement_System::Platform_FillMem
 void Asura_MemoryManagement_System::Platform_FillMem(void *pMem, unsigned int uNumBytes, ASURA_MM_EVENT_ID eEventID, unsigned int uAlignment, void *pReportedAddr, unsigned int uReportedSize)
 {

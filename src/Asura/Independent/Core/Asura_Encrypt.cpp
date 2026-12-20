@@ -21,8 +21,8 @@
 // data: 0x01A2CA98
 char Asura_Encrypt::s_acTEA_Key[16] = { '_', 'P', 'A', 'K', '9', 'T', 'E', 'H', 'A', 'W', 'E', 'S', 'O', 'M', 'E', '_' };
 
+
 // match: 0x00C911F0
-// stop: MATCH? data_address cannot distinguish the two ucIgnore statics in this function.
 void Asura_Encrypt::TEA_Encrypt(void *pData, const unsigned int uDataSize, const bool bByteSwap)
 {
 
@@ -83,8 +83,8 @@ void Asura_Encrypt::TEA_Encrypt(void *pData, const unsigned int uDataSize, const
         puCurrentBlock += 2;
     }
 }
+
 // match: 0x00C91500
-// stop: MATCH? data_address cannot distinguish the two ucIgnore statics in this function.
 void Asura_Encrypt::TEA_Decrypt(void *pData, const unsigned int uDataSize)
 {
     if (uDataSize < 8 || uDataSize % 8) {

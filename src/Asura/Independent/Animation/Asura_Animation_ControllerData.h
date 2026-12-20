@@ -1,0 +1,69 @@
+#pragma once
+
+#include "Collections/Asura_Collection_HashTable.h"
+
+class Asura_Animation;
+class Asura_AnimationBlend;
+class Asura_AnimationController_Animation;
+class Asura_AnimationController_Group;
+class Asura_AnimationController_RuntimeGeneratedAnimation;
+class Asura_AnimationFromPose_RootPosAndOriFunctor;
+class Asura_Hierarchy_Tween;
+class Asura_Quat;
+class Asura_Vector_3;
+
+// pdbx: 0x2462D, 68 bytes
+class Asura_Animation_ControllerData {
+public:
+    enum Asura_AnimationLODLevel {
+        ASURA_ANIMATION_USE_NORMAL_LOD = 0,
+        ASURA_ANIMATION_USE_NO_LOD = 1,
+        ASURA_ANIMATION_USE_LOWEST_LOD = 2,
+    };
+    typedef Asura_Collection_HashTable<unsigned int,Asura_AnimationController_Animation *,Asura_Default_Hash<unsigned int> > ControllerAnimationContainer;
+    typedef Asura_Collection_HashTable<unsigned int,Asura_AnimationController_Group *,Asura_Default_Hash<unsigned int> > ControllerGroupContainer;
+    Asura_Animation_ControllerData();
+    ~Asura_Animation_ControllerData();
+    void UpdateTimers(const Asura_Animation *pxAnim, float fTime, bool bIgnoreTimerFrameStamp);
+    void UpdateBones(const Asura_Animation *pxAnim, Asura_Animation_ControllerData::Asura_AnimationLODLevel eLOD);
+    void UpdateZerothBone(const Asura_Animation *pxAnim);
+    void UpdateVelocities(const Asura_Animation *pxAnim);
+    void UpdateAnimFlags(const Asura_Animation *pxAnim);
+    unsigned int GetTimerUpdateStamp() const;
+    unsigned int GetBonesUpdateStamp() const;
+    unsigned int GetBoneZeroUpdateStamp() const;
+    unsigned int GetVelocityUpdateStamp() const;
+    unsigned int GetAnimFlagUpdateStamp() const;
+    Asura_AnimationController_Group &GetRootControllerGroup();
+    const Asura_AnimationController_Group &GetRootControllerGroup() const;
+    Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int uHash);
+    const Asura_AnimationController_Group *GetControllerGroupFromHash(const unsigned int) const;
+    Asura_AnimationController_Animation *GetControllerAnimationFromHash(const unsigned int uHash);
+    const Asura_AnimationController_Animation *GetControllerAnimationFromHash(const unsigned int) const;
+    Asura_Hierarchy_Tween *GetTweenStore();
+    const Asura_Hierarchy_Tween *GetTweenStore() const;
+    bool GetVelocity(Asura_Vector_3 *pxOutput) const;
+    bool GetAngularVelocity(Asura_Vector_3 *pxOutputAxis, float *pfOutputAngle) const;
+    bool GetMovementOffset(Asura_Vector_3 *pxOutputPos, Asura_Quat *pxOutputQuat) const;
+    int GetAnimFlagsForLastFrame() const;
+    Asura_AnimationController_Group *CreateControllerGroup(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority, Asura_AnimationBlend *pxBlend, Asura_AnimationController_Group *pxParentGroup, Asura_Animation *pxParentAnim);
+    Asura_AnimationController_Animation *CreateControllerAnimation(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority, const unsigned int uAnimationHash, Asura_AnimationBlend *pxBlend, Asura_AnimationController_Group *pxParentGroup, Asura_Animation *pxParentAnim);
+    Asura_AnimationController_Animation *CreateControllerAnimation(const unsigned int uInitialFlags, const unsigned int uPriority, const unsigned int uAnimationHash, Asura_AnimationBlend *pxBlend, Asura_AnimationController_Group *pxParentGroup, Asura_Animation *pxParentAnim);
+    Asura_AnimationController_RuntimeGeneratedAnimation *CreateControllerAnimationFromCurrentPose(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority, Asura_AnimationBlend *pxBlend, Asura_Animation &xParentAnim, Asura_Vector_3 *pxCompassPositionOut, Asura_Quat *pxCompassOrientationOut, const Asura_AnimationFromPose_RootPosAndOriFunctor *pxPosAndOriFunctor, Asura_AnimationController_Group *pxParentGroup);
+    bool DestroyController(const unsigned int uControllerHash);
+    bool SetControllerAnimationID(const unsigned int uOldID, const unsigned int uNewID);
+    void TraverseControllerAnimations(bool (__cdecl *pfnTraverse)(unsigned int, Asura_AnimationController_Animation *, void *), void *pUserData);
+    void TraverseControllerGroups(bool (__cdecl *pfnTraverse)(unsigned int, Asura_AnimationController_Group *, void *), void *pUserData);
+protected:
+    bool UpdateBoneData(const Asura_Animation *pxAnim, const unsigned int uFirstBone, const unsigned int uLastBone, Asura_Animation_ControllerData::Asura_AnimationLODLevel eLOD);
+    static bool GetFlagsForLastFrame_Traverse(unsigned int uHash, const Asura_AnimationController_Animation *pxAnimation, void *pvCulmulativeFlags);
+    /* 0x0000 */ Asura_AnimationController_Group *m_pxRootControllerGroup;
+    /* 0x0004 */ Asura_Collection_HashTable<unsigned int,Asura_AnimationController_Group *,Asura_Default_Hash<unsigned int> > m_xControllerGroupContainer;
+    /* 0x0018 */ Asura_Collection_HashTable<unsigned int,Asura_AnimationController_Animation *,Asura_Default_Hash<unsigned int> > m_xControllerAnimationContainer;
+    /* 0x002C */ int m_iLastAnimFlagQueryData;
+    /* 0x0030 */ unsigned int m_uTimerUpdateStamp;
+    /* 0x0034 */ unsigned int m_uBoneZeroUpdateStamp;
+    /* 0x0038 */ unsigned int m_uBonesUpdateStamp;
+    /* 0x003C */ unsigned int m_uVelocityUpdateStamp;
+    /* 0x0040 */ unsigned int m_uAnimFlagUpdateStamp;
+};

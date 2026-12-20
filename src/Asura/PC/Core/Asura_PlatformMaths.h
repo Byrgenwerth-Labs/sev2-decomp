@@ -32,32 +32,32 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 namespace Asura_Maths {
+// match: 0x00D674E0
+static inline float Power(float fVal, float fPower)
+{
+    return powf(fVal, fPower);
+}
 
+
+
+
+const float RadToDegConstant = 180.0f / Pi;
+
+// match: 0x0115BA20
+static inline float RadToDeg(float fRad)
+{
+    return fRad * RadToDegConstant;
+}
+
+
+// match: 0x00CE7EE0
 template <typename T>
 static inline T Max(const T &tA, const T &tB)
 {
     return (tA > tB) ? tA : tB;
 }
-
+// match: 0x00CE5F00
 template <typename T>
 static inline T Min(const T &tA, const T &tB)
 {
@@ -184,22 +184,22 @@ static inline unsigned int GetCeilLog2(unsigned int uValue)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x0115CD60
+static inline float Sine(float angle)
+{
+    return sinf(angle);
+}
+// match: 0x0115CDC0
+static inline float Cosine(float angle)
+{
+    return cosf(angle);
+}
+// match: 0x0115BC20
+static inline float Tangent(float angle)
+{
+    return tanf(angle);
+}
+// match: 0x0115BAC0
 static inline float ArcSine(float sine)
 {
     return asinf(sine);
@@ -207,7 +207,7 @@ static inline float ArcSine(float sine)
 
 
 
-
+// match: 0x0115BB20
 static inline float ArcTangent(float x, float y)
 {
     return atan2f(x, y);
@@ -244,7 +244,7 @@ static inline void SinCos(float fAngle, float &fOutputSine, float &fOutputCos)
 
 
 
-
+// match: 0x0115BB80
 static inline float Sqrt(float f)
 {
 
@@ -269,11 +269,11 @@ static inline float Sqrt(float f)
 
 
 
-
-
-
-
-
+// match: 0x00D6BB90
+static inline int FloatToInt(float f)
+{
+    return _mm_cvtss_si32(_mm_load_ss(&f));
+}
 
 
 
@@ -292,6 +292,18 @@ static inline int FloatToInt_Chop(float f)
     return _mm_cvttss_si32(_mm_load_ss(&f));
 }
 
+
+
+
+
+
+
+
+
+// match: 0x00CE8140
+static inline double FtoD(float f)
+{
+    return f;
 }
 
 
@@ -299,37 +311,25 @@ static inline int FloatToInt_Chop(float f)
 
 
 
+// match: 0x011718C0
+static inline float Floor(float f)
+{
+    return floorf(f);
+}
 
+// match: 0x00D67640
+static inline float Ceil(float f)
+{
+    return ceilf(f);
+}
 
+// match: 0x01171860
+static inline float Round(float f)
+{
+    return Floor(f + 0.5f);
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -765,11 +765,11 @@ inline Asura_Vector_3 &Asura_Vector_3::RandomDirection(Asura_RandomGenerator *px
 
 
 
-
-
-
-
-
+// match: 0x00B3D2F0
+inline float Asura_Vector_3::Magnitude() const
+{
+    return Asura_Maths::Sqrt(x * x + y * y + z * z);
+}
 
 
 

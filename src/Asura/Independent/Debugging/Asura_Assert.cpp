@@ -93,7 +93,6 @@ void AsuraAssert_LogClearLog()
 
 
 
-
 // match: 0x00D50810
 // stop: CRC relocation CRC 0x8AC3C2EA vs 0x830FFDEB (data CRC 0xA033CAA7 and all 135 instructions/referents match; likely ucIgnore scope number from logfile macros)
 void AsuraAssert_SetIgnoreAll(bool bIgnore)
@@ -135,6 +134,7 @@ void AsuraAssert_SetIgnoreAll(bool bIgnore)
         g_uNumAssertsWhilstIgnoreAll = 0;
     }
 }
+
 
 // match: 0x00D50AA0
 bool AsuraAssert_GetIgnoreAll()

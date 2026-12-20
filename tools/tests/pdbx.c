@@ -4,6 +4,7 @@
 #include <stdlib.h>
 
 #include "pdbx.h"
+#include "rules.h"
 #include "sev2/fs.h"
 #include "test.h"
 
@@ -284,6 +285,166 @@ static int test_header(const char *out, const Tsv *t) {
     CHECK(str_prefix(lines.data[1], "           7           5       2       1  "));
     strlist_free(&lines);
     sb_free(&list);
+
+    /* --bank: dry-run writes nothing; real run writes compile-ready declaration header with exact members,
+     * declared-only inline functions, parameter names, guessed .cpp classes and generalised Box<T> template */
+    char *bank_dry = path_join(out, "bank_dry");
+    char *bank_out = path_join(out, "bank_out");
+    if (fs_is_dir(bank_dry)) {
+        StrList old = {0};
+        if (fs_list_files(bank_dry, &old))
+            for (size_t i = 0; i < old.len; i++) fs_remove(old.data[i]);
+        strlist_free(&old);
+    }
+    if (fs_is_dir(bank_out)) {
+        StrList old = {0};
+        if (fs_list_files(bank_out, &old))
+            for (size_t i = 0; i < old.len; i++) fs_remove(old.data[i]);
+        strlist_free(&old);
+    }
+    char *dry_argv[] = {"--bank", "--all", "--dry-run", "--out", bank_dry};
+    CHECK_U64((u64)cmd_header_bank(&ts, 5, dry_argv), 0);
+    StrList dry_files = {0};
+    if (fs_is_dir(bank_dry)) fs_list_files(bank_dry, &dry_files);
+    CHECK_U64(dry_files.len, 0);
+    strlist_free(&dry_files);
+
+    char *run_argv[] = {"--bank", "--all", "--out", bank_out};
+    CHECK_U64((u64)cmd_header_bank(&ts, 4, run_argv), 0);
+    StrList bank_files = {0};
+    REQUIRE(fs_is_dir(bank_out) && fs_list_files(bank_out, &bank_files));
+    CHECK_U64(bank_files.len, 1);
+    u8 *hdr_buf = NULL;
+    size_t hdr_sz = 0;
+    REQUIRE(fs_read(bank_files.data[0], &hdr_buf, &hdr_sz));
+    char *hdr_text = (char *)hdr_buf;
+    lines = str_split(hdr_text, '\n');
+    CHECK(has_line(&lines, "#pragma once"));
+    CHECK(has_line(&lines, "class Counter {"));
+    CHECK(has_line(&lines, "    int Get() const;"));
+    CHECK(has_line(&lines, "    void Add(int iStep);"));
+    CHECK(has_line(&lines, "    /* 0x0000 */ int m_iCount;"));
+    CHECK(has_line(&lines, "    enum Limits {"));
+    CHECK(has_line(&lines, "        LIMIT_MAX = 100,"));
+    CHECK(has_line(&lines, "template <typename T>"));
+    CHECK(has_line(&lines, "struct Box {"));
+    CHECK(has_line(&lines, "    /* 0x0000 */ T m_x;"));
+    CHECK(has_line(&lines, "    T Value() const;"));
+    CHECK(has_line(&lines, "// guess: Shape: out-of-line functions in pdbx_fixture.cpp (3)"));
+    CHECK(has_line(&lines, "// guess: Base: out-of-line functions in pdbx_fixture.cpp (2)"));
+    CHECK(has_line(&lines, "class Shape : public Base {"));
+    CHECK(has_line(&lines, "    virtual void Set(int iValue); // vtable +0x04"));
+    CHECK(has_line(&lines, "    /* 0x0008:1 */ unsigned int m_uLayer : 3;"));
+    CHECK(has_line(&lines, "    /* 0x0018 */ __int64 m_iBig;"));
+    CHECK(has_line(&lines, "    float Area(float fScale) const;"));
+    /* declared-only: no match/vtable annotations, no compiler-generated __vecDelDtor */
+    CHECK(strstr(hdr_text, "// match:") == NULL);
+    CHECK(strstr(hdr_text, "// vtable:") == NULL);
+    CHECK(strstr(hdr_text, "__vecDelDtor") == NULL);
+
+    /* rules_scan_types sees every generated definition in bank_out */
+    RulesTypeDefVec defs = {0};
+    REQUIRE(rules_scan_types(out, bank_out, &defs));
+    bool saw_counter = false, saw_shape = false, saw_base = false, saw_box = false;
+    for (size_t i = 0; i < defs.len; i++) {
+        if (strcmp(defs.data[i].name, "Counter") == 0) saw_counter = true;
+        else if (strcmp(defs.data[i].name, "Shape") == 0) saw_shape = true;
+        else if (strcmp(defs.data[i].name, "Base") == 0) saw_base = true;
+        else if (strcmp(defs.data[i].name, "Box") == 0) saw_box = true;
+    }
+    CHECK(saw_counter && saw_shape && saw_base && saw_box);
+    rules_typedefs_free(&defs);
+
+    strlist_free(&lines);
+    free(hdr_text);
+    strlist_free(&bank_files);
+    free(bank_dry), free(bank_out);
+
+    for (int i = 0; i < T_COUNT; i++)
+        if (ts.loaded[i]) tsv_free(&ts.t[i]);
+    free(ts.dir);
+    return 0;
+}
+
+/* lift: verifies Phase 1 & Phase 2 lifting on the x86 pdbx fixture (getter, setter, bitfield getter, constructor
+ * member initializer, arithmetic + local assignment, for-loop float arithmetic, and CLI --stats / skeleton --lift). */
+static int test_lift(const char *out, const char *exe, const Tsv *t) {
+    const Tsv *f = &t[T_FUNCTIONS];
+    Tables ts;
+    memset(&ts, 0, sizeof ts);
+    ts.dir = xstrdup(out);
+    ts.exe = exe;
+    LiftCtx *lc = lift_open(&ts);
+
+    /* Base::Get -> return m_iBase; */
+    LiftResult lr = {0};
+    i64 r = row(f, "name", "Base::Get");
+    REQUIRE(r >= 0 && lift_function(lc, (u32)r, &lr));
+    CHECK(lr.ok && lr.full);
+    REQUIRE(lr.stmts.len == 1);
+    CHECK_STR(lr.stmts.data[0].text, "return m_iBase;");
+    lift_result_free(&lr);
+
+    /* Base::Set -> m_iBase = iValue; */
+    r = row(f, "name", "Base::Set");
+    REQUIRE(r >= 0 && lift_function(lc, (u32)r, &lr));
+    CHECK(lr.ok && lr.full);
+    REQUIRE(lr.stmts.len == 1);
+    CHECK_STR(lr.stmts.data[0].text, "m_iBase = iValue;");
+    lift_result_free(&lr);
+
+    /* Shape::Get -> bitfield read: return m_uLayer; */
+    r = row(f, "name", "Shape::Get");
+    REQUIRE(r >= 0 && lift_function(lc, (u32)r, &lr));
+    CHECK(lr.ok && lr.full);
+    REQUIRE(lr.stmts.len == 1);
+    CHECK_STR(lr.stmts.data[0].text, "return m_uLayer;");
+    lift_result_free(&lr);
+
+    /* Counter::Counter -> member initializer list m_iCount(0) and empty body */
+    r = row(f, "name", "Counter::Counter");
+    REQUIRE(r >= 0 && lift_function(lc, (u32)r, &lr));
+    CHECK(lr.ok && lr.full);
+    CHECK(lr.init_list != NULL && strcmp(lr.init_list, "m_iCount(0)") == 0);
+    CHECK_U64(lr.stmts.len, 0);
+    lift_result_free(&lr);
+
+    /* Counter::Add -> iNext = m_iCount + iStep; m_iCount = iNext; */
+    r = row(f, "name", "Counter::Add");
+    REQUIRE(r >= 0 && lift_function(lc, (u32)r, &lr));
+    CHECK(lr.ok && lr.full);
+    REQUIRE(lr.stmts.len == 2);
+    CHECK_STR(lr.stmts.data[0].text, "iNext = m_iCount + iStep;");
+    CHECK_STR(lr.stmts.data[1].text, "m_iCount = iNext;");
+    lift_result_free(&lr);
+
+    /* Box<int>::Value -> return m_x; */
+    r = row(f, "name", "Box<int>::Value");
+    REQUIRE(r >= 0 && lift_function(lc, (u32)r, &lr));
+    CHECK(lr.ok && lr.full);
+    REQUIRE(lr.stmts.len == 1);
+    CHECK_STR(lr.stmts.data[0].text, "return m_x;");
+    lift_result_free(&lr);
+
+    /* Twice<int> -> return x + x; */
+    r = row(f, "name", "Twice<int>");
+    REQUIRE(r >= 0 && lift_function(lc, (u32)r, &lr));
+    CHECK(lr.ok && lr.full);
+    REQUIRE(lr.stmts.len == 1);
+    CHECK_STR(lr.stmts.data[0].text, "return x + x;");
+    lift_result_free(&lr);
+
+    /* CLI entry points: lift --stats, lift Base::Get, skeleton --lift */
+    char *stats_args[] = {"--stats"};
+    char *one_args[] = {"Base::Get"};
+    char *bad_args[] = {"NoSuchLiftTarget"};
+    char *skel_args[] = {"pdbx_fixture.obj", "--lift"};
+    CHECK_U64((u64)cmd_lift(&ts, 1, stats_args), 0);
+    CHECK_U64((u64)cmd_lift(&ts, 1, one_args), 0);
+    CHECK_U64((u64)cmd_lift(&ts, 1, bad_args), 1);
+    CHECK_U64((u64)cmd_skeleton(&ts, 2, skel_args), 0);
+
+    lift_close(lc);
     for (int i = 0; i < T_COUNT; i++)
         if (ts.loaded[i]) tsv_free(&ts.t[i]);
     free(ts.dir);
@@ -421,6 +582,7 @@ static int test_fixture(const char *dir, const char *out) {
     CHECK_U64(fl->nrows, total);
 
     int rc = test_header(out, &t[0]);
+    if (!rc) rc = test_lift(out, exe, &t[0]);
     for (int i = 0; i < T_COUNT; i++) tsv_free(&t[i]);
     free(pdb), free(exe);
     return rc;

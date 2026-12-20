@@ -1,0 +1,201 @@
+#pragma once
+
+#include "Core/Asura_Maths.h"
+#include "Rendering/Asura_Overlay_Quad.h"
+#include "Rendering/Asura_RenderStates.h"
+
+enum ASURA_RENDERSTYLE_ID {
+    ASURA_RENDERSTYLE_NORMAL = 0,
+    ASURA_RENDERSTYLE_GRAPHICNOVEL = 1
+};
+
+enum ASURA_RENDER_SYSTEMS {
+    ASURA_RENDER_SYSTEM_SKYBOX = 0,
+    ASURA_RENDER_SYSTEM_ENV = 1,
+    ASURA_RENDER_SYSTEM_ENV_FORWARD = 2,
+    ASURA_RENDER_SYSTEM_OBJECTS = 3,
+    ASURA_RENDER_SYSTEM_BOTANICALS = 4,
+    ASURA_RENDER_SYSTEM_CARPET = 5,
+    ASURA_RENDER_SYSTEM_INSTANCES = 6,
+    ASURA_RENDER_SYSTEM_WATER = 7,
+    ASURA_RENDER_SYSTEM_SHADOWS = 8,
+    ASURA_RENDER_SYSTEM_BEAMS = 9,
+    ASURA_RENDER_SYSTEM_DECALS = 10,
+    ASURA_RENDER_SYSTEM_PHOTONS = 11,
+    ASURA_RENDER_SYSTEM_PROJECTORS = 12,
+    ASURA_RENDER_SYSTEM_PFX = 13,
+    ASURA_RENDER_SYSTEM_CORONAS = 14,
+    ASURA_RENDER_SYSTEM_LIGHTSHAFTS = 15,
+    ASURA_RENDER_SYSTEM_FOG = 16,
+    ASURA_RENDER_SYSTEM_FSFX = 17,
+    ASURA_RENDER_SYSTEM_GUI = 18,
+    ASURA_RENDER_SYSTEM_HUD = 19,
+    ASURA_RENDER_SYSTEM_CLEARSCREEN = 20,
+    ASURA_RENDER_SYSTEM_CSM = 21,
+    ASURA_RENDER_SYSTEM_HDRBLOOM = 22,
+    ASURA_RENDER_SYSTEM_SSAO = 23,
+    ASURA_RENDER_SYSTEM_WEATHER = 24,
+    ASURA_RENDER_NUM_SYSTEMS = 25
+};
+
+enum ASURA_RENDER_TTYPE {
+    ASURA_RENDER_TTYPE_ENV = 0,
+    ASURA_RENDER_TTYPE_ENVGLUE = 1,
+    ASURA_RENDER_TTYPE_SELF = 2,
+    ASURA_RENDER_TTYPE_HIER = 3,
+    ASURA_RENDER_TTYPE_SKIN = 4,
+    ASURA_RENDER_TTYPE_OBJ = 5,
+    ASURA_RENDER_TTYPE_GLS = 6,
+    ASURA_RENDER_TTYPE_WAT = 7,
+    ASURA_RENDER_TTYPE_SHA = 8,
+    ASURA_RENDER_TTYPE_PFX = 9,
+    ASURA_RENDER_TTYPE_OTHER = 10,
+    ASURA_RENDER_TTYPE_COUNT = 11
+};
+
+class Asura_Render {
+    enum ScreenBorderType {
+        SCREEN_BORDER_DISABLED = 0,
+        SCREEN_BORDER_ACTUAL_SIZE = 1,
+        SCREEN_BORDER_STRETCH_TO_FIT = 2,
+        MAX_SCREEN_BORDER_TYPES = 3
+    };
+public:
+    static void Initialise();
+    static void EarlyShutdown();
+    static void LateShutdown();
+    static void Reset();
+    static void BeginFrame();
+    static void EndFrame();
+    static void ClearZBuffer();
+    // match: 0x00D43C70
+    // Asura_Render::FlushDisplay
+    static void FlushDisplay() { Platform_FlushDisplay(); }
+    static void ClearScreen(unsigned int);
+    static void ApplyToneMapping();
+    static bool IsCurrentlyHDR();
+    static bool *GetShowHDRRegionVar();
+    static void BeginMRT();
+    static void EndMRT();
+    static void DebugClearScreenToCyclingColour();
+    static void BeginSkyboxRendering();
+    static void EndSkyboxRendering();
+    static void AllowFullScreenRendering();
+    static bool SetVideoMode(int, int, bool);
+    static void ApplyCameraSettings();
+    static void RenderLine(const Asura_Vector_3 &, const Asura_Vector_3 &, unsigned int);
+    static void RenderLine(const Asura_AVector3 &, const Asura_AVector3 &, unsigned int);
+    static void Render2DLine(float, float, float, float, unsigned int);
+    static void Render2DLine(const Asura_Vector_2 &, const Asura_Vector_2 &, unsigned int);
+    static void RenderRect(const Asura_Bounding_Rectangle &, unsigned int);
+    static void RenderBB(const Asura_Bounding_Box &, const Asura_Vector_3 &, const Asura_Matrix_3x3 &, const unsigned int);
+    static void RenderAxes(const Asura_Vector_3 &, const Asura_Matrix_3x3 &, const float, const float);
+    static void RenderAxes(const Asura_AVector3 &, const Asura_AMatrix3x3 &, const float, const float);
+    static void RenderTestCard();
+    static void SetEnableBatchedLineRendering(bool bEnable);
+    static bool GetEnableBatchedLineRendering();
+    static ASURA_RENDERSTYLE_ID GetRenderStyle();
+    static void SetRenderStyle(ASURA_RENDERSTYLE_ID);
+    static bool GetEnableScreenClear();
+    static void SetEnableScreenClear(bool);
+    static bool GetPatchesOn();
+    static void SetPatchesOn(bool);
+    static int GetPatchesSubdivLevel();
+    static void SetPatchesSubdivLevel(int);
+    static bool GetStaticSubdivision();
+    static void SetStaticSubdivision(bool);
+    static bool GetCutsceneHasCameraControl();
+    static void SetCutsceneHasCameraControl(bool b);
+    static bool ShouldRenderMirrored();
+    static void SetRenderMirrored(bool);
+    static void SetRenderForWidescreen(bool);
+    static bool ShouldRenderForWidescreen();
+    static void SetSystemEnabled(const ASURA_RENDER_SYSTEMS, const bool);
+    static bool IsSystemEnabled(ASURA_RENDER_SYSTEMS eSystem);
+    static void AddToTrianglesRendered(const int, const int, const ASURA_RENDER_TTYPE);
+    static void AddToTriPassesRendered(int);
+    static void AddToPatchesRendered(int);
+    static bool IsRendering();
+    static int GetNumberOfTrianglesRendered();
+    static int GetNumberOfTrianglesRendered(ASURA_RENDER_TTYPE);
+    static int GetNumTriPassesRendered();
+    static int GetNumPatchesRendered();
+    static void AddToSkinHierarchiesOutOfView(unsigned int);
+    static unsigned int GetSkinHierarchiesOutOfViewThisFrame();
+    static void AddToSmoothSkinsRendered(unsigned int uCount);
+    static void AddToHierarchiesRendered(unsigned int uCount);
+    static void AddToShapesRendered(unsigned int);
+    static unsigned int GetSmoothSkinsRenderedThisFrame();
+    static unsigned int GetHierarchiesRenderedThisFrame();
+    static unsigned int GetShapesRenderedThisFrame();
+    static Asura_Overlay_Quad Overlay;
+    static Asura_Render_States CurrentStates;
+    static void SetSubPixelOffset(const Asura_Vector_2 &xOffset);
+    static const Asura_Vector_2 &GetSubPixelOffset();
+    static void EnableHiResScreenshotMode();
+    static void DisableHiResScreenshotMode();
+    static bool IsHiResScreenshotModeEnabled();
+    static void EnableMipMapping();
+    static void DisableMipMapping();
+    static bool IsMipMappingDisabled();
+    static void PrepareToRenderFirstPersonMesh();
+    static void FinishRenderFirstPersonMesh();
+    static bool IsInProtectedRenderCode();
+    static void SetSafeArea(const Asura_Bounding_Rectangle &);
+    static const Asura_Bounding_Rectangle &GetSafeArea();
+    static bool GetWireframe();
+    static void SetWireframe(const bool);
+
+private:
+    static void Platform_Initialise();
+    static void Platform_EarlyShutdown();
+    static void Platform_LateShutdown();
+    static void Platform_Reset();
+    static void Platform_BeginFrame();
+    static void Platform_EndFrame();
+    static void Platform_ClearZBuffer();
+    static void Platform_FlushDisplay();
+    static void Platform_AllowFullScreenRendering();
+    static bool Platform_SetVideoMode(int, int, bool);
+    static void Platform_ApplyCameraSettings();
+    static void Platform_RenderLine(const Asura_Vector_3 &, const Asura_Vector_3 &, unsigned int);
+    static void Platform_Render2DLine(const Asura_Vector_2 &, const Asura_Vector_2 &, unsigned int);
+    static void PlatformProject_Initialise();
+    static void Platform_PrepareToRenderFirstPersonMesh();
+    static void Platform_FinishRenderFirstPersonMesh();
+    static void Platform_BeginDebugRender();
+    static void Platform_EndDebugRender();
+    static void Platform_ApplyToneMapping();
+    static void Platform_BeginMRT();
+    static void Platform_EndMRT();
+    static void Platform_EndOpaqueMRTRender();
+    static void Platform_BeginSkyboxRendering();
+    static void Platform_EndSkyboxRendering();
+    static void CheckInFrame();
+    static bool s_bEnableHiResScreenshotMode;
+    static bool s_bDisableMipMaps;
+    static bool s_bEnableBatchedLineRendering;
+    static bool s_bPatchesOn;
+    static int s_iPatchesSubdivLevel;
+    static bool s_bStaticSubdivision;
+    static ASURA_RENDERSTYLE_ID s_eRenderStyle;
+    static bool s_bCutsceneHasCameraControl;
+    static bool s_bRenderMirrored;
+    static bool s_bRenderForWidescreen;
+    static bool s_bCurrentlyRendering;
+    static bool s_bWireframe;
+    static int s_aiNumberOfTrianglesRendered[11];
+    static int s_iNumTriPassesRendered;
+    static int s_iNumberOfPatchesRendered;
+    static unsigned int s_uNumSkinHierarchiesOutOfView;
+    static unsigned int s_uNumSmoothSkinsRendered;
+    static unsigned int s_uNumHierarchiesRendered;
+    static unsigned int s_uNumShapesRendered;
+    static Asura_Bounding_Rectangle s_xSafeArea;
+    static Asura_Vector_2 s_xSubPixelOffset;
+    static bool s_abSystemEnabled[25];
+    static const wchar_t *s_aszSystemEnableDVSName[25];
+    static void SetInProtectedRenderCode(bool);
+    static bool s_bInProtectedRenderCode;
+    static bool m_bIsCurrentlyHDR;
+};

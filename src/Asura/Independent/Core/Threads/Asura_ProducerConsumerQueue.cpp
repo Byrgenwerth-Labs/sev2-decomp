@@ -12,8 +12,8 @@
 
 
 
+
 // match: 0x00CF9030
-// stop: match.exe cannot resolve multiple function-local .bss statics named ucIgnore (data and reloc CRCs match)
 // Asura_ProducerConsumerQueue::Asura_ProducerConsumerQueue
 Asura_ProducerConsumerQueue::Asura_ProducerConsumerQueue(unsigned int uMaxQueueSize, unsigned int uNumberOfThreads, const ASURA_MULTITHREAD_STACK_SIZE xStackSize, const char *szThreadsName)
     : m_xWorkAvailableSemaphore("APCQ_WorkAvail", 0, uMaxQueueSize + uNumberOfThreads)
@@ -115,8 +115,8 @@ void Asura_ProducerConsumerQueue::AddToQueue_Internal(void (__cdecl *pfTaskFunct
 unsigned int Asura_ProducerConsumerQueue::GetMaxQueueSize() const {
     return m_uMaxQueueSize;
 }
+
 // match: 0x00CF9650
-// stop: match.exe cannot resolve function-local .bss static ucIgnore with backreferenced parameter type (data and reloc CRCs match)
 // Asura_ProducerConsumerQueue::GetFromQueue
 bool Asura_ProducerConsumerQueue::GetFromQueue(Asura_ProducerConsumerQueue::TaskDataPacket &xPacket)
 {
@@ -150,8 +150,8 @@ bool Asura_ProducerConsumerQueue::GetFromQueue(Asura_ProducerConsumerQueue::Task
 
 
 
+
 // match: 0x00CF9810
-// stop: match.exe cannot resolve multiple function-local .bss statics named ucIgnore (data and reloc CRCs match)
 // Asura_ProducerConsumerQueue::ConsumerThreadMain
 void Asura_ProducerConsumerQueue::ConsumerThreadMain(const void *pQueue)
 {

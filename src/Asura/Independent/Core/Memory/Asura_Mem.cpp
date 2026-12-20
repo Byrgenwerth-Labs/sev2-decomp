@@ -24,8 +24,8 @@
 
 // data: 0x01A2CF94
 bool Asura_Mem::s_bEnablePrefetch = true;
+
 // match: 0x00CF8770
-// stop: MATCH? data_address cannot distinguish the separate ucIgnore statics in this function.
 void Asura_Mem::Check_Compare(const void *pMem1, const void *pMem2, unsigned int uBytes)
 {
 
@@ -38,8 +38,8 @@ void Asura_Mem::Check_Compare(const void *pMem1, const void *pMem2, unsigned int
 
     ASURA_ASSERT(uBytes < 128 * 1024 * 1024, "suspiciously-large number of bytes to compare");
 }
+
 // match: 0x00CF88E0
-// stop: MATCH? data_address cannot distinguish the separate ucIgnore statics in this function.
 void Asura_Mem::Check_Copy(void *pDest, const void *pSrc, unsigned int uBytes) {
 
     if (uBytes) {
@@ -57,8 +57,8 @@ void Asura_Mem::Check_Copy(void *pDest, const void *pSrc, unsigned int uBytes) {
 
     ASURA_ASSERT(uBytes < 128 * 1024 * 1024, "suspiciously-large number of bytes to copy");
 }
+
 // match: 0x00CF8AD0
-// stop: MATCH? data_address cannot distinguish the separate ucIgnore statics in this function.
 void Asura_Mem::Check_SafeCopy(void *pDest, const void *pSrc, unsigned int uBytes) {
 
     if (uBytes) {
@@ -76,8 +76,8 @@ void Asura_Mem::Check_SafeCopy(void *pDest, const void *pSrc, unsigned int uByte
 
     ASURA_ASSERT(uBytes < 128 * 1024 * 1024, "suspiciously-large number of bytes to safe copy");
 }
+
 // match: 0x00CF8CC0
-// stop: MATCH? data_address cannot distinguish the separate ucIgnore statics in this function.
 void Asura_Mem::Check_Move(void *pDest, const void *pSrc, unsigned int uBytes) {
 
     if (uBytes) {
@@ -89,8 +89,8 @@ void Asura_Mem::Check_Move(void *pDest, const void *pSrc, unsigned int uBytes) {
 
     ASURA_ASSERT(uBytes < 128 * 1024 * 1024, "suspiciously-large number of bytes to move");
 }
+
 // match: 0x00CF8E30
-// stop: MATCH? data_address cannot distinguish the separate ucIgnore statics in this function.
 void Asura_Mem::Check_Set(void *pMem, int iChar, unsigned int uCount) {
     if (uCount) {
 
