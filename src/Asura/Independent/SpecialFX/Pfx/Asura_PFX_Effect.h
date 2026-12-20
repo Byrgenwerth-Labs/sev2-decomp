@@ -29,6 +29,8 @@ template <typename T> class Asura_Spline;
 class Asura_Vector_2;
 class Asura_Vector_3;
 
+#define ASURA_PFX_INVALID_EFFECT_ID 0
+
 // pdbx: 0x92D9, 4 bytes, vtable 0x01950674
 static const char *szPFX_EFFECT_STATS_LOGFILE = "logfiles\\pfx_effect_stats.txt";
 static const char *szPFX_SOURCE_STATS_LOGFILE = "logfiles\\pfx_source_stats.txt";
