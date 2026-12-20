@@ -85,8 +85,8 @@ void Asura_SoA_FloatConstructorsTest::PerformTest() {
     ASURA_UNITTEST_CHECK(Asura_SoA_Float(0.0f) == xSoaFloat0000);
     ASURA_UNITTEST_CHECK(Asura_SoA_Float(1.0f) == xSoaFloat1111);
 }
+
 // match: 0x01343A00
-// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 void Asura_SoA_FloatMultiplyTest::PerformTest() {
     ASURA_UNITTEST_CHECK(xSoaFloat0000 == (xSoaFloat0000 * xSoaFloat1234));
     ASURA_UNITTEST_CHECK(xSoaFloat1111 == (xSoaFloat1111 * xSoaFloat1111));

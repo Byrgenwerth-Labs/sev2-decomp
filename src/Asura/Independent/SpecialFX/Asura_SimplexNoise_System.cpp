@@ -138,10 +138,10 @@ float GetContributionFromVertex(const Asura_Vector_3 &xOffset, const int iX, con
 
 
 
-
     return 0.0f;
 }
 // match: 0x011E4670
+// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 float Asura_SimplexNoise_System::GetNoise(const Asura_Vector_3 &xValue)
 {
     float fSum = 0.0f;
@@ -189,8 +189,8 @@ float Asura_SimplexNoise_System::GetNoise(const Asura_Vector_3 &xValue)
 
     return 2.0f * fSum;
 }
+
 // match: 0x011E4F20
-// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 void Asura_SimplexNoise_System::CalculateNoiseVector(const Asura_Vector_3 &xPosition, Asura_Vector_3 &xVector)
 {
     xVector[0] = GetNoise(Asura_Vector_2(xPosition[1], xPosition[2]));

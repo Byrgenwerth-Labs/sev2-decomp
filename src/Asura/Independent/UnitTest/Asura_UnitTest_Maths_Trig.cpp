@@ -209,8 +209,8 @@ void TrigSinCosTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(fCosMinus90, fCos, fEPSILON);
 }
 
-
 // match: 0x0134D390
+// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 void TrigSinCos2Test::PerformTest() {
     float fSin0, fCos0;
     float fSin1, fCos1;
