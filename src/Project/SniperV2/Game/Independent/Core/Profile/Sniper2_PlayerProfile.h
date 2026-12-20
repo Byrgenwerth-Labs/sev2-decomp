@@ -52,6 +52,8 @@ public:
     Sniper2_PlayerStats &GetLocalStats() { return m_xLocalStats; }
     const Sniper2_PlayerStats &GetLocalStats() const;
     void SetFPKeyMappings(Asura_ControlMap &xFPControlMap);
+    // match: 0x0170C780
+    // Sniper2_PlayerProfile::UnsetFPKeyMappings
     void UnsetFPKeyMappings() { m_pxFPControlMap = NULL; }
     Asura_ControlMap *GetKeyMappings();
     unsigned int GetKeyIDFromControlID(unsigned int uControlID, unsigned int &uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES &eControlType);

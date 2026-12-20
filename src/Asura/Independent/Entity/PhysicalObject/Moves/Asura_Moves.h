@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Collections/Deprecated/Asura_HashTree.h"
+#include "Core/Asura_Timers.h"
 
 class Asura_AVector3;
 class Asura_Message;
@@ -14,6 +15,7 @@ class Asura_Quat;
 
 // pdbx: 0x7B59, 76 bytes, vtable 0x01954FD0
 class Asura_Move {
+    friend class Asura_Movement_System;
 public:
     enum OrientationUsage {
         ORIENTATION_NOT_USED = 0,
@@ -44,7 +46,8 @@ public:
     void SetAlwaysCheckNextMoves(const bool bSet);
     void SetLoopAtEnd(const bool bSet);
     void SetSuppressStartMessage(const bool);
-    void SetSuppressAbortMessage(const bool bSet);
+    // match: 0x00E52290
+    void SetSuppressAbortMessage(const bool bSet) { m_bSuppressAbortMessage = bSet; }
     void SetSuppressFinishMessage(const bool);
     void SetSuppressAllMessages(const bool);
     bool IsGravityIgnored() const;
@@ -59,10 +62,12 @@ public:
     unsigned int GetHash() const;
     unsigned int GetAnimFlagsForLastFrame() const;
     bool GetSuppressStartMessage() const;
-    bool GetSuppressAbortMessage() const;
+    // match: 0x00E522F0
+    bool GetSuppressAbortMessage() const { return m_bSuppressAbortMessage; }
     bool GetSuppressFinishMessage() const;
     void UpdateFrameStamp();
-    bool StartedThisFrame() const;
+    // match: 0x00E51C20
+    bool StartedThisFrame() const { return m_uFrameStamp >= Asura_Timers::GetFrameNumber(); }
     static void SetDebugRenderGuid(unsigned int uGuid, int iIndex);
     typedef Asura_TemplateHashTree<Asura_Move *> NextMoveList;
 protected:
