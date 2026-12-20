@@ -5,8 +5,7 @@
 class Asura_Animation;
 class Asura_Vector_3;
 
-// guess: Sniper2_BoneDataModifier_TargetRelative: out-of-line functions in Sniper2_BoneDataModifier_TargetRelative.cpp (6)
-// pdbx: 0x16991, 60 bytes, vtable 0x019D63DC
+// vtable: 0x019D63DC
 class Sniper2_BoneDataModifier_TargetRelative : public Asura_Animation_BoneDataModifier {
 public:
     Sniper2_BoneDataModifier_TargetRelative(Asura_Animation *pxAnimation, const Asura_Vector_3 &xRelativeOSTargetPosition, const unsigned int uNumBones, const int *const aiBone, const bool bRescale);

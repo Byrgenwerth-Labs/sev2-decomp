@@ -132,7 +132,8 @@ public:
     Sniper2_ServerEntity_Squad_Infantry *GetSquad() const;
     Sniper2_CollisionAvoider_Actor &GetCollisionAvoider();
     void RequestActiveCollisionAvoidance(const Sniper2_CollisionAvoider::AvoidanceData &xObjectToAvoid);
-    void SetActiveAvoidance(bool bActivelyAvoiding);
+    // match: 0x01480A90
+    void SetActiveAvoidance(bool bActivelyAvoiding) { m_bActivelyAvoiding = bActivelyAvoiding; }
     unsigned int GetCurrentAnimTemplateID();
     bool GetInitiallyAlerted() const;
     virtual Sniper2_Knowledge_System_Actor *CreateKnowledgeSystem(); // vtable +0x128

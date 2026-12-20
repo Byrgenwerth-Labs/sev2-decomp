@@ -43,7 +43,8 @@ public:
     void RequestActiveAvoidance(const Sniper2_CollisionAvoider::AvoidanceData &xData);
     void AvoidanceComplete(unsigned int uEntityAvoided);
     Asura_Collection_LinkedList<Sniper2_CollisionAvoider::AvoidanceData> &GetPassiveAvoidanceList();
-    Asura_Collection_LinkedList<Sniper2_CollisionAvoider::AvoidanceData> &GetActiveAvoidanceList();
+    // match: 0x01480A50
+    Asura_Collection_LinkedList<Sniper2_CollisionAvoider::AvoidanceData> &GetActiveAvoidanceList() { return m_xActiveAvoidance; }
 protected:
     /* 0x0004 */ Asura_Bounding_Box m_xAABB;
     /* 0x001C */ Asura_Collection_LinkedList<Sniper2_CollisionAvoider::AvoidanceData> m_xPassiveAvoidance;

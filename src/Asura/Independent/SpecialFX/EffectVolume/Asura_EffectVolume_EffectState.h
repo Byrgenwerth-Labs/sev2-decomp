@@ -42,7 +42,8 @@ public:
     virtual void ApplyToCamera(unsigned int);
     virtual bool Blend(Asura_EffectVolume_EffectState &, float);
 
-    unsigned int GetEffectTypeHash();
+    // match: 0x01219ED0
+    unsigned int GetEffectTypeHash() { return m_uEffectTypeHash; }
     Asura_EffectVolume_EffectState(unsigned int);
     virtual ~Asura_EffectVolume_EffectState();
 

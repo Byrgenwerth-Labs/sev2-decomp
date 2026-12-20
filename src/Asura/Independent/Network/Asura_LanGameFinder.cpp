@@ -293,8 +293,8 @@ void Asura_LanGameFinder::SendEnumHostsResponse(Asura_NetAddress xAddress, unsig
 
     delete[] pcReplyData;
 }
-
 // match: 0x010376B0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_LanGameFinder::ProcessEnumHostsResponse(Asura_NetAddress xAddress, unsigned short usPort, const char *pcData, int iDataSize)
 {
     const Asura_Network_LANBroadcastServerReplyHeader *pxHeader = static_cast<const Asura_Network_LANBroadcastServerReplyHeader *>(static_cast<const void *>(pcData));

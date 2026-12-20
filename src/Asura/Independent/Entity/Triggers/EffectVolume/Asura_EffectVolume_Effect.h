@@ -97,11 +97,14 @@ private:
 
 class Asura_FSFXTemplate_Parameters {
 public:
-    unsigned int GetTemplateHash();
+    // match: 0x0121E6F0
+    unsigned int GetTemplateHash() { return m_uTemplateHash; }
     void SetTemplateHash(unsigned int);
 
-    float GetStrength();
-    void SetStrength(float fStrength);
+    // match: 0x0121E5B0
+    float GetStrength() { return m_fStrength; }
+    // match: 0x0121E5F0
+    void SetStrength(float fStrength) { m_fStrength = fStrength; }
     void Clear();
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;

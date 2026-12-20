@@ -8,7 +8,7 @@ class Asura_Chunk_Stream;
 class Asura_Entity;
 class Asura_Message;
 
-// pdbx: 0x1E3CB, 100 bytes, vtable 0x019640A8
+// vtable: 0x019640A8
 class Asura_ServerEntity_FMVController : public Asura_ServerEntity_Activatable {
     friend class Asura_Message_FMVController_ClientCreate;
     friend class Asura_ServerEntity_FMVSpeaker;

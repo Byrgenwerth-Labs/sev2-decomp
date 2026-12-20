@@ -2,6 +2,7 @@
 
 #include "Animation/IK/Asura_Animation_IK_Chain.h"
 
+// vtable: 0x01922E84
 class Asura_Animation_IK_Chain_MarkerPoint : public Asura_Animation_IK_Chain {
 public:
     Asura_Animation_IK_Chain_MarkerPoint(const int *piBoneArray, const int *piTwistBoneArray, const unsigned int uMarkerPointHash, Asura_Animation *pxAnim, bool bUseOri = false);

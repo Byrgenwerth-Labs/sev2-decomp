@@ -7,7 +7,7 @@ class Asura_Vector_2;
 class Sniper2_Brain_Vehicle;
 class Sniper2_ServerVehicle_Tank;
 
-// pdbx: 0x1704D, 172 bytes, vtable 0x019CF2A0
+// vtable: 0x019CF2A0
 class Sniper2_Behaviour_BTA_TankMachineGun : public Axon_Behaviour_BTA_Base {
 public:
     typedef Axon_Behaviour_BTA_Base PARENT;
@@ -25,7 +25,46 @@ protected:
     bool CalculateAimPoint();
     void ShootMG();
     bool IsThreatInFrontOfTank();
-    Sniper2_Brain_Vehicle &GetVehicleBrain();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014A1710
+    Sniper2_Brain_Vehicle &GetVehicleBrain() { return m_xVehicleBrain; }
 private:
     /* 0x003C */ Sniper2_Brain_Vehicle &m_xVehicleBrain;
     /* 0x0040 */ Sniper2_ServerVehicle_Tank *m_pxTank;
@@ -39,5 +78,5 @@ private:
     /* 0x0098 */ Asura_Vector_3 m_xAimFor;
     /* 0x00A4 */ bool m_bFiring;
     /* 0x00A8 */ float m_fFiringTimer;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

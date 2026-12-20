@@ -60,6 +60,7 @@ enum SNIPER2_DFE_MP_GAMETYPES {
 };
 
 class Sniper2_DevelopmentFrontEnd {
+    friend class Sniper2_DevelopmentFrontEnd_Lobby;
 public:
     static void Initialise();
     static void Update();
