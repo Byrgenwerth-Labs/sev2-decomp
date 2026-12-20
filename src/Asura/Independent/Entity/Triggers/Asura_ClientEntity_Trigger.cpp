@@ -1,9 +1,9 @@
 #include "Entity/Triggers/Asura_ClientEntity_Trigger.h"
+#include "Entity/ASURA_ENTITY_EVENT.h"
 #include "Entity/Asura_Entity_StaticMessageBlock.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 
 static const int ASURA_CLIENTENTITY_TRIGGER_VERSION_NUMBER = 6;
-
 
 
 

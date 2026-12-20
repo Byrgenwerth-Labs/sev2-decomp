@@ -1,8 +1,8 @@
 #pragma once
 
 #include "Collections/Deprecated/Asura_HashTree.h"
+#include "Mesh/Asura_Env.h"
 
-class Asura_Environment;
 class Asura_String;
 
 // pdbx: 0x1411C, 1 bytes

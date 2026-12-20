@@ -34,7 +34,9 @@ public:
     void SetBoneID(int iBoneID) { m_iBoneID = iBoneID; }
     void SetTwistBoneID(int iTwistBoneID) { m_iTwistBoneID = iTwistBoneID; }
 
-    void IncPosition(const Asura_AVector3 &xIncPos) { m_xPos += xIncPos; }
+    // match: 0x00BD81C0
+    // Asura_Animation_IK_Link::IncPosition
+    void IncPosition(const Asura_AVector3 &xIncPos) { SetPosition(m_xPos + xIncPos, true); }
     void IncVelocity(const Asura_AVector3 &xIncVel) { m_xVel += xIncVel; }
 
     void SetAxes(const Asura_AVector3 &xBendAxis, const Asura_AVector3 &xRollAxis) { m_xBendAxis = xBendAxis; m_xRollAxis = xRollAxis; }

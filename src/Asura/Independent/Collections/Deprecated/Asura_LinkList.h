@@ -180,8 +180,7 @@ public:
 
     Asura_ListElt<T> *Front() const { return m_pxFront; }
     Asura_ListElt<T> *Back() const { return m_pxBack; }
-    bool Remove(const T &);
-    bool Remove(Asura_ListElt<T> *);
+    // match: 0x013BCBC0
     Asura_ListElt<T> *Find(const T &xToFind) const
     {
         for (Asura_ListElt<T> *pxElt = m_pxFront; pxElt != NULL; pxElt = pxElt->Next()) {
@@ -190,6 +189,32 @@ public:
             }
         }
         return NULL;
+    }
+    // match: 0x013BC960
+    bool Remove(const T &xToRemove)
+    {
+        return Remove(Find(xToRemove));
+    }
+    // match: 0x013BC9D0
+    bool Remove(Asura_ListElt<T> *pxToRemove)
+    {
+        if (pxToRemove != NULL) {
+            --m_uSize;
+            if (pxToRemove->m_pxNext != NULL) {
+                pxToRemove->m_pxNext->m_pxPrev = pxToRemove->m_pxPrev;
+            } else {
+                m_pxBack = pxToRemove->m_pxPrev;
+            }
+            if (pxToRemove->m_pxPrev != NULL) {
+                pxToRemove->m_pxPrev->m_pxNext = pxToRemove->m_pxNext;
+            } else {
+                m_pxFront = pxToRemove->m_pxNext;
+            }
+            s_pMemReturnFuncPtr ? s_pMemReturnFuncPtr(pxToRemove) : delete pxToRemove;
+            return true;
+        } else {
+            return false;
+        }
     }
 
     unsigned int Size() const { return m_uSize; }

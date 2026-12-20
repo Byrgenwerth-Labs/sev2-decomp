@@ -47,8 +47,8 @@ public:
         QUANT_BAR = 1,
         QUANT_BEAT = 2,
     };
-    Asura_Dynamic_Music_TrackData();
-    ~Asura_Dynamic_Music_TrackData();
+    Asura_Dynamic_Music_TrackData() { SetDefaults(); }
+    ~Asura_Dynamic_Music_TrackData() {}
     /* 0x0000 */ Asura_String m_xName;
     /* 0x000C */ Asura_String m_axLayerFiles[3];
     /* 0x0030 */ float m_fBodyOffset;

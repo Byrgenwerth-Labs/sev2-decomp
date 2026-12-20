@@ -29,7 +29,7 @@ class Asura_TemplateTree;
 template <class KEY, class DATA, class COMPARE_CLASS>
 class Asura_TemplateTree_Node {
     friend class Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>;
-    Asura_TemplateTree_Node(const Asura_TemplateTree_Node &);
+    template <typename T1, typename T2, typename T3> friend class Asura_TemplateTree_Iterator;    Asura_TemplateTree_Node(const Asura_TemplateTree_Node &);
     Asura_TemplateTree_Node();
     Asura_TemplateTree_Node &operator=(const Asura_TemplateTree_Node &);
 
@@ -222,6 +222,7 @@ public:
 private:
     void BeginIteration();
     void EndIteration();
+    template <typename T1, typename T2, typename T3> friend class Asura_TemplateTree_Iterator;
     void FreeAll();
     void FreeAllRecursive(Node *pxNode);
     Node **FindNode(const KEY xKey) const;
@@ -253,7 +254,6 @@ private:
     Asura_TemplateTree<KEY, DATA, COMPARE_CLASS> *m_pxParentTree;
     bool m_bAutoBalancing;
 };
-
 
 
 
@@ -475,24 +475,24 @@ DATA *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::AddNode(const KEY xKey)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class KEY, class DATA, class COMPARE_CLASS>
+DATA *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::AddOrFindNode(const KEY xKey, bool *pbDidExist, const bool bSearchParentTree)
+{
+    DATA *pxExistingData = GetData(xKey, bSearchParentTree);
+    const bool bDidExist = (pxExistingData != NULL);
+    if (pbDidExist != NULL)
+    {
+        *pbDidExist = bDidExist;
+    }
+    if (bDidExist)
+    {
+        return pxExistingData;
+    }
+    else
+    {
+        return AddNode(xKey);
+    }
+}
 
 
 
@@ -646,6 +646,17 @@ void Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Traverse(TraverseFunction *pf
     FreeDeletedNodesList();
     m_bTraversalInProgress = false;
 }
+// match: 0x00CEDAA0
+template <class KEY, class DATA, class COMPARE_CLASS>
+void Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Traverse(TraverseWithUserDataFunction *pfnFunc, void *pUserData)
+{
+    m_bTraversalInProgress = true;
+    if (m_pxFirstRoot != NULL) {
+        TraverseRecursive(m_pxFirstRoot, pfnFunc, pUserData);
+    }
+    FreeDeletedNodesList();
+    m_bTraversalInProgress = false;
+}
 
 
 
@@ -666,41 +677,30 @@ void Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Traverse(TraverseFunction *pf
 
 
 
+// match: 0x00CEEFF0
+template <class KEY, class DATA, class COMPARE_CLASS>
+void Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::BeginIteration()
+{
+    m_uIterationCount = m_uIterationCount + 1;
+}
+// match: 0x00CEE920
+template <class KEY, class DATA, class COMPARE_CLASS>
+void Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::EndIteration()
+{
+    if (m_uIterationCount == 0u) {
 
+        ASURA_ASSERT(false, "Mismatch between call to \"BeginIteration()\" and \"EndIteration\".");
 
+        return;
+    }
+    m_uIterationCount = m_uIterationCount - 1;
 
+    if (m_uIterationCount == 0u) {
 
+        FreeDeletedNodesList();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    }
+}
 template <class KEY, class DATA, class COMPARE_CLASS>
 void Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::FreeAll()
 {
@@ -831,22 +831,22 @@ int Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Compare(const KEY xKey, const 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00CEE430
+template <class KEY, class DATA, class COMPARE_CLASS>
+bool Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::TraverseRecursive(Node *pxNode, TraverseWithUserDataFunction *pfnFunc, void *pUserData)
+{
+    if (pxNode->m_pxLower != NULL) {
+        if (!TraverseRecursive(pxNode->m_pxLower, pfnFunc, pUserData)) {
+            return false;
+        }
+    }
+    if (pxNode->m_pxHigher != NULL) {
+        if (!TraverseRecursive(pxNode->m_pxHigher, pfnFunc, pUserData)) {
+            return false;
+        }
+    }
+    return pfnFunc(pxNode->m_xKey, &pxNode->m_xData, pUserData);
+}
 
 
 
@@ -1362,12 +1362,6 @@ typename Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Node *Asura_TemplateTree<
     }
 }
 
-
-
-
-
-
-
 // pdbx: 0x1E3F5, 1 bytes
 struct Asura_TemplateTree_FastCompareFunction31Bit {
     // match: 0x00F3B010
@@ -1432,3 +1426,340 @@ private:
     /* 0x0010 */ bool m_bIterating;
     Asura_TemplateTree_Iterator<T1, T2, T3> &operator=(const Asura_TemplateTree_Iterator<T1, T2, T3> &);
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00CEE6D0
+template <typename T1, typename T2, typename T3>
+Asura_TemplateTree_Iterator<T1, T2, T3>::Asura_TemplateTree_Iterator(Asura_TemplateTree<T1, T2, T3> &xTree)
+    : m_xTree(xTree), m_ppxNodes(NULL), m_uNumNodes(0u), m_uCurrentNode(0u), m_bIterating(false)
+{
+    Begin();
+}
+// match: 0x00CEDB90
+template <typename T1, typename T2, typename T3>
+Asura_TemplateTree_Iterator<T1, T2, T3>::~Asura_TemplateTree_Iterator()
+{
+    End();
+}
+
+
+
+
+
+// match: 0x00CEDBE0
+template <typename T1, typename T2, typename T3>
+bool Asura_TemplateTree_Iterator<T1, T2, T3>::Done() const
+{
+    return m_ppxNodes == NULL;
+}
+// match: 0x00CEDC30
+template <typename T1, typename T2, typename T3>
+void Asura_TemplateTree_Iterator<T1, T2, T3>::Next()
+{
+    m_uCurrentNode = m_uCurrentNode + 1;
+    if (m_uCurrentNode == m_uNumNodes) {
+        End();
+    }
+}
+// match: 0x00CEDCB0
+template <typename T1, typename T2, typename T3>
+T2 *Asura_TemplateTree_Iterator<T1, T2, T3>::GetCurrent() const
+{
+    if (m_ppxNodes == NULL) {
+        return NULL;
+    } else {
+        return &m_ppxNodes[m_uCurrentNode]->m_xData;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00CEEDA0
+template <typename T1, typename T2, typename T3>
+void Asura_TemplateTree_Iterator<T1, T2, T3>::Begin()
+{
+    if (!m_bIterating) {
+
+        m_uCurrentNode = 0u;
+        m_uNumNodes = m_xTree.GetNumberOfNodes();
+
+        if (m_uNumNodes == 0u) {
+
+            m_ppxNodes = NULL;
+
+        } else {
+
+            if (m_xTree.m_pxFirstRoot == NULL) {
+
+                ASURA_ASSERT(false, "Template-tree believes it has nodes but has no first root.");
+                m_ppxNodes = NULL;
+
+            } else {
+
+                m_xTree.BeginIteration();
+
+                m_ppxNodes = new Asura_TemplateTree_Node<T1, T2, T3> *[m_uNumNodes];
+
+                FillItemArray(m_xTree.m_pxFirstRoot);
+
+
+                if (m_uCurrentNode < m_uNumNodes) {
+
+                    ASURA_ASSERT(false, "Template-tree iterator filled fewer nodes than the tree claimed it had.");
+                    m_uNumNodes = m_uCurrentNode;
+                }
+
+                m_uCurrentNode = 0u;
+            }
+        }
+
+        m_bIterating = true;
+    }
+}
+// match: 0x00CEE760
+template <typename T1, typename T2, typename T3>
+void Asura_TemplateTree_Iterator<T1, T2, T3>::End()
+{
+    if (m_bIterating && m_ppxNodes != NULL) {
+
+        delete[] m_ppxNodes;
+
+        m_ppxNodes = NULL;
+        m_uCurrentNode = 0u;
+        m_uNumNodes = 0u;
+
+        m_xTree.EndIteration();
+
+        m_bIterating = false;
+    }
+}
+// match: 0x00CEF450
+template <typename T1, typename T2, typename T3>
+void Asura_TemplateTree_Iterator<T1, T2, T3>::FillItemArray(Asura_TemplateTree_Node<T1, T2, T3> *pxNode)
+{
+    Asura_TemplateTree_Node<T1, T2, T3> *pxLower = pxNode->m_pxLower;
+    Asura_TemplateTree_Node<T1, T2, T3> *pxHigher = pxNode->m_pxHigher;
+
+    if (pxLower != NULL) {
+        FillItemArray(pxLower);
+    }
+
+    ASURA_ASSERT(m_uCurrentNode < m_uNumNodes, "Trying to fill more items into binary-tree iterator array than there's space for. Skipping.");
+    if (m_uCurrentNode < m_uNumNodes) {
+        m_ppxNodes[m_uCurrentNode] = pxNode;
+        m_uCurrentNode = m_uCurrentNode + 1;
+    }
+    if (pxHigher != NULL) {
+        FillItemArray(pxHigher);
+    }
+}

@@ -1,13 +1,686 @@
 #pragma once
 
+#include "Collections/Asura_CollectionHelper_Iteration.h"
+
 // pdbx: class template (2 instances in PDB)
-namespace Asura_CollectionHelper_Algorithms { namespace Implementation {
+namespace Asura_CollectionHelper_Algorithms {
+namespace Implementation {
 template <typename T1, typename T2, typename T3>
 struct InsertDataHeldByIterator {
     bool operator()(T2 &, const T3 &);
 };
-} }
+}
 
-// pdbx: class templates owned here that were not generalised:
-//   Asura_CollectionHelper_Algorithms::CompareIterators_LessThan (1 instance: only 1 complete instance (cannot distinguish template parameter from fixed types))
-//   Asura_CollectionHelper_Algorithms::CompareIterators_Comparitor (1 instance: only 1 complete instance (cannot distinguish template parameter from fixed types))
+template <typename TItr, typename TKey, typename TComparisonFunctor>
+TItr LowerBound(const TItr &xBegin, const TItr &xEnd, const TKey &xKey, const TComparisonFunctor &xComparisonFunctor, Asura_IteratorTag_Forward)
+{
+    TItr xItr(xBegin);
+    if (xItr.IsIterating()) {
+        for (; xItr != xEnd && xComparisonFunctor(xItr.GetData(), xKey); xItr.Next()) {}
+    }
+    return xItr;
+}
+
+template <typename TItr, typename TKey, typename TComparisonFunctor>
+TItr LowerBound(const TItr &xBegin, const TItr &xEnd, const TKey &xKey, const TComparisonFunctor &xComparisonFunctor)
+{
+    return LowerBound(xBegin, xEnd, xKey, xComparisonFunctor, typename TItr::CategoryType());
+}
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+namespace Asura_CollectionHelper_Algorithms {
+// match: 0x00BF1600
+template <typename TCollection, typename TData>
+inline bool Shift(TCollection &xCollection, const unsigned int uCapacity, const unsigned int uBegin, const unsigned int uEnd, const int iShift)
+{
+    if (uBegin > uEnd) {
+        ASURA_ASSERT(false, "Invalid range specified");
+        return false;
+    } else {
+        if (iShift == 0) {
+            return true;
+        } else {
+            const int iMinIndex = uBegin + iShift;
+            const int iMaxIndex = uEnd + iShift;
+
+
+
+
+
+
+
+            if (iShift < 0 && iMinIndex < 0) {
+                ASURA_ASSERT(false, "Shift value outside of array-bounds.");
+                return false;
+            } else if (iShift > 0 && iMaxIndex > static_cast<int>(uCapacity)) {
+
+
+                ASURA_ASSERT(false, "Shift value outside of array-bounds.");
+                return false;
+            } else {
+                void *pxSource = &xCollection[uBegin];
+                void *pxDest = &xCollection[iMinIndex];
+                const unsigned int uNumIndices = uEnd - uBegin;
+                const unsigned int uSize = uNumIndices * sizeof(TData);
+
+                Asura_Mem::Move(pxDest, pxSource, uSize);
+                return true;
+            }
+        }
+    }
+}
+
+// match: 0x00D04740
+template <typename TIterator, typename TKey, typename TCompare>
+inline TIterator LowerBound(const TIterator &xBegin, const TIterator &xEnd, const TKey &xKey, const TCompare &xComparisonFunctor, Asura_IteratorTag_RandomAccess)
+{
+    TIterator xItr(xBegin);
+    if (xItr.IsIterating()) {
+        TIterator xLow(xBegin);
+        TIterator xHigh(xEnd);
+        unsigned int xLength = xHigh - xLow;
+        do {
+            xItr = xLow + (xLength >> 1);
+            if (xComparisonFunctor(xItr.GetData(), xKey)) {
+                xLow = xItr;
+            } else {
+                xHigh = xItr;
+            }
+            xLength = xHigh - xLow;
+        } while (xLength > 1u);
+
+        if (xComparisonFunctor(xLow.GetData(), xKey)) {
+            xItr = xHigh;
+        } else {
+            xItr = xLow;
+        }
+    }
+    return xItr;
+}
+}

@@ -15,3 +15,53 @@ private:
     Asura_Callback_Wrapper<void> m_xCleanupCallback;
     static Asura_Collection_LinkedList<Asura_DLC_Asset_TypeInfo> s_xDLCAssetTypeInfoList;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01033850
+inline const Asura_Callback_Wrapper<void> &Asura_DLC_Asset_TypeInfo::GetCleanupFunc() const
+{
+    return m_xCleanupCallback;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01033890
+inline const Asura_Collection_LinkedList<Asura_DLC_Asset_TypeInfo> &Asura_DLC_Asset_TypeInfo::GetAssetTypeList()
+{
+    return s_xDLCAssetTypeInfoList;
+}

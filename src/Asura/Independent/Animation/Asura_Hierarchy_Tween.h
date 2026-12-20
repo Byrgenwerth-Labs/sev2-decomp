@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Animation/Asura_Hierarchy.h"
 class Asura_AMatrix4x4;
 class Asura_Hierarchy_Bone_RestFrame;
 class Asura_Hierarchy_Skin;
@@ -10,11 +10,20 @@ class Asura_Vector_3;
 // pdbx: 0x6AD2, 28 bytes
 class Asura_Hierarchy_TweenStore_BoneData {
 public:
-    Asura_Hierarchy_TweenStore_BoneData();
+    // match: 0x00BC8AB0
+    // Asura_Hierarchy_TweenStore_BoneData::Asura_Hierarchy_TweenStore_BoneData
+    Asura_Hierarchy_TweenStore_BoneData() {}
 private:
     Asura_Hierarchy_TweenStore_BoneData(const Asura_Hierarchy_TweenStore_BoneData &);
 public:
-    Asura_Hierarchy_TweenStore_BoneData &operator=(const Asura_Hierarchy_TweenStore_BoneData &xOther);
+    // match: 0x00BC8DE0
+    // Asura_Hierarchy_TweenStore_BoneData::operator=
+    Asura_Hierarchy_TweenStore_BoneData &operator=(const Asura_Hierarchy_TweenStore_BoneData &xOther)
+    {
+        m_xPosition = xOther.m_xPosition;
+        m_xOrientation = xOther.m_xOrientation;
+        return *this;
+    }
     void AddBoneData(const Asura_Quat &xOrientation);
     void AddBoneData(const Asura_Vector_3 &xPosition);
     void AddBoneData(const Asura_Hierarchy_TweenStore_BoneData &xOther);

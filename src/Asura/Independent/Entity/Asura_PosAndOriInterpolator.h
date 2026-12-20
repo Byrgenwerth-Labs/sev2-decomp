@@ -1,0 +1,66 @@
+#pragma once
+
+#include "Entity/Asura_Entity_Renderable.h"
+
+class Asura_Collision_Object;
+class Asura_Euler_3;
+class Asura_Matrix_3x3;
+class Asura_Quat;
+class Asura_Vector_3;
+
+// pdbx: 0x1198C, 88 bytes
+class Asura_PosAndOriInterpolator {
+public:
+    struct Asura_PosAndOriArrayEntry {
+        /* 0x0000 */ Asura_Vector_3 m_xPosition;
+        /* 0x000C */ Asura_Quat m_xQuat;
+        /* 0x001C */ float m_fServerTime;
+    };
+    Asura_PosAndOriInterpolator();
+    ~Asura_PosAndOriInterpolator();
+    static unsigned int s_uNumPosAndOriInterpolators;
+    void SetOwnerGuid(const unsigned int uOwnerGuid);
+    void GetCurrentPosition(Asura_Vector_3 &xOutputPos, Asura_Vector_3 &xOutputVel) const;
+    void GetCurrentOrientation(Asura_Matrix_3x3 &xOutputMat) const;
+    const Asura_Quat &GetCurrentOrientation() const;
+    void GetCurrentAngularVelocity(Asura_Euler_3 &xOutputEuler) const;
+    void ProcessNewData(const Asura_Vector_3 &xPosition, const Asura_Quat &xOrientation, float fServerTimestamp, const Asura_Vector_3 *pxActualVel);
+    bool IsMoving() const;
+    void ForceOrientation(const Asura_Matrix_3x3 &xOrientation);
+    void TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation);
+    const Asura_Vector_3 &GetLastReportedPosition() const;
+    const Asura_Quat &GetLastReportedOrientation() const;
+    float GetLastReportedServerTime() const;
+    void InitialiseMovingObject(const Asura_Vector_3 &xPosition, const Asura_Quat &xOrientQuat, const Asura_Vector_3 &xVelocity, float fServerTime);
+    void SetTimeLagType(Asura_Entity_Renderable::TimeLagType eType);
+    void SetCollisionObject(const Asura_Collision_Object *pxCollObj, int iDynamicsHandleToIgnore);
+    void SetUseCubicSplineInterpolation(bool bEnable);
+    bool IsUsingCubicSplineInterpolation();
+    void SetProcessNewDataIncrement(const float fIncrement);
+    float GetProcessNewDataIncrement() const;
+    void SetTotalEntries(const unsigned int uNumEntries);
+    unsigned int GetTotalEntries() const;
+    void SetUseCentreOfMassOffset(bool bUseCentreOfMassOffset);
+    bool IsUsingCentreOfMassOffset() const;
+private:
+    /* 0x0000 */ Asura_PosAndOriInterpolator::Asura_PosAndOriArrayEntry *m_pxEntries;
+    /* 0x0004 */ Asura_Vector_3 *m_pxVelocities;
+    /* 0x0008 */ unsigned int m_uTotalEntries;
+    /* 0x000C */ int m_iLatestEntry;
+    /* 0x0010 */ bool m_bAllowWrapForHistory;
+    /* 0x0011 */ bool m_bUseCentreOfMassOffset;
+    /* 0x0014 */ float m_fProcessNewDataIncrement;
+    /* 0x0018 */ Asura_Vector_3 m_xCurrentPos;
+    /* 0x0024 */ Asura_Vector_3 m_xCurrentVel;
+    /* 0x0030 */ Asura_Quat m_xCurrentOri;
+    /* 0x0040 */ float m_fCurPosTime;
+    /* 0x0044 */ float m_fCurOriTime;
+    /* 0x0048 */ Asura_Entity_Renderable::TimeLagType m_eTimeLagType;
+    /* 0x004C */ const Asura_Collision_Object *m_pxCollisionObject;
+    /* 0x0050 */ int m_iDynamicsHandleToIgnore;
+    /* 0x0054 */ unsigned int m_uOwnerGuid;
+    void GetPosAndVel(Asura_Vector_3 &xPosOutput, Asura_Vector_3 &xVelOutput, float fTime, float fMaxExtrapolation) const;
+    void InvalidateCache();
+    bool ShouldPrintInput() const;
+    bool ShouldPrintOutput() const;
+};

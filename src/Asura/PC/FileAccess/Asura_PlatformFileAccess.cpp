@@ -1301,9 +1301,9 @@ static void FindDirectories(const char *szSearchString, Asura_List<Asura_String>
         }
     }
 }
+
 // match: 0x013F41E0
-void Asura_FileAccess::Platform_FindFiles(const char *szDirectory, const char *szExtension, void (__cdecl *pfnCallback)(const char *), bool bRecursive, const bool bDLCOnly)
-{
+void Asura_FileAccess::Platform_FindFiles(const char *szDirectory, const char *szExtension, void (__cdecl *pfnCallback)(const char *), bool bRecursive, const bool bDLCOnly) {
 
 
 

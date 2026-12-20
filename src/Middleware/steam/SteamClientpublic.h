@@ -354,6 +354,8 @@ private:
 
 
 
+// match: 0x01405900
+inline CSteamID::CSteamID(unsigned int unAccountID, unsigned int unAccountInstance, EUniverse eUniverse, EAccountType eAccountType) { InstancedSet(unAccountID, unAccountInstance, eUniverse, eAccountType); }
 
 
 
@@ -404,6 +406,8 @@ private:
 
 
 
+// match: 0x01405970
+inline void CSteamID::InstancedSet(unsigned int unAccountID, unsigned int unInstance, EUniverse eUniverse, EAccountType eAccountType) { m_steamid.m_comp.m_unAccountID = unAccountID; m_steamid.m_comp.m_EUniverse = eUniverse; m_steamid.m_comp.m_EAccountType = eAccountType; m_steamid.m_comp.m_unAccountInstance = unInstance; }
 
 
 
@@ -471,6 +475,11 @@ private:
 
 
 
+// match: 0x013F8540
+inline unsigned __int64 CSteamID::ConvertToUint64() const
+{
+    return m_steamid.m_unAll64Bits;
+}
 
 
 
@@ -611,17 +620,8 @@ private:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x01414CE0
+inline bool CSteamID::operator!=(const CSteamID &val) const { return !operator==(val); }
 
 
 
@@ -823,3 +823,37 @@ inline unsigned __int64 CGameID::ToUint64() const
 {
     return m_ulGameID;
 }
+
+enum EAuthSessionResponse {
+    k_EAuthSessionResponseOK = 0,
+    k_EAuthSessionResponseUserNotConnectedToSteam = 1,
+    k_EAuthSessionResponseNoLicenseOrExpired = 2,
+    k_EAuthSessionResponseVACBanned = 3,
+    k_EAuthSessionResponseLoggedInElseWhere = 4,
+    k_EAuthSessionResponseVACCheckTimedOut = 5,
+    k_EAuthSessionResponseAuthTicketCanceled = 6,
+    k_EAuthSessionResponseAuthTicketInvalidAlreadyUsed = 7,
+    k_EAuthSessionResponseAuthTicketInvalid = 8,
+};
+
+enum EChatEntryType {
+    k_EChatEntryTypeInvalid = 0,
+    k_EChatEntryTypeChatMsg = 1,
+    k_EChatEntryTypeTyping = 2,
+    k_EChatEntryTypeInviteGame = 3,
+    k_EChatEntryTypeEmote = 4,
+    k_EChatEntryTypeLobbyGameStart = 5,
+    k_EChatEntryTypeLeftConversation = 6,
+};
+
+enum EChatRoomEnterResponse {
+    k_EChatRoomEnterResponseSuccess = 1,
+    k_EChatRoomEnterResponseDoesntExist = 2,
+    k_EChatRoomEnterResponseNotAllowed = 3,
+    k_EChatRoomEnterResponseFull = 4,
+    k_EChatRoomEnterResponseError = 5,
+    k_EChatRoomEnterResponseBanned = 6,
+    k_EChatRoomEnterResponseLimited = 7,
+    k_EChatRoomEnterResponseClanDisabled = 8,
+    k_EChatRoomEnterResponseCommunityBan = 9,
+};

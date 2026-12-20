@@ -77,9 +77,11 @@ public:
         /* 0x0004 */ Asura_PFX_Volume_Torus_Desc m_xTorusDesc;
         /* 0x0004 */ Asura_PFX_Volume_Torusoid_Desc m_xTorusoidDesc;
     };
-    /* 0x001C:0 */ unsigned int m_bSpawnOnSurface : 1;
     union {
-        /* 0x001C:1 */ unsigned int m_bUseOrientation : 1;
         /* 0x001C */ unsigned int m_uFlags;
+        struct {
+            /* 0x001C:0 */ unsigned int m_bSpawnOnSurface : 1;
+            /* 0x001C:1 */ unsigned int m_bUseOrientation : 1;
+        };
     };
 };

@@ -234,7 +234,15 @@ protected:
     Asura_ClassFactory_Base() {}
     bool RegisterCreation_Internal(const unsigned int, const char *, const char *, const Asura_ClassFactory_CreationFunctor_Base &);
     template <class T>
+    bool Create_Internal(const unsigned int uClassHash, T *&pxNewClass, const bool bCheckOverrides) const;
+    template <class T>
     bool Create_Internal(const T &xClass, T *&pxNewClass, const bool bCheckOverrides) const;
+    template <class T>
+    bool Create_Internal(Asura_Chunk_Stream &xStream, T *&pxNewClass, const bool bCheckOverrides) const;
+    template <class T>
+    bool WriteToChunkStream_Internal(Asura_Chunk_Stream &xStream, const T *pxClass) const;
+    template <class T>
+    void Destroy_Internal(T *&pxClass) const;
 private:
     static const unsigned int s_uChunkVersion;
     Asura_ClassFactory_Base &operator=(const Asura_ClassFactory_Base &);
@@ -352,6 +360,33 @@ private:
 
 
 
+// match: 0x00BF1FE0
+inline bool Asura_ClassFactory_Base::RegisterCreation_Internal(const unsigned int uClassHash, const char *szName, const char *szDescription, const Asura_ClassFactory_CreationFunctor_Base &xFunctor)
+{
+    CreationFunctorCollection::Iterator xIterator = m_xCreationFunctors.InsertReturningIterator(uClassHash, xFunctor);
+    if (xIterator.IsValid()) {
+        return true;
+    } else {
+        return false;
+    }
+}
+
+// match: 0x00D03990
+template <class T>
+inline bool Asura_ClassFactory_Base::Create_Internal(const unsigned int uClassHash, T *&pxNewClass, const bool bCheckOverrides) const
+{
+    if (uClassHash == 0u) {
+        pxNewClass = NULL;
+        return true;
+    } else {
+        CreationOverrideCollection::ConstIterator xOverrideIterator = m_xCreationOverrides.FindIterator(uClassHash);
+        const unsigned int uOverriddenClassHash = (bCheckOverrides && xOverrideIterator.IsValid()) ? xOverrideIterator.GetData() : uClassHash;
+        CreationFunctorCollection::ConstIterator xCreationIterator = m_xCreationFunctors.FindIterator(uOverriddenClassHash);
+        if (xCreationIterator.IsValid()) {
+            const Asura_ClassFactory_CreationFunctor_Base &xFunctor = xCreationIterator.GetData();
+            pxNewClass = static_cast<T *>(xFunctor.Create());
+            return pxNewClass != NULL;
+        } else {
 
 
 
@@ -363,47 +398,11 @@ private:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            ASURA_ASSERTF(false, "Failed to create class with hash-ID of %08X - has it been registered?", uOverriddenClassHash);
+            return false;
+        }
+    }
+}
 
 
 
@@ -431,9 +430,128 @@ inline bool Asura_ClassFactory_Base::Create_Internal(const T &xClass, T *&pxNewC
 
 
 
+
         ASURA_ASSERTF(false, "Failed to create class with hash-ID of %08X - has it been registered?", uOverriddenClassHash);
 
         return false;
+    }
+}
+
+
+
+
+
+
+
+
+
+// match: 0x00D02D00
+template <class T>
+inline bool Asura_ClassFactory_Base::Create_Internal(Asura_Chunk_Stream &xStream, T *&pxNewClass, const bool bCheckOverrides) const
+{
+    unsigned int uVersion;
+    xStream >> uVersion;
+    switch (uVersion) {
+    case 1u:
+        {
+            unsigned int uClassHash;
+            xStream >> uClassHash;
+            if (uClassHash == 0u) {
+                pxNewClass = NULL;
+                return false;
+            } else {
+                if (Create_Internal(uClassHash, pxNewClass, bCheckOverrides)) {
+                    return pxNewClass->ReadFromChunkStream(xStream);
+                } else {
+
+
+
+
+
+
+
+
+
+
+
+                    ASURA_ASSERTF(false, "Failed to create class with hash-ID of %08X - has it been registered?", uClassHash);
+                    return false;
+                }
+            }
+        }
+    case 2u:
+        {
+            unsigned int uClassHash;
+            xStream >> uClassHash;
+            if (uClassHash == 0u) {
+                pxNewClass = NULL;
+                return false;
+            } else {
+                unsigned int uDataSize;
+                xStream >> uDataSize;
+                if (Create_Internal(uClassHash, pxNewClass, bCheckOverrides)) {
+                    return pxNewClass->ReadFromChunkStream(xStream);
+                } else {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                    ASURA_ASSERTF(false, "Failed to create class with hash-ID of %08X - has it been registered?", uClassHash);
+                    xStream.Skip(uDataSize);
+                    return false;
+                }
+            }
+        }
+    default:
+        {
+
+            ASURA_ASSERTF(false, "Unexpected chunk-version found when reading via class-factory (found %d, current %d)", uVersion, 2);
+            return false;
+        }
+    }
+}
+
+
+
+
+
+
+
+
+// match: 0x00D028D0
+template <class T>
+inline bool Asura_ClassFactory_Base::WriteToChunkStream_Internal(Asura_Chunk_Stream &xStream, const T *pxClass) const
+{
+    xStream << 2u;
+    if (pxClass == NULL) {
+        xStream << 0u;
+        return true;
+    } else {
+        const unsigned int uHash = pxClass->GetClassHash();
+        unsigned int uDataSize = 0u;
+
+        xStream << uHash;
+        const unsigned int uDataSizePosition = xStream.GetPosition();
+        xStream << uDataSize;
+
+        const unsigned int uDataStartPosition = xStream.GetPosition();
+        const bool bSuccess = pxClass->WriteToChunkStream(xStream);
+        const unsigned int uDataEndPosition = xStream.GetPosition();
+
+        uDataSize = uDataEndPosition - uDataStartPosition;
+        xStream.Write(4u, &uDataSize, uDataSizePosition);
+        return bSuccess;
     }
 }
 
@@ -459,130 +577,12 @@ inline bool Asura_ClassFactory_Base::Create_Internal(const T &xClass, T *&pxNewC
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class T>
+inline void Asura_ClassFactory_Base::Destroy_Internal(T *&pxClass) const
+{
+    delete pxClass;
+    pxClass = NULL;
+}
 
 template <class T>
 class Asura_AbstractClassFactory_CreationFunctor : public Asura_ClassFactory_CreationFunctor_Base {
@@ -624,12 +624,12 @@ public:
     bool Create(const T &xClass, T *&pxNewClass, const bool bCheckOverrides = true) const;
     bool Create(Asura_Chunk_Stream &xStream, T *&pxNewClass, const bool bCheckOverrides = true) const;
     bool WriteToChunkStream(Asura_Chunk_Stream &, const T *) const;
+    template <class U>
+    void Destroy(U *&pxClass) const { Destroy_Internal<U>(pxClass); }
     typedef Asura_ClassFactory_Base PARENT;
 private:
     Asura_AbstractClassFactory<T> &operator=(const Asura_AbstractClassFactory<T> &);
 };
-
-
 
 
 
@@ -696,4 +696,137 @@ template <class T>
 inline bool Asura_AbstractClassFactory<T>::Create(const T &xClass, T *&pxNewClass, const bool bCheckOverrides) const
 {
     return Create_Internal(xClass, pxNewClass, bCheckOverrides);
+}
+
+// match: 0x00D02490
+template <class T>
+inline bool Asura_AbstractClassFactory<T>::Create(Asura_Chunk_Stream &xStream, T *&pxNewClass, const bool bCheckOverrides) const
+{
+    return Create_Internal(xStream, pxNewClass, bCheckOverrides);
+}
+
+// match: 0x00D00DA0
+template <class T>
+inline bool Asura_AbstractClassFactory<T>::WriteToChunkStream(Asura_Chunk_Stream &xStream, const T *pxClass) const
+{
+    return WriteToChunkStream_Internal(xStream, pxClass);
+}
+
+class Asura_ConcreteClassFactory : public Asura_ClassFactory_Base {
+public:
+    // match: 0x00D052D0
+    static bool RegisterCreation(const unsigned int uClassHash, const char *szName, const char *szDescription, const Asura_ClassFactory_CreationFunctor_Base &xFunctor)
+    {
+        return GetInstance().RegisterCreation_Internal(uClassHash, szName, szDescription, xFunctor);
+    }
+    typedef Asura_ClassFactory_Base PARENT;
+private:
+    Asura_ConcreteClassFactory(const Asura_ConcreteClassFactory &);
+    // match: 0x00D053C0
+    Asura_ConcreteClassFactory() {}
+    Asura_ConcreteClassFactory &operator=(const Asura_ConcreteClassFactory &);
+    // match: 0x00D05340
+    static Asura_ConcreteClassFactory &GetInstance()
+    {
+        static Asura_ConcreteClassFactory xInstance;
+        return xInstance;
+    }
+};
+
+
+
+
+
+
+
+template <class T>
+class Asura_ConcreteClassFactory_CreationFunctor : public Asura_ClassFactory_CreationFunctor_Base {
+    Asura_ConcreteClassFactory_CreationFunctor(const Asura_ConcreteClassFactory_CreationFunctor<T> &);
+public:
+    Asura_ConcreteClassFactory_CreationFunctor();
+    // match: 0x00D05890
+    virtual void *Create() const { return new T(); }
+    virtual void *Create(const void *pOther) const { const T *pxOther = static_cast<const T *>(pOther); return new T(*pxOther); }
+private:
+    Asura_ConcreteClassFactory_CreationFunctor<T> &operator=(const Asura_ConcreteClassFactory_CreationFunctor<T> &);
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00D05730
+template <class T>
+inline Asura_ConcreteClassFactory_CreationFunctor<T>::Asura_ConcreteClassFactory_CreationFunctor()
+{
+    const unsigned int uClassHash = T::GetStaticClassHash();
+    const char *szName = NULL;
+    const char *szDescription = NULL;
+    const bool bOK = Asura_ConcreteClassFactory::RegisterCreation(uClassHash, szName, szDescription, *this);
+    ASURA_ASSERTF(bOK, "Unable to register class 0x%08X", uClassHash);
 }

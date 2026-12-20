@@ -48,7 +48,11 @@ public:
     void Allocate(T *&pxData) { pxData = static_cast<T *>(PerformAllocation(sizeof(T))); }
     template<class T> void Deallocate(T *&pxData) { PerformDeallocation(pxData); pxData = 0; }  // Asura_DLC_Asset_TypeInfo node instantiation at 0x010CCAB0.
 
+    template<class T> void AllocateArray(T *&pxData, const unsigned int uCount) { pxData = static_cast<T *>(PerformArrayAllocation(sizeof(T), uCount)); }
+    template<class T> void DeallocateArray(T *&pxData) { PerformArrayDeallocation(pxData); pxData = 0; }
+
 protected:
+
     // match: 0x013C57D0
     Asura_CollectionHelper_Allocation() {}
     virtual void *PerformAllocation(const unsigned int) = 0;

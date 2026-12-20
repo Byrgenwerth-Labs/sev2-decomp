@@ -68,7 +68,7 @@ Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Pair<T1, T2> &
 }
 
 template<typename TPair, typename TFirst>
-class Asura_Pair_ReadFirst {
-public:
-    const TFirst &operator()(const TPair &xPair) const { return xPair.GetValue1(); }
+struct Asura_Pair_ReadFirst {
+    // match: 0x00D04AF0
+    TFirst operator()(const TPair &xPair) const { return xPair.GetValue1(); }
 };

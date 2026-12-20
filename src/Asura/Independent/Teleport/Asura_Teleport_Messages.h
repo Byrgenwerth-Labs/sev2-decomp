@@ -1,5 +1,25 @@
 #pragma once
 
+class Asura_Euler_3;
+class Asura_Matrix_3x3;
+class Asura_Quat;
+class Asura_Vector_3;
+
+// pdbx: 0x10950, 28 bytes
+class Asura_Message_Teleport {
+public:
+    void SetPosition(const Asura_Vector_3 &xPosition);
+    void GetPosition(Asura_Vector_3 &xPosition) const;
+    void SetOrientation(const Asura_Euler_3 &);
+    void SetOrientation(const Asura_Matrix_3x3 &xOrientation);
+    void SetOrientation(const Asura_Quat &xOrientation);
+    void GetOrientation(Asura_Quat &) const;
+    void GetOrientation(Asura_Matrix_3x3 &xOrientation) const;
+private:
+    /* 0x0000 */ Asura_Vector_3 m_xPosition;
+    /* 0x000C */ Asura_Quat m_xOrientation;
+};
+
 // pdbx: 0x10969, 72 bytes
 class Asura_Message_BeginPlayerTeleport {
 public:

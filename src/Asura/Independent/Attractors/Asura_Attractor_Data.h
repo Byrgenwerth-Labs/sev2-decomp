@@ -4,8 +4,10 @@
 class Asura_Attractor_Data {
 public:
     Asura_Attractor_Data();
-    virtual ~Asura_Attractor_Data();
-    void SetRadius(const float);
+    // match: 0x00C16250
+    virtual ~Asura_Attractor_Data() { }
+    // match: 0x00C15850
+    void SetRadius(const float fRadius) { m_fRadius = fRadius; }
 
 
 
@@ -46,7 +48,8 @@ public:
 
     // match: 0x013B2BD0
     float GetRadius() const { return m_fRadius; }
-    void SetType(const unsigned int);
+    // match: 0x00C158A0
+    void SetType(const unsigned int xType) { m_xType = xType; }
     unsigned int GetType() const;
 
 
@@ -57,14 +60,19 @@ public:
     void SetID(unsigned int);
     unsigned int GetNumLinks() const;
     unsigned int GetLink(unsigned int) const;
-    void SetFlags(unsigned int);
-    unsigned int GetFlags() const;
-    unsigned int GetGuid() const;
-    bool IsDestroyed() const;
+    // match: 0x00C16710
+    void SetFlags(unsigned int uFlags) { m_uFlags = uFlags; }
+    // match: 0x00C16A20
+    unsigned int GetFlags() const { return m_uFlags; }
+    // match: 0x00C16E10
+    unsigned int GetGuid() const { return m_uID; }
+    // match: 0x00C16F40
+    bool IsDestroyed() const { return false; }
     bool IsActive() const;
     void SetActive(bool);
 
 private:
+    friend class Asura_Chunk_Attractors;
     float m_fRadius;
     unsigned int m_xType;
     unsigned int m_uID;

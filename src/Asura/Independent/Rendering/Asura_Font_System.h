@@ -48,8 +48,29 @@ public:
 };
 
 class Asura_Font_System {
-    class Render_Effects_Glyph_Data;
 public:
+    class Render_Effects_Glyph_Data {
+    public:
+        const Asura_Font *m_pxFont;
+        const wchar_t *m_wszString;
+        wchar_t m_wCurChar;
+        Asura_Bounding_Rectangle m_xClipPixelRect;
+        float m_fX;
+        float m_fY;
+        float m_fScale;
+        float m_fGlyphScale;
+        unsigned int m_uFormat;
+        const Asura_Font_GlyphPage *m_pxGlyphPage;
+        const Asura_Font_Glyph *m_pxThisGlyph;
+        unsigned int m_uColour;
+        unsigned int m_uCharCount;
+        unsigned int m_uStringLength;
+        unsigned int m_uStartLinePos;
+        unsigned int m_uEndLinePos;
+        bool m_bRenderCursor;
+        bool m_bGlyphRequiresProjectRender;
+        const Asura_Font_Special_Effects *m_pxSpecialEffectsSettings;
+    };
     static void Print(const float, const float, const unsigned int, const unsigned int, const wchar_t *, ...);
     static void Print(const float, const float, const unsigned int, const unsigned int, const char *, ...);
     static void Print(const float, const float, const float, const unsigned int, const unsigned int, const wchar_t *, ...);
@@ -135,7 +156,16 @@ private:
     static void Project_Initialise();
     static void Project_Shutdown();
     static float Project_GetWidthOfChar(wchar_t, float);
-    static bool IsRomajiCharacter(wchar_t wcChar);
+    // match: 0x011556B0
+    static bool IsRomajiCharacter(wchar_t wcChar)
+    {
+        return (wcChar >= L'A' && wcChar <= L'Z') ||
+               (wcChar >= L'a' && wcChar <= L'z') ||
+               (wcChar >= L'0' && wcChar <= L'9') ||
+               (wcChar >= 0xFF21 && wcChar <= 0xFF3A) ||
+               (wcChar >= 0xFF41 && wcChar <= 0xFF5A) ||
+               (wcChar >= 0xFF10 && wcChar <= 0xFF19);
+    }
     static bool s_bNextGlyphRequiresProjectRender;
     static bool s_bUsePlatformYScaleFactor;
     static ASURA_TRANSLUCENCY_MODE s_eTranslucencyMode;
@@ -149,6 +179,7 @@ public:
 
 class Asura_Font {
     friend class Asura_Chunk_Font;
+    friend class Asura_Font_System;
 public:
     int FillFontData(Asura_Font *);
     const Asura_Font_Glyph *GetGlyphData(wchar_t, unsigned int, const Asura_Font_GlyphPage **, bool, bool) const;
@@ -169,3 +200,105 @@ private:
     Asura_Font();
     ~Asura_Font();
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0101DB80
+inline bool Asura_Font_System::DoesFontHandleExist(int iFontHandle) { return iFontHandle != -1 && s_apxFontStorage[iFontHandle] != NULL; }

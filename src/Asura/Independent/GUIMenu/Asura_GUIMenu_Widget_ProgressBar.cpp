@@ -27,7 +27,6 @@ static Asura_GUIMenu_Root::ConvertOldStyleFlagsMappings g_axConvertProgressBarSt
 
 
 
-
 // match: 0x00FE4690
 // Asura_GUIMenu_ProgressBar_Overlay_Info::Reset
 void Asura_GUIMenu_ProgressBar_Overlay_Info::Reset()
@@ -38,9 +37,7 @@ void Asura_GUIMenu_ProgressBar_Overlay_Info::Reset()
 
     m_xOrgUV.Zero();
     m_xCurrentUV.Zero();
-
     m_eAxisMovement = ASURA_GUIMENU_PROGRESSBAR_AXIS_NONE;
-
     m_uOverlayFlags = 0u;
 }
 // pdbx: overlap: the first line entry of Asura_GUIMenu_ProgressBar_Overlay_Info::CopyFromElementImage is line 47, but line 44 is the first free one
@@ -54,6 +51,8 @@ void Asura_GUIMenu_ProgressBar_Overlay_Info::CopyFromElementImage(const Asura_GU
         m_xOrgUV.xUV1 = pxImage->GetUV(1);
     }
 }
+
+
 
 
 
@@ -90,12 +89,24 @@ Asura_GUIMenu_Widget_ProgressBar::Asura_GUIMenu_Widget_ProgressBar()
         m_axImageOverlayToChange[u].Reset();
     }
 }
+
+
+
+
+
+
+
 // pdbx: overlap: the first line entry of Asura_GUIMenu_Widget_ProgressBar::~Asura_GUIMenu_Widget_ProgressBar is line 103, but line 103 is the first free one
 // match: 0x00FE4B30
 // Asura_GUIMenu_Widget_ProgressBar::~Asura_GUIMenu_Widget_ProgressBar
 Asura_GUIMenu_Widget_ProgressBar::~Asura_GUIMenu_Widget_ProgressBar()
 {
 } // pdbx: the closing brace's line entry is line 105
+
+
+
+
+
 // match: 0x00FE4BA0
 // Asura_GUIMenu_Widget_ProgressBar::Render
 void Asura_GUIMenu_Widget_ProgressBar::Render(unsigned int uState)
@@ -120,6 +131,19 @@ void Asura_GUIMenu_Widget_ProgressBar::Render(unsigned int uState)
         }
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00FE4CF0
 // Asura_GUIMenu_Widget_ProgressBar::RenderImageOverlay
 void Asura_GUIMenu_Widget_ProgressBar::RenderImageOverlay(unsigned int uOverlayIndex, unsigned int uContainerIndex, unsigned int uState)
@@ -147,6 +171,21 @@ void Asura_GUIMenu_Widget_ProgressBar::RenderImageOverlay(unsigned int uOverlayI
         }
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: overlap: the first line entry of Asura_GUIMenu_Widget_ProgressBar::Update is line 193, but line 191 is the first free one
 // match: 0x00FE4F10
 // Asura_GUIMenu_Widget_ProgressBar::Update
@@ -179,6 +218,24 @@ void Asura_GUIMenu_Widget_ProgressBar::Update(float fElapsedTime)
 
     UpdatePositionFromConsoleVar();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00FE5060
 // Asura_GUIMenu_Widget_ProgressBar::Copy
 void Asura_GUIMenu_Widget_ProgressBar::Copy(const Asura_GUIMenu_Root *pxSource)
@@ -193,6 +250,9 @@ void Asura_GUIMenu_Widget_ProgressBar::Copy(const Asura_GUIMenu_Root *pxSource)
 
     CopyOverlayInfo(pxSourceProgressBar);
 }
+
+
+
 
 // match: 0x00FE5160
 // Asura_GUIMenu_Widget_ProgressBar::CopyOverlayInfo
@@ -220,6 +280,19 @@ void Asura_GUIMenu_Widget_ProgressBar::CopyOverlayInfo(const Asura_GUIMenu_Widge
         m_bUpdatePositionFromConsoleVar = !m_xConsoleVar.IsBlank();
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00FE5470
 // Asura_GUIMenu_Widget_ProgressBar::Resize
@@ -282,6 +355,27 @@ void Asura_GUIMenu_Widget_ProgressBar::UpdateProgressBarElementInfo(Asura_GUIMen
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00FE58B0
 // Asura_GUIMenu_Widget_ProgressBar::UpdatePositionFromConsoleVar
 void Asura_GUIMenu_Widget_ProgressBar::UpdatePositionFromConsoleVar()
@@ -301,6 +395,16 @@ void Asura_GUIMenu_Widget_ProgressBar::UpdatePositionFromConsoleVar()
         UpdateBarPos(fConsoleVarValue);
     }
 }
+
+
+
+
+
+
+
+
+
+
 // pdbx: overlap: the first line entry of Asura_GUIMenu_Widget_ProgressBar::OnInit is line 412, but line 409 is the first free one
 // match: 0x00FE5A40
 // Asura_GUIMenu_Widget_ProgressBar::OnInit
@@ -310,6 +414,8 @@ bool Asura_GUIMenu_Widget_ProgressBar::OnInit(const Asura_Message_GUIMenu_Notify
     Asura_GUIMenu_System::DispatchMessageA(0xffffffffu, GetID(), 2u, 2008u, 0u);
     return true;
 } // pdbx: the closing brace's line entry is line 417
+
+
 // match: 0x00FE5AC0
 // Asura_GUIMenu_Widget_ProgressBar::OnDeInit
 bool Asura_GUIMenu_Widget_ProgressBar::OnDeInit(const Asura_Message_GUIMenu_Notify *pxMessage)
@@ -350,6 +456,27 @@ bool Asura_GUIMenu_Widget_ProgressBar::OnDataChange(const Asura_Message_GUIMenu_
     }
     return bHandled;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00FE5D90
 // Asura_GUIMenu_Widget_ProgressBar::OnDataRequest
@@ -417,133 +544,6 @@ bool Asura_GUIMenu_Widget_ProgressBar::OnEnable(const Asura_Message_GUIMenu_Noti
     SetCurrentState(eNewState);
     return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -708,6 +708,7 @@ void Asura_GUIMenu_Widget_ProgressBar::SetStepValue(float fStep)
     }
 }
 
+
 // match: 0x00FE69C0
 // Asura_GUIMenu_Widget_ProgressBar::GetStepValue
 float Asura_GUIMenu_Widget_ProgressBar::GetStepValue() const
@@ -728,6 +729,9 @@ void Asura_GUIMenu_Widget_ProgressBar::SubstractStep()
 {
     UpdateBarPos(ConvertToRange(m_fPosition) - GetStepValue());
 }
+
+
+
 
 // match: 0x00FE6B20
 // Asura_GUIMenu_Widget_ProgressBar::UpdateBarPos
@@ -750,6 +754,12 @@ void Asura_GUIMenu_Widget_ProgressBar::UpdateBarPos(float fNewPos)
     }
 }
 
+
+
+
+
+
+
 // match: 0x00FE6C50
 // Asura_GUIMenu_Widget_ProgressBar::ConvertToRange
 float Asura_GUIMenu_Widget_ProgressBar::ConvertToRange(float fNewPos)
@@ -765,6 +775,7 @@ float Asura_GUIMenu_Widget_ProgressBar::ConvertToRange(float fNewPos)
     return fCurrentPos;
 }
 
+
 // match: 0x00FE6CF0
 // Asura_GUIMenu_Widget_ProgressBar::ConvertFromRange
 float Asura_GUIMenu_Widget_ProgressBar::ConvertFromRange(float fNewPos)
@@ -773,6 +784,10 @@ float Asura_GUIMenu_Widget_ProgressBar::ConvertFromRange(float fNewPos)
     fPos /= (GetMaximumValue() - GetMinimumValue());
     return fPos;
 }
+
+
+
+
 
 // match: 0x00FE6D80
 // Asura_GUIMenu_Widget_ProgressBar::SearchForOverlayContainerItem
@@ -790,21 +805,6 @@ Asura_GUIMenu_Root *Asura_GUIMenu_Widget_ProgressBar::SearchForOverlayContainerI
     }
     return pxFoundItem;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -889,6 +889,17 @@ void Asura_GUIMenu_Widget_ProgressBar::ApplyAnchoringFlagsToChildren()
         }
     }
 }
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00FE70D0
 // Asura_GUIMenu_Widget_ProgressBar::ReadFromChunkStream

@@ -15,10 +15,13 @@ public:
     virtual bool IsEnabled() const { return true; }
     // match: 0x013BCF20
     virtual float GetPriority(int iVolumeIndex) const { return 0.0f; }
-    bool IsDefaultZone() const { return m_bDefaultZone != 0; }
+    // match: 0x013BDD50
+    bool IsDefaultZone() const { return m_bDefaultZone; }
+    // match: 0x013BDE30
     unsigned int GetZoneID() const { return m_uZoneID; }
     virtual void InitialiseFromChunkBuffer(const char *&);
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &);
+    // match: 0x013BE7B0
     int GetNumberOfVolumes() const { return m_iNumberOfVolumes; }
 
 protected:

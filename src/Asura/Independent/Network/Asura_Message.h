@@ -1,6 +1,5 @@
 #pragma once
 
-// pdbx: 0x23423, 4 bytes
 enum ASURA_MSG_ID {
     ASURA_MSG_INVALID = 0,
     ASURA_MSG_INITIALISE = 1,

@@ -43,13 +43,13 @@ Asura_TemplateHashTree<Asura_List<Asura_ControlMap> > Asura_ControlManager::s_xD
 
 
 
-
-
 // match: 0x00FF1C90
 void Asura_ControlManager::Initialise()
 {
     Asura_DebugOverlay::RegisterMode("Controls", ASURA_DO_CONTROLMAPS, DoDebugOverlay, NULL);
 }
+
+
 
 // match: 0x00FF1CF0
 void Asura_ControlManager::Shutdown()
@@ -62,12 +62,10 @@ void Asura_ControlManager::Shutdown()
     ASURA_ASSERT((s_xOverrideControlMapStack.GetNumEntries() == 0), "Failed to remove all control-map overrides before shutdown.");
 }
 
-
 // match: 0x00FF1E10
 void Asura_ControlManager::Reset()
 {
 }
-
 
 // match: 0x00FF1E40
 void Asura_ControlManager::Update()
@@ -105,6 +103,10 @@ void Asura_ControlManager::DoDebugOverlay(void *const pxIgnore)
 
 
 
+
+
+
+
 // match: 0x00FF20C0
 void Asura_ControlManager::ResetAllControlMapValues()
 {
@@ -113,8 +115,6 @@ void Asura_ControlManager::ResetAllControlMapValues()
     Update();
     Update();
 }
-
-
 
 
 
@@ -345,7 +345,6 @@ void Asura_ControlManager::Traverse_FindControlMap(unsigned int uDefaultControlM
         }
     }
 }
-
 // match: 0x00FF2B60
 void Asura_ControlManager::Traverse_Reset(unsigned int uDefaultControlMapHash, Asura_List<Asura_ControlMap> *pxStack)
 {
@@ -353,6 +352,7 @@ void Asura_ControlManager::Traverse_Reset(unsigned int uDefaultControlMapHash, A
         Reset(*pxStack);
     }
 }
+
 
 // match: 0x00FF2BC0
 void Asura_ControlManager::Traverse_Activate(unsigned int uDefaultControlMapHash, Asura_List<Asura_ControlMap> *pxStack)
@@ -362,6 +362,7 @@ void Asura_ControlManager::Traverse_Activate(unsigned int uDefaultControlMapHash
     }
 }
 
+
 // match: 0x00FF2C20
 void Asura_ControlManager::Traverse_Update(unsigned int uDefaultControlMapHash, Asura_List<Asura_ControlMap> *pxStack)
 {
@@ -369,6 +370,7 @@ void Asura_ControlManager::Traverse_Update(unsigned int uDefaultControlMapHash, 
         Update(*pxStack);
     }
 }
+
 
 // match: 0x00FF2C80
 void Asura_ControlManager::Traverse_Deactivate(unsigned int uDefaultControlMapHash, Asura_List<Asura_ControlMap> *pxStack)
@@ -389,6 +391,9 @@ void Asura_ControlManager::Reset(Asura_List<Asura_ControlMap> &xStack)
     }
 }
 
+
+
+
 // match: 0x00FF2DB0
 void Asura_ControlManager::Activate(Asura_List<Asura_ControlMap> &xStack)
 {
@@ -399,6 +404,8 @@ void Asura_ControlManager::Activate(Asura_List<Asura_ControlMap> &xStack)
         }
     }
 }
+
+
 
 // match: 0x00FF2E80
 void Asura_ControlManager::Update(Asura_List<Asura_ControlMap> &xStack)
@@ -411,6 +418,8 @@ void Asura_ControlManager::Update(Asura_List<Asura_ControlMap> &xStack)
     }
 }
 
+
+
 // match: 0x00FF2F50
 void Asura_ControlManager::Deactivate(Asura_List<Asura_ControlMap> &xStack)
 {
@@ -422,6 +431,8 @@ void Asura_ControlManager::Deactivate(Asura_List<Asura_ControlMap> &xStack)
     }
 }
 
+
+
 // match: 0x00FF3020
 const Asura_ControlMap *Asura_ControlManager::GetCurrentControlMap(const unsigned int uDefaultControlMapHash)
 {
@@ -432,6 +443,9 @@ const Asura_ControlMap *Asura_ControlManager::GetCurrentControlMap(const unsigne
         return s_xOverrideControlMapStack.GetHeadObject();
     }
 }
+
+
+
 
 // match: 0x00FF30D0
 const Asura_ControlMap *Asura_ControlManager::GetCurrentOverrideControlMap()

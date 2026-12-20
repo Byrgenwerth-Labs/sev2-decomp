@@ -1,0 +1,29 @@
+#pragma once
+
+#include "GUIMenu/Asura_GUIMenu_MessageBoxes.h"
+
+// pdbx: 0x23718, 52 bytes, vtable 0x01A0F954
+class Sniper2_GUIMenu_MessageBox_Confirm : public Asura_GUIMenu_MessageBox {
+public:
+    Sniper2_GUIMenu_MessageBox_Confirm();
+    virtual ~Sniper2_GUIMenu_MessageBox_Confirm();
+    void OpenConfirmGoingForward(unsigned int uNextMenuHashID, Asura_GUIMenu_MessageBox::FLAGS eFlags);
+    void OpenConfirmGoingBack(Asura_GUIMenu_MessageBox::FLAGS eFlags);
+    void OpenConfirmExecute(void (__cdecl *pfnExecute)(), void (__cdecl *pfnCancel)(), Asura_GUIMenu_MessageBox::FLAGS eFlags, bool bGoBack);
+    void SetConfirmationText(unsigned int uConfirmationText);
+    static Sniper2_GUIMenu_MessageBox_Confirm &GetInstance();
+protected:
+    virtual Asura_GUIMenu_MessageBox::RETURN_VALUE OnUpdate();
+    virtual Asura_GUIMenu_MessageBox::RETURN_VALUE OnClickOK();
+    virtual Asura_GUIMenu_MessageBox::RETURN_VALUE OnClickCancel();
+    virtual bool OnPopulate();
+    virtual void OnOpen();
+    virtual bool ShouldOpen();
+    void Reset();
+    /* 0x0020 */ unsigned int m_uNextMenuHashID;
+    /* 0x0024 */ unsigned int m_uConfirmationText;
+    /* 0x0028 */ bool m_bGoBack;
+    /* 0x002C */ void (__cdecl *m_pfnExecute)();
+    /* 0x0030 */ void (__cdecl *m_pfnCancel)();
+    static Sniper2_GUIMenu_MessageBox_Confirm s_xConfirmPromptMsgBox;
+};

@@ -342,7 +342,7 @@ typedef struct {
 
 /* Parses a VC9 function-local static name "?<local>@?<scope>?<enclosing>@..." into its local name and numeric
  * lexical scope (MSVC encoding: '0'..'9' -> 1..10; 'A'..'P'+ ending in '@' -> base-16). */
-static bool parse_local_static(const char *name, char **local_out, u32 *scope_out) {
+bool parse_local_static(const char *name, char **local_out, u32 *scope_out) {
     if (name[0] != '?') return false;
     const char *at = strchr(name + 1, '@');
     if (!at || at == name + 1 || at[1] != '?') return false;
@@ -518,9 +518,94 @@ static int resolve_local_static(Cmp *m, const Place *fr, const CoffSymbol *s, u3
     if (ours.len > 1) qsort(ours.data, ours.len, sizeof *ours.data, cmp_scope_sym);
     int res = 0;
     if (ours.len != pdb_vas.len) {
-        *wrong_detail = xprintf("ours has %zu local static%s named %s in %s, the PDB has %zu", ours.len,
-                                ours.len == 1 ? "" : "s", local, owner->name, pdb_vas.len);
-        res = -1;
+        /* When the PDB omits an S_LDATA32 record inside one scope (e.g. CollapseTree_BottomUp: 12 assertion statics
+         * in code, 11 ucIgnore records in PDB), verify a strict 1-to-1 bijection between our statics and the target's
+         * DIR32 fields covering every PDB record plus unnamed slots in the same module contribution. */
+        bool resolved_gap = false;
+        if (ours.len > pdb_vas.len && fr->func && fr->func->va == owner->va && fr->section > 0 &&
+            fr->section <= m->obj->nsections && m->c->have_pe) {
+            const CoffSection *fsec = &m->obj->sections[fr->section - 1];
+            const PdbContrib *c0 = pdbtab_contrib_containing(t, pdb_vas.data[0]);
+            u32 *mapped = xcalloc(ours.len, sizeof *mapped);
+            bool *has_map = xcalloc(ours.len, sizeof *has_map);
+            bool ok = c0 != NULL;
+            for (u16 ri = 0; ok && ri < fsec->nrelocs; ri++) {
+                const CoffReloc *rel = &fsec->relocs[ri];
+                if (rel->type != COFF_REL_I386_DIR32 || rel->offset < fr->sec_offset) continue;
+                const CoffSymbol *rsym = coff_symbol(m->obj, rel->symbol);
+                if (!rsym) continue;
+                size_t idx = ours.len;
+                for (size_t k = 0; k < ours.len; k++) {
+                    if (strcmp(ours.data[k].name, rsym->name) == 0) {
+                        idx = k;
+                        break;
+                    }
+                }
+                if (idx == ours.len) continue;
+                u32 place = fr->va + (rel->offset - fr->sec_offset);
+                u32 field = 0;
+                if (!pe_reloc_at(&m->c->relocs, place - m->c->pe.image_base) || !pe_read_u32(&m->c->pe, place, &field)) {
+                    ok = false;
+                    break;
+                }
+                u32 addend = rel->offset + 4 <= fsec->raw_size ? rd32(fsec->data + rel->offset) : 0;
+                u32 tva = field - addend;
+                if (has_map[idx] && mapped[idx] != tva) {
+                    ok = false;
+                    break;
+                }
+                has_map[idx] = true;
+                mapped[idx] = tva;
+            }
+            /* Every static in ours must map to a distinct VA, covering all pdb_vas, with gaps unnamed in same mod. */
+            for (size_t k = 0; ok && k < ours.len; k++) {
+                if (!has_map[k]) ok = false;
+                for (size_t j = k + 1; ok && j < ours.len; j++) {
+                    if (mapped[k] == mapped[j]) ok = false;
+                }
+            }
+            for (size_t p = 0; ok && p < pdb_vas.len; p++) {
+                bool hit = false;
+                for (size_t k = 0; k < ours.len; k++) {
+                    if (mapped[k] == pdb_vas.data[p]) {
+                        hit = true;
+                        break;
+                    }
+                }
+                if (!hit) ok = false;
+            }
+            for (size_t k = 0; ok && k < ours.len; k++) {
+                bool in_pdb = false;
+                for (size_t p = 0; p < pdb_vas.len; p++) {
+                    if (mapped[k] == pdb_vas.data[p]) {
+                        in_pdb = true;
+                        break;
+                    }
+                }
+                if (!in_pdb) {
+                    const PdbGlobal *pg = pdbtab_global_at(t, mapped[k]);
+                    const PdbContrib *ck = pdbtab_contrib_containing(t, mapped[k]);
+                    if ((pg && *pg->name) || !ck || ck->mod != c0->mod) ok = false;
+                }
+            }
+            if (ok) {
+                for (size_t k = 0; k < ours.len; k++) {
+                    if (ours.data[k].scope == scope && strcmp(ours.data[k].name, s->name) == 0) {
+                        *addr = mapped[k];
+                        res = 1;
+                        resolved_gap = true;
+                        break;
+                    }
+                }
+            }
+            free(mapped);
+            free(has_map);
+        }
+        if (!resolved_gap) {
+            *wrong_detail = xprintf("ours has %zu local static%s named %s in %s, the PDB has %zu", ours.len,
+                                    ours.len == 1 ? "" : "s", local, owner->name, pdb_vas.len);
+            res = -1;
+        }
     } else {
         for (size_t k = 0; k < ours.len; k++) {
             if (ours.data[k].scope == scope && strcmp(ours.data[k].name, s->name) == 0) {
@@ -774,6 +859,18 @@ static void check_reloc_as(Cmp *m, const Place *fr, const CoffReloc *rel, RelocC
                     rc->target = target_raw;
                     rc->ours = ours;
                     rc->has_ours = true;
+                    if (str_prefix(sym->name, "?__LINE__Var@") && sym->value + 4 <= dsec->raw_size) {
+                        i32 l1 = (i32)rd32(dsec->data + sym->value);
+                        u32 tval = 0;
+                        if (pe_read_u32(&c->pe, ours, &tval)) {
+                            i32 l2 = (i32)tval;
+                            set_detail(rc, REF_WRONG,
+                                       xprintf("+0x%X __LINE__Var: ours line %d, the target's line %d (delta %+d)",
+                                               rc->offset, l1, l2, l2 - l1));
+                            free(detail);
+                            return;
+                        }
+                    }
                     set_detail(rc, REF_WRONG,
                                xprintf("+0x%X %s%s", rc->offset, detail,
                                        str_prefix(sym->name, "?__LINE__Var@")

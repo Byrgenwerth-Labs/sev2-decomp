@@ -1,6 +1,7 @@
 #pragma once
 
 #include "steam/ISteamapps.h"
+#include "steam/Steam_GameServer.h"
 
 template <typename T> class Asura_List;
 template <typename T> class Asura_PC_Steam_Callback;
