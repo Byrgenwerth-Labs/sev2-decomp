@@ -132,7 +132,9 @@ public:
     void SetHandleToIgnore(int);
     void DebugRender();
     Asura_Animation *GetAnimation() const;
-    bool SetBonePosition(const unsigned int uBoneID, const Asura_Vector_3 &xPosition);
+    // match: 0x014DE520
+    // Asura_Physics_Ragdoll::SetBonePosition
+    bool SetBonePosition(const unsigned int uBoneID, const Asura_Vector_3 &xPosition) { return false; }
     void SetCollisionGroups(unsigned int uGroups);
     unsigned int GetCollisionGroups() const;
     void SetCollisionGroupsToCollideWith(unsigned int uGroups);
