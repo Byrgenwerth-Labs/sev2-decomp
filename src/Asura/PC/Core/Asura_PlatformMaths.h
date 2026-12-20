@@ -329,10 +329,12 @@ static inline float Round(float f)
     return Floor(f + 0.5f);
 }
 
-
-
-
-
+// match: 0x00E8EE70
+static inline float FloatMod(float fX, float fY)
+{
+    ASURA_ASSERT(Asura_Maths::Abs(fY) > 1.0e-30f, "tiny or zero (invalid) argument to fmodf");
+    return fmodf(fX, fY);
+}
 // match: 0x00CFF1A0
 static inline float AngleToRange(float fAngle, float fMin, float fMax)
 {
@@ -346,8 +348,6 @@ static inline float AngleToRange(float fAngle, float fMin, float fMax)
 static inline float RadiansToZeroCentredRange(float fRadians) { return AngleToRange(fRadians, -Pi, Pi); }
 static inline float RadiansToZeroMinimumRange(float fRadians) { return AngleToRange(fRadians, 0.0f, Pi * 2.0f); }
 }
-
-
 
 
 

@@ -15,7 +15,8 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetTimer(float);
-    float GetTimer() const;
+    // match: 0x00E8F600
+    float GetTimer() const { return m_fTriggerTime; }
 private:
     /* 0x0000 */ float m_fTriggerTime;
 public:

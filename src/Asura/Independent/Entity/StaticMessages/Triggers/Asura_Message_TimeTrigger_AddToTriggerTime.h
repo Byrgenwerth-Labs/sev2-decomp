@@ -15,7 +15,8 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetTriggerTimeDelta(float);
-    float GetTriggerTimeDelta() const;
+    // match: 0x00E8F5C0
+    float GetTriggerTimeDelta() const { return m_fTriggerTimeDelta; }
 private:
     /* 0x0000 */ float m_fTriggerTimeDelta;
 public:
