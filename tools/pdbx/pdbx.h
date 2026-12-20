@@ -427,9 +427,10 @@ int cmd_module(Tables *ts, const char *arg);
 int cmd_type(Tables *ts, const char *arg);
 int cmd_find(Tables *ts, const char *arg);
 int cmd_skeleton(Tables *ts, int argc, char **argv);
-int cmd_header(Tables *ts, const char *arg, bool list); /* list: arg is an optional pattern */
-/* pick (pick.c), xref (xrefcmd.c) and lift (lift.c) take their own options: argv[0] is the first argument after the
- * command. */
+int cmd_header(Tables *ts, int argc, char **argv);
+int cmd_header_bank(Tables *ts, int argc, char **argv);
+/* pick (pick.c), xref (xrefcmd.c), lift (lift.c) and header (header.c) take their own options: argv[0] is the first
+ * argument after the command. */
 int cmd_pick(Tables *ts, int argc, char **argv);
 int cmd_xref(Tables *ts, int argc, char **argv);
 int cmd_lift(Tables *ts, int argc, char **argv);

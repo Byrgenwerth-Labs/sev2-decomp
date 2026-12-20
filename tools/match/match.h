@@ -137,6 +137,13 @@ void unit_log_print(Unit *u);
 bool unit_print_cmd(Ctx *c, const Unit *u);
 void unit_free(Unit *u);
 
+/* Header verification over a real C++ module's command line (reuses match's command construction, PCH and cl runner).
+ * Call verify_pick_module + verify_prepare_pch once on the main thread, then verify_compile_snippet from any thread. */
+const PdbModule *verify_pick_module(Ctx *c);
+bool verify_prepare_pch(Ctx *c, const PdbModule *mod, char **error_out);
+bool verify_compile_snippet(Ctx *c, const PdbModule *mod, const char *const *extra_includes, size_t nextra,
+                            const char *source_text, bool *ok_out, char **output_out);
+
 /* ---- deps records (deps.c) ------------------------------------------------------------------------------------
  * What a compile was and what it read, so that its outputs are reused while nothing changed: build\obj\<unit>.deps,
  * build\pch\<object stem>\pch.deps. Text, one record per line:

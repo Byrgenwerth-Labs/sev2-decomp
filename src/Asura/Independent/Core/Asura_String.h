@@ -91,8 +91,9 @@ private:
     enum { NULL_STRING_CHUNK = 0x00FFFF00 };
 };
 
+unsigned int Asura_PrintfToBfr(char *szBfr, const char *szFormat, char *xArgs, unsigned int uMaxChars, bool bForceNul);
 // addr: 0x00CDFAF0
-unsigned int Asura_PrintfToBfr(char *, const char *, unsigned int, bool, ...);
+unsigned int Asura_PrintfToBfr(char *szBfr, const char *szFormat, unsigned int uMaxChars, bool bForceNul, ...);
 // addr: 0x00CDFB70
 unsigned int Asura_PrintfToBfr(wchar_t *, const wchar_t *, unsigned int, bool, ...);
 
@@ -153,7 +154,7 @@ public:
     static unsigned int CountInstancesOfCharacter(const wchar_t *, const wchar_t);
     static unsigned int CountInstancesOfString(const char *, const char *);
     static unsigned int GetLength(const wchar_t *);
-    static unsigned int GetLength(const char *);
+    static unsigned int GetLength(const char *szString);
     static bool IsEmpty(const wchar_t *);
     static bool IsEmpty(const char *);
     static bool StringContainsTokens(const Asura_String &, const Asura_String &);
