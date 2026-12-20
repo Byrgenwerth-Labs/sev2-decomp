@@ -784,14 +784,14 @@ void RenderPath(const Asura_LinkList<Asura_Navigation::PathPoint> &xPath, unsign
 namespace Asura_Navigation {
     void Initialise();
     void Shutdown();
-    float GetPathLength(const Asura_LinkList<Asura_Navigation::PathPoint> &xPath);
+
     float GetPathLengthAfter(const Asura_ListElt<Asura_Navigation::PathPoint> *pxPathPoint);
-    float GetPathLengthAfter(const Asura_ListElt<Asura_Navigation::PathPoint> *pxPathPoint, const Asura_Vector_3 &xPosition);
+
     void UpdateNearestPositionOnPath(const Asura_ListElt<Asura_Navigation::PathPoint> *&pxCurrentPathPoint, const Asura_Vector_3 &xPosition, float fLookAheadDistance, Asura_Vector_3 &xPathPosition, bool &bIsDestination, const Asura_ListElt<Asura_Navigation::PathPoint> **pxPathPoint = NULL);
     void GetNearestPositionOnPath(const Asura_ListElt<Asura_Navigation::PathPoint> *pxCurrentPathPoint, const Asura_Vector_3 &xPosition, float fLookAheadDistance, Asura_Vector_3 &xPathPosition, bool &bIsDestination, const Asura_ListElt<Asura_Navigation::PathPoint> **pxPathPoint = NULL);
     void UpdateNearestPositionOnPath(const Asura_ListElt<Asura_Navigation::PathPoint> *&pxCurrentPathPoint, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, float fLookAheadDistance, Asura_Vector_3 &xPathPosition, bool &bIsDestination, const Asura_ListElt<Asura_Navigation::PathPoint> **pxPathPoint = NULL);
     void GetNearestPositionOnPath(const Asura_ListElt<Asura_Navigation::PathPoint> *pxCurrentPathPoint, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, float fLookAheadDistance, Asura_Vector_3 &xPathPosition, bool &bIsDestination, const Asura_ListElt<Asura_Navigation::PathPoint> **pxPathPoint = NULL);
-    void RenderPath(const Asura_LinkList<Asura_Navigation::PathPoint> &xPath, unsigned int uOverridePPColourValue = 0);
+
     void RenderPathWPs(const Asura_LinkList<Asura_Navigation::PathPoint> &xPath, unsigned int uARGB = 0xFFFFFFFF);
     void *AllocatePathPointNode();
     void DeallocatePathPointNode(void *pNode);
