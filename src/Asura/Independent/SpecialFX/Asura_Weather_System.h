@@ -1,11 +1,40 @@
 #pragma once
 
 #include "Camera/Asura_Camera.h"
+#include "Core/Asura_String.h"
 
-class Asura_Weather_CylinderProperties;
 class Asura_Weather_CylinderVertex;
 
+class Asura_Weather_CylinderProperties {
+public:
+    Asura_Weather_CylinderProperties();
+    ~Asura_Weather_CylinderProperties();
+    void SetName(const Asura_String &);
+
+    Asura_String m_xCylinderName;
+    unsigned int m_uCylinderHash;
+    Asura_String m_xTextureName;
+    int m_iTextureID;
+    float m_fRadius;
+    float m_fBaseFadeOutDistance;
+    float m_fTopFadeOutDistance;
+    float m_fHeight;
+    unsigned int m_uUScale;
+    float m_fVScale;
+    float m_fScrollSpeed;
+    unsigned int m_uSegments;
+    float m_fMaxAlpha;
+    float m_fStrength;
+    float m_fCameraOffset;
+    unsigned int m_uWeatherPFXTemplate;
+    float m_fWeatherPFXHeight;
+
+    static bool NameAlreadyExists(const Asura_String &);
+    static float s_fCurrentScrollPosition;
+};
+
 class Asura_Weather_System {
+    friend class Asura_Chunk_WeatherSystem;
 public:
     static void Initialise();
     static void Reset();

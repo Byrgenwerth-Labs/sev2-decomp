@@ -2028,3 +2028,50 @@ inline void Swap(T &tA, T &tB)
     tB = tTemp;
 }
 }
+
+namespace Asura_Maths {
+// addr: 0x00CAA430
+bool RayIntersectsCylinder(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection,
+    const Asura_Vector_3 &xCylinderStart, const Asura_Vector_3 &xCylinderVector,
+    const float fCylinderRadius, float *pfDistance, int *piHitFace);
+
+template <class T>
+void GetNearestPointOnLineSegment(const T &xLineStart, const T &xLineEnd, const T &xPoint, T &xNearestPoint);
+}
+
+class Asura_OBB {
+public:
+    Asura_OBB(const Asura_Bounding_Box &, const Asura_AVector3 &, const Asura_AMatrix3x3 &);
+    Asura_OBB(const Asura_Bounding_Box &, const Asura_AMatrix3x3 &);
+    Asura_OBB(const Asura_Bounding_Box &, const Asura_AVector3 &);
+    Asura_OBB(const Asura_Bounding_Box &);
+    Asura_OBB(float);
+    Asura_OBB(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AMatrix3x3 &);
+    Asura_OBB();
+    void SetHalfExtents(const Asura_AVector3 &);
+    void SetHalfExtents(const Asura_Bounding_Box &);
+    void SetCentre(const Asura_AVector3 &);
+    void SetOrientation(const Asura_AMatrix3x3 &);
+    const Asura_AVector3 &GetHalfExtents() const;
+    float GetHalfExtentX() const;
+    float GetHalfExtentY() const;
+    float GetHalfExtentZ() const;
+    float GetMinimumHalfExtent() const;
+    float GetMaximumHalfExtent() const;
+    const Asura_AVector3 &GetCentre() const;
+    const Asura_AMatrix3x3 &GetOrientation() const;
+    const Asura_AVector3 GetMinPosition() const;
+    const Asura_AVector3 GetMaxPosition() const;
+    void GetCentreAndHalfExtentAlongAxis(const Asura_AVector3 &, float &, float &) const;
+    void GetExtentsAlongAxis(const Asura_AVector3 &, float &, float &) const;
+    unsigned int GetSupportFeature(Asura_AVector3 *, const Asura_AVector3 &) const;
+    void GetPrimaryAxisAndItsRadius(Asura_AVector3 &, float &) const;
+    bool Intersects(const Asura_OBB &) const;
+    bool IntersectsSphere(const Asura_AVector3 &, const float) const;
+    bool IntersectsCylinder(const Asura_Vector_3 &, const Asura_Vector_3 &, float, float) const;
+    void CalculateEnclosingAABB(Asura_Bounding_Box &) const;
+private:
+    Asura_AVector3 m_xHalfExtents;
+    Asura_AVector3 m_xCentre;
+    Asura_AMatrix3x3 m_xOrientation;
+};
