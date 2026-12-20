@@ -33,14 +33,14 @@ public:
     // match: 0x00FF0CB0
     virtual void Reset() { }
     // match: 0x00FFF030
-    unsigned int GetPlatformControllerType() const
-    { return m_uPlatformControllerType; }
+    unsigned int GetPlatformControllerType() const { return m_uPlatformControllerType; }
     // match: 0x00FF17C0
     unsigned int GetNumKeys() const { return m_uNumKeys; }
     // match: 0x00FF0CF0
     virtual bool IsStandardPad() const { return false; }
     virtual const char *GetDebugButtonName(unsigned int uIndex) const;
     virtual void GetDebugKeyPos(unsigned int uIndex, Asura_Vector_2 &xPos) const;
+
     // match: 0x00FF0D30
     virtual bool IsActive() const { return true; }
 
