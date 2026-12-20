@@ -5,6 +5,7 @@
 class Asura_Mem {
 public:
     static int Compare(const void *, const void *, unsigned int);
+    // addr: 0x00B479B0
     static void *Copy(void *, const void *, unsigned int);
     static void *SafeCopy(void *, const void *, unsigned int);
     static void *Move(void *, const void *, unsigned int);

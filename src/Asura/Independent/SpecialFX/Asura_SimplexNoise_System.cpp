@@ -138,9 +138,9 @@ float GetContributionFromVertex(const Asura_Vector_3 &xOffset, const int iX, con
 
 
 
-
     return 0.0f;
 }
+
 // match: 0x011E4670
 float Asura_SimplexNoise_System::GetNoise(const Asura_Vector_3 &xValue)
 {

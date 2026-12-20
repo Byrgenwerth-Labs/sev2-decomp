@@ -22,3 +22,6 @@
 // guess: CRT deprecation warnings are suppressed in the PCH; units such as Asura_Platform_Time_System.cpp
 // call gmtime under -W4 -WX with no -D_CRT_SECURE_NO_WARNINGS on the command line.
 #define _CRT_SECURE_NO_WARNINGS
+
+// guess: Asura_String.cpp uses the POSIX comparison names under -W4 -WX.
+#define _CRT_NONSTDC_NO_WARNINGS

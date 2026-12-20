@@ -451,6 +451,96 @@ static int test_lift(const char *out, const char *exe, const Tsv *t) {
     return 0;
 }
 
+static char *nth_line(const char *text, u32 one_based) {
+    const char *p = text;
+    u32 cur = 1;
+    while (*p && cur < one_based) {
+        if (*p == '\n') cur++;
+        p++;
+    }
+    if (cur != one_based) return xstrdup("");
+    const char *e = p;
+    while (*e && *e != '\n' && *e != '\r') e++;
+    return xstrndup(p, (size_t)(e - p));
+}
+
+static int test_place(const char *out, const char *exe, const Tsv *t) {
+    Tables ts;
+    memset(&ts, 0, sizeof ts);
+    ts.dir = xstrdup(out);
+    ts.exe = exe;
+    const Tsv *f = &t[T_FUNCTIONS];
+
+    i64 r_add = row(f, "name", "Counter::Add");
+    i64 r_get = row(f, "name", "Counter::Get");
+    REQUIRE(r_add >= 0 && r_get >= 0);
+    const char *va_add = cell(f, r_add, "va"), *va_get = cell(f, r_get, "va");
+    u32 line_add = (u32)strtoul(cell(f, r_add, "line"), NULL, 10);
+    u32 end_add = (u32)strtoul(cell(f, r_add, "end_line"), NULL, 10);
+    u32 line_get = (u32)strtoul(cell(f, r_get, "line"), NULL, 10);
+    REQUIRE(line_add >= 10 && end_add > line_add && line_get >= 4);
+
+    /* Create a header with occupied markers on line 1 and line 60, blank lines in between */
+    StrBuf init = {0};
+    sb_puts(&init, "#pragma once\n");
+    for (u32 i = 2; i < 60; i++) sb_putc(&init, '\n');
+    sb_puts(&init, "// sentinel-line-60\n");
+    char *hdr = path_join(out, "place_test.h");
+    REQUIRE(fs_write_atomic(hdr, init.data, init.len));
+    sb_free(&init);
+
+    /* 1. Place Counter::Add (multi-line, lifted draft) with --write */
+    char *a1[] = {hdr, (char *)va_add, "--write"};
+    CHECK_U64((u64)cmd_place(&ts, 3, a1), 0);
+    u8 *data = NULL;
+    size_t sz = 0;
+    REQUIRE(fs_read(hdr, &data, &sz));
+    char *text = xstrndup((const char *)data, sz);
+    free(data);
+    char *l1 = nth_line(text, 1);
+    char *l60 = nth_line(text, 60);
+    char *l_ann = nth_line(text, line_add - 2);
+    char *l_brace = nth_line(text, line_add);
+    CHECK_STR(l1, "#pragma once");
+    CHECK_STR(l60, "// sentinel-line-60");
+    char *want_ann = xprintf("// match: %s", va_add);
+    CHECK_STR(l_ann, want_ann);
+    CHECK_STR(l_brace, "{");
+    CHECK(strstr(text, "m_iCount = iNext;") != NULL);
+    free(l1), free(l60), free(l_ann), free(l_brace), free(want_ann);
+
+    /* 2. Refuses when target lines are already occupied, leaving file untouched */
+    CHECK_U64((u64)cmd_place(&ts, 3, a1), 1);
+    REQUIRE(fs_read(hdr, &data, &sz));
+    CHECK_U64(sz, strlen(text));
+    CHECK(memcmp(data, text, sz) == 0);
+    free(data), free(text);
+
+    /* 3. Place Counter::Get (one-line) from --from snippet without annotation */
+    char *snip = path_join(out, "place_snip.txt");
+    static const char snip_txt[] = "inline int Counter::Get() const { return m_iCount; }\n";
+    REQUIRE(fs_write_atomic(snip, snip_txt, sizeof snip_txt - 1));
+    char *a2[] = {hdr, (char *)va_get, "--from", snip, "--write"};
+    CHECK_U64((u64)cmd_place(&ts, 5, a2), 0);
+    REQUIRE(fs_read(hdr, &data, &sz));
+    text = xstrndup((const char *)data, sz);
+    free(data);
+    l_ann = nth_line(text, line_get - 1);
+    l_brace = nth_line(text, line_get);
+    l60 = nth_line(text, 60);
+    want_ann = xprintf("// match: %s", va_get);
+    CHECK_STR(l_ann, want_ann);
+    CHECK_STR(l_brace, "inline int Counter::Get() const { return m_iCount; }");
+    CHECK_STR(l60, "// sentinel-line-60");
+    free(l_ann), free(l_brace), free(l60), free(want_ann), free(text);
+
+    free(hdr), free(snip);
+    for (int i = 0; i < T_COUNT; i++)
+        if (ts.loaded[i]) tsv_free(&ts.t[i]);
+    free(ts.dir);
+    return 0;
+}
+
 static int test_fixture(const char *dir, const char *out) {
     char *pdb = path_join(dir, "pdbx_fixture.pdb"), *exe = path_join(dir, "pdbx_fixture.exe");
     if (!fs_is_file(pdb) || !fs_is_file(exe)) {
@@ -583,6 +673,7 @@ static int test_fixture(const char *dir, const char *out) {
 
     int rc = test_header(out, &t[0]);
     if (!rc) rc = test_lift(out, exe, &t[0]);
+    if (!rc) rc = test_place(out, exe, &t[0]);
     for (int i = 0; i < T_COUNT; i++) tsv_free(&t[i]);
     free(pdb), free(exe);
     return rc;

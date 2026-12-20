@@ -6,6 +6,20 @@
 extern unsigned char g_ucAssertIgnoreCounter;
 // addr: 0x00D51180
 void AsuraAssert_CheckForInitialise();
+// addr: 0x00D507C0
+void AsuraAssert_LogClearLog();
+// addr: 0x00D50810
+void AsuraAssert_SetIgnoreAll(bool bIgnore);
+// addr: 0x00D50AA0
+bool AsuraAssert_GetIgnoreAll();
+// addr: 0x00D50AE0
+void AsuraAssert_ReEnableAll();
+// addr: 0x00D50B30
+bool AsuraAssert_ConsoleCmd_EnableAsserts(bool bHelp);
+// addr: 0x00D50BA0
+void AsuraAssert_RecordAssertHitWhileIgnoringAll();
+// addr: 0x00D50BE0
+unsigned int AsuraAssert_RenderDebugTextAssert(const char *szTitleString, const char *szErrorString, const unsigned int uSelectedButton);
 
 // guess: each assertion has its own ucIgnore and stringized condition.
 #define ASURA_ASSERT(condition, desc) \

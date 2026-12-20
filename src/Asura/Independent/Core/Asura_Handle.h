@@ -48,3 +48,36 @@ public:
     void Traverse(void (__cdecl *)(int));
     bool IsActiveHandle(int) const;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00C3D060
+inline int Asura_Handle_List::GetNumberOfActiveHandles() const
+{
+    return Position;
+}
+// match: 0x00C3D1D0
+inline int Asura_Handle_List::GetTotalNumberOfHandles() const
+{
+    return Size;
+}

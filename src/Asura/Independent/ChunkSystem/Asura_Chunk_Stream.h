@@ -860,109 +860,46 @@ private:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 template<unsigned int uMinVersion>
 class Asura_Chunk_Stream_MinVersionHelper {
 public:
+    // match: 0x00BE2A90
     static bool IsVersionGuaranteed(unsigned int uVersionChanged) { return uMinVersion >= uVersionChanged; }
+    // match: 0x00BE21E0
     static bool IsVersionSupported(unsigned int uVersionRead) { return uVersionRead >= uMinVersion; }
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 template<unsigned int uMinVersion>
 class Asura_Chunk_Stream_ReadHelper {
     typedef Asura_Chunk_Stream_MinVersionHelper<uMinVersion> VersionHelper;
 public:
-    Asura_Chunk_Stream_ReadHelper(Asura_Chunk_Stream &xStream)
-        : m_xStream(xStream), m_uReadVersion(0), m_uMaskedVersion(0) {}
+    // match: 0x00BE1F90
+    Asura_Chunk_Stream_ReadHelper(Asura_Chunk_Stream &xStream) : m_xStream(xStream), m_uReadVersion(0), m_uMaskedVersion(0) {}
 
+
+
+
+
+
+    // match: 0x00BE1FF0
     bool SetAndCheckVersion(unsigned int uVersion, unsigned int uMaxVersion, unsigned int uVersionMask = 0xFFFFFFFF)
     {
         m_uReadVersion = uVersion;
@@ -970,10 +907,24 @@ public:
         return CheckVersion(uMaxVersion);
     }
 
+
+    // match: 0x00C17ED0
+    bool ReadAndCheckVersion(unsigned int uMaxVersion, unsigned int uVersionMask = 0xFFFFFFFF)
+    {
+        unsigned int uVersion;
+        m_xStream >> uVersion;
+        return SetAndCheckVersion(uVersion, uMaxVersion, uVersionMask);
+    }
+    // match: 0x00CDF8C0
+    unsigned int GetVersion() const { return m_uReadVersion; }
+
+    // match: 0x00BEE730
     template<typename T>
     bool Read(unsigned int uVersionIntroduced, T &xValue)
     {
+
         if (VersionHelper::IsVersionGuaranteed(uVersionIntroduced) || m_uMaskedVersion >= uVersionIntroduced) {
+
             m_xStream >> xValue;
             return true;
         }
@@ -999,6 +950,53 @@ public:
             xValue = xDefaultValue;
         }
         return bSuccess;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    bool Skip(unsigned int, unsigned int);
+    bool SkipString(unsigned int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00CDF900
+    bool ReadRaw(unsigned int uVersionIntroduced, unsigned int uNumBytes, void *pDest)
+    {
+        if (VersionHelper::IsVersionGuaranteed(uVersionIntroduced) || m_uMaskedVersion >= uVersionIntroduced) {
+
+            m_xStream.Read(uNumBytes, pDest);
+            return true;
+        }
+        return false;
     }
 
     template<typename T>
@@ -1040,9 +1038,11 @@ public:
 
 
 protected:
+    // match: 0x00BE2060
     bool CheckVersion(unsigned int uMaxVersion) const
     {
         if (!VersionHelper::IsVersionSupported(m_uReadVersion)) {
+
             ASURA_ASSERTF(0, "This chunk version (%d) is no longer supported outside tools", m_uReadVersion);
             return false;
         }

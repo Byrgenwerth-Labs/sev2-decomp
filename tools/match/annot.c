@@ -739,7 +739,7 @@ u32 annot_check(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrList
             break;
         }
     }
-    /* Other MATCH instances of an annotated template definition are reported as INSTANCE (not counted). */
+    /* Other MATCH instances of a claimed template definition are reported as INSTANCE; they count (owner's ruling). */
     for (size_t k = 0; k < r->nfuncs && tpl_annots.len; k++) {
         FuncResult *fr = &r->funcs[k];
         if (!fr->pdb || fr->status != ST_MATCH || fr->claimed || !is_template_instance_name(fr->pdb->name)) continue;
