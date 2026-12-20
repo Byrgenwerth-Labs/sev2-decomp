@@ -22,9 +22,11 @@ public:
     // match: 0x01624C50
     virtual bool HasClientEntities() const { return false; }
     virtual void PostLoadInitialise();
-    bool GetShootAtPlayer() const;
+    // match: 0x01464CB0
+    bool GetShootAtPlayer() const { return m_bShootAtPlayer; }
     void SetShootAtPlayer(bool);
-    bool GetShouldShootAtLinkedEntity() const;
+    // match: 0x014A0A30
+    bool GetShouldShootAtLinkedEntity() const { return m_bShootAtLinkedEntity; }
     void SetShouldShootAtLinkedEntity(bool);
     unsigned int GetShootAtEntityGuid() const;
     void SetShootAtEntityGuid(unsigned int);
@@ -42,3 +44,11 @@ private:
     /* 0x0050 */ unsigned int m_uLinkedShootAtEntity;
     static Asura_Hashed_List<Sniper2_ServerEntity_ShootAt> s_xList;
 };
+
+// match: 0x014C5560
+inline unsigned int Sniper2_ServerEntity_ShootAt::GetShootAtEntityGuid() const { return m_uLinkedShootAtEntity; }
+
+
+
+// match: 0x01464CF0
+inline Sniper2_ServerEntity_ShootAt *Sniper2_ServerEntity_ShootAt::FindEntity(unsigned int uGuid) { return Sniper2_ServerEntity_ShootAt::s_xList.FindEntity(uGuid, true); }

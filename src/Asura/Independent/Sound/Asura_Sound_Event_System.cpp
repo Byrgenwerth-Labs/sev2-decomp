@@ -166,8 +166,8 @@ const Asura_Sound_Event *Asura_Sound_Event_Lookup::FindEvent_CalledByMacro(unsig
 
 
 
-
 // match: 0x011BD8C0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Sound_Event_System::Initialise()
 {
 

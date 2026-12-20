@@ -14,13 +14,17 @@ public:
     typedef Asura_ClientEntity_VolumeTrigger PARENT;
     virtual ~Sniper2_ClientEntity_InteractionTrigger();
     static Asura_Entity *CreateFromCreateMessage(const Asura_Message *pxMessage);
-    static Asura_Hashed_List<Sniper2_ClientEntity_InteractionTrigger> *GetList();
+    // match: 0x0170DEB0
+    // Sniper2_ClientEntity_InteractionTrigger::GetList
+    static Asura_Hashed_List<Sniper2_ClientEntity_InteractionTrigger> *GetList() { return &s_xList; }
     static Sniper2_ClientEntity_InteractionTrigger *FindEntity(unsigned int);
     void SetUseDirection(bool);
     void SetDirectionTolerance(float);
     void SetDirection(Asura_Vector_3);
     bool CanBeTriggered();
-    void SetTriggered();
+    // match: 0x0170DEF0
+    // Sniper2_ClientEntity_InteractionTrigger::SetTriggered
+    void SetTriggered() { m_bTrigger = true; }
 protected:
     Sniper2_ClientEntity_InteractionTrigger(unsigned short uClassification, unsigned int uGuid);
     virtual void ReadFromClientCreateStream(Asura_Chunk_Stream &xStream);

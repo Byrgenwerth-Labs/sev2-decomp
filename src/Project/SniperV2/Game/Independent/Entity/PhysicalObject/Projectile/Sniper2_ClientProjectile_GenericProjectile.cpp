@@ -21,7 +21,7 @@
 // data: 0x01E6478C
 Asura_Hashed_List<Sniper2_ClientProjectile_GenericProjectile> Sniper2_ClientProjectile_GenericProjectile::s_xList(6, false);
 
-
+static const float ASURA_NETWORK_TIME_BETWEEN_ENTITY_UPDATES = 0.1f;
 
 
 

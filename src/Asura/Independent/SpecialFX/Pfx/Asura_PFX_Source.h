@@ -117,3 +117,6 @@ private:
     void ApplyGravity(Asura_Bounding_Box &xBB, const Asura_Vector_3 &xTravel) const;
     float CalculateTravel(const float fGravity, const float fTimeToReachTerminal, const float fLifetime) const;
 };
+
+extern unsigned int g_uParticlesAllocatedInSources;
+extern unsigned int g_uParticlesUsedInSources;

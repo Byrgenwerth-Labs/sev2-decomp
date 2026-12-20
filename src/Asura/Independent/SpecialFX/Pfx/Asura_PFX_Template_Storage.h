@@ -24,7 +24,11 @@ template <typename T1, int N1>
 class Asura_PFX_TemplateStorage {
 public:
     typedef Asura_ResourceSetWithOverride<T1, N1> ResourceSet;
-    static void Clear();
+    // match: 0x01206790
+    static void Clear()
+    {
+        s_xResourceSet.Reset();
+    }
     static bool AddTemplate(unsigned int, T1 *);
     // match: 0x00C48300
     static bool AddTemplate(unsigned int uNameHash, T1 *pxTemplate, Asura_String &xName)

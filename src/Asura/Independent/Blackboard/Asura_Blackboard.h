@@ -46,3 +46,225 @@ struct ValueAndName {
     /* 0x0000 */ unsigned int m_uValue;
     /* 0x0004 */ Asura_String m_xName;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x013D2530
+inline void Asura_Blackboard::SetRoot(const Asura_String &xRoot) { m_xRoot = xRoot; }
+// match: 0x013D2590
+inline void Asura_Blackboard::SetName(const Asura_String &xName) { m_xName = xName; }
+
+// match: 0x013D25F0
+inline void Asura_Blackboard::SetTemplateHashID(const unsigned int uHashID) { m_uTemplateHashID = uHashID; }
+
+
+
+
+// match: 0x013D27E0
+inline Asura_Blackboard &Asura_Blackboard::operator=(const Asura_Blackboard &xRHS)
+{
+    if (this != &xRHS) {
+
+        m_uTemplateHashID = xRHS.m_uTemplateHashID;
+        m_xRoot = xRHS.m_xRoot;
+        m_xName = xRHS.m_xName;
+        m_xValues = xRHS.m_xValues;
+    }
+
+
+
+
+    return *this;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00C7B7F0
+inline bool Asura_Blackboard::GetVariable(const unsigned int uHashID, Asura_Any_Type &xAnyType) const
+{
+    Asura_Blackboard::ValueAndName *pxVN;
+    pxVN = m_xValues.GetDataByHash(uHashID, true);
+    if (pxVN != NULL) {
+        xAnyType = pxVN->m_xValue;
+        return true;
+
+    }
+
+    return false;
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00C7BA30
+inline bool Asura_Blackboard::SetVariable(const unsigned int uHashID, const Asura_Any_Type &xAnyType)
+{
+    Asura_Blackboard::ValueAndName *pxVN;
+    pxVN = m_xValues.GetDataByHash(uHashID, true);
+    if (pxVN != NULL) {
+        if (pxVN->m_xValue.GetType() == xAnyType.GetType()) {
+            pxVN->m_xValue = xAnyType;
+            return true;
+        }
+    }
+    return false;
+
+}

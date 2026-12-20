@@ -145,87 +145,87 @@ public:
     void Activate();
     void Update();
     void Deactivate();
-    float GetScale(const unsigned int) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0170F680
+    // Asura_ControlMap::GetScale
+    float GetScale(const unsigned int uMapping) const { return m_pfScales[uMapping]; }
     void SetScale(const unsigned int, const float);
     bool IsActive() const;
     float GetValue(const unsigned int) const;
     // match: 0x00C12990
     unsigned int GetNumMappings() const { return m_uNumberOfMappings; }
     unsigned int GetNumMappingsOfType(const unsigned int) const;
-
     const Asura_ControlMapping_DeviceShake *GetMappingAsDeviceShake(const unsigned int) const;
     void ResetValues();
     void ResetValue(const unsigned int);
     void SetControllerIndex(unsigned int);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     // match: 0x01509180
     const Asura_ControlMapping *GetMapping(const unsigned int uMapping) const { return m_ppxMappings[uMapping]; }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     // match: 0x00FFB250
     unsigned int GetControllerIndex() const { return m_uControllerIndex; }

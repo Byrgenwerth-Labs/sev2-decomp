@@ -147,7 +147,6 @@ public:
 
 
 
-
     // match: 0x00F80CF0
     static void ApplyCameraSettings()
     {

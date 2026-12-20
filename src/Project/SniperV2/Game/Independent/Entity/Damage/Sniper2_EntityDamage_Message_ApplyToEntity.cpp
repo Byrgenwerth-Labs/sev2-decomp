@@ -5,7 +5,7 @@
 #include "Network/Asura_Network.h"
 #include "Network/Sniper2_Message_Compression.h"
 #include "Network/Sniper2_MessageBuffer.h"
-
+#include "Animation/Asura_PlatformHierarchy.h"
 
 
 
