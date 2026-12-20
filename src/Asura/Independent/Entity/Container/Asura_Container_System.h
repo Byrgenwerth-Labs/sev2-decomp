@@ -1,0 +1,222 @@
+#pragma once
+
+class Asura_Animation;
+class Asura_ClientContainerInstance;
+template <typename T1, typename T2, typename T3> class Asura_Collection_BinaryTree;
+template <typename T1, typename T2, typename T3> class Asura_Collection_HashTable;
+template <typename T1, typename T2> class Asura_Collection_MultiMap;
+template <typename T1, typename T2, typename T3> class Asura_Collection_SortedVector;
+template <typename T> class Asura_Collection_Vector;
+class Asura_Container;
+class Asura_ContainerIdentifier_ClientInstance;
+class Asura_ContainerInterface_ClientInstance;
+class Asura_Container_Handle;
+class Asura_Container_PhysicsBlock;
+class Asura_Container_PhysicsBlock_Storage;
+template <typename T> struct Asura_Default_Hash;
+namespace Asura_GeneralPurposeFunctors { template <typename T> struct LessThan; }
+template <typename T> class Asura_ReferenceWrapper;
+template <typename T1, typename T2, int N1> class Asura_ResourceSet;
+class Asura_ServerContainerInstance;
+class Asura_ServerContainerInstance_Interface;
+class Asura_Vector_2;
+
+// pdbx: 0x13C78, 48 bytes, vtable 0x0195ECDC
+class Asura_ContainerHeuristic_Base {
+public:
+    virtual ~Asura_ContainerHeuristic_Base(); // vtable +0x00
+    virtual void BeginScoring() = 0; // vtable +0x04
+    virtual bool CalculateScore(const unsigned int, const Asura_Container_PhysicsBlock &, unsigned int &, bool &) const = 0; // vtable +0x08
+    virtual void EndScoring() = 0; // vtable +0x0C
+protected:
+    /* 0x0004 */ Asura_Bounding_Box m_xObjectAABB;
+    /* 0x001C */ Asura_Vector_3 m_xObjectCentre;
+    /* 0x0028 */ float m_fObjectRadius;
+    /* 0x002C */ unsigned int m_uLastFrameRendered;
+    Asura_ContainerHeuristic_Base();
+private:
+    Asura_ContainerHeuristic_Base(const Asura_ContainerHeuristic_Base &);
+    Asura_ContainerHeuristic_Base &operator=(const Asura_ContainerHeuristic_Base &);
+};
+
+// pdbx: 0x13C8A, 16 bytes
+class Asura_ContainerInstance_HeuristicScore {
+public:
+    Asura_ContainerInstance_HeuristicScore(const unsigned int uGuid, const unsigned int uUniqueID, const unsigned int uScore, const bool bAlwaysCull);
+    Asura_ContainerInstance_HeuristicScore(const Asura_ContainerInstance_HeuristicScore &xOther);
+private:
+    Asura_ContainerInstance_HeuristicScore();
+public:
+    Asura_ContainerInstance_HeuristicScore &operator=(const Asura_ContainerInstance_HeuristicScore &xOther);
+    bool operator<(const Asura_ContainerInstance_HeuristicScore &xOther) const;
+    bool operator>(const Asura_ContainerInstance_HeuristicScore &) const;
+    bool operator==(const Asura_ContainerInstance_HeuristicScore &) const;
+    bool operator<=(const Asura_ContainerInstance_HeuristicScore &) const;
+    bool operator>=(const Asura_ContainerInstance_HeuristicScore &) const;
+    bool operator!=(const Asura_ContainerInstance_HeuristicScore &) const;
+    unsigned int GetGuid() const;
+    unsigned int GetUniqueID() const;
+    unsigned int GetScore() const;
+    bool ShouldAlwaysCull() const;
+private:
+    /* 0x0000 */ unsigned int m_uGuid;
+    /* 0x0004 */ unsigned int m_uUniqueID;
+    /* 0x0008 */ unsigned int m_uScore;
+    /* 0x000C */ bool m_bAlwaysCull;
+};
+
+// pdbx: 0x13CB3, 1 bytes
+class Asura_Container_System {
+public:
+    static void Initialise();
+    static void Reset();
+    static void Shutdown();
+    static void Update();
+    static void DebugRender();
+    static Asura_Container_Handle RegisterClientInstanceInterface(Asura_ContainerInterface_ClientInstance &xInterface);
+    static bool UnregisterClientInstanceInterface(Asura_Container_Handle xInstanceHandle);
+    static Asura_ContainerInterface_ClientInstance *FindClientInstanceInterface(const Asura_Container_Handle &xHandle);
+    static bool RegisterExternalMovement(const Asura_ContainerIdentifier_ClientInstance &xIdentifier);
+    static bool UnregisterExternalMovement(const Asura_ContainerIdentifier_ClientInstance &xIdentifier);
+    static bool RegisterTick(const Asura_ContainerIdentifier_ClientInstance &xIdentifier);
+    static bool UnregisterTick(const Asura_ContainerIdentifier_ClientInstance &xIdentifier);
+    static bool IsInTickRegister(const Asura_ContainerIdentifier_ClientInstance &xIdentifier);
+    static bool RegisterTimer(const float fDuration, const Asura_ContainerIdentifier_ClientInstance &xIdentifier);
+    static bool UnregisterTimer(const Asura_ContainerIdentifier_ClientInstance &xIdentifier);
+    static bool RegisterClientEntityForHandleEvents(unsigned int uGuid);
+    static bool RegisterServerEntityForHandleEvents(unsigned int uGuid);
+    static Asura_Container *FindContainer(unsigned int uContainerHash);
+    static Asura_ClientContainerInstance *CreateClientInstance(unsigned int uContainerHash, Asura_ContainerInterface_ClientInstance &xInterface, Asura_ClientContainerInstance *pxParent);
+    static Asura_ServerContainerInstance *CreateServerInstance(unsigned int uContainerHash, Asura_ServerContainerInstance_Interface &xInterface, Asura_ServerContainerInstance *pxParent);
+    static Asura_ClientContainerInstance *CreateClientInstanceBase(unsigned int uContainerHash, Asura_ContainerInterface_ClientInstance &xInterface, Asura_ClientContainerInstance *pxParent);
+    static bool IsBaseClassification(const unsigned int uClassification, const Asura_ContainerInterface_ClientInstance &xInterface);
+    static void DestroyClientInstance(Asura_ClientContainerInstance *pxInstance);
+    static void DestroyServerInstance(Asura_ServerContainerInstance *pxInstance);
+    static Asura_ResourceSet<Asura_Container,unsigned int,10> &GetSet();
+    static bool IsDoingStateChange();
+    static void SetDoingStateChange(bool bChanging);
+    static bool IsDoingActivate();
+    static void SetDoingActivate(bool bActivating);
+    static bool IsDoingDeactivate();
+    static void SetDoingDeactivate(bool bDeactivating);
+    static bool IsDoingCreate();
+    static void SetDoingCreate(bool bCreating);
+    static bool IsDoingCreateOrActivate();
+    static bool IsDoingDamageOverrideChange();
+    static void SetDoingDamageOverrideChange(bool bChanging);
+    static void SetReportObjectCollisions(bool);
+    static void SetReportEnvironmentCollisions(bool);
+    static void SetReportObjectCollisionFX(bool bReport);
+    static void SetReportEnvironmentCollisionFX(bool bReport);
+    static bool GetReportObjectCollisions();
+    static bool GetReportEnvironmentCollisions();
+    static bool GetReportObjectCollisionFX();
+    static bool GetReportEnvironmentCollisionFX();
+    static void SetEnableHeartbeats(bool);
+    static bool GetEnableHeartbeats();
+    static bool GetDebugRenderOffInstances();
+    static unsigned int GetClientEntityDebugRenderGuid();
+    static unsigned int GetServerEntityDebugRenderGuid();
+    static unsigned int GetPrimitiveRenderCategory();
+    static bool GetDebugRenderInstanceStates();
+    static bool GetDebugRenderLinearForceVolumes();
+    static float GetRenderLinearImpulseDuration();
+    static void SetMaxPhysicsBlocksBeforeCulling(const unsigned int);
+    static void SetPhysicsBlockCullingHeuristic(Asura_ContainerHeuristic_Base *);
+    typedef Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_Container_PhysicsBlock_Storage>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> > PhysicsBlockStorageCollection;
+    typedef Asura_Collection_BinaryTree<unsigned int,Asura_Container_PhysicsBlock,Asura_GeneralPurposeFunctors::LessThan<unsigned int> > PhysicsBlockCollection;
+    typedef Asura_Collection_Vector<Asura_ContainerInstance_HeuristicScore> HeuristicScoreCollection;
+    typedef Asura_Collection_BinaryTree<Asura_Container_Handle,Asura_ReferenceWrapper<Asura_ContainerInterface_ClientInstance>,Asura_GeneralPurposeFunctors::LessThan<Asura_Container_Handle> > ClientInstanceInterfaceCollection;
+    typedef Asura_Collection_MultiMap<float,Asura_ContainerIdentifier_ClientInstance> ClientInstanceTimerCollection;
+    typedef Asura_Collection_SortedVector<Asura_ContainerIdentifier_ClientInstance,Asura_ContainerIdentifier_ClientInstance,Asura_GeneralPurposeFunctors::LessThan<Asura_ContainerIdentifier_ClientInstance> > ClientInstanceExternalMovementCollection;
+    typedef Asura_Collection_SortedVector<Asura_ContainerIdentifier_ClientInstance,Asura_ContainerIdentifier_ClientInstance,Asura_GeneralPurposeFunctors::LessThan<Asura_ContainerIdentifier_ClientInstance> > ClientInstanceTickCollection;
+    typedef Asura_Collection_HashTable<unsigned int,unsigned int,Asura_Default_Hash<unsigned int> > EntityGuidHashTable;
+private:
+    static bool AddContainer(Asura_Container *pxContainer);
+    static void UpdateCulling();
+    static void UpdateExternalMovement();
+    static void UpdateTimers();
+    static void UpdateTicks();
+    static void UpdateClientEvents();
+    static void UpdateServerEvents();
+    static bool ConsoleCommand_DumpExternalMovementData(bool bHelp);
+    static bool ConsoleCommand_DumpTickData(bool bHelp);
+    static bool ConsoleCommand_DumpTimerData(bool bHelp);
+    static void DebugRenderClientInterfaces();
+    static void DebugRenderCulling(Asura_Vector_2 &xTextPosition);
+    static void DebugRenderExternalMovements(Asura_Vector_2 &xTextPosition);
+    static void DebugRenderTimers(Asura_Vector_2 &xTextPosition);
+    static void DebugRenderTicks(Asura_Vector_2 &xTextPosition);
+    static Asura_ResourceSet<Asura_Container,unsigned int,10> s_xContainerSet;
+    static bool s_bDoingStateChange;
+    static bool s_bDoingActivate;
+    static bool s_bDoingDeactivate;
+    static bool s_bDoingCreate;
+    static bool s_bDoingDamageOverrideChange;
+    static bool s_bReportObjectCollision;
+    static bool s_bReportEnvironmentCollision;
+    static bool s_bReportObjectCollisionFX;
+    static bool s_bReportEnvironmentCollisionFX;
+    static bool s_bEnableHeartbeats;
+    static unsigned int s_uMaxPhysicsBlocksBeforeCulling;
+    static Asura_ContainerHeuristic_Base *s_pxPhysicsBlockCullingHeuristic;
+    static Asura_Collection_Vector<Asura_ContainerInstance_HeuristicScore> s_xPhysicsBlockCullingHeuristicScores;
+    static Asura_Container_Handle s_xCurrentClientInstanceInterfaceHandle;
+    static Asura_Collection_BinaryTree<Asura_Container_Handle,Asura_ReferenceWrapper<Asura_ContainerInterface_ClientInstance>,Asura_GeneralPurposeFunctors::LessThan<Asura_Container_Handle> > s_xClientInstanceInterfaces;
+    static Asura_Collection_MultiMap<float,Asura_ContainerIdentifier_ClientInstance> s_xClientInstanceTimers;
+    static Asura_Collection_SortedVector<Asura_ContainerIdentifier_ClientInstance,Asura_ContainerIdentifier_ClientInstance,Asura_GeneralPurposeFunctors::LessThan<Asura_ContainerIdentifier_ClientInstance> > s_xClientInstanceTicks;
+    static Asura_Collection_SortedVector<Asura_ContainerIdentifier_ClientInstance,Asura_ContainerIdentifier_ClientInstance,Asura_GeneralPurposeFunctors::LessThan<Asura_ContainerIdentifier_ClientInstance> > s_xClientInstanceExternalMovements;
+    static Asura_Collection_HashTable<unsigned int,unsigned int,Asura_Default_Hash<unsigned int> > s_xClientEntityEvents;
+    static Asura_Collection_HashTable<unsigned int,unsigned int,Asura_Default_Hash<unsigned int> > s_xServerEntityEvents;
+    static bool s_bDebugRenderOffInstances;
+    static unsigned int s_uClientEntityDebugRenderGuid;
+    static unsigned int s_uServerEntityDebugRenderGuid;
+    static unsigned int s_uPrimitiveRenderCategory;
+    static bool s_bDebugRenderInstanceStates;
+    static bool s_bDebugRenderLinearForceVolumes;
+    static float s_fRenderLinearImpulseDuration;
+    static unsigned int s_uMaxClientInstancesTimers;
+    static unsigned int s_uMaxClientInstancesTicks;
+    static unsigned int s_uMaxClientInstancesExternalMovements;
+};
+
+// guess: Asura_AnimationAttachment_RenderCB: read by 2 modules; narrowest common header (16 readers)
+// pdbx: 0x5F1C, 4 bytes
+class Asura_AnimationAttachment_RenderCB {
+public:
+    Asura_AnimationAttachment_RenderCB();
+    virtual ~Asura_AnimationAttachment_RenderCB(); // vtable +0x00
+    virtual void CB(const Asura_Animation &, const unsigned int); // vtable +0x04
+};
+
+// guess: Asura_ContainerHeuristic_CurrentCameraVisibility: out-of-line functions in Asura_Container_System.cpp (7)
+// pdbx: 0x1EE97, 72 bytes, vtable 0x0195ECF0
+class Asura_ContainerHeuristic_CurrentCameraVisibility : public Asura_ContainerHeuristic_Base {
+public:
+    Asura_ContainerHeuristic_CurrentCameraVisibility();
+private:
+    Asura_ContainerHeuristic_CurrentCameraVisibility(const Asura_ContainerHeuristic_CurrentCameraVisibility &);
+public:
+    virtual void BeginScoring();
+    virtual bool CalculateScore(const unsigned int uOwnerGuid, const Asura_Container_PhysicsBlock &xPhysicsBlock, unsigned int &uScore, bool &bAlwaysCull) const;
+    virtual void EndScoring();
+protected:
+    /* 0x0030 */ Asura_Vector_3 m_xCameraPosition;
+    /* 0x003C */ Asura_Vector_3 m_xCameraForwards;
+    float CalculateObjectNearFarValue() const;
+    float CalculateObjectLookAtValue() const;
+    float CalculateObjectLastFrameRenderedValue() const;
+public:
+    typedef Asura_ContainerHeuristic_Base PARENT;
+private:
+    Asura_ContainerHeuristic_CurrentCameraVisibility &operator=(const Asura_ContainerHeuristic_CurrentCameraVisibility &);
+};
+
+// guess: Asura_Message_Container_OverrideState: read by 4 modules; narrowest common header (16 readers)
+// pdbx: 0xE0F2, 40 bytes
+class Asura_Message_Container_OverrideState {
+public:
+    /* 0x0000 */ unsigned int m_uUniqueID;
+    /* 0x0004 */ unsigned int m_uStateOverrideFlags;
+    /* 0x0008 */ unsigned int m_auStateHash[8];
+};

@@ -13,14 +13,16 @@ tests do).
 | `pdbx.exe func <0xVA\|name\|decorated name>` | the function card; several matches are listed |
 | `pdbx.exe module <object\|index\|path substring>` | the module card; several matches are listed |
 | `pdbx.exe type <name\|0xTI>` | a class, struct, union or enum as a C++ declaration with offsets; every complete definition of the name |
-| `pdbx.exe skeleton <object\|path substring>` | a starting `.cpp` for the module, on stdout |
+| `pdbx.exe skeleton <object\|path substring> [--lift]` | a starting `.cpp` for the module, on stdout (`--lift` replaces each body with its lifted draft) |
 | `pdbx.exe header <path\|substring>` | a draft of one header, on stdout; several matches are listed |
 | `pdbx.exe header --list [pattern]` | the project's headers with their counts, most inline functions first |
+| `pdbx.exe header --bank [--top N \| --all \| <path>...] [--out <folder>] [--dry-run] [--verify] [--jobs N]` | writes compile-ready declaration headers mechanically from the PDB, without overwriting existing files under `src/` |
 | `pdbx.exe find <pattern>` | functions, publics, globals and types whose name matches (at most 300 of each) |
-| `pdbx.exe pick [--top N] [--max-procs N] [--category asura\|game\|axon\|middleware] [--include-existing] [--include-empty] [--lanes K]` | the modules to reconstruct next, ranked; `--lanes` splits them for parallel workers |
+| `pdbx.exe pick [--top N] [--max-procs N] [--category asura\|game\|axon\|middleware] [--include-existing] [--include-empty] [--lanes K] [--busy FILE]...` | the modules to reconstruct next, ranked; `--lanes` splits them for parallel workers; `--busy` leaves out what running lanes hold |
 | `pdbx.exe pick --missing-headers [--top N]` | the headers that most units read and that `src/` lacks |
 | `pdbx.exe xref <0xVA\|name> [--kind call\|jmp\|addr\|data] [--max N]` | every reference to a procedure or a global |
 | `pdbx.exe xref --from <0xVA\|name> [--kind ...] [--max N]` | what a procedure (or a vtable, or any global holding addresses) refers to |
+| `pdbx.exe lift [<0xVA\|name\|object\|path substring>] [--all-trivial] [--stats] [--max N]` | C++ body drafts lifted from VC9 `-Od` machine code (`--all-trivial` filters to empty or <= 32 body-byte functions; `--stats` prints coverage by body-size band) |
 
 The lookups run `extract` first when a table is missing or stale. A pattern is a case-insensitive substring, or a
 glob when it has `*` or `?` (`find "Asura_Volume::*"`). `func` takes an address inside a function, a decorated
@@ -109,6 +111,10 @@ A draft unit for a person or an agent, not source that compiles or matches:
 A function written after its line keeps its body's lines in order and drops blank ones (not those of its
 declarations) to bring its closing brace back to its line; what does not fit shifts.
 
+With `--lift`, each hand-written function's body is replaced by its lifted C++ draft (`lift`, below), keeping
+original line alignment, constructor member initializer lists and local declarations (skipping synthetic
+`ucIgnore` blocks of collapsed asserts and locals declared inline at their constructor call).
+
 ### header
 
 A draft of one header for a person or an agent, not source that compiles or matches. The argument selects a file among
@@ -166,6 +172,44 @@ those of no library, share): its procedures (compiler-generated ones excepted), 
 template arguments) and the modules that read it, most procedures first; a pattern keeps the paths that match. Here:
 1,456 headers, 996 of them with 29,571 procedures.
 
+### header --bank
+
+Writes compile-ready C++03 declaration headers mechanically from the PDB so parallel matching lanes share one
+consistent set of class, struct, union, enum and template declarations.
+
+- **Selection and output.** `--top N` (default 400) selects the N missing project headers read by the most candidate
+  units (same ranking as `pick --missing-headers`); `--all` selects every project header; one or more `<path>`
+  arguments select specific headers (exact path, basename, or substring/glob). Transitive `#include` dependencies and
+  paired `Asura\PC\` targets of `Asura\PC-CLI\` forwarding wrappers are included automatically. `--out <folder>`
+  writes under `<folder>` instead of `src/` (note: `--out` before `header` still sets the PDB table directory;
+  `--out` after `header --bank` sets the header output directory). `--dry-run` computes ownership, dependencies and
+  the report without writing files. Paths use recovered folder case (from module sources and `src/`) and filename
+  case (from module and class names, e.g. `Asura_Handle.h`).
+- **Single-definition ownership and non-overwrite.** Every project class, struct, union and enum is assigned at most
+  one owner header across `src/` and the bank: (1) the header holding its inline functions, else (2) the header named
+  after the `.cpp` holding its out-of-line functions, else (3) the narrowest header read by every module that reads
+  the type (`files.tsv`), with cycle-breaking moves for guessed types when needed. Inferred owners carry a
+  `// guess: <name>: <evidence>` comment. Before writing, `src/` is scanned via `rules`'s parser: any type already
+  defined under `src/` is never emitted again, and any file that already exists under `src/` (including the
+  precompiled header chain under `src/Asura/Independent/Core/Asura.h`) is never overwritten — its unimplemented owned
+  types are listed in the report instead.
+- **Exact declarations.** Members carry the PDB's names, types, `/* 0x0010 */` offsets, bitfield positions, and
+  reconstructed anonymous unions/structs for overlapping offsets; bases, access specifiers, `virtual` methods in
+  vtable slot order, static members, nested enums/classes and parameter names (from `locals.tsv`) match the PDB.
+  Inline functions are declared only (no bodies and no `// match:` or `// vtable:` claiming annotations);
+  compiler-generated members are omitted. Class templates are emitted only when a single parameterised declaration
+  forward-instantiates identically to every complete PDB instance (arity >= 1, >= 2 instances, consistent bases and
+  data members); omitted templates are listed in the report and in a comment at the end of their owner header, while
+  still receiving forward declarations when referenced by pointer/reference.
+- **Includes and SDK headers.** Complete-type dependencies (bases, by-value members, enums, nested types) emit
+  `#include "..."` paths relative to the original include roots (`AGENTS.md`); pointer/reference/parameter-only
+  dependencies emit forward declarations with the PDB's class key. SDK types are mapped by scanning the `vc9`,
+  `winsdk` and `dxsdk` include trees in `config/local.json`, omitting headers already pulled in by the PCH chain.
+- **`--verify` (`--jobs N`).** Compiles every written header in a scratch `.cpp` under `build/` in parallel using
+  `match`'s VC9 SP1 compilation machinery (`-W4 -WX` with `Sniper2_PC_PCH.h` forced in and the bank's output folder
+  prepended to the include path), reporting passed/failed counts and the first error (or warning-as-error) for each
+  failing header. Exits non-zero when any verified header fails.
+
 ### pick
 
 Which of the 1,368 units (modules compiled from a `.c` or `.cpp` under `C:\SourceCode\ASURA_ROOT\`, with a command
@@ -203,6 +247,12 @@ that already owns one of its missing headers, to the least loaded lane (by effor
 deferred (listed at the end) when its missing headers belong to two lanes. A lane prints its units and the
 missing headers it owns, which only that lane writes.
 
+`--busy FILE` (repeatable) names what lanes already running hold: a saved `pick --lanes` output, or any text in
+its form. Every word ending in `.obj` is a module they hold, and every line `writes <path>` a header they write
+(compared case-insensitively, as the repository path `pick` prints or the PDB's path); the `deferred` and `held`
+lines are ignored. Their modules are no longer candidates; with `--lanes`, a unit that needs a header they write is
+held (listed at the end, apart from the deferred ones) and no new lane writes such a header.
+
 `pick --missing-headers` lists the project files that do not exist under `src/`, by the number of candidate units
 that read them (the `--category`, `--max-procs` and `--include-*` filters apply). Header names carry the case of
 the folders some module's source shows; file names are as the PDB stores them (lower case).
@@ -236,6 +286,46 @@ procedures and modules they come from and, when the list is cut, the modules wit
 `xref --from` prints the other direction: the references a procedure makes (its callees, with `via ilt`, and the
 globals whose address it takes), or the words a data symbol holds (a vtable's slots), by offset.
 
+### lift
+
+Lifts VC9 `-Od -RTC1 -ZI` x86 machine code into C++ body drafts using the vendored Capstone disassembler
+(`tools/core/include/sev2/disasm.h`), the PDB tables (`functions.tsv`, `locals.tsv`, `lines.tsv`, `types.tsv`,
+`members.tsv`, `globals.tsv`, `publics.tsv`, `thunks.tsv`, `vtables.tsv`) and the target PE image (code bytes,
+base relocations, imports, string and floating-point literals).
+
+```
+pdbx.exe lift <0xVA|name|object|path substring> [--all-trivial] [--stats] [--max N]
+pdbx.exe lift --stats
+pdbx.exe lift --all-trivial [--max N]
+```
+
+Target resolution accepts an address (`0x<VA>`), a module (`.obj`, source path, module index or path substring),
+or a function name (decorated, exact, `::last` component, substring or glob). `--all-trivial` filters to
+hand-written functions whose body between `dbg_start` and `dbg_end` is at most 32 bytes; `--max N` caps printed
+functions (0 prints all); `--stats` prints full-lift and instruction coverage broken down by body-size band over
+the selected module or all hand-written functions.
+
+What it lifts:
+
+- **Prologue and epilogue:** skips `[0, dbg_start)` and `[dbg_end, end)`, trailing `_RTC_CheckStackVars` /
+  `__security_check_cookie` / SEH unwind / constructor `mov eax, [ebp-this]` idioms, and indirect-call
+  `mov esi, esp` / `cmp esi, esp` / `_RTC_CheckEsp` checks.
+- **Data, types and members:** resolves parameters and locals by `[ebp±n]` and `[ebx±n]` (16-byte SSE-aligned
+  frames) and `S_BLOCK32` scope, selects the exact complete class definition for multi-definition classes via the
+  method's `mfunction` type index, follows pointer and member chains (including bitfields, arrays and base
+  classes), formats enum constants, `bool` literals, `NULL`, character escapes, unsigned suffixes for overloaded
+  calls, and narrowing `static_cast<T>(...)` for `-W4 -WX`.
+- **Trivial and compound idioms:** empty bodies, `return` (scalars, floats, enums, members, globals, and `sret`
+  return-by-value UDTs), member/local/global assignments, POD struct copies (`m_xBox = xBox`), constructors (vptr
+  stores skipped, base/member initializer lists), destructors (vptr stores and base/member dtor calls skipped),
+  direct calls through the ILT, IAT imports, virtual calls via vtables, operator sugar (`>>`, `<<`, `=`, `[]`,
+  ...), arithmetic/bitwise/SSE2/x87 float ops, carry-flag `sbb` boolean idioms, `if`/`else`, `for`/`while` loops,
+  short-circuit `&&` and ternary/boolean temp materialisation, and `Asura_AssertFired` macro blocks (collapsed to
+  `ASURA_ASSERT(cond)` / `ASURA_ASSERT(cond, "desc")`).
+- **Honesty:** instructions that cannot be cleanly lifted are never guessed — they are printed as
+  `// unrec +0xOFFSET: <insn>` comments on their source line and counted in `partial lift`. Only `match.exe`
+  verifies whether a draft matches.
+
 ## Performance
 
 On the target (79 MB PDB): `extract` takes about 6 s and writes about 245 MB of tables (lines.tsv 51 MB,
@@ -252,5 +342,6 @@ calling conventions, signatures, parameters, nested blocks, bit fields, vtables 
 references of `fixture_entry` (a call through a thunk, a direct call, the addresses of two globals) in `xrefs.tsv`
 and the `xref` command over them. Its header `fixture/pdbx_fixture.h` (included at the end of the source) gives
 `header` a class with one-line and multi-line inline functions and a nested enum, a class template and a function
-template instantiated twice each, and the source's classes to guess; the test checks the draft's lines and `--list`.
-`pick` is checked on the target only.
+template instantiated twice each, and the source's classes to guess; the test checks the draft's lines, `--list`,
+and `header --bank` (`--dry-run`, exact declarations, declared-only inline methods, parameter names, guessed `.cpp`
+owners, generalised `Box<T>` and `rules_scan_types`). `pick` is checked on the target only.

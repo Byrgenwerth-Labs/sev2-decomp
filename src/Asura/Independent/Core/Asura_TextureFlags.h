@@ -1,0 +1,6 @@
+#pragma once
+
+enum ASURA_TEXTURE_ID {
+    ASURA_TEXTURE_INVALID = -2,
+    ASURA_TEXTURE_NONE = -1
+};

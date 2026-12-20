@@ -129,9 +129,10 @@ void gate_unit(Gate *g, const Unit *u, const Coff *obj, const UnitResult *r, int
         u64 *best = umap_put(&g->func_fuzzy, f->va, NULL);
         u64 sim = (u64)(f->similarity * 100.0 + 0.5);
         if (sim > *best) *best = sim;
-        if (f->status != ST_MATCH || !(f->claimed || func_auto_counts(f->pdb))) continue;
+        if (f->status != ST_MATCH || !(f->claimed || f->instance || func_auto_counts(f->pdb))) continue;
         if (umap_get(&g->spliced, f->va)) continue; /* a header's function, compiled by several units */
-        u32 broken = g->have_rules ? rules_errors_in(&g->rules, f->va) : 0;
+        /* an INSTANCE has no annotation of its own: the rules of its template definition's body apply */
+        u32 broken = g->have_rules ? rules_errors_in(&g->rules, f->instance ? f->instance_of : f->va) : 0;
         if (broken) {
             char *why = xprintf("%s (0x%08X): %u code-rule error%s in its body (rules.exe): not spliced; fix them, or "
                                 "mark the function // pending:",

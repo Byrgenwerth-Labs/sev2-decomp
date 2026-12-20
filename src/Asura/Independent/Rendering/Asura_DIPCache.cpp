@@ -83,7 +83,7 @@ Asura_DIPCache_Batch *Asura_DIPCache::GetNextBatch()
     return pxBatch;
 }
 // match: 0x0114AD10
-// stop: MATCH? the two block-local ucIgnore statics share a name in .bss and cannot be resolved individually.
+
 bool Asura_DIPCache::AddDIP(const Asura_DIPCache_DIPData &xData)
 {
     if (xData.m_uIndexBufferStop == xData.m_uIndexBufferStart) {
@@ -164,7 +164,7 @@ bool Asura_DIPCache::AddDIP(const Asura_DIPCache_DIPData &xData)
     return true;
 }
 // match: 0x0114B000
-// stop: MATCH? the three block-local ucIgnore statics share a name in .bss and cannot be resolved individually.
+
 bool Asura_DIPCache::Render()
 {
     ASURA_ASSERT(NULL != this->m_pfnCallback, "The callback function pointer is not setup");

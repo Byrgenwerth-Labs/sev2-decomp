@@ -586,20 +586,39 @@ static int test_extents(void) {
                     "// stop: ORIGINAL-ASM: a MASM routine\n" /* 21 */
                     "void __cdecl Ext::operator()(int)\n"     /* 22 */
                     "{ }\n"                                   /* 23 */
-                    "Ext::Ext() : m_i(0) {}\n"},              /* 24 */
+                    "Ext::Ext() : m_i(0) {}\n"                /* 24 */
+                    "// match: 0x00405500\n"                  /* 25 */
+                    "Ext &Ext::operator=(const Ext &x)\n"     /* 26 */
+                    "{ m_i = x.m_i; return *this; }\n"},      /* 27 */
         {"ext.h", "#pragma once\n"                            /* 1 */
                   "class Ext {\n"                             /* 2 */
                   "public:\n"                                 /* 3 */
                   "    // match: 0x00405200\n"                /* 4 */
                   "    // pending: R17 a probe\n"             /* 5 */
                   "    int Inline() const { return m_i; }\n"  /* 6 */
-                  "    int m_i;\n"                            /* 7 */
+                  "    // match: 0x00405300\n"                /* 7 */
+                  "    template<class T> static T Swap(const T x) { return x; }\n" /* 8 */
+                  "    // match: 0x00405400\n"                /* 9 */
+                  "    Ext &operator=(const Ext &o) { m_i = o.m_i; return *this; }\n" /* 10 */
+                  "    int m_i;\n"                            /* 11 */
                   "};\n"},
     };
     RulesResult r;
     REQUIRE(run_case("extents", S, COUNTOF(S), &r));
-    REQUIRE(r.functions.len == 3);
-    const RulesFunction *a = &r.functions.data[0], *b = &r.functions.data[1], *c = &r.functions.data[2];
+    CHECK_U64(r.errors, 0);
+    REQUIRE(r.functions.len == 6);
+    const RulesFunction *a = NULL, *b = NULL, *c = NULL, *d = NULL;
+    for (size_t i = 0; i < r.functions.len; i++) {
+        const RulesFunction *x = &r.functions.data[i];
+        if (x->va == 0x00405000) a = x;
+        if (x->va == 0x00405100) b = x;
+        if (x->va == 0x00405200) c = x;
+        if (x->va == 0x00405500) d = x; /* operator=: its `=` is not an assignment */
+    }
+    REQUIRE(a && b && c && d);
+    CHECK_STR(d->name, "Ext::operator=");
+    CHECK_U64(d->first_line, 26);
+    CHECK_U64(d->last_line, 27);
     CHECK(str_isuffix(a->file, "ext.cpp"));
     CHECK_U64(a->va, 0x00405000);
     CHECK_U64(a->annot_line, 3);

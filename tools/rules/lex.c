@@ -429,7 +429,7 @@ static void annot_definition(Run *run, SrcFile *f, Annot *a) {
             if (rl_ceq(f, j, "(") && lparen == NONE && !call_op) lparen = j;
             if (f->match[j] == NONE) break;
             j = f->match[j];
-        } else if (rl_ceq(f, j, "=")) {
+        } else if (rl_ceq(f, j, "=") && !(j > a->def_tok && rl_ceq(f, j - 1, "operator"))) { /* not operator=(...) */
             assign = true;
         } else if (rl_ceq(f, j, ";") || rl_ceq(f, j, "{") || rl_ceq(f, j, "}")) {
             break;
@@ -441,6 +441,17 @@ static void annot_definition(Run *run, SrcFile *f, Annot *a) {
                                    (rl_cident(f, lparen + 1) && rl_ceq(f, lparen + 2, "*")));
     bool is_class = false;
     for (u32 k = a->def_tok; k < j && k < f->code.len; k++) {
+        if (rl_ceq(f, k, "(")) {
+            if (f->match[k] != NONE) k = f->match[k];
+            continue;
+        }
+        if (rl_ceq(f, k, "template") && k + 1 < j && rl_ceq(f, k + 1, "<")) {
+            u32 after = rl_skip_angles(f, k + 1, j);
+            if (after != NONE) {
+                k = after - 1;
+                continue;
+            }
+        }
         if (rl_ceq(f, k, "class") || rl_ceq(f, k, "struct") || rl_ceq(f, k, "union")) is_class = true;
     }
     if (lparen != NONE) {

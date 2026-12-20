@@ -21,6 +21,7 @@ typedef struct {
     char *shown;   /* repository-relative path, with the case of the folders that some module's source shows */
     bool exists;   /* under src/ */
     bool pch;      /* read by the module that builds the precompiled header: every unit needs it */
+    bool busy;     /* written by a lane already running (--busy) */
     u32 nunits;    /* units that read it (and are listed, see Pick.listed) */
 } HFile;
 typedef VEC(HFile) HFileVec;
@@ -36,6 +37,7 @@ typedef struct {
     char *unit; /* repository-relative path of the unit */
     double effort, score;
     bool builds_pch; /* compiled with -Yc */
+    bool busy;       /* held by a lane already running (--busy) */
 } Mod;
 typedef VEC(Mod) ModVec;
 
@@ -220,6 +222,51 @@ static void load(Pick *pk, Tables *ts, const PathMap *map) {
     free(slot);
 }
 
+/* ---- running lanes ---------------------------------------------------------------------------------------------- */
+
+/* Mark what running lanes hold. A busy file is a saved `pick --lanes` output (or any text in that form): every
+ * whitespace-separated word ending in ".obj" names a module, and every line "writes <path>" a header; both are
+ * compared case-insensitively, a header with its repository-relative path or the path the PDB stores. */
+static void load_busy(Pick *pk, const StrList *busy) {
+    StrMap objs = {0}, hdrs = {0};
+    for (size_t b = 0; b < busy->len; b++) {
+        u8 *data;
+        size_t size;
+        if (!fs_read(busy->data[b], &data, &size)) fatal("%s", err_msg());
+        char *text = xstrndup((const char *)data, size);
+        free(data);
+        StrList lines = str_split(text, '\n');
+        for (size_t i = 0; i < lines.len; i++) {
+            char *line = str_trim(lines.data[i]);
+            str_lower(line);
+            if (str_prefix(line, "deferred") || str_prefix(line, "held")) continue; /* not given to any lane */
+            if (str_prefix(line, "writes ")) {
+                smap_set(&hdrs, str_trim(line + 7), 1);
+                continue;
+            }
+            for (char *w = strtok(line, " \t"); w; w = strtok(NULL, " \t"))
+                if (str_suffix(w, ".obj")) smap_set(&objs, w, 1);
+        }
+        strlist_free(&lines);
+        free(text);
+    }
+    for (size_t i = 0; i < pk->mods.len; i++) {
+        char *low = xstrdup(pk->mods.data[i].object);
+        str_lower(low);
+        if (smap_get(&objs, low)) pk->mods.data[i].busy = true;
+        free(low);
+    }
+    for (size_t i = 0; i < pk->files.len; i++) {
+        HFile *h = &pk->files.data[i];
+        char *low = xstrdup(h->shown);
+        str_lower(low);
+        if (smap_get(&hdrs, low) || smap_get(&hdrs, h->lower)) h->busy = true;
+        free(low);
+    }
+    smap_free(&objs);
+    smap_free(&hdrs);
+}
+
 /* ---- ranking ---------------------------------------------------------------------------------------------------- */
 
 static int cmp_mod_ptr(const void *a, const void *b) {
@@ -234,11 +281,12 @@ typedef struct {
     bool has_max_procs, include_existing, include_empty, missing_headers;
     int cat;
     u32 lanes;
+    StrList busy; /* files listing the modules and headers of running lanes */
 } Opts;
 
 static int pick_usage(void) {
     fprintf(stderr, "usage: pdbx.exe pick [--top N] [--max-procs N] [--category asura|game|axon|middleware]\n"
-                    "                     [--include-existing] [--include-empty] [--lanes K]\n"
+                    "                     [--include-existing] [--include-empty] [--lanes K] [--busy FILE]...\n"
                     "       pdbx.exe pick --missing-headers [--top N] [--category ...] [--include-existing]\n");
     return 2;
 }
@@ -260,6 +308,7 @@ static void score_mods(Pick *pk) {
 }
 
 static bool wanted(const Opts *o, const Mod *x) {
+    if (x->busy) return false;
     if (x->exists && !o->include_existing) return false;
     if (!x->procs && !x->globals && !o->include_empty) return false; /* an empty source: nothing to match */
     if (o->cat >= 0 && x->cat != o->cat) return false;
@@ -292,16 +341,23 @@ static void print_lanes(const Pick *pk, Mod **picks, size_t n, u32 nlanes) {
     Lane *lane = xcalloc(nlanes, sizeof *lane);
     i32 *owner = xcalloc(pk->files.len + 1, sizeof *owner); /* per file: lane + 1, 0 when nobody owns it */
     VEC(Mod *) deferred = {0};
+    VEC(Mod *) held = {0};
     for (size_t i = 0; i < n; i++) {
         Mod *x = picks[i];
         i32 want = -1;
-        bool conflict = false;
+        bool conflict = false, needs_busy = false;
         for (size_t k = 0; k < x->files.len; k++) {
             const HFile *h = &pk->files.data[x->files.data[k]];
             i32 o = owner[x->files.data[k]];
-            if (h->pch || h->exists || !o) continue;
+            if (h->pch || h->exists) continue;
+            if (h->busy) needs_busy = true;
+            if (!o) continue;
             if (want >= 0 && want != o - 1) conflict = true;
             want = o - 1;
+        }
+        if (needs_busy) {
+            vec_push(&held, x);
+            continue;
         }
         if (conflict) {
             vec_push(&deferred, x);
@@ -318,7 +374,7 @@ static void print_lanes(const Pick *pk, Mod **picks, size_t n, u32 nlanes) {
         for (size_t k = 0; k < x->files.len; k++) {
             u32 id = x->files.data[k];
             const HFile *h = &pk->files.data[id];
-            if (h->pch || h->exists || owner[id]) continue;
+            if (h->pch || h->exists || h->busy || owner[id]) continue;
             owner[id] = want + 1;
             vec_push(&ln->owned, id);
         }
@@ -339,6 +395,12 @@ static void print_lanes(const Pick *pk, Mod **picks, size_t n, u32 nlanes) {
         for (size_t i = 0; i < deferred.len; i++) printf("%s %s", i ? "," : "", deferred.data[i]->object);
         printf("\n");
     }
+    if (held.len) {
+        printf("held (they need a header a running lane writes): %zu modules:", held.len);
+        for (size_t i = 0; i < held.len; i++) printf("%s %s", i ? "," : "", held.data[i]->object);
+        printf("\n");
+    }
+    vec_free(&held);
     for (u32 l = 0; l < nlanes; l++) {
         vec_free(&lane[l].mods);
         vec_free(&lane[l].owned);
@@ -404,6 +466,8 @@ int cmd_pick(Tables *ts, int argc, char **argv) {
             if (o.cat < 0) return pick_usage();
         } else if (strcmp(argv[i], "--lanes") == 0 && i + 1 < argc) {
             if (!str_parse_u32(argv[++i], &o.lanes) || !o.lanes || o.lanes > 64) return pick_usage();
+        } else if (strcmp(argv[i], "--busy") == 0 && i + 1 < argc) {
+            vec_push(&o.busy, xstrdup(argv[++i]));
         } else if (strcmp(argv[i], "--include-existing") == 0) {
             o.include_existing = true;
         } else if (strcmp(argv[i], "--include-empty") == 0) {
@@ -424,6 +488,7 @@ int cmd_pick(Tables *ts, int argc, char **argv) {
     if (!root) fatal("%s", err_msg());
     pk.repo = xprintf("%s\\", root);
     load(&pk, ts, &map);
+    load_busy(&pk, &o.busy);
     score_mods(&pk);
 
     if (o.missing_headers) {
@@ -459,5 +524,6 @@ int cmd_pick(Tables *ts, int argc, char **argv) {
     smap_free(&pk.dir_case);
     free(pk.repo);
     pathmap_free(&map);
+    strlist_free(&o.busy);
     return 0;
 }

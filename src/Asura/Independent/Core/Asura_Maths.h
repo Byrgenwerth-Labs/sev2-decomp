@@ -1,698 +1,20 @@
 #pragma once
 
+const float LargeFloat = 1.0e30f;
 const float Pi = 3.14159265358979323846f;
 
+class Asura_Vector_2;
 class Asura_AVector3;
+class Asura_AMatrix3x3;
 class Asura_Matrix_3x3;
+class Asura_Ranrot;
 class Asura_RandomGenerator;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+class Asura_Quat;
+
+namespace Asura_Maths {
+extern const Asura_AVector3 ZeroAVector3;
+extern const Asura_Quat IdentityQuat;
+}
 
 class Asura_Vector_3 {
 public:
@@ -700,8 +22,7 @@ public:
     Asura_Vector_3(float, float, float);
     Asura_Vector_3(const Asura_Vector_3 &);
     Asura_Vector_3(const float *);
-    // match: 0x00B3BDB0
-    Asura_Vector_3() { }
+    Asura_Vector_3();
     void operator=(const Asura_Vector_3 &);
     void operator=(const Asura_AVector3 &);
     void operator+=(const Asura_Vector_3 &);
@@ -750,6 +71,417 @@ public:
     float x;
     float y;
     float z;
+};
+
+// guess: VC9 C4201 is disabled for the overlapping named components and arrays in the PDB.
+
+
+
+class Asura_Matrix_3x3 {
+public:
+    union {
+        struct {
+            float e11;
+            float e12;
+            float e13;
+            float e21;
+            float e22;
+            float e23;
+            float e31;
+            float e32;
+            float e33;
+        };
+        float Element[3][3];
+    };
+
+    Asura_Matrix_3x3(const Asura_Matrix_3x3 &);
+    Asura_Matrix_3x3(float, float, float, float, float, float, float, float, float);
+    Asura_Matrix_3x3();
+    void operator=(const Asura_Matrix_3x3 &);
+    const float *operator[](int) const;
+    float *operator[](int);
+    Asura_Vector_3 GetColumn(const unsigned int);
+    Asura_Vector_3 GetColumn0() const;
+    Asura_Vector_3 GetColumn1() const;
+    Asura_Vector_3 GetColumn2() const;
+    void SetColumn0(const Asura_Vector_3 &);
+    void SetColumn1(const Asura_Vector_3 &);
+    void SetColumn2(const Asura_Vector_3 &);
+    void Transpose();
+    Asura_Vector_3 ApplyTranspose(const Asura_Vector_3 &) const;
+    void Identity();
+    Asura_Matrix_3x3 operator*(const float) const;
+    Asura_Matrix_3x3 operator*(const Asura_Matrix_3x3 &) const;
+    void Zero();
+    bool ApproximatelyEquals(const Asura_Matrix_3x3 &, float) const;
+    bool operator==(const Asura_Matrix_3x3 &) const;
+    bool operator!=(const Asura_Matrix_3x3 &) const;
+    float Heading() const;
+    bool AnyComponentIsNaN() const;
+};
+
+class Asura_Euler_3 {
+public:
+    union {
+        struct {
+            float x;
+            float y;
+            float z;
+        };
+        float Element[3];
+    };
+
+    Asura_Euler_3(const Asura_Matrix_3x3 &);
+    Asura_Euler_3(float, float, float);
+    Asura_Euler_3(const Asura_Euler_3 &);
+    Asura_Euler_3();
+    void operator+=(const Asura_Euler_3 &);
+    void operator-=(const Asura_Euler_3 &);
+    void operator*=(float);
+    void operator/=(float);
+    Asura_Euler_3 operator-(const Asura_Euler_3 &) const;
+    Asura_Euler_3 operator-() const;
+    Asura_Euler_3 operator+(const Asura_Euler_3 &) const;
+    Asura_Euler_3 operator*(float) const;
+    Asura_Euler_3 operator/(float) const;
+    float operator[](unsigned int) const;
+    float &operator[](unsigned int);
+    void ToMatrix(Asura_Matrix_3x3 &) const;
+    void FromMatrix(const Asura_Matrix_3x3 &);
+    float MagnitudeSquared() const;
+    void Zero();
+};
+
+
+
+
+
+
+namespace Asura_Maths {
+
+const float Deg90 = Pi * 0.5f;
+const float Deg180 = Pi;
+const float Deg270 = Pi * 1.5f;
+const float Deg360 = Pi * 2.0f;
+
+const float DegToRadConstant = Pi / 180.0f;
+const float RadToDegConstant = 180.0f / Pi;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class Asura_Bounding_Rectangle {
+public:
+    union {
+        struct {
+            float MinX;
+            float MinY;
+            float MaxX;
+            float MaxY;
+        };
+        float m_fElement[4];
+    };
+
+    Asura_Bounding_Rectangle(const float, const float, const float, const float);
+    Asura_Bounding_Rectangle();
+    void Reset();
+    void Set(const float, const float, const float, const float);
+    void Set(const Asura_Vector_2 &);
+    bool Intersects(const Asura_Bounding_Rectangle &) const;
+    void Clip(const Asura_Bounding_Rectangle &, const Asura_Bounding_Rectangle &);
+    void Clip(const Asura_Bounding_Rectangle &);
+    bool Contains(const Asura_Vector_2 &) const;
+    Asura_Vector_2 CalculateCentre() const;
+    float GetWidth() const;
+    float GetHeight() const;
+    void Displace(const Asura_Vector_2 &);
+    bool operator==(const Asura_Bounding_Rectangle &) const;
+    bool operator!=(const Asura_Bounding_Rectangle &) const;
+    const Asura_Vector_2 GetTopLeft() const;
+    void SetTopLeft(const float, const float);
+    void SetTopLeft(const Asura_Vector_2 &);
+    const Asura_Vector_2 GetBottomRight() const;
+    void SetBottomRight(const float, const float);
+    void SetBottomRight(const Asura_Vector_2 &);
+    void SetDimensions(const float, const float);
+    void SetDimensions(const Asura_Vector_2 &);
+    const Asura_Vector_2 GetDimension() const;
+    Asura_Bounding_Rectangle operator*(const float) const;
+    void operator*=(const float);
+    void Grow(const float);
+    void Shrink(const float);
+};
+
+
+
+class Asura_Random {
+public:
+    static void Initialise();
+    static void Shutdown();
+    static int GetInt(int, int);
+    static int GetInt();
+    static unsigned int GetIntU(unsigned int, unsigned int);
+    static unsigned int GetIntU();
+    static void SetSeed(int);
+    static int GetSeededInt(int, int);
+    static int GetSeededInt();
+    static unsigned int GetSeededIntU(unsigned int, unsigned int);
+    static unsigned int GetSeededIntU();
+    static float GetFloat(float, float);
+    static float GetFloat();
+    static float GetSeededFloat(float, float);
+    static float GetSeededFloat();
+    static float GetNormalFloat();
+    static void GetCurrentState(int &, int &);
+    static void SetCurrentState(int, int);
+    static Asura_RandomGenerator *GetSharedGenerator();
+private:
+    static Asura_RandomGenerator s_xSharedGenerator;
+};
+
+
+
+class Asura_Vector_2 {
+public:
+    union {
+        struct {
+            float x;
+            float y;
+        };
+        float Element[2];
+    };
+    float operator[](unsigned int) const;
+    float &operator[](unsigned int);
+    float GetElement(unsigned int) const;
+    void SetElement(unsigned int, float);
+    Asura_Vector_2(float, float);
+    Asura_Vector_2(const Asura_Vector_2 &);
+    Asura_Vector_2();
+    Asura_Vector_2 operator-(const Asura_Vector_2 &) const;
+    Asura_Vector_2 operator-() const;
+    Asura_Vector_2 operator+(const Asura_Vector_2 &) const;
+    void operator+=(const Asura_Vector_2 &);
+    void operator-=(const Asura_Vector_2 &);
+    float operator*(const Asura_Vector_2 &) const;
+    Asura_Vector_2 operator*(float) const;
+    void operator*=(float);
+    void operator/=(float);
+    bool operator==(const Asura_Vector_2 &) const;
+    bool operator!=(const Asura_Vector_2 &) const;
+    Asura_Vector_2 &RandomDirection(Asura_RandomGenerator *);
+    Asura_Vector_2 &RandomDirection();
+    Asura_Vector_2 &RandomVector(Asura_RandomGenerator *);
+    Asura_Vector_2 &RandomVector();
+    Asura_Vector_2 ChooseRandomDirectionInSegment(const float, const float) const;
+    Asura_Vector_2 ChooseRandomVectorInSegment(const float, const float, const float, const float) const;
+    Asura_Vector_2 &RandomDirectionSeeded();
+    Asura_Vector_2 &RandomVectorSeeded();
+    Asura_Vector_2 ChooseRandomDirectionInSegmentSeeded(const float, const float) const;
+    Asura_Vector_2 ChooseRandomVectorInSegmentSeeded(const float, const float, const float, const float) const;
+    float Normalise();
+    float Magnitude() const;
+    float MagnitudeSquared() const;
+    void Lerp(const Asura_Vector_2 &, const Asura_Vector_2 &, const float);
+    void Lerp(const Asura_Vector_2 &, const float);
+    void Zero();
+};
+
+class Asura_Bounding_Box {
+public:
+    union {
+        struct {
+            float MinX;
+            float MaxX;
+            float MinY;
+            float MaxY;
+            float MinZ;
+            float MaxZ;
+        };
+        float m_fElement[6];
+    };
+    void Reset();
+    void Set(const Asura_Bounding_Box &);
+    void Set(const Asura_Vector_3 &);
+    void SetToPoint(const Asura_Vector_3 &);
+    bool IsValid() const;
+    bool IsValidAndSensiblySized() const;
+    void Grow(const float);
+    void Shrink(const float);
+    void Scale(const Asura_Vector_3 &);
+    void Scale(const float);
+    void Zero();
+    Asura_Vector_3 CalculateCentre() const;
+    Asura_Vector_3 CalculateExtents() const;
+    float GetVolume() const;
+    float GetSurfaceArea() const;
+    bool Intersects(const Asura_Bounding_Box &, const Asura_Vector_3 &) const;
+    bool Intersects(const Asura_Bounding_Box &) const;
+    bool IntersectsSphere(const Asura_Vector_3 &, const float) const;
+    bool DoesRayIntersect_NoDivisions(const Asura_Vector_3 &, const Asura_Vector_3 &, float &) const;
+    bool DoesRayIntersect(const Asura_Vector_3 &, const Asura_Vector_3 &, float &) const;
+    bool DoesRayIntersectVertDown(const Asura_Vector_3 &, float &) const;
+    bool Contains(const Asura_Bounding_Box &) const;
+    bool Contains(const Asura_Vector_3 &) const;
+    void Displace(const Asura_Vector_3 &);
+    float GetSqdMinDistFromBB(const Asura_Bounding_Box &) const;
+    float GetSqdMinDistFromPoint(const Asura_Vector_3 &) const;
+    void CalcMinVectorIntoBox(const Asura_Vector_3 &, Asura_Vector_3 &) const;
+    bool operator==(const Asura_Bounding_Box &) const;
+    bool operator!=(const Asura_Bounding_Box &) const;
+    void FromOBB(const Asura_Bounding_Box &, const Asura_Matrix_3x3 &, bool);
+    Asura_Bounding_Box Intersection(const Asura_Bounding_Box &) const;
+    float CalculateRadius() const;
+    Asura_Vector_3 GetMax() const;
+    Asura_Vector_3 GetMin() const;
+    Asura_Vector_3 GetNear(const Asura_Vector_3 &);
+    Asura_Vector_3 GetFar(const Asura_Vector_3 &);
+};
+
+namespace Asura_Maths {
+// addr: 0x013ED220
+void OrientationFromDirection(Asura_Matrix_3x3 &, const Asura_Vector_3 &);
+
+// addr: 0x00CA8560
+bool RayIntersectsSphere(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, float, float *, bool);
+}
+
+
+
+
+
+
+
+
+
+
+namespace Asura_Maths {
+    static inline float Lerp(const float fFrom, const float fTo, const float fWeight)
+    {
+        if (fFrom == fTo)
+
+            return fFrom;
+
+        if (fWeight <= 0.0f) {
+
+            ASURA_ASSERT((fWeight == 0.0f), "Invalid weight specified for Lerp.");
+            return fFrom;
+
+        } else {
+            if (fWeight >= 1.0f) {
+                ASURA_ASSERT((fWeight == 1.0f), "Invalid weight specified for Lerp.");
+                return fTo;
+
+            } else {
+
+                const float fFromWeight = 1.0f - fWeight;
+
+
+                return (fFrom * fFromWeight) + (fTo * fWeight);
+            }
+        }
+    }
+}
+
+class Asura_Ranrot {
+public:
+    Asura_Ranrot();
+    void Initialise(int);
+    int GetInt();
+    void GetState(int &, int &);
+    void SetState(int, int);
+private:
+    int m_iHigh;
+    int m_iLow;
+};
+
+class Asura_RandomGenerator {
+public:
+    Asura_RandomGenerator(int);
+    Asura_RandomGenerator();
+    void SetSeed(int);
+    int GetInt(int, int);
+    int GetInt();
+    unsigned int GetIntU(unsigned int, unsigned int);
+    unsigned int GetIntU();
+    float GetFloat(float, float);
+    float GetFloat();
+    float GetNormalFloat();
+    void GetCurrentState(int &, int &);
+    void SetCurrentState(int, int);
+private:
+    int GetIntInternal();
+    static unsigned int I2U(int);
+    Asura_Ranrot m_xGenerator;
+};
+
+class Asura_Quat {
+public:
+    float x;
+    float y;
+    float z;
+    float w;
+    Asura_Quat(const Asura_AMatrix3x3 &);
+    Asura_Quat(const Asura_Matrix_3x3 &);
+    Asura_Quat(const Asura_Euler_3 &);
+    Asura_Quat(float, float, float, float);
+    Asura_Quat();
+    void Identity();
+    void Invert();
+    Asura_Quat operator*(const Asura_Quat &) const;
+    Asura_Quat operator*(float) const;
+    Asura_AVector3 RotateVector(const Asura_AVector3 &) const;
+    Asura_Vector_3 RotateVector(const Asura_Vector_3 &) const;
+    Asura_Quat operator-() const;
+    Asura_Quat operator+(const Asura_Quat &) const;
+    bool ApproximatelyEquals(const Asura_Quat &, float) const;
+    bool operator==(const Asura_Quat &) const;
+    bool operator!=(const Asura_Quat &) const;
+    float MagnitudeSquared() const;
+    void ToMatrix(Asura_AMatrix3x3 &) const;
+    void ToMatrix(Asura_Matrix_3x3 &) const;
+    void ToEuler(Asura_Euler_3 &) const;
+    void FromEuler(const Asura_Euler_3 &);
+    void FromMatrix(const Asura_AMatrix3x3 &);
+    void FromMatrix(const Asura_Matrix_3x3 &);
+    void FromRotation(float, const Asura_AVector3 &);
+    void FromRotation(float, const Asura_Vector_3 &);
+    float ToRotation(Asura_AVector3 &) const;
+    float ToRotation(Asura_Vector_3 &) const;
+    void RotationFromAToB(const Asura_AVector3 &, const Asura_AVector3 &);
+    void RotationFromAToB(const Asura_Vector_3 &, const Asura_Vector_3 &);
+    void Normalise();
+    float Dot(const Asura_Quat &) const;
+    void Slerp(const Asura_Quat &, const Asura_Quat &, float);
+    void Slerp(const Asura_Quat &, float);
+    void NLerp(const Asura_Quat &, const Asura_Quat &, float);
+    Asura_Quat ScaleRotation(float) const;
+    bool AnyComponentIsNaN() const;
 };
 
 #include "Core/Asura_PlatformMaths.h"
@@ -808,50 +540,6 @@ public:
 
 
 
-class Asura_Matrix_3x3 {
-public:
-    union {
-        __pragma(warning(push))
-        __pragma(warning(disable: 4201))
-        struct {
-            float e11;
-            float e12;
-            float e13;
-            float e21;
-            float e22;
-            float e23;
-            float e31;
-            float e32;
-            float e33;
-        };
-        __pragma(warning(pop))
-        float Element[3][3];
-    };
-    Asura_Matrix_3x3(const Asura_Matrix_3x3 &);
-    Asura_Matrix_3x3(float, float, float, float, float, float, float, float, float);
-    Asura_Matrix_3x3();
-    void operator=(const Asura_Matrix_3x3 &);
-    const float *operator[](int) const;
-    float *operator[](int);
-    Asura_Vector_3 GetColumn(const unsigned int);
-    Asura_Vector_3 GetColumn0() const;
-    Asura_Vector_3 GetColumn1() const;
-    Asura_Vector_3 GetColumn2() const;
-    void SetColumn0(const Asura_Vector_3 &);
-    void SetColumn1(const Asura_Vector_3 &);
-    void SetColumn2(const Asura_Vector_3 &);
-    void Transpose();
-    Asura_Vector_3 ApplyTranspose(const Asura_Vector_3 &) const;
-    void Identity();
-    Asura_Matrix_3x3 operator*(const float) const;
-    Asura_Matrix_3x3 operator*(const Asura_Matrix_3x3 &) const;
-    void Zero();
-    bool ApproximatelyEquals(const Asura_Matrix_3x3 &, float) const;
-    bool operator==(const Asura_Matrix_3x3 &) const;
-    bool operator!=(const Asura_Matrix_3x3 &) const;
-    float Heading() const;
-    bool AnyComponentIsNaN() const;
-};
 
 
 
@@ -1012,6 +700,8 @@ public:
 
 
 
+// match: 0x00B3BDB0
+inline Asura_Vector_3::Asura_Vector_3() { }
 
 
 
@@ -1048,6 +738,7 @@ public:
 
 
 
+inline Asura_Vector_3 &Asura_Vector_3::RandomDirection() { return RandomDirection(Asura_Random::GetSharedGenerator()); }
 
 
 
@@ -1143,6 +834,8 @@ public:
 
 
 
+// match: 0x00B3F7C0
+inline Asura_Matrix_3x3::Asura_Matrix_3x3() { }
 
 
 
@@ -1222,58 +915,1093 @@ public:
 
 
 
-class Asura_Bounding_Box {
-public:
-    union {
-        // The PDB overlays the named coordinates and the array at offset zero.
-        __pragma(warning(push))
-        __pragma(warning(disable: 4201))
-        struct {
-            float MinX;
-            float MaxX;
-            float MinY;
-            float MaxY;
-            float MinZ;
-            float MaxZ;
-        };
-        __pragma(warning(pop))
-        float m_fElement[6];
-    };
 
-    void Reset();
-    void Set(const Asura_Bounding_Box &);
-    void Set(const Asura_Vector_3 &);
-    void SetToPoint(const Asura_Vector_3 &);
-    bool IsValid() const;
-    void Grow(const float);
-    void Shrink(const float);
-    void Scale(const Asura_Vector_3 &);
-    void Scale(const float);
-    void Zero();
-    // addr: 0x00B4F710
-    Asura_Vector_3 CalculateCentre() const;
-    Asura_Vector_3 CalculateExtents() const;
-    float GetVolume() const;
-    float GetSurfaceArea() const;
-    bool Intersects(const Asura_Bounding_Box &, const Asura_Vector_3 &) const;
-    bool Intersects(const Asura_Bounding_Box &) const;
-    bool IntersectsSphere(const Asura_Vector_3 &, const float) const;
-    bool DoesRayIntersect_NoDivisions(const Asura_Vector_3 &, const Asura_Vector_3 &, float &) const;
-    bool DoesRayIntersect(const Asura_Vector_3 &, const Asura_Vector_3 &, float &) const;
-    bool DoesRayIntersectVertDown(const Asura_Vector_3 &, float &) const;
-    bool Contains(const Asura_Bounding_Box &) const;
-    bool Contains(const Asura_Vector_3 &) const;
-    void Displace(const Asura_Vector_3 &);
-    float GetSqdMinDistFromBB(const Asura_Bounding_Box &) const;
-    float GetSqdMinDistFromPoint(const Asura_Vector_3 &) const;
-    void CalcMinVectorIntoBox(const Asura_Vector_3 &, Asura_Vector_3 &) const;
-    bool operator==(const Asura_Bounding_Box &) const;
-    bool operator!=(const Asura_Bounding_Box &) const;
-    void FromOBB(const Asura_Bounding_Box &, const Asura_Matrix_3x3 &, bool);
-    Asura_Bounding_Box Intersection(const Asura_Bounding_Box &) const;
-    float CalculateRadius() const;
-    Asura_Vector_3 GetMax() const;
-    Asura_Vector_3 GetMin() const;
-    Asura_Vector_3 GetNear(const Asura_Vector_3 &);
-    Asura_Vector_3 GetFar(const Asura_Vector_3 &);
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BD9370
+inline Asura_Euler_3::Asura_Euler_3() { }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B3FDB0
+inline Asura_Quat::Asura_Quat() { }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+namespace Asura_Maths {
+// match: 0x00B6AFE0
+template <typename T>
+inline T ClampToRange(const T &tValue, const T &tMin, const T &tMax)
+{
+    ASURA_ASSERT(tMin <= tMax, "Invalid parameters passed to ClampToRange. Behaviour is undefined");
+    return Min(Max(tValue, tMin), tMax);
+}
+}

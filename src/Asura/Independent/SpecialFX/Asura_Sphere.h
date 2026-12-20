@@ -43,7 +43,7 @@ public:
     float U;
     float V;
 
-    // The operator is recorded as a procedure but omitted from the class field list.
+    // match: 0x011E7D10
     void operator=(const Asura_Vector_3 &v)
     {
         x = v.x;

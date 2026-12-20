@@ -17,7 +17,7 @@
 Asura_Physics_RigidBody_ObjectMesh *Asura_Physics_RigidBody_ObjectMesh::Create()
 {
 
-    return ASURA_NEW Asura_Physics_RigidBody_ObjectMesh;
+    return new Asura_Physics_RigidBody_ObjectMesh;
 }
 
 
@@ -152,12 +152,12 @@ static unsigned char g_aucHexahedronEdgeFaces[18] = {
 // match: 0x01130150
 Asura_Physics_RigidBody_ObjectMesh *Asura_Physics_RigidBody_ObjectMesh::CreateCuboid(float fWidth, float fHeight, float fDepth)
 {
-    Asura_Physics_RigidBody_ObjectMesh *pxMesh = ASURA_NEW Asura_Physics_RigidBody_ObjectMesh;
+    Asura_Physics_RigidBody_ObjectMesh *pxMesh = new Asura_Physics_RigidBody_ObjectMesh;
 
 
     pxMesh->m_uNumberOfVertices = 8;
-    pxMesh->m_pxVertexPositions = ASURA_NEW Asura_AVector3[pxMesh->m_uNumberOfVertices];
-    pxMesh->m_pxVertexNormals = ASURA_NEW Asura_AVector3[pxMesh->m_uNumberOfVertices];
+    pxMesh->m_pxVertexPositions = new Asura_AVector3[pxMesh->m_uNumberOfVertices];
+    pxMesh->m_pxVertexNormals = new Asura_AVector3[pxMesh->m_uNumberOfVertices];
 
 
 
@@ -202,8 +202,8 @@ Asura_Physics_RigidBody_ObjectMesh *Asura_Physics_RigidBody_ObjectMesh::CreateCu
 
 
     pxMesh->m_uNumberOfFaces = 12;
-    pxMesh->m_pxFaceNormals = ASURA_NEW Asura_AVector3[pxMesh->m_uNumberOfFaces];
-    pxMesh->m_pusFaceVertexIndices = ASURA_NEW unsigned short[pxMesh->m_uNumberOfFaces * 3];
+    pxMesh->m_pxFaceNormals = new Asura_AVector3[pxMesh->m_uNumberOfFaces];
+    pxMesh->m_pusFaceVertexIndices = new unsigned short[pxMesh->m_uNumberOfFaces * 3];
 
     Asura_Mem::Copy(pxMesh->m_pxFaceNormals, g_axCubeFaceNormals, pxMesh->m_uNumberOfFaces * sizeof(Asura_AVector3));
     Asura_Mem::Copy(pxMesh->m_pusFaceVertexIndices, g_ausCubeFaceVertices, pxMesh->m_uNumberOfFaces * 3 * sizeof(unsigned short));
@@ -213,7 +213,7 @@ Asura_Physics_RigidBody_ObjectMesh *Asura_Physics_RigidBody_ObjectMesh::CreateCu
 
 
     pxMesh->m_uNumberOfEdges = 12;
-    pxMesh->m_pxEdges = ASURA_NEW Asura_Physics_RigidBody_ObjectEdge[pxMesh->m_uNumberOfEdges];
+    pxMesh->m_pxEdges = new Asura_Physics_RigidBody_ObjectEdge[pxMesh->m_uNumberOfEdges];
 
     for (unsigned int u = 0; u < pxMesh->m_uNumberOfEdges; ++u) {
 
@@ -237,12 +237,12 @@ Asura_Physics_RigidBody_ObjectMesh *Asura_Physics_RigidBody_ObjectMesh::CreateCu
 // match: 0x011308C0
 Asura_Physics_RigidBody_ObjectMesh *Asura_Physics_RigidBody_ObjectMesh::CreateCuboid(const Asura_Bounding_Box &xBB)
 {
-    Asura_Physics_RigidBody_ObjectMesh *pxMesh = ASURA_NEW Asura_Physics_RigidBody_ObjectMesh;
+    Asura_Physics_RigidBody_ObjectMesh *pxMesh = new Asura_Physics_RigidBody_ObjectMesh;
 
 
     pxMesh->m_uNumberOfVertices = 8;
-    pxMesh->m_pxVertexPositions = ASURA_NEW Asura_AVector3[pxMesh->m_uNumberOfVertices];
-    pxMesh->m_pxVertexNormals = ASURA_NEW Asura_AVector3[pxMesh->m_uNumberOfVertices];
+    pxMesh->m_pxVertexPositions = new Asura_AVector3[pxMesh->m_uNumberOfVertices];
+    pxMesh->m_pxVertexNormals = new Asura_AVector3[pxMesh->m_uNumberOfVertices];
 
 
 
@@ -317,8 +317,8 @@ Asura_Physics_RigidBody_ObjectMesh *Asura_Physics_RigidBody_ObjectMesh::CreateCu
 
 
     pxMesh->m_uNumberOfFaces = 12;
-    pxMesh->m_pxFaceNormals = ASURA_NEW Asura_AVector3[pxMesh->m_uNumberOfFaces];
-    pxMesh->m_pusFaceVertexIndices = ASURA_NEW unsigned short[pxMesh->m_uNumberOfFaces * 3];
+    pxMesh->m_pxFaceNormals = new Asura_AVector3[pxMesh->m_uNumberOfFaces];
+    pxMesh->m_pusFaceVertexIndices = new unsigned short[pxMesh->m_uNumberOfFaces * 3];
 
     Asura_Mem::Copy(pxMesh->m_pxFaceNormals, g_axCubeFaceNormals, pxMesh->m_uNumberOfFaces * sizeof(Asura_AVector3));
     Asura_Mem::Copy(pxMesh->m_pusFaceVertexIndices, g_ausCubeFaceVertices, pxMesh->m_uNumberOfFaces * 3 * sizeof(unsigned short));
@@ -328,7 +328,7 @@ Asura_Physics_RigidBody_ObjectMesh *Asura_Physics_RigidBody_ObjectMesh::CreateCu
 
 
     pxMesh->m_uNumberOfEdges = 12;
-    pxMesh->m_pxEdges = ASURA_NEW Asura_Physics_RigidBody_ObjectEdge[pxMesh->m_uNumberOfEdges];
+    pxMesh->m_pxEdges = new Asura_Physics_RigidBody_ObjectEdge[pxMesh->m_uNumberOfEdges];
 
     for (unsigned int u = 0; u < pxMesh->m_uNumberOfEdges; ++u) {
 
@@ -350,12 +350,12 @@ Asura_Physics_RigidBody_ObjectMesh *Asura_Physics_RigidBody_ObjectMesh::CreateCu
 // match: 0x01131200
 Asura_Physics_RigidBody_ObjectMesh *Asura_Physics_RigidBody_ObjectMesh::CreateHexahedron(float fWidth, float fHeight)
 {
-    Asura_Physics_RigidBody_ObjectMesh *pxMesh = ASURA_NEW Asura_Physics_RigidBody_ObjectMesh;
+    Asura_Physics_RigidBody_ObjectMesh *pxMesh = new Asura_Physics_RigidBody_ObjectMesh;
 
 
     pxMesh->m_uNumberOfVertices = 5;
-    pxMesh->m_pxVertexPositions = ASURA_NEW Asura_AVector3[pxMesh->m_uNumberOfVertices];
-    pxMesh->m_pxVertexNormals = ASURA_NEW Asura_AVector3[pxMesh->m_uNumberOfVertices];
+    pxMesh->m_pxVertexPositions = new Asura_AVector3[pxMesh->m_uNumberOfVertices];
+    pxMesh->m_pxVertexNormals = new Asura_AVector3[pxMesh->m_uNumberOfVertices];
 
     for (unsigned int u = 0; u < pxMesh->m_uNumberOfVertices; ++u) {
 
@@ -369,8 +369,8 @@ Asura_Physics_RigidBody_ObjectMesh *Asura_Physics_RigidBody_ObjectMesh::CreateHe
     }
 
     pxMesh->m_uNumberOfFaces = 6;
-    pxMesh->m_pxFaceNormals = ASURA_NEW Asura_AVector3[pxMesh->m_uNumberOfFaces];
-    pxMesh->m_pusFaceVertexIndices = ASURA_NEW unsigned short[pxMesh->m_uNumberOfFaces * 3];
+    pxMesh->m_pxFaceNormals = new Asura_AVector3[pxMesh->m_uNumberOfFaces];
+    pxMesh->m_pusFaceVertexIndices = new unsigned short[pxMesh->m_uNumberOfFaces * 3];
 
     Asura_Mem::Copy(pxMesh->m_pusFaceVertexIndices, g_ausHexahedronFaceVertices, pxMesh->m_uNumberOfFaces * 3 * sizeof(unsigned short));
 
@@ -390,7 +390,7 @@ Asura_Physics_RigidBody_ObjectMesh *Asura_Physics_RigidBody_ObjectMesh::CreateHe
 
 
     pxMesh->m_uNumberOfEdges = 9;
-    pxMesh->m_pxEdges = ASURA_NEW Asura_Physics_RigidBody_ObjectEdge[pxMesh->m_uNumberOfEdges];
+    pxMesh->m_pxEdges = new Asura_Physics_RigidBody_ObjectEdge[pxMesh->m_uNumberOfEdges];
 
     for (unsigned int u = 0; u < pxMesh->m_uNumberOfEdges; ++u) {
 

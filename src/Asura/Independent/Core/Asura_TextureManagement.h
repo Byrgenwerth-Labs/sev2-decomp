@@ -1,0 +1,87 @@
+#pragma once
+
+#include "Core/Asura_Handle.h"
+#include "Core/Asura_String.h"
+#include "Core/Asura_TextureFlags.h"
+
+class Asura_Mutex;
+class Asura_Stream;
+class Asura_String;
+struct Asura_TextureTreeData;
+template<class T> class Asura_TemplateHashTree;
+
+class Asura_Texture_Management {
+public:
+    static void Initialise();
+    static void Shutdown();
+    static void Reset(int);
+    static void Reset();
+    static void NewConversionList(int);
+    static void LoadTextureFromResourceFile(int, int, const char *, int, unsigned int);
+    static int AddTexture(const Asura_String &, bool *);
+    static int AddTexture(const char *, bool *);
+    static int AddTexture(const Asura_String &, int, unsigned int);
+    static int AddTexture(const char *, int, unsigned int);
+    static int AddTextureWithResetGroup(const Asura_String &, unsigned int, bool *);
+    static int AddTextureWithResetGroup(const char *, unsigned int, bool *);
+    static int ConvertIndex(int);
+    static int GetLastAddedTexID();
+    static int GetTextureIndex(const char *);
+    static int GetTextureIndex(const Asura_String &);
+    static const Asura_String *GetTextureName(int);
+    static int GetNumberOfTextures();
+    static int GetTextureFlags(int);
+    static void SetTextureFlags(int, int);
+    static void AddTextureFlags(int, int);
+    static bool IsTextureIDValid(int);
+    static bool IsTextureLoaded(int);
+    static int GetTextureLoadState(int);
+    static void SetTextureLoadState(const int, const int);
+    static bool IsTextureFMV(int);
+    static bool IsTextureAd(int);
+    static void MakeNameList(const Asura_String **);
+    static void LoadTextures();
+    static void UnloadTextures();
+    static void DestroyTexture(int);
+    static void ReloadTexture(int);
+    static unsigned int GetTextureResetGroup();
+    static void SetTextureResetGroup(unsigned int);
+    static bool LoadAsuraFileUsingResetGroup(const char *, unsigned int);
+    static unsigned int GetHashIDFromIndex(int);
+    static int GetIndexFromHashID(unsigned int);
+    static void DumpRegisteredTextures(const char *, const char *);
+    static void WriteResetGroupReport(unsigned int, Asura_Stream &);
+    static bool IsTextureCubemap(const int);
+    static int GetTextureFileSize(int);
+    static void SetTextureFileSize(int, int);
+
+private:
+    static Asura_TextureTreeData *GetTextureTreeDataFromID(int);
+    static unsigned int GetInternalHash(unsigned int, unsigned int);
+    static unsigned int GetInternalHash(const char *, unsigned int);
+    static bool MakeNameListCallback(unsigned int, Asura_TextureTreeData *, void *);
+    static void LoadTexturesCallback(unsigned int, Asura_TextureTreeData *);
+    static bool GetTextureTreeDataCallback(unsigned int, Asura_TextureTreeData *, void *);
+    static void DumpSingleTexture(unsigned int, Asura_TextureTreeData *);
+
+    static Asura_Mutex s_xMutex;
+    static Asura_TemplateHashTree<Asura_TextureTreeData> *s_pxTextureTree;
+    static Asura_Handle_List *s_pxTextureHandleList;
+    static int NumberOfTextures;
+    static int Loaded[2048];
+    static int TextureFlags[2048];
+    static bool s_bTexturesAddedSinceLastLoad;
+    static int s_iLastAddedTextureID;
+    static int *ConversionList;
+    static int ConversionListSize;
+    static unsigned int s_uCurResetGroup;
+
+    static void Platform_Initialise();
+    static void Platform_Shutdown();
+    static void Platform_Reset();
+    static void Platform_LoadTexture(const Asura_String &, int);
+    static void Platform_LoadTextureFromResource(int, int, int, unsigned int);
+    static void Platform_DestroyTexture(int);
+    static bool Platform_IsTextureCubemap(const int);
+    static void PlatformProject_Initialise();
+};

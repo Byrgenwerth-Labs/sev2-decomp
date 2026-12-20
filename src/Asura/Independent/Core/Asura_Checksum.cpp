@@ -161,7 +161,7 @@ void Asura_Checksum::Update(const unsigned char *pucInputBuffer, unsigned int uI
 
 
 // match: 0x00C8C840
-// stop: gate links memset directly to the CRT import thunk, skipping the target's incremental-link thunk.
+
 void Asura_Checksum::Finalise(unsigned char aucOutput[CHECKSUM_LENGTH])
 {
     unsigned char ucBits[8];
@@ -187,7 +187,7 @@ void Asura_Checksum::Finalise(unsigned char aucOutput[CHECKSUM_LENGTH])
 }
 
 // match: 0x00C8C990
-// stop: gate links memset directly to the CRT import thunk, skipping the target's incremental-link thunk.
+
 void Asura_Checksum::Transform(unsigned int auState[4], const unsigned char *ucBlock)
 {
     unsigned int a = auState[0];
@@ -348,7 +348,7 @@ void Asura_Checksum::EncodeFromBuffer(const unsigned char *pucBuffer, unsigned i
 
 
 // match: 0x00C8DEE0
-// stop: gate links memcmp directly to the CRT import thunk, skipping the target's incremental-link thunk.
+
 bool Asura_Checksum::Compare(const unsigned char aucChecksum1[CHECKSUM_LENGTH], const unsigned char aucChecksum2[CHECKSUM_LENGTH])
 {
     return memcmp(aucChecksum1, aucChecksum2, CHECKSUM_LENGTH) == 0;
