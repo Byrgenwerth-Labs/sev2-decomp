@@ -88,7 +88,8 @@ public:
         CURRENT_CHUNK_VERSION = 28,
     };
     Sniper2_GeneralGameSettings();
-    bool operator!=(const Sniper2_GeneralGameSettings &xOther) const;
+    // match: 0x01508F30
+    bool operator!=(const Sniper2_GeneralGameSettings &xOther) const { return Asura_Mem::Compare(this, &xOther, sizeof(Sniper2_GeneralGameSettings)) != 0; }
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void AddConsoleCommands();

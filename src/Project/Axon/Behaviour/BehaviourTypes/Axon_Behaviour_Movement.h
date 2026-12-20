@@ -87,10 +87,12 @@ protected:
     /* 0x0078 */ unsigned int m_uConnectionGeneration;
     union {
         /* 0x007C */ unsigned int m_uFlags;
-        /* 0x007C:0 */ unsigned int m_bAtFinalDestination : 1;
-        /* 0x007C:1 */ unsigned int m_bWeOwnFunctors : 1;
-        /* 0x007C:2 */ unsigned int m_bCurrPathPointChanged : 1;
-        /* 0x007C:3 */ unsigned int m_bDontForceIdleAtEnd : 1;
+        struct {
+            /* 0x007C:0 */ unsigned int m_bAtFinalDestination : 1;
+            /* 0x007C:1 */ unsigned int m_bWeOwnFunctors : 1;
+            /* 0x007C:2 */ unsigned int m_bCurrPathPointChanged : 1;
+            /* 0x007C:3 */ unsigned int m_bDontForceIdleAtEnd : 1;
+        };
     };
     static const char *s_pszStateStrings[4];
 private:

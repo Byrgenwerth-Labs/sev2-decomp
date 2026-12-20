@@ -109,10 +109,12 @@ private:
     /* 0x00A4 */ unsigned int m_uPickupHash;
     union {
         /* 0x00A8 */ unsigned int m_uFlags;
-        /* 0x00A8:0 */ unsigned int m_bDoBallisticAdjustment : 1;
-        /* 0x00A8:1 */ unsigned int m_bAvoidedByAI : 1;
-        /* 0x00A8:2 */ unsigned int m_bForwardPredictedByAI : 1;
-        /* 0x00A8:3 */ unsigned int m_bUseRenderMeshForCollisions : 1;
+        struct {
+            /* 0x00A8:0 */ unsigned int m_bDoBallisticAdjustment : 1;
+            /* 0x00A8:1 */ unsigned int m_bAvoidedByAI : 1;
+            /* 0x00A8:2 */ unsigned int m_bForwardPredictedByAI : 1;
+            /* 0x00A8:3 */ unsigned int m_bUseRenderMeshForCollisions : 1;
+        };
     };
     static Asura_TemplateHashTree<Sniper2_GenericProjectileData> s_xHashTree;
 };

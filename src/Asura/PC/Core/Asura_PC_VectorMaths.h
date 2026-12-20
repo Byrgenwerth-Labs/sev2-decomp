@@ -319,8 +319,8 @@ public:
 
     __m128 GetM128() const;
 
-
-    Asura_AVector3 operator-() const;
+    // match: 0x00BD3450
+    Asura_AVector3 operator-() const { Asura_AVector3 xO; xO.m_afQ = _mm_sub_ps(_mm_asura_zero_ps(), m_afQ); return xO; }
     void operator+=(const Asura_AVector3 &);
     void operator-=(const Asura_AVector3 &);
 
@@ -522,8 +522,8 @@ public:
         return fN;
     }
     // match: 0x00BD08E0
-    void Normalise()
-    {
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+    void Normalise() {
         ASURA_ASSERT(this->MagnitudeSquared() != 0.0f, "trying to Normalise Zero vector");
 
 
@@ -824,9 +824,9 @@ public:
 
 
 
-
-
-    Asura_AMatrix3x3(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &);
+    // match: 0x010F7890
+    Asura_AMatrix3x3(const Asura_AVector3 &xC0, const Asura_AVector3 &xC1, const Asura_AVector3 &xC2)
+    { m_xC0 = xC0; m_xC1 = xC1; m_xC2 = xC2; }
     // match: 0x00CC63E0
     Asura_AMatrix3x3(const float e11, const float e12, const float e13,
                      const float e21, const float e22, const float e23,
@@ -874,9 +874,9 @@ public:
     Asura_AVector3 GetColumn(unsigned int u) const { return (&m_xC0)[u]; }
     // match: 0x00CC6050
     float GetElement(const unsigned int uR, const unsigned int uC) const { return GetColumn(uC).GetElement(uR); }
-    void SetColumn0(const Asura_AVector3 &);
-    void SetColumn1(const Asura_AVector3 &);
-    void SetColumn2(const Asura_AVector3 &);
+    void SetColumn0(const Asura_AVector3 &xC0) { m_xC0 = xC0; }
+    void SetColumn1(const Asura_AVector3 &xC1) { m_xC1 = xC1; }
+    void SetColumn2(const Asura_AVector3 &xC2) { m_xC2 = xC2; }
     // match: 0x00CC5F40
     void ToMat3(Asura_Matrix_3x3 &xM3) const
     {
@@ -928,11 +928,11 @@ inline bool Asura_AMatrix3x3::operator!=(const Asura_AMatrix3x3 &xM) const
 
 
 
-
-
-
-
-
+// match: 0x010F77E0
+inline Asura_AMatrix3x3 Asura_AMatrix3x3::operator*(const Asura_AMatrix3x3 &xM) const
+{
+    return Asura_AMatrix3x3(m_xC0 * xM, m_xC1 * xM, m_xC2 * xM);
+}
 
 
 
@@ -1950,11 +1950,11 @@ private:
 
 
 
-
-
-
-
-
+// match: 0x00C62670
+inline float Asura_AVector4::GetW() const
+{
+    return m_afElements[3];
+}
 
 
 
@@ -2616,8 +2616,25 @@ inline void Asura_AMatrix4x4::SetPerspectiveForLH(const float fFovYRadians, cons
     m_axColumns[3].SetElements(0.0f, 0.0f, fT2, 0.0f);
 }
 
-class Asura_Ray;
 class Asura_Bounding_Box;
+
+class Asura_Ray {
+public:
+    Asura_Ray(const Asura_Vector_3 &, const Asura_Vector_3 &);
+    __m128 GetRayOriginX() const;
+    __m128 GetRayOriginY() const;
+    __m128 GetRayOriginZ() const;
+    __m128 GetInvRayDirX() const;
+    __m128 GetInvRayDirY() const;
+    __m128 GetInvRayDirZ() const;
+private:
+    __m128 m_xRayOriginX;
+    __m128 m_xRayOriginY;
+    __m128 m_xRayOriginZ;
+    __m128 m_xInvRayDirX;
+    __m128 m_xInvRayDirY;
+    __m128 m_xInvRayDirZ;
+};
 
 class Asura_QuadAABB {
 public:

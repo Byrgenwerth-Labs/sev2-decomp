@@ -2,6 +2,8 @@
 
 #include "Collections/Deprecated/Asura_List.h"
 #include "Core/Asura_String.h"
+#include "Core/Asura_ModificationInfo.h"
+#include "ChunkSystem/Asura_Chunk_Stream.h"
 
 #define ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS 3
 
@@ -67,12 +69,350 @@ public:
     /* 0x006C */ unsigned int m_uMixerChannel;
     void SetDefaults();
     Asura_Dynamic_Music_TrackData &operator=(const Asura_Dynamic_Music_TrackData &);
-    void ValidateQuantisation(int &);
-    void ReadFromChunkStream(Asura_Chunk_Stream &);
     void WriteToChunkStream(Asura_Chunk_Stream &) const;
     float GetBarDuration() const;
     float RoundTimeToBars(float);
     float RoundTimeUpToBars(float);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00C24220
+    void ValidateQuantisation(int &iQuantisation)
+    {
+        if (iQuantisation != QUANT_NONE && iQuantisation != QUANT_BAR && iQuantisation != QUANT_BEAT) {
+            iQuantisation = QUANT_NONE;
+        }
+    }
+
+    // match: 0x00C23D90
+    void ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+    {
+        Asura_Chunk_Stream_ReadHelper<0> xHelper(xStream);
+        xHelper.ReadAndCheckVersion(11u);
+        xHelper.Read(0u, m_xName);
+
+        int iNumLayers = 0;
+        xHelper.Read(0u, iNumLayers);
+
+        ASURA_ASSERT(iNumLayers == ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS, "DMS num layers mismatch");
+
+        for (int i = 0; i < iNumLayers; i++) {
+            xHelper.Read(0u, m_axLayerFiles[i]);
+        }
+
+        xHelper.Read(0u, m_fBodyOffset);
+        xHelper.Read(0u, m_fOutroOffset);
+        xHelper.Read(0u, m_fVolume);
+        xHelper.SkipOld(0u, 9u, 4u);
+        xHelper.Read(9u, m_fBPM);
+        xHelper.Read(0u, m_iBeatsPerBar);
+        xHelper.SkipOld(2u, 8u, 1u);
+
+        bool bLoopRegionSnapToBars;
+        if (xHelper.ReadOld(3u, 6u, bLoopRegionSnapToBars)) {
+            m_eQuantiseBodyOffset = QUANT_NONE;
+            m_eQuantiseOutroOffset = QUANT_NONE;
+        } else {
+            m_eQuantiseBodyOffset = QUANT_BEAT;
+            m_eQuantiseOutroOffset = QUANT_BEAT;
+        }
+
+        if (xHelper.GetVersion() >= 4u) {
+            Asura_ModificationInfo::SkipInChunkStream(xStream);
+        }
+
+        xHelper.Read(5u, m_fTrackStart);
+        xHelper.Read(5u, m_fTrackEnd);
+
+        bool bTrackRegionSnapToBars;
+        if (xHelper.ReadOld(5u, 6u, bTrackRegionSnapToBars)) {
+            m_eQuantiseTrackStart = QUANT_NONE;
+            m_eQuantiseTrackEnd = QUANT_NONE;
+        } else {
+            m_eQuantiseTrackStart = QUANT_BEAT;
+            m_eQuantiseTrackEnd = QUANT_BEAT;
+        }
+
+        int iTemp;
+        xHelper.Read(6u, iTemp);
+        ValidateQuantisation(iTemp);
+        m_eQuantiseBodyOffset = static_cast<QUANTISATION>(iTemp);
+
+        xHelper.Read(6u, iTemp);
+        ValidateQuantisation(iTemp);
+        m_eQuantiseOutroOffset = static_cast<QUANTISATION>(iTemp);
+
+        xHelper.Read(6u, iTemp);
+        ValidateQuantisation(iTemp);
+        m_eQuantiseTrackStart = static_cast<QUANTISATION>(iTemp);
+
+        xHelper.Read(6u, iTemp);
+        ValidateQuantisation(iTemp);
+        m_eQuantiseTrackEnd = static_cast<QUANTISATION>(iTemp);
+
+        xHelper.Read(7u, m_bMicroCrossFade, true);
+        xHelper.Read(10u, m_uMixerChannel, 0xB39A6962u);
+
+        for (int i = 0; i < iNumLayers; i++) {
+            xHelper.Read(11u, m_afLayerVolumes[i], 1.0f);
+        }
+    }
 };
 
 // pdbx: 0x148CA, 1 bytes

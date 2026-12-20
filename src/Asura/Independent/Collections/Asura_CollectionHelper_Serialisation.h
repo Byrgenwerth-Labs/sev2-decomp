@@ -73,27 +73,27 @@ private:
     SerialisationPolicy &operator=(const SerialisationPolicy &);
 };
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <class BaseType>
+struct SerialisationPolicy<BaseType *, Asura_AbstractClassFactory<BaseType> > {
+public:
+    SerialisationPolicy(const Asura_AbstractClassFactory<BaseType> &xClassFactory, Asura_Chunk_Stream &xStream)
+        : m_xClassFactory(xClassFactory), m_xStream(xStream)
+    {
+    }
+    bool ReadData(BaseType *&pxNewClass)
+    {
+        return m_xClassFactory.Create(m_xStream, pxNewClass, true);
+    }
+    bool WriteData(const BaseType *pxData)
+    {
+        return m_xClassFactory.WriteToChunkStream(m_xStream, pxData);
+    }
+    Asura_Chunk_Stream &GetStream() { return m_xStream; }
+private:
+    const Asura_AbstractClassFactory<BaseType> &m_xClassFactory;
+    Asura_Chunk_Stream &m_xStream;
+    SerialisationPolicy &operator=(const SerialisationPolicy &);
+};
 
 
 
@@ -461,7 +461,7 @@ struct WriteToChunkStream {
 template <class CollectionType>
 static inline bool ReadFromChunkStream(CollectionType &xCollection, Asura_Chunk_Stream &xStream)
 {
-    typedef Implementation::SerialisationPolicy<typename CollectionType::DataType, typename CollectionType::SerialisationDataType> SerialisationPolicy;
+    typedef Implementation::SerialisationPolicy<typename CollectionType::SerialisationDataType, typename CollectionType::SerialisationDataType> SerialisationPolicy;
     SerialisationPolicy xSerialisationPolicy(xStream);
     return Implementation::ReadFromChunkStream<CollectionType, typename CollectionType::SerialisationDataType, SerialisationPolicy>()(xCollection, xSerialisationPolicy);
 }
@@ -469,15 +469,25 @@ static inline bool ReadFromChunkStream(CollectionType &xCollection, Asura_Chunk_
 template <class CollectionType>
 static inline bool WriteToChunkStream(const CollectionType &xCollection, Asura_Chunk_Stream &xStream)
 {
-    typedef Implementation::SerialisationPolicy<typename CollectionType::DataType, typename CollectionType::SerialisationDataType> SerialisationPolicy;
+    typedef Implementation::SerialisationPolicy<typename CollectionType::SerialisationDataType, typename CollectionType::SerialisationDataType> SerialisationPolicy;
     SerialisationPolicy xSerialisationPolicy(xStream);
     return Implementation::WriteToChunkStream<CollectionType, typename CollectionType::SerialisationDataType, SerialisationPolicy>()(xCollection, xSerialisationPolicy);
 }
 
 template <class CollectionType, class FactoryBaseType>
-bool ReadFromChunkStream(const Asura_AbstractClassFactory<FactoryBaseType> &xClassFactory, CollectionType &xCollection, Asura_Chunk_Stream &xStream);
+static inline bool ReadFromChunkStream(const Asura_AbstractClassFactory<FactoryBaseType> &xClassFactory, CollectionType &xCollection, Asura_Chunk_Stream &xStream)
+{
+    typedef Implementation::SerialisationPolicy<typename CollectionType::SerialisationDataType, Asura_AbstractClassFactory<FactoryBaseType> > SerialisationPolicy;
+    SerialisationPolicy xSerialisationPolicy(xClassFactory, xStream);
+    return Implementation::ReadFromChunkStream<CollectionType, typename CollectionType::SerialisationDataType, SerialisationPolicy>()(xCollection, xSerialisationPolicy);
+}
 
 template <class CollectionType, class FactoryBaseType>
-bool WriteToChunkStream(const Asura_AbstractClassFactory<FactoryBaseType> &xClassFactory, const CollectionType &xCollection, Asura_Chunk_Stream &xStream);
+static inline bool WriteToChunkStream(const Asura_AbstractClassFactory<FactoryBaseType> &xClassFactory, const CollectionType &xCollection, Asura_Chunk_Stream &xStream)
+{
+    typedef Implementation::SerialisationPolicy<typename CollectionType::SerialisationDataType, Asura_AbstractClassFactory<FactoryBaseType> > SerialisationPolicy;
+    SerialisationPolicy xSerialisationPolicy(xClassFactory, xStream);
+    return Implementation::WriteToChunkStream<CollectionType, typename CollectionType::SerialisationDataType, SerialisationPolicy>()(xCollection, xSerialisationPolicy);
+}
 
 } // namespace Asura_CollectionHelper_Serialisation

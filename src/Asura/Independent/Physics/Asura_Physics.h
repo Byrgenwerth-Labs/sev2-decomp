@@ -22,22 +22,28 @@ public:
     static void Update();
     static void UpdateThread();
     static bool GetUseNewVehicleMethod();
-    static bool GetDisplayDebugInfo();
+    // match: 0x010D1E80
+    static bool GetDisplayDebugInfo() { return s_bDisplayDebugInfo; }
     static void SetDisplayDebugInfo(bool bStatus);
     static bool GetDisplayDebugEnvCaches();
     static bool GetDisplayBroadPhaseBBs();
     static bool GetDisplayCanPlaceAtTests();
-    static bool GetDisplayMovementQueries();
-    static bool GetDisplayVehicleQueries();
+    // match: 0x010F7010
+    static bool GetDisplayMovementQueries() { return s_bDisplayDebugMovementQueries; }
+    // match: 0x010F8ED0
+    static bool GetDisplayVehicleQueries() { return s_bDisplayDebugVehicleQueries; }
     static float GetTimeStep();
     static float GetTimeSlice();
-    static float GetGameTimeScale();
+    // match: 0x010D0970
+    static float GetGameTimeScale() { return s_fGameTimeScale; }
     static float GetPreviousTimeSlice();
     static float GetTimeCorrectionScale();
-    static bool IsFirstUpdateThisFrame();
+    // match: 0x010D09B0
+    static bool IsFirstUpdateThisFrame() { return s_bFirstUpdateThisFrame; }
     static float GetTimeLeft();
     static float GetActorTimeDelta();
-    static unsigned int GetPhysicsUpdateCount();
+    // match: 0x01103800
+    static unsigned int GetPhysicsUpdateCount() { return s_uPhysicsUpdateCount; }
     static void SetGravityScalar(const float);
     static float GetGravityScalar();
     static void UpdateBroadphaseIfStaticObjectsHaveChanged();

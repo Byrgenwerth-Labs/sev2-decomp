@@ -37,6 +37,29 @@ static int run(int argc, char **argv) {
     CHECK_STR(parts.data[3], "");
     strlist_free(&parts);
 
+    /* str_split_lines: LF, CRLF, bare CR produce identical lines */
+    {
+        const char lf[] = "a\n\nb\n";
+        const char crlf[] = "a\r\n\r\nb\r\n";
+        const char cr[] = "a\r\rb\r";
+        StrList l1 = str_split_lines(lf, sizeof lf - 1);
+        StrList l2 = str_split_lines(crlf, sizeof crlf - 1);
+        StrList l3 = str_split_lines(cr, sizeof cr - 1);
+        CHECK(l1.len == 3 && l2.len == 3 && l3.len == 3);
+        if (l1.len == 3 && l2.len == 3 && l3.len == 3) {
+            CHECK_STR(l1.data[0], "a");
+            CHECK_STR(l1.data[1], "");
+            CHECK_STR(l1.data[2], "b");
+            CHECK_STR(l2.data[0], "a");
+            CHECK_STR(l2.data[1], "");
+            CHECK_STR(l2.data[2], "b");
+            CHECK_STR(l3.data[0], "a");
+            CHECK_STR(l3.data[1], "");
+            CHECK_STR(l3.data[2], "b");
+        }
+        strlist_free(&l1), strlist_free(&l2), strlist_free(&l3);
+    }
+
     u64 v;
     u32 v32;
     i64 iv;

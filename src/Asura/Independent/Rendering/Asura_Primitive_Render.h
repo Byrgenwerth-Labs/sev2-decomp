@@ -482,20 +482,62 @@ inline void Asura_Primitive_Render::SetActive(const bool bActive) { s_bActive = 
 
 
 
+// match: 0x0113D0A0
+inline void Asura_Primitive_Render::DrawLineWorld(const Asura_Vector_3 &xStart, const Asura_Vector_3 &xEnd, const unsigned int uARGB)
+{
+    bool *pbCategoryEnabled = s_xCategoryTree.GetDataByHash(s_uCurrentCategoryHash, true);
+    if (!s_bActive || (pbCategoryEnabled && !*pbCategoryEnabled))
+    {
+        return;
+    }
+    const bool bWorldSpace = true;
+    const bool bIgnoreZBuffer = !s_bUseZBuffer;
+    Internal_AddLine(bWorldSpace, bIgnoreZBuffer, xStart, xEnd, uARGB);
+}
 
+// match: 0x010D22B0
+inline void Asura_Primitive_Render::DrawLineWorld(const Asura_AVector3 &xStart, const Asura_AVector3 &xEnd, const unsigned int uARGB)
+{
+    bool *pbCategoryEnabled = s_xCategoryTree.GetDataByHash(s_uCurrentCategoryHash, true);
+    if (!s_bActive || (pbCategoryEnabled && !*pbCategoryEnabled))
+    {
+        return;
+    }
+    Asura_Vector_3 xStart3(xStart);
+    Asura_Vector_3 xEnd3(xEnd);
+    const bool bWorldSpace = true;
+    const bool bIgnoreZBuffer = !s_bUseZBuffer;
+    Internal_AddLine(bWorldSpace, bIgnoreZBuffer, xStart3, xEnd3, uARGB);
+}
 
+// match: 0x010D23E0
+inline void Asura_Primitive_Render::DrawBoundingBoxWorld(const Asura_Bounding_Box &xBB, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const unsigned int uARGB)
+{
+    bool *pbCategoryEnabled = s_xCategoryTree.GetDataByHash(s_uCurrentCategoryHash, true);
+    if (!s_bActive || (pbCategoryEnabled && !*pbCategoryEnabled))
+    {
+        return;
+    }
+    const bool bWorldSpace = true;
+    const bool bIgnoreZBuffer = !s_bUseZBuffer;
+    Asura_Quat xQuat;
+    xQuat.FromMatrix(xOrientation);
+    Internal_AddBoundingBox(bWorldSpace, bIgnoreZBuffer, xBB.GetMin(), xBB.GetMax(), xPosition, xQuat, uARGB);
+}
 
+// match: 0x010F73B0
+inline void Asura_Primitive_Render::DrawOBBWorld(const Asura_OBB &xOBB, const unsigned int uARGB)
+{
+    bool *pbCategoryEnabled = s_xCategoryTree.GetDataByHash(s_uCurrentCategoryHash);
 
+    if (!s_bActive || (pbCategoryEnabled && !*pbCategoryEnabled)) {
 
-
-
-
-
-
-
-
-
-
+        return;
+    }
+    const bool bWorldSpace = true;
+    const bool bIgnoreZBuffer = !s_bUseZBuffer;
+    Internal_AddOBB(bWorldSpace, bIgnoreZBuffer, xOBB, uARGB);
+}
 // match: 0x013AC6B0
 inline void Asura_Primitive_Render::DrawCylinderWorld(const Asura_Vector_3 &xPosition,
     const Asura_Quat &xOrientation, float fHeight, float fRadius,
@@ -510,4 +552,126 @@ inline void Asura_Primitive_Render::DrawCylinderWorld(const Asura_Vector_3 &xPos
     const bool bWorldSpace = true;
     const bool bIgnoreZBuffer = !s_bUseZBuffer;
     Internal_AddCylinder(bWorldSpace, bIgnoreZBuffer, xPosition, xOrientation, fHeight, fRadius, uNumSegments, uARGB);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x011730E0
+inline void Asura_Primitive_Render::DrawRectangleScreen(const Asura_Vector_2 &xStart, const Asura_Vector_2 &xEnd, const unsigned int uARGB)
+{
+    bool *pbCategoryEnabled = s_xCategoryTree.GetDataByHash(s_uCurrentCategoryHash);
+
+    if (!s_bActive || (pbCategoryEnabled && !*pbCategoryEnabled)) {
+
+        return;
+    }
+    const bool bWorldSpace = false;
+    const bool bIgnoreZBuffer = true;
+    Internal_AddRectangle(bWorldSpace, bIgnoreZBuffer, xStart, xEnd, uARGB);
 }

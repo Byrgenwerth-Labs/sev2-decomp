@@ -244,10 +244,11 @@ static int run_unit(Ctx *c, Job *j, const Options *o, bool quiet, Totals *tot) {
     UnitResult r;
     compare_unit(c, u.mod, &obj, &r);
     AnnotList annots = {0};
-    StrList errors = {0};
+    StrList errors = {0}, warnings = {0};
     scan_annotations(c, &u, &annots, &errors);
     if (tot->temp_stops) {
         temp_stops_record(tot->temp_stops, &u, &annots, &r);
+        strlist_free(&warnings);
         strlist_free(&errors);
         annot_list_free(&annots);
         unit_result_free(&r);
@@ -255,7 +256,7 @@ static int run_unit(Ctx *c, Job *j, const Options *o, bool quiet, Totals *tot) {
         unit_free(&u);
         return 0;
     }
-    u32 failed = annot_check(c, &u, &annots, &r, &errors);
+    u32 failed = annot_check_ex(c, &u, &annots, &r, &errors, &warnings);
     /* In multi-unit runs (--all / --gate), a claimed SHARED function whose owning module is not a unit counts if
      * any unit's copy is MATCH: defer its failure judgement until all units have been compared. */
     if (quiet) {
@@ -344,6 +345,7 @@ static int run_unit(Ctx *c, Job *j, const Options *o, bool quiet, Totals *tot) {
                 if (r.data[i].kind == DATA_RTC && r.data[i].status != ST_MATCH) rtc_bad = true;
             }
             if (rtc_bad || o->verbose) rtc_diagnose_unit(c, &u, &obj, &r, stdout);
+            for (size_t i = 0; i < warnings.len; i++) printf("WARN     %s\n", warnings.data[i]);
             for (size_t i = 0; i < errors.len; i++) printf("ERROR    %s\n", errors.data[i]);
         }
         StrBuf line = {0};
@@ -376,6 +378,7 @@ static int run_unit(Ctx *c, Job *j, const Options *o, bool quiet, Totals *tot) {
         if (data_claims) sb_printf(&line, " + %u global%s", data_claims, data_claims == 1 ? "" : "s");
         if (vtable_claims) sb_printf(&line, " + %u vtable%s", vtable_claims, vtable_claims == 1 ? "" : "s");
         if (failed) sb_printf(&line, " (%u not MATCH)", failed);
+        if (warnings.len) sb_printf(&line, "; %zu annotation warning%s", warnings.len, warnings.len == 1 ? "" : "s");
         if (errors.len) sb_printf(&line, "; %zu annotation error%s", errors.len, errors.len == 1 ? "" : "s");
         printf("%s%s\n", quiet ? "" : "total: ", sb_cstr(&line));
         sb_free(&line);
@@ -393,6 +396,7 @@ static int run_unit(Ctx *c, Job *j, const Options *o, bool quiet, Totals *tot) {
         tot->claims_failed += failed;
         tot->annot_errors += (u32)errors.len;
     }
+    strlist_free(&warnings);
     strlist_free(&errors);
     annot_list_free(&annots);
     unit_result_free(&r);

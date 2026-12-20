@@ -110,6 +110,13 @@ static void lex(SrcFile *f) {
             x.line++;
             continue;
         }
+        if (c == '\r' && (x.i + 1 >= x.n || x.s[x.i + 1] != '\n')) {
+            x.line++;
+            x.line_start = true;
+            x.dir = 0;
+            x.i++;
+            continue;
+        }
         if (c == ' ' || c == '\t' || c == '\r' || c == '\f' || c == '\v') {
             x.i++;
             continue;
@@ -193,11 +200,14 @@ static void lex(SrcFile *f) {
 
 bool rl_src_load(SrcFile *f, const char *abs, const char *shown) {
     memset(f, 0, sizeof *f);
-    u8 *data;
-    size_t size;
-    if (!fs_read(abs, &data, &size)) return false;
-    f->text = (char *)data;
+    char *text = NULL;
+    size_t size = 0;
+    FsTextEncoding enc = FS_TEXT_UTF8;
+    if (!fs_read_text(abs, &text, &size, &enc)) return false;
+    f->text = text;
     f->size = size;
+    f->bom = enc == FS_TEXT_UTF8_BOM;
+    f->utf16 = enc == FS_TEXT_UTF16LE || enc == FS_TEXT_UTF16BE;
     f->abs = xstrdup(abs);
     f->path = xstrdup(shown);
     const char *ext = path_ext(abs);
@@ -425,8 +435,10 @@ static void annot_definition(Run *run, SrcFile *f, Annot *a) {
     bool assign = false, ext = rl_ceq(f, j, "extern");
     for (; j < f->code.len; j++) {
         if (rl_ceq(f, j, "(") || rl_ceq(f, j, "[")) {
+            bool spec = j > a->def_tok &&
+                        (rl_ceq(f, j - 1, "__declspec") || rl_ceq(f, j - 1, "alignas") || rl_ceq(f, j - 1, "__pragma"));
             bool call_op = j > 0 && rl_ceq(f, j - 1, "operator") && rl_ceq(f, j + 1, ")"); /* operator()(...) */
-            if (rl_ceq(f, j, "(") && lparen == NONE && !call_op) lparen = j;
+            if (rl_ceq(f, j, "(") && lparen == NONE && !spec && !call_op) lparen = j;
             if (f->match[j] == NONE) break;
             j = f->match[j];
         } else if (rl_ceq(f, j, "=") && !(j > a->def_tok && rl_ceq(f, j - 1, "operator"))) { /* not operator=(...) */
@@ -440,19 +452,21 @@ static void annot_definition(Run *run, SrcFile *f, Annot *a) {
     bool fptr = lparen != NONE && (rl_ceq(f, lparen + 1, "*") || rl_ceq(f, lparen + 1, "&") ||
                                    (rl_cident(f, lparen + 1) && rl_ceq(f, lparen + 2, "*")));
     bool is_class = false;
-    for (u32 k = a->def_tok; k < j && k < f->code.len; k++) {
-        if (rl_ceq(f, k, "(")) {
-            if (f->match[k] != NONE) k = f->match[k];
-            continue;
-        }
-        if (rl_ceq(f, k, "template") && k + 1 < j && rl_ceq(f, k + 1, "<")) {
-            u32 after = rl_skip_angles(f, k + 1, j);
-            if (after != NONE) {
-                k = after - 1;
+    if (lparen == NONE) {
+        for (u32 k = a->def_tok; k < j && k < f->code.len; k++) {
+            if (rl_ceq(f, k, "(")) {
+                if (f->match[k] != NONE) k = f->match[k];
                 continue;
             }
+            if (rl_ceq(f, k, "template") && k + 1 < j && rl_ceq(f, k + 1, "<")) {
+                u32 after = rl_skip_angles(f, k + 1, j);
+                if (after != NONE) {
+                    k = after - 1;
+                    continue;
+                }
+            }
+            if (rl_ceq(f, k, "class") || rl_ceq(f, k, "struct") || rl_ceq(f, k, "union")) is_class = true;
         }
-        if (rl_ceq(f, k, "class") || rl_ceq(f, k, "struct") || rl_ceq(f, k, "union")) is_class = true;
     }
     if (lparen != NONE) {
         char *name = rl_qualified_name_before(f, lparen, a->def_tok);

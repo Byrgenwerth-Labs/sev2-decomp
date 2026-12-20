@@ -52,7 +52,8 @@ class Asura_GUIMenu_ConsoleCmd : public Asura_GUIMenu_ConsoleItem {
 public:
     Asura_GUIMenu_ConsoleCmd();
     Asura_GUIMenu_ConsoleCmd(Asura_String &);
-    virtual ~Asura_GUIMenu_ConsoleCmd();
+    // match: 0x00F76A90
+    virtual ~Asura_GUIMenu_ConsoleCmd() {}
     bool Execute(const char *szArgumentOverride, void (__cdecl *pfnOutputCallback)(const wchar_t *)) const;
     virtual void Copy(const Asura_GUIMenu_ConsoleItem *pxItem);
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
@@ -67,10 +68,12 @@ public:
     Asura_GUIMenu_ConsoleVar(const Asura_GUIMenu_ConsoleVar &xOther);
     Asura_GUIMenu_ConsoleVar(const Asura_String &xName);
     virtual ~Asura_GUIMenu_ConsoleVar();
-    unsigned int GetHash() const;
+    // match: 0x00F72D60
+    unsigned int GetHash() const { return m_uConsoleVarNameHash; }
     Asura_CommandConsole_VarRepository::Var::TYPE GetType() const;
     virtual void SetName(const Asura_String &xName);
-    Asura_CommandConsole_VarRepository::Var *GetConsoleVar() const;
+    // match: 0x00F73950
+    Asura_CommandConsole_VarRepository::Var *GetConsoleVar() const { return m_pxConsoleVar; }
     virtual void Update();
     virtual bool IsConsoleVar() const;
     void UpdateConsoleVarPtr() const;

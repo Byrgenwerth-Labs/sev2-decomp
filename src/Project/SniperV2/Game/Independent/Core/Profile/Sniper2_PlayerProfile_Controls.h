@@ -24,7 +24,8 @@ public:
     void AddConsoleCommands();
     void SetLocalToDefaults();
     bool IsLookInverted() const;
-    void ToggleLookInverted();
+    // match: 0x015070D0
+    void ToggleLookInverted() { m_bInvertYAxis = !m_bInvertYAxis; }
     // match: 0x0166DB80
     void SetControlLayout(Sniper2_ControlsSettings::CONTROL_LAYOUT eLayout) { m_eControlLayout = eLayout; }
     // match: 0x0166DBD0

@@ -10,10 +10,13 @@ public:
 
 template<typename T>
 class Asura_Hashed_List_Deleter_It;
+template<typename T>
+class Asura_Hashed_List_It;
 
 template<typename T>
 class Asura_Hashed_List {
     friend class Asura_Hashed_List_Deleter_It<T>;
+    friend class Asura_Hashed_List_It<T>;
 public:
     Asura_Hashed_List(const unsigned int uLog2NumBins, bool bTreatAsuraGuidUnregisteredAsANormalID = false);
     ~Asura_Hashed_List();
@@ -35,13 +38,10 @@ public:
 protected:
     Asura_Hashed_Node<T> **m_ppxHeadOfList;
     unsigned int m_uHashSize;
-    unsigned int m_uNumIterationsInProgress;
-    int m_iNumEntries;
+    mutable unsigned int m_uNumIterationsInProgress;
+    mutable int m_iNumEntries;
     bool m_bTreatAsuraGuidUnregisteredAsANormalID;
 };
-
-
-
 
 
 
@@ -224,170 +224,166 @@ T *Asura_Hashed_List<T>::FindEntity(const unsigned int uGuid, const bool bInclud
     return FindObject(uGuid, bIncludeDestroyed);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <typename T>
+void Asura_Hashed_List<T>::FlushDeletedNodes() const
+{
+    Asura_Hashed_Node<T> *pxCurrentNode = NULL;
+    for (unsigned int uHashIndex = 0; uHashIndex < m_uHashSize; ++uHashIndex) {
+        pxCurrentNode = m_ppxHeadOfList[uHashIndex];
+        Asura_Hashed_Node<T> *pxPreviousNode = NULL;
+        while (pxCurrentNode) {
+            if (pxCurrentNode->m_bDeleted) {
+                if (pxPreviousNode) {
+                    pxPreviousNode->m_pxNext = pxCurrentNode->m_pxNext;
+                } else {
+                    m_ppxHeadOfList[uHashIndex] = pxCurrentNode->m_pxNext;
+                }
+                Asura_Hashed_Node<T> *pxTempNode = pxCurrentNode;
+                pxCurrentNode = pxCurrentNode->m_pxNext;
+                delete pxTempNode;
+                --m_iNumEntries;
+            } else {
+                pxPreviousNode = pxCurrentNode;
+                pxCurrentNode = pxCurrentNode->m_pxNext;
+            }
+        }
+    }
+}
+
+template <typename T>
+void Asura_Hashed_List<T>::StartIteration() const
+{
+    ++m_uNumIterationsInProgress;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <typename T>
+void Asura_Hashed_List<T>::FinishIteration() const
+{
+    ASURA_ASSERT((m_uNumIterationsInProgress > 0), "Asura_HashedList< T >::FinishIteration - there's no iteration in progress?");
+    --m_uNumIterationsInProgress;
+    if (m_uNumIterationsInProgress == 0) {
+        FlushDeletedNodes();
+    }
+}
+
+template <typename T>
+class Asura_Hashed_List_It {
+    Asura_Hashed_List_It(const Asura_Hashed_List_It &);
+    Asura_Hashed_List_It &operator=(const Asura_Hashed_List_It &);
+public:
+    Asura_Hashed_List_It(const Asura_Hashed_List<T> &, const bool = true);
+    Asura_Hashed_List_It(const Asura_Hashed_List<T> *, const bool = true);
+    ~Asura_Hashed_List_It();
+    T *GetCurrent() const;
+    T *operator()() const { return GetCurrent(); }
+    void Next();
+    bool Done() const;
+    void Restart();
+private:
+    const Asura_Hashed_List<T> *m_pxList;
+    unsigned int m_uHashIndex;
+    const Asura_Hashed_Node<T> *m_pxCurrentNode;
+    bool m_bIgnoreDestroyedEntities;
+};
+
+
+
+template <typename T>
+Asura_Hashed_List_It<T>::Asura_Hashed_List_It(const Asura_Hashed_List<T> *pxList, const bool bIgnoreDestroyedEntities)
+{
+
+    ASURA_ASSERT(pxList, "");
+    m_pxList = pxList;
+    m_pxList->StartIteration();
+    m_bIgnoreDestroyedEntities = bIgnoreDestroyedEntities;
+    Restart();
+}
+
+template <typename T>
+Asura_Hashed_List_It<T>::Asura_Hashed_List_It(const Asura_Hashed_List<T> &xList, const bool bIgnoreDestroyedEntities)
+{
+    m_pxList = &xList;
+    m_pxList->StartIteration();
+    m_bIgnoreDestroyedEntities = bIgnoreDestroyedEntities;
+    Restart();
+}
+
+template <typename T>
+Asura_Hashed_List_It<T>::~Asura_Hashed_List_It()
+{
+    m_pxList->FinishIteration();
+}
+
+
+
+template <typename T>
+T *Asura_Hashed_List_It<T>::GetCurrent() const
+{
+    ASURA_ASSERT(m_pxCurrentNode, "");
+    return m_pxCurrentNode->m_pxObject;
+}
+
+template <typename T>
+void Asura_Hashed_List_It<T>::Next()
+{
+    if (m_pxCurrentNode) {
+        goto ReEnterLoop;
+    }
+    for (; m_uHashIndex < m_pxList->m_uHashSize; ++m_uHashIndex) {
+        m_pxCurrentNode = m_pxList->m_ppxHeadOfList[m_uHashIndex];
+        while (m_pxCurrentNode) {
+            if (!m_pxCurrentNode->m_bDeleted) {
+                if (!m_bIgnoreDestroyedEntities || !m_pxCurrentNode->m_pxObject->IsDestroyed()) {
+                    return;
+                }
+            }
+        ReEnterLoop:
+            m_pxCurrentNode = m_pxCurrentNode->m_pxNext;
+        }
+    }
+}
+
+template <typename T>
+bool Asura_Hashed_List_It<T>::Done() const
+{
+    return m_pxCurrentNode == NULL;
+}
+
+template <typename T>
+void Asura_Hashed_List_It<T>::Restart()
+{
+    m_uHashIndex = 0u;
+    m_pxCurrentNode = NULL;
+    Next();
+}
+
+template <typename T>
+class Asura_Hashed_List_ConstIt : public Asura_Hashed_List_It<T> {
+    Asura_Hashed_List_ConstIt(const Asura_Hashed_List_ConstIt &);
+    Asura_Hashed_List_ConstIt &operator=(const Asura_Hashed_List_ConstIt &);
+public:
+    Asura_Hashed_List_ConstIt(const Asura_Hashed_List<T> &xList, const bool bIgnoreDestroyedEntities = true) : Asura_Hashed_List_It<T>(xList, bIgnoreDestroyedEntities) {}
+    Asura_Hashed_List_ConstIt(const Asura_Hashed_List<T> *pxList, const bool bIgnoreDestroyedEntities = true) : Asura_Hashed_List_It<T>(pxList, bIgnoreDestroyedEntities) {}
+    const T *GetCurrent() const { return Asura_Hashed_List_It<T>::GetCurrent(); }
+    const T *operator()() const { return GetCurrent(); }
+};
 
 
 
@@ -485,34 +481,3 @@ void Asura_Hashed_List_Deleter_It<T>::Restart()
     m_pxCurrentNode = NULL;
     Next();
 }
-
-template <typename T>
-class Asura_Hashed_List_It {
-    Asura_Hashed_List_It(const Asura_Hashed_List_It &);
-    Asura_Hashed_List_It &operator=(const Asura_Hashed_List_It &);
-public:
-    Asura_Hashed_List_It(const Asura_Hashed_List<T> &, const bool = true);
-    Asura_Hashed_List_It(const Asura_Hashed_List<T> *, const bool = true);
-    ~Asura_Hashed_List_It();
-    T *GetCurrent() const;
-    T *operator()() const;
-    void Next();
-    bool Done() const;
-    void Restart();
-private:
-    /* 0x0000 */ const Asura_Hashed_List<T> *m_pxList;
-    /* 0x0004 */ unsigned int m_uHashIndex;
-    /* 0x0008 */ const Asura_Hashed_Node<T> *m_pxCurrentNode;
-    /* 0x000C */ bool m_bIgnoreDestroyedEntities;
-};
-
-template <typename T>
-class Asura_Hashed_List_ConstIt : public Asura_Hashed_List_It<T> {
-    Asura_Hashed_List_ConstIt(const Asura_Hashed_List_ConstIt &);
-    Asura_Hashed_List_ConstIt &operator=(const Asura_Hashed_List_ConstIt &);
-public:
-    Asura_Hashed_List_ConstIt(const Asura_Hashed_List<T> &, const bool = true);
-    Asura_Hashed_List_ConstIt(const Asura_Hashed_List<T> *, const bool = true);
-    const T *GetCurrent() const;
-    const T *operator()() const;
-};

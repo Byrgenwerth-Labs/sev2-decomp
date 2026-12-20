@@ -278,8 +278,8 @@ void TrigSquareRootTest::PerformTest() {
         ASURA_UNITTEST_CHECK_FLOAT(fRandomFloat, Asura_Maths::Sqrt(fRandomFloat * fRandomFloat), fEPSILON_3DP);
     }
 }
+
 // match: 0x01350730
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void TrigInvSquareRootTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, Asura_Maths::InvSqrt(1.0f), 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(0.5f, Asura_Maths::InvSqrt(4.0f), fSMALLEPSILON);

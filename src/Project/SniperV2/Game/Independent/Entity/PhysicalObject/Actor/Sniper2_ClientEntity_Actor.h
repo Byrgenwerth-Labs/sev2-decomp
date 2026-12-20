@@ -1,0 +1,832 @@
+#pragma once
+
+#include "Actor/Sniper2_Actor_AnimStateData.h"
+#include "Actor/Sniper2_Actor_PhysicsObjectHandler.h"
+#include "Core/Sniper2_Interpolator.h"
+#include "Entity/PhysicalObject/Sniper2_ClientEntity_PhysicalObject.h"
+#include "Inventory/Sniper2_Inventory_Item.h"
+
+template <int N> struct ASURA_STATIC_ASSERTION_FAILURE;
+class Asura_AMatrix3x3;
+class Asura_AVector3;
+class Asura_AnimationFromPose_RootPosAndOriFunctor;
+class Asura_Blueprint;
+class Asura_Bounding_Box;
+class Asura_Chunk_Memory_Stream;
+class Asura_ClientEntity_PickupObject;
+class Asura_Entity;
+template <typename T> class Asura_Hashed_List;
+class Asura_LOS_InputData;
+class Asura_LOS_OutputData;
+class Asura_Matrix_3x3;
+class Asura_Message;
+class Asura_MetaTag_Query;
+class Asura_Move;
+class Asura_Physics_Object;
+class Asura_Quat;
+class Asura_Ragdoll_Wrapper;
+class Asura_Value;
+class Asura_Vector_3;
+class Axon_GS2_AnimSequenceData_Handler;
+class Sniper2_Actor_Camera;
+class Sniper2_Actor_HUDHandler;
+class Sniper2_Actor_HeartRateHandler;
+class Sniper2_Actor_InputHandler;
+class Sniper2_Actor_MoveTestsHandler;
+class Sniper2_ClientEntity_Pickup;
+class Sniper2_Collision_Descriptor;
+class Sniper2_EntityDamage_ApplyDirectional;
+class Sniper2_EntityDamage_ApplyToEntity;
+struct Sniper2_Flinch_Blend;
+class Sniper2_InventoryWeapon_RangedWeapon;
+class Sniper2_Inventory_System;
+class Sniper2_Message_Actor_ClientUpdate;
+class Sniper2_Vertebrate_AnimationHandler;
+
+// guess: SNIPER2_BODY_PART: read by 212 modules; narrowest common header (212 readers); moved here to break include cycle with Sniper2_Actor_MoveTestsHandler.h
+// pdbx: 0xD5F3, 4 bytes
+enum SNIPER2_BODY_PART {
+    SNIPER2_BODY_PART_RIGHT_LEG = 0,
+    SNIPER2_BODY_PART_RIGHT_LOWERLEG = 1,
+    SNIPER2_BODY_PART_LEFT_LEG = 2,
+    SNIPER2_BODY_PART_LEFT_LOWERLEG = 3,
+    SNIPER2_BODY_PART_RIGHT_ARM = 4,
+    SNIPER2_BODY_PART_RIGHT_LOWERARM = 5,
+    SNIPER2_BODY_PART_LEFT_ARM = 6,
+    SNIPER2_BODY_PART_LEFT_LOWERARM = 7,
+    SNIPER2_BODY_PART_HEAD = 8,
+    SNIPER2_BODY_PART_CHEST = 9,
+    SNIPER2_BODY_PART_CROTCH = 10,
+    SNIPER2_BODY_PART_BUTT = 11,
+    SNIPER2_BODY_PART_ABDOMEN = 12,
+    SNIPER2_NUM_BODY_PARTS = 13,
+};
+
+// guess: Sniper2_CarryState: read by 212 modules; narrowest common header (212 readers)
+// pdbx: 0xD0AC, 4 bytes
+enum Sniper2_CarryState {
+    SNIPER2_CARRY_GRABBED = 0,
+    SNIPER2_CARRY_PICKEDUP = 1,
+    SNIPER2_CARRY_CARRIED = 2,
+    SNIPER2_CARRY_DROPPED = 3,
+    SNIPER2_NUM_CARRY_STATES = 4,
+};
+
+// guess: Sniper2_CoverState: read by 212 modules; narrowest common header (212 readers)
+// pdbx: 0xD0A6, 4 bytes
+enum Sniper2_CoverState {
+    SNIPER2_COVER_NONE = 0,
+    SNIPER2_COVER_END_RIGHT = 1,
+    SNIPER2_COVER_END_LEFT = 2,
+    SNIPER2_COVER_EMERGING = 3,
+    SNIPER2_COVER_EMERGED_TOP = 4,
+    SNIPER2_COVER_EMERGED_LEFT = 5,
+    SNIPER2_COVER_EMERGED_RIGHT = 6,
+    SNIPER2_COVER_BEGIN_EXIT = 7,
+    SNIPER2_COVER_END_EXIT = 8,
+    SNIPER2_COVER_BEGIN_ENTER = 9,
+    SNIPER2_COVER_END_ENTER = 10,
+    SNIPER2_COVER_FACE_MIDDLE = 11,
+    SNIPER2_COVER_FACE_LEFT = 12,
+    SNIPER2_COVER_FACE_RIGHT = 13,
+    SNIPER2_NUM_COVER_STATES = 14,
+};
+
+// guess: Sniper2_Fall_Type: read by 212 modules; narrowest common header (212 readers); moved here to break include cycle with Sniper2_Actor_MoveTestsHandler.h
+// pdbx: 0xD0AA, 4 bytes
+enum Sniper2_Fall_Type {
+    SNIPER2_NODAMAGE_FALL = 0,
+    SNIPER2_SMALL_FALL = 1,
+    SNIPER2_MODERATE_FALL = 2,
+    SNIPER2_BIG_FALL = 3,
+    SNIPER2_DEADLY_FALL = 4,
+    SNIPER2_NUM_FALL_TYPES = 5,
+};
+
+// pdbx: 0xD785, 24 bytes
+class Sniper2_Focus_History {
+public:
+    Sniper2_Focus_History();
+    ~Sniper2_Focus_History();
+    void Initialise(unsigned int uNumVals, float fInitialValue, float fSamplesPerFrame);
+    float GetMinFocusValue() const;
+    float GetMaxFocusValue() const;
+    bool HistoryCanBeUpdated() const;
+    void AddValueToFocusHistory(const float fVal);
+    void ToggleFocusFromReticle();
+    bool GetFocusFromReticleThisFrame() const;
+    void PlayMountedAnimation();
+private:
+    /* 0x0000 */ float *m_pfFocusValues;
+    /* 0x0004 */ unsigned int m_uCurrIndex;
+    /* 0x0008 */ unsigned int m_uMaxIndex;
+    /* 0x000C */ float m_fUpdateRate;
+    /* 0x0010 */ float m_fLastUpdateTime;
+    /* 0x0014 */ bool m_bGetRangeFromReticle;
+};
+
+// pdbx: 0x249ED, 1312 bytes, vtable 0x019DF1D8
+class Sniper2_ClientEntity_Actor : public Sniper2_ClientEntity_PhysicalObject {
+public:
+    enum AimDirectionRequester {
+        AIMDIRREQ_MOVE = 0,
+        AIMDIRREQ_ITEM = 1,
+        AIMDIRREQ_MOVEMENTSTATE = 2,
+        NUM_AIMDIRREQ = 3,
+    };
+    enum AimDirectionUsage {
+        AIM_DIRECTION_NOT_USED = 0,
+        AIM_DIRECTION_RESET = 1,
+        AIM_DIRECTION_SET_DIRECTLY = 2,
+        AIM_DIRECTION_LOCK = 3,
+        AIM_DIRECTION_LIMIT = 4,
+        NUM_AIM_DIRECTION_USAGES = 5,
+    };
+    enum AimLimitDirection {
+        AIM_DIRECTION_LEFT = 0,
+        AIM_DIRECTION_RIGHT = 1,
+        AIM_DIRECTION_UP = 2,
+        AIM_DIRECTION_DOWN = 3,
+        AIM_DIRECTION_ALL = 4,
+        NUM_AIM_LIMITS = 5,
+    };
+    enum {
+        ACTOR_RAGDOLL_PRIORITY = 10,
+        START_DEAD_ACTOR_RAGDOLL_PRIORITY = 1000,
+        RAGDOLL_PRIORITY_HIGH = 10000,
+    };
+    enum Sniper2_VocalEvent {
+        VOCAL_DEATH_HEADSHOT = 0,
+        VOCAL_EXPLOSIVE_DEATH = 1,
+        VOCAL_DEATH = 2,
+        VOCAL_DEATH_INCAPACITATED = 3,
+        VOCAL_PAIN = 4,
+        VOCAL_LAND = 5,
+        VOCAL_FALL_SCREAM = 6,
+        VOCAL_JUMP = 7,
+        VOCAL_EXIT_SCOPE = 8,
+        VOCAL_ENTER_SCOPE = 9,
+        VOCAL_EXIT_HOLD_BREATH = 10,
+        VOCAL_ENTER_HOLD_BREATH = 11,
+        VOCAL_ENTER_SPRINT = 12,
+        VOCAL_EXIT_SPRINT = 13,
+        VOCAL_LISTEN_MODE_ON = 14,
+        VOCAL_LISTEN_MODE_OFF = 15,
+        VOCAL_RECOIL_GRUNT_HEAVY = 16,
+        VOCAL_RECOIL_GRUNT_LIGHT = 17,
+        NUM_VOCAL_EVENTS = 18,
+        VOCAL_LOCAL_EVENT = 8,
+    };
+    enum Sniper2_AuralMode {
+        AURAL_MODE_NORMAL = 0,
+        AURAL_MODE_LISTENING = 1,
+    };
+    enum FootIndex {
+        FOOT_REAR_LEFT = 0,
+        FOOT_REAR_RIGHT = 1,
+        FOOT_FRONT_LEFT = 2,
+        FOOT_FRONT_RIGHT = 3,
+        MAX_NUM_FEET = 4,
+    };
+    static ASURA_STATIC_ASSERTION_FAILURE<1> ASURA_STATIC_ASSERT_FAILED_14;
+    static Asura_Entity *Create(const Asura_Message *pxMsg);
+    static SNIPER2_BODY_PART GetBodyPartFromBoneID(int iBoneID);
+    static int GetAnyBoneIDFromBodyPart(SNIPER2_BODY_PART eBodyPart);
+    static unsigned int GetFlinchRegionFromBoneID(int iBoneID);
+    virtual unsigned int GetEntryWoundFromBoneID(int iBoneID) const;
+    virtual unsigned int GetExitWoundFromBoneID(int iBoneID) const;
+    virtual void Update();
+    virtual bool HandleMessage(const Asura_Message *pxMessage);
+    virtual void PostCreateInitialise();
+    virtual void PreDestructionShutdown();
+    virtual bool LOSTest(const Asura_LOS_InputData *pxInputData, Asura_LOS_OutputData *pxOutputData);
+    virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime);
+    virtual void MakePlayer(unsigned int uPlayerGuid); // vtable +0xB0
+    void MakePlayer();
+    virtual void MakeAI(unsigned int uPlayerInfoGuid); // vtable +0xB4
+    virtual void DisconnectPlayer(); // vtable +0xB8
+    virtual unsigned int GetPlayerInfoGuid() const;
+    virtual unsigned int GetLastPlayerInfoGuid() const; // vtable +0xBC
+    virtual Sniper2_MovementSpeed GetMovementSpeed() const; // vtable +0xC0
+    void SetMovementSpeed(Sniper2_MovementSpeed eMovementSpeed);
+    virtual float GetAnimDurationModifier() const; // vtable +0xC4
+    bool CanPlayHoldAnim();
+    virtual bool GetCanPlayDialogue() const;
+    virtual void SetStance(Sniper2_ActorStance eStance, bool bDontPlayAnim); // vtable +0xC8
+    Sniper2_ActorStance GetStance(bool bCheckValid) const;
+    void SetStanceChangeDelay(float fDelay);
+    virtual bool WasCrouching() const; // vtable +0xCC
+    virtual bool WasProne() const; // vtable +0xD0
+    virtual bool WasStandUp() const; // vtable +0xD4
+    virtual bool WasIncapacitated() const; // vtable +0xD8
+    virtual bool IsCrouching() const; // vtable +0xDC
+    virtual bool IsProned() const; // vtable +0xE0
+    virtual bool IsStandUp() const; // vtable +0xE4
+    virtual bool IsIncapacitated() const; // vtable +0xE8
+    bool CanChangeProneState();
+    bool CanChangeCrouchState();
+    bool IsStanceValidForAnimState();
+    void SetStanceValidForAnimState(bool bSet);
+    void SetAiming(const bool bSet);
+    void SetFalling(const bool bSet);
+    void SetLookingThroughBins(const bool bSet);
+    void SetIsCarryingBody(bool bCarryingBody);
+    virtual bool IsAiming() const; // vtable +0xEC
+    bool IsAimingOverLedge() const;
+    bool IsAtWindow() const;
+    virtual bool IsFalling() const; // vtable +0xF0
+    virtual bool IsLookingThroughBins() const; // vtable +0xF4
+    bool IsNextStateTransitionInstant() const;
+    void SetNextStateTransitionInstant(bool bInstant);
+    void SetIsFallingToDeath(bool bToDeath);
+    bool IsVaulting() const;
+    bool IsMantling() const;
+    bool IsClimbing() const;
+    bool IsPlayingFallMove() const;
+    bool IsMounting() const;
+    bool IsDismounting() const;
+    bool IsInCover(bool bIgnoreMoveOverride) const;
+    bool IsEmergingFromCover() const;
+    bool IsEnteringCover() const;
+    bool IsExitingCover() const;
+    bool IsReturningToCover() const;
+    bool IsTurningInCover() const;
+    bool IsTurningOnTurret() const;
+    bool IsStanceTransitioning() const;
+    bool IsFallingToDeath() const;
+    bool IsCarryingBody() const;
+    bool IsBeingCarried() const;
+    bool IsBeingStealthKilled() const;
+    bool IsStealthKillingVictim() const;
+    bool IsReloading() const;
+    bool IsUsingItem(bool bFullyUsing, SNIPER2_WEAPON_TYPE eItemType) const;
+    bool IsChangeToRunAllowed() const;
+    virtual void StartNoChangeToRunTimer(); // vtable +0xF8
+    void SetCarryingBodyGuid(unsigned int uGuid);
+    void SetBeingCarriedByGuid(unsigned int uGuid);
+    unsigned int GetStealthKillTargetGuid() const;
+    void SetStealthKillTargetGuid(unsigned int uGuid);
+    unsigned int GetStealthKillerGuid() const;
+    void SetStealthKillerGuid(unsigned int uGuid);
+    void SetCarryState(Sniper2_CarryState eState);
+    Sniper2_CarryState GetCarryState();
+    unsigned int GetCarryingBodyGuid() const;
+    unsigned int GetBeingCarriedByGuid() const;
+    virtual void OnBeginFalling(); // vtable +0xFC
+    float GetCurrentNearFocusDistance() const;
+    float GetCurrentFarFocusDistance() const;
+    void UpdateFocusDistances();
+    Sniper2_Fall_Type GetFallType() const;
+    bool DoesFallAllowADSChange();
+    void SetCoverState(Sniper2_CoverState eState);
+    bool IsBeginningExitCover() const;
+    bool IsFinishingExitCover() const;
+    bool IsBeginningEnterCover() const;
+    bool IsEmergedFromCover() const;
+    bool IsEmergedTop() const;
+    bool IsEmergedRight() const;
+    bool IsAtEndOfCover() const;
+    bool IsFacingRightInCover() const;
+    bool IsFacingLeftInCover() const;
+    bool WasCoverFacingRightBeforeMove() const;
+    bool WasCoverFacingLeftBeforeMove() const;
+    Sniper2_ActorStance GetStanceCoverTransitionPending() const;
+    void SetStanceCoverTransitionPending(Sniper2_ActorStance eStance);
+    bool IsProneToTriggerTransitionPending() const;
+    void SetProneToTriggerTransitionPending(bool bSet);
+    bool IsLeftHanded() const;
+    bool IsRightFootForward() const;
+    bool IsAwareOfPlayer(unsigned int uPlayerGuid) const;
+    bool HasHearingSenseOfPlayer(unsigned int) const;
+    virtual void TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation);
+    virtual void GetAimDirection(Asura_AVector3 &xAimDir) const;
+    virtual void SetAimDirection(const Asura_AVector3 &xAimDir, const float fServerTime); // vtable +0x100
+    void GetLookDirection(Asura_Vector_3 &xDir) const;
+    void SetLookDirection(const Asura_Vector_3 &xDir, const float fServerTime);
+    void UpdateInterpolator();
+    void UpdateSoundPresets();
+    virtual const Asura_Vector_3 &GetCurrentPosition() const;
+    virtual const Asura_Matrix_3x3 &GetCurrentOrientation() const;
+    Sniper2_Actor_PhysicsObjectHandler::GROUNDTYPE GetGroundType() const;
+    Sniper2_Actor_PhysicsObjectHandler *GetControllingPhysicsObjectHandler();
+    const Sniper2_Actor_PhysicsObjectHandler *GetControllingPhysicsObjectHandler() const;
+    Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler();
+    const Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler() const;
+    virtual Sniper2_Vertebrate_AnimationHandler *GetAnimationHandler();
+    virtual const Sniper2_Vertebrate_AnimationHandler *GetAnimationHandler() const;
+    virtual Sniper2_Actor_Camera *GetActorCamera(); // vtable +0x108
+    virtual const Sniper2_Actor_Camera *GetActorCamera() const; // vtable +0x104
+    Sniper2_Actor_HUDHandler *GetHUDHandler();
+    const Sniper2_Actor_HUDHandler *GetHUDHandler() const;
+    Sniper2_Actor_InputHandler *GetInputHandler();
+    const Sniper2_Actor_InputHandler *GetInputHandler() const;
+    virtual Sniper2_Inventory_System *GetInventorySystem() const;
+    Sniper2_Actor_HeartRateHandler *GetHeartRateHandler();
+    const Sniper2_Actor_HeartRateHandler *GetHeartRateHandler() const;
+    Sniper2_Actor_MoveTestsHandler *GetMoveTestsHandler() const;
+    virtual bool CanCurrentlyUseMoves() const;
+    virtual bool IsMoveInProgress() const; // vtable +0x10C
+    virtual bool DoesMoveAllowWeaponUsage() const; // vtable +0x110
+    bool DoesMoveAllowStanceChange() const;
+    bool DoesMoveAllowContextMoves() const;
+    float GetSpeedFromAnimation();
+    void GetVelocityFromAnimation(Asura_Vector_3 &xAnimVelocity) const;
+    void GetAngularVelocityFromAnimation(Asura_Vector_3 &xAxis, float &fAngularSpeed) const;
+    virtual bool IsPlayer() const;
+    virtual bool IsLocalPlayer() const;
+    bool IsLocalActor();
+    virtual bool IsAIActor() const;
+    virtual bool ChangeToNewWeapon(const bool bInstant, unsigned int uExtendAnimHash, unsigned int uExtendDeltaAnimHash);
+    virtual bool EndWeaponActivation();
+    virtual bool BeginWeaponDeactivation(unsigned int uDeactivationAnim, unsigned int uDeactivationDeltaAnim, const bool bCalculateMovement);
+    virtual bool EndWeaponDeactivation();
+    virtual void TeleportWeaponToStorageMarkerPoint(bool bAsWeaponSwap); // vtable +0x114
+    virtual void HolsterWeaponToMarkerPoint(bool bInstant); // vtable +0x118
+    virtual void DrawWeaponFromMarkerPoint(bool bInstant); // vtable +0x11C
+    virtual bool IsWeaponHolstered(); // vtable +0x120
+    unsigned int GetMaxWeapons() const;
+    bool IsSwappingWeapon() const;
+    unsigned int GetWeaponInSlot(SNIPER2_WEAPON_SLOT eSlot) const;
+    unsigned int GetInventoryItemByType(Sniper2InventoryItemType eType) const;
+    unsigned int GetMovesBPHashID() const;
+    void DestroyElement(const unsigned int uElement);
+    Sniper2_ClientEntity_Actor::AimDirectionUsage GetAimDirectionUsage() const;
+    Asura_AVector3 GetTargetAimDirection() const;
+    float GetAimDirectionLimitAngle(Sniper2_ClientEntity_Actor::AimLimitDirection eLimit) const;
+    float GetAimDirectionAngVel() const;
+    void SetAimDirectionUsage(Sniper2_ClientEntity_Actor::AimDirectionRequester eReq, Sniper2_ClientEntity_Actor::AimDirectionUsage eSet);
+    void SetTargetAimDirection(Sniper2_ClientEntity_Actor::AimDirectionRequester eReq, const Asura_AVector3 &xDirection);
+    void SetAimDirectionLimitAngle(Sniper2_ClientEntity_Actor::AimDirectionRequester eReq, Sniper2_ClientEntity_Actor::AimLimitDirection eLimit, float fAngle);
+    void SetAimDirectionAngVel(Sniper2_ClientEntity_Actor::AimDirectionRequester eReq, float fAngVel);
+    void GetMovementDirection(Asura_AVector3 &xMoveDir) const;
+    void SetMovementDirection(const Asura_AVector3 &xMoveDir, const float fServerTime);
+    void GetMovementDirectionInterpolationData(float &fMinAngVel, float &fMaxAngVel, float &fMaxAngleForMinAngVel, float &fMinAngleForMaxAngVel) const;
+    void SetMovementDirectionInterpolationData(const float fMinAngVel, const float fMaxAngVel, const float fMaxAngleForMinAngVel, const float fMinAngleForMaxAngVel);
+    void ResetMovementDirectionInterpolationData();
+    virtual bool DoesntUpdateRemotePositionWhenDeadAndIsDead() const;
+    void GetEyesPosition(Asura_Vector_3 &xPosition, const bool bUseCachedData) const;
+    static void GetApproximateEyesPosition(const Sniper2_ClientEntity_Actor *pxClientActor, const Asura_Matrix_3x3 &xOrientation, Asura_Vector_3 &xPosition);
+    void GetChestPosition(Asura_Vector_3 &xPosition, const bool bUseCachedData) const;
+    static void GetApproximateChestPosition(const Sniper2_ClientEntity_Actor *pxClientActor, const Asura_Matrix_3x3 &xOrientation, Asura_Vector_3 &xPosition);
+    bool IsIdleForAutoCenter() const;
+    void SetIdleForFidget(bool bSet);
+    bool IsIdleForFidget() const;
+    unsigned int GetForcedFidgetOverride() const;
+    virtual Sniper2_InventoryWeapon_RangedWeapon *GetCurrentWeapon() const;
+    Sniper2_InventoryWeapon_RangedWeapon *GetCurrentWeaponNoBinos() const;
+    Sniper2_Inventory_Item *GetCurrentItem();
+    const Sniper2_Inventory_Item *GetCurrentItem() const;
+    unsigned short GetFlagsToIgnore() const;
+    void FlagMovementSystemForDestruction();
+    virtual const Sniper2_Actor_AnimStateData *GetCurrentAnimStateData() const; // vtable +0x124
+    virtual const Sniper2_Actor_AnimStateData *GetIdleAnimStateData() const; // vtable +0x128
+    void PlayAnimState();
+    void PauseAnimState();
+    void PlayFlinch(const Sniper2_EntityDamage_ApplyToEntity &xDamage, bool bIsDeathReplacement);
+    void PlayDeathAnim(const Sniper2_EntityDamage_ApplyToEntity &xDamage);
+    bool HandleOnDeathImpact(const Sniper2_EntityDamage_ApplyToEntity &xDamage);
+    bool IsDeathAnimPlaying() const;
+    const Asura_Blueprint *GetDeathOrFlinchBlueprint(bool bIsDeath);
+    unsigned int GetDeathHandPose(bool bLeftHand);
+    unsigned int GetDeathOrFlinchFacialAnim(bool bIsDeathAnim);
+    unsigned int GetDeathOrFlinchAnim(int iBone, const Asura_Vector_3 &xDir, bool bIsDeathAnim, bool bIsFall, bool bIsBlast, bool bLegsDoRandomPick);
+    unsigned int GetDeathOrFlinchAnimForMovement(int iBone, const Asura_Vector_3 &xDir, bool bIsDeathAnim, bool bIsFall, bool bIsBlast, bool bLegsDoRandomPick);
+    void GetFlinchBlend(int iBone, const Asura_Vector_3 &xDir, Sniper2_Flinch_Blend &xBlend);
+    void OnPickup(Sniper2_ClientEntity_Pickup *);
+    void SetOccupiedTurretGuid(unsigned int uGuid);
+    unsigned int GetOccupiedTurretGuid() const;
+    unsigned int GetTargetTurretGuid() const;
+    void SetTargetTurretGuid(unsigned int uGuid);
+    bool IsMounted() const;
+    void ForceDismountTurret();
+    virtual bool IsADeadBody() const;
+    virtual bool IsRagdoll() const; // vtable +0x12C
+    virtual bool MakeRagdoll(const Asura_Vector_3 &xImpactStrength, const Asura_Vector_3 &xImpactPosition, const Asura_Vector_3 *pxRagdollPosOverride, const Asura_Matrix_3x3 *pxRagdollOriOverride);
+    virtual bool IsRagDollAsleep() const;
+    virtual void SetRagDollAsleep() const; // vtable +0x130
+    virtual void WakeUpRagDoll() const; // vtable +0x134
+    void UnmakeRagdoll(const Asura_AnimationFromPose_RootPosAndOriFunctor *pxRagdollPosAndOriFunctor);
+    bool HasDroppedWeapon() const;
+    bool IsReorienting() const;
+    void SetTurnAnimAngularVelocityMultiplier(const float fScale);
+    Asura_Vector_3 GetDownVector() const;
+    Asura_Vector_3 GetForwardVector() const;
+    float GetTurnAnimAngVelScale() const;
+    static void CreateConsoleVars();
+    Asura_Vector_3 GetLastDamageImpulse() const;
+    void GetCameraPosAndOri(Asura_Vector_3 &xPos, Asura_Matrix_3x3 &xOri) const;
+    float GetCameraFOV() const;
+    static Sniper2_ClientEntity_Actor *FindEntity(unsigned int uGUID);
+    static const Asura_Hashed_List<Sniper2_ClientEntity_Actor> *GetList();
+    static const Asura_Hashed_List<Sniper2_ClientEntity_Actor> *GetRagdolledList();
+    unsigned int GetDogTagThiefId() const;
+    bool GetHUDInfoShowDogTagTheftMessage() const;
+    void UpdateHUDInfo();
+    void InitialiseVocalsFromBlueprint(unsigned int uActorSoundsType, unsigned int uActorSoundsBPHash);
+    void TriggerVocalEvent(Sniper2_ClientEntity_Actor::Sniper2_VocalEvent eVocalEvent);
+    Sniper2_ClientEntity_Actor::Sniper2_VocalEvent GetCurrentVocalisationEvent();
+    bool IsPlayingVocalisation();
+    Sniper2_ClientEntity_Actor::Sniper2_AuralMode GetAuralMode();
+    void SetAuralMode(Sniper2_ClientEntity_Actor::Sniper2_AuralMode eAuralMode);
+    void UpdateAuralMode();
+    void SetAuralModeThreshold(float fAuralModeThreshold);
+    float GetIncapacitatedTimer() const;
+    float GetResuscitationTimer() const;
+    float GetResuscitationTime() const;
+    bool IsBeingResuscitated() const;
+    void SetIsBeingResuscitated(bool);
+    bool IsResuscitating() const;
+    void SetResuscitating(bool bResuscitating);
+    unsigned int GetResuscitationTarget();
+    void SetResuscitationTarget(unsigned int uGuid);
+    bool IsResuscitationComplete() const;
+    void ClearResuscitationCompleteFlag();
+    bool IsSearchingCorpse() const;
+    void SetIsSearchingCorpse(bool bSearching);
+    void SetSearchingCorpseGuid(unsigned int uCorpseGuid);
+    bool IsUsingCrate() const;
+    void SetIsUsingCrate(bool bUsing);
+    void SetUsingCrateGuid(unsigned int uCrateGuid);
+    unsigned int GetSkinHashIDByIndex(unsigned int uIndex) const;
+    void SetSkinHashIDByIndex(unsigned int, unsigned int);
+    unsigned int GetFaceHash() const;
+    void SetBulletCamActive(const bool);
+    float GetSpawnTimeStamp();
+    static float GetImpactCameraOffset(Sniper2_Fall_Type eType);
+    static bool s_bShowSectionBB;
+    static int s_iBodyPartToShow;
+    static bool s_bShowBodyLOSMesh;
+    static float s_fExistingRagdollHitModifier;
+    static float s_fRagdollInitialImpulseModifier;
+    virtual unsigned int GetSurfaceTypeHash() const;
+    static bool TestRayAgainstTargetingSpheres(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection, const float fMaxRange, const unsigned int uGuidToIgnore, unsigned int *const puFirstHitGuid, float *const pfFirstHitDistance, float *const pfHitRadiusParametric);
+    float GetInnerTargetingRadius() const;
+    float GetOuterTargetingRadius() const;
+    Sniper2_Focus_History &GetFocusHistory();
+    const Sniper2_Focus_History &GetFocusHistory() const;
+    bool GetForcedMovementInput(Asura_Vector_3 &xDirection, Sniper2_MovementSpeed &eSpeed) const;
+    const Sniper2_Actor_AnimStateData *GetCurrentAnimStateOverride() const;
+    unsigned int GetCurrentAIStateInfo() const;
+    virtual float GetCurrentAIVisionTimer(unsigned int uPlayer) const;
+    virtual unsigned int GetCurrentAlertState() const;
+    Sniper2_CoverState GetActorCoverState() const;
+    Sniper2_CoverState GetCoverState(bool bIgnoreMoveOverride) const;
+    virtual void FetchCurrentMetaTagContext(Asura_MetaTag_Query &xQuery) const;
+    bool IsInitiallyAlerted() const;
+    void ChangeWeaponLoweredTimer();
+    virtual bool GetBlueprintValueForCurrentMovementState(const Asura_Blueprint *pxBlueprint, const unsigned int uParameterHash, Asura_Value &xValue, bool bCoverAsOneState) const; // vtable +0x138
+    virtual bool GetBlueprintValueForCurrentMovementStateAndSpeed(const Asura_Blueprint *pxBlueprint, const unsigned int uParameterHash, Asura_Value &xValue, bool bCoverAsOneState) const; // vtable +0x13C
+    bool GetActionDeltaAnimForCurrentStateFromBP(const Asura_Blueprint *pxBlueprint, const unsigned int uParameterHash, Asura_Value &xValue, bool bCoverAsOneState) const;
+    unsigned int GetLoadoutBP() const;
+    float GetMaxHealth() const;
+    void SetRagdollWakeOnContact(bool bWake);
+    virtual void RegisterControlledByBulletCam(const Asura_Vector_3 &xPredictedPosition, const Asura_Matrix_3x3 &xPredictedOrientation, const bool bFatalHit, const bool bFirer, const bool bIndirectRegistration);
+    virtual void UnregisterControlledByBulletCam();
+    virtual bool UnlinkFromParent(float fServerTime);
+    void SetSuppressDamageEffectMessages(bool bSuppress);
+    void ActivateBulletCamAnimUpdates();
+    void AllowNormalDeathAnimInBulletCam();
+    void PlayDeathAnimFromBulletCam(const Sniper2_EntityDamage_ApplyToEntity &xDamage);
+    bool IsBulletCamAnimUpdateAllowed() const;
+    void ApplyBoneDamage(const int iBoneID, const unsigned int uAttackerGuid);
+    void AcquirePhysicsHandler(Sniper2_Actor_PhysicsObjectHandler *&pxPhysicsHandler, Asura_Physics_Object *&pxPhysicsObject);
+    void ReturnPhysicsHandler(Sniper2_Actor_PhysicsObjectHandler *&pxPhysicsHandler, Asura_Physics_Object *&pxPhysicsObject);
+    void SetEmergencyIgnorePhysicsHandle(int xHandle);
+    bool IsPlayerOnGS2() const;
+    bool IsPlayerThrowingGrenadeFromCover() const;
+    void SetPlayerThrowingGrenadeFromCover(bool bThrow);
+    void SetVehicleDismountAnim(unsigned int uAnimHash);
+    unsigned int GetVehicleDismountAnim() const;
+    unsigned int GetTrooperDismountStandAnim() const;
+    unsigned int GetTrooperDismountWalkAnim() const;
+    unsigned int GetTrooperDismountExitBackAnim() const;
+    unsigned int GetTrooperDismountExitOverAnim() const;
+    unsigned int GetTrooperDismountExitBehindAnim() const;
+    unsigned int GetTrooperDismountExitLandAnim() const;
+    unsigned int GetVehicleGuid() const;
+    void DismountVehicle();
+    bool ShouldDismountVehicle() const;
+    bool ShouldTrooperDismountVehicleBack() const;
+    bool ShouldTrooperDismountVehicleSide() const;
+    void SetIsTrooperPassenger(bool);
+    bool GetIsTrooperPassenger() const;
+    unsigned int GetWalkToExitMarkerHash() const;
+    unsigned int GetDismountExitMarkerHash() const;
+    unsigned int GetTankCommanderIdleAnim() const;
+    unsigned int GetTankCommanderEmergeAnim() const;
+    unsigned int GetTankCommanderEmergedIdleAnim() const;
+    unsigned int GetTankCommanderUnemergeAnim() const;
+    bool ShouldEmerge() const;
+    bool ShouldUnemerge() const;
+    void SetShouldEmerge(bool bVal);
+    void SetShouldUnemerge(bool bVal);
+    bool GetSoundMasked() const;
+    bool GetCorpseSearched() const;
+    void SetCorpseSearched(bool bSet);
+    bool GetHighPriorityRagdoll() const;
+    bool Pickup(Sniper2_ClientEntity_Pickup *pxPickup, bool bAutoOnly);
+    bool IsAISniper() const;
+    unsigned int GetCurrentAITargetGuid() const;
+    bool GetIsTankCommander() const;
+    bool GetIsTruckDriver() const;
+    bool GetIsTruckFrontPassenger() const;
+    bool GetIsTruckTrooper1() const;
+    bool GetIsTruckTrooper2() const;
+    bool GetIsTruckTrooper3() const;
+    bool GetIsTruckTrooper4() const;
+    bool GetIsTruckTrooper5() const;
+    bool GetIsTruckTrooper6() const;
+    bool GetIsCarDriver() const;
+    bool GetIsCarFrontPassenger() const;
+    bool GetIsCarBackPassenger1() const;
+    bool GetIsCarBackPassenger2() const;
+    bool GetIsVehiclePassenger() const;
+    bool IsInsideExplodingVehicle();
+    virtual bool SupportsTagging() const;
+    unsigned int GetMultikillBulletCamBlueprint(unsigned int uNumKills) const;
+    void OnCorpseSearched();
+    virtual bool IsXRaySupported() const;
+    virtual bool IsHostileToPlayer(bool bCheckAlive) const;
+    virtual void GetBulletImpactCamPreferredInitialDirection(Asura_Vector_3 &xPreferredDir, const Asura_Vector_3 &xImpactPos) const;
+    Asura_Ragdoll_Wrapper *GetRagdollWrapper() const;
+    static void SetUseBoundingBoxForTaggingLOS();
+    static void UnsetUseBoundingBoxForTaggingLOS();
+protected:
+    Sniper2_ClientEntity_Actor(unsigned short usClassification);
+    virtual ~Sniper2_ClientEntity_Actor();
+    const Sniper2_Collision_Descriptor *GetDefaultCollisionDescriptor();
+    virtual void OnEntityActivate();
+    virtual void OnEntityDeactivate();
+    virtual bool HandlesOwnLOSWhenAttached() const;
+    virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint);
+    virtual Axon_GS2_AnimSequenceData_Handler *CreateAnimSequenceHandler();
+    void DeteatchGS2Attachment();
+    unsigned int GetGS2Attachment();
+    virtual void OnApplyDamage(const Sniper2_EntityDamage_ApplyToEntity &xDamage, const bool bJustDied);
+    virtual void MakeDead();
+    virtual void OnDeath(const Sniper2_EntityDamage_ApplyToEntity &xDamage);
+    bool ProcessVehiclePassengerDeath(const Sniper2_EntityDamage_ApplyToEntity &xDamage);
+    bool ProcessVehiclePassengerFlinch(const Sniper2_EntityDamage_ApplyToEntity &xDamage);
+    void HandlePlayerKillStats(const Sniper2_EntityDamage_ApplyToEntity &xDamage);
+    void HandleHeadImpact();
+    void TriggerHeadExplode();
+    void InitialiseInventorySystem();
+    virtual bool InitialiseMovementSystem();
+    virtual void CreateAnimationHandler(); // vtable +0x140
+    virtual void Render();
+    virtual void RenderShadow();
+    virtual void GetRenderAABB(Asura_Bounding_Box &xAABB) const;
+    virtual void UpdateAnimation();
+    virtual void UpdateMovement(); // vtable +0x144
+    virtual void UpdateAimDirection(); // vtable +0x148
+    virtual Asura_Quat UpdateOrientation(); // vtable +0x14C
+    virtual void GetDesiredForwardMovementDirection(Asura_AVector3 &xDirection) const; // vtable +0x150
+    virtual void OnBeginLanding(const float fFallDistance); // vtable +0x154
+    virtual void UpdateFalling(const Asura_Move *pxCurrentMove); // vtable +0x158
+    virtual void OnEndFalling(); // vtable +0x15C
+    virtual void ProcessClientUpdate(const Sniper2_Message_Actor_ClientUpdate *pxData, float fServerTime, bool bProcessPosAndOri); // vtable +0x160
+    virtual void HandleEndFalling(const float fFallDistance); // vtable +0x164
+    void MakeRagdollForStartDead();
+    void DestroyRagdollForStartDead();
+    virtual void InitialiseAnimations(); // vtable +0x168
+    virtual void HandleAnimFlags(); // vtable +0x16C
+    void RequestVocalEffectChange(Sniper2_ClientEntity_Actor::Sniper2_VocalEvent eVocalEvent);
+    void UpdateVocalEffectState();
+    void UpdatePickups();
+    void SendPickupMessage(unsigned int uPickup);
+    void UpdateCrateUse();
+    virtual bool ShouldCreateDamageEffect(const Sniper2_EntityDamage_ApplyDirectional &xDamage) const;
+    virtual unsigned int SetDetailedLOSSkin();
+    virtual void UnsetDetailedLOSSkin();
+    void ForceDropBody();
+    /* 0x007C */ Sniper2_Vertebrate_AnimationHandler *m_pxAnimationHandler;
+    /* 0x0080 */ Sniper2_Actor_Camera *m_pxActorCamera;
+    /* 0x0084 */ Sniper2_Actor_HUDHandler *m_pxHUDHandler;
+    /* 0x0088 */ Sniper2_Inventory_System *m_pxInventorySystem;
+    /* 0x008C */ Sniper2_Actor_PhysicsObjectHandler *m_pxPhysicsObjectHandler;
+    /* 0x0090 */ Sniper2_Actor_MoveTestsHandler *m_pxMoveTestsHandler;
+    /* 0x0094 */ Sniper2_Actor_HeartRateHandler *m_pxHeartRateHandler;
+    /* 0x0098 */ Sniper2_Direction_Interpolator *m_pxMoveDirInterpolator;
+    /* 0x009C */ unsigned int m_uLoadoutBP;
+    /* 0x00A0 */ Asura_Vector_3 m_xAimDirection;
+    /* 0x00AC */ Asura_Vector_3 m_xMovementDirection;
+    /* 0x00B8 */ float m_fMovementDirectionMinAngVel;
+    /* 0x00BC */ float m_fMovementDirectionMaxAngVel;
+    /* 0x00C0 */ float m_fMovementDirectionMaxAngleForMinAngVel;
+    /* 0x00C4 */ float m_fMovementDirectionMinAngleForMaxAngVel;
+    /* 0x00C8 */ float m_fInitialMinAngVel;
+    /* 0x00CC */ float m_fInitialMaxAngVel;
+    /* 0x00D0 */ float m_fInitialMaxAngleForMinAngVel;
+    /* 0x00D4 */ float m_fInitialMinAngleForMaxAngVel;
+    /* 0x00D8 */ Sniper2_Focus_History m_xFocusHistory;
+    /* 0x00F0 */ float m_fCurrNearFocusDistance;
+    /* 0x00F4 */ float m_fCurrFarFocusDistance;
+    /* 0x00F8 */ Asura_Vector_3 m_xFirstImpact;
+    /* 0x0104 */ bool m_bIsRagdoll;
+    /* 0x0108 */ float m_fTurnAnimAngVelScale;
+    union {
+        /* 0x010C */ unsigned int m_uActorFlags;
+        struct {
+            /* 0x010C:0 */ unsigned int m_eGroundType : 2;
+            /* 0x010C:2 */ unsigned int m_bIsPlayer : 1;
+            /* 0x010C:3 */ unsigned int m_bIsLocalPlayerFromCreateMessage : 1;
+            /* 0x010C:4 */ unsigned int m_bIsAIActor : 1;
+            /* 0x010C:5 */ unsigned int m_bIsAiming : 1;
+            /* 0x010C:6 */ unsigned int m_bIsFalling : 1;
+            /* 0x010C:7 */ unsigned int m_bIsUsingBinoculars : 1;
+            /* 0x010C:8 */ unsigned int m_bDeadBody : 1;
+            /* 0x010C:9 */ unsigned int m_bDestroyMovementSystem : 1;
+            /* 0x010C:10 */ unsigned int m_bIsIdleForFidget : 1;
+            /* 0x010C:11 */ unsigned int m_bIsFallingToDeath : 1;
+            /* 0x010C:12 */ unsigned int m_bRightFootForward : 1;
+            /* 0x010C:13 */ unsigned int m_bForceMovementDirection : 1;
+            /* 0x010C:14 */ unsigned int m_bMakeNextStateTransitionInstant : 1;
+            /* 0x010C:15 */ unsigned int m_bBulletCamAnimUpdateAllowed : 1;
+            /* 0x010C:16 */ unsigned int m_bBulletCamAllowNormalDeathAnim : 1;
+            /* 0x010C:17 */ unsigned int m_bBulletCamDeathAnimPlaying : 1;
+            /* 0x010C:18 */ unsigned int m_bPlayerOnGS2 : 1;
+            /* 0x010C:19 */ unsigned int m_bPlayerCoverGrenadeThrow : 1;
+            /* 0x010C:20 */ unsigned int m_bAwareOfPlayer1 : 1;
+            /* 0x010C:21 */ unsigned int m_bAwareOfPlayer2 : 1;
+            /* 0x010C:22 */ unsigned int m_bAtWindow : 1;
+            /* 0x010C:23 */ unsigned int m_bCorpseSearched : 1;
+            /* 0x010C:24 */ unsigned int m_bSoundMasked : 1;
+            /* 0x010C:25 */ unsigned int m_bIsAISniper : 1;
+            /* 0x010C:26 */ unsigned int m_bHighPriorityRagdoll : 1;
+            /* 0x010C:27 */ unsigned int m_bIsInitiallyAlerted : 1;
+            /* 0x010C:28 */ unsigned int m_bIsInsideExplodingVehicle : 1;
+            /* 0x010C:29 */ unsigned int m_bSuppressDamageEffectMessages : 1;
+        };
+    };
+    union {
+        /* 0x0110 */ unsigned int m_uVehiclePassengerFlags;
+        struct {
+            /* 0x0110:0 */ unsigned int m_bIsTankCommander : 1;
+            /* 0x0110:1 */ unsigned int m_bIsTruckDriver : 1;
+            /* 0x0110:2 */ unsigned int m_bIsTruckFrontPassenger : 1;
+            /* 0x0110:3 */ unsigned int m_bIsTruckTrooper1 : 1;
+            /* 0x0110:4 */ unsigned int m_bIsTruckTrooper2 : 1;
+            /* 0x0110:5 */ unsigned int m_bIsTruckTrooper3 : 1;
+            /* 0x0110:6 */ unsigned int m_bIsTruckTrooper4 : 1;
+            /* 0x0110:7 */ unsigned int m_bIsTruckTrooper5 : 1;
+            /* 0x0110:8 */ unsigned int m_bIsTruckTrooper6 : 1;
+            /* 0x0110:9 */ unsigned int m_bIsCarDriver : 1;
+            /* 0x0110:10 */ unsigned int m_bIsCarFrontPassenger : 1;
+            /* 0x0110:11 */ unsigned int m_bIsCarBackPassenger1 : 1;
+            /* 0x0110:12 */ unsigned int m_bIsCarBackPassenger2 : 1;
+        };
+    };
+    /* 0x0114 */ Sniper2_ClientEntity_Actor::AimDirectionUsage m_aeAimDirectionUsage[3];
+    /* 0x0120 */ Asura_AVector3 m_axTargetAimDirection[3];
+    /* 0x0150 */ float m_afAimDirectionLimitAngle[3][4];
+    /* 0x0180 */ float m_afAimDirectionAngVel[3];
+    /* 0x0190 */ Asura_AVector3 m_xOldFwdForAimDirReset;
+    /* 0x01A0 */ bool m_bGotOldFwdForAimDirReset;
+    /* 0x01A2 */ unsigned short m_usFlagsToIgnore;
+    /* 0x01A4 */ unsigned int m_uPlayerInfoGuid;
+    /* 0x01A8 */ unsigned int m_uLastPlayerInfoGuid;
+    /* 0x01AC */ unsigned int m_uDeadAnimHashID;
+    /* 0x01B0 */ Sniper2_CoverState m_eCoverState;
+    /* 0x01B4 */ bool m_bFacingRightBeforeMove;
+    /* 0x01B5 */ bool m_bFacingLeftBeforeMove;
+    /* 0x01B8 */ Sniper2_MovementSpeed m_eMovementSpeed;
+    /* 0x01BC */ Sniper2_MovementSpeed m_ePreviousMovementSpeed;
+    /* 0x01C0 */ Sniper2_ActorStance m_eActorStance;
+    /* 0x01C4 */ Sniper2_ActorStance m_ePreviousStance;
+    /* 0x01C8 */ Sniper2_ActorStance m_ePreviousFramesStance;
+    /* 0x01CC */ Sniper2_ActorStance m_eStanceCoverTransitionPending;
+    /* 0x01D0 */ float m_fStanceChangeDelay;
+    /* 0x01D4 */ bool m_bStanceValid;
+    /* 0x01D8 */ float m_fTimeFalling;
+    /* 0x01DC */ float m_fYPosAtFallStart;
+    /* 0x01E0 */ unsigned int m_uDogTagThiefId;
+    /* 0x01E4 */ float m_fInnerTargetingRadius;
+    /* 0x01E8 */ float m_fOuterTargetingRadius;
+    /* 0x01EC */ unsigned int m_uTargetTurret;
+    /* 0x01F0 */ unsigned int m_uOccupiedTurretGuid;
+    /* 0x01F4 */ unsigned int m_uVehicleDismountAnim;
+    /* 0x01F8 */ unsigned int m_uTrooperDismountStandAnim;
+    /* 0x01FC */ unsigned int m_uTrooperDismountWalkAnim;
+    /* 0x0200 */ unsigned int m_uTrooperDismountExitBackAnim;
+    /* 0x0204 */ unsigned int m_uTrooperDismountExitOverAnim;
+    /* 0x0208 */ unsigned int m_uTrooperDismountExitBehindAnim;
+    /* 0x020C */ unsigned int m_uTrooperDismountExitLandAnim;
+    /* 0x0210 */ unsigned int m_uWalkToExitMarkerHash;
+    /* 0x0214 */ unsigned int m_uDismountExitMarkerHash;
+    /* 0x0218 */ unsigned int m_uVehicleGuid;
+    /* 0x021C */ bool m_bDismountVehicle;
+    /* 0x021D */ bool m_bTrooperDismountVehicleViaBack;
+    /* 0x021E */ bool m_bTrooperDismountVehicleViaSide;
+    /* 0x021F */ bool m_bIsTrooperPassenger;
+    /* 0x0220 */ unsigned int m_uTankCommanderIdleAnim;
+    /* 0x0224 */ unsigned int m_uTankCommanderEmergeAnim;
+    /* 0x0228 */ unsigned int m_uTankCommanderEmergedIdleAnim;
+    /* 0x022C */ unsigned int m_uTankCommanderUnemergeAnim;
+    /* 0x0230 */ bool m_bShouldEmerge;
+    /* 0x0231 */ bool m_bShouldUnemerge;
+    /* 0x0232 */ bool m_bProneTriggerTransitionPending;
+    /* 0x0234 */ unsigned int m_uForcedFidgetTemplateOverride;
+    /* 0x0238 */ bool m_bDeadBodyHasBeenMoved;
+    /* 0x023C */ float m_fRagdollTimer;
+    /* 0x0240 */ bool m_bDroppedWeapon;
+    /* 0x0244 */ int m_xEmergencyIgnorePhysHandle;
+    /* 0x0248 */ unsigned int m_uPickUpSound;
+    /* 0x024C */ unsigned int m_uPickUpSoundDirect;
+    static bool s_bUseBoundingBoxForTaggingLOSTest;
+private:
+    static void IntialiseFallTypesData();
+    void DestroyMovementSystem();
+    void UpdateAimDirFromCamera(Asura_AVector3 &xAimDir, const Asura_AMatrix3x3 &xClientOri);
+    void DetachItemsAndShutdownInventory();
+    void SetPlayerOnGS2(bool bOnGS2);
+    Sniper2_Actor_PhysicsObjectHandler *GetControllingPhysicsObjectHandlerHelper() const;
+    unsigned int GetCorpseSearcher() const;
+public:
+    typedef Sniper2_ClientEntity_PhysicalObject PARENT;
+private:
+    /* 0x0250 */ float m_fCollectPickupMessageTimeStamp;
+    /* 0x0254 */ Asura_Vector_3 m_xImpactStrengthForRagdoll;
+    /* 0x0260 */ Asura_Vector_3 m_xImpactPosForRagdoll;
+    /* 0x026C */ Asura_Vector_3 m_xLastDamageImpulse;
+    /* 0x0278 */ bool m_bHUDInfo_ShowDogTagTheftMessage;
+    /* 0x027C */ float m_fDogTagThiefMessageTimer;
+    /* 0x0280 */ int m_uCurrentVocalHandle;
+    /* 0x0284 */ Sniper2_ClientEntity_Actor::Sniper2_VocalEvent m_eCurrentVocalEvent;
+    /* 0x0288 */ unsigned int m_auVocalSoundHashes[18];
+    /* 0x02D0 */ bool m_bVocalsDisabled;
+    /* 0x02D4 */ int m_uLowHealthSoundHandle;
+    /* 0x02D8 */ unsigned int m_uLowHealthSoundHash;
+    /* 0x02DC */ unsigned int m_uDeathStingSoundHash;
+    /* 0x02E0 */ Sniper2_ClientEntity_Actor::Sniper2_AuralMode m_eAuralMode;
+    /* 0x02E4 */ float m_fAuralModeTimer;
+    /* 0x02E8 */ float m_fAuralModeThreshold;
+    /* 0x02EC */ float m_fPickupDelayTimer;
+    /* 0x02F0 */ bool m_bIsTired;
+    /* 0x02F4 */ float m_fTiredTimer;
+    /* 0x02F8 */ float m_fTiredThreshold;
+    /* 0x02FC */ float m_fIncapacitatedTimer;
+    /* 0x0300 */ float m_fIncapacitatedTime;
+    /* 0x0304 */ unsigned int m_uResuscitationTarget;
+    /* 0x0308 */ bool m_bIsResuscitating;
+    /* 0x0309 */ bool m_bResuscitationComplete;
+    /* 0x030A */ bool m_bIsBeingResuscitated;
+    /* 0x030C */ float m_fResuscitationTimer;
+    /* 0x0310 */ float m_fResuscitationTime;
+    /* 0x0314 */ bool m_bBulletCamActive;
+    /* 0x0315 */ bool m_bIsSearchingCorpse;
+    /* 0x0318 */ unsigned int m_uCorpseSearchGuid;
+    /* 0x031C */ float m_fCorpseSearchTimer;
+    /* 0x0320 */ bool m_bIsUsingCrate;
+    /* 0x0324 */ unsigned int m_uCrateGuid;
+    /* 0x0328 */ bool m_bIsCarryingBody;
+    /* 0x032C */ unsigned int m_uCarryingBodyGuid;
+    /* 0x0330 */ unsigned int m_uBeingCarriedByGuid;
+    /* 0x0334 */ Sniper2_CarryState m_eCarryState;
+    /* 0x0338 */ unsigned int m_uStealthKillTargetGuid;
+    /* 0x033C */ unsigned int m_uStealthKillerGuid;
+    /* 0x0340 */ unsigned int m_auCharacterSkinHashID[3];
+    /* 0x034C */ unsigned int m_uFacialAnimFaceHash;
+    /* 0x0350 */ unsigned int m_uDetailedLOSSkin;
+    /* 0x0354 */ float m_fPlayerRestartPosAndOriInterpolationScale;
+    /* 0x0358 */ float m_fSpawnTimeStamp;
+    /* 0x035C */ float m_fLowHealthMixerThreshold;
+    /* 0x0360 */ float m_fLowHealthSoundThreshold;
+    /* 0x0364 */ float m_fFallShoutThreshold;
+    /* 0x0368 */ unsigned int m_uCurrentPlayerKnowledgeState;
+    /* 0x036C */ float m_fAIVisionTimer_P1;
+    /* 0x0370 */ float m_fAIVisionTimer_P2;
+    /* 0x0374 */ unsigned int m_uCurrentAlertState;
+    /* 0x0378 */ unsigned int m_uCurrentTorsoFlinch;
+    /* 0x037C */ unsigned int m_uCurrentLegsFlinch;
+    /* 0x0380 */ unsigned int m_uCurrentArmsFlinch;
+    /* 0x0384 */ Sniper2_Interpolator<float> m_xAIVisionTimerInterp_P1;
+    /* 0x03A4 */ Sniper2_Interpolator<float> m_xAIVisionTimerInterp_P2;
+    /* 0x03C4 */ float m_fNoSpeedChangeTimer;
+    /* 0x03C8 */ float m_fMaxHealth;
+    /* 0x03CC */ int m_iSoundMaskingShakeHandle;
+    /* 0x03D0 */ int m_iSprintingShakeHandle;
+    /* 0x03D4 */ unsigned int m_uCorpseSearcher;
+    /* 0x03D8 */ bool m_bSentPlayerDeadMessage;
+    /* 0x03DC */ unsigned int m_uCurrentAITarget;
+    /* 0x03E0 */ float m_fDeathTimer;
+    /* 0x03E4 */ unsigned int m_uGS2AttachID;
+    static float s_afFallDamages[5];
+    static float s_afFallThresholds[5];
+    static float s_fADSDropFallingTimeThreshold;
+    static float s_afImpactCamMinOffset[5];
+    static unsigned int s_auFallShakes[5];
+    static Asura_Hashed_List<Sniper2_ClientEntity_Actor> s_xList;
+    static Asura_Hashed_List<Sniper2_ClientEntity_Actor> s_xRagdolledList;
+};
+
+// guess: PickupSearchFunctor: out-of-line functions in Sniper2_ClientEntity_Actor.cpp (2)
+// pdbx: 0x1621A, 112 bytes
+class PickupSearchFunctor {
+public:
+    bool ShouldStop() const;
+    void operator()(Asura_ClientEntity_PickupObject &xEnginePickup);
+    /* 0x0000 */ float m_fNearestPickupDistance;
+    /* 0x0004 */ Sniper2_ClientEntity_Pickup *m_pxNearestPickup;
+    /* 0x0010 */ Asura_OBB m_xTestBB;
+    /* 0x0060 */ Sniper2_ClientEntity_Actor *m_pxOwner;
+};

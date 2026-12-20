@@ -57,9 +57,16 @@ public:
 // vtable: 0x019BAEB8
 class Asura_Decal_Handler {
 public:
-    Asura_Decal_Handler();
-    virtual ~Asura_Decal_Handler();
-    void Reset();
+    // match: 0x013C9F00
+    Asura_Decal_Handler() : m_pxFirstDecalBuffer(NULL) {}
+    // match: 0x013C9FC0
+    virtual ~Asura_Decal_Handler() { Reset(); }
+    // match: 0x013CA020
+    void Reset()
+    {
+        delete m_pxFirstDecalBuffer;
+        m_pxFirstDecalBuffer = NULL;
+    }
     virtual void Platform_Render();
     void Platform_AddStrip(const Asura_Decal_Vertex *, unsigned int, const Asura_SphericalHarmonics_Order2_RGB &, const Asura_Decal_Template *);
 
@@ -76,7 +83,8 @@ public:
     static void Render();
     static void RenderDebugInfo();
     static void AddDecal(const Asura_Decal_CreationParams &, bool);
-    static const Asura_Decal_Template *GetDecalTemplate(unsigned int);
+    // match: 0x013C8B30
+    static const Asura_Decal_Template *GetDecalTemplate(unsigned int uTemplateID) { return Project_GetDecalTemplate(uTemplateID); }
 
 private:
     static unsigned int ClipPolyToPlane(Asura_Decal_Vertex *, unsigned int, Asura_Decal_Vertex *, Asura_Vector_3 &, float);
@@ -91,8 +99,10 @@ public:
     static void CalculateNormalTangentAndBinormal(const Asura_Vector_3 *, const Asura_Vector_2 *, Asura_Vector_3 &, Asura_Vector_3 &, Asura_Vector_3 &);
     static const Asura_Decal_Material *Project_GetDecalMaterial(unsigned int);
     static Asura_Vector_3 s_xCurrentDecalNormal;
-    static Asura_Vector_3 &GetCurrentDecalNormal();
-    static Asura_Decal_Handler &GetCurrentHandler();
+    // match: 0x013CF290
+    static Asura_Vector_3 &GetCurrentDecalNormal() { return s_xCurrentDecalNormal; }
+    // match: 0x013CA1B0
+    static Asura_Decal_Handler &GetCurrentHandler() { return *s_pxHandler; }
 
 private:
     static Asura_Decal_Handler *s_pxHandler;
@@ -106,9 +116,12 @@ public:
     void SetScale(const float);
     void SetRotation(const float);
     void SetMatchingMaterialID(const unsigned int);
-    float GetScale() const;
-    float GetRotation() const;
-    unsigned int GetMatchingMaterialID() const;
+    // match: 0x013C9550
+    float GetScale() const { return m_fScale; }
+    // match: 0x013C8FD0
+    float GetRotation() const { return m_fRotation; }
+    // match: 0x013C9590
+    unsigned int GetMatchingMaterialID() const { return m_uMatchingMaterialID; }
 protected:
     Asura_Decal_Properties_Base(const Asura_Decal_Properties_Base &);
     Asura_Decal_Properties_Base(const float, const float, const unsigned int);
@@ -155,26 +168,42 @@ public:
     void SetDecalSetHash(const unsigned int);
     void SetDecalIndex(const int);
     unsigned int GetDecalSetHash() const;
-    int GetDecalIndex() const;
+    // match: 0x013C8DB0
+    int GetDecalIndex() const { return m_iDecalIndex; }
     typedef Asura_Decal_Properties_Base PARENT; // 0x10AA5
 private:
     /* 0x000C */ unsigned int m_uDecalSetHash;
     /* 0x0010 */ int m_iDecalIndex;
 };
 
+class Asura_DecalTemplateID_Properties : public Asura_Decal_Properties_Base {
+    Asura_DecalTemplateID_Properties();
+public:
+    Asura_DecalTemplateID_Properties(const Asura_DecalTemplateID_Properties &);
+    Asura_DecalTemplateID_Properties(const unsigned int, const float, const float, const unsigned int);
+    Asura_DecalTemplateID_Properties &operator=(const Asura_DecalTemplateID_Properties &);
+    void Pack(Asura_BitPacker &) const;
+    void Unpack(Asura_BitUnpacker &);
+    void SetDecalTemplateID(const unsigned int);
+    // match: 0x013C8AF0
+    unsigned int GetDecalTemplateID() const { return m_uDecalTemplateID; }
+    typedef Asura_Decal_Properties_Base PARENT;
+private:
+    /* 0x000C */ unsigned int m_uDecalTemplateID;
+};
 
-
-
-
-
-
-
-
-
-
-
-class Asura_DecalTemplate_Properties;
-class Asura_DecalTemplateID_Properties;
+class Asura_DecalTemplate_Properties : public Asura_Decal_Properties_Base {
+    Asura_DecalTemplate_Properties();
+public:
+    Asura_DecalTemplate_Properties(const Asura_DecalTemplate_Properties &);
+    Asura_DecalTemplate_Properties(const Asura_Decal_Template &, const float, const float, const unsigned int);
+    // match: 0x013C8BF0
+    const Asura_Decal_Template &GetDecalTemplate() const { return m_xDecalTemplate; }
+    typedef Asura_Decal_Properties_Base PARENT;
+private:
+    /* 0x000C */ const Asura_Decal_Template &m_xDecalTemplate;
+    Asura_DecalTemplate_Properties &operator=(const Asura_DecalTemplate_Properties &);
+};
 
 class Asura_Decal_CreationParams {
     Asura_Decal_CreationParams();
@@ -189,15 +218,24 @@ public:
     Asura_Decal_CreationParams(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_DecalSet_Properties &);
     Asura_Decal_CreationParams(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_DecalSet_Properties &);
     Asura_Decal_CreationParams(const Asura_Decal_CreationParams &);
-    void SetDataAsInvalid();
-    bool IsDataValid() const;
-    const Asura_Decal_Template &GetDecalTemplate() const;
-    void GetPosition(Asura_Vector_3 &) const;
-    void GetSurfaceNormal(Asura_Vector_3 &) const;
-    void GetOrientation(Asura_Matrix_3x3 &) const;
-    float GetScale() const;
-    unsigned int GetMatchingMaterialID() const;
-    bool HasMatchingMaterialID() const;
+    // match: 0x013C95D0
+    void SetDataAsInvalid() { m_pxDecalTemplate = NULL; }
+    // match: 0x013CBCB0
+    bool IsDataValid() const { return m_pxDecalTemplate != NULL; }
+    // match: 0x013CBD00
+    const Asura_Decal_Template &GetDecalTemplate() const { return *m_pxDecalTemplate; }
+    // match: 0x013CBD40
+    void GetPosition(Asura_Vector_3 &xPosition) const { xPosition = m_xPosition; }
+    // match: 0x013CBDA0
+    void GetSurfaceNormal(Asura_Vector_3 &xNormal) const { xNormal = m_xOrientation.GetColumn2(); }
+    // match: 0x013CBE10
+    void GetOrientation(Asura_Matrix_3x3 &xOrientation) const { xOrientation = m_xOrientation; }
+    // match: 0x013CBE70
+    float GetScale() const { return m_fScale; }
+    // match: 0x013CBEB0
+    unsigned int GetMatchingMaterialID() const { return m_uMatchingMaterialID; }
+    // match: 0x013CBEF0
+    bool HasMatchingMaterialID() const { return m_uMatchingMaterialID != 0; }
 private:
     /* 0x0000 */ const Asura_Decal_Template *m_pxDecalTemplate;
     /* 0x0004 */ Asura_Vector_3 m_xPosition;

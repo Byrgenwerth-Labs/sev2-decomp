@@ -58,7 +58,6 @@ public:
     void Clear();
     bool PopBack();
     bool PopFront();
-    T &operator[](const unsigned int uIndex);
 
 
 
@@ -161,8 +160,9 @@ public:
 
 
 
-
-
+    // match: 0x0102D050
+    // stop: annotation line 166 blocks 1-line operator[] from sitting on PDB line 166 (1-byte __LINE__ diff; const operator[] owns line 167)
+    T &operator[](const unsigned int uIndex) { ASURA_ASSERT(IsIndexValid(uIndex), "Index out of range"); return m_pxData[uIndex]; }
     // match: 0x00D22D70
     const T &operator[](const unsigned int uIndex) const { ASURA_ASSERT(IsIndexValid(uIndex), "Index out of range"); return m_pxData[uIndex]; }
 
@@ -199,12 +199,13 @@ public:
     ConstIterator GetEnd() const;
     Iterator GetEnd();
 
-    const T *GetBack() const;
-    T *GetBack();
-    const T *GetFront() const;
-    T *GetFront();
-    bool FindIndex(ParamType xTarget, unsigned int &uIndex) const;
-    bool Contains(ParamType xData) const;
+
+    const T *GetBack() const { return (m_uSize == 0) ? NULL : &m_pxData[m_uSize - 1]; }
+    T *GetBack() { return (m_uSize == 0) ? NULL : &m_pxData[m_uSize - 1]; }
+    const T *GetFront() const { return (m_uSize == 0) ? NULL : m_pxData; }
+    T *GetFront() { return (m_uSize == 0) ? NULL : m_pxData; }
+    bool Contains(ParamType xTarget) const { unsigned int uIndex; return FindIndex(xTarget, uIndex); }
+    bool FindIndex(ParamType xTarget, unsigned int &uIndex) const { for (unsigned int u = 0; u < m_uSize; ++u) { if (m_pxData[u] == xTarget) { uIndex = u; return true; } } return false; }
     // match: 0x00D227F0
     Iterator BeginIteration() { return GetBegin(); }
     // match: 0x00D22850
@@ -245,9 +246,8 @@ private:
     T *GetPointerToEnd() { return m_pxData + m_uSize; }
     // match: 0x00D243D0
     const T *GetPointerToBegin() const { return m_pxData; }
+    const T *GetPointerToEnd() const { return m_pxData + m_uSize; }
 };
-
-
 
 
 
@@ -322,21 +322,21 @@ inline Asura_Collection_Vector<T>::~Asura_Collection_Vector()
     Release();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00CDA690
+template <class T>
+inline Asura_Collection_Vector<T> &Asura_Collection_Vector<T>::operator=(const Asura_Collection_Vector<T> &xOther)
+{
+    if (this != &xOther)
+    {
+        Clear();
+        Reserve(xOther.GetCapacity());
+        for (ConstIterator xIterator = xOther.GetBegin(); xIterator.IsIterating(); xIterator.Next())
+        {
+            PushBack(xIterator.GetData());
+        }
+    }
+    return *this;
+}
 
 
 
@@ -816,8 +816,8 @@ inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>:
 {
     return Asura_CollectionIterator_Factory<Iterator>::Create(*this, GetPointerToEnd());
 }
-
-// match: 0x00D04560
+template <class T>
+inline typename Asura_Collection_Vector<T>::ConstIterator Asura_Collection_Vector<T>::GetEnd() const { return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this, GetPointerToEnd()); }// match: 0x00D04560
 template <class T>
 inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>::InsertIndexReturningIterator(const unsigned int uIndex, ParamType xData)
 {
@@ -862,27 +862,6 @@ inline bool Asura_Collection_Vector<T>::Erase(Iterator &xIterator)
     } else {
         return false;
     }
-}
-
-// match: 0x00FA2D80
-template <class T>
-inline bool Asura_Collection_Vector<T>::FindIndex(ParamType xTarget, unsigned int &uIndex) const
-{
-    for (unsigned int u = 0; u < m_uSize; u++) {
-        if (m_pxData[u] == xTarget) {
-            uIndex = u;
-            return true;
-        }
-    }
-    return false;
-}
-
-// match: 0x00FA2E10
-template <class T>
-inline bool Asura_Collection_Vector<T>::Contains(ParamType xTarget) const
-{
-    unsigned int uIndex;
-    return FindIndex(xTarget, uIndex);
 }
 
 #ifdef ASURA_VECTOR_RESTORE_DEBUG_NEW

@@ -886,9 +886,9 @@ bool RenderBoundingBox(const bool bWorldSpace, const bool bIgnoreZBuffer)
 
     return true;
 }
+
 // match: 0x00D5ABB0
-bool RenderFrustum(const bool bWorldSpace, const bool bIgnoreZBuffer)
-{
+bool RenderFrustum(const bool bWorldSpace, const bool bIgnoreZBuffer) {
     float fNearPlane;
     if (!ReadFloat(fNearPlane)) {
 

@@ -12,7 +12,8 @@ public:
     Asura_Physics_Constraint_List(const Asura_Physics_Constraint_List<T> &);
     ~Asura_Physics_Constraint_List();
     Asura_Physics_Constraint_List<T> &operator=(const Asura_Physics_Constraint_List<T> &);
-    Asura_Physics_Constraint_ListNode<T> *GetFirstNode();
+    // match: 0x01139490
+    Asura_Physics_Constraint_ListNode<T> *GetFirstNode() { return m_pxFirstNode; }
     Asura_Physics_Constraint_ListNode<T> *GetLastNode();
     Asura_Physics_Constraint_ListNode<T> *PushFront(const T &);
     Asura_Physics_Constraint_ListNode<T> *PushBack(const T &);

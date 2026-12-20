@@ -14,6 +14,7 @@ void __Asura_Logfile_Retail_Clear(const char *szLogfilePath);
 void __Asura_OutputToDebugger(const char *szFormat, ...);
 
 // guess: each log call adds a scope before the next ucIgnore (GI chunk and AsuraAssert_SetIgnoreAll).
+#define ASURA_LOGFILE_OUTPUT(...) { __Asura_LogfileOutput(__VA_ARGS__); }
 #define ASURA_OUTPUT_TO_DEBUGGER(...) { __Asura_OutputToDebugger(__VA_ARGS__); }
 
 // addr: 0x013F1760

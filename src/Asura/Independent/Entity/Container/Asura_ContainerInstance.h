@@ -42,8 +42,10 @@ private:
     /* 0x0004 */ unsigned int m_uClassificationBits;
     union {
         /* 0x0008 */ unsigned int m_uValidityFlags;
-        /* 0x0008:0 */ unsigned int m_bFlagsValid : 1;
-        /* 0x0008:1 */ unsigned int m_bClassificationBitsValid : 1;
+        struct {
+            /* 0x0008:0 */ unsigned int m_bFlagsValid : 1;
+            /* 0x0008:1 */ unsigned int m_bClassificationBitsValid : 1;
+        };
     };
 };
 

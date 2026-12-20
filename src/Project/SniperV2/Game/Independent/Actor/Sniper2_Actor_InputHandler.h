@@ -228,12 +228,14 @@ protected:
 private:
     union {
         /* 0x0164 */ unsigned int m_uFlags;
-        /* 0x0164:0 */ unsigned int m_bInvertedLook : 1;
-        /* 0x0164:1 */ unsigned int m_eInputSpeed : 3;
-        /* 0x0164:4 */ unsigned int m_bRunningAtWall : 1;
-        /* 0x0164:5 */ unsigned int m_bProneAcknowledged : 1;
-        /* 0x0164:6 */ unsigned int m_bInteractControlConsumed : 1;
-        /* 0x0164:7 */ unsigned int m_bFireControlConsumed : 1;
+        struct {
+            /* 0x0164:0 */ unsigned int m_bInvertedLook : 1;
+            /* 0x0164:1 */ unsigned int m_eInputSpeed : 3;
+            /* 0x0164:4 */ unsigned int m_bRunningAtWall : 1;
+            /* 0x0164:5 */ unsigned int m_bProneAcknowledged : 1;
+            /* 0x0164:6 */ unsigned int m_bInteractControlConsumed : 1;
+            /* 0x0164:7 */ unsigned int m_bFireControlConsumed : 1;
+        };
     };
     Sniper2_Actor_InputHandler &operator=(const Sniper2_Actor_InputHandler &);
     void SetAimType(Sniper2_Actor_InputHandler::AIMING_TYPE eType);

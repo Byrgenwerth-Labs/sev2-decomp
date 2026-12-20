@@ -125,16 +125,18 @@ public:
 private:
     union {
         /* 0x0000 */ unsigned int m_uFlags;
-        /* 0x0000:0 */ unsigned int m_uNumberOfBones : 8;
-        /* 0x0000:8 */ unsigned int m_uNumValidBones : 8;
-        /* 0x0000:16 */ unsigned int m_uNumDeltaBones : 8;
-        /* 0x0000:24 */ unsigned int m_bPositionDataValid : 1;
-        /* 0x0000:25 */ unsigned int m_bPositionDataInWorldspace : 1;
-        /* 0x0000:26 */ unsigned int m_bTweenStartDataValid : 1;
-        /* 0x0000:27 */ unsigned int m_bHasVelocity : 1;
-        /* 0x0000:28 */ unsigned int m_bHasAngularVelocity : 1;
-        /* 0x0000:29 */ unsigned int m_bHasMovementOffset : 1;
-        /* 0x0000:30 */ unsigned int m_bBlendError : 1;
+        struct {
+            /* 0x0000:0 */ unsigned int m_uNumberOfBones : 8;
+            /* 0x0000:8 */ unsigned int m_uNumValidBones : 8;
+            /* 0x0000:16 */ unsigned int m_uNumDeltaBones : 8;
+            /* 0x0000:24 */ unsigned int m_bPositionDataValid : 1;
+            /* 0x0000:25 */ unsigned int m_bPositionDataInWorldspace : 1;
+            /* 0x0000:26 */ unsigned int m_bTweenStartDataValid : 1;
+            /* 0x0000:27 */ unsigned int m_bHasVelocity : 1;
+            /* 0x0000:28 */ unsigned int m_bHasAngularVelocity : 1;
+            /* 0x0000:29 */ unsigned int m_bHasMovementOffset : 1;
+            /* 0x0000:30 */ unsigned int m_bBlendError : 1;
+        };
     };
     /* 0x0004 */ unsigned int m_auBoneDataValid[4];
     /* 0x0014 */ unsigned int m_auBoneDataDelta[4];

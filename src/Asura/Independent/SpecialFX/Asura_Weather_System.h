@@ -3,7 +3,18 @@
 #include "Camera/Asura_Camera.h"
 #include "Core/Asura_String.h"
 
-class Asura_Weather_CylinderVertex;
+class Asura_Weather_CylinderVertex {
+public:
+    /* 0x0000 */ float m_fX;
+    /* 0x0004 */ float m_fY;
+    /* 0x0008 */ float m_fZ;
+    /* 0x000C */ float m_fR;
+    /* 0x0010 */ float m_fG;
+    /* 0x0014 */ float m_fB;
+    /* 0x0018 */ float m_fA;
+    /* 0x001C */ float m_fU;
+    /* 0x0020 */ float m_fV;
+};
 
 class Asura_Weather_CylinderProperties {
 public:
@@ -43,7 +54,63 @@ public:
     static void Render();
     static Asura_Weather_CylinderProperties &GetCurrentWeatherCylinder();
     static void SetWeatherCylinderStrength(float);
-    static unsigned int GetNumWeatherCylinders();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x011E9280
+    // Asura_Weather_System::GetNumWeatherCylinders
+    static unsigned int GetNumWeatherCylinders() { return s_uNumWeatherCylinders; }
     static Asura_Weather_CylinderProperties *GetWeatherCylinder(unsigned int);
     static void SetWeatherCylinder(const unsigned int);
 private:

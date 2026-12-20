@@ -2,9 +2,12 @@
 
 class Asura_BitPacker;
 class Asura_BitUnpacker;
+struct Asura_NetMsg_CompressedPositionSettings;
 class Asura_Quat;
 class Asura_Vector_3;
 class Sniper2_BulletPathNode;
+
+extern const Asura_NetMsg_CompressedPositionSettings Sniper2_NetMsg_CompressedPositionSettings_Normal;
 
 // pdbx: 0x23775, 1 bytes
 class Sniper2_Compression {
@@ -71,3 +74,54 @@ private:
     static unsigned int s_uDamageIndexBits;
     static unsigned int s_uSkinElementBits;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0167C000
+inline unsigned int Sniper2_Compression::GetSkinElementBits() { return s_uSkinElementBits; }
+
+
+
+
+
+// match: 0x01527B60
+inline float Sniper2_Compression::GetMaxDamage() { return 1023.0f; }
+// match: 0x0167BBB0
+inline float Sniper2_Compression::GetMaxFloat() { return 65535.0f; }

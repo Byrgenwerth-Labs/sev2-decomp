@@ -9,11 +9,42 @@ class Asura_Audio_DSPChain;
 class Asura_Audio_Voice;
 class Asura_Audio_Buffer;
 class Asura_LOS_OutputData;
-class Asura_Audio_StreamInfo;
-class Asura_Audio_Reverb;
+class Asura_Audio_StreamInfo {
+    Asura_Audio_StreamInfo(const Asura_Audio_StreamInfo &);
+public:
+    Asura_Audio_StreamInfo();
+    ~Asura_Audio_StreamInfo();
+    /* 0x0000 */ const char *m_szFilename;
+    /* 0x0004 */ const char *m_szPackage;
+    /* 0x0008 */ unsigned int m_uLocation;
+    /* 0x000C */ bool m_bLooping;
+    /* 0x0010 */ unsigned int m_uDLCHash;
+private:
+    Asura_Audio_StreamInfo &operator=(const Asura_Audio_StreamInfo &);
+};
+class Asura_Audio_Reverb {
+public:
+    Asura_Audio_Reverb(const Asura_Audio_Reverb *pxA, const Asura_Audio_Reverb *pxB, const float fLerp);
+    Asura_Audio_Reverb();
+    bool operator==(const Asura_Audio_Reverb &xReverb);
+
+    Asura_String m_xName;
+    int m_iRoom;
+    int m_iRoomHF;
+    float m_fRoomRolloffFactor;
+    float m_fDecayTime;
+    float m_fDecayHFRatio;
+    int m_iReflections;
+    float m_fReflectionsDelay;
+    int m_iReverb;
+    float m_fReverbDelay;
+    float m_fDiffusion;
+    float m_fDensity;
+    float m_fHFReference;
+};
 
 template<typename T> class Asura_TemplateHashTree;
-template<typename T, typename TKey, unsigned int N> class Asura_ResourceSet;
+template<typename T, typename TKey, int N> class Asura_ResourceSet;
 template<typename T, unsigned int N> class Asura_FixedArray;
 
 class Asura_Audio_System {
@@ -209,4 +240,35 @@ private:
     static bool s_bShouldUpdateOcclusion;
     static float s_fOcclusionCPUTimePerFrame;
     static Asura_FixedArray<unsigned int, 4> s_auOcclusionGUIDsToIgnore;
+};
+
+class Asura_ProducerConsumerQueue;
+
+// pdbx: 0x24700, 16 bytes
+class Asura_Audio_Buffer {
+public:
+    Asura_Audio_Buffer();
+    virtual ~Asura_Audio_Buffer();
+    bool IsFlaggedForDynamicLoad() const;
+    virtual bool IsLoaded() const = 0;
+    void IncrementReferenceCount();
+    void DecrementReferenceCount();
+protected:
+    static Asura_ProducerConsumerQueue s_xBufferLoadQueue;
+    virtual void DynamicLoad_Internal() = 0;
+    virtual void DynamicUnload_Internal() = 0;
+    unsigned int GetReferenceCount() const;
+    void WaitToBeUnloaded(float fTime);
+    void SetDynamicLoadSourceFile(const char *const szFilename, unsigned int uOffset);
+    const char *GetSourceFile() const;
+    unsigned int GetSourceFileOffset() const;
+private:
+    static unsigned int AddSourceFile(const char *const szFilename);
+    static void RemoveSourceFile(unsigned int uHash);
+    static void Threaded_Load(void *pvData, unsigned int uSize);
+    static void Threaded_Unload(void *pvData, unsigned int uSize);
+    struct SourceFileReference;
+    /* 0x0004 */ unsigned int m_uSourceFileHash;
+    /* 0x0008 */ unsigned int m_uSourceFileOffset;
+    /* 0x000C */ unsigned int m_uReferenceCount;
 };

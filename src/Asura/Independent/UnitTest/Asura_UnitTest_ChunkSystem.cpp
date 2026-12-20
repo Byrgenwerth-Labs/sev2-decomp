@@ -217,9 +217,9 @@ void Asura_UnitTest_ChunkSystem::DoStreamTestBasicTypesWrite(Asura_Chunk_Stream 
     xStream << g_sMin;
     xStream << g_sOne;
 }
+
 // match: 0x0123DA30
-void Asura_UnitTest_ChunkSystem::DoStreamTestBasicTypesRead(Asura_Chunk_Stream &xStreamReader)
-{
+void Asura_UnitTest_ChunkSystem::DoStreamTestBasicTypesRead(Asura_Chunk_Stream &xStreamReader) {
     unsigned int uZeroTest;
     unsigned int uMaxTest;
 

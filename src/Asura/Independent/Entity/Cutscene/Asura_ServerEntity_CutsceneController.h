@@ -36,14 +36,16 @@ private:
     /* 0x0028 */ Asura_String CutsceneName;
     union {
         /* 0x0034 */ unsigned int m_uStateFlags;
-        /* 0x0034:0 */ unsigned int m_uCheckStartActiveFlag : 1;
-        /* 0x0034:1 */ unsigned int m_uDisabled : 1;
-        /* 0x0034:2 */ unsigned int m_uManuallyDisabled : 1;
-        /* 0x0034:3 */ unsigned int m_uPlaying : 1;
-        /* 0x0034:4 */ unsigned int m_uCheckForCutsceneRestartAfterLoad : 1;
-        /* 0x0034:5 */ unsigned int m_uTriggerMessagesOnly : 1;
-        /* 0x0034:6 */ unsigned int m_uSkipMessagesAfterLoad : 1;
-        /* 0x0034:7 */ unsigned int m_uUnusedStateFlags : 25;
+        struct {
+            /* 0x0034:0 */ unsigned int m_uCheckStartActiveFlag : 1;
+            /* 0x0034:1 */ unsigned int m_uDisabled : 1;
+            /* 0x0034:2 */ unsigned int m_uManuallyDisabled : 1;
+            /* 0x0034:3 */ unsigned int m_uPlaying : 1;
+            /* 0x0034:4 */ unsigned int m_uCheckForCutsceneRestartAfterLoad : 1;
+            /* 0x0034:5 */ unsigned int m_uTriggerMessagesOnly : 1;
+            /* 0x0034:6 */ unsigned int m_uSkipMessagesAfterLoad : 1;
+            /* 0x0034:7 */ unsigned int m_uUnusedStateFlags : 25;
+        };
     };
     /* 0x0038 */ unsigned int m_uEnabledEvents;
     /* 0x003C */ float m_fTimer;
