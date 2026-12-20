@@ -436,12 +436,12 @@ static inline float Round(float f)
 
 
 
-
-
-
-
-
-
+// match: 0x00CA2250
+inline Asura_Vector_2::Asura_Vector_2(const Asura_Vector_2 &v)
+{
+    x = v.x;
+    y = v.y;
+}
 
 
 

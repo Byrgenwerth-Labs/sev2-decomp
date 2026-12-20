@@ -162,8 +162,8 @@ void TrigTanTest::PerformTest() {
         ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::Tangent(fRandomFloat), -1.0f * Asura_Maths::Tangent(-1.0f * fRandomFloat), fEPSILON);
     }
 }
+
 // match: 0x0134B950
-// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 void TrigArcTanTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::DegToRad(0.0f), Asura_Maths::ArcTangent(fTanZero, 1.0f), fEPSILON);
     ASURA_UNITTEST_CHECK_FLOAT(Asura_Maths::DegToRad(45.0f), Asura_Maths::ArcTangent(fTan45, 1.0f), fEPSILON);
