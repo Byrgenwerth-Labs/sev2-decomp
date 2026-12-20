@@ -521,3 +521,720 @@ inline float Asura_AVector3::Magnitude() const
     _mm_store_ss(&fN, _mm_sqrt_ss(_mm_asura_hadd3_ps(_mm_mul_ps(m_afQ, m_afQ))));
     return fN;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class Asura_AMatrix3x3 {
+    Asura_AVector3 m_xC0;
+    Asura_AVector3 m_xC1;
+    Asura_AVector3 m_xC2;
+public:
+    Asura_AMatrix3x3(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AVector3 &);
+    Asura_AMatrix3x3(const float, const float, const float, const float, const float, const float, const float, const float, const float);
+    Asura_AMatrix3x3(const Asura_Matrix_3x3 &);
+    Asura_AMatrix3x3();
+    void Zero();
+    void Identity();
+    Asura_AVector3 GetColumn0() const;
+    Asura_AVector3 GetColumn1() const;
+    Asura_AVector3 GetColumn2() const;
+    Asura_AVector3 GetColumn(unsigned int) const;
+    float GetElement(const unsigned int, const unsigned int) const;
+    void SetColumn0(const Asura_AVector3 &);
+    void SetColumn1(const Asura_AVector3 &);
+    void SetColumn2(const Asura_AVector3 &);
+    void ToMat3(Asura_Matrix_3x3 &) const;
+    void FromMat3(const Asura_Matrix_3x3 &);
+    bool operator==(const Asura_AMatrix3x3 &) const;
+    bool operator!=(const Asura_AMatrix3x3 &) const;
+    Asura_AMatrix3x3 operator*(const float) const;
+    Asura_AMatrix3x3 operator*(const Asura_AMatrix3x3 &) const;
+    void Tilde(const Asura_AVector3 &);
+    void Orthogonalise();
+    void Add(const Asura_AMatrix3x3 &);
+    void Transpose();
+    Asura_AVector3 ApplyTranspose(const Asura_AVector3 &) const;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class Asura_SoA_Float {
+    friend class Asura_SoA_Vector_3;
+    union {
+        struct {
+            float m_fX;
+            float m_fY;
+            float m_fZ;
+            float m_fW;
+        };
+        float m_afV[4];
+        __m128 m_afQ;
+    };
+
+public:
+    // match: 0x01346280
+    Asura_SoA_Float() { }
+
+    // match: 0x01346040
+    Asura_SoA_Float(const float fN)
+    {
+        m_afQ = _mm_set1_ps(fN);
+    }
+    // match: 0x013460E0
+    Asura_SoA_Float(const float fV0, const float fV1, const float fV2, const float fV3)
+    {
+
+        m_afQ = _mm_set_ps(fV3, fV2, fV1, fV0);
+    }
+    // match: 0x013462C0
+    Asura_SoA_Float(const Asura_SoA_Float &xB)
+    {
+
+        m_afQ = xB.m_afQ;
+    }
+    // match: 0x01346610
+    void operator=(const Asura_SoA_Float &xB)
+    {
+        m_afQ = xB.m_afQ;
+    }
+    // match: 0x01346190
+    Asura_SoA_Float operator+(const Asura_SoA_Float &xB) const
+    {
+        Asura_SoA_Float xO;
+        xO.m_afQ = _mm_add_ps(m_afQ, xB.m_afQ);
+        return xO;
+    }
+
+    Asura_SoA_Float operator*(const float) const;
+
+
+
+
+
+
+    // match: 0x01346330
+    Asura_SoA_Float operator*(const Asura_SoA_Float &xB) const
+    {
+        Asura_SoA_Float xO;
+
+        xO.m_afQ = _mm_mul_ps(m_afQ, xB.m_afQ);
+
+        return xO;
+    }
+    // match: 0x01346420
+    bool operator==(const Asura_SoA_Float &xB) const
+    {
+        return _mm_movemask_ps(_mm_cmpeq_ps(m_afQ, xB.m_afQ)) == 0xf;
+    }
+    // match: 0x013464C0
+    bool operator!=(const Asura_SoA_Float &xB) const
+    {
+        return _mm_movemask_ps(_mm_cmpneq_ps(m_afQ, xB.m_afQ)) != 0;
+    }
+};
+
+class Asura_SoA_Vector_3 {
+    Asura_SoA_Float m_xX;
+    Asura_SoA_Float m_xY;
+    Asura_SoA_Float m_xZ;
+
+public:
+    Asura_SoA_Vector_3();
+
+
+    // match: 0x01346560
+    Asura_SoA_Vector_3(const Asura_SoA_Float &xX, const Asura_SoA_Float &xY, const Asura_SoA_Float &xZ)
+    {
+
+
+
+
+
+        m_xX = xX;
+        m_xY = xY;
+        m_xZ = xZ;
+    }
+
+    Asura_SoA_Vector_3(const Asura_SoA_Vector_3 &);
+
+
+
+
+
+    // match: 0x01346670
+    Asura_SoA_Vector_3 &operator=(const Asura_SoA_Vector_3 &xB)
+    {
+        m_xX = xB.m_xX;
+
+        m_xY = xB.m_xY;
+        m_xZ = xB.m_xZ;
+
+        return *this;
+    }
+
+
+
+    // match: 0x01346700
+    Asura_SoA_Float GetXXXX() const { return m_xX; }
+    // match: 0x01346760
+    Asura_SoA_Float GetYYYY() const { return m_xY; }
+    // match: 0x013467C0
+    Asura_SoA_Float GetZZZZ() const { return m_xZ; }
+
+
+
+    // match: 0x01346820
+    Asura_SoA_Float operator*(const Asura_SoA_Vector_3 &xB) const
+    {
+        Asura_SoA_Float xO;
+
+        xO.m_afQ = _mm_add_ps(
+            _mm_mul_ps(m_xX.m_afQ, xB.m_xX.m_afQ),
+            _mm_add_ps(
+                _mm_mul_ps(m_xY.m_afQ, xB.m_xY.m_afQ),
+                _mm_mul_ps(m_xZ.m_afQ, xB.m_xZ.m_afQ)
+            ));
+
+        return xO;
+    }
+
+
+
+
+
+    // match: 0x01346980
+    const Asura_SoA_Vector_3 operator*(const Asura_AMatrix3x3 &xM) const
+    {
+        Asura_SoA_Float xOutX;
+        Asura_SoA_Float xOutY;
+        Asura_SoA_Float xOutZ;
+
+        {
+            Asura_AVector3 xC0 = xM.GetColumn0();
+
+            Asura_SoA_Float xM11(xC0.GetX());
+            Asura_SoA_Float xM21(xC0.GetY());
+            Asura_SoA_Float xM31(xC0.GetZ());
+
+            xOutX = m_xX * xM11;
+            xOutY = m_xX * xM21;
+            xOutZ = m_xX * xM31;
+        }
+
+        {
+            Asura_AVector3 xC1 = xM.GetColumn1();
+
+            Asura_SoA_Float xM12(xC1.GetX());
+            Asura_SoA_Float xM22(xC1.GetY());
+            Asura_SoA_Float xM32(xC1.GetZ());
+
+            xOutX = xOutX + m_xY * xM12;
+            xOutY = xOutY + m_xY * xM22;
+            xOutZ = xOutZ + m_xY * xM32;
+        }
+
+        {
+            Asura_AVector3 xC2 = xM.GetColumn2();
+
+            Asura_SoA_Float xM13(xC2.GetX());
+            Asura_SoA_Float xM23(xC2.GetY());
+            Asura_SoA_Float xM33(xC2.GetZ());
+
+            xOutX = xOutX + m_xZ * xM13;
+            xOutY = xOutY + m_xZ * xM23;
+            xOutZ = xOutZ + m_xZ * xM33;
+        }
+
+        return Asura_SoA_Vector_3(xOutX, xOutY, xOutZ);
+    }
+};
