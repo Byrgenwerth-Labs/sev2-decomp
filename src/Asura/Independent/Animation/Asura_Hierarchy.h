@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Mesh/Asura_CollisionMesh.h"
-
+#include "Animation/Asura_PlatformHierarchy.h"
 #include "Collections/Asura_Collection_Vector.h"
 
 class Asura_AMatrix4x4;
