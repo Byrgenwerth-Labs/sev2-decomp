@@ -33,11 +33,11 @@ public:
     static int GetTextureIndex(const Asura_String &);
     static const Asura_String *GetTextureName(int);
     static int GetNumberOfTextures();
-    static int GetTextureFlags(int);
-    static void SetTextureFlags(int, int);
+
+
     static void AddTextureFlags(int, int);
     static bool IsTextureIDValid(int);
-    static bool IsTextureLoaded(int);
+
     static int GetTextureLoadState(int);
     static void SetTextureLoadState(const int, const int);
     static bool IsTextureFMV(int);
@@ -195,6 +195,29 @@ public:
 
 
 
+    // match: 0x00C55F10
+    // Asura_Texture_Management::GetTextureFlags
+    static int GetTextureFlags(int i)
+    {
+        if (i == -1) {
+            return 0;
+        }
+        return TextureFlags[i];
+    }
+
+    // match: 0x00C55F60
+    // Asura_Texture_Management::SetTextureFlags
+    static void SetTextureFlags(int iTexID, int iFlags)
+    {
+        if (iTexID >= 0 && iTexID < 2048) {
+            TextureFlags[iTexID] = iFlags;
+        }
+        else {
+
+
+            ASURA_ASSERT(false, "Invalid parameter passed to Asura_Texture_Management::SetTextureFlags().");
+        }
+    }
 
 
 
@@ -212,37 +235,15 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    // match: 0x00C56020
+    // Asura_Texture_Management::IsTextureLoaded
+    static bool IsTextureLoaded(int textureIndex)
+    {
+        if (textureIndex == -1) {
+            return false;
+        }
+        return Loaded[textureIndex] > 0;
+    }
 
 
 
