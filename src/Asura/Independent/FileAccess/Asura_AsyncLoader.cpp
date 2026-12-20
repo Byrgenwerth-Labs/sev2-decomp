@@ -82,8 +82,8 @@ void Asura_AsyncLoader::Initialise(bool bSingleThreaded)
     if (!bSingleThreaded) {
 
 
-        Asura_AsyncLoader::s_pxLoadThreadSemaphore = new(__FILE__, __LINE__, 0) Asura_Semaphore("Asura_AsyncLoader Semaphore", 0, 1);
-        Asura_AsyncLoader::s_pxProgressMutex = new(__FILE__, __LINE__, 0) Asura_Mutex();
+        Asura_AsyncLoader::s_pxLoadThreadSemaphore = new Asura_Semaphore("Asura_AsyncLoader Semaphore", 0, 1);
+        Asura_AsyncLoader::s_pxProgressMutex = new Asura_Mutex();
         Asura_AsyncLoader::s_bLoadThreadRunning = true;
         Asura_Thread_System::CreateThread("Asura_AsyncLoader Thread", Asura_AsyncLoader::LoadingThread, NULL, ASURA_MULTITHREAD_STACK_SIZE_LARGE);
     }
