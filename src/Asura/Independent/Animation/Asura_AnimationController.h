@@ -6,7 +6,8 @@ class Asura_AnimationController_Group;
 class Asura_Bounding_Box;
 class Asura_Hierarchy_Skin;
 
-// pdbx: 0x6198, 36 bytes, vtable 0x01920468
+// vtable: 0x01920468
+// pdbx: 0x6198, 36 bytes
 class Asura_AnimationController {
 public:
     enum MessageType {
@@ -70,3 +71,74 @@ private:
     Asura_AnimationController(const Asura_AnimationController &);
     Asura_AnimationController &operator=(const Asura_AnimationController &);
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BA72D0
+inline void Asura_AnimationController::Activate() { m_uControllerFlags |= 1; }
+// match: 0x00BA7320
+inline void Asura_AnimationController::Deactivate() { m_uControllerFlags &= ~1; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BA77E0
+inline void Asura_AnimationController::SetBlendToNextController(Asura_AnimationBlend *pxController) { m_pxBlendToNextController = pxController; }
+// match: 0x00BA7830
+inline void Asura_AnimationController::SetBlendToPreviousController(Asura_AnimationBlend *pxController) { m_pxBlendToPreviousController = pxController; }
