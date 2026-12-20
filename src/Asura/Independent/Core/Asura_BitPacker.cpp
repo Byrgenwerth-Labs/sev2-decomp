@@ -42,8 +42,6 @@ Asura_BitPacker::Asura_BitPacker(unsigned int uBufferSizeInBytes)
     Reset();
 }
 
-
-
 // match: 0x00C8AE10
 Asura_BitPacker::Asura_BitPacker(void *pData, const unsigned int uBufferSizeInBytes)
     : m_uBufferSize(uBufferSizeInBytes),
@@ -52,6 +50,7 @@ Asura_BitPacker::Asura_BitPacker(void *pData, const unsigned int uBufferSizeInBy
 {
     Reset();
 }
+
 // match: 0x00C8AE90
 Asura_BitPacker::~Asura_BitPacker()
 {
@@ -59,6 +58,7 @@ Asura_BitPacker::~Asura_BitPacker()
         delete[] m_pucBuffer;
     }
 }
+
 
 // match: 0x00C8AF10
 void Asura_BitPacker::Reset()
@@ -159,6 +159,7 @@ void Asura_BitPacker::PackFloat(const float fValue, const float fMin, const floa
 
 
 
+
 // match: 0x00C8B360
 void Asura_BitPacker::PackVector3(const Asura_Vector_3 &xValue, const Asura_Vector_3 &xMin, const Asura_Vector_3 &xMax, const unsigned int uXBits, const unsigned int uYBits, const unsigned int uZBits)
 {
@@ -166,7 +167,6 @@ void Asura_BitPacker::PackVector3(const Asura_Vector_3 &xValue, const Asura_Vect
     PackFloat(xValue.y, xMin.y, xMax.y, uYBits);
     PackFloat(xValue.z, xMin.z, xMax.z, uZBits);
 }
-
 // match: 0x00C8B450
 void Asura_BitPacker::PackUnitVector3(const Asura_Vector_3 &xValue, unsigned int uNumBits)
 {
@@ -322,6 +322,15 @@ float Asura_BitUnpacker::UnpackFloat(const float fMin, const float fMax, const u
     return fValue;
 }
 
+
+
+
+
+
+
+
+
+
 // match: 0x00C8BFF0
 void Asura_BitUnpacker::UnpackVector3(Asura_Vector_3 &xValue, const Asura_Vector_3 &xMin, const Asura_Vector_3 &xMax, const unsigned int uXBits, const unsigned int uYBits, const unsigned int uZBits)
 {
@@ -329,7 +338,6 @@ void Asura_BitUnpacker::UnpackVector3(Asura_Vector_3 &xValue, const Asura_Vector
     xValue.y = UnpackFloat(xMin.y, xMax.y, uYBits);
     xValue.z = UnpackFloat(xMin.z, xMax.z, uZBits);
 }
-
 // match: 0x00C8C0D0
 void Asura_BitUnpacker::UnpackUnitVector3(Asura_Vector_3 &xValue, unsigned int uNumBits)
 {
@@ -344,6 +352,11 @@ void Asura_BitUnpacker::UnpackUnitVector3(Asura_Vector_3 &xValue, unsigned int u
     }
 }
 
+
+
+
+
+
 // match: 0x00C8C2B0
 unsigned int Asura_BitUnpacker::Peek(unsigned int uNumBits)
 {
@@ -355,12 +368,16 @@ unsigned int Asura_BitUnpacker::Peek(unsigned int uNumBits)
     return uResult;
 }
 
+
+
+
+
+
 // match: 0x00C8C340
 bool Asura_MessagePacker::CanPackPositionVector3(const Asura_Vector_3 &xValue)
 {
     return Asura_NetMsg_System::CanCompressPosition(xValue);
 }
-
 // match: 0x00C8C3A0
 void Asura_MessagePacker::PackPositionVector3(const Asura_Vector_3 &xValue)
 {
@@ -372,6 +389,7 @@ void Asura_MessagePacker::PackGuid(const unsigned int uGuid)
 {
     Asura_MessagePacking::PackGuid(uGuid, this);
 }
+
 
 // match: 0x00C8C460
 void Asura_MessageUnpacker::UnpackPositionVector3(Asura_Vector_3 &xValue)
