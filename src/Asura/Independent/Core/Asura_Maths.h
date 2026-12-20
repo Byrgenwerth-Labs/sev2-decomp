@@ -2986,3 +2986,11 @@ public:
 private:
     /* 0x0000 */ unsigned int m_uBits;
 };
+
+namespace Asura_Maths {
+    // match: 0x01178E40
+    static inline bool ApproximatelyEquals(const float fValue1, const float fValue2, const float fEpsilon)
+    {
+        return Abs(fValue1 - fValue2) < fEpsilon;
+    }
+}

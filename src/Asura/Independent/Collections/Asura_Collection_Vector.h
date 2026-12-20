@@ -23,11 +23,16 @@ public:
 
     bool Reserve(const unsigned int);
     void Release();
-    bool PushBack(const T);
-    bool PushFront(const T);
+    bool PushBack(const T &);
+    bool PushFront(const T &);
+    bool Insert(const T &);
     void Clear();
     bool PopBack();
     bool PopFront();
+    const T *GetBack() const;
+    T *GetBack();
+    const T *GetFront() const;
+    T *GetFront();
     const T &operator[](const unsigned int) const;
     T &operator[](const unsigned int);
     bool IsIndexValid(const unsigned int) const;
