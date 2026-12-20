@@ -37,7 +37,8 @@ public:
     void ExitNode(const unsigned int uActorGuid);
     Axon_BehaviourTree *GetBT() const;
     Axon_BehaviourParams *GetBespokeBTParams() const;
-    bool ShouldTestForCollisions() const;
+    // match: 0x018070F0
+    bool ShouldTestForCollisions() const { return static_cast<bool>(m_bTestForCollisions); }
     bool ShouldIgnoreCollisions() const;
     bool ShouldFollowSurface(const bool bIgnoreToolsOptimisation) const;
     bool ShouldUseLinkWeights() const;
