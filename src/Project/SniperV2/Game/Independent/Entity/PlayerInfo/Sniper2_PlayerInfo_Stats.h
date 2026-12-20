@@ -14,11 +14,13 @@ public:
     void SetPlayerSlot(PlayerSlot ePlayerSlot);
     PlayerSlot GetPlayerSlot() const;
     void SetMultiplayerTeam(Sniper2_Settings::Team eMultiplayerTeam);
-    Sniper2_Settings::Team GetMultiplayerTeam() const;
+    // match: 0x01626850
+    Sniper2_Settings::Team GetMultiplayerTeam() const { return m_eMultiplayerTeam; }
     unsigned int GetPlayerGuid() const;
     void SetPlayerGuid(unsigned int);
     void SetPlayerName(const wchar_t *pwszPlayerName);
-    unsigned int GetGuid();
+    // match: 0x014F9D30
+    unsigned int GetGuid() { return m_uPlayerGuid; }
     bool IsDestroyed();
     void Update();
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
@@ -33,7 +35,7 @@ protected:
     /* 0x0108 */ PlayerSlot m_ePlayerSlot;
     /* 0x010C */ Sniper2_Settings::Team m_eMultiplayerTeam;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 2;
 };
 
 // guess: Sniper2_ShotScoreTracker: out-of-line functions in Sniper2_PlayerInfo_Stats.cpp (4)
@@ -52,7 +54,7 @@ public:
     Sniper2_ShotScoreTracker();
     void RecordScore(unsigned int uTicket, float fScore, unsigned int uKills, bool bIsScoped);
     const Sniper2_ShotScoreTracker::Node *GetNode(unsigned int uRelativeIndex) const;
-    static const unsigned int uSIZE;
+    static const unsigned int uSIZE = 32;
 private:
     /* 0x0000 */ Sniper2_ShotScoreTracker::Node m_axData[32];
     /* 0x0280 */ unsigned int m_uNextNode;
