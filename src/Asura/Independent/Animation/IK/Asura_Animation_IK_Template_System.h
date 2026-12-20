@@ -5,6 +5,7 @@
 class Asura_Animation_IK_Template;
 
 class Asura_Animation_IK_Template_System {
+    friend class Asura_Animation_IK_Template;
 public:
     static void Initialise();
     static void Shutdown();

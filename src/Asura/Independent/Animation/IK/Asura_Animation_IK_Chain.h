@@ -77,7 +77,9 @@ public:
     bool SolveChildChains();
     void AddChildChain(Asura_Animation_IK_Chain &xChild);
     void RemoveChildChain(Asura_Animation_IK_Chain &xChild);
-    void SetOwnedBySolver(bool bOwned);
+    // match: 0x00BDD360
+    // Asura_Animation_IK_Chain::SetOwnedBySolver
+    void SetOwnedBySolver(bool bOwned) { m_bOwnedBySolver = true; }
     bool IsOwnedBySolver() const;
     // match: 0x00BDF530
     // Asura_Animation_IK_Chain::SetBoneCollisionRadius
