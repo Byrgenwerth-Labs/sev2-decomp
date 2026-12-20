@@ -189,7 +189,8 @@ public:
     bool IsCausingADisturbance() const;
     void StartUpdating();
     void StopUpdating();
-    Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler();
+    // match: 0x015437E0
+    Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler() { return m_pxPhysicsObjectHandler; }
     const Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler() const;
     virtual Sniper2_Inventory_System *GetInventorySystem() const;
     const Axon_Gamescene_AnimSequenceData &GetAnimSequenceData() const;

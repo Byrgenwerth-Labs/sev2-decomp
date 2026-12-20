@@ -54,8 +54,8 @@ protected:
     Asura_ServerEntity_PhysicalObject &GetServer();
     const Asura_ServerEntity_PhysicalObject &GetServer() const;
     Asura_ClientEntity_PhysicalObject *GetClient() const;
-    /* 0x0008 */ Asura_ClientEntity_PhysicalObject *m_pxClient;
-    /* 0x000C */ unsigned int m_uClientUpdateFrameStamp;
+    /* 0x0008 */ mutable Asura_ClientEntity_PhysicalObject *m_pxClient;
+    /* 0x000C */ mutable unsigned int m_uClientUpdateFrameStamp;
 private:
     /* 0x0010 */ Asura_ServerEntity_PhysicalObject &m_xPhyObj;
 };

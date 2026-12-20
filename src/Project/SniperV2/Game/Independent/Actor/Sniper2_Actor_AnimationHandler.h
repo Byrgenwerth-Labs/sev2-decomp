@@ -125,3 +125,45 @@ private:
     static unsigned int s_uConsoleVarReferenceCount;
     Sniper2_Actor_AnimationHandler &operator=(const Sniper2_Actor_AnimationHandler &);
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01543410
+inline Sniper2_Animation_BodyRig *Sniper2_Actor_AnimationHandler::GetBodyRig() { return m_pxBodyRig; }
