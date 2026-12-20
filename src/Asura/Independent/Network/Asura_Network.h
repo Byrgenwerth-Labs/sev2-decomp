@@ -69,20 +69,20 @@ public:
     static bool IsNetworkInitialised() { return s_pxMessagePool != NULL; }
     static void Update();
     static void EndOfFrameUpdate();
-    static bool IsSendingDataAtEndOfFrame();
+    static bool IsSendingDataAtEndOfFrame() { return s_bSendThisFrame; }
     static bool IsWaitingForClientGuid();
     static void StartGame();
     static void ForceClientUpdateAtEndOfFrame();
     static bool ShouldMessageBeSentToClient(const Asura_Message *pxMessage, unsigned int uClientID);
-    static bool ShouldMessageBeHandledOnClient(const Asura_Message *pxMsg);
+    static bool ShouldMessageBeHandledOnClient(const Asura_Message *pxMsg) { return Project_ShouldMessageBeHandledOnClient(pxMsg); }
     static Asura_Message *CreateMessage(unsigned short messageID, unsigned int dataSize, unsigned short usEntityClassification, const void *pData);
     static Asura_Message *DuplicateMessage(const Asura_Message *pxSrcMsg, bool bPointToExistingData);
     static void DestroyMessage(Asura_Message *message);
     static void Send(Asura_Message *pxMsg, bool bDestroyMsg, bool bSetSentTime);
     static void Forward(const Asura_Message *pxMessage, unsigned int uTo, unsigned int uFrom, bool bForceUseGuaranteed, bool bSetSentTime);
     static void SendToSpecificMachine(Asura_Message *pxMsg, unsigned int uClientGuid, bool bDestroyMsg);
-    static void SetSendToSpecificMachineGuid(unsigned int uClientGuid);
-    static void ResetSendToSpecificMachineGuid();
+    static void SetSendToSpecificMachineGuid(unsigned int uClientGuid) { s_uSendToSpecificMachineGuid = uClientGuid; }
+    static void ResetSendToSpecificMachineGuid() { SetSendToSpecificMachineGuid(999u); }
     static unsigned int GetClientID();
     static unsigned int GetLastClientID();
     static unsigned int GetNewClientGuid(unsigned int uMachineNumber);
@@ -90,15 +90,15 @@ public:
     static void ResetPlayerStatus();
     static int AddMachineToGame(const unsigned int uMaxNumberOfPlayers);
     static bool RemoveMachineFromGame(const int iHandle);
-    static bool IsExternalNetworkActive();
-    static bool IsPlayingOnInternet();
-    static bool IsClient();
-    static bool IsServer();
-    static bool IsDedicatedServer();
-    static bool IsWaitingForConnection();
+    static bool IsExternalNetworkActive() { return s_bExternalNetworkActive; }
+    static bool IsPlayingOnInternet() { return s_bIsPlayingOnInternet; }
+    static bool IsClient() { return s_pfnProject_ClientMessageHandler != NULL; }
+    static bool IsServer() { return s_pfnProject_ServerMessageHandler != NULL; }
+    static bool IsDedicatedServer() { return s_bDedicatedServer; }
+    static bool IsWaitingForConnection() { return s_bWaitingForConnection; }
     // match: 0x0104EF40
     static bool IsConnectionOkay() { return s_bConnectionOkay; }
-    static void SetWaitingForConnection(bool b);
+    static void SetWaitingForConnection(bool b) { s_bWaitingForConnection = b; }
     // match: 0x01033070
     // Asura_Network::SetConnectionOkay
     static void SetConnectionOkay(bool b) { s_bConnectionOkay = b; }
@@ -112,7 +112,7 @@ public:
     static void SetMaxNumberOfPlayers(unsigned int);
     static unsigned int GetPeakNumberOfPlayers();
     static bool IsReadyForMessages();
-    static void SetReadyForMessages(bool b);
+    static void SetReadyForMessages(bool b) { s_bReadyForMessages = b; }
     static void AddMessageToQueue(Asura_Message *pxMessage);
     static void AddMessageToQueue(const Asura_MessageHeader *pxMsgHeader, const void *pData, bool bWasSendGuaranteed);
     static float GetLatency();
@@ -121,7 +121,7 @@ public:
     static int GetMachineForPlayer(unsigned int uPlayerGUID, bool bIncludeBots);
     static void GetNetworkBandwidthUsage(unsigned int &uSend, unsigned int &uReceive);
     static void GetPeakNetworkBandwidthUsage(unsigned int &uSend, unsigned int &uReceive);
-    static float GetPacketLossPercent();
+    static float GetPacketLossPercent() { if (!IsNetworkInitialised()) { return 0.0f; } return Platform_GetPacketLossPercent(); }
     static void ResetNetworkBandwidthStats();
     // match: 0x010375B0
     static const wchar_t *GetServerName() { return s_awcHostName; }
@@ -139,13 +139,13 @@ public:
     // match: 0x010330B0
     // Asura_Network::SetReasonForDisconnection
     static void SetReasonForDisconnection(ASURA_NETWORK_DISCONNECT_REASON eReason) { s_eReasonForDisconnection = eReason; }
-    static ASURA_NETWORK_DISCONNECT_REASON GetReasonForDisconnection();
+    static ASURA_NETWORK_DISCONNECT_REASON GetReasonForDisconnection() { return s_eReasonForDisconnection; }
     static const char *GetStringFromNDR(ASURA_NETWORK_DISCONNECT_REASON eReason);
     static void FlushBufferedMessages();
     static void StartClient(const char *szIPAddressToConnectTo);
-    static Asura_Network::MSG_LOG_LEVEL GetMsgLogLevel();
-    static bool GetMsgLogReceived();
-    static bool GetMsgLogSent();
+    static Asura_Network::MSG_LOG_LEVEL GetMsgLogLevel() { return s_eMsgLogLevel; }
+    static bool GetMsgLogReceived() { return s_bLogMessagesReceived; }
+    static bool GetMsgLogSent() { return s_bLogMessagesSent; }
     static void SetMsgLogLevel(Asura_Network::MSG_LOG_LEVEL eLevel, bool bSent, bool bReceived);
     static void GetMsgIDDesc(unsigned int uMsgID, const char **pszDesc);
     static const char *GetMsgIDDesc(unsigned int uMsgID);
@@ -155,7 +155,7 @@ public:
     static const char *GetEntityClassificationDesc(unsigned short usEntityClassification);
     static unsigned int GetMSecsSinceLastMessageReceived();
     static void RegisterClientForCreateMessages(unsigned int uGuid);
-    static void SetClientCreateMessagesSentFunction(void (__cdecl *pfnClientCreateMessagesSentFn)(unsigned int));
+    static void SetClientCreateMessagesSentFunction(void (__cdecl *pfnClientCreateMessagesSentFn)(unsigned int)) { s_pfnClientCreateMessagesSentFn = pfnClientCreateMessagesSentFn; }
     static void AddClientToIgnoreNetMsgUpdatesList(unsigned int uGuid);
     static void RemoveClientFromIgnoreNetMsgUpdatesList(unsigned int uGuid);
     static const Asura_NetMsg *RegisterNetMsg(unsigned short usMsgID, unsigned short usEntityClassification);

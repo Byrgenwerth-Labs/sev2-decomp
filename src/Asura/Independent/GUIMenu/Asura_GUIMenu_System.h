@@ -63,13 +63,13 @@ public:
     Asura_GUIMenu_RenderTargetData();
     virtual ~Asura_GUIMenu_RenderTargetData(); // vtable +0x00
     const Asura_String *GetTextureRTName() const;
-    void Shutdown();
+    void Shutdown() { Platform_Shutdown(); }
     int GetTextureRTIndex() const;
     void SetTextureRTIndex(int);
-    void SwitchToUsingRenderTarget();
-    void SwitchToUsingPlaceHolderTexture();
-    void SetRenderTarget(Asura_RGBA &xClearColour);
-    void ResolveRenderTarget();
+    void SwitchToUsingRenderTarget() { Platform_SwitchToUsingRenderTarget(); }
+    void SwitchToUsingPlaceHolderTexture() { Platform_SwitchToUsingPlaceHolderTexture(); }
+    void SetRenderTarget(Asura_RGBA &xClearColour) { Platform_SetRenderTarget(xClearColour); }
+    void ResolveRenderTarget() { Platform_ResolveRenderTarget(); }
 private:
     virtual void Platform_SwitchToUsingRenderTarget() = 0; // vtable +0x04
     virtual void Platform_SwitchToUsingPlaceHolderTexture() = 0; // vtable +0x08
@@ -159,7 +159,7 @@ public:
     static void Platform_RenderSafetyBorder();
     static Asura_GUIMenu_Root *Create(unsigned int uType, const Asura_Bounding_Rectangle &xRect, bool bAddToList);
     static Asura_GUIMenu_Element_Text *CreateTextElementArray(unsigned int uCount);
-    static void IgnoreControlsThisUpdate();
+    static void IgnoreControlsThisUpdate() { s_bShouldUpdateControls = false; }
     static void RegisterControlEntry(unsigned int uControllerIndex, Asura_GUIMenu_System::MenuControls eControl, int iKeyID, Asura_ControlMapping::KeyHoldType eHoldType, char *pcName);
     static void RegisterExternalMessageCallback(void (__cdecl *pfCallback)(const Asura_Message_GUIMenu_Notify *));
     static Asura_GUIMenu_Root *CreateTextElement(const wchar_t *pwszText, const Asura_String &xFontName, const Asura_Bounding_Rectangle &xRect, const Asura_RGBA *pxColour);
@@ -213,12 +213,12 @@ public:
     static void LoadMenuText(const char *szFilename, unsigned int uTextPageHash, int iLang, bool bReload);
     static int GetCurrentLanguage();
     static void StartTextInput(unsigned int uID, wchar_t *wszBuffer, unsigned int uBufferMaxChars, unsigned int &uCursorPosition, bool bClear, const wchar_t *wszMessage);
-    static bool IsDoingTextInput();
+    static bool IsDoingTextInput() { return s_uTextInputID != 0u; }
     // match: 0x00FE9970
     static unsigned int GetIDOfTextInputWidget() { return s_uTextInputID; }
     static void EndTextInput(bool bCancelled);
     static void SetActiveWidgetConsoleVar(unsigned int uHash);
-    static void SetFocusedPageConsoleVar(unsigned int uHash);
+    static void SetFocusedPageConsoleVar(unsigned int uHash) { s_iConsoleVar_FocusedPage = uHash; }
     static void InitTypeInstance(unsigned int uType, Asura_GUIMenu_Root *pxItem, const Asura_Bounding_Rectangle &xRect, bool bAddToList);
     static Asura_GUIMenu_Root *CreateCopy(Asura_GUIMenu_Root *pxDestParent, const Asura_GUIMenu_Root *pxSource, const char *const szDestName);
     static bool SetMenuPageDefaultPos(unsigned int uMenuPageID, Asura_Vector_2 &xPos);
@@ -243,20 +243,20 @@ public:
     static void AddWidgetToSearchCache(Asura_GUIMenu_Widget_Base *pxWidgetBase, const Asura_GUIMenu_Menu_Page *pxMenuOwner);
     static void AddLoadingWidgetToSearchCache(Asura_GUIMenu_Widget_Base *pxWidgetBase);
     static void ResetFastWidgetLookUpTree();
-    static void SetLoadingMenu(const Asura_GUIMenu_Menu_Page *pxLoadingMenu);
+    static void SetLoadingMenu(const Asura_GUIMenu_Menu_Page *pxLoadingMenu) { s_pxLoadingMenu = pxLoadingMenu; }
     static void RemoveWidgetFromSearchCache(unsigned int uWidgetHash);
     static bool ShouldPause();
     static void SetUseCursor(bool);
-    static bool GetUseCursor();
+    static bool GetUseCursor() { return s_bUseCursor; }
     static void SetAllowCursorDeselect(bool);
-    static bool GetAllowCursorDeselect();
+    static bool GetAllowCursorDeselect() { return s_bAllowCursorDeselect; }
     static void NotifyVideoModeChange();
     static bool ResizeMenuPage(unsigned int uMenuPageID, float fNewWidth, float fNewHeight);
     static void SetAutoMenuSizes(float fWidth, float fHeight);
-    static const Asura_Vector_2 &GetAutoMenuSizes();
+    static const Asura_Vector_2 &GetAutoMenuSizes() { return s_xAutoMenuSizeDims; }
     static void SetAutoMenuOffsets(float fXOffset, float fYOffset);
-    static const Asura_Vector_2 &GetAutoMenuOffsets();
-    static bool GetAutoMenuSizesSet();
+    static const Asura_Vector_2 &GetAutoMenuOffsets() { return s_xAutoMenuOffsetDims; }
+    static bool GetAutoMenuSizesSet() { return s_bAutoMenuSizesSet; }
     static void SetVirtualResolution(float fWidth, float fHeight);
     static const Asura_Vector_2 &GetVirtualResolution();
     static bool HasVirtualResolution();
@@ -267,13 +267,13 @@ public:
     static void SetProjectPreResetCallback(void (__cdecl *const)());
     static void SetProjectPreShutdownCallback(void (__cdecl *const)());
     static void SetMenuPageOpenCallback(void (__cdecl *)(const char *));
-    static void DisableLoadGenericAudioDataDuringInitialisation();
+    static void DisableLoadGenericAudioDataDuringInitialisation() { s_bLoadGenericAudioDataDuringInitialisation = false; }
     static void EnableLoadGenericAudioDataDuringInitialisation();
     // match: 0x00F73BF0
     static float GetFrameTime() { return Asura_Timers::GetFrameTime() * s_fMenuSystemSpeed; }
     static void SetSpeed(float);
     static float GetSpeed();
-    static void EnableWidescreenBarsThisFrame();
+    static void EnableWidescreenBarsThisFrame() { s_bRenderWidescreenBarsThisFrame = true; }
     static void InitialisePageLists();
     static void ResetPageLists();
     static void ShutdownPageLists();
@@ -325,8 +325,8 @@ public:
     static void UpdateAction(unsigned int &uCurrentAction, Asura_GUIMenu_System::MenuControls eMapping, Asura_GUIMenu_Action_BitShift eBitShift);
     static void DispatchMessageA(Asura_GUIMenu_Root *pxRoot, unsigned int uFrom, unsigned int uActionType, unsigned int uWidgetType, unsigned int uData);
     static void DispatchMessageA(unsigned int uTo, unsigned int uFrom, unsigned int uActionType, unsigned int uWidgetType, unsigned int uData);
-    static bool IsRenderingFunctionalInfo();
-    static void RequestCreationOfRenderTarget();
+    static bool IsRenderingFunctionalInfo() { return s_bRenderFunctionalInfo; }
+    static void RequestCreationOfRenderTarget() { s_bNeedToUseRenderTarget = true; }
     static Asura_GUIMenu_RenderTargetData *GetRenderTarget();
     static void DestroyRenderTarget();
     static bool SuppressingInputOnAnyMenuPage();

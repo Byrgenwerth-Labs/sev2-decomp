@@ -23,7 +23,7 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void AddConsoleCommands();
     void SetLocalToDefaults();
-    bool IsLookInverted() const;
+    bool IsLookInverted() const { return m_bInvertYAxis; }
     // match: 0x015070D0
     void ToggleLookInverted() { m_bInvertYAxis = !m_bInvertYAxis; }
     // match: 0x0166DB80
@@ -33,14 +33,14 @@ public:
     void ResetSensitivity();
     void SetSensitivityX(float);
     void SetSensitivityY(float);
-    float GetSensitivityX() const;
-    float GetSensitivityY() const;
-    float GetMaxXSensitivity() const;
-    float GetMaxYSensitivity() const;
-    float GetMinXSensitivity() const;
-    float GetMinYSensitivity() const;
-    float GetDefaultXSensitivity() const;
-    float GetDefaultYSensitivity() const;
+    float GetSensitivityX() const { return m_fXAxisSensitivity; }
+    float GetSensitivityY() const { return m_fYAxisSensitivity; }
+    float GetMaxXSensitivity() const { return Platform_GetMaxXSensitivity(); }
+    float GetMaxYSensitivity() const { return Platform_GetMaxYSensitivity(); }
+    float GetMinXSensitivity() const { return Platform_GetMinXSensitivity(); }
+    float GetMinYSensitivity() const { return Platform_GetMinYSensitivity(); }
+    float GetDefaultXSensitivity() const { return Platform_GetDefaultXSensitivity(); }
+    float GetDefaultYSensitivity() const { return Platform_GetDefaultYSensitivity(); }
     void ApplySettings();
     float Platform_GetMaxXSensitivity() const;
     float Platform_GetMaxYSensitivity() const;

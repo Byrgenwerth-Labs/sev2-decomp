@@ -42,7 +42,7 @@ public:
     Asura_GUIMenu_ConsoleItem(const Asura_String &xName);
     Asura_GUIMenu_ConsoleItem(const Asura_GUIMenu_ConsoleItem &xOther);
     virtual ~Asura_GUIMenu_ConsoleItem(); // vtable +0x00
-    const Asura_String &GetName() const;
+    const Asura_String &GetName() const { return m_xConsoleItemName; }
     bool IsBlank() const;
     virtual void Update(); // vtable +0x04
     virtual void Copy(const Asura_GUIMenu_ConsoleItem *pxItem); // vtable +0x08
@@ -75,7 +75,7 @@ public:
     virtual ~Asura_GUIMenu_ConsoleVar();
     // match: 0x00F72D60
     unsigned int GetHash() const { return m_uConsoleVarNameHash; }
-    Asura_CommandConsole_VarRepository::Var::TYPE GetType() const;
+    Asura_CommandConsole_VarRepository::Var::TYPE GetType() const { return m_eConsoleVarType; }
     virtual void SetName(const Asura_String &xName);
     // match: 0x00F73950
     Asura_CommandConsole_VarRepository::Var *GetConsoleVar() const { return m_pxConsoleVar; }
@@ -109,9 +109,9 @@ class Asura_GUIMenu_ConditionVar {
 public:
     Asura_GUIMenu_ConditionVar();
     const Asura_String &GetName() const;
-    const Asura_String &GetVarName() const;
-    const Asura_String &GetCmdName() const;
-    Asura_GUIMenu_Display_Condition GetCondition() const;
+    const Asura_String &GetVarName() const { return m_xVar.GetName(); }
+    const Asura_String &GetCmdName() const { return m_xCmd.GetName(); }
+    Asura_GUIMenu_Display_Condition GetCondition() const { return m_eCondition; }
     void SetCondition(const Asura_GUIMenu_Display_Condition);
     bool IsConditionMet();
     bool IsCmdBlank() const;
@@ -121,7 +121,7 @@ public:
     void Copy(const Asura_GUIMenu_ConditionVar *pxCondVar);
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     static void CommandCallback(const wchar_t *pwszInput);
-    const char *GetValue() const;
+    const char *GetValue() const { return m_xValue.GetString(); }
     template <typename T>
     bool IsConditionMet(T tVarVal, T tCompVal) const;
 private:

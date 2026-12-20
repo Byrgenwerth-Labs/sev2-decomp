@@ -24,8 +24,8 @@ public:
     void AddConsoleCommands();
     void AddConsoleVars();
     void SetLocalToDefaults();
-    bool IsAutosaveOn();
-    void SetAutosaveOn(bool bAutosaveOn);
+    bool IsAutosaveOn() { return m_bAutosave; }
+    void SetAutosaveOn(bool bAutosaveOn) { m_bAutosave = bAutosaveOn; }
     const Sniper2_Platform_DisplaySettings &GetDisplaySettings() const;
     // match: 0x0166E360
     Sniper2_Platform_DisplaySettings &GetDisplaySettings() { return m_xDisplaySettings; }
@@ -43,30 +43,30 @@ public:
     // match: 0x01508BF0
     void SetChanged(bool bChanged) { m_bChanged = m_bChanged || bChanged; }
     void ForceSetChanged(bool);
-    bool HasChanged() const;
+    bool HasChanged() const { return m_bChanged; }
     void SetDisplaySettings(const Sniper2_Platform_DisplaySettings &xDisplaySettings);
     void SetSoundSettings(const Sniper2_SoundSettings &xSoundSettings);
     void SetControlsSettings(const Sniper2_ControlsSettings &xControlsSettings);
     void SetGeneralGameSettings(const Sniper2_GeneralGameSettings &xGeneralGameSettings);
-    Sniper2_PlayerStats &GetLocalStats();
+    Sniper2_PlayerStats &GetLocalStats() { return m_xLocalStats; }
     const Sniper2_PlayerStats &GetLocalStats() const;
     void SetFPKeyMappings(Asura_ControlMap &xFPControlMap);
-    void UnsetFPKeyMappings();
+    void UnsetFPKeyMappings() { m_pxFPControlMap = NULL; }
     Asura_ControlMap *GetKeyMappings();
     unsigned int GetKeyIDFromControlID(unsigned int uControlID, unsigned int &uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES &eControlType);
     void ApplyControllerConfig();
     void SetDifficultyBPHash(unsigned int);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-    bool TutorialsEnabled() const;
-    void SetTutorialsEnabled(bool bEnabled);
-    bool HasTutorialBeenDisplayed(SNIPER2_HUD_PROMPT_ID eID) const;
-    void SetTutorialDisplayed(SNIPER2_HUD_PROMPT_ID eID, bool bDisplayed);
+    bool TutorialsEnabled() const { return m_xGeneralGameSettings.TutorialsEnabled(); }
+    void SetTutorialsEnabled(bool bEnabled) { m_xGeneralGameSettings.SetTutorialsEnabled(bEnabled); }
+    bool HasTutorialBeenDisplayed(SNIPER2_HUD_PROMPT_ID eID) const { return m_xGeneralGameSettings.HasTutorialBeenDisplayed(eID); }
+    void SetTutorialDisplayed(SNIPER2_HUD_PROMPT_ID eID, bool bDisplayed) { m_xGeneralGameSettings.SetTutorialDisplayed(eID, bDisplayed); }
     static unsigned int GetSaveSize();
-    bool GetDisableTutorialAlreadyPoppedUp() const;
-    void SetDisableTutorialAlreadyPoppedUp(bool bSet);
-    bool GetHasCompletedGame() const;
-    void SetHasCompletedGame(bool bSet);
+    bool GetDisableTutorialAlreadyPoppedUp() const { return m_bDisableTutorialAlreadyPoppedUp; }
+    void SetDisableTutorialAlreadyPoppedUp(bool bSet) { m_bDisableTutorialAlreadyPoppedUp = bSet; }
+    bool GetHasCompletedGame() const { return m_bHasCompletedGame; }
+    void SetHasCompletedGame(bool bSet) { m_bHasCompletedGame = bSet; }
 private:
     /* 0x0000 */ bool m_bAutosave;
     /* 0x0001 */ bool m_bChanged;
