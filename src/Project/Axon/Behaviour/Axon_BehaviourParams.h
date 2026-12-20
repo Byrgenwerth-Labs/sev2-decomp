@@ -36,7 +36,8 @@ public:
     virtual const char *GetTypeName() const; // vtable +0x08
     static const char *GetTypeNameStatic();
     bool DoHandleMessage(const Asura_Message *pxMessage);
-    virtual bool IsDebugOnlyNode() const; // vtable +0x0C
+    // match: 0x014AC470
+    virtual bool IsDebugOnlyNode() const { return false; } // vtable +0x0C
     static Axon_BehaviourParams *ReadTreeFromChunkStream(Asura_Chunk_Stream &xStream, bool &bOk);
     static Axon_BehaviourParams *ReadTreeFromChunkStream(Asura_Chunk_Stream &xStream);
     static void WriteTreeToChunkStream(const Axon_BehaviourParams *pxBehaviourParams, Asura_Chunk_Stream &xStream);
@@ -48,7 +49,8 @@ protected:
     bool UnlinkSibling(Axon_BehaviourParams *pxBehaviourParams);
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x10
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const; // vtable +0x14
-    virtual bool HandleMessage(const Asura_Message *pxMessage); // vtable +0x18
+    // match: 0x014AC4B0
+    virtual bool HandleMessage(const Asura_Message *pxMessage) { return false; } // vtable +0x18
 private:
     static Axon_BehaviourParams *Project_Create(const unsigned int uParamType, const unsigned int uBehaviourType);
     /* 0x0004 */ unsigned int m_uPerTreeUniqueID;
