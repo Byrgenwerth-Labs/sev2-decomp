@@ -231,3 +231,28 @@ public:
 };
 
 #pragma warning(pop)
+
+class Asura_Random {
+public:
+    static void Initialise();
+    static void Shutdown();
+    static int GetInt(int, int);
+    static int GetInt();
+    static unsigned int GetIntU(unsigned int, unsigned int);
+    static unsigned int GetIntU();
+    static void SetSeed(int);
+    static int GetSeededInt(int, int);
+    static int GetSeededInt();
+    static unsigned int GetSeededIntU(unsigned int, unsigned int);
+    static unsigned int GetSeededIntU();
+    static float GetFloat(float, float);
+    static float GetFloat();
+    static float GetSeededFloat(float, float);
+    static float GetSeededFloat();
+    static float GetNormalFloat();
+    static void GetCurrentState(int &, int &);
+    static void SetCurrentState(int, int);
+    static Asura_RandomGenerator *GetSharedGenerator();
+private:
+    static Asura_RandomGenerator s_xSharedGenerator;
+};
