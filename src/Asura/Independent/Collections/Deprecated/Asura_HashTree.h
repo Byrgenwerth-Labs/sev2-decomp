@@ -49,7 +49,7 @@ class Asura_TemplateHashTree : public Asura_TemplateTree<unsigned int, DATA, Asu
 public:
     typedef Asura_TemplateTree<unsigned int, DATA, Asura_TemplateTree_DefaultCompareFunction> PARENT;
     Asura_TemplateHashTree() : PARENT() { }
-    DATA *GetDataByName(const char *) const;
+    DATA *GetDataByName(const char *szName) const { return PARENT::GetData(Asura_GetHashID(szName), true); }
     DATA *GetDataByHash(const unsigned int uHash, const bool bSearchParents = true) const { return PARENT::GetData(uHash, bSearchParents); }
     bool DeleteNodeByHash(const unsigned int uHash) { return PARENT::DeleteNode(uHash); }
     bool ReplaceHash(const unsigned int, const unsigned int);
