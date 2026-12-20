@@ -80,6 +80,7 @@ enum SNIPER2_HUD_PROMPT_ID {
 
 // pdbx: 0x24732, 404 bytes
 class Sniper2_GeneralGameSettings {
+    friend class Sniper2_FrontEnd_Options_Game;
 public:
     enum {
         INVALID_CHUNK_VERSION = 0,
@@ -87,7 +88,8 @@ public:
         CURRENT_CHUNK_VERSION = 28,
     };
     Sniper2_GeneralGameSettings();
-    bool operator!=(const Sniper2_GeneralGameSettings &xOther) const;
+    // match: 0x01508F30
+    bool operator!=(const Sniper2_GeneralGameSettings &xOther) const { return Asura_Mem::Compare(this, &xOther, sizeof(Sniper2_GeneralGameSettings)) != 0; }
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void AddConsoleCommands();

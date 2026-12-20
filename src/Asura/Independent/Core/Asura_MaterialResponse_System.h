@@ -9,9 +9,12 @@ class Asura_Animation;
 template <typename T> class Asura_ConstReferenceWrapper;
 class Asura_TextureAnimationController;
 
+#define uASURA_MRPS_HASH_BITMASK_TERMINATOR 0x8000000000000000ULL
+
 // pdbx: 0x6212, 344 bytes
 class Asura_MaterialResponse {
     friend class Asura_MaterialResponse_System;
+    friend class Asura_Chunk_MaterialResponse;
 public:
     enum TEXTURE_SLOT_ID {
         ALBEDO_TEXTURE = 0,
@@ -394,9 +397,6 @@ public:
 
 
 
-
-
-
     // match: 0x00CB7D00
     void AllocateHashTable(unsigned int uExpectedNumOverrides)
     {
@@ -439,7 +439,12 @@ public:
     static Asura_RGBA GetAlbedoModifier(const Asura_MaterialResponse &xMaterial, const Asura_Animation *pxAnim);
     static Asura_MaterialResponse *CreateNewMaterial(const unsigned int uHashID, Asura_MaterialResponse **ppxExistingMaterial);
     static const Asura_MaterialResponse *GetMaterialByHashID(const unsigned int uNameHashID, const bool bCheckForOverrides);
-    static void InitialiseMaterial(const Asura_MaterialResponse &xMaterial);
+    // match: 0x00C3E770
+    static void InitialiseMaterial(const Asura_MaterialResponse &xMaterial)
+    {
+        s_bMaterialChanged = true;
+        Platform_InitialiseMaterial(xMaterial);
+    }
     static Asura_MaterialResponse_OverrideMap *CreateOverrideMap(const unsigned int uHashID, unsigned int uExpectedNumOverrides);
     static bool DestroyOverrideMap(const unsigned int uHash);
     static Asura_MaterialResponse_OverrideMap *GetOverrideMap(const unsigned int uHash);
@@ -454,7 +459,8 @@ public:
     static int GetNumGlobalMaterials();
     static bool IsGlobalResetPointHit();
     static void SetGlobalResetPointHit();
-    static unsigned int GetNumMaterialsTextureLines();
+    // match: 0x00C3E7D0
+    static unsigned int GetNumMaterialsTextureLines() { return s_uNumMaterialsTextureLines; }
     static void SetNumMaterialsTextureLines(const unsigned int);
     static unsigned __int64 CombineShaderHashes(const Asura_MaterialResponse *const pxMaterial1, const Asura_MaterialResponse *const pxMaterial2, const bool bSkin);
     static unsigned int GetOverriddenHash(const unsigned int uNameHashID);

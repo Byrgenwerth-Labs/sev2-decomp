@@ -100,9 +100,11 @@ public:
     static void SetConnectionOkay(bool b);
     static unsigned int GetNumberOfMachines();
     static unsigned int GetMaxNumberOfMachines();
-    static unsigned int GetNumberOfPlayers();
+    // match: 0x01037530
+    static unsigned int GetNumberOfPlayers() { return s_uNumberOfPlayers; }
     static unsigned int GetPlayerGuid(unsigned int uPlayerIndex);
-    static unsigned int GetMaxNumberOfPlayers();
+    // match: 0x01037570
+    static unsigned int GetMaxNumberOfPlayers() { return s_uMaxNumberOfPlayers; }
     static void SetMaxNumberOfPlayers(unsigned int);
     static unsigned int GetPeakNumberOfPlayers();
     static bool IsReadyForMessages();
@@ -117,7 +119,8 @@ public:
     static void GetPeakNetworkBandwidthUsage(unsigned int &uSend, unsigned int &uReceive);
     static float GetPacketLossPercent();
     static void ResetNetworkBandwidthStats();
-    static const wchar_t *GetServerName();
+    // match: 0x010375B0
+    static const wchar_t *GetServerName() { return s_awcHostName; }
     static wchar_t *GetServerNameBuffer(unsigned int &);
     static void SetServerName(const wchar_t *wszServerName);
     static const wchar_t *GetPlayerName(unsigned int uPlayerGUID);

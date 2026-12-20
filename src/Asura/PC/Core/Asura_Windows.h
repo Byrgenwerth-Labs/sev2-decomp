@@ -189,3 +189,9 @@ private:
 
 // match: 0x013F17B0
 inline bool Asura_Windows::GetIsCurrentWorkingDirectorySet() { return Asura_Windows::s_bIsCurrentWorkingDirectorySet; }
+// match: 0x017D7B30
+// stop: EXTRA .rtc$IMZ/.rtc$TMZ (4/4 functions MATCH, target Asura_Platform_Project_Core1.obj has no .rtc contributions)
+inline void Asura_Windows::SetPauseWhileMinimised(bool bPause) { Asura_Windows::s_bPauseWhileMinimised = bPause; }
+
+// match: 0x013EF950
+inline HINSTANCE Asura_Windows::GetWindowhInstance() { return WindowhInstance; }

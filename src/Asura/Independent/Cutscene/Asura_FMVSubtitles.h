@@ -1,15 +1,13 @@
 #pragma once
 
 #include "Collections/Asura_Collection_Vector.h"
+#include "Collections/Asura_Collection_HashTable.h"
 
 class Asura_Bounding_Rectangle;
 
-template<typename T> struct Asura_Default_Hash;
-template<typename TKey, typename TVal, typename THash> class Asura_Collection_HashTable;
-
 class Asura_FMVSubtitle_Line {
 public:
-    static const int iCURRENT_VERSION;
+    static const int iCURRENT_VERSION = 1;
     unsigned int m_uTextID;
     float m_fStartTime;
     float m_fEndTime;
@@ -17,8 +15,16 @@ public:
 
 class Asura_FMVSubtitle_FMV {
 public:
-    static const int iCURRENT_VERSION;
-    Asura_FMVSubtitle_FMV(const unsigned int uFMVName, const unsigned int uNumLines);
+    static const int iCURRENT_VERSION = 1;
+    // match: 0x00C28BB0
+    Asura_FMVSubtitle_FMV(const unsigned int uFMVHash, const unsigned int uNumLines)
+    {
+        m_uFMVName = uFMVHash;
+        m_xLines.Reserve(uNumLines);
+        for (unsigned int uElement = 0; uElement < m_xLines.GetSize(); ++uElement) {
+            m_xLines[uElement] = NULL;
+        }
+    }
     // match: 0x00D4EF60
     ~Asura_FMVSubtitle_FMV()
     {
@@ -32,6 +38,7 @@ public:
 };
 
 class Asura_FMVSubtitles {
+    friend class Asura_Chunk_FMVSubtitles;
 public:
     static void Initialise();
     static void Shutdown();

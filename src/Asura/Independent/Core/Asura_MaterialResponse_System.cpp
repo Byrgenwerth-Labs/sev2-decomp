@@ -10,7 +10,7 @@
 #define ASURA_HASH_ID_UNSET 0ui64
 #endif
 
-static const unsigned __int64 uASURA_MRPS_HASH_BITMASK_TERMINATOR = 0x8000000000000000ui64;
+
 
 // data: 0x01A487E8
 void (__cdecl *Asura_MaterialResponse_System::s_pfnAlbedoModifierCallback)(const Asura_Animation *const, const unsigned int, Asura_RGBA &) = NULL;

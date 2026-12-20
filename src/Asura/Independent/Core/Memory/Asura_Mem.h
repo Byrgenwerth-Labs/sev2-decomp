@@ -27,3 +27,16 @@ private:
     static void Platform_PreFetchData(const void *, const unsigned int);
     static void Platform_Prefetch128Bytes(const void *, unsigned int);
 };
+
+// match: 0x00CC62C0
+inline int Asura_Mem::Platform_Compare(const void *pMem1, const void *pMem2, unsigned int uBytes)
+{
+    return memcmp(pMem1, pMem2, uBytes);
+}
+
+// match: 0x00CC6250
+inline int Asura_Mem::Compare(const void *pMem1, const void *pMem2, unsigned int uBytes)
+{
+    Check_Compare(pMem1, pMem2, uBytes);
+    return Platform_Compare(pMem1, pMem2, uBytes);
+}

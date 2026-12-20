@@ -54,8 +54,7 @@ struct Asura_PFX_Volume_Torusoid_Desc {
 // pdbx: 0x93AA, 32 bytes
 class Asura_PFX_Volume {
 public:
-    // match: 0x00C44EE0
-    Asura_PFX_Volume() : m_eType(ASURA_PFX_VOLUME_POINT), m_uFlags(0) {}
+    Asura_PFX_Volume();
     Asura_PFX_Volume(const Asura_Bounding_Box &xBB);
     Asura_PFX_Volume(float);
     Asura_PFX_Volume(const Asura_Vector_3 &);
@@ -79,11 +78,11 @@ public:
         /* 0x0004 */ Asura_PFX_Volume_Torusoid_Desc m_xTorusoidDesc;
     };
     union {
+        /* 0x001C */ unsigned int m_uFlags;
         struct {
             /* 0x001C:0 */ unsigned int m_bSpawnOnSurface : 1;
             /* 0x001C:1 */ unsigned int m_bUseOrientation : 1;
         };
-        /* 0x001C */ unsigned int m_uFlags;
     };
 };
 

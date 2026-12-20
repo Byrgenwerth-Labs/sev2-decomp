@@ -9,16 +9,32 @@ class Asura_OBB;
 class Asura_Quat;
 class Asura_Vector_3;
 class Asura_Volume;
-struct Asura_VolumeGroup_Test_Parameters;
+class Asura_VolumeGroup;
 
-// pdbx: 0xDFB1, 16 bytes, vtable 0x019B8D90
+// pdbx: 0xE23D, 28 bytes
+struct Asura_VolumeGroup_Test_Parameters {
+    /* 0x0000 */ const Asura_VolumeGroup *m_pxGroup;
+    /* 0x0004 */ const Asura_Vector_3 *m_pxPosition;
+    /* 0x0008 */ const Asura_Bounding_Box *m_pxBB;
+    /* 0x000C */ const Asura_OBB *m_pxOBB;
+    /* 0x0010 */ float *m_pfRadius;
+    /* 0x0014 */ bool m_bResult;
+    /* 0x0018 */ void (__cdecl *m_pfnCallback)(unsigned int);
+};
+
+// vtable: 0x019B8D90
+// pdbx: 0xDFB1, 16 bytes
 class Asura_VolumeGroup {
 public:
     Asura_VolumeGroup();
     virtual ~Asura_VolumeGroup(); // vtable +0x00
     void Clear();
-    unsigned int GetNumberOfVolumes() const;
-    Asura_Volume *GetVolume(unsigned int uIndex);
+    // match: 0x00E06610
+    unsigned int GetNumberOfVolumes() const { return m_uNumberOfVolumes; }
+    // match: 0x00E760E0
+    Asura_Volume *GetVolume(unsigned int uIndex) { return m_ppxVolumes[uIndex]; }
+    // match: 0x011868F0
+    const Asura_Volume *GetVolume(unsigned int uIndex) const { return m_ppxVolumes[uIndex]; }
     void AddVolume(Asura_Volume *pxVolume);
     void RemoveAndDestroyVolume(Asura_Volume *pxVolume);
     void RemoveAndDestroyVolume(unsigned int uIndex);
@@ -47,8 +63,6 @@ public:
     static void LBAABBIntersectsOBBCallback(const unsigned int uIndex);
     static void LBAABBReduceSphereRadiusCallback(const unsigned int uIndex);
     void RemoveLBAABBTree();
-    // match: 0x011868F0
-    const Asura_Volume *GetVolume(unsigned int uIndex) const { return m_ppxVolumes[uIndex]; }
 protected:
     /* 0x0004 */ unsigned int m_uNumberOfVolumes;
     /* 0x0008 */ Asura_Volume **m_ppxVolumes;
@@ -56,6 +70,6 @@ protected:
 private:
     void SetCapacity(unsigned int uNumberOfVolumes);
     static const unsigned int s_uCHUNKVERSION;
-    static const unsigned int s_uCHUNK_FLAG_HAS_LBAABB;
+    static const unsigned int s_uCHUNK_FLAG_HAS_LBAABB = 1u;
     static Asura_VolumeGroup_Test_Parameters s_xTestParams;
 };

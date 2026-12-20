@@ -6,12 +6,27 @@
 
 #define ASURA_TEXTURE_NONE -1
 #define ASURA_TEXTURE_INVALID -2
+#define ASURA_TEXTURE_UNUSED -1
+#define ASURA_TEXTURE_NOT_LOADED 0
+#define ASURA_TEXTURE_LOADED_PERMANENT 1
+#define ASURA_TEXTURE_RESETTABLE_GROUP_COMMON 2
+#define ASURA_TEXTURE_RESETTABLE_GROUP_DEFAULT 3
+#define ASURA_TEXTURE_RESETTABLE_GROUP_CUTSCENE_DATA 4
+#define ASURA_TEXTURE_RESETTABLE_GROUP01 5
+#define ASURA_TEXTURE_RESETTABLE_GROUP02 6
+#define ASURA_TEXTURE_RESETTABLE_GROUP03 7
 
 class Asura_Mutex;
 class Asura_Stream;
 class Asura_String;
-struct Asura_TextureTreeData;
 template<class T> class Asura_TemplateHashTree;
+
+struct Asura_TextureTreeData {
+    int m_iTextureID;
+    unsigned int m_uInternalHash;
+    Asura_String m_xFilename;
+    int m_iFileSize;
+};
 
 class Asura_Texture_Management {
 public:
@@ -30,7 +45,7 @@ public:
     static int ConvertIndex(int);
     static int GetLastAddedTexID();
     static int GetTextureIndex(const char *);
-    static int GetTextureIndex(const Asura_String &);
+
     static const Asura_String *GetTextureName(int);
     static int GetNumberOfTextures();
 
@@ -178,23 +193,8 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00CF0EE0
+    static int GetTextureIndex(const Asura_String &name) { return GetTextureIndex(name.GetString()); }
     // match: 0x00C55F10
     // Asura_Texture_Management::GetTextureFlags
     static int GetTextureFlags(int i)
@@ -218,6 +218,21 @@ public:
             ASURA_ASSERT(false, "Invalid parameter passed to Asura_Texture_Management::SetTextureFlags().");
         }
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -347,6 +362,18 @@ private:
     static bool Platform_IsTextureCubemap(const int);
     static void PlatformProject_Initialise();
 };
+
+// match: 0x00CEC9C0
+inline unsigned int Asura_Texture_Management::GetInternalHash(const char *szName, unsigned int uLoadGroup)
+{
+    return GetInternalHash(Asura_GetHashID_IgnoreExtension(szName), uLoadGroup);
+}
+
+// match: 0x00CECA20
+inline unsigned int Asura_Texture_Management::GetInternalHash(unsigned int uBaseHash, unsigned int /*uLoadGroup*/)
+{
+    return uBaseHash;
+}
 
 // match: 0x00C2A9A0
 inline int Asura_Texture_Management::AddTexture(const char *szName, bool *pbWasNew)

@@ -1806,6 +1806,655 @@ static int test_temp_layout_and_offset(const char *base_dir) {
     return 0;
 }
 
+/* ---- --temp-stops: line-preserving editor & SHARED-rule tracker ------------------------------------------------ */
+
+static u32 count_lines_in(const char *s) {
+    u32 n = 0;
+    for (const char *p = s; *p; p++)
+        if (*p == '\n') n++;
+    return n;
+}
+
+static char *nth_line_copy(const char *s, u32 n) {
+    u32 cur = 1;
+    const char *p = s;
+    while (*p && cur < n) {
+        if (*p == '\n') cur++;
+        p++;
+    }
+    if (cur != n) return xstrdup("");
+    const char *e = p;
+    while (*e && *e != '\n' && *e != '\r') e++;
+    return xstrndup(p, (size_t)(e - p));
+}
+
+static int test_temp_stops(const char *base_dir) {
+    /* 1. STOP via blank line above // match: (preserving indentation and exact line count) */
+    {
+        static const char src[] =
+            "class C {\n"
+            "\n"
+            "    // match: 0x00401000\n"
+            "    // C::F\n"
+            "    void F()\n"
+            "    {\n"
+            "        return;\n"
+            "    }\n"
+            "};\n";
+        TempStopEdit e = {0x00401000, 3, 0, 6, TS_STOP, false, NULL};
+        char *out = temp_stop_apply_text(src, sizeof src - 1, &e, 1);
+        CHECK(e.applied);
+        CHECK_U64(count_lines_in(out), count_lines_in(src));
+        char *l2 = nth_line_copy(out, 2), *l3 = nth_line_copy(out, 3), *l4 = nth_line_copy(out, 4),
+             *l6 = nth_line_copy(out, 6);
+        CHECK_STR(l2, "    // match: 0x00401000");
+        char *want_stop = xprintf("    %s", TEMP_STOP_LINE);
+        CHECK_STR(l3, want_stop);
+        CHECK_STR(l4, "    // C::F");
+        CHECK_STR(l6, "    {");
+        free(want_stop), free(l2), free(l3), free(l4), free(l6), free(out), free(e.method);
+    }
+
+    /* 2. STOP with NO blank line above: joins signature onto standalone '{' on PDB line */
+    {
+        static const char src[] =
+            "void Prev() {}\n"
+            "// match: 0x00401010\n"
+            "void Curr()\n"
+            "{\n"
+            "    return;\n"
+            "}\n";
+        TempStopEdit e = {0x00401010, 2, 0, 4, TS_STOP, false, NULL};
+        char *out = temp_stop_apply_text(src, sizeof src - 1, &e, 1);
+        CHECK(e.applied);
+        CHECK_U64(count_lines_in(out), count_lines_in(src));
+        char *l1 = nth_line_copy(out, 1), *l2 = nth_line_copy(out, 2), *l3 = nth_line_copy(out, 3),
+             *l4 = nth_line_copy(out, 4), *l5 = nth_line_copy(out, 5);
+        CHECK_STR(l1, "void Prev() {}");
+        CHECK_STR(l2, "// match: 0x00401010");
+        CHECK_STR(l3, TEMP_STOP_LINE);
+        CHECK_STR(l4, "void Curr() {");
+        CHECK_STR(l5, "    return;");
+        free(l1), free(l2), free(l3), free(l4), free(l5), free(out), free(e.method);
+    }
+
+    /* 3. STOP with NO blank line above + intervening // Class::Method comment + standalone '{' on PDB line */
+    {
+        static const char src[] =
+            "    void Prev();\n"
+            "    // match: 0x00401020\n"
+            "    // C::M\n"
+            "    void M()\n"
+            "    {\n"
+            "        return;\n"
+            "    }\n";
+        TempStopEdit e = {0x00401020, 2, 0, 5, TS_STOP, false, NULL};
+        char *out = temp_stop_apply_text(src, sizeof src - 1, &e, 1);
+        CHECK(e.applied);
+        CHECK_U64(count_lines_in(out), count_lines_in(src));
+        char *l2 = nth_line_copy(out, 2), *l3 = nth_line_copy(out, 3), *l4 = nth_line_copy(out, 4),
+             *l5 = nth_line_copy(out, 5);
+        CHECK_STR(l2, "    // match: 0x00401020");
+        char *want_stop = xprintf("    %s", TEMP_STOP_LINE);
+        CHECK_STR(l3, want_stop);
+        CHECK_STR(l4, "    // C::M");
+        CHECK_STR(l5, "    void M() {");
+        free(want_stop), free(l2), free(l3), free(l4), free(l5), free(out), free(e.method);
+    }
+
+    /* 4. STOP refused when no blank line above and '{' is NOT standalone on PDB line (never moves lines) */
+    {
+        static const char src[] =
+            "void Prev() {}\n"
+            "// match: 0x00401030\n"
+            "void OneLiner() { return; }\n";
+        TempStopEdit e = {0x00401030, 2, 0, 3, TS_STOP, false, NULL};
+        char *out = temp_stop_apply_text(src, sizeof src - 1, &e, 1);
+        CHECK(!e.applied);
+        CHECK_STR(out, src);
+        free(out), free(e.method);
+    }
+
+    /* 5. LIFT restores blank line above // match: without moving any line */
+    {
+        char *src = xprintf("void Prev() {}\n"
+                            "    // match: 0x00401040\n"
+                            "    %s\n"
+                            "    void F() {\n"
+                            "        return;\n"
+                            "    }\n",
+                            TEMP_STOP_LINE);
+        TempStopEdit e = {0x00401040, 2, 3, 4, TS_LIFT, false, NULL};
+        char *out = temp_stop_apply_text(src, strlen(src), &e, 1);
+        CHECK(e.applied);
+        CHECK_U64(count_lines_in(out), count_lines_in(src));
+        char *l2 = nth_line_copy(out, 2), *l3 = nth_line_copy(out, 3), *l4 = nth_line_copy(out, 4);
+        CHECK_STR(l2, "");
+        CHECK_STR(l3, "    // match: 0x00401040");
+        CHECK_STR(l4, "    void F() {");
+        free(l2), free(l3), free(l4), free(out), free(src), free(e.method);
+    }
+
+    /* 6. Tracker + SHARED rule + never touching other stop reasons */
+    char *dir = path_join(base_dir, "temp_stops");
+    char *src_dir = path_join(dir, "src");
+    REQUIRE(fs_mkdirs(src_dir));
+    char *u0_path = path_join(src_dir, "u0.cpp");
+    char *u1_path = path_join(src_dir, "u1.cpp");
+    char *hdr_path = path_join(src_dir, "h.h");
+    char *u0_src = xprintf("\n"
+                           "// match: 0x00401000\n"
+                           "void F0()\n"
+                           "{\n"
+                           "}\n"
+                           "// match: 0x00401020\n"
+                           "%s\n"
+                           "void F1() {\n"
+                           "}\n"
+                           "// match: 0x00401040\n"
+                           "// stop: CRC relocation CRC differs\n"
+                           "void F2() {\n"
+                           "}\n",
+                           TEMP_STOP_LINE);
+    char *h_src = xprintf("\n"
+                          "// match: 0x00402000\n"
+                          "inline void H0() {}\n"
+                          "\n"
+                          "// match: 0x00402020\n"
+                          "inline void H1() {}\n"
+                          "// match: 0x00402040\n"
+                          "%s\n"
+                          "inline void H2() {}\n",
+                          TEMP_STOP_LINE);
+    REQUIRE(fs_write_atomic(u0_path, u0_src, strlen(u0_src)));
+    REQUIRE(fs_write_atomic(u1_path, "// u1\n", 6));
+    REQUIRE(fs_write_atomic(hdr_path, h_src, strlen(h_src)));
+    free(u0_src), free(h_src);
+
+    char *pm_text = xprintf("C:\\src\t%s\n", src_dir);
+    Ctx c;
+    memset(&c, 0, sizeof c);
+    c.root = dir;
+    c.src_dir = src_dir;
+    REQUIRE(pathmap_parse(&c.paths, pm_text, "mem", NULL, dir));
+    free(pm_text);
+
+    REQUIRE(write_table(dir, "modules.tsv",
+                        "# mod\tobject\tsource\tcwd\tcmd\n"
+                        "0\tu0.obj\tC:\\\\src\\\\u0.cpp\tC:\\\\\t-Od\n"
+                        "1\tu1.obj\tC:\\\\src\\\\u1.cpp\tC:\\\\\t-Od\n"
+                        "2\tabsent.obj\tC:\\\\src\\\\absent.cpp\tC:\\\\\t-Od\n"));
+    REQUIRE(write_table(dir, "functions.tsv",
+                        "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\n"
+                        "0x00401000\t16\t16\tgproc\tF0\t?F0\t0\tu0.obj\tC:\\\\src\\\\u0.cpp\t4\n"
+                        "0x00401020\t16\t16\tgproc\tF1\t?F1\t0\tu0.obj\tC:\\\\src\\\\u0.cpp\t8\n"
+                        "0x00401040\t16\t16\tgproc\tF2\t?F2\t0\tu0.obj\tC:\\\\src\\\\u0.cpp\t12\n"
+                        "0x00402000\t16\t16\tgproc\tH0\t?H0\t0\tu0.obj\tC:\\\\src\\\\h.h\t3\n"
+                        "0x00402020\t16\t16\tgproc\tH1\t?H1\t2\tabsent.obj\tC:\\\\src\\\\h.h\t6\n"
+                        "0x00402040\t16\t16\tgproc\tH2\t?H2\t2\tabsent.obj\tC:\\\\src\\\\h.h\t9\n"));
+    REQUIRE(write_table(dir, "publics.tsv", "# va\tname\n"));
+    REQUIRE(write_table(dir, "globals.tsv", "# va\tkind\tname\tmod\n"));
+    REQUIRE(write_table(dir, "contribs.tsv", "# va\tsize\tmod\tdata_crc_hex\treloc_crc_hex\n"));
+    REQUIRE(write_table(dir, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+    REQUIRE(pdbtab_load(&c.tabs, dir, PDBTAB_ALL));
+    c.have_tabs = true;
+
+    AnnotList a0 = {0}, a1 = {0};
+    StrList errs = {0};
+    REQUIRE(annot_scan(u0_path, &a0, &errs));
+    REQUIRE(annot_scan(hdr_path, &a0, &errs));
+    REQUIRE(annot_scan(hdr_path, &a1, &errs));
+    CHECK_U64(errs.len, 0);
+
+    Unit u0 = {.path = u0_path, .rel = "u0.cpp", .mod = &c.tabs.modules[0]};
+    Unit u1 = {.path = u1_path, .rel = "u1.cpp", .mod = &c.tabs.modules[1]};
+    FuncResult r0f[6];
+    memset(r0f, 0, sizeof r0f);
+    for (int i = 0; i < 6; i++) {
+        r0f[i].pdb = &c.tabs.funcs[i];
+        r0f[i].va = c.tabs.funcs[i].va;
+        r0f[i].name = (char *)c.tabs.funcs[i].name;
+        r0f[i].owner = pdbtab_module(&c.tabs, c.tabs.funcs[i].mod);
+        r0f[i].shared = (c.tabs.funcs[i].mod != 0);
+    }
+    r0f[0].status = ST_DIFF; r0f[0].temp_layout = true;
+    r0f[1].status = ST_MATCH;
+    r0f[2].status = ST_MATCH;
+    r0f[3].status = ST_MATCH;
+    r0f[4].status = ST_DIFF; r0f[4].temp_layout = true;
+    r0f[5].status = ST_DIFF; r0f[5].temp_layout = true;
+    UnitResult r0 = {.funcs = r0f, .nfuncs = 6};
+
+    FuncResult r1f[3];
+    memset(r1f, 0, sizeof r1f);
+    for (int i = 0; i < 3; i++) {
+        r1f[i].pdb = &c.tabs.funcs[3 + i];
+        r1f[i].va = c.tabs.funcs[3 + i].va;
+        r1f[i].name = (char *)c.tabs.funcs[3 + i].name;
+        r1f[i].owner = pdbtab_module(&c.tabs, c.tabs.funcs[3 + i].mod);
+        r1f[i].shared = true;
+    }
+    r1f[0].status = ST_DIFF; r1f[0].temp_layout = true;
+    r1f[1].status = ST_DIFF; r1f[1].temp_layout = true;
+    r1f[2].status = ST_MATCH;
+    UnitResult r1 = {.funcs = r1f, .nfuncs = 3};
+
+    TempStopTracker *tr = temp_stops_new(&c);
+    temp_stops_record(tr, &u0, &a0, &r0);
+    temp_stops_record(tr, &u1, &a1, &r1);
+    CHECK_U64((u64)temp_stops_finish(tr, true, 2), 0);
+
+    u8 *d0 = NULL, *dh = NULL;
+    size_t s0 = 0, sh = 0;
+    REQUIRE(fs_read(u0_path, &d0, &s0));
+    REQUIRE(fs_read(hdr_path, &dh, &sh));
+    char *t0 = xstrndup((const char *)d0, s0), *th = xstrndup((const char *)dh, sh);
+    free(d0), free(dh);
+    char *u_l1 = nth_line_copy(t0, 1), *u_l2 = nth_line_copy(t0, 2), *u_l6 = nth_line_copy(t0, 6),
+         *u_l7 = nth_line_copy(t0, 7), *u_l11 = nth_line_copy(t0, 11);
+    CHECK_STR(u_l1, "// match: 0x00401000");
+    CHECK_STR(u_l2, TEMP_STOP_LINE);
+    CHECK_STR(u_l6, "");
+    CHECK_STR(u_l7, "// match: 0x00401020");
+    CHECK_STR(u_l11, "// stop: CRC relocation CRC differs");
+    free(u_l1), free(u_l2), free(u_l6), free(u_l7), free(u_l11);
+    char *h_l2 = nth_line_copy(th, 2), *h_l3 = nth_line_copy(th, 3), *h_l4 = nth_line_copy(th, 4),
+         *h_l5 = nth_line_copy(th, 5), *h_l7 = nth_line_copy(th, 7), *h_l8 = nth_line_copy(th, 8);
+    CHECK_STR(h_l2, "// match: 0x00402000");
+    CHECK_STR(h_l3, "inline void H0() {}");
+    CHECK_STR(h_l4, "// match: 0x00402020");
+    CHECK_STR(h_l5, TEMP_STOP_LINE);
+    CHECK_STR(h_l7, "");
+    CHECK_STR(h_l8, "// match: 0x00402040");
+    free(h_l2), free(h_l3), free(h_l4), free(h_l5), free(h_l7), free(h_l8);
+
+    free(t0), free(th);
+    annot_list_free(&a0), annot_list_free(&a1), strlist_free(&errs);
+    umap_free(&c.mod_has_unit);
+    pathmap_free(&c.paths);
+    pdbtab_free(&c.tabs);
+    free(u0_path), free(u1_path), free(hdr_path), free(src_dir), free(dir);
+    return 0;
+}
+
+static int test_rtc_diagnostic(const char *base_dir) {
+    char *dir = path_join(base_dir, "rtc_diag");
+    char *src_dir = path_join(dir, "src");
+    char *pdb_dir = path_join(dir, "pdb");
+    REQUIRE(fs_mkdirs(src_dir));
+    REQUIRE(fs_mkdirs(pdb_dir));
+
+    static u8 code[1] = {0xC3};
+    static u8 rtc_data[4] = {0, 0, 0, 0};
+    static u8 img[IMG_SIZE];
+    build_image(img);
+    u8 *t = img + 0x200;
+    t[0x000] = 0xC3;
+    t[0x500] = 0xC3;
+
+    REQUIRE(write_table(pdb_dir, "modules.tsv",
+                        "# mod\tobject\tsource\tcwd\tcmd\n"
+                        "0\tm.obj\tC:\\\\orig\\\\m.cpp\tC:\\\\orig\t-Od\n"
+                        "1\tother.obj\tC:\\\\orig\\\\other.cpp\tC:\\\\orig\t-Od\n"));
+    REQUIRE(write_table(pdb_dir, "functions.tsv",
+                        "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\tend_line\n"
+                        "0x00401000\t1\t1\tgproc\tFoo::Run\t?Run@Foo@@QAEXXZ\t0\tm.obj\tc:\\\\orig\\\\m.cpp\t10\t10\n"
+                        "0x00401500\t1\t1\tgproc\t_RTC_InitBase\t__RTC_InitBase\t1\tother.obj\t\t0\t0\n"
+                        "0x00401600\t1\t1\tgproc\tTrackData::TrackData\t??0TrackData@@QAE@XZ\t1\tother.obj\tc:\\\\orig\\\\track.h\t12\t12\n"));
+    REQUIRE(write_table(pdb_dir, "publics.tsv",
+                        "# va\tname\n"
+                        "0x00401000\t?Run@Foo@@QAEXXZ\n"
+                        "0x00401500\t__RTC_InitBase\n"
+                        "0x00401600\t??0TrackData@@QAE@XZ\n"));
+    REQUIRE(write_table(pdb_dir, "globals.tsv", "# va\tkind\tname\tmod\n"));
+    REQUIRE(write_table(pdb_dir, "contribs.tsv",
+                        "# va\tsize\tmod\tcharacteristics_hex\tdata_crc_hex\treloc_crc_hex\n"
+                        "0x00401000\t1\t0\t0x60501020\t0x00000000\t0x00000000\n"));
+    REQUIRE(write_table(pdb_dir, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+    REQUIRE(write_table(pdb_dir, "files.tsv",
+                        "# mod\tobject\tindex\tfile\tchecksum_kind\tchecksum_hex\tlines\n"
+                        "0\tm.obj\t0\tc:\\\\orig\\\\track.h\tmd5\t0123456789abcdef0123456789abcdef\t0\n"
+                        "0\tm.obj\t1\tc:\\\\orig\\\\m.cpp\tmd5\tfedcba9876543210fedcba9876543210\t1\n"));
+    REQUIRE(write_table(pdb_dir, "types.tsv",
+                        "# ti_hex\tkind\tname\tsize\tfwdref\tunique\tfields_hex\tdetail\tcomplete_hex\tproperty_hex\tndefs\n"
+                        "0x1000\tclass\tMyStr\t4\t0\t\t\t\t\t\t1\n"
+                        "0x1001\tarray\tMyStr [3]\t12\t0\t\t\telem=0x1000 index=0x0022\t\t\t\n"
+                        "0x1002\tclass\tTrackData\t12\t0\t\t\t\t\t\t1\n"));
+    REQUIRE(write_table(pdb_dir, "members.tsv",
+                        "# owner_ti_hex\towner\tkind\toffset\ttype_hex\ttype_name\tname\tattr\tvtoff\tdecl\tbitpos\tbitlen\n"
+                        "0x1000\tMyStr\tonemethod\t\t0x1010\tvoid __thiscall()\tMyStr\tpublic\t\tMyStr()\t\t\n"
+                        "0x1002\tTrackData\tonemethod\t\t0x1011\tvoid __thiscall()\tTrackData\tpublic\t\tTrackData()\t\t\n"
+                        "0x1002\tTrackData\tmember\t0\t0x1001\tMyStr [3]\tm_a\tpublic\t\tMyStr m_a[3]\t\t\n"));
+
+    char *hdr_path = path_join(src_dir, "track.h");
+    const char *hdr_decl_only = "class TrackData {\npublic:\n    TrackData();\n};\n";
+    REQUIRE(fs_write_atomic(hdr_path, hdr_decl_only, strlen(hdr_decl_only)));
+
+    Ctx c;
+    memset(&c, 0, sizeof c);
+    c.root = dir;
+    c.src_dir = xstrdup(src_dir);
+    REQUIRE(pdbtab_load(&c.tabs, pdb_dir, PDBTAB_ALL));
+    c.have_tabs = true;
+    REQUIRE(pe_parse(&c.pe, img, sizeof img, "rtc_diag.exe"));
+    c.have_pe = true;
+    c.dis = dis_open();
+    /* PathMap mapping C:\orig -> src_dir */
+    char *pm_text = xprintf("C:\\orig\t%s\n", src_dir);
+    REQUIRE(pathmap_parse(&c.paths, pm_text, "paths.tsv", NULL, dir));
+    free(pm_text);
+
+    CoffReloc rrel = {0, 3, COFF_REL_I386_DIR32};
+    CoffSection secs[2] = {
+        {.name = ".text", .raw_size = 1, .characteristics = COFF_SCN_CNT_CODE | COFF_SCN_LNK_COMDAT, .data = code},
+        {.name = ".rtc$IMZ",
+         .raw_size = 4,
+         .nrelocs = 1,
+         .characteristics = 0x40301040u,
+         .data = rtc_data,
+         .relocs = &rrel},
+    };
+    CoffSymbol syms[4] = {
+        {.name = "?Run@Foo@@QAEXXZ", .section = 1, .type = 0x20, .storage_class = COFF_CLASS_EXTERNAL},
+        {.name = ".rtc$IMZ",
+         .section = 2,
+         .storage_class = COFF_CLASS_STATIC,
+         .aux_kind = COFF_AUX_SECTION,
+         .section_def = {.length = 4, .nrelocs = 1, .number = 1, .selection = COFF_COMDAT_ASSOCIATIVE}},
+        {.name = "__RTC_InitBase.rtc$IMZ", .section = 2, .storage_class = COFF_CLASS_STATIC},
+        {.name = "__RTC_InitBase", .section = COFF_SYM_UNDEFINED, .type = 0x20, .storage_class = COFF_CLASS_EXTERNAL},
+    };
+    Coff obj = {0};
+    obj.sections = secs;
+    obj.nsections = 2;
+    obj.symbols = syms;
+    obj.nsymbols = 4;
+
+    CHECK_STR(rtc_selection_name(COFF_COMDAT_ASSOCIATIVE), "ASSOCIATIVE");
+    u8 sel = 0;
+    int assoc = 0;
+    REQUIRE(rtc_section_comdat(&obj, 2, &sel, &assoc));
+    CHECK_U64(sel, COFF_COMDAT_ASSOCIATIVE);
+    CHECK_U64((u64)assoc, 1);
+
+    UnitResult r;
+    compare_unit(&c, &c.tabs.modules[0], &obj, &r);
+    CHECK_U64(r.rtc_counts[ST_EXTRA], 1);
+    CHECK(strstr(r.data[0].detail, "Foo::Run") != NULL);
+    CHECK(strstr(r.data[0].detail, "ASSOCIATIVE") != NULL);
+
+    Unit u;
+    memset(&u, 0, sizeof u);
+    u.mod = &c.tabs.modules[0];
+    char *hdr_low = path_normalise(hdr_path);
+    str_lower(hdr_low);
+    vec_push(&u.read_files, hdr_low);
+
+    char *out_path = path_join(dir, "diag1.txt");
+    FILE *fp = fopen(out_path, "wb");
+    REQUIRE(fp != NULL);
+    rtc_diagnose_unit(&c, &u, &obj, &r, fp);
+    fclose(fp);
+    u8 *buf = NULL;
+    size_t sz = 0;
+    REQUIRE(fs_read(out_path, &buf, &sz));
+    CHECK(strstr((const char *)buf, "Foo::Run (selection 5 ASSOCIATIVE, module-owned)") != NULL);
+    CHECK(strstr((const char *)buf, "has no .rtc contribution") != NULL);
+    CHECK(strstr((const char *)buf, "TrackData") != NULL);
+    CHECK(strstr((const char *)buf, "MyStr m_a[3]") != NULL);
+    CHECK(strstr((const char *)buf, "included, inline ctor NOT defined") != NULL);
+    free(buf);
+    free(out_path);
+
+    /* Now define TrackData() inline in track.h and re-check -> must report "included, defined". */
+    const char *hdr_def = "class TrackData {\npublic:\n    TrackData() {}\n};\n";
+    REQUIRE(fs_write_atomic(hdr_path, hdr_def, strlen(hdr_def)));
+    out_path = path_join(dir, "diag2.txt");
+    fp = fopen(out_path, "wb");
+    REQUIRE(fp != NULL);
+    rtc_diagnose_unit(&c, &u, &obj, &r, fp);
+    fclose(fp);
+    REQUIRE(fs_read(out_path, &buf, &sz));
+    CHECK(strstr((const char *)buf, "included, defined") != NULL);
+    free(buf);
+    free(out_path);
+
+    strlist_free(&u.read_files);
+    unit_result_free(&r);
+    pathmap_free(&c.paths);
+    dis_close(c.dis);
+    pdbtab_free(&c.tabs);
+    pe_free(&c.pe);
+    free(c.src_dir);
+    free(hdr_path);
+    free(pdb_dir);
+    free(src_dir);
+    free(dir);
+    return 0;
+}
+
+static int test_includes_diff(const char *base_dir) {
+    char *dir = path_join(base_dir, "includes_diff");
+    char *src_dir = path_join(dir, "src");
+    char *pdb_dir = path_join(dir, "pdb");
+    char *build_dir = path_join(dir, "build");
+    REQUIRE(fs_mkdirs(src_dir));
+    REQUIRE(fs_mkdirs(pdb_dir));
+    REQUIRE(fs_mkdirs(build_dir));
+
+    /* Files on disk: same.h ("abc" -> MD5 90015098...), diff.h ("xyz"), miss_on_disk.h ("abc"), extra.h ("extra"). */
+    char *same_h = path_join(src_dir, "same.h");
+    char *diff_h = path_join(src_dir, "diff.h");
+    char *miss_disk_h = path_join(src_dir, "miss_disk.h");
+    char *extra_h = path_join(src_dir, "extra.h");
+    char *unit_cpp = path_join(src_dir, "m.cpp");
+    REQUIRE(fs_write_atomic(same_h, "abc", 3));
+    REQUIRE(fs_write_atomic(diff_h, "xyz", 3));
+    REQUIRE(fs_write_atomic(miss_disk_h, "abc", 3));
+    REQUIRE(fs_write_atomic(extra_h, "extra", 5));
+    REQUIRE(fs_write_atomic(unit_cpp, "", 0));
+
+    REQUIRE(write_table(pdb_dir, "modules.tsv",
+                        "# mod\tobject\tsource\tcwd\tcmd\n"
+                        "0\tm.obj\tC:\\\\orig\\\\m.cpp\tC:\\\\orig\t-Od\n"));
+    REQUIRE(write_table(pdb_dir, "functions.tsv", "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\n"));
+    REQUIRE(write_table(pdb_dir, "publics.tsv", "# va\tname\n"));
+    REQUIRE(write_table(pdb_dir, "globals.tsv", "# va\tkind\tname\tmod\n"));
+    REQUIRE(write_table(pdb_dir, "contribs.tsv", "# va\tsize\tmod\tcharacteristics_hex\tdata_crc_hex\treloc_crc_hex\n"));
+    REQUIRE(write_table(pdb_dir, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+    REQUIRE(write_table(pdb_dir, "files.tsv",
+                        "# mod\tobject\tindex\tfile\tchecksum_kind\tchecksum_hex\tlines\n"
+                        "0\tm.obj\t0\tc:\\\\orig\\\\same.h\tmd5\t900150983cd24fb0d6963f7d28e17f72\t0\n"
+                        "0\tm.obj\t1\tc:\\\\orig\\\\diff.h\tmd5\t900150983cd24fb0d6963f7d28e17f72\t4\n"
+                        "0\tm.obj\t2\tc:\\\\orig\\\\miss_disk.h\tmd5\t900150983cd24fb0d6963f7d28e17f72\t0\n"
+                        "0\tm.obj\t3\tc:\\\\orig\\\\miss_gone.h\tmd5\t0cc175b9c0f1b6a831c399e269772661\t0\n"
+                        "0\tm.obj\t4\tc:\\\\orig\\\\m.cpp\tmd5\td41d8cd98f00b204e9800998ecf8427e\t1\n"));
+
+    Ctx c;
+    memset(&c, 0, sizeof c);
+    c.root = dir;
+    c.src_dir = xstrdup(src_dir);
+    c.build_dir = xstrdup(build_dir);
+    REQUIRE(pdbtab_load(&c.tabs, pdb_dir, PDBTAB_ALL));
+    c.have_tabs = true;
+    char *pm_text = xprintf("C:\\orig\t%s\n", src_dir);
+    REQUIRE(pathmap_parse(&c.paths, pm_text, "paths.tsv", NULL, dir));
+    free(pm_text);
+
+    Unit u;
+    memset(&u, 0, sizeof u);
+    u.path = xstrdup(unit_cpp);
+    u.rel = xstrdup("m.cpp");
+    u.mod = &c.tabs.modules[0];
+    const char *ours[] = {same_h, diff_h, extra_h, unit_cpp};
+    for (size_t i = 0; i < COUNTOF(ours); i++) {
+        char *p = path_normalise(ours[i]);
+        str_lower(p);
+        vec_push(&u.read_files, p);
+    }
+
+    char *out_path = path_join(dir, "inc.txt");
+    FILE *fp = fopen(out_path, "wb");
+    REQUIRE(fp != NULL);
+    REQUIRE(run_unit_includes(&c, &u, fp));
+    fclose(fp);
+
+    u8 *buf = NULL;
+    size_t sz = 0;
+    REQUIRE(fs_read(out_path, &buf, &sz));
+    const char *txt = (const char *)buf;
+    CHECK(strstr(txt, "original headers not included by ours (2):") != NULL);
+    CHECK(strstr(txt, "miss_disk.h  [on disk, md5 same (90015098)]") != NULL);
+    CHECK(strstr(txt, "miss_gone.h  [missing on disk; orig md5:0cc175b9]") != NULL);
+    CHECK(strstr(txt, "our headers not read by original (1):") != NULL);
+    CHECK(strstr(txt, "extra.h") != NULL);
+    CHECK(strstr(txt, "included in both (2: 1 md5 same, 1 md5 differs):") != NULL);
+    CHECK(strstr(txt, "same.h  [md5 same (90015098)]") != NULL);
+    CHECK(strstr(txt, "diff.h  [md5 differs: ours d16fb36f vs orig 90015098; has lines]") != NULL);
+    CHECK(strstr(txt, "md5 (4 recorded): 2 same, 1 differs, 1 missing on disk") != NULL);
+    free(buf);
+    free(out_path);
+
+    unit_free(&u);
+    pathmap_free(&c.paths);
+    pdbtab_free(&c.tabs);
+    free(c.src_dir);
+    free(c.build_dir);
+    free(same_h);
+    free(diff_h);
+    free(miss_disk_h);
+    free(extra_h);
+    free(unit_cpp);
+    free(build_dir);
+    free(pdb_dir);
+    free(src_dir);
+    free(dir);
+    return 0;
+}
+
+static int test_merge_check(const char *base_dir) {
+    char *dir = path_join(base_dir, "merge_check");
+    char *src_dir = path_join(dir, "src");
+    char *pdb_dir = path_join(dir, "pdb");
+    REQUIRE(fs_mkdirs(src_dir));
+    REQUIRE(fs_mkdirs(pdb_dir));
+
+    REQUIRE(write_table(pdb_dir, "modules.tsv", "# mod\tobject\tsource\tcwd\tcmd\n0\tm.obj\tC:\\\\orig\\\\m.cpp\tC:\\\\orig\t-Od\n"));
+    REQUIRE(write_table(pdb_dir, "functions.tsv",
+                        "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\tend_line\n"
+                        "0x00401000\t10\t10\tgproc\tBuf<32>::Print\t?Print@?$Buf@$0CA@@@QAAHPBDZZ\t0\tm.obj\tc:\\\\orig\\\\buf.h\t10\t12\n"
+                        "0x00401020\t10\t10\tgproc\tBuf<64>::Print\t?Print@?$Buf@$0EA@@@QAAHPBDZZ\t0\tm.obj\tc:\\\\orig\\\\buf.h\t10\t12\n"
+                        "0x00401040\t10\t10\tgproc\tBar::Get\t?Get@Bar@@QAEHXZ\t0\tm.obj\tc:\\\\orig\\\\clean.h\t4\t4\n"));
+    REQUIRE(write_table(pdb_dir, "publics.tsv", "# va\tname\n"));
+    REQUIRE(write_table(pdb_dir, "globals.tsv", "# va\tkind\tname\tmod\n"));
+    REQUIRE(write_table(pdb_dir, "contribs.tsv", "# va\tsize\tmod\tcharacteristics_hex\tdata_crc_hex\treloc_crc_hex\n"));
+    REQUIRE(write_table(pdb_dir, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+
+    PdbTables tabs;
+    REQUIRE(pdbtab_load(&tabs, pdb_dir, PDBTAB_ALL));
+
+    /* Case 1: Clean header with valid overloads and #ifdef/#else branches, plus a 1-line shift -> rc 0 (no dups). */
+    char *clean_h = path_join(src_dir, "clean.h");
+    const char *clean_src =
+        "class Bar {\n"
+        "public:\n"
+        "    // match: 0x00401040\n"
+        "    int Get()\n"
+        "    { return 1; }\n" /* open line 5 vs PDB 4 -> +1 shift */
+        "    int Get() const { return 2; }\n"
+        "    void Set(int x) { (void)x; }\n"
+        "    void Set(float y) { (void)y; }\n"
+        "#ifdef FOO\n"
+        "    int Branch() { return 1; }\n"
+        "#else\n"
+        "    int Branch() { return 2; }\n"
+        "#endif\n"
+        "};\n";
+    REQUIRE(fs_write_atomic(clean_h, clean_src, strlen(clean_src)));
+
+    /* Case 2: Duplicate template definition (even with renamed template param & top-level const) + dup // match: */
+    char *buf_h = path_join(src_dir, "buf.h");
+    const char *buf_src =
+        "template<unsigned int N> class Buf { public: int __cdecl Print(const char *const fmt, ...); };\n"
+        "// match: 0x00401000\n"
+        "template<unsigned int BUFFER_SIZE>\n"
+        "inline int __cdecl Buf<BUFFER_SIZE>::Print(const char *const szFormat, ...)\n"
+        "{\n"
+        "    return 0;\n"
+        "}\n"
+        "// match: 0x00401020\n"
+        "template <unsigned int SZ>\n"
+        "inline int __cdecl Buf<SZ>::Print(const char *szFmt, ...)\n"
+        "{\n"
+        "    return 0;\n"
+        "}\n";
+    REQUIRE(fs_write_atomic(buf_h, buf_src, strlen(buf_src)));
+
+    /* Case 3: Duplicate annotation across two files + // addr: sharing with // match: (allowed). */
+    char *other_h = path_join(src_dir, "other.h");
+    const char *other_src =
+        "// addr: 0x00401040\n"
+        "int Get();\n"
+        "// match: 0x00401000\n"
+        "void DupElsewhere() {}\n";
+    REQUIRE(fs_write_atomic(other_h, other_src, strlen(other_src)));
+
+    /* Run on clean.h only -> 0 dups, 1 line shift -> exit code 0. */
+    StrList only_clean = {0};
+    vec_push(&only_clean, xstrdup(clean_h));
+    char *out1 = path_join(dir, "mc1.txt");
+    FILE *fp = fopen(out1, "wb");
+    REQUIRE(fp != NULL);
+    MergeCheckCounts c1 = {0};
+    int rc1 = merge_check_files(dir, src_dir, &tabs, &only_clean, &c1, fp);
+    fclose(fp);
+    CHECK_U64((u64)rc1, 0);
+    CHECK_U64(c1.dup_defs, 0);
+    CHECK_U64(c1.dup_annots, 0);
+    CHECK_U64(c1.line_shifts, 1);
+    u8 *b1 = NULL;
+    size_t s1 = 0;
+    REQUIRE(fs_read(out1, &b1, &s1));
+    CHECK(strstr((const char *)b1, "SHIFT") != NULL);
+    CHECK(strstr((const char *)b1, "Bar::Get") != NULL);
+    free(b1);
+    free(out1);
+    strlist_free(&only_clean);
+
+    /* Run on buf.h -> 1 duplicate template def + 1 cross-file duplicate // match: (with other.h) -> exit code 1. */
+    StrList only_buf = {0};
+    vec_push(&only_buf, xstrdup(buf_h));
+    char *out2 = path_join(dir, "mc2.txt");
+    fp = fopen(out2, "wb");
+    REQUIRE(fp != NULL);
+    MergeCheckCounts c2 = {0};
+    int rc2 = merge_check_files(dir, src_dir, &tabs, &only_buf, &c2, fp);
+    fclose(fp);
+    CHECK_U64((u64)rc2, 1);
+    CHECK_U64(c2.dup_defs, 1);
+    CHECK_U64(c2.dup_annots, 1);
+    u8 *b2 = NULL;
+    size_t s2 = 0;
+    REQUIRE(fs_read(out2, &b2, &s2));
+    CHECK(strstr((const char *)b2, "DUPDEF") != NULL);
+    CHECK(strstr((const char *)b2, "Buf<SZ>::Print") != NULL);
+    CHECK(strstr((const char *)b2, "DUPANNOT") != NULL);
+    CHECK(strstr((const char *)b2, "0x00401000") != NULL);
+    free(b2);
+    free(out2);
+    strlist_free(&only_buf);
+
+    pdbtab_free(&tabs);
+    free(clean_h);
+    free(buf_h);
+    free(other_h);
+    free(pdb_dir);
+    free(src_dir);
+    free(dir);
+    return 0;
+}
+
+    /* Call test_rtc_diagnostic from run_tests below */
 static int run_tests(int argc, char **argv) {
     (void)argc;
     (void)argv;
@@ -1967,6 +2616,10 @@ static int run_tests(int argc, char **argv) {
     if (test_ilt_import_and_recursive_call(dir)) return 1;
     if (test_crc_diagnostics_and_disasm_strings(dir)) return 1;
     if (test_batch3_match_features(dir)) return 1;
+    if (test_temp_stops(dir)) return 1;
+    if (test_rtc_diagnostic(dir)) return 1;
+    if (test_includes_diff(dir)) return 1;
+    if (test_merge_check(dir)) return 1;
     return 0;
 }
 

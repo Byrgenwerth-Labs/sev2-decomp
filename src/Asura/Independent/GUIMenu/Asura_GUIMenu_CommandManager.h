@@ -1,9 +1,16 @@
 #pragma once
 
+#include "GUIMenu/Asura_GUIMenu_CommandConsole.h"
+
 class Asura_Chunk_Stream;
-class Asura_GUIMenu_ActionButtonCommand;
 class Asura_GUIMenu_ButtonSettings;
 class Asura_GUIMenu_Widget_Button;
+
+// pdbx: 0xFA3C, 28 bytes
+class Asura_GUIMenu_ActionButtonCommand {
+public:
+    /* 0x0000 */ Asura_GUIMenu_ConsoleCmd m_xCommand;
+};
 
 // pdbx: 0xFA30, 8 bytes
 class Asura_GUIMenu_CommandManager {
@@ -19,7 +26,8 @@ public:
     Asura_GUIMenu_ActionButtonCommand *GetActionButtonCommandData(unsigned int uIndex);
     const Asura_GUIMenu_ActionButtonCommand *GetActionButtonCommandData(unsigned int uIndex) const;
     void Copy(const Asura_GUIMenu_CommandManager *pxCmdManager);
-    unsigned int GetActionButtonCount() const;
+    // match: 0x00F7F2F0
+    unsigned int GetActionButtonCount() const { return m_uNumActionButtonCommands; }
 private:
     void ClearVariables();
     static void DefaultOutputCallback(const wchar_t *);

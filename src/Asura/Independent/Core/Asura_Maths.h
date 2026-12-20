@@ -38,7 +38,7 @@ public:
     Asura_Vector_3 operator/(float) const;
     Asura_Vector_3 operator^(const Asura_Vector_3 &) const;
     bool operator==(const Asura_Vector_3 &) const;
-    bool ApproximatelyEquals(const Asura_Vector_3 &, float) const;
+    bool ApproximatelyEquals(const Asura_Vector_3 &, float = 0.000001f) const;
     bool operator!=(const Asura_Vector_3 &) const;
     Asura_Vector_3 Vector_Multiply(const Asura_Vector_3 &) const;
     Asura_Vector_3 &RandomDirection(Asura_RandomGenerator *);
@@ -113,7 +113,7 @@ public:
     Asura_Matrix_3x3 operator*(const float) const;
     Asura_Matrix_3x3 operator*(const Asura_Matrix_3x3 &) const;
     void Zero();
-    bool ApproximatelyEquals(const Asura_Matrix_3x3 &, float) const;
+    bool ApproximatelyEquals(const Asura_Matrix_3x3 &, float = 0.000001f) const;
     bool operator==(const Asura_Matrix_3x3 &) const;
     bool operator!=(const Asura_Matrix_3x3 &) const;
     float Heading() const;
@@ -167,76 +167,76 @@ const float Deg360 = Pi * 2.0f;
 const float DegToRadConstant = Pi / 180.0f;
 const float RadToDegConstant = 180.0f / Pi;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-class Asura_Bounding_Rectangle {
+class Asura_Complex {
 public:
+    Asura_Complex(float, float);
+    Asura_Complex(const Asura_Complex &);
+    Asura_Complex();
+    Asura_Complex &operator=(const Asura_Complex &);
+    float &operator[](unsigned int);
+    float operator[](unsigned int) const;
+    Asura_Complex &operator*=(const Asura_Complex &);
+    Asura_Complex &operator+=(const Asura_Complex &);
+    Asura_Complex &operator-=(const Asura_Complex &);
+    Asura_Complex operator*(const Asura_Complex &) const;
+    Asura_Complex operator+(const Asura_Complex &) const;
+    Asura_Complex operator-(const Asura_Complex &) const;
+    float GetR() const;
+    float GetI() const;
+    void Set(float, float);
+    void SetR(float);
+    void SetI(float);
+    Asura_Complex &Conjugate();
+    Asura_Complex GetConjugate() const;
     union {
+        float m_afE[2];
         struct {
-            float MinX;
-            float MinY;
-            float MaxX;
-            float MaxY;
+            float m_fR;
+            float m_fI;
         };
-        float m_fElement[4];
     };
-
-    Asura_Bounding_Rectangle(const float, const float, const float, const float);
-    Asura_Bounding_Rectangle();
-    void Reset();
-    void Set(const float, const float, const float, const float);
-    void Set(const Asura_Vector_2 &);
-    bool Intersects(const Asura_Bounding_Rectangle &) const;
-    void Clip(const Asura_Bounding_Rectangle &, const Asura_Bounding_Rectangle &);
-    void Clip(const Asura_Bounding_Rectangle &);
-    bool Contains(const Asura_Vector_2 &) const;
-    Asura_Vector_2 CalculateCentre() const;
-    float GetWidth() const;
-    float GetHeight() const;
-    void Displace(const Asura_Vector_2 &);
-    bool operator==(const Asura_Bounding_Rectangle &) const;
-    bool operator!=(const Asura_Bounding_Rectangle &) const;
-    const Asura_Vector_2 GetTopLeft() const;
-    void SetTopLeft(const float, const float);
-    void SetTopLeft(const Asura_Vector_2 &);
-    const Asura_Vector_2 GetBottomRight() const;
-    void SetBottomRight(const float, const float);
-    void SetBottomRight(const Asura_Vector_2 &);
-    void SetDimensions(const float, const float);
-    void SetDimensions(const Asura_Vector_2 &);
-    const Asura_Vector_2 GetDimension() const;
-    Asura_Bounding_Rectangle operator*(const float) const;
-    void operator*=(const float);
-    void Grow(const float);
-    void Shrink(const float);
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -366,25 +366,25 @@ public:
 namespace Asura_Maths {
 // addr: 0x013ED220
 void OrientationFromDirection(Asura_Matrix_3x3 &, const Asura_Vector_3 &);
+
 // addr: 0x00CA8560
-bool RayIntersectsSphere(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, float, float *, bool);
-// match: 0x00D50370
-static inline bool IsPowerOf2(unsigned int uValue) { return ((uValue - 1) & uValue) == 0; }
+bool RayIntersectsSphere(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, float, float * = NULL, bool = false);
+
 // addr: 0x01E5F780
 extern const Asura_Vector_2 ZeroVector2;
 // addr: 0x01E5F788
 extern const Asura_Vector_3 ZeroVector3;
+
 // addr: 0x01E5F794
 extern const Asura_Matrix_3x3 IdentityMatrix3x3;
-}
+extern const Asura_AMatrix3x3 IdentityAMatrix3x3;
+void OrientationFromNormal(Asura_Matrix_3x3 &, const Asura_Vector_3 &);
 
-
-
-namespace Asura_Maths {
+    // match: 0x01301840
     static inline float Lerp(const float fFrom, const float fTo, const float fWeight)
     {
-        if (fFrom == fTo)
-        {
+        if (fFrom == fTo) {
+
             return fFrom;
         }
         if (fWeight <= 0.0f) {
@@ -449,43 +449,41 @@ namespace Asura_Maths {
     static inline int Lerp(const int iFrom, const int iTo, const float fWeight) { return static_cast<int>(Lerp(static_cast<float>(iFrom), static_cast<float>(iTo), fWeight)); }
 }
 
+class Asura_Comp_Quat {
+public:
+    Asura_Comp_Quat(const Asura_Quat &);
+    Asura_Comp_Quat();
+    void ToQuat(Asura_Quat &) const;
+    void FromQuat(const Asura_Quat &);
+    unsigned int GetBits() const;
+    void SetBits(unsigned int);
+private:
+    unsigned int m_uBits;
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+class Asura_Comp_Quat_Fast {
+public:
+    Asura_Comp_Quat_Fast(const Asura_Quat &);
+    Asura_Comp_Quat_Fast();
+    void ToQuat(Asura_Quat &) const;
+    void FromQuat(const Asura_Quat &);
+    unsigned int GetBits() const;
+    void SetBits(unsigned int);
+private:
+    unsigned int m_uBits;
+};
+// match: 0x00CC6680
+inline Asura_Ranrot::Asura_Ranrot() { Initialise(0); }
+// match: 0x00CC66E0
+inline void Asura_Ranrot::Initialise(int iSeed) { m_iLow = iSeed; m_iHigh = ~iSeed; }
+// match: 0x00CC2F60
+inline void Asura_Ranrot::GetState(int &iLow, int &iHigh) { iLow = m_iLow; iHigh = m_iHigh; }
+// match: 0x00CC6620
+inline Asura_RandomGenerator::Asura_RandomGenerator() { m_xGenerator.Initialise(0); }
 // match: 0x01393C80
 inline void Asura_RandomGenerator::SetSeed(int iSeed) { m_xGenerator.Initialise(iSeed); }
-
-
-
-
-
-
-
-
-
+// match: 0x00CC2F00
+inline void Asura_RandomGenerator::GetCurrentState(int &iLow, int &iHigh) { m_xGenerator.GetState(iLow, iHigh); }
 
 
 
@@ -509,7 +507,7 @@ public:
     Asura_Vector_3 RotateVector(const Asura_Vector_3 &) const;
     Asura_Quat operator-() const;
     Asura_Quat operator+(const Asura_Quat &) const;
-    bool ApproximatelyEquals(const Asura_Quat &, float) const;
+    bool ApproximatelyEquals(const Asura_Quat &, float = 0.000001f) const;
     bool operator==(const Asura_Quat &) const;
     bool operator!=(const Asura_Quat &) const;
     float MagnitudeSquared() const;
@@ -542,16 +540,14 @@ public:
 
 
 
-
-
+// match: 0x00BF68C0
+inline int Asura_Random::GetInt(int iMin, int iMax) { return s_xSharedGenerator.GetInt(iMin, iMax); }
 // match: 0x01393C30
 inline void Asura_Random::SetSeed(int iSeed) { s_xSharedGenerator.SetSeed(iSeed); }
-
-
 // match: 0x01393CE0
 inline int Asura_Random::GetSeededInt() { return GetInt(); }
-
-
+// match: 0x013ED130
+inline float Asura_Random::GetSeededFloat() { return GetFloat(); }
 
 
 
@@ -594,8 +590,6 @@ inline void Asura_Random::GetCurrentState(int &iLow, int &iHigh) { s_xSharedGene
 // match: 0x01393EE0
 inline void Asura_Random::SetCurrentState(int iLow, int iHigh) { s_xSharedGenerator.SetCurrentState(iLow, iHigh); }
 
-// match: 0x011882D0
-inline Asura_RandomGenerator *Asura_Random::GetSharedGenerator() { return &s_xSharedGenerator; }
 
 
 
@@ -622,11 +616,15 @@ inline Asura_RandomGenerator *Asura_Random::GetSharedGenerator() { return &s_xSh
 
 
 
+// match: 0x00CF0560
+inline float Asura_Vector_2::operator[](unsigned int u) const { return Element[u]; }
 
 
 
 // match: 0x00C29E20
 inline Asura_Vector_2::Asura_Vector_2() { }
+// match: 0x013ED4A0
+inline Asura_Vector_2 &Asura_Vector_2::RandomDirectionSeeded() { return RandomDirection(); }
 
 
 
@@ -647,9 +645,10 @@ inline Asura_Vector_2::Asura_Vector_2() { }
 
 
 
-
-
-
+// match: 0x01218520
+inline Asura_Vector_2 &Asura_Vector_2::RandomDirection() { return RandomDirection(Asura_Random::GetSharedGenerator()); }
+// match: 0x01218580
+inline Asura_Vector_2 &Asura_Vector_2::RandomVector() { return RandomVector(Asura_Random::GetSharedGenerator()); }
 
 
 
@@ -739,6 +738,8 @@ inline Asura_Vector_3::Asura_Vector_3() { }
 
 // match: 0x01188270
 inline Asura_Vector_3 &Asura_Vector_3::RandomDirection() { return RandomDirection(Asura_Random::GetSharedGenerator()); }
+// match: 0x01311290
+inline Asura_Vector_3 &Asura_Vector_3::RandomVector() { return RandomVector(Asura_Random::GetSharedGenerator()); }
 
 
 
@@ -772,43 +773,41 @@ inline Asura_Vector_3 &Asura_Vector_3::RandomDirection() { return RandomDirectio
 
 
 
-// match: 0x010DA870
-inline bool Asura_Vector_3::AnyComponentIsNaN() const
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00D593F0
+inline void Asura_Vector_3::Lerp(const Asura_Vector_3 &xFrom, const Asura_Vector_3 &xTo, const float fWeight)
 {
-    return Asura_Maths::IsNaN(x) || Asura_Maths::IsNaN(y) || Asura_Maths::IsNaN(z);
+    const float fFromWeight = 1.0f - fWeight;
+
+
+    x = xFrom.x * fFromWeight + xTo.x * fWeight;
+    y = xFrom.y * fFromWeight + xTo.y * fWeight;
+    z = xFrom.z * fFromWeight + xTo.z * fWeight;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -875,6 +874,10 @@ inline float *Asura_Matrix_3x3::operator[](int iIdx)
 {
     return Element[iIdx];
 }
+// match: 0x00CC4B30
+inline Asura_Vector_3 Asura_Matrix_3x3::GetColumn0() const { return Asura_Vector_3(e11, e21, e31); }
+// match: 0x00CC4BB0
+inline Asura_Vector_3 Asura_Matrix_3x3::GetColumn1() const { return Asura_Vector_3(e12, e22, e32); }
 
 
 
@@ -898,20 +901,17 @@ inline float *Asura_Matrix_3x3::operator[](int iIdx)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00C10950
+inline bool Asura_Matrix_3x3::operator==(const Asura_Matrix_3x3 &xMat) const
+{
+    return e11 == xMat.e11 && e12 == xMat.e12 && e13 == xMat.e13 &&
+           e21 == xMat.e21 && e22 == xMat.e22 && e23 == xMat.e23 &&
+           e31 == xMat.e31 && e32 == xMat.e32 && e33 == xMat.e33;
+}
+// match: 0x00C108E0
+inline bool Asura_Matrix_3x3::operator!=(const Asura_Matrix_3x3 &xMat) const {
+    return !(*this == xMat);
+}
 
 
 
@@ -1053,9 +1053,15 @@ inline Asura_Quat::Asura_Quat() { }
 
 
 
+// match: 0x012402E0
+inline Asura_Comp_Quat::Asura_Comp_Quat() {}
+// match: 0x01242B00
+inline Asura_Comp_Quat::Asura_Comp_Quat(const Asura_Quat &xQuat) { FromQuat(xQuat); }
 
 
 
+// match: 0x00C5E400
+inline unsigned int Asura_Comp_Quat::GetBits() const { return m_uBits; }
 
 
 
@@ -1064,9 +1070,15 @@ inline Asura_Quat::Asura_Quat() { }
 
 
 
+// match: 0x00BBCE40
+inline Asura_Comp_Quat_Fast::Asura_Comp_Quat_Fast() {}
+// match: 0x00DD9F70
+inline Asura_Comp_Quat_Fast::Asura_Comp_Quat_Fast(const Asura_Quat &xQuat) { FromQuat(xQuat); }
 
 
 
+// match: 0x00C5E5A0
+inline unsigned int Asura_Comp_Quat_Fast::GetBits() const { return m_uBits; }
 
 
 
@@ -1074,744 +1086,158 @@ inline Asura_Quat::Asura_Quat() { }
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-class Asura_IntVector_2 {
+class Asura_Bounding_Rectangle {
 public:
     union {
         struct {
-            int iX;
-            int iY;
+            float MinX;
+            float MinY;
+            float MaxX;
+            float MaxY;
         };
-        int iElement[2];
+        float m_fElement[4];
     };
 
-    int operator[](unsigned int) const;
-    int &operator[](unsigned int);
-    Asura_IntVector_2(int, int);
-    Asura_IntVector_2(const Asura_IntVector_2 &);
-    Asura_IntVector_2();
-    Asura_IntVector_2 operator*(int) const;
-    Asura_IntVector_2 operator+(const Asura_IntVector_2 &) const;
-    void operator+=(const Asura_IntVector_2 &);
-    Asura_IntVector_2 operator-(const Asura_IntVector_2 &) const;
-    void operator-=(const Asura_IntVector_2 &);
-    void operator*=(int);
-    void operator/=(int);
-    bool operator==(const Asura_IntVector_2 &) const;
-    bool operator!=(const Asura_IntVector_2 &) const;
-    void Zero();
+    Asura_Bounding_Rectangle(const float, const float, const float, const float);
+
+    // match: 0x00C0E630
+    Asura_Bounding_Rectangle() {}
+
+
+    void Reset();
+
+    // match: 0x00C10410
+    void Set(const float fMinX, const float fMinY, const float fMaxX, const float fMaxY)
+    {
+        MinX = fMinX;
+        MinY = fMinY;
+        MaxX = fMaxX;
+        MaxY = fMaxY;
+    }
+
+    void Set(const Asura_Vector_2 &);
+    bool Intersects(const Asura_Bounding_Rectangle &) const;
+    void Clip(const Asura_Bounding_Rectangle &, const Asura_Bounding_Rectangle &);
+    void Clip(const Asura_Bounding_Rectangle &);
+    bool Contains(const Asura_Vector_2 &) const;
+    Asura_Vector_2 CalculateCentre() const;
+    float GetWidth() const;
+    float GetHeight() const;
+    void Displace(const Asura_Vector_2 &);
+    bool operator==(const Asura_Bounding_Rectangle &) const;
+    bool operator!=(const Asura_Bounding_Rectangle &) const;
+    const Asura_Vector_2 GetTopLeft() const;
+    void SetTopLeft(const float, const float);
+    void SetTopLeft(const Asura_Vector_2 &);
+    const Asura_Vector_2 GetBottomRight() const;
+    void SetBottomRight(const float, const float);
+    void SetBottomRight(const Asura_Vector_2 &);
+    void SetDimensions(const float, const float);
+    void SetDimensions(const Asura_Vector_2 &);
+    const Asura_Vector_2 GetDimension() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01329180
+    Asura_Bounding_Rectangle operator*(const float fScalar) const
+    {
+        return Asura_Bounding_Rectangle(MinX * fScalar, MinY * fScalar, MaxX * fScalar, MaxY * fScalar);
+    }
+    // match: 0x01329240
+    void operator*=(const float fScalar)
+    {
+        MinX *= fScalar;
+        MinY *= fScalar;
+        MaxX *= fScalar;
+        MaxY *= fScalar;
+    }
+    // match: 0x01328BE0
+    void Grow(const float fIncrease)
+    {
+        ASURA_ASSERT(( fIncrease >= 0.0f ), "Must grow by a +ve amount.");
+
+        MinX -= fIncrease;
+        MinY -= fIncrease;
+
+        MaxX += fIncrease;
+        MaxY += fIncrease;
+    }
+    // match: 0x01328770
+    void Shrink(const float fDecrease)
+    {
+        ASURA_ASSERT(( fDecrease >= 0.0f ), "Must shrink by a +ve amount.");
+
+        MinX += fDecrease;
+        if (MinX > MaxX) {
+
+            MinX = MaxX;
+        }
+        MinY += fDecrease;
+        if (MinY > MaxY) {
+
+            MinY = MaxY;
+        }
+
+        MaxX -= fDecrease;
+        if (MinX > MaxX) {
+
+            MaxX = MinX;
+        }
+        MaxY -= fDecrease;
+        if (MinY > MaxY) {
+
+            MaxY = MinY;
+        }
+    }
 };
 
 
@@ -1869,6 +1295,580 @@ public:
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x013AA560
+// stop: VC9 -ZI emits __LINE__Var for out-of-line inline; original defined Shrink in-class at line 1311 (Asura_Bounding_Box is at line 315 in shared PCH)
+inline void Asura_Bounding_Box::Shrink(const float fDecrease)
+{
+    ASURA_ASSERT(( fDecrease >= 0.0f ), "Asura_Bounding_Box::Shrink - must shrink by a +ve amount.");
+
+    MinX = MinX + fDecrease;
+    if (MinX > MaxX) {
+
+        MinX = MaxX;
+    }
+    MinY = MinY + fDecrease;
+    if (MinY > MaxY) {
+
+        MinY = MaxY;
+    }
+    MinZ = MinZ + fDecrease;
+    if (MinZ > MaxZ) {
+
+        MinZ = MaxZ;
+    }
+
+    MaxX = MaxX - fDecrease;
+    if (MinX > MaxX) {
+
+        MaxX = MinX;
+    }
+    MaxY = MaxY - fDecrease;
+    if (MinY > MaxY) {
+
+        MaxY = MinY;
+    }
+    MaxZ = MaxZ - fDecrease;
+    if (MinZ > MaxZ) {
+
+        MaxZ = MinZ;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00CA7F70
+inline float Asura_Bounding_Box::GetSurfaceArea() const
+{
+    const float fLength = MaxX - MinX;
+    const float fWidth = MaxZ - MinZ;
+    const float fHeight = MaxY - MinY;
+
+    return (fLength * fWidth + fHeight * fWidth + fLength * fHeight) * 2.0f;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00FCE420
+// stop: SHARED REFERENT module-local LargeFloat copy (tool gap)
+inline void Asura_Bounding_Rectangle::Reset()
+{
+
+    MinX = LargeFloat;
+    MinY = LargeFloat;
+
+    MaxX = -LargeFloat;
+    MaxY = -LargeFloat;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class Asura_HermiteSpline {
+public:
+
+    // match: 0x00DA3440
+    void Recalculate(const Asura_Vector_3 &xPos0, const Asura_Vector_3 &xPos1, const Asura_Vector_3 &xVel0, const Asura_Vector_3 &xVel1)
+    {
+
+
+
+
+        m_xA = xPos0 * 2.0f + xPos1 * -2.0f + xVel0 + xVel1;
+        m_xB = xPos0 * -3.0f + xPos1 * 3.0f + xVel0 * -2.0f - xVel1;
+        m_xC = xVel0;
+        m_xD = xPos0;
+    }
+
+
+    // match: 0x00DA35E0
+    void GetPosition(float fTime, Asura_Vector_3 &xOutput) const
+    {
+        ASURA_ASSERT(fTime >= 0.0f && fTime <= 1.0f, "cubic spline parameter out of range");
+        float fTime2 = fTime * fTime;
+        float fTime3 = fTime2 * fTime;
+        xOutput = m_xA * fTime3 + m_xB * fTime2 + m_xC * fTime + m_xD;
+    }
+    // match: 0x00DA3770
+    void GetVelocity(float fTime, Asura_Vector_3 &xVelOutput) const
+    {
+        ASURA_ASSERT(fTime >= 0.0f && fTime <= 1.0f, "cubic spline parameter out of range");
+
+
+
+        float fTime2 = fTime * fTime;
+        xVelOutput = m_xA * (fTime2 * 3.0f) + m_xB * (fTime * 2.0f) + m_xC;
+    }
+
+private:
+    Asura_Vector_3 m_xA;
+    Asura_Vector_3 m_xB;
+    Asura_Vector_3 m_xC;
+    Asura_Vector_3 m_xD;
+};
+
+
+
+
+
+
+
+// match: 0x013212B0
+inline Asura_Complex::Asura_Complex() { }
+// match: 0x013212F0
+inline Asura_Complex::Asura_Complex(const Asura_Complex &xOther) : m_fR(xOther.m_fR), m_fI(xOther.m_fI) { }
+// match: 0x01321350
+inline Asura_Complex::Asura_Complex(float fR, float fI) : m_fR(fR), m_fI(fI) { }
+
+// match: 0x013216C0
+inline Asura_Complex &Asura_Complex::operator=(const Asura_Complex &xOther)
+{
+    m_fR = xOther.m_fR;
+    m_fI = xOther.m_fI;
+    return *this;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x013213B0
+inline float Asura_Complex::GetR() const { return m_fR; }
+// match: 0x013213F0
+inline float Asura_Complex::GetI() const { return m_fI; }
+
+// match: 0x01321430
+inline void Asura_Complex::SetR(float fR) { m_fR = fR; }
+// match: 0x01321480
+inline void Asura_Complex::SetI(float fI) { m_fI = fI; }
+// match: 0x01322760
+inline Asura_Complex &Asura_Complex::Conjugate() { m_fI = -m_fI; return *this; }
+// match: 0x013227C0
+inline Asura_Complex Asura_Complex::GetConjugate() const { return Asura_Complex(m_fR, -m_fI); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class Asura_SphericalHarmonics_Order3 {
+    enum { NUMBER_OF_TERMS = 9 };
+
+public:
+
+    // match: 0x01329CC0
+    void Zero()
+    {
+        for (unsigned int u = 0; u < NUMBER_OF_TERMS; ++u) {
+
+            m_afCoefficient[u] = 0.0f;
+        }
+    }
+    // match: 0x01329D30
+    bool IsZero() const
+    {
+        for (unsigned int u = 0; u < NUMBER_OF_TERMS; ++u) {
+
+            if (m_afCoefficient[u] != 0.0f) { return false; }
+        }
+        return true;
+    }
+    // match: 0x01329F70
+    bool operator==(const Asura_SphericalHarmonics_Order3 &xOther) const
+    {
+        for (unsigned int u = 0; u < NUMBER_OF_TERMS; ++u) {
+
+            if (m_afCoefficient[u] != xOther.m_afCoefficient[u]) { return false; }
+        }
+        return true;
+    }
+
+    bool operator!=(const Asura_SphericalHarmonics_Order3 &) const;
+
+
+
+
+    // match: 0x0132AF60
+    float EvaluateInDirection(const Asura_Vector_3 &xNormal) const
+    {
+        float f;
+
+        f = m_afCoefficient[0];
+        f += m_afCoefficient[1] * xNormal.x;
+        f += m_afCoefficient[2] * xNormal.y;
+        f += m_afCoefficient[3] * xNormal.z;
+        f += m_afCoefficient[4] * xNormal.x * xNormal.y;
+        f += m_afCoefficient[5] * xNormal.y * xNormal.z;
+        f += m_afCoefficient[6] * xNormal.x * xNormal.z;
+        f += m_afCoefficient[7] * (3.0f * xNormal.z * xNormal.z - 1.0f);
+        f += m_afCoefficient[8] * (xNormal.x * xNormal.x - xNormal.y * xNormal.y);
+
+        return f;
+    }
+    // match: 0x0132ACE0
+    float GetZerothOrderOcclusionTerm() const
+    {
+        return m_afCoefficient[0];
+    }
+
+
+    // match: 0x0132B3C0
+    float Integrate(const Asura_SphericalHarmonics_Order3 &xSH) const
+    {
+        float fIntegral = 0.0f;
+
+        for (unsigned int u = 0; u < NUMBER_OF_TERMS; ++u) {
+
+            fIntegral += xSH.m_afCoefficient[u] * m_afCoefficient[u];
+        }
+
+        return fIntegral;
+    }
+
+    // match: 0x0132A980
+    void AddSampleForDirection(const float fSample, const Asura_Vector_3 &xNormal)
+    {
+        m_afCoefficient[0] += fSample;
+        m_afCoefficient[1] += fSample * xNormal.x;
+        m_afCoefficient[2] += fSample * xNormal.y;
+        m_afCoefficient[3] += fSample * xNormal.z;
+        m_afCoefficient[4] += fSample * xNormal.x * xNormal.y;
+        m_afCoefficient[5] += fSample * xNormal.y * xNormal.z;
+        m_afCoefficient[6] += fSample * xNormal.x * xNormal.z;
+        m_afCoefficient[7] += fSample * (3.0f * xNormal.z * xNormal.z - 1.0f);
+        m_afCoefficient[8] += fSample * (xNormal.x * xNormal.x - xNormal.y * xNormal.y);
+
+    }
+
+    // match: 0x0132B9D0
+    void ScaleCoefficientsForNSamples(const float fNumberOfSamples)
+    {
+        float fScale = 1.0f / fNumberOfSamples;
+
+        for (unsigned int u = 0; u < NUMBER_OF_TERMS; ++u) {
+
+            m_afCoefficient[u] *= fScale;
+        }
+    }
+
+    void ScaleCoefficientsForIrradiance();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0132BCC0
+    Asura_SphericalHarmonics_Order3 &operator+=(const Asura_SphericalHarmonics_Order3 &xOther)
+    {
+        for (unsigned int u = 0; u < NUMBER_OF_TERMS; ++u) {
+
+            m_afCoefficient[u] += xOther.m_afCoefficient[u];
+        }
+        return *this;
+    }
+    // match: 0x0132BF30
+    Asura_SphericalHarmonics_Order3 &operator*=(const Asura_SphericalHarmonics_Order3 &xOther)
+    {
+
+
+        float fCoeff0 = m_afCoefficient[0] * xOther.m_afCoefficient[0];
+        float fCoeff1 = xOther.m_afCoefficient[0] * m_afCoefficient[1] + m_afCoefficient[0] * xOther.m_afCoefficient[1];
+        float fCoeff2 = xOther.m_afCoefficient[0] * m_afCoefficient[2] + m_afCoefficient[0] * xOther.m_afCoefficient[2];
+        float fCoeff3 = xOther.m_afCoefficient[0] * m_afCoefficient[3] + m_afCoefficient[0] * xOther.m_afCoefficient[3];
+
+        m_afCoefficient[0] = fCoeff0;
+        m_afCoefficient[1] = fCoeff1;
+        m_afCoefficient[2] = fCoeff2;
+        m_afCoefficient[3] = fCoeff3;
+
+
+        return *this;
+    }
+    // match: 0x0132BA60
+    void Scale(float f)
+    {
+        for (unsigned int u = 0; u < NUMBER_OF_TERMS; ++u) {
+
+            m_afCoefficient[u] *= f;
+        }
+    }
+    // match: 0x0132C560
+    float operator[](unsigned int u) const
+    {
+        return m_afCoefficient[u];
+    }
+    // match: 0x01329DB0
+    float &operator[](unsigned int u)
+    {
+        return m_afCoefficient[u];
+    }
+
+private:
+    float m_afCoefficient[NUMBER_OF_TERMS];
+};
+
+
+
+class Asura_IntVector_2 {
+public:
+    union {
+        struct {
+            int iX;
+            int iY;
+        };
+        int iElement[2];
+    };
+
+    int operator[](unsigned int) const;
+    int &operator[](unsigned int);
+    Asura_IntVector_2(int, int);
+    Asura_IntVector_2(const Asura_IntVector_2 &);
+    Asura_IntVector_2();
+    Asura_IntVector_2 operator*(int) const;
+    Asura_IntVector_2 operator+(const Asura_IntVector_2 &) const;
+    void operator+=(const Asura_IntVector_2 &);
+    Asura_IntVector_2 operator-(const Asura_IntVector_2 &) const;
+    void operator-=(const Asura_IntVector_2 &);
+    void operator*=(int);
+    void operator/=(int);
+    bool operator==(const Asura_IntVector_2 &) const;
+    bool operator!=(const Asura_IntVector_2 &) const;
+    void Zero();
+};
+// match: 0x00CC6390
+inline Asura_IntVector_2::Asura_IntVector_2(int x0, int y0) { iX = x0; iY = y0; }
+// match: 0x012F21C0
+inline int &Asura_IntVector_2::operator[](unsigned int u) { return iElement[u]; }
+
+// match: 0x012F2610
+inline Asura_IntVector_2 Asura_IntVector_2::operator*(int iScale) const
+{
+    return Asura_IntVector_2(iX * iScale, iY * iScale);
+}
+// match: 0x012F2B50
+inline Asura_IntVector_2 Asura_IntVector_2::operator+(const Asura_IntVector_2 &v) const
+{
+    return Asura_IntVector_2(iX + v.iX, iY + v.iY);
+}
+// match: 0x012F2DD0
+inline void Asura_IntVector_2::operator+=(const Asura_IntVector_2 &v) {
+    iX += v.iX;
+    iY += v.iY;
+}
+// match: 0x012F3280
+inline Asura_IntVector_2 Asura_IntVector_2::operator-(const Asura_IntVector_2 &v) const
+{
+    return Asura_IntVector_2(iX - v.iX, iY - v.iY);
+}
+// match: 0x012F34A0
+inline void Asura_IntVector_2::operator-=(const Asura_IntVector_2 &v) {
+    iX -= v.iX;
+    iY -= v.iY;
+}
+// match: 0x012F3840
+inline void Asura_IntVector_2::operator*=(int i)
+{
+    iX *= i;
+    iY *= i;
+}
+// match: 0x012F3A30
+inline void Asura_IntVector_2::operator/=(int i) {
+    iX /= i;
+    iY /= i;
+}
+// match: 0x012F3BF0
+inline bool Asura_IntVector_2::operator==(const Asura_IntVector_2 &v) const
+{
+    return iX == v.iX && iY == v.iY;
+}
+// match: 0x012F2680
+inline bool Asura_IntVector_2::operator!=(const Asura_IntVector_2 &v) const
+{
+    return iX != v.iX || iY != v.iY;
+}
+
+namespace Asura_Maths {
+// addr: 0x01A488A4
+extern const Asura_IntVector_2 ZeroIntVector2;
+}
 
 
 
@@ -2004,12 +2004,12 @@ inline T ClampToRange(const T &tValue, const T &tMin, const T &tMax)
     ASURA_ASSERT(tMin <= tMax, "Invalid parameters passed to ClampToRange. Behaviour is undefined");
     return Min(Max(tValue, tMin), tMax);
 }
-
-
-
-
-
-
+// match: 0x01334280
+template <typename T>
+inline T SmoothStep(const T &tValue, const T &tMin, const T &tMax)
+{
+    return (ClampToRange(tValue, tMin, tMax) - tMin) / (tMax - tMin);
+}
 
 // match: 0x01239450
 template <class T>
@@ -2047,7 +2047,27 @@ template <class T>
 void GetNearestPointOnLineSegment(const T &xLineStart, const T &xLineEnd, const T &xPoint, T &xNearestPoint);
 }
 
+namespace Asura_Maths {
+// match: 0x01301FF0
+static inline bool IsPowerOf2(unsigned int u)
+{
+    return ((u - 1) & u) == 0;
+}
 
+// match: 0x013027F0
+static inline unsigned int Power(unsigned int x, unsigned int y)
+{
+    unsigned int uResult = 1;
+    while (y) {
+        if (y & 1) {
+            uResult *= x;
+        }
+        y >>= 1;
+        x *= x;
+    }
+    return uResult;
+}
+}
 
 
 
@@ -2196,13 +2216,46 @@ void GetNearestPointOnLineSegment(const T &xLineStart, const T &xLineEnd, const 
 
 
 
+class Asura_RGBA;
 
+class Asura_SphericalHarmonics_Order2_RGB {
+    friend class Asura_Chunk_Stream;
+    enum { NUMBER_OF_TERMS = 4, NUMBER_OF_COEFFICIENTS = 12 };
 
+public:
 
+    // match: 0x0132C4A0
+    void Set(const Asura_SphericalHarmonics_Order3 &xR, const Asura_SphericalHarmonics_Order3 &xG, const Asura_SphericalHarmonics_Order3 &xB)
+    {
+        for (unsigned int u = 0; u < NUMBER_OF_TERMS; ++u) {
 
+            m_afRedCoefficients[u] = xR[u];
+            m_afGreenCoefficients[u] = xG[u];
+            m_afBlueCoefficients[u] = xB[u];
+        }
+    }
+    // match: 0x0101E9B0
+    void ScaledAdd(const Asura_SphericalHarmonics_Order2_RGB &xAdd, const float fScale)
+    {
+        for (unsigned int u = 0; u < NUMBER_OF_TERMS; ++u) {
 
+            m_afRedCoefficients[u] += xAdd.m_afRedCoefficients[u] * fScale;
+            m_afGreenCoefficients[u] += xAdd.m_afGreenCoefficients[u] * fScale;
+            m_afBlueCoefficients[u] += xAdd.m_afBlueCoefficients[u] * fScale;
+        }
+    }
+    // match: 0x0101EAB0
+    void Scale(const float fScale)
+    {
+        for (unsigned int u = 0; u < NUMBER_OF_TERMS; ++u) {
 
+            m_afRedCoefficients[u] *= fScale;
+            m_afGreenCoefficients[u] *= fScale;
+            m_afBlueCoefficients[u] *= fScale;
+        }
+    }
 
+    void ScaleCoefficients(float, float);
 
 
 
@@ -2216,13 +2269,50 @@ void GetNearestPointOnLineSegment(const T &xLineStart, const T &xLineEnd, const 
 
 
 
+    // match: 0x00B79BE0
+    void Zero()
+    {
+        for (unsigned int u = 0; u < NUMBER_OF_TERMS; ++u) {
 
+            m_afRedCoefficients[u] = 0.0f;
+            m_afGreenCoefficients[u] = 0.0f;
+            m_afBlueCoefficients[u] = 0.0f;
+        }
+    }
+    // match: 0x0101F5D0
+    Asura_SphericalHarmonics_Order2_RGB &operator+=(const Asura_SphericalHarmonics_Order2_RGB &xOther)
+    {
+        for (unsigned int u = 0; u < NUMBER_OF_TERMS; ++u) {
 
+            m_afRedCoefficients[u] += xOther.m_afRedCoefficients[u];
+            m_afGreenCoefficients[u] += xOther.m_afGreenCoefficients[u];
+            m_afBlueCoefficients[u] += xOther.m_afBlueCoefficients[u];
+        }
+        return *this;
+    }
 
+    // match: 0x0101FBB0
+    void AddSampleForDirection(const float fR, const float fG, const float fB, const Asura_Vector_3 &xNormal)
+    {
+        m_afRedCoefficients[0] += fR;
+        m_afRedCoefficients[1] += fR * xNormal.x;
+        m_afRedCoefficients[2] += fR * xNormal.y;
+        m_afRedCoefficients[3] += fR * xNormal.z;
 
+        m_afGreenCoefficients[0] += fG;
+        m_afGreenCoefficients[1] += fG * xNormal.x;
+        m_afGreenCoefficients[2] += fG * xNormal.y;
+        m_afGreenCoefficients[3] += fG * xNormal.z;
 
+        m_afBlueCoefficients[0] += fB;
+        m_afBlueCoefficients[1] += fB * xNormal.x;
+        m_afBlueCoefficients[2] += fB * xNormal.y;
+        m_afBlueCoefficients[3] += fB * xNormal.z;
 
+    }
 
+    void ScaleCoefficientsForIrradiance();
+    float operator[](unsigned int) const;
 
 
 
@@ -2243,7 +2333,13 @@ void GetNearestPointOnLineSegment(const T &xLineStart, const T &xLineEnd, const 
 
 
 
+    // match: 0x0101EB80
+    float &operator[](unsigned int u)
+    {
+        return m_afCoefficient[u];
+    }
 
+    bool operator==(const Asura_SphericalHarmonics_Order2_RGB &) const;
 
 
 
@@ -2251,188 +2347,77 @@ void GetNearestPointOnLineSegment(const T &xLineStart, const T &xLineEnd, const 
 
 
 
+    // match: 0x0132D8A0
+    void RotateToModelspace(const Asura_Matrix_3x3 &xOri)
+    {
+        float fX, fY, fZ;
+        // guess: each channel's six operations have one line entry.
+#define ASURA_ROTATE_SH_CHANNEL(coeff) \
+    fX = xOri.e11 * coeff[1] + xOri.e21 * coeff[2] + xOri.e31 * coeff[3]; \
+    fY = xOri.e12 * coeff[1] + xOri.e22 * coeff[2] + xOri.e32 * coeff[3]; \
+    fZ = xOri.e13 * coeff[1] + xOri.e23 * coeff[2] + xOri.e33 * coeff[3]; \
+    coeff[1] = fX; \
+    coeff[2] = fY; \
+    coeff[3] = fZ
 
 
+        ASURA_ROTATE_SH_CHANNEL(m_afRedCoefficients);
+        ASURA_ROTATE_SH_CHANNEL(m_afGreenCoefficients);
+        ASURA_ROTATE_SH_CHANNEL(m_afBlueCoefficients);
+#undef ASURA_ROTATE_SH_CHANNEL
 
+    }
 
 
+    void EvaluateInDirection(const Asura_Vector_3 &, Asura_RGBA &) const;
 
 
 
 
+    // match: 0x0132DE60
+    void GetBrightestDirection(Asura_Vector_3 &xDirection) const
+    {
+        xDirection.x = m_afRedCoefficients[1] + m_afGreenCoefficients[1] + m_afBlueCoefficients[1];
+        xDirection.y = m_afRedCoefficients[2] + m_afGreenCoefficients[2] + m_afBlueCoefficients[2];
+        xDirection.z = m_afRedCoefficients[3] + m_afGreenCoefficients[3] + m_afBlueCoefficients[3];
+        xDirection.Normalise();
+    }
 
 
 
 
+    // match: 0x0132E420
+    void Colourise(const float fR, const float fG, const float fB, float fLerp)
+    {
+        fLerp = Asura_Maths::ClampToRange(fLerp, 0.0f, 1.0f);
 
+        const float fOneMinusLerp = 1.0f - fLerp;
 
+        for (unsigned int u = 0; u < NUMBER_OF_TERMS; ++u) {
 
+            float fMonochromaticCoefficient = 0.3f * m_afRedCoefficients[u] + 0.59f * m_afGreenCoefficients[u] + 0.11f * m_afBlueCoefficients[u];
 
+            fMonochromaticCoefficient *= fLerp;
 
+            m_afRedCoefficients[u] = m_afRedCoefficients[u] * fOneMinusLerp + fMonochromaticCoefficient * fR;
+            m_afGreenCoefficients[u] = m_afGreenCoefficients[u] * fOneMinusLerp + fMonochromaticCoefficient * fG;
+            m_afBlueCoefficients[u] = m_afBlueCoefficients[u] * fOneMinusLerp + fMonochromaticCoefficient * fB;
+        }
 
+    }
 
 
+    void Desaturate(float);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    union {
+        struct {
+            float m_afRedCoefficients[NUMBER_OF_TERMS];
+            float m_afGreenCoefficients[NUMBER_OF_TERMS];
+            float m_afBlueCoefficients[NUMBER_OF_TERMS];
+        };
+        float m_afCoefficient[NUMBER_OF_COEFFICIENTS];
+    };
+};
 
 
 
@@ -2657,204 +2642,220 @@ void GetNearestPointOnLineSegment(const T &xLineStart, const T &xLineEnd, const 
 
 class Asura_OBB {
 public:
-    Asura_OBB(const Asura_Bounding_Box &, const Asura_AVector3 &, const Asura_AMatrix3x3 &);
-    Asura_OBB(const Asura_Bounding_Box &, const Asura_AMatrix3x3 &);
-    Asura_OBB(const Asura_Bounding_Box &, const Asura_AVector3 &);
-    // match: 0x00DA5E30
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
-    // Asura_OBB::Asura_OBB
-    Asura_OBB(const Asura_Bounding_Box &xBB)
+
+    // match: 0x0143FCD0
+    Asura_OBB()
+    {
+    }
+    // match: 0x00E308C0
+    Asura_OBB(const Asura_AVector3 &xHalfExtents, const Asura_AVector3 &xCentre, const Asura_AMatrix3x3 &xOrientation)
     {
 
+        SetHalfExtents(xHalfExtents);
+        SetCentre(xCentre);
+        SetOrientation(xOrientation);
+    }
+    // match: 0x0132EF50
+    Asura_OBB(float fSphereRadius)
+    {
+
+        m_xHalfExtents = Asura_AVector3(fSphereRadius, fSphereRadius, fSphereRadius);
+        m_xCentre.Zero();
+        m_xOrientation.Identity();
+    }
+    // match: 0x00DA5E30
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+    Asura_OBB(const Asura_Bounding_Box &xBB)
+    {
         SetHalfExtents(xBB);
         m_xCentre = Asura_AVector3(xBB.CalculateCentre());
         m_xOrientation.Identity();
     }
-    Asura_OBB(float);
-    Asura_OBB(const Asura_AVector3 &, const Asura_AVector3 &, const Asura_AMatrix3x3 &);
-    Asura_OBB();
-    void SetHalfExtents(const Asura_AVector3 &);
-    void SetHalfExtents(const Asura_Bounding_Box &);
-    void SetCentre(const Asura_AVector3 &);
-    void SetOrientation(const Asura_AMatrix3x3 &);
-    const Asura_AVector3 &GetHalfExtents() const;
-    float GetHalfExtentX() const;
-    float GetHalfExtentY() const;
-    float GetHalfExtentZ() const;
-    float GetMinimumHalfExtent() const;
-    float GetMaximumHalfExtent() const;
-    const Asura_AVector3 &GetCentre() const;
-    const Asura_AMatrix3x3 &GetOrientation() const;
-    const Asura_AVector3 GetMinPosition() const;
-    const Asura_AVector3 GetMaxPosition() const;
-    void GetCentreAndHalfExtentAlongAxis(const Asura_AVector3 &, float &, float &) const;
-    void GetExtentsAlongAxis(const Asura_AVector3 &, float &, float &) const;
+    // match: 0x00DCB160
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+    Asura_OBB(const Asura_Bounding_Box &xBB, const Asura_AVector3 &xCentre)
+    {
+        SetHalfExtents(xBB);
+        m_xCentre = Asura_AVector3(xBB.CalculateCentre());
+        m_xCentre += xCentre;
+        m_xOrientation.Identity();
+    }
+    // match: 0x00E29CA0
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+    Asura_OBB(const Asura_Bounding_Box &xBB, const Asura_AMatrix3x3 &xOrientation)
+    {
+        SetHalfExtents(xBB);
+        m_xCentre = Asura_AVector3(xBB.CalculateCentre()) * xOrientation;
+        SetOrientation(xOrientation);
+    }
+    // match: 0x00E2D250
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+    Asura_OBB(const Asura_Bounding_Box &xBB, const Asura_AVector3 &xCentre, const Asura_AMatrix3x3 &xOrientation)
+    {
+        SetHalfExtents(xBB);
+        m_xCentre = Asura_AVector3(xBB.CalculateCentre()) * xOrientation;
+        m_xCentre += xCentre;
+        SetOrientation(xOrientation);
+    }
+    // match: 0x00DA6010
+    void SetHalfExtents(const Asura_Bounding_Box &xBB)
+    {
+        m_xHalfExtents = Asura_AVector3(xBB.MaxX - xBB.MinX, xBB.MaxY - xBB.MinY, xBB.MaxZ - xBB.MinZ);
+        m_xHalfExtents *= 0.5f;
+    }
+    // match: 0x00E30960
+    void SetHalfExtents(const Asura_AVector3 &xHalfExtents)
+    {
+        m_xHalfExtents = xHalfExtents;
+    }
+    // match: 0x00DA60E0
+    void SetCentre(const Asura_AVector3 &xCentre)
+    {
+        m_xCentre = xCentre;
+    }
+    // match: 0x00DA6140
+    void SetOrientation(const Asura_AMatrix3x3 &xOrientation)
+    {
+        m_xOrientation = xOrientation;
+    }
+    // match: 0x00CC6190
+    const Asura_AVector3 &GetHalfExtents() const
+    {
+        return m_xHalfExtents;
+    }
+    // match: 0x00D56FC0
+    float GetHalfExtentX() const
+    {
+        return m_xHalfExtents.GetX();
+    }
+    // match: 0x00D57010
+    float GetHalfExtentY() const
+    {
+        return m_xHalfExtents.GetY();
+    }
+    // match: 0x00D57060
+    float GetHalfExtentZ() const
+    {
+        return m_xHalfExtents.GetZ();
+    }
+
+    // match: 0x0132F9A0
+    float GetMinimumHalfExtent() const
+    {
+        float fMinRadius = GetHalfExtentX();
+        fMinRadius = Asura_Maths::Min(fMinRadius, GetHalfExtentY());
+        fMinRadius = Asura_Maths::Min(fMinRadius, GetHalfExtentZ());
+
+        return fMinRadius;
+    }
+
+    // match: 0x010E5E10
+    float GetMaximumHalfExtent() const
+    {
+        float fMaxRadius = GetHalfExtentX();
+        fMaxRadius = Asura_Maths::Max(fMaxRadius, GetHalfExtentY());
+        fMaxRadius = Asura_Maths::Max(fMaxRadius, GetHalfExtentZ());
+
+        return fMaxRadius;
+    }
+    // match: 0x00CC61D0
+    const Asura_AVector3 &GetCentre() const
+    {
+        return m_xCentre;
+    }
+    // match: 0x00CC6210
+    const Asura_AMatrix3x3 &GetOrientation() const
+    {
+        return m_xOrientation;
+    }
+    // match: 0x0132FA90
+    const Asura_AVector3 GetMinPosition() const
+    {
+        return Asura_AVector3(m_xCentre - m_xHalfExtents);
+    }
+    // match: 0x0132FB20
+    const Asura_AVector3 GetMaxPosition() const
+    {
+        return Asura_AVector3(m_xCentre + m_xHalfExtents);
+    }
+
+    // match: 0x00E30F60
+    void GetCentreAndHalfExtentAlongAxis(const Asura_AVector3 &xAxis, float &fCentre, float &fHalfExtent) const
+    {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        fHalfExtent = Asura_Maths::Abs(xAxis * GetOrientation().GetColumn0()) * GetHalfExtentX()
+                    + Asura_Maths::Abs(xAxis * GetOrientation().GetColumn1()) * GetHalfExtentY()
+                    + Asura_Maths::Abs(xAxis * GetOrientation().GetColumn2()) * GetHalfExtentZ();
+
+
+
+        fCentre = GetCentre() * xAxis;
+    }
+
+    // match: 0x00E30E70
+    void GetExtentsAlongAxis(const Asura_AVector3 &xAxis, float &fMin, float &fMax) const
+    {
+        float fProjectedCentre;
+        float fHalfExtent;
+
+        GetCentreAndHalfExtentAlongAxis(xAxis, fProjectedCentre, fHalfExtent);
+
+
+        fMin = fProjectedCentre - fHalfExtent;
+        fMax = fProjectedCentre + fHalfExtent;
+    }
+
     unsigned int GetSupportFeature(Asura_AVector3 *, const Asura_AVector3 &) const;
-    void GetPrimaryAxisAndItsRadius(Asura_AVector3 &, float &) const;
 
 
 
 
+    // match: 0x010E6440
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+    void GetPrimaryAxisAndItsRadius(Asura_AVector3 &xAxis, float &fRadius) const
+    {
+        if (GetHalfExtentX() > GetHalfExtentY()) {
 
+            if (GetHalfExtentX() > GetHalfExtentZ()) {
 
 
+                xAxis = Asura_AVector3(GetHalfExtentX(), 0.0f, 0.0f);
+                fRadius = Asura_Maths::Max(GetHalfExtentY(), GetHalfExtentZ());
 
+            } else {
 
+                xAxis = Asura_AVector3(0.0f, 0.0f, GetHalfExtentZ());
+                fRadius = Asura_Maths::Max(GetHalfExtentX(), GetHalfExtentY());
+            }
+        } else {
+            if (GetHalfExtentY() > GetHalfExtentZ()) {
 
 
+                xAxis = Asura_AVector3(0.0f, GetHalfExtentY(), 0.0f);
+                fRadius = Asura_Maths::Max(GetHalfExtentX(), GetHalfExtentZ());
 
+            } else {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                xAxis = Asura_AVector3(0.0f, 0.0f, GetHalfExtentZ());
+                fRadius = Asura_Maths::Max(GetHalfExtentX(), GetHalfExtentY());
+            }
+        }
+        xAxis = xAxis * GetOrientation();
+    }
     // match: 0x00E309C0
     // Asura_OBB::Intersects
     bool Intersects(const Asura_OBB &xOtherOBB) const
@@ -2919,8 +2920,8 @@ public:
 
         return true;
     }
+
     // match: 0x013AEEB0
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; frame 0x1C8 vs 0x1B8, same reloc CRC)
     // Asura_OBB::IntersectsSphere
     bool IntersectsSphere(const Asura_AVector3 &xSphereCentre, const float fSphereRadius) const {
 
@@ -2946,30 +2947,95 @@ public:
         return fDistanceSquared <= fSphereRadius * fSphereRadius;
     }
     bool IntersectsCylinder(const Asura_Vector_3 &, const Asura_Vector_3 &, float, float) const;
-    void CalculateEnclosingAABB(Asura_Bounding_Box &) const;
+
+
+
+
+
+
+
+
+
+    // match: 0x00E2D350
+    void CalculateEnclosingAABB(Asura_Bounding_Box &xAABB) const
+    {
+
+
+
+
+        float fWorldSpaceExtentX = Asura_Maths::Abs(m_xHalfExtents.GetX() * m_xOrientation.GetColumn0().GetX())
+                                 + Asura_Maths::Abs(m_xHalfExtents.GetY() * m_xOrientation.GetColumn1().GetX())
+                                 + Asura_Maths::Abs(m_xHalfExtents.GetZ() * m_xOrientation.GetColumn2().GetX());
+
+        float fWorldSpaceExtentY = Asura_Maths::Abs(m_xHalfExtents.GetX() * m_xOrientation.GetColumn0().GetY())
+                                 + Asura_Maths::Abs(m_xHalfExtents.GetY() * m_xOrientation.GetColumn1().GetY())
+                                 + Asura_Maths::Abs(m_xHalfExtents.GetZ() * m_xOrientation.GetColumn2().GetY());
+
+        float fWorldSpaceExtentZ = Asura_Maths::Abs(m_xHalfExtents.GetX() * m_xOrientation.GetColumn0().GetZ())
+                                 + Asura_Maths::Abs(m_xHalfExtents.GetY() * m_xOrientation.GetColumn1().GetZ())
+                                 + Asura_Maths::Abs(m_xHalfExtents.GetZ() * m_xOrientation.GetColumn2().GetZ());
+
+        xAABB.MinX = m_xCentre.GetX() - fWorldSpaceExtentX;
+        xAABB.MaxX = m_xCentre.GetX() + fWorldSpaceExtentX;
+
+        xAABB.MinY = m_xCentre.GetY() - fWorldSpaceExtentY;
+        xAABB.MaxY = m_xCentre.GetY() + fWorldSpaceExtentY;
+
+        xAABB.MinZ = m_xCentre.GetZ() - fWorldSpaceExtentZ;
+        xAABB.MaxZ = m_xCentre.GetZ() + fWorldSpaceExtentZ;
+    }
+
 private:
     Asura_AVector3 m_xHalfExtents;
     Asura_AVector3 m_xCentre;
     Asura_AMatrix3x3 m_xOrientation;
 };
+namespace Asura_Maths {
+    // addr: 0x01A488AC
+    extern const Asura_Euler_3 ZeroEuler3;
+    // addr: 0x01A488D0
+    extern const Asura_AVector4 ZeroAVector4W0;
+    // addr: 0x01A488E0
+    extern const Asura_AVector4 ZeroAVector4W1;
+    // addr: 0x01A48920
+    extern const Asura_AMatrix4x4 IdentityAMatrix4x4;
 
-// match: 0x00D56FC0
-// Asura_OBB::GetHalfExtentX
-inline float Asura_OBB::GetHalfExtentX() const
-{
-    return m_xHalfExtents.GetX();
+    // match: 0x00CC38A0
+    // Asura_Maths::ApproximatelyEquals
+    static inline bool ApproximatelyEquals(const float fValue1, const float fValue2, const float fEpsilon)
+    {
+        return Asura_Maths::Abs(fValue1 - fValue2) < fEpsilon;
+    }
 }
 
-// match: 0x00D57010
-// Asura_OBB::GetHalfExtentY
-inline float Asura_OBB::GetHalfExtentY() const
+// match: 0x00D208D0
+inline Asura_Bounding_Rectangle::Asura_Bounding_Rectangle(const float fMinX, const float fMinY, const float fMaxX, const float fMaxY)
+    : MinX(fMinX), MinY(fMinY), MaxX(fMaxX), MaxY(fMaxY)
 {
-    return m_xHalfExtents.GetY();
 }
 
-// match: 0x00D57060
-// Asura_OBB::GetHalfExtentZ
-inline float Asura_OBB::GetHalfExtentZ() const
+// match: 0x00CF0CB0
+inline float Asura_Bounding_Rectangle::GetWidth() const { return Asura_Maths::Abs(MaxX - MinX); }
+
+// match: 0x00CF0D20
+inline float Asura_Bounding_Rectangle::GetHeight() const { return Asura_Maths::Abs(MaxY - MinY); }
+
+// match: 0x00FC4310
+inline void Asura_Bounding_Rectangle::Clip(const Asura_Bounding_Rectangle &xParentRect, const Asura_Bounding_Rectangle &xChildRect)
 {
-    return m_xHalfExtents.GetZ();
+    if (xParentRect.MinX > xChildRect.MaxX || xChildRect.MinX > xParentRect.MaxX || xParentRect.MinY > xChildRect.MaxY || xChildRect.MinY > xParentRect.MaxY) {
+        MaxX = MinX;
+        MaxY = MinY;
+    } else {
+        MinX = (xParentRect.MinX > xChildRect.MinX) ? xParentRect.MinX : xChildRect.MinX;
+        MaxX = (xChildRect.MaxX > xParentRect.MaxX) ? xParentRect.MaxX : xChildRect.MaxX;
+        MinY = (xParentRect.MinY > xChildRect.MinY) ? xParentRect.MinY : xChildRect.MinY;
+        MaxY = (xChildRect.MaxY > xParentRect.MaxY) ? xParentRect.MaxY : xChildRect.MaxY;
+    }
+}
+
+// match: 0x00FC42B0
+inline void Asura_Bounding_Rectangle::Clip(const Asura_Bounding_Rectangle &xParentRect)
+{
+    Clip(xParentRect, *this);
 }

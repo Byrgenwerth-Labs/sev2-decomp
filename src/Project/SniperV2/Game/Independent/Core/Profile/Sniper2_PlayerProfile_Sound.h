@@ -23,7 +23,8 @@ public:
     };
     Sniper2_SoundSettings();
     void AddConsoleCommands();
-    bool operator!=(const Sniper2_SoundSettings &xOther) const;
+    // match: 0x01508D10
+    bool operator!=(const Sniper2_SoundSettings &xOther) const { return Asura_Mem::Compare(this, &xOther, sizeof(Sniper2_SoundSettings)) != 0; }
     Sniper2_SoundSettings &operator=(const Sniper2_SoundSettings &xOther);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);

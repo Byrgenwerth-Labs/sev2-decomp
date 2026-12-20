@@ -4,6 +4,7 @@ class Asura_Chunk_Stream;
 
 // pdbx: 0x9BC8, 16 bytes
 class Sniper2_ControlsSettings {
+    friend class Sniper2_FrontEnd_Options_Controls;
 public:
     enum CONTROL_LAYOUT {
         CONTROL_LAYOUT_A = 0,
@@ -16,13 +17,15 @@ public:
         CURRENT_CHUNK_VERSION = 3,
     };
     Sniper2_ControlsSettings();
-    bool operator!=(const Sniper2_ControlsSettings &xOther) const;
+    // match: 0x01508E30
+    bool operator!=(const Sniper2_ControlsSettings &xOther) const { return Asura_Mem::Compare(this, &xOther, sizeof(Sniper2_ControlsSettings)) != 0; }
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void AddConsoleCommands();
     void SetLocalToDefaults();
     bool IsLookInverted() const;
-    void ToggleLookInverted();
+    // match: 0x015070D0
+    void ToggleLookInverted() { m_bInvertYAxis = !m_bInvertYAxis; }
     void SetControlLayout(Sniper2_ControlsSettings::CONTROL_LAYOUT eLayout);
     Sniper2_ControlsSettings::CONTROL_LAYOUT GetControllerLayout() const;
     void ResetSensitivity();

@@ -6,6 +6,8 @@
  *   annot.c    the // match: annotations of the unit and of the headers it read
  *   view.c     names of target addresses, --diff and --disasm listings, instruction similarity */
 #pragma once
+#include <stdio.h>
+
 #include "sev2/base.h"
 #include "sev2/coff.h"
 #include "sev2/config.h"
@@ -409,6 +411,8 @@ typedef struct {
     u32 va;
     AnnotKind kind;
     bool stop, pending;
+    bool temp_stop; /* a // stop: line starts with TEMP_STOP_PREFIX */
+    u32 stop_line;  /* 1-based line of that temp-layout // stop: line (0 if none) */
     char *def_name;  /* the name the next definition or declaration gives ("" when none was found) */
     char *alt_name;  /* ANNOT_ADDR: the name read as a variable's (def_name reads it as a function's), or NULL */
     u32 def_line;
@@ -446,6 +450,76 @@ void gate_problem(Gate *g, const char *unit, const char *why);
 /* Writes the copy to build\gate\, checks its hashes against config/target.json, prints the result, writes the
  * progress report to report_path (NULL: none) and frees g. Returns 0 (PASS), 1 (FAIL) or 2 (the report failed). */
 int gate_finish(Gate *g, const char *report_path);
+
+/* ---- temp-layout stops (tempstops.c) -------------------------------------------------------------------------- */
+
+extern const char TEMP_STOP_PREFIX[];
+extern const char TEMP_STOP_LINE[];
+
+typedef enum { TS_NONE, TS_STOP, TS_LIFT } TempStopOp;
+
+typedef struct {
+    u32 va;
+    u32 annot_line; /* 1-based line of // match: */
+    u32 stop_line;  /* 1-based line of temp-layout // stop: (for TS_LIFT) */
+    u32 pdb_line;   /* PDB first line entry (for joining signature onto standalone '{') */
+    TempStopOp op;
+    bool applied;
+    char *method;   /* allocated description of edit or block reason */
+} TempStopEdit;
+
+/* Pure line-preserving editor (exposed for unit tests): applies `edits` (for one file) to `text` without ever
+ * changing line count or moving any line outside a function's local annotation/signature+'{' window. Sets
+ * `edits[i].applied` and `edits[i].method`. Returns the new text (allocated, caller frees). */
+char *temp_stop_apply_text(const char *text, size_t len, TempStopEdit *edits, size_t nedits);
+
+typedef struct TempStopTracker TempStopTracker;
+
+TempStopTracker *temp_stops_new(Ctx *c);
+/* Records one unit's annotations and comparison results (applying the SHARED linker rule). */
+void temp_stops_record(TempStopTracker *t, const Unit *u, const AnnotList *annots, const UnitResult *r);
+/* Resolves all STOP / LIFT / BLOCKED actions across recorded units, prints them, applies them atomically when
+ * `do_write` is true, prints the summary, and frees `t`. Returns 0 if no blocked/IO errors, else 1. */
+int temp_stops_finish(TempStopTracker *t, bool do_write, size_t nunits);
+void temp_stops_free(TempStopTracker *t);
+
+/* ---- .rtc association diagnostic (rtcdiag.c) ------------------------------------------------------------------ */
+
+/* Human-readable COFF COMDAT selection name ("ASSOCIATIVE", "ANY", ...). */
+const char *rtc_selection_name(u8 selection);
+/* Reads an object section's COMDAT selection and (for ASSOCIATIVE) associated 1-based section number. */
+bool rtc_section_comdat(const Coff *obj, int secno, u8 *selection_out, int *assoc_sec_out);
+/* Formats the short association description for an .rtc section of `obj` (allocated). */
+char *rtc_assoc_summary(const Coff *obj, const FuncResult *funcs, size_t nfuncs, int secno);
+/* Prints the full .rtc association diagnostic (our .rtc COMDAT associations, target module .rtc contributions, and
+ * when the target has none, likely header-inline ctor/dtor triggers with non-trivial member arrays and whether our
+ * source includes and defines them). */
+void rtc_diagnose_unit(Ctx *c, const Unit *u, const Coff *obj, const UnitResult *r, FILE *out);
+
+/* ---- --includes comparison (includes.c) ----------------------------------------------------------------------- */
+
+/* Compares the headers the original object read (files.tsv + MD5 checksums) against the headers our compile read
+ * (deps record / u->read_files) and prints missing, extra, and MD5-compared headers to `out`. */
+bool run_unit_includes(Ctx *c, const Unit *u, FILE *out);
+
+/* ---- post-merge check (mergecheck.c) -------------------------------------------------------------------------- */
+
+typedef struct {
+    size_t files_checked;
+    size_t dup_defs;
+    size_t dup_annots;
+    size_t line_shifts;
+    size_t line_end_diffs;
+} MergeCheckCounts;
+
+/* Checks `files` (absolute paths) without compiling for: duplicate inline/template definitions in a header,
+ * duplicate annotations (within a file or across `src_dir`), and PDB linecheck shifts. Returns 0 when no
+ * duplicates were found, 1 on any duplicate. */
+int merge_check_files(const char *root, const char *src_dir, const PdbTables *tabs, const StrList *files,
+                      MergeCheckCounts *counts_out, FILE *out);
+/* --merge-check [<git-rev>]: runs merge_check_files on source/header files changed since `rev` (NULL: merge base
+ * with `main`). Returns 0 (no duplicates), 1 (duplicate found), or 2 (git/setup error). */
+int run_merge_check(Ctx *c, const char *rev, FILE *out);
 
 /* ---- views (view.c) ------------------------------------------------------------------------------------------- */
 

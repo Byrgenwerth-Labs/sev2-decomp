@@ -1,17 +1,45 @@
 #pragma once
 
-#include "Core/Memory/Asura_Mem.h"
+#include "Collections/Asura_CollectionHelper_Iteration.h"
 
+// pdbx: class template (2 instances in PDB)
 namespace Asura_CollectionHelper_Algorithms {
 namespace Implementation {
 template <typename T1, typename T2, typename T3>
 struct InsertDataHeldByIterator {
     bool operator()(T2 &, const T3 &);
 };
-} // namespace Implementation
+}
 
+template <typename TItr, typename TKey, typename TComparisonFunctor>
+TItr LowerBound(const TItr &xBegin, const TItr &xEnd, const TKey &xKey, const TComparisonFunctor &xComparisonFunctor, Asura_IteratorTag_Forward)
+{
+    TItr xItr(xBegin);
+    if (xItr.IsIterating()) {
+        for (; xItr != xEnd && xComparisonFunctor(xItr.GetData(), xKey); xItr.Next()) {}
+    }
+    return xItr;
+}
 
+template <typename TItr, typename TKey, typename TComparisonFunctor>
+TItr LowerBound(const TItr &xBegin, const TItr &xEnd, const TKey &xKey, const TComparisonFunctor &xComparisonFunctor)
+{
+    return LowerBound(xBegin, xEnd, xKey, xComparisonFunctor, typename TItr::CategoryType());
+}
 
+// match: 0x00D132B0
+template <typename TItr1, typename TItr2>
+bool Equal(const TItr1 &xStart1, const TItr1 &xEnd1, const TItr2 &xStart2)
+{
+    TItr2 xIt2(xStart2);
+    for (TItr1 xIt1(xStart1); xIt1 != xEnd1; xIt1.Next(), xIt2.Next()) {
+        if (xIt2.IsInvalid() || xIt1.GetData() != xIt2.GetData()) {
+            return false;
+        }
+    }
+    return true;
+}
+}
 
 
 
@@ -586,56 +614,28 @@ struct InsertDataHeldByIterator {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x00C4DE90
-template <class CollectionType, class DataType>
-static inline bool Shift(CollectionType &xCollection, const unsigned int uCapacity, const unsigned int uBegin, const unsigned int uEnd, const int iShift)
+namespace Asura_CollectionHelper_Algorithms {
+// match: 0x00BF1600
+template <typename TCollection, typename TData>
+inline bool Shift(TCollection &xCollection, const unsigned int uCapacity, const unsigned int uBegin, const unsigned int uEnd, const int iShift)
 {
     if (uBegin > uEnd) {
-
         ASURA_ASSERT(false, "Invalid range specified");
         return false;
     } else {
         if (iShift == 0) {
-
             return true;
         } else {
+            const int iMinIndex = uBegin + iShift;
+            const int iMaxIndex = uEnd + iShift;
 
-            const int iMinIndex = static_cast<int>(uBegin) + iShift;
-            const int iMaxIndex = static_cast<int>(uEnd) + iShift;
+
+
 
 
 
 
             if (iShift < 0 && iMinIndex < 0) {
-
                 ASURA_ASSERT(false, "Shift value outside of array-bounds.");
                 return false;
             } else if (iShift > 0 && iMaxIndex > static_cast<int>(uCapacity)) {
@@ -647,9 +647,7 @@ static inline bool Shift(CollectionType &xCollection, const unsigned int uCapaci
                 void *pxSource = &xCollection[uBegin];
                 void *pxDest = &xCollection[iMinIndex];
                 const unsigned int uNumIndices = uEnd - uBegin;
-                const unsigned int uSize = uNumIndices * sizeof(DataType);
-
-
+                const unsigned int uSize = uNumIndices * sizeof(TData);
 
                 Asura_Mem::Move(pxDest, pxSource, uSize);
                 return true;
@@ -658,4 +656,31 @@ static inline bool Shift(CollectionType &xCollection, const unsigned int uCapaci
     }
 }
 
-} // namespace Asura_CollectionHelper_Algorithms
+// match: 0x00D04740
+template <typename TIterator, typename TKey, typename TCompare>
+inline TIterator LowerBound(const TIterator &xBegin, const TIterator &xEnd, const TKey &xKey, const TCompare &xComparisonFunctor, Asura_IteratorTag_RandomAccess)
+{
+    TIterator xItr(xBegin);
+    if (xItr.IsIterating()) {
+        TIterator xLow(xBegin);
+        TIterator xHigh(xEnd);
+        unsigned int xLength = xHigh - xLow;
+        do {
+            xItr = xLow + (xLength >> 1);
+            if (xComparisonFunctor(xItr.GetData(), xKey)) {
+                xLow = xItr;
+            } else {
+                xHigh = xItr;
+            }
+            xLength = xHigh - xLow;
+        } while (xLength > 1u);
+
+        if (xComparisonFunctor(xLow.GetData(), xKey)) {
+            xItr = xHigh;
+        } else {
+            xItr = xLow;
+        }
+    }
+    return xItr;
+}
+}

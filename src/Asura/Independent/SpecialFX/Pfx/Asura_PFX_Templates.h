@@ -43,7 +43,8 @@ public:
     void DecrementNumInstances();
     unsigned int GetNumOfSources() const;
     unsigned int GetSourceHash(unsigned int uSourceNum) const;
-    void SetPFXGroup(Asura_PFX_Group *pxGroup);
+    // match: 0x011F8A00
+    void SetPFXGroup(Asura_PFX_Group *pxGroup) { m_pxPFXGroup = pxGroup; }
     Asura_PFX_Group *GetPFXGroup();
     /* 0x0000 */ unsigned int m_uNumSources;
     /* 0x0004 */ Asura_PFX_Effect_SourceProperties *m_pxSources;

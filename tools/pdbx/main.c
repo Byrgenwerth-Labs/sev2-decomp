@@ -4,7 +4,7 @@
  *                                       exe and pdbx.exe itself, unless --force
  *   pdbx.exe func <0xVA|name|decorated> the function card: sizes, signature, module, frame, locals, line table
  *   pdbx.exe module <object|index|path> the module card: command line, functions, globals, contributions
- *   pdbx.exe type <name|0xTI>           a class, struct, union or enum as a C++ declaration with offsets
+ *   pdbx.exe type <name|0xTI> [--module <obj>] a class, struct, union or enum as a C++ declaration with offsets
  *   pdbx.exe skeleton <object|path> [--lift]  a starting .cpp for a module, functions on their original lines
  *   pdbx.exe header <path|substring>    a draft of one header: its inline functions on their lines, its classes
  *   pdbx.exe header --list [pattern]    the project headers with their counts, most inline functions first
@@ -13,6 +13,8 @@
  *   pdbx.exe xref [--from] <0xVA|name>  the references to a procedure or global, or what a procedure refers to
  *   pdbx.exe lift [target] [--all-trivial] [--stats]  lift VC9 -Od machine code to C++ body drafts
  *   pdbx.exe place <header> <0xVA> [--from <file>] [--write]  place an inline function at its PDB line in a header
+ *   pdbx.exe place --missing <header> [--object <obj>] [--write]  place every missing inline function of a header
+ *   pdbx.exe linecheck [<file>...]      check // match: function opening-brace lines against the PDB
  *
  * The inputs are config/local.json's "pdb" and "exe" and the tables go to build/pdb/; --pdb, --exe and --out
  * override them. The lookups extract first when the tables are missing or stale. */
@@ -31,7 +33,7 @@ static int usage(void) {
     fprintf(stderr, "usage: pdbx.exe extract [--force]\n"
                     "       pdbx.exe func <0xVA|name|decorated name> [<0xVA|name> ...]\n"
                     "       pdbx.exe module <object|index|path substring> [--cards]\n"
-                    "       pdbx.exe type <name|0xTI>\n"
+                    "       pdbx.exe type <name|0xTI> [--module <object|index|path>]\n"
                     "       pdbx.exe skeleton <object|path substring> [--lift]\n"
                     "       pdbx.exe header <path|substring>\n"
                     "       pdbx.exe header --list [pattern]\n"
@@ -41,8 +43,10 @@ static int usage(void) {
                     "                     [--include-existing] [--include-empty] [--lanes K] | --missing-headers [--top N]\n"
                     "       pdbx.exe xref <0xVA|name> [--kind call|jmp|addr|data] [--max N]\n"
                     "       pdbx.exe xref --from <0xVA|name> [--max N]\n"
-                    "       pdbx.exe lift [<0xVA|name|object|path substring>] [--all-trivial] [--stats] [--max N]\n"
+                    "       pdbx.exe lift [<0xVA|name|object|path substring> ...] [--all-trivial] [--stats] [--max N]\n"
                     "       pdbx.exe place <header> <0xVA> [--from <file>] [--write]\n"
+                    "       pdbx.exe place --missing <header> [--object <obj>] [--write]\n"
+                    "       pdbx.exe linecheck [<file|dir>...]\n"
                     "       pdbx.exe data <0xVA|name> [--count N] [--as float|double|int|uint|str|wstr|bytes]\n"
                     "options: --pdb <file> --exe <file> --out <folder> (default: config/local.json, build/pdb)\n");
     return 2;
@@ -50,9 +54,10 @@ static int usage(void) {
 
 /* these commands read their own options: every argument after the command goes to them */
 static bool own_options(const char *cmd) {
-    return strcmp(cmd, "func") == 0 || strcmp(cmd, "module") == 0 || strcmp(cmd, "data") == 0 ||
-           strcmp(cmd, "pick") == 0 || strcmp(cmd, "xref") == 0 || strcmp(cmd, "lift") == 0 ||
-           strcmp(cmd, "skeleton") == 0 || strcmp(cmd, "header") == 0 || strcmp(cmd, "place") == 0;
+    return strcmp(cmd, "func") == 0 || strcmp(cmd, "module") == 0 || strcmp(cmd, "type") == 0 ||
+           strcmp(cmd, "data") == 0 || strcmp(cmd, "pick") == 0 || strcmp(cmd, "xref") == 0 ||
+           strcmp(cmd, "lift") == 0 || strcmp(cmd, "skeleton") == 0 || strcmp(cmd, "header") == 0 ||
+           strcmp(cmd, "place") == 0 || strcmp(cmd, "linecheck") == 0;
 }
 
 static char *self_path(void) {
@@ -121,7 +126,7 @@ static int run(int argc, char **argv) {
         ts.exe = exe;
         if (strcmp(cmd, "func") == 0) rc = cmd_func(&ts, nrest, rest);
         else if (strcmp(cmd, "module") == 0) rc = cmd_module(&ts, nrest, rest);
-        else if (strcmp(cmd, "type") == 0) rc = cmd_type(&ts, arg);
+        else if (strcmp(cmd, "type") == 0) rc = cmd_type(&ts, nrest, rest);
         else if (strcmp(cmd, "skeleton") == 0) rc = cmd_skeleton(&ts, nrest, rest);
         else if (strcmp(cmd, "header") == 0) rc = cmd_header(&ts, nrest, rest);
         else if (strcmp(cmd, "find") == 0) rc = cmd_find(&ts, arg);
@@ -129,6 +134,7 @@ static int run(int argc, char **argv) {
         else if (strcmp(cmd, "xref") == 0) rc = cmd_xref(&ts, nrest, rest);
         else if (strcmp(cmd, "lift") == 0) rc = cmd_lift(&ts, nrest, rest);
         else if (strcmp(cmd, "place") == 0) rc = cmd_place(&ts, nrest, rest);
+        else if (strcmp(cmd, "linecheck") == 0) rc = cmd_linecheck(&ts, nrest, rest);
         else if (strcmp(cmd, "data") == 0) rc = cmd_data(&ts, nrest, rest);
         else rc = usage();
     }

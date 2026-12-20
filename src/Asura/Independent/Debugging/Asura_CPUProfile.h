@@ -1,1 +1,6 @@
 #pragma once
+
+enum {
+    ASURA_CPU_PROFILE__TOTALFRAME = 0,
+    ASURA_CPU_PROFILE__MAX_TIMERS = 87
+};

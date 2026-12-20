@@ -9,7 +9,19 @@ class Asura_Audio_DSPChain;
 class Asura_Audio_Voice;
 class Asura_Audio_Buffer;
 class Asura_LOS_OutputData;
-class Asura_Audio_StreamInfo;
+class Asura_Audio_StreamInfo {
+    Asura_Audio_StreamInfo(const Asura_Audio_StreamInfo &);
+public:
+    Asura_Audio_StreamInfo();
+    ~Asura_Audio_StreamInfo();
+    /* 0x0000 */ const char *m_szFilename;
+    /* 0x0004 */ const char *m_szPackage;
+    /* 0x0008 */ unsigned int m_uLocation;
+    /* 0x000C */ bool m_bLooping;
+    /* 0x0010 */ unsigned int m_uDLCHash;
+private:
+    Asura_Audio_StreamInfo &operator=(const Asura_Audio_StreamInfo &);
+};
 class Asura_Audio_Reverb {
 public:
     Asura_Audio_Reverb(const Asura_Audio_Reverb *pxA, const Asura_Audio_Reverb *pxB, const float fLerp);

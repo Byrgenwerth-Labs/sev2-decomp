@@ -10,12 +10,15 @@ the core helpers `cmdline.h`, `pathmap.h`, `pdbtab.h` and `pool.h`.
 
 ```
 match.exe src/<path>.cpp [--summary] [--keep] [--verbose]   compile and compare one unit
-match.exe src/<path>.cpp --diff <name|0xVA>                  ours against the target's, side by side
+match.exe src/<path>.cpp --diff <name|0xVA> [--diff ...]    ours against the target's, side by side (repeatable)
 match.exe src/<path>.cpp --diff-all                          the --diff view of every function that is not MATCH
 match.exe src/<path>.cpp --temp-offset                       measure the VC9 -ZI $T counter offset (mod 1024)
+match.exe src/<path>.cpp --includes                          original PDB headers + MD5s against our deps record
 match.exe src/<path>.cpp --cmd                               the command lines and the environment, no compile
 match.exe --all [--summary] [--jobs N]                       every unit under src/: one line per unit, then totals
 match.exe --gate [--report <report.json>] [--jobs N]         every unit, then the byte gate (and the progress report)
+match.exe --temp-stops [<unit>...] [--write] [--jobs N]      stop temp-layout DIFFs, lift temp stops that MATCH again
+match.exe --merge-check [<git-rev>]                          check changed files for duplicate defs/annots and line shifts
 match.exe --disasm <0xVA|name> [<0xVA|name> ...] [--size N]  the target's code, referents and float constants named
 ```
 
@@ -96,6 +99,15 @@ them with it (module 376, for one: no matching contribution in the module, so ou
 first: matched and compared normally). A module's `.rtc` contribution that the object lacks is `MISSING`. A unit
 that claims anything claims its `.rtc` sections.
 
+In single-unit mode, when an `.rtc` section is not `MATCH` (or with `--verbose`), `match.exe` prints an `.rtc`
+association diagnostic (`rtc:` lines): each `.rtc$*` section's COFF COMDAT selection and associated section (with
+its symbol and ownership: module-owned, `SHARED` kept in another module, or `EXTRA`), whether the target module has
+any `.rtc` contribution, and when it has none, the likely triggers from the original object's PDB file list
+(`files.tsv`, `types.tsv`, `members.tsv`, `functions.tsv`): classes with member arrays of a type with a constructor
+or destructor whose inline constructor/destructor the PDB places in a header (grouped by erased template name,
+non-templates first), plus other header-inline callers of the vector constructor/destructor iterator helpers
+(`xrefs.tsv`), noting whether our source includes each header and defines those inline functions.
+
 **Vtables.** Each vtable (`??_7Class@@6B@`, a secondary one `??_7Class@@6BBase@@@`) is a COMDAT of its own in
 `.rdata`, one 4-byte address per slot, and the linker keeps one module's copy (`contribs.tsv`). The object's vtables
 are found by their publics and compared by size (slots), bytes and slot referents (a function, through its
@@ -129,6 +141,17 @@ vtables (the `??_7` publics whose contribution is the module's) that the object 
   scratch folders; two runs of the same unit at once race only on `build\obj\`.
 - `--cmd` prints the precompiled header's line, the unit's line, both working directories and the environment. The
   unit's line is the one its deps record keeps: the scratch folder shows as `build\tmp\match-<pid>-<n>`.
+- **`--includes`** (`match.exe src/<path>.cpp --includes`) compares the headers the original object read
+  (`files.tsv` and its MD5 checksums for the module) against the headers our compile read (its deps record,
+  reusing the cached object or compiling when needed): original headers our compile did not include (noting whether
+  each exists on disk and its MD5 comparison), our unit headers the original did not read (separating extra headers
+  pulled in by the precompiled header for `-Yu` units), and headers included in both with MD5 match/mismatch hints.
+- **`--merge-check [<git-rev>]`** runs a fast post-merge check without compiling on every `.c`/`.cpp`/`.h`/`.hpp`/`.inl`
+  file under `src\` changed since `<git-rev>` (default: `git merge-base HEAD main`): duplicate inline or template
+  function definitions within one header (ignoring distinct overloads and mutually exclusive `#if`/`#else` branches),
+  duplicate annotations (`// match:`, `// data:`, `// vtable:` within a file or across `src\`, and duplicate
+  `// addr:` in one file), and `linecheck` opening-brace / header-range shifts against the PDB. Exits `1` on any
+  duplicate definition or annotation, `0` when none are found, and `2` on git or setup errors.
 
 ## The precompiled header
 
@@ -327,7 +350,8 @@ makes the exit code 1; a header's annotation of a function this compile did not 
 
 `--diff <name>` takes `0x<va>`, the PDB name or the decorated name, or a short form of the name: its last
 components (`ReadFromChunkStream`, `SetTriggerTime::ReadFromChunkStream`), then the same case-insensitively, then a
-case-insensitive substring. The first of these rules that finds anything must find one function of the unit: when
+case-insensitive substring. Passing `--diff` several times (`--diff A --diff B ...`) diffs each named function in
+order, separated by a blank line. The first of these rules that finds anything must find one function of the unit: when
 it finds several, they are listed with their addresses. It prints the status, both contribution CRCs, then
 our code and the target's side by side, aligned on the masked instruction bytes; calls name their callee (the
 target's through the ILT), relocated fields their referent, rel32 branches inside the function their offset; a
@@ -395,6 +419,21 @@ offsets `Δ mod 1024` that match each temp-layout `DIFF` function's target slot 
 function's slot order), intersects them across the unit, and verifies the representative offset by compiling a
 scratch copy of the unit with throwaway declarations prepended after the PCH (and `#line` restoring original line
 numbers and `__FILE__`). It is a measurement only: nothing it generates enters `src\` or `build\obj\`.
+
+**Managing temp-layout stops (`--temp-stops`).** `match.exe --temp-stops [<unit>...] [--write] [--jobs N]` runs
+across the named units (all units under `src\` when none is named), finds every claimed function labelled
+`temp layout: $T wrap` that fails in its deciding unit (following the linker's `SHARED` rule for header functions:
+the owning unit decides when it exists under `src\`, else a header function fails only when no unit produces
+`MATCH`), and every function stopped with `// stop: VC9 -ZI temp layout...` whose deciding status is now `MATCH`.
+Without `--write` it lists the planned `STOP`, `LIFT` and `BLOCKED` edits; with `--write` it applies them
+atomically without ever touching a function stopped for another reason (or `// pending:`) and without moving any
+line:
+- **Stopping** writes `// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)`
+  at the `// match:` line's indentation, either taking the blank line above `// match:` (or an empty line before the
+  signature) or, when none exists and `{` stands alone on the function's PDB first line, joining the signature onto
+  that `{` line. Otherwise the function is reported `BLOCKED` and left untouched.
+- **Lifting** removes the temp-layout `// stop:` line, moves `// match:` down into its slot (preserving indentation
+  and any intervening comments), and restores a blank line above `// match:`.
 
 **What an honest fix looks like.** Never add dummy declarations, unused code or reordered declarations to `src\` to
 steer the counter. The fix is to make the precompiled header's content match the original `Sniper2_PC_PCH1.obj`

@@ -2,9 +2,49 @@
 
 #include "Core/Asura_Maths.h"
 
-class Asura_Physics_EnvironmentCache_Face;
-class Asura_Physics_EnvironmentCache_Edge;
-class Asura_Physics_EnvironmentCache_Vertex;
+class Asura_Physics_Contact;
+
+// 0x5AE3: 16 bytes, unique name VAsura_Physics_EnvironmentCache_Face@@, property 0x0202
+class Asura_Physics_EnvironmentCache_Face {
+public:
+    static Asura_Physics_EnvironmentCache_Face *Create();
+    static void Destroy(Asura_Physics_EnvironmentCache_Face *);
+    /* 0x0000 */ unsigned int m_uFaceID;
+    /* 0x0004 */ Asura_Physics_Contact *m_pxContact;
+    /* 0x0008 */ unsigned int m_uLastSeparationPlane;
+    /* 0x000C */ Asura_Physics_EnvironmentCache_Face *m_pxNext;
+private:
+    Asura_Physics_EnvironmentCache_Face();
+    ~Asura_Physics_EnvironmentCache_Face();
+};
+
+// 0x5AEC: 16 bytes, unique name VAsura_Physics_EnvironmentCache_Edge@@, property 0x0202
+class Asura_Physics_EnvironmentCache_Edge {
+public:
+    static Asura_Physics_EnvironmentCache_Edge *Create();
+    static void Destroy(Asura_Physics_EnvironmentCache_Edge *);
+    /* 0x0000 */ unsigned int m_uEdgeVertex0ID;
+    /* 0x0004 */ unsigned int m_uEdgeVertex1ID;
+    /* 0x0008 */ Asura_Physics_Contact *m_pxContact;
+    /* 0x000C */ Asura_Physics_EnvironmentCache_Edge *m_pxNext;
+private:
+    Asura_Physics_EnvironmentCache_Edge();
+    ~Asura_Physics_EnvironmentCache_Edge();
+};
+
+// 0x5AF5: 16 bytes, unique name VAsura_Physics_EnvironmentCache_Vertex@@, property 0x0202
+class Asura_Physics_EnvironmentCache_Vertex {
+public:
+    static Asura_Physics_EnvironmentCache_Vertex *Create();
+    static void Destroy(Asura_Physics_EnvironmentCache_Vertex *);
+    /* 0x0000 */ unsigned int m_uVertexID;
+    /* 0x0004 */ unsigned int m_uObjectFaceLastRejectedBy;
+    /* 0x0008 */ Asura_Physics_Contact *m_pxContact;
+    /* 0x000C */ Asura_Physics_EnvironmentCache_Vertex *m_pxNext;
+private:
+    Asura_Physics_EnvironmentCache_Vertex();
+    ~Asura_Physics_EnvironmentCache_Vertex();
+};
 
 class Asura_Physics_EnvironmentCache {
 public:

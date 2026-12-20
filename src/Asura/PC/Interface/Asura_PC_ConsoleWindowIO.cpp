@@ -126,11 +126,8 @@ Asura_PC_ConsoleWindowIO::~Asura_PC_ConsoleWindowIO()
     }
     FreeConsole();
 }
-
 // match: 0x013F64F0
-// Asura_PC_ConsoleWindowIO::AddOutput
-void Asura_PC_ConsoleWindowIO::AddOutput(const wchar_t *wszData)
-{
+void Asura_PC_ConsoleWindowIO::AddOutput(const wchar_t *wszData) {
     ClearInputBfrDisplay();
     AddOutputInternal(wszData, true, true);
 
@@ -151,6 +148,9 @@ void Asura_PC_ConsoleWindowIO::AddOutput(const wchar_t *wszData)
     RefreshInputBfrDisplay(false, false);
 }
 
+
+
+
 // match: 0x013F6650
 // Asura_PC_ConsoleWindowIO::AddOutputInternal
 void Asura_PC_ConsoleWindowIO::AddOutputInternal(const wchar_t *wszOutput, bool bAppendNewline, bool bUpdateCursorPos)
@@ -169,9 +169,7 @@ void Asura_PC_ConsoleWindowIO::AddOutputInternal(const wchar_t *wszOutput, bool 
         m_xOutputCursorPos = xBfrInfo.dwCursorPosition;
     }
 }
-
 // match: 0x013F67D0
-// Asura_PC_ConsoleWindowIO::ClearInputBfrDisplay
 void Asura_PC_ConsoleWindowIO::ClearInputBfrDisplay()
 {
     if (m_hStdIn == INVALID_HANDLE_VALUE || m_hStdOut == INVALID_HANDLE_VALUE) {
@@ -197,6 +195,8 @@ void Asura_PC_ConsoleWindowIO::ClearInputBfrDisplay()
     SetConsoleCursorPosition(m_hStdOut, m_xOutputCursorPos);
 }
 
+
+
 // match: 0x013F6A60
 // Asura_PC_ConsoleWindowIO::ClearOutput
 void Asura_PC_ConsoleWindowIO::ClearOutput()
@@ -213,6 +213,10 @@ void Asura_PC_ConsoleWindowIO::ClearOutput()
     FillConsoleOutputCharacterA(m_hStdOut, ' ', uNumChars, m_xOutputCursorPos, &uWritten);
     RefreshInputBfrDisplay(false, false);
 }
+
+
+
+
 
 // match: 0x013F6BA0
 // Asura_PC_ConsoleWindowIO::GetInput
@@ -307,6 +311,13 @@ void Asura_PC_ConsoleWindowIO::GetInput(void (__cdecl *pfnInputCallback)(wchar_t
     }
 }
 
+
+
+
+
+
+
+
 // match: 0x013F6FE0
 // Asura_PC_ConsoleWindowIO::RefreshInputBfrDisplay
 void Asura_PC_ConsoleWindowIO::RefreshInputBfrDisplay(bool bCheckIfReqd, bool bNeedToClearFirst)
@@ -333,22 +344,17 @@ void Asura_PC_ConsoleWindowIO::RefreshInputBfrDisplay(bool bCheckIfReqd, bool bN
         SetConsoleCursorPosition(m_hStdOut, xPos);
     }
 }
-
 // match: 0x013F7200
 // Asura_PC_ConsoleWindowIO::Render
 void Asura_PC_ConsoleWindowIO::Render()
 {
     RefreshInputBfrDisplay(true, true);
 }
-
 // match: 0x013F7260
-// Asura_PC_ConsoleWindowIO::Reset
 void Asura_PC_ConsoleWindowIO::Reset()
 {
 }
-
 // match: 0x013F72A0
-// Asura_PC_ConsoleWindowIO::Update
 void Asura_PC_ConsoleWindowIO::Update()
 {
     if (m_bCtrlC) {
@@ -356,13 +362,13 @@ void Asura_PC_ConsoleWindowIO::Update()
     }
 }
 
+
 // match: 0x013F7310
 // Asura_PC_ConsoleWindowIO::GetLineSplitPoint
 const wchar_t *Asura_PC_ConsoleWindowIO::GetLineSplitPoint(const wchar_t *wszLine)
 {
     return wszLine + wcslen(wszLine);
 }
-
 // match: 0x013F7380
 // Asura_PC_ConsoleWindowIO::Printf
 int __cdecl Asura_PC_ConsoleWindowIO::Printf(int x, int y, const char *szformat, ...)
@@ -373,7 +379,6 @@ int __cdecl Asura_PC_ConsoleWindowIO::Printf(int x, int y, const char *szformat,
     va_end(arg);
     return ret;
 }
-
 // match: 0x013F7440
 // Asura_PC_ConsoleWindowIO::PrintArgs
 int Asura_PC_ConsoleWindowIO::PrintArgs(int x, int y, const char *szformat, char *&args)
@@ -382,11 +387,6 @@ int Asura_PC_ConsoleWindowIO::PrintArgs(int x, int y, const char *szformat, char
     Asura_PrintfToBfr(bfr, szformat, args, 128, true);
     return PrintStr(x, y, bfr);
 }
-
-
-
-
-
 // match: 0x013F7530
 // Asura_PC_ConsoleWindowIO::PrintStr
 int Asura_PC_ConsoleWindowIO::PrintStr(int x, int y, const char *szstring)

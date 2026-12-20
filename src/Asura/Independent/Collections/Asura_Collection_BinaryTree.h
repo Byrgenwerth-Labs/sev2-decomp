@@ -18,8 +18,8 @@ public:
     typedef Asura_CollectionNode_BinaryTree<KeyType, DataType, CmpType> Node;
 
     Asura_CollectionNode_BinaryTree(const KeyType xKey, Asura_Chunk_Stream &xStream);
-    // match: 0x00CBF290
-    Asura_CollectionNode_BinaryTree(const KeyType xKey, const DataType &xData)
+    // match: 0x00BF2680
+    Asura_CollectionNode_BinaryTree(const KeyType xKey, typename Asura_CollectionParamType<DataType>::Type xData)
         : m_xKeyDataPair(xKey, xData), m_pxLower(NULL), m_pxHigher(NULL), m_sBalanceFactor(0), m_usDepth(0)
     {
     }
@@ -36,7 +36,7 @@ public:
         return static_cast<unsigned short>(Asura_Maths::Max<unsigned short>(usLowerDepth, usHigherDepth) + 1);
     }
 
-    // match: 0x00CBF320
+    // match: 0x00BEBAF0
     void UpdateBalanceFactorAndDepth()
     {
         const unsigned short usLeftDepth = (m_pxLower == NULL) ? 0 : (m_pxLower->m_usDepth + 1);
@@ -65,7 +65,7 @@ public:
         return NULL;
     }
 
-    // match: 0x00CBE250
+    // match: 0x00BF2520
     static Node *Insert(const bool bAutoBalance, Node &xItem, Node *&pxRoot)
     {
         if (pxRoot == NULL) {
@@ -516,15 +516,15 @@ public:
         : Asura_Collection(pxAllocator), m_pxFirstRoot(NULL), m_iNumberOfNodes(0), m_bAutoBalancing(true)
     {
     }
-    // match: 0x00CC15A0
+    // match: 0x00BEA360
     ~Asura_Collection_BinaryTree() { Clear(); }
     Asura_Collection_BinaryTree &operator=(const Asura_Collection_BinaryTree &xOther);
 
-    bool Insert(const KeyType xKey, const DataType &xData) { return InsertReturningNode(xKey, xData) != NULL; }
+    bool Insert(const KeyType xKey, typename Asura_CollectionParamType<DataType>::Type xData) { return InsertReturningNode(xKey, xData) != NULL; }
     bool Insert(const SerialisationDataType &xPair) { return Insert(xPair.GetValue1(), xPair.GetValue2()); }
 
-    // match: 0x00CBB080
-    Iterator InsertReturningIterator(const KeyType xKey, const DataType &xData)
+    // match: 0x00BF2100
+    Iterator InsertReturningIterator(const KeyType xKey, typename Asura_CollectionParamType<DataType>::Type xData)
     {
         Node *pxNewNode = InsertReturningNode(xKey, xData);
         return Asura_CollectionIterator_Factory<Iterator>::Create(*this, pxNewNode);
@@ -1094,8 +1094,8 @@ public:
     bool IsAutoBalancing() const { return m_bAutoBalancing; }
 
 private:
-    // match: 0x00CBDE30
-    Node *AllocateNode(const KeyType xKey, const DataType &xData)
+    // match: 0x00BF23A0
+    Node *AllocateNode(const KeyType xKey, typename Asura_CollectionParamType<DataType>::Type xData)
     {
         Node *pxNewNode;
         if (m_pxAllocator == NULL) {
@@ -1132,8 +1132,8 @@ private:
 
     Node **FindNode(const KeyType xKey) const { return Node::Find(xKey, m_pxFirstRoot); }
 
-    // match: 0x00CBCB20
-    Node *InsertReturningNode(const KeyType xKey, const DataType &xData)
+    // match: 0x00BF21E0
+    Node *InsertReturningNode(const KeyType xKey, typename Asura_CollectionParamType<DataType>::Type xData)
     {
         Node *pxNewNode = AllocateNode(xKey, xData);
         if (pxNewNode == NULL) {

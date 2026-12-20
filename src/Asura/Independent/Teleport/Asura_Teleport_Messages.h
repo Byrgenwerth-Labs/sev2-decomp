@@ -1,0 +1,53 @@
+#pragma once
+
+class Asura_Euler_3;
+class Asura_Matrix_3x3;
+class Asura_Quat;
+class Asura_Vector_3;
+
+// pdbx: 0x10950, 28 bytes
+class Asura_Message_Teleport {
+public:
+    void SetPosition(const Asura_Vector_3 &xPosition);
+    void GetPosition(Asura_Vector_3 &xPosition) const;
+    void SetOrientation(const Asura_Euler_3 &);
+    void SetOrientation(const Asura_Matrix_3x3 &xOrientation);
+    void SetOrientation(const Asura_Quat &xOrientation);
+    void GetOrientation(Asura_Quat &) const;
+    void GetOrientation(Asura_Matrix_3x3 &xOrientation) const;
+private:
+    /* 0x0000 */ Asura_Vector_3 m_xPosition;
+    /* 0x000C */ Asura_Quat m_xOrientation;
+};
+
+// pdbx: 0x10969, 72 bytes
+class Asura_Message_BeginPlayerTeleport {
+public:
+    // match: 0x00DD16D0
+    void Reset() { m_uDestinationDataPresentBits = 0u; }
+    // match: 0x00DD1710
+    void SetFadeInDuration(const float fDuration) { m_fFadeInDuration = fDuration; }
+    float GetFadeInDuration() const;
+    // match: 0x00DD1760
+    void SetFadeOutDuration(const float fDuration) { m_fFadeOutDuration = fDuration; }
+    float GetFadeOutDuration() const;
+    // match: 0x00DD17B0
+    void SetFadeColour(const unsigned int uColour) { m_uFadeColour = uColour; }
+    unsigned int GetFadeColour() const;
+    // match: 0x00DD1800
+    void SetDestinationData(const unsigned int uIndex, const Asura_Vector_3 &xPosition, const Asura_Quat &xOrientation)
+    {
+        m_uDestinationDataPresentBits |= (1 << uIndex);
+        m_axPositions[uIndex] = xPosition;
+        m_axOrientations[uIndex] = xOrientation;
+    }
+    void SetDestinationData(const unsigned int, const Asura_Vector_3 &, const Asura_Matrix_3x3 &);
+    bool GetDestinationData(const unsigned int, Asura_Vector_3 &, Asura_Quat &) const;
+private:
+    /* 0x0000 */ unsigned int m_uDestinationDataPresentBits;
+    /* 0x0004 */ Asura_Vector_3 m_axPositions[2];
+    /* 0x001C */ Asura_Quat m_axOrientations[2];
+    /* 0x003C */ float m_fFadeInDuration;
+    /* 0x0040 */ float m_fFadeOutDuration;
+    /* 0x0044 */ unsigned int m_uFadeColour;
+};

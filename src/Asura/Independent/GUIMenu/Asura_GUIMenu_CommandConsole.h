@@ -141,7 +141,8 @@ public:
     Asura_GUIMenu_ConditionVarManager();
     ~Asura_GUIMenu_ConditionVarManager();
     bool IsConditionMet() const;
-    void SetForceHidden(bool bForceHidden);
+    // match: 0x00FC4D00
+    void SetForceHidden(bool bForceHidden) { m_bForcedHidden = bForceHidden; }
     bool GetForceHidden();
     void Copy(const Asura_GUIMenu_ConditionVarManager *pxManager);
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);

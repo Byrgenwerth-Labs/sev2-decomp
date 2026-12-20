@@ -1,6 +1,7 @@
 #pragma once
 
 #include "steam/ISteamapps.h"
+#include "steam/Steam_GameServer.h"
 
 template <typename T> class Asura_List;
 template <typename T> class Asura_PC_Steam_Callback;
@@ -107,3 +108,16 @@ private:
     static Asura_PC_Steamworks_ServerConfig s_xServerConfig;
     static Asura_List<Asura_PC_Steamworks_ServerBan> s_xBanList;
 };
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0141ABF0
+inline ASURA_PC_STEAMWORKS_AUTH_LEVEL Asura_PC_SteamworksServer::GetAuthLevel() { return s_eAuthLevel; }

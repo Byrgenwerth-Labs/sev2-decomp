@@ -25,12 +25,13 @@ static unsigned int g_uReadStringLength = 0;
 
 class Asura_DecoderWrapper {
 public:
+
+
     // match: 0x00F5DE50
     // Asura_DecoderWrapper::Asura_DecoderWrapper
     Asura_DecoderWrapper()
         : m_eCompression(ASURA_COMPRESSION_NOTCOMPRESSED)
     { }
-
     // match: 0x00F5BAF0
     // Asura_DecoderWrapper::IsCompressed
     bool IsCompressed() const { return m_eCompression != ASURA_COMPRESSION_NOTCOMPRESSED; }
@@ -40,7 +41,6 @@ public:
     // match: 0x00F5B130
     // Asura_DecoderWrapper::SetCompressed
     void SetCompressed(ASURA_COMPRESSION_TYPE eType) { m_eCompression = eType; }
-
     // match: 0x00F5C180
     // Asura_DecoderWrapper::Decompress
     unsigned int Decompress(void *pvDest, unsigned int uNumBytes)
@@ -155,7 +155,6 @@ public:
         ASURA_ASSERT(0, "Error in Asura_FileAccess");
         return 0;
     }
-
     // match: 0x00F5D1C0
     // Asura_DecoderWrapper::GetHuffmanDecoder
     Asura_Huffman_Decoder &GetHuffmanDecoder() { return m_xHuffmanDecoder; }
@@ -174,6 +173,7 @@ Asura_String Asura_FileAccess::s_xDefaultFileToLoad("");
 
 // data: 0x01BAA004
 static Asura_Mutex g_xHandleListMutex;
+
 
 
 
@@ -224,6 +224,14 @@ void Asura_FileAccess::HandleExcessOpenFiles(const char *szFilenameAttemptedToOp
     __Asura_LogfileOutput(szLogfilePath, "\n\n");
 }
 
+
+
+
+
+
+
+
+
 // match: 0x00F5AF80
 // Asura_FileAccess::Open
 int Asura_FileAccess::Open(const char *szFilename, bool bComputeChecksum, bool bFailureHandledExternally)
@@ -236,7 +244,6 @@ int Asura_FileAccess::Open(const char *szFilename, bool bComputeChecksum, bool b
         HandleExcessOpenFiles(szFilename, bFailureHandledExternally);
         return ASURA_INVALID_HANDLE;
     }
-
     s_abFileIsRaw[iFileHandle] = false;
     success = Platform_Open(iFileHandle, szFilename);
     if (!success) {
@@ -245,14 +252,11 @@ int Asura_FileAccess::Open(const char *szFilename, bool bComputeChecksum, bool b
         g_xHandleListMutex.Unlock();
         return ASURA_INVALID_HANDLE;
     }
-
     Asura_PrintfToBfr(g_aszFilenames[iFileHandle], "%s", 256, true, szFilename);
     g_axDecompressors[iFileHandle].SetCompressed(ASURA_COMPRESSION_NOTCOMPRESSED);
     g_auFilePosition[iFileHandle] = 0;
-
     return iFileHandle;
 }
-
 // match: 0x00F5B180
 // Asura_FileAccess::OpenRaw
 int Asura_FileAccess::OpenRaw(const char *szFilename, bool bFailureHandledExternally)
@@ -265,7 +269,6 @@ int Asura_FileAccess::OpenRaw(const char *szFilename, bool bFailureHandledExtern
         HandleExcessOpenFiles(szFilename, bFailureHandledExternally);
         return ASURA_INVALID_HANDLE;
     }
-
     s_abFileIsRaw[iFileHandle] = true;
     success = Platform_Open(iFileHandle, szFilename);
     if (!success) {
@@ -274,14 +277,11 @@ int Asura_FileAccess::OpenRaw(const char *szFilename, bool bFailureHandledExtern
         g_xHandleListMutex.Unlock();
         return ASURA_INVALID_HANDLE;
     }
-
     Asura_PrintfToBfr(g_aszFilenames[iFileHandle], "%s", 256, true, szFilename);
     g_axDecompressors[iFileHandle].SetCompressed(ASURA_COMPRESSION_NOTCOMPRESSED);
     g_auFilePosition[iFileHandle] = 0;
-
     return iFileHandle;
 }
-
 // match: 0x00F5B330
 // Asura_FileAccess::OpenFromMemory
 
@@ -373,6 +373,7 @@ int Asura_FileAccess::OpenFromMemory(const void *pMem, unsigned int uSize, bool 
     return iFileHandle;
 }
 
+
 // match: 0x00F5B550
 // Asura_FileAccess::LoadAsynchronous
 int Asura_FileAccess::LoadAsynchronous(const char *szFilename)
@@ -401,7 +402,6 @@ int Asura_FileAccess::LoadAsynchronous(const char *szFilename)
 
     return iFileHandle;
 }
-
 // match: 0x00F5B700
 // Asura_FileAccess::SeekFile
 
@@ -504,13 +504,13 @@ bool Asura_FileAccess::SeekFile(int iFileHandle, unsigned int uFilePosition, boo
     }
 }
 
+
 // match: 0x00F5BC40
 // Asura_FileAccess::CanBeRead
 bool Asura_FileAccess::CanBeRead(int iFileHandle)
 {
     return iFileHandle != ASURA_INVALID_HANDLE;
 }
-
 // match: 0x00F5BC80
 // Asura_FileAccess::ReadData
 
@@ -650,6 +650,11 @@ bool Asura_FileAccess::SkipData(int iFileHandle, int iNumBytes, bool bFailureHan
     }
 }
 
+
+
+
+
+
 // match: 0x00F5C630
 // Asura_FileAccess::ReadString
 const char *Asura_FileAccess::ReadString(int iFileHandle, unsigned int *puLength, unsigned int *puSizeInInts)
@@ -657,7 +662,6 @@ const char *Asura_FileAccess::ReadString(int iFileHandle, unsigned int *puLength
     char *pcDest = g_szReadStringBuffer;
     bool bEndFound = false;
     g_uReadStringLength = 0;
-
     do {
         ReadData(iFileHandle, pcDest, 4, false);
         for (unsigned int u = 4; u--; ++g_uReadStringLength) {
@@ -667,22 +671,18 @@ const char *Asura_FileAccess::ReadString(int iFileHandle, unsigned int *puLength
             }
         }
     } while (!bEndFound && g_uReadStringLength < 512);
-
     if (g_uReadStringLength >= 512) {
         g_uReadStringLength = 512;
         g_szReadStringBuffer[g_uReadStringLength - 1] = '\0';
     }
-
     if (puLength != NULL) {
         *puLength = g_uReadStringLength;
     }
     if (puSizeInInts != NULL) {
         *puSizeInInts = (g_uReadStringLength + 4) >> 2;
     }
-
     return (*(unsigned int *)g_szReadStringBuffer == 0x00FFFF00) ? NULL : g_szReadStringBuffer;
 }
-
 // match: 0x00F5C7A0
 // Asura_FileAccess::ReadLine
 
@@ -736,6 +736,7 @@ unsigned int Asura_FileAccess::ReadLine(int iFileHandle, char *szBfr, unsigned i
     return static_cast<unsigned int>(szOut - szBfr);
 }
 
+
 // match: 0x00F5C8D0
 // Asura_FileAccess::GetLastReadString
 const char *Asura_FileAccess::GetLastReadString(unsigned int *puLength, unsigned int *puSizeInInts)
@@ -748,7 +749,6 @@ const char *Asura_FileAccess::GetLastReadString(unsigned int *puLength, unsigned
     }
     return (*(unsigned int *)g_szReadStringBuffer == 0x00FFFF00) ? NULL : g_szReadStringBuffer;
 }
-
 // match: 0x00F5C950
 // Asura_FileAccess::Close
 
@@ -823,7 +823,6 @@ const char *Asura_FileAccess::GetFilename(int iFileHandle)
     g_xHandleListMutex.Unlock();
     return g_aszFilenames[iFileHandle];
 }
-
 // match: 0x00F5CE70
 // Asura_FileAccess::GetNumOpenCompressedFiles
 unsigned int Asura_FileAccess::GetNumOpenCompressedFiles()
@@ -840,6 +839,7 @@ unsigned int Asura_FileAccess::GetNumOpenCompressedFiles()
     g_xHandleListMutex.Unlock();
     return uCount;
 }
+
 // match: 0x00F5CF40
 
 unsigned int Asura_FileAccess::GetFilePosition(int iFileHandle)
@@ -1059,6 +1059,7 @@ bool Asura_FileAccess::ProcessAsuraFileHeader(int iFileHandle, const bool bFailu
         return false;
     }
 }
+
 
 // match: 0x00F5DDF0
 // Asura_FileAccess::HasDefaultFileToLoad

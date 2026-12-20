@@ -49,7 +49,7 @@ class Asura_TemplateHashTree : public Asura_TemplateTree<unsigned int, DATA, Asu
 public:
     typedef Asura_TemplateTree<unsigned int, DATA, Asura_TemplateTree_DefaultCompareFunction> PARENT;
     Asura_TemplateHashTree() : PARENT() { }
-    DATA *GetDataByName(const char *) const;
+    DATA *GetDataByName(const char *szName) const { return PARENT::GetData(Asura_GetHashID(szName), true); }
     DATA *GetDataByHash(const unsigned int uHash, const bool bSearchParents = true) const { return PARENT::GetData(uHash, bSearchParents); }
     bool DeleteNodeByHash(const unsigned int uHash) { return PARENT::DeleteNode(uHash); }
     bool ReplaceHash(const unsigned int, const unsigned int);
@@ -71,7 +71,7 @@ template <typename T>
 class Asura_TemplateHashTree_Iterator : public Asura_TemplateTree_Iterator<unsigned int, T, Asura_TemplateTree_DefaultCompareFunction> {
 public:
     typedef Asura_TemplateTree_Iterator<unsigned int, T, Asura_TemplateTree_DefaultCompareFunction> PARENT;
-    // match: 0x013DFA30
-    Asura_TemplateHashTree_Iterator(Asura_TemplateHashTree<T> &xTree) : PARENT(xTree) {}
+    // match: 0x00CEDB30
+    Asura_TemplateHashTree_Iterator(Asura_TemplateHashTree<T> &xHashTree) : PARENT(xHashTree) { }
     unsigned int GetCurrentHash() const;
 };

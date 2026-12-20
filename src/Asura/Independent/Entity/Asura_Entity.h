@@ -15,6 +15,7 @@ class Asura_Vector_3;
 
 // pdbx: 0x2B43, 24 bytes, vtable 0x01945110
 class Asura_Entity {
+    friend class Asura_EntityClass_Registry;
 public:
     class Status {
     public:
@@ -40,7 +41,12 @@ public:
         bool operator==(const Asura_Entity::Status &) const;
         bool operator!=(const Asura_Entity::Status &xOther) const;
         void Merge(const Asura_Entity::Status &xOther);
-        void Merge(const Asura_Entity::Status &xStatus1, const Asura_Entity::Status &xStatus2);
+        // match: 0x00E77F60
+        void Merge(const Asura_Entity::Status &xStatus1, const Asura_Entity::Status &xStatus2)
+        {
+            SetActive(xStatus1.IsActive() && xStatus2.IsActive());
+            SetFrozen(xStatus1.IsFrozen() || xStatus2.IsFrozen());
+        }
         void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
         void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
         void SetState(Asura_Entity::Status::State eState);
@@ -50,7 +56,8 @@ public:
         bool IsInactive() const;
         void SetFrozen(const bool bFrozen);
         bool IsFrozen() const;
-        bool IsUnfrozen() const;
+        // match: 0x00E6AEF0
+        bool IsUnfrozen() const { return !(m_ucState & FROZEN_BIT); }
     private:
         /* 0x0000 */ unsigned char m_ucState;
     };
@@ -111,7 +118,8 @@ protected:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const; // vtable +0x54
     virtual void PostCreateInitialise(); // vtable +0x58
     static void SkipDataInChunkStream(Asura_Chunk_Stream &xStream);
-    void SetGuid(unsigned int uGuid);
+    // match: 0x0107F810
+    void SetGuid(unsigned int uGuid) { m_uGuid = uGuid; }
     Asura_Entity_PeriodicClientUpdateList *GetPeriodicClientUpdateList() const;
     Asura_Hashed_List<Asura_Entity_Server> *GetConstantClientUpdateList() const;
 private:
@@ -139,8 +147,16 @@ public:
     public:
         SkippedServerData();
         ~SkippedServerData();
-        void SetReadEvents(bool bSet);
-        void TakeOwnershipOfEvents(int &iNumberOfEvents, Asura_EventAndMessage *&pxEvents);
+        // match: 0x00E74AD0
+        void SetReadEvents(bool bSet) { m_bReadEvents = bSet; }
+        // match: 0x00E74B20
+        void TakeOwnershipOfEvents(int &iNumberOfEvents, Asura_EventAndMessage *&pxEvents)
+        {
+            iNumberOfEvents = m_iNumberOfEvents;
+            m_iNumberOfEvents = 0;
+            pxEvents = m_pxEvents;
+            m_pxEvents = NULL;
+        }
         /* 0x0000 */ unsigned int m_uBlueprintHashID;
         /* 0x0004 */ unsigned int m_uBlueprintTypeHashID;
         /* 0x0008 */ Asura_Entity::Status m_xStatus;
@@ -197,7 +213,8 @@ protected:
     virtual void OnEntityDeactivateMessage();
     bool ExpectingBaseEventMessage(unsigned short usMsgID);
     bool SentBaseEventMessage() const;
-    void SetSentBaseEventMessage(bool bSet);
+    // match: 0x00E86BF0
+    void SetSentBaseEventMessage(bool bSet) { m_bSentBaseEventMessage = bSet; }
 private:
     /* 0x0018 */ int m_iNumberOfEvents;
     /* 0x001C */ Asura_EventAndMessage *m_pxEvents;
@@ -240,9 +257,11 @@ protected:
     virtual void OnEntityActivate();
     virtual void OnEntityDeactivate();
 private:
-    /* 0x0008:0 */ unsigned int m_bShouldAddToUpdateListWhenActivated : 1;
     union {
-        /* 0x0008:1 */ unsigned int m_bIsInClientUpdateableList : 1;
+        struct {
+            /* 0x0008:0 */ unsigned int m_bShouldAddToUpdateListWhenActivated : 1;
+            /* 0x0008:1 */ unsigned int m_bIsInClientUpdateableList : 1;
+        };
         /* 0x0008 */ unsigned int m_uClientFlags;
     };
     static Asura_Classified_List<Asura_Entity_Client> s_xList;

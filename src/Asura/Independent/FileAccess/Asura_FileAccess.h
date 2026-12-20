@@ -54,7 +54,8 @@ public:
     static bool FileExists(const char *);
     // match: 0x00F5D840
     static unsigned int GetFileSize(const int iFileHandle) { return Platform_GetFileSize(iFileHandle); }
-    static unsigned int GetFileSize(const char *);
+    // match: 0x00F5A580
+    static unsigned int GetFileSize(const char *szFilename) { return Platform_GetFileSize(szFilename); }
     static const Asura_String &GetDefaultFileToLoad();
     static bool HasDefaultFileToLoad();
     static void SetCorrectFilePathFlag();
@@ -99,3 +100,66 @@ private:
     static Asura_String s_xDefaultFileToLoad;
     static bool s_bCorrectFilePath;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01033AA0
+inline void Asura_FileAccess::FindFiles(const char *szDirectory, const char *szExtension, void (__cdecl *pfnCallback)(const char *), bool bRecursive, const bool bDLCOnly)
+{
+    Platform_FindFiles(szDirectory, szExtension, pfnCallback, bRecursive, bDLCOnly);
+}

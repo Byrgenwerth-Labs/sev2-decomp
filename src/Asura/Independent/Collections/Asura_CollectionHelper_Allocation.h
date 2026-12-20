@@ -52,7 +52,9 @@ public:
     // match: 0x00C4CF10
     template<class T> void DeallocateArray(T *&pxData) { PerformArrayDeallocation(pxData); pxData = 0; }
 
+
 protected:
+
     // match: 0x013C57D0
     Asura_CollectionHelper_Allocation() {}
     virtual void *PerformAllocation(const unsigned int) = 0;
