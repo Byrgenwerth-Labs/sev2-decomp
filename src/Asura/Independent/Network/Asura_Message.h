@@ -232,21 +232,26 @@ private:
 public:
     const void *GetData() const;
     void *GetData();
-    unsigned int GetDataSize() const;
+    // match: 0x00D70630
+    unsigned int GetDataSize() const { return m_uDataSize; }
     void SetMsgID(unsigned short usMsgID);
     unsigned short GetMsgID() const;
     void SetEntityClassification(unsigned short usEntityClassification);
-    unsigned short GetEntityClassification() const;
-    void UseGuaranteedDelivery();
+    // match: 0x00D6DCB0
+    unsigned short GetEntityClassification() const { return m_usEntityClassification; }
+    // match: 0x00D70EA0
+    void UseGuaranteedDelivery() { m_bGuaranteed = 1; }
     bool IsUsingGuaranteedDelivery() const;
     void SetAsForwarded();
     bool IsForwarded() const;
     float GetSentTime() const;
     void ForceSentTime(float);
     void SetFromGuid(unsigned int uGuid);
-    unsigned int GetFromGuid() const;
+    // match: 0x00D6FA00
+    unsigned int GetFromGuid() const { return From; }
     void SetToGuid(unsigned int uGuid);
-    unsigned int GetToGuid() const;
+    // match: 0x00D6FA40
+    unsigned int GetToGuid() const { return To; }
     /* 0x0000 */ unsigned int To;
     /* 0x0004 */ unsigned int From;
     /* 0x0008 */ float DeliveryTime;

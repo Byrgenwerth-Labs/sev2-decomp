@@ -44,6 +44,8 @@ template <typename T> inline int GetThisType() { return TYPE_UNKNOWN; }
 template <> inline int GetThisType<float>() { return TYPE_FLOAT; }
 // match: 0x00B6B3B0
 template <> inline int GetThisType<Asura_Vector_3>() { return TYPE_VECTOR_3; }
+// match: 0x00D76250
+template <> inline int GetThisType<Asura_Blackboard_Fetcher>() { return TYPE_BBD_FETCHER; }
 template <typename T> inline const char *GetTypeDesc() { return "Unknown"; }
 // match: 0x00B6C030
 template <> inline const char *GetTypeDesc<float>() { return "Float"; }
@@ -95,8 +97,6 @@ private:
     static Asura_ResizingMempool s_x32ByteMempool;
     static const unsigned int uCURRENT_CHUNK_VERSION;
 public:
-
-
 
 
 

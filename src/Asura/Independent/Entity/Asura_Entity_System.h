@@ -19,7 +19,25 @@ template <typename T1, typename T2, typename T3> class Asura_Collection_HashTabl
 template <typename T> struct Asura_Default_Hash;
 
 // pdbx: 0x2452C, 1 bytes
+class Asura_RecentlyDestroyedEntity;
+
+// pdbx: 0x2AEE, 1 bytes
+class Asura_RecentlyDestroyedEntity_System {
+public:
+    static void UpdateLists();
+    static void Reset();
+    static void Shutdown();
+    static bool HasRecentlyBeenDestroyed(unsigned int uGuid);
+    static void AddDestroyedEntity(unsigned int uGuid);
+private:
+    static void EmptyList(unsigned int uList);
+    static Asura_Hashed_List<Asura_RecentlyDestroyedEntity> s_xList[2];
+    static float s_fTimer;
+    static unsigned int s_uCurList;
+};
+
 class Asura_Entity_System {
+    friend class Asura_Entity;
 public:
     static void Initialise();
     static void Reset();
@@ -78,8 +96,10 @@ public:
     static void TestEntitiesWithLOSFunctor(const Asura_LOS_InputData *pxInputData, TFunctor &xFunctor);
     static const Asura_DynamicBVH<Asura_Entity_Renderable> &GetLineOfSightBVH();
     static void SetNextClientGuid(unsigned int);
-    static Asura_Entity_PeriodicClientUpdateList *GetPeriodicClientUpdateList();
-    static Asura_Hashed_List<Asura_Entity_Server> *GetConstantClientUpdateList();
+    // match: 0x00D6FCA0
+    static Asura_Entity_PeriodicClientUpdateList *GetPeriodicClientUpdateList() { return &s_xPeriodicClientUpdateList; }
+    // match: 0x00D6FD30
+    static Asura_Hashed_List<Asura_Entity_Server> *GetConstantClientUpdateList() { return &s_xConstantClientUpdateList; }
     static bool IsDestroyingAllEntities();
     static void BeginEntityDestruction();
     static void EndEntityDestruction();
