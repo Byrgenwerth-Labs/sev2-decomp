@@ -19,18 +19,48 @@ protected:
     Sniper2_EntityDamage_ApplyDirectional();
     Sniper2_EntityDamage_ApplyDirectional(const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const float fInitialDamage, const unsigned int uFromGuid, const float fTimeStamp, const Asura_Vector_3 &xPointOfImpact, const Asura_Vector_3 &xDirection, const Asura_Vector_3 &xNormal, const unsigned int uCollisionTypeHash, const unsigned int uParentGuid, unsigned int uDamageTicket);
     Sniper2_EntityDamage_ApplyDirectional(const Sniper2_EntityDamage_ApplyDirectional &);
-    Sniper2_EntityDamage_ApplyDirectional &operator=(const Sniper2_EntityDamage_ApplyDirectional &xOther);
+    // match: 0x016058F0
+    Sniper2_EntityDamage_ApplyDirectional &operator=(const Sniper2_EntityDamage_ApplyDirectional &xOther)
+    {
+        m_xPointOfImpact = xOther.m_xPointOfImpact;
+        m_xNormal = xOther.m_xNormal;
+        m_xDirection = xOther.m_xDirection;
+        m_uCollisionTypeHash = xOther.m_uCollisionTypeHash;
+
+        Sniper2_EntityDamage::operator=(xOther);
+        return *this;
+    }
 public:
     typedef Sniper2_EntityDamage PARENT;
 };
 
 // pdbx: 0xB0F2, 116 bytes, vtable 0x019DE250
 class Sniper2_EntityDamage_ApplyToEntity : public Sniper2_EntityDamage_ApplyDirectional {
+    friend class Sniper2_Message_EntityDamage_ApplyToEntity;
 public:
     Sniper2_EntityDamage_ApplyToEntity();
     Sniper2_EntityDamage_ApplyToEntity(const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const float fInitialDamage, const unsigned int uFromGuid, const float fTimeStamp, const Asura_Vector_3 &xPointOfImpact, const Asura_Vector_3 &xDirection, const Asura_Vector_3 &xNormal, const unsigned int uHitGuid, const float fHealth, const float fAmount, const unsigned int uSurface, const unsigned int uCollisionTypeHash, const float fImpulseStrength, bool bSilentDamage, const int iBoneID, const unsigned int uNewDestroyedSkinElements, const unsigned int uGibbedSkinElements, const unsigned int uParentGuid, const int iAttachmentID, bool bScoped, bool bHeadshot, int iPFXAttachBoneID, unsigned int uDamageTicket);
     Sniper2_EntityDamage_ApplyToEntity(const Sniper2_EntityDamage_ApplyToEntity &);
-    Sniper2_EntityDamage_ApplyToEntity &operator=(const Sniper2_EntityDamage_ApplyToEntity &xOther);
+    // match: 0x016057D0
+    Sniper2_EntityDamage_ApplyToEntity &operator=(const Sniper2_EntityDamage_ApplyToEntity &xOther)
+    {
+        m_uHitGuid = xOther.m_uHitGuid;
+        m_fHealth = xOther.m_fHealth;
+        m_fAmount = xOther.m_fAmount;
+        m_uSurfaceHash = xOther.m_uSurfaceHash;
+        m_fImpulseStrength = xOther.m_fImpulseStrength;
+        m_iBoneID = xOther.m_iBoneID;
+        m_iPFXAttachBoneID = xOther.m_iPFXAttachBoneID;
+        m_uNewDestroyedSkinElementFlags = xOther.m_uNewDestroyedSkinElementFlags;
+        m_uGibbedSkinElementFlags = xOther.m_uGibbedSkinElementFlags;
+        m_iAttachmentID = xOther.m_iAttachmentID;
+        m_bSilent = xOther.m_bSilent;
+        m_bScoped = xOther.m_bScoped;
+        m_bHeadshot = xOther.m_bHeadshot;
+
+        Sniper2_EntityDamage_ApplyDirectional::operator=(xOther);
+        return *this;
+    }
     unsigned int GetHitGuid() const;
     float GetHealth() const;
     float GetAmount() const;
@@ -95,11 +125,20 @@ public:
 
 // pdbx: 0xB117, 80 bytes, vtable 0x019DE258
 class Sniper2_EntityDamage_ApplyExit_ToEntity : public Sniper2_EntityDamage_ApplyDirectional {
+    friend class Sniper2_Message_EntityDamage_ApplyExit_ToEntity;
 public:
     Sniper2_EntityDamage_ApplyExit_ToEntity();
     Sniper2_EntityDamage_ApplyExit_ToEntity(const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const unsigned int uHitGuid, const unsigned int uSurfaceHash, const unsigned int uFromGuid, const float fTimeStamp, const Asura_Vector_3 &xPointOfImpact, const Asura_Vector_3 &xDirection, const Asura_Vector_3 &xNormal, const unsigned int uCollisionType, const unsigned int uParentGuid, unsigned int uDamageTicket);
     Sniper2_EntityDamage_ApplyExit_ToEntity(const Sniper2_EntityDamage_ApplyExit_ToEntity &);
-    Sniper2_EntityDamage_ApplyExit_ToEntity &operator=(const Sniper2_EntityDamage_ApplyExit_ToEntity &xOther);
+    // match: 0x01605FB0
+    Sniper2_EntityDamage_ApplyExit_ToEntity &operator=(const Sniper2_EntityDamage_ApplyExit_ToEntity &xOther)
+    {
+        m_uHitGuid = xOther.m_uHitGuid;
+        m_uSurfaceHash = xOther.m_uSurfaceHash;
+
+        Sniper2_EntityDamage_ApplyDirectional::operator=(xOther);
+        return *this;
+    }
     unsigned int GetHitGuid() const;
     unsigned int GetSurfaceHash() const;
 protected:

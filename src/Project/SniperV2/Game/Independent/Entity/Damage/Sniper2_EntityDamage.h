@@ -13,7 +13,17 @@ public:
     unsigned int GetDamageTicket() const;
     float GetInitialDamage() const;
     float GetTimeStamp() const;
-    Sniper2_EntityDamage &operator=(const Sniper2_EntityDamage &xOther);
+    // match: 0x016059A0
+    Sniper2_EntityDamage &operator=(const Sniper2_EntityDamage &xOther)
+    {
+        m_uTypeHash = xOther.m_uTypeHash;
+        m_uWeaponBPHash = xOther.m_uWeaponBPHash;
+        m_uAttackerGuid = xOther.m_uAttackerGuid;
+        m_uParentGuid = xOther.m_uParentGuid;
+        m_uDamageTicket = xOther.m_uDamageTicket;
+        m_fInitialDamage = xOther.m_fInitialDamage;
+        return *this;
+    }
     /* 0x0004 */ unsigned int m_uTypeHash;
     /* 0x0008 */ unsigned int m_uWeaponBPHash;
     /* 0x000C */ unsigned int m_uAttackerGuid;
