@@ -243,8 +243,8 @@ public:
 
 
 
+
 // match: 0x00B3C240
-// stop: the retained Asura_Affector_System.obj copy calls its own static _mm_asura_zero_ps.
 inline void Asura_AVector3::Zero()
 {
     m_afQ = _mm_asura_zero_ps();
@@ -409,8 +409,8 @@ inline void Asura_AVector3::Zero()
 
 
 
+
 // match: 0x00BAC430
-// stop: shared +0x5D calls module 745's static _mm_asura_hadd3_ps. Linker kept module 1350's copy. Both CRCs agree.
 inline float Asura_AVector3::operator*(const Asura_AVector3 &xV) const
 {
     float fN;
@@ -512,8 +512,8 @@ inline float Asura_AVector3::MagnitudeSquared() const
     _mm_store_ss(&fN, _mm_asura_hadd3_ps(_mm_mul_ps(m_afQ, m_afQ)));
     return fN;
 }
+
 // match: 0x00BCED00
-// stop: the retained Asura_Animation_IK_Chain.obj copy calls its own static _mm_asura_hadd3_ps.
 inline float Asura_AVector3::Magnitude() const
 {
     float fN;

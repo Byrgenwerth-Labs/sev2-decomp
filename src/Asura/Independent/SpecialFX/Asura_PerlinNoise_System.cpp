@@ -305,8 +305,8 @@ void Asura_PerlinNoise_System::CalculateNoiseVector(const Asura_AVector3 &xPosit
     xVector.SetZ(GetNoise2D(afVec2, NULL));
 }
 
+
 // match: 0x011E3360
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 void Asura_PerlinNoise_System::CalculateNoiseVector(const Asura_Vector_3 &xPosition, const float fTime, Asura_Vector_3 &xVector)
 {
     ASURA_ASSERT(s_bNoiseInitialised, "Noise system not initialised");
@@ -323,8 +323,8 @@ void Asura_PerlinNoise_System::CalculateNoiseVector(const Asura_Vector_3 &xPosit
 }
 
 
+
 // match: 0x011E3DA0
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 void Asura_PerlinNoise_System::CalculateNoiseVector(const Asura_AVector3 &xPosition, const float fTime, Asura_AVector3 &xVector)
 {
     ASURA_ASSERT(s_bNoiseInitialised, "Noise system not initialised");
