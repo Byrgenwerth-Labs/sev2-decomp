@@ -4,6 +4,8 @@
 #include "Core/Asura_HashedList.h"
 #include "Core/Asura_Spline.h"
 
+#define ASURA_INVALID_WAYPOINT_ID 65535
+
 class Asura_AI_LOFData;
 class Asura_AI_Nav_InWaypointedSpaceFunctor;
 class Asura_Bounding_Box;
@@ -59,7 +61,8 @@ public:
     unsigned int GetZone() const;
     unsigned int GetFlags() const;
     const Asura_Vector_3 &GetNormal() const;
-    const Asura_Vector_3 &GetPosition() const;
+    // match: 0x00B3DBF0
+    const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
     float GetRadius() const;
     unsigned int GetNumLinks() const;
     const Asura_AI_NavConnection &GetLink(const unsigned int uIndex) const;
@@ -267,7 +270,8 @@ public:
     static unsigned int GetPathPointColour(const Asura_Navigation::PathPoint &xPoint);
     static void PrintAllocations();
     static bool IsInitialised();
-    static unsigned short GetNumberOfWaypoints();
+    // match: 0x00B3C8C0
+    static unsigned short GetNumberOfWaypoints() { return s_usNumWaypoints; }
     static unsigned int GetNumberOfConnections();
     static unsigned int GetNearestWaypointID(const Asura_Vector_3 &xPosition, const Asura_Navigation::TestParams &xTestParams);
     static Asura_AI_NavVertex *GetNearestWaypoint(const Asura_Vector_3 &xPosition, const Asura_Navigation::TestParams &xParams);
@@ -284,7 +288,264 @@ public:
     static Asura_Navigation::NavigationFunctor::Status AsynchRefineRoute(Asura_Navigation::PathRefineFunctor &xRefineFunctor);
     static void AsynchStopRefiningRoute(Asura_Navigation::PathRefineFunctor &xRefineFunctor);
     static const Asura_AI_NavVertex *GetWaypoints();
-    static Asura_AI_NavVertex *GetWaypoint(const unsigned int uWaypointID);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00B3CF60
+    static Asura_AI_NavVertex *GetWaypoint(const unsigned int uWaypointID)
+    {
+
+        ASURA_ASSERTF(uWaypointID == ASURA_INVALID_WAYPOINT_ID || uWaypointID < s_usNumWaypoints, "Asura_AI_Navigation_System::GetWaypoint - waypoint ID (%d) out of range (max %d)", uWaypointID, s_usNumWaypoints);
+        return (uWaypointID < s_usNumWaypoints) ? &s_pxWaypointStorage[uWaypointID] : NULL;
+    }
     static float GetMaxWaypointRadius();
     static void SetWaypointWeightFactor(float);
     static float GetWaypointWeightFactor();
@@ -377,6 +638,7 @@ public:
         eCURRENT_CHUNK_VERSION = 1001,
     };
     struct WaypointLOFData {
+        friend class Asura_AI_LOFData;
         void Reset();
         float GetMinLOFValue(const unsigned int uSector) const;
         float GetMaxLOFValue(const unsigned int uSector) const;
