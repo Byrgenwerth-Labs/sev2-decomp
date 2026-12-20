@@ -23,9 +23,16 @@ public:
         MODE_NUM_MODES = 2,
     };
     Axon_MetaValue();
-    Axon_MetaValue(const Asura_Any_Type &xDefaultValue, Axon_MetaValue::MetaType eInitialType);
+    Axon_MetaValue(const Asura_Any_Type &xDefaultValue, Axon_MetaValue::MetaType eInitialType = METATYPE_BLACKBOARD_VAR_REF);
     Axon_MetaValue(const Axon_MetaValue &xRHS);
     Axon_MetaValue &operator=(const Axon_MetaValue &xRHS);
+    template <typename T>
+    Axon_MetaValue &operator=(const T &xRHS)
+    {
+        m_xMetaValue = xRHS;
+        m_iMetaType = METATYPE_CONSTANT;
+        return *this;
+    }
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     bool ResolveToValue(const Axon_Behaviour &xOwnerBehaviour, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
@@ -47,3 +54,8 @@ private:
     /* 0x0014 */ unsigned int m_auBPTypeHashID[3];
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
+
+// addr: 0x018957D0
+Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Axon_MetaValue &xValue);
+// addr: 0x01895770
+Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Axon_MetaValue &xValue);
