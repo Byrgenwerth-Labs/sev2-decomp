@@ -21,14 +21,18 @@ public:
     static void AddConsoleCmdsAndVars();
     static bool DoesBoundingBoxIntersectObjects(const Asura_Bounding_Box &xAABB, const int iHandleOfObjectToIgnore, const bool bIgnoreDynamic, const bool bIgnoreStatic);
     static bool DoesBoundingBoxIntersectObjects(const Asura_OBB &xOBB, const int iHandleOfObjectToIgnore, const bool bIgnoreDynamic, const bool bIgnoreStatic);
-    static void NotifyOfChangeToStaticObjects();
+    // match: 0x010F99A0
+    static void NotifyOfChangeToStaticObjects() { s_bStaticObjectsChanged = true; }
     static void ResetStaticBroadphase();
     static void ResetExternalControlBroadphase();
     static void ResetDynamicBroadphase();
     static void ResetRagdollBroadphase();
-    static bool IsDynamicBroadphaseValid();
-    static void SetDynamicBroadphaseAsValid();
-    static void SetDynamicBroadphaseAsInvalid();
+    // match: 0x010D9640
+    static bool IsDynamicBroadphaseValid() { return s_bIsDynamicBroadphaseValid; }
+    // match: 0x010D0A50
+    static void SetDynamicBroadphaseAsValid() { s_bIsDynamicBroadphaseValid = true; }
+    // match: 0x010D0A90
+    static void SetDynamicBroadphaseAsInvalid() { s_bIsDynamicBroadphaseValid = false; }
     static void AddObjectToStaticBroadphase(Asura_Physics_Ragdoll *pxInstance, const bool bMakePairings);
     static void AddObjectToStaticBroadphase(Asura_Physics_RigidBodyInstance *pxInstance, const bool bMakePairings, const bool bRememberObject);
     static void AddObjectToDynamicBroadphase(Asura_Physics_Ragdoll *pxInstance, const bool bMakePairings);
@@ -67,8 +71,10 @@ public:
     const Asura_Physics_Broadphase_Entry *GetNextEntry() const;
     static void RemoveEntriesByType(Asura_Physics_Broadphase_Entry **ppxFirstEntry, bool bExternalControl, bool bActors, bool bDynamics);
 private:
-    Asura_Physics_Broadphase_Entry();
-    ~Asura_Physics_Broadphase_Entry();
+    // match: 0x010D9D00
+    Asura_Physics_Broadphase_Entry() {}
+    // match: 0x010D9F60
+    ~Asura_Physics_Broadphase_Entry() {}
     /* 0x0000 */ Asura_Physics_RigidBodyInstance *m_pxInstance;
     /* 0x0004 */ Asura_Physics_Broadphase_Entry *m_pxNextEntry;
 };

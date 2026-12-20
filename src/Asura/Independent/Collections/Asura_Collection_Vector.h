@@ -200,11 +200,12 @@ public:
     Iterator GetEnd();
 
 
-    const T *GetBack() const;
-    T *GetBack();
-    const T *GetFront() const;
-    T *GetFront();
-    bool Contains(ParamType xData) const;
+    const T *GetBack() const { return (m_uSize == 0) ? NULL : &m_pxData[m_uSize - 1]; }
+    T *GetBack() { return (m_uSize == 0) ? NULL : &m_pxData[m_uSize - 1]; }
+    const T *GetFront() const { return (m_uSize == 0) ? NULL : m_pxData; }
+    T *GetFront() { return (m_uSize == 0) ? NULL : m_pxData; }
+    bool Contains(ParamType xTarget) const { unsigned int uIndex; return FindIndex(xTarget, uIndex); }
+    bool FindIndex(ParamType xTarget, unsigned int &uIndex) const { for (unsigned int u = 0; u < m_uSize; ++u) { if (m_pxData[u] == xTarget) { uIndex = u; return true; } } return false; }
     // match: 0x00D227F0
     Iterator BeginIteration() { return GetBegin(); }
     // match: 0x00D22850
@@ -245,9 +246,8 @@ private:
     T *GetPointerToEnd() { return m_pxData + m_uSize; }
     // match: 0x00D243D0
     const T *GetPointerToBegin() const { return m_pxData; }
+    const T *GetPointerToEnd() const { return m_pxData + m_uSize; }
 };
-
-
 
 
 
@@ -816,8 +816,8 @@ inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>:
 {
     return Asura_CollectionIterator_Factory<Iterator>::Create(*this, GetPointerToEnd());
 }
-
-// match: 0x00D04560
+template <class T>
+inline typename Asura_Collection_Vector<T>::ConstIterator Asura_Collection_Vector<T>::GetEnd() const { return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this, GetPointerToEnd()); }// match: 0x00D04560
 template <class T>
 inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>::InsertIndexReturningIterator(const unsigned int uIndex, ParamType xData)
 {

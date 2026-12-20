@@ -22,8 +22,10 @@ protected:
 // pdbx: 0x1450D, 4 bytes
 union Sniper2_Lobby_SearchSpace_Union {
     /* 0x0000 */ int m_iSearchSpace;
-    /* 0x0000:0 */ unsigned int m_usGameVer : 16;
-    /* 0x0000:16 */ unsigned int m_bRanked : 1;
-    /* 0x0000:17 */ unsigned int m_bQuickmatch : 1;
-    /* 0x0000:18 */ unsigned int m_xUnused : 14;
+    struct {
+        /* 0x0000:0 */ unsigned int m_usGameVer : 16;
+        /* 0x0000:16 */ unsigned int m_bRanked : 1;
+        /* 0x0000:17 */ unsigned int m_bQuickmatch : 1;
+        /* 0x0000:18 */ unsigned int m_xUnused : 14;
+    };
 };

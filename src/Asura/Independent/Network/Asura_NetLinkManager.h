@@ -1,6 +1,6 @@
 #pragma once
 
-template <typename T> class Asura_AbstractClassFactory;
+#include "Core/Asura_ClassFactory.h"
 
 // guess: ASURA_NETLINK_ERROR: read by 27 modules; narrowest common header (27 readers)
 // pdbx: 0xF124, 4 bytes
@@ -55,6 +55,7 @@ enum ASURA_NETLINK_TYPE {
     ASURA_NETLINK_NUM_TYPES = 5,
 };
 
+// vtable: 0x0197BC18
 // pdbx: 0xF16C, 4 bytes, vtable 0x0197BC18
 class Asura_NetLinkManager {
 public:
@@ -65,32 +66,53 @@ public:
     };
     typedef Asura_AbstractClassFactory<Asura_NetLinkManager> ClassFactory;
     virtual unsigned int GetClassHash() const = 0; // vtable +0x00
-    virtual Asura_NetLinkManager *Duplicate() const; // vtable +0x04
-    static Asura_AbstractClassFactory<Asura_NetLinkManager> &GetClassFactory();
+    // match: 0x0104CD20
+    virtual Asura_NetLinkManager *Duplicate() const {
+        Asura_NetLinkManager *pxNewClass;
+        if (GetClassFactory().Create(*this, pxNewClass)) {
+            return pxNewClass;
+        } else {
+            return NULL;
+        }
+    } // vtable +0x04
+    // match: 0x0104CDE0
+    static Asura_AbstractClassFactory<Asura_NetLinkManager> &GetClassFactory() {
+        static Asura_AbstractClassFactory<Asura_NetLinkManager> xClassFactory;
+        return xClassFactory;
+    }
     virtual ~Asura_NetLinkManager(); // vtable +0x08
     static void Initialise();
     static void Update();
     static void Shutdown();
     static bool Connect(int iType);
     static bool Connect(int iType, bool bHelp, bool bInterrogate);
-    static bool Disconnect(bool bHelp);
-    static bool ResetError(bool bHelp);
-    static ASURA_NETLINK_STATUS GetStatus();
-    static ASURA_NETLINK_TYPE GetType();
-    static ASURA_NETLINK_LEVEL GetLevel();
+    static bool Disconnect(bool bHelp = false);
+    static bool ResetError(bool bHelp = false);
+    // match: 0x0104DA70
+    static ASURA_NETLINK_STATUS GetStatus() { return static_cast<ASURA_NETLINK_STATUS>(s_uStatus); }
+    // match: 0x0104DAB0
+    static ASURA_NETLINK_TYPE GetType() { return static_cast<ASURA_NETLINK_TYPE>(s_uType); }
+    // match: 0x0104D400
+    static ASURA_NETLINK_LEVEL GetLevel() { return static_cast<ASURA_NETLINK_LEVEL>(s_uLevel); }
     static ASURA_NETLINK_ERROR GetError();
-    static bool GetReturnToBasicConnection();
+    // match: 0x0104E6D0
+    static bool GetReturnToBasicConnection() { return s_bCanReturnToBasicConnection && s_bShouldReturnToBasicConnection; }
     static bool IsConnecting();
     static bool IsDisconnecting();
-    static bool IsConnected(ASURA_NETLINK_LEVEL eLevel);
+    static bool IsConnected(ASURA_NETLINK_LEVEL eLevel = ASURA_NETLINK_FULL);
     static bool IsDisconnected();
-    static bool GetIsOnline();
-    static bool HasConnectionDropped();
-    static bool HasConnectionFailed();
+    // match: 0x0104D440
+    static bool GetIsOnline() { return s_bIsOnline; }
+    // match: 0x0104E2A0
+    static bool HasConnectionDropped() { return (s_uError & ASURA_NETLINK_ERROR_DROPPED_GENERIC) != 0; }
+    // match: 0x0104E2F0
+    static bool HasConnectionFailed() { return (s_uError & ASURA_NETLINK_ERROR_FAILED_GENERIC) != 0; }
     static bool HasError();
     static bool DropConnection(ASURA_NETLINK_ERROR eDropStatus, ASURA_NETLINK_LEVEL eLevel);
-    static ASURA_NETLINK_LEVEL GetTargetLevel();
-    static ASURA_NETLINK_LEVEL GetLastTargetLevel();
+    // match: 0x0104DAF0
+    static ASURA_NETLINK_LEVEL GetTargetLevel() { return GetTargetLevelForType(GetType()); }
+    // match: 0x0104DB40
+    static ASURA_NETLINK_LEVEL GetLastTargetLevel() { return static_cast<ASURA_NETLINK_LEVEL>(s_uLastTargetLevel); }
     static void SetInvitationPending(int iType);
     static bool IsInvitationPending();
     static int GetInvitationType();

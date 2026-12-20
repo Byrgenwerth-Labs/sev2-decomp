@@ -522,3 +522,20 @@ inline unsigned int Asura_MaterialResponse_System::GetOverriddenHash(const unsig
         return uNameHashID;
     }
 }
+
+// match: 0x00C40080
+inline Asura_MaterialResponse_Override *Asura_MaterialResponse_OverrideMap::GetOverride(const unsigned int uHash)
+{
+    return m_pxOverrides->Find(uHash);
+}
+
+// match: 0x00C400E0
+inline Asura_MaterialResponse_OverrideMap *Asura_MaterialResponse_System::GetOverrideMap(const unsigned int uHash)
+{
+    OverrideMapCollection::Iterator xIterator = s_xOverrideMaps.FindIterator(uHash);
+    if (xIterator.IsValid()) {
+        return xIterator.GetDataPointer();
+    } else {
+        return NULL;
+    }
+}

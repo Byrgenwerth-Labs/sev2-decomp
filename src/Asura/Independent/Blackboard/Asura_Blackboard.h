@@ -26,7 +26,8 @@ public:
     const Asura_String &GetName() const;
     Asura_String GetFullName() const;
     void SetTemplateHashID(const unsigned int uHashID);
-    unsigned int GetTemplateHashID() const;
+    // match: 0x00C964A0
+    unsigned int GetTemplateHashID() const { return m_uTemplateHashID; }
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     bool WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     Asura_Blackboard &operator=(const Asura_Blackboard &xRHS);

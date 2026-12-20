@@ -29,10 +29,12 @@ private:
     /* 0x0040 */ float m_fNextAllowedTime;
     union {
         /* 0x0044 */ unsigned short m_usTimerFilterFlags;
-        /* 0x0044:0 */ unsigned short m_bOnSuccess : 1;
-        /* 0x0044:1 */ unsigned short m_bOnFailure : 1;
-        /* 0x0044:2 */ unsigned short m_bOnTermination : 1;
-        /* 0x0044:3 */ unsigned short m_bDidWork : 1;
+        struct {
+            /* 0x0044:0 */ unsigned short m_bOnSuccess : 1;
+            /* 0x0044:1 */ unsigned short m_bOnFailure : 1;
+            /* 0x0044:2 */ unsigned short m_bOnTermination : 1;
+            /* 0x0044:3 */ unsigned short m_bDidWork : 1;
+        };
     };
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };

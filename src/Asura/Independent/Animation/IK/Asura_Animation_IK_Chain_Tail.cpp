@@ -129,8 +129,8 @@ bool Asura_Animation_IK_Chain_Tail::SolveLoopFunction()
     return bDoneSomething;
 }
 
+
 // match: 0x00BD8240
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_Animation_IK_Chain_Tail::SolveEndFunction
 bool Asura_Animation_IK_Chain_Tail::SolveEndFunction()
 {

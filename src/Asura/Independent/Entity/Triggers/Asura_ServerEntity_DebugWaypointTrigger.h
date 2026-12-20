@@ -51,14 +51,16 @@ public:
     /* 0x0048 */ float m_fB;
     union {
         /* 0x004C */ unsigned int m_uFlags;
-        /* 0x004C:0 */ unsigned int m_bUseRadiusTriggering : 1;
-        /* 0x004C:1 */ unsigned int m_bHidden : 1;
-        /* 0x004C:2 */ unsigned int m_bAlwaysShowTitle : 1;
-        /* 0x004C:3 */ unsigned int m_bUseLookAtTest : 1;
-        /* 0x004C:4 */ unsigned int m_bUseLOSOcclusion : 1;
-        /* 0x004C:5 */ unsigned int m_bActive : 1;
-        /* 0x004C:6 */ unsigned int m_bSkin : 1;
-        /* 0x004C:7 */ unsigned int m_bDisplayOnHUD : 1;
+        struct {
+            /* 0x004C:0 */ unsigned int m_bUseRadiusTriggering : 1;
+            /* 0x004C:1 */ unsigned int m_bHidden : 1;
+            /* 0x004C:2 */ unsigned int m_bAlwaysShowTitle : 1;
+            /* 0x004C:3 */ unsigned int m_bUseLookAtTest : 1;
+            /* 0x004C:4 */ unsigned int m_bUseLOSOcclusion : 1;
+            /* 0x004C:5 */ unsigned int m_bActive : 1;
+            /* 0x004C:6 */ unsigned int m_bSkin : 1;
+            /* 0x004C:7 */ unsigned int m_bDisplayOnHUD : 1;
+        };
     };
     /* 0x0050 */ char m_szTitle[41];
     /* 0x0079 */ char m_szText[8][41];
@@ -113,17 +115,21 @@ protected:
     /* 0x0034 */ Asura_String m_xStringToDisplay[8];
     union {
         /* 0x0094 */ unsigned int m_uChunkedFlags;
-        /* 0x0094:0 */ unsigned int m_bUseRadiusTriggering : 1;
-        /* 0x0094:1 */ unsigned int m_bAlwaysShowTitle : 1;
-        /* 0x0094:2 */ unsigned int m_bUseLookAtTest : 1;
-        /* 0x0094:3 */ unsigned int m_bUseLOSOcclusion : 1;
-        /* 0x0094:4 */ unsigned int m_bSkin : 1;
-        /* 0x0094:5 */ unsigned int m_bDisplayOnHUD : 1;
+        struct {
+            /* 0x0094:0 */ unsigned int m_bUseRadiusTriggering : 1;
+            /* 0x0094:1 */ unsigned int m_bAlwaysShowTitle : 1;
+            /* 0x0094:2 */ unsigned int m_bUseLookAtTest : 1;
+            /* 0x0094:3 */ unsigned int m_bUseLOSOcclusion : 1;
+            /* 0x0094:4 */ unsigned int m_bSkin : 1;
+            /* 0x0094:5 */ unsigned int m_bDisplayOnHUD : 1;
+        };
     };
     union {
         /* 0x0098 */ unsigned int m_uUnchunkedFlags;
-        /* 0x0098:0 */ unsigned int m_bTriggered : 1;
-        /* 0x0098:1 */ unsigned int m_bHidden : 1;
+        struct {
+            /* 0x0098:0 */ unsigned int m_bTriggered : 1;
+            /* 0x0098:1 */ unsigned int m_bHidden : 1;
+        };
     };
     /* 0x009C */ Asura_Message_DebugWaypoint_Create m_xClientData;
     static const unsigned int *s_puTriggeringGuids;

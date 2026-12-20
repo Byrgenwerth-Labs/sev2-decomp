@@ -54,3 +54,17 @@ private:
     /* 0x003C */ const Sniper2_Tracking_Camera_Step *m_pxNextStep;
     /* 0x0040 */ Sniper2_Tracking_Camera_Interpolator &m_xInterpolator;
 };
+// match: 0x0179D080
+inline const Sniper2_Tracking_Camera_Interpolator &Sniper2_Tracking_Camera_Step::GetInterpolator() const { return m_xInterpolator; }
+// match: 0x01799270
+inline int Sniper2_Tracking_Camera_Step::GetStepResults() const { return m_iStepResults; }
+// match: 0x017992B0
+inline void Sniper2_Tracking_Camera_Step::SetNextStep(const Sniper2_Tracking_Camera_Step *pxNextStep) { m_pxNextStep = pxNextStep; }
+// match: 0x0179C2E0
+inline Sniper2_Tracking_Camera_Step::STEP_RESULT Sniper2_Tracking_Camera_Step::GetResult() const { return m_eResult; }
+// match: 0x01799430
+inline const Asura_Collection_Vector<enum Sniper2_Tracking_Camera_Step::STEP_RESULT> &Sniper2_Tracking_Camera_Step::GetHighPriorityCorrectResults() const { return m_xHighPriorityCorrectResults; }
+// match: 0x01799470
+inline const Asura_Collection_Vector<enum Sniper2_Tracking_Camera_Step::STEP_RESULT> &Sniper2_Tracking_Camera_Step::GetMediumPriorityCorrectResults() const { return m_xMediumPriorityCorrectResults; }
+// match: 0x017994B0
+inline const Asura_Collection_Vector<enum Sniper2_Tracking_Camera_Step::STEP_RESULT> &Sniper2_Tracking_Camera_Step::GetLowPriorityCorrectResults() const { return m_xLowPriorityCorrectResults; }

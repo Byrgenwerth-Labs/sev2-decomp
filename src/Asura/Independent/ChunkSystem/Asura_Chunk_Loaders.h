@@ -206,7 +206,7 @@ enum ASURA_CHUNKID {
 
 class Asura_Chunk_Header {
 public:
-    Asura_Chunk_Header();
+    Asura_Chunk_Header() {}
     bool Valid() const;
 
     union {

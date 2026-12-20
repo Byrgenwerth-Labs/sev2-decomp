@@ -87,10 +87,12 @@ protected:
 private:
     union {
         /* 0x0055 */ unsigned char m_ucInvisibleFlags;
-        /* 0x0055:0 */ unsigned char m_bInvisibleGeneral : 1;
-        /* 0x0055:1 */ unsigned char m_bInvisibleByPhysicalFlag : 1;
-        /* 0x0055:2 */ unsigned char m_bInvisibleByCutscene : 1;
-        /* 0x0055:3 */ unsigned char m_bInvisibleByDeactivation : 1;
+        struct {
+            /* 0x0055:0 */ unsigned char m_bInvisibleGeneral : 1;
+            /* 0x0055:1 */ unsigned char m_bInvisibleByPhysicalFlag : 1;
+            /* 0x0055:2 */ unsigned char m_bInvisibleByCutscene : 1;
+            /* 0x0055:3 */ unsigned char m_bInvisibleByDeactivation : 1;
+        };
     };
 public:
     static Asura_Entity_Renderable *FindEntity(unsigned int uGuid);

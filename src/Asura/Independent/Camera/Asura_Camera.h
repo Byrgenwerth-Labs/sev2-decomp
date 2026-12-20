@@ -230,7 +230,7 @@ public:
     static void SetCameraData(unsigned int, const Asura_CameraData &);
     static void SetCurrentCameraData(const Asura_CameraData &);
     static const Asura_Vector_3 *GetPosition();
-    static const Asura_Matrix_3x3 *GetOrientation();
+    static const Asura_Matrix_3x3 *GetOrientation() { return &s_pxCurrentCamera->m_xOrientation; }
 
 
 

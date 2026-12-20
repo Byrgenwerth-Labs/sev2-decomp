@@ -1,0 +1,26 @@
+#pragma once
+
+#include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_Base.h"
+#include "BehaviourTrees/Axon_BehaviourTree_Types.h"
+
+class Asura_Chunk_Stream;
+
+// pdbx: 0x7505, 108 bytes, vtable 0x01A1FE10
+class Axon_BehaviourParams_BTC_PlayingMove : public Axon_BehaviourParams_BTC_Base {
+public:
+    typedef Axon_BehaviourParams_BTC_Base PARENT;
+    Axon_BehaviourParams_BTC_PlayingMove(const unsigned int uBehaviourType);
+    virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    virtual const char *GetTypeName() const;
+    static const char *GetTypeNameStatic();
+    /* 0x0044 */ Axon_MetaValue m_xObjectToCheck;
+    /* 0x0064 */ unsigned int m_uMoveHashID;
+    union {
+        /* 0x0068 */ unsigned char m_ucFlags;
+        /* 0x0068:0 */ unsigned char m_bTrueOrFalse : 1;
+    };
+private:
+    static const unsigned int uCURRENT_CHUNK_VERSION;
+};

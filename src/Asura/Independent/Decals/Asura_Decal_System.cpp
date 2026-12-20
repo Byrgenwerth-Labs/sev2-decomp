@@ -1040,9 +1040,9 @@ void Asura_Decal_System::ResetHandlerCallback(unsigned int uHash, Asura_Decal_Ha
 {
     pxHandler->Reset();
 }
+
 // match: 0x013CC130
-static unsigned int ClipPolyToU(Asura_Decal_Vertex *pxVerticesA, Asura_Decal_Vertex *pxVerticesB, unsigned int uNumberOfVertices)
-{
+static unsigned int ClipPolyToU(Asura_Decal_Vertex *pxVerticesA, Asura_Decal_Vertex *pxVerticesB, unsigned int uNumberOfVertices) {
     bool bBehindPlane[13];
     {
         bool bAllBehindPlane = true;

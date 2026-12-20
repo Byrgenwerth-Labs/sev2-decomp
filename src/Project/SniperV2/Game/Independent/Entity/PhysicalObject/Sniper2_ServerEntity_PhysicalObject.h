@@ -123,8 +123,10 @@ public:
 private:
     union {
         /* 0x006C */ unsigned int m_uFlags;
-        /* 0x006C:0 */ unsigned int m_bResetNoCollFlagOnUnhide : 1;
-        /* 0x006C:1 */ unsigned int m_bIgnoreForSurfaceReorientation : 1;
+        struct {
+            /* 0x006C:0 */ unsigned int m_bResetNoCollFlagOnUnhide : 1;
+            /* 0x006C:1 */ unsigned int m_bIgnoreForSurfaceReorientation : 1;
+        };
     };
     /* 0x0070 */ float m_fDamageTime;
     /* 0x0074 */ float m_fDamageRate;

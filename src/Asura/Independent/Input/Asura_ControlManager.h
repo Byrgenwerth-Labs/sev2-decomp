@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Collections/Deprecated/Asura_List.h"
+
 class Asura_ControlMap;
 template <typename T> class Asura_List;
 template <typename T> class Asura_TemplateHashTree;
@@ -30,7 +32,7 @@ public:
     static bool RemoveOverrideControls(Asura_ControlMap *pxControlMap);
     static const Asura_ControlMap *GetCurrentControlMap(const unsigned int uDefaultControlMapHash);
     static const Asura_ControlMap *GetCurrentOverrideControlMap();
-    static bool HasOverrideControls();
+    static bool HasOverrideControls() { return !s_xOverrideControlMapStack.IsEmpty(); }
     typedef Asura_List<Asura_ControlMap> ControlMapStack;
     typedef Asura_TemplateHashTree<Asura_List<Asura_ControlMap> > StackTree;
 private:

@@ -40,3 +40,16 @@ inline int Asura_Mem::Compare(const void *pMem1, const void *pMem2, unsigned int
     Check_Compare(pMem1, pMem2, uBytes);
     return Platform_Compare(pMem1, pMem2, uBytes);
 }
+
+// match: 0x00C62820
+inline void *Asura_Mem::Platform_SafeCopy(void *pDest, const void *pSrc, unsigned int uBytes)
+{
+    return memcpy(pDest, pSrc, uBytes);
+}
+
+// match: 0x00C627B0
+inline void *Asura_Mem::SafeCopy(void *pDest, const void *pSrc, unsigned int uBytes)
+{
+    Check_SafeCopy(pDest, pSrc, uBytes);
+    return Platform_SafeCopy(pDest, pSrc, uBytes);
+}
