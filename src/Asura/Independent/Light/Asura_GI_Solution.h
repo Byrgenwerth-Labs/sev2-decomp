@@ -8,7 +8,8 @@ class Asura_GI_IrradianceSample {
     friend class Asura_GI_Solution_Handler;
     friend class Asura_Chunk_GI_Solution;
 
-    unsigned int GetPlaneAxis() const;
+    // match: 0x0101E970
+    unsigned int GetPlaneAxis() const { return m_uPlaneSplitFlag & 3; }
 
     union {
         float m_afPosition[3];
