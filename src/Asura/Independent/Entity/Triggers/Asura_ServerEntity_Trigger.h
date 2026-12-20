@@ -21,9 +21,12 @@ public:
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
 protected:
     virtual bool ShouldTrigger() = 0; // vtable +0x90
-    virtual bool ShouldUnTrigger(); // vtable +0x94
-    virtual void Reset(); // vtable +0x98
-    virtual bool IsTriggered() const; // vtable +0x9C
+    // match: 0x00E76360
+    virtual bool ShouldUnTrigger() { return false; } // vtable +0x94
+    // match: 0x00E763A0
+    virtual void Reset() {} // vtable +0x98
+    // match: 0x00E763E0
+    virtual bool IsTriggered() const { return false; } // vtable +0x9C
     virtual void OnActivation();
     virtual void OnDeactivation();
     virtual void OnTrigger();

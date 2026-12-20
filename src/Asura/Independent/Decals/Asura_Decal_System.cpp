@@ -1040,8 +1040,8 @@ void Asura_Decal_System::ResetHandlerCallback(unsigned int uHash, Asura_Decal_Ha
 {
     pxHandler->Reset();
 }
+
 // match: 0x013CC130
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static unsigned int ClipPolyToU(Asura_Decal_Vertex *pxVerticesA, Asura_Decal_Vertex *pxVerticesB, unsigned int uNumberOfVertices) {
     bool bBehindPlane[13];
     {

@@ -1170,8 +1170,8 @@ void Asura_Vector_3GetXYZTest::PerformTest()
     ASURA_UNITTEST_CHECK_FLOAT(6.0f, xVec456.GetZ(), 0.0f);
 }
 // match: 0x0130FB70
-void Asura_Vector_3SetXYZTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Vector_3SetXYZTest::PerformTest() {
     Asura_Vector_3 xVec;
 
     xVec.Zero();
@@ -1814,8 +1814,8 @@ void Asura_QuatApproxEqualsTest::PerformTest()
     ASURA_UNITTEST_CHECK(!Asura_Maths::IdentityQuat.ApproximatelyEquals(xTemp3));
 }
 // match: 0x0131C5E0
-void Asura_QuatEqualityTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_QuatEqualityTest::PerformTest() {
     Asura_Quat xTemp1(1.0f, 2.0f, 3.0f, 0.5f);
     Asura_Quat xTemp2(-1.0f, -2.0f, -3.0f, -0.5f);
     Asura_Quat xTemp3(2.0f, 4.0f, 6.0f, 1.0f);
@@ -2786,8 +2786,8 @@ void SphericalHarmonics_3EqualityTest::PerformTest()
     xSH2 = xSH;
     ASURA_UNITTEST_CHECK(xSH == xSH2);
 }
+
 // match: 0x01329FF0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void SphericalHarmonics_3AddSampleForDirectionTest::PerformTest() {
     Asura_SphericalHarmonics_Order3 xSH;
     xSH.Zero();

@@ -1,6 +1,6 @@
 #include "Entity/StaticMessages/PhysicalObject/Sniper2_Message_AddKnowledge.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
-
+#include "Knowledge/Sniper2_Knowledge.h"
 
 
 

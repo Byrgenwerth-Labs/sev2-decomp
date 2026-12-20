@@ -98,7 +98,7 @@ public:
 
     Asura_Collection_HashTable(const Asura_Collection_HashTable<T1, T2, T3> &);
     Asura_Collection_HashTable(const unsigned int uNumBuckets, Asura_CollectionHelper_Allocation *pxAllocator = 0);
-    Asura_Collection_HashTable(Asura_CollectionHelper_Allocation *pxAllocator = 0);
+    Asura_Collection_HashTable(Asura_CollectionHelper_Allocation *pxAllocator = 0) : Asura_Collection(pxAllocator), m_ppBucketArray(NULL), m_uBucketsSize(0u), m_iNumberOfNodes(0) {}
     ~Asura_Collection_HashTable();
     Asura_Collection_HashTable<T1, T2, T3> &operator=(const Asura_Collection_HashTable<T1, T2, T3> &);
     void SetNumBuckets(const unsigned int uNumBuckets);
@@ -113,7 +113,7 @@ public:
     T2 *Find(KeyParamType xKey) const;
     ConstIterator FindIterator(KeyParamType xKey) const;
     Iterator FindIterator(KeyParamType xKey);
-    bool Contains(KeyParamType xKey) const;
+    bool Contains(KeyParamType xKey) const { return Find(xKey) != NULL; }
     // match: 0x00D22330
     unsigned int GetSize() const { return m_iNumberOfNodes; }
     bool IsEmpty() const { return m_iNumberOfNodes == 0; }

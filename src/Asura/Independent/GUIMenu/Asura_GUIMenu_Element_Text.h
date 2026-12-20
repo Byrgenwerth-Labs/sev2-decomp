@@ -22,22 +22,32 @@ public:
     const wchar_t *GetText() const;
     bool IsValidText() const;
     const wchar_t *GetResolvedText() const;
-    void SetCursorPosition(unsigned int uPosition);
-    void DisableCursor();
+    // match: 0x00FE9E80
+    void SetCursorPosition(unsigned int uPosition) { m_iCursorPosition = uPosition; }
+    // match: 0x00FE9ED0
+    void DisableCursor() { m_iCursorPosition = -1; }
     bool IsBlank() const;
-    bool IsScrolling() const;
+    // match: 0x00F93C30
+    bool IsScrolling() const { return m_bIsScrolling; }
     void ClearText();
     void SetTextID(unsigned int);
     unsigned int GetTextID() const;
     const wchar_t *GetTextUsingTextID() const;
     void SetTextPageHash(unsigned int);
-    unsigned int GetTextPageHash() const;
-    float GetOffsetX() const;
-    void SetOffsetX(float fOffsetX);
-    float GetOffsetY() const;
-    void SetOffsetY(float fOffsetY);
-    float GetScrollRate() const;
-    void SetScrollRate(float fScrollRate);
+    // match: 0x00F93F50
+    unsigned int GetTextPageHash() const { return m_uTextPageHash; }
+    // match: 0x00F93C70
+    float GetOffsetX() const { return m_fOffsetX; }
+    // match: 0x00F93F90
+    void SetOffsetX(float fOffsetX) { m_fOffsetX = fOffsetX; }
+    // match: 0x00F93CB0
+    float GetOffsetY() const { return m_fOffsetY; }
+    // match: 0x00F93FE0
+    void SetOffsetY(float fOffsetY) { m_fOffsetY = fOffsetY; }
+    // match: 0x00F93CF0
+    float GetScrollRate() const { return m_fScrollRate; }
+    // match: 0x00F94030
+    void SetScrollRate(float fScrollRate) { m_fScrollRate = fScrollRate; }
     void SetFontByName(const Asura_String &xFontName);
     void SetFontByName(const char *);
     int GetFontID() const;
@@ -50,13 +60,18 @@ public:
     unsigned int GetTextRenderFlags() const;
     void SetTextRenderFlags(unsigned int);
     void SetTextLineSpacing(float);
-    float GetTextLineSpacing() const;
+    // match: 0x00F93D30
+    float GetTextLineSpacing() const { return m_fLineSpacing; }
     void SetEnableSpecialEffects(bool);
-    bool AreSpecialEffectsEnabled() const;
-    Asura_Font_Special_Effects *GetSpecialEffectsSettings() const;
-    Asura_DF_Font_Settings *GetDFSettings() const;
+    // match: 0x00F94080
+    bool AreSpecialEffectsEnabled() const { return m_pxSpecialEffectsSettings != NULL; }
+    // match: 0x00F940D0
+    Asura_Font_Special_Effects *GetSpecialEffectsSettings() const { return m_pxSpecialEffectsSettings; }
+    // match: 0x00F94110
+    Asura_DF_Font_Settings *GetDFSettings() const { return m_pxDFSettings; }
     virtual const Asura_Bounding_Rectangle &CalculateDisplayArea();
-    virtual bool ShouldUpdateDisplayArea() const;
+    // match: 0x00F926B0
+    virtual bool ShouldUpdateDisplayArea() const { return m_bShouldUpdateDisplayArea; }
     bool UsesDFFont() const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &, Asura_GUIMenu_Root *, unsigned int);
     virtual bool OnInit(const Asura_Message_GUIMenu_Notify *);
@@ -67,8 +82,11 @@ private:
     void ApplyAnimatorChanges(Asura_GUIMenu_Animator *, unsigned int, Asura_Bounding_Rectangle &, float &, float &, float &, float &, unsigned int &, ASURA_TRANSLUCENCY_MODE &, unsigned int &, const wchar_t **, int &);
     void UpdateScrolling(const float, const float, const float, float &, float &);
     const Asura_Vector_2 &CalculateTextAlignment(Asura_Vector_2 &) const;
-    void SetShouldUpdateDisplayArea();
-    virtual void (__cdecl *GetStaticPopulationCallback())(const wchar_t *);
+    // match: 0x00F94930
+    void SetShouldUpdateDisplayArea() { m_bShouldUpdateDisplayArea = true; }
+    typedef void (__cdecl *PopulationCallbackFn)(const wchar_t *);
+    // match: 0x00F926F0
+    virtual PopulationCallbackFn GetStaticPopulationCallback() { return TextPopulationCallback; }
     static void TextPopulationCallback(const wchar_t *);
     void CreateDFSettings();
 

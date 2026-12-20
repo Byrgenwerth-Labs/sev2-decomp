@@ -886,8 +886,8 @@ bool RenderBoundingBox(const bool bWorldSpace, const bool bIgnoreZBuffer)
 
     return true;
 }
+
 // match: 0x00D5ABB0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool RenderFrustum(const bool bWorldSpace, const bool bIgnoreZBuffer) {
     float fNearPlane;
     if (!ReadFloat(fNearPlane)) {

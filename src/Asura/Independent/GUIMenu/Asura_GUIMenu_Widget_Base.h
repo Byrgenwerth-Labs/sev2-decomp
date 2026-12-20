@@ -82,7 +82,8 @@ public:
     }
     // match: 0x00FC5600
     bool IsFocusedObject() const { return m_bIsFocusedObject; }
-    void SetAsFocusedObject(bool bIsFocusedObject);
+    // match: 0x00FA0FF0
+    void SetAsFocusedObject(bool bIsFocusedObject) { m_bIsFocusedObject = bIsFocusedObject; }
     void ProcessStateChangeTrigger(Asura_GUIMenu_Widget_State eOldState, Asura_GUIMenu_Widget_State eNewState);
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion);
 protected:

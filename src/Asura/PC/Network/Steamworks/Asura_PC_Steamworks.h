@@ -441,10 +441,10 @@ private:
 
 
 
-
-
-
-
+// match: 0x01080410
+inline bool Asura_PC_Steamworks::IsInUse() { return s_bIsInitialised || s_bServerInitialised; }
+// match: 0x01081E60
+inline bool Asura_PC_Steamworks::IsSteamworksEnabled() { return s_bIsInitialised; }
 
 
 
