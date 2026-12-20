@@ -7,6 +7,17 @@
 /* The whole file, allocated, with a NUL after the last byte (so a text file is a C string). */
 bool fs_read(const char *path, u8 **data, size_t *size);
 
+typedef enum {
+    FS_TEXT_UTF8 = 0,
+    FS_TEXT_UTF8_BOM,
+    FS_TEXT_UTF16LE,
+    FS_TEXT_UTF16BE,
+} FsTextEncoding;
+
+/* Reads a source/text file into a NUL-terminated UTF-8 buffer, decoding UTF-16LE/BE (by BOM) and stripping any
+ * leading UTF-8 BOM. Sets *enc_out (when non-NULL) to the file's detected encoding. */
+bool fs_read_text(const char *path, char **text_out, size_t *len_out, FsTextEncoding *enc_out);
+
 /* Writes to "<path>.tmp<pid>" in the same folder, then renames it over path: readers never see a partial file. */
 bool fs_write_atomic(const char *path, const void *data, size_t size);
 

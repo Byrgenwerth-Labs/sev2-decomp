@@ -717,6 +717,45 @@ static int run(int argc, char **argv) {
     rc |= test_bodies();
     rc |= test_extents();
     rc |= test_no_pdb();
+
+    /* UTF-16LE LF source with // Class::Method + multi-line signature + elaborated return type */
+    {
+        char *sub = path_join(g_tmp, "u16_annot");
+        char *src_dir = path_join(sub, "src");
+        REQUIRE(fs_mkdirs(src_dir));
+        char *fp = path_join(src_dir, "u16.cpp");
+        static const char body[] =
+            "// match: 0x00409000\n"
+            "// Foo::Make\n"
+            "struct Foo *\n"
+            "Foo::Make(\n"
+            "    int a,\n"
+            "    int b)\n"
+            "{\n"
+            "    return 0;\n"
+            "}\n";
+        size_t n = 2 + (sizeof body - 1) * 2;
+        u8 *u16 = xmalloc(n);
+        u16[0] = 0xFF;
+        u16[1] = 0xFE;
+        for (size_t k = 0; k < sizeof body - 1; k++) {
+            u16[2 + k * 2] = (u8)body[k];
+            u16[2 + k * 2 + 1] = 0;
+        }
+        REQUIRE(fs_write_atomic(fp, u16, n));
+        free(u16);
+        RulesOptions opt = {sub, NULL, true};
+        RulesResult res;
+        REQUIRE(rules_check(&opt, NULL, 0, &res));
+        CHECK_U64(res.errors, 0);
+        CHECK_U64(res.functions.len, 1);
+        if (res.functions.len == 1) {
+            CHECK_U64(res.functions.data[0].va, 0x00409000);
+            CHECK_STR(res.functions.data[0].name, "Foo::Make");
+        }
+        rules_result_free(&res);
+        free(fp), free(src_dir), free(sub);
+    }
     return rc;
 }
 
