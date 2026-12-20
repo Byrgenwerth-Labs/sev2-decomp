@@ -354,7 +354,8 @@ public:
 
 
 
-    bool IsEmpty() const;
+    // match: 0x01419390
+    bool IsEmpty() const { return m_pxHead == NULL; }
     // match: 0x013F5590
     int GetNumEntries() const { return m_iNumEntries; }
 

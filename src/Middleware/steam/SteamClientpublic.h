@@ -620,8 +620,8 @@ private:
 
 
 
-
-
+// match: 0x01414CE0
+inline bool CSteamID::operator!=(const CSteamID &val) const { return !operator==(val); }
 
 
 

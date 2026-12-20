@@ -28,6 +28,20 @@ enum EUserHasLicenseForAppResult {
     k_EUserHasLicenseResultNoAuth = 2,
 };
 
+struct SteamServersConnected_t {
+    enum { k_iCallback = 101 };
+};
+
+struct SteamServerConnectFailure_t {
+    enum { k_iCallback = 102 };
+    EResult m_eResult;
+};
+
+struct SteamServersDisconnected_t {
+    enum { k_iCallback = 103 };
+    EResult m_eResult;
+};
+
 struct ValidateAuthTicketResponse_t {
     enum { k_iCallback = 143 };
     CSteamID m_SteamID;
