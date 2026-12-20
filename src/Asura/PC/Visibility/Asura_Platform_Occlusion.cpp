@@ -50,8 +50,8 @@ static inline int QuadMax(int iA, int iB, int iC, int iD)
 {
     return FastMax(FastMax(iA, iB), FastMax(iC, iD));
 }
-
 // match: 0x01423C70
+// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 // Asura_OcclusionMap::Platform_RenderTriangle
 void Asura_OcclusionMap::Platform_RenderTriangle(const Asura_Occ_SSVertex &xV1, const Asura_Occ_SSVertex &xV2, const Asura_Occ_SSVertex &xV3)
 {
