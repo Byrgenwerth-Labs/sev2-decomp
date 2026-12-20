@@ -96,7 +96,8 @@ public:
     static void SetClearTemplatesOnReset(bool bClear);
     static bool QueueOneShotSoundEvent(const unsigned int uSoundEvent, const Asura_Vector_3 &xPosition);
     static bool PlayOneShotSoundEvent(const unsigned int uSoundEvent, const Asura_Vector_3 &xPosition);
-    static const Asura_Vector_3 &GetAffectorVelocity();
+    // match: 0x011FC650
+    static const Asura_Vector_3 &GetAffectorVelocity() { return s_xAffectorVelocity; }
     static float GetMaxLightingLuminance();
 private:
     static void RenderHeatHaze();

@@ -74,7 +74,8 @@ public:
     const Asura_Vector_3 &GetPosition() const;
     const Asura_Matrix_3x3 *GetOrientation() const;
     void DumpStats();
-    const Asura_PFX_Effect_Template *GetTemplate() const;
+    // match: 0x01200AD0
+    const Asura_PFX_Effect_Template *GetTemplate() const { return m_pxTemplate; }
     const Asura_PFX_Source *GetSource(unsigned int uSourceNum) const;
     Asura_PFX_Source *GetSource(unsigned int uSourceNum);
     void SetAge(float fAge);
@@ -89,12 +90,15 @@ public:
     ASURA_PFX_RENDER_TYPE GetRenderType() const;
     unsigned int GetID() const;
     ASURA_PFX_EFFECT_STATE GetState() const;
-    const Asura_Vector_3 &GetDelta() const;
-    float GetSpeedScale() const;
+    // match: 0x011FDBA0
+    const Asura_Vector_3 &GetDelta() const { return m_xDelta; }
+    // match: 0x011FDBE0
+    float GetSpeedScale() const { return m_fSpeedScale; }
     void SetSpeedScale(float);
     float GetSizeScale() const;
     void SetSizeScale(float fScale);
-    float GetReleaseRateScale() const;
+    // match: 0x011FC4B0
+    float GetReleaseRateScale() const { return m_fReleaseRateScale; }
     void SetReleaseRateScale(float fScale);
     const Asura_Bounding_Box *GetThreadSafeBB() const;
     const Asura_Bounding_Box &GetBoundingBox() const;
