@@ -173,6 +173,7 @@ public:
 // vtable: 0x0199E75C
 class Asura_Sound_Event : public Asura_Sound_Playable {
     friend class Asura_Sound_Event_Storage;
+    friend class Asura_Sound_Event_Mapping;
     friend class Asura_Chunk_SoundEvent;
 
     Asura_Sound_Event(const char *szName, unsigned int uHashID);
