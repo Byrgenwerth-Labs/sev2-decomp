@@ -17,7 +17,7 @@
 // match: 0x017D9870
 void Sniper2_Font_System::Platform_Initialise() {}
 // match: 0x017D98A0
-unsigned short Sniper2_Font_System::Platform_GetTileOrStringIndexFromKeyID(const wchar_t &wcChar, const unsigned int uKeyID, const unsigned int uCurrentControllerIndex, const bool bIsAxis) { return 0xE85B; }
+unsigned short Sniper2_Font_System::Platform_GetTileOrStringIndexFromKeyID(const wchar_t &wcChar, const unsigned int uKeyID, const unsigned int uCurrentControllerIndex, const bool bIsAxis) { return SNIPER2_FONTSYSTEM_SPECIALCHAR_NO_MAPPING; }
 // match: 0x017D98E0
 bool Sniper2_Font_System::Platform_GetCharMapUsesTileForDisplay(const wchar_t wcChar, const unsigned int uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES eControlType) { return false; }
 // match: 0x017D9910
@@ -33,12 +33,12 @@ bool Sniper2_Font_System::Platform_PrintChar(const Asura_Bounding_Rectangle *pxR
 // match: 0x017D9970
 unsigned short Sniper2_Font_System::Platform_GetTileOrStringIndexForSpecialCaseCharMap(const wchar_t wcChar, unsigned int &uControllerIndex)
 {
-    return 0xE85B;
+    return SNIPER2_FONTSYSTEM_SPECIALCHAR_NO_MAPPING;
 }
 // match: 0x017D99B0
 unsigned short Sniper2_Font_System::Platform_GetStringIndexFromControlType(ASURA_CONTROL_MAPPING_TYPES eControlType, const unsigned short uKeyID)
 {
-    return 0xE85B;
+    return SNIPER2_FONTSYSTEM_SPECIALCHAR_NO_MAPPING;
 }
 // match: 0x017D99F0
 unsigned int Sniper2_Font_System::Platform_ReturnHashForControlTypeString(unsigned int uIndex)
