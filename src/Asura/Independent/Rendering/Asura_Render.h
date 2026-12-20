@@ -3,6 +3,7 @@
 #include "Core/Asura_Maths.h"
 #include "Rendering/Asura_Overlay_Quad.h"
 #include "Rendering/Asura_RenderStates.h"
+#include "Camera/Asura_Camera.h"
 #include "Rendering/Asura_Viewport.h"
 
 enum ASURA_RENDERSTYLE_ID {
@@ -68,6 +69,52 @@ public:
     static void Reset();
     static void BeginFrame();
     static void EndFrame();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00F80CA0
     static void ClearZBuffer() { Platform_ClearZBuffer(); }
     // match: 0x00D43C70
@@ -84,6 +131,23 @@ public:
     static void EndSkyboxRendering();
     static void AllowFullScreenRendering();
     static bool SetVideoMode(int, int, bool);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00F80CF0
     static void ApplyCameraSettings()
     {
@@ -177,79 +241,6 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     // match: 0x00C10210
     static bool ShouldRenderMirrored()
     {
@@ -278,7 +269,6 @@ public:
     static unsigned int GetShapesRenderedThisFrame();
     static Asura_Overlay_Quad Overlay;
     static Asura_Render_States CurrentStates;
-    static void SetSubPixelOffset(const Asura_Vector_2 &xOffset);
 
 
 
@@ -366,10 +356,15 @@ public:
 
 
 
+    // match: 0x00D6A2D0
+    static void SetSubPixelOffset(const Asura_Vector_2 &xOffset) { s_xSubPixelOffset = xOffset; }
     // match: 0x00C10250
     static const Asura_Vector_2 &GetSubPixelOffset() { return s_xSubPixelOffset; }
-    static void EnableHiResScreenshotMode();
-    static void DisableHiResScreenshotMode();
+
+    // match: 0x00D6A320
+    static void EnableHiResScreenshotMode() { s_bEnableHiResScreenshotMode = true; }
+    // match: 0x00D6A360
+    static void DisableHiResScreenshotMode() { s_bEnableHiResScreenshotMode = false; }
     static bool IsHiResScreenshotModeEnabled();
     static void EnableMipMapping();
     static void DisableMipMapping();
