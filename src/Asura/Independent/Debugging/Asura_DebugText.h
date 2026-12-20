@@ -1,6 +1,12 @@
 #pragma once
 
-struct Asura_DebugTextBlock;
+struct Asura_DebugTextBlock {
+    unsigned int uX;
+    unsigned int uY;
+    unsigned int uARGB;
+    int iFormatFlags;
+    char *szText;
+};
 
 class Asura_DebugText {
 public:
