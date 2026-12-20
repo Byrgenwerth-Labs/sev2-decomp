@@ -63,7 +63,8 @@ public:
     static void ClearReasonForDisconnection();
     static bool ShouldShowConnectionMenu();
     static bool IsInGame();
-    static bool IsRestarting();
+    // match: 0x017BF700
+    static bool IsRestarting() { return s_eState == SNIPER2_GAMESTATE_RESETTING; }
     static bool IsRestartFromCheckpoint();
     static bool IsContinueToNextLevel();
     static bool IsContinuingFromCheckpoint();
