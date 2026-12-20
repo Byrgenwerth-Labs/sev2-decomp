@@ -3044,3 +3044,21 @@ inline void Asura_Bounding_Rectangle::Clip(const Asura_Bounding_Rectangle &xPare
 {
     Clip(xParentRect, *this);
 }
+
+namespace Asura_Maths {
+    // match: 0x00B5B640
+    static inline unsigned int FloatToSortableUInt(const float f)
+    {
+        union Bits {
+            float m_f;
+            unsigned int m_u;
+        };
+        Bits xBits;
+        xBits.m_f = f;
+        if (xBits.m_u & 0x80000000) {
+            return ~xBits.m_u;
+        } else {
+            return xBits.m_u | 0x80000000;
+        }
+    }
+}
