@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Collections/Deprecated/Asura_LinkList.h"
+#include "Core/Asura_HashedList.h"
 #include "Entity/Locations/Spline/Asura_ServerNode_Spline.h"
 
 class Asura_Any_Type;
@@ -50,7 +51,8 @@ public:
     static void DoRenderDebugInfo();
     static Asura_Entity *Create(const unsigned int uGuid);
     static Asura_Hashed_List<Asura_ServerNode_GS2Spline> *GetList();
-    static Asura_ServerNode_GS2Spline *FindEntity(const unsigned int uGuid);
+    // match: 0x01473EE0
+    static Asura_ServerNode_GS2Spline *FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid); }
 protected:
     virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
 private:

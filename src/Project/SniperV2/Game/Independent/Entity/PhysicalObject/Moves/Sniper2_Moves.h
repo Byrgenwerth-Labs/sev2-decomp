@@ -186,8 +186,10 @@ public:
     Sniper2_Move_ClimbUp(Asura_Movement_System &xParentSystem);
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual void Finish();
-    virtual const char *GetName() const;
-    static unsigned int GetStaticHash();
+    // match: 0x015B7A90
+    virtual const char *GetName() const { return "Sniper2_Move_ClimbUp"; }
+    // match: 0x015B7AD0
+    static unsigned int GetStaticHash() { return 0xA7C84F3Eu; }
     typedef Sniper2_Generic_Move PARENT;
 };
 
@@ -605,7 +607,8 @@ public:
 class Sniper2_Msg_MoveStart : public Asura_Msg_Move {
 public:
     typedef Asura_Msg_Move PARENT;
-    void SetTargetPosition(Asura_Vector_3 xTarget);
+    // match: 0x01435C90
+    void SetTargetPosition(Asura_Vector_3 xTarget) { m_xPosition = xTarget; }
     void SetTargetBaseDirection(Asura_Vector_3 xTarget);
     void SetTargetSecondaryDirection(Asura_Vector_3 xTarget);
     void SetAnimParamHashID(unsigned int uHash);
@@ -666,21 +669,36 @@ public:
 class Sniper2_Msg_AIMoveStart_WithTargetPosAndOri : public Asura_Msg_Move {
 public:
     typedef Asura_Msg_Move PARENT;
-    void SetTargetPosition(Asura_Vector_3 xTarget);
-    void SetTargetOrientation(Asura_Matrix_3x3 xTarget);
-    void SetAnimHashID(unsigned int uHash);
-    void SetLeaveAnimAtEnd(bool bVal);
-    void SetPosMovementType(Asura_MoveData_PositionInterpolation::MovementOffsetOperation eType);
-    void SetOriMovementType(Asura_MoveData_OrientationInterpolation::MovementOffsetOperation eType);
-    void SetTweenInTime(float fTime);
-    void SetTweenOutTime(float fTime);
-    void SetIsAnimatedTween(bool bVal);
-    void SetIsLooped(bool bVal);
-    void SetMovementState(Sniper2_MovementState eState);
-    void SetMovementSpeed(Sniper2_MovementSpeed eSpeed);
-    void SetShouldPlayInMoveGroup(bool bVal);
-    void SetUseAnimDuration(bool bVal);
-    void SetInterpolationDuration(float fDuration);
+    // match: 0x01437320
+    void SetTargetPosition(Asura_Vector_3 xTarget) { m_xTargetPosition = xTarget; }
+    // match: 0x01437380
+    void SetTargetOrientation(Asura_Matrix_3x3 xTarget) { m_xTargetOritantion = xTarget; }
+    // match: 0x014373E0
+    void SetAnimHashID(unsigned int uHash) { m_uAnimHash = uHash; }
+    // match: 0x01437430
+    void SetLeaveAnimAtEnd(bool bVal) { m_bLeaveAnimAtEnd = bVal; }
+    // match: 0x01437480
+    void SetPosMovementType(Asura_MoveData_PositionInterpolation::MovementOffsetOperation eType) { m_ePosMoveType = eType; }
+    // match: 0x014374D0
+    void SetOriMovementType(Asura_MoveData_OrientationInterpolation::MovementOffsetOperation eType) { m_eOriMoveType = eType; }
+    // match: 0x01437520
+    void SetTweenInTime(float fTime) { m_fTweenInTime = fTime; }
+    // match: 0x01437570
+    void SetTweenOutTime(float fTime) { m_fTweenOutTime = fTime; }
+    // match: 0x014375C0
+    void SetIsAnimatedTween(bool bVal) { m_bIsAnimtedTween = bVal; }
+    // match: 0x01437610
+    void SetIsLooped(bool bVal) { m_bIsLooped = bVal; }
+    // match: 0x01437660
+    void SetMovementState(Sniper2_MovementState eState) { m_eMovementState = eState; }
+    // match: 0x014376B0
+    void SetMovementSpeed(Sniper2_MovementSpeed eSpeed) { m_eMovementSpeed = eSpeed; }
+    // match: 0x01437700
+    void SetShouldPlayInMoveGroup(bool bVal) { m_bPlayInMoveGroup = bVal; }
+    // match: 0x01437750
+    void SetUseAnimDuration(bool bVal) { m_bUseAnimDuration = bVal; }
+    // match: 0x014377A0
+    void SetInterpolationDuration(float fDuration) { m_fInterpolationDuration = fDuration; }
     Asura_Vector_3 GetTargetPosition() const;
     Asura_Matrix_3x3 GetTargetOrientation() const;
     unsigned int GetAnimHashID() const;

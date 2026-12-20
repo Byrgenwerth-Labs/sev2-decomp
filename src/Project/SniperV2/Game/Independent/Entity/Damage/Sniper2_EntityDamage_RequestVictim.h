@@ -13,6 +13,7 @@ class Sniper2_ServerEntity_PhysicalObject;
 
 // pdbx: 0xF514, 36 bytes, vtable 0x019DD824
 class Sniper2_EntityDamage_Request : public Sniper2_EntityDamage {
+    friend class Sniper2_EntityDamage_Messages;
 public:
     unsigned int GetFromMarkerPointHash() const;
 protected:
@@ -71,8 +72,7 @@ protected:
     /* 0x0069 */ bool m_bGutshot;
 public:
     typedef Sniper2_EntityDamage_Request PARENT;
-
-
+    friend class Sniper2_EntityDamage_Messages;
 
 
 
@@ -180,7 +180,7 @@ protected:
     bool ApplyToEnvironment(const Asura_LOS_InputData &xLOSInput, const Asura_LOS_OutputData &xLOSOutput) const;
 public:
     typedef Sniper2_EntityDamage_Request PARENT;
-
+    friend class Sniper2_EntityDamage_Messages;
 
 
 

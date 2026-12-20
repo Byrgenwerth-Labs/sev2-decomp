@@ -27,5 +27,5 @@ protected:
 private:
     /* 0x003C */ unsigned int m_uObject;
     /* 0x0040 */ unsigned int m_uMarker;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

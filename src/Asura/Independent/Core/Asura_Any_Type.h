@@ -48,6 +48,8 @@ template <> inline int GetThisType<float>() { return TYPE_FLOAT; }
 template <> inline int GetThisType<bool>() { return TYPE_BOOLEAN; }
 // match: 0x00B6B3B0
 template <> inline int GetThisType<Asura_Vector_3>() { return TYPE_VECTOR_3; }
+// match: 0x00D76250
+template <> inline int GetThisType<Asura_Blackboard_Fetcher>() { return TYPE_BBD_FETCHER; }
 // match: 0x00C865B0
 template <> inline int GetThisType<unsigned short>() { return TYPE_USHORT; }
 // match: 0x00C868A0
@@ -111,8 +113,6 @@ private:
     static Asura_ResizingMempool s_x32ByteMempool;
     static const unsigned int uCURRENT_CHUNK_VERSION;
 public:
-
-
 
 
 
@@ -461,3 +461,7 @@ inline bool Asura_Any_Type::CopyTo(T &xValue) const
     xValue = static_cast<const Any<T> *>(m_pxAnyBase)->m_xValue;
     return true;
 }
+
+class Asura_Chunk_Stream;
+Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Any_Type &xValue);
+Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Asura_Any_Type &xValue);

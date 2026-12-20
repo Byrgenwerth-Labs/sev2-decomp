@@ -1,18 +1,19 @@
 #pragma once
 
 #include "Collections/Deprecated/Asura_LinkList.h"
+#include "Core/Asura_HashedList.h"
 #include "Entity/Locations/OrientedNode/Asura_ServerNode_OrientedNode.h"
 
 class Asura_Any_Type;
 class Asura_Chunk_Stream;
 class Asura_Ent_Prop_Enumerator;
 class Asura_Entity;
-template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Asura_String;
 class Axon_BehaviourParams;
 class Axon_BehaviourTree;
 
+// vtable: 0x0194CCE0
 // pdbx: 0x7F12, 108 bytes, vtable 0x0194CCE0
 class Asura_ServerNode_GS2Node : public Asura_ServerNode_OrientedNode {
 public:
@@ -24,7 +25,8 @@ public:
     typedef Asura_ServerNode_OrientedNode PARENT;
     Asura_ServerNode_GS2Node(unsigned short usClassification, unsigned int uGuid);
     virtual ~Asura_ServerNode_GS2Node();
-    virtual bool IsAvailable() const;
+    // match: 0x00DE1820
+    virtual bool IsAvailable() const { return PARENT::IsAvailable() && !HasPendingActors(); }
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
@@ -32,22 +34,66 @@ public:
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
     void IncPendingCount();
     void DecPendingCount();
-    bool HasPendingActors() const;
+    // match: 0x00DE18B0
+    bool HasPendingActors() const { return m_uPendingCount > 0; }
     void EnterNode(const unsigned int uActorGuid);
     void ExitNode(const unsigned int uActorGuid);
     Axon_BehaviourTree *GetBT() const;
     Axon_BehaviourParams *GetBespokeBTParams() const;
-    bool ShouldTestForCollisions() const;
+    // match: 0x018070F0
+    bool ShouldTestForCollisions() const { return static_cast<bool>(m_bTestForCollisions); }
     bool ShouldIgnoreCollisions() const;
     bool ShouldFollowSurface(const bool bIgnoreToolsOptimisation) const;
-    bool ShouldUseLinkWeights() const;
-    float GetLinkWeight(const unsigned int uLink) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014784D0
+    bool ShouldUseLinkWeights() const { return m_bUseLinkWeights; }
+    // match: 0x01478520
+    float GetLinkWeight(const unsigned int uLink) const {
+        ASURA_ASSERT(uLink < GetNumberLinks(), "Asura_ServerNode_GS2Node::GetLinkWeight - bad link index");
+        return m_pfLinkWeights[uLink];
+    }
     unsigned short GetWaypointID() const;
     void SetWaypointID(const unsigned short usID);
     virtual void RenderDebugInfo();
     static void DoRenderDebugInfo();
     static Asura_Entity *Create(const unsigned int uGuid);
-    static Asura_Hashed_List<Asura_ServerNode_GS2Node> *GetList();
+    // match: 0x00B40300
+    static Asura_Hashed_List<Asura_ServerNode_GS2Node> *GetList() { return &s_xList; }
     static Asura_ServerNode_GS2Node *FindEntity(const unsigned int uGuid);
 protected:
     virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
@@ -72,7 +118,7 @@ private:
     /* 0x0058 */ Asura_LinkList<unsigned int> m_xOccupierGuids;
     /* 0x0064 */ unsigned int m_uBTHashID;
     /* 0x0068 */ unsigned short m_usWaypointID;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 9;
     static Asura_Hashed_List<Asura_ServerNode_GS2Node> s_xList;
 };
 

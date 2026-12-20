@@ -174,7 +174,8 @@ public:
     unsigned int GetCurrentSniperPointGuid() const;
     void CreateAndActivateInitialBehaviourTree();
     void CreateAndPushNewBehaviourTree(unsigned int uBTHashID);
-    void ResetToBeingContentWithRole();
+    // match: 0x01634850
+    void ResetToBeingContentWithRole() { m_bContentWithRole = true; }
     float GetBurstFireMinPause() const;
     float GetBurstFireMaxPause() const;
     void GetBurstFireMinAndMaxPause(float &fMinPause, float &fMaxPause, float fDistanceToTaget);
@@ -184,7 +185,8 @@ public:
     bool HasForcedTarget() const;
     bool IsForcedTargetAnActor() const;
     unsigned int GetFidgetTemplateOverride() const;
-    void SetFidgetTemplateOverride(unsigned int uFidgetTemplate);
+    // match: 0x01496100
+    void SetFidgetTemplateOverride(unsigned int uFidgetTemplate) { m_uFidgetTemplateOverride = uFidgetTemplate; }
     void SetReactingToGrenade(bool bReacting);
     bool IsReactingToGrenade() const;
     static float GetFriendlyFireRange();
@@ -329,16 +331,16 @@ private:
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
 
-
-
-
-
-
-
-
-
-
-
+// addr: 0x01E61E48
+extern unsigned int uSNIPER2_COVER_LOW_POPIN_LEFT;
+// addr: 0x01E61E50
+extern unsigned int uSNIPER2_COVER_LOW_POPIN_RIGHT;
+// addr: 0x01E61E58
+extern unsigned int uSNIPER2_COVER_LOW_POPIN_BEHIND;
+// addr: 0x01E61E60
+extern unsigned int uSNIPER2_COVER_HIGH_POPIN_LEFT;
+// addr: 0x01E61E68
+extern unsigned int uSNIPER2_COVER_HIGH_POPIN_RIGHT;
 
 
 

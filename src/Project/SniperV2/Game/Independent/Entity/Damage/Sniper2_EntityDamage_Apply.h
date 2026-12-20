@@ -6,6 +6,7 @@ class Asura_Vector_3;
 
 // pdbx: 0xB0DC, 72 bytes, vtable 0x019DE254
 class Sniper2_EntityDamage_ApplyDirectional : public Sniper2_EntityDamage {
+    friend class Sniper2_EntityDamage_Messages;
 public:
     void GetPointOfImpact(Asura_Vector_3 &xPointOfImpact) const;
     void GetDirection(Asura_Vector_3 &xDirection) const;

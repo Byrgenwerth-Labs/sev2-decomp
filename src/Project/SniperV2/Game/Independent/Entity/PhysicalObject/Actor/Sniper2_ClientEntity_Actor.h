@@ -298,8 +298,10 @@ public:
     bool WasCoverFacingLeftBeforeMove() const;
     Sniper2_ActorStance GetStanceCoverTransitionPending() const;
     void SetStanceCoverTransitionPending(Sniper2_ActorStance eStance);
-    bool IsProneToTriggerTransitionPending() const;
-    void SetProneToTriggerTransitionPending(bool bSet);
+    // match: 0x0151F750
+    bool IsProneToTriggerTransitionPending() const { return m_bProneTriggerTransitionPending; }
+    // match: 0x0151FF40
+    void SetProneToTriggerTransitionPending(bool bSet) { m_bProneTriggerTransitionPending = bSet; }
     bool IsLeftHanded() const;
     bool IsRightFootForward() const;
     bool IsAwareOfPlayer(unsigned int uPlayerGuid) const;

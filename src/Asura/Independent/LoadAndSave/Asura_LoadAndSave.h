@@ -9,7 +9,8 @@ class Asura_LoadAndSave {
 public:
     static bool SaveToBuffer(Asura_SaveBlock_Base &);
     static bool LoadFromBuffer(const Asura_SaveBlock_Base &, bool);
-    static bool IsLoadingFromBuffer();
+    // match: 0x00D72670
+    static bool IsLoadingFromBuffer() { return s_bLoadingFromBuffer; }
     static bool LoadFromDisk(const char *);
     static void RunCompressedSaveBlockTests(Asura_CompressedSaveBlock &);
     static bool ProcessAsuraFileHeader(Asura_Chunk_Stream &);

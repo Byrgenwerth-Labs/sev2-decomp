@@ -22,6 +22,7 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     static bool UseStructSizeForDataSize();
     int GetDataSize(Asura_StaticMessage *pxStaticMessage) const;
+    // match: 0x00DE1F50
     const Axon_Msg_GS2_Set_Link_Weight::BoolGuidWeight *GetBGWArray() const
     {
         // RULE-EXCEPTION: R4, trailing variable-length BoolGuidWeight array after m_uNumEntries
@@ -34,7 +35,8 @@ public:
         return reinterpret_cast<BoolGuidWeight *>(&m_uNumEntries + 1);
     }
     void SetNumEntries(unsigned int);
-    unsigned int GetNumEntries() const;
+    // match: 0x00DE1F90
+    unsigned int GetNumEntries() const { return m_uNumEntries; }
 private:
     /* 0x0000 */ unsigned int m_uNumEntries;
 public:

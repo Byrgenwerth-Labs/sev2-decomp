@@ -21,7 +21,8 @@ public:
     virtual bool IsOrphanedAnimHandledExternally() const;
     virtual bool GetForcedMovementInput(Asura_Vector_3 &xDirection, Sniper2_MovementSpeed &eSpeed) const;
     virtual const char *GetName() const;
-    static unsigned int GetStaticHash();
+    // match: 0x01437F10
+    static unsigned int GetStaticHash() { return 0x12FDFE6Du; }
     typedef Sniper2_Move PARENT;
 };
 
@@ -40,7 +41,8 @@ public:
     typedef Sniper2_Move_AICover PARENT;
     Sniper2_Move_AICover_Enter(Asura_Movement_System &xParentSystem);
     virtual const char *GetName() const;
-    static unsigned int GetStaticHash();
+    // match: 0x01437F50
+    static unsigned int GetStaticHash() { return 0x2DE0DBD6u; }
 };
 
 // pdbx: 0x24AB8, 128 bytes, vtable 0x019E48A8
@@ -49,7 +51,8 @@ public:
     typedef Sniper2_Move_AICover PARENT;
     Sniper2_Move_AICover_EnterHigh(Asura_Movement_System &xParentSystem);
     virtual const char *GetName() const;
-    static unsigned int GetStaticHash();
+    // match: 0x01437F90
+    static unsigned int GetStaticHash() { return 0x57F3DE78u; }
 };
 
 // pdbx: 0x24AB9, 128 bytes, vtable 0x019E4970
@@ -59,7 +62,8 @@ public:
     Sniper2_Move_AICover_In(Asura_Movement_System &xParentSystem);
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual const char *GetName() const;
-    static unsigned int GetStaticHash();
+    // match: 0x01437FD0
+    static unsigned int GetStaticHash() { return 0x7DA488E7u; }
 };
 
 // pdbx: 0x24ABA, 128 bytes, vtable 0x019E4A28
@@ -69,7 +73,8 @@ public:
     Sniper2_Move_AICover_InHigh(Asura_Movement_System &xParentSystem);
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual const char *GetName() const;
-    static unsigned int GetStaticHash();
+    // match: 0x01438010
+    static unsigned int GetStaticHash() { return 0x95089B09u; }
 };
 
 // pdbx: 0x24ABB, 128 bytes, vtable 0x019E4AE8
@@ -78,7 +83,8 @@ public:
     typedef Sniper2_Move_AICover PARENT;
     Sniper2_Move_AICover_Return(Asura_Movement_System &xParentSystem);
     virtual const char *GetName() const;
-    static unsigned int GetStaticHash();
+    // match: 0x01438050
+    static unsigned int GetStaticHash() { return 0xA3EB07F2u; }
 };
 
 // pdbx: 0x24ABC, 128 bytes, vtable 0x019E4BA8
@@ -87,7 +93,8 @@ public:
     typedef Sniper2_Move_AICover PARENT;
     Sniper2_Move_AICover_ReturnHigh(Asura_Movement_System &xParentSystem);
     virtual const char *GetName() const;
-    static unsigned int GetStaticHash();
+    // match: 0x01438090
+    static unsigned int GetStaticHash() { return 0x26929C94u; }
 };
 
 // pdbx: 0x15D22, 20 bytes
@@ -361,7 +368,8 @@ public:
     Sniper2_Move_ShotReaction(Asura_Movement_System &xParentSystem);
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual const char *GetName() const;
-    static unsigned int GetStaticHash();
+    // match: 0x014380D0
+    static unsigned int GetStaticHash() { return 0x38BC94B5u; }
     static void ShutdownPrimeSearch();
 protected:
     Asura_Blueprint *GetBlueprint() const;
@@ -378,7 +386,8 @@ public:
     Sniper2_Move_LookAround(Asura_Movement_System &xParentSystem);
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual const char *GetName() const;
-    static unsigned int GetStaticHash();
+    // match: 0x01438110
+    static unsigned int GetStaticHash() { return 0x5E3C8F3Eu; }
     static void ShutdownPrimeSearch();
 protected:
     Asura_Blueprint *GetBlueprint() const;
@@ -416,7 +425,8 @@ public:
     Sniper2_Move_ReturnToPassive(Asura_Movement_System &xParentSystem);
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual const char *GetName() const;
-    static unsigned int GetStaticHash();
+    // match: 0x01438150
+    static unsigned int GetStaticHash() { return 0xC75D0E4Au; }
     static void ShutdownPrimeSearch();
 protected:
     Asura_Blueprint *GetBlueprint() const;
@@ -433,7 +443,8 @@ public:
     Sniper2_Move_PointForward(Asura_Movement_System &xParentSystem);
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
     virtual const char *GetName() const;
-    static unsigned int GetStaticHash();
+    // match: 0x01438190
+    static unsigned int GetStaticHash() { return 0x1DF654C7u; }
 protected:
     Asura_Blueprint *GetBlueprint() const;
     unsigned int GetAnimation() const;
