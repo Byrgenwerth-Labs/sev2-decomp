@@ -2041,8 +2041,8 @@ void Asura_QuatDotTest::PerformTest()
     ASURA_UNITTEST_CHECK(xQuat1.Dot(xQuat2) == (2.0f + 6.0f + 15.0f));
     ASURA_UNITTEST_CHECK(xQuat2.Dot(xQuat3) == (2.0f + 6.0f + 15.0f - 1.0f));
 }
+
 // match: 0x0131F850
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_QuatSlerpTest::PerformTest() {
     Asura_Quat xQuat;
     Asura_Quat xQuat1(2.0f, 3.0f, 5.0f, -1.0f);

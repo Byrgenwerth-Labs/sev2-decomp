@@ -239,8 +239,8 @@ void Asura_AVector3ScalarDivisionTest::PerformTest() {
     xVector = xVec123 / 1.0f;
     ASURA_UNITTEST_CHECK(xVector.ApproximatelyEquals(xVec123));
 }
+
 // match: 0x01354A60
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AVector3DotProductTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(0.0f, xVec001 * xVec100, 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(0.0f, xVec010 * xVec100, 0.0f);
