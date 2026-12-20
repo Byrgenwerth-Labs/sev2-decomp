@@ -110,7 +110,7 @@ public:
     static void SetFont(const char *);
     static void GetInputBfrInfo(const wchar_t **, unsigned int *);
     static void GetOutputBfrInfo(const wchar_t *const **, unsigned int *, unsigned int *, unsigned int *);
-    static bool Execute(const wchar_t *, bool *, void (__cdecl *)(const wchar_t *));
+    static bool Execute(const wchar_t *, bool * = NULL, void (__cdecl *)(const wchar_t *) = DefaultExecuteOutputCallback);
     static float GetBottomY();
     static bool Project_CheckRestrictions(unsigned int, bool);
 private:

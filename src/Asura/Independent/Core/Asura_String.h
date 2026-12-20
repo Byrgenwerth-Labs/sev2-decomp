@@ -93,5 +93,17 @@ private:
 
 class Asura_StringUtil {
 public:
+    enum {
+        STRIP_LEADING = 1,
+        STRIP_TRAILING = 2,
+        STRIP_BOTH_ENDS = 3
+    };
+
+    static bool GetBoolValue(const wchar_t *, bool *);
+    static bool GetFloatValue(const wchar_t *, float *);
+    static bool GetIntValue(const wchar_t *, int *, bool = false);
+    static wchar_t *StripWhitespace(wchar_t *, unsigned int);
+    static wchar_t *Duplicate(const wchar_t *);
     static char *Duplicate(const char *);
+    static wchar_t *StripQuotes(wchar_t *);
 };
