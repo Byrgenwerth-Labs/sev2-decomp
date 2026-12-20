@@ -40,5 +40,5 @@ private:
     /* 0x0048 */ unsigned int m_uState;
     /* 0x004C */ float m_fStateTimer;
     /* 0x0050 */ unsigned int m_uEmergePointIndex;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

@@ -18,5 +18,5 @@ public:
     virtual bool Activate();
     virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos);
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };
