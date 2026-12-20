@@ -25,8 +25,6 @@
 
 
 
-
-
 // data: 0x01BD1490
 Asura_Physics_CollisionFX_Report *Asura_Physics_CollisionFX_Report_System::s_pxFirstReport = NULL;
 // match: 0x010EBB80
@@ -38,9 +36,9 @@ Asura_Physics_CollisionFX_Report::Asura_Physics_CollisionFX_Report()
 
 
 // data: 0x01BD1498
+
+
 static Asura_ResizingMempool g_xCollisionFXReportPool(32, sizeof(Asura_Physics_CollisionFX_Report), __FILE__, __LINE__);
-
-
 
 
 // match: 0x010EBCA0
@@ -71,6 +69,8 @@ void Asura_Physics_CollisionFX_Report_System::DebugRender()
         Asura_DebugLineRender::AddArrow(xStart, xEnd, uColour, 0.125f, 0.01f);
     }
 }
+
+
 
 
 
@@ -132,12 +132,19 @@ void Asura_Physics_CollisionFX_Report_System::AddReport(const Asura_AVector3 &xP
     s_pxFirstReport = pxReport;
 }
 
+
+
+
+
 // match: 0x010EC3F0
 void Asura_Physics_CollisionFX_Report_System::ClearAllReports()
 {
     g_xCollisionFXReportPool.ForceReset();
     s_pxFirstReport = NULL;
 }
+
+
+
 
 // match: 0x010EC500
 Asura_Physics_CollisionFX_Report_Iterator::Asura_Physics_CollisionFX_Report_Iterator()

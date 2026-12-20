@@ -41,7 +41,6 @@
 
 
 
-
 // match: 0x0115A970
 // Asura_Frustum::GenerateVertices
 void Asura_Frustum::GenerateVertices(Asura_Vector_3 *pxVertices) const
@@ -67,6 +66,19 @@ void Asura_Frustum::GenerateVertices(Asura_Vector_3 *pxVertices) const
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0115AC00
 // Asura_Frustum::GenerateVertices
 void Asura_Frustum::GenerateVertices(Asura_Vector_3 *pxVertices, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation) const
@@ -77,6 +89,17 @@ void Asura_Frustum::GenerateVertices(Asura_Vector_3 *pxVertices, const Asura_Vec
         *pxVertices = (*pxVertices * xOrientation) + xPosition;
     }
 }
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x0115ACC0
 // Asura_Frustum::GenerateVertices
@@ -90,6 +113,35 @@ void Asura_Frustum::GenerateVertices(Asura_Vector_3 *pxVertices, const Asura_Vec
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0115AD80
 // Asura_Frustum::SetForDistance
 void Asura_Frustum::SetForDistance(const float fNearPlane, const float fFarPlane, const float fDistance, const float fWidth, const float fHeight)
@@ -101,6 +153,18 @@ void Asura_Frustum::SetForDistance(const float fNearPlane, const float fFarPlane
     m_fTanHalfVerFOV = (fHeight * 0.5f) / fDistance;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0115AE20
 // Asura_Frustum::SetForFOV
 void Asura_Frustum::SetForFOV(const float fNearPlane, const float fFarPlane, const float fTanHalfHorFOV, const float fTanHalfVerFOV)
@@ -111,6 +175,25 @@ void Asura_Frustum::SetForFOV(const float fNearPlane, const float fFarPlane, con
     m_fTanHalfHorFOV = fTanHalfHorFOV;
     m_fTanHalfVerFOV = fTanHalfVerFOV;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x0115AEA0
 // Asura_Frustum::SetForSphere
@@ -127,6 +210,17 @@ void Asura_Frustum::SetForSphere(const float fNearPlane, const float fFarPlane, 
     SetForDistance(fNearPlane, fFarPlane, fDistance - fDz, fWidth, fHeight);
 }
 
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0115AFC0
 // Asura_Frustum::GetBoundingBox
 void Asura_Frustum::GetBoundingBox(Asura_Bounding_Box &xBoundingBox, const Asura_Matrix_3x3 &xOrientation, const Asura_Vector_3 &xPosition) const
@@ -141,6 +235,17 @@ void Asura_Frustum::GetBoundingBox(Asura_Bounding_Box &xBoundingBox, const Asura
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0115B0C0
 // Asura_Frustum::GetBoundingBox
 void Asura_Frustum::GetBoundingBox(Asura_Bounding_Box &xBoundingBox, const Asura_Quat &xOrientation, const Asura_Vector_3 &xPosition) const
@@ -154,6 +259,15 @@ void Asura_Frustum::GetBoundingBox(Asura_Bounding_Box &xBoundingBox, const Asura
         xBoundingBox.Set(axVertices[v]);
     }
 }
+
+
+
+
+
+
+
+
+
 
 // match: 0x0115B1C0
 // Asura_Frustum::GetBoundingSphere
@@ -185,6 +299,55 @@ float Asura_Frustum::GetBoundingSphere(Asura_Vector_3 &xCentre) const
     return xDifference.Magnitude();
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0115B470
 // Asura_Frustum::GetBoundingSphere
 float Asura_Frustum::GetBoundingSphere(Asura_Vector_3 &xCentre, const Asura_Matrix_3x3 &xOrientation, const Asura_Vector_3 &xPosition) const
@@ -195,6 +358,18 @@ float Asura_Frustum::GetBoundingSphere(Asura_Vector_3 &xCentre, const Asura_Matr
 
     return fRadius;
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x0115B510
 // Asura_Frustum::GetBoundingSphere
@@ -207,6 +382,17 @@ float Asura_Frustum::GetBoundingSphere(Asura_Vector_3 &xCentre, const Asura_Quat
 
     return fRadius;
 }
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x0115B5A0
 // Asura_Frustum::GetClosestVertex
@@ -231,12 +417,32 @@ void Asura_Frustum::GetClosestVertex(const Asura_Vector_3 &xTo, Asura_Vector_3 &
     xClosestVertex = axVertices[uClosestIndex];
 }
 
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0115B740
 // Asura_Frustum::GetProjectionMatrix
 void Asura_Frustum::GetProjectionMatrix(Asura_AMatrix4x4 &xOut) const
 {
     xOut.SetPerspectiveForLH(GetVerticalFOVInRadians(), GetAspectRatio(), GetNearPlane(), GetFarPlane());
 }
+
+
+
+
+
+
+
+
+
 
 // match: 0x0115B820
 // Asura_Frustum::GetHorizontalFOVInDegrees
@@ -246,6 +452,16 @@ float Asura_Frustum::GetHorizontalFOVInDegrees() const
     return 2.0f * Asura_Maths::RadToDeg(xAngle);
 }
 
+
+
+
+
+
+
+
+
+
+
 // match: 0x0115B8A0
 // Asura_Frustum::GetVerticalFOVInDegrees
 float Asura_Frustum::GetVerticalFOVInDegrees() const
@@ -254,6 +470,16 @@ float Asura_Frustum::GetVerticalFOVInDegrees() const
     return 2.0f * Asura_Maths::RadToDeg(xAngle);
 }
 
+
+
+
+
+
+
+
+
+
+
 // match: 0x0115B920
 // Asura_Frustum::GetHorizontalFOVInRadians
 float Asura_Frustum::GetHorizontalFOVInRadians() const
@@ -261,6 +487,16 @@ float Asura_Frustum::GetHorizontalFOVInRadians() const
     float xAngle = Asura_Maths::ArcTangent(m_fTanHalfHorFOV, 1.0f);
     return 2.0f * xAngle;
 }
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x0115B9A0
 // Asura_Frustum::GetVerticalFOVInRadians

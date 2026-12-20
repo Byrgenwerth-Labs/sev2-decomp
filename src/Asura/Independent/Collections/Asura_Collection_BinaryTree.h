@@ -5,8 +5,10 @@
 #include "Collections/Asura_Iterator_BinaryTreeData.h"
 #include "Core/Asura_GeneralPurposeFunctors.h"
 #include <new>
+#ifdef new
+#define ASURA_BINARYTREE_RESTORE_DEBUG_NEW
 #include "Core/Asura_MemoryManagement_DebugOff.h"
-
+#endif
 class Asura_Chunk_Stream;
 
 template <class KeyType, class DataType, class CmpType = Asura_GeneralPurposeFunctors::LessThan<KeyType> >
@@ -1096,8 +1098,6 @@ Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::InsertReturningNode(const KeyTyp
 
 
 
-
-
 // match: 0x00BF23A0
 template <class KeyT, class DataT, class CmpT>
 inline typename Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::Node *
@@ -1115,4 +1115,7 @@ Asura_Collection_BinaryTree<KeyT, DataT, CmpT>::AllocateNode(const KeyType xKey,
     return pxNewNode;
 }
 
+#ifdef ASURA_BINARYTREE_RESTORE_DEBUG_NEW
+#undef ASURA_BINARYTREE_RESTORE_DEBUG_NEW
 #include "Core/Asura_MemoryManagement_DebugOn.h"
+#endif

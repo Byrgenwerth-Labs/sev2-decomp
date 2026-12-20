@@ -5,8 +5,10 @@
 #include "Collections/Asura_CollectionHelper_Algorithms.h"
 #include "Collections/Asura_CollectionHelper_Serialisation.h"
 #include <new>
+#ifdef new
+#define ASURA_VECTOR_RESTORE_DEBUG_NEW
 #include "Core/Asura_MemoryManagement_DebugOff.h"
-
+#endif
 // guess: parameter-passing trait matching PDB's by-value for scalars/pointers and const-ref for aggregates.
 template <class T> struct Asura_Collection_Vector_Param { typedef const T &Type; };
 template <class T> struct Asura_Collection_Vector_Param<T *> { typedef T *const Type; };
@@ -57,8 +59,6 @@ public:
     bool PopBack();
     bool PopFront();
     T &operator[](const unsigned int uIndex);
-
-
 
 
 
@@ -864,7 +864,10 @@ inline bool Asura_Collection_Vector<T>::Erase(Iterator &xIterator)
     }
 }
 
+#ifdef ASURA_VECTOR_RESTORE_DEBUG_NEW
+#undef ASURA_VECTOR_RESTORE_DEBUG_NEW
 #include "Core/Asura_MemoryManagement_DebugOn.h"
+#endif
 
 namespace Asura_CollectionHelper_Serialisation {
 namespace Implementation {

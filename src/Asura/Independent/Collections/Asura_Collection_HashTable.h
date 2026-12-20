@@ -5,8 +5,10 @@
 #include "Collections/Asura_Pair.h"
 #include "Core/Asura_Maths.h"
 #include <new>
+#ifdef new
+#define ASURA_HASHTABLE_RESTORE_DEBUG_NEW
 #include "Core/Asura_MemoryManagement_DebugOff.h"
-
+#endif
 struct Asura_CollectionTag_UnsortedKeyData;
 
 // guess: parameter-passing trait matching PDB's by-value for scalars/pointers and const-ref for aggregates.
@@ -136,8 +138,6 @@ private:
     unsigned int Hash(KeyParamType xKey) const;
     unsigned int InsertReturningBucket(KeyParamType xKey, DataParamType xData);
 };
-
-
 
 
 
@@ -866,4 +866,7 @@ inline Asura_CollectionNode_HashTable<T1, T2>::Asura_CollectionNode_HashTable(Ke
 {
 }
 
+#ifdef ASURA_HASHTABLE_RESTORE_DEBUG_NEW
+#undef ASURA_HASHTABLE_RESTORE_DEBUG_NEW
 #include "Core/Asura_MemoryManagement_DebugOn.h"
+#endif

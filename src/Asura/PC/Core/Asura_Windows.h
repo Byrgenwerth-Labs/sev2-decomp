@@ -189,3 +189,5 @@ private:
 
 // match: 0x013F17B0
 inline bool Asura_Windows::GetIsCurrentWorkingDirectorySet() { return Asura_Windows::s_bIsCurrentWorkingDirectorySet; }
+// match: 0x013EF950
+inline HINSTANCE Asura_Windows::GetWindowhInstance() { return WindowhInstance; }

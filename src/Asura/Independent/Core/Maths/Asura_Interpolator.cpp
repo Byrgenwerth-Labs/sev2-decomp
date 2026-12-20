@@ -66,20 +66,31 @@ float Asura_Interpolate::GetInverseCurveValue(float fInput, Asura_Interpolate::C
     return fInvCurveValue;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00CFDB50
 template <>
 float Asura_Interpolator_Lerp<float>::Interpolate(const float &fValue0, const float &fValue1, const float fParametric)
 {
     return Asura_Maths::Lerp(fValue0, fValue1, fParametric);
 }
-
 // match: 0x00CFDBC0
 template <>
 int Asura_Interpolator_Lerp<int>::Interpolate(const int &iValue0, const int &iValue1, const float fParametric)
 {
     return Asura_Maths::Lerp(iValue0, iValue1, fParametric);
 }
-
 // match: 0x00CFDC20
 template <>
 Asura_Vector_2 Asura_Interpolator_Lerp<Asura_Vector_2>::Interpolate(const Asura_Vector_2 &xValue0, const Asura_Vector_2 &xValue1, const float fParametric)
@@ -88,7 +99,6 @@ Asura_Vector_2 Asura_Interpolator_Lerp<Asura_Vector_2>::Interpolate(const Asura_
     xReturnValue.Lerp(xValue1, fParametric);
     return xReturnValue;
 }
-
 // match: 0x00CFDE80
 template <>
 Asura_Vector_3 Asura_Interpolator_Lerp<Asura_Vector_3>::Interpolate(const Asura_Vector_3 &xValue0, const Asura_Vector_3 &xValue1, const float fParametric)
@@ -97,14 +107,12 @@ Asura_Vector_3 Asura_Interpolator_Lerp<Asura_Vector_3>::Interpolate(const Asura_
     xReturnValue.Lerp(xValue1, fParametric);
     return xReturnValue;
 }
-
 // match: 0x00CFDF40
 template <>
 Asura_RGBA Asura_Interpolator_Lerp<Asura_RGBA>::Interpolate(const Asura_RGBA &xValue0, const Asura_RGBA &xValue1, const float fParametric)
 {
     return xValue0.Lerp(xValue1, fParametric);
 }
-
 // match: 0x00CFE0D0
 template <>
 Asura_Euler_3 Asura_Interpolator_Lerp<Asura_Euler_3>::Interpolate(const Asura_Euler_3 &xValue0, const Asura_Euler_3 &xValue1, const float fParametric)
@@ -112,6 +120,7 @@ Asura_Euler_3 Asura_Interpolator_Lerp<Asura_Euler_3>::Interpolate(const Asura_Eu
     const float fOneMinusParam = 1.0f - fParametric;
     return xValue0 * fOneMinusParam + xValue1 * fParametric;
 }
+
 
 // match: 0x00CFE1F0
 void Asura_Interpolator_WrappedEulerLerp::SetTargetWithAngularVelocity(const Asura_Euler_3 &xTarget, float fAngularVelocity)
@@ -125,6 +134,8 @@ void Asura_Interpolator_WrappedEulerLerp::SetTargetWithAngularVelocity(const Asu
         SetTargetValue(xTarget, fDuration);
     }
 }
+
+
 
 // match: 0x00CFE330
 Asura_Euler_3 Asura_Interpolator_WrappedEulerLerp::Interpolate(const Asura_Euler_3 &xValue0, const Asura_Euler_3 &xValue1, const float fParametric)
@@ -143,6 +154,21 @@ Asura_Euler_3 Asura_Interpolator_WrappedEulerLerp::Interpolate(const Asura_Euler
     return xRet;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00CFE4F0
 Asura_Quat Asura_Interpolator_Slerp::Interpolate(const Asura_Quat &xValue0, const Asura_Quat &xValue1, const float fParametric)
 {
@@ -150,6 +176,7 @@ Asura_Quat Asura_Interpolator_Slerp::Interpolate(const Asura_Quat &xValue0, cons
     xReturnValue.Slerp(xValue1, fParametric);
     return xReturnValue;
 }
+
 
 // match: 0x00CFE5D0
 Asura_Quat Asura_Interpolator_NLerp::Interpolate(const Asura_Quat &xValue0, const Asura_Quat &xValue1, const float fParametric)
@@ -159,6 +186,7 @@ Asura_Quat Asura_Interpolator_NLerp::Interpolate(const Asura_Quat &xValue0, cons
     return xReturnValue;
 }
 
+
 // match: 0x00CFE6A0
 template <>
 float Asura_Interpolator_RotateVector<Asura_Vector_3>::GetAngleBetweenVectors(const Asura_Vector_3 &xValue0, const Asura_Vector_3 &xValue1) const
@@ -166,7 +194,6 @@ float Asura_Interpolator_RotateVector<Asura_Vector_3>::GetAngleBetweenVectors(co
     const float fDotProduct = xValue0 * xValue1;
     return Asura_Maths::ArcCosine(fDotProduct);
 }
-
 // match: 0x00CFE710
 template <>
 void Asura_Interpolator_RotateVector<Asura_Vector_3>::SetTargetValue(const Asura_Vector_3 &xTargetValue)
@@ -184,33 +211,6 @@ void Asura_Interpolator_RotateVector<Asura_Vector_3>::SetTargetValue(const Asura
     m_fDuration = fDuration;
     SetTargetValue(xTargetValue);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00CFE830
 template <>
 void Asura_Interpolator_RotateVector<Asura_Vector_3>::SetTargetWithAngularVelocity(const Asura_Vector_3 &xTarget, float fAngularVelocity)
@@ -223,6 +223,7 @@ void Asura_Interpolator_RotateVector<Asura_Vector_3>::SetTargetWithAngularVeloci
     }
     SetTargetValue(xTarget, fDuration);
 }
+
 
 // match: 0x00CFE960
 template <>
@@ -248,6 +249,10 @@ const Asura_Vector_3 &Asura_Interpolator_RotateVector<Asura_Vector_3>::Update()
     }
     return m_xCurrentValue;
 }
+
+
+
+
 
 // match: 0x00CFEBD0
 template <>

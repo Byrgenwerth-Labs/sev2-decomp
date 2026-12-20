@@ -899,6 +899,8 @@ inline Asura_Vector_3 Asura_Matrix_3x3::GetColumn1() const { return Asura_Vector
 
 
 
+
+
 // match: 0x00C10950
 inline bool Asura_Matrix_3x3::operator==(const Asura_Matrix_3x3 &xMat) const
 {
@@ -1867,8 +1869,6 @@ namespace Asura_Maths {
 // addr: 0x01A488A4
 extern const Asura_IntVector_2 ZeroIntVector2;
 }
-
-
 
 
 

@@ -188,6 +188,7 @@ public:
     typedef TCollection CollectionType;
     typedef typename TCollection::DataType DataType;
 
+    Asura_Iterator_RandomAccess();
     // match: 0x00D02160
     Asura_Iterator_RandomAccess(const Asura_Iterator_RandomAccess<TCollection> &xOther) : PARENT(xOther) {}
     // match: 0x00D04690
@@ -207,7 +208,6 @@ protected:
     // match: 0x00D25C50
     Asura_Iterator_RandomAccess(TCollection &xCollection, DataType &xInitialData) : PARENT(xCollection, xInitialData) {}
 };
-
 
 
 // match: 0x00D26FB0

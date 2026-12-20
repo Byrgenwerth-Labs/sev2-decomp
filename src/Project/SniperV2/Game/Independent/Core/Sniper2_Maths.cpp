@@ -29,8 +29,6 @@ using namespace Asura_Maths;
 
 
 
-
-
 // match: 0x01501810
 // Sniper2_Maths::ForceMajorAxisPositive
 bool Sniper2_Maths::ForceMajorAxisPositive(const Asura_AVector3 &xInput, Asura_AVector3 &xOutput)
@@ -50,6 +48,14 @@ bool Sniper2_Maths::ForceMajorAxisPositive(const Asura_AVector3 &xInput, Asura_A
     xOutput = xInput * fSign;
     return fSign < 0.0f;
 }
+
+
+
+
+
+
+
+
 
 // match: 0x01501A40
 // Sniper2_Maths::ExtractTurnFrom
@@ -117,16 +123,13 @@ void Sniper2_Maths::TurnLinearlyTowards(Asura_Euler_3 &xCurrent, const Asura_Eul
 {
     float fTargetTurn = xTarget[1];
     float fCurrentTurn = xCurrent[1];
-
     if (fTargetTurn - fCurrentTurn > Deg180) {
         fCurrentTurn += Deg360;
     }
     if (fTargetTurn - fCurrentTurn < -Deg180) {
         fCurrentTurn -= Deg360;
     }
-
     xCurrent[1] = fCurrentTurn;
-
     float fStep = Asura_Timers::GetGameTimeSlice() * fAngularVelocity;
     if (xCurrent[1] + fStep < xTarget[1]) {
         xCurrent[1] += fStep;
@@ -135,29 +138,22 @@ void Sniper2_Maths::TurnLinearlyTowards(Asura_Euler_3 &xCurrent, const Asura_Eul
     } else {
         xCurrent[1] = xTarget[1];
     }
-
     xCurrent[1] = Asura_Maths::RadiansToZeroCentredRange(xCurrent[1]);
 }
-
 // match: 0x015020F0
-// Sniper2_Maths::TurnExponentiallyTowards
-void Sniper2_Maths::TurnExponentiallyTowards(Asura_Euler_3 &xCurrent, const Asura_Euler_3 &xTarget, float fInitialAngularVelocity)
-{
+void Sniper2_Maths::TurnExponentiallyTowards(Asura_Euler_3 &xCurrent, const Asura_Euler_3 &xTarget, float fInitialAngularVelocity) {
     float fTargetTurn = xTarget[1];
     float fCurrentTurn = xCurrent[1];
-
     if (fTargetTurn - fCurrentTurn > Deg180) {
         fCurrentTurn += Deg360;
     }
     if (fTargetTurn - fCurrentTurn < -Deg180) {
         fCurrentTurn -= Deg360;
     }
-
     xCurrent[1] = fCurrentTurn;
     xCurrent += (xTarget - xCurrent) * Asura_Maths::Min<float>(Asura_Timers::GetGameTimeSlice() * fInitialAngularVelocity, 1.0f);
     xCurrent[1] = Asura_Maths::RadiansToZeroCentredRange(xCurrent[1]);
 }
-
 // match: 0x01502290
 // Sniper2_Maths::LinearlyTowards
 void Sniper2_Maths::LinearlyTowards(float &fCurrent, const float fTarget, const float fSpeed)
@@ -171,6 +167,10 @@ void Sniper2_Maths::LinearlyTowards(float &fCurrent, const float fTarget, const 
         fCurrent = fTarget;
     }
 }
+
+
+
+
 
 // match: 0x01502360
 // Sniper2_Maths::ExponentiallyTowards
@@ -186,6 +186,8 @@ void Sniper2_Maths::RayOffsetFromPoint(const Asura_Vector_3 &xRayOrigin, const A
     Asura_Vector_3 xDisplacement = xPoint - xRayOrigin;
     xOffset = (xRayDirection * (xDisplacement * xRayDirection)) - xDisplacement;
 }
+
+
 
 // match: 0x01502570
 // Sniper2_Maths::DrawLine
@@ -265,6 +267,7 @@ bool Sniper2_Maths::RayIntersectsOBB(const Asura_AVector3 &xRayOrigin, const Asu
     }
     return false;
 }
+
 // match: 0x01502CA0
 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_Maths::RayIntersectsOBB_AllowInside
@@ -315,6 +318,7 @@ bool Sniper2_Maths::RayIntersectsOBB_AllowInside(const Asura_AVector3 &xRayOrigi
     }
     return false;
 }
+
 // match: 0x015030D0
 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_Maths::PointInOBB
@@ -337,7 +341,6 @@ bool Sniper2_Maths::PointInOBB(const Asura_Vector_3 &xPosition, const Asura_OBB 
 
     return xBB.Contains(Asura_Vector_3(xOSPosition));
 }
-
 // match: 0x01503270
 // Sniper2_Maths::IsAngleInRange
 bool Sniper2_Maths::IsAngleInRange(float fAngle, float fACWBound, float fCWBound, float *pfLerpParametric)
@@ -361,6 +364,8 @@ bool Sniper2_Maths::IsAngleInRange(float fAngle, float fACWBound, float fCWBound
 
     return (fAngle >= fACWBound && fAngle <= fCWBound);
 }
+
+
 // match: 0x015033E0
 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_Maths::FindClosestPointOnEdge
@@ -371,6 +376,16 @@ void Sniper2_Maths::FindClosestPointOnEdge(const Asura_AVector3 &xPoint, const A
     float fDistanceAlongEgde = Asura_Maths::ClampToRange<float>((xPoint - xV0) * xEdgeDirection, 0.0f, fEdgeLength);
     xClosestPointOnEdge = xV0 + xEdgeDirection * fDistanceAlongEgde;
 }
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x01503550
 // Sniper2_Maths::OffsetDirectionInCone
@@ -425,6 +440,27 @@ Asura_Vector_3 Sniper2_Maths::OffsetDirectionInCone(const Asura_Vector_3 &xOrigi
     return xDirection;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x015038D0
 // Sniper2_Maths::CalculateProjectileDirection
 bool Sniper2_Maths::CalculateProjectileDirection(const Asura_Vector_3 &xStart, const Asura_Vector_3 &xEnd, float fGravity, float fSpeed, Asura_Vector_3 &xVelocity1, Asura_Vector_3 &xVelocity2)
@@ -475,6 +511,13 @@ bool Sniper2_Maths::CalculateProjectileDirection(const Asura_Vector_3 &xStart, c
     return true;
 }
 
+
+
+
+
+
+
+
 // match: 0x01503F60
 // Sniper2_Maths::NormaliseGuaranteed
 float Sniper2_Maths::NormaliseGuaranteed(Asura_Vector_3 &xVector)
@@ -486,6 +529,8 @@ float Sniper2_Maths::NormaliseGuaranteed(Asura_Vector_3 &xVector)
     }
     return fMag;
 }
+
+
 
 // match: 0x01504000
 // Sniper2_Maths::GetClosestPointOnLine
@@ -500,13 +545,16 @@ float Sniper2_Maths::GetClosestPointOnLine(const Asura_Vector_3 &xPos1, const As
          / (xPos2 - xPos1).MagnitudeSquared();
 }
 
+
+
+
+
 // match: 0x015041C0
 // Sniper2_Maths::GetPositionFromLineAndParameter
 void Sniper2_Maths::GetPositionFromLineAndParameter(const Asura_Vector_3 &xPos1, const Asura_Vector_3 &xPos2, const float fParam, Asura_Vector_3 &xOut)
 {
     xOut = xPos1 + (xPos2 - xPos1) * fParam;
 }
-
 // match: 0x01504250
 // Sniper2_Maths::RotateAround2DPoint
 void Sniper2_Maths::RotateAround2DPoint(const Asura_Vector_2 &xPivotPoint, Asura_Vector_2 &xPoint, float fRadians)
@@ -520,6 +568,10 @@ void Sniper2_Maths::RotateAround2DPoint(const Asura_Vector_2 &xPivotPoint, Asura
     xPoint.x = fNewX + xPivotPoint.x;
     xPoint.y = fNewY + xPivotPoint.y;
 }
+
+
+
+
 
 // match: 0x01504380
 // Sniper2_Maths::FindAngleBetweenTwoPoints
@@ -538,6 +590,21 @@ float Sniper2_Maths::FindAngleBetweenTwoPoints(const Asura_Vector_2 &xFirst, con
 
     return fAngle;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x01504550
 // Sniper2_Maths::ProjectWorldSpaceCoordinatesToScreenSpace
@@ -558,6 +625,15 @@ void Sniper2_Maths::ProjectWorldSpaceCoordinatesToScreenSpace(Asura_Vector_3 &xW
         xWorldPosition.z = -xWorldPosition.z;
     }
 }
+
+
+
+
+
+
+
+
+
 
 // match: 0x015046D0
 // Sniper2_Maths::ProjectToScreenEdge

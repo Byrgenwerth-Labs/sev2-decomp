@@ -1,32 +1,32 @@
 #pragma once
 
-
+#include "Collections/Asura_CollectionHelper_Iteration.h"
 
 // pdbx: class template (2 instances in PDB)
-namespace Asura_CollectionHelper_Algorithms { namespace Implementation {
+namespace Asura_CollectionHelper_Algorithms {
+namespace Implementation {
 template <typename T1, typename T2, typename T3>
 struct InsertDataHeldByIterator {
     bool operator()(T2 &, const T3 &);
 };
-} }
+}
 
+template <typename TItr, typename TKey, typename TComparisonFunctor>
+TItr LowerBound(const TItr &xBegin, const TItr &xEnd, const TKey &xKey, const TComparisonFunctor &xComparisonFunctor, Asura_IteratorTag_Forward)
+{
+    TItr xItr(xBegin);
+    if (xItr.IsIterating()) {
+        for (; xItr != xEnd && xComparisonFunctor(xItr.GetData(), xKey); xItr.Next()) {}
+    }
+    return xItr;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+template <typename TItr, typename TKey, typename TComparisonFunctor>
+TItr LowerBound(const TItr &xBegin, const TItr &xEnd, const TKey &xKey, const TComparisonFunctor &xComparisonFunctor)
+{
+    return LowerBound(xBegin, xEnd, xKey, xComparisonFunctor, typename TItr::CategoryType());
+}
+}
 
 
 
@@ -682,12 +682,5 @@ inline TIterator LowerBound(const TIterator &xBegin, const TIterator &xEnd, cons
         }
     }
     return xItr;
-}
-
-// match: 0x00D040B0
-template <typename TIterator, typename TKey, typename TCompare>
-inline TIterator LowerBound(const TIterator &xBegin, const TIterator &xEnd, const TKey &xKey, const TCompare &xComparisonFunctor)
-{
-    return LowerBound(xBegin, xEnd, xKey, xComparisonFunctor, typename TIterator::CategoryType());
 }
 }

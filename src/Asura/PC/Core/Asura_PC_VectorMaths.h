@@ -913,22 +913,6 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x012448A0
 inline bool Asura_AMatrix3x3::operator==(const Asura_AMatrix3x3 &xM) const
 {
@@ -2021,16 +2005,7 @@ public:
     Asura_AMatrix4x4(const Asura_Matrix_3x3 &, const Asura_Vector_3 &);
     Asura_AMatrix4x4(const Asura_AMatrix4x4 &);
     // match: 0x00CC6500
-    Asura_AMatrix4x4(const float fE11, const float fE12, const float fE13, const float fE14,
-                     const float fE21, const float fE22, const float fE23, const float fE24,
-                     const float fE31, const float fE32, const float fE33, const float fE34,
-                     const float fE41, const float fE42, const float fE43, const float fE44)
-    {
-        m_axColumns[0].SetElements(fE11, fE21, fE31, fE41);
-        m_axColumns[1].SetElements(fE12, fE22, fE32, fE42);
-        m_axColumns[2].SetElements(fE13, fE23, fE33, fE43);
-        m_axColumns[3].SetElements(fE14, fE24, fE34, fE44);
-    }
+    Asura_AMatrix4x4(const float fE11, const float fE12, const float fE13, const float fE14, const float fE21, const float fE22, const float fE23, const float fE24, const float fE31, const float fE32, const float fE33, const float fE34, const float fE41, const float fE42, const float fE43, const float fE44) { m_axColumns[0].SetElements(fE11, fE21, fE31, fE41); m_axColumns[1].SetElements(fE12, fE22, fE32, fE42); m_axColumns[2].SetElements(fE13, fE23, fE33, fE43); m_axColumns[3].SetElements(fE14, fE24, fE34, fE44); }
     void Identity();
     void Zero();
     void ToMatrix(Asura_Matrix_3x3 &) const;
@@ -2099,7 +2074,6 @@ public:
 private:
     Asura_AVector4 m_axColumns[4];
 };
-
 
 
 

@@ -23,7 +23,8 @@ public:
     static bool Checkpoint(int);
     static void SetCheckpointCallback(void (__cdecl *)(int));
     static void SetDumpFullInfoAtCheckpoint(bool);
-    static bool ShouldDumpFullInfoAtCheckpoint();
+    // match: 0x00CCF720
+    static bool ShouldDumpFullInfoAtCheckpoint() { return s_bDumpFullInfoAtCheckpoint; }
     static void DumpMallocInfo(const char *, const char *, unsigned int);
     static void DumpMallocSummary(const char *, const char *);
     static void *Allocate(unsigned int, ASURA_MM_EVENT_ID, unsigned int, const char *, int, unsigned int, unsigned int);
@@ -124,6 +125,12 @@ inline void *__cdecl Asura_Allocate(unsigned int uNumBytes, const char *szFile, 
 inline void __cdecl Asura_Deallocate(void *pMem, const char *szFile, int iLine)
 {
     Asura_MemoryManagement_System::Deallocate(pMem, ASURA_DEALLOC, szFile, iLine);
+}
+extern "C" {
+void *__cdecl Asura_C_Allocate(unsigned int uNumBytes, unsigned int uAlignment, const char *szFile, int iLine, unsigned int uReturnAddr);
+void __cdecl Asura_C_Deallocate(void *pMem, const char *szFile, int iLine);
+void *__cdecl Asura_C_UtilityAllocate(unsigned int uNumBytes);
+void __cdecl Asura_C_UtilityDeallocate(void *pMem);
 }
 
 // addr: 0x00B4F530

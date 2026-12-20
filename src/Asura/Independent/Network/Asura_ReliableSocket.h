@@ -45,28 +45,45 @@ enum ASURA_RELIABLE_SOCKET_LISTENER_STATE {
 // pdbx: 0x9D6F, 12 bytes, vtable 0x01986C50
 class Asura_ReliableSocket_Client {
 public:
-    virtual ~Asura_ReliableSocket_Client(); // vtable +0x00
+    // match: 0x010854C0
+    virtual ~Asura_ReliableSocket_Client() {} // vtable +0x00
     virtual bool Connect(const Asura_NetAddress &, Asura_NetPort &, const void *, const unsigned short) = 0; // vtable +0x04
     virtual void Disconnect(const bool, const ASURA_RELIABLE_SOCKET_DISCONNECT_REASON) = 0; // vtable +0x08
     virtual void Update() = 0; // vtable +0x0C
     virtual bool SendMessageA(const unsigned short, const unsigned short, const void *) = 0; // vtable +0x10
     virtual ASURA_RELIABLE_SOCKET_CLIENT_STATE GetState() = 0; // vtable +0x14
-    virtual bool GetConnectionAddress(Asura_NetAddress &xAddress, Asura_NetPort &xPort) const; // vtable +0x18
+    // match: 0x01085410
+    virtual bool GetConnectionAddress(Asura_NetAddress &xAddress, Asura_NetPort &xPort) const { return false; } // vtable +0x18
     bool IsActive();
     bool IsConnected();
     void SetCallback_Disconnection(void (__cdecl *pfnCallback)(ASURA_RELIABLE_SOCKET_DISCONNECT_REASON));
     void SetCallback_Message(void (__cdecl *pfnCallback)(unsigned short, unsigned short, const char *));
     static Asura_ReliableSocket_Client *Create(bool bForceTCP);
 protected:
-    Asura_ReliableSocket_Client();
+    // match: 0x010853B0
+    Asura_ReliableSocket_Client() : m_pfnCallback_Disconnection(NULL), m_pfnCallback_Message(NULL) {}
     /* 0x0004 */ void (__cdecl *m_pfnCallback_Disconnection)(ASURA_RELIABLE_SOCKET_DISCONNECT_REASON);
     /* 0x0008 */ void (__cdecl *m_pfnCallback_Message)(unsigned short, unsigned short, const char *);
 };
 
+#include "Debugging/Asura_Assert.h"
+
+
+
+// match: 0x014199E0
+template<typename T>
+const T *Asura_ReliableSocket_CheckAndExtractData(const void *pData, const unsigned int uDataSize)
+{
+    bool bSizeOK = (uDataSize == sizeof(T));
+    ASURA_ASSERTF(bSizeOK, "Invalid message payload. Size of data (%d) does not match type (%d)", uDataSize, sizeof(T));
+    return bSizeOK ? static_cast<const T *>(pData) : NULL;
+}
+
 // pdbx: 0x9DA5, 20 bytes, vtable 0x01986D3C
 class Asura_ReliableSocket_Listener {
 public:
-    virtual ~Asura_ReliableSocket_Listener(); // vtable +0x00
+    // match: 0x01086130
+    virtual ~Asura_ReliableSocket_Listener() {} // vtable +0x00
     virtual bool Listen(const Asura_NetPort &) = 0; // vtable +0x08
     virtual bool Listen(const Asura_NetAddress &, const Asura_NetPort &) = 0; // vtable +0x04
     virtual void Close() = 0; // vtable +0x0C
@@ -86,7 +103,14 @@ public:
     virtual bool PrintConnectionDetails(Asura_ReliableConnectionID xConnectionID, wchar_t *wszBuffer, const unsigned int uBufferSize) const; // vtable +0x30
     static Asura_ReliableSocket_Listener *Create(bool bEnableAuthentication);
 protected:
-    Asura_ReliableSocket_Listener();
+    // match: 0x01086040
+    Asura_ReliableSocket_Listener()
+        : m_pfnCallback_Connection(NULL),
+          m_pfnCallback_InitialData(NULL),
+          m_pfnCallback_Disconnection(NULL),
+          m_pfnCallback_Message(NULL)
+    {
+    }
     /* 0x0004 */ int (__cdecl *m_pfnCallback_Connection)(const Asura_ReliableConnectionID &, unsigned short, const char *);
     /* 0x0008 */ void (__cdecl *m_pfnCallback_InitialData)(const Asura_ReliableConnectionID &);
     /* 0x000C */ void (__cdecl *m_pfnCallback_Disconnection)(const Asura_ReliableConnectionID &, ASURA_RELIABLE_SOCKET_DISCONNECT_REASON);
@@ -147,12 +171,14 @@ private:
 // pdbx: 0x9D7B, 4 bytes
 class Asura_NetPort {
 public:
-    Asura_NetPort();
+    // match: 0x01085500
+    Asura_NetPort() : m_usPort(0), m_usVPort(0) {}
     Asura_NetPort(unsigned short usPort);
     void Set(unsigned short usPort);
     void Set(unsigned short, unsigned short);
     unsigned short GetPort() const;
-    unsigned short GetVPort() const;
+    // match: 0x014137F0
+    unsigned short GetVPort() const { return m_usVPort; }
 private:
     void Platform_Set(unsigned short usPort);
     /* 0x0000 */ unsigned short m_usPort;
@@ -163,7 +189,7 @@ private:
 class Asura_ReliableConnectionID {
 public:
     Asura_ReliableConnectionID();
-    Asura_ReliableConnectionID(unsigned int uInitialValue);
+    explicit Asura_ReliableConnectionID(unsigned int uInitialValue);
     int AsInt() const;
     bool IsValid() const;
     void Invalidate();
