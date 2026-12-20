@@ -1273,468 +1273,468 @@ float Asura_Font_System::GetTextWidth(const wchar_t *wszString, const unsigned i
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01155B00
-// stop: incomplete: partial lift
+// stop: CRC awcCursor/ucIgnore scope id differs (0 bytes differ)
 // Asura_Font_System::PrintLongString
 bool Asura_Font_System::PrintLongString(const wchar_t *pcString, const Asura_Bounding_Rectangle *pxClipRect, float fXOffset, float fYOffset, const float fLineSpacing, float fScale, const unsigned int uColour, const unsigned int uFormat, const int *piCursorPos, const Asura_Bounding_Rectangle *pxJustificationRect)
 {
-    // pdbx: partial lift (36 of 870 instructions unrecognised)
-    const Asura_ViewingArea *pxViewArea;
-    const Asura_Font *pxFont;
-    float fPlatformYScale;
-    float fCharacterHeight;
-    const wchar_t *wszLeftToPrint;
-    float fTextHeight = 0.0f;
-    bool bStartOnPixelBoundary;
-    bool bDrawnAnything;
-    bool bDrawnCursor;
-    float fGlyphScale;
-    float fRectWidthPixels;
-    float fRectHeightPixels;
-    bool bStringEnded;
-    float fLineHeight;
-    float x;
-    float y;
-    const wchar_t *wszNextBit;
-    static const wchar_t awcCursor[2];
-    static unsigned char ucIgnore;
-    float fUnadjustedX;
-    float fUnadjustedY;
-    int iNumWordsRemaining;
-    float fStartX;
-    float fWordSpacingRemaining;
-    float fLineWidth;
-    float fEndY;
-    bool bPrintHyphen;
-    float fSpacingForLastChar;
-    bool bPrevCharWasSpace;
-    const Asura_Font_GlyphPage *pxGlyphPage;
-    const Asura_Font_Glyph *pxThisGlyph;
-    wchar_t wCurChar;
-    bool bSpace;
-    float fAdditionalSpacing;
-    int iCurrentPos;
-    wchar_t wHyphen;
     Asura_Font_System::s_uCharacterColour = uColour;
     Asura_Font_System::s_uStringColour = Asura_Font_System::s_uCharacterColour;
     Asura_Font_System::s_uCharacterFormat = uFormat;
-    bDrawnAnything = false;
-    bDrawnCursor = true;
+    bool bDrawnAnything = false;
+    bool bDrawnCursor = true;
     if (piCursorPos != NULL) {
-        bDrawnCursor = CursorIsVisible() == 0;
+        bDrawnCursor = !CursorIsVisible();
     }
     if (!Asura_Font_System::s_bAnyFontHasLoaded) {
         return false;
     }
     if (pcString == NULL) {
-        if (piCursorPos != NULL) {
-            if (bDrawnCursor) {
-                return false;
-            } else {
-                pcString = awcCursor;
-                bDrawnCursor = true;
+        if (piCursorPos == NULL || bDrawnCursor) {
+            return false;
+        } else {
+            static const wchar_t awcCursor[2] = L"_";
+            pcString = awcCursor;
+            bDrawnCursor = true;
+        }
+    }
+    fScale *= Asura_Font_System::GetInlinedScaleFactor(pcString);
+    const float fGlyphScale = fScale;
+    const Asura_Font *pxFont = Asura_Font_System::s_apxFontStorage[Asura_Font_System::s_iCurrentFontHandle];
+    fScale *= pxFont->m_fFontScale;
+    const float fPlatformYScale = Asura_Font_System::s_bUsePlatformYScaleFactor ? Asura_Font_System::GetPlatformYScaleFactor() : 1.0f;
+    const float fCharacterHeight = pxFont->GetFontHeight() * fScale * fPlatformYScale;
+    const float fLineHeight = fCharacterHeight * fLineSpacing;
+    Asura_Bounding_Rectangle xClipPixelRect;
+    Asura_Font_System::GetPixelClipRectAndScaleOffsets(xClipPixelRect, fXOffset, fYOffset, pxClipRect, uFormat);
+    Asura_Bounding_Rectangle xJustificationPixelRect;
+    if (pxJustificationRect != NULL) {
+        Asura_Font_System::GetPixelClipRectAndScaleOffsets(xJustificationPixelRect, fXOffset, fYOffset, pxJustificationRect, uFormat);
+    } else {
+        xJustificationPixelRect = xClipPixelRect;
+    }
+    const float fRectWidthPixels = xJustificationPixelRect.MaxX - xJustificationPixelRect.MinX;
+    const float fRectHeightPixels = xJustificationPixelRect.MaxY - xJustificationPixelRect.MinY;
+    if (fRectWidthPixels <= 0.0f || fRectHeightPixels <= 0.0f) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        ASURA_ASSERT(fRectWidthPixels >= 0.f && fRectHeightPixels >= 0.f, "Invalid Rectangle");
+        return false;
+    }
+    float fTextHeight = Asura_Font_System::GetTextHeight(pcString, uFormat, fCharacterHeight, fRectWidthPixels, fScale, fLineHeight);
+    float x = Asura_Font_System::s_fMaxPrintedXCoord = fXOffset;
+    float y = Asura_Font_System::s_fLastPrintedYHeight = fYOffset;
+    if (uFormat & 0x100) {
+        if (uFormat & 0x80) {
+            x = 0.0f;
+        }
+        x += xJustificationPixelRect.MinX;
+        y += xJustificationPixelRect.MinY;
+    }
+    if (uFormat & 0x40) {
+        if (uFormat & 0x100) {
+            y += (fRectHeightPixels - fTextHeight) * 0.5f;
+        } else {
+            y -= 0.5f * fTextHeight;
+        }
+    }
+    if (uFormat & 0x20) {
+        if (uFormat & 0x100) {
+            y += fRectHeightPixels - fTextHeight;
+        } else {
+            y -= fTextHeight;
+        }
+        Asura_Font_System::s_fLastPrintedYHeight = y;
+    }
+    const bool bStartOnPixelBoundary = dbg_bUseExactPixelBoundaries || ((uFormat & 0x10000) != 0);
+    {
+        float fUnadjustedX = x;
+        float fUnadjustedY = y;
+        x = AdjustCoordToWholePixel(x, bStartOnPixelBoundary);
+        y = AdjustCoordToWholePixel(y, bStartOnPixelBoundary);
+        if (bStartOnPixelBoundary) {
+            if (fUnadjustedX >= xJustificationPixelRect.MinX && x < xJustificationPixelRect.MinX) {
+                x += 1.0f;
             }
-            fScale = Asura_Font_System::GetInlinedScaleFactor(pcString) * fScale;
-            fGlyphScale = fScale;
-            pxFont = Asura_Font_System::s_apxFontStorage[Asura_Font_System::s_iCurrentFontHandle];
-            fScale = fScale * pxFont->m_fFontScale;
-            
-            fPlatformYScale = 1.0f;
-            fCharacterHeight = pxFont->GetFontHeight() * fScale * fPlatformYScale;
-            fLineHeight = fCharacterHeight * fLineSpacing;
-            Asura_Bounding_Rectangle xClipPixelRect;
-            Asura_Font_System::GetPixelClipRectAndScaleOffsets(xClipPixelRect, fXOffset, fYOffset, pxClipRect, uFormat);
-            Asura_Bounding_Rectangle xJustificationPixelRect;
-            if (pxJustificationRect != NULL) {
-                Asura_Font_System::GetPixelClipRectAndScaleOffsets(xJustificationPixelRect, fXOffset, fYOffset, pxJustificationRect, uFormat);
-            } else {
-                xJustificationPixelRect.MinX = xClipPixelRect.MinX;
-                xJustificationPixelRect.MinY = xClipPixelRect.MinY;
-                xJustificationPixelRect.MaxX = xClipPixelRect.MaxX;
-                xJustificationPixelRect.MaxY = xClipPixelRect.MaxY;
-            }
-            fRectWidthPixels = xJustificationPixelRect.MaxX - xJustificationPixelRect.MinX;
-            fRectHeightPixels = xJustificationPixelRect.MaxY - xJustificationPixelRect.MinY;
-            if (0.0f < fRectWidthPixels) {
-                if (0.0f >= fRectHeightPixels) {
-                    ASURA_ASSERT(fRectWidthPixels >= 0.f && fRectHeightPixels >= 0.f, "Invalid Rectangle");
-                    return false;
-                }
-                fTextHeight = Asura_Font_System::GetTextHeight(pcString, uFormat, fCharacterHeight, fRectWidthPixels, fScale, fLineHeight);
-                Asura_Font_System::s_fMaxPrintedXCoord = fXOffset;
-                x = Asura_Font_System::s_fMaxPrintedXCoord;
-                Asura_Font_System::s_fLastPrintedYHeight = fYOffset;
-                y = Asura_Font_System::s_fLastPrintedYHeight;
-                // unrec +0x02B6: je 0x1155dfc
-                // unrec +0x02C0: je 0x1155dd2
-                x = 0.0f;
-                x = x + xJustificationPixelRect.MinX;
-                y = y + xJustificationPixelRect.MinY;
-                // unrec +0x0302: je 0x1155e5c
-                // unrec +0x030C: je 0x1155e38
-
-
-                y = (fRectHeightPixels - fTextHeight) * 0.5f + y;
-
-                // unrec +0x0336: jmp 0x1155e5c
-
-                y = y - 0.5f * fTextHeight;
-
-
-
-
-                // unrec +0x0362: je 0x1155eb8
-
-
-                // unrec +0x036C: je 0x1155e90
-
-                y = fRectHeightPixels - fTextHeight + y;
-
-                // unrec +0x038E: jmp 0x1155ea8
-
-                y = y - fTextHeight;
-
-
-                Asura_Font_System::s_fLastPrintedYHeight = y;
-
-
-
-
-
-                
-                bStartOnPixelBoundary = true;
-                fUnadjustedX = x;
-                fUnadjustedY = y;
-                x = AdjustCoordToWholePixel(x, bStartOnPixelBoundary);
-                y = AdjustCoordToWholePixel(y, bStartOnPixelBoundary);
-
-
-                if (bStartOnPixelBoundary) {
-
-                    if (fUnadjustedX >= xJustificationPixelRect.MinX && xJustificationPixelRect.MinX > x) {
-                        x = x + 1.0f;
-                    }
-                    if (fUnadjustedY >= xJustificationPixelRect.MinY && xJustificationPixelRect.MinY > y) {
-                        y = y + 1.0f;
-                    }
-                }
-
-
-                wszLeftToPrint = pcString;
-                wszNextBit = NULL;
-                bStringEnded = false;
-
-                while (!bStringEnded) {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                    // unrec +0x04EE: je 0x1156002
-                    // unrec +0x0500: jmp 0x1156012
-                    wszNextBit = Asura_Font_System::FindSplitPoint_Unscaled(wszLeftToPrint, LargeFloat, fScale, &fLineWidth, &iNumWordsRemaining, &bPrintHyphen);
-                    bStringEnded = *wszNextBit == 0;
-                    fStartX = x;
-                    y = AdjustCoordToWholePixel(y, false);
-                    fEndY = y + fCharacterHeight;
-
-
-                    // unrec +0x05A8: je 0x1156102
-
-
-                    // unrec +0x05B2: je 0x11560de
-
-                    fStartX = (fRectWidthPixels - fLineWidth) * 0.5f + fStartX;
-
-                    // unrec +0x05DC: jmp 0x1156102
-
-                    fStartX = fStartX - 0.5f * fLineWidth;
-
-
-
-
-
-                    // unrec +0x0608: je 0x115614e
-
-
-                    // unrec +0x0612: je 0x1156136
-
-                    fStartX = fRectWidthPixels - fLineWidth + fStartX;
-
-                    // unrec +0x0634: jmp 0x115614e
-
-                    fStartX = fStartX - fLineWidth;
-
-
-
-                    if (bStartOnPixelBoundary) {
-
-                        fStartX = AdjustCoordToWholePixel(fStartX, bStartOnPixelBoundary);
-                    }
-
-
-
-
-
-
-                    // unrec +0x0681: je 0x11561c0
-                    if (iNumWordsRemaining > 1 && !bStringEnded) {
-                        // unrec +0x069D: movzx ecx, word ptr [eax - 2]
-                        // unrec +0x06A1: cmp ecx, 0xa
-                        // unrec +0x06A4: je 0x11561c0
-                        fWordSpacingRemaining = fRectWidthPixels - fLineWidth;
-                    } else {
-                        fWordSpacingRemaining = 0.0f;
-
-
-                        iNumWordsRemaining = 0;
-                    }
-
-
-
-                    if (xJustificationPixelRect.MaxY >= y && fEndY >= xJustificationPixelRect.MinY) {
-
-                        bPrevCharWasSpace = false;
-                        fSpacingForLastChar = 0.0f;
-
-
-                        pxGlyphPage = NULL;
-                        // unrec +0x071F: jmp 0x1156230
-                        wszLeftToPrint = wszLeftToPrint + 1;
-                        if (wszLeftToPrint >= wszNextBit) {
-                            while (bStringEnded && !bDrawnCursor && xJustificationPixelRect.MaxX >= fStartX) {
-                                wCurChar = *wszLeftToPrint;
-                                if (wszLeftToPrint >= wszNextBit) {
-
-                                    wCurChar = 95;
-                                    bDrawnCursor = true;
-                                }
-
-                                if (wCurChar == 10) {
-
-
-
-
-
-                                    continue;
-                                }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                                pxThisGlyph = pxFont->GetGlyphData(wCurChar, uFormat, &pxGlyphPage, true, true);
-                                if (pxThisGlyph == NULL) {
-
-                                    continue;
-                                }
-
-                                fStartX = fStartX + fSpacingForLastChar;
-
-
-
-
-                                bSpace = wCurChar == 32;
-
-
-
-
-
-
-                                if (bSpace && !bPrevCharWasSpace && fWordSpacingRemaining != 0.0f) {
-
-
-
-                                    ASURA_ASSERT(iNumWordsRemaining, "");
-
-                                    iNumWordsRemaining = iNumWordsRemaining - 1;
-
-
-                                    if (iNumWordsRemaining > 1) {
-
-                                        fAdditionalSpacing = (float)Asura_Maths::FloatToInt_Near(fWordSpacingRemaining / (float)iNumWordsRemaining);
-                                        ASURA_ASSERT(fAdditionalSpacing <= fWordSpacingRemaining, "");
-
-                                    } else {
-
-
-
-                                        fAdditionalSpacing = (float)Asura_Maths::FloatToInt_Chop(fWordSpacingRemaining);
-                                    }
-
-                                    fStartX = fStartX + fAdditionalSpacing;
-                                    fWordSpacingRemaining = fWordSpacingRemaining - fAdditionalSpacing;
-                                }
-
-                                bPrevCharWasSpace = bSpace;
-
-
-                                fStartX = AdjustCoordToWholePixel(fStartX, false);
-                                // unrec +0x09AF: jne 0x11565df
-
-                                if (Asura_Font_System::s_bNextGlyphRequiresProjectRender) {
-
-                                    bDrawnAnything = bDrawnAnything | Asura_Font_System::Project_PrintChar(&xClipPixelRect, fStartX, y, fGlyphScale, uColour, wCurChar);
-
-                                } else {
-
-                                    bDrawnAnything = bDrawnAnything | Asura_Font_System::PrintChar(&xClipPixelRect, fStartX, y, fScale, uColour, pxThisGlyph, pxGlyphPage);
-                                }
-
-
-                                if (piCursorPos != NULL && !bDrawnCursor) {
-
-                                    iCurrentPos = wszLeftToPrint - pcString >> 1;
-                                    if (iCurrentPos == *piCursorPos) {
-
-                                        pxThisGlyph = pxFont->GetGlyphData(95, uFormat, &pxGlyphPage, true, true);
-                                        if (pxThisGlyph != NULL) {
-
-                                            Asura_Font_System::PrintChar(&xClipPixelRect, fStartX, y, fScale, uColour, pxThisGlyph, pxGlyphPage);
-                                        }
-                                        bDrawnCursor = true;
-                                    }
-                                }
-
-
-                                fStartX = Asura_Font_System::GetWidthOfChar_Unscaled(wCurChar, fScale) + fStartX;
-
-
-
-
-
-                                fSpacingForLastChar = Asura_Font_System::GetCharSpacing(wCurChar, wszLeftToPrint[1], fScale);
-                            }
-
-                            if (bPrintHyphen) {
-
-                                wHyphen = 45;
-
-                                pxThisGlyph = pxFont->GetGlyphData(wHyphen, uFormat, &pxGlyphPage, true, true);
-
-                                // unrec +0x0B86: movzx edx, word ptr [ecx - 2]
-                                // unrec +0x0B8A: push edx
-                                // unrec +0x0B8B: call 0xb08504
-                                // unrec +0x0B93: fadd dword ptr [ebp - 0x134]
-                                // unrec +0x0B99: push ecx
-                                // unrec +0x0B9A: fstp dword ptr [esp]
-                                // unrec +0x0B9D: call 0x1152fd0
-                                // unrec +0x0BA5: fstp dword ptr [ebp - 0x134]
-                                // unrec +0x0BB3: jne 0x115674a
-                                if (Asura_Font_System::s_bNextGlyphRequiresProjectRender) {
-                                    bDrawnAnything = bDrawnAnything | Asura_Font_System::Project_PrintChar(&xClipPixelRect, fStartX, y, fGlyphScale, uColour, wHyphen);
-                                } else {
-                                    bDrawnAnything = bDrawnAnything | Asura_Font_System::PrintChar(&xClipPixelRect, fStartX, y, fScale, uColour, pxThisGlyph, pxGlyphPage);
-                                }
-                                fStartX = Asura_Font_System::GetWidthOfChar_Unscaled(wHyphen, fScale) + fStartX;
-                            }
-                            Asura_Font_System::s_fLastPrintedXCoord = fStartX;
-                            if (fStartX > Asura_Font_System::s_fMaxPrintedXCoord) {
-                                Asura_Font_System::s_fMaxPrintedXCoord = fStartX;
-                            }
-                            // unrec +0x0CA6: je 0x1156852
-
-
-
-
-                            ASURA_ASSERT(fWordSpacingRemaining < 1.0f, "");
-
-
-
-
-
-
-
-
-                            ASURA_ASSERT(iNumWordsRemaining <= 1, "");
-
-
-
-
-                            y = y + fLineHeight;
-
-                            wszLeftToPrint = wszNextBit;
-                            // unrec +0x0D73: jmp 0x1155fd7
-
-
-                            // unrec +0x0D7E: jne 0x1156890
-
-                            Asura_Font_System::s_fLastPrintedYHeight = y;
-
-
-                            pxViewArea = Asura_Camera::GetViewingArea();
-                            // unrec +0x0DA1: je 0x11569a2
-                            if (pxViewArea != NULL) {
-                                Asura_Font_System::s_fLastPrintedYHeight = Asura_Font_System::s_fLastPrintedYHeight - (float)Asura_Viewport::GetHeight() * pxViewArea->m_fYOffset;
-                                Asura_Font_System::s_fLastPrintedYHeight = Asura_Font_System::s_fLastPrintedYHeight / ((float)Asura_Viewport::GetHeight() * pxViewArea->m_fHeight);
-
-                                Asura_Font_System::s_fLastPrintedXCoord = Asura_Font_System::s_fLastPrintedXCoord - (float)Asura_Viewport::GetWidth() * pxViewArea->m_fXOffset;
-                                Asura_Font_System::s_fLastPrintedXCoord = Asura_Font_System::s_fLastPrintedXCoord / ((float)Asura_Viewport::GetWidth() * pxViewArea->m_fWidth);
-
-                                Asura_Font_System::s_fMaxPrintedXCoord = Asura_Font_System::s_fMaxPrintedXCoord - (float)Asura_Viewport::GetWidth() * pxViewArea->m_fXOffset;
-                                Asura_Font_System::s_fMaxPrintedXCoord = Asura_Font_System::s_fMaxPrintedXCoord / ((float)Asura_Viewport::GetWidth() * pxViewArea->m_fWidth);
-                            }
-
-                            // unrec +0x0EA8: je 0x1156a01
-
-                            Asura_Font_System::s_fLastPrintedYHeight = Asura_Font_System::s_fLastPrintedYHeight / (float)Asura_Viewport::GetHeight();
-                            Asura_Font_System::s_fLastPrintedXCoord = Asura_Font_System::s_fLastPrintedXCoord / (float)Asura_Viewport::GetWidth();
-                            Asura_Font_System::s_fMaxPrintedXCoord = Asura_Font_System::s_fMaxPrintedXCoord / (float)Asura_Viewport::GetWidth();
-
-
-
-
-
-
-
-                        }
-                    }
-                }
+            if (fUnadjustedY >= xJustificationPixelRect.MinY && y < xJustificationPixelRect.MinY) {
+                y += 1.0f;
             }
         }
     }
+    const wchar_t *wszLeftToPrint = pcString;
+    const wchar_t *wszNextBit = NULL;
+    bool bStringEnded = false;
+    while (!bStringEnded) {
+        float fLineWidth;
+        int iNumWordsRemaining;
+        bool bPrintHyphen;
+        wszNextBit = Asura_Font_System::FindSplitPoint_Unscaled(wszLeftToPrint, (uFormat & 0x80) ? fRectWidthPixels : LargeFloat, fScale, &fLineWidth, &iNumWordsRemaining, &bPrintHyphen);
+        bStringEnded = (*wszNextBit == 0);
+        float fStartX = x;
+        y = AdjustCoordToWholePixel(y, false);
+        float fEndY = y + fCharacterHeight;
+        if (uFormat & 4) {
+            if (uFormat & 0x100) {
+                fStartX += (fRectWidthPixels - fLineWidth) * 0.5f;
+            } else {
+                fStartX -= 0.5f * fLineWidth;
+            }
+        }
+        if (uFormat & 8) {
+            if (uFormat & 0x100) {
+                fStartX += fRectWidthPixels - fLineWidth;
+            } else {
+                fStartX -= fLineWidth;
+            }
+        }
+        if (bStartOnPixelBoundary) {
+            fStartX = AdjustCoordToWholePixel(fStartX, bStartOnPixelBoundary);
+        }
+        float fWordSpacingRemaining;
+        if ((uFormat & 0x800) && iNumWordsRemaining > 1 && !bStringEnded && wszNextBit[-1] != L'\n') {
+            fWordSpacingRemaining = fRectWidthPixels - fLineWidth;
+        } else {
+            fWordSpacingRemaining = 0.0f;
+            iNumWordsRemaining = 0;
+        }
+        if (y <= xJustificationPixelRect.MaxY && fEndY >= xJustificationPixelRect.MinY) {
+            bool bPrevCharWasSpace = false;
+            float fSpacingForLastChar = 0.0f;
+            const Asura_Font_GlyphPage *pxGlyphPage = NULL;
+            const Asura_Font_Glyph *pxThisGlyph;
+            for (; (wszLeftToPrint < wszNextBit || (bStringEnded && !bDrawnCursor)) && fStartX <= xJustificationPixelRect.MaxX; wszLeftToPrint++) {
+                wchar_t wCurChar = *wszLeftToPrint;
+                if (wszLeftToPrint >= wszNextBit) {
+                    wCurChar = L'_';
+                    bDrawnCursor = true;
+                }
+                if (wCurChar == L'\n') {
+                    continue;
+                }
+                pxThisGlyph = pxFont->GetGlyphData(wCurChar, uFormat, &pxGlyphPage, true, true);
+                if (pxThisGlyph == NULL) {
+                    continue;
+                }
+                fStartX += fSpacingForLastChar;
+                {
+                    bool bSpace = (wCurChar == L' ');
+                    if (bSpace && !bPrevCharWasSpace && fWordSpacingRemaining != 0.0f) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                        ASURA_ASSERT(iNumWordsRemaining, "");
+                        iNumWordsRemaining--;
+                        float fAdditionalSpacing;
+                        if (iNumWordsRemaining > 1) {
+                            fAdditionalSpacing = (float)Asura_Maths::FloatToInt_Near(fWordSpacingRemaining / (float)iNumWordsRemaining);
+
+
+
+                            ASURA_ASSERT(fAdditionalSpacing <= fWordSpacingRemaining, "");
+                        } else {
+                            fAdditionalSpacing = (float)Asura_Maths::FloatToInt_Chop(fWordSpacingRemaining);
+                        }
+                        fStartX += fAdditionalSpacing;
+                        fWordSpacingRemaining -= fAdditionalSpacing;
+                    }
+                    bPrevCharWasSpace = bSpace;
+                }
+                fStartX = AdjustCoordToWholePixel(fStartX, false);
+                if ((uFormat & 0x400) == 0) {
+                    if (Asura_Font_System::s_bNextGlyphRequiresProjectRender) {
+                        bDrawnAnything |= Asura_Font_System::Project_PrintChar(&xClipPixelRect, fStartX, y, fGlyphScale, uColour, wCurChar);
+                    } else {
+                        bDrawnAnything |= Asura_Font_System::PrintChar(&xClipPixelRect, fStartX, y, fScale, uColour, pxThisGlyph, pxGlyphPage);
+                    }
+                    if (piCursorPos != NULL && !bDrawnCursor) {
+                        int iCurrentPos = wszLeftToPrint - pcString;
+                        if (iCurrentPos == *piCursorPos) {
+                            pxThisGlyph = pxFont->GetGlyphData(L'_', uFormat, &pxGlyphPage, true, true);
+                            if (pxThisGlyph != NULL) {
+                                Asura_Font_System::PrintChar(&xClipPixelRect, fStartX, y, fScale, uColour, pxThisGlyph, pxGlyphPage);
+                            }
+                            bDrawnCursor = true;
+                        }
+                    }
+                }
+                fStartX += Asura_Font_System::GetWidthOfChar_Unscaled(wCurChar, fScale);
+                fSpacingForLastChar = Asura_Font_System::GetCharSpacing(wCurChar, wszLeftToPrint[1], fScale);
+            }
+            if (bPrintHyphen) {
+                wchar_t wHyphen = L'-';
+                pxThisGlyph = pxFont->GetGlyphData(wHyphen, uFormat, &pxGlyphPage, true, true);
+                fStartX = AdjustCoordToWholePixel(fStartX + Asura_Font_System::GetCharSpacing(wszLeftToPrint[-1], wHyphen, fScale), false);
+                if ((uFormat & 0x400) == 0) {
+                    if (Asura_Font_System::s_bNextGlyphRequiresProjectRender) {
+                        bDrawnAnything |= Asura_Font_System::Project_PrintChar(&xClipPixelRect, fStartX, y, fGlyphScale, uColour, wHyphen);
+                    } else {
+                        bDrawnAnything |= Asura_Font_System::PrintChar(&xClipPixelRect, fStartX, y, fScale, uColour, pxThisGlyph, pxGlyphPage);
+                    }
+                }
+                fStartX += Asura_Font_System::GetWidthOfChar_Unscaled(wHyphen, fScale);
+            }
+            Asura_Font_System::s_fLastPrintedXCoord = fStartX;
+            if (fStartX > Asura_Font_System::s_fMaxPrintedXCoord) {
+                Asura_Font_System::s_fMaxPrintedXCoord = fStartX;
+            }
+            if (uFormat & 0x800) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                ASURA_ASSERT(fWordSpacingRemaining < 1.0f, "");
+
+
+
+
+
+
+
+
+                ASURA_ASSERT(iNumWordsRemaining <= 1, "");
+            }
+        }
+        y += fLineHeight;
+        wszLeftToPrint = wszNextBit;
+    }
+    if ((uFormat & 0x20) == 0) {
+        Asura_Font_System::s_fLastPrintedYHeight = y;
+    }
+    const Asura_ViewingArea *pxViewArea = Asura_Camera::GetViewingArea();
+    if ((uFormat & 0x10) && pxViewArea != NULL) {
+        Asura_Font_System::s_fLastPrintedYHeight -= (float)Asura_Viewport::GetHeight() * pxViewArea->m_fYOffset;
+        Asura_Font_System::s_fLastPrintedYHeight /= (float)Asura_Viewport::GetHeight() * pxViewArea->m_fHeight;
+        Asura_Font_System::s_fLastPrintedXCoord -= (float)Asura_Viewport::GetWidth() * pxViewArea->m_fXOffset;
+        Asura_Font_System::s_fLastPrintedXCoord /= (float)Asura_Viewport::GetWidth() * pxViewArea->m_fWidth;
+        Asura_Font_System::s_fMaxPrintedXCoord -= (float)Asura_Viewport::GetWidth() * pxViewArea->m_fXOffset;
+        Asura_Font_System::s_fMaxPrintedXCoord /= (float)Asura_Viewport::GetWidth() * pxViewArea->m_fWidth;
+    }
+    if (uFormat & 1) {
+        Asura_Font_System::s_fLastPrintedYHeight /= (float)Asura_Viewport::GetHeight();
+        Asura_Font_System::s_fLastPrintedXCoord /= (float)Asura_Viewport::GetWidth();
+        Asura_Font_System::s_fMaxPrintedXCoord /= (float)Asura_Viewport::GetWidth();
+    }
     return bDrawnAnything;
-} // pdbx: the closing brace's line entry is line 1755
-// pdbx: overlap: the first line entry of Asura_Font_System::DefaultRenderSpecialEffects is line 1759, but line 1761 is the first free one
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
