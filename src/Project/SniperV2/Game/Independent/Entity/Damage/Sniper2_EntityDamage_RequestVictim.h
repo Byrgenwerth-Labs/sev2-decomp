@@ -266,6 +266,7 @@ public:
 
 // pdbx: 0xF55D, 72 bytes, vtable 0x019E778C
 class Sniper2_EntityDamage_RequestRadial : public Sniper2_EntityDamage_RequestSpatial {
+    friend class Sniper2_Message_EntityDamage_RequestRadial;
 public:
     Sniper2_EntityDamage_RequestRadial();
     Sniper2_EntityDamage_RequestRadial(const Asura_Vector_3 &xOrigin, const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const unsigned int uFromGuid, const unsigned int uFromMarkerPointHash, const float fTimeStamp, const float finitialDamage, const float fMaxImpulseStrength, const unsigned int uIgnoreGuid, const float fRadiusFor100PercentDamage, const float fRadiusFor0PercentDamage, const bool bPerformLOSTest, const unsigned int uCollisionTypeHash, unsigned int uParentGuid, const bool bSecondary, unsigned int uDamageTicket);
@@ -317,4 +318,43 @@ private:
 inline Sniper2_EntityDamage_Request::Sniper2_EntityDamage_Request(const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const float fInitialDamage, const unsigned int uFromGuid, const unsigned int uFromMarkerPointHash, const float fTimeStamp, const unsigned int uParentGuid, unsigned int uDamageTicket)
     : Sniper2_EntityDamage(uTypeHash, uWeaponBPHash, fInitialDamage, uFromGuid, fTimeStamp, uParentGuid, uDamageTicket), m_uFromMarkerPointHash(uFromMarkerPointHash)
 {
+}
+
+// match: 0x016077A0
+inline Sniper2_EntityDamage_Request &Sniper2_EntityDamage_Request::operator=(const Sniper2_EntityDamage_Request &xOther)
+{
+    m_uFromMarkerPointHash = xOther.m_uFromMarkerPointHash;
+    Sniper2_EntityDamage::operator=(xOther);
+    return *this;
+}
+
+// match: 0x016070F0
+inline Sniper2_EntityDamage_RequestSpatial::Sniper2_EntityDamage_RequestSpatial()
+{
+}
+
+// match: 0x01607710
+inline Sniper2_EntityDamage_RequestSpatial &Sniper2_EntityDamage_RequestSpatial::operator=(const Sniper2_EntityDamage_RequestSpatial &xOther)
+{
+    m_fMaxImpulseStrength = xOther.m_fMaxImpulseStrength;
+    m_uIgnoreGuid = xOther.m_uIgnoreGuid;
+    m_uCollisionTypeHash = xOther.m_uCollisionTypeHash;
+    Sniper2_EntityDamage_Request::operator=(xOther);
+    return *this;
+}
+
+// match: 0x01607080
+inline Sniper2_EntityDamage_RequestRadial::Sniper2_EntityDamage_RequestRadial()
+{
+}
+
+// match: 0x01607670
+inline Sniper2_EntityDamage_RequestRadial &Sniper2_EntityDamage_RequestRadial::operator=(const Sniper2_EntityDamage_RequestRadial &xOther)
+{
+    m_fRadiusFor100PercentDamage = xOther.m_fRadiusFor100PercentDamage;
+    m_fRadiusFor0PercentDamage = xOther.m_fRadiusFor0PercentDamage;
+    m_bPerformLOSTest = xOther.m_bPerformLOSTest;
+    m_xOrigin = xOther.m_xOrigin;
+    Sniper2_EntityDamage_RequestSpatial::operator=(xOther);
+    return *this;
 }
