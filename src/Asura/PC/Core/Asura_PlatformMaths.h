@@ -322,4 +322,16 @@ static inline int FloatToInt_Chop(float f)
     return _mm_cvttss_si32(_mm_load_ss(&f));
 }
 
+// match: 0x011718C0
+static inline float Floor(float f)
+{
+    return floorf(f);
+}
+
+// match: 0x01171860
+static inline float Round(float f)
+{
+    return Floor(f + 0.5f);
+}
+
 }

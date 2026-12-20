@@ -90,3 +90,10 @@ private:
 
     enum { NULL_STRING_CHUNK = 0x00FFFF00 };
 };
+
+unsigned int Asura_PrintfToBfr(char *szBfr, const char *szFormat, char *xArgs, unsigned int uMaxChars, bool bForceNul);
+
+class Asura_StringUtil {
+public:
+    static unsigned int GetLength(const char *szString);
+};
