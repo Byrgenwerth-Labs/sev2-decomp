@@ -59,7 +59,16 @@ public:
     static Asura_Physics_RigidBody_ObjectMesh *CreateCuboid(const Asura_Bounding_Box &);
     static Asura_Physics_RigidBody_ObjectMesh *CreateCuboid(float, float, float);
     static Asura_Physics_RigidBody_ObjectMesh *CreateHexahedron(float, float);
-    static void Destroy(Asura_Physics_RigidBody_ObjectMesh *);
+    // match: 0x010FB220
+    static void Destroy(Asura_Physics_RigidBody_ObjectMesh *pxMesh)
+    {
+        delete[] pxMesh->m_pxVertexPositions;
+        delete[] pxMesh->m_pxVertexNormals;
+        delete[] pxMesh->m_pxEdges;
+        delete[] pxMesh->m_pxFaceNormals;
+        delete[] pxMesh->m_pusFaceVertexIndices;
+        delete pxMesh;
+    }
     unsigned int GetNumberOfVertices() const;
     const Asura_AVector3 &GetVertexPosition(unsigned int) const;
     const Asura_AVector3 &GetVertexNormal(unsigned int) const;
@@ -192,7 +201,11 @@ public:
     const Asura_CollisionMesh *GetCollisionMesh() const { return m_pxCollisionMesh; }
     Asura_Physics_RigidBodyDefinition(const Asura_Collision_Object *);
     Asura_Physics_RigidBodyDefinition();
-    ~Asura_Physics_RigidBodyDefinition();
+    // match: 0x010FB1C0
+    ~Asura_Physics_RigidBodyDefinition()
+    {
+        Asura_Physics_RigidBody_ObjectMesh::Destroy(m_pxObjectMesh);
+    }
     Asura_Physics_RigidBody_ObjectMesh *m_pxObjectMesh;
 private:
     float m_fOBBHalfExtentsX;

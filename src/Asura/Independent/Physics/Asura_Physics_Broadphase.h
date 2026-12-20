@@ -21,7 +21,8 @@ public:
     static void AddConsoleCmdsAndVars();
     static bool DoesBoundingBoxIntersectObjects(const Asura_Bounding_Box &xAABB, const int iHandleOfObjectToIgnore, const bool bIgnoreDynamic, const bool bIgnoreStatic);
     static bool DoesBoundingBoxIntersectObjects(const Asura_OBB &xOBB, const int iHandleOfObjectToIgnore, const bool bIgnoreDynamic, const bool bIgnoreStatic);
-    static void NotifyOfChangeToStaticObjects();
+    // match: 0x010F99A0
+    static void NotifyOfChangeToStaticObjects() { s_bStaticObjectsChanged = true; }
     static void ResetStaticBroadphase();
     static void ResetExternalControlBroadphase();
     static void ResetDynamicBroadphase();
