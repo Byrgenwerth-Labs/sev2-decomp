@@ -16,8 +16,10 @@ public:
     virtual ~Asura_ServerEntity_ObjectiveMarker();
     static Asura_Entity *Create(unsigned int uGuid);
     static void Create(unsigned int uGuid, Asura_Chunk_Stream &xStream);
-    virtual bool CanBeSavedToChunk() const;
-    virtual bool GetHasCreateMessage() const;
+    // match: 0x00E0A860
+    virtual bool CanBeSavedToChunk() const { return true; }
+    // match: 0x00E0A8A0
+    virtual bool GetHasCreateMessage() const { return true; }
     virtual void MakeCreateMessage(unsigned int uRequestingClient, bool bSendGuaranteed);
     virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const; // vtable +0x7C
     virtual bool HandleMessage(const Asura_Message *pxMessage);
@@ -36,8 +38,8 @@ protected:
     /* 0x003C */ Asura_VolumeGroup *m_pxVolumeGroup;
     /* 0x0040 */ bool m_bIsBreadcrumb;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
-    static const unsigned int uMIN_SUPPORTED_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 2;
+    static const unsigned int uMIN_SUPPORTED_CHUNK_VERSION = 0;
 public:
     typedef Asura_Entity_Server PARENT;
 private:
