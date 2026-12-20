@@ -8,8 +8,7 @@ class Asura_Vector_3;
 class Axon_Behaviour_Movement;
 class Axon_Brain;
 
-// guess: Axon_Behaviour_BTA_MoveAwayFrom: out-of-line functions in Axon_Behaviour_BTA_MoveAwayFrom.cpp (14)
-// pdbx: 0x50DF, 84 bytes, vtable 0x01A152A8
+// vtable: 0x01A152A8
 class Axon_Behaviour_BTA_MoveAwayFrom : public Axon_Behaviour_BTA_Base {
 public:
     enum State {
@@ -40,5 +39,5 @@ protected:
     /* 0x0044 */ Asura_Vector_3 m_xPathfindBasePos;
     /* 0x0050 */ int m_iState;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

@@ -1084,8 +1084,8 @@ Sniper2_Actor_AnimStateData_Directional_Region::Sniper2_Actor_AnimStateData_Dire
         m_afAngle[u] = 0.0f; m_auTweenOnAnimFlags[u] = 0u; m_apxAnimData[u] = NULL;
     }
 }
+
 // match: 0x016E80A0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Sniper2_Actor_AnimStateData_Directional_Region::~Sniper2_Actor_AnimStateData_Directional_Region() {
     for (unsigned int u = 0u; u < m_uNumAnims; u = u + 1) {
         delete m_apxAnimData[u];

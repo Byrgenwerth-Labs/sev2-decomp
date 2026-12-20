@@ -7,8 +7,7 @@ class Asura_Vector_2;
 class Axon_BehaviourParams_BTD_Dbg_OutputToActor;
 class Axon_Brain;
 
-// guess: Axon_Behaviour_BTD_Dbg_OutputToActor: out-of-line functions in Axon_Behaviour_BTD_Dbg_OutputToActor.cpp (8)
-// pdbx: 0x533F, 60 bytes, vtable 0x01A1A540
+// vtable: 0x01A1A540
 class Axon_Behaviour_BTD_Dbg_OutputToActor : public Axon_Behaviour_BTD_Base {
 public:
     typedef Axon_Behaviour_BTD_Base PARENT;
@@ -23,5 +22,5 @@ protected:
     virtual void Update(const float fTimeslice);
     virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos);
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

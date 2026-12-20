@@ -425,9 +425,9 @@ public:
         delete m_pxBPIter;
     }
     void Restart(unsigned int uTypeHash);
+
     // match: 0x00C07560
-    void Restart()
-    {
+    void Restart() {
         delete m_pxBPTypeIter;
         m_pxBPTypeIter = NULL;
         delete m_pxBPIter;

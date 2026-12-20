@@ -1,0 +1,24 @@
+#pragma once
+
+#include "Behaviour/BehaviourTypes/BT/Conditions/Axon_Behaviour_BTC_Base.h"
+
+class Asura_Chunk_Stream;
+class Asura_Vector_2;
+class Axon_Brain;
+class Axon_Project_Brain;
+
+// pdbx: 0x16F96, 68 bytes, vtable 0x019CFAD8
+class Sniper2_Behaviour_BTC_IsAtEmergePoint : public Axon_Behaviour_BTC_Base {
+public:
+    typedef Axon_Behaviour_BTC_Base PARENT;
+    Sniper2_Behaviour_BTC_IsAtEmergePoint(Axon_Brain &xBrain);
+    virtual bool IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const;
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+protected:
+    virtual bool CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext);
+    virtual Axon_Project_Brain &GetActorBrain(); // vtable +0x7C
+private:
+    static const unsigned int uCURRENT_CHUNK_VERSION;
+    virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos);
+};

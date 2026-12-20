@@ -57,8 +57,10 @@ public:
     static void Dedicated_SetMaxPlayers(unsigned int uPlayers);
     static unsigned int Dedicated_GetTimeLimitSecs();
     static unsigned int Dedicated_GetScoreLimit();
-    static bool Dedicated_CanStartGame();
-    static void Dedicated_RequestStartGame();
+    // match: 0x017DA490
+    static bool Dedicated_CanStartGame() { return CanStartGame(); }
+    // match: 0x017DA4E0
+    static void Dedicated_RequestStartGame() { RequestStartGame(); }
     static void Dedicated_CreateLobby();
     // match: 0x01654C30
     // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
@@ -269,6 +271,15 @@ protected:
     static unsigned int s_uDefaultMaxPlayers;
     static unsigned char s_ucDefaultGametype;
 };
+
+// match: 0x017D9BD0
+inline void Sniper2_FrontEnd_Lobby::Dedicated_ResetLobbySettings() { s_xLobbySettings.Reset(); }
+// match: 0x017DA780
+inline unsigned int Sniper2_FrontEnd_Lobby::Dedicated_GetMaxPlayers() { return s_xLobbySettings.m_uMaxPlayers; }
+// match: 0x017DA7C0
+inline unsigned int Sniper2_FrontEnd_Lobby::Dedicated_GetTimeLimitSecs() { return s_xLobbySettings.m_xBinaryData.m_uTimeLimitSecs; }
+// match: 0x017DA800
+inline unsigned int Sniper2_FrontEnd_Lobby::Dedicated_GetScoreLimit() { return s_xLobbySettings.m_xBinaryData.m_uScoreLimit; }
 
 // guess: Sniper2_Lobby_Player_Data: read by 6 modules; narrowest common header (21 readers)
 // pdbx: 0x249B4, 16 bytes

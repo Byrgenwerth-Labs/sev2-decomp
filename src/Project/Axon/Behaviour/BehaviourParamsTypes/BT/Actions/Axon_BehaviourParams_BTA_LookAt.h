@@ -14,7 +14,8 @@ public:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+    // match: 0x0181B0A0
+    static const char *GetTypeNameStatic() { return "Look At"; }
     /* 0x0020 */ Axon_MetaValue m_xLookAt;
     /* 0x0040 */ unsigned int m_uMarkerHashID;
     /* 0x0044 */ Axon_MetaValue m_xTolerance;

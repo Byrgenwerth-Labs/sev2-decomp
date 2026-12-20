@@ -150,8 +150,11 @@ vtables (the `??_7` publics whose contribution is the module's) that the object 
   file under `src\` changed since `<git-rev>` (default: `git merge-base HEAD main`): duplicate inline or template
   function definitions within one header (ignoring distinct overloads and mutually exclusive `#if`/`#else` branches),
   duplicate annotations (`// match:`, `// data:`, `// vtable:` within a file or across `src\`, and duplicate
-  `// addr:` in one file), and `linecheck` opening-brace / header-range shifts against the PDB. Exits `1` on any
-  duplicate definition or annotation, `0` when none are found, and `2` on git or setup errors.
+  `// addr:` in one file), and `linecheck` opening-brace / header-range shifts against the PDB. Shifts are separated
+  into pre-existing `SHIFT` lines and newly introduced `NEWSHIFT` lines (functions whose opening brace — or header
+  range — matched the PDB at `<git-rev>` or in either parent of the merge, `HEAD`/`MERGE_HEAD` or `HEAD^1`/`HEAD^2`,
+  and does not now). Exits `1` on any duplicate definition or annotation, `0` when none are found, and `2` on git
+  or setup errors.
 
 ## The precompiled header
 
@@ -411,11 +414,15 @@ exact mechanism:
   to 16 bytes of alignment padding (`sub esp`, `lea edi`, `mov ecx`, `add esp`). Instruction opcodes, named locals
   and relocations stay identical.
 
-**Detection.** When a `DIFF` function has the same contribution size, clean relocations (and matching relocation CRC
-when comparable), identical trailing data and identical instructions modulo a 1-to-1 bijection of unnamed temporary
-`[ebp - disp]` / `[esp + disp]` slots outside the PDB's named locals (`locals.tsv` + `types.tsv`, allowing a
-consistent `<= 0x10`-byte frame alignment shift), `match.exe` keeps the status `DIFF` (it is not a match) and tags
-the detail `temp layout: $T wrap (N slots[, frame ±0x10])` in normal output, `--summary`, `--diff` and `--diff-all`.
+**Detection.** When a `DIFF` function has the same contribution size, clean relocations, identical trailing data and
+identical instructions modulo a 1-to-1 bijection of unnamed temporary `[ebp - disp]`, `[esp + disp]` or (in
+SSE-aligned frames established with `mov ebx, esp` + `and esp/ebx, -N`) `[ebx ± disp]` slots outside the PDB's named
+locals (`locals.tsv` + `types.tsv`, including `regrel [ebx+...]`, allowing a consistent `<= 0x10`-byte frame
+alignment shift), `match.exe` keeps the status `DIFF` (it is not a match) and tags the detail
+`temp layout: $T wrap (N slots[, frame ±0x10])` in normal output, `--summary`, `--diff` and `--diff-all`. When the
+relocations all resolve cleanly but `reloc_crc` also differs (e.g. shifted `$LN` labels or local-static scopes), it
+tags `temp layout: $T wrap (N slots[, frame ±0x10]; reloc CRC differs)` and `--diff` prints the relocation CRC
+diagnostics, while `--temp-stops` stops only functions whose `reloc_crc` also agrees.
 
 **Measuring the offset (`--temp-offset`).** `match.exe src/<path>.cpp --temp-offset` compiles the unit once in a
 scratch folder with `-FAs` to read every function's `$T<id>` list, solves analytically for the set of counter

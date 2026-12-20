@@ -147,3 +147,5 @@ struct Asura_Blackboard_Var_Ref {
     /* 0x0000 */ unsigned int m_uBlackboardTemplateHashID;
     /* 0x0004 */ unsigned int m_uBlackboardVarHashID;
 };
+
+Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Blackboard_Var_Ref &xBBVarRef);

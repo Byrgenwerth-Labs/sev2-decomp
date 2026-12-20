@@ -1,0 +1,230 @@
+#pragma once
+
+#include "Actor/Sniper2_Actor_AnimStateData.h"
+#include "AnimTemplates/Axon_Gamescene_AnimSequenceData.h"
+#include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
+#include "Entity/PhysicalObject/Sniper2_PhysicalObject_Messages.h"
+
+class Asura_BitPacker;
+class Asura_BitUnpacker;
+class Asura_NetMsg;
+class Asura_Quat;
+class Asura_Vector_3;
+class Sniper2_ServerEntity_Actor;
+
+// pdbx: 0x11D09, 4 bytes
+class Sniper2_Message_Actor_RequestTurn {
+public:
+    void SetTurnAngle(float fTurnAngle);
+    float GetTurnAngle() const;
+private:
+    /* 0x0000 */ float m_fTurnAngle;
+};
+
+// pdbx: 0x24BE5, 72 bytes
+class Sniper2_Message_ActorPlayerCommands {
+public:
+    Sniper2_Message_ActorPlayerCommands(const Sniper2_ClientEntity_Actor &xActor);
+    Sniper2_Message_ActorPlayerCommands(Asura_BitUnpacker &xUnpacker);
+protected:
+    Sniper2_Message_ActorPlayerCommands();
+private:
+    Sniper2_Message_ActorPlayerCommands(const Sniper2_Message_ActorPlayerCommands &);
+public:
+    void FillActor(const Sniper2_ClientEntity_Actor &xActor);
+    void Pack(Asura_BitPacker &xPacker) const;
+    void Unpack(Asura_BitUnpacker &xUnpacker);
+    const Asura_Vector_3 &GetAimDirection() const;
+    const Asura_Vector_3 &GetVelocity() const;
+    const Asura_Vector_3 &GetPosition() const;
+    const Asura_Quat &GetOrientation() const;
+    Sniper2_MovementSpeed GetMovementSpeed() const;
+    Sniper2_CoverState GetCoverState() const;
+    bool IsCrouching() const;
+    bool IsProne() const;
+    bool IsIncapacitated() const;
+    bool IsAiming() const;
+    bool IsFalling() const;
+    bool IsUsingBinoculars() const;
+    bool IsIdleForFidget() const;
+    bool IsAtWindow() const;
+    Sniper2_ActorStance GetStanceCoverTransitionPending() const;
+protected:
+    /* 0x0000 */ Asura_Vector_3 m_xAimDirection;
+    /* 0x000C */ Asura_Vector_3 m_xVelocity;
+    /* 0x0018 */ Asura_Vector_3 m_xPosition;
+    /* 0x0024 */ Asura_Quat m_xOrientation;
+    /* 0x0034 */ Sniper2_MovementSpeed m_eMovementSpeed;
+    /* 0x0038 */ Sniper2_CoverState m_eCoverState;
+    /* 0x003C */ bool m_bAiming;
+    /* 0x003D */ bool m_bIsUsingBinoculars;
+    /* 0x003E */ bool m_bCrouching;
+    /* 0x003F */ bool m_bProne;
+    /* 0x0040 */ bool m_bIncapacitated;
+    /* 0x0041 */ bool m_bFalling;
+    /* 0x0042 */ bool m_bIsIdleForFidget;
+    /* 0x0043 */ bool m_bAtWindow;
+    /* 0x0044 */ Sniper2_ActorStance m_eStanceCoverTransition;
+private:
+    Sniper2_Message_ActorPlayerCommands &operator=(const Sniper2_Message_ActorPlayerCommands &);
+};
+
+// pdbx: 0x11D37, 56 bytes
+class Sniper2_Message_ActorLaunchProjectile {
+public:
+    void SetClassification(unsigned short uClassification);
+    unsigned short GetClassification() const;
+    void SetGuid(unsigned int uGuid);
+    unsigned int GetGuid() const;
+    void SetPosition(const Asura_Vector_3 &xPosition);
+    const Asura_Vector_3 &GetPosition() const;
+    void SetOrientation(const Asura_Quat &xOrientation);
+    const Asura_Quat &GetOrientation() const;
+    void SetVelocity(const Asura_Vector_3 &xVelocity);
+    const Asura_Vector_3 &GetVelocity() const;
+    void SetDamageMultiplier(float fMultiplier);
+    float GetDamageMultiplier() const;
+    void SetTimer(float fTimer);
+    float GetTimer() const;
+private:
+    /* 0x0000 */ unsigned short m_uClassification;
+    /* 0x0004 */ unsigned int m_uGuid;
+    /* 0x0008 */ Asura_Vector_3 m_xPosition;
+    /* 0x0014 */ Asura_Quat m_xOrientation;
+    /* 0x0024 */ Asura_Vector_3 m_xVelocity;
+    /* 0x0030 */ float m_fDamageMultiplier;
+    /* 0x0034 */ float m_fTimer;
+    Sniper2_Message_ActorLaunchProjectile();
+    Sniper2_Message_ActorLaunchProjectile(const Sniper2_Message_ActorLaunchProjectile &);
+    ~Sniper2_Message_ActorLaunchProjectile();
+    Sniper2_Message_ActorLaunchProjectile &operator=(const Sniper2_Message_ActorLaunchProjectile &);
+};
+
+// pdbx: 0x24BE9, 172 bytes
+class Sniper2_Message_Actor_ClientUpdate : public Sniper2_Message_ActorPhysicalObject_ClientUpdate {
+public:
+    Sniper2_Message_Actor_ClientUpdate();
+private:
+    Sniper2_Message_Actor_ClientUpdate(const Sniper2_Message_Actor_ClientUpdate &);
+public:
+    void FillActor(const Sniper2_ServerEntity_Actor &xActor);
+    const Axon_Gamescene_AnimSequenceData &GetAnimSequenceData() const;
+    const Asura_Vector_3 &GetAimDirection() const;
+    const Asura_Vector_3 &GetMessageMovementDirection() const;
+    bool GetAimDirectionZPositive() const;
+    bool GetMovementDirectionZPositive() const;
+    Sniper2_MovementSpeed GetMovementSpeed() const;
+    Sniper2_CoverState GetCoverState() const;
+    bool IsPlayer() const;
+    bool IsAiming() const;
+    bool IsLookingThroughBins() const;
+    bool GetReady() const;
+    bool IsCrouching() const;
+    bool IsProne() const;
+    bool IsIncapacitated() const;
+    bool IsBeingResuscitated() const;
+    bool IsResuscitating() const;
+    bool IsAwareOfPlayer1() const;
+    bool IsAwareOfPlayer2() const;
+    bool ShouldForceMovementDirection() const;
+    bool IsFalling() const;
+    bool IsIdleForFidget() const;
+    bool IsPlayerAtWindow() const;
+    Sniper2_ActorStance GetStanceCoverTransitionPending() const;
+    float GetClientPosAndOriTime() const;
+    bool IsClientPosAndOriTimeValid() const;
+    bool ShouldMaskSounds() const;
+    unsigned int GetGroundType() const;
+    unsigned int GetPlayerInfoGuid() const;
+    unsigned int GetCurrentAITargetGuid() const;
+    unsigned int GetCurrentAlertState() const;
+    float GetPlayerVisionTimer(unsigned int uPlayer) const;
+    void SetPlayerVisionTimer(float fTimer, unsigned int uPlayer);
+    void SetIsAwareOfPlayer(bool bAware, unsigned int uPlayer);
+    bool GetPlayerOnGS2() const;
+    bool GetCorpseSearched() const;
+    bool GetInitiallyAlerted() const;
+    unsigned int GetForcedFidgetOverride() const;
+    bool GetIsTankCommander() const;
+    bool GetIsTruckDriver() const;
+    bool GetIsTruckFrontPassenger() const;
+    bool GetIsTruckTrooper1() const;
+    bool GetIsTruckTrooper2() const;
+    bool GetIsTruckTrooper3() const;
+    bool GetIsTruckTrooper4() const;
+    bool GetIsTruckTrooper5() const;
+    bool GetIsTruckTrooper6() const;
+    bool GetIsCarDriver() const;
+    bool GetIsCarFrontPassenger() const;
+    bool GetIsCarBackPassenger1() const;
+    bool GetIsCarBackPassenger2() const;
+    float GetIncapacitationEndTime() const;
+    float GetResuscitationEndTime() const;
+    static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
+    static void RegisterFields(Asura_NetMsg *pxNetMsg);
+    static unsigned char GetNumFields();
+    typedef Sniper2_Message_ActorPhysicalObject_ClientUpdate PARENT;
+private:
+    /* 0x0034 */ Axon_Gamescene_AnimSequenceData m_xAnimSequenceData;
+    /* 0x005C */ Asura_Vector_3 m_xAimDirection;
+    /* 0x0068 */ Asura_Vector_3 m_xMovementDirection;
+    /* 0x0074 */ Sniper2_MovementSpeed m_eMovementSpeed;
+    /* 0x0078 */ Sniper2_CoverState m_eCoverState;
+    union {
+        struct {
+            /* 0x007C:0 */ unsigned int m_bIsPlayer : 1;
+            /* 0x007C:1 */ unsigned int m_bAiming : 1;
+            /* 0x007C:2 */ unsigned int m_bIsUsingBinoculars : 1;
+            /* 0x007C:3 */ unsigned int m_bAimDirectionZPositive : 1;
+            /* 0x007C:4 */ unsigned int m_bMovementDirectionZPositive : 1;
+            /* 0x007C:5 */ unsigned int m_bClientPosAndOriTimeValid : 1;
+            /* 0x007C:6 */ unsigned int m_bReady : 1;
+            /* 0x007C:7 */ unsigned int m_bCrouching : 1;
+            /* 0x007C:8 */ unsigned int m_bProne : 1;
+            /* 0x007C:9 */ unsigned int m_bIncapacitated : 1;
+            /* 0x007C:10 */ unsigned int m_bBeingResuscitated : 1;
+            /* 0x007C:11 */ unsigned int m_bResuscitating : 1;
+            /* 0x007C:12 */ unsigned int m_bFalling : 1;
+            /* 0x007C:13 */ unsigned int m_bIsIdleForFidget : 1;
+            /* 0x007C:14 */ unsigned int m_bForceMovementDirection : 1;
+            /* 0x007C:15 */ unsigned int m_bMaskSounds : 1;
+            /* 0x007C:16 */ unsigned int m_bPlayerOnGS2 : 1;
+            /* 0x007C:17 */ unsigned int m_bIsAwareOfPlayer1 : 1;
+            /* 0x007C:18 */ unsigned int m_bIsAwareOfPlayer2 : 1;
+            /* 0x007C:19 */ unsigned int m_bIsPlayerAtWindow : 1;
+            /* 0x007C:20 */ unsigned int m_bCorpseSearched : 1;
+            /* 0x007C:21 */ unsigned int m_bIsInitiallyAlerted : 1;
+            /* 0x007C:22 */ unsigned int m_eStanceCoverTransition : 3;
+        };
+        /* 0x007C */ unsigned int m_uActorFlags;
+    };
+    union {
+        /* 0x0080 */ unsigned int m_uVehiclePassengerFlags;
+        struct {
+            /* 0x0080:0 */ unsigned int m_bIsTankCommander : 1;
+            /* 0x0080:1 */ unsigned int m_bIsTruckDriver : 1;
+            /* 0x0080:2 */ unsigned int m_bIsTruckFrontPassenger : 1;
+            /* 0x0080:3 */ unsigned int m_bIsTruckTrooper1 : 1;
+            /* 0x0080:4 */ unsigned int m_bIsTruckTrooper2 : 1;
+            /* 0x0080:5 */ unsigned int m_bIsTruckTrooper3 : 1;
+            /* 0x0080:6 */ unsigned int m_bIsTruckTrooper4 : 1;
+            /* 0x0080:7 */ unsigned int m_bIsTruckTrooper5 : 1;
+            /* 0x0080:8 */ unsigned int m_bIsTruckTrooper6 : 1;
+            /* 0x0080:9 */ unsigned int m_bIsCarDriver : 1;
+            /* 0x0080:10 */ unsigned int m_bIsCarFrontPassenger : 1;
+            /* 0x0080:11 */ unsigned int m_bIsCarBackPassenger1 : 1;
+            /* 0x0080:12 */ unsigned int m_bIsCarBackPassenger2 : 1;
+        };
+    };
+    /* 0x0084 */ unsigned char m_eGroundType;
+    /* 0x0088 */ float m_fClientPosAndOriTime;
+    /* 0x008C */ unsigned int m_uPlayerInfoGuid;
+    /* 0x0090 */ unsigned int m_uCurrentAlertState;
+    /* 0x0094 */ float m_fVisionTimer_Player1;
+    /* 0x0098 */ float m_fVisionTimer_Player2;
+    /* 0x009C */ unsigned int m_uForcedFidgetTemplateOverride;
+    /* 0x00A0 */ unsigned int m_uCurrentAITarget;
+    /* 0x00A4 */ float m_fIncapacitationEndTime;
+    /* 0x00A8 */ float m_fResuscitationEndTime;
+    Sniper2_Message_Actor_ClientUpdate &operator=(const Sniper2_Message_Actor_ClientUpdate &);
+};

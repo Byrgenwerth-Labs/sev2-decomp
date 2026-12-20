@@ -5,7 +5,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x74DD, 268 bytes, vtable 0x01A2009C
+// vtable: 0x01A2009C
 class Axon_BehaviourParams_BTC_RangeCheck : public Axon_BehaviourParams_BTC_Base {
 public:
     typedef Axon_BehaviourParams_BTC_Base PARENT;
@@ -13,8 +13,10 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+    // match: 0x0186A1D0
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x0186A220
+    static const char *GetTypeNameStatic() { return "Range Check"; }
     /* 0x0044 */ Axon_MetaValue m_xPositionOne;
     /* 0x0064 */ int m_iRangeCheckShape;
     /* 0x0068 */ int m_iRangeCheckMode;
@@ -24,5 +26,5 @@ public:
     /* 0x00CC */ Axon_MetaValue m_xHighLimitTwo;
     /* 0x00EC */ Axon_MetaValue m_xPositionTwo;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 3;
 };

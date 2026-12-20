@@ -226,28 +226,44 @@ static void load(Pick *pk, Tables *ts, const PathMap *map) {
 
 /* Mark what running lanes hold. A busy file is a saved `pick --lanes` output (or any text in that form): every
  * whitespace-separated word ending in ".obj" names a module, and every line "writes <path>" a header; both are
- * compared case-insensitively, a header with its repository-relative path or the path the PDB stores. */
+ * compared case-insensitively, a header with its repository-relative path, src-relative path, or PDB path. */
+void pick_parse_busy_text(const char *text, size_t len, const char *repo, StrMap *objs, StrMap *hdrs) {
+    char *repo_low = repo ? xstrdup(repo) : NULL;
+    if (repo_low) {
+        for (char *q = repo_low; *q; q++)
+            if (*q == '/') *q = '\\';
+        str_lower(repo_low);
+    }
+    StrList lines = str_split_lines(text, len);
+    for (size_t i = 0; i < lines.len; i++) {
+        char *line = str_trim(lines.data[i]);
+        str_lower(line);
+        if (str_prefix(line, "deferred") || str_prefix(line, "held")) continue; /* not given to any lane */
+        if (str_prefix(line, "writes") && (line[6] == ' ' || line[6] == '\t')) {
+            char *p = str_trim(line + 6);
+            if (*p && !str_prefix(p, "...")) {
+                for (char *q = p; *q; q++)
+                    if (*q == '/') *q = '\\';
+                while (str_prefix(p, ".\\")) p += 2;
+                if (repo_low && *repo_low && str_prefix(p, repo_low)) p += strlen(repo_low);
+                if (*p) smap_set(hdrs, p, 1);
+            }
+            continue;
+        }
+        for (char *w = strtok(line, " \t,;"); w; w = strtok(NULL, " \t,;"))
+            if (str_suffix(w, ".obj")) smap_set(objs, w, 1);
+    }
+    strlist_free(&lines);
+    free(repo_low);
+}
+
 static void load_busy(Pick *pk, const StrList *busy) {
     StrMap objs = {0}, hdrs = {0};
     for (size_t b = 0; b < busy->len; b++) {
-        u8 *data;
-        size_t size;
-        if (!fs_read(busy->data[b], &data, &size)) fatal("%s", err_msg());
-        char *text = xstrndup((const char *)data, size);
-        free(data);
-        StrList lines = str_split(text, '\n');
-        for (size_t i = 0; i < lines.len; i++) {
-            char *line = str_trim(lines.data[i]);
-            str_lower(line);
-            if (str_prefix(line, "deferred") || str_prefix(line, "held")) continue; /* not given to any lane */
-            if (str_prefix(line, "writes ")) {
-                smap_set(&hdrs, str_trim(line + 7), 1);
-                continue;
-            }
-            for (char *w = strtok(line, " \t"); w; w = strtok(NULL, " \t"))
-                if (str_suffix(w, ".obj")) smap_set(&objs, w, 1);
-        }
-        strlist_free(&lines);
+        char *text = NULL;
+        size_t size = 0;
+        if (!fs_read_text(busy->data[b], &text, &size, NULL)) fatal("%s", err_msg());
+        pick_parse_busy_text(text, size, pk->repo, &objs, &hdrs);
         free(text);
     }
     for (size_t i = 0; i < pk->mods.len; i++) {
@@ -260,7 +276,8 @@ static void load_busy(Pick *pk, const StrList *busy) {
         HFile *h = &pk->files.data[i];
         char *low = xstrdup(h->shown);
         str_lower(low);
-        if (smap_get(&hdrs, low) || smap_get(&hdrs, h->lower)) h->busy = true;
+        const char *no_src = str_prefix(low, "src\\") ? low + 4 : NULL;
+        if (smap_get(&hdrs, low) || smap_get(&hdrs, h->lower) || (no_src && smap_get(&hdrs, no_src))) h->busy = true;
         free(low);
     }
     smap_free(&objs);
@@ -387,8 +404,7 @@ static void print_lanes(const Pick *pk, Mod **picks, size_t n, u32 nlanes) {
             const Mod *x = ln->mods.data[i];
             printf("  %5u  %-44s %5u procs %7u bytes  score %6.1f\n", x->mod, x->object, x->procs, x->code, x->score);
         }
-        for (size_t i = 0; i < ln->owned.len && i < 40; i++) printf("    writes  %s\n", pk->files.data[ln->owned.data[i]].shown);
-        if (ln->owned.len > 40) printf("    writes  ... %zu more\n", ln->owned.len - 40);
+        for (size_t i = 0; i < ln->owned.len; i++) printf("    writes  %s\n", pk->files.data[ln->owned.data[i]].shown);
     }
     if (deferred.len) {
         printf("deferred (their missing headers belong to more than one lane): %zu modules:", deferred.len);
