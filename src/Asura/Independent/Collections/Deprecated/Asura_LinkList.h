@@ -157,7 +157,7 @@ public:
 
 
 
-
+    Asura_ListElt<T> *Push_Front(const T &xNew);
     Asura_ListElt<T> *Push_Back(const T &xNew) { return PushBack(xNew); }
     Asura_ListElt<T> *PushBack(const T &xNew)
     {
