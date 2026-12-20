@@ -2094,27 +2094,38 @@ static int test_rtc_diagnostic(const char *base_dir) {
 
     REQUIRE(write_table(pdb_dir, "modules.tsv",
                         "# mod\tobject\tsource\tcwd\tcmd\n"
-                        "0\tm.obj\tC:\\\\orig\\\\m.cpp\tC:\\\\orig\t-Od\n"
+                        "0\tm.obj\tC:\\\\orig\\\\m.cpp\tC:\\\\orig\t-Od -YuPCH.h\n"
                         "1\tother.obj\tC:\\\\orig\\\\other.cpp\tC:\\\\orig\t-Od\n"));
     REQUIRE(write_table(pdb_dir, "functions.tsv",
                         "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\tend_line\n"
                         "0x00401000\t1\t1\tgproc\tFoo::Run\t?Run@Foo@@QAEXXZ\t0\tm.obj\tc:\\\\orig\\\\m.cpp\t10\t10\n"
+                        "0x00401400\t1\t1\tgproc\tEarlyHelper\t?EarlyHelper@@YA_NXZ\t1\tother.obj\tc:\\\\orig\\\\early.h\t21\t21\n"
                         "0x00401500\t1\t1\tgproc\t_RTC_InitBase\t__RTC_InitBase\t1\tother.obj\t\t0\t0\n"
-                        "0x00401600\t1\t1\tgproc\tTrackData::TrackData\t??0TrackData@@QAE@XZ\t1\tother.obj\tc:\\\\orig\\\\track.h\t12\t12\n"));
+                        "0x00401600\t1\t1\tgproc\tTrackData::TrackData\t??0TrackData@@QAE@XZ\t1\tother.obj\tc:\\\\orig\\\\track.h\t12\t12\n"
+                        "0x00401700\t1\t1\tgproc\tMyStr::`vector deleting destructor'\t??_EMyStr@@QAEPAXI@Z\t1\tother.obj\t\t0\t0\n"
+                        "0x00401720\t1\t1\tgproc\tNameList::Clear\t?Clear@NameList@@QAEXXZ\t1\tother.obj\tc:\\\\orig\\\\track.h\t20\t20\n"));
     REQUIRE(write_table(pdb_dir, "publics.tsv",
                         "# va\tname\n"
                         "0x00401000\t?Run@Foo@@QAEXXZ\n"
+                        "0x00401400\t?EarlyHelper@@YA_NXZ\n"
                         "0x00401500\t__RTC_InitBase\n"
-                        "0x00401600\t??0TrackData@@QAE@XZ\n"));
+                        "0x00401600\t??0TrackData@@QAE@XZ\n"
+                        "0x00401700\t??_EMyStr@@QAEPAXI@Z\n"
+                        "0x00401720\t?Clear@NameList@@QAEXXZ\n"));
     REQUIRE(write_table(pdb_dir, "globals.tsv", "# va\tkind\tname\tmod\n"));
     REQUIRE(write_table(pdb_dir, "contribs.tsv",
                         "# va\tsize\tmod\tcharacteristics_hex\tdata_crc_hex\treloc_crc_hex\n"
-                        "0x00401000\t1\t0\t0x60501020\t0x00000000\t0x00000000\n"));
+                        "0x00401000\t1\t0\t0x60501020\t0x00000000\t0x00000000\n"
+                        "0x00401400\t1\t1\t0x60501020\t0x00000000\t0x00000000\n"));
     REQUIRE(write_table(pdb_dir, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+    REQUIRE(write_table(pdb_dir, "xrefs.tsv",
+                        "# target_va\ttarget_off\tkind\tvia\tva\tfunc_va\tholder_va\tholder_off\n"
+                        "0x00401700\t0\tcall\t\t0x00401721\t0x00401720\t0\t0\n"));
     REQUIRE(write_table(pdb_dir, "files.tsv",
                         "# mod\tobject\tindex\tfile\tchecksum_kind\tchecksum_hex\tlines\n"
                         "0\tm.obj\t0\tc:\\\\orig\\\\track.h\tmd5\t0123456789abcdef0123456789abcdef\t0\n"
-                        "0\tm.obj\t1\tc:\\\\orig\\\\m.cpp\tmd5\tfedcba9876543210fedcba9876543210\t1\n"));
+                        "0\tm.obj\t1\tc:\\\\orig\\\\early.h\tmd5\t11111111111111111111111111111111\t0\n"
+                        "0\tm.obj\t2\tc:\\\\orig\\\\m.cpp\tmd5\tfedcba9876543210fedcba9876543210\t1\n"));
     REQUIRE(write_table(pdb_dir, "types.tsv",
                         "# ti_hex\tkind\tname\tsize\tfwdref\tunique\tfields_hex\tdetail\tcomplete_hex\tproperty_hex\tndefs\n"
                         "0x1000\tclass\tMyStr\t4\t0\t\t\t\t\t\t1\n"
@@ -2200,15 +2211,38 @@ static int test_rtc_diagnostic(const char *base_dir) {
     REQUIRE(fs_read(out_path, &buf, &sz));
     CHECK(strstr((const char *)buf, "Foo::Run (selection 5 ASSOCIATIVE, module-owned)") != NULL);
     CHECK(strstr((const char *)buf, "has no .rtc contribution") != NULL);
+    CHECK(strstr((const char *)buf, "header early COMDAT") != NULL);
+    CHECK(strstr((const char *)buf, "EarlyHelper") != NULL);
+    CHECK(strstr((const char *)buf, "PCH ??_H ex-offset race: our object does not emit ??_H yet") != NULL);
     CHECK(strstr((const char *)buf, "TrackData") != NULL);
     CHECK(strstr((const char *)buf, "MyStr m_a[3]") != NULL);
+    CHECK(strstr((const char *)buf, "PCH ??_H race") != NULL);
     CHECK(strstr((const char *)buf, "included, inline ctor NOT defined") != NULL);
+    CHECK(strstr((const char *)buf, "NameList::Clear") != NULL);
+    CHECK(strstr((const char *)buf, "immediate ??_E") != NULL);
     free(buf);
     free(out_path);
 
-    /* Now define TrackData() inline in track.h and re-check -> must report "included, defined". */
+    /* Now define TrackData() inline in track.h and add ??_H to our object after Foo::Run -> must report
+     * "included, defined" and "emits ??_H AFTER unit code". */
     const char *hdr_def = "class TrackData {\npublic:\n    TrackData() {}\n};\n";
     REQUIRE(fs_write_atomic(hdr_path, hdr_def, strlen(hdr_def)));
+    CoffSection secs2[3] = {
+        secs[0],
+        secs[1],
+        {.name = ".text", .raw_size = 1, .characteristics = COFF_SCN_CNT_CODE | COFF_SCN_LNK_COMDAT, .data = code},
+    };
+    CoffSymbol syms2[5] = {
+        syms[0],
+        syms[1],
+        syms[2],
+        syms[3],
+        {.name = "??_H@YGXPAXIHP6EPAX0@Z@Z", .section = 3, .type = 0x20, .storage_class = COFF_CLASS_EXTERNAL},
+    };
+    obj.sections = secs2;
+    obj.nsections = 3;
+    obj.symbols = syms2;
+    obj.nsymbols = 5;
     out_path = path_join(dir, "diag2.txt");
     fp = fopen(out_path, "wb");
     REQUIRE(fp != NULL);
@@ -2216,6 +2250,7 @@ static int test_rtc_diagnostic(const char *base_dir) {
     fclose(fp);
     REQUIRE(fs_read(out_path, &buf, &sz));
     CHECK(strstr((const char *)buf, "included, defined") != NULL);
+    CHECK(strstr((const char *)buf, "PCH ??_H ex-offset race: our object emits ??_H AFTER unit code") != NULL);
     free(buf);
     free(out_path);
 
