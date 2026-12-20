@@ -1,16 +1,17 @@
 #pragma once
 
 #include "Collections/Deprecated/Asura_TemplateTree.h"
+#include "Core/Asura_HashedList.h"
 #include "Entity/Triggers/Asura_ServerEntity_Activatable.h"
 
 class Asura_Chunk_Stream;
 class Asura_Entity;
-template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 
 // pdbx: 0x1E3CB, 100 bytes, vtable 0x019640A8
 class Asura_ServerEntity_FMVController : public Asura_ServerEntity_Activatable {
     friend class Asura_Message_FMVController_ClientCreate;
+    friend class Asura_ServerEntity_FMVSpeaker;
 public:
     enum {
         CURRENT_CHUNK_VERSION = 3,
@@ -26,7 +27,11 @@ public:
     virtual ~Asura_ServerEntity_FMVController();
     static Asura_Entity *Create(unsigned int uGuid);
     static void CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
-    static Asura_ServerEntity_FMVController *FindEntity(const unsigned int uGuid);
+    // match: 0x00F3B730
+    static Asura_ServerEntity_FMVController *FindEntity(const unsigned int uGuid)
+    {
+        return s_xList.FindEntity(uGuid);
+    }
     static Asura_Hashed_List<Asura_ServerEntity_FMVController> *GetList();
 protected:
     virtual bool HandleMessage(const Asura_Message *pxMessage);
