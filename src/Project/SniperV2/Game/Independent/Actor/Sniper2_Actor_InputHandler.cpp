@@ -1121,329 +1121,329 @@ void Sniper2_Actor_InputHandler::UpdateLookInput(Sniper2_ClientEntity_Actor &xCl
 
 
 // match: 0x0170FF20
-// stop: incomplete: not yet reconstructed
+// stop: temp-layout: all 74 differing bytes are [ebp-0x444..-0x668] temporary offsets (Asura_AVector3 temp at -0x450 vs -0x660); size 7286 and relocation CRC 0xC948AD86 identical
 // Sniper2_Actor_InputHandler::UpdateMovementInput
-void Sniper2_Actor_InputHandler::UpdateMovementInput(Sniper2_ClientEntity_Actor &)
+void Sniper2_Actor_InputHandler::UpdateMovementInput(Sniper2_ClientEntity_Actor &xClient)
 {
+    m_bRunningAtWall = 0;
+
+    if (xClient.IsIncapacitated() || xClient.IsPlayerOnGS2() || xClient.IsMounted()) {
+        Sniper2_MovementSpeed eRealSpeed = SNIPER2_MOVESPEED_BEGIN;
+        Asura_AVector3 xRealMoveDir = Asura_Maths::ZeroAVector3;
+        if (xClient.IsPlayerOnGS2() && xClient.IsMoveInProgress()) {
+            Asura_Vector_3 xForceDir(Asura_Maths::ZeroVector3);
+            Sniper2_MovementSpeed eForceSpeed;
+            if (xClient.GetForcedMovementInput(xForceDir, eForceSpeed)) {
+                eRealSpeed = eForceSpeed;
+                xRealMoveDir = Asura_AVector3(xForceDir);
+            }
+        }
+        xClient.SetMovementSpeed(eRealSpeed);
+        xClient.SetMovementDirection(xRealMoveDir, -1.0f);
+        return;
+    }
+
+    Asura_Vector_3 xInput(GetControlMapValue(STRAFE_LEFT_RIGHT), 0.0f, GetControlMapValue(FORWARDS_BACKWARDS));
+    m_xTrueInput = xInput;
+
+    float fFastModifier = Asura_Maths::Abs(GetControlMapValue(FAST));
+    float fSlowModifier = Asura_Maths::Abs(GetControlMapValue(SLOW));
+    Sniper2_MovementSpeed eCurrentSpeed = xClient.GetMovementSpeed();
+
+    if (Asura_Maths::Abs(xInput.x) > xInput.z || xInput.z < 0.0f) {
+        fFastModifier = 0.0f;
+    }
+
+    if (!m_bScopeToggled && !m_bADSToggled && !m_bBinsToggled && m_eCurrentAim != AT_NOT_AIMING) {
+        fFastModifier = 0.0f;
+    }
+
+    if (fFastModifier > 0.0f && (eCurrentSpeed == SNIPER2_MOVESPEED_FAST || xInput.z > 0.0f)) {
+        xInput.Normalise();
+    }
+
+    if (eCurrentSpeed == SNIPER2_MOVESPEED_FAST) {
+        xClient.SetAimDirectionUsage(Sniper2_ClientEntity_Actor::AIMDIRREQ_MOVEMENTSTATE, Sniper2_ClientEntity_Actor::AIM_DIRECTION_LIMIT);
+        xClient.SetAimDirectionLimitAngle(Sniper2_ClientEntity_Actor::AIMDIRREQ_MOVEMENTSTATE, Sniper2_ClientEntity_Actor::AIM_DIRECTION_UP, 0.0f);
+        xClient.SetAimDirectionLimitAngle(Sniper2_ClientEntity_Actor::AIMDIRREQ_MOVEMENTSTATE, Sniper2_ClientEntity_Actor::AIM_DIRECTION_DOWN, 0.0f);
+        if (!xClient.GetMoveTestsHandler()->CanSprint()) {
+            fFastModifier = 0.0f;
+        }
+    } else if (!xClient.IsInCover(false)) {
+        xClient.SetAimDirectionUsage(Sniper2_ClientEntity_Actor::AIMDIRREQ_MOVEMENTSTATE, Sniper2_ClientEntity_Actor::AIM_DIRECTION_NOT_USED);
+    }
+
+    Sniper2_MovementSpeed eMovementSpeed = SNIPER2_MOVESPEED_BEGIN;
+    Sniper2_MovementSpeed eSpeedLimit = SNIPER2_MOVESPEED_FAST;
+
+    const Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = xClient.GetCurrentWeapon();
+    bool bShooting = (pxCurrentWeapon != NULL && pxCurrentWeapon->IsUsing(false) && pxCurrentWeapon->GetCurrentUsageType() != 1u);
+    bool bShootingEmptyMG = (pxCurrentWeapon != NULL && pxCurrentWeapon->IsFullAuto() && pxCurrentWeapon->GetCurrentAmmoQuantity() == 0.0f && GetControlMapValue(PRIMARY_ATTACK) > 0.0f);
+    bool bReloading = (pxCurrentWeapon != NULL && pxCurrentWeapon->IsUsing(false) && pxCurrentWeapon->GetCurrentUsageType() == 1u);
+    Sniper2_Inventory_Item *pxItem = xClient.GetCurrentItem();
+    bool bDoingActionWhenProne = (xClient.IsProned() && (xClient.IsSwappingWeapon() || bShooting || (bReloading && fFastModifier == 0.0f) || bShootingEmptyMG));
+    if (bDoingActionWhenProne) {
+        eSpeedLimit = SNIPER2_MOVESPEED_BEGIN;
+    }
+
+    if (pxCurrentWeapon != NULL && pxCurrentWeapon->GetWeaponType() == SNIPER2_WT_RPG && bShooting) {
+        eSpeedLimit = SNIPER2_MOVESPEED_BEGIN;
+    }
+
+    Asura_Vector_3 xAirlockCheckDir = xInput * xClient.GetCurrentOrientation();
+    bool bReverseOri = false;
+    xAirlockCheckDir.Normalise();
+    if (xClient.IsInCover(false) && !xClient.IsEmergedFromCover()) {
+        xAirlockCheckDir *= -1.0f;
+        bReverseOri = true;
+    }
+
+    Asura_Vector_3 xTestpos(xClient.GetCurrentPosition());
+    xTestpos.y -= dvs_fSniper2_Airlock_PlayerRadius;
+    Asura_Vector_3 xFastTestpos = xTestpos + xAirlockCheckDir * dvs_fSniper2_Airlock_FastSafety;
+    Asura_Vector_3 xSlowTestpos = xTestpos + xAirlockCheckDir * dvs_fSniper2_Airlock_SlowSafety;
+    bool bInLockedAirlock = false;
+
+    Asura_Hashed_List_It<Sniper2_ClientEntity_Airlock> xAirlockIt(Sniper2_ClientEntity_Airlock::GetList(), true);
+    while (!xAirlockIt.Done()) {
+        Sniper2_ClientEntity_Airlock *pxAirlock = xAirlockIt.GetCurrent();
+        if (pxAirlock != NULL) {
+            if (pxAirlock->IsBlocker() && pxAirlock->GetVolumeGroup() != NULL) {
+                if (pxAirlock->Contains(xTestpos)) {
+                    Asura_Bounding_Box xBB;
+                    pxAirlock->GetVolumeGroup()->GetEncompassingAABB(xBB);
+                    xInput = xTestpos - xBB.CalculateCentre();
+                    xInput.y = 0.0f;
+                    xInput.Normalise();
+                    xInput = xClient.GetCurrentOrientation().ApplyTranspose(xInput);
+                    if (bReverseOri) {
+                        xInput *= -1.0f;
+                    }
+                    if (xInput.MagnitudeSquared() == 0.0f) {
+                        xInput.z = -1.0f;
+                    }
+                    eSpeedLimit = SNIPER2_MOVESPEED_SLOW;
+                } else if (xInput.MagnitudeSquared() != 0.0f) {
+                    Asura_Vector_3 xNormal;
+                    float fDistance;
+                    if (pxAirlock->GetVolumeGroup()->RayIntersects(xTestpos, xAirlockCheckDir, &fDistance, NULL, NULL, &xNormal)) {
+                        if (fDistance < dvs_fSniper2_Airlock_SlowSafety) {
+                            Asura_Vector_3 xPullback = xClient.GetCurrentOrientation().ApplyTranspose(xNormal);
+                            if (bReverseOri) {
+                                xPullback *= -1.0f;
+                            }
+                            xInput.Normalise();
+                            xInput += xPullback * ((-xPullback) * xInput);
+                            xInput.Normalise();
+                            eSpeedLimit = SNIPER2_MOVESPEED_SLOW;
+                        } else if (fDistance < dvs_fSniper2_Airlock_FastSafety) {
+                            eSpeedLimit = SNIPER2_MOVESPEED_SLOW;
+                        }
+                    }
+                }
+            } else if (pxAirlock->Contains(xTestpos)) {
+                fFastModifier = 0.0f;
+                if (!pxAirlock->IsReversed()) {
+                    bInLockedAirlock = true;
+                }
+                bool bPullBack = false;
+                const Asura_Vector_3 &xDirection = pxAirlock->GetCurrentDirection();
+                float fDistance = -pxAirlock->DistanceFrom(xTestpos);
+                if (fDistance < dvs_fSniper2_Airlock_PlayerRadius && fDistance > -pxAirlock->DistanceFrom(xTestpos + xDirection * 0.01f)) {
+                    xInput = xClient.GetCurrentOrientation().ApplyTranspose(-xDirection);
+                    if (bReverseOri) {
+                        xInput *= -1.0f;
+                    }
+                    eSpeedLimit = SNIPER2_MOVESPEED_SLOW;
+                    bPullBack = true;
+                } else {
+                    float fSlowDistance = -pxAirlock->DistanceFrom(xSlowTestpos);
+                    if (fSlowDistance < dvs_fSniper2_Airlock_PlayerRadius && fSlowDistance > -pxAirlock->DistanceFrom(xSlowTestpos + xDirection * 0.01f)) {
+                        eSpeedLimit = SNIPER2_MOVESPEED_BEGIN;
+                        bPullBack = true;
+                    } else {
+                        float fFastDistance = -pxAirlock->DistanceFrom(xFastTestpos);
+                        if (fFastDistance < dvs_fSniper2_Airlock_PlayerRadius && fFastDistance > -pxAirlock->DistanceFrom(xFastTestpos + xDirection * 0.01f)) {
+                            eSpeedLimit = SNIPER2_MOVESPEED_SLOW;
+                        }
+                    }
+                }
+                if (bPullBack) {
+                    Asura_Vector_3 xNormal;
+                    if (pxAirlock->GetVolumeGroup()->RayIntersects(xTestpos + xDirection * 5.0f, -xDirection, NULL, NULL, NULL, &xNormal)) {
+                        xNormal.y = 0.0f;
+                        xNormal.Normalise();
+                        if (eSpeedLimit != SNIPER2_MOVESPEED_BEGIN || xNormal * xAirlockCheckDir < dvs_fSniper2_Airlock_MaxDeflectDP) {
+                            Asura_Vector_3 xPullback = xClient.GetCurrentOrientation().ApplyTranspose(-xNormal);
+                            if (bReverseOri) {
+                                xPullback *= -1.0f;
+                            }
+                            if (eSpeedLimit == SNIPER2_MOVESPEED_BEGIN) {
+                                xInput.Normalise();
+                                xInput += xPullback * ((-xPullback) * xInput);
+                                xInput.Normalise();
+                            } else {
+                                xInput = xPullback;
+                            }
+                            eSpeedLimit = SNIPER2_MOVESPEED_SLOW;
+                        }
+                    }
+                }
+                break;
+            }
+        }
+        xAirlockIt.Next();
+    }
+
+    if (bInLockedAirlock) {
+        s_fTimeInLockedAirlock += Asura_Timers::GetGameTimeSlice();
+    } else {
+        s_fTimeInLockedAirlock = 0.0f;
+    }
+
+    if (xInput.MagnitudeSquared() >= fSNIPER2_INPUT_DEADZONE * fSNIPER2_INPUT_DEADZONE && !xClient.IsInCover(false) && !xClient.IsProned()) {
+        Asura_Vector_3 xCurrentInputDir(xInput);
+        xCurrentInputDir.Normalise();
+        Asura_Vector_3 xCurrentMoveDir;
+        xClient.GetCurrentVelocity(xCurrentMoveDir);
+        xCurrentMoveDir = xClient.GetCurrentOrientation().ApplyTranspose(xCurrentMoveDir);
+        xCurrentMoveDir.y = 0.0f;
+        xCurrentMoveDir.Normalise();
+
+        Sniper2_MovementSpeed eInputSpeed;
+        if (xInput.MagnitudeSquared() < fSNIPER2_INPUT_MEDIUM_MOVEMENT_SPEED_THRESHOLD * fSNIPER2_INPUT_MEDIUM_MOVEMENT_SPEED_THRESHOLD || fSlowModifier != 0.0f) {
+            eInputSpeed = SNIPER2_MOVESPEED_SLOW;
+        } else {
+            eInputSpeed = SNIPER2_MOVESPEED_MEDIUM;
+        }
+
+        Asura_Vector_3 xCheckDir = xCurrentInputDir * xClient.GetCurrentOrientation();
+        if (xCurrentMoveDir.Magnitude() == 0.0f) {
+            Asura_Matrix_3x3 xOri;
+            xClient.GetLookDirection(xCheckDir);
+            xCheckDir.y = 0.0f;
+            xCheckDir.Normalise();
+            Asura_Maths::OrientationFromDirection(xOri, xCheckDir);
+            xCheckDir = xCurrentInputDir * xOri;
+        }
+
+        if (xClient.GetMoveTestsHandler() != NULL && s_bRunAtWallEnabled) {
+            xClient.GetMoveTestsHandler()->UpdateActorData();
+            Asura_Vector_3 xDirection(Asura_Maths::ZeroVector3);
+            Sniper2_MovementSpeed eAllowedSpeed = xClient.GetMoveTestsHandler()->CanMoveInDir(xCheckDir, eInputSpeed, &xDirection);
+            m_bRunningAtWall = (eAllowedSpeed < eInputSpeed || xDirection.MagnitudeSquared() != 0.0f);
+            if (m_bRunningAtWall) {
+                if (xDirection.MagnitudeSquared() == 0.0f) {
+                    xDirection = xCheckDir;
+                }
+                m_eInputSpeed = eInputSpeed;
+                if (eAllowedSpeed < SNIPER2_MOVESPEED_MEDIUM) {
+                    eSpeedLimit = Asura_Maths::Min(eSpeedLimit, eAllowedSpeed);
+                }
+                xInput = xClient.GetCurrentOrientation().ApplyTranspose(xDirection);
+            }
+        }
+    }
+
+    if ((IsAimingDownSights() && !(m_bADSToggled && fFastModifier > 0.0f)) ||
+        (IsScoped() && !(m_bScopeToggled && fFastModifier > 0.0f)) ||
+        LookingThroughBins() ||
+        xClient.IsCarryingBody() ||
+        (xClient.IsCrouching() && !xClient.IsInCover(false)) ||
+        (bShooting && !bShootingEmptyMG) ||
+        !xClient.IsChangeToRunAllowed()) {
+        eSpeedLimit = Asura_Maths::Min(eSpeedLimit, SNIPER2_MOVESPEED_SLOW);
+    }
+
+    if (pxItem != NULL) {
+        eSpeedLimit = Asura_Maths::Min(eSpeedLimit, pxItem->GetMovementSpeedLimit());
+    }
+
+    if (eSpeedLimit == SNIPER2_MOVESPEED_BEGIN) {
+        xInput.Zero();
+        fFastModifier = 0.0f;
+        fSlowModifier = 0.0f;
+    }
+
+    if (xClient.IsInCover(false) || (xClient.IsExitingCover() && xClient.IsBeginningExitCover()) || xClient.IsEnteringCover()) {
+        xClient.GetMoveTestsHandler()->UpdateActorData();
+        xClient.GetMoveTestsHandler()->UpdateCoverMovement(xInput, GetControlMapValue(PRIMARY_ATTACK) != 0.0f, GetControlMapValue(ENTER_EXIT_COVER) != 0.0f, GetControlMapValue(FAST) != 0.0f);
+    } else if (xClient.IsProned()) {
+        xClient.GetMoveTestsHandler()->CheckMovementInputLimitation(xInput);
+    }
+
+    if (fFastModifier > 0.0f && !xClient.IsStandUp() && !xClient.IsCarryingBody() && (!xClient.IsMoveInProgress() || xClient.DoesMoveAllowStanceChange())) {
+        if (xClient.IsProned() && xClient.CanChangeProneState()) {
+            if (xClient.GetCurrentWeapon() != NULL && xClient.GetCurrentWeapon()->IsUsing(false) && xClient.GetCurrentWeapon()->GetCurrentUsageType() == 1u) {
+                xClient.GetCurrentWeapon()->RequestEndUsage(true, 0);
+            }
+            xClient.SetStance(SNIPER2_STAND, false);
+        } else if (xInput.z > 0.0f && xClient.IsCrouching() && xClient.CanChangeCrouchState()) {
+            xClient.SetStance(SNIPER2_STAND, false);
+        }
+    }
+
+    if (m_bSprintCoolDown) {
+        if (fFastModifier > 0.0f) {
+            fFastModifier = 0.0f;
+        }
+        m_fSprintCoolDownTimer += Asura_Timers::GetGameTimeSlice();
+        if (m_fSprintCoolDownTimer >= m_fSprintCoolDownTime) {
+            m_bSprintCoolDown = false;
+            m_fSprintCoolDownTimer = 0.0f;
+            m_fSprintTimer = 0.0f;
+        }
+    } else if (fFastModifier <= 0.0f && m_fSprintTimer > 0.0f) {
+        m_fSprintTimer -= Asura_Timers::GetGameTimeSlice();
+        if (m_fSprintTimer <= 0.0f) {
+            m_fSprintTimer = 0.0f;
+        }
+    }
+
+    Asura_Vector_3 xWSInput;
+    if (xClient.GetForcedMovementInput(xWSInput, eMovementSpeed)) {
+        m_xMovementInput = xInput;
+    } else {
+        const bool bIsStationary = (xInput.MagnitudeSquared() < fSNIPER2_INPUT_DEADZONE * fSNIPER2_INPUT_DEADZONE);
+        if (bIsStationary) {
+            xInput.Zero();
+        } else {
+            bool bWasMoving = (eCurrentSpeed != SNIPER2_MOVESPEED_BEGIN);
+            bool bMoveFast = (fFastModifier > 0.0f && eSpeedLimit >= SNIPER2_MOVESPEED_FAST);
+            bool bMoveSlow = (fFastModifier == 0.0f && (fSlowModifier > 0.0f || xInput.MagnitudeSquared() < fSNIPER2_INPUT_MEDIUM_MOVEMENT_SPEED_THRESHOLD * fSNIPER2_INPUT_MEDIUM_MOVEMENT_SPEED_THRESHOLD));
+            bMoveSlow |= (eSpeedLimit == SNIPER2_MOVESPEED_SLOW);
+
+            if (bMoveSlow) {
+                eMovementSpeed = SNIPER2_MOVESPEED_SLOW;
+            } else if (bMoveFast) {
+                eMovementSpeed = SNIPER2_MOVESPEED_FAST;
+                if (!m_bSprintCoolDown) {
+                    m_fSprintTimer += Asura_Timers::GetGameTimeSlice();
+                    if (m_fSprintTimer > m_fMaxSprintTime) {
+                        m_bSprintCoolDown = true;
+                    }
+                }
+            } else {
+                if ((!bWasMoving || eCurrentSpeed == SNIPER2_MOVESPEED_SLOW) && xClient.IsStandUp()) {
+                    xClient.TriggerVocalEvent(Sniper2_ClientEntity_Actor::VOCAL_ENTER_SPRINT);
+                }
+                eMovementSpeed = SNIPER2_MOVESPEED_MEDIUM;
+            }
+            xInput.Normalise();
+        }
+        m_xMovementInput = xInput;
+
+        Asura_Vector_3 xLookDir;
+        xClient.GetLookDirection(xLookDir);
+        float fHeading = Asura_Maths::ArcTangent(xLookDir.GetX(), xLookDir.GetZ());
+        Asura_Euler_3 xEuler(0.0f, fHeading, 0.0f);
+        Asura_Quat xRotation(xEuler);
+        xWSInput = xRotation.RotateVector(xInput);
+    }
+
+    xClient.SetMovementSpeed(eMovementSpeed);
+    xClient.SetMovementDirection(Asura_AVector3(xWSInput), -1.0f);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
