@@ -725,7 +725,11 @@ public:
 
     void Append(const float, const char *);
     void Append(const unsigned int, const char *);
-    void Append(const Asura_String &);
+    // match: 0x0119DFA0
+    void Append(const Asura_String &xString)
+    {
+        Append(xString.Buffer, xString.LengthInCharacters);
+    }
     void Append(const char *, unsigned int);
     void Prepend(const Asura_String &);
     void Prepend(const char *, unsigned int);

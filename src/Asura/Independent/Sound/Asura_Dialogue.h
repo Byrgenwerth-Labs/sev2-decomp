@@ -37,7 +37,8 @@ public:
     unsigned char GetPlayProbability() const;
     unsigned char GetPriority() const;
     bool GetIsGlobal() const;
-    unsigned int GetHashID() const;
+    // match: 0x0119A7C0
+    unsigned int GetHashID() const { return m_uHashID; }
     unsigned int GetEventTemplateHash() const;
     unsigned int GetLastPlayedItemIndex() const;
     float GetPlaybackDelayMin() const;
@@ -91,9 +92,12 @@ public:
     float GetSoundLength() const;
     // match: 0x0118C870
     unsigned int GetLineTemplateHash() const { return m_uLineTemplate; }
-    const char *GetCharacterName() const;
-    const char *GetTemplateName() const;
-    const char *GetName() const;
+    // match: 0x0119E2E0
+    const char *GetCharacterName() const { return m_xCharacterName.GetString(); }
+    // match: 0x0119E340
+    const char *GetTemplateName() const { return m_xTemplateName.GetString(); }
+    // match: 0x0119DE30
+    const char *GetName() const { return m_xName.GetString(); }
     bool HasFaceType() const;
     const char *GetFaceTypeName() const;
     bool HasBaseFacePose() const;
