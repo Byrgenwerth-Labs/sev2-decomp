@@ -95,14 +95,16 @@ private:
 // vtable: 0x01A0E2D4
 class Asura_DebugLineRender_OneShotLineSet : public Asura_DebugLineRender_LineSet {
 public:
-    Asura_DebugLineRender_OneShotLineSet(const unsigned int uMaxLines);
+    // match: 0x017A3960
+    Asura_DebugLineRender_OneShotLineSet(const unsigned int uMaxLines) : Asura_DebugLineRender_LineSet(uMaxLines) {}
 private:
     Asura_DebugLineRender_OneShotLineSet();
     Asura_DebugLineRender_OneShotLineSet(const Asura_DebugLineRender_OneShotLineSet &);
 public:
     virtual void Update(const float);
     virtual void Render();
-    virtual bool IsFinished() const;
+    // match: 0x017A39D0
+    virtual bool IsFinished() const { return false; }
     typedef Asura_DebugLineRender_LineSet PARENT;
 private:
     Asura_DebugLineRender_OneShotLineSet &operator=(const Asura_DebugLineRender_OneShotLineSet &);

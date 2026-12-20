@@ -11,25 +11,30 @@ namespace Asura_Navigation { class NavigationFunctorParams; }
 class Asura_Vector_3;
 class Sniper2_ServerEntity_Actor;
 
+// vtable: 0x01A0E238
 // pdbx: 0xFEF3, 24 bytes, vtable 0x01A0E238
 class Sniper2_AttractorWaypointData {
 public:
     struct WaypointAndNodes {
         /* 0x0000 */ unsigned short m_usWPID;
         /* 0x0004 */ unsigned int m_uBlueprintHashID;
-        unsigned int GetGuid() const;
-        bool IsDestroyed() const;
+        // match: 0x017A4BD0
+        unsigned int GetGuid() const { return m_usWPID; }
+        // match: 0x017A51F0
+        bool IsDestroyed() const { return false; }
     };
     Sniper2_AttractorWaypointData();
-    virtual ~Sniper2_AttractorWaypointData(); // vtable +0x00
+    // match: 0x017A2DC0
+    virtual ~Sniper2_AttractorWaypointData() {} // vtable +0x00
     virtual void DestroyLookupData(); // vtable +0x04
     virtual Asura_Blueprint *GetBlueprintFromWPIndex(const unsigned short usWPIndex); // vtable +0x08
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x0C
 private:
     /* 0x0004 */ Asura_Hashed_List<Sniper2_AttractorWaypointData::WaypointAndNodes> m_xAttractorWaypointList;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };
 
+// vtable: 0x01A0E250
 // pdbx: 0xFF3F, 4 bytes, vtable 0x01A0E250
 class Sniper2_Navigation_System : public Asura_AI_Navigation_System {
 public:
