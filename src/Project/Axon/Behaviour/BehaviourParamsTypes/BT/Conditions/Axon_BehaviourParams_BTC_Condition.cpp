@@ -95,7 +95,7 @@ bool Axon_BehaviourParams_BTC_Condition::IsBaseOrDerivativeOf(const unsigned int
 {
     return (uParamsType == AXON_BEHAVIOUR_TYPE_BTC_CONDITION) ? true : PARENT::IsBaseOrDerivativeOf(uParamsType); }
 // match: 0x01865260
-// stop: CRC relocation CRC only (data CRC 0x9BDBFA47 exact, 0 of 393 lines differ; RTC $LN label numbering)
+// stop: relocation CRC only: $LN base +2 (RTC descriptor labels: the target's $LN20..$LN34, ours $LN18..$LN32); bytes, referents and lines exact
 void Axon_BehaviourParams_BTC_Condition::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion;
