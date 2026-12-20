@@ -2973,3 +2973,56 @@ inline float Asura_OBB::GetHalfExtentZ() const
 {
     return m_xHalfExtents.GetZ();
 }
+
+namespace Asura_Maths {
+    // addr: 0x01A488A4
+    extern const Asura_IntVector_2 ZeroIntVector2;
+    // addr: 0x01A488AC
+    extern const Asura_Euler_3 ZeroEuler3;
+    // addr: 0x01A488D0
+    extern const Asura_AVector4 ZeroAVector4W0;
+    // addr: 0x01A488E0
+    extern const Asura_AVector4 ZeroAVector4W1;
+    // addr: 0x01A488F0
+    extern const Asura_AMatrix3x3 IdentityAMatrix3x3;
+    // addr: 0x01A48920
+    extern const Asura_AMatrix4x4 IdentityAMatrix4x4;
+
+    // match: 0x00CC38A0
+    // Asura_Maths::ApproximatelyEquals
+    static inline bool ApproximatelyEquals(const float fValue1, const float fValue2, const float fEpsilon)
+    {
+        return Asura_Maths::Abs(fValue1 - fValue2) < fEpsilon;
+    }
+}
+
+class Asura_SphericalHarmonics_Order3;
+class Asura_RGBA;
+
+class Asura_SphericalHarmonics_Order2_RGB {
+public:
+    void Set(const Asura_SphericalHarmonics_Order3 &, const Asura_SphericalHarmonics_Order3 &, const Asura_SphericalHarmonics_Order3 &);
+    void ScaledAdd(const Asura_SphericalHarmonics_Order2_RGB &, const float);
+    void Scale(const float);
+    void ScaleCoefficients(float, float);
+    void Zero();
+    Asura_SphericalHarmonics_Order2_RGB &operator+=(const Asura_SphericalHarmonics_Order2_RGB &);
+    void AddSampleForDirection(const float, const float, const float, const Asura_Vector_3 &);
+    void ScaleCoefficientsForIrradiance();
+    float operator[](unsigned int) const;
+    float &operator[](unsigned int);
+    bool operator==(const Asura_SphericalHarmonics_Order2_RGB &) const;
+    void RotateToModelspace(const Asura_Matrix_3x3 &);
+    void EvaluateInDirection(const Asura_Vector_3 &, Asura_RGBA &) const;
+    void GetBrightestDirection(Asura_Vector_3 &) const;
+    void Colourise(const float, const float, const float, float);
+    void Desaturate(float);
+    union {
+        struct {
+            /* 0x0000 */ float m_afRedCoefficients[4];
+            /* 0x0010 */ float m_afGreenCoefficients[4];
+            /* 0x0020 */ float m_afBlueCoefficients[4];
+        };
+        /* 0x0000 */ float m_afCoefficient[12];
+    };
+};
