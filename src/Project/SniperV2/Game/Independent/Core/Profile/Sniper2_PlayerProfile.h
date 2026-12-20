@@ -43,7 +43,8 @@ public:
     // match: 0x01508BF0
     void SetChanged(bool bChanged) { m_bChanged = m_bChanged || bChanged; }
     void ForceSetChanged(bool);
-    bool HasChanged() const;
+    // match: 0x0166D0B0
+    bool HasChanged() const { return m_bChanged; }
     void SetDisplaySettings(const Sniper2_Platform_DisplaySettings &xDisplaySettings);
     void SetSoundSettings(const Sniper2_SoundSettings &xSoundSettings);
     void SetControlsSettings(const Sniper2_ControlsSettings &xControlsSettings);
