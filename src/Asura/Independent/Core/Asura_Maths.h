@@ -739,7 +739,7 @@ inline void Asura_Random::SetCurrentState(int iLow, int iHigh) { s_xSharedGenera
 
 
 
-
+// match: 0x01188270
 inline Asura_Vector_3 &Asura_Vector_3::RandomDirection() { return RandomDirection(Asura_Random::GetSharedGenerator()); }
 
 
@@ -872,11 +872,11 @@ inline Asura_Vector_3 &Asura_Vector_3::RandomDirection() { return RandomDirectio
 
 
 
-
-
-
-
-
+// match: 0x01223630
+inline float *Asura_Matrix_3x3::operator[](int iIdx)
+{
+    return Element[iIdx];
+}
 
 
 
@@ -2016,3 +2016,8 @@ inline void Sort(T &tA, T &tB)
 }
 
 
+
+namespace Asura_Maths {
+    // addr: 0x013ED220
+    void OrientationFromDirection(Asura_Matrix_3x3 &, const Asura_Vector_3 &);
+}

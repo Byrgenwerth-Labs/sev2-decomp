@@ -1207,8 +1207,8 @@ void Asura_Cutscene_Track::GetLerpAndSectionFromTime(float fTime, float &fLerp, 
     }
     fLerp = u;
 }
+
 // match: 0x00D4DAF0
-// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 void Asura_Cutscene_Track::GetPosition(int iSection, float fLerp, Asura_Vector_3 *pxOutput) const {
 
     if (PointFlags[iSection] & TRACK_POINT_STRAIGHT) {

@@ -1,6 +1,9 @@
 #ifndef ZCONF_H
 #define ZCONF_H
 
+#define MAX_WBITS 15
+#define MAX_MEM_LEVEL 9
+
 #include <stddef.h>
 
 #ifndef OF
