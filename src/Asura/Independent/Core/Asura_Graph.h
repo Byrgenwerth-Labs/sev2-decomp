@@ -230,22 +230,22 @@ private:
     /* 0x0010 */ float m_fDomainMax;
 };
 
+// match: 0x01210860
+template <typename T>
+Asura_Graph<T>::Asura_Graph()
+    : m_pxGraphSourceData(NULL), m_uNumberOfDiscreteSamples(0), m_pxDiscreteSamples(NULL), m_fDomainMin(0.0f), m_fDomainMax(1.0f)
+{
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x012109A0
+template <typename T>
+Asura_Graph<T> &Asura_Graph<T>::operator=(const Asura_Graph<T> &xOriginal)
+{
+    if (this != &xOriginal) {
+        CopyFrom(xOriginal);
+    }
+    return *this;
+}
 
 template <typename T>
 Asura_Graph<T>::Asura_Graph(const Asura_Graph<T> &pxOriginal)
