@@ -4,6 +4,8 @@
 #include "Core/Asura_String.h"
 #include "Core/Asura_TextureFlags.h"
 
+#define ASURA_TEXTURE_INVALID -2
+
 class Asura_Mutex;
 class Asura_Stream;
 class Asura_String;
