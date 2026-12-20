@@ -16,11 +16,18 @@ enum SNIPER2_CHARACTER_ACCESSORY {
     SNIPER2_ACCESSORY_NUM = 8,
 };
 
-// pdbx: 0xF570, 12 bytes, vtable 0x01A0F638
+// vtable: 0x01A0F638
 class Sniper2_Character_Accessory {
 public:
     Sniper2_Character_Accessory(unsigned int uBlueprintHash);
-    virtual ~Sniper2_Character_Accessory(); // vtable +0x00
+
+
+
+
+
+
+    // match: 0x017B6FB0
+    virtual ~Sniper2_Character_Accessory() {} // vtable +0x00
     virtual void InitFromBlueprint(unsigned int uRootHash, unsigned int uBlueprintHash); // vtable +0x04
     void AttachAccessory(Sniper2_ClientEntity_Actor &xClient);
     void DetachAccessory(Sniper2_ClientEntity_Actor &xClient);

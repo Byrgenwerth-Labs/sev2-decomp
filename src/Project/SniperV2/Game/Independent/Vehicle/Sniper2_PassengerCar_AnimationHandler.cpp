@@ -198,9 +198,9 @@ void Sniper2_PassengerCar_AnimationHandler::Shutdown()
 
 // pdbx: overlap: the first line entry of Sniper2_PassengerCar_AnimationHandler::UpdateSkin is line 203, but line 203 is the first free one
 // match: 0x017C61B0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_PassengerCar_AnimationHandler::UpdateSkin
-void Sniper2_PassengerCar_AnimationHandler::UpdateSkin()
-{
+void Sniper2_PassengerCar_AnimationHandler::UpdateSkin() {
     Sniper2_Vehicle_AnimationHandler::UpdateSkin();
     Sniper2_ClientVehicle_PassengerCar &xOurCar = static_cast<Sniper2_ClientVehicle_PassengerCar &>(GetOwnerVehicle());
     Asura_AnimationAttachment_Animation *pxBackLeftWheel = xOurCar.GetAnimationAttachment(0x8EEE4832);

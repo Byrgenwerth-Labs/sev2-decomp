@@ -802,3 +802,16 @@ namespace Asura_Navigation {
     bool ValidatePath(const Asura_LinkList<Asura_Navigation::PathPoint> &xPathToTest);
     bool IsPointInPath(const Asura_LinkList<Asura_Navigation::PathPoint> &xPathToTest, const Asura_ListElt<Asura_Navigation::PathPoint> *pxPointToTest);
 }
+
+namespace Asura_Navigation {
+// match: 0x0186E540
+inline Asura_Navigation::NavigationFunctorParams *NavigationFunctor::GetNFParams()
+{
+    Asura_Navigation::NavigationFunctorParams *pxNFParams = CreateNFParams();
+    if (pxNFParams != NULL)
+    {
+        FillNFParams(*pxNFParams);
+    }
+    return pxNFParams;
+}
+}

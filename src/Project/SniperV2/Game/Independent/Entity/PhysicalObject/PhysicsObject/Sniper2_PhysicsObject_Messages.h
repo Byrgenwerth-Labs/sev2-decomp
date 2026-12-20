@@ -10,9 +10,6 @@ class Sniper2_Message_PhysicsObject_ClientUpdate : public Sniper2_Message_Physic
 public:
     typedef Sniper2_Message_PhysicalObject_ClientUpdate PARENT;
     void FillPhysicsObject(const Sniper2_ServerEntity_PhysicsObject *pxPhysicsObject);
-    bool IsIgnoredForMoves() const;
-    bool IsIgnoredForCover() const;
-    bool IsIgnoredForProne() const;
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
     static unsigned char GetNumFields();
@@ -20,4 +17,33 @@ private:
     /* 0x003C */ bool m_bIgnoreForMoves;
     /* 0x003D */ bool m_bIgnoreForCover;
     /* 0x003E */ bool m_bIgnoreForProne;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+public:
+    // match: 0x01593CA0
+    bool IsIgnoredForMoves() const { return m_bIgnoreForMoves; }
+    // match: 0x01593CE0
+    bool IsIgnoredForCover() const { return m_bIgnoreForCover; }
+    // match: 0x01593D20
+    bool IsIgnoredForProne() const { return m_bIgnoreForProne; }
 };

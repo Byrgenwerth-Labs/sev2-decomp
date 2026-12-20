@@ -71,7 +71,8 @@ public:
     Axon_Brain &GetBrain() const;
     unsigned int GetID() const;
     unsigned int GetType() const;
-    bool IsPaused() const;
+    // match: 0x014AB780
+    bool IsPaused() const { return m_bIsPaused; }
     bool IsFinished() const;
     bool IsInError() const;
     bool HasActivateBeenCalled() const;
