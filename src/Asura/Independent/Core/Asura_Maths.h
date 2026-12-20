@@ -1399,7 +1399,6 @@ inline void Asura_Bounding_Box::Shrink(const float fDecrease)
 
 
 
-
 // match: 0x00FCE420
 // stop: SHARED REFERENT module-local helper copy (tool gap)
 inline void Asura_Bounding_Rectangle::Reset()
