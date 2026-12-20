@@ -64,7 +64,8 @@ public:
     static void RequestLoadCheckPointBlock();
     static void RequestCheckPointSave();
     static void ClearCheckPointSaveRequest();
-    static bool DoesCheckPointSaveExist();
+    // match: 0x01629FB0
+    static bool DoesCheckPointSaveExist() { return s_bCheckpointSaveExists; }
     static void RequestCheckPointLoad();
     static void SendActionQueryMessage(Sniper2_GameState_Action eAction);
     static void SendActionResponseMessage(bool bOK, Sniper2_GameState_Action eAction);
