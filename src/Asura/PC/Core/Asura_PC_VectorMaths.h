@@ -1297,7 +1297,7 @@ inline Asura_AVector3 Asura_Quat::RotateVector(const Asura_AVector3 &xP) const
 }
 
 // match: 0x00BAC7A0
-// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 inline void Asura_Quat::FromRotation(const float fAngle, const Asura_AVector3 &xAxis)
 {
 
