@@ -20,18 +20,34 @@ public:
     void SetBonesArrays(const int *piBoneArray, const int *piTwistBoneArray);
     float GetLength() const;
     float GetExtendLimit() const;
-    void SetExtendLimit(float fLimit);
-    void SetDistanceFadeRange(float fStart, float fEnd);
-    void SetDistanceFadeBaseVerticalFieldOfView(float fFOV);
+    // match: 0x00BDDC40
+    // Asura_Animation_IK_Chain::SetExtendLimit
+    void SetExtendLimit(float fExtendLimit) { m_fExtendLimit = fExtendLimit; }
+    // match: 0x00BDDC90
+    // Asura_Animation_IK_Chain::SetDistanceFadeRange
+    void SetDistanceFadeRange(float fStartFade, float fEndFade) { m_fDistanceFadeStart = fStartFade; m_fDistanceFadeEnd = fEndFade; }
+    // match: 0x00BDDCF0
+    // Asura_Animation_IK_Chain::SetDistanceFadeBaseVerticalFieldOfView
+    void SetDistanceFadeBaseVerticalFieldOfView(float fFOV) { m_fDistanceFadeBaseFOV = fFOV; }
     float GetDistanceFadeStart() const;
     float GetDistanceFadeEnd() const;
     float GetDistanceFadeBaseVerticalFieldOfView() const;
     void SetDistanceFade(float fFade);
-    void SetMoveLimit(float fLimit);
-    void SetPosSmoothing(bool bSmooth);
-    void SetOriSmoothing(bool bSmooth);
-    void SetPosSmoothingSpeed(float fSpeed);
-    void SetOriSmoothingSpeed(float fSpeed);
+    // match: 0x00BDDD40
+    // Asura_Animation_IK_Chain::SetMoveLimit
+    void SetMoveLimit(float fMoveLimit) { m_fMoveLimit = fMoveLimit; }
+    // match: 0x00BDDD90
+    // Asura_Animation_IK_Chain::SetPosSmoothing
+    void SetPosSmoothing(bool bSet) { m_bNoPosSmoothing = !bSet; }
+    // match: 0x00BDDE00
+    // Asura_Animation_IK_Chain::SetOriSmoothing
+    void SetOriSmoothing(bool bSet) { m_bNoOriSmoothing = !bSet; }
+    // match: 0x00BDDE70
+    // Asura_Animation_IK_Chain::SetPosSmoothingSpeed
+    void SetPosSmoothingSpeed(float fPosSmoothingSpeed) { m_fPosSmoothingSpeed = fPosSmoothingSpeed; }
+    // match: 0x00BDDEC0
+    // Asura_Animation_IK_Chain::SetOriSmoothingSpeed
+    void SetOriSmoothingSpeed(float fOriSmoothingSpeed) { m_fOriSmoothingSpeed = fOriSmoothingSpeed; }
     virtual bool GetBoneDataFromAnim(const Asura_Animation &xAnim, const Asura_Hierarchy_Tween &xTween);
     virtual bool PushBoneDataToAnim(const Asura_Animation &xAnim, const Asura_Hierarchy_Tween &xTween, const float fWeight);
     const Asura_AVector3 &GetBasePosition() const;
@@ -44,7 +60,9 @@ public:
     void Enable(bool bImmediate);
     void Disable(bool bImmediate);
     void SetElbowHintDir(const Asura_AVector3 &vDir);
-    void SetIsRootBoneMover(bool bRootBoneMover);
+    // match: 0x00BDDF10
+    // Asura_Animation_IK_Chain::SetIsRootBoneMover
+    void SetIsRootBoneMover(bool bSet) { m_bRootBoneMover = bSet; }
     void SetDoJointConstraints(bool bDo);
     // match: 0x00BDF4D0
     // Asura_Animation_IK_Chain::SetDoCollisionConstraints

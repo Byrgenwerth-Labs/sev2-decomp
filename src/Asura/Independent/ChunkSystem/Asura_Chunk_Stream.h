@@ -96,7 +96,9 @@ public:
     void SkipPadding(const unsigned int);
     void Skip2BytePadding();
     void Skip4BytePadding();
-    void SkipString();
+    // match: 0x00BDE3A0
+    // Asura_Chunk_Stream::SkipString
+    void SkipString() { ReadString(static_cast<Asura_String *>(NULL)); }
 
     unsigned int WriteString(const Asura_String &);
     unsigned int ReadString(char *, unsigned int);
