@@ -7,7 +7,7 @@ class Asura_Chunk_Stream;
 class Axon_BehaviourParams;
 class Axon_Brain;
 
-// pdbx: 0x4DCC, 64 bytes, vtable 0x019D08B8
+// vtable: 0x019D08B8
 class Axon_Behaviour_BTM_Base : public Axon_Behaviour_BT_Base {
 public:
     enum ExecutionPolicy {
@@ -19,7 +19,8 @@ public:
         NUM_EXECUTION_POLICIES = 5,
     };
     typedef Axon_Behaviour_BT_Base PARENT;
-    Axon_Behaviour_BTM_Base(const unsigned int uBehaviourType, Axon_Brain &xBrain);
+    // match: 0x014AA470
+    Axon_Behaviour_BTM_Base(const unsigned int uBehaviourType, Axon_Brain &xBrain) : PARENT(uBehaviourType, xBrain), m_iExecutionPolicy(EXECUTE_UNTIL_FAILURE) {}
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void HandleParams(const Axon_BehaviourParams *pxParams);

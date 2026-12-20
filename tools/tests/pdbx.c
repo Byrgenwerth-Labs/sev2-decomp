@@ -1394,6 +1394,215 @@ static int test_bank_fixes(const char *base_dir) {
     return 0;
 }
 
+/* ---- stop: line-neutral stop insertion and --lift ------------------------------------------------------------- */
+
+static int test_stop_cmd(const char *tmp_base) {
+    /* 1. Immediate blank above // match: -> insert + lift round-trips byte-for-byte */
+    {
+        static const char orig[] =
+            "// match: 0x00401000\n"
+            "void A()\n"
+            "{\n"
+            "}\n"
+            "\n"
+            "// match: 0x00401020\n"
+            "void B()\n"
+            "{\n"
+            "    int x = 1;\n"
+            "}\n";
+        StopPlan p;
+        char *stopped = stop_insert_text(orig, sizeof orig - 1, 0x00401020, 8, "CRC ($LN base +1)", &p);
+        REQUIRE(stopped != NULL && p.applied);
+        CHECK_U64(p.annot_line, 6);
+        CHECK_U64(p.stop_line, 6);
+        CHECK_U64(p.blank_line, 5);
+        CHECK(strstr(stopped, "// match: 0x00401020\n// stop: CRC ($LN base +1)\nvoid B()\n{\n") != NULL);
+        stop_plan_free(&p);
+
+        /* Refusal when already stopped */
+        char *dup = stop_insert_text(stopped, strlen(stopped), 0x00401020, 8, "second reason", &p);
+        CHECK(dup == NULL && !p.applied);
+        stop_plan_free(&p);
+
+        /* Lift restores original byte-for-byte */
+        char *lifted = stop_lift_text(stopped, strlen(stopped), 0x00401020, &p);
+        REQUIRE(lifted != NULL && p.applied);
+        CHECK_STR(lifted, orig);
+        stop_plan_free(&p);
+
+        /* Lift refusal when no // stop: present */
+        char *nolift = stop_lift_text(lifted, strlen(lifted), 0x00401020, &p);
+        CHECK(nolift == NULL && !p.applied);
+        stop_plan_free(&p);
+        free(lifted);
+        free(stopped);
+    }
+
+    /* 2. Attached comment above // match: keeps comment attached and round-trips */
+    {
+        static const char orig[] =
+            "// match: 0x00401000\n"
+            "void A() {}\n"
+            "\n"
+            "// note about B\n"
+            "// match: 0x00401020\n"
+            "void B()\n"
+            "{\n"
+            "}\n";
+        StopPlan p;
+        char *stopped = stop_insert_text(orig, sizeof orig - 1, 0x00401020, 7, "scope delta", &p);
+        REQUIRE(stopped != NULL && p.applied);
+        CHECK(strstr(stopped, "void A() {}\n// note about B\n// match: 0x00401020\n// stop: scope delta\nvoid B()\n{\n") !=
+              NULL);
+        stop_plan_free(&p);
+        char *lifted = stop_lift_text(stopped, strlen(stopped), 0x00401020, &p);
+        REQUIRE(lifted != NULL && p.applied);
+        CHECK_STR(lifted, orig);
+        stop_plan_free(&p);
+        free(lifted);
+        free(stopped);
+    }
+
+    /* 3. Blank run separated by a plain declaration above // match: (line-neutral for all functions) */
+    {
+        static const char orig[] =
+            "// match: 0x00401000\n"
+            "void A()\n"
+            "{\n"
+            "}\n"
+            "\n"
+            "\n"
+            "static const int kVal = 42;\n"
+            "// match: 0x00401020\n"
+            "void B()\n"
+            "{\n"
+            "}\n";
+        StopPlan p;
+        char *stopped = stop_insert_text(orig, sizeof orig - 1, 0x00401020, 10, "CRC", &p);
+        REQUIRE(stopped != NULL && p.applied);
+        CHECK_U64(p.blank_line, 6); /* shrinks the 2-line blank run leaving 1 blank separator */
+        CHECK(strstr(stopped, "}\n\nstatic const int kVal = 42;\n// match: 0x00401020\n// stop: CRC\nvoid B()\n{\n") !=
+              NULL);
+        stop_plan_free(&p);
+        free(stopped);
+    }
+
+    /* 4. Tightly packed: joins signature onto standalone '{' on PDB line, keeping '{' on line 5 */
+    {
+        static const char orig[] =
+            "// match: 0x00401000\n"
+            "void A() {}\n"
+            "// match: 0x00401020\n"
+            "void B()\n"
+            "{\n"
+            "}\n";
+        StopPlan p;
+        char *stopped = stop_insert_text(orig, sizeof orig - 1, 0x00401020, 5, "tight stop", &p);
+        REQUIRE(stopped != NULL && p.applied);
+        CHECK_U64(p.blank_line, 0);
+        CHECK_U64(p.stop_line, 4);
+        CHECK_STR(stopped,
+                  "// match: 0x00401000\n"
+                  "void A() {}\n"
+                  "// match: 0x00401020\n"
+                  "// stop: tight stop\n"
+                  "void B() {\n"
+                  "}\n");
+        stop_plan_free(&p);
+        free(stopped);
+    }
+
+    /* 5. Refusal when no blank above and '{' is NOT standalone */
+    {
+        static const char orig[] =
+            "// match: 0x00401000\n"
+            "void A() {}\n"
+            "// match: 0x00401020\n"
+            "void B() {}\n";
+        StopPlan p;
+        char *stopped = stop_insert_text(orig, sizeof orig - 1, 0x00401020, 4, "impossible", &p);
+        CHECK(stopped == NULL && !p.applied);
+        stop_plan_free(&p);
+    }
+
+    /* 6. CRLF preservation and // data: stop + lift */
+    {
+        static const char orig[] = "\r\n// data: 0x01A00000\r\nint g_x = 1;\r\n";
+        StopPlan p;
+        char *stopped = stop_insert_text(orig, sizeof orig - 1, 0x01A00000, 0, "data CRC", &p);
+        REQUIRE(stopped != NULL && p.applied);
+        CHECK_STR(stopped, "// data: 0x01A00000\r\n// stop: data CRC\r\nint g_x = 1;\r\n");
+        stop_plan_free(&p);
+        char *lifted = stop_lift_text(stopped, strlen(stopped), 0x01A00000, &p);
+        REQUIRE(lifted != NULL && p.applied);
+        CHECK_STR(lifted, orig);
+        stop_plan_free(&p);
+        free(lifted);
+        free(stopped);
+    }
+
+    /* 7. End-to-end cmd_stop CLI (dry-run, --write, --lift --write by short name) */
+    {
+        char *dir = path_join(tmp_base, "stop_cli");
+        REQUIRE(fs_mkdirs(dir));
+        REQUIRE(write_tsv(dir, "functions.tsv",
+                          "# va\trva\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\tend_line\t"
+                          "type_hex\tsig\tdbg_start\tdbg_end\tframe_size\tframe_flags_hex\tcallconv\tret_type\t"
+                          "nparams\tclass\tmethod\n"
+                          "0x00401000\t0x1000\t16\t16\tgproc\tFoo::Alpha\t?Alpha@Foo@@QAEXXZ\t0\tfoo.obj\tc:/foo.cpp\t3\t4\t"
+                          "0x1000\tvoid Foo::Alpha()\t0\t16\t0\t0x0\t__thiscall\tvoid\t0\tFoo\tmember\n"
+                          "0x00401020\t0x1020\t16\t16\tgproc\tFoo::Beta\t?Beta@Foo@@QAEXXZ\t0\tfoo.obj\tc:/foo.cpp\t8\t9\t"
+                          "0x1000\tvoid Foo::Beta()\t0\t16\t0\t0x0\t__thiscall\tvoid\t0\tFoo\tmember\n"));
+        REQUIRE(write_tsv(dir, "globals.tsv", "# va\trva\tkind\tname\ttype_hex\ttype_name\tmod\tfunc_va\tsize\tcontrib_mod\tdecl\n"));
+
+        char *cpp = path_join(dir, "foo.cpp");
+        static const char src[] =
+            "// match: 0x00401000\n"
+            "void Foo::Alpha()\n"
+            "{\n"
+            "}\n"
+            "\n"
+            "// match: 0x00401020\n"
+            "void Foo::Beta()\n"
+            "{\n"
+            "}\n";
+        REQUIRE(fs_write_atomic(cpp, src, sizeof src - 1));
+
+        Tables ts;
+        memset(&ts, 0, sizeof ts);
+        ts.dir = dir;
+
+        /* Dry-run leaves file unchanged */
+        char *argv_dry[] = {cpp, "Beta", "CRC ($LN base -1)"};
+        CHECK_U64((u64)cmd_stop(&ts, 3, argv_dry), 0);
+        char *txt = NULL;
+        REQUIRE(fs_read_text(cpp, &txt, NULL, NULL));
+        CHECK_STR(txt, src);
+        free(txt);
+
+        /* --write applies line-neutral stop */
+        char *argv_wr[] = {cpp, "Beta", "CRC ($LN base -1)", "--write"};
+        CHECK_U64((u64)cmd_stop(&ts, 4, argv_wr), 0);
+        REQUIRE(fs_read_text(cpp, &txt, NULL, NULL));
+        CHECK(strstr(txt, "// match: 0x00401020\n// stop: CRC ($LN base -1)\nvoid Foo::Beta()\n{\n") != NULL);
+        free(txt);
+
+        /* --lift --write restores original file */
+        char *argv_lift[] = {"--lift", cpp, "0x00401020", "--write"};
+        CHECK_U64((u64)cmd_stop(&ts, 4, argv_lift), 0);
+        REQUIRE(fs_read_text(cpp, &txt, NULL, NULL));
+        CHECK_STR(txt, src);
+        free(txt);
+
+        for (int i = 0; i < T_COUNT; i++)
+            if (ts.loaded[i]) tsv_free(&ts.t[i]);
+        free(cpp);
+        free(dir);
+    }
+
+    return 0;
+}
+
 static int run(int argc, char **argv) {
     if (test_printer()) return 1;
     if (test_pick_busy()) return 1;
@@ -1403,6 +1612,7 @@ static int run(int argc, char **argv) {
     }
     int rc = test_fixture(argv[1], argv[2]);
     if (!rc) rc = test_bank_fixes(argv[2]);
+    if (!rc) rc = test_stop_cmd(argv[2]);
     return rc == TEST_SKIP ? 0 : rc;
 }
 

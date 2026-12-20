@@ -7,8 +7,7 @@
 class Sniper2_InventoryWeapon_RangedWeapon;
 class Sniper2_Inventory_System;
 
-// guess: Sniper2_InventoryGroup_Weapons: out-of-line functions in Sniper2_InventoryGroup_Weapons.cpp (15)
-// pdbx: 0x24CD0, 96 bytes, vtable 0x01A01D68
+// vtable: 0x01A01D68
 class Sniper2_InventoryGroup_Weapons : public Sniper2_Inventory_Group {
 public:
     Sniper2_InventoryGroup_Weapons(Sniper2_Inventory_System &xSystem, unsigned int uWeaponGroupHash);

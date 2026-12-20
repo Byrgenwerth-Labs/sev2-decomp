@@ -8,7 +8,7 @@ class Asura_Chunk_Stream;
 class Asura_Ent_Prop_Enumerator;
 template <typename T> class Asura_Hashed_List;
 
-// pdbx: 0x11E1A, 40 bytes, vtable 0x01959688
+// vtable: 0x01959688
 class Asura_ServerEntity_Trigger : public Asura_ServerEntity_Activatable {
 public:
     typedef Asura_ServerEntity_Activatable PARENT;

@@ -727,58 +727,7 @@ static void collect_target_relocs(Ctx *c, const FuncResult *f, const u8 *theirs,
     *nout = list.len;
 }
 
-/* ---- MSVC local-static scope encoding & PDB block/line lookup (for ST_CRC diagnostics) ------------------------ */
-
-static void encode_msvc_scope(u32 scope, char *buf, size_t cap) {
-    if (scope >= 1 && scope <= 10) {
-        snprintf(buf, cap, "%u", scope - 1);
-        return;
-    }
-    char rev[16];
-    size_t n = 0;
-    u32 v = scope;
-    do {
-        rev[n++] = (char)('A' + (v & 0xF));
-        v >>= 4;
-    } while (v && n < sizeof rev - 1);
-    size_t o = 0;
-    while (n > 0 && o + 2 < cap) buf[o++] = rev[--n];
-    if (o + 1 < cap) buf[o++] = '@';
-    buf[o] = 0;
-}
-
-/* Replaces the local name (if new_local != NULL) and/or lexical scope ordinal in "?<local>@?<scope>?<rest>". */
-static char *rebuild_local_static_sym(const char *sym, const char *new_local, u32 new_scope) {
-    if (sym[0] != '?') return NULL;
-    const char *at = strchr(sym + 1, '@');
-    if (!at || at == sym + 1 || at[1] != '?') return NULL;
-    const char *p = at + 2;
-    if (*p >= '0' && *p <= '9') {
-        p++;
-    } else if (*p >= 'A' && *p <= 'P' && !str_prefix(p, "A0x")) {
-        while (*p >= 'A' && *p <= 'P') p++;
-        if (*p != '@') return NULL;
-        p++;
-    } else {
-        return NULL;
-    }
-    if (*p != '?') return NULL;
-    char sc_buf[20];
-    encode_msvc_scope(new_scope, sc_buf, sizeof sc_buf);
-    if (new_local) return xprintf("?%s@?%s%s", new_local, sc_buf, p);
-    return xprintf("%.*s@?%s%s", (int)(at - sym), sym, sc_buf, p);
-}
-
-static bool is_guard_local(const char *s, u32 *num_out) {
-    if (!s || s[0] != '$' || s[1] != 'S' || s[2] < '0' || s[2] > '9') return false;
-    u32 v = 0;
-    for (const char *p = s + 2; *p; p++) {
-        if (*p < '0' || *p > '9') return false;
-        v = v * 10 + (u32)(*p - '0');
-    }
-    if (num_out) *num_out = v;
-    return true;
-}
+/* ---- PDB block/line lookup and VC9 scope hints (for ST_CRC diagnostics) --------------------------------------- */
 
 static const char *ord_suffix(u32 n) {
     if (n % 100 >= 11 && n % 100 <= 13) return "th";
@@ -786,6 +735,21 @@ static const char *ord_suffix(u32 n) {
     if (n % 10 == 2) return "nd";
     if (n % 10 == 3) return "rd";
     return "th";
+}
+
+static const char *scope_delta_hint(int delta) {
+    int a = delta > 0 ? delta : -delta;
+    const char *dir = delta > 0 ? "more" : "fewer";
+    switch (a) {
+    case 1: return delta > 0 ? "1 more scope (e.g. braced block { }, else, or loop/switch)"
+                             : "1 fewer scope (e.g. braced block { }, else, or loop/switch)";
+    case 2: return delta > 0 ? "2 more scopes (e.g. unbraced if, braced else { }, or braced loop/switch)"
+                             : "2 fewer scopes (e.g. unbraced if, braced else { }, or braced loop/switch)";
+    case 3: return delta > 0 ? "3 more scopes (e.g. braced if { })" : "3 fewer scopes (e.g. braced if { })";
+    case 5: return delta > 0 ? "5 more scopes (e.g. braced if { } else { })"
+                             : "5 fewer scopes (e.g. braced if { } else { })";
+    default: (void)dir; return NULL;
+    }
 }
 
 static const LocalStatic *find_local_static_info(Ctx *c, u32 func_va, u32 va) {
@@ -798,100 +762,23 @@ static const LocalStatic *find_local_static_info(Ctx *c, u32 func_va, u32 va) {
     return NULL;
 }
 
-/* Looks up the source line for code offset `off` inside `func_va` from lines.tsv (only called on --diff CRC). */
+/* Looks up the source line for code offset `off` inside `func_va` using cached lines.tsv. */
 static u32 find_func_line_at(Ctx *c, u32 func_va, u32 off) {
-    if (!c->have_tabs || !c->tabs.dir) return 0;
-    char *path = path_join(c->tabs.dir, "lines.tsv");
-    u8 *data = NULL;
-    size_t size = 0;
-    if (!fs_read(path, &data, &size)) {
-        free(path);
-        return 0;
-    }
-    free(path);
-    char needle[16];
-    snprintf(needle, sizeof needle, "0x%08X\t", func_va);
-    size_t nlen = strlen(needle);
+    ctx_load_pdb_lines(c);
+    const u64 *first = umap_get(&c->pdb_lines_first, func_va);
+    const u64 *cnt = umap_get(&c->pdb_lines_count, func_va);
+    if (!first || !cnt || !*cnt) return 0;
     u32 best_line = 0, best_off = 0;
     bool have = false;
-    const char *p = (const char *)data, *end = p + size;
-    while (p < end) {
-        const char *nl = memchr(p, '\n', (size_t)(end - p));
-        const char *le = nl ? nl : end;
-        if ((size_t)(le - p) > nlen && memcmp(p, needle, nlen) == 0) {
-            /* columns: func_va \t offset \t line \t ... */
-            const char *q = p + nlen;
-            const char *t1 = memchr(q, '\t', (size_t)(le - q));
-            if (t1) {
-                const char *t2 = memchr(t1 + 1, '\t', (size_t)(le - (t1 + 1)));
-                const char *l_end = t2 ? t2 : le;
-                char obuf[32], lbuf[32];
-                size_t olen = (size_t)(t1 - q), llen = (size_t)(l_end - (t1 + 1));
-                if (olen < sizeof obuf && llen < sizeof lbuf) {
-                    memcpy(obuf, q, olen);
-                    obuf[olen] = 0;
-                    memcpy(lbuf, t1 + 1, llen);
-                    lbuf[llen] = 0;
-                    u32 loff = 0, lnum = 0;
-                    if (str_parse_u32(obuf, &loff) && str_parse_u32(lbuf, &lnum) && loff <= off &&
-                        (!have || loff >= best_off)) {
-                        best_off = loff;
-                        best_line = lnum;
-                        have = true;
-                    }
-                }
-            }
+    for (size_t i = 0; i < (size_t)*cnt; i++) {
+        const PdbLineRec *rec = &c->pdb_lines[(size_t)*first + i];
+        if (rec->offset <= off && (!have || rec->offset >= best_off)) {
+            best_off = rec->offset;
+            best_line = rec->line;
+            have = true;
         }
-        p = nl ? nl + 1 : end;
     }
-    free(data);
     return best_line;
-}
-
-typedef struct {
-    const char *our_sym;
-    char *local_name;
-    u32 our_scope;
-    u32 target_va;
-    char *target_global; /* from globals.tsv (e.g. "$S4", "ucIgnore"), or NULL */
-    bool is_guard;
-    u32 our_guard_num;
-    u32 target_guard_num;
-    bool has_target_guard;
-    u32 solved_scope;
-    char *solved_sym;
-    U32Vec reloc_idxs;
-} LocalSymGroup;
-
-static bool try_scope_assignment(const Coff *obj, int secno, char **base_names, u16 nrelocs,
-                                 const LocalSymGroup *groups, size_t ngroups, const u32 *scopes,
-                                 const char *const *local_names, u32 want_crc, char **built_syms) {
-    char **trial = xmalloc((nrelocs ? nrelocs : 1) * sizeof *trial);
-    for (u16 i = 0; i < nrelocs; i++) trial[i] = base_names[i];
-    char **tmp = xcalloc(ngroups ? ngroups : 1, sizeof *tmp);
-    for (size_t g = 0; g < ngroups; g++) {
-        const char *ln = local_names && local_names[g] ? local_names[g] : groups[g].local_name;
-        if (scopes[g] != groups[g].our_scope || strcmp(ln, groups[g].local_name) != 0) {
-            tmp[g] = rebuild_local_static_sym(groups[g].our_sym, ln, scopes[g]);
-            if (!tmp[g]) {
-                for (size_t k = 0; k <= g; k++) free(tmp[k]);
-                free(tmp);
-                free(trial);
-                return false;
-            }
-            for (size_t r = 0; r < groups[g].reloc_idxs.len; r++) trial[groups[g].reloc_idxs.data[r]] = tmp[g];
-        }
-    }
-    u32 got = contrib_reloc_crc(obj, secno, (const char *const *)trial);
-    free(trial);
-    if (got == want_crc) {
-        for (size_t g = 0; g < ngroups; g++) built_syms[g] = tmp[g];
-        free(tmp);
-        return true;
-    }
-    for (size_t g = 0; g < ngroups; g++) free(tmp[g]);
-    free(tmp);
-    return false;
 }
 
 /* Prints which relocations differ between our section and the target (symbol name, offset, type, or addend) when
@@ -1049,120 +936,31 @@ static void print_crc_diagnostics(Ctx *c, const Coff *obj, const FuncResult *f, 
         printf("    (replacing %u relocation name%s above gives the target's relocation CRC 0x%08X)\n", nmismatch,
                nmismatch == 1 ? "" : "s", pc->reloc_crc);
     } else if (unpublic.len) {
-        /* Group function-local static symbols in unpublic so we can decode scopes and solve the target's
-         * relocation CRC for scope ordinals and $S<n> guard numbers. */
-        VEC(LocalSymGroup) lgroups = {0};
+        u32 *reloc_vas = xcalloc(sec->nrelocs ? sec->nrelocs : 1, sizeof *reloc_vas);
+        const char **reloc_globals = xcalloc(sec->nrelocs ? sec->nrelocs : 1, sizeof *reloc_globals);
         for (size_t k = 0; k < unpublic.len; k++) {
             u16 i = (u16)unpublic.data[k];
             const CoffReloc *r = &sec->relocs[i];
-            const CoffSymbol *s = coff_symbol(obj, r->symbol);
-            if (!s) continue;
-            char *lname = NULL;
-            u32 lscope = 0;
-            if (!parse_local_static(s->name, &lname, &lscope)) continue;
-            size_t found = lgroups.len;
-            for (size_t g = 0; g < lgroups.len; g++) {
-                if (strcmp(lgroups.data[g].our_sym, s->name) == 0) {
-                    found = g;
-                    break;
-                }
-            }
-            if (found == lgroups.len) {
-                LocalSymGroup *gr = vec_push_zero(&lgroups);
-                gr->our_sym = s->name;
-                gr->local_name = lname;
-                gr->our_scope = lscope;
-                gr->solved_scope = lscope;
-                u32 addend = r->offset + 4 <= sec->raw_size ? rd32(sec->data + r->offset) : 0;
-                u32 field = r->offset + 4 <= tlen ? rd32(theirs + r->offset) : 0;
-                gr->target_va = r->type == COFF_REL_I386_DIR32 ? field - addend : f->va + r->offset + 4 + field - addend;
-                const PdbGlobal *pg = pdbtab_global_at(&c->tabs, gr->target_va);
-                if (pg && *pg->name) gr->target_global = xstrdup(pg->name);
-                gr->is_guard = is_guard_local(lname, &gr->our_guard_num);
-                if (gr->is_guard && gr->target_global) {
-                    gr->has_target_guard = is_guard_local(gr->target_global, &gr->target_guard_num);
-                }
-            } else {
-                free(lname);
-            }
-            vec_push(&lgroups.data[found].reloc_idxs, i);
+            u32 addend = r->offset + 4 <= sec->raw_size ? rd32(sec->data + r->offset) : 0;
+            u32 field = r->offset + 4 <= tlen ? rd32(theirs + r->offset) : 0;
+            u32 tva = r->type == COFF_REL_I386_DIR32 ? field - addend : f->va + r->offset + 4 + field - addend;
+            reloc_vas[i] = tva;
+            const PdbGlobal *pg = pdbtab_global_at(&c->tabs, tva);
+            if (pg && *pg->name) reloc_globals[i] = pg->name;
         }
 
-        bool solved = false;
-        if (lgroups.len > 0) {
-            size_t ng = lgroups.len;
-            u32 *cand_scopes = xmalloc(ng * sizeof *cand_scopes);
-            const char **cand_names = xmalloc(ng * sizeof *cand_names);
-            char **built = xcalloc(ng, sizeof *built);
-            for (size_t g = 0; g < ng; g++) {
-                cand_scopes[g] = lgroups.data[g].our_scope;
-                cand_names[g] = lgroups.data[g].has_target_guard ? lgroups.data[g].target_global
-                                                                 : lgroups.data[g].local_name;
-            }
-            /* 1. Try guard name substitution alone ($S1 -> $S4 with same scopes). */
-            solved = try_scope_assignment(obj, f->section, tgt_names, sec->nrelocs, lgroups.data, ng, cand_scopes,
-                                          cand_names, pc->reloc_crc, built);
-            /* 2. Single-point shift: every local static from index p onward shifted by delta in [-32..+64]. */
-            for (size_t p = 0; !solved && p < ng; p++) {
-                for (int d = -32; !solved && d <= 64; d++) {
-                    if (d == 0) continue;
-                    bool valid = true;
-                    for (size_t g = 0; g < ng; g++) {
-                        int s = (int)lgroups.data[g].our_scope + (g >= p ? d : 0);
-                        if (s < 1) {
-                            valid = false;
-                            break;
-                        }
-                        cand_scopes[g] = (u32)s;
-                    }
-                    if (valid) {
-                        solved = try_scope_assignment(obj, f->section, tgt_names, sec->nrelocs, lgroups.data, ng,
-                                                      cand_scopes, cand_names, pc->reloc_crc, built);
-                    }
-                }
-            }
-            /* 3. Single local static scope in [1..512]. */
-            for (size_t p = 0; !solved && p < ng; p++) {
-                for (size_t g = 0; g < ng; g++) cand_scopes[g] = lgroups.data[g].our_scope;
-                for (u32 s = 1; !solved && s <= 512; s++) {
-                    if (s == lgroups.data[p].our_scope) continue;
-                    cand_scopes[p] = s;
-                    solved = try_scope_assignment(obj, f->section, tgt_names, sec->nrelocs, lgroups.data, ng,
-                                                  cand_scopes, cand_names, pc->reloc_crc, built);
-                }
-            }
-            /* 4. Two local statics: independent search around ours. */
-            if (!solved && ng == 2) {
-                for (int d0 = -16; !solved && d0 <= 48; d0++) {
-                    int s0 = (int)lgroups.data[0].our_scope + d0;
-                    if (s0 < 1) continue;
-                    cand_scopes[0] = (u32)s0;
-                    for (int d1 = -16; !solved && d1 <= 64; d1++) {
-                        int s1 = (int)lgroups.data[1].our_scope + d1;
-                        if (s1 < 1) continue;
-                        cand_scopes[1] = (u32)s1;
-                        solved = try_scope_assignment(obj, f->section, tgt_names, sec->nrelocs, lgroups.data, ng,
-                                                      cand_scopes, cand_names, pc->reloc_crc, built);
-                    }
-                }
-            }
-            if (solved) {
-                for (size_t g = 0; g < ng; g++) {
-                    lgroups.data[g].solved_scope = cand_scopes[g];
-                    lgroups.data[g].solved_sym = built[g];
-                }
-            }
-            free(cand_scopes);
-            free(cand_names);
-            free(built);
-        }
+        CrcSolveResult sr;
+        bool solved = crc_solve_relocs(obj, f->section, (const char *const *)tgt_names, reloc_vas, reloc_globals,
+                                       unpublic.data, unpublic.len, pc->reloc_crc, &sr);
+        free(reloc_vas);
+        free(reloc_globals);
 
         if (solved) {
             u32 nrep = 0;
             int prev_delta = 0;
             bool have_prev_delta = false;
-            for (size_t g = 0; g < lgroups.len; g++) {
-                const LocalSymGroup *gr = &lgroups.data[g];
+            for (size_t g = 0; g < sr.nlocals; g++) {
+                const CrcLocalGroup *gr = &sr.locals[g];
                 if (!gr->solved_sym) {
                     if (!gr->is_guard) {
                         prev_delta = 0;
@@ -1177,11 +975,11 @@ static void print_crc_diagnostics(Ctx *c, const Coff *obj, const FuncResult *f, 
                            gr->solved_scope, gr->solved_scope);
                     nrep++;
                 }
-                if (gr->is_guard && gr->has_target_guard && gr->target_guard_num != gr->our_guard_num) {
-                    int gd = (int)gr->target_guard_num - (int)gr->our_guard_num;
-                    printf("      guard %s -> %s (0x%08X): the target has %d %s function-local static guard%s earlier "
+                if (gr->is_guard && gr->solved_guard_num != gr->our_guard_num) {
+                    int gd = (int)gr->solved_guard_num - (int)gr->our_guard_num;
+                    printf("      guard %s -> $S%u (0x%08X): the target has %d %s function-local static guard%s earlier "
                            "in the translation unit\n",
-                           gr->local_name, gr->target_global, gr->target_va, gd > 0 ? gd : -gd,
+                           gr->local_name, gr->solved_guard_num, gr->target_va, gd > 0 ? gd : -gd,
                            gd > 0 ? "more" : "fewer", (gd == 1 || gd == -1) ? "" : "s");
                 }
                 if (gr->solved_scope != gr->our_scope) {
@@ -1189,8 +987,7 @@ static void print_crc_diagnostics(Ctx *c, const Coff *obj, const FuncResult *f, 
                     const LocalStatic *ls = find_local_static_info(c, f->va, gr->target_va);
                     StrBuf desc = {0};
                     if (ls) {
-                        sb_printf(&desc, "the %u%s %s static (0x%08X", ls->ordinal, ord_suffix(ls->ordinal), ls->name,
-                                  gr->target_va);
+                        sb_printf(&desc, "static #%u `%s` (0x%08X", ls->ordinal, ls->name, gr->target_va);
                         if (ls->block_len || ls->block_start) {
                             u32 bline = find_func_line_at(c, f->va, ls->block_start);
                             sb_printf(&desc, ", block +0x%04X..+0x%04X, depth %u", ls->block_start,
@@ -1199,16 +996,22 @@ static void print_crc_diagnostics(Ctx *c, const Coff *obj, const FuncResult *f, 
                         }
                         sb_putc(&desc, ')');
                     } else {
-                        sb_printf(&desc, "%s static (0x%08X)", gr->local_name, gr->target_va);
+                        sb_printf(&desc, "static `%s` (0x%08X)", gr->local_name, gr->target_va);
                     }
-                    printf("      %s is in scope 0x%X (%u) in the target, 0x%X (%u) in ours: the target has %d %s "
-                           "scope%s before it",
-                           sb_cstr(&desc), gr->solved_scope, gr->solved_scope, gr->our_scope, gr->our_scope,
-                           delta > 0 ? delta : -delta, delta > 0 ? "more" : "fewer",
-                           (delta == 1 || delta == -1) ? "" : "s");
+                    const char *hint = scope_delta_hint(delta);
+                    if (hint) {
+                        printf("      %s: target scope %u (0x%X), ours %u (0x%X) (%+d: %s before it)", sb_cstr(&desc),
+                               gr->solved_scope, gr->solved_scope, gr->our_scope, gr->our_scope, delta, hint);
+                    } else {
+                        printf("      %s: target scope %u (0x%X), ours %u (0x%X) (%+d: %d %s scopes before it)",
+                               sb_cstr(&desc), gr->solved_scope, gr->solved_scope, gr->our_scope, gr->our_scope, delta,
+                               delta > 0 ? delta : -delta, delta > 0 ? "more" : "fewer");
+                    }
                     if (have_prev_delta && delta != prev_delta) {
                         int step = delta - prev_delta;
-                        printf(" (%+d since the previous local static)", step);
+                        const char *sh = scope_delta_hint(step);
+                        if (sh) printf(" [%+d since previous static: %s]", step, sh);
+                        else printf(" [%+d since previous static]", step);
                     }
                     printf("\n");
                     sb_free(&desc);
@@ -1218,9 +1021,41 @@ static void print_crc_diagnostics(Ctx *c, const Coff *obj, const FuncResult *f, 
                     }
                 }
             }
+            if (sr.nlns > 0) {
+                u32 nln_changed = 0;
+                for (size_t l = 0; l < sr.nlns; l++) {
+                    const CrcLnGroup *gr = &sr.lns[l];
+                    if (!gr->solved_sym) continue;
+                    nln_changed++;
+                    for (size_t ri = 0; ri < gr->reloc_idxs.len; ri++) {
+                        const CoffReloc *r = &sec->relocs[gr->reloc_idxs.data[ri]];
+                        printf("    +0x%04X  %-6s  ours %s, target %s\n", r->offset, coff_reloc_type_name(r->type),
+                               gr->our_sym, gr->solved_sym);
+                        nrep++;
+                    }
+                }
+                if (sr.ln_uniform) {
+                    printf("      $LN base %+d ($LN%u..$LN%u -> $LN%u..$LN%u)\n", sr.ln_base_delta,
+                           sr.lns[0].our_num, sr.lns[sr.nlns - 1].our_num, sr.lns[0].solved_num,
+                           sr.lns[sr.nlns - 1].solved_num);
+                } else if (sr.ln_split) {
+                    printf("      $LN split at $LN%u: $LN < %u (%+d), $LN >= %u (%+d)\n", sr.ln_split_num,
+                           sr.ln_split_num, sr.ln_lo_delta, sr.ln_split_num, sr.ln_hi_delta);
+                } else if (nln_changed > 0) {
+                    for (size_t l = 0; l < sr.nlns; l++) {
+                        if (!sr.lns[l].solved_sym) continue;
+                        printf("      %s -> %s (%+d)\n", sr.lns[l].our_sym, sr.lns[l].solved_sym,
+                               (i32)sr.lns[l].solved_num - (i32)sr.lns[l].our_num);
+                    }
+                }
+            }
             printf("    (replacing %u relocation name%s above gives the target's relocation CRC 0x%08X)\n", nrep,
                    nrep == 1 ? "" : "s", pc->reloc_crc);
         } else {
+            if (sr.had_vars) {
+                printf("    no solution in the window (%zu local static%s, %zu $LN label%s; %u CRC evaluations)\n",
+                       sr.nlocals, sr.nlocals == 1 ? "" : "s", sr.nlns, sr.nlns == 1 ? "" : "s", sr.evals);
+            }
             printf("    non-public relocation%s (static/local names not in publics.tsv):\n",
                    unpublic.len == 1 ? "" : "s");
             for (size_t k = 0; k < unpublic.len; k++) {
@@ -1259,13 +1094,7 @@ static void print_crc_diagnostics(Ctx *c, const Coff *obj, const FuncResult *f, 
                 free(tn);
             }
         }
-        for (size_t g = 0; g < lgroups.len; g++) {
-            free(lgroups.data[g].local_name);
-            free(lgroups.data[g].target_global);
-            free(lgroups.data[g].solved_sym);
-            vec_free(&lgroups.data[g].reloc_idxs);
-        }
-        vec_free(&lgroups);
+        crc_solve_free(&sr);
     } else if (!nmismatch && !nstruct) {
         printf("    (every relocation offset, type and public name matches; relocation order may differ)\n");
     }

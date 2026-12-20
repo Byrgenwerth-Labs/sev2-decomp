@@ -11,7 +11,7 @@ class Asura_SpawnEntityCreationData;
 class Asura_SpawnTypeBlueprintAndWeight;
 class Sniper2_SpawnTypeBlueprintAndWeight;
 
-// pdbx: 0x1545A, 144 bytes, vtable 0x019ED280
+// vtable: 0x019ED280
 class Sniper2_ServerNode_SpawnPoint : public Asura_ServerNode_SpawnPoint {
 public:
     typedef Asura_ServerNode_SpawnPoint PARENT;
@@ -19,15 +19,18 @@ public:
     virtual ~Sniper2_ServerNode_SpawnPoint();
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-    virtual bool GetVerifySpawnMessageToTypes() const;
+    // match: 0x0161F730
+    virtual bool GetVerifySpawnMessageToTypes() const { return false; }
     unsigned int GetSpawnTypeBPHash(const unsigned int) const;
     unsigned int GetSpawnTypeBPTypeHash(const unsigned int) const;
     static Asura_Entity *Create(unsigned int uGUID);
     static Sniper2_ServerNode_SpawnPoint *FindEntity(const unsigned int);
     static Asura_Hashed_List<Sniper2_ServerNode_SpawnPoint> *GetList();
     void SetSquadGuid(unsigned int);
-    unsigned int GetSquadGuid() const;
-    unsigned int GetAnchorGuid() const;
+    // match: 0x01620400
+    unsigned int GetSquadGuid() const { return m_uSquadGuid; }
+    // match: 0x01620440
+    unsigned int GetAnchorGuid() const { return m_uAnchorGuid; }
 protected:
     virtual Asura_SpawnEntityCreationData *CreateEntityCreationData();
     virtual void DestroyEntityCreationData(Asura_SpawnEntityCreationData *pxData);
@@ -40,5 +43,5 @@ protected:
     /* 0x008C */ unsigned int m_uAnchorGuid;
 private:
     static Asura_Hashed_List<Sniper2_ServerNode_SpawnPoint> s_xList;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1002;
 };
