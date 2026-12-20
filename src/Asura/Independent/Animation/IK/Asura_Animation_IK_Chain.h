@@ -49,7 +49,7 @@ public:
     // Asura_Animation_IK_Chain::SetOriSmoothingSpeed
     void SetOriSmoothingSpeed(float fOriSmoothingSpeed) { m_fOriSmoothingSpeed = fOriSmoothingSpeed; }
     virtual bool GetBoneDataFromAnim(const Asura_Animation &xAnim, const Asura_Hierarchy_Tween &xTween);
-    virtual bool PushBoneDataToAnim(const Asura_Animation &xAnim, const Asura_Hierarchy_Tween &xTween, const float fWeight);
+    virtual bool PushBoneDataToAnim(const Asura_Animation &xAnim, Asura_Hierarchy_Tween &xTween, const float fWeight);
     const Asura_AVector3 &GetBasePosition() const;
     const Asura_AVector3 &GetEndPosition() const;
     float GetGroundOffset() const;

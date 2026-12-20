@@ -24,12 +24,16 @@ public:
     // match: 0x00BDF6C0
     // Asura_Animation_IK_Chain_Tail::SetSpringShare
     void SetSpringShare(const float fSpringShare) { m_fSpringShare = fSpringShare; }
-    virtual void SetAxesFromRestPose(Asura_Hierarchy_Bone_RestFrame *pxRestPose);
+    // match: 0x00BD7980
+    // Asura_Animation_IK_Chain_Tail::SetAxesFromRestPose
+    virtual void SetAxesFromRestPose(Asura_Hierarchy_Bone_RestFrame *pxRestPose) {}
 protected:
     virtual bool CalculateTarget();
     virtual bool SolveLoopFunction();
     virtual bool SolveEndFunction();
-    virtual bool SolveChain();
+    // match: 0x00BD79C0
+    // Asura_Animation_IK_Chain_Tail::SolveChain
+    virtual bool SolveChain() { return false; }
 public:
     typedef Asura_Animation_IK_Chain PARENT;
 private:
