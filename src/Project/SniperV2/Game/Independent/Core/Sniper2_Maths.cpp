@@ -141,9 +141,7 @@ void Sniper2_Maths::TurnLinearlyTowards(Asura_Euler_3 &xCurrent, const Asura_Eul
     xCurrent[1] = Asura_Maths::RadiansToZeroCentredRange(xCurrent[1]);
 }
 // match: 0x015020F0
-// Sniper2_Maths::TurnExponentiallyTowards
-void Sniper2_Maths::TurnExponentiallyTowards(Asura_Euler_3 &xCurrent, const Asura_Euler_3 &xTarget, float fInitialAngularVelocity)
-{
+void Sniper2_Maths::TurnExponentiallyTowards(Asura_Euler_3 &xCurrent, const Asura_Euler_3 &xTarget, float fInitialAngularVelocity) {
     float fTargetTurn = xTarget[1];
     float fCurrentTurn = xCurrent[1];
     if (fTargetTurn - fCurrentTurn > Deg180) {
@@ -169,6 +167,8 @@ void Sniper2_Maths::LinearlyTowards(float &fCurrent, const float fTarget, const 
         fCurrent = fTarget;
     }
 }
+
+
 
 
 
