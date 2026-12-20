@@ -28,7 +28,12 @@ template <> struct Asura_Collection_HashTable_Param<double> { typedef const doub
 template <class T> struct Asura_Collection_HashTable_Param<Asura_ConstReferenceWrapper<T> > { typedef const Asura_ConstReferenceWrapper<T> Type; };
 template <typename T>
 struct Asura_Default_Hash {
-    unsigned int operator()(T xKey, unsigned int uLN2BucketsSize) { return static_cast<unsigned int>(xKey); }
+    unsigned int operator()(const T &xKey, unsigned int uLN2BucketsSize) { return xKey.GetHashID(); }
+};
+
+template <typename T>
+struct Asura_Default_Hash<T *> {
+    unsigned int operator()(T *xKey, unsigned int uLN2BucketsSize) { return reinterpret_cast<unsigned int>(xKey); } // RULE-EXCEPTION: R4, pointer hash converts pointer to unsigned int
 };
 
 template <>
@@ -139,11 +144,6 @@ private:
     unsigned int Hash(KeyParamType xKey) const;
     unsigned int InsertReturningBucket(KeyParamType xKey, DataParamType xData);
 };
-
-
-
-
-
 
 
 

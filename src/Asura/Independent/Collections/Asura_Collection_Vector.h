@@ -23,6 +23,8 @@ template <> struct Asura_Collection_Vector_Param<long> { typedef const long Type
 template <> struct Asura_Collection_Vector_Param<unsigned long> { typedef const unsigned long Type; };
 template <> struct Asura_Collection_Vector_Param<float> { typedef const float Type; };
 template <> struct Asura_Collection_Vector_Param<double> { typedef const double Type; };
+template <typename T> class Asura_ConstReferenceWrapper;
+template <typename T> struct Asura_Collection_Vector_Param<Asura_ConstReferenceWrapper<T> > { typedef Asura_ConstReferenceWrapper<T> Type; };
 
 template <class T>
 class Asura_Collection_Vector : public Asura_Collection {
@@ -58,8 +60,6 @@ public:
     void Clear();
     bool PopBack();
     bool PopFront();
-
-
 
 
 
@@ -882,4 +882,12 @@ struct BeginReadingCollection<Asura_Collection_Vector<T> > {
     }
 };
 }
+}
+
+// match: 0x00C34CB0
+template <class T>
+inline Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Collection_Vector<T> &xVector)
+{
+    Asura_CollectionHelper_Serialisation::ReadFromChunkStream(xVector, xStream);
+    return xStream;
 }

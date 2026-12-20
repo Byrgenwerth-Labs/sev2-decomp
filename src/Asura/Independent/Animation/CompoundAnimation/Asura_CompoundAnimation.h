@@ -11,18 +11,37 @@ public:
     typedef Asura_AbstractClassFactory<Asura_CompoundAnimation> ClassFactory;
 
     virtual unsigned int GetClassHash() const = 0;
-    virtual Asura_CompoundAnimation *Duplicate() const;
-    static Asura_AbstractClassFactory<Asura_CompoundAnimation> &GetClassFactory();
+    // match: 0x00BE18F0
+    virtual Asura_CompoundAnimation *Duplicate() const
+    {
+        Asura_CompoundAnimation *pxNewClass;
+        if (GetClassFactory().Create(*this, pxNewClass, true))
+        {
+            return pxNewClass;
+        }
+        else
+        {
+            return NULL;
+        }
+    }
+    // match: 0x00BE19B0
+    static Asura_AbstractClassFactory<Asura_CompoundAnimation> &GetClassFactory()
+    {
+        static Asura_AbstractClassFactory<Asura_CompoundAnimation> xClassFactory;
+        return xClassFactory;
+    }
     virtual bool ReadFromChunkStream(Asura_Chunk_Stream &);
     virtual bool WriteToChunkStream(Asura_Chunk_Stream &) const;
     virtual ~Asura_CompoundAnimation();
     virtual unsigned int FindDefaultAnimationHash() const = 0;
     virtual bool PlayAnimation(Asura_AnimationController_Group &) const = 0;
 
-    void SetHashID(unsigned int);
-    unsigned int GetHashID() const;
-    const Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList() const;
-    Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList();
+    // match: 0x00BF7520
+    void SetHashID(unsigned int uHashID) { m_uHashID = uHashID; }
+    unsigned int GetHashID() const { return m_uHashID; }
+    const Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList() const { return m_xMetaTagList; }
+    // match: 0x00BF7240
+    Asura_Collection_Vector<unsigned int> &GetMetaTagReferenceList() { return m_xMetaTagList; }
 
 protected:
     Asura_CompoundAnimation(const Asura_CompoundAnimation &);
