@@ -67,6 +67,9 @@ protected:
     static Asura_Leaderboard_System *s_pxInstance;
 };
 
+// match: 0x017BCCE0
+inline Asura_Leaderboard *Asura_Leaderboard_System::GetCurrentLeaderboard() { return s_pxLeaderboard; }
+
 // pdbx: 0xF275, 4 bytes, vtable 0x01989AEC
 class Asura_Leaderboard_PreGameReader {
 public:
