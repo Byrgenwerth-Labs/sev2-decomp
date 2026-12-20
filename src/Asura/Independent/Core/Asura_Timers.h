@@ -30,6 +30,8 @@ public:
         return s_fFrameRate;
     }
 
+    // match: 0x00D52FB0
+    // Asura_Timers::GetSmoothedFrameRate
     static float GetSmoothedFrameRate() { return s_fSmoothedFrameRate; }
 
     static float GetFrameTime()
@@ -86,6 +88,8 @@ public:
 
 
 
+    // match: 0x00D52FF0
+    // Asura_Timers::GetServerAbsoluteTime
     static float GetServerAbsoluteTime()
     {
         return s_fServerAbsoluteTime;
@@ -170,6 +174,8 @@ public:
 
 
     static void SetMaxFrameRate(float fMaxFrameRate) { s_fMaxFrameRate = fMaxFrameRate; }
+    // match: 0x00D53030
+    // Asura_Timers::GetMaxFrameRate
     static float GetMaxFrameRate() { return s_fMaxFrameRate; }
     static float GetEffectiveMinFrameTime();
 
@@ -179,6 +185,8 @@ public:
 
 
 
+    // match: 0x00D516C0
+    // Asura_Timers::GetCurTicks
     static __int64 GetCurTicks()
     {
         return Platform_GetCurTicks();
@@ -187,6 +195,8 @@ public:
     {
         return Platform_GetElapsedTicks(xStartTicks);
     }
+    // match: 0x00D53070
+    // Asura_Timers::TicksToSeconds
     static float TicksToSeconds(__int64 uTicks)
     {
         return Platform_TicksToSeconds(uTicks);
