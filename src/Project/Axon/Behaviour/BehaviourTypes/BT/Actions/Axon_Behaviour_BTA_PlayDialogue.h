@@ -6,8 +6,7 @@ class Asura_Chunk_Stream;
 class Asura_Vector_2;
 class Axon_Brain;
 
-// guess: Axon_Behaviour_BTA_PlayDialogue: out-of-line functions in Axon_Behaviour_BTA_PlayDialogue.cpp (7)
-// pdbx: 0x511A, 64 bytes, vtable 0x01A15880
+// vtable: 0x01A15880
 class Axon_Behaviour_BTA_PlayDialogue : public Axon_Behaviour_BTA_Base {
 public:
     typedef Axon_Behaviour_BTA_Base PARENT;
@@ -21,5 +20,5 @@ protected:
     virtual void PerFrameUpdate(const float fTimeslice);
 private:
     /* 0x003C */ unsigned int m_uDialogueEventHashID;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

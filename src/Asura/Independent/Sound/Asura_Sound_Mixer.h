@@ -69,7 +69,9 @@ public:
     // Asura_Sound_Mixer_System::SetUnMuteOnFocus
     static void SetUnMuteOnFocus(bool bUnMuteOnFocus) { s_bUnMuteOnFocus = bUnMuteOnFocus; }
     static bool ShouldUnMuteOnFocus();
-    static bool MixerChangedThisFrame();
+    // match: 0x011BE050
+    // Asura_Sound_Mixer_System::MixerChangedThisFrame
+    static bool MixerChangedThisFrame() { return s_bMixerChangedThisFrame; }
     static unsigned int GetCutsceneChannel();
     static unsigned int GetMusicChannel();
     static unsigned int GetStreamingSoundChannel();
@@ -372,3 +374,11 @@ private:
     unsigned int m_uDSPChain;
     bool m_bUseSidechain;
 };
+
+// match: 0x0166D780
+// Asura_Sound_Mixer_Channel::SetIgnoreGameSpeedPitch
+inline void Asura_Sound_Mixer_Channel::SetIgnoreGameSpeedPitch(const bool bIgnore)
+{
+    m_xSettings.m_bIgnoreGameSpeedPitch = bIgnore;
+    Asura_Sound_Mixer_System::SetChanged();
+}

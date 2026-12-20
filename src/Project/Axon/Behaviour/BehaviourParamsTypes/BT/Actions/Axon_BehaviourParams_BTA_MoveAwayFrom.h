@@ -5,7 +5,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x7D76, 96 bytes, vtable 0x01A1D730
+// vtable: 0x01A1D730
 class Axon_BehaviourParams_BTA_MoveAwayFrom : public Axon_BehaviourParams_BTA_Base {
 public:
     typedef Axon_BehaviourParams_BTA_Base PARENT;
@@ -13,10 +13,22 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0185D660
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x0185D6B0
+    static const char *GetTypeNameStatic() { return "Move Away From"; }
     /* 0x0020 */ Axon_MetaValue m_xSource;
     /* 0x0040 */ Axon_MetaValue m_xMaximumRange;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

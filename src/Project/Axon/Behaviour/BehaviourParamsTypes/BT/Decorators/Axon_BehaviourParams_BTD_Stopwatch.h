@@ -11,8 +11,10 @@ public:
     typedef Axon_BehaviourParams_BTD_Base PARENT;
     Axon_BehaviourParams_BTD_Stopwatch(const unsigned int uBehaviourType);
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+    // match: 0x01870060
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x018700B0
+    static const char *GetTypeNameStatic() { return "Stopwatch"; }
     /* 0x0020 */ Asura_Blackboard_Var_Ref m_xBlackboardVarRef;
     /* 0x0028 */ bool m_bResetTimeOnEntry;
     /* 0x0029 */ bool m_bResetTimeOnExit;
@@ -20,5 +22,5 @@ protected:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 2;
 };

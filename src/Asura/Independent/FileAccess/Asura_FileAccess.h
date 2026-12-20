@@ -56,9 +56,11 @@ public:
     static unsigned int GetFileSize(const int iFileHandle) { return Platform_GetFileSize(iFileHandle); }
     // match: 0x00F5A580
     static unsigned int GetFileSize(const char *szFilename) { return Platform_GetFileSize(szFilename); }
-    static const Asura_String &GetDefaultFileToLoad();
+    // match: 0x01650180
+    static const Asura_String &GetDefaultFileToLoad() { return s_xDefaultFileToLoad; }
     static bool HasDefaultFileToLoad();
-    static void SetCorrectFilePathFlag();
+    // match: 0x016501C0
+    static void SetCorrectFilePathFlag() { s_bCorrectFilePath = true; }
     static unsigned int GetDecompressedFileSize(const int);
     static void ForceDirtyDiscError();
     static void PlatformSetNetworkCfgFile(const char *);

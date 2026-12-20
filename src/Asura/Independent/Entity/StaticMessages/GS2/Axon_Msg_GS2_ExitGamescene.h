@@ -13,6 +13,7 @@ public:
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
 
     bool ShouldPreserveMomentum() const { return m_bPreserveMomentum; }
+    // match: 0x01816AD0
     void SetShouldPreserveMomentum(const bool bPreserve) { m_bPreserveMomentum = bPreserve; }
     static unsigned int GetCurrentVersion() { return uCURRENT_CHUNK_VERSION; }
 

@@ -36,6 +36,8 @@ public:
     /* 0x0020 */ unsigned short m_usZone;
     /* 0x0024 */ Asura_Bounding_Box m_xNearestWaypointTestBB;
 };
+// addr: 0x01A3D8EC
+extern const TestParams s_xDefaultTestParams;
 }
 
 namespace Asura_Navigation {
@@ -175,8 +177,10 @@ public:
     virtual Asura_Navigation::NavigationFunctor::Status StopSearch();
     virtual bool IsSearchInvalidated(const Asura_Collection_LinkedList<unsigned int> &xChangedWPIDs) const;
     void SetStartWPID(const unsigned int uStartWPID);
-    void SetOutputBuffer(Asura_LinkList<Asura_Navigation::PathPoint> &xPath);
-    unsigned int GetConnectionGeneration() const;
+    // match: 0x0180C780
+    void SetOutputBuffer(Asura_LinkList<Asura_Navigation::PathPoint> &xPath) { m_pxPath = &xPath; }
+    // match: 0x0180C7D0
+    unsigned int GetConnectionGeneration() const { return m_uConnectionGeneration; }
     virtual bool IsBaseOrDerivativeOf(const int iSearchFunctorType) const;
 protected:
     virtual bool VerifyInputData();
@@ -324,8 +328,10 @@ class AwayFromInRangePathFindFunctor : public Asura_Navigation::AwayFromPathFind
 public:
     AwayFromInRangePathFindFunctor();
     virtual ~AwayFromInRangePathFindFunctor();
-    void SetMaxDistanceFromCenter(const float fDistance);
-    void SetCentralPosition(const Asura_Vector_3 &xPosition);
+    // match: 0x01827B40
+    void SetMaxDistanceFromCenter(const float fDistance) { m_fMaxDistanceFromCenterSQ = fDistance * fDistance; }
+    // match: 0x01827B90
+    void SetCentralPosition(const Asura_Vector_3 &xPosition) { m_xCentralPosition = xPosition; }
     const Asura_Vector_3 &GetCentralPosition() const;
     float GetMaxDistanceFromCenterSQ() const;
     virtual bool IsBaseOrDerivativeOf(const int iSearchFunctorType) const;
@@ -457,7 +463,8 @@ public:
     virtual Asura_Navigation::NavigationFunctor::Status BeginIterativeRefine() = 0; // vtable +0x1C
     virtual Asura_Navigation::NavigationFunctor::Status IterateRefine(unsigned int) = 0; // vtable +0x20
     virtual Asura_Navigation::NavigationFunctor::Status StopRefine() = 0; // vtable +0x24
-    void SetWorkingBuffer(Asura_LinkList<Asura_Navigation::PathPoint> &xPath);
+    // match: 0x0180C810
+    void SetWorkingBuffer(Asura_LinkList<Asura_Navigation::PathPoint> &xPath) { m_pxPath = &xPath; }
     virtual bool IsBaseOrDerivativeOf(const int iSearchFunctorType) const;
 protected:
     virtual bool VerifyInputData();
@@ -592,4 +599,11 @@ protected:
 public:
     typedef Asura_Navigation::PathSmoothFunctor PARENT;
 };
+
+// addr: 0x00B66B80
+float GetPathLength(const Asura_LinkList<Asura_Navigation::PathPoint> &xPath);
+// addr: 0x00B66CE0
+float GetPathLengthAfter(const Asura_ListElt<Asura_Navigation::PathPoint> *pxPathPoint, const Asura_Vector_3 &xPosition);
+// addr: 0x00B67C40
+void RenderPath(const Asura_LinkList<Asura_Navigation::PathPoint> &xPath, unsigned int uOverridePPColourValue = 0);
 }

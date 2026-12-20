@@ -7,8 +7,7 @@ class Asura_Vector_2;
 class Asura_Vector_3;
 class Axon_Brain;
 
-// guess: Axon_Behaviour_BTA_TurnTo: out-of-line functions in Axon_Behaviour_BTA_TurnTo.cpp (13)
-// pdbx: 0x4BFF, 84 bytes, vtable 0x01A16328
+// vtable: 0x01A16328
 class Axon_Behaviour_BTA_TurnTo : public Axon_Behaviour_BTA_Base {
 public:
     typedef Axon_Behaviour_BTA_Base PARENT;
@@ -35,5 +34,5 @@ private:
     /* 0x0048 */ float m_fAbsoluteTolerance;
     /* 0x004C */ int m_iExitOnAlignment;
     /* 0x0050 */ int m_iFlattenToLocalSpace;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 5;
 };

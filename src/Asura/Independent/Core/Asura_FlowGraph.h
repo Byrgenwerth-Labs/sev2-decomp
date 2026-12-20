@@ -37,7 +37,8 @@ public:
     virtual void Clear(); // vtable +0x14
     bool NodeHasInputs(int iNodeHandle);
     bool NodeHasOutputs(int iNodeHandle);
-    void SetParentFlowGraph(Asura_FlowGraph *pxParentFlowGraph);
+    // match: 0x00C9CB70
+    void SetParentFlowGraph(Asura_FlowGraph *pxParentFlowGraph) { m_pxParentFlowGraph = pxParentFlowGraph; }
     // match: 0x00C964E0
     Asura_FlowGraph *GetParentFlowGraph() const { return m_pxParentFlowGraph; }
     // match: 0x011941F0

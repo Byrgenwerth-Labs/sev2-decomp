@@ -25,8 +25,9 @@ const char *sdk_index_lookup(const SdkIndex *sdk, const char *name);
 
 /* ---- Header verifier (bank_verify.c) --------------------------------------------------------------------------- */
 typedef struct {
-    char *include_path; /* e.g. "Core/Asura_Handle.h" */
+    char *include_path; /* e.g. "Core/Asura_Handle.h" (or "../PC/..." if outside the 8 include roots) */
     char *shown_path;   /* repository-relative path */
+    char *abs_path;     /* absolute path to written file on disk (used when outside the 8 include roots) */
     bool ok;
     char *first_error;  /* first error line from cl.exe when !ok, else NULL */
 } VerifyItem;

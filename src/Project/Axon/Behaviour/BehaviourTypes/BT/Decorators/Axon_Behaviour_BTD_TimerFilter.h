@@ -8,8 +8,7 @@ class Asura_Vector_2;
 class Axon_BehaviourParams;
 class Axon_Brain;
 
-// guess: Axon_Behaviour_BTD_TimerFilter: out-of-line functions in Axon_Behaviour_BTD_TimerFilter.cpp (10)
-// pdbx: 0x540B, 72 bytes, vtable 0x01A1B768
+// vtable: 0x01A1B768
 class Axon_Behaviour_BTD_TimerFilter : public Axon_Behaviour_BTD_Base {
 public:
     typedef Axon_Behaviour_BTD_Base PARENT;
@@ -36,5 +35,5 @@ private:
             /* 0x0044:3 */ unsigned short m_bDidWork : 1;
         };
     };
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

@@ -23,7 +23,11 @@ public:
         : m_uTagHash(uTagHash), m_eFallBackMode(eFallBackMode)
     {
     }
-    Asura_Metatag_Query_Element() {}
+    // match: 0x00C17C70
+    Asura_Metatag_Query_Element()
+        : m_uTagHash(0u), m_eFallBackMode(NUM_FALL_BACK_MODES)
+    {
+    }
 
     void SetTagHash(unsigned int uTagHash) { m_uTagHash = uTagHash; }
     void SetFallBackMode(FallBackMode eFallBackMode) { m_eFallBackMode = eFallBackMode; }
@@ -32,11 +36,20 @@ public:
     unsigned int GetTagHash() const { return m_uTagHash; }
     // match: 0x00D161C0
     FallBackMode GetFallBackMode() const { return m_eFallBackMode; }
-    unsigned int GetHashID() const;
+    // match: 0x00C19500
+    unsigned int GetHashID() const
+    {
+        char cFallBackHash = static_cast<char>(m_eFallBackMode);
+        return Asura_ConcatenateHashID_Binary(m_uTagHash, &cFallBackHash, sizeof(cFallBackHash));
+    }
 
     bool operator<(const Asura_Metatag_Query_Element &) const;
     bool operator==(const Asura_Metatag_Query_Element &) const;
-    bool operator!=(const Asura_Metatag_Query_Element &) const;
+    // match: 0x00C18570
+    bool operator!=(const Asura_Metatag_Query_Element &xOther) const
+    {
+        return (m_uTagHash != xOther.m_uTagHash || m_eFallBackMode != xOther.m_eFallBackMode);
+    }
 
 private:
     unsigned int m_uTagHash;
@@ -51,7 +64,8 @@ public:
     typedef Asura_ConstIterator_RandomAccess<Asura_MetaTag_Query> ConstIterator;
 
     Asura_MetaTag_Query(const unsigned int);
-    Asura_MetaTag_Query();
+    // match: 0x00C17C00
+    Asura_MetaTag_Query() : m_uNumElements(0u) {}
     bool Reserve(const unsigned int);
     void Clear();
     bool PopBack();
@@ -59,19 +73,25 @@ public:
     bool PushFront(const Asura_Metatag_Query_Element &);
     bool EraseIndex(const unsigned int);
     bool Insert(const Asura_Metatag_Query_Element &);
-    const Asura_Metatag_Query_Element &operator[](const unsigned int) const;
+    // match: 0x00C186B0
+    const Asura_Metatag_Query_Element &operator[](const unsigned int uIndex) const { return m_axElements[uIndex]; }
     Asura_Metatag_Query_Element &operator[](const unsigned int);
     bool ReadFromChunkStream(Asura_Chunk_Stream &);
     bool WriteToChunkStream(Asura_Chunk_Stream &) const;
     unsigned int GetHashID() const;
     bool IsIndexValid(const unsigned int) const;
-    unsigned int GetSize() const;
-    unsigned int GetCapacity() const;
-    bool IsEmpty() const;
+    // match: 0x00C18220
+    unsigned int GetSize() const { return m_uNumElements; }
+    // match: 0x00C18AF0
+    unsigned int GetCapacity() const { return ASURA_METATAG_QUERY_MAX_SIZE; }
+    // match: 0x00C195B0
+    bool IsEmpty() const { return m_uNumElements == 0u; }
     bool Contains(const unsigned int) const;
-    const Asura_Metatag_Query_Element *GetPointerToBegin() const;
+    // match: 0x00C182D0
+    const Asura_Metatag_Query_Element *GetPointerToBegin() const { return m_axElements; }
     Asura_Metatag_Query_Element *GetPointerToBegin();
-    const Asura_Metatag_Query_Element *GetPointerToEnd() const;
+    // match: 0x00C18380
+    const Asura_Metatag_Query_Element *GetPointerToEnd() const { return &m_axElements[m_uNumElements]; }
     Asura_Metatag_Query_Element *GetPointerToEnd();
     ConstIterator GetBegin() const;
     Iterator GetBegin();
@@ -84,3 +104,35 @@ private:
     Asura_Metatag_Query_Element m_axElements[ASURA_METATAG_QUERY_MAX_SIZE];
     static const unsigned int s_uChunkVersion = 1;
 };
+
+// match: 0x00C19390
+inline unsigned int Asura_MetaTag_Query::GetHashID() const
+{
+    if (IsEmpty())
+    {
+        return 0u;
+    }
+
+    unsigned int uElementHash = GetBegin().GetData().GetHashID();
+    unsigned int uHash = Asura_GetHashID_Binary(&uElementHash, sizeof(uElementHash));
+
+    for (ConstIterator xIterator = GetBegin() + 1u; xIterator.IsIterating(); xIterator.Next())
+    {
+        uElementHash = xIterator.GetData().GetHashID();
+        uHash = Asura_ConcatenateHashID_Binary(uHash, &uElementHash, sizeof(uElementHash));
+    }
+
+    return uHash;
+}
+
+// match: 0x00C18260
+inline Asura_MetaTag_Query::ConstIterator Asura_MetaTag_Query::GetBegin() const
+{
+    return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this, GetPointerToBegin());
+}
+
+// match: 0x00C18310
+inline Asura_MetaTag_Query::ConstIterator Asura_MetaTag_Query::GetEnd() const
+{
+    return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this, GetPointerToEnd());
+}

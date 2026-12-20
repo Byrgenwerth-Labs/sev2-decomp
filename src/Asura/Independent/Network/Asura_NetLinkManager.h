@@ -108,7 +108,8 @@ public:
     static bool HasConnectionDropped() { return (s_uError & ASURA_NETLINK_ERROR_DROPPED_GENERIC) != 0; }
     // match: 0x0104E2F0
     static bool HasConnectionFailed() { return (s_uError & ASURA_NETLINK_ERROR_FAILED_GENERIC) != 0; }
-    static bool HasError();
+    // match: 0x016539E0
+    static bool HasError() { return HasConnectionDropped() || HasConnectionFailed(); }
     static bool DropConnection(ASURA_NETLINK_ERROR eDropStatus, ASURA_NETLINK_LEVEL eLevel);
     // match: 0x0104DAF0
     static ASURA_NETLINK_LEVEL GetTargetLevel() { return GetTargetLevelForType(GetType()); }

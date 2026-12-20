@@ -16,6 +16,7 @@ enum SNIPER2_MIXER {
 
 // pdbx: 0x9C1D, 16 bytes
 class Sniper2_SoundSettings {
+    friend class Sniper2_FrontEnd_Options_Audio;
 public:
     enum {
         INVALID_CHUNK_VERSION = 0,

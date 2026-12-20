@@ -16,7 +16,8 @@ struct Axon_ChooseNode_ObjectData {
     void SetPosition(const Asura_Vector_3 &xPosition);
     const Asura_Vector_3 &GetPosition() const;
     void ResetScore();
-    float GetScore() const;
+    // match: 0x01828D30
+    float GetScore() const { return m_fScore; }
     void AddToScore(const float fDelta);
 private:
     /* 0x0000 */ const Asura_Entity_Server *m_pxServerEntity;
