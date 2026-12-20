@@ -335,7 +335,12 @@ public:
     THIS_CLASS &operator=(const THIS_CLASS &);
     friend class Asura_ConstIterator_List<THIS_CLASS, DataType, NodeBaseType>;
     bool Insert(const DataType &);
-    bool Insert(Iterator &, const DataType &);
+    bool Insert(Iterator &xIterator, const DataType &xData)
+    {
+        NodeBaseType *pxNewNode = InsertReturningNode(xIterator, xData);
+        xIterator = Asura_CollectionIterator_Factory<Iterator>::Create(*this, pxNewNode);
+        return pxNewNode != NULL;
+    }
     Iterator InsertReturningIterator(const DataType &);
 
 
@@ -382,16 +387,11 @@ public:
 
     Iterator GetBegin() { return Asura_CollectionIterator_Factory<Iterator>::Create(*this); }
     ConstIterator GetBegin() const { return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this); }
-    Iterator GetEnd();
+    Iterator GetEnd() { return Asura_CollectionIterator_Factory<Iterator>::Create(*this, GetBackSentinel()); }
     ConstIterator GetEnd() const;
     Iterator BeginIteration() { return GetBegin(); }
     ConstIterator BeginIteration() const { return GetBegin(); }
     SaveIterator BeginSaveIteration() const;
-
-
-
-
-
 
 
 
@@ -424,7 +424,15 @@ private:
     // match: 0x010354B0
     NodeBaseType *GetFrontSentinel() const { return &m_xFrontSentinel; }
 
-    NodeBaseType *InsertReturningNode(Iterator &, const DataType &);
+    NodeBaseType *InsertReturningNode(Iterator &xIterator, const DataType &xData)
+    {
+        NodeBaseType *const pxCurrentNode = xIterator.GetCurrentNode();
+        NodeBaseType *pxNewNode = NULL;
+        if (pxCurrentNode) {
+            pxNewNode = InsertBetweenNodes(pxCurrentNode->GetPrevious(), pxCurrentNode, xData);
+        }
+        return pxNewNode;
+    }
     NodeBaseType *FindNode(const DataType &);
     bool EraseNode(NodeBaseType *pxNode)
     {
@@ -444,14 +452,6 @@ private:
             return true;
         }
     }
-
-
-
-
-
-
-
-
 
 
 

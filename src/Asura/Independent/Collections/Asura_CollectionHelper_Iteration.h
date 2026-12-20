@@ -76,4 +76,14 @@ public:
 
         return Iterator(!bEmpty, xCollection);
     }
+
+    template<class Collection, class Node>
+    static Iterator Create(Collection &xCollection, Node *pxInitial)
+    {
+        if (!pxInitial) {
+            return Iterator(false, xCollection);
+        } else {
+            return Iterator(xCollection, *pxInitial);
+        }
+    }
 };

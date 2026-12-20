@@ -16,7 +16,14 @@ public:
 
     Asura_ConstIterator_List(const THIS_CLASS &xOther)
         : m_pxCollection(xOther.m_pxCollection), m_pxCurrentNode(xOther.m_pxCurrentNode) {}
-    THIS_CLASS &operator=(const THIS_CLASS &);
+    THIS_CLASS &operator=(const THIS_CLASS &xOther)
+    {
+        if (this != &xOther) {
+            m_pxCollection = xOther.m_pxCollection;
+            m_pxCurrentNode = xOther.m_pxCurrentNode;
+        }
+        return *this;
+    }
     void Next() { m_pxCurrentNode = m_pxCurrentNode->GetNext(); }
     void Previous();
     const THIS_CLASS &operator++();
@@ -31,24 +38,18 @@ public:
     bool IsInvalid() const;
     Node *GetCurrentNode() { return m_pxCurrentNode; }
     bool operator==(const THIS_CLASS &) const;
-    bool operator!=(const THIS_CLASS &) const;
+    bool operator!=(const THIS_CLASS &xRHS) const { return m_pxCollection != xRHS.m_pxCollection || m_pxCurrentNode != xRHS.m_pxCurrentNode; }
 
 protected:
     Asura_ConstIterator_List(const bool, const CollectionType &);
     Asura_ConstIterator_List(const bool, const CollectionType &, const bool);
-    Asura_ConstIterator_List(const CollectionType &, Node &);
+    Asura_ConstIterator_List(const CollectionType &xCollection, Node &xNode) : m_pxCollection(&xCollection), m_pxCurrentNode(&xNode) {}
     const CollectionType *m_pxCollection;
     Node *m_pxCurrentNode;
 
 private:
     Asura_ConstIterator_List();
 };
-
-
-
-
-
-
 
 
 
@@ -187,7 +188,11 @@ public:
     typedef Asura_IteratorTag_Bidirectional CategoryType;
 
     Asura_Iterator_List(const THIS_CLASS &xOther) : PARENT(xOther) {}
-    THIS_CLASS &operator=(const THIS_CLASS &);
+    THIS_CLASS &operator=(const THIS_CLASS &xOther)
+    {
+        PARENT::operator=(xOther);
+        return *this;
+    }
     THIS_CLASS operator++(int);
     const THIS_CLASS &operator++();
     THIS_CLASS operator--(int);
@@ -196,7 +201,7 @@ public:
     DataType *GetDataPointer() const;
 
 protected:
-    Asura_Iterator_List(CollectionType &, Node &);
+    Asura_Iterator_List(CollectionType &xCollection, Node &xNode) : PARENT(xCollection, xNode) {}
     Asura_Iterator_List(const bool, CollectionType &, const bool);
     Asura_Iterator_List(const bool bValid, CollectionType &xCollection) : PARENT(bValid, xCollection) {}
 
