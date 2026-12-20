@@ -3130,8 +3130,8 @@ namespace Asura_Maths {
         int I;
         float F;
     };
-
     // match: 0x00B6AE60
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     template <class T>
     inline void GetNearestPointOnLineSegment(const T &xLineStart, const T &xLineEnd, const T &xPoint, T &xNearestPoint)
     {
