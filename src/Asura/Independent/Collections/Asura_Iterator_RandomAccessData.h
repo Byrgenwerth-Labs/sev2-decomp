@@ -3,19 +3,20 @@
 template <class CollectionType>
 class Asura_Iterator_RandomAccess;
 
-template <class CollectionType>
+template <class TCollection>
 class Asura_ConstIterator_RandomAccess {
 public:
-    typedef Asura_ConstIterator_RandomAccess<CollectionType> THIS_CLASS;
-    typedef typename CollectionType::DataType DataType;
+    typedef Asura_ConstIterator_RandomAccess<TCollection> THIS_CLASS;
+    typedef TCollection CollectionType;
+    typedef typename TCollection::DataType DataType;
 
     Asura_ConstIterator_RandomAccess();
-    Asura_ConstIterator_RandomAccess(const Asura_ConstIterator_RandomAccess<CollectionType> &);
+    Asura_ConstIterator_RandomAccess(const Asura_ConstIterator_RandomAccess<TCollection> &);
     bool operator==(const THIS_CLASS &) const;
     bool operator!=(const THIS_CLASS &) const;
     void Next();
     void Previous();
-    const CollectionType *GetCollection() const;
+    const TCollection *GetCollection() const;
     const DataType *GetDataPointer() const;
     const DataType &GetData() const;
     bool IsIterating() const;
@@ -25,8 +26,8 @@ public:
 
 protected:
     union {
-        const CollectionType *m_pxConstCollection;
-        CollectionType *m_pxCollection;
+        const TCollection *m_pxConstCollection;
+        TCollection *m_pxCollection;
     };
     unsigned int m_uCurrent;
 };

@@ -40,6 +40,7 @@ public:
     void Release();
     bool Insert(const T1, const T2 &);
     bool Insert(const Asura_Pair<T1, T2> &);
+    bool Insert(typename Asura_Collection_Param<T1>::Type, typename Asura_Collection_Param<T2>::Type);
     Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> InsertReturningIterator(const Asura_Pair<T1, T2> &);
     void Clear();
     bool Erase(Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> &);
@@ -82,6 +83,7 @@ public:
     void Reserve(const unsigned int);
     void Release();
     bool Insert(const Asura_Pair<T1, T2> &);
+    bool Insert(typename Asura_Collection_Param<T1>::Type, typename Asura_Collection_Param<T2>::Type);
     Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> InsertReturningIterator(const Asura_Pair<T1, T2> &);
     Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> InsertReturningIterator(const T1, const T2);
     Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> FindIterator(const T1);

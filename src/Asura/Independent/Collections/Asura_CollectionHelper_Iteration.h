@@ -100,8 +100,13 @@ public:
 
     Asura_IteratorAdapter_KeyDataPair();
     Asura_IteratorAdapter_KeyDataPair(const Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &);
-    Asura_IteratorAdapter_KeyDataPair(const TBaseIter &);
+    explicit Asura_IteratorAdapter_KeyDataPair(const TBaseIter &);
     Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &operator=(const Asura_IteratorAdapter_KeyDataPair<TBaseIter, TData> &);
+    template <typename TOtherBaseIter>
+    operator Asura_IteratorAdapter_KeyDataPair<TOtherBaseIter, const TData>() const
+    {
+        return Asura_IteratorAdapter_KeyDataPair<TOtherBaseIter, const TData>(*this);
+    }
     KeyType GetKey();
     TData *GetDataPointer();
     TData &GetData();
