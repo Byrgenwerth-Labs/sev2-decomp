@@ -11,8 +11,11 @@ template <typename T> class Asura_LinkList_ConstIt;
 
 class Asura_FSFX_HandlerItem {
 public:
-    Asura_FSFX_HandlerItem();
-    Asura_FSFX_HandlerItem(unsigned int xTemplateHash, Asura_Chunk_Stream &xStream);
+    // match: 0x00F6ADB0
+    Asura_FSFX_HandlerItem() { Reset(); SetViewport(0.0f, 0.0f, 1.0f, 1.0f); }
+    // match: 0x00F6ACB0
+    // stop: incomplete: caller Asura_TemplateTree::AddNode(Key, Asura_Chunk_Stream &) not yet defined in Asura_TemplateTree.h
+    Asura_FSFX_HandlerItem(unsigned int xTemplateHash, Asura_Chunk_Stream &xStream) { ReadFromChunkStream(xStream); }
 private:
     Asura_FSFX_HandlerItem(const Asura_FSFX_HandlerItem &);
 public:
@@ -20,15 +23,44 @@ public:
     void Update(const float);
     void WriteToChunkStream(Asura_Chunk_Stream &) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &);
-    void SetTarget(const float fValue, const float fTime);
-    void SetTargetAttackSustainDecay(const float fSustainValue, const float fReleaseValue, const float fAttackDuration, const float fSustainDuration, const float fDecayDuration);
-    void SetValue(const float fValue);
-    float GetValue() const;
+    // match: 0x00F661F0
+    void SetTarget(const float fValue, const float fTime)
+    {
+        m_fCurrentTime = 0.0f;
+        m_fInitialValue = m_fCurrentValue;
+        m_fSustainValue = m_fFinalValue = fValue;
+        m_fAttackEndTime = m_fSustainEndTime = m_fDecayEndTime = fTime;
+    }
+    // match: 0x00F67B50
+    void SetTargetAttackSustainDecay(const float fSustainValue, const float fReleaseValue, const float fAttackDuration, const float fSustainDuration, const float fDecayDuration)
+    {
+        m_fCurrentTime = 0.0f;
+        m_fInitialValue = m_fCurrentValue;
+        m_fSustainValue = fSustainValue;
+        m_fFinalValue = fReleaseValue;
+        m_fAttackEndTime = fAttackDuration;
+        m_fSustainEndTime = m_fAttackEndTime + fSustainDuration;
+        m_fDecayEndTime = m_fSustainEndTime + fDecayDuration;
+    }
+    // match: 0x00F66180
+    void SetValue(const float fValue)
+    {
+        SetTarget(fValue, 0.0f);
+    }
+    // match: 0x00F66C60
+    float GetValue() const
+    {
+        return m_fCurrentValue;
+    }
     void SetViewport(const float, const float, const float, const float);
-    float GetX() const;
-    float GetY() const;
-    float GetWidth() const;
-    float GetHeight() const;
+    // match: 0x00F66E40
+    float GetX() const { return m_fX; }
+    // match: 0x00F66E80
+    float GetY() const { return m_fY; }
+    // match: 0x00F66EC0
+    float GetWidth() const { return m_fWidth; }
+    // match: 0x00F66F00
+    float GetHeight() const { return m_fHeight; }
 private:
     float m_fCurrentTime;
     float m_fCurrentValue;
@@ -47,7 +79,13 @@ private:
 
 class Asura_FSFX_Handler {
     struct CompareTemplatesFunction {
+        template <typename T>
+        static int Compare(const T xTemplate1, const T xTemplate2)
+        {
+            return Asura_FSFX_Handler::CompareTemplates(xTemplate1, xTemplate2);
+        }
     };
+    friend struct CompareTemplatesFunction;
     typedef void (__cdecl *EnumerateTemplateCB)(void *, unsigned int, float, const Asura_FSFX_Template *);
 public:
     Asura_FSFX_Handler(const unsigned int);
@@ -65,7 +103,8 @@ public:
     void EnumerateRenderedTemplates(void (__cdecl *)(void *, unsigned int, float, const Asura_FSFX_Template *), void *, unsigned int);
     void WriteToChunkStream(Asura_Chunk_Stream &) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &);
-    unsigned int GetOwnerGuid() const;
+    // match: 0x00F68430
+    unsigned int GetOwnerGuid() const { return m_xOwnerGuid; }
     void PrintDebugInfo() const;
     typedef Asura_TemplateTree<unsigned int, Asura_FSFX_HandlerItem, CompareTemplatesFunction> TemplateContainer;
     typedef Asura_TemplateTree_Iterator<unsigned int, Asura_FSFX_HandlerItem, CompareTemplatesFunction> TemplateIterator;
@@ -107,7 +146,9 @@ public:
     static unsigned int GetOverride(unsigned int);
     // match: 0x00C2B120
     static Asura_ResourceSetWithOverride<Asura_FSFX_Template, 6> &GetResourceSet() { return s_xTemplateContainer; }
-    static void SetViewportForFinalRender();
+    // match: 0x00F5E8F0
+    // Asura_FSFX_System::SetViewportForFinalRender
+    static void SetViewportForFinalRender() { Platform_SetViewport(m_fX, m_fY, m_fWidth, m_fHeight); }
     typedef Asura_ListElt<Asura_FSFX_Handler *> HandlerContainerElement;
     typedef Asura_LinkList<Asura_FSFX_Handler *> HandlerContainer;
     typedef Asura_LinkList_It<Asura_FSFX_Handler *> HandlerIterator;

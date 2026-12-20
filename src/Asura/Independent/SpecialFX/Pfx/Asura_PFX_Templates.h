@@ -2,22 +2,32 @@
 
 #include "Collections/Asura_Collection_Vector.h"
 #include "Core/Asura_Graph.h"
+#include "Rendering/Asura_Colour.h"
 #include "Rendering/Asura_RenderStates.h"
+#include "SpecialFX/Pfx/Asura_PFX_Template_Storage.h"
 
 class Asura_Chunk_Stream;
-struct Asura_PFX_Effect_SourceProperties;
 class Asura_PFX_Group;
 class Asura_PFX_Particle_Template;
+class Asura_RGBA;
+class Asura_String;
+class Asura_Vector_3;
+
 // pdbx: 0x9506, 20 bytes
 struct Asura_PFX_TextureFrame {
     /* 0x0000 */ float m_afTextureUVs[4];
     /* 0x0010 */ float m_fTime;
-    void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-    void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    void ReadFromChunkStream(Asura_Chunk_Stream &);
+    void WriteToChunkStream(Asura_Chunk_Stream &) const;
 };
-class Asura_RGBA;
-class Asura_String;
-class Asura_Vector_3;
+
+// match: 0x00C45890
+// stop: match.exe cannot disambiguate multiple static operator>> lprocs in one module
+static inline Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_PFX_TextureFrame &xTextureFrame)
+{
+    xTextureFrame.ReadFromChunkStream(xStream);
+    return xStream;
+}
 
 // pdbx: 0x93C5, 104 bytes
 class Asura_PFX_Effect_Template {
@@ -311,6 +321,20 @@ public:
     };
     /* 0x0108 */ Asura_String m_xName;
 };
+
+// match: 0x00C48970
+// stop: match.exe cannot disambiguate multiple static operator>> lprocs in one module
+static inline Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_PFX_TextureInfo &xTextureInfo)
+{
+    xTextureInfo.ReadFromChunkStream(xStream);
+    return xStream;
+}
+
+// match: 0x0120FE00
+inline void Asura_PFX_Effect_Template::CopySourceData(unsigned int uTargetIndex, const Asura_PFX_Effect_Template *pxSourceTemplate, unsigned int uSourceIndex)
+{
+    m_pxSources[uTargetIndex] = pxSourceTemplate->m_pxSources[uSourceIndex];
+}
 
 // match: 0x011F6EF0
 inline void Asura_PFX_Particle_Template::GetTextureFrames(float fTime, const Asura_PFX_TextureFrame *&pxFrame0, const Asura_PFX_TextureFrame *&pxFrame1, float &fWeight, unsigned int uFrameOffset) const

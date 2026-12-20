@@ -370,6 +370,7 @@ static const char *const CXX11[] = {"nullptr", "static_assert", "constexpr",    
 
 void rl_check_tokens(Run *run, SrcFile *f) {
     if (f->bom) rl_finding(run, f, 1, "R23", RULES_ERROR, "a UTF-8 BOM: sources are saved without one");
+    if (f->utf16) rl_finding(run, f, 1, "R23", RULES_ERROR, "UTF-16 text: sources are saved as UTF-8 without a BOM");
     u8 *body_done = xcalloc(f->bodies.len + 1, 1);
     for (size_t i = 0; i < f->toks.len; i++) {
         const Tok *t = &f->toks.data[i];

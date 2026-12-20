@@ -37,12 +37,14 @@ public:
     /* 0x0028 */ float m_fInitialMaximumRange;
     union {
         /* 0x002C */ unsigned int m_uFlags;
-        /* 0x002C:0 */ unsigned int m_bBoundingBoxOnly : 1;
-        /* 0x002C:1 */ unsigned int m_bBoundingSphereOnly : 1;
-        /* 0x002C:2 */ unsigned int m_bUseBoneScale : 1;
-        /* 0x002C:3 */ unsigned int m_bIncludeBackfacing : 1;
-        /* 0x002C:4 */ unsigned int m_bIgnoreNonStaticContainers : 1;
-        /* 0x002C:5 */ unsigned int m_bUpdateAnimationBoneData : 1;
+        struct {
+            /* 0x002C:0 */ unsigned int m_bBoundingBoxOnly : 1;
+            /* 0x002C:1 */ unsigned int m_bBoundingSphereOnly : 1;
+            /* 0x002C:2 */ unsigned int m_bUseBoneScale : 1;
+            /* 0x002C:3 */ unsigned int m_bIncludeBackfacing : 1;
+            /* 0x002C:4 */ unsigned int m_bIgnoreNonStaticContainers : 1;
+            /* 0x002C:5 */ unsigned int m_bUpdateAnimationBoneData : 1;
+        };
     };
     /* 0x0030 */ unsigned int m_uPolyFlagsToIgnore;
     /* 0x0034 */ unsigned int m_uPolyFlagsToTestFor;
@@ -95,3 +97,15 @@ bool RayIntersectsBoundingBox_AllowInside(const Asura_Vector_3 &, const Asura_Ve
 // addr: 0x00CA9EE0
 float GetMinDistSqdBetweenLineSegmentAndRay(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &);
 }
+
+
+
+
+
+
+
+
+
+
+// match: 0x010F20E0
+inline bool Asura_LOS_InputData::GetIncludeBackfacingTris() const { return m_bIncludeBackfacing; }

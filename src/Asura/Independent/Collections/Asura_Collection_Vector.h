@@ -160,11 +160,11 @@ public:
 
 
 
-
-
-    // match: 0x0179D730
+    // match: 0x0102D050
+    // stop: annotation line 166 blocks 1-line operator[] from sitting on PDB line 166 (1-byte __LINE__ diff; const operator[] owns line 167)
     T &operator[](const unsigned int uIndex) { ASURA_ASSERT(IsIndexValid(uIndex), "Index out of range"); return m_pxData[uIndex]; }
-    const T &operator[](const unsigned int uIndex) const { ASURA_ASSERT(IsIndexValid(uIndex), "Index out of range"); return m_pxData[uIndex]; } // match: 0x00D22D70
+    // match: 0x00D22D70
+    const T &operator[](const unsigned int uIndex) const { ASURA_ASSERT(IsIndexValid(uIndex), "Index out of range"); return m_pxData[uIndex]; }
 
 
 
@@ -322,21 +322,21 @@ inline Asura_Collection_Vector<T>::~Asura_Collection_Vector()
     Release();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00CDA690
+template <class T>
+inline Asura_Collection_Vector<T> &Asura_Collection_Vector<T>::operator=(const Asura_Collection_Vector<T> &xOther)
+{
+    if (this != &xOther)
+    {
+        Clear();
+        Reserve(xOther.GetCapacity());
+        for (ConstIterator xIterator = xOther.GetBegin(); xIterator.IsIterating(); xIterator.Next())
+        {
+            PushBack(xIterator.GetData());
+        }
+    }
+    return *this;
+}
 
 
 

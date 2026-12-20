@@ -27,6 +27,7 @@ tests do).
 | `pdbx.exe place <header> <0xVA> [--from <file>] [--write]` | inserts an inline function definition (`lift` draft, or `--from <file>`) into `<header>` so its opening brace lands on its first PDB line without moving occupied lines; prints to stdout or applies with `--write` |
 | `pdbx.exe place --missing <header> [--object <obj>] [--write]` | inserts every missing PDB inline function of `<header>` (optionally only those `<obj>` owns or references via `xrefs.tsv`) as lifted drafts on their PDB lines, refusing and listing occupied ones |
 | `pdbx.exe linecheck [<file\|dir>...]` | compares every `// match:` function's opening brace (and header closing-brace range) against the PDB's line entries, listing shifts and the nearest blank lines that absorb them |
+| `pdbx.exe linealign <file\|dir>... [--write] [--no-statements]` | aligns each `// match:` function's opening brace to its PDB line by inserting or deleting blank lines only in gaps outside function bodies, reporting partial/blocked shifts and per-function statement line differences against `lines.tsv` |
 
 The lookups run `extract` first when a table is missing or stale. A pattern is a case-insensitive substring, or a
 glob when it has `*` or `?` (`find "Asura_Volume::*"`). `func` takes an address inside a function, a decorated
@@ -111,7 +112,9 @@ struct Asura_StaticMessage {
 ```
 
 Members carry their offsets (`/* 0x0030:1 */` for a bit field at bit 1), introducing virtuals their vtable offset,
-nested types their type index. When a name has several complete definitions (an incremental link keeps each
+nested types their type index. Overlapping member offsets are wrapped in anonymous `union { ... };`, and consecutive
+bitfields sharing a storage unit (or sequential non-overlapping fields) inside a union are grouped into an anonymous
+`struct { ... };` (shared with `header` and `header --bank`). When a name has several complete definitions (an incremental link keeps each
 version of a header that some object was compiled against: 729 names here), `type` notes that several layouts/type
 indexes exist across modules and prints all of them (the one asked for by index first). Passing
 `--module <object|index|path>` prints the single layout that module saw, resolved in order from: (1) complete type
@@ -414,6 +417,29 @@ delta and the nearest blank line runs (above for positive shifts to delete, belo
 insertion, or inside the body for an expanded header function). Exits `0` when all checked functions match their PDB
 lines, `1` when any moved, and `2` on usage or missing-path errors.
 
+### linealign
+
+Aligns every `// match: 0x<VA>` function in one or more source files or folders (`.cpp` units or headers) so each
+opening brace `{` lands on its PDB first line entry (`functions.tsv` `line`), preserving the token stream:
+
+```
+pdbx.exe linealign <file|dir>... [--write] [--no-statements]
+```
+
+- **Blank-gap edits only.** Moves each annotated function (with its `// match:`, `// stop:`/`// pending:`,
+  qualified-name and immediately attached comment lines as one rigid block) by inserting or deleting blank lines
+  strictly in gaps outside function bodies, multiline block comments and backslash-continued macros — never inside a
+  function and never deleting a non-blank line. Insertions are capped by downstream blank-line slack so no
+  already-aligned function below is pushed off its PDB line. When a gap cannot absorb a full shift, places the
+  function as close as it can and reports `PARTIAL` or `BLOCKED`.
+- **Token-stream check.** Before writing (`--write`, preserving CRLF or LF line endings), verifies that the aligned
+  file is byte-identical to the original with ASCII whitespace stripped; refuses to write otherwise.
+- **Statement line report.** Unless `--no-statements` is passed, compares each function's aligned body against its
+  C13 line entries in `lines.tsv` (printed in detail for explicit files, or with `--statements` on directories),
+  reporting closing-brace diffs, executable statements sitting off the PDB line table (tagging `ASURA_ASSERT`,
+  `new` and `__LINE__` users with `[__LINE__]`), and PDB body lines with no code on them. Exits `0` when every
+  checked function is on its PDB line, `1` when any could not reach it, and `2` on usage or I/O errors.
+
 ## Performance
 
 On the target (79 MB PDB): `extract` takes about 6 s and writes about 245 MB of tables (lines.tsv 51 MB,
@@ -433,5 +459,5 @@ and the `xref` command over them. Its header `fixture/pdbx_fixture.h` (included 
 template instantiated twice each, and the source's classes to guess; the test checks the draft's lines, `--list`,
 and `header --bank` (`--dry-run`, exact declarations, declared-only inline methods, parameter names, guessed `.cpp`
 owners, generalised `Box<T>` and `rules_scan_types`), plus batched `func`, `module --cards`, `data` (typed and raw
-`--as`), `place --missing [--object]`, `linecheck`, and module-aware `type --module`. `pick` is checked on the
-target only.
+`--as`), `place --missing [--object]`, `linecheck`, `linealign`, union bitfield grouping, and module-aware
+`type --module`. `pick` is checked on the target only.

@@ -4,18 +4,18 @@
 
 class Asura_Chunk_Stream;
 
-template <class T>
-class Asura_ConstReferenceWrapper {
-    Asura_ConstReferenceWrapper();
-public:
-    Asura_ConstReferenceWrapper(const Asura_ConstReferenceWrapper<T> &xOther) : m_xData(xOther.m_xData) {}
-    Asura_ConstReferenceWrapper(const T &xData) : m_xData(xData) {}
-    operator const T &() const { return m_xData; }
-    bool operator==(const Asura_ConstReferenceWrapper<T> &xOther) const { return &m_xData == &xOther.m_xData; }
-private:
-    const T &m_xData;
-    Asura_ConstReferenceWrapper<T> &operator=(const Asura_ConstReferenceWrapper<T> &);
-};
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

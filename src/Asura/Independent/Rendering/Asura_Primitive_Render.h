@@ -511,3 +511,125 @@ inline void Asura_Primitive_Render::DrawCylinderWorld(const Asura_Vector_3 &xPos
     const bool bIgnoreZBuffer = !s_bUseZBuffer;
     Internal_AddCylinder(bWorldSpace, bIgnoreZBuffer, xPosition, xOrientation, fHeight, fRadius, uNumSegments, uARGB);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x011730E0
+inline void Asura_Primitive_Render::DrawRectangleScreen(const Asura_Vector_2 &xStart, const Asura_Vector_2 &xEnd, const unsigned int uARGB)
+{
+    bool *pbCategoryEnabled = s_xCategoryTree.GetDataByHash(s_uCurrentCategoryHash);
+
+    if (!s_bActive || (pbCategoryEnabled && !*pbCategoryEnabled)) {
+
+        return;
+    }
+    const bool bWorldSpace = false;
+    const bool bIgnoreZBuffer = true;
+    Internal_AddRectangle(bWorldSpace, bIgnoreZBuffer, xStart, xEnd, uARGB);
+}
