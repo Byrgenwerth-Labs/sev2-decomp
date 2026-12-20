@@ -223,7 +223,8 @@ private:
 public:
     virtual ~Asura_GUIMenu_Root(); // vtable +0x00
     virtual void Render(unsigned int) = 0; // vtable +0x04
-    virtual void Initialise(); // vtable +0x08
+    // match: 0x00F818C0
+    virtual void Initialise() { RecurseInitialiseAnimators(false); } // vtable +0x08
     virtual void Update(float fElapsedTime); // vtable +0x0C
     virtual void Copy(const Asura_GUIMenu_Root *pxSource); // vtable +0x10
     virtual unsigned int ProcessInputActivity(const Asura_GUIMenu_Input &xInput); // vtable +0x14
@@ -350,7 +351,8 @@ public:
     bool GetScalingFlag(Asura_GUIMenu_Root::Asura_GUIMenu_Scaling_Flag eFlag) const;
     void SetScalingFlag(Asura_GUIMenu_Root::Asura_GUIMenu_Scaling_Flag eFlagsToSet, const bool bFlagSet);
     unsigned char GetScalingFlags() const;
-    void SetScalingFlags(const unsigned char uFlags);
+    // match: 0x00F81E60
+    void SetScalingFlags(const unsigned char uFlags) { m_ucScalingFlags = uFlags; }
     unsigned char *GetScalingFlagsPtr();
     void RenderDebugBounds();
     void RenderDebugBounds(unsigned int uColor);
