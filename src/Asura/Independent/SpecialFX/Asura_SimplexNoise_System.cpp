@@ -140,8 +140,8 @@ float GetContributionFromVertex(const Asura_Vector_3 &xOffset, const int iX, con
 
     return 0.0f;
 }
+
 // match: 0x011E4670
-// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 float Asura_SimplexNoise_System::GetNoise(const Asura_Vector_3 &xValue)
 {
     float fSum = 0.0f;

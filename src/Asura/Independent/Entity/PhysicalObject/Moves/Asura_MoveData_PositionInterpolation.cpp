@@ -82,8 +82,8 @@ bool Asura_MoveData_PositionInterpolation::UpdateDurationBased()
 
 
 
+
 // match: 0x00E4F810
-// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 bool Asura_MoveData_PositionInterpolation::UpdateDurationBased(const float fParametricTimer,
     const Asura_AVector3 &xLSMOCurrentPosition, const Asura_AVector3 &xLSMOFinalPosition,
     const Asura_Quat &xWSCurrentOrientation, const Asura_Quat &xWSFinalOrientation)

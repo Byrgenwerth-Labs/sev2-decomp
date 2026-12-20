@@ -26,8 +26,8 @@ protected:
 };
 // data: 0x01E59900
 FixedArrayGeneralTestsTest FixedArrayGeneralTestsInstance;
+
 // match: 0x012E1020
-// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 void FixedArrayGeneralTestsTest::PerformTest() {
     Asura_FixedArray<int, 4> xArray;
     xArray[0] = 10;
