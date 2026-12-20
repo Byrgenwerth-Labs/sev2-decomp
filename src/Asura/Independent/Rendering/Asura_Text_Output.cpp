@@ -174,6 +174,7 @@ void Asura_Text_Output::ConvertPixelsToPrintCoords(float &x, float &y)
 }
 
 // match: 0x01171550
+// stop: gate splices wrong strlen ILT thunk (tool gap; per-unit MATCH)
 // Asura_Text_Output::WidthOfString
 float Asura_Text_Output::WidthOfString(const char *pszString, int iFormat)
 {
