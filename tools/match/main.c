@@ -2,7 +2,7 @@
  * relocations with the target exe (docs/match.md).
  *
  *   match.exe src/<path>.cpp [--summary] [--keep] [--verbose]   compile and compare one unit
- *   match.exe src/<path>.cpp --diff <name|0xVA>                  ours against the target's, side by side
+ *   match.exe src/<path>.cpp --diff <name|0xVA> [--diff ...]    ours against the target's, side by side
  *   match.exe src/<path>.cpp --diff-all                          the --diff view of every function that is not MATCH
  *   match.exe src/<path>.cpp --temp-offset                       measure the VC9 -ZI $T counter offset (mod 1024)
  *   match.exe src/<path>.cpp --cmd                               the command lines and the environment
@@ -32,7 +32,7 @@ typedef struct {
     bool rebuild;
     unsigned jobs; /* --jobs; 0: the default */
     const char *report;
-    const char *diff;
+    StrList diffs;
     bool diff_all;
     bool temp_offset;
     bool disasm;
@@ -42,7 +42,7 @@ typedef struct {
 
 static int usage(void) {
     fprintf(stderr,
-            "usage: match.exe <src/unit.cpp> [--summary] [--diff <name|0xVA> | --diff-all | --temp-offset] [--cmd] [--keep] [--verbose] [--rebuild]\n"
+            "usage: match.exe <src/unit.cpp> [--summary] [--diff <name|0xVA> ... | --diff-all | --temp-offset] [--cmd] [--keep] [--verbose] [--rebuild]\n"
             "       match.exe --all [--summary] [--keep] [--verbose] [--rebuild] [--jobs N]\n"
             "       match.exe --gate [--report <report.json>] [--keep] [--rebuild] [--jobs N]\n"
             "       match.exe --disasm <0xVA|name> [<0xVA|name> ...] [--size N]\n");
@@ -274,14 +274,22 @@ static int run_unit(Ctx *c, Job *j, const Options *o, bool quiet, Totals *tot) {
         if (errors.len) gate_problem(tot->gate, u.rel, "annotation errors");
     }
 
-    if (o->diff) {
-        FuncResult *f = unit_result_find(&r, o->diff);
-        if (!f) {
-            fprintf(stderr, "match: %s: %s\n", u.rel, err_msg());
-            rc = 2;
-        } else if (!view_diff(c, &obj, f)) {
-            fprintf(stderr, "match: %s\n", err_msg());
-            rc = 2;
+    if (o->diffs.len) {
+        bool printed = false;
+        for (size_t i = 0; i < o->diffs.len; i++) {
+            FuncResult *f = unit_result_find(&r, o->diffs.data[i]);
+            if (!f) {
+                fprintf(stderr, "match: %s: %s\n", u.rel, err_msg());
+                rc = 2;
+                continue;
+            }
+            if (printed) printf("\n");
+            if (!view_diff(c, &obj, f)) {
+                fprintf(stderr, "match: %s\n", err_msg());
+                rc = 2;
+            } else {
+                printed = true;
+            }
         }
     } else if (o->temp_offset) {
         rc = run_temp_offset(c, &u, &obj, &r);
@@ -446,7 +454,7 @@ static bool parse_args(int argc, char **argv, Options *o) {
                 return false;
             }
         } else if (strcmp(a, "--diff") == 0 && i + 1 < argc) {
-            o->diff = argv[++i];
+            vec_push(&o->diffs, xstrdup(argv[++i]));
         } else if (strcmp(a, "--diff-all") == 0) {
             o->diff_all = true;
         } else if (strcmp(a, "--temp-offset") == 0) {
@@ -474,8 +482,8 @@ static bool parse_args(int argc, char **argv, Options *o) {
     int modes = (o->unit != NULL) + o->all + o->gate + o->disasm;
     if (modes != 1) return false;
     if (o->disasm && !o->disasm_targets.len) return false;
-    if ((o->diff || o->diff_all || o->temp_offset || o->cmd) && !o->unit) return false;
-    if ((o->diff != NULL) + o->diff_all + o->temp_offset > 1) return false;
+    if ((o->diffs.len || o->diff_all || o->temp_offset || o->cmd) && !o->unit) return false;
+    if ((o->diffs.len != 0) + o->diff_all + o->temp_offset > 1) return false;
     if (o->report && !o->gate) return false;
     if (o->jobs && !o->all && !o->gate) return false;
     return true;
@@ -484,6 +492,7 @@ static bool parse_args(int argc, char **argv, Options *o) {
 static int run(int argc, char **argv) {
     Options o;
     if (!parse_args(argc, argv, &o)) {
+        strlist_free(&o.diffs);
         strlist_free(&o.disasm_targets);
         return usage();
     }
@@ -491,6 +500,7 @@ static int run(int argc, char **argv) {
     if (!ctx_open(&c, !o.cmd)) {
         fprintf(stderr, "match: %s\n", err_msg());
         ctx_close(&c);
+        strlist_free(&o.diffs);
         strlist_free(&o.disasm_targets);
         return 2;
     }
@@ -571,6 +581,7 @@ static int run(int argc, char **argv) {
         }
     }
     totals_free(&tot);
+    strlist_free(&o.diffs);
     strlist_free(&o.disasm_targets);
     ctx_close(&c);
     return rc;
