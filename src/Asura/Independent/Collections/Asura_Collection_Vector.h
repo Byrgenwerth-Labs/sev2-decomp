@@ -58,7 +58,6 @@ public:
     void Clear();
     bool PopBack();
     bool PopFront();
-    T &operator[](const unsigned int uIndex);
 
 
 
@@ -163,7 +162,8 @@ public:
 
 
 
-    // match: 0x00D22D70
+
+    T &operator[](const unsigned int uIndex) { ASURA_ASSERT(IsIndexValid(uIndex), "Index out of range"); return m_pxData[uIndex]; }
     const T &operator[](const unsigned int uIndex) const { ASURA_ASSERT(IsIndexValid(uIndex), "Index out of range"); return m_pxData[uIndex]; }
 
 
@@ -200,11 +200,12 @@ public:
     Iterator GetEnd();
 
 
-    const T *GetBack() const;
-    T *GetBack();
-    const T *GetFront() const;
-    T *GetFront();
-    bool Contains(ParamType xData) const;
+    const T *GetBack() const { return (m_uSize == 0) ? NULL : &m_pxData[m_uSize - 1]; }
+    T *GetBack() { return (m_uSize == 0) ? NULL : &m_pxData[m_uSize - 1]; }
+    const T *GetFront() const { return (m_uSize == 0) ? NULL : m_pxData; }
+    T *GetFront() { return (m_uSize == 0) ? NULL : m_pxData; }
+    bool Contains(ParamType xTarget) const { unsigned int uIndex; return FindIndex(xTarget, uIndex); }
+    bool FindIndex(ParamType xTarget, unsigned int &uIndex) const { for (unsigned int u = 0; u < m_uSize; ++u) { if (m_pxData[u] == xTarget) { uIndex = u; return true; } } return false; }
     // match: 0x00D227F0
     Iterator BeginIteration() { return GetBegin(); }
     // match: 0x00D22850
@@ -247,7 +248,6 @@ private:
     const T *GetPointerToBegin() const { return m_pxData; }
     const T *GetPointerToEnd() const { return m_pxData + m_uSize; }
 };
-
 
 
 

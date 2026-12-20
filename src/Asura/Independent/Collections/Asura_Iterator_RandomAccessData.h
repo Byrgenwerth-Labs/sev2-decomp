@@ -23,7 +23,7 @@ public:
     bool operator==(const THIS_CLASS &) const;
     bool operator!=(const THIS_CLASS &) const;
     void Next();
-    void Previous();
+    void Previous() { Decrement(1u); }
     const CollectionType *GetCollection() const;
     const DataType *GetDataPointer() const;
     const DataType &GetData() const;
@@ -36,6 +36,7 @@ protected:
     Asura_ConstIterator_RandomAccess(const bool bValid, const CollectionType &xCollection);
     Asura_ConstIterator_RandomAccess(const CollectionType &xCollection, const DataType &xInitialData);
     void Increment(const unsigned int uOffset);
+    void Decrement(const unsigned int uOffset) { m_uCurrent -= uOffset; }
 
     union {
         const CollectionType *m_pxConstCollection;
@@ -127,7 +128,6 @@ inline int Asura_ConstIterator_RandomAccess<CollectionType>::operator-(const THI
 {
     return static_cast<int>(m_uCurrent - xOther.m_uCurrent);
 }
-
 
 
 
