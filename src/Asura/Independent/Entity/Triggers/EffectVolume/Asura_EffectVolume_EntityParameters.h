@@ -50,7 +50,8 @@ public:
     unsigned int GetPriority() const;
     void SetPriority(unsigned int);
 
-    unsigned int GetNumOfEffects() const;
+    // match: 0x00E9A180
+    unsigned int GetNumOfEffects() const { return m_uNumEffects; }
 
     bool IsPositionWithinVolume(const Asura_Vector_3 &xPosition) const;
     bool IsPositionWithinTransitionVolume(const Asura_Vector_3 &xPosition) const;
