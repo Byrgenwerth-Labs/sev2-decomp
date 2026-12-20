@@ -25,8 +25,8 @@ enum SNIPER2_MESHRENDEREFFECT_TYPE {
 
 
 
-
-// vtable: 0x019FF4A8
+// identity-TODO: vtable 0x019FF4A8 has two _purecall slots through ILT 0x00B111B8.
+// The gate splices the import thunk 0x01895F10 directly in both slots.
 class Sniper2_MeshRenderEffect {
 public:
     static void Initialise();
