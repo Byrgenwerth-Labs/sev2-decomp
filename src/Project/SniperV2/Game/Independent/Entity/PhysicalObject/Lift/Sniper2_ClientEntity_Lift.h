@@ -16,7 +16,30 @@ public:
     static Sniper2_ClientEntity_Lift *FindEntity(unsigned int);
     static const Asura_Hashed_List<Sniper2_ClientEntity_Lift> *GetList();
     virtual bool HandleMessage(const Asura_Message *pxMsg);
-    virtual void Update();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01591870
+    virtual void Update() { PARENT_ASURA::Update(); }
 protected:
     Sniper2_ClientEntity_Lift(unsigned short usClassification);
     virtual ~Sniper2_ClientEntity_Lift();
