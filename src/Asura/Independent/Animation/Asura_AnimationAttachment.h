@@ -107,3 +107,42 @@ protected:
     /* 0x005C */ unsigned int m_uRenderFlagsToAdd;
     /* 0x0060 */ unsigned int m_uRenderFlagsToRemove;
 };
+
+// pdbx: 0x5FEF, 112 bytes
+class Asura_AnimationAttachment_Animation : public Asura_AnimationAttachment {
+public:
+    typedef Asura_AnimationAttachment PARENT;
+    Asura_AnimationAttachment_Animation(const Asura_AnimationAttachment_Animation *pxCopy);
+    Asura_AnimationAttachment_Animation(Asura_Animation *pxAnim, bool bDeleteOnUnlink);
+    virtual ~Asura_AnimationAttachment_Animation();
+    virtual bool LinkAttachment(Asura_Animation *, unsigned int, bool);
+    virtual bool LinkAttachment(Asura_Animation *, const char *, bool);
+    virtual void UnlinkAttachment();
+    virtual void RenderWithCallback(Asura_AnimationAttachment_RenderCB &, bool, const unsigned int) const;
+    virtual void DebugRenderMarkerPoints();
+    virtual bool LOSTest(const Asura_Vector_3 &, const Asura_Matrix_3x3 &, const Asura_LOS_InputData *, Asura_LOS_OutputData *) const;
+    virtual Asura_AnimationAttachment *Clone(Asura_Animation *);
+    virtual Asura_Animation *GetAttachedAnimation() const;
+    virtual void Update(float, bool);
+    virtual void SetAlpha(float, bool);
+    virtual void SetRGB(float, float, float, bool);
+    virtual void SetSkin(unsigned int);
+    virtual void OnParentVisibilityChanged(bool);
+    virtual void OnParentTeleport();
+    virtual bool UpdateCachedPosition(const Asura_Hierarchy_Bone_RestFrame *, const Asura_Hierarchy_Skin *, bool) const;
+    void SetDeleteAnimOnUnlink(bool);
+    void SetUseMovementOffset(bool);
+    void SetUpdateTimeOverride(float);
+    unsigned int GetSkinHashID() const;
+    static unsigned int GetStaticClassHash();
+    virtual unsigned int GetClassHash() const;
+protected:
+    virtual void Render(const Asura_Vector_3 &, const Asura_Matrix_3x3 &, unsigned int);
+    virtual bool GetTightBoundingSphere(Asura_Vector_3 &, float &) const;
+    virtual bool GetCoarseBoundingSphere(Asura_Vector_3 &, float &) const;
+    virtual void OnParentDeletion();
+    /* 0x0064 */ Asura_Animation *m_pxAnimation;
+    /* 0x0068 */ bool m_bShouldDeleteAnimation;
+    /* 0x0069 */ bool m_bUseMovementOffset;
+    /* 0x006C */ float m_fUpdateTimeOverride;
+};

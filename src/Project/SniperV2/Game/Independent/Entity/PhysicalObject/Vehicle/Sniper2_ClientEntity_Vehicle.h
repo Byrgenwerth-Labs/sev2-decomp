@@ -44,7 +44,8 @@ public:
     virtual float GetLeftSideVelocity() const; // vtable +0xB0
     virtual float GetRightSideVelocity() const; // vtable +0xB4
     virtual float GetMovementAngle() const; // vtable +0xB8
-    bool IsVehicleDestroyed() const;
+    // match: 0x015EB850
+    bool IsVehicleDestroyed() const { return m_bIsDestroyed; }
     unsigned int GetNumberOfPassengers() const;
     virtual float GetCurrentAIVisionTimer(unsigned int uPlayer) const;
     virtual bool SupportsTagging() const;
