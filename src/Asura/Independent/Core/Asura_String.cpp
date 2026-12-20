@@ -1,5 +1,6 @@
 #include "Core/Asura_String.h"
 #include <string.h>
+#include <stdio.h>
 
 
 
@@ -16,11 +17,36 @@
 
 
 
+// guess: the assertion strings name the character conversion macro and the format buffer limit.
+#define GET_CHAR(CHAR_TYPE, c) static_cast<CHAR_TYPE>(c)
+#define NUM_CHARS_TO_ALLOW_FOR_FMT_SPEC_COPY 16
 
+template<class CHAR_TYPE>
+struct FmtSpecInfo {
+    enum { DEFAULT_WIDTH_OR_PRECISION = -1 };
 
+    CHAR_TYPE xSpec;
+    int iPrecision;
+    int iWidth;
+    bool bAlt;
+    bool bSpaceForSign;
+    bool bLeftAlign;
+    bool bShowSign;
+    bool bPadWithZeroes;
+    bool bIsLongDouble;
+    bool bIsShort;
+    bool bIsLong;
+    bool bIsLongLong;
+};
 
+template<class CHAR_TYPE, class SRC_CHAR_TYPE>
+static void OutputStr(CHAR_TYPE **ppxOut, unsigned int uMaxChars, const FmtSpecInfo<CHAR_TYPE> &xSpecInfo, const SRC_CHAR_TYPE *pxData, unsigned int uLen);
 
+template<class CHAR_TYPE>
+void OutputUsingVsprintf(CHAR_TYPE **ppxOut, unsigned int uMaxChars, const FmtSpecInfo<CHAR_TYPE> &xSpecInfo, va_list xArgs, const CHAR_TYPE *pxFmtSpec, unsigned int uNumCharsInFmtSpec);
 
+template<class CHAR_TYPE>
+static void ParseFmtSpec(const CHAR_TYPE *pxSpec, va_list xArgs, FmtSpecInfo<CHAR_TYPE> *pxSpecInfo, unsigned int *puNumCharsInSpec, bool *pbNeedsWidthParam, bool *pbNeedsPrecisionParam);
 
 
 
@@ -57,20 +83,62 @@
 
 
 
+template<class OUT_CHAR_TYPE, class IN_CHAR_TYPE>
+static void ConvertInputCharToOutputChar(OUT_CHAR_TYPE *pxOut, const IN_CHAR_TYPE *pxIn)
+{
+    *pxOut = *pxIn;
+}
 
 
+// match: 0x00CE6DB0
+static void ConvertInputCharToOutputChar(char *pcOut, const wchar_t *pwIn)
+{
+    *pcOut = *pwIn <= 0xFF ? static_cast<char>(*pwIn) : '?';
+}
 
 
+// match: 0x00CE7D20
+static void ConvertInputCharToOutputChar(wchar_t *pwOut, const char *pcIn)
+{
+    *pwOut = *pcIn & 0xFF;
+}
 
+template<class CHAR_TYPE>
+static void GetNarrowCopyOfFmtSpec(char *pxDst, const CHAR_TYPE *pxFmtSpec, unsigned int uNumChars)
+{
+    ASURA_ASSERT(uNumChars < NUM_CHARS_TO_ALLOW_FOR_FMT_SPEC_COPY, "Need a bigger buffer for fmt spec copy.");
+    if (uNumChars >= NUM_CHARS_TO_ALLOW_FOR_FMT_SPEC_COPY) {
 
+        uNumChars = NUM_CHARS_TO_ALLOW_FOR_FMT_SPEC_COPY - 1;
+    }
 
+    while (uNumChars--) {
 
+        *pxDst++ = static_cast<char>(*pxFmtSpec++);
+    }
+    *pxDst++ = 0;
+}
 
 
 
 
+// match: 0x00CE6990
+static void GetNullDescriptionString(const char **ppcNullDesc)
+{
+    *ppcNullDesc = "[NULL]";
+}
 
+// match: 0x00CE6E20
+static void GetNullDescriptionString(const wchar_t **ppwNullDesc)
+{
+    *ppwNullDesc = L"[NULL]";
+}
 
+template<class CHAR_TYPE>
+static bool IsDigit(CHAR_TYPE c)
+{
+    return c >= GET_CHAR(CHAR_TYPE, '0') && c <= GET_CHAR(CHAR_TYPE, '9');
+}
 
 
 
@@ -87,14 +155,38 @@
 
 
 
+template<class CHAR_TYPE>
+static unsigned int StringCopy(CHAR_TYPE *pxDest, const CHAR_TYPE *pxSrc, unsigned int uMax)
+{
+    unsigned int uNumLeft = uMax;
+    while (uNumLeft) {
 
+        --uNumLeft;
+        if (!(*pxDest++ = *pxSrc++)) {
 
+            break;
+        }
+    }
 
+    return uMax - uNumLeft;
+}
 
 
+// match: 0x00CE74B0
+static unsigned int StringCopy(wchar_t *pxDest, const char *pxSrc, unsigned int uMax)
+{
+    unsigned int uNumLeft = uMax;
+    while (uNumLeft) {
 
+        --uNumLeft;
+        if (!(*pxDest++ = *pxSrc++)) {
 
+            break;
+        }
+    }
 
+    return uMax - uNumLeft;
+}
 
 
 
@@ -120,109 +212,250 @@
 
 
 
+template<class CHAR_TYPE, class OTHER_CHAR_TYPE>
+static unsigned int InternalPrintfToBfr(CHAR_TYPE *pxBfr, const CHAR_TYPE *pxFormat, unsigned int uMaxChars, bool bForceNul, va_list xArgs, bool bSuppressNumArgsCheck)
+{
+    ASURA_ASSERT(pxBfr && pxFormat, "Null pointer passed to InternalPrintfToBfr");
+    if (!pxBfr || !pxFormat) {
 
+        return 0;
+    }
 
+    FmtSpecInfo<CHAR_TYPE> xSpecInfo;
+    CHAR_TYPE *pxOut = pxBfr;
+    const CHAR_TYPE *pxFmt = pxFormat;
 
 
 
 
 
 
+    ASURA_ASSERT(bSuppressNumArgsCheck || Asura_StringUtil::CountInstancesOfCharacter(pxFormat, GET_CHAR(CHAR_TYPE, '%')),
+                 "Asura_PrintfToBfr() called with format string that accepts no arguments. Use Asura_StringUtil::Copy() instead.");
 
 
+    unsigned int uNumCharsLeft = uMaxChars;
+    while (uNumCharsLeft) {
 
+        const CHAR_TYPE *const pxFmtStartThisIteration = pxFmt;
 
 
+        while (*pxFmt && *pxFmt != GET_CHAR(CHAR_TYPE, '%')) {
 
+            ++pxFmt;
+        }
 
 
+        if (pxFmt > pxFmtStartThisIteration) {
 
 
+            unsigned int uNumToCopy = Asura_Maths::Min(static_cast<unsigned int>(pxFmt - pxFmtStartThisIteration), uNumCharsLeft);
+            unsigned int uNumCopied = StringCopy(pxOut, pxFmtStartThisIteration, uNumToCopy);
 
 
 
+            ASURA_ASSERT(uNumCopied <= uNumCharsLeft, "");
+            pxOut += uNumCopied;
+            uNumCharsLeft -= uNumCopied;
+        }
 
 
 
 
+        if (!*pxFmt || !uNumCharsLeft) {
 
+            break;
+        }
 
+        unsigned int uNumCharsInSpecification;
+        bool bNeedsWidthParam = false;
+        bool bNeedsPrecisionParam = false;
 
 
 
 
 
+        ParseFmtSpec(pxFmt, xArgs, &xSpecInfo, &uNumCharsInSpecification, &bNeedsWidthParam, &bNeedsPrecisionParam);
 
 
 
+        {
+            CHAR_TYPE *const pxOutBeforeOutput = pxOut;
 
+            switch (xSpecInfo.xSpec) {
+            case 'd':
+            case 'i':
+            case 'o':
+            case 'u':
+            case 'x':
+            case 'X':
 
 
+                OutputUsingVsprintf(&pxOut, uNumCharsLeft, xSpecInfo, xArgs, pxFmt, uNumCharsInSpecification);
+                if (bNeedsWidthParam) {
 
+                    va_arg(xArgs, int);
+                }
+                if (bNeedsPrecisionParam) {
 
+                    va_arg(xArgs, int);
+                }
+                if (xSpecInfo.bIsLong) {
 
+                    va_arg(xArgs, long);
+                }
 
+                else if (xSpecInfo.bIsLongLong) {
 
+                    va_arg(xArgs, __int64);
 
 
+                } else {
 
+                    va_arg(xArgs, int);
+                }
+                break;
 
+            case 'p':
 
+                OutputUsingVsprintf(&pxOut, uNumCharsLeft, xSpecInfo, xArgs, pxFmt, uNumCharsInSpecification);
+                if (bNeedsWidthParam) {
 
+                    va_arg(xArgs, int);
+                }
+                if (bNeedsPrecisionParam) {
 
+                    va_arg(xArgs, int);
+                }
+                va_arg(xArgs, void *);
+                break;
 
+            case 'e':
+            case 'E':
+            case 'f':
+            case 'g':
+            case 'G':
 
+                OutputUsingVsprintf(&pxOut, uNumCharsLeft, xSpecInfo, xArgs, pxFmt, uNumCharsInSpecification);
+                if (bNeedsWidthParam) {
 
+                    va_arg(xArgs, int);
+                }
+                if (bNeedsPrecisionParam) {
 
+                    va_arg(xArgs, int);
+                }
+                if (xSpecInfo.bIsLongDouble) {
 
+                    va_arg(xArgs, long double);
 
+                } else {
 
+                    va_arg(xArgs, double);
+                }
+                break;
 
+            default:
 
+                if (bNeedsWidthParam) {
 
+                    xSpecInfo.iWidth = va_arg(xArgs, int);
+                }
+                if (bNeedsPrecisionParam) {
 
+                    xSpecInfo.iPrecision = va_arg(xArgs, int);
+                }
+                switch (xSpecInfo.xSpec) {
 
 
 
+                case 'c': {
+                    CHAR_TYPE xChar = va_arg(xArgs, CHAR_TYPE);
+                    OutputStr(&pxOut, uNumCharsLeft, xSpecInfo, &xChar, 1);
+                    break;
+                }
 
+                case 'C': {
 
+                    OTHER_CHAR_TYPE xChar = va_arg(xArgs, OTHER_CHAR_TYPE);
+                    OutputStr(&pxOut, uNumCharsLeft, xSpecInfo, &xChar, 1);
+                    break;
+                }
 
 
+                case 's':
+                    OutputStr(&pxOut, uNumCharsLeft, xSpecInfo, va_arg(xArgs, const CHAR_TYPE *), UINT_MAX);
+                    break;
 
+                case 'S':
 
+                    OutputStr(&pxOut, uNumCharsLeft, xSpecInfo, va_arg(xArgs, const OTHER_CHAR_TYPE *), UINT_MAX);
+                    break;
 
 
 
 
+                case 'n': {
+                    int *piCount = va_arg(xArgs, int *);
+                    if (piCount) {
 
+                        *piCount = uMaxChars - uNumCharsLeft;
+                    }
+                    break;
+                }
 
 
 
 
 
+                case '%':
+                    *pxOut++ = GET_CHAR(CHAR_TYPE, '%');
+                    break;
 
 
 
 
+                default:
+                    pxOut += StringCopy(pxOut, pxFmt, Asura_Maths::Min(uNumCharsInSpecification, uNumCharsLeft));
+                }
+            }
 
 
 
 
 
 
+            {
+                unsigned int uNumCharsUsed = pxOut - pxOutBeforeOutput;
+                ASURA_ASSERT(uNumCharsUsed <= uNumCharsLeft, "");
+                uNumCharsLeft -= uNumCharsUsed;
+            }
+        }
 
 
 
+        pxFmt += uNumCharsInSpecification;
+    }
 
 
 
 
+    unsigned int uNumCharsWritten = uMaxChars - uNumCharsLeft;
 
 
+    if (uNumCharsLeft || bForceNul) {
 
+        if (!uNumCharsLeft && uNumCharsWritten) {
 
 
+            --uNumCharsWritten;
+            --pxOut;
+        }
+        *pxOut++ = 0;
+    }
 
+    return uNumCharsWritten;
+}
 
 
 
@@ -243,6 +476,11 @@
 
 
 
+// match: 0x00CDFA10
+unsigned int Asura_PrintfToBfr(char *szBfr, const char *szFormat, va_list xArgs, unsigned int uMaxChars, bool bForceNul)
+{
+    return InternalPrintfToBfr<char, wchar_t>(szBfr, szFormat, uMaxChars, bForceNul, xArgs, true);
+}
 
 
 
@@ -250,6 +488,11 @@
 
 
 
+// match: 0x00CDFA80
+unsigned int Asura_PrintfToBfr(wchar_t *wszBfr, const wchar_t *wszFormat, va_list xArgs, unsigned int uMaxChars, bool bForceNul)
+{
+    return InternalPrintfToBfr<wchar_t, char>(wszBfr, wszFormat, uMaxChars, bForceNul, xArgs, true);
+}
 
 
 
@@ -259,6 +502,15 @@
 
 
 
+// match: 0x00CDFAF0
+unsigned int Asura_PrintfToBfr(char *szBfr, const char *szFormat, unsigned int uMaxChars, bool bForceNul, ...)
+{
+    va_list xArgs;
+    va_start(xArgs, bForceNul);
+    unsigned int uNumChars = InternalPrintfToBfr<char, wchar_t>(szBfr, szFormat, uMaxChars, bForceNul, xArgs, false);
+    va_end(xArgs);
+    return uNumChars;
+}
 
 
 
@@ -267,6 +519,15 @@
 
 
 
+// match: 0x00CDFB70
+unsigned int Asura_PrintfToBfr(wchar_t *wszBfr, const wchar_t *wszFormat, unsigned int uMaxChars, bool bForceNul, ...)
+{
+    va_list xArgs;
+    va_start(xArgs, bForceNul);
+    unsigned int uNumChars = InternalPrintfToBfr<wchar_t, char>(wszBfr, wszFormat, uMaxChars, bForceNul, xArgs, false);
+    va_end(xArgs);
+    return uNumChars;
+}
 
 
 
@@ -286,43 +547,94 @@
 
 
 
+template<class CHAR_TYPE, class SRC_CHAR_TYPE>
+static void OutputStr(CHAR_TYPE **ppxOut, unsigned int uMaxChars, const FmtSpecInfo<CHAR_TYPE> &xSpecInfo, const SRC_CHAR_TYPE *pxData, unsigned int uLen)
+{
+    CHAR_TYPE *pxOut = *ppxOut;
+    unsigned int uCharsLeft = uMaxChars;
 
+    int iWidth = xSpecInfo.iWidth;
+    int iPrecision = xSpecInfo.iPrecision;
 
 
 
+    if (iWidth == FmtSpecInfo<CHAR_TYPE>::DEFAULT_WIDTH_OR_PRECISION) {
 
 
+        iWidth = 0;
 
+    } else {
 
+        ASURA_ASSERT(iWidth >= 0, "negative width not supported");
+        iWidth = Asura_Maths::Max(iWidth, 0);
+    }
 
+    if (iPrecision == FmtSpecInfo<CHAR_TYPE>::DEFAULT_WIDTH_OR_PRECISION) {
 
 
+        iPrecision = INT_MAX;
 
+    } else {
 
+        ASURA_ASSERT(iPrecision >= 0, "");
+    }
 
 
 
+    unsigned int uNumCharsToUse = 0;
+    if (pxData) {
 
+        const SRC_CHAR_TYPE *pxSrc = pxData;
+        while (uNumCharsToUse < uLen && iPrecision-- && *pxSrc++) {
 
+            ++uNumCharsToUse;
+        }
 
+    } else {
 
+        uNumCharsToUse = 6; // "[NULL]"
+    }
 
 
+    unsigned int uPadding = 0;
+    if (uNumCharsToUse < static_cast<unsigned int>(iWidth)) {
 
+        uPadding = iWidth - uNumCharsToUse;
+    }
 
 
+    if (!xSpecInfo.bLeftAlign && !xSpecInfo.bPadWithZeroes) {
 
+        for (; uPadding && uCharsLeft; --uPadding, --uCharsLeft) {
 
+            *pxOut++ = GET_CHAR(CHAR_TYPE, ' ');
+        }
+    }
 
 
+    {
+        const SRC_CHAR_TYPE *pxSrc = pxData;
+        if (!pxSrc) GetNullDescriptionString(&pxSrc);
 
+        for (; uNumCharsToUse && uCharsLeft; --uNumCharsToUse, --uCharsLeft) {
 
+            ConvertInputCharToOutputChar(pxOut++, pxSrc++);
+        }
+    }
 
 
+    if (xSpecInfo.bLeftAlign || xSpecInfo.bPadWithZeroes) {
 
+        CHAR_TYPE xPadChar = xSpecInfo.bPadWithZeroes ? GET_CHAR(CHAR_TYPE, '0') : GET_CHAR(CHAR_TYPE, ' ');
+        for (; uPadding && uCharsLeft; --uPadding, --uCharsLeft) {
 
+            *pxOut++ = xPadChar;
+        }
+    }
 
 
+    *ppxOut = pxOut;
+}
 
 
 
@@ -346,14 +658,27 @@
 
 
 
+template<class CHAR_TYPE>
+void OutputUsingVsprintf(CHAR_TYPE **ppxOut, unsigned int uMaxChars, const FmtSpecInfo<CHAR_TYPE> &xSpecInfo, va_list xArgs, const CHAR_TYPE *pxFmtSpec, unsigned int uNumCharsInFmtSpec)
+{
+    char szTempBuffer[64];
+    char szNarrowFmtSpec[NUM_CHARS_TO_ALLOW_FOR_FMT_SPEC_COPY];
 
 
 
 
 
+    GetNarrowCopyOfFmtSpec(szNarrowFmtSpec, pxFmtSpec, uNumCharsInFmtSpec);
+    int iNumCharsWritten = vsprintf(szTempBuffer, szNarrowFmtSpec, xArgs);
 
 
+    if (iNumCharsWritten > 0) {
 
+        CHAR_TYPE *pxOut = *ppxOut;
+        pxOut += StringCopy(pxOut, szTempBuffer, Asura_Maths::Min(static_cast<unsigned int>(iNumCharsWritten), uMaxChars));
+        *ppxOut = pxOut;
+    }
+}
 
 
 
@@ -372,504 +697,179 @@
 
 
 
+template<class CHAR_TYPE>
+static void ParseFmtSpec(const CHAR_TYPE *pxSpec, va_list xArgs, FmtSpecInfo<CHAR_TYPE> *pxSpecInfo, unsigned int *puNumCharsInSpec, bool *pbNeedsWidthParam, bool *pbNeedsPrecisionParam)
+{
 
 
+    pxSpecInfo->iPrecision = FmtSpecInfo<CHAR_TYPE>::DEFAULT_WIDTH_OR_PRECISION;
+    pxSpecInfo->iWidth = FmtSpecInfo<CHAR_TYPE>::DEFAULT_WIDTH_OR_PRECISION;
+    pxSpecInfo->xSpec = 0;
+    pxSpecInfo->bAlt = false;
+    pxSpecInfo->bSpaceForSign = false;
+    pxSpecInfo->bLeftAlign = false;
+    pxSpecInfo->bShowSign = false;
+    pxSpecInfo->bPadWithZeroes = false;
+    pxSpecInfo->bIsLongDouble = false;
+    pxSpecInfo->bIsShort = false;
+    pxSpecInfo->bIsLong = false;
+    pxSpecInfo->bIsLongLong = false;
 
 
+    const CHAR_TYPE *pxNext = pxSpec;
 
 
+    ASURA_ASSERT(*pxNext == GET_CHAR(CHAR_TYPE, '%'), "");
+    ++pxNext;
 
 
+    {
+        bool bWasFlag = true;
+        while (bWasFlag) {
 
+            const CHAR_TYPE xNextChar = *pxNext;
+            switch (xNextChar) {
+            case '#':
 
+                pxSpecInfo->bAlt = true;
+                break;
 
+            case '-':
 
+                pxSpecInfo->bLeftAlign = true;
+                break;
 
+            case '+':
 
+                pxSpecInfo->bShowSign = true;
+                break;
 
+            case ' ':
 
 
+                pxSpecInfo->bSpaceForSign = true;
+                break;
 
+            case '0':
 
+                pxSpecInfo->bPadWithZeroes = true;
+                break;
 
+            default:
+                bWasFlag = false;
+                break;
+            }
 
+            if (bWasFlag) {
 
+                ++pxNext;
+            }
+        }
+    }
 
 
 
 
+    if (*pxNext == GET_CHAR(CHAR_TYPE, '*')) {
 
 
+        *pbNeedsWidthParam = true;
 
 
+        ++pxNext;
 
+    } else if (IsDigit(*pxNext)) {
 
+        pxSpecInfo->iWidth = 0;
+        do {
 
+            pxSpecInfo->iWidth = pxSpecInfo->iWidth * 10 + (*pxNext - GET_CHAR(CHAR_TYPE, '0'));
 
+        } while (IsDigit(*++pxNext));
+    }
 
 
 
+    if (*pxNext == GET_CHAR(CHAR_TYPE, '.')) {
 
 
+        ++pxNext;
 
 
 
+        if (*pxNext == GET_CHAR(CHAR_TYPE, '*')) {
 
 
+            *pbNeedsPrecisionParam = true;
 
 
+            ++pxNext;
 
+        } else if (IsDigit(*pxNext)) {
 
+            pxSpecInfo->iPrecision = 0;
+            do {
 
+                pxSpecInfo->iPrecision = pxSpecInfo->iPrecision * 10 + (*pxNext - GET_CHAR(CHAR_TYPE, '0'));
 
+            } while (IsDigit(*++pxNext));
+        }
+    }
 
 
 
+    {
+        bool bWasModifier = true;
+        while (bWasModifier) {
 
+            const CHAR_TYPE xNextChar = *pxNext;
+            switch (xNextChar) {
+            case 'h':
 
+                pxSpecInfo->bIsShort = true;
+                break;
 
+            case 'l':
+                if (pxNext[1] == GET_CHAR(CHAR_TYPE, 'l')) {
 
+                    ++pxNext;
 
+                    pxSpecInfo->bIsLongLong = true;
 
 
 
 
+                } else {
 
+                    pxSpecInfo->bIsLong = true;
+                }
+                break;
 
+            case 'L':
+                pxSpecInfo->bIsLongDouble = true;
+                break;
 
+            default:
+                bWasModifier = false;
+                break;
+            }
 
+            if (bWasModifier) {
 
+                ++pxNext;
+            }
+        }
+    }
 
 
 
+    if (*pxNext) {
 
+        pxSpecInfo->xSpec = *pxNext++;
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    *puNumCharsInSpec = pxNext - pxSpec;
+}
 
 // match: 0x00CDFBF0
 bool Asura_StringUtil::GetFloatValue(const char *szToConvert, float *pfValue)
