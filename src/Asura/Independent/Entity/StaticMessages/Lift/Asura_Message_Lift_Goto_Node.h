@@ -30,3 +30,40 @@ private:
     static Asura_Message_Lift_Goto_Node *s_pxLiftGotoNodeMessage;
 public:
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00E2C230
+inline bool Asura_Message_Lift_Goto_Node::GetTeleportToNode() const { return m_uFlags & 1; }
+// match: 0x00E2C270
+inline unsigned int Asura_Message_Lift_Goto_Node::GetNodeGuid() const { return m_uNodeGuid; }

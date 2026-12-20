@@ -266,3 +266,9 @@ private:
     };
     /* 0x001C */ float SentTime;
 };
+
+// pdbx: 0x1F6FC, 4 bytes
+class Asura_MsgData_PlaySoundEvent {
+public:
+    /* 0x0000 */ unsigned int m_uSoundEventHash;
+};

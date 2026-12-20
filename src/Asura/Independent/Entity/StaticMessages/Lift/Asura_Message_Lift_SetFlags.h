@@ -55,3 +55,35 @@ private:
     };
 public:
 };
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00E2C620
+inline bool Asura_Message_Lift_SetFlags::GetAutoReverseOn() const { return m_uFlags & 1; }
+// match: 0x00E2C660
+inline bool Asura_Message_Lift_SetFlags::GetPauseOnCollideOn() const { return m_uFlags >> 2 & 1; }
+// match: 0x00E2C6B0
+inline bool Asura_Message_Lift_SetFlags::GetCollideEnvOn() const { return m_uFlags >> 4 & 1; }
+// match: 0x00E2C700
+inline bool Asura_Message_Lift_SetFlags::GetCollideStaticOn() const { return m_uFlags >> 6 & 1; }
+// match: 0x00E2C750
+inline bool Asura_Message_Lift_SetFlags::GetCollideDynamicOn() const { return m_uFlags >> 8 & 1; }
+
+// match: 0x00E2C7A0
+inline bool Asura_Message_Lift_SetFlags::GetAutoReverseOff() const { return m_uFlags >> 1 & 1; }
+// match: 0x00E2C7F0
+inline bool Asura_Message_Lift_SetFlags::GetPauseOnCollideOff() const { return m_uFlags >> 3 & 1; }
+// match: 0x00E2C840
+inline bool Asura_Message_Lift_SetFlags::GetCollideEnvOff() const { return m_uFlags >> 5 & 1; }
+// match: 0x00E2C890
+inline bool Asura_Message_Lift_SetFlags::GetCollideStaticOff() const { return m_uFlags >> 7 & 1; }
+// match: 0x00E2C8E0
+inline bool Asura_Message_Lift_SetFlags::GetCollideDynamicOff() const { return m_uFlags >> 9 & 1; }
