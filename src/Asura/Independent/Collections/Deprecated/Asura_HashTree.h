@@ -53,7 +53,8 @@ public:
     DATA *GetDataByHash(const unsigned int uHash, const bool bSearchParents = true) const { return PARENT::GetData(uHash, bSearchParents); }
     bool DeleteNodeByHash(const unsigned int uHash) { return PARENT::DeleteNode(uHash); }
     bool ReplaceHash(const unsigned int, const unsigned int);
-    unsigned int *MakeHashList() const;
+    // match: 0x00FF36D0
+    unsigned int *MakeHashList() const { return PARENT::MakeKeyList(); }
 };
 
 // pdbx: class template (3 instances in PDB)

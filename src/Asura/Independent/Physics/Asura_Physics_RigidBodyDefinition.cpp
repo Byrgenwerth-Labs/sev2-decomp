@@ -148,8 +148,8 @@ static unsigned char g_aucHexahedronEdgeFaces[18] = {
 
 
 
-
 // match: 0x01130150
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_Physics_RigidBody_ObjectMesh *Asura_Physics_RigidBody_ObjectMesh::CreateCuboid(float fWidth, float fHeight, float fDepth)
 {
     Asura_Physics_RigidBody_ObjectMesh *pxMesh = new Asura_Physics_RigidBody_ObjectMesh;
@@ -234,7 +234,7 @@ Asura_Physics_RigidBody_ObjectMesh *Asura_Physics_RigidBody_ObjectMesh::CreateCu
 }
 
 // match: 0x011308C0
-// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_Physics_RigidBody_ObjectMesh *Asura_Physics_RigidBody_ObjectMesh::CreateCuboid(const Asura_Bounding_Box &xBB)
 {
     Asura_Physics_RigidBody_ObjectMesh *pxMesh = new Asura_Physics_RigidBody_ObjectMesh;
