@@ -162,7 +162,7 @@ static unsigned int StringCopy(CHAR_TYPE *pxDest, const CHAR_TYPE *pxSrc, unsign
     while (uNumLeft) {
 
         --uNumLeft;
-        if (!(*pxDest++ = *pxSrc++)) {
+        if ((*pxDest++ = *pxSrc++) == 0) {
 
             break;
         }
@@ -179,7 +179,7 @@ static unsigned int StringCopy(wchar_t *pxDest, const char *pxSrc, unsigned int 
     while (uNumLeft) {
 
         --uNumLeft;
-        if (!(*pxDest++ = *pxSrc++)) {
+        if ((*pxDest++ = *pxSrc++) == 0) {
 
             break;
         }
@@ -585,7 +585,7 @@ static void OutputStr(CHAR_TYPE **ppxOut, unsigned int uMaxChars, const FmtSpecI
     if (pxData) {
 
         const SRC_CHAR_TYPE *pxSrc = pxData;
-        while (uNumCharsToUse < uLen && iPrecision-- && *pxSrc++) {
+        while (uNumCharsToUse < uLen && iPrecision-- && *pxSrc++ != 0) {
 
             ++uNumCharsToUse;
         }
