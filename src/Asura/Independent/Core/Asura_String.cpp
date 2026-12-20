@@ -1649,7 +1649,7 @@ char *Asura_StringUtil::Replace(const char *szOriginal, const char *szToReplace,
 // match: 0x00CE2340
 char *Asura_StringUtil::Replace(const char *szOriginal, unsigned int uToReplaceStart, unsigned int uToReplaceLen, const char *szReplacementText)
 {
-    if (!szOriginal) return NULL;
+    if (!szOriginal) { return NULL; }
 
     unsigned int uReplacementLen = szReplacementText ? GetLength(szReplacementText) : 0;
     unsigned int uOriginalLen = GetLength(szOriginal);
@@ -1746,7 +1746,7 @@ bool Asura_StringUtil::EndsWith(const char *szString, const char *szSuffix, bool
     if (uSuffixLen > uStringLen) return false;
 
     const char *szOffsetString = szString + (uStringLen - uSuffixLen);
-    return (bIgnoreCase ? _stricmp(szOffsetString, szSuffix) : strcmp(szOffsetString, szSuffix)) == 0;
+    return (bIgnoreCase ? stricmp(szOffsetString, szSuffix) : strcmp(szOffsetString, szSuffix)) == 0;
 }
 // match: 0x00CE28E0
 int Asura_StringUtil::Compare(const char *szString1, const char *szString2, bool bIgnoreCase)
@@ -1773,7 +1773,7 @@ int Asura_StringUtil::Compare(const char *szString1, const char *szString2, bool
 
     if (bIgnoreCase) {
 
-        return _stricmp(szString1, szString2);
+        return stricmp(szString1, szString2);
 
     } else {
 
@@ -1805,78 +1805,78 @@ int Asura_StringUtil::Compare(const wchar_t *wszString1, const wchar_t *wszStrin
 
     if (bIgnoreCase) {
 
-        return _wcsicmp(wszString1, wszString2);
+        return wcsicmp(wszString1, wszString2);
 
     } else {
 
         return wcscmp(wszString1, wszString2);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00CE2AB0
+bool Asura_StringUtil::CompareAgainstWildcardString(const char *szString, const char *szWildcard, bool bIgnoreCase)
+{
+    if (!szString || !szWildcard) return false;
+
+    int (__cdecl *pfnCmp)(const char *, const char *, unsigned int) = bIgnoreCase ? strnicmp : strncmp;
+
+    while (true) {
+
+        const char *szNextWildcardChar = szWildcard;
+        while (true) {
+
+            char cNext = *szNextWildcardChar;
+            if (!cNext || cNext == '?' || cNext == '*') {
+
+                break;
+
+            } else {
+
+                ++szNextWildcardChar;
+            }
+        }
+
+        unsigned int uCount = szNextWildcardChar - szWildcard;
+        if (uCount) {
+
+            if (pfnCmp(szString, szWildcard, uCount)) {
+
+                return false;
+            }
+
+            szString += uCount;
+            szWildcard += uCount;
+        }
+
+        switch (*szWildcard) {
+        case '*': {
+            if (szWildcard[1] == '*') {
+                ++szWildcard;
+                break;
+            }
+
+            const char *szRecursiveSearch = szString;
+            do {
+                if (CompareAgainstWildcardString(szRecursiveSearch, szWildcard + 1, bIgnoreCase)) {
+                    return true;
+                }
+            } while (*szRecursiveSearch++);
+
+            return false;
+        }
+        case '?':
+            if (*szString) {
+                ++szString;
+                ++szWildcard;
+            } else {
+                return false;
+            }
+            break;
+
+        case 0:
+            return !*szString;
+        }
+    }
+}
 
 
 
@@ -2037,4 +2037,383 @@ void Asura_StringUtil::MakeUppercase(char *szString)
 
         if (islower(cNext)) *szString = static_cast<char>(toupper(cNext));
     }
+}
+
+
+
+// match: 0x00CE3390
+bool Asura_StringUtil::FindStringPartByIndex(const wchar_t *wszString, const wchar_t wcSeparator, unsigned int uStringPartIndex, unsigned int &uStringPartStart, unsigned int &uStringPartLength)
+{
+    uStringPartStart = 0;
+    uStringPartLength = 0;
+
+    ASURA_ASSERT(wszString != NULL, "Invalid string");
+    if (!wszString) return false;
+
+    unsigned int uIndex = 0;
+
+    while (uStringPartIndex > 0) {
+
+        wchar_t wcChar = wszString[uIndex++];
+
+        if (!wcChar) return false;
+        if (wcChar == wcSeparator) --uStringPartIndex;
+    }
+    uStringPartStart = uIndex;
+
+    while (wszString[uIndex] != wcSeparator && wszString[uIndex]) {
+
+        ++uIndex;
+        ++uStringPartLength;
+    }
+
+    return true;
+}
+
+
+
+
+
+// match: 0x00CE3500
+bool Asura_StringUtil::FindStringPartByIndex(const char *szString, const char cSeparator, unsigned int uStringPartIndex, unsigned int &uStringPartStart, unsigned int &uStringPartLength)
+{
+    uStringPartStart = 0;
+    uStringPartLength = 0;
+    bool bFound = false;
+
+    ASURA_ASSERT(szString != NULL, "Invalid string");
+    if (szString) {
+
+        const unsigned int uLength = GetLength(szString);
+        unsigned int uIndex = 0;
+
+
+        while (uStringPartIndex > 0 && uIndex < uLength) {
+
+            if (szString[uIndex++] == cSeparator) {
+
+                --uStringPartIndex;
+            }
+        }
+
+        if (uIndex < uLength) {
+
+            bFound = true;
+            uStringPartStart = uIndex;
+
+            while (uIndex < uLength && szString[uIndex] != cSeparator) {
+
+                ++uIndex;
+                ++uStringPartLength;
+            }
+        }
+    }
+
+    return bFound;
+}
+
+
+// match: 0x00CE36A0
+bool Asura_StringUtil::FindStringPartByIndex(const char *szString, const char *szSeparator, unsigned int uSeparatorLen, unsigned int uStringPartIndex, unsigned int &uStringPartStart, unsigned int &uStringPartLen)
+{
+    uStringPartStart = 0;
+    uStringPartLen = 0;
+    bool bFound = false;
+
+    ASURA_ASSERT(szString != NULL, "FindStringPartByIndex called with NULL szString");
+    ASURA_ASSERT(szSeparator != NULL, "FindStringPartByIndex called with NULL szSeparator");
+    ASURA_ASSERT(uSeparatorLen > 0, "FindStringPartByIndex called with 0 length separator");
+
+    if (szString && szSeparator && uSeparatorLen > 0) {
+
+        const unsigned int uLength = GetLength(szString);
+
+
+
+        if (uLength < uSeparatorLen) {
+
+            if (uStringPartIndex == 0) {
+
+                uStringPartLen = uLength;
+                return true;
+
+            } else {
+
+                return false;
+            }
+        }
+        unsigned int uIndex = 0;
+
+        while (uStringPartIndex > 0 && uIndex <= uLength - uSeparatorLen) {
+
+            unsigned int uOffset = 0;
+            while (szString[uIndex + uOffset] == szSeparator[uOffset]) {
+
+                ++uOffset;
+                if (uOffset >= uSeparatorLen) {
+
+                    --uStringPartIndex;
+                    uIndex += uSeparatorLen - 1;
+                    break;
+                }
+            }
+            ++uIndex;
+        }
+
+        if (uStringPartIndex == 0 && uIndex <= uLength) {
+
+            bFound = true;
+            uStringPartStart = uIndex;
+            while (uIndex < uLength) {
+
+                unsigned int uOffset = 0;
+                while (szString[uIndex + uOffset] == szSeparator[uOffset] && uIndex + uOffset < uLength) {
+
+                    ++uOffset;
+                    if (uOffset >= uSeparatorLen) {
+
+                        return true;
+                    }
+                }
+                ++uIndex;
+                ++uStringPartLen;
+            }
+        }
+    }
+
+    return bFound;
+}
+
+
+
+// match: 0x00CE39B0
+unsigned int Asura_StringUtil::CountInstancesOfCharacter(const wchar_t *wszString, const wchar_t wcCharacter)
+{
+    unsigned int uInstances = 0;
+    unsigned int uIndex = 0;
+
+    if (wszString) {
+
+        while (wszString[uIndex]) {
+
+            if (wszString[uIndex++] == wcCharacter) {
+
+                ++uInstances;
+            }
+        }
+    }
+
+    return uInstances;
+}
+// match: 0x00CE3A70
+unsigned int Asura_StringUtil::CountInstancesOfCharacter(const char *szString, const char cCharacter)
+{
+    unsigned int uInstances = 0;
+    unsigned int uIndex = 0;
+
+    if (szString) {
+
+        while (szString[uIndex]) {
+
+            if (szString[uIndex++] == cCharacter) {
+
+                ++uInstances;
+            }
+        }
+    }
+
+    return uInstances;
+}
+// match: 0x00CE3B20
+unsigned int Asura_StringUtil::CountInstancesOfString(const char *szToSearch, const char *szToFind)
+{
+    unsigned int uInstances = 0;
+    unsigned int uIndex = 0;
+
+    if (szToSearch) {
+
+        while (szToSearch[uIndex]) {
+
+            unsigned int uOffset = 0;
+            while (szToSearch[uIndex + uOffset] && szToSearch[uIndex + uOffset] == szToFind[uOffset]) {
+
+                if (!szToFind[uOffset + 1]) {
+
+                    ++uInstances;
+                    uIndex += uOffset;
+                    break;
+                }
+                ++uOffset;
+            }
+            ++uIndex;
+        }
+    }
+
+    return uInstances;
+}
+// match: 0x00CE3C00
+bool Asura_StringUtil::StringContainsTokens(const Asura_String &xString, const Asura_String &xTokens)
+{
+    if (xTokens.IsBlank()) {
+
+        return true;
+    }
+
+    Asura_String xTokensLC(xTokens);
+    xTokensLC.MakeLowercase();
+
+    Asura_String xStringLC(xString);
+    xStringLC.MakeLowercase();
+
+
+
+
+    Asura_String xToken;
+    int iStart = 0;
+    int iLength = 0;
+    for (int i = 0; i < xTokensLC.GetLength(); ++i) {
+
+        const bool bFoundEmptySpace = xTokensLC[i] == ' ';
+
+        if (!bFoundEmptySpace) {
+
+            ++iLength;
+        }
+
+        if (bFoundEmptySpace || i == xTokensLC.GetLength() - 1) {
+
+            if (iLength > 0) {
+
+                xToken = xTokensLC.SubString(iStart, iLength);
+
+                if (!xStringLC.Contains(xToken.GetString(), NULL)) {
+
+                    return false;
+                }
+
+                iLength = 0;
+            }
+
+            iStart = i + 1;
+        }
+    }
+
+    return true;
+}
+
+
+
+// match: 0x00CE3E70
+unsigned int Asura_StringUtil::Copy(char *szDest, const char *szSource, unsigned int uDestLen)
+{
+    ASURA_ASSERT(szDest && szSource && uDestLen, "invalid arguments");
+
+    const char *const szStartOfDest = szDest;
+
+    --uDestLen;
+
+    while (uDestLen) {
+
+        --uDestLen;
+        char cSrc = *szSource++;
+        if (!cSrc) {
+
+            break;
+        }
+        *szDest++ = cSrc;
+    }
+    *szDest = 0;
+    return szDest - szStartOfDest;
+}
+
+// match: 0x00CE3F90
+unsigned int Asura_StringUtil::Copy(wchar_t *wszDest, const wchar_t *wszSource, unsigned int uDestLen)
+{
+    ASURA_ASSERT(wszDest && wszSource && uDestLen, "invalid arguments");
+
+    const wchar_t *const wszStartOfDest = wszDest;
+
+    --uDestLen;
+
+    while (uDestLen) {
+
+        --uDestLen;
+        wchar_t wcSrc = *wszSource++;
+        if (!wcSrc) {
+
+            break;
+        }
+        *wszDest++ = wcSrc;
+    }
+    *wszDest = 0;
+
+    return wszDest - wszStartOfDest;
+}
+
+// match: 0x00CE40C0
+unsigned int Asura_StringUtil::Concatenate(char *szDest, const char *szSource, unsigned int uDestLen)
+{
+    ASURA_ASSERT(szDest && szSource && uDestLen, "invalid arguments");
+
+    const char *const szStartOfDest = szDest;
+
+    while (*szDest && uDestLen) {
+
+        ++szDest;
+        --uDestLen;
+    }
+
+    if (uDestLen) {
+
+        --uDestLen;
+
+        while (uDestLen) {
+
+            --uDestLen;
+            char cSrc = *szSource++;
+            if (!cSrc) {
+
+                break;
+            }
+            *szDest++ = cSrc;
+        }
+
+        *szDest = 0;
+    }
+
+    return szDest - szStartOfDest;
+}
+
+// match: 0x00CE4210
+unsigned int Asura_StringUtil::Concatenate(wchar_t *wszDest, const wchar_t *wszSource, unsigned int uDestLen)
+{
+    ASURA_ASSERT(wszDest && wszSource && uDestLen, "invalid arguments");
+
+    const wchar_t *const wszStartOfDest = wszDest;
+
+    while (*wszDest && uDestLen) {
+
+        ++wszDest;
+        --uDestLen;
+    }
+
+    if (uDestLen) {
+
+        --uDestLen;
+
+        while (uDestLen) {
+
+            --uDestLen;
+            wchar_t wcSrc = *wszSource++;
+            if (!wcSrc) {
+
+                break;
+            }
+            *wszDest++ = wcSrc;
+        }
+
+        *wszDest = 0;
+    }
+
+    return wszDest - wszStartOfDest;
 }
