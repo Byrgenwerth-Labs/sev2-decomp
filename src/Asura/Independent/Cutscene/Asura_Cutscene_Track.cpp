@@ -237,7 +237,7 @@ void Asura_Cutscene_Track::SetPoints(int numberOfPoints, const Asura_Vector_3 *p
 // match: 0x00D4A0F0
 void Asura_Cutscene_Track::CalculateEndControlPoints()
 {
-    if (NumberOfPivots < 4) { return; }
+    if (NumberOfPivots < 4) return;
     ASURA_ASSERT(Pivots, "");
 
     if ((m_uTrackFlags & 0x20) && GetNumberOfPoints() >= 3) {
@@ -808,7 +808,7 @@ float Asura_Cutscene_Track::GetEndTime() const
 // match: 0x00D4C510
 float Asura_Cutscene_Track::GetSpeedFromTime(float fTime) const
 {
-    if (NumberOfPivots == 1) { return 0.0f; }
+    if (NumberOfPivots == 1) return 0.0f;
 
     fTime = ConvertTimeToBeInRange(fTime);
 
@@ -817,7 +817,7 @@ float Asura_Cutscene_Track::GetSpeedFromTime(float fTime) const
     float fLerp;
     GetLerpAndSectionFromTime(fTime, fLerp, iSection, 0xc0);
 
-    if (iSection == NumberOfSections) { return 0.0f; }
+    if (iSection == NumberOfSections) return 0.0f;
 
     if (PointDurations) {
 
@@ -899,14 +899,14 @@ float Asura_Cutscene_Track::GetSpeedFromTime(float fTime) const
 // match: 0x00D4C960
 float Asura_Cutscene_Track::GetSpeedFromDistance(float fDistanceAlongTrack) const
 {
-    if (NumberOfPivots == 1) { return 0.0f; }
+    if (NumberOfPivots == 1) return 0.0f;
 
 
     int iSection;
     float fLerp;
     GetLerpAndSectionFromDistance(fDistanceAlongTrack, fLerp, iSection);
 
-    if (iSection == NumberOfSections) { return 0.0f; }
+    if (iSection == NumberOfSections) return 0.0f;
 
 
 
@@ -1100,13 +1100,13 @@ void Asura_Cutscene_Track::GetLerpAndSectionFromTime(float fTime, float &fLerp, 
     fTime = ConvertTimeToBeInRange(fTime);
 
 
-    if (fTime < PointArrivalTimes[0]) { fTime = PointArrivalTimes[0]; }
-    else if (fTime > PointArrivalTimes[NumberOfSections]) { fTime = PointArrivalTimes[NumberOfSections]; }
+    if (fTime < PointArrivalTimes[0]) fTime = PointArrivalTimes[0];
+    else if (fTime > PointArrivalTimes[NumberOfSections]) fTime = PointArrivalTimes[NumberOfSections];
 
 
     for (iSection = 0; iSection < NumberOfSections; ++iSection) {
 
-        if (fTime <= PointArrivalTimes[iSection + 1]) { break; }
+        if (fTime <= PointArrivalTimes[iSection + 1]) break;
     }
 
     float u;
@@ -1254,7 +1254,7 @@ void Asura_Cutscene_Track::GetPosition(int iSection, float fLerp, Asura_Vector_3
         } else {
 
 
-            SmoothTrackPosition(&Pivots[iSection], fLerp, pxOutput);
+            SmoothTrackPosition(Pivots + iSection, fLerp, pxOutput);
         }
     }
 
