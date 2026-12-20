@@ -1,0 +1,72 @@
+#pragma once
+
+class Asura_Vector_3;
+class Asura_BitPacker;
+class Asura_BitUnpacker;
+class Asura_Message;
+class Asura_NetMsg;
+struct Asura_NetMsg_CompressedPositionSettings;
+class Asura_NetMsg_UpdateData;
+class Asura_NetMsg_Recipients;
+
+class Asura_NetMsg_System {
+public:
+    static void SetPlayerEntityClassForProject(unsigned short);
+    static void Initialise();
+    static void BeginUpdate();
+    static bool AddAsuraMessage(const Asura_Message *);
+    static void SendUpdate();
+    static void Shutdown();
+    static void Reset();
+    static void ProcessSlaveUpdatePackage(const unsigned char *const, unsigned short, float);
+    static bool PackMessageData(const Asura_Message &, unsigned int &, const void *&);
+    static bool UnpackMessageData(Asura_Message &, unsigned int, const void *);
+    static void InitialiseFromClientUpdateData(const Asura_Message *, const void *);
+    static void InitialiseFromData(const void *, const unsigned short, const unsigned short, const unsigned int, const bool);
+    static unsigned int GetMessageSummaries(const unsigned char *const, unsigned short, unsigned int, unsigned char *, unsigned short *, unsigned short *, unsigned int *, unsigned short *, bool *, bool *);
+    static bool BeginMessage(unsigned short, unsigned short, unsigned int, unsigned int, unsigned char);
+    static void AddMessageDataFieldID(unsigned int);
+    static bool EndMessage(bool, bool);
+    static void EntityDestroyed(unsigned int);
+    static void AllowLODUpdates(bool);
+    static bool AreLODUpdatesAllowed();
+    static void SetUseLODUpdates(bool);
+    static bool IsUsingLODUpdates();
+    static bool SetPositionCompression(const Asura_NetMsg_CompressedPositionSettings &);
+    static const Asura_NetMsg_CompressedPositionSettings &GetPositionCompression();
+    static float GetCompressedPosMaxX();
+    static float GetCompressedPosMaxY();
+    static float GetCompressedPosMaxZ();
+    static bool CanCompressPosition(const Asura_Vector_3 &);
+    static void CompressPosition(const Asura_Vector_3 &, Asura_BitPacker &);
+    static void UncompressPosition(Asura_Vector_3 &, Asura_BitUnpacker &);
+    static void SendFullUpdate(unsigned short, unsigned short, unsigned int);
+    static void SetProjectShouldSendMessageToClientFunction(bool (__cdecl *)(unsigned int, const Asura_Message *));
+    static void SetNetMsgLodThresholdFromDistance(unsigned int, float);
+    static void DoSomeTests();
+    static void SendTestData();
+    static void ProcessTestData(const void *, unsigned int);
+private:
+    static bool IsInitialised();
+    static void SkipMessageData(const Asura_NetMsg &, Asura_BitUnpacker &);
+    static bool NeedToAddMessageHeader();
+    static void AddMessageHeader();
+    static void AddBytes(const unsigned char *, unsigned int);
+    static void AddBits(unsigned int, unsigned int);
+    static float GetNetMsgLodThreshold(unsigned int);
+    static bool s_bIsInitialised;
+    static bool s_bLODUpdatesAllowed;
+    static bool s_bIsUsingLODUpdates;
+    static unsigned short s_usEntityClassificationPlayer;
+    static unsigned int s_uMaxDistinctClientUpdates;
+    static unsigned int s_uNumClientsForThisUpdate;
+    static const Asura_Message *s_pxAsuraMessageToAdd;
+    static bool s_bCanAddMessages;
+    static Asura_NetMsg_UpdateData **s_apxClientsForCurMessage;
+    static unsigned int s_uNumClientsForCurMessage;
+    static float s_afNetMsgLodThresholds[4];
+    static bool (__cdecl *s_pfnProjectShouldSendClientMessage)(unsigned int, const Asura_Message *);
+    static Asura_NetMsg_UpdateData *s_axUpdateData;
+    static Asura_NetMsg_Recipients *s_pxRecipients;
+    static Asura_NetMsg_UpdateData *s_pxTemporaryUpdateData;
+};

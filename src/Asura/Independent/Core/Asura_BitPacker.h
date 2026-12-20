@@ -8,7 +8,9 @@ public:
     Asura_BitPacker(void *, const unsigned int);
     ~Asura_BitPacker();
     void Pack(unsigned int, unsigned int);
-    void PackBool(bool bValue);
+    // match: 0x00C8B540
+    // Asura_BitPacker::PackBool
+    void PackBool(bool bValue) { Pack(bValue, 1); }
     void PackFloat(const float, const float, const float, const unsigned int);
     void PackVector3(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, const unsigned int, const unsigned int, const unsigned int);
     void PackUnitVector3(const Asura_Vector_3 &, unsigned int);
@@ -17,8 +19,18 @@ public:
     void Reset();
     void SkipBytes(unsigned int);
     void SetByte(unsigned int, unsigned char);
-    bool RoomForBytes(unsigned int uNumBytes) const;
-    bool RoomForBits(unsigned int uNumBits) const;
+    // match: 0x01053D10
+    // Asura_BitPacker::RoomForBytes
+    bool RoomForBytes(unsigned int uNumBytes) const
+    {
+        return (((m_uNextBitToWrite + 7) >> 3) + uNumBytes) <= m_uBufferSize;
+    }
+    // match: 0x01054300
+    // Asura_BitPacker::RoomForBits
+    bool RoomForBits(unsigned int uNumBits) const
+    {
+        return (m_uNextBitToWrite + uNumBits) <= (m_uBufferSize << 3);
+    }
     bool HasOverflowed() const;
 
 private:
@@ -33,12 +45,18 @@ class Asura_BitUnpacker {
 public:
     Asura_BitUnpacker(const void *, unsigned int);
     unsigned int Unpack(unsigned int);
-    bool UnpackBool();
+    // match: 0x00C8C250
+    // Asura_BitUnpacker::UnpackBool
+    bool UnpackBool() { return Unpack(1) != 0; }
     float UnpackFloat(const float, const float, const unsigned int);
     void UnpackVector3(Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, const unsigned int, const unsigned int, const unsigned int);
     void UnpackUnitVector3(Asura_Vector_3 &, unsigned int);
-    unsigned int GetNextBitToRead() const;
-    unsigned int GetNumBitsRemaining() const;
+    // match: 0x01038B60
+    // Asura_BitUnpacker::GetNextBitToRead
+    unsigned int GetNextBitToRead() const { return m_uNextBitToRead; }
+    // match: 0x010531F0
+    // Asura_BitUnpacker::GetNumBitsRemaining
+    unsigned int GetNumBitsRemaining() const { return m_uNumBitsRemaining; }
     unsigned int Peek(unsigned int);
 
 private:

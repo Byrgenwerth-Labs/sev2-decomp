@@ -292,4 +292,15 @@ static inline int FloatToInt_Chop(float f)
     return _mm_cvttss_si32(_mm_load_ss(&f));
 }
 
+static inline float Sqrt(float f)
+{
+    _mm_store_ss(&f, _mm_sqrt_ss(_mm_load_ss(&f)));
+    return f;
+}
+
+static inline int FloatToInt_Near(float f)
+{
+    return _mm_cvtss_si32(_mm_load_ss(&f));
+}
+
 }
