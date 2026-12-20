@@ -152,7 +152,7 @@ bool Asura_FileAccess::Platform_FileExists(const char *szFilename)
     if (Asura_PC_Steamworks::IsInUse()) {
 
 
-        Asura_PC_SteamworksDLC::GetPathToFile(szFilename, szDLCFilename, MAX_PATH);
+        Asura_PC_SteamworksDLC::GetPathToFile(szFilename, szDLCFilename, sizeof(szDLCFilename));
         szRealFilename = szDLCFilename;
     }
 
@@ -172,7 +172,7 @@ unsigned int Asura_FileAccess::Platform_GetFileSize(const char *szFilename) {
     if (Asura_PC_Steamworks::IsInUse()) {
 
 
-        Asura_PC_SteamworksDLC::GetPathToFile(szFilename, szDLCFilename, MAX_PATH);
+        Asura_PC_SteamworksDLC::GetPathToFile(szFilename, szDLCFilename, sizeof(szDLCFilename));
         szRealFilename = szDLCFilename;
     }
 
@@ -220,7 +220,7 @@ bool Asura_FileAccess::Platform_Open(int iHandle, const char *szFilename) {
     if (Asura_PC_Steamworks::IsInUse()) {
 
 
-        Asura_PC_SteamworksDLC::GetPathToFile(szFilename, szDLCFilename, MAX_PATH);
+        Asura_PC_SteamworksDLC::GetPathToFile(szFilename, szDLCFilename, sizeof(szDLCFilename));
         szRealFilename = szDLCFilename;
     }
 
@@ -300,7 +300,7 @@ bool Asura_FileAccess::Platform_LoadAsynchronous(int iHandle, const char *szFile
     if (Asura_PC_Steamworks::IsInUse()) {
 
 
-        Asura_PC_SteamworksDLC::GetPathToFile(szFilename, szDLCFilename, MAX_PATH);
+        Asura_PC_SteamworksDLC::GetPathToFile(szFilename, szDLCFilename, sizeof(szDLCFilename));
         szRealFilename = szDLCFilename;
     }
 
@@ -1533,11 +1533,11 @@ static bool StripBeyondLastSlash(char *szPath)
     return false;
 }
 // match: 0x013F5020
-// stop: relocation CRC 0xF9F22FF1 vs 0xB5A79D4F, RTC label numbers unresolved
-bool Asura_FileAccess::Platform_SetWorkingDirectory() {
+bool Asura_FileAccess::Platform_SetWorkingDirectory()
+{
     char szExeDir[MAX_PATH];
 
-    const char *szFullCmdLine = Asura_StringUtil::StripWhitespace(GetCommandLine(), 1, NULL);
+    const char *szFullCmdLine = Asura_StringUtil::StripWhitespace(GetCommandLine(), Asura_StringUtil::STRIP_LEADING, NULL);
     const char *szPathEnd;
 
     if (*szFullCmdLine == '"') {
@@ -1556,39 +1556,39 @@ bool Asura_FileAccess::Platform_SetWorkingDirectory() {
         }
     }
 
-    if (szPathEnd && szPathEnd > szFullCmdLine) {
+    if (szPathEnd) {
+        if (szPathEnd > szFullCmdLine) {
+            unsigned int uLen = szPathEnd - szFullCmdLine;
+            strncpy(szExeDir, szFullCmdLine, uLen);
+            szExeDir[uLen] = '\0';
 
-        unsigned int uLen = szPathEnd - szFullCmdLine;
-        strncpy(szExeDir, szFullCmdLine, uLen);
-        szExeDir[uLen] = '\0';
+
+            if (!StripBeyondLastSlash(szExeDir)) {
+
+                return false;
+            }
 
 
-        if (!StripBeyondLastSlash(szExeDir)) {
+            StripBeyondLastSlash(szExeDir);
 
-            return false;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            SetCurrentDirectory(szExeDir);
         }
-
-
-        StripBeyondLastSlash(szExeDir);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        SetCurrentDirectory(szExeDir);
     }
-
 
 
 
