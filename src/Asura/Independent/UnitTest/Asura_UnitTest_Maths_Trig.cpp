@@ -60,8 +60,8 @@ void TrigDegToRadTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(Pi * 2.0f, Asura_Maths::DegToRad(360.0f), fEPSILON);
 }
 // match: 0x01347F20
-// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
-void TrigRadToDegTest::PerformTest() {
+void TrigRadToDegTest::PerformTest()
+{
     ASURA_UNITTEST_CHECK_FLOAT(0.0f, Asura_Maths::RadToDeg(0.0f), 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(90.0f, Asura_Maths::RadToDeg(Pi / 2.0f), fEPSILON);
 

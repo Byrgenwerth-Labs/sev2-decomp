@@ -139,8 +139,8 @@ static Asura_SoA_Vector_3 xVec_000_111_000_000(xSoaFloat0100, xSoaFloat0100, xSo
 static Asura_SoA_Vector_3 xVec_000_000_111_000(xSoaFloat0010, xSoaFloat0010, xSoaFloat0010);
 // data: 0x01E5B650
 static Asura_SoA_Vector_3 xVec_000_000_000_111(xSoaFloat0001, xSoaFloat0001, xSoaFloat0001);
-
 // match: 0x01344590
+// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (frame 0x2C8 vs 0x2D8, same reloc CRC)
 void Asura_SoA_Vector_3GetTest::PerformTest() {
     Asura_SoA_Float xSoaFloat1471(1.0f, 4.0f, 7.0f, 1.0f);
     Asura_SoA_Float xSoaFloat2582(2.0f, 5.0f, 8.0f, 2.0f);
@@ -152,8 +152,8 @@ void Asura_SoA_Vector_3GetTest::PerformTest() {
     ASURA_UNITTEST_CHECK(xSoaFloat3693 == xVec_123_456_789_123.GetZZZZ());
 }
 
-
 // match: 0x01344990
+// stop: VC9 $T9999/$T10000 temp sort wrap at current PCH symbol count (identical code & reloc CRC)
 void Asura_SoA_Vector_3DotProductTest::PerformTest() {
     ASURA_UNITTEST_CHECK(xSoaFloat0000 == xVec_001_001_001_001 * xVec_100_100_100_100);
     ASURA_UNITTEST_CHECK(xSoaFloat0000 == xVec_010_010_010_010 * xVec_100_100_100_100);
