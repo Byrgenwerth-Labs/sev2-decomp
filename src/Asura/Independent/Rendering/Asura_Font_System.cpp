@@ -881,12 +881,26 @@ const wchar_t *Asura_Font_System::FindSplitPoint(const wchar_t *wszString, float
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01154870
-// stop: incomplete: partial lift
 // Asura_Font_System::FindSplitPoint_Unscaled
 const wchar_t *Asura_Font_System::FindSplitPoint_Unscaled(const wchar_t *wszString, float fMaxWidth, float fScale, float *pfLineWidth, int *piNumWordsInLine, bool *pbNeedHyphen)
 {
-    // pdbx: partial lift (10 of 594 instructions unrecognised)
     enum SPLIT {
         SPLIT_NEWLINE = 0,
         SPLIT_SPACE = 1,
@@ -894,93 +908,46 @@ const wchar_t *Asura_Font_System::FindSplitPoint_Unscaled(const wchar_t *wszStri
         SPLIT_MIDWORD = 3,
         SPLIT_SINGLECHAR = 4
     };
-    int iNumWords;
-    float fSpacingForLastChar;
-    const wchar_t *wszSplitPos;
-    int iInWord;
-    float fWidthForSplit;
-    bool bJapanese;
-    float fLineWidth;
-    const wchar_t *wszCurPos;
-    float fHyphenWidth;
-    SPLIT eSplitType;
-    wchar_t wCurChar;
-    bool bNeedHyphen;
-    float fCharWidth;
-    float fStartOfCurChar;
-    float fNewWidth;
-    wchar_t wNextChar;
-    wchar_t wFirstChar;
-    static unsigned char ucIgnore;
-    bJapanese = Asura_LocalisedText::GetCurrentLanguage() == ASURA_LT_L_JAPANESE;
-    fHyphenWidth = Asura_Font_System::GetWidthOfChar_Unscaled(45, fScale);
-    wszSplitPos = NULL;
-    fWidthForSplit = 0.0f;
-    eSplitType = SPLIT_MIDWORD;
-    fLineWidth = 0.0f;
-    iInWord = 0;
-    iNumWords = 0;
-    fSpacingForLastChar = 0.0f;
-    wszCurPos = wszString;
-    wCurChar = *wszCurPos;
+    const bool bJapanese = (Asura_LocalisedText::GetCurrentLanguage() == ASURA_LT_L_JAPANESE);
+    const float fHyphenWidth = Asura_Font_System::GetWidthOfChar_Unscaled(L'-', fScale);
+    const wchar_t *wszSplitPos = NULL;
+    float fWidthForSplit = 0.0f;
+    SPLIT eSplitType = SPLIT_MIDWORD;
+    float fLineWidth = 0.0f;
+    int iInWord = 0;
+    int iNumWords = 0;
+    float fSpacingForLastChar = 0.0f;
+    const wchar_t *wszCurPos = wszString;
+    wchar_t wCurChar = *wszCurPos;
     while (wCurChar) {
-        if (wCurChar == 10) {
+        if (wCurChar == L'\n') {
             wszSplitPos = wszCurPos + 1;
             fWidthForSplit = fLineWidth;
             eSplitType = SPLIT_NEWLINE;
             break;
         }
-        fCharWidth = Asura_Font_System::GetWidthOfChar_Unscaled(wCurChar, fScale);
-
-
-        fStartOfCurChar = AdjustCoordToWholePixel(fLineWidth + fSpacingForLastChar, false);
-        fNewWidth = fStartOfCurChar + fCharWidth;
+        float fCharWidth = Asura_Font_System::GetWidthOfChar_Unscaled(wCurChar, fScale);
+        float fStartOfCurChar = AdjustCoordToWholePixel(fLineWidth + fSpacingForLastChar, false);
+        float fNewWidth = fStartOfCurChar + fCharWidth;
         if (fNewWidth > fMaxWidth) {
-
-            if (wCurChar == 32) {
-
-
-
+            if (wCurChar == L' ') {
                 wszSplitPos = wszCurPos + 1;
                 fWidthForSplit = fLineWidth;
                 eSplitType = SPLIT_SPACE;
-
-                iNumWords = iNumWords + iInWord;
+                iNumWords += iInWord;
                 iInWord = 0;
             }
-
-
-
-
-
-
-
-
             if (wszSplitPos == NULL) {
-
-
-
-
-
-
-
                 wszSplitPos = wszString + 1;
                 eSplitType = SPLIT_SINGLECHAR;
-
-                wFirstChar = *wszString;
+                wchar_t wFirstChar = *wszString;
                 fWidthForSplit = Asura_Font_System::GetWidthOfChar_Unscaled(wFirstChar, fScale);
-
-
-                iInWord = wFirstChar != 32;
+                iInWord = (wFirstChar != L' ');
             }
-
-
             break;
         }
-
         if (bJapanese) {
-
-            wNextChar = wszCurPos[1];
+            const wchar_t wNextChar = wszCurPos[1];
 
 
 
@@ -1088,126 +1055,159 @@ const wchar_t *Asura_Font_System::FindSplitPoint_Unscaled(const wchar_t *wszStri
 
 
             if (wNextChar != 12289 && wNextChar != 65292 && wNextChar != 65380 && wNextChar != 12290 && wNextChar != 65294 && wNextChar != 65377 && wNextChar != 33 && wNextChar != 63 && wNextChar != 65306 && wNextChar != 65307 && wNextChar != 65311 && wNextChar != 65281 && wNextChar != 12540 && wNextChar != 12301 && wNextChar != 8217 && wNextChar != 12303 && wNextChar != 41 && wNextChar != 93 && wNextChar != 125 && wNextChar != 12297 && wNextChar != 12299 && wNextChar != 12301 && wNextChar != 12309 && wNextChar != 65341 && wNextChar != 65373 && wNextChar != 65289 && wNextChar != 65379 && wNextChar != 8221 && wNextChar != 12305 && wNextChar != 37 && wNextChar != 176 && wNextChar != 8242 && wNextChar != 8243 && wNextChar != 8451 && wNextChar != 162 && wNextChar != 8240 && wNextChar != 65285 && wNextChar != 12293 && wNextChar != 12445 && wNextChar != 12446 && wNextChar != 12443 && wNextChar != 12444 && wNextChar != 12540 && wNextChar != 12541 && wNextChar != 12542 && wNextChar != 12539 && wNextChar != 12353 && wNextChar != 12355 && wNextChar != 12357 && wNextChar != 12359 && wNextChar != 12361 && wNextChar != 12423 && wNextChar != 12419 && wNextChar != 12421 && wNextChar != 12387 && wNextChar != 12423 && wNextChar != 12430 && wNextChar != 12449 && wNextChar != 12451 && wNextChar != 12453 && wNextChar != 12455 && wNextChar != 12457 && wNextChar != 12517 && wNextChar != 12483 && wNextChar != 12515 && wNextChar != 12526 && wNextChar != 12533 && wNextChar != 12534 && wNextChar != 65392 && wNextChar != 65438 && wNextChar != 65439 && wNextChar != 65381 && wNextChar != 65383 && wNextChar != 65384 && wNextChar != 65385 && wNextChar != 65386 && wNextChar != 65387 && wNextChar != 65388 && wNextChar != 65389 && wNextChar != 65390 && wNextChar != 65391 && wCurChar != 12300 && wCurChar != 12302 && wCurChar != 12296 && wCurChar != 40 && wCurChar != 91 && wCurChar != 123 && wCurChar != 36 && wCurChar != 65505 && wCurChar != 65378 && wCurChar != 65339 && wCurChar != 8216 && wCurChar != 12304 && wCurChar != 33135 && wCurChar != 8220 && wCurChar != 65509 && wCurChar != 165 && wCurChar != 65288 && wCurChar != 12298 && wCurChar != 65284 && wCurChar != 12308) {
-                if (Asura_Font_System::IsRomajiCharacter(wCurChar)) {
-                    if (!Asura_Font_System::IsRomajiCharacter(wNextChar) && fMaxWidth >= fNewWidth + fCharWidth) {
-                        wszSplitPos = wszCurPos + 1;
-                        fWidthForSplit = fLineWidth;
-                        eSplitType = SPLIT_MIDWORD;
-                        iNumWords = iNumWords + iInWord;
-                        iInWord = 0;
-                    }
-
-                    // unrec +0x08FD: jmp 0x1155215
-
-
-
-                    if (wCurChar == 32) {
-
-                        wszSplitPos = wszCurPos + 1;
-                        fWidthForSplit = fLineWidth;
-                        eSplitType = SPLIT_SPACE;
-
-                        iNumWords = iNumWords + iInWord;
-                        iInWord = 0;
-                    } else {
-                        if (wCurChar == 45) {
-
-                            wszSplitPos = wszCurPos + 1;
-                            fWidthForSplit = fNewWidth;
-                            eSplitType = SPLIT_HYPHEN;
-                        }
-                    }
-
-
-
-
-
-
-
-
-                    if (fNewWidth != 0.0f && eSplitType == SPLIT_MIDWORD && fMaxWidth >= fNewWidth + fHyphenWidth) {
-
-
-
-
-
-                        wszSplitPos = wszCurPos + 1;
-                        fWidthForSplit = fNewWidth;
-                    }
-
-
-
-                    if (wCurChar != 32) {
-
-                        iInWord = 1;
-                    }
-
-                    fLineWidth = fNewWidth;
-
-                    wszCurPos = wszCurPos + 1;
-                    wNextChar = *wszCurPos;
-                    fSpacingForLastChar = Asura_Font_System::GetCharSpacing(wCurChar, wNextChar, fScale);
-                    wCurChar = wNextChar;
-                    // unrec +0x0A02: jmp 0x1154903
-                    bNeedHyphen = false;
-
-
-                    if (wCurChar) {
-
-
-                        fLineWidth = fWidthForSplit;
-                        wszCurPos = wszSplitPos;
-
-                        ASURA_ASSERT(wszCurPos > wszString, "");
-
-
-
-
-
-
-
-
-
-                        while (*wszCurPos == 32) {
-                            wszCurPos = wszCurPos + 1;
-                        }
-                        if (eSplitType == SPLIT_MIDWORD && !bJapanese) {
-
-                            bNeedHyphen = true;
-
-
-                            // unrec +0x0AB1: movzx ecx, word ptr [eax - 2]
-                            // unrec +0x0AB5: push ecx
-                            // unrec +0x0AB6: call 0xb08504
-                            // unrec +0x0ABE: fadd dword ptr [ebp - 0x44]
-                            // unrec +0x0AC1: push ecx
-                            // unrec +0x0AC2: fstp dword ptr [esp]
-                            // unrec +0x0AC5: call 0x1152fd0
-                            // unrec +0x0ACD: fstp dword ptr [ebp - 0x44]
-                            fLineWidth = fLineWidth + fHyphenWidth;
-                        }
-                    }
-                    if (wCurChar) {
-                        if (eSplitType != SPLIT_SPACE) {
-                            iNumWords = iNumWords + iInWord;
-                        }
-                        if (pfLineWidth != NULL) {
-                            *pfLineWidth = fLineWidth;
-                        }
-                        if (piNumWordsInLine != NULL) {
-                            *piNumWordsInLine = iNumWords;
-                        }
-                        if (pbNeedHyphen != NULL) {
-                            
-                            *pbNeedHyphen = bNeedHyphen;
-                        }
-                    }
+                if ((!Asura_Font_System::IsRomajiCharacter(wCurChar) || !Asura_Font_System::IsRomajiCharacter(wNextChar)) && fMaxWidth >= fNewWidth + fCharWidth) {
+                    wszSplitPos = wszCurPos + 1;
+                    fWidthForSplit = fLineWidth;
+                    eSplitType = SPLIT_MIDWORD;
+                    iNumWords += iInWord;
+                    iInWord = 0;
                 }
             }
+        } else {
+            if (wCurChar == L' ') {
+                wszSplitPos = wszCurPos + 1;
+                fWidthForSplit = fLineWidth;
+                eSplitType = SPLIT_SPACE;
+                iNumWords += iInWord;
+                iInWord = 0;
+            } else if (wCurChar == L'-') {
+                wszSplitPos = wszCurPos + 1;
+                fWidthForSplit = fNewWidth;
+                eSplitType = SPLIT_HYPHEN;
+            }
+            if (fNewWidth != 0.0f && eSplitType == SPLIT_MIDWORD && fMaxWidth >= fNewWidth + fHyphenWidth) {
+                wszSplitPos = wszCurPos + 1;
+                fWidthForSplit = fNewWidth;
+            }
+        }
+
+        if (wCurChar != L' ') {
+            iInWord = 1;
+        }
+        fLineWidth = fNewWidth;
+        wchar_t wNextChar = *(++wszCurPos);
+        fSpacingForLastChar = Asura_Font_System::GetCharSpacing(wCurChar, wNextChar, fScale);
+        wCurChar = wNextChar;
+    }
+
+    bool bNeedHyphen = false;
+    if (wCurChar) {
+        fLineWidth = fWidthForSplit;
+        wszCurPos = wszSplitPos;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        ASURA_ASSERT(wszCurPos > wszString, "");
+        while (*wszCurPos == L' ') {
+            wszCurPos++;
+        }
+        if (eSplitType == SPLIT_MIDWORD && !bJapanese) {
+            bNeedHyphen = true;
+            fLineWidth = AdjustCoordToWholePixel(fLineWidth + Asura_Font_System::GetCharSpacing(wszCurPos[-1], L'-', fScale), false);
+            fLineWidth += fHyphenWidth;
         }
     }
+    if (!wCurChar || eSplitType != SPLIT_SPACE) {
+        iNumWords += iInWord;
+    }
+    if (pfLineWidth != NULL) {
+        *pfLineWidth = fLineWidth;
+    }
+    if (piNumWordsInLine != NULL) {
+        *piNumWordsInLine = iNumWords;
+    }
+    if (pbNeedHyphen != NULL) {
+        *pbNeedHyphen = bJapanese ? false : bNeedHyphen;
+    }
     return wszCurPos;
-} // pdbx: the closing brace's line entry is line 1211
+}
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: overlap: the first line entry of Asura_Font_System::GetTextHeight is line 1220, but line 1226 is the first free one
 // match: 0x011557A0
 // Asura_Font_System::GetTextHeight
