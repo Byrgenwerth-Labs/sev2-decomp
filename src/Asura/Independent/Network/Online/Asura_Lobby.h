@@ -192,8 +192,10 @@ public:
     bool HasDataChanged() const;
     bool IsGettingData() const;
     bool IsWritingData() const;
-    void GetData_Start();
-    bool GetData_Update();
+    // match: 0x0104D510
+    void GetData_Start() { API_GetData_Start(); }
+    // match: 0x0104D5F0
+    bool GetData_Update() { return API_GetData_Update(); }
     void WriteData_Start();
     bool WriteData_Update();
 protected:
