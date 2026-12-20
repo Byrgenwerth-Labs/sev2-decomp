@@ -11,9 +11,13 @@ public:
     static void SetAutoRespawn(bool);
     static bool GetAutoRespawn();
     static void SetTimeLimitSecs(unsigned int uTimeLimitSecs);
-    static unsigned int GetTimeLimitSecs();
+    // match: 0x01500EE0
+    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
+    static unsigned int GetTimeLimitSecs() { return s_uTimeLimitSecs; }
     static void SetScoreLimit(unsigned int uScoreLimit);
-    static unsigned int GetScoreLimit();
+    // match: 0x01500F20
+    // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
+    static unsigned int GetScoreLimit() { return s_uScoreLimit; }
     static void SetRespawnTimeSecs(unsigned int uRespawnTimeSecs);
     static unsigned int GetRespawnTimeSecs();
     static void SetForceEndMatch(bool bForceGameOver);
