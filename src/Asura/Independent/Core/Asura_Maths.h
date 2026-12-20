@@ -3027,6 +3027,12 @@ public:
     };
 };
 
+// match: 0x00D208D0
+inline Asura_Bounding_Rectangle::Asura_Bounding_Rectangle(const float fMinX, const float fMinY, const float fMaxX, const float fMaxY)
+    : MinX(fMinX), MinY(fMinY), MaxX(fMaxX), MaxY(fMaxY)
+{
+}
+
 // match: 0x00CF0CB0
 inline float Asura_Bounding_Rectangle::GetWidth() const { return Asura_Maths::Abs(MaxX - MinX); }
 
