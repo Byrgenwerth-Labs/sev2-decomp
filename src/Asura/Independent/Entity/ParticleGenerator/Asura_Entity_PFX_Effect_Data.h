@@ -25,10 +25,12 @@ public:
     /* 0x0048 */ Asura_Spline<Asura_Vector_3> *m_pxSpline;
     union {
         /* 0x004C */ unsigned int m_uFlags;
-        /* 0x004C:0 */ unsigned int m_bOldActiveFlag : 1;
-        /* 0x004C:1 */ unsigned int m_bUnused1 : 1;
-        /* 0x004C:2 */ unsigned int m_bSkyboxEffect : 1;
-        /* 0x004C:3 */ unsigned int m_bWaterDistorterEffect : 1;
-        /* 0x004C:4 */ unsigned int m_bUsesSpline : 1;
+        struct {
+            /* 0x004C:0 */ unsigned int m_bOldActiveFlag : 1;
+            /* 0x004C:1 */ unsigned int m_bUnused1 : 1;
+            /* 0x004C:2 */ unsigned int m_bSkyboxEffect : 1;
+            /* 0x004C:3 */ unsigned int m_bWaterDistorterEffect : 1;
+            /* 0x004C:4 */ unsigned int m_bUsesSpline : 1;
+        };
     };
 };

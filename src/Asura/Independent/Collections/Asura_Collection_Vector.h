@@ -4,6 +4,26 @@
 #include "Collections/Asura_Iterator_RandomAccessData.h"
 
 template <class T>
+struct Asura_Collection_Param {
+    typedef const T &Type;
+};
+
+template <>
+struct Asura_Collection_Param<int> {
+    typedef const int Type;
+};
+
+template <>
+struct Asura_Collection_Param<unsigned int> {
+    typedef const unsigned int Type;
+};
+
+template <class T>
+struct Asura_Collection_Param<T *> {
+    typedef T *const Type;
+};
+
+template <class T>
 class Asura_Collection_Vector : public Asura_Collection {
 public:
     typedef Asura_Collection_Vector<T> THIS_CLASS;
@@ -23,15 +43,20 @@ public:
 
     bool Reserve(const unsigned int);
     void Release();
-    bool PushBack(const T);
-    bool Insert(const T);
-    bool PushFront(const T);
+    bool PushBack(typename Asura_Collection_Param<T>::Type);
+    bool PushFront(typename Asura_Collection_Param<T>::Type);
+    bool Insert(typename Asura_Collection_Param<T>::Type);
     void Clear();
     bool PopBack();
     bool PopFront();
+    const T *GetBack() const;
+    T *GetBack();
+    const T *GetFront() const;
+    T *GetFront();
     const T &operator[](const unsigned int) const;
     T &operator[](const unsigned int);
     bool IsIndexValid(const unsigned int) const;
+    bool Contains(typename Asura_Collection_Param<T>::Type) const;
     unsigned int GetSize() const;
     unsigned int GetCapacity() const;
     bool IsEmpty() const;

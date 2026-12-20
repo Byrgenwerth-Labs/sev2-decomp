@@ -128,7 +128,9 @@ public:
 #endif
     static void SetPort(unsigned short usPort);
     static unsigned short GetPort();
-    static void SetServerPort(unsigned short uPort);
+    // match: 0x013F92C0
+    // Asura_NetTransport_System::SetServerPort
+    static void SetServerPort(unsigned short uPort) { s_usServerPort = uPort; }
     static unsigned short GetServerPort();
     static void SetNetAdapter(int);
     static int GetNetAdapter();

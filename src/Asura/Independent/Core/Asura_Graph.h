@@ -166,8 +166,8 @@ public:
         const float fScale = fIndex - (float)iIndex;
         return (m_pxDiscreteSamples[iIndex] * (1.0f - fScale)) + (m_pxDiscreteSamples[iIndex + 1] * fScale);
     }
-    float GetDomainMin() const;
-    float GetDomainMax() const;
+    float GetDomainMin() const { return m_fDomainMin; }
+    float GetDomainMax() const { return m_fDomainMax; }
     Asura_Graph();
     Asura_Graph(const Asura_Graph<T> &);
     Asura_Graph(unsigned int, T, T, float, float);

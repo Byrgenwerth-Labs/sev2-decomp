@@ -77,8 +77,8 @@ void Asura_Visibility_System::Initialise()
 
 
 
-
 // match: 0x013A7BB0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_Visibility_System::Reset
 void Asura_Visibility_System::Reset()
 {

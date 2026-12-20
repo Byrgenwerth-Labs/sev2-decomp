@@ -2073,8 +2073,8 @@ void Asura_QuatSlerpTest::PerformTest()
 
 }
 // match: 0x0131FE60
-void Asura_QuatNLerpTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_QuatNLerpTest::PerformTest() {
     Asura_Quat xQuat;
     Asura_Quat xQuat1(2.0f, 3.0f, 5.0f, -1.0f);
     Asura_Quat xQuat2(1.0f, 2.0f, 3.0f, 1.0f);
