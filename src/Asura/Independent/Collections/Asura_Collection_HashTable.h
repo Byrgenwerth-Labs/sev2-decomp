@@ -51,10 +51,13 @@ public:
     typedef Asura_Iterator_HashTable<Asura_Collection_HashTable<T1, T2, T3>, T2, Asura_CollectionNode_HashTable<T1, T2> > Iterator;
     typedef Asura_ConstIterator_HashTable<Asura_Collection_HashTable<T1, T2, T3>, T2, Asura_CollectionNode_HashTable<T1, T2> > ConstIterator;
     typedef Asura_ConstIterator_HashTable<Asura_Collection_HashTable<T1, T2, T3>, Asura_Pair<T1, T2>, Asura_CollectionNode_HashTable<T1, T2> > SaveIterator;
+    Asura_Collection_HashTable(const unsigned int uNumBuckets = 16, Asura_CollectionHelper_Allocation *pxAllocator = NULL);
+    ~Asura_Collection_HashTable();
     Asura_Collection_HashTable<T1, T2, T3> &operator=(const Asura_Collection_HashTable<T1, T2, T3> &);
     void SetNumBuckets(const unsigned int);
     bool Insert(const Asura_Pair<T1, T2> &);
     bool Insert(const T1, const T2);
+    Iterator FindIterator(const T1);
     Asura_Iterator_HashTable<Asura_Collection_HashTable<T1, T2, T3>, T2, Asura_CollectionNode_HashTable<T1, T2> > InsertReturningIterator(const Asura_Pair<T1, T2> &);
     void Clear();
     void Release();
