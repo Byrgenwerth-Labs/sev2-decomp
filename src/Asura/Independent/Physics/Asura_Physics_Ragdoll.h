@@ -56,6 +56,7 @@ private:
 
 // pdbx: 0x5AB9, 224 bytes
 class Asura_Physics_Ragdoll {
+    friend class Asura_Physics_Solver;
 public:
     typedef Asura_Physics_Constraint_List<Asura_Physics_Ragdoll_Constraint> ConstraintListType;
     typedef Asura_Physics_Constraint_ListNode<Asura_Physics_Ragdoll_Constraint> ConstraintNodeType;
@@ -92,7 +93,8 @@ public:
     void SetDrag(float fDrag);
     void SetDrag(float fDrag, unsigned int uIndex);
     float GetDrag(unsigned int uIndex) const;
-    Asura_Physics_Constraint_ListNode<Asura_Physics_Ragdoll_Constraint> *GetFirstConstraint();
+    // match: 0x01133410
+    Asura_Physics_Constraint_ListNode<Asura_Physics_Ragdoll_Constraint> *GetFirstConstraint() { return m_xConstraintList.GetFirstNode(); }
     Asura_Physics_Constraint_ListNode<Asura_Physics_Ragdoll_Constraint> *AddConstraint(const Asura_Physics_Ragdoll_Constraint &xConstraint);
     bool HasAnyConstraints() const;
     void RemoveConstraint(Asura_Physics_Constraint_ListNode<Asura_Physics_Ragdoll_Constraint> *const pxConstraintNode);
@@ -334,7 +336,8 @@ class Asura_Physics_Ragdoll_Constraint : public Asura_Physics_Constraint_OneBody
 public:
     typedef Asura_Physics_Constraint_OneBody PARENT;
     Asura_Physics_Ragdoll_Constraint(const Asura_AVector3 &xConstraintWorldPosition, const Asura_AMatrix3x3 &xConstraintWorldOrientation, const Asura_Physics_Ragdoll *const pxRagdoll, const unsigned int uCollisionObjectIndex);
-    unsigned int GetObjectIndex() const;
+    // match: 0x01133470
+    unsigned int GetObjectIndex() const { return m_uObjectIndex; }
     void SetObjectIndex(const unsigned int);
 private:
     /* 0x00C0 */ unsigned int m_uObjectIndex;

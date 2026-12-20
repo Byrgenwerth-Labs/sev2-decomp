@@ -47,8 +47,10 @@ public:
     void OnDeletion(bool);
     bool UsesInstance(const Asura_Physics_RigidBodyInstance *) const;
     bool IsBroken() const;
-    Asura_Physics_RigidBodyInstance *GetInstanceA() const;
-    Asura_Physics_RigidBodyInstance *GetInstanceB() const;
+    // match: 0x01133270
+    Asura_Physics_RigidBodyInstance *GetInstanceA() const { return m_pxInstanceA; }
+    // match: 0x011332B0
+    Asura_Physics_RigidBodyInstance *GetInstanceB() const { return m_pxInstanceB; }
     unsigned int GetPairingHashID() const;
 private:
     bool ShouldResolveCollision() const;

@@ -141,7 +141,8 @@ public:
     void Reposition(const Asura_AVector3 &xPosition, const Asura_AMatrix3x3 &xOrientation);
     const Asura_AVector3 &GetPositionRelativeToBody() const;
     const Asura_AMatrix3x3 &GetJointSpaceRelativeToA() const;
-    Asura_Physics_RigidBodyInstance *FindRigidBodyInstance() const;
+    // match: 0x011332F0
+    Asura_Physics_RigidBodyInstance *FindRigidBodyInstance() const { return m_xBody.FindRigidBodyInstance(); }
     void SetupConeTwist(Asura_Physics_Solver_SingleBodyConstraint &xConstraint, Asura_Physics_Solver_Body *pxBody);
     static Asura_Physics_Constraint_OneBody Create(Asura_Chunk_Stream &xStream);
 protected:
@@ -184,8 +185,10 @@ public:
     void SetHandleA(int iHandle);
     void SetHandleB(int iHandle);
     void SetWorldSpacePosAndOri(const Asura_AVector3 &xConstraintWorldPosition, const Asura_AMatrix3x3 &xConstraintWorldOrientation);
-    Asura_Physics_RigidBodyInstance *FindRigidBodyInstanceA() const;
-    Asura_Physics_RigidBodyInstance *FindRigidBodyInstanceB() const;
+    // match: 0x01133350
+    Asura_Physics_RigidBodyInstance *FindRigidBodyInstanceA() const { return m_xBodyA.FindRigidBodyInstance(); }
+    // match: 0x011333B0
+    Asura_Physics_RigidBodyInstance *FindRigidBodyInstanceB() const { return m_xBodyB.FindRigidBodyInstance(); }
     bool SetupConeTwist(Asura_Physics_Solver_ConeTwistConstraint &xConstraint, Asura_Physics_Solver_Data *const pxSolver);
     static Asura_Physics_Constraint_TwoBody Create(Asura_Chunk_Stream &xStream);
 private:

@@ -19,6 +19,7 @@ class Asura_Vector_3;
 
 // pdbx: 0x234BA, 432 bytes
 class Asura_Physics_RigidBodyInstance {
+    friend class Asura_Physics_Solver;
 public:
     enum COLLISION_PROXY {
         COLLISION_PROXY_OBB = 0,

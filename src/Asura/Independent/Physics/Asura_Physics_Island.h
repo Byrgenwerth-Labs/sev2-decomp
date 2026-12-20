@@ -24,6 +24,27 @@ private:
     /* 0x0008 */ unsigned char *m_pucEndOfBuffer;
 };
 
+// pdbx: 0x1CDAA, 8 bytes
+class Asura_Physics_Island_ObjectNode {
+public:
+    /* 0x0000 */ Asura_Physics_RigidBodyInstance *m_pxData;
+    /* 0x0004 */ Asura_Physics_Island_ObjectNode *m_pxNextNode;
+};
+
+// pdbx: 0x1CDAC, 8 bytes
+class Asura_Physics_Island_SingleBodyConstraintNode {
+public:
+    /* 0x0000 */ Asura_Physics_Constraint_OneBody *m_pxData;
+    /* 0x0004 */ Asura_Physics_Island_SingleBodyConstraintNode *m_pxNextNode;
+};
+
+// pdbx: 0x1CDAE, 8 bytes
+class Asura_Physics_Island_TwoBodyConstraintNode {
+public:
+    /* 0x0000 */ Asura_Physics_Constraint_TwoBody *m_pxData;
+    /* 0x0004 */ Asura_Physics_Island_TwoBodyConstraintNode *m_pxNextNode;
+};
+
 // pdbx: 0x1CDA1, 8 bytes
 class Asura_Physics_Island_PairingNode {
 public:
@@ -51,11 +72,11 @@ public:
     void Initialise();
     Asura_Physics_Island_ObjectNode *GetFirstObjectNode();
     Asura_Physics_Island_PairingNode *GetFirstPairingNode();
-    Asura_Physics_Island_RagdollNode *GetFirstRagdollNode();
+    Asura_Physics_Island_RagdollNode *GetFirstRagdollNode() { return m_pxRagdollNode; }
     Asura_Physics_Island_SingleBodyConstraintNode *GetFirstSingleBodyConstraintNode();
     Asura_Physics_Island_TwoBodyConstraintNode *GetFirstTwoBodyConstraintNode();
     void RequestWakeAllObjects();
-    bool ShouldWakeAllObjects();
+    bool ShouldWakeAllObjects() { return m_bRequestWakeAllObjects; }
     static Asura_Physics_Island *GetFirstIsland();
     static Asura_Physics_Island *Create();
 
@@ -86,27 +107,6 @@ private:
     static Asura_Physics_Island *s_pxFirstIsland;
     static Asura_Physics_MemoryPool s_xMemory;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
