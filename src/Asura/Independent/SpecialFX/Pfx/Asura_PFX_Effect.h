@@ -50,6 +50,7 @@ private:
     /* 0x0004 */ float m_fScale;
 };
 
+// vtable: 0x019A1DB0
 // pdbx: 0x24713, 308 bytes, vtable 0x019A1DB0
 class Asura_PFX_Effect {
 public:
@@ -87,19 +88,24 @@ public:
     void SetForceRenderOnMainThread(bool bSet);
     void SetInvisibleByAttachment(bool bInvisible);
     ASURA_PFX_RENDER_TYPE GetRenderType() const;
-    unsigned int GetID() const;
-    ASURA_PFX_EFFECT_STATE GetState() const;
+    // match: 0x011EB5E0
+    unsigned int GetID() const { return m_uEffectID; }
+    // match: 0x011EB620
+    ASURA_PFX_EFFECT_STATE GetState() const { return m_eState; }
     const Asura_Vector_3 &GetDelta() const;
     float GetSpeedScale() const;
     void SetSpeedScale(float);
-    float GetSizeScale() const;
-    void SetSizeScale(float fScale);
+    // match: 0x011F04A0
+    float GetSizeScale() const { return m_fSizeScale; }
+    // match: 0x011F19F0
+    void SetSizeScale(float fScale) { m_fSizeScale = fScale; }
     float GetReleaseRateScale() const;
     void SetReleaseRateScale(float fScale);
     const Asura_Bounding_Box *GetThreadSafeBB() const;
     const Asura_Bounding_Box &GetBoundingBox() const;
     float GetBoundingRadius() const;
-    unsigned int GetCameraFlags();
+    // match: 0x011EFD70
+    unsigned int GetCameraFlags() { return m_ucCameraFlags; }
     void SetDesiredCameraFlags(unsigned char ucFlags);
     bool IsRunning() const;
     bool IsStopping() const;
@@ -168,18 +174,20 @@ protected:
     /* 0x00A0 */ float m_fReleaseRateScale;
     union {
         /* 0x00A4 */ unsigned int m_uDynamicFlags;
-        /* 0x00A4:0 */ unsigned int m_bSourceVolumeOverridden : 1;
-        /* 0x00A4:1 */ unsigned int m_bHasCollisionPlane : 1;
-        /* 0x00A4:2 */ unsigned int m_bUsingMovementBBs : 1;
-        /* 0x00A4:3 */ unsigned int m_bNeedToPregenerate : 1;
-        /* 0x00A4:4 */ unsigned int m_bNeedToStartSound : 1;
-        /* 0x00A4:5 */ unsigned int m_bInvisibleByAttachment : 1;
-        /* 0x00A4:6 */ unsigned int m_bWasVisible : 1;
-        /* 0x00A4:7 */ unsigned int m_bDonePhotonKillCheck : 1;
-        /* 0x00A4:8 */ unsigned int m_bBoundingBoxValid : 1;
-        /* 0x00A4:9 */ unsigned int m_bOwnsSpline : 1;
-        /* 0x00A4:10 */ unsigned int m_bAddedToThreadedUpdate : 1;
-        /* 0x00A4:11 */ ASURA_PFX_RENDER_TYPE m_eRenderType : 4;
+        struct {
+            /* 0x00A4:0 */ unsigned int m_bSourceVolumeOverridden : 1;
+            /* 0x00A4:1 */ unsigned int m_bHasCollisionPlane : 1;
+            /* 0x00A4:2 */ unsigned int m_bUsingMovementBBs : 1;
+            /* 0x00A4:3 */ unsigned int m_bNeedToPregenerate : 1;
+            /* 0x00A4:4 */ unsigned int m_bNeedToStartSound : 1;
+            /* 0x00A4:5 */ unsigned int m_bInvisibleByAttachment : 1;
+            /* 0x00A4:6 */ unsigned int m_bWasVisible : 1;
+            /* 0x00A4:7 */ unsigned int m_bDonePhotonKillCheck : 1;
+            /* 0x00A4:8 */ unsigned int m_bBoundingBoxValid : 1;
+            /* 0x00A4:9 */ unsigned int m_bOwnsSpline : 1;
+            /* 0x00A4:10 */ unsigned int m_bAddedToThreadedUpdate : 1;
+            /* 0x00A4:11 */ ASURA_PFX_RENDER_TYPE m_eRenderType : 4;
+        };
     };
     /* 0x00A8 */ unsigned short m_usPFXFlags;
     /* 0x00AA */ unsigned char m_ucCameraFlags;

@@ -2652,3 +2652,5 @@ private:
     __m128 m_xMaxY;
     __m128 m_xMaxZ;
 };
+
+Asura_AVector4 operator*(const Asura_AVector4 &, const Asura_AMatrix4x4 &);
