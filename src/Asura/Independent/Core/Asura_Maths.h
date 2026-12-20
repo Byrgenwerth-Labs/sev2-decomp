@@ -400,4 +400,23 @@ inline void Asura_Random::GetCurrentState(int &iLow, int &iHigh) { s_xSharedGene
 // match: 0x01393EE0
 inline void Asura_Random::SetCurrentState(int iLow, int iHigh) { s_xSharedGenerator.SetCurrentState(iLow, iHigh); }
 
+namespace Asura_Maths {
+
+template <class T>
+inline T ClampToRange(const T &tValue, const T &tMin, const T &tMax)
+{
+    ASURA_ASSERT(tMin <= tMax, "Invalid parameters passed to ClampToRange. Behaviour is undefined");
+    return Min(Max(tValue, tMin), tMax);
+}
+
+template <class T>
+inline void Sort(T &tA, T &tB)
+{
+    T tTemp = tA;
+    tA = Min(tA, tB);
+    tB = Max(tTemp, tB);
+}
+
+}
+
 

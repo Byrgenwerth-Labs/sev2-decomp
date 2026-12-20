@@ -68,6 +68,11 @@ static inline float Power(float fBase, float fExponent)
     return powf(fBase, fExponent);
 }
 template <typename T>
+static inline T Max(const T &tA, const T &tB)
+{
+    return (tA > tB) ? tA : tB;
+}
+template <typename T>
 static inline T Min(const T &tA, const T &tB)
 {
     return (tA < tB) ? tA : tB;
