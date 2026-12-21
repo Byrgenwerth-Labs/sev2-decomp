@@ -236,7 +236,7 @@ private:
     /* 0x0000 */ void (__cdecl *m_pfnCallback)(const unsigned int);
 };
 
-
+// match: 0x013B2320
 template <class Functor>
 inline void Asura_LBAABB_Tree::TestTreeWithBB(const Asura_Bounding_Box &xTestBB, Functor &xFunctor, const unsigned int uCache) const
 {
@@ -246,7 +246,7 @@ inline void Asura_LBAABB_Tree::TestTreeWithBB(const Asura_Bounding_Box &xTestBB,
         }
         return;
     }
-    {
+
         StackElement *pxStack = s_axStack[uCache];
         pxStack->m_uIndex = 0u;
         pxStack->m_xBB = m_xRootBoundingBox;
@@ -301,7 +301,7 @@ inline void Asura_LBAABB_Tree::TestTreeWithBB(const Asura_Bounding_Box &xTestBB,
         while (uNumberOfResults--) {
             xFunctor.VisitNode(s_auOutputList[uCache][uNumberOfResults]);
         }
-    }
+
 }
 
 

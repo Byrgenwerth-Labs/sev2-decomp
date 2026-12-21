@@ -436,5 +436,5 @@ protected:
 
 
 
-
+// match: 0x00EE87F0
 inline bool Asura_ServerEntity_Container::IsExternallyControlled() const { return m_bExternallyControlled; }

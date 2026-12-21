@@ -35,8 +35,8 @@ bool Axon_BehaviourTree_System::Project_ConvertOldGnUDData(const int iOldUserDat
     case 1000:
         usClassification = SNIPER2_ENTITYCLASS_ACTOR;
         return true;
-    case 1001:
 
+    case 1001:
         usClassification = SNIPER2_ENTITYCLASS_TACTICALNODE;
         return true;
 

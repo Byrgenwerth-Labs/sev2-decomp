@@ -44,8 +44,8 @@
 
 
 
-
 // match: 0x014B7280
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Sniper2_BehaviourParams_BTD_Attach::Sniper2_BehaviourParams_BTD_Attach(const unsigned int uBehaviourType)
     : PARENT(SNIPER2_BP_TYPE_BTD_ATTACH, uBehaviourType), m_xObject(Asura_GuidAndUserData(ASURA_GUID_UNREGISTERED, AsuraEntityClass_PhysicalObject), Axon_MetaValue::METATYPE_BLACKBOARD_VAR_REF), m_xMarker(Asura_Hash_ID_Wrapper(0u, ASURA_HASH_RT_MARKERPOINT), Axon_MetaValue::METATYPE_BLACKBOARD_VAR_REF)
 {

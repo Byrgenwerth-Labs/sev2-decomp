@@ -457,7 +457,7 @@ struct WriteToChunkStream {
 };
 
 } // namespace Implementation
-
+// match: 0x00BE2910
 template <class CollectionType>
 static inline bool ReadFromChunkStream(CollectionType &xCollection, Asura_Chunk_Stream &xStream)
 {
@@ -465,7 +465,7 @@ static inline bool ReadFromChunkStream(CollectionType &xCollection, Asura_Chunk_
     SerialisationPolicy xSerialisationPolicy(xStream);
     return Implementation::ReadFromChunkStream<CollectionType, typename CollectionType::SerialisationDataType, SerialisationPolicy>()(xCollection, xSerialisationPolicy);
 }
-
+// match: 0x00BE29D0
 template <class CollectionType>
 static inline bool WriteToChunkStream(const CollectionType &xCollection, Asura_Chunk_Stream &xStream)
 {
@@ -473,7 +473,7 @@ static inline bool WriteToChunkStream(const CollectionType &xCollection, Asura_C
     SerialisationPolicy xSerialisationPolicy(xStream);
     return Implementation::WriteToChunkStream<CollectionType, typename CollectionType::SerialisationDataType, SerialisationPolicy>()(xCollection, xSerialisationPolicy);
 }
-
+// match: 0x00D08D00
 template <class CollectionType, class FactoryBaseType>
 static inline bool ReadFromChunkStream(const Asura_AbstractClassFactory<FactoryBaseType> &xClassFactory, CollectionType &xCollection, Asura_Chunk_Stream &xStream)
 {
@@ -481,7 +481,7 @@ static inline bool ReadFromChunkStream(const Asura_AbstractClassFactory<FactoryB
     SerialisationPolicy xSerialisationPolicy(xClassFactory, xStream);
     return Implementation::ReadFromChunkStream<CollectionType, typename CollectionType::SerialisationDataType, SerialisationPolicy>()(xCollection, xSerialisationPolicy);
 }
-
+// match: 0x00D08DC0
 template <class CollectionType, class FactoryBaseType>
 static inline bool WriteToChunkStream(const Asura_AbstractClassFactory<FactoryBaseType> &xClassFactory, const CollectionType &xCollection, Asura_Chunk_Stream &xStream)
 {

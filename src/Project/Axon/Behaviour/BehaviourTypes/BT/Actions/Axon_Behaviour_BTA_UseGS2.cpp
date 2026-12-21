@@ -59,8 +59,8 @@ bool Axon_Behaviour_BTA_UseGS2::IsBaseOrDerivativeOf(const unsigned int uBehavio
     return (uBehaviourType == AXON_BEHAVIOUR_TYPE_BTA_USE_GS2) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
 // match: 0x01824E30
-// stop: relocation CRC 0x7A983B71 vs 0x885B10D2 (0 of 189 lines differ, data CRC exact; $LN base +5: RTC descriptor labels $LN13..$LN24 vs $LN18..$LN29; else-if, else, while, goto, braced/nested blocks tested, none adds the 5 pre-RTC labels without changing bytes or PDB lines)
-void Axon_Behaviour_BTA_UseGS2::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
+void Axon_Behaviour_BTA_UseGS2::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
     unsigned int uVersion;
     xStream >> uVersion;
 
@@ -72,18 +72,18 @@ void Axon_Behaviour_BTA_UseGS2::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 
     PARENT::ReadFromChunkStream(xStream);
 
-    if (uVersion == 5) return;
+    if (uVersion == 5) { // RULE-EXCEPTION: R17, version 5 reads nothing more: L75's cmp, jne and jump past the else chain (no entries L76..L77)
 
-
-    if (uVersion == 4) {
+    }
+    else if (uVersion == 4) {
 
         xStream >> m_uGS2NodeGuid;
-        xStream >> m_bCreateInline; return;
+        xStream >> m_bCreateInline;
     }
-    if (uVersion == 3) return;
+    else if (uVersion == 3) { // RULE-EXCEPTION: R17, version 3 reads nothing more: L83's cmp, jne and jump past the else chain (no entries L84..L85)
 
-
-    if (uVersion == 2) {
+    }
+    else if (uVersion == 2) {
         bool b; unsigned int u; float f; int i;
 
         xStream >> b;
@@ -97,9 +97,9 @@ void Axon_Behaviour_BTA_UseGS2::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
         xStream >> u;
         xStream >> b;
 
-        xStream >> i; return;
+        xStream >> i;
     }
-    if (uVersion == 1) {
+    else if (uVersion == 1) {
         bool b; unsigned int u; float f; int i;
 
         xStream >> b;
@@ -112,9 +112,9 @@ void Axon_Behaviour_BTA_UseGS2::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
         xStream >> u;
         xStream >> b;
 
-        xStream >> i; return;
+        xStream >> i;
     }
-    if (uVersion == 0) {
+    else if (uVersion == 0) {
         unsigned int u;
 
         xStream >> u;
@@ -135,7 +135,7 @@ void Axon_Behaviour_BTA_UseGS2::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 
     unsigned int uGS2NodeGuid = ASURA_GUID_UNREGISTERED;
     const Axon_BehaviourParams &xParams = GetParams();
-    if (xParams.IsBaseOrDerivativeOf(AXON_BEHAVIOUR_TYPE_BTA_USE_GS2)) {
+    if (xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTA_USE_GS2)) {
 
 
         const Axon_BehaviourParams_BTA_UseGS2 &xUGS2Params = static_cast<const Axon_BehaviourParams_BTA_UseGS2 &>(xParams);
@@ -161,7 +161,7 @@ void Axon_Behaviour_BTA_UseGS2::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 
 
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002u, "A: %s: %u", GetParams().GetName(), uGS2NodeGuid);
-    xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
+    xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 
 }
 
@@ -236,11 +236,11 @@ bool Axon_Behaviour_BTA_UseGS2::Activate()
         bOk = true;
 
     } else {
-        Asura_Message *pxMessage;
-        pxMessage = Asura_Network::CreateMessage(ASURA_MSG_AXON_GS2_USE_NODE, sizeof(Axon_Msg_GS2_Use_Node), 0, NULL);
+
+        Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_AXON_GS2_USE_NODE, sizeof(Axon_Msg_GS2_Use_Node), 0, NULL);
         if (pxMessage != NULL) {
-            Axon_Msg_GS2_Use_Node *pxData;
-            pxData = static_cast<Axon_Msg_GS2_Use_Node *>(pxMessage->GetData());
+
+            Axon_Msg_GS2_Use_Node *pxData = static_cast<Axon_Msg_GS2_Use_Node *>(pxMessage->GetData());
             pxData->SetNodeGuid(m_uGS2NodeGuid);
             pxData->SetTeleportToNode(m_bTeleportToNode);
             pxData->SetMustCreateNewGS2Behaviour(true);
@@ -272,17 +272,17 @@ void Axon_Behaviour_BTA_UseGS2::PerFrameUpdate(const float fTimeslice)
 
     if (m_bCreateInline) {
 
-        Axon_Behaviour_GS2Actor *pxGS2Behaviour;
-        pxGS2Behaviour = static_cast<Axon_Behaviour_GS2Actor *>(Axon_Behaviour::GetChildWithType(this, AXON_BEHAVIOUR_TYPE_GS2_ACTOR, false));
+
+        Axon_Behaviour_GS2Actor *pxGS2Behaviour = static_cast<Axon_Behaviour_GS2Actor *>(Axon_Behaviour::GetChildWithType(this, AXON_BEHAVIOUR_TYPE_GS2_ACTOR, false));
         if (pxGS2Behaviour == NULL) {
 
             pxGS2Behaviour = static_cast<Axon_Behaviour_GS2Actor *>(CreateChildWithType(AXON_BEHAVIOUR_TYPE_GS2_ACTOR, NULL, true));
             if (pxGS2Behaviour != NULL) {
-                Asura_Message *pxMessage;
-                pxMessage = Asura_Network::CreateMessage(ASURA_MSG_AXON_GS2_USE_NODE, sizeof(Axon_Msg_GS2_Use_Node), 0, NULL);
+
+                Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_AXON_GS2_USE_NODE, sizeof(Axon_Msg_GS2_Use_Node), 0, NULL);
                 if (pxMessage != NULL) {
-                    Axon_Msg_GS2_Use_Node *pxData;
-                    pxData = static_cast<Axon_Msg_GS2_Use_Node *>(pxMessage->GetData());
+
+                    Axon_Msg_GS2_Use_Node *pxData = static_cast<Axon_Msg_GS2_Use_Node *>(pxMessage->GetData());
                     pxData->SetNodeGuid(m_uGS2NodeGuid);
                     pxData->SetTeleportToNode(m_bTeleportToNode);
                     pxGS2Behaviour->DoHandleMessage(pxMessage);
@@ -314,7 +314,7 @@ bool Axon_Behaviour_BTA_UseGS2::InitFromParams()
 {
     const Axon_BehaviourParams &xParams = GetParams();
 
-    if (xParams.IsBaseOrDerivativeOf(AXON_BEHAVIOUR_TYPE_BTA_USE_GS2)) {
+    if (xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTA_USE_GS2)) {
 
 
         const Axon_BehaviourParams_BTA_UseGS2 &xUGS2Params = static_cast<const Axon_BehaviourParams_BTA_UseGS2 &>(xParams);

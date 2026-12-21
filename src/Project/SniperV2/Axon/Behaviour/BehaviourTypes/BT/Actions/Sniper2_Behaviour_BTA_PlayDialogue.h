@@ -1,10 +1,10 @@
 #pragma once
 
 #include "Behaviour/BehaviourTypes/BT/Actions/Axon_Behaviour_BTA_Base.h"
+#include "Core/BrainTypes/Axon_Project_Brain.h"
 
 class Asura_Chunk_Stream;
 class Axon_Brain;
-class Axon_Project_Brain;
 
 // guess: SNIPER2_DIALOGUE_TYPE: read by 2 modules; narrowest common header (2 readers)
 // pdbx: 0xD0A8, 4 bytes
@@ -34,7 +34,7 @@ enum SNIPER2_DIALOGUE_TYPE {
     SNIPER2_DIALOGUE_TYPE_MAX_TYPES = 22,
 };
 
-// pdbx: 0x24E0C, 64 bytes, vtable 0x019CCFC8
+// vtable: 0x019CCFC8
 class Sniper2_Behaviour_BTA_PlayDialogue : public Axon_Behaviour_BTA_Base {
 public:
     typedef Axon_Behaviour_BTA_Base PARENT;
@@ -54,8 +54,12 @@ public:
     void ProcessStartFiring();
     void ProcessSearchForPlayer();
 protected:
-    Axon_Project_Brain &GetProjectBrain() const;
+
+
+
+    // match: 0x0148E7A0
+    Axon_Project_Brain &GetProjectBrain() const { return static_cast<Axon_Project_Brain &>(GetBrain()); }
     /* 0x003C */ SNIPER2_DIALOGUE_TYPE m_eDialogueType;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

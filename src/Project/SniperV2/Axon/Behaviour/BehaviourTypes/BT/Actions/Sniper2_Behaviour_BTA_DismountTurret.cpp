@@ -10,7 +10,7 @@
 #include "Network/Asura_Message.h"
 #include "Rendering/Asura_Font_System.h"
 #include "Behaviour/Axon_BehaviourParams.h"
-
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 
@@ -160,5 +160,5 @@ void Sniper2_Behaviour_BTA_DismountTurret::RenderDebugInfo(Asura_Vector_2 &xText
 
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002u, "A: %s", GetParams().GetName());
 
-    xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
+    xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }

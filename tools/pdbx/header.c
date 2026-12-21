@@ -533,7 +533,7 @@ static void resolve_classes(Ctx *c) {
     }
     c->groups.len = keep;
 
-    /* their vtables: the primary one annotated, the others named */
+    /* their vtables: every vtable annotated (secondary ones preceded by their base comment) */
     StrMap by_class = {0};
     for (size_t g = 0; g < c->groups.len; g++) smap_set(&by_class, c->groups.data[g].cls, g + 1);
     const Tsv *v = tables_get(c->ts, T_VTABLES);
@@ -543,9 +543,8 @@ static void resolve_classes(Ctx *c) {
         u64 *g = smap_get(&by_class, tsv_cell(v, r, (size_t)c_vclass));
         if (!g) continue;
         const char *for_class = tcell(v, r, "for_class");
-        vec_push(&c->groups.data[*g - 1].vtables,
-                 *for_class ? xprintf("// pdbx: vtable %s for %s", tcell(v, r, "va"), for_class)
-                            : xprintf("// vtable: %s", tcell(v, r, "va")));
+        if (*for_class) vec_push(&c->groups.data[*g - 1].vtables, xprintf("// pdbx: vtable for %s", for_class));
+        vec_push(&c->groups.data[*g - 1].vtables, xprintf("// vtable: %s", tcell(v, r, "va")));
     }
     smap_free(&by_class);
 

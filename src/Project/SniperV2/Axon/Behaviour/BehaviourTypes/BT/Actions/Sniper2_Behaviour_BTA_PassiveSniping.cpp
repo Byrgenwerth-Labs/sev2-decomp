@@ -8,8 +8,8 @@
 #include "Entity/PhysicalObject/Actor/Sniper2_ServerEntity_Actor.h"
 #include "Network/Asura_Guid.h"
 #include "Rendering/Asura_Font_System.h"
-
-
+#include "Behaviour/Sniper2_Behaviour_Types.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
 
 
@@ -33,7 +33,7 @@
 // match: 0x0148C9B0
 // Sniper2_Behaviour_BTA_PassiveSniping::Sniper2_Behaviour_BTA_PassiveSniping
 Sniper2_Behaviour_BTA_PassiveSniping::Sniper2_Behaviour_BTA_PassiveSniping(Axon_Project_Brain &xBrain)
-    : Axon_Behaviour_BTA_Base(1027u, xBrain)
+    : PARENT(SNIPER2_BEHAVIOUR_TYPE_BTA_PASSIVESNIPING, xBrain)
     , m_eCurrentFOVSector(MAX_SNIPER_FOV_SECTORS)
     , m_eDesiredFOVSector(MAX_SNIPER_FOV_SECTORS)
     , m_eCurrentPosture(NUMBER_OF_FOV_POSTURES)
@@ -50,7 +50,7 @@ Sniper2_Behaviour_BTA_PassiveSniping::Sniper2_Behaviour_BTA_PassiveSniping(Axon_
 // match: 0x0148CB50
 bool Sniper2_Behaviour_BTA_PassiveSniping::IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const
 {
-    return (uBehaviourType == 1027u) ? true : Axon_Behaviour_BTA_Base::IsBaseOrDerivativeOf(uBehaviourType);
+    return (uBehaviourType == SNIPER2_BEHAVIOUR_TYPE_BTA_PASSIVESNIPING) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
 
 
@@ -66,7 +66,7 @@ void Sniper2_Behaviour_BTA_PassiveSniping::ReadFromChunkStream(Asura_Chunk_Strea
         return;
     }
 
-    Axon_Behaviour_BTA_Base::ReadFromChunkStream(xStream);
+    PARENT::ReadFromChunkStream(xStream);
 }
 
 
@@ -75,7 +75,7 @@ void Sniper2_Behaviour_BTA_PassiveSniping::WriteToChunkStream(Asura_Chunk_Stream
 {
     xStream << uCURRENT_CHUNK_VERSION;
 
-    Axon_Behaviour_BTA_Base::WriteToChunkStream(xStream);
+    PARENT::WriteToChunkStream(xStream);
 }
 
 
@@ -207,7 +207,7 @@ void Sniper2_Behaviour_BTA_PassiveSniping::ResetChangeLookDirectionTimer()
 // match: 0x0148D4E0
 void Sniper2_Behaviour_BTA_PassiveSniping::UpdateLookForTarget(const float fTimeslice)
 {
-    m_fChangeLookDirectionTimer = m_fChangeLookDirectionTimer - fTimeslice;
+    m_fChangeLookDirectionTimer -= fTimeslice;
 
     if (0.0f > m_fChangeLookDirectionTimer && m_pxCurrentSniperPoint != NULL) {
 
@@ -272,5 +272,5 @@ void Sniper2_Behaviour_BTA_PassiveSniping::RenderDebugInfo(Asura_Vector_2 &xText
 
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002u, "A: %s", GetParams().GetName());
 
-    xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
+    xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }
