@@ -2474,25 +2474,29 @@ void Sniper2_Actor_MoveTestsHandler::RequestEndOfCoverMove(bool bFloorCheck, boo
 
 
 // match: 0x01727160
-// Sniper2_Actor_MoveTestsHandler::CanEmergeTop
 bool Sniper2_Actor_MoveTestsHandler::CanEmergeTop(bool bForceCheck)
 {
-    Asura_Bounding_Box xEmergeTestBB;
-    if (bForceCheck) {
-        xEmergeTestBB.MinX = -Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth / 4.0f;
-        xEmergeTestBB.MaxX = Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth / 4.0f;
-        xEmergeTestBB.MinZ = Sniper2_Actor_MoveTestsHandler::s_fDistanceToCover - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-        xEmergeTestBB.MaxZ = Sniper2_Actor_MoveTestsHandler::s_fDistanceToCover + Sniper2_Actor_MoveTestsHandler::s_fMaxVaultThickness;
-        xEmergeTestBB.MinY = -Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight * 1.5f;
-        xEmergeTestBB.MaxY = -Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric / 2.0f;
+    if (!m_bEmergedFromCover || bForceCheck)
+    {
+        Asura_Bounding_Box xEmergeTestBB;
+
+        xEmergeTestBB.MinX = -s_fCoverMinimumWidth / 4.0f;
+        xEmergeTestBB.MaxX = s_fCoverMinimumWidth / 4.0f;
+        xEmergeTestBB.MinZ = s_fDistanceToCover - s_fAllowanceFromMetric;
+        xEmergeTestBB.MaxZ = s_fDistanceToCover + s_fMaxVaultThickness;
+        xEmergeTestBB.MinY = -s_fCoverMinimumHeight * 1.5f;
+        xEmergeTestBB.MaxY = -s_fCoverMinimumHeight - s_fAllowanceFromMetric / 2.0f;
         Asura_Vector_3 xAddOn(0.0f, 0.0f, 0.0f);
-        if (bForceCheck) {
-            xAddOn = m_xDirForTests * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
+        if (bForceCheck)
+        {
+            xAddOn = m_xDirForTests * s_fAllowanceFromMetric;
         }
-        if (IsVolumeFree(xEmergeTestBB, m_xPosForTests + xAddOn, m_xOriForTests, true, false, true)) {
+        if (IsVolumeFree(xEmergeTestBB, m_xPosForTests + xAddOn, m_xOriForTests, true, false, true))
+        {
             return true;
         }
     }
+
     return false;
 }
 // data: 0x01A39990
@@ -3347,47 +3351,47 @@ bool Sniper2_Actor_MoveTestsHandler::CanDoProneToCrouchOrStand(bool bGoToStand)
     }
 }
 // match: 0x0172BE20
-// Sniper2_Actor_MoveTestsHandler::CanDoCrouchToStand
 bool Sniper2_Actor_MoveTestsHandler::CanDoCrouchToStand()
 {
-    Asura_Bounding_Box xStanceTestBB;
-    const Sniper2_Collision_Descriptor *pxDesc;
-    const Asura_Collision_Box *pxCollBox;
     m_xDirForTests = m_xLookDir;
-    m_xDirForTests = m_xFacingDir;
+    if (m_bOwnerIsInCover)
+    {
+        m_xDirForTests = m_xFacingDir;
+    }
+
     Asura_Maths::OrientationFromDirection(m_xOriForTests, m_xDirForTests);
     m_uExtraFlagsToIgnore = 0;
-    pxDesc = Sniper2_Collision_Descriptor::GetDataByHash(0xD1FC336F);
-    if (pxDesc != NULL) {
-    } else {
-    }
-    pxCollBox = NULL;
-    if (pxCollBox == NULL) {
-        return false;
-    }
-    xStanceTestBB.MinX = pxCollBox->GetBoundingBox().MinX;
-    xStanceTestBB.MaxX = pxCollBox->GetBoundingBox().MaxX;
-    xStanceTestBB.MinY = pxCollBox->GetBoundingBox().MinY;
-    xStanceTestBB.MaxY = pxCollBox->GetBoundingBox().MaxY;
-    xStanceTestBB.MinZ = pxCollBox->GetBoundingBox().MinZ;
-    xStanceTestBB.MaxZ = pxCollBox->GetBoundingBox().MaxZ;
-    pxCollBox->GetBoundingBox();
-    xStanceTestBB.MaxY = -Sniper2_Actor_MoveTestsHandler::s_fCrouchHeight + Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-    if (IsVolumeFree(xStanceTestBB, m_xPosForTests, m_xOriForTests, true, false, true)) {
-        if ((m_uActorSummaryBits & 7) == 2u) {
+
+    const Sniper2_Collision_Descriptor *pxDesc = Sniper2_Collision_Descriptor::GetDataByHash(0xD1FC336F);
+    const Asura_Collision_Box *pxCollBox = pxDesc ? pxDesc->GetCollisionBox() : NULL;
+    if (!pxCollBox) return false;
+
+    Asura_Bounding_Box xStanceTestBB = pxCollBox->GetBoundingBox();
+    xStanceTestBB.MaxY = -s_fCrouchHeight + s_fAllowanceFromMetric;
+
+    if (IsVolumeFree(xStanceTestBB, m_xPosForTests, m_xOriForTests, true, false, true))
+    {
+
+        if (m_eMoveSpeedForTests == SNIPER2_MOVESPEED_MEDIUM)
+        {
             m_xMoveDirection = m_xMovingDir;
-        } else {
+            m_xMoveDirection.Normalise();
+        }
+        else
+        {
             m_xMovePosition = m_xPosForTests;
             m_xMoveDirection = m_xDirForTests;
         }
+
         m_eMoveType = SNIPER2_TO_STAND;
         return true;
     }
-    return false;
+    else
+    {
+
+        return false;
+    }
 }
-
-
-
 
 
 // match: 0x0172C080
@@ -5264,30 +5268,30 @@ void Sniper2_Actor_MoveTestsHandler::CheckClimbUp(bool bIsBigClimb)
 
 
 // match: 0x01734DF0
-// Sniper2_Actor_MoveTestsHandler::HasSpaceToExitCover
 bool Sniper2_Actor_MoveTestsHandler::HasSpaceToExitCover()
 {
-    if (m_xOwner.IsEmergedFromCover()) {
+    if (m_xOwner.IsEmergedFromCover())
+    {
         return true;
     }
-    Asura_OBB xOBB(Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric);
-    Asura_AVector3 xStart(m_xPosForTests);
-    Asura_AVector3 xDisplacement(m_xFacingDir * (Sniper2_Actor_MoveTestsHandler::s_fCoverExitDistance + Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric));
-    Asura_Physics_MovementQuery xMoveQuery(xStart, xDisplacement, xOBB, Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERE, 4, true, false, false, false, true, false, 0xFFFFFFFF, 0xFFFFFFFF);
-    xMoveQuery.SetHandleToIgnore(m_xOwnerPhysHandle);
-    xMoveQuery.SetCollideWithStaticObjects(true);
-    xMoveQuery.SetCollideWithDynamicObjects(true);
-    xMoveQuery.SetCollideWithActorObjects(true);
-    xMoveQuery.SetCollideWithEnvironment(true);
-    xMoveQuery.SetFlagsToIgnore(Sniper2_Actor_MoveTestsHandler::s_usBaseFlagsIgnore);
-    Asura_Physics_MovementQuery_Results xMoveResults(xMoveQuery);
-    return false;
+    else
+    {
+        Asura_OBB xOBB(s_fAllowanceFromMetric);
+        Asura_AVector3 xStart(m_xPosForTests);
+        xStart.SetY(xStart.GetY() - s_fAllowanceFromMetric);
+        Asura_AVector3 xDisplacement(m_xFacingDir * (s_fCoverExitDistance + s_fAllowanceFromMetric));
+        Asura_Physics_MovementQuery xMoveQuery(xStart, xDisplacement, xOBB, Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERE, 4, true, false, false, false, true, false, 0xFFFFFFFF, 0xFFFFFFFF);
+        xMoveQuery.SetHandleToIgnore(m_xOwnerPhysHandle);
+        xMoveQuery.SetCollideWithStaticObjects(true);
+        xMoveQuery.SetCollideWithDynamicObjects(true);
+        xMoveQuery.SetCollideWithActorObjects(true);
+        xMoveQuery.SetCollideWithEnvironment(true);
+        xMoveQuery.SetFlagsToIgnore(s_usBaseFlagsIgnore);
+        Asura_Physics_MovementQuery_Results xMoveResults(xMoveQuery);
+
+        return xMoveResults.GetAllowedDisplacement().Magnitude() > s_fCoverExitDistance;
+    }
 }
-
-
-
-
-
 
 // match: 0x017350E0
 // Sniper2_Actor_MoveTestsHandler::CanEnterCover
