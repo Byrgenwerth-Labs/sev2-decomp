@@ -76,7 +76,7 @@ public:
     void Render_Deferred();
     void InitialiseSounds(const Asura_Blueprint &xBlueprint);
     void ShutdownSounds();
-    unsigned int GetShotTicket() const;
+    unsigned int GetShotTicket() const { return m_uShotTicket; }
     Sniper2_ClientEntity_Actor *GetFirer() const;
     const Asura_Vector_3 &GetBulletPos() const;
     const Asura_Vector_3 &GetBulletDirection() const;

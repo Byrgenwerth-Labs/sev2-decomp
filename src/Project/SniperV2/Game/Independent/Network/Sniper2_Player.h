@@ -31,7 +31,7 @@ public:
     bool IsInitialised() const;
     bool IsBulletCamActive() const;
     bool IsSharedBulletCamActive() const;
-    unsigned int GetBulletCamShotTicket() const;
+    unsigned int GetBulletCamShotTicket() const { return m_xBulletCamera.GetShotTicket(); }
     Sniper2_Bullet_Camera &GetBulletCamera();
     const Sniper2_Bullet_Camera &GetBulletCamera() const;
     void UpdateCurrentControlMap();
