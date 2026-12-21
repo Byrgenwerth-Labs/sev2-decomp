@@ -1382,229 +1382,229 @@ void Asura_Dynamic_Music_System::Update_Resuming()
     }
 }
 // match: 0x011A2FF0
-void Asura_Dynamic_Music_System::Update_LayerTransTrigger(const Asura_Dynamic_Music_Layer_Transition_Trigger_Data *pxData)
-{
-    bool bPrimaryTrackIsPlaying;
-    bool bNextTrackHasIntro;
-    float fOldTriggerTime;
-    Asura_Dynamic_Music_TrackData *pxTrackData;
-    float fNextStart;
-    bool bOkayToStart;
-    float fPlayTimeWhenWeSeek;
-    bool bWaitToReleaseFileHandles;
-    float fVolume;
-    float fTimeToFind;
-    if (pxData != NULL) {
-        if (s_pxCurrentTrigger == NULL) {
-            return;
-        }
-        if (s_pxActiveTracks[0] != NULL) {
-            if (s_pxActiveTracks[0]->GetNameHash() == pxData->m_uTrack) {
-                Asura_Dynamic_Music_System::FinishedWithCurrentTrigger();
+// stop: relocation CRC 0x3C60043D vs 0x9DDE9832 (data CRC and all bytes/referents match; ucIgnore scope numbering)
+void Asura_Dynamic_Music_System::Update_LayerTransTrigger(const Asura_Dynamic_Music_Layer_Transition_Trigger_Data *pxData) {
+    if (!pxData || !s_pxCurrentTrigger) {
+
+        return;
+    }
+
+
+    if (s_pxActiveTracks[ACTIVE_TRACK_PRIMARY] && s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetNameHash() == pxData->m_uTrack) {
+
+
+        FinishedWithCurrentTrigger();
+        return;
+    }
+
+    if (pxData->m_uTrack && !s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]) {
+
+
+        s_pxActiveTracks[ACTIVE_TRACK_SECONDARY] = new Asura_Dynamic_Music_ActiveTrack;
+        if (s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]) {
+
+            s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->Clear();
+
+            Asura_Dynamic_Music_TrackData *pxTrackData = GetTrackByHash(pxData->m_uTrack);
+            ASURA_ASSERTF(pxTrackData, "Failed to find track with hash 0x%08x referenced by layer transition trigger", pxData->m_uTrack);
+
+            if (!pxTrackData) {
+
+                delete s_pxActiveTracks[ACTIVE_TRACK_SECONDARY];
+                s_pxActiveTracks[ACTIVE_TRACK_SECONDARY] = NULL;
                 return;
             }
-        }
-        if (pxData->m_uTrack != 0u && s_pxActiveTracks[1] == NULL) {
-            s_pxActiveTracks[1] = new Asura_Dynamic_Music_ActiveTrack;
-            if (s_pxActiveTracks[1] != NULL) {
-                s_pxActiveTracks[1]->Clear();
-                pxTrackData = Asura_Dynamic_Music_System::GetTrackByHash(pxData->m_uTrack);
-                ASURA_ASSERTF(pxTrackData, "Failed to find track with hash 0x%08x referenced by layer transition trigger", pxData->m_uTrack);
-                if (pxTrackData == NULL) {
-                    if (s_pxActiveTracks[1] != NULL) {
-                    } else {
-                    }
-                    s_pxActiveTracks[1] = NULL;
-                    return;
-                }
-                if (!pxData->m_bUseIntro) {
-                    s_pxActiveTracks[1]->SetStartOffset(Asura_Dynamic_Music_ActiveTrack::START_OFFSET_BODY);
-                }
-                s_pxActiveTracks[1]->SetTrackData(pxTrackData);
-                for (int i = 0; i < 3; i++) {
-                    s_pxActiveTracks[1]->SetLayerVolume(i, 0.0f);
-                }
+
+            if (!pxData->m_bUseIntro) {
+
+                s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->SetStartOffset(Asura_Dynamic_Music_ActiveTrack::START_OFFSET_BODY);
             }
-        }
-        fOldTriggerTime = s_pxCurrentTrigger->m_fTriggerTime;
-        if (!s_pxCurrentTrigger->IsActivated()) {
-            if (s_pxActiveTracks[1] != NULL) {
-                if (pxData->m_bUseIntro) {
-                } else {
-                }
-                fNextStart = pxData->m_fNextIntroEndOffset;
-                if (fASURA_DMS_SEEK_PREPARE_TIME > fNextStart) {
-                    if (s_pxActiveTracks[1]->IsPreparing()) {
-                        return;
-                    }
-                }
-                if (s_pxActiveTracks[1]->IsPreparing() && s_pxActiveTracks[0] == NULL) {
-                    return;
-                }
-            }
-            if (s_pxActiveTracks[0] == NULL) {
-                if (pxData->m_bUseIntro) {
-                } else {
-                    s_pxCurrentTrigger->Activate(pxData->m_fNextIntroEndOffset);
-                }
-            } else {
-                if (!s_pxActiveTracks[0]->IsSeekingToLoop()) {
-                    if (s_pxActiveTracks[0]->HitBarBoundary()) {
-                        if (pxData->NeedToPlayOutro()) {
-                            fPlayTimeWhenWeSeek = s_pxActiveTracks[0]->GetPlayTime() + pxData->m_fPrevOutroStartOffset - fASURA_DMS_SEEK_PREPARE_TIME;
-                            bOkayToStart = false;
-                            bWaitToReleaseFileHandles = false;
-                            if (bOkayToStart && !bWaitToReleaseFileHandles) {
-                                s_pxCurrentTrigger->Activate(0.0f);
-                            }
-                        } else {
-                            if (s_pxActiveTracks[0]->HitBarBoundary()) {
-                                s_pxCurrentTrigger->Activate(0.0f);
-                            }
-                        }
-                    }
-                }
-            }
-        } else {
-            s_pxCurrentTrigger->m_fTriggerTime = Asura_Timers::GetFrameTime() + s_pxCurrentTrigger->m_fTriggerTime;
-        }
-        if (!s_pxCurrentTrigger->IsActivated()) {
-            return;
-        }
-        if (s_pxActiveTracks[0] != NULL) {
-            fVolume = pxData->GetVolumeAtTime(s_pxCurrentTrigger->m_fTriggerTime, Asura_Dynamic_Music_Layer_Transition_Trigger_Data::TRACK_PREVIOUS);
-            s_pxActiveTracks[0]->SetAllLayerMaxVolume(fVolume);
-            if (pxData->NeedToPlayOutro()) {
-                fTimeToFind = Asura_Maths::Max<float>(pxData->m_fPrevOutroStartOffset - fASURA_DMS_SEEK_PREPARE_TIME, 0.0f);
-                if (s_pxCurrentTrigger->m_fTriggerTime >= fTimeToFind && fTimeToFind > fOldTriggerTime) {
-                }
-            }
-            if (s_pxCurrentTrigger->m_fTriggerTime >= pxData->m_fPrevOutroStartOffset) {
-                if (s_pxActiveTracks[0]->IsSeekState_Ready()) {
-                    if (!s_pxActiveTracks[0]->IsSeekingToLoop()) {
-                        s_pxActiveTracks[0]->ActivateSeek();
-                    }
-                }
-            }
-        }
-        if (s_pxActiveTracks[1] != NULL) {
-            if (!s_pxActiveTracks[1]->IsPlaying()) {
-                fTimeToFind = 0.0f;
-                if (pxData->m_bUseIntro) {
-                    fTimeToFind = pxData->m_fNextIntroEndOffset - s_pxActiveTracks[1]->GetIntroDuration();
-                    ASURA_ASSERT(fTimeToFind >= 0.0f, "Next track intro is too long, trigger cannot start");
-                } else {
-                    fTimeToFind = pxData->m_fNextIntroEndOffset;
-                }
-                ASURA_ASSERT(( fTimeToFind >= 0.0f ), "Not enough warning given to start track");
-                if (s_pxCurrentTrigger->m_fTriggerTime >= fTimeToFind && fTimeToFind > fOldTriggerTime) {
-                    ASURA_ASSERT(!s_pxActiveTracks[ ACTIVE_TRACK_SECONDARY ]->IsPreparing(), "Track should be prepared by now");
-                    fVolume = pxData->GetVolumeAtTime(s_pxCurrentTrigger->m_fTriggerTime, Asura_Dynamic_Music_Layer_Transition_Trigger_Data::TRACK_NEXT);
-                    for (int i = 0; i < 3; i++) {
-                        s_pxActiveTracks[1]->SetLayerVolume(i, fVolume);
-                    }
-                    if (!pxData->m_bLoop) {
-                        s_pxActiveTracks[1]->SetShouldLoop(false);
-                    }
-                    s_pxActiveTracks[1]->BeginPlayback();
-                }
-            }
-            if (s_pxActiveTracks[1]->IsPlaying()) {
-                fVolume = pxData->GetVolumeAtTime(s_pxCurrentTrigger->m_fTriggerTime, Asura_Dynamic_Music_Layer_Transition_Trigger_Data::TRACK_NEXT);
-                for (int i = 0; i < 3; i++) {
-                    s_pxActiveTracks[1]->SetLayerVolume(i, fVolume);
-                }
-            }
-        }
-        bNextTrackHasIntro = false;
-        if (s_pxActiveTracks[1] != NULL) {
-            bNextTrackHasIntro = true;
-        }
-        if (s_pxActiveTracks[0] != NULL) {
-            bPrimaryTrackIsPlaying = s_pxActiveTracks[0]->IsPlaying();
-            if (s_pxCurrentTrigger->m_fTriggerTime > pxData->GetFinishTime(bNextTrackHasIntro, bPrimaryTrackIsPlaying)) {
-                if (s_pxActiveTracks[0] != NULL) {
-                    if (s_pxActiveTracks[0] != NULL) {
-                    } else {
-                    }
-                    s_pxActiveTracks[0] = NULL;
-                }
-                s_pxActiveTracks[0] = s_pxActiveTracks[1];
-                s_pxActiveTracks[1] = NULL;
-                Asura_Dynamic_Music_System::FinishedWithCurrentTrigger();
+
+            s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->SetTrackData(pxTrackData);
+
+            for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
+
+
+
+                s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->SetLayerVolume(iLayer, 0.0f);
             }
         }
     }
 
+    const float fOldTriggerTime = s_pxCurrentTrigger->m_fTriggerTime;
 
+    if (!s_pxCurrentTrigger->IsActivated()) {
 
+        if (s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]) {
 
 
+            const float fNextStart = pxData->m_bUseIntro ? pxData->m_fNextIntroStartOffset : pxData->m_fNextIntroEndOffset;
+            if (fASURA_DMS_SEEK_PREPARE_TIME > fNextStart && s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->IsPreparing()) {
 
 
+                return;
+            }
 
 
+            if (s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->IsPreparing() && !s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]) {
 
 
+                return;
+            }
+        }
 
 
+        if (!s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]) {
 
 
+            if (pxData->m_bUseIntro)
 
+                s_pxCurrentTrigger->Activate(pxData->m_fNextIntroEndOffset - s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->GetIntroDuration());
 
+            else
 
+                s_pxCurrentTrigger->Activate(pxData->m_fNextIntroEndOffset);
+        } else
 
+            if (!s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->IsSeekingToLoop() && s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->HitBarBoundary()) {
 
+                if (pxData->NeedToPlayOutro()) {
 
 
 
+                    const float fPlayTimeWhenWeSeek = s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetPlayTime() + pxData->m_fPrevOutroStartOffset - fASURA_DMS_SEEK_PREPARE_TIME;
+                    const bool bOkayToStart = fPlayTimeWhenWeSeek < s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetOutroTime() - fASURA_DMS_SEEK_PREPARE_TIME;
+                    const bool bWaitToReleaseFileHandles = s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetPlayTime() < s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetBodyTime() + 0.5f;
 
 
 
 
+                    if (bOkayToStart && !bWaitToReleaseFileHandles) {
 
+                        s_pxCurrentTrigger->Activate(0.0f);
+                    }
+                } else {
+                    if (s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->HitBarBoundary()) {
 
+                        s_pxCurrentTrigger->Activate(0.0f);
+                    }
+                }
+            }
+    } else {
 
 
+        s_pxCurrentTrigger->m_fTriggerTime += Asura_Timers::GetFrameTime();
+    }
 
+    if (!s_pxCurrentTrigger->IsActivated()) {
 
 
+        return;
+    }
 
 
+    if (s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]) {
 
+        const float fVolume = pxData->GetVolumeAtTime(s_pxCurrentTrigger->m_fTriggerTime, Asura_Dynamic_Music_Layer_Transition_Trigger_Data::TRACK_PREVIOUS);
+        s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->SetAllLayerMaxVolume(fVolume);
 
 
+        if (pxData->NeedToPlayOutro()) {
 
+            const float fTimeToFind = Asura_Maths::Max(pxData->m_fPrevOutroStartOffset - fASURA_DMS_SEEK_PREPARE_TIME, 0.0f);
+            if (s_pxCurrentTrigger->m_fTriggerTime >= fTimeToFind && fTimeToFind > fOldTriggerTime) {
 
 
+                s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->PrepareToSeekToPosition(s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetOutroTime());
+            }
+        }
 
 
 
 
+        if (s_pxCurrentTrigger->m_fTriggerTime >= pxData->m_fPrevOutroStartOffset && s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->IsSeekState_Ready() && !s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->IsSeekingToLoop()) {
 
+            s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->ActivateSeek();
+        }
+    }
 
+    if (s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]) {
 
 
+        if (!s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->IsPlaying()) {
 
+            float fTimeToFind = 0.0f;
+            if (pxData->m_bUseIntro) {
 
+                fTimeToFind = pxData->m_fNextIntroEndOffset - s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->GetIntroDuration();
+                ASURA_ASSERT(fTimeToFind >= 0.0f, "Next track intro is too long, trigger cannot start");
 
+            } else {
 
+                fTimeToFind = pxData->m_fNextIntroEndOffset;
+            }
 
+            ASURA_ASSERT(( fTimeToFind >= 0.0f ), "Not enough warning given to start track");
 
+            if (s_pxCurrentTrigger->m_fTriggerTime >= fTimeToFind && fTimeToFind > fOldTriggerTime) {
 
+                ASURA_ASSERT(!s_pxActiveTracks[ ACTIVE_TRACK_SECONDARY ]->IsPreparing(), "Track should be prepared by now");
 
 
+                const float fVolume = pxData->GetVolumeAtTime(s_pxCurrentTrigger->m_fTriggerTime, Asura_Dynamic_Music_Layer_Transition_Trigger_Data::TRACK_NEXT);
+                for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
 
+                    if (!pxData->m_bMuteLayers[iLayer]) {
 
+                        s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->SetLayerVolume(iLayer, fVolume);
+                    }
+                }
 
+                if (!pxData->m_bLoop) {
 
+                    s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->SetShouldLoop(false);
+                }
 
 
+                s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->BeginPlayback();
+            }
+        }
 
 
+        if (s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->IsPlaying()) {
 
+            const float fVolume = pxData->GetVolumeAtTime(s_pxCurrentTrigger->m_fTriggerTime, Asura_Dynamic_Music_Layer_Transition_Trigger_Data::TRACK_NEXT);
+            for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
 
+                if (!pxData->m_bMuteLayers[iLayer]) {
 
+                    s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->SetLayerVolume(iLayer, fVolume);
+                }
+            }
+        }
+    }
+
+    bool bNextTrackHasIntro = false;
+    if (s_pxActiveTracks[ACTIVE_TRACK_SECONDARY] && s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->GetIntroDuration() > 0.00999999978f) {
+
+        bNextTrackHasIntro = true;
+    }
+
+    const bool bPrimaryTrackIsPlaying = s_pxActiveTracks[ACTIVE_TRACK_PRIMARY] && s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->IsPlaying();
+
+    if (s_pxCurrentTrigger->m_fTriggerTime > pxData->GetFinishTime(bNextTrackHasIntro, bPrimaryTrackIsPlaying)) {
+
+
+        if (s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]) {
+
+            delete s_pxActiveTracks[ACTIVE_TRACK_PRIMARY];
+            s_pxActiveTracks[ACTIVE_TRACK_PRIMARY] = NULL;
+        }
+        s_pxActiveTracks[ACTIVE_TRACK_PRIMARY] = s_pxActiveTracks[ACTIVE_TRACK_SECONDARY];
+        s_pxActiveTracks[ACTIVE_TRACK_SECONDARY] = NULL;
+
+        FinishedWithCurrentTrigger();
+    }
 }
 
 // match: 0x011A3C40
