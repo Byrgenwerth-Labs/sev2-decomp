@@ -79,7 +79,7 @@ private:
     unsigned int m_uOverrideMapEnabled;
     Asura_TemplateHashTree<Asura_ResourceSetOverrideMap<T> > m_xOverrideMaps;
 };
-
+// match: 0x00C2DA70
 template <typename T>
 void Asura_ResourceSetOverride<T>::SetHash(const unsigned int uHash)
 {
@@ -93,7 +93,7 @@ unsigned int Asura_ResourceSetOverrideMap<T>::GetOverride(unsigned int uHash) co
     const Asura_ResourceSetOverride<T> *pxEntry = GetOverrideEntry(uHash);
     return (pxEntry != NULL) ? pxEntry->GetHash() : uHash;
 }
-
+// match: 0x00C2CAA0
 template <typename T>
 void Asura_ResourceSetOverrideMap<T>::CreateOverride(unsigned int uHashFrom, unsigned int uHashTo)
 {

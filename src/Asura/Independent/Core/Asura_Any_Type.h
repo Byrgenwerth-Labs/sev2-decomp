@@ -38,7 +38,7 @@ enum Type {
     TYPE_BBD_FETCHER = 19,
     TYPE_BEGIN_PROJECT_TYPES = 1000,
 };
-
+// match: 0x01621250
 template <typename T> inline int GetThisType() { return TYPE_UNKNOWN; }
 // match: 0x00C04570
 template <> inline int GetThisType<int>() { return TYPE_INT; }
@@ -429,7 +429,7 @@ inline Asura_Any_Type::Asura_Any_Type() : m_pxAnyBase(NULL) {}
 
 
 
-
+// match: 0x00B5EC30
 inline Asura_Any_Type::~Asura_Any_Type()
 {
     if (m_pxAnyBase != NULL) {

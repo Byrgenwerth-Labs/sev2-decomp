@@ -536,19 +536,26 @@ void rl_lex_annots(Run *run, SrcFile *f) {
         Annot a = {c->line, (u8)kind, false, 0, false, false, false, 0, NONE, NONE, NONE, 0, NULL};
         annot_address(run, f, &a, body + strlen(ANN_WORDS[kind]), ANN_WORDS[kind]);
         free(body);
-        /* the comment block below it: stop:, pending:, other comments; blank lines */
+        /* the comment block below it: stop:, pending:, other comments; blank lines; or a run of vtable: lines */
         u32 l = c->line + 1;
         bool broken = false;
+        bool past_vtable = false;
         for (; l <= f->nlines && !f->line_code[l]; l++) {
             u32 ci = on_line[l];
             if (ci == NONE) continue;
             char *b = rl_comment_body(f, &f->comments.data[ci]);
-            if (ann_kind(b) >= 0) {
+            int next_kind = ann_kind(b);
+            if (next_kind >= 0) {
+                if (a.kind == ANN_VTABLE && next_kind == ANN_VTABLE) {
+                    past_vtable = true;
+                    free(b);
+                    continue;
+                }
                 broken = true;
                 free(b);
                 break;
             }
-            if (str_prefix(b, "stop:")) {
+            if (!past_vtable && str_prefix(b, "stop:")) {
                 attached[ci] = 1;
                 a.stop = true;
                 const char *r = skip_ws(b + 5);
@@ -563,7 +570,7 @@ void rl_lex_annots(Run *run, SrcFile *f) {
                 if (a.kind == ANN_ADDR || a.kind == ANN_VTABLE) {
                     rl_finding(run, f, l, "annot", RULES_ERROR, "`// stop:` follows a match: or data: line only");
                 }
-            } else if (str_prefix(b, "pending:")) {
+            } else if (!past_vtable && str_prefix(b, "pending:")) {
                 attached[ci] = 1;
                 a.pending = true;
                 const char *r = skip_ws(b + 8);

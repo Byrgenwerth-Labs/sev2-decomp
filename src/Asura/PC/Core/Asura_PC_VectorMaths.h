@@ -270,11 +270,11 @@ public:
     {
         m_afQ = xV.m_afQ;
     }
-
+    // match: 0x00BD0DB0
     float GetX() const { return m_fX; }
     float GetY() const { return m_fY; }
     float GetZ() const { return m_fZ; }
-
+    // match: 0x00CC5CD0
     void SetX(const float fX) { m_fX = fX; }
     void SetY(const float fY) { m_fY = fY; }
     void SetZ(const float fZ) { m_fZ = fZ; }
