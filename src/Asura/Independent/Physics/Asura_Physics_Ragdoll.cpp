@@ -1493,8 +1493,8 @@ Asura_Physics_Ragdoll_CollisionObject::Asura_Physics_Ragdoll_CollisionObject()
 {
 }
 // match: 0x01111C20
-void Asura_Physics_Ragdoll_CollisionObject::Integrate()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Physics_Ragdoll_CollisionObject::Integrate() {
     Asura_AVector3 xGravity = Asura_Physics_System::GetGravityDirection() * Asura_Physics_System::GetGravityScalar() * Asura_Physics_Ragdoll_System::GetTimeSlice() * Asura_Physics_Ragdoll_System::GetTimeSlice();
     UpdateGameTimeScaledDrag();
     const float fGameTimeScale = Asura_Physics_System::GetGameTimeScale();
@@ -1910,64 +1910,165 @@ void Asura_Physics_Ragdoll_CollisionObject::GetBoundingBoxInOtherObjectSpace(Asu
 
 
 
-
 // match: 0x01113CB0
+// stop: relocation CRC only: fVERTICAL_BOUNDARY static scope ?CO (46) vs target ?5 (6); data CRC equal (ASURA_ASSERTF scopes)
 void Asura_Physics_Ragdoll_CollisionObject::FindObjectContacts(Asura_Physics_Ragdoll *const pxParentRagdoll, Asura_Physics_Solver_Data *const pxSolver)
 {
+
     if (GetIgnoreObjects()) return;
+
+
     const Asura_Physics_Broadphase_Entry *pxFirstEntry = pxParentRagdoll->GetCollisionList();
+
+
     if (!pxFirstEntry) return;
+
     Asura_Physics_MPR_Body xCollisionObjectMPRBody(this);
+
+
+
+
     const bool bDoCollisionFX = pxParentRagdoll->GetReportObjectCollisionFX();
+
+
     for (const Asura_Physics_Broadphase_Entry *pxEntry = pxFirstEntry; pxEntry; pxEntry = pxEntry->GetNextEntry())
     {
         Asura_Physics_RigidBodyInstance *const pxObject = pxEntry->GetInstance();
+
         if (!pxObject) continue;
+
+
+
         if (pxParentRagdoll->ShouldIgnoreObject(pxObject))
         {
             continue;
         }
+
         const Asura_Physics_RigidBodyDefinition *pxDefn = pxObject->GetDefinition();
         if (!pxDefn)
         {
             ASURA_ASSERTF(pxDefn, "Found physics object for entity %d which wasn't initialised in project code - skipping", pxObject->GetAssociatedEntityGuid());
             continue;
         }
+
+
+
+
         if (pxObject->GetCollisionProxy() == Asura_Physics_RigidBodyInstance::COLLISION_PROXY_POLYGONAL)
         {
             const Asura_CollisionMesh *pxMesh = pxDefn->GetCollisionMesh();
             if (!pxMesh) continue;
+
             Asura_AMatrix3x3 xOri = pxObject->GetOrientation();
             Asura_AVector3 xPos = pxObject->GetRenderingPosition();
+
+
             Asura_Bounding_Box xRagdollBBInMeshSpace;
+
             GetBoundingBoxInOtherObjectSpace(xRagdollBBInMeshSpace, xPos, xOri);
+
+
+
             Asura_Physics_Ragdoll_ObjectPolygonFunctor xFindObjectPolyFunctor(*this, xCollisionObjectMPRBody, pxParentRagdoll, *pxMesh, xPos, xOri, pxObject, pxSolver);
             const Asura_StaticBVH &xPolyTree = pxMesh->GetPolyTree();
             xPolyTree.TestAABB(xRagdollBBInMeshSpace, xFindObjectPolyFunctor);
-        }
-        else
-        {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        } else {
+
             Asura_Physics_MPR_Body xBody2(pxObject);
+
             Asura_AVector3 xNormal;
             float fSeparation;
+
             if (Asura_Physics_CCD::MPR_Test(xCollisionObjectMPRBody, xBody2, xNormal, fSeparation, false))
             {
+
                 if (pxObject->IsAsleep() && pxParentRagdoll->ShouldWakePartner()) pxObject->WakeUp();
                 if (pxParentRagdoll->IsAsleep() && pxObject->ShouldWakePartner()) pxParentRagdoll->WakeUp();
+
                 Asura_AVector3 xContactPoint = xCollisionObjectMPRBody.GetSupportPoint(xNormal, false);
                 float fPenetration = -fSeparation;
+
                 Asura_AVector3 xRelA = xContactPoint - GetPosition();
                 Asura_AVector3 xRelB = xContactPoint - pxObject->GetCentreOfMass();
+
                 pxSolver->AddPairingContact(this, xRelA, pxObject, xRelB, xNormal, fPenetration);
                 pxParentRagdoll->SetIsInContactWithObject(true);
+
+
                 if (bDoCollisionFX)
                 {
                     pxParentRagdoll->RegisterEntityCFX(GetLinearVelocity(), xContactPoint, xNormal, pxObject->GetAssociatedEntityGuid(), pxObject->GetHandle());
                 }
-                if (pxObject->HasOwnRestFrame())
-                {
+
+
+                if (pxObject->HasOwnRestFrame()) {
                     static const float fVERTICAL_BOUNDARY = 0.707106769f;
                     const float fGravityDotNormal = xNormal.GetY();
+
+
                     if (fGravityDotNormal < -fVERTICAL_BOUNDARY)
                     {
                         pxParentRagdoll->LinkToRestFrame(pxObject->GetOwnedRestFrame());
@@ -1977,107 +2078,6 @@ void Asura_Physics_Ragdoll_CollisionObject::FindObjectContacts(Asura_Physics_Rag
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -2314,8 +2314,8 @@ void Asura_Physics_Ragdoll_CollisionObject::FindRagdollContacts(Asura_Physics_Ra
 
 
 
-
 // match: 0x01114FF0
+// stop: target pushes literal __LINE__ (push 0x912) where ours loads __LINE__Var (+4 bytes per assert)
 Asura_Physics_Ragdoll_ObjectIterator::Asura_Physics_Ragdoll_ObjectIterator(Asura_Physics_Island_RagdollNode *const pxRagdollNode, const unsigned int uIndex)
     : m_pxRagdollNode(pxRagdollNode), m_uIndex(uIndex), m_uIndexMax(0)
 {
@@ -2334,8 +2334,8 @@ Asura_Physics_Ragdoll_ObjectIterator::Asura_Physics_Ragdoll_ObjectIterator(Asura
 Asura_Physics_Ragdoll_ObjectIterator::Asura_Physics_Ragdoll_ObjectIterator(const Asura_Physics_Ragdoll_ObjectIterator &xOther)
     : m_pxRagdollNode(xOther.m_pxRagdollNode), m_uIndex(xOther.m_uIndex), m_uIndexMax(xOther.m_uIndexMax)
 { }
-
 // match: 0x011151C0
+// stop: target pushes literal __LINE__ where ours loads __LINE__Var (+4 bytes)
 Asura_Physics_Ragdoll_ObjectIterator &Asura_Physics_Ragdoll_ObjectIterator::operator++()
 {
     if (IsIterating())
