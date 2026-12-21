@@ -48,8 +48,10 @@ public:
     bool IsMGThreatInBodyFOV();
     void AddNewKnowledge(Sniper2_Knowledge *pxKnowledge);
     Sniper2_Sense_Vision_Vehicle *GetVehicleVisionSense();
-    void SetTargetChanged(bool bVal);
-    bool GetTargetChanged() const;
+    // match: 0x0149FEE0
+    void SetTargetChanged(bool bVal) { m_bTargetChanged = bVal; }
+    // match: 0x014A0040
+    bool GetTargetChanged() const { return m_bTargetChanged; }
 protected:
     virtual Sniper2_Sense_Vision_Vehicle *CreateVisionSense();
     virtual Sniper2_Sense_Hearing *CreateHearingSense();
@@ -67,11 +69,9 @@ private:
     /* 0x0078 */ bool m_bSentEventOnThreat;
     /* 0x0079 */ bool m_bTweenStoreExists;
     bool UpdateOwnerVehicle();
-public:
 };
 // match: 0x014C3A30
 inline Sniper2_Knowledge *Sniper2_Knowledge_System_Vehicle::GetBestTruckKnowledge() const { return m_pxBestTruckThreatKnowledge; }
-
 
 
 
@@ -87,10 +87,3 @@ inline Sniper2_Brain_Vehicle &Sniper2_Knowledge_System_Vehicle::GetBrain() const
 
 // match: 0x014C3E50
 inline Sniper2_ServerEntity_Vehicle *Sniper2_Knowledge_System_Vehicle::GetOwnerVehicle() { return m_pxOwnerVehicle; }
-
-
-
-// match: 0x0149FEE0
-inline void Sniper2_Knowledge_System_Vehicle::SetTargetChanged(bool bVal) { m_bTargetChanged = bVal; }
-// match: 0x014A0040
-inline bool Sniper2_Knowledge_System_Vehicle::GetTargetChanged() const { return m_bTargetChanged; }
