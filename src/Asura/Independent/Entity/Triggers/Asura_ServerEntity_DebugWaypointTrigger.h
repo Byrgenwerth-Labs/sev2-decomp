@@ -157,7 +157,7 @@ protected:
     virtual bool ShouldTrigger();
 
     // match: 0x00E7CAE0
-    virtual bool IsTriggered() const { return m_uUnchunkedFlags & 1; }
+    virtual bool IsTriggered() const { return m_bTriggered; }
     virtual void OnTrigger();
     virtual void OnUnTrigger();
     virtual void OnActivation();
