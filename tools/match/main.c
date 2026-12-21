@@ -147,7 +147,7 @@ static void print_func(const FuncResult *f) {
     bool show_lines = show_lines_in_func(f);
     StrBuf detail = {0};
     if (f->instance) {
-        sb_printf(&detail, "%s of 0x%08X", f->static_copy ? "static copy" : "instance", f->instance_of);
+        sb_printf(&detail, "instance of 0x%08X", f->instance_of);
         if (show_lines) sb_printf(&detail, "; lines: %s", f->lines.summary);
         if (f->shared) {
             sb_printf(&detail, "; the linker kept %s's copy", f->owner ? f->owner->object : "another module");
