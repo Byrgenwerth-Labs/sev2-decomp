@@ -398,7 +398,7 @@ public:
     static bool IsAABBInFrustum(const Asura_Bounding_Box &);
     static bool IsAABBInFrustumForCameraIndex(const Asura_Bounding_Box &, unsigned int);
     static void GetForwardVector(Asura_Vector_3 &, bool);
-    static void GetRightVector(Asura_Vector_3 &, bool);
+
     static void GetUpVector(Asura_Vector_3 &);
     static bool ProjectWorldCoordsToScreenSpace(Asura_Vector_3 &, const bool);
     static void SetPhysicalScreenAspectRatio(float);
@@ -444,26 +444,26 @@ public:
 
 
 
+    // match: 0x0176CBF0
+    static void GetRightVector(Asura_Vector_3 &xRightVec, bool bIgnoreUp)
+    {
+        if (bIgnoreUp) {
 
+            xRightVec.x = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e11;
+            xRightVec.y = 0.0f;
+            xRightVec.z = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e31;
 
+            xRightVec.Normalise();
 
+            ASURA_ASSERT(false == xRightVec.ApproximatelyEquals( Asura_Vector_3( 0.0f, 0.0f, 0.0f ) ), "(RMS) Error - Camera right vector was straight up!");
 
+            return;
+        }
+        xRightVec.x = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e11;
+        xRightVec.y = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e21;
+        xRightVec.z = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e31;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    }
 
 
 
@@ -583,25 +583,4 @@ inline bool Asura_Camera::IsSphereInFrustum(const Asura_Vector_3 &xCentre, const
     }
 
     return false;
-}
-
-// match: 0x0176CBF0
-inline void Asura_Camera::GetRightVector(Asura_Vector_3 &xRightVec, bool bIgnoreUp)
-{
-    static unsigned char ucIgnore;
-    if (bIgnoreUp) {
-        xRightVec.x = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e11;
-        xRightVec.y = 0.0f;
-        xRightVec.z = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e31;
-
-
-
-        ASURA_ASSERT(false == xRightVec.ApproximatelyEquals( Asura_Vector_3( 0.0f, 0.0f, 0.0f ) ), "(RMS) Error - Camera right vector was straight up!");
-
-        return;
-    }
-    xRightVec.x = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e11;
-    xRightVec.y = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e21;
-    xRightVec.z = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e31;
-
 }
