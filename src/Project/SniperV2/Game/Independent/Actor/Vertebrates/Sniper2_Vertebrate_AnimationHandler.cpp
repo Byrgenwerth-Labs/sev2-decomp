@@ -2903,74 +2903,74 @@ bool Sniper2_Vertebrate_AnimationHandler::OnWeaponTweening(const unsigned int uA
     return true;
 }
 
+// match: 0x01756280
+bool Sniper2_Vertebrate_AnimationHandler::OnWeaponExtending(const unsigned int uAnimHash, const unsigned int uDeltaAnimHash, const bool bCalculateMovement) {
 
 
+    if (m_pxAnimation == NULL || m_xOwnerActor.IsDead() || m_bHasRecreatedState) {
 
+        return false;
+    }
 
+    m_uCurrentExtendWeaponAnimHashID = 0u;
+    m_uCurrentRetractWeaponAnimHashID = 0u;
 
+    if (uAnimHash != 0u) {
 
+        unsigned int uAnimFlags = 0x80007u;
+        unsigned int uJunkHash = 0u;
+        const float fTweenTime = dbg_fWeaponSwitchAnimsTweenDuration;
 
+        if (m_xOwnerVertebrate.GetAnimSequenceHandler() != NULL) {
 
+            Asura_AnimationBlend *pxBlend = new Sniper2_AnimationBlend_TweenInUseGroup(fTweenTime, 0.2f, false, false, false, false);
+            m_uCurrentExtendWeaponAnimHashID = PlayAnimation(uAnimFlags, 0x180u, uAnimHash, pxBlend, NULL, 0.0f);
 
+        } else {
 
+            m_uCurrentExtendWeaponAnimHashID = PlayWeaponAnimation(uAnimHash, uDeltaAnimHash, fTweenTime, fTweenTime, false, false, false, true, uJunkHash, uAnimFlags, 0.0f);
+        }
 
+        return true;
+    }
 
+    return false;
+}
 
+// match: 0x017564F0
+bool Sniper2_Vertebrate_AnimationHandler::OnWeaponRetracting(const unsigned int uAnimHash, const unsigned int uDeltaAnimHash, const bool bCalculateMovement) {
 
 
 
+    if (m_pxAnimation == NULL || m_xOwnerActor.IsDead() || m_bHasRecreatedState) {
 
+        return false;
+    }
 
+    m_uCurrentExtendWeaponAnimHashID = 0u;
+    m_uCurrentRetractWeaponAnimHashID = 0u;
 
+    if (uAnimHash != 0u) {
 
+        unsigned int uAnimFlags = 0x80007u;
+        unsigned int uJunkHash = 0u;
+        const float fTweenTime = dbg_fWeaponSwitchAnimsTweenDuration;
 
+        if (m_xOwnerVertebrate.GetAnimSequenceHandler() != NULL) {
 
+            Asura_AnimationBlend *pxBlend = new Sniper2_AnimationBlend_TweenInUseGroup(fTweenTime, 0.2f, false, false, true, false);
+            m_uCurrentRetractWeaponAnimHashID = PlayAnimation(uAnimFlags, 0x180u, uAnimHash, pxBlend, NULL, 0.0f);
 
+        } else {
 
+            m_uCurrentRetractWeaponAnimHashID = PlayWeaponAnimation(uAnimHash, uDeltaAnimHash, fTweenTime, fTweenTime, false, false, false, true, uJunkHash, uAnimFlags, 0.0f);
+        }
 
+        return true;
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return false;
+}
 
 
 
