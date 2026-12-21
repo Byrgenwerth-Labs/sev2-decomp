@@ -359,7 +359,7 @@ public:
         xIterator.Next();
         return EraseNode(pxCurrentNode);
     }
-    bool FindAndErase(typename Asura_Collection_LinkedList_Param<DataType>::Type);
+
     DataType *GetBack();
     const DataType *GetBack() const { return m_xBackSentinel.GetPrevious()->GetDataPointer(); }
     DataType *GetFront() { return m_xFrontSentinel.GetNext()->GetDataPointer(); }
@@ -433,7 +433,7 @@ private:
         }
         return pxNewNode;
     }
-    NodeBaseType *FindNode(const DataType &);
+
     // match: 0x00C99940
     bool EraseNode(NodeBaseType *pxNode)
     {
@@ -471,19 +471,19 @@ private:
 
 
 
+    // match: 0x01810510
+    NodeBaseType *FindNode(typename Asura_ListArgument<T>::Type xTarget)
+    {
+        for (Iterator xIterator = GetBegin(); xIterator.IsIterating(); xIterator.Next()) {
 
+            if (xIterator.GetData() == xTarget) {
 
+                return xIterator.GetCurrentNode();
+            }
+        }
 
-
-
-
-
-
-
-
-
-
-
+        return NULL;
+    }
 
 
 
@@ -614,20 +614,20 @@ public:
 
 
 
+    // match: 0x01810020
+    bool FindAndErase(typename Asura_Collection_LinkedList_Param<DataType>::Type xTarget)
+    {
+        NodeBaseType *pxCurrentNode = FindNode(xTarget);
 
+        if (!pxCurrentNode) {
 
+            return false;
 
+        } else {
 
-
-
-
-
-
-
-
-
-
-
+            return EraseNode(pxCurrentNode);
+        }
+    }
 
 
 
