@@ -93,8 +93,8 @@ bool Sniper2_Behaviour_BTA_TankTurret::IsBaseOrDerivativeOf(const unsigned int u
     return (uBehaviourType == SNIPER2_BEHAVIOUR_TYPE_BTA_TANKTURRET) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
 
+
 // match: 0x014A2D30
-// stop: relocation CRC 0xB870C1A5 vs 0x3073D403 (0 of 95 lines differ, data CRC exact; RTC descriptor labels $LN9..$LN12 vs $LN10..$LN13, $LN base +1; else-if/switch/break/empty-case and declaration-order forms tested, none adds the one pre-RTC label without changing bytes or PDB statement lines)
 void Sniper2_Behaviour_BTA_TankTurret::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion;
@@ -112,9 +112,9 @@ void Sniper2_Behaviour_BTA_TankTurret::ReadFromChunkStream(Asura_Chunk_Stream &x
 
         bool bDummy;
         xStream >> m_bOnlyFireOnMessage;
-        xStream >> bDummy; return;
+        xStream >> bDummy;
     }
-    if (uVersion == 3) {
+    else if (uVersion == 3) {
 
         xStream >> m_bOnlyFireOnMessage;
     }

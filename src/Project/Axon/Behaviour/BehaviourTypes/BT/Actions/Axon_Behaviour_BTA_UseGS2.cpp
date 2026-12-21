@@ -59,8 +59,8 @@ bool Axon_Behaviour_BTA_UseGS2::IsBaseOrDerivativeOf(const unsigned int uBehavio
     return (uBehaviourType == AXON_BEHAVIOUR_TYPE_BTA_USE_GS2) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
 // match: 0x01824E30
-// stop: relocation CRC 0x7A983B71 vs 0x885B10D2 (0 of 189 lines differ, data CRC exact; $LN base +5: RTC descriptor labels $LN13..$LN24 vs $LN18..$LN29; else-if, else, while, goto, braced/nested blocks tested, none adds the 5 pre-RTC labels without changing bytes or PDB lines)
-void Axon_Behaviour_BTA_UseGS2::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
+void Axon_Behaviour_BTA_UseGS2::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
     unsigned int uVersion;
     xStream >> uVersion;
 
@@ -72,18 +72,18 @@ void Axon_Behaviour_BTA_UseGS2::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 
     PARENT::ReadFromChunkStream(xStream);
 
-    if (uVersion == 5) return;
+    if (uVersion == 5) { // RULE-EXCEPTION: R17, version 5 reads nothing more: L75's cmp, jne and jump past the else chain (no entries L76..L77)
 
-
-    if (uVersion == 4) {
+    }
+    else if (uVersion == 4) {
 
         xStream >> m_uGS2NodeGuid;
-        xStream >> m_bCreateInline; return;
+        xStream >> m_bCreateInline;
     }
-    if (uVersion == 3) return;
+    else if (uVersion == 3) { // RULE-EXCEPTION: R17, version 3 reads nothing more: L83's cmp, jne and jump past the else chain (no entries L84..L85)
 
-
-    if (uVersion == 2) {
+    }
+    else if (uVersion == 2) {
         bool b; unsigned int u; float f; int i;
 
         xStream >> b;
@@ -97,9 +97,9 @@ void Axon_Behaviour_BTA_UseGS2::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
         xStream >> u;
         xStream >> b;
 
-        xStream >> i; return;
+        xStream >> i;
     }
-    if (uVersion == 1) {
+    else if (uVersion == 1) {
         bool b; unsigned int u; float f; int i;
 
         xStream >> b;
@@ -112,9 +112,9 @@ void Axon_Behaviour_BTA_UseGS2::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
         xStream >> u;
         xStream >> b;
 
-        xStream >> i; return;
+        xStream >> i;
     }
-    if (uVersion == 0) {
+    else if (uVersion == 0) {
         unsigned int u;
 
         xStream >> u;
