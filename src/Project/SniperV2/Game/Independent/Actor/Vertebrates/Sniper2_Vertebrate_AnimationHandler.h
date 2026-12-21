@@ -507,8 +507,8 @@ protected:
     /* 0x0006 */ bool m_bSlerpVelocity;
     /* 0x0008 */ Sniper2_AnimState_Controller *m_pxPreviousController;
     /* 0x000C */ Sniper2_AnimState_Controller *m_pxNextController;
+    friend class Sniper2_AnimState_Controller;
 };
-
 
 
 

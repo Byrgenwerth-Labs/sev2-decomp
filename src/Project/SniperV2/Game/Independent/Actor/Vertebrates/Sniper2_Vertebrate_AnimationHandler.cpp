@@ -14,6 +14,7 @@
 #include "Animation/Sniper2_AnimationBlend.h"
 #include "Blueprint/Asura_Blueprint.h"
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
+#include "Core/Asura_BitPacker.h"
 #include "Core/Asura_DynamicBVH.h"
 #include "Core/Asura_Timers.h"
 #include "Entity/Asura_Entity_System.h"
@@ -26,6 +27,7 @@
 #include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 #include "Inventory/Items/Weapons/Sniper2_RangedWeapon_ClientEffectsHandler.h"
 #include "Knowledge/Sniper2_Knowledge.h"
+#include "Network/Sniper2_Message_Compression.h"
 #include "Physics/Asura_Physics_Ragdoll.h"
 #include "Rendering/Asura_Skin_Instance.h"
 
@@ -52,8 +54,6 @@ static float dbg_fRagdollFadeMoveDownDist = 1.0f;
 static float dgb_fRestFidgetTweenDuration = 0.5f;
 static float dbg_fBankAnimsBlendRate = 3.0f;
 static float dbg_fWeaponStateChangeTweenTime = 0.1f;
-
-
 
 
 
@@ -4687,19 +4687,64 @@ bool Sniper2_Vertebrate_AnimationHandler::Sniper2_IK_LOSFunctor::ShouldIgnore(co
 
 
 
+// match: 0x0175D6B0
+Sniper2_AnimState_Controller::Sniper2_AnimState_Controller() : m_uPriority(0u), m_pxBlendToPreviousController(NULL), m_pxBlendToNextController(NULL), m_uBaseFlags(0u), m_uSubclassFlags(0u)
+{
+}
 
+// match: 0x0175D7B0
+Sniper2_AnimState_Controller::~Sniper2_AnimState_Controller() {
 
 
+    Sniper2_AnimState_Blend *pxBlend = m_pxBlendToNextController;
+    while (pxBlend != NULL) {
 
+        Sniper2_AnimState_Controller *pxNextController = pxBlend->m_pxNextController;
+        delete pxBlend;
+        pxBlend = NULL;
+        if (pxNextController != NULL) {
 
+            pxBlend = pxNextController->m_pxBlendToNextController;
+            pxNextController->m_pxBlendToNextController = NULL;
+            delete pxNextController;
+        }
+    }
+}
 
 
 
+// match: 0x0175D9B0
+bool Sniper2_AnimState_Controller::Pack(Asura_BitPacker &xBitPacker) const {
+    Sniper2_Compression::PackUIntBits(xBitPacker, m_uBaseFlags, 4u);
+    Sniper2_Compression::PackUIntBits(xBitPacker, m_uSubclassFlags, GetSubclassFlagBits());
+    Sniper2_Compression::PackAnimControllerPriority(xBitPacker, m_uPriority);
 
+    return !xBitPacker.HasOverflowed();
+}
 
+// match: 0x0175DA80
+void Sniper2_AnimState_Controller::Unpack(Asura_BitUnpacker &xBitUnpacker) {
+    Sniper2_Compression::UnpackUIntBits(xBitUnpacker, m_uBaseFlags, 4u);
+    Sniper2_Compression::UnpackUIntBits(xBitUnpacker, m_uSubclassFlags, GetSubclassFlagBits());
+    Sniper2_Compression::UnpackAnimControllerPriority(xBitUnpacker, m_uPriority);
+}
 
+// match: 0x0175DB30
+void Sniper2_AnimState_Controller::StoreController(const Asura_AnimationController *pxController) {
+    m_uPriority = pxController->GetPriority();
+    unsigned int uFlags = pxController->GetControllerFlags();
+    m_uBaseFlags = uFlags & 0xF;
+    m_uSubclassFlags = uFlags >> 16;
+}
 
+// match: 0x0175DBC0
+unsigned int Sniper2_AnimState_Controller::GetControllerFlags() const {
+    unsigned int uFlags = m_uSubclassFlags << 16;
+    uFlags |= m_uBaseFlags;
+    uFlags |= 4u;
 
+    return uFlags;
+}
 
 
 
@@ -4708,55 +4753,10 @@ bool Sniper2_Vertebrate_AnimationHandler::Sniper2_IK_LOSFunctor::ShouldIgnore(co
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x0175DC30
+Sniper2_AnimState_ControllerAnimation::Sniper2_AnimState_ControllerAnimation() : m_uAnimHash(0u), m_fDuration(1.0f), m_fParametricStartTime(0.0f), m_fParametricEndTime(1.0f), m_fParametricTimer(0.0f), m_bPlaying(false), m_bPaused(false), m_bFinished(false)
+{
+}
 
 
 
