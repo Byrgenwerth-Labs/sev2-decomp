@@ -39,7 +39,7 @@ public:
     ~Asura_EventContextCollection();
     // match: 0x00D0F940
     bool IsEmpty() const { return m_xContextCollection.IsEmpty(); }
-    Asura_EventContextCollection *Clone() const; template <typename T> bool Create(T *&pxContext); // guess: Create<T> (body at original line 129) is declared here to keep the line layout
+    Asura_EventContextCollection *Clone() const;
     // match: 0x00D0F990
     unsigned int GetFlags() const { return m_uFlags; }
     template <typename T>
