@@ -1210,7 +1210,6 @@ public:
 
 
 
-
 // match: 0x015BB800
 inline bool Sniper2_Move_Fall::ShouldEndMoveEarly(const Sniper2_ClientEntity_Actor &xOwner) const { return false; }
 // match: 0x015BB840

@@ -1382,8 +1382,8 @@ Sniper2_Ephemeron_Emitter::Sniper2_Ephemeron_Emitter(unsigned int uSkinHash, uns
         m_pxItems[u].m_pxDynamicObject = NULL;
     }
 }
+
 // match: 0x016E04F0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_Ephemeron_Emitter::~Sniper2_Ephemeron_Emitter
 Sniper2_Ephemeron_Emitter::~Sniper2_Ephemeron_Emitter() {
     for (unsigned int u = 0u; u < m_uMaxNumItems; u = u + 1) {
