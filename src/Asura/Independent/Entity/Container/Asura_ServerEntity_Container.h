@@ -299,20 +299,6 @@ private:
     /* 0x0008 */ bool m_bDamageable;
 };
 
-// guess: Asura_Container_ServerFunctor_RestoreHealth: out-of-line functions in Asura_ServerEntity_Container.cpp (6)
-// pdbx: 0x1E872, 12 bytes, vtable 0x019630A0
-class Asura_Container_ServerFunctor_RestoreHealth : public Asura_Container_ServerFunctor_NonConst {
-public:
-    Asura_Container_ServerFunctor_RestoreHealth();
-    bool HasDataChanged() const;
-    virtual void Process(Asura_ServerContainerInstance *pxEntry);
-    virtual void GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const;
-private:
-    void ProcessHealth(Asura_ServerContainerInstance_Health *pxHealth);
-    void ProcessCollection(Asura_ServerContainerInstance_Collection *pxCollection);
-    /* 0x0008 */ bool m_bDataChanged;
-};
-
 // guess: Asura_Container_ServerFunctor_UpdateStoredAnimTimers: out-of-line functions in Asura_ServerEntity_Container.cpp (5)
 // pdbx: 0x1E8BA, 12 bytes, vtable 0x019638D8
 class Asura_Container_ServerFunctor_UpdateStoredAnimTimers : public Asura_Container_ServerFunctor {

@@ -46,7 +46,6 @@
 
 
 
-
 #include "Entity/Container/Asura_ServerEntity_Container.h"
 #include "Entity/Container/Asura_ClientEntity_Container.h"
 #include "Entity/Container/Asura_ServerContainerInstance.h"
@@ -70,6 +69,7 @@
 #include "Core/Axon_Brain.h"
 #include "Entity/PhysicalObject/Asura_ServerEntity_PhysicalObject.h"
 #include "Entity/StaticMessages/PhysicalObject/Asura_Message_ApplyForce_Linear.h"
+#include "Entity/ASURA_ENTITY_EVENT.h"
 // match: 0x00F229F0
 Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Asura_WaypointBlockerLink &xData)
 {
@@ -1263,147 +1263,147 @@ unsigned int Asura_ServerEntity_Container::CalculateNumForcedOffInstanceParam() 
 
 
 
-#if 0
+
+
 // match: 0x00F279F0
-// Asura_ServerEntity_Container::SendOnHealthPercentMessages
 void Asura_ServerEntity_Container::SendOnHealthPercentMessages(float fOldHealthPercent, float fNewHealthPercent)
 {
 
-
-    int i;
     const Asura_EventAndMessage *pxNextEvent = GetEvents();
-    i = GetNumEvents();
-    pxNextEvent = pxNextEvent + 1;
-    i = i - 1;
-    while (i != 0) {
-        if (!pxNextEvent->m_xMessageBlock.GetNumberOfMessagesInBlock()) {
-            continue;
-        }
+    for (int i = GetNumEvents(); i != 0; ++pxNextEvent, --i) {
+
+        if (pxNextEvent->m_xMessageBlock.GetNumberOfMessagesInBlock() == 0) continue;
+
         const unsigned short usEventID = pxNextEvent->m_usEventID;
-        if (usEventID >= 15 && usEventID <= 114) {
-            const float fThresholdPercent = (float)(usEventID - 15);
-            if (fOldHealthPercent > fThresholdPercent && fThresholdPercent >= fNewHealthPercent) {
+        if (usEventID >= ASURA_ENTITY_EVENT_ONHEALTHPERCENT_0 && usEventID <= ASURA_ENTITY_EVENT_ONHEALTHPERCENT_99) {
+
+            const float fThresholdPercent = static_cast<float>(usEventID - ASURA_ENTITY_EVENT_ONHEALTHPERCENT_0);
+            if (fOldHealthPercent > fThresholdPercent && fThresholdPercent >= fNewHealthPercent)
+
                 pxNextEvent->m_xMessageBlock.SendMessages(GetGuid(), 0.0f);
-            }
         }
     }
+
 }
-// match: 0x00F27EE0
-// Asura_Container_ServerFunctor_RestoreHealth::Asura_Container_ServerFunctor_RestoreHealth
-Asura_Container_ServerFunctor_RestoreHealth::Asura_Container_ServerFunctor_RestoreHealth()
-    : m_bDataChanged(false)
-{ }
-// match: 0x00F28070
-// Asura_Container_ServerFunctor_RestoreHealth::HasDataChanged
-bool Asura_Container_ServerFunctor_RestoreHealth::HasDataChanged() const
-{ return m_bDataChanged; }
-// match: 0x00F280B0
-// Asura_Container_ServerFunctor_RestoreHealth::Process
-void Asura_Container_ServerFunctor_RestoreHealth::Process(Asura_ServerContainerInstance *pxEntry)
-{
-    if (pxEntry->GetClassification() == 12u) {
-        ProcessHealth(pxEntry);
-        return;
+
+
+
+
+
+
+// vtable: 0x019630A0
+class Asura_Container_ServerFunctor_RestoreHealth : public Asura_Container_ServerFunctor_NonConst {
+public:
+    // match: 0x00F27EE0
+    Asura_Container_ServerFunctor_RestoreHealth() : m_bDataChanged(false) {}
+    // match: 0x00F28070
+    bool HasDataChanged() const { return m_bDataChanged; }
+    // match: 0x00F280B0
+    virtual void Process(Asura_ServerContainerInstance *pxEntry)
+    {
+        if (pxEntry->GetClassification() == AsuraContainerClass_Health) {
+
+            ProcessHealth(static_cast<Asura_ServerContainerInstance_Health *>(pxEntry));
+
+        } else if (pxEntry->GetClassification() == AsuraContainerClass_Collection) {
+
+            ProcessCollection(static_cast<Asura_ServerContainerInstance_Collection *>(pxEntry));
+        }
     }
-    if (pxEntry->GetClassification() == 3u) {
-        ProcessCollection(pxEntry);
+    // match: 0x00F28140
+    virtual void GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const
+    {
+        xFlags.Reset(AsuraContainerClass_Health);
+        xFlags.AddClassification(AsuraContainerClass_Collection);
     }
-}
-// match: 0x00F28140
-// Asura_Container_ServerFunctor_RestoreHealth::GetTraversalFlags
-void Asura_Container_ServerFunctor_RestoreHealth::GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const
-{
-    xFlags.Reset(AsuraContainerClass_Health);
-    xFlags.AddClassification(AsuraContainerClass_Collection);
-}
-// match: 0x00F281A0
-// Asura_Container_ServerFunctor_RestoreHealth::ProcessHealth
-void Asura_Container_ServerFunctor_RestoreHealth::ProcessHealth(Asura_ServerContainerInstance_Health *const pxHealth)
-{
-    const float fCurrentHealth = pxHealth->GetHealth();
-    const float fInitialHealth = pxHealth->GetInitialHealth();
-    if (fCurrentHealth != fInitialHealth) {
-        pxHealth->SetHealth(fInitialHealth);
-        m_bDataChanged = true;
+private:
+    // match: 0x00F281A0
+    void ProcessHealth(Asura_ServerContainerInstance_Health *const pxHealth)
+    {
+        const float fCurrentHealth = pxHealth->GetHealth();
+        const float fInitialHealth = pxHealth->GetInitialHealth();
+        if (fCurrentHealth != fInitialHealth) {
+
+            pxHealth->SetHealth(fInitialHealth);
+            m_bDataChanged = true;
+        }
     }
-}
-// match: 0x00F28240
-// Asura_Container_ServerFunctor_RestoreHealth::ProcessCollection
-void Asura_Container_ServerFunctor_RestoreHealth::ProcessCollection(Asura_ServerContainerInstance_Collection *const pxCollection)
-{
+    // match: 0x00F28240
+    void ProcessCollection(Asura_ServerContainerInstance_Collection *const pxCollection)
+    {
+        if (pxCollection->HasInputStateOverrides()) {
 
 
-
-
-
-
-
-
-
-
-
-    if (pxCollection->HasInputStateOverrides()) {
-        pxCollection->ResetInputStateOverride();
-        m_bDataChanged = true;
+            pxCollection->ResetInputStateOverride();
+            m_bDataChanged = true;
+        }
     }
-}
+
+
+
+
+
+
+
+
+    bool m_bDataChanged;
+};
 // match: 0x00F27B10
-// Asura_ServerEntity_Container::RestoreHealth
 void Asura_ServerEntity_Container::RestoreHealth(const Asura_Message *pxMessage)
 {
+    if (!pxMessage) return;
+    if (!m_pxServerInstance) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    if (pxMessage == NULL) {
+        ASURA_ASSERTF(0, "No server instance for container entity %u. Can't restore health.", GetGuid());
         return;
-    }
-    if (m_pxServerInstance == NULL) {
-        ASURA_ASSERTF(0, "No server instance for container entity %u. Can't restore health.", GetGuid()); // @L1357
-        return;
+
+
     }
     Asura_Container_ServerFunctor_RestoreHealth xFunctor;
     m_pxServerInstance->Traverse(xFunctor);
+
     const bool bHasDataChanged = xFunctor.HasDataChanged();
     if (!bHasDataChanged) {
+
+
         return;
+
+
     }
-    m_uContainerFlags = m_uContainerFlags & 0xFFFFFFDF;
+    if (m_bHasHealthInstances) {
+
+        m_bIsDamageableInitialised = false;
+
+
+    }
     m_uNumPhysicsParam = 0u;
     m_pxServerInstance->ResetPhysicsParam();
+
+
     m_uNumOverrideStatesToSend = 0u;
+
+
     PreStateChange();
     m_pxServerInstance->PreStateChange(NULL);
+
+
     m_pxServerInstance->ChangeState(m_xInputState, NULL);
+
+
+
     Asura_Network::Forward(pxMessage, 2u, GetGuid(), false, true);
+
+
     UpdateDynamicPhysicsData(true);
+
+
     m_pxServerInstance->PostStateChange(NULL);
     PostStateChange();
+
+
     WakeUpPhysics();
 }
+#if 0
 // match: 0x00F285D0
 // Asura_Container_ServerFunctor_IsDamageable::Asura_Container_ServerFunctor_IsDamageable
 Asura_Container_ServerFunctor_IsDamageable::Asura_Container_ServerFunctor_IsDamageable()
