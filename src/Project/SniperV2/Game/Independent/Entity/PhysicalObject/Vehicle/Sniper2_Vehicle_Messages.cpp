@@ -124,12 +124,12 @@ void Sniper2_Message_Truck_ClientUpdate::RegisterFields(Asura_NetMsg *pxNetMsg)
     Sniper2_Message_Vehicle_ClientUpdate::RegisterFields(pxNetMsg);
 
     Sniper2_Message_Truck_ClientUpdate xDummy;
-
     pxNetMsg->RegisterFloatFieldBits("m_fMovementAngle", Asura_FieldType_CompressedFloat, SNIPER2_NETMSG_OFFSET(xDummy, m_fMovementAngle), 32u, 10u, -7.0f, 7.0f, 1, Asura_Threshold_AnyChange, 0.01f);
     pxNetMsg->RegisterField("m_xTargetTurnDirection", Asura_FieldType_CompressedPosition, SNIPER2_NETMSG_OFFSET(xDummy, m_xTargetTurnDirection), 96u, 1, Asura_Threshold_Magnitude, 0.0001f);
     pxNetMsg->RegisterField("m_xVelocity", Asura_FieldType_CompressedPosition, SNIPER2_NETMSG_OFFSET(xDummy, m_xVelocity), 96u, 1, Asura_Threshold_Magnitude, 0.0001f);
     pxNetMsg->RegisterField("m_uDriverHasDismounted", Asura_FieldType_uint, SNIPER2_NETMSG_OFFSET(xDummy, m_uDriverHasDismounted), 32u, 1, Asura_Threshold_AnyChange, 0.0f);
 }
+
 // match: 0x015E1F80
 void Sniper2_Message_PassengerCar_ClientUpdate::FillPassengerCar(const Sniper2_ServerVehicle_PassengerCar &xCar)
 {
@@ -163,11 +163,11 @@ void Sniper2_Message_PassengerCar_ClientUpdate::RegisterFields(Asura_NetMsg *pxN
     Sniper2_Message_Vehicle_ClientUpdate::RegisterFields(pxNetMsg);
 
     Sniper2_Message_PassengerCar_ClientUpdate xDummy;
-
     pxNetMsg->RegisterFloatFieldBits("m_fMovementAngle", Asura_FieldType_CompressedFloat, SNIPER2_NETMSG_OFFSET(xDummy, m_fMovementAngle), 32u, 10u, -7.0f, 7.0f, 1, Asura_Threshold_AnyChange, 0.01f);
     pxNetMsg->RegisterField("m_xTargetTurnDirection", Asura_FieldType_CompressedPosition, SNIPER2_NETMSG_OFFSET(xDummy, m_xTargetTurnDirection), 96u, 1, Asura_Threshold_Magnitude, 0.0001f);
     pxNetMsg->RegisterField("m_xVelocity", Asura_FieldType_CompressedPosition, SNIPER2_NETMSG_OFFSET(xDummy, m_xVelocity), 96u, 1, Asura_Threshold_Magnitude, 0.0001f);
 }
+
 // match: 0x015E2440
 void Sniper2_Message_ArmouredCar_ClientUpdate::FillArmouredCar(const Sniper2_ServerVehicle_ArmouredCar &xCar)
 {
@@ -203,7 +203,7 @@ void Sniper2_Message_ArmouredCar_ClientUpdate::SetPlayerVisionTimer(const Sniper
 
         if (xVehicle.GetVehicleBrain() == NULL || !xVehicle.GetVehicleBrain()->IsActive() || xVehicle.GetVehicleBrain()->GetKnowledgeSystem() == NULL) {
 
-            m_eKnowledgeState = 0u;
+            m_eKnowledgeState = Sniper2_Knowledge::STATE_INFO_NOT_SET;
             SetPlayerVisionTimer(fMAX_VISION_TIMER, pxInfo->GetGuid());
             continue;
         }
@@ -211,7 +211,7 @@ void Sniper2_Message_ArmouredCar_ClientUpdate::SetPlayerVisionTimer(const Sniper
 
         if (pxKnowledgeSystem->GetVisionSense() == NULL) {
 
-            m_eKnowledgeState = 0u;
+            m_eKnowledgeState = Sniper2_Knowledge::STATE_INFO_NOT_SET;
             SetPlayerVisionTimer(fMAX_VISION_TIMER, pxInfo->GetGuid());
             continue;
         }
@@ -219,7 +219,7 @@ void Sniper2_Message_ArmouredCar_ClientUpdate::SetPlayerVisionTimer(const Sniper
 
         if (pxKnowledge == NULL) {
 
-            m_eKnowledgeState = 0u;
+            m_eKnowledgeState = Sniper2_Knowledge::STATE_INFO_NOT_SET;
             SetPlayerVisionTimer(fMAX_VISION_TIMER, pxInfo->GetGuid());
             continue;
         }
@@ -229,8 +229,8 @@ void Sniper2_Message_ArmouredCar_ClientUpdate::SetPlayerVisionTimer(const Sniper
         m_eKnowledgeState = pxKnowledge->m_uStateInformation;
 
         switch (pxKnowledge->m_uStateInformation) {
-        case 0:
-        case 2:
+        case Sniper2_Knowledge::STATE_INFO_NOT_SET:
+        case Sniper2_Knowledge::STATE_INFO_HISTORICAL:
 
 
 
@@ -240,12 +240,10 @@ void Sniper2_Message_ArmouredCar_ClientUpdate::SetPlayerVisionTimer(const Sniper
             }
             break;
 
-        case 1:
+        case Sniper2_Knowledge::STATE_INFO_CURRENT:
+
             fVisionTimer = 0.0f;
             break;
-
-
-
 
 
         default:
@@ -257,10 +255,12 @@ void Sniper2_Message_ArmouredCar_ClientUpdate::SetPlayerVisionTimer(const Sniper
 
 
 
+
         if (fVisionTimer == fSNIPER2_KNOWLEDGE_INVALID_TIMER) {
 
             fVisionTimer = fMAX_VISION_TIMER;
         }
+
         SetPlayerVisionTimer(fVisionTimer, pxInfo->GetGuid());
     }
 }
@@ -279,7 +279,7 @@ void Sniper2_Message_ArmouredCar_ClientUpdate::SetPlayerVisionTimer(float fTimer
         m_fVisionTimer_Player2 = fTimer / fMAX_VISION_TIMER;
         break;
     }
-    case 999: {
+    case ASURA_GUID_UNREGISTERED: {
 
 
         m_fVisionTimer_Player1 = 1.0f;
@@ -297,23 +297,23 @@ float Sniper2_Message_ArmouredCar_ClientUpdate::GetPlayerVisionTimer(unsigned in
 {
     switch (uPlayer) {
     case 1000:
+
+
         return m_fVisionTimer_Player1 * fMAX_VISION_TIMER;
     case 1001:
+
+
         return m_fVisionTimer_Player2 * fMAX_VISION_TIMER;
     default:
+
+
+
+
+
         return fMAX_VISION_TIMER;
     }
+
 }
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x015E2BD0
 bool Sniper2_Message_ArmouredCar_ClientUpdate::RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification)
@@ -367,7 +367,7 @@ void Sniper2_Message_Tank_ClientUpdate::FillTank(const Sniper2_ServerVehicle_Tan
     m_xMGAimDir = xTank.GetMGAimDirection();
     m_xTurretAimDir = xTank.GetTurretAimDirection();
 
-    m_uDriverKilled = xTank.GetIsDriverKilled() != 0;
+    m_uDriverKilled = xTank.GetIsDriverKilled() ? 1u : 0u;
 
     SetPlayerVisionTimer(xTank);
 }
@@ -383,7 +383,7 @@ void Sniper2_Message_Tank_ClientUpdate::SetPlayerVisionTimer(const Sniper2_Serve
 
         if (xVehicle.GetVehicleBrain() == NULL || !xVehicle.GetVehicleBrain()->IsActive() || xVehicle.GetVehicleBrain()->GetKnowledgeSystem() == NULL) {
 
-            m_eKnowledgeState = 0u;
+            m_eKnowledgeState = Sniper2_Knowledge::STATE_INFO_NOT_SET;
             SetPlayerVisionTimer(fMAX_VISION_TIMER, pxInfo->GetGuid());
             continue;
         }
@@ -391,7 +391,7 @@ void Sniper2_Message_Tank_ClientUpdate::SetPlayerVisionTimer(const Sniper2_Serve
 
         if (pxKnowledgeSystem->GetVisionSense() == NULL) {
 
-            m_eKnowledgeState = 0u;
+            m_eKnowledgeState = Sniper2_Knowledge::STATE_INFO_NOT_SET;
             SetPlayerVisionTimer(fMAX_VISION_TIMER, pxInfo->GetGuid());
             continue;
         }
@@ -399,7 +399,7 @@ void Sniper2_Message_Tank_ClientUpdate::SetPlayerVisionTimer(const Sniper2_Serve
 
         if (pxKnowledge == NULL) {
 
-            m_eKnowledgeState = 0u;
+            m_eKnowledgeState = Sniper2_Knowledge::STATE_INFO_NOT_SET;
             SetPlayerVisionTimer(fMAX_VISION_TIMER, pxInfo->GetGuid());
             continue;
         }
@@ -409,8 +409,8 @@ void Sniper2_Message_Tank_ClientUpdate::SetPlayerVisionTimer(const Sniper2_Serve
         m_eKnowledgeState = pxKnowledge->m_uStateInformation;
 
         switch (pxKnowledge->m_uStateInformation) {
-        case 0:
-        case 2:
+        case Sniper2_Knowledge::STATE_INFO_NOT_SET:
+        case Sniper2_Knowledge::STATE_INFO_HISTORICAL:
 
 
 
@@ -420,12 +420,10 @@ void Sniper2_Message_Tank_ClientUpdate::SetPlayerVisionTimer(const Sniper2_Serve
             }
             break;
 
-        case 1:
+        case Sniper2_Knowledge::STATE_INFO_CURRENT:
+
             fVisionTimer = 0.0f;
             break;
-
-
-
 
 
         default:
@@ -439,8 +437,10 @@ void Sniper2_Message_Tank_ClientUpdate::SetPlayerVisionTimer(const Sniper2_Serve
 
 
         if (fVisionTimer == fSNIPER2_KNOWLEDGE_INVALID_TIMER) {
+
             fVisionTimer = fMAX_VISION_TIMER;
         }
+
         SetPlayerVisionTimer(fVisionTimer, pxInfo->GetGuid());
     }
 }
@@ -459,7 +459,7 @@ void Sniper2_Message_Tank_ClientUpdate::SetPlayerVisionTimer(float fTimer, unsig
         m_fVisionTimer_Player2 = fTimer / fMAX_VISION_TIMER;
         break;
     }
-    case 999: {
+    case ASURA_GUID_UNREGISTERED: {
 
 
         m_fVisionTimer_Player1 = 1.0f;
@@ -477,23 +477,23 @@ float Sniper2_Message_Tank_ClientUpdate::GetPlayerVisionTimer(unsigned int uPlay
 {
     switch (uPlayer) {
     case 1000:
+
+
         return m_fVisionTimer_Player1 * fMAX_VISION_TIMER;
     case 1001:
+
+
         return m_fVisionTimer_Player2 * fMAX_VISION_TIMER;
     default:
+
+
+
+
+
         return fMAX_VISION_TIMER;
     }
+
 }
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x015E3820
 bool Sniper2_Message_Tank_ClientUpdate::RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification)
