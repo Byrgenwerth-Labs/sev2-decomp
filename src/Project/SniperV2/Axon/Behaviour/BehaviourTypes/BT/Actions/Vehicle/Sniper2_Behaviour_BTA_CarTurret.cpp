@@ -49,8 +49,8 @@ static float dbg_fAimTimeout = 3.0f;
 
 // match: 0x0149F530
 Sniper2_Behaviour_BTA_CarTurret::Sniper2_Behaviour_BTA_CarTurret(Sniper2_Brain_Vehicle &xBrain)
-    : PARENT(SNIPER2_BEHAVIOUR_TYPE_BTA_CARTURRET, xBrain), m_xVehicleBrain(xBrain), m_pxCar(NULL), m_xTankGunPos(Asura_Maths::ZeroVector3), m_xTankGunForward(Asura_Maths::ZeroVector3), m_xTankGunUp(Asura_Maths::ZeroVector3), m_xTurretPivotPos(Asura_Maths::ZeroVector3), m_xTurretPivotForward(Asura_Maths::ZeroVector3), m_xTurretPivotLeft(Asura_Maths::ZeroVector3), m_xAimFor(Asura_Maths::ZeroVector3)
-{ m_fTime = 0.0f; m_bOnlyFireOnMessage = false; m_bShouldAim = false; m_bEventFired = false; m_bMGFiring = false; m_fMGFiringTimer = 0.0f;
+    : PARENT(SNIPER2_BEHAVIOUR_TYPE_BTA_CARTURRET, xBrain), m_xVehicleBrain(xBrain), m_pxCar(NULL), m_xTankGunPos(Asura_Maths::ZeroVector3), m_xTankGunForward(Asura_Maths::ZeroVector3), m_xTankGunUp(Asura_Maths::ZeroVector3), m_xTurretPivotPos(Asura_Maths::ZeroVector3), m_xTurretPivotForward(Asura_Maths::ZeroVector3), m_xTurretPivotLeft(Asura_Maths::ZeroVector3), m_xAimFor(Asura_Maths::ZeroVector3), m_fTime(0.0f), m_bOnlyFireOnMessage(false), m_bShouldAim(false), m_bEventFired(false), m_bMGFiring(false), m_fMGFiringTimer(0.0f)
+{
 
 }
 
