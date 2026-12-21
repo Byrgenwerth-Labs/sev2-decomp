@@ -198,12 +198,7 @@ static void lex(SrcFile *f) {
     f->nlines = x.line;
 }
 
-bool rl_src_load(SrcFile *f, const char *abs, const char *shown) {
-    memset(f, 0, sizeof *f);
-    char *text = NULL;
-    size_t size = 0;
-    FsTextEncoding enc = FS_TEXT_UTF8;
-    if (!fs_read_text(abs, &text, &size, &enc)) return false;
+static void src_load(SrcFile *f, const char *abs, const char *shown, char *text, size_t size, FsTextEncoding enc) {
     f->text = text;
     f->size = size;
     f->bom = enc == FS_TEXT_UTF8_BOM;
@@ -225,7 +220,21 @@ bool rl_src_load(SrcFile *f, const char *abs, const char *shown) {
         const Comment *c = &f->comments.data[i];
         for (u32 l = c->line; l <= c->end_line && l <= f->nlines; l++) f->line_comment[l] = 1;
     }
+}
+
+bool rl_src_load(SrcFile *f, const char *abs, const char *shown) {
+    memset(f, 0, sizeof *f);
+    char *text = NULL;
+    size_t size = 0;
+    FsTextEncoding enc = FS_TEXT_UTF8;
+    if (!fs_read_text(abs, &text, &size, &enc)) return false;
+    src_load(f, abs, shown, text, size, enc);
     return true;
+}
+
+void rl_src_load_text(SrcFile *f, const char *abs, const char *shown, const char *text, size_t len) {
+    memset(f, 0, sizeof *f);
+    src_load(f, abs, shown, xstrndup(text, len), len, FS_TEXT_UTF8);
 }
 
 static void markers_free(MarkerVec *v) { vec_free(v); }

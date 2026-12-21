@@ -161,7 +161,7 @@ public:
     unsigned int GetOccupiedTurretGuid() const;
     bool IsMounted() const;
     Axon_Project_Brain *GetProjectBrain() const;
-    Sniper2_Actor_PhysicsObjectHandler::GROUNDTYPE GetGroundType() const;
+    Sniper2_Actor_PhysicsObjectHandler::GROUNDTYPE GetGroundType() const { return static_cast<Sniper2_Actor_PhysicsObjectHandler::GROUNDTYPE>(m_eGroundType); }
     virtual bool IsPlayer() const;
     virtual bool IsAIActor() const;
     virtual bool IsControlledByAnyPlayer() const; // vtable +0x68
@@ -177,17 +177,17 @@ public:
     void SetStance(Sniper2_ActorStance eStance, Asura_Vector_3 *pxPos, bool bDontPlayAnim);
     Sniper2_ActorStance GetStance() const;
     void SetFalling(bool bSet);
-    bool IsFalling() const;
+    bool IsFalling() const { return m_bFalling; }
     void SetAiming(bool bSet);
     bool IsAiming() const;
-    bool IsPlayerAtWindow() const;
-    Sniper2_ActorStance GetStanceCoverTransitionPending() const;
+    bool IsPlayerAtWindow() const { return m_bIsPlayerAtWindow; }
+    Sniper2_ActorStance GetStanceCoverTransitionPending() const { return static_cast<Sniper2_ActorStance>(m_eStanceCoverTransition); }
     void SetLookingThroughBins(bool bSet);
-    bool IsLookingthroughBins() const;
-    Sniper2_CoverState GetCoverState() const;
+    bool IsLookingthroughBins() const { return m_bUsingBinoculars; }
+    Sniper2_CoverState GetCoverState() const { return m_eCoverState; }
     void SetCoverState(Sniper2_CoverState eCoverState);
     void SetIdleForFidget(bool bSet);
-    bool IsIdleForFidget() const;
+    bool IsIdleForFidget() const { return m_bIsIdleForFidget; }
     unsigned int GetForcedFidgetOverride() const;
     bool IsCausingADisturbance() const;
     void StartUpdating();
@@ -196,7 +196,7 @@ public:
     Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler() { return m_pxPhysicsObjectHandler; }
     const Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler() const;
     virtual Sniper2_Inventory_System *GetInventorySystem() const;
-    const Axon_Gamescene_AnimSequenceData &GetAnimSequenceData() const;
+    const Axon_Gamescene_AnimSequenceData &GetAnimSequenceData() const { return m_xAnimSequenceData; }
     const Asura_Collision_Object *GetActorCollisionObject() const;
     void GetEyesPosition(Asura_Vector_3 &xPosition, bool bUseCachedData) const;
     void GetChestPosition(Asura_Vector_3 &xPosition, bool bUseCachedData) const;
@@ -208,14 +208,14 @@ public:
     void SetSkinHashIDByIndex(unsigned int uHash, unsigned int uIndex);
     virtual const Asura_Vector_3 &GetAimDirection() const;
     void SetAimDirection(const Asura_Vector_3 &xAimDir);
-    const Asura_Vector_3 &GetMovementDirection() const;
+    const Asura_Vector_3 &GetMovementDirection() const { return m_xMovementDirection; }
     void SetMovementDirection(const Asura_Vector_3 &xMovementDirection);
     void ForceMovementDirection(const Asura_Vector_3 &xMovementDirection);
     void RestoreHealth();
     void RegenHealth();
     bool IsImmuneToRegularDamage() const;
     void ActivateBulletCamInvulnerability();
-    float GetIncapacitatedTimer() const;
+    float GetIncapacitatedTimer() const { return m_fIncapacitatedTimer; }
     void SetIncapacitatedTimer();
     void ZeroIncapacitatedTimer();
     void SetToIncapacitatedCollisionGroup();
@@ -226,12 +226,12 @@ public:
     const Sniper2_Collision_Descriptor *GetDefaultCollisionDescriptor();
     virtual bool IsADeadBody() const;
     bool IsRagdoll() const;
-    bool IsClientPosAndOriTimeValid() const;
-    float GetClientPosAndOriTime() const;
+    bool IsClientPosAndOriTimeValid() const { return m_bClientPosAndOriTimeValid; }
+    float GetClientPosAndOriTime() const { return m_fClientPosAndOriTime; }
     // match: 0x014987D0
     unsigned short GetFlagsToIgnore() const { return m_usFlagsToIgnore; }
     void SetReady(bool);
-    bool GetReady() const;
+    bool GetReady() const { return m_bReady; }
     bool IsInventoryFullAmmoInfo() const;
     bool IsInventoryFullHealthInfo() const;
     void SetInventoryFullAmmoInfo(bool);
@@ -245,7 +245,7 @@ public:
     bool IsPreferredCloser() const;
     bool IsAISniper() const;
     void SetShouldForceMovementDirection(bool bVal);
-    bool GetShouldForceMovementDirection() const;
+    bool GetShouldForceMovementDirection() const { return m_bForceMovementDirection; }
     virtual unsigned int GetSurfaceTypeHash() const;
     void ClearAllAnchorPoints();
     void AddAnchorPoint(unsigned int uGuid);
@@ -281,15 +281,15 @@ public:
     bool IsBeingRescued() const { return m_bIsBeingRescued; }
     void InitialiseResuscitation(unsigned int uRescuer, bool bAIRescuer, float fRequestTimestamp);
     void CancelResuscitation();
-    float GetResuscitationTimer() const;
-    bool IsBeingResuscitated() const;
+    float GetResuscitationTimer() const { return m_fResuscitationTimer; }
+    bool IsBeingResuscitated() const { return m_uResuscitationSource != ASURA_GUID_UNREGISTERED || m_fPostResuscitationDelay > 0.0f; }
     void SetResuscitationTarget(unsigned int uTarget);
     bool IsResuscitating() const;
     static const Asura_String &GetStanceTypeString(unsigned int uType);
     static void AddConsoleCmdsAndVars();
     static void AllowAllSounds(bool bAllow);
-    bool ShouldAllowSounds() const;
-    bool IsPlayerOnGS2() const;
+    bool ShouldAllowSounds() const { return m_bAllowAllSounds; }
+    bool IsPlayerOnGS2() const { return m_bPlayerOnGS2; }
     void SetPlayerGS2Finished();
     void SetVehicleGuid(unsigned int uGuid);
     unsigned int GetVehicleGuid();
@@ -298,7 +298,7 @@ public:
     bool GetIsInAnchor() const;
     // match: 0x0145A440
     bool GetIsIndoors() const { return m_bIsIndoors; }
-    bool GetCorpseSearched() const;
+    bool GetCorpseSearched() const { return m_bCorpseSearched; }
     bool GetHighPriorityRagdoll() const;
     void SetHighPriorityRagdoll(bool);
     virtual bool GetExplosionHitPosition(Asura_Vector_3 &xLocation, float &fBSRadius) const;
@@ -311,19 +311,19 @@ public:
     void SetSkipUpdatingCheck(bool bVal);
     bool GetIsVehiclePassenger();
     void ClearVehiclePassengerFlag();
-    bool GetIsTankCommander() const;
-    bool GetIsTruckDriver() const;
-    bool GetIsTruckFrontPassenger() const;
-    bool GetIsTruckTrooper1() const;
-    bool GetIsTruckTrooper2() const;
-    bool GetIsTruckTrooper3() const;
-    bool GetIsTruckTrooper4() const;
-    bool GetIsTruckTrooper5() const;
-    bool GetIsTruckTrooper6() const;
-    bool GetIsCarDriver() const;
-    bool GetIsCarFrontPassenger() const;
-    bool GetIsCarBackPassenger1() const;
-    bool GetIsCarBackPassenger2() const;
+    bool GetIsTankCommander() const { return m_bIsTankCommander; }
+    bool GetIsTruckDriver() const { return m_bIsTruckDriver; }
+    bool GetIsTruckFrontPassenger() const { return m_bIsTruckFrontPassenger; }
+    bool GetIsTruckTrooper1() const { return m_bIsTruckTrooper1; }
+    bool GetIsTruckTrooper2() const { return m_bIsTruckTrooper2; }
+    bool GetIsTruckTrooper3() const { return m_bIsTruckTrooper3; }
+    bool GetIsTruckTrooper4() const { return m_bIsTruckTrooper4; }
+    bool GetIsTruckTrooper5() const { return m_bIsTruckTrooper5; }
+    bool GetIsTruckTrooper6() const { return m_bIsTruckTrooper6; }
+    bool GetIsCarDriver() const { return m_bIsCarDriver; }
+    bool GetIsCarFrontPassenger() const { return m_bIsCarFrontPassenger; }
+    bool GetIsCarBackPassenger1() const { return m_bIsCarBackPassenger1; }
+    bool GetIsCarBackPassenger2() const { return m_bIsCarBackPassenger2; }
     void SetIsTankCommander(bool bVal);
     // match: 0x015EED60
     void SetIsTruckDriver(bool bVal) { m_bIsTruckDriver = bVal; }

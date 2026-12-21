@@ -13,13 +13,31 @@ class Sniper2_EntityDamage_RequestVictim;
 class Sniper2_InventoryWeapon_RangedWeapon;
 class Sniper2_Inventory_System;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // vtable: 0x019EA2E8
 class Sniper2_ServerVehicle_ArmouredCar : public Sniper2_ServerEntity_Vehicle {
-public:
-    enum {
-        CURRENT_TRUCK_CHUNK_VERSION = 1,
-    };
+
+
+
     typedef Sniper2_ServerEntity_Vehicle PARENT;
+public:
     static Asura_Entity *Create(unsigned int uGUID);
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     virtual void Update();
@@ -32,6 +50,7 @@ public:
     virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint);
     virtual void TakeDamageExtended(const Sniper2_EntityDamage_RequestVictim &xDamage, const bool bForceFatal, const bool bSendMessageToClient);
     virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
+
     // match: 0x015F46C0
     virtual void SetMovementAngle(float fAngle) { m_fMovementAngle = fAngle; }
     // match: 0x015F4710
@@ -45,15 +64,23 @@ public:
     void GetTurretPivotPosition(Asura_Vector_3 &xPosition) const;
     Sniper2_InventoryWeapon_RangedWeapon *GetSecondaryGun();
     Sniper2_InventoryWeapon_RangedWeapon *GetMainGun();
-    const Asura_Vector_3 &GetTurretAimDirection() const;
-    void SetTurretAimDirection(Asura_Vector_3 &xAimDir);
-    float GetTimeToPlayTurretAnimUntil() const;
-    bool GetTurretAnimDirectionIsLeft() const;
-    void SetTimeToPlayTurretAnimUntil(float fTime);
-    void SetTurretAnimDirectionIsLeft(bool bDirIsLeft);
+
+    // match: 0x015E2590
+    const Asura_Vector_3 &GetTurretAimDirection() const { return m_xTurretAimDir; }
+    // match: 0x0149F9B0
+    void SetTurretAimDirection(Asura_Vector_3 &xAimDir) { m_xTurretAimDir = xAimDir; }
+    // match: 0x015E25D0
+    float GetTimeToPlayTurretAnimUntil() const { return m_fTimeToPlayTurretAnimUntil; }
+    // match: 0x015E2610
+    bool GetTurretAnimDirectionIsLeft() const { return m_bTurretAnimDirectionIsLeft; }
+    // match: 0x014A1070
+    void SetTimeToPlayTurretAnimUntil(float fTime) { m_fTimeToPlayTurretAnimUntil = fTime; }
+    // match: 0x014A10C0
+    void SetTurretAnimDirectionIsLeft(bool bDirIsLeft) { m_bTurretAnimDirectionIsLeft = bDirIsLeft; }
     // match: 0x015F47F0
     virtual const Asura_Vector_3 &GetAimDirection() const { return m_xAimDirection; }
-    void SetAimDirection(Asura_Vector_3 &xAimDir);
+    // match: 0x0149FF30
+    void SetAimDirection(Asura_Vector_3 &xAimDir) { m_xAimDirection = xAimDir; }
     // match: 0x015F4830
     virtual Sniper2_Inventory_System *GetInventorySystem() const { return m_pxInventorySystem; }
     // match: 0x015F4870
@@ -78,7 +105,8 @@ private:
     /* 0x0158 */ Asura_Vector_3 m_xAimDirection;
     /* 0x0164 */ float m_fTimeToPlayTurretAnimUntil;
     /* 0x0168 */ bool m_bTurretAnimDirectionIsLeft;
-public:
-private:
+    enum {
+        CURRENT_TRUCK_CHUNK_VERSION = 1,
+    };
     static Asura_Hashed_List<Sniper2_ServerVehicle_ArmouredCar> s_xList;
 };
