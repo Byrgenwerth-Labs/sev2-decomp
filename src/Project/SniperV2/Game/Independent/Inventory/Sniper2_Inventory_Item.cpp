@@ -417,15 +417,15 @@ bool Sniper2_Inventory_Item::RequestIdling(Sniper2_Inventory_Item::State eSource
 
 
 
+
 // match: 0x016A8DE0
-// stop: relocation CRC differs (ucIgnore scope numbering)
 bool Sniper2_Inventory_Item::RequestNextIdlingState()
 {
 
 
     State eCurrentState = GetCurrentState();
     switch (eCurrentState) {
-    case DEACTIVATING:
+    case DEACTIVATING: {
         if (IsStateValid(INACTIVE)) {
             return RequestStateChange(INACTIVE);
         } else if (IsStateValid(ACTIVATING)) {
@@ -448,8 +448,8 @@ bool Sniper2_Inventory_Item::RequestNextIdlingState()
 
             ASURA_ASSERT(false, "State \"IDLING\" is not valid - you cannot begin idling.");
             return false;
-        }
-    case INACTIVE:
+        } }
+    case INACTIVE: {
         if (IsStateValid(ACTIVATING)) {
             return RequestStateChange(ACTIVATING);
         } else if (IsStateValid(BEGIN_IDLING)) {
@@ -469,8 +469,8 @@ bool Sniper2_Inventory_Item::RequestNextIdlingState()
 
             ASURA_ASSERT(false, "State \"IDLING\" is not valid - you cannot begin idling.");
             return false;
-        }
-    case USING:
+        } }
+    case USING: {
         if (IsStateValid(END_USING)) {
             return RequestStateChange(END_USING);
         } else if (IsStateValid(BEGIN_IDLING)) {
@@ -490,9 +490,9 @@ bool Sniper2_Inventory_Item::RequestNextIdlingState()
 
             ASURA_ASSERT(false, "State \"IDLING\" is not valid - you cannot begin idling.");
             return false;
-        }
+        } }
     case ACTIVATING:
-    case END_USING:
+    case END_USING: {
         if (IsStateValid(BEGIN_IDLING)) {
             return RequestStateChange(BEGIN_IDLING);
         } else if (IsStateValid(IDLING)) {
@@ -508,8 +508,8 @@ bool Sniper2_Inventory_Item::RequestNextIdlingState()
 
             ASURA_ASSERT(false, "State \"IDLING\" is not valid - you cannot begin idling.");
             return false;
-        }
-    case BEGIN_IDLING:
+        } }
+    case BEGIN_IDLING: {
         if (IsStateValid(IDLING)) {
             return RequestStateChange(IDLING);
         } else {
@@ -521,13 +521,13 @@ bool Sniper2_Inventory_Item::RequestNextIdlingState()
 
             ASURA_ASSERT(false, "State \"IDLING\" is not valid - you cannot begin idling.");
             return false;
-        }
-    default:
+        } }
+    default: {
 
 
 
         ASURA_ASSERT(false, "Unexpected state to commence idling from.");
-        return false;
+        return false; }
     }
 }
 
@@ -730,8 +730,8 @@ bool Sniper2_Inventory_Item::RequestUsing(Sniper2_Inventory_Item::State eSourceS
 
 
 
+
 // match: 0x016A9D40
-// stop: relocation CRC differs (ucIgnore scope numbering)
 bool Sniper2_Inventory_Item::RequestNextUsingState()
 {
     State eCurrentState = GetCurrentState();
@@ -741,7 +741,7 @@ bool Sniper2_Inventory_Item::RequestNextUsingState()
     ASURA_ASSERT((GetDestinationState() == USING), "Destination-state has not been set.");
 
     switch (eCurrentState) {
-    case END_IDLING:
+    case END_IDLING: {
         if (IsStateValid(BEGIN_USING)) {
             return RequestStateChange(BEGIN_USING);
         } else if (IsStateValid(USING)) {
@@ -757,8 +757,8 @@ bool Sniper2_Inventory_Item::RequestNextUsingState()
 
             ASURA_ASSERT(false, "State \"USING\" is not valid - you cannot begin usage.");
             return false;
-        }
-    case BEGIN_USING:
+        } }
+    case BEGIN_USING: {
         if (IsStateValid(USING)) {
             return RequestStateChange(USING);
         } else {
@@ -770,13 +770,13 @@ bool Sniper2_Inventory_Item::RequestNextUsingState()
 
             ASURA_ASSERT(false, "State \"USING\" is not valid - you cannot begin usage.");
             return false;
-        }
-    default:
+        } }
+    default: {
 
 
 
         ASURA_ASSERT(false, "Unexpected state to commence usage from.");
-        return false;
+        return false; }
     }
 }
 
@@ -791,8 +791,8 @@ bool Sniper2_Inventory_Item::RequestNextUsingState()
 
 
 
+
 // match: 0x016AA090
-// stop: relocation CRC differs (ucIgnore scope numbering)
 bool Sniper2_Inventory_Item::RequestInactive(Sniper2_Inventory_Item::State eSourceState, const bool bInstant, const unsigned int uTransitionType)
 {
 
@@ -802,12 +802,12 @@ bool Sniper2_Inventory_Item::RequestInactive(Sniper2_Inventory_Item::State eSour
         bSuccess = RequestStateChange(INACTIVE);
     } else {
         switch (eSourceState) {
-        case BEGIN_USING:
+        case BEGIN_USING: {
             if (IsStateValid(USING)) {
                 bSuccess = RequestStateChange(USING);
                 break;
-            }
-        case USING:
+            } }
+        case USING: {
             if (IsStateValid(END_USING)) {
                 bSuccess = RequestStateChange(END_USING);
                 break;
@@ -817,8 +817,8 @@ bool Sniper2_Inventory_Item::RequestInactive(Sniper2_Inventory_Item::State eSour
             } else if (IsStateValid(IDLING)) {
                 bSuccess = RequestStateChange(IDLING);
                 break;
-            }
-        case IDLING:
+            } }
+        case IDLING: {
             if (IsStateValid(END_IDLING)) {
                 bSuccess = RequestStateChange(END_IDLING);
             } else if (IsStateValid(DEACTIVATING)) {
@@ -852,8 +852,8 @@ bool Sniper2_Inventory_Item::RequestInactive(Sniper2_Inventory_Item::State eSour
 
                 ASURA_ASSERT(false, "State \"INACTIVE\" is not valid - you cannot begin deactivating.");
             }
-            break;
-        case ACTIVATING:
+            break; }
+        case ACTIVATING: {
             if (IsStateValid(IDLING)) {
                 bSuccess = RequestStateChange(IDLING);
             } else if (IsStateValid(END_IDLING)) {
@@ -877,11 +877,11 @@ bool Sniper2_Inventory_Item::RequestInactive(Sniper2_Inventory_Item::State eSour
 
                 ASURA_ASSERT(false, "State \"INACTIVE\" is not valid - you cannot begin deactivating.");
             }
-            break;
+            break; }
         case BEGIN_IDLING:
-        case END_USING:
-            break;
-        default:
+        case END_USING: {
+            break; }
+        default: {
 
 
 
@@ -889,7 +889,7 @@ bool Sniper2_Inventory_Item::RequestInactive(Sniper2_Inventory_Item::State eSour
 
 
             ASURA_ASSERTF(false, "Unexpected state to commence deactivation from (state %u, item 0x%08x)", eSourceState, GetItemBlueprintHash());
-            break;
+            break; }
         }
     }
 
@@ -917,8 +917,8 @@ bool Sniper2_Inventory_Item::RequestInactive(Sniper2_Inventory_Item::State eSour
 
 
 
+
 // match: 0x016AA500
-// stop: relocation CRC differs (ucIgnore scope numbering)
 bool Sniper2_Inventory_Item::RequestNextInactiveState()
 {
 
@@ -926,7 +926,7 @@ bool Sniper2_Inventory_Item::RequestNextInactiveState()
     State eCurrentState = GetCurrentState();
     switch (eCurrentState) {
     case END_IDLING:
-    case END_USING:
+    case END_USING: {
         if (IsStateValid(DEACTIVATING)) {
             return RequestStateChange(DEACTIVATING);
         } else if (IsStateValid(INACTIVE)) {
@@ -941,8 +941,8 @@ bool Sniper2_Inventory_Item::RequestNextInactiveState()
 
             ASURA_ASSERT(false, "State \"INACTIVE\" is not valid - you cannot begin deactivating.");
             return false;
-        }
-    case DEACTIVATING:
+        } }
+    case DEACTIVATING: {
         if (IsStateValid(INACTIVE)) {
             return RequestStateChange(INACTIVE);
         } else {
@@ -954,13 +954,13 @@ bool Sniper2_Inventory_Item::RequestNextInactiveState()
 
             ASURA_ASSERT(false, "State \"INACTIVE\" is not valid - you cannot begin deactivating.");
             return false;
-        }
-    default:
+        } }
+    default: {
 
 
 
         ASURA_ASSERTF(false, "Unexpected state to progress deactivation from (state %u, item 0x%08x)", eCurrentState, GetItemBlueprintHash());
-        return false;
+        return false; }
     }
 }
 
@@ -1102,8 +1102,8 @@ void Sniper2_Inventory_Item::InitialiseFromBlueprint()
 }
 
 
+
 // match: 0x016AB650
-// stop: relocation CRC differs (ucIgnore scope numbering)
 Sniper2_Inventory_Item *Sniper2_Inventory_Item::CreateItemFromBlueprint(unsigned int uBPHash, Sniper2_Inventory_Group &xGroup)
 {
 
@@ -1113,35 +1113,35 @@ Sniper2_Inventory_Item *Sniper2_Inventory_Item::CreateItemFromBlueprint(unsigned
     if (pxBlueprint != NULL) {
         SNIPER2_WEAPON_TYPE eWeaponType = static_cast<SNIPER2_WEAPON_TYPE>(pxBlueprint->GetParameterAsInt(0x51DDE356, 0));
         switch (eWeaponType) {
-        case SNIPER2_WT_UNSET:
+        case SNIPER2_WT_UNSET: {
 
 
 
             pxItem = new Sniper2_InventoryItem_Health(xGroup, uBPHash);
-            break;
+            break; }
         case SNIPER2_WT_RPG:
         case SNIPER2_WT_GRENADE:
-        case SNIPER2_WT_ROCK:
+        case SNIPER2_WT_ROCK: {
 
 
             pxItem = new Sniper2_InventoryItem_Projectile(xGroup, uBPHash);
-            break;
-        case SNIPER2_WT_TRIPMINE:
+            break; }
+        case SNIPER2_WT_TRIPMINE: {
 
 
             pxItem = new Sniper2_InventoryItem_TripMine(xGroup, uBPHash);
-            break;
+            break; }
         case SNIPER2_WT_MINE:
-        case SNIPER2_WT_TNT:
+        case SNIPER2_WT_TNT: {
 
 
             pxItem = new Sniper2_InventoryItem_Trap(xGroup, uBPHash);
-            break;
-        default:
+            break; }
+        default: {
 
 
             ASURA_ASSERT(0, "item has unexpected weapon type");
-            break;
+            break; }
         }
     }
 
@@ -1364,23 +1364,23 @@ bool Sniper2_Inventory_Item::RequestEndUsage(const bool bInstant, const unsigned
 
 
 
+
 // match: 0x016AC680
-// stop: relocation CRC differs (ucIgnore scope numbering)
 bool Sniper2_Inventory_Item::RequestActivation(const bool bInstant, const unsigned int uTransitionType)
 {
 
 
     switch (m_eCurrentState) {
     case INACTIVE:
-    case DEACTIVATING:
-        return RequestIdling(bInstant, uTransitionType);
+    case DEACTIVATING: {
+        return RequestIdling(bInstant, uTransitionType); }
     case ACTIVATING:
     case BEGIN_IDLING:
     case IDLING:
     case END_IDLING:
     case BEGIN_USING:
     case USING:
-    case END_USING:
+    case END_USING: {
         if (m_eDestinationState == INACTIVE) {
             if (GetCanUseIdling(bInstant, uTransitionType)) {
                 m_eDestinationState = IDLING;
@@ -1388,8 +1388,8 @@ bool Sniper2_Inventory_Item::RequestActivation(const bool bInstant, const unsign
             return true;
         } else {
             return true;
-        }
-    default:
+        } }
+    default: {
 
 
 
@@ -1402,7 +1402,7 @@ bool Sniper2_Inventory_Item::RequestActivation(const bool bInstant, const unsign
 
 
         ASURA_ASSERT(false, "Unexpected state found during activation.");
-        return false;
+        return false; }
     }
 }
 
@@ -1416,25 +1416,25 @@ bool Sniper2_Inventory_Item::RequestActivation(const bool bInstant, const unsign
 
 
 
+
 // match: 0x016AC810
-// stop: relocation CRC differs (ucIgnore scope numbering)
 bool Sniper2_Inventory_Item::RequestDeactivation(const bool bInstant, const unsigned int uTransitionType)
 {
 
 
     switch (m_eCurrentState) {
-    case INACTIVE:
+    case INACTIVE: {
         if (m_bHasNewState) {
             m_bHasNewState = false;
             m_eNewState = m_eCurrentState;
         }
-        if (m_xParentGroup.GetCurrentItem() == GetItemBlueprintHash()) {
-            if (!m_xParentGroup.IsAnyItemActive()) {
-                m_xParentGroup.FakeActivate();
-            }
+        if (m_xParentGroup.GetCurrentItem() == GetItemBlueprintHash() &&
+            !m_xParentGroup.IsAnyItemActive()) {
+            m_xParentGroup.FakeActivate();
         }
-        return true;
-    case DEACTIVATING:
+
+        return true; }
+    case DEACTIVATING: {
         if (m_bHasNewState) {
 
 
@@ -1444,16 +1444,16 @@ bool Sniper2_Inventory_Item::RequestDeactivation(const bool bInstant, const unsi
             return false;
         } else {
             return true;
-        }
+        } }
     case ACTIVATING:
     case BEGIN_IDLING:
     case IDLING:
     case END_IDLING:
     case BEGIN_USING:
     case USING:
-    case END_USING:
-        return RequestInactive(bInstant, uTransitionType);
-    default:
+    case END_USING: {
+        return RequestInactive(bInstant, uTransitionType); }
+    default: {
 
 
 
@@ -1463,7 +1463,7 @@ bool Sniper2_Inventory_Item::RequestDeactivation(const bool bInstant, const unsi
 
 
         ASURA_ASSERT(false, "Unexpected state found during deactivation.");
-        return false;
+        return false; }
     }
 }
 
