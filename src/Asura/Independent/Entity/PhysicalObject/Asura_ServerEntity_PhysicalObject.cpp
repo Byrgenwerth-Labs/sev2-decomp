@@ -642,8 +642,8 @@ void Asura_ServerEntity_PhysicalObject::Update()
 }
 
 
-
 // match: 0x00E347C0
+// stop: ucIgnore local-static scope ordinal (?M vs target ?O: 2 scopes with no code before line 781); bytes identical
 void Asura_ServerEntity_PhysicalObject::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
 
@@ -737,10 +737,10 @@ void Asura_ServerEntity_PhysicalObject::WriteToChunkStream(Asura_Chunk_Stream &x
 
 
 
-    {
-    }
-    {
-    }
+
+
+
+
 
 
 
