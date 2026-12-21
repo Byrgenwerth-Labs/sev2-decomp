@@ -1194,18 +1194,25 @@ void Asura_Physics_Ragdoll::SetFlagsOfPolysToIgnore(const unsigned short usFlags
 // match: 0x01110490
 void Asura_Physics_Ragdoll::DebugRender()
 {
+
     unsigned int uNumberOfCollisionObjects = m_pxRagdollDesc->GetNumberOfCollisionObjects();
+
     unsigned int uColour = 0xFFFF0000;
+
     if (IsAsleep())
     {
         uColour = 0xFFFF00FF;
     }
+
     Asura_Primitive_Render::DrawBoundingBoxWorld(GetBroadphaseAABB(), Asura_Maths::ZeroVector3, Asura_Maths::IdentityMatrix3x3, uColour);
+
     for (unsigned int u = 0; u < uNumberOfCollisionObjects; ++u)
     {
         const Asura_Physics_Ragdoll_Desc_CollisionObject &xDesc = m_pxRagdollDesc->GetCollisionObject(u);
         const Asura_Physics_Ragdoll_CollisionObject &xInstance = m_pxCollisionObjects[u];
+
         Asura_AVector3 xExtents = xDesc.GetCollisionExtents();
+
         if (xInstance.GetIgnoreObjects())
         {
             uColour = 0xFF00007F;
@@ -1213,37 +1220,30 @@ void Asura_Physics_Ragdoll::DebugRender()
         else if (IsAsleep())
         {
             uColour = 0xFFFF00FF;
-        }
-        else
-        {
+
+        } else {
+
             uColour = 0xFFFF0000;
         }
-        if (xDesc.GetCollisionProxyType() == Asura_Physics_Ragdoll_Desc_CollisionObject::COLLISION_SPHERE)
+
+        switch (xDesc.GetCollisionProxyType())
         {
-            Asura_Primitive_Render::DrawSphereWorld(Asura_Vector_3(xInstance.GetPosition()), xExtents.GetX(), uColour, 8, 8);
-        }
-        else
-        {
-            Asura_Primitive_Render::DrawCapsuleWorld(xInstance.GetPosition(), xInstance.GetOrientation(), xExtents, uColour);
+            default:
+            {
+
+                Asura_Primitive_Render::DrawSphereWorld(Asura_Vector_3(xInstance.GetPosition()), xExtents.GetX(), uColour, 16, 8);
+                break;
+            }
+            case Asura_Physics_Ragdoll_Desc_CollisionObject::COLLISION_CAPSULE:
+            {
+                Asura_Primitive_Render::DrawCapsuleWorld(xInstance.GetPosition(), xInstance.GetOrientation(), xExtents, uColour);
+                break;
+            }
         }
     }
+
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x011108B0
 unsigned int Asura_Physics_Ragdoll::FindNearestObject(const Asura_AVector3 &xPosition) const
 {
