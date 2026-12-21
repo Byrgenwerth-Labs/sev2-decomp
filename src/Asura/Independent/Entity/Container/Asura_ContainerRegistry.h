@@ -46,28 +46,106 @@ private:
     /* 0x0184 */ Asura_ServerEntity_Container *(__cdecl *m_pfnServerEntityCreateFn)(unsigned int);
 };
 
-// pdbx: class template (2 instances in PDB); trait-varying methods omitted
-template <typename T>
-class Asura_ContainerRegisterClientEntity {
-public:
-    Asura_ContainerRegisterClientEntity(bool);
-    // pdbx: omitted 1 method(s) with varying/trait-dependent signatures
-};
 
-// pdbx: class template (20 instances in PDB)
-template <typename T>
-class Asura_ContainerRegisterClientInstance {
-public:
-    Asura_ContainerRegisterClientInstance(bool);
-    static Asura_ClientContainerInstance *CreateInstance(const Asura_Container &, Asura_ContainerInterface_ClientInstance &, Asura_ClientContainerInstance *);
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // pdbx: class template (20 instances in PDB)
 template <typename T>
 class Asura_ContainerRegisterContainer {
 public:
-    Asura_ContainerRegisterContainer(bool);
-    static Asura_Container *Create();
+
+    Asura_ContainerRegisterContainer(bool bProjectOverride)
+    {
+        Asura_ContainerRegistry::GetInstance().AddAsuraContainer(T::s_uClassification, Create, bProjectOverride);
+    }
+
+    static Asura_Container *Create() { return new T; }
+};
+
+
+
+// pdbx: class template (2 instances in PDB)
+
+template <typename T>
+class Asura_ContainerRegisterClientEntity {
+public:
+
+    Asura_ContainerRegisterClientEntity(bool bProjectOverride)
+    {
+        Asura_ContainerRegistry::GetInstance().AddClientEntity(Create, bProjectOverride);
+    }
+
+    static Asura_ClientEntity_Container *Create() { return new T; }
+};
+
+
+
+
+// pdbx: class template (20 instances in PDB)
+
+template <typename T>
+class Asura_ContainerRegisterClientInstance {
+public:
+
+    Asura_ContainerRegisterClientInstance(bool bProjectOverride)
+    {
+        Asura_ContainerRegistry::GetInstance().AddClientInstance(T::ContainerType::s_uClassification, CreateInstance, bProjectOverride);
+    }
+
+
+
+    static Asura_ClientContainerInstance *CreateInstance(const Asura_Container &xContainer, Asura_ContainerInterface_ClientInstance &xInterface, Asura_ClientContainerInstance *pxParent)
+    {
+        return new T(static_cast<const typename T::ContainerType &>(xContainer), xInterface, pxParent);
+    }
 };
 
 // pdbx: class template (2 instances in PDB); trait-varying methods omitted
