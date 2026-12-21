@@ -69,28 +69,28 @@ void Asura_SpawnTypeBlueprintAndWeight::ReadFromChunkStream(Asura_Chunk_Stream &
 {
     unsigned int uVersion;
     xStream >> uVersion;
-    switch (uVersion) {
-    case 1:
-        xStream >> m_uBPHashID;
-        xStream >> m_uBPTypeHashID;
-        xStream >> m_fWeight;
-        xStream >> m_uBTHashID;
-        break;
-    case 0:
-        xStream >> m_uBPHashID;
-        xStream >> m_uBPTypeHashID;
-        xStream >> m_fWeight;
-        break;
-    default:
+
+    if (uVersion <= uCURRENT_CHUNK_VERSION)
+    {
+        if (uVersion == 1u)
+        {
+            xStream >> m_uBPHashID;
+            xStream >> m_uBPTypeHashID;
+            xStream >> m_fWeight;
+            xStream >> m_uBTHashID;
+        }
+        else if (uVersion == 0u)
+        {
+            xStream >> m_uBPHashID;
+            xStream >> m_uBPTypeHashID;
+            xStream >> m_fWeight;
+        }
+    }
+    else
+    {
         ASURA_ASSERTF(false, "Asura_SpawnTypeBlueprintAndWeight::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
-        break;
     }
 }
-
-
-
-
-
 // match: 0x00DF84C0
 void Asura_SpawnTypeBlueprintAndWeight::Reset()
 {
