@@ -326,7 +326,7 @@ public:
     }
     // match: 0x012EACC0
     Asura_ListElt<T> *Insert_Before(Asura_ListElt<T> *pxElt, const T &xNew) { return InsertBefore(pxElt, xNew); }
-
+    // match: 0x00FBEC60
     Asura_ListElt<T> *InsertBefore(Asura_ListElt<T> *pxElt, const T &xNew)
     {
         if (pxElt)
@@ -339,10 +339,10 @@ public:
                 pxNew->SetPrev(pxElt->Prev());
                 pxElt->SetPrev(pxNew);
             }
-            else
-            {
+            else {
                 pxElt->m_pxPrev = new Asura_ListElt<T>(xNew, pxElt, pxElt->m_pxPrev);
             }
+
 
             if (pxElt->m_pxPrev && !pxElt->m_pxPrev->m_pxPrev)
             {
@@ -629,8 +629,8 @@ public:
 
 
 
-
     // match: 0x00FBE540
+    // stop: target has one jmp fewer before Back() than goto-into-loop form gives (116 vs 114 bytes), as Asura_LinkList_It::Next
     void Next()
     {
         if (m_pxCurrentNode != NULL) {

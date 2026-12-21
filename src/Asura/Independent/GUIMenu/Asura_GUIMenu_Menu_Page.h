@@ -300,3 +300,15 @@ inline bool Asura_GUIMenu_Menu_Page::IsRenderToTexture() { return m_bRenderToTex
 
 // match: 0x00FB1D60
 inline Asura_RGBA Asura_GUIMenu_Menu_Page::GetClearColour() { return m_xClearColour; }
+
+// match: 0x00FB6230
+inline unsigned int Asura_GUIMenu_Menu_Page::GetActiveWidgetHash() const { return m_uHashActiveWidget; }
+// match: 0x00FB8980
+inline int Asura_GUIMenu_Menu_Page::CompareMenuPagePriorities(Asura_GUIMenu_Menu_Page *pxOne, Asura_GUIMenu_Menu_Page *pxTwo)
+{
+    return ComparePriorities(pxOne->GetDisplayPriority(), pxTwo->GetDisplayPriority());
+}
+// match: 0x00FB8B00
+inline Asura_GUIMenu_Menu_Page::DisplayPriority Asura_GUIMenu_Menu_Page::GetMinRenderPriority() { return s_eMinRenderPriority; }
+// match: 0x00FBC080
+inline bool Asura_GUIMenu_Menu_Page::GetAllowedFocus() { return m_bAllowedFocus; }

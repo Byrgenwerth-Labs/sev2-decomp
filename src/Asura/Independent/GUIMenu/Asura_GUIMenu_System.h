@@ -77,11 +77,11 @@ struct Asura_GUIMenu_Defered_Menu_Link {
     /* 0x0000 */ Asura_GUIMenu_Menu_Page *pxMenuPage;
     /* 0x0004 */ Asura_GUIMenu_Menu_Page *pxWaitForMenuPageToClose;
 };
-
 // pdbx: 0xEFB7, 8 bytes, vtable 0x0196D668
 class Asura_GUIMenu_RenderTargetData {
 public:
     Asura_GUIMenu_RenderTargetData();
+    // match: 0x00FB0D40
     virtual ~Asura_GUIMenu_RenderTargetData() {} // vtable +0x00
     const Asura_String *GetTextureRTName() const;
     void Shutdown() { Platform_Shutdown(); }
@@ -90,6 +90,7 @@ public:
     void SwitchToUsingRenderTarget() { Platform_SwitchToUsingRenderTarget(); }
     void SwitchToUsingPlaceHolderTexture() { Platform_SwitchToUsingPlaceHolderTexture(); }
     void SetRenderTarget(Asura_RGBA &xClearColour) { Platform_SetRenderTarget(xClearColour); }
+    // match: 0x00FB1BE0
     void ResolveRenderTarget() { Platform_ResolveRenderTarget(); }
 private:
     virtual void Platform_SwitchToUsingRenderTarget() = 0; // vtable +0x04
@@ -99,7 +100,6 @@ private:
     virtual void Platform_ResolveRenderTarget() = 0; // vtable +0x14
     /* 0x0004 */ int m_iTextureRTIndex;
 };
-
 // pdbx: 0x247C4, 1 bytes
 class Asura_GUIMenu_System {
 public:

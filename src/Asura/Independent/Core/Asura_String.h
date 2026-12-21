@@ -664,16 +664,16 @@ public:
 
 
 
+    // match: 0x00FBBEC0
+    void Truncate(int iMaxLength)
+    {
+        if (iMaxLength < LengthInCharacters) {
 
-
-    void Truncate(int);
-
-
-
-
-
-
-
+            Buffer[iMaxLength] = 0;
+            LengthInCharacters = iMaxLength;
+            MemoryAllocatedInBytes = LengthInCharacters + 1;
+        }
+    }
 
 
 
