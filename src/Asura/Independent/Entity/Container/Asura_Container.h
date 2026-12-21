@@ -242,7 +242,7 @@ protected:
 // pdbx: 0x24862, 28 bytes, vtable 0x0195E5A0
 class Asura_Container_SoundEvent : public Asura_Container {
 public:
-    static const unsigned int s_uClassification;
+    static const unsigned int s_uClassification = AsuraContainerClass_SoundEvent;
     Asura_Container_SoundEvent();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
@@ -266,7 +266,7 @@ public:
         /* 0x0002 */ short m_sFirstBlueprint;
         /* 0x0004 */ short m_sLastBlueprint;
     };
-    static const unsigned int s_uClassification;
+    static const unsigned int s_uClassification = AsuraContainerClass_Collection;
     typedef Asura_Collection_Vector<unsigned int> ChildCollection;
     typedef Asura_Iterator_RandomAccess<Asura_Collection_Vector<unsigned int> > ChildIterator;
     typedef Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<unsigned int> > ChildConstIterator;
@@ -311,13 +311,13 @@ protected:
     /* 0x0050 */ unsigned int m_uCollectionFlags;
 public:
 protected:
-    /* 0x0054 */ Asura_Container_Collection::CachedChildData m_xCachedData;
+    /* 0x0054 */ mutable Asura_Container_Collection::CachedChildData m_xCachedData;
 };
 
 // pdbx: 0x24865, 64 bytes, vtable 0x0195DD90
 class Asura_Container_Attachment : public Asura_Container {
 public:
-    static const unsigned int s_uClassification;
+    static const unsigned int s_uClassification = AsuraContainerClass_Attachment;
     Asura_Container_Attachment();
     virtual unsigned int GetNumInputs() const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
@@ -340,13 +340,13 @@ protected:
     /* 0x001C */ Asura_Vector_3 m_xAttachPosition;
     /* 0x0028 */ Asura_Quat m_xAttachQuat;
     /* 0x0038 */ unsigned int m_uAttachmentFlags;
-    /* 0x003C */ unsigned int m_uCachedChildClass;
+    /* 0x003C */ mutable unsigned int m_uCachedChildClass;
 };
 
 // pdbx: 0x24866, 108 bytes, vtable 0x0195E5C8
 class Asura_Container_PFX : public Asura_Container {
 public:
-    static const unsigned int s_uClassification;
+    static const unsigned int s_uClassification = AsuraContainerClass_PFX;
     Asura_Container_PFX();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
@@ -384,7 +384,7 @@ public:
 // pdbx: 0x24867, 52 bytes, vtable 0x0195E5F0
 class Asura_Container_Corona : public Asura_Container {
 public:
-    static const unsigned int s_uClassification;
+    static const unsigned int s_uClassification = AsuraContainerClass_Corona;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     bool HasNoDistanceFadeOut() const;
@@ -424,7 +424,7 @@ public:
 // pdbx: 0x24868, 144 bytes, vtable 0x0195E618
 class Asura_Container_LightShaft : public Asura_Container {
 public:
-    static const unsigned int s_uClassification;
+    static const unsigned int s_uClassification = AsuraContainerClass_LightShaft;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     bool IsUsingStrobe() const;
@@ -474,7 +474,7 @@ public:
 // pdbx: 0x24869, 124 bytes, vtable 0x0195E640
 class Asura_Container_Projector : public Asura_Container {
 public:
-    static const unsigned int s_uClassification;
+    static const unsigned int s_uClassification = AsuraContainerClass_Projector;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     const Asura_Container_Projector_Param &GetParam() const;
@@ -518,7 +518,7 @@ public:
 // pdbx: 0x2486A, 132 bytes, vtable 0x0195E668
 class Asura_Container_Photon : public Asura_Container {
 public:
-    static const unsigned int s_uClassification;
+    static const unsigned int s_uClassification = AsuraContainerClass_Photon;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     const Asura_Container_Photon_Param &GetParam() const;
@@ -531,7 +531,7 @@ protected:
 // pdbx: 0x2486B, 36 bytes, vtable 0x0195E08C
 class Asura_Container_Strobe : public Asura_Container {
 public:
-    static const unsigned int s_uClassification;
+    static const unsigned int s_uClassification = AsuraContainerClass_Strobe;
     Asura_Container_Strobe();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
@@ -576,7 +576,7 @@ public:
 // pdbx: 0x2486C, 68 bytes, vtable 0x0195E690
 class Asura_Container_GraphColour : public Asura_Container {
 public:
-    static const unsigned int s_uClassification;
+    static const unsigned int s_uClassification = AsuraContainerClass_GraphColour;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     const Asura_Container_GraphColour_Param &GetParam() const;
@@ -587,7 +587,7 @@ protected:
 // pdbx: 0x2486D, 32 bytes, vtable 0x0195E18C
 class Asura_Container_Health : public Asura_Container {
 public:
-    static const unsigned int s_uClassification;
+    static const unsigned int s_uClassification = AsuraContainerClass_Health;
     Asura_Container_Health();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
@@ -625,7 +625,7 @@ public:
 // pdbx: 0x2486E, 44 bytes, vtable 0x0195E6B8
 class Asura_Container_Physics : public Asura_Container {
 public:
-    static const unsigned int s_uClassification;
+    static const unsigned int s_uClassification = AsuraContainerClass_Physics;
     Asura_Container_Physics();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
@@ -643,7 +643,7 @@ protected:
 // pdbx: 0x24864, 24 bytes, vtable 0x0195E6E0
 class Asura_Container_Blueprint : public Asura_Container {
 public:
-    static const unsigned int s_uClassification;
+    static const unsigned int s_uClassification = AsuraContainerClass_Blueprint;
     Asura_Container_Blueprint();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
@@ -655,7 +655,7 @@ protected:
 // pdbx: 0x2486F, 32 bytes, vtable 0x0195E2C0
 class Asura_Container_RadialForce : public Asura_Container {
 public:
-    static const unsigned int s_uClassification;
+    static const unsigned int s_uClassification = AsuraContainerClass_RadialForce;
     Asura_Container_RadialForce();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
@@ -678,7 +678,7 @@ public:
         ASURA_CONTAINER_LINEARFORCE_FLAG_APPLY_OTHERS = 2,
         ASURA_CONTAINER_LINEARFORCE_FLAG_APPLY_THIS = 4,
     };
-    static const unsigned int s_uClassification;
+    static const unsigned int s_uClassification = AsuraContainerClass_LinearForce;
     Asura_Container_LinearForce();
     virtual ~Asura_Container_LinearForce();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
@@ -750,7 +750,7 @@ protected:
 // pdbx: 0x24872, 56 bytes, vtable 0x0195E3EC
 class Asura_Container_TwoBodyConstraint : public Asura_Container_BaseConstraint {
 public:
-    static const unsigned int s_uClassification;
+    static const unsigned int s_uClassification = AsuraContainerClass_TwoBodyConstraint;
     Asura_Container_TwoBodyConstraint();
     virtual ~Asura_Container_TwoBodyConstraint();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
@@ -765,7 +765,7 @@ protected:
 // pdbx: 0x24873, 52 bytes, vtable 0x0195E48C
 class Asura_Container_OneBodyConstraint : public Asura_Container_BaseConstraint {
 public:
-    static const unsigned int s_uClassification;
+    static const unsigned int s_uClassification = AsuraContainerClass_OneBodyConstraint;
     Asura_Container_OneBodyConstraint();
     virtual ~Asura_Container_OneBodyConstraint();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
@@ -779,7 +779,7 @@ protected:
 class Asura_Container_WaypointBlocker : public Asura_Container {
 public:
     typedef Asura_Container PARENT;
-    static const unsigned int s_uClassification;
+    static const unsigned int s_uClassification = AsuraContainerClass_WaypointBlocker;
     Asura_Container_WaypointBlocker();
     virtual ~Asura_Container_WaypointBlocker();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
