@@ -462,12 +462,12 @@ public:
     bool IsUsingCrate() const;
     void SetIsUsingCrate(bool bUsing);
     void SetUsingCrateGuid(unsigned int uCrateGuid);
+    // match: 0x01644950
     unsigned int GetSkinHashIDByIndex(unsigned int uIndex) const { return m_auCharacterSkinHashID[uIndex]; }
     void SetSkinHashIDByIndex(unsigned int, unsigned int);
     unsigned int GetFaceHash() const;
     void SetBulletCamActive(const bool);
     // match: 0x01713080
-    // Sniper2_ClientEntity_Actor::GetSpawnTimeStamp
     float GetSpawnTimeStamp() { return m_fSpawnTimeStamp; }
     // match: 0x015BC440
     static float GetImpactCameraOffset(Sniper2_Fall_Type eType) { return s_afImpactCamMinOffset[eType]; }

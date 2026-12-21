@@ -57,6 +57,7 @@ public:
     unsigned int GetActiveWidgetHash() const;
     // match: 0x00FA1040
     Asura_GUIMenu_Root *GetActiveWidget() { return m_pxActiveWidget; }
+    // match: 0x0165B930
     const Asura_GUIMenu_Root *GetActiveWidget() const { return m_pxActiveWidget; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion);
     const Asura_Vector_2 &GetVirtualSize() const;

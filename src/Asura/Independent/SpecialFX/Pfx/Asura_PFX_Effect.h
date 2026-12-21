@@ -113,7 +113,9 @@ public:
     // match: 0x011EFD70
     unsigned int GetCameraFlags() { return m_ucCameraFlags; }
     void SetDesiredCameraFlags(unsigned char ucFlags);
+    // match: 0x01698040
     bool IsRunning() const { return GetState() == ASURA_PFX_EFFECT_RUNNING; }
+    // match: 0x016980A0
     bool IsStopping() const { return GetState() == ASURA_PFX_EFFECT_STOPPING; }
     bool IsStandingBy() const;
     // match: 0x01202100
@@ -225,8 +227,6 @@ private:
     /* 0x0004 */ Asura_Vector_3 m_xStart;
     /* 0x0010 */ Asura_Vector_3 m_xPath;
 };
-
-
 
 
 
