@@ -2678,18 +2678,18 @@ bool Asura_GUIMenu_System::RemoveFromMenuList(Asura_GUIMenu_Menu_Page *pxMenuPag
             s_apxMenuPages[u] = NULL;
             s_aucMenuPageUsageFlags[u] = 0;
             bCopy = true;
-        } else {
+            continue;
+        }
 
+        if (bCopy == true) {
 
-            if (bCopy == true) {
-
-                s_apxMenuPages[u - 1] = s_apxMenuPages[u];
-                s_aucMenuPageUsageFlags[u - 1] = s_aucMenuPageUsageFlags[u];
-                s_apxMenuPages[u] = NULL;
-                s_aucMenuPageUsageFlags[u] = 0;
-            }
+            s_apxMenuPages[u - 1] = s_apxMenuPages[u];
+            s_aucMenuPageUsageFlags[u - 1] = s_aucMenuPageUsageFlags[u];
+            s_apxMenuPages[u] = NULL;
+            s_aucMenuPageUsageFlags[u] = 0;
         }
     }
+
     if (bCopy == true) {
         s_uMenuPageCount--;
     }
@@ -2829,9 +2829,20 @@ void Asura_GUIMenu_System::SetControlMapIndexToUse(unsigned int uControllerIndex
 }
 
 // match: 0x00FB7620
-// stop: incomplete: needs #include "Core/Asura_LocalisedText.h" and "Core/Asura_HashedLocalisedText.h"
+
 void Asura_GUIMenu_System::LoadMenuText(const char *szFilename, unsigned int uTextPageHash, int iLang, bool bReload)
 {
+    char szFullFilename[50];
+    ASURA_ASSERT(!bReload, "Shouldn't be attempting to reload outside of tools");
+
+    if (iLang <= 0) {
+
+        iLang = Asura_LocalisedText::GetCurrentLanguage();
+    }
+
+
+
+    Asura_PrintfToBfr(szFullFilename, "Text\\%s_%s.asr", 50, true, szFilename, Asura_LocalisedText::GetTwoCharCodeForLang(static_cast<Asura_LocalisedText_Language>(iLang)));
 
 
 
@@ -2855,6 +2866,11 @@ void Asura_GUIMenu_System::LoadMenuText(const char *szFilename, unsigned int uTe
 
 
 
+    if (Asura_HashedLocalisedText::GetPage(uTextPageHash) == NULL) {
+
+
+        Asura_ChunkLoading_System::LoadAsuraFile(szFullFilename, NULL);
+    }
 
 
 
@@ -2863,23 +2879,7 @@ void Asura_GUIMenu_System::LoadMenuText(const char *szFilename, unsigned int uTe
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    s_iLanguage = iLang;
 
 }
 
@@ -2952,10 +2952,10 @@ const char *Asura_GUIMenu_System::GetGenericAudioDataPath()
     return "GUIMenu\\GUIAudio.asr";
 }
 // match: 0x00FB78C0
-// stop: incomplete: needs #include "ChunkSystem/Asura_Chunk_Loaders.h"
+
 void Asura_GUIMenu_System::LoadGenericAudioData()
 {
-
+    Asura_ChunkLoading_System::LoadAsuraFile(GetGenericAudioDataPath(), NULL);
 }
 
 
@@ -3072,14 +3072,13 @@ bool Asura_GUIMenu_System::ConsoleCmd_PlayMusicTrack(const char *szMusicName, bo
 {
 
 
-    if (!bHelp) {
-        if (bInterrogate) {
-            Asura_CommandConsole::Printf("Plays a music name with the specified name.");
+    if (bHelp || bInterrogate) {
 
-        } else {
+        Asura_CommandConsole::Printf("Plays a music name with the specified name.");
 
-            ASURA_ASSERT(false, "Asura_Dynamic_Music_System::PlayTrack is depracated");
-        }
+    } else {
+
+        ASURA_ASSERT(false, "Asura_Dynamic_Music_System::PlayTrack is depracated");
     }
     return true;
 }
@@ -3088,7 +3087,9 @@ bool Asura_GUIMenu_System::ConsoleCmd_PlayMusicTrack(const char *szMusicName, bo
 bool Asura_GUIMenu_System::ConsoleCmd_StopMusic(bool bHelp)
 {
     if (bHelp) {
+
         Asura_CommandConsole::Printf("Stops the current music from playing.");
+
     } else {
 
 
@@ -3096,36 +3097,35 @@ bool Asura_GUIMenu_System::ConsoleCmd_StopMusic(bool bHelp)
     }
     return true;
 }
-
 // match: 0x00FB7E40
 
 bool Asura_GUIMenu_System::ConsoleCmd_OpenMenuPage(const char *szMenuName, bool bInterrogate, bool bHelp)
 {
-    if (!bHelp) {
-        if (bInterrogate) {
-            Asura_CommandConsole::Printf("Opens a menu page with the given name. Never sets back link");
+    if (bHelp || bInterrogate) {
 
-        } else {
+        Asura_CommandConsole::Printf("Opens a menu page with the given name. Never sets back link");
 
-            Asura_GUIMenu_System::OpenMenuPage(Asura_GetHashID(szMenuName), true, false);
-        }
+    } else {
+
+        OpenMenuPage(Asura_GetHashID(szMenuName), true, false);
     }
     return true;
 }
 // match: 0x00FB7ED0
-
 bool Asura_GUIMenu_System::ConsoleCmd_ChangeMenuPage(const char *szMenuName, bool bInterrogate, bool bHelp)
 {
-    if (!bHelp) {
-        if (bInterrogate) {
-            Asura_CommandConsole::Printf("Opens menu page with the given name and closes current one. Never sets back link");
-        } else {
-            Asura_GUIMenu_System::CloseMenuPage(Asura_GUIMenu_System::GetFocusedMenuHashID(), false);
-            Asura_GUIMenu_System::OpenMenuPage(Asura_GetHashID(szMenuName), true, false);
-        }
+    if (bHelp || bInterrogate) {
+
+        Asura_CommandConsole::Printf("Opens menu page with the given name and closes current one. Never sets back link");
+
+    } else {
+
+        CloseMenuPage(GetFocusedMenuHashID(), false);
+        OpenMenuPage(Asura_GetHashID(szMenuName), true, false);
     }
     return true;
 }
+
 // match: 0x00FB7F70
 
 void Asura_GUIMenu_System::SetAutoMenuSizes(float fWidth, float fHeight)
