@@ -560,7 +560,7 @@ public:
 
 
     // match: 0x00CE82F0
-    bool Contains(const char *szString, int *piPositionInString) const
+    bool Contains(const char *szString, int *piPositionInString = NULL) const
     {
         return Asura_StringUtil::Contains(Buffer, szString, piPositionInString);
     }
