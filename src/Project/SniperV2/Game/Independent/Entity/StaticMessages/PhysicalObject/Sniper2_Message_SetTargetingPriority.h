@@ -6,7 +6,7 @@ class Asura_Chunk_Stream;
 
 class Sniper2_Message_SetTargetingPriority : public Asura_StaticMessage_Base {
     typedef Asura_StaticMessage_Base PARENT;
-
+public:
     enum SNIPER2_TARGETING_PRIORITIES {
         SNIPER2_TARGETING_PRIORITISE = 0,
         SNIPER2_TARGETING_IGNORE = 1,
@@ -28,11 +28,34 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x015159E0
     int GetDataSize(Asura_StaticMessage *pxStaticMessage) const { return sizeof(*this); }
 
+    // match: 0x0144D190
     int GetTargetingPriority() const { return m_iTargetingPriority; }
+    // match: 0x0144D1D0
     int GetTargetType() const { return m_iTargetType; }
+    // match: 0x014BE890
     unsigned int GetAllegiance() const { return m_uFaction; }
+    // match: 0x0144D210
     unsigned int GetSpecificGuid() const { return m_uSpecificGuid; }
 
 private:

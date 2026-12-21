@@ -4,7 +4,7 @@
 #include "Entity/Container/Asura_Container_UID.h"
 #include "Entity/PhysicalObject/Asura_ClientEntity_PhysicalObject.h"
 #include "Entity/PhysicalObject/Asura_ServerEntity_PhysicalObject.h"
-#include "Animation/Asura_AnimationAttachment_BoneRelative.h"
+#include "Animation/Asura_AnimationAttachment.h"
 #include "Animation/Asura_AnimationBlend.h"
 #include "Animation/Asura_AnimationController_Animation.h"
 #include "Animation/Asura_Hierarchy.h"

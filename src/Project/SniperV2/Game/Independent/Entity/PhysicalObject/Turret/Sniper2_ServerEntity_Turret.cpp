@@ -127,8 +127,8 @@ void Sniper2_ServerEntity_Turret::InitialiseFromBlueprint(const Asura_Blueprint 
     unsigned int uHash = xBlueprint.GetParameterAsHash(0x35E57D, 0u);
     SetSkinID(uHash, 0u);
 }
+
 // match: 0x015FDFA0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ServerEntity_Turret::SetupInventory() {
     if (m_pxInventorySystem == NULL) {
 

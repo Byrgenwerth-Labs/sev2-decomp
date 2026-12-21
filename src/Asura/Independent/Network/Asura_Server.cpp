@@ -230,8 +230,8 @@ bool Asura_Property_Interface::SetProperty(const unsigned int uGuid, const unsig
 
     return false;
 }
-
 // match: 0x01087090
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Property_Interface::EnumerateProperties(const unsigned int uGuid, Asura_Ent_Prop_Enumerator &xEnumerator)
 {
     if (s_xEnumerateCallback.IsValid()) {
