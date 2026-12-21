@@ -4868,64 +4868,64 @@ Sniper2_AnimState_ControllerGroup::~Sniper2_AnimState_ControllerGroup() {
 }
 
 
+// match: 0x0175E640
+void Sniper2_AnimState_ControllerGroup::StoreGroup(const Asura_AnimationController_Group *pxControllerGroup, const Asura_Animation *pxParentAnim) {
+    m_uNumChildControllers = pxControllerGroup->GetNumChildControllers();
+    const Asura_AnimationBlend *pxBlend = NULL;
+    const Asura_AnimationController *pxNextController = pxControllerGroup->GetFirstChildController();
+    Sniper2_AnimState_Controller *pxPreviousControllerState = NULL;
+    for (unsigned int u = 0u; u < m_uNumChildControllers; ++u) {
+
+        Sniper2_AnimState_Blend *pxNewBlendState = NULL;
+        if (pxBlend != NULL) {
+
+            pxNewBlendState = new Sniper2_AnimState_Blend;
+            pxNewBlendState->StoreBlend(pxBlend);
+            pxNewBlendState->m_pxPreviousController = pxPreviousControllerState;
+            pxPreviousControllerState->SetBlendToNextController(pxNewBlendState);
+        }
+
+        if (pxNextController != NULL) {
+
+            Sniper2_AnimState_Controller *pxNewControllerState = NULL;
 
 
+            bool bIsGroup = pxParentAnim->GetControllerGroupFromHash(pxNextController->GetControllerHash()) != NULL;
+
+            if (bIsGroup) {
+
+                Sniper2_AnimState_ControllerGroup *pxGroup = new Sniper2_AnimState_ControllerGroup;
+
+                pxGroup->StoreGroup(static_cast<const Asura_AnimationController_Group *>(pxNextController), pxParentAnim);
+                pxNewControllerState = pxGroup;
+
+            } else {
+
+                Sniper2_AnimState_ControllerAnimation *pxAnim = new Sniper2_AnimState_ControllerAnimation;
+                pxAnim->StoreAnimation(static_cast<const Asura_AnimationController_Animation *>(pxNextController));
+                pxNewControllerState = pxAnim;
+            }
+
+            pxNewControllerState->SetBlendToPreviousController(pxNewBlendState);
+            if (pxNewBlendState != NULL) {
+
+                pxNewBlendState->m_pxNextController = pxNewControllerState;
+            }
 
 
+            if (u == 0u) {
 
+                m_pxFirstChildController = pxNewControllerState;
+            }
 
+            pxBlend = pxNextController->GetBlendToNextController();
+            pxNextController = pxBlend != NULL ? pxBlend->GetNextController() : NULL;
+            pxPreviousControllerState = pxNewControllerState;
+        }
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    StoreController(pxControllerGroup);
+}
 
 
 
@@ -5005,58 +5005,58 @@ bool Sniper2_AnimState_ControllerGroup::Pack(Asura_BitPacker &xBitPacker) const 
     return bSuccess && !xBitPacker.HasOverflowed();
 }
 
+// match: 0x0175EDD0
+void Sniper2_AnimState_ControllerGroup::Unpack(Asura_BitUnpacker &xBitUnpacker) {
+    PARENT::Unpack(xBitUnpacker);
+
+    Sniper2_Compression::UnpackUIntBits(xBitUnpacker, m_uNumChildControllers, 4u);
+
+    Sniper2_AnimState_Controller *pxPreviousController = NULL;
+    for (unsigned int u = 0u; u < m_uNumChildControllers; ++u) {
 
 
+        Sniper2_AnimState_Blend *pxChildBlend = NULL;
+        if (u != 0u) {
+
+            pxChildBlend = new Sniper2_AnimState_Blend;
+            pxChildBlend->Unpack(xBitUnpacker);
+            pxChildBlend->m_pxPreviousController = pxPreviousController;
+            if (pxPreviousController != NULL) {
+
+                pxPreviousController->SetBlendToNextController(pxChildBlend);
+            }
+        }
+
+        bool bIsGroup;
+        Sniper2_Compression::UnpackBool(xBitUnpacker, bIsGroup);
+
+        Sniper2_AnimState_Controller *pxNewController;
+        if (bIsGroup) {
+
+            pxNewController = new Sniper2_AnimState_ControllerGroup;
+
+        } else {
+
+            pxNewController = new Sniper2_AnimState_ControllerAnimation;
+        }
+
+        pxNewController->Unpack(xBitUnpacker);
+
+        pxNewController->SetBlendToPreviousController(pxChildBlend);
+        if (pxChildBlend != NULL) {
+
+            pxChildBlend->m_pxNextController = pxNewController;
+        }
 
 
+        if (u == 0u) {
 
+            m_pxFirstChildController = pxNewController;
+        }
 
+        pxPreviousController = pxNewController; }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -5122,31 +5122,31 @@ Sniper2_Vertebrate_AnimationStatus::~Sniper2_Vertebrate_AnimationStatus() {
     delete m_pxRootControllerStatus;
 }
 
+// match: 0x0175F5A0
+void Sniper2_Vertebrate_AnimationStatus::StoreStatus(const Sniper2_Vertebrate_AnimationHandler *pxHandler) {
+    if (pxHandler == NULL) return;
+
+
+    delete m_pxRootControllerStatus;
+    m_pxRootControllerStatus = NULL;
 
 
 
+    m_eMovementState = pxHandler->GetCurrentMovementState();
+    m_eAimingState = pxHandler->GetCurrentAimingState();
+    m_eCurrentSpeedGroupSlow = pxHandler->GetCurrentSpeedGroupSlow();
+    m_eCurrentSpeedGroupFast = pxHandler->GetCurrentSpeedGroupFast();
+    m_fCurrentBlendSpeed = pxHandler->GetCurrentBlendSpeed();
+    pxHandler->GetCurrentAnimBlendRegions(m_auCurrentAnimBlendRegion);
+    pxHandler->GetCurrentACWAnimIndices(m_auCurrentACWAnimIndex);
 
+    const Asura_Animation *pxAnimation = pxHandler->GetAnimation();
+    if (pxAnimation != NULL) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        m_pxRootControllerStatus = new Sniper2_AnimState_ControllerGroup;
+        m_pxRootControllerStatus->StoreGroup(&pxAnimation->GetRootControllerGroup(), pxAnimation);
+    }
+}
 
 // match: 0x0175F900
 void Sniper2_Vertebrate_AnimationStatus::RecreateStatus(Sniper2_Vertebrate_AnimationHandler *pxHandler) const {
@@ -5178,55 +5178,55 @@ void Sniper2_Vertebrate_AnimationStatus::RecreateStatus(Sniper2_Vertebrate_Anima
 
 
 
+// match: 0x0175FCE0
+bool Sniper2_Vertebrate_AnimationStatus::Pack(Asura_BitPacker &xBitPacker) const {
+    Sniper2_Compression::PackUIntBits(xBitPacker, m_eMovementState, 4u);
+    Sniper2_Compression::PackUIntBits(xBitPacker, m_eAimingState, 3u);
+    Sniper2_Compression::PackUIntBits(xBitPacker, m_eCurrentSpeedGroupSlow, 3u);
+    Sniper2_Compression::PackUIntBits(xBitPacker, m_eCurrentSpeedGroupFast, 3u);
 
+    Sniper2_Compression::PackParametricFloat(xBitPacker, m_fCurrentBlendSpeed);
 
+    unsigned int uBlendRegion = m_auCurrentAnimBlendRegion[0];
+    if (uBlendRegion == 0xFFFFFFFFu) {
 
+        uBlendRegion = 4u;
+    }
+    Sniper2_Compression::PackUIntBits(xBitPacker, uBlendRegion, 3u);
+    uBlendRegion = m_auCurrentAnimBlendRegion[1];
+    if (uBlendRegion == 0xFFFFFFFFu) {
 
+        uBlendRegion = 4u;
+    }
+    Sniper2_Compression::PackUIntBits(xBitPacker, uBlendRegion, 3u);
 
+    unsigned int uAnimIndex = m_auCurrentACWAnimIndex[0];
+    if (uAnimIndex == 0xFFFFFFFFu) {
 
+        uAnimIndex = 5u;
+    }
+    Sniper2_Compression::PackUIntBits(xBitPacker, uAnimIndex, 3u);
+    uAnimIndex = m_auCurrentACWAnimIndex[1];
+    if (uAnimIndex == 0xFFFFFFFFu) {
 
+        uAnimIndex = 5u;
+    }
+    Sniper2_Compression::PackUIntBits(xBitPacker, uAnimIndex, 3u);
 
+    bool bHasRootGroup = m_pxRootControllerStatus != NULL;
+    Sniper2_Compression::PackBool(xBitPacker, bHasRootGroup);
 
+    if (xBitPacker.HasOverflowed()) return false;
 
+    if (bHasRootGroup) {
 
+        return m_pxRootControllerStatus->Pack(xBitPacker);
 
+    } else {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        return true;
+    }
+}
 
 
 
