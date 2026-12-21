@@ -2,7 +2,6 @@
 #include "Behaviour/BehaviourParamsTypes/BT/Actions/Sniper2_BehaviourParams_BTA_ChangeWeapon.h"
 #include "Behaviour/BehaviourTypes/Axon_Behaviour_Types.h"
 #include "Behaviour/Sniper2_Behaviour_Types.h"
-#include "Behaviour/Sniper2_BehaviourParam_Types.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Rendering/Asura_Font_System.h"
 #include "Core/BrainTypes/Axon_Project_Brain.h"
@@ -12,12 +11,13 @@
 #include "Inventory/Sniper2_Inventory_Item.h"
 #include "Actor/Sniper2_Actor_AnimStateData.h"
 #include "Behaviour/Axon_BehaviourParams.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
-// data: 0x01A31CB8
-static float dbg_fOverLoadTimeout = 3.0f;
+
+
 
 // data: 0x01A31CBC
-static const char *s_aszChangeWeaponToStrings[3] = { "RIFLE", "PISTOL", "OTHER" };
+static const char *s_aszChangeWeaponToStrings[Sniper2_BehaviourParams_BTA_ChangeWeapon::NUM_SNIPER2_CHANGE_WEAPON_TO_TYPES] = { "RIFLE", "PISTOL", "OTHER" };
 
 
 
@@ -100,7 +100,7 @@ void Sniper2_Behaviour_BTA_ChangeWeapon::WriteToChunkStream(Asura_Chunk_Stream &
 // match: 0x01485410
 void Sniper2_Behaviour_BTA_ChangeWeapon::HandleParams(const Axon_BehaviourParams *pxParams)
 {
-    if (pxParams->IsBaseOrDerivativeOf(SNIPER2_BP_TYPE_BTA_CHANGEWEAPON)) {
+    if (pxParams->IsBaseOrDerivativeOf(SNIPER2_BEHAVIOUR_TYPE_BTA_CHANGEWEAPON)) {
 
         const Sniper2_BehaviourParams_BTA_ChangeWeapon *pxCWParams = static_cast<const Sniper2_BehaviourParams_BTA_ChangeWeapon *>(pxParams);
         m_iChangeWeaponToType = pxCWParams->m_iChangeWeaponToType;
@@ -119,32 +119,32 @@ bool Sniper2_Behaviour_BTA_ChangeWeapon::DoChangeWeapon() const
 
             Sniper2_Inventory_Item *pxCurrentWeapon = pxWeaponGroup->GetCurrentInventoryItem();
 
-            if (pxCurrentWeapon != NULL) { if (pxCurrentWeapon->IsIdling(true)) {
+            if (pxCurrentWeapon != NULL && pxCurrentWeapon->IsIdling(true)) {
 
-                switch (m_iChangeWeaponToType) {
+                switch (m_iChangeWeaponToType)
+                {
                 case Sniper2_BehaviourParams_BTA_ChangeWeapon::SNIPER2_CHANGE_WEAPON_TO_RIFLE:
-
-
-                    return pxWeaponGroup->SetCurrentItem(xOurServerActor.GetWeaponInSlot(SNIPER2_WEAPON_SLOT_SNIPERRIFLE), false);
-
-
+                    {
+                        return pxWeaponGroup->SetCurrentItem(xOurServerActor.GetWeaponInSlot(SNIPER2_WEAPON_SLOT_SNIPERRIFLE), false);
+                    }
 
                 case Sniper2_BehaviourParams_BTA_ChangeWeapon::SNIPER2_CHANGE_WEAPON_TO_PISTOL:
-                    return pxWeaponGroup->SetCurrentItem(xOurServerActor.GetWeaponInSlot(SNIPER2_WEAPON_SLOT_PISTOL), false);
-
-
+                    {
+                        return pxWeaponGroup->SetCurrentItem(xOurServerActor.GetWeaponInSlot(SNIPER2_WEAPON_SLOT_PISTOL), false);
+                    }
 
                 case Sniper2_BehaviourParams_BTA_ChangeWeapon::SNIPER2_CHANGE_WEAPON_TO_OTHER:
-                    return pxWeaponGroup->SetCurrentItem(xOurServerActor.GetWeaponInSlot(SNIPER2_WEAPON_SLOT_OTHER), false);
-
+                    {
+                        return pxWeaponGroup->SetCurrentItem(xOurServerActor.GetWeaponInSlot(SNIPER2_WEAPON_SLOT_OTHER), false);
+                    }
 
                 default:
                     ASURA_ASSERT(false, "Sniper2_Behaviour_BTA_ChangeWeapon::DoChangeWeapon() - Tried to change to unknown weapon type");
                 }
             }
-            }
         }
     }
+
     return false;
 }
 
