@@ -42,3 +42,9 @@ private:
         };
     };
 };
+
+// match: 0x00DAA2F0
+inline void Asura_Affector::SetAsActive(const bool bFlag)
+{
+    m_bActive = bFlag;
+}
