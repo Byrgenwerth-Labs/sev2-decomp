@@ -72,36 +72,35 @@ Asura_TemplateHashTree<Asura_Physics_Ragdoll_Description> Asura_Physics_Ragdoll_
 
 
 // match: 0x0110C0B0
-// Asura_Physics_RagdollList::Asura_Physics_RagdollList
 Asura_Physics_RagdollList::Asura_Physics_RagdollList(Asura_Physics_Ragdoll *pxRagdoll, Asura_Physics_RagdollList *pxList)
 {
 
     m_pxRagdoll = pxRagdoll;
     m_pxNext = pxList;
 }
-// pdbx: overlap: the first line entry of Asura_Physics_RagdollList::~Asura_Physics_RagdollList is line 83, but line 80 is the first free one
 // match: 0x0110C230
-// Asura_Physics_RagdollList::~Asura_Physics_RagdollList
 Asura_Physics_RagdollList::~Asura_Physics_RagdollList()
 {
-    if (m_pxNext != NULL) {
-        return;
-    }
-} // pdbx: the closing brace's line entry is line 85
-// pdbx: overlap: the first line entry of Asura_Physics_RagdollList::GetNext is line 88, but line 89 is the first free one
+    delete m_pxNext;
+}
+
 // match: 0x01115D40
-// Asura_Physics_RagdollList::GetNext
-Asura_Physics_RagdollList *Asura_Physics_RagdollList::GetNext() const
-{ return m_pxNext; }
-// pdbx: overlap: the first line entry of Asura_Physics_RagdollList::GetRagdoll is line 90, but line 94 is the first free one
+Asura_Physics_RagdollList *Asura_Physics_RagdollList::GetNext() const { return m_pxNext; }
 // match: 0x0110BE90
-// Asura_Physics_RagdollList::GetRagdoll
-Asura_Physics_Ragdoll *Asura_Physics_RagdollList::GetRagdoll() const
-{ return m_pxRagdoll; }
+Asura_Physics_Ragdoll *Asura_Physics_RagdollList::GetRagdoll() const { return m_pxRagdoll; }
+
+
+
+
+
+
+
+
+
+
 
 
 // match: 0x0110B880
-// Asura_Physics_Ragdoll_CFX_Reporter::CreateReports
 void Asura_Physics_Ragdoll_CFX_Reporter::CreateReports(unsigned int uEntityGuid) const
 {
     if (m_fVelocityDotNormal > 0.0f)
@@ -120,8 +119,8 @@ void Asura_Physics_Ragdoll_CFX_Reporter::CreateReports(unsigned int uEntityGuid)
 }
 
 
+
 // match: 0x0110B9C0
-// Asura_Physics_Ragdoll_System::Initialise
 void Asura_Physics_Ragdoll_System::Initialise()
 {
 
@@ -138,9 +137,7 @@ void Asura_Physics_Ragdoll_System::Initialise()
 
     g_pxRagdollUpdateTask = new Asura_Task_Queue<Asura_Physics_RagdollList>(Asura_Physics_Ragdoll_System::UpdateRagdollThread);
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_System::Reset is line 142, but line 139 is the first free one
 // match: 0x0110BAB0
-// Asura_Physics_Ragdoll_System::Reset
 void Asura_Physics_Ragdoll_System::Reset()
 {
     Asura_Physics_Ragdoll_System::s_xFactory.Reset();
@@ -148,32 +145,25 @@ void Asura_Physics_Ragdoll_System::Reset()
 
 
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_System::Shutdown is line 152, but line 149 is the first free one
+
+
 // match: 0x0110BB00
-// Asura_Physics_Ragdoll_System::Shutdown
 void Asura_Physics_Ragdoll_System::Shutdown()
 {
     Asura_Physics_Ragdoll_System::s_xFactory.Reset();
     Asura_Physics_Ragdoll_System::s_xRagdollDescriptionTree.Reset();
-    if (g_pxRagdollUpdateTask != NULL) {
-    } else {
-    }
+    delete g_pxRagdollUpdateTask;
     g_pxRagdollUpdateTask = NULL;
-} // pdbx: the closing brace's line entry is line 157
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_System::GetTimeSlice is line 160, but line 161 is the first free one
+}
 // match: 0x0110BBD0
-// Asura_Physics_Ragdoll_System::GetTimeSlice
 float Asura_Physics_Ragdoll_System::GetTimeSlice()
 {
     return Asura_Physics_System::GetTimeSlice();
-} // pdbx: the closing brace's line entry is line 162
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_System::UpdateRagdollThread is line 165, but line 168 is the first free one
+}
 // match: 0x0110BC20
-// Asura_Physics_Ragdoll_System::UpdateRagdollThread
 void Asura_Physics_Ragdoll_System::UpdateRagdollThread(Asura_Physics_RagdollList *pxEntry)
 {
-    Asura_Physics_Ragdoll *pxRagdoll;
-    pxRagdoll = pxEntry->GetRagdoll();
+    Asura_Physics_Ragdoll *pxRagdoll = pxEntry->GetRagdoll();
     pxRagdoll->ResetCFX();
 
     pxRagdoll->MoveWithRestFrame();
@@ -193,93 +183,97 @@ void Asura_Physics_Ragdoll_System::UpdateRagdollThread(Asura_Physics_RagdollList
 }
 
 
+
+
+
+
+
+
+
+
+
+
 // match: 0x0110BED0
-// Asura_Physics_Ragdoll_System::TriggerRagdollUpdate
 void Asura_Physics_Ragdoll_System::TriggerRagdollUpdate()
 {
-    Asura_Physics_Ragdoll *pxRagdoll;
-    Asura_TrackingHandlePool_Iterator<Asura_Physics_Ragdoll> xIterator = Asura_Physics_Ragdoll_System::s_xFactory.GetPool()->GetIterator();
+    Asura_TrackingHandlePool_Iterator<Asura_Physics_Ragdoll> xIterator = s_xFactory.GetPool()->GetIterator();
+
     ASURA_ASSERT(g_pxRagdollUpdateList == NULL, "Code bug: list should be empty at this point");
     g_pxRagdollUpdateList = NULL;
 
 
-    xIterator.Begin();
-    for (; !xIterator.End(); xIterator.Next()) {
-        pxRagdoll = xIterator.GetCurrentPointer();
+    for (xIterator.Begin(); !xIterator.End(); xIterator.Next())
+    {
+        Asura_Physics_Ragdoll *pxRagdoll = xIterator.GetCurrentPointer();
         g_pxRagdollUpdateList = new Asura_Physics_RagdollList(pxRagdoll, g_pxRagdollUpdateList);
     }
 
 
-    if (g_pxRagdollUpdateList != NULL) {
-
+    if (g_pxRagdollUpdateList)
+    {
         g_pxRagdollUpdateTask->SetHeadOfQueue(g_pxRagdollUpdateList);
         g_pxRagdollUpdateTask->SubmitTask();
-
-
     }
+
+
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_System::FinishRagdollUpdate is line 222, but line 219 is the first free one
 // match: 0x0110C100
-// Asura_Physics_Ragdoll_System::FinishRagdollUpdate
 void Asura_Physics_Ragdoll_System::FinishRagdollUpdate()
 {
     if (g_pxRagdollUpdateList != NULL) {
         g_pxRagdollUpdateTask->YieldUntilTaskFinished();
 
 
-        if (g_pxRagdollUpdateList != NULL) {
-        } else {
-        }
+        delete g_pxRagdollUpdateList;
         g_pxRagdollUpdateList = NULL;
     }
-} // pdbx: the closing brace's line entry is line 232
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_System::UpdateAnimations is line 235, but line 234 is the first free one
+}
+
+
 // match: 0x0110C2D0
-// Asura_Physics_Ragdoll_System::UpdateAnimations
 void Asura_Physics_Ragdoll_System::UpdateAnimations()
 {
-    Asura_Physics_Ragdoll *pxRagdoll;
     Asura_TrackingHandlePool_Iterator<Asura_Physics_Ragdoll> xIterator = Asura_Physics_Ragdoll_System::s_xFactory.GetPool()->GetIterator();
-    xIterator.Begin();
-    for (; !xIterator.End(); xIterator.Next()) {
-        pxRagdoll = xIterator.GetCurrentPointer();
+    for (xIterator.Begin(); !xIterator.End(); xIterator.Next()) {
+        Asura_Physics_Ragdoll *pxRagdoll = xIterator.GetCurrentPointer();
 
 
         pxRagdoll->UpdateAnimation();
     }
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_System::DebugRender is line 252, but line 249 is the first free one
+
+
+
+
+
+
 // match: 0x0110C3B0
-// Asura_Physics_Ragdoll_System::DebugRender
 void Asura_Physics_Ragdoll_System::DebugRender()
 {
-    Asura_Physics_Ragdoll *pxRagdoll;
     Asura_Primitive_Render::SetRenderParams(0.0f, g_uDebugRenderCategory, true);
     Asura_TrackingHandlePool_Iterator<Asura_Physics_Ragdoll> xIterator = Asura_Physics_Ragdoll_System::s_xFactory.GetPool()->GetIterator();
 
-    xIterator.Begin();
-    for (; !xIterator.End(); xIterator.Next()) {
-        pxRagdoll = xIterator.GetCurrentPointer();
+    for (xIterator.Begin(); !xIterator.End(); xIterator.Next()) {
+        Asura_Physics_Ragdoll *pxRagdoll = xIterator.GetCurrentPointer();
         pxRagdoll->DebugRender();
     }
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_System::GetRagdollDescription is line 267, but line 264 is the first free one
+
+
+
+
 // match: 0x0110C4B0
-// Asura_Physics_Ragdoll_System::GetRagdollDescription
 Asura_Physics_Ragdoll_Description *Asura_Physics_Ragdoll_System::GetRagdollDescription(const Asura_String &xName)
 {
     return Asura_Physics_Ragdoll_System::s_xRagdollDescriptionTree.GetDataByHash(xName.GetHash(), true);
-} // pdbx: the closing brace's line entry is line 269
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_System::GetRagdollDescription is line 272, but line 271 is the first free one
+}
 // match: 0x0110C510
-// Asura_Physics_Ragdoll_System::GetRagdollDescription
 const Asura_Physics_Ragdoll_Description *Asura_Physics_Ragdoll_System::GetRagdollDescription(const unsigned int uHashID)
 {
     return Asura_Physics_Ragdoll_System::s_xRagdollDescriptionTree.GetDataByHash(uHashID, true);
-} // pdbx: the closing brace's line entry is line 274
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_System::CreateNewRagdollDescription is line 278, but line 278 is the first free one
+}
+
 // match: 0x0110C570
-// Asura_Physics_Ragdoll_System::CreateNewRagdollDescription
 Asura_Physics_Ragdoll_Description *Asura_Physics_Ragdoll_System::CreateNewRagdollDescription(const Asura_String &xName)
 {
     Asura_Physics_Ragdoll_Description *pxRagdollDescription;
@@ -292,10 +286,9 @@ Asura_Physics_Ragdoll_Description *Asura_Physics_Ragdoll_System::CreateNewRagdol
         pxRagdollDescription->SetName(xName);
     }
     return pxRagdollDescription;
-} // pdbx: the closing brace's line entry is line 288
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_System::CreateRagdoll is line 293, but line 294 is the first free one
+}
+
 // match: 0x0110C670
-// Asura_Physics_Ragdoll_System::CreateRagdoll
 int Asura_Physics_Ragdoll_System::CreateRagdoll(const Asura_Physics_Ragdoll_Description &xRagdollDesc, Asura_Animation *pxAnim, const Asura_Vector_3 &xAnimPos, const Asura_Matrix_3x3 &xAnimOri, float fTweenDuration)
 {
     if (!pxAnim)
@@ -303,36 +296,46 @@ int Asura_Physics_Ragdoll_System::CreateRagdoll(const Asura_Physics_Ragdoll_Desc
         ASURA_ASSERT(false, "Invalid pxAnim pointer");
         return -1;
     }
+
     if (!pxAnim->GetSkin())
     {
         ASURA_ASSERT(false, "Invalid skin pointer");
         return -1;
     }
+
     if (xRagdollDesc.GetNumberOfHierarchyNodes() != static_cast<unsigned int>(pxAnim->GetSkin()->NumberOfBones))
     {
+
+
         return -1;
     }
+
     int iHandle = s_xFactory.CreateInstance();
+
     if (iHandle == -1)
     {
         return iHandle;
     }
+
     Asura_Physics_Ragdoll *pxRagdoll = s_xFactory.GetInstancePointer(iHandle);
+
     pxRagdoll->Initialise(pxAnim, &xRagdollDesc, xAnimPos, xAnimOri, fTweenDuration);
+
     return iHandle;
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_System::DestroyRagdoll is line 328, but line 325 is the first free one
 // match: 0x0110C860
-// Asura_Physics_Ragdoll_System::DestroyRagdoll
 void Asura_Physics_Ragdoll_System::DestroyRagdoll(const int iHandle)
 {
     Asura_Physics_Ragdoll *pxRagdoll = s_xFactory.GetInstancePointer(iHandle);
+
     if (pxRagdoll == NULL)
     {
         ASURA_ASSERTF(false, "Ragdoll not found for given handle: %i", iHandle);
         return;
     }
+
     pxRagdoll->Shutdown();
+
     s_xFactory.DestroyInstance(iHandle);
 }
 
@@ -368,43 +371,53 @@ void Asura_Physics_Ragdoll_System::DestroyRagdoll(const int iHandle)
 
 
 
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0110C960
-// Asura_Physics_Ragdoll_System::GetNumberOfActiveRagdolls
 unsigned int Asura_Physics_Ragdoll_System::GetNumberOfActiveRagdolls()
 {
     unsigned int uNumberActive;
-    Asura_Physics_Ragdoll *pxRagdoll;
     uNumberActive = 0u;
     Asura_TrackingHandlePool_Iterator<Asura_Physics_Ragdoll> xIterator = Asura_Physics_Ragdoll_System::s_xFactory.GetPool()->GetIterator();
 
 
 
-    xIterator.Begin();
-    for (; !xIterator.End(); xIterator.Next()) {
-        pxRagdoll = xIterator.GetCurrentPointer();
+    for (xIterator.Begin(); !xIterator.End(); xIterator.Next()) {
+        Asura_Physics_Ragdoll *pxRagdoll = xIterator.GetCurrentPointer();
 
         if (!pxRagdoll->IsAsleep()) {
             uNumberActive = uNumberActive + 1;
         }
     }
     return uNumberActive;
-} // pdbx: the closing brace's line entry is line 403
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_System::GetNumberOfRagdolls is line 406, but line 404 is the first free one
+}
+
 // match: 0x0110CA60
-// Asura_Physics_Ragdoll_System::GetNumberOfRagdolls
 unsigned int Asura_Physics_Ragdoll_System::GetNumberOfRagdolls()
 {
     unsigned int uNumber;
     uNumber = 0u;
     Asura_TrackingHandlePool_Iterator<Asura_Physics_Ragdoll> xIterator = Asura_Physics_Ragdoll_System::s_xFactory.GetPool()->GetIterator();
-    xIterator.Begin();
-    for (; !xIterator.End(); xIterator.Next()) {
+    for (xIterator.Begin(); !xIterator.End(); xIterator.Next()) {
         uNumber = uNumber + 1;
     }
     return uNumber;
-} // pdbx: the closing brace's line entry is line 415
+}
+
+
+
+
+
 // match: 0x0110CB40
-// Asura_Physics_Ragdoll::GetWorldSpaceBones
 void Asura_Physics_Ragdoll::GetWorldSpaceBones(const Asura_Vector_3 &xBaseOffset, const Asura_Vector_3 &xAnimPos, const Asura_Matrix_3x3 &xAnimOri, Asura_Vector_3 *pxPositions, Asura_Matrix_3x3 *pxOrientations) const
 {
     const Asura_Hierarchy_Tween *pxTweenStorage = m_pxAnim->GetTweenStore();
@@ -441,8 +454,16 @@ void Asura_Physics_Ragdoll::GetWorldSpaceBones(const Asura_Vector_3 &xBaseOffset
         }
     }
 }
+
+
+
+
+
+
+
+
+
 // match: 0x0110CE70
-// Asura_Physics_Ragdoll::Initialise
 void Asura_Physics_Ragdoll::Initialise(Asura_Animation *pxAnim, const Asura_Physics_Ragdoll_Description *pxDesc, const Asura_Vector_3 &xAnimPos, const Asura_Matrix_3x3 &xAnimOri, float fTweenDuration)
 {
     m_pxAnim = pxAnim;
@@ -565,9 +586,80 @@ void Asura_Physics_Ragdoll::Initialise(Asura_Animation *pxAnim, const Asura_Phys
     WakeUp();
     UpdateAnimation();
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::Shutdown is line 664, but line 661 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0110E2F0
-// Asura_Physics_Ragdoll::Shutdown
 void Asura_Physics_Ragdoll::Shutdown()
 {
     UnlinkFromRestFrame();
@@ -580,9 +672,8 @@ void Asura_Physics_Ragdoll::Shutdown()
     delete[] m_pxInitialNodePositions;
     delete[] m_pxCollisionObjects;
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::CheckSleepiness is line 678, but line 677 is the first free one
+
 // match: 0x0110E430
-// Asura_Physics_Ragdoll::CheckSleepiness
 void Asura_Physics_Ragdoll::CheckSleepiness()
 {
     if (IsAsleep())
@@ -617,17 +708,42 @@ void Asura_Physics_Ragdoll::CheckSleepiness()
         m_fTimeMotionless = 0.0f;
     }
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::Sleep is line 734, but line 731 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0110E7D0
-// Asura_Physics_Ragdoll::Sleep
 void Asura_Physics_Ragdoll::Sleep()
 {
     m_bAsleep = true;
     ZeroMomentum();
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::ZeroMomentum is line 748, but line 745 is the first free one
+
+
+
+
+
+
+
+
 // match: 0x0110E840
-// Asura_Physics_Ragdoll::ZeroMomentum
 void Asura_Physics_Ragdoll::ZeroMomentum()
 {
     unsigned int uNumberOfCollisionObjects = m_pxRagdollDesc->GetNumberOfCollisionObjects();
@@ -637,9 +753,7 @@ void Asura_Physics_Ragdoll::ZeroMomentum()
         xInstance.ZeroMomentum();
     }
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::LinkToRestFrame is line 758, but line 760 is the first free one
 // match: 0x0110E8E0
-// Asura_Physics_Ragdoll::LinkToRestFrame
 void Asura_Physics_Ragdoll::LinkToRestFrame(Asura_Physics_RestFrame *pxRestFrame)
 {
     if (m_pxRestFrame == pxRestFrame) {
@@ -648,20 +762,17 @@ void Asura_Physics_Ragdoll::LinkToRestFrame(Asura_Physics_RestFrame *pxRestFrame
     UnlinkFromRestFrame();
     pxRestFrame->Link();
     m_pxRestFrame = pxRestFrame;
-} // pdbx: the closing brace's line entry is line 765
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::UnlinkFromRestFrame is line 768, but line 772 is the first free one
+}
 // match: 0x0110E960
-// Asura_Physics_Ragdoll::UnlinkFromRestFrame
 void Asura_Physics_Ragdoll::UnlinkFromRestFrame()
 {
     if (m_pxRestFrame != NULL) {
         m_pxRestFrame->Unlink();
         m_pxRestFrame = NULL;
     }
-} // pdbx: the closing brace's line entry is line 774
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::MoveWithRestFrame is line 777, but line 782 is the first free one
+}
+
 // match: 0x0110E9E0
-// Asura_Physics_Ragdoll::MoveWithRestFrame
 void Asura_Physics_Ragdoll::MoveWithRestFrame()
 {
     if (!m_pxRestFrame)
@@ -684,28 +795,32 @@ void Asura_Physics_Ragdoll::MoveWithRestFrame()
         UnlinkFromRestFrame();
     }
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::ShouldIgnoreObject is line 805, but line 807 is the first free one
+
+
+
+
+
 // match: 0x0110EB10
-// Asura_Physics_Ragdoll::ShouldIgnoreObject
 bool Asura_Physics_Ragdoll::ShouldIgnoreObject(const Asura_Physics_Ragdoll_CollisionObject *const pxObject, const Asura_Physics_Ragdoll *const pxParentRagdoll) const
 {
-    bool bResult;
     ASURA_ASSERT(pxObject, "Invalid NULL ragdoll collision object pointer");
     ASURA_ASSERT(pxParentRagdoll, "Invalid NULL ragdoll pointer");
-    if (pxObject != NULL) {
-        if (pxObject->GetIgnoreObjects()) {
-            return true;
-        }
+
+    if (pxObject->GetIgnoreObjects())
+    {
+        return true;
     }
-    bResult = false;
-    if (pxObject != NULL && pxParentRagdoll != NULL) {
-        bResult = pxParentRagdoll == this;
+
+    bool bResult = false;
+
+    if (pxObject && pxParentRagdoll)
+    {
+        bResult = (pxParentRagdoll == this);
     }
+
     return bResult;
-} // pdbx: the closing brace's line entry is line 822
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::Update is line 825, but line 826 is the first free one
+}
 // match: 0x0110ECB0
-// Asura_Physics_Ragdoll::Update
 void Asura_Physics_Ragdoll::Update()
 {
     m_fTimeSinceCreation += Asura_Physics_Ragdoll_System::GetTimeSlice();
@@ -749,8 +864,35 @@ void Asura_Physics_Ragdoll::Update()
         }
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0110F370
-// Asura_Physics_Ragdoll::CheckForObjectsWakingUs
 void Asura_Physics_Ragdoll::CheckForObjectsWakingUs()
 {
     if (!IsAsleep() || !m_bWakeOnContact)
@@ -836,8 +978,17 @@ void Asura_Physics_Ragdoll::CheckForObjectsWakingUs()
 
 
 
+
+
+
+
+
+
+
+
+
+
 // match: 0x0110F500
-// Asura_Physics_Ragdoll::UpdateAnimation
 void Asura_Physics_Ragdoll::UpdateAnimation()
 {
     if (IsAsleep())
@@ -937,8 +1088,45 @@ void Asura_Physics_Ragdoll::UpdateAnimation()
         m_bHasUpdatedAnimOnceWhileAsleep = true;
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x011101A0
-// Asura_Physics_Ragdoll::UpdateBoundingBox
 void Asura_Physics_Ragdoll::UpdateBoundingBox()
 {
     const Asura_Hierarchy_Tween *pxTween = m_pxAnim->GetTweenStore();
@@ -961,9 +1149,16 @@ void Asura_Physics_Ragdoll::UpdateBoundingBox()
         }
     }
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::UpdateBroadphaseAABB is line 1163, but line 1160 is the first free one
+
+
+
+
+
+
+
+
+
 // match: 0x011102F0
-// Asura_Physics_Ragdoll::UpdateBroadphaseAABB
 void Asura_Physics_Ragdoll::UpdateBroadphaseAABB()
 {
     m_xBroadphaseAABB.Reset();
@@ -973,9 +1168,14 @@ void Asura_Physics_Ragdoll::UpdateBroadphaseAABB()
     }
     m_xBoundingBox = m_xBroadphaseAABB;
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::SetFlagsOfPolysToIgnore is line 1180, but line 1177 is the first free one
+
+
+
+
+
+
+
 // match: 0x011103D0
-// Asura_Physics_Ragdoll::SetFlagsOfPolysToIgnore
 void Asura_Physics_Ragdoll::SetFlagsOfPolysToIgnore(const unsigned short usFlags)
 {
     m_usFlagsOfPolysToIgnore = usFlags;
@@ -986,9 +1186,12 @@ void Asura_Physics_Ragdoll::SetFlagsOfPolysToIgnore(const unsigned short usFlags
         xInstance.m_xEnvironmentCache.SetFlagsOfPolysToIgnore(usFlags);
     }
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::DebugRender is line 1196, but line 1193 is the first free one
+
+
+
+
+
 // match: 0x01110490
-// Asura_Physics_Ragdoll::DebugRender
 void Asura_Physics_Ragdoll::DebugRender()
 {
     unsigned int uNumberOfCollisionObjects = m_pxRagdollDesc->GetNumberOfCollisionObjects();
@@ -1025,9 +1228,23 @@ void Asura_Physics_Ragdoll::DebugRender()
         }
     }
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::FindNearestObject is line 1249, but line 1246 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x011108B0
-// Asura_Physics_Ragdoll::FindNearestObject
 unsigned int Asura_Physics_Ragdoll::FindNearestObject(const Asura_AVector3 &xPosition) const
 {
     unsigned int uNearestObject = 0;
@@ -1046,9 +1263,16 @@ unsigned int Asura_Physics_Ragdoll::FindNearestObject(const Asura_AVector3 &xPos
     }
     return uNearestObject;
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::ApplyImpulseToAll is line 1277, but line 1274 is the first free one
+
+
+
+
+
+
+
+
+
 // match: 0x01110A00
-// Asura_Physics_Ragdoll::ApplyImpulseToAll
 void Asura_Physics_Ragdoll::ApplyImpulseToAll(const Asura_AVector3 &xImpulse, const bool bIgnoreMass)
 {
     WakeUp();
@@ -1060,9 +1284,12 @@ void Asura_Physics_Ragdoll::ApplyImpulseToAll(const Asura_AVector3 &xImpulse, co
         xInstance.ApplyImpulse(xScaledImpulse, bIgnoreMass);
     }
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::ApplyImpulseToNearbyNodes is line 1294, but line 1295 is the first free one
+
+
+
+
+
 // match: 0x01110C80
-// Asura_Physics_Ragdoll::ApplyImpulseToNearbyNodes
 void Asura_Physics_Ragdoll::ApplyImpulseToNearbyNodes(const Asura_AVector3 &xPosition, const Asura_AVector3 &xImpulse)
 {
     WakeUp();
@@ -1079,9 +1306,12 @@ void Asura_Physics_Ragdoll::ApplyImpulseToNearbyNodes(const Asura_AVector3 &xPos
         }
     }
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::ApplyImpulseToNearestObject is line 1316, but line 1323 is the first free one
+
+
+
+
+
 // match: 0x01110EE0
-// Asura_Physics_Ragdoll::ApplyImpulseToNearestObject
 void Asura_Physics_Ragdoll::ApplyImpulseToNearestObject(const Asura_AVector3 &xPosition, const Asura_AVector3 &xImpulse)
 {
     WakeUp();
@@ -1097,37 +1327,29 @@ void Asura_Physics_Ragdoll::ApplyImpulseToNearestObject(const Asura_AVector3 &xP
         m_pxCollisionObjects[uNearestObject].ApplyImpulseAtRelativePosition(xPosition - m_pxCollisionObjects[uNearestObject].GetPosition(), xScaledImpulse);
     }
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::GetBoundingBox is line 1332, but line 1342 is the first free one
 // match: 0x01111010
-// Asura_Physics_Ragdoll::GetBoundingBox
 const Asura_Bounding_Box &Asura_Physics_Ragdoll::GetBoundingBox() const
 {
     return m_xBoundingBox;
-} // pdbx: the closing brace's line entry is line 1334
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::GetBroadphaseAABB is line 1337, but line 1349 is the first free one
+}
 // match: 0x01111050
-// Asura_Physics_Ragdoll::GetBroadphaseAABB
 const Asura_Bounding_Box &Asura_Physics_Ragdoll::GetBroadphaseAABB() const
 {
     return m_xBroadphaseAABB;
-} // pdbx: the closing brace's line entry is line 1339
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::GetRenderingPosition is line 1342, but line 1356 is the first free one
+}
 // match: 0x01111090
-// Asura_Physics_Ragdoll::GetRenderingPosition
 void Asura_Physics_Ragdoll::GetRenderingPosition(Asura_Vector_3 &xPosition) const
 {
     xPosition = *m_pxNodePositions;
-} // pdbx: the closing brace's line entry is line 1345
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::GetRenderingOrientation is line 1348, but line 1363 is the first free one
+}
+
 // match: 0x011110F0
-// Asura_Physics_Ragdoll::GetRenderingOrientation
 void Asura_Physics_Ragdoll::GetRenderingOrientation(Asura_Matrix_3x3 &xOrientation) const
 {
     xOrientation = *m_pxNodeOrientations;
-} // pdbx: the closing brace's line entry is line 1351
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::SetupConeTwist is line 1354, but line 1370 is the first free one
+}
+
 // match: 0x01111150
-// Asura_Physics_Ragdoll::SetupConeTwist
 void Asura_Physics_Ragdoll::SetupConeTwist(Asura_Physics_Solver_ConeTwistConstraint &xConstraint, const Asura_Physics_Ragdoll_Desc_Joint &xJoint, Asura_Physics_Solver_Body *pxBodies)
 {
     if (xJoint.GetObjectA() != Asura_Physics_Ragdoll_Description::uINVALID_INDEX && xJoint.GetObjectB() != Asura_Physics_Ragdoll_Description::uINVALID_INDEX)
@@ -1139,30 +1361,26 @@ void Asura_Physics_Ragdoll::SetupConeTwist(Asura_Physics_Solver_ConeTwistConstra
         Asura_Physics_SetupConeTwistConstraint(xConstraint, xJoint, xObjectA, pxBodyA, xObjectB, pxBodyB);
     }
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::AddConstraint is line 1370, but line 1389 is the first free one
+
+
+
+
 // match: 0x01111250
-// Asura_Physics_Ragdoll::AddConstraint
 Asura_Physics_Constraint_ListNode<Asura_Physics_Ragdoll_Constraint> *Asura_Physics_Ragdoll::AddConstraint(const Asura_Physics_Ragdoll_Constraint &xConstraint)
 {
     return m_xConstraintList.PushFront(xConstraint);
-} // pdbx: the closing brace's line entry is line 1372
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::RemoveConstraint is line 1375, but line 1396 is the first free one
+}
 // match: 0x011112B0
-// Asura_Physics_Ragdoll::RemoveConstraint
 void Asura_Physics_Ragdoll::RemoveConstraint(Asura_Physics_Constraint_ListNode<Asura_Physics_Ragdoll_Constraint> *const pxConstraintNode)
 {
     m_xConstraintList.Erase(pxConstraintNode);
-} // pdbx: the closing brace's line entry is line 1377
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::ClearConstraints is line 1380, but line 1403 is the first free one
+}
 // match: 0x01111310
-// Asura_Physics_Ragdoll::ClearConstraints
 void Asura_Physics_Ragdoll::ClearConstraints()
 {
     m_xConstraintList.Clear();
-} // pdbx: the closing brace's line entry is line 1382
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::SetupConstraint is line 1385, but line 1410 is the first free one
+}
 // match: 0x01111370
-// Asura_Physics_Ragdoll::SetupConstraint
 void Asura_Physics_Ragdoll::SetupConstraint(Asura_Physics_Solver_SingleBodyConstraint &xSolverConstraint, Asura_Physics_Ragdoll_Constraint &xPhysicsConstraint, Asura_Physics_Solver_Body *pxBody)
 {
     if (pxBody)
@@ -1170,26 +1388,24 @@ void Asura_Physics_Ragdoll::SetupConstraint(Asura_Physics_Solver_SingleBodyConst
         xPhysicsConstraint.SetupConeTwist(xSolverConstraint, pxBody);
     }
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::SetIsland is line 1393, but line 1419 is the first free one
 // match: 0x011113E0
-// Asura_Physics_Ragdoll::SetIsland
 void Asura_Physics_Ragdoll::SetIsland(Asura_Physics_Island *const pxIsland)
 {
     ASURA_ASSERT(!pxIsland || Asura_Physics_Island::GetFirstIsland(), "There should be at least one island in this list at this point");
+
     m_pxIsland = pxIsland;
-} // pdbx: the closing brace's line entry is line 1397
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::CreateIsland is line 1400, but line 1427 is the first free one
+}
 // match: 0x011114A0
-// Asura_Physics_Ragdoll::CreateIsland
 void Asura_Physics_Ragdoll::CreateIsland()
 {
     ASURA_ASSERT(m_pxIsland == NULL, "Island pointer should be NULL at this point");
+
+
     Asura_Physics_Island *const pxIsland = Asura_Physics_Island::Create();
+
     pxIsland->Add(this);
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::SetDrag is line 1410, but line 1437 is the first free one
 // match: 0x01111560
-// Asura_Physics_Ragdoll::SetDrag
 void Asura_Physics_Ragdoll::SetDrag(float fDrag)
 {
     unsigned int uNumObjects = m_pxRagdollDesc->GetNumberOfCollisionObjects();
@@ -1198,9 +1414,7 @@ void Asura_Physics_Ragdoll::SetDrag(float fDrag)
         SetDrag(fDrag, u);
     }
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::SetDrag is line 1419, but line 1450 is the first free one
 // match: 0x01111600
-// Asura_Physics_Ragdoll::SetDrag
 void Asura_Physics_Ragdoll::SetDrag(float fDrag, unsigned int uIndex)
 {
     unsigned int uNumObjects = m_pxRagdollDesc->GetNumberOfCollisionObjects();
@@ -1209,9 +1423,8 @@ void Asura_Physics_Ragdoll::SetDrag(float fDrag, unsigned int uIndex)
         m_pxCollisionObjects[uIndex].SetDrag(fDrag);
     }
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::GetDrag is line 1429, but line 1461 is the first free one
+
 // match: 0x01111690
-// Asura_Physics_Ragdoll::GetDrag
 float Asura_Physics_Ragdoll::GetDrag(unsigned int uIndex) const
 {
     unsigned int uNumObjects = m_pxRagdollDesc->GetNumberOfCollisionObjects();
@@ -1221,63 +1434,65 @@ float Asura_Physics_Ragdoll::GetDrag(unsigned int uIndex) const
     }
     return dbg_fDefaultCollisionObjectDrag;
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::GetCollisionObject is line 1441, but line 1473 is the first free one
+
+
 // match: 0x01111760
-// Asura_Physics_Ragdoll::GetCollisionObject
 const Asura_Physics_Ragdoll_CollisionObject &Asura_Physics_Ragdoll::GetCollisionObject(const unsigned int uIndex) const
 {
     return m_pxCollisionObjects[uIndex];
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::GetCollisionObject is line 1446, but line 1480 is the first free one
 // match: 0x011117B0
-// Asura_Physics_Ragdoll::GetCollisionObject
 Asura_Physics_Ragdoll_CollisionObject &Asura_Physics_Ragdoll::GetCollisionObject(const unsigned int uIndex)
 {
     return m_pxCollisionObjects[uIndex];
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::GetObjectPosition is line 1451, but line 1487 is the first free one
 // match: 0x01111800
-// Asura_Physics_Ragdoll::GetObjectPosition
 const Asura_AVector3 &Asura_Physics_Ragdoll::GetObjectPosition(const unsigned int uIndex) const
 {
     unsigned int uNumObjects = m_pxRagdollDesc->GetNumberOfCollisionObjects();
+
     ASURA_ASSERT(uIndex < uNumObjects, "Ragdoll Collision Object index out of range");
+
     if (uIndex < uNumObjects)
     {
         return m_pxCollisionObjects[uIndex].GetPosition();
     }
+
     return Asura_Maths::ZeroAVector3;
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::GetObjectOrientation is line 1465, but line 1500 is the first free one
 // match: 0x011118F0
-// Asura_Physics_Ragdoll::GetObjectOrientation
 const Asura_AMatrix3x3 &Asura_Physics_Ragdoll::GetObjectOrientation(const unsigned int uIndex) const
 {
     unsigned int uNumObjects = m_pxRagdollDesc->GetNumberOfCollisionObjects();
+
     ASURA_ASSERT(uIndex < uNumObjects, "Ragdoll Collision Object index out of range");
+
     if (uIndex < uNumObjects)
     {
         return m_pxCollisionObjects[uIndex].GetOrientation();
     }
+
     return Asura_Maths::IdentityAMatrix3x3;
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll::GetNumberOfObjects is line 1479, but line 1513 is the first free one
 // match: 0x011119E0
-// Asura_Physics_Ragdoll::GetNumberOfObjects
 unsigned int Asura_Physics_Ragdoll::GetNumberOfObjects() const
 {
     return m_pxRagdollDesc->GetNumberOfCollisionObjects();
-} // pdbx: the closing brace's line entry is line 1481
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_CollisionObject::Asura_Physics_Ragdoll_CollisionObject is line 1493, but line 1520 is the first free one
+}
+
+
+
+
+
+
+
+
 // match: 0x01111A40
-// Asura_Physics_Ragdoll_CollisionObject::Asura_Physics_Ragdoll_CollisionObject
 Asura_Physics_Ragdoll_CollisionObject::Asura_Physics_Ragdoll_CollisionObject()
     : m_xPendingLinearImpulse(Asura_Maths::ZeroAVector3), m_xPendingAngularImpulse(Asura_Maths::ZeroAVector3), m_uAllBitFlags(0)
 {
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_CollisionObject::Integrate is line 1497, but line 1527 is the first free one
 // match: 0x01111C20
-// Asura_Physics_Ragdoll_CollisionObject::Integrate
 void Asura_Physics_Ragdoll_CollisionObject::Integrate()
 {
     Asura_AVector3 xGravity = Asura_Physics_System::GetGravityDirection() * Asura_Physics_System::GetGravityScalar() * Asura_Physics_Ragdoll_System::GetTimeSlice() * Asura_Physics_Ragdoll_System::GetTimeSlice();
@@ -1319,17 +1534,61 @@ void Asura_Physics_Ragdoll_CollisionObject::Integrate()
         m_xBroadphaseAABB.MaxZ = Asura_Maths::Max(m_xBodyState.m_xCentreOfMass.GetZ(), m_xBodyState.m_xPreviousCentreOfMass.GetZ()) + fWorldSpaceExtentZ;
     }
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_CollisionObject::ZeroMomentum is line 1587, but line 1666 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01112890
-// Asura_Physics_Ragdoll_CollisionObject::ZeroMomentum
 void Asura_Physics_Ragdoll_CollisionObject::ZeroMomentum()
 {
     m_xBodyState.m_xLinearVelocity.Zero();
     m_xBodyState.m_xAngularVelocity.Zero();
-} // pdbx: the closing brace's line entry is line 1590
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_CollisionObject::CalculateWorldInvInertiaTensor is line 1593, but line 1674 is the first free one
+}
 // match: 0x01112900
-// Asura_Physics_Ragdoll_CollisionObject::CalculateWorldInvInertiaTensor
 void Asura_Physics_Ragdoll_CollisionObject::CalculateWorldInvInertiaTensor()
 {
     const Asura_AVector3 &xInvInertiaTensorDiagonal = m_pxDesc->GetInvInertiaTensor();
@@ -1338,9 +1597,13 @@ void Asura_Physics_Ragdoll_CollisionObject::CalculateWorldInvInertiaTensor()
     xTranspose.Transpose();
     m_xBodyState.m_xWorldInvInertiaTensor = xTranspose * xM * GetOrientation();
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_CollisionObject::UpdateGameTimeScaledDrag is line 1608, but line 1695 is the first free one
+
+
+
+
+
+
 // match: 0x01112AD0
-// Asura_Physics_Ragdoll_CollisionObject::UpdateGameTimeScaledDrag
 void Asura_Physics_Ragdoll_CollisionObject::UpdateGameTimeScaledDrag()
 {
     static const float fEpsilon = 1.0e-5f;
@@ -1350,9 +1613,10 @@ void Asura_Physics_Ragdoll_CollisionObject::UpdateGameTimeScaledDrag()
         SetGameTimeScaledDrag(GetDrag(), fGameTimeScale);
     }
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_CollisionObject::GetSupportPoint is line 1621, but line 1712 is the first free one
+
+
+
 // match: 0x01112C70
-// Asura_Physics_Ragdoll_CollisionObject::GetSupportPoint
 Asura_AVector3 Asura_Physics_Ragdoll_CollisionObject::GetSupportPoint(const Asura_AVector3 &xAxis) const
 {
     Asura_AVector3 xExtents = m_pxDesc->GetCollisionExtents();
@@ -1374,17 +1638,25 @@ Asura_AVector3 Asura_Physics_Ragdoll_CollisionObject::GetSupportPoint(const Asur
         return xPoint;
     }
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_CollisionObject::SetDrag is line 1653, but line 1758 is the first free one
+
+
+
+
+
+
+
+
+
+
 // match: 0x01112FC0
-// Asura_Physics_Ragdoll_CollisionObject::SetDrag
 void Asura_Physics_Ragdoll_CollisionObject::SetDrag(const float fDrag)
 {
     m_fDrag = fDrag;
     SetGameTimeScaledDrag(m_fDrag, Asura_Physics_System::GetGameTimeScale());
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_CollisionObject::FindEnvironmentContacts is line 1661, but line 1769 is the first free one
+
+
 // match: 0x01113040
-// Asura_Physics_Ragdoll_CollisionObject::FindEnvironmentContacts
 void Asura_Physics_Ragdoll_CollisionObject::FindEnvironmentContacts(Asura_Physics_Ragdoll *const pxParentRagdoll)
 {
     m_xContactClusterList.Reset();
@@ -1425,16 +1697,58 @@ void Asura_Physics_Ragdoll_CollisionObject::FindEnvironmentContacts(Asura_Physic
         }
     }
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_ObjectPolygonFunctor::Asura_Physics_Ragdoll_ObjectPolygonFunctor is line 1749, but line 1824 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x011145C0
-// Asura_Physics_Ragdoll_ObjectPolygonFunctor::Asura_Physics_Ragdoll_ObjectPolygonFunctor
 Asura_Physics_Ragdoll_ObjectPolygonFunctor::Asura_Physics_Ragdoll_ObjectPolygonFunctor(Asura_Physics_Ragdoll_CollisionObject &xCollisionRagdoll, Asura_Physics_MPR_Body &xRagdollBody, Asura_Physics_Ragdoll *pxParentRagdoll, const Asura_CollisionMesh &xCollisionMesh, const Asura_AVector3 &xMeshPos, const Asura_AMatrix3x3 &xMeshOri, Asura_Physics_RigidBodyInstance *pxMeshObject, Asura_Physics_Solver_Data *pxSolver)
     : m_xCollisionRagdoll(xCollisionRagdoll), m_xRagdollBody(xRagdollBody), m_pxParentRagdoll(pxParentRagdoll), m_xCollisionMesh(xCollisionMesh), m_xMeshPos(xMeshPos), m_xMeshOri(xMeshOri), m_pxMeshObject(pxMeshObject), m_pxSolver(pxSolver)
 {
-} // pdbx: the closing brace's line entry is line 1750
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_ObjectPolygonFunctor::operator() is line 1753, but line 1831 is the first free one
+}
 // match: 0x01119C40
-// Asura_Physics_Ragdoll_ObjectPolygonFunctor::operator()
 void Asura_Physics_Ragdoll_ObjectPolygonFunctor::operator()(const unsigned int uPolyIndex)
 {
     Asura_Physics_Tri xTri;
@@ -1444,10 +1758,10 @@ void Asura_Physics_Ragdoll_ObjectPolygonFunctor::operator()(const unsigned int u
         m_xCollisionMesh.GetVertices(xTri.GetVertexArray(), uPolyIndex, false);
         ProcessTriangle(xTri);
     }
-} // pdbx: the closing brace's line entry is line 1763
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_ObjectPolygonFunctor::ProcessTriangle is line 1766, but line 1844 is the first free one
+}
+
+
 // match: 0x01119D50
-// Asura_Physics_Ragdoll_ObjectPolygonFunctor::ProcessTriangle
 void Asura_Physics_Ragdoll_ObjectPolygonFunctor::ProcessTriangle(Asura_Physics_Tri &xTri)
 {
     xTri.Transform(m_xMeshOri, m_xMeshPos);
@@ -1492,9 +1806,61 @@ void Asura_Physics_Ragdoll_ObjectPolygonFunctor::ProcessTriangle(Asura_Physics_T
         }
     }
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_CollisionObject::GetBoundingBoxInOtherObjectSpace is line 1865, but line 1897 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01113930
-// Asura_Physics_Ragdoll_CollisionObject::GetBoundingBoxInOtherObjectSpace
 void Asura_Physics_Ragdoll_CollisionObject::GetBoundingBoxInOtherObjectSpace(Asura_Bounding_Box &xBox, const Asura_AVector3 &xPos, const Asura_AMatrix3x3 &xOri) const
 {
     const Asura_AVector3 &xExtents = m_pxDesc->GetCollisionExtents();
@@ -1520,9 +1886,32 @@ void Asura_Physics_Ragdoll_CollisionObject::GetBoundingBoxInOtherObjectSpace(Asu
         xBox.Grow(fRadius);
     }
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_CollisionObject::FindObjectContacts is line 1916, but line 1927 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01113CB0
-// Asura_Physics_Ragdoll_CollisionObject::FindObjectContacts
 void Asura_Physics_Ragdoll_CollisionObject::FindObjectContacts(Asura_Physics_Ragdoll *const pxParentRagdoll, Asura_Physics_Solver_Data *const pxSolver)
 {
     if (GetIgnoreObjects()) return;
@@ -1753,8 +2142,109 @@ void Asura_Physics_Ragdoll_CollisionObject::FindObjectContacts(Asura_Physics_Rag
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01114660
-// Asura_Physics_Ragdoll_CollisionObject::FindRagdollContacts
 void Asura_Physics_Ragdoll_CollisionObject::FindRagdollContacts(Asura_Physics_Ragdoll *const pxParentRagdoll, Asura_Physics_Solver_Data *const pxSolver)
 {
     Asura_Physics_MPR_Body xCollisionObjectMPRBody(this);
@@ -1798,49 +2288,73 @@ void Asura_Physics_Ragdoll_CollisionObject::FindRagdollContacts(Asura_Physics_Ra
 
 
 
-// match: 0x01114FF0
-// Asura_Physics_Ragdoll_ObjectIterator::Asura_Physics_Ragdoll_ObjectIterator
-Asura_Physics_Ragdoll_ObjectIterator::Asura_Physics_Ragdoll_ObjectIterator(Asura_Physics_Island_RagdollNode *const pxRagdollNode, const unsigned int uIndex)
-    : m_pxRagdollNode(pxRagdollNode), m_uIndex(uIndex), m_uIndexMax(0u)
-{
-    static unsigned char ucIgnore;
-    ASURA_ASSERT(pxRagdollNode && pxRagdollNode->m_pxData, "Invalid ragdoll list node passed as argument");
-    if (pxRagdollNode != NULL && pxRagdollNode->m_pxData != NULL) {
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01114FF0
+Asura_Physics_Ragdoll_ObjectIterator::Asura_Physics_Ragdoll_ObjectIterator(Asura_Physics_Island_RagdollNode *const pxRagdollNode, const unsigned int uIndex)
+    : m_pxRagdollNode(pxRagdollNode), m_uIndex(uIndex), m_uIndexMax(0)
+{
+    ASURA_ASSERT(pxRagdollNode && pxRagdollNode->m_pxData, "Invalid ragdoll list node passed as argument");
+
+    if (pxRagdollNode && pxRagdollNode->m_pxData)
+    {
         m_uIndexMax = pxRagdollNode->m_pxData->GetNumberOfObjects();
     }
 
-    AsuraAssert_CheckForInitialise();
-    if (ucIgnore != g_ucAssertIgnoreCounter && m_uIndex >= m_uIndexMax) {
-        if (Asura_AssertFired("c:\\sourcecode\\asura_root\\asura\\independent\\physics\\asura_physics_ragdoll.cpp", 2329, "m_uIndex < m_uIndexMax", "Invalid collision object index passed as argument", &ucIgnore)) {
-        }
-    }
-} // pdbx: the closing brace's line entry is line 2330
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_ObjectIterator::Asura_Physics_Ragdoll_ObjectIterator is line 2336, but line 2334 is the first free one
+    ASURA_ASSERT(m_uIndex < m_uIndexMax, "Invalid collision object index passed as argument");
+}
+
+
 // match: 0x01115150
-// Asura_Physics_Ragdoll_ObjectIterator::Asura_Physics_Ragdoll_ObjectIterator
 Asura_Physics_Ragdoll_ObjectIterator::Asura_Physics_Ragdoll_ObjectIterator(const Asura_Physics_Ragdoll_ObjectIterator &xOther)
     : m_pxRagdollNode(xOther.m_pxRagdollNode), m_uIndex(xOther.m_uIndex), m_uIndexMax(xOther.m_uIndexMax)
 { }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_ObjectIterator::operator++ is line 2340, but line 2340 is the first free one
+
 // match: 0x011151C0
-// Asura_Physics_Ragdoll_ObjectIterator::operator++
 Asura_Physics_Ragdoll_ObjectIterator &Asura_Physics_Ragdoll_ObjectIterator::operator++()
 {
-    if (IsIterating()) {
+    if (IsIterating())
+    {
         ASURA_ASSERT(m_uIndex < m_uIndexMax, "Invalid collision object index");
-        m_uIndex = m_uIndex + 1;
-        if (m_uIndex >= m_uIndexMax) {
 
+
+        ++m_uIndex;
+
+
+        if (m_uIndex >= m_uIndexMax)
+        {
             NextRagdoll();
         }
     }
 
     return *this;
 }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_ObjectIterator::NextRagdoll is line 2359, but line 2356 is the first free one
 // match: 0x011152B0
-// Asura_Physics_Ragdoll_ObjectIterator::NextRagdoll
 void Asura_Physics_Ragdoll_ObjectIterator::NextRagdoll()
 {
     if (IsIterating()) {
@@ -1852,27 +2366,27 @@ void Asura_Physics_Ragdoll_ObjectIterator::NextRagdoll()
 
         }
     }
-} // pdbx: the closing brace's line entry is line 2370
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_ObjectIterator::IsIterating is line 2373, but line 2371 is the first free one
+}
+
 // match: 0x01115350
-// Asura_Physics_Ragdoll_ObjectIterator::IsIterating
 bool Asura_Physics_Ragdoll_ObjectIterator::IsIterating() const
 {
     return m_pxRagdollNode != NULL;
-} // pdbx: the closing brace's line entry is line 2375
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_ObjectIterator::GetData is line 2377, but line 2378 is the first free one
+}
 // match: 0x011153A0
-// Asura_Physics_Ragdoll_ObjectIterator::GetData
 Asura_Physics_Ragdoll_CollisionObject &Asura_Physics_Ragdoll_ObjectIterator::GetData()
 { return m_pxRagdollNode->m_pxData->GetCollisionObject(m_uIndex); }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_ObjectIterator::GetRagdoll is line 2380, but line 2383 is the first free one
 // match: 0x01115400
-// Asura_Physics_Ragdoll_ObjectIterator::GetRagdoll
 Asura_Physics_Ragdoll *Asura_Physics_Ragdoll_ObjectIterator::GetRagdoll()
 { return m_pxRagdollNode->m_pxData; }
-// pdbx: overlap: the first line entry of Asura_Physics_Ragdoll_System::FindRagdollContacts is line 2391, but line 2388 is the first free one
+
+
+
+
+
+
+
 // match: 0x01114A90
-// Asura_Physics_Ragdoll_System::FindRagdollContacts
 void Asura_Physics_Ragdoll_System::FindRagdollContacts(Asura_Physics_Island *const pxIsland, Asura_Physics_Solver_Data *const pxSolver)
 {
     Asura_Physics_Island_RagdollNode *const pxFirstRagdoll = pxIsland->GetFirstRagdollNode();
@@ -1919,8 +2433,39 @@ void Asura_Physics_Ragdoll_System::FindRagdollContacts(Asura_Physics_Island *con
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01115440
-// Asura_Physics_Ragdoll_Constraint::Asura_Physics_Ragdoll_Constraint
 Asura_Physics_Ragdoll_Constraint::Asura_Physics_Ragdoll_Constraint(const Asura_AVector3 &xConstraintWorldPosition, const Asura_AMatrix3x3 &xConstraintWorldOrientation, const Asura_Physics_Ragdoll *const pxRagdoll, const unsigned int uCollisionObjectIndex)
     : m_uObjectIndex(uCollisionObjectIndex)
 {
