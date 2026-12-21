@@ -462,7 +462,7 @@ VC9 records first for it ([its `{`, or its name](#the-first-line-of-a-definition
 (`functions.tsv` `line`), preserving the token stream:
 
 ```
-pdbx.exe linealign <file|dir>... [--write] [--no-statements]
+pdbx.exe linealign <file|dir>... [--write] [--statements | --no-statements]
 ```
 
 - **Blank-gap edits only.** Moves each annotated function (with its `// match:`, `// stop:`/`// pending:`,
@@ -478,6 +478,21 @@ pdbx.exe linealign <file|dir>... [--write] [--no-statements]
   reporting closing-brace diffs, executable statements sitting off the PDB line table (tagging `ASURA_ASSERT`,
   `new` and `__LINE__` users with `[__LINE__]`), and PDB body lines with no code on them. Exits `0` when every
   checked function is on its PDB line, `1` when any could not reach it, and `2` on usage or I/O errors.
+- **Statement placement (`--statements`).** After the functions, moves the statements of each `// match:` function
+  onto their PDB lines (relative to the function's first line), by inserting blank lines before a statement or
+  deleting blank lines between two statements, inside the body only. The k-th statement line of the body (the first
+  line of an executable statement, as the report counts them) goes to the k-th PDB line strictly inside the function,
+  and the closing `}` to the PDB's last line, only when the two counts agree (`STMTS ... not placed: N statement
+  lines, M PDB lines in the body` otherwise). The blank lines directly below the `}` absorb the body's change, so no
+  line outside the body moves (`not placed` when there are too few). A line holding `__LINE__`-sensitive code — a
+  `__LINE__`, `new`, or any upper-case macro call (`ASURA_ASSERT`, `ASURA_ASSERTF`, ...) — never moves: a function
+  whose plan would move one is left as it is (the pairing is by order, so even a target that looks right is not
+  trusted). Each function placed prints `STMTS ... moved K of N lines onto the PDB's (+D lines)`, with the lines that
+  could not reach theirs (`stmt L.. -> L.., PDB L.. (+n left)`: no blank line to take); the summary counts the
+  functions placed, placed in part, not placed (counts differ; `__LINE__` or no room below) and the lines moved. The
+  bytes do not change: check the unit with `match.exe` (`--lines` for the line table). Measured over every file of
+  `src\` (a scratch copy; `linealign src --statements --write`, then `match.exe --all`): the same statuses as
+  `linealign src --write` alone (33,268 `MATCH`), and 14,354 functions with exact line tables instead of 11,919.
 
 ### stop
 

@@ -735,10 +735,263 @@ static void report_func_statements(const Tables *ts_const, const StrList *lines,
     umap_free(&code_lines);
 }
 
+/* ---- statement placement (--statements) ------------------------------------------------------------------------ */
+
+typedef struct {
+    size_t placed, partial, skipped, lm_refused; /* functions */
+    size_t stmts_moved, stmts_unplaced;          /* anchors */
+} StmtStats;
+
+/* True when code calls a macro-like name (upper case, digits and `_`, at least two characters, then `(`): such a
+ * macro may expand to __LINE__ (ASURA_ASSERTF, ASURA_UNITTEST_CHECK, ...), so its line counts as __LINE__-sensitive. */
+static bool has_macro_call(const char *code) {
+    for (const char *p = code; *p; p++) {
+        if (!(isupper((unsigned char)*p) || *p == '_') || (p > code && is_ident_ch(p[-1]))) continue;
+        const char *q = p;
+        bool upper = true, letter = false;
+        while (is_ident_ch(*q)) {
+            if (islower((unsigned char)*q)) upper = false;
+            if (isalpha((unsigned char)*q)) letter = true;
+            q++;
+        }
+        const char *r = skip_ws(q);
+        if (upper && letter && q - p >= 2 && *r == '(') return true;
+        if (q > p) p = q - 1;
+    }
+    return false;
+}
+
+/* The function's distinct PDB lines in its own file (lines.tsv), ascending. */
+static void pdb_body_lines(Tables *ts, u32 frow, U32Vec *out) {
+    const Tsv *f = tables_get(ts, T_FUNCTIONS);
+    const Tsv *ln = tables_get(ts, T_LINES);
+    const char *file = tcell(f, frow, "file");
+    u32 first = 0, count = 0;
+    group_rows(ln, tcol(ln, "func_va"), tcell(f, frow, "va"), &first, &count);
+    int cl_line = tcol(ln, "line"), cl_file = tcol(ln, "file");
+    U32Map seen = {0};
+    for (u32 i = first; i < first + count; i++) {
+        if (strcmp(tsv_cell(ln, i, (size_t)cl_file), file) != 0) continue;
+        u32 lno = (u32)parse_num(tsv_cell(ln, i, (size_t)cl_line));
+        if (!lno || lno >= 0xF00000) continue;
+        bool ins = false;
+        umap_put(&seen, lno, &ins);
+        if (ins) vec_push(out, lno);
+    }
+    umap_free(&seen);
+    for (size_t i = 1; i < out->len; i++) { /* insertion sort: few entries */
+        u32 v = out->data[i];
+        size_t j = i;
+        while (j > 0 && out->data[j - 1] > v) {
+            out->data[j] = out->data[j - 1];
+            j--;
+        }
+        out->data[j] = v;
+    }
+}
+
+/* Moves the statements of one aligned-or-not function onto their PDB lines, relative to the function's first line,
+ * by inserting blank lines before a statement or deleting blank lines between two statements, inside its body only.
+ * The k-th statement line of the body (an executable statement's first line, as the report counts them) is paired
+ * with the k-th PDB line strictly inside the function, and the closing `}` with the PDB's last line: only when the
+ * counts agree. A line holding __LINE__-sensitive code (__LINE__, new, a macro call) must not move, else the function
+ * is left as it is; the blank lines below the `}` absorb the body's change, so nothing outside it moves. Rewrites
+ * `lines`; returns true when it changed them. */
+static bool place_statements(Tables *ts, StrList *lines, const AlignSpan *sp, const char *disp, bool print,
+                             StmtStats *st) {
+    const char *name = tcell(tables_get(ts, T_FUNCTIONS), sp->frow, "name");
+    u32 first_line = sp->open_line - sp->lead;
+    U32Vec pdb = {0};
+    pdb_body_lines(ts, sp->frow, &pdb);
+    U32Vec targets = {0}; /* PDB lines inside the body, relative to the PDB's first line */
+    for (size_t i = 0; i < pdb.len; i++) {
+        if (pdb.data[i] > sp->pdb_line && (!sp->pdb_end || pdb.data[i] < sp->pdb_end)) {
+            vec_push(&targets, pdb.data[i] - sp->pdb_line);
+        }
+    }
+    vec_free(&pdb);
+
+    /* the statement lines of the body, and its __LINE__-sensitive lines */
+    U32Vec stmts = {0}, lm = {0};
+    bool in_block = false, in_pp = false, prev_cont = false;
+    int paren_depth = 0;
+    for (u32 lno = sp->open_line; lno <= sp->close_line && lno <= lines->len; lno++) {
+        const char *raw_line = lines->data[lno - 1];
+        if (!in_block && !in_pp && *skip_ws(raw_line) == '#') {
+            size_t len = strlen(raw_line);
+            in_pp = len > 0 && raw_line[len - 1] == '\\';
+            continue;
+        } else if (in_pp) {
+            size_t len = strlen(raw_line);
+            in_pp = len > 0 && raw_line[len - 1] == '\\';
+            continue;
+        }
+        int pd = 0;
+        bool ends_cont = false;
+        char *code = strip_line_code(raw_line, &in_block, &pd, &ends_cont);
+        bool starts_cont = (paren_depth > 0) || prev_cont;
+        paren_depth += pd;
+        if (paren_depth < 0) paren_depth = 0;
+        if (*code) prev_cont = ends_cont;
+        bool is_lm = has_word(code, "__LINE__") || has_word(code, "new") || has_macro_call(code);
+        if (is_lm) vec_push(&lm, lno);
+        if (lno > sp->open_line && lno < sp->close_line && !starts_cont && is_exec_stmt(code)) vec_push(&stmts, lno);
+        free(code);
+    }
+
+    bool changed = false;
+    if ((!targets.len && !sp->pdb_end) || sp->close_line <= sp->open_line) goto done; /* nothing, or a one-line body */
+    if (stmts.len != targets.len) {
+        st->skipped++;
+        if (print) {
+            printf("STMTS    %s:%u  0x%08X  %s  not placed: %zu statement line%s, %zu PDB line%s in the body\n", disp,
+                   first_line, sp->va, name, stmts.len, stmts.len == 1 ? "" : "s", targets.len,
+                   targets.len == 1 ? "" : "s");
+        }
+        goto done;
+    }
+
+    /* anchors: (current line, wanted line), the closing brace last */
+    size_t n = stmts.len + (sp->pdb_end ? 1 : 0);
+    u32 *cur = xcalloc(n, sizeof *cur), *want = xcalloc(n, sizeof *want);
+    for (size_t i = 0; i < stmts.len; i++) {
+        cur[i] = stmts.data[i];
+        want[i] = first_line + targets.data[i];
+    }
+    if (sp->pdb_end) {
+        cur[n - 1] = sp->close_line;
+        want[n - 1] = first_line + (sp->pdb_end - sp->pdb_line);
+    }
+    /* the plan: blank lines to insert before a line, blank lines to delete */
+    u32 lo = sp->open_line + 1, hi = sp->close_line; /* lines (lo..hi] may move; edits in [lo, hi) */
+    u32 span = hi - lo + 1;
+    u32 *ins = xcalloc(span + 1, sizeof *ins);
+    u8 *del = xcalloc(span + 1, 1);
+    i64 shift = 0; /* net lines added above the current anchor */
+    size_t unplaced = 0, moved = 0;
+    u32 prev = sp->open_line;
+    for (size_t i = 0; i < n; i++) {
+        i64 now = (i64)cur[i] + shift;
+        i64 need = (i64)want[i] - now;
+        if (need > 0) {
+            ins[cur[i] - lo] += (u32)need;
+            shift += need;
+        } else if (need < 0) {
+            i64 left = -need;
+            for (u32 l = cur[i] - 1; l > prev && left > 0; l--) {
+                if (del[l - lo] || !line_is_blank(lines->data[l - 1])) continue;
+                del[l - lo] = 1;
+                left--;
+                shift--;
+            }
+        }
+        if ((i64)cur[i] + shift != (i64)want[i]) unplaced++;
+        else if (need) moved++;
+        prev = cur[i];
+    }
+    /* where each line ends, and the __LINE__ check */
+    bool refused = false;
+    {
+        i64 s = 0;
+        for (u32 l = lo; l <= hi && !refused; l++) {
+            s += ins[l - lo];
+            if (del[l - lo]) {
+                s--;
+                continue;
+            }
+            if (!s) continue;
+            /* the pairing of statements and PDB lines is by order only: a __LINE__ user stays where it is */
+            for (size_t k = 0; k < lm.len && !refused; k++) {
+                if (lm.data[k] != l) continue;
+                refused = true;
+                if (print) {
+                    printf("STMTS    %s:%u  0x%08X  %s  not placed: L%u holds __LINE__-sensitive code (an assert, a "
+                           "macro, new) and would move %+lld lines\n",
+                           disp, first_line, sp->va, name, l, (long long)s);
+                }
+            }
+        }
+    }
+    /* what follows the function stays where it is: the blank lines below its `}` absorb the body's change */
+    u32 below = 0;
+    while (hi + below < lines->len && line_is_blank(lines->data[hi + below])) below++;
+    if (!refused && shift > 0 && (u32)shift > below) {
+        refused = true;
+        if (print) {
+            printf("STMTS    %s:%u  0x%08X  %s  not placed: the body grows by %lld lines and only %u blank line%s "
+                   "below it can absorb that\n",
+                   disp, first_line, sp->va, name, (long long)shift, below, below == 1 ? "" : "s");
+        }
+    }
+    if (refused) {
+        st->lm_refused++;
+    } else if (moved || shift) {
+        StrList out = {0};
+        u32 drop_below = shift > 0 ? (u32)shift : 0;
+        for (u32 l = 1; l <= lines->len; l++) {
+            if (l >= lo && l <= hi) {
+                for (u32 k = 0; k < ins[l - lo]; k++) vec_push(&out, xstrdup(""));
+                if (del[l - lo]) continue;
+            }
+            if (l > hi && drop_below && line_is_blank(lines->data[l - 1])) {
+                drop_below--;
+                continue;
+            }
+            vec_push(&out, xstrdup(lines->data[l - 1]));
+            if (l == hi && shift < 0) {
+                for (i64 k = 0; k < -shift; k++) vec_push(&out, xstrdup(""));
+            }
+        }
+        strlist_free(lines);
+        *lines = out;
+        changed = true;
+        st->stmts_moved += moved;
+        st->stmts_unplaced += unplaced;
+        if (unplaced) st->partial++;
+        else st->placed++;
+        if (print) {
+            printf("STMTS    %s:%u  0x%08X  %s  moved %zu of %zu line%s onto the PDB's (%+lld lines)%s\n", disp,
+                   first_line, sp->va, name, moved, n, n == 1 ? "" : "s", (long long)shift,
+                   unplaced ? "; some could not reach theirs" : "");
+        }
+    } else if (unplaced) {
+        st->partial++;
+        st->stmts_unplaced += unplaced;
+        if (print) {
+            printf("STMTS    %s:%u  0x%08X  %s  %zu line%s could not reach the PDB's (no blank line to take)\n", disp,
+                   first_line, sp->va, name, unplaced, unplaced == 1 ? "" : "s");
+        }
+    }
+    if (print && unplaced && !refused) {
+        i64 s = 0;
+        size_t a = 0;
+        for (u32 l = lo; l <= hi && a < n; l++) {
+            s += ins[l - lo];
+            if (del[l - lo]) s--;
+            while (a < n && cur[a] == l) {
+                if ((i64)l + s != (i64)want[a]) {
+                    printf("  stmt  L%-5u -> L%-5lld, PDB L%u (%+lld left)\n", l, (long long)(l + s),
+                           sp->pdb_line + (want[a] - first_line), (long long)((i64)want[a] - (l + s)));
+                }
+                a++;
+            }
+        }
+    }
+    free(cur);
+    free(want);
+    free(ins);
+    free(del);
+done:
+    vec_free(&stmts);
+    vec_free(&lm);
+    vec_free(&targets);
+    return changed;
+}
+
 /* ---- command entry point --------------------------------------------------------------------------------------- */
 
 static int usage(void) {
-    fprintf(stderr, "usage: pdbx.exe linealign <file|dir>... [--write] [--no-statements]\n");
+    fprintf(stderr, "usage: pdbx.exe linealign <file|dir>... [--write] [--statements | --no-statements]\n");
     return 2;
 }
 
@@ -746,6 +999,8 @@ int cmd_linealign(Tables *ts, int argc, char **argv) {
     bool do_write = false;
     bool show_stmts = true;
     bool explicit_stmts = false;
+    bool place_stmts = false; /* --statements: move statements onto their PDB lines too */
+    StmtStats stmt_stats = {0};
     StrList arg_paths = {0};
     for (int i = 0; i < argc; i++) {
         if (strcmp(argv[i], "--write") == 0) do_write = true;
@@ -755,6 +1010,7 @@ int cmd_linealign(Tables *ts, int argc, char **argv) {
         } else if (strcmp(argv[i], "--statements") == 0) {
             show_stmts = true;
             explicit_stmts = true;
+            place_stmts = true;
         } else if (argv[i][0] == '-') {
             fprintf(stderr, "pdbx: linealign: unknown option %s\n", argv[i]);
             strlist_free(&arg_paths);
@@ -856,10 +1112,36 @@ int cmd_linealign(Tables *ts, int argc, char **argv) {
             free(text);
             continue;
         }
-
+        const char *disp = shown_path(root, path);
         StrList new_lines = {0};
         AlignOutcomeVec outcomes = {0};
         align_lines(&orig_lines, &spans, &new_lines, &outcomes);
+        /* the statement report reads the final text: after --statements, the functions as placed */
+        AlignOutcomeVec stmt_outcomes = {0};
+        if (place_stmts) {
+            /* the functions first, then the statements of each body (bottom up): a body's edits move nothing outside
+             * it, the blank lines below its `}` absorbing its change */
+            AlignSpanVec placed = {0};
+            scan_align_spans(&new_lines, f, &va_to_row, cf_line, cf_end, &placed);
+            bool any = false;
+            for (size_t k = placed.len; k-- > 0;) {
+                if (placed.data[k].nested) continue;
+                any |= place_statements(ts, &new_lines, &placed.data[k], disp, print_stmt_details, &stmt_stats);
+            }
+            vec_free(&placed);
+            if (any) {
+                /* where each function now is, for the statement report (the functions themselves did not move) */
+                scan_align_spans(&new_lines, f, &va_to_row, cf_line, cf_end, &placed);
+                for (size_t k = 0; k < placed.len; k++) {
+                    const AlignSpan *p = &placed.data[k];
+                    AlignOutcome oc = {p->va,       p->frow,   p->open_line - p->lead, p->open_line - p->lead, p->lead,
+                                       p->close_line, p->pdb_line, p->pdb_end, 0, false, p->nested, false};
+                    vec_push(&stmt_outcomes, oc);
+                }
+                vec_free(&placed);
+                if (stmt_outcomes.len != outcomes.len) vec_free(&stmt_outcomes);
+            }
+        }
 
         StrBuf out = {0};
         const char *eol = crlf ? "\r\n" : "\n";
@@ -873,6 +1155,7 @@ int cmd_linealign(Tables *ts, int argc, char **argv) {
             rc = 2;
             sb_free(&out);
             vec_free(&outcomes);
+            vec_free(&stmt_outcomes);
             strlist_free(&new_lines);
             vec_free(&spans);
             strlist_free(&orig_lines);
@@ -881,7 +1164,6 @@ int cmd_linealign(Tables *ts, int argc, char **argv) {
         }
 
         bool file_modified = (out.len != size || memcmp(sb_cstr(&out), text, size) != 0);
-        const char *disp = shown_path(root, path);
 
         for (size_t k = 0; k < outcomes.len; k++) {
             const AlignOutcome *oc = &outcomes.data[k];
@@ -906,7 +1188,8 @@ int cmd_linealign(Tables *ts, int argc, char **argv) {
                                           : "; gap exhausted");
             }
             if (show_stmts) {
-                report_func_statements(ts, &new_lines, oc, disp, print_stmt_details, &total_stmt_diffs);
+                const AlignOutcome *so = stmt_outcomes.len ? &stmt_outcomes.data[k] : oc;
+                report_func_statements(ts, &new_lines, so, disp, print_stmt_details, &total_stmt_diffs);
             }
         }
 
@@ -922,6 +1205,7 @@ int cmd_linealign(Tables *ts, int argc, char **argv) {
 
         sb_free(&out);
         vec_free(&outcomes);
+        vec_free(&stmt_outcomes);
         strlist_free(&new_lines);
         vec_free(&spans);
         strlist_free(&orig_lines);
@@ -933,6 +1217,13 @@ int cmd_linealign(Tables *ts, int argc, char **argv) {
            total_funcs == 1 ? "" : "s", already_ok, fixed, partial);
     if (show_stmts) {
         printf("; %zu off-table statement%s", total_stmt_diffs, total_stmt_diffs == 1 ? "" : "s");
+    }
+    if (place_stmts) {
+        printf("; statements: %zu function%s placed, %zu in part, %zu not (counts differ), %zu not (__LINE__, or no room below); %zu "
+               "line%s moved, %zu could not reach the PDB's",
+               stmt_stats.placed, stmt_stats.placed == 1 ? "" : "s", stmt_stats.partial, stmt_stats.skipped,
+               stmt_stats.lm_refused, stmt_stats.stmts_moved, stmt_stats.stmts_moved == 1 ? "" : "s",
+               stmt_stats.stmts_unplaced);
     }
     if (!do_write && files_changed) printf(" (dry-run; pass --write to apply)");
     printf("\n");
