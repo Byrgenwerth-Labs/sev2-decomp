@@ -384,14 +384,14 @@ inline unsigned int Axon_Project_Brain::GetActorToRescueGuid() const { return m_
 
 
 
-
-
-
-
-
-
 // match: 0x01456DC0
 inline unsigned int Axon_Project_Brain::GetTurretToMountGuid() const { return m_uTurretToMountGuid; }
+
+// match: 0x01487130
+inline void Axon_Project_Brain::ClearDismountTurretRequest() { m_bRequestDismountTurret = false; }
+// match: 0x01487180
+inline void Axon_Project_Brain::SetIsDismountingTurret(bool bIsDismountingTurret) { m_bIsDismountingTurret = bIsDismountingTurret; }
+
 // match: 0x014678D0
 inline unsigned int Axon_Project_Brain::GetCurrentAnimTemplateID() { return m_xCurrentAnimTmplData.m_uAnimTemplateSequenceID; }
 
