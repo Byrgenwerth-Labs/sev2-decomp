@@ -370,9 +370,11 @@ public:
     void SetInputStateOverride(const Asura_Container_InputStateWithOverride &xNewInputState);
     void SetInputStateOverrideFlags(const Asura_Container_OverrideFlags &);
     void SetInputStateOverrideStickyFlag();
-    void ResetInputStateOverride();
+    // match: 0x00ECF1F0
+    void ResetInputStateOverride() { m_xStateOverrideFlags.Reset(); }
     const Asura_Container_OverrideFlags &GetInputStateOverrideFlags() const;
-    bool HasInputStateOverrides() const;
+    // match: 0x00ECF290
+    bool HasInputStateOverrides() const { return m_xStateOverrideFlags.HasOverrides(); }
     virtual void TeleportAndInitialise(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation);
     virtual void TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation);
     virtual void Render(unsigned int uOverallRenderFlags, const Asura_ContainerTraversalFlags &xTraversalFlags);
