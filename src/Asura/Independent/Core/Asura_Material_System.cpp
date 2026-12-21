@@ -98,8 +98,8 @@ void Asura_Material_System::Initialise()
     s_iConversionArraySize = ASURA_MATERIAL_CONVERSION_ARRAY_INITIAL_SIZE;
 }
 // match: 0x00CB5130
-void Asura_Material_System::Shutdown()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Material_System::Shutdown() {
     delete[] s_pxMaterials;
     s_pxMaterials = NULL;
     delete s_pxHandleList;
