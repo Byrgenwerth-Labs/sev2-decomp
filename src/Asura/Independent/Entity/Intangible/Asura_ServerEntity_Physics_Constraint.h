@@ -28,8 +28,8 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &) const = 0;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &) = 0;
     virtual void PostLoadInitialise();
-    virtual bool CanBeSavedToChunk() const;
-    virtual bool HasClientEntities() const;
+    virtual bool CanBeSavedToChunk() const { return true; }
+    virtual bool HasClientEntities() const { return false; }
     static Asura_Hashed_List<Asura_ServerEntity_Physics_Constraint> *GetList();
     static Asura_ServerEntity_Physics_Constraint *FindEntity(unsigned int uGuid);
 protected:
@@ -53,7 +53,7 @@ public:
     virtual Asura_Physics_Constraint_OneBody *FindConstraint() const;
     virtual void InitialiseConstraint();
     virtual void DebugRender() const;
-    virtual bool HasValidBodyConfiguration() const;
+    virtual bool HasValidBodyConfiguration() const { return m_uBodyGuid != ASURA_GUID_UNREGISTERED; }
     virtual bool IsConnectedToEntity(unsigned int uGuid) const;
     unsigned int GetBodyGuid() const;
     void SetBodyGuid(unsigned int uGuid);
@@ -85,7 +85,7 @@ public:
     virtual Asura_Physics_Constraint_TwoBody *FindConstraint() const;
     virtual void InitialiseConstraint();
     virtual void DebugRender() const;
-    virtual bool HasValidBodyConfiguration() const;
+    virtual bool HasValidBodyConfiguration() const { return m_uBodyAGuid != ASURA_GUID_UNREGISTERED && m_uBodyBGuid != ASURA_GUID_UNREGISTERED; }
     virtual bool IsConnectedToEntity(unsigned int uGuid) const;
     unsigned int GetBodyAGuid() const;
     unsigned int GetBodyBGuid() const;

@@ -70,7 +70,7 @@ public:
     bool IsDestructible() const;
     // match: 0x01140EF0
     bool IsIgnore() const { return IsDestroyed(); }
-    bool IsValid() const;
+    bool IsValid() const { return m_bIsValid; }
     void WakeUp();
     float GetHealth() const;
     // match: 0x0113C2F0
@@ -300,3 +300,250 @@ public:
 private:
     /* 0x0000 */ Asura_Collection_HashTable<int, T, Asura_Default_Hash<int> > m_xCollection;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00DCD390
+template <typename T>
+T *Asura_Physics_Constraint_Collection<T>::Find(int uHandle)
+{
+    return m_xCollection.Find(uHandle);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00DCE380
+template <typename T>
+int Asura_Physics_Constraint_Collection<T>::Insert(const int uHandle, const T &xConstraint)
+{
+    if (m_xCollection.Insert(uHandle, xConstraint)) {
+
+        return uHandle;
+
+    } else {
+
+        return -1;
+    }
+}
+
+
+// match: 0x00DCE3F0
+template <typename T>
+bool Asura_Physics_Constraint_Collection<T>::Erase(int uHandle)
+{
+    return m_xCollection.Erase(uHandle);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00DCC410
+inline int Asura_Physics_Constraint_System::Insert(const Asura_Physics_Constraint_OneBody &xConstraint)
+{
+    const int uHandle = Asura_Physics_Constraint_System::s_xOneBodyCollection.Insert(Asura_Physics_Constraint_System::m_uNextFreeHandle, xConstraint);
+    if (uHandle != -1) {
+        Asura_Physics_Constraint_System::m_uNextFreeHandle = Asura_Physics_Constraint_System::m_uNextFreeHandle + 1;
+    }
+
+    return uHandle;
+}
+
+
+// match: 0x00DCD010
+inline int Asura_Physics_Constraint_System::Insert(const Asura_Physics_Constraint_TwoBody &xConstraint)
+{
+    const int uHandle = Asura_Physics_Constraint_System::s_xTwoBodyCollection.Insert(Asura_Physics_Constraint_System::m_uNextFreeHandle, xConstraint);
+    if (uHandle != -1) {
+        Asura_Physics_Constraint_System::m_uNextFreeHandle = Asura_Physics_Constraint_System::m_uNextFreeHandle + 1;
+    }
+
+    return uHandle;
+}
+
+
+// match: 0x00DCB9B0
+inline bool Asura_Physics_Constraint_System::Erase(int uHandle)
+{
+    bool bSuccess = false;
+    bSuccess = Asura_Physics_Constraint_System::s_xOneBodyCollection.Erase(uHandle);
+
+    if (!bSuccess) {
+        bSuccess = Asura_Physics_Constraint_System::s_xTwoBodyCollection.Erase(uHandle);
+    }
+
+    return bSuccess;
+}
+
+
+// match: 0x00DCBFC0
+inline Asura_Physics_Constraint_OneBody *Asura_Physics_Constraint_System::FindOneBodyConstraint(const int uHandle)
+{
+    return Asura_Physics_Constraint_System::s_xOneBodyCollection.Find(uHandle);
+}
+
+
+// match: 0x00DCCBB0
+inline Asura_Physics_Constraint_TwoBody *Asura_Physics_Constraint_System::FindTwoBodyConstraint(const int uHandle)
+{
+    return Asura_Physics_Constraint_System::s_xTwoBodyCollection.Find(uHandle);
+}

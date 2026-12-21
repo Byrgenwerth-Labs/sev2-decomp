@@ -46,7 +46,8 @@ public:
     static void SetDefaultFlagsOfPolysToIgnoreCallback(unsigned short (__cdecl *pfnCallback)());
     ASURA_PHYSICS_OBJECT_TYPE GetType() const;
     void ChangeType(ASURA_PHYSICS_OBJECT_TYPE eType);
-    int GetHandle() const;
+    // match: 0x00DCBCC0
+    int GetHandle() const { return m_iRigidBodyHandle; }
     const Asura_Vector_3 &GetPosition() const;
     void SetPosition(const Asura_Vector_3 &xPosition);
     void TeleportTo(const Asura_Vector_3 &xPosition);

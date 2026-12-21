@@ -130,7 +130,7 @@ public:
     void SetPhysicsObjectIgnore(const bool bSet);
     bool IsPhysicsObjectIgnored() const;
     void SetPhysicsObjectHandleToIgnore(const int xHandle);
-    int GetPhysicsObjectHandle() const;
+    int GetPhysicsObjectHandle() const { return m_pxDynamicObject ? m_pxDynamicObject->GetHandle() : -1; }
     void SleepPhysicsObject();
     ASURA_PHYSICS_OBJECT_TYPE GetPhysicsObjectType() const;
     void ChangePhysicsObjectType(ASURA_PHYSICS_OBJECT_TYPE eType, bool bPreserveVelocity);
