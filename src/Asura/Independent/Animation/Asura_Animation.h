@@ -8,7 +8,7 @@
 #include "Collections/Asura_Collection_BitSet.h"
 #include "Collections/Asura_Collection_LinkedList.h"
 #include "Rendering/Asura_Colour.h"
-
+#include "Animation/Asura_AnimationAttachment.h"
 class Asura_AnimationAttachment;
 class Asura_AnimationBlend;
 class Asura_AnimationController_Animation;
