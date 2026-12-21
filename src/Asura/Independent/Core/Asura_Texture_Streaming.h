@@ -4,7 +4,7 @@
 #include "Core/Asura_TextureManagement.h"
 #include "Core/Asura_Timers.h"
 class Asura_Animation;
-class Asura_Entity_Renderable;
+
 class Asura_Semaphore;
 class Asura_String;
 
@@ -53,7 +53,7 @@ class Asura_String;
 
 
 
-// pdbx: 0x18607, 40 bytes
+
 class Asura_Streaming_Texture {
 public:
     enum AST_STATUS {
@@ -67,8 +67,8 @@ public:
     };
 
     void Initialise(unsigned int, int);
+
     // match: 0x00C64B00
-    // Asura_Streaming_Texture::Initialise
     void Initialise(unsigned int uHashID, unsigned int uPositionInFile, unsigned int uFileSize, unsigned int uChunkFlags)
     {
         m_uHashID = uHashID;
@@ -87,13 +87,13 @@ public:
 
 
 
+
     // match: 0x00CE8E90
-    // Asura_Streaming_Texture::GetTextureIndex
     int GetTextureIndex() const
     {
         if (m_iTextureIndex == -1)
         {
-            const_cast<Asura_Streaming_Texture *>(this)->m_iTextureIndex = Asura_Texture_Management::GetIndexFromHashID(m_uHashID);
+            m_iTextureIndex = Asura_Texture_Management::GetIndexFromHashID(m_uHashID);
         }
         return m_iTextureIndex;
     }
@@ -124,7 +124,7 @@ public:
     // match: 0x00CE9E90
     unsigned int GetLastUsedFrameStamp() const { return m_uLastUsedFrameStamp; }
     // match: 0x00CE8850
-    Asura_Streaming_Texture::AST_STATUS GetStatus() const { return m_eStatus; }
+    AST_STATUS GetStatus() const { return m_eStatus; }
     // match: 0x00CE9ED0
     bool GetForceUnload() { return m_bForceUnload; }
     // match: 0x00CEA5C0
@@ -137,14 +137,14 @@ public:
     unsigned int GetHashID() const;
     unsigned int GetPositionInFile() const;
 
+
     // match: 0x00CE9F10
-    // Asura_Streaming_Texture::GetFileSize
     unsigned int GetFileSize() const { return m_uFileSize; }
     unsigned int GetChunkFlags() const;
     int GetTextureUsage() const;
 
+
     // match: 0x00CEA7A0
-    // Asura_Streaming_Texture::SetPriority
     void SetPriority(unsigned int uPriority)
     {
         const unsigned int uCurrentFrame = s_uCurrentFrameStamp;
@@ -160,7 +160,7 @@ public:
 
     }
     // match: 0x00CE8620
-    void SetStatus(Asura_Streaming_Texture::AST_STATUS eStatus) { m_eStatus = eStatus; }
+    void SetStatus(AST_STATUS eStatus) { m_eStatus = eStatus; }
     // match: 0x00CE8890
     void SetForceUnload(bool bForceUnload) { m_bForceUnload = bForceUnload; }
     void SetPositionInFile(unsigned int);
@@ -172,18 +172,18 @@ public:
 
 
 
+
     // match: 0x00CE9F50
-    // Asura_Streaming_Texture::UpdateCurrentFrameStamp
     static void UpdateCurrentFrameStamp() { s_uCurrentFrameStamp = Asura_Timers::GetFrameNumber(); }
 private:
     /* 0x0000 */ unsigned int m_uHashID;
     /* 0x0004 */ unsigned int m_uPositionInFile;
     /* 0x0008 */ unsigned int m_uFileSize;
     /* 0x000C */ unsigned int m_uChunkFlags;
-    /* 0x0010 */ int m_iTextureIndex;
+    /* 0x0010 */ mutable int m_iTextureIndex;
     /* 0x0014 */ unsigned int m_uPriority;
     /* 0x0018 */ unsigned int m_uLastUsedFrameStamp;
-    /* 0x001C */ Asura_Streaming_Texture::AST_STATUS m_eStatus;
+    /* 0x001C */ AST_STATUS m_eStatus;
     /* 0x0020 */ int m_iTextureUsage;
     /* 0x0024 */ bool m_bForceUnload;
     static unsigned int s_uCurrentFrameStamp;
@@ -211,7 +211,7 @@ private:
 
 
 
-// pdbx: 0x24DE8, 1 bytes
+
 
 
 
@@ -272,12 +272,4 @@ private:
     static bool s_bHasStartedStreaming;
     static float s_fObjectIncludeCameraRadius;
     static float s_fLoadingDistance;
-};
-
-// guess: Asura_Texture_Streaming_System_ObjectTexturePrioritiesFunctor: out-of-line functions in Asura_Texture_Streaming.cpp (2)
-
-class Asura_Texture_Streaming_System_ObjectTexturePrioritiesFunctor {
-public:
-    void operator()(Asura_Entity_Renderable &xEntity);
-    bool ShouldStop() const;
 };

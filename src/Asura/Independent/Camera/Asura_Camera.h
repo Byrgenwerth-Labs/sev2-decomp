@@ -218,8 +218,8 @@ public:
 
 
 
+
     // match: 0x00CEB390
-    // Asura_Camera::SetCameraIndex
     static void SetCameraIndex(unsigned int uCamIdx)
     {
         ASURA_ASSERT(uCamIdx < static_cast<u_int>(s_iNumberOfCameras), "");
@@ -242,8 +242,8 @@ public:
 
 
 
+
     // match: 0x016813E0
-    // Asura_Camera::ResetNearFarClip
     static void ResetNearFarClip() { s_pxCurrentCamera->ResetNearFarClip(); }
     static void SetHorizontalFieldOfView(float, float);
     static void SetVerticalFieldOfView(float, float);
@@ -252,8 +252,8 @@ public:
 
 
 
+
     // match: 0x00F80B40
-    // Asura_Camera::SetFieldOfView
     static void SetFieldOfView(float fHorizontalFOV, float fNormalisedXOverYAspectRatio) { SetHorizontalFieldOfView(fHorizontalFOV, fNormalisedXOverYAspectRatio); }
     static void SetStandardFOV(float);
     static void SetViewingArea(float, float, float, float);
@@ -422,8 +422,8 @@ public:
 
 
 
+
     // match: 0x00CEAD70
-    // Asura_Camera::GetForwardVector
     static void GetForwardVector(Asura_Vector_3 &xFwdVec, bool bIgnoreUp)
     {
         if (bIgnoreUp)

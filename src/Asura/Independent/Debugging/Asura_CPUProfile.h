@@ -2,7 +2,7 @@
 
 enum Asura_CPUProfileIndex {
     ASURA_CPU_PROFILE__TOTALTIME = 0,
-    ASURA_CPU_PROFILE__TOTALFRAME = 0,
+    ASURA_CPU_PROFILE__TOTALFRAME = 0, // guess: an assert in Asura_CPUProfile_Renderer.cpp spells this name; the PDB's enum has only TOTALTIME
     ASURA_CPU_PROFILE__ENGINE_BLUE = 1,
     ASURA_CPU_PROFILE__ENGINE_GREEN = 2,
     ASURA_CPU_PROFILE__ENGINE_GREEN1 = 3,

@@ -8,7 +8,7 @@ class Asura_Matrix_3x3;
 class Asura_Quat;
 class Asura_Vector_3;
 
-// pdbx: 0x1198C, 88 bytes
+
 class Asura_PosAndOriInterpolator {
 public:
     struct Asura_PosAndOriArrayEntry {
@@ -19,6 +19,20 @@ public:
     Asura_PosAndOriInterpolator();
     ~Asura_PosAndOriInterpolator();
     static unsigned int s_uNumPosAndOriInterpolators;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00D7A3A0
     void SetOwnerGuid(const unsigned int uOwnerGuid) { m_uOwnerGuid = uOwnerGuid; }
     void GetCurrentPosition(Asura_Vector_3 &xOutputPos, Asura_Vector_3 &xOutputVel) const;
@@ -33,6 +47,18 @@ public:
     const Asura_Quat &GetLastReportedOrientation() const;
     float GetLastReportedServerTime() const;
     void InitialiseMovingObject(const Asura_Vector_3 &xPosition, const Asura_Quat &xOrientQuat, const Asura_Vector_3 &xVelocity, float fServerTime);
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00D7ADC0
     void SetTimeLagType(Asura_Entity_Renderable::TimeLagType eType) { m_eTimeLagType = eType; }
     void SetCollisionObject(const Asura_Collision_Object *pxCollObj, int iDynamicsHandleToIgnore);
@@ -43,9 +69,19 @@ public:
     void SetTotalEntries(const unsigned int uNumEntries);
     unsigned int GetTotalEntries() const;
     void SetUseCentreOfMassOffset(bool bUseCentreOfMassOffset);
-    bool IsUsingCentreOfMassOffset() const;
+
+
+
+
+
+
+
+
+
+    // match: 0x00DA39E0
+    bool IsUsingCentreOfMassOffset() const { return m_bUseCentreOfMassOffset; }
 private:
-    /* 0x0000 */ Asura_PosAndOriInterpolator::Asura_PosAndOriArrayEntry *m_pxEntries;
+    /* 0x0000 */ Asura_PosAndOriArrayEntry *m_pxEntries;
     /* 0x0004 */ Asura_Vector_3 *m_pxVelocities;
     /* 0x0008 */ unsigned int m_uTotalEntries;
     /* 0x000C */ int m_iLatestEntry;
@@ -66,19 +102,3 @@ private:
     bool ShouldPrintInput() const;
     bool ShouldPrintOutput() const;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x00DA39E0
-inline bool Asura_PosAndOriInterpolator::IsUsingCentreOfMassOffset() const { return m_bUseCentreOfMassOffset; }

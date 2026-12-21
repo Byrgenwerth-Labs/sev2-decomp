@@ -1,17 +1,17 @@
 #include "Core/Asura_Texture_Streaming.h"
-#include "Core/Asura_TextureManagement.h"
 #include "Core/Asura_Multithread.h"
-#include "Core/Asura_Timers.h"
 #include "Core/Asura_Maths.h"
 #include "Core/Asura_MaterialResponse_System.h"
 #include "Core/Asura_DynamicBVH.h"
 #include "Core/Asura_MemoryManagement_DebugOn.h"
 #include "Camera/Asura_Camera.h"
 #include "Animation/Asura_Animation.h"
+#include "Animation/Asura_AnimationController_Group.h"
 #include "Animation/Asura_Hierarchy.h"
 #include "Entity/Asura_Entity_Renderable.h"
 #include "Interface/Asura_CommandConsole.h"
 #include "Debugging/Asura_DebugText.h"
+#include "Debugging/Asura_CPUProfile.h"
 #include "Debugging/Asura_CPUProfile_Renderer.h"
 #include "Rendering/Asura_Environment_Renderer.h"
 // data: 0x01A2CE48
@@ -59,8 +59,8 @@ static unsigned int g_uNumTexturesSavedFromUnloading;
 // data: 0x01B90FB0
 Asura_StringBuffer<128> Asura_Texture_Streaming_System::s_xTextureStreamingFilename;
 
-
-
+// guess: the platform's limit in bytes, 0 for none: a constant 0 is compared, shifted and subtracted from; the PDB has no such global
+#define ASURA_TEXTURE_STREAMING_MEMORY_LIMIT 0
 
 
 
@@ -83,7 +83,7 @@ Asura_StringBuffer<128> Asura_Texture_Streaming_System::s_xTextureStreamingFilen
 
 // data: 0x01B91030
 static Asura_Mutex g_xLoadingMutex;
-#include "Animation/Asura_AnimationController_Group.h"
+
 
 
 
@@ -102,6 +102,7 @@ static Asura_Mutex g_xLoadingMutex;
 // match: 0x00CE8510
 void Asura_Texture_Streaming_System::TextureStreamingThread(const void *pParam)
 {
+
     while (g_bTextureStreamingThreadActive)
     {
         s_pxLoadingThreadReady->Signal();
@@ -129,7 +130,6 @@ void Asura_Texture_Streaming_System::TextureStreamingThread(const void *pParam)
     }
 
     s_pxLoadingThreadTerminated->Signal();
-
 }
 // match: 0x00CE8770
 bool Asura_Texture_Streaming_System::ConsoleCommand_UnloadAll(bool bHelp)
@@ -258,6 +258,7 @@ void Asura_Texture_Streaming_System::EarlyShutdown()
 
 
 
+
     if (g_bTextureStreamingThreadActive)
     {
         g_pxTextureToLoad = NULL;
@@ -270,7 +271,6 @@ void Asura_Texture_Streaming_System::EarlyShutdown()
         s_pxLoadingThreadTerminated->Wait();
 
     }
-
 }
 // match: 0x00CE8F80
 void Asura_Texture_Streaming_System::Shutdown()
@@ -304,11 +304,11 @@ void Asura_Texture_Streaming_System::Shutdown()
     s_bHasStartedStreaming = false;
 }
 
+
 // match: 0x00CE93E0
-// Asura_Texture_Streaming_System::Update
 void Asura_Texture_Streaming_System::Update()
 {
-    Asura_CPUProfile_Renderer::SetName(57, "Texture-streaming Update"); Asura_CPUProfile_Renderer::StartProfile(57);
+    Asura_CPUProfile_Renderer::SetName(ASURA_CPU_PROFILE__ENGINE_DARK_BLUE, "Texture-streaming Update"); Asura_CPUProfile_Renderer::StartProfile(ASURA_CPU_PROFILE__ENGINE_DARK_BLUE);
 
 
     if (!s_bHasStartedStreaming && s_uNumberOfStreamingTextures != 0)
@@ -338,9 +338,9 @@ void Asura_Texture_Streaming_System::Update()
         switch (s_axStreamingTextures[u].GetStatus())
         {
         default:
-
+        {
             break;
-
+        }
         case Asura_Streaming_Texture::AST_FREEIN3FRAMES:
         {
             s_axStreamingTextures[u].SetStatus(Asura_Streaming_Texture::AST_FREEIN2FRAMES);
@@ -367,13 +367,13 @@ void Asura_Texture_Streaming_System::Update()
         Asura_DebugText::AddTextBlock(20, 20, 0xFFFFFF00, 0, "Total textures in world: %d", s_uNumberOfStreamingTextures);
         Asura_DebugText::AddTextBlock(20, 21, 0xFFFFFF00, 0, "Textures allowed loaded: %d", s_uMaxNumberOfLoadedTextures);
         Asura_DebugText::AddTextBlock(20, 22, 0xFFFFFF00, 0, "Textures currently loaded: %d", s_uNumberOfLoadedTextures);
-        if (true)
+        if (ASURA_TEXTURE_STREAMING_MEMORY_LIMIT == 0)
         {
             Asura_DebugText::AddTextBlock(20, 23, 0xFFFFFF00, 0, "Texture mem allowed: Unlimited");
         }
         else
         {
-            Asura_DebugText::AddTextBlock(20, 23, 0xFFFFFF00, 0, "Texture mem allowed: %d kb", 0);
+            Asura_DebugText::AddTextBlock(20, 23, 0xFFFFFF00, 0, "Texture mem allowed: %d kb", ASURA_TEXTURE_STREAMING_MEMORY_LIMIT >> 10);
         }
         Asura_DebugText::AddTextBlock(20, 24, 0xFFFFFF00, 0, "Texture mem used: %d kb", s_uTextureMemoryUsedInBytes >> 10);
         Asura_DebugText::AddTextBlock(20, 25, 0xFFFFFF00, 0, "Texture buffer used: %02.02f percent", s_fMemoryUsedRatio * 100.0f);
@@ -393,7 +393,7 @@ void Asura_Texture_Streaming_System::Update()
     {
 
         Asura_Streaming_Texture::UpdateCurrentFrameStamp();
-        Asura_CPUProfile_Renderer::StopProfile(57);
+        Asura_CPUProfile_Renderer::StopProfile(ASURA_CPU_PROFILE__ENGINE_DARK_BLUE);
         return;
     }
 
@@ -510,13 +510,13 @@ void Asura_Texture_Streaming_System::Update()
 
     if (iLargestFreeBlock < 0)
     {
-        if (true)
+        if (ASURA_TEXTURE_STREAMING_MEMORY_LIMIT == 0)
         {
             iLargestFreeBlock = 0x7FFFFFFF;
         }
         else
         {
-            iLargestFreeBlock = 0 - s_uTextureMemoryUsedInBytes;
+            iLargestFreeBlock = ASURA_TEXTURE_STREAMING_MEMORY_LIMIT - s_uTextureMemoryUsedInBytes;
         }
     }
 
@@ -524,9 +524,9 @@ void Asura_Texture_Streaming_System::Update()
     float fMemoryUsed = static_cast<float>(s_uTextureMemoryUsedInBytes);
     float fTotalMemory = 0.0f;
 
-    if (true)
+    if (ASURA_TEXTURE_STREAMING_MEMORY_LIMIT == 0)
     {
-        fTotalMemory = 2147483648.0f;
+        fTotalMemory = static_cast<float>(0x7FFFFFFF);
     }
 
     s_fMemoryUsedRatio = fMemoryUsed / fTotalMemory;
@@ -538,7 +538,7 @@ void Asura_Texture_Streaming_System::Update()
         s_fMemoryUsedRatio = 1.0f;
     }
 
-    if (uOldestTextureToEvict != -1)
+    if (uOldestTextureToEvict != 0xFFFFFFFF)
     {
         if (s_fMemoryUsedRatio > 0.9f)
         {
@@ -557,19 +557,19 @@ void Asura_Texture_Streaming_System::Update()
     {
         bRemoveATexture = true;
     }
-    else
+
+
+    else if (g_uHighestUnloadedPriority > g_uLowestLoadedPriority)
     {
-        if (g_uHighestUnloadedPriority > g_uLowestLoadedPriority)
+        const int iTextureMemRequired = s_axStreamingTextures[g_uHighestUnloadedPriorityTexture].GetFileSize();
+
+
+        if (s_uNumberOfLoadedTextures == s_uMaxNumberOfLoadedTextures || iTextureMemRequired > iLargestFreeBlock)
         {
-            const int iTextureMemRequired = s_axStreamingTextures[g_uHighestUnloadedPriorityTexture].GetFileSize();
-
-
-            if (s_uNumberOfLoadedTextures == s_uMaxNumberOfLoadedTextures || iTextureMemRequired > iLargestFreeBlock)
-            {
-                bRemoveATexture = true;
-            }
+            bRemoveATexture = true;
         }
     }
+
     if (bRemoveATexture)
     {
         ASURA_ASSERT(s_axStreamingTextures[g_uLowestLoadedPriorityTexture].GetStatus() == Asura_Streaming_Texture::AST_LOADED, "Code bug: texture should be loaded");
@@ -597,7 +597,7 @@ void Asura_Texture_Streaming_System::Update()
         s_pxLoadingThreadReady->Signal();
     }
 
-    Asura_CPUProfile_Renderer::StopProfile(57);
+    Asura_CPUProfile_Renderer::StopProfile(ASURA_CPU_PROFILE__ENGINE_DARK_BLUE);
 }
 // match: 0x00CE9FF0
 bool Asura_Texture_Streaming_System::IsTextureLoaded(int iTextureIndex)
@@ -640,10 +640,10 @@ bool Asura_Texture_Streaming_System::IsTextureInError(int iTextureIndex)
 unsigned int Asura_Texture_Streaming_System::LoadHighestPriorityTexture()
 {
 
+
     if (!s_bHasStartedStreaming && s_uNumberOfStreamingTextures != 0)
     {
         s_bHasStartedStreaming = true;
-
 
 
 
@@ -687,25 +687,28 @@ unsigned int Asura_Texture_Streaming_System::LoadHighestPriorityTexture()
     int iLargestFreeBlock = Platform_GetLargestFreeBlock();
     if (iLargestFreeBlock < 0)
     {
-        if (true)
+        if (ASURA_TEXTURE_STREAMING_MEMORY_LIMIT == 0)
         {
             iLargestFreeBlock = 0x7FFFFFFF;
         }
         else
         {
-            iLargestFreeBlock = 0 - s_uTextureMemoryUsedInBytes;
+            iLargestFreeBlock = ASURA_TEXTURE_STREAMING_MEMORY_LIMIT - s_uTextureMemoryUsedInBytes;
         }
     }
     float fMemoryUsed = static_cast<float>(s_uTextureMemoryUsedInBytes);
 
-    float fTotalMemory = 2147483648.0f;
+    float fTotalMemory = static_cast<float>(0x7FFFFFFF);
 
     s_fMemoryUsedRatio = fMemoryUsed / fTotalMemory;
+
+
 
     if (iLargestFreeBlock == 0)
     {
         s_fMemoryUsedRatio = 1.0f;
     }
+
 
 
     if (g_uHighestUnloadedPriority > 0 && s_uNumberOfLoadedTextures < s_uMaxNumberOfLoadedTextures && iLargestFreeBlock > static_cast<int>(s_axStreamingTextures[g_uHighestUnloadedPriorityTexture].GetFileSize()))
@@ -720,9 +723,6 @@ unsigned int Asura_Texture_Streaming_System::LoadHighestPriorityTexture()
 
     g_pxTextureToLoad = NULL;
     return 0;
-
-
-
 }
 // match: 0x00CEA4C0
 bool Asura_Texture_Streaming_System::ForceTextureLoad(int iTextureIndex, bool bReload)
@@ -734,6 +734,8 @@ bool Asura_Texture_Streaming_System::ForceTextureLoad(int iTextureIndex, bool bR
     }
 
     int iStreamingTexture = s_asTextureIndexToStreamingConversion[iTextureIndex];
+
+
 
 
 
@@ -774,8 +776,6 @@ bool Asura_Texture_Streaming_System::ForceTextureLoad(int iTextureIndex, bool bR
     Platform_StreamTexture(xStreamingTexture);
     g_xLoadingMutex.Unlock();
     return xStreamingTexture.IsLoaded();
-
-
 }
 // match: 0x00CEA610
 void Asura_Texture_Streaming_System::SetTexturePriorities()
@@ -825,11 +825,11 @@ void Asura_Texture_Streaming_System::SetTexturePriority(int iTextureIndex, unsig
 
 
 
+
     if (iStreamingTexture >= 0)
     {
         s_axStreamingTextures[iStreamingTexture].SetPriority(uPriority);
     }
-
 }
 // match: 0x00CEA840
 void Asura_Texture_Streaming_System::SetTexturePriority(Asura_Animation *pxAnimation, float fRelativePriority)
@@ -850,7 +850,11 @@ void Asura_Texture_Streaming_System::SetTexturePriority(Asura_Animation *pxAnima
     const float fLoadingDistanceSqd = fLoadingDistance * fLoadingDistance;
     const float fLoadingDistanceSqdRcp = 1.0f / fLoadingDistanceSqd;
     Asura_Bounding_Box xAABB;
+
+
     pxAnimation->GetCachedCoarseBoundingBox(xAABB);
+
+
 
 
 
@@ -899,15 +903,11 @@ void Asura_Texture_Streaming_System::SetTexturePriority(Asura_Animation *pxAnima
 
 
     Platform_SetTexturePriority(pxAnimation, uBasePriority);
-
-
-
-
 }
 
-// match: 0x00CEB0A0
-// Asura_Texture_Streaming_System::SetMaterialTexturePriority
 
+
+// match: 0x00CEB0A0
 void Asura_Texture_Streaming_System::SetMaterialTexturePriority(unsigned int uMaterialID, unsigned int uBasePriority, bool bRespectMaterialOverride)
 {
     const Asura_MaterialResponse *pxMaterial = Asura_MaterialResponse_System::GetMaterialByHashID(uMaterialID, bRespectMaterialOverride);
@@ -932,20 +932,20 @@ void Asura_Texture_Streaming_System::SetMaterialTexturePriority(unsigned int uMa
     }
 }
 
-// match: 0x00CEB980
-// Asura_Texture_Streaming_System_ObjectTexturePrioritiesFunctor::operator()
-
-void Asura_Texture_Streaming_System_ObjectTexturePrioritiesFunctor::operator()(Asura_Entity_Renderable &xEntity)
-{
-    if (!xEntity.IsDestroyed() && !xEntity.IsInvisible())
+class Asura_Texture_Streaming_System_ObjectTexturePrioritiesFunctor {
+public:
+    // match: 0x00CEB980
+    void operator()(Asura_Entity_Renderable &xEntity)
     {
-        xEntity.SetTexturePriority();
+        if (!xEntity.IsDestroyed() && !xEntity.IsInvisible())
+        {
+            xEntity.SetTexturePriority();
+        }
     }
-}
-// match: 0x00CEBA70
-bool Asura_Texture_Streaming_System_ObjectTexturePrioritiesFunctor::ShouldStop() const { return false; }
+    // match: 0x00CEBA70
+    bool ShouldStop() const { return false; }
+};
 // match: 0x00CEB270
-// Asura_Texture_Streaming_System::SetTexturePrioritiesForObjects
 void Asura_Texture_Streaming_System::SetTexturePrioritiesForObjects()
 {
     const Asura_DynamicBVH<Asura_Entity_Renderable> &xBVH = Asura_Entity_Renderable::GetRenderableBVH();
@@ -1164,8 +1164,8 @@ unsigned int Asura_Texture_Streaming_System::GetHighestUnloadedPriority()
 
 
 
+
 // match: 0x00CEB570
-// Asura_Texture_Streaming_System::Test_SetLoadingDelay
 void Asura_Texture_Streaming_System::Test_SetLoadingDelay(float fDelay)
 {
 
