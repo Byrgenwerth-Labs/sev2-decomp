@@ -145,13 +145,11 @@ bool Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::Li
             }
         }
 
-
         if (pxParentAnim) {
 
             return m_pxAnimAttachment->LinkAttachment(pxParentAnim, m_uMarkerID, false);
         }
     }
-
 
     return false;
 }
@@ -250,48 +248,50 @@ bool Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::Se
     return false;
 }
 // match: 0x00E1EEA0
-Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Container::Asura_PhysicalObject_Attachment_Container(const unsigned int uID, const Asura_Blueprint *pxBlueprint, Asura_PhysicalObject_AttachmentManager &xManager)
-    : Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment(uID, pxBlueprint, xManager)
+Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Container::Asura_PhysicalObject_Attachment_Container(const unsigned int uID, const Asura_Blueprint *pxBlueprint, Asura_PhysicalObject_AttachmentManager &xManager) : PARENT(uID, pxBlueprint, xManager)
 {
+
     unsigned int uContainerID = pxBlueprint->GetParameterAsHash(0xE7814C81, ASURA_HASH_ID_UNSET);
 
     if (uContainerID == ASURA_HASH_ID_UNSET) {
+
+
+
         Asura_Collection_Vector<unsigned int> xContainerIDs;
         if (pxBlueprint->EnumerateParamsIntoCollection(0xE7814C81, 2, xContainerIDs) > 0) {
+
             const unsigned int uIndex = Asura_Random::GetSeededIntU(0, xContainerIDs.GetSize() - 1);
             uContainerID = xContainerIDs[uIndex];
         }
     }
 
+
+
+
     ASURA_ASSERTF((uContainerID != ASURA_HASH_ID_UNSET), "BLUEPRINT ERROR: Failed to find HashID 'Container' in specified attachment-blueprint. %0X", pxBlueprint->GetHashID());
 
+
     if (uContainerID != ASURA_HASH_ID_UNSET) {
+
+
         unsigned int uNumInputs = 1;
         const Asura_Container *const pxContainer = Asura_Container_System::FindContainer(uContainerID);
         if (pxContainer) {
+
             uNumInputs = pxContainer->GetNumInputs();
             ASURA_ASSERTF(uNumInputs >= 1, "Invalid number of container inputs (%u)!", uNumInputs);
         }
+
+
         Asura_Container_InputState xInputState;
         xInputState.SetNumInputs(uNumInputs);
         xInputState.SetOff();
         xInputState.SetStateHash(0, 0x201C7DA4);
+
         m_pxAnimAttachment = new Asura_AnimationAttachment_ClientContainerInstance(uContainerID, xInputState, xManager.GetOwnerGuid());
         m_pxAnimAttachment->SetID(uID);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00E1F3E0
 unsigned int Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Container::SpawnEntity(const Asura_Vector_3 &xImpulse) const
 {
@@ -419,11 +419,11 @@ Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Skin::As
 // match: 0x00E200A0
 Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Skin::~Asura_PhysicalObject_Attachment_Skin()
 {
-    if (m_pxAnimation != NULL) {
-        m_pxAnimation->~Asura_Animation();
-    } else {
-    }
+    delete m_pxAnimation;
 }
+
+
+
 // match: 0x00E20160
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Skin::ChangeState(const unsigned int uStateID, const unsigned int uInputIndex)
 {
@@ -561,69 +561,69 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGrou
 // match: 0x00E20940
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::DestroyAttachments()
 {
-    Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
     Asura_HashTable_It<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment> xIt(&m_xAttachments);
     while (!xIt.Done()) {
-        pxAttachment = xIt.GetCurrent();
+        Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment = xIt.GetCurrent();
         if (pxAttachment != NULL) {
             if (pxAttachment->IsLinked()) {
                 pxAttachment->Unlink();
             }
         }
         xIt.DeleteCurrent();
-        if (pxAttachment != NULL) {
-            pxAttachment->~Asura_PhysicalObject_Attachment();
-        } else {
-        }
+        delete pxAttachment;
     }
 }
+
 // match: 0x00E20AB0
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::DetachAttachments(const Asura_Vector_3 &xImpulse)
 {
-    Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
     Asura_HashTable_It<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment> xIt(&m_xAttachments);
     while (!xIt.Done()) {
-        pxAttachment = xIt.GetCurrent();
+        Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment = xIt.GetCurrent();
         if (pxAttachment != NULL) {
             if (pxAttachment->IsLinked()) {
                 pxAttachment->SpawnEntity(xImpulse);
             }
         }
         xIt.DeleteCurrent();
-        if (pxAttachment != NULL) {
-            pxAttachment->~Asura_PhysicalObject_Attachment();
-        } else {
-        }
+        delete pxAttachment;
     }
 }
+
+
+
+
 // match: 0x00E20C30
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::MoveAttachments(Asura_ClientEntity_PhysicalObject *pxOther, const bool bUnhideOnMove)
 {
-    Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
-    Asura_PhysicalObject_AttachmentManager *pxTargetManager;
-    Asura_Blueprint *pxBlueprint;
     Asura_HashTable_It<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment> xIt(&m_xAttachments);
     while (!xIt.Done()) {
-        pxAttachment = xIt.GetCurrent();
-        if (pxAttachment != NULL) {
-            pxTargetManager = pxOther->GetAttachmentManager();
-            if (pxTargetManager != NULL) {
-                pxBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0xD3F3CBB0, pxAttachment->GetHashID());
-                pxTargetManager->AddAttachment(pxBlueprint, pxAttachment->GetHashID(), pxAttachment->GetMarkerID(), 0u);
+
+        Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment = xIt.GetCurrent();
+        if (pxAttachment) {
+
+            Asura_PhysicalObject_AttachmentManager *pxTargetManager = pxOther->GetAttachmentManager();
+            if (pxTargetManager) {
+
+                Asura_Blueprint *pxBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0xD3F3CBB0, pxAttachment->GetHashID());
+                pxTargetManager->AddAttachment(pxBlueprint, pxAttachment->GetHashID(), pxAttachment->GetMarkerID(), ASURA_HASH_ID_UNSET);
                 pxTargetManager->AddAttachmentToGroup(pxAttachment->GetHashID(), GetHashID());
+
+
                 if (!pxAttachment->IsLinked() && !bUnhideOnMove) {
+
                     pxTargetManager->HideAttachment(pxAttachment->GetHashID());
                 }
             }
+
             if (pxAttachment->IsLinked()) {
+
                 pxAttachment->Unlink();
             }
         }
+
         xIt.DeleteCurrent();
-        if (pxAttachment != NULL) {
-            pxAttachment->~Asura_PhysicalObject_Attachment();
-        } else {
-        }
+        delete pxAttachment;
     }
 }
 
@@ -632,10 +632,9 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGrou
 // match: 0x00E20EC0
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::MoveAttachments(unsigned int uAttachID)
 {
-    Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
     Asura_HashTable_It<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment> xIt(&m_xAttachments);
     for (; !xIt.Done(); xIt.Next()) {
-        pxAttachment = xIt.GetCurrent();
+        Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment = xIt.GetCurrent();
         if (pxAttachment != NULL) {
             pxAttachment->SetMarkerPoint(pxAttachment->GetMarkerID(), uAttachID);
         }
@@ -644,13 +643,13 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGrou
 
 
 
+
 // match: 0x00E20FB0
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::HideAttachments()
 {
-    Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
     Asura_HashTable_It<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment> xIt(&m_xAttachments);
     for (; !xIt.Done(); xIt.Next()) {
-        pxAttachment = xIt.GetCurrent();
+        Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment = xIt.GetCurrent();
         if (pxAttachment != NULL) {
             if (pxAttachment->IsLinked()) {
                 pxAttachment->Unlink();
@@ -659,13 +658,13 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGrou
     }
 }
 
+
 // match: 0x00E210C0
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::UnhideAttachments()
 {
-    Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
     Asura_HashTable_It<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment> xIt(&m_xAttachments);
     for (; !xIt.Done(); xIt.Next()) {
-        pxAttachment = xIt.GetCurrent();
+        Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment = xIt.GetCurrent();
         if (pxAttachment != NULL) {
             if (!pxAttachment->IsLinked()) {
                 pxAttachment->Link(0u);
@@ -674,18 +673,19 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGrou
     }
 }
 
+
 // match: 0x00E211D0
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::ChangeAttachmentsState(const unsigned int uStateID, const unsigned int uInputIndex)
 {
-    Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
     Asura_HashTable_It<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment> xIt(&m_xAttachments);
     for (; !xIt.Done(); xIt.Next()) {
-        pxAttachment = xIt.GetCurrent();
+        Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment = xIt.GetCurrent();
         if (pxAttachment != NULL) {
             pxAttachment->ChangeState(uStateID, uInputIndex);
         }
     }
 }
+
 
 
 
@@ -706,15 +706,15 @@ Asura_PhysicalObject_AttachmentManager::~Asura_PhysicalObject_AttachmentManager(
 // match: 0x00E21580
 void Asura_PhysicalObject_AttachmentManager::Update()
 {
-    Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
     Asura_HashTable_It<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment> xIt(&m_xAllAttachments.GetAttachments());
     for (; !xIt.Done(); xIt.Next()) {
-        pxAttachment = xIt.GetCurrent();
+        Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment = xIt.GetCurrent();
         if (pxAttachment != NULL) {
             pxAttachment->Update();
         }
     }
 }
+
 
 
 // match: 0x00E216B0
@@ -925,16 +925,14 @@ unsigned int Asura_PhysicalObject_AttachmentManager::AddAttachment(const Asura_B
 // match: 0x00E22480
 void Asura_PhysicalObject_AttachmentManager::DestroyAttachment(const unsigned int uAttachID)
 {
-    Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
-    pxAttachment = GetAttachment(uAttachID);
-    if (pxAttachment != NULL) {
+    Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment = GetAttachment(uAttachID);
+    if (pxAttachment) {
         pxAttachment->Unlink();
-        if (pxAttachment != NULL) {
-            pxAttachment->~Asura_PhysicalObject_Attachment();
-            return;
-        }
+        delete pxAttachment;
     }
 }
+
+
 // match: 0x00E22560
 unsigned int Asura_PhysicalObject_AttachmentManager::DetachAttachment(const unsigned int uAttachID, const Asura_Vector_3 &xImpulse)
 {
@@ -950,6 +948,7 @@ unsigned int Asura_PhysicalObject_AttachmentManager::DetachAttachment(const unsi
     }
     return uNewEntity;
 }
+
 // match: 0x00E22630
 void Asura_PhysicalObject_AttachmentManager::HideAttachment(const unsigned int uAttachID)
 {
@@ -959,6 +958,7 @@ void Asura_PhysicalObject_AttachmentManager::HideAttachment(const unsigned int u
         pxAttachment->Unlink();
     }
 }
+
 // match: 0x00E226B0
 void Asura_PhysicalObject_AttachmentManager::UnhideAttachment(const unsigned int uAttachID)
 {
@@ -1250,10 +1250,9 @@ const Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *A
 // match: 0x00E236A0
 void Asura_PhysicalObject_AttachmentManager::RemoveAttachmentFromAllGroups(Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment)
 {
-    Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup *pxGroup;
     Asura_HashTable_It<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup> xIt(&m_xGroups);
     while (!xIt.Done()) {
-        pxGroup = xIt.GetCurrent();
+        Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup *pxGroup = xIt.GetCurrent();
         if (pxGroup != NULL) {
             if (pxGroup->FindAttachment(pxAttachment->GetHashID())) {
                 pxGroup->RemoveFromGroup(pxAttachment);
