@@ -563,9 +563,9 @@ inline int Asura_Random::GetSeededInt(int iMin, int iMax) { return Asura_Random:
 
 
 
-
-
-
+// match: 0x00DA66B0
+// Asura_Random::GetFloat
+inline float Asura_Random::GetFloat() { return s_xSharedGenerator.GetFloat(); }
 
 
 // match: 0x00FFB130

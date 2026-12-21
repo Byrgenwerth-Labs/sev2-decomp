@@ -474,13 +474,13 @@ inline const void *Asura_Message::GetData() const
 {
     return m_pData;
 }
-
-
-
-
-
-
-
+// match: 0x00DA7500
+// stop: out-of-class header definition emits a __LINE__Var static; the in-class original (asura_message.h:476) pushes the literal 477
+inline void *Asura_Message::GetData() // Asura_Message::GetData
+{
+    ASURA_ASSERT(m_bAllocatedOwnData, "returning non-const ptr to data we don't own");
+    return m_pData;
+}
 // match: 0x00D70630
 inline unsigned int Asura_Message::GetDataSize() const
 {
