@@ -57,7 +57,8 @@ public:
     // match: 0x017BEB40
     // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     static bool IsCreating() { return Platform_IsCreating(); }
-    static bool IsSaving();
+    // match: 0x01676DC0
+    static bool IsSaving() { return Platform_IsSaving(); }
     // match: 0x017BEB90
     // stop: EXTRA .rtc$IMZ/.rtc$TMZ (target .obj has no .rtc contributions; byte-exact)
     static bool IsLoading() { return Platform_IsLoading(); }

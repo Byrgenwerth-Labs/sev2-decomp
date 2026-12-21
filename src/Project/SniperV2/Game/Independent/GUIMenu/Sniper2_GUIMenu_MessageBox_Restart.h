@@ -14,7 +14,8 @@ enum Sniper2_GUIMenu_MessageBox_Restart_Status {
 class Sniper2_GUIMenu_MessageBox_Restart : public Asura_GUIMenu_MessageBox {
 public:
     Sniper2_GUIMenu_MessageBox_Restart();
-    virtual ~Sniper2_GUIMenu_MessageBox_Restart();
+    // match: 0x017BF330
+    virtual ~Sniper2_GUIMenu_MessageBox_Restart() {}
     static Sniper2_GUIMenu_MessageBox_Restart &GetInstance();
     bool Open(Sniper2_GUIMenu_MessageBox_Restart_Status eStatus, Sniper2_GameState_Action eAction);
 protected:
