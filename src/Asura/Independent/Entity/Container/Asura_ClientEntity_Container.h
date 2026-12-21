@@ -883,23 +883,23 @@ private:
     /* 0x000D */ const bool m_bCanChangeBoneID;
 };
 
-// guess: Asura_Container_ClientFunctor_RestoreHealth: its out-of-line functions are in asura_cliententity_container.cpp (5)
-// vtable: 0x0195D668
-// 0x1F09B: 20 bytes, unique name VAsura_Container_ClientFunctor_RestoreHealth@@, property 0x0226
-class Asura_Container_ClientFunctor_RestoreHealth : public Asura_Container_ClientFunctor_NonConst {
-    // base Asura_Container_ClientFunctor_NonConst at 0
-public:
-    Asura_Container_ClientFunctor_RestoreHealth(Asura_Container_StorageArray<float> &, float);
-    bool HasDataChanged() const;
-    virtual void Process(Asura_ClientContainerInstance *);
-    virtual void GetTraversalFlags(Asura_ContainerTraversalFlags &) const;
-private:
-    void ProcessHealth(Asura_ClientContainerInstance_Health *const);
-    void ProcessCollection(Asura_ClientContainerInstance_Collection *const);
-    /* 0x0008 */ Asura_Container_StorageArray<float> &m_xFloatStorage;
-    /* 0x000C */ float m_fServerTime;
-    /* 0x0010 */ bool m_bDataChanged;
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // guess: Asura_Container_ClientFunctor_UnlinkAnimation: its out-of-line functions are in asura_cliententity_container.cpp (5)
 // vtable: 0x0195D904

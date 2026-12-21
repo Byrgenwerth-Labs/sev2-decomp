@@ -1617,70 +1617,71 @@ void Asura_ClientEntity_Container::SetHealth(unsigned int uUniqueID, float fHeal
 }
 
 
+// data: 0x01BA4923
+static bool dbg_bResetAllPositions = false;
 
 
 
+// vtable: 0x0195D668
+class Asura_Container_ClientFunctor_RestoreHealth : public Asura_Container_ClientFunctor_NonConst {
+public:
 
 
-#if 0
+    // match: 0x00ECEE40
+    Asura_Container_ClientFunctor_RestoreHealth(Asura_Container_StorageArray<float> &xFloatStorage, float fServerTime) : m_xFloatStorage(xFloatStorage), m_fServerTime(fServerTime), m_bDataChanged(false) { }
 
-// match: 0x00ECEE40
-// Asura_Container_ClientFunctor_RestoreHealth::Asura_Container_ClientFunctor_RestoreHealth
-Asura_Container_ClientFunctor_RestoreHealth::Asura_Container_ClientFunctor_RestoreHealth(Asura_Container_StorageArray<float> &xFloatStorage, float fServerTime)
-    : m_xFloatStorage(xFloatStorage)
-{
-    m_fServerTime = fServerTime;
-    m_bDataChanged = false;
-}
-// pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_RestoreHealth::Process is line 1636, but line 1634 is the first free one
-// match: 0x00ECEED0
-// Asura_Container_ClientFunctor_RestoreHealth::Process
-void Asura_Container_ClientFunctor_RestoreHealth::Process(Asura_ClientContainerInstance *pxEntry)
-{
-    if (pxEntry->GetClassification() == 12u) {
-        ProcessHealth(pxEntry);
-        return;
+    bool HasDataChanged() const { return m_bDataChanged; }
+    // match: 0x00ECEED0
+    virtual void Process(Asura_ClientContainerInstance *pxEntry)
+    {
+        if (pxEntry->GetClassification() == AsuraContainerClass_Health) {
+
+            ProcessHealth(static_cast<Asura_ClientContainerInstance_Health *>(pxEntry));
+
+        } else if (pxEntry->GetClassification() == AsuraContainerClass_Collection) {
+
+            ProcessCollection(static_cast<Asura_ClientContainerInstance_Collection *>(pxEntry));
+        }
     }
-    if (pxEntry->GetClassification() == 3u) {
-        ProcessCollection(pxEntry);
+    // match: 0x00ECEF60
+    virtual void GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const
+    {
+        xFlags.Reset(AsuraContainerClass_Health);
+        xFlags.AddClassification(AsuraContainerClass_Collection);
     }
-} // pdbx: the closing brace's line entry is line 1645
-// pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_RestoreHealth::GetTraversalFlags is line 1648, but line 1647 is the first free one
-// match: 0x00ECEF60
-// Asura_Container_ClientFunctor_RestoreHealth::GetTraversalFlags
-void Asura_Container_ClientFunctor_RestoreHealth::GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const
-{
-    xFlags.Reset(AsuraContainerClass_Health);
-    xFlags.AddClassification(AsuraContainerClass_Collection);
-} // pdbx: the closing brace's line entry is line 1651
-// pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_RestoreHealth::ProcessHealth is line 1655, but line 1655 is the first free one
-// match: 0x00ECF030
-// Asura_Container_ClientFunctor_RestoreHealth::ProcessHealth
-void Asura_Container_ClientFunctor_RestoreHealth::ProcessHealth(Asura_ClientContainerInstance_Health *const pxHealth)
-{
-    const float fInitialHealth;
-    const float fCurrentHealth;
-    const unsigned int uUniqueID;
-    fCurrentHealth = pxHealth->GetHealth();
-    fInitialHealth = pxHealth->GetInitialHealth();
-    if (fCurrentHealth != fInitialHealth) {
-        uUniqueID = pxHealth->GetUniqueID();
-        if (m_xFloatStorage.Add(uUniqueID, fInitialHealth, m_fServerTime)) {
-            pxHealth->SetHealth(fInitialHealth);
+private:
+    // match: 0x00ECF030
+    void ProcessHealth(Asura_ClientContainerInstance_Health *const pxHealth)
+    {
+
+        const float fCurrentHealth = pxHealth->GetHealth();
+        const float fInitialHealth = pxHealth->GetInitialHealth();
+        if (fCurrentHealth != fInitialHealth) {
+
+            const unsigned int uUniqueID = pxHealth->GetUniqueID();
+            if (m_xFloatStorage.Add(uUniqueID, fInitialHealth, m_fServerTime)) {
+
+                pxHealth->SetHealth(fInitialHealth);
+                m_bDataChanged = true;
+            }
+        }
+    }
+    // match: 0x00ECF180
+    void ProcessCollection(Asura_ClientContainerInstance_Collection *const pxCollection)
+    {
+        if (pxCollection->HasInputStateOverrides()) {
+
+
+            pxCollection->ResetInputStateOverride();
             m_bDataChanged = true;
         }
     }
-} // pdbx: the closing brace's line entry is line 1668
-// pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_RestoreHealth::ProcessCollection is line 1671, but line 1673 is the first free one
-// match: 0x00ECF180
-// Asura_Container_ClientFunctor_RestoreHealth::ProcessCollection
-void Asura_Container_ClientFunctor_RestoreHealth::ProcessCollection(Asura_ClientContainerInstance_Collection *const pxCollection)
-{
-    if (pxCollection->HasInputStateOverrides()) {
-        pxCollection->ResetInputStateOverride();
-        m_bDataChanged = true;
-    }
-} // pdbx: the closing brace's line entry is line 1678
+
+    /* 0x0008 */ Asura_Container_StorageArray<float> &m_xFloatStorage;
+    /* 0x000C */ float m_fServerTime;
+    /* 0x0010 */ bool m_bDataChanged;
+};
+
 
 
 
@@ -1692,19 +1693,18 @@ void Asura_Container_ClientFunctor_RestoreHealth::ProcessCollection(Asura_Client
 
 
 // match: 0x00ECEBC0
-// Asura_ClientEntity_Container::RestoreHealth
 void Asura_ClientEntity_Container::RestoreHealth(float fServerTime)
 {
-    // pdbx: partial lift (1 of 86 instructions unrecognised)
-    static unsigned char ucIgnore;
     if (m_pxInstance == NULL) {
+
+
 
         m_pxInstance = Asura_Container_System::CreateClientInstance(m_uContainerHash, m_xInterface, NULL);
         ASURA_ASSERT(m_pxInstance, "Failed to create client instance!");
-        if (m_pxInstance == NULL) {
-            return;
-        }
+        if (m_pxInstance == NULL) return;
     }
+
+
     Asura_Container_ClientFunctor_RestoreHealth xFunctor(m_xFloatParamStorage, fServerTime);
     m_pxInstance->Traverse(xFunctor);
 
@@ -1734,23 +1734,23 @@ void Asura_ClientEntity_Container::RestoreHealth(float fServerTime)
 
     Asura_Container_System::SetDoingDamageOverrideChange(false);
 
-    // unrec +0x0144: je 0xeced1b
+    if (m_bHasHealthInstances) {
 
-    m_uFlags = m_uFlags & 0xFFFFFFF7;
-
+        m_bIsDamageableInitialised = false;
+    }
 }
 
 
+
 // match: 0x00ECF400
-// Asura_ClientEntity_Container::CopyFloatParamToInstance
 void Asura_ClientEntity_Container::CopyFloatParamToInstance()
 {
     m_xFloatParamStorage.CopyToInstance(m_pxInstance);
 }
 
 
+
 // match: 0x00ECF470
-// Asura_ClientEntity_Container::CopySharedMeshCachedDataToInstance
 void Asura_ClientEntity_Container::CopySharedMeshCachedDataToInstance()
 {
     m_xSharedMeshCachedDataStorage.CopyToInstance(m_pxInstance);
@@ -1759,87 +1759,87 @@ void Asura_ClientEntity_Container::CopySharedMeshCachedDataToInstance()
 
 
 
+
 // match: 0x00ECF4E0
-// Asura_ClientEntity_Container::FindUniqueIDFromRigidBodyHandle
 unsigned int Asura_ClientEntity_Container::FindUniqueIDFromRigidBodyHandle(int iHandle)
 {
-    // pdbx: partial lift (1 of 15 instructions unrecognised)
-    Asura_ClientContainerInstance *pxFound;
-    if (m_pxInstance != NULL) {
-        pxFound = m_xInterface.FindFromRigidBodyHandle(iHandle);
-        if (pxFound != NULL) {
+    if (m_pxInstance) {
+
+        Asura_ClientContainerInstance *pxFound = m_xInterface.FindFromRigidBodyHandle(iHandle);
+        if (pxFound) {
+
             return pxFound->GetUniqueID();
         }
     }
-    // unrec +0x0051: or eax, 0xffffffff
+    return uASURA_CONTAINER_UNIQUE_ID_INVALID;
 }
+
 
 
 
 
 // match: 0x00ECF570
-// Asura_ClientEntity_Container::FindFromUniqueID
 Asura_ClientContainerInstance *Asura_ClientEntity_Container::FindFromUniqueID(unsigned int uUniqueID)
 {
-    if (m_pxInstance != NULL) {
+    if (m_pxInstance) {
 
         return m_pxInstance->FindFromUniqueID(uUniqueID);
     }
     return NULL;
 }
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::FindFromUniqueID is line 1792, but line 1789 is the first free one
 // match: 0x00ECF5F0
-// Asura_ClientEntity_Container::FindFromUniqueID
 const Asura_ClientContainerInstance *Asura_ClientEntity_Container::FindFromUniqueID(unsigned int uUniqueID) const
 {
-    if (m_pxInstance != NULL) {
+    if (m_pxInstance) {
+
         return m_pxInstance->FindFromUniqueID(uUniqueID);
     }
     return NULL;
-} // pdbx: the closing brace's line entry is line 1798
+}
+
+
 
 
 // match: 0x00ECF670
-// Asura_ClientEntity_Container::ForceOff
 bool Asura_ClientEntity_Container::ForceOff(const unsigned int uUniqueID)
 {
-    // pdbx: partial lift (7 of 37 instructions unrecognised)
-    Asura_ClientContainerInstance *pxInstance;
     if (m_pxInstance == NULL) {
+
         return false;
     }
-    pxInstance = m_pxInstance->FindFromUniqueID(uUniqueID);
-    if (pxInstance != NULL) {
-        if (pxInstance->IsForcedOff()) {
-            return false;
-        }
+
+    Asura_ClientContainerInstance *pxInstance = m_pxInstance->FindFromUniqueID(uUniqueID);
+    if (pxInstance == NULL || pxInstance->IsForcedOff()) {
+
+        return false;
+    }
 
 
-        pxInstance->SetFlag(128u);
+    pxInstance->SetFlag(0x80);
 
-        // unrec +0x0071: mov ecx, dword ptr [eax + 4]
-        // unrec +0x0074: mov edx, dword ptr [ecx + 4]
-        // unrec +0x007A: lea ecx, [eax + edx + 4]
-        // unrec +0x007E: call 0xae9578
-        // unrec +0x0083: movzx ecx, al
-        // unrec +0x0086: test ecx, ecx
-        // unrec +0x0088: je 0xecf70a
+    if (IsEntityActive()) {
+
+
         CreateInstance();
+
         ProcessStateChange();
     }
+
     return true;
-} // pdbx: the closing brace's line entry is line 1829
+}
+
+
+
 
 
 
 // match: 0x00ECF750
-// Asura_ClientEntity_Container::GetAnimationFromUniqueID
 Asura_Animation *Asura_ClientEntity_Container::GetAnimationFromUniqueID(unsigned int uUniqueID)
 {
-    Asura_ClientContainerInstance *pxInstance;
-    if (m_pxInstance != NULL) {
-        pxInstance = m_pxInstance->FindFromUniqueID(uUniqueID);
-        if (pxInstance != NULL) {
+    if (m_pxInstance) {
+
+        Asura_ClientContainerInstance *pxInstance = m_pxInstance->FindFromUniqueID(uUniqueID);
+        if (pxInstance) {
 
             return pxInstance->GetAnimation();
         }
@@ -1853,29 +1853,29 @@ Asura_Animation *Asura_ClientEntity_Container::GetAnimationFromUniqueID(unsigned
 
 
 
+
 // match: 0x00ECF7F0
-// Asura_ClientEntity_Container::FindBlueprint
 const Asura_Container_Blueprint *Asura_ClientEntity_Container::FindBlueprint(unsigned int uBlueprintTypeHash, bool bIncludeDisabled) const
 {
-    const Asura_Container *pxContainer;
-    const Asura_Container_Collection *const pxCollection;
-    if (m_pxInstance != NULL) {
-        if (m_pxInstance->GetClassification() == 3u) {
-            return m_pxInstance->FindBlueprint(uBlueprintTypeHash, bIncludeDisabled);
-        } else {
-            if (bIncludeDisabled) {
-                pxContainer = Asura_Container_System::FindContainer(m_uContainerHash);
-                if (pxContainer != NULL) {
-                    if (pxContainer->GetClassification() == 3u) {
-                        pxCollection = pxContainer;
-                        return pxCollection->FindBlueprintContainer(uBlueprintTypeHash);
-                    }
-                }
-            }
+    if (m_pxInstance && m_pxInstance->GetClassification() == AsuraContainerClass_Collection) {
+
+        return static_cast<Asura_ClientContainerInstance_Collection *>(m_pxInstance)->FindBlueprint(uBlueprintTypeHash, bIncludeDisabled);
+
+    } else if (bIncludeDisabled) {
+
+
+        const Asura_Container *pxContainer = Asura_Container_System::FindContainer(m_uContainerHash);
+        if (pxContainer && pxContainer->GetClassification() == AsuraContainerClass_Collection) {
+
+            const Asura_Container_Collection *const pxCollection = static_cast<const Asura_Container_Collection *>(pxContainer);
+            return pxCollection->FindBlueprintContainer(uBlueprintTypeHash);
         }
     }
     return NULL;
-} // pdbx: the closing brace's line entry is line 1875
+}
+
+
+#if 0
 
 // match: 0x00ECFAA0
 // Asura_Container_ClientFunctor_IsDamageable::Asura_Container_ClientFunctor_IsDamageable
