@@ -9,7 +9,7 @@ class Asura_AnimationController_Animation;
 class Asura_Message;
 class Sniper2_ClientEntity_Vehicle;
 
-// pdbx: 0xDEE8, 220 bytes, vtable 0x01A109C0
+// vtable: 0x01A109C0
 class Sniper2_Tank_AnimationHandler : public Sniper2_Vehicle_AnimationHandler {
 public:
     enum TurretAnimDirection {
@@ -87,13 +87,88 @@ private:
     /* 0x00C0 */ Asura_Interpolator_Lerp<float> m_fAimTime;
 };
 
-// pdbx: 0xDF0F, 8 bytes, vtable 0x01A10C40
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x01A10C40
 class Sniper2_Blueprint_ParameterEnumerator_TrackWheels : public Asura_Blueprint_ParameterEnumerator_ByHash {
 public:
     Sniper2_Blueprint_ParameterEnumerator_TrackWheels(Sniper2_Vehicle_BoneDataModifier_Tracks &xModifier);
-    virtual void BeginEnumeration();
+
+    // match: 0x017CEE50
+    virtual void BeginEnumeration() {}
+    // match: 0x017CEE90
+    virtual void EndEnumeration(const bool bSuccess) {}
     virtual bool Enumerate(const unsigned int uIndex, const unsigned int uNameHash, const Asura_Value &xValue);
-    virtual void EndEnumeration(const bool bSuccess);
 private:
     /* 0x0004 */ Sniper2_Vehicle_BoneDataModifier_Tracks &m_xModifier;
 public:
