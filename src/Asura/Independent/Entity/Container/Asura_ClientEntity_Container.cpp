@@ -1935,114 +1935,114 @@ bool Asura_ClientEntity_Container::IsDamageable() const
     return m_bIsDamageable;
 }
 
-#if 0
-// Asura_ClientEntity_Container::GetHealthInstance
+
+// match: 0x00ECFD70
 const Asura_ClientContainerInstance_Health *Asura_ClientEntity_Container::GetHealthInstance(unsigned int uUniqueID, bool *pbIsDamageable) const
 {
-    // pdbx: partial lift (14 of 103 instructions unrecognised)
-    Asura_ClientContainerInstance_Collection *const pxCollection;
-    const unsigned int uParentUniqueID;
-    const Asura_ClientContainerInstance_Health *const pxHealth;
-    static unsigned char ucIgnore;
-    const bool bSetupOK;
-    const Asura_ClientContainerInstance_Mesh *const pxHitMesh;
-    if (pbIsDamageable != NULL) {
+    if (pbIsDamageable) {
+
         *pbIsDamageable = false;
     }
-    if (m_pxInstance == NULL) {
+
+    if (m_pxInstance == NULL) return NULL;
+
+    if (uUniqueID == uASURA_CONTAINER_UNIQUE_ID_INVALID) {
+
         return NULL;
     }
-    if (uUniqueID == -1) {
-        return NULL;
-    }
-    uParentUniqueID = Asura_Container_UID_Helper::GetParentUniqueID(uUniqueID);
-    pxCollection = m_pxInstance->FindFromUniqueID_Collection(uParentUniqueID);
-    AsuraAssert_CheckForInitialise();
-    if (ucIgnore != g_ucAssertIgnoreCounter && pxCollection == NULL) {
-        bSetupOK = Asura_AssertfSetup("c:\\sourcecode\\asura_root\\asura\\independent\\entity\\container\\asura_cliententity_container.cpp", 1941 + 17, "pxCollection", &ucIgnore);
-        if (bSetupOK) {
-            // unrec +0x00BE: mov ecx, dword ptr [eax + 4]
-            // unrec +0x00C1: mov edx, dword ptr [ecx + 4]
-            // unrec +0x00C7: lea ecx, [eax + edx + 4]
-            // unrec +0x00CB: call 0xb249d4
-            // unrec +0x00D0: push eax
-            // unrec +0x00DA: call 0xaff8c8
-            // unrec +0x00E2: movzx edx, al
-            // unrec +0x00E5: test edx, edx
-            // unrec +0x00E7: je 0xecfe5a
-            // unrec +0x00E9: int3
-        }
-    }
-    if (pxCollection == NULL) {
-        return NULL;
-    }
-    pxHealth = pxCollection->FindHealth(false);
+
+
+
+    const unsigned int uParentUniqueID = Asura_Container_UID_Helper::GetParentUniqueID(uUniqueID);
+    Asura_ClientContainerInstance_Collection *const pxCollection = m_pxInstance->FindFromUniqueID_Collection(uParentUniqueID);
+    ASURA_ASSERTF(pxCollection, "Couldn't find parent collection (id = 0x%02x) for entity %u.", uUniqueID, GetGuid());
+    if (pxCollection == NULL) return NULL;
+
+    const Asura_ClientContainerInstance_Health *const pxHealth = pxCollection->FindHealth(false);
     if (pxHealth == NULL) {
+
+
         return NULL;
     }
-    if (pbIsDamageable != NULL) {
-        pxHitMesh = m_pxInstance->FindFromUniqueID_Mesh(uUniqueID);
-        if (pxHitMesh != NULL) {
-            if (pxHitMesh->IsIgnoreForDamage()) {
-                return pxHealth;
-            }
-            if (!pxHealth->IsOff()) {
-                // unrec +0x0159: fxch st(1)
-                // unrec +0x015B: fcompi st(1)
-                // unrec +0x015D: fstp st(0)
-                // unrec +0x015F: jbe 0xecfed7
-                *pbIsDamageable = true;
-            }
+
+    if (pbIsDamageable) {
+
+
+        const Asura_ClientContainerInstance_Mesh *const pxHitMesh = m_pxInstance->FindFromUniqueID_Mesh(uUniqueID);
+        if (pxHitMesh == NULL || pxHitMesh->IsIgnoreForDamage()) {
+
+
+            return pxHealth;
+        }
+
+        if (!pxHealth->IsOff() && pxHealth->GetHealth() > 0.0f) {
+
+
+            *pbIsDamageable = true;
         }
     }
+
     return pxHealth;
-} // pdbx: the closing brace's line entry is line 1986
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::IsDamageable is line 1991, but line 1999 is the first free one
+}
+
+
 // match: 0x00ECFF50
-// Asura_ClientEntity_Container::IsDamageable
 bool Asura_ClientEntity_Container::IsDamageable(unsigned int uUniqueID) const
 {
-    bool bIsDamageable;
-    bIsDamageable = false;
+    bool bIsDamageable = false;
     GetHealthInstance(uUniqueID, &bIsDamageable);
     return bIsDamageable;
-} // pdbx: the closing brace's line entry is line 1995
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::GetHealth is line 1998, but line 2009 is the first free one
+}
 // match: 0x00ED0000
-// Asura_ClientEntity_Container::GetHealth
 float Asura_ClientEntity_Container::GetHealth(unsigned int uUniqueID) const
 {
-    const Asura_ClientContainerInstance_Health *pxHealth;
-    pxHealth = GetHealthInstance(uUniqueID, NULL);
-    if (pxHealth != NULL) {
-    } else {
-    }
-    return 0.0f;
-} // pdbx: the closing brace's line entry is line 2001
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::GetMaxHealth is line 2004, but line 2021 is the first free one
+    const Asura_ClientContainerInstance_Health *pxHealth = GetHealthInstance(uUniqueID, NULL);
+    return pxHealth ? pxHealth->GetHealth() : 0.0f;
+}
 // match: 0x00ED00A0
-// Asura_ClientEntity_Container::GetMaxHealth
 float Asura_ClientEntity_Container::GetMaxHealth(unsigned int uUniqueID) const
 {
-    const Asura_ClientContainerInstance_Health *pxHealth;
-    pxHealth = GetHealthInstance(uUniqueID, NULL);
-    if (pxHealth != NULL) {
-    } else {
-    }
-    return 0.0f;
-} // pdbx: the closing brace's line entry is line 2007
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::GetHealthPercent is line 2010, but line 2033 is the first free one
+    const Asura_ClientContainerInstance_Health *pxHealth = GetHealthInstance(uUniqueID, NULL);
+    return pxHealth ? pxHealth->GetMaxHealth() : 0.0f;
+}
 // match: 0x00ED0140
-// Asura_ClientEntity_Container::GetHealthPercent
 float Asura_ClientEntity_Container::GetHealthPercent(unsigned int uUniqueID) const
 {
-    const Asura_ClientContainerInstance_Health *pxHealth;
-    pxHealth = GetHealthInstance(uUniqueID, NULL);
-    if (pxHealth != NULL) {
-    } else {
-    }
-    return 100.0f;
-} // pdbx: the closing brace's line entry is line 2013
+    const Asura_ClientContainerInstance_Health *pxHealth = GetHealthInstance(uUniqueID, NULL);
+    return pxHealth ? pxHealth->GetHealthPercent() : 100.0f;
+}
+
+
+
+
+#if 0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_ApplyImpulse::Asura_Container_ClientFunctor_ApplyImpulse is line 2029, but line 2045 is the first free one
 // match: 0x00ED01E0
 // Asura_Container_ClientFunctor_ApplyImpulse::Asura_Container_ClientFunctor_ApplyImpulse
