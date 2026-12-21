@@ -1417,6 +1417,7 @@ bool Asura_NetMsg_System::BeginMessage(unsigned short usMsgID, unsigned short us
 // match: 0x01053D70
 // Asura_NetMsg_System::AddMessageHeader
 void Asura_NetMsg_System::AddMessageHeader()
+
 {
     unsigned int u;
     u = 0u;
@@ -1471,26 +1472,25 @@ bool Asura_NetMsg_System::EndMessage(bool bAddEndOfDataField, bool bSkippedLastU
     return true;
 
 }
+
 // match: 0x010546C0
 // Asura_NetMsg_System::EntityDestroyed
 void Asura_NetMsg_System::EntityDestroyed(unsigned int uGuid)
 {
-    Asura_NetMsg *pxNetMsg; Asura_NetMsg_MasterInstance *pxMasterInstance; Asura_NetMsg_SlaveInstance *pxSlaveInstance;
     Asura_Hashed_List_It<Asura_NetMsg> xIterator(&Asura_NetMsg::s_xNetMsgList, true);
     while (!xIterator.Done()) {
-        pxNetMsg = xIterator.GetCurrent();
+
+        Asura_NetMsg *pxNetMsg = xIterator.GetCurrent();
         xIterator.Next();
-        pxMasterInstance = pxNetMsg->FindMasterInstance(uGuid);
-        pxSlaveInstance = pxNetMsg->FindSlaveInstance(uGuid);
+        Asura_NetMsg_MasterInstance *pxMasterInstance = pxNetMsg->FindMasterInstance(uGuid);
+        Asura_NetMsg_SlaveInstance *pxSlaveInstance = pxNetMsg->FindSlaveInstance(uGuid);
         if (pxMasterInstance != NULL) {
-            if (pxMasterInstance != NULL) {
-            } else {
-            }
+
+            delete pxMasterInstance;
         }
         if (pxSlaveInstance != NULL) {
-            if (pxSlaveInstance != NULL) {
-            } else {
-            }
+
+            delete pxSlaveInstance;
         }
     }
 }
@@ -1500,6 +1500,8 @@ bool Asura_NetMsg_System::IsInitialised()
 {
     return Asura_NetMsg_System::s_bIsInitialised;
 }
+
+
 // match: 0x01054980
 // Asura_NetMsg_System::AllowLODUpdates
 void Asura_NetMsg_System::AllowLODUpdates(bool bEnable)
@@ -1536,8 +1538,6 @@ void Asura_NetMsg_System::SetUseLODUpdates(bool bEnable)
         }
     }
 }
-
-
 // match: 0x01054B80
 // Asura_NetMsg_System::IsUsingLODUpdates
 bool Asura_NetMsg_System::IsUsingLODUpdates()
@@ -1546,6 +1546,7 @@ bool Asura_NetMsg_System::IsUsingLODUpdates()
 {
     return Asura_NetMsg_System::s_bIsUsingLODUpdates;
 }
+
 
 
 
@@ -1567,10 +1568,10 @@ void Asura_NetMsg_System::SendFullUpdate(unsigned short usMsgID, unsigned short 
         }
     }
 }
+
 // match: 0x01054D20
 // Asura_NetMsg_System::GetNetMsgLodThreshold
 float Asura_NetMsg_System::GetNetMsgLodThreshold(unsigned int uThreshold)
-
 {
     static unsigned char ucIgnore;
     ASURA_ASSERT(uThreshold < uASURA_NETMSG_NUM_LOD_THRESHOLDS, "Invalid threshold");
@@ -1594,8 +1595,6 @@ void Asura_NetMsg_System::SetNetMsgLodThresholdFromDistance(unsigned int uThresh
 // Asura_NetMsg::Asura_NetMsg
 Asura_NetMsg::Asura_NetMsg(unsigned short usMsgID, unsigned short usEntityClassification, unsigned char ucNumFields, unsigned short usDataSize)
     : m_usMsgID(usMsgID), m_usEntityClassification(usEntityClassification), m_usDataSize(usDataSize), m_ucNumFields(0)
-
-
 {
     ASURA_ASSERT(s_ucMaxFields == 0 && s_uRegistrationBaseOffset == 0, "registration already in progress");
     ASURA_ASSERT(ucNumFields <= uMAX_FIELDID, "too many fields");
@@ -1605,45 +1604,47 @@ Asura_NetMsg::Asura_NetMsg(unsigned short usMsgID, unsigned short usEntityClassi
     Asura_NetMsg::s_ucMaxFields = ucNumFields;
     Asura_NetMsg::s_xNetMsgList.AddToList(this, true);
 }
+
 // match: 0x01055130
 // Asura_NetMsg::~Asura_NetMsg
 Asura_NetMsg::~Asura_NetMsg()
 {
-    Asura_NetMsg_MasterInstance *pxMasterInstance; Asura_NetMsg_SlaveInstance *pxSlaveInstance;
 
 
-    Asura_Hashed_List_It<Asura_NetMsg_MasterInstance> xMasterListIterator(m_pxMasterInstanceList, true);
-    while (!xMasterListIterator.Done()) {
 
-        pxMasterInstance = xMasterListIterator.GetCurrent();
-        xMasterListIterator.Next();
-        if (pxMasterInstance != NULL) {
-        } else {
+
+
+    {
+        Asura_Hashed_List_It<Asura_NetMsg_MasterInstance> xMasterListIterator(m_pxMasterInstanceList, true);
+        while (!xMasterListIterator.Done()) {
+
+            Asura_NetMsg_MasterInstance *pxMasterInstance = xMasterListIterator.GetCurrent();
+            xMasterListIterator.Next();
+            delete pxMasterInstance;
+        }
+
+        Asura_Hashed_List_It<Asura_NetMsg_SlaveInstance> xSlaveListIterator(m_pxSlaveInstanceList, true);
+        while (!xSlaveListIterator.Done()) {
+
+            Asura_NetMsg_SlaveInstance *pxSlaveInstance = xSlaveListIterator.GetCurrent();
+            xSlaveListIterator.Next();
+            delete pxSlaveInstance;
         }
     }
-    Asura_Hashed_List_It<Asura_NetMsg_SlaveInstance> xSlaveListIterator(m_pxSlaveInstanceList, true);
-    while (!xSlaveListIterator.Done()) {
-        pxSlaveInstance = xSlaveListIterator.GetCurrent();
-        xSlaveListIterator.Next();
-        if (pxSlaveInstance != NULL) {
-        } else {
-        }
-    }
+
     delete[] m_axFields;
-    if (m_pxMasterInstanceList != NULL) {
-    } else {
-    }
-    if (m_pxSlaveInstanceList != NULL) {
-    } else {
-    }
+    delete m_pxMasterInstanceList;
+    delete m_pxSlaveInstanceList;
     Asura_NetMsg::s_xNetMsgList.RemoveFromList(this);
 }
-
 
 
 // match: 0x010554D0
 // Asura_NetMsg::RegisterField
 void Asura_NetMsg::RegisterField(const char *szDbgName, Asura_NetMsg_FieldType eFieldType, unsigned int uByteOffset, unsigned int uFieldSize, unsigned char ucArraySize, Asura_NetMsg_ThresholdType eThresholdType, float fThresholdValue)
+
+
+
 
 {
 
@@ -1767,11 +1768,11 @@ void Asura_NetMsg::RegisterField(const char *szDbgName, Asura_NetMsg_FieldType e
         uByteOffset = (uFieldSize >> 3) + uByteOffset;
     }
 }
+
+
 // match: 0x010561D0
 // Asura_NetMsg::RegisterIntFieldBits
 void Asura_NetMsg::RegisterIntFieldBits(const char *szDbgName, Asura_NetMsg_FieldType eFieldType, unsigned int uByteOffset, unsigned int uFieldSize, unsigned int uBits, unsigned char ucArraySize, Asura_NetMsg_ThresholdType eThresholdType)
-
-
 
 
 
@@ -1886,6 +1887,11 @@ void Asura_NetMsg::RegisterBitfieldFieldBits(const char *szDbgName, Asura_NetMsg
 // match: 0x01056E10
 // Asura_NetMsg::RegisterUnicodeStringField
 void Asura_NetMsg::RegisterUnicodeStringField(const char *szDbgName, Asura_NetMsg_FieldType eFieldType, unsigned int uByteOffset, unsigned char ucArraySize, Asura_NetMsg_ThresholdType eThresholdType)
+
+
+
+
+
 {
     unsigned int uFieldSize;
     static unsigned char ucIgnore;
@@ -2074,17 +2080,12 @@ void Asura_NetMsg::SetBaseOffset(unsigned int uOffset)
 
 
 
-
 {
     Asura_NetMsg::s_uRegistrationBaseOffset = uOffset;
 }
 // match: 0x01057F90
 // Asura_NetMsg::FindNetMsgObject
 const Asura_NetMsg *Asura_NetMsg::FindNetMsgObject(unsigned short usMsgID, unsigned short usEntityClassification)
-
-
-
-
 {
     const Asura_NetMsg *pxNetMsg;
     pxNetMsg = Asura_NetMsg::s_xNetMsgList.FindObject(Asura_NetMsg::MakeGuid(usMsgID, usEntityClassification), true);
@@ -3408,7 +3409,6 @@ void Asura_NetMsg_MasterInstance::DoFieldUpdate(unsigned int uFieldIndex, bool b
         xField.AddDataToMessage(pucCurrentValue, *Asura_NetMsg_System::s_pxRecipients);
     }
 }
-
 
 
 // match: 0x0105C950
