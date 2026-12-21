@@ -41,7 +41,7 @@ public:
         TRUCK_SOUNDS_ADDITIONAL_MOVE_2 = 3,
         TRUCK_SOUNDS_NUM_SOUNDS = 4,
     };
-    static Sniper2_ClientVehicle_Truck *FindEntity(unsigned int uGUID);
+    static Sniper2_ClientVehicle_Truck *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
     static const Asura_Hashed_List<Sniper2_ClientVehicle_Truck> *GetList();
     virtual bool HandleMessage(const Asura_Message *pxMsg);
     virtual void Update();
@@ -50,7 +50,7 @@ public:
     Asura_AnimationAttachment_Animation *GetWheelAnimationAttachment(unsigned int uAttachmentID);
     Asura_AnimationAttachment_Animation *GetLeftDoorAnimationAttachment();
     Asura_AnimationAttachment_Animation *GetRightDoorAnimationAttachment();
-    unsigned int GetAttachmentID(unsigned int uAttachType) const;
+    unsigned int GetAttachmentID(unsigned int uAttachType) const { return m_uAttachmentIDHashIDs[uAttachType]; }
     virtual bool IsAttachWeakSpot(const unsigned int uAttachMarker) const;
     virtual unsigned int GetDamagedBodyPartFromMarker(unsigned int uMarker) const;
     void ProcessClientUpdate(const Sniper2_Message_Truck_ClientUpdate *pxData, float fServerTime, bool bProcessPosAndOri);

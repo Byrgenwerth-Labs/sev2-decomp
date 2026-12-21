@@ -26,10 +26,10 @@ public:
     virtual void DriverIsDismounting(bool bIsFastMethod);
     virtual void FrontPassengerIsDismounting(bool bIsFastMethod);
     virtual void TakeDamageExtended(const Sniper2_EntityDamage_RequestVictim &xDamage, const bool bForceFatal, const bool bSendMessageToClient);
-    virtual void SetMovementAngle(float fAngle);
-    virtual float GetMovementAngle() const;
-    virtual void SetTargetTurnDirection(Asura_Vector_3 &xTurnDir);
-    virtual const Asura_Vector_3 &GetTargetTurnDirection() const;
+    virtual void SetMovementAngle(float fAngle) { m_fMovementAngle = fAngle; }
+    virtual float GetMovementAngle() const { return m_fMovementAngle; }
+    virtual void SetTargetTurnDirection(Asura_Vector_3 &xTurnDir) { m_xTargetTurnDirection = xTurnDir; }
+    virtual const Asura_Vector_3 &GetTargetTurnDirection() const { return m_xTargetTurnDirection; }
     // match: 0x0147BF80
     bool GetShouldDismountPassengersOnThreat() const { return m_bShouldDismountPassengersOnThreat; }
     void SetShouldDismountPassengersOnThreat(bool);

@@ -325,14 +325,14 @@ public:
     bool GetIsCarBackPassenger1() const;
     bool GetIsCarBackPassenger2() const;
     void SetIsTankCommander(bool bVal);
-    void SetIsTruckDriver(bool bVal);
-    void SetIsTruckFrontPassenger(bool bVal);
-    void SetIsTruckTrooper1(bool bVal);
-    void SetIsTruckTrooper2(bool bVal);
-    void SetIsTruckTrooper3(bool bVal);
-    void SetIsTruckTrooper4(bool bVal);
-    void SetIsTruckTrooper5(bool bVal);
-    void SetIsTruckTrooper6(bool bVal);
+    void SetIsTruckDriver(bool bVal) { m_bIsTruckDriver = bVal; }
+    void SetIsTruckFrontPassenger(bool bVal) { m_bIsTruckFrontPassenger = bVal; }
+    void SetIsTruckTrooper1(bool bVal) { m_bIsTruckTrooper1 = bVal; }
+    void SetIsTruckTrooper2(bool bVal) { m_bIsTruckTrooper2 = bVal; }
+    void SetIsTruckTrooper3(bool bVal) { m_bIsTruckTrooper3 = bVal; }
+    void SetIsTruckTrooper4(bool bVal) { m_bIsTruckTrooper4 = bVal; }
+    void SetIsTruckTrooper5(bool bVal) { m_bIsTruckTrooper5 = bVal; }
+    void SetIsTruckTrooper6(bool bVal) { m_bIsTruckTrooper6 = bVal; }
     void SetIsCarDriver(bool bVal);
     void SetIsCarFrontPassenger(bool bVal);
     void SetIsCarBackPassenger1(bool bVal);
