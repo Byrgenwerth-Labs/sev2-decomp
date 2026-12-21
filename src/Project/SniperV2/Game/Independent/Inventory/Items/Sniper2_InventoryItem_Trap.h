@@ -33,13 +33,41 @@ public:
     virtual float GetTimeProportionForHUD() const; // vtable +0xC0
     virtual bool CanUse() const;
     virtual bool GetCanUseIdling(const bool bInstant, const unsigned int uTransitionType) const;
-    virtual unsigned int GetUsageType() const;
     virtual bool GetCanUseUsageType(const unsigned int uUsageType, const unsigned int uTransitionType) const;
-    virtual Sniper2_MovementSpeed GetMovementSpeedLimit() const;
     virtual void InitialiseFromBlueprint();
-    virtual bool GetReorientateWhenUsing() const;
-    virtual bool AllowTurning() const;
     static Sniper2_ServerEntity_Trap *CreateTrapFromMessage(const Sniper2_Message_CreateTrap *pxData, unsigned int uOwnerGuid);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x016BD340
+    virtual unsigned int GetUsageType() const { return UT_PLANT; }
+
+    // match: 0x016BD380
+    virtual Sniper2_MovementSpeed GetMovementSpeedLimit() const
+    {
+
+        return IsUsing(false) ? SNIPER2_MOVESPEED_IDLE : SNIPER2_MOVESPEED_FAST; }
+
+
+    // match: 0x016BD3F0
+    virtual bool GetReorientateWhenUsing() const { return true; }
+    // match: 0x016BD430
+    virtual bool AllowTurning() const { return !IsUsing(true); }
 protected:
     virtual void OnStateChange(const unsigned int uOldState, const unsigned int uNewState);
     virtual bool IsAnimPlaying() const; // vtable +0xC4
@@ -51,10 +79,10 @@ protected:
     /* 0x0060 */ float m_fMaxWireWidth;
     /* 0x0064 */ float m_fPlacingDistance;
     /* 0x0068 */ Sniper2_InventoryItem_Trap::TrapType m_eTrapType;
-    /* 0x006C */ Asura_Vector_3 m_xTargetPos;
-    /* 0x0078 */ Asura_Quat m_xTargetOri;
-    /* 0x0088 */ unsigned int m_uCanPlaceTestFrameStamp;
-    /* 0x008C */ bool m_bCanPlaceAtTargetPos;
+    /* 0x006C */ mutable Asura_Vector_3 m_xTargetPos;
+    /* 0x0078 */ mutable Asura_Quat m_xTargetOri;
+    /* 0x0088 */ mutable unsigned int m_uCanPlaceTestFrameStamp;
+    /* 0x008C */ mutable bool m_bCanPlaceAtTargetPos;
     union {
         /* 0x0090 */ unsigned int m_uUsingStatusFlags;
         struct {
