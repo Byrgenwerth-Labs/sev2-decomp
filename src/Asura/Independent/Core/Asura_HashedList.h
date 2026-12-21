@@ -462,7 +462,7 @@ template<typename T>
 void Asura_Hashed_List_Deleter_It<T>::Next()
 {
 
-    if (m_pxCurrentNode) { goto ReEnterLoop; } // RULE-EXCEPTION: R14, the PDB records ReEnterLoop at the step to m_pxNext.
+    if (m_pxCurrentNode) goto ReEnterLoop; // RULE-EXCEPTION: R14, the PDB records ReEnterLoop at the step to m_pxNext.
 
     for (; m_uHashIndex < m_pxList->m_uHashSize; ++m_uHashIndex) {
 
