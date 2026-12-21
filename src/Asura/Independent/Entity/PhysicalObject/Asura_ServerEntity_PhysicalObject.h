@@ -2,7 +2,7 @@
 
 #include "Entity/Asura_Entity.h"
 #include "Physics/Asura_Physics_Object.h"
-
+#include "Entity/PhysicalObject/Asura_Dynamic_Extents.h"
 class ApplyForceMsg_ImpulseData;
 class Asura_AI_NavConnection_Index;
 class Asura_Any_Type;
