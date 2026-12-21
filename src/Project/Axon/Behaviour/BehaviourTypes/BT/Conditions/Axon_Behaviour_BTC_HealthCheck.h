@@ -24,5 +24,5 @@ private:
     /* 0x0044 */ int m_iHealthCheckMode;
     /* 0x0048 */ float m_fLimit;
     /* 0x004C */ float m_fHighLimit;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };
