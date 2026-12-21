@@ -490,7 +490,7 @@ inline void Asura_FunctionSequencerT<void>::SetDVSEntryReadOnly(unsigned int uHa
     if (xNodeIt.IsValid()) {
 
         xNodeIt.GetData().m_bDVSReadOnly = true;
-        xNodeIt.GetData();
+
     }
     RegisterDVSVariables();
 } // pdbx: the closing brace's line entry is line 527
