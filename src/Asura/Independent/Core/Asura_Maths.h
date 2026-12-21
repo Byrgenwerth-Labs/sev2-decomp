@@ -1240,11 +1240,11 @@ public:
     }
 };
 
-
-
-
-
-
+// match: 0x0171B400
+inline Asura_Vector_2 Asura_Bounding_Rectangle::CalculateCentre() const
+{
+    return Asura_Vector_2((MinX + MaxX) * 0.5f, (MinY + MaxY) * 0.5f);
+}
 
 
 

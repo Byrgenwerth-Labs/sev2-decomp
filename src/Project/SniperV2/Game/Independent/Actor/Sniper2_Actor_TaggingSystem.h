@@ -119,7 +119,7 @@ public:
     // match: 0x0173FDA0
     virtual STORED_WIDGETS GetGUIMenuOffScreenArrowID() const { return IsFriendly() ? TAG_POSITION_ARROW_FRIENDLY : TAG_POSITION_ARROW; }
     static Sniper2_Tag_Actor *FindEntity(unsigned int);
-    static Asura_Hashed_List<Sniper2_Tag_Actor> &GetList();
+    static Asura_Hashed_List<Sniper2_Tag_Actor> &GetList() { return s_xList; }
 protected:
     virtual void Update_Internal();
 private:
@@ -154,7 +154,7 @@ public:
     // match: 0x01740970
     virtual STORED_WIDGETS GetGUIMenuOffScreenArrowID() const { return TAG_POSITION_ARROW_VEHICLE; }
     static Sniper2_Tag_Vehicle *FindEntity(unsigned int);
-    static Asura_Hashed_List<Sniper2_Tag_Vehicle> &GetList();
+    static Asura_Hashed_List<Sniper2_Tag_Vehicle> &GetList() { return s_xList; }
 protected:
     /* 0x003C */ Asura_Collection_Vector<enum Sniper2_Tag_Vehicle::Vehicle_Info> m_xInfoDisplayList;
 private:
