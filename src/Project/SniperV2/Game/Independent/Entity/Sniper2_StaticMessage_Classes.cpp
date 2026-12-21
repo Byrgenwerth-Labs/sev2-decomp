@@ -26,37 +26,37 @@
 #include "Entity/StaticMessages/PhysicalObject/Vehicle/Sniper2_Message_VehicleForceLinkToTake.h"
 #include "Entity/StaticMessages/Spawners/Sniper2_Message_Spawn.h"
 #include "Blueprint/Asura_Blueprint_System.h"
+#include "SpecialFX/Pfx/Asura_PFX_Enums.h"
 
+// data: 0x01A3428C
+static unsigned int g_auFixedStats[4][3] = {
+    { 1011, 1012, 1014 },
+    { 1004, 1024, 1026 },
+    { 1011, 1031, 0 },
+    { 1011, 1020, 0 },
+};
 
+// data: 0x01A342C0
+char *Sniper2_Message_HUD_Prompt_Request::s_szControlMaps[55] = {
+    "Pick Up Body", "Reload", "Search Body", "Tag", "Sound Masking",
+    "Use Item", "Resuscitate Buddy", "Exit Cover", "Emerge Cover", "Toggle Zoom",
+    "Stealth Kill", "Zoom IO", "Leave Turret", "Drop Body", "Vault",
+    "Mantle", "Climb", "Look", "Move", "Cover",
+    "Crouch/Prone", "Use Turret", "Pick Up Weapon", "Swap Weapon", "Swap Item",
+    "Use Crate", "Use Weapon", "Empty Lung", "Show Objective", "Show Map",
+    "Binoculars", "Custom 1", "Custom 2", "Custom 3", "Custom 4",
+    "Custom 5", "Custom 6", "Custom 7", "Custom 8", "Custom 9",
+    "Custom 10", "Custom 11", "Custom 12", "Custom 13", "Custom 14",
+    "Custom 15", "Cancel Use Item", "Failed Corpse Search", "Sprint", "Use Trip Mine",
+    "Place Item", "Throw Item", "Move Cover", "Dismount Turret", "No Prompt",
+};
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// data: 0x01E63F28
+Sniper2_Message_ConvertPlayerToAI *Sniper2_Message_ConvertPlayerToAI::s_pxCurrentMessage = NULL;
+// data: 0x01E63F2C
+Sniper2_Message_HUD_Prompt_Request *Sniper2_Message_HUD_Prompt_Request::s_pxCurrentMessage = NULL;
+// data: 0x01E63F30
+Sniper2_Message_Incoming_Wave_Description *Sniper2_Message_Incoming_Wave_Description::s_pxThis = NULL;
 
 
 
