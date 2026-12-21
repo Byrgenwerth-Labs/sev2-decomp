@@ -585,7 +585,7 @@ public:
     unsigned int GetSize() const { return static_cast<unsigned int>(m_iNumberOfNodes); }
     // match: 0x00CBEAC0
     bool IsEmpty() const { return m_iNumberOfNodes == 0; }
-
+    // match: 0x00F1FB80
     ConstIterator BeginIteration() const { return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this); }
     // match: 0x00CBC910
     Iterator BeginIteration() { return Asura_CollectionIterator_Factory<Iterator>::Create(*this); }
