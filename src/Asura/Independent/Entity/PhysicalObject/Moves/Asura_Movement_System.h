@@ -95,7 +95,7 @@ private:
     /* 0x0035 */ bool m_bOwnerIsExternalControl;
 };
 
-// pdbx: 0x7AC4, 336 bytes, vtable 0x019548AC
+// vtable: 0x019548AC
 class Asura_Movement_System {
 public:
     Asura_Movement_System(Asura_ClientEntity_PhysicalObject &xOwner);

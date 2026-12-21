@@ -8,7 +8,7 @@ class Asura_Chunk_Stream;
 template <typename T> class Asura_Hashed_List;
 class Asura_String;
 
-// pdbx: 0x1FBFB, 124 bytes, vtable 0x0194B428
+// vtable: 0x0194B428
 class Asura_ServerEntity_AnimPreviewObject : public Asura_Entity_Server {
 public:
     enum {

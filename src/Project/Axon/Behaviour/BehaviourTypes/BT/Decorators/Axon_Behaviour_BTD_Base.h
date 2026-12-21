@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Behaviour/BehaviourTypes/BT/Axon_Behaviour_BT_Base.h"
-
+// vtable: 0x019D00B8
 class Axon_Behaviour_BTD_Base : public Axon_Behaviour_BT_Base {
     typedef Axon_Behaviour_BT_Base PARENT;
 public:

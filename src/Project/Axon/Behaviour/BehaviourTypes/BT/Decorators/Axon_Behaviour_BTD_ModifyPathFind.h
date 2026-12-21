@@ -7,7 +7,7 @@ class Asura_Vector_2;
 class Axon_Brain;
 
 // guess: Axon_Behaviour_BTD_ModifyPathFind: out-of-line functions in Axon_Behaviour_BTD_ModifyPathFind.cpp (7)
-// pdbx: 0x538E, 60 bytes, vtable 0x01A1AC70
+// vtable: 0x01A1AC70
 class Axon_Behaviour_BTD_ModifyPathFind : public Axon_Behaviour_BTD_Base {
 public:
     typedef Axon_Behaviour_BTD_Base PARENT;

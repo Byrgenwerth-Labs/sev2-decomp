@@ -1,12 +1,12 @@
 #pragma once
 
 #include "Entity/Asura_Entity.h"
-
 class Asura_Chunk_Stream;
 class Asura_Matrix_3x3;
 class Asura_Message;
 class Asura_Vector_3;
-
+// vtable: 0x019562C0
+// vtable: 0x01956330
 // pdbx: 0x11DB1, 40 bytes
 class Asura_ClientEntity_Activatable : public Asura_Entity_Client {
 public:
@@ -32,7 +32,8 @@ protected:
     virtual void OnEntityActivateMessage();
     virtual void OnEntityDeactivateMessage();
 };
-
+// vtable: 0x01956358
+// vtable: 0x019563C8
 // guess: Asura_ClientEntity_ActivatableWithPosition: out-of-line functions in Asura_ClientEntity_Activatable.cpp (3)
 // pdbx: 0x1E479, 88 bytes
 class Asura_ClientEntity_ActivatableWithPosition : public Asura_ClientEntity_Activatable {

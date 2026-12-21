@@ -158,7 +158,7 @@ protected:
 private:
     /* 0x0010 */ Asura_ServerNode_GS2Node *m_pxStartGS2Node;
 };
-
+// vtable: 0x019CAC50
 // pdbx: class template (2 instances in PDB)
 template <typename T1, typename T2>
 class Axon_Behaviour_Movement_Traversal : public Axon_Behaviour_Movement {

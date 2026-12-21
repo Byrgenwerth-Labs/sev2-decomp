@@ -45,8 +45,8 @@ public:
 
 
 
-
-
+// vtable: 0x01954554
+// vtable: 0x019CB330
 // vtable: 0x019ADE6C
 template <typename T>
 class Asura_Interpolator {
@@ -222,7 +222,7 @@ protected:
     virtual Asura_Euler_3 InterpolateInternal() const { return Interpolate(m_xStartValue, m_xTargetValue, GetLambda()); }
 };
 
-
+// vtable: 0x019540F0
 class Asura_Interpolator_Slerp : public Asura_Interpolator<Asura_Quat> {
     typedef Asura_Interpolator<Asura_Quat> PARENT;
 public:
@@ -258,7 +258,7 @@ protected:
 
 
 
-
+// vtable: 0x019CB300
 template <typename T>
 class Asura_Interpolator_RotateVector : public Asura_Interpolator<T> {
     typedef Asura_Interpolator<T> PARENT;

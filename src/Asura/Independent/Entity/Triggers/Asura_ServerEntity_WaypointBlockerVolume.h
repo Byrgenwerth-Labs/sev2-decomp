@@ -10,7 +10,7 @@ class Asura_Message;
 class Asura_OrientedVolume;
 
 // guess: Asura_ServerEntity_WaypointBlockerVolume: out-of-line functions in Asura_ServerEntity_WaypointBlockerVolume.cpp (16)
-// pdbx: 0x1F355, 112 bytes, vtable 0x01959AC8
+// vtable: 0x01959AC8
 class Asura_ServerEntity_WaypointBlockerVolume : public Asura_ServerEntity_ActivatableWithPosition {
 public:
     typedef Asura_ServerEntity_ActivatableWithPosition PARENT;

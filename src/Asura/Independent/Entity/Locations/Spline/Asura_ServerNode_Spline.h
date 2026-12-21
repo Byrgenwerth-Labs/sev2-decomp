@@ -3,12 +3,12 @@
 #include "Core/Asura_Spline.h"
 #include "Entity/Asura_Entity_StaticMessageBlock.h"
 #include "Entity/Locations/Asura_ServerEntity_Node.h"
-
 class Asura_Chunk_Stream;
 class Asura_Entity;
 class Asura_Quat;
 class Asura_Vector_3;
-
+// vtable: 0x0194DEDC
+// vtable: 0x0194DF08
 // pdbx: 0x7F53, 168 bytes
 class Asura_ServerNode_Spline : public Asura_ServerEntity_Node, public Asura_Oriented_Spline {
 public:

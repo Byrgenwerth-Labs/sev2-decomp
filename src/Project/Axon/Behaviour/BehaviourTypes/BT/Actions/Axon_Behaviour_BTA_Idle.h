@@ -7,7 +7,7 @@ class Asura_Vector_2;
 class Axon_Brain;
 
 // guess: Axon_Behaviour_BTA_Idle: out-of-line functions in Axon_Behaviour_BTA_Idle.cpp (5)
-// pdbx: 0x50B5, 60 bytes, vtable 0x01A14DF0
+// vtable: 0x01A14DF0
 class Axon_Behaviour_BTA_Idle : public Axon_Behaviour_BTA_Base {
 public:
     typedef Axon_Behaviour_BTA_Base PARENT;

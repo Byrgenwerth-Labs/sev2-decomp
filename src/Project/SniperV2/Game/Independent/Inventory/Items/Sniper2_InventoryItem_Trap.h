@@ -7,7 +7,7 @@ class Sniper2_Inventory_Group;
 class Sniper2_Message_CreateTrap;
 class Sniper2_ServerEntity_Trap;
 
-// pdbx: 0x24800, 152 bytes, vtable 0x01A02668
+// vtable: 0x01A02668
 class Sniper2_InventoryItem_Trap : public Sniper2_Inventory_Item {
 public:
     enum TrapUsageTypes {

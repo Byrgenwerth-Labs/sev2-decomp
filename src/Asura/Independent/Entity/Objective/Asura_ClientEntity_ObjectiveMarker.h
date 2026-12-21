@@ -1,14 +1,14 @@
 #pragma once
 
 #include "Entity/Asura_Entity_Renderable.h"
-
 class Asura_Chunk_Memory_Stream;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Asura_Vector_3;
 class Asura_VolumeGroup;
-
+// vtable: 0x0194FAC0
+// vtable: 0x0194FB30
 // pdbx: 0x11BB2, 132 bytes
 class Asura_ClientEntity_ObjectiveMarker : public Asura_Entity_Renderable {
 public:

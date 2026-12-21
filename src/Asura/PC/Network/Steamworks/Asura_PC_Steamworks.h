@@ -284,7 +284,7 @@ public:
     Asura_List<Asura_PC_Steamworks_KeyValuePair> m_xMetaData;
     wchar_t m_wszHostName[64];
 };
-
+// vtable: 0x019BF148
 // vtable: 0x019C0034
 template<class T>
 class Asura_PC_Steam_Callback : public CCallbackBase {
@@ -395,7 +395,7 @@ private:
     unsigned __int64 m_xAPICall;
     STEAM_CALLBACK_TYPE m_eType;
 };
-
+// vtable: 0x019BF128
 class Asura_PC_Steamworks_ServerList : public ISteamMatchmakingServerListResponse {
 public:
     virtual void ServerResponded(void *, int);

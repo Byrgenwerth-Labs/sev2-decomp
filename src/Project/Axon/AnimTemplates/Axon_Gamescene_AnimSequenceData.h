@@ -86,7 +86,7 @@ public:
     }
 };
 
-// pdbx: 0x24535, 204 bytes, vtable 0x01A11AA8
+// vtable: 0x01A11AA8
 class Axon_GS2_AnimSequenceData_Handler {
 public:
     struct FidgetControlVars {

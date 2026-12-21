@@ -72,7 +72,7 @@ private:
     static unsigned int s_uNumTrailElementsRendered;
 };
 
-// pdbx: 0x1324F, 80 bytes, vtable 0x019A3594
+// vtable: 0x019A3594
 class Asura_PFX_Trail_Source : public Asura_PFX_Source {
 public:
     typedef Asura_PFX_Source PARENT;

@@ -16,7 +16,7 @@ template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Asura_Vector_3;
 
-// pdbx: 0x2B43, 24 bytes, vtable 0x01945110
+// vtable: 0x01945110
 class Asura_Entity {
     friend class Asura_EntityClass_Registry;
     friend class Asura_Entity_Server;
@@ -182,7 +182,7 @@ private:
     void RemoveFromDebugRenderList();
 };
 
-// pdbx: 0x284F, 40 bytes, vtable 0x01945550
+// vtable: 0x01945550
 class Asura_Entity_Server : public Asura_Entity {
 public:
     enum {
@@ -280,7 +280,8 @@ private:
     void RemoveFromUpdateableList();
 public:
 };
-
+// vtable: 0x019458F0
+// vtable: 0x01945960
 // pdbx: 0x2BA6, 40 bytes
 class Asura_Entity_Client : virtual public Asura_Entity {
 public:
@@ -319,7 +320,6 @@ private:
     void AddToUpdateableList();
     void RemoveFromUpdateableList();
 };
-
 // pdbx: 0x107C, 8 bytes
 class Asura_GuidAndUserData {
 public:

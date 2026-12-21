@@ -6,7 +6,7 @@ class Asura_Chunk_Stream;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 
-// pdbx: 0x1C7FC, 48 bytes, vtable 0x01957FE8
+// vtable: 0x01957FE8
 class Asura_ServerEntity_DynamicMusicTrigger : public Asura_ServerEntity_Trigger {
 public:
     enum {

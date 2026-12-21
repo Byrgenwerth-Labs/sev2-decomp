@@ -11,7 +11,7 @@ class Axon_Brain;
 class Axon_Project_Brain;
 class Sniper2_ServerEntity_Actor;
 
-// pdbx: 0x17315, 88 bytes, vtable 0x019CC4C0
+// vtable: 0x019CC4C0
 class Sniper2_Behaviour_BTA_FireWeapon : public Axon_Behaviour_BTA_Base {
 public:
     enum WeaponUpdateState {

@@ -59,7 +59,6 @@ public:
     ~Sniper2_BulletPathNode();
     Sniper2_BulletPathNode &operator=(const Sniper2_BulletPathNode &xRHS);
 };
-
 // pdbx: 0x24782, 560 bytes, vtable 0x01A033E0
 class Sniper2_InventoryWeapon_RangedWeapon : public Sniper2_InventoryItem_Weapon {
 public:
@@ -106,6 +105,7 @@ public:
     unsigned int GetBurstFireMaxShots() const { return m_uBurstFireMaxShots; }
     float GetForceReloadWhenAmmoFallTo() const { return m_fForceReloadWhenAmmoFallTo; }
     unsigned int GetNumProjectilesPerShot() const { return m_uNumProjectilesPerShot; }
+    // match: 0x01489DF0
     bool IsFullAuto() const { return m_bIsFullAuto; }
     bool GetEnableForceReloadFlag() const { return (m_uFlags >> 1 & 1) != 0; }
     unsigned int GetClickHash() const { return m_uClickHash; }

@@ -9,7 +9,7 @@ template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 struct Asura_TimelineTrigger_MessageBlock;
 
-// pdbx: 0x1DFEA, 60 bytes, vtable 0x01959370
+// vtable: 0x01959370
 class Asura_ServerEntity_TimelineTrigger : public Asura_ServerEntity_Activatable {
 public:
     enum {

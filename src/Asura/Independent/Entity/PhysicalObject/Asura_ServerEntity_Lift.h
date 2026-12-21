@@ -2,7 +2,6 @@
 
 #include "Core/Asura_HashedList.h"
 #include "Entity/PhysicalObject/Asura_ServerEntity_PhysicalObject.h"
-
 class Asura_Chunk_Stream;
 template <typename T> class Asura_Hashed_List;
 class Asura_Matrix_3x3;
@@ -12,7 +11,8 @@ class Asura_Physics_RigidBodyInstance;
 class Asura_ServerNode_LiftNode;
 class Asura_ServerNode_LiftSpline;
 class Asura_Vector_3;
-
+// vtable: 0x01952160
+// vtable: 0x019521F8
 // pdbx: 0x16081, 180 bytes, vtable 0x0195228C
 // vtable: 0x0195228C
 class Asura_ServerEntity_Lift : virtual public Asura_ServerEntity_PhysicalObject {

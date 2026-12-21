@@ -183,7 +183,7 @@ public:
     typedef Sniper2_Generic_Move PARENT;
 };
 
-// pdbx: 0x24A76, 140 bytes, vtable 0x019E5E48
+// vtable: 0x019E5E48
 class Sniper2_Move_ClimbUp : public Sniper2_Generic_Move {
 public:
     Sniper2_Move_ClimbUp(Asura_Movement_System &xParentSystem);
@@ -557,7 +557,7 @@ public:
     typedef Sniper2_Move PARENT;
 };
 
-// pdbx: 0x24AB0, 128 bytes, vtable 0x019E6370
+// vtable: 0x019E6370
 class Sniper2_Move_Fall : public Sniper2_Move {
 public:
     Sniper2_Move_Fall(Asura_Movement_System &xParentSystem);
@@ -570,7 +570,7 @@ public:
     typedef Sniper2_Move PARENT;
 };
 
-// pdbx: 0x24AB2, 140 bytes, vtable 0x019E6428
+// vtable: 0x019E6428
 class Sniper2_Move_Impact : public Sniper2_Move {
 public:
     Sniper2_Move_Impact(Asura_Movement_System &xParentSystem);

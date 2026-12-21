@@ -6,11 +6,11 @@ class Asura_Chunk_Stream;
 template <typename T1, typename T2> class Asura_Collection_MultiMap;
 class Asura_EventContextCollection;
 template <typename T> class Asura_TrackingHandlePool;
-
 // vtable: 0x0193C2F4
 // pdbx: 0xE14A, 4 bytes
 class Asura_EventCondition {
 public:
+    // vtable: 0x0193C2BC
     class Cache {
     public:
         typedef Asura_AbstractClassFactory<Asura_EventCondition::Cache> ClassFactory;
@@ -67,11 +67,11 @@ protected:
     Asura_EventCondition(const Asura_EventCondition &xOther) { }
     Asura_EventCondition &operator=(const Asura_EventCondition &xOther);
 };
-
 // vtable: 0x0193C10C
 // pdbx: 0xE1AE, 4 bytes, vtable 0x0193C10C
 class Asura_EventAction {
 public:
+    // vtable: 0x0193C0D0
     class Cache {
     public:
         typedef Asura_AbstractClassFactory<Asura_EventAction::Cache> ClassFactory;

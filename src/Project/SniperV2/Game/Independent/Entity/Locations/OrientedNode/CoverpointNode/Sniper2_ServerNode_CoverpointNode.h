@@ -8,7 +8,7 @@ class Asura_Ent_Prop_Enumerator;
 class Asura_Entity;
 class Asura_Vector_3;
 
-// pdbx: 0x15594, 264 bytes, vtable 0x019ECA00
+// vtable: 0x019ECA00
 class Sniper2_ServerNode_Coverpoint : public Asura_ServerNode_Coverpoint {
 public:
     enum {

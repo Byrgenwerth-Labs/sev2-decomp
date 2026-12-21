@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Interface/Asura_CommandConsole_IO.h"
-
+// vtable: 0x019BE000
 class Asura_PC_ConsoleWindowIO : public Asura_CommandConsole_IO {
 public:
     Asura_PC_ConsoleWindowIO(const char *);

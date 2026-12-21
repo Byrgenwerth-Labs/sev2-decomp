@@ -5,7 +5,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x16B71, 196 bytes, vtable 0x019D3484
+// vtable: 0x019D3484
 class Sniper2_BehaviourParams_BTC_CanHear : public Axon_BehaviourParams_BTC_Base {
 public:
     enum {

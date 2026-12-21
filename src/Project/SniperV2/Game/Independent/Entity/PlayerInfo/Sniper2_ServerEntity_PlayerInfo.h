@@ -13,7 +13,7 @@ class Sniper2_Message_PlayerInfo_ClientCreate;
 class Sniper2_Message_PlayerInfo_ClientUpdate;
 class Sniper2_PlayerInfo_Stats;
 
-// pdbx: 0x24911, 116 bytes, vtable 0x019EDF40
+// vtable: 0x019EDF40
 class Sniper2_ServerEntity_PlayerInfo : public Asura_ServerEntity_ActorController {
 public:
     typedef Asura_ServerEntity_ActorController PARENT;

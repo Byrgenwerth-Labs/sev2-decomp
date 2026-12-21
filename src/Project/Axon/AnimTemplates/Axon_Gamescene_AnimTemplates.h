@@ -11,7 +11,7 @@ class Asura_PrimeSearch;
 class Asura_Quat;
 class Asura_Vector_3;
 class Axon_Gamescene_AnimTemplate;
-
+// vtable: 0x01A11D1C
 class Axon_Gamescene_AnimTemplate_Entry {
 public:
     Axon_Gamescene_AnimTemplate_Entry();
@@ -90,7 +90,7 @@ private:
     /* 0x0030 */ Asura_Collection_Vector<unsigned int> m_xMetaTagList;
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
-
+// vtable: 0x01A120D4
 class Axon_Gamescene_FidgetAnimTemplate_Entry : public Axon_Gamescene_AnimTemplate_Entry {
 public:
     Axon_Gamescene_FidgetAnimTemplate_Entry();
@@ -102,7 +102,7 @@ private:
     static const unsigned int uCURRENT_CHUNK_VERSION;
     typedef Axon_Gamescene_AnimTemplate_Entry PARENT;
 };
-
+// vtable: 0x01A121F8
 class Axon_Gamescene_AnimTemplate {
 public:
     enum TemplateType {

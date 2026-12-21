@@ -11,7 +11,7 @@ class Sniper2_PhysicsQueryResult;
 class Sniper2_ServerEntity_Container;
 class Sniper2_ServerEntity_PhysicalObject;
 
-// pdbx: 0xF514, 36 bytes, vtable 0x019DD824
+// vtable: 0x019DD824
 class Sniper2_EntityDamage_Request : public Sniper2_EntityDamage {
     friend class Sniper2_EntityDamage_Messages;
 public:
@@ -26,7 +26,7 @@ public:
     typedef Sniper2_EntityDamage PARENT;
 };
 
-// pdbx: 0xF529, 108 bytes, vtable 0x019DD820
+// vtable: 0x019DD820
 class Sniper2_EntityDamage_RequestVictim : public Sniper2_EntityDamage_Request {
 public:
     Sniper2_EntityDamage_RequestVictim();

@@ -7,7 +7,7 @@ class Asura_Vector_2;
 class Axon_Brain;
 
 // guess: Axon_Behaviour_BTD_Timer: out-of-line functions in Axon_Behaviour_BTD_Timer.cpp (7)
-// pdbx: 0x53F2, 68 bytes, vtable 0x01A1B590
+// vtable: 0x01A1B590
 class Axon_Behaviour_BTD_Timer : public Axon_Behaviour_BTD_Base {
 public:
     typedef Axon_Behaviour_BTD_Base PARENT;

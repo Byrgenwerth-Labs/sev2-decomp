@@ -1,11 +1,11 @@
 #pragma once
-
 class Asura_Blueprint;
 class Asura_Chunk_Stream;
 class Asura_Message;
 class Asura_Vector_3;
 template <typename T> class Axon_Knowledge_System;
-
+// vtable: 0x019D49DC
+// vtable: 0x01A24B60
 // pdbx: class template (2 instances in PDB)
 template <typename T>
 class Axon_Sense {

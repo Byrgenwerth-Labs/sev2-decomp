@@ -1,9 +1,9 @@
 #pragma once
 
 #include "Entity/Asura_Entity.h"
-
 class Asura_Message;
-
+// vtable: 0x019568D0
+// vtable: 0x01956940
 // pdbx: 0x1685C, 104 bytes
 class Asura_ClientEntity_LookAtTrigger : public Asura_Entity_Client {
 public:

@@ -25,7 +25,7 @@ struct Asura_LogicTriggerInput {
     };
 };
 
-// pdbx: 0x1E0BC, 60 bytes, vtable 0x01958450
+// vtable: 0x01958450
 class Asura_ServerEntity_LogicTrigger : public Asura_ServerEntity_Activatable {
 public:
     enum {

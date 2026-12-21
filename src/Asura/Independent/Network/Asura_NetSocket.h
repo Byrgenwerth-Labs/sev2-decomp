@@ -6,7 +6,7 @@
 class Asura_NetConnection;
 struct Asura_NetSocket_MessageInfo;
 
-// pdbx: 0x9B08, 64 bytes, vtable 0x0197F244
+// vtable: 0x0197F244
 class Asura_NetSocket {
 public:
     Asura_NetSocket(int iType, int iProtocol);

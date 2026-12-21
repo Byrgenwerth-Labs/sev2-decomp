@@ -1,11 +1,11 @@
 #pragma once
 
 #include "Core/Asura_MemPool.h"
-
 class Asura_Blueprint;
 class Asura_Chunk_Stream;
 class Asura_Message;
-
+// vtable: 0x019D4398
+// vtable: 0x01A249AC
 // pdbx: class template (2 instances in PDB)
 template <typename T>
 class Axon_Knowledge_System {

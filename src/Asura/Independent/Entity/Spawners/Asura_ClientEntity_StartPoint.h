@@ -2,12 +2,12 @@
 
 #include "Core/Asura_HashedList.h"
 #include "Entity/Asura_Entity.h"
-
 class Asura_Chunk_Stream;
 template <typename T> class Asura_Hashed_List;
 class Asura_Matrix_3x3;
 class Asura_Vector_3;
-
+// vtable: 0x01955C88
+// vtable: 0x01955CF8
 // pdbx: 0xB149, 88 bytes
 class Asura_ClientEntity_StartPoint : public Asura_Entity_Client {
 protected:

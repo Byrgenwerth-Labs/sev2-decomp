@@ -1,7 +1,7 @@
 #pragma once
 
 class Asura_Chunk_Stream;
-
+// vtable: 0x01991C28
 class Asura_DLC_NamedObject {
 public:
     Asura_DLC_NamedObject();

@@ -42,7 +42,7 @@ protected:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
 };
 
-// pdbx: 0x11DE2, 88 bytes, vtable 0x019573A8
+// vtable: 0x019573A8
 class Asura_ServerEntity_ActivatableWithPosition : public Asura_ServerEntity_Activatable {
 public:
     typedef Asura_ServerEntity_Activatable PARENT;

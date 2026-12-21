@@ -310,7 +310,7 @@ void Asura_ContainerWrapper_ClientInstance::SetDisabled(bool bDisabled)
     }
 }
 // guess: Asura_Container_ClientFunctor_ChangeAnim: out-of-line functions in Asura_ContainerWrapper.cpp (6)
-// pdbx: 0x1EA96, 20 bytes, vtable 0x01961B04
+// vtable: 0x01961B04
 class Asura_Container_ClientFunctor_ChangeAnim : public Asura_Container_ClientFunctor_NonConst
 {
 public:
@@ -453,7 +453,7 @@ void Asura_ContainerWrapper_ClientInstance::ChangeSkinAndAnim(unsigned int uOldS
     }
 }
 // guess: Asura_Container_ServerFunctor_FindMesh: out-of-line functions in Asura_ContainerWrapper.cpp (8)
-// pdbx: 0x1EAAA, 16 bytes, vtable 0x01961B9C
+// vtable: 0x01961B9C
 class Asura_Container_ServerFunctor_FindMesh : public Asura_Container_ServerFunctor
 {
 public:

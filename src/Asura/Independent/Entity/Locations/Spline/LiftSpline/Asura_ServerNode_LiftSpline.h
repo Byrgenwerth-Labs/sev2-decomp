@@ -1,14 +1,14 @@
 #pragma once
 
 #include "Entity/Locations/Spline/Asura_ServerNode_Spline.h"
-
 class Asura_Chunk_Stream;
 class Asura_Entity;
 template <typename T> class Asura_Graph;
 template <typename T> class Asura_Hashed_List;
 class Asura_Quat;
 class Asura_Vector_3;
-
+// vtable: 0x0194E614
+// vtable: 0x0194E640
 // pdbx: 0x1F777, 184 bytes
 class Asura_ServerNode_LiftSpline : public Asura_ServerNode_Spline {
 protected:

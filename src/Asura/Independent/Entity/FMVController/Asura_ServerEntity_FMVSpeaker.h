@@ -9,7 +9,7 @@ template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Asura_Vector_3;
 
-// pdbx: 0x1E35B, 128 bytes, vtable 0x019642E8
+// vtable: 0x019642E8
 class Asura_ServerEntity_FMVSpeaker : public Asura_ServerEntity_ActivatableWithPosition {
     friend class Asura_ServerEntity_FMVController;
 public:
