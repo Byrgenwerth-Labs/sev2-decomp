@@ -1450,8 +1450,7 @@ void Asura_NetMsg_System::AddBits(unsigned int uValue, unsigned int uNumBits)
     unsigned int u;
     u = 0u;
     for (; u < Asura_NetMsg_System::s_uNumClientsForCurMessage; u = u + 1) {
-        Asura_NetMsg_System::s_apxClientsForCurMessage[u]->AddBits(uValue, uNumBits);
-    }
+        Asura_NetMsg_System::s_apxClientsForCurMessage[u]->AddBits(uValue, uNumBits); }
 }
 // match: 0x01054630
 // Asura_NetMsg_System::EndMessage
@@ -1472,6 +1471,7 @@ bool Asura_NetMsg_System::EndMessage(bool bAddEndOfDataField, bool bSkippedLastU
     return true;
 
 }
+
 
 // match: 0x010546C0
 // Asura_NetMsg_System::EntityDestroyed
@@ -1520,7 +1520,6 @@ bool Asura_NetMsg_System::AreLODUpdatesAllowed()
 // match: 0x01054A80
 // Asura_NetMsg_System::SetUseLODUpdates
 void Asura_NetMsg_System::SetUseLODUpdates(bool bEnable)
-
 {
     bool bInUpdate;
     ASURA_ASSERT(s_bLODUpdatesAllowed, "LOD updates are not allowed");
@@ -1538,6 +1537,7 @@ void Asura_NetMsg_System::SetUseLODUpdates(bool bEnable)
         }
     }
 }
+
 // match: 0x01054B80
 // Asura_NetMsg_System::IsUsingLODUpdates
 bool Asura_NetMsg_System::IsUsingLODUpdates()
@@ -1575,10 +1575,8 @@ float Asura_NetMsg_System::GetNetMsgLodThreshold(unsigned int uThreshold)
 {
     static unsigned char ucIgnore;
     ASURA_ASSERT(uThreshold < uASURA_NETMSG_NUM_LOD_THRESHOLDS, "Invalid threshold");
-    if (uThreshold >= 4u) {
-        return 0.0f;
-    }
-    return Asura_NetMsg_System::s_afNetMsgLodThresholds[uThreshold];
+    if (uThreshold >= 4u) { return 0.0f;
+    } return Asura_NetMsg_System::s_afNetMsgLodThresholds[uThreshold];
 }
 // match: 0x01054DE0
 // Asura_NetMsg_System::SetNetMsgLodThresholdFromDistance
@@ -1591,6 +1589,7 @@ void Asura_NetMsg_System::SetNetMsgLodThresholdFromDistance(unsigned int uThresh
     }
     Asura_NetMsg_System::s_afNetMsgLodThresholds[uThreshold] = fDistance * fDistance;
 }
+
 // match: 0x01054EA0
 // Asura_NetMsg::Asura_NetMsg
 Asura_NetMsg::Asura_NetMsg(unsigned short usMsgID, unsigned short usEntityClassification, unsigned char ucNumFields, unsigned short usDataSize)
@@ -1604,6 +1603,7 @@ Asura_NetMsg::Asura_NetMsg(unsigned short usMsgID, unsigned short usEntityClassi
     Asura_NetMsg::s_ucMaxFields = ucNumFields;
     Asura_NetMsg::s_xNetMsgList.AddToList(this, true);
 }
+
 
 // match: 0x01055130
 // Asura_NetMsg::~Asura_NetMsg
@@ -1818,10 +1818,8 @@ void Asura_NetMsg::RegisterIntFieldBits(const char *szDbgName, Asura_NetMsg_Fiel
         xField.m_ucThresholdType = static_cast<unsigned char>(eThresholdType);
         xField.m_ucFieldSizeInBytes = static_cast<unsigned char>(uFieldSize);
         xField.m_fThresholdValue = 0.0f;
-        xField.m_fMinValue = 0.0f;
-        xField.m_fMaxValue = 0.0f;
-        uByteOffset = (uFieldSize >> 3) + uByteOffset;
-    }
+        xField.m_fMinValue = 0.0f; xField.m_fMaxValue = 0.0f;
+        uByteOffset = (uFieldSize >> 3) + uByteOffset; }
 }
 // match: 0x01056780
 // Asura_NetMsg::RegisterBitfieldFieldBits
@@ -1972,20 +1970,13 @@ void Asura_NetMsg::RegisterFloatFieldBits(const char *szDbgName, Asura_NetMsg_Fi
         Asura_NetMsg_Field &xField = m_axFields[m_ucNumFields];
         m_ucNumFields = static_cast<unsigned char>(m_ucNumFields + 1);
         xField.m_szDbgName = szDbgName;
-        xField.m_ucFieldType = static_cast<unsigned char>(eFieldType);
-        xField.m_ucBitOffset = 0;
-        ASURA_ASSERT(uByteOffset < uMAX_BYTE_OFFSET, "out of range");
-        xField.m_usByteOffset = static_cast<unsigned short>(uByteOffset);
-        ASURA_ASSERT(uFieldSize < UCHAR_MAX, "out of range");
-        xField.m_ucFieldDataSourceSizeInBits = static_cast<unsigned char>(uFieldSize);
-        xField.m_ucFieldDataSendSizeInBits = static_cast<unsigned char>(uBits);
-        xField.m_ucThresholdType = static_cast<unsigned char>(eThresholdType);
-        xField.m_ucFieldSizeInBytes = static_cast<unsigned char>(uFieldSize);
-        xField.m_fThresholdValue = fThresholdValue;
-        xField.m_fMinValue = fMinValue;
-        xField.m_fMaxValue = fMaxValue;
-        uByteOffset = (uFieldSize >> 3) + uByteOffset;
-    }
+        xField.m_ucFieldType = static_cast<unsigned char>(eFieldType); xField.m_ucBitOffset = 0;
+        ASURA_ASSERT(uByteOffset < uMAX_BYTE_OFFSET, "out of range"); xField.m_usByteOffset = static_cast<unsigned short>(uByteOffset);
+        ASURA_ASSERT(uFieldSize < UCHAR_MAX, "out of range"); xField.m_ucFieldDataSourceSizeInBits = static_cast<unsigned char>(uFieldSize);
+        xField.m_ucFieldDataSendSizeInBits = static_cast<unsigned char>(uBits); xField.m_ucThresholdType = static_cast<unsigned char>(eThresholdType);
+        xField.m_ucFieldSizeInBytes = static_cast<unsigned char>(uFieldSize); xField.m_fThresholdValue = fThresholdValue;
+        xField.m_fMinValue = fMinValue; xField.m_fMaxValue = fMaxValue;
+        uByteOffset = (uFieldSize >> 3) + uByteOffset; }
 }
 // match: 0x01057950
 // Asura_NetMsg::EndRegistration
@@ -2024,6 +2015,13 @@ void Asura_NetMsg::EndRegistration()
     Asura_NetMsg::s_ucMaxFields = 0;
     Asura_NetMsg::s_uRegistrationBaseOffset = 0u;
 }
+
+
+
+
+
+
+
 // match: 0x01057C60
 // Asura_NetMsg::ChangeFieldThreshold
 void Asura_NetMsg::ChangeFieldThreshold(unsigned int uByteOffset, unsigned int uFieldSize, unsigned char ucArraySize, Asura_NetMsg_ThresholdType eThresholdType)
@@ -2074,6 +2072,7 @@ Asura_NetMsg_ThresholdType Asura_NetMsg::GetFieldThresholdType(unsigned int uByt
     }
     return NUM_ASURA_NETMSG_THRESHOLD_TYPES;
 }
+
 // match: 0x01057F40
 // Asura_NetMsg::SetBaseOffset
 void Asura_NetMsg::SetBaseOffset(unsigned int uOffset)
@@ -2148,8 +2147,7 @@ void Asura_NetMsg::PackWholeMessage(const void *pMessage, Asura_NetMsg_Recipient
     for (; uFieldIndex < GetNumFields(); uFieldIndex = uFieldIndex + 1) {
         const Asura_NetMsg_Field &xField = GetField(uFieldIndex);
         pucCurrentValue = static_cast<const unsigned char *>(pMessage) + xField.m_usByteOffset;
-        xField.AddDataToMessage(pucCurrentValue, xRecipients);
-    }
+        xField.AddDataToMessage(pucCurrentValue, xRecipients); }
 }
 // match: 0x01058430
 // Asura_NetMsg::UnpackWholeMessage
@@ -2158,10 +2156,8 @@ void Asura_NetMsg::UnpackWholeMessage(void *pMessage, Asura_BitUnpacker &xBitUnp
     unsigned int uField;
     unsigned char *const pucMessage = static_cast<unsigned char *>(pMessage);
     uField = 0u;
-    for (; uField < GetNumFields(); uField = uField + 1) {
-        const Asura_NetMsg_Field &xField = GetField(uField);
-        xField.ExtractFieldData(pucMessage, xBitUnpacker);
-    }
+    for (; uField < GetNumFields(); uField = uField + 1) { const Asura_NetMsg_Field &xField = GetField(uField);
+        xField.ExtractFieldData(pucMessage, xBitUnpacker); }
 }
 // match: 0x010584E0
 // Asura_NetMsg::FindMasterInstance
@@ -2520,6 +2516,9 @@ void Asura_NetMsg_Field::AddDataToMessage(const unsigned char *pucCurValue, Asur
     }
     }
 }
+
+
+
 // match: 0x0105A680
 // Asura_NetMsg_Field::GetSendDataSize
 void Asura_NetMsg_Field::GetSendDataSize(unsigned int &uBytes, unsigned int &uBits) const
@@ -3411,6 +3410,7 @@ void Asura_NetMsg_MasterInstance::DoFieldUpdate(unsigned int uFieldIndex, bool b
 }
 
 
+
 // match: 0x0105C950
 // Asura_NetMsg_MasterInstance::SendDataUpdate
 bool Asura_NetMsg_MasterInstance::SendDataUpdate(const Asura_Message *pxMsg)
@@ -4028,10 +4028,8 @@ static bool GetRandomBool()
 static float GetRandomFloat()
 {
     int iDecimals; int iUnits; float fValue;
-    iUnits = g_xNetMsgTestRandomiser.GetInt(-9999, 9999);
-    iDecimals = g_xNetMsgTestRandomiser.GetInt(0, 999);
-    fValue = (float)iUnits + (float)iDecimals / 1000.0f;
-    return fValue;
+    iUnits = g_xNetMsgTestRandomiser.GetInt(-9999, 9999); iDecimals = g_xNetMsgTestRandomiser.GetInt(0, 999);
+    fValue = (float)iUnits + (float)iDecimals / 1000.0f; return fValue;
 }
 // match: 0x0105F810
 static float GetRandomAngle()
@@ -4045,10 +4043,8 @@ static float GetRandomAngle()
 // match: 0x01061030
 static float GetRandomFloatZeroToOne()
 {
-    int iDecimals; float fValue;
-    iDecimals = g_xNetMsgTestRandomiser.GetInt(0, 9999);
-    fValue = (float)iDecimals / 10000.0f;
-    return fValue;
+    int iDecimals; float fValue; iDecimals = g_xNetMsgTestRandomiser.GetInt(0, 9999);
+    fValue = (float)iDecimals / 10000.0f; return fValue;
 }
 // match: 0x0105F8B0
 static float FixupFloatForCrossPlatformComparison(float fInput)
@@ -4057,8 +4053,7 @@ static float FixupFloatForCrossPlatformComparison(float fInput)
     fInput = fInput * 1000.0f;
     iInput = Asura_Maths::FloatToInt_Chop(fInput);
     fInput = (float)iInput;
-    fInput = fInput / 1000.0f;
-    return fInput;
+    fInput = fInput / 1000.0f; return fInput;
 }
 // match: 0x0105F950
 static unsigned int GetRandomUnsignedWithBits(unsigned int uNumBits)
@@ -4079,12 +4074,12 @@ static unsigned int GetRandomContainerUniqueID()
     uUniqueID &= s_auMask[uMaskNum];
     return uUniqueID;
 }
+
 // match: 0x010610B0
 static void GetRandomCompressedPosition(Asura_Vector_3 &xVectorOut)
 {
     xVectorOut.x = GetRandomAngle();
-    xVectorOut.y = GetRandomAngle();
-    xVectorOut.z = GetRandomAngle();
+    xVectorOut.y = GetRandomAngle(); xVectorOut.z = GetRandomAngle();
 }
 // match: 0x01061120
 static void GetRandomCompressedQuat(Asura_Quat &xQuatOut)
@@ -4092,8 +4087,7 @@ static void GetRandomCompressedQuat(Asura_Quat &xQuatOut)
     Asura_Euler_3 xTempEuler;
     xTempEuler.x = GetRandomAngle();
     xTempEuler.y = GetRandomAngle();
-    xTempEuler.z = GetRandomAngle();
-    xQuatOut.FromEuler(xTempEuler);
+    xTempEuler.z = GetRandomAngle(); xQuatOut.FromEuler(xTempEuler);
 }
 // match: 0x0105ED30
 // Asura_NetMsg_TestClass::SetTestData
@@ -4169,6 +4163,12 @@ void Asura_NetMsg_TestClass::SetTestData()
     m_uGuid = g_xNetMsgTestRandomiser.GetIntU(0u, 0x30D40);
     m_uContainerUniqueID = GetRandomContainerUniqueID();
 }
+
+
+
+
+
+
 // match: 0x0105FAC0
 // Asura_NetMsg_TestClass::ChangeAllFields
 void Asura_NetMsg_TestClass::ChangeAllFields()
