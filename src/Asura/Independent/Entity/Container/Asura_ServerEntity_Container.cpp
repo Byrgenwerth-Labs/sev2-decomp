@@ -2042,35 +2042,35 @@ void Asura_ServerEntity_Container::UpdateDynamicPhysicsData(bool bForceUpdate)
 
 
 
-#if 0
+
+
 // match: 0x00F2A730
-// Asura_ServerEntity_Container::GetStoredPhysicsVelocity
 bool Asura_ServerEntity_Container::GetStoredPhysicsVelocity(const unsigned int uUniqueID, Asura_Vector_3 &xLinVelocity, Asura_Vector_3 &xAngVelocity, const bool bUseCreationVelocity)
 {
 
 
+    if (m_pxPendingVel && bUseCreationVelocity) {
 
-
-
-
-
-
-    if (m_pxPendingVel != NULL && bUseCreationVelocity) {
-        xLinVelocity = *m_pxPendingVel;
+        xLinVelocity = m_pxPendingVel->m_xLinVelocity;
         xAngVelocity = m_pxPendingVel->m_xAngVelocity;
         return true;
+
     }
-    if (m_pxServerInstance != NULL) {
+    if (m_pxServerInstance) {
+
         const Asura_ServerContainerInstance *pxFound = m_pxServerInstance->FindFromUniqueID(uUniqueID);
-        if (pxFound != NULL) {
+        if (pxFound) {
+
             return pxFound->GetPhysicsVelocity(xLinVelocity, xAngVelocity);
         }
     }
     return false;
 }
+
+
+
 // match: 0x00F2A820
-// Asura_ServerEntity_Container::CreateInstance
-void Asura_ServerEntity_Container::CreateInstance(bool bCallChangeState)
+void Asura_ServerEntity_Container::CreateInstance(const bool bCallChangeState)
 {
 
 
@@ -2083,71 +2083,71 @@ void Asura_ServerEntity_Container::CreateInstance(bool bCallChangeState)
 
 
 
+    if (m_pxServerInstance && m_pxServerInstance->GetContainerHash() != m_uContainerHash) {
 
+        DestroyInstance();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    if (m_pxServerInstance != NULL) {
-        if (m_pxServerInstance->GetContainerHash() != m_uContainerHash) {
-            DestroyInstance();
-        }
     }
-    if (m_pxServerInstance == NULL) {
+    if (!m_pxServerInstance) {
+
+
+
         ASURA_ASSERT(Asura_Container_System::GetSet().GetNumResources() > 0, "Failed to create server instance");
+
         m_pxServerInstance = Asura_Container_System::CreateServerInstance(m_uContainerHash, m_xInterface, m_pxServerInstance);
-        if (m_pxServerInstance != NULL) {
+        if (m_pxServerInstance) {
+
             Asura_ServerContainerInstance_Properties xData(this, GetGuid());
             m_pxServerInstance->SetUniqueID(0u);
             m_pxServerInstance->Initialise(NULL, xData);
+
+
             AdjustNumberOfInputStates();
+
+
+
+
             if (bCallChangeState) {
+
                 m_pxServerInstance->ChangeState(m_xInputState, NULL);
+
             }
             m_uNumFloatParamTotal = xData.m_uNumFloatParam;
-            m_uContainerFlags = m_uContainerFlags & 0xFFFFFEFF | (0u < xData.m_uNumHealthInstances & 1) << 8;
-            if (0u == xData.m_uNumHealthInstances) {
-                m_uContainerFlags = m_uContainerFlags & 0xFFFFFFEF;
-                m_uContainerFlags = m_uContainerFlags | 32;
+            m_bHasHealthInstances = xData.m_uNumHealthInstances > 0u;
+
+            if (!m_bHasHealthInstances) {
+
+
+                m_bIsDamageable = false;
+                m_bIsDamageableInitialised = true;
             }
         }
     }
 }
+
+
+
 // match: 0x00F2AB00
-// Asura_ServerEntity_Container::DestroyInstance
 void Asura_ServerEntity_Container::DestroyInstance()
 {
-
-
-
     Asura_Container_System::DestroyServerInstance(m_pxServerInstance);
     m_pxServerInstance = NULL;
     m_uNumPhysicsParam = 0u;
-    operator delete(m_pxPendingVel);
+
+    delete m_pxPendingVel;
     m_pxPendingVel = NULL;
 }
+
+
+
 // match: 0x00F2ABB0
-// Asura_ServerEntity_Container::PostStateChange
 void Asura_ServerEntity_Container::PostStateChange()
 {
 
-
-
     InitialiseConstraints();
 }
+
+#if 0
 // match: 0x00F2AC00
 // Asura_ServerEntity_Container::AddConstraint
 void Asura_ServerEntity_Container::AddConstraint(unsigned int uConstraintEntityGuid)
