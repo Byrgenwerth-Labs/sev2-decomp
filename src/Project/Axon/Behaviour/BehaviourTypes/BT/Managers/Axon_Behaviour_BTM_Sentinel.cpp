@@ -156,7 +156,7 @@ void Axon_Behaviour_BTM_Sentinel::FindSubTreeTypeChildren(Axon_Behaviour *&pxEnt
     pxExitChild = NULL;
 
     const Axon_BehaviourParams &xParams = GetParams();
-    if (!xParams.IsBaseOrDerivativeOf(AXON_BEHAVIOUR_TYPE_BTM_SENTINEL)) {
+    if (!xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTM_SENTINEL)) {
 
         return;
     }
@@ -196,30 +196,30 @@ void Axon_Behaviour_BTM_Sentinel::UpdateState(const float fTimeslice)
 
                 if (pxEntryChild != NULL) {
 
-                    m_bEntryTreeFailed = (pxEntryChild->Activate() == 0);
+                    m_bEntryTreeFailed = !pxEntryChild->Activate();
                     if (m_bEntryTreeFailed || pxEntryChild->IsFinished()) {
 
                         bUpdateAgain = true;
-                        m_uState = ENTRY_TREE_DEACTIVATE; } else {
+                        m_uState = ENTRY_TREE_DEACTIVATE;
 
-                        if (m_bTerminationRequested) {
+                    } else if (m_bTerminationRequested) {
 
-                            if (pxEntryChild->DoCanBeTerminated()) {
+                        if (pxEntryChild->DoCanBeTerminated()) {
 
-                                bUpdateAgain = true;
-                                m_uState = ENTRY_TREE_DEACTIVATE;
-
-                            } else {
-
-                                pxEntryChild->DoRequestTerminate();
-                                m_uState = ENTRY_TREE_EXECUTE;
-                            }
+                            bUpdateAgain = true;
+                            m_uState = ENTRY_TREE_DEACTIVATE;
 
                         } else {
 
+                            pxEntryChild->DoRequestTerminate();
                             m_uState = ENTRY_TREE_EXECUTE;
                         }
+
+                    } else {
+
+                        m_uState = ENTRY_TREE_EXECUTE;
                     }
+
                 } else {
 
                     bUpdateAgain = true;
@@ -252,30 +252,30 @@ void Axon_Behaviour_BTM_Sentinel::UpdateState(const float fTimeslice)
 
                 if (pxMainChild != NULL) {
 
-                    m_bMainTreeFailed = (pxMainChild->Activate() == 0);
+                    m_bMainTreeFailed = !pxMainChild->Activate();
                     if (m_bMainTreeFailed || pxMainChild->IsFinished()) {
 
                         bUpdateAgain = true;
-                        m_uState = MAIN_TREE_DEACTIVATE; } else {
+                        m_uState = MAIN_TREE_DEACTIVATE;
 
-                        if (m_bTerminationRequested) {
+                    } else if (m_bTerminationRequested) {
 
-                            if (pxMainChild->DoCanBeTerminated()) {
+                        if (pxMainChild->DoCanBeTerminated()) {
 
-                                bUpdateAgain = true;
-                                m_uState = MAIN_TREE_DEACTIVATE;
-
-                            } else {
-
-                                pxMainChild->DoRequestTerminate();
-                                m_uState = MAIN_TREE_EXECUTE;
-                            }
+                            bUpdateAgain = true;
+                            m_uState = MAIN_TREE_DEACTIVATE;
 
                         } else {
 
+                            pxMainChild->DoRequestTerminate();
                             m_uState = MAIN_TREE_EXECUTE;
                         }
+
+                    } else {
+
+                        m_uState = MAIN_TREE_EXECUTE;
                     }
+
                 } else {
 
                     bUpdateAgain = true;
@@ -311,26 +311,26 @@ void Axon_Behaviour_BTM_Sentinel::UpdateState(const float fTimeslice)
                     if (!pxExitChild->Activate() || pxExitChild->IsFinished()) {
 
                         bUpdateAgain = true;
-                        m_uState = EXIT_TREE_DEACTIVATE; } else {
+                        m_uState = EXIT_TREE_DEACTIVATE;
 
-                        if (m_bTerminationRequested) {
+                    } else if (m_bTerminationRequested) {
 
-                            if (pxExitChild->DoCanBeTerminated()) {
+                        if (pxExitChild->DoCanBeTerminated()) {
 
-                                bUpdateAgain = true;
-                                m_uState = EXIT_TREE_DEACTIVATE;
-
-                            } else {
-
-                                pxExitChild->DoRequestTerminate();
-                                m_uState = EXIT_TREE_EXECUTE;
-                            }
+                            bUpdateAgain = true;
+                            m_uState = EXIT_TREE_DEACTIVATE;
 
                         } else {
 
+                            pxExitChild->DoRequestTerminate();
                             m_uState = EXIT_TREE_EXECUTE;
                         }
+
+                    } else {
+
+                        m_uState = EXIT_TREE_EXECUTE;
                     }
+
                 } else {
 
                     bUpdateAgain = true;

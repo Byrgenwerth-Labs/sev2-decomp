@@ -133,7 +133,7 @@ void Axon_Behaviour_BTC_LookDirectionCheck::WriteToChunkStream(Asura_Chunk_Strea
 bool Axon_Behaviour_BTC_LookDirectionCheck::CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext)
 {
     const Axon_BehaviourParams &xParams = GetParams();
-    if (!xParams.IsBaseOrDerivativeOf(AXON_BEHAVIOUR_TYPE_BTC_LOOK_DIRECTION_CHECK)) {
+    if (!xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTC_LOOK_DIRECTION_CHECK)) {
 
         return false;
     }
