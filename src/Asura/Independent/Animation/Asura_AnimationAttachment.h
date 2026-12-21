@@ -18,8 +18,8 @@ public:
     virtual bool LinkAttachment(Asura_Animation *, unsigned int, bool);
     void UnlinkAttachment(bool);
     virtual void UnlinkAttachment();
-    virtual bool MoveAttachment(Asura_Animation *, unsigned int, bool);
     virtual bool MoveAttachment(Asura_Animation *, const char *, bool);
+    virtual bool MoveAttachment(Asura_Animation *, unsigned int, bool);
     virtual bool LinkAttachment_BoneRelative(Asura_Animation *, const Asura_Vector_3 &, const Asura_Quat &, int, bool);
     virtual bool NeedsDeleting() const;
     virtual void OnParentVisibilityChanged(bool);

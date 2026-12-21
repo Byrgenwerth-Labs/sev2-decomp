@@ -84,191 +84,172 @@ protected:
 
 
 
+
 // match: 0x00E1E3C0
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::Asura_PhysicalObject_Attachment
 Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::Asura_PhysicalObject_Attachment(const unsigned int uID, const Asura_Blueprint *pxBlueprint, Asura_PhysicalObject_AttachmentManager &xManager)
     : m_uID(uID), m_pxBlueprint(pxBlueprint), m_uMarkerID(pxBlueprint->GetParameterAsHash(0xE875596, 0u)), m_uAttachmentToLinkToID(0u), m_xManager(xManager), m_pxAnimAttachment(NULL)
 {
 }
+
 // match: 0x00E1E5E0
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::~Asura_PhysicalObject_Attachment
 Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::~Asura_PhysicalObject_Attachment()
 {
-    // pdbx: partial lift (1 of 46 instructions unrecognised)
-    if (m_pxAnimAttachment != NULL) {
-        if (m_pxAnimAttachment->IsLinked()) {
-            m_pxAnimAttachment->UnlinkAttachment();
-        }
+
+    if (m_pxAnimAttachment && m_pxAnimAttachment->IsLinked()) {
+
+        m_pxAnimAttachment->UnlinkAttachment();
     }
+
 
     m_xManager.RemoveAttachmentFromAllGroups(this);
 
-    if (m_pxAnimAttachment != NULL) {
-        m_pxAnimAttachment->~Asura_AnimationAttachment();
-        // unrec +0x00B2: mov dword ptr [ebp - 0xe8], eax
-        return;
-    }
-} // pdbx: the closing brace's line entry is line 107
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::operator== is line 111, but line 111 is the first free one
+    delete m_pxAnimAttachment;
+}
+
 // match: 0x00E1E6F0
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::operator==
 bool Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::operator==(const Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment &xRight) const
 {
-    if (m_uID == xRight.m_uID && &m_xManager == &xRight.m_xManager) {
-    } else {
-    }
-    return false;
-} // pdbx: the closing brace's line entry is line 113
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::Link is line 116, but line 121 is the first free one
+    return (m_uID == xRight.m_uID) && (&m_xManager == &xRight.m_xManager);
+}
 // match: 0x00E1E770
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::Link
 bool Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::Link(unsigned int uAttachToLinkTo)
 {
-    Asura_Animation *pxParentAnim;
-    Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttach;
-    unsigned int uSearchForID;
     if (IsLinked()) {
+
         return true;
     }
-    if (m_pxAnimAttachment != NULL && m_uMarkerID != 0u) {
-        pxParentAnim = m_xManager.GetOwnerAnimation();
-        if (uAttachToLinkTo == 0u) {
-            if (m_uAttachmentToLinkToID != 0u) {
-                uSearchForID = uAttachToLinkTo;
-                if (uSearchForID == 0u) {
-                    uSearchForID = m_uAttachmentToLinkToID;
-                }
-                pxAttach = m_xManager.GetAttachment(uSearchForID);
-                if (pxAttach != NULL) {
-                    if (pxAttach->GetAnimationAttachment()) {
-                        if (pxAttach->GetAnimationAttachment()->GetAttachedAnimation()) {
-                            pxParentAnim = pxAttach->GetAnimationAttachment()->GetAttachedAnimation();
-                        }
-                    }
-                }
-            }
-            if (pxParentAnim != NULL) {
-                return m_pxAnimAttachment->LinkAttachment(pxParentAnim, m_uMarkerID, false);
+
+    if (m_pxAnimAttachment && m_uMarkerID != ASURA_HASH_ID_UNSET) {
+
+        Asura_Animation *pxParentAnim = m_xManager.GetOwnerAnimation();
+
+
+
+
+
+        if (uAttachToLinkTo != ASURA_HASH_ID_UNSET || m_uAttachmentToLinkToID != ASURA_HASH_ID_UNSET) {
+
+            unsigned int uSearchForID = uAttachToLinkTo;
+            if (uSearchForID == ASURA_HASH_ID_UNSET) {
+
+                uSearchForID = m_uAttachmentToLinkToID;
             }
 
+
+            Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttach = m_xManager.GetAttachment(uSearchForID);
+
+
+            if (pxAttach && pxAttach->GetAnimationAttachment() && pxAttach->GetAnimationAttachment()->GetAttachedAnimation()) {
+
+                pxParentAnim = pxAttach->GetAnimationAttachment()->GetAttachedAnimation();
+            }
+        }
+
+
+        if (pxParentAnim) {
+
+            return m_pxAnimAttachment->LinkAttachment(pxParentAnim, m_uMarkerID, false);
         }
     }
+
+
     return false;
-} // pdbx: the closing brace's line entry is line 155
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::Unlink is line 158, but line 157 is the first free one
+}
 // match: 0x00E1E930
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::Unlink
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::Unlink()
 {
-    if (m_pxAnimAttachment != NULL) {
-        if (IsLinked()) {
-            m_pxAnimAttachment->UnlinkAttachment();
-        }
+    if (m_pxAnimAttachment && IsLinked()) {
+
+        m_pxAnimAttachment->UnlinkAttachment();
     }
-} // pdbx: the closing brace's line entry is line 163
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::IsLinked is line 166, but line 168 is the first free one
+}
 // match: 0x00E1E9D0
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::IsLinked
 bool Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::IsLinked() const
 {
-    if (m_pxAnimAttachment != NULL) {
-    } else {
-    }
-    return false;
-} // pdbx: the closing brace's line entry is line 168
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::CanBeTestedForLOS is line 171, but line 178 is the first free one
+    return m_pxAnimAttachment ? m_pxAnimAttachment->IsLinked() : false;
+}
 // match: 0x00E1EA50
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::CanBeTestedForLOS
 bool Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::CanBeTestedForLOS() const
 {
-    if (m_pxAnimAttachment != NULL) {
-    } else {
-    }
-    return false;
-} // pdbx: the closing brace's line entry is line 173
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::GetHashID is line 176, but line 188 is the first free one
+    return m_pxAnimAttachment ? m_pxAnimAttachment->CanBeTestedForLOS() : false;
+}
 // match: 0x00E1EAD0
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::GetHashID
 unsigned int Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::GetHashID() const
 {
     return m_uID;
-} // pdbx: the closing brace's line entry is line 178
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::GetMarkerID is line 181, but line 195 is the first free one
+}
 // match: 0x00E1EB10
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::GetMarkerID
 unsigned int Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::GetMarkerID() const
 {
     return m_uMarkerID;
-} // pdbx: the closing brace's line entry is line 183
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::GetBlueprint is line 186, but line 202 is the first free one
+}
 // match: 0x00E1EB50
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::GetBlueprint
 const Asura_Blueprint *Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::GetBlueprint() const
 {
     return m_pxBlueprint;
-} // pdbx: the closing brace's line entry is line 188
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::GetBlueprintID is line 191, but line 209 is the first free one
+}
 // match: 0x00E1EB90
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::GetBlueprintID
 unsigned int Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::GetBlueprintID() const
 {
     return m_pxBlueprint->GetHashID();
-} // pdbx: the closing brace's line entry is line 193
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::GetAnimationAttachment is line 196, but line 216 is the first free one
+}
 // match: 0x00E1EBF0
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::GetAnimationAttachment
 Asura_AnimationAttachment *Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::GetAnimationAttachment() const
 {
     return m_pxAnimAttachment;
-} // pdbx: the closing brace's line entry is line 198
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::SetCanBeTestedForLOS is line 201, but line 223 is the first free one
+}
 // match: 0x00E1EC30
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::SetCanBeTestedForLOS
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::SetCanBeTestedForLOS(bool bEnable)
 {
-    Asura_AnimationAttachment *pxAttachment;
-    pxAttachment = GetAnimationAttachment();
-    if (pxAttachment != NULL) {
+    Asura_AnimationAttachment *pxAttachment = GetAnimationAttachment();
+    if (pxAttachment) {
+
         pxAttachment->SetCanBeTestedForLOS(bEnable);
     }
-} // pdbx: the closing brace's line entry is line 207
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::SetMarkerPoint is line 210, but line 234 is the first free one
+}
 // match: 0x00E1ECA0
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::SetMarkerPoint
 bool Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::SetMarkerPoint(const unsigned int uMarkerID, const unsigned int uAttachToLinkToID)
 {
     m_uAttachmentToLinkToID = uAttachToLinkToID;
     return SetMarkerPoint(uMarkerID);
-} // pdbx: the closing brace's line entry is line 213
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::SetMarkerPoint is line 216, but line 242 is the first free one
+}
 // match: 0x00E1ED20
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::SetMarkerPoint
 bool Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment::SetMarkerPoint(const unsigned int uMarkerID)
 {
-    Asura_Animation *pxParentAnim;
-    Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttach;
     m_uMarkerID = uMarkerID;
-    if (m_pxAnimAttachment != NULL && m_uMarkerID != 0u) {
-        pxParentAnim = m_xManager.GetOwnerAnimation();
-        if (m_uAttachmentToLinkToID != 0u) {
-            pxAttach = m_xManager.GetAttachment(m_uAttachmentToLinkToID);
-            if (pxAttach != NULL) {
-                if (pxAttach->GetAnimationAttachment()) {
-                    if (pxAttach->GetAnimationAttachment()->GetAttachedAnimation()) {
-                        pxParentAnim = pxAttach->GetAnimationAttachment()->GetAttachedAnimation();
-                    }
-                }
+
+    if (m_pxAnimAttachment && m_uMarkerID != ASURA_HASH_ID_UNSET) {
+
+        Asura_Animation *pxParentAnim = m_xManager.GetOwnerAnimation();
+
+        if (m_uAttachmentToLinkToID != ASURA_HASH_ID_UNSET) {
+
+
+            Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttach = m_xManager.GetAttachment(m_uAttachmentToLinkToID);
+
+
+            if (pxAttach && pxAttach->GetAnimationAttachment() && pxAttach->GetAnimationAttachment()->GetAttachedAnimation()) {
+
+
+                pxParentAnim = pxAttach->GetAnimationAttachment()->GetAttachedAnimation();
             }
+
         }
-        if (pxParentAnim != NULL) {
+        if (pxParentAnim) {
+
+
+
             return m_pxAnimAttachment->MoveAttachment(pxParentAnim, m_uMarkerID, false);
         }
+
     }
+
+
+
+
     return false;
-} // pdbx: the closing brace's line entry is line 246
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Container::Asura_PhysicalObject_Attachment_Container is line 252, but line 268 is the first free one
+}
 // match: 0x00E1EEA0
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Container::Asura_PhysicalObject_Attachment_Container
 Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Container::Asura_PhysicalObject_Attachment_Container(const unsigned int uID, const Asura_Blueprint *pxBlueprint, Asura_PhysicalObject_AttachmentManager &xManager)
     : Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment(uID, pxBlueprint, xManager)
 {
@@ -299,9 +280,19 @@ Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Containe
         m_pxAnimAttachment->SetID(uID);
     }
 }
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Container::SpawnEntity is line 297, but line 322 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00E1F3E0
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Container::SpawnEntity
 unsigned int Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Container::SpawnEntity(const Asura_Vector_3 &xImpulse) const
 {
     if (!Asura_Network::IsServer()) {
@@ -348,9 +339,18 @@ unsigned int Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attach
     }
     return pxContainer ? pxContainer->GetGuid() : ASURA_GUID_UNREGISTERED;
 }
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Container::SetPhysicsEnabled is line 355, but line 385 is the first free one
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00E1FA60
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Container::SetPhysicsEnabled
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Container::SetPhysicsEnabled(bool bEnable)
 {
     Asura_AnimationAttachment_ClientContainerInstance *pxContainerAttach = static_cast<Asura_AnimationAttachment_ClientContainerInstance *>(m_pxAnimAttachment);
@@ -358,9 +358,9 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Con
         pxContainerAttach->SetIgnorePhysics(!bEnable);
     }
 }
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Container::ChangeState is line 365, but line 396 is the first free one
+
+
 // match: 0x00E1FB40
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Container::ChangeState
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Container::ChangeState(const unsigned int uStateID, const unsigned int uInputIndex)
 {
     Asura_AnimationAttachment_ClientContainerInstance *pxContainerAttach = static_cast<Asura_AnimationAttachment_ClientContainerInstance *>(m_pxAnimAttachment);
@@ -373,9 +373,18 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Con
         }
     }
 }
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Skin::Asura_PhysicalObject_Attachment_Skin is line 390, but line 425 is the first free one
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00E1FD70
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Skin::Asura_PhysicalObject_Attachment_Skin
 Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Skin::Asura_PhysicalObject_Attachment_Skin(const unsigned int uID, const Asura_Blueprint *pxBlueprint, Asura_PhysicalObject_AttachmentManager &xManager)
     : Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment(uID, pxBlueprint, xManager), m_pxAnimation(NULL)
 {
@@ -397,21 +406,25 @@ Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Skin::As
         m_pxAnimAttachment->SetID(uID);
     }
 }
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Skin::~Asura_PhysicalObject_Attachment_Skin is line 421, but line 460 is the first free one
+
+
+
+
+
+
+
+
+
+
 // match: 0x00E200A0
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Skin::~Asura_PhysicalObject_Attachment_Skin
 Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Skin::~Asura_PhysicalObject_Attachment_Skin()
 {
-    // pdbx: partial lift (1 of 23 instructions unrecognised)
     if (m_pxAnimation != NULL) {
         m_pxAnimation->~Asura_Animation();
-        // unrec +0x006A: mov dword ptr [ebp - 0xe8], eax
     } else {
     }
-} // pdbx: the closing brace's line entry is line 423
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Skin::ChangeState is line 429, but line 472 is the first free one
+}
 // match: 0x00E20160
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Skin::ChangeState
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Skin::ChangeState(const unsigned int uStateID, const unsigned int uInputIndex)
 {
     unsigned int uSkinID;
@@ -421,10 +434,11 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Ski
             m_pxAnimAttachment->GetAttachedAnimation()->SetSkin(uSkinID, 0u);
         }
     }
-} // pdbx: the closing brace's line entry is line 436
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_SkinElement::Asura_PhysicalObject_Attachment_SkinElement is line 444, but line 485 is the first free one
+}
+
+
+
 // match: 0x00E20230
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_SkinElement::Asura_PhysicalObject_Attachment_SkinElement
 Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_SkinElement::Asura_PhysicalObject_Attachment_SkinElement(const unsigned int uID, const Asura_Blueprint *pxBlueprint, Asura_PhysicalObject_AttachmentManager &xManager)
     : Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment(uID, pxBlueprint, xManager)
 {
@@ -440,9 +454,16 @@ Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_SkinElem
 
     ASURA_ASSERTF((m_iElementID != -1), "BLUEPRINT ERROR: Failed to find HashID 'SkinElement' in specified attachment-blueprint. %0X", pxBlueprint->GetHashID());
 }
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_SkinElement::Link is line 468, but line 512 is the first free one
+
+
+
+
+
+
+
+
+
 // match: 0x00E204C0
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_SkinElement::Link
 bool Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_SkinElement::Link(unsigned int uAttachToLinkTo)
 {
     Asura_Animation *pxParentAnim;
@@ -452,10 +473,9 @@ bool Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Ski
         return true;
     }
     return false;
-} // pdbx: the closing brace's line entry is line 477
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_SkinElement::Unlink is line 480, but line 525 is the first free one
+}
+
 // match: 0x00E20550
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_SkinElement::Unlink
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_SkinElement::Unlink()
 {
     Asura_Animation *pxParentAnim;
@@ -463,10 +483,8 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Ski
     if (m_iElementID != -1 && pxParentAnim != NULL) {
         pxParentAnim->SetSkinElementVisibility(m_iElementID, false);
     }
-} // pdbx: the closing brace's line entry is line 486
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_SkinElement::IsLinked is line 489, but line 536 is the first free one
+}
 // match: 0x00E205D0
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_SkinElement::IsLinked
 bool Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_SkinElement::IsLinked() const
 {
     Asura_Animation *pxParentAnim;
@@ -475,44 +493,42 @@ bool Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Ski
         return pxParentAnim->GetSkinElementVisibility(m_iElementID);
     }
     return false;
-} // pdbx: the closing brace's line entry is line 496
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::Asura_PhysicalObject_AttachmentGroup is line 506, but line 548 is the first free one
+}
+
+
+
+
+
+
 // match: 0x00E20650
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::Asura_PhysicalObject_AttachmentGroup
 Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::Asura_PhysicalObject_AttachmentGroup(unsigned int uID)
     : m_uID(uID), m_xAttachments(16u, NULL)
 {
-} // pdbx: the closing brace's line entry is line 507
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::~Asura_PhysicalObject_AttachmentGroup is line 510, but line 555 is the first free one
+}
 // match: 0x00E206C0
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::~Asura_PhysicalObject_AttachmentGroup
 Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::~Asura_PhysicalObject_AttachmentGroup()
 {
-} // pdbx: the closing brace's line entry is line 511
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::operator== is line 515, but line 561 is the first free one
+}
+
 // match: 0x00E20720
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::operator==
 bool Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::operator==(const Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup &xRight) const
 {
     return m_uID == xRight.m_uID;
-} // pdbx: the closing brace's line entry is line 517
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::FindAttachment is line 521, but line 568 is the first free one
+}
+
 // match: 0x00E20770
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::FindAttachment
 Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::FindAttachment(unsigned int uAttachID)
 {
     return m_xAttachments.FindObjectByHashID(uAttachID);
-} // pdbx: the closing brace's line entry is line 523
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::FindAttachment is line 526, but line 575 is the first free one
+}
 // match: 0x00E207D0
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::FindAttachment
 const Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::FindAttachment(unsigned int uAttachID) const
 {
     return m_xAttachments.FindObjectByHashID(uAttachID);
-} // pdbx: the closing brace's line entry is line 528
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::AddToGroup is line 533, but line 582 is the first free one
+}
+
+
 // match: 0x00E20830
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::AddToGroup
 bool Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::AddToGroup(Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment)
 {
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxReturn;
@@ -524,22 +540,27 @@ bool Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGrou
     }
     pxReturn = m_xAttachments.AddUniqueObject(pxAttachment, true);
     return pxReturn == pxAttachment;
-} // pdbx: the closing brace's line entry is line 549
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::RemoveFromGroup is line 552, but line 597 is the first free one
+}
+
+
+
+
+
+
 // match: 0x00E208D0
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::RemoveFromGroup
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::RemoveFromGroup(Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment)
 {
     if (pxAttachment != NULL) {
         m_xAttachments.RemoveObject(*pxAttachment);
     }
-} // pdbx: the closing brace's line entry is line 557
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::DestroyAttachments is line 563, but line 606 is the first free one
+}
+
+
+
+
 // match: 0x00E20940
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::DestroyAttachments
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::DestroyAttachments()
 {
-    // pdbx: partial lift (1 of 55 instructions unrecognised)
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
     Asura_HashTable_It<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment> xIt(&m_xAttachments);
     while (!xIt.Done()) {
@@ -552,17 +573,13 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGrou
         xIt.DeleteCurrent();
         if (pxAttachment != NULL) {
             pxAttachment->~Asura_PhysicalObject_Attachment();
-            // unrec +0x00CC: mov dword ptr [ebp - 0x108], eax
         } else {
         }
     }
-} // pdbx: the closing brace's line entry is line 576
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::DetachAttachments is line 579, but line 629 is the first free one
+}
 // match: 0x00E20AB0
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::DetachAttachments
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::DetachAttachments(const Asura_Vector_3 &xImpulse)
 {
-    // pdbx: partial lift (1 of 57 instructions unrecognised)
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
     Asura_HashTable_It<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment> xIt(&m_xAttachments);
     while (!xIt.Done()) {
@@ -575,17 +592,13 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGrou
         xIt.DeleteCurrent();
         if (pxAttachment != NULL) {
             pxAttachment->~Asura_PhysicalObject_Attachment();
-            // unrec +0x00D0: mov dword ptr [ebp - 0x108], eax
         } else {
         }
     }
-} // pdbx: the closing brace's line entry is line 592
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::MoveAttachments is line 598, but line 652 is the first free one
+}
 // match: 0x00E20C30
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::MoveAttachments
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::MoveAttachments(Asura_ClientEntity_PhysicalObject *pxOther, const bool bUnhideOnMove)
 {
-    // pdbx: partial lift (1 of 111 instructions unrecognised)
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
     Asura_PhysicalObject_AttachmentManager *pxTargetManager;
     Asura_Blueprint *pxBlueprint;
@@ -609,14 +622,14 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGrou
         xIt.DeleteCurrent();
         if (pxAttachment != NULL) {
             pxAttachment->~Asura_PhysicalObject_Attachment();
-            // unrec +0x017C: mov dword ptr [ebp - 0x120], eax
         } else {
         }
     }
-} // pdbx: the closing brace's line entry is line 628
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::MoveAttachments is line 634, but line 686 is the first free one
+}
+
+
+
 // match: 0x00E20EC0
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::MoveAttachments
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::MoveAttachments(unsigned int uAttachID)
 {
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
@@ -627,10 +640,11 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGrou
             pxAttachment->SetMarkerPoint(pxAttachment->GetMarkerID(), uAttachID);
         }
     }
-} // pdbx: the closing brace's line entry is line 644
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::HideAttachments is line 649, but line 700 is the first free one
+}
+
+
+
 // match: 0x00E20FB0
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::HideAttachments
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::HideAttachments()
 {
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
@@ -643,10 +657,9 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGrou
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 659
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::UnhideAttachments is line 664, but line 716 is the first free one
+}
+
 // match: 0x00E210C0
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::UnhideAttachments
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::UnhideAttachments()
 {
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
@@ -659,10 +672,9 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGrou
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 674
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::ChangeAttachmentsState is line 679, but line 732 is the first free one
+}
+
 // match: 0x00E211D0
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::ChangeAttachmentsState
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::ChangeAttachmentsState(const unsigned int uStateID, const unsigned int uInputIndex)
 {
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
@@ -673,23 +685,25 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGrou
             pxAttachment->ChangeState(uStateID, uInputIndex);
         }
     }
-} // pdbx: the closing brace's line entry is line 689
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentManager is line 699, but line 746 is the first free one
+}
+
+
+
+
+
+
+
 // match: 0x00E212C0
-// Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentManager
 Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentManager(Asura_ClientEntity_PhysicalObject &xOwner)
     : m_xOwner(xOwner), m_xAllAttachments(0x4735B36F), m_xGroups(8u, NULL), m_xSpawnedEntityGuids()
 { }
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::~Asura_PhysicalObject_AttachmentManager is line 702, but line 752 is the first free one
 // match: 0x00E213D0
-// Asura_PhysicalObject_AttachmentManager::~Asura_PhysicalObject_AttachmentManager
 Asura_PhysicalObject_AttachmentManager::~Asura_PhysicalObject_AttachmentManager()
 {
     m_xAllAttachments.DestroyAttachments();
-} // pdbx: the closing brace's line entry is line 704
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::Update is line 708, but line 759 is the first free one
+}
+
 // match: 0x00E21580
-// Asura_PhysicalObject_AttachmentManager::Update
 void Asura_PhysicalObject_AttachmentManager::Update()
 {
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
@@ -700,10 +714,10 @@ void Asura_PhysicalObject_AttachmentManager::Update()
             pxAttachment->Update();
         }
     }
-} // pdbx: the closing brace's line entry is line 718
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::HandleMessage is line 722, but line 773 is the first free one
+}
+
+
 // match: 0x00E216B0
-// Asura_PhysicalObject_AttachmentManager::HandleMessage
 bool Asura_PhysicalObject_AttachmentManager::HandleMessage(const Asura_Message *pxMessage)
 {
     switch (pxMessage->GetMsgID()) {
@@ -763,24 +777,46 @@ bool Asura_PhysicalObject_AttachmentManager::HandleMessage(const Asura_Message *
     }
     return false;
 }
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::GetOwnerGuid is line 808, but line 821 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00E21A00
-// Asura_PhysicalObject_AttachmentManager::GetOwnerGuid
 unsigned int Asura_PhysicalObject_AttachmentManager::GetOwnerGuid() const
 {
     return m_xOwner.GetGuid();
-    // unrec +0x0045: call 0xb249d4
-} // pdbx: the closing brace's line entry is line 810
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::GetOwnerAnimation is line 815, but line 832 is the first free one
+}
+
+
 // match: 0x00E21A80
-// Asura_PhysicalObject_AttachmentManager::GetOwnerAnimation
 Asura_Animation *Asura_PhysicalObject_AttachmentManager::GetOwnerAnimation() const
 {
     return m_xOwner.GetAnimation();
-} // pdbx: the closing brace's line entry is line 817
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::CreateAttachment is line 821, but line 839 is the first free one
+}
+
 // match: 0x00E21AF0
-// Asura_PhysicalObject_AttachmentManager::CreateAttachment
 Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *Asura_PhysicalObject_AttachmentManager::CreateAttachment(const Asura_Blueprint *pxBlueprint, unsigned int uAttachID)
 {
     Asura_Value xValue;
@@ -794,10 +830,15 @@ Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *Asura_P
         return new Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_SkinElement(uAttachID, pxBlueprint, *this);
     }
     return NULL;
-} // pdbx: the closing brace's line entry is line 839
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::AddAttachment is line 843, but line 856 is the first free one
+}
+
+
+
+
+
+
+
 // match: 0x00E21DA0
-// Asura_PhysicalObject_AttachmentManager::AddAttachment
 unsigned int Asura_PhysicalObject_AttachmentManager::AddAttachment(const Asura_Blueprint *pxBlueprint, unsigned int uAttachID, unsigned int uMarkerID, unsigned int uAttachToLinkToID)
 {
     if (!pxBlueprint) {
@@ -836,26 +877,65 @@ unsigned int Asura_PhysicalObject_AttachmentManager::AddAttachment(const Asura_B
     }
     return pxAttachment ? pxAttachment->GetHashID() : ASURA_HASH_ID_UNSET;
 }
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::DestroyAttachment is line 927, but line 932 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00E22480
-// Asura_PhysicalObject_AttachmentManager::DestroyAttachment
 void Asura_PhysicalObject_AttachmentManager::DestroyAttachment(const unsigned int uAttachID)
 {
-    // pdbx: partial lift (1 of 33 instructions unrecognised)
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
     pxAttachment = GetAttachment(uAttachID);
     if (pxAttachment != NULL) {
         pxAttachment->Unlink();
         if (pxAttachment != NULL) {
             pxAttachment->~Asura_PhysicalObject_Attachment();
-            // unrec +0x0089: mov dword ptr [ebp - 0xf4], eax
             return;
         }
     }
-} // pdbx: the closing brace's line entry is line 934
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::DetachAttachment is line 938, but line 949 is the first free one
+}
 // match: 0x00E22560
-// Asura_PhysicalObject_AttachmentManager::DetachAttachment
 unsigned int Asura_PhysicalObject_AttachmentManager::DetachAttachment(const unsigned int uAttachID, const Asura_Vector_3 &xImpulse)
 {
     unsigned int uNewEntity;
@@ -869,10 +949,8 @@ unsigned int Asura_PhysicalObject_AttachmentManager::DetachAttachment(const unsi
         DestroyAttachment(uAttachID);
     }
     return uNewEntity;
-} // pdbx: the closing brace's line entry is line 950
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::HideAttachment is line 954, but line 966 is the first free one
+}
 // match: 0x00E22630
-// Asura_PhysicalObject_AttachmentManager::HideAttachment
 void Asura_PhysicalObject_AttachmentManager::HideAttachment(const unsigned int uAttachID)
 {
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
@@ -880,10 +958,8 @@ void Asura_PhysicalObject_AttachmentManager::HideAttachment(const unsigned int u
     if (pxAttachment != NULL) {
         pxAttachment->Unlink();
     }
-} // pdbx: the closing brace's line entry is line 960
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::UnhideAttachment is line 964, but line 977 is the first free one
+}
 // match: 0x00E226B0
-// Asura_PhysicalObject_AttachmentManager::UnhideAttachment
 void Asura_PhysicalObject_AttachmentManager::UnhideAttachment(const unsigned int uAttachID)
 {
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
@@ -891,10 +967,11 @@ void Asura_PhysicalObject_AttachmentManager::UnhideAttachment(const unsigned int
     if (pxAttachment != NULL) {
         pxAttachment->Link(0u);
     }
-} // pdbx: the closing brace's line entry is line 970
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::ChangeAttachmentState is line 976, but line 988 is the first free one
+}
+
+
+
 // match: 0x00E22730
-// Asura_PhysicalObject_AttachmentManager::ChangeAttachmentState
 void Asura_PhysicalObject_AttachmentManager::ChangeAttachmentState(const unsigned int uAttachID, const unsigned int uStateID, const unsigned int uInputIndex)
 {
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
@@ -902,10 +979,9 @@ void Asura_PhysicalObject_AttachmentManager::ChangeAttachmentState(const unsigne
     if (pxAttachment != NULL) {
         pxAttachment->ChangeState(uStateID, uInputIndex);
     }
-} // pdbx: the closing brace's line entry is line 982
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::MoveAttachment is line 986, but line 999 is the first free one
+}
+
 // match: 0x00E227C0
-// Asura_PhysicalObject_AttachmentManager::MoveAttachment
 bool Asura_PhysicalObject_AttachmentManager::MoveAttachment(const unsigned int uAttachID, const unsigned int uMarkerID, const unsigned int uAttachToLinkToID)
 {
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
@@ -917,20 +993,18 @@ bool Asura_PhysicalObject_AttachmentManager::MoveAttachment(const unsigned int u
         return true;
     }
     return false;
-} // pdbx: the closing brace's line entry is line 997
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::DoesAttachmentExist is line 1000, but line 1014 is the first free one
+}
+
 // match: 0x00E22860
-// Asura_PhysicalObject_AttachmentManager::DoesAttachmentExist
 bool Asura_PhysicalObject_AttachmentManager::DoesAttachmentExist(const unsigned int uAttachID) const
 {
     if (GetAttachment(uAttachID)) {
         return true;
     }
     return false;
-} // pdbx: the closing brace's line entry is line 1006
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::IsAttachmentLinked is line 1009, but line 1024 is the first free one
+}
+
 // match: 0x00E228D0
-// Asura_PhysicalObject_AttachmentManager::IsAttachmentLinked
 bool Asura_PhysicalObject_AttachmentManager::IsAttachmentLinked(const unsigned int uAttachID) const
 {
     const Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
@@ -939,10 +1013,8 @@ bool Asura_PhysicalObject_AttachmentManager::IsAttachmentLinked(const unsigned i
         return pxAttachment->IsLinked();
     }
     return false;
-} // pdbx: the closing brace's line entry is line 1016
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::GetAttachmentMarkerID is line 1019, but line 1036 is the first free one
+}
 // match: 0x00E22960
-// Asura_PhysicalObject_AttachmentManager::GetAttachmentMarkerID
 unsigned int Asura_PhysicalObject_AttachmentManager::GetAttachmentMarkerID(unsigned int uAttachmentHash) const
 {
     const Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
@@ -951,10 +1023,8 @@ unsigned int Asura_PhysicalObject_AttachmentManager::GetAttachmentMarkerID(unsig
         return pxAttachment->GetMarkerID();
     }
     return 0u;
-} // pdbx: the closing brace's line entry is line 1026
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::GetAttachmentBP is line 1029, but line 1048 is the first free one
+}
 // match: 0x00E229D0
-// Asura_PhysicalObject_AttachmentManager::GetAttachmentBP
 const Asura_Blueprint *Asura_PhysicalObject_AttachmentManager::GetAttachmentBP(const unsigned int uAttachID) const
 {
     const Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
@@ -963,10 +1033,8 @@ const Asura_Blueprint *Asura_PhysicalObject_AttachmentManager::GetAttachmentBP(c
         return pxAttachment->GetBlueprint();
     }
     return NULL;
-} // pdbx: the closing brace's line entry is line 1036
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::GetAnimationAttachment is line 1039, but line 1060 is the first free one
+}
 // match: 0x00E22A40
-// Asura_PhysicalObject_AttachmentManager::GetAnimationAttachment
 Asura_AnimationAttachment *Asura_PhysicalObject_AttachmentManager::GetAnimationAttachment(const unsigned int uAttachID) const
 {
     const Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
@@ -975,10 +1043,9 @@ Asura_AnimationAttachment *Asura_PhysicalObject_AttachmentManager::GetAnimationA
         return pxAttachment->GetAnimationAttachment();
     }
     return NULL;
-} // pdbx: the closing brace's line entry is line 1047
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::RegisterSpawnedEntity is line 1050, but line 1072 is the first free one
+}
+
 // match: 0x00E22AB0
-// Asura_PhysicalObject_AttachmentManager::RegisterSpawnedEntity
 void Asura_PhysicalObject_AttachmentManager::RegisterSpawnedEntity(const unsigned int uAttachID, const unsigned int uEntityGuid)
 {
     if (m_xSpawnedEntityGuids.GetSize() == m_xSpawnedEntityGuids.GetCapacity()) {
@@ -993,10 +1060,13 @@ void Asura_PhysicalObject_AttachmentManager::RegisterSpawnedEntity(const unsigne
             m_xSpawnedEntityGuids.Insert(uAttachID, uEntityGuid);
         }
     }
-} // pdbx: the closing brace's line entry is line 1068
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::GetGuidOfSpawnedEntity is line 1071, but line 1090 is the first free one
+}
+
+
+
+
+
 // match: 0x00E22BA0
-// Asura_PhysicalObject_AttachmentManager::GetGuidOfSpawnedEntity
 unsigned int Asura_PhysicalObject_AttachmentManager::GetGuidOfSpawnedEntity(const unsigned int uAttachID) const
 {
     Asura_IteratorAdapter_KeyDataPair<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<unsigned int,unsigned int> > >,unsigned int const > xConstIt = m_xSpawnedEntityGuids.FindIterator(uAttachID);
@@ -1005,38 +1075,35 @@ unsigned int Asura_PhysicalObject_AttachmentManager::GetGuidOfSpawnedEntity(cons
         return xConstIt.GetData();
     }
     return 999u;
-} // pdbx: the closing brace's line entry is line 1079
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::DestroyAllAttachments is line 1084, but line 1102 is the first free one
+}
+
+
+
 // match: 0x00E22C70
-// Asura_PhysicalObject_AttachmentManager::DestroyAllAttachments
 void Asura_PhysicalObject_AttachmentManager::DestroyAllAttachments()
 {
     m_xAllAttachments.DestroyAttachments();
-} // pdbx: the closing brace's line entry is line 1086
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::DetachAllAttachments is line 1089, but line 1109 is the first free one
+}
 // match: 0x00E22CD0
-// Asura_PhysicalObject_AttachmentManager::DetachAllAttachments
 void Asura_PhysicalObject_AttachmentManager::DetachAllAttachments(const Asura_Vector_3 &xImpulse)
 {
     m_xAllAttachments.DetachAttachments(xImpulse);
-} // pdbx: the closing brace's line entry is line 1091
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::HideAllAttachments is line 1094, but line 1116 is the first free one
+}
 // match: 0x00E22D30
-// Asura_PhysicalObject_AttachmentManager::HideAllAttachments
 void Asura_PhysicalObject_AttachmentManager::HideAllAttachments()
 {
     m_xAllAttachments.HideAttachments();
-} // pdbx: the closing brace's line entry is line 1096
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::UnhideAllAttachments is line 1099, but line 1123 is the first free one
+}
 // match: 0x00E22D90
-// Asura_PhysicalObject_AttachmentManager::UnhideAllAttachments
 void Asura_PhysicalObject_AttachmentManager::UnhideAllAttachments()
 {
     m_xAllAttachments.UnhideAttachments();
-} // pdbx: the closing brace's line entry is line 1101
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::DestroyAttachmentsInGroup is line 1108, but line 1130 is the first free one
+}
+
+
+
+
 // match: 0x00E22DF0
-// Asura_PhysicalObject_AttachmentManager::DestroyAttachmentsInGroup
 void Asura_PhysicalObject_AttachmentManager::DestroyAttachmentsInGroup(const unsigned int uGroupID)
 {
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup *pxGroup;
@@ -1048,10 +1115,8 @@ void Asura_PhysicalObject_AttachmentManager::DestroyAttachmentsInGroup(const uns
             return;
         }
     }
-} // pdbx: the closing brace's line entry is line 1118
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::DetachAttachmentsInGroup is line 1121, but line 1145 is the first free one
+}
 // match: 0x00E22F30
-// Asura_PhysicalObject_AttachmentManager::DetachAttachmentsInGroup
 void Asura_PhysicalObject_AttachmentManager::DetachAttachmentsInGroup(const unsigned int uGroupID, const Asura_Vector_3 &xImpulse)
 {
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup *pxGroup;
@@ -1065,10 +1130,9 @@ void Asura_PhysicalObject_AttachmentManager::DetachAttachmentsInGroup(const unsi
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 1134
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::MoveAttachmentsInGroup is line 1137, but line 1162 is the first free one
+}
+
 // match: 0x00E23080
-// Asura_PhysicalObject_AttachmentManager::MoveAttachmentsInGroup
 void Asura_PhysicalObject_AttachmentManager::MoveAttachmentsInGroup(const unsigned int uGroupID, Asura_ClientEntity_PhysicalObject *pxOther, const bool bUnhideOnMove)
 {
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup *pxGroup;
@@ -1082,10 +1146,10 @@ void Asura_PhysicalObject_AttachmentManager::MoveAttachmentsInGroup(const unsign
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 1150
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::MoveAttachmentsInGroup is line 1154, but line 1179 is the first free one
+}
+
+
 // match: 0x00E23170
-// Asura_PhysicalObject_AttachmentManager::MoveAttachmentsInGroup
 void Asura_PhysicalObject_AttachmentManager::MoveAttachmentsInGroup(const unsigned int uGroupID, unsigned int uAttachID)
 {
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup *pxGroup;
@@ -1099,10 +1163,10 @@ void Asura_PhysicalObject_AttachmentManager::MoveAttachmentsInGroup(const unsign
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 1167
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::HideAttachmentsInGroup is line 1171, but line 1196 is the first free one
+}
+
+
 // match: 0x00E23260
-// Asura_PhysicalObject_AttachmentManager::HideAttachmentsInGroup
 void Asura_PhysicalObject_AttachmentManager::HideAttachmentsInGroup(const unsigned int uGroupID)
 {
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup *pxGroup;
@@ -1110,10 +1174,8 @@ void Asura_PhysicalObject_AttachmentManager::HideAttachmentsInGroup(const unsign
     if (pxGroup != NULL) {
         pxGroup->HideAttachments();
     }
-} // pdbx: the closing brace's line entry is line 1177
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::UnhideAttachmentsInGroup is line 1180, but line 1207 is the first free one
+}
 // match: 0x00E232D0
-// Asura_PhysicalObject_AttachmentManager::UnhideAttachmentsInGroup
 void Asura_PhysicalObject_AttachmentManager::UnhideAttachmentsInGroup(const unsigned int uGroupID)
 {
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup *pxGroup;
@@ -1121,10 +1183,9 @@ void Asura_PhysicalObject_AttachmentManager::UnhideAttachmentsInGroup(const unsi
     if (pxGroup != NULL) {
         pxGroup->UnhideAttachments();
     }
-} // pdbx: the closing brace's line entry is line 1186
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::ChangeAttachmentsStateInGroup is line 1190, but line 1218 is the first free one
+}
+
 // match: 0x00E23340
-// Asura_PhysicalObject_AttachmentManager::ChangeAttachmentsStateInGroup
 void Asura_PhysicalObject_AttachmentManager::ChangeAttachmentsStateInGroup(const unsigned int uGroupID, const unsigned int uStateID, const unsigned int uInputIndex)
 {
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup *pxGroup;
@@ -1132,10 +1193,10 @@ void Asura_PhysicalObject_AttachmentManager::ChangeAttachmentsStateInGroup(const
     if (pxGroup != NULL) {
         pxGroup->ChangeAttachmentsState(uStateID, uInputIndex);
     }
-} // pdbx: the closing brace's line entry is line 1196
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::AddAttachmentToGroup is line 1201, but line 1229 is the first free one
+}
+
+
 // match: 0x00E233C0
-// Asura_PhysicalObject_AttachmentManager::AddAttachmentToGroup
 void Asura_PhysicalObject_AttachmentManager::AddAttachmentToGroup(const unsigned int uAttachID, const unsigned int uGroupID)
 {
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
@@ -1150,10 +1211,12 @@ void Asura_PhysicalObject_AttachmentManager::AddAttachmentToGroup(const unsigned
             pxGroup->AddToGroup(pxAttachment);
         }
     }
-} // pdbx: the closing brace's line entry is line 1217
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::RemoveAttachmentFromGroup is line 1221, but line 1247 is the first free one
+}
+
+
+
+
 // match: 0x00E234E0
-// Asura_PhysicalObject_AttachmentManager::RemoveAttachmentFromGroup
 void Asura_PhysicalObject_AttachmentManager::RemoveAttachmentFromGroup(const unsigned int uAttachID, const unsigned int uGroupID)
 {
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
@@ -1171,24 +1234,20 @@ void Asura_PhysicalObject_AttachmentManager::RemoveAttachmentFromGroup(const uns
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 1237
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::GetAttachment is line 1242, but line 1268 is the first free one
+}
+
+
 // match: 0x00E235E0
-// Asura_PhysicalObject_AttachmentManager::GetAttachment
 Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *Asura_PhysicalObject_AttachmentManager::GetAttachment(const unsigned int uAttachID)
 {
     return m_xAllAttachments.FindAttachment(uAttachID);
-} // pdbx: the closing brace's line entry is line 1244
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::GetAttachment is line 1247, but line 1275 is the first free one
+}
 // match: 0x00E23640
-// Asura_PhysicalObject_AttachmentManager::GetAttachment
 const Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *Asura_PhysicalObject_AttachmentManager::GetAttachment(const unsigned int uAttachID) const
 {
     return m_xAllAttachments.FindAttachment(uAttachID);
-} // pdbx: the closing brace's line entry is line 1249
-// pdbx: overlap: the first line entry of Asura_PhysicalObject_AttachmentManager::RemoveAttachmentFromAllGroups is line 1252, but line 1282 is the first free one
+}
 // match: 0x00E236A0
-// Asura_PhysicalObject_AttachmentManager::RemoveAttachmentFromAllGroups
 void Asura_PhysicalObject_AttachmentManager::RemoveAttachmentFromAllGroups(Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment)
 {
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup *pxGroup;
@@ -1210,7 +1269,7 @@ void Asura_PhysicalObject_AttachmentManager::RemoveAttachmentFromAllGroups(Asura
         xIt.Next();
     }
     m_xAllAttachments.RemoveFromGroup(pxAttachment);
-} // pdbx: the closing brace's line entry is line 1276
+}
 
 // pdbx: globals the PDB places in Asura_PhysicalObject_AttachmentManager.obj (their lines are not recorded):
 //   0x01951A3C  const unsigned int uASURA_MAX_NUM_CONTAINER_INPUTS;
