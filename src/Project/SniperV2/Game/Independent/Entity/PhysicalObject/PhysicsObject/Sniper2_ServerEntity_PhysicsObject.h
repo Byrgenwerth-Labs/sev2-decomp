@@ -27,11 +27,47 @@ public:
     virtual void PostLoadInitialise();
     void SetExitenceTiedToActor(unsigned int);
     bool ShouldDisableClientUpdate() const;
-    bool IsIgnoredForMoves() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x015949C0
+    bool IsIgnoredForMoves() const { return m_bIgnoreForMoves; }
     void SetIgnoredForMoves(bool);
-    bool IsIgnoredForCover() const;
+    // match: 0x01594A00
+    bool IsIgnoredForCover() const { return m_bIgnoreForCover; }
     void SetIgnoredForCover(bool);
-    bool IsIgnoredForProne() const;
+    // match: 0x01594A40
+    bool IsIgnoredForProne() const { return m_bIgnoreForProne; }
     void SetIgnoredForProne(bool);
     bool IsUsedForNearMiss() const;
     void SetUseForNearMiss(bool);

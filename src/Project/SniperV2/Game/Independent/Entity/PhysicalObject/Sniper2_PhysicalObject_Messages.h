@@ -11,9 +11,42 @@ class Sniper2_ServerEntity_PhysicalObject;
 class Sniper2_Message_PhysicalObject_ClientUpdate {
 public:
     void FillPhysicalObject(const Sniper2_ServerEntity_PhysicalObject *pxPhysicalObject);
-    bool IsDestructible() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0152FE30
+    bool IsDestructible() const { return m_bIsDestructible; }
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
-    static unsigned char GetNumFields();
+
+
+    // match: 0x01594C40
+    static unsigned char GetNumFields() { return 10; }
     union {
         struct {
             /* 0x0000:0 */ unsigned int m_bIsDestructible : 1;
@@ -36,9 +69,20 @@ public:
 class Sniper2_Message_ActorPhysicalObject_ClientUpdate {
 public:
     void FillPhysicalObject(const Sniper2_ServerEntity_PhysicalObject *pxPhysicalObject);
-    bool IsDestructible() const;
+
+
+
+
+
+
+
+    // match: 0x01530140
+    bool IsDestructible() const { return m_bIsDestructible; }
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
-    static unsigned char GetNumFields();
+
+
+    // match: 0x01545C10
+    static unsigned char GetNumFields() { return 8; }
     union {
         /* 0x0000:0 */ unsigned int m_bIsDestructible : 1;
         /* 0x0000 */ unsigned int m_uSniper2PhysicalObjectFlags;
@@ -83,50 +127,6 @@ private:
 public:
     typedef Asura_StaticMessage_Base PARENT;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // match: 0x0153C390
