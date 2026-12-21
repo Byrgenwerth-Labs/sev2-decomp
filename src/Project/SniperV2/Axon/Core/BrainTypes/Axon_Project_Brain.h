@@ -434,3 +434,14 @@ extern const char *s_aszSniper2AIWeaponTypeStrings[4];
 
 // match: 0x0148EF30
 inline bool Axon_Project_Brain::GetInitiallyAlerted() const { return m_bInitiallyAlerted; }
+
+// match: 0x01489820
+inline float Axon_Project_Brain::GetSniperTimeDelayBetweenShots() const { return m_fSniperTimeDelayBetweenShots; }
+// match: 0x01488AD0
+inline bool Axon_Project_Brain::IsReactingToGrenade() const { return m_bReactingToGrenade; }
+// match: 0x0148A530
+inline float Axon_Project_Brain::GetFriendlyFireRange() { return s_fFriendlyFireRange; }
+// match: 0x0148A570
+inline float Axon_Project_Brain::GetFriendlyFireSineHalfHorizontalConeAngle() { return s_fFriendlyFireSineHalfHorizontalConeAngle; }
+// match: 0x0148A5B0
+inline float Axon_Project_Brain::GetFriendlyFireSineHalfVerticalConeAngle() { return s_fFriendlyFireSineHalfVerticalConeAngle; }

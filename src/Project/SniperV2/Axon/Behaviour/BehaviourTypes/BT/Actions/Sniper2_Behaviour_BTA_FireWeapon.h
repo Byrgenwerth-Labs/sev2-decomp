@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Behaviour/BehaviourTypes/BT/Actions/Axon_Behaviour_BTA_Base.h"
+#include "Core/BrainTypes/Axon_Project_Brain.h"
 
 class Asura_Chunk_Stream;
 class Asura_Matrix_3x3;
@@ -56,5 +57,32 @@ private:
     /* 0x004C */ Sniper2_Behaviour_BTA_FireWeapon::WeaponUpdateState m_eUpdateState;
     /* 0x0050 */ float m_fWeaponIdleTime;
     /* 0x0054 */ Sniper2_ServerEntity_Actor *m_pxActorTarget;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 2;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01488820
+inline Axon_Project_Brain &Sniper2_Behaviour_BTA_FireWeapon::GetProjectBrain() const { return static_cast<Axon_Project_Brain &>(GetBrain()); }

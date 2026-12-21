@@ -106,7 +106,7 @@ public:
     unsigned int GetBurstFireMaxShots() const { return m_uBurstFireMaxShots; }
     float GetForceReloadWhenAmmoFallTo() const { return m_fForceReloadWhenAmmoFallTo; }
     unsigned int GetNumProjectilesPerShot() const { return m_uNumProjectilesPerShot; }
-    bool IsFullAuto() const { return (m_uFlags & 1) != 0; }
+    bool IsFullAuto() const { return m_bIsFullAuto; }
     bool GetEnableForceReloadFlag() const { return (m_uFlags >> 1 & 1) != 0; }
     unsigned int GetClickHash() const { return m_uClickHash; }
     unsigned int GetClickHashDirect() const { return m_uClickHashDirect; }
