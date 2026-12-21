@@ -7,6 +7,7 @@ public:
     ~Sniper2_Message_InventoryItem();
     // match: 0x016A5380
     void SetGroupHash(const unsigned int uHash) { m_uGroupHash = uHash; }
+    // match: 0x0144D040
     unsigned int GetGroupHash() const { return m_uGroupHash; }
     // match: 0x016A53D0
     void SetItemHash(const unsigned int uHash) { m_uItemHash = uHash; }
@@ -14,7 +15,6 @@ public:
     /* 0x0000 */ unsigned int m_uGroupHash;
     /* 0x0004 */ unsigned int m_uItemHash;
 };
-
 // pdbx: 0xAF9D, 12 bytes
 class Sniper2_Message_InventoryItem_Reload : public Sniper2_Message_InventoryItem {
 public:

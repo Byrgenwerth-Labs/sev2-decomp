@@ -141,14 +141,14 @@ private:
 };
 // match: 0x014857B0
 inline Sniper2_Inventory_Item *Sniper2_Inventory_Group::GetCurrentInventoryItem() { return GetItem(m_uCurrentItemHash); }
-
-
-
-
-
-
-
-
+// match: 0x016B0FF0
+inline const Sniper2_Inventory_Item *Sniper2_Inventory_Group::GetCurrentInventoryItem() const { return GetItem(m_uCurrentItemHash); }
+// match: 0x016AF920
+inline bool Sniper2_Inventory_Group::IsIgnoredByChunkStream() const { return m_bIgnoredByChunkStream; }
+// match: 0x016AF970
+inline Sniper2_Inventory_Group::GroupType Sniper2_Inventory_Group::GetGroupType() const { return m_eGroupType; }
+// match: 0x016B0E90
+inline unsigned int Sniper2_Inventory_Group::GetPendingItem() const { return m_uPendingItemHash; }
 
 
 

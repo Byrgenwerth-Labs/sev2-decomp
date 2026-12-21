@@ -1671,19 +1671,19 @@ T2 *Asura_TemplateTree_Iterator<T1, T2, T3>::GetCurrent() const
     }
 }
 
+// match: 0x016B2020
+template <typename T1, typename T2, typename T3>
+T1 Asura_TemplateTree_Iterator<T1, T2, T3>::GetCurrentKey() const
+{
+    if (m_ppxNodes == NULL) {
 
+        return 0;
 
+    } else {
 
-
-
-
-
-
-
-
-
-
-
+        return m_ppxNodes[m_uCurrentNode]->m_xKey;
+    }
+}
 // match: 0x00CEEDA0
 template <typename T1, typename T2, typename T3>
 void Asura_TemplateTree_Iterator<T1, T2, T3>::Begin()
@@ -1836,17 +1836,17 @@ void Asura_TemplateTree_ConstIterator<T1, T2, T3>::Next()
         End();
     }
 }
+// match: 0x016B1A90
+template <typename T1, typename T2, typename T3> const T2 *Asura_TemplateTree_ConstIterator<T1, T2, T3>::GetCurrent() const {
+    if (m_ppxNodes == NULL) {
 
+        return NULL;
 
+    } else {
 
-
-
-
-
-
-
-
-
+        return &m_ppxNodes[m_uCurrentNode]->m_xData;
+    }
+}
 // match: 0x00F69D60
 template <typename T1, typename T2, typename T3>
 T1 Asura_TemplateTree_ConstIterator<T1, T2, T3>::GetCurrentKey() const

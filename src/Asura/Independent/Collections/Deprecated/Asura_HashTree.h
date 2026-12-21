@@ -62,10 +62,10 @@ template <typename T>
 class Asura_TemplateHashTree_ConstIterator : public Asura_TemplateTree_ConstIterator<unsigned int, T, Asura_TemplateTree_DefaultCompareFunction> {
 public:
     typedef Asura_TemplateTree_ConstIterator<unsigned int, T, Asura_TemplateTree_DefaultCompareFunction> PARENT;
-    Asura_TemplateHashTree_ConstIterator(const Asura_TemplateHashTree<T> &);
+    // match: 0x016B1910
+    Asura_TemplateHashTree_ConstIterator(const Asura_TemplateHashTree<T> &xHashTree) : PARENT(xHashTree) { }
     unsigned int GetCurrentHash() const;
 };
-
 // pdbx: class template (11 instances in PDB)
 template <typename T>
 class Asura_TemplateHashTree_Iterator : public Asura_TemplateTree_Iterator<unsigned int, T, Asura_TemplateTree_DefaultCompareFunction> {
@@ -73,5 +73,6 @@ public:
     typedef Asura_TemplateTree_Iterator<unsigned int, T, Asura_TemplateTree_DefaultCompareFunction> PARENT;
     // match: 0x00CEDB30
     Asura_TemplateHashTree_Iterator(Asura_TemplateHashTree<T> &xHashTree) : PARENT(xHashTree) { }
-    unsigned int GetCurrentHash() const;
+    // match: 0x016B1740
+    unsigned int GetCurrentHash() const { return PARENT::GetCurrentKey(); }
 };
