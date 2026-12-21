@@ -79,21 +79,21 @@ Axon_BehaviourParams_GS2Spline::Axon_BehaviourParams_GS2Spline(const Axon_Behavi
 // match: 0x018585E0
 // Axon_BehaviourParams_GS2Spline::Axon_BehaviourParams_GS2Spline
 Axon_BehaviourParams_GS2Spline::Axon_BehaviourParams_GS2Spline(const unsigned int uBehaviourType)
-    : PARENT(3u, uBehaviourType), m_uAnimSet(0xFFFFFFFF), m_iTraverseMode(3), m_fDestinationOffset(0.0f), m_bPreserveMomentumPostGS2(false), m_bUseDestinationOffset(false), m_bMoveExactlyToDestination(false), m_iNumMovementAttemptsBeforeTeleport(1)
+    : PARENT(AXON_BP_TYPE_GS2_SPLINE, uBehaviourType), m_uAnimSet(0xFFFFFFFF), m_iTraverseMode(3), m_fDestinationOffset(0.0f), m_bPreserveMomentumPostGS2(false), m_bUseDestinationOffset(false), m_bMoveExactlyToDestination(false), m_iNumMovementAttemptsBeforeTeleport(1)
 {
     SetRequestUpdateOnFinish(true);
 }
 // match: 0x018586B0
 bool Axon_BehaviourParams_GS2Spline::IsBaseOrDerivativeOf(const unsigned int uParamsType) const
 {
-    return (uParamsType == 3u) ? true : PARENT::IsBaseOrDerivativeOf(uParamsType);
+    return (uParamsType == AXON_BP_TYPE_GS2_SPLINE) ? true : PARENT::IsBaseOrDerivativeOf(uParamsType);
 }
 // match: 0x01858730
 void Axon_BehaviourParams_GS2Spline::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     Asura_Chunk_Stream_ReadHelper<0> xReadHelper(xStream);
 
-    if (!xReadHelper.ReadAndCheckVersion(uCURRENT_CHUNK_VERSION, 0xFFFFFFFFu)) {
+    if (!xReadHelper.ReadAndCheckVersion(uCURRENT_CHUNK_VERSION)) {
 
         ASURA_ASSERTF(false, "Axon_BehaviourParams_GS2Spline::ReadFromChunkStream - unhandled chunk version (%u)", xReadHelper.GetVersion());
         return;

@@ -33,16 +33,16 @@
 // match: 0x0183C200
 // Axon_Behaviour_BTC_OrientationCheck::Axon_Behaviour_BTC_OrientationCheck
 Axon_Behaviour_BTC_OrientationCheck::Axon_Behaviour_BTC_OrientationCheck(Axon_Brain &xBrain)
-    : PARENT(913u, xBrain)
+    : PARENT(AXON_BEHAVIOUR_TYPE_BTC_ORIENTATION_CHECK, xBrain)
 {
 }
 // match: 0x0183C330
 bool Axon_Behaviour_BTC_OrientationCheck::IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const
 {
-    return (uBehaviourType == 913u) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
+    return (uBehaviourType == AXON_BEHAVIOUR_TYPE_BTC_ORIENTATION_CHECK) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
 // match: 0x0183C3B0
-// stop: relocation CRC only (bytes, lines and referents exact; $LN base +1: $LN7..$LN9 -> $LN8..$LN10, compiler-internal label numbering)
+// stop: relocation CRC only ($LN base +1: one code-less label in the line gap 57-60; `if (uVersion < uCURRENT_CHUNK_VERSION) { }` there, always false at version 0, gives the target's CRC, the original statement unknown)
 void Axon_Behaviour_BTC_OrientationCheck::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;
@@ -67,10 +67,10 @@ void Axon_Behaviour_BTC_OrientationCheck::WriteToChunkStream(Asura_Chunk_Stream 
     PARENT::WriteToChunkStream(xStream);
 }
 // match: 0x0183C550
-bool Axon_Behaviour_BTC_OrientationCheck::CheckCondition(Axon_Behaviour_BTC_Base::ConditionCheckContext eContext)
+bool Axon_Behaviour_BTC_OrientationCheck::CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext)
 {
     const Axon_BehaviourParams &xParams = GetParams();
-    if (!xParams.IsBaseOrDerivativeOf(913u)) {
+    if (!xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTC_ORIENTATION_CHECK)) {
 
         return false;
     }
@@ -91,7 +91,7 @@ bool Axon_Behaviour_BTC_OrientationCheck::CheckCondition(Axon_Behaviour_BTC_Base
         fTolerance = Asura_Maths::Cosine(Asura_Maths::DegToRad(fTolerance));
     }
 
-    if (xOCParams.m_iOrientationCheckMode == 0) {
+    if (xOCParams.m_iOrientationCheckMode == OCM_TOWARDS_POSITION) {
 
         Asura_Vector_3 xPosition;
         if (!xOCParams.m_xPositionOrOrientation.ResolveToValue(*this, xAnyType, Asura_Any_Type::s_xEmpty) || !xAnyType.CopyTo<Asura_Vector_3>(xPosition)) {
@@ -109,8 +109,8 @@ bool Axon_Behaviour_BTC_OrientationCheck::CheckCondition(Axon_Behaviour_BTC_Base
         Asura_Vector_3 xToPosition = xPosition - xOwnerPosition;
         if (xOCParams.m_bResolveToPlane) {
 
-            Asura_Vector_3 xOwnerNormal = xOwnerOrientM.GetColumn1().operator-();
-            xToPosition -= xOwnerNormal * (xToPosition * xOwnerNormal);
+            Asura_Vector_3 xOwnerNormal = -xOwnerOrientM.GetColumn1();
+            xToPosition -=xOwnerNormal * (xToPosition * xOwnerNormal);
         }
 
         const float fDot = xToPosition * xOwnerOrientM.GetColumn2() / xToPosition.Magnitude();
@@ -133,8 +133,8 @@ bool Axon_Behaviour_BTC_OrientationCheck::CheckCondition(Axon_Behaviour_BTC_Base
         Asura_Vector_3 xDirection = xOrientM.GetColumn2();
         if (xOCParams.m_bResolveToPlane) {
 
-            Asura_Vector_3 xOwnerNormal = xOwnerOrientM.GetColumn1().operator-();
-            xDirection -= xOwnerNormal * (xDirection * xOwnerNormal);
+            Asura_Vector_3 xOwnerNormal = -xOwnerOrientM.GetColumn1();
+            xDirection -=xOwnerNormal * (xDirection * xOwnerNormal);
         }
 
         const float fDot = xDirection * xOwnerOrientM.GetColumn2() / xDirection.Magnitude();

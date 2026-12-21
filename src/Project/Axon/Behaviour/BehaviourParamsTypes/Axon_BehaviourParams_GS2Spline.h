@@ -2,7 +2,7 @@
 #include "Behaviour/Axon_BehaviourParams.h"
 class Asura_Chunk_Stream;
 
-// pdbx: 0x7E7B, 52 bytes, vtable 0x01A1C6E0
+// vtable: 0x01A1C6E0
 class Axon_BehaviourParams_GS2Spline : public Axon_BehaviourParams {
 public:
     typedef Axon_BehaviourParams PARENT;

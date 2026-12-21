@@ -10,8 +10,8 @@
 #include "Knowledge/Sniper2_Knowledge.h"
 #include "SpecialFX/Pfx/Asura_PFX_Enums.h"
 #include "Network/Asura_Guid.h"
-// data: 0x01A32418
-static float dbg_fOverLoadTimeout = 3.0f;
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
+#include "Behaviour/Sniper2_Behaviour_Types.h"
 // data: 0x01A3241C
 static float dbg_fPostReviveWaitTime = 1.5f;
 
@@ -43,14 +43,14 @@ static float dbg_fPostReviveWaitTime = 1.5f;
 // match: 0x014932E0
 // Sniper2_Behaviour_BTA_ResuscitateIncapacitatedAI::Sniper2_Behaviour_BTA_ResuscitateIncapacitatedAI
 Sniper2_Behaviour_BTA_ResuscitateIncapacitatedAI::Sniper2_Behaviour_BTA_ResuscitateIncapacitatedAI(Axon_Brain &xBrain)
-    : Axon_Behaviour_BTA_Base(1021u, xBrain), m_fWaitToReviveIncapacitatedAITimer(dbg_fPostReviveWaitTime)
+    : Axon_Behaviour_BTA_Base(SNIPER2_BEHAVIOUR_TYPE_BTA_RESUSCITATEINCAPACITATEDAI, xBrain), m_fWaitToReviveIncapacitatedAITimer(dbg_fPostReviveWaitTime)
 {
 
 }
 // match: 0x01493420
 bool Sniper2_Behaviour_BTA_ResuscitateIncapacitatedAI::IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const
 {
-    return (uBehaviourType == 1021u) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
+    return (uBehaviourType == SNIPER2_BEHAVIOUR_TYPE_BTA_RESUSCITATEINCAPACITATEDAI) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
 
 // match: 0x014934A0
@@ -91,7 +91,7 @@ bool Sniper2_Behaviour_BTA_ResuscitateIncapacitatedAI::Activate()
 
                 if (pxIncapacitatedActor != NULL && pxIncapacitatedActor->IsIncapacitated()) {
 
-                    bOk = pxAIClient->IsCarryingBody() == 0;
+                    bOk = !pxAIClient->IsCarryingBody();
                     if (bOk) {
 
                         pxIncapacitatedActor->InitialiseResuscitation(GetProjectBrain().GetOwnerGuid(), true, -1.0f);
@@ -176,5 +176,5 @@ void Sniper2_Behaviour_BTA_ResuscitateIncapacitatedAI::RenderDebugInfo(Asura_Vec
 
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 4098u, "A: %s", GetParams().GetName());
 
-    xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
+    xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }

@@ -8,6 +8,7 @@
 #include "Entity/PhysicalObject/Asura_ClientEntity_PhysicalObject.h"
 #include "Entity/PhysicalObject/Asura_PhysicalObject_AttachmentManager.h"
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
+#include "Animation/Sniper2_AnimFlags.h"
 
 
 
@@ -20,23 +21,22 @@
 
 
 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01465F80
 Axon_Gamescene_AnimTemplate_System *Axon_Gamescene_AnimTemplate_System::Project_CreateAnimTemplateSystem()
 {
@@ -79,10 +79,10 @@ bool Sniper2_GS2_AnimSequenceData_Handler::CanBeDestroyed() const
 // match: 0x014664E0
 void Sniper2_GS2_AnimSequenceData_Handler::DestroyAttachment()
 {
-    Asura_PhysicalObject_AttachmentManager *pxAttachManager;
+
     if (m_uAttachmentID != 0u) {
 
-        pxAttachManager = GetOwnerPhyObj()->GetAttachmentManager();
+        Asura_PhysicalObject_AttachmentManager *pxAttachManager = GetOwnerPhyObj()->GetAttachmentManager();
         if (pxAttachManager != NULL) {
 
             pxAttachManager->DestroyAttachment(m_uAttachmentID);
@@ -97,6 +97,87 @@ void Sniper2_GS2_AnimSequenceData_Handler::UpdateFromAnimFlags()
     if (GetOwnerPhyObj()->GetAnimation() == NULL) return;
     DestroyAttachment();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01466CA0
 bool Sniper2_GS2_AnimSequenceData_Handler::CanPlayExitAnim()
 {
@@ -105,9 +186,10 @@ bool Sniper2_GS2_AnimSequenceData_Handler::CanPlayExitAnim()
         return false;
     }
 
+
     const int iFlags = GetOwnerPhyObj()->GetAnimation()->GetFlagsForAllAnimsLastFrame();
 
-    return (iFlags & 0x4000) ? true : false;
+    return (iFlags & SNIPER2_ANIMFLAG_EXIT_ANIM) ? true : false;
 }
 // match: 0x01466D90
 // stop: incomplete: lifted draft (tween-type blend constructors and client-actor branches missing)

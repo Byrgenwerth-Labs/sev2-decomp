@@ -43,9 +43,9 @@ class Axon_BehaviourParams;
 
 
 
+
 // pdbx: 0x173D, 4 bytes, vtable 0x019C7084
 class Asura_Blackboard_System {
-    /* 0x0000 */ // vfptr (<vtshape 5> *)
 public:
     static void Initialise();
     static void Reset();

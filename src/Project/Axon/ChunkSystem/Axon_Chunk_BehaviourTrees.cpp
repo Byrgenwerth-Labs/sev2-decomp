@@ -55,17 +55,17 @@ bool Axon_Chunk_BehaviourTrees::Process(int iFileHandle) const
             for (int i = 0; i < iNumBTs; i++) {
 
                 Axon_BehaviourTree *pxBT = new Axon_BehaviourTree;
-                if (pxBT == NULL)
+                if (pxBT == NULL) {
 
                     return false;
-                else {
-                    if (!(pxBT->ReadFromChunkStream(xStream) && Axon_BehaviourTree_System::AddBT(pxBT))) {
 
-                        delete pxBT;
-                        return false;
-                    }
+                } else if (!(pxBT->ReadFromChunkStream(xStream) && Axon_BehaviourTree_System::AddBT(pxBT))) {
+
+                    delete pxBT;
+                    return false;
                 }
             }
+
         }
     } else {
 

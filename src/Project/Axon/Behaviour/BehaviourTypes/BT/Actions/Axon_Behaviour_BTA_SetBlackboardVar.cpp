@@ -39,17 +39,17 @@
 // match: 0x01820560
 // Axon_Behaviour_BTA_SetVariable::Axon_Behaviour_BTA_SetVariable
 Axon_Behaviour_BTA_SetVariable::Axon_Behaviour_BTA_SetVariable(Axon_Brain &xBrain)
-    : Axon_Behaviour_BTA_Base(110u, xBrain)
+    : Axon_Behaviour_BTA_Base(AXON_BEHAVIOUR_TYPE_BTA_SET_VARIABLE, xBrain)
 {
 }
 // match: 0x01820690
 bool Axon_Behaviour_BTA_SetVariable::IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const
 {
-    return (uBehaviourType == 110u) ? true : Axon_Behaviour_BTA_Base::IsBaseOrDerivativeOf(uBehaviourType);
+    return (uBehaviourType == AXON_BEHAVIOUR_TYPE_BTA_SET_VARIABLE) ? true : Axon_Behaviour_BTA_Base::IsBaseOrDerivativeOf(uBehaviourType);
 }
 // match: 0x01820710
-// stop: relocation CRC only (bytes, lines and referents exact; $LN base +1: $LN15..$LN24 -> $LN16..$LN25, compiler-internal label numbering)
-void Axon_Behaviour_BTA_SetVariable::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
+void Axon_Behaviour_BTA_SetVariable::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
     unsigned int uVersion;
     xStream >> uVersion;
 
@@ -60,12 +60,12 @@ void Axon_Behaviour_BTA_SetVariable::ReadFromChunkStream(Asura_Chunk_Stream &xSt
     }
 
     PARENT::ReadFromChunkStream(xStream);
+    // RULE-EXCEPTION: R17, empty block for the current version: lines 65-67 hold no code, and without this if the $LN labels (relocation CRC) are one short
+    if (uVersion == uCURRENT_CHUNK_VERSION) {
 
-    if (uVersion == 4u) return;
 
-
-
-    if (uVersion == 3u) {
+    }
+    else if (uVersion == 3u) {
 
         Axon_MetaValue xMetaValue;
         xMetaValue.ReadFromChunkStream(xStream);
@@ -117,7 +117,7 @@ bool Axon_Behaviour_BTA_SetVariable::Activate()
     SetFinished(true);
 
     const Axon_BehaviourParams &xParams = GetParams();
-    if (!xParams.IsBaseOrDerivativeOf(110u)) {
+    if (!xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTA_SET_VARIABLE)) {
 
         return false;
     }
@@ -136,7 +136,7 @@ bool Axon_Behaviour_BTA_SetVariable::Activate()
         SetInError(true);
         return false;
     }
-    // RULE-EXCEPTION: R17, empty if-branch matches target's je+2/jmp
+    // RULE-EXCEPTION: R17, empty then-block: lines 141-157 hold no code and the target's jmp over the else is on line 158
     if (xSVParams.m_xLHS.SetValue(*this, xRHSValue, Asura_Any_Type::s_xEmpty)) {
 
 
@@ -186,7 +186,7 @@ void Axon_Behaviour_BTA_SetVariable::RenderDebugInfo(Asura_Vector_2 &xTextPos)
     Axon_Behaviour::RenderDebugInfo(xTextPos);
 
     const Axon_BehaviourParams &xParams = GetParams();
-    if (!xParams.IsBaseOrDerivativeOf(110u)) {
+    if (!xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTA_SET_VARIABLE)) {
 
         return;
     }
@@ -200,7 +200,7 @@ void Axon_Behaviour_BTA_SetVariable::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 
 
         Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 4098u, "A: %s - ERROR - can't resolve RHS to a value", xSVParams.GetName());
-        xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
+        xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 
     } else {
 
@@ -218,7 +218,7 @@ void Axon_Behaviour_BTA_SetVariable::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 
 
         Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 4098u, "A: %s", xSVParams.GetName());
-        xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
+        xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
     }
 
 }
@@ -267,17 +267,17 @@ void Axon_Behaviour_BTA_SetVariable::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 // match: 0x01820F10
 // Axon_Behaviour_BTA_ExprSetVariable::Axon_Behaviour_BTA_ExprSetVariable
 Axon_Behaviour_BTA_ExprSetVariable::Axon_Behaviour_BTA_ExprSetVariable(Axon_Brain &xBrain)
-    : Axon_Behaviour_BTA_Base(121u, xBrain)
+    : Axon_Behaviour_BTA_Base(AXON_BEHAVIOUR_TYPE_BTA_EXPR_SET_VARIABLE, xBrain)
 {
 }
 // match: 0x01821040
 bool Axon_Behaviour_BTA_ExprSetVariable::IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const
 {
-    return (uBehaviourType == 121u) ? true : Axon_Behaviour_BTA_Base::IsBaseOrDerivativeOf(uBehaviourType);
+    return (uBehaviourType == AXON_BEHAVIOUR_TYPE_BTA_EXPR_SET_VARIABLE) ? true : Axon_Behaviour_BTA_Base::IsBaseOrDerivativeOf(uBehaviourType);
 }
 // match: 0x018210C0
-// stop: relocation CRC only (bytes, lines and referents exact; $LN base +1: $LN9..$LN12 -> $LN10..$LN13, compiler-internal label numbering)
-void Axon_Behaviour_BTA_ExprSetVariable::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
+void Axon_Behaviour_BTA_ExprSetVariable::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
     unsigned int uVersion;
     xStream >> uVersion;
 
@@ -288,12 +288,12 @@ void Axon_Behaviour_BTA_ExprSetVariable::ReadFromChunkStream(Asura_Chunk_Stream 
     }
 
     PARENT::ReadFromChunkStream(xStream);
+    // RULE-EXCEPTION: R17, empty block for the current version: lines 293-295 hold no code, and without this if the $LN labels (relocation CRC) are one short
+    if (uVersion == uCURRENT_CHUNK_VERSION) {
 
-    if (uVersion == 1u) return;
 
-
-
-    if (uVersion == 0u) {
+    }
+    else if (uVersion == 0u) {
 
         Asura_Any_Expression xExpression;
         xExpression.ReadFromChunkStream(xStream);
@@ -307,7 +307,7 @@ void Axon_Behaviour_BTA_ExprSetVariable::WriteToChunkStream(Asura_Chunk_Stream &
     PARENT::WriteToChunkStream(xStream);
 }
 // match: 0x018212B0
-// stop: relocation CRC only (bytes, lines and referents exact; $LN base +1: $LN5..$LN8 -> $LN6..$LN9, compiler-internal label numbering)
+// stop: relocation CRC only ($LN base +1: one code-less label in the line gap 331-337; a constant-false if there gives the target's CRC, the original statement unknown)
 bool Axon_Behaviour_BTA_ExprSetVariable::Activate() {
     if (!Axon_Behaviour::Activate()) {
 
@@ -317,7 +317,7 @@ bool Axon_Behaviour_BTA_ExprSetVariable::Activate() {
     SetFinished(true);
 
     const Axon_BehaviourParams &xParams = GetParams();
-    if (!xParams.IsBaseOrDerivativeOf(121u)) {
+    if (!xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTA_EXPR_SET_VARIABLE)) {
 
         return false;
     }
@@ -346,7 +346,7 @@ void Axon_Behaviour_BTA_ExprSetVariable::RenderDebugInfo(Asura_Vector_2 &xTextPo
     Axon_Behaviour::RenderDebugInfo(xTextPos);
 
     const Axon_BehaviourParams &xParams = GetParams();
-    if (!xParams.IsBaseOrDerivativeOf(121u)) {
+    if (!xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTA_EXPR_SET_VARIABLE)) {
 
         return;
     }
@@ -362,5 +362,5 @@ void Axon_Behaviour_BTA_ExprSetVariable::RenderDebugInfo(Asura_Vector_2 &xTextPo
 
 
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 4098u, "A: %s: %s", GetParams().GetName(), szExpressionString);
-    xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
+    xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }
