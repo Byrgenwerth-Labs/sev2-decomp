@@ -74,7 +74,7 @@ public:
     unsigned int GetHash() const;
     // match: 0x00C19F70
     unsigned int GetClassification() const { return m_uClassification; }
-
+    friend class Asura_Container_System; // guess: Asura_Container_System::CreateClientInstance (0x00EECD20 +0x005E) writes the protected m_usNumClientInstances
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x04
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const; // vtable +0x08
     // match: 0x00EDCE70
