@@ -2050,3 +2050,146 @@ bool Asura_ServerEntity_PhysicalObject::DiscardWaypointLinkBlockInformation()
 
     return bHadLinks;
 }
+// match: 0x00E39D30
+void Asura_ServerEntity_PhysicalObject::ChangeAnim(const Asura_Message_PhysicalObject_ChangeAnimation *pxData)
+{
+    ASURA_ASSERT(pxData, "Missing data in change anim request!\n");
+    if (!pxData) { return; }
+
+    ASURA_ASSERTF(m_auSkinID[0] != ASURA_HASH_ID_UNSET, "can't change anim without a skin. Guid %u, ParentGuid %u", GetGuid(), GetParentGuid());
+
+    m_uAnimID = pxData->GetAnimID();
+    m_iAnimFlags = pxData->GetFlags();
+    m_fAnimTimer = 0.0f;
+    if (pxData->ShouldUseEndTime()) {
+
+        m_fAnimEndTime = pxData->GetEndTime();
+
+    } else
+
+    if (m_iAnimFlags & 0x20000) {
+
+        m_fAnimEndTime = 0.0f;
+
+    } else {
+
+        m_fAnimEndTime = 1.0f;
+    }
+
+
+
+    Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_CHANGE_ANIMATION, sizeof(Asura_Message_PhysicalObject_ChangeAnimation), 0, NULL);
+    if (pxMessage) {
+
+
+        Asura_Message_PhysicalObject_ChangeAnimation *pxChangeAnimData = static_cast<Asura_Message_PhysicalObject_ChangeAnimation *>(pxMessage->GetData());
+        *pxChangeAnimData = *pxData;
+
+
+
+
+
+
+        Send(pxMessage, 2);
+    }
+}
+
+
+// match: 0x00E39F80
+void Asura_ServerEntity_PhysicalObject::CreateAttachment(const unsigned int uBlueprintID, const unsigned int uMarkerID) const
+{
+
+    Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_ATTACHMENT_CREATE, sizeof(Asura_Msg_Attachment_Create), 0, NULL);
+
+    if (!pxMessage) {
+
+        ASURA_ASSERT(pxMessage, "Failed to create attachment create message.");
+        return;
+    }
+
+
+    Asura_Msg_Attachment_Create *pxMsgData = static_cast<Asura_Msg_Attachment_Create *>(pxMessage->GetData());
+
+    pxMsgData->Initialise(NULL);
+    pxMsgData->SetBlueprintID(uBlueprintID);
+    pxMsgData->SetMarkerID(uMarkerID);
+
+    Send(pxMessage, 2);
+}
+// match: 0x00E3A140
+void Asura_ServerEntity_PhysicalObject::DestroyAttachment(const unsigned int uAttachmentID) const
+{
+    SendBaseAttachmentMessage(uAttachmentID, ASURA_MSG_ATTACHMENT_DESTROY);
+}
+// match: 0x00E3A1A0
+void Asura_ServerEntity_PhysicalObject::DetachAttachment(const unsigned int uAttachmentID) const
+{
+    SendBaseAttachmentMessage(uAttachmentID, ASURA_MSG_ATTACHMENT_DETACH);
+}
+// match: 0x00E3A200
+void Asura_ServerEntity_PhysicalObject::HideAttachment(const unsigned int uAttachmentID) const
+{
+    SendBaseAttachmentMessage(uAttachmentID, ASURA_MSG_ATTACHMENT_HIDE);
+}
+// match: 0x00E3A260
+void Asura_ServerEntity_PhysicalObject::UnhideAttachment(const unsigned int uAttachmentID) const
+{
+    SendBaseAttachmentMessage(uAttachmentID, ASURA_MSG_ATTACHMENT_UNHIDE);
+}
+
+// match: 0x00E3A2C0
+void Asura_ServerEntity_PhysicalObject::ChangeAttachmentState(unsigned int uAttachmentID, unsigned int uStateID) const
+{
+
+
+    Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_ATTACHMENT_CONTAINER_CHANGESTATE, sizeof(Asura_Msg_Attachment_Container_ChangeState), 0, NULL);
+
+    if (!pxMessage) {
+
+        ASURA_ASSERT(pxMessage, "Failed to create attachment state change message.");
+        return;
+    }
+
+
+    Asura_Msg_Attachment_Container_ChangeState *pxMsgData = static_cast<Asura_Msg_Attachment_Container_ChangeState *>(pxMessage->GetData());
+
+    pxMsgData->Initialise(NULL);
+    pxMsgData->SetStateID(uStateID);
+    pxMsgData->SetAttachID(uAttachmentID);
+
+    Send(pxMessage, 2);
+}
+
+// match: 0x00E3A490
+void Asura_ServerEntity_PhysicalObject::SendBaseAttachmentMessage(const unsigned int uAttachmentID, const unsigned short uMessageID) const
+{
+
+
+
+    Asura_Message *pxMessage = Asura_Network::CreateMessage(uMessageID, sizeof(Asura_Msg_Attachment), 0, NULL);
+
+    if (!pxMessage) {
+
+
+        ASURA_ASSERTF(pxMessage, "Failed to create an attachment message of type '%s'.", Asura_Network::GetMsgIDDesc(uMessageID));
+        return;
+    }
+
+
+    Asura_Msg_Attachment *pxMsgData = static_cast<Asura_Msg_Attachment *>(pxMessage->GetData());
+
+    pxMsgData->Initialise(NULL);
+    pxMsgData->SetAttachID(uAttachmentID);
+
+    Send(pxMessage, 2);
+}
+// match: 0x00E3A5D0
+void Asura_ServerEntity_PhysicalObject::SendOnDestructionMessages()
+{
+    SendMessagesForEvent(ASURA_ENTITY_EVENT_ONDESTRUCTION);
+}
+// match: 0x00E3A640
+void Asura_ServerEntity_PhysicalObject::SendOnDeathMessages()
+{
+    SendMessagesForEvent(ASURA_ENTITY_EVENT_ONDEATH);
+}
