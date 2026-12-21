@@ -2376,60 +2376,60 @@ bool Asura_GUIMenu_System::OpenMenuPageOnWidget(unsigned int uHashMenuPage, unsi
 
 }
 // match: 0x00FB62C0
-// stop: incomplete: body not reconstructed
-
 bool Asura_GUIMenu_System::CloseMenuPage(unsigned int uHashMenuPage, bool bCloseImmediate)
 {
-    return 0;
+    bool bRet = false;
+
+    Asura_GUIMenu_Menu_Page *pxMenuPage = GetMenuPageByID(uHashMenuPage);
+    if (pxMenuPage != NULL) {
+
+        if (IsMenuPageClosing(pxMenuPage) == true) {
+
+
+
+
+            return true;
+        }
+
+
+        Asura_GUIMenu_Debug_Event_Log::RecordEvent(0xFFFFFFFFu, "Close Menu Page (%s)", pxMenuPage->GetNameAsChar());
 
 
 
 
 
+        if ((pxMenuPage->GetMenuPageFlags() & 16) == 0) {
 
 
+            if (pxMenuPage->GetState() != 0x100000 && pxMenuPage->GetState() != 0x40000) {
 
+                if (IsMenuPageHashActive(uHashMenuPage) == true) {
 
+                    ProcessCloseEventRequest(pxMenuPage);
 
+                    if (bCloseImmediate) {
 
+                        pxMenuPage->EnableCloseImediateMode();
+                        DispatchMessageA(uHashMenuPage, 0, 8, 0, 0);
 
+                        pxMenuPage->Update(0.0f);
 
+                    } else {
 
+                        DispatchMessageA(uHashMenuPage, 0, 8, 0, 0);
+                    }
 
+                    bRet = true;
+                }
+            }
 
+        } else {
 
+            ASURA_ASSERT(0, "Asura_GUIMenu_System::CloseMenuPage - The code driven flag is set on this menu.\nThis means that this menu cannot be opened using this function.\nUse DeInitMenuPageData() instead.");
+        }
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return bRet;
 }
 
 // match: 0x00FB6500
