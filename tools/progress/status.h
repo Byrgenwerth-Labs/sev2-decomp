@@ -1,6 +1,7 @@
 /* Status page and progress map generator for progress.exe status (docs/progress.md).
  *
  * Reads an objdiff version-2 report (match.exe --gate --report) and renders:
+ *   - docs/readme/banner-{dark,light}.svg: the figures of the README's banner (status_fill_banner)
  *   - docs/status.svg: address-ordered function grid (left) and per-category unit treemap (right)
  *   - docs/status.md:  the map, per-category and total tables (functions, code, data, complete units) and definitions
  *   - README.md:       rewrites the span between <!-- status:begin --> and <!-- status:end --> */
@@ -72,6 +73,22 @@ void status_render_readme_block(const StatusReport *r, const char *img_rel, cons
  * document into out. Returns false (err_msg set) if either marker is missing or out of order. */
 bool status_rewrite_readme_text(const char *path, const char *readme_text, const StatusReport *r, const char *img_rel,
                                 StrBuf *out);
+
+/* A figure of the README's banner: the text of <g data-figure="key"> and the share that sizes <rect data-bar="key">. */
+typedef struct {
+    const char *key;
+    char text[64];
+    double share;
+} StatusBannerFigure;
+
+/* The banner's two figures: "functions" ("35 605 / 60 942", the matched share) and "code" ("52.2 %"). */
+void status_banner_figures(const StatusReport *r, StatusBannerFigure out[2]);
+
+/* The banner svg with its figures filled in, appended to out; its drawing is kept. A <g data-figure> gets one
+ * <use href="#figure-glyph-<hex code>"> per character of its text, right-aligned on data-end with data-advance per
+ * character less data-spacing (a space only advances); a <rect data-bar> gets the width max(6, data-full * share).
+ * Numbers are printed with %.1f. A key that values lack keeps its slot as it is. */
+void status_fill_banner(const char *svg, const StatusBannerFigure *values, size_t n, StrBuf *out);
 
 /* Layout helpers exposed for unit tests. */
 typedef struct {

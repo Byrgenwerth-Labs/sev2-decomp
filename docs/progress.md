@@ -99,5 +99,9 @@ writes three deterministic outputs:
 - `README.md` (`--readme`, default the repository root's `README.md`; skip with `--no-readme`): rewrites the span
   between `<!-- status:begin -->` and `<!-- status:end -->` with the map image, a one-line caption, and the headline
   `N of M functions matched (P%), X of Y KB of code.`.
+- `docs/readme/banner-dark.svg` and `banner-light.svg`, beside that README, when they exist: the figures of the README's
+  banner, matched functions (`36 090 / 60 942`) and the matched share of the code (`53.1 %`). The banner keeps its
+  drawing; its figures are slots (`<g data-figure>`, `<rect data-bar>`) with the digits' glyphs in its `<defs>`, filled
+  by `status_fill_banner`. A banner whose figures did not change is not rewritten.
 
 **Exit codes:** 0 written; 2 usage or setup error (missing or invalid report, missing README markers, I/O error).
