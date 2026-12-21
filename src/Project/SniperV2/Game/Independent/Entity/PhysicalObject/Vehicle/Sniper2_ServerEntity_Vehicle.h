@@ -83,7 +83,8 @@ public:
     void SetPassengerGuid(unsigned int, unsigned int);
     virtual bool IsAPassenger(const unsigned int uGuid) const; // vtable +0x7C
     virtual unsigned int CountPassengers() const; // vtable +0x80
-    unsigned int GetWheelsDestroyedFlags() const;
+    // match: 0x015E15D0
+    unsigned int GetWheelsDestroyedFlags() const { return m_uWheelsDestroyedFlags; }
     static unsigned int GetWheelAttachHash(unsigned int uIndex);
     static void InitialisePassengerDismountShcemes();
     // match: 0x01476D50

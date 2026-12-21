@@ -39,16 +39,20 @@ public:
     virtual Sniper2_Inventory_System *GetInventorySystem() const;
     virtual const Asura_Vector_3 &GetAimDirection() const;
     void SetAimDirection(Asura_Vector_3 &xAimDir);
-    const Asura_Vector_3 &GetMGAimDirection() const;
+    // match: 0x015E3250
+    const Asura_Vector_3 &GetMGAimDirection() const { return m_xMGAimDir; }
     // match: 0x014A1750
     void SetMGAimDirection(Asura_Vector_3 &xAimDir) { m_xMGAimDir = xAimDir; }
-    const Asura_Vector_3 &GetTurretAimDirection() const;
+    // match: 0x015E3290
+    const Asura_Vector_3 &GetTurretAimDirection() const { return m_xTurretAimDir; }
     void SetTurretAimDirection(Asura_Vector_3 &xAimDir);
     // match: 0x01473620
     static Sniper2_ServerVehicle_Tank *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID); }
     static const Asura_Hashed_List<Sniper2_ServerVehicle_Tank> *GetList();
-    float GetTimeToPlayTurretAnimUntil() const;
-    bool GetTurretAnimDirectionIsLeft() const;
+    // match: 0x015E32D0
+    float GetTimeToPlayTurretAnimUntil() const { return m_fTimeToPlayTurretAnimUntil; }
+    // match: 0x015E3310
+    bool GetTurretAnimDirectionIsLeft() const { return m_bTurretAnimDirectionIsLeft; }
     void SetTimeToPlayTurretAnimUntil(float fTime);
     void SetTurretAnimDirectionIsLeft(bool bDirIsLeft);
     void GetTurretPivotPosition(Asura_Vector_3 &xPosition) const;

@@ -21,7 +21,8 @@ public:
     void FillVehicle(const Sniper2_ServerEntity_Vehicle &xVehicle);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
-    static unsigned char GetNumFields();
+    // match: 0x015E1780
+    static unsigned char GetNumFields() { return Sniper2_Message_ActorPhysicalObject_ClientUpdate::GetNumFields() + 6; }
     float GetVelocity() const;
     float GetAngVelocity() const;
     unsigned int GetMovementMode() const;
@@ -44,14 +45,16 @@ private:
 // pdbx: 0x2483E, 108 bytes
 class Sniper2_Message_Truck_ClientUpdate : public Sniper2_Message_Vehicle_ClientUpdate {
 public:
-    Sniper2_Message_Truck_ClientUpdate();
+    // match: 0x015E1EC0
+    Sniper2_Message_Truck_ClientUpdate() {}
 private:
     Sniper2_Message_Truck_ClientUpdate(const Sniper2_Message_Truck_ClientUpdate &);
 public:
     void FillTruck(const Sniper2_ServerVehicle_Truck &xTruck);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
-    static unsigned char GetNumFields();
+    // match: 0x015E1CF0
+    static unsigned char GetNumFields() { return Sniper2_Message_Vehicle_ClientUpdate::GetNumFields() + 4; }
     void SetMovementAngle(float);
     // match: 0x015EBDF0
     float GetMovementAngle() const { return m_fMovementAngle; }
@@ -77,14 +80,16 @@ private:
 // pdbx: 0x24842, 104 bytes
 class Sniper2_Message_PassengerCar_ClientUpdate : public Sniper2_Message_Vehicle_ClientUpdate {
 public:
-    Sniper2_Message_PassengerCar_ClientUpdate();
+    // match: 0x015E2380
+    Sniper2_Message_PassengerCar_ClientUpdate() {}
 private:
     Sniper2_Message_PassengerCar_ClientUpdate(const Sniper2_Message_PassengerCar_ClientUpdate &);
 public:
     void FillPassengerCar(const Sniper2_ServerVehicle_PassengerCar &xCar);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
-    static unsigned char GetNumFields();
+    // match: 0x015E21E0
+    static unsigned char GetNumFields() { return Sniper2_Message_Vehicle_ClientUpdate::GetNumFields() + 3; }
     void SetMovementAngle(float);
     // match: 0x015F8270
     float GetMovementAngle() const { return m_fMovementAngle; }
@@ -107,14 +112,16 @@ private:
 // pdbx: 0x24848, 136 bytes
 class Sniper2_Message_ArmouredCar_ClientUpdate : public Sniper2_Message_Vehicle_ClientUpdate {
 public:
-    Sniper2_Message_ArmouredCar_ClientUpdate();
+    // match: 0x015E3080
+    Sniper2_Message_ArmouredCar_ClientUpdate() {}
 private:
     Sniper2_Message_ArmouredCar_ClientUpdate(const Sniper2_Message_ArmouredCar_ClientUpdate &);
 public:
     void FillArmouredCar(const Sniper2_ServerVehicle_ArmouredCar &xCar);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
-    static unsigned char GetNumFields();
+    // match: 0x015E2D40
+    static unsigned char GetNumFields() { return Sniper2_Message_Vehicle_ClientUpdate::GetNumFields() + 9; }
     void SetMovementAngle(float);
     float GetMovementAngle() const;
     void SetTargetTurnDirection(Asura_Vector_3 &);
@@ -148,14 +155,16 @@ private:
 // pdbx: 0x2484E, 124 bytes
 class Sniper2_Message_Tank_ClientUpdate : public Sniper2_Message_Vehicle_ClientUpdate {
 public:
-    Sniper2_Message_Tank_ClientUpdate();
+    // match: 0x015E3C50
+    Sniper2_Message_Tank_ClientUpdate() {}
 private:
     Sniper2_Message_Tank_ClientUpdate(const Sniper2_Message_Tank_ClientUpdate &);
 public:
     void FillTank(const Sniper2_ServerVehicle_Tank &xTank);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
-    static unsigned char GetNumFields();
+    // match: 0x015E3990
+    static unsigned char GetNumFields() { return Sniper2_Message_Vehicle_ClientUpdate::GetNumFields() + 8; }
     float GetTimeToPlayTurretAnimUntil() const;
     unsigned int GetTurretAnimIsToTheLeft() const;
     unsigned int GetKnowledgeState() const;

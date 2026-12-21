@@ -27,6 +27,7 @@ public:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     float GetRange() const;
+    // match: 0x015E2950
     const Asura_Hashed_List<Sniper2_Knowledge> *GetList() const { return &m_xVisionList; }
     // match: 0x01453340
     Asura_Hashed_List<Sniper2_Knowledge> *GetList() { return &m_xVisionList; }
