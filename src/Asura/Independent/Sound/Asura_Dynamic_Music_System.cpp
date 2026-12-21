@@ -1076,111 +1076,111 @@ void Asura_Dynamic_Music_ActiveTrack::CreateVoicesPostStateLoad()
 
 // match: 0x011A1D10
 void Asura_Dynamic_Music_ActiveTrack::Debug_RenderInfo(Asura_Vector_2 xTopLeft, Asura_Vector_2 xBottomRight, const bool bReducedInfo)
-{
-    float fProgMaxWidth;
-    int iPlaySeconds;
-    float fProgress;
-    unsigned int uProgressChars;
-    float fPlayTime;
-    float fProgWidth;
-    unsigned int uMinorCol;
-    unsigned int uMajorCol;
-    int iPlayMinutes;
-    int iOutroMinutes;
-    int iBodyMinutes;
-    int iBodySeconds;
-    int iOutroSeconds;
-    uProgressChars = 8u;
-    uMajorCol = Asura_Audio_Debug::GetColour1(1.0f);
-    uMinorCol = Asura_Audio_Debug::GetColour2(1.0f);
+{ unsigned int uProgressChars;
+    uProgressChars = 8;
+    const unsigned int uMajorCol = Asura_Audio_Debug::GetColour1(1.0f);
+    const unsigned int uMinorCol = Asura_Audio_Debug::GetColour2(1.0f);
+
     Asura_Vector_2 xPos(xTopLeft);
-    if (m_pxTrackData == NULL) {
+
+    if (!m_pxTrackData) {
+
         Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "Track has not been prepared");
         return;
     }
     Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, m_pxTrackData->m_xName.GetString());
+
     xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
     xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
+
     if (!IsPlaying()) {
+
         Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "Not Playing");
         return;
     }
+
     if (!bReducedInfo) {
-        iBodyMinutes = (int)(GetBodyTime() / 60.0f);
-        iBodySeconds = (int)GetBodyTime() % 60;
-        iOutroMinutes = (int)(GetOutroTime() / 60.0f);
-        iOutroSeconds = (int)GetOutroTime() % 60;
+
+
+
+        const int iBodyMinutes = (int)(GetBodyTime() / 60.0f);
+        const int iBodySeconds = (int)GetBodyTime() % 60;
+
+        const int iOutroMinutes = (int)(GetOutroTime() / 60.0f);
+        const int iOutroSeconds = (int)GetOutroTime() % 60;
+
         Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "Loop start/end : %02d:%02d / %02d:%02d ", iBodyMinutes, iBodySeconds, iOutroMinutes, iOutroSeconds);
+
         xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
+
+        Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "BPM/BPB/Volume : %.2f / %d / %.2f", m_pxTrackData->m_fBPM, m_pxTrackData->m_iBeatsPerBar, m_pxTrackData->m_fVolume);
+
         xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
         xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
     }
-    fPlayTime = GetPlayTime();
-    iPlayMinutes = (int)(fPlayTime / 60.0f);
-    iPlaySeconds = (int)fPlayTime % 60;
+
+
+
+    const float fPlayTime = GetPlayTime();
+    const int iPlayMinutes = (int)(fPlayTime / 60.0f);
+    const int iPlaySeconds = (int)fPlayTime % 60;
+
     Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "Play Pos       : %02d:%02d", iPlayMinutes, iPlaySeconds);
+
     if (bReducedInfo) {
+
         return;
     }
+
     xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
+
+
+
+    Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "Next bar       : %1.1f", GetNextBarBoundry() - fPlayTime);
+
     xPos.x = xBottomRight.x - Asura_Primitive_Render::GetDebugFontWidth() * 10.0f;
-    fProgMaxWidth = Asura_Primitive_Render::GetDebugFontWidth() * 8.0f;
-    fProgress = (GetNextBarBoundry() - fPlayTime) / GetBarDuration();
-    fProgWidth = fProgMaxWidth * fProgress;
+
+    const float fProgMaxWidth = Asura_Primitive_Render::GetDebugFontWidth() * 8.0f;
+    float fProgress = (GetNextBarBoundry() - fPlayTime) / GetBarDuration();
+    float fProgWidth = fProgMaxWidth * fProgress;
+
     Asura_Primitive_Render::DrawRectangleScreen(Asura_Vector_2(xPos.x, xPos.y + 1.0f), Asura_Vector_2(xPos.x + fProgMaxWidth, Asura_Primitive_Render::GetDebugFontHeight() - 2.0f + xPos.y), uMinorCol);
     Asura_Primitive_Render::DrawRectangleScreen(Asura_Vector_2(xPos.x, xPos.y + 1.0f), Asura_Vector_2(xPos.x + fProgWidth, Asura_Primitive_Render::GetDebugFontHeight() - 2.0f + xPos.y), uMajorCol);
+
     xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
     xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
+
+
+
     xPos.x = xTopLeft.x;
     Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "Base volume");
+
     xPos.x = xBottomRight.x - Asura_Primitive_Render::GetDebugFontWidth() * 10.0f;
+
     fProgress = m_pxTrackData->m_fVolume;
     fProgWidth = fProgMaxWidth * fProgress;
+
     Asura_Primitive_Render::DrawRectangleScreen(Asura_Vector_2(xPos.x, xPos.y + 1.0f), Asura_Vector_2(xPos.x + fProgMaxWidth, Asura_Primitive_Render::GetDebugFontHeight() - 2.0f + xPos.y), uMinorCol);
     Asura_Primitive_Render::DrawRectangleScreen(Asura_Vector_2(xPos.x, xPos.y + 1.0f), Asura_Vector_2(xPos.x + fProgWidth, Asura_Primitive_Render::GetDebugFontHeight() - 2.0f + xPos.y), uMajorCol);
+
     xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
     xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
-    for (unsigned int uLayer = 0; uLayer < 3u; uLayer++) {
+
+    for (unsigned int uLayer = 0; uLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; uLayer++) {
+
         xPos.x = xTopLeft.x;
         Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "%s volume", Asura_Dynamic_Music_System::GetLayerName(uLayer));
+
         xPos.x = xBottomRight.x - Asura_Primitive_Render::GetDebugFontWidth() * 10.0f;
+
         fProgress = m_fLayerVolumes[uLayer];
         fProgWidth = fProgMaxWidth * fProgress;
+
         Asura_Primitive_Render::DrawRectangleScreen(Asura_Vector_2(xPos.x, xPos.y + 1.0f), Asura_Vector_2(xPos.x + fProgMaxWidth, Asura_Primitive_Render::GetDebugFontHeight() - 2.0f + xPos.y), uMinorCol);
         Asura_Primitive_Render::DrawRectangleScreen(Asura_Vector_2(xPos.x, xPos.y + 1.0f), Asura_Vector_2(xPos.x + fProgWidth, Asura_Primitive_Render::GetDebugFontHeight() - 2.0f + xPos.y), uMajorCol);
+
         xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
