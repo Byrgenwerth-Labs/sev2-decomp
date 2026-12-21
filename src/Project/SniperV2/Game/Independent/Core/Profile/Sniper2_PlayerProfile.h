@@ -49,6 +49,8 @@ public:
     void SetSoundSettings(const Sniper2_SoundSettings &xSoundSettings);
     void SetControlsSettings(const Sniper2_ControlsSettings &xControlsSettings);
     void SetGeneralGameSettings(const Sniper2_GeneralGameSettings &xGeneralGameSettings);
+    // match: 0x01505720
+    // Sniper2_PlayerProfile::GetLocalStats
     Sniper2_PlayerStats &GetLocalStats() { return m_xLocalStats; }
     const Sniper2_PlayerStats &GetLocalStats() const;
     void SetFPKeyMappings(Asura_ControlMap &xFPControlMap);
