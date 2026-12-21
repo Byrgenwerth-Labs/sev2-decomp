@@ -19,6 +19,88 @@
 #include "Rendering/Asura_Render.h"
 #include "Rendering/Asura_Primitive_Render.h"
 
+// data: 0x01994AB4
+static const float fTWIST_FRICTION_SCALE = 0.1f;
+// data: 0x01994AB8
+static const float fMOTIONLESS_SPEED_THRESHOLD = 0.005f;
+// data: 0x01994ABC
+static const float fMOTIONLESS_ANGULAR_SPEED_THRESHOLD = 0.005f;
+// data: 0x01994AC0
+static const float fMOTIONLESS_TIME_THRESHOLD = 0.75f;
+// data: 0x01994AC4
+static const float fAXIALLYALIGNED_DIST_THRESHOLD = 0.005f;
+// data: 0x01994AC8
+static const float fAXIALLYALIGNED_MOVEMENT_THRESHOLD = 0.00001f;
+// data: 0x01994ACC
+static const float fPRECOLLISION_MOVEMENT_THRESHOLD = 0.0001f;
+// data: 0x01994AD0
+static const float fPOSTCOLLISION_MOVEMENT_THRESHOLD = 0.00001f;
+// data: 0x01994AD4
+static const float fVERTICAL_BOUNDARY = 0.707106769f;
+// data: 0x01994AD8
+static const float fEDGE_AS_FLOOR_THRESHOLD = 0.9848f;
+// data: 0x01994ADC
+static const float fDEFAULT_AIR_DRAG = 0.999f;
+// data: 0x01994AE0
+static const float fDEFAULT_ELASTICITY = 0.5f;
+// data: 0x01994AE4
+static const float fDEFAULT_FRICTION = 1.0f;
+// data: 0x01994AE8
+static const float fDEFAULT_ANGULAR_DRAG = 0.99f;
+// data: 0x01994AEC
+static const float fSELF_RIGHTING_CONSTRAINT = 0.195090294f;
+// data: 0x01994AF0
+static const float fASURA_PHYSICS_ACTOR_MOVEMENT_DEADZONE = 0.0004f;
+// data: 0x01994AF4
+static const float fACTOR_SLIDE_OFF_MOVEMENT_OVERRIDE_SPEED = 0.025f;
+// data: 0x01994AF8
+static const float fACTOR_SLIDE_OFF_JUMP_SPEED_LIMIT = 10.0f;
+// data: 0x01A2FC3C
+static bool dbg_bDrawEdges = true;
+// data: 0x01A2FC3D
+static bool dbg_bPhysicsCullDebugRender = true;
+// data: 0x01A2FC40
+static float dbg_fActorVehicle_MaxSquareExtent = 2.0f;
+// data: 0x01A2FC44
+static float dbg_fActorVehicle_AngularVelModifier = 0.8f;
+// data: 0x01A2FC48
+static float dbg_fActorVehicle_CoMDistanceShift = 0.75f;
+// data: 0x01A2FC4C
+static float dbg_fActorVehicle_GroundingSpeed = 0.005f;
+// data: 0x01A2FC50
+static float dbg_fActorVehicle_GroundTestDistanceModifier = 0.026f;
+// data: 0x01A2FC54
+static float dbg_fActorVehicle_GroundTestDistanceDelta = 0.001f;
+// data: 0x01A2FC58
+static float dbg_fActorVehicle_GroundAlignmentDeadZone = 0.0005f;
+// data: 0x01A2FC5C
+static float dbg_fActorVehicle_UpDistance = 0.01f;
+// data: 0x01A2FC60
+static float dbg_fActorVehicle_DownDistance = 0.025f;
+// data: 0x01A2FC64
+static float dbg_fActorVehicle_AngleTestX = 0.005f;
+// data: 0x01A2FC68
+static float dbg_fActorVehicle_AngleTestZ = 0.005f;
+// data: 0x01A2FC6C
+static float dbg_fActorVehicle_CoMDistanceShiftZ = 0.5f;
+// data: 0x01A2FC70
+static float dbg_fActorVehicle_SelfRightingDeltaAng = 0.006f;
+// data: 0x01A2FC74
+static float dbg_fActorVehicle_SelfRightingCosine = 0.5f;
+// data: 0x01A2FC78
+static float dbg_fActorVehicle_SelfRightingSine = 0.866f;
+// data: 0x01A2FC7C
+static float dbg_fPhysicsMaxDebugRenderDist = 50.0f;
+// data: 0x01BD17E8
+static bool dbg_bOnlyUseLinearProjection = false;
+// data: 0x01BD17EC
+static float dbg_fActorVehicle_CoMDistanceShiftY = 0.0f;
+// data: 0x01BD17F0
+Asura_Physics_RigidBodyInstance *Asura_Physics_RigidBodyInstance::s_pxDynamicList = NULL;
+// data: 0x01BD17F4
+Asura_Physics_RigidBodyInstance *Asura_Physics_RigidBodyInstance::s_pxExternallyControlledList = NULL;
+// data: 0x01BD17F8
+Asura_Physics_RigidBodyInstance *Asura_Physics_RigidBodyInstance::s_pxStaticList = NULL;
 
 
 
@@ -122,93 +204,12 @@
 
 
 
+// data: 0x01BD1818
+Asura_TrackingHandlePool<Asura_Physics_RigidBodyInstance> Asura_Physics_RigidBodyInstance::s_xInstancePool(8, 0);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// data: 0x01BD1824
+Asura_ResizingMempool g_xObjectCollisionReportsPool(16u, sizeof(Asura_Physics_ObjectCollisionReport), __FILE__, __LINE__);
+Asura_ResizingMempool g_xEnvironmentCollisionReportsPool(16u, sizeof(Asura_Physics_EnvironmentCollisionReport), __FILE__, __LINE__);
 
 
 
@@ -480,16 +481,13 @@
 
 
 // match: 0x0111D100
-// Asura_Physics_RigidBodyInstance::Initialise
 void Asura_Physics_RigidBodyInstance::Initialise()
 {
     Asura_Physics_RigidBodyInstance::s_pxDynamicList = NULL;
     Asura_Physics_RigidBodyInstance::s_pxExternallyControlledList = NULL;
     Asura_Physics_RigidBodyInstance::s_pxStaticList = NULL;
 }
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::Reset is line 492, but line 489 is the first free one
 // match: 0x0111D160
-// Asura_Physics_RigidBodyInstance::Reset
 void Asura_Physics_RigidBodyInstance::Reset()
 {
     ASURA_ASSERT(s_pxDynamicList == 0, "Code bug: list error");
@@ -502,13 +500,14 @@ void Asura_Physics_RigidBodyInstance::Reset()
 
     Asura_Physics_RigidBodyInstance::ResetAllCollisionReports();
 }
+
+
+
 // match: 0x0111D300
-// Asura_Physics_RigidBodyInstance::Shutdown
 void Asura_Physics_RigidBodyInstance::Shutdown()
 {
     Asura_Physics_RigidBodyInstance::Reset();
 }
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::ResetAllCollisionReports is line 513, but line 510 is the first free one
 
 
 
@@ -516,7 +515,6 @@ void Asura_Physics_RigidBodyInstance::Shutdown()
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::InitialiseInstanceAfterCreation is line 520, but line 518 is the first free one
 
 
 
@@ -628,7 +626,6 @@ void Asura_Physics_RigidBodyInstance::Shutdown()
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::SetInvMass is line 633, but line 630 is the first free one
 
 
 
@@ -648,7 +645,6 @@ void Asura_Physics_RigidBodyInstance::Shutdown()
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::CalculateInvInertiaTensorDiagonal is line 640, but line 650 is the first free one
 
 
 
@@ -737,7 +733,6 @@ void Asura_Physics_RigidBodyInstance::Shutdown()
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::CalculateWorldInvInertiaTensor is line 742, but line 739 is the first free one
 
 
 
@@ -766,7 +761,6 @@ void Asura_Physics_RigidBodyInstance::Shutdown()
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::UpdateGameTimeScaledDrag is line 764, but line 768 is the first free one
 
 
 
@@ -780,12 +774,7 @@ void Asura_Physics_RigidBodyInstance::Shutdown()
 
 
 
-
-
-
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::CalculateGameTimeScaledLinearDrag is line 780, but line 785 is the first free one
 // match: 0x0111E420
-// Asura_Physics_RigidBodyInstance::CalculateGameTimeScaledLinearDrag
 void Asura_Physics_RigidBodyInstance::CalculateGameTimeScaledLinearDrag(float fGameTimeScale)
 {
     // pdbx: partial lift (4 of 11 instructions unrecognised)
@@ -794,9 +783,7 @@ void Asura_Physics_RigidBodyInstance::CalculateGameTimeScaledLinearDrag(float fG
     // unrec +0x0036: call 0x111e4a0
     // unrec +0x0041: fstp dword ptr [eax + 0x11c]
 } // pdbx: the closing brace's line entry is line 782
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::CalculateGameTimeScaledAngularDrag is line 785, but line 796 is the first free one
 // match: 0x0111E500
-// Asura_Physics_RigidBodyInstance::CalculateGameTimeScaledAngularDrag
 void Asura_Physics_RigidBodyInstance::CalculateGameTimeScaledAngularDrag(float fGameTimeScale)
 {
     // pdbx: partial lift (4 of 11 instructions unrecognised)
@@ -805,16 +792,12 @@ void Asura_Physics_RigidBodyInstance::CalculateGameTimeScaledAngularDrag(float f
     // unrec +0x0036: call 0x111e4a0
     // unrec +0x0041: fstp dword ptr [eax + 0x120]
 } // pdbx: the closing brace's line entry is line 787
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::GetInvInertiaTensorDiagonal is line 792, but line 807 is the first free one
 // match: 0x0111E580
-// Asura_Physics_RigidBodyInstance::GetInvInertiaTensorDiagonal
 const Asura_AMatrix3x3 &Asura_Physics_RigidBodyInstance::GetInvInertiaTensorDiagonal() const
 {
     return m_xBodyState.m_xWorldInvInertiaTensor;
 } // pdbx: the closing brace's line entry is line 794
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::GetRestFrameDisplacement is line 797, but line 814 is the first free one
 // match: 0x0111E5C0
-// Asura_Physics_RigidBodyInstance::GetRestFrameDisplacement
 void Asura_Physics_RigidBodyInstance::GetRestFrameDisplacement(Asura_Vector_3 &xDisplacement) const
 {
     if (m_pxRestFrame != NULL) {
@@ -823,9 +806,7 @@ void Asura_Physics_RigidBodyInstance::GetRestFrameDisplacement(Asura_Vector_3 &x
     }
     xDisplacement = Asura_Maths::ZeroVector3;
 } // pdbx: the closing brace's line entry is line 806
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::CreateDynamicInstance is line 809, but line 825 is the first free one
 // match: 0x0111E640
-// Asura_Physics_RigidBodyInstance::CreateDynamicInstance
 int Asura_Physics_RigidBodyInstance::CreateDynamicInstance()
 {
     // pdbx: partial lift (2 of 44 instructions unrecognised)
@@ -845,9 +826,9 @@ int Asura_Physics_RigidBodyInstance::CreateDynamicInstance()
     pxInstance->InitialiseInstanceAfterCreation(iHandle);
     return iHandle;
 } // pdbx: the closing brace's line entry is line 830
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::CreateStaticInstance is line 833, but line 847 is the first free one
+
+
 // match: 0x0111E750
-// Asura_Physics_RigidBodyInstance::CreateStaticInstance
 int Asura_Physics_RigidBodyInstance::CreateStaticInstance()
 {
     // pdbx: partial lift (2 of 50 instructions unrecognised)
@@ -869,9 +850,14 @@ int Asura_Physics_RigidBodyInstance::CreateStaticInstance()
     Asura_Physics_Broadphase_System::NotifyOfChangeToStaticObjects();
     return iHandle;
 } // pdbx: the closing brace's line entry is line 859
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::CreateExternallyControlledInstance is line 862, but line 871 is the first free one
+
+
+
+
+
+
+
 // match: 0x0111E880
-// Asura_Physics_RigidBodyInstance::CreateExternallyControlledInstance
 int Asura_Physics_RigidBodyInstance::CreateExternallyControlledInstance()
 {
     // pdbx: partial lift (2 of 49 instructions unrecognised)
@@ -892,7 +878,6 @@ int Asura_Physics_RigidBodyInstance::CreateExternallyControlledInstance()
     pxInstance->m_uAllBitFlags = pxInstance->m_uAllBitFlags | 64;
     return iHandle;
 } // pdbx: the closing brace's line entry is line 885
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::CreateVehicle is line 889, but line 894 is the first free one
 
 
 
@@ -901,9 +886,11 @@ int Asura_Physics_RigidBodyInstance::CreateExternallyControlledInstance()
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::Destroy is line 895, but line 903 is the first free one
+
+
+
+
 // match: 0x0111EA50
-// Asura_Physics_RigidBodyInstance::Destroy
 void Asura_Physics_RigidBodyInstance::Destroy(const int iHandle)
 {
     Asura_Physics_RigidBodyInstance *pxInstance;
@@ -952,9 +939,20 @@ void Asura_Physics_RigidBodyInstance::Destroy(const int iHandle)
     Asura_Physics_RigidBodyInstance::s_xInstancePool.Deallocate(iHandle);
 
 }
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::FlushCachedData is line 957, but line 954 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0111EC80
-// Asura_Physics_RigidBodyInstance::FlushCachedData
 void Asura_Physics_RigidBodyInstance::FlushCachedData()
 {
     m_xContactClusterList.Reset();
@@ -963,9 +961,9 @@ void Asura_Physics_RigidBodyInstance::FlushCachedData()
 
     ClearCollisionReports();
 }
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::FlushCachedDataForAllInstances is line 968, but line 965 is the first free one
+
+
 // match: 0x0111ED00
-// Asura_Physics_RigidBodyInstance::FlushCachedDataForAllInstances
 void Asura_Physics_RigidBodyInstance::FlushCachedDataForAllInstances()
 {
     Asura_TrackingHandlePool_Iterator<Asura_Physics_RigidBodyInstance> xIt = Asura_Physics_RigidBodyInstance::s_xInstancePool.GetIterator();
@@ -974,7 +972,6 @@ void Asura_Physics_RigidBodyInstance::FlushCachedDataForAllInstances()
         xIt.GetCurrentPointer()->FlushCachedData();
     }
 } // pdbx: the closing brace's line entry is line 974
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::GetHalfExtents is line 977, but line 976 is the first free one
 
 
 
@@ -991,7 +988,6 @@ void Asura_Physics_RigidBodyInstance::FlushCachedDataForAllInstances()
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::GetSupportFeature is line 984, but line 993 is the first free one
 
 
 
@@ -1139,7 +1135,6 @@ void Asura_Physics_RigidBodyInstance::FlushCachedDataForAllInstances()
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::InitialiseFromDefinition is line 1113, but line 1141 is the first free one
 
 
 
@@ -1153,108 +1148,66 @@ void Asura_Physics_RigidBodyInstance::FlushCachedDataForAllInstances()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::GetVelocitiesOfBody is line 1153, but line 1170 is the first free one
 // match: 0x01120350
-// Asura_Physics_RigidBodyInstance::GetVelocitiesOfBody
 void Asura_Physics_RigidBodyInstance::GetVelocitiesOfBody(Asura_AVector3 &xLinearVelocity, Asura_AVector3 &xAngularVelocity) const
 {
     xLinearVelocity = m_xBodyState.m_xLinearVelocity;
     xAngularVelocity = m_xBodyState.m_xAngularVelocity;
 } // pdbx: the closing brace's line entry is line 1156
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::CalculateVelocityOfPointOnBody is line 1159, but line 1178 is the first free one
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::SetVelocitiesOfBody is line 1164, but line 1193 is the first free one
 // match: 0x01120510
-// Asura_Physics_RigidBodyInstance::SetVelocitiesOfBody
 void Asura_Physics_RigidBodyInstance::SetVelocitiesOfBody(const Asura_AVector3 &xLinearVelocity, const Asura_AVector3 &xAngularVelocity)
 {
     m_xBodyState.m_xLinearVelocity = xLinearVelocity;
     m_xBodyState.m_xAngularVelocity = xAngularVelocity;
 } // pdbx: the closing brace's line entry is line 1167
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::SetAngularVelocityOfBody is line 1170, but line 1201 is the first free one
 // match: 0x01120590
-// Asura_Physics_RigidBodyInstance::SetAngularVelocityOfBody
 void Asura_Physics_RigidBodyInstance::SetAngularVelocityOfBody(const Asura_AVector3 &xAngularVelocity)
 {
     m_xBodyState.m_xAngularVelocity = xAngularVelocity;
 } // pdbx: the closing brace's line entry is line 1172
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::SetLinearVelocityOfBody is line 1175, but line 1208 is the first free one
 // match: 0x011205F0
-// Asura_Physics_RigidBodyInstance::SetLinearVelocityOfBody
 void Asura_Physics_RigidBodyInstance::SetLinearVelocityOfBody(const Asura_AVector3 &xLinearVelocity)
 {
     m_xBodyState.m_xLinearVelocity = xLinearVelocity;
 } // pdbx: the closing brace's line entry is line 1177
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::ZeroMomentum is line 1181, but line 1215 is the first free one
+
 // match: 0x01120650
-// Asura_Physics_RigidBodyInstance::ZeroMomentum
 void Asura_Physics_RigidBodyInstance::ZeroMomentum()
 {
     m_xBodyState.m_xLinearVelocity.Zero();
     m_xBodyState.m_xAngularVelocity.Zero();
     m_xJumpVelocity.Zero();
 } // pdbx: the closing brace's line entry is line 1186
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::ZeroAngularMomentum is line 1189, but line 1224 is the first free one
+
 // match: 0x011206D0
-// Asura_Physics_RigidBodyInstance::ZeroAngularMomentum
 void Asura_Physics_RigidBodyInstance::ZeroAngularMomentum()
 {
     Asura_AVector3 xZeroVector;
     xZeroVector.Zero();
     SetAngularVelocityOfBody(xZeroVector);
 } // pdbx: the closing brace's line entry is line 1193
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::ZeroLinearMomentum is line 1196, but line 1233 is the first free one
 // match: 0x01120780
-// Asura_Physics_RigidBodyInstance::ZeroLinearMomentum
 void Asura_Physics_RigidBodyInstance::ZeroLinearMomentum()
 {
     Asura_AVector3 xZeroVector;
     xZeroVector.Zero();
     SetLinearVelocityOfBody(xZeroVector);
 } // pdbx: the closing brace's line entry is line 1200
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::GetGravityScale is line 1203, but line 1242 is the first free one
 // match: 0x01120830
-// Asura_Physics_RigidBodyInstance::GetGravityScale
 float Asura_Physics_RigidBodyInstance::GetGravityScale() const
 {
     return m_fGravityScale;
 } // pdbx: the closing brace's line entry is line 1205
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::SetGravityScale is line 1207, but line 1249 is the first free one
 // match: 0x01120870
-// Asura_Physics_RigidBodyInstance::SetGravityScale
 void Asura_Physics_RigidBodyInstance::SetGravityScale(float fGravityScale)
 {
     m_fGravityScale = fGravityScale;
 } // pdbx: the closing brace's line entry is line 1209
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::GetGravityDirection is line 1212, but line 1256 is the first free one
 
 
 
@@ -1264,22 +1217,19 @@ void Asura_Physics_RigidBodyInstance::SetGravityScale(float fGravityScale)
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::GetOwnGravityDirection is line 1224, but line 1266 is the first free one
+
+
 // match: 0x01120930
-// Asura_Physics_RigidBodyInstance::GetOwnGravityDirection
 const Asura_AVector3 &Asura_Physics_RigidBodyInstance::GetOwnGravityDirection() const
 {
     return m_xOwnGravityDirection;
 } // pdbx: the closing brace's line entry is line 1226
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::SetOwnGravityDirection is line 1229, but line 1273 is the first free one
 // match: 0x01120970
-// Asura_Physics_RigidBodyInstance::SetOwnGravityDirection
 void Asura_Physics_RigidBodyInstance::SetOwnGravityDirection(const Asura_AVector3 &xDirection)
 {
     m_xOwnGravityDirection = xDirection;
     m_xOwnGravityDirection.Normalise();
 } // pdbx: the closing brace's line entry is line 1233
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::SetDrag is line 1236, but line 1281 is the first free one
 
 
 
@@ -1290,7 +1240,6 @@ void Asura_Physics_RigidBodyInstance::SetOwnGravityDirection(const Asura_AVector
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::SetAngularDrag is line 1255, but line 1292 is the first free one
 
 
 
@@ -1301,7 +1250,6 @@ void Asura_Physics_RigidBodyInstance::SetOwnGravityDirection(const Asura_AVector
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::MoveBase is line 1274, but line 1303 is the first free one
 
 
 
@@ -1394,9 +1342,59 @@ void Asura_Physics_RigidBodyInstance::SetOwnGravityDirection(const Asura_AVector
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::Integrate is line 1399, but line 1396 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01121310
-// Asura_Physics_RigidBodyInstance::Integrate
 void Asura_Physics_RigidBodyInstance::Integrate(const Asura_AVector3 &xLinearVelocity, const Asura_AVector3 &xAngularVelocity)
 {
     m_xBodyState.m_xCentreOfMass += xLinearVelocity;
@@ -1409,7 +1407,6 @@ void Asura_Physics_RigidBodyInstance::Integrate(const Asura_AVector3 &xLinearVel
 
     CalculateWorldInvInertiaTensor();
 }
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::PreMoveActor is line 1414, but line 1411 is the first free one
 
 
 
@@ -1433,7 +1430,6 @@ void Asura_Physics_RigidBodyInstance::Integrate(const Asura_AVector3 &xLinearVel
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::MoveActor is line 1438, but line 1435 is the first free one
 
 
 
@@ -2549,34 +2545,7 @@ void Asura_Physics_RigidBodyInstance::Integrate(const Asura_AVector3 &xLinearVel
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::SetOrientation is line 2550, but line 2576 is the first free one
 // match: 0x01125760
-// Asura_Physics_RigidBodyInstance::SetOrientation
 void Asura_Physics_RigidBodyInstance::SetOrientation(const Asura_AMatrix3x3 &xNewOrientation, bool bRotateAroundCentreOfMass)
 {
     if (IsStatic()) {
@@ -2606,7 +2575,6 @@ void Asura_Physics_RigidBodyInstance::SetOrientation(const Asura_AMatrix3x3 &xNe
     }
     SetCollisionTestAABB(false);
 } // pdbx: the closing brace's line entry is line 2590
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::SetPosition is line 2593, but line 2608 is the first free one
 
 
 
@@ -2694,7 +2662,6 @@ void Asura_Physics_RigidBodyInstance::SetOrientation(const Asura_AMatrix3x3 &xNe
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::TeleportTo is line 2670, but line 2696 is the first free one
 
 
 
@@ -2728,9 +2695,34 @@ void Asura_Physics_RigidBodyInstance::SetOrientation(const Asura_AMatrix3x3 &xNe
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::WakeUp is line 2727, but line 2730 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01126050
-// Asura_Physics_RigidBodyInstance::WakeUp
 void Asura_Physics_RigidBodyInstance::WakeUp()
 {
     Asura_Physics_Constraint_ListNode<Asura_Physics_Constraint *> *pxConstraintNode;
@@ -2745,14 +2737,16 @@ void Asura_Physics_RigidBodyInstance::WakeUp()
         pxConstraintNode->GetData()->WakeUp();
     }
 } // pdbx: the closing brace's line entry is line 2742
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::HasContacts is line 2747, but line 2747 is the first free one
+
+
+
+
+
 // match: 0x01126120
-// Asura_Physics_RigidBodyInstance::HasContacts
 bool Asura_Physics_RigidBodyInstance::HasContacts() const
 {
     return false;
 } // pdbx: the closing brace's line entry is line 2749
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::TestForNewContacts is line 2754, but line 2754 is the first free one
 
 
 
@@ -2791,7 +2785,6 @@ bool Asura_Physics_RigidBodyInstance::HasContacts() const
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::TestForNewContacts_OBB is line 2796, but line 2793 is the first free one
 
 
 
@@ -2844,7 +2837,6 @@ bool Asura_Physics_RigidBodyInstance::HasContacts() const
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::TestForNewContacts_SphereStack is line 2849, but line 2846 is the first free one
 
 
 
@@ -2999,7 +2991,6 @@ bool Asura_Physics_RigidBodyInstance::HasContacts() const
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::TestForNewContacts_ObjectVertices is line 3004, but line 3001 is the first free one
 
 
 
@@ -3105,7 +3096,6 @@ bool Asura_Physics_RigidBodyInstance::HasContacts() const
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::TestForNewContacts_Edges is line 3110, but line 3107 is the first free one
 
 
 
@@ -3242,7 +3232,6 @@ bool Asura_Physics_RigidBodyInstance::HasContacts() const
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::TestForNewContacts_EnvironmentVertices is line 3233, but line 3244 is the first free one
 
 
 
@@ -3818,7 +3807,6 @@ bool Asura_Physics_RigidBodyInstance::HasContacts() const
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::CalculateAllCollisionResponses is line 3823, but line 3820 is the first free one
 
 
 
@@ -4081,9 +4069,19 @@ bool Asura_Physics_RigidBodyInstance::HasContacts() const
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::AddContactPosition is line 4086, but line 4083 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0112A170
-// Asura_Physics_RigidBodyInstance::AddContactPosition
 void Asura_Physics_RigidBodyInstance::AddContactPosition(const Asura_AVector3 &xPosition, const Asura_AVector3 &xNormal, float fPenetration)
 {
     // pdbx: partial lift (1 of 21 instructions unrecognised)
@@ -4108,9 +4106,9 @@ void Asura_Physics_RigidBodyInstance::AddContactPosition(const Asura_AVector3 &x
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::ClearObstructionFlags is line 4113, but line 4110 is the first free one
+
+
 // match: 0x0112A2F0
-// Asura_Physics_RigidBodyInstance::ClearObstructionFlags
 void Asura_Physics_RigidBodyInstance::ClearObstructionFlags()
 {
     if (Asura_Physics_System::IsFirstUpdateThisFrame()) {
@@ -4121,7 +4119,6 @@ void Asura_Physics_RigidBodyInstance::ClearObstructionFlags()
         m_uAllBitFlags = m_uAllBitFlags & 0xFBFFFFFF;
     }
 }
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::HandleOrientationConstraints is line 4126, but line 4123 is the first free one
 
 
 
@@ -4238,7 +4235,6 @@ void Asura_Physics_RigidBodyInstance::ClearObstructionFlags()
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::SetCollisionTestAABB is line 4242, but line 4240 is the first free one
 
 
 
@@ -4360,7 +4356,6 @@ void Asura_Physics_RigidBodyInstance::ClearObstructionFlags()
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::CalculateRenderingPosition is line 4311, but line 4362 is the first free one
 
 
 
@@ -4370,7 +4365,6 @@ void Asura_Physics_RigidBodyInstance::ClearObstructionFlags()
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::IsWideAwake is line 4318, but line 4372 is the first free one
 
 
 
@@ -4385,7 +4379,6 @@ void Asura_Physics_RigidBodyInstance::ClearObstructionFlags()
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::CheckSleepStatus is line 4328, but line 4387 is the first free one
 
 
 
@@ -4398,53 +4391,11 @@ void Asura_Physics_RigidBodyInstance::ClearObstructionFlags()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::GetPositionOnInstanceFace is line 4392, but line 4424 is the first free one
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::GetInstanceFaceNormal is line 4396, but line 4439 is the first free one
 // match: 0x0112B960
-// Asura_Physics_RigidBodyInstance::GetInstanceFaceNormal
 void Asura_Physics_RigidBodyInstance::GetInstanceFaceNormal(Asura_AVector3 &xNormal, const unsigned int uFace)
 {
     xNormal = m_pxDefinition->m_pxObjectMesh->GetFaceNormal(uFace) * m_xBodyState.m_xOrientation;
 } // pdbx: the closing brace's line entry is line 4398
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::GetExtentsAlongAxis is line 4401, but line 4446 is the first free one
 
 
 
@@ -4458,46 +4409,7 @@ void Asura_Physics_RigidBodyInstance::GetInstanceFaceNormal(Asura_AVector3 &xNor
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::GetCentreAndHalfExtentAlongAxis is line 4414, but line 4497 is the first free one
 // match: 0x0112BC00
-// Asura_Physics_RigidBodyInstance::GetCentreAndHalfExtentAlongAxis
 void Asura_Physics_RigidBodyInstance::GetCentreAndHalfExtentAlongAxis(const Asura_AVector3 &xAxis, float &fCentre, float &fHalfExtent) const
 {
     // pdbx: partial lift (39 of 71 instructions unrecognised)
@@ -4542,9 +4454,7 @@ void Asura_Physics_RigidBodyInstance::GetCentreAndHalfExtentAlongAxis(const Asur
     // unrec +0x0122: fstp dword ptr [eax]
     fCentre = GetCollisionMeshCentre() * xAxis;
 } // pdbx: the closing brace's line entry is line 4421
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::SetIgnore is line 4424, but line 4544 is the first free one
 // match: 0x0112BDA0
-// Asura_Physics_RigidBodyInstance::SetIgnore
 void Asura_Physics_RigidBodyInstance::SetIgnore(bool bIgnore)
 {
     m_uAllBitFlags = m_uAllBitFlags & 0xFFFFFFFB | (bIgnore & 1) << 2;
@@ -4555,9 +4465,7 @@ void Asura_Physics_RigidBodyInstance::SetIgnore(bool bIgnore)
         Asura_Physics_Broadphase_System::NotifyOfChangeToStaticObjects();
     }
 } // pdbx: the closing brace's line entry is line 4440
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::SetUseAsRestFrame is line 4443, but line 4557 is the first free one
 // match: 0x0112BE40
-// Asura_Physics_RigidBodyInstance::SetUseAsRestFrame
 void Asura_Physics_RigidBodyInstance::SetUseAsRestFrame(bool bUseAsRestFrame)
 {
     // pdbx: partial lift (3 of 21 instructions unrecognised)
@@ -4571,9 +4479,7 @@ void Asura_Physics_RigidBodyInstance::SetUseAsRestFrame(bool bUseAsRestFrame)
     // unrec +0x005F: je 0x112bea9
     DestroyOwnRestFrame();
 } // pdbx: the closing brace's line entry is line 4467
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::LinkToRestFrame is line 4469, but line 4573 is the first free one
 // match: 0x0112BEE0
-// Asura_Physics_RigidBodyInstance::LinkToRestFrame
 void Asura_Physics_RigidBodyInstance::LinkToRestFrame(Asura_Physics_RestFrame *pxRestFrame)
 {
     if (m_pxRestFrame == pxRestFrame) {
@@ -4583,9 +4489,7 @@ void Asura_Physics_RigidBodyInstance::LinkToRestFrame(Asura_Physics_RestFrame *p
     pxRestFrame->Link();
     m_pxRestFrame = pxRestFrame;
 } // pdbx: the closing brace's line entry is line 4476
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::UnlinkFromRestFrame is line 4479, but line 4585 is the first free one
 // match: 0x0112BF60
-// Asura_Physics_RigidBodyInstance::UnlinkFromRestFrame
 void Asura_Physics_RigidBodyInstance::UnlinkFromRestFrame()
 {
     if (m_pxRestFrame != NULL) {
@@ -4595,9 +4499,7 @@ void Asura_Physics_RigidBodyInstance::UnlinkFromRestFrame()
         }
     }
 } // pdbx: the closing brace's line entry is line 4485
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::MoveWithRestFrame is line 4488, but line 4597 is the first free one
 // match: 0x0112BFF0
-// Asura_Physics_RigidBodyInstance::MoveWithRestFrame
 void Asura_Physics_RigidBodyInstance::MoveWithRestFrame()
 {
     if (m_pxRestFrame != NULL) {
@@ -4611,26 +4513,20 @@ void Asura_Physics_RigidBodyInstance::MoveWithRestFrame()
         UnlinkFromRestFrame();
     }
 } // pdbx: the closing brace's line entry is line 4501
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::CreateOwnRestFrame is line 4504, but line 4613 is the first free one
 // match: 0x0112C0B0
-// Asura_Physics_RigidBodyInstance::CreateOwnRestFrame
 void Asura_Physics_RigidBodyInstance::CreateOwnRestFrame()
 {
     m_pxRestFrame = Asura_Physics_RestFrame::Create(this);
     m_uAllBitFlags = m_uAllBitFlags | 1024;
 } // pdbx: the closing brace's line entry is line 4507
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::DestroyOwnRestFrame is line 4510, but line 4621 is the first free one
 // match: 0x0112C130
-// Asura_Physics_RigidBodyInstance::DestroyOwnRestFrame
 void Asura_Physics_RigidBodyInstance::DestroyOwnRestFrame()
 {
     Asura_Physics_RestFrame::Destroy(m_pxRestFrame);
     m_pxRestFrame = NULL;
     m_uAllBitFlags = m_uAllBitFlags & 0xFFFFFBFF;
 } // pdbx: the closing brace's line entry is line 4514
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::HasRestFrameFrom is line 4517, but line 4630 is the first free one
 // match: 0x0112C1C0
-// Asura_Physics_RigidBodyInstance::HasRestFrameFrom
 bool Asura_Physics_RigidBodyInstance::HasRestFrameFrom(const Asura_Physics_RigidBodyInstance *pxOtherInstance) const
 {
     // pdbx: partial lift (1 of 53 instructions unrecognised)
@@ -4644,9 +4540,7 @@ bool Asura_Physics_RigidBodyInstance::HasRestFrameFrom(const Asura_Physics_Rigid
     }
     return false;
 } // pdbx: the closing brace's line entry is line 4531
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::GetOwnedRestFrame is line 4534, but line 4646 is the first free one
 // match: 0x0112C2F0
-// Asura_Physics_RigidBodyInstance::GetOwnedRestFrame
 Asura_Physics_RestFrame *Asura_Physics_RigidBodyInstance::GetOwnedRestFrame() const
 {
     // pdbx: partial lift (2 of 11 instructions unrecognised)
@@ -4654,9 +4548,7 @@ Asura_Physics_RestFrame *Asura_Physics_RigidBodyInstance::GetOwnedRestFrame() co
     // unrec +0x0043: jmp 0x112c33f
     return NULL;
 } // pdbx: the closing brace's line entry is line 4536
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::HasMatchingRestFrame is line 4539, but line 4656 is the first free one
 // match: 0x0112C370
-// Asura_Physics_RigidBodyInstance::HasMatchingRestFrame
 bool Asura_Physics_RigidBodyInstance::HasMatchingRestFrame(const Asura_Physics_RestFrame *pxRestFrame) const
 {
     ASURA_ASSERT(pxRestFrame, "Asura_Physics_RigidBodyInstance::HasMatchingRestFrame - rest frame is null");
@@ -4665,16 +4557,13 @@ bool Asura_Physics_RigidBodyInstance::HasMatchingRestFrame(const Asura_Physics_R
     }
     return false;
 } // pdbx: the closing brace's line entry is line 4543
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::ClearCollisionReports is line 4548, but line 4667 is the first free one
 // match: 0x0112C450
-// Asura_Physics_RigidBodyInstance::ClearCollisionReports
 void Asura_Physics_RigidBodyInstance::ClearCollisionReports()
 {
     m_pxObjectCollisionReports = NULL;
     m_pxEnvironmentCollisionReports = NULL;
     m_uAllBitFlags = m_uAllBitFlags & 0xFFF7FFFF;
 } // pdbx: the closing brace's line entry is line 4554
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::AddObjectCollisionReport is line 4557, but line 4676 is the first free one
 
 
 
@@ -4702,7 +4591,6 @@ void Asura_Physics_RigidBodyInstance::ClearCollisionReports()
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::AddEnvironmentCollisionReport is line 4599, but line 4704 is the first free one
 
 
 
@@ -4744,16 +4632,32 @@ void Asura_Physics_RigidBodyInstance::ClearCollisionReports()
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::AddConstraint is line 4657, but line 4746 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0112CA00
-// Asura_Physics_RigidBodyInstance::AddConstraint
 void Asura_Physics_RigidBodyInstance::AddConstraint(Asura_Physics_Constraint *const pxConstraint)
 {
     m_xConstraintList.PushFront(pxConstraint);
 } // pdbx: the closing brace's line entry is line 4659
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::RemoveConstraint is line 4662, but line 4753 is the first free one
 // match: 0x0112CA60
-// Asura_Physics_RigidBodyInstance::RemoveConstraint
 void Asura_Physics_RigidBodyInstance::RemoveConstraint(const Asura_Physics_Constraint *const pxConstraint)
 {
     Asura_Physics_Constraint_ListNode<Asura_Physics_Constraint *> *pxItr;
@@ -4766,16 +4670,12 @@ void Asura_Physics_RigidBodyInstance::RemoveConstraint(const Asura_Physics_Const
         }
     }
 } // pdbx: the closing brace's line entry is line 4671
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::ClearConstraints is line 4674, but line 4768 is the first free one
 // match: 0x0112CB10
-// Asura_Physics_RigidBodyInstance::ClearConstraints
 void Asura_Physics_RigidBodyInstance::ClearConstraints()
 {
     m_xConstraintList.Clear();
 } // pdbx: the closing brace's line entry is line 4676
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::CalculateCollisionResponseCentreOfMass is line 4679, but line 4775 is the first free one
 // match: 0x0112CB70
-// Asura_Physics_RigidBodyInstance::CalculateCollisionResponseCentreOfMass
 void Asura_Physics_RigidBodyInstance::CalculateCollisionResponseCentreOfMass(Asura_AVector3 &xCentreOfMass) const
 {
     // pdbx: partial lift (13 of 61 instructions unrecognised)
@@ -4800,13 +4700,11 @@ void Asura_Physics_RigidBodyInstance::CalculateCollisionResponseCentreOfMass(Asu
     }
     xCentreOfMass = m_xBodyState.m_xCentreOfMass;
 } // pdbx: the closing brace's line entry is line 4694
-// pdbx: overlap: the first line entry of RenderBoundingBox is line 4698, but line 4802 is the first free one
 
 
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_RigidBodyInstance::DebuggingRender is line 4708, but line 4808 is the first free one
 
 
 
@@ -5005,9 +4903,108 @@ void Asura_Physics_RigidBodyInstance::CalculateCollisionResponseCentreOfMass(Asu
 
 
 
-// pdbx: overlap: the first line entry of Asura_Physics_EnvironmentCollisionReport::GetPolyFlags is line 5009, but line 5007 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0112E410
-// Asura_Physics_EnvironmentCollisionReport::GetPolyFlags
 unsigned short Asura_Physics_EnvironmentCollisionReport::GetPolyFlags() const
 {
     return Asura_Physics_Environment::GetFaceFlags(m_uFaceID);
