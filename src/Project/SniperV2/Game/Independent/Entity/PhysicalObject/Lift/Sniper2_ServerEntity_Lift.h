@@ -37,3 +37,13 @@ private:
     static Asura_Hashed_List<Sniper2_ServerEntity_Lift> s_xList;
 };
 #pragma warning(pop)
+
+
+
+
+
+
+
+
+// match: 0x01592830
+inline bool Sniper2_ServerEntity_Lift::GetHasCreateMessage() const { return false; }
