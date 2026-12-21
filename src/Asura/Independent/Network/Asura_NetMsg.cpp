@@ -1520,13 +1520,12 @@ bool Asura_NetMsg_System::AreLODUpdatesAllowed()
 // match: 0x01054A80
 void Asura_NetMsg_System::SetUseLODUpdates(bool bEnable)
 {
-    bool bInUpdate;
     ASURA_ASSERT(s_bLODUpdatesAllowed, "LOD updates are not allowed");
     if (!Asura_NetMsg_System::s_bLODUpdatesAllowed) {
         return;
     }
     if (Asura_NetMsg_System::s_bIsUsingLODUpdates != bEnable) {
-        bInUpdate = Asura_NetMsg_System::s_bCanAddMessages;
+        bool bInUpdate = Asura_NetMsg_System::s_bCanAddMessages;
         if (bInUpdate) {
             Asura_NetMsg_System::SendUpdate();
         }
@@ -1536,6 +1535,7 @@ void Asura_NetMsg_System::SetUseLODUpdates(bool bEnable)
         }
     }
 }
+
 
 
 // match: 0x01054B80
@@ -1555,19 +1555,19 @@ bool Asura_NetMsg_System::IsUsingLODUpdates()
 // Asura_NetMsg_System::SendFullUpdate
 void Asura_NetMsg_System::SendFullUpdate(unsigned short usMsgID, unsigned short usEntityClassification, unsigned int uGuid)
 {
-    const Asura_NetMsg *pxNetMsg; Asura_NetMsg_MasterInstance *pxMasterInstance;
     ASURA_ASSERT(Asura_Network::IsServer(), "Should only call on server!");
     if (!Asura_Network::IsServer()) {
         return;
     }
-    pxNetMsg = Asura_NetMsg::FindNetMsgObject(usMsgID, usEntityClassification);
+    const Asura_NetMsg *pxNetMsg = Asura_NetMsg::FindNetMsgObject(usMsgID, usEntityClassification);
     if (pxNetMsg != NULL) {
-        pxMasterInstance = pxNetMsg->FindMasterInstance(uGuid);
+        Asura_NetMsg_MasterInstance *pxMasterInstance = pxNetMsg->FindMasterInstance(uGuid);
         if (pxMasterInstance != NULL) {
             pxMasterInstance->SendFullUpdate();
         }
     }
 }
+
 
 // match: 0x01054D20
 // Asura_NetMsg_System::GetNetMsgLodThreshold
