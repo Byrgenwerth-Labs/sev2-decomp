@@ -788,154 +788,154 @@ Asura_Entity *Asura_ServerNode_SpawnController::Create(const unsigned int uGuid)
 // match: 0x00DFBE40
 bool Asura_ServerNode_SpawnController::HandleMessage(const Asura_Message *pxMessage)
 {
-    switch (pxMessage->GetMsgID()) {
+    switch (pxMessage->GetMsgID())
+    {
     case ASURA_MSG_SPAWNER_DESTROY_SPAWNED:
-        for (int i = 0; i < m_iInPlayCount; i++) {
-            Asura_Message *pxDestructMessage = Asura_Network::CreateMessage(ASURA_MSG_DESTRUCT, 0u, 0, NULL);
-            if (pxDestructMessage != NULL) {
-                pxDestructMessage->SetToGuid(m_pxInPlayGuids[i]);
-                pxDestructMessage->SetFromGuid(GetGuid());
-                Asura_Network::Send(pxDestructMessage, true, true);
+        {
+            for (int i = 0; i < m_iInPlayCount; i++)
+            {
+                Asura_Message *pxDestructMessage = Asura_Network::CreateMessage(ASURA_MSG_DESTRUCT, 0u, 0, NULL);
+                if (pxDestructMessage != NULL)
+                {
+                    pxDestructMessage->SetToGuid(m_pxInPlayGuids[i]);
+                    pxDestructMessage->SetFromGuid(GetGuid());
+                    Asura_Network::Send(pxDestructMessage, true, true);
+                }
             }
-        }
-        return true;
-    case ASURA_MSG_SPAWN: {
-        const Asura_Message_Spawn *pxSpawnMessage = static_cast<const Asura_Message_Spawn *>(pxMessage->GetData());
-        if (pxSpawnMessage == NULL) {
+
             return true;
         }
-        if (!IsEntityActive() && !pxSpawnMessage->AllowSpawnWhenInactive()) {
-            ASURA_ASSERTF(false, "ASURA_MSG_SPAWN - spawn controller %d is currently inactive", GetGuid());
-            return true;
-        }
-        Asura_SpawnEntityCreationData *pxECD = CreateEntityCreationData();
-        if (pxECD == NULL) {
-            ASURA_ASSERT(false, "ASURA_MSG_SPAWN - could not create EntityCreationData");
-            return true;
-        }
-        if (!FillEntityCreationDataFromMsg(*pxECD, *pxMessage)) {
-            DestroyEntityCreationData(pxECD);
-            return true;
-        }
-        if (HasReachedSpawnQuota(pxSpawnMessage->AllowMaxInPlayOverload())) {
-            m_xCachedSpawnRequests.Reserve(m_xCachedSpawnRequests.GetSize() + 1);
-            m_xCachedSpawnRequests.PushBack(pxECD);
-        } else {
-            Spawn(*pxECD);
-            DestroyEntityCreationData(pxECD);
-        }
-        return true;
-    }
-    case ASURA_MSG_SPAWNER_SET_MAX_TO_SPAWN: {
-        const Asura_Message_SetMaxToSpawn *pxData = static_cast<const Asura_Message_SetMaxToSpawn *>(pxMessage->GetData());
-        if (!pxData->GetMode()) {
-            SetMaxToSpawn(pxData->GetMaxSpawnCount());
-        } else {
-            const int iNewMaxToSpawn = Asura_Maths::ClampToRange(GetMaxToSpawn() + pxData->GetMaxSpawnCount(), Asura_Message_SetMaxToSpawn::iMAX_TO_SPAWN_MIN, Asura_Message_SetMaxToSpawn::iMAX_TO_SPAWN_MAX);
-            SetMaxToSpawn(iNewMaxToSpawn);
-        }
-        if (!m_bSentOnAllDeadMessages) {
-            const int iMaxToSpawn = GetMaxToSpawn() == -1 ? 0x7FFFFFFF : GetMaxToSpawn();
-            const int iTotalLeftToSpawn = iMaxToSpawn - m_iTotalSpawnedCount;
-            if (iTotalLeftToSpawn <= 0 && m_iInPlayCount == 0) {
-                SendMessagesForEvent(ASURA_ENTITY_EVENT_ONALLDEAD);
-                m_bSentOnAllDeadMessages = true;
+
+    case ASURA_MSG_SPAWN:
+        {
+            const Asura_Message_Spawn *pxSpawnMessage = static_cast<const Asura_Message_Spawn *>(pxMessage->GetData());
+            if (pxSpawnMessage == NULL)
+            {
+                return true;
             }
-        }
-        if (!m_bSentOnAllSpawnedMessages) {
-            if (m_iTotalSpawnedCount >= GetMaxToSpawn()) {
-                SendMessagesForEvent(ASURA_ENTITY_EVENT_ONALLSPAWNED);
-                m_bSentOnAllSpawnedMessages = true;
+
+            if (!IsEntityActive() && !pxSpawnMessage->AllowSpawnWhenInactive())
+            {
+                ASURA_ASSERTF(false, "ASURA_MSG_SPAWN - spawn controller %d is currently inactive", GetGuid());
+                return true;
             }
-        }
-        return true;
-    }
-    case ASURA_MSG_SPAWNER_SET_MAX_IN_PLAY: {
-        if (m_bInManualMode) {
-            ASURA_ASSERT(false, "HandleMessage - cannot handle a 'set max in play' message when in manual mode");
+
+            Asura_SpawnEntityCreationData *pxECD = CreateEntityCreationData();
+            if (pxECD == NULL)
+            {
+                ASURA_ASSERT(false, "ASURA_MSG_SPAWN - could not create EntityCreationData");
+                return true;
+            }
+
+            if (!FillEntityCreationDataFromMsg(*pxECD, *pxMessage))
+            {
+                DestroyEntityCreationData(pxECD);
+                return true;
+            }
+
+            if (HasReachedSpawnQuota(pxSpawnMessage->AllowMaxInPlayOverload()))
+            {
+
+                m_xCachedSpawnRequests.Reserve(m_xCachedSpawnRequests.GetSize() + 1);
+                m_xCachedSpawnRequests.PushBack(pxECD);
+            }
+            else
+            {
+                Spawn(*pxECD);
+                DestroyEntityCreationData(pxECD);
+            }
+
             return true;
         }
-        const Asura_Message_SetMaxInPlay *pxData = static_cast<const Asura_Message_SetMaxInPlay *>(pxMessage->GetData());
-        if (!pxData->GetMode()) {
-            SetMaxInPlay(pxData->GetMaxInPlay());
-        } else {
-            const int iNewMaxInPlay = Asura_Maths::ClampToRange(GetMaxInPlay() + pxData->GetMaxInPlay(), Asura_Message_SetMaxInPlay::iMAX_IN_PLAY_MIN, Asura_Message_SetMaxInPlay::iMAX_IN_PLAY_MAX);
-            SetMaxInPlay(iNewMaxInPlay);
+
+    case ASURA_MSG_SPAWNER_SET_MAX_TO_SPAWN:
+        {
+            const Asura_Message_SetMaxToSpawn *pxData = static_cast<const Asura_Message_SetMaxToSpawn *>(pxMessage->GetData());
+            if (!pxData->GetMode())
+            {
+                SetMaxToSpawn(pxData->GetMaxSpawnCount());
+            }
+            else
+            {
+
+
+
+
+                const int iNewMaxToSpawn = Asura_Maths::ClampToRange(GetMaxToSpawn() + pxData->GetMaxSpawnCount(), Asura_Message_SetMaxToSpawn::iMAX_TO_SPAWN_MIN, Asura_Message_SetMaxToSpawn::iMAX_TO_SPAWN_MAX);
+                SetMaxToSpawn(iNewMaxToSpawn);
+            }
+
+            if (!m_bSentOnAllDeadMessages)
+            {
+
+
+                const int iMaxToSpawn = GetMaxToSpawn() == -1 ? 0x7FFFFFFF : GetMaxToSpawn();
+                const int iTotalLeftToSpawn = iMaxToSpawn - m_iTotalSpawnedCount;
+                if (iTotalLeftToSpawn <= 0 && m_iInPlayCount == 0)
+                {
+                    SendMessagesForEvent(ASURA_ENTITY_EVENT_ONALLDEAD);
+                    m_bSentOnAllDeadMessages = true;
+                }
+            }
+
+            if (!m_bSentOnAllSpawnedMessages)
+            {
+
+
+                if (m_iTotalSpawnedCount >= GetMaxToSpawn())
+                {
+                    SendMessagesForEvent(ASURA_ENTITY_EVENT_ONALLSPAWNED);
+                    m_bSentOnAllSpawnedMessages = true;
+                }
+            }
+
+            return true;
         }
-        return true;
-    }
+
+    case ASURA_MSG_SPAWNER_SET_MAX_IN_PLAY:
+        {
+            if (m_bInManualMode)
+            {
+                ASURA_ASSERT(false, "HandleMessage - cannot handle a 'set max in play' message when in manual mode");
+            }
+            else
+            {
+                const Asura_Message_SetMaxInPlay *pxData = static_cast<const Asura_Message_SetMaxInPlay *>(pxMessage->GetData());
+                if (!pxData->GetMode())
+                {
+                    SetMaxInPlay(pxData->GetMaxInPlay());
+                }
+                else
+                {
+
+
+
+
+                    const int iNewMaxInPlay = Asura_Maths::ClampToRange(GetMaxInPlay() + pxData->GetMaxInPlay(), Asura_Message_SetMaxInPlay::iMAX_IN_PLAY_MIN, Asura_Message_SetMaxInPlay::iMAX_IN_PLAY_MAX);
+                    SetMaxInPlay(iNewMaxInPlay);
+                }
+            }
+
+            return true;
+        }
+
     case ASURA_MSG_SPAWNER_RESET_SPAWN_COUNTER:
-        m_iTotalSpawnedCount = 0;
-        m_iTotalSpawnedDeadCount = 0;
-        m_bSentOnAllDeadMessages = false;
-        m_bSentOnAllSpawnedMessages = false;
-        return true;
+        {
+            m_iTotalSpawnedCount = 0;
+            m_iTotalSpawnedDeadCount = 0;
+
+            m_bSentOnAllDeadMessages = false;
+            m_bSentOnAllSpawnedMessages = false;
+
+            return true;
+        }
+
+    default:
+        {
+            return PARENT::HandleMessage(pxMessage);
+        }
     }
-    return PARENT::HandleMessage(pxMessage);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // match: 0x00DFC600
