@@ -1590,70 +1590,70 @@ void Sniper2_Game_Core::UpdateCheckpointSaveExistence()
 static unsigned int dbg_uEntityModulo = 6;
 
 
+
 // match: 0x014F93C0
-// stop: incomplete: body not written
 void Sniper2_Game_Core::UpdateActorAnimations()
 {
+    Asura_CPUProfile_Renderer::SetName(42, "Non-rendered actor anim update"); Asura_CPUProfile_Renderer::StartProfile(42);
+
+
+    Asura_Animation **pxAnims = new Asura_Animation *[Sniper2_ClientEntity_Actor::GetList()->GetNumEntries() + Sniper2_ClientEntity_Vehicle::GetList()->GetNumEntries()];
+
+    unsigned int uCount = 0; static unsigned int ls_uGuidRemainder = 0;
+    const unsigned int uCurrentFrame = Asura_Timers::GetFrameNumber();
+
+    Asura_Hashed_List_It<Sniper2_ClientEntity_Actor> xIt(Sniper2_ClientEntity_Actor::GetList(), true);
+    while (!xIt.Done()) {
+
+        Sniper2_ClientEntity_Actor *pxActor = xIt.GetCurrent();
+
+
+
+
+
+
+
+        if (pxActor && pxActor->IsEntityActive() && !pxActor->IsDead() && pxActor->GetAnimation() && pxActor->GetAnimation()->GetLastRenderedFrameStamp() < uCurrentFrame && pxActor->GetGuid() % dbg_uEntityModulo == ls_uGuidRemainder) {
+
+            pxAnims[uCount++] = pxActor->GetAnimation();
+        }
+
+
+        xIt.Next();
+    }
+
+    Asura_Hashed_List_It<Sniper2_ClientEntity_Vehicle> xVehicleIt(Sniper2_ClientEntity_Vehicle::GetList(), true);
+    if (!xVehicleIt.Done()) {
+
+        Sniper2_ClientEntity_Vehicle *pxVehicle = xVehicleIt.GetCurrent();
+
+
+
+
+
+        if (pxVehicle && pxVehicle->IsEntityActive() && !pxVehicle->IsDead() && pxVehicle->GetAnimation() && pxVehicle->GetAnimation()->GetLastRenderedFrameStamp() < uCurrentFrame && pxVehicle->GetGuid() % dbg_uEntityModulo == ls_uGuidRemainder) {
+
+            pxAnims[uCount++] = pxVehicle->GetAnimation();
+        }
+
+        xVehicleIt.Next();
+    }
+    {
+
+
+
+
+
+        Asura_Task_Array xTaskArray(uCount, 1, Sniper2_Game_Core::UpdateAnimationMT, pxAnims);
+        xTaskArray.SubmitTask();
+        xTaskArray.YieldUntilTaskFinished();
+    }
+
+    delete[] pxAnims;
+
+    ls_uGuidRemainder = (ls_uGuidRemainder + 1) % dbg_uEntityModulo;
+    Asura_CPUProfile_Renderer::StopProfile(42);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x014F9990
 void Sniper2_Game_Core::UpdateAnimationMT(unsigned int uStartIndex, unsigned int uNumberToProcess, unsigned int uTotalArraySize, void *pUserData)
 {
