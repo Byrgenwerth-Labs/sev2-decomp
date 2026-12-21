@@ -60,8 +60,8 @@ public:
     // match: 0x01479670
     bool GetIsDriverKilled() const { return m_bDriverKilled; }
     virtual bool IsHostileToPlayer(bool bCheckAlive) const;
-    void CommanderIsEmerged();
-    void CommanderIsUnemerged();
+    void CommanderIsEmerged() { m_bCommanderIsEmerged = true; }
+    void CommanderIsUnemerged() { m_bCommanderIsEmerged = false; }
     bool GetIsCommanderEmerged() const;
 protected:
     Sniper2_ServerVehicle_Tank(unsigned short usClassification, unsigned int uGUID);
