@@ -159,7 +159,7 @@ public:
     Asura_CommandConsole_RemoveType(Asura_CommandConsole::REMOVE);
     virtual ~Asura_CommandConsole_RemoveType();
 };
-
+// vtable: 0x019356C4
 class Asura_CommandConsole_Restrictions : public Asura_CommandConsole_HelperObject<unsigned int> {
     typedef Asura_CommandConsole_HelperObject<unsigned int> PARENT;
 public:
@@ -211,13 +211,16 @@ public:
         void SetData(unsigned int *);
         void SetData(int *);
         void SetData(bool *);
+        // match: 0x00DC41B0
         void SetModified() { if (m_pbModified != NULL) { *m_pbModified = true; } }
         bool HasData();
+        // match: 0x00DC3FB0
         unsigned int GetRestrictions() const { return m_uRestrictions; }
         Var *GetNext() const { return m_pxNext; }
         const wchar_t *GetName() const;
         // match: 0x0100BAE0
         const char *GetHelpText() const { return m_szDesc; }
+        // match: 0x00DC3300
         TYPE GetType() const { return m_eType; }
         Asura_CommandConsole::REMOVE GetRemoveType() const { return m_eRemove; }
         // match: 0x00DC3FF0
@@ -267,7 +270,6 @@ private:
     static Asura_TemplateHashTree<Var *> s_xVarTree;
     static unsigned int s_uVersionCount;
 };
-
 class Asura_CommandConsole_CmdList {
 public:
     class Node : public Asura_CommandConsole::CmdBase {
@@ -298,7 +300,6 @@ public:
     class Node_ParamFloat;
     class Node_ParamString;
     class Node_ParamWString;
-
     static void Initialise();
     static void Reset();
     static void Shutdown();
@@ -313,7 +314,6 @@ private:
     static Node *s_pxRoot;
     static Asura_TemplateHashTree<Node *> s_xNodeTree;
 };
-
 class Asura_DebugVariableSystem {
 public:
     enum KEYMAP {
