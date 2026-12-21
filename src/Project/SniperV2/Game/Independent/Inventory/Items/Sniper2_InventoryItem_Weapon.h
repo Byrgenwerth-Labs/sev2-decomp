@@ -8,6 +8,7 @@ class Asura_PhysicalObject_AttachmentManager;
 class Sniper2_ClientEntity_Actor;
 class Sniper2_Inventory_Group;
 
+// vtable: 0x01A02C48
 // pdbx: 0x247A4, 192 bytes, vtable 0x01A02C48
 class Sniper2_InventoryItem_Weapon : public Sniper2_Inventory_Item {
 public:
@@ -34,16 +35,25 @@ public:
     virtual void PostLoadInitialise();
     virtual void Update();
     virtual void ProcessPlayerInput(const Sniper2_ClientEntity_Actor &) = 0; // vtable +0xC0
+    // match: 0x016C5090
     void SetWeaponSlot(const unsigned int uWeaponSlot) { SetPriority(uWeaponSlot); }
     unsigned int GetWeaponSlot() const { return GetPriority(); }
-    virtual unsigned int GetAmmoType() const; // vtable +0xC4
-    virtual unsigned int GetCurrentAmmoQuantity() const; // vtable +0xC8
-    virtual void SetCurrentAmmoQuantity(const unsigned int uQuantity); // vtable +0xCC
-    virtual unsigned int IncreaseAmmoQuantity(const unsigned int uQuantity); // vtable +0xD0
-    virtual unsigned int DecreaseAmmoQuantity(const unsigned int uQuantity); // vtable +0xD4
-    virtual Asura_Animation *GetSkin(); // vtable +0xD8
-    virtual void SetMessagedQuantity(const unsigned int uQuantity);
-    virtual unsigned int GetMessagedQuantity() const;
+    // match: 0x016C4370
+    virtual unsigned int GetAmmoType() const { return 0u; } // vtable +0xC4
+    // match: 0x016C43B0
+    virtual unsigned int GetCurrentAmmoQuantity() const { return 0u; } // vtable +0xC8
+    // match: 0x016C43F0
+    virtual void SetCurrentAmmoQuantity(const unsigned int uQuantity) { } // vtable +0xCC
+    // match: 0x016C4430
+    virtual unsigned int IncreaseAmmoQuantity(const unsigned int uQuantity) { return 0u; } // vtable +0xD0
+    // match: 0x016C4470
+    virtual unsigned int DecreaseAmmoQuantity(const unsigned int uQuantity) { return 0u; } // vtable +0xD4
+    // match: 0x016C44B0
+    virtual Asura_Animation *GetSkin() { return NULL; } // vtable +0xD8
+    // match: 0x016C44F0
+    virtual void SetMessagedQuantity(const unsigned int uQuantity) { SetCurrentAmmoQuantity(uQuantity); }
+    // match: 0x016C4560
+    virtual unsigned int GetMessagedQuantity() const { return GetCurrentAmmoQuantity(); }
     virtual void InitialiseFromBlueprint();
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream);
     virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
@@ -62,23 +72,32 @@ public:
     unsigned int GetNumZoomSteps() const;
     float GetWeaponZoomADS() const { return m_fWeaponZoomADS; }
     unsigned int GetVibrationHash() const;
-    virtual float GetPenetrationStrength(); // vtable +0xE4
-    virtual float GetUnaffectedRange(); // vtable +0xE8
-    virtual float GetDamage(); // vtable +0xEC
+    // match: 0x016C45D0
+    virtual float GetPenetrationStrength() { return m_fPenetrationStrength; } // vtable +0xE4
+    // match: 0x016C4610
+    virtual float GetUnaffectedRange() { return m_fUnaffectedRange; } // vtable +0xE8
+    // match: 0x016C4650
+    virtual float GetDamage() { return m_fDamage; } // vtable +0xEC
     unsigned int GetActivationActorAnim(unsigned int *puDelta) const;
     unsigned int GetDeactivationActorAnim(unsigned int *puDelta) const;
-    virtual float GetSpreadParametric() const; // vtable +0xF0
-    virtual float GetPrimaryMinSpread() const; // vtable +0xF4
-    virtual float GetPrimaryMaxSpread() const; // vtable +0xF8
-    virtual float GetSpeedRestriction() const; // vtable +0xFC
-    virtual bool ReadyToFire() const; // vtable +0x100
+    // match: 0x016C4690
+    virtual float GetSpreadParametric() const { return 0.0f; } // vtable +0xF0
+    // match: 0x016C46D0
+    virtual float GetPrimaryMinSpread() const { return 5.0f; } // vtable +0xF4
+    // match: 0x016C4710
+    virtual float GetPrimaryMaxSpread() const { return 5.0f; } // vtable +0xF8
+    // match: 0x016C4750
+    virtual float GetSpeedRestriction() const { return 2.0f; } // vtable +0xFC
+    // match: 0x016C4790
+    virtual bool ReadyToFire() const { return true; } // vtable +0x100
     virtual bool IsSelectable() const;
     virtual bool GetCanUseUsageType(const unsigned int uUsageType, const unsigned int uTransitionType) const;
     bool IsAlwaysAttached() const;
     bool IsOneHanded() const;
     bool IsWeaponHolstered() const;
     void SetWeaponHolstered(const bool bHolstered);
-    virtual bool GetIgnoreNearbyObstructions() const; // vtable +0x104
+    // match: 0x016C47D0
+    virtual bool GetIgnoreNearbyObstructions() const { return true; } // vtable +0x104
     unsigned int GetWeaponAnimBP() const;
     unsigned int GetLocationID(Sniper2_InventoryItem_Weapon::WeaponLocationType eType) const { return m_auLocations[eType]; }
     bool IsPrimaryWeapon() const { return m_bPrimaryWeapon; }
