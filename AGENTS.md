@@ -134,6 +134,7 @@ Every tool is a C program (tooling is written in C, not Python) built with `cmak
 | `lines`: compare our `.debug$S` C13 line table against the PDB's `lines.tsv` per function | `match.exe src/<path>.cpp --lines [--summary] [--verbose]` |
 | `temp-offset`: measure the VC9 `-ZI` `$T` counter offset (mod 1024) for temporary-layout `DIFF`s | `match.exe src/<path>.cpp --temp-offset` (measurement only, in scratch) |
 | `temp-stops`: stop claimed temp-layout `DIFF`s and lift temp-layout stops that `MATCH` again without moving lines | `match.exe --temp-stops [<unit>...] [--write] [--jobs N]` |
+| `claim`: the MATCH functions of a unit (its own, its header inlines and template members) that no `// match:` line claims, with the file and line of their definitions; `--write` puts each annotation on the blank line above its definition without moving a line | `match.exe src/<path>.cpp --claim [--write]` (`match.exe --claim`: every unit) |
 | `includes`: original PDB headers and MD5 checksums against our compile's deps record | `match.exe src/<path>.cpp --includes` |
 | `merge-check`: post-merge check on changed files under `src\` for duplicate header definitions, duplicate annotations and linecheck shifts | `match.exe --merge-check [<git-rev>]` |
 | `build`: every unit | `match.exe --all` (in parallel, `--jobs N`; unchanged objects are reused, `--rebuild` compiles all) |

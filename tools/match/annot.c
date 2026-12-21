@@ -485,8 +485,13 @@ bool annot_scan(const char *path, AnnotList *out, StrList *errors) {
     char *text = NULL;
     size_t size = 0;
     if (!fs_read_text(path, &text, &size, NULL)) return false;
-    StrList lines = str_split_lines(text, size);
+    annot_scan_text(path, text, size, out, errors);
     free(text);
+    return true;
+}
+
+void annot_scan_text(const char *path, const char *text, size_t size, AnnotList *out, StrList *errors) {
+    StrList lines = str_split_lines(text, size);
     bool in_block = false;
     const char *temp_stop_body = TEMP_STOP_PREFIX + 3; /* "stop: VC9 -ZI temp layout" */
     for (size_t i = 0; i < lines.len; i++) {
@@ -608,7 +613,6 @@ bool annot_scan(const char *path, AnnotList *out, StrList *errors) {
         vec_push(out, a);
     }
     strlist_free(&lines);
-    return true;
 }
 
 /* ---- name canonicalisation (operators, conversion types, template arguments) ----------------------------------- */
@@ -1049,4 +1053,16 @@ void annot_list_free(AnnotList *l) {
         free(l->data[i].alt_name);
     }
     vec_free(l);
+}
+
+bool annot_names_agree(const char *pdb_name, const char *def_name, bool strip_templates) {
+    return names_agree_ex(pdb_name, def_name, strip_templates);
+}
+
+bool annot_is_template_instance(const char *pdb_name) { return is_template_instance_name(pdb_name); }
+
+bool annot_same_definition(const PdbFunc *a, const PdbFunc *b) {
+    if (!a || !b || a->va == b->va) return false;
+    if (is_template_instance_name(a->name) && is_template_instance_name(b->name)) return same_template_def(a, b);
+    return same_header_static_def(a, b);
 }

@@ -19,6 +19,7 @@ match.exe src/<path>.cpp --cmd                               the command lines a
 match.exe --all [--summary] [--jobs N]                       every unit under src/: one line per unit, then totals
 match.exe --gate [--report <report.json>] [--jobs N]         every unit, then the byte gate (and the progress report)
 match.exe --temp-stops [<unit>...] [--write] [--jobs N]      stop temp-layout DIFFs, lift temp stops that MATCH again
+match.exe [<unit>...] --claim [--write] [--verbose] [--jobs N] the MATCH functions no // match: line claims (and their lines)
 match.exe --merge-check [<git-rev>]                          check changed files for duplicate defs/annots and line shifts
 match.exe --disasm <0xVA|name> [<0xVA|name> ...] [--size N]  the target's code, referents and float constants named
 ```
@@ -391,6 +392,43 @@ declaration after `// match:`, no definition after the annotation. A unit's own 
 `// vtable:` annotation that could not be attached to any compared item in that unit prints a `WARN` line instead of
 being dropped silently. A **claimed** function (`match:` without `stop:` or `pending:`) that is compared and not `MATCH`
 makes the exit code 1; a header's annotation of a function this compile did not emit is ignored.
+
+**Unclaimed matches (`--claim`).** `match.exe [<unit>...] --claim [--write] [--verbose] [--jobs N]` compiles and
+compares the named units (`match.exe src/<path>.cpp --claim` for one; every unit under `src\` when none is named) and
+lists the functions they compile that are `MATCH` and that nothing counts yet: not claimed, not an `INSTANCE`, not
+compiler-generated (a backquoted name or no line entries), and named by no `// match:` line anywhere under `src\` (with
+or without `stop:`/`pending:`). The unit's own functions, the header inline functions and template members it emits,
+and `SHARED` copies follow the linker's rule: the owning module's copy decides when that module is a unit under
+`src\` (a run without that unit reports the function `OWNER`; its own copy not `MATCH`, or missing, drops it), else a
+`MATCH` copy in any unit does. A function compiled from a definition that another annotated address shares (another
+instantiation of the same template definition, another module's copy of the same header `static`) is dropped: it is,
+or would be, an `INSTANCE` of that address. Of the rest, one address per definition is chosen (a unit's own copy
+first, then the lowest address); the others are its instances (listed with `--verbose`). Each chosen function's
+definition is found from our object's line table (the file and line of its first line entry): the lines above that
+line that continue the definition (return type, template header, declarator, an initializer list before a blank line
+and the `{`) are its first lines, and the annotation takes the blank line directly above them, or above the `//`
+comment lines directly above them (`// Class::Method`). One line per function, sorted by file and line:
+
+| line | meaning |
+|---|---|
+| `CLAIM    0xVA  file:line  name  (line N)` | the annotation goes on line N (`[SHARED]`: the owner is not a unit) |
+| `NOSLOT   0xVA  file:line  name  (why)` | no blank line to take (the line above is code, an access specifier, an annotation for another address, or an orphan `// stop:`/`// pending:`), or the file is not plain UTF-8 |
+| `VERIFY   0xVA  file:line  name  (why)` | the edited text does not read back as this function's annotation |
+| `INSTANCE 0xVA  name  (counts with 0x...)` | `--verbose`: another instantiation or static copy of a chosen definition |
+| `OWNER    0xVA  name  (...)` | `SHARED`, and the owning module's unit was not in the run |
+| `OUTSIDE  0xVA  name  (why)` | defined outside `src\` (a CRT or SDK header) or without a line entry in our object |
+| `MODULE   0xVA  file:line  name  (...)` | defined in the unit, while the PDB places this copy in another module |
+| `RTC      0xVA  name  (...)` | a unit that emits it claims nothing yet and its `.rtc` sections are not `MATCH`: a first claim there would claim them and fail the unit |
+
+Then `claim: N units: U unclaimed MATCH functions: W to annotate, ...`. Without `--write` nothing is written. With
+`--write`, each `CLAIM` line's blank line becomes `<the definition's indentation>// match: 0x<va>`, every other byte of
+the file unchanged (line endings included), so no line moves and the bytes of every unit stay the same. Each edit is
+checked first by scanning the edited text as the annotation check does: the new annotation must read the definition
+at its first line, with the PDB's name (template arguments set aside for a template) and parameter count, and every
+annotation the file already had must read as before; an edit that fails is dropped and listed as `VERIFY`. The tool
+writes `// match:` lines only: a `stop:` or `pending:` the function needs, and the code rules, are the author's to
+check (`rules.exe`), and the next `match.exe` run says whether each claim holds. Exit codes: 0, 1 when a function is
+left without its annotation (`NOSLOT`, `VERIFY`), 2 on a usage, setup, compile or write error.
 
 ## --diff and --disasm
 

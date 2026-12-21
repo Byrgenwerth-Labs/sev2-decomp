@@ -3413,6 +3413,88 @@ static int test_header_static_copies(const char *base_dir) {
     return 0;
 }
 
+/* ---- --claim: the definition's line, the annotation's slot, the line-neutral edit ------------------------------- */
+
+static int test_claim_slots(void) {
+    static const char src[] =
+        "struct Foo {\r\n"                                   /* 1 */
+        "public:\r\n"                                        /* 2 */
+        "    int GetA() const { return m_a; }\r\n"           /* 3: no blank above (an access specifier) */
+        "\r\n"                                               /* 4 */
+        "    // Foo::GetB\r\n"                               /* 5 */
+        "    int GetB() const { return m_b; }\r\n"           /* 6: slot 4, above the comment */
+        "    int m_a, m_b;\r\n"                              /* 7 */
+        "};\r\n"                                             /* 8 */
+        "\r\n"                                               /* 9 */
+        "template <class T>\r\n"                             /* 10 */
+        "static inline int Twice(const T &x,\r\n"            /* 11 */
+        "                        int n)\r\n"                 /* 12 */
+        "{\r\n"                                              /* 13: first line entry; slot 9 */
+        "    return x * n;\r\n"                              /* 14 */
+        "}\r\n"                                              /* 15 */
+        "\r\n"                                               /* 16 */
+        "Foo::Foo()\r\n"                                     /* 17 */
+        "    : m_a(0),\r\n"                                  /* 18 */
+        "      m_b(0)\r\n"                                   /* 19 */
+        "\r\n"                                               /* 20 */
+        "{\r\n"                                              /* 21: first line entry after a blank; slot 16 */
+        "}\r\n"                                              /* 22 */
+        "void Bar() {}\r\n"                                  /* 23: `}` above */
+        "\r\n"                                               /* 24 */
+        "// stop: bounded\r\n"                               /* 25 */
+        "void Baz() {}\r\n"                                  /* 26: an orphan stop above */
+        "\r\n"                                               /* 27 */
+        "// match: 0x00401000\r\n"                           /* 28 */
+        "void Qux() {}\r\n";                                 /* 29: annotated (another address) */
+    StrList lines = str_split_lines(src, sizeof src - 1);
+    u32 def = 0, slot = 0;
+    char *why = NULL;
+    CHECK(!claim_find_slot(&lines, 3, &def, &slot, &why) && def == 3 && why && strstr(why, "line 2 is not blank"));
+    free(why);
+    CHECK(claim_find_slot(&lines, 6, &def, &slot, &why) && def == 6 && slot == 4);
+    CHECK(claim_find_slot(&lines, 13, &def, &slot, &why) && def == 10 && slot == 9);
+    CHECK(claim_find_slot(&lines, 21, &def, &slot, &why) && def == 17 && slot == 16);
+    CHECK(!claim_find_slot(&lines, 23, &def, &slot, &why) && why && strstr(why, "line 22 is not blank"));
+    free(why);
+    CHECK(!claim_find_slot(&lines, 26, &def, &slot, &why) && why && strstr(why, "stop"));
+    free(why);
+    CHECK(!claim_find_slot(&lines, 29, &def, &slot, &why) && why && strstr(why, "match: 0x00401000"));
+    free(why);
+    CHECK(!claim_find_slot(&lines, 99, &def, &slot, &why));
+    free(why);
+    strlist_free(&lines);
+
+    /* the edit: slots 4, 9 and 16 take their annotations; a wrong name and a slot that is not blank do not */
+    ClaimEdit edits[5];
+    memset(edits, 0, sizeof edits);
+    edits[0] = (ClaimEdit){.va = 0x00401010, .slot = 4, .def_line = 6, .pdb_name = "Foo::GetB", .indent = "    "};
+    edits[1] = (ClaimEdit){.va = 0x00401020, .slot = 9, .def_line = 10, .pdb_name = "Twice<int>",
+                           .has_nparams = true, .nparams = 2};
+    edits[2] = (ClaimEdit){.va = 0x00401030, .slot = 16, .def_line = 17, .pdb_name = "Foo::Foo"};
+    edits[3] = (ClaimEdit){.va = 0x00401040, .slot = 24, .def_line = 26, .pdb_name = "Foo::NotBaz"};
+    edits[4] = (ClaimEdit){.va = 0x00401050, .slot = 23, .def_line = 23, .pdb_name = "Bar"};
+    size_t out_len = 0;
+    char *out = claim_apply_text("t.h", src, sizeof src - 1, edits, 5, &out_len);
+    CHECK(edits[0].applied && edits[1].applied && edits[2].applied);
+    CHECK(!edits[3].applied && edits[3].why);
+    CHECK(!edits[4].applied && edits[4].why && strstr(edits[4].why, "not blank"));
+    StrList after = str_split_lines(out, out_len);
+    CHECK_U64(after.len, 29);
+    if (after.len == 29) {
+        CHECK_STR(after.data[3], "    // match: 0x00401010");
+        CHECK_STR(after.data[8], "// match: 0x00401020");
+        CHECK_STR(after.data[15], "// match: 0x00401030");
+        CHECK_STR(after.data[23], "");
+    }
+    /* every byte but the three slot lines is unchanged (CRLF kept) */
+    CHECK_U64(out_len, sizeof src - 1 + strlen("    // match: 0x00401010") - 0 + 2 * strlen("// match: 0x00401020"));
+    CHECK(strstr(out, "// match: 0x00401010\r\n    // Foo::GetB\r\n") != NULL);
+    strlist_free(&after);
+    free(out);
+    for (size_t i = 0; i < 5; i++) free(edits[i].why);
+    return 0;
+}
+
 static int run_tests(int argc, char **argv) {
     (void)argc;
     (void)argv;
@@ -3584,6 +3666,7 @@ static int run_tests(int argc, char **argv) {
     if (test_line_table_comparison(dir)) return 1;
     if (test_multi_vtable_annotations(dir)) return 1;
     if (test_header_static_copies(dir)) return 1;
+    if (test_claim_slots()) return 1;
     test_crc_solver();
     return 0;
 }
