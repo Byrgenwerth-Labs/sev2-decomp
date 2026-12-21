@@ -249,7 +249,7 @@ void Sniper2_Behaviour_BTA_CarTurret::FireShot()
 
             if (pxGun->IsIdling(true)) {
 
-                pxGun->RequestBeginUsage(3u, 0u);
+                pxGun->RequestBeginUsage(Sniper2_InventoryWeapon_RangedWeapon::UT_N_BULLET_BURST_PRIMARY, Sniper2_Inventory_Item::TT_NONE);
             }
         }
 
@@ -270,7 +270,7 @@ void Sniper2_Behaviour_BTA_CarTurret::FireShot()
 
                 if (0.0f >= m_fMGFiringTimer) {
 
-                    pxGun->RequestBeginUsage(3u, 0u);
+                    pxGun->RequestBeginUsage(Sniper2_InventoryWeapon_RangedWeapon::UT_N_BULLET_BURST_PRIMARY, Sniper2_Inventory_Item::TT_NONE);
                 }
             }
             else {
@@ -366,7 +366,7 @@ bool Sniper2_Behaviour_BTA_CarTurret::IsTankGunPointingAtTarget()
             }
         }
 
-        if (GetVehicleBrain().GetBestTurretKnowledge() && GetVehicleBrain().GetBestTurretKnowledge()->m_uStateInformation == 1u) {
+        if (GetVehicleBrain().GetBestTurretKnowledge() && GetVehicleBrain().GetBestTurretKnowledge()->m_uStateInformation == Sniper2_Knowledge::STATE_INFO_CURRENT) {
 
             Sniper2_ServerEntity_Actor *pxTargetActor = Sniper2_ServerEntity_Actor::FindEntity(GetVehicleBrain().GetBestTurretKnowledge()->GetGuid());
 
@@ -418,7 +418,7 @@ bool Sniper2_Behaviour_BTA_CarTurret::CalculateAimPoint()
         }
     }
 
-    if (GetVehicleBrain().GetBestTurretKnowledge() && GetVehicleBrain().GetBestTurretKnowledge()->m_uStateInformation == 1u) {
+    if (GetVehicleBrain().GetBestTurretKnowledge() && GetVehicleBrain().GetBestTurretKnowledge()->m_uStateInformation == Sniper2_Knowledge::STATE_INFO_CURRENT) {
 
 
         Sniper2_ServerEntity_PhysicalObject *pxTarget = Sniper2_ServerEntity_PhysicalObject::FindEntity(GetVehicleBrain().GetBestTurretKnowledge()->GetGuid());
