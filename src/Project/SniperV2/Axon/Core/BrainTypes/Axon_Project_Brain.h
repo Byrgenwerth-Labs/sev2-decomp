@@ -7,7 +7,7 @@
 #include "Core/Sniper2_CollisionAvoidance_Controller.h"
 #include "Core/Sniper2_TacticalNavigation.h"
 #include "Entity/Asura_Entity.h"
-
+#include "Knowledge/Sniper2_Knowledge.h"
 class Asura_Any_Type;
 class Asura_Blackboard;
 struct Asura_Blackboard_Var_Ref;

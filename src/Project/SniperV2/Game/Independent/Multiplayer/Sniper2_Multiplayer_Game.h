@@ -41,7 +41,8 @@ public:
     static unsigned int GetTeamPlayerIndex(Sniper2_Settings::Team eTeam, unsigned int uIndexInTeam);
     static unsigned int GetNumPlayersForTeam(Sniper2_Settings::Team eTeam);
     static Sniper2_Team_Player_Mapping_Data *GetTeamPlayerMappingData(Sniper2_Settings::Team eTeam, unsigned int uIndexInTeam);
-    static Sniper2_Settings::Team GetWinningTeam();
+    // match: 0x0166B760
+    static Sniper2_Settings::Team GetWinningTeam() { return m_eWinningTeam; }
     static void ResetRemainingEnemies();
     static void SetRemainingEnemies(int iRemainingEnemies);
     static int GetRemainingHostileAI();
@@ -76,7 +77,6 @@ public:
 protected:
     static Asura_Collection_ArrayWrapper<Sniper2_Multiplayer_Team *,2> m_apxTeams;
 };
-
 // pdbx: 0xA752, 28 bytes
 class Sniper2_Multiplayer_Team {
 public:
