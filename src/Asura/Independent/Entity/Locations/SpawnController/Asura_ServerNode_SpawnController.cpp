@@ -290,24 +290,24 @@ bool Asura_SpawnPointSchemeScoreFunctor::CanSpawnWithDistanceFromPlayerRestricti
 // match: 0x00DF9310
 bool Asura_SpawnPointSchemeScoreFunctor::CanSpawnWithFOVRestriction(const Asura_ServerEntity_PhysicalObject *pxPlayerPhyObj, const Asura_ServerNode_SpawnPoint *pxSpawnPoint, const float fFOVHalfAngle, const bool bInsideFOV) const
 {
+
+
     Asura_Vector_3 xPlayerPosition(pxPlayerPhyObj->GetPosition());
     GetFOVPositionFromPlayer(xPlayerPosition);
     Asura_Vector_3 xPlayerToSpawnPointVec = pxSpawnPoint->GetPosition() - xPlayerPosition;
+    xPlayerToSpawnPointVec.Normalise();
+
     Asura_Matrix_3x3 xPlayerOri(pxPlayerPhyObj->GetOrientation());
     Asura_Vector_3 xPlayerForwardVec(xPlayerOri.e13, xPlayerOri.e23, xPlayerOri.e33);
     GetFOVForwardVectorFromPlayer(xPlayerForwardVec);
+
     float fCosAngleToSpawnPoint = xPlayerToSpawnPointVec * xPlayerForwardVec;
     float fAngleToSpawnPoint = Asura_Maths::ArcCosine(fCosAngleToSpawnPoint);
-    if (bInsideFOV && fFOVHalfAngle > fAngleToSpawnPoint) {
-        return true;
-    } else if (!bInsideFOV && fAngleToSpawnPoint > fFOVHalfAngle) {
-        return true;
-    }
+
+    if (bInsideFOV && fFOVHalfAngle > fAngleToSpawnPoint) return true;
+    else if (!bInsideFOV && fAngleToSpawnPoint > fFOVHalfAngle) return true;
     return false;
 }
-
-
-
 // match: 0x00DF95C0
 const Asura_ServerEntity_PhysicalObject *Asura_SpawnPointSchemeScoreFunctor::GetPlayer() const
 {
