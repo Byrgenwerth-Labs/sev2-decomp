@@ -122,8 +122,10 @@ public:
 protected:
     bool IsUsing(Sniper2_Inventory_Item::State eState, const bool bFullyUsing) const;
 public:
+    // match: 0x014F6BF0
     bool IsDeactivating() const { return IsDeactivating(GetCurrentState()); }
 protected:
+    // match: 0x014F6CA0
     bool IsDeactivating(Sniper2_Inventory_Item::State eState) const { return eState == DEACTIVATING; }
 public:
     unsigned int GetPickupBlueprintHash() const;
@@ -280,8 +282,6 @@ private:
     bool RequestStateChange(Sniper2_Inventory_Item::State eNewState);
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
-
-
 
 
 

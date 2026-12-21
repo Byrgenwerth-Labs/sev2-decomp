@@ -59,7 +59,6 @@ public:
     ~Sniper2_BulletPathNode();
     Sniper2_BulletPathNode &operator=(const Sniper2_BulletPathNode &xRHS);
 };
-
 // pdbx: 0x24782, 560 bytes, vtable 0x01A033E0
 class Sniper2_InventoryWeapon_RangedWeapon : public Sniper2_InventoryItem_Weapon {
 public:
@@ -154,6 +153,7 @@ public:
     bool IsOwnerLocalPlayer() const;
     static void AddConsoleCmdsAndVars();
     static float GetFakeRange(float fActualRange);
+    // match: 0x014F4950
     static void ResetStaticData() { s_bScoreParamsLoaded = false; }
     // match: 0x014F6320
     static float GetScoreStep() { return s_fScoreStep; }

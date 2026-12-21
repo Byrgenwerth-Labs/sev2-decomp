@@ -41,6 +41,26 @@ public:
     static void Render();
     static void Shutdown();
     static void CreatePlayer();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x014E4A40
     // stop: EXTRA .rtc$IMZ/.rtc$TMZ in Sniper2_Chunk_InputState.obj (target .obj has no .rtc contributions; byte-exact)
     static Sniper2_Player *GetPlayer() { return s_pxPlayer; }
@@ -54,7 +74,10 @@ public:
     static bool AnyPlayerPaused();
     static bool OtherPlayerHasPaused();
     static void StartEndGame(bool bIsSuccess, unsigned int uTextHashID, unsigned int uEndGameState, bool bCompletedGame);
-    static float GetGameEndTime();
+
+
+    // match: 0x01626F40
+    static Asura_Hashed_List<Sniper2_PlayerInfo_Stats> *GetPlayerInfoStatsList() { return &s_xPlayerInfoStatsList; }
     static Sniper2_PlayerInfo_Stats *GetPlayerInfoStats(const unsigned int uGuid);
     static void FreePlayerInfoStatsList();
     static Asura_Entity *CreateServerPlayerInfo(const unsigned int uGuid, const int iRequestedPlayerSlot, const int iRequestedMultiplayerTeam, bool bIsAI);
@@ -63,34 +86,51 @@ public:
     static bool SaveLevelStartBlock();
     static bool LoadCheckPointBlock();
     static bool SaveCheckPointBlock();
-    static void RequestLoadCheckPointBlock();
+
+
+    // match: 0x014F0240
+    static void RequestLoadCheckPointBlock() { s_bRequestedLoadCheckpoint = true; }
     static void RequestCheckPointSave();
-    static void ClearCheckPointSaveRequest();
-    // match: 0x01629FB0
+
+
+    // match: 0x014F0840
+    static void ClearCheckPointSaveRequest() { s_bRequestedSaveCheckpoint = false; }
     static bool DoesCheckPointSaveExist() { return s_bCheckpointSaveExists; }
     static void RequestCheckPointLoad();
     static void SendActionQueryMessage(Sniper2_GameState_Action eAction);
     static void SendActionResponseMessage(bool bOK, Sniper2_GameState_Action eAction);
     static bool ShouldCompressPlayerCommandsMessages();
     static bool ShouldCompressDamageMessages();
-    static void SetGameStartTime(float fGameStartTime);
-    static float GetGameStartTime();
-    static bool HasGameStarted();
-    static void SetGameEndTime(float fGameEndTime);
-    static Asura_Hashed_List<Sniper2_PlayerInfo_Stats> *GetPlayerInfoStatsList() { return &s_xPlayerInfoStatsList; } // match: 0x01626F40
+
+    // match: 0x014EF250
+    static void SetGameStartTime(float fGameStartTime) { s_fGameStartTime = fGameStartTime; }
+    static float GetGameStartTime() { return s_fGameStartTime; }
+    static bool HasGameStarted() { return s_fGameStartTime != 0.0f; }
+    static void SetGameEndTime(float fGameEndTime) { s_fGameEndTime = fGameEndTime; }
+    static float GetGameEndTime() { return s_fGameEndTime; }
     static float GetMatchTimeElapsed();
-    static void ResetAIIncapacitationTimer();
-    static float GetTimeSinceAIIncapacitated();
+    // match: 0x01540340
+    static void ResetAIIncapacitationTimer() { s_fTimeSinceAIIncapacitated = 0.0f; }
+    static float GetTimeSinceAIIncapacitated() { return s_fTimeSinceAIIncapacitated; }
     static void AddConsoleCommands();
     static void SetObjectiveVolumeTestPosition(Asura_Vector_3 &xPosition);
-    static void SetCutsceneTimeScale(const float fCutsceneTimeScale);
+
+
+    // match: 0x014E62F0
+    static void SetCutsceneTimeScale(const float fCutsceneTimeScale) { s_fCutsceneTimeScale = fCutsceneTimeScale; }
     static void HandleObjectiveChanged(const Asura_ClientEntity_Objective *pxObjective, bool bCreated, unsigned int uCurrentState, unsigned int uPreviousState, unsigned int uCurrentValue, unsigned int uPreviousValue);
     static void HandleObjectiveTimerChanges(const Asura_ClientEntity_Objective *pxObjective, bool bStarted);
     static void UpdateCheckpointSaveExistence();
     static void UpdateActorAnimations();
     static void UpdateAnimationMT(unsigned int uStartIndex, unsigned int uNumberToProcess, unsigned int uTotalArraySize, void *pUserData);
-    static void ResetProcessingPlayerRequest();
-    static bool IsProcessingPlayerRequest();
+
+
+
+
+
+    // match: 0x014EF630
+    static void ResetProcessingPlayerRequest() { s_bProcessingPlayerResquest = false; }
+    static bool IsProcessingPlayerRequest() { return s_bProcessingPlayerResquest; }
 private:
     static void RenderPlayers();
     static void RenderPlayers_Deferred();
