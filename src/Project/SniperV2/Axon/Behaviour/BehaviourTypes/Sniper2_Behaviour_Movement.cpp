@@ -1637,8 +1637,8 @@ Asura_Navigation::NavigationFunctor::Status Sniper2_Behaviour_Movement::AsynchFi
     return Axon_Behaviour_Movement::AsynchFindPathTo(xNewDestPos);
 }
 
-
 // match: 0x0146F880
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Behaviour_Movement::UpdateDestinationPositionForActor(const Asura_Vector_3 &xDestPos, Asura_Vector_3 &xNewDestPos)
 {
     xNewDestPos = xDestPos;
