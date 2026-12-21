@@ -1,5 +1,5 @@
 #include "Entity/Affectors/Sniper2_ClientEntity_Affector_Wind.h"
-
+#include "Affectors/Asura_Affector.h"
 #include "Affectors/Asura_Affector_Global_Directional.h"
 #include "Affectors/Asura_Affector_System.h"
 #include "Blueprint/Asura_Blueprint.h"
@@ -11,7 +11,7 @@
 #include "Interface/Asura_CommandConsole.h"
 #include "Network/Asura_Guid.h"
 #include "Network/Asura_Message.h"
-
+#include "Affectors/Asura_Affector_Global.h"
 // data: 0x01E65FCC
 Sniper2_ClientEntity_Affector_Wind *Sniper2_ClientEntity_Affector_Wind::s_pxWindInstance = NULL;
 // data: 0x01A36728

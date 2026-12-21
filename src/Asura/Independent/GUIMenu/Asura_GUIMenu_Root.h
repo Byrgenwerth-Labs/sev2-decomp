@@ -310,6 +310,7 @@ public:
     virtual void ForceGenerateAllSubIDs(); // vtable +0x6C
     // match: 0x00F90DA0
     const char *GetNameAsChar() const { return m_xName.GetString(); }
+    // match: 0x00FB9E20
     const Asura_String *GetNamePointer() const { return &m_xName; }
     bool HasName();
     const Asura_String GenerateFullyQualifiedName() const;
