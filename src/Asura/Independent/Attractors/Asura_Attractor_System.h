@@ -56,12 +56,12 @@ private:
 
 
 
-
 // match: 0x017B5580
 inline const Asura_Attractor_Compiled *Asura_Attractor_Handler::GetAttractor(const int iIndex) const { return &m_pxCompiledAttractors[iIndex]; }
 // match: 0x017B5630
 inline int Asura_Attractor_Handler::GetNumAttractors() const { return m_iNumCompiledAttractors; }
-
+// match: 0x013B5710
+inline Asura_Attractor_Compiled *Asura_Attractor_Handler::GetAttractorByID(unsigned int uID) { return m_xAttractorList.FindObject(uID, true); }
 
 
 
