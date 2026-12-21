@@ -12,7 +12,7 @@ class Sniper2_EntityDamage_ApplyToEntity;
 class Sniper2_GenericProjectileData;
 class Sniper2_Message_CreateGenericProjectile;
 
-// pdbx: 0x24CCD, 348 bytes, vtable 0x019E74E0
+
 class Sniper2_ServerProjectile_GenericProjectile : public Sniper2_ServerEntity_Projectile {
 public:
     static Sniper2_ServerProjectile_GenericProjectile *Create(const Asura_Message *pxMsg);
@@ -26,15 +26,49 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual bool CanBeSavedToChunk() const;
     void SetTargetGuid(unsigned int);
-    unsigned int GetTargetGuid() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x015C34D0
+    unsigned int GetTargetGuid() const { return m_uTargetGuid; }
     virtual void Explode(); // vtable +0x60
     bool IsDisarmed() const;
     void SetDisarmed(bool bDisarmed);
     float GetSelfDamageScale();
     void SetBlueprintHashes(unsigned int uBPType, unsigned int uBP);
+
+
     // match: 0x0153B3E0
     const Sniper2_GenericProjectileData *GetProjectileData() const { return m_pxProjectileData; }
-    static Sniper2_ServerProjectile_GenericProjectile *FindEntity(const unsigned int uGuid);
+    // match: 0x0143D140
+    static Sniper2_ServerProjectile_GenericProjectile *FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
     static const Asura_Hashed_List<Sniper2_ServerProjectile_GenericProjectile> *GetList();
 protected:
     Sniper2_ServerProjectile_GenericProjectile(unsigned short usClassification, const unsigned int uGuid, const Sniper2_Message_CreateGenericProjectile *pxData, const unsigned int uFirerGuid);
@@ -69,9 +103,3 @@ private:
     static Asura_Hashed_List<Sniper2_ServerProjectile_GenericProjectile> s_xList;
     Sniper2_ServerProjectile_GenericProjectile &operator=(const Sniper2_ServerProjectile_GenericProjectile &);
 };
-
-// match: 0x015C34D0
-inline unsigned int Sniper2_ServerProjectile_GenericProjectile::GetTargetGuid() const { return m_uTargetGuid; }
-
-// match: 0x0143D140
-inline Sniper2_ServerProjectile_GenericProjectile *Sniper2_ServerProjectile_GenericProjectile::FindEntity(const unsigned int uGuid) { return Sniper2_ServerProjectile_GenericProjectile::s_xList.FindEntity(uGuid, true); }
