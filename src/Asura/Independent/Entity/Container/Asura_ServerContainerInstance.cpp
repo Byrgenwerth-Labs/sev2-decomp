@@ -79,32 +79,32 @@ Asura_ServerContainerInstance::~Asura_ServerContainerInstance() {
 // Asura_ServerContainerInstance::BlockLink
 void Asura_ServerContainerInstance::BlockLink(bool bBlock)
 {
-    Asura_ServerEntity_Container *pxServer;
-    if (!m_xContainer.ShouldBlockWaypointLinks()) {
-        if (!m_xContainer.ShouldBlockWaypointLinksAtRuntime()) {
-            return;
-        }
-    }
-    pxServer = Asura_ServerEntity_Container::FindEntityIncludingDestroyed(GetOwnerGuid());
-    ASURA_ASSERT(pxServer, "Null server entity pointer");
-    if (pxServer == NULL) {
+    if (!m_xContainer.ShouldBlockWaypointLinks() && !m_xContainer.ShouldBlockWaypointLinksAtRuntime())
+    {
         return;
     }
-    if (bBlock) {
-        if (!pxServer->IsEntityActive()) {
-            return;
-        }
+
+    Asura_ServerEntity_Container *pxServer = Asura_ServerEntity_Container::FindEntityIncludingDestroyed(GetOwnerGuid());
+    ASURA_ASSERT(pxServer, "Null server entity pointer");
+    if (pxServer == NULL) return;
+
+    if (bBlock && !pxServer->IsEntityActive())
+    {
+
+        return;
     }
-    if (pxServer->BlockLinkForInstance(GetUniqueID(), m_xContainer, bBlock)) {
 
-        if (bBlock) {
+    if (pxServer->BlockLinkForInstance(GetUniqueID(), m_xContainer, bBlock))
+    {
 
+        if (bBlock)
+        {
             m_uInstanceFlags = m_uInstanceFlags | 4;
-
-            return;
         }
-        m_uInstanceFlags = m_uInstanceFlags & 0xFFFFFFFB;
-
+        else
+        {
+            m_uInstanceFlags = m_uInstanceFlags & 0xFFFFFFFB;
+        }
     }
 }
 // pdbx: overlap: the first line entry of Asura_ServerContainerInstance::BlockLinkAtRuntime is line 112, but line 109 is the first free one
@@ -156,75 +156,75 @@ void Asura_ServerContainerInstance::Initialise(Asura_ServerContainerInstance_Col
 // Asura_ServerContainerInstance::ReadAllData
 void Asura_ServerContainerInstance::ReadAllData(Asura_Chunk_Stream &xStream, Asura_ServerContainerInstance *pxInstance, Asura_ServerEntity_Container &xServerEntity)
 {
-    unsigned int uHash;
-    Asura_ServerContainerInstance *pxFound;
-    unsigned int uUniqueID;
-    unsigned int uClass;
-    unsigned short usSize;
-    unsigned short usVersion;
-    int iTerminator;
     int iVersion = 0;
     xStream >> iVersion;
-    if (iVersion == 0) {
+
+    if (iVersion == 0)
+    {
+
         return;
     }
+
     if (iVersion < 0 || iVersion > 1)
     {
-            ASURA_ASSERTF(0, "Invalid version (%d) for server container instance data header", iVersion);
-            return;
+        ASURA_ASSERTF(0, "Invalid version (%d) for server container instance data header", iVersion);
+        return;
     }
-    if (pxInstance == NULL) {
+
+    if (pxInstance == NULL)
+    {
         Asura_ServerContainerInstance::SkipAllData(xStream, iVersion);
         return;
     }
-    while ((1 & 1) != 0) {
 
+    while (true)
+    {
 
-        if (xStream.PeekInt() == -1) {
-
-
+        if (xStream.PeekInt() == -1)
+        {
+            int iTerminator;
             xStream >> iTerminator;
             return;
         }
 
 
-        usSize = 0;
+        unsigned short usSize = 0;
         xStream >> usSize;
 
-        usVersion = 0;
+        unsigned short usVersion = 0;
         xStream >> usVersion;
 
-        uUniqueID = 0u;
+        unsigned int uUniqueID = 0u;
         xStream >> uUniqueID;
 
-        uHash = 0u;
+        unsigned int uHash = 0u;
         xStream >> uHash;
 
-        uClass = 0u;
+        unsigned int uClass = 0u;
         xStream >> uClass;
 
-        pxFound = pxInstance->FindFromUniqueID_Safe(uUniqueID, uHash, uClass);
+        Asura_ServerContainerInstance *pxFound = pxInstance->FindFromUniqueID_Safe(uUniqueID, uHash, uClass);
         ASURA_ASSERT(pxFound, "Server instance not found.");
-        if (pxFound != NULL) {
-
+        if (pxFound != NULL)
+        {
 
 
             pxFound->ReadFromChunkStream(xStream, usVersion, xServerEntity);
-
-        } else {
-
+        }
+        else
+        {
 
             const unsigned int uBytesToSkip = usSize;
             const unsigned int uSkipped = xStream.Skip(uBytesToSkip);
 
-            if (uBytesToSkip != uSkipped) {
-
+            if (uBytesToSkip != uSkipped)
+            {
                 ASURA_ASSERT(0, "Error: Unexpectedly reached end of chunkstream.");
                 return;
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 227
+}
 
 
 // match: 0x00F16730
