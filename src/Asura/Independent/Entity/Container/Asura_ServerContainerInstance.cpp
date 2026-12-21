@@ -673,12 +673,12 @@ void Asura_ServerContainerInstance_Collection::PreStateChange(Asura_Container_Se
 // Asura_ServerContainerInstance_Collection::ChangeState
 bool Asura_ServerContainerInstance_Collection::ChangeState(const Asura_Container_InputState &xInputState, Asura_Container_ServerFunctor_NonConst *pxFunctor)
 {
-    bool bStateChanged;
-    unsigned int uIndex;
-    Asura_ServerContainerInstance *pxChild;
-    bStateChanged = Asura_Container_InputStateWithOverride::ChangeState(m_xInputState, m_xStateOverrideFlags, xInputState);
-    if (Asura_ServerContainerInstance::ChangeState(m_xInputState, pxFunctor)) {
 
+
+
+    bool bStateChanged = Asura_Container_InputStateWithOverride::ChangeState(m_xInputState, m_xStateOverrideFlags, xInputState);
+    if (Asura_ServerContainerInstance::ChangeState(m_xInputState, pxFunctor))
+    {
         bStateChanged = true;
     }
 
@@ -688,42 +688,42 @@ bool Asura_ServerContainerInstance_Collection::ChangeState(const Asura_Container
 
 
     const Asura_ServerContainerInstance_Health *const pxHealth = FindHealth(false);
-    if (pxHealth != NULL) {
-    } else {
-    }
-    const float fHealthPercent = 100.0f;
-    uIndex = 0u;
+    const float fHealthPercent = pxHealth ? pxHealth->GetHealthPercent() : 100.0f;
+    unsigned int uIndex = 0u;
+
+
     Asura_Container_OutputState xOutputState;
     xCollection.ConvertState(m_xInputState, fHealthPercent, xOutputState);
-    Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> > xIterator = m_xChildCollection.BeginIteration();
-    // unrec +0x0149: jmp 0xf17d1c
-    xIterator.Next();
-    uIndex = uIndex + 1;
-    while (xIterator.IsIterating()) {
-        xIterator.GetData();
-        pxChild = xIterator.GetData();
-        if (pxChild != NULL) {
+
+    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> > xIterator = m_xChildCollection.BeginIteration(); xIterator.IsIterating(); xIterator.Next(), uIndex++)
+    {
+        Asura_ServerContainerInstance *pxChild = xIterator.GetData();
+        if (pxChild != NULL)
+        {
             const unsigned int uChildContainerHash = xCollection.GetChildContainerHash(uIndex);
             Asura_Container_InputState xChildInputState;
+
             xOutputState.GetChildInputState(uChildContainerHash, xChildInputState);
-            if (pxChild->ChangeState(xChildInputState, pxFunctor)) {
+
+            if (pxChild->ChangeState(xChildInputState, pxFunctor))
+            {
                 bStateChanged = true;
             }
         }
     }
 
+
     RefreshTraversalFlags();
 
 
 
-    if (bStateChanged) {
-
+    if (bStateChanged)
+    {
         m_xInterface.RegisterForHandleEvents(*this, true, true);
     }
 
     return bStateChanged;
 }
-
 
 
 // match: 0x00F17F30
