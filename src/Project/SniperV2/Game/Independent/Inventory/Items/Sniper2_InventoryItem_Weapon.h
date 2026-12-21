@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Inventory/Sniper2_Inventory_Item.h"
-
+#include "Inventory/Items/Weapons/Sniper2_RangedWeapon_ClientEffectsHandler.h"
 class Asura_Animation;
 class Asura_Chunk_Memory_Stream;
 class Asura_PhysicalObject_AttachmentManager;

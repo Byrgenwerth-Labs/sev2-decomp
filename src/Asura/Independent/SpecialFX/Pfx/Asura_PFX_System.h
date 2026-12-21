@@ -2,7 +2,7 @@
 
 #include "Collections/Deprecated/Asura_TemplateTree.h"
 #include "SpecialFX/Pfx/Asura_PFX_Enums.h"
-
+static const char *szPFX_EFFECT_STATS_LOGFILE = "logfiles\\pfx_effect_stats.txt";
 class Asura_Bounding_Box;
 template <typename T> class Asura_Collection_Vector;
 template <typename T> class Asura_LockFreePipe;
@@ -16,7 +16,7 @@ class Asura_RGBA;
 template <typename T1, typename T2, typename T3> class Asura_TemplateTree;
 struct Asura_TemplateTree_DefaultCompareFunction;
 class Asura_Vector_3;
-
+static const char *szPFX_SOURCE_STATS_LOGFILE = "logfiles\\pfx_source_stats.txt";
 // pdbx: 0xDD3F, 56 bytes
 struct Asura_PFX_SetPosAndOri_Command {
     // match: 0x01201F70
