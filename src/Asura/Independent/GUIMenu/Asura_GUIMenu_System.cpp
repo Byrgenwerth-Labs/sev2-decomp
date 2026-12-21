@@ -52,9 +52,9 @@
 #include "Input/Asura_ControlManager.h"
 #include "Camera/Asura_Camera.h"
 #include "Sound/Asura_Sound_Event_Storage.h"
-
-
-// data: 0x01BAB2F4
+#include "Core/Asura_LocalisedText.h"
+#include "Core/Asura_HashedLocalisedText.h"
+#include "ChunkSystem/Asura_Chunk_Loaders.h"
 bool Asura_GUIMenu_System::s_bInitialised = false;
 // data: 0x01A2E9B8
 bool Asura_GUIMenu_System::s_bLoadGenericAudioDataDuringInitialisation = true;
