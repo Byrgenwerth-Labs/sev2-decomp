@@ -803,48 +803,48 @@ bool Asura_ServerContainerInstance_Collection::ForceOff()
 
 
 
+// match: 0x00F183A0
+Asura_ServerContainerInstance *Asura_ServerContainerInstance_Collection::FindFromHash(const unsigned int uHash)
+{
+    if (uHash == GetContainerHash())
+    {
+        return this;
+    }
+    else
+    {
+        Asura_ServerContainerInstance *pxFound = NULL;
 
 
+        for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> > xIterator = m_xChildCollection.BeginIteration(); pxFound == NULL && xIterator.IsIterating(); xIterator.Next())
+        {
+            Asura_ServerContainerInstance *pxChild = xIterator.GetData();
+
+            if (pxChild != NULL)
+            {
+                const unsigned int uChildHash = pxChild->GetContainerHash();
 
 
+                if (uChildHash == uHash)
+                {
+                    pxFound = pxChild;
+                }
+                else
+                {
+
+                    if (pxChild->GetClassification() == AsuraContainerClass_Collection)
+                    {
+                        Asura_ServerContainerInstance_Collection *pxCollection = static_cast<Asura_ServerContainerInstance_Collection *>(pxChild);
+
+                        pxFound = pxCollection->FindFromHash(uHash);
+                    }
+                }
+            }
+        }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        return pxFound;
+    }
+}
 
 
 // match: 0x00F18500
@@ -1332,32 +1332,32 @@ void Asura_ServerContainerInstance_Collection::ClampPosition(const Asura_Boundin
         xPosition.x = Asura_Maths::ClampToRange<float>(xPosition.x, xWorldBB.MinX, xWorldBB.MaxX);
         xPosition.y = Asura_Maths::ClampToRange<float>(xPosition.y, xWorldBB.MinY, xWorldBB.MaxY);
         xPosition.z = Asura_Maths::ClampToRange<float>(xPosition.z, xWorldBB.MinZ, xWorldBB.MaxZ);
+
+
+
+
+
+
+
+
+
+
+
+
     }
 }
-
-
-
-
 // match: 0x00F1A020
 void Asura_ServerContainerInstance_Collection::ResetPhysicsParam()
 {
     delete m_pxPosOrientData;
     m_pxPosOrientData = NULL;
-
     for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> > xIterator = m_xChildCollection.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
-
         Asura_ServerContainerInstance *pxChild = xIterator.GetData();
         if (pxChild != NULL) {
-
             pxChild->ResetPhysicsParam();
         }
     }
 }
-
-
-
-
-
 
 // match: 0x00F1A140
 bool Asura_ServerContainerInstance_Collection::GetPhysicsVelocity(Asura_Vector_3 &xLinVelocity, Asura_Vector_3 &xAngVelocity) const {
@@ -1852,33 +1852,33 @@ bool Asura_ServerContainerInstance_Mesh::GetPhysicsVelocity(Asura_Vector_3 &xLin
 
 
 
+// match: 0x00F1BF80
+bool Asura_ServerContainerInstance_Mesh::GetPhysicsPosition(Asura_Vector_3 &xPosition) const
+{
+    const Asura_Container_PosOrientVel *pxPosOrientVel = GetStoredPhysicsData();
 
 
+    if (pxPosOrientVel == NULL)
+    {
+        const Asura_ServerContainerInstance_Collection *pxParentCollection = GetParentCollection();
+
+        if (pxParentCollection != NULL)
+        {
+            pxPosOrientVel = pxParentCollection->GetStoredPhysicsData();
+        }
+    }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    if (pxPosOrientVel == NULL)
+    {
+        return false;
+    }
+    else
+    {
+        xPosition = pxPosOrientVel->m_xPosition;
+        return true;
+    }
+}
 
 
 
@@ -2213,18 +2213,18 @@ Asura_ServerContainerInstance_TwoBodyConstraint::~Asura_ServerContainerInstance_
 
 
 
+// match: 0x00F1D550
+bool Asura_ServerContainerInstance_TwoBodyConstraint::GetRelativePosOri(Asura_Container_PosOrient &xBodyA, Asura_Container_PosOrient &xBodyB) const
+{
+    if (m_pxRelative != NULL)
+    {
+        xBodyA = m_pxRelative[0];
+        xBodyB = m_pxRelative[1];
+        return true;
+    }
 
-
-
-
-
-
-
-
-
-
-
-
+    return false;
+}
 
 
 
