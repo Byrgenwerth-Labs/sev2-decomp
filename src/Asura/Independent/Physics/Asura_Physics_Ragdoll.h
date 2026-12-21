@@ -56,7 +56,7 @@ private:
 
 // pdbx: 0x5AB9, 224 bytes
 class Asura_Physics_Ragdoll {
-    friend class Asura_Physics_Solver;
+    friend class Asura_Physics_Solver; friend class Asura_Physics_Ragdoll_System;
 public:
     typedef Asura_Physics_Constraint_List<Asura_Physics_Ragdoll_Constraint> ConstraintListType;
     typedef Asura_Physics_Constraint_ListNode<Asura_Physics_Ragdoll_Constraint> ConstraintNodeType;
@@ -317,7 +317,7 @@ public:
     void SetIgnoreObjects(const bool);
     bool GetIgnoreEnvironment() const;
     void SetIgnoreEnvironment(const bool);
-    void FindEnvironmentContacts(Asura_Physics_Ragdoll *const pxParentRagdoll);
+    void FindEnvironmentContacts(Asura_Physics_Ragdoll *pxParentRagdoll);
     void FindObjectContacts(Asura_Physics_Ragdoll *const pxParentRagdoll, Asura_Physics_Solver_Data *const pxSolver);
     void FindRagdollContacts(Asura_Physics_Ragdoll *const pxParentRagdoll, Asura_Physics_Solver_Data *const pxSolver);
     Asura_AVector3 GetSupportPoint(const Asura_AVector3 &xAxis) const;
@@ -409,3 +409,183 @@ private:
     /* 0x001C */ Asura_Physics_Solver_Data *m_pxSolver;
     Asura_Physics_Ragdoll_ObjectPolygonFunctor &operator=(const Asura_Physics_Ragdoll_ObjectPolygonFunctor &);
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "Physics/Asura_Physics_Ragdoll_Description.h"
+
+inline void Asura_Physics_Ragdoll_CollisionObject::ApplyImpulseAtRelativePosition(const Asura_AVector3 &xRel, const Asura_AVector3 &xImpulse)
+{
+    m_xPendingLinearImpulse += xImpulse * GetInvMass();
+    m_xPendingAngularImpulse += (xRel ^ xImpulse) * m_xBodyState.m_xWorldInvInertiaTensor;
+}
+
+
+
+
+
+
+inline void Asura_Physics_Ragdoll_CollisionObject::ApplyImpulse(const Asura_AVector3 &xImpulse, const bool bIgnoreMass)
+{
+    m_xPendingLinearImpulse += bIgnoreMass ? xImpulse : xImpulse * GetInvMass();
+}
+
+
+
+
+
+
+
+
+inline float Asura_Physics_Ragdoll_CollisionObject::GetInvMass() const { return m_pxDesc->GetInvMass(); }

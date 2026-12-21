@@ -357,8 +357,8 @@ static void ProjectEdgeOntoEdge(const Asura_AVector3 *pxEdgeA, const Asura_AVect
     xProjectedVertexA = pxEdgeA[0] + (xAlongEdgeA * fLambda);
     ProjectVertexOntoEdge(xProjectedVertexA, pxEdgeB, xProjectedVertexB);
 }
-
 // match: 0x010DE6B0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static void ProjectVertexOntoFace(const Asura_AVector3 &xVertex, const Asura_AVector3 *pxFace, Asura_AVector3 &xProjectedVertex)
 {
     Asura_AVector3 xFaceNormal = (pxFace[1] - pxFace[0]) ^ (pxFace[2] - pxFace[0]);
