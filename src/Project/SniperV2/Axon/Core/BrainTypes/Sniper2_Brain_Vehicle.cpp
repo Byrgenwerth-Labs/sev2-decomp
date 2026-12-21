@@ -30,7 +30,7 @@
 #include "Knowledge/Sniper2_Knowledge.h"
 #include "Knowledge/Sniper2_Knowledge_System_Vehicle.h"
 #include "Network/Asura_Message.h"
-#include "Core/Asura_MemoryManagement_DebugOff.h"
+
 
 
 
@@ -48,19 +48,15 @@
 
 // match: 0x01462D20
 Sniper2_Brain_Vehicle::Sniper2_Brain_Vehicle(Axon_Brain_OwnerInterface &xOwnerInterface)
-    : Axon_Brain(xOwnerInterface), m_iCollisionUpdateHandle(-1), m_iKnowledgeUpdateHandle(-1), m_uVehicleStartGS2Guid(999u)
+    : Axon_Brain(xOwnerInterface), m_iCollisionUpdateHandle(-1), m_iKnowledgeUpdateHandle(-1), m_uVehicleStartGS2Guid(ASURA_GUID_UNREGISTERED), m_fAngVelocity(0.0f), m_uTurretShootAtGuid(ASURA_GUID_UNREGISTERED), m_uMGBodyShootAtGuid(ASURA_GUID_UNREGISTERED), m_fBurstFireMinPause(1.0f), m_fBurstFireMaxPause(2.0f)
 {
-    m_fAngVelocity = 0.0f;
-    m_uTurretShootAtGuid = 999u;
-    m_uMGBodyShootAtGuid = 999u;
-    m_fBurstFireMinPause = 1.0f;
-    m_fBurstFireMaxPause = 2.0f;
     m_xCollisionAvoider.SetBrain(this);
 }
 // match: 0x01463020
 Sniper2_Brain_Vehicle::~Sniper2_Brain_Vehicle()
 {
     if (m_pxKnowledgeSystem != NULL) {
+
         delete m_pxKnowledgeSystem;
     }
 }
@@ -73,7 +69,9 @@ void Sniper2_Brain_Vehicle::DoPerFrameUpdate(const float fTimeslice)
 void Sniper2_Brain_Vehicle::Shutdown()
 {
     Axon_Brain::Shutdown();
+
     if (m_pxKnowledgeSystem != NULL) {
+
         m_pxKnowledgeSystem->Shutdown();
     }
 }
@@ -81,12 +79,14 @@ void Sniper2_Brain_Vehicle::Shutdown()
 void Sniper2_Brain_Vehicle::Initialise()
 {
     Axon_Brain::Initialise();
+
     m_pxKnowledgeSystem = CreateKnowledgeSystem();
+
     if (m_pxKnowledgeSystem != NULL) {
+
         m_pxKnowledgeSystem->Initialise();
     }
 }
-
 // match: 0x014632D0
 void Sniper2_Brain_Vehicle::PostLoadInitialise()
 {
@@ -97,32 +97,32 @@ void Sniper2_Brain_Vehicle::PostLoadInitialise()
 void Sniper2_Brain_Vehicle::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << 3u;
+
     Axon_Brain::WriteToChunkStream(xStream);
+
     xStream << m_uVehicleStartGS2Guid;
     xStream << m_uTurretShootAtGuid;
 }
-
-
 // match: 0x014633B0
 void Sniper2_Brain_Vehicle::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion;
+
     xStream >> uVersion;
+
     Axon_Brain::ReadFromChunkStream(xStream);
+
     if (uVersion == 2u) {
+
         xStream >> m_uVehicleStartGS2Guid;
     }
+
     if (uVersion == 3u) {
+
         xStream >> m_uVehicleStartGS2Guid;
         xStream >> m_uTurretShootAtGuid;
     }
 }
-
-
-
-
-
-
 // match: 0x014634B0
 void Sniper2_Brain_Vehicle::InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint)
 {
@@ -170,7 +170,7 @@ Asura_Navigation::NavigationFunctor *Sniper2_Brain_Vehicle::CreateNavigationFunc
 // match: 0x01463890
 Sniper2_Knowledge_System_Vehicle *Sniper2_Brain_Vehicle::CreateKnowledgeSystem()
 {
-    return new(__FILE__, __LINE__, 0) Sniper2_Knowledge_System_Vehicle(*this);
+    return new Sniper2_Knowledge_System_Vehicle(*this);
 }
 // match: 0x01463940
 const Sniper2_Knowledge *Sniper2_Brain_Vehicle::GetBestMGKnowledge() const
@@ -224,21 +224,21 @@ void Sniper2_Brain_Vehicle::EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnum
 void Sniper2_Brain_Vehicle::RegisterCallbacks()
 {
     Axon_Brain::RegisterCallbacks();
+
     if (m_iKnowledgeUpdateHandle == -1) {
+
         Asura_Scheduler &xKnowledgeUpdateScheduler = Axon_System::GetKnowledgeUpdateScheduler();
         Asura_Callback_MemberFunction_1Arg<void,float,Sniper2_Brain_Vehicle> xKnowledgeCallback(this, &Sniper2_Brain_Vehicle::DoKnowledgeUpdate);
         m_iKnowledgeUpdateHandle = xKnowledgeUpdateScheduler.RegisterCallback(0.5f, &xKnowledgeCallback);
     }
+
     if (m_iCollisionUpdateHandle == -1) {
+
         Asura_Scheduler &xCollisionUpdateScheduler = Axon_Project_System::GetCollisionUpdateScheduler();
         Asura_Callback_MemberFunction_1Arg<void,float,Sniper2_CollisionAvoider_Vehicle> xCollisionCallback(&m_xCollisionAvoider, &Sniper2_CollisionAvoider_Vehicle::Update);
         m_iCollisionUpdateHandle = xCollisionUpdateScheduler.RegisterCallback(1.0f, &xCollisionCallback);
     }
 }
-
-
-
-
 // match: 0x01463EC0
 void Sniper2_Brain_Vehicle::UnregisterCallbacks()
 {
@@ -260,41 +260,41 @@ void Sniper2_Brain_Vehicle::UnregisterCallbacks()
 bool Sniper2_Brain_Vehicle::HandleMessage(const Asura_Message *pxMessage)
 {
     switch (pxMessage->GetMsgID()) {
+
     case SNIPER2_MSGID_SET_TARGETING_PRIORITY: {
+
         if (m_pxKnowledgeSystem != NULL) {
+
             m_pxKnowledgeSystem->HandleMessage(pxMessage);
         }
+
         return true;
         break;
     }
+
     case SNIPER2_MSGID_SHOOTATTARGET: {
         const Sniper2_Message_ShootAtTarget *pxMsgData = static_cast<const Sniper2_Message_ShootAtTarget *>(pxMessage->GetData());
+
         if (pxMsgData != NULL) {
+
             if (pxMsgData->GetIsTurret()) {
+
                 m_uTurretShootAtGuid = pxMsgData->GetShootAtGuid();
+
             } else {
+
                 m_uMGBodyShootAtGuid = pxMsgData->GetShootAtGuid();
             }
         }
         return true;
     }
+
+
     default:
         return Axon_Brain::HandleMessage(pxMessage);
     }
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01464140
 void Sniper2_Brain_Vehicle::UpdateKnowledge(const float fTimeslice)
 {
@@ -328,27 +328,27 @@ unsigned int Sniper2_Brain_Vehicle::GetBehaviourSize(const unsigned int uBehavio
     case AXON_BEHAVIOUR_TYPE_MOVEMENT: {
 
 
-        return 304u;
+        return sizeof(Sniper2_Behaviour_Tank_Movement);
         break;
     }
     case SNIPER2_BEHAVIOUR_TYPE_BTA_VEHICLEMOVEMENT: {
 
-        return 72u;
+        return sizeof(Sniper2_Behaviour_BTA_VehicleMovement);
         break;
     }
     case SNIPER2_BEHAVIOUR_TYPE_BTA_TANKTURRET: {
 
-        return 160u;
+        return sizeof(Sniper2_Behaviour_BTA_TankTurret);
         break;
     }
     case SNIPER2_BEHAVIOUR_TYPE_BTA_TANKMACHINEGUN: {
 
-        return 172u;
+        return sizeof(Sniper2_Behaviour_BTA_TankMachineGun);
         break;
     }
     case SNIPER2_BEHAVIOUR_TYPE_BTA_CARTURRET: {
 
-        return 164u;
+        return sizeof(Sniper2_Behaviour_BTA_CarTurret);
         break;
     }
     default:
@@ -395,7 +395,7 @@ Asura_String Sniper2_Brain_Vehicle::GetBehaviourName(const unsigned int uBehavio
 
 }
 
-
+#include "Core/Asura_MemoryManagement_DebugOff.h"
 // match: 0x01464540
 Axon_Behaviour *Sniper2_Brain_Vehicle::CreateBehaviourHere(const unsigned int uBehaviourType, void *pMemory)
 {
@@ -427,15 +427,15 @@ Axon_Behaviour *Sniper2_Brain_Vehicle::CreateBehaviourHere(const unsigned int uB
     default: return Axon_Brain::CreateBehaviourHere(uBehaviourType, pMemory);
     }
 }
-
+#include "Core/Asura_MemoryManagement_DebugOn.h"
 // match: 0x01464920
 Axon_Behaviour *Sniper2_Brain_Vehicle::GetBehaviour(const unsigned int uBehaviourID)
 {
     if (m_pxFirstBehaviour == NULL) { return NULL; }
 
     if (m_pxFirstBehaviour->GetType() == uBehaviourID) { return m_pxFirstBehaviour; }
-    Axon_Behaviour *pxBehaviour;
-    pxBehaviour = Axon_Behaviour::GetChildWithType(m_pxFirstBehaviour, uBehaviourID, true);
+
+    Axon_Behaviour *pxBehaviour = Axon_Behaviour::GetChildWithType(m_pxFirstBehaviour, uBehaviourID, true);
     return pxBehaviour;
 }
 // match: 0x014649C0
@@ -451,7 +451,7 @@ bool Sniper2_Brain_Vehicle::UpdateClientActorPointer()
 // match: 0x01464AA0
 Sniper2_ServerEntity_Vehicle *Sniper2_Brain_Vehicle::GetOwnerVehicle()
 {
-    unsigned int uGuid = 999u;
+    unsigned int uGuid = ASURA_GUID_UNREGISTERED;
 
     m_xOwnerInterface.GetGuid(uGuid);
 
@@ -467,39 +467,36 @@ Sniper2_ServerEntity_Vehicle *Sniper2_Brain_Vehicle::GetOwnerVehicle()
     return NULL;
 }
 
-
-
-
 // match: 0x01464BF0
 unsigned int Sniper2_Brain_Vehicle::GetTurretShootAtGuid() const
 {
-    const Sniper2_ServerEntity_ShootAt *pxShootAt;
-    if (m_uTurretShootAtGuid != 999u) {
-        pxShootAt = Sniper2_ServerEntity_ShootAt::FindEntity(m_uTurretShootAtGuid);
-        if (pxShootAt != NULL) {
-            if (pxShootAt->GetShootAtPlayer()) {
-                if (Sniper2_Cheat_System::IsCheatActive(0xB902289B)) {
-                    return 999u;
-                }
-            }
+
+    if (m_uTurretShootAtGuid != ASURA_GUID_UNREGISTERED) {
+
+        const Sniper2_ServerEntity_ShootAt *pxShootAt = Sniper2_ServerEntity_ShootAt::FindEntity(m_uTurretShootAtGuid);
+        if (pxShootAt != NULL && pxShootAt->GetShootAtPlayer() && Sniper2_Cheat_System::IsCheatActive(0xB902289B)) {
+
+            return ASURA_GUID_UNREGISTERED;
         }
     }
+
+
     return m_uTurretShootAtGuid;
 }
 
 // match: 0x01464D50
 unsigned int Sniper2_Brain_Vehicle::GetMGBodyShootAtGuid() const
 {
-    const Sniper2_ServerEntity_ShootAt *pxShootAt;
-    if (m_uMGBodyShootAtGuid != 999u) {
-        pxShootAt = Sniper2_ServerEntity_ShootAt::FindEntity(m_uMGBodyShootAtGuid);
-        if (pxShootAt != NULL) {
-            if (pxShootAt->GetShootAtPlayer()) {
-                if (Sniper2_Cheat_System::IsCheatActive(0xB902289B)) {
-                    return 999u;
-                }
-            }
+
+    if (m_uMGBodyShootAtGuid != ASURA_GUID_UNREGISTERED) {
+
+        const Sniper2_ServerEntity_ShootAt *pxShootAt = Sniper2_ServerEntity_ShootAt::FindEntity(m_uMGBodyShootAtGuid);
+        if (pxShootAt != NULL && pxShootAt->GetShootAtPlayer() && Sniper2_Cheat_System::IsCheatActive(0xB902289B)) {
+
+            return ASURA_GUID_UNREGISTERED;
         }
     }
+
+
     return m_uMGBodyShootAtGuid;
 }
