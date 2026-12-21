@@ -123,6 +123,7 @@ private:
 // pdbx: 0x12685, 96 bytes, vtable 0x0195A8E0
 class Asura_ClientContainerInstance : public Asura_ContainerInstance {
 public:
+    friend class Asura_Container_System; // guess: Asura_Container_System::DestroyClientInstance (0x00EECF40 +0x0135) deletes through the protected destructor
     typedef Asura_ContainerInstance PARENT;
     unsigned int GetContainerHash() const;
     unsigned int GetClassification() const;
