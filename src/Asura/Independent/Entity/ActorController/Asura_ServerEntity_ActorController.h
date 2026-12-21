@@ -10,8 +10,8 @@ template <typename T> class Asura_HashTable;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Asura_NetMsg;
-
 // pdbx: 0x8B1C, 44 bytes, vtable 0x01964560
+// vtable: 0x01964560
 class Asura_ServerEntity_ActorController : public Asura_Entity_Server {
 public:
     typedef Asura_Entity_Server PARENT;
@@ -44,19 +44,7 @@ private:
     /* 0x0028 */ unsigned int m_uPuppetGuid;
     static Asura_Hashed_List<Asura_ServerEntity_ActorController> s_xList;
     static Asura_HashTable<Asura_ServerEntity_ActorController> s_xControllersByPuppet;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
-};
-
-// pdbx: 0x8B70, 4 bytes
-class Asura_Msg_ActorController_ClientUpdate {
-public:
-    static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
-    static void RegisterFields(Asura_NetMsg *pxNetMsg);
-    static unsigned char GetNumFields();
-    void AsuraActorController_WriteToMessage(const Asura_ServerEntity_ActorController *pxController);
-    void AsuraActorController_ReadFromMessage(Asura_ClientEntity_ActorController *pxController, const float fSentTime) const;
-private:
-    /* 0x0000 */ unsigned int m_uPuppetGuid;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };
 
 
@@ -68,9 +56,21 @@ private:
 
 
 
+inline bool Asura_ServerEntity_ActorController::CanBeSavedToChunk() const { return true; } // match: 0x00F3D3E0
 
 
 
+
+
+
+inline unsigned int Asura_ServerEntity_ActorController::GetPuppetGuid() const { return m_uPuppetGuid; }
+inline Asura_Entity_Server *Asura_ServerEntity_ActorController::GetPuppet() const { return Asura_Entity_Server::FindEntity(GetPuppetGuid(), true); } // match: 0x00F3D8F0
+
+inline void Asura_ServerEntity_ActorController::OnPuppetDeath() {} // match: 0x00F3D420
+inline void Asura_ServerEntity_ActorController::OnPuppetDestroyed() { ChangePuppetGuid(999u); } // match: 0x00F3D460
+
+
+inline unsigned int Asura_ServerEntity_ActorController::GetHashID() const { return GetPuppetGuid(); } // match: 0x00F3D5E0
 
 
 
@@ -80,3 +80,45 @@ inline Asura_ServerEntity_ActorController *Asura_ServerEntity_ActorController::F
 {
     return s_xControllersByPuppet.FindObjectByHashID(uPuppetGuid);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// pdbx: 0x8B70, 4 bytes
+class Asura_Msg_ActorController_ClientUpdate {
+public:
+    static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
+    static void RegisterFields(Asura_NetMsg *pxNetMsg);
+    // match: 0x00F3E370
+    static unsigned char GetNumFields() { return 1; }
+    void AsuraActorController_WriteToMessage(const Asura_ServerEntity_ActorController *pxController);
+    void AsuraActorController_ReadFromMessage(Asura_ClientEntity_ActorController *pxController, const float fSentTime) const;
+private:
+    /* 0x0000 */ unsigned int m_uPuppetGuid;
+};
