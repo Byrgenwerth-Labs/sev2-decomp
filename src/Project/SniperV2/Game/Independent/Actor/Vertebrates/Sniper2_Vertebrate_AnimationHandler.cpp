@@ -4817,27 +4817,27 @@ void Sniper2_AnimState_ControllerAnimation::StoreAnimation(const Asura_Animation
 
 
 
+// match: 0x0175E170
+bool Sniper2_AnimState_ControllerAnimation::Pack(Asura_BitPacker &xBitPacker) const {
+    bool bSuccess = PARENT::Pack(xBitPacker);
 
+    if (bSuccess) {
 
+        Sniper2_Compression::PackHashID(xBitPacker, m_uAnimHash);
 
+        Sniper2_Compression::PackAnimDuration(xBitPacker, m_fDuration);
 
+        Sniper2_Compression::PackParametricFloat(xBitPacker, m_fParametricStartTime);
+        Sniper2_Compression::PackParametricFloat(xBitPacker, m_fParametricEndTime);
+        Sniper2_Compression::PackParametricFloat(xBitPacker, m_fParametricTimer);
 
+        Sniper2_Compression::PackBool(xBitPacker, m_bPlaying);
+        Sniper2_Compression::PackBool(xBitPacker, m_bPaused);
+        Sniper2_Compression::PackBool(xBitPacker, m_bFinished);
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return bSuccess && !xBitPacker.HasOverflowed();
+}
 
 // match: 0x0175E2F0
 void Sniper2_AnimState_ControllerAnimation::Unpack(Asura_BitUnpacker &xBitUnpacker) {
@@ -5078,14 +5078,14 @@ void Sniper2_AnimState_Blend::StoreBlend(const Asura_AnimationBlend *pxBlend) {
     m_bSlerpVelocity = pxBlend->GetSlerpVelocity();
 }
 
+// match: 0x0175F1E0
+Asura_AnimationBlend *Sniper2_AnimState_Blend::CreateBlend() const {
+    Asura_AnimationBlend *pxNewAnimBlend = new Asura_AnimationBlend(m_fWeight, m_bSyncToNext);
+    pxNewAnimBlend->SetDeltasUseBlends(m_bDeltasUseBlends);
+    pxNewAnimBlend->SetSlerpVelocity(m_bSlerpVelocity);
 
-
-
-
-
-
-
-
+    return pxNewAnimBlend;
+}
 
 // match: 0x0175F2D0
 void Sniper2_AnimState_Blend::Pack(Asura_BitPacker &xBitPacker) const {
@@ -5148,29 +5148,29 @@ Sniper2_Vertebrate_AnimationStatus::~Sniper2_Vertebrate_AnimationStatus() {
 
 
 
+// match: 0x0175F900
+void Sniper2_Vertebrate_AnimationStatus::RecreateStatus(Sniper2_Vertebrate_AnimationHandler *pxHandler) const {
+    if (pxHandler == NULL) return;
 
+    Asura_Animation *pxAnimation = pxHandler->GetAnimation();
+    if (pxAnimation == NULL) return;
 
+    pxHandler->SetCurrentMovementState(m_eMovementState);
+    pxHandler->SetCurrentAimingState(m_eAimingState);
+    pxHandler->SetCurrentSpeedGroupSlow(m_eCurrentSpeedGroupSlow);
+    pxHandler->SetCurrentSpeedGroupFast(m_eCurrentSpeedGroupFast);
+    pxHandler->SetCurrentBlendSpeed(m_fCurrentBlendSpeed);
+    pxHandler->SetCurrentAnimBlendRegions(m_auCurrentAnimBlendRegion);
+    pxHandler->SetCurrentACWAnimIndices(m_auCurrentACWAnimIndex);
 
+    pxAnimation->GetRootControllerGroup().DestroyAllChildControllers();
+    if (m_pxRootControllerStatus != NULL) {
 
+        m_pxRootControllerStatus->CreateGroup(pxAnimation, NULL, NULL, &pxAnimation->GetRootControllerGroup());
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    pxHandler->RegisterRecreatedState();
+}
 
 
 
