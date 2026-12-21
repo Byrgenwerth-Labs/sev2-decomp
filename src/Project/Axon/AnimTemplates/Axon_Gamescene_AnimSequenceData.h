@@ -205,3 +205,6 @@ private:
     /* 0x00C4 */ Asura_ClientEntity_PhysicalObject *m_pxOwnerPhyObj;
     /* 0x00C8 */ bool m_bNewAnimRequired;
 };
+
+// match: 0x00E4B590
+inline bool Axon_GS2_AnimSequenceData_Handler::IsNewAnimRequired() const { return m_bNewAnimRequired; }

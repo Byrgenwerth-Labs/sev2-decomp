@@ -241,7 +241,7 @@ public:
     const char *GetName() const;
     unsigned int GetHashID() const;
     int GetNumberOfBones() const;
-    float GetDuration() const;
+
     float GetSpeed() const;
     unsigned int GetBoneHierarchyHash() const;
     unsigned int GetBoneHashID(int) const;
@@ -654,8 +654,8 @@ public:
 
 
 
-
-
+    // match: 0x00E4A2B0
+    float GetDuration() const { return Duration; }
 
 
 

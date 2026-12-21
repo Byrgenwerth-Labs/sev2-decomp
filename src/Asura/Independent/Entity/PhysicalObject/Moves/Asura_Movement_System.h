@@ -300,3 +300,6 @@ private:
 
 // match: 0x015969A0
 inline void Asura_Movement_System::SetSendChainCompleteMessages(bool bSendMessages) { m_bSendChainCompleteMessages = bSendMessages; }
+
+// match: 0x00E49700
+inline unsigned int Asura_Movement_System::GetOwnerGuid() const { return m_uOwnerGuid; }

@@ -196,3 +196,12 @@ private:
     Asura_AnimationBlend_Secondary &operator=(const Asura_AnimationBlend_AnimatedTween &);
     /* 0x0030 */ float m_fSecondaryWeight;
 };
+
+// match: 0x00E4C140
+inline void Asura_AnimationBlend_Tween::SetPlayOnStateIn(bool bSet) { m_bPlayOnStateIn = bSet; }
+// match: 0x00E4C1A0
+inline void Asura_AnimationBlend_Tween::SetTweenInCurveType(Asura_Interpolate::CURVE_TYPE eType) { m_eTweenInCurveType = eType; }
+// match: 0x00E4C200
+inline void Asura_AnimationBlend_Tween::SetTweenOutCurveType(Asura_Interpolate::CURVE_TYPE eType) { m_eTweenOutCurveType = eType; }
+// match: 0x00E4B3E0
+inline void Asura_AnimationBlend_TweenOut::SetTweenOutImmediately() { m_bTweenOutImmediate = true; }

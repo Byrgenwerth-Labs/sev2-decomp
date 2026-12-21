@@ -175,3 +175,6 @@ private:
 public:
     typedef Asura_Entity_Renderable PARENT;
 };
+
+// match: 0x00E4B490
+inline Axon_GS2_AnimSequenceData_Handler *Asura_ClientEntity_PhysicalObject::GetAnimSequenceHandler() { return m_pxGS2SequenceHandler; }

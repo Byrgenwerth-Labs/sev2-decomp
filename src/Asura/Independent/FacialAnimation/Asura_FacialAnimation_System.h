@@ -1,5 +1,6 @@
 #pragma once
 #include "FacialAnimation/Asura_FacialAnimation_FaceAnimation.h"
+#include "Collections/Deprecated/Asura_HashTree.h"
 class Asura_Chunk_Stream;
 class Asura_FacialAnimation_AnimationHandler;
 class Asura_FacialAnimation_Face;
@@ -24,7 +25,59 @@ public:
     static Asura_FacialAnimation_FaceAnimation *FindFaceAnimation(const unsigned int uHash);
     static bool AddAnimationHandler(const unsigned int uGuid, Asura_FacialAnimation_AnimationHandler *pxHandler);
     static bool RemoveAnimationHandler(const unsigned int uGuid);
-    static Asura_FacialAnimation_AnimationHandler *FindAnimationHandler(const unsigned int uGuid);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00E49740
+    static Asura_FacialAnimation_AnimationHandler *FindAnimationHandler(const unsigned int uGuid) { Asura_FacialAnimation_AnimationHandler **ppxAnimationHandler = s_xAnimationHandlerContainer.GetDataByHash(uGuid); return (ppxAnimationHandler == NULL) ? NULL : *ppxAnimationHandler; }
     typedef Asura_TemplateHashTree<Asura_FacialAnimation_AnimationHandler *> AnimationHandlerContainer;
     typedef Asura_TemplateHashTree_Iterator<Asura_FacialAnimation_AnimationHandler *> AnimationHandlerIterator;
     typedef Asura_TemplateHashTree_ConstIterator<Asura_FacialAnimation_AnimationHandler *> AnimationHandlerConstIterator;

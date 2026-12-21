@@ -143,3 +143,8 @@ private:
         };
     };
 };
+
+// match: 0x00E49680
+inline const Asura_Movement_System &Asura_Move::GetParentSystem() const { return m_xParentSystem; }
+// match: 0x00E496C0
+inline unsigned int Asura_Move::GetHash() const { return m_uHash; }

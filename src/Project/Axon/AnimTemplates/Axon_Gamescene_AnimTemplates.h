@@ -216,3 +216,14 @@ private:
     static const unsigned int uCURRENT_CHUNK_VERSION;
     typedef Axon_Gamescene_AnimTemplate PARENT;
 };
+
+// match: 0x00E4C360
+inline Asura_Interpolate::CURVE_TYPE Axon_Gamescene_AnimTemplate_Entry::GetTweenInCurve() const { return static_cast<Asura_Interpolate::CURVE_TYPE>(m_uTweenInCurve); }
+// match: 0x00E4B4D0
+inline float Axon_Gamescene_AnimTemplate_Entry::GetTweenOutTime() const { return (m_uTweenType == TT_NONE) ? 0.0f : m_fTweenOutTime; }
+// match: 0x00E4C3A0
+inline Asura_Interpolate::CURVE_TYPE Axon_Gamescene_AnimTemplate_Entry::GetTweenOutCurve() const { return static_cast<Asura_Interpolate::CURVE_TYPE>(m_uTweenOutCurve); }
+// match: 0x00E4C3E0
+inline float Axon_Gamescene_AnimTemplate_Entry::GetMinBlendWeight() const { return m_fMinBlendWeight; }
+// match: 0x00E4C420
+inline float Axon_Gamescene_AnimTemplate_Entry::GetMaxBlendWeight() const { return m_fMaxBlendWeight; }
