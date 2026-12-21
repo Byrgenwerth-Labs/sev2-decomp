@@ -1,6 +1,7 @@
 #pragma once
 
-template <typename T> class Asura_Hashed_List;
+#include "Core/Asura_HashedList.h"
+
 class Sniper2_ClientEntity_PhysicalObject;
 
 // guess: AWARENESS_STATE: read by 3 modules; narrowest common header (3 readers)
@@ -12,24 +13,58 @@ enum AWARENESS_STATE {
     AS_CANT_SEE = 3,
 };
 
-// pdbx: 0x24C15, 40 bytes, vtable 0x01A04DC0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x01A04DC0
 class Sniper2_AwarenessPointer {
 public:
     Sniper2_AwarenessPointer();
     Sniper2_AwarenessPointer(unsigned int uActorGuid);
-    virtual ~Sniper2_AwarenessPointer(); // vtable +0x00
+
+    // match: 0x016EB620
+    virtual ~Sniper2_AwarenessPointer() { s_xList.RemoveFromList(this); } // vtable +0x00
     bool operator==(const Sniper2_AwarenessPointer &) const;
-    unsigned int GetGuid() const;
-    AWARENESS_STATE GetState() const;
+
+
+
+
+    // match: 0x016EC640
+    unsigned int GetGuid() const { return m_uActorGuid; }
+    // match: 0x016EDFA0
+    AWARENESS_STATE GetState() const { return m_eCurrentState; }
     void SetGlobalRoation(float);
-    bool IsDestroyed() const;
+    // match: 0x016EE8D0
+    bool IsDestroyed() const { return false; }
     void InitialiseFromBlueprint();
     virtual void Update(const Sniper2_ClientEntity_PhysicalObject *pxAttacker); // vtable +0x04
     virtual void Render3D(); // vtable +0x08
     virtual void Render2D() = 0; // vtable +0x0C
     void RequestState(AWARENESS_STATE eState);
-    static Sniper2_AwarenessPointer *FindEntity(unsigned int uGuid);
-    static Asura_Hashed_List<Sniper2_AwarenessPointer> &GetList();
+
+    // match: 0x016ECFB0
+    static Sniper2_AwarenessPointer *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
+    // match: 0x016ED010
+    static Asura_Hashed_List<Sniper2_AwarenessPointer> &GetList() { return s_xList; }
 protected:
     void OnStateChange();
     /* 0x0004 */ float m_fGlobalRotation;
@@ -45,27 +80,39 @@ private:
     static Asura_Hashed_List<Sniper2_AwarenessPointer> s_xList;
 };
 
-// pdbx: 0x24C3F, 40 bytes, vtable 0x01A04FB8
+
+
+
+// vtable: 0x01A04FB8
 class Sniper2_AwarenessPointer_Actor : public Sniper2_AwarenessPointer {
 public:
     typedef Sniper2_AwarenessPointer PARENT;
     Sniper2_AwarenessPointer_Actor();
-    Sniper2_AwarenessPointer_Actor(unsigned int uActorGuid);
-    virtual ~Sniper2_AwarenessPointer_Actor();
+    // match: 0x016ED5A0
+    Sniper2_AwarenessPointer_Actor(unsigned int uActorGuid) : Sniper2_AwarenessPointer(uActorGuid) { }
+    // match: 0x016ED680
+    virtual ~Sniper2_AwarenessPointer_Actor() { }
     virtual void Update(const Sniper2_ClientEntity_PhysicalObject *pxAttacker);
     virtual void Render2D();
 };
 
-// pdbx: 0x24C4F, 40 bytes, vtable 0x01A04FCC
+// vtable: 0x01A04FCC
 class Sniper2_AwarenessPointer_Vehicle : public Sniper2_AwarenessPointer {
 public:
     typedef Sniper2_AwarenessPointer PARENT;
     Sniper2_AwarenessPointer_Vehicle();
-    Sniper2_AwarenessPointer_Vehicle(unsigned int uActorGuid);
-    virtual ~Sniper2_AwarenessPointer_Vehicle();
+    // match: 0x016ED6E0
+    Sniper2_AwarenessPointer_Vehicle(unsigned int uActorGuid) : Sniper2_AwarenessPointer(uActorGuid) { }
+    // match: 0x016ED7C0
+    virtual ~Sniper2_AwarenessPointer_Vehicle() { }
     virtual void Update(const Sniper2_ClientEntity_PhysicalObject *pxAttacker);
     virtual void Render2D();
 };
+
+
+
+
+
 
 // pdbx: 0x24C5B, 16 bytes
 class Sniper2_Actor_AwarenessMeter {
@@ -79,12 +126,15 @@ public:
     static void AddPointer(unsigned int uAIGuid, AWARENESS_STATE eState, bool bIsVehicle);
     static void RemovePointer(const unsigned int uGuid);
     static unsigned int GetOwner();
-    static void UpdateConsoleVars(const float fVisionTimer, const float fFadeInTimer, const float fFadeOutTimer, const float fDistance, AWARENESS_STATE eState);
+    static void UpdateConsoleVars(const float fVisionTimer, const float fFadeInTimer, const float fFadeOutTimer, const float fDistance, const AWARENESS_STATE eState);
     static void SetVisionTimer(float);
     static void SetDistance(float);
     static void SetFadeInTimer(float);
     static void SetFadeOutTimer(float);
-    static float GetDistanceScaleThreshold();
+
+
+    // match: 0x016EBC30
+    static float GetDistanceScaleThreshold() { return s_pxAwarenessMeter != NULL ? s_pxAwarenessMeter->m_fDistanceScaleThreshold : 0.0f; }
     static void PlaySoundEventForLostVision();
     static void PlaySoundEventForNewVision();
 protected:

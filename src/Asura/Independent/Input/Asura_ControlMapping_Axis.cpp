@@ -125,8 +125,8 @@ Asura_ControlMapping_Axis::Asura_ControlMapping_Axis(
       m_pfExponent(pfExponent)
 {
 }
+
 // match: 0x00FFA2F0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_ControlMapping_Axis::UpdateValue(const bool bActive, float &fValue)
 {
     m_bActive = bActive;

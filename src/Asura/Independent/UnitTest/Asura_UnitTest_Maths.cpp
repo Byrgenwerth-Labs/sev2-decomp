@@ -437,8 +437,8 @@ void Asura_MathsClampToRangeTest::PerformTest()
     ASURA_UNITTEST_CHECK_EQUAL(12.0f, Asura_Maths::ClampToRange(22.0f, 2.0f, 12.0f));
     ASURA_UNITTEST_CHECK_EQUAL(12.0f, Asura_Maths::ClampToRange(12.0f, 2.0f, 15.0f));
 }
+
 // match: 0x012FDAD0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_MathsSmoothStepTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(0.0f, Asura_Maths::SmoothStep<float>(1.0f, 2.0f, 3.0f));
     ASURA_UNITTEST_CHECK_EQUAL(0.0f, Asura_Maths::SmoothStep<float>(2.0f, 2.0f, 3.0f));
@@ -995,8 +995,8 @@ void Asura_Vector_3SubtractionTest::PerformTest()
     ASURA_UNITTEST_CHECK(xVector == xVec246);
 }
 // match: 0x0130AAA0
-void Asura_Vector_3ScalarMultiplicationTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Vector_3ScalarMultiplicationTest::PerformTest() {
     Asura_Vector_3 xVector;
     xVector = xVec123 * 2.0f;
     ASURA_UNITTEST_CHECK(xVector.ApproximatelyEquals(xVec246));
@@ -1020,8 +1020,8 @@ void Asura_Vector_3ScalarDivisionTest::PerformTest()
     xVector = xVec123 / 1.0f;
     ASURA_UNITTEST_CHECK(xVector.ApproximatelyEquals(xVec123));
 }
+
 // match: 0x0130B120
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Vector_3DotProductTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(0.0f, xVec001 * xVec100, 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(0.0f, xVec010 * xVec100, 0.0f);
@@ -1612,8 +1612,8 @@ void Asura_Euler_3RotateTest::PerformTest()
 
     ASURA_UNITTEST_CHECK(xProd.ApproximatelyEquals(xMat1));
 }
+
 // match: 0x01318D90
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Euler_3MultiRotateTest::PerformTest() {
     float fPhi;
     float fTheta;
@@ -2435,8 +2435,8 @@ void Bounding_BoxSurfaceTest::PerformTest()
     xBox2.Set(xVec3);
 
     ASURA_UNITTEST_CHECK_FLOAT(xBox2.GetSurfaceArea(), 376.0f, fEPSILON); }
+
 // match: 0x01324C20
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Bounding_BoxCentreTest::PerformTest() {
     Asura_Vector_3 xVec1(2.0f, 5.0f, 0.0f);
 
