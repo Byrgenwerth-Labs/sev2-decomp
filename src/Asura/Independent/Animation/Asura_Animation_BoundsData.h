@@ -15,7 +15,7 @@ public:
     float GetTightBoundingSphereRadius() const;
     float GetCoarseBoundingSphereRadius() const;
     const Asura_Bounding_Box &GetBoundingBox() const;
-protected:
+protected: friend class Asura_Physics_Ragdoll;
     /* 0x0000 */ Asura_Vector_3 m_xBSCentre;
     /* 0x000C */ float m_fTightBSRadius;
     /* 0x0010 */ float m_fCoarseBSRadius;

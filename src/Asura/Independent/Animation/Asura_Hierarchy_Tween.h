@@ -120,7 +120,7 @@ public:
     void SetPositionDataInWorldspace(const bool bSet);
     void SetBlendError(const bool bError);
     bool IsBlendError() const;
-protected:
+protected: friend class Asura_Physics_Ragdoll;
     void SetBoneDataValid(const unsigned int uBone, const bool bDelta);
 public:
 private:
