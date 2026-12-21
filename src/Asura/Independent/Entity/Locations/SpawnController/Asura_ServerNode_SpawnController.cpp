@@ -1035,7 +1035,7 @@ bool Asura_ServerNode_SpawnController::SetProperty(const unsigned int uProperty,
 // match: 0x00DFCA30
 bool Asura_ServerNode_SpawnController::IsBaseOrDerivativeOf(unsigned short usClassification) const
 {
-    return usClassification == AsuraEntityClass_SpawnController || PARENT::IsBaseOrDerivativeOf(usClassification);
+    return usClassification == AsuraEntityClass_SpawnController ? true : PARENT::IsBaseOrDerivativeOf(usClassification);
 }
 // match: 0x00DFCAB0
 void Asura_ServerNode_SpawnController::Update()
@@ -1096,14 +1096,14 @@ bool Asura_ServerNode_SpawnController::HaveValidFunctors() const
 bool Asura_ServerNode_SpawnController::IsReadyToSpawn() const
 {
     const int iNumAvailableEntriesToSpawn = GetMaxInPlay() - m_iInPlayCount;
-    return IsEntityActive() && m_uNumSpawnPoints != 0u && m_uNumSpawnTypes != 0u && m_fSpawnTimer <= 0.0f && HaveValidFunctors() && GetNumToSpawnInWave() <= iNumAvailableEntriesToSpawn;
+
+    if (!IsEntityActive() || m_uNumSpawnPoints == 0u || m_uNumSpawnTypes == 0u || m_fSpawnTimer > 0.0f || !HaveValidFunctors() || GetNumToSpawnInWave() > iNumAvailableEntriesToSpawn)
+    {
+        return false;
+    }
+
+    return true;
 }
-
-
-
-
-
-
 // match: 0x00DFCEA0
 bool Asura_ServerNode_SpawnController::HasReachedSpawnQuota(const bool bAllowMaxInPlayOverload) const
 {
