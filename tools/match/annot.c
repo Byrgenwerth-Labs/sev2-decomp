@@ -516,6 +516,7 @@ bool annot_scan(const char *path, AnnotList *out, StrList *errors) {
                    NULL,          NULL,         0,  0,               false, false};
         size_t j = i + 1;
         bool skip_block = false;
+        bool past_vtable = false;
         for (; j < lines.len; j++) {
             const char *s = skip_space_c(lines.data[j]);
             if (skip_block) {
@@ -535,15 +536,26 @@ bool annot_scan(const char *path, AnnotList *out, StrList *errors) {
                 break;
             }
             const char *cbody = slash_comment_body(s);
-            if (!cbody || annot_kind(s) >= 0) break;
-            if (str_prefix(cbody, "stop:")) {
-                a.stop = true;
-                if (str_prefix(cbody, temp_stop_body)) {
-                    a.temp_stop = true;
-                    a.stop_line = (u32)(j + 1);
+            if (!cbody) break;
+            int next_kind = annot_kind(s);
+            if (next_kind >= 0) {
+                /* Multiple-inheritance classes carry one `// vtable:` line per vtable before the class definition. */
+                if (a.kind == ANNOT_VTABLE && next_kind == ANNOT_VTABLE) {
+                    past_vtable = true;
+                    continue;
                 }
+                break;
             }
-            if (str_prefix(cbody, "pending:")) a.pending = true;
+            if (!past_vtable) {
+                if (str_prefix(cbody, "stop:")) {
+                    a.stop = true;
+                    if (str_prefix(cbody, temp_stop_body)) {
+                        a.temp_stop = true;
+                        a.stop_line = (u32)(j + 1);
+                    }
+                }
+                if (str_prefix(cbody, "pending:")) a.pending = true;
+            }
         }
         StrBuf def = {0};
         bool def_block = false, def_pp = false;

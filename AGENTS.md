@@ -178,7 +178,7 @@ C++ unit is compiled with `Sniper2_PC_PCH.h` forced in. Library objects (the CRT
 // match: 0x00401000                 a function compiled from this source
 // data: 0x...                       a global this source defines
 // addr: 0x...                       a function or global the target has and this source only declares
-// vtable: 0x...                     the vtable of the class defined next
+// vtable: 0x...                     a vtable of the class defined next (consecutive lines for multiple vtables)
 // stop: <reason>                    (after a match: or data: line) complete but bounded below exact
 // stop: incomplete: <what is missing>  (after a match: line) an unfinished draft
 // stop: ORIGINAL-ASM: <evidence>    (after a match: line) the original was written in assembly

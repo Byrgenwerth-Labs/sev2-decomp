@@ -3236,6 +3236,98 @@ static void test_crc_solver(void) {
     }
 }
 
+/* ---- consecutive // vtable: annotations on one multiple-inheritance class ------------------------------------- */
+
+static int test_multi_vtable_annotations(const char *base_dir) {
+    char *dir = path_join(base_dir, "multi_vt");
+    REQUIRE(fs_mkdirs(dir));
+    REQUIRE(write_table(dir, "modules.tsv", "# mod\tobject\tsource\tcwd\tcmd\n0\tu.obj\tC:/u.cpp\tC:/\t-Od\n"));
+    REQUIRE(write_table(dir, "functions.tsv", "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\n"));
+    REQUIRE(write_table(dir, "publics.tsv",
+                        "# va\tname\n"
+                        "0x0194DEDC\t??_7Asura_ServerNode_Spline@@6BAsura_Oriented_Spline@@@\n"
+                        "0x0194DF08\t??_7Asura_ServerNode_Spline@@6BAsura_ServerEntity_Node@@@\n"
+                        "0x0194E000\t??_7Other_Class@@6B@\n"));
+    REQUIRE(write_table(dir, "globals.tsv", "# va\tkind\tname\tmod\n"));
+    REQUIRE(write_table(dir, "contribs.tsv", "# va\tsize\tmod\tdata_crc_hex\treloc_crc_hex\n"));
+    REQUIRE(write_table(dir, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+
+    Ctx c;
+    memset(&c, 0, sizeof c);
+    c.root = dir;
+    REQUIRE(pdbtab_load(&c.tabs, dir, PDBTAB_ALL));
+    c.have_tabs = true;
+
+    char *hdr = path_join(dir, "spline.h");
+    static const char good_src[] =
+        "// vtable: 0x0194DF08\n"
+        "// for Asura_ServerEntity_Node\n"
+        "// vtable: 0x0194DEDC\n"
+        "// pdbx: 0x7F53, 168 bytes\n"
+        "class Asura_ServerNode_Spline : public Asura_ServerEntity_Node, public Asura_Oriented_Spline {\n"
+        "public:\n"
+        "    virtual ~Asura_ServerNode_Spline();\n"
+        "};\n";
+    REQUIRE(fs_write_atomic(hdr, good_src, sizeof good_src - 1));
+
+    AnnotList annots = {0};
+    StrList errors = {0};
+    REQUIRE(annot_scan(hdr, &annots, &errors));
+    CHECK_U64(errors.len, 0);
+    REQUIRE(annots.len == 2);
+    CHECK(annots.data[0].kind == ANNOT_VTABLE && annots.data[0].va == 0x0194DF08);
+    CHECK_STR(annots.data[0].def_name, "Asura_ServerNode_Spline");
+    CHECK(annots.data[1].kind == ANNOT_VTABLE && annots.data[1].va == 0x0194DEDC);
+    CHECK_STR(annots.data[1].def_name, "Asura_ServerNode_Spline");
+
+    DataResult dr[2];
+    memset(dr, 0, sizeof dr);
+    dr[0] = (DataResult){.kind = DATA_VTABLE, .has_target = true, .va = 0x0194DF08, .status = ST_MATCH};
+    dr[1] = (DataResult){.kind = DATA_VTABLE, .has_target = true, .va = 0x0194DEDC, .status = ST_MATCH};
+    UnitResult r = {0};
+    r.data = dr;
+    r.ndata = 2;
+    Unit u = {0};
+    u.path = path_join(dir, "u.cpp");
+    u.mod = &c.tabs.modules[0];
+
+    u32 failed = annot_check(&c, &u, &annots, &r, &errors);
+    CHECK_U64(failed, 0);
+    CHECK_U64(errors.len, 0);
+    CHECK(dr[0].claimed && dr[1].claimed);
+    annot_list_free(&annots);
+    strlist_free(&errors);
+
+    /* One vtable belonging to a different class must error while the matching one still claims cleanly. */
+    char *bad_hdr = path_join(dir, "spline_bad.h");
+    static const char bad_src[] =
+        "// vtable: 0x0194DF08\n"
+        "// vtable: 0x0194E000\n"
+        "class Asura_ServerNode_Spline { int x; };\n"
+        "// vtable: 0x0194DEDC\n"
+        "// vtable: 0x0194DF08\n"
+        "int NotAClass();\n";
+    REQUIRE(fs_write_atomic(bad_hdr, bad_src, sizeof bad_src - 1));
+    REQUIRE(annot_scan(bad_hdr, &annots, &errors));
+    /* Two errors from scan: the trailing pair has no class definition. */
+    CHECK_U64(errors.len, 2);
+    strlist_free(&errors);
+    dr[0].claimed = dr[1].claimed = false;
+    annot_check(&c, &u, &annots, &r, &errors);
+    /* 0x0194E000 is Other_Class (mismatch), and 0x0194DF08 is annotated twice. */
+    CHECK(errors.len >= 2);
+    CHECK(dr[0].claimed);
+    annot_list_free(&annots);
+    strlist_free(&errors);
+
+    free(u.path);
+    free(hdr);
+    free(bad_hdr);
+    pdbtab_free(&c.tabs);
+    free(dir);
+    return 0;
+}
+
 static int run_tests(int argc, char **argv) {
     (void)argc;
     (void)argv;
@@ -3405,6 +3497,7 @@ static int run_tests(int argc, char **argv) {
     if (test_aligned_ebx_temp_layout(dir)) return 1;
     if (test_annotation_parsing_edge_cases(dir)) return 1;
     if (test_line_table_comparison(dir)) return 1;
+    if (test_multi_vtable_annotations(dir)) return 1;
     test_crc_solver();
     return 0;
 }

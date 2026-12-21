@@ -173,8 +173,8 @@ S_ENVBLOCK's, else the file it read that is named like its object with a C or C+
   the method rows of `members.tsv`), then of all its functions, then the one merged last; when there are several, each
   is listed with its counts. The class is written by the type printer (`type`), with its overloads in declaration
   order, without its compiler-generated members (`compgen`: implicit copy constructors and assignments,
-  `__vecDelDtor`), its nested enums in full, its nested classes of this header in its body, its primary vtable as
-  `// vtable: 0x<VA>` (others named), and the headers that hold its other inline functions named.
+  `__vecDelDtor`), its nested enums in full, its nested classes of this header in its body, its vtables as
+  `// vtable: 0x<VA>` (secondary ones preceded by their base), and the headers that hold its other inline functions named.
 - **Inline functions in their class.** The PDB does not tell a body written in its class from an inline definition
   after the class. The draft writes a function in its class's body, at its method's declaration, when its line fits
   the order of the class's declarations: the longest run of the class's functions whose lines grow in declaration

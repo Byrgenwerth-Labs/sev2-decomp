@@ -374,7 +374,8 @@ aside, and checks the parameter count against the PDB's `nparams`; other `MATCH`
 annotated template definition (same generic name, parameter count, and defining file and line) are reported as
 `INSTANCE`, and count when the annotation is claimed (no `stop:` or `pending:`). A `// data:` address must be a global of the PDB
 (`globals.tsv`), its name the definition's, and a `// data:` line of the unit must name a global of the unit's
-module; a `// vtable:` address must be a vtable's public, of the class defined next; a claimed global or vtable (no
+module; a `// vtable:` address must be a vtable's public, of the class defined next (a class with multiple vtables
+carries consecutive `// vtable:` lines, one per vtable, before the class definition); a claimed global or vtable (no
 `stop:` or `pending:`) that is not `MATCH` makes the exit code 1, as a claimed function does. A `// addr:` line
 claims nothing: its address must be a procedure, global or public of the PDB, of the name the declaration gives. It
 may share an address with the `// match:` or `// data:` line of the unit that defines what it declares. Errors: an address where no PDB procedure starts, a name that is not the
