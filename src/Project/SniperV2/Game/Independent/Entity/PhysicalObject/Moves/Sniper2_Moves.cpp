@@ -2934,114 +2934,114 @@ Sniper2_Move_ToCrouch::Sniper2_Move_ToCrouch(Asura_Movement_System &xParentSyste
 // match: 0x015AB340
 bool Sniper2_Move_ToCrouch::Start(const Asura_Msg_Move *pxStartMsg)
 {
-    // pdbx: partial lift (19 of 370 instructions unrecognised)
-    bool bIncapacitated;
-    bool bProne;
-    unsigned int uParamID;
-    bool bStandUp;
-    static unsigned char ucIgnore;
-    SetTweenData(0.200000003f, 0.200000003f, true);
+    SetTweenData(0.2f, 0.2f, true);
     SetGravityIgnored(false);
-    m_eTargetMovementSpeed = SNIPER2_MOVESPEED_BEGIN;
+
+    m_eTargetMovementSpeed = SNIPER2_MOVESPEED_IDLE;
     m_xTargetMovementDirection.Zero();
+
     Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
     const Sniper2_Msg_MoveStart *pxMsg = static_cast<const Sniper2_Msg_MoveStart *>(pxStartMsg);
-    if (xActor.IsCrouching()) {
-    } else {
-    }
-    bProne = xActor.IsProned();
-    if (xActor.IsCrouching()) {
-    } else {
-    }
-    bStandUp = xActor.IsStandUp();
-    if (xActor.IsCrouching()) {
-    } else {
-    }
-    bIncapacitated = xActor.IsIncapacitated();
-    if (pxMsg != NULL) {
-    } else {
-    }
-    uParamID = 0u;
+    bool bProne = xActor.IsCrouching() ? xActor.WasProne() : xActor.IsProned();
+    bool bStandUp = xActor.IsCrouching() ? xActor.WasStandUp() : xActor.IsStandUp();
+    bool bIncapacitated = xActor.IsCrouching() ? xActor.WasIncapacitated() : xActor.IsIncapacitated();
+
+    unsigned int uParamID = pxMsg != NULL ? pxMsg->GetAnimParamHashID() : 0u;
+
     if (uParamID == 0u) {
+
         if (bProne) {
-            SetTweenData(0.300000012f, 0.300000012f, true);
+
+            SetTweenData(0.3f, 0.3f, true);
             if (xActor.GetMovementSpeed() == SNIPER2_MOVESPEED_MEDIUM) {
+
                 Asura_Vector_3 xVel;
-                // unrec +0x0249: mov edx, dword ptr [ecx + 4]
-                // unrec +0x024C: mov eax, dword ptr [edx + 8]
-                // unrec +0x0252: mov edx, dword ptr [ecx + 4]
-                // unrec +0x0255: mov ecx, dword ptr [edx + 8]
-                // unrec +0x025B: lea ecx, [edx + ecx + 4]
-                // unrec +0x0262: mov eax, dword ptr [edx + eax + 4]
-                // unrec +0x0266: mov edx, dword ptr [eax + 0xc]
-                // unrec +0x0269: call edx
-                if (0.699999988f > xVel * pxMsg->GetSecondaryDirection()) {
+                xActor.GetCurrentVelocity(xVel);
+                xVel.Normalise();
+
+                if (xVel * pxMsg->GetSecondaryDirection() < 0.7f) {
+
                     uParamID = 0x28896177;
+
                 } else {
+
                     uParamID = 0x2247575E;
                     m_eTargetMovementSpeed = SNIPER2_MOVESPEED_SLOW;
                     m_xTargetMovementDirection = xVel;
                 }
+
             } else {
+
                 uParamID = 0x28896177;
             }
-        } else {
-            if (bIncapacitated) {
-                if (xActor.IsAIActor()) {
-                    DrawWeaponFromMarkerPoint();
-                }
-                SetTweenData(0.300000012f, 0.300000012f, true);
-                uParamID = 0xEC0625AF;
-            } else {
-                if (bStandUp) {
-                    if (xActor.GetMovementSpeed()) {
-                        Asura_Vector_3 xVel;
-                        // unrec +0x0372: mov edx, dword ptr [ecx + 4]
-                        // unrec +0x0375: mov eax, dword ptr [edx + 8]
-                        // unrec +0x037B: mov edx, dword ptr [ecx + 4]
-                        // unrec +0x037E: mov ecx, dword ptr [edx + 8]
-                        // unrec +0x0384: lea ecx, [edx + ecx + 4]
-                        // unrec +0x038B: mov eax, dword ptr [edx + eax + 4]
-                        // unrec +0x038F: mov edx, dword ptr [eax + 0xc]
-                        // unrec +0x0392: call edx
-                        if (0.699999988f > xVel * pxMsg->GetSecondaryDirection()) {
-                            uParamID = 0xDFBAD805;
-                        } else {
-                            uParamID = 0xFD898CF2;
-                            m_eTargetMovementSpeed = SNIPER2_MOVESPEED_SLOW;
-                            m_xTargetMovementDirection = xVel;
-                        }
-                    } else {
-                        uParamID = 0xDFBAD805;
-                    }
-                } else {
-                    ASURA_ASSERT(false, "Sniper2_Move_ToCrouch called whilst already crouched!");
-                    return false;
-                }
+
+        } else if (bIncapacitated) {
+
+            if (xActor.IsAIActor()) {
+
+                DrawWeaponFromMarkerPoint();
             }
+
+            SetTweenData(0.3f, 0.3f, true);
+            uParamID = 0xEC0625AF;
+
+        } else if (bStandUp) {
+
+            if (xActor.GetMovementSpeed()) {
+
+                Asura_Vector_3 xVel;
+                xActor.GetCurrentVelocity(xVel);
+                xVel.Normalise();
+
+                if (xVel * pxMsg->GetSecondaryDirection() < 0.7f) {
+
+                    uParamID = 0xDFBAD805;
+
+                } else {
+
+                    uParamID = 0xFD898CF2;
+                    m_eTargetMovementSpeed = SNIPER2_MOVESPEED_SLOW;
+                    m_xTargetMovementDirection = xVel;
+                }
+
+            } else {
+
+                uParamID = 0xDFBAD805;
+            }
+
+        } else {
+
+            ASURA_ASSERT(false, "Sniper2_Move_ToCrouch called whilst already crouched!");
+            return false;
         }
     }
-    SetPlayInMovementGroup(bIncapacitated == bIncapacitated);
+
+    SetPlayInMovementGroup(!bIncapacitated);
+
     if (!SetAnimHashIDFromMovesBlueprint(uParamID)) {
+
+
         if (xActor.IsProneToTriggerTransitionPending()) {
+
             xActor.SetProneToTriggerTransitionPending(false);
         }
+
         return false;
     }
+
     if (xActor.IsAIActor()) {
+
         xActor.SetStance(SNIPER2_CROUCH, true);
         xActor.SetStanceValidForAnimState(false);
     }
+
     if (m_pxSniper2PositionInterpolation != NULL) {
-        // unrec +0x04F1: push ecx
-        // unrec +0x04F2: fstp dword ptr [esp]
-        // unrec +0x04FB: call 0xb22ea9
+
+        m_pxSniper2PositionInterpolation->SetDuration(GetAnimationDuration());
     }
+
     return Sniper2_Move::Start(pxStartMsg);
 }
-
-
-
 // match: 0x015ABA00
 bool Sniper2_Move_ToCrouch::ShouldEndMoveEarly(const Sniper2_ClientEntity_Actor &xOwner) const
 {
