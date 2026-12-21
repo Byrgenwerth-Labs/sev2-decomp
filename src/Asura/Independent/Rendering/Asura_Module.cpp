@@ -164,9 +164,9 @@ Asura_Module *Asura_Module_Handler::GetModuleData(int moduleIndex)
 
 
 
+
 // data: 0x01BD1E68
 Asura_Module_Handler Asura_Module_System::s_xHandler;
-
 
 
 

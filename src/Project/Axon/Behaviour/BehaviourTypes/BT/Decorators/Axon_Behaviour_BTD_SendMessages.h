@@ -8,16 +8,6 @@ class Asura_Vector_2;
 class Axon_BehaviourParams;
 class Axon_Brain;
 
-// guess: Axon_BTD_SendMessage_Event: read by 2 modules; narrowest common header (2 readers)
-// pdbx: 0x4858, 4 bytes
-enum Axon_BTD_SendMessage_Event {
-    AXON_BTD_SENDMESSAGES_ONENTRY = 0,
-    AXON_BTD_SENDMESSAGES_ONEXIT = 1,
-    AXON_BTD_SENDMESSAGES_ONSUCCESS = 2,
-    AXON_BTD_SENDMESSAGES_ONFAILURE = 3,
-    AXON_BTD_SENDMESSAGES_LASTEVENT = 4,
-};
-
 // vtable: 0x01A1AE00
 class Axon_Behaviour_BTD_SendMessages : public Axon_Behaviour_BTD_Base {
 public:

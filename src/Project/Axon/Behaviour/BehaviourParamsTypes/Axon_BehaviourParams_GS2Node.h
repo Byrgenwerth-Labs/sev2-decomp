@@ -5,6 +5,36 @@
 class Asura_Chunk_Stream;
 class Asura_Message;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x01A1C5C4
 // pdbx: 0x7FDB, 52 bytes, vtable 0x01A1C5C4
 class Axon_BehaviourParams_GS2Node : public Axon_BehaviourParams {
 public:
@@ -13,8 +43,12 @@ public:
     Axon_BehaviourParams_GS2Node(const unsigned int uBehaviourType);
     Axon_BehaviourParams_GS2Node(const unsigned int uParamsType, const unsigned int uBehaviourType);
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+
+
+    // match: 0x018579D0
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x01857A20
+    static const char *GetTypeNameStatic() { return "GS2 Node"; }
     /* 0x0020 */ bool m_bStopHere;
     /* 0x0024 */ unsigned int m_uAnimSet;
     /* 0x0028 */ int m_iExitCondition;
@@ -26,5 +60,5 @@ protected:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual bool HandleMessage(const Asura_Message *pxMessage);
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

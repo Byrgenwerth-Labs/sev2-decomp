@@ -73,7 +73,7 @@ bool Axon_Behaviour_BTA_ExitGamescene::Activate()
     }
 
     const Axon_BehaviourParams &xParams = GetParams();
-    if (xParams.IsBaseOrDerivativeOf(AXON_BEHAVIOUR_TYPE_BTA_EXIT_GAMESCENE)) {
+    if (xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTA_EXIT_GAMESCENE)) {
 
 
         const Axon_BehaviourParams_BTA_ExitGamescene &xEGParams = static_cast<const Axon_BehaviourParams_BTA_ExitGamescene &>(xParams);

@@ -55,9 +55,9 @@ void Axon_Behaviour_BTD_SetVariable::ReadFromChunkStream(Asura_Chunk_Stream &xSt
 
     PARENT::ReadFromChunkStream(xStream);
 
-    if (uVersion == 1) { return; } else {} // RULE-EXCEPTION: R17, the target's $LN label base is one higher: the else clause is required for its numbering
-
-
+    if (uVersion == 1) { return; }
+    else { // RULE-EXCEPTION: R17, an else without code (no line entries L59..L60); its $LN labels make the relocation CRC ($LN base +1 without it)
+    }
     if (uVersion == 0) {
 
         unsigned int uNumEvents;
@@ -309,9 +309,15 @@ bool Axon_Behaviour_BTD_SetVariable::SetBBVarForEvent(const unsigned int uEvent)
 
 
 
+
+
         return true;
 
     } else {
+
+
+
+
 
 
 
@@ -337,12 +343,6 @@ bool Axon_Behaviour_BTD_SetVariable::SetBBVarForEvent(const unsigned int uEvent)
 
 
 
-
-
-
-
-
-
 // match: 0x01849470
 Axon_Behaviour_BTD_ExprSetVariable::Axon_Behaviour_BTD_ExprSetVariable(Axon_Brain &xBrain)
     : PARENT(AXON_BEHAVIOUR_TYPE_BTD_EXPR_SET_VARIABLE, xBrain)
@@ -362,10 +362,10 @@ void Axon_Behaviour_BTD_ExprSetVariable::ReadFromChunkStream(Asura_Chunk_Stream 
 
     PARENT::ReadFromChunkStream(xStream);
 
-    if (uVersion == 1) { return; } else {} // RULE-EXCEPTION: R17, the target's $LN label base is one higher: the else clause is required for its numbering
+    if (uVersion == 1) { return; }
+    else { // RULE-EXCEPTION: R17, an else without code (no line entries L366..L368); its $LN labels make the relocation CRC ($LN base +1 without it)
 
-
-
+    }
     if (uVersion == 0) {
 
         unsigned int uNumEvents;
@@ -476,7 +476,6 @@ void Axon_Behaviour_BTD_ExprSetVariable::RenderDebugInfo(Asura_Vector_2 &xTextPo
 
         if (xESVParams.m_axEventParams[u].m_bInUse) {
 
-
             static const unsigned int uEXPR_STRING_MAX_LENGTH = 64;
             char szExpressionString[uEXPR_STRING_MAX_LENGTH];
             xESVParams.m_axEventParams[u].m_xExpression.GetExpressionString(szExpressionString, uEXPR_STRING_MAX_LENGTH, xContext);
@@ -493,6 +492,7 @@ void Axon_Behaviour_BTD_ExprSetVariable::RenderDebugInfo(Asura_Vector_2 &xTextPo
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 2u, xDebugString.GetString());
     xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }
+
 
 
 
@@ -571,7 +571,7 @@ bool Axon_Behaviour_BTD_ExprSetVariable::EvaluateExpressionForEvent(const unsign
     if (!xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTD_EXPR_SET_VARIABLE)) {
 
         return false;
-    } else { // RULE-EXCEPTION: R17, the target's $LN label base is one higher: the else clause is required for its numbering
+    } else { // RULE-EXCEPTION: R17, an else without code (no line entries L574..L576); its $LN labels make the relocation CRC ($LN base +1 without it)
 
     }
     const Axon_BehaviourParams_BTD_ExprSetVariable &xESVParams = static_cast<const Axon_BehaviourParams_BTD_ExprSetVariable &>(xParams);

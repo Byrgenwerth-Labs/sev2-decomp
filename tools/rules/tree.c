@@ -307,7 +307,7 @@ static void addresses_once(Run *run) {
         SrcFile *f = run->files.data[i];
         for (size_t a = 0; a < f->annots.len; a++) {
             const Annot *an = &f->annots.data[a];
-            if (!an->va_ok || (an->kind != ANN_MATCH && an->kind != ANN_DATA)) continue;
+            if (!an->va_ok || (an->kind != ANN_MATCH && an->kind != ANN_DATA && an->kind != ANN_VTABLE)) continue;
             vec_push(&keys, xprintf("%08X", an->va));
         }
     }
@@ -316,7 +316,7 @@ static void addresses_once(Run *run) {
         SrcFile *f = run->files.data[i];
         for (size_t a = 0; a < f->annots.len; a++) {
             const Annot *an = &f->annots.data[a];
-            if (!an->va_ok || (an->kind != ANN_MATCH && an->kind != ANN_DATA)) continue;
+            if (!an->va_ok || (an->kind != ANN_MATCH && an->kind != ANN_DATA && an->kind != ANN_VTABLE)) continue;
             Site s = {keys.data[n++], f, (u32)a};
             vec_push(&sites, s);
         }

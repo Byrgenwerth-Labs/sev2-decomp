@@ -15,7 +15,6 @@ class Sniper2_BulletPathNode;
 class Sniper2_Dynamic_Audio;
 class Sniper2_EntityDamage_ApplyToEntity;
 class Sniper2_ServerEntity_Actor;
-
 // pdbx: 0x247AE, 3892 bytes
 class Sniper2_Player : public Asura_Entity_Player {
 public:
@@ -31,7 +30,8 @@ public:
     bool IsInitialised() const;
     bool IsBulletCamActive() const;
     bool IsSharedBulletCamActive() const;
-    unsigned int GetBulletCamShotTicket() const;
+    // match: 0x0167E620
+    unsigned int GetBulletCamShotTicket() const { return m_xBulletCamera.GetShotTicket(); }
     Sniper2_Bullet_Camera &GetBulletCamera();
     const Sniper2_Bullet_Camera &GetBulletCamera() const;
     void UpdateCurrentControlMap();

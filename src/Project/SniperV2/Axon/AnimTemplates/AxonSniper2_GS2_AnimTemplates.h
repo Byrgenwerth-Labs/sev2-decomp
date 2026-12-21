@@ -6,7 +6,7 @@
 class Asura_MetaTag_Query;
 class Axon_Gamescene_AnimTemplate_Entry;
 
-// pdbx: 0x24DAE, 212 bytes, vtable 0x019CA25C
+// vtable: 0x019CA25C
 class Sniper2_GS2_AnimSequenceData_Handler : public Axon_GS2_AnimSequenceData_Handler {
 public:
     Sniper2_GS2_AnimSequenceData_Handler();
@@ -25,6 +25,6 @@ public:
 };
 
 // guess: Sniper2_Gamescene_AnimTemplate_System: read by 1 modules; narrowest common header (3 readers)
-// pdbx: 0x1750C, 4 bytes, vtable 0x019CA254
+// vtable: 0x019CA254
 class Sniper2_Gamescene_AnimTemplate_System : public Axon_Gamescene_AnimTemplate_System {
 };

@@ -168,7 +168,7 @@ public:
     unsigned int GetTurretToMountGuid() const;
     void RequestDismountTurret();
     void ClearDismountTurretRequest();
-    void SetIsDismountingTurret(bool bIsDismountingTurret);
+    void SetIsDismountingTurret(const bool bIsDismountingTurret);
     void ClearMemberVariablesInRescuedActor();
     void SetCurrentSniperPointGuid(unsigned int uSniperPointGuid);
     unsigned int GetCurrentSniperPointGuid() const;
@@ -384,14 +384,14 @@ inline unsigned int Axon_Project_Brain::GetActorToRescueGuid() const { return m_
 
 
 
-
-
-
-
-
-
 // match: 0x01456DC0
 inline unsigned int Axon_Project_Brain::GetTurretToMountGuid() const { return m_uTurretToMountGuid; }
+
+// match: 0x01487130
+inline void Axon_Project_Brain::ClearDismountTurretRequest() { m_bRequestDismountTurret = false; }
+// match: 0x01487180
+inline void Axon_Project_Brain::SetIsDismountingTurret(const bool bIsDismountingTurret) { m_bIsDismountingTurret = bIsDismountingTurret; }
+
 // match: 0x014678D0
 inline unsigned int Axon_Project_Brain::GetCurrentAnimTemplateID() { return m_xCurrentAnimTmplData.m_uAnimTemplateSequenceID; }
 
@@ -431,5 +431,8 @@ extern const char *s_aszSniper2MovementStateStrings[11];
 extern const char *s_aszSniper2MovementSpeedStrings[4];
 // addr: 0x01A316A4
 extern const char *s_aszSniper2AIWeaponTypeStrings[4];
+
+// match: 0x0148EF30
+inline bool Axon_Project_Brain::GetInitiallyAlerted() const { return m_bInitiallyAlerted; }
 // match: 0x01491050
 inline void Axon_Project_Brain::SetReactingToGrenade(bool bReacting) { m_bReactingToGrenade = bReacting; }

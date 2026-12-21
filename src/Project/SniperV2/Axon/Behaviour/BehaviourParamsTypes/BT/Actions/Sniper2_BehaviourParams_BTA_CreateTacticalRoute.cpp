@@ -3,10 +3,10 @@
 #include "Behaviour/Sniper2_BehaviourParam_Types.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Core/Asura_Any_Type.h"
-
-
-
-
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
+#include "Core/Asura_Maths.h"
+#include "Entity/Container/Asura_ContainerState.h"
+#include "Knowledge/Sniper2_Knowledge.h"
 
 
 

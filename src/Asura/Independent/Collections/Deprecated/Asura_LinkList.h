@@ -54,10 +54,10 @@ public:
     }
     Asura_ListElt<T> *Next() const { return m_pxNext; }
     Asura_ListElt<T> *Prev() const { return m_pxPrev; }
-
+    // match: 0x00B696E0
     T &Data() { return m_xData; }
     const T &Data() const { return m_xData; }
-
+    // match: 0x00B69E20
     void SetData(const T &xData) { m_xData = xData; }
 
 private:
@@ -66,7 +66,7 @@ private:
 
 
 
-
+    // match: 0x00B69EE0
     void SetNext(Asura_ListElt<T> *pxNext)
     {
         m_pxNext = pxNext;
@@ -113,7 +113,7 @@ public:
 
 
 
-
+    // match: 0x00B6C310
     ~Asura_LinkList()
     {
         Clear();
@@ -125,7 +125,7 @@ public:
 
 
 
-
+    // match: 0x00B68970
     void Clear()
     {
         Asura_ListElt<T> *pxNextElt;
@@ -156,7 +156,7 @@ public:
         if (!m_pxBack) m_pxBack = m_pxFront;
         return m_pxFront;
     }
-
+    // match: 0x00DE4090
     Asura_ListElt<T> *Push_Back(const T &xNew) { return PushBack(xNew); }
     Asura_ListElt<T> *PushBack(const T &xNew)
     {
@@ -275,7 +275,7 @@ public:
 
 
 
-
+    // match: 0x00FA1F70
     Asura_ListElt<T> *Insert(const T &xNew, int (__cdecl *pfnComparison)(const T &, const T &))
     {
         Asura_ListElt<T> *pxNode = Front();
@@ -289,7 +289,7 @@ public:
         }
         return PushBack(xNew);
     }
-
+    // match: 0x012EAC60
     Asura_ListElt<T> *Insert_After(Asura_ListElt<T> *pxElt, const T &xNew) { return InsertAfter(pxElt, xNew); }
 
 
@@ -324,7 +324,7 @@ public:
             return PushBack(xNew);
         }
     }
-
+    // match: 0x012EACC0
     Asura_ListElt<T> *Insert_Before(Asura_ListElt<T> *pxElt, const T &xNew) { return InsertBefore(pxElt, xNew); }
 
     Asura_ListElt<T> *InsertBefore(Asura_ListElt<T> *pxElt, const T &xNew)
@@ -355,7 +355,7 @@ public:
             return PushFront(xNew);
         }
     }
-
+    // match: 0x00B69480
     unsigned int Size() const { return m_uSize; }
     Asura_LinkList<T> &operator=(const Asura_LinkList<T> &);
 

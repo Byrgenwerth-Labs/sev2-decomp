@@ -84,7 +84,7 @@ public:
 
 
 
-
+    // match: 0x01494C90
     static Asura_ServerNode_Coverpoint *FindEntity(unsigned int uGuid) { return s_xValidCoverpointList.FindEntity(uGuid); }
     void SetCoverDataNumSlices(unsigned int);
     void SetCoverDataNumSegments(unsigned int);
