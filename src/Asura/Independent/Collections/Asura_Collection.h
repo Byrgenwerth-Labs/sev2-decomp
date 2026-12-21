@@ -46,6 +46,7 @@ public:
     // match: 0x00C3EB30
     Asura_ReferenceWrapper(const Asura_ReferenceWrapper<T> &xOther) : m_pxReference(xOther.m_pxReference) {}
     operator T &() { return *m_pxReference; }
+    operator const T &() const { return *m_pxReference; }
 private:
     T *m_pxReference;
 };

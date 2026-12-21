@@ -61,7 +61,7 @@ Asura_ServerContainerInstance::Asura_ServerContainerInstance(const Asura_Contain
 {
     m_fLastActivationTime = Asura_Timers::GetLocalScaledTime();
 }
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance::~Asura_ServerContainerInstance is line 66, but line 63 is the first free one
+
 // match: 0x00F15EA0
 Asura_ServerContainerInstance::~Asura_ServerContainerInstance() {
 
@@ -107,7 +107,7 @@ void Asura_ServerContainerInstance::BlockLink(bool bBlock)
         }
     }
 }
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance::BlockLinkAtRuntime is line 112, but line 109 is the first free one
+
 // match: 0x00F16130
 void Asura_ServerContainerInstance::BlockLinkAtRuntime(bool bBlock) {
 
@@ -132,16 +132,16 @@ void Asura_ServerContainerInstance::Initialise(Asura_ServerContainerInstance_Col
 
 
 
-
-
-
-
-
-
-
-
-
-
+// match: 0x00F16270
+void Asura_ServerContainerInstance::FillForcedOffInstanceParam(Asura_Container_Create_Stream &xStream) const
+{
+    if (GetFlag(2u))
+    {
+        Asura_Container_ForcedOffInstanceParam xParam;
+        xParam.m_uUniqueID = m_uUniqueID;
+        xStream << xParam;
+    }
+}
 
 
 
@@ -450,15 +450,15 @@ void Asura_ServerContainerInstance::PostStateChange(Asura_Container_ServerFuncto
 
 
 
+// match: 0x00F170B0
+const Asura_Container_InputState &Asura_ServerContainerInstance::GetInputState() const
+{
+    if (m_uInstanceFlags & 1) return Asura_Container_InputState::Off();
 
 
 
-
-
-
-
-
-
+    return Asura_Container_InputState::On();
+}
 
 
 
@@ -508,72 +508,72 @@ bool Asura_ServerContainerInstance::ForceOff()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-// pdbx: overlap: the first line entry of Asura_Container_Cast<Asura_ServerContainerInstance_Collection> is line 514, but line 521 is the first free one
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_Collection::~Asura_ServerContainerInstance_Collection is line 576, but line 573 is the first free one
-// match: 0x00F17640
-// Asura_ServerContainerInstance_Collection::~Asura_ServerContainerInstance_Collection
-Asura_ServerContainerInstance_Collection::~Asura_ServerContainerInstance_Collection()
+// match: 0x00F1FBE0
+template <class T>
+T *Asura_Container_Cast(Asura_ServerContainerInstance *pxInstance)
 {
+    if (pxInstance != NULL && pxInstance->GetClassification() == T::ContainerType::s_uClassification)
+    {
+        return static_cast<T *>(pxInstance);
+    }
+    return NULL;
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00F172C0
+Asura_ServerContainerInstance_Mesh *Asura_ServerContainerInstance::FindFromUniqueID_Mesh(unsigned int uUniqueID)
+{
+    return Asura_Container_Cast<Asura_ServerContainerInstance_Mesh>(FindFromUniqueID(uUniqueID));
+}
+
+
+
+
+// match: 0x00F17330
+Asura_ServerContainerInstance_Collection *Asura_ServerContainerInstance::FindFromUniqueID_Collection(unsigned int uUniqueID)
+{
+    return Asura_Container_Cast<Asura_ServerContainerInstance_Collection>(FindFromUniqueID(uUniqueID));
+}
+
+
+
+
+
+
+
+
+
+// match: 0x00F173A0
+Asura_ServerContainerInstance_Collection::Asura_ServerContainerInstance_Collection(const Asura_Container_Collection &xContainer, Asura_ServerContainerInstance_Interface &xInterface, Asura_ServerContainerInstance *pxParent)
+    : Asura_ServerContainerInstance(xContainer, xInterface, pxParent), m_xChildCollection(xContainer.GetNumChildren()), m_pxPosOrientData(NULL), m_pxSharedMeshCachedData(NULL)
+{
+    m_xInputState.Reset();
+
+    for (unsigned int u = 0u; u < xContainer.GetNumChildren(); u++)
+    {
+        const unsigned int uChildContainerHash = xContainer.GetChildContainerHash(u);
+
+        m_xChildCollection.PushBack(Asura_Container_System::CreateServerInstance(uChildContainerHash, xInterface, pxParent));
+    }
+
+
+    RefreshTraversalFlags();
+}
+
+// match: 0x00F17640
+Asura_ServerContainerInstance_Collection::~Asura_ServerContainerInstance_Collection() {
     DeleteAllChildren();
     DeleteAllEvents();
     delete m_pxPosOrientData;
@@ -746,13 +746,13 @@ void Asura_ServerContainerInstance_Collection::PostStateChange(Asura_Container_S
 
 
 
+// match: 0x00F18040
+void Asura_ServerContainerInstance_Collection::SetInputStateOverride(const Asura_Container_InputStateWithOverride &xNewInputState)
+{
 
-
-
-
-
-
-
+    m_xInputState = xNewInputState.GetState();
+    m_xStateOverrideFlags = xNewInputState.GetFlags();
+}
 
 
 
@@ -779,7 +779,7 @@ Asura_ServerContainerInstance *Asura_ServerContainerInstance_Collection::FindFro
     }
     return NULL;
 } // pdbx: the closing brace's line entry is line 781
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_Collection::ForceOff is line 788, but line 785 is the first free one
+
 
 
 // match: 0x00F18290
@@ -1029,7 +1029,6 @@ void Asura_ServerContainerInstance_Collection::RefreshTraversalFlags()
 
 
 
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_Collection::ReadFromChunkStream is line 1041, but line 1047 is the first free one
 
 
 
@@ -1058,7 +1057,6 @@ void Asura_ServerContainerInstance_Collection::RefreshTraversalFlags()
 
 
 
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_Collection::FindHealth is line 1123, but line 1123 is the first free one
 
 
 
@@ -1082,7 +1080,6 @@ void Asura_ServerContainerInstance_Collection::RefreshTraversalFlags()
 
 
 
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_Collection::FillPhysicsParam is line 1149, but line 1149 is the first free one
 
 
 
@@ -1112,7 +1109,6 @@ void Asura_ServerContainerInstance_Collection::RefreshTraversalFlags()
 
 
 
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_Collection::FillPhysicsParam is line 1177, but line 1180 is the first free one
 
 
 
@@ -1122,24 +1118,28 @@ void Asura_ServerContainerInstance_Collection::RefreshTraversalFlags()
 
 
 
+// match: 0x00F19360
+Asura_ServerContainerInstance_Health *Asura_ServerContainerInstance_Collection::FindHealth(bool bEnabledOnly)
+{
+    const Asura_Container_Collection &xCollection = GetContainer();
+    const int iIndex = xCollection.FindHealthIndex();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_Collection::FillFloatParam is line 1203, but line 1205 is the first free one
-
-
-
+    if (m_xChildCollection.IsIndexValid(iIndex))
+    {
+        Asura_ServerContainerInstance *pxHealth = m_xChildCollection[iIndex];
+        if (pxHealth != NULL && pxHealth->GetClassification() == AsuraContainerClass_Health)
+        {
+            if (!bEnabledOnly || !pxHealth->IsOff())
+            {
+                return static_cast<Asura_ServerContainerInstance_Health *>(pxHealth);
+            }
+        }
+
+        ASURA_ASSERT(pxHealth, "Couldn't find the health container.");
+    }
+
+    return NULL;
+}
 
 
 
@@ -1210,7 +1210,7 @@ void Asura_ServerContainerInstance_Collection::FillFloatParam(Asura_Container_Cr
         }
     }
 } // pdbx: the closing brace's line entry is line 1212
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_Collection::FillForcedOffInstanceParam is line 1219, but line 1220 is the first free one
+
 
 
 // match: 0x00F198D0
@@ -1230,7 +1230,7 @@ void Asura_ServerContainerInstance_Collection::FillForcedOffInstanceParam(Asura_
         }
     }
 } // pdbx: the closing brace's line entry is line 1232
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_Collection::FillOverrideStates is line 1239, but line 1236 is the first free one
+
 
 
 // match: 0x00F199E0
@@ -1293,8 +1293,8 @@ void Asura_ServerContainerInstance_Collection::FillSharedMeshCachedData(Asura_Co
 
 
 
+
 // match: 0x00F19D00
-// Asura_ServerContainerInstance_Collection::HasDamageOverrideChanged
 bool Asura_ServerContainerInstance_Collection::HasDamageOverrideChanged(float fOldHealthPercent, float fNewHealthPercent) const
 {
     const Asura_Container_Collection &xCollection = GetContainer();
@@ -1304,8 +1304,8 @@ bool Asura_ServerContainerInstance_Collection::HasDamageOverrideChanged(float fO
 
 
 
+
 // match: 0x00F19D80
-// Asura_ServerContainerInstance_Collection::StorePhysicsParam
 bool Asura_ServerContainerInstance_Collection::StorePhysicsParam(const Asura_Physics_Object *pxPhysics)
 {
     bool bAdded;
@@ -1337,8 +1337,8 @@ bool Asura_ServerContainerInstance_Collection::StorePhysicsParam(const Asura_Phy
 
 
 
+
 // match: 0x00F1A020
-// Asura_ServerContainerInstance_Collection::ResetPhysicsParam
 void Asura_ServerContainerInstance_Collection::ResetPhysicsParam()
 {
     delete m_pxPosOrientData;
@@ -1353,14 +1353,14 @@ void Asura_ServerContainerInstance_Collection::ResetPhysicsParam()
         }
     }
 }
+
+
+
+
+
+
 // match: 0x00F1A140
-bool Asura_ServerContainerInstance_Collection::GetPhysicsVelocity(Asura_Vector_3 &xLinVelocity, Asura_Vector_3 &xAngVelocity) const
-
-
-
-
-
-{
+bool Asura_ServerContainerInstance_Collection::GetPhysicsVelocity(Asura_Vector_3 &xLinVelocity, Asura_Vector_3 &xAngVelocity) const {
     if (m_pxPosOrientData != NULL) {
 
         xLinVelocity = m_pxPosOrientData->m_xLinVelocity;
@@ -1374,10 +1374,10 @@ bool Asura_ServerContainerInstance_Collection::GetPhysicsVelocity(Asura_Vector_3
 
 
 
+
+
 // match: 0x00F1A1D0
-// Asura_ServerContainerInstance_Collection::Traverse
-void Asura_ServerContainerInstance_Collection::Traverse(Asura_Container_ServerFunctor &xFunctor, const Asura_ContainerTraversalFlags &xFlags) const
-{
+void Asura_ServerContainerInstance_Collection::Traverse(Asura_Container_ServerFunctor &xFunctor, const Asura_ContainerTraversalFlags &xFlags) const {
     xFunctor.Process(this);
 
     for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> > xIterator = m_xChildCollection.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
@@ -1390,7 +1390,7 @@ void Asura_ServerContainerInstance_Collection::Traverse(Asura_Container_ServerFu
         }
     }
 } // pdbx: the closing brace's line entry is line 1392
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_Collection::Traverse is line 1396, but line 1393 is the first free one
+
 
 // match: 0x00F1A300
 void Asura_ServerContainerInstance_Collection::Traverse(Asura_Container_ServerFunctor_NonConst &xFunctor, const Asura_ContainerTraversalFlags &xFlags) {
@@ -1406,7 +1406,7 @@ void Asura_ServerContainerInstance_Collection::Traverse(Asura_Container_ServerFu
         }
     }
 } // pdbx: the closing brace's line entry is line 1408
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_Collection::HandleEvents is line 1414, but line 1411 is the first free one
+
 
 
 
@@ -1601,16 +1601,16 @@ void Asura_ServerContainerInstance_Health::ReadFromChunkStream(Asura_Chunk_Strea
     xStream >> m_fHealth;
     ClampToRange();
 } // pdbx: the closing brace's line entry is line 1603
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_Health::WriteToChunkStream is line 1606, but line 1612 is the first free one
+
+// match: 0x00F1B1A0
+void Asura_ServerContainerInstance_Health::WriteToChunkStream(Asura_Chunk_Stream &xStream) const {
+    const unsigned int uSize = sizeof(m_fHealth);
+    WriteHeader(xStream, uSize, 0);
+
+    xStream << m_fHealth;
+}
 
 
-
-
-
-
-
-
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_Health::GetHealthPercent is line 1618, but line 1622 is the first free one
 
 // match: 0x00F1B220
 // Asura_ServerContainerInstance_Health::GetHealthPercent
@@ -1630,7 +1630,7 @@ float Asura_ServerContainerInstance_Health::GetHealthPercent() const
         return 100.0f;
     }
 } // pdbx: the closing brace's line entry is line 1632
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_Health::GetInitialHealth is line 1639, but line 1638 is the first free one
+
 
 
 // match: 0x00F1B3A0
@@ -1641,7 +1641,7 @@ float Asura_ServerContainerInstance_Health::GetInitialHealth() const
 
     return xContainer.GetInitialHealth();
 } // pdbx: the closing brace's line entry is line 1643
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_Health::GetMaxHealth is line 1650, but line 1647 is the first free one
+
 
 
 // match: 0x00F1B400
@@ -1739,7 +1739,6 @@ Asura_ServerContainerInstance_Mesh::Asura_ServerContainerInstance_Mesh(const Asu
     m_fCurrentAnimTimer = 0.0f;
     m_xRenderAABB.Reset();
 } // pdbx: the closing brace's line entry is line 1740
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_Mesh::~Asura_ServerContainerInstance_Mesh is line 1743, but line 1741 is the first free one
 // match: 0x00F1B9D0
 Asura_ServerContainerInstance_Mesh::~Asura_ServerContainerInstance_Mesh() {
     delete m_pxPosOrientData;
@@ -1758,7 +1757,8 @@ Asura_ServerContainerInstance_Mesh::~Asura_ServerContainerInstance_Mesh() {
 
 
 
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_Mesh::FillPhysicsParam is line 1765, but line 1762 is the first free one
+
+
 
 
 
@@ -2102,12 +2102,12 @@ Asura_ServerContainerInstance_BaseConstraint::Asura_ServerContainerInstance_Base
 {
     m_fHealth = xContainer.GetParam().GetHealth();
 } // pdbx: the closing brace's line entry is line 2103
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_BaseConstraint::~Asura_ServerContainerInstance_BaseConstraint is line 2106, but line 2104 is the first free one
 // match: 0x00F1C900
 Asura_ServerContainerInstance_BaseConstraint::~Asura_ServerContainerInstance_BaseConstraint() {
     m_xInterface.UnregisterConstraint(*this);
 } // pdbx: the closing brace's line entry is line 2108
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_BaseConstraint::Initialise is line 2113, but line 2111 is the first free one
+
+
 // match: 0x00F1C970
 void Asura_ServerContainerInstance_BaseConstraint::Initialise(Asura_ServerContainerInstance_Collection *pxParentCollection, Asura_ServerContainerInstance_Properties &xData)
 {
@@ -2146,7 +2146,7 @@ void Asura_ServerContainerInstance_BaseConstraint::CopyDataFromClientInstance(co
 
     SetHealth(pxClientInstance->GetHealth());
 } // pdbx: the closing brace's line entry is line 2148
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_BaseConstraint::DebugRender is line 2156, but line 2171 is the first free one
+
 
 
 
@@ -2158,7 +2158,7 @@ void Asura_ServerContainerInstance_BaseConstraint::DebugRender(const unsigned in
     DebugRender_Default(xTextPosition, "Constraint");
 
 } // pdbx: the closing brace's line entry is line 2160
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_TwoBodyConstraint::~Asura_ServerContainerInstance_TwoBodyConstraint is line 2169, but line 2178 is the first free one
+
 
 
 
@@ -2169,7 +2169,6 @@ Asura_ServerContainerInstance_TwoBodyConstraint::~Asura_ServerContainerInstance_
 {
     delete[] m_pxRelative;
 } // pdbx: the closing brace's line entry is line 2171
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_TwoBodyConstraint::CopyDataFromClientInstance is line 2178, but line 2185 is the first free one
 
 
 
@@ -2212,7 +2211,6 @@ Asura_ServerContainerInstance_TwoBodyConstraint::~Asura_ServerContainerInstance_
 
 
 
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_TwoBodyConstraint::GetRelativePosOri is line 2218, but line 2253 is the first free one
 
 
 
@@ -2224,7 +2222,6 @@ Asura_ServerContainerInstance_TwoBodyConstraint::~Asura_ServerContainerInstance_
 
 
 
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_TwoBodyConstraint::WriteToChunkStream is line 2242, but line 2265 is the first free one
 
 
 
@@ -2251,7 +2248,6 @@ Asura_ServerContainerInstance_TwoBodyConstraint::~Asura_ServerContainerInstance_
 
 
 
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_TwoBodyConstraint::ReadFromChunkStream is line 2279, but line 2293 is the first free one
 
 
 
@@ -2281,7 +2277,6 @@ Asura_ServerContainerInstance_TwoBodyConstraint::~Asura_ServerContainerInstance_
 
 
 
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_OneBodyConstraint::WriteToChunkStream is line 2320, but line 2333 is the first free one
 
 
 
@@ -2290,7 +2285,6 @@ Asura_ServerContainerInstance_TwoBodyConstraint::~Asura_ServerContainerInstance_
 
 
 
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_OneBodyConstraint::ReadFromChunkStream is line 2333, but line 2343 is the first free one
 
 
 
@@ -2321,16 +2315,22 @@ Asura_ServerContainerInstance_TwoBodyConstraint::~Asura_ServerContainerInstance_
 
 
 
+// match: 0x00F1D9F0
+void Asura_ServerContainerInstance_OneBodyConstraint::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
+{
+    const unsigned int uSize = sizeof(m_fHealth);
 
 
+    WriteHeader(xStream, uSize, 0);
 
+
+    xStream << m_fHealth;
+}
 
 
 
 // match: 0x00F1DA70
-// Asura_ServerContainerInstance_OneBodyConstraint::ReadFromChunkStream
-void Asura_ServerContainerInstance_OneBodyConstraint::ReadFromChunkStream(Asura_Chunk_Stream &xStream, unsigned short usVersion, Asura_ServerEntity_Container &xServerEntity)
-{
+void Asura_ServerContainerInstance_OneBodyConstraint::ReadFromChunkStream(Asura_Chunk_Stream &xStream, unsigned short usVersion, Asura_ServerEntity_Container &xServerEntity) {
     if (!usVersion) {
 
         xStream >> m_fHealth;
@@ -2340,7 +2340,7 @@ void Asura_ServerContainerInstance_OneBodyConstraint::ReadFromChunkStream(Asura_
         ASURA_ASSERTF(0, "Unknown chunk version (%u) in Asura_ServerContainerInstance_OneBodyConstraint", usVersion);
     }
 } // pdbx: the closing brace's line entry is line 2342
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_WaypointBlocker::Asura_ServerContainerInstance_WaypointBlocker is line 2355, but line 2363 is the first free one
+
 
 
 
@@ -2356,11 +2356,11 @@ Asura_ServerContainerInstance_WaypointBlocker::Asura_ServerContainerInstance_Way
 
     m_uInstanceFlags = m_uInstanceFlags | 1;
 } // pdbx: the closing brace's line entry is line 2358
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_WaypointBlocker::~Asura_ServerContainerInstance_WaypointBlocker is line 2361, but line 2371 is the first free one
+
 // match: 0x00F1DCC0
 Asura_ServerContainerInstance_WaypointBlocker::~Asura_ServerContainerInstance_WaypointBlocker() {
 } // pdbx: the closing brace's line entry is line 2362
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_WaypointBlocker::DebugRender is line 2366, but line 2377 is the first free one
+
 
 
 
@@ -2540,6 +2540,19 @@ bool Asura_ServerContainerInstance_Interface::UnregisterConstraint(const Asura_S
 
 
 
+// match: 0x00F1E690
+void Asura_ServerContainerInstance_Interface::TraverseConstraints(Asura_Container_ServerFunctor &xFunctor) const
+{
+    if (m_xConstraintInstances.IsEmpty()) return;
+
+    for (Asura_ConstIterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint> > xIterator = m_xConstraintInstances.BeginIteration(); xIterator.IsIterating(); xIterator.Next())
+    {
+
+
+        const Asura_ServerContainerInstance_BaseConstraint &xConstraint = xIterator.GetData();
+        xFunctor.Process(&xConstraint);
+    }
+}
 
 
 
@@ -2551,7 +2564,11 @@ bool Asura_ServerContainerInstance_Interface::UnregisterConstraint(const Asura_S
 
 
 
-// pdbx: overlap: the first line entry of Asura_ServerContainerInstance_Interface::TraverseConstraints is line 2558, but line 2555 is the first free one
+
+
+
+
+
 
 
 
