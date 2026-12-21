@@ -65,8 +65,8 @@ class Asura_Vector_3;
 
 // pdbx: 0x2485F, 20 bytes, vtable 0x0195DC7C
 class Asura_Container {
+    friend class Asura_ContainerRegistry; // guess: Asura_ContainerRegistry::CreateAsuraClass (0x00F0FDF0 +0x0072) writes the protected m_uClassification
 public:
-
 
     Asura_Container();
 

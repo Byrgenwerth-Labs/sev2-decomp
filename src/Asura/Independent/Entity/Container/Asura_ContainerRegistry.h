@@ -8,6 +8,8 @@ class Asura_ServerContainerInstance;
 class Asura_ServerContainerInstance_Interface;
 class Asura_ServerEntity_Container;
 
+#define iCONTAINER_TYPES_MAX_NUMBER 32 // guess: assert text "iIndex<iCONTAINER_TYPES_MAX_NUMBER" in AddAsuraContainer; no global of that name in the PDB
+
 // pdbx: 0x15C77, 392 bytes
 class Asura_ContainerRegistry {
 public:
@@ -39,7 +41,7 @@ private:
     Asura_ContainerRegistry();
 public:
 private:
-    /* 0x0000 */ Asura_ContainerRegistry::Entry m_axRegistry[32];
+    /* 0x0000 */ Asura_ContainerRegistry::Entry m_axRegistry[iCONTAINER_TYPES_MAX_NUMBER];
     /* 0x0180 */ Asura_ClientEntity_Container *(__cdecl *m_pfnClientEntityCreateFn)();
     /* 0x0184 */ Asura_ServerEntity_Container *(__cdecl *m_pfnServerEntityCreateFn)(unsigned int);
 };
