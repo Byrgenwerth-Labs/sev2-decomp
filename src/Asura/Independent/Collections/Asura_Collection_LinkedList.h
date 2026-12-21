@@ -361,9 +361,9 @@ public:
     }
     bool FindAndErase(typename Asura_Collection_LinkedList_Param<DataType>::Type);
     DataType *GetBack();
-    const DataType *GetBack() const;
+    const DataType *GetBack() const { return m_xBackSentinel.GetPrevious()->GetDataPointer(); }
     DataType *GetFront() { return m_xFrontSentinel.GetNext()->GetDataPointer(); }
-    const DataType *GetFront() const;
+    const DataType *GetFront() const { return m_xFrontSentinel.GetNext()->GetDataPointer(); }
     Iterator FindIterator(typename Asura_ListArgument<T>::Type xTarget)
     {
         Iterator xIterator = GetBegin();
