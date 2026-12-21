@@ -854,7 +854,7 @@ void Sniper2_Actor_HUDPromptHandler::AddMessageControlledTutorialPrompt(SNIPER2_
         if (eID >= HP_ID_START_OF_CUSTOM_SLOTS && eID <= HP_ID_END_OF_CUSTOM_SLOTS && szString == NULL)
         {
 
-            ASURA_ASSERTF(0, "Trying to add a custom prompt 'Custom_%u' from a message without any text override.  This prompt will not be added.", eID - 30);
+            ASURA_ASSERTF(0, "Trying to add a custom prompt 'Custom_%u' from a message without any text override.  This prompt will not be added.", eID - HP_ID_START_OF_CUSTOM_SLOTS + 1);
 
             return;
         }

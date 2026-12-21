@@ -483,7 +483,13 @@ public:
     bool AIActorHadNearMiss() const;
     void UpdatePlayerLightValue();
 
+
+
+
+
     void SetDeadAnimHashID(unsigned int);
+    // match: 0x014CFB30
+    float GetPlayerLightValue() const { return m_fPlayerLightValue; }
     unsigned int GetDeadAnimHashID() const;
     void SetSkipUpdatingCheck(bool bVal);
     bool GetIsVehiclePassenger();
@@ -502,12 +508,6 @@ public:
     bool GetIsCarBackPassenger1() const { return m_bIsCarBackPassenger1; }
     bool GetIsCarBackPassenger2() const { return m_bIsCarBackPassenger2; }
     void SetIsTankCommander(bool bVal);
-    // match: 0x014CFB30
-    float GetPlayerLightValue() const { return m_fPlayerLightValue; }
-
-
-
-
     // match: 0x015EED60
     void SetIsTruckDriver(bool bVal) { m_bIsTruckDriver = bVal; }
     // match: 0x015EEDC0

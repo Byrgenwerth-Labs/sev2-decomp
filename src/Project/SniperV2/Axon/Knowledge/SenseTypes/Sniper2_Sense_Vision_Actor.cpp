@@ -20,12 +20,12 @@
 #include "Entity/StaticMessages/Rewards/Asura_Message_TriggerRewardEvent.h"
 #include "Entity/Intangible/Squad/Sniper2_ServerEntity_Squad_Infantry.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_Actor_BrainInterface.h"
-#include "Core/Axon_Project_System.h"
 #include "Core/BrainTypes/Axon_Project_Brain.h"
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
 #include "Rendering/Asura_Primitive_Render.h"
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
+
 
 // data: 0x01A3368C
 static float dbg_fOverLoadTimeout = 3.0f;
@@ -277,11 +277,11 @@ bool Sniper2_Sense_Vision_Actor::HandleMessage(const Asura_Message *pxMessage)
                     }
                 }
             }
+
             return true;
         }
     }
-    else
-    if (pxMessage->GetMsgID() == SNIPER2_MSGID_REMOVE_KNOWLEDGE)
+    else if (pxMessage->GetMsgID() == SNIPER2_MSGID_REMOVE_KNOWLEDGE)
     {
         const Sniper2_Message_RemoveKnowledge *pxData = static_cast<const Sniper2_Message_RemoveKnowledge *>(pxMessage->GetData());
         if (pxData != NULL && pxData->GetSenseType() == AXON_SENSE_TYPE_VISION)
@@ -566,12 +566,12 @@ void Sniper2_Sense_Vision_Actor::UpdateKnowledgeCanSee(Sniper2_Knowledge *&pxKno
 
 
     if (xThreatInfo.m_bCurrentTarget && fNewScore < fThreatCanSeeThreshold)
-
-    if (GetActorKnowledgeSystem()->GetSettings().GetVisionCurrentTargetRange() > xThreatInfo.m_fDistance)
     {
-        fNewScore = fThreatCanSeeThreshold;
+        if (GetActorKnowledgeSystem()->GetSettings().GetVisionCurrentTargetRange() > xThreatInfo.m_fDistance)
+        {
+            fNewScore = fThreatCanSeeThreshold;
+        }
     }
-
 
 
 
@@ -579,8 +579,8 @@ void Sniper2_Sense_Vision_Actor::UpdateKnowledgeCanSee(Sniper2_Knowledge *&pxKno
     {
         m_xVisionList.RemoveFromList(pxKnowledge);
         GetActorKnowledgeSystem()->DestroyKnowledge(pxKnowledge);
-        return;
     }
+    else
     if (fNewScore >= fThreatCanSeeThreshold || (fNewScore > 0.0f && xThreatInfo.m_bDead))
     {
         pxKnowledge->m_fThreatValue = fNewScore;
@@ -604,13 +604,13 @@ void Sniper2_Sense_Vision_Actor::UpdateKnowledgeCanSee(Sniper2_Knowledge *&pxKno
             pxKnowledge->m_fAge = 0.0f;
             pxKnowledge->m_fAgeForOwnKnowledge = 0.0f;
         }
-
-        return;
     }
+    else
+    {
 
-    pxKnowledge->m_uStateInformation = Sniper2_Knowledge::STATE_INFO_HISTORICAL;
-    pxKnowledge->m_fThreatValue = fNewScore;
-
+        pxKnowledge->m_uStateInformation = Sniper2_Knowledge::STATE_INFO_HISTORICAL;
+        pxKnowledge->m_fThreatValue = fNewScore;
+    }
 
 }
 
@@ -644,10 +644,11 @@ void Sniper2_Sense_Vision_Actor::UpdateKnowledgeCantSee(Sniper2_Knowledge *&pxKn
         m_xVisionList.RemoveFromList(pxKnowledge);
         GetActorKnowledgeSystem()->DestroyKnowledge(pxKnowledge);
 
-        return;
     }
+    else
     if (fNewScore >= fThreatCanSeeThreshold || (fNewScore > 0.0f && xThreatInfo.m_bDead))
     {
+
 
 
         if (xThreatInfo.m_bDead)
@@ -662,8 +663,7 @@ void Sniper2_Sense_Vision_Actor::UpdateKnowledgeCantSee(Sniper2_Knowledge *&pxKn
                 pxKnowledge->m_uPropagatedFrom = ASURA_GUID_UNREGISTERED;
             }
         }
-        else
-        if (ShouldCullOnLOS(xThreatInfo))
+        else if (ShouldCullOnLOS(xThreatInfo))
         {
             pxKnowledge->m_fThreatValue = fThreatCanSeeThreshold - dbg_fMagicJustBelowThresholdValue;
             if (pxKnowledge->m_fTimer > fMaxTimer)
@@ -700,16 +700,16 @@ void Sniper2_Sense_Vision_Actor::UpdateKnowledgeCantSee(Sniper2_Knowledge *&pxKn
                 }
             }
         }
-
-        return;
     }
-
-    pxKnowledge->m_fThreatValue = fNewScore;
-    if (pxKnowledge->m_fTimer > fMaxTimer)
+    else
     {
-        pxKnowledge->m_fTimer = fSNIPER2_KNOWLEDGE_INVALID_TIMER;
-    }
 
+        pxKnowledge->m_fThreatValue = fNewScore;
+        if (pxKnowledge->m_fTimer > fMaxTimer)
+        {
+            pxKnowledge->m_fTimer = fSNIPER2_KNOWLEDGE_INVALID_TIMER;
+        }
+    }
 }
 
 
@@ -786,6 +786,7 @@ void Sniper2_Sense_Vision_Actor::UpdateKnowledgeNotSet(Sniper2_Knowledge *&pxKno
         }
         else
         {
+
             pxKnowledge->m_fThreatValue = fThreatCanSeeThreshold - dbg_fMagicJustBelowThresholdValue;
             if (pxKnowledge->m_fTimer > fMaxTimer)
             {
@@ -793,18 +794,17 @@ void Sniper2_Sense_Vision_Actor::UpdateKnowledgeNotSet(Sniper2_Knowledge *&pxKno
                 GetActorKnowledgeSystem()->DestroyKnowledge(pxKnowledge);
             }
         }
-        return;
     }
-    if (pxKnowledge->m_fTimer > fMaxTimer)
+    else if (pxKnowledge->m_fTimer > fMaxTimer)
     {
 
         m_xVisionList.RemoveFromList(pxKnowledge);
         GetActorKnowledgeSystem()->DestroyKnowledge(pxKnowledge);
-
-        return;
     }
-    pxKnowledge->m_fThreatValue = fNewScore;
-
+    else
+    {
+        pxKnowledge->m_fThreatValue = fNewScore;
+    }
 }
 
 
@@ -1040,12 +1040,12 @@ float Sniper2_Sense_Vision_Actor::ScoreActor(const Sniper2_ActorThreatInfo &xThr
         }
     }
     else
-
-    if (xThreatInfo.m_fDistance > 20.0f)
     {
-        fRunningScore = -1.0f;
+        if (xThreatInfo.m_fDistance > 20.0f)
+        {
+            fRunningScore = -1.0f;
+        }
     }
-
 
     return fRunningScore;
 }
