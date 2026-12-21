@@ -2,12 +2,12 @@
 
 #include "Collections/Asura_Collection_Vector.h"
 #include "Core/Asura_Graph.h"
+#include "Entity/Container/ASURA_CONTAINER_CLASSIFICATION.h"
 #include "Entity/Container/Asura_ContainerState.h"
 #include "Entity/ParticleGenerator/Asura_Entity_PFX_Effect_Data.h"
 #include "Rendering/Asura_Colour.h"
 #include "Shadows/Asura_Shadow_System.h"
 #include "Volume/Asura_VolumeGroup.h"
-
 class Asura_Chunk_Stream;
 template <typename T> class Asura_ConstIterator_RandomAccess;
 class Asura_ContainerStateMachine;
@@ -168,7 +168,7 @@ protected:
 // pdbx: 0x24861, 72 bytes, vtable 0x0195E578
 class Asura_Container_Mesh : public Asura_Container {
 public:
-    static const unsigned int s_uClassification;
+    static const unsigned int s_uClassification = AsuraContainerClass_Mesh;
     Asura_Container_Mesh();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
