@@ -17,7 +17,32 @@ public:
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime); // vtable +0x40
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     virtual void Update();
-    virtual void Render();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00E05A70
+    virtual void Render()
+    {
+        ASURA_ASSERT(0, "Asura_ClientEntity_ObjectiveMarker::Render must be overriden if added to render list");
+    }
     virtual void OnCreate(); // vtable +0x44
     void SetPosition(const Asura_Vector_3 &xPosition);
     void SetRange(float fRange);
