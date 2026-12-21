@@ -2310,80 +2310,80 @@ void Asura_Physics_Ragdoll_CollisionObject::FindRagdollContacts(Asura_Physics_Ra
 
 
 
+// pdbx: 0x1CF99, 12 bytes
+class Asura_Physics_Ragdoll_ObjectIterator {
+public:
 
 
 
 
-// match: 0x01114FF0
-// stop: target pushes literal __LINE__ (push 0x912) where ours loads __LINE__Var (+4 bytes per assert)
-Asura_Physics_Ragdoll_ObjectIterator::Asura_Physics_Ragdoll_ObjectIterator(Asura_Physics_Island_RagdollNode *const pxRagdollNode, const unsigned int uIndex)
-    : m_pxRagdollNode(pxRagdollNode), m_uIndex(uIndex), m_uIndexMax(0)
-{
-    ASURA_ASSERT(pxRagdollNode && pxRagdollNode->m_pxData, "Invalid ragdoll list node passed as argument");
+    // match: 0x01114FF0
+    Asura_Physics_Ragdoll_ObjectIterator(Asura_Physics_Island_RagdollNode *const pxRagdollNode, const unsigned int uIndex) : m_pxRagdollNode(pxRagdollNode), m_uIndex(uIndex), m_uIndexMax(0) {
+        ASURA_ASSERT(pxRagdollNode && pxRagdollNode->m_pxData, "Invalid ragdoll list node passed as argument");
 
-    if (pxRagdollNode && pxRagdollNode->m_pxData)
-    {
-        m_uIndexMax = pxRagdollNode->m_pxData->GetNumberOfObjects();
+        if (pxRagdollNode && pxRagdollNode->m_pxData) {
+
+            m_uIndexMax = pxRagdollNode->m_pxData->GetNumberOfObjects();
+        }
+
+        ASURA_ASSERT(m_uIndex < m_uIndexMax, "Invalid collision object index passed as argument");
     }
 
-    ASURA_ASSERT(m_uIndex < m_uIndexMax, "Invalid collision object index passed as argument");
-}
 
 
-// match: 0x01115150
-Asura_Physics_Ragdoll_ObjectIterator::Asura_Physics_Ragdoll_ObjectIterator(const Asura_Physics_Ragdoll_ObjectIterator &xOther)
-    : m_pxRagdollNode(xOther.m_pxRagdollNode), m_uIndex(xOther.m_uIndex), m_uIndexMax(xOther.m_uIndexMax)
-{ }
-// match: 0x011151C0
-// stop: target pushes literal __LINE__ where ours loads __LINE__Var (+4 bytes)
-Asura_Physics_Ragdoll_ObjectIterator &Asura_Physics_Ragdoll_ObjectIterator::operator++()
-{
-    if (IsIterating())
-    {
-        ASURA_ASSERT(m_uIndex < m_uIndexMax, "Invalid collision object index");
+
+    // match: 0x01115150
+    Asura_Physics_Ragdoll_ObjectIterator(const Asura_Physics_Ragdoll_ObjectIterator &xOther) : m_pxRagdollNode(xOther.m_pxRagdollNode), m_uIndex(xOther.m_uIndex), m_uIndexMax(xOther.m_uIndexMax) { }
 
 
-        ++m_uIndex;
+    // match: 0x011151C0
+    Asura_Physics_Ragdoll_ObjectIterator &operator++() {
+        if (IsIterating()) {
+
+            ASURA_ASSERT(m_uIndex < m_uIndexMax, "Invalid collision object index");
 
 
-        if (m_uIndex >= m_uIndexMax)
-        {
-            NextRagdoll();
+            ++m_uIndex;
+
+
+            if (m_uIndex >= m_uIndexMax) {
+
+                NextRagdoll();
+            }
+        }
+
+        return *this;
+    }
+
+    // match: 0x011152B0
+    void NextRagdoll() {
+        if (IsIterating()) {
+
+            m_pxRagdollNode = m_pxRagdollNode->m_pxNextNode;
+
+            if (m_pxRagdollNode != NULL) {
+
+                m_uIndexMax = m_pxRagdollNode->m_pxData->GetNumberOfObjects();
+                m_uIndex = 0u;
+            }
         }
     }
 
-    return *this;
-}
-// match: 0x011152B0
-void Asura_Physics_Ragdoll_ObjectIterator::NextRagdoll()
-{
-    if (IsIterating()) {
-        m_pxRagdollNode = m_pxRagdollNode->m_pxNextNode;
-        if (m_pxRagdollNode != NULL) {
-
-            m_uIndexMax = m_pxRagdollNode->m_pxData->GetNumberOfObjects();
-            m_uIndex = 0u;
-
-        }
+    // match: 0x01115350
+    bool IsIterating() const {
+        return m_pxRagdollNode != NULL;
     }
-
-}
-// match: 0x01115350
-bool Asura_Physics_Ragdoll_ObjectIterator::IsIterating() const
-{
-    return m_pxRagdollNode != NULL;
-}
-// match: 0x011153A0
-Asura_Physics_Ragdoll_CollisionObject &Asura_Physics_Ragdoll_ObjectIterator::GetData() { return m_pxRagdollNode->m_pxData->GetCollisionObject(m_uIndex); }
-
-// match: 0x01115400
-Asura_Physics_Ragdoll *Asura_Physics_Ragdoll_ObjectIterator::GetRagdoll() { return m_pxRagdollNode->m_pxData; }
-
-
-
-
-
-
+    // match: 0x011153A0
+    Asura_Physics_Ragdoll_CollisionObject &GetData() { return m_pxRagdollNode->m_pxData->GetCollisionObject(m_uIndex); }
+    const Asura_Physics_Ragdoll_CollisionObject &GetData() const;
+    // match: 0x01115400
+    Asura_Physics_Ragdoll *GetRagdoll() { return m_pxRagdollNode->m_pxData; }
+    const Asura_Physics_Ragdoll *GetRagdoll() const;
+private:
+    /* 0x0000 */ Asura_Physics_Island_RagdollNode *m_pxRagdollNode;
+    /* 0x0004 */ unsigned int m_uIndex;
+    /* 0x0008 */ unsigned int m_uIndexMax;
+};
 
 
 // match: 0x01114A90
