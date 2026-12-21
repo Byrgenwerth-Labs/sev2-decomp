@@ -11,9 +11,9 @@ class Asura_Matrix_3x3;
 class Asura_PosAndOriInterpolator;
 class Asura_Quat;
 class Asura_Vector_3;
+
 // vtable: 0x01946668
 // vtable: 0x019466D8
-// pdbx: 0x2452F, 116 bytes
 class Asura_Entity_Renderable : public Asura_Entity_Client {
 public:
     enum TimeLagType {
@@ -58,13 +58,13 @@ public:
     // match: 0x00CEBA20
     bool IsInvisible() const { return m_ucInvisibleFlags != 0; }
     void SetInvisibleFlag(bool bInvisible);
-    bool GetInvisibleFlag() const { return m_bInvisibleGeneral; }
+    bool GetInvisibleFlag() const;
     void SetInvisibleByPhysicalFlag(bool bInvisible);
-    bool GetInvisibleByPhysicalFlag() const { return m_bInvisibleByPhysicalFlag; }
+    bool GetInvisibleByPhysicalFlag() const;
     void SetInvisibleByCutscene(bool bInvisible);
-    bool GetInvisibleByCutscene() const { return m_bInvisibleByCutscene; }
+    bool GetInvisibleByCutscene() const;
     void SetInvisibleByDeactivation(bool bInvisible);
-    bool GetInvisibleByDeactivation() const { return m_bInvisibleByDeactivation; }
+    bool GetInvisibleByDeactivation() const;
 
 
 
@@ -96,9 +96,9 @@ public:
     virtual bool HasShadow() { return false; } // vtable +0x24
     // match: 0x00D7A230
     virtual void SetTexturePriority() {} // vtable +0x28
+
     void SetEntityAlwaysMoves(const bool bAlwaysMoves) { m_bEntityAlwaysMoves = bAlwaysMoves; }
     virtual void GetLineOfSightAABB(Asura_Bounding_Box &xAABB) const; // vtable +0x2C
-
 
 
 
@@ -177,30 +177,30 @@ private:
         };
     };
 public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     static Asura_Entity_Renderable *FindEntity(unsigned int uGuid);
     static const Asura_Classified_List<Asura_Entity_Renderable> *GetList() { return &s_xList; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     // match: 0x00D7B980
     static const Asura_Classified_List<Asura_Entity_Renderable> *GetRenderableList() { return &s_xRenderableList; }
