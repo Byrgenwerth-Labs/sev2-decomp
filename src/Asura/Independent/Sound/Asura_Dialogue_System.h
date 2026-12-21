@@ -270,3 +270,9 @@ private:
 
 // match: 0x0119BDD0
 inline void Asura_Dialogue_System::CancelSubtitle() { Asura_Dialogue_System::s_pxCurrentDialogueLine = NULL; }
+
+
+
+
+// match: 0x0150BB20
+inline void Asura_Dialogue_System::SetShowSubtitles(const bool bOnOff) { s_bShowSubtitles = bOnOff; }

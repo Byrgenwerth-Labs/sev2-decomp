@@ -55,8 +55,8 @@ Asura_PFX_Trail::~Asura_PFX_Trail() {}
 
 
 
-
 // match: 0x01211FB0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_PFX_Trail::InitialiseFromSpline(const Asura_Spline<Asura_Vector_3> *pxSpline)
 {
     ASURA_ASSERT(pxSpline, "Missing spline");
