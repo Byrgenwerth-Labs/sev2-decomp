@@ -13,7 +13,7 @@
 #include "Physics/Asura_Physics_Object.h"
 #include "Core/Asura_Maths.h"
 #include "Teleport/Asura_Teleport_Messages.h"
-
+#include "Entity/Container/Asura_Container_UID.h"
 
 
 
@@ -687,306 +687,306 @@ bool Asura_ClientEntity_Container::HandleMessage(const Asura_Message *pxMessage)
 
 
 
-#if 0
 // match: 0x00ECB9E0
-// Asura_ClientEntity_Container::SendRequestCreateMessage
 void Asura_ClientEntity_Container::SendRequestCreateMessage(unsigned int uGuid)
 {
-    // pdbx: partial lift (1 of 55 instructions unrecognised)
-    Asura_Message *pxRequestMsg;
-    static unsigned char ucIgnore;
-    const bool bSetupOK;
     if (uGuid < 1000u) {
-        AsuraAssert_CheckForInitialise();
-        if (ucIgnore != g_ucAssertIgnoreCounter && (1 & 1) != 0) {
-            bSetupOK = Asura_AssertfSetup("c:\\sourcecode\\asura_root\\asura\\independent\\entity\\container\\asura_cliententity_container.cpp", 692 + 3, "0", &ucIgnore);
-            if (bSetupOK) {
-                if (Asura_AssertfFired("Invalid guid for create request (%u)", uGuid)) {
-                    // unrec +0x008A: int3
-                }
-            }
-        }
+
+        ASURA_ASSERTF(0, "Invalid guid for create request (%u)", uGuid);
         return;
     }
-    pxRequestMsg = Asura_Network::CreateMessage(156, 0u, 83, NULL);
-    if (pxRequestMsg != NULL) {
+
+    Asura_Message *pxRequestMsg = Asura_Network::CreateMessage(ASURA_MSG_CLIENT_REQUESTCREATEMSG, 0, 83, NULL);
+    if (pxRequestMsg) {
+
         pxRequestMsg->SetToGuid(uGuid);
         pxRequestMsg->SetFromGuid(Asura_Network::GetClientID());
         Asura_Network::Send(pxRequestMsg, true, true);
     }
-} // pdbx: the closing brace's line entry is line 706
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::CreateFromCreateMessage is line 713, but line 717 is the first free one
+}
+
+
+
+
 // match: 0x00ECBB00
-// Asura_ClientEntity_Container::CreateFromCreateMessage
 Asura_Entity *Asura_ClientEntity_Container::CreateFromCreateMessage(const Asura_Message *pxMessage)
 {
-    // pdbx: partial lift (12 of 113 instructions unrecognised)
-    Asura_ClientEntity_Container *pxClient;
     ASURA_ASSERT(pxMessage, "Null message pointer");
-    if (pxMessage == NULL) {
-        return NULL;
-    }
-    if (pxMessage->GetMsgID() != 153) {
+    if (!pxMessage) return NULL;
+
+    if (pxMessage->GetMsgID() != ASURA_MSG_CLIENTCREATE) {
+
         ASURA_ASSERT(0, "Wrong msg ID!");
         return NULL;
     }
+
     if (!pxMessage->GetData()) {
+
         ASURA_ASSERT(0, "Null message data pointer");
         return NULL;
     }
-    pxClient = Asura_ContainerRegistry::CreateClientEntity();
-    if (pxClient != NULL) {
-        // unrec +0x014F: mov edx, dword ptr [ecx + 4]
-        // unrec +0x0152: mov eax, dword ptr [edx + 4]
-        // unrec +0x0158: mov edx, dword ptr [ecx + 4]
-        // unrec +0x015B: mov ecx, dword ptr [edx + 4]
-        // unrec +0x0161: lea ecx, [edx + ecx + 4]
-        // unrec +0x0168: mov eax, dword ptr [edx + eax + 4]
-        // unrec +0x016C: mov edx, dword ptr [eax + 0x10]
-        // unrec +0x016F: call edx
-        if (pxClient == NULL) {
-        } else {
-            // unrec +0x018D: mov ecx, dword ptr [eax + 4]
-            // unrec +0x0190: mov edx, dword ptr [ecx + 4]
-            // unrec +0x0196: lea ecx, [eax + edx + 4]
-            // unrec +0x019A: mov dword ptr [ebp - 0xd0], ecx
-        }
-        return NULL;
+
+    Asura_ClientEntity_Container *pxClient = Asura_ContainerRegistry::CreateClientEntity();
+
+    if (pxClient) {
+
+        pxClient->HandleMessage(pxMessage);
+        return pxClient;
     }
+
     return NULL;
-} // pdbx: the closing brace's line entry is line 738
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::PreStateChange is line 745, but line 757 is the first free one
+}
+
+
+
+
 // match: 0x00ECBD30
-// Asura_ClientEntity_Container::PreStateChange
 void Asura_ClientEntity_Container::PreStateChange()
 {
     Asura_Container_System::SetDoingStateChange(true);
-} // pdbx: the closing brace's line entry is line 747
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::PostStateChange is line 754, but line 764 is the first free one
+}
+
+
+
+
 // match: 0x00ECBD90
-// Asura_ClientEntity_Container::PostStateChange
 void Asura_ClientEntity_Container::PostStateChange()
 {
     Asura_Container_System::SetDoingStateChange(false);
-} // pdbx: the closing brace's line entry is line 756
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::CreateInstance is line 762, but line 771 is the first free one
+}
+
+
+
 // match: 0x00ECBDF0
-// Asura_ClientEntity_Container::CreateInstance
 void Asura_ClientEntity_Container::CreateInstance()
 {
-    // pdbx: partial lift (14 of 272 instructions unrecognised)
-    int iNumDynamicPhysics;
-    const bool bTurnOff;
-    const bool bShouldUpdate;
-    Asura_ContainerInstance_Properties xData;
+
     m_xPhysicsBlockStorage.ResetPhysicsBlocks();
-    bTurnOff = m_xInputState.IsOff();
+
+    const bool bTurnOff = m_xInputState.IsOff();
+
     if (m_pxInstance != NULL) {
-        if (m_pxInstance->GetContainerHash() == m_uContainerHash) {
-            if (bTurnOff) {
-                PreStateChange();
-                DestroyInstance();
-                PostStateChange();
-            }
-            if (m_pxInstance == NULL && !bTurnOff) {
-                m_pxInstance = Asura_Container_System::CreateClientInstance(m_uContainerHash, m_xInterface, NULL);
-                if (m_pxInstance != NULL) {
-                    CopyFloatParamToInstance();
-                }
-            }
-            m_xInterface.SetRootInstance(m_pxInstance);
-            iNumDynamicPhysics = 0;
-            if (m_pxInstance != NULL) {
 
 
 
-                PreStateChange();
-                m_pxInstance->ChangeState(m_xInputState);
+        if (m_pxInstance->GetContainerHash() != m_uContainerHash || bTurnOff) {
 
-
-                CopyFloatParamToInstance();
-                CopySharedMeshCachedDataToInstance();
-                PostStateChange();
-
-
-                // unrec +0x0147: mov ecx, dword ptr [eax + 4]
-                // unrec +0x014A: mov edx, dword ptr [ecx + 4]
-                // unrec +0x0150: lea ecx, [eax + edx + 4]
-                // unrec +0x0154: call 0xb249d4
-                // unrec +0x0159: push eax
-                // unrec +0x0161: call 0xb0ce47
-                m_pxInstance->Initialise(NULL, xData);
-                m_pxInstance->TeleportAndInitialise(GetCurrentPosition(), GetCurrentOrientation());
-                m_uFlags = m_uFlags & 0xFFFFFFFE | xData.m_iNumRenderShadow > 0 & 1;
-                m_uFlags = m_uFlags & 0xFFFFFFFD | (xData.m_iNumLOS > 0 & 1) << 1;
-                m_uFlags = m_uFlags & 0xFFFFFFEF | (0u < xData.m_uNumHealthInstances & 1) << 4;
-                iNumDynamicPhysics = xData.m_iNumDynamicPhysics;
-
-
-                if (0u != xData.m_uNumHealthInstances) {
-
-                    AddToLineOfSightList();
-
-                } else {
-
-                    RemoveFromLineOfSightList();
-                }
-
-                // unrec +0x0283: jne 0xecc09f
-
-
-                m_uFlags = m_uFlags & 0xFFFFFFFB;
-                m_uFlags = m_uFlags | 8;
-
-
-            } else {
-
-                RemoveFromLineOfSightList();
-
-
-                m_uFlags = 0u;
-            }
-
-
-            if (!Asura_Network::IsServer() && iNumDynamicPhysics > 0) {
-            } else {
-            }
-            bShouldUpdate = false;
-            if (IsUpdateable() != bShouldUpdate) {
-                if (bShouldUpdate) {
-                    Asura_Entity_Client::AddToUpdateableClientList(this);
-                } else {
-
-                    Asura_Entity_Client::RemoveFromUpdateableClientList(this);
-                }
-            }
-
-
-
-
-
-            if (m_pxInstance != NULL) {
-                if (m_xLinkedAnimStorage.Size() > 0) {
-                    // unrec +0x0347: mov ecx, dword ptr [eax + 4]
-                    // unrec +0x034A: mov edx, dword ptr [ecx + 4]
-                    // unrec +0x0350: lea ecx, [eax + edx + 4]
-                    // unrec +0x0354: call 0xb0def5
-                    // unrec +0x0359: movzx ecx, al
-                    // unrec +0x035C: test ecx, ecx
-                    // unrec +0x035E: jne 0xecc197
-                    if (!bTurnOff) {
-                        Asura_LinkList_It<Asura_Container_LinkedAnim_Data> xIt(m_xLinkedAnimStorage, NULL);
-                        for (; !xIt.Done(); xIt.Next()) {
-                            RestoreLinkedAnim(xIt.GetCurrent());
-                        }
-                    }
-                }
-            }
-            PostCreateOrDestroyInstance();
+            PreStateChange();
+            DestroyInstance();
+            PostStateChange();
         }
     }
-} // pdbx: the closing brace's line entry is line 879
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::DestroyInstance is line 885, but line 888 is the first free one
+
+    if (m_pxInstance == NULL && !bTurnOff) {
+
+
+        m_pxInstance = Asura_Container_System::CreateClientInstance(m_uContainerHash, m_xInterface, NULL);
+
+        if (m_pxInstance != NULL) {
+
+
+
+            CopyFloatParamToInstance();
+        }
+    }
+
+
+    m_xInterface.SetRootInstance(m_pxInstance);
+
+    int iNumDynamicPhysics = 0;
+
+    if (m_pxInstance != NULL) {
+
+
+
+
+        PreStateChange();
+        m_pxInstance->ChangeState(m_xInputState);
+
+
+        CopyFloatParamToInstance();
+        CopySharedMeshCachedDataToInstance();
+        PostStateChange();
+
+
+        Asura_ContainerInstance_Properties xData(this, GetGuid());
+
+        m_pxInstance->Initialise(NULL, xData);
+        m_pxInstance->TeleportAndInitialise(GetCurrentPosition(), GetCurrentOrientation());
+
+
+        m_bShouldCallRenderShadow = xData.m_iNumRenderShadow > 0;
+        m_bEnableLOSTest = xData.m_iNumLOS > 0;
+        m_bHasHealthInstances = xData.m_uNumHealthInstances > 0;
+
+
+        iNumDynamicPhysics = xData.m_iNumDynamicPhysics;
+
+
+        if (m_bEnableLOSTest) {
+
+            AddToLineOfSightList();
+
+        } else {
+
+            RemoveFromLineOfSightList();
+        }
+
+        if (!m_bHasHealthInstances) {
+
+
+            m_bIsDamageable = false;
+            m_bIsDamageableInitialised = true;
+        }
+
+    } else {
+
+        RemoveFromLineOfSightList();
+
+
+        m_uFlags = 0;
+    }
+
+
+    const bool bShouldUpdate = !Asura_Network::IsServer() && iNumDynamicPhysics > 0;
+    if (IsUpdateable() != bShouldUpdate) {
+
+        if (bShouldUpdate) {
+
+            Asura_Entity_Client::AddToUpdateableClientList(this);
+
+        } else {
+
+            Asura_Entity_Client::RemoveFromUpdateableClientList(this);
+        }
+    }
+
+
+
+
+
+    if (m_pxInstance != NULL && m_xLinkedAnimStorage.Size() > 0 && !IsDestroyed() && !bTurnOff) {
+
+        for (Asura_LinkList_It<Asura_Container_LinkedAnim_Data> xIt(m_xLinkedAnimStorage);
+
+             !xIt.Done(); xIt.Next()) {
+
+            RestoreLinkedAnim(xIt.GetCurrent());
+        }
+    }
+
+    PostCreateOrDestroyInstance();
+}
+
+
+
 // match: 0x00ECC310
-// Asura_ClientEntity_Container::DestroyInstance
 void Asura_ClientEntity_Container::DestroyInstance()
 {
     Asura_Container_System::DestroyClientInstance(m_pxInstance);
     m_pxInstance = NULL;
+
     m_xPhysicsBlockStorage.ResetPhysicsBlocks();
+
     PostCreateOrDestroyInstance();
-} // pdbx: the closing brace's line entry is line 892
+}
+
+
+
+
+
+
+
 
 
 
 
 
 // match: 0x00ECC3B0
-// Asura_ClientEntity_Container::AddDynamicPhysics
 bool Asura_ClientEntity_Container::AddDynamicPhysics(Asura_Physics_Object *pxPhysics, const unsigned int uUniqueID_Storage, const unsigned int uUniqueID_Mesh, bool bShouldInitFromShared, bool bCullingAllowed)
 {
-    // pdbx: partial lift (10 of 129 instructions unrecognised)
-    bool bFound;
-    Asura_Container_PhysicsBlock &xBlock;
-    static unsigned char ucIgnore;
-    const bool bSetupOK;
-    const Asura_Container_PhysicsBlock *pxParentBlock;
-    const unsigned int uParentUniqueID;
-    if (uUniqueID_Storage != -1) {
-        if (uUniqueID_Mesh == -1) {
-            ASURA_ASSERT(0, "Invalid container unique ID");
-            return false;
-        }
-        bFound = false;
-        xBlock = m_xPhysicsBlockStorage.FindOrAdd(uUniqueID_Storage, &bFound);
 
+    if (uUniqueID_Storage == uASURA_CONTAINER_UNIQUE_ID_INVALID || uUniqueID_Mesh == uASURA_CONTAINER_UNIQUE_ID_INVALID) {
 
-        AsuraAssert_CheckForInitialise();
-        if (ucIgnore != g_ucAssertIgnoreCounter) {
-            if (xBlock.GetPhysics()) {
-                bSetupOK = Asura_AssertfSetup("c:\\sourcecode\\asura_root\\asura\\independent\\entity\\container\\asura_cliententity_container.cpp", 907 + 17, "xBlock.GetPhysics() == NULL", &ucIgnore);
-                if (bSetupOK) {
-                    // unrec +0x00F1: mov ecx, dword ptr [eax + 4]
-                    // unrec +0x00F4: mov edx, dword ptr [ecx + 4]
-                    // unrec +0x00FA: lea ecx, [eax + edx + 4]
-                    // unrec +0x00FE: call 0xb249d4
-                    // unrec +0x0103: push eax
-                    // unrec +0x0109: call 0xaff8c8
-                    // unrec +0x0111: movzx ecx, al
-                    // unrec +0x0114: test ecx, ecx
-                    // unrec +0x0116: je 0xecc4c9
-                    // unrec +0x0118: int3
-                }
-            }
-        }
-        xBlock.SetPhysicsObjectCullingAllowed(bCullingAllowed);
-        m_xPhysicsBlockStorage.RegisterPhysicsObject(xBlock, pxPhysics, uUniqueID_Mesh);
-        if (bFound) {
-            return m_xPhysicsBlockStorage.CopyPosOriToDynamicPhysics(&xBlock);
-        } else {
-            if (bShouldInitFromShared) {
-                uParentUniqueID = Asura_Container_UID_Helper::GetParentUniqueID(uUniqueID_Storage);
-                pxParentBlock = m_xPhysicsBlockStorage.Find(uParentUniqueID);
-                if (pxParentBlock != NULL) {
-                    return m_xPhysicsBlockStorage.CopyPosOriToDynamicPhysics(&xBlock, pxParentBlock, this);
-                }
-            }
-        }
-        m_xPhysicsBlockStorage.SetPendingVelocityForPhysics(pxPhysics, uUniqueID_Storage, true);
+        ASURA_ASSERT(0, "Invalid container unique ID");
+        return false;
     }
+
+    bool bFound = false;
+    Asura_Container_PhysicsBlock &xBlock = m_xPhysicsBlockStorage.FindOrAdd(uUniqueID_Storage, &bFound);
+
+
+
+
+
+
+
+    ASURA_ASSERTF(xBlock.GetPhysics() == NULL, "Collection has more than one enabled mesh with shared dynamic physics turned on! (entity %u)", GetGuid());
+
+
+    xBlock.SetPhysicsObjectCullingAllowed(bCullingAllowed);
+    m_xPhysicsBlockStorage.RegisterPhysicsObject(xBlock, pxPhysics, uUniqueID_Mesh);
+
+    if (bFound) {
+
+
+
+
+
+
+        return m_xPhysicsBlockStorage.CopyPosOriToDynamicPhysics(&xBlock);
+
+    } else if (bShouldInitFromShared) {
+
+
+
+        const unsigned int uParentUniqueID = Asura_Container_UID_Helper::GetParentUniqueID(uUniqueID_Storage);
+        const Asura_Container_PhysicsBlock *pxParentBlock = m_xPhysicsBlockStorage.Find(uParentUniqueID);
+        if (pxParentBlock != NULL) {
+
+
+            return m_xPhysicsBlockStorage.CopyPosOriToDynamicPhysics(&xBlock, pxParentBlock, this);
+        }
+    }
+
+
+    m_xPhysicsBlockStorage.SetPendingVelocityForPhysics(pxPhysics, uUniqueID_Storage, true);
+
     return false;
-} // pdbx: the closing brace's line entry is line 956
+}
+
+
+
 
 // match: 0x00ECC690
-// Asura_ClientEntity_Container::ProcessPhysicsParam
 void Asura_ClientEntity_Container::ProcessPhysicsParam(unsigned int uNumPhysicsParam, const Asura_Container_PhysicsParam *pxPhysicsData, float fServerTime)
 {
-    unsigned int u;
-    const Asura_Container_PhysicsParam &xData;
-    if (pxPhysicsData == NULL) {
-        return;
+    if (pxPhysicsData == NULL) return;
+
+    for (unsigned int u = 0; u < uNumPhysicsParam; ++u) {
+
+        const Asura_Container_PhysicsParam &xData = pxPhysicsData[u];
+        ProcessDynamicPhysicsData(xData.m_uUniqueID, xData.m_xPosition, xData.m_xOrient, fServerTime);
     }
-    u = 0u;
-    for (; u < uNumPhysicsParam; u = u + 1) {
-        xData = (u << 5) + pxPhysicsData;
-        ProcessDynamicPhysicsData(xData.m_uUniqueID, xData, xData.m_xOrient, fServerTime);
-    }
-} // pdbx: the closing brace's line entry is line 971
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::ProcessPhysicsParam is line 974, but line 974 is the first free one
+}
 // match: 0x00ECC740
-// Asura_ClientEntity_Container::ProcessPhysicsParam
 void Asura_ClientEntity_Container::ProcessPhysicsParam(unsigned int uNumPhysicsParam, Asura_Container_Create_Stream &xStream, float fServerTime)
 {
-    // pdbx: partial lift (1 of 26 instructions unrecognised)
-    unsigned int u;
-    u = 0u;
-    for (; u < uNumPhysicsParam; u = u + 1) {
+    for (unsigned int u = 0; u < uNumPhysicsParam; ++u) {
+
         Asura_Container_PhysicsParam xData;
         xStream >> xData;
-        // unrec +0x0067: call 0xb21ec8
+        ProcessDynamicPhysicsData(xData.m_uUniqueID, xData.m_xPosition, xData.m_xOrient, fServerTime);
     }
-} // pdbx: the closing brace's line entry is line 981
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::ProcessDynamicPhysicsData is line 991, but line 988 is the first free one
+}
+
+
+
+
+
+#if 0
+
+
 // match: 0x00ECC880
 // Asura_ClientEntity_Container::ProcessDynamicPhysicsData
 void Asura_ClientEntity_Container::ProcessDynamicPhysicsData(unsigned int uUniqueID, const Asura_Vector_3 &xPosition, const Asura_Quat &xOrient, float fServerTime)
