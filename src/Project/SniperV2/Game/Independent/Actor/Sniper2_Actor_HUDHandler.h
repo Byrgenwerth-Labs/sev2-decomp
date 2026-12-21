@@ -452,3 +452,6 @@ private:
     static bool s_bPlayedRevivedSound;
     static int s_iBuddyDownLoopSoundHandle;
 };
+
+// match: 0x016746F0
+inline bool Sniper2_Actor_HUDHandler::ShouldDisplayAwarenessMeter() { return s_bShowAwareness; }
