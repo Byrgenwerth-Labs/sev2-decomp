@@ -115,7 +115,7 @@ void Sniper2_GS2_AnimSequenceData_Handler::UpdateFromAnimFlags()
 
 
 
-                const unsigned int uAttachmentID = pxAttachmentBP->GetParameterAsHash(3355u, pxAttachmentBP->GetHashID());
+                const unsigned int uAttachmentID = pxAttachmentBP->GetParameterAsHash(0xD1Bu, pxAttachmentBP->GetHashID());
 
 
                 Asura_PhysicalObject_AttachmentManager *pxAttachManager = GetOwnerPhyObj()->GetAttachmentManager();
@@ -191,8 +191,8 @@ bool Sniper2_GS2_AnimSequenceData_Handler::CanPlayExitAnim()
 
     return (iFlags & SNIPER2_ANIMFLAG_EXIT_ANIM) ? true : false;
 }
-// match: 0x01466D90
 
+// match: 0x01466D90
 void Sniper2_GS2_AnimSequenceData_Handler::PlayExitAnim(const Asura_MetaTag_Query &xMetaTagContext, const Axon_Gamescene_AnimTemplate_Entry &xExitEntry)
 {
     if (GetAnimTemplate() == NULL || GetOwnerPhyObj() == NULL) return;
@@ -240,8 +240,8 @@ void Sniper2_GS2_AnimSequenceData_Handler::PlayExitAnim(const Asura_MetaTag_Quer
                 xExitEntry.GetTweenInTime(),
                 0.0f);
 
-        }
-        else {
+        } else {
+
 
             pxAnimBlend = new Asura_AnimationBlend_Tween(0.0f, false);
             if (pxAnimBlend != NULL) {
@@ -249,6 +249,7 @@ void Sniper2_GS2_AnimSequenceData_Handler::PlayExitAnim(const Asura_MetaTag_Quer
                 static_cast<Asura_AnimationBlend_Tween *>(pxAnimBlend)->SetPlayOnStateIn(true);
             }
         }
+
 
 
 
