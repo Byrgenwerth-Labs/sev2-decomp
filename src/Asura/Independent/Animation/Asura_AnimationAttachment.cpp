@@ -992,8 +992,8 @@ Asura_AnimationAttachment *Asura_AnimationAttachment_Ragdoll::Clone(Asura_Animat
     ASURA_ASSERT(false, "Cannot clone a ragdoll attachment.");
     return NULL;
 }
+
 // match: 0x00B98B40
-// stop: relocation CRC 0x6B23DCC6 vs 0x043A8346 (data CRC and all bytes/referents match; internal $LN label numbering +1)
 void Asura_AnimationAttachment_Ragdoll::Update(float fTime, bool bIgnoreTimerFrameStamp) {
     const bool bShouldUpdate = bIgnoreTimerFrameStamp || Asura_Timers::GetFrameNumber() != m_uFrameNumberStamp;
 
@@ -1008,8 +1008,8 @@ void Asura_AnimationAttachment_Ragdoll::Update(float fTime, bool bIgnoreTimerFra
 
             DestroyConstraint();
 
-            return;
-        }
+        } else {
+
 
         Asura_Matrix_3x3 xOrientation(Asura_Maths::IdentityMatrix3x3);
         Asura_Vector_3 xPosition(Asura_Maths::ZeroVector3);
@@ -1025,7 +1025,7 @@ void Asura_AnimationAttachment_Ragdoll::Update(float fTime, bool bIgnoreTimerFra
 
 
             m_xPreviousPosition = xPosition;
-
+            }
         }
     }
 }
@@ -2119,13 +2119,13 @@ Asura_AnimationAttachment_ContainerData::Asura_AnimationAttachment_ContainerData
     m_xLastRenderPosition.Zero();
     m_xLastRenderOrient.Zero();
 }
+// match: 0x00B9E5D0
+Asura_AnimationAttachment_ContainerData::~Asura_AnimationAttachment_ContainerData()
+{
+    delete m_pxInterface;
 
-
-
-
-
-
-
+    ASURA_ASSERTF(m_iNumExternalMovement == 0, "Failed to unregister meshes for external movement! (num = %d)", m_iNumExternalMovement);
+}
 
 
 
@@ -2162,126 +2162,126 @@ void Asura_AnimationAttachment_ContainerData::ChangeState(const Asura_Container_
 
 
 
+// match: 0x00B9EA70
+void Asura_AnimationAttachment_ContainerData::OnParentVisibilityChanged(bool bInvisible, Asura_AnimationAttachment *pxThis)
+{
+    m_bParentInvisible = bInvisible;
 
+    if (m_bParentInvisible || m_bDisabled) {
 
 
+        DestroyInstance(true, pxThis);
 
+    } else if (m_pxClientInstance == NULL) {
 
+        CreateInstance(pxThis);
+    }
+}
 
 
 
+// match: 0x00B9EB30
+void Asura_AnimationAttachment_ContainerData::SetDisabled(bool bDisabled, Asura_AnimationAttachment *pxThis)
+{
+    m_bDisabled = bDisabled;
 
+    if (m_bParentInvisible || m_bDisabled) {
 
 
+        DestroyInstance(true, pxThis);
 
+    } else {
 
+    if (m_pxClientInstance == NULL) {
 
+        CreateInstance(pxThis);
+    }
 
+    if (m_pxClientInstance != NULL) {
 
+        Asura_Vector_3 xPos;
+        Asura_Matrix_3x3 xOrient;
 
+        pxThis->GetWorldRelativePosition(&xPos, &xOrient);
+        m_pxClientInstance->TeleportAndInitialise(xPos, xOrient);
+    }
+    }
+}
+// match: 0x00B9ECA0
+void Asura_AnimationAttachment_ContainerData::SetIgnorePhysics(bool bIgnore, Asura_AnimationAttachment *pxThis)
+{
 
+    if (GetIgnorePhysics() != bIgnore) {
 
+        if (m_pxClientInstance != NULL) {
 
+            m_pxClientInstance->SetIgnorePhysics(bIgnore);
+        }
+    }
 
+    m_bIgnorePhysics = bIgnore;
+}
 
 
 
 
 
+// match: 0x00B9ED90
+void Asura_AnimationAttachment_ContainerData::Render(const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xOrient, unsigned int uRenderFlags)
+{
 
+    if ((uRenderFlags & 0x2000000) && !(uRenderFlags & 0x1000000)) {
 
+        if (m_bRemoveDontRender) {
 
 
 
+            uRenderFlags &= ~0x2000000;
 
+        } else {
 
 
+            return;
+        }
+    }
 
+    if (m_pxClientInstance != NULL) {
 
+        Asura_ContainerTraversalFlags xTraversalFlags(2);
 
+        if (m_pxClientInstance->CanTraverse(xTraversalFlags)) {
 
+            if (m_bApplyDontRender) {
 
 
+                uRenderFlags |= 0x2000000;
+            }
 
+            OnPositionChange(xPos, xOrient);
+            m_pxClientInstance->Render(uRenderFlags, xTraversalFlags);
+        }
+    }
+}
 
 
 
 
+// match: 0x00B9F000
+void Asura_AnimationAttachment_ContainerData::OnPositionChange(const Asura_Vector_3 &xNewPos, const Asura_Matrix_3x3 &xNewOrient) const
+{
 
+    if (!m_xLastRenderPosition.ApproximatelyEquals(xNewPos) || !m_xLastRenderOrient.ApproximatelyEquals(xNewOrient)) {
 
 
+        if (m_pxClientInstance != NULL) {
 
+            m_pxClientInstance->OnPositionChange(xNewPos, xNewOrient, true);
+        }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        m_xLastRenderPosition = xNewPos;
+        m_xLastRenderOrient = xNewOrient;
+    }
+}
 
 // match: 0x00B9F100
 void Asura_AnimationAttachment_ContainerData::RegisterShadow(bool bShadowsDisabled, bool bCSMShadowsDisabled)
@@ -2292,20 +2292,20 @@ void Asura_AnimationAttachment_ContainerData::RegisterShadow(bool bShadowsDisabl
     }
 }
 
+// match: 0x00B9F190
+void Asura_AnimationAttachment_ContainerData::RenderWithCallback(Asura_AnimationAttachment_RenderCB &xCB, bool bShadow, const unsigned int uRenderFlags) const
+{
+    if (!m_bRemoveDontRender && (uRenderFlags & 0x2000000)) {
 
 
+        return;
+    }
 
+    if (m_pxClientInstance != NULL && (!bShadow || m_bShouldCallRenderShadow) && !m_bApplyDontRender) {
 
-
-
-
-
-
-
-
-
-
-
+        m_pxClientInstance->RenderWithCallback(xCB, bShadow, uRenderFlags);
+    }
+}
 
 
 
@@ -2463,39 +2463,39 @@ void Asura_AnimationAttachment_ContainerData::DestroyInstance(bool bChangingStat
 
 
 
+// match: 0x00B9FBD0
+bool Asura_AnimationAttachment_ContainerData::LOSTest(const Asura_LOS_InputData *pxInput, Asura_LOS_OutputData *pxOutput) const
+{
+    if (m_bParentInvisible || m_bDisabled || !m_bEnableLOSTest) {
+
+        return false;
+    }
+
+    if (pxInput->m_uEntityToIgnore == GetOwnerGuid()) {
+
+        return false;
+    }
+
+    if (pxInput == NULL || pxOutput == NULL) {
+
+        ASURA_ASSERT(0, "Null pointer");
+        return false;
+    }
+
+    if (m_pxInterface != NULL) {
+
+        if (m_pxInterface->LOSTest(pxInput, pxOutput)) {
 
 
+            pxOutput->m_uHitEntity = GetOwnerGuid();
 
+            pxOutput->m_iHitAttachmentID = -1;
+            return true;
+        }
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return false;
+}
 
 
 

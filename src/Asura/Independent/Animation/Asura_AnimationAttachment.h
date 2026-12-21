@@ -854,8 +854,8 @@ public:
         };
     };
 protected:
-    /* 0x0038 */ Asura_Vector_3 m_xLastRenderPosition;
-    /* 0x0044 */ Asura_Matrix_3x3 m_xLastRenderOrient;
+    /* 0x0038 */ mutable Asura_Vector_3 m_xLastRenderPosition;
+    /* 0x0044 */ mutable Asura_Matrix_3x3 m_xLastRenderOrient;
     /* 0x0068 */ int m_iNumExternalMovement;
 };
 
