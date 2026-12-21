@@ -54,7 +54,7 @@ public:
     static bool AnyPlayerPaused();
     static bool OtherPlayerHasPaused();
     static void StartEndGame(bool bIsSuccess, unsigned int uTextHashID, unsigned int uEndGameState, bool bCompletedGame);
-    static Asura_Hashed_List<Sniper2_PlayerInfo_Stats> *GetPlayerInfoStatsList();
+    static float GetGameEndTime();
     static Sniper2_PlayerInfo_Stats *GetPlayerInfoStats(const unsigned int uGuid);
     static void FreePlayerInfoStatsList();
     static Asura_Entity *CreateServerPlayerInfo(const unsigned int uGuid, const int iRequestedPlayerSlot, const int iRequestedMultiplayerTeam, bool bIsAI);
@@ -77,7 +77,7 @@ public:
     static float GetGameStartTime();
     static bool HasGameStarted();
     static void SetGameEndTime(float fGameEndTime);
-    static float GetGameEndTime();
+    static Asura_Hashed_List<Sniper2_PlayerInfo_Stats> *GetPlayerInfoStatsList() { return &s_xPlayerInfoStatsList; } // match: 0x01626F40
     static float GetMatchTimeElapsed();
     static void ResetAIIncapacitationTimer();
     static float GetTimeSinceAIIncapacitated();

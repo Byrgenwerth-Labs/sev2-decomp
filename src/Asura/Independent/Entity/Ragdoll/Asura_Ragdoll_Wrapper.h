@@ -17,7 +17,7 @@ class Asura_Ragdoll_Wrapper {
 public:
     void SetShouldDestroyClientEntity(bool);
     void SetShouldDestroyServerEntity(bool);
-    void SetShouldFadeOut(bool);
+    static bool RemoveMostObsoleteRagdoll(const bool, const bool, unsigned int);
     void SetFadeDelay(float);
     void SetFadeDuration(float);
     void SetAsFadingOut();
@@ -38,10 +38,12 @@ public:
     static int Create(unsigned int, unsigned int, int, const Asura_Physics_Ragdoll_Description &, Asura_Animation *, const Asura_Vector_3 &, const Asura_Matrix_3x3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, float);
     static void Destroy(int, bool);
     static Asura_Ragdoll_Wrapper *GetRagdollWrapper(int);
-    static bool RemoveMostObsoleteRagdoll(const bool, const bool, unsigned int);
 protected:
     Asura_Ragdoll_Wrapper(unsigned int, int, const Asura_Physics_Ragdoll_Description &, Asura_Animation *, const Asura_Vector_3 &, const Asura_Matrix_3x3 &, float);
     virtual ~Asura_Ragdoll_Wrapper();
+public:
+    void SetShouldFadeOut(bool bFadeOut) { m_bFadeOut = bFadeOut; } // match: 0x01626730
+protected:
     void SetServerEntityAsDestroyed() const;
     void SetClientEntityAsDestroyed() const;
     bool IsClientEntityDestroyed() const;

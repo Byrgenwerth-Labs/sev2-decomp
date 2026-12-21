@@ -34,11 +34,11 @@
 
 
 
-static unsigned int uSNIPER2_GUIMENU_TEXT_REQUEST_DENIED = 0;
-static unsigned int uSNIPER2_GUIMENU_TEXT_REQUEST_CANCELED = 0;
+static unsigned int uSNIPER2_GUIMENU_TEXT_REQUEST_DENIED = 0xF8A9C180u;
+static unsigned int uSNIPER2_GUIMENU_TEXT_REQUEST_CANCELED = 0x3970E53Eu;
 
 // data: 0x01E65F38
-Asura_Hashed_List<Sniper2_ClientEntity_PlayerInfo> Sniper2_ClientEntity_PlayerInfo::s_xList(2);
+Asura_Hashed_List<Sniper2_ClientEntity_PlayerInfo> Sniper2_ClientEntity_PlayerInfo::s_xList(4);
 
 
 
@@ -370,14 +370,13 @@ Sniper2_ClientEntity_PlayerInfo *Sniper2_ClientEntity_PlayerInfo::Create(const A
         if (pxEntity != NULL)
         {
             pxEntity->HandleMessage(pxCreateMessage);
-
-
-            return pxEntity;
         }
+
+        return pxEntity;
     }
+
     return NULL;
 }
-
 // match: 0x01626BB0
 Asura_Entity *Sniper2_ClientEntity_PlayerInfo::Create(const Asura_Message *pxCreateMessage)
 {
@@ -416,15 +415,27 @@ Asura_Entity *Sniper2_ClientEntity_PlayerInfo::Create(const Asura_Message *pxCre
 
     return NULL;
 }
-
 // match: 0x01626F80
 void Sniper2_ClientEntity_PlayerInfo::InitialisePlayerData(const wchar_t *pwcCurrentPlayerName)
 {
     Asura_StringUtil::Copy(m_awcPlayerName, pwcCurrentPlayerName, 32u);
 }
-
 // match: 0x01626FF0
 void Sniper2_ClientEntity_PlayerInfo::InitFromBlueprint()
 {
     const Sniper2_ClientEntity_Actor *pxActor = Sniper2_ClientEntity_Actor::FindEntity(GetPuppetGuid());
+    (void)pxActor; // RULE-EXCEPTION: R17, PDB local pxActor is unused and triggers C4189 under -W4 -WX
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
