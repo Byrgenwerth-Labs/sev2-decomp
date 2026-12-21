@@ -4112,15 +4112,15 @@ void Asura_Physics_RigidBodyInstance::AddContactPosition(const Asura_AVector3 &x
 void Asura_Physics_RigidBodyInstance::ClearObstructionFlags()
 {
     if (Asura_Physics_System::IsFirstUpdateThisFrame()) {
-        m_uAllBitFlags = m_uAllBitFlags & 0xF7FFFFFF;
-        m_uAllBitFlags = m_uAllBitFlags & 0xEFFFFFFF;
-        m_uAllBitFlags = m_uAllBitFlags & 0xDFFFFFFF;
-        m_uAllBitFlags = m_uAllBitFlags & 0xFDFFFFFF | (m_uAllBitFlags >> 26 & 1 & 1) << 25;
-        m_uAllBitFlags = m_uAllBitFlags & 0xFBFFFFFF;
+
+        m_bHasHitSomething = false;
+        m_bHasHitAnObject = false;
+        m_bIsSupported = false;
+
+        m_bWasInContactWithFloor = m_bIsInContactWithFloor;
+        m_bIsInContactWithFloor = false;
     }
 }
-
-
 
 
 
@@ -4660,16 +4660,16 @@ void Asura_Physics_RigidBodyInstance::AddConstraint(Asura_Physics_Constraint *co
 // match: 0x0112CA60
 void Asura_Physics_RigidBodyInstance::RemoveConstraint(const Asura_Physics_Constraint *const pxConstraint)
 {
-    Asura_Physics_Constraint_ListNode<Asura_Physics_Constraint *> *pxItr;
-    pxItr = m_xConstraintList.GetFirstNode();
-    for (; pxItr != NULL; pxItr = pxItr->GetNext()) {
-        pxItr->GetData();
+    for (Asura_Physics_Constraint_ListNode<Asura_Physics_Constraint *> *pxItr = m_xConstraintList.GetFirstNode(); pxItr != NULL; pxItr = pxItr->GetNext()) {
+
         if (pxItr->GetData() == pxConstraint) {
+
             m_xConstraintList.Erase(pxItr);
             return;
         }
     }
-} // pdbx: the closing brace's line entry is line 4671
+
+}
 // match: 0x0112CB10
 void Asura_Physics_RigidBodyInstance::ClearConstraints() {
     m_xConstraintList.Clear();
@@ -4677,28 +4677,28 @@ void Asura_Physics_RigidBodyInstance::ClearConstraints() {
 // match: 0x0112CB70
 void Asura_Physics_RigidBodyInstance::CalculateCollisionResponseCentreOfMass(Asura_AVector3 &xCentreOfMass) const
 {
-    // pdbx: partial lift (13 of 61 instructions unrecognised)
-    if (IsActor()) {
-        if (GetActorMoveAsVehicle()) {
-            CalculateRenderingPosition();
-            // unrec +0x0077: push ecx
-            // unrec +0x0078: fstp dword ptr [esp]
-            // unrec +0x0096: call 0xafc22c
-            // unrec +0x009B: push eax
-            // unrec +0x00B1: push ecx
-            // unrec +0x00B2: fstp dword ptr [esp]
-            // unrec +0x00D0: call 0xafc22c
-            // unrec +0x00D5: push eax
-            // unrec +0x00E3: call 0xae315a
-            // unrec +0x00E8: mov ecx, eax
-            // unrec +0x00EA: call 0xae315a
-            // unrec +0x00EF: push eax
-            // unrec +0x00F3: call 0xb1030d
-            return;
-        }
+
+    if (IsActor() && GetActorMoveAsVehicle()) {
+
+
+        CalculateRenderingPosition();
+
+
+
+        xCentreOfMass = m_xBodyState.m_xCentreOfMass + m_xBodyState.m_xOrientation.GetColumn1() * m_pxDefinition->GetOBBHalfExtentsY() + m_xBodyState.m_xOrientation.GetColumn2() * (m_pxDefinition->GetOBBHalfExtentsZ() * dbg_fActorVehicle_CoMDistanceShift);
+
+    } else {
+
+        xCentreOfMass = m_xBodyState.m_xCentreOfMass;
     }
-    xCentreOfMass = m_xBodyState.m_xCentreOfMass;
-} // pdbx: the closing brace's line entry is line 4694
+}
+
+
+
+
+
+
+
 
 
 
@@ -5141,11 +5141,6 @@ Asura_AVector3 Asura_Physics_RigidBodyInstance::GetLargestHalfExtent() const
 
     return Asura_Maths::ZeroAVector3;
 }
-
-
-
-
-
 
 
 
