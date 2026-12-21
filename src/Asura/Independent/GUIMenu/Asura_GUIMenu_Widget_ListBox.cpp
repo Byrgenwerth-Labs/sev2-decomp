@@ -496,3 +496,491 @@ bool Asura_GUIMenu_Widget_ListBoxEntry::ShouldUpdateDisplayArea() const
 
     return bRtn;
 }
+// match: 0x00FD1920
+const Asura_Bounding_Rectangle &Asura_GUIMenu_Widget_ListBoxEntry::CalculateDisplayArea()
+{
+    if (ShouldUpdateDisplayArea() && GetContainerCount())
+    {
+
+        m_xDisplayAreaInPixels.Reset();
+
+        Asura_Bounding_Rectangle xChildDisplayArea(0.0f, 0.0f, 0.0f, 0.0f);
+
+        const unsigned int uMax = GetContainerCount();
+
+        for (unsigned int u = 0; u < uMax; ++u)
+        {
+            Asura_GUIMenu_Root *pxRoot = GetContainerItem(u);
+
+
+            if (pxRoot && !pxRoot->IsExcludedFromDisplayArea() && !pxRoot->IsHiddenByConditionVar() && !pxRoot->IsRenderingDisabled())
+            {
+                xChildDisplayArea = pxRoot->CalculateDisplayArea();
+
+
+
+                m_xDisplayAreaInPixels.Set(xChildDisplayArea.GetTopLeft());
+                m_xDisplayAreaInPixels.Set(xChildDisplayArea.GetBottomRight());
+            }
+
+        }
+
+
+        if (m_pxParentListBox)
+        {
+            m_xDisplayAreaInPixels.MinX -= m_pxParentListBox->GetEntryDisplayAreaPadding().x;
+            m_xDisplayAreaInPixels.MinY -= m_pxParentListBox->GetEntryDisplayAreaPadding().y;
+
+            m_xDisplayAreaInPixels.MaxX += m_pxParentListBox->GetEntryDisplayAreaPadding().x;
+            m_xDisplayAreaInPixels.MaxY += m_pxParentListBox->GetEntryDisplayAreaPadding().y;
+        }
+    }
+
+    return m_xDisplayAreaInPixels;
+}
+
+
+// match: 0x00FD1CD0
+void Asura_GUIMenu_Widget_ListBoxEntry::VisibilityCallback(const wchar_t *wszOutput)
+{
+    if (wszOutput && wszOutput[0] == L'1')
+    {
+        s_bVisibileFromCallback = true;
+    }
+    else if (wszOutput && wszOutput[0] == L'0')
+    {
+        s_bVisibileFromCallback = false;
+    }
+    else
+    {
+        ASURA_ASSERT(0, "unhandled data from visibility command");
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00FD27A0
+bool Asura_GUIMenu_Widget_ListBoxEntry::AddToThisContainer(Asura_GUIMenu_Root *pxObject)
+{
+    if (!PARENT::AddToThisContainer(pxObject))
+    {
+        return false;
+    }
+
+
+
+
+    if (IsEntryTemplate())
+    {
+        pxObject->GenerateHashID();
+        m_pxParentListBox->AddPopulationFunction(pxObject->GetID());
+        m_pxParentListBox->AddVisibilityFunction(pxObject->GetID());
+    }
+    else
+    {
+
+
+        pxObject->ProcessTriggerEvent(Asura_GUIMenu_Trigger::ON_MENU_PAGE_INIT, true);
+    }
+
+    return true;
+}
+
+// match: 0x00FD2890
+bool Asura_GUIMenu_Widget_ListBoxEntry::RemoveFromThisContainer(Asura_GUIMenu_Root *pxObject)
+{
+    if (!PARENT::RemoveFromThisContainer(pxObject))
+    {
+        return false;
+    }
+
+
+    if (IsEntryTemplate())
+    {
+
+        m_pxParentListBox->RemovePopulationFunction(pxObject->GetID());
+        m_pxParentListBox->RemoveVisibilityFunction(pxObject->GetID());
+    }
+    return true;
+}
+// match: 0x00FD2950
+void Asura_GUIMenu_Widget_ListBoxEntry::ChildIDChanged(unsigned int uOldID, unsigned int uNewID)
+{
+    PARENT::ChildIDChanged(uOldID, uNewID);
+
+    if (IsEntryTemplate())
+    {
+
+        m_pxParentListBox->RemapPopulationFunction(uOldID, uNewID);
+        m_pxParentListBox->RemapVisibilityFunction(uOldID, uNewID);
+    }
+}
+
+
+// match: 0x00FD2A00
+Asura_GUIMenu_ConsoleCmd *Asura_GUIMenu_Widget_ListBoxEntry::GetPopulationFunctionForItem(unsigned int uItem) const
+{
+    ASURA_ASSERT(IsEntryTemplate(), "Not an entry template: Shouldn't be calling this function!");
+    if (!m_pxParentListBox)
+    {
+        return NULL;
+    }
+
+    return m_pxParentListBox->GetPopulationFunctionForItem(uItem);
+}
+// match: 0x00FD2AE0
+Asura_GUIMenu_ConsoleCmd *Asura_GUIMenu_Widget_ListBoxEntry::GetVisibilityFunctionForItem(unsigned int uItem) const
+{
+    ASURA_ASSERT(IsEntryTemplate(), "Not an entry template: Shouldn't be calling this function!");
+    if (!m_pxParentListBox)
+    {
+        return NULL;
+    }
+
+    return m_pxParentListBox->GetVisibilityFunctionForItem(uItem);
+}
+// match: 0x00FD2BC0
+void Asura_GUIMenu_Widget_ListBoxEntry::ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion)
+{
+    PARENT::ReadFromChunkStream(xStream, pxParentObject, 0xFFFFFFFF);
+
+    if (uChunkVersion < 1)
+    {
+        SetUnscaledLocalPos(Asura_Maths::ZeroVector2);
+    }
+
+    ReadAllChildObjects(xStream, this);
+
+
+    if (uChunkVersion < 2)
+    {
+        for (unsigned int u = 0; u < GetContainerCount(); ++u)
+        {
+            Asura_GUIMenu_Root *pxRootItem = GetContainerItem(u);
+            if (pxRootItem)
+            {
+                if (pxRootItem->GetType() >= ASURA_GUIMENU_TYPEID_ELEMENT_BEGIN && pxRootItem->GetType() <= ASURA_GUIMENU_TYPEID_ELEMENT_END)
+                {
+                    Asura_GUIMenu_Element_Base *pxBaseItem = static_cast<Asura_GUIMenu_Element_Base *>(pxRootItem);
+                    pxBaseItem->SetClipToParentFlag(true);
+                }
+            }
+        }
+    }
+
+
+
+    if (!GetParentObject())
+    {
+        SetParentObject(m_pxParentListBox);
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00FD2D50
+Asura_GUIMenu_Root *Asura_GUIMenu_Widget_ListBoxEntry::GetParentObjectForIDGeneration() const
+{
+    return m_pxParentListBox;
+}
+// match: 0x00FD2D90
+void Asura_GUIMenu_Widget_ListBoxEntry::SetParentListBox(Asura_GUIMenu_Widget_ListBox *pxParent) {
+    m_pxParentListBox = pxParent;
+    SetParentObject(pxParent);
+}
+
+// match: 0x00FD2E00
+bool Asura_GUIMenu_Widget_ListBoxEntry::GetCropRectForChildren(Asura_Bounding_Rectangle &xBounds) const {
+    if (GetParentObject())
+    {
+        return GetParentObject()->GetCropRectForChildren(xBounds);
+    }
+
+    return false;
+}
