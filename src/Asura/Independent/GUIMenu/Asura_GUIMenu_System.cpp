@@ -1666,85 +1666,85 @@ Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateCopy(Asura_GUIMenu_Root *pxDestP
 
 Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateTextElement(const Asura_String &xText, const Asura_String &xFontName, const Asura_Bounding_Rectangle &xRect, const Asura_RGBA *pxColour)
 {
-    wchar_t *pwszUnicodeString;
-    Asura_GUIMenu_Root *pxRoot;
-    pxRoot = NULL;
-    pwszUnicodeString = new wchar_t[xText.GetLength() + 1];
+    Asura_GUIMenu_Root *pxRoot = NULL;
+
+    wchar_t *pwszUnicodeString = new wchar_t[xText.GetLength() + 1];
     if (pwszUnicodeString != NULL) {
+
+
         Asura_PrintfToBfr(pwszUnicodeString, L"%s", xText.GetLength() + 1, true, xText.GetString());
-        pxRoot = Asura_GUIMenu_System::CreateTextElement(pwszUnicodeString, xFontName, xRect, pxColour);
+
+        pxRoot = CreateTextElement(pwszUnicodeString, xFontName, xRect, pxColour);
+
         delete[] pwszUnicodeString;
     }
+
     return pxRoot;
 }
-
-
-
-
 
 // match: 0x00FB4850
 
 Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateTextElement(const wchar_t *pwszText, const Asura_String &xFontName, const Asura_Bounding_Rectangle &xRect, const Asura_RGBA *pxColour)
 {
-    Asura_GUIMenu_Element_Text *pxText;
     Asura_GUIMenu_Root *pxRoot;
-    pxText = NULL;
-    pxRoot = Asura_GUIMenu_System::Create(1002u, xRect, true);
+    Asura_GUIMenu_Element_Text *pxText = NULL;
+
+    pxRoot = Create(Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_TEXT, xRect, true);
     if (pxRoot != NULL) {
+
         pxText = static_cast<Asura_GUIMenu_Element_Text *>(pxRoot);
         pxText->SetText(pwszText);
         pxText->SetFontByName(xFontName);
+
         if (pxColour != NULL) {
             pxText->SetColour(pxColour);
         }
     }
     return pxRoot;
 }
-
-
 
 // match: 0x00FB4960
 
 void Asura_GUIMenu_System::SendMessageA(const Asura_Message_GUIMenu_Notify *pxMessage)
 {
-    bool bMessageHandled;
-    int i;
-    bMessageHandled = false;
+    bool bMessageHandled = false;
     if (pxMessage->uToID == -1) {
-        Asura_GUIMenu_System::SendExternalMessage(pxMessage);
+
+        SendExternalMessage(pxMessage);
         return;
     }
-    i = 0;
-    for (; i < static_cast<int>(Asura_GUIMenu_System::s_uMenuPageCount); i = i + 1) {
-        bMessageHandled = Asura_GUIMenu_System::s_apxMenuPages[i]->Whisper(pxMessage);
-        if (bMessageHandled && pxMessage->uToID != 0u) {
+
+    for (int i = 0; i < static_cast<int>(s_uMenuPageCount); i++) {
+
+        bMessageHandled = s_apxMenuPages[i]->Whisper(pxMessage);
+
+        if (bMessageHandled == true && pxMessage->uToID != 0u) {
+
             return;
         }
     }
 }
 
-
-
 // match: 0x00FB4A40
 
 Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateStatusTextElement(const Asura_String &xFontName, const Asura_Bounding_Rectangle &xRect, const Asura_RGBA *pxColour)
 {
-    Asura_GUIMenu_Element_StatusText *pxText;
     Asura_GUIMenu_Root *pxRoot;
-    pxText = NULL;
-    pxRoot = Asura_GUIMenu_System::Create(1005u, xRect, true);
+    Asura_GUIMenu_Element_StatusText *pxText = NULL;
+
+    pxRoot = Create(Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_STATUSTEXT, xRect, true);
     if (pxRoot != NULL) {
+
         pxText = static_cast<Asura_GUIMenu_Element_StatusText *>(pxRoot);
+
         pxText->SetFontByName(xFontName);
+
         if (pxColour != NULL) {
             pxText->SetColour(pxColour);
         }
     }
     return pxRoot;
 }
-
-
-
 
 // match: 0x00FB4B40
 
@@ -1803,7 +1803,6 @@ Asura_GUIMenu_Root *Asura_GUIMenu_System::CreatePathElement(const Asura_Vector_2
 
 void Asura_GUIMenu_System::SendExternalMessage(const Asura_Message_GUIMenu_Notify *pxMessage)
 {
-    // pdbx: partial lift (2 of 9 instructions unrecognised)
 
 
 
@@ -1813,12 +1812,13 @@ void Asura_GUIMenu_System::SendExternalMessage(const Asura_Message_GUIMenu_Notif
 
 
 
-    if (Asura_GUIMenu_System::s_pfMessageCallback != NULL) {
+
+    if (s_pfMessageCallback != NULL) {
 
 
-        // unrec +0x002D: call dword ptr [0x1bab318]
-        // unrec +0x0033: add esp, 4
+        s_pfMessageCallback(pxMessage);
     }
+
 }
 
 // match: 0x00FB4D60
