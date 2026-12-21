@@ -84,7 +84,7 @@ void Sniper2_GeneralGameSettings::SetLocalToDefaults()
 
     m_uNumberOfCodeControlledPrompts = 9u;
 
-    for (unsigned int u = 0u; u < m_uNumberOfCodeControlledPrompts; u = u + 1) {
+    for (unsigned int u = 0u; u < m_uNumberOfCodeControlledPrompts; ++u) {
 
         m_abTutorialPromptsDisplayed[u] = false;
     }
@@ -127,30 +127,30 @@ void Sniper2_GeneralGameSettings::ClearRecentUnlockWeapons()
 void Sniper2_GeneralGameSettings::UnlockWeaponsFromBP(unsigned int uLoadoutBP)
 {
     ClearRecentUnlockWeapons();
-    Asura_Collection_Vector<unsigned int> xItemHashes(static_cast<Asura_CollectionHelper_Allocation *>(NULL));
+    Asura_Collection_Vector<unsigned int> xItemHashes;
     const Asura_Blueprint *pxLoadout = Asura_Blueprint_System::GetBlueprintByHashID(0x1410F8A8, uLoadoutBP);
     if (pxLoadout != NULL) {
 
         unsigned int uItems = pxLoadout->EnumerateParamsIntoCollection<unsigned int>("Rifle", 2u, xItemHashes);
-        for (unsigned int u = 0u; u < uItems; u = u + 1) {
+        for (unsigned int u = 0u; u < uItems; ++u) {
 
             UnlockWeapon(xItemHashes[u]);
         }
         xItemHashes.Clear();
         uItems = pxLoadout->EnumerateParamsIntoCollection<unsigned int>("Pistol", 2u, xItemHashes);
-        for (unsigned int u = 0u; u < uItems; u = u + 1) {
+        for (unsigned int u = 0u; u < uItems; ++u) {
 
             UnlockWeapon(xItemHashes[u]);
         }
         xItemHashes.Clear();
         uItems = pxLoadout->EnumerateParamsIntoCollection<unsigned int>("SMG", 2u, xItemHashes);
-        for (unsigned int u = 0u; u < uItems; u = u + 1) {
+        for (unsigned int u = 0u; u < uItems; ++u) {
 
             UnlockWeapon(xItemHashes[u]);
         }
         xItemHashes.Clear();
         uItems = pxLoadout->EnumerateParamsIntoCollection<unsigned int>("Item", 2u, xItemHashes);
-        for (unsigned int u = 0u; u < uItems; u = u + 1) {
+        for (unsigned int u = 0u; u < uItems; ++u) {
 
             UnlockWeapon(xItemHashes[u]);
         }
@@ -171,7 +171,7 @@ void Sniper2_GeneralGameSettings::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
 
     xReadHelper.Read(20u, m_uNumberOfCodeControlledPrompts);
 
-    for (unsigned int u = 0u; u < m_uNumberOfCodeControlledPrompts; u = u + 1) {
+    for (unsigned int u = 0u; u < m_uNumberOfCodeControlledPrompts; ++u) {
 
         xReadHelper.Read(20u, m_abTutorialPromptsDisplayed[u]);
     }
@@ -220,7 +220,7 @@ void Sniper2_GeneralGameSettings::WriteToChunkStream(Asura_Chunk_Stream &xStream
     xStream << static_cast<unsigned int>(CURRENT_CHUNK_VERSION);
 
     xStream << m_uNumberOfCodeControlledPrompts;
-    for (unsigned int u = 0u; u < m_uNumberOfCodeControlledPrompts; u = u + 1) {
+    for (unsigned int u = 0u; u < m_uNumberOfCodeControlledPrompts; ++u) {
 
         xStream << m_abTutorialPromptsDisplayed[u];
     }
@@ -272,11 +272,11 @@ bool Sniper2_GeneralGameSettings::GetBottleFound(unsigned int uBottleIndex) cons
 unsigned int Sniper2_GeneralGameSettings::GetNumBottlesFound() const
 {
     unsigned int uNumFound = 0u;
-    for (unsigned int u = 0u; u < uNUM_BOTTLES; u = u + 1) {
+    for (unsigned int u = 0u; u < uNUM_BOTTLES; ++u) {
 
         if (GetBottleFound(u)) {
 
-            uNumFound = uNumFound + 1;
+            ++uNumFound;
         }
     }
     return uNumFound;
@@ -310,11 +310,11 @@ bool Sniper2_GeneralGameSettings::GetGoldFound(unsigned int uGoldIndex) const
 unsigned int Sniper2_GeneralGameSettings::GetNumGoldFound() const
 {
     unsigned int uNumFound = 0u;
-    for (unsigned int u = 0u; u < uNUM_GOLD; u = u + 1) {
+    for (unsigned int u = 0u; u < uNUM_GOLD; ++u) {
 
         if (GetGoldFound(u)) {
 
-            uNumFound = uNumFound + 1;
+            ++uNumFound;
         }
     }
     return uNumFound;
@@ -349,10 +349,10 @@ void Sniper2_GeneralGameSettings::ApplySettings()
 void Sniper2_GeneralGameSettings::SetCampaignCurrentMission(unsigned int uMissionHash)
 {
     if (Sniper2_Settings::IsSinglePlayer()) {
-        unsigned int uLastUnlockedMission; int iLastMissionUnlockedOrder; int iNewMissionUnlockedOrder;
-        uLastUnlockedMission = GetSPCampaignLatestUnlockedMission();
-        iLastMissionUnlockedOrder = Sniper2_Asset_MetaData_Level::FindCampaignMissionIndex(uLastUnlockedMission, false);
-        iNewMissionUnlockedOrder = Sniper2_Asset_MetaData_Level::FindCampaignMissionIndex(uMissionHash, false);
+
+        unsigned int uLastUnlockedMission = GetSPCampaignLatestUnlockedMission();
+        int iLastMissionUnlockedOrder = Sniper2_Asset_MetaData_Level::FindCampaignMissionIndex(uLastUnlockedMission, false);
+        int iNewMissionUnlockedOrder = Sniper2_Asset_MetaData_Level::FindCampaignMissionIndex(uMissionHash, false);
         SetSPCampaignCurrentMission(uMissionHash);
         if (iNewMissionUnlockedOrder > iLastMissionUnlockedOrder) {
 
@@ -362,10 +362,10 @@ void Sniper2_GeneralGameSettings::SetCampaignCurrentMission(unsigned int uMissio
         Sniper2_FrontEnd_SinglePlayer_Mission_Select::SetMissionIndex(iNewMissionUnlockedOrder);
 
     } else {
-        unsigned int uLastUnlockedMission; int iLastMissionUnlockedOrder; int iNewMissionUnlockedOrder;
-        uLastUnlockedMission = GetCoopCampaignLatestUnlockedMission();
-        iLastMissionUnlockedOrder = Sniper2_Asset_MetaData_Level::FindCampaignMissionIndex(uLastUnlockedMission, true);
-        iNewMissionUnlockedOrder = Sniper2_Asset_MetaData_Level::FindCampaignMissionIndex(uMissionHash, true);
+
+        unsigned int uLastUnlockedMission = GetCoopCampaignLatestUnlockedMission();
+        int iLastMissionUnlockedOrder = Sniper2_Asset_MetaData_Level::FindCampaignMissionIndex(uLastUnlockedMission, true);
+        int iNewMissionUnlockedOrder = Sniper2_Asset_MetaData_Level::FindCampaignMissionIndex(uMissionHash, true);
         SetCoopCampaignCurrentMission(uMissionHash);
         if (iNewMissionUnlockedOrder > iLastMissionUnlockedOrder) {
 
@@ -429,7 +429,7 @@ void Sniper2_GeneralGameSettings::SetOverWatchLevelComplete(int iIndex)
 // match: 0x0150C2C0
 void Sniper2_GeneralGameSettings::UnlockWeapon(unsigned int uWeaponHash)
 {
-    for (unsigned int u = 0u; u < uNUM_WEAPON_UNLOCKS; u = u + 1) {
+    for (unsigned int u = 0u; u < uNUM_WEAPON_UNLOCKS; ++u) {
 
         if (m_auWeaponUnlocks[u] == uWeaponHash) {
 
@@ -438,7 +438,7 @@ void Sniper2_GeneralGameSettings::UnlockWeapon(unsigned int uWeaponHash)
         if (m_auWeaponUnlocks[u] == 0u) {
 
             m_auWeaponUnlocks[u] = uWeaponHash;
-            for (unsigned int v = 0u; v < uNUM_WEAPON_UNLOCKS; v = v + 1) {
+            for (unsigned int v = 0u; v < uNUM_WEAPON_UNLOCKS; ++v) {
 
                 if (m_auWeaponUnlocks[v] == uWeaponHash) {
 
@@ -465,7 +465,7 @@ bool Sniper2_GeneralGameSettings::IsWeaponUnlocked(unsigned int uWeaponHash) con
     }
     if (pxWeaponBP != NULL) {
 
-        for (unsigned int u = 0u; u < uNUM_WEAPON_UNLOCKS; u = u + 1) {
+        for (unsigned int u = 0u; u < uNUM_WEAPON_UNLOCKS; ++u) {
 
 
             if (m_auWeaponUnlocks[u] == uWeaponHash || pxWeaponBP->IsChildOf(0u, m_auWeaponUnlocks[u], false)) {
@@ -482,7 +482,7 @@ bool Sniper2_GeneralGameSettings::IsWeaponNewlyUnlocked(unsigned int uWeaponHash
     const Asura_Blueprint *pxWeaponBP = Asura_Blueprint_System::GetBlueprintByHashID(0x9372777F, uWeaponHash);
     if (pxWeaponBP != NULL) {
 
-        for (unsigned int u = 0u; u < uNUM_WEAPON_UNLOCKS; u = u + 1) {
+        for (unsigned int u = 0u; u < uNUM_WEAPON_UNLOCKS; ++u) {
 
 
             if (Sniper2_GeneralGameSettings::s_auNewWeaponUnlocks[u] == uWeaponHash || pxWeaponBP->IsChildOf(0x9372777F, Sniper2_GeneralGameSettings::s_auNewWeaponUnlocks[u], false)) {
@@ -524,9 +524,9 @@ bool Sniper2_GeneralGameSettings::Cmd_GetCurrentDifficulty(bool bHelp)
         if (xSettings.GetDifficultyBPHash()) {
 
 
-            if (xSettings.GetDifficultyBPHash() == 0x2F6402) {
+            if (xSettings.GetDifficultyBPHash() == 0x2F6402)
 
-                Asura_CommandConsole::Printf("1"); }
+                Asura_CommandConsole::Printf("1");
 
             else if (xSettings.GetDifficultyBPHash() == 0xBFBE8F75) {
 
@@ -550,14 +550,14 @@ bool Sniper2_GeneralGameSettings::Cmd_GetCurrentDifficulty(bool bHelp)
 bool Sniper2_GeneralGameSettings::Cmd_GetCurrentCoopDifficulty(bool bHelp)
 {
     if (!bHelp) {
-
+        // BUG: the original tests GetDifficultyBPHash here, not GetDifficultyCoopBPHash
         Sniper2_GeneralGameSettings &xSettings = Sniper2_Settings::GetPlayerProfile().GetGeneralGameSettings();
         if (xSettings.GetDifficultyBPHash()) {
 
 
-            if (xSettings.GetDifficultyCoopBPHash() == 0x2F6402) {
+            if (xSettings.GetDifficultyCoopBPHash() == 0x2F6402)
 
-                Asura_CommandConsole::Printf("1"); }
+                Asura_CommandConsole::Printf("1");
 
             else if (xSettings.GetDifficultyCoopBPHash() == 0xBFBE8F75) {
 
@@ -587,9 +587,9 @@ bool Sniper2_GeneralGameSettings::Cmd_GetCurrentDifficultyString(bool bHelp)
         if (xSettings.GetDifficultyBPHash()) {
 
 
-            if (xSettings.GetDifficultyBPHash() == 0x2F6402) {
+            if (xSettings.GetDifficultyBPHash() == 0x2F6402)
 
-                uDiffHash = 0x643B919E; }
+                uDiffHash = 0x643B919E;
 
             else if (xSettings.GetDifficultyBPHash() == 0xBFBE8F75) {
 
@@ -621,15 +621,15 @@ bool Sniper2_GeneralGameSettings::Cmd_GetCurrentDifficultyString(bool bHelp)
 bool Sniper2_GeneralGameSettings::Cmd_GetCurrentCoopDifficultyString(bool bHelp)
 {
     if (!bHelp) {
-
+        // BUG: the original tests GetDifficultyBPHash here, not GetDifficultyCoopBPHash
         Sniper2_GeneralGameSettings &xSettings = Sniper2_Settings::GetPlayerProfile().GetGeneralGameSettings();
         unsigned int uDiffHash = 0u;
         if (xSettings.GetDifficultyBPHash()) {
 
 
-            if (xSettings.GetDifficultyCoopBPHash() == 0x2F6402) {
+            if (xSettings.GetDifficultyCoopBPHash() == 0x2F6402)
 
-                uDiffHash = 0x643B919E; }
+                uDiffHash = 0x643B919E;
 
             else if (xSettings.GetDifficultyCoopBPHash() == 0xBFBE8F75) {
 
