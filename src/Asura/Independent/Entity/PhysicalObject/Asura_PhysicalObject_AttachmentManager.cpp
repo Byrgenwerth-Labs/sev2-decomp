@@ -384,9 +384,9 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Con
 
 
 
-
 // match: 0x00E1FD70
 Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Skin::Asura_PhysicalObject_Attachment_Skin(const unsigned int uID, const Asura_Blueprint *pxBlueprint, Asura_PhysicalObject_AttachmentManager &xManager) : PARENT(uID, pxBlueprint, xManager), m_pxAnimation(NULL)
+
 {
 
     unsigned int uSkinID = pxBlueprint->GetParameterAsHash(0x35E57D, ASURA_HASH_ID_UNSET);
