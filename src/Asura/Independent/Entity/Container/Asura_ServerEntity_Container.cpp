@@ -3050,86 +3050,86 @@ void Asura_ServerEntity_Container::UpdateStoredConstraintData() const
 
 
 
-#if 0
+
 // match: 0x00F2E500
-const Asura_Physics_Object *Asura_ServerEntity_Container::GetPhysicsObject(unsigned int uUniqueID) const
+const Asura_Physics_Object *Asura_ServerEntity_Container::GetPhysicsObject(const unsigned int uUniqueID) const
 {
+    if (uUniqueID == static_cast<unsigned int>(-1)) {
 
 
-
-
-
-
-
-
-
-    if (uUniqueID == -1) {
         return NULL;
+
     }
     if (m_xInputState.IsOff()) {
+
+
         return NULL;
+
     }
     const Asura_ClientEntity_Container *const pxClient = Asura_ClientEntity_Container::FindEntity(GetGuid());
-    if (pxClient == NULL) {
-        return NULL;
-    }
+    if (!pxClient) return NULL;
+
     return pxClient->GetPhysicsObject(uUniqueID);
 }
+
+
+
+
 // match: 0x00F2E5B0
-const Asura_Container_PosOrientVel *Asura_ServerEntity_Container::GetStoredPhysicsData(unsigned int uUniqueID) const
+const Asura_Container_PosOrientVel *Asura_ServerEntity_Container::GetStoredPhysicsData(const unsigned int uUniqueID) const
 {
+    if (!m_pxServerInstance) return NULL;
 
 
-
-
-
-
-
-
-    if (m_pxServerInstance == NULL) {
-        return NULL;
-    }
     const Asura_ServerContainerInstance *pxInstance = m_pxServerInstance->FindFromUniqueID(uUniqueID);
-    if (pxInstance == NULL) {
-        return NULL;
-    }
+    if (!pxInstance) return NULL;
+
     const Asura_Container_PosOrientVel *pxStored = pxInstance->GetStoredPhysicsData();
-    if (pxStored != NULL) {
+    if (pxStored) {
+
         return pxStored;
+
+
     }
-    if (pxInstance->GetClassification() == 1u) {
-        const Asura_ServerContainerInstance_Mesh *pxMeshInstance = pxInstance;
+    if (pxInstance->GetClassification() == AsuraContainerClass_Mesh) {
+
+        const Asura_ServerContainerInstance_Mesh *pxMeshInstance = static_cast<const Asura_ServerContainerInstance_Mesh *>(pxInstance);
         const Asura_Container_Mesh &xMesh = pxMeshInstance->GetContainer();
         if (xMesh.IsUsingSharedPhysics()) {
+
+
             const Asura_ServerContainerInstance *pxParent = m_pxServerInstance->FindFromUniqueID(Asura_Container_UID_Helper::GetParentUniqueID(uUniqueID));
-            if (pxParent != NULL) {
+            if (pxParent) {
+
                 return pxParent->GetStoredPhysicsData();
+
             }
         }
     }
     return NULL;
 }
+
 // match: 0x00F2E6F0
-Asura_AVector3 Asura_ServerEntity_Container::GetCentreOfMass(unsigned int uUniqueID) const
+Asura_AVector3 Asura_ServerEntity_Container::GetCentreOfMass(const unsigned int uUniqueID) const
 {
-
-
-
-
-
-
-
     const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
-    if (pxPhysics != NULL) {
-        *(null) = pxPhysics->GetCentreOfMass();
-        pxPhysics->GetCentreOfMass();
+    if (pxPhysics) {
+
+
+        return pxPhysics->GetCentreOfMass();
+
+
     }
     const Asura_Container_PosOrientVel *pxStored = GetStoredPhysicsData(uUniqueID);
-    if (pxStored != NULL) {
-        return Asura_AVector3(*pxStored);
+    if (pxStored) {
+
+        return Asura_AVector3(pxStored->m_xPosition);
+
+
     }
     return Asura_AVector3(m_xPosition);
 }
+#if 0
 // match: 0x00F2E8E0
 bool Asura_ServerEntity_Container::GetPosition(unsigned int uUniqueID, Asura_Vector_3 &xPosition) const
 {
