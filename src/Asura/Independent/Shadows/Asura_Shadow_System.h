@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Animation/Asura_Animation.h"
 class Asura_Animation;
 class Asura_Bounding_Box;
 class Asura_Chunk_Stream;

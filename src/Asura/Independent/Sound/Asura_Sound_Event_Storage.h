@@ -3,7 +3,7 @@
 template <typename T1, typename T2, int N1> class Asura_ResourceSet;
 class Asura_Sound_Event;
 class Asura_Sound_Sample;
-
+#include "Sound/Asura_Sound_Event.h"
 // guess: Asura_Sound_Event_Mapping: out-of-line functions in Asura_Sound_Event_Storage.cpp (1)
 // pdbx: 0x86D9, 4 bytes
 class Asura_Sound_Event_Mapping {

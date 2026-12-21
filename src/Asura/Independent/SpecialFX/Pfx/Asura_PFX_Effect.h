@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Collections/Asura_Collection_Vector.h"
-#include "Light/Asura_Lighting_Solution.h"
+
 #include "Rendering/Asura_Colour.h"
 #include "SpecialFX/Pfx/Asura_PFX_Enums.h"
 #include "Visibility/Asura_Visibility_System.h"
@@ -226,17 +226,17 @@ private:
     /* 0x0010 */ Asura_Vector_3 m_xPath;
 };
 
-// guess: Asura_PFX_Lighting: out-of-line functions in Asura_PFX_Effect.cpp (3)
-// pdbx: 0x1C41F, 80 bytes
-class Asura_PFX_Lighting {
-public:
-    Asura_PFX_Lighting();
-    void UpdateLighting(const float fDesaturation, const Asura_Vector_3 &xPos);
-    const Asura_RGBA &GetLighting() const;
-private:
-    /* 0x0000 */ Asura_RGBA m_xLightingValues;
-    /* 0x0010 */ Asura_Lighting_Solution m_xLightingSolution;
-};
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x011F5310
 inline float Asura_PFX_Effect::CalculateAirResistanceScale(const float fInputScale, const float fTimeSlice)
