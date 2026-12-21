@@ -8,7 +8,7 @@ public:
     template <typename T>
     static T *CompareAndSwapPointer(T *volatile &ptPointer, T *pxCompare, T *pxSet)
     {
-        void **ppPointer = (void **)&ptPointer;
+        void **ppPointer = (void **)&ptPointer; // RULE-EXCEPTION: R4, the PDB's local is void **ppPointer
         void *pSet = pxSet;
         void *pCompare = pxCompare;
         void *pOriginal = InterlockedCompareExchangePointer(ppPointer, pSet, pCompare);

@@ -56,7 +56,7 @@ private:
 
 
 // match: 0x00F3D3E0
-inline bool Asura_ServerEntity_ActorController::CanBeSavedToChunk() const { return true; } // match: 0x00F3D3E0
+inline bool Asura_ServerEntity_ActorController::CanBeSavedToChunk() const { return true; }
 
 
 
@@ -66,11 +66,11 @@ inline bool Asura_ServerEntity_ActorController::CanBeSavedToChunk() const { retu
 inline unsigned int Asura_ServerEntity_ActorController::GetPuppetGuid() const { return m_uPuppetGuid; }
 inline Asura_Entity_Server *Asura_ServerEntity_ActorController::GetPuppet() const { return Asura_Entity_Server::FindEntity(GetPuppetGuid(), true); } // match: 0x00F3D8F0
 // match: 0x00F3D420
-inline void Asura_ServerEntity_ActorController::OnPuppetDeath() {} // match: 0x00F3D420
+inline void Asura_ServerEntity_ActorController::OnPuppetDeath() {}
 inline void Asura_ServerEntity_ActorController::OnPuppetDestroyed() { ChangePuppetGuid(999u); } // match: 0x00F3D460
 
 // match: 0x00F3D5E0
-inline unsigned int Asura_ServerEntity_ActorController::GetHashID() const { return GetPuppetGuid(); } // match: 0x00F3D5E0
+inline unsigned int Asura_ServerEntity_ActorController::GetHashID() const { return GetPuppetGuid(); }
 
 
 
