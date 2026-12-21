@@ -76,8 +76,8 @@ private:
 
 
 
-
-
+// match: 0x014A4AC0
+// Axon_Behaviour_BTC_Base::GetDebugTextColour
+inline unsigned int Axon_Behaviour_BTC_Base::GetDebugTextColour() const { return 0xFFFFFC09; }
 // match: 0x014A5CD0
-// Axon_Behaviour_BTC_Base::GetConditionString
 inline const char *Axon_Behaviour_BTC_Base::GetConditionString() const { return m_bConditionOk ? "T" : "F"; }
