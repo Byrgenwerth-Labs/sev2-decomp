@@ -111,7 +111,7 @@ public:
     virtual bool GetHasCreateMessage() const;
     virtual void MakeCreateMessage(unsigned int uRequestingClient, bool bSendGuaranteed);
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xOutputValue, const Asura_Any_Type &xAdditionalData) const;
-    unsigned int GetContainerHash() const { return m_uContainerHash; }
+    unsigned int GetContainerHash() const;
     const Asura_ServerContainerInstance *GetServerInstanceRoot() const;
     Asura_ServerContainerInstance *GetServerInstanceRootNonConst();
     const Asura_ContainerStateMachine *GetContainerStateMachine() const;
@@ -123,9 +123,9 @@ public:
     void SetPendingVelocity(const Asura_Vector_3 &xLinVelocity, const Asura_Vector_3 &xAngVelocity);
     void ClearPendingVelocity();
     Asura_Vector_3 GetAveragePhysicsPosition() const;
-    unsigned int GetNumPhysicsParam() const { return m_uNumPhysicsParam; }
+    unsigned int GetNumPhysicsParam() const;
     void IncrementNumPhysicsParam();
-    unsigned int GetNumFloatParamTotal() const { return m_uNumFloatParamTotal; }
+    unsigned int GetNumFloatParamTotal() const;
     void IncrementNumOverrideStatesToSend();
     unsigned int FillOverrideStates(Asura_Container_Create_Stream &xStream) const;
     void IncrementNumSharedMeshCachedData();
@@ -137,8 +137,8 @@ public:
     unsigned int CalculateNumForcedOffInstanceParam() const;
     bool GetStoredPhysicsVelocity(unsigned int uUniqueID, Asura_Vector_3 &xLinVelocity, Asura_Vector_3 &xAngVelocity, bool bUseCreationVelocity);
     bool HasPendingVelocityData() const;
-    unsigned int GetNumInputs() const { return m_xInputState.GetNumInputs(); }
-    const Asura_Container_InputState &GetInputState() const { return m_xInputState; }
+    unsigned int GetNumInputs() const;
+    const Asura_Container_InputState &GetInputState() const;
     void ChangeState(const Asura_Container_InputState &xNewInputState);
     void OverrideInputState(unsigned int uUniqueID, const Asura_Container_InputState &xInputState, bool bPermanentOverride);
     bool ApplyDamage(Asura_Container_ApplyDamageOutput &xOutput, const Asura_Container_ApplyDamageInput &xInput, unsigned int uUniqueID, bool bSendMessageToClient, Asura_Container_ServerFunctor_NonConst *pxPreStateChangeFunctor, Asura_Container_ServerFunctor_NonConst *pxStateChangeFunctor, Asura_Container_ServerFunctor_NonConst *pxPostStateChangeFunctor);
@@ -187,15 +187,15 @@ public:
     static void DoRenderDebugInfo();
     static void DoRenderAIControlledDebugInfo();
     const Asura_ClientContainerInstance *GetClientInstance() const;
-    const Asura_Vector_3 &GetPFXCollisionPlaneNormal() const { return m_xPFXCollisionPlaneNormal; }
-    const Asura_Vector_3 &GetPFXCollisionPlaneOffset() const { return m_xPFXCollisionPlaneOffset; }
+    const Asura_Vector_3 &GetPFXCollisionPlaneNormal() const;
+    const Asura_Vector_3 &GetPFXCollisionPlaneOffset() const;
     void SetPFXCollisionPlaneNormal(const Asura_Vector_3 &);
     void SetPFXCollisionPlaneOffset(const Asura_Vector_3 &);
     bool IsExternallyControlled() const;
     void SetExternallyControlled(bool bSet);
-    bool GetDisableShadows() const { return (m_uContainerFlags >> 9) & 1; }
+    bool GetDisableShadows() const;
     void SetDisableShadows(bool);
-    bool GetDisableCSMShadows() const { return (m_uContainerFlags >> 10) & 1; }
+    bool GetDisableCSMShadows() const;
     void SetDisableCSMShadows(bool);
 protected:
     virtual Axon_Brain *CreateBrain(); // vtable +0x94

@@ -38,7 +38,6 @@ public:
 
 
 
-
     // match: 0x014CE9A0
     virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint) {}
     // match: 0x014CE9E0

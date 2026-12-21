@@ -157,8 +157,8 @@ bool Sniper2_Sense_Hearing_Actor::HandleMessage(const Asura_Message *pxMessage)
 
     return PARENT::HandleMessage(pxMessage);
 }
+
 // match: 0x014C9C20
-// Sniper2_Sense_Hearing_Actor::Update
 void Sniper2_Sense_Hearing_Actor::Update(const float fTimeslice)
 {
     if (!GetActorKnowledgeSystem()) return;
@@ -371,7 +371,6 @@ Sniper2_Knowledge_System_Actor *Sniper2_Sense_Hearing_Actor::GetActorKnowledgeSy
     return static_cast<Sniper2_Knowledge_System_Actor *>(m_pxKnowledgeSystem);
 }
 // match: 0x014CAA50
-// Sniper2_Sense_Hearing_Actor::CalculateBestHearingKnowledge
 Sniper2_Knowledge *Sniper2_Sense_Hearing_Actor::CalculateBestHearingKnowledge()
 {
     Sniper2_Knowledge *pxBestKnowledge = NULL;
@@ -471,6 +470,7 @@ Sniper2_Knowledge *Sniper2_Sense_Hearing_Actor::CalculateBestHearingKnowledge()
 
 
 
+
 // match: 0x014CACF0
 void Sniper2_Sense_Hearing_Actor::TargetingPrioritiesChanged()
 {
@@ -485,8 +485,8 @@ void Sniper2_Sense_Hearing_Actor::TargetingPrioritiesChanged()
 }
 
 
+
 // match: 0x014CADE0
-// Sniper2_Sense_Hearing_Actor::FindExistingKnowledgeForUpdate
 Sniper2_Knowledge *Sniper2_Sense_Hearing_Actor::FindExistingKnowledgeForUpdate(unsigned int uSourceGuid, unsigned int uSoundType, unsigned int uUniqueID)
 {
     if (uSoundType == SNIPER2_SOUND_TYPE_SNIPER_FIRE)
@@ -562,8 +562,8 @@ Sniper2_Knowledge *Sniper2_Sense_Hearing_Actor::FindExistingKnowledgeForUpdate(u
 
 
 
+
 // match: 0x014CB150
-// Sniper2_Sense_Hearing_Actor::FindExistingKnowledge
 Sniper2_Knowledge *Sniper2_Sense_Hearing_Actor::FindExistingKnowledge(unsigned int uSourceGuid, unsigned int uSoundType, unsigned int uUniqueID)
 {
     Sniper2_Knowledge *pxBestKnowledge = NULL;
@@ -727,7 +727,6 @@ bool Sniper2_Sense_Hearing_Actor::DoesHaveMoreRecentKnowledgeOf(unsigned int uGu
     return false;
 }
 // match: 0x014CB6B0
-// Sniper2_Sense_Hearing_Actor::AddNewKnowledgeToList
 void Sniper2_Sense_Hearing_Actor::AddNewKnowledgeToList(Sniper2_Knowledge *pxKnowledge)
 {
     Sniper2_Knowledge_System_Actor *pxKnowledgeSystem = GetActorKnowledgeSystem();
@@ -797,6 +796,7 @@ void Sniper2_Sense_Hearing_Actor::AddNewKnowledgeToList(Sniper2_Knowledge *pxKno
         }
     }
 }
+
 
 // match: 0x014CBAC0
 unsigned int Sniper2_Sense_Hearing_Actor::GetNumberOfSoundsInTime(float fTime, unsigned int uSoundType)

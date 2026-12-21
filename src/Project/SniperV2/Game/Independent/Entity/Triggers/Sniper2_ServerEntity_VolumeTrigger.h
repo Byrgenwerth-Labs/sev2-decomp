@@ -62,8 +62,6 @@ public:
 
 
 
-
-
     // match: 0x0150EF30
     static Asura_Entity *Create(unsigned int uGuid) { return new Sniper2_ServerEntity_VolumeTrigger(uGuid); }
 };
@@ -72,6 +70,31 @@ public:
 class Sniper2_ActorBVH_Test_Callback {
 public:
     Sniper2_ActorBVH_Test_Callback(const Sniper2_ServerEntity_VolumeTrigger *pxTrigger);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x0152BAB0
     ~Sniper2_ActorBVH_Test_Callback() { }
     void operator()(const Sniper2_ServerEntity_Actor &xActor);

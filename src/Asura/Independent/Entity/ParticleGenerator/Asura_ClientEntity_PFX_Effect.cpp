@@ -104,7 +104,6 @@ Asura_Entity *Asura_ClientEntity_PFX_Effect::CreateFromCreateMessage(const Asura
     return pxEffect;
 }
 // match: 0x00E0BD80
-
 void Asura_ClientEntity_PFX_Effect::ReadFromClientCreateStream(Asura_Chunk_Stream &xStream)
 {
     unsigned char ucStatus;
@@ -122,6 +121,7 @@ void Asura_ClientEntity_PFX_Effect::ReadFromClientCreateStream(Asura_Chunk_Strea
         Asura_Entity_Client::AddToUpdateableClientList(this);
     }
 }
+
 
 
 

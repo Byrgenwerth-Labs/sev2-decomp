@@ -374,7 +374,6 @@ bool RayIntersectsSphere(const Asura_Vector_3 &, const Asura_Vector_3 &, const A
 extern const Asura_Vector_2 ZeroVector2;
 // addr: 0x01E5F788
 extern const Asura_Vector_3 ZeroVector3;
-
 // addr: 0x01E5F794
 extern const Asura_Matrix_3x3 IdentityMatrix3x3;
 extern const Asura_AMatrix3x3 IdentityAMatrix3x3;
@@ -1271,26 +1270,6 @@ inline Asura_Vector_2 Asura_Bounding_Rectangle::CalculateCentre() const
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00D7EC00
 inline bool Asura_Bounding_Box::IsValid() const
 {
@@ -1305,8 +1284,28 @@ inline bool Asura_Bounding_Box::IsValidAndSensiblySized() const
 
 
 
+
     return IsValid() && MinX > -fLimit && MinY > -fLimit && MinZ > -fLimit && MaxX < fLimit && MaxY < fLimit && MaxZ < fLimit;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x013AA560
 // stop: VC9 -ZI emits __LINE__Var for out-of-line inline; original defined Shrink in-class at line 1311 (Asura_Bounding_Box is at line 315 in shared PCH)
