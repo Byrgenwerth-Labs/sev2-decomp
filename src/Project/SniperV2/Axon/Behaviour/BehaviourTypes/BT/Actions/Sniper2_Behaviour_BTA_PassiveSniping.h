@@ -5,9 +5,9 @@
 
 class Asura_Chunk_Stream;
 class Asura_Vector_2;
-class Axon_Project_Brain;
+#include "Core/BrainTypes/Axon_Project_Brain.h"
 
-// pdbx: 0x172BD, 100 bytes, vtable 0x019CCC58
+// vtable: 0x019CCC58
 class Sniper2_Behaviour_BTA_PassiveSniping : public Axon_Behaviour_BTA_Base {
 public:
     typedef Axon_Behaviour_BTA_Base PARENT;
@@ -33,5 +33,31 @@ private:
     /* 0x0050 */ Sniper2_ServerNode_SniperPoint *m_pxCurrentSniperPoint;
     /* 0x0054 */ float m_fChangeLookDirectionTimer;
     /* 0x0058 */ Asura_Vector_3 m_xDesiredLookDirection;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0148CE60
+inline Axon_Project_Brain &Sniper2_Behaviour_BTA_PassiveSniping::GetProjectBrain() const { return static_cast<Axon_Project_Brain &>(GetBrain()); }
