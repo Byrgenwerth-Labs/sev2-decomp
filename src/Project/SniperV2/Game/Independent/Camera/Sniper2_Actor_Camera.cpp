@@ -1383,38 +1383,38 @@ void Sniper2_Actor_Camera::UpdateADSCam(const Sniper2_ClientEntity_Actor &xOwner
 // Sniper2_Actor_Camera::UpdateFirstPerson
 void Sniper2_Actor_Camera::UpdateFirstPerson(const Sniper2_ClientEntity_Actor &xOwnerActor)
 {
-    // pdbx: partial lift (12 of 156 instructions unrecognised)
-    float fLerpRate;
-    float fTimeSlice;
-    float fNewZoom;
-    float fHeightInterp;
+
+
+
+
+
     Asura_Vector_3 xForwardVector(m_xCameraDirection);
     xForwardVector.y = 0.0f;
     Asura_Matrix_3x3 xOri;
     Asura_Maths::OrientationFromDirection(xOri, xForwardVector);
-    // unrec +0x007B: mov ecx, dword ptr [eax + 4]
-    // unrec +0x007E: mov edx, dword ptr [ecx + 8]
-    // unrec +0x0084: mov ecx, dword ptr [eax + 4]
-    // unrec +0x0087: mov eax, dword ptr [ecx + 8]
-    // unrec +0x008D: lea ecx, [ecx + eax + 4]
-    // unrec +0x0094: mov edx, dword ptr [eax + edx + 4]
-    // unrec +0x009A: mov eax, dword ptr [edx + 4]
-    // unrec +0x009D: call eax
-    // unrec +0x00A6: mov ecx, eax
-    // unrec +0x00A8: call 0xaf58b9
-    // unrec +0x00AD: push eax
-    // unrec +0x00B7: call 0xae681e
+    m_xCameraPosition = xOwnerActor.GetCurrentPosition() + m_xCameraOffset * xOri;
+
+
+
+
+
+
+
+
+
+
+
     m_xCameraEuler = m_xNewCameraEuler;
     m_xCameraEuler.ToMatrix(m_xCameraOrientation);
-    fTimeSlice = Asura_Timers::GetGameTimeSlice();
-    fHeightInterp = Asura_Maths::ClampToRange<float>(m_fHeightInterpRate * fTimeSlice, 0.0f, 1.0f);
+    const float fTimeSlice = Asura_Timers::GetGameTimeSlice();
+    const float fHeightInterp = Asura_Maths::ClampToRange<float>(m_fHeightInterpRate * fTimeSlice, 0.0f, 1.0f);
     Asura_Vector_3 xTargetOffset = GetFirstPersonCameraOffset(xOwnerActor);
     if (xOwnerActor.IsAimingOverLedge()) {
         xTargetOffset += m_xCameraOffsetWindow;
     }
     m_xCameraOffset.Lerp(xTargetOffset, fHeightInterp);
-    fNewZoom = GetZoomFromScale();
-    fLerpRate = Asura_Maths::ClampToRange<float>(fTimeSlice * m_fZoomLerpRate, 0.0f, 1.0f);
+    const float fNewZoom = GetZoomFromScale();
+    const float fLerpRate = Asura_Maths::ClampToRange<float>(fTimeSlice * m_fZoomLerpRate, 0.0f, 1.0f);
     m_fCurrentZoom = Asura_Maths::Lerp(m_fCurrentZoom, fNewZoom, fLerpRate);
     m_fCameraFOV = Asura_Maths::DegToRad(m_fCurrentZoom);
     m_fLastSprintBOBFOVAdjust = 0.0f;
