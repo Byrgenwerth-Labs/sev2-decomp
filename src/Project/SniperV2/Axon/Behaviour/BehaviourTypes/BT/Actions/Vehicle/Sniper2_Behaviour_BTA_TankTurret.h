@@ -8,7 +8,7 @@ class Asura_Vector_2;
 class Sniper2_Brain_Vehicle;
 class Sniper2_ServerVehicle_Tank;
 
-// pdbx: 0x17039, 160 bytes, vtable 0x019CF400
+// vtable: 0x019CF400
 class Sniper2_Behaviour_BTA_TankTurret : public Axon_Behaviour_BTA_Base {
 public:
     typedef Axon_Behaviour_BTA_Base PARENT;
@@ -45,5 +45,27 @@ private:
     /* 0x009C */ bool m_bOnlyFireOnMessage;
     /* 0x009D */ bool m_bShouldAim;
     /* 0x009E */ bool m_bEventFired;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 3;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x014A2C10
+inline Sniper2_Brain_Vehicle &Sniper2_Behaviour_BTA_TankTurret::GetVehicleBrain() { return m_xVehicleBrain; }
