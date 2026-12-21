@@ -18,9 +18,10 @@
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
 
+#define ASURA_GUIMENU_MAX_MENU_PAGES 160
+
 class Asura_Bounding_Rectangle;
 class Asura_ControlMap;
-struct Asura_GUIMenu_Defered_Menu_Link;
 class Asura_GUIMenu_Element_Text;
 class Asura_GUIMenu_Menu_Page;
 struct Asura_GUIMenu_Menu_Widget_Match;
@@ -71,11 +72,17 @@ enum Asura_GUIMenu_Action_BitShift {
     ASURA_GUIMENU_ACTION_BITSHIFT_CLICK_HELD = 31,
 };
 
+// pdbx: 0xEFBD, 8 bytes
+struct Asura_GUIMenu_Defered_Menu_Link {
+    /* 0x0000 */ Asura_GUIMenu_Menu_Page *pxMenuPage;
+    /* 0x0004 */ Asura_GUIMenu_Menu_Page *pxWaitForMenuPageToClose;
+};
 // pdbx: 0xEFB7, 8 bytes, vtable 0x0196D668
 class Asura_GUIMenu_RenderTargetData {
 public:
     Asura_GUIMenu_RenderTargetData();
-    virtual ~Asura_GUIMenu_RenderTargetData(); // vtable +0x00
+    // match: 0x00FB0D40
+    virtual ~Asura_GUIMenu_RenderTargetData() {} // vtable +0x00
     const Asura_String *GetTextureRTName() const;
     void Shutdown() { Platform_Shutdown(); }
     int GetTextureRTIndex() const;
@@ -83,6 +90,7 @@ public:
     void SwitchToUsingRenderTarget() { Platform_SwitchToUsingRenderTarget(); }
     void SwitchToUsingPlaceHolderTexture() { Platform_SwitchToUsingPlaceHolderTexture(); }
     void SetRenderTarget(Asura_RGBA &xClearColour) { Platform_SetRenderTarget(xClearColour); }
+    // match: 0x00FB1BE0
     void ResolveRenderTarget() { Platform_ResolveRenderTarget(); }
 private:
     virtual void Platform_SwitchToUsingRenderTarget() = 0; // vtable +0x04
@@ -92,7 +100,6 @@ private:
     virtual void Platform_ResolveRenderTarget() = 0; // vtable +0x14
     /* 0x0004 */ int m_iTextureRTIndex;
 };
-
 // pdbx: 0x247C4, 1 bytes
 class Asura_GUIMenu_System {
 public:
@@ -374,8 +381,8 @@ private:
     static float s_fLastVAxisValue;
     static bool s_bShouldUpdateControls;
     static unsigned int s_uButtonInput;
-    static Asura_GUIMenu_Menu_Page *s_apxMenuPages[160];
-    static unsigned char s_aucMenuPageUsageFlags[160];
+    static Asura_GUIMenu_Menu_Page *s_apxMenuPages[ASURA_GUIMENU_MAX_MENU_PAGES];
+    static unsigned char s_aucMenuPageUsageFlags[ASURA_GUIMENU_MAX_MENU_PAGES];
     static unsigned int s_uMenuPageCount;
     static Asura_GUIMenu_Defered_Menu_Link s_axDeferedMenuPages[4];
     static int s_iSelectedMenuIndex;
