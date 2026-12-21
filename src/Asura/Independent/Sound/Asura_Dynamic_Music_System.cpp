@@ -2337,124 +2337,124 @@ void Asura_Dynamic_Music_System::Debug_GetCompactInfo(char *const szTrackName, c
 // match: 0x011A5940
 void Asura_Dynamic_Music_System::Debug_RenderInfo(Asura_Vector_2 xTopLeft, Asura_Vector_2 xBottomRight)
 {
-    float fDivY;
-    float fDivStartX;
-    unsigned int uMinorCol;
-    char szAutomationText[64];
-    unsigned int uMajorCol;
-    float fDivEndX;
-    Asura_Dynamic_Music_Trigger_Data *pxData;
-    const Asura_Dynamic_Music_Trigger_Data *pxTrigData;
-    char szTrigName[32];
     Asura_Vector_2 xPos(xTopLeft);
-    fDivStartX = xTopLeft.x; fDivEndX = xBottomRight.x;
-    uMajorCol = Asura_Audio_Debug::GetColour1(1.0f);
-    uMinorCol = Asura_Audio_Debug::GetColour2(1.0f);
+
+    const float fDivStartX = xTopLeft.x;
+    const float fDivEndX = xBottomRight.x - Asura_Primitive_Render::GetDebugFontWidth() * 2.0f;
+
+    const unsigned int uMajorCol = Asura_Audio_Debug::GetColour1(1.0f);
+    const unsigned int uMinorCol = Asura_Audio_Debug::GetColour2(1.0f);
+
     Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMinorCol, "Primary Track");
-    fDivY = Asura_Primitive_Render::GetDebugFontHeight() * 1.20000005f + xPos.y;
+    float fDivY = Asura_Primitive_Render::GetDebugFontHeight() * 1.20000005f + xPos.y;
     Asura_Primitive_Render::DrawLineScreen(Asura_Vector_2(fDivStartX, fDivY), Asura_Vector_2(fDivEndX, fDivY), uMinorCol);
+
     xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
     xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
-    if (s_pxActiveTracks[0] != NULL) {
+
+    if (s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]) {
+
+        s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->Debug_RenderInfo(xPos, xBottomRight, false);
+
     } else {
+
         Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "[None]");
         xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
     }
+
     xPos.y = Asura_Primitive_Render::GetDebugFontHeight() * 16.0f + xTopLeft.y;
+
     Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMinorCol, "Secondary Track");
     fDivY = Asura_Primitive_Render::GetDebugFontHeight() * 1.20000005f + xPos.y;
     Asura_Primitive_Render::DrawLineScreen(Asura_Vector_2(fDivStartX, fDivY), Asura_Vector_2(fDivEndX, fDivY), uMinorCol);
+
     xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
     xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
-    if (s_pxActiveTracks[1] != NULL) {
+
+    if (s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]) {
+
+        s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->Debug_RenderInfo(xPos, xBottomRight, true);
+
     } else {
+
         Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "[None]");
         xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
     }
+
     xPos.y = Asura_Primitive_Render::GetDebugFontHeight() * 23.0f + xTopLeft.y;
+
     Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMinorCol, "Active Trigger");
     fDivY = Asura_Primitive_Render::GetDebugFontHeight() * 1.20000005f + xPos.y;
     Asura_Primitive_Render::DrawLineScreen(Asura_Vector_2(fDivStartX, fDivY), Asura_Vector_2(fDivEndX, fDivY), uMinorCol);
+
     xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
     xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
-    if (s_pxCurrentTrigger == NULL) {
+
+    if (!s_pxCurrentTrigger) {
+
         Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "[None]");
         xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
         xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
+
     } else {
-        pxData = Asura_Dynamic_Music_System::GetTriggerDataByHash(s_pxCurrentTrigger->m_uTriggerHash);
-        if (pxData != NULL && pxData->m_eType <= DYNAMIC_MUSIC_NUM_TRIGGER_TYPES) {
-            Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "Type: Transition");
-            Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "Type: Play");
-            Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "Type: Stop");
-            Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "Type: Join / Release");
-            ASURA_ASSERT(false, "Unexpected trigger type");
+
+        Asura_Dynamic_Music_Trigger_Data *pxData = GetTriggerDataByHash(s_pxCurrentTrigger->m_uTriggerHash);
+        if (pxData) {
+
+            switch (pxData->m_eType) {
+
+                case DYNAMIC_MUSIC_TRIGGER_TRANSITION: Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "Type: Transition"); break;
+                case DYNAMIC_MUSIC_TRIGGER_PLAY: Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "Type: Play"); break;
+                case DYNAMIC_MUSIC_TRIGGER_STOP: Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "Type: Stop"); break;
+                case DYNAMIC_MUSIC_TRIGGER_JOINRELEASE: Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "Type: Join / Release"); break;
+                case DYNAMIC_MUSIC_NUM_TRIGGER_TYPES:
+                    ASURA_ASSERT(false, "Unexpected trigger type");
+
+            }
         }
         xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
-        pxTrigData = Asura_Dynamic_Music_System::GetTriggerDataByHash(s_pxCurrentTrigger->m_uTriggerHash);
-        if (pxTrigData != NULL) {
-            Asura_PrintfToBfr(szTrigName, "%s", 32u, true, pxTrigData->m_xTriggerName.GetString());
+
+        const Asura_Dynamic_Music_Trigger_Data *pxTrigData = GetTriggerDataByHash(s_pxCurrentTrigger->m_uTriggerHash);
+
+        if (pxTrigData) {
+
+            char szTrigName[32];
+            Asura_PrintfToBfr(szTrigName, "%s", 32, true, pxTrigData->m_xTriggerName.GetString());
             Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "Name: %s", szTrigName);
         }
+
         xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
+
         if (!s_pxCurrentTrigger->IsActivated()) {
+
             Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "Waiting to start");
+
         } else {
+
+            Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "Time: %.1f Secs", s_pxCurrentTrigger->m_fTriggerTime);
         }
     }
     xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
+
     if (s_xActiveTriggerList.GetNumEntries()) {
+
         Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "Trigger queue size: %d", s_xActiveTriggerList.GetNumEntries());
     }
+
     xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
     xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
+
     Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMinorCol, "Automation");
     fDivY = Asura_Primitive_Render::GetDebugFontHeight() * 1.20000005f + xPos.y;
     Asura_Primitive_Render::DrawLineScreen(Asura_Vector_2(fDivStartX, fDivY), Asura_Vector_2(fDivEndX, fDivY), uMinorCol);
+
     xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
     xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
-    Asura_DMS_Automation::Debug_GetActiveAutomation(szAutomationText, 64u);
+
+    char szAutomationText[64];
+    Asura_DMS_Automation::Debug_GetActiveAutomation(szAutomationText, 64);
+
     Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, szAutomationText);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 
