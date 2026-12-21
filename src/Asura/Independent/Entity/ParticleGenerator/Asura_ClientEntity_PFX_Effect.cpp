@@ -1,5 +1,6 @@
 #include "Entity/ParticleGenerator/Asura_ClientEntity_PFX_Effect.h"
 #include "SpecialFX/Pfx/Asura_PFX_Effect.h"
+#include "SpecialFX/Pfx/Asura_PFX_System.h"
 #include "Core/Asura_HashedList.h"
 #include "Core/Asura_Maths.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
@@ -123,8 +124,14 @@ void Asura_ClientEntity_PFX_Effect::Activate(bool bActive)
 }
 
 // match: 0x00E0D160
-// stop: incomplete: body not yet reconstructed
 float Asura_ClientEntity_PFX_Effect::GetAge() const
 {
-    return 0.0f;
+    if (IsEntityActive()) {
+        if (m_uEffectID == 0u) {
+            return 0.0f;
+        }
+        return Asura_PFX_System::GetEffectAge(m_uEffectID);
+    } else {
+        return 1.0f;
+    }
 }
