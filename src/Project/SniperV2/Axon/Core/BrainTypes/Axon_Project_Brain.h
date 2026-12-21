@@ -431,3 +431,5 @@ extern const char *s_aszSniper2MovementStateStrings[11];
 extern const char *s_aszSniper2MovementSpeedStrings[4];
 // addr: 0x01A316A4
 extern const char *s_aszSniper2AIWeaponTypeStrings[4];
+// match: 0x01491050
+inline void Axon_Project_Brain::SetReactingToGrenade(bool bReacting) { m_bReactingToGrenade = bReacting; }

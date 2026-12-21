@@ -526,3 +526,5 @@ inline void Sniper2_Msg_MoveStart_AITurn::SetTurnAngle(float fAngle) { m_fTurnAn
 
 // match: 0x014691B0
 inline unsigned int Sniper2_Move_AITurn::GetStaticHash() { return 0xA1CC7B7; }
+// match: 0x014917F0
+inline unsigned int Sniper2_Move_GrenadeReaction::GetStaticHash() { return 0x676FEA5; }
