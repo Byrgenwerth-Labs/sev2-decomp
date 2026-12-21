@@ -64,7 +64,7 @@ static const float fSNIPER2_INPUT_MEDIUM_MOVEMENT_SPEED_THRESHOLD = 0.8f;
 static const float fCUTSCENE_MIN_PLAYING_TIME = 1.0f;
 
 // data: 0x01A39548
-static float dbg_fOverLoadTimeout = 3.0f;
+
 // data: 0x01A3954C
 static float dbg_fSniper2_TurnSpeed = 3.0f;
 // data: 0x01A39550
