@@ -1482,31 +1482,31 @@ float Asura_GUIMenu_Widget_ListBox::CalculateElementOffset(unsigned int uElement
 
 
 
+// match: 0x00FD5390
+void Asura_GUIMenu_Widget_ListBox::UpdateDisplayScrollOffset()
+{
+    m_fDisplayScrollOffset = 0.0f;
+
+    const float fOffset1 = CalculateElementOffset((unsigned int)Asura_Maths::Floor(m_fDisplayTargetOffset));
+    const float fOffset2 = CalculateElementOffset((unsigned int)Asura_Maths::Ceil(m_fDisplayTargetOffset));
+
+    float fFrac = m_fDisplayTargetOffset - Asura_Maths::Floor(m_fDisplayTargetOffset);
+
+    m_fDisplayScrollOffset = Asura_Maths::Lerp(fOffset1, fOffset2, fFrac);
+
+    if (m_bCarousel)
+    {
 
 
+        const float fSize1 = GetElementSize((unsigned int)Asura_Maths::Floor(m_fDisplayTargetOffset));
+        const float fSize2 = GetElementSize((unsigned int)Asura_Maths::Ceil(m_fDisplayTargetOffset));
 
+        const float fExtent = (m_xOffsetVector.x > m_xOffsetVector.y) ? GetUnscaledLocalBounds().GetWidth() : GetUnscaledLocalBounds().GetHeight();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        m_fDisplayScrollOffset -= fExtent * 0.5f;
+        m_fDisplayScrollOffset += Asura_Maths::Lerp(fSize1, fSize2, fFrac) * 0.5f;
+    }
+}
 
 // match: 0x00FD5930
 const Asura_Bounding_Rectangle &Asura_GUIMenu_Widget_ListBox::CalculateDisplayArea()
@@ -1578,103 +1578,103 @@ void Asura_GUIMenu_Widget_ListBox::UpdateEntryPositions()
 
     SetScaledWorldBounds(GetScaledWorldBounds());
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00FD60C0
+void Asura_GUIMenu_Widget_ListBox::UpdateIcons()
+{
+    bool bDisableDisplayDec = false;
+    bool bDisableDisplayInc = false;
+
+    if (m_pxScrollBar)
+    {
+        float fMax = GetMaxListOffset();
+
+        if (!m_bCarousel || !m_bLoopSelection)
+        {
+            if (m_uSelectedIndex == 0)
+            {
+                bDisableDisplayDec = true;
+            }
+            if (GetMaxAllowedEntries() && m_uSelectedIndex == GetMaxAllowedEntries() - 1)
+            {
+                bDisableDisplayInc = true;
+            }
+        }
+        float fVal = 0.0f;
+        if (m_bCarousel)
+        {
+            if (m_uEntryCount)
+            {
+                fVal = (float)m_uSelectedIndex / (float)(m_uEntryCount - 1);
+            }
+        }
+        else
+        {
+            if (fMax > 0.0f)
+            {
+                fVal = m_fDisplayTargetOffset / fMax;
+            }
+        }
+
+        m_pxScrollBar->SetCurrentPathValue(fVal);
+    }
+    else
+    if (!m_bCarousel || !m_bLoopSelection)
+    {
+        if (m_uSelectedIndex == 0)
+        {
+            bDisableDisplayDec = true;
+        }
+        if (m_uSelectedIndex >= m_uMaxAllowedEntries - 1)
+        {
+            bDisableDisplayInc = true;
+        }
+    }
+    if (m_fDecFlashTimerCountdown > 0.0f)
+    {
+        bDisableDisplayDec = false;
+    }
+    if (m_fIncFlashTimerCountdown > 0.0f)
+    {
+        bDisableDisplayInc = false;
+    }
+
+    if (m_pxDecImage)
+    {
+        if (m_pxDecImage->GetModifierCount())
+        {
+            if (bDisableDisplayDec)
+            {
+                m_pxDecImage->SetStateOverride(m_pxDecImage->GetStateOverride() | 1);
+            }
+            else
+            {
+                m_pxDecImage->SetStateOverride(m_pxDecImage->GetStateOverride() & ~1);
+            }
+        }
+        else
+        {
+            m_pxDecImage->SetRenderingDisabledFlag(bDisableDisplayDec | m_pxDecImage->IsHiddenByConditionVar(), false);
+        }
+    }
+    if (m_pxIncImage)
+    {
+        if (m_pxIncImage->GetModifierCount())
+        {
+            if (bDisableDisplayInc)
+            {
+                m_pxIncImage->SetStateOverride(m_pxIncImage->GetStateOverride() | 1);
+            }
+            else
+            {
+                m_pxIncImage->SetStateOverride(m_pxIncImage->GetStateOverride() & ~1);
+            }
+        }
+        else
+        {
+            m_pxIncImage->SetRenderingDisabledFlag(bDisableDisplayInc | m_pxIncImage->IsHiddenByConditionVar(), false);
+        }
+    }
+}
 // match: 0x00FD6490
 void Asura_GUIMenu_Widget_ListBox::UpdateFlashingElements()
 {
