@@ -8,7 +8,7 @@
 #include "Core/Asura_Maths.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Network/Asura_Message.h"
-
+#include "Entity/Asura_Entity_Classification.h"
 
 
 
@@ -67,20 +67,20 @@ Asura_Hashed_List<Asura_ClientEntity_PFX_Effect> Asura_ClientEntity_PFX_Effect::
 
 
 
+
 // match: 0x00E0B860
-// stop: incomplete: vbase ctor/vbtable code not yet reconstructed
 Asura_ClientEntity_PFX_Effect::Asura_ClientEntity_PFX_Effect(unsigned short usClassification, unsigned int uGuid)
-    : Asura_Entity(usClassification, uGuid), Asura_Entity_Client(usClassification, uGuid), m_uEffectID(0u)
+    : Asura_Entity(usClassification, uGuid), Asura_Entity_Client(usClassification, uGuid), m_uEffectID(0u), m_fInitialAge(0.0f), m_fTriggerTimer(0.0f)
 {
+    s_xList.AddToList(this, true);
 }
 // match: 0x00E0BA50
-// stop: incomplete: vbase dtor code not yet reconstructed
 Asura_ClientEntity_PFX_Effect::~Asura_ClientEntity_PFX_Effect()
 {
+    StopEffect(true);
+    s_xList.RemoveFromList(this);
 }
-
 // match: 0x00E0BB50
-
 Asura_Entity *Asura_ClientEntity_PFX_Effect::CreateFromCreateMessage(const Asura_Message *pxMessage)
 {
     ASURA_ASSERT(pxMessage, "No message to create from!");
@@ -95,7 +95,7 @@ Asura_Entity *Asura_ClientEntity_PFX_Effect::CreateFromCreateMessage(const Asura
         return NULL;
     }
 
-    Asura_ClientEntity_PFX_Effect *pxEffect = new Asura_ClientEntity_PFX_Effect(33, pxMessage->GetFromGuid());
+    Asura_ClientEntity_PFX_Effect *pxEffect = new Asura_ClientEntity_PFX_Effect(AsuraEntityClass_PFX_Effect, pxMessage->GetFromGuid());
     if (pxEffect != NULL) {
 
         pxEffect->HandleMessage(pxMessage);
@@ -108,31 +108,31 @@ void Asura_ClientEntity_PFX_Effect::ReadFromClientCreateStream(Asura_Chunk_Strea
 {
     unsigned char ucStatus;
     unsigned char ucTemplateStatus;
+
     xStream >> ucStatus;
     xStream >> ucTemplateStatus;
     m_xPFXEffectData.ReadFromChunkStream(xStream, m_xCurrentPosition, m_xCurrentOrientation);
     xStream >> m_fInitialAge;
+
     Asura_Entity::Status xStatus(static_cast<Asura_Entity::Status::State>(ucStatus));
     Asura_Entity::Status xTemplateStatus(static_cast<Asura_Entity::Status::State>(ucTemplateStatus));
     xStatus.Merge(xTemplateStatus);
+
     SetStatusFromLoad(xStatus);
+
     const bool bStartsActive = xStatus.GetState() == Asura_Entity::Status::ACTIVE;
+
+
+
+
+
     if (IsRandomRetrigger() && bStartsActive && !IsUpdateable()) {
+
+
         Asura_Entity_Client::AddToUpdateableClientList(this);
     }
 }
-
-
-
-
-
-
-
-
-
-
 // match: 0x00E0C050
-
 bool Asura_ClientEntity_PFX_Effect::HandleMessage(const Asura_Message *pxMessage)
 {
     if (pxMessage != NULL) {
@@ -177,9 +177,9 @@ bool Asura_ClientEntity_PFX_Effect::HandleMessage(const Asura_Message *pxMessage
 
 
 
+
     return Asura_Entity::HandleMessage(pxMessage);
 }
-
 // match: 0x00E0C3F0
 void Asura_ClientEntity_PFX_Effect::PostCreateInitialise()
 {
