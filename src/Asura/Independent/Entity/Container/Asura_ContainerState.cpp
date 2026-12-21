@@ -653,7 +653,7 @@ void Asura_Container_InputState::WriteToChunkStream(Asura_Chunk_Stream &xStream)
 Asura_Container_InputState_Index::Asura_Container_InputState_Index(const Asura_Container_InputState &xInputState, const Asura_ContainerStateMachine *pxStateMachine)
     : m_uNumInputs(xInputState.GetNumInputs())
 {
-    for (unsigned int u = 0; u < 8u; ++u)
+    for (unsigned int u = 0; u < uASURA_MAX_NUM_CONTAINER_INPUTS; ++u)
     {
         m_auStateIndex[u] = 0;
     }
@@ -674,7 +674,7 @@ Asura_Container_InputState_Index::Asura_Container_InputState_Index(unsigned int 
     : m_uNumInputs(uNumInputs)
 {
     ASURA_ASSERT(pucArray, "Null array!");
-    for (unsigned int u = 0; u < 8u; ++u)
+    for (unsigned int u = 0; u < uASURA_MAX_NUM_CONTAINER_INPUTS; ++u)
     {
         if (u < uArraySize && pucArray != NULL)
         {
