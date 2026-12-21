@@ -71,7 +71,7 @@ public:
     virtual bool IsBaseOrDerivativeOf(const int iSearchFunctorType) const;
     virtual bool HasFoundPosition() const; // vtable +0x34
     bool SetSearchStartPosition(const Asura_Vector_3 &xStartPosition);
-    const Asura_Vector_3 &GetBestPosition() const;
+    const Asura_Vector_3 &GetBestPosition() const { return m_xBestPosition; }
 protected:
     /* 0x0034 */ Asura_Vector_3 m_xStartPosition;
     /* 0x0040 */ Asura_Vector_3 m_xBestPosition;
