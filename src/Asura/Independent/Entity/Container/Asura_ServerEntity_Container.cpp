@@ -3129,105 +3129,105 @@ Asura_AVector3 Asura_ServerEntity_Container::GetCentreOfMass(const unsigned int 
     }
     return Asura_AVector3(m_xPosition);
 }
-#if 0
+
 // match: 0x00F2E8E0
-bool Asura_ServerEntity_Container::GetPosition(unsigned int uUniqueID, Asura_Vector_3 &xPosition) const
+bool Asura_ServerEntity_Container::GetPosition(const unsigned int uUniqueID, Asura_Vector_3 &xPosition) const
 {
-
-
-
-
-
-
-
-
-
-
-
     const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
-    if (pxPhysics != NULL) {
+    if (pxPhysics) {
+
+
         xPosition = pxPhysics->GetPosition();
         return true;
+
+    } else {
+
+
+        const Asura_Container_PosOrientVel *pxStored = GetStoredPhysicsData(uUniqueID);
+        if (pxStored) {
+
+            xPosition = pxStored->m_xPosition;
+            return true;
+
+        } else {
+
+            return false;
+        }
     }
-    const Asura_Container_PosOrientVel *pxStored = GetStoredPhysicsData(uUniqueID);
-    if (pxStored != NULL) {
-        xPosition = *pxStored;
-        return true;
-    }
-    return false;
 }
+
 // match: 0x00F2E9A0
-const Asura_Vector_3 &Asura_ServerEntity_Container::GetPosition(unsigned int uUniqueID) const
+const Asura_Vector_3 &Asura_ServerEntity_Container::GetPosition(const unsigned int uUniqueID) const
 {
-
-
-
-
-
-
-
-
     const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
-    if (pxPhysics != NULL) {
+    if (pxPhysics) {
+
+
         return pxPhysics->GetPosition();
+
+
     }
     const Asura_Container_PosOrientVel *pxStored = GetStoredPhysicsData(uUniqueID);
-    if (pxStored != NULL) {
-        return *pxStored;
+    if (pxStored) {
+
+        return pxStored->m_xPosition;
+
+
     }
     return m_xPosition;
 }
+
 // match: 0x00F2EA40
-Asura_Quat Asura_ServerEntity_Container::GetOrientationQuat(unsigned int uUniqueID) const
+Asura_Quat Asura_ServerEntity_Container::GetOrientationQuat(const unsigned int uUniqueID) const
 {
-
-
-
-
-
-
     const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
-    if (pxPhysics != NULL) {
+    if (pxPhysics) {
+
         return Asura_Quat(pxPhysics->GetOrientation());
+
+
     }
     const Asura_Container_PosOrientVel *pxStored = GetStoredPhysicsData(uUniqueID);
-    if (pxStored != NULL) {
-        *(null) = pxStored->m_xOrient;
+    if (pxStored) {
+
+        return pxStored->m_xOrient;
+
+
     }
-    *(null) = m_xOriQuat;
+    return m_xOriQuat;
 }
 // match: 0x00F2EB30
-const Asura_Matrix_3x3 &Asura_ServerEntity_Container::GetOrientation(unsigned int uUniqueID) const
+const Asura_Matrix_3x3 &Asura_ServerEntity_Container::GetOrientation(const unsigned int uUniqueID) const
 {
     const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
-    if (pxPhysics != NULL) {
-    } else {
-    }
-    return Asura_Maths::IdentityMatrix3x3;
+    return pxPhysics ? pxPhysics->GetOrientation() : Asura_Maths::IdentityMatrix3x3;
 }
 // match: 0x00F2EBD0
-const Asura_Vector_3 &Asura_ServerEntity_Container::GetImpulse(unsigned int uUniqueID) const
+const Asura_Vector_3 &Asura_ServerEntity_Container::GetImpulse(const unsigned int uUniqueID) const
 {
     const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
-    if (pxPhysics != NULL) {
-    } else {
-    }
-    return Asura_Maths::ZeroVector3;
+    return pxPhysics ? pxPhysics->GetLinImpulse() : Asura_Maths::ZeroVector3;
 }
 // match: 0x00F2EC70
-const Asura_Vector_3 &Asura_ServerEntity_Container::GetVelocity(unsigned int uUniqueID) const
+const Asura_Vector_3 &Asura_ServerEntity_Container::GetVelocity(const unsigned int uUniqueID) const
 {
     const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
-    if (pxPhysics != NULL) {
+    if (pxPhysics) {
+
+
         return pxPhysics->GetLinVelocity();
+
+
     }
     const Asura_Container_PosOrientVel *pxStored = GetStoredPhysicsData(uUniqueID);
-    if (pxStored != NULL) {
+    if (pxStored) {
+
         return pxStored->m_xLinVelocity;
+
     }
     return Asura_Maths::ZeroVector3;
 }
-// match: 0x00F2ED10
+#if 0
 void Asura_ServerEntity_Container::GetAngVelocity(unsigned int uUniqueID, Asura_Vector_3 &xAng) const
 {
 
