@@ -139,8 +139,8 @@ private:
     Sniper2_Inventory_Group &operator=(const Sniper2_Inventory_Group &);
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
-
-
+// match: 0x014857B0
+inline Sniper2_Inventory_Item *Sniper2_Inventory_Group::GetCurrentInventoryItem() { return GetItem(m_uCurrentItemHash); }
 
 
 
@@ -160,16 +160,15 @@ private:
 
 
 // match: 0x01485810
-inline Sniper2_Inventory_Item *Sniper2_Inventory_Group::GetItem(const unsigned int uHash) const
-{
-    Sniper2_Inventory_Item **ppxItem = m_xItemTree.GetDataByHash(uHash, true);
-    return (ppxItem == NULL) ? NULL : *ppxItem;
-}
+inline Sniper2_Inventory_Item *Sniper2_Inventory_Group::GetItem(const unsigned int uHash) const { Sniper2_Inventory_Item **ppxItem = m_xItemTree.GetDataByHash(uHash, true); return (ppxItem == NULL) ? NULL : *ppxItem; }
+
+
+
 
 // match: 0x016ACAC0
 inline bool Sniper2_Inventory_Group::IsAnyItemActive() const { return GetCurrentState() != 0; }
-
-
+// match: 0x014858A0
+inline bool Sniper2_Inventory_Group::IsCurrentItemActive() const { return GetCurrentState() == ITEM_ACTIVE; }
 
 
 
