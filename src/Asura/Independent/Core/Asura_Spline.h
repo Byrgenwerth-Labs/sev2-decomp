@@ -223,28 +223,28 @@ template <typename T> float Asura_Spline<T>::GetTotalLength() const
 {
     return GetCumulativeLength(m_uNumberOfPoints - 3);
 }
+// match: 0x00DF1AD0
+template <typename T>
+float Asura_Spline<T>::GetPositionFromDistance(float fDistance, T &xOutput) const
+{
+    unsigned int uSection = 0;
+    float fLerp = 0.0f;
+    GetLerpAndSectionFromDistance(fDistance, fLerp, uSection);
+    GetPositionInSection(uSection, fLerp, xOutput);
 
+    return fDistance;
+}
+// match: 0x00DF1BD0
+template <typename T>
+float Asura_Spline<T>::GetTangentFromDistance(float fDistance, T &xOutput) const
+{
+    unsigned int uSection = 0;
+    float fLerp = 0.0f;
+    GetLerpAndSectionFromDistance(fDistance, fLerp, uSection);
+    GetTangentInSection(uSection, fLerp, xOutput);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return fDistance;
+}
 
 
 
@@ -489,19 +489,19 @@ void Asura_Spline<T>::CopyFrom(const Asura_Spline *pxFrom)
 
 
 
+// match: 0x00DF1CD0
+template <typename T>
+void Asura_Spline<T>::GetTangentInSection(unsigned int uSection, float fLerpValue, T &xOutput) const
+{
+    const bool bStraightBefore = (uSection > 0) ? ((m_xSectionFlags[uSection - 1] & 1) != 0) : false;
+    const bool bStraight = (m_xSectionFlags[uSection] & 1) != 0;
+    const bool bStraightAfter = (uSection < m_uNumberOfPoints - 3) ? ((m_xSectionFlags[uSection + 1] & 1) != 0) : false;
 
 
 
 
-
-
-
-
-
-
-
-
-
+    Asura_Maths::CalcCatmullRomTangent(m_xPositions[uSection], m_xPositions[uSection + 1], m_xPositions[uSection + 2], m_xPositions[uSection + 3], fLerpValue, bStraightBefore, bStraight, bStraightAfter, xOutput);
+}
 
 
 
