@@ -1503,6 +1503,74 @@ void Sniper2_ClientEntity_PhysicalObject::Render()
 
 
 
+// match: 0x015314B0
+// Sniper2_ClientEntity_PhysicalObject::LOSTest
+bool Sniper2_ClientEntity_PhysicalObject::LOSTest(const Asura_LOS_InputData *pxInputData, Asura_LOS_OutputData *pxOutputData)
+{
+    if (GetIgnoreForLOS()) return false;
+
+    if (s_bUseIgnoreForAIVisionFlagInLOSTest && m_bIgnoreForAIVisionLOS)
+    {
+        return false;
+    }
+
+    if (GetGuid() == s_uLOSIgnoreGuid)
+    {
+        return false;
+    }
+
+    if (!s_bUsePredictiveLOS)
+    {
+        return PARENT_ASURA::LOSTest(pxInputData, pxOutputData);
+    }
+
+
+    Asura_Vector_3 xPos(GetCurrentPosition());
+
+    float fDelay = (xPos - s_xPredictiveLOSOrigin).Magnitude() / s_fPredictiveLOSSpeed;
+
+    Asura_Vector_3 xOffset = GetSmoothedVelocity() * fDelay;
+
+    if (IsDead())
+    {
+
+        xOffset.Zero();
+    }
+
+
+
+
+    if (GetAnimation() && GetAnimation()->GetSkin() && GetAnimation()->GetSkin()->IsSkinnedModel())
+    {
+
+        if (DetailedLOSTest(pxInputData, pxOutputData, xOffset))
+        {
+
+            s_xLastPredictiveLOSHitEntityPos = xPos + xOffset;
+            return true;
+        }
+
+
+        return false;
+    }
+
+
+
+
+    Asura_LOS_InputData xRelativeLOS(*pxInputData);
+    xRelativeLOS.m_xOrigin -= xOffset;
+
+
+    if (PARENT_ASURA::LOSTest(&xRelativeLOS, pxOutputData))
+    {
+        s_xLastPredictiveLOSHitEntityPos = xPos + xOffset;
+        return true;
+    }
+
+
+    return false;
+
+}
 // match: 0x015319F0
 // Sniper2_DetailedLOS_Result::Sniper2_DetailedLOS_Result
 Sniper2_DetailedLOS_Result::Sniper2_DetailedLOS_Result()
