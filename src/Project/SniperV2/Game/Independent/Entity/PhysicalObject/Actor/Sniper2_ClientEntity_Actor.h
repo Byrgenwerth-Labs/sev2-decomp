@@ -465,7 +465,8 @@ public:
     // match: 0x01713080
     // Sniper2_ClientEntity_Actor::GetSpawnTimeStamp
     float GetSpawnTimeStamp() { return m_fSpawnTimeStamp; }
-    static float GetImpactCameraOffset(Sniper2_Fall_Type eType);
+    // match: 0x015BC440
+    static float GetImpactCameraOffset(Sniper2_Fall_Type eType) { return s_afImpactCamMinOffset[eType]; }
     static bool s_bShowSectionBB;
     static int s_iBodyPartToShow;
     static bool s_bShowBodyLOSMesh;
