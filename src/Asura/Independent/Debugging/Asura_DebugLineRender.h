@@ -204,11 +204,11 @@ public:
     static unsigned int AddCylinder(const Asura_Vector_3 &, const Asura_Quat &, const float, const float, const unsigned int, const unsigned int);
     static unsigned int AddOBB(const Asura_OBB &, const unsigned int);
     static unsigned int AddSphere(const Asura_Vector_3 &, const float, const unsigned int, const unsigned int, const unsigned int);
+    // match: 0x00DDA720
     static unsigned int AddAxis(const Asura_Vector_3 &, const Asura_Quat &, const float, const float) { return 0u; }
     static unsigned int AddAxis(const Asura_AVector3 &, const Asura_AMatrix3x3 &, const float, const float);
     static unsigned int AddAxis(const Asura_Vector_3 &, const Asura_Matrix_3x3 &, const float, const float);
     static unsigned int AddBoundingBox(const Asura_Bounding_Box &, const Asura_Vector_3 &, const Asura_Quat &, const unsigned int);
-
 
 
 

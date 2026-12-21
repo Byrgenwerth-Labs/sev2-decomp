@@ -19,10 +19,10 @@ public:
     void SetCallback(const Asura_Callback_Base<R> *);
     const Asura_Callback_Base<R> *GetCallback() const;
     bool IsValid() const;
+    // match: 0x00F5A820
     bool IsNull() const { return !m_pxCallback || m_pxCallback->IsNull(); }
     void MakeNull();
     R Execute() const;
-
 private:
     Asura_Callback_Base<R> *m_pxCallback;
 };

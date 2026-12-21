@@ -148,11 +148,13 @@ public:
     Asura_Chunk_Stream &operator<<(const Asura_Bounding_Rectangle &);
     Asura_Chunk_Stream &operator<<(const Asura_SphericalHarmonics_Order2_RGB &);
     Asura_Chunk_Stream &operator<<(const Asura_Blueprint_Reference &);
+    // match: 0x00B35B50
     template<typename T>
     Asura_Chunk_Stream &operator<<(const Asura_WriteToStream_Bitfield_Wrapper<T> &xBitfield)
     {
         return (*this) << xBitfield.m_xValue;
     }
+    // match: 0x00B35AF0
     template<typename T>
     Asura_Chunk_Stream &operator>>(Asura_ReadFromStream_Bitfield_Wrapper<T> &xBitfield)
     {
@@ -174,8 +176,6 @@ protected:
     int m_iChunkSize;
     unsigned int m_uResourceFileSizeOffset;
     static unsigned char s_ucPaddingValue;
-
-
 
 
 

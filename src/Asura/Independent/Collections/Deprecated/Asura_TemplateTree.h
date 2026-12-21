@@ -153,6 +153,7 @@ private:
     Asura_TemplateTree(const Asura_TemplateTree &);
 
 public:
+    // match: 0x00BDBA90
     Asura_TemplateTree()
     {
         m_pxFirstRoot = NULL;
@@ -169,7 +170,6 @@ public:
     {
         FreeAll();
     }
-
     Asura_TemplateTree &operator=(const Asura_TemplateTree &);
     // match: 0x00BDB670
     void Reset()

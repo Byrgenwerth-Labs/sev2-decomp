@@ -38,15 +38,15 @@ public:
     bool IsInvalid() const;
     Node *GetCurrentNode() { return m_pxCurrentNode; }
     bool operator==(const THIS_CLASS &) const;
+    // match: 0x00C938D0
     bool operator!=(const THIS_CLASS &xRHS) const { return m_pxCollection != xRHS.m_pxCollection || m_pxCurrentNode != xRHS.m_pxCurrentNode; }
-
 protected:
     Asura_ConstIterator_List(const bool, const CollectionType &);
     Asura_ConstIterator_List(const bool, const CollectionType &, const bool);
+    // match: 0x00C936D0
     Asura_ConstIterator_List(const CollectionType &xCollection, Node &xNode) : m_pxCollection(&xCollection), m_pxCurrentNode(&xNode) {}
     const CollectionType *m_pxCollection;
     Node *m_pxCurrentNode;
-
 private:
     Asura_ConstIterator_List();
 };
