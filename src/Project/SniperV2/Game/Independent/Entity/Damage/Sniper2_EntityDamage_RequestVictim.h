@@ -379,3 +379,15 @@ inline Sniper2_EntityDamage_RequestRadial &Sniper2_EntityDamage_RequestRadial::o
     Sniper2_EntityDamage_RequestSpatial::operator=(xOther);
     return *this;
 }
+
+// match: 0x0160BB90
+// Sniper2_EntityDamage_RequestSpatial::GetIgnoreGuid
+inline unsigned int Sniper2_EntityDamage_RequestSpatial::GetIgnoreGuid() const { return m_uIgnoreGuid; }
+
+// match: 0x0160AA30
+// Sniper2_EntityDamage_RequestSpatial::GetCollisionTypeHash
+inline unsigned int Sniper2_EntityDamage_RequestSpatial::GetCollisionTypeHash() const { return m_uCollisionTypeHash; }
+
+// match: 0x0160BBD0
+// Sniper2_EntityDamage_RequestRadial::GetOrigin
+inline const Asura_Vector_3 &Sniper2_EntityDamage_RequestRadial::GetOrigin() const { return m_xOrigin; }
