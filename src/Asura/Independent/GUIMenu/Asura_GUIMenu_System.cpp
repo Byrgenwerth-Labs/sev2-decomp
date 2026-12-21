@@ -331,7 +331,7 @@ void Asura_GUIMenu_System::AddConsoleCmdsAndVars()
 }
 
 // match: 0x00FB10E0
-
+// stop: byte-identical; relocation CRC differs only by $LN label base +1 (one more internal label in the original)
 void Asura_GUIMenu_System::CreateRenderTarget()
 {
     if (s_bNeedToUseRenderTarget == true) {
@@ -477,8 +477,8 @@ void Asura_GUIMenu_System::Update()
         CreateRenderTarget();
     }
 
-    Asura_CPUProfile_Renderer::SetName(73, "GUIMenu Update");
-    Asura_CPUProfile_Renderer::StartProfile(73);
+    ASURA_CPU_PROFILE_START(73, "GUIMenu Update");
+
 
     Asura_GUIMenu_MessageBox_System::Update();
 
@@ -524,11 +524,10 @@ void Asura_GUIMenu_System::Render()
     Asura_GUIMenu_System::RenderGUI(false);
 }
 // match: 0x00FB1730
-
 void Asura_GUIMenu_System::RenderGUI(bool bRenderingToTexture)
 {
-    bool bRenderWidescreenBars;
     if (!Asura_Render::IsSystemEnabled(ASURA_RENDER_SYSTEM_GUI)) {
+
         return;
     }
 
@@ -540,35 +539,57 @@ void Asura_GUIMenu_System::RenderGUI(bool bRenderingToTexture)
 
 
 
-    if (bRenderingToTexture && Asura_GUIMenu_System::s_pxRenderTarget == NULL) {
+
+
+    if (bRenderingToTexture == true && s_pxRenderTarget == NULL) {
         return;
     }
 
-    Asura_CPUProfile_Renderer::SetName(74, "GUIMenu Render");
-    Asura_CPUProfile_Renderer::StartProfile(74);
+    ASURA_CPU_PROFILE_START(74, "GUIMenu Render");
 
 
 
 
-    Asura_GUIMenu_System::s_bRenderWidescreenBarsThisFrame = false;
+    {
+        s_bRenderWidescreenBarsThisFrame = false;
 
 
-    Asura_GUIMenu_Animator_Sequence::Update();
+        Asura_GUIMenu_Animator_Sequence::Update();
 
-    Asura_GUIMenu_System::Platform_BeginRender();
+        Platform_BeginRender();
 
-    if (Asura_GUIMenu_System::Platform_ShouldRenderMenuPages()) {
+        if (Platform_ShouldRenderMenuPages()) {
 
-        Asura_GUIMenu_System::RenderFromList(bRenderingToTexture);
+            RenderFromList(bRenderingToTexture);
+        }
+
+        if (IsDoingTextInput()) {
+
+            Platform_RenderTextInput();
+        }
+
+
+        bool bRenderWidescreenBars = s_bRenderWidescreenBarsThisFrame;
+
+
+
+
+
+
+
+
+        if (bRenderWidescreenBars) {
+
+            RenderWidescreenBars();
+        }
+
+
+        if (s_bRenderSafetyBorder && !bRenderingToTexture) {
+
+            Platform_RenderSafetyBorder();
+        }
     }
 
-    if (Asura_GUIMenu_System::IsDoingTextInput()) {
-
-        Asura_GUIMenu_System::Platform_RenderTextInput();
-    }
-
-
-    bRenderWidescreenBars = Asura_GUIMenu_System::s_bRenderWidescreenBarsThisFrame;
 
 
 
@@ -576,31 +597,10 @@ void Asura_GUIMenu_System::RenderGUI(bool bRenderingToTexture)
 
 
 
-
-    if (bRenderWidescreenBars) {
-
-        Asura_GUIMenu_System::RenderWidescreenBars();
-    }
-
-
-    if (Asura_GUIMenu_System::s_bRenderSafetyBorder && !bRenderingToTexture) {
-
-        Asura_GUIMenu_System::Platform_RenderSafetyBorder();
-    }
-
-
-
-
-
-
-
-
-
-    Asura_GUIMenu_System::Platform_EndRender();
+    Platform_EndRender();
     Asura_CPUProfile_Renderer::StopProfile(74);
 }
 // match: 0x00FB18A0
-
 void Asura_GUIMenu_System::RenderToTarget()
 {
 
