@@ -43,20 +43,20 @@ public:
 
 
 
-
-
-
-
-
-
+    // match: 0x015D7330
+    float GetVelocity() const { return m_fVelocity; }
+    // match: 0x015D7370
+    float GetAngVelocity() const { return m_fAngVelocity; }
+    // match: 0x015D73B0
+    unsigned int GetMovementMode() const { return m_eMovementMode; }
     // match: 0x015E1780
     static unsigned char GetNumFields() { return Sniper2_Message_ActorPhysicalObject_ClientUpdate::GetNumFields() + 6; }
-    float GetVelocity() const;
-    float GetAngVelocity() const;
-    unsigned int GetMovementMode() const;
-    unsigned int GetisVehicleDestroyed() const;
-    unsigned int GetWheelsDestroyedFlags() const;
-    unsigned int GetPassengerCount() const;
+    // match: 0x015D73F0
+    unsigned int GetisVehicleDestroyed() const { return m_uIsVehicleDestroyed; }
+    // match: 0x015D7430
+    unsigned int GetWheelsDestroyedFlags() const { return m_uWheelsDestroyedFlags; }
+    // match: 0x015D7470
+    unsigned int GetPassengerCount() const { return m_uPassengerCount; }
 private:
     /* 0x0034 */ float m_fVelocity;
     /* 0x0038 */ unsigned int m_eMovementMode;
