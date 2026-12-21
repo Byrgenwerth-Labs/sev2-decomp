@@ -13,26 +13,45 @@ class Sniper2_InventoryWeapon_RangedWeapon;
 class Sniper2_Inventory_System;
 class Sniper2_Turret_AnimationHandler;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x24A67, 516 bytes, vtable 0x019EABA8
 class Sniper2_ClientEntity_Turret : public Sniper2_ClientEntity_PhysicalObject {
 public:
     static Asura_Entity *Create(const Asura_Message *pxMsg);
     virtual Sniper2_InventoryWeapon_RangedWeapon *GetCurrentWeapon() const;
+
     static Sniper2_ClientEntity_Turret *FindEntity(unsigned int uGUID);
     static const Asura_Hashed_List<Sniper2_ClientEntity_Turret> *GetList();
     void GetMountPosition(Asura_Vector_3 &xPos);
     void GetMountOrientation(Asura_Matrix_3x3 &xOri);
     float GetMaxHorizontalAngle();
     float GetMaxVerticalAngle();
-    const Asura_Matrix_3x3 *GetStandardOrientation();
+    // match: 0x0174A3C0
+    const Asura_Matrix_3x3 *GetStandardOrientation() { return &m_xStandardOri; }
     void SetOccupierGuid(unsigned int uOccupier);
     // match: 0x015FCD20
     unsigned int GetOccupierGuid() const { return m_uOccupier; }
+
     bool IsOccupied() const;
     bool IsDirectionInFieldOfFire(const Asura_Vector_3 &xDirection) const;
     virtual bool IsLocalPlayer() const;
     // match: 0x015FBA40
     virtual Sniper2_Inventory_System *GetInventorySystem() const { return m_pxInventorySystem; }
+
     Sniper2_Turret_AnimationHandler *GetTurretAnimationHandler();
     const Sniper2_Turret_AnimationHandler *GetTurretAnimationHandler() const;
     virtual void Update();
