@@ -1212,3 +1212,249 @@ void Asura_AnimationController_Animation::UpdateTimers(const float fTimeStep, bo
     m_bReadyForDestruction = m_bWillBeReadyForDestruction;
     m_bWillBeReadyForDestruction = (m_uControllerFlags & 2) && IsFinished();
 }
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BAF7C0
+void Asura_AnimationController_Animation::SetTimeDelay(const float fTimeDelay)
+{
+
+    if (fTimeDelay < 0.0f) {
+
+        const float fParametricTimeDelay = -fTimeDelay * m_fOneOverDuration;
+
+        if (m_bUseParametricTargetTime) {
+
+            const float fParametricLength = m_fParametricEndTime - m_fParametricStartTime;
+            if (fParametricLength != 0.0f) {
+
+                m_fParametricTimer += fParametricTimeDelay;
+                const float fInitialParametricTargetTime = m_fParametricTargetTime;
+                if (m_fParametricTimer >= m_fParametricEndTime) {
+
+                    float fLoops = static_cast<float>(Asura_Maths::FloatToInt_Chop((m_fParametricTimer - m_fParametricStartTime) / fParametricLength));
+                    m_fParametricTimer -= fLoops * fParametricLength;
+                    m_fParametricTimer = Asura_Maths::ClampToRange(m_fParametricTimer, m_fParametricStartTime, m_fParametricEndTime);
+
+                    m_fParametricTargetTime -= fLoops;
+                }
+                if (m_fParametricTimer >= m_fParametricTargetTime) {
+
+
+
+
+
+                    m_fParametricTimer = Asura_Maths::FloatMod(m_fParametricTargetTime, 1.0f);
+                    if (m_fParametricTimer < 0.0f) { m_fParametricTimer += 1.0f; }
+                    if (fInitialParametricTargetTime > 0.0f && m_fParametricTimer == 0.0f) {
+
+
+
+
+
+                        m_fParametricTimer = m_fParametricEndTime;
+                    }
+                    m_fParametricTargetTime = m_fParametricTimer;
+                }
+            }
+        } else
+            if (IsLooped()) {
+
+                const float fWindowModulus = m_fParametricEndTime - m_fParametricStartTime;
+
+
+                m_fParametricTimer = Asura_Maths::FloatMod(fParametricTimeDelay, fWindowModulus) + m_fParametricStartTime;
+
+            } else {
+
+
+                if (m_fParametricStartTime > fParametricTimeDelay) {
+
+                    m_fParametricTimer = m_fParametricStartTime;
+
+                } else if (fParametricTimeDelay > m_fParametricEndTime) {
+
+                    m_fParametricTimer = m_fParametricEndTime;
+
+                } else {
+
+                    m_fParametricTimer = fParametricTimeDelay;
+                }
+            }
+
+        m_fTimeDelay = 0.0f;
+        UpdateAnimPlayed(false);
+
+    } else {
+
+
+        m_fTimeDelay = fTimeDelay;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BAFB70
+void Asura_AnimationController_Animation::SetDuration(const float fDuration)
+{
+
+    if (fDuration <= 0.0f) {
+
+        ASURA_ASSERT(false, "Invalid duration set for animation.");
+
+    } else {
+
+
+        m_fDuration = fDuration;
+        m_fOneOverDuration = 1.0f / fDuration;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BAFC60
+void Asura_AnimationController_Animation::SetDurationFromSpeed(const Asura_Hierarchy_Skin *pxSkin, const float fSpeed)
+{
+    if (m_pxAnimation == NULL) {
+
+        ASURA_ASSERT(false, "Invalid m_pxAnimation pointer in Asura_AnimationController_Animation");
+        return;
+    }
+
+
+    if (fSpeed == 0.0f) {
+
+        ASURA_ASSERT(false, "Invalid speed set for animation.");
+
+    } else if (m_pxAnimation->Speed == 0.0f) {
+
+
+
+    } else {
+
+        const float fDuration = m_pxAnimation->Duration * m_pxAnimation->Speed * m_pxAnimation->GetMovementScale(pxSkin) / fSpeed;
+
+
+        SetDuration(fDuration);
+    }
+}
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BAFE10
+void Asura_AnimationController_Animation::SetParametricStartTime(const float fTime)
+{
+
+    if (fTime > m_fParametricEndTime) {
+
+        ASURA_ASSERT(false, "Start time is set beyond the end time.");
+
+    } else {
+
+
+        m_fParametricStartTime = fTime;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BAFEE0
+void Asura_AnimationController_Animation::SetParametricEndTime(const float fTime)
+{
+
+    if (m_fParametricStartTime > fTime) {
+
+        ASURA_ASSERT(false, "Start time is set beyond the end time.");
+
+    } else {
+
+
+        m_fParametricEndTime = fTime;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BAFFB0
+void Asura_AnimationController_Animation::SetParametricTimer(const float fTime, bool bPlayToTime)
+{
+
+    if (fTime < 0.0f) {
+
+        ASURA_ASSERTF(false, "Invalid time (%.6f) specified.", fTime);
+
+    } else if (fTime > 1.0f) {
+
+        ASURA_ASSERTF(false, "New time (%.6f) is beyond the end-time for this animation.", fTime);
+
+    } else {
+
+
+        m_fParametricTimer = fTime;
+        UpdateAnimPlayed(false);
+        if (!bPlayToTime) {
+
+            m_fOldAnimPlayed = m_fAnimPlayed;
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+// match: 0x00BB0170
+void Asura_AnimationController_Animation::SetParametricTargetTime(const float fTime)
+{
+
+    ASURA_ASSERTF(fTime >= m_fParametricTimer, "Target timer (%.6f) should be higher than the current timer (%.6f) for anim 0x%08x", fTime, m_fParametricTimer, m_uAnimationHash);
+
+    m_fParametricTargetTime = fTime;
+    m_bUseParametricTargetTime = 1;
+}
