@@ -85,19 +85,19 @@ public:
     }
     virtual void Clear();
     void RegisterProjectSound(const unsigned int uSourceGuid, const unsigned int uClassification, const Asura_Vector_3 &xPosition, const float fRange, const unsigned int uSoundType, const unsigned int uProjectData, const unsigned int uActualEntity);
-    const Asura_Collection_LinkedList<ProjectSoundEntry *> &GetEntries() const;
+
+
+
+
+
+
+
+
+    // match: 0x014C7EC0
+    const EntryCollection &GetEntries() const { return m_xEntries; }
 protected:
     /* 0x0018 */ Asura_Collection_LinkedList<ProjectSoundEntry *> m_xEntries;
 };
-
-
-
-
-
-
-
-
-
 
 
 
