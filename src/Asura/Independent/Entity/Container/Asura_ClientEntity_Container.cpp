@@ -16,7 +16,7 @@
 #include "Entity/Container/Asura_Container_UID.h"
 #include "Core/Asura_BitPacker.h"
 #include "Rendering/Asura_Render.h"
-
+#include "Rendering/Asura_Primitive_Render.h"
 
 
 
@@ -1183,255 +1183,255 @@ void Asura_ClientEntity_Container::Render()
 }
 
 
-#if 0
+
+
 // match: 0x00ECD480
-// Asura_ClientEntity_Container::RenderDebugInfo
 void Asura_ClientEntity_Container::RenderDebugInfo()
 {
-    // pdbx: partial lift (47 of 118 instructions unrecognised)
-    const unsigned int uColour;
-    Asura_Vector_3 xWorldPosition;
-    Asura_Vector_2 xPosition;
-    const unsigned int uDepthLeftToDisplay;
-    uColour = 0xFFFFFFFF;
-    // unrec +0x0036: mov edx, dword ptr [eax - 0x130]
-    // unrec +0x003E: mov eax, dword ptr [edx + 4]
-    // unrec +0x0041: call eax
-    // unrec +0x004A: push eax
-    // unrec +0x004E: call 0xb0a4b2
-    // unrec +0x0059: call 0xb0e8d2
-    // unrec +0x005E: push eax
-    // unrec +0x0065: call 0xb14bba
-    // unrec +0x006A: push eax
-    // unrec +0x006E: mov ecx, dword ptr [eax - 0x12c]
-    // unrec +0x0074: mov edx, dword ptr [ecx + 4]
-    // unrec +0x007A: lea ecx, [eax + edx - 0x12c]
-    // unrec +0x0081: call 0xb249d4
-    // unrec +0x0086: push eax
-    // unrec +0x0092: call 0xb252e4
-    // unrec +0x009D: mov ecx, dword ptr [eax - 0x12c]
-    // unrec +0x00A3: mov edx, dword ptr [ecx + 4]
-    // unrec +0x00A9: lea ecx, [eax + edx - 0x12c]
-    // unrec +0x00B0: call 0xb249d4
-    // unrec +0x00B5: mov esi, eax
-    // unrec +0x00BC: cmp esi, eax
-    // unrec +0x00BE: jne 0xecd646
-    Asura_Primitive_Render::SetRenderParams(0.0f, Asura_Container_System::GetPrimitiveRenderCategory(), false);
-    // unrec +0x00DF: push ecx
-    // unrec +0x00E0: fstp dword ptr [esp]
-    // unrec +0x00E8: push ecx
-    // unrec +0x00E9: fstp dword ptr [esp]
-    // unrec +0x00EF: call 0xb094a9
-    // unrec +0x00FA: call 0xb0e8d2
-    // unrec +0x00FF: push eax
-    // unrec +0x0106: call 0xb14bba
-    // unrec +0x010B: push eax
-    // unrec +0x010F: mov ecx, dword ptr [eax - 0x12c]
-    // unrec +0x0115: mov edx, dword ptr [ecx + 4]
-    // unrec +0x011B: lea ecx, [eax + edx - 0x12c]
-    // unrec +0x0122: call 0xb249d4
-    // unrec +0x0127: push eax
-    // unrec +0x0133: call 0xafa3be
-    xPosition[1u] = Asura_Primitive_Render::GetDebugFontHeight() + xPosition[1u];
-    // unrec +0x0163: cmp dword ptr [eax - 0xa0], 0
-    // unrec +0x016A: je 0xecd641
-    uDepthLeftToDisplay = 0xFFFFFFFF;
-    // unrec +0x0188: fadd st(0), st(0)
-    // unrec +0x0190: fadd dword ptr [eax]
-    // unrec +0x0198: fstp dword ptr [ecx]
-    // unrec +0x01A5: mov edx, dword ptr [ecx - 0xa0]
-    // unrec +0x01AE: mov ecx, dword ptr [eax - 0xa0]
-    // unrec +0x01B4: mov edx, dword ptr [edx]
-    // unrec +0x01B6: mov eax, dword ptr [edx]
-    // unrec +0x01B8: call eax
-    Asura_Primitive_Render::UseDefaultRenderParams();
-} // pdbx: the closing brace's line entry is line 1224
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::DoRenderDebugInfo is line 1230, but line 1248 is the first free one
+    {
+
+        const unsigned int uColour = 0xFFFFFFFF;
+        Asura_Vector_3 xWorldPosition = GetCurrentPosition();
+
+
+        Asura_Primitive_Render::DrawTextWorld(xWorldPosition, uColour, "%d: Client-Container (%d PB, %d dynamic)", GetGuid(), m_xPhysicsBlockStorage.GetNumber(), m_xPhysicsBlockStorage.GetNumDynamic());
+
+
+        if (GetGuid() == Asura_Container_System::GetClientEntityDebugRenderGuid()) {
+
+
+            Asura_Primitive_Render::SetRenderParams(0.0f, Asura_Container_System::GetPrimitiveRenderCategory(), false);
+
+            Asura_Vector_2 xPosition(Asura_Primitive_Render::GetDebugFontWidth(), Asura_Primitive_Render::GetDebugFontHeight());
+
+
+            Asura_Primitive_Render::DrawTextScreenAbs(xPosition, uColour, "%d: Client-Container (%d PB, %d dynamic)", GetGuid(), m_xPhysicsBlockStorage.GetNumber(), m_xPhysicsBlockStorage.GetNumDynamic());
+            xPosition[1] += Asura_Primitive_Render::GetDebugFontHeight();
+
+            if (m_pxInstance != NULL) {
+
+                const unsigned int uDepthLeftToDisplay = 0xFFFFFFFF;
+
+
+                xPosition[0] += Asura_Primitive_Render::GetDebugFontWidth() * 2.0f;
+                m_pxInstance->DebugRender(uDepthLeftToDisplay, xPosition);
+            }
+
+            Asura_Primitive_Render::UseDefaultRenderParams();
+        }
+    }
+
+}
+
+
+
 // match: 0x00ECD800
-// Asura_ClientEntity_Container::DoRenderDebugInfo
 void Asura_ClientEntity_Container::DoRenderDebugInfo()
 {
-    // pdbx: partial lift (8 of 36 instructions unrecognised)
-    Asura_ClientEntity_Container *pxEntity;
-    Asura_Hashed_List_It<Asura_ClientEntity_Container> xIt(Asura_ClientEntity_Container::GetList(), true);
-    for (; !xIt.Done(); xIt.Next()) {
-        pxEntity = xIt.GetCurrent();
-        if (pxEntity != NULL) {
-            // unrec +0x005B: mov ecx, dword ptr [eax + 4]
-            // unrec +0x005E: mov edx, dword ptr [ecx + 4]
-            // unrec +0x0064: mov ecx, dword ptr [eax + 4]
-            // unrec +0x0067: mov eax, dword ptr [ecx + 4]
-            // unrec +0x006D: lea ecx, [ecx + eax + 4]
-            // unrec +0x0074: mov edx, dword ptr [eax + edx + 4]
-            // unrec +0x007A: mov eax, dword ptr [edx + 0x2c]
-            // unrec +0x007D: call eax
+    for (Asura_Hashed_List_It<Asura_ClientEntity_Container> xIt(GetList(), true); !xIt.Done(); xIt.Next()) {
+
+        Asura_ClientEntity_Container *pxEntity = xIt.GetCurrent();
+
+        if (pxEntity) {
+
+            pxEntity->RenderDebugInfo();
         }
     }
-} // pdbx: the closing brace's line entry is line 1240
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::SetTexturePriority is line 1247, but line 1270 is the first free one
+}
+
+
+
+
 // match: 0x00ECD950
-// Asura_ClientEntity_Container::SetTexturePriority
 void Asura_ClientEntity_Container::SetTexturePriority()
 {
-    if (!IsInvisible()) {
-        if (Asura_Render::IsSystemEnabled(ASURA_RENDER_SYSTEM_OBJECTS) && m_pxInstance != NULL) {
-            m_xInterface.SetTexturePriority();
-        }
+
+
+
+    if (!IsInvisible() && Asura_Render::IsSystemEnabled(ASURA_RENDER_SYSTEM_OBJECTS) && m_pxInstance != NULL) {
+
+        m_xInterface.SetTexturePriority();
     }
-} // pdbx: the closing brace's line entry is line 1256
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::RenderShadow is line 1262, but line 1281 is the first free one
+
+}
+
+
+
 // match: 0x00ECD9E0
-// Asura_ClientEntity_Container::RenderShadow
 void Asura_ClientEntity_Container::RenderShadow()
 {
-    bool bShadowsDisabled;
-    bool bCSMShadowsDisabled;
-    bShadowsDisabled = (m_uOverallRenderFlags & 0x40000000) != 0;
-    bCSMShadowsDisabled = (m_uOverallRenderFlags & 0x20000000) != 0;
-    if (HasShadow()) {
-        if (bShadowsDisabled && bCSMShadowsDisabled) {
-            return;
-        }
-        if (!Asura_Render::IsSystemEnabled(ASURA_RENDER_SYSTEM_OBJECTS)) {
-            return;
-        }
-        if (m_pxInstance != NULL) {
-            m_pxInstance->RegisterShadow(bShadowsDisabled, bCSMShadowsDisabled);
-        }
+    bool bShadowsDisabled = (m_uOverallRenderFlags & 0x40000000) != 0;
+    bool bCSMShadowsDisabled = (m_uOverallRenderFlags & 0x20000000) != 0;
+
+    if (!HasShadow() || (bShadowsDisabled && bCSMShadowsDisabled)) {
+
+        return;
     }
-} // pdbx: the closing brace's line entry is line 1280
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::HasShadow is line 1286, but line 1302 is the first free one
+
+    if (!Asura_Render::IsSystemEnabled(ASURA_RENDER_SYSTEM_OBJECTS)) {
+
+        return;
+    }
+
+    if (m_pxInstance) {
+
+        m_pxInstance->RegisterShadow(bShadowsDisabled, bCSMShadowsDisabled);
+    }
+}
+
+
+
 // match: 0x00ECDB00
-// Asura_ClientEntity_Container::HasShadow
 bool Asura_ClientEntity_Container::HasShadow()
 {
-    // pdbx: partial lift (1 of 22 instructions unrecognised)
+
+
+
+
+
+
+
+
     if ((m_uOverallRenderFlags & 0x60000000) == 0x60000000) {
+
         return false;
     }
-    // unrec +0x004A: je 0xecdb67
-    if (m_pxInstance != NULL) {
-        if (IsInvisible()) {
-            return false;
-        }
+
+
+
+    if (!m_bShouldCallRenderShadow || m_pxInstance == NULL || IsInvisible()) {
+
+        return false;
     }
+
     return true;
-} // pdbx: the closing brace's line entry is line 1308
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::TeleportTo is line 1314, but line 1319 is the first free one
+}
+
+
+
 // match: 0x00ECDBB0
-// Asura_ClientEntity_Container::TeleportTo
 void Asura_ClientEntity_Container::TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation)
 {
+
+
     Asura_Entity_Renderable::TeleportTo(xPosition, xOrientation);
-    if (m_pxInstance != NULL) {
+
+    if (m_pxInstance) {
+
         m_pxInstance->TeleportTo(xPosition, xOrientation);
     }
-} // pdbx: the closing brace's line entry is line 1323
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::OnEntityActivate is line 1329, but line 1329 is the first free one
+}
+
+
+
 // match: 0x00ECDC50
-// Asura_ClientEntity_Container::OnEntityActivate
 void Asura_ClientEntity_Container::OnEntityActivate()
 {
-    // pdbx: partial lift (3 of 15 instructions unrecognised)
-    // unrec +0x002C: call 0xae4762
+    Asura_Entity_Renderable::OnEntityActivate();
+
     Asura_Container_System::SetDoingActivate(true);
-    // unrec +0x0044: call 0xae4523
-    // unrec +0x0052: call 0xb193bd
+
+
+    CreateInstance();
+
+
+    ProcessStateChange();
+
     Asura_Container_System::SetDoingActivate(false);
 }
 
 
+
 // match: 0x00ECDD30
-// Asura_ClientEntity_Container::OnEntityDeactivate
 void Asura_ClientEntity_Container::OnEntityDeactivate()
 {
-    // pdbx: partial lift (6 of 23 instructions unrecognised)
-    // unrec +0x002C: call 0xb060dd
+
+    Asura_Entity_Renderable::OnEntityDeactivate();
 
 
-    // unrec +0x0034: mov dword ptr [eax - 0x74], 0
+    m_uFlags = 0;
 
     Asura_Container_System::SetDoingDeactivate(true);
 
 
-    // unrec +0x004E: call 0xb17838
+    DestroyInstance();
 
 
-    // unrec +0x005F: mov edx, dword ptr [eax - 0x130]
-    // unrec +0x0067: mov eax, dword ptr [edx + 0x44]
-    // unrec +0x006A: call eax
+    PostChangeInitialisation();
+
     Asura_Container_System::SetDoingDeactivate(false);
-} // pdbx: the closing brace's line entry is line 1363
+}
+
+
 
 
 // match: 0x00ECDE30
-// Asura_ClientEntity_Container::GetLineOfSightAABB
 void Asura_ClientEntity_Container::GetLineOfSightAABB(Asura_Bounding_Box &xAABB) const
 {
 
 
 
-    GetRenderAABB(xAABB);
+    Asura_ClientEntity_Container::GetRenderAABB(xAABB);
 }
 
 
 
+
 // match: 0x00ECDE90
-// Asura_ClientEntity_Container::GetRenderAABB
 void Asura_ClientEntity_Container::GetRenderAABB(Asura_Bounding_Box &xAABB) const
 {
-    const Asura_Vector_3 &xPosition;
-    if (m_pxInstance != NULL) {
-        if (!m_pxInstance->GetRenderAABB(xAABB)) {
-            xPosition = GetCurrentPosition();
-            xAABB.SetToPoint(xPosition);
-        }
+    if (m_pxInstance == NULL || !m_pxInstance->GetRenderAABB(xAABB)) {
+
+        const Asura_Vector_3 &xPosition = GetCurrentPosition();
+
+        xAABB.SetToPoint(xPosition);
     }
-} // pdbx: the closing brace's line entry is line 1389
+}
+
+
 
 // match: 0x00ECDF50
-// Asura_ClientEntity_Container::LOSTest
 bool Asura_ClientEntity_Container::LOSTest(const Asura_LOS_InputData *pxInput, Asura_LOS_OutputData *pxOutput)
 {
-    // pdbx: partial lift (12 of 76 instructions unrecognised)
     if (IsInvisible()) {
+
         return false;
     }
 
-    // unrec +0x003C: mov ecx, dword ptr [eax + 4]
-    // unrec +0x003F: mov edx, dword ptr [ecx + 4]
-    // unrec +0x0045: lea ecx, [eax + edx + 4]
-    // unrec +0x0049: call 0xb249d4
-    // unrec +0x0051: cmp dword ptr [ecx + 0x24], eax
-    // unrec +0x0054: jne 0xecdfad
-    return false;
-    // unrec +0x006B: jne 0xecdfc4
-    return false;
+    if (pxInput->m_uEntityToIgnore == GetGuid()) {
+
+        return false;
+    }
+
+    if (!m_bEnableLOSTest) {
 
 
-    if (pxInput != NULL) {
-        if (pxOutput == NULL) {
-            ASURA_ASSERT(0, "Null pointer");
-            return false;
-        }
+        return false;
+    }
 
-        if (m_pxInstance != NULL) {
+    if (pxInput == NULL || pxOutput == NULL) {
 
-            if (m_xInterface.LOSTest(pxInput, pxOutput)) {
+        ASURA_ASSERT(0, "Null pointer");
+        return false;
+    }
+
+    if (m_pxInstance) {
+
+        if (m_xInterface.LOSTest(pxInput, pxOutput)) {
 
 
-                // unrec +0x00FA: mov ecx, dword ptr [eax + 4]
-                // unrec +0x00FD: mov edx, dword ptr [ecx + 4]
-                // unrec +0x0103: lea ecx, [eax + edx + 4]
-                // unrec +0x0107: call 0xb249d4
-                // unrec +0x010F: mov dword ptr [ecx + 4], eax
-                return true;
-            }
+            pxOutput->m_uHitEntity = GetGuid();
+            return true;
         }
     }
+
     return false;
-} // pdbx: the closing brace's line entry is line 1429
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::SetInputState is line 1436, but line 1433 is the first free one
+}
+
+
+
+#if 0
+
 // match: 0x00ECE0D0
 // Asura_ClientEntity_Container::SetInputState
 bool Asura_ClientEntity_Container::SetInputState(const Asura_Container_InputState &xInputState, float fServerTime)
