@@ -1071,11 +1071,11 @@ unsigned int Asura_PhysicalObject_AttachmentManager::GetGuidOfSpawnedEntity(cons
 {
     Asura_IteratorAdapter_KeyDataPair<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<unsigned int,unsigned int> > >,unsigned int const > xConstIt = m_xSpawnedEntityGuids.FindIterator(uAttachID);
     if (xConstIt.IsValid()) {
-        xConstIt.GetData();
         return xConstIt.GetData();
     }
     return 999u;
 }
+
 
 
 
@@ -1111,9 +1111,9 @@ void Asura_PhysicalObject_AttachmentManager::DestroyAttachmentsInGroup(const uns
     if (pxGroup != NULL) {
         pxGroup->DestroyAttachments();
         m_xGroups.RemoveObject(*pxGroup);
-        if (pxGroup != NULL) {
-            return;
-        }
+        delete pxGroup;
+
+
     }
 }
 // match: 0x00E22F30
@@ -1125,9 +1125,9 @@ void Asura_PhysicalObject_AttachmentManager::DetachAttachmentsInGroup(const unsi
         pxGroup->DetachAttachments(xImpulse);
         if (pxGroup->IsEmpty()) {
             m_xGroups.RemoveObject(*pxGroup);
-            if (pxGroup != NULL) {
-                return;
-            }
+            delete pxGroup;
+
+
         }
     }
 }
@@ -1141,9 +1141,9 @@ void Asura_PhysicalObject_AttachmentManager::MoveAttachmentsInGroup(const unsign
         pxGroup->MoveAttachments(pxOther, bUnhideOnMove);
         if (pxGroup->IsEmpty()) {
             m_xGroups.RemoveObject(*pxGroup);
-            if (pxGroup != NULL) {
-                return;
-            }
+            delete pxGroup;
+
+
         }
     }
 }
@@ -1158,9 +1158,9 @@ void Asura_PhysicalObject_AttachmentManager::MoveAttachmentsInGroup(const unsign
         pxGroup->MoveAttachments(uAttachID);
         if (pxGroup->IsEmpty()) {
             m_xGroups.RemoveObject(*pxGroup);
-            if (pxGroup != NULL) {
-                return;
-            }
+            delete pxGroup;
+
+
         }
     }
 }
@@ -1199,22 +1199,22 @@ void Asura_PhysicalObject_AttachmentManager::ChangeAttachmentsStateInGroup(const
 // match: 0x00E233C0
 void Asura_PhysicalObject_AttachmentManager::AddAttachmentToGroup(const unsigned int uAttachID, const unsigned int uGroupID)
 {
-    Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment;
-    Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup *pxGroup;
-    pxAttachment = GetAttachment(uAttachID);
-    if (pxAttachment != NULL) {
-        pxGroup = m_xGroups.FindObjectByHashID(uGroupID);
-        if (pxGroup == NULL) {
+    Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment = GetAttachment(uAttachID);
+    if (pxAttachment) {
+
+        Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup *pxGroup = m_xGroups.FindObjectByHashID(uGroupID);
+        if (!pxGroup) {
+
+
             pxGroup = m_xGroups.AddUniqueObject(new Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup(uGroupID), false);
         }
-        if (pxGroup != NULL) {
+
+        if (pxGroup) {
+
             pxGroup->AddToGroup(pxAttachment);
         }
     }
 }
-
-
-
 
 // match: 0x00E234E0
 void Asura_PhysicalObject_AttachmentManager::RemoveAttachmentFromGroup(const unsigned int uAttachID, const unsigned int uGroupID)
@@ -1228,9 +1228,9 @@ void Asura_PhysicalObject_AttachmentManager::RemoveAttachmentFromGroup(const uns
             pxGroup->RemoveFromGroup(pxAttachment);
             if (pxGroup->IsEmpty()) {
                 m_xGroups.RemoveObject(*pxGroup);
-                if (pxGroup != NULL) {
-                    return;
-                }
+                delete pxGroup;
+
+
             }
         }
     }
