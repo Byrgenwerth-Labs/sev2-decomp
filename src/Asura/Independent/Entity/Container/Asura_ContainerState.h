@@ -489,8 +489,8 @@ private:
 };
 
 
-
-class Asura_Container_OutputState { friend class Asura_ContainerStateMachine; // guess: Asura_ContainerStateMachine::ConvertState calls the private SetNumInputs and writes m_apxState
+class Asura_Container_OutputState {
+    friend class Asura_ContainerStateMachine; // guess: Asura_ContainerStateMachine::ConvertState (0x00F118A0 +0x0035, +0x0096) calls the private SetNumInputs and indexes the private m_apxState; the PDB records no friends
 public:
     // match: 0x00EA7190
 

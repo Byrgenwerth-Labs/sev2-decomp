@@ -62,11 +62,11 @@ void Asura_ContainerState::FreeAll()
     m_pxDamageOverride = NULL;
     m_uNumDamageOverrides = 0u;
 }
+
+
 // match: 0x00F104F0
 // Asura_ContainerState::ReadFromChunkStream
 void Asura_ContainerState::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
-
-
 {
     FreeAll();
 
@@ -142,15 +142,15 @@ void Asura_ContainerState::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
         xStream << xEntry.m_fMaxHealthPercent;
     }
 }
+
+
+
+
+
+
 // match: 0x00F10C20
 // Asura_ContainerState::GetChildState
 unsigned int Asura_ContainerState::GetChildState(unsigned int uInputIndex, unsigned int uChildContainerHash) const
-
-
-
-
-
-
 {
 
     if (IsInvariant()) return m_uStateHash;
@@ -169,12 +169,12 @@ unsigned int Asura_ContainerState::GetChildState(unsigned int uInputIndex, unsig
     }
     return Asura_ContainerState::GetOffStateHash();
 }
+
+
+
 // match: 0x00F10D10
 // Asura_ContainerState::GetDamageOverrideState
 unsigned int Asura_ContainerState::GetDamageOverrideState(float fHealthPercent) const
-
-
-
 {
 
     if (IsInvariant()) return m_uStateHash;
@@ -195,12 +195,12 @@ unsigned int Asura_ContainerState::GetDamageOverrideState(float fHealthPercent) 
 
     return m_uStateHash;
 }
+
+
+
 // match: 0x00F10E90
 // Asura_ContainerState::HasDamageOverrideChanged
 bool Asura_ContainerState::HasDamageOverrideChanged(float fOldHealthPercent, float fNewHealthPercent) const
-
-
-
 {
     if (IsInvariant()) return false;
     if (m_pxDamageOverride == NULL) return false;
@@ -271,22 +271,22 @@ Asura_ContainerStateMachine::~Asura_ContainerStateMachine()
 {
     FreeAll();
 }
+
+
 // match: 0x00F10FF0
 // Asura_ContainerStateMachine::FreeAll
 void Asura_ContainerStateMachine::FreeAll()
-
-
 {
     delete[] m_pxState;
     m_pxState = NULL;
     m_uNumStates = 0u;
 }
+
+
+
 // match: 0x00F11160
 // Asura_ContainerStateMachine::ReadFromChunkStream
 void Asura_ContainerStateMachine::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
-
-
-
 {
     FreeAll();
 
@@ -334,13 +334,13 @@ void Asura_ContainerStateMachine::WriteToChunkStream(Asura_Chunk_Stream &xStream
         m_pxState[u].WriteToChunkStream(xStream);
     }
 }
+
+
+
+
 // match: 0x00F11520
 // Asura_ContainerStateMachine::FindState
 const Asura_ContainerState &Asura_ContainerStateMachine::FindState(unsigned int uStateHash) const
-
-
-
-
 {
 
     if (uStateHash == Asura_ContainerState::GetOffStateHash())
@@ -374,13 +374,13 @@ const Asura_ContainerState &Asura_ContainerStateMachine::FindState(unsigned int 
 
     return s_xInvariantOff;
 }
+
+
+
+
 // match: 0x00F116B0
 // Asura_ContainerStateMachine::GetDamageOverrideState
 unsigned int Asura_ContainerStateMachine::GetDamageOverrideState(const Asura_Container_InputState &xInputState, float fHealthPercent, unsigned int uInputIndex) const
-
-
-
-
 {
     const unsigned int uNumInputs = xInputState.GetNumInputs();
 
@@ -397,14 +397,14 @@ unsigned int Asura_ContainerStateMachine::GetDamageOverrideState(const Asura_Con
         return 0;
     }
 }
+
+
+
+
+
 // match: 0x00F117D0
 // Asura_ContainerStateMachine::HasDamageOverrideChanged
 bool Asura_ContainerStateMachine::HasDamageOverrideChanged(const Asura_Container_InputState &xInputState, float fOldHealthPercent, float fNewHealthPercent) const
-
-
-
-
-
 {
 
     for (unsigned int u = 0; u < xInputState.GetNumInputs(); ++u)
@@ -418,14 +418,14 @@ bool Asura_ContainerStateMachine::HasDamageOverrideChanged(const Asura_Container
     }
     return false;
 }
+
+
+
+
+
 // match: 0x00F118A0
 // Asura_ContainerStateMachine::ConvertState
 void Asura_ContainerStateMachine::ConvertState(const Asura_Container_InputState &xInputState, float fHealthPercent, Asura_Container_OutputState &xOutputState) const
-
-
-
-
-
 {
     const unsigned int uNumInputs = xInputState.GetNumInputs();
     xOutputState.SetNumInputs(uNumInputs);
@@ -448,16 +448,16 @@ void Asura_ContainerStateMachine::ConvertState(const Asura_Container_InputState 
         }
     }
 }
+
+
+
+
+
+
+
 // match: 0x00F119B0
 // Asura_ContainerStateMachine::FindIndexFromStateHash
 unsigned int Asura_ContainerStateMachine::FindIndexFromStateHash(unsigned int uStateHash) const
-
-
-
-
-
-
-
 {
 
     if (uStateHash == 0u || uStateHash == Asura_ContainerState::GetOffStateHash())
@@ -480,15 +480,15 @@ unsigned int Asura_ContainerStateMachine::FindIndexFromStateHash(unsigned int uS
     ASURA_ASSERTF(0, "Container state not found (0x%08x)", uStateHash);
     return 0u;
 }
+
+
+
+
+
+
 // match: 0x00F11B00
 // Asura_ContainerStateMachine::FindStateHashFromIndex
 unsigned int Asura_ContainerStateMachine::FindStateHashFromIndex(unsigned int uIndex) const
-
-
-
-
-
-
 {
     if (uIndex == 0u)
     {
@@ -591,10 +591,10 @@ void Asura_Container_InputState::SetMultipleStateHashes(const unsigned int *puAr
         }
     }
 }
+
 // match: 0x00F11DA0
 // Asura_Container_InputState::Set
 void Asura_Container_InputState::Set(const Asura_Container_InputState_Index &xInputIndex, const Asura_ContainerStateMachine *pxStateMachine)
-
 {
     ASURA_ASSERT(pxStateMachine, "Null container state machine");
     SetNumInputs(xInputIndex.GetNumInputs());
@@ -612,10 +612,10 @@ void Asura_Container_InputState::Set(const Asura_Container_InputState_Index &xIn
         SetOff();
     }
 }
+
 // match: 0x00F11F10
 // Asura_Container_InputState::ReadFromChunkStream
 void Asura_Container_InputState::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
-
 {
     unsigned int uNumInputs = 1;
     xStream >> uNumInputs;
@@ -687,11 +687,11 @@ Asura_Container_InputState_Index::Asura_Container_InputState_Index(unsigned int 
     }
 }
 
+
+
 // match: 0x00F12380
 // Asura_Container_OutputState::SetNumInputs
 void Asura_Container_OutputState::SetNumInputs(unsigned int uNumInputs)
-
-
 {
     m_uNumInputs = uNumInputs;
     for (unsigned int u = 0; u < m_uNumInputs; ++u)
@@ -753,14 +753,14 @@ void Asura_Container_OutputState::GetChildInputState(const unsigned int uChildCo
     }
 }
 
+
+
+
+
+
 // match: 0x00F12740
 // Asura_Container_InputStateWithOverride::MergeOverride
 bool Asura_Container_InputStateWithOverride::MergeOverride(const Asura_Container_InputState &xInputOverride, const Asura_Container_OverrideFlags &xFlagMask)
-
-
-
-
-
 {
     bool bStateChanged = false;
 
@@ -803,14 +803,14 @@ bool Asura_Container_InputStateWithOverride::MergeOverride(const Asura_Container
     return bStateChanged;
 }
 
+
+
+
+
+
 // match: 0x00F12CA0
 // Asura_Container_InputStateWithOverride::ChangeState
 bool Asura_Container_InputStateWithOverride::ChangeState(Asura_Container_InputState &xState, Asura_Container_OverrideFlags &xOverrideFlags, const Asura_Container_InputState &xAppliedState)
-
-
-
-
-
 {
     bool bStateChanged = false;
 
@@ -860,11 +860,11 @@ bool Asura_Container_InputStateWithOverride::ChangeState(Asura_Container_InputSt
 
     return bStateChanged;
 }
+
+
 // match: 0x00F13010
 // Asura_Container_OverrideFlags::WriteToChunkStream
 void Asura_Container_OverrideFlags::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
-
-
 {
     xStream << m_uStateOverrideFlags;
 }
