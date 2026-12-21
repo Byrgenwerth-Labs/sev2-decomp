@@ -273,8 +273,8 @@ public:
     void SetStealthKillerGuid(unsigned int uGuid);
     void SetCarryState(Sniper2_CarryState eState);
     Sniper2_CarryState GetCarryState();
-    unsigned int GetCarryingBodyGuid() const;
-    unsigned int GetBeingCarriedByGuid() const;
+    // match: 0x014CFA50
+    unsigned int GetCarryingBodyGuid() const { return m_uCarryingBodyGuid; }
     virtual void OnBeginFalling(); // vtable +0xFC
     // match: 0x016737F0
     float GetCurrentNearFocusDistance() const { return m_fCurrNearFocusDistance; }
@@ -282,7 +282,7 @@ public:
     float GetCurrentFarFocusDistance() const { return m_fCurrFarFocusDistance; }
     void UpdateFocusDistances();
     Sniper2_Fall_Type GetFallType() const;
-
+    unsigned int GetBeingCarriedByGuid() const;
     // match: 0x01714EF0
     bool DoesFallAllowADSChange() { return m_fTimeFalling < s_fADSDropFallingTimeThreshold; }
     void SetCoverState(Sniper2_CoverState eState);

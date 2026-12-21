@@ -276,14 +276,14 @@ public:
 
 
 
-
-
+    // match: 0x014CFAE0
+    bool IsProned() const { return m_eActorStance == SNIPER2_PRONE; }
     // match: 0x01469030
     Sniper2_MovementSpeed GetMovementSpeed() const { return m_eMovementSpeed; }
     // match: 0x01469070
     void SetMovementSpeed(Sniper2_MovementSpeed eMovementSpeed) { m_eMovementSpeed = eMovementSpeed; }
-    bool IsCrouching() const;
-    bool IsProned() const;
+    // match: 0x014CFA90
+    bool IsCrouching() const { return m_eActorStance == SNIPER2_CROUCH; }
     bool IsStandUp() const;
     // match: 0x014690C0
     bool IsIncapacitated() const { return m_eActorStance == SNIPER2_INCAPACITATED; }
@@ -482,9 +482,14 @@ public:
     virtual void PostSpawnInitialise(const unsigned int uSpawnController, const unsigned int uSpawnPoint);
     bool AIActorHadNearMiss() const;
     void UpdatePlayerLightValue();
-    float GetPlayerLightValue() const;
+
+
+
+
     void SetDeadAnimHashID(unsigned int);
     unsigned int GetDeadAnimHashID() const;
+    // match: 0x014CFB30
+    float GetPlayerLightValue() const { return m_fPlayerLightValue; }
     void SetSkipUpdatingCheck(bool bVal);
     bool GetIsVehiclePassenger();
     void ClearVehiclePassengerFlag();
@@ -501,11 +506,6 @@ public:
     bool GetIsCarFrontPassenger() const { return m_bIsCarFrontPassenger; }
     bool GetIsCarBackPassenger1() const { return m_bIsCarBackPassenger1; }
     bool GetIsCarBackPassenger2() const { return m_bIsCarBackPassenger2; }
-
-
-
-
-
     // match: 0x015E9570
     void SetIsTankCommander(bool bVal) { m_bIsTankCommander = bVal; }
     // match: 0x015EED60
