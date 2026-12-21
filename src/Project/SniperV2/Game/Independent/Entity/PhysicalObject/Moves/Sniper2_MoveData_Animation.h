@@ -51,28 +51,28 @@ class Sniper2_ClientEntity_Actor;
 
 
 
-
-
-
-
-
-
-
 // vtable: 0x019E2528
 class Sniper2_MoveData_Animation : public Asura_MoveData_Animation {
 public:
+    Sniper2_MoveData_Animation(Sniper2_ClientEntity_Actor &xOwner, const unsigned int uAnimHash, const unsigned int uFlags, const unsigned int uPriority, const unsigned int uControllerGroupHash);
+    virtual void Reset();
+    virtual bool Start(const bool bLoopAtEnd, Asura_Animation &xAnimation);
+    virtual bool Update(const float fTimeStep);
+    virtual void StopLoopedAnims();
+
+    float GetParametricStartTime();
+    float GetParametricEndTime();
+
+    bool AlwaysReCalculateFinalMovementOffset() const;
+    void SetPlayInMovementGroup(bool bSet);
+    // match: 0x0159F160
+    bool GetPlayInMovementGroup() const { return m_bPlayInMovementGroup; }
+    void SetHoldStateOverride(Sniper2_MovementSpeed eSpeed, Sniper2_AimingState eAimingState, Sniper2_MovementState eMovementState, unsigned int uRegion, unsigned int uAnimIndex);
+    void ClearHoldStateOverride();
+    const Sniper2_Actor_AnimStateData *GetCurrentAnimStateOverride() const;
+    virtual void UpdateTweenData();
+
     struct HoldStateOverrideData {
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -91,20 +91,6 @@ public:
         /* 0x0010 */ unsigned int m_uAnimIndex;
         /* 0x0014 */ bool m_bUseOverride;
     };
-    Sniper2_MoveData_Animation(Sniper2_ClientEntity_Actor &xOwner, const unsigned int uAnimHash, const unsigned int uFlags, const unsigned int uPriority, const unsigned int uControllerGroupHash);
-    virtual void Reset();
-    virtual bool Start(const bool bLoopAtEnd, Asura_Animation &xAnimation);
-    virtual bool Update(const float fTimeStep);
-    virtual void StopLoopedAnims();
-    float GetParametricStartTime();
-    float GetParametricEndTime();
-    bool AlwaysReCalculateFinalMovementOffset() const;
-    void SetPlayInMovementGroup(bool bSet);
-    bool GetPlayInMovementGroup() const;
-    void SetHoldStateOverride(Sniper2_MovementSpeed eSpeed, Sniper2_AimingState eAimingState, Sniper2_MovementState eMovementState, unsigned int uRegion, unsigned int uAnimIndex);
-    void ClearHoldStateOverride();
-    const Sniper2_Actor_AnimStateData *GetCurrentAnimStateOverride() const;
-    virtual void UpdateTweenData();
 protected:
     /* 0x003C */ Sniper2_ClientEntity_Actor &m_xOwnerActor;
     /* 0x0040 */ Sniper2_MoveData_Animation::HoldStateOverrideData m_xHoldStateOverrideData;
@@ -116,6 +102,20 @@ protected:
 public:
     typedef Asura_MoveData_Animation PARENT;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

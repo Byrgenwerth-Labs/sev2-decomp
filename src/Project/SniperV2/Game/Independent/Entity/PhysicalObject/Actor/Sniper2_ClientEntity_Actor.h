@@ -291,10 +291,14 @@ public:
     bool IsBeginningEnterCover() const;
     bool IsEmergedFromCover() const;
     bool IsEmergedTop() const;
-    bool IsEmergedRight() const;
-    bool IsAtEndOfCover() const;
-    bool IsFacingRightInCover() const;
-    bool IsFacingLeftInCover() const;
+    // match: 0x015B88A0
+    bool IsEmergedRight() const { return GetCoverState(false) == SNIPER2_COVER_EMERGED_RIGHT; }
+    // match: 0x015BB270
+    bool IsAtEndOfCover() const { return GetCoverState(false) == SNIPER2_COVER_END_RIGHT || GetCoverState(false) == SNIPER2_COVER_END_LEFT; }
+    // match: 0x015B9E10
+    bool IsFacingRightInCover() const { return GetCoverState(false) == SNIPER2_COVER_FACE_RIGHT || GetCoverState(false) == SNIPER2_COVER_END_RIGHT; }
+    // match: 0x015BAA90
+    bool IsFacingLeftInCover() const { return GetCoverState(false) == SNIPER2_COVER_FACE_LEFT || GetCoverState(false) == SNIPER2_COVER_END_LEFT; }
     bool WasCoverFacingRightBeforeMove() const;
     bool WasCoverFacingLeftBeforeMove() const;
     // match: 0x015468B0
