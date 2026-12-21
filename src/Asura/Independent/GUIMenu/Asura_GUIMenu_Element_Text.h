@@ -112,3 +112,11 @@ private:
     Asura_DF_Font_Settings *m_pxDFSettings;
     typedef Asura_GUIMenu_Element_Base PARENT;
 };
+
+
+
+
+
+
+// match: 0x00FB4900
+inline void Asura_GUIMenu_Element_Text::SetFontByName(const Asura_String &xFontName) { SetFontByName(xFontName.GetString()); }
