@@ -252,16 +252,16 @@ inline Asura_GUIMenu_Menu_Page::DisplayPriority Asura_GUIMenu_Menu_Page::GetDisp
 // match: 0x00F9A960
 inline int Asura_GUIMenu_Menu_Page::ComparePriorities(Asura_GUIMenu_Menu_Page::DisplayPriority ePriorityA, Asura_GUIMenu_Menu_Page::DisplayPriority ePriorityB)
 {
-    // pdbx: partial lift (2 of 11 instructions unrecognised)
-    if (ePriorityA == ePriorityB) {
-        return 0;
-    }
-    if (ePriorityA < ePriorityB) {
-        // unrec +0x0032: or eax, 0xffffffff
-        // unrec +0x0035: jmp 0xf9a99c
-    }
+    if (ePriorityA == ePriorityB) return 0;
+    if (ePriorityA < ePriorityB) return -1;
     return 1;
-} // pdbx: the closing brace's line entry is line 258
+}
+
+
+
+
+
+
 // match: 0x00FB8A70
 inline void Asura_GUIMenu_Menu_Page::SetMinRenderPrioirty(Asura_GUIMenu_Menu_Page::DisplayPriority ePriority)
 {
