@@ -13,7 +13,7 @@ public:
     typedef C CollectionType;
     typedef T DataType;
     typedef Asura_IteratorTag_Bidirectional CategoryType;
-
+    // match: 0x00C93810
     Asura_ConstIterator_List(const THIS_CLASS &xOther)
         : m_pxCollection(xOther.m_pxCollection), m_pxCurrentNode(xOther.m_pxCurrentNode) {}
     THIS_CLASS &operator=(const THIS_CLASS &xOther)
@@ -170,7 +170,7 @@ private:
 
 
 
-
+// match: 0x00C93720
 template<class C, class T, class Node>
 Asura_ConstIterator_List<C, T, Node>::Asura_ConstIterator_List(const bool bValid, const CollectionType &xCollection)
     : m_pxCollection(&xCollection), m_pxCurrentNode(xCollection.GetFrontSentinel()->GetNext())
@@ -186,7 +186,7 @@ public:
     typedef C CollectionType;
     typedef T DataType;
     typedef Asura_IteratorTag_Bidirectional CategoryType;
-
+    // match: 0x00C92F20
     Asura_Iterator_List(const THIS_CLASS &xOther) : PARENT(xOther) {}
     THIS_CLASS &operator=(const THIS_CLASS &xOther)
     {

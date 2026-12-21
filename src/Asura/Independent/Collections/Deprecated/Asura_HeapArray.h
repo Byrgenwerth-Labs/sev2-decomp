@@ -92,7 +92,7 @@ private:
 
 
 
-
+// match: 0x00C23340
 template <class T>
 inline T &Asura_HeapArray<T>::operator[](const unsigned int uIndex)
 {
@@ -103,7 +103,7 @@ inline T &Asura_HeapArray<T>::operator[](const unsigned int uIndex)
 
     return xData;
 }
-
+// match: 0x00E6C160
 template <class T>
 inline const T &Asura_HeapArray<T>::operator[](const unsigned int uIndex) const
 {
@@ -114,7 +114,7 @@ inline const T &Asura_HeapArray<T>::operator[](const unsigned int uIndex) const
 
     return xData;
 }
-
+// match: 0x00C23290
 template <class T>
 inline unsigned int Asura_HeapArray<T>::Size() const
 {
@@ -125,7 +125,7 @@ inline unsigned int Asura_HeapArray<T>::Size() const
 }
 
 
-
+// match: 0x00C5BAD0
 template <class T>
 inline void Asura_HeapArray<T>::Clear()
 {
@@ -134,7 +134,7 @@ inline void Asura_HeapArray<T>::Clear()
     this->m_uArraySize = 0;
 }
 
-
+// match: 0x00C23000
 template <class T>
 inline void Asura_HeapArray<T>::SetSize(const unsigned int uSize)
 {
@@ -151,7 +151,7 @@ inline void Asura_HeapArray<T>::SetSize(const unsigned int uSize)
 
     ASURA_ASSERTF(NULL != this->m_ptArray, "Asura_HeapArray failed to allocate array of size %d items. (%d bytes)", uSize, uSize * sizeof(T));
 }
-
+// match: 0x00C5B7C0
 template <class T>
 inline void Asura_HeapArray<T>::Shrink(const unsigned int uSize)
 {
@@ -171,14 +171,14 @@ inline void Asura_HeapArray<T>::Shrink(const unsigned int uSize)
         this->Clear();
     }
 }
-
+// match: 0x00C90130
 template <class T>
 inline Asura_HeapArray<T>::Asura_HeapArray()
 {
     this->m_ptArray = NULL;
     this->m_uArraySize = 0;
 }
-
+// match: 0x00C90180
 template <class T>
 inline Asura_HeapArray<T>::~Asura_HeapArray()
 {

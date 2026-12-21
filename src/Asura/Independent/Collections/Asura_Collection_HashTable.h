@@ -523,7 +523,7 @@ inline bool Asura_Collection_HashTable<T1, T2, T3>::Insert(KeyParamType xKey, Da
     const unsigned int uBucket = InsertReturningBucket(xKey, xData);
     return uBucket < m_uBucketsSize;
 }
-
+// match: 0x00B84F20
 template <typename T1, typename T2, typename T3>
 inline typename Asura_Collection_HashTable<T1, T2, T3>::Iterator Asura_Collection_HashTable<T1, T2, T3>::InsertReturningIterator(KeyParamType xKey, DataParamType xData)
 {
