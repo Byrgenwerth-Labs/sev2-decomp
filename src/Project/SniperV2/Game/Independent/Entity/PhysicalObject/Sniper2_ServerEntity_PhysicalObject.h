@@ -24,7 +24,6 @@ class Sniper2_EntityDamage_ApplyToEntity;
 class Sniper2_EntityDamage_RequestVictim;
 class Sniper2_InventoryWeapon_RangedWeapon;
 class Sniper2_Inventory_System;
-
 // guess: SNIPER2_HEALTH_ITEM_TYPE: read by 107 modules; narrowest common header (141 readers)
 // pdbx: 0xF5DD, 4 bytes
 enum SNIPER2_HEALTH_ITEM_TYPE {
