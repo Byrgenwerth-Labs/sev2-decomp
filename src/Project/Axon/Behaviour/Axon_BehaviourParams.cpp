@@ -404,7 +404,7 @@ void Axon_BehaviourParams::CreateTreeFromChunkStream(Asura_Chunk_Stream &xStream
         if (pxBehaviourParams != NULL) {
 
             pxBehaviourParams->ReadFromChunkStream(xStream);
-        } else {
+        } else { // RULE-EXCEPTION: R17, the original's empty else sets the static scope and $LN numbering (reloc CRC)
         }
         return;
     }
