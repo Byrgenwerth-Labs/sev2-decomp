@@ -47,6 +47,43 @@ public:
     static void ReleaseStartPointInfo();
     static void ReleaseHintText();
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x01676250
     static void SetRecievedCheckpointData(bool bRecievedData) { s_bRecievedChecpointData = bRecievedData; }
     static bool GetRecievedCheckpointData();
