@@ -5,10 +5,10 @@
 #include "Core/BrainTypes/Axon_Project_Brain.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_ServerEntity_Actor.h"
-#include "Entity/PhysicalObject/Moves/Sniper2_Moves.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 #include "Physics/Asura_Physics_Object.h"
 #include "Rendering/Asura_Font_System.h"
-static float dbg_fOverLoadTimeout = 3.0f;
+
 
 
 
@@ -79,7 +79,7 @@ bool Sniper2_Behaviour_BTA_DropIncapacitatedAI::Activate()
 {
     bool bOk = PARENT::Activate();
 
-    if (GetProjectBrain().GetActorToRescueGuid() != 999u) {
+    if (GetProjectBrain().GetActorToRescueGuid() != ASURA_GUID_UNREGISTERED) {
 
         if (bOk) {
 
@@ -104,7 +104,7 @@ bool Sniper2_Behaviour_BTA_DropIncapacitatedAI::Activate()
 // match: 0x01487920
 void Sniper2_Behaviour_BTA_DropIncapacitatedAI::PerFrameUpdate(const float fTimeslice)
 {
-    if (GetProjectBrain().GetActorToRescueGuid() == 999u) {
+    if (GetProjectBrain().GetActorToRescueGuid() == ASURA_GUID_UNREGISTERED) {
 
         SetFinished(true);
         SetInError(true);
