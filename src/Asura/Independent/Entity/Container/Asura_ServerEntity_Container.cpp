@@ -2775,96 +2775,96 @@ void Asura_ServerEntity_Container::UpdateWaypointLinkBlocksOnActiveChange(const 
 Asura_Vector_3 Asura_ServerEntity_Container::GetAveragePhysicsPosition() const
 {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    Asura_Container_PhysicsParam axPhysicsParam[5];
-    Asura_Container_PhysicsParam *pxPhysicsData;
-    unsigned int u;
     Asura_Vector_3 xPosition(m_xPosition);
+
+
+
     const unsigned int uNumPhysicsParam = GetNumPhysicsParam();
     if (uNumPhysicsParam > 0u) {
+
+
         const unsigned int uNumToWrite = Asura_Maths::Min<unsigned int>(uNumPhysicsParam, 5);
-        pxPhysicsData = &axPhysicsParam;
+
+        Asura_Container_PhysicsParam axPhysicsParam[5];
+        Asura_Container_PhysicsParam *pxPhysicsData = axPhysicsParam;
+
         FillPhysicsParam(pxPhysicsData, uNumToWrite);
-        xPosition.Zero();
-        u = 0u;
-        for (; u < uNumToWrite; u = u + 1) {
+
+
+        if (pxPhysicsData == &axPhysicsParam[uNumToWrite]) {
+
+            xPosition.Zero();
+            for (unsigned int u = 0; u < uNumToWrite; ++u) {
+
+                xPosition += axPhysicsParam[u].m_xPosition;
+            }
+            xPosition /= static_cast<float>(uNumToWrite);
+
         }
     }
     return xPosition;
 }
+
+
+
+
+
+
+
 // match: 0x00F2D690
-bool Asura_ServerEntity_Container::ConvertToObjectSpace(unsigned int uUniqueID, const Asura_Vector_3 &xWorldPos, const Asura_Quat &xWorldOri, Asura_Vector_3 &xObjectRelativePos, Asura_Quat &xObjectRelativeOri) const
+bool Asura_ServerEntity_Container::ConvertToObjectSpace(const unsigned int uUniqueID, const Asura_Vector_3 &xWorldPos, const Asura_Quat &xWorldOri, Asura_Vector_3 &xObjectRelativePos, Asura_Quat &xObjectRelativeOri) const
 {
-    Asura_ClientEntity_Container *pxClient;
-    Asura_Quat xAnimQuat;
-    pxClient = Asura_ClientEntity_Container::FindEntity(GetGuid());
-    ASURA_ASSERTF(pxClient, "Couldn't find client entity %u", GetGuid()); // @L2820
-    if (pxClient == NULL) {
-        return false;
-    }
+
+
+    Asura_ClientEntity_Container *pxClient = Asura_ClientEntity_Container::FindEntity(GetGuid());
+    ASURA_ASSERTF(pxClient, "Couldn't find client entity %u", GetGuid());
+    if (!pxClient) return false;
+
     const Asura_Animation *pxAnimation = pxClient->GetAnimationFromUniqueID(uUniqueID);
-    ASURA_ASSERTF(pxAnimation, "Couldn't find animation for entity %u (unique ID %u)", GetGuid(), uUniqueID); // @L2824
-    if (pxAnimation == NULL) {
-        return false;
-    }
+    ASURA_ASSERTF(pxAnimation, "Couldn't find animation for entity %u (unique ID %u)", GetGuid(), uUniqueID);
+    if (!pxAnimation) return false;
+
     const Asura_Vector_3 &xAnimPos = pxAnimation->GetPosition();
-    xAnimQuat.x = pxAnimation->GetOrientQuat().x;
-    xAnimQuat.y = pxAnimation->GetOrientQuat().y;
-    xAnimQuat.z = pxAnimation->GetOrientQuat().z;
-    xAnimQuat.w = pxAnimation->GetOrientQuat().w;
-    pxAnimation->GetOrientQuat();
+    Asura_Quat xAnimQuat = pxAnimation->GetOrientQuat();
     xAnimQuat.Invert();
+
     xObjectRelativePos = xAnimQuat.RotateVector(xWorldPos - xAnimPos);
+    xObjectRelativeOri = xAnimQuat * xWorldOri;
+
     return true;
 }
+
+
+
 // match: 0x00F2D920
 const Asura_ContainerStateMachine *Asura_ServerEntity_Container::GetContainerStateMachine() const
 {
+    if (m_pxServerInstance) {
 
 
-
-
-
-
-
-    if (m_pxServerInstance != NULL) {
         const Asura_ServerContainerInstance_Collection *pxRootCollection = m_pxServerInstance->FindFromUniqueID_Collection(0u);
-        if (pxRootCollection != NULL) {
+        if (pxRootCollection) {
+
             const Asura_Container_Collection &xCollection = pxRootCollection->GetContainer();
             const Asura_ContainerStateMachine &xStateMachine = xCollection.GetStateMachine();
+
             return &xStateMachine;
+
         }
     } else {
+
+
         const Asura_Container *pxContainer = Asura_Container_System::FindContainer(m_uContainerHash);
-        if (pxContainer != NULL) {
-            if (pxContainer->GetClassification() == 3u) {
-                const Asura_Container_Collection *pxCollection = pxContainer;
-                return &pxCollection->GetStateMachine();
-            }
+        if (pxContainer && pxContainer->GetClassification() == AsuraContainerClass_Collection) {
+
+            const Asura_Container_Collection *pxCollection = static_cast<const Asura_Container_Collection *>(pxContainer);
+            return &pxCollection->GetStateMachine();
+
         }
     }
     return NULL;
 }
-// match: 0x00F2DA00
+#if 0
 void Asura_ServerEntity_Container::TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrient, const bool bInformClients)
 {
 
@@ -3801,3 +3801,4 @@ void Asura_ServerEntity_Container::DoRenderAIControlledDebugInfo()
 //   0x00F2E440  Asura_Container_ServerFunctor_UpdateStoredConstraintData::`scalar deleting destructor'  (no line entries)
 //   0x00F2E4B0  Asura_Container_ServerFunctor_UpdateStoredConstraintData::~Asura_Container_ServerFunctor_UpdateStoredConstraintData  (no line entries)
 //   0x018FEC70  `dynamic atexit destructor for 'Asura_ServerEntity_Container::s_xList''  (no line entries)
+#endif
