@@ -2507,3 +2507,345 @@ void Asura_Message_PhysicalObject_ClientUpdate::RegisterFields(Asura_NetMsg *pxN
     pxNetMsg->RegisterField("m_ucTextureAnimSequence", Asura_FieldType_uchar, reinterpret_cast<unsigned int>(&xDummy.m_ucTextureAnimSequence) - reinterpret_cast<unsigned int>(&xDummy), 8u, 1, Asura_Threshold_AnyChange, 0.0f); // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
 
 }
+
+
+
+
+// match: 0x00E3BF60
+void Asura_ServerEntity_PhysicalObject::HideForCutscene(bool bHide)
+{
+
+    Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_HIDEFORCUTSCENE, sizeof(unsigned char), 0, NULL);
+    unsigned char *pucHide = static_cast<unsigned char *>(pxMessage->GetData());
+    *pucHide = bHide ? 1 : 0;
+    pxMessage->To = 2;
+    pxMessage->From = GetGuid();
+    Asura_Network::Send(pxMessage, true, true);
+
+
+    HandleHideForCutscene(bHide);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00E3C050
+bool Asura_ServerEntity_PhysicalObject::LinkToParent(const unsigned int uParentGuid, const unsigned int uMarkerHash, const bool bWithPhysics)
+{
+
+    if (m_uParentGuid == ASURA_GUID_UNREGISTERED) {
+
+        Asura_Message *pxMessage = Asura_Network::CreateMessage(static_cast<unsigned short>(bWithPhysics ? ASURA_MSG_LINK_TO_PARENT_WITH_PHYSICS : ASURA_MSG_LINK_TO_PARENT), sizeof(Asura_Message_PhysicalObject_LinkToParent), 0, NULL);
+
+        if (!pxMessage) {
+
+            return false;
+
+        } else {
+
+            Asura_Message_PhysicalObject_LinkToParent *pxData = static_cast<Asura_Message_PhysicalObject_LinkToParent *>(pxMessage->GetData());
+
+            if (!pxData) {
+
+                return false;
+
+            } else {
+
+
+                m_uParentGuid = uParentGuid;
+                m_uParentMarkerHashID = uMarkerHash;
+                SetAttachedWithPhysicsFlag(bWithPhysics);
+
+
+                ASURA_ASSERTF(m_pxDynamicObject || !bWithPhysics, "Trying to attach with physics, but we don't have a physics object. Guid %u. NewParentGuid %u", GetGuid(), uParentGuid);
+                if (m_pxDynamicObject) {
+
+                    if (bWithPhysics) {
+
+
+
+                        m_ePhysicsTypeBeforeAttach = m_pxDynamicObject->GetType();
+                        m_pxDynamicObject->ChangeType(ASURA_PHYSICS_OBJECT_EXTERNALCONTROL);
+                        const Asura_ServerEntity_PhysicalObject *pxParent = FindEntity(uParentGuid);
+                        if (pxParent) {
+
+                            m_pxDynamicObject->SetHandleToIgnore(pxParent->GetPhysicsObjectHandle());
+                        }
+
+                    } else {
+
+                        m_pxDynamicObject->SetIgnore(true);
+                    }
+                }
+
+
+                pxData->SetParentGuid(uParentGuid);
+                pxData->SetMarkerHash(uMarkerHash);
+
+                pxMessage->UseGuaranteedDelivery();
+                Send(pxMessage, 2);
+                return true;
+            }
+        }
+
+    } else {
+
+        ASURA_ASSERTF(false, "Already have a parent - cannot link to another one. Guid %u, OldParentGuid %u, NewParentGuid %u", GetGuid(), GetParentGuid(), uParentGuid);
+        return false;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00E3C400
+bool Asura_ServerEntity_PhysicalObject::LinkToParent(const unsigned int uParentGuid, const Asura_Vector_3 &xBoneRelativePos, const Asura_Quat &xBoneRelativeOri, const unsigned int uBoneID, const unsigned int uUniqueID)
+{
+
+
+
+
+    ASURA_ASSERTF(!Asura_Network::IsExternalNetworkActive(), "this version of LinkToParent may break in networked games. Guid %u, NewParentGuid %u", GetGuid(), uParentGuid);
+
+    const bool bUniqueIDSet = uUniqueID != 0xFFFFFFFF;
+
+
+    if (m_uParentGuid == ASURA_GUID_UNREGISTERED) {
+
+        Asura_Message *pxMessage = NULL;
+        if (bUniqueIDSet) {
+
+            pxMessage = Asura_Network::CreateMessage(ASURA_MSG_LINK_TO_PARENT_BONE_RELATIVE_EXTENDED, sizeof(Asura_Message_PhysicalObject_LinkToParentBoneRelativeExtended), 0, NULL);
+
+        } else {
+
+            pxMessage = Asura_Network::CreateMessage(ASURA_MSG_LINK_TO_PARENT_BONE_RELATIVE, sizeof(Asura_Message_PhysicalObject_LinkToParentBoneRelative), 0, NULL);
+        }
+
+        if (!pxMessage) {
+
+            return false;
+
+        } else {
+
+            Asura_Message_PhysicalObject_LinkToParentBoneRelative *pxData = static_cast<Asura_Message_PhysicalObject_LinkToParentBoneRelative *>(pxMessage->GetData());
+
+            if (!pxData) {
+
+                return false;
+
+            } else {
+
+
+                m_uParentGuid = uParentGuid;
+                if (m_pxDynamicObject) {
+
+                    m_pxDynamicObject->SetIgnore(true);
+                }
+
+
+                pxData->SetParentGuid(uParentGuid);
+                pxData->SetBoneID(uBoneID);
+                pxData->SetPosition(xBoneRelativePos);
+                pxData->SetOrientation(xBoneRelativeOri);
+
+                if (bUniqueIDSet) {
+
+
+                    Asura_Message_PhysicalObject_LinkToParentBoneRelativeExtended *pxDataExtended = static_cast<Asura_Message_PhysicalObject_LinkToParentBoneRelativeExtended *>(pxMessage->GetData());
+                    pxDataExtended->SetUniqueID(uUniqueID);
+                }
+
+                pxMessage->UseGuaranteedDelivery();
+                Send(pxMessage, 2);
+                return true;
+            }
+        }
+
+    } else {
+
+        ASURA_ASSERTF(false, "Already have a parent - cannot link to another one. Guid %u, OldParentGuid %u, NewParentGuid %u", GetGuid(), GetParentGuid(), uParentGuid);
+        return false;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00E3C8B0
+bool Asura_ServerEntity_PhysicalObject::LinkToParent(const unsigned int uParentGuid, const unsigned int uMarkerHash, const unsigned int uBoneID, const Asura_Vector_3 &xPosition)
+{
+
+
+
+
+    ASURA_ASSERTF(!Asura_Network::IsExternalNetworkActive(), "this version of LinkToParent may break in networked games. Guid %u, NewParentGuid %u", GetGuid(), uParentGuid);
+
+
+    if (m_uParentGuid == ASURA_GUID_UNREGISTERED) {
+
+        Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_LINK_TO_PARENT_STICKY, sizeof(Asura_Message_PhysicalObject_LinkToParentSticky), 0, NULL);
+
+        if (!pxMessage) {
+
+            return false;
+
+        } else {
+
+            Asura_Message_PhysicalObject_LinkToParentSticky *pxData = static_cast<Asura_Message_PhysicalObject_LinkToParentSticky *>(pxMessage->GetData());
+
+            if (!pxData) {
+
+                return false;
+
+            } else {
+
+
+                m_uParentGuid = uParentGuid;
+                if (m_pxDynamicObject) {
+
+                    m_pxDynamicObject->SetIgnore(true);
+                }
+
+
+                pxData->SetParentGuid(uParentGuid);
+                pxData->SetMarkerHash(uMarkerHash);
+                pxData->SetBoneID(uBoneID);
+                pxData->SetPosition(xPosition);
+
+                pxMessage->UseGuaranteedDelivery();
+                Send(pxMessage, 2);
+                return true;
+            }
+        }
+
+    } else {
+
+        ASURA_ASSERTF(false, "Already have a parent - cannot link to another one. Guid %u, OldParentGuid %u, NewParentGuid %u", GetGuid(), GetParentGuid(), uParentGuid);
+        return false;
+    }
+}
