@@ -29,7 +29,7 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void Update(const float fTimeslice);
     virtual void Shutdown();
-    Sniper2_ServerEntity_Actor &GetOwnerActor() const;
+    Sniper2_ServerEntity_Actor &GetOwnerActor() const { return GetProjectBrain().GetActor(); }
     virtual void UpdatePositionAndDirection(Asura_Vector_3 &xPosition, Asura_Vector_3 &xDirection); // vtable +0x4C
     virtual void RenderDebugInfo();
     // match: 0x014BFA10
@@ -46,7 +46,7 @@ public:
     bool IsInVision(unsigned int uEntityGuid);
     unsigned int GetResolvedGuid(const unsigned int uGuid) const;
     bool GetClassificationAndPositions(const unsigned int uGuid, unsigned short &usClassification, Asura_Vector_3 &xPosition, Asura_Vector_3 &xEyePosition, Asura_Vector_3 &xUsToThreatVec, float &fUsToThreatDist) const;
-    bool ShouldDiscardOldKnowledge() const;
+    bool ShouldDiscardOldKnowledge() const { return GetProjectBrain().ShouldDiscardOldKnowledge(); }
     void OnPause();
     // match: 0x014C0AC0
     Axon_Project_Brain &GetProjectBrain() const { return static_cast<Axon_Project_Brain &>(GetBrain()); }
