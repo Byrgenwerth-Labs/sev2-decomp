@@ -9,6 +9,26 @@ template <typename T> class Asura_Hashed_List;
 class Asura_OBB;
 class Asura_Vector_3;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x1592B, 88 bytes, vtable 0x01958B58
 class Asura_ServerEntity_MultiDamageVolume : public Asura_ServerEntity_Activatable {
 public:
@@ -23,6 +43,11 @@ public:
     /* 0x0028 */ int m_iListFlags;
     bool Overlaps(const Asura_Bounding_Box &xBox);
     bool Contains(const Asura_Vector_3 &xPos) const;
+
+
+
+
+
     // match: 0x01527270
     bool IntersectsOBB(const Asura_OBB &xOBB) const { return m_pxVolumeGroup->IntersectsOBB(xOBB); }
     void SetPhysicalObjectParentGuid(const unsigned int);
@@ -30,6 +55,18 @@ public:
     void UpdatePreviousParentObjectPosition();
     virtual void RenderDebugInfo();
     static void DoRenderDebugInfo();
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00E85080
     static const Asura_Hashed_List<Asura_ServerEntity_MultiDamageVolume> *GetList() { return &s_xList; }
     static Asura_ServerEntity_MultiDamageVolume *FindEntity(unsigned int);
@@ -38,6 +75,8 @@ protected:
     virtual void ApplyDamage(); // vtable +0x90
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+
+
     // match: 0x00E84080
     virtual void MakeClientUpdateMessage() {}
     /* 0x002C */ Asura_VolumeGroup *m_pxVolumeGroup;
