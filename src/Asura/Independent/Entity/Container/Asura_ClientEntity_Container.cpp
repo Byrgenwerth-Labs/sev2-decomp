@@ -18,8 +18,8 @@
 #include "Rendering/Asura_Render.h"
 #include "Rendering/Asura_Primitive_Render.h"
 #include "Entity/PhysicalObject/Asura_ApplyForce_Messages.h"
-
-
+#include "Animation/Asura_AnimationAttachment.h"
+#include "Animation/Asura_Hierarchy.h"
 
 
 
@@ -2291,100 +2291,100 @@ void Asura_ClientEntity_Container::ApplyRotationalImpulse(const Asura_Euler_3 &x
 
 
 
-#if 0
+
+
 
 // match: 0x00ED0F90
-// Asura_ClientEntity_Container::LinkAnimation_BoneRelativeObjectSpace
 bool Asura_ClientEntity_Container::LinkAnimation_BoneRelativeObjectSpace(Asura_Animation *pxChildAnimation, const Asura_Vector_3 &xObjectSpacePos, const Asura_Quat &xObjectSpaceOri, int iBoneID, unsigned int uUniqueID, bool bDeleteWithParent)
 {
-    // pdbx: partial lift (34 of 202 instructions unrecognised)
-    static unsigned char ucIgnore;
-    const bool bSetupOK;
-    Asura_ClientContainerInstance *pxInstance;
-    Asura_Animation *pxParentAnimation;
-    const bool bOk;
-    Asura_Container_LinkedAnim_Data xTemp;
     ASURA_ASSERT(pxChildAnimation, "Child animation is null, can't link.");
-    if (pxChildAnimation == NULL) {
+    if (pxChildAnimation == NULL) return false;
+
+    if (uUniqueID == uASURA_CONTAINER_UNIQUE_ID_INVALID) {
+
+        ASURA_ASSERTF(0, "Can't link anim to container. Invalid Unique ID (parent entity %u)", GetGuid());
         return false;
     }
-    if (uUniqueID == -1) {
-        AsuraAssert_CheckForInitialise();
-        if (ucIgnore != g_ucAssertIgnoreCounter && (1 & 1) != 0) {
-            bSetupOK = Asura_AssertfSetup("c:\\sourcecode\\asura_root\\asura\\independent\\entity\\container\\asura_cliententity_container.cpp", 2299 + 6, "0", &ucIgnore);
-            if (bSetupOK) {
-                // unrec +0x00CE: mov ecx, dword ptr [eax + 4]
-                // unrec +0x00D1: mov edx, dword ptr [ecx + 4]
-                // unrec +0x00D7: lea ecx, [eax + edx + 4]
-                // unrec +0x00DB: call 0xb249d4
-                // unrec +0x00E0: push eax
-                // unrec +0x00E6: call 0xaff8c8
-                // unrec +0x00EE: movzx ecx, al
-                // unrec +0x00F1: test ecx, ecx
-                // unrec +0x00F3: je 0xed1086
-                // unrec +0x00F5: int3
+
+
+
+
+    ASURA_ASSERT(!bDeleteWithParent, "bDeleteWithParent is not fully supported!");
+
+    if (m_pxInstance) {
+
+        Asura_ClientContainerInstance *pxInstance = m_pxInstance->FindFromUniqueID(uUniqueID);
+        if (pxInstance) {
+
+            Asura_Animation *pxParentAnimation = pxInstance->GetAnimation();
+
+
+            if (pxParentAnimation && pxParentAnimation->GetSkin(0) && pxParentAnimation->GetSkin(0)->NumberOfBones > iBoneID) {
+
+
+
+
+
+
+                const bool bOk = pxParentAnimation->LinkAnimation_BoneRelativeObjectSpace(pxChildAnimation, xObjectSpacePos, xObjectSpaceOri, iBoneID, bDeleteWithParent, NULL);
+
+                if (bOk && !bDeleteWithParent) {
+
+
+
+
+                    Asura_Container_LinkedAnim_Data xTemp(pxChildAnimation, xObjectSpacePos, xObjectSpaceOri, iBoneID, uUniqueID);
+                    m_xLinkedAnimStorage.Push_Front(xTemp);
+                }
+                return bOk;
             }
         }
-        return false;
     }
-    ASURA_ASSERT(!bDeleteWithParent, "bDeleteWithParent is not fully supported!");
-    if (m_pxInstance != NULL) {
-        pxInstance = m_pxInstance->FindFromUniqueID(uUniqueID);
-        if (pxInstance != NULL) {
-            pxParentAnimation = pxInstance->GetAnimation();
-            if (pxParentAnimation != NULL) {
-                if (pxParentAnimation->GetSkin(0u)) {
-                    pxParentAnimation->GetSkin(0u);
-                    if (pxParentAnimation->GetSkin(0u)->NumberOfBones > iBoneID) {
-                        bOk = pxParentAnimation->LinkAnimation_BoneRelativeObjectSpace(pxChildAnimation, xObjectSpacePos, xObjectSpaceOri, iBoneID, bDeleteWithParent, 0);
-                        if (bOk && !bDeleteWithParent) {
-                            // unrec +0x0200: sub esp, 0x10
-                            // unrec +0x0203: mov eax, esp
-                            // unrec +0x0205: mov ecx, dword ptr [edx]
-                            // unrec +0x0207: mov dword ptr [eax], ecx
-                            // unrec +0x0209: mov ecx, dword ptr [edx + 4]
-                            // unrec +0x020C: mov dword ptr [eax + 4], ecx
-                            // unrec +0x020F: mov ecx, dword ptr [edx + 8]
-                            // unrec +0x0212: mov dword ptr [eax + 8], ecx
-                            // unrec +0x0215: mov edx, dword ptr [edx + 0xc]
-                            // unrec +0x0218: mov dword ptr [eax + 0xc], edx
-                            // unrec +0x021B: sub esp, 0xc
-                            // unrec +0x021E: mov ecx, esp
-                            // unrec +0x0224: call 0xb0a4b2
-                            // unrec +0x0230: call 0xae372c
-                            m_xLinkedAnimStorage.Push_Front(xTemp);
-                        }
-                        return bOk;
-                    }
+
+    ASURA_ASSERTF(false, "Failed to link to child entity %u.", GetGuid());
+    return false;
+}
+
+// match: 0x00ED1420
+Asura_AnimationAttachment_Animation *Asura_ClientEntity_Container::LinkAnimation(Asura_Animation *pxChildAnimation, unsigned int uMarker)
+{
+    ASURA_ASSERT(pxChildAnimation, "Child animation is null, can't link.");
+    if (pxChildAnimation == NULL) return NULL;
+
+    if (m_pxInstance) {
+
+        Asura_ClientContainerInstance *pxInstance = m_pxInstance->FindByMarker(uMarker);
+        if (pxInstance) {
+
+            Asura_Animation *pxParentAnimation = pxInstance->GetAnimation();
+            if (pxParentAnimation) {
+
+                Asura_AnimationAttachment_Animation *pxAttachment = new Asura_AnimationAttachment_Animation(pxChildAnimation, false);
+
+                if (pxAttachment->LinkAttachment(pxParentAnimation, uMarker, false)) {
+
+                    pxInstance->OnAttachedTo();
+
+                    Asura_Container_LinkedAnim_Data xTemp(pxChildAnimation, uMarker, pxAttachment);
+                    m_xLinkedAnimStorage.Push_Front(xTemp);
+                    return pxAttachment;
+
+                } else {
+
+                    delete pxAttachment;
                 }
             }
         }
     }
-    AsuraAssert_CheckForInitialise();
-    if (ucIgnore != g_ucAssertIgnoreCounter && (1 & 1) != 0) {
-        bSetupOK = Asura_AssertfSetup("c:\\sourcecode\\asura_root\\asura\\independent\\entity\\container\\asura_cliententity_container.cpp", 2299 + 45, "false", &ucIgnore);
-        if (bSetupOK) {
-            // unrec +0x029A: mov ecx, dword ptr [eax + 4]
-            // unrec +0x029D: mov edx, dword ptr [ecx + 4]
-            // unrec +0x02A3: lea ecx, [eax + edx + 4]
-            // unrec +0x02A7: call 0xb249d4
-            // unrec +0x02AC: push eax
-            // unrec +0x02B2: call 0xaff8c8
-            // unrec +0x02BA: movzx ecx, al
-            // unrec +0x02BD: test ecx, ecx
-            // unrec +0x02BF: je 0xed1252
-            // unrec +0x02C1: int3
-        }
-    }
-    return false;
-} // pdbx: the closing brace's line entry is line 2346
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::LinkAnimation is line 2350, but line 2380 is the first free one
-// match: 0x00ED1420
-// Asura_ClientEntity_Container::LinkAnimation
-Asura_AnimationAttachment_Animation *Asura_ClientEntity_Container::LinkAnimation(Asura_Animation *pxChildAnimation, unsigned int uMarker)
-{
-    // pdbx: partial lift (10 of 167 instructions unrecognised)
-    Asura_ClientContainerInstance *pxInstance;
+
+    ASURA_ASSERTF(false, "Failed to link to child entity %u.", GetGuid());
+    return NULL;
+}
+
+
+
+#if 0
+
     Asura_Animation *pxParentAnimation;
     Asura_AnimationAttachment_Animation *pxAttachment;
     static unsigned char ucIgnore;
