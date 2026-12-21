@@ -18,7 +18,7 @@
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
 #include "Rendering/Asura_Font_System.h"
-
+#include "Animation/Asura_Animation_BlendError_LogEntry.h"
 const unsigned int Sniper2_Behaviour_Movement::uCURRENT_CHUNK_VERSION = 1000;
 
 // data: 0x019CA344
@@ -42,30 +42,30 @@ static float dbg_fSpeedSquaredForReresolve = 0.001f;
 static float dbg_fCollisionAvoidLookAheadBoost = 2.0f;
 // data: 0x01A31938
 static float dbg_fHeightDownTest = 2.5f;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "Animation/Asura_Animation_BoneDataModifier.h"
+#include "Animation/Asura_AnimationBlend.h"
+#include "Animation/Asura_AnimationController.h"
+#include "Animation/Asura_AnimationController_Animation.h"
+#include "Animation/Asura_AnimationController_Group.h"
+#include "Animation/IK/Asura_Animation_IK_Solver.h"
+#include "Blueprint/Asura_Blueprint_System.h"
+#include "Collections/Asura_Collection_ArrayWrapper.h"
+#include "Core/Asura_AABB_Tree.h"
+#include "Core/Asura_Graph.h"
+#include "Core/Asura_Graph_Store.h"
+#include "Core/Asura_KDTree.h"
+#include "Core/Asura_MaterialFlags.h"
+#include "Core/Asura_Scheduler.h"
+#include "Core/Asura_TextureManagement.h"
+#include "Core/MetaElements/Asura_MetaTag_ReferenceList.h"
+#include "Entity/Asura_Entity_StaticMessageBlock.h"
+#include "Entity/Asura_StaticMessage_System.h"
+#include "Entity/Asura_StaticMessageBlock.h"
+#include "Entity/Container/Asura_Container_UID.h"
+#include "Entity/Locations/Asura_ServerEntity_Node.h"
+#include "Entity/Locations/OrientedNode/Asura_ServerNode_OrientedNode.h"
+#include "Entity/PhysicalObject/Asura_PhysicalObject_BrainInterface.h"
+#include "Mesh/Asura_Mesh.h"
 // match: 0x01467960
 Sniper2_LinkTraverser_Standard::Sniper2_LinkTraverser_Standard()
 {
@@ -702,8 +702,8 @@ void Sniper2_Behaviour_Movement::ResetCollisionAvoidanceIfRequired()
         }
     }
 }
-
 // match: 0x0146B6E0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Behaviour_Movement::ExtrudeAvoidPositions(unsigned int &uNumberOfAvoidPositions, Asura_AVector3 *pxPositions)
 {
     if (uNumberOfAvoidPositions == 2u) {
