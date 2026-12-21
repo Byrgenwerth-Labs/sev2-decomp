@@ -1573,21 +1573,21 @@ void Asura_NetMsg_System::SendFullUpdate(unsigned short usMsgID, unsigned short 
 // Asura_NetMsg_System::GetNetMsgLodThreshold
 float Asura_NetMsg_System::GetNetMsgLodThreshold(unsigned int uThreshold)
 {
-    static unsigned char ucIgnore;
     ASURA_ASSERT(uThreshold < uASURA_NETMSG_NUM_LOD_THRESHOLDS, "Invalid threshold");
     if (uThreshold >= 4u) { return 0.0f;
     } return Asura_NetMsg_System::s_afNetMsgLodThresholds[uThreshold];
 }
+
 // match: 0x01054DE0
 void Asura_NetMsg_System::SetNetMsgLodThresholdFromDistance(unsigned int uThreshold, float fDistance)
 {
-    static unsigned char ucIgnore;
     ASURA_ASSERT(uThreshold < uASURA_NETMSG_NUM_LOD_THRESHOLDS, "Invalid threshold");
     if (uThreshold >= 4u) {
         return;
     }
     Asura_NetMsg_System::s_afNetMsgLodThresholds[uThreshold] = fDistance * fDistance;
 }
+
 
 
 // match: 0x01054EA0
@@ -3274,7 +3274,6 @@ Asura_NetMsg_MasterInstance::Asura_NetMsg_MasterInstance(unsigned int uGuid, con
 
 {
     unsigned int uDataSize;
-    static unsigned char ucIgnore;
     unsigned int u;
     g_uFullUpdateBatchSize = GetHeaderSize() + g_uFullUpdateBatchSize + pxNetMsg->GetMaxSendDataSize();
     if (g_uFullUpdateBatchSize >= dbg_uMaxFullUpdateBatchSize) {
@@ -3327,6 +3326,7 @@ Asura_NetMsg_MasterInstance::Asura_NetMsg_MasterInstance(unsigned int uGuid, con
 
     pxNetMsg->AddToMasterInstanceList(this);
 }
+
 // match: 0x0105C690
 // Asura_NetMsg_MasterInstance::~Asura_NetMsg_MasterInstance
 Asura_NetMsg_MasterInstance::~Asura_NetMsg_MasterInstance()
@@ -3618,7 +3618,6 @@ void Asura_NetMsg_SlaveInstance::SendMessageA(const unsigned char *pucData, floa
 
 {
     Asura_Message *pxMessage;
-    static unsigned char ucIgnore;
     pxMessage = Asura_Network::CreateMessage(m_pxNetMsg->GetMsgID(), m_pxNetMsg->GetDataSize(), m_pxNetMsg->GetEntityClassification(), pucData);
     ASURA_ASSERT(pxMessage, "Couldn't create message!");
     if (pxMessage != NULL) {
@@ -3638,13 +3637,13 @@ void Asura_NetMsg_SlaveInstance::SendMessageA(const unsigned char *pucData, floa
 
 
 
+
 // match: 0x0105D600
 // Asura_NetMsg_Data_CompressedNormal::To16Bits
 void Asura_NetMsg_Data_CompressedNormal::To16Bits(const Asura_Vector_3 &xIn, unsigned short *pusOut)
 {
 
     unsigned short usOut; float fZ;
-    static unsigned char ucIgnore;
     float fY; float fX;
     usOut = 0;
     fZ = xIn.z;
@@ -3672,6 +3671,7 @@ void Asura_NetMsg_Data_CompressedNormal::To16Bits(const Asura_Vector_3 &xIn, uns
     fX = fX * 16.0f;
     *pusOut = usOut;
 }
+
 // match: 0x0105D9E0
 // Asura_NetMsg_Data_CompressedNormal::From16Bits
 void Asura_NetMsg_Data_CompressedNormal::From16Bits(unsigned short usIn, Asura_Vector_3 *pxOut)
@@ -3714,7 +3714,6 @@ void Asura_NetMsg_Data_CompressedNormal::To24Bits(const Asura_Vector_3 &xIn, uns
 {
 
     float fX; unsigned int uX;
-    static unsigned char ucIgnore;
     float fY; unsigned int uY; float fZ; unsigned int uZ;
     uX = 0u;
     fX = xIn.x;
@@ -3744,6 +3743,7 @@ void Asura_NetMsg_Data_CompressedNormal::To24Bits(const Asura_Vector_3 &xIn, uns
     fZ = fZ * 128.0f;
     pucOut[2] = static_cast<unsigned char>(uZ);
 }
+
 // match: 0x0105DEC0
 // Asura_NetMsg_Data_CompressedNormal::From24Bits
 void Asura_NetMsg_Data_CompressedNormal::From24Bits(const unsigned char *pucIn, Asura_Vector_3 *pxOut)
@@ -4299,7 +4299,6 @@ void Asura_NetMsg_TestClass_Approximations::ChangeAllFields()
 
 {
 
-    static unsigned char ucIgnore;
     Asura_NetMsg_TestClass_Approximations xOther(*this);
     GetRandomCompressedPosition(m_xCompressedVector3);
     ASURA_ASSERT(fAPPROX_FLOAT_4BIT_THRESHOLD * 2.f < 1.0f, "invalid threshold");
@@ -4315,6 +4314,7 @@ void Asura_NetMsg_TestClass_Approximations::ChangeAllFields()
     GetRandomCompressedPosition(m_xCompressedPositionOrZero);
     GetRandomCompressedQuat(m_xCompressedQuatOrIdentity);
 }
+
 // vtable: 0x0197F1F8
 class ExactTestsNetMsgTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public:
 
