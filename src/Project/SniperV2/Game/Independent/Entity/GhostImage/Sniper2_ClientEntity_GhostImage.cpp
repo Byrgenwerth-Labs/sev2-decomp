@@ -1,12 +1,3 @@
-// data: 0x01A369F8
-static float xALBEDO_ALPHA_MODIFIER = 1.0f;
-// data: 0x01A369FC
-static unsigned int uSKIN_EFFECT_BPHASH = 0x8DA90F41u;
-// data: 0x01A36A00
-static float dbg_fDistToPlayerThreshold = 2.0f;
-
-
-
 #include "Entity/GhostImage/Sniper2_ClientEntity_GhostImage.h"
 #include "Entity/GhostImage/Sniper2_Message_GhostImage.h"
 #include "Entity/Sniper2_Entity_Classification.h"
@@ -19,6 +10,15 @@ static float dbg_fDistToPlayerThreshold = 2.0f;
 #include "Network/Asura_Message.h"
 #include "Animation/Asura_Animation.h"
 #include "Blueprint/Asura_Blueprint.h"
+
+
+
+
+
+
+
+
+
 // data: 0x01A369F4
 unsigned int Sniper2_ClientEntity_GhostImage::s_uGhostImage = 0xBE3800A6u;
 
@@ -34,12 +34,12 @@ unsigned int Sniper2_ClientEntity_GhostImage::s_uGhostImage = 0xBE3800A6u;
 Asura_Hashed_List<Sniper2_ClientEntity_GhostImage> Sniper2_ClientEntity_GhostImage::s_xList(2);
 // data: 0x01E66150
 static Asura_RGBA xALBEDO_MODIFIER_BUDDYIMAGE(1.0f, 0.0f, 0.0f, 1.0f);
-
-
-
-
-
-
+// data: 0x01A369F8
+static float xALBEDO_ALPHA_MODIFIER = 1.0f;
+// data: 0x01A369FC
+static unsigned int uSKIN_EFFECT_BPHASH = 0x8DA90F41u;
+// data: 0x01A36A00
+static float dbg_fDistToPlayerThreshold = 2.0f;
 
 
 
@@ -48,14 +48,14 @@ static Asura_RGBA xALBEDO_MODIFIER_BUDDYIMAGE(1.0f, 0.0f, 0.0f, 1.0f);
 Sniper2_ClientEntity_GhostImage::Sniper2_ClientEntity_GhostImage(unsigned short uClassification)
     : Asura_Entity(uClassification, ASURA_GUID_UNREGISTERED), Asura_Entity_Renderable(uClassification), m_bIsVisible(false), m_bCanRender(false), m_bCopyAnim(true), m_bJustCreated(false)
 {
-    Sniper2_ClientEntity_GhostImage::s_xList.AddToList(this, true);
+    s_xList.AddToList(this, true);
 }
 // match: 0x01643D20
 Sniper2_ClientEntity_GhostImage::~Sniper2_ClientEntity_GhostImage()
 {
     delete m_xAnimProjectData.GetAnimation();
 
-    Sniper2_ClientEntity_GhostImage::s_xList.RemoveFromList(this);
+    s_xList.RemoveFromList(this);
     RemoveFromUpdateableClientList(this);
 }
 // match: 0x01643EA0
@@ -71,8 +71,8 @@ Asura_Entity *Sniper2_ClientEntity_GhostImage::Create(const Asura_Message *pxMsg
 void Sniper2_ClientEntity_GhostImage::Update()
 {
     if (m_bIsVisible) {
-        Asura_Animation *pxAnim;
-        pxAnim = m_xAnimProjectData.GetAnimation();
+
+        Asura_Animation *pxAnim = m_xAnimProjectData.GetAnimation();
         if (pxAnim != NULL) {
 
 
@@ -86,8 +86,8 @@ void Sniper2_ClientEntity_GhostImage::Update()
         }
 
         if (Sniper2_Game_Core::GetPlayer() != NULL) {
-            Sniper2_ClientEntity_Actor *pxPlayer;
-            pxPlayer = Sniper2_ClientEntity_Actor::FindEntity(Sniper2_Game_Core::GetPlayer()->GetPuppetGuid());
+
+            Sniper2_ClientEntity_Actor *pxPlayer = Sniper2_ClientEntity_Actor::FindEntity(Sniper2_Game_Core::GetPlayer()->GetPuppetGuid());
             if (pxPlayer != NULL) {
 
 
@@ -124,10 +124,10 @@ void Sniper2_ClientEntity_GhostImage::Update()
     }
 }
 // match: 0x01644340
-// stop: incomplete: needs src/Project/SniperV2/Game/Independent/SpecialFX/Pfx/Sniper2_PFX_SkinEffect.h
+// stop: incomplete: L131-133, if (GetSkinEffect()->GetPFXEffect() != NULL) GetPFXEffect()->UpdatePosition(GetAnimation()), need class Sniper2_PFX_SkinEffect (SpecialFX/Pfx/Sniper2_PFX_SkinEffect.h, not in src/)
 void Sniper2_ClientEntity_GhostImage::PlaySkinEffect() {
-    if (m_xAnimProjectData.GetSkinEffect() != NULL)
-    {
+    if (m_xAnimProjectData.GetSkinEffect() != NULL) {
+
 
 
 
@@ -143,8 +143,8 @@ bool Sniper2_ClientEntity_GhostImage::HandleMessage(const Asura_Message *pxMsg)
         switch (pxMsg->GetMsgID()) {
         case ASURA_MSG_CLIENTUPDATE:
         {
-            const Sniper2_Message_GhostImage_ClientUpdate *pxData;
-            pxData = static_cast<const Sniper2_Message_GhostImage_ClientUpdate *>(pxMsg->GetData());
+
+            const Sniper2_Message_GhostImage_ClientUpdate *pxData = static_cast<const Sniper2_Message_GhostImage_ClientUpdate *>(pxMsg->GetData());
             if (pxData != NULL) {
 
                 m_uOwnerGuid = pxData->m_uOwnerGuid;
@@ -168,15 +168,15 @@ bool Sniper2_ClientEntity_GhostImage::HandleMessage(const Asura_Message *pxMsg)
                             m_xAnimProjectData.GetSkinEffect()->Reset(true);
                         }
                     }
-                    Sniper2_ClientEntity_Actor *pxClient;
-                    pxClient = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
+
+                    Sniper2_ClientEntity_Actor *pxClient = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
                     if (pxClient != NULL) {
 
 
 
                         if (m_xAnimProjectData.GetAnimation() == NULL) {
-                            Asura_Animation *pxNewAnim;
-                            pxNewAnim = new Asura_Animation(pxClient->GetSkinHashIDByIndex(0u));
+
+                            Asura_Animation *pxNewAnim = new Asura_Animation(pxClient->GetSkinHashIDByIndex(0u));
                             pxNewAnim->SetParentEntity(GetGuid());
                             m_xAnimProjectData.SetAnimation(pxNewAnim);
                         }
@@ -201,14 +201,14 @@ bool Sniper2_ClientEntity_GhostImage::HandleMessage(const Asura_Message *pxMsg)
                         m_xAnimProjectData.GetAnimation()->GetRootControllerGroup().HandleMessage(Asura_AnimationController::PAUSE_MSG, NULL);
 
 
-                    if (m_xAnimProjectData.GetSkinEffect() == NULL) {
+                        if (m_xAnimProjectData.GetSkinEffect() == NULL) {
 
-                        const Asura_Blueprint *pxBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0xBE07CD4E, uSKIN_EFFECT_BPHASH);
-                        if (pxBlueprint != NULL) {
+                            const Asura_Blueprint *pxBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0xBE07CD4E, uSKIN_EFFECT_BPHASH);
+                            if (pxBlueprint != NULL) {
 
-                            m_xAnimProjectData.CreateSkinEffectFromBlueprint(*pxBlueprint, m_xAnimProjectData.GetAnimation());
+                                m_xAnimProjectData.CreateSkinEffectFromBlueprint(*pxBlueprint, m_xAnimProjectData.GetAnimation());
+                            }
                         }
-                    }
                     }
 
                 } else {
@@ -232,8 +232,8 @@ bool Sniper2_ClientEntity_GhostImage::HandleMessage(const Asura_Message *pxMsg)
 // match: 0x016449A0
 void Sniper2_ClientEntity_GhostImage::GetLineOfSightAABB(Asura_Bounding_Box &xAABB) const
 {
-    if (m_xAnimProjectData.GetAnimation() != NULL)
-    {
+    if (m_xAnimProjectData.GetAnimation() != NULL) {
+
         m_xAnimProjectData.GetAnimation()->SetPositionAndOrientation(m_xCurrentPosition, m_xCurrentOrientation);
         m_xAnimProjectData.GetAnimation()->GetCoarseBoundingBox(xAABB);
     }
@@ -242,10 +242,10 @@ void Sniper2_ClientEntity_GhostImage::GetLineOfSightAABB(Asura_Bounding_Box &xAA
 // match: 0x01644A40
 void Sniper2_ClientEntity_GhostImage::SetAlbedoModifier(const Asura_Animation *const pxAnim, const unsigned int uContext, Asura_RGBA &xColour)
 {
-    Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_GhostImage> xIter(Sniper2_ClientEntity_GhostImage::s_xList, true);
+    Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_GhostImage> xIter(s_xList, true);
     while (!xIter.Done()) {
-        const Sniper2_ClientEntity_GhostImage *pxGhostImage;
-        pxGhostImage = xIter.GetCurrent();
+
+        const Sniper2_ClientEntity_GhostImage *pxGhostImage = xIter.GetCurrent();
         xIter.Next();
 
         if (pxAnim == pxGhostImage->m_xAnimProjectData.GetAnimation() && Sniper2_Game_Core::GetPlayer() != NULL) {
