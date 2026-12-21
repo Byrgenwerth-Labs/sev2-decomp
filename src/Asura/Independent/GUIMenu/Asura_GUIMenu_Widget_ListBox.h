@@ -20,11 +20,121 @@ class Asura_GUIMenu_Widget_ListBox;
 struct Asura_Message_GUIMenu_Notify;
 class Asura_String;
 class Asura_Vector_2;
+class Asura_GUIMenu_Element_Text;
+class Asura_GUIMenu_Element_Animation;
 
-// pdbx: 0x24947, 276 bytes, vtable 0x019706E0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x019706E0
 class Asura_GUIMenu_Widget_ListBoxEntry : public Asura_GUIMenu_Widget_Base {
-public:
     typedef Asura_GUIMenu_Widget_Base PARENT;
+public:
     Asura_GUIMenu_Widget_ListBoxEntry();
     virtual ~Asura_GUIMenu_Widget_ListBoxEntry();
     virtual bool AddToThisContainer(Asura_GUIMenu_Root *pxObject);
@@ -32,12 +142,17 @@ public:
     virtual void ChildIDChanged(unsigned int uOldID, unsigned int uNewID);
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion);
     virtual Asura_GUIMenu_Root *GetParentObjectForIDGeneration() const;
-    virtual bool OnDeInit(const Asura_Message_GUIMenu_Notify *pxMessage);
+
+
+    // match: 0x00FD0090
+    virtual bool OnDeInit(const Asura_Message_GUIMenu_Notify *pxMessage) { return false; }
     bool IsEntryTemplate() const;
     bool IsDefaultEntryTemplate() const;
     bool PopulateElements(unsigned int uEntry, const Asura_GUIMenu_Widget_ListBoxEntry &xTemplate);
     void SetParentListBox(Asura_GUIMenu_Widget_ListBox *pxParent);
-    bool HasDataChanged() const;
+
+    // match: 0x00FD0E10
+    bool HasDataChanged() const { return m_bDataChanged; }
     static void AddTextElementCallback(const wchar_t *wszPopulationData);
     void AddTextElement(const wchar_t *pwszTextString);
     static void AddImageElementOldCallback(const wchar_t *wszPopulationData);
@@ -50,7 +165,18 @@ public:
     virtual bool GetCropRectForChildren(Asura_Bounding_Rectangle &xBounds) const;
 protected:
     static void VisibilityCallback(const wchar_t *wszOutput);
-    virtual void SetupDefaultElements();
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00FD00D0
+    virtual void SetupDefaultElements() { }
     bool ShouldUsePopulationFunction(const Asura_GUIMenu_ConsoleCmd *pxPopFunction) const;
     Asura_GUIMenu_ConsoleCmd *GetPopulationFunctionForItem(unsigned int uItem) const;
     Asura_GUIMenu_Element_Base *GetElementToPopulate(Asura_GUIMenu_Element_Base *pxTemplateElement);
@@ -67,7 +193,36 @@ protected:
     static bool s_bVisibileFromCallback;
 };
 
-// pdbx: 0x24951, 724 bytes, vtable 0x01970A78
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x01970A78
 class Asura_GUIMenu_Widget_ListBox : public Asura_GUIMenu_Widget_Base {
 public:
     enum Asura_GUIMenu_Inherit_Flag_Widget_ListBox_Type_Deprecated {
@@ -108,15 +263,24 @@ public:
     Asura_GUIMenu_ConsoleCmd *AddVisibilityFunction(unsigned int uItem);
     void RemoveVisibilityFunction(unsigned int uItem);
     void RemapVisibilityFunction(unsigned int uOldID, unsigned int uNewID);
-    const Asura_GUIMenu_Widget_ListBoxEntry *GetDefaultEntryTemplate() const;
-    Asura_GUIMenu_Widget_ListBoxEntry *GetDefaultEntryTemplate();
-    const Asura_GUIMenu_Widget_ListBoxEntry *GetEntryTemplate(unsigned int uTemplateIndex) const;
-    Asura_GUIMenu_Widget_ListBoxEntry *GetEntryTemplate(unsigned int uTemplateIndex);
-    unsigned int GetNumEntryTemplates() const;
+
+
+
+    // match: 0x00FD95B0
+    const Asura_GUIMenu_Widget_ListBoxEntry *GetDefaultEntryTemplate() const { return *m_xEntryTemplates.GetFront(); }
+    Asura_GUIMenu_Widget_ListBoxEntry *GetDefaultEntryTemplate() { return *m_xEntryTemplates.GetFront(); }
+    // match: 0x00FD4630
+    const Asura_GUIMenu_Widget_ListBoxEntry *GetEntryTemplate(unsigned int uTemplateIndex) const { return m_xEntryTemplates[uTemplateIndex]; }
+    // match: 0x00FD0220
+    Asura_GUIMenu_Widget_ListBoxEntry *GetEntryTemplate(unsigned int uTemplateIndex) { return m_xEntryTemplates[uTemplateIndex]; }  // pdbx: line 274
+    unsigned int GetNumEntryTemplates() const { return m_xEntryTemplates.GetSize(); }
     const Asura_GUIMenu_Widget_ListBoxEntry *GetEntryTemplateFromEntryIndex(unsigned int uEntry) const;
     unsigned int GetEntryTemplateIndexFromEntryIndex(unsigned int uEntry) const;
     const Asura_GUIMenu_Widget_ListBoxEntry *GetEntryTemplateFromEntryIndex_Cached(unsigned int uEntry) const;
     unsigned int *GetSelectedIndexPtr();
+
+
+
     // match: 0x00FC8470
     unsigned int GetSelectedIndex() const { return m_uSelectedIndex; }
     unsigned int GetMaxAllowedEntries() const;
@@ -127,12 +291,15 @@ public:
     float GetMaxListOffset() const;
     float GetInitialControlRepeatDelay();
     float GetSecondaryControlRepeatDelay();
-    Asura_GUIMenu_ConsoleCmd *GetPopulationFunctionForItem(unsigned int uItem);
-    Asura_GUIMenu_ConsoleCmd *GetVisibilityFunctionForItem(unsigned int uItem);
-    float GetListEntrySpacing() const;
+    Asura_GUIMenu_ConsoleCmd *GetPopulationFunctionForItem(unsigned int uItem); Asura_GUIMenu_ConsoleCmd *GetVisibilityFunctionForItem(unsigned int uItem);
+    // match: 0x00FD5DE0
+    float GetListEntrySpacing() const { return m_fListEntrySpacing; }
     bool IsSingleItemListBox() const;
-    bool GetTextEffectsOnFirstEntryOnly();
-    bool HasDataChanged() const;
+
+    // match: 0x00FD2630
+    bool GetTextEffectsOnFirstEntryOnly() { return m_bTextEffectsOnFirstEntryOnly; }
+    // match: 0x00FD52F0
+    bool HasDataChanged() const { return m_bEntryDataChanged || m_bDirtyRect || m_uEntryCountLastFrame != m_uEntryCount; }
     void SetSelectedIndex(unsigned int uSelected);
     void SetMaxAllowedEntries(unsigned int uMaxEntries);
     void SetOffsetVector(const Asura_Vector_2 &xOffsetVector);
@@ -144,29 +311,51 @@ public:
     const Asura_GUIMenu_Element_Image *GetDecImage() const;
     const Asura_GUIMenu_Element_Image *GetIncImage() const;
     const Asura_GUIMenu_Element_Path *GetScrollBar() const;
+
+
     // match: 0x00FC89C0
     void ShouldUpdateConsoleVar(bool bUpdate) { m_bUpdateConsoleVar = bUpdate; }
     // match: 0x00FC84B0
-    void SetDropDown(bool bDropDown) { m_bDropDown = bDropDown; }
-    void SetDecImage(Asura_GUIMenu_Element_Image *pxDecImage);
-    void SetIncImage(Asura_GUIMenu_Element_Image *pxIncImage);
-    void SetScrollBar(Asura_GUIMenu_Element_Path *pxScrollBar);
-    const Asura_RGBA GetFlashColour() const;
-    float GetFlashTime() const;
-    void SetFlashColour(Asura_RGBA xColour);
-    void SetFlashTime(float fFlashTime);
+    void SetDropDown(bool bDropDown) { m_bDropDown = bDropDown; }  // pdbx: line 318
+    void SetDecImage(Asura_GUIMenu_Element_Image *pxDecImage); void SetIncImage(Asura_GUIMenu_Element_Image *pxIncImage); void SetScrollBar(Asura_GUIMenu_Element_Path *pxScrollBar);
+    // match: 0x00FD4150
+    const Asura_RGBA GetFlashColour() const { return m_xFlashColour; }  // pdbx: line 323
+    // match: 0x00FD65B0
+    float GetFlashTime() const { return m_fFlashTimerStartVal; }
+    // match: 0x00FD5E20
+    void SetFlashColour(Asura_RGBA xColour) { m_xFlashColour = xColour; }
+    // match: 0x00FD5E80
+    void SetFlashTime(float fFlashTime) { m_fFlashTimerStartVal = fFlashTime; }  // pdbx: line 327
     void StartDecrementFlash();
     void StartIncrementFlash();
-    void SetCarousel(bool bCarousel);
+
+
+
+
+
+
+
+
+
+
+
+
+    void SetCarousel(bool bCarousel) { m_bCarousel = bCarousel; }
     bool GetCarousel() const;
     virtual bool RemoveFromThisContainer(Asura_GUIMenu_Root *pxObject);
     virtual const Asura_Bounding_Rectangle &CalculateDisplayArea();
-    void SetEntryDisplayAreaPadding(const Asura_Vector_2 &xPadding);
-    const Asura_Vector_2 &GetEntryDisplayAreaPadding() const;
-    void SetListDisplayAreaPadding(const Asura_Vector_2 &xPadding);
-    const Asura_Vector_2 &GetListDisplayAreaPadding() const;
+
+    // match: 0x00FD5ED0
+    void SetEntryDisplayAreaPadding(const Asura_Vector_2 &xPadding) { m_xEntryDisplayAreaPaddingPixels = xPadding; }  // pdbx: line 350
+    // match: 0x00FD1C90
+    const Asura_Vector_2 &GetEntryDisplayAreaPadding() const { return m_xEntryDisplayAreaPaddingPixels; }
+    // match: 0x00FD5F30
+    void SetListDisplayAreaPadding(const Asura_Vector_2 &xPadding) { m_xListDisplayAreaPaddingPixels = xPadding; }
+    // match: 0x00FD5BB0
+    const Asura_Vector_2 &GetListDisplayAreaPadding() const { return m_xListDisplayAreaPaddingPixels; }  // pdbx: line 354
     virtual void ProcessTriggerEvent(Asura_GUIMenu_Trigger::Event_Type eEvent, bool bPassToChildren);
     void FixForScrollbar();
+
     // match: 0x00FC8500
     bool IsDraggingScrollbar() { return m_bDragging; }
     // match: 0x00FC8540
@@ -174,14 +363,27 @@ public:
     typedef bool (__cdecl *EntryEnabledCallback)(int);
     void SetEntryEnabledCallback(bool (__cdecl *)(int));
     void ClearEntryEnabledCallback();
-    bool IsEntryEnabled(int iIndex) const;
+
+
+
+
+    // match: 0x00FD41B0
+    bool IsEntryEnabled(int iIndex) const {
+        return m_pfnEntryEnabledCallback ? m_pfnEntryEnabledCallback(iIndex) : true;
+    }
     virtual float GetTriggerAnimationDuration(Asura_GUIMenu_Trigger::Event_Type eEventType) const;
 protected:
     static void ShouldUpdateCallback(const wchar_t *wszOutput);
     static void EntryTemplateCallback(const wchar_t *wszOutput);
     static bool s_bShouldUpdate;
     static unsigned int s_uEntryTemplateCallbackResult;
-    virtual void SetupDefaultElements();
+
+
+
+
+
+    // match: 0x00FD33F0
+    virtual void SetupDefaultElements() { }
     void ClearAllEntries();
     void AllocateEntryList(unsigned int uNewListSize);
     void DeallocateEntryList();
@@ -260,18 +462,4 @@ protected:
     /* 0x02CC */ bool m_bUpdatedAtLeastOnce;
     /* 0x02CD */ bool m_bHasDragged;
     /* 0x02D0 */ bool (__cdecl *m_pfnEntryEnabledCallback)(int);
-};
-
-// guess: Asura_GUIMenu_ListBox_PopulationFuncParser: out-of-line functions in Asura_GUIMenu_Widget_ListBox.cpp (4)
-// pdbx: 0x1DBC7, 4 bytes
-class Asura_GUIMenu_ListBox_PopulationFuncParser {
-public:
-    Asura_GUIMenu_ListBox_PopulationFuncParser(const wchar_t *pwszString);
-    ~Asura_GUIMenu_ListBox_PopulationFuncParser();
-    bool GetValue(unsigned int *puOutput);
-    bool GetValue(int *);
-    bool GetValue(float *);
-    void SkipToken();
-protected:
-    /* 0x0000 */ const wchar_t *m_pwszParseString;
 };

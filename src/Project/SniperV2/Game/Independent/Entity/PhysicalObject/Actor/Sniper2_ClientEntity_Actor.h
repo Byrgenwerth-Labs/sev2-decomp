@@ -321,7 +321,8 @@ public:
     Sniper2_Actor_PhysicsObjectHandler *GetControllingPhysicsObjectHandler();
     const Sniper2_Actor_PhysicsObjectHandler *GetControllingPhysicsObjectHandler() const;
     Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler();
-    const Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler() const;
+    // match: 0x0176D5A0
+    const Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler() const { return m_pxPhysicsObjectHandler; }
     virtual Sniper2_Vertebrate_AnimationHandler *GetAnimationHandler();
     virtual const Sniper2_Vertebrate_AnimationHandler *GetAnimationHandler() const;
     virtual Sniper2_Actor_Camera *GetActorCamera(); // vtable +0x108
@@ -514,30 +515,30 @@ public:
     bool IsPlayerThrowingGrenadeFromCover() const;
     void SetPlayerThrowingGrenadeFromCover(bool bThrow);
     void SetVehicleDismountAnim(unsigned int uAnimHash);
-    unsigned int GetVehicleDismountAnim() const;
-    unsigned int GetTrooperDismountStandAnim() const;
-    unsigned int GetTrooperDismountWalkAnim() const;
-    unsigned int GetTrooperDismountExitBackAnim() const;
-    unsigned int GetTrooperDismountExitOverAnim() const;
+    unsigned int GetVehicleDismountAnim() const { return m_uVehicleDismountAnim; }
+    unsigned int GetTrooperDismountStandAnim() const { return m_uTrooperDismountStandAnim; }
+    unsigned int GetTrooperDismountWalkAnim() const { return m_uTrooperDismountWalkAnim; }
+    unsigned int GetTrooperDismountExitBackAnim() const { return m_uTrooperDismountExitBackAnim; }
+    unsigned int GetTrooperDismountExitOverAnim() const { return m_uTrooperDismountExitOverAnim; }
     unsigned int GetTrooperDismountExitBehindAnim() const;
-    unsigned int GetTrooperDismountExitLandAnim() const;
+    unsigned int GetTrooperDismountExitLandAnim() const { return m_uTrooperDismountExitLandAnim; }
     unsigned int GetVehicleGuid() const;
     void DismountVehicle();
-    bool ShouldDismountVehicle() const;
-    bool ShouldTrooperDismountVehicleBack() const;
-    bool ShouldTrooperDismountVehicleSide() const;
+    bool ShouldDismountVehicle() const { return m_bDismountVehicle; }
+    bool ShouldTrooperDismountVehicleBack() const { return m_bTrooperDismountVehicleViaBack; }
+    bool ShouldTrooperDismountVehicleSide() const { return m_bTrooperDismountVehicleViaSide; }
     void SetIsTrooperPassenger(bool);
     bool GetIsTrooperPassenger() const;
-    unsigned int GetWalkToExitMarkerHash() const;
-    unsigned int GetDismountExitMarkerHash() const;
-    unsigned int GetTankCommanderIdleAnim() const;
-    unsigned int GetTankCommanderEmergeAnim() const;
-    unsigned int GetTankCommanderEmergedIdleAnim() const;
-    unsigned int GetTankCommanderUnemergeAnim() const;
-    bool ShouldEmerge() const;
-    bool ShouldUnemerge() const;
-    void SetShouldEmerge(bool bVal);
-    void SetShouldUnemerge(bool bVal);
+    unsigned int GetWalkToExitMarkerHash() const { return m_uWalkToExitMarkerHash; }
+    unsigned int GetDismountExitMarkerHash() const { return m_uDismountExitMarkerHash; }
+    unsigned int GetTankCommanderIdleAnim() const { return m_uTankCommanderIdleAnim; }
+    unsigned int GetTankCommanderEmergeAnim() const { return m_uTankCommanderEmergeAnim; }
+    unsigned int GetTankCommanderEmergedIdleAnim() const { return m_uTankCommanderEmergedIdleAnim; }
+    unsigned int GetTankCommanderUnemergeAnim() const { return m_uTankCommanderUnemergeAnim; }
+    bool ShouldEmerge() const { return m_bShouldEmerge; }
+    bool ShouldUnemerge() const { return m_bShouldUnemerge; }
+    void SetShouldEmerge(bool bVal) { m_bShouldEmerge = bVal; }
+    void SetShouldUnemerge(bool bVal) { m_bShouldUnemerge = bVal; }
     bool GetSoundMasked() const;
     bool GetCorpseSearched() const;
     void SetCorpseSearched(bool bSet);

@@ -2673,8 +2673,8 @@ public:
         m_xCentre.Zero();
         m_xOrientation.Identity();
     }
-
     // match: 0x00DA5E30
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB)
     {
         SetHalfExtents(xBB);
@@ -2834,8 +2834,8 @@ public:
 
 
 
-
     // match: 0x010E6440
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     void GetPrimaryAxisAndItsRadius(Asura_AVector3 &xAxis, float &fRadius) const
     {
         if (GetHalfExtentX() > GetHalfExtentY()) {

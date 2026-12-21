@@ -29,7 +29,8 @@ public:
     void SetScopePinchFOVAngleAndTime(const float fPinchFOVAngle, const float fPinchFOVTime);
     void SetEmergedReturnPosAndOri(const Asura_Vector_3 &xReturnPos, const Asura_Matrix_3x3 &xReturnOri);
     void InitialiseTransition(bool bUseTransition);
-    void SetOwnerGuid(const unsigned int uGuid);
+    // match: 0x0176E2D0
+    void SetOwnerGuid(const unsigned int uGuid) { m_uOwnerGuid = uGuid; }
     void SetCurrentMode(Sniper2_Actor_Camera::Camera_Mode eMode, bool bUseTransition);
     void SetCameraPosition(const Asura_Vector_3 &xPos);
     void SetCameraEuler(const Asura_Euler_3 &xEuler);
@@ -39,11 +40,14 @@ public:
     void SetDirectionToOrientTo(const Asura_Vector_3 &xDirection);
     void SetZoomScale(const float fZoomScale, bool bInstant);
     void SetOffsetPosition(const Asura_Vector_3 &);
-    void SetFollowCam(bool bIsActive);
-    void SetRemoteCam(bool bIsActive);
+    // match: 0x0176E320
+    void SetFollowCam(bool bIsActive) { m_bIsFollowCam = bIsActive; }
+    // match: 0x0176E370
+    void SetRemoteCam(bool bIsActive) { m_bIsRemoteCam = bIsActive; }
     float GetCurrentZoom() const;
     float GetMaxZoom() const;
-    unsigned int GetOwnerGuid() const;
+    // match: 0x0176DFD0
+    unsigned int GetOwnerGuid() const { return m_uOwnerGuid; }
     Sniper2_Actor_Camera::Camera_Mode GetCurrentMode() const;
     // match: 0x01714E70
     // Sniper2_Actor_Camera::GetPreviousMode

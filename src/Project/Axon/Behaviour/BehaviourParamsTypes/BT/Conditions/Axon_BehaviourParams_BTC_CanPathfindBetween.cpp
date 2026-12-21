@@ -36,8 +36,8 @@
 
 
 
-
 // match: 0x01863FF0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Axon_BehaviourParams_BTC_CanPathfindBetween::Axon_BehaviourParams_BTC_CanPathfindBetween(const unsigned int uBehaviourType)
     : PARENT(AXON_BP_TYPE_BTC_CAN_PATHFIND_BETWEEN, uBehaviourType)
     , m_xPositionFrom(Asura_Maths::ZeroVector3, Axon_MetaValue::METATYPE_BLACKBOARD_VAR_REF)

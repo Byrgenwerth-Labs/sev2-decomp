@@ -154,6 +154,7 @@ public:
     bool IsOwnerLocalPlayer() const;
     static void AddConsoleCmdsAndVars();
     static float GetFakeRange(float fActualRange);
+    // match: 0x014F4950
     static void ResetStaticData() { s_bScoreParamsLoaded = false; }
     // match: 0x014F6320
     static float GetScoreStep() { return s_fScoreStep; }

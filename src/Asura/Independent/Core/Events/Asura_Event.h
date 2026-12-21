@@ -198,3 +198,112 @@ private:
     static Asura_Collection_MultiMap<float,Asura_EventAction_CacheIdentifier> s_xEventActionTimers;
     static Asura_TrackingHandlePool<Asura_EventContextCollection *> s_xClonedEventContextPool;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00EE48E0
+static inline Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Event &xEvent)
+{
+    xEvent.ReadFromChunkStream(xStream);
+    return xStream;
+}
+// match: 0x00EE49A0
+static inline Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Asura_Event &xEvent)
+{
+    xEvent.WriteToChunkStream(xStream);
+    return xStream;
+}

@@ -39,3 +39,6 @@ private:
 public:
     typedef Asura_Entity_Client PARENT;
 };
+
+// match: 0x014E6090
+inline void Asura_ClientEntity_LookAtTrigger::SetGetCanTriggerCallback(bool (__cdecl *pfnGetCanTriggerCallback)(int)) { Asura_ClientEntity_LookAtTrigger::s_pfnGetCanTriggerCallback = pfnGetCanTriggerCallback; }

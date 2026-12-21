@@ -101,3 +101,5 @@ struct Sniper2_DetailedLOS_BoneSurfaceIntersection {
     /* 0x0020 */ float m_fDistanceToIntersection;
     /* 0x0024 */ bool m_bIsExit;
 };
+
+void Sniper2_Container_RegisterProjectContainerTypeOverides();

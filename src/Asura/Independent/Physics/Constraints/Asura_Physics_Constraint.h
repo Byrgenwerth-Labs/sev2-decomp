@@ -128,7 +128,7 @@ protected:
     /* 0x0020:0 */ unsigned int m_bDestroyed : 1;
     /* 0x0020:1 */ unsigned int m_bIsValid : 1;
     /* 0x0020:2 */ unsigned int m_bAsleep : 1;
-public:
+    friend class Asura_Container_Constraint_Param;
 };
 // pdbx: 0x5B6D, 192 bytes
 class Asura_Physics_Constraint_OneBody : public Asura_Physics_Constraint {

@@ -278,8 +278,8 @@ inline void Asura_FunctionSequencerT<void>::AddBefore(unsigned int uHash, const 
 
 
 
-
 // match: 0x00CB1590
+// stop: __LINE__ in the asserts is __LINE__Var in ours, a literal in the target: the original is a member of the class template, not an explicit specialisation
 inline void Asura_FunctionSequencerT<void>::AddHead(unsigned int uHash, const Asura_Callback_Base<void> &xCallback, const char *szFunctionString, const char *szReadableString, unsigned int uProfileID)
 {
     UnregisterDVSVariables();
@@ -336,8 +336,8 @@ inline void Asura_FunctionSequencerT<void>::Remove(unsigned int uHash)
 
 
 
-
 // match: 0x014ED270
+// stop: __LINE__ in the asserts is __LINE__Var in ours, a literal in the target: the original is a member of the class template, not an explicit specialisation
 inline void Asura_FunctionSequencerT<void>::MoveAfter(unsigned int uMove, unsigned int uPrev)
 {
     UnregisterDVSVariables();
@@ -490,7 +490,7 @@ inline void Asura_FunctionSequencerT<void>::SetDVSEntryReadOnly(unsigned int uHa
     if (xNodeIt.IsValid()) {
 
         xNodeIt.GetData().m_bDVSReadOnly = true;
-        xNodeIt.GetData();
+
     }
     RegisterDVSVariables();
 } // pdbx: the closing brace's line entry is line 527

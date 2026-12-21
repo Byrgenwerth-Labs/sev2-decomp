@@ -137,7 +137,7 @@ protected:
 public:
     void SuppressInputUntilClosed(Asura_GUIMenu_Menu_Page *pxPage);
     bool IsSuppressingInputWhileMenuCloses();
-    float GetPageTurnOffset() const;
+    float GetPageTurnOffset() const { return m_fPageTurnOffset; }
 protected:
     void UpdateAllowPageTurn();
     bool ActiveWidgetPreventsBackKey();

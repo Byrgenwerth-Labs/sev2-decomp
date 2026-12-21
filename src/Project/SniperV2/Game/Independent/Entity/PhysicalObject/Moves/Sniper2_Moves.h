@@ -7,6 +7,7 @@
 #include "Entity/PhysicalObject/Moves/Asura_MoveData_PositionInterpolation.h"
 #include "Entity/PhysicalObject/Moves/Asura_Movement_System.h"
 #include "Entity/PhysicalObject/Moves/Asura_Moves.h"
+#include "Entity/PhysicalObject/Moves/Sniper2_MoveData_Animation.h"
 
 class Asura_Matrix_3x3;
 class Asura_Vector_3;
@@ -86,7 +87,7 @@ protected:
     float GetAnimationDuration() const;
     unsigned int GetAnimHash() const;
     unsigned int GetGroupControllerHash() const;
-    unsigned int GetAnimationControllerHash() const;
+    unsigned int GetAnimationControllerHash() const { return m_pxSniper2AnimationData ? m_pxSniper2AnimationData->GetAnimationControllerHash() : 0; }
     void SetAnimHash(const unsigned int uHash);
     void SetAnimFlags(const unsigned int uFlagsToSet);
     void SetAnimPriority(const unsigned int uPriority);
@@ -702,21 +703,21 @@ public:
     void SetUseAnimDuration(bool bVal) { m_bUseAnimDuration = bVal; }
     // match: 0x014377A0
     void SetInterpolationDuration(float fDuration) { m_fInterpolationDuration = fDuration; }
-    Asura_Vector_3 GetTargetPosition() const;
-    Asura_Matrix_3x3 GetTargetOrientation() const;
-    unsigned int GetAnimHashID() const;
-    bool GetLeaveAnimAtEnd() const;
-    Asura_MoveData_PositionInterpolation::MovementOffsetOperation GetPosMovementType() const;
-    Asura_MoveData_OrientationInterpolation::MovementOffsetOperation GetOriMovementType() const;
-    float GetTweenInTime() const;
-    float GetTweenOutTime() const;
-    bool GetIsAnimatedTween() const;
-    bool GetIsLooped() const;
-    Sniper2_MovementState GetMovementState() const;
-    Sniper2_MovementSpeed GetMovementSpeed() const;
-    bool GetShouldPlayInMoveGroup() const;
-    bool GetUseAnimDuration() const;
-    float GetInterpolationDuration() const;
+    Asura_Vector_3 GetTargetPosition() const { return m_xTargetPosition; }
+    Asura_Matrix_3x3 GetTargetOrientation() const { return m_xTargetOritantion; }
+    unsigned int GetAnimHashID() const { return m_uAnimHash; }
+    bool GetLeaveAnimAtEnd() const { return m_bLeaveAnimAtEnd; }
+    Asura_MoveData_PositionInterpolation::MovementOffsetOperation GetPosMovementType() const { return m_ePosMoveType; }
+    Asura_MoveData_OrientationInterpolation::MovementOffsetOperation GetOriMovementType() const { return m_eOriMoveType; }
+    float GetTweenInTime() const { return m_fTweenInTime; }
+    float GetTweenOutTime() const { return m_fTweenOutTime; }
+    bool GetIsAnimatedTween() const { return m_bIsAnimtedTween; }
+    bool GetIsLooped() const { return m_bIsLooped; }
+    Sniper2_MovementState GetMovementState() const { return m_eMovementState; }
+    Sniper2_MovementSpeed GetMovementSpeed() const { return m_eMovementSpeed; }
+    bool GetShouldPlayInMoveGroup() const { return m_bPlayInMoveGroup; }
+    bool GetUseAnimDuration() const { return m_bUseAnimDuration; }
+    float GetInterpolationDuration() const { return m_fInterpolationDuration; }
     void Clear();
 protected:
     /* 0x0008 */ Asura_Vector_3 m_xTargetPosition;
