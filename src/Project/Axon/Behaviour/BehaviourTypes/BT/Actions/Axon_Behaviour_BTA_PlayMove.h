@@ -9,6 +9,28 @@ class Asura_Vector_2;
 class Axon_BehaviourParams;
 class Axon_Brain;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x01A15A20
 // pdbx: 0x4BE6, 72 bytes, vtable 0x01A15A20
 class Axon_Behaviour_BTA_PlayMove : public Axon_Behaviour_BTA_Base {
 public:
@@ -24,9 +46,14 @@ public:
     virtual void PerFrameUpdate(const float fTimeslice);
     virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos);
 protected:
-    virtual bool UpdateMessageData(); // vtable +0x74
-    Asura_Msg_Move *GetMoveMsgData();
-    unsigned int GetMoveHashID() const;
+
+    // match: 0x01490570
+    // Axon_Behaviour_BTA_PlayMove::UpdateMessageData
+    virtual bool UpdateMessageData() { return true; }
+    // match: 0x014905B0
+    Asura_Msg_Move *GetMoveMsgData() { return m_pxMoveMsg; }
+    // match: 0x01490350
+    unsigned int GetMoveHashID() const { return m_uMoveHashID; }
 private:
     bool StartMove();
     virtual bool CanTerminate() const;
@@ -34,5 +61,5 @@ private:
     /* 0x003C */ unsigned int m_uMoveHashID;
     /* 0x0040 */ Asura_Msg_Move *m_pxMoveMsg;
     /* 0x0044 */ bool m_bDeleteMoveMsg;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 3;
 };
