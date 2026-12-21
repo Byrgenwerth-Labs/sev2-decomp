@@ -214,9 +214,9 @@ protected:
     /* 0x0020 */ Asura_Quat m_xMarkerOffsetOrient;
     /* 0x0030 */ int m_iID;
 private:
-    /* 0x0034 */ Asura_Vector_3 m_xCachedPos;
-    /* 0x0040 */ Asura_Quat m_xCachedOrient;
-    /* 0x0050 */ unsigned int m_uCachedFrameStamp;
+    /* 0x0034 */ mutable Asura_Vector_3 m_xCachedPos;
+    /* 0x0040 */ mutable Asura_Quat m_xCachedOrient;
+    /* 0x0050 */ mutable unsigned int m_uCachedFrameStamp;
 protected:
     /* 0x0054 */ unsigned int m_uFrameNumberStamp;
     /* 0x0058:0 */ unsigned int m_uDeleteWhenUnlinked : 1;
@@ -225,7 +225,7 @@ protected:
     /* 0x0058:3 */ unsigned int m_uWorldOrientOverride : 1;
     /* 0x0058:4 */ unsigned int m_uWorldPosOverride : 1;
     /* 0x0058:5 */ unsigned int m_uUseMarkerOffset : 1;
-    /* 0x0058:6 */ unsigned int m_uWorldRelative : 1;
+    /* 0x0058:6 */ mutable unsigned int m_uWorldRelative : 1;
     /* 0x005C */ unsigned int m_uRenderFlagsToAdd;
     /* 0x0060 */ unsigned int m_uRenderFlagsToRemove;
 };

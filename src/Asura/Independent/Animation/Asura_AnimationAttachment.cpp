@@ -64,62 +64,100 @@ Asura_AnimationAttachment::Asura_AnimationAttachment()
     m_xMarkerOffsetPos.Zero();
     m_xMarkerOffsetOrient.Identity();
 }
+// match: 0x00B94690
+Asura_AnimationAttachment::Asura_AnimationAttachment(const Asura_AnimationAttachment *pxAnimAttach)
+{
+    m_pxNextAttachment = NULL;
+
+    m_iMarkerPointIndex = pxAnimAttach->m_iMarkerPointIndex;
+    m_uMarkerPointSkinIndex = pxAnimAttach->m_uMarkerPointSkinIndex;
+    m_uDeleteWhenUnlinked = pxAnimAttach->m_uDeleteWhenUnlinked;
+    m_uDeleteAttachedObjectWithParent = pxAnimAttach->m_uDeleteAttachedObjectWithParent;
+    m_uWorldOrientOverride = pxAnimAttach->m_uWorldOrientOverride;
+    m_uWorldPosOverride = pxAnimAttach->m_uWorldPosOverride;
+    m_uUseMarkerOffset = pxAnimAttach->m_uUseMarkerOffset;
+    m_uWorldRelative = pxAnimAttach->m_uWorldRelative;
 
 
 
+    m_pxParentAnimation = NULL;
 
+    m_iID = pxAnimAttach->m_iID;
 
+    m_uCachedFrameStamp = 0xFFFFFFFE;
+    m_xCachedOrient = pxAnimAttach->m_xCachedOrient;
 
+    m_uFrameNumberStamp = 0xFFFFFFFE;
 
+    m_uCanBeTestedForLOS = false;
 
+    m_uRenderFlagsToAdd = pxAnimAttach->m_uRenderFlagsToAdd;
+    m_uRenderFlagsToRemove = pxAnimAttach->m_uRenderFlagsToRemove;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    m_xMarkerOffsetPos = pxAnimAttach->m_xMarkerOffsetPos;
+    m_xMarkerOffsetOrient = pxAnimAttach->m_xMarkerOffsetOrient;
+}
 
 // match: 0x00B94920
 bool Asura_AnimationAttachment::LinkAttachment(Asura_Animation *pxParentAnimation, const char *pszMarkerName, bool bDeleteWhenUnlinked)
 {
     ASURA_ASSERT(pszMarkerName, "");
     return LinkAttachment(pxParentAnimation, Asura_GetHashID(pszMarkerName), bDeleteWhenUnlinked);
-} // pdbx: the closing brace's line entry is line 106
+}
+// match: 0x00B94A00
+bool Asura_AnimationAttachment::LinkAttachment(Asura_Animation *pxParentAnimation, unsigned int uMarkerHash, bool bDeleteWhenUnlinked)
+{
+    if (pxParentAnimation == NULL) {
 
+        ASURA_ASSERT(false, "pxParentAnimation is NULL");
+        return false;
+    }
 
+    ASURA_ASSERT(uMarkerHash!=ASURA_HASH_ID_UNSET, "");
+    if (m_pxParentAnimation != NULL) {
 
+        ASURA_ASSERT(!m_pxParentAnimation, "Attachment already linked to an animation");
+        return false;
+    }
 
 
+    int iIndex = -1;
+    for (unsigned int uSkin = 0; uSkin < 3; ++uSkin) {
 
+        const Asura_Hierarchy_Skin *pxSkin = pxParentAnimation->GetSkin(uSkin);
+        if (pxSkin != NULL && pxSkin->GetMarkerPointIndex(uMarkerHash, iIndex)) {
 
 
+            InvalidateFrameStamp();
+            m_pxParentAnimation = pxParentAnimation;
+            m_iMarkerPointIndex = iIndex;
+            m_uMarkerPointSkinIndex = uSkin;
+            m_pxNextAttachment = pxParentAnimation->m_pxFirstAttachment;
+            m_uDeleteWhenUnlinked = bDeleteWhenUnlinked;
+            pxParentAnimation->m_pxFirstAttachment = this;
+            return true;
+        }
+    }
 
 
+    Asura_AnimationAttachment *pxAttachment = pxParentAnimation->m_pxFirstAttachment;
+    while (pxAttachment != NULL) {
 
 
+        if (pxAttachment->GetAttachedAnimation() && pxAttachment->GetAttachedAnimation() != pxParentAnimation) {
 
+            if (LinkAttachment(pxAttachment->GetAttachedAnimation(), uMarkerHash, false)) {
 
 
+                SetDeleteWhenUnlinked(bDeleteWhenUnlinked);
+                return true;
+            }
+        }
 
+        pxAttachment = pxAttachment->GetNextAttachment();
+    }
 
+    if (bDeleteWhenUnlinked) {
 
 
 
@@ -129,81 +167,43 @@ bool Asura_AnimationAttachment::LinkAttachment(Asura_Animation *pxParentAnimatio
 
 
 
+        delete this;
+    }
+    return false;
+}
 
+void Asura_AnimationAttachment::UnlinkAttachment()
+{
+    if (m_pxParentAnimation == NULL) {
 
+        ASURA_ASSERT(0, "Unlinking attachment that has yet to be linked");
+        return;
+    }
 
 
+    Asura_AnimationAttachment **ppxAttachment = &m_pxParentAnimation->m_pxFirstAttachment;
+    while (*ppxAttachment != NULL && *ppxAttachment != this) {
 
+        ppxAttachment = &(*ppxAttachment)->m_pxNextAttachment;
+    }
 
+    if (*ppxAttachment == NULL) {
 
+        ASURA_ASSERT(0, "Failed to find attachment in parent attachment list");
+        return;
+    }
 
 
+    *ppxAttachment = (*ppxAttachment)->m_pxNextAttachment;
 
+    m_pxParentAnimation = NULL;
+    m_pxNextAttachment = NULL;
 
+    if (m_uDeleteWhenUnlinked) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        delete this;
+    }
+}
 // match: 0x00B95040
 void Asura_AnimationAttachment::UnlinkAttachment(bool bAndDelete)
 {
@@ -233,139 +233,139 @@ bool Asura_AnimationAttachment::MoveAttachment(Asura_Animation *pxParentAnimatio
 } // pdbx: the closing brace's line entry is line 235
 
 
+// match: 0x00B95270
+void Asura_AnimationAttachment::SetID(int iID)
+{
+    ASURA_ASSERT(INVALID_ID != iID, "");
+    m_iID = iID;
+}
+// match: 0x00B95320
+bool Asura_AnimationAttachment::GetPosition(Asura_Vector_3 *pxOutputPosition, Asura_Matrix_3x3 *pxOutputOrient) const
+{
+    ASURA_ASSERT(m_pxParentAnimation, "no parent animation");
+    if (m_pxParentAnimation == NULL) {
 
+        return false;
+    }
+    if (ArePositionAndOrientCached()) {
 
 
+        m_pxParentAnimation->UpdateAttachmentLocations();
 
+        if (ArePositionAndOrientCached()) {
 
+            return false;
+        }
+    }
 
+    if (m_uWorldRelative || m_uWorldPosOverride) {
+        return GetWorldRelativePosition(pxOutputPosition, pxOutputOrient);
+    } else {
+        return GetParentRelativePosition(pxOutputPosition, pxOutputOrient);
+    } }
+// match: 0x00B95460
+bool Asura_AnimationAttachment::GetParentRelativePosition(Asura_Vector_3 *pxOutputPosition, Asura_Matrix_3x3 *pxOutputOrient) const
+{
+    ASURA_ASSERT(m_pxParentAnimation, "no parent animation");
+    if (m_pxParentAnimation == NULL) {
 
+        return false;
+    }
+    if (ArePositionAndOrientCached()) {
 
 
+        m_pxParentAnimation->UpdateAttachmentLocations();
 
+        if (ArePositionAndOrientCached()) {
 
+            return false;
+        }
+    }
 
+    Asura_Quat xParentInverseOrient;
 
 
 
+    xParentInverseOrient = m_pxParentAnimation->GetOrientQuat();
+    xParentInverseOrient.Invert();
 
 
+    if (pxOutputPosition != NULL) {
 
+        if (m_uWorldRelative || m_uWorldPosOverride) {
 
 
+            *pxOutputPosition = m_xCachedPos - m_pxParentAnimation->GetPosition();
+            *pxOutputPosition = xParentInverseOrient.RotateVector(*pxOutputPosition);
 
+        } else {
 
+            *pxOutputPosition = m_xCachedPos;
+        }
+    }
+    if (pxOutputOrient != NULL) {
 
+        if (m_uWorldRelative || m_uWorldOrientOverride || m_uWorldPosOverride) {
 
 
+            Asura_Quat xParentRelOrient = xParentInverseOrient * m_xCachedOrient;
+            xParentRelOrient.ToMatrix(*pxOutputOrient);
 
+        } else {
 
+            m_xCachedOrient.ToMatrix(*pxOutputOrient);
+        }
+    }
+    return true;
+}
+// match: 0x00B95720
+bool Asura_AnimationAttachment::GetWorldRelativePosition(Asura_Vector_3 *pxOutputPosition, Asura_Matrix_3x3 *pxOutputOrient) const
+{
+    ASURA_ASSERT(m_pxParentAnimation, "no parent animation");
+    if (m_pxParentAnimation == NULL) {
 
+        return false;
+    }
+    if (ArePositionAndOrientCached()) {
 
 
+        m_pxParentAnimation->UpdateAttachmentLocations();
 
+        if (ArePositionAndOrientCached()) {
 
+            return false;
+        }
+    }
 
 
+    if (pxOutputPosition != NULL) {
 
+        if (m_uWorldRelative || m_uWorldPosOverride) {
 
+            *pxOutputPosition = m_xCachedPos;
 
+        } else {
 
 
+            *pxOutputPosition = m_pxParentAnimation->GetOrientQuat().RotateVector(m_xCachedPos);
+            *pxOutputPosition += m_pxParentAnimation->GetPosition();
+        }
+    }
+    if (pxOutputOrient != NULL) {
 
+        if (m_uWorldRelative || m_uWorldOrientOverride || m_uWorldPosOverride) {
 
+            m_xCachedOrient.ToMatrix(*pxOutputOrient);
 
+        } else {
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            Asura_Quat xWorldRelOrient = m_pxParentAnimation->GetOrientQuat() * m_xCachedOrient;
+            xWorldRelOrient.ToMatrix(*pxOutputOrient);
+        }
+    }
+    return true;
+}
 
 // match: 0x00B95970
 void Asura_AnimationAttachment::SetWorldRelativeOrientation(const Asura_Matrix_3x3 &xOrient)
@@ -406,126 +406,126 @@ void Asura_AnimationAttachment::ClearPositionOverride()
         m_uWorldPosOverride = false;
     }
 }
+// match: 0x00B95C70
+bool Asura_AnimationAttachment::UpdateCachedPosition(const Asura_Hierarchy_Bone_RestFrame *pxBoneData, const Asura_Hierarchy_Skin *pxSkin, bool bWorldRelative) const
+{
+    if (pxSkin != NULL) {
 
+        if (m_iMarkerPointIndex >= 0 && m_iMarkerPointIndex < pxSkin->NumberOfMarkerPoints) {
 
+            Asura_Vector_3 xAttachmentPos;
+            Asura_Quat xAttachmentOrient;
 
+            const Asura_Hierarchy_Marker_Point *pxMarker = &pxSkin->MarkerPoint[m_iMarkerPointIndex];
 
 
+            if (pxMarker->BoneIndex == -1) {
 
 
+                xAttachmentPos = pxMarker->Position;
 
 
 
 
+                bWorldRelative = false;
 
+            } else {
 
+                xAttachmentPos = pxMarker->Position;
+                xAttachmentPos = pxBoneData[pxMarker->BoneIndex].Quat.RotateVector(xAttachmentPos);
+                xAttachmentPos += pxBoneData[pxMarker->BoneIndex].Position;
+            }
 
 
+            if (!m_uWorldOrientOverride) {
 
+                Asura_Quat xMarkerQuat;
+                xMarkerQuat.FromMatrix(pxMarker->Matrix);
 
+                if (pxMarker->BoneIndex == -1) {
 
 
+                    xAttachmentOrient = xMarkerQuat;
 
+                } else {
 
+                    xAttachmentOrient = pxBoneData[pxMarker->BoneIndex].Quat * xMarkerQuat;
+                }
+            }
 
+            if (m_uUseMarkerOffset) {
 
+                xAttachmentPos += xAttachmentOrient.RotateVector(m_xMarkerOffsetPos);
+                xAttachmentOrient = xAttachmentOrient * m_xMarkerOffsetOrient;
+            }
 
+            SetCachedPositionAndOrient(xAttachmentPos, xAttachmentOrient, bWorldRelative);
 
+            return true;
 
+        } else {
 
 
 
+            ASURA_ASSERTF(false, "Attachment %d on skin %s has marker point index %d - should belong to [0, %d)!", GetID(), pxSkin->Name.GetString(), m_iMarkerPointIndex, pxSkin->NumberOfMarkerPoints);
 
+            return false;
+        }
 
+    } else {
 
+        ASURA_ASSERTF(false, "Attachment %d on a NULL skin!", GetID());
+        return false;
+    }
+}
 
 
 
 
 
 
+// match: 0x00B96090
+void Asura_AnimationAttachment::UpdateTightBoundingSphere(Asura_Vector_3 &xCentre, float &fRadius) const
+{
+    Asura_Vector_3 xNewCentre;
+    float fNewRadius;
 
+    if (GetTightBoundingSphere(xNewCentre, fNewRadius)) {
 
+        Asura_Vector_3 xDifference = xNewCentre - xCentre;
+        const float fCentreDifference = xDifference.ApproximatelyEquals(Asura_Maths::ZeroVector3, 1e-6f) ? 0.0f : xDifference.Normalise();
 
+        const float fMaximumRadius = fCentreDifference + fNewRadius;
 
+        if (fMaximumRadius > fRadius) {
 
+            const float fCentreDisplacement = (fMaximumRadius - fRadius) * 0.5f;
+            xCentre += xDifference * fCentreDisplacement;
+            fRadius += fCentreDisplacement;
+        }
+    }
+}
+// match: 0x00B96290
+void Asura_AnimationAttachment::UpdateCoarseBoundingSphere(Asura_Vector_3 &xCentre, float &fRadius) const
+{
+    Asura_Vector_3 xNewCentre;
+    float fNewRadius;
 
+    if (GetCoarseBoundingSphere(xNewCentre, fNewRadius)) {
 
+        Asura_Vector_3 xDifference = xNewCentre - xCentre;
+        const float fCentreDifference = xDifference.Normalise();
+        const float fMaximumRadius = fCentreDifference + fNewRadius;
 
+        if (fMaximumRadius > fRadius) {
 
+            const float fCentreDisplacement = (fMaximumRadius - fRadius) * 0.5f;
+            xCentre += xDifference * fCentreDisplacement;
+            fRadius += fCentreDisplacement;
+        }
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -533,73 +533,73 @@ void Asura_AnimationAttachment::ClearPositionOverride()
 void Asura_AnimationAttachment::InvalidateFrameStamp()
 {
     m_uCachedFrameStamp = 0xFFFFFFFE;
-} // pdbx: the closing brace's line entry is line 536
+}
+// match: 0x00B96490
+bool Asura_AnimationAttachment::ArePositionAndOrientCached() const
+{
+    return m_uCachedFrameStamp != m_pxParentAnimation->GetNumTimerUpdatesAtLastBoneUpdate();
+}
+// match: 0x00B96560
+void Asura_AnimationAttachment::SetCachedPositionAndOrient(const Asura_Vector_3 &xPos, const Asura_Quat &xQuat, bool bWorldRelative) const
+{
+    if (!m_uWorldPosOverride) { m_xCachedPos = xPos; }
+    if (!m_uWorldOrientOverride) { m_xCachedOrient = xQuat; }
 
+    m_uCachedFrameStamp = m_pxParentAnimation->GetNumTimerUpdatesAtLastBoneUpdate();
 
+    m_uWorldRelative = bWorldRelative;
+}
+// match: 0x00B96640
+void Asura_AnimationAttachment::ApplyAnimationMovementOffset(Asura_Animation *pxAnim) const
+{
+    ASURA_ASSERT(pxAnim, "");
 
+    Asura_Vector_3 xOffsetPos;
+    Asura_Quat xOffsetOri;
 
+    if (pxAnim->GetMovementOffset(&xOffsetPos, &xOffsetOri)) {
 
 
 
+        Asura_Vector_3 xOffsetPosAttachSpace;
+        xOffsetPosAttachSpace = m_xCachedOrient.RotateVector(xOffsetPos);
+        m_xCachedPos += xOffsetPosAttachSpace;
 
 
 
+        if (!m_uWorldOrientOverride) {
 
+            m_xCachedOrient = m_xCachedOrient * xOffsetOri;
+        }
+    }
+}
+// match: 0x00B96920
+int Asura_AnimationAttachment::GetBoneID() const
+{
+    const Asura_Hierarchy_Skin *pxSkin = m_pxParentAnimation->GetSkin(m_uMarkerPointSkinIndex);
+    if (pxSkin != NULL) {
 
+        if (m_iMarkerPointIndex >= 0 && m_iMarkerPointIndex < pxSkin->NumberOfMarkerPoints) {
 
+            return pxSkin->MarkerPoint[m_iMarkerPointIndex].BoneIndex;
+        }
+    }
+    return -1;
+}
+// match: 0x00B969D0
+void Asura_AnimationAttachment::Render(unsigned int uRenderFlags)
+{
 
+    Asura_Vector_3 xPos;
+    Asura_Matrix_3x3 xMat;
+    if (GetWorldRelativePosition(&xPos, &xMat)) {
 
+        const unsigned int uModifiedRenderFlags = (uRenderFlags & ~m_uRenderFlagsToRemove) | m_uRenderFlagsToAdd;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        Render(xPos, xMat, uModifiedRenderFlags);
+    }
+}
 // match: 0x00B96AE0
 void Asura_AnimationAttachment::RenderWithCallback(Asura_AnimationAttachment_RenderCB &xCB, bool bShadow) const
 {
@@ -3036,7 +3036,3 @@ void Asura_AnimationAttachment_BoneRelativeClientContainerInstance::UnlinkAttach
 //   0x00BA12F0  Asura_Container_ClientFunctor_NonConst::~Asura_Container_ClientFunctor_NonConst  (no line entries)
 //   0x00BA1880  AnimSearch_Functor::`scalar deleting destructor'  (no line entries)
 //   0x00BA1D40  Asura_AnimationAttachment_BoneRelativeClientContainerInstance::`scalar deleting destructor'  (no line entries)
-
-
-
-
