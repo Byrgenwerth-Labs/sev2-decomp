@@ -821,9 +821,9 @@ void Asura_ServerEntity_PhysicalObject::WriteToChunkStream(Asura_Chunk_Stream &x
 
 
 }
+
 // match: 0x00E34E30
-void Asura_ServerEntity_PhysicalObject::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
-{
+void Asura_ServerEntity_PhysicalObject::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     Asura_Vector_3 xPosition;
     Asura_Quat xOrientation;

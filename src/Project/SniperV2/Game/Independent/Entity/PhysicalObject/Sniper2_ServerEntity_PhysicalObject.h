@@ -25,20 +25,17 @@ class Sniper2_EntityDamage_RequestVictim;
 class Sniper2_InventoryWeapon_RangedWeapon;
 class Sniper2_Inventory_System;
 // guess: SNIPER2_HEALTH_ITEM_TYPE: read by 107 modules; narrowest common header (141 readers)
-// pdbx: 0xF5DD, 4 bytes
 enum SNIPER2_HEALTH_ITEM_TYPE {
     SNIPER2_HEALTH_RESTORE = 0,
     SNIPER2_HEALTH_RESTORE_TIME_LIMITED = 1,
     NUM_HEALTH_TYPES = 2,
 };
 
-// pdbx: 0x247FB, 276 bytes, vtable 0x019DE848
 class Sniper2_ServerEntity_PhysicalObject : virtual public Asura_ServerEntity_PhysicalObject {
 public:
-    enum {
-        CURRENT_CHUNK_VERSION = 8,
-    };
-    static Sniper2_ServerEntity_PhysicalObject *FindEntity(unsigned int uGUID);
+    // match: 0x0143D0A0
+    static Sniper2_ServerEntity_PhysicalObject *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
+    enum { CURRENT_CHUNK_VERSION = 8 };
     static const Asura_Hashed_List<Sniper2_ServerEntity_PhysicalObject> *GetList();
     virtual bool HandleMessage(const Asura_Message *pxMsg);
     virtual void TakeDamageExtended(const Sniper2_EntityDamage_RequestVictim &xDamage, const bool bForceFatal, const bool bSendMessageToClient); // vtable +0x00
@@ -70,11 +67,13 @@ public:
     static bool CanUseForSurfaceReorientation(unsigned int uGuid);
     virtual void SendDamageMessageToClient(const Sniper2_EntityDamage_ApplyToEntity &xDamage); // vtable +0x0C
     Asura_Physics_Object *GetPhysicsObject() const;
+
     // match: 0x015C4310
     bool HasPhysicsObject() const { return m_pxDynamicObject != NULL; }
     // match: 0x015C3C50
     void SetOwnerGuid(unsigned int uOwner) { m_uOwnerGuid = uOwner; }
-    unsigned int GetOwnerGuid() const;
+    // match: 0x0143D100
+    unsigned int GetOwnerGuid() const { return m_uOwnerGuid; }
     virtual bool IsADeadBody() const; // vtable +0x10
     virtual bool ShouldTakeDamage(const Sniper2_EntityDamage_RequestVictim &xDamage); // vtable +0x14
     virtual void RegisterDamageAsKnowledge(unsigned int uSourceGuid, float fDamageAmount, unsigned int uDamageType); // vtable +0x18
@@ -104,6 +103,7 @@ protected:
     virtual void OnApplyDamage(const Sniper2_EntityDamage_ApplyToEntity &xDamage); // vtable +0x4C
     virtual void MakeDead();
 public:
+    // match: 0x0150EB60
     static Asura_Entity *Create(const unsigned int uGuid) { return new Sniper2_ServerEntity_PhysicalObject(AsuraEntityClass_PhysicalObject, uGuid); }
 protected:
     virtual void BeforeDeath(unsigned int uAttackerID); // vtable +0x50

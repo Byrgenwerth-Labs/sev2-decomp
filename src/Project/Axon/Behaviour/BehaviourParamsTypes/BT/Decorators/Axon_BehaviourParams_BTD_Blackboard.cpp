@@ -44,9 +44,9 @@ Axon_BehaviourParams_BTD_Blackboard::Axon_BehaviourParams_BTD_Blackboard(const u
     : PARENT(AXON_BP_TYPE_BTD_BLACKBOARD, uBehaviourType), m_pxBlackboard(NULL)
 {
 }
+
 // match: 0x0186BF00
-Axon_BehaviourParams_BTD_Blackboard::~Axon_BehaviourParams_BTD_Blackboard()
-{
+Axon_BehaviourParams_BTD_Blackboard::~Axon_BehaviourParams_BTD_Blackboard() {
     delete m_pxBlackboard;
 }
 // match: 0x0186BFB0

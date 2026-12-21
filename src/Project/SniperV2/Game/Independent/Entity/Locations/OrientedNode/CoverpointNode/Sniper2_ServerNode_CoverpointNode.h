@@ -23,8 +23,52 @@ public:
     virtual bool IsBaseOrDerivativeOf(unsigned short usClassification) const;
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
     virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
-    static void SetCharacterHeightHighCover(float fChestHeight);
-    static void SetCharacterHeightLowCover(float fChestHeight);
-    static void SetEmergeCharacterHeightLowCover(float fChestHeight);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0143B470
+    static void SetCharacterHeightHighCover(float fChestHeight) { s_fCharacterHeightForHighCover = fChestHeight; }
+    // match: 0x0143B4B0
+    static void SetCharacterHeightLowCover(float fChestHeight) { s_fCharacterHeightForLowCover = fChestHeight; }
+    // match: 0x0143B4F0
+    static void SetEmergeCharacterHeightLowCover(float fChestHeight) { s_fCharacterEmergeHeightForLowCover = fChestHeight; }
     static Asura_Entity *Create(unsigned int uGuid);
 };

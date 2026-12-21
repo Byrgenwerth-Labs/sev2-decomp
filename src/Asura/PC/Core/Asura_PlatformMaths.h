@@ -690,18 +690,17 @@ inline float Asura_Vector_3::operator*(const Asura_Vector_3 &v) const
 
 
 
+// match: 0x00B3FB40
+inline bool Asura_Vector_3::ApproximatelyEquals(const Asura_Vector_3 &v, float epsilon) const
+{
+    Asura_Vector_3 delta;
+    delta.x = x - v.x;
+    delta.y = y - v.y;
+    delta.z = z - v.z;
 
+    return delta.x * delta.x + delta.y * delta.y + delta.z * delta.z < epsilon;
 
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -744,23 +743,22 @@ inline Asura_Vector_3 &Asura_Vector_3::RandomDirection(Asura_RandomGenerator *px
 
 
 
-
 // match: 0x01218FB0
 inline Asura_Vector_3 &Asura_Vector_3::RandomVector(Asura_RandomGenerator *pxRNG)
 {
+
+
+
     do {
         x = pxRNG->GetFloat(-1.0f, 1.0f);
         y = pxRNG->GetFloat(-1.0f, 1.0f);
         z = pxRNG->GetFloat(-1.0f, 1.0f);
+
     } while (x * x + y * y + z * z > 1.0f);
+
+
     return *this;
 }
-
-
-
-
-
-
 
 // match: 0x00B3EB90
 inline float Asura_Vector_3::MagnitudeSquared() const
@@ -813,21 +811,21 @@ inline void Asura_Euler_3::operator-=(const Asura_Euler_3 &xEuler)
     y -= xEuler.y;
     z -= xEuler.z;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00DA48E0
+inline void Asura_Euler_3::operator*=(float f)
+{
+    x *= f;
+    y *= f;
+    z *= f;
+}
+// match: 0x00DA4970
+inline void Asura_Euler_3::operator/=(float f)
+{
+    float fInv = 1.0f / f;
+    x *= fInv;
+    y *= fInv;
+    z *= fInv;
+}
 
 
 
@@ -835,19 +833,19 @@ inline void Asura_Euler_3::operator-=(const Asura_Euler_3 &xEuler)
 
 
 // match: 0x00CFF250
-inline Asura_Euler_3 Asura_Euler_3::operator+(const Asura_Euler_3 &xEuler) const { return Asura_Euler_3(x + xEuler.x, y + xEuler.y, z + xEuler.z); }
-
-
+inline Asura_Euler_3 Asura_Euler_3::operator+(const Asura_Euler_3 &xEuler) const {
+    return Asura_Euler_3(x + xEuler.x, y + xEuler.y, z + xEuler.z);
+}
 // match: 0x00CFF300
-inline Asura_Euler_3 Asura_Euler_3::operator-(const Asura_Euler_3 &xEuler) const { return Asura_Euler_3(x - xEuler.x, y - xEuler.y, z - xEuler.z); }
-
-
+inline Asura_Euler_3 Asura_Euler_3::operator-(const Asura_Euler_3 &xEuler) const {
+    return Asura_Euler_3(x - xEuler.x, y - xEuler.y, z - xEuler.z);
+}
 // match: 0x00CFF3B0
-inline Asura_Euler_3 Asura_Euler_3::operator*(float f) const { return Asura_Euler_3(x * f, y * f, z * f); }
-
+inline Asura_Euler_3 Asura_Euler_3::operator*(float f) const {
+    return Asura_Euler_3(x * f, y * f, z * f);
+}
 // match: 0x01319BC0
-inline Asura_Euler_3 Asura_Euler_3::operator/(float f) const
-{
+inline Asura_Euler_3 Asura_Euler_3::operator/(float f) const {
     float fInv = 1.0f / f;
     return Asura_Euler_3(x * fInv, y * fInv, z * fInv);
 }
@@ -973,10 +971,12 @@ inline Asura_Quat Asura_Quat::operator-() const
 
 
 
-
-
-
-
+// match: 0x00BD0300
+inline bool Asura_Quat::ApproximatelyEquals(const Asura_Quat &q, float epsilon) const
+{
+    float cos_omega = q.w * w + q.x * x + q.y * y + q.z * z;
+    return Asura_Maths::Abs(cos_omega) >= 1.0f - epsilon;
+}
 
 
 

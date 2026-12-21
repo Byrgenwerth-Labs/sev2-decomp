@@ -1,10 +1,28 @@
 #pragma once
 
+#include "Collections/Asura_Collection_Vector.h"
 class Asura_Blueprint;
-template <typename T> class Asura_Collection_Vector;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // pdbx: 0x24B56, 1 bytes
 class Sniper2_Actor_PlayerLoadoutSelector {
+    friend class Sniper2_FrontEnd_LoadingScreen; // guess: AddConsoleVars takes the addresses of the private statics
 public:
     static void Initialise();
     static void Update();
@@ -24,23 +42,30 @@ public:
     static const wchar_t *GetItemName(int iValue);
     static unsigned int GetItemTextureHash(int iValue);
     static unsigned int GetItemDescriptionHash(int iValue);
-    static unsigned int GetRemainingItemCount();
+    // match: 0x0165C2F0
+    static unsigned int GetRemainingItemCount() { return s_uRemainingItemCount; }
     static unsigned int GetItemCount(int iValue);
     static bool GetItemNew(int iValue);
-    static bool HasRemainingItemCountChanged();
+    // match: 0x0165DDB0
+    static bool HasRemainingItemCountChanged() { return s_uRemainingItemCount != s_uPreviousRemainingItemCount; }
     static bool CanSelectItem(int iValue);
     static bool CanSelectRifles();
     static bool CanSelectPistols();
     static bool CanSelectSecondaryWeapons();
-    static unsigned int GetRifleCount();
-    static unsigned int GetSecondaryCount();
-    static unsigned int GetPistolCount();
-    static unsigned int GetNumberOfItems();
+    // match: 0x0165BE70
+    static unsigned int GetRifleCount() { return s_xRifleList.GetSize(); }
+    // match: 0x0165C170
+    static unsigned int GetSecondaryCount() { return s_xSecondaryWeaponList.GetSize(); }
+    // match: 0x0165BFF0
+    static unsigned int GetPistolCount() { return s_xPistolList.GetSize(); }
+    // match: 0x0165B970
+    static unsigned int GetNumberOfItems() { return s_xItemsList.GetSize(); }
     static unsigned int GetPlayerLoadout();
     static unsigned int GetRifleOverride();
     static unsigned int GetPistolOverride();
     static unsigned int GetSMGOverride();
-    static unsigned int GetItemOverride(unsigned int uItemIndex);
+    // match: 0x0165DFE0
+    static unsigned int GetItemOverride(unsigned int uItemIndex) { return uItemIndex < s_xItemsList.GetSize() ? s_xItemsList[uItemIndex] : 0u; }
     static unsigned int GetItemCountOverride(unsigned int uItemCount);
     static unsigned int GetNumberOfItemsSelectedByPlayer();
     static unsigned int GetNumberOfAvailableItems();

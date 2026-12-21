@@ -180,10 +180,10 @@ static inline void _mm_asura_store3_ps(float *const afV, __m128 afQ)
 
 
 
-
-
 class Asura_AVector3 {
     friend class Asura_Quat;
+    friend class Asura_AMatrix3x3;
+    friend class Asura_Vector_3;
     union {
         struct {
             float m_fX;
@@ -514,8 +514,8 @@ public:
         return fN;
     }
     // match: 0x00BCED00
-    float Magnitude() const
-    {
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+    float Magnitude() const {
         float fN;
 
         _mm_store_ss(&fN, _mm_sqrt_ss(_mm_asura_hadd3_ps(_mm_mul_ps(m_afQ, m_afQ))));
@@ -779,13 +779,13 @@ public:
 
 
 
+// match: 0x00CAD470
+inline void Asura_Vector_3::operator=(const Asura_AVector3 &xV)
+{
+    _mm_storel_pi((__m64 *)&x, xV.m_afQ);
+    z = xV.GetZ();
 
-
-
-
-
-
-
+}
 
 
 
@@ -807,8 +807,9 @@ public:
     // match: 0x00D5ED10
     Asura_AMatrix3x3()
     {
-
     }
+    Asura_AMatrix3x3(const Asura_Matrix_3x3 &);
+    void Zero();
 
 
 
@@ -819,14 +820,15 @@ public:
 
 
 
+    // match: 0x00DA5F00
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+    void Identity() {
+        __m128 af0010 = _mm_set_ps(0.0f, 1.0f, 0.0f, 0.0f);
 
-
-
-
-
-    // match: 0x010F7890
-    Asura_AMatrix3x3(const Asura_AVector3 &xC0, const Asura_AVector3 &xC1, const Asura_AVector3 &xC2)
-    { m_xC0 = xC0; m_xC1 = xC1; m_xC2 = xC2; }
+        m_xC0.m_afQ = _mm_shuffle_ps(af0010, af0010, _MM_SHUFFLE(0, 0, 0, 2));
+        m_xC1.m_afQ = _mm_shuffle_ps(af0010, af0010, _MM_SHUFFLE(0, 0, 2, 0));
+        m_xC2.m_afQ = af0010;
+    }
     // match: 0x00CC63E0
     Asura_AMatrix3x3(const float e11, const float e12, const float e13,
                      const float e21, const float e22, const float e23,
@@ -842,23 +844,21 @@ public:
 
 
 
-
-
-
         m_xC0 = Asura_AVector3(e11, e21, e31);
         m_xC1 = Asura_AVector3(e12, e22, e32);
         m_xC2 = Asura_AVector3(e13, e23, e33);
     }
-    Asura_AMatrix3x3(const Asura_Matrix_3x3 &);
-
-    void Zero();
-    void Identity();
-
+    // match: 0x010F7890
+    Asura_AMatrix3x3(const Asura_AVector3 &xC0, const Asura_AVector3 &xC1, const Asura_AVector3 &xC2)
+    {
 
 
 
 
-
+        m_xC0 = xC0;
+        m_xC1 = xC1;
+        m_xC2 = xC2;
+    }
 
 
 
@@ -869,17 +869,23 @@ public:
     Asura_AVector3 GetColumn1() const { return m_xC1; }
     // match: 0x00C61CD0
     Asura_AVector3 GetColumn2() const { return m_xC2; }
-
     // match: 0x00CC6120
-    Asura_AVector3 GetColumn(unsigned int u) const { return (&m_xC0)[u]; }
+    Asura_AVector3 GetColumn(unsigned int u) const {
+        return (&m_xC0)[u];
+    }
+
     // match: 0x00CC6050
-    float GetElement(const unsigned int uR, const unsigned int uC) const { return GetColumn(uC).GetElement(uR); }
+    float GetElement(const unsigned int uR, const unsigned int uC) const {
+        return GetColumn(uC).GetElement(uR);
+    }
     // match: 0x00C61EE0
     void SetColumn0(const Asura_AVector3 &xC0) { m_xC0 = xC0; }
     // match: 0x00C61F40
     void SetColumn1(const Asura_AVector3 &xC1) { m_xC1 = xC1; }
     // match: 0x00C61FA0
     void SetColumn2(const Asura_AVector3 &xC2) { m_xC2 = xC2; }
+
+
     // match: 0x00CC5F40
     void ToMat3(Asura_Matrix_3x3 &xM3) const
     {
@@ -906,13 +912,6 @@ public:
     void Transpose();
     Asura_AVector3 ApplyTranspose(const Asura_AVector3 &) const;
 };
-
-
-
-
-
-
-
 // match: 0x012448A0
 inline bool Asura_AMatrix3x3::operator==(const Asura_AMatrix3x3 &xM) const
 {
@@ -923,6 +922,7 @@ inline bool Asura_AMatrix3x3::operator!=(const Asura_AMatrix3x3 &xM) const
 {
     return m_xC0 != xM.m_xC0 || m_xC1 != xM.m_xC1 || m_xC2 != xM.m_xC2;
 }
+
 
 
 
