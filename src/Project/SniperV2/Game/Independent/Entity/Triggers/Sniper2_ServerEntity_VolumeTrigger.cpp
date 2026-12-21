@@ -45,167 +45,167 @@
 // data: 0x01E64110
 Asura_Hashed_List<Sniper2_ServerEntity_VolumeTrigger> Sniper2_ServerEntity_VolumeTrigger::s_xList(3, false);
 
+
 // match: 0x0152B170
-// Sniper2_ServerEntity_VolumeTrigger::Sniper2_ServerEntity_VolumeTrigger
 Sniper2_ServerEntity_VolumeTrigger::Sniper2_ServerEntity_VolumeTrigger(unsigned int uGuid)
-    : Asura_ServerEntity_VolumeTrigger(AsuraEntityClass_VolumeTrigger, uGuid), m_uTriggerTypeFlags(2u), m_uSpecificVehicleGuid(999u)
+    : Asura_ServerEntity_VolumeTrigger(AsuraEntityClass_VolumeTrigger, uGuid), m_uTriggerTypeFlags(1u << SNIPER2_VTT_PLAYER_ANY), m_uSpecificVehicleGuid(ASURA_GUID_UNREGISTERED)
 {
-    Sniper2_ServerEntity_VolumeTrigger::s_xList.AddToList(this, true);
+    s_xList.AddToList(this, true);
 }
+
 
 // match: 0x0152B280
-// Sniper2_ServerEntity_VolumeTrigger::~Sniper2_ServerEntity_VolumeTrigger
 Sniper2_ServerEntity_VolumeTrigger::~Sniper2_ServerEntity_VolumeTrigger()
 {
-    Sniper2_ServerEntity_VolumeTrigger::s_xList.RemoveFromList(this);
+    s_xList.RemoveFromList(this);
 }
 
+
 // match: 0x0152B2F0
-// Sniper2_ServerEntity_VolumeTrigger::GetOccupierGuid
 unsigned int Sniper2_ServerEntity_VolumeTrigger::GetOccupierGuid() const
 {
     unsigned int uTriggerTypeFlagsToTest = m_uTriggerTypeFlags;
+
     for (int iTriggerType = 0; iTriggerType < NUM_SNIPER2_VOLUMETRIGGER_TYPES; ++iTriggerType) {
+
         if (uTriggerTypeFlagsToTest & (1u << iTriggerType)) {
+
+
             switch (iTriggerType) {
+
+
             case SNIPER2_VTT_SPECIFICGUID: {
+
                 const Sniper2_ServerEntity_Actor *pxActor = Sniper2_ServerEntity_Actor::FindEntity(m_uSpecificGuid);
+
                 if (pxActor != NULL) {
+
                     if (ContainsEntity(pxActor)) {
+
                         return m_uSpecificGuid;
                     }
                 }
+
                 break;
             }
+
             case SNIPER2_VTT_PLAYER_1:
             case SNIPER2_VTT_PLAYER_2: {
-                unsigned int uTargetguid = (iTriggerType != SNIPER2_VTT_PLAYER_1) + 1000;
+
+                unsigned int uTargetguid = (iTriggerType == SNIPER2_VTT_PLAYER_1) ? 1000u : 1001u;
                 const Sniper2_ServerEntity_PlayerInfo *pxPlayerInfo = Sniper2_ServerEntity_PlayerInfo::FindEntity(uTargetguid);
                 if (pxPlayerInfo != NULL && pxPlayerInfo->GetPuppet() != NULL && ContainsEntity(pxPlayerInfo->GetPuppet())) {
+
                     return pxPlayerInfo->GetPuppetGuid();
                 }
                 break;
             }
+
             case SNIPER2_VTT_PLAYER_ALL: {
+
                 for (Asura_Hashed_List_ConstIt<Sniper2_ServerEntity_PlayerInfo> xIt(Sniper2_ServerEntity_PlayerInfo::GetList(), true); !xIt.Done(); xIt.Next()) {
+
                     const Sniper2_ServerEntity_PlayerInfo *pxPlayerInfo = xIt.GetCurrent();
+
                     if (pxPlayerInfo != NULL && pxPlayerInfo->GetPuppet() != NULL) {
+
                         if (!ContainsEntity(pxPlayerInfo->GetPuppet())) {
-                            return 999u;
+
+                            return ASURA_GUID_UNREGISTERED;
                         }
                     }
                 }
+
                 return 1000u;
             }
+
+
             case SNIPER2_VTT_PLAYER_ANY:
             case SNIPER2_VTT_PLAYER_SPOTTER:
             case SNIPER2_VTT_PLAYER_SNIPER: {
+
                 for (Asura_Hashed_List_ConstIt<Sniper2_ServerEntity_PlayerInfo> xIt(Sniper2_ServerEntity_PlayerInfo::GetList(), true); !xIt.Done(); xIt.Next()) {
+
                     const Sniper2_ServerEntity_PlayerInfo *pxPlayerInfo = xIt.GetCurrent();
+
                     if (pxPlayerInfo != NULL) {
+
+
+
                         bool bTest = ((iTriggerType == SNIPER2_VTT_PLAYER_SNIPER && pxPlayerInfo->GetPlayerSlot() == SNIPER2_PLAYER_SNIPER) || (iTriggerType == SNIPER2_VTT_PLAYER_SPOTTER && pxPlayerInfo->GetPlayerSlot() == SNIPER2_PLAYER_SPOTTER) || iTriggerType == SNIPER2_VTT_PLAYER_ANY);
                         if (bTest && pxPlayerInfo->GetPuppet() != NULL) {
+
                             if (ContainsEntity(pxPlayerInfo->GetPuppet())) {
+
                                 return pxPlayerInfo->GetPuppetGuid();
                             }
                         }
                     }
                 }
+
                 break;
             }
+
             case SNIPER2_VTT_ACTOR: {
+
                 Asura_Bounding_Box xVolumeGroupAABB;
                 GetVolumeGroup()->GetEncompassingAABB(xVolumeGroupAABB);
                 Sniper2_ActorBVH_Test_Callback xActorCallback(this);
                 Sniper2_ServerEntity_Actor::GetBVH().TestAABB<Sniper2_ActorBVH_Test_Callback>(xVolumeGroupAABB, xActorCallback);
-                if (xActorCallback.GetResultGuid() != 999u) {
+
+                if (xActorCallback.GetResultGuid() != ASURA_GUID_UNREGISTERED) {
+
                     return xActorCallback.GetResultGuid();
                 }
                 break;
             }
+
             case SNIPER2_VTT_SPECIFIC_VEHICLE: {
+
                 const Sniper2_ServerEntity_Vehicle *pxVehicle = Sniper2_ServerEntity_Vehicle::FindEntity(m_uSpecificVehicleGuid);
+
                 if (pxVehicle != NULL) {
+
                     if (ContainsEntity(pxVehicle)) {
+
                         return m_uSpecificVehicleGuid;
                     }
                 }
+
                 break;
             }
+
             case SNIPER2_VTT_AI_ACTOR_ANY: {
+
                 Asura_Bounding_Box xVolumeGroupAABB;
                 GetVolumeGroup()->GetEncompassingAABB(xVolumeGroupAABB);
-                Sniper2_EntityActorBVH_AABB_List_Callback<Sniper2_ServerEntity_Actor> xActorCallback(xVolumeGroupAABB, 999u);
+                Sniper2_EntityActorBVH_AABB_List_Callback<Sniper2_ServerEntity_Actor> xActorCallback(xVolumeGroupAABB, ASURA_GUID_UNREGISTERED);
                 Sniper2_ServerEntity_Actor::GetBVH().TestAABB<Sniper2_EntityActorBVH_AABB_List_Callback<Sniper2_ServerEntity_Actor> >(xVolumeGroupAABB, xActorCallback);
+
                 if (xActorCallback.GetResults().GetNumEntries()) {
+
                     Asura_List_It<Sniper2_ServerEntity_Actor> xIt(&xActorCallback.GetResults());
+
                     while (!xIt.Done()) {
+
                         Sniper2_ServerEntity_Actor *pxActor = xIt.GetCurrent();
+
                         if (pxActor != NULL && !pxActor->IsPlayer()) {
 
-
-
-
-
-
-
-
-
-
                             if (ContainsEntity(pxActor)) {
+
                                 return pxActor->GetGuid();
                             }
                         }
+
                         xIt.Next();
                     }
                 }
                 break;
             }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             default: {
+
                 ASURA_ASSERT(false, "Unknown triggering type for volume trigger");
                 break;
             }
@@ -213,169 +213,169 @@ unsigned int Sniper2_ServerEntity_VolumeTrigger::GetOccupierGuid() const
         }
     }
 
-    return 999u;
+    return ASURA_GUID_UNREGISTERED;
 }
 
+
 // match: 0x0152BB30
-// Sniper2_ServerEntity_VolumeTrigger::GetNumOccupiers
 int Sniper2_ServerEntity_VolumeTrigger::GetNumOccupiers() const
 {
     int iNumOccupiers = 0;
+
     for (int iTriggerType = 0; iTriggerType < NUM_SNIPER2_VOLUMETRIGGER_TYPES; ++iTriggerType) {
+
         if (m_uTriggerTypeFlags & (1u << iTriggerType)) {
+
+
             switch (iTriggerType) {
+
+
             case SNIPER2_VTT_SPECIFICGUID: {
+
                 const Sniper2_ServerEntity_Actor *pxActor = Sniper2_ServerEntity_Actor::FindEntity(m_uSpecificGuid);
+
                 if (pxActor != NULL) {
+
                     if (ContainsEntity(pxActor)) {
+
                         ++iNumOccupiers;
                     }
                 }
+
                 break;
             }
+
             case SNIPER2_VTT_PLAYER_ALL: {
+
                 bool bAllTrigger = true;
+
                 for (Asura_Hashed_List_ConstIt<Sniper2_ServerEntity_PlayerInfo> xIt(Sniper2_ServerEntity_PlayerInfo::GetList(), true); !xIt.Done(); xIt.Next()) {
+
                     const Sniper2_ServerEntity_PlayerInfo *pxPlayerInfo = xIt.GetCurrent();
                     if (pxPlayerInfo != NULL && pxPlayerInfo->GetPuppet() != NULL) {
+
                         if (!ContainsEntity(pxPlayerInfo->GetPuppet())) {
+
                             bAllTrigger = false;
                         }
                     }
                 }
+
                 if (bAllTrigger && Sniper2_ServerEntity_PlayerInfo::GetList() != NULL) {
-                    iNumOccupiers = Sniper2_ServerEntity_PlayerInfo::GetList()->GetNumEntries() + iNumOccupiers;
+
+                    iNumOccupiers += Sniper2_ServerEntity_PlayerInfo::GetList()->GetNumEntries();
                 }
                 break;
             }
+
             case SNIPER2_VTT_PLAYER_1:
             case SNIPER2_VTT_PLAYER_2: {
-                unsigned int uTargetguid = (iTriggerType != SNIPER2_VTT_PLAYER_1) + 1000;
+
+                unsigned int uTargetguid = (iTriggerType == SNIPER2_VTT_PLAYER_1) ? 1000u : 1001u;
                 const Sniper2_ServerEntity_PlayerInfo *pxPlayerInfo = Sniper2_ServerEntity_PlayerInfo::FindEntity(uTargetguid);
                 if (pxPlayerInfo != NULL && pxPlayerInfo->GetPuppet() != NULL && ContainsEntity(pxPlayerInfo->GetPuppet())) {
+
                     ++iNumOccupiers;
                 }
                 break;
             }
+
+
             case SNIPER2_VTT_PLAYER_ANY:
             case SNIPER2_VTT_PLAYER_SPOTTER:
             case SNIPER2_VTT_PLAYER_SNIPER: {
+
                 for (Asura_Hashed_List_ConstIt<Sniper2_ServerEntity_PlayerInfo> xIt(Sniper2_ServerEntity_PlayerInfo::GetList(), true); !xIt.Done(); xIt.Next()) {
+
                     const Sniper2_ServerEntity_PlayerInfo *pxPlayerInfo = xIt.GetCurrent();
+
                     if (pxPlayerInfo != NULL) {
+
+
+
                         bool bTest = ((iTriggerType == SNIPER2_VTT_PLAYER_SNIPER && pxPlayerInfo->GetPlayerSlot() == SNIPER2_PLAYER_SNIPER) || (iTriggerType == SNIPER2_VTT_PLAYER_SPOTTER && pxPlayerInfo->GetPlayerSlot() == SNIPER2_PLAYER_SPOTTER) || iTriggerType == SNIPER2_VTT_PLAYER_ANY);
                         if (bTest && pxPlayerInfo->GetPuppet() != NULL) {
+
                             if (ContainsEntity(pxPlayerInfo->GetPuppet())) {
+
                                 ++iNumOccupiers;
                             }
                         }
                     }
                 }
+
                 break;
             }
+
             case SNIPER2_VTT_ACTOR: {
+
                 Asura_Bounding_Box xVolumeGroupAABB;
                 GetVolumeGroup()->GetEncompassingAABB(xVolumeGroupAABB);
-                Sniper2_EntityActorBVH_AABB_List_Callback<Sniper2_ServerEntity_Actor> xActorCallback(xVolumeGroupAABB, 999u);
+                Sniper2_EntityActorBVH_AABB_List_Callback<Sniper2_ServerEntity_Actor> xActorCallback(xVolumeGroupAABB, ASURA_GUID_UNREGISTERED);
                 Sniper2_ServerEntity_Actor::GetBVH().TestAABB<Sniper2_EntityActorBVH_AABB_List_Callback<Sniper2_ServerEntity_Actor> >(xVolumeGroupAABB, xActorCallback);
+
                 if (xActorCallback.GetResults().GetNumEntries()) {
+
                     Asura_List_It<Sniper2_ServerEntity_Actor> xIt(&xActorCallback.GetResults());
                     while (!xIt.Done()) {
+
                         if (ContainsEntity(xIt.GetCurrent())) {
+
                             ++iNumOccupiers;
                         }
                         xIt.Next();
                     }
                 }
+
                 break;
             }
+
             case SNIPER2_VTT_SPECIFIC_VEHICLE: {
+
                 const Sniper2_ServerEntity_Vehicle *pxVehicle = Sniper2_ServerEntity_Vehicle::FindEntity(m_uSpecificVehicleGuid);
+
                 if (pxVehicle != NULL) {
+
                     if (ContainsEntity(pxVehicle)) {
+
                         ++iNumOccupiers;
                     }
                 }
+
                 break;
             }
+
             case SNIPER2_VTT_AI_ACTOR_ANY: {
+
                 Asura_Bounding_Box xVolumeGroupAABB;
                 GetVolumeGroup()->GetEncompassingAABB(xVolumeGroupAABB);
-                Sniper2_EntityActorBVH_AABB_List_Callback<Sniper2_ServerEntity_Actor> xActorCallback(xVolumeGroupAABB, 999u);
+                Sniper2_EntityActorBVH_AABB_List_Callback<Sniper2_ServerEntity_Actor> xActorCallback(xVolumeGroupAABB, ASURA_GUID_UNREGISTERED);
                 Sniper2_ServerEntity_Actor::GetBVH().TestAABB<Sniper2_EntityActorBVH_AABB_List_Callback<Sniper2_ServerEntity_Actor> >(xVolumeGroupAABB, xActorCallback);
+
                 if (xActorCallback.GetResults().GetNumEntries()) {
+
                     Asura_List_It<Sniper2_ServerEntity_Actor> xIt(&xActorCallback.GetResults());
+
                     while (!xIt.Done()) {
+
                         Sniper2_ServerEntity_Actor *pxActor = xIt.GetCurrent();
+
                         if (pxActor != NULL && !pxActor->IsPlayer()) {
 
-
-
-
-
-
-
-
-
-
-
-
                             if (ContainsEntity(pxActor)) {
+
                                 ++iNumOccupiers;
                             }
                         }
+
                         xIt.Next();
                     }
                 }
                 break;
             }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
             default: {
+
                 ASURA_ASSERT(false, "Unknown triggering type for volume trigger");
                 break;
             }
@@ -386,8 +386,8 @@ int Sniper2_ServerEntity_VolumeTrigger::GetNumOccupiers() const
     return iNumOccupiers;
 }
 
+
 // match: 0x0152C2C0
-// Sniper2_ServerEntity_VolumeTrigger::WriteToClientCreateStream
 void Sniper2_ServerEntity_VolumeTrigger::WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const
 {
     Asura_ServerEntity_VolumeTrigger::WriteToClientCreateStream(xStream);
@@ -398,7 +398,7 @@ void Sniper2_ServerEntity_VolumeTrigger::WriteToClientCreateStream(Asura_Chunk_M
 // match: 0x0152C330
 void Sniper2_ServerEntity_VolumeTrigger::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
-    const int iVersion = 1;
+    const int iVersion = iSNIPER2_VOLUME_TRIGGER_CHUNK_VERSION;
     xStream << iVersion;
 
     Asura_ServerEntity_VolumeTrigger::WriteToChunkStream(xStream);
@@ -407,8 +407,8 @@ void Sniper2_ServerEntity_VolumeTrigger::WriteToChunkStream(Asura_Chunk_Stream &
     xStream << m_uSpecificVehicleGuid;
 }
 
+
 // match: 0x0152C3D0
-// Sniper2_ServerEntity_VolumeTrigger::ReadFromChunkStream
 void Sniper2_ServerEntity_VolumeTrigger::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     int iVersion;
@@ -432,26 +432,26 @@ void Sniper2_ServerEntity_VolumeTrigger::ReadFromChunkStream(Asura_Chunk_Stream 
 // match: 0x0152C520
 void Sniper2_ServerEntity_VolumeTrigger::PostLoadInitialise()
 {
-    Asura_Entity_Server::PostLoadInitialise();
+    PARENT::PostLoadInitialise();
 
     if (m_uTriggerTypeFlags & (1u << SNIPER2_VTT_TRIP_MINE_PART)) {
 
-        m_uFlags |= 8;
+        m_bTriggersOnClient = true;
     }
 }
 
+
 // match: 0x0152C5A0
-// Sniper2_ServerEntity_VolumeTrigger::ContainsEntity
 bool Sniper2_ServerEntity_VolumeTrigger::ContainsEntity(const Sniper2_ServerEntity_PhysicalObject *pxPhysical) const
 {
-    Asura_Physics_Object *pxPhys;
+
 
     if (pxPhysical == NULL || !pxPhysical->IsEntityActive() || (!pxPhysical->IsPlayer() && pxPhysical->IsDead())) {
 
         return false;
     }
 
-    pxPhys = NULL;
+    Asura_Physics_Object *pxPhys = NULL;
     pxPhys = pxPhysical->GetPhysicsObject();
     if (pxPhys == NULL) {
 
@@ -479,10 +479,10 @@ bool Sniper2_ServerEntity_VolumeTrigger::ContainsEntity(const Sniper2_ServerEnti
     }
 }
 
+
 // match: 0x0152CAB0
-// Sniper2_ActorBVH_Test_Callback::Sniper2_ActorBVH_Test_Callback
 Sniper2_ActorBVH_Test_Callback::Sniper2_ActorBVH_Test_Callback(const Sniper2_ServerEntity_VolumeTrigger *pxTrigger)
-    : m_pxOriginatingTrigger(pxTrigger), m_uResultGuid(999u)
+    : m_pxOriginatingTrigger(pxTrigger), m_uResultGuid(ASURA_GUID_UNREGISTERED)
 { }
 // match: 0x0152CB10
 void Sniper2_ActorBVH_Test_Callback::operator()(const Sniper2_ServerEntity_Actor &xActor)
