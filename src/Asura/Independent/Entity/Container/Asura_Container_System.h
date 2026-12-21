@@ -21,18 +21,42 @@ class Asura_ServerContainerInstance;
 class Asura_ServerContainerInstance_Interface;
 class Asura_Vector_2;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x13C78, 48 bytes, vtable 0x0195ECDC
+
 class Asura_ContainerHeuristic_Base {
 public:
-    virtual ~Asura_ContainerHeuristic_Base(); // vtable +0x00
+
+
+    // match: 0x00EEBE40
+    virtual ~Asura_ContainerHeuristic_Base() { } // vtable +0x00
     virtual void BeginScoring() = 0; // vtable +0x04
     virtual bool CalculateScore(const unsigned int, const Asura_Container_PhysicsBlock &, unsigned int &, bool &) const = 0; // vtable +0x08
     virtual void EndScoring() = 0; // vtable +0x0C
 protected:
-    /* 0x0004 */ Asura_Bounding_Box m_xObjectAABB;
-    /* 0x001C */ Asura_Vector_3 m_xObjectCentre;
-    /* 0x0028 */ float m_fObjectRadius;
-    /* 0x002C */ unsigned int m_uLastFrameRendered;
+    /* 0x0004 */ mutable Asura_Bounding_Box m_xObjectAABB;
+    /* 0x001C */ mutable Asura_Vector_3 m_xObjectCentre;
+    /* 0x0028 */ mutable float m_fObjectRadius;
+    /* 0x002C */ mutable unsigned int m_uLastFrameRendered;
     Asura_ContainerHeuristic_Base();
 private:
     Asura_ContainerHeuristic_Base(const Asura_ContainerHeuristic_Base &);
@@ -40,30 +64,169 @@ private:
 };
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Asura_ContainerInstance_HeuristicScore {
 public:
-    Asura_ContainerInstance_HeuristicScore(const unsigned int uGuid, const unsigned int uUniqueID, const unsigned int uScore, const bool bAlwaysCull);
+
+    // match: 0x00EEDC60
+    Asura_ContainerInstance_HeuristicScore(const unsigned int uGuid, const unsigned int uUniqueID, const unsigned int uScore, const bool bAlwaysCull) : m_uGuid(uGuid), m_uUniqueID(uUniqueID), m_uScore(uScore), m_bAlwaysCull(bAlwaysCull) { }
+
+
+
     Asura_ContainerInstance_HeuristicScore(const Asura_ContainerInstance_HeuristicScore &xOther);
 private:
     Asura_ContainerInstance_HeuristicScore();
 public:
     Asura_ContainerInstance_HeuristicScore &operator=(const Asura_ContainerInstance_HeuristicScore &xOther);
+
+
+
+
+
+
+
+
+
     bool operator<(const Asura_ContainerInstance_HeuristicScore &xOther) const;
+
+
+
+
+
     bool operator>(const Asura_ContainerInstance_HeuristicScore &) const;
     bool operator==(const Asura_ContainerInstance_HeuristicScore &) const;
     bool operator<=(const Asura_ContainerInstance_HeuristicScore &) const;
     bool operator>=(const Asura_ContainerInstance_HeuristicScore &) const;
     bool operator!=(const Asura_ContainerInstance_HeuristicScore &) const;
-    unsigned int GetGuid() const;
-    unsigned int GetUniqueID() const;
-    unsigned int GetScore() const;
-    bool ShouldAlwaysCull() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00EEDCD0
+    unsigned int GetGuid() const { return m_uGuid; }
+    unsigned int GetUniqueID() const { return m_uUniqueID; }
+    unsigned int GetScore() const { return m_uScore; }
+    bool ShouldAlwaysCull() const { return m_bAlwaysCull; }
+
+
+
+
+
+
+
 private:
     /* 0x0000 */ unsigned int m_uGuid;
     /* 0x0004 */ unsigned int m_uUniqueID;
     /* 0x0008 */ unsigned int m_uScore;
     /* 0x000C */ bool m_bAlwaysCull;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 class Asura_Container_System {
@@ -101,7 +264,22 @@ public:
     static bool IsDoingDeactivate();
     static void SetDoingDeactivate(bool bDeactivating);
     static bool IsDoingCreate();
-    static void SetDoingCreate(bool bCreating);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00EEA200
+    static void SetDoingCreate(bool bCreating) { s_bDoingCreate = bCreating; }
     static bool IsDoingCreateOrActivate();
     static bool IsDoingDamageOverrideChange();
     static void SetDoingDamageOverrideChange(bool bChanging);
@@ -222,61 +400,3 @@ public:
     /* 0x0008 */ unsigned int m_auStateHash[8];
 };
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x00EEA200
-inline void Asura_Container_System::SetDoingCreate(bool bCreating) { s_bDoingCreate = bCreating; }
