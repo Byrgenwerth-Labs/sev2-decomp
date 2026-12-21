@@ -51,7 +51,7 @@ public:
     virtual bool SetPosition(const Asura_Vector_3 &xPosition, bool bShouldIgnoreCollisions);
 
     virtual void GetLookDirection(Asura_Vector_3 &xDirection) const;
-
+    // match: 0x00EE7D80
     virtual void SetLookDirection(const Asura_Vector_3 &xDirection) {}
     virtual void SetLookPosition(const Asura_Vector_3 &xPosition) {}
 
@@ -70,16 +70,16 @@ public:
     virtual bool GetAnimMovementOffset(Asura_Vector_3 &xPosition, Asura_Quat &xOrientQ) const;
 
 
-
     virtual void GetPhysicsObjectType(int &iType) const;
     virtual void SetPhysicsObjectType(const int iType);
+    // match: 0x00EE7E00
     virtual void EnablePhysicsCollisions(const bool bEnable) {}
 
     virtual bool GetBoundingBox(Asura_Bounding_Box &xBB) const;
 
     virtual bool GetPhysicsObjectData(Axon_PhysicsObjectData &xData) const;
 
-
+    // match: 0x00EE7E40
     virtual void PlayDialogueEvent(const unsigned int uEventHashID) {}
     virtual bool IsPlayingDialogueEvent(const unsigned int uEventHashID) { return false; }
     virtual void PlaySoundEvent(const unsigned int uEventHashID) {}

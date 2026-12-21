@@ -47,7 +47,8 @@ public:
         return pxEntity;
     }
 }; class Sniper2_Message_Search_Trigger_Begin_Search { public: // pdbx: 0x16376, 4 bytes
-    Sniper2_Message_Search_Trigger_Begin_Search() : m_uSearchingEntity(ASURA_GUID_UNREGISTERED) {} // match: 0x015294B0
+    // match: 0x015294B0
+    Sniper2_Message_Search_Trigger_Begin_Search() : m_uSearchingEntity(ASURA_GUID_UNREGISTERED) {}
     // match: 0x01521290
     void SetSearchingEntity(unsigned int uEntity) { m_uSearchingEntity = uEntity; }
     // match: 0x01521170

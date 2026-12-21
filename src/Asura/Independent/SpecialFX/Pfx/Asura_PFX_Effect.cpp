@@ -18,19 +18,19 @@
 
 
 
+#include "Light/Asura_Lighting_Solution.h"
+#include "Rendering/Asura_Colour.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
+// pdbx: 0x1C41F, 80 bytes
+class Asura_PFX_Lighting {
+public:
+    Asura_PFX_Lighting();
+    void UpdateLighting(const float fDesaturation, const Asura_Vector_3 &xPos);
+    const Asura_RGBA &GetLighting() const;
+private:
+    /* 0x0000 */ Asura_RGBA m_xLightingValues;
+    /* 0x0010 */ Asura_Lighting_Solution m_xLightingSolution;
+};
 
 #include "SpecialFX/Pfx/Asura_PFX_Effect.h"
 #include "SpecialFX/Pfx/Asura_PFX_System.h"

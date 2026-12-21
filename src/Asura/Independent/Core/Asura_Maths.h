@@ -582,8 +582,8 @@ inline float Asura_Random::GetSeededFloat(float fMin, float fMax) { return Asura
 
 
 
-
-
+// match: 0x01486A40
+inline float Asura_Random::GetNormalFloat() { return s_xSharedGenerator.GetNormalFloat(); }
 // match: 0x01393E80
 inline void Asura_Random::GetCurrentState(int &iLow, int &iHigh) { s_xSharedGenerator.GetCurrentState(iLow, iHigh); }
 
@@ -2019,7 +2019,7 @@ inline void Sort(T &tA, T &tB)
     tA = Min(tA, tB);
     tB = Max(tTemp, tB);
 }
-
+// match: 0x00C6D7B0
 template <typename T>
 inline void Swap(T &tA, T &tB)
 {
@@ -2321,7 +2321,6 @@ public:
         m_afBlueCoefficients[3] += fB * xNormal.z;
 
     }
-
     // match: 0x0101ECB0
     void ScaleCoefficientsForIrradiance()
     {
@@ -2343,7 +2342,8 @@ public:
         m_afBlueCoefficients[2] *= fConst2;
         m_afBlueCoefficients[3] *= fConst2;
     }
-    float operator[](unsigned int) const;    // match: 0x0101EB80
+    float operator[](unsigned int) const;
+    // match: 0x0101EB80
     float &operator[](unsigned int u)
     {
         return m_afCoefficient[u];

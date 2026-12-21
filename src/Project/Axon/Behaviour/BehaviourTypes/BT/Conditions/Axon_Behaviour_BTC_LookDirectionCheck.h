@@ -6,7 +6,7 @@ class Asura_Chunk_Stream;
 class Axon_Brain;
 
 // guess: Axon_Behaviour_BTC_LookDirectionCheck: out-of-line functions in Axon_Behaviour_BTC_LookDirectionCheck.cpp (5)
-// pdbx: 0x525C, 68 bytes, vtable 0x01A18B58
+// vtable: 0x01A18B58
 class Axon_Behaviour_BTC_LookDirectionCheck : public Axon_Behaviour_BTC_Base {
 public:
     typedef Axon_Behaviour_BTC_Base PARENT;
@@ -17,5 +17,5 @@ public:
 protected:
     virtual bool CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext);
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

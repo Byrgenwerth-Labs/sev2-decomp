@@ -18,8 +18,8 @@
 #include "Network/Asura_Guid.h"
 #include "Rendering/Asura_Skin_Instance.h"
 
-// data: 0x01A39C8C
-static float dbg_fOverLoadTimeout = 3.0f;
+
+
 // data: 0x01A39C90
 static float dbg_fAimGroupBlendRate = 5.0f;
 
@@ -195,8 +195,8 @@ unsigned int Sniper2_Turret_AnimationHandler::PlayAnimation(const unsigned int u
         return 0;
     }
 }
+
 // match: 0x01749380
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Turret_AnimationHandler::Update() {
     if (m_pxAnimation == NULL)
     {

@@ -21,8 +21,8 @@
 #include "SpecialFX/PFX/Asura_PFX_Enums.h"
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 
-// data: 0x01A379C4
-static float dbg_fOverLoadTimeout = 3.0f;
+
+
 
 // data: 0x01A379C8
 static unsigned int g_auFixedStats[4][3] = {

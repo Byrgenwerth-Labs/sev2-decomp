@@ -11,13 +11,77 @@ public:
     unsigned int GetFogColourAsUint();
     const Asura_RGBA &GetFogColour();
     float GetFogNearPlane();
-    float GetFogFarPlane();
     // match: 0x011508D0
     float GetFogValueAtFarPlane() { return m_fFogValueAtFarPlane; }
     float GetOneOverFogPlaneSeparation();
-    float GetSkyboxFogBlendFactor();
     const Asura_Vector_2 &GetGraphFogPoint();
-    bool IsGraphFogEnabled();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x011E5AC0
+    float GetFogFarPlane() { return m_fFogFarPlane; }
+
+    // match: 0x011E5B50
+    float GetSkyboxFogBlendFactor() { return m_fSkyboxFogBlendFactor; }
+    // match: 0x011E5BE0
+    bool IsGraphFogEnabled() { return m_bGraphFogEnabled; }
     float GetFogDensityAtDistance(float fDistance);
     void SetFogColour(float fRed, float fGreen, float fBlue);
     void SetFogColour(const Asura_RGBA &xColour);
@@ -56,12 +120,49 @@ public:
     static void Reset();
     static void Shutdown();
     static void SetFog(const Asura_Fog_Parameters &xFogParameters);
-    static Asura_Fog_Parameters &GetFog();
     static void SetInitialFog(const Asura_Fog_Parameters &xFogParameters);
-    static Asura_Fog_Parameters &GetInitialFog();
-    static bool IsFogEnabled();
+    static unsigned int GetFogColourAsUint();
+    static const Asura_RGBA &GetFogColour();
+    static float GetFogNearPlane();
+    static float GetOneOverFogPlaneSeparation();
+    // match: 0x01150880
+    static float GetFogValueAtFarPlane() { return s_xFogParameters.GetFogValueAtFarPlane(); }
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0121E980
+    static Asura_Fog_Parameters &GetFog() { return s_xFogParameters; }
+
+    // match: 0x0121FD20
+    static Asura_Fog_Parameters &GetInitialFog() { return s_xInitialFogParameters; }
+
+
+
+
+    // match: 0x011E5A30
+    static bool IsFogEnabled() { return s_bFogIsEnabled; }
+
+
+
     // match: 0x011507F0
-    static bool IsFogRenderable() { return s_bFogIsEnabled && GetFogValueAtFarPlane() > 0.0f; }
+    static bool IsFogRenderable()
+    {
+
+
+
+        return s_bFogIsEnabled && GetFogValueAtFarPlane() > 0.0f;
+
+    }
+
     static const Asura_RGBA &GetInitialFogColour();
     static float GetInitialFogNearPlane();
     static float GetInitialFogFarPlane();
@@ -75,18 +176,35 @@ public:
     static void SetInitialFogValueAtFarPlane(float fFogValueAtFarPlane);
     static void SetInitialSkyboxFogBlendFactor(float fBlendFactor);
     static void SetInitialGraphFogPoint(const Asura_Vector_2 &xGraphPoint);
-    static unsigned int GetFogColourAsUint();
-    static const Asura_RGBA &GetFogColour();
-    static float GetFogNearPlane();
-    static float GetFogFarPlane();
-    // match: 0x01150880
-    static float GetFogValueAtFarPlane() { return s_xFogParameters.GetFogValueAtFarPlane(); }
-    static float GetOneOverFogPlaneSeparation();
-    static float GetSkyboxFogBlendFactor();
-    static bool IsGraphFogEnabled();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x011E5A70
+    static float GetFogFarPlane() { return s_xFogParameters.GetFogFarPlane(); }
+
+    // match: 0x011E5B00
+    static float GetSkyboxFogBlendFactor() { return s_xFogParameters.GetSkyboxFogBlendFactor(); }
+    static bool IsGraphFogEnabled() { return s_xFogParameters.IsGraphFogEnabled(); }
     static const Asura_Vector_2 &GetGraphFogPoint();
     static float GetFogDensityAtDistance(float fDistance);
     static void SetFogColour(float fRed, float fGreen, float fBlue);
+
+
+
+
+
+
     // match: 0x01150210
     static void SetFogColour(const Asura_RGBA &xColour) { SetFogColour(xColour.m_fR, xColour.m_fG, xColour.m_fB); }
     static void SetFogNearPlane(float fNearPlane);
@@ -111,36 +229,3 @@ private:
     static bool s_bFogIsEnabled;
     static bool s_bHideFog;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x0121E980
-inline Asura_Fog_Parameters &Asura_Fog::GetFog() { return s_xFogParameters; }
-
-// match: 0x0121FD20
-inline Asura_Fog_Parameters &Asura_Fog::GetInitialFog() { return s_xInitialFogParameters; }

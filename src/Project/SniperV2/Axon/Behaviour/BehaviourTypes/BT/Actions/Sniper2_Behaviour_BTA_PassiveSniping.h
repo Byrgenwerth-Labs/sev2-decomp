@@ -1,13 +1,52 @@
 #pragma once
 
 #include "Behaviour/BehaviourTypes/BT/Actions/Axon_Behaviour_BTA_Base.h"
+#include "Core/BrainTypes/Axon_Project_Brain.h"
 #include "Entity/Locations/OrientedNode/SniperPoint/Sniper2_ServerNode_SniperPoint.h"
 
 class Asura_Chunk_Stream;
 class Asura_Vector_2;
-class Axon_Project_Brain;
 
-// pdbx: 0x172BD, 100 bytes, vtable 0x019CCC58
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x019CCC58
 class Sniper2_Behaviour_BTA_PassiveSniping : public Axon_Behaviour_BTA_Base {
 public:
     typedef Axon_Behaviour_BTA_Base PARENT;
@@ -20,7 +59,8 @@ public:
     virtual void PerFrameUpdate(const float fTimeslice);
     virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos);
 private:
-    Axon_Project_Brain &GetProjectBrain() const;
+    // match: 0x0148CE60
+    Axon_Project_Brain &GetProjectBrain() const { return static_cast<Axon_Project_Brain &>(GetBrain()); }
     bool IsCurrentSniperPointOk();
     bool GetInitialSnipingSectorAndPostureFromActor();
     void ResetChangeLookDirectionTimer();
@@ -33,5 +73,5 @@ private:
     /* 0x0050 */ Sniper2_ServerNode_SniperPoint *m_pxCurrentSniperPoint;
     /* 0x0054 */ float m_fChangeLookDirectionTimer;
     /* 0x0058 */ Asura_Vector_3 m_xDesiredLookDirection;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

@@ -101,12 +101,12 @@ private:
 template <typename T>
 class Asura_ContainerRegisterContainer {
 public:
-
+    // match: 0x01601530
     Asura_ContainerRegisterContainer(bool bProjectOverride)
     {
         Asura_ContainerRegistry::GetInstance().AddAsuraContainer(T::s_uClassification, Create, bProjectOverride);
     }
-
+    // match: 0x016016F0
     static Asura_Container *Create() { return new T; }
 };
 
@@ -117,12 +117,12 @@ public:
 template <typename T>
 class Asura_ContainerRegisterClientEntity {
 public:
-
+    // match: 0x01601450
     Asura_ContainerRegisterClientEntity(bool bProjectOverride)
     {
         Asura_ContainerRegistry::GetInstance().AddClientEntity(Create, bProjectOverride);
     }
-
+    // match: 0x016015A0
     static Asura_ClientEntity_Container *Create() { return new T; }
 };
 
@@ -134,26 +134,34 @@ public:
 template <typename T>
 class Asura_ContainerRegisterClientInstance {
 public:
-
+    // match: 0x016014C0
     Asura_ContainerRegisterClientInstance(bool bProjectOverride)
     {
         Asura_ContainerRegistry::GetInstance().AddClientInstance(T::ContainerType::s_uClassification, CreateInstance, bProjectOverride);
     }
 
 
-
+    // match: 0x01601640
     static Asura_ClientContainerInstance *CreateInstance(const Asura_Container &xContainer, Asura_ContainerInterface_ClientInstance &xInterface, Asura_ClientContainerInstance *pxParent)
     {
         return new T(static_cast<const typename T::ContainerType &>(xContainer), xInterface, pxParent);
     }
 };
 
-// pdbx: class template (2 instances in PDB); trait-varying methods omitted
+// pdbx: class template (2 instances in PDB)
 template <typename T>
 class Asura_ContainerRegisterServerEntity {
 public:
-    Asura_ContainerRegisterServerEntity(bool);
-    // pdbx: omitted 1 method(s) with varying/trait-dependent signatures
+
+
+
+    // match: 0x016038E0
+    Asura_ContainerRegisterServerEntity(bool bProjectOverride)
+    {
+        Asura_ContainerRegistry::GetInstance().AddServerEntity(Create, bProjectOverride);
+    }
+    // match: 0x01603950
+    static Asura_ServerEntity_Container *Create(unsigned int uGuid) { return new T(uGuid); }
 };
 
 // pdbx: class template (6 instances in PDB)

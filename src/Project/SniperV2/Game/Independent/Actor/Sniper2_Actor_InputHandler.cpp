@@ -63,8 +63,8 @@ static const float fSNIPER2_INPUT_MEDIUM_MOVEMENT_SPEED_THRESHOLD = 0.8f;
 // data: 0x01A07BD0
 static const float fCUTSCENE_MIN_PLAYING_TIME = 1.0f;
 
-// data: 0x01A39548
-static float dbg_fOverLoadTimeout = 3.0f;
+
+
 // data: 0x01A3954C
 static float dbg_fSniper2_TurnSpeed = 3.0f;
 // data: 0x01A39550
@@ -802,8 +802,8 @@ void Sniper2_Actor_InputHandler::UpdateInteractions(Sniper2_ClientEntity_Actor &
 
 
 
-
 // match: 0x0170DF70
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_Actor_InputHandler::UpdateLookInput
 void Sniper2_Actor_InputHandler::UpdateLookInput(Sniper2_ClientEntity_Actor &xClient)
 {

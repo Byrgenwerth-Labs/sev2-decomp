@@ -14,6 +14,7 @@ class Asura_ResizingMempool;
 // pdbx: 0x82AB, 1 bytes
 class Asura_SortAndSearch {
 public:
+    // match: 0x00CD94C0
     template <typename T>
     static int SortAscending(const void *pData1, const void *pData2)
     {
@@ -24,7 +25,7 @@ public:
         if (xData1 > xData2) return 1;
         return 0;
     }
-
+    // match: 0x00CD9530
     template <typename T>
     static int SortDescending(const void *pData1, const void *pData2)
     {
@@ -35,7 +36,7 @@ public:
         if (xData1 > xData2) return -1;
         return 0;
     }
-
+    // match: 0x00CD95A0
     template <typename T>
     static int SortAscendingByHashID(const void *pData1, const void *pData2)
     {
@@ -46,7 +47,6 @@ public:
         if (xData1->GetHashID() > xData2->GetHashID()) return 1;
         return 0;
     }
-
     // match: 0x00CD93D0
     static int SortStringsCaseInsensitive(const void *p1, const void *p2)
     {
@@ -62,7 +62,7 @@ public:
         const char *szTwo = *static_cast<const char *const *>(p2);
         return strcmp(szOne, szTwo);
     }
-
+    // match: 0x00CD9640
     template <typename T>
     static void Quicksort(T *const axData, unsigned int uNumElements, int (__cdecl *CompareElements)(const void *, const void *))
     {
@@ -153,3 +153,178 @@ public:
 protected:
     virtual void PerformTest();
 };
+// guess: Asura_ResizingMempool for the s_xAStarNodeMempool definition at line 330 (the target's initializer passes asura_sortandsearch.h, 330)
+#include "Core/Asura_MemPool.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <typename T1, typename T2>
+Asura_ResizingMempool Asura_AStarSearch<T1, T2>::s_xAStarNodeMempool(341, 24, __FILE__, __LINE__);

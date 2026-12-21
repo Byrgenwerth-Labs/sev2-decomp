@@ -22,8 +22,8 @@
 static const float fASURA_PHYSICS_GRAVITY = 10.0f;
 // data: 0x01A08B20
 static const float fSNIPER2_INTERSECTION_TOLERANCE = 0.01f;
-// data: 0x01A39AA0
-static float dbg_fOverLoadTimeout = 3.0f;
+
+
 // data: 0x01A39AA4
 static float dbg_fActorOnGroundLOSDistance = 0.1f;
 // data: 0x01A39AA8
@@ -555,8 +555,8 @@ void Sniper2_Actor_PhysicsObjectHandler::SetSettingsForStance(Sniper2_ActorStanc
 
 
 
+
 // match: 0x0173ACA0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Actor_PhysicsObjectHandler::AdjustVelocityToFloor(const float fTimeStep, const Asura_AVector3 &xInputVelocity, Asura_AVector3 &xOutputVelocity)
 {
     if (m_fReorientingTimer > 0.0f) {

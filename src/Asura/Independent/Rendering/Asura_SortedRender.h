@@ -61,7 +61,20 @@ public:
     static void End();
     static void RenderTransparentItems();
     static bool IsTransparentPass();
-    static void SetTransparentPass(bool);
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x011E5CC0
+    static void SetTransparentPass(bool bIsTansparentPASS) { s_bTransparentPass = bIsTansparentPASS; }
+
     // match: 0x00BC8720
     static bool IsActive() { return s_bActive; }
     static void AddAnimation(Asura_Animation *, unsigned int, unsigned int);
@@ -72,9 +85,35 @@ public:
     static void SetCurrentInstanceObject(int);
     static void SetCurrentInstanceNumStrips(int);
     static void SetCurrentInstanceNumObjects(int);
+    static bool GetIsFirstInstanceObject();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00BC8760
     static bool IsObjectInstanced() { return s_bIsInstancingOn; }
-    static bool GetIsFirstInstanceObject();
     // match: 0x00BC87A0
     static int GetCurrentInstanceStrip() { return s_iCurrentInstanceStrip; }
     static int GetCurrentInstanceCamera();
