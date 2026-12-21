@@ -2458,8 +2458,8 @@ void Bounding_BoxCentreTest::PerformTest() {
     ASURA_UNITTEST_CHECK_EQUAL(xBox2.CalculateCentre(), Asura_Vector_3(7.0f, 11.0f, 10.0f));
 }
 // match: 0x01325100
-void Bounding_BoxExtentTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Bounding_BoxExtentTest::PerformTest() {
     Asura_Vector_3 xVec1(2.0f, 5.0f, 0.0f);
 
     Asura_Bounding_Box xBox1;
@@ -3143,8 +3143,8 @@ void Asura_MathsHalfToFloatTest::PerformTest()
     ASURA_UNITTEST_CHECK(h3 == h2);
 }
 
+
 // match: 0x01330E30
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_MathsWrappedEulerLerpTest::PerformTest()
 {
     Asura_Interpolator_WrappedEulerLerp xLerp(Asura_Euler_3(0.0f, 0.0f, 0.0f));
