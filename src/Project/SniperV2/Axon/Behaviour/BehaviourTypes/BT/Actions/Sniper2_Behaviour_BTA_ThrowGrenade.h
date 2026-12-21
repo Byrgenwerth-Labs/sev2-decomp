@@ -9,7 +9,7 @@ class Axon_Project_Brain;
 class Sniper2_InventoryItem_Projectile;
 
 // guess: Sniper2_Behaviour_BTA_ThrowGrenade: out-of-line functions in Sniper2_Behaviour_BTA_ThrowGrenade.cpp (12)
-// pdbx: 0x170B5, 76 bytes, vtable 0x019CE5D8
+// vtable: 0x019CE5D8
 class Sniper2_Behaviour_BTA_ThrowGrenade : public Axon_Behaviour_BTA_Base {
 public:
     typedef Axon_Behaviour_BTA_Base PARENT;
@@ -31,5 +31,5 @@ private:
     /* 0x0041 */ bool m_bGrenadeThrowRequested;
     /* 0x0044 */ float m_fTimer;
     /* 0x0048 */ bool m_bTimerSet;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };
