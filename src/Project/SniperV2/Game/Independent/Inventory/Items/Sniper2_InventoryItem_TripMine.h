@@ -18,6 +18,26 @@ public:
     virtual float GetTimeProportionForHUD() const;
     virtual bool CanUse() const;
     void GetWireEndPosition(Asura_Vector_3 &xPosition) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x016BF1E0
     virtual bool NeedsRenderingWithEntity() const { return IsUsing(false); }
     virtual void RenderWithEntity();
@@ -25,9 +45,13 @@ public:
     virtual Sniper2_ActorStance GetForcedActorStance() const;
     virtual Sniper2_MovementSpeed GetMovementSpeedLimit() const;
     virtual void InitialiseFromBlueprint();
+
+
     // match: 0x016BF240
     virtual bool GetReorientateWhenUsing() const { return GetCurrentState() != USING; }
     static void SetAlbedoModifier(const Asura_Animation *const pxAnim, const unsigned int uContext, Asura_RGBA &xColour);
+
+
     // match: 0x01523010
     Asura_Animation *GetTemporaryMine() const { return m_pxMine; }
     // match: 0x016BF2A0
@@ -61,30 +85,6 @@ private:
 public:
     typedef Sniper2_InventoryItem_Trap PARENT;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

@@ -380,6 +380,7 @@ extern const Asura_Matrix_3x3 IdentityMatrix3x3;
 extern const Asura_AMatrix3x3 IdentityAMatrix3x3;
 void OrientationFromNormal(Asura_Matrix_3x3 &, const Asura_Vector_3 &);
 void OrientationFromNormal(Asura_Matrix_3x3 &, const Asura_Vector_3 &, const Asura_Vector_3 &);
+void OrientationFromNormalAndDirection(Asura_Matrix_3x3 &, const Asura_Vector_3 &, const Asura_Vector_3 &);
     // match: 0x01301840
     static inline float Lerp(const float fFrom, const float fTo, const float fWeight)
     {
