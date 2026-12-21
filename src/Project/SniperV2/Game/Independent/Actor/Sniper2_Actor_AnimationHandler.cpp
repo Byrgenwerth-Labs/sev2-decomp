@@ -269,118 +269,118 @@ void Sniper2_Actor_AnimationHandler::Initialise()
     if (pxBlueprint == NULL)
     {
         ASURA_ASSERTF(false, "Cannot find the blueprint for actor %d - initialisation failed.", m_uOwnerGuid);
-        { {
-            return;
-        } } }
-    UpdateSkin();
-    if (m_pxAnimation == NULL)
-    {
-        ASURA_ASSERTF(false, "No animation created for actor with guid %d. Initialisation failed, are any skins set in its blueprint?", m_xOwnerActor.GetGuid());
-        { {
-            return;
-        } } }
-
-    m_pxAnimation->SetParentEntity(m_uOwnerGuid);
-
-    m_xOwnerActor.GetAnimProjectData().SetAnimation(m_pxAnimation);
-    m_xOwnerActor.GetSkinInstance().SetAnimationPointer(m_pxAnimation);
-
-    Asura_AnimationBlend *pxRootStatesGroupBlend = new Asura_AnimationBlend(1.0f);
-    Asura_AnimationBlend *pxWeaponGroupBlend = new Asura_AnimationBlend(1.0f);
-
-    Asura_AnimationBlend *pxFiringGroupBlend = new Sniper2_AnimationBlend_TweenInUseGroup(0.0f, false, true, false, true);
-
-    ASURA_ASSERT(m_uRootStatesGroupHash == ASURA_HASH_ID_UNSET, "Already got a state root group?  Shouldn't have one.");
-    ASURA_ASSERT(m_uRootFiringGroupHash == ASURA_HASH_ID_UNSET, "Already got a firing root group?  Shouldn't have one.");
-    ASURA_ASSERT(m_uRootWeaponGroupHash == ASURA_HASH_ID_UNSET, "Already got a weapon root group?  Shouldn't have one.");
-
-
-
-
-    Asura_AnimationController_Group *pxRootStatesGroup = m_pxAnimation->CreateControllerGroup(0x571C179B, 0x10001, 0x30000, pxRootStatesGroupBlend, NULL);
-
-
-
-    Asura_AnimationController_Group *pxRootFiringGroup = m_pxAnimation->CreateControllerGroup(0x97A508EC, 0x10001, 0x14000, pxFiringGroupBlend, NULL);
-
-
-
-
-
-    Asura_AnimationController_Group *pxRootWeaponGroup = m_pxAnimation->CreateControllerGroup(0xE92425E3, 0x50001, 0x3000, pxWeaponGroupBlend, NULL);
-
-    ASURA_ASSERT(pxRootStatesGroup, "Did not create root states animation group");
-    if (pxRootStatesGroup == NULL)
-    {
-        delete pxRootStatesGroupBlend;
     }
     else
     {
-    m_uRootStatesGroupHash = pxRootStatesGroup->GetControllerHash();
+        UpdateSkin();
+        if (m_pxAnimation == NULL)
+        {
+            ASURA_ASSERTF(false, "No animation created for actor with guid %d. Initialisation failed, are any skins set in its blueprint?", m_xOwnerActor.GetGuid());
+        }
+        else
+        {
 
-    pxRootStatesGroup->SetName(s_szRootStatesGroupName);
+            m_pxAnimation->SetParentEntity(m_uOwnerGuid);
+
+            m_xOwnerActor.GetAnimProjectData().SetAnimation(m_pxAnimation);
+            m_xOwnerActor.GetSkinInstance().SetAnimationPointer(m_pxAnimation);
+
+            Asura_AnimationBlend *pxRootStatesGroupBlend = new Asura_AnimationBlend(1.0f);
+            Asura_AnimationBlend *pxWeaponGroupBlend = new Asura_AnimationBlend(1.0f);
+
+            Asura_AnimationBlend *pxFiringGroupBlend = new Sniper2_AnimationBlend_TweenInUseGroup(0.0f, false, true, false, true);
+
+            ASURA_ASSERT(m_uRootStatesGroupHash == ASURA_HASH_ID_UNSET, "Already got a state root group?  Shouldn't have one.");
+            ASURA_ASSERT(m_uRootFiringGroupHash == ASURA_HASH_ID_UNSET, "Already got a firing root group?  Shouldn't have one.");
+            ASURA_ASSERT(m_uRootWeaponGroupHash == ASURA_HASH_ID_UNSET, "Already got a weapon root group?  Shouldn't have one.");
 
 
-    Asura_AnimationBlend *pxStatesGroupBlend = new Asura_AnimationBlend(1.0f);
-
-    ASURA_ASSERT(m_uStatesGroupHash == ASURA_HASH_ID_UNSET, "Already got a state group?  Shouldn't have one.");
 
 
+            Asura_AnimationController_Group *pxRootStatesGroup = m_pxAnimation->CreateControllerGroup(0x571C179B, 0x10001, SNIPER2_AAPC_STATES_GROUP, pxRootStatesGroupBlend, NULL);
 
 
-    Asura_AnimationController_Group *pxStatesGroup = m_pxAnimation->CreateControllerGroup(0x7CED99BD, 3u, 0x30000, pxStatesGroupBlend, pxRootStatesGroup);
 
-    ASURA_ASSERT(pxStatesGroup, "Did not create states animation group");
-    if (pxStatesGroup == NULL)
-    {
-        delete pxStatesGroupBlend;
+            Asura_AnimationController_Group *pxRootFiringGroup = m_pxAnimation->CreateControllerGroup(0x97A508EC, 0x10001, SNIPER2_AAPC_FIRING_GROUP, pxFiringGroupBlend, NULL);
+
+
+
+
+
+            Asura_AnimationController_Group *pxRootWeaponGroup = m_pxAnimation->CreateControllerGroup(0xE92425E3, 0x50001, SNIPER2_AAPC_WEAPONS_GROUP, pxWeaponGroupBlend, NULL);
+
+            ASURA_ASSERT(pxRootStatesGroup, "Did not create root states animation group");
+            if (pxRootStatesGroup == NULL)
+            {
+                delete pxRootStatesGroupBlend;
+            }
+            else
+            {
+                m_uRootStatesGroupHash = pxRootStatesGroup->GetControllerHash();
+
+                pxRootStatesGroup->SetName(s_szRootStatesGroupName);
+
+
+                Asura_AnimationBlend *pxStatesGroupBlend = new Asura_AnimationBlend(1.0f);
+
+                ASURA_ASSERT(m_uStatesGroupHash == ASURA_HASH_ID_UNSET, "Already got a state group?  Shouldn't have one.");
+
+
+
+
+                Asura_AnimationController_Group *pxStatesGroup = m_pxAnimation->CreateControllerGroup(0x7CED99BD, 3u, SNIPER2_AAPC_STATES_GROUP, pxStatesGroupBlend, pxRootStatesGroup);
+
+                ASURA_ASSERT(pxStatesGroup, "Did not create states animation group");
+                if (pxStatesGroup == NULL)
+                {
+                    delete pxStatesGroupBlend;
+                }
+                else
+                {
+                    m_uStatesGroupHash = pxRootStatesGroup->GetControllerHash();
+
+                    pxStatesGroup->SetName(s_szStatesGroupName);
+                }
+            }
+
+
+            ASURA_ASSERT(pxRootFiringGroup, "Did not create root human firing animation group");
+            if (pxRootFiringGroup == NULL)
+            {
+                delete pxFiringGroupBlend;
+            }
+            else
+            {
+                m_uRootFiringGroupHash = pxRootFiringGroup->GetControllerHash();
+
+                pxRootFiringGroup->SetName(s_szRootFiringGroupName);
+            }
+
+
+            ASURA_ASSERT(pxRootWeaponGroup, "Did not create root human weapons animation group");
+            if (pxRootWeaponGroup == NULL)
+            {
+                delete pxWeaponGroupBlend;
+            }
+            else
+            {
+                m_uRootWeaponGroupHash = pxRootWeaponGroup->GetControllerHash();
+
+                pxRootWeaponGroup->SetName(s_szRootWeaponGroupName);
+
+
+                Asura_AnimationBlend *pxNullBlend = new Asura_AnimationBlend(1.0f, false);
+                pxNullBlend->SetDeltasUseBlends(true);
+
+                unsigned int uNullID = PlayAnimation(5u, SNIPER2_AAPC_WEAPON_ANIM, s_uNullDelta, pxNullBlend, pxRootWeaponGroup, 0.0f);
+                Asura_AnimationController_Animation *pxAACA = m_pxAnimation->GetControllerAnimationFromHash(uNullID);
+                if (pxAACA != NULL)
+                {
+                    pxAACA->Stop();
+                }
+            }
+        }
     }
-    else
-    {
-        m_uStatesGroupHash = pxRootStatesGroup->GetControllerHash();
-
-        pxStatesGroup->SetName(s_szStatesGroupName);
-    }
-    }
-
-
-    ASURA_ASSERT(pxRootFiringGroup, "Did not create root human firing animation group");
-    if (pxRootFiringGroup == NULL)
-    {
-        delete pxFiringGroupBlend;
-    }
-    else
-    {
-        m_uRootFiringGroupHash = pxRootFiringGroup->GetControllerHash();
-
-        pxRootFiringGroup->SetName(s_szRootFiringGroupName);
-    }
-
-
-    ASURA_ASSERT(pxRootWeaponGroup, "Did not create root human weapons animation group");
-    if (pxRootWeaponGroup == NULL)
-    {
-        delete pxWeaponGroupBlend;
-
-        return;
-    }
-    m_uRootWeaponGroupHash = pxRootWeaponGroup->GetControllerHash();
-
-    pxRootWeaponGroup->SetName(s_szRootWeaponGroupName);
-
-
-    Asura_AnimationBlend *pxNullBlend = new Asura_AnimationBlend(1.0f, false);
-    pxNullBlend->SetDeltasUseBlends(true);
-
-    unsigned int uNullID = PlayAnimation(5u, 0x10000, s_uNullDelta, pxNullBlend, pxRootWeaponGroup, 0.0f);
-    Asura_AnimationController_Animation *pxAACA = m_pxAnimation->GetControllerAnimationFromHash(uNullID);
-    if (pxAACA != NULL)
-    {
-        pxAACA->Stop();
-    }
-
-
-
 
 }
 // match: 0x016E3880
@@ -444,7 +444,7 @@ void Sniper2_Actor_AnimationHandler::Update()
 
 
 
-    m_uFlags |= 2;
+    m_bNotFirstUpdate = true;
 
 
 }
@@ -536,7 +536,7 @@ bool Sniper2_Actor_AnimationHandler::PlayDeathAnimation(unsigned int uDeathAnimI
     if (pxBlend == NULL) return false;
 
     const unsigned int uFlags = 0x1C00005;
-    const unsigned int uPriority = 256u;
+    const unsigned int uPriority = SNIPER2_AAPC_DEATH_ANIM;
 
     Asura_AnimationController_Animation *pxDeathAnim = m_pxAnimation->CreateControllerAnimation(uDeathAnimID, uFlags, uPriority, uDeathAnimID, pxBlend, NULL);
     if (pxDeathAnim != NULL)
@@ -621,7 +621,7 @@ bool Sniper2_Actor_AnimationHandler::IsActivateAnimPlaying() const
         }
         else
         {
-            return pxAACA->IsFinished() == 0;
+            return !pxAACA->IsFinished();
         }
     }
 }
@@ -661,7 +661,7 @@ bool Sniper2_Actor_AnimationHandler::IsDeathAnimPlaying() const
         const Asura_AnimationController_Animation *pxAACA = m_pxAnimation->GetControllerAnimationFromHash(m_uDeathAnimController);
         if (pxAACA != NULL)
         {
-            return pxAACA->IsFinished() == 0;
+            return !pxAACA->IsFinished();
         }
         else
         {
@@ -713,7 +713,7 @@ void Sniper2_Actor_AnimationHandler::RecreateStatesGroup(const float fTweenTime,
         const unsigned int uFlags = 7u;
 
 
-        Asura_AnimationController_Group *pxGroup = m_pxAnimation->CreateControllerGroup(0x7CED99BD, uFlags, 0x30000, pxBlend, pxRootGroup);
+        Asura_AnimationController_Group *pxGroup = m_pxAnimation->CreateControllerGroup(0x7CED99BD, uFlags, SNIPER2_AAPC_STATES_GROUP, pxBlend, pxRootGroup);
 
         ASURA_ASSERT(pxGroup, "Failed to recreate states animation group");
         if (pxGroup == NULL)
