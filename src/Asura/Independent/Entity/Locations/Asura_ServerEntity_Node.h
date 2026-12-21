@@ -19,6 +19,27 @@ public:
     typedef Asura_Entity_Server PARENT;
     Asura_ServerEntity_Node(unsigned short usClassification, unsigned int uGuid);
     virtual ~Asura_ServerEntity_Node();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00DD57F0
     virtual bool HasClientEntities() const { return false; }
     static Asura_Entity *Create(const unsigned int uGuid);
@@ -33,27 +54,6 @@ public:
     // match: 0x00DD5970
     virtual void SetIsOccupied(const bool bIsOccupied) { m_bIsOccupied = bIsOccupied; }
     void SetPosition(const Asura_Vector_3 &xPos);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     // match: 0x00DE1E40
     unsigned int GetNumberLinks() const { return m_uNumberOfSplines; }
     // match: 0x00DE1E90
@@ -106,26 +106,26 @@ private:
     static Asura_Hashed_List<Asura_ServerEntity_Node> s_xNodeList;
     static Asura_KDTree<Asura_ServerEntity_Node const *,Asura_Vector_3,3> s_xNodeKDTree;
 };
-// guess: AccessHelper: out-of-line functions in Asura_ServerEntity_Node.cpp (8)
-// pdbx: 0x1FAFC, 16 bytes
-class AccessHelper {
-public:
-    AccessHelper();
-    unsigned int GetNumItems() const;
-    void BeginIteration();
-    bool IsIterating() const;
-    void Next();
-    void EndIteration();
-    void GetCurrentItem(const Asura_ServerEntity_Node *&pxData) const;
-    void GetItemPosition(const Asura_ServerEntity_Node *pxNode, Asura_Vector_3 &xPosition) const;
-private:
-    /* 0x0000 */ Asura_Hashed_List_ConstIt<Asura_ServerEntity_Node> m_xNodeIter;
-};
-// guess: KDTreeNodeEqualityAccessHelper: out-of-line functions in Asura_ServerEntity_Node.cpp (1)
-// pdbx: 0x1FAE7, 1 bytes
-struct KDTreeNodeEqualityAccessHelper {
-    bool AreEqual(const Asura_ServerEntity_Node *pxOne, const Asura_ServerEntity_Node *pxTwo);
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00DD9DC0
 inline Asura_ServerEntity_Node *Asura_ServerEntity_Node::FindEntity(const unsigned int uGuid)

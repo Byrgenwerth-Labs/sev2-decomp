@@ -150,8 +150,8 @@ private:
     /* 0x0018 */ Axon_BehaviourParams *m_pxSibling;
     /* 0x001C */ bool m_bEnabled;
     /* 0x001D */ bool m_bRequestUpdateOnFinish;
-    static const unsigned int uCURRENT_TREE_CHUNK_VERSION;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_TREE_CHUNK_VERSION = 0;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 8;
 };
 
 
@@ -182,7 +182,7 @@ inline bool Axon_BehaviourParams::ShouldRequestUpdateOnFinish() const { return m
 
 
 // match: 0x017F6CC0
-inline bool Axon_BehaviourParams::IsBaseOrDerivativeOf(const unsigned int uParamsType) const { return uParamsType == 1; }
+inline bool Axon_BehaviourParams::IsBaseOrDerivativeOf(const unsigned int uParamsType) const { return uParamsType == AXON_BP_TYPE_BLANK; }
 // match: 0x017F6D10
 inline const char *Axon_BehaviourParams::GetTypeName() const { return GetTypeNameStatic(); }
 // match: 0x017F6FA0

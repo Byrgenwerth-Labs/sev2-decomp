@@ -13,7 +13,7 @@ class Sniper2_EntityDamage_RequestVictim;
 class Sniper2_InventoryWeapon_RangedWeapon;
 class Sniper2_Inventory_System;
 
-// pdbx: 0x24836, 528 bytes, vtable 0x019EA2E8
+// vtable: 0x019EA2E8
 class Sniper2_ServerVehicle_ArmouredCar : public Sniper2_ServerEntity_Vehicle {
 public:
     enum {
@@ -32,10 +32,14 @@ public:
     virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint);
     virtual void TakeDamageExtended(const Sniper2_EntityDamage_RequestVictim &xDamage, const bool bForceFatal, const bool bSendMessageToClient);
     virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
-    virtual void SetMovementAngle(float fAngle);
-    virtual float GetMovementAngle() const;
-    virtual void SetTargetTurnDirection(Asura_Vector_3 &xTurnDir);
-    virtual const Asura_Vector_3 &GetTargetTurnDirection() const;
+    // match: 0x015F46C0
+    virtual void SetMovementAngle(float fAngle) { m_fMovementAngle = fAngle; }
+    // match: 0x015F4710
+    virtual float GetMovementAngle() const { return m_fMovementAngle; }
+    // match: 0x015F4750
+    virtual void SetTargetTurnDirection(Asura_Vector_3 &xTurnDir) { m_xTargetTurnDirection = xTurnDir; }
+    // match: 0x015F47B0
+    virtual const Asura_Vector_3 &GetTargetTurnDirection() const { return m_xTargetTurnDirection; }
     static Sniper2_ServerVehicle_ArmouredCar *FindEntity(unsigned int);
     static const Asura_Hashed_List<Sniper2_ServerVehicle_ArmouredCar> *GetList();
     void GetTurretPivotPosition(Asura_Vector_3 &xPosition) const;
@@ -47,10 +51,13 @@ public:
     bool GetTurretAnimDirectionIsLeft() const;
     void SetTimeToPlayTurretAnimUntil(float fTime);
     void SetTurretAnimDirectionIsLeft(bool bDirIsLeft);
-    virtual const Asura_Vector_3 &GetAimDirection() const;
+    // match: 0x015F47F0
+    virtual const Asura_Vector_3 &GetAimDirection() const { return m_xAimDirection; }
     void SetAimDirection(Asura_Vector_3 &xAimDir);
-    virtual Sniper2_Inventory_System *GetInventorySystem() const;
-    virtual bool IsHostileToPlayer(bool bCheckAlive) const;
+    // match: 0x015F4830
+    virtual Sniper2_Inventory_System *GetInventorySystem() const { return m_pxInventorySystem; }
+    // match: 0x015F4870
+    virtual bool IsHostileToPlayer(bool bCheckAlive) const { return true; }
     virtual unsigned int CountPassengers() const;
 protected:
     Sniper2_ServerVehicle_ArmouredCar(unsigned short usClassification, unsigned int uGUID);

@@ -60,7 +60,7 @@ template <> inline int GetThisType<Asura_Guid_Wrapper>() { return TYPE_GUID_WRAP
 template <> inline int GetThisType<Asura_GuidAndUserData>() { return TYPE_GUID_AND_TYPE; }
 // match: 0x00C878F0
 template <> inline int GetThisType<Asura_Enum_Wrapper>() { return TYPE_ENUM_WRAPPER; }
-template <typename T> inline const char *GetTypeDesc() { return "Unknown"; } template <> inline const char *GetTypeDesc<bool>() { return "Bool"; }
+template <typename T> inline const char *GetTypeDesc() { return "Unknown"; }
 // match: 0x00B6C030
 template <> inline const char *GetTypeDesc<float>() { return "Float"; }
 // match: 0x00B6B910
@@ -484,4 +484,6 @@ template <> inline const char *GetTypeDesc<Asura_Hash_ID_Wrapper>() { return "Ha
 template <> inline int GetThisType<Asura_Quat>() { return TYPE_QUAT; }
 // match: 0x00C875D0
 template <> inline const char *GetTypeDesc<Asura_Quat>() { return "Orientation"; }
+// match: 0x00C051B0
+template <> inline const char *GetTypeDesc<bool>() { return "Bool"; }
 }
