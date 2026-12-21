@@ -7,7 +7,7 @@
 #include "Entity/PhysicalObject/Moves/Asura_MoveData_PositionInterpolation.h"
 #include "Entity/PhysicalObject/Moves/Asura_Movement_System.h"
 #include "Entity/PhysicalObject/Moves/Asura_Moves.h"
-
+#include "Entity/PhysicalObject/Moves/Sniper2_MoveData_Animation.h"
 class Asura_Matrix_3x3;
 class Asura_Vector_3;
 class Sniper2_Actor_Movement_System;
@@ -47,7 +47,7 @@ public:
     virtual bool GetForcedMovementInput(Asura_Vector_3 &xDirection, Sniper2_MovementSpeed &eSpeed) const; // vtable +0x68
     virtual const Sniper2_Actor_AnimStateData *GetCurrentAnimStateOverride() const; // vtable +0x6C
     bool GetCanFinishEarly() const;
-    bool GetPlayInMovementGroup() const;
+    bool HasValidAnimation() const; bool GetLeaveAnimAtEnd() const; bool GetUseAnimatedTween() const; unsigned int GetAnimPriority() const; float GetParametricTimer() const;
     virtual Sniper2_CoverState GetCoverStateOverride() const; // vtable +0x70
     virtual void HandleAnimFlags(unsigned int uAllAnimsFlags); // vtable +0x74
     // match: 0x01596FC0
@@ -76,11 +76,11 @@ protected:
     bool IsThereUnexpectedCollisions(int &xHandle);
     bool IsLooped() const;
     bool IsWaitingForCompletion() const;
-    bool HasValidAnimation() const;
-    bool GetLeaveAnimAtEnd() const;
-    bool GetUseAnimatedTween() const;
-    unsigned int GetAnimPriority() const;
-    float GetParametricTimer() const;
+    // match: 0x016E4BC0
+public: bool GetPlayInMovementGroup() const
+    {
+        return m_pxSniper2AnimationData != NULL ? m_pxSniper2AnimationData->GetPlayInMovementGroup() : false;
+    }
     float GetTweenInDuration() const;
     float GetTweenOutDuration() const;
     float GetAnimationDuration() const;
