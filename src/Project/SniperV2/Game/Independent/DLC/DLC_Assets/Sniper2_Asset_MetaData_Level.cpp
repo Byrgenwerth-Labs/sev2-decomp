@@ -563,8 +563,8 @@ int Sniper2_Asset_MetaData_Level::FindCoopMissionIndex(unsigned int uMissionHash
 
 
 
-
 // match: 0x017A70E0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 unsigned int Sniper2_Asset_MetaData_Level::GetCoopMissionByIndex(unsigned int uMissionIndex, int iClassification)
 {
     unsigned int uFoundHash = 0;

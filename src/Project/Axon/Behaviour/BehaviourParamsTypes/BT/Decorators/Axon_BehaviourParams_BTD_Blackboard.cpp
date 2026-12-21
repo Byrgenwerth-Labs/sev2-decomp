@@ -45,8 +45,8 @@ Axon_BehaviourParams_BTD_Blackboard::Axon_BehaviourParams_BTD_Blackboard(const u
 {
 }
 // match: 0x0186BF00
-Axon_BehaviourParams_BTD_Blackboard::~Axon_BehaviourParams_BTD_Blackboard()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+Axon_BehaviourParams_BTD_Blackboard::~Axon_BehaviourParams_BTD_Blackboard() {
     delete m_pxBlackboard;
 }
 // match: 0x0186BFB0
