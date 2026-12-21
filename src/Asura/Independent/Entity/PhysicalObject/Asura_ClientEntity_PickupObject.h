@@ -11,13 +11,25 @@ class Asura_Container_InputState;
 template <typename T> class Asura_DynamicBVH;
 class Asura_Message;
 class Asura_UpdateMsgData_PickupObject;
+// vtable: 0x01951898
+// vtable: 0x01951950
+// vtable: 0x019519C0
 
-// pdbx: 0x23836, 336 bytes, vtable 0x019519C0
+
+
+
+
+
 class Asura_ClientEntity_PickupObject : virtual public Asura_ClientEntity_PhysicalObject {
+    // vbase Asura_ClientEntity_PhysicalObject at 4 (vbptr offset; virtual base index in vtoff)
+    // ivbase Asura_Entity at 4 (vbptr offset; virtual base index in vtoff)
+    /* 0x0000 */ // vfptr (<vtshape 5> *)
 public:
     static const Asura_DynamicBVH<Asura_ClientEntity_PickupObject> &GetPickupObjectBVH();
     static Asura_ClientEntity_PickupObject *FindEntity(unsigned int);
-    static const Asura_Hashed_List<Asura_ClientEntity_PickupObject> *GetList();
+    // match: 0x00E1B670
+    // Asura_ClientEntity_PickupObject::GetList
+    static const Asura_Hashed_List<Asura_ClientEntity_PickupObject> *GetList() { return &s_xList; }
     void ProcessClientUpdate(const Asura_UpdateMsgData_PickupObject *pxData);
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime); // vtable +0x00
     static void Reset();
@@ -37,7 +49,13 @@ protected:
     virtual void ChangeToShownState(); // vtable +0x04
     virtual void ChangeToHiddenState(); // vtable +0x08
     virtual void GetShownState(Asura_Container_InputState &xState); // vtable +0x0C
-    virtual bool ShouldUseAttachment(unsigned int uIndex) const; // vtable +0x10
+
+
+
+
+    // match: 0x00E1A7C0
+    // Asura_ClientEntity_PickupObject::ShouldUseAttachment
+    virtual bool ShouldUseAttachment(unsigned int uIndex) const { return true; } // vtable +0x10
     /* 0x0008 */ Asura_ContainerWrapper_ClientInstance m_xContainer;
     /* 0x0018 */ unsigned int m_uContainerHash;
     /* 0x001C */ unsigned int m_uActivePFXHandle;
