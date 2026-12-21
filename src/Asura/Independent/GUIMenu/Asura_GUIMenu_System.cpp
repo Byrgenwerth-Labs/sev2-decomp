@@ -199,11 +199,11 @@ Asura_GUIMenu_RenderTargetData::Asura_GUIMenu_RenderTargetData()
     m_iTextureRTIndex = -1;
 }
 // match: 0x00FB0D80
-
 const Asura_String *Asura_GUIMenu_RenderTargetData::GetTextureRTName() const
 {
     return Asura_Texture_Management::GetTextureName(m_iTextureRTIndex);
 }
+
 // match: 0x00FB0DE0
 
 void Asura_GUIMenu_System::Initialise()
@@ -966,7 +966,7 @@ unsigned int Asura_GUIMenu_System::Handle_ControllerInput()
 
     if (uButtonAction != 0u) {
 
-        uButtonAction = uButtonAction;
+        uButtonAction = uButtonAction; // RULE-EXCEPTION: R17, target loads and stores uButtonAction to itself here (+0x364)
     }
 
     return uButtonAction;
@@ -1458,7 +1458,7 @@ void Asura_GUIMenu_System::GenerateUniqueElementName(unsigned int uType)
 }
 
 // match: 0x00FB3290
-
+// stop: instructions and relocations match; temp layout: $T wrap (22 new-expression temps straddle id 94208, needs front-end counter shift +46..+1006 mod 1024; it matched before later edits added symbols above it)
 Asura_GUIMenu_Root *Asura_GUIMenu_System::Create(unsigned int uType, const Asura_Bounding_Rectangle &xRect, bool bAddToList)
 {
     Asura_GUIMenu_Root *pxItem = NULL;
