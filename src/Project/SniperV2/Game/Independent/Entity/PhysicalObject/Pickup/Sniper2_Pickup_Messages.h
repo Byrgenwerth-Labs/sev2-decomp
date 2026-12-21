@@ -6,6 +6,44 @@
 class Asura_NetMsg;
 class Sniper2_ServerEntity_Pickup;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x15F77, 64 bytes
 class Sniper2_Message_Pickup_ClientUpdate : public Sniper2_Message_PhysicalObject_ClientUpdate {
 public:
@@ -14,7 +52,9 @@ public:
     const Asura_UpdateMsgData_PickupObject &GetAsuraPickupData() const;
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
-    static unsigned char GetNumFields();
+
+    // match: 0x015CB140
+    static unsigned char GetNumFields() { return Asura_UpdateMsgData_PickupObject::GetNumFields() + PARENT::GetNumFields(); }
 private:
     /* 0x003C */ Asura_UpdateMsgData_PickupObject m_xAsuraPickupData;
 };
