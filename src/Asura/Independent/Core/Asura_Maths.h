@@ -3160,5 +3160,3 @@ namespace Asura_Maths {
         }
     }
 }
-// match: 0x00DFF6A0
-inline Asura_RandomGenerator::Asura_RandomGenerator(int iSeed) { m_xGenerator.Initialise(iSeed); }
