@@ -79,10 +79,130 @@ void Asura_ClientEntity_PFX_Effect::PostCreateInitialise()
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00E0C470
-// stop: incomplete: body not yet reconstructed
 void Asura_ClientEntity_PFX_Effect::Update()
 {
+    ASURA_ASSERT(IsRandomRetrigger() && IsEntityActive(), "Should only be updating active random re-trigger effects");
+    if (m_uEffectID == 0u) {
+        m_fTriggerTimer -= Asura_Timers::GetGameTimeSlice();
+        if (m_fTriggerTimer <= 0.0f) {
+            StartEffect();
+        }
+    } else {
+        if (!Asura_PFX_System::DoesEffectExist(m_uEffectID)) {
+            m_uEffectID = 0u;
+            m_fTriggerTimer = Asura_Random::GetFloat(m_xPFXEffectData.m_fMinRetriggerTime, m_xPFXEffectData.m_fMaxRetriggerTime);
+        }
+    }
 }
 
 // match: 0x00E0C600
@@ -97,126 +217,6 @@ Asura_PFX_Effect_PostCreateFunctor_ClientEntity::Asura_PFX_Effect_PostCreateFunc
 {
     m_pxEntity = pxEntity;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -333,4 +333,5 @@ float Asura_ClientEntity_PFX_Effect::GetAge() const
         return 1.0f;
     }
 }
+
 
