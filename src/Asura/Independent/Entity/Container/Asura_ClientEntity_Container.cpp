@@ -17,7 +17,7 @@
 #include "Core/Asura_BitPacker.h"
 #include "Rendering/Asura_Render.h"
 #include "Rendering/Asura_Primitive_Render.h"
-
+#include "Entity/PhysicalObject/Asura_ApplyForce_Messages.h"
 
 
 
@@ -2015,7 +2015,6 @@ float Asura_ClientEntity_Container::GetHealthPercent(unsigned int uUniqueID) con
 
 
 
-#if 0
 
 
 
@@ -2026,112 +2025,113 @@ float Asura_ClientEntity_Container::GetHealthPercent(unsigned int uUniqueID) con
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_ApplyImpulse::Asura_Container_ClientFunctor_ApplyImpulse is line 2029, but line 2045 is the first free one
 // match: 0x00ED01E0
-// Asura_Container_ClientFunctor_ApplyImpulse::Asura_Container_ClientFunctor_ApplyImpulse
-Asura_Container_ClientFunctor_ApplyImpulse::Asura_Container_ClientFunctor_ApplyImpulse(const Asura_Vector_3 &xSourcePos, const Asura_Vector_3 &xDirectionFromMsg, const Asura_Vector_3 &xOffsetFromCentreOfMass, const ApplyForceMsg_ImpulseData &xImpulseData, int iRigidBodyHandle)
-    : m_xSourcePos(xSourcePos), m_xDirectionFromMsg(xDirectionFromMsg), m_xOffsetFromCentreOfMass(xOffsetFromCentreOfMass), m_xImpulseData(xImpulseData), m_iRigidBodyHandle(iRigidBodyHandle)
-{ }
-// pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_ApplyImpulse::Process is line 2032, but line 2051 is the first free one
+Asura_Container_ClientFunctor_ApplyImpulse::Asura_Container_ClientFunctor_ApplyImpulse(const Asura_Vector_3 &xSourcePos, const Asura_Vector_3 &xDirectionFromMsg, const Asura_Vector_3 &xOffsetFromCentreOfMass, const ApplyForceMsg_ImpulseData &xImpulseData, int iRigidBodyHandle) : m_xSourcePos(xSourcePos), m_xDirectionFromMsg(xDirectionFromMsg), m_xOffsetFromCentreOfMass(xOffsetFromCentreOfMass), m_xImpulseData(xImpulseData), m_iRigidBodyHandle(iRigidBodyHandle) { }
 // match: 0x00ED02F0
-// Asura_Container_ClientFunctor_ApplyImpulse::Process
 void Asura_Container_ClientFunctor_ApplyImpulse::Process(Asura_ClientContainerInstance *pxEntry)
 {
-    if (pxEntry->GetClassification() == 1u) {
-        ProcessMesh(pxEntry);
+    if (pxEntry->GetClassification() == AsuraContainerClass_Mesh) {
+
+        ProcessMesh(static_cast<Asura_ClientContainerInstance_Mesh *>(pxEntry));
     }
-} // pdbx: the closing brace's line entry is line 2037
-// pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_ApplyImpulse::GetTraversalFlags is line 2040, but line 2060 is the first free one
+}
 // match: 0x00ED0360
-// Asura_Container_ClientFunctor_ApplyImpulse::GetTraversalFlags
 void Asura_Container_ClientFunctor_ApplyImpulse::GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const
 {
     xFlags.Reset(AsuraContainerClass_Mesh);
-} // pdbx: the closing brace's line entry is line 2042
-// pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_ApplyImpulse::ProcessMesh is line 2045, but line 2067 is the first free one
+}
 // match: 0x00ED03C0
-// Asura_Container_ClientFunctor_ApplyImpulse::ProcessMesh
 void Asura_Container_ClientFunctor_ApplyImpulse::ProcessMesh(Asura_ClientContainerInstance_Mesh *pxEntry)
 {
-    Asura_Physics_Object *pxPhysics;
-    const float fLength;
-    const float fImpulsePower;
-    static unsigned char ucIgnore;
-    pxPhysics = pxEntry->GetPhysicsObject();
-    if (pxPhysics != NULL) {
-        if (pxPhysics->GetType() == ASURA_PHYSICS_OBJECT_DYNAMIC) {
-            if (m_iRigidBodyHandle != -1) {
-                if (pxPhysics->GetHandle() != m_iRigidBodyHandle) {
-                    return;
-                }
+    Asura_Physics_Object *pxPhysics = pxEntry->GetPhysicsObject();
+    if (pxPhysics && pxPhysics->GetType() == ASURA_PHYSICS_OBJECT_DYNAMIC) {
+
+
+        if (m_iRigidBodyHandle != -1 && pxPhysics->GetHandle() != m_iRigidBodyHandle) {
+
+            return;
+        }
+
+
+        Asura_Vector_3 xDestPos = pxPhysics->GetCentreOfMass();
+        Asura_Vector_3 xDirection;
+        if (m_xDirectionFromMsg == Asura_Maths::ZeroVector3) {
+
+            xDirection = xDestPos - m_xSourcePos;
+
+        } else {
+
+            xDirection = m_xDirectionFromMsg;
+        }
+
+        const float fLength = xDirection.Normalise();
+        ASURA_ASSERT(fLength < 1.0e8f, "Very large length, probably due to bad data.");
+
+        if (fLength > m_xImpulseData.GetFarRange()) {
+
+            return;
+        }
+
+        const float fImpulsePower = m_xImpulseData.CalculateImpulsePower(fLength);
+
+        if (fImpulsePower != 0.0f) {
+
+
+
+            if (fLength == 0.0f) {
+
+                xDirection = Asura_Vector_3(0.0f, 1.0f, 0.0f);
             }
-            Asura_Vector_3 xDestPos(pxPhysics->GetCentreOfMass());
-            Asura_Vector_3 xDirection;
-            if (m_xDirectionFromMsg == Asura_Maths::ZeroVector3) {
-                xDirection = xDestPos - m_xSourcePos;
-            } else {
-                xDirection = m_xDirectionFromMsg;
-            }
-            fLength = xDirection.Normalise();
-            ASURA_ASSERT(fLength < 1.0e8f, "Very large length, probably due to bad data.");
-            if (fLength > m_xImpulseData.GetFarRange()) {
-                return;
-            }
-            fImpulsePower = m_xImpulseData.CalculateImpulsePower(fLength);
-            if (fImpulsePower != 0.0f) {
-                if (fLength == 0.0f) {
-                    xDirection = Asura_Vector_3(0.0f, 1.0f, 0.0f);
-                }
-                ApplyImpulse(pxEntry, xDirection * fImpulsePower, m_xOffsetFromCentreOfMass + xDestPos, m_xImpulseData.GetIgnoreMass());
-            }
+
+            ApplyImpulse(pxEntry, xDirection * fImpulsePower, m_xOffsetFromCentreOfMass + xDestPos, m_xImpulseData.GetIgnoreMass());
         }
     }
-} // pdbx: the closing brace's line entry is line 2089
-// pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_ApplyImpulse::ApplyImpulse is line 2092, but line 2106 is the first free one
+}
 // match: 0x00ED0790
-// Asura_Container_ClientFunctor_ApplyImpulse::ApplyImpulse
 void Asura_Container_ClientFunctor_ApplyImpulse::ApplyImpulse(Asura_ClientContainerInstance_Mesh *pxEntry, const Asura_Vector_3 &xImpulse, const Asura_Vector_3 &xPosition, bool bIgnoreMass)
 {
-    if (pxEntry != NULL) {
+    if (pxEntry) {
+
         pxEntry->ApplyImpulse(xImpulse, xPosition, bIgnoreMass);
     }
-} // pdbx: the closing brace's line entry is line 2097
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::ApplyLinearImpulseFromMsg is line 2107, but line 2115 is the first free one
+}
+
+
+
+
+
+
+
 // match: 0x00ED0810
-// Asura_ClientEntity_Container::ApplyLinearImpulseFromMsg
 void Asura_ClientEntity_Container::ApplyLinearImpulseFromMsg(const Asura_Vector_3 &xSourcePos, const Asura_Vector_3 &xDirectionFromMsg, const Asura_Vector_3 &xOffsetFromCentreOfMass, const ApplyForceMsg_ImpulseData &xImpulseData, int iRigidBodyHandle)
 {
     if (!Asura_Network::IsServer()) {
+
         ASURA_ASSERT(0, "Only server can call ApplyLinearImpulseFromMsg!");
         return;
     }
-    if (m_pxInstance != NULL) {
+
+    if (m_pxInstance) {
+
         Asura_Container_ClientFunctor_ApplyImpulse xFunctor(xSourcePos, xDirectionFromMsg, xOffsetFromCentreOfMass, xImpulseData, iRigidBodyHandle);
         m_pxInstance->Traverse(xFunctor);
     }
-} // pdbx: the closing brace's line entry is line 2119
+}
 
 
 
 
-// match: 0x00ED0960
+
+
+
+
+
+
+
+
+
+#if 0
+
 // Asura_ClientEntity_Container::ApplyLinearImpulse
 void Asura_ClientEntity_Container::ApplyLinearImpulse(const Asura_Vector_3 &xImpulse, const Asura_Vector_3 &xPosition, unsigned int uUniqueID, bool bIgnoreMass, bool bCanTransfer)
 {
