@@ -15,7 +15,7 @@ public:
 
     // match: 0x014797B0
     bool GetWasSentFromCode() const { return m_bWasSentFromCode; }
-    void SetWasSentFromCode(bool bWasSentFromCode) { m_bWasSentFromCode = bWasSentFromCode; }
+    void SetWasSentFromCode(bool bVal) { m_bWasSentFromCode = bVal; }
 
 private:
     bool m_bWasSentFromCode;
