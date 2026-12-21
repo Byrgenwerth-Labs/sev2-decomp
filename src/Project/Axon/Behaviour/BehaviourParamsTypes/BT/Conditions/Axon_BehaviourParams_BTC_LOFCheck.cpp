@@ -43,8 +43,8 @@
 
 
 
-
 // match: 0x01866B10
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Axon_BehaviourParams_BTC_LOFCheck::Axon_BehaviourParams_BTC_LOFCheck(const unsigned int uBehaviourType)
     : PARENT(AXON_BP_TYPE_BTC_LOF_CHECK, uBehaviourType)
     , m_xPositionFrom(Asura_Maths::ZeroVector3)
