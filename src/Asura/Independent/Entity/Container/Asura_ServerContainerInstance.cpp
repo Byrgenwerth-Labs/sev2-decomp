@@ -317,12 +317,12 @@ void Asura_ServerContainerInstance::WriteHeader(Asura_Chunk_Stream &xStream, uns
 // Asura_ServerContainerInstance::SkipHeader
 unsigned int Asura_ServerContainerInstance::SkipHeader(Asura_Chunk_Stream &xStream)
 {
-    unsigned int uDummy;
-    unsigned short usSize;
+    unsigned short usSize = 0;
     unsigned short usDummy;
-    usSize = 0;
+    unsigned int uDummy;
     xStream >> usSize;
     xStream >> usDummy;
+
 
     xStream >> uDummy;
     xStream >> uDummy;
@@ -576,8 +576,8 @@ Asura_ServerContainerInstance_Collection::~Asura_ServerContainerInstance_Collect
 {
     DeleteAllChildren();
     DeleteAllEvents();
-    operator delete(m_pxPosOrientData);
-    operator delete(m_pxSharedMeshCachedData);
+    delete m_pxPosOrientData;
+    delete m_pxSharedMeshCachedData;
 } // pdbx: the closing brace's line entry is line 581
 
 
@@ -1341,20 +1341,20 @@ bool Asura_ServerContainerInstance_Collection::StorePhysicsParam(const Asura_Phy
 // Asura_ServerContainerInstance_Collection::ResetPhysicsParam
 void Asura_ServerContainerInstance_Collection::ResetPhysicsParam()
 {
-    operator delete(m_pxPosOrientData);
+    delete m_pxPosOrientData;
     m_pxPosOrientData = NULL;
+
     for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> > xIterator = m_xChildCollection.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+
         Asura_ServerContainerInstance *pxChild = xIterator.GetData();
         if (pxChild != NULL) {
+
             pxChild->ResetPhysicsParam();
         }
     }
 }
 // match: 0x00F1A140
 bool Asura_ServerContainerInstance_Collection::GetPhysicsVelocity(Asura_Vector_3 &xLinVelocity, Asura_Vector_3 &xAngVelocity) const
-
-
-
 
 
 
@@ -1625,12 +1625,12 @@ float Asura_ServerContainerInstance_Health::GetHealthPercent() const
 
         return Asura_Maths::ClampToRange<float>(fPercent, 0.0f, 100.0f);
     }
-    return 100.0f;
+    else
+    {
+        return 100.0f;
+    }
 } // pdbx: the closing brace's line entry is line 1632
 // pdbx: overlap: the first line entry of Asura_ServerContainerInstance_Health::GetInitialHealth is line 1639, but line 1638 is the first free one
-
-
-
 
 
 // match: 0x00F1B3A0
@@ -1742,7 +1742,7 @@ Asura_ServerContainerInstance_Mesh::Asura_ServerContainerInstance_Mesh(const Asu
 // pdbx: overlap: the first line entry of Asura_ServerContainerInstance_Mesh::~Asura_ServerContainerInstance_Mesh is line 1743, but line 1741 is the first free one
 // match: 0x00F1B9D0
 Asura_ServerContainerInstance_Mesh::~Asura_ServerContainerInstance_Mesh() {
-    operator delete(m_pxPosOrientData);
+    delete m_pxPosOrientData;
 } // pdbx: the closing brace's line entry is line 1745
 
 
@@ -1813,7 +1813,7 @@ bool Asura_ServerContainerInstance_Mesh::StorePhysicsParam(const Asura_Physics_O
 // Asura_ServerContainerInstance_Mesh::ResetPhysicsParam
 void Asura_ServerContainerInstance_Mesh::ResetPhysicsParam()
 {
-    operator delete(m_pxPosOrientData);
+    delete m_pxPosOrientData;
     m_pxPosOrientData = NULL;
 }
 
@@ -1842,13 +1842,13 @@ bool Asura_ServerContainerInstance_Mesh::GetPhysicsVelocity(Asura_Vector_3 &xLin
 
         return false;
     }
-    xLinVelocity = pxPosOrientVel->m_xLinVelocity;
-    xAngVelocity = pxPosOrientVel->m_xAngVelocity;
-    return true;
-
+    else
+    {
+        xLinVelocity = pxPosOrientVel->m_xLinVelocity;
+        xAngVelocity = pxPosOrientVel->m_xAngVelocity;
+        return true;
+    }
 }
-
-
 
 
 
@@ -2167,7 +2167,7 @@ void Asura_ServerContainerInstance_BaseConstraint::DebugRender(const unsigned in
 // Asura_ServerContainerInstance_TwoBodyConstraint::~Asura_ServerContainerInstance_TwoBodyConstraint
 Asura_ServerContainerInstance_TwoBodyConstraint::~Asura_ServerContainerInstance_TwoBodyConstraint()
 {
-    operator delete[](m_pxRelative);
+    delete[] m_pxRelative;
 } // pdbx: the closing brace's line entry is line 2171
 // pdbx: overlap: the first line entry of Asura_ServerContainerInstance_TwoBodyConstraint::CopyDataFromClientInstance is line 2178, but line 2185 is the first free one
 
