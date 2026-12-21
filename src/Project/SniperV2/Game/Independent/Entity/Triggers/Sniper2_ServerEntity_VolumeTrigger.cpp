@@ -180,7 +180,7 @@ unsigned int Sniper2_ServerEntity_VolumeTrigger::GetOccupierGuid() const
                 Asura_Bounding_Box xVolumeGroupAABB;
                 GetVolumeGroup()->GetEncompassingAABB(xVolumeGroupAABB);
                 Sniper2_EntityActorBVH_AABB_List_Callback<Sniper2_ServerEntity_Actor> xActorCallback(xVolumeGroupAABB, ASURA_GUID_UNREGISTERED);
-                Sniper2_ServerEntity_Actor::GetBVH().TestAABB<Sniper2_EntityActorBVH_AABB_List_Callback<Sniper2_ServerEntity_Actor> >(xVolumeGroupAABB, xActorCallback);
+                Sniper2_ServerEntity_Actor::GetBVH().TestAABB(xVolumeGroupAABB, xActorCallback);
 
                 if (xActorCallback.GetResults().GetNumEntries()) {
 
@@ -312,7 +312,7 @@ int Sniper2_ServerEntity_VolumeTrigger::GetNumOccupiers() const
                 Asura_Bounding_Box xVolumeGroupAABB;
                 GetVolumeGroup()->GetEncompassingAABB(xVolumeGroupAABB);
                 Sniper2_EntityActorBVH_AABB_List_Callback<Sniper2_ServerEntity_Actor> xActorCallback(xVolumeGroupAABB, ASURA_GUID_UNREGISTERED);
-                Sniper2_ServerEntity_Actor::GetBVH().TestAABB<Sniper2_EntityActorBVH_AABB_List_Callback<Sniper2_ServerEntity_Actor> >(xVolumeGroupAABB, xActorCallback);
+                Sniper2_ServerEntity_Actor::GetBVH().TestAABB(xVolumeGroupAABB, xActorCallback);
 
                 if (xActorCallback.GetResults().GetNumEntries()) {
 
@@ -350,7 +350,7 @@ int Sniper2_ServerEntity_VolumeTrigger::GetNumOccupiers() const
                 Asura_Bounding_Box xVolumeGroupAABB;
                 GetVolumeGroup()->GetEncompassingAABB(xVolumeGroupAABB);
                 Sniper2_EntityActorBVH_AABB_List_Callback<Sniper2_ServerEntity_Actor> xActorCallback(xVolumeGroupAABB, ASURA_GUID_UNREGISTERED);
-                Sniper2_ServerEntity_Actor::GetBVH().TestAABB<Sniper2_EntityActorBVH_AABB_List_Callback<Sniper2_ServerEntity_Actor> >(xVolumeGroupAABB, xActorCallback);
+                Sniper2_ServerEntity_Actor::GetBVH().TestAABB(xVolumeGroupAABB, xActorCallback);
 
                 if (xActorCallback.GetResults().GetNumEntries()) {
 
