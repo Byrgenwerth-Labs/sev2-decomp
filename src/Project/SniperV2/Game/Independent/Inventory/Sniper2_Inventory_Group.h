@@ -8,7 +8,7 @@ class Asura_Chunk_Stream;
 class Asura_Message;
 class Sniper2_Inventory_System;
 
-// pdbx: 0x24A6B, 92 bytes, vtable 0x01A00BF0
+// vtable: 0x01A00BF0
 class Sniper2_Inventory_Group {
 public:
     enum GroupType {
@@ -134,10 +134,10 @@ private:
             /* 0x0050:2 */ unsigned int m_bIgnoredByChunkStream : 1;
         };
     };
-    /* 0x0054 */ bool m_bSentClientCreate;
+    /* 0x0054 */ mutable bool m_bSentClientCreate; // guess: written by the const WriteToClientCreateStream
     /* 0x0058 */ float m_fTimeInState;
     Sniper2_Inventory_Group &operator=(const Sniper2_Inventory_Group &);
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 8;
 };
 // match: 0x014857B0
 inline Sniper2_Inventory_Item *Sniper2_Inventory_Group::GetCurrentInventoryItem() { return GetItem(m_uCurrentItemHash); }
@@ -153,8 +153,8 @@ inline unsigned int Sniper2_Inventory_Group::GetPendingItem() const { return m_u
 
 
 
-
-
+// match: 0x016A3300
+inline unsigned int Sniper2_Inventory_Group::GetNumItems() const { return m_xItemTree.GetNumberOfNodes(); }
 
 
 
@@ -172,6 +172,12 @@ inline bool Sniper2_Inventory_Group::IsAnyItemActive() const { return GetCurrent
 inline bool Sniper2_Inventory_Group::IsCurrentItemActive() const { return GetCurrentState() == ITEM_ACTIVE; }
 
 
+// match: 0x016A2660
+inline bool Sniper2_Inventory_Group::ChangeToLastUsedItem() { return SetCurrentItem(m_uLastUsedItemHash, false); }
+// match: 0x016A26C0
+inline bool Sniper2_Inventory_Group::ChangeToNextItem(const bool bAllowWrap, bool bRequestDirectSelectOverride) { return SetCurrentItem(GetNextItem(m_uCurrentItemHash, bAllowWrap, false, bRequestDirectSelectOverride), false); }
+// match: 0x016A2740
+inline bool Sniper2_Inventory_Group::ChangeToPreviousItem(const bool bAllowWrap, bool bRequestDirectSelectOverride) { return SetCurrentItem(GetPreviousItem(m_uCurrentItemHash, bAllowWrap, bRequestDirectSelectOverride), false); }
 
 
 
@@ -208,14 +214,8 @@ inline bool Sniper2_Inventory_Group::IsCurrentItemActive() const { return GetCur
 
 
 
-
-
-
-
-
-
-
-
+// match: 0x016A27C0
+inline bool Sniper2_Inventory_Group::GetCanSetNewItem(const bool bInstant) const { return true; }
 
 // match: 0x01485900
 inline Sniper2_Inventory_Group::State Sniper2_Inventory_Group::GetCurrentState() const { return m_eCurrentState; }
