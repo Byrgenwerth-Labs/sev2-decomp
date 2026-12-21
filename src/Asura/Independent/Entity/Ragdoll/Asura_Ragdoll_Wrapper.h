@@ -12,38 +12,93 @@ class Asura_Physics_Ragdoll;
 class Asura_Physics_Ragdoll_Description;
 class Asura_Vector_3;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x019552C8
 // 0x10EC6: 48 bytes, unique name VAsura_Ragdoll_Wrapper@@, property 0x0226
 class Asura_Ragdoll_Wrapper {
+
 public:
     void SetShouldDestroyClientEntity(bool);
-    void SetShouldDestroyServerEntity(bool);
-    static bool RemoveMostObsoleteRagdoll(const bool, const bool, unsigned int);
+
+    // match: 0x0174AC60
+    void SetShouldDestroyServerEntity(bool bDestroy) { m_bDestroyServerEntity = bDestroy; }
+    // match: 0x01626730
+    void SetShouldFadeOut(bool bFadeOut) { m_bFadeOut = bFadeOut; }
+
     void SetFadeDelay(float);
     void SetFadeDuration(float);
     void SetAsFadingOut();
     bool IsFadingOut() const;
+
+
+
+
+
     float GetFadeParametric() const;
     void ReadFromChunkStream(Asura_Chunk_Stream &);
     void WriteToChunkStream(Asura_Chunk_Stream &) const;
     Asura_Physics_Ragdoll *GetPhysicsRagdollPointer() const;
-    int GetPhysicsRagdollHandle() const;
-    int GetWrapperID() const;
-    unsigned int GetOwnerGuid() const;
+
+    // match: 0x01564D60
+    // Asura_Ragdoll_Wrapper::GetPhysicsRagdollHandle
+    int GetPhysicsRagdollHandle() const { return m_iPhysicsRagdollHandle; }
+
+
+
+
+
+
+    // match: 0x00E60100
+    // Asura_Ragdoll_Wrapper::GetWrapperID
+    int GetWrapperID() const { return m_iHandlerID; }
+
+
+    // match: 0x00E60140
+    // Asura_Ragdoll_Wrapper::GetOwnerGuid
+    unsigned int GetOwnerGuid() const { return m_uOwnerGuid; }
     bool IsActive() const;
     void Deactivate();
     void Activate();
     const Asura_Bounding_Box &GetBB() const;
     void Update(Asura_Animation *);
-    bool IsVisibleFromCurrentCamera();
+
+
+
+
+
+
+
+
+
+    // match: 0x00E60180
+    // Asura_Ragdoll_Wrapper::IsVisibleFromCurrentCamera
+    bool IsVisibleFromCurrentCamera() { return m_xVisibilityQuery.IsAABBVisibleFromCurrentCamera(GetBB()); }
     static int Create(unsigned int, unsigned int, int, const Asura_Physics_Ragdoll_Description &, Asura_Animation *, const Asura_Vector_3 &, const Asura_Matrix_3x3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, float);
     static void Destroy(int, bool);
     static Asura_Ragdoll_Wrapper *GetRagdollWrapper(int);
+    static bool RemoveMostObsoleteRagdoll(const bool, const bool, unsigned int);
 protected:
     Asura_Ragdoll_Wrapper(unsigned int, int, const Asura_Physics_Ragdoll_Description &, Asura_Animation *, const Asura_Vector_3 &, const Asura_Matrix_3x3 &, float);
     virtual ~Asura_Ragdoll_Wrapper();
-public:
-    void SetShouldFadeOut(bool bFadeOut) { m_bFadeOut = bFadeOut; } // match: 0x01626730
-protected:
     void SetServerEntityAsDestroyed() const;
     void SetClientEntityAsDestroyed() const;
     bool IsClientEntityDestroyed() const;
