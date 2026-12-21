@@ -414,9 +414,9 @@ void Asura_Fog_Parameters::EnableGraphFog(bool bEnable)
         }
     }
 }
+
 // match: 0x01151270
-void Asura_Fog_Parameters::SetGraphFogPoint(const Asura_Vector_2 &xGraphPoint)
-{
+void Asura_Fog_Parameters::SetGraphFogPoint(const Asura_Vector_2 &xGraphPoint) {
     m_xGraphFogExtraPoint = xGraphPoint;
 
     if (m_pxGraphFogGraph != NULL) {

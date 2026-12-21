@@ -326,8 +326,8 @@ bool Sniper2_Behaviour_Truck_Movement::UpdateThreatState()
 
 
 
+
 // match: 0x0147BFC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_Behaviour_Truck_Movement::PerFrameUpdate(const float fTimeslice)
 {
     m_pxOurVehicle = GetVehicleBrain().GetOwnerVehicle();
