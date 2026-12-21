@@ -266,6 +266,7 @@ private:
     /* 0x0058 */ unsigned int m_uSquadAllegianceBPHashID;
     /* 0x005C */ float m_fGrenadeThrowTimer;
     /* 0x0060 */ float m_fTargetReevalutionTimer;
+protected: // m_bShouldUpdateRoles is set directly by Sniper2_ServerEntity_Squad_Infantry
     union {
         /* 0x0064 */ unsigned int m_uFlags;
         struct {
@@ -278,13 +279,12 @@ private:
             /* 0x0064:6 */ unsigned int m_bCanPoint : 1;
         };
     };
+private:
     /* 0x0068 */ int m_aiSquadRoleLimits[5];
     /* 0x007C */ unsigned int m_uTransientDataUpdateFrameNumber;
     /* 0x0080 */ int m_iMaxFlankers_Coop;
     /* 0x0084 */ int m_iMaxClosers_Coop;
     static unsigned int s_uSquadInfoRenderingGuid;
-public:
-private:
     static Asura_Hashed_List<Sniper2_ServerEntity_Squad> s_xList;
 };
 // addr: 0x01A368D4
