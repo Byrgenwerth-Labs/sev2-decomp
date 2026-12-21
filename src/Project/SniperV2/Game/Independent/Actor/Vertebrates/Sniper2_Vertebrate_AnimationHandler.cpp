@@ -2317,44 +2317,44 @@ void Sniper2_Vertebrate_AnimationHandler::PlayCurrentAnimState() {
     }
 }
 
+// match: 0x01753530
+void Sniper2_Vertebrate_AnimationHandler::SetCurrentAnimStateLooped(const bool bSet) {
+    for (unsigned int uSpeedItr = 0u; uSpeedItr < 2u; ++uSpeedItr) {
 
+        for (unsigned int uDirItr = 0u; uDirItr < 2u; ++uDirItr) {
 
+            if (m_pxAnimation != NULL) {
 
+                Asura_AnimationController_Animation *pxAACA = m_pxAnimation->GetControllerAnimationFromHash(m_aauAACAHash[uSpeedItr][uDirItr]);
 
+                if (pxAACA != NULL) {
 
+                    bool bIsStateAnim = false;
+                    const Asura_AnimationController_Group *pxParent = m_pxAnimation->GetControllerGroupFromHash(pxAACA->GetParentControllerHash());
+                    while (pxParent != NULL && !bIsStateAnim) {
 
+                        if (pxParent->GetControllerHash() == m_uRootStatesGroupHash) {
 
+                            bIsStateAnim = true;
+                        }
+                        pxParent = m_pxAnimation->GetControllerGroupFromHash(pxParent->GetParentControllerHash());
+                    }
+                    if (bIsStateAnim) {
 
+                        if (bSet) {
 
+                            pxAACA->SetControllerFlags(pxAACA->GetControllerFlags() | 0x10000u);
 
+                        } else {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                            pxAACA->SetControllerFlags(pxAACA->GetControllerFlags() & ~0x10000u);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
 
 
@@ -2410,49 +2410,49 @@ void Sniper2_Vertebrate_AnimationHandler::StopAllFlinches(bool bInstant) {
     StopFlinchesInGroup(m_uRootTorsoFlinchGroupHash, bInstant);
 }
 
+// match: 0x01753B40
+void Sniper2_Vertebrate_AnimationHandler::StopFlinchesInGroup(unsigned int uGroupHash, bool bInstant) {
+    if (m_xOwnerActor.IsDead()) {
 
 
+        return;
+    }
+
+    if (uGroupHash != 0u) {
+
+        if (m_pxAnimation == NULL) {
 
 
+            ASURA_ASSERT(false, "StopFlinchesinGroup: Could not get animation from the animation handler");
+            return;
+        }
 
+        Asura_AnimationController_Group *pxGroup = m_pxAnimation->GetControllerGroupFromHash(uGroupHash);
+        if (pxGroup != NULL) {
 
+            if (bInstant) {
 
+                pxGroup->DestroyAllChildControllers();
 
+            } else {
 
+                Asura_AnimationController_Animation *pxAACA = static_cast<Asura_AnimationController_Animation *>(pxGroup->GetFirstChildController());
+                while (pxAACA != NULL) {
 
+                    pxAACA->Stop();
+                    if (pxAACA->GetBlendToNextController()) {
 
+                        pxAACA = static_cast<Asura_AnimationController_Animation *>(pxAACA->GetBlendToNextController()->GetNextController());
 
+                    } else {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                        pxAACA = NULL;
+                    }
+                }
+            }
+        }
+    }
+}
 
 
 
@@ -3739,29 +3739,29 @@ static float dbg_fDefaultFOV = Asura_Maths::DegToRad(53.0f);
 
 
 
+// match: 0x01759B10
+const Sniper2_Actor_AnimStateData *Sniper2_Vertebrate_AnimationHandler::GetCurrentAnimStateData() const {
+    const bool bSlow = m_fCurrentBlendSpeed < 0.5f;
+    const Sniper2_Actor_AnimStateData *pxBestData = bSlow ? m_pxCurrentSlowAnimData : m_pxCurrentFastAnimData;
+    if (pxBestData != NULL && pxBestData->GetNumBlendRegions() > 0u) {
 
+        const unsigned int uBlendRegionIndex = m_auCurrentAnimBlendRegion[bSlow ? 0 : 1];
+        if (uBlendRegionIndex < 4u) {
 
+            const Sniper2_Actor_AnimStateData_Directional_Region *pxBestRegion = pxBestData->GetBlendRegion(uBlendRegionIndex);
+            if (pxBestRegion != NULL) {
 
+                const unsigned int uAnimIndex = m_auCurrentACWAnimIndex[bSlow ? 0 : 1];
+                if (uAnimIndex < 5u) {
 
+                    pxBestData = pxBestRegion->GetAnimData(uAnimIndex + (m_afCurrentBlendDir[bSlow ? 0 : 1] < 0.5f ? 0 : 1));
+                }
+            }
+        }
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return pxBestData;
+}
 
 
 
