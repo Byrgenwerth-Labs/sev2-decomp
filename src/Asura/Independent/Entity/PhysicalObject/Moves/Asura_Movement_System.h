@@ -116,13 +116,15 @@ public:
     void GetCurrentMoveOrientation(Asura_Quat &xOrientation) const;
     void GetPreviousMoveOrientation(Asura_Matrix_3x3 &) const;
     void GetPreviousMoveOrientation(Asura_Quat &) const;
-    void GetInitialMoveOrientation(Asura_Matrix_3x3 &xOrientation) const;
+    // match: 0x017698F0
+    void GetInitialMoveOrientation(Asura_Matrix_3x3 &xOrientation) const { m_xInitialMoveOrientation.ToMatrix(xOrientation); }
     void GetInitialMoveOrientation(Asura_Quat &) const;
     void GetCurrentMovePosition(Asura_Vector_3 &xPosition) const;
     void GetCurrentMovePosition(Asura_AVector3 &xPosition) const;
     void GetPreviousMovePosition(Asura_Vector_3 &) const;
     void GetPreviousMovePosition(Asura_AVector3 &xPosition) const;
-    void GetInitialMovePosition(Asura_Vector_3 &xPosition) const;
+    // match: 0x01769950
+    void GetInitialMovePosition(Asura_Vector_3 &xPosition) const { xPosition = m_xInitialMovePosition; }
     void GetInitialMovePosition(Asura_AVector3 &) const;
     void GetCurrentMoveVelocity(Asura_Vector_3 &xVelocity) const;
     // match: 0x00E52FE0
@@ -219,8 +221,6 @@ private:
     static bool s_bUseDeferredUpdate;
     static bool s_bRunningDeferredUpdate;
 };
-
-
 
 
 

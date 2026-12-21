@@ -30,7 +30,8 @@ public:
     bool PlayHeartBeat();
     static void AddConsoleVars();
     static float GetEmptyLungTimeScale();
-    static float GetEmptyLungZoomBoost();
+    // match: 0x0176AB40
+    static float GetEmptyLungZoomBoost() { return s_fEmptyLungCurrentZoomBoost; }
 private:
     /* 0x0000 */ Sniper2_ClientEntity_Actor &m_xOwner;
     /* 0x0004 */ bool m_bHeartBeat;

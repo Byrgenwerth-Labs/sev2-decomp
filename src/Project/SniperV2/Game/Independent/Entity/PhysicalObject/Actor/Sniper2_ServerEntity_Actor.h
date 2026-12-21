@@ -194,7 +194,8 @@ public:
     void StopUpdating();
     // match: 0x015437E0
     Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler() { return m_pxPhysicsObjectHandler; }
-    const Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler() const;
+    // match: 0x0176D5E0
+    const Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler() const { return m_pxPhysicsObjectHandler; }
     virtual Sniper2_Inventory_System *GetInventorySystem() const;
     const Axon_Gamescene_AnimSequenceData &GetAnimSequenceData() const { return m_xAnimSequenceData; }
     const Asura_Collision_Object *GetActorCollisionObject() const;
