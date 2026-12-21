@@ -38,3 +38,9 @@ private:
     /* 0x004C */ Asura_Comp_Quat_Fast m_xOrientCQF;
 public:
 };
+
+
+
+
+// match: 0x00B3FD00
+inline void Asura_ServerNode_OrientedNode::GetOrientation(Asura_Matrix_3x3 &xOri) const { Asura_Quat xOriQ; m_xOrientCQF.ToQuat(xOriQ); xOriQ.ToMatrix(xOri); }

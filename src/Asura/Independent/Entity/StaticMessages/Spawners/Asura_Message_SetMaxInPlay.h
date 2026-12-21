@@ -17,7 +17,7 @@ public:
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
-
+    // match: 0x00DEC3D0
     int GetMode() const { return m_iMode; }
     void SetMode(const int iMode) { m_iMode = iMode; }
     int GetMaxInPlay() const { return m_iMaxInPlay; }
