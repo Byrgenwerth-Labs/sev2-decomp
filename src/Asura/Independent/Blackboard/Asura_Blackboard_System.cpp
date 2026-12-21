@@ -7,12 +7,6 @@
 #include "Core/Asura_Maths.h"
 #include "Core/Asura_PlatformMaths.h"
 #include "Entity/Container/Asura_ContainerState.h"
-
-// data: 0x01E5CD88
-Asura_Blackboard_System *Asura_Blackboard_System::s_pxInstance = NULL;
-
-// data: 0x01E5CD94
-Asura_TemplateHashTree<Asura_Blackboard *> Asura_Blackboard_System::s_xBlackboardTemplateTree;
 #include "Animation/Asura_Hierarchy.h"
 #include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
 #include "AnimTemplates/Axon_Gamescene_AnimSequenceData.h"
@@ -50,50 +44,56 @@ Asura_TemplateHashTree<Asura_Blackboard *> Asura_Blackboard_System::s_xBlackboar
 #include "Entity/Container/Asura_Container_UID.h"
 #include "Entity/PhysicalObject/Asura_Dynamic_Extents.h"
 
+
+// data: 0x01E5CD88
+Asura_Blackboard_System *Asura_Blackboard_System::s_pxInstance = NULL;
+
+// data: 0x01E5CD94
+Asura_TemplateHashTree<Asura_Blackboard *> Asura_Blackboard_System::s_xBlackboardTemplateTree;
 // match: 0x013D1B10
 void Asura_Blackboard_System::Initialise()
 {
-    Asura_Blackboard_System::s_pxInstance = Asura_Blackboard_System::Project_CreateBlackboardSystem();
-    Asura_Blackboard_System::s_pxInstance->InitialiseThis();
+    s_pxInstance = Project_CreateBlackboardSystem();
+    s_pxInstance->InitialiseThis();
+
+
+
+
 }
-
-
-
-
 // match: 0x013D1B80
 void Asura_Blackboard_System::Reset()
 {
-    Asura_Blackboard_System::s_pxInstance->ResetThis();
+    s_pxInstance->ResetThis();
 }
 // match: 0x013D1BE0
 void Asura_Blackboard_System::Shutdown()
 {
-    Asura_Blackboard_System::s_pxInstance->ShutdownThis();
-    delete Asura_Blackboard_System::s_pxInstance;
-    Asura_Blackboard_System::s_pxInstance = NULL;
-}
+    s_pxInstance->ShutdownThis();
 
+    delete s_pxInstance;
+    s_pxInstance = NULL;
+}
 // match: 0x013D1CB0
 bool Asura_Blackboard_System::ImportFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion;
-    int iNumBlackboards;
-    int i;
+
+
     xStream >> uVersion;
 
-    if (uVersion == 0u) {
-
+    if (uVersion == 0) {
+        int iNumBlackboards;
 
         xStream >> iNumBlackboards;
 
-        i = 0;
+        for (int i = 0; i < iNumBlackboards; i++) {
 
-        for (; i < iNumBlackboards; i = i + 1) {
-
-            if (!Asura_Blackboard_System::AddBBTemplateFromStream(xStream)) {
+            if (!AddBBTemplateFromStream(xStream)) {
 
                 return false;
+
             }
+
         }
     } else {
         ASURA_ASSERTF(false, "Asura_Blackboard_System::ImportFromChunkStream - unhandled chunk version (%u)", uVersion);
@@ -118,6 +118,7 @@ bool Asura_Blackboard_System::ImportFromChunkStream(Asura_Chunk_Stream &xStream)
 
 
 
+
 // match: 0x013D1E40
 void Asura_Blackboard_System::InitialiseThis()
 {
@@ -125,20 +126,19 @@ void Asura_Blackboard_System::InitialiseThis()
 // match: 0x013D1E80
 void Asura_Blackboard_System::ResetThis()
 {
-    {
-        Asura_TemplateHashTree_Iterator<Asura_Blackboard *> xBBIter(Asura_Blackboard_System::s_xBlackboardTemplateTree);
-        Asura_Blackboard **ppxBB;
-        for (; !xBBIter.Done(); xBBIter.Next()) {
-            ppxBB = xBBIter.GetCurrent();
-            delete *ppxBB;
-        }
+
+    for (Asura_TemplateHashTree_Iterator<Asura_Blackboard *> xBBIter(s_xBlackboardTemplateTree); !xBBIter.Done(); xBBIter.Next()) {
+
+        Asura_Blackboard **ppxBB = xBBIter.GetCurrent();
+        delete *ppxBB;
     }
-    Asura_Blackboard_System::s_xBlackboardTemplateTree.Reset();
+
+    s_xBlackboardTemplateTree.Reset();
 }
 // match: 0x013D2000
 void Asura_Blackboard_System::ShutdownThis()
 {
-    Asura_Blackboard_System::Reset();
+    Reset();
 }
 // match: 0x013D2050
 Asura_Blackboard *Asura_Blackboard_System::AddBBTemplateFromStream(Asura_Chunk_Stream &xStream)
@@ -154,7 +154,7 @@ Asura_Blackboard *Asura_Blackboard_System::AddBBTemplateFromStream(Asura_Chunk_S
     pxBB->ReadFromChunkStream(xStream);
 
 
-    Asura_Blackboard **ppxExistingBB = Asura_Blackboard_System::s_xBlackboardTemplateTree.GetData(pxBB->GetTemplateHashID(), true);
+    Asura_Blackboard **ppxExistingBB = s_xBlackboardTemplateTree.GetData(pxBB->GetTemplateHashID());
     if (ppxExistingBB != NULL) {
 
 
@@ -163,33 +163,33 @@ Asura_Blackboard *Asura_Blackboard_System::AddBBTemplateFromStream(Asura_Chunk_S
 
         delete pxBB;
         return *ppxExistingBB;
+
     } else {
 
-
-        Asura_Blackboard_System::s_xBlackboardTemplateTree.AddNode(pxBB->GetTemplateHashID(), pxBB);
+        s_xBlackboardTemplateTree.AddNode(pxBB->GetTemplateHashID(), pxBB);
         return pxBB;
     }
 }
 // match: 0x013D2270
 Asura_Blackboard *Asura_Blackboard_System::GetBBTemplate(const unsigned int uBBTemplateHashID)
 {
-    Asura_Blackboard **ppxBB = Asura_Blackboard_System::s_xBlackboardTemplateTree.GetDataByHash(uBBTemplateHashID, true);
+    Asura_Blackboard **ppxBB = s_xBlackboardTemplateTree.GetDataByHash(uBBTemplateHashID);
     return ppxBB != NULL ? *ppxBB : NULL;
 }
 // match: 0x013D2300
 unsigned int Asura_Blackboard_System::CreateBBTemplate(const Asura_String &xRoot, const Asura_String &xName)
 {
     const unsigned int uBBHashID = (xRoot + "." + xName).GetHash();
-    if (Asura_Blackboard_System::s_xBlackboardTemplateTree.GetDataByHash(uBBHashID, true)) {
+    if (s_xBlackboardTemplateTree.GetDataByHash(uBBHashID)) {
 
 
-        return 0u;
+        return 0;
     }
 
     Asura_Blackboard *pxBB = new Asura_Blackboard;
     if (pxBB == NULL) {
 
-        return 0u;
+        return 0;
     }
     pxBB->SetRoot(xRoot);
     pxBB->SetName(xName);
@@ -198,32 +198,32 @@ unsigned int Asura_Blackboard_System::CreateBBTemplate(const Asura_String &xRoot
 
 
 
-    if (Asura_Blackboard_System::s_xBlackboardTemplateTree.AddNode(uBBHashID, pxBB)) {
+    if (s_xBlackboardTemplateTree.AddNode(uBBHashID, pxBB)) {
 
         return uBBHashID;
 
     } else {
 
         delete pxBB;
-        return 0u;
+        return 0;
     }
 }
 // match: 0x013D2640
 void Asura_Blackboard_System::DestroyBBTemplate(const unsigned int uBBTemplateHashID)
 {
-    Asura_Blackboard **ppxBB;
-    ppxBB = Asura_Blackboard_System::s_xBlackboardTemplateTree.GetDataByHash(uBBTemplateHashID, true);
+
+
+    Asura_Blackboard **ppxBB = s_xBlackboardTemplateTree.GetDataByHash(uBBTemplateHashID);
     if (ppxBB != NULL) {
+
         delete *ppxBB;
-        Asura_Blackboard_System::s_xBlackboardTemplateTree.DeleteNodeByHash(uBBTemplateHashID);
+        s_xBlackboardTemplateTree.DeleteNodeByHash(uBBTemplateHashID);
     }
 }
-
-
 // match: 0x013D2700
 Asura_Blackboard *Asura_Blackboard_System::CreateBBInstance(const unsigned int uBBTemplateHashID)
 {
-    const Asura_Blackboard *pxBlackboard = Asura_Blackboard_System::GetBBTemplate(uBBTemplateHashID);
+    const Asura_Blackboard *pxBlackboard = GetBBTemplate(uBBTemplateHashID);
     if (pxBlackboard != NULL) {
 
         Asura_Blackboard *pxCopy = new Asura_Blackboard;
@@ -234,11 +234,11 @@ Asura_Blackboard *Asura_Blackboard_System::CreateBBInstance(const unsigned int u
         }
     }
 
-
-
-
     return NULL;
 }
+
+
+
 
 
 
@@ -298,23 +298,23 @@ Asura_Blackboard_Fetcher::Asura_Blackboard_Fetcher(const Asura_Blackboard_Fetche
 }
 // match: 0x013D29E0
 Asura_Blackboard_Fetcher::Asura_Blackboard_Fetcher(const Axon_BehaviourParams &xBehaviourParams)
-    : m_pxImpl(new Asura_Blackboard_Fetcher::Impl_BehaviourParams(xBehaviourParams))
+    : m_pxImpl(new Impl_BehaviourParams(xBehaviourParams))
 {
 }
 // match: 0x013D2E10
 Asura_Blackboard_Fetcher::Asura_Blackboard_Fetcher(const Axon_Behaviour &xBehaviour)
-    : m_pxImpl(new Asura_Blackboard_Fetcher::Impl_Behaviour(xBehaviour))
+    : m_pxImpl(new Impl_Behaviour(xBehaviour))
 {
 }
 // match: 0x013D3130
 Asura_Blackboard_Fetcher::Asura_Blackboard_Fetcher(const Asura_FlowGraph &xFlowgraph)
-    : m_pxImpl(new Asura_Blackboard_Fetcher::Impl_Flow_Graph(xFlowgraph))
+    : m_pxImpl(new Impl_Flow_Graph(xFlowgraph))
 {
 }
 
 // match: 0x013D3450
 Asura_Blackboard_Fetcher::Asura_Blackboard_Fetcher(const Asura_FlowGraph_WIP &xFlowgraph)
-    : m_pxImpl(new Asura_Blackboard_Fetcher::Impl_Flow_Graph_WIP(xFlowgraph))
+    : m_pxImpl(new Impl_Flow_Graph_WIP(xFlowgraph))
 {
 }
 
@@ -327,6 +327,7 @@ Asura_Blackboard_Fetcher::~Asura_Blackboard_Fetcher()
 Asura_Blackboard_Fetcher &Asura_Blackboard_Fetcher::operator=(const Asura_Blackboard_Fetcher &xRHS)
 {
     if (this != &xRHS) {
+
         delete m_pxImpl;
         m_pxImpl = xRHS.m_pxImpl != NULL ? xRHS.m_pxImpl->Clone() : NULL;
     }
@@ -342,19 +343,18 @@ Asura_Blackboard_Fetcher &Asura_Blackboard_Fetcher::operator=(const Asura_Blackb
 
 
 
-
 // match: 0x013D3930
 Asura_Blackboard *Asura_Blackboard_Fetcher::GetBlackboard(const unsigned int uBBDTemplateHashID) const
 {
     if (m_pxImpl != NULL) {
+
         return m_pxImpl->GetBlackboard(uBBDTemplateHashID);
+
     } else {
+
         return NULL;
     }
 }
-
-
-
 
 
 
@@ -389,12 +389,12 @@ Asura_Blackboard *Asura_Blackboard_Fetcher::Impl_Global::GetBlackboard(const uns
 // match: 0x013D3A10
 Asura_Blackboard *Asura_Blackboard_Fetcher::Impl_BehaviourParams::GetBlackboard(const unsigned int uBBDTemplateHashID) const
 {
+
+
+
     return NULL;
+
 }
-
-
-
-
 
 
 
@@ -451,14 +451,14 @@ Asura_Blackboard *Asura_Blackboard_Fetcher::Impl_Flow_Graph_WIP::GetBlackboard(c
     return m_xFlowGraph.FindBlackboardRecursive(uBBDTemplateHashID);
 }
 
+
+
+
+
+
+
 // data: 0x01E5CDB4
 const Asura_Blackboard_Var_Ref xASURA_BBD_VAR_REF_UNSET;
-
-
-
-
-
-
 // match: 0x013D3B70
 Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Blackboard_Var_Ref &xValue)
 {
