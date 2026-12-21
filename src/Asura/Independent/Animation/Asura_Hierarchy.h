@@ -955,3 +955,7 @@ inline int Asura_Hierarchy_Anim::GetMovementBoneIndex() const
 {
     return m_bHasMovementData ? NumberOfBones : -1;
 }
+
+// match: 0x00CEAF70
+// Asura_Hierarchy_Skin::GetStreamTextures
+inline bool Asura_Hierarchy_Skin::GetStreamTextures() const { return m_uFlags & 1; }

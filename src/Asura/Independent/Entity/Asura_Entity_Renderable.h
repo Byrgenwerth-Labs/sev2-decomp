@@ -32,7 +32,7 @@ public:
     void SetTimeLagType(Asura_Entity_Renderable::TimeLagType eType);
     virtual bool GetPositionForDialogue(Asura_Vector_3 &xPosition) const;
     virtual void TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation); // vtable +0x10
-    bool IsInvisible() const;
+
     void SetInvisibleFlag(bool bInvisible);
     bool GetInvisibleFlag() const;
     void SetInvisibleByPhysicalFlag(bool bInvisible);
@@ -54,9 +54,9 @@ public:
     void SetEntityAlwaysMoves(const bool bAlwaysMoves);
     virtual void GetLineOfSightAABB(Asura_Bounding_Box &xAABB) const; // vtable +0x2C
     virtual bool LOSTest(const Asura_LOS_InputData *, Asura_LOS_OutputData *); // vtable +0x30
-    virtual void GetRenderAABB(Asura_Bounding_Box &xAABB) const; // vtable +0x34
-    virtual bool IsVisibleToCurrentCamera() const; // vtable +0x38
-    static void Reset();
+    virtual void GetRenderAABB(Asura_Bounding_Box &xAABB) const; virtual bool IsVisibleToCurrentCamera() const; // vtable +0x34, +0x38
+    // match: 0x00CEBA20
+    bool IsInvisible() const { return m_ucInvisibleFlags != 0; }
 protected:
     void AddToLineOfSightList();
     void RemoveFromLineOfSightList() const;
@@ -110,7 +110,7 @@ private:
     static bool s_bRenderableListChanged;
     static Asura_DynamicBVH<Asura_Entity_Renderable> s_xRenderableBVH;
     void AddToList();
-    void RemoveFromList();
+    void RemoveFromList(); static void Reset();
 };
 
 // guess: RenderableEntityBVH_BBRetrievalWrapper: out-of-line functions in Asura_Entity_Renderable.cpp (1)
