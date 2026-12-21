@@ -298,7 +298,5 @@ private:
 
 
 
-
-
 // match: 0x015969A0
 inline void Asura_Movement_System::SetSendChainCompleteMessages(bool bSendMessages) { m_bSendChainCompleteMessages = bSendMessages; }
