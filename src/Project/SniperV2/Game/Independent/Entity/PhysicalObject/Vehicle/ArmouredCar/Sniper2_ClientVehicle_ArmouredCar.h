@@ -40,7 +40,8 @@ public:
         ARMOURED_CAR_SOUNDS_TURRET_ELEVATE = 5,
         ARMOURED_CAR_SOUNDS_NUM_SOUNDS = 6,
     };
-    static Sniper2_ClientVehicle_ArmouredCar *FindEntity(unsigned int uGUID);
+    // match: 0x015F5570
+    static Sniper2_ClientVehicle_ArmouredCar *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID); }
     static const Asura_Hashed_List<Sniper2_ClientVehicle_ArmouredCar> *GetList();
     virtual bool HandleMessage(const Asura_Message *pxMsg);
     virtual void Update();
@@ -64,7 +65,8 @@ public:
     virtual bool IsAttachWeakSpot(const unsigned int uAttachMarker) const;
     virtual unsigned int GetDamagedBodyPartFromMarker(unsigned int uMarker) const;
     static unsigned int GetFuelCapMarkerParam(unsigned int uIndex);
-    unsigned int GetAttachmentID(unsigned int uAttachType) const;
+    // match: 0x015F55D0
+    unsigned int GetAttachmentID(unsigned int uAttachType) const { return m_uAttachmentIDHashIDs[uAttachType]; }
     virtual bool IsHostileToPlayer(bool bCheckAlive) const;
     virtual bool IsAIActor() const;
     virtual unsigned int GetCurrentAlertState() const;

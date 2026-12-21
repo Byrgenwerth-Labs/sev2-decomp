@@ -1,5 +1,4 @@
 #pragma once
-
 #include "Animation/Asura_Animation_BoneDataModifier.h"
 #include "Collections/Asura_Collection_LinkedList.h"
 
