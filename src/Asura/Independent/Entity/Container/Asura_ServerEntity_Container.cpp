@@ -514,9 +514,9 @@ void Asura_ServerEntity_Container::WriteToChunkStream(Asura_Chunk_Stream &xStrea
         xStream << false;
 
     }
-    xStream << m_bExternallyControlled;
-    xStream << m_bDisableShadows;
-    xStream << m_bDisableCSMShadows;
+    xStream << static_cast<bool>(m_bExternallyControlled);
+    xStream << static_cast<bool>(m_bDisableShadows);
+    xStream << static_cast<bool>(m_bDisableCSMShadows);
 }
 
 
@@ -629,9 +629,9 @@ bool Asura_ServerEntity_Container::HandleMessage(const Asura_Message *pxMessage)
         case ASURA_MSG_AXON_GS2_ANIM_SEQUENCE_DATA: {
             return true;
 
-
-
-
+        }
+        default: {
+            break;
         }
     }
     return PARENT::HandleMessage(pxMessage);
@@ -755,200 +755,200 @@ void Asura_ServerEntity_Container::ProcessMessage_ApplyLinearImpulse(const Asura
 }
 
 
+
 // match: 0x00F25E70
-// Asura_ServerEntity_Container::ChangeState
 void Asura_ServerEntity_Container::ChangeState(const Asura_Container_InputState &xNewInputState)
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     if (m_xInputState != xNewInputState) {
+
         PreStateChange();
-        if (m_pxServerInstance != NULL) {
+        if (m_pxServerInstance) {
+
             m_pxServerInstance->PreStateChange(NULL);
+
         }
-        m_uContainerFlags = m_uContainerFlags & 0xFFFFFFDF;
+        if (m_bHasHealthInstances) {
+
+
+            m_bIsDamageableInitialised = false;
+
+        }
         m_xInputState = xNewInputState;
+
+
         RequestClientUpdate();
-        if (m_pxServerInstance != NULL) {
+
+        if (m_pxServerInstance) {
+
             m_pxServerInstance->ChangeState(m_xInputState, NULL);
             m_pxServerInstance->PostStateChange(NULL);
+
         }
         PostStateChange();
     }
 }
+
+
+
+
+
+
+
+
+
 // match: 0x00F26010
-// Asura_ServerEntity_Container::OverrideInputState
 void Asura_ServerEntity_Container::OverrideInputState(const unsigned int uUniqueID, const Asura_Container_InputState &xInputState, const bool bPermanentOverride)
 {
+    ASURA_ASSERTF(m_pxServerInstance, "No server instance for container entity %u. Can't override input state.", GetGuid());
+    if (!m_pxServerInstance) return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    Asura_ServerContainerInstance_Collection *const pxCollection;
-    Asura_Message *pxMessage;
-    Asura_Message_Container_OverrideState *pxData;
-    unsigned int u;
-    ASURA_ASSERTF(m_pxServerInstance, "No server instance for container entity %u. Can't override input state.", GetGuid()); // @L802
-    if (m_pxServerInstance == NULL) {
-        return;
-    }
-    pxCollection = m_pxServerInstance->FindFromUniqueID_Collection(uUniqueID);
+    Asura_ServerContainerInstance_Collection *const pxCollection = m_pxServerInstance->FindFromUniqueID_Collection(uUniqueID);
     ASURA_ASSERT(pxCollection, "Null container collection pointer in OverrideInputState");
-    if (pxCollection == NULL) {
-        return;
-    }
+    if (!pxCollection) return;
+
     const bool bWasOverrideFlagSet = pxCollection->GetInputStateOverrideFlags().HasOverrides();
     const unsigned int uStateOverrideFlagMask = Asura_Container_OverrideFlags::GetFlagMask(bPermanentOverride);
     Asura_Container_OverrideFlags xFlagMask(uStateOverrideFlagMask);
+
+
     Asura_Container_InputStateWithOverride xNewOverrideState(pxCollection->GetInputState(), pxCollection->GetInputStateOverrideFlags());
     const bool bChanged = xNewOverrideState.MergeOverride(xInputState, xFlagMask);
     if (!bChanged) {
+
+
         return;
+
+
     }
     if (!bWasOverrideFlagSet) {
+
         ASURA_ASSERT(xNewOverrideState.GetFlags().HasOverrides(), "Expected override flag to be set!");
         IncrementNumOverrideStatesToSend();
+
+
     }
     PreStateChange();
     m_pxServerInstance->PreStateChange(NULL);
-    m_uContainerFlags = m_uContainerFlags & 0xFFFFFFDF;
+
+    if (m_bHasHealthInstances) {
+
+
+        m_bIsDamageableInitialised = false;
+
+
+    }
     pxCollection->SetInputStateOverride(xNewOverrideState);
     pxCollection->ChangeState(xNewOverrideState.GetState(), NULL);
-    pxMessage = Asura_Network::CreateMessage(198, 40u, 0, NULL);
-    if (pxMessage != NULL) {
-        pxData = pxMessage->GetData();
-        if (pxData != NULL) {
+
+
+    Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_CONTAINER_OVERRIDE_STATE, sizeof(Asura_Message_Container_OverrideState), 0, NULL);
+    if (pxMessage) {
+
+        Asura_Message_Container_OverrideState *pxData = static_cast<Asura_Message_Container_OverrideState *>(pxMessage->GetData());
+        if (pxData) {
+
             pxData->m_uUniqueID = uUniqueID;
             pxData->m_uStateOverrideFlags = uStateOverrideFlagMask;
             if (!bPermanentOverride) {
-                pxData->m_uStateOverrideFlags = Asura_Container_OverrideFlags::GetStickyMask() | pxData->m_uStateOverrideFlags;
+
+
+                pxData->m_uStateOverrideFlags |= Asura_Container_OverrideFlags::GetStickyMask();
+
             }
             const unsigned int uNumInputs = xInputState.GetNumInputs();
-            u = 0u;
-            for (; u < 8u; u = u + 1) {
-                if (u < uNumInputs) {
-                } else {
-                }
-                pxData->m_auStateHash[u] = 0u;
+            for (unsigned int u = 0u; u < 8u; ++u) {
+
+                pxData->m_auStateHash[u] = (u < uNumInputs) ? xInputState.GetStateHash(u) : 0u;
             }
+
+
         }
         pxMessage->UseGuaranteedDelivery();
         Send(pxMessage, 2u);
+
+
     }
     m_pxServerInstance->PostStateChange(NULL);
     PostStateChange();
 }
+
+
+
+
+
 // match: 0x00F26630
-// Asura_ServerEntity_Container::GetHealthInstance
 Asura_ServerContainerInstance_Health *Asura_ServerEntity_Container::GetHealthInstance(unsigned int uUniqueID, bool *pbIsDamageable) const
 {
+    if (pbIsDamageable) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    Asura_ServerContainerInstance_Collection *const pxCollection;
-    Asura_ServerContainerInstance_Health *const pxHealth;
-    if (pbIsDamageable != NULL) {
         *pbIsDamageable = false;
+
     }
-    if (m_pxServerInstance == NULL) {
+    if (!m_pxServerInstance) {
+
         return NULL;
+
     }
-    if (uUniqueID == -1) {
+    if (uUniqueID == 0xFFFFFFFF) {
+
         return NULL;
+
+
     }
-    pxCollection = m_pxServerInstance->FindFromUniqueID_CollectionOrParent(uUniqueID);
-    ASURA_ASSERTF(pxCollection, "Couldn't find relevant collection (id = 0x%02x) for entity %u.", uUniqueID, GetGuid()); // @L899
-    if (pxCollection == NULL) {
+    Asura_ServerContainerInstance_Collection *const pxCollection = m_pxServerInstance->FindFromUniqueID_CollectionOrParent(uUniqueID);
+    ASURA_ASSERTF(pxCollection, "Couldn't find relevant collection (id = 0x%02x) for entity %u.", uUniqueID, GetGuid());
+    if (!pxCollection) {
+
         return NULL;
+
+
     }
-    pxHealth = pxCollection->FindHealth(false);
-    if (pxHealth == NULL) {
+    Asura_ServerContainerInstance_Health *const pxHealth = pxCollection->FindHealth(false);
+    if (!pxHealth) {
+
+
         return NULL;
+
+
     }
     const Asura_ServerContainerInstance_Mesh *const pxHitMesh = m_pxServerInstance->FindFromUniqueID_Mesh(uUniqueID);
-    if (pxHitMesh != NULL) {
-        if (!pxHitMesh->IsOff()) {
-            if (pxHitMesh->IsIgnoreForDamage()) {
-                return pxHealth;
-            }
-            if (pbIsDamageable != NULL) {
-                if (!pxHealth->IsOff()) {
-                    *pbIsDamageable = true;
-                }
-            }
+    if (pxHitMesh) {
+
+        if (pxHitMesh->IsOff() || pxHitMesh->IsIgnoreForDamage()) {
+
+
+            return pxHealth;
+
+        }
+    }
+    if (pbIsDamageable) {
+
+        if (!pxHealth->IsOff() && pxHealth->GetHealthPercent() > 0.0f) {
+
+
+            *pbIsDamageable = true;
+
         }
     }
     return pxHealth;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#if 0
 // match: 0x00F26810
 // Asura_ServerEntity_Container::ApplyDamage
 bool Asura_ServerEntity_Container::ApplyDamage(Asura_Container_ApplyDamageOutput &xOutput, const Asura_Container_ApplyDamageInput &xInput, unsigned int uUniqueID, bool bSendMessageToClient, Asura_Container_ServerFunctor_NonConst *pxPreStateChangeFunctor, Asura_Container_ServerFunctor_NonConst *pxStateChangeFunctor, Asura_Container_ServerFunctor_NonConst *pxPostStateChangeFunctor)
@@ -1028,8 +1028,8 @@ bool Asura_ServerEntity_Container::ApplyDamage(Asura_Container_ApplyDamageOutput
 
 
 
-    Asura_ServerContainerInstance_Collection *const pxCollection;
-    Asura_ServerContainerInstance_Health *const pxHealth;
+
+
     Asura_Message *pxMessage;
     Asura_Message_Container_ChangeHealth *pxData;
     Asura_Collection_Vector<Asura_ServerContainerInstance *> &xChildCollection;
@@ -1050,12 +1050,12 @@ bool Asura_ServerEntity_Container::ApplyDamage(Asura_Container_ApplyDamageOutput
         ASURA_ASSERT(0, "Invalid unique ID.");
         return false;
     }
-    pxCollection = m_pxServerInstance->FindFromUniqueID_CollectionOrParent(uUniqueID);
+    Asura_ServerContainerInstance_Collection *const pxCollection = m_pxServerInstance->FindFromUniqueID_CollectionOrParent(uUniqueID);
     if (pxCollection == NULL) {
         ASURA_ASSERTF(0, "Couldn't find relevant collection (id = 0x%02x) for entity %u. Can't apply damage.", uUniqueID, GetGuid()); // @L982
         return false;
     }
-    pxHealth = pxCollection->FindHealth(true);
+    Asura_ServerContainerInstance_Health *const pxHealth = pxCollection->FindHealth(true);
     if (pxHealth == NULL) {
         return false;
     }
@@ -1197,13 +1197,13 @@ bool Asura_ServerEntity_Container::ForceOff(const unsigned int uUniqueID, const 
 
 
 
-    Asura_ServerContainerInstance *const pxInstance;
+
     Asura_Message *pxMessage;
     Asura_Message_Container_ForceInstanceOff *pxData;
     if (m_pxServerInstance == NULL) {
         return false;
     }
-    pxInstance = m_pxServerInstance->FindFromUniqueID(uUniqueID);
+    Asura_ServerContainerInstance *const pxInstance = m_pxServerInstance->FindFromUniqueID(uUniqueID);
     if (pxInstance == NULL) {
         ASURA_ASSERTF(0, "Failed to find container instance (uid=0x%x) for entity %u", uUniqueID, GetGuid()); // @L1193
         return false;
@@ -3801,3 +3801,4 @@ void Asura_ServerEntity_Container::DoRenderAIControlledDebugInfo()
 //   0x00F2E440  Asura_Container_ServerFunctor_UpdateStoredConstraintData::`scalar deleting destructor'  (no line entries)
 //   0x00F2E4B0  Asura_Container_ServerFunctor_UpdateStoredConstraintData::~Asura_Container_ServerFunctor_UpdateStoredConstraintData  (no line entries)
 //   0x018FEC70  `dynamic atexit destructor for 'Asura_ServerEntity_Container::s_xList''  (no line entries)
+#endif
