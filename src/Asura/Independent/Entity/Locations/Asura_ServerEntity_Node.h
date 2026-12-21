@@ -27,6 +27,7 @@ public:
     bool IsSmoothOverNode() const;
     const Asura_Vector_3 &GetPosition() const;
     virtual void SetIsOccupied(const bool bIsOccupied); // vtable +0x80
+    void SetPosition(const Asura_Vector_3 &xPos);
 
 
 
@@ -52,8 +53,7 @@ public:
 
 
 
-    // match: 0x01614260
-    void SetPosition(const Asura_Vector_3 &xPos) { m_xPosition = xPos; }
+
     // match: 0x00DE1E40
     unsigned int GetNumberLinks() const { return m_uNumberOfSplines; }
     // match: 0x00DE1E90
