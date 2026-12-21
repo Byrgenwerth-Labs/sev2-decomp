@@ -13,7 +13,6 @@ template <typename T> class Asura_Hashed_List;
 class Asura_Matrix_3x3;
 class Asura_Message;
 class Asura_Vector_3;
-
 // pdbx: 0x24D8E, 480 bytes
 #pragma warning(push)
 #pragma warning(disable : 4250)
@@ -29,6 +28,7 @@ public:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
+    // match: 0x0150EE40
     static Asura_Entity *Create(unsigned int uGUID) { return new Sniper2_ServerEntity_Pickup(AsuraEntityClass_PickupObject, uGUID); }
     virtual bool CanBeSavedToChunk() const;
     virtual void PostLoadInitialise();

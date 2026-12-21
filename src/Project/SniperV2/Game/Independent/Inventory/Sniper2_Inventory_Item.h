@@ -112,6 +112,7 @@ public:
 protected:
     bool IsActivating(Sniper2_Inventory_Item::State eState) const { return eState == ACTIVATING; }
 public:
+    // match: 0x014856A0
     bool IsIdling(const bool bFullyIdling) const { return IsIdling(GetCurrentState(), bFullyIdling); }
 protected:
     bool IsIdling(Sniper2_Inventory_Item::State eState, const bool bFullyIdling) const;
@@ -128,6 +129,7 @@ public:
     unsigned int GetPickupBlueprintHash() const;
     Sniper2_Inventory_System &GetParentSystem() const;
     Sniper2_Inventory_Group &GetParentGroup() const { return m_xParentGroup; }
+    // match: 0x01489DB0
     Sniper2InventoryItemType GetItemType() const { return m_eItemType; }
     virtual const Asura_Blueprint *GetBlueprint() const; // vtable +0x3C
     // match: 0x0154A180
@@ -135,11 +137,14 @@ public:
     void SetBlueprintHash(const unsigned int uHash) { m_uBlueprintHash = uHash; }
     // match: 0x0159EAD0
     unsigned int GetCurrentUsageType() const { return m_uCurrentUsageType; }
-    unsigned int GetCurrentTransitionType() const { return m_uUsageFlags >> 4 & 15; }
+    // match: 0x016B6F00
+    unsigned int GetCurrentTransitionType() const { return m_uCurrentTransitionType; }
     void SetEntityGuid(const unsigned int);
     unsigned int GetEntityGuid() const { return m_uEntityGuid; }
     void SetPriority(const unsigned int uPriority) { m_uPriority = uPriority; }
+    // match: 0x014891C0
     unsigned int GetPriority() const { return m_uPriority; }
+    // match: 0x01458960
     SNIPER2_WEAPON_TYPE GetWeaponType() const { return m_eWeaponType; }
     unsigned int GetCommonItemHash() const;
     void SetChangeOnZeroQuantity(const bool);
@@ -147,6 +152,7 @@ public:
     bool HasPendingStateChange() const { return (m_uStateFlags >> 17 & 15) != (m_uStateFlags >> 4 & 15); }
     bool IsHidden() const;
     void SetHidden(bool);
+    // match: 0x01489FF0
     unsigned int GetAttachmentID() const { return m_uAttachmentHash; }
     virtual void ChangeItemLocation(const unsigned int uNewMarkerPointID); // vtable +0x40
     unsigned int GetItemCurrentLocation() const;
@@ -274,12 +280,6 @@ private:
     bool RequestStateChange(Sniper2_Inventory_Item::State eNewState);
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
-
-
-
-
-
-
 
 
 

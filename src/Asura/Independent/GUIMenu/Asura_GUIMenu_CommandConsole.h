@@ -75,6 +75,7 @@ public:
     virtual ~Asura_GUIMenu_ConsoleVar();
     // match: 0x00F72D60
     unsigned int GetHash() const { return m_uConsoleVarNameHash; }
+    // match: 0x00D40F30
     Asura_CommandConsole_VarRepository::Var::TYPE GetType() const { return m_eConsoleVarType; }
     virtual void SetName(const Asura_String &xName);
     // match: 0x00F73950
@@ -103,7 +104,6 @@ private:
     /* 0x0018 */ mutable unsigned int m_uVersionCount;
     /* 0x001C */ mutable Asura_CommandConsole_VarRepository::Var *m_pxConsoleVar;
 };
-
 // pdbx: 0xED46, 88 bytes
 class Asura_GUIMenu_ConditionVar {
 public:

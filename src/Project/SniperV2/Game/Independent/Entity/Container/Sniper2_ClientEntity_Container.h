@@ -80,10 +80,10 @@ public:
 
 
 
-
 // pdbx: 0x12EB3, 12 bytes, vtable 0x019EB130
 class Sniper2_Container_Functor_SetSurfaceReorientationFlag : public Asura_Container_ClientFunctor_NonConst {
 public:
+    // match: 0x01600CD0
     Sniper2_Container_Functor_SetSurfaceReorientationFlag(bool bIgnore) : m_bIgnoreForSurfaceReorientation(bIgnore) {}
     virtual void Process(Asura_ClientContainerInstance *pxEntry);
 private:

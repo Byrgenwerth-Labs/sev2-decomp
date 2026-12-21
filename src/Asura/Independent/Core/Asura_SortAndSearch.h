@@ -14,6 +14,7 @@ class Asura_ResizingMempool;
 // pdbx: 0x82AB, 1 bytes
 class Asura_SortAndSearch {
 public:
+    // match: 0x00CD94C0
     template <typename T>
     static int SortAscending(const void *pData1, const void *pData2)
     {
@@ -46,7 +47,6 @@ public:
         if (xData1->GetHashID() > xData2->GetHashID()) return 1;
         return 0;
     }
-
     // match: 0x00CD93D0
     static int SortStringsCaseInsensitive(const void *p1, const void *p2)
     {

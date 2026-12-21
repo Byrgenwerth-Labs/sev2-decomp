@@ -155,6 +155,7 @@ public:
     static void AddConsoleCmdsAndVars();
     static float GetFakeRange(float fActualRange);
     static void ResetStaticData() { s_bScoreParamsLoaded = false; }
+    // match: 0x014F6320
     static float GetScoreStep() { return s_fScoreStep; }
     static float GetScoreMultiplierForMultiKill(unsigned int uKills);
     static float GetScoreMultiplierForKillStreak(unsigned int uStreak);
@@ -335,7 +336,6 @@ private:
     static int s_iShowFinalBulletPath;
     static float s_fPathLineLifeTime;
 };
-
 // guess: Sniper2_BulletPathNode_DetailedEntityHit: out-of-line functions in Sniper2_InventoryWeapon_RangedWeapon.cpp (9)
 // pdbx: 0xB081, 68 bytes
 class Sniper2_BulletPathNode_DetailedEntityHit {

@@ -320,10 +320,10 @@ public:
 
 
     int GetLength() const;
+    // match: 0x00C62880
     int GetSizeInBytes() const { return MemoryAllocatedInBytes; }
+    // match: 0x00C628C0
     int GetSizeInInts() const { if (IsNull()) { return 1; } else { return (GetSizeInBytes() + 3) / 4; } }
-
-
     bool IsNull() const;
     void MakeNull();
     bool IsBlank() const;
@@ -434,13 +434,13 @@ public:
     {
         Append(cSource);
     }
-
     void operator+=(const Asura_Vector_3 &);
     void operator+=(const unsigned int);
     void operator+=(const int);
     void operator+=(const unsigned __int64);
     void operator+=(const __int64);
     void operator+=(const Asura_String &);
+    // match: 0x00C0DCC0
     void operator+=(const char *szSource) { if (szSource != NULL) { Append(szSource, static_cast<int>(strlen(szSource))); } }
 
 
@@ -489,6 +489,7 @@ public:
     bool GreaterThanIgnoringExtension(const Asura_String &) const;
     bool GreaterThanIgnoringExtension(const char *) const;
     int Compare(const char *, bool = true) const;
+    // match: 0x00C943C0
     int Compare(const Asura_String &string, bool ignoreCase = true) const { return Compare(string.Buffer, ignoreCase); }
     bool operator<(const Asura_String &) const;
     bool operator<(const char *) const;
@@ -497,7 +498,6 @@ public:
     bool operator==(const Asura_String &) const;
     bool operator==(const char *) const;
     bool operator!=(const Asura_String &) const;
-
     bool StartsWith(const char *, bool) const;
     bool EndsWith(const char *, bool) const;
 
@@ -568,9 +568,9 @@ public:
 
     void TidyFilename();
     bool SplitFilename(Asura_String *, Asura_String *, Asura_String *) const;
+    // match: 0x00C62940
     void MakeLowercase() { Asura_StringUtil::MakeLowercase(Buffer); }
     void MakeUppercase();
-
 
 
 

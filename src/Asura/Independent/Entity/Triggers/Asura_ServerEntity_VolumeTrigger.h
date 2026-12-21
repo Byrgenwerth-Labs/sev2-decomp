@@ -41,6 +41,7 @@ public:
     void MoveVolumes(const Asura_Matrix_3x3 &, const Asura_Vector_3 &);
     void SetPhysicalObjectParentGuid(const unsigned int);
     unsigned int GetPhysicalObjectParentGuid() const;
+    // match: 0x00D86CB0
     static const Asura_Hashed_List<Asura_ServerEntity_VolumeTrigger> *GetList() { return &s_xList; }
     static Asura_ServerEntity_VolumeTrigger *FindEntity(unsigned int);
     void SetSpecificGuid(unsigned int);

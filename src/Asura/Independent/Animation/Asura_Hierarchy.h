@@ -82,6 +82,7 @@ public:
         ConstantOffset = false;
         NumberOfKeyFrames = 0;
     }
+    // match: 0x00B6F5F0
     ~Asura_Hierarchy_Bone_Anim()
     {
         delete[] KeyFrames;
@@ -100,7 +101,6 @@ public:
     /* 0x0008 */ Asura_Hierarchy_Bone_QuatKeyFrame *KeyFrames;
     /* 0x000C */ Asura_Vector_3 *Positions;
 };
-
 // pdbx: 0x662A, 28 bytes
 class Asura_Hierarchy_SectionBoundingBox {
 public:

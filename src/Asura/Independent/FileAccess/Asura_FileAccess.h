@@ -51,6 +51,7 @@ public:
     static void SetDefaultFileToLoad(const char *);
     static ASURA_COMPRESSION_TYPE GetCompressionType(int);
     static bool DiskExists();
+    // match: 0x00C144B0
     static bool FileExists(const char *szFilename) { return Platform_FileExists(szFilename); }
     // match: 0x00F5D840
     static unsigned int GetFileSize(const int iFileHandle) { return Platform_GetFileSize(iFileHandle); }
@@ -76,7 +77,6 @@ public:
     static void Platform_ForceDirtyDiscError();
     static bool Platform_SetWorkingDirectory();
     static void FindFiles(const char *, const char *, void (__cdecl *)(const char *), bool, const bool);
-
 private:
     static Asura_Handle_List *HandleList;
     static bool s_bNetworkDirectoryInitialised;

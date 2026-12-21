@@ -380,12 +380,12 @@ class Asura_Hashed_List_ConstIt : public Asura_Hashed_List_It<T> {
     Asura_Hashed_List_ConstIt &operator=(const Asura_Hashed_List_ConstIt &);
 public:
     Asura_Hashed_List_ConstIt(const Asura_Hashed_List<T> &xList, const bool bIgnoreDestroyedEntities = true) : Asura_Hashed_List_It<T>(xList, bIgnoreDestroyedEntities) {}
+    // match: 0x00D46990
     Asura_Hashed_List_ConstIt(const Asura_Hashed_List<T> *pxList, const bool bIgnoreDestroyedEntities = true) : Asura_Hashed_List_It<T>(pxList, bIgnoreDestroyedEntities) {}
+    // match: 0x00D469F0
     const T *GetCurrent() const { return Asura_Hashed_List_It<T>::GetCurrent(); }
     const T *operator()() const { return GetCurrent(); }
 };
-
-
 
 
 
