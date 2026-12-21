@@ -9,7 +9,7 @@ class Asura_GUIMenu_Element_Image;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Sniper2_EntityDamage_ApplyToEntity;
-
+static const float fPLACEMENT_CFX_LOS_DISTANCE = 0.5f;
 // vtable: 0x019E7F90
 class Sniper2_ClientEntity_Trap : public Sniper2_ClientEntity_PhysicalObject {
 public:
