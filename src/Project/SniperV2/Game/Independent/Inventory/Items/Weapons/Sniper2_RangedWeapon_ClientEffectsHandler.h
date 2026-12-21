@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Core/Asura_Maths.h"
-
+#include "SpecialFX/Pfx/Asura_PFX_Effect.h"
 #ifdef PlaySound
 #undef PlaySound
 #endif

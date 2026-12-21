@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Entity/PhysicalObject/Asura_ServerEntity_PhysicalObject.h"
-
+#include "Core/BrainTypes/Axon_Project_Brain.h"
 class ApplyForceMsg_ImpulseData;
 class Asura_Any_Type;
 class Asura_Blueprint;
