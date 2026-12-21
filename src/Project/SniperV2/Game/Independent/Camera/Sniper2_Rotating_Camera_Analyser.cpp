@@ -10,6 +10,8 @@
 #include "SpecialFX/Pfx/Asura_PFX_Enums.h"
 #include "Core/Sniper2_TacticalNavigation.h"
 #include "Entity/Locations/TacticalNode/Sniper2_ServerEntity_TacticalNode.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
+#include "Mesh/Asura_Mesh_PolygonFlags.h"
 // data: 0x01A3A300
 static float dbg_fCameraRadius = 0.08f;
 // data: 0x01A3A304
@@ -20,8 +22,6 @@ Asura_Collection_LinkedList<Sniper2_Rotating_Camera_Range *> *Sniper2_Rotating_C
 unsigned int Sniper2_Rotating_Camera_Analyser::s_uLastNumSteps = 0;
 // data: 0x01A0D9C8
 const float fEPSILON = 1.0e-6f;
-// data: 0x01A3A2AC
-static float dbg_fOverLoadTimeout = 3.0f;
 
 // data: 0x01E68324
 Asura_Collection_LinkedList<Sniper2_Rotating_Camera_Range *> Sniper2_Rotating_Camera_Analyser::s_xPositiveRotationRangesList;
@@ -30,7 +30,7 @@ Asura_Collection_LinkedList<Sniper2_Rotating_Camera_Range *> Sniper2_Rotating_Ca
 
 
 // data: 0x01E68370
-Sniper2_Rotating_Camera_Analyser::StepDebugInfo Sniper2_Rotating_Camera_Analyser::s_axLastDebugInfo[Sniper2_Rotating_Camera_Analyser::MAX_DEBUG_STEPS];
+Sniper2_Rotating_Camera_Analyser::StepDebugInfo Sniper2_Rotating_Camera_Analyser::s_axLastDebugInfo[MAX_DEBUG_STEPS];
 // data: 0x01E68364
 Asura_Vector_3 Sniper2_Rotating_Camera_Analyser::s_xLastOrigin;
 
@@ -119,7 +119,7 @@ void Sniper2_Rotating_Camera_Analyser::Analyse_Internal(const Asura_Vector_3 &xO
     Asura_Collection_LinkedList<Sniper2_Rotating_Camera_Range *> &xRangesList = fRotation >= 0.0f ? s_xPositiveRotationRangesList : s_xNegativeRotationRangesList;
 
     Asura_OBB xOBB(dbg_fCameraRadius);
-    Asura_Physics_MovementQuery xMoveQuery(Asura_Maths::ZeroAVector3, Asura_Maths::ZeroAVector3, xOBB, Asura_Physics_MovementQuery::ASURA_PMQCP_OBB, 4, true, false, false, false, true, false, 0xFFFFFFFFu, 0xFFFFFFFFu);
+    Asura_Physics_MovementQuery xMoveQuery(Asura_Maths::ZeroAVector3, Asura_Maths::ZeroAVector3, xOBB, Asura_Physics_MovementQuery::ASURA_PMQCP_OBB, AsuraPolygonFlag_NoCollisions, true, false, false, false, true, false, 0xFFFFFFFFu, 0xFFFFFFFFu);
     xMoveQuery.SetCollisionProxy(Asura_Physics_MovementQuery::ASURA_PMQCP_OBB);
     xMoveQuery.SetCollideWithStaticObjects(true);
     xMoveQuery.SetCollideWithEnvironment(true);
@@ -253,7 +253,7 @@ void Sniper2_Rotating_Camera_Analyser::Analyse_Internal(const Asura_Vector_3 &xO
         }
 
 
-        if (s_uLastNumSteps < Sniper2_Rotating_Camera_Analyser::MAX_DEBUG_STEPS)
+        if (s_uLastNumSteps < MAX_DEBUG_STEPS)
         {
             s_uLastNumSteps++;
         }
