@@ -109,7 +109,8 @@ protected:
     /* 0x007C */ unsigned int m_eMovementState;
     /* 0x0080 */ bool m_bIsDestroyed;
     bool GetDismountHasStarted() const;
-    void SetDismountHasStarted(bool bVal);
+    // match: 0x015EF670
+    void SetDismountHasStarted(bool bVal) { m_bDismountStarted = bVal; }
     virtual unsigned int GetNumberOfWheels() const; // vtable +0x90
     virtual void DetachPassengers(); // vtable +0x94
     virtual void AttachPassengers(); // vtable +0x98
@@ -118,7 +119,8 @@ protected:
     virtual void FillCollisionAvoidanceData(); // vtable +0xA4
     virtual void ProcessCollisions(); // vtable +0xA8
     virtual unsigned int GetInitialStateForDestroyedContainer(bool bFuelCapKill, unsigned int uFuelCapIndex); // vtable +0xAC
-    unsigned int GetDestroyedVehicleContainerGuid();
+    // match: 0x015EEA70
+    unsigned int GetDestroyedVehicleContainerGuid() { return m_uDestroyedVehicleContainerGuid; }
 public:
     typedef Sniper2_ServerEntity_PhysicalObject PARENT;
     typedef Asura_ServerEntity_PhysicalObject PARENT_ASURA;
