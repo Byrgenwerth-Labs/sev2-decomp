@@ -2147,71 +2147,71 @@ void Asura_ServerEntity_Container::PostStateChange()
     InitialiseConstraints();
 }
 
-#if 0
+
+
 // match: 0x00F2AC00
-// Asura_ServerEntity_Container::AddConstraint
-void Asura_ServerEntity_Container::AddConstraint(unsigned int uConstraintEntityGuid)
+void Asura_ServerEntity_Container::AddConstraint(const unsigned int uConstraintEntityGuid)
 {
-
-
-
-
-
-
-
     if (uConstraintEntityGuid != 999u) {
-        if (m_pxConstraints == NULL) {
+
+        if (!m_pxConstraints) {
+
             m_pxConstraints = new Asura_Container_ConstraintList;
+
         }
-        m_pxConstraints->Insert(uConstraintEntityGuid, uConstraintEntityGuid);
+        m_pxConstraints->m_xConstraintCollection.Insert(uConstraintEntityGuid, uConstraintEntityGuid);
     }
 }
+
+
+
+
+
 // match: 0x00F2AD50
-// Asura_ServerEntity_Container::InitialiseConstraints
 void Asura_ServerEntity_Container::InitialiseConstraints()
 {
+    if (!m_pxConstraints) {
 
-
-
-
-
-
-
-
-    Asura_ServerEntity_Physics_Constraint *pxConstraintEntity;
-    if (m_pxConstraints == NULL) {
         return;
+
+
     }
-    Asura_Iterator_HashTable<Asura_Collection_HashTable<unsigned int,unsigned int,Asura_Default_Hash<unsigned int> >,unsigned int,Asura_CollectionNode_HashTable<unsigned int,unsigned int> > xIter = m_pxConstraints->GetBegin();
-    for (; xIter.IsIterating(); xIter.Next()) {
-        xIter.GetData();
+    for (Asura_Container_ConstraintList::Iterator xIter = m_pxConstraints->m_xConstraintCollection.GetBegin();
+
+         xIter.IsIterating(); xIter.Next()) {
+
         const unsigned int uConstraintEntityGuid = xIter.GetData();
-        pxConstraintEntity = Asura_ServerEntity_Physics_Constraint::FindEntity(uConstraintEntityGuid);
-        if (pxConstraintEntity != NULL) {
+
+        Asura_ServerEntity_Physics_Constraint *pxConstraintEntity = Asura_ServerEntity_Physics_Constraint::FindEntity(uConstraintEntityGuid);
+        if (pxConstraintEntity)
+
             pxConstraintEntity->InitialiseConstraint();
-        }
     }
+
 }
+
+
+
+
 // match: 0x00F2AEC0
-// Asura_ServerEntity_Container::FillPhysicsParam
 void Asura_ServerEntity_Container::FillPhysicsParam(Asura_Container_PhysicsParam *&pxPhysicsData, unsigned int uNumToWrite) const
 {
-    static unsigned char ucIgnore;
     ASURA_ASSERT(m_pxServerInstance, "Null server instance");
-    if (m_pxServerInstance != NULL) {
+    if (m_pxServerInstance) {
+
         ASURA_ASSERT(uNumToWrite <= m_uNumPhysicsParam, "Requested too many physics param to write!");
         m_pxServerInstance->FillPhysicsParam(pxPhysicsData, uNumToWrite);
-        AsuraAssert_CheckForInitialise();
-        if (ucIgnore != g_ucAssertIgnoreCounter && uNumToWrite != 0u) {
-            if (Asura_AssertFired("c:\\sourcecode\\asura_root\\asura\\independent\\entity\\container\\asura_serverentity_container.cpp", 2198 + 6, "uNumToWrite == 0", "Failed to write all of the container physics parameters", &ucIgnore)) {
-            }
-        }
+        ASURA_ASSERT(uNumToWrite == 0, "Failed to write all of the container physics parameters");
     }
 }
-// match: 0x00F2B080
+#if 0
 // Asura_ServerEntity_Container::FillPhysicsParam
 unsigned int Asura_ServerEntity_Container::FillPhysicsParam(Asura_Container_Create_Stream &xStream) const
 {
+
+
+
+
 
 
 
