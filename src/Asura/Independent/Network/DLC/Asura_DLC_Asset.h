@@ -305,6 +305,7 @@ void Asura_DLC_Asset<T>::Cleanup()
 
     s_xAssetList.Clear();
 }
+// match: 0x014E3830
 template <typename T>
 const T *Asura_DLC_Asset<T>::GetEntryByHash(unsigned int uHash)
 {
@@ -323,7 +324,6 @@ const T *Asura_DLC_Asset<T>::GetEntryByHash(unsigned int uHash)
 
     return s_pxDefaultAsset;
 }
-
 
 
 
@@ -408,6 +408,7 @@ bool Asura_DLC_Asset<T>::AddAssetToList(T *pxAsset)
 
     return false;
 }
+// match: 0x014E3910
 template <typename T>
 const Asura_Collection_LinkedList<T *> &Asura_DLC_Asset<T>::GetList()
 {

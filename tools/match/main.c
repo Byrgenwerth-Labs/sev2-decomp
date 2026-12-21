@@ -9,7 +9,8 @@
  *   match.exe --all [--summary] [--jobs N]                       every unit under src/
  *   match.exe --gate [--report <file>] [--jobs N]                every unit, spliced into a copy of the target
  *   match.exe --temp-stops [<unit>...] [--write] [--jobs N]      stop temp-layout DIFFs, lift temp stops that MATCH
- *   match.exe [<unit>...] --claim [--write] [--jobs N]           the MATCH functions no // match: line claims
+ *   match.exe [<unit>...] --claim [--make-room] [--write] [--jobs N]   the MATCH functions no // match: line claims
+ *   match.exe src/<path>.cpp --missing-inlines                   the MISSING inline functions of headers under src\
  *   match.exe --disasm 0x<va> [--size N]                         the target's code, referents named
  *
  * A unit's object is reused while its deps record is current (--rebuild: compile anyway). --all and --gate compile
@@ -41,6 +42,8 @@ typedef struct {
     bool includes;
     bool temp_stops;
     bool claim;
+    bool make_room;
+    bool missing_inlines;
     StrList claim_units;
     bool merge_check;
     const char *merge_rev;
@@ -53,11 +56,11 @@ typedef struct {
 
 static int usage(void) {
     fprintf(stderr,
-            "usage: match.exe <src/unit.cpp> [--summary] [--diff <name|0xVA> ... | --diff-all | --lines | --temp-offset | --includes] [--cmd] [--keep] [--verbose] [--rebuild]\n"
+            "usage: match.exe <src/unit.cpp> [--summary] [--diff <name|0xVA> ... | --diff-all | --lines | --temp-offset | --includes | --missing-inlines] [--cmd] [--keep] [--verbose] [--rebuild]\n"
             "       match.exe --all [--summary] [--keep] [--verbose] [--rebuild] [--jobs N]\n"
             "       match.exe --gate [--report <report.json>] [--keep] [--rebuild] [--jobs N]\n"
             "       match.exe --temp-stops [<src/unit.cpp> ...] [--write] [--keep] [--verbose] [--rebuild] [--jobs N]\n"
-            "       match.exe [<src/unit.cpp> ...] --claim [--write] [--verbose] [--rebuild] [--jobs N]\n"
+            "       match.exe [<src/unit.cpp> ...] --claim [--make-room] [--write] [--verbose] [--rebuild] [--jobs N]\n"
             "       match.exe --merge-check [<git-rev>]\n"
             "       match.exe --disasm <0xVA|name> [<0xVA|name> ...] [--size N]\n");
     return 2;
@@ -277,7 +280,7 @@ static int run_unit(Ctx *c, Job *j, const Options *o, bool quiet, Totals *tot) {
     }
     u32 failed = annot_check_ex(c, &u, &annots, &r, &errors, &warnings);
     if (tot->claim) {
-        claim_record(tot->claim, &u, &obj, &r);
+        claim_record(tot->claim, &u, &obj, &r, &errors);
         for (size_t i = 0; i < errors.len; i++) printf("ERROR    %s\n", errors.data[i]);
         strlist_free(&warnings);
         strlist_free(&errors);
@@ -351,6 +354,11 @@ static int run_unit(Ctx *c, Job *j, const Options *o, bool quiet, Totals *tot) {
         rc = run_temp_offset(c, &u, &obj, &r);
     } else if (o->lines) {
         if (!view_unit_lines(c, &u, &obj, &r, o->summary, o->verbose, stdout)) {
+            fprintf(stderr, "match: %s\n", err_msg());
+            rc = 2;
+        }
+    } else if (o->missing_inlines) {
+        if (!view_missing_inlines(c, &u, &r, stdout)) {
             fprintf(stderr, "match: %s\n", err_msg());
             rc = 2;
         }
@@ -516,6 +524,18 @@ static int run_units(Ctx *c, const StrList *units, const Options *o, bool quiet,
     return b.rc;
 }
 
+/* --claim --make-room --write: the units that read a changed file, compiled and compared again (claim_finish). */
+typedef struct {
+    Ctx *c;
+    const Options *o;
+    Totals *tot;
+} ClaimRerunArg;
+
+static int claim_rerun(void *arg, const StrList *units) {
+    ClaimRerunArg *a = arg;
+    return run_units(a->c, units, a->o, true, a->tot);
+}
+
 static bool parse_args(int argc, char **argv, Options *o) {
     memset(o, 0, sizeof *o);
     for (int i = 1; i < argc; i++) {
@@ -555,6 +575,10 @@ static bool parse_args(int argc, char **argv, Options *o) {
             o->temp_stops = true;
         } else if (strcmp(a, "--claim") == 0) {
             o->claim = true;
+        } else if (strcmp(a, "--make-room") == 0) {
+            o->make_room = true;
+        } else if (strcmp(a, "--missing-inlines") == 0) {
+            o->missing_inlines = true;
         } else if (strcmp(a, "--merge-check") == 0) {
             o->merge_check = true;
         } else if (strcmp(a, "--write") == 0) {
@@ -597,8 +621,14 @@ static bool parse_args(int argc, char **argv, Options *o) {
     int modes = (o->unit != NULL) + o->all + o->gate + o->temp_stops + o->claim + o->merge_check + o->disasm;
     if (modes != 1) return false;
     if (o->disasm && !o->disasm_targets.len) return false;
-    if ((o->diffs.len || o->diff_all || o->lines || o->temp_offset || o->includes || o->cmd) && !o->unit) return false;
-    if ((o->diffs.len != 0) + o->diff_all + o->lines + o->temp_offset + o->includes + o->cmd > 1) return false;
+    if ((o->diffs.len || o->diff_all || o->lines || o->temp_offset || o->includes || o->cmd || o->missing_inlines) &&
+        !o->unit) {
+        return false;
+    }
+    if ((o->diffs.len != 0) + o->diff_all + o->lines + o->temp_offset + o->includes + o->cmd + o->missing_inlines > 1) {
+        return false;
+    }
+    if (o->make_room && !o->claim) return false;
     if (o->report && !o->gate) return false;
     if (o->write && !o->temp_stops && !o->claim) return false;
     if (o->jobs && !o->all && !o->gate && !o->temp_stops && !o->claim) return false;
@@ -659,7 +689,7 @@ static int run(int argc, char **argv) {
         strlist_free(&units);
         strlist_free(&unmapped);
     } else if (o.claim) {
-        tot.claim = claim_new(&c, o.verbose);
+        tot.claim = claim_new(&c, o.verbose, o.make_room);
         StrList units = {0}, unmapped = {0};
         if (o.claim_units.len) {
             for (size_t i = 0; i < o.claim_units.len; i++) vec_push(&units, xstrdup(o.claim_units.data[i]));
@@ -669,7 +699,9 @@ static int run(int argc, char **argv) {
         }
         int r = run_units(&c, &units, &o, true, &tot);
         if (r > rc) rc = r;
-        int cr = claim_finish(tot.claim, o.write, units.len);
+        ClaimRerunArg ra = {&c, &o, &tot};
+        int cr = claim_finish(tot.claim, o.write, units.len, claim_rerun, &ra);
+        claim_free(tot.claim);
         tot.claim = NULL;
         if (cr > rc) rc = cr;
         strlist_free(&units);

@@ -124,8 +124,8 @@ public:
     static void SetRenderTestVolumes(bool);
     static bool UseSpectatorCamera() { return s_bSpectatorCamera; }
     static bool UseKillCamera() { return s_bKillCamera; }
+    // match: 0x0166BCA0
     static bool UseBulletCamera() { return s_bBulletCamera; }
-
     static bool GetFriendlyFire() { return s_bFriendlyFire; }
     static void SetFriendlyFire(bool bFire) { s_bFriendlyFire = bFire; }
     static bool GetIsGameEnding() { return s_bGameEnding; }

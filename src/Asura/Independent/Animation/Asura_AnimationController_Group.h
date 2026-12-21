@@ -60,6 +60,7 @@ public:
     unsigned int GetNumChildBlends() const { return (m_uNumChildControllers == 0) ? 0 : (m_uNumChildControllers - 1); }
     // match: 0x00BB7E30
     unsigned int GetNumChildControllers() const { return m_uNumChildControllers; }
+    // match: 0x00B74700
     Asura_Hierarchy_Tween &GetTweenStore() { return *m_pxTweenStore; }
     // match: 0x00BB54B0
     const Asura_Hierarchy_Tween &GetTweenStore() const { return *m_pxTweenStore; }

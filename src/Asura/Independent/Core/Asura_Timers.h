@@ -162,12 +162,12 @@ public:
 
 
 
-
     // match: 0x01188B30
     static float GetActualFrameRate()
     {
         return s_fActualFrameRate;
     }
+    // match: 0x01188B70
     static float GetActualFrameTime()
     {
         return s_fActualFrameTime;
@@ -185,14 +185,13 @@ public:
 
 
 
-
-
     // match: 0x00D516C0
     // Asura_Timers::GetCurTicks
     static __int64 GetCurTicks()
     {
         return Platform_GetCurTicks();
     }
+    // match: 0x00D65980
     static __int64 GetElapsedTicks(__int64 xStartTicks)
     {
         return Platform_GetElapsedTicks(xStartTicks);
@@ -203,6 +202,7 @@ public:
     {
         return Platform_TicksToSeconds(uTicks);
     }
+    // match: 0x00FBD7B0
     static __int64 SecondsToTicks(float fSeconds)
     {
         return Platform_SecondsToTicks(fSeconds);

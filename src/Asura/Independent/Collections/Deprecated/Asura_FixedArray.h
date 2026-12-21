@@ -43,10 +43,10 @@
 
 
 
-
 template <class T, unsigned int uNumber>
 class Asura_FixedArray {
 public:
+    // match: 0x00CAFEF0
     Asura_FixedArray()
     {
     }
@@ -120,14 +120,14 @@ template <unsigned int uNumber> class Asura_FixedArrayBoolHelperConst;
 
 
 
-
-
 template <unsigned int uNumber>
 class Asura_FixedArrayOfBools {
     friend class Asura_FixedArrayBoolHelper<uNumber>;
     friend class Asura_FixedArrayBoolHelperConst<uNumber>;
 public:
+    // match: 0x012E34B0
     Asura_FixedArrayOfBools() {}
+    // match: 0x012E34F0
     ~Asura_FixedArrayOfBools() {}
     Asura_FixedArrayBoolHelper<uNumber> operator[](unsigned int uIndex);
     Asura_FixedArrayBoolHelperConst<uNumber> operator[](unsigned int uIndex) const;
@@ -241,6 +241,7 @@ class Asura_FixedArrayBoolHelper {
     {
     }
 public:
+    // match: 0x012E3D70
     Asura_FixedArrayBoolHelper<uNumber> &operator=(bool bValue)
     {
         m_xArray.Set(m_uIndex, bValue);
