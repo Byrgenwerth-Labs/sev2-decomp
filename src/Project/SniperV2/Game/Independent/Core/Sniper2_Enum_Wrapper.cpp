@@ -220,8 +220,8 @@ void Asura_Enum_Wrapper::Project_EnumerateStringTypePairs(Asura_Enum_Wrapper::Ty
     xEnumerator.Enumerate(0x570A73FA, s_szSniper2AIDialogueTypeDescription);
 }
 // match: 0x014EDF50
-bool Asura_Enum_Wrapper::Project_EnumerateStringValuePairs(const unsigned int uTypeHashID, Asura_Enum_Wrapper::ValueEnumerator &xEnumerator)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Asura_Enum_Wrapper::Project_EnumerateStringValuePairs(const unsigned int uTypeHashID, Asura_Enum_Wrapper::ValueEnumerator &xEnumerator) {
     if (uTypeHashID == 0x570A73FA)
     {
         for (int i = 0; i < 22; i++)

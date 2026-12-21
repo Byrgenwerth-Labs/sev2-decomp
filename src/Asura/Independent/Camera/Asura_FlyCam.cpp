@@ -781,8 +781,8 @@ void Asura_FlyCam_FileStorage::SetPosRot(int index, const Asura_Vector_3 &xPos, 
     m_xSavedPosition[index] = xPos;
     m_xSavedOrientation[index] = xRot;
 }
-
 // match: 0x00C13E60
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_FlyCam_FileStorage::Load(const char *szName)
 {
     if (!Asura_FileAccess::FileExists(szName)) {
