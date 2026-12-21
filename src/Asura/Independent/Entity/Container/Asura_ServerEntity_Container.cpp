@@ -3289,75 +3289,75 @@ void Asura_ServerEntity_Container::GetBoundingBox(const unsigned int uUniqueID, 
 
 
 
-#if 0
+
 // match: 0x00F2F090
-bool Asura_ServerEntity_Container::GetMarkerLocationFromHash(unsigned int uUniqueID, unsigned int uMarkerHash, Asura_Vector_3 *pxOutputPosition, Asura_Matrix_3x3 *pxOutputOrient, bool bWorldSpace) const
+bool Asura_ServerEntity_Container::GetMarkerLocationFromHash(const unsigned int uUniqueID, const unsigned int uMarkerHash, Asura_Vector_3 *pxOutputPosition, Asura_Matrix_3x3 *pxOutputOrient, const bool bWorldSpace) const
 {
+    if (uUniqueID == static_cast<unsigned int>(-1)) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    if (uUniqueID == -1) {
         ASURA_ASSERT(0, "Invalid container ID");
         return false;
+
     }
     if (uMarkerHash == 0u) {
+
         return false;
+
+
     }
     const Asura_ClientEntity_Container *const pxClient = Asura_ClientEntity_Container::FindEntity(GetGuid());
-    if (pxClient != NULL) {
+    if (pxClient) {
+
         if (pxClient->GetMarkerLocationFromHash(uUniqueID, uMarkerHash, pxOutputPosition, pxOutputOrient, bWorldSpace)) {
+
             return true;
+
+
+
+
         }
     }
-    if (m_pxServerInstance == NULL) {
-        return false;
-    }
+    if (!m_pxServerInstance) return false;
+
     const Asura_ServerContainerInstance_Mesh *pxMeshInstance = m_pxServerInstance->FindFromUniqueID_Mesh(uUniqueID);
-    if (pxMeshInstance == NULL) {
-        return false;
-    }
+    if (!pxMeshInstance) return false;
+
     const Asura_Container_Mesh &xMeshContainer = pxMeshInstance->GetContainer();
     const unsigned int uSkinHash = xMeshContainer.GetSkinHash();
     const Asura_Hierarchy_Skin *const pxSkin = Asura_Animation_System::GetSkinByHash(uSkinHash);
-    if (pxSkin == NULL) {
-        return false;
-    }
+    if (!pxSkin) return false;
+
     Asura_Vector_3 xMarkerPos(Asura_Maths::ZeroVector3);
     Asura_Matrix_3x3 xMarkerOrient;
     xMarkerOrient.Identity();
-    const Asura_Vector_3 &xParentPosition = GetPosition(uUniqueID);
-    Asura_Quat xParentOri = GetOrientationQuat(uUniqueID);
-    Asura_Matrix_3x3 xParentOrient;
-    xParentOri.ToMatrix(xParentOrient);
-    if (pxOutputPosition != NULL) {
-        if (bWorldSpace) {
-        } else {
+
+    if (pxSkin->GetMarkerPositionInRestPose(uMarkerHash, pxOutputPosition ? &xMarkerPos : NULL, pxOutputOrient ? &xMarkerOrient : NULL)) {
+
+
+        const Asura_Vector_3 &xParentPosition = GetPosition(uUniqueID);
+        Asura_Quat xParentOri = GetOrientationQuat(uUniqueID);
+        Asura_Matrix_3x3 xParentOrient;
+        xParentOri.ToMatrix(xParentOrient);
+
+        if (pxOutputPosition) {
+
+            *pxOutputPosition = bWorldSpace ? (xMarkerPos * xParentOrient) + xParentPosition : xMarkerPos;
+
         }
-        pxOutputPosition->operator=(xMarkerPos);
-    }
-    if (pxOutputOrient != NULL) {
-        if (bWorldSpace) {
-        } else {
+        if (pxOutputOrient) {
+
+            *pxOutputOrient = bWorldSpace ? xParentOrient * xMarkerOrient : xMarkerOrient;
         }
-        pxOutputOrient->operator=(xMarkerOrient);
+        return true;
+
+
     }
-    return true;
     return false;
 }
+
+
+
+#if 0
 // match: 0x00F2F480
 void Asura_ServerEntity_Container::WakeUpPhysics()
 {
