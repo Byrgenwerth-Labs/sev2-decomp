@@ -883,27 +883,86 @@ unsigned int Asura_AnimationAttachment_Animation::GetSkinHashID() const
 
 
 
+// match: 0x00B980B0
+Asura_AnimationAttachment_Corona::Asura_AnimationAttachment_Corona(int iCoronaHandle, bool bDeleteCoronaWithParent)
+{
+    ASURA_ASSERT(iCoronaHandle != ASURA_INVALID_HANDLE, "");
 
+    m_uDeleteAttachedObjectWithParent = bDeleteCoronaWithParent;
+    m_iCoronaHandle = iCoronaHandle;
+}
 
+// match: 0x00B982F0
+Asura_AnimationAttachment_Corona::Asura_AnimationAttachment_Corona(const Asura_AnimationAttachment_Corona *pxAnimAttach)
+    : Asura_AnimationAttachment(pxAnimAttach)
+{
 
+    m_iCoronaHandle = Asura_Corona_System::CopyCorona(pxAnimAttach->m_iCoronaHandle);
 
 
+    m_uDeleteAttachedObjectWithParent = true;
+}
 
+// match: 0x00B98390
+void Asura_AnimationAttachment_Corona::Render(const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xOrient, unsigned int uRenderFlags)
+{
+    Asura_Corona_System::SetPosition(m_iCoronaHandle, xPos);
 
+    Asura_Vector_3 xDir;
+    xDir.x = xOrient.e13;
+    xDir.y = xOrient.e23;
+    xDir.z = xOrient.e33;
+    Asura_Corona_System::SetDirection(m_iCoronaHandle, xDir);
+}
+// match: 0x00B98580
+void Asura_AnimationAttachment_Corona::OnParentDeletion()
+{
+    if (m_uDeleteAttachedObjectWithParent) {
 
+        Asura_Corona_System::DestroyCorona(m_iCoronaHandle);
+    }
+}
+// match: 0x00B985F0
+Asura_AnimationAttachment *Asura_AnimationAttachment_Corona::Clone(Asura_Animation *pxParent)
+{
+    Asura_AnimationAttachment_Corona *pxAttachment = new Asura_AnimationAttachment_Corona(this);
 
+    pxAttachment->m_pxParentAnimation = pxParent;
 
 
+    if (m_pxNextAttachment != NULL) {
 
+        pxAttachment->m_pxNextAttachment = m_pxNextAttachment->Clone(pxParent);
+    }
 
+    return pxAttachment;
+}
 
 
 
+// match: 0x00B986F0
+bool Asura_AnimationAttachment_Corona::UpdateCachedPosition(const Asura_Hierarchy_Bone_RestFrame *pxBoneData, const Asura_Hierarchy_Skin *pxSkin, bool bWorldRelative) const
+{
+    if (Asura_AnimationAttachment::UpdateCachedPosition(pxBoneData, pxSkin, bWorldRelative)) {
 
+        Asura_Vector_3 xPos;
+        Asura_Matrix_3x3 xOri;
+        if (GetWorldRelativePosition(&xPos, &xOri)) {
 
+            Asura_Corona_System::SetPosition(m_iCoronaHandle, xPos);
 
+            Asura_Vector_3 xDir;
+            xDir.x = xOri.e13;
+            xDir.y = xOri.e23;
+            xDir.z = xOri.e33;
+            Asura_Corona_System::SetDirection(m_iCoronaHandle, xDir);
 
+            return true;
+        }
+    }
 
+    return false;
+}
 
 
 
@@ -920,279 +979,220 @@ unsigned int Asura_AnimationAttachment_Animation::GetSkinHashID() const
 
 
 
+// match: 0x00B98860
+Asura_AnimationAttachment_Ragdoll::Asura_AnimationAttachment_Ragdoll(const int uRagdollHandle, const unsigned int uRagdollMarkerHash, const bool bRenderAttachedRagdoll) : m_xPreviousPosition(Asura_Maths::ZeroVector3), m_pxConstraint(NULL), m_iRagdollHandle(uRagdollHandle), m_uRagdollCollisionObjectIndex(0), m_uRagdollMarkerHash(uRagdollMarkerHash), m_bRenderRagdoll(bRenderAttachedRagdoll) { }
+// match: 0x00B98A20
+Asura_AnimationAttachment_Ragdoll::~Asura_AnimationAttachment_Ragdoll()
+{
+    DestroyConstraint();
+}
+// match: 0x00B98A90
+Asura_AnimationAttachment *Asura_AnimationAttachment_Ragdoll::Clone(Asura_Animation *pxParent)
+{
+    ASURA_ASSERT(false, "Cannot clone a ragdoll attachment.");
+    return NULL;
+}
+// match: 0x00B98B40
+void Asura_AnimationAttachment_Ragdoll::Update(float fTime, bool bIgnoreTimerFrameStamp)
+{
+    const bool bShouldUpdate = bIgnoreTimerFrameStamp || Asura_Timers::GetFrameNumber() != m_uFrameNumberStamp;
 
+    Asura_AnimationAttachment::Update(fTime, bIgnoreTimerFrameStamp);
 
+    if (bShouldUpdate && m_pxConstraint) {
 
+        Asura_Physics_Ragdoll *const pxRagdoll = GetRagdoll();
+        ASURA_ASSERT(pxRagdoll, "Ragdoll attachment still exists but our ragdoll has been deleted. Potential dangling constraint pointer.");
+        if (!pxRagdoll) {
 
 
+            DestroyConstraint();
 
+            return;
+        }
 
+        Asura_Matrix_3x3 xOrientation(Asura_Maths::IdentityMatrix3x3);
+        Asura_Vector_3 xPosition(Asura_Maths::ZeroVector3);
 
+        GetWorldRelativePosition(&xPosition, &xOrientation);
 
+        if (!m_xPreviousPosition.ApproximatelyEquals(xPosition)) {
 
 
+            m_pxConstraint->GetData().Reposition(Asura_AVector3(xPosition), Asura_AMatrix3x3(xOrientation));
 
+            pxRagdoll->WakeUp();
 
 
+            m_xPreviousPosition = xPosition;
+        }
+    }
 
+}
+// match: 0x00B99120
+void Asura_AnimationAttachment_Ragdoll::Render(const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xOrient, unsigned int uRenderFlags)
+{
+    if (m_bRenderRagdoll) {
 
+        Asura_Physics_Ragdoll *const pxRagdoll = GetRagdoll();
+        if (pxRagdoll && pxRagdoll->GetAnimation()) {
 
+            pxRagdoll->GetAnimation()->SetPositionAndOrientation(xPos, xOrient);
+            pxRagdoll->GetAnimation()->Render(uRenderFlags, 0xFFFFFFFF);
+        }
+    }
+}
 
+// match: 0x00B99220
+void Asura_AnimationAttachment_Ragdoll::RenderWithCallback(Asura_AnimationAttachment_RenderCB &xCB, bool bShadow, const unsigned int uRenderFlags) const
+{
+    if (m_bRenderRagdoll) {
 
+        const Asura_Physics_Ragdoll *const pxRagdoll = GetRagdoll();
+        if (pxRagdoll && pxRagdoll->GetAnimation()) {
 
+            xCB.CB(*pxRagdoll->GetAnimation(), uRenderFlags);
+        }
+    }
+}
 
+// match: 0x00B992D0
+bool Asura_AnimationAttachment_Ragdoll::LinkAttachment(Asura_Animation *pxParentAnimation, const char *pszMarkerName, bool bDeleteWhenUnlinked)
+{
+    return Asura_AnimationAttachment::LinkAttachment(pxParentAnimation, pszMarkerName, bDeleteWhenUnlinked);
+}
+// match: 0x00B99340
+bool Asura_AnimationAttachment_Ragdoll::LinkAttachment(Asura_Animation *pxParentAnimation, unsigned int uMarkerHash, bool bDeleteWhenUnlinked)
+{
+    const bool bSuccess = Asura_AnimationAttachment::LinkAttachment(pxParentAnimation, uMarkerHash, bDeleteWhenUnlinked);
 
+    if (bSuccess) {
 
+        CreateConstraint();
+    }
 
+    return bSuccess;
+}
+// match: 0x00B993C0
+void Asura_AnimationAttachment_Ragdoll::UnlinkAttachment()
+{
+    DestroyConstraint();
 
+    Asura_AnimationAttachment::UnlinkAttachment();
+}
 
 
 
+// match: 0x00B99420
+bool Asura_AnimationAttachment_Ragdoll::UpdateCachedPosition(const Asura_Hierarchy_Bone_RestFrame *pxBoneData, const Asura_Hierarchy_Skin *pxSkin, bool bWorldRelative) const
+{
 
+    Asura_Matrix_3x3 xOrientation(Asura_Maths::IdentityMatrix3x3);
+    Asura_Vector_3 xPosition(Asura_Maths::ZeroVector3);
 
 
+    if (Asura_AnimationAttachment::UpdateCachedPosition(pxBoneData, pxSkin, bWorldRelative) && GetWorldRelativePosition(&xPosition, &xOrientation)) {
 
+        const Asura_Physics_Ragdoll *const pxRagdoll = GetRagdoll();
+        if (pxRagdoll && pxRagdoll->GetAnimation()) {
 
+            pxRagdoll->GetAnimation()->SetPositionAndOrientation(xPosition, xOrientation);
+        }
 
+        return true;
+    }
 
+    return false;
+}
+// match: 0x00B99570
+const Asura_Physics_Ragdoll_Constraint *Asura_AnimationAttachment_Ragdoll::GetPhysicsConstraint() const
+{
+    if (m_pxConstraint) {
 
+        return &m_pxConstraint->GetData();
+    }
 
+    return NULL;
+}
+// match: 0x00B995E0
+Asura_Physics_Ragdoll_Constraint *Asura_AnimationAttachment_Ragdoll::GetPhysicsConstraint()
+{
+    if (m_pxConstraint) {
 
+        return &m_pxConstraint->GetData();
+    }
 
+    return NULL;
+}
+// match: 0x00B99650
+const Asura_Physics_Ragdoll *Asura_AnimationAttachment_Ragdoll::GetRagdoll() const
+{
+    return Asura_Physics_Ragdoll_System::GetRagdollPointer(m_iRagdollHandle);
+}
+// match: 0x00B99700
+Asura_Physics_Ragdoll *Asura_AnimationAttachment_Ragdoll::GetRagdoll()
+{
+    return Asura_Physics_Ragdoll_System::GetRagdollPointer(m_iRagdollHandle);
+}
+// match: 0x00B99760
+void Asura_AnimationAttachment_Ragdoll::CreateConstraint()
+{
+    DestroyConstraint();
 
+    ASURA_ASSERT(!m_pxConstraint, "Failed to destroy existing constraint");
 
+    if (m_pxParentAnimation && !m_pxConstraint) {
 
+        Asura_Physics_Ragdoll *const pxRagdoll = GetRagdoll();
 
+        if (pxRagdoll) {
 
+            Asura_Animation *const pxAnimation = pxRagdoll->GetAnimation();
 
+            if (pxAnimation) {
 
 
+                Asura_Matrix_3x3 xAttachmentOrientation(Asura_Maths::IdentityMatrix3x3);
+                Asura_Vector_3 xAttachmentPosition(Asura_Maths::ZeroVector3);
 
+                pxAnimation->GetMarkerLocationFromHash(m_uRagdollMarkerHash, &xAttachmentPosition, &xAttachmentOrientation, true, -1);
 
 
+                Asura_Matrix_3x3 xParentOrientation(Asura_Maths::IdentityMatrix3x3);
+                Asura_Vector_3 xParentPosition(Asura_Maths::ZeroVector3);
 
+                GetWorldRelativePosition(&xParentPosition, &xParentOrientation);
 
+                m_uRagdollCollisionObjectIndex = pxRagdoll->FindNearestObject(Asura_AVector3(xAttachmentPosition));
 
 
+                Asura_Physics_Ragdoll_Constraint xConstraint(Asura_AVector3(xAttachmentPosition), Asura_AMatrix3x3(xAttachmentOrientation), pxRagdoll, m_uRagdollCollisionObjectIndex);
 
 
+                xConstraint.Reposition(Asura_AVector3(xParentPosition), Asura_AMatrix3x3(xParentOrientation));
 
 
+                m_pxConstraint = pxRagdoll->AddConstraint(xConstraint);
+            }
+        }
+    }
+}
+// match: 0x00B99AF0
+void Asura_AnimationAttachment_Ragdoll::DestroyConstraint()
+{
+    if (m_pxConstraint) {
 
 
+        Asura_Physics_Ragdoll *const pxRagdoll = GetRagdoll();
+        if (pxRagdoll) {
 
+            pxRagdoll->RemoveConstraint(m_pxConstraint);
+            pxRagdoll->SetIgnoreEnvironment(false);
+        }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        m_pxConstraint = NULL;
+    }
+}
 
 
 
