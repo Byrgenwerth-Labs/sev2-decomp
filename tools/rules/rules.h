@@ -53,18 +53,28 @@ typedef struct {
     u32 errors, warnings;       /* findings of each severity */
 } RulesResult;
 
+/* A file's text to check in place of what the disk holds (an edit planned and not written yet). */
+typedef struct {
+    const char *path; /* absolute; compared case-insensitively */
+    const char *text;
+    size_t len;
+} RulesOverlay;
+
 typedef struct {
     const char *root;    /* the repository root; NULL: sev2_root() */
     const char *pdb_dir; /* the PDB tables; NULL: <root>\build\pdb */
     bool no_pdb;         /* skip the checks that read the PDB tables */
+    const RulesOverlay *overlay; /* texts read in place of these files (NULL: none) */
+    size_t noverlay;
 } RulesOptions;
 
 /* Checks the given files, and the .c/.cpp/.h/.hpp/.inl files under the given folders; with npaths 0, every such
  * file under <root>\src. The checks that span files (a type defined twice, a global declared twice, an address
  * annotated twice, a placeholder name without a guess: comment) always read every file under <root>\src as well,
- * but report only on the files checked. Fails (err_msg) when a path does not exist, a file cannot be read, or the
- * root cannot be found; out is then empty. Meant to run once per process for a whole tree: the gate checks src\
- * once and looks findings up by address. */
+ * but report only on the files checked. A file that opt->overlay names is read from its overlay text (it must
+ * exist on disk all the same). Fails (err_msg) when a path does not exist, a file cannot be read, or the root
+ * cannot be found; out is then empty. Meant to run once per process for a whole tree: the gate checks src\ once and
+ * looks findings up by address. */
 bool rules_check(const RulesOptions *opt, const char *const *paths, size_t npaths, RulesResult *out);
 void rules_result_free(RulesResult *r);
 
@@ -83,6 +93,7 @@ typedef struct {
     char *name; /* qualified name ("Asura_Chunk_Stream", "Asura_Chunk_Stream::STREAM_STATE") */
     char *file; /* path relative to root (backslashes) when under it, else absolute */
     bool templated;
+    u32 line;   /* 1-based: the line of its class key (`class`, `struct`, `union`, `enum`) */
 } RulesTypeDef;
 typedef VEC(RulesTypeDef) RulesTypeDefVec;
 

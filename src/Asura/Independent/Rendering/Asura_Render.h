@@ -123,11 +123,11 @@ public:
     static void ApplyToneMapping();
     static bool IsCurrentlyHDR();
     static bool *GetShowHDRRegionVar();
-    static void BeginMRT();
-    static void EndMRT();
+    // match: 0x00CB0A70
+    static void BeginMRT() { Platform_BeginMRT(); }
+    // match: 0x00CB0AC0
+    static void EndMRT() { Platform_EndMRT(); }
     static void DebugClearScreenToCyclingColour();
-
-
     // match: 0x00D43CC0
     static void AllowFullScreenRendering() { Platform_AllowFullScreenRendering(); }
     static bool SetVideoMode(int, int, bool);

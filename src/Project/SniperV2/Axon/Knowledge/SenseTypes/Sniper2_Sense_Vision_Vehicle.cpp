@@ -203,8 +203,8 @@ void Sniper2_Sense_Vision_Vehicle::SetFOVConesToCupola()
     m_fTanFovYUp = m_fCupolaVieportAngles[VIEW_ANGLE_VERTICAL_UP];
     m_fRange = m_fCupolaViewportRange;
 }
-
 // match: 0x014D43E0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_Sense_Vision_Vehicle::ShouldCullOnFOV
 bool Sniper2_Sense_Vision_Vehicle::ShouldCullOnFOV(const float fRange, const Asura_Vector_3 &xThreatPos)
 {

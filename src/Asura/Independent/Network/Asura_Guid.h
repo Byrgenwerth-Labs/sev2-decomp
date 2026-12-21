@@ -2,12 +2,109 @@
 
 #define ASURA_GUID_UNREGISTERED 999
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 struct Asura_Guid_Wrapper {
     unsigned int m_uGuid;
 
-    Asura_Guid_Wrapper(const unsigned int uGuid);
+
+
+    // match: 0x00C83470
+    Asura_Guid_Wrapper(const unsigned int uGuid) : m_uGuid(uGuid) {}
     Asura_Guid_Wrapper();
+    // match: 0x00C84A20
+    operator unsigned int() const { return m_uGuid; }
     bool IsSet() const;
     void Clear();
-    operator unsigned int() const;
 };
+
+// addr: 0x01BCE6EC
+extern const Asura_Guid_Wrapper xASURA_GUID_WRAPPER_UNSET;
