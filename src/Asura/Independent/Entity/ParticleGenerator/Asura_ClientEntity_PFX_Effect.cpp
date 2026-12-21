@@ -108,9 +108,16 @@ void Asura_PFX_Effect_PostCreateFunctor_ClientEntity::PostCreate(Asura_PFX_Effec
 }
 
 // match: 0x00E0CEE0
-// stop: incomplete: body not yet reconstructed
 void Asura_ClientEntity_PFX_Effect::StopEffect(bool bImmediate)
 {
+    m_fTriggerTimer = 0.0f;
+    SetEntityActive(false);
+    if (m_uEffectID != 0u) {
+        Asura_PFX_System::StopEffect(m_uEffectID, bImmediate);
+        if (bImmediate) {
+            m_uEffectID = 0u;
+        }
+    }
 }
 
 // match: 0x00E0CFA0
