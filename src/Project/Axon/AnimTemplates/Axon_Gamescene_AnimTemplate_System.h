@@ -8,7 +8,8 @@ class Axon_Gamescene_AnimTemplate;
 // vtable: 0x019CA258
 class Axon_Gamescene_AnimTemplate_System {
 public:
-    virtual ~Axon_Gamescene_AnimTemplate_System(); // vtable +0x00
+    // match: 0x014661B0
+    virtual ~Axon_Gamescene_AnimTemplate_System() { } // vtable +0x00
     static Axon_Gamescene_AnimTemplate *GetAnimTemplateByID(const unsigned int uUniqueID);
     static float GetTimeForAnimSequence();
     static void Initialise();

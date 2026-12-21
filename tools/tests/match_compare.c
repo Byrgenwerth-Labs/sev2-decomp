@@ -3824,6 +3824,167 @@ static int test_claim_room_above(void) {
     return 0;
 }
 
+/* ---- --claim: a class's `// vtable:` lines ------------------------------------------------------------------- */
+
+static int test_claim_vtables(void) {
+    bool exact = false;
+    CHECK_U64(claim_pdbx_vtable("// pdbx: 0x3DDD, 24 bytes, vtable 0x019199A4", &exact), 0x019199A4);
+    CHECK(exact);
+    CHECK_U64(claim_pdbx_vtable("    // pdbx: 0x3DDD, 24 bytes, vtable 0x019199A4  ", &exact), 0x019199A4);
+    CHECK(exact);
+    CHECK_U64(claim_pdbx_vtable("// pdbx: vtable 0x01A18630 (stopped for EXTRA .rtc$IMZ/.rtc$TMZ)", &exact), 0x01A18630);
+    CHECK(!exact);
+    CHECK_U64(claim_pdbx_vtable("// pdbx: 0x3DDD, 24 bytes", &exact), 0);
+    CHECK_U64(claim_pdbx_vtable("// vtable: 0x019199A4", &exact), 0);
+    CHECK_U64(claim_pdbx_vtable("int x; // pdbx: 0x3DDD, 4 bytes, vtable 0x019199A4", &exact), 0);
+
+    static const char src[] =
+        "#pragma once\n"                                        /* 1 */
+        "#include \"a.h\"\n"                                    /* 2 */
+        "\n"                                                    /* 3 */
+        "// pdbx: 0x1000, 8 bytes, vtable 0x01900000\n"         /* 4: A's, replaced in place */
+        "class A {\n"                                           /* 5 */
+        "public:\n"                                             /* 6 */
+        "    virtual ~A();\n"                                   /* 7 */
+        "};\n"                                                  /* 8 */
+        "\n"                                                    /* 9 */
+        "\n"                                                    /* 10: B's second vtable */
+        "// guess: B: two bases\n"                              /* 11 */
+        "// pdbx: 0x1001, 12 bytes, vtable 0x01900010\n"        /* 12: B's first, replaced in place */
+        "class B : public A,\n"                                 /* 13 */
+        "          public C {\n"                                /* 14 */
+        "    virtual ~B();\n"                                   /* 15 */
+        "};\n"                                                  /* 16 */
+        "\n"                                                    /* 17: D's new one */
+        "// vtable: 0x01900030\n"                               /* 18: D's, there already */
+        "// stop: bounded\n"                                    /* 19: its stop */
+        "#pragma warning(push)\n"                               /* 20: read across */
+        "class D : public A {\n"                                /* 21 */
+        "};\n"                                                  /* 22 */
+        "#pragma warning(pop)\n"                                /* 23: not read across */
+        "class Dd : public A {};\n"                             /* 24 */
+        "\n"                                                    /* 25 */
+        "// pdbx: vtable 0x01900040 (stopped)\n"                /* 26: a person decides */
+        "class E {};\n"                                         /* 27 */
+        "\n"                                                    /* 28 */
+        "// stop: orphan\n"                                     /* 29 */
+        "class F {};\n"                                         /* 30 */
+        "\n"                                                    /* 31: G's */
+        "template <class T>\n"                                  /* 32 */
+        "class G {};\n";                                        /* 33 */
+    StrList lines = str_split_lines(src, sizeof src - 1);
+    u32 def = 0, read = 0, top = 0, pdbx[2] = {0};
+    char *why = NULL;
+    u32 va_a = 0x01900000;
+    CHECK(claim_class_place(&lines, 5, &va_a, 1, &def, &read, &top, pdbx, &why) && def == 5 && read == 5 &&
+          top == 4 && pdbx[0] == 4);
+    u32 va_b[2] = {0x01900010, 0x01900020};
+    CHECK(claim_class_place(&lines, 13, va_b, 2, &def, &read, &top, pdbx, &why) && def == 13 && read == 13 &&
+          top == 11 && pdbx[0] == 12 && pdbx[1] == 0);
+    u32 va_d = 0x01900031;
+    CHECK(claim_class_place(&lines, 21, &va_d, 1, &def, &read, &top, pdbx, &why) && def == 21 && read == 20 &&
+          top == 18 && pdbx[0] == 0);
+    u32 va_dd = 0x01900032;
+    CHECK(claim_class_place(&lines, 24, &va_dd, 1, &def, &read, &top, pdbx, &why) && def == 24 && top == 24);
+    u32 va_e = 0x01900040;
+    CHECK(!claim_class_place(&lines, 27, &va_e, 1, &def, &read, &top, pdbx, &why) && why &&
+          strstr(why, "a person decides"));
+    free(why);
+    u32 va_f = 0x01900050;
+    CHECK(!claim_class_place(&lines, 30, &va_f, 1, &def, &read, &top, pdbx, &why) && why && strstr(why, "stop"));
+    free(why);
+    u32 va_g = 0x01900060;
+    CHECK(claim_class_place(&lines, 33, &va_g, 1, &def, &read, &top, pdbx, &why) && def == 32 && top == 32);
+    strlist_free(&lines);
+
+    /* the edits: in place of a `// pdbx:` line, on a blank line; read back as the class's */
+    ClaimEdit e[6];
+    memset(e, 0, sizeof e);
+    e[0] = (ClaimEdit){.va = 0x01900000, .kind = ANNOT_VTABLE, .slot = 4, .replace = true, .def_line = 5,
+                       .pdb_name = "A"};
+    e[1] = (ClaimEdit){.va = 0x01900010, .kind = ANNOT_VTABLE, .slot = 12, .replace = true, .def_line = 13,
+                       .pdb_name = "B"};
+    e[2] = (ClaimEdit){.va = 0x01900020, .kind = ANNOT_VTABLE, .slot = 10, .def_line = 13, .pdb_name = "B"};
+    e[3] = (ClaimEdit){.va = 0x01900031, .kind = ANNOT_VTABLE, .slot = 17, .def_line = 20, .pdb_name = "D"};
+    e[4] = (ClaimEdit){.va = 0x01900060, .kind = ANNOT_VTABLE, .slot = 31, .def_line = 32, .pdb_name = "G<int>"};
+    /* the wrong class, and a `// pdbx:` line that does not name the address */
+    e[5] = (ClaimEdit){.va = 0x01900070, .kind = ANNOT_VTABLE, .slot = 28, .def_line = 30, .pdb_name = "Other"};
+    size_t out_len = 0;
+    char *out = claim_apply_text("v.h", src, sizeof src - 1, e, 6, &out_len);
+    CHECK(e[0].applied && e[1].applied && e[2].applied && e[3].applied && e[4].applied);
+    CHECK(!e[5].applied && e[5].why);
+    StrList after = str_split_lines(out, out_len);
+    CHECK_U64(after.len, 33);
+    if (after.len == 33) {
+        CHECK_STR(after.data[3], "// vtable: 0x01900000");
+        CHECK_STR(after.data[9], "// vtable: 0x01900020");
+        CHECK_STR(after.data[11], "// vtable: 0x01900010");
+        CHECK_STR(after.data[16], "// vtable: 0x01900031");
+        CHECK_STR(after.data[17], "// vtable: 0x01900030"); /* still there, its stop still its own */
+        CHECK_STR(after.data[30], "// vtable: 0x01900060");
+    }
+    AnnotList annots = {0};
+    StrList errors = {0};
+    annot_scan_text("v.h", out, out_len, &annots, &errors);
+    CHECK_U64(errors.len, 0);
+    for (size_t i = 0; i < annots.len; i++) {
+        const Annot *a = &annots.data[i];
+        if (a->va == 0x01900030) CHECK(a->stop && strcmp(a->def_name, "D") == 0);
+        if (a->va == 0x01900031) CHECK(!a->stop && strcmp(a->def_name, "D") == 0);
+        if (a->va == 0x01900020) CHECK(!a->stop && strcmp(a->def_name, "B") == 0);
+    }
+    annot_list_free(&annots);
+    strlist_free(&errors);
+    strlist_free(&after);
+    free(out);
+    e[5] = (ClaimEdit){.va = 0x01900071, .kind = ANNOT_VTABLE, .slot = 26, .replace = true, .def_line = 27,
+                       .pdb_name = "E"};
+    out = claim_apply_text("v.h", src, sizeof src - 1, &e[5], 1, &out_len);
+    CHECK(!e[5].applied && e[5].why && strstr(e[5].why, "pdbx"));
+    free(out);
+    for (size_t k = 0; k < 6; k++) free(e[k].why);
+
+    /* in place of a `// pdbx:` line between a `// vtable:` line and its stop: the stop would change hands */
+    static const char held[] = "// vtable: 0x01900080\n"
+                               "// pdbx: 0x1, 4 bytes, vtable 0x01900084\n"
+                               "// stop: bounded\n"
+                               "class H {};\n";
+    ClaimEdit h = {.va = 0x01900084, .kind = ANNOT_VTABLE, .slot = 2, .replace = true, .def_line = 4,
+                   .pdb_name = "H"};
+    out = claim_apply_text("h.h", held, sizeof held - 1, &h, 1, &out_len);
+    CHECK(!h.applied && h.why);
+    CHECK(out_len == sizeof held - 1 && memcmp(out, held, out_len) == 0);
+    free(out);
+    free(h.why);
+
+    /* --make-room: two vtables of one class, inserted above its head in address order */
+    static const char room[] = "#pragma once\n"   /* 1 */
+                               "\n"               /* 2: the first one's room, above */
+                               "int y;\n"         /* 3 */
+                               "class Q {\n"      /* 4 */
+                               "};\n"             /* 5 */
+                               "\n"               /* 6: the second one's room, below */
+                               "int z;\n";        /* 7 */
+    RoomEdit r[2];
+    memset(r, 0, sizeof r);
+    r[0] = (RoomEdit){.va = 0x01900094, .kind = ANNOT_VTABLE, .top = 4, .def_line = 4, .pdb_name = "Q"};
+    r[1] = (RoomEdit){.va = 0x01900090, .kind = ANNOT_VTABLE, .top = 4, .def_line = 4, .pdb_name = "Q"};
+    out = claim_room_text("q.h", room, sizeof room - 1, r, 2, NULL, 0, NULL, NULL, &out_len);
+    CHECK(r[0].applied && r[1].applied);
+    CHECK(r[1].above && r[1].blank == 2 && !r[0].above && r[0].blank == 6);
+    static const char room_want[] = "#pragma once\n"
+                                    "int y;\n"
+                                    "// vtable: 0x01900090\n"
+                                    "// vtable: 0x01900094\n"
+                                    "class Q {\n"
+                                    "};\n"
+                                    "int z;\n";
+    CHECK(out_len == sizeof room_want - 1 && memcmp(out, room_want, out_len) == 0);
+    free(out);
+    for (size_t k = 0; k < 2; k++) free(r[k].why);
+    return 0;
+}
+
 /* ---- --missing-inlines: where a header declares or defines a function ---------------------------------------- */
 
 static int test_inline_find(void) {
@@ -4046,6 +4207,7 @@ static int run_tests(int argc, char **argv) {
     if (test_claim_slots()) return 1;
     if (test_claim_room()) return 1;
     if (test_claim_room_above()) return 1;
+    if (test_claim_vtables()) return 1;
     if (test_inline_find()) return 1;
     test_crc_solver();
     return 0;

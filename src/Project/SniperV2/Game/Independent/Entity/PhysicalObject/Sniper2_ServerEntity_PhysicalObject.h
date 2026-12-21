@@ -2,6 +2,7 @@
 
 #include "Entity/PhysicalObject/Asura_ServerEntity_PhysicalObject.h"
 #include "Core/BrainTypes/Axon_Project_Brain.h"
+#include "Entity/Asura_Entity_Classification.h"
 class ApplyForceMsg_ImpulseData;
 class Asura_Any_Type;
 class Asura_Blueprint;
@@ -23,7 +24,6 @@ class Sniper2_EntityDamage_ApplyToEntity;
 class Sniper2_EntityDamage_RequestVictim;
 class Sniper2_InventoryWeapon_RangedWeapon;
 class Sniper2_Inventory_System;
-
 // guess: SNIPER2_HEALTH_ITEM_TYPE: read by 107 modules; narrowest common header (141 readers)
 // pdbx: 0xF5DD, 4 bytes
 enum SNIPER2_HEALTH_ITEM_TYPE {
@@ -104,7 +104,7 @@ protected:
     virtual void OnApplyDamage(const Sniper2_EntityDamage_ApplyToEntity &xDamage); // vtable +0x4C
     virtual void MakeDead();
 public:
-    static Asura_Entity *Create(const unsigned int uGuid) { return new Sniper2_ServerEntity_PhysicalObject(2, uGuid); } // 2: AsuraEntityClass_PhysicalObject (its header is not included here: including it shifts the temp layout of Sniper2_ServerEntity_Squad::UpdateSquadRoles)
+    static Asura_Entity *Create(const unsigned int uGuid) { return new Sniper2_ServerEntity_PhysicalObject(AsuraEntityClass_PhysicalObject, uGuid); }
 protected:
     virtual void BeforeDeath(unsigned int uAttackerID); // vtable +0x50
     virtual void OnOutOfWorld(); // vtable +0x54
