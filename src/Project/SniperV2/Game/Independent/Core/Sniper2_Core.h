@@ -93,7 +93,7 @@ public:
     static SNIPER2_GAMESTATE_ID GetGamestate() { return s_eGameState; }
     static SNIPER2_GAMESTATE_ID GetPendingGamestate() { return s_ePendingGameState; }
 
-
+    // match: 0x014E9270
     static void ForbidLeavingVoidState(bool bForbid) { s_bForbidLeavingVoid = bForbid; }
 
     static void InitialiseNetwork();
@@ -118,10 +118,10 @@ public:
 
 
 
-
+    // match: 0x014E6EC0
     static void RequestQuit() { RequestState(SNIPER2_GAMESTATE_SHUTTING_DOWN); }
     static bool HasQuitBeenRequested() { return s_bReadyToQuit; }
-
+    // match: 0x014E72F0
     static const char *GetLevelDir() { return Platform_GetLevelDir(); }
     static const char *GetLevelExt() { return Platform_GetLevelExt(); }
     // match: 0x01673940

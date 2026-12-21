@@ -868,7 +868,6 @@ void Sniper2_Core::InitialiseNetwork()
 
 
 }
-
 // match: 0x014E7740
 void Sniper2_Core::ShutdownNetwork()
 {
@@ -876,6 +875,7 @@ void Sniper2_Core::ShutdownNetwork()
         Asura_Network::Shutdown();
     }
 }
+
 
 
 
