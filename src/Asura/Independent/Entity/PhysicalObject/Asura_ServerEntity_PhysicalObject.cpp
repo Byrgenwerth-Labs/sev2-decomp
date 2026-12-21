@@ -25,13 +25,13 @@
 #include "Rendering/Asura_Skin_Instance.h"
 #include "Animation/Asura_Animation.h"
 #include "Entity/Asura_Entity_System.h"
-
-
-
-
-
-
-
+#include "Entity/ASURA_ENTITY_EVENT.h"
+#include "Entity/Locations/OrientedNode/SpawnPoint/Asura_ServerNode_SpawnPoint.h"
+#include "Entity/Locations/SpawnController/Asura_ServerNode_SpawnController.h"
+#include "Entity/PhysicalObject/Asura_Dynamic_Extents.h"
+#include "Debugging/Asura_Logfile.h"
+#include "Animation/Asura_Animation_System.h"
+#include "Animation/Asura_Hierarchy.h"
 
 
 
@@ -820,4 +820,961 @@ void Asura_ServerEntity_PhysicalObject::WriteToChunkStream(Asura_Chunk_Stream &x
 
 
 
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00E371B0
+void Asura_ServerEntity_PhysicalObject::ConvertOldAnimFlags()
+{
+    int iOldFlags = m_iAnimFlags;
+
+    m_iAnimFlags = 9;
+
+    if (iOldFlags & 0x1) { m_iAnimFlags |= 0x10000; }
+    if (iOldFlags & 0x4) { m_iAnimFlags |= 0x20000; }
+    if (iOldFlags & 0x400) { m_iAnimFlags |= 0x40000; }
+}
+
+// match: 0x00E37260
+void Asura_ServerEntity_PhysicalObject::DoRenderAIControlledDebugInfo()
+{
+    for (Asura_Hashed_List_It<Asura_ServerEntity_PhysicalObject> xIter(GetList(), true); !xIter.Done(); xIter.Next()) {
+
+        Asura_ServerEntity_PhysicalObject *pxPhyObj = xIter.GetCurrent();
+        if (pxPhyObj->IsDestroyed()) {
+
+            continue;
+        }
+
+        if (!pxPhyObj->GetBrain()) {
+
+            continue;
+        }
+
+        pxPhyObj->RenderDebugInfo();
+    }
+}
+// match: 0x00E373A0
+void Asura_ServerEntity_PhysicalObject::RenderDebugInfo()
+{
+    PARENT::RenderDebugInfo();
+
+    if (GetBrain() && GetBrain()->IsActive()) {
+
+        GetBrain()->DoRenderDebugInfo();
+    }
+}
+
+
+
+
+
+
+// match: 0x00E374C0
+void Asura_ServerEntity_PhysicalObject::TakeDamage(float fDamage)
+{
+    if (IsDamageable()) {
+
+        const float fOldHealth = GetHealth();
+
+        m_fHealth -= fDamage;
+        if (m_fHealth <= 0.0f) {
+
+            m_fHealth = 0.0f;
+            MakeDead();
+        }
+
+        SendOnHealthPercentMessages(fOldHealth, GetHealth());
+    }
+}
+// match: 0x00E376C0
+void Asura_ServerEntity_PhysicalObject::SendOnHealthPercentMessages(const float fOldHealth, const float fNewHealth)
+{
+
+    const Asura_EventAndMessage *pxNextEvent = GetEvents();
+    for (int i = GetNumEvents(); i != 0; pxNextEvent++, i--) {
+
+        if (!pxNextEvent->m_xMessageBlock.GetNumberOfMessagesInBlock()) { continue; }
+
+        const unsigned short usEventID = pxNextEvent->m_usEventID;
+        if (usEventID >= ASURA_ENTITY_EVENT_ONHEALTHPERCENT_0 && usEventID <= ASURA_ENTITY_EVENT_ONHEALTHPERCENT_99) {
+
+            float fThreshold = GetMaxHealth() * (usEventID - ASURA_ENTITY_EVENT_ONHEALTHPERCENT_0) * 0.01f;
+            if (fOldHealth > fThreshold && fThreshold >= fNewHealth) {
+
+                pxNextEvent->m_xMessageBlock.SendMessages(GetGuid(), 0.0f);
+            }
+        }
+    }
+}
+
+
+
+
+// match: 0x00E378A0
+void Asura_ServerEntity_PhysicalObject::PostLoadInitialise()
+{
+    PARENT::PostLoadInitialise();
+
+    if (GetBrain()) {
+
+        GetBrain()->PostLoadInitialise();
+    }
+
+    UpdateWaypointLinkBlocks(false);
+}
+// match: 0x00E37970
+void Asura_ServerEntity_PhysicalObject::PreDestructionShutdown()
+{
+    if (m_pxDynamicObject) {
+
+        Asura_Physics_Object::Destroy(m_pxDynamicObject);
+        m_pxDynamicObject = NULL;
+    }
+
+
+    BlockLinks(false);
+    delete[] m_pxLinksToBlock;
+    m_pxLinksToBlock = NULL;
+    m_uNumLinksToBlock = 0;
+
+    ShutdownAndDestroyBrain();
+
+
+
+    if (Asura_ServerNode_SpawnPoint::IsGuidInSpawnedList(GetGuid())) {
+
+        if (!Asura_ServerNode_SpawnPoint::DoSpawnedEntityOutOfPlay(GetGuid(), false)) {
+
+
+
+            __Asura_OutputToDebugger("Could not remove ourselves (Guid:%u) from a SpawnController/SpawnPoint.\n", GetGuid());
+            Asura_ServerNode_SpawnPoint::RemoveFromSpawnedList(this);
+        }
+        Asura_ServerNode_SpawnController::DoSpawnedEntityOutOfPlay(GetGuid(), false);
+    }
+
+    PARENT::PreDestructionShutdown();
+}
+// match: 0x00E37BE0
+void Asura_ServerEntity_PhysicalObject::InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint)
+{
+    PARENT::InitialiseFromBlueprint(xBlueprint);
+
+    if (GetBrain()) {
+
+        GetBrain()->InitialiseFromBlueprint(xBlueprint);
+    }
+}
+
+
+
+
+
+
+// match: 0x00E37CA0
+void Asura_ServerEntity_PhysicalObject::MakeDead()
+{
+    m_fHealth = 0.0f;
+
+
+    SetBrainActive(false);
+
+
+    SendOnDeathMessages();
+
+
+
+    if (Asura_ServerNode_SpawnPoint::IsGuidInSpawnedList(GetGuid())) {
+
+        if (!Asura_ServerNode_SpawnPoint::DoSpawnedEntityOutOfPlay(GetGuid(), true)) {
+
+
+
+            __Asura_OutputToDebugger("Could not remove ourselves (Guid:%u) from a SpawnController/SpawnPoint.\n", GetGuid());
+            Asura_ServerNode_SpawnPoint::RemoveFromSpawnedList(this);
+        }
+        Asura_ServerNode_SpawnController::DoSpawnedEntityOutOfPlay(GetGuid(), true);
+    }
+}
+
+// match: 0x00E37DF0
+void Asura_ServerEntity_PhysicalObject::PlayDialogue(const unsigned int uDialogueHash, bool bForcePlay)
+{
+    if (uDialogueHash) {
+
+        Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_PLAY_DIALOGUE_EVENT, sizeof(Asura_Message_PlayDialogueEvent), 0, NULL);
+        if (pxMessage) {
+
+            Asura_Message_PlayDialogueEvent *const pxData = static_cast<Asura_Message_PlayDialogueEvent *>(pxMessage->GetData());
+            pxData->SetDialogueHashID(uDialogueHash);
+            pxData->SetForcePlay(bForcePlay);
+            Send(pxMessage, 2);
+        }
+    }
+}
+
+// match: 0x00E37F50
+void Asura_ServerEntity_PhysicalObject::PlaySoundEvent(const unsigned int uSoundEventHash)
+{
+    if (uSoundEventHash) {
+
+        Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_PLAYSOUNDEVENT, sizeof(Asura_MsgData_PlaySoundEvent), 0, NULL);
+        if (pxMessage) {
+
+            Asura_MsgData_PlaySoundEvent *const pxSoundEventMsgData = static_cast<Asura_MsgData_PlaySoundEvent *>(pxMessage->GetData());
+            pxSoundEventMsgData->m_uSoundEventHash = uSoundEventHash;
+            Send(pxMessage, 2);
+        }
+    }
+}
+// match: 0x00E38000
+void Asura_ServerEntity_PhysicalObject::ResetCollisionObject()
+{
+    if (m_pxDynamicObject) {
+
+        if (IsMergedWithEnvironment() || IsMergedWithSkybox()) {
+
+            m_pxDynamicObject->SetIgnore(true);
+
+        } else
+
+
+
+
+
+        if (HasIgnoreForPhysicsFlag()) {
+
+            m_pxDynamicObject->SetIgnore(true);
+        }
+
+
+
+        const Asura_Collision_Object *pxCollisionObject = Asura_Dynamic_Extents::GetCollisionObject(m_iBBIndex, GetGuid());
+        m_pxDynamicObject->SetCollisionObject(pxCollisionObject);
+    }
+}
+
+
+
+
+
+// match: 0x00E381F0
+bool Asura_ServerEntity_PhysicalObject::GetMarkerLocationFromHash(const unsigned int uMarkerHash, Asura_Vector_3 *pxPosition, Asura_Matrix_3x3 *pxOrientMat, bool bUseWorldSpace, int iAttachmentID, bool bUseCachedData) const
+{
+    if (uMarkerHash) {
+
+        const Asura_ClientEntity_PhysicalObject *const pxClientPhyObj = Asura_ClientEntity_PhysicalObject::FindEntity(GetGuid());
+        if (pxClientPhyObj) {
+
+            if (pxClientPhyObj->GetAnimation()) {
+
+                if (bUseCachedData) {
+
+                    return pxClientPhyObj->GetAnimation()->GetCachedMarkerLocationFromHash(uMarkerHash, pxPosition, pxOrientMat, bUseWorldSpace, iAttachmentID);
+
+                } else {
+
+                    return pxClientPhyObj->GetAnimation()->GetMarkerLocationFromHash(uMarkerHash, pxPosition, pxOrientMat, bUseWorldSpace, iAttachmentID);
+                }
+
+            } else {
+
+                const unsigned int uSkinHash = pxClientPhyObj->GetSkinInstance().GetSkinHashID();
+                const Asura_Hierarchy_Skin *const pxSkin = Asura_Animation_System::GetSkinByHash(uSkinHash);
+
+                if (pxSkin && pxSkin->GetMarkerPositionInRestPose(uMarkerHash, pxPosition, pxOrientMat)) {
+
+                    if (bUseWorldSpace) {
+
+
+                        if (pxPosition) {
+
+                            *pxPosition = *pxPosition * GetOrientation();
+                            *pxPosition += GetPosition();
+                        }
+                        if (pxOrientMat) {
+
+                            *pxOrientMat = GetOrientation() * *pxOrientMat;
+                        }
+                    }
+                    return true;
+                }
+            }
+        }
+    }
+
+    return false;
+}
+// match: 0x00E38460
+void Asura_ServerEntity_PhysicalObject::SetPhysicalObjectFlags(unsigned int uFlags)
+{
+    unsigned int uChangedFlags = m_uPhysicalObjectFlags ^ uFlags;
+    m_uPhysicalObjectFlags = uFlags;
+
+
+
+
+
+
+
+
+
+    if (uChangedFlags & 0x4) {
+
+        if (m_pxDynamicObject) {
+
+            if (HasIgnoreForPhysicsFlag()) {
+
+
+                m_pxDynamicObject->SetIgnore(true);
+                m_bPhysicsObjectIgnoredByDeactivate = false;
+
+            } else
+
+
+            if (!IsMergedWithEnvironment()) {
+
+                if (!IsEntityActive()) {
+
+
+
+
+
+
+                    m_bPhysicsObjectIgnoredByDeactivate = true;
+
+                } else {
+
+
+
+
+                    m_pxDynamicObject->SetIgnore(false);
+                }
+            }
+        }
+    }
+
+    if (uChangedFlags & 0x80) {
+
+
+        ForceUpdateMessage();
+        MakeClientUpdateMessage();
+    }
+}
+
+
+
+// match: 0x00E385D0
+void Asura_ServerEntity_PhysicalObject::SetHealth(float fHealth)
+{
+    ASURA_ASSERTF(fHealth>=0.0f, "Invalid health. Guid %u", GetGuid());
+    m_fHealth = fHealth;
+}
+// match: 0x00E386D0
+void Asura_ServerEntity_PhysicalObject::SetIgnoreForPhysicsFlag(bool bSet)
+{
+    if (bSet) {
+
+        SetPhysicalObjectFlags(m_uPhysicalObjectFlags | 0x4);
+
+    } else {
+
+        SetPhysicalObjectFlags(m_uPhysicalObjectFlags & ~0x4);
+    }
+}
+// match: 0x00E38750
+void Asura_ServerEntity_PhysicalObject::SetBlockNavDataGenerationFlag(bool bBlock)
+{
+    if (bBlock) {
+
+        SetPhysicalObjectFlags(m_uPhysicalObjectFlags | 0x2000);
+
+    } else {
+
+        SetPhysicalObjectFlags(m_uPhysicalObjectFlags & ~0x2000);
+    }
+}
+// match: 0x00E387E0
+void Asura_ServerEntity_PhysicalObject::SetAttachedWithPhysicsFlag(bool bAttachWithPhysics)
+{
+    if (bAttachWithPhysics) {
+
+        SetPhysicalObjectFlags(m_uPhysicalObjectFlags | 0x4000);
+
+    } else {
+
+        SetPhysicalObjectFlags(m_uPhysicalObjectFlags & ~0x4000);
+    }
+}
+// match: 0x00E38870
+void Asura_ServerEntity_PhysicalObject::SetBlockWaypointLinksFlag(bool bBlock)
+{
+    if (bBlock) {
+
+        SetPhysicalObjectFlags(m_uPhysicalObjectFlags | 0x200);
+
+    } else {
+
+        SetPhysicalObjectFlags(m_uPhysicalObjectFlags & ~0x200);
+    }
 }
