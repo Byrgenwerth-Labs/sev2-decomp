@@ -195,3 +195,18 @@ inline void Asura_GUIMenu_Widget_Base::SetCanBeSelectable(bool bTF)
 {
     m_bCanBeSelectable = bTF;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00FBB210
+inline Asura_GUIMenu_Widget_State Asura_GUIMenu_Widget_Base::GetCurrentState() const { return m_uCurrentState; }
