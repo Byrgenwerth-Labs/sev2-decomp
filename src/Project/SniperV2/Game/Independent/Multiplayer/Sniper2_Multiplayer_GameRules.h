@@ -20,9 +20,34 @@ public:
     static unsigned int GetScoreLimit() { return s_uScoreLimit; }
     static void SetRespawnTimeSecs(unsigned int uRespawnTimeSecs);
     static unsigned int GetRespawnTimeSecs();
-    static void SetForceEndMatch(bool bForceGameOver);
-    static bool GetForceEndMatch();
+
+
     static const wchar_t *GetGametypeName(GameType eGameType);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x017AB4A0
+    static void SetForceEndMatch(bool bForceGameOver) { s_bForceGameOver = bForceGameOver; }
+    static bool GetForceEndMatch() { return s_bForceGameOver; } // match: 0x017AC940
 private:
     static bool s_bAutoRespawn;
     static unsigned int s_uTimeLimitSecs;
