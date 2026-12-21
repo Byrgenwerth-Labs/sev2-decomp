@@ -144,7 +144,7 @@ public:
     virtual void MakePlayer(unsigned int uPlayerGuid); // vtable +0x58
     virtual void MakeAI(unsigned int uPlayerInfoGuid); // vtable +0x5C
     virtual void DisconnectPlayer(); // vtable +0x60
-    unsigned int GetPlayerInfoGuid() const;
+    unsigned int GetPlayerInfoGuid() const { return m_uPlayerInfoGuid; }
     virtual void SetOrientation(const Asura_Matrix_3x3 &xOrientation);
     virtual void TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const bool bInformClients);
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
