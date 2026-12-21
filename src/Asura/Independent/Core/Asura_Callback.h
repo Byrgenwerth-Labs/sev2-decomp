@@ -317,41 +317,41 @@ private:
 
 
 
+template<class R, class T, class A1, int iUserData>
+class Asura_Callback_MemberFunctionWithUserData : public Asura_Callback_Base<R> {
+public:
+    typedef R (__thiscall T::*ConstCallbackFnPtr)(A1) const;
+    typedef R (__thiscall T::*NonConstCallbackFnPtr)(A1);
+    typedef R (__thiscall T::*CallbackFnPtr)(A1);
+    typedef T QualifiedClassType;
+
+
+
+    Asura_Callback_MemberFunctionWithUserData(T *pxObject, CallbackFnPtr pCallbackFnPtr, A1 xUserData);
+    Asura_Callback_MemberFunctionWithUserData();
+    void SetCallback(T *pxObject, CallbackFnPtr pCallbackFnPtr, A1 xUserData);
+
+
+    virtual Asura_Callback_Base<R> *Clone(void *) const;
+
+
+
+    virtual Asura_Callback_Base<R> *Clone() const;
 
 
 
 
 
+    virtual R Execute() const;
 
+    virtual bool IsNull() const;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    virtual unsigned int GetSize() const;
+private:
+    CallbackFnPtr m_pCallbackFnPtr;
+    T *m_pxObject;
+    A1 m_xUserData;
+};
 
 
 
@@ -852,43 +852,43 @@ private:
 
 
 
+template<class R, class A1, class T>
+class Asura_Callback_MemberFunction_1Arg : public Asura_Callback_Base_1Arg<R, A1> {
+public:
+    typedef R (__thiscall T::*CallbackFnPtr)(A1);
+
+
+
+
+    Asura_Callback_MemberFunction_1Arg(T *pxObject, CallbackFnPtr pCallbackFnPtr);
+    Asura_Callback_MemberFunction_1Arg();
+    void SetCallback(T *pxObject, CallbackFnPtr pCallbackFnPtr);
+
+
+    virtual Asura_Callback_Base_1Arg<R, A1> *Clone(void *) const;
+
+
+
+    virtual Asura_Callback_Base_1Arg<R, A1> *Clone() const;
 
 
 
 
 
 
+    virtual Asura_Callback_Base<R> *CreateUserDataCallback(A1) const;
 
 
 
+    virtual R Execute(A1) const;
 
+    virtual bool IsNull() const;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    virtual unsigned int GetSize() const;
+private:
+    CallbackFnPtr m_pCallbackFnPtr;
+    T *m_pxObject;
+};
 
 
 

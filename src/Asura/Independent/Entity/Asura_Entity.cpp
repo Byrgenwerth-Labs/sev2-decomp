@@ -437,8 +437,8 @@ void Asura_Entity::DoRenderDebugInfo()
 
 
 
+
 // match: 0x00D6F0C0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_Entity::EnumerateProperties
 void Asura_Entity::EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const
 {
