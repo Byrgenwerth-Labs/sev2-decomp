@@ -3573,9 +3573,9 @@ bool Asura_NetMsg_MasterInstance::SendDataUpdate(const Asura_Message *pxMsg)
 
 
 // match: 0x0105D1C0
-// Asura_NetMsg_SlaveInstance::Asura_NetMsg_SlaveInstance
 Asura_NetMsg_SlaveInstance::Asura_NetMsg_SlaveInstance(unsigned int uGuid, const Asura_NetMsg *pxNetMsg)
-    : m_uGuid(uGuid), m_pxNetMsg(pxNetMsg)
+    : m_uGuid(uGuid),
+      m_pxNetMsg(pxNetMsg)
 {
     m_pucCurrentData = new unsigned char[pxNetMsg->GetDataSize()];
     memset(m_pucCurrentData, 0, pxNetMsg->GetDataSize());
