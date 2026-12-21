@@ -819,17 +819,17 @@ protected:
     /* 0x0010 */ int m_iFirstHandle;
 };
 
-// guess: AnyMeshRendered_Functor: its out-of-line functions are in asura_cliententity_container.cpp (3)
-// vtable: 0x0195DA58
-// 0x1F0FB: 12 bytes, unique name VAnyMeshRendered_Functor@@, property 0x0226
-class AnyMeshRendered_Functor : public Asura_Container_ClientFunctor {
-    // base Asura_Container_ClientFunctor at 0
-public:
-    AnyMeshRendered_Functor();
-    virtual void Process(const Asura_ClientContainerInstance *);
-    bool GetResult() const;
-    /* 0x0008 */ bool m_bResult;
-};
+
+
+
+
+
+
+
+
+
+
+
 
 // guess: Asura_Container_ClientFunctor_ApplyImpulse: its out-of-line functions are in asura_cliententity_container.cpp (5)
 // vtable: 0x0195D6F0
