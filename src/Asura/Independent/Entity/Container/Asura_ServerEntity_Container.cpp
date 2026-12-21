@@ -3432,18 +3432,10 @@ void Asura_ServerEntity_Container::SetPhysicsHandleToIgnore(const int iHandle)
 
 
 
-#if 0
+
 // match: 0x00F2F870
-int Asura_ServerEntity_Container::GetDynamicPhysicsObjectHandleForMeshGroup(unsigned int uMeshGroupHash, unsigned int uIndex) const
+int Asura_ServerEntity_Container::GetDynamicPhysicsObjectHandleForMeshGroup(const unsigned int uMeshGroupHash, const unsigned int uIndex) const
 {
-
-
-
-
-
-
-
-
 
 
 
@@ -3460,59 +3452,67 @@ int Asura_ServerEntity_Container::GetDynamicPhysicsObjectHandleForMeshGroup(unsi
 
 
     const Asura_ClientEntity_Container *pxClient = Asura_ClientEntity_Container::FindEntity(GetGuid());
-    if (pxClient != NULL) {
+    if (pxClient) {
+
         const Asura_ContainerInterface_ClientInstance &xInterface = pxClient->GetInterface();
         Asura_Container_ClientFunctor_FindPhysicsHandle xFunctor(uMeshGroupHash);
         xInterface.TraverseMeshes(xFunctor);
         return xFunctor.GetHandle(uIndex);
+
     }
+    return -1;
 }
+
+
+
+
+
 // match: 0x00F2F9B0
 void Asura_ServerEntity_Container::HandleEvents()
 {
+    if (m_pxServerInstance) {
 
 
-
-
-
-
-
-    if (m_pxServerInstance != NULL) {
         InitialiseEventContext();
+
+
         m_xInterface.HandleEvents(m_xHandleEventContexts);
     }
 }
+
+
+
 // match: 0x00F2FA30
 void Asura_ServerEntity_Container::InitialiseEventContext()
 {
-
-
-
-
-
-
-
-
-
-
-
-    Asura_EventContext_Container_MeshAnimFinished *pxContext_MeshContainerHash;
-    Asura_EventContext_ServerContainerInstance_Collection *pxNewContext_ServerContainerInstance_Collection;
-    Asura_EventContext_ContainerInstance_UniqueID *pxContext_UniqueID;
-    Asura_EventContext_ServerEntityContainer *pxNewContext_ServerEntityContainer;
     if (m_xHandleEventContexts.IsEmpty()) {
+
+
+
+
+        Asura_EventContext_ServerEntityContainer *pxNewContext_ServerEntityContainer;
         if (m_xHandleEventContexts.Create<Asura_EventContext_ServerEntityContainer>(pxNewContext_ServerEntityContainer)) {
+
             pxNewContext_ServerEntityContainer->SetEntity(*this);
+
         }
+        Asura_EventContext_ServerContainerInstance_Collection *pxNewContext_ServerContainerInstance_Collection;
         if (m_xHandleEventContexts.Create<Asura_EventContext_ServerContainerInstance_Collection>(pxNewContext_ServerContainerInstance_Collection)) {
+
             pxNewContext_ServerContainerInstance_Collection->SetInstance(m_pxServerInstance);
+
+
         }
-        pxContext_UniqueID = NULL;
+        Asura_EventContext_ContainerInstance_UniqueID *pxContext_UniqueID = NULL;
         m_xHandleEventContexts.Create<Asura_EventContext_ContainerInstance_UniqueID>(pxContext_UniqueID);
-        pxContext_MeshContainerHash = NULL;
+
+
+        Asura_EventContext_Container_MeshAnimFinished *pxContext_MeshContainerHash = NULL;
         m_xHandleEventContexts.Create<Asura_EventContext_Container_MeshAnimFinished>(pxContext_MeshContainerHash);
     }
 }
+
+#if 0
 // match: 0x00F2FC90
 void Asura_ServerEntity_Container::RenderDebugInfo()
 {
