@@ -991,22 +991,29 @@ void Asura_Physics_Ragdoll::CheckForObjectsWakingUs()
 // match: 0x0110F500
 void Asura_Physics_Ragdoll::UpdateAnimation()
 {
-    if (IsAsleep())
+
+
+    if (!m_bAsleep || (m_pxRestFrame && m_pxRestFrame->IsMoving()))
     {
-        if (m_pxRestFrame && m_pxRestFrame->IsMoving())
-        {
-            m_bHasUpdatedAnimOnceWhileAsleep = false;
-        }
-        if (m_bHasUpdatedAnimOnceWhileAsleep)
-        {
-            return;
-        }
+        m_bHasUpdatedAnimOnceWhileAsleep = false;
+
     }
+
+
+    else if (m_bHasUpdatedAnimOnceWhileAsleep) { return; }
+
+
+
+
+
+
+
     Asura_Vector_3 xRenderPos;
     GetRenderingPosition(xRenderPos);
     Asura_Matrix_3x3 xRenderOri;
     GetRenderingOrientation(xRenderOri);
     m_pxAnim->SetPositionAndOrientation(xRenderPos, xRenderOri);
+
     float fTweenProportion = 0.0f;
     if (m_pxInitialNodeOrientations && m_pxInitialNodePositions)
     {
@@ -1016,115 +1023,108 @@ void Asura_Physics_Ragdoll::UpdateAnimation()
             m_pxInitialNodeOrientations = NULL;
             delete[] m_pxInitialNodePositions;
             m_pxInitialNodePositions = NULL;
-        }
-        else
-        {
+
+        } else {
+
             fTweenProportion = m_fTweenTime / m_fTweenDuration;
         }
     }
+
+
     Asura_Hierarchy_Tween *pxTween = m_pxAnim->GetTweenStore();
     if (pxTween)
     {
         for (unsigned int u = 0; u < pxTween->GetNumberOfBones(); ++u)
         {
             const Asura_Physics_Ragdoll_Desc_HierarchyNode &xNode = m_pxRagdollDesc->GetHierarchyNode(u);
+
             unsigned int uCollisionObject = xNode.GetCollisionObject();
+
             if (uCollisionObject == Asura_Physics_Ragdoll_Description::uLOCK_RELATIVE_TO_PARENT)
             {
                 int iParentIndex = m_pxAnim->GetSkin()->ParentBone[u];
                 ASURA_ASSERT(iParentIndex>=0 && iParentIndex<static_cast<int>(u), "Error in hierarchy - bone has parent out of expected index range");
+
+
                 const Asura_Hierarchy_TweenStore_BoneData &xParentBoneData = pxTween->GetBoneData(iParentIndex);
+
                 Asura_Vector_3 xParentPos;
                 Asura_Matrix_3x3 xParentOri;
+
                 xParentBoneData.GetPosition(xParentPos);
                 xParentBoneData.GetOrientation(xParentOri);
+
                 Asura_Vector_3 xBonePos = m_pxNodePositions[u] * xParentOri + xParentPos;
                 Asura_Matrix_3x3 xBoneOri = xParentOri * m_pxNodeOrientations[u];
+
                 Asura_Hierarchy_TweenStore_BoneData &xBoneData = pxTween->GetBoneData(u);
+
                 xBoneData.SetOrientation(xBoneOri);
                 xBoneData.SetPosition(xBonePos);
                 pxTween->SetBoneDataValid(u, pxTween->IsBoneDataDelta(u));
-            }
-            else if (uCollisionObject != Asura_Physics_Ragdoll_Description::uINVALID_INDEX)
-            {
+
+            } else if (uCollisionObject != Asura_Physics_Ragdoll_Description::uINVALID_INDEX) {
+
                 const Asura_Physics_Ragdoll_CollisionObject &xObject = m_pxCollisionObjects[uCollisionObject];
+
                 Asura_AMatrix3x3 xMatrix = xNode.GetRelativeOrientation() * xObject.GetOrientation();
                 xMatrix.ToMat3(m_pxNodeOrientations[u]);
+
                 m_pxNodePositions[u] = xObject.GetPosition() + xNode.GetRelativePosition() * xMatrix;
+
                 Asura_Hierarchy_TweenStore_BoneData &xBoneData = pxTween->GetBoneData(u);
+
                 if (m_pxInitialNodeOrientations && m_pxInitialNodePositions)
                 {
                     Asura_Quat xBlendedOri(m_pxInitialNodeOrientations[u]);
                     Asura_Quat xRagdollOri(m_pxNodeOrientations[u]);
                     xBlendedOri.Slerp(xRagdollOri, fTweenProportion);
                     xBoneData.SetOrientation(xBlendedOri);
+
                     Asura_Vector_3 xBlendedPos(m_pxInitialNodePositions[u]);
                     xBlendedPos.Lerp(m_pxNodePositions[u], fTweenProportion);
                     xBoneData.SetPosition(xBlendedPos);
-                }
-                else
-                {
+
+                } else {
+
                     xBoneData.SetOrientation(m_pxNodeOrientations[u]);
                     xBoneData.SetPosition(m_pxNodePositions[u]);
                 }
                 pxTween->SetBoneDataValid(u, pxTween->IsBoneDataDelta(u));
             }
+
         }
+
         pxTween->SetPositionDataValid(true);
         pxTween->SetPositionDataInWorldspace(true);
+
         m_pxAnim->IncrementNumTimerUpdates();
+
         m_pxAnim->m_xControllerData.m_uBonesUpdateStamp = m_pxAnim->m_xControllerData.GetTimerUpdateStamp();
         m_pxAnim->m_xControllerData.m_uBoneZeroUpdateStamp = m_pxAnim->m_xControllerData.GetTimerUpdateStamp();
         UpdateBoundingBox();
+
+
         m_pxAnim->m_xBoundsData.m_xObjectSpaceBB = m_xBoundingBox;
         m_pxAnim->m_xBoundsData.m_xObjectSpaceBB.Displace(-xRenderPos);
+
+
         Asura_Matrix_3x3 xInvRenderOri(xRenderOri);
         xInvRenderOri.Transpose();
         m_pxAnim->m_xBoundsData.m_xObjectSpaceBB.FromOBB(m_pxAnim->m_xBoundsData.m_xObjectSpaceBB, xInvRenderOri, false);
+
+
+
+
+
         m_pxAnim->m_xBoundsData.m_uBoundingBoxUpdateStamp = m_pxAnim->m_xControllerData.GetTimerUpdateStamp();
     }
-    if (IsAsleep())
+
+    if (m_bAsleep)
     {
         m_bHasUpdatedAnimOnceWhileAsleep = true;
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x011101A0
 void Asura_Physics_Ragdoll::UpdateBoundingBox()
