@@ -92,7 +92,7 @@ bool Sniper2_Behaviour_BTA_FindPositionBehindNode::Activate()
 
             bOk = false;
         }
-        // RULE-EXCEPTION: R17, empty then-branch: the binary evaluates the condition, skips the else with jmp and assigns bOk=false in the else arm
+        // RULE-EXCEPTION: R17, empty then-branch: the PDB puts the jmp over the else on line 100 and no code on 97-99
         if (xFPBNParams.m_xDistance.ResolveToValue(*this, xAnyType, Asura_Any_Type::s_xEmpty) && xAnyType.CopyTo<float>(m_fDistance)) {
 
 

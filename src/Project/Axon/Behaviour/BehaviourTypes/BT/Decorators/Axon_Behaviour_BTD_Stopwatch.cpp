@@ -127,16 +127,16 @@ void Axon_Behaviour_BTD_Stopwatch::Deactivate()
 
         const Axon_BehaviourParams_BTD_Stopwatch &xSParams = static_cast<const Axon_BehaviourParams_BTD_Stopwatch &>(xParams);
         if (xSParams.m_bResetTimeOnExit) {
-            // RULE-EXCEPTION: R17, empty if-branch: the binary evaluates the condition and emits no branch
+            // RULE-EXCEPTION: R17, empty if-branch: the PDB gives lines 132-136 no code (a compiled-out block, as the 5-line gaps in Activate and Update), and the target stores !DoSetBlackboardVar() in a temp with no branch
             if (!DoSetBlackboardVar(m_xDestBBVar, 0.0f)) {
+
+
+
+
+
             }
         }
     }
-
-
-
-
-
 
     Axon_Behaviour::Deactivate();
 }

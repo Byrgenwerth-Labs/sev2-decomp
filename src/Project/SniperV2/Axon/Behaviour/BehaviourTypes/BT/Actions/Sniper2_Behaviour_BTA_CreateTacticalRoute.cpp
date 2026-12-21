@@ -96,7 +96,7 @@ bool Sniper2_Behaviour_BTA_CreateTacticalRoute::Activate()
     if (xParams.IsBaseOrDerivativeOf(SNIPER2_BP_TYPE_BTA_CREATE_TACTICAL_ROUTE)) {
 
         const Sniper2_BehaviourParams_BTA_CreateTacticalRoute &xCTRParams = static_cast<const Sniper2_BehaviourParams_BTA_CreateTacticalRoute &>(xParams);
-        // RULE-EXCEPTION: R17, empty then-branch: the binary branches to the else arm with bOk=false
+        // RULE-EXCEPTION: R17, empty then-branch: the PDB puts the jmp over the else on line 103 and no code on 101-102
         if (xCTRParams.m_xStartPosition.ResolveToValue(*this, xAnyType, Asura_Any_Type::s_xEmpty) && xAnyType.CopyTo<Asura_Vector_3>(m_xStartPosition)) {
 
         }
@@ -105,7 +105,7 @@ bool Sniper2_Behaviour_BTA_CreateTacticalRoute::Activate()
 
             bOk = false;
         }
-        // RULE-EXCEPTION: R17, empty then-branch: the binary branches to the else arm with bOk=false
+        // RULE-EXCEPTION: R17, empty then-branch: the PDB puts the jmp over the else on line 113 and no code on 110-112
         if (xCTRParams.m_xDestinationPosition.ResolveToValue(*this, xAnyType, Asura_Any_Type::s_xEmpty) && xAnyType.CopyTo<Asura_Vector_3>(m_xDestinationPos)) {
 
 
