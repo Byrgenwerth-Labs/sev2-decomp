@@ -2045,8 +2045,8 @@ bool RayIntersectsCylinder(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_
 
 template <class T>
 void GetNearestPointOnLineSegment(const T &xLineStart, const T &xLineEnd, const T &xPoint, T &xNearestPoint);
+
 // match: 0x01471000
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <class T>
 inline void ResolveToPlane(const T &xPlaneNormal, const T &xVectorIn, T &xVectorOut)
 {
