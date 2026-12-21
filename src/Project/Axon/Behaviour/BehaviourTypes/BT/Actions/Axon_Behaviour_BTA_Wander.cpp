@@ -8,18 +8,18 @@
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Rendering/Asura_Font_System.h"
 #include "Debugging/Asura_DebugLineRender.h"
-
+#include "Core/Asura_Scheduler.h"
 // data: 0x01A3B0C8
 static const char *s_aszStateStrings[3] = {
     "WAITING_AT_POSITION",
     "MOVING_TO_POSITION",
     "MOVING_INTO_RANGE"
 };
-
-
-
-
-
+#include "Core/MetaElements/Asura_MetaTag_ReferenceList.h"
+#include "Rendering/Asura_Overlay_Quad.h"
+#include "Rendering/Asura_Render.h"
+#include "Rendering/Asura_Viewport.h"
+#include "Core/Axon_System.h"
 
 
 

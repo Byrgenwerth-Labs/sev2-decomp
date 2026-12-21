@@ -3160,3 +3160,12 @@ namespace Asura_Maths {
         }
     }
 }
+
+namespace Asura_Maths {
+// match: 0x00F313D0
+template <typename T>
+inline T Square(const T xValue)
+{
+    return xValue * xValue;
+}
+}
