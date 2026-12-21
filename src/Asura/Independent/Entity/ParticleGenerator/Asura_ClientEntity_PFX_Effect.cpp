@@ -24,14 +24,12 @@ Asura_ClientEntity_PFX_Effect::Asura_ClientEntity_PFX_Effect(unsigned short usCl
 }
 
 // match: 0x00E0B9D0
-// stop: incomplete: body not yet reconstructed
 const Asura_Vector_3 &Asura_ClientEntity_PFX_Effect::GetCurrentPosition() const
 {
     return m_xCurrentPosition;
 }
 
 // match: 0x00E0BA10
-// stop: incomplete: body not yet reconstructed
 const Asura_Matrix_3x3 &Asura_ClientEntity_PFX_Effect::GetCurrentOrientation() const
 {
     return m_xCurrentOrientation;
@@ -90,7 +88,6 @@ unsigned int Asura_ClientEntity_PFX_Effect::CreateEffect(const Asura_Vector_3 &x
 }
 
 // match: 0x00E0C790
-// stop: incomplete: body not yet reconstructed
 Asura_PFX_Effect_PostCreateFunctor_ClientEntity::Asura_PFX_Effect_PostCreateFunctor_ClientEntity(Asura_ClientEntity_PFX_Effect *pxEntity)
 {
     m_pxEntity = pxEntity;
