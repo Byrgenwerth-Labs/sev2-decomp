@@ -43,8 +43,8 @@ static float dbg_fDistToPlayerThreshold = 2.0f;
 
 
 
+
 // match: 0x01643BF0
-// Sniper2_ClientEntity_GhostImage::Sniper2_ClientEntity_GhostImage
 Sniper2_ClientEntity_GhostImage::Sniper2_ClientEntity_GhostImage(unsigned short uClassification)
     : Asura_Entity(uClassification, ASURA_GUID_UNREGISTERED), Asura_Entity_Renderable(uClassification), m_bIsVisible(false), m_bCanRender(false), m_bCopyAnim(true), m_bJustCreated(false)
 {

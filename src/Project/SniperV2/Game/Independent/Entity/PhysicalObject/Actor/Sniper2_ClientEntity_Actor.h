@@ -261,8 +261,8 @@ public:
     bool IsStealthKillingVictim() const;
     bool IsReloading() const;
     bool IsUsingItem(bool bFullyUsing, SNIPER2_WEAPON_TYPE eItemType) const;
+
     // match: 0x017123D0
-    // Sniper2_ClientEntity_Actor::IsChangeToRunAllowed
     bool IsChangeToRunAllowed() const { return m_fNoSpeedChangeTimer == 0.0f; }
     virtual void StartNoChangeToRunTimer(); // vtable +0xF8
     void SetCarryingBodyGuid(unsigned int uGuid);
@@ -282,8 +282,8 @@ public:
     float GetCurrentFarFocusDistance() const { return m_fCurrFarFocusDistance; }
     void UpdateFocusDistances();
     Sniper2_Fall_Type GetFallType() const;
+
     // match: 0x01714EF0
-    // Sniper2_ClientEntity_Actor::DoesFallAllowADSChange
     bool DoesFallAllowADSChange() { return m_fTimeFalling < s_fADSDropFallingTimeThreshold; }
     void SetCoverState(Sniper2_CoverState eState);
     bool IsBeginningExitCover() const;
@@ -451,8 +451,8 @@ public:
     bool IsResuscitating() const;
     void SetResuscitating(bool bResuscitating);
     unsigned int GetResuscitationTarget();
+
     // match: 0x0170DE60
-    // Sniper2_ClientEntity_Actor::SetResuscitationTarget
     void SetResuscitationTarget(unsigned int uGuid) { m_uResuscitationTarget = uGuid; }
     bool IsResuscitationComplete() const;
     void ClearResuscitationCompleteFlag();

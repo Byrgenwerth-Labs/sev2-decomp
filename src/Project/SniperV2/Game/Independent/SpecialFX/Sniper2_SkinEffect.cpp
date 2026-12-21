@@ -132,8 +132,8 @@ Sniper2_SkinEffect::~Sniper2_SkinEffect()
         Asura_PFX_System::DestroyEffect(m_uPFXEffectID);
     }
 }
+
 // match: 0x016964F0
-// Sniper2_SkinEffect::CreateFromBlueprint
 Sniper2_SkinEffect *Sniper2_SkinEffect::CreateFromBlueprint(const Asura_Blueprint &xBlueprint, Asura_Animation *const pxAnim) {
     if (pxAnim == NULL) {
 
@@ -630,8 +630,8 @@ bool Sniper2_SkinEffect::UpdateStatic() {
     return IsEffected();
 }
 
+
 // match: 0x01698100
-// Sniper2_SkinEffect::IsEffected
 bool Sniper2_SkinEffect::IsEffected() const
 {
     if (m_xParameters.m_eTransitionType == SNIPER2_SKIN_EFFECT_TRANSITION_PFXONLY) {
@@ -669,8 +669,8 @@ bool Sniper2_SkinEffect::IsEffected() const
     return false;
 }
 
+
 // match: 0x016982B0
-// Sniper2_SkinEffect::IsCompletelyEffected
 bool Sniper2_SkinEffect::IsCompletelyEffected() const
 {
     if (m_xParameters.m_eTransitionType != SNIPER2_SKIN_EFFECT_TRANSITION_PLANE) {
@@ -721,8 +721,8 @@ void Sniper2_SkinEffect::UpdateTransition()
 
 
 
+
 // match: 0x01698680
-// Sniper2_SkinEffect::Render
 void Sniper2_SkinEffect::Render(const Asura_Animation &xAnimation, const unsigned int uCamVisFlags, const unsigned int uRenderFlags) const {
 
     if (!Asura_SortedRender::IsTransparentPass()) {
