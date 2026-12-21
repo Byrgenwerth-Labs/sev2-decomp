@@ -42,7 +42,6 @@
 
 
 
-
 #include "Entity/Container/Asura_ServerEntity_Container.h"
 #include "Entity/Container/Asura_ClientEntity_Container.h"
 #include "Entity/Container/Asura_ServerContainerInstance.h"
@@ -64,6 +63,7 @@
 #include "Core/Asura_Maths.h"
 #include "Network/Asura_Message.h"
 #include "Core/Axon_Brain.h"
+#include "Core/Axon_Messages.h"
 #include "Entity/PhysicalObject/Asura_ServerEntity_PhysicalObject.h"
 #include "Entity/StaticMessages/PhysicalObject/Asura_Message_ApplyForce_Linear.h"
 #include "Entity/ASURA_ENTITY_EVENT.h"
@@ -2439,52 +2439,52 @@ void Asura_ServerEntity_Container::ShutdownAndDestroyBrain()
     }
     m_bHasBrain = false;
 }
-#if 0
+// match: 0x00F2BC00
 Axon_Brain *Asura_ServerEntity_Container::CreateBrain()
 {
-
-
     SetBrainInterface(new Asura_Container_BrainInterface(*this));
     if (GetBrainInterface()) {
+
         return new Axon_Brain(*GetBrainInterface());
+
     }
     return NULL;
 }
 // match: 0x00F2BD40
 void Asura_ServerEntity_Container::DestroyBrain(Axon_Brain *pxBrain)
 {
-    if (pxBrain != NULL) {
-        pxBrain->~Axon_Brain();
-        return;
-    }
+    delete pxBrain;
 }
 // match: 0x00F2BDF0
 void Asura_ServerEntity_Container::SetBrainActive(const bool bActive)
 {
     if (GetBrain()) {
+
+
         Asura_Message xTempMessage;
-        Asura_Mem::Set(&xTempMessage, 0, 32u);
+        Asura_Mem::Set(&xTempMessage, 0, sizeof(Asura_Message));
         xTempMessage.SetToGuid(GetGuid());
         xTempMessage.SetFromGuid(GetGuid());
+        xTempMessage.SetMsgID(static_cast<unsigned short>(bActive ? ASURA_MSG_ACTIVATE : ASURA_MSG_DEACTIVATE));
         GetBrain()->DoHandleMessage(&xTempMessage);
     }
 }
 // match: 0x00F2BF00
 void Asura_ServerEntity_Container::SetBrainPaused(const bool bPaused)
 {
-    Asura_Message *pxMessage;
-    Axon_Msg_Set_Paused *pxData;
     if (GetBrain()) {
-        pxMessage = Asura_Network::CreateMessage(42, 8u, 0, NULL);
-        if (pxMessage != NULL) {
-            pxData = pxMessage->GetData();
+
+        Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_AXON_SET_PAUSED, sizeof(Axon_Msg_Set_Paused), 0, NULL);
+        if (pxMessage) {
+
+            Axon_Msg_Set_Paused *pxData = static_cast<Axon_Msg_Set_Paused *>(pxMessage->GetData());
             pxData->m_bPause = bPaused;
             GetBrain()->DoHandleMessage(pxMessage);
             Asura_Network::DestroyMessage(pxMessage);
         }
     }
 }
-// match: 0x00F2BFC0
+#if 0
 bool Asura_ServerEntity_Container::CalculateLinkToBlock(const unsigned int uUniqueID, const Asura_Container &xContainer)
 {
 
