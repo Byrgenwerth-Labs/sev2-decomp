@@ -297,8 +297,8 @@ Asura_CollectionNode_DoublyLinkedList_Base<T>::Asura_CollectionNode_DoublyLinked
     : m_pxData(0), m_pxPrevious(0), m_pxNext(0)
 {
 }
-// match: 0x00C94040
 
+// match: 0x00C94040
 template<class T>
 Asura_CollectionNode_DoublyLinkedList<T>::Asura_CollectionNode_DoublyLinkedList(typename Asura_ListArgument<T>::Type xData)
     : m_xData(xData)
@@ -350,9 +350,9 @@ public:
     {
         Clear();
     }
-
     bool PopBack();
     // PopFront defined below on its PDB line (640)
+    // match: 0x00C98E60
     bool Erase(Iterator &xIterator)
     {
         NodeBaseType *pxCurrentNode = xIterator.GetCurrentNode();
@@ -556,8 +556,8 @@ private:
 
 
 
-
 public:
+    // match: 0x00C98D20
     bool PushBack(typename Asura_ListArgument<T>::Type xData)
     {
         NodeBaseType *pxNewNode = InsertBetweenNodes(m_xBackSentinel.GetPrevious(), &m_xBackSentinel, xData);

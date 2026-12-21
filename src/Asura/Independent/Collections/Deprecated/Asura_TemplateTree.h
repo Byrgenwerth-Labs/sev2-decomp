@@ -1798,7 +1798,6 @@ void Asura_TemplateTree_Iterator<T1, T2, T3>::FillItemArray(Asura_TemplateTree_N
 
 
 
-
 // match: 0x00F39520
 template <typename T1, typename T2, typename T3>
 Asura_TemplateTree_ConstIterator<T1, T2, T3>::Asura_TemplateTree_ConstIterator(const Asura_TemplateTree<T1, T2, T3> &xTree)
@@ -1806,6 +1805,7 @@ Asura_TemplateTree_ConstIterator<T1, T2, T3>::Asura_TemplateTree_ConstIterator(c
 {
     Begin();
 }
+// match: 0x00F395B0
 template <typename T1, typename T2, typename T3>
 Asura_TemplateTree_ConstIterator<T1, T2, T3>::~Asura_TemplateTree_ConstIterator()
 {

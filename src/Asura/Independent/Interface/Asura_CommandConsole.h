@@ -205,7 +205,6 @@ public:
                 unsigned int uBfrSize;
             };
         };
-
         ~Var();
         void SetData(wchar_t *);
         void SetData(float *);
@@ -217,6 +216,7 @@ public:
         unsigned int GetRestrictions() const { return m_uRestrictions; }
         Var *GetNext() const { return m_pxNext; }
         const wchar_t *GetName() const;
+        // match: 0x0100BAE0
         const char *GetHelpText() const { return m_szDesc; }
         TYPE GetType() const { return m_eType; }
         Asura_CommandConsole::REMOVE GetRemoveType() const { return m_eRemove; }
@@ -331,7 +331,6 @@ public:
     };
 
     class DVS_Item;
-
     static void EarlyInitialise();
     static void LateInitialise();
     static void Shutdown();
@@ -339,6 +338,7 @@ public:
     static void Update();
     static void UpdatePostRender();
     static void SetOpen(const bool);
+    // match: 0x00D83A90
     static bool IsOpen() { return s_bShowDVS; }
     static bool ShouldCollapse();
     static const wchar_t *GetSelectedPath() { return s_wszSelectedPath; }

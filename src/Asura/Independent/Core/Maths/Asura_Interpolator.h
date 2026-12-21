@@ -223,10 +223,10 @@ protected:
 };
 
 
-
 class Asura_Interpolator_Slerp : public Asura_Interpolator<Asura_Quat> {
     typedef Asura_Interpolator<Asura_Quat> PARENT;
 public:
+    // match: 0x00E4C980
     Asura_Interpolator_Slerp(const Asura_Quat &xInitialValue) : PARENT(xInitialValue) { }
     static Asura_Quat Interpolate(const Asura_Quat &xValue0, const Asura_Quat &xValue1, const float fParametric);
     static Asura_Quat Interpolate(const Asura_Quat &xValue0, const Asura_Quat &xValue1, const float fParametric, Asura_Interpolate::CURVE_TYPE eCurveType);

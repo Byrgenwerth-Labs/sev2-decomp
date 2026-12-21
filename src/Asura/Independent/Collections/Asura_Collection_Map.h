@@ -16,7 +16,6 @@ template <typename T1, typename T2> class Asura_IteratorAdapter_KeyDataPair;
 template <typename T> class Asura_Iterator_RandomAccess;
 template <typename T1, typename T2, typename T3, typename T4> class Asura_Map_CompareKey;
 template <typename T1, typename T2> struct Asura_Pair_ReadFirst;
-
 // pdbx: class template (9 instances in PDB); trait-varying methods omitted
 template <typename T1, typename T2>
 class Asura_Collection_MultiMap : public Asura_Collection {
@@ -34,6 +33,7 @@ public:
     typedef Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> Iterator;
     typedef Asura_IteratorAdapter_KeyDataPair<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, const T2> ConstIterator;
     typedef Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > > SaveIterator;
+    // match: 0x0104C970
     Asura_Collection_MultiMap(Asura_CollectionHelper_Allocation *pxAllocator = 0) : Asura_Collection(NULL), m_xMyCollection(pxAllocator) {}
     // match: 0x00D05AA0
     Asura_Collection_MultiMap(const unsigned int uCapacity, Asura_CollectionHelper_Allocation *pxAllocator = 0) : Asura_Collection(NULL), m_xMyCollection(uCapacity, pxAllocator) {}

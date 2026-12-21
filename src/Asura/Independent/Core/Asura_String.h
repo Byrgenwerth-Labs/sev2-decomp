@@ -434,13 +434,13 @@ public:
     {
         Append(cSource);
     }
-
     void operator+=(const Asura_Vector_3 &);
     void operator+=(const unsigned int);
     void operator+=(const int);
     void operator+=(const unsigned __int64);
     void operator+=(const __int64);
     void operator+=(const Asura_String &);
+    // match: 0x00C0DCC0
     void operator+=(const char *szSource) { if (szSource != NULL) { Append(szSource, static_cast<int>(strlen(szSource))); } }
 
 
