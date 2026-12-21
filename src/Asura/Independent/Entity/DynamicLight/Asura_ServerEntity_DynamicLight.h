@@ -3,6 +3,7 @@
 #include "Core/Asura_Graph.h"
 #include "Entity/Asura_Entity.h"
 #include "Shadows/Asura_Shadow_System.h"
+#include "SpecialFX/Asura_Corona_System.h"
 
 class Asura_Any_Type;
 class Asura_Chunk_Memory_Stream;
@@ -16,7 +17,6 @@ class Asura_ServerEntity_DynamicLight_State;
 class Asura_Vector_3;
 
 // guess: ASURA_DYNAMICLIGHT_TYPE: read by 7 modules; narrowest common header (7 readers)
-// pdbx: 0x156E2, 4 bytes
 enum ASURA_DYNAMICLIGHT_TYPE {
     ASURA_DYNAMICLIGHT_PHOTON = 0,
     ASURA_DYNAMICLIGHT_PROJECTOR = 1,
@@ -25,7 +25,26 @@ enum ASURA_DYNAMICLIGHT_TYPE {
     ASURA_DYNAMICLIGHT_SUNLIGHT = 4,
 };
 
-// pdbx: 0x1579D, 356 bytes
+// guess: the unnamed flags enum of m_uFlags; the PDB names no tag
+enum {
+    ASURA_DYNAMICLIGHTFLAG_SHOWVOLUME = 1,
+    ASURA_DYNAMICLIGHTFLAG_MOVING = 2,
+    ASURA_DYNAMICLIGHTFLAG_PARALLELPROJECTION = 4,
+    ASURA_DYNAMICLIGHTFLAG_GRAPHISLOOPED = 8,
+    ASURA_DYNAMICLIGHTFLAG_USEGRAPHCOLOUR = 16,
+    ASURA_DYNAMICLIGHTFLAG_USEGRAPHRANGE = 32,
+    ASURA_DYNAMICLIGHTFLAG_USEGRAPHFLICKER = 64,
+    ASURA_DYNAMICLIGHTFLAG_USESTROBE = 128,
+    ASURA_DYNAMICLIGHTFLAG_USEMASTERORIENT = 256,
+    ASURA_DYNAMICLIGHTFLAG_HASCORONA = 512,
+    ASURA_DYNAMICLIGHTFLAG_DONTFADECORONAWITHDIST = 1024,
+    ASURA_DYNAMICLIGHTFLAG_USECUSTOMLIGHTVOLUME = 2048,
+    ASURA_DYNAMICLIGHTFLAG_ACTIVEATSTART = 4096,
+    ASURA_DYNAMICLIGHTFLAG_USEPHOTONLIMITINGANGLES = 16384,
+    ASURA_DYNAMICLIGHTFLAG_CORONAUSESMODLINKING = 32768,
+    ASURA_DYNAMICLIGHTFLAG_WORLDSPACECLV = 65536,
+};
+
 class Asura_DynamicLight_Parameters {
 public:
     /* 0x0000 */ ASURA_DYNAMICLIGHT_TYPE m_eType;
@@ -89,28 +108,7 @@ public:
     void CopyToThis(const Asura_DynamicLight_Parameters &xParams, bool bLightType, bool bPosOrient, bool bFadeAndFalloff, bool bMovement, bool bColourAndFlicker, bool bShadows, bool bSpecialFX);
 };
 
-// pdbx: 0x157E0, 16 bytes
-class Asura_Message_DynamicLight_ClientUpdate {
-public:
-    void FillInLight(const Asura_ServerEntity_DynamicLight_State &xState);
-    void FillOutLight(Asura_ServerEntity_DynamicLight_State &xState) const;
-    static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
-    static void RegisterFields(Asura_NetMsg *pxNetMsg);
-    static unsigned char GetNumFields();
-private:
-    unsigned char PackColour(float fCol) const;
-    float UnpackColour(unsigned char ucCol) const;
-    /* 0x0000 */ char m_cGraphFade;
-    /* 0x0001 */ unsigned char m_ucDestR;
-    /* 0x0002 */ unsigned char m_ucDestG;
-    /* 0x0003 */ unsigned char m_ucDestB;
-    /* 0x0004 */ float m_fDestIntensity;
-    /* 0x0008 */ float m_fDestRange;
-    /* 0x000C */ float m_fFadeDuration;
-};
-
 // guess: Asura_ServerEntity_DynamicLight_State: out-of-line functions in Asura_ServerEntity_DynamicLight.cpp (7)
-// pdbx: 0x157CC, 88 bytes
 class Asura_ServerEntity_DynamicLight_State {
 public:
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
@@ -154,7 +152,387 @@ public:
     /* 0x0054 */ float m_fCurrentBaseRange;
 };
 
-// pdbx: 0x157BD, 484 bytes, vtable 0x0194A748
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline Asura_DynamicLight_Parameters::Asura_DynamicLight_Parameters()
+{
+
+    m_eType = ASURA_DYNAMICLIGHT_PHOTON;
+    m_uFlags = ASURA_DYNAMICLIGHTFLAG_ACTIVEATSTART | ASURA_DYNAMICLIGHTFLAG_USEMASTERORIENT | ASURA_DYNAMICLIGHTFLAG_GRAPHISLOOPED;
+    m_xPosition.Zero();
+    m_xOrientation.Identity();
+    m_fFadeoutStart = 100.0f;
+    m_fFadeoutDist = 10.0f;
+
+    for (int i = 0; i < 3; i++) {
+
+        m_abSwing[i] = false;
+    }
+    float fInitValue = Asura_Maths::DegToRad(10.0f);
+    m_xRotSpeed = Asura_Euler_3(fInitValue, fInitValue, fInitValue);
+    m_xSwingDist = Asura_Euler_3(fInitValue, fInitValue, fInitValue);
+
+    m_fRotationOffset = 0.0f;
+    m_fPhotonRange = 10.0f;
+    m_xLightVolumeOrient.Identity();
+    m_uTextureHash = 0;
+    m_uDetailTextureHash = 0;
+    m_xProjCubeTextureID = 0;
+    m_xProjCubeBlurredTextureID = 0;
+    m_fProjCubeLerpDist = 5.0f;
+    m_fDetailTextureScaleX = 4.0f;
+    m_fDetailTextureScaleY = 4.0f;
+    m_fMinRange = 0.0f;
+    m_fMaxRange = 15.0f;
+    m_fFoV = Asura_Maths::Deg90 / 2.0f;
+    m_fInnerFoV = Asura_Maths::Deg90 / 4.0f;
+    m_fScale = 1.0f;
+    m_fAspect = 1.0f;
+    m_uMasterEntity = ASURA_GUID_UNREGISTERED;
+    m_uAttachedLightShaft = ASURA_GUID_UNREGISTERED;
+    m_xOffsetFromMaster.Zero();
+    m_uMasterMarker = 0;
+    m_xShadowParams.m_uFlags = 0;
+    m_fCoronaRadius = 1.0f;
+    m_fCoronaVolumetricDepthScale = Asura_Corona_System::GetDefaultVolumetricDepthScale();
+    m_uCoronaTextureHash = 0;
+    m_fFalloffInnerRatio = 0.0f;
+    m_fFalloffPower = 1.0f;
+    m_fBaseIntensity = 1.0f;
+    m_fBaseR = 1.0f;
+    m_fBaseG = 1.0f;
+    m_fBaseB = 1.0f;
+    m_fGraphDuration = 10.0f;
+    m_fGraphTimerOffset = 0.0f;
+    m_fStrobeMinTimeOff = 1.0f;
+    m_fStrobeMaxTimeOff = 1.0f;
+    m_fStrobeMinTimeOn = 1.0f;
+    m_fStrobeMaxTimeOn = 1.0f;
+
+    m_fUScrollSpeed = 0.0f;
+    m_fVScrollSpeed = 0.0f;
+    m_fUScrollRange = 0.0f;
+    m_fVScrollRange = 0.0f;
+
+    m_fLimitingAngleInner = Asura_Maths::Deg180;
+    m_fLimitingAngleOuter = Asura_Maths::DegToRad(200.0f);
+
+
+    m_xColourRangeGraph.Initialise(16, Asura_RGBA(1.0f, 1.0f, 1.0f, 1.0f), Asura_RGBA(1.0f, 1.0f, 1.0f, 1.0f), 0.0f, 1.0f);
+    m_xFlickerGraph.Initialise(16, 0.0f, 0.0f, 0.0f, 1.0f);
+}
+
+// match: 0x00DB1460
+inline Asura_DynamicLight_Parameters::~Asura_DynamicLight_Parameters()
+{
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x0194A748
 class Asura_ServerEntity_DynamicLight : public Asura_Entity_Server {
 public:
     Asura_ServerEntity_DynamicLight(unsigned short usClassification, unsigned int uGuid);
@@ -162,21 +540,42 @@ public:
     static void CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
     static void ExtractParamsFromChunkStream(Asura_DynamicLight_Parameters &xParams, Asura_Chunk_Stream &xStream, unsigned int uVersion);
     static void WriteParamsToChunkStream(const Asura_DynamicLight_Parameters &xParams, Asura_Chunk_Stream &xStream);
+
+
+
     const Asura_DynamicLight_Parameters &GetParams() const;
+
+
     float CalculateSquaredDistanceTo(const Asura_Vector_3 &xPosition) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual bool CanBeSavedToChunk() const;
+
+
+
+
+
+    // match: 0x00DB88C0
+    virtual bool CanBeSavedToChunk() const { return true; }
     static Asura_ServerEntity_DynamicLight *FindEntity(unsigned int);
+
     static const Asura_Hashed_List<Asura_ServerEntity_DynamicLight> *GetList();
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     virtual void Update();
-    virtual bool GetHasCreateMessage() const;
+
+
+
+
+
+
+
+
+    // match: 0x00DB8900
+    virtual bool GetHasCreateMessage() const { return true; }
     virtual void MakeCreateMessage(unsigned int uRequestingClient, bool bSendGuaranteed);
     void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
     virtual void MakeClientUpdateMessage();
-    static const unsigned int DYNLIGHT_CHUNK_VERSION;
+    static const unsigned int DYNLIGHT_CHUNK_VERSION = 17;
 protected:
     virtual ~Asura_ServerEntity_DynamicLight();
     /* 0x0028 */ Asura_DynamicLight_Parameters m_xParams;
@@ -185,4 +584,46 @@ private:
     static Asura_Hashed_List<Asura_ServerEntity_DynamicLight> s_xList;
 public:
     typedef Asura_Entity_Server PARENT;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+class Asura_Message_DynamicLight_ClientUpdate {
+public:
+    void FillInLight(const Asura_ServerEntity_DynamicLight_State &xState);
+    void FillOutLight(Asura_ServerEntity_DynamicLight_State &xState) const;
+    static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
+    static void RegisterFields(Asura_NetMsg *pxNetMsg);
+
+
+
+
+    // match: 0x00DBBD90
+    static unsigned char GetNumFields() { return 7; }
+private:
+
+    // match: 0x00DBB5C0
+    unsigned char PackColour(float fCol) const { return static_cast<unsigned char>(Asura_Maths::ClampToRange(Asura_Maths::FloatToInt_Near(fCol * 255.0f), 0, 255)); }
+    // match: 0x00DBB990
+    float UnpackColour(unsigned char ucCol) const { return ucCol / 255.0f; }
+    /* 0x0000 */ char m_cGraphFade;
+    /* 0x0001 */ unsigned char m_ucDestR;
+    /* 0x0002 */ unsigned char m_ucDestG;
+    /* 0x0003 */ unsigned char m_ucDestB;
+    /* 0x0004 */ float m_fDestIntensity;
+    /* 0x0008 */ float m_fDestRange;
+    /* 0x000C */ float m_fFadeDuration;
 };
