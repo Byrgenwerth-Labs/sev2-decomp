@@ -31,6 +31,56 @@ enum SNIPER2_SKU {
     SNIPER2_NUM_SKUS = 3
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Sniper2_Core {
 public:
     static void EarlyInitialise();
@@ -38,10 +88,14 @@ public:
     static void Reset();
     static void Shutdown();
     static bool MainLoop();
-    static void RequestState(SNIPER2_GAMESTATE_ID);
-    static SNIPER2_GAMESTATE_ID GetGamestate();
-    static SNIPER2_GAMESTATE_ID GetPendingGamestate();
-    static void ForbidLeavingVoidState(bool);
+    // match: 0x014E6F10
+    static void RequestState(SNIPER2_GAMESTATE_ID eNewState) { s_ePendingGameState = eNewState; }
+    static SNIPER2_GAMESTATE_ID GetGamestate() { return s_eGameState; }
+    static SNIPER2_GAMESTATE_ID GetPendingGamestate() { return s_ePendingGameState; }
+
+
+    static void ForbidLeavingVoidState(bool bForbid) { s_bForbidLeavingVoid = bForbid; }
+
     static void InitialiseNetwork();
     static void ShutdownNetwork();
     static void GetHDRSettingsFromBP();
@@ -52,20 +106,37 @@ public:
     static void SetDoFFSFXFocusDistances(const unsigned int, const float *);
     static void SetPausedFSFX(bool);
     static void RestartLevel();
-    static void RequestQuit();
-    static bool HasQuitBeenRequested();
-    static const char *GetLevelDir();
-    static const char *GetLevelExt();
+
+
+
+
+
+
+
+
+
+
+
+
+
+    static void RequestQuit() { RequestState(SNIPER2_GAMESTATE_SHUTTING_DOWN); }
+    static bool HasQuitBeenRequested() { return s_bReadyToQuit; }
+
+    static const char *GetLevelDir() { return Platform_GetLevelDir(); }
+    static const char *GetLevelExt() { return Platform_GetLevelExt(); }
     // match: 0x01673940
     static Asura_FSFX_Handler *GetFSFXHandler() { return s_pxFSFXHandler; }
     static unsigned int GetFreeMem();
     static void BeginFileLoadCallback(const char *);
     static void EndFileLoadCallback(bool);
     static void QuitToFrontEnd();
-    static bool GetIsToFrontEndFromInGame();
+
+
+    // match: 0x01655330
+    static bool GetIsToFrontEndFromInGame() { return s_bIsToFrontEndFromInGame; }
     static void SetToFrontEndFromInGame(bool);
-    static float GetPadRemovalTimer();
-    static float GetMaxPadRemovalTime();
+    static float GetPadRemovalTimer() { return s_fPadRemovalTimer; }
+    static float GetMaxPadRemovalTime() { return s_fMaxPadRemovalTime; }
 private:
     static void InitialiseLanguage();
     static void EnterState_DevelopmentFrontEnd();
