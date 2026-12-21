@@ -1467,40 +1467,40 @@ unsigned int Asura_ServerNode_SpawnController::GetInPlayGuid(const int iIndex) c
 // match: 0x00DFEE80
 void Asura_ServerNode_SpawnController::ReallocateSpawneeArray(const int iSize)
 {
-    if (iSize == 0) {
+    if (iSize == 0)
+    {
         m_iInPlayArraySize = 0;
         delete[] m_pxInPlayGuids;
         m_pxInPlayGuids = NULL;
         m_iInPlayCount = 0;
-        return;
     }
-    enum { ARRAY_ROUNDUP_SIZE = 4 };
-    const int iRoundedUpSize = ((iSize - 1) / ARRAY_ROUNDUP_SIZE + 1) * ARRAY_ROUNDUP_SIZE;
-    if (iRoundedUpSize == m_iInPlayArraySize) {
-        return;
-    }
-    unsigned int *pxNewArray = new unsigned int[iRoundedUpSize];
-    if (m_pxInPlayGuids != NULL) {
-        for (int i = 0; i < m_iInPlayCount && i < iRoundedUpSize; i++) {
-            pxNewArray[i] = m_pxInPlayGuids[i];
+    else
+    {
+
+        enum { ARRAY_ROUNDUP_SIZE = 4 };
+
+        const int iRoundedUpSize = ((iSize / ARRAY_ROUNDUP_SIZE) + 1) * ARRAY_ROUNDUP_SIZE;
+        if (iRoundedUpSize == m_iInPlayArraySize)
+        {
+            return;
         }
+
+        unsigned int *pxNewArray = new unsigned int[iRoundedUpSize];
+
+        if (m_pxInPlayGuids != NULL)
+        {
+            for (int i = 0; i < m_iInPlayCount && i < iRoundedUpSize; i++)
+            {
+                pxNewArray[i] = m_pxInPlayGuids[i];
+            }
+        }
+
+        m_iInPlayArraySize = iRoundedUpSize;
+        delete[] m_pxInPlayGuids;
+        m_pxInPlayGuids = pxNewArray;
+        m_iInPlayCount = Asura_Maths::Min(m_iInPlayCount, m_iInPlayArraySize);
     }
-    m_iInPlayArraySize = iRoundedUpSize;
-    delete[] m_pxInPlayGuids;
-    m_pxInPlayGuids = pxNewArray;
-    m_iInPlayCount = Asura_Maths::Min(m_iInPlayCount, m_iInPlayArraySize);
 }
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x00DFF080
 void Asura_ServerNode_SpawnController::DoRenderDebugInfo()
