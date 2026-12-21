@@ -10,7 +10,7 @@ class Axon_Brain;
 class Axon_Project_Brain;
 
 // guess: Sniper2_Behaviour_BTA_ReactToGrenade: out-of-line functions in Sniper2_Behaviour_BTA_ReactToGrenade.cpp (21)
-// pdbx: 0x23E29, 92 bytes, vtable 0x019CD610
+// vtable: 0x019CD610
 class Sniper2_Behaviour_BTA_ReactToGrenade : public Axon_Behaviour_BTA_Base {
 public:
     enum State {
@@ -56,5 +56,5 @@ protected:
     /* 0x0050 */ Asura_Vector_3 m_xDirectionToAvoid;
 private:
     Axon_Project_Brain &GetProjectBrain();
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 2;
 };

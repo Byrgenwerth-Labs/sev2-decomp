@@ -70,9 +70,9 @@ public:
     virtual bool GetAnimMovementOffset(Asura_Vector_3 &xPosition, Asura_Quat &xOrientQ) const;
 
 
-
     virtual void GetPhysicsObjectType(int &iType) const;
     virtual void SetPhysicsObjectType(const int iType);
+    // match: 0x00EE7E00
     virtual void EnablePhysicsCollisions(const bool bEnable) {}
 
     virtual bool GetBoundingBox(Asura_Bounding_Box &xBB) const;

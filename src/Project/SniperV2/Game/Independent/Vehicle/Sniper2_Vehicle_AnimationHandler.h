@@ -8,7 +8,6 @@ class Asura_Message;
 class Asura_Vector_3;
 class Sniper2_ClientEntity_Vehicle;
 class Sniper2_Vehicle_BoneDataModifier_Tracks;
-
 // vtable: 0x01A10DFC
 class Sniper2_Vehicle_AnimationHandler {
 public:
@@ -21,9 +20,11 @@ public:
     virtual void Update(); // vtable +0x14
     virtual void Render() const; // vtable +0x18
     virtual void HandleMessage(const Asura_Message *pxMessage); // vtable +0x1C
+    // match: 0x017C1DF0
     Asura_Animation *GetAnimation() { return m_pxAnimation; }
     // match: 0x017D3130
     virtual void DestroyBoneDataModifiers() {} // vtable +0x20
+    // match: 0x017C1E30
     Sniper2_ClientEntity_Vehicle &GetOwnerVehicle() { return m_xOwnerVehicle; }
     virtual void RenderDebugInfo(); // vtable +0x24
 protected:
@@ -32,7 +33,6 @@ protected:
     /* 0x000C */ unsigned int m_uOwnerGuid;
     /* 0x0010 */ unsigned int m_uSkinHash;
 };
-
 // vtable: 0x01A10F64
 class Sniper2_Vehicle_BoneDataModifier : public Asura_Animation_BoneDataModifier {
 public:

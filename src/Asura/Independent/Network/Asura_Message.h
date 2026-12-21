@@ -475,9 +475,8 @@ inline const void *Asura_Message::GetData() const
     return m_pData;
 }
 // match: 0x00DA7500
-// stop: out-of-class header definition emits a __LINE__Var static; the in-class original (asura_message.h:476) pushes the literal 477
-inline void *Asura_Message::GetData() // Asura_Message::GetData
-{
+// stop: the target pushes the literal __LINE__ 477, which VC9 -ZI emits for a body defined in its class (the original's class body held lines 476..479); this out-of-class definition emits a __LINE__Var static
+inline void *Asura_Message::GetData() {
     ASURA_ASSERT(m_bAllocatedOwnData, "returning non-const ptr to data we don't own");
     return m_pData;
 }
@@ -486,11 +485,11 @@ inline unsigned int Asura_Message::GetDataSize() const
 {
     return m_uDataSize;
 }
-
 inline void Asura_Message::SetMsgID(unsigned short usMsgID)
 {
     m_usMsgID = usMsgID;
 }
+// match: 0x00BCA6C0
 inline unsigned short Asura_Message::GetMsgID() const
 {
     return m_usMsgID;
@@ -500,6 +499,7 @@ inline void Asura_Message::SetEntityClassification(unsigned short usEntityClassi
 {
     m_usEntityClassification = usEntityClassification;
 }
+// match: 0x00D6DCB0
 inline unsigned short Asura_Message::GetEntityClassification() const
 {
     return m_usEntityClassification;

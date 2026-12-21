@@ -31,7 +31,7 @@ class Sniper2_Inventory_System;
 
 
 
-
+// vtable: 0x019EA2E8
 class Sniper2_ServerVehicle_ArmouredCar : public Sniper2_ServerEntity_Vehicle {
 
 
@@ -59,7 +59,7 @@ public:
     virtual void SetTargetTurnDirection(Asura_Vector_3 &xTurnDir) { m_xTargetTurnDirection = xTurnDir; }
     // match: 0x015F47B0
     virtual const Asura_Vector_3 &GetTargetTurnDirection() const { return m_xTargetTurnDirection; }
-    static Sniper2_ServerVehicle_ArmouredCar *FindEntity(unsigned int uGUID);
+    static Sniper2_ServerVehicle_ArmouredCar *FindEntity(unsigned int);
     static const Asura_Hashed_List<Sniper2_ServerVehicle_ArmouredCar> *GetList();
     void GetTurretPivotPosition(Asura_Vector_3 &xPosition) const;
     Sniper2_InventoryWeapon_RangedWeapon *GetSecondaryGun();

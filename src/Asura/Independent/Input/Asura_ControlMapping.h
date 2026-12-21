@@ -39,6 +39,7 @@ private:
 
 public:
     Asura_ControlMapping(const Asura_ControlMappingSetup &);
+    // match: 0x00FF9F70
     Asura_ControlMapping(const float fScale) { m_fScale = fScale; m_pxNextMapping = NULL; m_pxOwner = NULL; m_uFlags = 0u; }
     // match: 0x00FF74D0
     virtual ~Asura_ControlMapping() { delete m_pxNextMapping; }
@@ -74,7 +75,6 @@ public:
     static const unsigned int uCURRENT_CHUNK_VERSION;
     virtual void WriteToChunkStream(Asura_Chunk_Stream &) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &);
-
 protected:
     float m_fScale;
     Asura_ControlMapping *m_pxNextMapping;

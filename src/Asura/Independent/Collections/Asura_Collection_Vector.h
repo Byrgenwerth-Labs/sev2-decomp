@@ -184,8 +184,6 @@ public:
 
 
 
-
-
     // match: 0x00D227B0
     unsigned int GetSize() const { return m_uSize; }
     // match: 0x00D27040
@@ -198,11 +196,13 @@ public:
     Iterator GetBegin();
     ConstIterator GetEnd() const;
     Iterator GetEnd();
-
     // match: 0x011796E0
     const T *GetBack() const { return (m_uSize == 0) ? NULL : &m_pxData[m_uSize - 1]; }
+    // match: 0x01179660
     T *GetBack() { return (m_uSize == 0) ? NULL : &m_pxData[m_uSize - 1]; }
+    // match: 0x011797D0
     const T *GetFront() const { return (m_uSize == 0) ? NULL : m_pxData; }
+    // match: 0x00C97EC0
     T *GetFront() { return (m_uSize == 0) ? NULL : m_pxData; }
     bool FindIndex(ParamType xTarget, unsigned int &uIndex) const;
     bool Contains(ParamType xTarget) const;
@@ -239,13 +239,13 @@ private:
 
 
 
-
     // match: 0x00D23020
     T *GetPointerToBegin() { return m_pxData; }
     // match: 0x00D04420
     T *GetPointerToEnd() { return m_pxData + m_uSize; }
     // match: 0x00D243D0
     const T *GetPointerToBegin() const { return m_pxData; }
+    // match: 0x0104AFB0
     const T *GetPointerToEnd() const { return m_pxData + m_uSize; }
 };
 
@@ -805,7 +805,6 @@ inline T *Asura_Collection_Vector<T>::ElementDestructor(T *pxArray, const unsign
     pxData->~T();
     return pxData;
 }
-
 // match: 0x00D03FE0
 template <class T>
 inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>::GetEnd()
@@ -813,7 +812,8 @@ inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>:
     return Asura_CollectionIterator_Factory<Iterator>::Create(*this, GetPointerToEnd());
 }
 template <class T>
-inline typename Asura_Collection_Vector<T>::ConstIterator Asura_Collection_Vector<T>::GetEnd() const { return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this, GetPointerToEnd()); }// match: 0x00D04560
+inline typename Asura_Collection_Vector<T>::ConstIterator Asura_Collection_Vector<T>::GetEnd() const { return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this, GetPointerToEnd()); }
+// match: 0x00D04560
 template <class T>
 inline typename Asura_Collection_Vector<T>::Iterator Asura_Collection_Vector<T>::InsertIndexReturningIterator(const unsigned int uIndex, ParamType xData)
 {

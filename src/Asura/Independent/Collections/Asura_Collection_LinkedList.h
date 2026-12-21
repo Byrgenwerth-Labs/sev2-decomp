@@ -297,14 +297,14 @@ Asura_CollectionNode_DoublyLinkedList_Base<T>::Asura_CollectionNode_DoublyLinked
     : m_pxData(0), m_pxPrevious(0), m_pxNext(0)
 {
 }
-// Asura_DLC_Asset_TypeInfo instantiation.
+
+// match: 0x00C94040
 template<class T>
 Asura_CollectionNode_DoublyLinkedList<T>::Asura_CollectionNode_DoublyLinkedList(typename Asura_ListArgument<T>::Type xData)
     : m_xData(xData)
 {
     m_pxData = &m_xData;
 }
-
 template<class T> struct Asura_Collection_LinkedList_Param { typedef const T &Type; };
 template<> struct Asura_Collection_LinkedList_Param<unsigned int> { typedef const unsigned int Type; };
 template<class T> struct Asura_Collection_LinkedList_Param<T *> { typedef T *const Type; };
@@ -335,6 +335,7 @@ public:
     THIS_CLASS &operator=(const THIS_CLASS &);
     friend class Asura_ConstIterator_List<THIS_CLASS, DataType, NodeBaseType>;
     bool Insert(const DataType &);
+    // match: 0x00C92340
     bool Insert(Iterator &xIterator, typename Asura_ListArgument<T>::Type xData)
     {
         NodeBaseType *pxNewNode = InsertReturningNode(xIterator, xData);
@@ -343,16 +344,15 @@ public:
     }
     Iterator InsertReturningIterator(const DataType &);
 
-
     // match: 0x00C98CC0
     // Asura_DLC_Asset_TypeInfo instantiation.
     ~Asura_Collection_LinkedList()
     {
         Clear();
     }
-
     bool PopBack();
     // PopFront defined below on its PDB line (640)
+    // match: 0x00C98E60
     bool Erase(Iterator &xIterator)
     {
         NodeBaseType *pxCurrentNode = xIterator.GetCurrentNode();
@@ -434,6 +434,7 @@ private:
         return pxNewNode;
     }
     NodeBaseType *FindNode(const DataType &);
+    // match: 0x00C99940
     bool EraseNode(NodeBaseType *pxNode)
     {
         if (!pxNode || pxNode->IsSentinel()) {
@@ -452,7 +453,6 @@ private:
             return true;
         }
     }
-
 
 
 
@@ -556,8 +556,8 @@ private:
 
 
 
-
 public:
+    // match: 0x00C98D20
     bool PushBack(typename Asura_ListArgument<T>::Type xData)
     {
         NodeBaseType *pxNewNode = InsertBetweenNodes(m_xBackSentinel.GetPrevious(), &m_xBackSentinel, xData);

@@ -2321,7 +2321,6 @@ public:
         m_afBlueCoefficients[3] += fB * xNormal.z;
 
     }
-
     // match: 0x0101ECB0
     void ScaleCoefficientsForIrradiance()
     {
@@ -2343,7 +2342,8 @@ public:
         m_afBlueCoefficients[2] *= fConst2;
         m_afBlueCoefficients[3] *= fConst2;
     }
-    float operator[](unsigned int) const;    // match: 0x0101EB80
+    float operator[](unsigned int) const;
+    // match: 0x0101EB80
     float &operator[](unsigned int u)
     {
         return m_afCoefficient[u];
