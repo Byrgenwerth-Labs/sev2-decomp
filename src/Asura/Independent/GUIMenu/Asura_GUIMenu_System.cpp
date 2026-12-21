@@ -2052,9 +2052,9 @@ void Asura_GUIMenu_System::SetMenuPageActive(int iMenuPageIndex, bool bTF)
 
 void Asura_GUIMenu_System::SetMenuPageActiveByID(unsigned int uHashID, bool bTF)
 {
+    unsigned int i;
 
-
-    for (unsigned int i = 0; i < s_uMenuPageCount; i++) {
+    for (i = 0; i < s_uMenuPageCount; i++) {
 
         if (s_apxMenuPages[i] != NULL) {
 
@@ -2649,17 +2649,17 @@ Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::GetMenuPageByIndex(unsigned int u
 
 Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::GetMenuPageByID(unsigned int uHashID)
 {
-    unsigned int u;
     ASURA_ASSERT(uHashID != ASURA_HASH_ID_UNSET, "Asura_GUIMenu_System::GetMenuPageByID -  requested hash == ASURA_HASH_ID_UNSET");
-    u = 0u;
-    for (; u < Asura_GUIMenu_System::s_uMenuPageCount; u = u + 1) {
+
+    for (unsigned int u = 0; u < s_uMenuPageCount; u++) {
+
         ASURA_ASSERT(s_apxMenuPages[u], "menu page pointer is NULL");
-        if (Asura_GUIMenu_System::s_apxMenuPages[u] != NULL) {
-            if (Asura_GUIMenu_System::s_apxMenuPages[u]->GetID() == uHashID) {
-                return Asura_GUIMenu_System::s_apxMenuPages[u];
-            }
+        if (s_apxMenuPages[u] != NULL && s_apxMenuPages[u]->GetID() == uHashID) {
+
+            return s_apxMenuPages[u];
         }
     }
+
     return NULL;
 }
 
@@ -2667,31 +2667,31 @@ Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::GetMenuPageByID(unsigned int uHas
 
 bool Asura_GUIMenu_System::RemoveFromMenuList(Asura_GUIMenu_Menu_Page *pxMenuPage)
 {
-    // pdbx: partial lift (5 of 42 instructions unrecognised)
-    bool bCopy;
     unsigned int u;
-    bCopy = false;
-    u = 0u;
-    for (; u < Asura_GUIMenu_System::s_uMenuPageCount; u = u + 1) {
-        if (Asura_GUIMenu_System::s_apxMenuPages[u] == pxMenuPage) {
+    bool bCopy = false;
 
-            Asura_GUIMenu_System::s_apxMenuPages[u] = NULL;
-            // unrec +0x005F: mov byte ptr [eax + 0x1baafd0], 0
+    for (u = 0; u < s_uMenuPageCount; u++) {
+
+
+        if (s_apxMenuPages[u] == pxMenuPage) {
+
+            s_apxMenuPages[u] = NULL;
+            s_aucMenuPageUsageFlags[u] = 0;
             bCopy = true;
-            continue;
-        }
+        } else {
 
-        if (bCopy) {
 
-            // unrec +0x0082: mov dword ptr [eax*4 + 0x1bab06c], edx
-            // unrec +0x008F: mov dl, byte ptr [ecx + 0x1baafd0]
-            // unrec +0x0095: mov byte ptr [eax + 0x1baafcf], dl
-            Asura_GUIMenu_System::s_apxMenuPages[u] = NULL;
-            // unrec +0x00AC: mov byte ptr [eax + 0x1baafd0], 0
+            if (bCopy == true) {
+
+                s_apxMenuPages[u - 1] = s_apxMenuPages[u];
+                s_aucMenuPageUsageFlags[u - 1] = s_aucMenuPageUsageFlags[u];
+                s_apxMenuPages[u] = NULL;
+                s_aucMenuPageUsageFlags[u] = 0;
+            }
         }
     }
-    if (bCopy) {
-        Asura_GUIMenu_System::s_uMenuPageCount = Asura_GUIMenu_System::s_uMenuPageCount - 1;
+    if (bCopy == true) {
+        s_uMenuPageCount--;
     }
     return bCopy;
 }
@@ -2700,21 +2700,21 @@ bool Asura_GUIMenu_System::RemoveFromMenuList(Asura_GUIMenu_Menu_Page *pxMenuPag
 
 Asura_GUIMenu_Root *Asura_GUIMenu_System::FindRootObjectByID(unsigned int uHashID)
 {
-    Asura_GUIMenu_Menu_Page *pxMenuPage;
-    Asura_GUIMenu_Root *pxItem;
     unsigned int i;
-    pxItem = NULL;
+    Asura_GUIMenu_Root *pxItem = NULL;
+    Asura_GUIMenu_Menu_Page *pxMenuPage;
+
     ASURA_ASSERT(uHashID != ASURA_HASH_ID_UNSET, "Asura_GUIMenu_System::FindRootObjectByID -  requested hash == ASURA_HASH_ID_UNSET");
 
-    i = 0u;
-    for (; i < Asura_GUIMenu_System::s_uMenuPageCount; i = i + 1) {
-        if (Asura_GUIMenu_System::s_apxMenuPages[i]->GetID() == uHashID) {
+    for (i = 0; i < s_uMenuPageCount; i++) {
 
-            pxItem = Asura_GUIMenu_System::s_apxMenuPages[i];
+        if (s_apxMenuPages[i]->GetID() == uHashID) {
+
+            pxItem = s_apxMenuPages[i];
             break;
         }
 
-        pxMenuPage = Asura_GUIMenu_System::s_apxMenuPages[i];
+        pxMenuPage = s_apxMenuPages[i];
 
         pxItem = pxMenuPage->FindContainerItemByID(uHashID);
         if (pxItem != NULL) {
@@ -2725,86 +2725,85 @@ Asura_GUIMenu_Root *Asura_GUIMenu_System::FindRootObjectByID(unsigned int uHashI
 
     return pxItem;
 }
+
 // match: 0x00FB71F0
-// stop: incomplete: body not reconstructed
 
 Asura_GUIMenu_Widget_Base *Asura_GUIMenu_System::FindWidgetObjectByID(unsigned int uHashID)
 {
-    return 0;
+    Asura_GUIMenu_Root *pxRootObject = FindRootObjectByID(uHashID);
+    if (pxRootObject != NULL) {
+
+        unsigned int uType = pxRootObject->GetType();
+
+        if (uType < Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_BEGIN || uType > Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_PROJECT_SPECIFIC_WIDGET_END) {
 
 
-
-
-
-
-
-
-
-
-
-
-
+            return NULL;
+        }
+    }
+    return static_cast<Asura_GUIMenu_Widget_Base *>(pxRootObject);
 }
+
 // match: 0x00FB7280
-// stop: incomplete: body not reconstructed
 
 Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::FindParentMenuOfObjectID(unsigned int uHashID)
 {
-    return 0;
+    Asura_GUIMenu_Root *pxObject = FindRootObjectByID(uHashID);
+    Asura_GUIMenu_Menu_Page *pxFoundMenu = NULL;
+
+    while (pxFoundMenu == NULL && pxObject != NULL) {
 
 
 
+        pxObject = pxObject->GetParentObject();
 
+        if (pxObject != NULL) {
 
+            if (pxObject->GetType() == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_MENUPAGE) {
 
+                pxFoundMenu = static_cast<Asura_GUIMenu_Menu_Page *>(pxObject);
+                break;
+            }
+        }
+    }
 
-
-
-
-
-
-
-
-
-
-
+    return pxFoundMenu;
 }
 
 // match: 0x00FB7330
 
 Asura_GUIMenu_Root *Asura_GUIMenu_System::FindRootObjectOnMenuPage(unsigned int uMenuPageHashID, unsigned int uObjectHashID)
 {
-    Asura_GUIMenu_Menu_Page *pxMenuPage;
-    Asura_GUIMenu_Root *pxObject;
-    pxMenuPage = Asura_GUIMenu_System::GetMenuPageByID(uMenuPageHashID);
+    Asura_GUIMenu_Menu_Page *pxMenuPage = GetMenuPageByID(uMenuPageHashID);
     ASURA_ASSERT(pxMenuPage, "couldn't find menu page");
     if (pxMenuPage != NULL) {
-        pxObject = pxMenuPage->FindContainerItemByLocalNameHash(uObjectHashID, true);
+
+        Asura_GUIMenu_Root *pxObject = pxMenuPage->FindContainerItemByLocalNameHash(uObjectHashID, true);
         ASURA_ASSERT(pxObject, "couldn't find widget");
         return pxObject;
     }
     return NULL;
 }
+
 // match: 0x00FB7460
-// stop: incomplete: body not reconstructed
 
 int Asura_GUIMenu_System::FindExistingMenuPage(const unsigned int uNameHash)
 {
-    return 0;
+    int iRetVal = -1;
+
+    const unsigned int uMenuCount = GetCurrentMenuListCount();
+    for (unsigned int u = 0; u < uMenuCount; u++) {
+
+        if (s_apxMenuPages[u] != NULL && s_apxMenuPages[u]->GetNameHash() == uNameHash) {
 
 
+            iRetVal = u;
+        }
+    }
 
-
-
-
-
-
-
-
-
-
-
+    return iRetVal;
 }
+
 // match: 0x00FB7510
 
 void Asura_GUIMenu_System::SetControlMapIndexToUse(unsigned int uControllerIndex)
@@ -2812,26 +2811,25 @@ void Asura_GUIMenu_System::SetControlMapIndexToUse(unsigned int uControllerIndex
 
     ASURA_ASSERT(uControllerIndex < Platform_GetNumControlMaps(), "Asura_GUIMenu_System::SetControlMapIndexToUse - index passed isn't within the max controller range.");
 
-    if (uControllerIndex < Asura_GUIMenu_System::Platform_GetNumControlMaps()) {
+    if (uControllerIndex < Platform_GetNumControlMaps()) {
 
-        if (Asura_GUIMenu_System::s_bControlMapOnStack) {
+        if (s_bControlMapOnStack) {
 
-            Asura_ControlManager::RemoveOverrideControls(Asura_GUIMenu_System::s_uControlMapIndexInUse * 28 + Asura_GUIMenu_System::s_pxMenuControlMaps);
+            Asura_ControlManager::RemoveOverrideControls(&s_pxMenuControlMaps[s_uControlMapIndexInUse]);
         }
 
-        Asura_GUIMenu_System::s_uControlMapIndexInUse = uControllerIndex;
+        s_uControlMapIndexInUse = uControllerIndex;
 
-        if (Asura_GUIMenu_System::s_bControlMapOnStack) {
+        if (s_bControlMapOnStack) {
 
-            Asura_ControlManager::PushOverrideControls(Asura_GUIMenu_System::s_uControlMapIndexInUse * 28 + Asura_GUIMenu_System::s_pxMenuControlMaps);
-
-
+            Asura_ControlManager::PushOverrideControls(&s_pxMenuControlMaps[s_uControlMapIndexInUse]);
         }
     }
-}
-// match: 0x00FB7620
-// stop: incomplete: body not reconstructed
 
+}
+
+// match: 0x00FB7620
+// stop: incomplete: needs #include "Core/Asura_LocalisedText.h" and "Core/Asura_HashedLocalisedText.h"
 void Asura_GUIMenu_System::LoadMenuText(const char *szFilename, unsigned int uTextPageHash, int iLang, bool bReload)
 {
 
@@ -2929,6 +2927,8 @@ void Asura_GUIMenu_System::LoadMenuText(const char *szFilename, unsigned int uTe
 
 
 
+
+
 // match: 0x00FB7790
 
 void Asura_GUIMenu_System::StartTextInput(unsigned int uID, wchar_t *wszBuffer, unsigned int uBufferMaxChars, unsigned int &uCursorPosition, bool bClear, const wchar_t *wszMessage)
@@ -2952,12 +2952,12 @@ const char *Asura_GUIMenu_System::GetGenericAudioDataPath()
     return "GUIMenu\\GUIAudio.asr";
 }
 // match: 0x00FB78C0
-// stop: incomplete: body not reconstructed
-
+// stop: incomplete: needs #include "ChunkSystem/Asura_Chunk_Loaders.h"
 void Asura_GUIMenu_System::LoadGenericAudioData()
 {
 
 }
+
 
 // match: 0x00FB7920
 
@@ -3222,16 +3222,16 @@ void Asura_GUIMenu_System::SetVirtualResolution(float fWidth, float fHeight)
     Asura_GUIMenu_System::s_xVirtualScreenScale.Zero();
 }
 // match: 0x00FB8650
-
 bool Asura_GUIMenu_System::HasVirtualResolution()
 {
 
 
 
-    if (Asura_GUIMenu_System::s_xVirtualResolution.x >= 1.0f && Asura_GUIMenu_System::s_xVirtualResolution.y >= 1.0f) {
-    } else {
-    }
-    return false;
+
+
+
+
+    return s_xVirtualResolution.x >= 1.0f && s_xVirtualResolution.y >= 1.0f;
 }
 // match: 0x00FB86D0
 
@@ -3288,15 +3288,15 @@ void Asura_GUIMenu_System::NotifyVideoModeChange()
     }
 }
 // match: 0x00FB88C0
-// stop: incomplete: body not reconstructed
+
 
 void Asura_GUIMenu_System::SetActiveWidgetConsoleVar(unsigned int uHash)
 {
+    if (static_cast<int>(uHash) != s_iConsoleVar_ActiveWidget) {
 
-
-
-
-
+        s_iConsoleVar_LastActiveWidget = s_iConsoleVar_ActiveWidget;
+        s_iConsoleVar_ActiveWidget = uHash;
+    }
 }
 
 // match: 0x00FB8920
@@ -3306,11 +3306,11 @@ int Asura_GUIMenu_System::CompareMenuPagePriorities(Asura_GUIMenu_System::Render
     return Asura_GUIMenu_Menu_Page::CompareMenuPagePriorities(pxOne->m_pxPage, pxTwo->m_pxPage);
 }
 // match: 0x00FB8A20
-// stop: incomplete: body not reconstructed
+
 
 void Asura_GUIMenu_System::SetMenuPageMinRenderPriority(int iPriority)
 {
-
+    Asura_GUIMenu_Menu_Page::SetMinRenderPrioirty(static_cast<Asura_GUIMenu_Menu_Page::DisplayPriority>(iPriority));
 }
 
 // match: 0x00FB8AB0
