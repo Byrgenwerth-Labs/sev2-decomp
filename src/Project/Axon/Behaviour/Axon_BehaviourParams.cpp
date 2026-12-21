@@ -441,101 +441,101 @@ Axon_BehaviourParams *Axon_BehaviourParams::ReadTreeFromChunkStream(Asura_Chunk_
     }
 }
 // match: 0x017F7CB0
-Axon_BehaviourParams *Axon_BehaviourParams::Create(const unsigned int uParamType, const unsigned int uBehaviourType)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+Axon_BehaviourParams *Axon_BehaviourParams::Create(const unsigned int uParamType, const unsigned int uBehaviourType) {
     Axon_BehaviourParams *pxBehaviourParams = Project_Create(uParamType, uBehaviourType);
-    if (pxBehaviourParams != NULL) {
-
+    if (pxBehaviourParams != NULL)
+    {
         return pxBehaviourParams;
     }
 
-    switch (uParamType) {
-    case AXON_BP_TYPE_BLANK:
-        return new Axon_BehaviourParams(uBehaviourType);
+    switch (uParamType)
+    {
+        case AXON_BP_TYPE_BLANK: return new Axon_BehaviourParams(uBehaviourType);
 
-    case AXON_BP_TYPE_GS2_NODE: return new Axon_BehaviourParams_GS2Node(uBehaviourType);
-    case AXON_BP_TYPE_GS2_SPLINE: return new Axon_BehaviourParams_GS2Spline(uBehaviourType);
-    case AXON_BP_TYPE_GS2_ATTRACTOR_ENROUTE: return new Axon_BehaviourParams_GS2AttractorEnRoute(uBehaviourType);
+        case AXON_BP_TYPE_GS2_NODE: return new Axon_BehaviourParams_GS2Node(uBehaviourType);
+        case AXON_BP_TYPE_GS2_SPLINE: return new Axon_BehaviourParams_GS2Spline(uBehaviourType);
+        case AXON_BP_TYPE_GS2_ATTRACTOR_ENROUTE: return new Axon_BehaviourParams_GS2AttractorEnRoute(uBehaviourType);
 
-    case AXON_BP_TYPE_BTA_CHOOSE_NODE: return new Axon_BehaviourParams_BTA_ChooseNode(uBehaviourType);
-    case AXON_BP_TYPE_BTA_DBG_BREAKPOINT: return new Axon_BehaviourParams_BTA_Dbg_Breakpoint(uBehaviourType);
-    case AXON_BP_TYPE_BTA_DBG_OUTPUT_TO_ACTOR: return new Axon_BehaviourParams_BTA_Dbg_OutputToActor(uBehaviourType);
-    case AXON_BP_TYPE_BTA_DBG_OUTPUT_TO_LOG: return new Axon_BehaviourParams_BTA_Dbg_OutputToLog(uBehaviourType);
-    case AXON_BP_TYPE_BTA_EXIT_GAMESCENE: return new Axon_BehaviourParams_BTA_ExitGamescene(uBehaviourType);
-    case AXON_BP_TYPE_BTA_EXPR_SET_VARIABLE: return new Axon_BehaviourParams_BTA_ExprSetVariable(uBehaviourType);
-    case AXON_BP_TYPE_BTA_FOLLOW_ACTOR: return new Axon_BehaviourParams_BTA_FollowActor(uBehaviourType);
-    case AXON_BP_TYPE_BTA_IDLE: return new Axon_BehaviourParams_BTA_Idle(uBehaviourType);
-    case AXON_BP_TYPE_BTA_LEAVE_GS2_NODE: return new Axon_BehaviourParams_BTA_LeaveGS2Node(uBehaviourType);
-    case AXON_BP_TYPE_BTA_LOOK_AT: return new Axon_BehaviourParams_BTA_LookAt(uBehaviourType);
-    case AXON_BP_TYPE_BTA_MOVE_AWAY_FROM: return new Axon_BehaviourParams_BTA_MoveAwayFrom(uBehaviourType);
-    case AXON_BP_TYPE_BTA_MOVE_TO: return new Axon_BehaviourParams_BTA_MoveTo(uBehaviourType);
-    case AXON_BP_TYPE_BTA_PLAY_ANIM: return new Axon_BehaviourParams_BTA_PlayAnim(uBehaviourType);
+        case AXON_BP_TYPE_BTA_CHOOSE_NODE: return new Axon_BehaviourParams_BTA_ChooseNode(uBehaviourType);
+        case AXON_BP_TYPE_BTA_DBG_BREAKPOINT: return new Axon_BehaviourParams_BTA_Dbg_Breakpoint(uBehaviourType);
+        case AXON_BP_TYPE_BTA_DBG_OUTPUT_TO_ACTOR: return new Axon_BehaviourParams_BTA_Dbg_OutputToActor(uBehaviourType);
+        case AXON_BP_TYPE_BTA_DBG_OUTPUT_TO_LOG: return new Axon_BehaviourParams_BTA_Dbg_OutputToLog(uBehaviourType);
+        case AXON_BP_TYPE_BTA_EXIT_GAMESCENE: return new Axon_BehaviourParams_BTA_ExitGamescene(uBehaviourType);
+        case AXON_BP_TYPE_BTA_EXPR_SET_VARIABLE: return new Axon_BehaviourParams_BTA_ExprSetVariable(uBehaviourType);
+        case AXON_BP_TYPE_BTA_FOLLOW_ACTOR: return new Axon_BehaviourParams_BTA_FollowActor(uBehaviourType);
+        case AXON_BP_TYPE_BTA_IDLE: return new Axon_BehaviourParams_BTA_Idle(uBehaviourType);
+        case AXON_BP_TYPE_BTA_LEAVE_GS2_NODE: return new Axon_BehaviourParams_BTA_LeaveGS2Node(uBehaviourType);
+        case AXON_BP_TYPE_BTA_LOOK_AT: return new Axon_BehaviourParams_BTA_LookAt(uBehaviourType);
+        case AXON_BP_TYPE_BTA_MOVE_AWAY_FROM: return new Axon_BehaviourParams_BTA_MoveAwayFrom(uBehaviourType);
+        case AXON_BP_TYPE_BTA_MOVE_TO: return new Axon_BehaviourParams_BTA_MoveTo(uBehaviourType);
+        case AXON_BP_TYPE_BTA_PLAY_ANIM: return new Axon_BehaviourParams_BTA_PlayAnim(uBehaviourType);
 
-    case AXON_BP_TYPE_BTA_PLAY_DIALOGUE: return new Axon_BehaviourParams_BTA_PlayDialogue(uBehaviourType);
+        case AXON_BP_TYPE_BTA_PLAY_DIALOGUE: return new Axon_BehaviourParams_BTA_PlayDialogue(uBehaviourType);
 
-    case AXON_BP_TYPE_BTA_PLAY_MOVE: return new Axon_BehaviourParams_BTA_PlayMove(uBehaviourType);
-    case AXON_BP_TYPE_BTA_PLAY_SOUND_EVENT: return new Axon_BehaviourParams_BTA_PlaySoundEvent(uBehaviourType);
-    case AXON_BP_TYPE_BTA_SET_VARIABLE: return new Axon_BehaviourParams_BTA_SetVariable(uBehaviourType);
-    case AXON_BP_TYPE_BTA_TURN_TO: return new Axon_BehaviourParams_BTA_TurnTo(uBehaviourType);
-    case AXON_BP_TYPE_BTA_USE_COVERPOINT: return new Axon_BehaviourParams_BTA_UseCoverpoint(uBehaviourType);
-    case AXON_BP_TYPE_BTA_USE_GS2: return new Axon_BehaviourParams_BTA_UseGS2(uBehaviourType);
-    case AXON_BP_TYPE_BTA_USE_GUARD_ZONE: return new Axon_BehaviourParams_BTA_UseGuardZone(uBehaviourType);
-    case AXON_BP_TYPE_BTA_WANDER: return new Axon_BehaviourParams_BTA_Wander(uBehaviourType);
-    case AXON_BP_TYPE_BTA_TELEPORT_TO: return new Axon_BehaviourParams_BTA_TeleportTo(uBehaviourType);
+        case AXON_BP_TYPE_BTA_PLAY_MOVE: return new Axon_BehaviourParams_BTA_PlayMove(uBehaviourType);
+        case AXON_BP_TYPE_BTA_PLAY_SOUND_EVENT: return new Axon_BehaviourParams_BTA_PlaySoundEvent(uBehaviourType);
+        case AXON_BP_TYPE_BTA_SET_VARIABLE: return new Axon_BehaviourParams_BTA_SetVariable(uBehaviourType);
+        case AXON_BP_TYPE_BTA_TURN_TO: return new Axon_BehaviourParams_BTA_TurnTo(uBehaviourType);
+        case AXON_BP_TYPE_BTA_USE_COVERPOINT: return new Axon_BehaviourParams_BTA_UseCoverpoint(uBehaviourType);
+        case AXON_BP_TYPE_BTA_USE_GS2: return new Axon_BehaviourParams_BTA_UseGS2(uBehaviourType);
+        case AXON_BP_TYPE_BTA_USE_GUARD_ZONE: return new Axon_BehaviourParams_BTA_UseGuardZone(uBehaviourType);
+        case AXON_BP_TYPE_BTA_WANDER: return new Axon_BehaviourParams_BTA_Wander(uBehaviourType);
+        case AXON_BP_TYPE_BTA_TELEPORT_TO: return new Axon_BehaviourParams_BTA_TeleportTo(uBehaviourType);
 
-    case AXON_BP_TYPE_BTC_AND: return new Axon_BehaviourParams_BTC_AND(uBehaviourType);
-    case AXON_BP_TYPE_BTC_CAN_CHOOSE_NODE: return new Axon_BehaviourParams_BTC_CanChooseNode(uBehaviourType);
-    case AXON_BP_TYPE_BTC_CAN_PATHFIND_BETWEEN: return new Axon_BehaviourParams_BTC_CanPathfindBetween(uBehaviourType);
-    case AXON_BP_TYPE_BTC_CAN_PLAY_MOVE: return new Axon_BehaviourParams_BTC_CanPlayMove(uBehaviourType);
-    case AXON_BP_TYPE_BTC_CAN_SEE: return new Axon_BehaviourParams_BTC_CanSee(uBehaviourType);
-    case AXON_BP_TYPE_BTC_CONDITION: return new Axon_BehaviourParams_BTC_Condition(uBehaviourType);
-    case AXON_BP_TYPE_BTC_EXPR_CONDITION: return new Axon_BehaviourParams_BTC_ExprCondition(uBehaviourType);
-    case AXON_BP_TYPE_BTC_FALSE: return new Axon_BehaviourParams_BTC_False(uBehaviourType);
-    case AXON_BP_TYPE_BTC_HAS_THREAT: return new Axon_BehaviourParams_BTC_HasThreat(uBehaviourType);
-    case AXON_BP_TYPE_BTC_HEALTH_CHECK: return new Axon_BehaviourParams_BTC_HealthCheck(uBehaviourType);
-    case AXON_BP_TYPE_BTC_LOF_CHECK: return new Axon_BehaviourParams_BTC_LOFCheck(uBehaviourType);
-    case AXON_BP_TYPE_BTC_LOOK_DIRECTION_CHECK: return new Axon_BehaviourParams_BTC_LookDirectionCheck(uBehaviourType);
-    case AXON_BP_TYPE_BTC_LOS_CHECK: return new Axon_BehaviourParams_BTC_LOSCheck(uBehaviourType);
-    case AXON_BP_TYPE_BTC_NOT: return new Axon_BehaviourParams_BTC_NOT(uBehaviourType);
-    case AXON_BP_TYPE_BTC_OR: return new Axon_BehaviourParams_BTC_OR(uBehaviourType);
-    case AXON_BP_TYPE_BTC_ORIENTATION_CHECK: return new Axon_BehaviourParams_BTC_OrientationCheck(uBehaviourType);
-    case AXON_BP_TYPE_BTC_PHYSICS_CHECK: return new Axon_BehaviourParams_BTC_PhysicsCheck(uBehaviourType);
-    case AXON_BP_TYPE_BTC_PLAYING_MOVE: return new Axon_BehaviourParams_BTC_PlayingMove(uBehaviourType);
-    case AXON_BP_TYPE_BTC_PROVIDES_COVER_FROM: return new Axon_BehaviourParams_BTC_ProvidesCoverFrom(uBehaviourType);
-    case AXON_BP_TYPE_BTC_RANGE_CHECK: return new Axon_BehaviourParams_BTC_RangeCheck(uBehaviourType);
-    case AXON_BP_TYPE_BTC_TRUE: return new Axon_BehaviourParams_BTC_True(uBehaviourType);
-    case AXON_BP_TYPE_BTC_WAYPOINT_ZONE_CHECK: return new Axon_BehaviourParams_BTC_WaypointZoneCheck(uBehaviourType);
+        case AXON_BP_TYPE_BTC_AND: return new Axon_BehaviourParams_BTC_AND(uBehaviourType);
+        case AXON_BP_TYPE_BTC_CAN_CHOOSE_NODE: return new Axon_BehaviourParams_BTC_CanChooseNode(uBehaviourType);
+        case AXON_BP_TYPE_BTC_CAN_PATHFIND_BETWEEN: return new Axon_BehaviourParams_BTC_CanPathfindBetween(uBehaviourType);
+        case AXON_BP_TYPE_BTC_CAN_PLAY_MOVE: return new Axon_BehaviourParams_BTC_CanPlayMove(uBehaviourType);
+        case AXON_BP_TYPE_BTC_CAN_SEE: return new Axon_BehaviourParams_BTC_CanSee(uBehaviourType);
+        case AXON_BP_TYPE_BTC_CONDITION: return new Axon_BehaviourParams_BTC_Condition(uBehaviourType);
+        case AXON_BP_TYPE_BTC_EXPR_CONDITION: return new Axon_BehaviourParams_BTC_ExprCondition(uBehaviourType);
+        case AXON_BP_TYPE_BTC_FALSE: return new Axon_BehaviourParams_BTC_False(uBehaviourType);
+        case AXON_BP_TYPE_BTC_HAS_THREAT: return new Axon_BehaviourParams_BTC_HasThreat(uBehaviourType);
+        case AXON_BP_TYPE_BTC_HEALTH_CHECK: return new Axon_BehaviourParams_BTC_HealthCheck(uBehaviourType);
+        case AXON_BP_TYPE_BTC_LOF_CHECK: return new Axon_BehaviourParams_BTC_LOFCheck(uBehaviourType);
+        case AXON_BP_TYPE_BTC_LOOK_DIRECTION_CHECK: return new Axon_BehaviourParams_BTC_LookDirectionCheck(uBehaviourType);
+        case AXON_BP_TYPE_BTC_LOS_CHECK: return new Axon_BehaviourParams_BTC_LOSCheck(uBehaviourType);
+        case AXON_BP_TYPE_BTC_NOT: return new Axon_BehaviourParams_BTC_NOT(uBehaviourType);
+        case AXON_BP_TYPE_BTC_OR: return new Axon_BehaviourParams_BTC_OR(uBehaviourType);
+        case AXON_BP_TYPE_BTC_ORIENTATION_CHECK: return new Axon_BehaviourParams_BTC_OrientationCheck(uBehaviourType);
+        case AXON_BP_TYPE_BTC_PHYSICS_CHECK: return new Axon_BehaviourParams_BTC_PhysicsCheck(uBehaviourType);
+        case AXON_BP_TYPE_BTC_PLAYING_MOVE: return new Axon_BehaviourParams_BTC_PlayingMove(uBehaviourType);
+        case AXON_BP_TYPE_BTC_PROVIDES_COVER_FROM: return new Axon_BehaviourParams_BTC_ProvidesCoverFrom(uBehaviourType);
+        case AXON_BP_TYPE_BTC_RANGE_CHECK: return new Axon_BehaviourParams_BTC_RangeCheck(uBehaviourType);
+        case AXON_BP_TYPE_BTC_TRUE: return new Axon_BehaviourParams_BTC_True(uBehaviourType);
+        case AXON_BP_TYPE_BTC_WAYPOINT_ZONE_CHECK: return new Axon_BehaviourParams_BTC_WaypointZoneCheck(uBehaviourType);
 
-    case AXON_BP_TYPE_BTD_ALWAYS_FAIL: return new Axon_BehaviourParams_BTD_AlwaysFail(uBehaviourType);
-    case AXON_BP_TYPE_BTD_ALWAYS_SUCCEED: return new Axon_BehaviourParams_BTD_AlwaysSucceed(uBehaviourType);
-    case AXON_BP_TYPE_BTD_BLACKBOARD: return new Axon_BehaviourParams_BTD_Blackboard(uBehaviourType);
-    case AXON_BP_TYPE_BTD_DBG_BREAKPOINT: return new Axon_BehaviourParams_BTD_Dbg_Breakpoint(uBehaviourType);
-    case AXON_BP_TYPE_BTD_DBG_OUTPUT_TO_ACTOR: return new Axon_BehaviourParams_BTD_Dbg_OutputToActor(uBehaviourType);
-    case AXON_BP_TYPE_BTD_DBG_OUTPUT_TO_LOG: return new Axon_BehaviourParams_BTD_Dbg_OutputToLog(uBehaviourType);
-    case AXON_BP_TYPE_BTD_EXPR_SET_VARIABLE: return new Axon_BehaviourParams_BTD_ExprSetVariable(uBehaviourType);
-    case AXON_BP_TYPE_BTD_LOCK_NODE: return new Axon_BehaviourParams_BTD_LockNode(uBehaviourType);
-    case AXON_BP_TYPE_BTD_LOOP: return new Axon_BehaviourParams_BTD_Loop(uBehaviourType);
-    case AXON_BP_TYPE_BTD_MODIFY_PATH_FIND: return new Axon_BehaviourParams_BTD_ModifyPathFind(uBehaviourType);
-    case AXON_BP_TYPE_BTD_SEND_MESSAGES: return new Axon_BehaviourParams_BTD_SendMessages(uBehaviourType);
-    case AXON_BP_TYPE_BTD_SET_VARIABLE: return new Axon_BehaviourParams_BTD_SetVariable(uBehaviourType);
-    case AXON_BP_TYPE_BTD_SPEED: return new Axon_BehaviourParams_BTD_Speed(uBehaviourType);
-    case AXON_BP_TYPE_BTD_STOPWATCH: return new Axon_BehaviourParams_BTD_Stopwatch(uBehaviourType);
-    case AXON_BP_TYPE_BTD_TIMER: return new Axon_BehaviourParams_BTD_Timer(uBehaviourType);
-    case AXON_BP_TYPE_BTD_TIMER_FILTER: return new Axon_BehaviourParams_BTD_TimerFilter(uBehaviourType);
+        case AXON_BP_TYPE_BTD_ALWAYS_FAIL: return new Axon_BehaviourParams_BTD_AlwaysFail(uBehaviourType);
+        case AXON_BP_TYPE_BTD_ALWAYS_SUCCEED: return new Axon_BehaviourParams_BTD_AlwaysSucceed(uBehaviourType);
+        case AXON_BP_TYPE_BTD_BLACKBOARD: return new Axon_BehaviourParams_BTD_Blackboard(uBehaviourType);
+        case AXON_BP_TYPE_BTD_DBG_BREAKPOINT: return new Axon_BehaviourParams_BTD_Dbg_Breakpoint(uBehaviourType);
+        case AXON_BP_TYPE_BTD_DBG_OUTPUT_TO_ACTOR: return new Axon_BehaviourParams_BTD_Dbg_OutputToActor(uBehaviourType);
+        case AXON_BP_TYPE_BTD_DBG_OUTPUT_TO_LOG: return new Axon_BehaviourParams_BTD_Dbg_OutputToLog(uBehaviourType);
+        case AXON_BP_TYPE_BTD_EXPR_SET_VARIABLE: return new Axon_BehaviourParams_BTD_ExprSetVariable(uBehaviourType);
+        case AXON_BP_TYPE_BTD_LOCK_NODE: return new Axon_BehaviourParams_BTD_LockNode(uBehaviourType);
+        case AXON_BP_TYPE_BTD_LOOP: return new Axon_BehaviourParams_BTD_Loop(uBehaviourType);
+        case AXON_BP_TYPE_BTD_MODIFY_PATH_FIND: return new Axon_BehaviourParams_BTD_ModifyPathFind(uBehaviourType);
+        case AXON_BP_TYPE_BTD_SEND_MESSAGES: return new Axon_BehaviourParams_BTD_SendMessages(uBehaviourType);
+        case AXON_BP_TYPE_BTD_SET_VARIABLE: return new Axon_BehaviourParams_BTD_SetVariable(uBehaviourType);
+        case AXON_BP_TYPE_BTD_SPEED: return new Axon_BehaviourParams_BTD_Speed(uBehaviourType);
+        case AXON_BP_TYPE_BTD_STOPWATCH: return new Axon_BehaviourParams_BTD_Stopwatch(uBehaviourType);
+        case AXON_BP_TYPE_BTD_TIMER: return new Axon_BehaviourParams_BTD_Timer(uBehaviourType);
+        case AXON_BP_TYPE_BTD_TIMER_FILTER: return new Axon_BehaviourParams_BTD_TimerFilter(uBehaviourType);
 
-    case AXON_BP_TYPE_BTM_CONTINUOUS: return new Axon_BehaviourParams_BTM_Continuous(uBehaviourType);
-    case AXON_BP_TYPE_BTM_PARALLEL: return new Axon_BehaviourParams_BTM_Parallel(uBehaviourType);
-    case AXON_BP_TYPE_BTM_PROBABILITY: return new Axon_BehaviourParams_BTM_Probability(uBehaviourType);
-    case AXON_BP_TYPE_BTM_REFERENCE: return new Axon_BehaviourParams_BTM_Reference(uBehaviourType);
-    case AXON_BP_TYPE_BTM_SENTINEL: return new Axon_BehaviourParams_BTM_Sentinel(uBehaviourType);
-    case AXON_BP_TYPE_BTM_SERIAL: return new Axon_BehaviourParams_BTM_Serial(uBehaviourType);
+        case AXON_BP_TYPE_BTM_CONTINUOUS: return new Axon_BehaviourParams_BTM_Continuous(uBehaviourType);
+        case AXON_BP_TYPE_BTM_PARALLEL: return new Axon_BehaviourParams_BTM_Parallel(uBehaviourType);
+        case AXON_BP_TYPE_BTM_PROBABILITY: return new Axon_BehaviourParams_BTM_Probability(uBehaviourType);
+        case AXON_BP_TYPE_BTM_REFERENCE: return new Axon_BehaviourParams_BTM_Reference(uBehaviourType);
+        case AXON_BP_TYPE_BTM_SENTINEL: return new Axon_BehaviourParams_BTM_Sentinel(uBehaviourType);
+        case AXON_BP_TYPE_BTM_SERIAL: return new Axon_BehaviourParams_BTM_Serial(uBehaviourType);
 
-
-    default:
-        ASURA_ASSERT(false, "Axon_BehaviourParams::Create - could not create behaviour parameters");
-        return NULL;
+        default:
+        {
+            ASURA_ASSERT(false, "Axon_BehaviourParams::Create - could not create behaviour parameters");
+            return NULL;
+        }
     }
-
 }
 // match: 0x017F9F00
 void Axon_BehaviourParams::LinkChild(Axon_BehaviourParams *pxBehaviourParams)
@@ -622,16 +622,16 @@ void Axon_BehaviourParams::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
     unsigned int uVersion;
     xStream >> uVersion;
 
-    if (uVersion > 8u) {
-
+    if (uVersion > uCURRENT_CHUNK_VERSION)
+    {
         ASURA_ASSERTF(false, "Axon_BehaviourParams::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
         return;
     }
 
 
 
-    if (uVersion == 8u) {
-
+    if (uVersion == 8)
+    {
         xStream >> m_uPerTreeUniqueID;
         xStream >> m_bEnabled;
         xStream >> m_bRequestUpdateOnFinish;
@@ -650,9 +650,9 @@ void Axon_BehaviourParams::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
         unsigned int uDummy;
         xStream >> uDummy;
 
-        return; }
-    if (uVersion == 7u) {
-
+    }
+    else if (uVersion == 7)
+    {
         xStream >> m_uPerTreeUniqueID;
         xStream >> m_bEnabled;
 
@@ -670,9 +670,9 @@ void Axon_BehaviourParams::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
         unsigned int uDummy;
         xStream >> uDummy;
 
-        return; }
-    if (uVersion == 6u) {
-
+    }
+    else if (uVersion == 6)
+    {
         xStream >> m_uPerTreeUniqueID;
         xStream >> m_bEnabled;
 
@@ -697,9 +697,9 @@ void Axon_BehaviourParams::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
         int iDummy;
         xStream >> iDummy;
 
-        return; }
-    if (uVersion == 5u) {
-
+    }
+    else if (uVersion == 5)
+    {
         xStream >> m_uPerTreeUniqueID;
         xStream >> m_bEnabled;
 
@@ -714,9 +714,9 @@ void Axon_BehaviourParams::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
         bool bDummy;
         xStream >> bDummy;
 
-        return; }
-    if (uVersion == 4u) {
-
+    }
+    else if (uVersion == 4)
+    {
         xStream >> m_uPerTreeUniqueID;
 
 
@@ -730,21 +730,21 @@ void Axon_BehaviourParams::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
         bool bDummy;
         xStream >> bDummy;
 
-        return; }
-    if (uVersion == 3u) {
-        {
-            xStream >> m_uPerTreeUniqueID;
+    }
+    else if (uVersion == 3)
+    {
+        xStream >> m_uPerTreeUniqueID;
 
 
 
 
 
-            Asura_String xString;
-            bool bDummy;
-            xStream >> xString;
-            xStream >> bDummy;
+        Asura_String xString;
+        bool bDummy;
+        xStream >> xString;
+        xStream >> bDummy;
 
-        }
+    }
 
 
 
@@ -807,8 +807,8 @@ void Axon_BehaviourParams::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 
 
 
-    } else {
-
+    else
+    {
         ASURA_ASSERTF(false, "Axon_BehaviourParams::ReadFromChunkStream - version %u is only supported in tools", uVersion);
     }
 }
