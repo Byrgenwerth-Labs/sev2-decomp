@@ -795,3 +795,585 @@ bool Sniper2_Move::ShouldEndMoveEarly(const Sniper2_ClientEntity_Actor &xOwner) 
     const Sniper2_Actor_InputHandler *pxInputHandler = xOwner.GetInputHandler();
     return pxInputHandler != NULL && pxInputHandler->GetMovementInput().MagnitudeSquared() >= dbg_fMovementInputToExitEarlySquared;
 }
+
+
+
+
+
+
+// match: 0x015A06A0
+Sniper2_Generic_Move::Sniper2_Generic_Move(Asura_Movement_System &xParentSystem, const unsigned int uHash)
+    : Sniper2_Move(xParentSystem, uHash), m_fTweenInDuration(0.2f), m_fTweenOutDuration(0.2f), m_bAnimatedTween(true), m_bWeaponUnholstered(false)
+{
+}
+// match: 0x015A08C0
+bool Sniper2_Generic_Move::Start(const Asura_Msg_Move *pxStartMsg, bool bIgnoreCover)
+{
+    Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+    const Sniper2_Msg_MoveStart *pxMsg = static_cast<const Sniper2_Msg_MoveStart *>(pxStartMsg);
+
+    if (pxMsg == NULL) {
+
+        return false;
+    }
+
+    if (!SetAnimHashIDFromMovesBlueprint(pxMsg->GetAnimParamHashID())) {
+
+        return false;
+    }
+
+    if (pxMsg->GetMoveBPHashID()) {
+
+        if (!SetMoveParamsFromBlueprint(pxMsg)) {
+
+            return false;
+        }
+    }
+
+    if (pxMsg->GetTeleportWeaponOnStart()) {
+
+        TeleportWeaponToStorageMarkerPoint();
+
+    } else {
+
+        InterruptReloadIfReloading();
+    }
+
+    SetTweenData(m_fTweenInDuration, m_fTweenOutDuration, m_bAnimatedTween);
+
+    if (xActor.IsInCover(false) && !bIgnoreCover) {
+
+        m_eCoverState = SNIPER2_COVER_BEGIN_EXIT;
+    }
+
+    Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = xActor.GetAnimationHandler();
+    if (pxAnimHandler != NULL) {
+
+        pxAnimHandler->StopAllFlinches(false);
+        pxAnimHandler->DisableIKSolver();
+    }
+
+    m_bWeaponUnholstered = false;
+
+    return Sniper2_Move::Start(pxStartMsg);
+}
+// match: 0x015A0B10
+Asura_Move *Sniper2_Generic_Move::Update()
+{
+    Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+    if (xActor.IsBeginningExitCover() && GetParametricTimer() >= 0.5f) {
+
+        m_eCoverState = SNIPER2_COVER_END_EXIT;
+    }
+
+    if (!m_bWeaponUnholstered && m_pxSniper2AnimationData != NULL && m_pxSniper2AnimationData->GetAnimationController()) {
+
+        const unsigned int uFlags = m_pxSniper2AnimationData->GetAnimationController()->GetFlagsForLastFrame();
+        if (uFlags & 0x100) {
+
+            if (xActor.GetCurrentWeapon() && xActor.GetCurrentWeapon()->IsWeaponHolstered()) {
+
+                DrawWeaponFromMarkerPoint();
+                m_bWeaponUnholstered = true;
+            }
+        }
+    }
+
+    return Sniper2_Move::Update();
+}
+// match: 0x015A0DD0
+void Sniper2_Generic_Move::MakeCleanFinish()
+{
+    Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+
+    if (!xActor.IsDead()) {
+
+        Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = xActor.GetAnimationHandler();
+        if (pxAnimHandler != NULL) {
+
+            pxAnimHandler->EnableIKSolver();
+        }
+
+        m_eCoverState = SNIPER2_COVER_NONE;
+
+        if (!m_bWeaponUnholstered && xActor.GetCurrentWeapon() && xActor.GetCurrentWeapon()->IsWeaponHolstered()) {
+
+            DrawWeaponFromMarkerPoint();
+        }
+    }
+}
+// match: 0x015A0F10
+void Sniper2_Generic_Move::Abort()
+{
+    Sniper2_Move::Abort();
+    MakeCleanFinish();
+}
+// match: 0x015A0F70
+void Sniper2_Generic_Move::Finish()
+{
+    Sniper2_Move::Finish();
+    MakeCleanFinish();
+}
+
+// match: 0x015A0FD0
+Sniper2_Move_Prone_EdgeTurn::Sniper2_Move_Prone_EdgeTurn(Asura_Movement_System &xParentSystem)
+    : Sniper2_Move(xParentSystem, Sniper2_Move_Prone_EdgeTurn::GetStaticHash())
+{
+    m_eMoveType = Sniper2_Actor_MoveTestsHandler::SNIPER2_PRONE_TURN;
+    m_eAimUsageForMove = Sniper2_ClientEntity_Actor::AIM_DIRECTION_NOT_USED;
+    m_bWeaponUsageAllowed = true;
+    m_bStanceChangeAllowed = true;
+}
+// match: 0x015A11C0
+bool Sniper2_Move_Prone_EdgeTurn::Start(const Asura_Msg_Move *pxStartMsg)
+{
+    Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+    const Sniper2_Msg_MoveStart *pxMsg = static_cast<const Sniper2_Msg_MoveStart *>(pxStartMsg);
+    if (pxMsg == NULL) {
+
+        return false;
+    }
+
+    Sniper2_Vertebrate_AnimationHandler *pxHandler = xActor.GetAnimationHandler();
+    Sniper2_Animation_BodyRig *pxRig = pxHandler ? pxHandler->GetBodyRig() : NULL;
+    if (pxRig == NULL) {
+
+        ASURA_ASSERT(false, "Prone Turn Edge Move: could not get body rig!");
+        return false;
+    }
+
+    unsigned int uAnimHash = 0;
+    if ((pxMsg->GetBaseDirection() ^ pxMsg->GetSecondaryDirection()) * Asura_Vector_3(0.0f, 1.0f, 0.0f) > 0.0f) {
+
+        uAnimHash = pxRig->GetTurnLeft90AnimHash();
+
+    } else {
+
+        uAnimHash = pxRig->GetTurnRight90AnimHash();
+    }
+
+    SetAnimHash(uAnimHash);
+    SetTweenData(0.1f, 0.1f, true);
+
+    m_pxSniper2PositionInterpolation = new Asura_MoveData_PositionInterpolation;
+    m_pxSniper2PositionInterpolation->SetDuration(GetAnimationDuration());
+    m_pxSniper2PositionInterpolation->SetFinal(pxMsg->GetPosition());
+
+    m_pxSniper2OrientationInterpolation = new Asura_MoveData_OrientationInterpolation;
+    m_pxSniper2OrientationInterpolation->SetDuration(GetAnimationDuration() * 0.2f);
+    m_pxSniper2OrientationInterpolation->SetFinal(xActor.GetCurrentOrientation());
+
+    m_pxSniper2OrientationInterpolation->SetMovementOffsetOperation(Asura_MoveData_OrientationInterpolation::ADD_MOVEMENT_OFFSET);
+
+    return Sniper2_Move::Start(pxStartMsg);
+}
+
+// match: 0x015A1650
+Sniper2_Move_GrabBody::Sniper2_Move_GrabBody(Asura_Movement_System &xParentSystem)
+    : Sniper2_Move(xParentSystem, Sniper2_Move_GrabBody::GetStaticHash())
+{
+    m_eMoveType = Sniper2_Actor_MoveTestsHandler::SNIPER2_GRAB_BODY;
+}
+// match: 0x015A1810
+bool Sniper2_Move_GrabBody::Start(const Asura_Msg_Move *pxStartMsg)
+{
+    SetLeaveAnimAtEnd(true);
+
+    SetTweenData(0.2f, 0.0f, true);
+
+    const Sniper2_Msg_MoveStart *pxMsg = static_cast<const Sniper2_Msg_MoveStart *>(pxStartMsg);
+    Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+    if (pxMsg == NULL) {
+
+        return false;
+    }
+
+
+    const Asura_Blueprint *pxMoveBP = Asura_Blueprint_System::GetBlueprintByHashID(0x43563E73, pxMsg->GetMoveBPHashID());
+    if (pxMoveBP == NULL) {
+
+        return false;
+    }
+
+    xActor.SetStance(SNIPER2_STAND, true);
+
+    const unsigned int uAnimHash = pxMoveBP->GetParameterAsHash(0x50942464, 0u);
+    SetAnimHash(uAnimHash);
+
+    TeleportWeaponToStorageMarkerPoint();
+    Asura_Matrix_3x3 xOri;
+    Asura_Maths::OrientationFromDirection(xOri, pxMsg->GetBaseDirection());
+
+
+
+    Asura_Vector_3 xOffset(pxMoveBP->GetParameterAsFloat(0x4488FEC4, 0.0f), pxMoveBP->GetParameterAsFloat(0x4488FEC5, 0.0f), pxMoveBP->GetParameterAsFloat(0x4488FEC6, 0.0f));
+
+    Asura_Vector_3 xTargetPos = pxMsg->GetPosition() + xOffset * xOri;
+
+
+    const float fRotationDeg = pxMoveBP->GetParameterAsFloat(0x46445523, 0.0f);
+    Asura_Euler_3 xRotationEuler(0.0f, Asura_Maths::DegToRad(fRotationDeg), 0.0f);
+    Asura_Matrix_3x3 xRotationMat;
+    xRotationEuler.ToMatrix(xRotationMat);
+    xOri = xRotationMat * xOri;
+
+    m_pxSniper2OrientationInterpolation = new Asura_MoveData_OrientationInterpolation;
+    m_pxSniper2OrientationInterpolation->SetFinal(xOri);
+
+    m_pxSniper2OrientationInterpolation->SetMovementOffsetOperation(Asura_MoveData_OrientationInterpolation::ADD_MOVEMENT_OFFSET);
+
+    float fInterpolationDuration = 0.3f;
+    m_pxSniper2OrientationInterpolation->SetDuration(GetAnimationDuration() * fInterpolationDuration);
+
+    m_pxSniper2PositionInterpolation = new Asura_MoveData_PositionInterpolation;
+    m_pxSniper2PositionInterpolation->SetDuration(GetAnimationDuration() * fInterpolationDuration);
+    m_pxSniper2PositionInterpolation->SetFinal(xTargetPos);
+
+    m_pxSniper2PositionInterpolation->SetMovementOffsetOperation(Asura_MoveData_PositionInterpolation::ADD_MOVEMENT_OFFSET);
+
+
+
+
+
+
+    xActor.SetCarryingBodyGuid(pxMsg->GetTargetGuidForMove());
+
+    Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_MOVE_START, sizeof(Sniper2_Msg_MoveStart), 0, NULL);
+    if (pxMessage != NULL) {
+
+        Sniper2_Msg_MoveStart *pxData = static_cast<Sniper2_Msg_MoveStart *>(pxMessage->GetData());
+
+        pxData->Clear();
+        pxData->SetTargetPosition(pxMsg->GetPosition());
+        pxData->SetTargetBaseDirection(pxMsg->GetBaseDirection());
+        pxData->SetTargetSecondaryDirection(Asura_Maths::ZeroVector3);
+        pxData->SetMoveBPHashID(pxMsg->GetMoveBPHashID());
+        pxData->SetTargetGuidForMove(xActor.GetGuid());
+        pxData->SetMoveID(Sniper2_Move_Grabbed::GetStaticHash());
+        pxMessage->SetFromGuid(xActor.GetGuid());
+        pxMessage->SetToGuid(pxMsg->GetTargetGuidForMove());
+
+        Sniper2_ClientEntity_Actor *pxTarget = Sniper2_ClientEntity_Actor::FindEntity(pxMsg->GetTargetGuidForMove());
+        if (pxTarget != NULL) {
+
+            pxTarget->HandleMessage(pxMessage);
+        }
+
+        Asura_Network::DestroyMessage(pxMessage);
+    }
+
+
+
+
+
+
+    Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = GetSniper2ParentSystem().GetActorOwner().GetAnimationHandler();
+    if (pxAnimHandler != NULL) {
+
+        pxAnimHandler->StopAllFlinches(false);
+    }
+
+
+
+
+    Sniper2_Move_PickupBody *pxNextMove = static_cast<Sniper2_Move_PickupBody *>(GetParentSystem().GetMove(Sniper2_Move_PickupBody::GetStaticHash()));
+    if (pxNextMove != NULL) {
+
+        pxNextMove->SetPickupBlueprint(pxMsg->GetMoveBPHashID());
+    }
+
+    return Sniper2_Move::Start(pxStartMsg);
+}
+// match: 0x015A2140
+Asura_Move *Sniper2_Move_GrabBody::Update()
+{
+    Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+    if (!xActor.IsCarryingBody() && GetAnimationParametricTimer() > 0.5f) {
+
+        xActor.SetIsCarryingBody(true);
+    }
+
+    return Sniper2_Move::Update();
+}
+
+// match: 0x015A21E0
+Sniper2_Move_Grabbed::Sniper2_Move_Grabbed(Asura_Movement_System &xParentSystem)
+    : Sniper2_Move(xParentSystem, Sniper2_Move_Grabbed::GetStaticHash())
+{
+    m_eMoveType = Sniper2_Actor_MoveTestsHandler::SNIPER2_GRABBED;
+}
+
+
+
+// match: 0x015A2360
+bool Sniper2_Move_Grabbed::Start(const Asura_Msg_Move *pxStartMsg)
+{
+    const Sniper2_Msg_MoveStart *pxMsg = static_cast<const Sniper2_Msg_MoveStart *>(pxStartMsg);
+
+    if (pxMsg == NULL) {
+
+        ASURA_ASSERT(false, "Sniper2_Move_Grabbed::Start - Could not get start message pointers");
+        return false;
+    }
+
+
+    const Asura_Blueprint *pxMoveBP = Asura_Blueprint_System::GetBlueprintByHashID(0x43563E73, pxMsg->GetMoveBPHashID());
+    if (pxMoveBP == NULL) {
+
+        return false;
+    }
+
+    Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+
+
+    const unsigned int uAnimHash = pxMoveBP->GetParameterAsHash(0x1BA0DD29, 0u);
+    SetAnimHash(uAnimHash);
+
+
+
+    if (xActor.GetBeingCarriedByGuid() != 999u && xActor.GetBeingCarriedByGuid() != pxMsg->GetTargetGuidForMove()) {
+
+
+        Sniper2_ClientEntity_Actor *pxOldCarrier = Sniper2_ClientEntity_Actor::FindEntity(xActor.GetBeingCarriedByGuid());
+        if (pxOldCarrier != NULL) {
+
+            if (pxOldCarrier->IsMoveInProgress()) {
+
+                pxOldCarrier->GetMovementSystem()->AbortCurrentMove(false, false);
+            }
+
+            if (pxOldCarrier->IsWeaponHolstered()) {
+
+                pxOldCarrier->DrawWeaponFromMarkerPoint(false);
+            }
+
+            pxOldCarrier->SetIsCarryingBody(false);
+            pxOldCarrier->SetCarryingBodyGuid(999u);
+        }
+    }
+
+    xActor.SetCarryState(SNIPER2_CARRY_GRABBED);
+    xActor.SetBeingCarriedByGuid(pxMsg->GetTargetGuidForMove());
+    Asura_Entity_Client::AddToUpdateableClientList(&xActor);
+
+
+    Sniper2_ServerEntity_Actor *pxServerActor = Sniper2_ServerEntity_Actor::FindEntity(xActor.GetGuid());
+    if (pxServerActor != NULL) {
+
+        pxServerActor->SetSkipUpdatingCheck(true);
+        pxServerActor->StartUpdating();
+    }
+
+    Asura_Matrix_3x3 xTargetOri;
+    Asura_Maths::OrientationFromDirection(xTargetOri, pxMsg->GetBaseDirection());
+
+    if (xActor.IsRagdoll()) {
+
+
+        Asura_AnimationFromPose_RootPosAndOriFunctor_FixedLocation xFunctor(pxMsg->GetPosition(), Asura_Quat(xTargetOri));
+
+        xActor.UnmakeRagdoll(&xFunctor);
+
+
+        float fTweenInTime = dbg_fGrabbedUnmakeRagdollTween_Default;
+        const Asura_Hierarchy_Anim *pxAnim = Asura_Animation_System::GetAnimByHash(uAnimHash);
+        if (pxAnim != NULL) {
+
+
+            fTweenInTime = Asura_Maths::Min<float>(fTweenInTime, pxAnim->GetDuration() * dbg_fGrabbedUnmakeRagdollTween_MaxDurationProportion);
+        }
+
+        SetTweenData(fTweenInTime, 0.0f, true);
+    } else {
+
+
+        SetTweenData(0.2f, 0.0f, true);
+
+        xActor.UnmakeRagdoll(NULL);
+    }
+
+    m_pxSniper2PositionInterpolation = new Asura_MoveData_PositionInterpolation;
+    m_pxSniper2PositionInterpolation->SetDuration(0.0f);
+    m_pxSniper2PositionInterpolation->SetFinal(pxMsg->GetPosition());
+
+    m_pxSniper2PositionInterpolation->SetMovementOffsetOperation(Asura_MoveData_PositionInterpolation::ADD_MOVEMENT_OFFSET);
+
+    m_pxSniper2OrientationInterpolation = new Asura_MoveData_OrientationInterpolation;
+    m_pxSniper2OrientationInterpolation->SetDuration(0.1f);
+    m_pxSniper2OrientationInterpolation->SetFinal(xTargetOri);
+
+    m_pxSniper2OrientationInterpolation->SetMovementOffsetOperation(Asura_MoveData_OrientationInterpolation::ADD_MOVEMENT_OFFSET);
+
+
+
+
+    Sniper2_Move_Pickedup *pxNextMove = static_cast<Sniper2_Move_Pickedup *>(GetParentSystem().GetMove(Sniper2_Move_Pickedup::GetStaticHash()));
+    if (pxNextMove != NULL) {
+
+        pxNextMove->SetPickupBlueprint(pxMsg->GetMoveBPHashID());
+    }
+
+    return Sniper2_Move::Start(pxStartMsg);
+}
+
+
+// match: 0x015A2CA0
+Sniper2_Move_PickupBody::Sniper2_Move_PickupBody(Asura_Movement_System &xParentSystem)
+    : Sniper2_Move(xParentSystem, Sniper2_Move_PickupBody::GetStaticHash()), m_uPickupBlueprint(0u)
+{
+    m_eMoveType = Sniper2_Actor_MoveTestsHandler::SNIPER2_PICKUP_BODY;
+    m_bSuppressStartMessage = true;
+    m_bSupportCanTweenFlag = true;
+}
+// match: 0x015A2E50
+bool Sniper2_Move_PickupBody::Start(const Asura_Msg_Move *pxStartMsg)
+{
+
+    const Asura_Blueprint *pxMoveBP = Asura_Blueprint_System::GetBlueprintByHashID(0x43563E73, m_uPickupBlueprint);
+    if (pxMoveBP == NULL) {
+
+        return false;
+    }
+
+
+    const unsigned int uAnimHash = pxMoveBP->GetParameterAsHash(0xA89D4714, 0u);
+    SetAnimHash(uAnimHash);
+
+    SetLeaveAnimAtEnd(false);
+    SetTweenData(0.100000001f, 0.200000003f, true);
+
+    m_pxSniper2PositionInterpolation = new Asura_MoveData_PositionInterpolation;
+    m_pxSniper2PositionInterpolation->SetDuration(0.0f);
+    Asura_AVector3 xPos;
+    GetParentSystem().GetCurrentMovePosition(xPos);
+    m_pxSniper2PositionInterpolation->SetFinal(xPos);
+
+    m_pxSniper2PositionInterpolation->SetMovementOffsetOperation(Asura_MoveData_PositionInterpolation::ADD_MOVEMENT_OFFSET);
+
+    m_pxSniper2OrientationInterpolation = new Asura_MoveData_OrientationInterpolation;
+    m_pxSniper2OrientationInterpolation->SetDuration(0.0f);
+    Asura_Quat xTargetOri;
+    GetParentSystem().GetCurrentMoveOrientation(xTargetOri);
+    m_pxSniper2OrientationInterpolation->SetFinal(xTargetOri);
+
+    m_pxSniper2OrientationInterpolation->SetMovementOffsetOperation(Asura_MoveData_OrientationInterpolation::ADD_MOVEMENT_OFFSET);
+
+    return Sniper2_Move::Start(pxStartMsg);
+}
+// match: 0x015A31A0
+void Sniper2_Move_PickupBody::Finish()
+{
+    DeactivateExternalControlPhysics();
+    Sniper2_Move::Finish();
+}
+// match: 0x015A3200
+void Sniper2_Move_PickupBody::UpdateStates(const float fTimeStep)
+{
+    bool bAlreadyFinishedEarly = m_bFinishEarly;
+
+    Sniper2_Move::UpdateStates(fTimeStep);
+
+    if (!bAlreadyFinishedEarly && m_bFinishEarly) {
+
+
+        Sniper2_ClientEntity_Actor *pxCarryingTarget = Sniper2_ClientEntity_Actor::FindEntity(GetSniper2ParentSystem().GetActorOwner().GetCarryingBodyGuid());
+        if (pxCarryingTarget != NULL && pxCarryingTarget->IsMoveInProgress()) {
+
+            static_cast<Sniper2_Actor_Movement_System *>(pxCarryingTarget->GetMovementSystem())->RequestMoveFinish();
+        }
+    }
+}
+
+// match: 0x015A3310
+Sniper2_Move_Pickedup::Sniper2_Move_Pickedup(Asura_Movement_System &xParentSystem)
+    : Sniper2_Move(xParentSystem, Sniper2_Move_Pickedup::GetStaticHash())
+{
+    m_eMoveType = Sniper2_Actor_MoveTestsHandler::SNIPER2_PICKEDUP;
+    SetPositionUsage(Asura_Move::POSITION_SET_DIRECTLY);
+    SetOrientationUsage(Asura_Move::ORIENTATION_SET_DIRECTLY);
+    m_bSuppressStartMessage = true;
+    m_bSupportCanTweenFlag = true;
+}
+// match: 0x015A34D0
+bool Sniper2_Move_Pickedup::Start(const Asura_Msg_Move *pxStartMsg)
+{
+
+    const Asura_Blueprint *pxMoveBP = Asura_Blueprint_System::GetBlueprintByHashID(0x43563E73, m_uPickupBlueprint);
+    if (pxMoveBP == NULL) {
+
+        return false;
+    }
+
+
+    const unsigned int uAnimHash = pxMoveBP->GetParameterAsHash(0x27372727, 0u);
+    SetAnimHash(uAnimHash);
+
+    SetLeaveAnimAtEnd(true);
+    SetTweenData(0.100000001f, 0.0f, true);
+
+    m_pxSniper2PositionInterpolation = new Asura_MoveData_PositionInterpolation;
+    m_pxSniper2PositionInterpolation->SetDuration(0.0f);
+    Asura_AVector3 xPos;
+    GetParentSystem().GetCurrentMovePosition(xPos);
+    m_pxSniper2PositionInterpolation->SetFinal(xPos);
+
+    m_pxSniper2PositionInterpolation->SetMovementOffsetOperation(Asura_MoveData_PositionInterpolation::ADD_MOVEMENT_OFFSET);
+
+    m_pxSniper2OrientationInterpolation = new Asura_MoveData_OrientationInterpolation;
+    m_pxSniper2OrientationInterpolation->SetDuration(0.0f);
+    Asura_Quat xTargetOri;
+    GetParentSystem().GetCurrentMoveOrientation(xTargetOri);
+    m_pxSniper2OrientationInterpolation->SetFinal(xTargetOri);
+
+    m_pxSniper2OrientationInterpolation->SetMovementOffsetOperation(Asura_MoveData_OrientationInterpolation::ADD_MOVEMENT_OFFSET);
+
+    Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+    xActor.SetCarryState(SNIPER2_CARRY_PICKEDUP);
+
+    return Sniper2_Move::Start(pxStartMsg);
+}
+// match: 0x015A37B0
+void Sniper2_Move_Pickedup::Finish()
+{
+    Sniper2_Move::Finish();
+
+    Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+    xActor.SetCarryState(SNIPER2_CARRY_CARRIED);
+}
+
+// match: 0x015A3830
+Sniper2_Move_Carried::Sniper2_Move_Carried(Asura_Movement_System &xParentSystem)
+    : Sniper2_Move(xParentSystem, Sniper2_Move_Carried::GetStaticHash())
+{
+    m_eMoveType = Sniper2_Actor_MoveTestsHandler::SNIPER2_PICKEDUP;
+    m_bSuppressStartMessage = true;
+}
+// match: 0x015A39C0
+bool Sniper2_Move_Carried::Start(const Asura_Msg_Move *pxStartMsg)
+{
+    if (!SetAnimHashIDFromMovesBlueprint(0x1661BDB9)) {
+
+        return false;
+    }
+
+    SetAnimFlags(0x10000);
+    float fTweenInDuration = pxStartMsg ? 0.0f : 0.1f;
+    SetTweenData(fTweenInDuration, 0.0f, true);
+    SetLeaveAnimAtEnd(true);
+
+    return Sniper2_Move::Start(pxStartMsg);
+}
+// match: 0x015A3AB0
+Asura_Move *Sniper2_Move_Carried::Update()
+{
+    Asura_Move *pxReturn = Sniper2_Move::Update();
+
+
+
+    Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+    GetParentSystem().SetCurrentMovePosition(xActor.GetCurrentPosition());
+    GetParentSystem().SetCurrentMoveOrientation(xActor.GetCurrentOrientation());
+
+    return pxReturn;
+}
+// match: 0x015A3BC0
