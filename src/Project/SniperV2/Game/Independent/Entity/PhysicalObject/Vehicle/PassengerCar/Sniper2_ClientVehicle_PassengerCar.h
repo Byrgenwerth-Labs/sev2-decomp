@@ -1,16 +1,16 @@
 #pragma once
 
 #include "Entity/PhysicalObject/Vehicle/Sniper2_ClientEntity_Vehicle.h"
+#include "Knowledge/Sniper2_Knowledge.h"
 
 class Asura_AnimationAttachment_Animation;
-class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Asura_Sound_Event;
-class Asura_Vector_3;
 class Sniper2_Message_PassengerCar_ClientUpdate;
-
-// pdbx: 0x24886, 708 bytes, vtable 0x019EA5C0
+// vtable: 0x019EA498
+// vtable: 0x019EA550
+// vtable: 0x019EA5C0
 class Sniper2_ClientVehicle_PassengerCar : public Sniper2_ClientEntity_Vehicle {
 public:
     enum PASSENGER_CAR_ATTACHMENTS {
@@ -47,11 +47,12 @@ public:
     // Sniper2_ClientVehicle_PassengerCar::GetVelocityVector
     const Asura_Vector_3 &GetVelocityVector() const { return m_xVelocity; }
     void SetMovementAngle(float);
-    virtual float GetMovementAngle() const;
+    // match: 0x015F6C70
+    virtual float GetMovementAngle() const { return m_fMovementAngle; }
     // match: 0x017C97B0
-    // Sniper2_ClientVehicle_PassengerCar::StopCarSounds
     void StopCarSounds() { m_bStopCarSounds = true; }
-    virtual float GetCurrentAIVisionTimer(unsigned int uPlayer) const;
+    // match: 0x015F6CB0
+    virtual float GetCurrentAIVisionTimer(unsigned int uPlayer) const { return fSNIPER2_KNOWLEDGE_INVALID_TIMER; }
 protected:
     void CreateSounds();
     void UpdateCarSounds();
@@ -81,10 +82,3 @@ public:
 private:
     static Asura_Hashed_List<Sniper2_ClientVehicle_PassengerCar> s_xList;
 };
-
-#include "Knowledge/Sniper2_Knowledge.h"
-
-// match: 0x015F6C70
-inline float Sniper2_ClientVehicle_PassengerCar::GetMovementAngle() const { return m_fMovementAngle; }
-// match: 0x015F6CB0
-inline float Sniper2_ClientVehicle_PassengerCar::GetCurrentAIVisionTimer(unsigned int uPlayer) const { return fSNIPER2_KNOWLEDGE_INVALID_TIMER; }

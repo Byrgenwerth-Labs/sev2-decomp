@@ -11,31 +11,31 @@
 #include "Sound/Asura_Sound_Event_Storage.h"
 #include "Core/Asura_HashedList.h"
 #include "Vehicle/Sniper2_PassengerCar_AnimationHandler.h"
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
+
 // data: 0x01A35E60
 static float fStep = 0.001f;
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
 // data: 0x01E64D90
 Asura_Hashed_List<Sniper2_ClientVehicle_PassengerCar> Sniper2_ClientVehicle_PassengerCar::s_xList(2, false);
 
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x015F69B0
 // Sniper2_ClientVehicle_PassengerCar::Sniper2_ClientVehicle_PassengerCar
 Sniper2_ClientVehicle_PassengerCar::Sniper2_ClientVehicle_PassengerCar(unsigned short usClassification)
-    : Asura_Entity(usClassification, 999u), Asura_ClientEntity_PhysicalObject(usClassification), Sniper2_ClientEntity_Vehicle(usClassification), m_xTargetTurnDirection(Asura_Maths::ZeroVector3), m_xVelocity(Asura_Maths::ZeroVector3), m_fMovementAngle(0.0f), m_fMinPitchScale(0.0f), m_fMaxPitchScale(10.0f), m_fTruckMovingPitchScale(1.0f), m_fActualPitchScale(1.0f), m_bStopCarSounds(false), m_bSoundsStopped(false)
+    : Asura_Entity(usClassification, ASURA_GUID_UNREGISTERED), Asura_ClientEntity_PhysicalObject(usClassification), Sniper2_ClientEntity_Vehicle(usClassification), m_xTargetTurnDirection(Asura_Maths::ZeroVector3), m_xVelocity(Asura_Maths::ZeroVector3), m_fMovementAngle(0.0f), m_fMinPitchScale(0.0f), m_fMaxPitchScale(10.0f), m_fTruckMovingPitchScale(1.0f), m_fActualPitchScale(1.0f), m_bStopCarSounds(false), m_bSoundsStopped(false)
 {
     for (unsigned int u = 0; u < PASSENGER_CAR_SOUNDS_NUM_SOUNDS; ++u) {
 
@@ -333,8 +333,8 @@ void Sniper2_ClientVehicle_PassengerCar::UpdateCarSounds()
 
 
 
-
 }
+
 
 // match: 0x015F7FF0
 void Sniper2_ClientVehicle_PassengerCar::StopAllSounds()
@@ -418,7 +418,7 @@ void Sniper2_ClientVehicle_PassengerCar::Update()
 // match: 0x015F83A0
 Asura_Entity *Sniper2_ClientVehicle_PassengerCar::Create(const Asura_Message *pxMsg)
 {
-    Sniper2_ClientVehicle_PassengerCar *pxTruck = new Sniper2_ClientVehicle_PassengerCar(32797);
+    Sniper2_ClientVehicle_PassengerCar *pxTruck = new Sniper2_ClientVehicle_PassengerCar(SNIPER2_ENTITYCLASS_PASSENGERCAR);
 
     pxTruck->HandleMessage(pxMsg);
 
