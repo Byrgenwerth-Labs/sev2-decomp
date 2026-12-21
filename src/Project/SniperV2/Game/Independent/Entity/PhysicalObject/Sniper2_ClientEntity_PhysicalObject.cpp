@@ -24,11 +24,11 @@
 #include "SpecialFX/Sniper2_CollisionFX_System.h"
 #include "Entity/Damage/Sniper2_EntityDamage_Apply.h"
 #include "Entity/Asura_PosAndOriInterpolator.h"
-
-
-
-
-
+#include "Entity/Sniper2_Messages.h"
+#include "Entity/Sniper2_StaticMessage_Classes.h"
+#include "Teleport/Asura_Teleport_Messages.h"
+#include "Entity/Damage/Sniper2_EntityDamage_Message_ApplyToEntity.h"
+#include "Inventory/Sniper2_Inventory_System.h"
 
 
 
@@ -784,6 +784,196 @@ void Sniper2_ClientEntity_PhysicalObject::ProcessClientUpdate(const Sniper2_Mess
 
 
 
+// match: 0x01530180
+// Sniper2_ClientEntity_PhysicalObject::HandleMessage
+bool Sniper2_ClientEntity_PhysicalObject::HandleMessage(const Asura_Message *pxMsg)
+{
+    switch (pxMsg->GetMsgID())
+    {
+        case ASURA_MSG_CLIENTCREATE:
+        {
+
+
+            if (m_bHandledCreationMessage)
+            {
+                return true;
+            }
+
+
+            Asura_Chunk_Memory_Stream xStream(pxMsg->GetDataSize(), pxMsg->GetData());
+
+
+            unsigned int uNumBytesWritten = pxMsg->GetDataSize();
+
+
+            ReadFromClientCreateStream(xStream, pxMsg->GetSentTime());
+
+            ASURA_ASSERTF(uNumBytesWritten == xStream.GetPosition(), "Failed to read all data in client creation chunk for entity %d, %d bytes unread, this is bad, call a coder", GetGuid(), uNumBytesWritten - xStream.GetPosition());
+
+            m_bHandledCreationMessage = true;
+
+            return true;
+        }
+
+
+
+        case ASURA_MSG_CLIENTUPDATE:
+        {
+            const Sniper2_Message_PhysicalObject_ClientUpdate *pxData = static_cast<const Sniper2_Message_PhysicalObject_ClientUpdate *>(pxMsg->GetData());
+
+            ProcessClientUpdate(pxData, pxMsg->GetSentTime(), true);
+            return true;
+        }
+
+
+
+
+        case SNIPER2_MSGID_ENTITYDAMAGE_APPLY_TO_ENTITY:
+        case SNIPER2_MSGID_ENTITYDAMAGE_APPLY_TO_ENTITY_COMPRESSED:
+        {
+            Sniper2_EntityDamage_ApplyToEntity xDamage;
+            Sniper2_Message_EntityDamage_ApplyToEntity::Receive(xDamage, pxMsg->GetData());
+
+            if (IsADeadBody() || GetHealth() == 0.0f)
+            {
+
+                if (IsRagDollAsleep()) WakeUpRagdoll();
+                OnApplyDamage(xDamage, false);
+
+            }
+            else
+            {
+                const float fServerTime = pxMsg->GetSentTime();
+                const float fOldHealth = GetHealth();
+                float fNewHealth = xDamage.GetHealth();
+
+                UpdateHealth(fNewHealth, fServerTime);
+
+                const float fRealHealth = GetHealth();
+                const bool bJustDied = fOldHealth > 0.0f && fRealHealth <= 0.0f;
+
+
+                OnApplyDamage(xDamage, bJustDied);
+                if (bJustDied)
+                {
+                    OnDeath(xDamage);
+                }
+
+
+            }
+            return true;
+        }
+
+
+
+
+
+        case SNIPER2_MSGID_ENTITYDAMAGE_APPLY_EXIT_TO_ENTITY:
+        case SNIPER2_MSGID_ENTITYDAMAGE_APPLY_EXIT_TO_ENTITY_COMPRESSED:
+        {
+            Sniper2_EntityDamage_ApplyExit_ToEntity xDamage;
+            Sniper2_Message_EntityDamage_ApplyExit_ToEntity::Receive(xDamage, pxMsg->GetData());
+            ApplyExitEffect(xDamage);
+
+            return true;
+        }
+
+
+
+
+
+
+
+
+
+        case SNIPER2_MSGID_INVENTORY_CHANGE_ITEM:
+        case SNIPER2_MSGID_INVENTORY_CHANGE_ITEM_INSTANT:
+        case SNIPER2_MSGID_INVENTORY_REQUEST_ITEM:
+        case SNIPER2_MSGID_INVENTORY_REQUEST_ITEM_INSTANT:
+        case SNIPER2_MSGID_INVENTORY_COLLECT_ITEM:
+        case SNIPER2_MSGID_INVENTORY_REMOVE_ITEM:
+            return GetInventorySystem() ? GetInventorySystem()->HandleMessage(pxMsg) : false;
+
+
+        case ASURA_MSG_COLLISIONSOFF:
+            if (m_pxDynamicObject)
+            {
+                m_pxDynamicObject->SetIgnore(true);
+            }
+            return true;
+
+        case ASURA_MSG_COLLISIONSON:
+            if (m_pxDynamicObject)
+            {
+                m_pxDynamicObject->SetIgnore(false);
+            }
+            return true;
+
+        case SNIPER2_MSGID_TAGGED:
+        {
+            const Sniper2_Message_Tag_Complete *pxData = static_cast<const Sniper2_Message_Tag_Complete *>(pxMsg->GetData());
+
+            if (pxData)
+            {
+
+                if (pxData->IsNewTag())
+                {
+
+                    if (!HasBeenTagged())
+                    {
+                        SetTagged(true);
+                    }
+                }
+                else
+                {
+
+                    SetTagged(false);
+                }
+            }
+            return true;
+        }
+
+
+
+
+
+        case SNIPER2_MSGID_TELEPORT_FROMSTATICMESSAGE:
+        {
+            const Asura_Message_Teleport *pxData = static_cast<const Asura_Message_Teleport *>(pxMsg->GetData());
+
+            if (pxData)
+            {
+                Asura_Vector_3 xPosition;
+                Asura_Matrix_3x3 xOrientation;
+                pxData->GetPosition(xPosition);
+                pxData->GetOrientation(xOrientation);
+                TeleportTo(xPosition, xOrientation);
+            }
+
+            return true;
+        }
+
+
+
+
+        case SNIPER2_MSGID_SET_BULLETCAM_OVERRIDE_BLUEPRINT:
+        {
+            const Sniper2_Message_SetBulletCamOverrideBlueprint *pxData = static_cast<const Sniper2_Message_SetBulletCamOverrideBlueprint *>(pxMsg->GetData());
+
+            m_uBulletCamBlueprintOverride = pxData->GetOverrideBlueprint();
+            return true;
+        }
+
+
+
+
+
+
+        default:
+            return PARENT_ASURA::HandleMessage(pxMsg);
+
+    }
+}
 // match: 0x01531060
 // Sniper2_ClientEntity_PhysicalObject::Update
 void Sniper2_ClientEntity_PhysicalObject::Update()

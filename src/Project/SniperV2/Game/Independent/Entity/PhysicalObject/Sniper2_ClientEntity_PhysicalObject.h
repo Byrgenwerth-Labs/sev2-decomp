@@ -256,7 +256,7 @@ public:
     bool HasBeenTagged() const { return m_uFlags >> 4 & 1; }
     // match: 0x01530B60
     // Sniper2_ClientEntity_PhysicalObject::SetTagged
-    void SetTagged(bool bTagged) { m_uFlags = m_uFlags & 0xFFFFFFEF | (bTagged & 1) << 4; }
+    void SetTagged(bool bTagged) { m_bTagged = bTagged; }
     const Sniper2_Animation_ProjectData &GetAnimProjectData() const;
     // match: 0x016E3840
     // Sniper2_ClientEntity_PhysicalObject::GetAnimProjectData
