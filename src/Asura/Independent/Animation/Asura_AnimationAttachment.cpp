@@ -1207,19 +1207,46 @@ Asura_AnimationAttachment_BoneRelative::Asura_AnimationAttachment_BoneRelative(c
     m_xBoneRelativeOrientation = pxAnimAttach->m_xBoneRelativeOrientation;
     m_xBoneRelativePosition = pxAnimAttach->m_xBoneRelativePosition;
 } // pdbx: the closing brace's line entry is line 1209
+// match: 0x00B99F90
+bool Asura_AnimationAttachment_BoneRelative::LinkAttachment_BoneRelative(Asura_Animation *pxParentAnimation, const Asura_Vector_3 &xBoneRelativePos, const Asura_Quat &xBoneRelativeOri, int iBoneID, bool bDeleteWhenUnlinked)
+{
+    ASURA_ASSERT(pxParentAnimation, "Parent animation is NULL");
+    ASURA_ASSERT(!m_pxParentAnimation, "Attachment already linked to an animation");
 
 
+    m_xBoneRelativePosition = xBoneRelativePos;
+    m_xBoneRelativeOrientation = xBoneRelativeOri;
+    m_iBoneID = iBoneID;
 
 
+    m_pxParentAnimation = pxParentAnimation;
+    m_pxNextAttachment = pxParentAnimation->m_pxFirstAttachment;
+    m_uDeleteWhenUnlinked = bDeleteWhenUnlinked;
+    pxParentAnimation->m_pxFirstAttachment = this;
 
+    return true;
+}
+// match: 0x00B9A130
+bool Asura_AnimationAttachment_BoneRelative::UpdateCachedPosition(const Asura_Hierarchy_Bone_RestFrame *pxBoneData, const Asura_Hierarchy_Skin *pxSkin, bool bWorldRelative) const
+{
+    Asura_Vector_3 xAttachmentPos;
+    Asura_Quat xAttachmentOrient;
 
+    ASURA_ASSERTF(m_iBoneID >= 0, "Invalid bone index (%d)", m_iBoneID);
 
 
+    xAttachmentPos = m_xBoneRelativePosition;
+    xAttachmentPos = pxBoneData[m_iBoneID].Quat.RotateVector(xAttachmentPos);
+    xAttachmentPos += pxBoneData[m_iBoneID].Position;
 
 
+    xAttachmentOrient = pxBoneData[m_iBoneID].Quat * m_xBoneRelativeOrientation;
 
 
+    SetCachedPositionAndOrient(xAttachmentPos, xAttachmentOrient, bWorldRelative);
 
+    return true;
+}
 
 
 
@@ -1227,191 +1254,164 @@ Asura_AnimationAttachment_BoneRelative::Asura_AnimationAttachment_BoneRelative(c
 
 
 
+// match: 0x00B9A340
+Asura_AnimationAttachment_BoneRelativeAnimation::Asura_AnimationAttachment_BoneRelativeAnimation(Asura_Animation *pxAnimation, bool bDeleteAnimationWithParent, bool bCanBeTestedForLOS)
+{
+    ASURA_ASSERT(pxAnimation, "");
 
+    m_uDeleteAttachedObjectWithParent = bDeleteAnimationWithParent;
+    m_bShouldDeleteAnimation = false;
+    m_pxAnimation = pxAnimation;
+    m_uCanBeTestedForLOS = bCanBeTestedForLOS != false;
+}
 
+// match: 0x00B9A630
+Asura_AnimationAttachment_BoneRelativeAnimation::Asura_AnimationAttachment_BoneRelativeAnimation(const Asura_AnimationAttachment_BoneRelativeAnimation *pxAnimAttach)
+    : Asura_AnimationAttachment_BoneRelative(pxAnimAttach)
+{
+    m_pxAnimation = new Asura_Animation(pxAnimAttach->m_pxAnimation);
+    m_bShouldDeleteAnimation = true;
 
+}
 
+// match: 0x00B9A720
+Asura_AnimationAttachment_BoneRelativeAnimation::~Asura_AnimationAttachment_BoneRelativeAnimation()
+{
+    if (m_bShouldDeleteAnimation) {
 
+        delete m_pxAnimation;
+    }
+}
 
+// match: 0x00B9A800
+bool Asura_AnimationAttachment_BoneRelativeAnimation::LinkAttachment_BoneRelative(Asura_Animation *pxParentAnimation, const Asura_Vector_3 &xBoneRelativePos, const Asura_Quat &xBoneRelativeOri, int iBoneID, bool bDeleteWhenUnlinked)
+{
 
+    if (Asura_AnimationAttachment_BoneRelative::LinkAttachment_BoneRelative(pxParentAnimation, xBoneRelativePos, xBoneRelativeOri, iBoneID, bDeleteWhenUnlinked)) {
 
 
+        m_pxAnimation->m_pxParent = pxParentAnimation;
 
+        return true;
+    }
 
+    return false;
+}
 
+// match: 0x00B9A8A0
+void Asura_AnimationAttachment_BoneRelativeAnimation::UnlinkAttachment()
+{
 
 
+    if (m_pxAnimation != NULL) {
 
+        m_pxAnimation->m_pxParent = NULL;
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    Asura_AnimationAttachment::UnlinkAttachment();
+}
+// match: 0x00B9A920
+bool Asura_AnimationAttachment_BoneRelativeAnimation::LOSTest(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrient, const Asura_LOS_InputData *pxInput, Asura_LOS_OutputData *pxOutput) const
+{
+    return m_pxAnimation->LOSTest(xPosition, xOrient, pxInput, pxOutput);
+}
+// match: 0x00B9A990
+void Asura_AnimationAttachment_BoneRelativeAnimation::Update(float fTime, bool bIgnoreTimerFrameStamp)
+{
+    if (bIgnoreTimerFrameStamp || Asura_Timers::GetFrameNumber() != m_uFrameNumberStamp) {
+
+        m_uFrameNumberStamp = Asura_Timers::GetFrameNumber();
+
+        m_pxAnimation->Update(fTime, true);
+    }
+}
+// match: 0x00B9AA20
+void Asura_AnimationAttachment_BoneRelativeAnimation::Render(const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xOrient, unsigned int uRenderFlags)
+{
+    m_pxAnimation->SetPositionAndOrientation(xPos, xOrient);
+    m_pxAnimation->Render(uRenderFlags, 0xFFFFFFFF);
+}
+// match: 0x00B9AAA0
+void Asura_AnimationAttachment_BoneRelativeAnimation::RenderWithCallback(Asura_AnimationAttachment_RenderCB &xCB, bool bShadow, const unsigned int uRenderFlags) const
+{
+    xCB.CB(*m_pxAnimation, uRenderFlags);
+}
+
+
+// match: 0x00B9AB20
+bool Asura_AnimationAttachment_BoneRelativeAnimation::GetTightBoundingSphere(Asura_Vector_3 &xCentre, float &fRadius) const
+{
+    xCentre = m_pxAnimation->GetBoundingSphereCentre();
+    fRadius = m_pxAnimation->GetTightBoundingSphereRadius();
+    return fRadius >= 0.0f;
+}
+// match: 0x00B9ABE0
+bool Asura_AnimationAttachment_BoneRelativeAnimation::GetCoarseBoundingSphere(Asura_Vector_3 &xCentre, float &fRadius) const
+{
+    xCentre = m_pxAnimation->GetBoundingSphereCentre();
+    fRadius = m_pxAnimation->GetCoarseBoundingSphereRadius();
+    return fRadius >= 0.0f;
+}
+// match: 0x00B9ACA0
+void Asura_AnimationAttachment_BoneRelativeAnimation::OnParentDeletion()
+{
+    if (m_uDeleteAttachedObjectWithParent && m_pxAnimation != NULL) {
+
+
+
+        m_pxAnimation->m_pxParent = NULL;
+        delete m_pxAnimation;
+        m_pxAnimation = NULL;
+    }
+}
+
+// match: 0x00B9ADA0
+Asura_AnimationAttachment *Asura_AnimationAttachment_BoneRelativeAnimation::Clone(Asura_Animation *pxParent)
+{
+    Asura_AnimationAttachment_BoneRelativeAnimation *pxAttachment = new Asura_AnimationAttachment_BoneRelativeAnimation(this);
+
+    pxAttachment->m_pxParentAnimation = pxParent;
+    pxAttachment->m_pxAnimation->m_pxParent = pxParent;
+
+
+    if (m_pxNextAttachment != NULL) {
+
+        pxAttachment->m_pxNextAttachment = m_pxNextAttachment->Clone(pxParent);
+    }
+
+    return pxAttachment;
+}
+// match: 0x00B9AEC0
+void Asura_AnimationAttachment_BoneRelativeAnimation::SetAlpha(float fAlpha, bool bSetAttachments)
+{
+    m_pxAnimation->SetAlpha(fAlpha, bSetAttachments);
+}
+
+// match: 0x00B9AF30
+void Asura_AnimationAttachment_BoneRelativeAnimation::SetRGB(float fR, float fG, float fB, bool bPropogateToAttachments)
+{
+    m_pxAnimation->SetRGB(fR, fG, fB, bPropogateToAttachments);
+}
+
+// match: 0x00B9AFB0
+bool Asura_AnimationAttachment_BoneRelativeAnimation::UpdateCachedPosition(const Asura_Hierarchy_Bone_RestFrame *pxBoneData, const Asura_Hierarchy_Skin *pxSkin, bool bWorldRelative) const
+{
+    if (Asura_AnimationAttachment_BoneRelative::UpdateCachedPosition(pxBoneData, pxSkin, bWorldRelative)) {
+
+
+        ApplyAnimationMovementOffset(m_pxAnimation);
+
+        Asura_Vector_3 xPos;
+        Asura_Matrix_3x3 xMat;
+        if (GetWorldRelativePosition(&xPos, &xMat)) {
+
+            m_pxAnimation->SetPositionAndOrientation(xPos, xMat);
+        }
+
+        return true;
+    }
+    return false;
+}
 
 
 
