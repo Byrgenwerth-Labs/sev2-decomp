@@ -23,7 +23,8 @@ public:
     static float GetMatchTimeRemaining();
     static float GetMatchEndTimeElapsed();
     static unsigned int GetEndGameState();
-    static void SetEndGameState(unsigned int uEndGameState);
+    // match: 0x01678D40
+    static void SetEndGameState(unsigned int uEndGameState) { s_uEndGameState = uEndGameState; }
     static void SetEndGameMessageSent();
     static bool CheckOtherPlayerBackInLobby();
     static bool CheckOtherPlayerLeftLobby();
