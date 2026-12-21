@@ -331,33 +331,33 @@ const Asura_ServerEntity_PhysicalObject *Asura_SpawnPointSchemeScoreFunctor::Get
 bool Asura_SpawnPointSchemeRandomFunctor::PickSpawner(unsigned int &uSpawnPointIndex)
 {
     ASURA_ASSERT(m_pxOwnerController, "PickSpawner() - invalid OwnerController. Seems it has not been instantiated properly.");
-    if (m_pxOwnerController == NULL) {
-        return false;
-    }
+    if (m_pxOwnerController == NULL) return false;
+
+
     float fTotalScores = 0.0f;
     const unsigned int uNumSpawnPoints = m_pxOwnerController->GetNumSpawnPoints();
-    for (unsigned int u = 0u; u < uNumSpawnPoints; u++) {
+    for (unsigned int u = 0u; u < uNumSpawnPoints; u++)
+    {
         fTotalScores += m_pxOwnerController->GetSpawnPointScore(u);
     }
+
     ASURA_ASSERT((fTotalScores > 0.0f), "PickSpawner() - No Spawn Points to choose from. We should not have got this far is thats the case.");
-    if (fTotalScores == 0.0f) {
-        return false;
-    }
+    if (fTotalScores == 0.0f) return false;
+
+
     const float fRandomValue = Asura_Random::GetFloat(0.0f, fTotalScores);
     fTotalScores = 0.0f;
-    for (unsigned int u = 0u; u < uNumSpawnPoints; u++) {
+    for (unsigned int u = 0u; u < uNumSpawnPoints; u++)
+    {
         fTotalScores += m_pxOwnerController->GetSpawnPointScore(u);
-        if (fTotalScores >= fRandomValue) {
+        if (fTotalScores >= fRandomValue)
+        {
             uSpawnPointIndex = u;
             return true;
         }
     }
     return false;
 }
-
-
-
-
 
 
 
@@ -384,29 +384,29 @@ Asura_SpawnPointSchemeCDRandomFunctor::~Asura_SpawnPointSchemeCDRandomFunctor()
 bool Asura_SpawnPointSchemeCDRandomFunctor::PickSpawner(unsigned int &uSpawnPointIndex)
 {
     ASURA_ASSERT(m_pxOwnerController, "PickSpawner() - invalid OwnerController. Seems it has not been instantiated properly.");
-    if (m_pxOwnerController == NULL) {
-        return false;
-    }
+    if (m_pxOwnerController == NULL) return false;
     ASURA_ASSERTF(m_pxPrimeSearch, "PickSpawner() - invalid m_pxPrimeSearch pointer. Has this controller (GUID:%u) got any SpawnPoint links.", m_pxOwnerController->GetGuid());
-    if (m_pxPrimeSearch == NULL) {
-        return false;
-    }
+    if (m_pxPrimeSearch == NULL) return false;
+
     unsigned int uSpawnPointChecks = m_pxOwnerController->GetNumSpawnPoints();
-    while (uSpawnPointChecks > 0u) {
-        if (m_pxPrimeSearch->Done()) {
+    while (uSpawnPointChecks > 0u)
+    {
+        if (m_pxPrimeSearch->Done())
+        {
             m_pxPrimeSearch->Regenerate();
         }
+
         int iNext = m_pxPrimeSearch->GetNext();
-        if (m_pxOwnerController->GetSpawnPointScore(iNext) > 0.0f) {
+        if (m_pxOwnerController->GetSpawnPointScore(iNext) > 0.0f)
+        {
             uSpawnPointIndex = iNext;
             return true;
         }
+
         uSpawnPointChecks--;
     }
     return false;
 }
-
-
 
 
 
