@@ -9,10 +9,10 @@
  * comment lines directly above it), checked by scanning the edited text as match.exe does.
  *
  * --make-room: where code stands directly above the definition, the annotation is inserted there and the nearest blank
- * line below in the definition's scope is taken out, so that only the lines between move down by one; each move is
- * checked (no `__LINE__`-sensitive line moves, no function moves off or further below its PDB line). After --write,
- * every unit that read a changed file is compiled and compared again; a file whose edit turned a MATCH function into
- * anything else is written back as it was. */
+ * line below in the definition's scope (in a class body without one: just after the body) is taken out, so that only
+ * the lines between move down by one; each move is checked (no `__LINE__`-sensitive line moves, no function moves off
+ * or further below its PDB line). After --write, every unit that read a changed file is compiled and compared again; a
+ * file whose edit turned a MATCH function into anything else is written back as it was. */
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -806,11 +806,12 @@ static void wlines_pos(const WLineVec *w, u32 *pos, size_t norig) {
 }
 
 /* Per line of the current text: the brace depth and the preprocessor-conditional depth at its start, and the lowest
- * each reaches on the line (`#else`/`#elif` leave one branch for another: one less), its code, and whether it starts
- * inside a comment or a continued directive. */
+ * each reaches on the line (`#else`/`#elif` leave one branch for another: one less), its code, whether it starts
+ * inside a comment or a continued directive, and whether the scope at its start is a class, struct or union body. */
 typedef struct {
     i32 *depth, *depth_min, *pp, *pp_min;
     u8 *inside;
+    SrcScopes scopes;
     char **code;
     size_t n;
 } RoomLex;
@@ -867,6 +868,10 @@ static void room_lex(const WLineVec *w, RoomLex *x) {
         x->depth_min[i] = dmin;
         x->pp_min[i] = pmin;
     }
+    StrList view = {0};
+    for (size_t i = 0; i < w->len; i++) vec_push(&view, w->data[i].s);
+    srcscopes_build(&view, &x->scopes);
+    vec_free(&view);
 }
 
 static void room_lex_free(RoomLex *x) {
@@ -877,7 +882,40 @@ static void room_lex_free(RoomLex *x) {
     free(x->pp);
     free(x->pp_min);
     free(x->inside);
+    srcscopes_free(&x->scopes);
     memset(x, 0, sizeof *x);
+}
+
+static bool is_include(const char *line) {
+    size_t n = 0;
+    const char *word = pp_word(line, &n);
+    return word && word_is(word, n, "include");
+}
+
+/* True when line i opens a class, struct or union body: the keyword, then (on it or the lines below) a `{` before any
+ * `;`, `(`, `)` or `=`. */
+static bool opens_class(const RoomLex *x, size_t i) {
+    static const char *const KEYS[] = {"class", "struct", "union"};
+    const char *s = x->code[i];
+    for (size_t col = 0; s[col]; col++) {
+        size_t klen = 0;
+        for (size_t k = 0; k < COUNTOF(KEYS) && !klen; k++) {
+            size_t n = strlen(KEYS[k]);
+            if (strncmp(s + col, KEYS[k], n) == 0 && (col == 0 || !is_ident_char(s[col - 1])) &&
+                !is_ident_char(s[col + n])) {
+                klen = n;
+            }
+        }
+        if (!klen) continue;
+        for (size_t li = i, c = col + klen; li < x->n && li < i + 16; li++, c = 0) {
+            for (const char *p = x->code[li] + c; *p; p++) {
+                if (*p == '{') return true;
+                if (*p == ';' || *p == '(' || *p == ')' || *p == '=') goto next;
+            }
+        }
+    next:;
+    }
+    return false;
 }
 
 typedef struct {
@@ -891,20 +929,49 @@ typedef VEC(Guard) GuardVec;
 static u32 shown_line(const WLineVec *w, size_t i) { return i < w->len && w->data[i].orig ? w->data[i].orig : 0; }
 
 /* Room for edit k on the current text: the index of the blank line to take out (w->len: the end of the file takes the
- * line), or SIZE_MAX with *why (allocated). */
+ * line), or SIZE_MAX with *why (allocated). The blank line is the nearest one in the definition's scope; in a class,
+ * struct or union body that has none below it, the nearest one just outside the body, in the enclosing scope, before
+ * any `#include` or class head there. */
 static size_t room_find(const WLineVec *w, const RoomLex *x, const u32 *pos, const RoomEdit *e, i32 k,
                         const GuardVec *guards, const StrMap *types, char **why) {
     *why = NULL;
     size_t t = (size_t)pos[e->top] - 1;
     i32 d0 = x->depth[t], p0 = x->pp[t];
+    bool in_class = d0 > 0 && t < x->scopes.n && x->scopes.in_class[t];
+    i32 d = d0;       /* the depth of the scope searched */
+    u32 closed = 0;   /* the line where the class body closed (0: still in it) */
     size_t j = w->len;
     for (size_t i = t; i < w->len; i++) {
-        if (i > t && x->depth[i] == d0 && x->pp[i] == p0 && !x->inside[i] && is_blank(w->data[i].s)) {
+        if (i > t && x->depth[i] == d && x->pp[i] == p0 && !x->inside[i] && is_blank(w->data[i].s)) {
             j = i;
             break;
         }
-        if (x->depth_min[i] < d0) {
-            *why = xprintf("no blank line below it in its scope, which closes on line %u", shown_line(w, i));
+        if (closed && x->depth[i] == d && is_include(w->data[i].s)) {
+            *why = xprintf("no blank line below it in its class body, which closes on line %u, nor after it before "
+                           "line %u (`%s`)",
+                           closed, shown_line(w, i), skip_ws(w->data[i].s));
+            return SIZE_MAX;
+        }
+        bool closes_here = false;
+        if (x->depth_min[i] < d && in_class && !closed && x->depth_min[i] == d0 - 1) {
+            /* the class body closes on this line: on in the enclosing scope */
+            closed = shown_line(w, i);
+            d = d0 - 1;
+            closes_here = true;
+        } else if (x->depth_min[i] < d) {
+            if (closed) {
+                *why = xprintf("no blank line below it in its class body, which closes on line %u, nor after it in "
+                               "the enclosing scope, which closes on line %u",
+                               closed, shown_line(w, i));
+            } else {
+                *why = xprintf("no blank line below it in its scope, which closes on line %u", shown_line(w, i));
+            }
+            return SIZE_MAX;
+        }
+        if (closed && (x->depth[i] == d || closes_here) && opens_class(x, i)) {
+            *why = xprintf("no blank line below it in its class body, which closes on line %u, nor after it before "
+                           "the class head on line %u",
+                           closed, shown_line(w, i));
             return SIZE_MAX;
         }
         if (x->pp_min[i] < p0) {
@@ -913,7 +980,7 @@ static size_t room_find(const WLineVec *w, const RoomLex *x, const u32 *pos, con
             return SIZE_MAX;
         }
     }
-    if (j == w->len && (d0 != 0 || p0 != 0)) {
+    if (j == w->len && (d != 0 || p0 != 0)) {
         *why = xstrdup("no blank line below it in its scope before the end of the file");
         return SIZE_MAX;
     }

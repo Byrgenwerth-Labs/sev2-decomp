@@ -3446,7 +3446,7 @@ static int test_claim_room(void) {
         "class Foo {\r\n"                                     /* 2 */
         "public:\r\n"                                         /* 3 */
         "    typedef Bar PARENT;\r\n"                         /* 4 */
-        "    int A() const { return m_a; }\r\n"               /* 5: e0, no blank left in the class: NOROOM */
+        "    int A() const { return m_a; }\r\n"               /* 5: e0, NOROOM: 19, after the class, moves 18 */
         "    int B() const { return m_b; }\r\n"               /* 6: e1, takes 14 (10 is in C's body) */
         "    void C()\r\n"                                    /* 7 */
         "    {\r\n"                                           /* 8 */
@@ -3500,7 +3500,8 @@ static int test_claim_room(void) {
     RoomFunc funcs[1] = {{27, 80, "Kc"}};
     size_t out_len = 0;
     char *out = claim_room_text("t.h", src, sizeof src - 1, e, 8, funcs, 1, room_pdb_50, NULL, &out_len);
-    CHECK(!e[0].applied && e[0].why && strstr(e[0].why, "closes on line 16"));
+    /* no blank line left in the class body: the one after it (19) would move the assert on line 18 */
+    CHECK(!e[0].applied && e[0].why && strstr(e[0].why, "line 18 would move and holds `ASURA_ASSERT(`"));
     CHECK(e[1].applied && e[1].blank == 14);
     CHECK(!e[2].applied && e[2].why && strstr(e[2].why, "line 18 would move and holds `ASURA_ASSERT(`"));
     CHECK(!e[3].applied && e[3].why && strstr(e[3].why, "it is on its PDB line 21"));
@@ -3535,6 +3536,78 @@ static int test_claim_room(void) {
     CHECK(e[5].applied && e[5].blank == 30);
     free(out);
     for (size_t k = 0; k < 8; k++) free(e[k].why);
+
+    /* a class body without a blank line: the blank line just after it, unless an #include, a class head or the end of
+     * the enclosing scope comes first; a namespace body is not a class body */
+    static const char outside[] =
+        "class P {\n"                          /* 1 */
+        "public:\n"                            /* 2 */
+        "    int Pa() const { return 1; }\n"   /* 3: o0, takes 5 */
+        "};\n"                                 /* 4 */
+        "\n"                                   /* 5 */
+        "class Q {\n"                          /* 6 */
+        "public:\n"                            /* 7 */
+        "    int Qa() const { return 1; }\n"   /* 8: o1, the #include on 10 */
+        "};\n"                                 /* 9 */
+        "#include \"x.h\"\n"                   /* 10 */
+        "\n"                                   /* 11 */
+        "struct R {\n"                         /* 12 */
+        "    int Ra() const { return 1; }\n"   /* 13: o2, the class head on 20 (17 is in a body) */
+        "};\n"                                 /* 14 */
+        "inline int Rf()\n"                    /* 15 */
+        "{\n"                                  /* 16 */
+        "\n"                                   /* 17 */
+        "    return 0;\n"                      /* 18 */
+        "}\n"                                  /* 19 */
+        "class S {\n"                          /* 20 */
+        "    int Sa() const { return 1; }\n"   /* 21: o3, takes 24, moving Sb */
+        "}; inline int Sb() { return 2; }\n"   /* 22 */
+        "inline int Sc() { return 3; }\n"      /* 23 */
+        "\n"                                   /* 24 */
+        "namespace N {\n"                      /* 25 */
+        "    int Na() { return 1; }\n"         /* 26: o4, NOROOM: a namespace */
+        "}\n"                                  /* 27 */
+        "\n"                                   /* 28 */
+        "class T { public:\n"                  /* 29 */
+        "    int Ta() const { return 1; }\n"   /* 30: o5, Tb on its PDB line 32 */
+        "};\n"                                 /* 31 */
+        "inline int Tb() { return 2; }\n"      /* 32 */
+        "\n";                                  /* 33 */
+    RoomEdit o[6];
+    memset(o, 0, sizeof o);
+    static const u32 TOPS[6] = {3, 8, 13, 21, 26, 30};
+    static const char *const NAMES[6] = {"P::Pa", "Q::Qa", "R::Ra", "S::Sa", "N::Na", "T::Ta"};
+    for (size_t k = 0; k < 6; k++) {
+        o[k].va = 0x00501000 + (u32)k * 0x10;
+        o[k].top = o[k].def_line = o[k].first_line = TOPS[k];
+        o[k].pdb_line = 100;
+        o[k].pdb_name = NAMES[k];
+        o[k].has_nparams = true;
+        o[k].indent = "    ";
+    }
+    RoomFunc ofuncs[2] = {{23, 40, "Sc"}, {32, 32, "Tb"}};
+    out = claim_room_text("o.h", outside, sizeof outside - 1, o, 6, ofuncs, 2, NULL, NULL, &out_len);
+    CHECK(o[0].applied && o[0].blank == 5);
+    CHECK(!o[1].applied && o[1].why && strstr(o[1].why, "closes on line 9, nor after it before line 10 (`#include"));
+    CHECK(!o[2].applied && o[2].why &&
+          strstr(o[2].why, "closes on line 14, nor after it before the class head on line 20"));
+    CHECK(o[3].applied && o[3].blank == 24);
+    CHECK(!o[4].applied && o[4].why && strstr(o[4].why, "no blank line below it in its scope, which closes on line 27"));
+    CHECK(!o[5].applied && o[5].why && strstr(o[5].why, "it would move Tb off its PDB line 32"));
+    after = str_split_lines(out, out_len);
+    CHECK_U64(after.len, 33);
+    if (after.len == 33) {
+        CHECK_STR(after.data[2], "    // match: 0x00501000");
+        CHECK_STR(after.data[4], "};");
+        CHECK_STR(after.data[5], "class Q {");
+        CHECK_STR(after.data[19], "class S {");
+        CHECK_STR(after.data[20], "    // match: 0x00501030");
+        CHECK_STR(after.data[23], "inline int Sc() { return 3; }");
+        CHECK_STR(after.data[24], "namespace N {");
+    }
+    strlist_free(&after);
+    free(out);
+    for (size_t k = 0; k < 6; k++) free(o[k].why);
 
     /* a class head with members on its line is not part of the definition below it */
     static const char head[] = "\nclass X { public:\n    X() {}\n};\n";

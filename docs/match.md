@@ -433,15 +433,19 @@ left without its annotation (`NOSLOT`, `NOROOM`, `VERIFY`, `REVERTED`), 2 on a u
 
 **Making room (`--make-room`).** Where code stands directly above a definition (packed one-line inline functions),
 `--make-room` inserts `// match: 0x<va>` above it (above its `// Class::Method` comment lines) and takes out the
-nearest blank line below it in its own scope, so that only the lines between move, each down by one, and every line
-below that blank line stays where it is. Where nothing below needs to stay (the end of the file at file scope), the
-end of the file takes the line. The definitions of a file are planned bottom-up, each one against the text as the
-edits below it left it. A definition gets no room (`NOROOM`, with the reason) when:
+nearest blank line below it in its own scope (in a class body that has none, the one just after the body), so that
+only the lines between move, each down by one, and every line below that blank line stays where it is. Where nothing
+below needs to stay (the end of the file at file scope), the end of the file takes the line. The definitions of a file
+are planned bottom-up, each one against the text as the edits below it left it. A definition gets no room (`NOROOM`,
+with the reason) when:
 
 - no blank line follows it in its scope: the same brace scope (the same class body, namespace body or file
   scope; a blank line inside a function body or a nested class is never taken) and the same preprocessor branch
-  (`#if`/`#elif`/`#else`/`#endif`; a whole conditional block between them moves with the rest) — the reason names the
-  line where the scope closes;
+  (`#if`/`#elif`/`#else`/`#endif`; a whole conditional block between them moves with the rest), nor, for a definition
+  in a class, struct or union body, just outside that body: the nearest blank line in the enclosing scope after the
+  body's closing `};`, before any `#include` line or class head there (a blank line inside another class, a function
+  body or another branch is never taken; the enclosing scope's own end stops the search) — the reason names the line
+  where the search stopped;
 - a line that would move holds `__LINE__`-sensitive code: `__LINE__`, `__FILE__`, `new` (the debug `operator new`
   takes `__LINE__`), or an upper-case name called like a macro (`ASURA_ASSERT(`), unless the file declares that name a
   type (a `typedef`'s name or a template's type parameter, such as `PARENT(x)` in an initializer list);

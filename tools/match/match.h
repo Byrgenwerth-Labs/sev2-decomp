@@ -616,8 +616,9 @@ char *claim_apply_text(const char *path, const char *text, size_t len, ClaimEdit
                        size_t *len_out);
 
 /* --make-room: a definition with code directly above it gets `// match: 0x<va>` inserted above it (above the `//`
- * comment lines directly above it), and the nearest blank line below it in its own scope is taken out, so that only
- * the lines between move, each down by one. */
+ * comment lines directly above it), and the nearest blank line below it in its own scope (in a class body without one:
+ * just after the body, before an `#include` or a class head) is taken out, so that only the lines between move, each
+ * down by one. */
 typedef struct {
     u32 va;
     u32 top;              /* 1-based, the input text: the line the annotation is inserted above */
@@ -646,11 +647,12 @@ typedef struct {
 typedef u32 (*RoomPdbLine)(void *arg, u32 va, const char **name_out);
 
 /* Exposed for tests: the text with room made for each edit, bottom-up, every edit's room checked against the current
- * text: the blank line taken is in the definition's scope (the same brace scope and preprocessor branch); no line
- * that moves holds `__LINE__`, `__FILE__`, `new` or an upper-case macro call; no function that moves (the edits'
- * definitions, `funcs`, and the text's `// match:` functions through `pdb_line`) is on or below its PDB line. The
- * result must read back as for claim_apply_text (every other annotation as before, at its moved line); an edit that
- * does not is dropped and the others planned again. Sets `applied`, `blank` and `why`. */
+ * text: the blank line taken is in the definition's scope (the same brace scope and preprocessor branch), or, for a
+ * definition in a class body that has none, in the enclosing scope just after that body, before any `#include` or
+ * class head there; no line that moves holds `__LINE__`, `__FILE__`, `new` or an upper-case macro call; no function
+ * that moves (the edits' definitions, `funcs`, and the text's `// match:` functions through `pdb_line`) is on or below
+ * its PDB line. The result must read back as for claim_apply_text (every other annotation as before, at its moved
+ * line); an edit that does not is dropped and the others planned again. Sets `applied`, `blank` and `why`. */
 char *claim_room_text(const char *path, const char *text, size_t len, RoomEdit *edits, size_t nedits,
                       const RoomFunc *funcs, size_t nfuncs, RoomPdbLine pdb_line, void *pdb_arg, size_t *len_out);
 /* Exposed for tests: why a line's code (srcdef_line_code) is `__LINE__`-sensitive (allocated), or NULL: `__LINE__`,
