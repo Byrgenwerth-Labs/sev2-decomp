@@ -108,8 +108,8 @@ public:
     void TestTreeWithRay(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection, float *pfDistance, void (__cdecl *pfnOutputCallback)(const unsigned int), const unsigned int uCache) const;
     const Asura_Bounding_Box &GetBoundingBox() const;
     unsigned int GetNumberOfNodes() const;
-
-
+    template <class Functor>
+    void TestTreeWithRay(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection, float *pfDistance, Functor &xFunctor, const unsigned int uCache) const;
 
 
 
@@ -145,8 +145,8 @@ public:
     void WriteNodesToChunkStream(Asura_Chunk_Stream &xStream) const;
 private:
     void TestTreeWithRay_VertDown(const Asura_Vector_3 &, float *, void (__cdecl *)(const unsigned int), const unsigned int) const;
-
-
+    template <class Functor>
+    void TestTreeWithRay_VertDown(const Asura_Vector_3 &xRayOrigin, float *pfDistance, Functor &xFunctor, const unsigned int uCache) const;
 
 
 
@@ -351,6 +351,284 @@ inline void Asura_LBAABB_Tree::TestTreeWithBB(const Asura_Bounding_Box &xTestBB,
     Asura_LBBAABBTree_TestFunctor xFunctor(pfnOutputCallback);
     TestTreeWithBB<Asura_LBBAABBTree_TestFunctor>(xTestBB, xFunctor, uCache);
 }
+
+
+
+
+
+
+
+
+// match: 0x013B5B70
+template <class Functor>
+inline void Asura_LBAABB_Tree::TestTreeWithRay(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection, float *pfDistance, Functor &xFunctor, const unsigned int uCache) const
+{
+    Asura_Vector_3 xOneOverBeta;
+
+
+    for (int i = 0; i < 3; ++i) {
+
+        const float fBETAEPSILON = 1e-6f;
+
+
+        if (Asura_Maths::Abs(xRayDirection[i]) < fBETAEPSILON) {
+
+            xOneOverBeta[i] = 0.0f;
+
+        } else {
+
+            xOneOverBeta[i] = 1.0f / xRayDirection[i];
+        }
+    }
+
+    if (m_uNumberOfNodes == 0u) {
+
+        float fDistance = *pfDistance;
+        if (m_xRootBoundingBox.DoesRayIntersect_NoDivisions(xRayOrigin, xOneOverBeta, fDistance)) {
+
+            xFunctor.VisitNode(0u);
+        }
+
+        return;
+    }
+    if (xRayDirection.y == 1.0f) {
+
+
+
+
+        TestTreeWithRay_VertDown(xRayOrigin, pfDistance, xFunctor, uCache);
+        return;
+    }
+
+
+    StackElement *pxStack = s_axStack[uCache];
+
+    pxStack->m_uIndex = 0u;
+    pxStack->m_xBB = m_xRootBoundingBox;
+    pxStack++;
+
+    while (pxStack != s_axStack[uCache]) {
+
+        pxStack--;
+
+
+
+        Asura_Bounding_Box xRightBB = pxStack->m_xBB;
+
+        const unsigned int uNodeIndex = pxStack->m_uIndex;
+        const Asura_LBAABB_Tree_Double_Node &xNode = m_pxNodes[uNodeIndex >> 1];
+        AdjustBoundingBoxes(xNode.m_aacElements[uNodeIndex & 1], pxStack->m_xBB, xRightBB);
+
+        float fLeftDistance = *pfDistance;
+        bool bLeftHit = pxStack->m_xBB.DoesRayIntersect_NoDivisions(xRayOrigin, xOneOverBeta, fLeftDistance);
+
+        float fRightDistance = *pfDistance;
+        bool bRightHit = xRightBB.DoesRayIntersect_NoDivisions(xRayOrigin, xOneOverBeta, fRightDistance);
+
+        const unsigned int uLeftIndex = pxStack->m_uIndex * 2 + 1;
+        const unsigned int uRightIndex = uLeftIndex + 1;
+
+        const bool bLeftFirst = bLeftHit && bRightHit && fLeftDistance < fRightDistance;
+
+
+        if (bLeftFirst && uLeftIndex >= m_uNumberOfNodes) {
+
+            const unsigned int uLeaf = uLeftIndex - m_uNumberOfNodes;
+            xFunctor.VisitNode(uLeaf);
+
+
+            bLeftHit = false;
+
+            bRightHit &= (fRightDistance < *pfDistance);
+        }
+
+
+        if (bRightHit && uRightIndex >= m_uNumberOfNodes) {
+
+            const unsigned int uLeaf = uRightIndex - m_uNumberOfNodes;
+            xFunctor.VisitNode(uLeaf);
+
+
+            bRightHit = false;
+
+
+            bLeftHit &= (fLeftDistance < *pfDistance);
+        }
+
+
+        if (bLeftHit && !bLeftFirst) {
+
+
+            if (uLeftIndex >= m_uNumberOfNodes) {
+
+                const unsigned int uLeaf = uLeftIndex - m_uNumberOfNodes;
+                xFunctor.VisitNode(uLeaf);
+
+                continue;
+
+
+            } else {
+
+                pxStack->m_uIndex = uLeftIndex;
+                pxStack++;
+            }
+        }
+
+        if (bRightHit) {
+
+
+
+            pxStack->m_uIndex = uRightIndex;
+            (pxStack + 1)->m_xBB = pxStack->m_xBB;
+            pxStack->m_xBB = xRightBB;
+            pxStack++;
+        }
+
+
+        if (bLeftHit && bLeftFirst) {
+
+            pxStack->m_uIndex = uLeftIndex;
+            pxStack++;
+        }
+    }
+}
+// match: 0x013B48B0
+inline void Asura_LBAABB_Tree::TestTreeWithRay(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection, float *pfDistance, void (__cdecl *pfnOutputCallback)(const unsigned int), const unsigned int uCache) const
+{
+    Asura_LBBAABBTree_TestFunctor xFunctor(pfnOutputCallback);
+
+    TestTreeWithRay<Asura_LBBAABBTree_TestFunctor>(xRayOrigin, xRayDirection, pfDistance, xFunctor, uCache);
+}
+
+// match: 0x013B6290
+template <class Functor>
+inline void Asura_LBAABB_Tree::TestTreeWithRay_VertDown(const Asura_Vector_3 &xRayOrigin, float *pfDistance, Functor &xFunctor, const unsigned int uCache) const
+{
+    StackElement *pxStack = s_axStack[uCache];
+
+    pxStack->m_uIndex = 0u;
+    pxStack->m_xBB = m_xRootBoundingBox;
+    pxStack++;
+
+    while (pxStack != s_axStack[uCache]) {
+
+        pxStack--;
+
+
+
+        Asura_Bounding_Box xRightBB = pxStack->m_xBB;
+
+        const unsigned int uNodeIndex = pxStack->m_uIndex;
+        const Asura_LBAABB_Tree_Double_Node &xNode = m_pxNodes[uNodeIndex >> 1];
+        AdjustBoundingBoxes(xNode.m_aacElements[uNodeIndex & 1], pxStack->m_xBB, xRightBB);
+
+        float fLeftDistance = *pfDistance;
+        bool bLeftHit = pxStack->m_xBB.DoesRayIntersectVertDown(xRayOrigin, fLeftDistance);
+
+        float fRightDistance = *pfDistance;
+        bool bRightHit = xRightBB.DoesRayIntersectVertDown(xRayOrigin, fRightDistance);
+
+        const unsigned int uLeftIndex = pxStack->m_uIndex * 2 + 1;
+        const unsigned int uRightIndex = uLeftIndex + 1;
+
+        const bool bLeftFirst = bLeftHit && bRightHit && fLeftDistance < fRightDistance;
+
+
+        if (bLeftFirst && uLeftIndex >= m_uNumberOfNodes) {
+
+            const unsigned int uLeaf = uLeftIndex - m_uNumberOfNodes;
+            xFunctor.VisitNode(uLeaf);
+
+
+            bLeftHit = false;
+
+            bRightHit &= (fRightDistance < *pfDistance);
+        }
+
+
+
+        if (bRightHit && uRightIndex >= m_uNumberOfNodes) {
+
+            const unsigned int uLeaf = uRightIndex - m_uNumberOfNodes;
+            xFunctor.VisitNode(uLeaf);
+
+
+            bRightHit = false;
+
+
+            bLeftHit &= (fLeftDistance < *pfDistance);
+        }
+
+
+        if (bLeftHit && !bLeftFirst) {
+
+
+            if (uLeftIndex >= m_uNumberOfNodes) {
+
+                const unsigned int uLeaf = uLeftIndex - m_uNumberOfNodes;
+                xFunctor.VisitNode(uLeaf);
+
+                continue;
+
+
+            } else {
+
+                pxStack->m_uIndex = uLeftIndex;
+                pxStack++;
+            }
+        }
+
+        if (bRightHit) {
+
+
+
+            pxStack->m_uIndex = uRightIndex;
+            (pxStack + 1)->m_xBB = pxStack->m_xBB;
+            pxStack->m_xBB = xRightBB;
+            pxStack++;
+        }
+
+
+        if (bLeftHit && bLeftFirst) {
+
+            pxStack->m_uIndex = uLeftIndex;
+            pxStack++;
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // pdbx: 0xF81B, 40 bytes
 class Tools_LBAABB_Tree {
