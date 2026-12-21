@@ -4,6 +4,20 @@
 
 class Asura_Chunk_Stream;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Sniper2_Message_StopVehicle : public Asura_StaticMessage_Base {
     typedef Asura_StaticMessage_Base PARENT;
 
@@ -15,6 +29,7 @@ public:
 
     // match: 0x014797B0
     bool GetWasSentFromCode() const { return m_bWasSentFromCode; }
+    // match: 0x01584580
     void SetWasSentFromCode(bool bVal) { m_bWasSentFromCode = bVal; }
 
 private:

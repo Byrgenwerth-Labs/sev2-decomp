@@ -651,7 +651,7 @@ void Sniper2_ServerVehicle_Tank::ReadFromChunkStream(Asura_Chunk_Stream &xStream
         bool bDummy;
         xStream >> m_bStopForThreat;
         xStream >> m_uCommanderGuid;
-        xStream >> bDummy;
+        xStream >> bDummy; // BUG: WriteToChunkStream writes no such bool in version 5
         xStream >> m_bDriverKilled;
         xStream >> m_bCommanderIsEmerged;
     }
