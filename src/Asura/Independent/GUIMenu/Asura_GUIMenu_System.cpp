@@ -1334,72 +1334,72 @@ void Asura_GUIMenu_System::GenerateUniqueMenuName()
 
 void Asura_GUIMenu_System::GenerateUniqueWidgetName(unsigned int uType)
 {
-    // pdbx: partial lift (15 of 98 instructions unrecognised)
     char acArray[256];
     Asura_String xType;
-    if (uType - 2001 <= 14u) {
-        // unrec +0x005D: jmp dword ptr [edx*4 + 0xfb2f7c]
+
+    switch (uType) {
+
+
+        default:
+            xType = "Unknown";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_BUTTON:
+            xType = "Button";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_CHECKBOX:
+            xType = "CheckBox";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_SLIDER:
+            xType = "Slider";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_TEXTBOX:
+            xType = "TextBox";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_TEXTLISTBOX:
+            xType = "TextListBox";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_GROUP:
+            xType = "Group";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_ANIMATINGIMAGE:
+            xType = "AnimImage";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_PROGRESSBAR:
+            xType = "ProgressBar";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_NUMERIC:
+            xType = "Numeric";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_LISTBOX:
+            xType = "ListBox";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_LISTBOXENTRY:
+            xType = "ListBoxEntry";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_LISTVIEW:
+            xType = "ListView";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_DROPDOWN:
+            xType = "DropDown";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_GRID:
+            xType = "Grid";
+            break;
     }
-
-
-    // unrec +0x0074: jmp 0xfb2ea5
-
-
-
-    // unrec +0x0089: jmp 0xfb2ea5
-
-
-
-    // unrec +0x009E: jmp 0xfb2ea5
-
-
-
-    // unrec +0x00B3: jmp 0xfb2ea5
-
-
-
-    // unrec +0x00C8: jmp 0xfb2ea5
-
-
-
-    // unrec +0x00DD: jmp 0xfb2ea5
-
-
-
-    // unrec +0x00F2: jmp 0xfb2ea5
-
-
-
-    // unrec +0x0107: jmp 0xfb2ea5
-
-
-
-    // unrec +0x0119: jmp 0xfb2ea5
-
-
-
-    // unrec +0x012B: jmp 0xfb2ea5
-
-
-
-    // unrec +0x013D: jmp 0xfb2ea5
-
-
-
-    // unrec +0x014F: jmp 0xfb2ea5
-
-
-
-    // unrec +0x0161: jmp 0xfb2ea5
-
-
-
-    // unrec +0x0173: jmp 0xfb2ea5
-
-
-    xType = "Grid";
-
-
 
 
     if (uType >= 3000u && uType <= 4000u) {
@@ -1407,54 +1407,54 @@ void Asura_GUIMenu_System::GenerateUniqueWidgetName(unsigned int uType)
         xType = "Project";
     }
 
-    Asura_PrintfToBfr(acArray, "Widget_%s_%04d", 255u, true, xType.GetString(), Asura_GUIMenu_System::s_uUniqueWidgetNumber);
-    Asura_GUIMenu_System::s_xUniqueName = acArray;
-    Asura_GUIMenu_System::s_uUniqueWidgetNumber = Asura_GUIMenu_System::s_uUniqueWidgetNumber + 1;
+    Asura_PrintfToBfr(acArray, "Widget_%s_%04d", 255u, true, xType.GetString(), s_uUniqueWidgetNumber);
+    s_xUniqueName = acArray;
+    s_uUniqueWidgetNumber++;
 }
 
 // match: 0x00FB3060
 
 void Asura_GUIMenu_System::GenerateUniqueElementName(unsigned int uType)
 {
-    // pdbx: partial lift (7 of 59 instructions unrecognised)
     char acArray[256];
     Asura_String xType;
-    if (uType - 1001 <= 6u) {
-        // unrec +0x005D: jmp dword ptr [edx*4 + 0xfb31f8]
+
+    switch (uType) {
+
+
+
+        default:
+            xType = "Unknown";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_IMAGE:
+            xType = "Image";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_PATH:
+            xType = "Path";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_TEXT:
+            xType = "Text";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_STATUSTEXT:
+            xType = "StatusText";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_FMV:
+            xType = "FMV";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_CUSTOM:
+            xType = "Custom";
+            break;
     }
 
-
-
-    // unrec +0x0074: jmp 0xfb3140
-
-
-
-    // unrec +0x0086: jmp 0xfb3140
-
-
-
-    // unrec +0x0098: jmp 0xfb3140
-
-
-
-    // unrec +0x00AA: jmp 0xfb3140
-
-
-
-    // unrec +0x00BC: jmp 0xfb3140
-
-
-
-    // unrec +0x00CE: jmp 0xfb3140
-
-
-    xType = "Custom";
-
-
-
-    Asura_PrintfToBfr(acArray, "Element_%s_%04d", 255u, true, xType.GetString(), Asura_GUIMenu_System::s_uUniqueElementNumber);
-    Asura_GUIMenu_System::s_xUniqueName = acArray;
-    Asura_GUIMenu_System::s_uUniqueElementNumber = Asura_GUIMenu_System::s_uUniqueElementNumber + 1;
+    Asura_PrintfToBfr(acArray, "Element_%s_%04d", 255u, true, xType.GetString(), s_uUniqueElementNumber);
+    s_xUniqueName = acArray;
+    s_uUniqueElementNumber++;
 }
 
 // match: 0x00FB3290
