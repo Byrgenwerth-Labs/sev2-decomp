@@ -34,10 +34,57 @@ public:
     static Sniper2_ClientEntity_Container *FindEntity(unsigned int uGuid);
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x12EB3, 12 bytes, vtable 0x019EB130
 class Sniper2_Container_Functor_SetSurfaceReorientationFlag : public Asura_Container_ClientFunctor_NonConst {
 public:
-    Sniper2_Container_Functor_SetSurfaceReorientationFlag(bool bIgnore);
+    Sniper2_Container_Functor_SetSurfaceReorientationFlag(bool bIgnore) : m_bIgnoreForSurfaceReorientation(bIgnore) {}
     virtual void Process(Asura_ClientContainerInstance *pxEntry);
 private:
     void ProcessMesh(Asura_ClientContainerInstance_Mesh *pxMeshInstance);

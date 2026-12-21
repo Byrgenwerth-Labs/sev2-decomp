@@ -7,7 +7,7 @@ class Asura_Chunk_Stream;
 class Asura_LOS_InputData;
 class Asura_LOS_OutputData;
 
-
+template <typename T> class Asura_ContainerRegisterClientInstance;
 
 
 
@@ -76,7 +76,7 @@ public:
 
     virtual bool LOSTest(const Asura_LOS_InputData *pxInput, Asura_LOS_OutputData *pxOutput) const;
 
-
+    friend class Asura_ContainerRegisterClientInstance<Sniper2_ClientContainerInstance_Mesh>; // guess: its CreateInstance (0x01601640) calls the protected constructor
     // match: 0x01601E60
     const Sniper2_Container_Mesh &GetContainer() const { return static_cast<const Sniper2_Container_Mesh &>(m_xContainer); }
 
