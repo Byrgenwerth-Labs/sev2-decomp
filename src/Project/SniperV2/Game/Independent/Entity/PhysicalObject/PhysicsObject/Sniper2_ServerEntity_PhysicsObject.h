@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Entity/Asura_Entity_Classification.h"
 #include "Core/Asura_HashedList.h"
 #include "Entity/PhysicalObject/Asura_ServerEntity_PhysicsObject.h"
 #include "Entity/PhysicalObject/Sniper2_ServerEntity_PhysicalObject.h"
@@ -16,7 +16,7 @@ class Sniper2_ServerEntity_PhysicsObject : public Sniper2_ServerEntity_PhysicalO
 public:
     Sniper2_ServerEntity_PhysicsObject(unsigned short usClassification, unsigned int uGUID, bool bAllocateDynamicsBlock);
     virtual ~Sniper2_ServerEntity_PhysicsObject();
-    static Asura_Entity *Create(unsigned int uGUID);
+
     static Sniper2_ServerEntity_PhysicsObject *FindEntity(unsigned int uGUID);
     static const Asura_Hashed_List<Sniper2_ServerEntity_PhysicsObject> *GetList();
     virtual bool HandleMessage(const Asura_Message *pxMsg);
@@ -30,8 +30,8 @@ public:
 
 
 
-
-
+    // match: 0x0150ED40
+    static Asura_Entity *Create(unsigned int uGUID) { return new Sniper2_ServerEntity_PhysicsObject(AsuraEntityClass_PhysicsObject, uGUID, true); }
 
 
 

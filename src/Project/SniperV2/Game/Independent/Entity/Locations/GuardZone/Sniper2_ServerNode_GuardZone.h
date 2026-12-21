@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Entity/Sniper2_Entity_Classification.h"
 #include "Entity/Locations/GuardZone/Asura_ServerNode_GuardZone.h"
 
 class Asura_Chunk_Stream;
@@ -24,7 +24,7 @@ public:
     virtual ~Sniper2_ServerNode_GuardZone();
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-    static Asura_Entity *Create(unsigned int uGuid);
+
     static Sniper2_ServerNode_GuardZone *FindEntity(unsigned int);
     static const Asura_Hashed_List<Sniper2_ServerNode_GuardZone> *GetList();
     Sniper2_ServerNode_OrientedNode *GetNearestGuardPoint(const Asura_Vector_3 &xPosition);
@@ -40,4 +40,10 @@ private:
     static Asura_Hashed_List<Sniper2_ServerNode_GuardZone> s_xList;
     /* 0x0064 */ unsigned int m_iPatrolType;
     /* 0x0068 */ unsigned int m_uPingPongDirection;
+
+
+
+public:
+    // match: 0x0150EA20
+    static Asura_Entity *Create(unsigned int uGuid) { return new Sniper2_ServerNode_GuardZone(SNIPER2_ENTITYCLASS_GUARDZONE, uGuid); }
 };

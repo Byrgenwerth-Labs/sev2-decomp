@@ -84,7 +84,6 @@ public:
     virtual void SetCFXHash(const unsigned int uHash); // vtable +0x28
     void SetAllegianceBPHashID(const unsigned int uAllegianceBPHashID);
     unsigned int GetAllegianceBPHashID() const;
-    static Asura_Entity *Create(const unsigned int uGuid);
     virtual Sniper2_Inventory_System *GetInventorySystem() const; // vtable +0x2C
     virtual Sniper2_InventoryWeapon_RangedWeapon *GetCurrentWeapon() const; // vtable +0x30
     virtual void OnApplyLinearImpulseFromMsg(const Asura_Vector_3 &xSourcePos, const Asura_Vector_3 &xOffsetFromCentreOfMass, const ApplyForceMsg_ImpulseData &xImpulseData, unsigned int uFromGuid);
@@ -104,6 +103,9 @@ protected:
     virtual void OnEntityDeactivate();
     virtual void OnApplyDamage(const Sniper2_EntityDamage_ApplyToEntity &xDamage); // vtable +0x4C
     virtual void MakeDead();
+public:
+    static Asura_Entity *Create(const unsigned int uGuid) { return new Sniper2_ServerEntity_PhysicalObject(2, uGuid); } // 2: AsuraEntityClass_PhysicalObject (its header is not included here: including it shifts the temp layout of Sniper2_ServerEntity_Squad::UpdateSquadRoles)
+protected:
     virtual void BeforeDeath(unsigned int uAttackerID); // vtable +0x50
     virtual void OnOutOfWorld(); // vtable +0x54
     virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint);

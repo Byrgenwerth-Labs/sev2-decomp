@@ -21,7 +21,7 @@ public:
     Sniper2_ServerEntity_MultiDamageVolume(unsigned int uGuid);
     Sniper2_ServerEntity_MultiDamageVolume(Asura_Bounding_Box &xBox, bool bInitiallyActive);
     virtual ~Sniper2_ServerEntity_MultiDamageVolume();
-    static Asura_Entity *Create(const unsigned int uGUID);
+
     static const Asura_Hashed_List<Sniper2_ServerEntity_MultiDamageVolume> *GetList();
     static Sniper2_ServerEntity_MultiDamageVolume *FindEntity(unsigned int uGuid);
     virtual void ApplyDamage();
@@ -44,17 +44,17 @@ private:
     void Initialise();
     static Asura_Hashed_List<Sniper2_ServerEntity_MultiDamageVolume> s_xList;
     /* 0x0064 */ float m_fTimeToNextCheck;
-};
 
-// pdbx: 0x1596F, 4 bytes
-class Sniper2_ActorBVH_Damage_Callback {
+
 public:
+    // match: 0x0150F150
+    static Asura_Entity *Create(const unsigned int uGUID) { return new Sniper2_ServerEntity_MultiDamageVolume(uGUID); }
+}; // pdbx: 0x1596F, 4 bytes (Sniper2_ActorBVH_Damage_Callback)
+class Sniper2_ActorBVH_Damage_Callback { public:
+    ~Sniper2_ActorBVH_Damage_Callback() { } // match: 0x01526E40
     Sniper2_ActorBVH_Damage_Callback(Sniper2_ServerEntity_MultiDamageVolume *pxTrigger);
-    // match: 0x01526E40
-    ~Sniper2_ActorBVH_Damage_Callback() { }
     void operator()(const Sniper2_ServerEntity_Actor &xActor);
-    // match: 0x015285A0
-    bool ShouldStop() { return false; }
+    bool ShouldStop() { return false; } // match: 0x015285A0
 protected:
     /* 0x0000 */ Sniper2_ServerEntity_MultiDamageVolume *m_pxOriginatingDamageVol;
 };
