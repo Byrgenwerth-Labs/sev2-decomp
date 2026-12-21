@@ -6,9 +6,9 @@
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 #include "SpecialFX/Pfx/Asura_PFX_Enums.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 
-// data: 0x01A33548
-static float dbg_fOverLoadTimeout = 3.0f;
+
 // data: 0x01A3354C
 float Sniper2_Sense_Touch::s_fTouchDuration = 240.0f;
 
@@ -146,9 +146,9 @@ bool Sniper2_Sense_Touch::HandleMessage(const Asura_Message *pxMessage)
 {
     return false;
 }
+
+
 // match: 0x014CC810
-
-
 void Sniper2_Sense_Touch::NewTouchData(const unsigned int uSourceGuid, const unsigned int uClassification, const float fDamage, const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xDirection, const unsigned int uDamageType, const float fDistance)
 {
 
@@ -158,9 +158,9 @@ void Sniper2_Sense_Touch::NewTouchData(const unsigned int uSourceGuid, const uns
     if (ShouldCullTouch(uSourceGuid)) return;
     AddTouchData(uSourceGuid, uClassification, fDamage, xPosition, xDirection, uDamageType, fDistance);
 }
+
+
 // match: 0x014CCA20
-
-
 void Sniper2_Sense_Touch::AddTouchData(const unsigned int uSourceGuid, const unsigned int uClassification, const float fDamage, const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xDirection, const unsigned int uDamageType, const float fDistance)
 {
     Sniper2_Knowledge *pxExistingKnowledge;
@@ -177,27 +177,27 @@ void Sniper2_Sense_Touch::AddTouchData(const unsigned int uSourceGuid, const uns
 
         return;
     }
+    {
+        Sniper2_Knowledge *pxKnowledge = m_pxKnowledgeSystem->CreateKnowledge();
+        if (pxKnowledge != NULL) {
 
-    Sniper2_Knowledge *pxKnowledge = m_pxKnowledgeSystem->CreateKnowledge();
-    if (pxKnowledge != NULL) {
+            pxKnowledge->Reset();
 
-        pxKnowledge->Reset();
+            pxKnowledge->m_uKnowledgeID = Axon_Knowledge_System<Sniper2_Knowledge>::GetNewKnowledgeID();
+            pxKnowledge->m_uSourceGuid = uSourceGuid;
+            pxKnowledge->m_uSourceClassification = uClassification;
+            pxKnowledge->m_iSenseID = AXON_SENSE_TYPE_TOUCH;
+            pxKnowledge->m_uTypeInformation = uDamageType;
+            pxKnowledge->m_fAge = 0.0f;
+            pxKnowledge->m_fAgeSinceCurrent = 0.0f;
+            pxKnowledge->m_xPosition = xPosition;
+            pxKnowledge->m_xFootPosition = xPosition;
+            pxKnowledge->m_xDirection = xDirection;
+            pxKnowledge->m_fDistance = fDistance;
 
-        pxKnowledge->m_uKnowledgeID = Axon_Knowledge_System<Sniper2_Knowledge>::GetNewKnowledgeID();
-        pxKnowledge->m_uSourceGuid = uSourceGuid;
-        pxKnowledge->m_uSourceClassification = uClassification;
-        pxKnowledge->m_iSenseID = 2;
-        pxKnowledge->m_uTypeInformation = uDamageType;
-        pxKnowledge->m_fAge = 0.0f;
-        pxKnowledge->m_fAgeSinceCurrent = 0.0f;
-        pxKnowledge->m_xPosition = xPosition;
-        pxKnowledge->m_xFootPosition = xPosition;
-        pxKnowledge->m_xDirection = xDirection;
-        pxKnowledge->m_fDistance = fDistance;
-
-        m_xTouchList.AddToList(pxKnowledge, true);
+            m_xTouchList.AddToList(pxKnowledge, true);
+        }
     }
-
 }
 // match: 0x014CCBE0
 bool Sniper2_Sense_Touch::ShouldCullTouch(const unsigned int uGuid)

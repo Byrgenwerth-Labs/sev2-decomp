@@ -1,6 +1,8 @@
 #pragma once
+
 #include "Core/Asura_HashedList.h"
 #include "Knowledge/Axon_Sense.h"
+
 class Asura_Blueprint;
 class Asura_Chunk_Stream;
 class Asura_Message;
@@ -8,7 +10,9 @@ class Asura_Vector_3;
 class Sniper2_Knowledge;
 class Sniper2_Knowledge_System;
 class Sniper2_Knowledge_System_Actor;
+
 // pdbx: 0x24DF7, 60 bytes, vtable 0x019D4BF0
+// vtable: 0x019D4BF0
 class Sniper2_Sense_Touch : public Axon_Sense<Sniper2_Knowledge> {
 public:
     enum Sniper2TouchSenseDamageTypes {
@@ -18,10 +22,6 @@ public:
     typedef Axon_Sense<Sniper2_Knowledge> PARENT;
     Sniper2_Sense_Touch(Sniper2_Knowledge_System *pxKnowledgeSystem);
     virtual ~Sniper2_Sense_Touch();
-
-
-
-
 
 
 
@@ -49,17 +49,17 @@ public:
     const Asura_Hashed_List<Sniper2_Knowledge> *GetList() const { return &m_xTouchList; }
     Sniper2_Knowledge *GetKnowledgeByID(unsigned int uKnowledgeID);
     void DestroyAllKnowledge();
-protected:
 
-    virtual bool ShouldCullTouch(const unsigned int uGuid); // vtable +0x28
-public:
+
+
+
 
 
     // match: 0x014CDE60
     static void SetTouchDuration(const float fDuration) { s_fTouchDuration = fDuration; }
-
-
 protected:
+    virtual bool ShouldCullTouch(const unsigned int uGuid); // vtable +0x28
+
     // match: 0x014CC130
     virtual Sniper2_Knowledge_System_Actor *GetActorKnowledgeSystem() { return NULL; } // vtable +0x2C
     virtual void AddTouchData(const unsigned int uSourceGuid, const unsigned int uClassification, const float fDamage, const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xDirection, const unsigned int uDamageType, const float fDistance); // vtable +0x30
