@@ -22,3 +22,31 @@ private:
     /* 0x0000 */ unsigned int m_uEntity;
 public:
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00E06110
+inline unsigned int Asura_Message_Objective_AttachMarkerToEntity::GetEntityToAttachTo() const { return m_uEntity; }
