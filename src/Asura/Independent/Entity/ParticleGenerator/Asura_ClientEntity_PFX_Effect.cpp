@@ -121,9 +121,11 @@ void Asura_ClientEntity_PFX_Effect::StopEffect(bool bImmediate)
 }
 
 // match: 0x00E0CFA0
-// stop: incomplete: body not yet reconstructed
 void Asura_ClientEntity_PFX_Effect::SetPositionAndOrientation(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrient, bool bTeleport)
 {
+    m_xCurrentPosition = xPosition;
+    m_xCurrentOrientation = xOrient;
+    Asura_PFX_System::SetEffectPosition(m_uEffectID, xPosition, xOrient, bTeleport);
 }
 
 // match: 0x00E0D030
