@@ -155,13 +155,13 @@ public:
     void GetSelfIllumination(const Asura_TextureAnimationController *const pxTextureAnimationController, float &fContribution, float &fColourise, Asura_RGBA &xColour) const;
     float GetParallaxScale() const;
     float GetPrelightDiffuseStrength() const;
-    int GetTexture(Asura_MaterialResponse::TEXTURE_SLOT_ID eSlot) const;
+
     int GetMaterialIndex() const;
     unsigned int GetTextureAnim() const;
     Asura_MaterialResponse::BLEND_MODE GetBlendMode() const;
 
-
-
+    // match: 0x00CEB220
+    int GetTexture(Asura_MaterialResponse::TEXTURE_SLOT_ID eSlot) const { return m_aiTextures[eSlot]; }
 
 
 

@@ -173,7 +173,7 @@ public:
     template<class F> void TestPoint(const Asura_Vector_3 &xPoint, F &xCBFunctor) const;
     template<class F> void TestCameraFrustum(F &xCBFunctor) const;
     template<class F> void TestAABB(const Asura_Bounding_Box &xAABB, F &xCBFunctor) const;
-    void RemoveObject(const T *);
+    void RemoveObject(const T *tObject);
     void TestRay(const Asura_LOS_InputData &, Asura_LOS_OutputData &) const;
     template<class F> void TestRay_Functor(const Asura_LOS_InputData &xInputData, F &xFunctor) const;
     unsigned int GetNumberOfLeaves() const;
@@ -971,6 +971,32 @@ void Asura_DynamicBVH<T>::TestVisibility(F &xCBFunctor) const
             auNodeStack[uNodeStackIdx] = uRightChild;
             auClipMask[uNodeStackIdx] = uClipMask;
             ++uNodeStackIdx;
+        }
+    }
+}
+// match: 0x00D7DA40
+template<typename T> void Asura_DynamicBVH<T>::RemoveObject(const T *tObject)
+{
+
+
+
+
+
+
+    for (unsigned int u = m_uNumberOfNodes; u-- > 0;)
+    {
+        Asura_DynamicBVH_Node<T> &xNode = m_pxTree[u];
+
+        if (xNode.m_pxLeafObject == tObject)
+        {
+
+            xNode.m_pxLeafObject = NULL;
+
+
+            xNode.m_uLeftChild = 0;
+
+
+            break;
         }
     }
 }

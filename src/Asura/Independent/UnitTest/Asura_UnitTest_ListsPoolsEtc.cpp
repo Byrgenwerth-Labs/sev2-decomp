@@ -40,8 +40,8 @@ static int IncreasingSort(const int &iOne, const int &iTwo) {
         return 0;
     }
 }
+
 // match: 0x012E5810
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void LinkListGeneralTestsTest::PerformTest() {
 
     Asura_LinkList<int> xList;

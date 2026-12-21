@@ -107,13 +107,16 @@ public:
     float GetReleaseRateScale() const { return m_fReleaseRateScale; }
     void SetReleaseRateScale(float fScale);
     const Asura_Bounding_Box *GetThreadSafeBB() const;
-    const Asura_Bounding_Box &GetBoundingBox() const;
+    // match: 0x016999F0
+    const Asura_Bounding_Box &GetBoundingBox() const { return m_xBB; }
     float GetBoundingRadius() const;
     // match: 0x011EFD70
     unsigned int GetCameraFlags() { return m_ucCameraFlags; }
     void SetDesiredCameraFlags(unsigned char ucFlags);
-    bool IsRunning() const;
-    bool IsStopping() const;
+    // match: 0x01698040
+    bool IsRunning() const { return GetState() == ASURA_PFX_EFFECT_RUNNING; }
+    // match: 0x016980A0
+    bool IsStopping() const { return GetState() == ASURA_PFX_EFFECT_STOPPING; }
     bool IsStandingBy() const;
     // match: 0x01202100
     bool IsDestroyed() const { return GetState() == ASURA_PFX_EFFECT_DESTROYED; }
@@ -216,7 +219,6 @@ private:
 };
 
 // guess: Asura_PFX_Effect_PostCreateFunctor_SetRay: out-of-line functions in Asura_PFX_Effect.cpp (1)
-// pdbx: 0x9391, 28 bytes
 class Asura_PFX_Effect_PostCreateFunctor_SetRay : public Asura_PFX_Effect_PostCreateFunctor {
 public:
     Asura_PFX_Effect_PostCreateFunctor_SetRay(const Asura_Vector_3 &, const Asura_Vector_3 &);
@@ -225,8 +227,6 @@ private:
     /* 0x0004 */ Asura_Vector_3 m_xStart;
     /* 0x0010 */ Asura_Vector_3 m_xPath;
 };
-
-
 
 
 

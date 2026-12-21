@@ -7,6 +7,61 @@ class Asura_Vector_2;
 class Asura_Vector_3;
 class Asura_VolumeGroup;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // vtable: 0x0192E654
 class Asura_Default_SB_Sound {
 public:
@@ -14,14 +69,33 @@ public:
     Asura_Default_SB_Sound() {}
     // match: 0x00C63640
     virtual ~Asura_Default_SB_Sound() {} // vtable +0x00
-    void Clear();
-    bool IsValid() const;
+    // match: 0x011CC680
+    void Clear() {
+        m_uStream = 0;
+        m_fVolume = 1.0f;
+        m_uMixerChannel = 0;
+    }
+    // match: 0x011CDFB0
+    bool IsValid() const
+    {
+        return m_uStream != 0;
+    }
     // match: 0x00C63590
-    virtual unsigned int GetID() const { return 0xFFFF; } // vtable +0x04
+    virtual unsigned int GetID() const // vtable +0x04
+    {
+        return 0xFFFF;
+    }
     /* 0x0004 */ unsigned int m_uStream;
     /* 0x0008 */ float m_fVolume;
     /* 0x000C */ unsigned int m_uMixerChannel;
 };
+
+
+
+
+
+
+
 
 // vtable: 0x0192E644
 class Asura_Positional_SB_Sound : public Asura_Default_SB_Sound {
@@ -54,12 +128,68 @@ public:
     /* 0x0080 */ unsigned int m_uGuid;
 };
 
-// pdbx: 0x1C5F1, 20 bytes
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Asura_Desired_SB_Sound {
 public:
-    bool IsValid();
-    bool IsDefaultSound();
-    void Clear();
+    // match: 0x011CD010
+    bool IsValid()
+    {
+        if (IsDefaultSound()) {
+
+            return m_uStream != 0;
+        }
+        return m_uID != 0;
+    }
+    // match: 0x011CD090
+    bool IsDefaultSound()
+    {
+        return m_uID == 0xFFFFu;
+    }
+    // match: 0x011CC6F0
+    void Clear()
+    {
+        m_iIndex = -1;
+        m_iPriority = -2;
+        m_fWeight = 0.0f;
+        m_uStream = 0u;
+        m_uID = 0u;
+    }
     /* 0x0000 */ int m_iIndex;
     /* 0x0004 */ int m_iPriority;
     /* 0x0008 */ float m_fWeight;
@@ -67,10 +197,33 @@ public:
     /* 0x0010 */ unsigned int m_uID;
 };
 
-// pdbx: 0x1C605, 1 bytes
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Asura_StreamingBackgroundSound_System {
-    friend class Asura_Chunk_StreamingBackgroundSound;
-    friend class Asura_Chunk_StreamingBackgroundSound_InGame;
 public:
     static void Initialise();
     static void Shutdown();
@@ -81,17 +234,22 @@ public:
     static Asura_Positional_SB_Sound *GetSound(int iIndex);
     static Asura_Positional_SB_Sound *GetSoundByID(unsigned int uID);
     static int GetSoundIndexFromID(unsigned int uID);
-    static Asura_Default_SB_Sound *GetDefaultSound();
+
+    // match: 0x011CD0E0
+    static Asura_Default_SB_Sound *GetDefaultSound() { return &s_xDefaultSound; }
     static void SetDefaultPerLightSet(bool bDefaultPerLightSet);
     static bool GetDefaultPerLightSet();
     static void SetStopDuringMusic(bool bStopDuringMusic);
     static bool GetStopDuringMusic();
+    friend class Asura_Chunk_StreamingBackgroundSound;
+    friend class Asura_Chunk_StreamingBackgroundSound_InGame;
+
     // match: 0x00C63680
     static int GenerateID() { return s_uNextID++; }
     static void HandleMessage(const Asura_Message *pxMessage);
     static float GetMixerVolume(int);
     static void Debug_GetBgdSoundInfo(const unsigned int uIndex, char *const szName, float &fVolume);
-    static void Debug_RenderInfo(Asura_Vector_2 xTopLeft, Asura_Vector_2 xBottomRight);
+    static void Debug_RenderInfo(const Asura_Vector_2 xTopLeft, const Asura_Vector_2 xBottomRight);
 private:
     static void TestVolumeTree();
     static bool VolumeTreeCallback(unsigned short usIndex);
@@ -110,15 +268,9 @@ private:
 };
 
 // guess: Asura_Active_SB_Sound: out-of-line functions in Asura_StreamingBackgroundSound_System.cpp (18)
-// pdbx: 0x1C642, 152 bytes, vtable 0x019A0764
+// vtable: 0x019A0764
 class Asura_Active_SB_Sound : public Asura_Positional_SB_Sound {
 public:
-    enum AASBS_STATE {
-        AASBS_STATE_PREPARING = 0,
-        AASBS_STATE_PLAYING = 1,
-        AASBS_STATE_KEYOFF = 2,
-        AASBS_STATE_FINISHED = 3,
-    };
     Asura_Active_SB_Sound(const Asura_Positional_SB_Sound *pxBase);
     Asura_Active_SB_Sound(const Asura_Default_SB_Sound *pxBase);
 private:
@@ -136,8 +288,12 @@ public:
     int GetState();
 private:
     static const float fAASBS_MAX_VOLUME_DELTA;
-public:
-private:
+    enum AASBS_STATE {
+        AASBS_STATE_PREPARING = 0,
+        AASBS_STATE_PLAYING = 1,
+        AASBS_STATE_KEYOFF = 2,
+        AASBS_STATE_FINISHED = 3,
+    };
     virtual void Clear();
     void CreateAudioVoice();
     void UpdateVolume();

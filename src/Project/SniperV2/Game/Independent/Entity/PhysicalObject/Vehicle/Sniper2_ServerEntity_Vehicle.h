@@ -17,7 +17,7 @@ class Sniper2_Collision_Descriptor;
 class Sniper2_EntityDamage_RequestVictim;
 class Sniper2_ServerEntity_Actor;
 
-// pdbx: 0x2482E, 464 bytes, vtable 0x019E8E00
+
 class Sniper2_ServerEntity_Vehicle : public Sniper2_ServerEntity_PhysicalObject {
 public:
     enum {
@@ -70,6 +70,20 @@ public:
     void GetSurfaceNormalOurPosition(Asura_Vector_3 &xSurfaceNormal);
     Sniper2_Brain_Vehicle *GetVehicleBrain() const;
     const Asura_OBB &GetCollisionAvoidanceOBB() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x01476D00
     void SetMovementMode(unsigned int uMoveMode) { m_eMovementState = uMoveMode; }
     unsigned int GetMovementMode() const;
@@ -83,9 +97,30 @@ public:
     void SetPassengerGuid(unsigned int, unsigned int);
     virtual bool IsAPassenger(const unsigned int uGuid) const; // vtable +0x7C
     virtual unsigned int CountPassengers() const; // vtable +0x80
-    unsigned int GetWheelsDestroyedFlags() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x015E15D0
+    unsigned int GetWheelsDestroyedFlags() const { return m_uWheelsDestroyedFlags; }
     static unsigned int GetWheelAttachHash(unsigned int uIndex);
     static void InitialisePassengerDismountShcemes();
+
     // match: 0x01476D50
     void SetBehaviourVelocity(float fVelocity) { m_fBehaviourVelocity = fVelocity; }
     float GetBehaviourVelocity() const;
@@ -109,6 +144,15 @@ protected:
     /* 0x007C */ unsigned int m_eMovementState;
     /* 0x0080 */ bool m_bIsDestroyed;
     bool GetDismountHasStarted() const;
+
+
+
+
+
+
+
+
+
     // match: 0x015EF670
     void SetDismountHasStarted(bool bVal) { m_bDismountStarted = bVal; }
     virtual unsigned int GetNumberOfWheels() const; // vtable +0x90
@@ -119,6 +163,10 @@ protected:
     virtual void FillCollisionAvoidanceData(); // vtable +0xA4
     virtual void ProcessCollisions(); // vtable +0xA8
     virtual unsigned int GetInitialStateForDestroyedContainer(bool bFuelCapKill, unsigned int uFuelCapIndex); // vtable +0xAC
+
+
+
+
     // match: 0x015EEA70
     unsigned int GetDestroyedVehicleContainerGuid() { return m_uDestroyedVehicleContainerGuid; }
 public:

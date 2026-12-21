@@ -458,8 +458,8 @@ void Asura_AVector3CeilingTest::PerformTest()
     ASURA_UNITTEST_CHECK(xFloats.ApproximatelyEquals( xInts ));
 }
 // match: 0x01359F50
-void Asura_AVector3MagnitudeTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_AVector3MagnitudeTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVec001.Magnitude(), 0.001f);
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVec010.Magnitude(), 0.001f);
     ASURA_UNITTEST_CHECK_FLOAT(1.0f, xVec100.Magnitude(), 0.001f);
@@ -477,8 +477,8 @@ void Asura_AVector3MagnitudeSquaredTest::PerformTest()
     ASURA_UNITTEST_CHECK_FLOAT(56.0f, xVec246.MagnitudeSquared(), 0.001f);
     ASURA_UNITTEST_CHECK_FLOAT(14.0f, xVec123.MagnitudeSquared(), 0.001f);
 }
+
 // match: 0x0135AD30
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AVector3ZeroTest::PerformTest() {
     Asura_AVector3 xVector(xVec001);
     xVector.Zero();
@@ -722,16 +722,16 @@ void Asura_AMatrix3x3IdentityTest::PerformTest()
     ASURA_UNITTEST_CHECK(Asura_Maths::IdentityAMatrix3x3 == xMatrix);
     ASURA_UNITTEST_CHECK(Asura_Maths::IdentityAMatrix3x3 == xMatrix2);
 }
+
 // match: 0x01361100
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AMatrix3x3MatrixMultiplyTest::PerformTest() {
     Asura_AMatrix3x3 xMatrix = xMatrix1to9 * xMatrix9to1;
     ASURA_UNITTEST_CHECK(Asura_AVector3(90.0f, 54.0f, 18.0f).ApproximatelyEquals(xMatrix.GetColumn0()));
     ASURA_UNITTEST_CHECK(Asura_AVector3(114.0f, 69.0f, 24.0f).ApproximatelyEquals(xMatrix.GetColumn1()));
     ASURA_UNITTEST_CHECK(Asura_AVector3(138.0f, 84.0f, 30.0f).ApproximatelyEquals(xMatrix.GetColumn2()));
 }
+
 // match: 0x013614A0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_AMatrix3x3ScalingTest::PerformTest() {
 
 

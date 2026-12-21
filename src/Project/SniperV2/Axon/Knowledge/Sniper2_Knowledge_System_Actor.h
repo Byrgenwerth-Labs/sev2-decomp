@@ -29,15 +29,53 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void Update(const float fTimeslice);
     virtual void Shutdown();
-    Sniper2_ServerEntity_Actor &GetOwnerActor() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014CA770
+    Sniper2_ServerEntity_Actor &GetOwnerActor() const { return GetProjectBrain().GetActor(); }
     virtual void UpdatePositionAndDirection(Asura_Vector_3 &xPosition, Asura_Vector_3 &xDirection); // vtable +0x4C
     virtual void RenderDebugInfo();
+
+
+
     // match: 0x014BFA10
     virtual Sniper2_Knowledge *GetBestKnowledge() const { return m_pxBestThreatKnowledge; }
     Sniper2_Knowledge *GetBestHearingKnowledge() const;
     Sniper2_Knowledge *GetKnowledgeOfActor(const unsigned int uActorGuid);
     void UpdateKnowledgeFromSquad(const Sniper2_SquadTarget *pxTarget);
-    bool HasThreat() const;
+
+    // match: 0x014A6130
+    bool HasThreat() const { return m_pxBestThreatKnowledge != NULL; }
     void AddTouchData(const unsigned int uSourceGuid, const unsigned int uClassification, const float fDamage, const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xDirection, const unsigned int uDamageType, const float fDistance);
     Sniper2_Sense_Hearing_Actor *GetActorHearingSense();
     const Sniper2_Sense_Hearing_Actor *GetActorHearingSense() const;
@@ -46,8 +84,30 @@ public:
     bool IsInVision(unsigned int uEntityGuid);
     unsigned int GetResolvedGuid(const unsigned int uGuid) const;
     bool GetClassificationAndPositions(const unsigned int uGuid, unsigned short &usClassification, Asura_Vector_3 &xPosition, Asura_Vector_3 &xEyePosition, Asura_Vector_3 &xUsToThreatVec, float &fUsToThreatDist) const;
-    bool ShouldDiscardOldKnowledge() const;
     void OnPause();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014CA7D0
+    bool ShouldDiscardOldKnowledge() const { return GetProjectBrain().ShouldDiscardOldKnowledge(); }
+
+
     // match: 0x014C0AC0
     Axon_Project_Brain &GetProjectBrain() const { return static_cast<Axon_Project_Brain &>(GetBrain()); }
 protected:
@@ -67,16 +127,3 @@ protected:
     /* 0x0068 */ bool m_bLastKnowledgeThatPlayedDialogueWasHistorical;
 public:
 };
-
-
-
-
-
-
-
-
-
-
-// match: 0x014A6130
-inline bool Sniper2_Knowledge_System_Actor::HasThreat() const
-{ return m_pxBestThreatKnowledge != NULL; }

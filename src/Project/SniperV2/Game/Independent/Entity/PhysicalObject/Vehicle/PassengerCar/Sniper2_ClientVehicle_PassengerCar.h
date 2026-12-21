@@ -32,7 +32,8 @@ public:
         PASSENGER_CAR_SOUNDS_ADDITIONAL_MOVE_2 = 3,
         PASSENGER_CAR_SOUNDS_NUM_SOUNDS = 4,
     };
-    static Sniper2_ClientVehicle_PassengerCar *FindEntity(unsigned int uGUID);
+    // match: 0x015FA140
+    static Sniper2_ClientVehicle_PassengerCar *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
     static const Asura_Hashed_List<Sniper2_ClientVehicle_PassengerCar> *GetList();
     virtual bool HandleMessage(const Asura_Message *pxMsg);
     virtual void Update();
@@ -43,8 +44,9 @@ public:
     void SetTargetTurnDirection(Asura_Vector_3 &);
     const Asura_Vector_3 &GetTargetTurnDirection() const;
     void SetVelocity(Asura_Vector_3 &);
+
+
     // match: 0x017C9070
-    // Sniper2_ClientVehicle_PassengerCar::GetVelocityVector
     const Asura_Vector_3 &GetVelocityVector() const { return m_xVelocity; }
     void SetMovementAngle(float);
     // match: 0x015F6C70

@@ -374,12 +374,12 @@ bool RayIntersectsSphere(const Asura_Vector_3 &, const Asura_Vector_3 &, const A
 extern const Asura_Vector_2 ZeroVector2;
 // addr: 0x01E5F788
 extern const Asura_Vector_3 ZeroVector3;
-
 // addr: 0x01E5F794
 extern const Asura_Matrix_3x3 IdentityMatrix3x3;
 extern const Asura_AMatrix3x3 IdentityAMatrix3x3;
 void OrientationFromNormal(Asura_Matrix_3x3 &, const Asura_Vector_3 &);
 void OrientationFromNormal(Asura_Matrix_3x3 &, const Asura_Vector_3 &, const Asura_Vector_3 &);
+void OrientationFromNormalAndDirection(Asura_Matrix_3x3 &, const Asura_Vector_3 &, const Asura_Vector_3 &);
     // match: 0x01301840
     static inline float Lerp(const float fFrom, const float fTo, const float fWeight)
     {
@@ -1240,6 +1240,11 @@ public:
     }
 };
 
+// match: 0x0171B400
+inline Asura_Vector_2 Asura_Bounding_Rectangle::CalculateCentre() const
+{
+    return Asura_Vector_2((MinX + MaxX) * 0.5f, (MinY + MaxY) * 0.5f);
+}
 
 
 
@@ -1265,28 +1270,23 @@ public:
 
 
 
+// match: 0x00D7EC00
+inline bool Asura_Bounding_Box::IsValid() const
+{
+
+    return MinX <= MaxX && MinY <= MaxY && MinZ <= MaxZ;
+}
+
+// match: 0x00D7EAE0
+inline bool Asura_Bounding_Box::IsValidAndSensiblySized() const
+{
+    const float fLimit = 20000.0f;
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return IsValid() && MinX > -fLimit && MinY > -fLimit && MinZ > -fLimit && MaxX < fLimit && MaxY < fLimit && MaxZ < fLimit;
+}
 
 
 
@@ -2690,8 +2690,8 @@ public:
         m_xCentre += xCentre;
         m_xOrientation.Identity();
     }
-
     // match: 0x00E29CA0
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB, const Asura_AMatrix3x3 &xOrientation)
     {
         SetHalfExtents(xBB);
