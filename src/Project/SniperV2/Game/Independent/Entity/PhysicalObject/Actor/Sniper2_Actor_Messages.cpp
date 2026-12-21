@@ -7,13 +7,13 @@
 #include "Knowledge/Sniper2_Knowledge.h"
 #include "Core/BrainTypes/Axon_Project_Brain.h"
 #include "Network/Asura_NetMsg.h"
-// RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
-#define SNIPER2_NETMSG_OFFSET(xDummy, xMember) (reinterpret_cast<unsigned int>(&(xDummy).xMember) - reinterpret_cast<unsigned int>(&(xDummy)))
 #include "Knowledge/Sniper2_Knowledge_System_Actor.h"
 #include "Knowledge/SenseTypes/Sniper2_Sense_Vision_Actor.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
+#include "Entity/StaticMessages/PhysicalObject/Sniper2_Message_SetTargetingPriority.h"
 
-// data: 0x01A349EC
-static float dbg_fOverLoadTimeout = 3.0f;
+// RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance (guess: the macro and its name are ours)
+#define SNIPER2_NETMSG_OFFSET(xDummy, xMember) (reinterpret_cast<unsigned int>(&(xDummy).xMember) - reinterpret_cast<unsigned int>(&(xDummy)))
 
 
 
@@ -114,11 +114,11 @@ void Sniper2_Message_Actor_ClientUpdate::FillActor(const Sniper2_ServerEntity_Ac
 
         Asura_Hashed_List_ConstIt<Sniper2_ServerEntity_PlayerInfo> xIt(Sniper2_ServerEntity_PlayerInfo::GetList(), true);
         while (!xIt.Done()) {
-            const Sniper2_ServerEntity_PlayerInfo *pxPlayer;
-            pxPlayer = xIt.GetCurrent();
+
+            const Sniper2_ServerEntity_PlayerInfo *pxPlayer = xIt.GetCurrent();
             xIt.Next();
-            float fVisionTimer;
-            fVisionTimer = fSNIPER2_KNOWLEDGE_INVALID_TIMER;
+
+            float fVisionTimer = fSNIPER2_KNOWLEDGE_INVALID_TIMER;
 
             if (pxPlayer->GetPuppet()) {
 
@@ -189,10 +189,10 @@ void Sniper2_Message_Actor_ClientUpdate::FillActor(const Sniper2_ServerEntity_Ac
 
             SetPlayerVisionTimer(fVisionTimer, pxPlayer->GetGuid());
 
-            const Sniper2_Knowledge *pxKnowledge;
-            pxKnowledge = xActor.GetProjectBrain()->GetKnowledgeOfActor(pxPlayer->GetPuppetGuid());
 
-            if (pxKnowledge != NULL && pxKnowledge->m_uStateInformation != 0u && pxKnowledge->m_uStateInformation != 3u) {
+            const Sniper2_Knowledge *pxKnowledge = xActor.GetProjectBrain()->GetKnowledgeOfActor(pxPlayer->GetPuppetGuid());
+
+            if (pxKnowledge != NULL && pxKnowledge->m_uStateInformation != Sniper2_Knowledge::STATE_INFO_NOT_SET && pxKnowledge->m_uStateInformation != Sniper2_Knowledge::STATE_INFO_DONT_CARE) {
 
                 SetIsAwareOfPlayer(true, pxPlayer->GetGuid());
 
@@ -207,14 +207,14 @@ void Sniper2_Message_Actor_ClientUpdate::FillActor(const Sniper2_ServerEntity_Ac
     }
     else
     {
-        SetPlayerVisionTimer(fMAX_VISION_TIMER, 999u);
+        SetPlayerVisionTimer(fMAX_VISION_TIMER, ASURA_GUID_UNREGISTERED);
 
-        m_uCurrentAlertState = 0u;
-
-
+        m_uCurrentAlertState = SNIPER2_ALERT_STATE_PASSIVE;
 
 
-        m_bMaskSounds = xActor.ShouldAllowSounds() == 0;
+
+
+        m_bMaskSounds = !xActor.ShouldAllowSounds();
         m_bIsPlayerAtWindow = xActor.IsPlayerAtWindow();
         m_eStanceCoverTransition = xActor.GetStanceCoverTransitionPending();
         m_bIsInitiallyAlerted = false;
@@ -242,25 +242,25 @@ void Sniper2_Message_Actor_ClientUpdate::FillActor(const Sniper2_ServerEntity_Ac
 float Sniper2_Message_Actor_ClientUpdate::GetPlayerVisionTimer(unsigned int uPlayer) const
 {
     switch (uPlayer) {
-    case 1000:
+    case 1000: {
+
+
         return m_fVisionTimer_Player1 * fMAX_VISION_TIMER;
-    case 1001:
+    }
+    case 1001: {
+
         return m_fVisionTimer_Player2 * fMAX_VISION_TIMER;
-    default:
+    }
+    default: {
+
+
+
+
         return fMAX_VISION_TIMER;
     }
+    }
 }
-
-
-
-
-
-
-
-
-
 // match: 0x01545780
-// Sniper2_Message_Actor_ClientUpdate::SetPlayerVisionTimer
 void Sniper2_Message_Actor_ClientUpdate::SetPlayerVisionTimer(float fTimer, unsigned int uPlayer)
 {
     switch (uPlayer) {
@@ -275,7 +275,7 @@ void Sniper2_Message_Actor_ClientUpdate::SetPlayerVisionTimer(float fTimer, unsi
         m_fVisionTimer_Player2 = fTimer / fMAX_VISION_TIMER;
         break;
     }
-    case 999: {
+    case ASURA_GUID_UNREGISTERED: {
 
 
         m_fVisionTimer_Player1 = 1.0f;
@@ -316,14 +316,14 @@ void Sniper2_Message_Actor_ClientUpdate::SetIsAwareOfPlayer(bool bAware, unsigne
 bool Sniper2_Message_Actor_ClientUpdate::RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification)
 {
 
-    if (usMsgID == 152) {
-        unsigned char ucNumFields;
-        ASURA_ASSERT(!Asura_NetMsg::FindNetMsgObject( usMsgID, usEntityClassification ), "already exists");
-        Asura_NetMsg *pxNetMsg;
-        ucNumFields = Sniper2_Message_Actor_ClientUpdate::GetNumFields();
+    if (usMsgID == ASURA_MSG_CLIENTUPDATE) {
 
-        pxNetMsg = new Asura_NetMsg(usMsgID, usEntityClassification, ucNumFields, sizeof(Sniper2_Message_Actor_ClientUpdate));
-        Sniper2_Message_Actor_ClientUpdate::RegisterFields(pxNetMsg);
+        ASURA_ASSERT(!Asura_NetMsg::FindNetMsgObject( usMsgID, usEntityClassification ), "already exists");
+
+        unsigned char ucNumFields = GetNumFields();
+
+        Asura_NetMsg *pxNetMsg = new Asura_NetMsg(usMsgID, usEntityClassification, ucNumFields, sizeof(Sniper2_Message_Actor_ClientUpdate));
+        RegisterFields(pxNetMsg);
         pxNetMsg->EndRegistration();
         return true;
     }
@@ -333,7 +333,7 @@ bool Sniper2_Message_Actor_ClientUpdate::RegisterFields(unsigned short usMsgID, 
 // match: 0x01545C40
 void Sniper2_Message_Actor_ClientUpdate::RegisterFields(Asura_NetMsg *pxNetMsg)
 {
-    Sniper2_Message_ActorPhysicalObject_ClientUpdate::RegisterFields(pxNetMsg);
+    PARENT::RegisterFields(pxNetMsg);
 
     Sniper2_Message_Actor_ClientUpdate xDummy;
 

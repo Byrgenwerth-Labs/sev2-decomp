@@ -12,6 +12,47 @@ class Asura_Message;
 class Asura_MetaTag_Query;
 class Asura_NetMsg;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x31DD, 40 bytes
 class Axon_Gamescene_AnimSequenceData {
 public:
@@ -33,7 +74,16 @@ public:
         };
     };
     static void RegisterFields(Asura_NetMsg *pxNetMsg, int iByteOffset);
-    static unsigned char GetNumFields() { return 5; }
+
+
+
+
+
+    // match: 0x01545BE0
+    static unsigned char GetNumFields()
+    {
+        return 5;
+    }
 };
 
 // pdbx: 0x24535, 204 bytes, vtable 0x01A11AA8

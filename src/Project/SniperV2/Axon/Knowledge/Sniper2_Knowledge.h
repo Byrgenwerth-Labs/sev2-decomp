@@ -6,8 +6,7 @@
 class Asura_String;
 
 const float fSNIPER2_KNOWLEDGE_INVALID_TIMER = LargeFloat;
-const float fMAX_VISION_TIMER = 100.0f;
-
+const float fMAX_VISION_TIMER = 100.0f; // guess: its header (a constant of the 5 objects that use it, each of which reads this header; so do 169 others)
 // pdbx: 0xD7B3, 100 bytes
 class Sniper2_Knowledge {
 public:

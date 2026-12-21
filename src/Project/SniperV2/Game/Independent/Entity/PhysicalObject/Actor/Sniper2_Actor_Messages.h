@@ -100,10 +100,94 @@ private:
     Sniper2_Message_ActorLaunchProjectile &operator=(const Sniper2_Message_ActorLaunchProjectile &);
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x24BE9, 172 bytes
 class Sniper2_Message_Actor_ClientUpdate : public Sniper2_Message_ActorPhysicalObject_ClientUpdate {
 public:
-    Sniper2_Message_Actor_ClientUpdate() : m_xAimDirection(0.0f, 0.0f, 0.0f), m_xMovementDirection(0.0f, 0.0f, 0.0f), m_uActorFlags(0), m_eGroundType(0), m_uPlayerInfoGuid(0), m_uCurrentAlertState(0), m_fVisionTimer_Player1(0.0f), m_fVisionTimer_Player2(0.0f), m_uCurrentAITarget(ASURA_GUID_UNREGISTERED) {}
+    // match: 0x01546280
+    Sniper2_Message_Actor_ClientUpdate() : m_xAimDirection(0.0f, 0.0f, 0.0f), m_xMovementDirection(0.0f, 0.0f, 0.0f), m_uActorFlags(0), m_eGroundType(0), m_uPlayerInfoGuid(0), m_uCurrentAlertState(0), m_fVisionTimer_Player1(0.0f), m_fVisionTimer_Player2(0.0f), m_uCurrentAITarget(ASURA_GUID_UNREGISTERED) {
+    }
 private:
     Sniper2_Message_Actor_ClientUpdate(const Sniper2_Message_Actor_ClientUpdate &);
 public:
@@ -162,6 +246,30 @@ public:
     float GetResuscitationEndTime() const;
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01545B80
     static unsigned char GetNumFields() { return Axon_Gamescene_AnimSequenceData::GetNumFields() + PARENT::GetNumFields() + 20; }
     typedef Sniper2_Message_ActorPhysicalObject_ClientUpdate PARENT;
 private:
