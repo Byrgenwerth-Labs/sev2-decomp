@@ -508,6 +508,12 @@ void Asura_Physics_RigidBodyInstance::Shutdown()
 {
     Asura_Physics_RigidBodyInstance::Reset();
 }
+// match: 0x0111D350
+void Asura_Physics_RigidBodyInstance::ResetAllCollisionReports()
+{
+    g_xObjectCollisionReportsPool.ForceReset();
+    g_xEnvironmentCollisionReportsPool.ForceReset();
+}
 
 
 
@@ -622,6 +628,13 @@ void Asura_Physics_RigidBodyInstance::Shutdown()
 
 
 
+// match: 0x0111DC10
+void Asura_Physics_RigidBodyInstance::SetInvMass(float fInvMass)
+{
+    ASURA_ASSERTF(fInvMass > 0.0f, "Setting rigid body instance (belonging to entity %d) mass to infinite. There should no longer be any reason to do this.", m_uEntityGuid);
+    m_fInvMass = fInvMass;
+    CalculateInvInertiaTensorDiagonal();
+}
 
 
 
@@ -746,34 +759,21 @@ void Asura_Physics_RigidBodyInstance::Shutdown()
 
 
 
+// match: 0x0111E300
+void Asura_Physics_RigidBodyInstance::UpdateGameTimeScaledDrag()
+{
+    static const float fEpsilon = 0.00001f;
 
+    const float fGameTimeScale = Asura_Physics_System::GetGameTimeScale();
 
+    if (Asura_Maths::Abs(fGameTimeScale - m_fLastGameTimeScale) > fEpsilon) {
 
+        CalculateGameTimeScaledLinearDrag(fGameTimeScale);
+        CalculateGameTimeScaledAngularDrag(fGameTimeScale);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        m_fLastGameTimeScale = fGameTimeScale;
+    }
+}
 // match: 0x0111E420
 void Asura_Physics_RigidBodyInstance::CalculateGameTimeScaledLinearDrag(float fGameTimeScale)
 {
@@ -884,12 +884,12 @@ int Asura_Physics_RigidBodyInstance::CreateExternallyControlledInstance()
 
 
 
-
-
-
-
-
-
+// match: 0x0111E9A0
+int Asura_Physics_RigidBodyInstance::CreateVehicle(const Asura_Bounding_Box &xBB)
+{
+    ASURA_ASSERT(false, "Code bug: this method is deprecated");
+    return -1;
+}
 // match: 0x0111EA50
 void Asura_Physics_RigidBodyInstance::Destroy(const int iHandle)
 {
@@ -1231,6 +1231,10 @@ void Asura_Physics_RigidBodyInstance::SetOwnGravityDirection(const Asura_AVector
     m_xOwnGravityDirection.Normalise();
 } // pdbx: the closing brace's line entry is line 1233
 
+// match: 0x011209E0
+void Asura_Physics_RigidBodyInstance::SetDrag(float fDrag)
+{
+    m_fDrag = fDrag;
 
 
 
@@ -1240,6 +1244,16 @@ void Asura_Physics_RigidBodyInstance::SetOwnGravityDirection(const Asura_AVector
 
 
 
+    const float fGameTimeScale = Asura_Physics_System::GetGameTimeScale();
+    CalculateGameTimeScaledLinearDrag(fGameTimeScale);
+    m_fLastGameTimeScale = fGameTimeScale;
+
+
+}
+// match: 0x01120A70
+void Asura_Physics_RigidBodyInstance::SetAngularDrag(float fAngularDrag)
+{
+    m_fAngularDrag = fAngularDrag;
 
 
 
@@ -1249,26 +1263,12 @@ void Asura_Physics_RigidBodyInstance::SetOwnGravityDirection(const Asura_AVector
 
 
 
+    const float fGameTimeScale = Asura_Physics_System::GetGameTimeScale();
+    CalculateGameTimeScaledAngularDrag(fGameTimeScale);
+    m_fLastGameTimeScale = fGameTimeScale;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
