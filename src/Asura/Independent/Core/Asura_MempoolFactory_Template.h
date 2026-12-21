@@ -9,13 +9,13 @@ public:
     {
         m_pxInstancePool = new Asura_TrackingHandlePool<T>(uNumberOfInstancesPerPool, false);
     }
-
+    // match: 0x01102EE0
     virtual ~Asura_MempoolFactory_Template()
     {
         Reset();
         delete m_pxInstancePool;
     }
-
+    // match: 0x01101890
     void Reset()
     {
         Asura_TrackingHandlePool_Iterator<T> xIterator = m_pxInstancePool->GetIterator();
@@ -26,17 +26,17 @@ public:
         }
         m_pxInstancePool->Reset();
     }
-
+    // match: 0x01101980
     int CreateInstance()
     {
         return m_pxInstancePool->Allocate();
     }
-
+    // match: 0x011019E0
     void DestroyInstance(const int iHandle)
     {
         m_pxInstancePool->Deallocate(iHandle);
     }
-
+    // match: 0x01101A40
     T *GetInstancePointer(const int iHandle)
     {
         return m_pxInstancePool->GetPointer(iHandle);
@@ -46,7 +46,7 @@ public:
     {
         return m_pxInstancePool->GetPointer(iHandle);
     }
-
+    // match: 0x010D6A70
     Asura_TrackingHandlePool<T> *GetPool()
     {
         return m_pxInstancePool;

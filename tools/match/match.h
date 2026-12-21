@@ -521,6 +521,15 @@ typedef VEC(Annot) AnnotList;
 
 /* Appends the annotations of one file; malformed ones become error lines. */
 bool annot_scan(const char *path, AnnotList *out, StrList *errors);
+/* The same over a file's text already read (`path` names it in the annotations and the error lines). */
+void annot_scan_text(const char *path, const char *text, size_t size, AnnotList *out, StrList *errors);
+/* The PDB's "A::B::f" and a definition's "f" or "B::f" agree (template arguments set aside when asked). */
+bool annot_names_agree(const char *pdb_name, const char *def_name, bool strip_templates);
+/* A PDB procedure name with template arguments (`Foo<int>::Bar`, `operator<<<256>`; not `operator<<`). */
+bool annot_is_template_instance(const char *pdb_name);
+/* Two procedures compiled from one source definition: instantiations of one template definition (generic name,
+ * parameter count, defining file and line), or two modules' copies of one header static (lproc) definition. */
+bool annot_same_definition(const PdbFunc *a, const PdbFunc *b);
 /* Checks the annotations against the PDB and the unit's results: names, modules, claims. Appends error lines
  * (and optional non-fatal warning lines for unattached annotations); marks claimed results. Returns the number
  * of claims that are not MATCH. */
@@ -581,6 +590,112 @@ void temp_stops_record(TempStopTracker *t, const Unit *u, const AnnotList *annot
 int temp_stops_finish(TempStopTracker *t, bool do_write, size_t nunits);
 void temp_stops_free(TempStopTracker *t);
 
+/* ---- unclaimed MATCH functions (claim.c) ---------------------------------------------------------------------- */
+
+typedef struct {
+    u32 va;
+    u32 slot;             /* 1-based: the blank line that takes `// match: 0x<va>` */
+    u32 def_line;         /* 1-based: the definition's first line, where the annotation must read it */
+    const char *pdb_name; /* the PDB's name, against the name the definition reads as */
+    bool has_nparams;
+    u32 nparams;
+    char *indent;         /* the definition's indentation, given to the annotation (allocated, or NULL) */
+    u32 first_line;       /* its first line entry (0: def_line): a trailing `// match: 0x<va>` on def_line..first_line
+                           * is taken off */
+    bool applied;
+    u32 stripped;         /* the line whose trailing `// match: 0x<va>` was taken off (0: none) */
+    char *why;            /* allocated: why the edit was dropped */
+} ClaimEdit;
+
+/* Exposed for tests: the definition whose first line entry is on 1-based `first_line` starts at *def_line_out (the
+ * lines above it that continue it: return type, template header, declarator); its annotation takes the blank line
+ * directly above it, or above the `//` comment lines directly above it (*slot_out). False, with *why_out allocated,
+ * when there is no such blank line, or the comment lines hold an annotation, a `// stop:` or a `// pending:`. */
+bool claim_find_slot(const StrList *lines, u32 first_line, u32 *def_line_out, u32 *slot_out, char **why_out);
+/* Exposed for tests: the text with `// match: 0x<va>` on each edit's slot line, and a trailing `// match: 0x<va>` of
+ * the same address taken off the end of the definition's lines (every other byte unchanged), keeping only the edits
+ * that read back as their function's annotation (annot_scan_text: the definition at def_line, the PDB's name and
+ * parameter count) and leave the file's other annotations reading as before. Sets `applied`, `stripped` and `why`. */
+char *claim_apply_text(const char *path, const char *text, size_t len, ClaimEdit *edits, size_t nedits,
+                       size_t *len_out);
+/* Exposed for tests: the address of a trailing `// match: 0x<va>` comment at the end of a line of code, which the
+ * annotation scan does not read (0: none, or a line that is only the comment). */
+u32 claim_trailing_va(const char *line);
+
+/* --make-room: a definition with code directly above it gets `// match: 0x<va>` inserted above it (above the `//`
+ * comment lines directly above it), and a blank line is taken out: the nearest one below it in its own scope (in a
+ * class body without one: just after the body, before an `#include` or a class head), so that only the lines between
+ * move, each down by one; or the nearest one above it (in a class body without one: just before the class head, after
+ * any `#include` or other class head), so that only the lines between move, each up by one, and the definition stays
+ * on its line. */
+typedef struct {
+    u32 va;
+    u32 top;              /* 1-based, the input text: the line the annotation is inserted above */
+    u32 def_line;         /* the definition's first line, where the annotation must read it */
+    u32 first_line;       /* its first line entry (0: unknown) */
+    u32 pdb_line;         /* the PDB's first line entry (0: unknown) */
+    const char *pdb_name;
+    bool has_nparams;
+    u32 nparams;
+    const char *indent;   /* the definition's indentation (NULL: none) */
+    /* out */
+    bool applied;
+    u32 blank;            /* the input text's blank line taken (0: none, the end of the file took the line) */
+    bool above;           /* the blank line taken is above the definition (the lines between moved up) */
+    u32 moved;            /* the lines that moved, each by one */
+    u32 stripped;         /* the input text's line whose trailing `// match: 0x<va>` was taken off (0: none) */
+    char *why;            /* allocated: why there is no room, or why the edit does not read back */
+} RoomEdit;
+
+/* A function whose first line entry is known: it may move down by one only while that keeps it above its PDB line, and
+ * up by one only while that keeps it below its PDB line. */
+typedef struct {
+    u32 first_line; /* 1-based, the input text */
+    u32 pdb_line;
+    const char *name;
+} RoomFunc;
+
+/* The PDB's first line entry and name of the procedure at `va` (0 when unknown): for the `// match:` lines of the text,
+ * whose first lines are measured as `pdbx linecheck` does (srcdef.h). */
+typedef u32 (*RoomPdbLine)(void *arg, u32 va, const char **name_out);
+
+/* Exposed for tests: the text with room made for each edit, bottom-up, every edit's room checked against the current
+ * text: the blank line taken is in the definition's scope (the same brace scope and preprocessor branch), or, for a
+ * definition in a class body that has none, in the enclosing scope just after that body (before any `#include` or
+ * class head there) or just before it (after any `#include` or other class head there); above the definition, never
+ * past an `#include`, nor a blank line inside an annotation's lines or a definition's head; no line that moves holds
+ * `__LINE__`, `__FILE__`, `new` or an upper-case macro call; no function that moves (the edits' definitions, `funcs`,
+ * and the text's `// match:` functions through `pdb_line`) moves off its PDB line or further from it. Of the two
+ * directions that have room, the one that moves fewer lines (below on a tie). The result must read back as for
+ * claim_apply_text (every other annotation as before, at its moved line); an edit that does not is dropped and the
+ * others planned again. Sets `applied`, `blank`, `above`, `stripped` and `why`. */
+char *claim_room_text(const char *path, const char *text, size_t len, RoomEdit *edits, size_t nedits,
+                      const RoomFunc *funcs, size_t nfuncs, RoomPdbLine pdb_line, void *pdb_arg, size_t *len_out);
+/* Exposed for tests: why a line's code (srcdef_line_code) is `__LINE__`-sensitive (allocated), or NULL: `__LINE__`,
+ * `__FILE__`, `new`, or an upper-case name called like a macro that `types` (may be NULL) does not hold. */
+char *claim_line_sensitive(const char *code, const StrMap *types);
+
+typedef struct ClaimTracker ClaimTracker;
+
+/* `make_room`: --make-room (the run also records every function's first line and status, for the plan and for the
+ * comparison after --write). */
+ClaimTracker *claim_new(Ctx *c, bool verbose, bool make_room);
+/* Records one unit's functions after annot_check (claims and instances marked): the MATCH ones nothing counts yet,
+ * with the file and line of their first line entry in `obj`, following the SHARED rule (an owning unit decides). While
+ * claim_finish recompiles after --make-room --write, compares them with the first run instead (`errors`: the unit's
+ * annotation errors). */
+void claim_record(ClaimTracker *t, const Unit *u, const Coff *obj, const UnitResult *r, const StrList *errors);
+/* Compiles, compares and records (claim_record) each unit of `units` again: returns the highest exit code. */
+typedef int (*ClaimRerun)(void *arg, const StrList *units);
+/* Sets aside what a `// match:` line under src\ names or covers (another instantiation, another static copy), picks
+ * one address per definition, finds each one's line (--make-room: makes room where there is no blank line), writes it
+ * when `do_write`, and after --make-room --write recompiles every unit that read a changed file through `rerun`,
+ * reverting a file whose edit changed a function that was MATCH; then prints the plan and the summary. Returns 0, 1
+ * when a function is left without its annotation (no blank line or no room, not read back, reverted), 2 on a write
+ * error. */
+int claim_finish(ClaimTracker *t, bool do_write, size_t nunits, ClaimRerun rerun, void *rerun_arg);
+void claim_free(ClaimTracker *t);
+
 /* ---- .rtc association diagnostic (rtcdiag.c) ------------------------------------------------------------------ */
 
 /* Human-readable COFF COMDAT selection name ("ASSOCIATIVE", "ANY", ...). */
@@ -605,6 +720,13 @@ bool run_unit_includes(Ctx *c, const Unit *u, FILE *out);
 /* Extracts sorted (offset, line) entries from all .debug$S C13 DEBUG_S_LINES subsections of `obj` belonging to
  * `[sec_offset, sec_offset + length)` in 1-based section `secno`. */
 void obj_extract_lines(const Coff *obj, int secno, u32 sec_offset, u32 length, CodeLine **out, size_t *nout);
+/* An object's line tables, read once for many lookups. */
+typedef struct ObjLines ObjLines;
+ObjLines *obj_lines_open(const Coff *obj);
+/* The first line entry of [sec_offset, sec_offset + length) in 1-based section `secno` and its source file as the
+ * object's DEBUG_S_FILECHKSMS and DEBUG_S_STRINGTABLE name it (allocated); false when the range has none. */
+bool obj_lines_first(const ObjLines *l, int secno, u32 sec_offset, u32 length, char **file_out, u32 *line_out);
+void obj_lines_close(ObjLines *l);
 /* Aligns sorted `ours` and `target` line tables, producing per-entry diffs (when `diffs_out` is non-NULL) and
  * filling `summary_out` (counts + allocated summary string). */
 void compare_func_line_entries(const CodeLine *ours, size_t nours, const CodeLine *target, size_t ntarget,
@@ -614,6 +736,30 @@ void compare_unit_lines(Ctx *c, const Coff *obj, UnitResult *r);
 /* `--lines`: prints the line-table comparison for every compared function of `r` to `out`. */
 bool view_unit_lines(Ctx *c, const Unit *u, const Coff *obj, const UnitResult *r, bool summary_only, bool verbose,
                      FILE *out);
+
+/* ---- MISSING inline functions of headers (inlines.c) ---------------------------------------------------------- */
+
+/* How a header's text holds a function. */
+typedef enum {
+    INL_LACKS,    /* no declaration or definition of it */
+    INL_DECLARED, /* declared (no body) */
+    INL_DEFINED,  /* defined (a body) */
+} InlineState;
+
+typedef struct {
+    InlineState state;
+    u32 line;       /* 1-based: the line of its name (0: lacks it) */
+    u32 close_line; /* INL_DEFINED: its body's `}` */
+    u32 class_open, class_close; /* its class's body in the header (0: none found) */
+} InlineFind;
+
+/* Exposed for tests: where `lines` (a header) declares or defines the procedure `pdb_name` (qualified, with template
+ * arguments) with `nparams` parameters (has_nparams false: any count). A member is looked for in its class's body, or
+ * qualified by its class's name; overloads are told apart by their parameter count. */
+void inline_find(const StrList *lines, const char *pdb_name, bool has_nparams, u32 nparams, InlineFind *out);
+/* --missing-inlines: each MISSING function of `r` whose PDB file is a header under src\: the header, the PDB's line
+ * range, the signature and whether our header declares it, defines it, or lacks it. */
+bool view_missing_inlines(Ctx *c, const Unit *u, const UnitResult *r, FILE *out);
 
 /* ---- post-merge check (mergecheck.c) -------------------------------------------------------------------------- */
 

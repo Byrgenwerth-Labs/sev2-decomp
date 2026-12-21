@@ -106,9 +106,9 @@ public:
     }
     // match: 0x0102AA90
     virtual const Asura_CollisionMesh *GetMesh() const { return this; }
+    // match: 0x00BBB960
     unsigned int GetNumberOfPolys() const { return m_uNumberOfPolys; }
     unsigned int GetNumberOfVertices() const { return m_uNumberOfVertices; }
-
 
 
 

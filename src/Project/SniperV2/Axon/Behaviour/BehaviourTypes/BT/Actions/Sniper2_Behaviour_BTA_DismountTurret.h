@@ -8,7 +8,7 @@ class Axon_Brain;
 class Axon_Project_Brain;
 
 // guess: Sniper2_Behaviour_BTA_DismountTurret: out-of-line functions in Sniper2_Behaviour_BTA_DismountTurret.cpp (9)
-// pdbx: 0x17352, 64 bytes, vtable 0x019CBF10
+// vtable: 0x019CBF10
 class Sniper2_Behaviour_BTA_DismountTurret : public Axon_Behaviour_BTA_Base {
 public:
     typedef Axon_Behaviour_BTA_Base PARENT;
@@ -23,5 +23,5 @@ public:
 private:
     Axon_Project_Brain &GetProjectBrain();
     /* 0x003C */ bool m_bCanTerminate;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

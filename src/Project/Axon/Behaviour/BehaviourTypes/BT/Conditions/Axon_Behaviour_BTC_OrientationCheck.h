@@ -4,7 +4,7 @@
 
 class Asura_Chunk_Stream;
 class Axon_Brain;
-
+// vtable: 0x01A19180
 class Axon_Behaviour_BTC_OrientationCheck : public Axon_Behaviour_BTC_Base {
 public:
     typedef Axon_Behaviour_BTC_Base PARENT;

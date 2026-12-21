@@ -15,11 +15,14 @@ typedef struct {
     u32 offset; /* offset within that code section */
     u32 line;
     u32 order;
+    u32 fileid; /* the line block's file: an offset into the object's DEBUG_S_FILECHKSMS */
 } ObjLineEntry;
 
 typedef struct {
     ObjLineEntry *entries;
     size_t count;
+    const u8 *chksms, *strtab; /* DEBUG_S_FILECHKSMS (0xF4) and DEBUG_S_STRINGTABLE (0xF3), when found */
+    u32 nchksms, nstrtab;
 } ObjLineTable;
 
 static int cmp_obj_line(const void *a, const void *b) {
@@ -91,6 +94,13 @@ static void obj_lines_build(const Coff *obj, ObjLineTable *out) {
             u32 step = 8u + ((sub_len + 3u) & ~3u);
             pos = step <= ds->raw_size - pos ? pos + step : ds->raw_size;
             if (sub_type & 0x80000000u) continue; /* DEBUG_S_IGNORE */
+            if (sub_type == 0xF4u && !out->chksms) {
+                out->chksms = ds->data + sub_off;
+                out->nchksms = sub_len;
+            } else if (sub_type == 0xF3u && !out->strtab) {
+                out->strtab = ds->data + sub_off;
+                out->nstrtab = sub_len;
+            }
             if (sub_type != 0xF2u || sub_len < 12) continue; /* DEBUG_S_LINES */
 
             const u8 *sub = ds->data + sub_off;
@@ -108,11 +118,12 @@ static void obj_lines_build(const Coff *obj, ObjLineTable *out) {
                 if (n > max_n) break;
                 u32 need = 12u + n * 8u + ((flags & 1u) ? n * 4u : 0u);
                 if (cb < need || cb > sub_len - bpos) break;
+                u32 fileid = rd32(sub + bpos);
                 for (u32 k = 0; k < n; k++) {
                     u32 e_off = rd32(sub + bpos + 12 + k * 8);
                     u32 bits = rd32(sub + bpos + 12 + k * 8 + 4);
                     u32 line = bits & 0xFFFFFFu;
-                    ObjLineEntry e = {target_sec, base_off + e_off, line, (u32)list.len};
+                    ObjLineEntry e = {target_sec, base_off + e_off, line, (u32)list.len, fileid};
                     vec_push(&list, e);
                 }
                 bpos += cb;
@@ -158,6 +169,54 @@ void obj_extract_lines(const Coff *obj, int secno, u32 sec_offset, u32 length, C
     obj_lines_build(obj, &tbl);
     obj_lines_query(&tbl, secno, sec_offset, length, out, nout);
     obj_lines_free(&tbl);
+}
+
+struct ObjLines {
+    ObjLineTable t;
+};
+
+ObjLines *obj_lines_open(const Coff *obj) {
+    ObjLines *l = xcalloc(1, sizeof *l);
+    obj_lines_build(obj, &l->t);
+    return l;
+}
+
+void obj_lines_close(ObjLines *l) {
+    if (!l) return;
+    obj_lines_free(&l->t);
+    free(l);
+}
+
+/* The name of a line block's file: its DEBUG_S_FILECHKSMS entry gives a DEBUG_S_STRINGTABLE offset. */
+static char *obj_file_name(const ObjLineTable *t, u32 fileid) {
+    if (!t->chksms || !t->strtab || fileid > t->nchksms || t->nchksms - fileid < 6) return NULL;
+    u32 name_off = rd32(t->chksms + fileid);
+    if (name_off >= t->nstrtab) return NULL;
+    const char *s = (const char *)t->strtab + name_off;
+    size_t n = 0;
+    while (name_off + n < t->nstrtab && s[n]) n++;
+    if (name_off + n >= t->nstrtab || !n) return NULL;
+    return xstrndup(s, n);
+}
+
+bool obj_lines_first(const ObjLines *l, int secno, u32 sec_offset, u32 length, char **file_out, u32 *line_out) {
+    const ObjLineTable *t = &l->t;
+    *file_out = NULL;
+    *line_out = 0;
+    if (!t->count || secno <= 0 || !length) return false;
+    size_t lo = 0, hi = t->count;
+    while (lo < hi) {
+        size_t mid = lo + (hi - lo) / 2;
+        const ObjLineEntry *e = &t->entries[mid];
+        if (e->secno < secno || (e->secno == secno && e->offset < sec_offset)) lo = mid + 1;
+        else hi = mid;
+    }
+    if (lo >= t->count) return false;
+    const ObjLineEntry *e = &t->entries[lo];
+    if (e->secno != secno || e->offset >= sec_offset + length) return false;
+    *file_out = obj_file_name(t, e->fileid);
+    *line_out = e->line;
+    return *file_out != NULL;
 }
 
 /* ---- line-table comparison ------------------------------------------------------------------------------------ */

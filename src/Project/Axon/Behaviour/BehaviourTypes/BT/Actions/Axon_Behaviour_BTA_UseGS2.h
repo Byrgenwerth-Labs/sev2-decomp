@@ -7,7 +7,7 @@ class Asura_Vector_2;
 class Axon_Brain;
 
 // guess: Axon_Behaviour_BTA_UseGS2: out-of-line functions in Axon_Behaviour_BTA_UseGS2.cpp (9)
-// pdbx: 0x5152, 68 bytes, vtable 0x01A166D0
+// vtable: 0x01A166D0
 class Axon_Behaviour_BTA_UseGS2 : public Axon_Behaviour_BTA_Base {
 public:
     typedef Axon_Behaviour_BTA_Base PARENT;
@@ -25,5 +25,5 @@ private:
     /* 0x003C */ unsigned int m_uGS2NodeGuid;
     /* 0x0040 */ bool m_bCreateInline;
     /* 0x0041 */ bool m_bTeleportToNode;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 5;
 };

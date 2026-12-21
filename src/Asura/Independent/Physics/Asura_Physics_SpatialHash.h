@@ -147,7 +147,7 @@ m_pucBuffer = new unsigned char[ASURA_PHYSICS_SPATIALHASHSIZE];
     {
         delete[] m_pucBuffer;
     }
-
+    // match: 0x010DC8A0
     template <typename U>
     void AddObjectToList(U *const pxInstance, bool bMakePairings, bool bBigObject, bool bRememberObject)
     {
@@ -174,7 +174,7 @@ m_pucBuffer = new unsigned char[ASURA_PHYSICS_SPATIALHASHSIZE];
             AddMatchingTypeToList(pxInstance, bBigObject ? m_pxBigObjectList : m_pxSmallObjectList, 0);
         }
     }
-
+    // match: 0x010DC750
     template <typename U>
     void AddObjectWithHash(const unsigned int uHash, U *const pxInstance, const bool bMakePairings, const bool bAddObjectToHash)
     {
@@ -217,7 +217,7 @@ m_pucBuffer = new unsigned char[ASURA_PHYSICS_SPATIALHASHSIZE];
             AddMatchingTypeToList(pxInstance, m_apxFirstNodes[uHashEntry], uHash);
         }
     }
-
+    // match: 0x010DB970
     template <typename U>
     void AddObject(U *const pxInstance, const Asura_Bounding_Box &xBoundingBox, const bool bMakePairings, const bool bRememberObject)
     {

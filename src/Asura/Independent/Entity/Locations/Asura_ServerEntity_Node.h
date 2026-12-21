@@ -19,41 +19,41 @@ public:
     typedef Asura_Entity_Server PARENT;
     Asura_ServerEntity_Node(unsigned short usClassification, unsigned int uGuid);
     virtual ~Asura_ServerEntity_Node();
-    virtual bool HasClientEntities() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00DD57F0
+    virtual bool HasClientEntities() const { return false; }
     static Asura_Entity *Create(const unsigned int uGuid);
-    virtual bool IsAvailable() const; // vtable +0x7C
-    bool IsOccupied() const;
-    bool IsValid() const;
+    // match: 0x00DD5830
+    virtual bool IsAvailable() const { return IsValid() && IsEntityActive() && !IsOccupied(); }
+    // match: 0x00DD58D0
+    bool IsOccupied() const { return m_bIsOccupied; }
+    // match: 0x00DD5920
+    bool IsValid() const { return m_bIsValid; }
     bool IsSmoothOverNode() const;
     const Asura_Vector_3 &GetPosition() const;
-    virtual void SetIsOccupied(const bool bIsOccupied); // vtable +0x80
+    // match: 0x00DD5970
+    virtual void SetIsOccupied(const bool bIsOccupied) { m_bIsOccupied = bIsOccupied; }
     void SetPosition(const Asura_Vector_3 &xPos);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     // match: 0x00DE1E40
     unsigned int GetNumberLinks() const { return m_uNumberOfSplines; }
     // match: 0x00DE1E90
@@ -68,10 +68,12 @@ public:
     virtual void RenderDebugInfo();
     static void DoRenderDebugInfo();
     static void CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
-    virtual bool CanBeSavedToChunk() const;
+    // match: 0x00DD59D0
+    virtual bool CanBeSavedToChunk() const { return true; }
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-    static Asura_Hashed_List<Asura_ServerEntity_Node> *GetList();
+    // match: 0x00DD6E40
+    static Asura_Hashed_List<Asura_ServerEntity_Node> *GetList() { return &s_xNodeList; }
     static Asura_ServerEntity_Node *FindEntity(const unsigned int uGuid);
     bool operator==(const Asura_ServerEntity_Node &xOther) const;
     static void CreateKDTree();
@@ -105,27 +107,25 @@ private:
     static Asura_KDTree<Asura_ServerEntity_Node const *,Asura_Vector_3,3> s_xNodeKDTree;
 };
 
-// guess: AccessHelper: out-of-line functions in Asura_ServerEntity_Node.cpp (8)
-// pdbx: 0x1FAFC, 16 bytes
-class AccessHelper {
-public:
-    AccessHelper();
-    unsigned int GetNumItems() const;
-    void BeginIteration();
-    bool IsIterating() const;
-    void Next();
-    void EndIteration();
-    void GetCurrentItem(const Asura_ServerEntity_Node *&pxData) const;
-    void GetItemPosition(const Asura_ServerEntity_Node *pxNode, Asura_Vector_3 &xPosition) const;
-private:
-    /* 0x0000 */ Asura_Hashed_List_ConstIt<Asura_ServerEntity_Node> m_xNodeIter;
-};
 
-// guess: KDTreeNodeEqualityAccessHelper: out-of-line functions in Asura_ServerEntity_Node.cpp (1)
-// pdbx: 0x1FAE7, 1 bytes
-struct KDTreeNodeEqualityAccessHelper {
-    bool AreEqual(const Asura_ServerEntity_Node *pxOne, const Asura_ServerEntity_Node *pxTwo);
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00DD9DC0
 inline Asura_ServerEntity_Node *Asura_ServerEntity_Node::FindEntity(const unsigned int uGuid)

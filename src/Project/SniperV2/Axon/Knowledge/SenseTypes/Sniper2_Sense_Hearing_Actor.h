@@ -9,7 +9,7 @@ class Sniper2_Knowledge;
 class Sniper2_Knowledge_System_Actor;
 
 // guess: Sniper2_Sense_Hearing_Actor: out-of-line functions in Sniper2_Sense_Hearing_Actor.cpp (20)
-// pdbx: 0x24D73, 52 bytes, vtable 0x019D4A9C
+// vtable: 0x019D4A9C
 class Sniper2_Sense_Hearing_Actor : public Sniper2_Sense_Hearing {
 public:
     struct ChunkData {

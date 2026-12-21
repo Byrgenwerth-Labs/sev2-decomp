@@ -206,9 +206,9 @@ enum ASURA_CHUNKID {
 
 class Asura_Chunk_Header {
 public:
+    // match: 0x00C28630
     Asura_Chunk_Header() {}
     bool Valid() const;
-
     union {
         ASURA_CHUNKID ID;
         char TextID[4];

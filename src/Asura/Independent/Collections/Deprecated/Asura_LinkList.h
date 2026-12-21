@@ -36,42 +36,42 @@
 
 
 
-
-
-
 template <class T>
 class Asura_LinkList;
-
 template <class T>
 class Asura_ListElt {
     friend class Asura_LinkList<T>;
 public:
+    // match: 0x00B69D30
     Asura_ListElt(const T &xNew, Asura_ListElt<T> *pxNext, Asura_ListElt<T> *pxPrev)
         : m_pxNext(pxNext), m_pxPrev(pxPrev), m_xData(xNew)
     {
         if (m_pxNext) m_pxNext->m_pxPrev = this;
         if (m_pxPrev) m_pxPrev->m_pxNext = this;
     }
+    // match: 0x00B69780
     Asura_ListElt<T> *Next() const { return m_pxNext; }
+    // match: 0x00B697C0
     Asura_ListElt<T> *Prev() const { return m_pxPrev; }
-
+    // match: 0x00B696E0
     T &Data() { return m_xData; }
+    // match: 0x00B69840
     const T &Data() const { return m_xData; }
-
+    // match: 0x00B69E20
     void SetData(const T &xData) { m_xData = xData; }
-
 private:
+    // match: 0x00B69E80
     ~Asura_ListElt() {}
     Asura_ListElt<T> &operator=(const Asura_ListElt<T> &);
 
 
-
-
+    // match: 0x00B69EE0
     void SetNext(Asura_ListElt<T> *pxNext)
     {
         m_pxNext = pxNext;
         if (m_pxNext) m_pxNext->m_pxPrev = this;
     }
+    // match: 0x00B69F40
     void SetPrev(Asura_ListElt<T> *pxPrev)
     {
         m_pxPrev = pxPrev;
@@ -98,10 +98,10 @@ private:
 
 
 
-
 template <class T>
 class Asura_LinkList {
 public:
+    // match: 0x00B6C2B0
     Asura_LinkList()
         : m_pxFront(0), m_pxBack(0), m_uSize(0)
     {
@@ -112,20 +112,18 @@ public:
 
 
 
-
-
+    // match: 0x00B6C310
     ~Asura_LinkList()
     {
         Clear();
     }
+    // match: 0x00B68C70
     static unsigned int GetMemoryElementSize() { return sizeof(Asura_ListElt<T>); }
     static void SetMemorySupplyFunction(void *(__cdecl *pMemSupplyFuncPtr)()) { s_pMemSupplyFuncPtr = pMemSupplyFuncPtr; }
     static void SetMemoryReturnFunction(void (__cdecl *pMemReturnFuncPtr)(void *)) { s_pMemReturnFuncPtr = pMemReturnFuncPtr; }
 
 
-
-
-
+    // match: 0x00B68970
     void Clear()
     {
         Asura_ListElt<T> *pxNextElt;
@@ -138,7 +136,9 @@ public:
         m_pxFront = 0;
         m_uSize = 0;
     }
+    // match: 0x00DE4030
     Asura_ListElt<T> *Push_Front(const T &xNew) { return PushFront(xNew); }
+    // match: 0x00B68D30
     Asura_ListElt<T> *PushFront(const T &xNew)
     {
         m_uSize++;
@@ -156,7 +156,7 @@ public:
         if (!m_pxBack) m_pxBack = m_pxFront;
         return m_pxFront;
     }
-
+    // match: 0x00DE4090
     Asura_ListElt<T> *Push_Back(const T &xNew) { return PushBack(xNew); }
     Asura_ListElt<T> *PushBack(const T &xNew)
     {
@@ -179,7 +179,9 @@ public:
     }
     Asura_ListElt<T> *Front() const { return m_pxFront; }
     Asura_ListElt<T> *Back() const { return m_pxBack; }
+    // match: 0x012EAA50
     void PopFront() { Remove(Front()); }
+    // match: 0x00B68C10
     void PopBack() { Remove(Back()); }
     // match: 0x013BCBC0
     Asura_ListElt<T> *Find(const T &xToFind) const
@@ -217,8 +219,6 @@ public:
             return false;
         }
     }
-
-
 
 
 
@@ -275,7 +275,7 @@ public:
 
 
 
-
+    // match: 0x00FA1F70
     Asura_ListElt<T> *Insert(const T &xNew, int (__cdecl *pfnComparison)(const T &, const T &))
     {
         Asura_ListElt<T> *pxNode = Front();
@@ -289,7 +289,7 @@ public:
         }
         return PushBack(xNew);
     }
-
+    // match: 0x012EAC60
     Asura_ListElt<T> *Insert_After(Asura_ListElt<T> *pxElt, const T &xNew) { return InsertAfter(pxElt, xNew); }
 
 
@@ -324,7 +324,7 @@ public:
             return PushBack(xNew);
         }
     }
-
+    // match: 0x012EACC0
     Asura_ListElt<T> *Insert_Before(Asura_ListElt<T> *pxElt, const T &xNew) { return InsertBefore(pxElt, xNew); }
 
     Asura_ListElt<T> *InsertBefore(Asura_ListElt<T> *pxElt, const T &xNew)
@@ -355,7 +355,7 @@ public:
             return PushFront(xNew);
         }
     }
-
+    // match: 0x00B69480
     unsigned int Size() const { return m_uSize; }
     Asura_LinkList<T> &operator=(const Asura_LinkList<T> &);
 
@@ -428,6 +428,7 @@ public:
     {
         return m_pxCurrentNode == NULL;
     }
+    // match: 0x00B69CD0
     void Restart()
     {
         m_pxCurrentNode = NULL;
@@ -437,7 +438,6 @@ private:
     Asura_LinkList<T> *m_pxList;
     Asura_ListElt<T> *m_pxCurrentNode;
 };
-
 template <class T>
 class Asura_LinkList_ConstIt {
 public:

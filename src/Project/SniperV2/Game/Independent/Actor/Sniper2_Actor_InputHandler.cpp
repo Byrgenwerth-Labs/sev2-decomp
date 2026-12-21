@@ -802,8 +802,8 @@ void Sniper2_Actor_InputHandler::UpdateInteractions(Sniper2_ClientEntity_Actor &
 
 
 
-
 // match: 0x0170DF70
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Sniper2_Actor_InputHandler::UpdateLookInput
 void Sniper2_Actor_InputHandler::UpdateLookInput(Sniper2_ClientEntity_Actor &xClient)
 {
