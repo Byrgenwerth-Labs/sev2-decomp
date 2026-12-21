@@ -360,3 +360,10 @@ private:
     static void ConvertOldSystem(Asura_GUIMenu_Animator_Sequence *pxSeq, unsigned int uFlagToTest);
     static bool s_bTriggersEnabled;
 };
+
+// match: 0x00FBA850
+inline bool Asura_GUIMenu_Animator::ShouldStartActive() { return m_bShouldStartActive; }
+// match: 0x00FBA890
+inline float Asura_GUIMenu_Animator::GetTimer() const { return m_fTimer; }
+// match: 0x00FBA8D0
+inline const char *Asura_GUIMenu_Animator::GetSequenceName() const { return m_xSequenceName.GetString(); }

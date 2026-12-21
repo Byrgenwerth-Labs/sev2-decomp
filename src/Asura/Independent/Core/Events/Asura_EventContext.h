@@ -42,6 +42,24 @@ public:
     Asura_EventContextCollection *Clone() const; template <typename T> bool Create(T *&pxContext); // guess: Create<T> (body at original line 129) is declared here to keep the line layout
     // match: 0x00D0F990
     unsigned int GetFlags() const { return m_uFlags; }
+    template <typename T>
+    bool Create(T *&pxContext)
+    {
+        const unsigned int uClassHash = T::GetStaticClassHash();
+        Asura_AbstractClassFactory<Asura_EventContext> &xClassFactory = Asura_EventContext::GetClassFactory();
+        Asura_EventContext *pxNewContext;
+        if (xClassFactory.Create(uClassHash, pxNewContext, true)) {
+            if (m_xContextCollection.Insert(uClassHash, pxNewContext)) {
+                pxContext = static_cast<T *>(pxNewContext);
+                return true;
+            } else {
+                xClassFactory.Destroy(pxNewContext);
+                return false;
+            }
+        } else {
+            return false;
+        }
+    }
     typedef Asura_Collection_HashTable<unsigned int,Asura_EventContext *,Asura_Default_Hash<unsigned int> > ContextCollection;
 private:
     /* 0x0000 */ Asura_Collection_HashTable<unsigned int,Asura_EventContext *,Asura_Default_Hash<unsigned int> > m_xContextCollection;
