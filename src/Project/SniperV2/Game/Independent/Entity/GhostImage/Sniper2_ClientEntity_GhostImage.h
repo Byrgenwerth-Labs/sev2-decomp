@@ -12,6 +12,8 @@ class Asura_RGBA;
 
 // guess: Sniper2_ClientEntity_GhostImage: out-of-line functions in Sniper2_ClientEntity_GhostImage.cpp (9)
 // pdbx: 0x14D7E, 152 bytes
+// vtable: 0x019EFDA0
+// vtable: 0x019EFE10
 class Sniper2_ClientEntity_GhostImage : public Asura_Entity_Renderable {
 public:
     Sniper2_ClientEntity_GhostImage(unsigned short uClassification);
