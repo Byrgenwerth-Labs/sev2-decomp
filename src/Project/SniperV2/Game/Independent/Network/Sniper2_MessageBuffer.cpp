@@ -10,7 +10,7 @@
 #include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
 #include "Network/Sniper2_Player.h"
 #include "Entity/Sniper2_Messages.h"
-
+#include "Animation/Asura_AnimationController_Group.h"
 // data: 0x01E66E5C
 unsigned int Sniper2_MessageBuffer::s_uCurrentShotTicket = 0u;
 // data: 0x01E66E60
@@ -36,17 +36,17 @@ Asura_Collection_Vector<Sniper2_MessageBuffer::BufferedMessage> Sniper2_MessageB
 // Sniper2_MessageBuffer::Initialise
 void Sniper2_MessageBuffer::Initialise()
 {
-    Sniper2_MessageBuffer::s_bInitialised = true;
-    Sniper2_MessageBuffer::s_uCurrentShotTicket = 0u;
+    s_bInitialised = true;
+    s_uCurrentShotTicket = 0u;
 }
 // match: 0x0167E360
 void Sniper2_MessageBuffer::Shutdown()
 {
-    if (Sniper2_MessageBuffer::s_bInitialised) {
+    if (s_bInitialised) {
 
-        for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_MessageBuffer::BufferedMessage> > xIterator = Sniper2_MessageBuffer::s_xMessageBuffer.GetBegin(); !xIterator.IsDone();) {
-            Asura_Message *pxMsg;
-            pxMsg = xIterator.GetData().m_pxMessage;
+        for (MessageBuffer::Iterator xIterator = s_xMessageBuffer.GetBegin(); !xIterator.IsDone();) {
+
+            Asura_Message *pxMsg = xIterator.GetData().m_pxMessage;
             if (pxMsg != NULL) {
 
                 if (Asura_Network::IsNetworkInitialised()) {
@@ -54,9 +54,9 @@ void Sniper2_MessageBuffer::Shutdown()
                     Asura_Network::DestroyMessage(pxMsg);
                 }
             }
-            Sniper2_MessageBuffer::s_xMessageBuffer.Erase(xIterator);
+            s_xMessageBuffer.Erase(xIterator);
         }
-        Sniper2_MessageBuffer::s_bInitialised = false;
+        s_bInitialised = false;
     }
 }
 // match: 0x0167E470
@@ -70,26 +70,26 @@ void Sniper2_MessageBuffer::Update()
         bBulletCamRunning = true;
         uBulletCamShotTicket = pxPlayer->GetBulletCamShotTicket();
     }
-    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_MessageBuffer::BufferedMessage> > xIterator = Sniper2_MessageBuffer::s_xMessageBuffer.GetBegin(); !xIterator.IsDone();) {
+    for (MessageBuffer::Iterator xIterator = s_xMessageBuffer.GetBegin(); !xIterator.IsDone();) {
 
         bool bNeedToAdvance = true;
-        Sniper2_MessageBuffer::BufferedMessage &xBufferedMessage = xIterator.GetData();
-        xBufferedMessage.m_fDelay = xBufferedMessage.m_fDelay - Asura_Timers::GetGameTimeSlice();
+        BufferedMessage &xBufferedMessage = xIterator.GetData();
+        xBufferedMessage.m_fDelay -= Asura_Timers::GetGameTimeSlice();
         if (0.0f >= xBufferedMessage.m_fDelay) {
 
             if (!bBulletCamRunning || xBufferedMessage.m_uTicket != uBulletCamShotTicket) {
 
-            Asura_Message *pxMsg = xIterator.GetData().m_pxMessage;
-            if (pxMsg != NULL) {
+                Asura_Message *pxMsg = xIterator.GetData().m_pxMessage;
+                if (pxMsg != NULL) {
 
-                if (Asura_Network::IsNetworkInitialised()) {
+                    if (Asura_Network::IsNetworkInitialised()) {
 
-                    Asura_Network::Send(pxMsg, true, true);
+                        Asura_Network::Send(pxMsg, true, true);
+                    }
                 }
-            }
-            Sniper2_MessageBuffer::s_xMessageBuffer.Erase(xIterator);
+                s_xMessageBuffer.Erase(xIterator);
 
-            bNeedToAdvance = false;
+                bNeedToAdvance = false;
             }
         }
         if (bNeedToAdvance)
@@ -101,7 +101,7 @@ void Sniper2_MessageBuffer::Update()
 // match: 0x0167E6C0
 void Sniper2_MessageBuffer::Send(Asura_Message *pxMsg, float fDelay, unsigned int uPathIndex)
 {
-    if (Sniper2_MessageBuffer::s_xMessageBuffer.IsFull()) {
+    if (s_xMessageBuffer.IsFull()) {
 
         ASURA_ASSERT(0, "Sniper2_MessageBuffer overflowed, message not delayed");
         fDelay = 0.0f;
@@ -114,28 +114,28 @@ void Sniper2_MessageBuffer::Send(Asura_Message *pxMsg, float fDelay, unsigned in
         }
         return;
     }
-    Sniper2_MessageBuffer::BufferedMessage xBufferedMessage;
+    BufferedMessage xBufferedMessage;
     xBufferedMessage.m_pxMessage = pxMsg;
     xBufferedMessage.m_fDelay = fDelay;
     xBufferedMessage.m_uPathIndex = uPathIndex;
-    xBufferedMessage.m_uTicket = Sniper2_MessageBuffer::s_uCurrentShotTicket;
-    Sniper2_MessageBuffer::s_xMessageBuffer.Insert(xBufferedMessage);
+    xBufferedMessage.m_uTicket = s_uCurrentShotTicket;
+    s_xMessageBuffer.Insert(xBufferedMessage);
 }
 // match: 0x0167E840
 unsigned int Sniper2_MessageBuffer::TakeShotTicket()
 {
-    if (Sniper2_MessageBuffer::s_uCurrentShotTicket == 0u) {
+    if (s_uCurrentShotTicket == 0u) {
 
-        Sniper2_MessageBuffer::s_uCurrentShotTicket = 1u;
+        s_uCurrentShotTicket = 1u;
     }
-    return ++Sniper2_MessageBuffer::s_uCurrentShotTicket;
+    return ++s_uCurrentShotTicket;
 }
 // match: 0x0167E8A0
 void Sniper2_MessageBuffer::TriggerMessagesForPath(unsigned int uCompletedPathIndex, unsigned int uShotTicket)
 {
-    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_MessageBuffer::BufferedMessage> > xIterator = Sniper2_MessageBuffer::s_xMessageBuffer.GetBegin(); !xIterator.IsDone();) {
+    for (MessageBuffer::Iterator xIterator = s_xMessageBuffer.GetBegin(); !xIterator.IsDone();) {
 
-        Sniper2_MessageBuffer::BufferedMessage &xBufferedMessage = xIterator.GetData();
+        BufferedMessage &xBufferedMessage = xIterator.GetData();
 
 
         if (xBufferedMessage.m_uTicket == uShotTicket && xBufferedMessage.m_uPathIndex <= uCompletedPathIndex) {
@@ -148,7 +148,7 @@ void Sniper2_MessageBuffer::TriggerMessagesForPath(unsigned int uCompletedPathIn
                     Asura_Network::Send(pxMsg, true, true);
                 }
             }
-            Sniper2_MessageBuffer::s_xMessageBuffer.Erase(xIterator);
+            s_xMessageBuffer.Erase(xIterator);
         }
         else {
 
@@ -159,30 +159,30 @@ void Sniper2_MessageBuffer::TriggerMessagesForPath(unsigned int uCompletedPathIn
 // match: 0x0167E9D0
 void Sniper2_MessageBuffer::OnPathRemoved(unsigned int uPathIndex, unsigned int uShotTicket)
 {
-    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_MessageBuffer::BufferedMessage> > xIterator = Sniper2_MessageBuffer::s_xMessageBuffer.GetBegin(); !xIterator.IsDone(); xIterator.Next()) {
+    for (MessageBuffer::Iterator xIterator = s_xMessageBuffer.GetBegin(); !xIterator.IsDone(); xIterator.Next()) {
 
-        Sniper2_MessageBuffer::BufferedMessage &xBufferedMessage = xIterator.GetData();
+        BufferedMessage &xBufferedMessage = xIterator.GetData();
 
         if (xBufferedMessage.m_uTicket == uShotTicket && xBufferedMessage.m_uPathIndex >= uPathIndex && xBufferedMessage.m_uPathIndex > 0u)
 
 
 
-            xBufferedMessage.m_uPathIndex = xBufferedMessage.m_uPathIndex - 1;
+            --xBufferedMessage.m_uPathIndex;
     }
 
 }
 // match: 0x0167EAD0
 void Sniper2_MessageBuffer::RemoveMessage(unsigned short usMsgID, unsigned int uShotTicket, unsigned int uPathIndex)
 {
-    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_MessageBuffer::BufferedMessage> > xIterator = Sniper2_MessageBuffer::s_xMessageBuffer.GetBegin(); !xIterator.IsDone();) {
+    for (MessageBuffer::Iterator xIterator = s_xMessageBuffer.GetBegin(); !xIterator.IsDone();) {
 
-        Sniper2_MessageBuffer::BufferedMessage &xBufferedMessage = xIterator.GetData();
+        BufferedMessage &xBufferedMessage = xIterator.GetData();
 
 
         if (xBufferedMessage.m_uTicket == uShotTicket && (uPathIndex == 0u || xBufferedMessage.m_uPathIndex == uPathIndex) && xBufferedMessage.m_pxMessage->GetMsgID() == usMsgID) {
 
             Asura_Network::DestroyMessage(xBufferedMessage.m_pxMessage);
-            Sniper2_MessageBuffer::s_xMessageBuffer.Erase(xIterator);
+            s_xMessageBuffer.Erase(xIterator);
         }
         else {
 
@@ -193,9 +193,9 @@ void Sniper2_MessageBuffer::RemoveMessage(unsigned short usMsgID, unsigned int u
 // match: 0x0167EBF0
 void Sniper2_MessageBuffer::TriggerLocalOnlyBulletcamInitialMessages(unsigned int uShotTicket)
 {
-    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_MessageBuffer::BufferedMessage> > xIterator = Sniper2_MessageBuffer::s_xMessageBuffer.GetBegin(); !xIterator.IsDone();) {
+    for (MessageBuffer::Iterator xIterator = s_xMessageBuffer.GetBegin(); !xIterator.IsDone();) {
 
-        Sniper2_MessageBuffer::BufferedMessage &xBufferedMessage = xIterator.GetData();
+        BufferedMessage &xBufferedMessage = xIterator.GetData();
 
 
         if (xBufferedMessage.m_uTicket == uShotTicket) {
@@ -211,7 +211,7 @@ void Sniper2_MessageBuffer::TriggerLocalOnlyBulletcamInitialMessages(unsigned in
 
                         Asura_Network::Send(pxMsg, true, true);
                     }
-                    Sniper2_MessageBuffer::s_xMessageBuffer.Erase(xIterator);
+                    s_xMessageBuffer.Erase(xIterator);
                     break;
 
 
@@ -228,7 +228,7 @@ void Sniper2_MessageBuffer::TriggerLocalOnlyBulletcamInitialMessages(unsigned in
 
                             Asura_Network::Send(pxMsg, true, true);
                         }
-                        Sniper2_MessageBuffer::s_xMessageBuffer.Erase(xIterator);
+                        s_xMessageBuffer.Erase(xIterator);
                     }
                     else
 
@@ -249,7 +249,7 @@ void Sniper2_MessageBuffer::TriggerLocalOnlyBulletcamInitialMessages(unsigned in
 
                             Asura_Network::Send(pxMsg, true, true);
                         }
-                        Sniper2_MessageBuffer::s_xMessageBuffer.Erase(xIterator);
+                        s_xMessageBuffer.Erase(xIterator);
                     }
                     else
 
@@ -262,7 +262,7 @@ void Sniper2_MessageBuffer::TriggerLocalOnlyBulletcamInitialMessages(unsigned in
 
 
                 case SNIPER2_MSGID_ENTITYDAMAGE_APPLY_TO_ENVIRONMENT:
-                case SNIPER2_MSGID_ENTITYDAMAGE_APPLY_TO_ENVIRONMENT_COMPRESSED:
+                case SNIPER2_MSGID_ENTITYDAMAGE_APPLY_TO_ENVIRONMENT_COMPRESSED: {
                     Asura_Message *pxNewMessage = Asura_Network::DuplicateMessage(pxMsg, false);
                     if (pxNewMessage != NULL) {
 
@@ -272,11 +272,11 @@ void Sniper2_MessageBuffer::TriggerLocalOnlyBulletcamInitialMessages(unsigned in
 
                     pxMsg->SetToGuid(Sniper2_Game_Core::GetPlayerGuid());
                     xIterator.Next();
-                    break;
+                }
+                break;
                 }
             }
         }
-
         else {
 
             xIterator.Next();

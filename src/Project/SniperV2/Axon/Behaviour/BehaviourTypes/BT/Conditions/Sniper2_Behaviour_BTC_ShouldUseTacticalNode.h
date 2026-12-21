@@ -6,9 +6,9 @@
 class Asura_Chunk_Stream;
 class Asura_Vector_2;
 class Axon_Brain;
-class Axon_Project_Brain;
 
-// pdbx: 0x16F72, 68 bytes, vtable 0x019CFE58
+// vtable: 0x019CFE58
+// pdbx: 0x16F72, 68 bytes
 class Sniper2_Behaviour_BTC_ShouldUseTacticalNode : public Axon_Behaviour_BTC_Base {
 public:
     typedef Axon_Behaviour_BTC_Base PARENT;

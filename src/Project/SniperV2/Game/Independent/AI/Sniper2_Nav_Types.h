@@ -61,7 +61,6 @@ struct Sniper2_FindPositionParams {
     /* 0x0014 */ Asura_Vector_3 m_xPosition;
 };
 }
-
 namespace Asura_Navigation {
 // pdbx: 0xD3AB, 76 bytes, vtable 0x01A0E130
 class Sniper2_BreadthFirst_PositionSelector_Functor : public Asura_Navigation::BreadthFirstFunctor {
@@ -71,6 +70,7 @@ public:
     virtual bool IsBaseOrDerivativeOf(const int iSearchFunctorType) const;
     virtual bool HasFoundPosition() const; // vtable +0x34
     bool SetSearchStartPosition(const Asura_Vector_3 &xStartPosition);
+    // match: 0x014A52C0
     const Asura_Vector_3 &GetBestPosition() const { return m_xBestPosition; }
 protected:
     /* 0x0034 */ Asura_Vector_3 m_xStartPosition;

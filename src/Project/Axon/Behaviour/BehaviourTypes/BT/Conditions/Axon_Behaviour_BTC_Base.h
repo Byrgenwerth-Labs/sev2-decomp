@@ -37,8 +37,50 @@ protected:
     void SetConditionResult(const bool bOk) { m_bConditionOk = bOk; }
     // match: 0x01831AF0
     bool GetConditionResult() const { return m_bConditionOk; }
-    virtual unsigned int GetDebugTextColour() const;
-    const char *GetConditionString() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014A4AC0
+    virtual unsigned int GetDebugTextColour() const { return 0xFFFFFC09; }
+    // match: 0x014A5CD0
+    const char *GetConditionString() const { return m_bConditionOk ? "T" : "F"; }
     bool CanCheckCondition() const;
     void OnConditionChecked();
 private:
@@ -47,37 +89,3 @@ private:
     /* 0x0041 */ bool m_bConditionOk;
     static const unsigned int uCURRENT_CHUNK_VERSION = 2;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x014A4AC0
-// Axon_Behaviour_BTC_Base::GetDebugTextColour
-inline unsigned int Axon_Behaviour_BTC_Base::GetDebugTextColour() const { return 0xFFFFFC09; }
-// match: 0x014A5CD0
-inline const char *Axon_Behaviour_BTC_Base::GetConditionString() const { return m_bConditionOk ? "T" : "F"; }

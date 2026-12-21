@@ -63,7 +63,7 @@ protected:
 
 
 
-
+// match: 0x00D764C0
 template<typename T>
 Asura_Hashed_List<T>::Asura_Hashed_List(const unsigned int uLog2NumBins, bool bTreatAsuraGuidUnregisteredAsANormalID) : m_bTreatAsuraGuidUnregisteredAsANormalID(bTreatAsuraGuidUnregisteredAsANormalID)
 {
@@ -116,7 +116,7 @@ void Asura_Hashed_List<T>::Clear()
 
 
 
-
+// match: 0x00C16C80
 template<typename T>
 bool Asura_Hashed_List<T>::AddToList(T *pxObject, bool bCheckForDuplicates)
 {
@@ -139,7 +139,7 @@ bool Asura_Hashed_List<T>::AddToList(T *pxObject, bool bCheckForDuplicates)
         return false;
     }
 }
-
+// match: 0x00D49220
 template<typename T>
 bool Asura_Hashed_List<T>::RemoveFromListIfPresent(const T *pxObject)
 {
@@ -180,7 +180,7 @@ bool Asura_Hashed_List<T>::RemoveFromListIfPresent(const T *pxObject)
 
 
 
-
+// match: 0x00D49030
 template<typename T>
 bool Asura_Hashed_List<T>::RemoveFromList(const T *pxObject)
 {
@@ -188,7 +188,7 @@ bool Asura_Hashed_List<T>::RemoveFromList(const T *pxObject)
     ASURA_ASSERT(bFound, "Asura_HashedList< T >::RemoveFromList - node not found");
     return bFound;
 }
-
+// match: 0x00C16E50
 template<typename T>
 T *Asura_Hashed_List<T>::FindObject(const unsigned int uGuid, const bool bIgnoreDestroyedEntities) const
 {
@@ -210,7 +210,7 @@ T *Asura_Hashed_List<T>::FindObject(const unsigned int uGuid, const bool bIgnore
     }
     return NULL;
 }
-
+// match: 0x00C16FD0
 template<typename T>
 int Asura_Hashed_List<T>::GetHashIndex(const unsigned int uGuid) const
 {
@@ -223,7 +223,7 @@ T *Asura_Hashed_List<T>::FindEntity(const unsigned int uGuid, const bool bInclud
 {
     return FindObject(uGuid, bIncludeDestroyed);
 }
-
+// match: 0x00CADFC0
 template <typename T>
 void Asura_Hashed_List<T>::FlushDeletedNodes() const
 {
@@ -249,7 +249,7 @@ void Asura_Hashed_List<T>::FlushDeletedNodes() const
         }
     }
 }
-
+// match: 0x00CADCD0
 template <typename T>
 void Asura_Hashed_List<T>::StartIteration() const
 {
@@ -272,7 +272,7 @@ void Asura_Hashed_List<T>::StartIteration() const
 
 
 
-
+// match: 0x00CADD20
 template <typename T>
 void Asura_Hashed_List<T>::FinishIteration() const
 {
@@ -304,7 +304,7 @@ private:
 };
 
 
-
+// match: 0x00CAD7A0
 template <typename T>
 Asura_Hashed_List_It<T>::Asura_Hashed_List_It(const Asura_Hashed_List<T> *pxList, const bool bIgnoreDestroyedEntities)
 {
@@ -315,7 +315,7 @@ Asura_Hashed_List_It<T>::Asura_Hashed_List_It(const Asura_Hashed_List<T> *pxList
     m_bIgnoreDestroyedEntities = bIgnoreDestroyedEntities;
     Restart();
 }
-
+// match: 0x00D77220
 template <typename T>
 Asura_Hashed_List_It<T>::Asura_Hashed_List_It(const Asura_Hashed_List<T> &xList, const bool bIgnoreDestroyedEntities)
 {
@@ -324,7 +324,7 @@ Asura_Hashed_List_It<T>::Asura_Hashed_List_It(const Asura_Hashed_List<T> &xList,
     m_bIgnoreDestroyedEntities = bIgnoreDestroyedEntities;
     Restart();
 }
-
+// match: 0x00CAD870
 template <typename T>
 Asura_Hashed_List_It<T>::~Asura_Hashed_List_It()
 {
@@ -332,19 +332,19 @@ Asura_Hashed_List_It<T>::~Asura_Hashed_List_It()
 }
 
 
-
+// match: 0x00CAD8D0
 template <typename T>
 T *Asura_Hashed_List_It<T>::GetCurrent() const
 {
     ASURA_ASSERT(m_pxCurrentNode, "");
     return m_pxCurrentNode->m_pxObject;
 }
-
+// match: 0x00CAD980
 template <typename T>
 void Asura_Hashed_List_It<T>::Next()
 {
     if (m_pxCurrentNode) {
-        goto ReEnterLoop;
+        goto ReEnterLoop; // RULE-EXCEPTION: R14, the PDB records ReEnterLoop at the step to m_pxNext.
     }
     for (; m_uHashIndex < m_pxList->m_uHashSize; ++m_uHashIndex) {
         m_pxCurrentNode = m_pxList->m_ppxHeadOfList[m_uHashIndex];
@@ -359,13 +359,13 @@ void Asura_Hashed_List_It<T>::Next()
         }
     }
 }
-
+// match: 0x00CADAB0
 template <typename T>
 bool Asura_Hashed_List_It<T>::Done() const
 {
     return m_pxCurrentNode == NULL;
 }
-
+// match: 0x00CADDF0
 template <typename T>
 void Asura_Hashed_List_It<T>::Restart()
 {
@@ -451,12 +451,12 @@ T *Asura_Hashed_List_Deleter_It<T>::GetCurrent() const
     ASURA_ASSERT(m_pxCurrentNode, "");
     return m_pxCurrentNode->m_pxObject;
 }
-
+// match: 0x0113A260
 template<typename T>
 void Asura_Hashed_List_Deleter_It<T>::Next()
 {
     if (m_pxCurrentNode) {
-        goto ReEnterLoop;
+        goto ReEnterLoop; // RULE-EXCEPTION: R14, the PDB records ReEnterLoop at the step to m_pxNext.
     }
     for (; m_uHashIndex < m_pxList->m_uHashSize; ++m_uHashIndex) {
         m_pxCurrentNode = m_pxList->m_ppxHeadOfList[m_uHashIndex];
@@ -467,13 +467,13 @@ void Asura_Hashed_List_Deleter_It<T>::Next()
         }
     }
 }
-
+// match: 0x0113A310
 template<typename T>
 bool Asura_Hashed_List_Deleter_It<T>::Done() const
 {
     return m_pxCurrentNode == NULL;
 }
-
+// match: 0x0113A5D0
 template<typename T>
 void Asura_Hashed_List_Deleter_It<T>::Restart()
 {

@@ -4,24 +4,24 @@
 #include "Rendering/Asura_Font_System.h"
 #include "Core/BrainTypes/Axon_Project_Brain.h"
 #include "Behaviour/Axon_BehaviourParams.h"
- 
 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x014A7580
 // Sniper2_Behaviour_BTC_ShouldUseTacticalNode::Sniper2_Behaviour_BTC_ShouldUseTacticalNode
 Sniper2_Behaviour_BTC_ShouldUseTacticalNode::Sniper2_Behaviour_BTC_ShouldUseTacticalNode(Axon_Brain &xBrain)
@@ -37,8 +37,8 @@ bool Sniper2_Behaviour_BTC_ShouldUseTacticalNode::IsBaseOrDerivativeOf(const uns
     return (uBehaviourType == SNIPER2_BEHAVIOUR_TYPE_BTC_SHOULD_USE_TACTICAL_NODE) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
 
+
 // match: 0x014A7780
-// stop: CRC relocation CRC only: $LN base +1 (ours $LN7..$LN9, target $LN8..$LN10); bytes and lines exact; missing header-inline COMDATs (2 ucIgnore statics, AStar mempool initializer) not compiled at current headers
 void Sniper2_Behaviour_BTC_ShouldUseTacticalNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion;
@@ -48,8 +48,8 @@ void Sniper2_Behaviour_BTC_ShouldUseTacticalNode::ReadFromChunkStream(Asura_Chun
     {
         ASURA_ASSERTF(false, "Sniper2_Behaviour_BTC_ShouldUseTacticalNode::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
         return;
+    } else { // RULE-EXCEPTION: R17, empty in the original: the target's $LN labels need it (relocation CRC; PDB gap L51..L52)
     }
-
     PARENT::ReadFromChunkStream(xStream);
 
 

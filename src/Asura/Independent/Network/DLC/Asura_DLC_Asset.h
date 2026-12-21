@@ -43,7 +43,7 @@ private:
 
 
 
-
+// match: 0x014E33E0
 template <typename T>
 Asura_DLC_Asset<T>::~Asura_DLC_Asset()
 {
@@ -58,7 +58,7 @@ Asura_DLC_Asset<T>::~Asura_DLC_Asset()
     }
 }
 
-
+// match: 0x014E2E50
 template <typename T>
 inline void Asura_DLC_Asset<T>::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
@@ -99,7 +99,7 @@ inline void Asura_DLC_Asset<T>::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 
     Asura_Deallocate(pDataBlob, __FILE__, __LINE__);
 }
-
+// match: 0x014E3230
 template <typename T>
 inline void Asura_DLC_Asset<T>::ReadFromBuffer(Asura_Chunk_Stream &xStream)
 {
@@ -120,7 +120,7 @@ inline void Asura_DLC_Asset<T>::ReadFromBuffer(Asura_Chunk_Stream &xStream)
 
 
 
-
+// match: 0x014E3090
 template <typename T>
 inline bool Asura_DLC_Asset<T>::IsOwned() const
 {
@@ -215,14 +215,14 @@ inline bool Asura_DLC_Asset<T>::IsOwned() const
 
 
 
-
+// match: 0x014E35B0
 template <typename T>
 const Asura_DLC_RetailUnit *Asura_DLC_Asset<T>::GetDLCRetailUnit() const
 {
     return Asura_DLC_RetailUnit::GetRetailUnitByHash(m_uDLCRetailUnitHash);
 }
 
-
+// match: 0x015085B0
 template <typename T>
 unsigned int Asura_DLC_Asset<T>::GetBlueprintHash() const
 {
@@ -345,7 +345,7 @@ const T *Asura_DLC_Asset<T>::GetEntryByHash(unsigned int uHash)
 
 
 
-
+// match: 0x014E2D10
 template <typename T>
 void Asura_DLC_Asset<T>::CreateAsset(Asura_Chunk_Stream &xStream)
 {
@@ -358,7 +358,7 @@ void Asura_DLC_Asset<T>::CreateAsset(Asura_Chunk_Stream &xStream)
         AddAssetToList(pxTemp);
     }
 }
-
+// match: 0x014E3610
 template <typename T>
 Asura_DLC_Asset<T>::Asura_DLC_Asset()
     : m_uDLCRetailUnitHash(0),

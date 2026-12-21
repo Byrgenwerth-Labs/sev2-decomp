@@ -42,8 +42,8 @@ Axon_BehaviourTree::~Axon_BehaviourTree()
 {
     delete m_pxRootNode;
 }
+
 // match: 0x01891BA0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Axon_BehaviourTree::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;

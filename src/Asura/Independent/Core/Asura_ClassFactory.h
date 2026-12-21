@@ -405,7 +405,7 @@ inline bool Asura_ClassFactory_Base::Create_Internal(const unsigned int uClassHa
 }
 
 
-
+// match: 0x00BE35A0
 template <class T>
 inline bool Asura_ClassFactory_Base::Create_Internal(const T &xClass, T *&pxNewClass, const bool bCheckOverrides) const
 {
@@ -576,7 +576,7 @@ inline bool Asura_ClassFactory_Base::WriteToChunkStream_Internal(Asura_Chunk_Str
 
 
 
-
+// match: 0x00BFA0D0
 template <class T>
 inline void Asura_ClassFactory_Base::Destroy_Internal(T *&pxClass) const
 {
@@ -658,15 +658,15 @@ private:
 
 
 
-
+// match: 0x00BF1B40
 template <class T>
 inline Asura_AbstractClassFactory_CreationFunctor<T>::Asura_AbstractClassFactory_CreationFunctor()
 {
     const unsigned int uClassHash = T::GetStaticClassHash();
     const char *szName = NULL;
     const char *szDescription = NULL;
-    typename T::ClassFactory &xFactory = T::GetClassFactory();
-    const bool bOK = xFactory.RegisterCreation(uClassHash, szName, szDescription, *this);
+    typename T::ClassFactory &xClassFactory = T::GetClassFactory();
+    bool bOK = xClassFactory.RegisterCreation(uClassHash, szName, szDescription, *this);
 
 
 
@@ -685,13 +685,13 @@ inline Asura_AbstractClassFactory_CreationFunctor<T>::Asura_AbstractClassFactory
 
 
 
-
+// match: 0x00BF1F70
 template <class T>
 inline bool Asura_AbstractClassFactory<T>::RegisterCreation(const unsigned int uClassHash, const char *szName, const char *szDescription, const Asura_ClassFactory_CreationFunctor_Base &xFunctor)
 {
     return RegisterCreation_Internal(uClassHash, szName, szDescription, xFunctor);
 }
-
+// match: 0x00BE2320
 template <class T>
 inline bool Asura_AbstractClassFactory<T>::Create(const T &xClass, T *&pxNewClass, const bool bCheckOverrides) const
 {

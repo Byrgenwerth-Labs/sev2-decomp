@@ -5,7 +5,8 @@
 class Asura_Chunk_Stream;
 class Sniper2_MoveMsgRuntimeData;
 
-// pdbx: 0x16CB8, 48 bytes, vtable 0x019D21C0
+// vtable: 0x019D21C0
+// pdbx: 0x16CB8, 48 bytes
 class Sniper2_BehaviourParams_BTA_PlayMove : public Axon_BehaviourParams_BTA_PlayMove {
 public:
     typedef Axon_BehaviourParams_BTA_PlayMove PARENT;
@@ -14,6 +15,32 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x014B0C40
     virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
     // match: 0x014B0C90

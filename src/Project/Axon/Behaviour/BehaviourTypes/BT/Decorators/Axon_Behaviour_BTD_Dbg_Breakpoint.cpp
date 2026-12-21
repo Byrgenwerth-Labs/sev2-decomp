@@ -7,35 +7,35 @@
 #include "Network/Asura_Network.h"
 #include "Network/Asura_Message.h"
 #include "Rendering/Asura_Font_System.h"
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01843940
 // Axon_Behaviour_BTD_Dbg_Breakpoint::Axon_Behaviour_BTD_Dbg_Breakpoint
 Axon_Behaviour_BTD_Dbg_Breakpoint::Axon_Behaviour_BTD_Dbg_Breakpoint(Axon_Brain &xBrain)
@@ -150,7 +150,7 @@ bool Axon_Behaviour_BTD_Dbg_Breakpoint::Activate()
 
 
 
-            const bool bShouldBreakOnFailure = (pxBParams != NULL && pxBParams->m_abShouldBreak[PARAMS_TYPE::EVENT_ONFAILURE]) && !GetBrain().GetBreakpointsDisabled();
+            const bool bShouldBreakOnFailure = pxBParams != NULL && pxBParams->m_abShouldBreak[PARAMS_TYPE::EVENT_ONFAILURE] && !GetBrain().GetBreakpointsDisabled();
 
 
 
@@ -158,7 +158,7 @@ bool Axon_Behaviour_BTD_Dbg_Breakpoint::Activate()
 
 
 
-            const bool bShouldBreakOnSuccess = (pxBParams != NULL && pxBParams->m_abShouldBreak[PARAMS_TYPE::EVENT_ONSUCCESS]) && !GetBrain().GetBreakpointsDisabled();
+            const bool bShouldBreakOnSuccess = pxBParams != NULL && pxBParams->m_abShouldBreak[PARAMS_TYPE::EVENT_ONSUCCESS] && !GetBrain().GetBreakpointsDisabled();
 
 
 
@@ -335,7 +335,7 @@ void Axon_Behaviour_BTD_Dbg_Breakpoint::RenderDebugInfo(Asura_Vector_2 &xTextPos
 
 
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002u, "D: %s", GetParams().GetName());
-    xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
+    xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }
 
 // match: 0x01844740

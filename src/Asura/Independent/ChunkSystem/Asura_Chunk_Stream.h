@@ -378,7 +378,7 @@ private:
 
 
 
-
+// match: 0x00C17020
 template<typename T>
 Asura_Chunk_Stream &Asura_Chunk_Stream::operator>>(Asura_ReadFromStream_Array_Wrapper<T> &xArray)
 {
@@ -930,7 +930,7 @@ public:
         }
         return false;
     }
-
+    // match: 0x00C33AB0
     template<typename T>
     bool ReadArray(unsigned int uVersionIntroduced, unsigned int uValueCount, T *pxValues)
     {
@@ -941,7 +941,7 @@ public:
         }
         return false;
     }
-
+    // match: 0x00BDEB70
     template<typename T>
     bool Read(unsigned int uVersionIntroduced, T &xValue, T xDefaultValue)
     {
@@ -962,7 +962,7 @@ public:
 
 
 
-
+    // match: 0x00D22C10
     bool Skip(unsigned int uVersionIntroduced, unsigned int uBytesToSkip)
     {
         if (Asura_Chunk_Stream_MinVersionHelper<uMinVersion>::IsVersionGuaranteed(uVersionIntroduced) || m_uMaskedVersion >= uVersionIntroduced) {
@@ -998,7 +998,7 @@ public:
         }
         return false;
     }
-
+    // match: 0x00C18BA0
     template<typename T>
     bool ReadOld(unsigned int uVersionIntroduced, unsigned int uVersionRemoved, T &xValue)
     {
@@ -1009,7 +1009,7 @@ public:
         }
         return false;
     }
-
+    // match: 0x00C670A0
     template<typename T>
     bool ReadOldArray(unsigned int uVersionIntroduced, unsigned int uVersionRemoved, unsigned int uValueCount, T *pxValues)
     {
@@ -1021,7 +1021,7 @@ public:
         }
         return false;
     }
-
+    // match: 0x00C24820
     bool SkipOld(unsigned int uVersionIntroduced, unsigned int uVersionRemoved, unsigned int uBytesToSkip)
     {
         const bool bInRange = (uVersionIntroduced <= m_uMaskedVersion && m_uMaskedVersion < uVersionRemoved);
@@ -1085,14 +1085,14 @@ private:
     unsigned int m_uCount;
     const T *m_pxArray;
 };
-
+// match: 0x01218C90
 template<typename T>
 inline Asura_Chunk_Stream &Asura_Chunk_Stream::operator<<(const Asura_WriteToStream_Enum_Wrapper<T> &xEnum)
 {
     int iValue = static_cast<int>(xEnum.m_xValue);
     return (*this) << iValue;
 }
-
+// match: 0x00F78DF0
 template<typename T>
 inline Asura_Chunk_Stream &Asura_Chunk_Stream::operator>>(Asura_ReadFromStream_Enum_Wrapper<T> &xEnum)
 {
@@ -1101,7 +1101,7 @@ inline Asura_Chunk_Stream &Asura_Chunk_Stream::operator>>(Asura_ReadFromStream_E
     xEnum.m_xValue = static_cast<T>(iValue);
     return *this;
 }
-
+// match: 0x00C626B0
 template<typename T>
 inline Asura_Chunk_Stream &Asura_Chunk_Stream::operator<<(const Asura_WriteToStream_Array_Wrapper<T> &xArray)
 {

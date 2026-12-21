@@ -1019,6 +1019,93 @@ static int test_linealign(const char *base_dir) {
     return 0;
 }
 
+/* linealign --statements: statements onto their PDB lines inside the body, nothing outside it moved, __LINE__ users
+ * left where they are. */
+static int test_linealign_statements(const char *base_dir) {
+    char *dir = path_join(base_dir, "linealign_stmts");
+    REQUIRE(fs_mkdirs(dir));
+    static const char funcs_tsv[] =
+        "# va\trva\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\tend_line\tret_type\tnparams\n"
+        "0x00401000\t0x00001000\t32\t32\tgproc\tFoo::Delta\t?Delta@Foo@@QAEXXZ\t0\tu.obj\tu.cpp\t3\t9\tvoid\t0\n"
+        "0x00401040\t0x00001040\t32\t32\tgproc\tFoo::Eps\t?Eps@Foo@@QAEXXZ\t0\tu.obj\tu.cpp\t15\t19\tvoid\t0\n"
+        "0x00401080\t0x00001080\t32\t32\tgproc\tFoo::Zeta\t?Zeta@Foo@@QAEXXZ\t0\tu.obj\tu.cpp\t24\t26\tvoid\t0\n";
+    static const char lines_tsv[] =
+        "# func_va\toffset\tline\tis_statement\tfile\tmod\tva\n"
+        "0x00401000\t0\t3\t1\tu.cpp\t0\t0x00401000\n"
+        "0x00401000\t8\t4\t1\tu.cpp\t0\t0x00401008\n"
+        "0x00401000\t16\t6\t1\tu.cpp\t0\t0x00401010\n"
+        "0x00401000\t20\t8\t1\tu.cpp\t0\t0x00401014\n"
+        "0x00401000\t24\t9\t1\tu.cpp\t0\t0x00401018\n"
+        "0x00401040\t0\t15\t1\tu.cpp\t0\t0x00401040\n"
+        "0x00401040\t8\t16\t1\tu.cpp\t0\t0x00401048\n"
+        "0x00401040\t16\t18\t1\tu.cpp\t0\t0x00401050\n"
+        "0x00401040\t24\t19\t1\tu.cpp\t0\t0x00401058\n"
+        "0x00401080\t0\t24\t1\tu.cpp\t0\t0x00401080\n"
+        "0x00401080\t8\t25\t1\tu.cpp\t0\t0x00401088\n"
+        "0x00401080\t24\t26\t1\tu.cpp\t0\t0x00401098\n";
+    char *fp = path_join(dir, "functions.tsv"), *lp = path_join(dir, "lines.tsv");
+    REQUIRE(fs_write_atomic(fp, funcs_tsv, sizeof funcs_tsv - 1));
+    REQUIRE(fs_write_atomic(lp, lines_tsv, sizeof lines_tsv - 1));
+    free(fp), free(lp);
+    static const char orig[] =
+        "// match: 0x00401000\n"         /* 1 */
+        "void Foo::Delta()\n"            /* 2 */
+        "{\n"                            /* 3: PDB 3 */
+        "    int a = 1;\n"               /* 4: PDB 4 */
+        "    a = 2;\n"                   /* 5 -> 6 */
+        "    a = 3;\n"                   /* 6 -> 8 */
+        "}\n"                            /* 7 -> 9 */
+        "\n"                             /* 8: three blank lines absorb +2 */
+        "\n"                             /* 9 */
+        "\n"                             /* 10 */
+        "// stays at 11\n"               /* 11 */
+        "\n"                             /* 12 */
+        "// match: 0x00401040\n"         /* 13 */
+        "void Foo::Eps()\n"              /* 14 */
+        "{\n"                            /* 15: PDB 15 */
+        "    int b = 1;\n"               /* 16 */
+        "    ASURA_ASSERT(b, \"b\");\n"  /* 17: PDB 18, a __LINE__ user: not moved */
+        "}\n"                            /* 18 */
+        "\n"                             /* 19 */
+        "\n"                             /* 20 */
+        "\n"                             /* 21 */
+        "// match: 0x00401080\n"         /* 22 */
+        "void Foo::Zeta()\n"             /* 23 */
+        "{\n"                            /* 24: PDB 24 */
+        "\n"                             /* 25 */
+        "    Eps();\n"                   /* 26 -> 25 */
+        "\n"                             /* 27 */
+        "}\n";                           /* 28 -> 26, two blank lines below it then */
+    char *path = path_join(dir, "u.cpp");
+    REQUIRE(fs_write_atomic(path, orig, sizeof orig - 1));
+    Tables ts;
+    memset(&ts, 0, sizeof ts);
+    ts.dir = dir;
+    char *argv[] = {path, "--statements", "--write"};
+    cmd_linealign(&ts, 3, argv);
+    u8 *now = NULL;
+    size_t nsz = 0;
+    REQUIRE(fs_read(path, &now, &nsz));
+    CHECK(linealign_tokens_equal(orig, sizeof orig - 1, (const char *)now, nsz));
+    StrList lines = str_split_lines((const char *)now, nsz);
+    REQUIRE(lines.len >= 28);
+    CHECK_STR(lines.data[3], "    int a = 1;");
+    CHECK_STR(lines.data[5], "    a = 2;");
+    CHECK_STR(lines.data[7], "    a = 3;");
+    CHECK_STR(lines.data[8], "}");
+    CHECK_STR(lines.data[10], "// stays at 11");
+    CHECK_STR(lines.data[16], "    ASURA_ASSERT(b, \"b\");"); /* Eps left as it was */
+    CHECK_STR(lines.data[24], "    Eps();");
+    CHECK_STR(lines.data[25], "}");
+    CHECK_STR(lines.data[26], "");
+    strlist_free(&lines);
+    free(now);
+    for (int i = 0; i < T_COUNT; i++)
+        if (ts.loaded[i]) tsv_free(&ts.t[i]);
+    free(path), free(dir);
+    return 0;
+}
+
 static int test_fixture(const char *dir, const char *out) {
     char *pdb = path_join(dir, "pdbx_fixture.pdb"), *exe = path_join(dir, "pdbx_fixture.exe");
     if (!fs_is_file(pdb) || !fs_is_file(exe)) {
@@ -1167,6 +1254,7 @@ static int test_fixture(const char *dir, const char *out) {
     if (!rc) rc = test_module_aware_types(out);
     if (!rc) rc = test_union_bitfields(out);
     if (!rc) rc = test_linealign(out);
+    if (!rc) rc = test_linealign_statements(out);
     for (int i = 0; i < T_COUNT; i++) tsv_free(&t[i]);
     free(pdb), free(exe);
     return rc;
