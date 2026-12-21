@@ -21,7 +21,7 @@
 #include "SpecialFX/PFX/Asura_PFX_Enums.h"
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 
-// data: 0x01A379C4
+
 
 
 // data: 0x01A379C8

@@ -32,6 +32,6 @@ protected:
 public:
     typedef Sniper2_ServerEntity_Trap PARENT;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
     static Asura_Hashed_List<Sniper2_ServerEntity_TripMine> s_xList;
 };
