@@ -189,35 +189,19 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// guess: Asura_CollisionFX_Param: out-of-line functions in Asura_CollisionFX_System.cpp (1)
+// pdbx: 0x10CE5, 28 bytes
+class Asura_CollisionFX_Param {
+public:
+    Asura_CollisionFX_Param();
+    /* 0x0000 */ float m_fThresholdMinSpeed;
+    /* 0x0004 */ float m_fThresholdMinDotProduct;
+    /* 0x0008 */ float m_fSlideDelayBeforePlaying;
+    /* 0x000C */ float m_fSlideDelayStopWaiting;
+    /* 0x0010 */ float m_fSlideDelayStopPlaying;
+    /* 0x0014 */ float m_fSoundEventFadeOutTime;
+    /* 0x0018 */ bool m_bEnableSlidingCollisions;
+};
 
 
 
@@ -279,12 +263,7 @@ public:
     static bool RemoveCollision(unsigned int uGuid1, unsigned int uGuid2, int iTypeID, bool bImmediate);
     static void RemoveAllCollisions(unsigned int uGuid, bool bImmediate);
     static int GetNumCollisionFX();
-    static void SetThresholdMinSpeed(float fSpeed);
-    static void SetEnableSlidingCollisions(bool bEnable);
     static void SetParameters(const Asura_CollisionFX_Param &);
-    // match: 0x011D26D0
-    // Asura_CollisionFX_System::GetParameters
-    static const Asura_CollisionFX_Param &GetParameters() { return s_xParam; }
     static void DebugDumpTable();
     static void RenderDebugInfo();
     static bool ShouldSendMessageToClients();
@@ -295,9 +274,22 @@ public:
     static void SendClientCreateDecalMessage(const Asura_CFX_Decal_Handle &xHandle, const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xNormal, const Asura_Vector_3 *pxTopDirection);
     static void SetEnableClientUpdateMessages(bool);
     static void SetEnableCreateClientDecalMessages(bool);
+    // match: 0x01692B20
+    static void SetThresholdMinSpeed(float fSpeed) {
+        s_xParam.m_fThresholdMinSpeed = fSpeed;
+    }
+    // match: 0x01692B60
+    static void SetEnableSlidingCollisions(bool bEnable) {
+        s_xParam.m_bEnableSlidingCollisions = bEnable;
+    }
+    // match: 0x011D26D0
+    // Asura_CollisionFX_System::GetParameters
+    static const Asura_CollisionFX_Param &GetParameters() { return s_xParam; }
 protected:
-    Asura_CollisionFX_System();
-    virtual ~Asura_CollisionFX_System(); // vtable +0x00
+    // match: 0x01691D80
+    Asura_CollisionFX_System() {}
+    // match: 0x01691E80
+    virtual ~Asura_CollisionFX_System() {} // vtable +0x00
     virtual void InitialiseThis(); // vtable +0x04
     virtual void ShutdownThis(); // vtable +0x08
     virtual void ResetThis(); // vtable +0x0C
@@ -309,7 +301,15 @@ protected:
     virtual void UpdateExistingEntrySEHandle(const Asura_Message_CFX_ClientUpdate_Entry &xData, Asura_CFX_Effect &xEffect); // vtable +0x24
     virtual void UpdateExistingEntryPFXHandle(const Asura_Message_CFX_ClientUpdate_Entry &xData, Asura_CFX_Effect &xEffect); // vtable +0x28
     virtual Asura_CFX_Effect_PFX_Sound_Event *CreateRemoteClientEffect(const Asura_Message_CFX_ClientUpdate_Entry &xData); // vtable +0x2C
-    virtual Asura_BitPacker &GetUpdateMessageBitPacker(); // vtable +0x30
+
+    // match: 0x01691DD0
+    virtual Asura_BitPacker &GetUpdateMessageBitPacker() { return m_xUpdateMessageBitPacker; } // vtable +0x30
+
+
+
+
+
+
     static Asura_CollisionFX_System *Project_CreateCFXSystem();
     static Asura_CollisionFX_Entry *AddEntry(const Asura_CollisionFX_Entry &xEntryToAdd);
     static void StopEffect(Asura_CollisionFX_Entry *pxEntry, bool bImmediate);
@@ -355,18 +355,4 @@ private:
     static Asura_CollisionFX_Param s_xParam;
     static bool s_bEnableCFXClientUpdateMessages;
     static bool s_bEnableCreateClientDecalMessages;
-};
-
-// guess: Asura_CollisionFX_Param: out-of-line functions in Asura_CollisionFX_System.cpp (1)
-// pdbx: 0x10CE5, 28 bytes
-class Asura_CollisionFX_Param {
-public:
-    Asura_CollisionFX_Param();
-    /* 0x0000 */ float m_fThresholdMinSpeed;
-    /* 0x0004 */ float m_fThresholdMinDotProduct;
-    /* 0x0008 */ float m_fSlideDelayBeforePlaying;
-    /* 0x000C */ float m_fSlideDelayStopWaiting;
-    /* 0x0010 */ float m_fSlideDelayStopPlaying;
-    /* 0x0014 */ float m_fSoundEventFadeOutTime;
-    /* 0x0018 */ bool m_bEnableSlidingCollisions;
 };

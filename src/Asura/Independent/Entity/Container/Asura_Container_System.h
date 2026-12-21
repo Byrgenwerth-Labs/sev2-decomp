@@ -280,3 +280,19 @@ public:
 
 // match: 0x00EEA200
 inline void Asura_Container_System::SetDoingCreate(bool bCreating) { s_bDoingCreate = bCreating; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01692BA0
+inline void Asura_Container_System::SetReportObjectCollisionFX(bool bReport) { s_bReportObjectCollisionFX = bReport; }
+inline void Asura_Container_System::SetReportEnvironmentCollisionFX(bool bReport) { s_bReportEnvironmentCollisionFX = bReport; } // match: 0x01692BE0
