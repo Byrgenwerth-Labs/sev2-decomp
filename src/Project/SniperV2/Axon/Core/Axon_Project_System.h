@@ -7,6 +7,48 @@
 class Asura_Scheduler;
 class Asura_Vector_3;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // vtable: 0x019C6C84
 class Axon_Project_Sound_Registry : public Axon_Sound_Registry {
 public:
@@ -23,22 +65,49 @@ public:
         ProjectSoundEntry();
     };
     typedef Axon_Sound_Registry PARENT;
-    typedef Asura_Collection_LinkedList<Axon_Project_Sound_Registry::ProjectSoundEntry *> EntryCollection;
+    typedef Asura_Collection_LinkedList<ProjectSoundEntry *> EntryCollection;
     Axon_Project_Sound_Registry();
-    virtual ~Axon_Project_Sound_Registry();
+    // match: 0x0143A0E0
+    virtual ~Axon_Project_Sound_Registry() { }
     virtual void Initialise();
     virtual void Update();
     virtual void Shutdown();
-    virtual void RegisterSound(const unsigned int uSourceGuid, const unsigned int uClassification, const Asura_Vector_3 &xPosition, const float fRange, const unsigned int uSoundType, const unsigned int uProjectData);
+
+
+
+
+
+
+    // match: 0x01439FD0
+    virtual void RegisterSound(const unsigned int uSourceGuid, const unsigned int uClassification, const Asura_Vector_3 &xPosition, const float fRange, const unsigned int uSoundType, const unsigned int uProjectData)
+    {
+        ASURA_ASSERT(0, "Should be calling RegisterProjectSound\n");
+    }
     virtual void Clear();
     void RegisterProjectSound(const unsigned int uSourceGuid, const unsigned int uClassification, const Asura_Vector_3 &xPosition, const float fRange, const unsigned int uSoundType, const unsigned int uProjectData, const unsigned int uActualEntity);
-    const Asura_Collection_LinkedList<Axon_Project_Sound_Registry::ProjectSoundEntry *> &GetEntries() const;
+    const Asura_Collection_LinkedList<ProjectSoundEntry *> &GetEntries() const;
 protected:
-    /* 0x0018 */ Asura_Collection_LinkedList<Axon_Project_Sound_Registry::ProjectSoundEntry *> m_xEntries;
+    /* 0x0018 */ Asura_Collection_LinkedList<ProjectSoundEntry *> m_xEntries;
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // vtable: 0x019C6E70
-class Axon_Project_System : public Axon_System { friend class Axon_System; // guess: Axon_System::Project_CreateAxonSystem constructs this protected constructor's class
+class Axon_Project_System : public Axon_System {
+    friend class Axon_System; // guess: Axon_System::Project_CreateAxonSystem constructs this class, whose constructor is protected
 public:
     typedef Axon_System PARENT;
     static void RegisterSound(const unsigned int uSourceGuid, const Asura_Vector_3 *pxPosition, const unsigned int uSoundType, const float fSoundRange);
@@ -48,15 +117,35 @@ public:
     static float GetFullMaskSoundTimeOut();
     static bool ShouldRenderActorKnowledge(const unsigned int uOwnerGuid);
     static void SetRenderAll(bool bEnable);
-    static bool GetRenderCollisionAvoidance();
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0146EE40
+    static bool GetRenderCollisionAvoidance() { return s_bRenderCollisionAvoidance; }
     static bool GetRenderAnimation();
     static void SetRenderAnimation(bool bEnabled);
     static void UpdateCoverHeightValues();
-    static Axon_Project_Sound_Registry *GetProjectSoundRegistry();
+
+
+    // match: 0x0143CFB0
+    static Axon_Project_Sound_Registry *GetProjectSoundRegistry() { return static_cast<Axon_Project_Sound_Registry *>(s_pxSoundRegistry); }
     static Asura_Scheduler &GetCollisionUpdateScheduler();
 protected:
-    Axon_Project_System();
-    virtual ~Axon_Project_System();
+
+    // match: 0x0143A800
+    Axon_Project_System() { }
+    // match: 0x0143A9D0
+    virtual ~Axon_Project_System() { }
     virtual void InitialiseThis();
     virtual void PostLoadInitialiseThis();
     virtual void ShutdownThis();
@@ -65,7 +154,10 @@ protected:
     virtual Axon_Move_Registry *CreateMoveRegistry();
     void InitFromBlueprints();
     void UpdateSoundMaskingTimer();
-    static unsigned int GetNextUniqueSoundID();
+
+
+    // match: 0x0143CFF0
+    static unsigned int GetNextUniqueSoundID() { return s_uNextUniqueSoundID++; }
     virtual void RenderScheduler();
     virtual void ResetSchedulerStatistics();
 private:
@@ -82,68 +174,3 @@ private:
     static unsigned int s_uNextUniqueSoundID;
     static Asura_Scheduler s_xCollisionUpdateScheduler;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x0146EE40
-inline bool Axon_Project_System::GetRenderCollisionAvoidance() { return Axon_Project_System::s_bRenderCollisionAvoidance; }
-
-// match: 0x0143A0E0
-inline Axon_Project_Sound_Registry::~Axon_Project_Sound_Registry() { }
-
-// match: 0x0143A800
-inline Axon_Project_System::Axon_Project_System() { }
-
-// match: 0x0143A9D0
-inline Axon_Project_System::~Axon_Project_System() { }
-
-// match: 0x0143CFB0
-inline Axon_Project_Sound_Registry *Axon_Project_System::GetProjectSoundRegistry() { return static_cast<Axon_Project_Sound_Registry *>(Axon_System::s_pxSoundRegistry); }
-
-// match: 0x0143CFF0
-inline unsigned int Axon_Project_System::GetNextUniqueSoundID() { return Axon_Project_System::s_uNextUniqueSoundID++; }
