@@ -1,5 +1,5 @@
 #pragma once
-
+#include "FacialAnimation/Asura_FacialAnimation_FaceAnimation.h"
 class Asura_Chunk_Stream;
 class Asura_FacialAnimation_AnimationHandler;
 class Asura_FacialAnimation_Face;

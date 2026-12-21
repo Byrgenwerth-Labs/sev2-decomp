@@ -52,8 +52,8 @@ public:
     static void ReleaseObjectiveInfo();
     static void ReleaseStartPointInfo();
     static void ReleaseHintText();
+
     // match: 0x01676250
-    // stop: EXTRA .rtc$IMZ/.rtc$TMZ in Asura_Project_LoadAndSave.obj (target .obj has no .rtc contributions; byte-exact)
     static void SetRecievedCheckpointData(bool bRecievedData) { s_bRecievedChecpointData = bRecievedData; }
     static bool GetRecievedCheckpointData();
 private:

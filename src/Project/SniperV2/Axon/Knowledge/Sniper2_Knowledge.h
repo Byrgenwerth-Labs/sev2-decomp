@@ -227,3 +227,18 @@ inline void Sniper2_Knowledge::WriteToChunkStream(Asura_Chunk_Stream &xStream) c
 }
 // match: 0x01453E90
 inline unsigned int Sniper2_Knowledge::GetGuid() const { return m_uSourceGuid; }
+
+
+// match: 0x014EDA50
+inline const Asura_String &Sniper2_Knowledge::GetStateString(unsigned int uState)
+{
+    for (unsigned int u = 0; u <= MAX_STATE_INFOS; u++)
+    {
+        if (s_xKnowledgeStates[u].m_uValue == uState)
+        {
+            return s_xKnowledgeStates[u].m_xName;
+        }
+    }
+
+    return s_xKnowledgeStates[0].m_xName;
+}

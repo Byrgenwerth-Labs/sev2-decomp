@@ -7,7 +7,7 @@
 #include "Entity/Asura_Entity_Classification.h"
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
-
+#include "SpecialFX/Pfx/Asura_PFX_System.h"
 
 
 

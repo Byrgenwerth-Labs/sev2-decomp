@@ -3,7 +3,8 @@
 #include "FacialAnimation/Asura_FacialAnimation_AnimationHandler.h"
 
 // guess: Asura_FacialAnimation_AnimationHandler_PhysicalObject: out-of-line functions in Asura_FacialAnimation_AnimationHandler_PhysicalObject.cpp (3)
-// pdbx: 0x115A4, 112 bytes, vtable 0x019BB5B8
+// vtable: 0x019BB5B8
+// pdbx: 0x115A4, 112 bytes
 class Asura_FacialAnimation_AnimationHandler_PhysicalObject : public Asura_FacialAnimation_AnimationHandler {
 public:
     Asura_FacialAnimation_AnimationHandler_PhysicalObject(const unsigned int uOwnerGuid, const unsigned int uFaceHash, const char *szAnimationGroupName, const unsigned int uAnimationGroupPriority, const unsigned int uParentAnimationGroupHash);

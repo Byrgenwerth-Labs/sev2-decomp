@@ -229,7 +229,7 @@ protected:
     virtual void AttachItem(unsigned int uBPHash, Asura_PhysicalObject_AttachmentManager &xAttachmentManager); // vtable +0xB8
     virtual void DetachItem(Asura_PhysicalObject_AttachmentManager &xAttachmentManager); // vtable +0xBC
     bool IsItemAttached() const;
-    float GetTimeInState() const { return m_fTimeInState; }
+    float GetTimeInState() const;
     Sniper2_Inventory_Item::State GetCurrentState() const;
     Sniper2_Inventory_Item::State GetPreviousState() const;
     Sniper2_Inventory_Item::State GetSourceState() const { return static_cast<Sniper2_Inventory_Item::State>((m_uStateFlags >> 13) & 15); }
@@ -294,8 +294,8 @@ private:
 inline bool Sniper2_Inventory_Item::RequestIdling(const bool bInstant, const unsigned int uTransitionType) { return RequestIdling(GetCurrentState(), bInstant, uTransitionType); }
 // match: 0x016ACA50
 inline bool Sniper2_Inventory_Item::RequestInactive(const bool bInstant, const unsigned int uTransitionType) { return RequestInactive(GetCurrentState(), bInstant, uTransitionType); }
-
-
+// match: 0x016B55B0
+inline float Sniper2_Inventory_Item::GetTimeInState() const { return m_fTimeInState; }
 
 
 

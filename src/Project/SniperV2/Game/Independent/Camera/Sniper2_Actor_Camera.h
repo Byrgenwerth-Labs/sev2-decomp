@@ -34,7 +34,8 @@ public:
     void SetCameraPosition(const Asura_Vector_3 &xPos);
     void SetCameraEuler(const Asura_Euler_3 &xEuler);
     void SetCameraOrientation(const Asura_Matrix_3x3 &xOri);
-    void SetFallHeightOffset(const float fHeight);
+    // match: 0x015BBC40
+    void SetFallHeightOffset(const float fHeight) { m_fFallHeightOffset = fHeight; }
     void SetDirectionToOrientTo(const Asura_Vector_3 &xDirection);
     void SetZoomScale(const float fZoomScale, bool bInstant);
     void SetOffsetPosition(const Asura_Vector_3 &);

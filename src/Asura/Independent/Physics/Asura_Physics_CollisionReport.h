@@ -2,10 +2,31 @@
 
 class Asura_AVector3;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x4934, 12 bytes
 class Asura_Physics_ObjectCollisionReport {
 public:
-    unsigned int GetEntityGuid() const;
+
+
+    // match: 0x014CE1A0
+    unsigned int GetEntityGuid() const
+    {
+        return m_uEntityGuid;
+    }
     int GetPhysicsHandle() const;
     const Asura_Physics_ObjectCollisionReport *GetNextReport() const;
 private:

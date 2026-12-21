@@ -2,7 +2,7 @@
 
 #include "Entity/Asura_Entity.h"
 #include "Physics/Asura_Physics_Object.h"
-
+#include "Entity/PhysicalObject/Asura_Dynamic_Extents.h"
 class ApplyForceMsg_ImpulseData;
 class Asura_AI_NavConnection_Index;
 class Asura_Any_Type;
@@ -559,3 +559,6 @@ inline const Asura_Hashed_List<Asura_ServerEntity_PhysicalObject> *Asura_ServerE
 {
     return &Asura_ServerEntity_PhysicalObject::s_xList;
 }
+
+// match: 0x00E1E320
+inline unsigned int Asura_ServerEntity_PhysicalObject::GetSkinID(unsigned int uIndex) const { return m_auSkinID[uIndex]; }

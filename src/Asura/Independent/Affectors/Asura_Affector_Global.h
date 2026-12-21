@@ -15,8 +15,8 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &);
     void WriteToChunkStream(Asura_Chunk_Stream &) const;
     Asura_Affector_Global &operator=(const Asura_Affector_Global &);
-
-    void SetAsActive(const bool bActive);
+    // match: 0x00DAB460
+    void SetAsActive(const bool bActive) { m_bActive = bActive; }
     // match: 0x00B377C0
     bool IsActive() const { return m_bActive; }
     void SetStrength(const float);

@@ -77,7 +77,7 @@ public:
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
     /* 0x0000 */ unsigned int m_auDiscreteStats[45];
     /* 0x00B4 */ float m_afContinuousStats[3];
 };

@@ -254,7 +254,6 @@ public:
     // match: 0x00BBCE80
     bool HasCompressedKeyFrames() const { return m_uTotalNumberOfCompressedKeyFrames != 0; }
     int GetNumberOfKeyFrames(const unsigned int uBone) const;
-    void GetKeyFrameQuat(Asura_Quat &xQuat, const unsigned int uBone, const unsigned int uFrameNumber) const;
 
 
 
@@ -721,6 +720,9 @@ public:
 
 
 
+    // match: 0x00BA99F0
+    void GetKeyFrameQuat(Asura_Quat &xQuat, const unsigned int uBone, const unsigned int uFrameNumber) const
+    {
 
 
 
@@ -742,12 +744,10 @@ public:
 
 
 
+        unsigned int u = m_pxCompressedBoneData[uBone].m_usFirstKeyFrameIndex + uFrameNumber;
+        m_pxCompressedQuatKeyFrames[u].ToQuat(xQuat);
 
-
-
-
-
-
+    }
 
 
 

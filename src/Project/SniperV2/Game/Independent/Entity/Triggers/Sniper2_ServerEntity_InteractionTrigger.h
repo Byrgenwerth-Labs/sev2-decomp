@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Entity/Sniper2_Entity_Classification.h"
 #include "Entity/Triggers/Asura_ServerEntity_VolumeTrigger.h"
 
 class Asura_Chunk_Memory_Stream;
@@ -16,7 +16,7 @@ public:
     virtual ~Sniper2_ServerEntity_InteractionTrigger();
     static const Asura_Hashed_List<Sniper2_ServerEntity_InteractionTrigger> *GetList();
     static Sniper2_ServerEntity_InteractionTrigger *FindEntity(unsigned int uGuid);
-    static Asura_Entity *Create(unsigned int uGuid);
+
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual bool HandleMessage(const Asura_Message *pxMessage);
@@ -40,14 +40,14 @@ private:
 
 
 
+public:
+    // match: 0x0150EFD0
+    static Asura_Entity *Create(unsigned int uGuid) {
+        Sniper2_ServerEntity_InteractionTrigger *pxEntity = new Sniper2_ServerEntity_InteractionTrigger(SNIPER2_ENTITYCLASS_INTERACTION_TRIGGER, uGuid);
+        pxEntity->m_bTriggersOnClient = true;
 
-
-
-
-
-
-
-
+        return pxEntity;
+    }
 
 
 

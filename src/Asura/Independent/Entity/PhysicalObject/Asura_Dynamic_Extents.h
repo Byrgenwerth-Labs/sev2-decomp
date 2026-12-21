@@ -1,7 +1,7 @@
 #pragma once
 
 #define ASURA_DYNAMIC_BB_DEFAULT (-1)
-
+#include "Animation/Asura_Animation.h"
 class Asura_Collision_Object;
 
 // guess: Asura_Dynamic_Extents: out-of-line functions in Asura_Dynamic_Extents.cpp (4)

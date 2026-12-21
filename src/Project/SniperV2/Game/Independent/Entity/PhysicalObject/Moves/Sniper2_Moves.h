@@ -42,14 +42,16 @@ public:
     // match: 0x016F01D0
     bool AreFidgetsAllowed() const { return m_bFidgetsAllowed; }
     bool AreHoldAnimsAllowed() const;
-    bool ShouldResetBlendedMovementTimer() const;
+    // match: 0x01596E80
+    bool ShouldResetBlendedMovementTimer() const { return m_bResetBlendedMovementTimer; }
     virtual bool GetForcedMovementInput(Asura_Vector_3 &xDirection, Sniper2_MovementSpeed &eSpeed) const; // vtable +0x68
     virtual const Sniper2_Actor_AnimStateData *GetCurrentAnimStateOverride() const; // vtable +0x6C
     bool GetCanFinishEarly() const;
     bool GetPlayInMovementGroup() const;
     virtual Sniper2_CoverState GetCoverStateOverride() const; // vtable +0x70
     virtual void HandleAnimFlags(unsigned int uAllAnimsFlags); // vtable +0x74
-    void RequestFinish();
+    // match: 0x01596FC0
+    void RequestFinish() { m_bRequestFinishEarly = true; }
 protected:
     virtual bool ShouldStart() const;
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
@@ -150,7 +152,7 @@ public:
     typedef Sniper2_Move PARENT;
 };
 
-// pdbx: 0x24A74, 144 bytes, vtable 0x019E65C8
+// vtable: 0x019E65C8
 class Sniper2_Move_Vault : public Sniper2_Generic_Move {
 public:
     Sniper2_Move_Vault(Asura_Movement_System &xParentSystem);
@@ -159,14 +161,15 @@ public:
     virtual void Finish();
     virtual void Abort();
     virtual Asura_Move *Update();
-    virtual const char *GetName() const;
-    static unsigned int GetStaticHash();
+    // match: 0x015BCAE0
+    virtual const char *GetName() const { return "Sniper2_Move_Vault"; }
+    // match: 0x015BCB20
+    static unsigned int GetStaticHash() { return 0x961CF8E0; }
 protected:
     /* 0x008C */ float m_fLandingTimer;
 public:
     typedef Sniper2_Generic_Move PARENT;
 };
-
 // vtable: 0x019E64F8
 class Sniper2_Move_MantleOn : public Sniper2_Generic_Move {
 public:
@@ -809,3 +812,433 @@ protected:
 public:
     typedef Sniper2_Move_StanceTransition PARENT;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x015BB800
+inline bool Sniper2_Move_Fall::ShouldEndMoveEarly(const Sniper2_ClientEntity_Actor &xOwner) const { return false; }
+// match: 0x015BB840
+inline const char *Sniper2_Move_Fall::GetName() const { return "Sniper2_Move_Fall"; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x015BC140
+inline const char *Sniper2_Move_Impact::GetName() const { return "Sniper2_Move_Impact"; }
+// match: 0x015BC180
+inline unsigned int Sniper2_Move_Impact::GetStaticHash() { return 0x17F9CC58; }

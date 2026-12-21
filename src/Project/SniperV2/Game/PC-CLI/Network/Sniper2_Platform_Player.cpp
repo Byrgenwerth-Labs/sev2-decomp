@@ -1,7 +1,7 @@
 #include "Network/Sniper2_Player.h"
 #include "SpecialFX/PFX/Asura_PFX_Enums.h"
 
-static float dbg_fOverLoadTimeout = 3.0f;
+
 
 
 

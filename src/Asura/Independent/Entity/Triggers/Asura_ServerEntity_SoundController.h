@@ -35,3 +35,22 @@ protected:
 private:
     static Asura_Hashed_List<Asura_ServerEntity_SoundController> s_xList;
 };
+
+
+
+
+
+
+
+
+
+// match: 0x00E896F0
+inline void Asura_ServerEntity_SoundController::SetStartsActive(bool bActive)
+
+{
+    Asura_Entity::Status xStatus(GetStatus());
+
+    xStatus.SetActive(bActive);
+    SetStatusFromLoad(xStatus);
+    SetNeverUpdates(true);
+}

@@ -11,26 +11,6 @@ class Asura_Vector_3;
 
 // pdbx: 0x1F777, 184 bytes
 class Asura_ServerNode_LiftSpline : public Asura_ServerNode_Spline {
-public:
-    enum {
-        CURRENT_CHUNK_VERSION = 2,
-    };
-    typedef Asura_ServerNode_Spline PARENT;
-    Asura_ServerNode_LiftSpline(unsigned short usClassification, unsigned int uGuid);
-    virtual ~Asura_ServerNode_LiftSpline();
-    float GetAverageLinkSpeed() const;
-    float GetPositionFromTime(const float fTimeElapsed, Asura_Vector_3 &xOutput, Asura_Quat *pxOutputOrientation) const;
-    float GetSpeedFromTime(const float fTimeElapsed) const;
-    float GetTotalLinkTime() const;
-    const Asura_Quat &GetLinkOrientation(const int iIndex) const;
-    bool TakeOrientationFromPoints() const;
-    virtual bool IsBaseOrDerivativeOf(unsigned short usClassification) const;
-    static Asura_Entity *Create(unsigned int uGuid);
-    static void CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
-    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    static Asura_Hashed_List<Asura_ServerNode_LiftSpline> *GetList();
-    static Asura_ServerNode_LiftSpline *FindEntity(const unsigned int uGuid);
 protected:
     float GetProportionFromTime(float fTimeElapsed) const;
     union {
@@ -47,13 +27,33 @@ protected:
     /* 0x00AC */ Asura_Graph<float> *m_pxSpeedOverTimeGraph;
     /* 0x00B0 */ float m_fTotalTimeRequired;
     /* 0x00B4 */ float m_fDurationOverride;
-public:
 private:
     static Asura_Hashed_List<Asura_ServerNode_LiftSpline> s_xLiftSplineList;
+public:
+
+    enum {
+        CURRENT_CHUNK_VERSION = 2,
+    };
+    typedef Asura_ServerNode_Spline PARENT;
+    Asura_ServerNode_LiftSpline(unsigned short usClassification, unsigned int uGuid);
+    virtual ~Asura_ServerNode_LiftSpline();
+    float GetAverageLinkSpeed() const;
+    float GetPositionFromTime(const float fTimeElapsed, Asura_Vector_3 &xOutput, Asura_Quat *pxOutputOrientation) const;
+    float GetSpeedFromTime(const float fTimeElapsed) const;
+    const Asura_Quat &GetLinkOrientation(const int iIndex) const;
+    bool TakeOrientationFromPoints() const;
+    virtual bool IsBaseOrDerivativeOf(unsigned short usClassification) const;
+
+    // match: 0x00DF6E30
+    float GetTotalLinkTime() const { return (m_bOverrideDuration || m_bDistanceVsTimeGraph) ? m_fDurationOverride : m_fTotalTimeRequired; }
+    static Asura_Entity *Create(unsigned int uGuid);
+    static void CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    static Asura_Hashed_List<Asura_ServerNode_LiftSpline> *GetList();
+
+    static Asura_ServerNode_LiftSpline *FindEntity(const unsigned int uGuid);
 };
-
-
-
 
 
 
@@ -83,5 +83,4 @@ private:
 
 // match: 0x00E2E630
 inline Asura_Hashed_List<Asura_ServerNode_LiftSpline> *Asura_ServerNode_LiftSpline::GetList() { return &Asura_ServerNode_LiftSpline::s_xLiftSplineList; }
-// match: 0x00E2D780
-inline Asura_ServerNode_LiftSpline *Asura_ServerNode_LiftSpline::FindEntity(const unsigned int uGuid) { return Asura_ServerNode_LiftSpline::s_xLiftSplineList.FindEntity(uGuid, true); }
+inline Asura_ServerNode_LiftSpline *Asura_ServerNode_LiftSpline::FindEntity(const unsigned int uGuid) { return Asura_ServerNode_LiftSpline::s_xLiftSplineList.FindEntity(uGuid, true); } // match: 0x00E2D780

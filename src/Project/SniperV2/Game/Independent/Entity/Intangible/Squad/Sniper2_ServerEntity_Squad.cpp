@@ -34,7 +34,7 @@ static float dbg_fMinTimeBetweenTargetReevaluation = 5.0f;
 // data: 0x01A368D0
 unsigned int Sniper2_ServerEntity_Squad::s_uSquadInfoRenderingGuid = 999u;
 // data: 0x01A368D4
-static const char *s_aszSniper2SquadRoleStrings[5] = {
+const char *s_aszSniper2SquadRoleStrings[5] = {
     "Closer",
     "Attacker",
     "Distracted",

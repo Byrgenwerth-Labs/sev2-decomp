@@ -7,6 +7,25 @@ template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Asura_String;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x1065C, 64 bytes, vtable 0x0194A310
 class Asura_ServerEntity_CutsceneController : public Asura_Entity_Server {
 public:
@@ -17,7 +36,10 @@ public:
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     // match: 0x00D45460
     const Asura_String *GetCutsceneName() const { return &CutsceneName; }
-    virtual bool CanBeSavedToChunk() const;
+
+
+    // match: 0x00DAE1E0
+    virtual bool CanBeSavedToChunk() const { return true; }
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void Update();
@@ -52,3 +74,11 @@ private:
     /* 0x003C */ float m_fTimer;
     static Asura_Hashed_List<Asura_ServerEntity_CutsceneController> s_xList;
 };
+
+
+
+
+
+
+// match: 0x016573F0
+inline const Asura_Hashed_List<Asura_ServerEntity_CutsceneController> *Asura_ServerEntity_CutsceneController::GetList() { return &s_xList; }

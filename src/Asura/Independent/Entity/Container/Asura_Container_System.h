@@ -67,6 +67,7 @@ private:
 
 // pdbx: 0x13CB3, 1 bytes
 class Asura_Container_System {
+    friend class Asura_Chunk_Container; // guess: Asura_Chunk_Container::Process (0x00C19BD0 +0x0110) calls the private AddContainer
 public:
     static void Initialise();
     static void Reset();

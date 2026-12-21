@@ -7,7 +7,7 @@
 #include "Core/Sniper2_CollisionAvoidance_Controller.h"
 #include "Core/Sniper2_TacticalNavigation.h"
 #include "Entity/Asura_Entity.h"
-
+#include "Knowledge/Sniper2_Knowledge.h"
 class Asura_Any_Type;
 class Asura_Blackboard;
 struct Asura_Blackboard_Var_Ref;
@@ -394,3 +394,40 @@ inline unsigned int Axon_Project_Brain::GetActorToRescueGuid() const { return m_
 inline unsigned int Axon_Project_Brain::GetTurretToMountGuid() const { return m_uTurretToMountGuid; }
 // match: 0x014678D0
 inline unsigned int Axon_Project_Brain::GetCurrentAnimTemplateID() { return m_xCurrentAnimTmplData.m_uAnimTemplateSequenceID; }
+
+// addr: 0x01A315AC
+extern const char *s_szSniper2AIAlertStateDescription;
+// addr: 0x01A315B0
+extern const char *s_szSniper2AIRouteTypeDescription;
+// addr: 0x01A315B4
+extern const char *s_szSniper2AITouchTypeDescription;
+// addr: 0x01A315B8
+extern const char *s_szSniper2PosMovementOffsetOperationDescription;
+// addr: 0x01A315BC
+extern const char *s_szSniper2OriMovementOffsetOperationDescription;
+// addr: 0x01A315C0
+extern const char *s_szSniper2MovementStateDescription;
+// addr: 0x01A315C4
+extern const char *s_szSniper2MovementSpeedDescription;
+// addr: 0x01A315C8
+extern const char *s_szSniper2AIWeaponTypeDescription;
+// addr: 0x01A315CC
+extern const char *s_szSniper2AIDialogueTypeDescription;
+// addr: 0x01A315D0
+extern const char *s_aszSniper2AIDialogueTypeStrings[22];
+// addr: 0x01A31628
+extern const char *s_aszSniper2AIAlertStateStrings[4];
+// addr: 0x01A31638
+extern const char *s_aszSniper2RouteTypeStringsStrings[2];
+// addr: 0x01A31640
+extern const char *s_aszSniper2AITouchTypeStrings[2];
+// addr: 0x01A31648
+extern const char *s_aszSniper2PosMovementOffsetOperationStrings[4];
+// addr: 0x01A31658
+extern const char *s_aszSniper2OriMovementOffsetOperationStrings[4];
+// addr: 0x01A31668
+extern const char *s_aszSniper2MovementStateStrings[11];
+// addr: 0x01A31694
+extern const char *s_aszSniper2MovementSpeedStrings[4];
+// addr: 0x01A316A4
+extern const char *s_aszSniper2AIWeaponTypeStrings[4];

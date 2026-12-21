@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Entity/Asura_Entity_Classification.h"
 #include "Core/Asura_HashedList.h"
 #include "Entity/PhysicalObject/Asura_ServerEntity_PhysicsObject.h"
 #include "Entity/PhysicalObject/Sniper2_ServerEntity_PhysicalObject.h"
@@ -16,7 +16,7 @@ class Sniper2_ServerEntity_PhysicsObject : public Sniper2_ServerEntity_PhysicalO
 public:
     Sniper2_ServerEntity_PhysicsObject(unsigned short usClassification, unsigned int uGUID, bool bAllocateDynamicsBlock);
     virtual ~Sniper2_ServerEntity_PhysicsObject();
-    static Asura_Entity *Create(unsigned int uGUID);
+
     static Sniper2_ServerEntity_PhysicsObject *FindEntity(unsigned int uGUID);
     static const Asura_Hashed_List<Sniper2_ServerEntity_PhysicsObject> *GetList();
     virtual bool HandleMessage(const Asura_Message *pxMsg);
@@ -27,11 +27,47 @@ public:
     virtual void PostLoadInitialise();
     void SetExitenceTiedToActor(unsigned int);
     bool ShouldDisableClientUpdate() const;
-    bool IsIgnoredForMoves() const;
+
+
+
+    // match: 0x0150ED40
+    static Asura_Entity *Create(unsigned int uGUID) { return new Sniper2_ServerEntity_PhysicsObject(AsuraEntityClass_PhysicsObject, uGUID, true); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x015949C0
+    bool IsIgnoredForMoves() const { return m_bIgnoreForMoves; }
     void SetIgnoredForMoves(bool);
-    bool IsIgnoredForCover() const;
+    // match: 0x01594A00
+    bool IsIgnoredForCover() const { return m_bIgnoreForCover; }
     void SetIgnoredForCover(bool);
-    bool IsIgnoredForProne() const;
+    // match: 0x01594A40
+    bool IsIgnoredForProne() const { return m_bIgnoreForProne; }
     void SetIgnoredForProne(bool);
     bool IsUsedForNearMiss() const;
     void SetUseForNearMiss(bool);
