@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Entity/Asura_Entity_Classification.h"
 #include "Collections/Asura_Collection_Vector.h"
 #include "Entity/Asura_Entity.h"
 
@@ -23,7 +24,6 @@ public:
     unsigned int GetAnimIDByIndex(unsigned int uIndex) const;
     const char *GetAnimNameByIndex(unsigned int uIndex) const;
     void SetSkinID(unsigned int uSkinID, unsigned int uIndex);
-    static Asura_Entity *Create(unsigned int uGuid);
     static Asura_ServerEntity_AnimPreviewObject *FindEntity(unsigned int);
     static Asura_Hashed_List<Asura_ServerEntity_AnimPreviewObject> *GetList();
 protected:
@@ -35,4 +35,18 @@ protected:
     /* 0x0054 */ Asura_Matrix_3x3 m_xOrientation;
     /* 0x0078 */ unsigned int m_uCurrentAnimIndex;
     static Asura_Hashed_List<Asura_ServerEntity_AnimPreviewObject> s_xList;
+
+
+
+
+
+
+
+
+
+
+
+public:
+    // match: 0x00D78E50
+    static Asura_Entity *Create(unsigned int uGuid) { return new Asura_ServerEntity_AnimPreviewObject(AsuraEntityClass_AnimPreviewObject, uGuid); }
 };
