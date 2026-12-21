@@ -16,7 +16,9 @@ public:
     static void CreateAnimationEventForObject(const unsigned int uEventTypeHash, const Sniper2_ClientEntity_PhysicalObject *const pxObject);
     static void TriggerEventsFromFlags(const Sniper2_ClientEntity_PhysicalObject *const pxObject, const int iAnimationFlags);
     static void DebugRender();
-    static void SetLastEvent(const unsigned int uLastEvent);
+    // match: 0x014DFB50
+    // Sniper2_AnimationEvent_System::SetLastEvent
+    static void SetLastEvent(const unsigned int uLastEvent) { s_uLastEvent = uLastEvent; }
 private:
     static unsigned int GetEventTypeFromFlag(const Sniper2_ClientEntity_PhysicalObject *const pxObject, const unsigned int uAnimationFlag);
     static void TriggerEventFromFlag(const Sniper2_ClientEntity_PhysicalObject *const pxObject, const unsigned int uAnimationFlag);
