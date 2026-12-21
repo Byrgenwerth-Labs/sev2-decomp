@@ -978,60 +978,60 @@ bool Asura_ServerNode_SpawnController::GetProperty(const unsigned int uProperty,
 // match: 0x00DFC780
 bool Asura_ServerNode_SpawnController::SetProperty(const unsigned int uProperty, const Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData)
 {
-    switch (uProperty) {
-    case 0x00D43258: {
-        int iValue = 0;
-        if (xValue.CopyTo(iValue)) {
-            SetMaxInPlay(iValue);
+    switch (uProperty)
+    {
+    case 0x00D43258:
+        {
+            int iValue = 0;
+            if (xValue.CopyTo(iValue))
+            {
+                SetMaxInPlay(iValue);
+            }
+
+            return true;
         }
-        return true;
-    }
-    case 0xC57159AD: {
-        int iValue = 0;
-        if (xValue.CopyTo(iValue)) {
-            SetMaxToSpawn(iValue);
-            if (!m_bSentOnAllDeadMessages) {
-                const int iMaxToSpawn = GetMaxToSpawn() == -1 ? 0x7FFFFFFF : GetMaxToSpawn();
-                const int iTotalLeftToSpawn = iMaxToSpawn - m_iTotalSpawnedCount;
-                if (iTotalLeftToSpawn <= 0 && m_iInPlayCount == 0) {
-                    SendMessagesForEvent(ASURA_ENTITY_EVENT_ONALLDEAD);
-                    m_bSentOnAllDeadMessages = true;
+
+    case 0xC57159AD:
+        {
+            int iValue = 0;
+            if (xValue.CopyTo(iValue))
+            {
+                SetMaxToSpawn(iValue);
+
+                if (!m_bSentOnAllDeadMessages)
+                {
+
+
+                    const int iMaxToSpawn = GetMaxToSpawn() == -1 ? 0x7FFFFFFF : GetMaxToSpawn();
+                    const int iTotalLeftToSpawn = iMaxToSpawn - m_iTotalSpawnedCount;
+                    if (iTotalLeftToSpawn <= 0 && m_iInPlayCount == 0)
+                    {
+                        SendMessagesForEvent(ASURA_ENTITY_EVENT_ONALLDEAD);
+                        m_bSentOnAllDeadMessages = true;
+                    }
+                }
+
+                if (!m_bSentOnAllSpawnedMessages)
+                {
+
+
+                    if (m_iTotalSpawnedCount >= GetMaxToSpawn())
+                    {
+                        SendMessagesForEvent(ASURA_ENTITY_EVENT_ONALLSPAWNED);
+                        m_bSentOnAllSpawnedMessages = true;
+                    }
                 }
             }
-            if (!m_bSentOnAllSpawnedMessages) {
-                if (m_iTotalSpawnedCount >= GetMaxToSpawn()) {
-                    SendMessagesForEvent(ASURA_ENTITY_EVENT_ONALLSPAWNED);
-                    m_bSentOnAllSpawnedMessages = true;
-                }
-            }
+
+            return true;
         }
-        return true;
+
+    default:
+        {
+            return Asura_Entity::SetProperty(uProperty, xValue, xAdditionalData);
+        }
     }
-    }
-    return Asura_Entity::SetProperty(uProperty, xValue, xAdditionalData);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00DFCA30
 bool Asura_ServerNode_SpawnController::IsBaseOrDerivativeOf(unsigned short usClassification) const
 {
