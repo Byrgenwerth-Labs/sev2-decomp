@@ -619,8 +619,8 @@ inline int Asura_RandomGenerator::GetInt() { return GetIntInternal(); }
 // match: 0x00CF0560
 inline float Asura_Vector_2::operator[](unsigned int u) const { return Element[u]; }
 
-
-
+// match: 0x00E7E940
+inline float &Asura_Vector_2::operator[](unsigned int u) { return Element[u]; }
 // match: 0x00C29E20
 inline Asura_Vector_2::Asura_Vector_2() { }
 // match: 0x013ED4A0

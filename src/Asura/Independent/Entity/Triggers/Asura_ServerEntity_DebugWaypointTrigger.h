@@ -17,7 +17,8 @@ public:
     void SetFlags(unsigned int);
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
-    static unsigned char GetNumFields();
+    // match: 0x00E7EC00
+    static unsigned char GetNumFields() { return 1; }
 protected:
     /* 0x0000 */ unsigned int m_uFlags;
 };
@@ -29,7 +30,8 @@ public:
     static void Render();
     static void Render(int iFontHandle);
     static void BufferDebugMessage(const Asura_Vector_3 &xScreenPos, const float fYOffset, unsigned int uColor, char *szString);
-    static void SetFont(int iFontHandle);
+    // match: 0x00E7E7D0
+    static void SetFont(int iFontHandle) { s_iFontHandle = iFontHandle; }
 private:
     static int s_iFontHandle;
     static int s_iNumDebugMessages;
@@ -96,12 +98,14 @@ public:
 protected:
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     virtual void Update();
-    virtual bool GetHasCreateMessage() const;
+    // match: 0x00E7CAA0
+    virtual bool GetHasCreateMessage() const { return true; }
     virtual void MakeCreateMessage(unsigned int uRequestingClient, bool bSendGuaranteed);
     virtual void MakeClientUpdateMessage();
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
     virtual bool ShouldTrigger();
-    virtual bool IsTriggered() const;
+    // match: 0x00E7CAE0
+    virtual bool IsTriggered() const { return m_uUnchunkedFlags & 1; }
     virtual void OnTrigger();
     virtual void OnUnTrigger();
     virtual void OnActivation();
@@ -140,4 +144,12 @@ private:
     void UpdateClientStrings();
 public:
     typedef Asura_ServerEntity_Trigger PARENT;
+};
+
+struct Asura_DebugWaypointTrigger_Message {
+    /* 0x0000 */ Asura_Vector_2 xScreenPos;
+    /* 0x0008 */ float fXOffset;
+    /* 0x000C */ float fYOffset;
+    /* 0x0010 */ unsigned int uColor;
+    /* 0x0014 */ char *szString;
 };
