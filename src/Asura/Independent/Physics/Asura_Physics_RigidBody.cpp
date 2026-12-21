@@ -4093,21 +4093,21 @@ void Asura_Physics_RigidBodyInstance::AddContactPosition(const Asura_AVector3 &x
 }
 
 
+// match: 0x0112A210
+void Asura_Physics_RigidBodyInstance::RegisterCollision(const Asura_AVector3 &xNormal)
+{
+    const float fNormalDotGravity = xNormal * GetGravityDirection();
 
 
+    if (-fVERTICAL_BOUNDARY > fNormalDotGravity) {
+
+        m_bIsInContactWithFloor = true;
+        m_bIsSupported = true;
+    }
 
 
-
-
-
-
-
-
-
-
-
-
-
+    m_bHasHitSomething = true;
+}
 // match: 0x0112A2F0
 void Asura_Physics_RigidBodyInstance::ClearObstructionFlags()
 {
@@ -4552,48 +4552,48 @@ void Asura_Physics_RigidBodyInstance::ClearCollisionReports()
 } // pdbx: the closing brace's line entry is line 4554
 
 
+// match: 0x0112C4D0
+void Asura_Physics_RigidBodyInstance::AddObjectCollisionReport(const Asura_Physics_RigidBodyInstance *xCollidee)
+{
+
+    m_bHasHitSomething = true;
+    m_bHasHitAnObject = true;
+
+    if (!GetReportObjectCollisions()) return;
 
 
 
 
+    {
+        const Asura_Physics_ObjectCollisionReport *pxReport = m_pxObjectCollisionReports;
+
+        while (pxReport != NULL) {
+
+
+            if (pxReport->GetPhysicsHandle() == xCollidee->GetHandle()) return;
+
+            pxReport = pxReport->GetNextReport();
+        }
+    }
 
 
 
+    Asura_Physics_ObjectCollisionReport *pxReport = static_cast<Asura_Physics_ObjectCollisionReport *>(g_xObjectCollisionReportsPool.Allocate());
+
+    if (pxReport == NULL) {
+
+        ASURA_ASSERT(pxReport, "Code bug: out of memory?");
+        return;
+    }
 
 
 
+    pxReport->m_uEntityGuid = xCollidee->GetAssociatedEntityGuid();
+    pxReport->m_iPhysicsHandle = xCollidee->GetHandle();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    pxReport->m_pxNextReport = m_pxObjectCollisionReports;
+    m_pxObjectCollisionReports = pxReport;
+}
 
 
 
@@ -5141,8 +5141,6 @@ Asura_AVector3 Asura_Physics_RigidBodyInstance::GetLargestHalfExtent() const
 
     return Asura_Maths::ZeroAVector3;
 }
-
-
 
 
 
