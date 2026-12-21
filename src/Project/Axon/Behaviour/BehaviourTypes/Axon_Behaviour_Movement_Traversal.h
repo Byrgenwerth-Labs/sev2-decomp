@@ -93,7 +93,8 @@ protected:
     Axon_Brain &GetBrain() const;
     // match: 0x0146A240
     void SetFinished(bool bFinished) { m_bFinished = bFinished; }
-    void SetStuck(bool bStuck);
+    // match: 0x01811200
+    void SetStuck(bool bStuck) { m_bStuck = bStuck; }
     // match: 0x01469E40
     void SetInError(bool bInError) { m_bInError = bInError; }
 private:
@@ -144,7 +145,8 @@ public:
     virtual void Start();
     virtual void Stop();
     virtual void PerFrameUpdate(const float fTimeslice);
-    virtual bool CanBeInterrupted() const;
+    // match: 0x01812190
+    virtual bool CanBeInterrupted() const { return false; }
     virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos) const;
 protected:
     virtual bool IsValidLinkToTraverse(const Asura_AI_NavConnection *pxLink);
