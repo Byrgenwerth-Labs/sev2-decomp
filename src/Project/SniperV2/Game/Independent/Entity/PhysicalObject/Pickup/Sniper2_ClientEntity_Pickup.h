@@ -20,7 +20,6 @@ public:
     static Sniper2_ClientEntity_Pickup *FindEntity(unsigned int uGUID);
     static const Asura_Hashed_List<Sniper2_ClientEntity_Pickup> *GetList();
     virtual bool HandleMessage(const Asura_Message *pxMsg);
-    virtual void Update();
     virtual void ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime);
     unsigned int GetAmmoBPHash() const;
     unsigned int GetItemBPHash() const;
@@ -39,6 +38,8 @@ public:
     unsigned int GetSoundEventDirect() const;
     unsigned int GetInfoPromptTextPage() const;
     unsigned int GetInfoPromptTextID() const;
+    // match: 0x015CAA10
+    virtual void Update() { Asura_ClientEntity_PickupObject::Update(); Sniper2_ClientEntity_PhysicalObject::Update(); }
 protected:
     Sniper2_ClientEntity_Pickup(unsigned short usClassification);
     virtual ~Sniper2_ClientEntity_Pickup();

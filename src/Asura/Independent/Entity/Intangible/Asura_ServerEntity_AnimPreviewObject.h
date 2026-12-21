@@ -17,7 +17,6 @@ public:
     typedef Asura_Entity_Server PARENT;
     typedef Asura_Collection_Vector<Asura_String> AnimCollection;
     typedef Asura_Collection_Vector<unsigned int> SkinCollection;
-    virtual bool CanBeSavedToChunk() const;
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     unsigned int GetSkinIDByIndex(unsigned int uIndex) const;
@@ -35,8 +34,9 @@ protected:
     /* 0x0054 */ Asura_Matrix_3x3 m_xOrientation;
     /* 0x0078 */ unsigned int m_uCurrentAnimIndex;
     static Asura_Hashed_List<Asura_ServerEntity_AnimPreviewObject> s_xList;
-
-
+public:
+    // match: 0x00DC6540
+    virtual bool CanBeSavedToChunk() const { return true; }
 
 
 

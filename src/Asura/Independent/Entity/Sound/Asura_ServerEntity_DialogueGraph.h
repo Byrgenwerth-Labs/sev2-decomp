@@ -35,7 +35,7 @@ protected:
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     /* 0x0028 */ Asura_Dialogue_FlowGraph *m_pxFlowGraph;
 private:
-    static const int iCHUNK_VERSION;
+    static const int iCHUNK_VERSION = 0;
     void Constructor();
 public:
     typedef Asura_ServerEntity_Activatable PARENT;
