@@ -4,6 +4,7 @@
 #include "Behaviour/Axon_BehaviourParams.h"
 #include "Behaviour/BehaviourTypes/Axon_Behaviour_Types.h"
 #include "Behaviour/BehaviourTypes/Sniper2_Behaviour_Movement.h"
+#include "Behaviour/Sniper2_BehaviourParam_Types.h"
 #include "Behaviour/Sniper2_Behaviour_Types.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Core/Asura_Maths.h"
@@ -15,6 +16,7 @@
 #include "Entity/PhysicalObject/Moves/Sniper2_Moves.h"
 #include "Entity/PhysicalObject/Moves/Sniper2_Moves_AI.h"
 #include "Entity/PhysicalObject/Projectile/Sniper2_ServerProjectile_GenericProjectile.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 #include "Knowledge/Sniper2_Knowledge.h"
 #include "Knowledge/Sniper2_Knowledge_System_Actor.h"
 #include "Knowledge/SenseTypes/Sniper2_Sense_Hearing_Actor.h"
@@ -22,8 +24,6 @@
 #include "Network/Asura_Network.h"
 #include "Rendering/Asura_Font_System.h"
 
-// data: 0x01A322FC
-static float dbg_fOverLoadTimeout = 3.0f;
 // data: 0x01A32300
 static float dbg_fDistanceToCare = 15.0f;
 // data: 0x01A32304
@@ -74,7 +74,7 @@ static float dbg_fCosTolerance = 0.998628974f;
 // match: 0x01490630
 // Sniper2_Behaviour_BTA_ReactToGrenade::Sniper2_Behaviour_BTA_ReactToGrenade
 Sniper2_Behaviour_BTA_ReactToGrenade::Sniper2_Behaviour_BTA_ReactToGrenade(Axon_Brain &xBrain)
-    : Axon_Behaviour_BTA_Base(SNIPER2_BEHAVIOUR_TYPE_BTA_REACTTOGRENADE, xBrain), m_eState(RTG_NUM_STATES), m_uGrenadeReactingTo(999u), m_fLookAtTimer(0.0f), m_pxAStarFunctor(NULL), m_pxRefineFunctor(NULL), m_xDirectionToAvoid(Asura_Maths::ZeroVector3)
+    : Axon_Behaviour_BTA_Base(SNIPER2_BEHAVIOUR_TYPE_BTA_REACTTOGRENADE, xBrain), m_eState(RTG_NUM_STATES), m_uGrenadeReactingTo(ASURA_GUID_UNREGISTERED), m_fLookAtTimer(0.0f), m_pxAStarFunctor(NULL), m_pxRefineFunctor(NULL), m_xDirectionToAvoid(Asura_Maths::ZeroVector3)
 {
 }
 // match: 0x014907C0
@@ -87,7 +87,7 @@ bool Sniper2_Behaviour_BTA_ReactToGrenade::IsBaseOrDerivativeOf(const unsigned i
 void Sniper2_Behaviour_BTA_ReactToGrenade::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     Asura_Chunk_Stream_ReadHelper<1> xReadHelper(xStream);
-    if (!xReadHelper.ReadAndCheckVersion(2u)) {
+    if (!xReadHelper.ReadAndCheckVersion(uCURRENT_CHUNK_VERSION)) {
 
         ASURA_ASSERTF(false, "Sniper2_Behaviour_BTA_ReactToGrenade::ReadFromChunkStream - unhandled chunk version (%u)", xReadHelper.GetVersion());
         return;
@@ -119,7 +119,7 @@ bool Sniper2_Behaviour_BTA_ReactToGrenade::Activate()
     bool bOk = Axon_Behaviour::Activate();
 
     const Axon_BehaviourParams &xParams = GetParams();
-    if (!xParams.IsBaseOrDerivativeOf(SNIPER2_BEHAVIOUR_TYPE_BTA_REACTTOGRENADE)) {
+    if (!xParams.IsBaseOrDerivativeOf(SNIPER2_BP_TYPE_BTA_REACTTOGRENADE)) {
 
 
         return false;
@@ -127,7 +127,7 @@ bool Sniper2_Behaviour_BTA_ReactToGrenade::Activate()
 
 
 
-    m_uGrenadeReactingTo = 999u;
+    m_uGrenadeReactingTo = ASURA_GUID_UNREGISTERED;
     m_eState = RTG_NUM_STATES;
 
     if (!bOk) {
@@ -164,7 +164,7 @@ void Sniper2_Behaviour_BTA_ReactToGrenade::PerFrameUpdate(const float fTimeslice
     if (bIncapacitated) return;
 
     Sniper2_ServerProjectile_GenericProjectile *pxProjectileReactingTo = NULL;
-    if (m_uGrenadeReactingTo == 999u) {
+    if (m_uGrenadeReactingTo == ASURA_GUID_UNREGISTERED) {
 
 
 
@@ -173,7 +173,7 @@ void Sniper2_Behaviour_BTA_ReactToGrenade::PerFrameUpdate(const float fTimeslice
 
         if (pxHearing != NULL) {
 
-            Sniper2_Knowledge *pxKnowledge = pxHearing->GetMostRecentSoundByType(0x10005);
+            Sniper2_Knowledge *pxKnowledge = pxHearing->GetMostRecentSoundByType(SNIPER2_SOUND_TYPE_GRENADE);
             if (pxKnowledge != NULL) {
 
                 Asura_Vector_3 xOwnerPosition;
@@ -201,7 +201,7 @@ void Sniper2_Behaviour_BTA_ReactToGrenade::PerFrameUpdate(const float fTimeslice
 
 
 
-    if (m_uGrenadeReactingTo == 999u) return;
+    if (m_uGrenadeReactingTo == ASURA_GUID_UNREGISTERED) return;
 
 
     if (pxProjectileReactingTo == NULL) {
@@ -258,10 +258,10 @@ void Sniper2_Behaviour_BTA_ReactToGrenade::PerFrameUpdate(const float fTimeslice
 
 
 
-            React(fTimeslice); break; default: break;
-
-
-
+            React(fTimeslice);
+            break;
+        default:
+            break;
 
 
 
@@ -344,17 +344,17 @@ void Sniper2_Behaviour_BTA_ReactToGrenade::LookAt(float fTimeslice)
         const float fDot = xDesiredLookDirection * xCurrentLookDirection;
         GetBrain().SetLookDirection(xDesiredLookDirection, Axon_Brain::SetParams(false, 1002u));
 
-        m_fLookAtTimer = m_fLookAtTimer - fTimeslice;
+        m_fLookAtTimer -= fTimeslice;
 
         if (fDot > dbg_fCosTolerance && 0.0f >= m_fLookAtTimer) {
 
             SetState(RTG_STATE_COWER);
+        }
 
-        } else { } // RULE-EXCEPTION: R17, empty else needed for $LN label numbering in relocation CRC ($LN base +1)
-        return;
+    } else {
+
+        SetState(RTG_NUM_STATES);
     }
-    SetState(RTG_NUM_STATES);
-
 }
 // match: 0x01491660
 void Sniper2_Behaviour_BTA_ReactToGrenade::Bark(float fTimeslice)
@@ -419,7 +419,7 @@ void Sniper2_Behaviour_BTA_ReactToGrenade::Analyse(float fTimeslice)
 
         SetState(RTG_NUM_STATES);
         return;
-    } else { } // RULE-EXCEPTION: R17, empty else needed for $LN label numbering in relocation CRC ($LN base +4)
+    } else { } // RULE-EXCEPTION: R17, without this else and the one at L432 the relocation CRC is $LN base -2 (match.exe --diff); L422-423 have no line entry
 
     Sniper2_ClientEntity_Actor *pxOwnerClient = GetProjectBrain().GetClientActor();
     const bool bIsDismounting = pxOwnerClient != NULL && pxOwnerClient->IsDismounting();
@@ -429,7 +429,7 @@ void Sniper2_Behaviour_BTA_ReactToGrenade::Analyse(float fTimeslice)
     if (bIsDismounting || GetProjectBrain().GetActor().GetOccupiedTurretGuid() != ASURA_GUID_UNREGISTERED) {
 
         return;
-    } else { } // RULE-EXCEPTION: R17, empty else needed for $LN label numbering in relocation CRC ($LN base +4)
+    } else { } // RULE-EXCEPTION: R17, without this else and the one at L422 the relocation CRC is $LN base -2 (match.exe --diff); L432-433 have no line entry
 
     Asura_Vector_3 xOwnerPosition;
     GetBrain().GetPosition(xOwnerPosition, 0u);
@@ -449,88 +449,88 @@ void Sniper2_Behaviour_BTA_ReactToGrenade::Analyse(float fTimeslice)
 
         SetState(RTG_STATE_LOOK);
 
-        return;
-    } else { } // RULE-EXCEPTION: R17, empty else needed for $LN label numbering in relocation CRC ($LN base +4)
-    Sniper2_Behaviour_Movement *pxMovement = static_cast<Sniper2_Behaviour_Movement *>(Axon_Behaviour::GetChildWithType(this, AXON_BEHAVIOUR_TYPE_MOVEMENT, false));
-    if (pxMovement == NULL) {
+    } else {
 
-        pxMovement = static_cast<Sniper2_Behaviour_Movement *>(CreateChildWithType(AXON_BEHAVIOUR_TYPE_MOVEMENT, NULL, true));
-        if (pxMovement != NULL) {
+        Sniper2_Behaviour_Movement *pxMovement = static_cast<Sniper2_Behaviour_Movement *>(Axon_Behaviour::GetChildWithType(this, AXON_BEHAVIOUR_TYPE_MOVEMENT, false));
+        if (pxMovement == NULL) {
 
-
-
-
-            Asura_Navigation::AwayFromPathFindFunctor *pxAwayFromFunctor = static_cast<Asura_Navigation::AwayFromPathFindFunctor *>(GetBrain().CreateNavigationFunctor(51));
-            if (pxAwayFromFunctor != NULL) {
-
-                pxAwayFromFunctor->SetTestParams(GetBrain().GetTestParams());
-                pxAwayFromFunctor->SetAPParams(GetBrain().GetAPParams());
-                pxAwayFromFunctor->SetFromPos(xOwnerPosition);
-                pxAwayFromFunctor->SetAvoidPosAndDistance(pxProjectile->GetPosition(), dbg_fDistanceToCare);
-
-            } else {
-
-                SetState(RTG_STATE_COWER);
-            }
-
-            m_pxAStarFunctor = pxAwayFromFunctor;
+            pxMovement = static_cast<Sniper2_Behaviour_Movement *>(CreateChildWithType(AXON_BEHAVIOUR_TYPE_MOVEMENT, NULL, true));
+            if (pxMovement != NULL) {
 
 
 
 
-            Asura_Navigation::PathStripAndSmoothFunctor *pxRefineFunctor = static_cast<Asura_Navigation::PathStripAndSmoothFunctor *>(GetBrain().CreateNavigationFunctor(511));
-            if (pxRefineFunctor != NULL) {
+                Asura_Navigation::AwayFromPathFindFunctor *pxAwayFromFunctor = static_cast<Asura_Navigation::AwayFromPathFindFunctor *>(GetBrain().CreateNavigationFunctor(51));
+                if (pxAwayFromFunctor != NULL) {
 
-                pxRefineFunctor->SetTestParams(GetBrain().GetTestParams());
-                pxRefineFunctor->SetAPParams(GetBrain().GetAPParams());
-            }
+                    pxAwayFromFunctor->SetTestParams(GetBrain().GetTestParams());
+                    pxAwayFromFunctor->SetAPParams(GetBrain().GetAPParams());
+                    pxAwayFromFunctor->SetFromPos(xOwnerPosition);
+                    pxAwayFromFunctor->SetAvoidPosAndDistance(pxProjectile->GetPosition(), dbg_fDistanceToCare);
 
-            m_pxRefineFunctor = pxRefineFunctor;
+                } else {
 
-            if (m_pxAStarFunctor != NULL) {
+                    SetState(RTG_STATE_COWER);
+                }
 
-                pxMovement->AsynchFindPath(*m_pxAStarFunctor, m_pxRefineFunctor);
+                m_pxAStarFunctor = pxAwayFromFunctor;
+
+
+
+
+                Asura_Navigation::PathStripAndSmoothFunctor *pxRefineFunctor = static_cast<Asura_Navigation::PathStripAndSmoothFunctor *>(GetBrain().CreateNavigationFunctor(511));
+                if (pxRefineFunctor != NULL) {
+
+                    pxRefineFunctor->SetTestParams(GetBrain().GetTestParams());
+                    pxRefineFunctor->SetAPParams(GetBrain().GetAPParams());
+                }
+
+                m_pxRefineFunctor = pxRefineFunctor;
+
+                if (m_pxAStarFunctor != NULL) {
+
+                    pxMovement->AsynchFindPath(*m_pxAStarFunctor, m_pxRefineFunctor);
+                }
             }
         }
-    }
 
-    if (pxMovement == NULL || pxMovement->IsInError()) {
+        if (pxMovement == NULL || pxMovement->IsInError()) {
 
-        SetState(RTG_STATE_COWER);
-
-        return;
-    } else { } // RULE-EXCEPTION: R17, empty else needed for $LN label numbering in relocation CRC ($LN base +4)
-    Asura_Navigation::NavigationFunctor::Status eStatus = pxMovement->GetSearchStatus();
-    if (eStatus == Asura_Navigation::NavigationFunctor::STATUS_IN_ERROR) {
-
-        SetState(RTG_STATE_COWER); return;
-    }
-    if (eStatus == Asura_Navigation::NavigationFunctor::STATUS_OK) {
-
-        Asura_Vector_3 xPositionAfter1m(Asura_Maths::ZeroVector3);
-        bool bAtDestination = false;
-        Asura_Navigation::GetNearestPositionOnPath(pxMovement->GetPath().Front(), pxMovement->GetPath().Front()->Data().m_xPosition, 1.0f, xPositionAfter1m, bAtDestination, NULL);
-        if (!bAtDestination) {
-
-            if ((xPositionAfter1m - xProjectilePosition).MagnitudeSquared() < (xOwnerPosition - xProjectilePosition).MagnitudeSquared()) {
-
-
-                SetState(RTG_STATE_COWER);
-
-            } else {
-
-                m_xDirectionToAvoid = xPositionAfter1m - xOwnerPosition;
-                m_xDirectionToAvoid.Normalise();
-                SetState(RTG_STATE_REACT);
-            }
+            SetState(RTG_STATE_COWER);
 
         } else {
 
-            SetState(RTG_STATE_COWER);
+            Asura_Navigation::NavigationFunctor::Status eStatus = pxMovement->GetSearchStatus();
+            if (eStatus == Asura_Navigation::NavigationFunctor::STATUS_IN_ERROR) {
+
+                SetState(RTG_STATE_COWER); return;
+            }
+            if (eStatus == Asura_Navigation::NavigationFunctor::STATUS_OK) {
+
+                Asura_Vector_3 xPositionAfter1m(Asura_Maths::ZeroVector3);
+                bool bAtDestination = false;
+                Asura_Navigation::GetNearestPositionOnPath(pxMovement->GetPath().Front(), pxMovement->GetPath().Front()->Data().m_xPosition, 1.0f, xPositionAfter1m, bAtDestination, NULL);
+                if (!bAtDestination) {
+
+                    if ((xPositionAfter1m - xProjectilePosition).MagnitudeSquared() < (xOwnerPosition - xProjectilePosition).MagnitudeSquared()) {
+
+
+                        SetState(RTG_STATE_COWER);
+
+                    } else {
+
+                        m_xDirectionToAvoid = xPositionAfter1m - xOwnerPosition;
+                        m_xDirectionToAvoid.Normalise();
+                        SetState(RTG_STATE_REACT);
+                    }
+
+                } else {
+
+                    SetState(RTG_STATE_COWER);
+                }
+            }
         }
     }
-
-
 
 
 
@@ -586,8 +586,8 @@ void Sniper2_Behaviour_BTA_ReactToGrenade::SetState(Sniper2_Behaviour_BTA_ReactT
     case RTG_NUM_STATES:
 
 
-        Cleanup(); break;
-
+        Cleanup();
+        break;
 
 
 
@@ -602,10 +602,10 @@ void Sniper2_Behaviour_BTA_ReactToGrenade::SetState(Sniper2_Behaviour_BTA_ReactT
 // match: 0x014923D0
 void Sniper2_Behaviour_BTA_ReactToGrenade::StartMove()
 {
-    Asura_Message *pxMessage = Asura_Network::CreateMessage(186, 72u, 0, NULL);
+    Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_MOVE_START, sizeof(Sniper2_Message_GrenadeReaction), 0, NULL);
     if (pxMessage != NULL) {
-        Sniper2_Message_GrenadeReaction *pxMsgData;
-        pxMsgData = static_cast<Sniper2_Message_GrenadeReaction *>(pxMessage->GetData());
+
+        Sniper2_Message_GrenadeReaction *pxMsgData = static_cast<Sniper2_Message_GrenadeReaction *>(pxMessage->GetData());
 
         if (pxMsgData != NULL) {
 
@@ -622,10 +622,10 @@ void Sniper2_Behaviour_BTA_ReactToGrenade::StartMove()
 // match: 0x014924C0
 void Sniper2_Behaviour_BTA_ReactToGrenade::StartLookAroundMove()
 {
-    Asura_Message *pxMessage = Asura_Network::CreateMessage(186, 60u, 0, NULL);
+    Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_MOVE_START, sizeof(Sniper2_Msg_MoveStart), 0, NULL);
     if (pxMessage != NULL) {
-        Sniper2_Msg_MoveStart *pxMsgData;
-        pxMsgData = static_cast<Sniper2_Msg_MoveStart *>(pxMessage->GetData());
+
+        Sniper2_Msg_MoveStart *pxMsgData = static_cast<Sniper2_Msg_MoveStart *>(pxMessage->GetData());
 
         if (pxMsgData != NULL) {
 
@@ -642,10 +642,10 @@ void Sniper2_Behaviour_BTA_ReactToGrenade::StartLookAroundMove()
 // match: 0x014925A0
 void Sniper2_Behaviour_BTA_ReactToGrenade::AbortMove()
 {
-    Asura_Message *pxMessage = Asura_Network::CreateMessage(187, 8u, 0, NULL);
+    Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_MOVE_ABORT, sizeof(Asura_Msg_Move), 0, NULL);
     if (pxMessage != NULL) {
-        Asura_Msg_Move *pxMsgData;
-        pxMsgData = static_cast<Asura_Msg_Move *>(pxMessage->GetData());
+
+        Asura_Msg_Move *pxMsgData = static_cast<Asura_Msg_Move *>(pxMessage->GetData());
 
         if (pxMsgData != NULL) {
 
@@ -661,7 +661,7 @@ void Sniper2_Behaviour_BTA_ReactToGrenade::AbortMove()
 // match: 0x01492680
 void Sniper2_Behaviour_BTA_ReactToGrenade::Cleanup()
 {
-    m_uGrenadeReactingTo = 999u;
+    m_uGrenadeReactingTo = ASURA_GUID_UNREGISTERED;
     GetProjectBrain().SetReactingToGrenade(false);
     DestroyChildWithType(AXON_BEHAVIOUR_TYPE_MOVEMENT, true, false);
     if (m_pxAStarFunctor != NULL) { GetBrain().DestroyNavigationFunctor(m_pxAStarFunctor); m_pxAStarFunctor = NULL; }

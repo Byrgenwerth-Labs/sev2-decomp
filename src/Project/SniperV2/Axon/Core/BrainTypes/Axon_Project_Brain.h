@@ -187,7 +187,8 @@ public:
     unsigned int GetFidgetTemplateOverride() const;
     // match: 0x01496100
     void SetFidgetTemplateOverride(unsigned int uFidgetTemplate) { m_uFidgetTemplateOverride = uFidgetTemplate; }
-    void SetReactingToGrenade(bool bReacting);
+    // match: 0x01491050
+    void SetReactingToGrenade(bool bReacting) { m_bReactingToGrenade = bReacting; }
     bool IsReactingToGrenade() const;
     static float GetFriendlyFireRange();
     static float GetFriendlyFireSineHalfHorizontalConeAngle();
@@ -362,7 +363,6 @@ extern unsigned int uSNIPER2_COVER_HIGH_POPOUT_RIGHT;
 
 
 
-
 // match: 0x0147FD60
 inline TacticalNavData &Axon_Project_Brain::GetTacticalNavData() { return m_xNavData; }
 
@@ -434,5 +434,3 @@ extern const char *s_aszSniper2AIWeaponTypeStrings[4];
 
 // match: 0x0148EF30
 inline bool Axon_Project_Brain::GetInitiallyAlerted() const { return m_bInitiallyAlerted; }
-// match: 0x01491050
-inline void Axon_Project_Brain::SetReactingToGrenade(bool bReacting) { m_bReactingToGrenade = bReacting; }
