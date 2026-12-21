@@ -398,7 +398,7 @@ public:
     static bool IsAABBInFrustum(const Asura_Bounding_Box &);
     static bool IsAABBInFrustumForCameraIndex(const Asura_Bounding_Box &, unsigned int);
     static void GetForwardVector(Asura_Vector_3 &, bool);
-
+    static void GetRightVector(Asura_Vector_3 &, bool);
     static void GetUpVector(Asura_Vector_3 &);
     static bool ProjectWorldCoordsToScreenSpace(Asura_Vector_3 &, const bool);
     static void SetPhysicalScreenAspectRatio(float);
@@ -444,26 +444,26 @@ public:
 
 
 
-    // match: 0x0176CBF0
-    static void GetRightVector(Asura_Vector_3 &xRightVec, bool bIgnoreUp)
-    {
-        if (bIgnoreUp) {
+    // 0x0176CBF0 GetRightVector (asura_camera.h:449) deferred: defining it here shifts $T numbering (temp layout: $T wrap) in Axon_BehaviourParams_BTD_Blackboard, Axon_Behaviour_BTA_LookAt, Sniper2_Asset_MetaData_Level
+    //static void GetRightVector(Asura_Vector_3 &xRightVec, bool bIgnoreUp)
+    //{
+    //    if (bIgnoreUp) {
 
-            xRightVec.x = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e11;
-            xRightVec.y = 0.0f;
-            xRightVec.z = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e31;
+    //        xRightVec.x = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e11;
+    //        xRightVec.y = 0.0f;
+    //        xRightVec.z = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e31;
 
-            xRightVec.Normalise();
+    //        xRightVec.Normalise();
 
-            ASURA_ASSERT(false == xRightVec.ApproximatelyEquals( Asura_Vector_3( 0.0f, 0.0f, 0.0f ) ), "(RMS) Error - Camera right vector was straight up!");
+    //        ASURA_ASSERT(false == xRightVec.ApproximatelyEquals( Asura_Vector_3( 0.0f, 0.0f, 0.0f ) ), "(RMS) Error - Camera right vector was straight up!");
 
-            return;
-        }
-        xRightVec.x = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e11;
-        xRightVec.y = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e21;
-        xRightVec.z = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e31;
+    //        return;
+    //    }
+    //    xRightVec.x = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e11;
+    //    xRightVec.y = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e21;
+    //    xRightVec.z = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e31;
 
-    }
+    //}
 
 
 
