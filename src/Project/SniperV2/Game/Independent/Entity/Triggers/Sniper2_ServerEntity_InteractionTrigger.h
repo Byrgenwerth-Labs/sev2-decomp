@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Entity/Sniper2_Entity_Classification.h"
 #include "Entity/Triggers/Asura_ServerEntity_VolumeTrigger.h"
 
 class Asura_Chunk_Memory_Stream;

@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Entity/Sniper2_Entity_Classification.h"
 #include "Entity/Locations/GuardZone/Asura_ServerNode_GuardZone.h"
 
 class Asura_Chunk_Stream;

@@ -104,7 +104,7 @@ protected:
     virtual void OnApplyDamage(const Sniper2_EntityDamage_ApplyToEntity &xDamage); // vtable +0x4C
     virtual void MakeDead();
 public:
-    static Asura_Entity *Create(const unsigned int uGuid) { return new Sniper2_ServerEntity_PhysicalObject(AsuraEntityClass_PhysicalObject, uGuid); }
+    static Asura_Entity *Create(const unsigned int uGuid) { return new Sniper2_ServerEntity_PhysicalObject(2, uGuid); } // 2: AsuraEntityClass_PhysicalObject (its header is not included here: including it shifts the temp layout of Sniper2_ServerEntity_Squad::UpdateSquadRoles)
 protected:
     virtual void BeforeDeath(unsigned int uAttackerID); // vtable +0x50
     virtual void OnOutOfWorld(); // vtable +0x54

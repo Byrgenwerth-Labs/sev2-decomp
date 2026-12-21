@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Entity/Asura_Entity_Classification.h"
 #include "Core/Asura_HashedList.h"
 #include "Entity/PhysicalObject/Asura_ServerEntity_PhysicsObject.h"
 #include "Entity/PhysicalObject/Sniper2_ServerEntity_PhysicalObject.h"
