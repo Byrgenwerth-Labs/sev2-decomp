@@ -51,7 +51,7 @@
 #include "Sound/Asura_Dynamic_Music_System.h"
 #include "Input/Asura_ControlManager.h"
 #include "Camera/Asura_Camera.h"
-
+#include "Sound/Asura_Sound_Event_Storage.h"
 
 
 // data: 0x01BAB2F4
