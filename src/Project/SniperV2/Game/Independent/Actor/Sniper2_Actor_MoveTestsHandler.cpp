@@ -1513,50 +1513,50 @@ float Sniper2_Actor_MoveTestsHandler::ObjectHeight(float fStartHeight, float fMi
 
 
 // match: 0x01722A40
-// Sniper2_Actor_MoveTestsHandler::HasObjectAhead
 bool Sniper2_Actor_MoveTestsHandler::HasObjectAhead(float fMinHeight, float fDist, bool bEnvOnly)
 {
-    Asura_Bounding_Box xFirstTest1BB;
-    float fDistToObj;
-    Asura_Bounding_Box xFirstTest2BB;
+
+
+
     Asura_Matrix_3x3 xMat(m_xOriForTests);
     Asura_Vector_3 xNormal(0.0f, 0.0f, 0.0f);
     Asura_Vector_3 xBoxPos = m_xPosForTests + m_xDirForTests * fDist - Asura_Vector_3(0.0f, fMinHeight, 0.0f);
-    fDistToObj = DistanceToObject(m_xPosForTests - Asura_Vector_3(0.0f, fMinHeight, 0.0f), fDist + Sniper2_Actor_MoveTestsHandler::s_fObjectDetectionBoxesDepth, m_xDirForTests, 0.0f, bEnvOnly, &xNormal);
-    if (fDist + Sniper2_Actor_MoveTestsHandler::s_fObjectDetectionBoxesDepth > fDistToObj) {
-        Asura_Maths::OrientationFromDirection(xMat, xNormal.operator-());
-        xBoxPos = m_xPosForTests + m_xDirForTests * (fDistToObj - Sniper2_Actor_MoveTestsHandler::s_fObjectDetectionBoxesDepth / 2.0f) - Asura_Vector_3(0.0f, fMinHeight, 0.0f);
+
+    float fDistToObj = DistanceToObject(m_xPosForTests - Asura_Vector_3(0.0f, fMinHeight, 0.0f), fDist + s_fObjectDetectionBoxesDepth, m_xDirForTests, 0.0f, bEnvOnly, &xNormal);
+    if (fDist + s_fObjectDetectionBoxesDepth > fDistToObj && xNormal.Magnitude() != 0.0f)
+    {
+        Asura_Maths::OrientationFromDirection(xMat, -xNormal);
+        xBoxPos = m_xPosForTests + m_xDirForTests * (fDistToObj - s_fObjectDetectionBoxesDepth / 2.0f) - Asura_Vector_3(0.0f, fMinHeight, 0.0f);
     }
-    xFirstTest1BB.MaxX = Sniper2_Actor_MoveTestsHandler::s_fObjectDetectionBoxesGap / 2.0f + Sniper2_Actor_MoveTestsHandler::s_fObjectDetectionBoxesWidth;
+
+
+
+    Asura_Bounding_Box xFirstTest1BB;
+    Asura_Bounding_Box xFirstTest2BB;
+    xFirstTest1BB.MaxX = s_fObjectDetectionBoxesGap / 2.0f + s_fObjectDetectionBoxesWidth;
     xFirstTest2BB.MinX = -xFirstTest1BB.MaxX;
-    xFirstTest1BB.MinX = Sniper2_Actor_MoveTestsHandler::s_fObjectDetectionBoxesGap / 2.0f;
+    xFirstTest1BB.MinX = s_fObjectDetectionBoxesGap / 2.0f;
     xFirstTest2BB.MaxX = -xFirstTest1BB.MinX;
-    xFirstTest1BB.MaxZ = Sniper2_Actor_MoveTestsHandler::s_fObjectDetectionBoxesDepth;
+
+    xFirstTest1BB.MaxZ = s_fObjectDetectionBoxesDepth;
     xFirstTest1BB.MinZ = 0.0f;
-    xFirstTest1BB.MinY = -2.0f * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
+    xFirstTest1BB.MinY = -2.0f * s_fAllowanceFromMetric;
     xFirstTest1BB.MaxY = 0.0f;
-    xFirstTest2BB.MaxZ = Sniper2_Actor_MoveTestsHandler::s_fObjectDetectionBoxesDepth;
+
+    xFirstTest2BB.MaxZ = s_fObjectDetectionBoxesDepth;
     xFirstTest2BB.MinZ = 0.0f;
-    xFirstTest2BB.MinY = -2.0f * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
+    xFirstTest2BB.MinY = -2.0f * s_fAllowanceFromMetric;
     xFirstTest2BB.MaxY = 0.0f;
-    if (!IsVolumeFree(xFirstTest1BB, xBoxPos, xMat, bEnvOnly == bEnvOnly, false, true)) {
-        if (!IsVolumeFree(xFirstTest2BB, xBoxPos, xMat, bEnvOnly == bEnvOnly, false, true)) {
-            return true;
-        }
+
+    if (!IsVolumeFree(xFirstTest1BB, xBoxPos, xMat, !bEnvOnly, false, true) && !IsVolumeFree(xFirstTest2BB, xBoxPos, xMat, !bEnvOnly, false, true))
+    {
+        return true;
     }
-    return false;
+    else
+    {
+        return false;
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x01722EF0
 bool Sniper2_Actor_MoveTestsHandler::IsInCoverExitInSituRegions()
@@ -5684,52 +5684,53 @@ bool Sniper2_Actor_MoveTestsHandler::CoverSizeVerification(Asura_Vector_3 &xCent
 
 
 // match: 0x017372A0
-// Sniper2_Actor_MoveTestsHandler::CoverFloorVerification
 void Sniper2_Actor_MoveTestsHandler::CoverFloorVerification(Asura_Vector_3 &xTargetPosition, const Asura_Vector_3 &xCoverNormal)
 {
-    Asura_Bounding_Box xFloorTestBB;
-    float fDisplacement;
     Asura_Matrix_3x3 xCoverOri;
     Asura_Maths::OrientationFromDirection(xCoverOri, xCoverNormal);
-    xFloorTestBB.MinX = -Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-    xFloorTestBB.MaxX = Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-    xFloorTestBB.MaxZ = Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-    xFloorTestBB.MinZ = -Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-    xFloorTestBB.MinY = -Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-    xFloorTestBB.MaxY = Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-    if (IsVolumeFree(xFloorTestBB, xTargetPosition, xCoverOri, true, false, true)) {
+
+    Asura_Bounding_Box xFloorTestBB;
+
+    xFloorTestBB.MinX = -s_fAllowanceFromMetric;
+    xFloorTestBB.MaxX = s_fAllowanceFromMetric;
+    xFloorTestBB.MaxZ = s_fAllowanceFromMetric;
+    xFloorTestBB.MinZ = -s_fAllowanceFromMetric;
+    xFloorTestBB.MinY = -s_fAllowanceFromMetric;
+    xFloorTestBB.MaxY = s_fAllowanceFromMetric;
+    if (IsVolumeFree(xFloorTestBB, xTargetPosition, xCoverOri, true, false, true))
+    {
         m_eCoverMoveType = SNIPER2_NONE;
         return;
     }
-    Asura_OBB xOBB(Sniper2_Actor_MoveTestsHandler::s_xCoverPosture, Asura_AMatrix3x3(xCoverOri));
+
+
+
+
+    Asura_OBB xOBB(s_xCoverPosture, Asura_AMatrix3x3(xCoverOri));
     Asura_AVector3 xStart(xTargetPosition);
-    Asura_AVector3 xDisplacement(0.0f, Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight, 0.0f);
+    xStart.SetY(xStart.GetY() - s_fCoverMinimumHeight / 2.0f);
+    Asura_AVector3 xDisplacement(0.0f, s_fCoverMinimumHeight, 0.0f);
     Asura_Physics_MovementQuery xMoveQuery(xStart, xDisplacement, xOBB, Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERESTACK, 4, true, false, false, false, true, false, 0xFFFFFFFF, 0xFFFFFFFF);
     xMoveQuery.SetHandleToIgnore(m_xOwnerPhysHandle);
     xMoveQuery.SetCollideWithStaticObjects(true);
-    xMoveQuery.SetFlagsToIgnore(Sniper2_Actor_MoveTestsHandler::s_usBaseFlagsIgnore);
+    xMoveQuery.SetFlagsToIgnore(s_usBaseFlagsIgnore);
     xMoveQuery.SetAllowCollisionsWithRenderMesh(false);
     xMoveQuery.SetCollideWithEnvironment(true);
+
     Asura_Physics_MovementQuery_Results xMoveResults(xMoveQuery);
-    fDisplacement = xMoveResults.GetAllowedDisplacement().Magnitude();
-    if (fDisplacement != 0.0f) {
-        if (fDisplacement != xDisplacement.Magnitude()) {
-            xTargetPosition.y = fDisplacement - Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight / 2.0f + xTargetPosition.y;
-        } else {
-            m_eCoverMoveType = SNIPER2_NONE;
-        }
+
+    float fDisplacement = xMoveResults.GetAllowedDisplacement().Magnitude();
+
+    if (fDisplacement != 0.0f && fDisplacement != xDisplacement.Magnitude() && !(xMoveResults.GetLastCollisonFaceFlags() & 0x2000))
+    {
+        xTargetPosition.y += fDisplacement - s_fCoverMinimumHeight / 2.0f;
+    }
+    else
+    {
+
+        m_eCoverMoveType = SNIPER2_NONE;
     }
 }
-
-
-
-
-
-
-
-
-
-
 // match: 0x017376D0
 // Sniper2_Actor_MoveTestsHandler::GetIncapacitatedPickupLeftOffsetVec
 Asura_Vector_3 Sniper2_Actor_MoveTestsHandler::GetIncapacitatedPickupLeftOffsetVec()
