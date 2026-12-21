@@ -91,11 +91,11 @@ void Axon_Behaviour_BTD_Blackboard::WriteToChunkStream(Asura_Chunk_Stream &xStre
     {
         xStream << true;
         m_pxBlackboard->WriteToChunkStream(xStream);
-
-        return;
     }
-    xStream << false;
-
+    else
+    {
+        xStream << false;
+    }
 }
 // match: 0x01843210
 void Axon_Behaviour_BTD_Blackboard::HandleParams(const Axon_BehaviourParams *pxParams)
@@ -153,11 +153,11 @@ void Axon_Behaviour_BTD_Blackboard::Update(const float fTimeslice)
     {
         SetFinished(GetChild()->IsFinished());
         SetInError(GetChild()->IsInError());
-
-        return;
     }
-    SetFinished(true);
-
+    else
+    {
+        SetFinished(true);
+    }
 }
 // match: 0x01843520
 Asura_Blackboard *Axon_Behaviour_BTD_Blackboard::GetBlackboard(const unsigned int uBlackboardTemplateHashID) const
@@ -232,6 +232,6 @@ void Axon_Behaviour_BTD_Blackboard::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 
 
 
-    Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 4098u, "D: %s", GetParams().GetName());
-    xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
+    Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002u, "D: %s", GetParams().GetName());
+    xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }

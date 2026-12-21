@@ -65,7 +65,7 @@ void Sniper2_Behaviour_BTA_PlayMove::ReadFromChunkStream(Asura_Chunk_Stream &xSt
     {
         ASURA_ASSERTF(false, "Sniper2_Behaviour_BTA_PlayMove::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
     }
-    else
+    else // RULE-EXCEPTION: R17, emits no code; without it the relocation CRC fails ($LN base +1, match.exe CRC solver); lines 68..71 have no line entries
     {
         return;
     }
@@ -85,7 +85,7 @@ void Sniper2_Behaviour_BTA_PlayMove::Deactivate()
 
 
 
-    Asura_ClientEntity_PhysicalObject *pxClientOwner = static_cast<Asura_ClientEntity_PhysicalObject *>(GetProjectBrain().GetClientActor());
+    Asura_ClientEntity_PhysicalObject *pxClientOwner = GetProjectBrain().GetClientActor();
     if (pxClientOwner == NULL)
     {
         return;

@@ -81,7 +81,7 @@ void Axon_Behaviour_BTA_PlaySoundEvent::RenderDebugInfo(Asura_Vector_2 &xTextPos
     Asura_String xSoundEventString;
 
     const Axon_BehaviourParams &xParams = GetParams();
-    if (xParams.IsBaseOrDerivativeOf(AXON_BEHAVIOUR_TYPE_BTA_PLAY_SOUND_EVENT))
+    if (xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTA_PLAY_SOUND_EVENT))
     {
 
         const Axon_BehaviourParams_BTA_PlaySoundEvent &xPSEParams = static_cast<const Axon_BehaviourParams_BTA_PlaySoundEvent &>(xParams);
@@ -118,15 +118,15 @@ void Axon_Behaviour_BTA_PlaySoundEvent::RenderDebugInfo(Asura_Vector_2 &xTextPos
     {
 
 
-        Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 4098u, "A: %s", GetParams().GetName());
-        xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
+        Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002u, "A: %s", GetParams().GetName());
+        xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
     }
     else
     {
 
 
-        Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 4098u, "A: %s - %s", GetParams().GetName(), xSoundEventString.GetString());
-        xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
+        Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002u, "A: %s - %s", GetParams().GetName(), xSoundEventString.GetString());
+        xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
     }
 }
 
@@ -169,7 +169,7 @@ bool Axon_Behaviour_BTA_PlaySoundEvent::Activate()
     }
 
     const Axon_BehaviourParams &xParams = GetParams();
-    if (!xParams.IsBaseOrDerivativeOf(AXON_BEHAVIOUR_TYPE_BTA_PLAY_SOUND_EVENT))
+    if (!xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTA_PLAY_SOUND_EVENT))
     {
         return false;
     }
