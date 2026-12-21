@@ -2740,3 +2740,756 @@ void Asura_GUIMenu_Widget_ListBox::FixForScrollbar()
         m_pxScrollBar->FixUpForScrollbar();
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00FDAC10
+void Asura_GUIMenu_Widget_ListBox::ClearAllEntries()
+{
+    m_uEntryCount = 0;
+}
+
+
+// match: 0x00FDAC60
+void Asura_GUIMenu_Widget_ListBox::AllocateEntryList(unsigned int uNewListSize)
+{
+    m_xEntryTemplateIndices.Clear();
+
+    Asura_GUIMenu_Widget_ListBoxEntry *pxList = new Asura_GUIMenu_Widget_ListBoxEntry[uNewListSize];
+    ASURA_ASSERT(pxList != NULL, "Asura_GUIMenu_Widget_ListBox::AllocateEntryList - Failed to allocate entry widgets");
+
+    for (unsigned int u = 0; u < uNewListSize; ++u)
+    {
+
+
+
+        if (!m_xEntryTemplateIndices.GetCapacity())
+        {
+            m_xEntryTemplateIndices.Reserve(GetMaxAllowedEntries());
+        }
+
+
+        const unsigned int uEntryTemplate = GetEntryTemplateIndexFromEntryIndex(u);
+        ASURA_ASSERT(uEntryTemplate < 255, "Expected value to fit in a char, but it doesn't");
+        m_xEntryTemplateIndices.PushBack(static_cast<unsigned char>(uEntryTemplate));
+
+        const Asura_GUIMenu_Widget_ListBoxEntry *pxTemplate = GetEntryTemplate(uEntryTemplate);
+
+        ASURA_ASSERT(pxTemplate, "Expected template");
+
+        Asura_GUIMenu_System::InitTypeInstance(ASURA_GUIMENU_TYPEID_WIDGET_LISTBOXENTRY, &pxList[u], pxTemplate->GetUnscaledLocalBounds(), true);
+        pxList[u].SetParentListBox(this);
+
+
+        pxList[u].CopyModifiers(*pxTemplate);
+        pxList[u].CopyAnimators(*pxTemplate);
+        pxList[u].SetScalingFlags(pxTemplate->GetScalingFlags());
+        pxList[u].SetPosMode(0, pxTemplate->GetPosMode(0));
+        pxList[u].SetPosMode(1, pxTemplate->GetPosMode(1));
+        pxList[u].CopySpecial(pxTemplate, Asura_GUIMenu_Root::COPY_DISP_CONDS);
+    }
+
+
+    DeallocateEntryList();
+
+
+    m_pxEntries = pxList;
+}
+
+
+// match: 0x00FDB140
+void Asura_GUIMenu_Widget_ListBox::DeallocateEntryList()
+{
+    if (m_pxEntries)
+    {
+        ClearAllEntries();
+
+        delete[] m_pxEntries;
+        m_pxEntries = NULL;
+    }
+}
+// match: 0x00FDB270
+void Asura_GUIMenu_Widget_ListBox::DeallocateEntryTemplates()
+{
+    while (!m_xEntryTemplates.IsEmpty())
+    {
+        delete *m_xEntryTemplates.GetFront();
+        m_xEntryTemplates.PopFront();
+    }
+}
+
+// match: 0x00FDB360
+Asura_GUIMenu_ConsoleCmd *Asura_GUIMenu_Widget_ListBox::GetPopulationFunctionForItem(unsigned int uItem)
+{
+    return m_xPopulationFunctionTree.GetDataByHash(uItem);
+}
+
+
+// match: 0x00FDB3C0
+Asura_GUIMenu_ConsoleCmd *Asura_GUIMenu_Widget_ListBox::AddPopulationFunction(unsigned int uItem)
+{
+    ASURA_ASSERTF(!m_xPopulationFunctionTree.GetDataByHash(uItem), "Population for item '%x' already exists.", uItem);
+    return m_xPopulationFunctionTree.AddNode(uItem);
+}
+
+
+// match: 0x00FDB4B0
+void Asura_GUIMenu_Widget_ListBox::RemovePopulationFunction(unsigned int uItem)
+{
+    m_xPopulationFunctionTree.DeleteNodeByHash(uItem);
+}
+
+
+// match: 0x00FDB510
+void Asura_GUIMenu_Widget_ListBox::RemapPopulationFunction(unsigned int uOldID, unsigned int uNewID)
+{
+    m_xPopulationFunctionTree.ReplaceHash(uOldID, uNewID);
+}
+
+// match: 0x00FDB580
+Asura_GUIMenu_ConsoleCmd *Asura_GUIMenu_Widget_ListBox::GetVisibilityFunctionForItem(unsigned int uItem)
+{
+    return m_xVisibilityFunctionTree.GetDataByHash(uItem);
+}
+
+
+// match: 0x00FDB5E0
+Asura_GUIMenu_ConsoleCmd *Asura_GUIMenu_Widget_ListBox::AddVisibilityFunction(unsigned int uItem)
+{
+    ASURA_ASSERTF(!m_xVisibilityFunctionTree.GetDataByHash(uItem), "Visibility for item '%x' already exists.", uItem);
+    return m_xVisibilityFunctionTree.AddNode(uItem);
+}
+
+
+// match: 0x00FDB6D0
+void Asura_GUIMenu_Widget_ListBox::RemoveVisibilityFunction(unsigned int uItem)
+{
+    m_xVisibilityFunctionTree.DeleteNodeByHash(uItem);
+}
+
+
+// match: 0x00FDB730
+void Asura_GUIMenu_Widget_ListBox::RemapVisibilityFunction(unsigned int uOldID, unsigned int uNewID)
+{
+    m_xVisibilityFunctionTree.ReplaceHash(uOldID, uNewID);
+}
+// match: 0x00FDB7A0
+const Asura_GUIMenu_Widget_ListBoxEntry *Asura_GUIMenu_Widget_ListBox::GetEntryTemplateFromEntryIndex(unsigned int uEntry) const
+{
+    return m_xEntryTemplates[GetEntryTemplateIndexFromEntryIndex(uEntry)];
+}
+// match: 0x00FDB810
+unsigned int Asura_GUIMenu_Widget_ListBox::GetEntryTemplateIndexFromEntryIndex(unsigned int uEntry) const
+{
+
+
+    char szEntry[8];
+    Asura_PrintfToBfr(szEntry, "%u", sizeof(szEntry), true, uEntry);
+
+    if (uEntry == m_uSelectedIndex)
+    {
+        if (!m_xSelectedTemplateLookupFunction.Execute(szEntry, EntryTemplateCallback))
+        {
+            if (!m_xTemplateLookupFunction.Execute(szEntry, EntryTemplateCallback))
+            {
+                s_uEntryTemplateCallbackResult = 0;
+            }
+        }
+    }
+    else
+    {
+        if (!m_xTemplateLookupFunction.Execute(szEntry, EntryTemplateCallback))
+        {
+            s_uEntryTemplateCallbackResult = 0;
+        }
+    }
+
+    if (s_uEntryTemplateCallbackResult >= m_xEntryTemplates.GetSize())
+    {
+        return 0;
+    }
+
+    return s_uEntryTemplateCallbackResult;
+}
+
+// match: 0x00FDB990
+const Asura_GUIMenu_Widget_ListBoxEntry *Asura_GUIMenu_Widget_ListBox::GetEntryTemplateFromEntryIndex_Cached(unsigned int uEntry) const
+{
+
+
+    if (uEntry < m_xEntryTemplateIndices.GetSize())
+    {
+        return GetEntryTemplate(m_xEntryTemplateIndices[uEntry]);
+    }
+    return GetDefaultEntryTemplate();
+}
