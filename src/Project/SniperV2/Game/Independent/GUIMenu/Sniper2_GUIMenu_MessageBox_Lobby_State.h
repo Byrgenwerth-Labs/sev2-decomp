@@ -14,7 +14,6 @@
 
 
 
-
 // vtable: 0x01A0FDF4
 // pdbx: 0x24926, 44 bytes, vtable 0x01A0FDF4
 class Sniper2_GUIMenu_MessageBox_Lobby_State : public Asura_GUIMenu_MessageBox {

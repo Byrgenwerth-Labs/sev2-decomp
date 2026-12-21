@@ -74,3 +74,11 @@ private:
     /* 0x003C */ float m_fTimer;
     static Asura_Hashed_List<Asura_ServerEntity_CutsceneController> s_xList;
 };
+
+
+
+
+
+
+// match: 0x016573F0
+inline const Asura_Hashed_List<Asura_ServerEntity_CutsceneController> *Asura_ServerEntity_CutsceneController::GetList() { return &s_xList; }
