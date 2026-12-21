@@ -13,11 +13,11 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    /* 0x0020 */ Axon_MetaValue m_xTurnTo;
-    /* 0x0040 */ unsigned int m_uMarkerHashID;
-    /* 0x0044 */ Axon_MetaValue m_xTolerance;
-    /* 0x0064 */ bool m_bExitOnAlignment;
-    /* 0x0065 */ bool m_bFlattenToLocalSpace;
+
+
+
+
+
 
 
 
@@ -43,6 +43,11 @@ public:
     virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
     // match: 0x01823820
     static const char *GetTypeNameStatic() { return "Turn To"; }
+    /* 0x0020 */ Axon_MetaValue m_xTurnTo;
+    /* 0x0040 */ unsigned int m_uMarkerHashID;
+    /* 0x0044 */ Axon_MetaValue m_xTolerance;
+    /* 0x0064 */ bool m_bExitOnAlignment;
+    /* 0x0065 */ bool m_bFlattenToLocalSpace;
 private:
     static const unsigned int uCURRENT_CHUNK_VERSION = 6;
 };

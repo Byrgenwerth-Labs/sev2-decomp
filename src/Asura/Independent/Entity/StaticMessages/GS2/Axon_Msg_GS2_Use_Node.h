@@ -19,17 +19,17 @@ public:
     unsigned int GetNodeGuid() const;
     void SetTeleportToNode(bool bVal);
     bool GetTeleportToNode() const;
-    bool GetMustCreateNewGS2Behaviour() const;
-    static unsigned int GetCurrentVersion();
-protected:
-    static void SetGS2UseNodeGuid(unsigned int);
-    static void SelectGS2UseNodeGuid();
-private:
-    /* 0x0000 */ unsigned int m_uNodeGuid;
-    /* 0x0004 */ bool m_bTeleportToNode;
-    /* 0x0005 */ bool m_bMustCreateNewGS2Behaviour;
-    static Axon_Msg_GS2_Use_Node *s_pxGS2UseNodeMessage;
-public:
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -57,4 +57,14 @@ public:
 
     // match: 0x01812690
     void SetMustCreateNewGS2Behaviour(bool bVal) { m_bMustCreateNewGS2Behaviour = bVal; }
+    bool GetMustCreateNewGS2Behaviour() const;
+    static unsigned int GetCurrentVersion();
+protected:
+    static void SetGS2UseNodeGuid(unsigned int);
+    static void SelectGS2UseNodeGuid();
+private:
+    /* 0x0000 */ unsigned int m_uNodeGuid;
+    /* 0x0004 */ bool m_bTeleportToNode;
+    /* 0x0005 */ bool m_bMustCreateNewGS2Behaviour;
+    static Axon_Msg_GS2_Use_Node *s_pxGS2UseNodeMessage;
 };
