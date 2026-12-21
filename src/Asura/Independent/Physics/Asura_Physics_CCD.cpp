@@ -329,8 +329,8 @@ static unsigned int ClipEdgeToPoly(const Asura_AVector3 *pxClipperVertices, cons
     }
     return uNumberOfClippedVertices;
 }
+
 // match: 0x010DE1B0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 static void ProjectVertexOntoEdge(const Asura_AVector3 &xVertex, const Asura_AVector3 *pxEdge, Asura_AVector3 &xProjectedVertex)
 {
     Asura_AVector3 xAlongEdge = pxEdge[1] - pxEdge[0];
