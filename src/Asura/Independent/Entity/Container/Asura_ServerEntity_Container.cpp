@@ -43,9 +43,6 @@
 
 
 
-
-
-
 #include "Entity/Container/Asura_ServerEntity_Container.h"
 #include "Entity/Container/Asura_ClientEntity_Container.h"
 #include "Entity/Container/Asura_ServerContainerInstance.h"
@@ -70,6 +67,9 @@
 #include "Entity/PhysicalObject/Asura_ServerEntity_PhysicalObject.h"
 #include "Entity/StaticMessages/PhysicalObject/Asura_Message_ApplyForce_Linear.h"
 #include "Entity/ASURA_ENTITY_EVENT.h"
+#include "Entity/Asura_Entity_Property.h"
+#include "Core/Asura_Any_Type.h"
+#include "Core/Asura_String.h"
 // match: 0x00F229F0
 Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Asura_WaypointBlockerLink &xData)
 {
@@ -1638,61 +1638,62 @@ void Asura_ServerEntity_Container::MakeClientUpdateMessage()
     }
 }
 
-#if 0
+
+
 // match: 0x00F29110
-// Asura_ServerEntity_Container::OnEntityActivateMessage
 void Asura_ServerEntity_Container::OnEntityActivateMessage()
 {
 
+    if (!m_bSentCreateMessages) {
+
+        MakeCreateMessage(999u, false);
+        m_bSentCreateMessages = true;
+
+    }
+    PARENT::OnEntityActivateMessage();
 
 
-
-
-
-
-
-
-    MakeCreateMessage(999u, false);
-    m_uContainerFlags = m_uContainerFlags | 1;
-    Asura_Entity_Server::OnEntityActivateMessage();
     UpdateWaypointLinkBlocksOnActiveChange(true);
 }
+
+
+
 // match: 0x00F291B0
-// Asura_ServerEntity_Container::OnEntityDeactivateMessage
 void Asura_ServerEntity_Container::OnEntityDeactivateMessage()
 {
 
-
-
     UpdateStoredConstraintData();
-    Asura_Entity_Server::OnEntityDeactivateMessage();
+
+    PARENT::OnEntityDeactivateMessage();
+
+
     UpdateWaypointLinkBlocksOnActiveChange(false);
 }
 // match: 0x00F29220
-// Asura_ServerEntity_Container::OnEntityActivate
 void Asura_ServerEntity_Container::OnEntityActivate()
 {
+    PARENT::OnEntityActivate();
 
-    Asura_Entity_Server::OnEntityActivate();
     if (GetBrain()) {
+
         SetBrainActive(true);
     }
 }
 // match: 0x00F29290
-// Asura_ServerEntity_Container::OnEntityDeactivate
 void Asura_ServerEntity_Container::OnEntityDeactivate()
 {
-
-
     if (GetBrain()) {
+
         SetBrainActive(false);
+
     }
-    Asura_Entity_Server::OnEntityDeactivate();
+    PARENT::OnEntityDeactivate();
 }
+
 // match: 0x00F29300
-// Asura_ServerEntity_Container::EnumerateProperties
 void Asura_ServerEntity_Container::EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const
 {
+    PARENT::EnumerateProperties(xEnumerator);
 
 
 
@@ -1700,6 +1701,7 @@ void Asura_ServerEntity_Container::EnumerateProperties(Asura_Ent_Prop_Enumerator
 
 
 
+    xEnumerator.Enumerate(0x2A6AF24, GetPosition(), 3u, 1u, "Position", "The base position of this container.");
 
 
 
@@ -1707,37 +1709,35 @@ void Asura_ServerEntity_Container::EnumerateProperties(Asura_Ent_Prop_Enumerator
 
 
 
+    xEnumerator.Enumerate(0x359CD9F5, GetOrientationQuat(), 3u, 1u, "Orientation", "The base orientation of this container.");
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    Asura_Entity::EnumerateProperties(xEnumerator);
-    xEnumerator.Enumerate(0x2A6AF24, Asura_Any_Type(GetPosition()), 3u, 1u, Asura_String("Position"), Asura_String("The base position of this container."));
-    xEnumerator.Enumerate(0x359CD9F5, Asura_Any_Type(GetOrientationQuat()), 3u, 1u, Asura_String("Orientation"), Asura_String("The base orientation of this container."));
     Asura_Matrix_3x3 xOrientM;
     GetOrientationQuat().ToMatrix(xOrientM);
-    xEnumerator.Enumerate(0xEDF9833F, Asura_Any_Type(xOrientM.GetColumn2()), 3u, 1u, Asura_String("Forward Vector"), Asura_String("The base forward vector of this container."));
-    xEnumerator.Enumerate(0x288598AB, Asura_Any_Type(xOrientM.GetColumn1()), 3u, 1u, Asura_String("Up Vector"), Asura_String("The base up vector of this container."));
-    xEnumerator.Enumerate(0x8EECF456, Asura_Any_Type(xOrientM.GetColumn0()), 3u, 1u, Asura_String("Right Vector"), Asura_String("The base right vector of this container."));
+
+
+
+
+
+
+    xEnumerator.Enumerate(0xEDF9833F, xOrientM.GetColumn2(), 3u, 1u, "Forward Vector", "The base forward vector of this container.");
+
+
+
+
+
+
+    xEnumerator.Enumerate(0x288598AB, xOrientM.GetColumn1(), 3u, 1u, "Up Vector", "The base up vector of this container.");
+
+
+
+
+
+
+    xEnumerator.Enumerate(0x8EECF456, xOrientM.GetColumn0(), 3u, 1u, "Right Vector", "The base right vector of this container.");
 }
+
+
+#if 0
 // match: 0x00F29730
 // Asura_ServerEntity_Container::FillOverrideStates
 unsigned int Asura_ServerEntity_Container::FillOverrideStates(Asura_Container_Create_Stream &xStream) const
