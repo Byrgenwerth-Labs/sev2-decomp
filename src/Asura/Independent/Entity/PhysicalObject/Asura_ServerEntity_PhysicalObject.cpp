@@ -37,10 +37,10 @@
 #include "Core/Axon_Messages.h"
 #include "Core/Asura_LOS.h"
 #include "Network/Asura_NetMsg.h"
+#include "Core/Asura_Any_Type.h"
+#include "Core/Asura_Hash.h"
+#include "Entity/PhysicalObject/Moves/Asura_Movement_System.h"
 #include "Entity/PhysicalObject/Asura_PhysicalObject_BrainInterface.h"
-
-
-
 
 
 
@@ -3009,4 +3009,128 @@ void Asura_ServerEntity_PhysicalObject::ForceClientUpdate()
 bool Asura_ServerEntity_PhysicalObject::IsBaseOrDerivativeOf(unsigned short usClassification) const
 {
     return usClassification == AsuraEntityClass_PhysicalObject ? true : PARENT::IsBaseOrDerivativeOf(usClassification);
+}
+// match: 0x00E3D4C0
+bool Asura_ServerEntity_PhysicalObject::GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const
+{
+    if (GetBrain() && GetBrain()->GetProperty(uProperty, xValue, xAdditionalData)) {
+
+        return true;
+    }
+
+    switch (uProperty) {
+
+
+    case 0xDCC2CB82:
+        xValue = IsDestructible();
+        return true;
+
+
+
+    case 0x727910FE:
+        xValue = IsDead();
+        return true;
+
+
+
+    case 0x02A6AF24: {
+        Asura_Vector_3 xPosition(GetPosition());
+
+        Asura_Hash_ID_Wrapper xMarkerPointWrapper(0);
+        if (xAdditionalData.CopyTo(xMarkerPointWrapper)) {
+
+            GetMarkerLocationFromHash(xMarkerPointWrapper, &xPosition, NULL, true, -1, false);
+        }
+
+        xValue = xPosition;
+
+        return true;
+    }
+
+
+    case 0x359CD9F5: {
+        Asura_Quat xOrientQ(GetOrientation());
+        xValue = xOrientQ;
+        return true;
+    }
+
+
+
+    case 0xEDF9833F:
+        xValue = GetOrientation().GetColumn2();
+        return true;
+
+
+
+
+    case 0x288598AB:
+        xValue = -GetOrientation().GetColumn1();
+        return true;
+
+
+
+
+    case 0x8EECF456:
+        xValue = GetOrientation().GetColumn0();
+        return true;
+
+
+
+    case 0xCFA6242C:
+        xValue = GetVelocity().Magnitude();
+        return true;
+
+
+
+    case 0x4E55459D:
+        xValue = GetHealth();
+        return true;
+
+
+
+    case 0xDCCBC4D2:
+        xValue = GetMaxHealth();
+        return true;
+
+
+
+    case 0x9F6F5F1D:
+        if (GetMaxHealth() > 0.0f) {
+
+            xValue = Asura_Maths::ClampToRange(GetHealth() / GetMaxHealth() * 100.0f, 0.0f, 100.0f);
+
+        } else {
+
+            xValue = 0.0f;
+        }
+        return true;
+
+
+
+    case 0xEFFAEBDC: {
+        Asura_ClientEntity_PhysicalObject *pxClientPhysObj = Asura_ClientEntity_PhysicalObject::FindEntity(GetGuid());
+        if (pxClientPhysObj && pxClientPhysObj->GetMovementSystem() && pxClientPhysObj->GetMovementSystem()->GetCurrentMove()) {
+
+            xValue = true;
+
+        } else {
+
+            xValue = false;
+        }
+        return true;
+    }
+    default:
+        break; }
+    return PARENT::GetProperty(uProperty, xValue, xAdditionalData);
+
+}
+// match: 0x00E3DCF0
+bool Asura_ServerEntity_PhysicalObject::SetProperty(const unsigned int uProperty, const Asura_Any_Type &xValueToSet, const Asura_Any_Type &xAdditionalData)
+{
+    if (GetBrain() && GetBrain()->SetProperty(uProperty, xValueToSet, xAdditionalData)) {
+
+        return true;
+    }
+
+    return PARENT::SetProperty(uProperty, xValueToSet, xAdditionalData);
 }
