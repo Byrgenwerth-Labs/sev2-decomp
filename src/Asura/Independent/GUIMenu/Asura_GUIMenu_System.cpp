@@ -3671,7 +3671,6 @@ Asura_GUIMenu_System::RenderUpdatePageData *Asura_GUIMenu_System::AddMenuPageToR
                 return pxData;
             }
 
-
             pxListElt = pxListElt->Next();
         }
     }
@@ -3681,48 +3680,49 @@ Asura_GUIMenu_System::RenderUpdatePageData *Asura_GUIMenu_System::AddMenuPageToR
     return pxData;
 }
 // match: 0x00FB9720
-// stop: incomplete: body not reconstructed
 void Asura_GUIMenu_System::RemoveMenuPageFromRenderUpdateList(Asura_GUIMenu_Menu_Page *pxPage, bool bForce)
 {
+    RenderUpdatePageData *pxData = FindMenuPageInRenderUpdateList(pxPage);
+
+
+    if (pxData != NULL) {
+
+
+        Asura_GUIMenu_Debug_Event_Log::RecordEvent(0xFFFFFFFF, "RemoveMenuPageFromRenderUpdateList (%s) Count = (%u)", pxPage->GetNameAsChar(), pxData->m_uActivationCount);
+
+
+
+
+
+        if (pxData->m_uActivationCount > 0) {
+
+            pxData->m_uActivationCount--;
+        }
+        if (bForce) {
+
+            pxData->m_uActivationCount = 0;
+        }
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00FB97E0
 Asura_GUIMenu_System::RenderUpdatePageData *Asura_GUIMenu_System::FindMenuPageInRenderUpdateList(const Asura_GUIMenu_Menu_Page *pxPage)
 {
-    Asura_GUIMenu_System::RenderUpdatePageData *pxData;
-    Asura_LinkList_It<Asura_GUIMenu_System::RenderUpdatePageData *> xRenderUpdateIter(Asura_GUIMenu_System::s_xRenderUpdateMenuPages, NULL);
+    Asura_LinkList_It<RenderUpdatePageData *> xRenderUpdateIter(s_xRenderUpdateMenuPages, NULL);
+
     while (!xRenderUpdateIter.Done()) {
-        xRenderUpdateIter.GetCurrent();
-        pxData = *xRenderUpdateIter.GetCurrent();
+
+        RenderUpdatePageData *pxData = *xRenderUpdateIter.GetCurrent();
+
         if (pxData->m_pxPage == pxPage) {
+
             return pxData;
         }
+
         xRenderUpdateIter.Next();
     }
 
     return NULL;
 }
-
-
-
 // match: 0x00FB98C0
 bool Asura_GUIMenu_System::IsMenuPageInRenderUpdateList(const Asura_GUIMenu_Menu_Page *pxPage)
 {
@@ -3732,141 +3732,141 @@ bool Asura_GUIMenu_System::IsMenuPageInRenderUpdateList(const Asura_GUIMenu_Menu
     return false;
 }
 
+
 // match: 0x00FB9920
-// stop: incomplete: body not reconstructed
 void Asura_GUIMenu_System::CleanUpRenderUpdateList()
 {
+    bool bChanges = false;
+
+    Asura_LinkList_It<RenderUpdatePageData *> xRenderIter(s_xRenderUpdateMenuPages, NULL);
+
+
+    while (!xRenderIter.Done()) {
+
+        RenderUpdatePageData *pxData = *xRenderIter.GetCurrent();
+
+
+        xRenderIter.Next();
+
+
+        if (pxData != NULL && pxData->m_uActivationCount == 0) {
+
+
+            Asura_GUIMenu_Debug_Event_Log::RecordEvent(0xFFFFFFFF, "CleanUpRenderUpdateList");
+
+            s_xRenderUpdateMenuPages.Remove(pxData);
+            s_pxRenderUpdateDataMempool->Deallocate(pxData);
+            bChanges = true;
+        }
+    }
+
+    if (bChanges == true) {
+
+        UpdateFocusedPageFromList();
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00FB9A60
-// stop: incomplete: body not reconstructed
 Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::FindFirstActiveRenderToTexturePage()
 {
-    return 0;
+    Asura_LinkList_ReverseIt<RenderUpdatePageData *> xRenderIter(s_xRenderUpdateMenuPages);
+
+    while (!xRenderIter.Done()) {
+
+        RenderUpdatePageData *pxData = *xRenderIter.GetCurrent();
+
+
+
+        if (pxData->m_bInitialised == true && pxData->m_uActivationCount > 0 && pxData->m_bHasBeenUpdatedAtLeastOnce == true) {
+
+            Asura_GUIMenu_Menu_Page *pxPage = pxData->m_pxPage;
+
+
+            if (pxPage != NULL && pxPage->IsRenderToTexture() == true && pxPage->WillRender() == true) {
+
+                return pxPage;
+            }
+        }
+
+        xRenderIter.Next();
+    }
+
+    return NULL;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00FB9BD0
-// stop: incomplete: body not reconstructed
 void Asura_GUIMenu_System::RenderFromList(bool bRenderToTexture)
 {
+    s_bDidGUIRenderAnythingThisFrame = false;
+
+    if (!bRenderToTexture) {
+
+        RenderDebugOutput();
+    }
+
+    Asura_LinkList_ReverseIt<RenderUpdatePageData *> xRenderIter(s_xRenderUpdateMenuPages);
+
+
+
+
+    bool bIgnoreRenderTargetFlag = false;
+    if (!bRenderToTexture && s_pxRenderTarget == NULL) {
+
+        bIgnoreRenderTargetFlag = true;
+    }
+
+
+
+
+
+
+
+
+
+    while (!xRenderIter.Done()) {
+
+        RenderUpdatePageData *pxData = *xRenderIter.GetCurrent();
+
+
+
+        if (pxData->m_bInitialised == true && pxData->m_uActivationCount > 0 && pxData->m_bHasBeenUpdatedAtLeastOnce == true) {
+
+            Asura_GUIMenu_Menu_Page *pxPage = pxData->m_pxPage;
+
+
+            if (pxPage != NULL && (bIgnoreRenderTargetFlag == true || pxPage->IsRenderToTexture() == bRenderToTexture)) {
+
+                if (pxPage->WillRender() == true) {
+
+                    s_bDidGUIRenderAnythingThisFrame = true;
+                    pxPage->Render(0xFFFFFFFF);
+                }
+
+
+                if (s_bRenderDebugBounds) {
+
+
+                    Asura_Render::FlushDisplay();
+
+                    pxPage->RenderDebugBounds();
+
+
+                    Asura_Render::FlushDisplay();
+                }
+            }
+        }
+
+
+        xRenderIter.Next();
+    }
+
+    if (!bRenderToTexture) {
+
+        RenderAnimatorInfo();
+
+        RenderFunctionalInfo();
+
+        CleanUpRenderUpdateList();
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00FB9DB0
 void Asura_GUIMenu_System::DebugNameBuilder(Asura_GUIMenu_Root *pxRoot, Asura_String &xStrName)
 {
@@ -4464,40 +4464,42 @@ void Asura_GUIMenu_System::RenderDebugOutput()
 // match: 0x00FBBF40
 void Asura_GUIMenu_System::UpdateFocusedPageFromList()
 {
-    Asura_GUIMenu_System::RenderUpdatePageData *pxData;
-    Asura_LinkList_It<Asura_GUIMenu_System::RenderUpdatePageData *> xUpdateIter(Asura_GUIMenu_System::s_xRenderUpdateMenuPages, NULL);
+
+    Asura_LinkList_It<RenderUpdatePageData *> xUpdateIter(s_xRenderUpdateMenuPages, NULL);
+
     while (!xUpdateIter.Done()) {
 
-        xUpdateIter.GetCurrent();
-        pxData = *xUpdateIter.GetCurrent();
+
+        RenderUpdatePageData *pxData = *xUpdateIter.GetCurrent();
 
 
 
-        if (pxData->m_bOpened && pxData->m_bInitialised) {
-            if (!Asura_GUIMenu_System::IsMenuPageDefered(pxData->m_pxPage)) {
-                if (pxData->m_pxPage->GetAllowedFocus()) {
-                    Asura_GUIMenu_System::SetFocusedMenuByID(pxData->m_pxPage->GetID());
-                    return;
-                }
-            }
+
+        if (pxData->m_bOpened == true && pxData->m_bInitialised == true && !IsMenuPageDefered(pxData->m_pxPage) && pxData->m_pxPage->GetAllowedFocus() == true) {
+
+
+            SetFocusedMenuByID(pxData->m_pxPage->GetID());
+            return;
         }
         xUpdateIter.Next();
     }
-    Asura_GUIMenu_System::SetFocusedMenuByID(0u);
-}
 
+    SetFocusedMenuByID(0);
+}
 
 // match: 0x00FBC0C0
 Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::GetNextFocusedPageFromList(Asura_GUIMenu_Menu_Page *pxPage)
 {
-    bool bMenuPageFound;
-    Asura_GUIMenu_System::RenderUpdatePageData *pxData;
-    Asura_LinkList_It<Asura_GUIMenu_System::RenderUpdatePageData *> xUpdateIter(Asura_GUIMenu_System::s_xRenderUpdateMenuPages, NULL);
-    bMenuPageFound = false;
+
+    Asura_LinkList_It<RenderUpdatePageData *> xUpdateIter(s_xRenderUpdateMenuPages, NULL);
+
+    bool bMenuPageFound = false;
     while (!xUpdateIter.Done()) {
-        xUpdateIter.GetCurrent();
-        pxData = *xUpdateIter.GetCurrent();
+
+
+        RenderUpdatePageData *pxData = *xUpdateIter.GetCurrent();
         if (!bMenuPageFound) {
+
             if (pxData->m_pxPage == pxPage) {
 
                 bMenuPageFound = true;
@@ -4506,13 +4508,10 @@ Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::GetNextFocusedPageFromList(Asura_
         } else {
 
 
-            if (pxData->m_bOpened && pxData->m_bInitialised) {
-                if (!Asura_GUIMenu_System::IsMenuPageDefered(pxData->m_pxPage)) {
-                    if (pxData->m_pxPage->GetAllowedFocus()) {
-                        return pxData->m_pxPage;
-                    }
-                }
-            }
+            if (pxData->m_bOpened == true && pxData->m_bInitialised == true && !IsMenuPageDefered(pxData->m_pxPage) && pxData->m_pxPage->GetAllowedFocus() == true)
+
+
+                return pxData->m_pxPage;
         }
         xUpdateIter.Next();
     }
@@ -4524,6 +4523,7 @@ Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::GetNextFocusedPageFromList(Asura_
 void Asura_GUIMenu_System::UpdateFromList(unsigned int uButtons)
 {
 }
+
 
 
 
@@ -4953,14 +4953,20 @@ void Asura_GUIMenu_System::DispatchMessageA(unsigned int uTo, unsigned int uFrom
 // match: 0x00FBD220
 bool Asura_GUIMenu_System::SuppressingInputOnAnyMenuPage()
 {
-    Asura_GUIMenu_System::RenderUpdatePageData *pxData;
-    Asura_LinkList_It<Asura_GUIMenu_System::RenderUpdatePageData *> xIter(Asura_GUIMenu_System::s_xRenderUpdateMenuPages, NULL);
+
+
+
+    Asura_LinkList_It<RenderUpdatePageData *> xIter(s_xRenderUpdateMenuPages, NULL);
+
     while (!xIter.Done()) {
-        xIter.GetCurrent();
-        pxData = *xIter.GetCurrent();
+
+
+        RenderUpdatePageData *pxData = *xIter.GetCurrent();
         if (pxData->m_pxPage->IsSuppressingInputWhileMenuCloses()) {
+
             return true;
         }
+
         xIter.Next();
     }
     return false;
@@ -4968,12 +4974,6 @@ bool Asura_GUIMenu_System::SuppressingInputOnAnyMenuPage()
 
 // data: 0x01BAB410
 Asura_GUIMenu_Debug_Event_Log::Event_Log_Entry Asura_GUIMenu_Debug_Event_Log::s_axLogEntry[20]; // dynamic initializer 0x018C6140
-
-
-
-
-
-
 
 
 
