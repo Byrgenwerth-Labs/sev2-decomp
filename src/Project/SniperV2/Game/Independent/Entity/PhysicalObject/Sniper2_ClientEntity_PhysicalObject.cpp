@@ -193,26 +193,90 @@ void Sniper2_ClientEntity_PhysicalObject::GetBulletImpactCamPreferredInitialDire
 
 
 
+// match: 0x0152F5E0
+// Sniper2_ClientEntity_PhysicalObject::ProcessClientUpdate
+void Sniper2_ClientEntity_PhysicalObject::ProcessClientUpdate(const Sniper2_Message_PhysicalObject_ClientUpdate *pxData, float fServerTime, bool bProcessPosAndOri)
+{
+    ASURA_ASSERT(pxData, "no data");
 
+    m_bIsDestructible = pxData->IsDestructible();
 
+    UpdateHealth(pxData->m_fHealth, fServerTime);
 
+    if (pxData->m_uBlueprintHashID && pxData->m_uBlueprintHashID != GetBlueprintHashID())
+    {
+        SetBlueprintHashID(pxData->m_uBlueprintHashID);
+        InitFromBlueprint();
+    }
 
+    if (!GetClientControlsSkinAndAnim())
+    {
+        if (pxData->m_uPhysicalObjectFlags & 0x10)
+        {
 
 
+        }
+        else
+        {
+            SetSkinAndAnimID(pxData->m_uShapeFileID, pxData->m_uAnimID, 0x10000, 0.0f, fServerTime);
 
+            Asura_Animation *pxAnim = GetSkinInstance().GetAnimation();
+            if (pxAnim)
+            {
+                pxAnim->SetParentEntity(GetGuid());
+            }
+        }
 
 
 
+        if (pxData->m_uPhysicalObjectFlags & 0x1)
+        {
+            GetSkinInstance().AddFlags(2);
+        }
+        else
+        {
+            GetSkinInstance().RemoveFlags(2);
+        }
 
+        if (pxData->m_uPhysicalObjectFlags & 0x20)
+        {
+            GetSkinInstance().AddFlags(4);
+        }
+        else
+        {
+            GetSkinInstance().RemoveFlags(4);
+        }
 
 
+        if (pxData->m_uPhysicalObjectFlags & 0x100)
+        {
+            GetSkinInstance().AddFlags(0x80);
+        }
+        else
+        {
+            GetSkinInstance().RemoveFlags(0x80);
+        }
 
+        if (pxData->m_uPhysicalObjectFlags & 0x800)
+        {
+            GetSkinInstance().AddFlags(0x200);
+        }
+        else
+        {
+            GetSkinInstance().RemoveFlags(0x200);
+        }
+    }
 
 
+    const bool bSkyboxObject = (pxData->m_uPhysicalObjectFlags & 0x80) != 0;
+    SetSkyboxObject(bSkyboxObject);
 
 
 
+    const bool bIgnoreForLOS = (GetSkyboxObject() || (pxData->m_uPhysicalObjectFlags & 0x1000)) ? 1 : 0;
+    SetIgnoreForLOS(bIgnoreForLOS);
 
+    m_bIgnoreForAIVisionLOS = (pxData->m_uPhysicalObjectFlags & 0x10000) ? true : false;
 
 
 
@@ -226,27 +290,76 @@ void Sniper2_ClientEntity_PhysicalObject::GetBulletImpactCamPreferredInitialDire
 
 
 
+    if (GetParentGuid() == ASURA_GUID_UNREGISTERED)
+    {
 
+        if (pxData->m_uPhysicalObjectFlags & 0x2)
+        {
 
 
 
 
 
 
+            if (!GetStaticDoneUpdate() || GetAnimChanged())
+            {
 
+                ProcessNewPositionAndOrientationData(pxData->m_xPosition, pxData->m_xOrientation, fServerTime);
+                Asura_Matrix_3x3 xOri;
+                pxData->m_xOrientation.ToMatrix(xOri);
+                if (GetSkinInstance().GetAnimation())
+                {
+                    GetSkinInstance().SetNewPosAndOri(pxData->m_xPosition, xOri);
+                }
 
+                SetStaticDoneUpdate(true);
+                SetAnimChanged(false);
+            }
+            else
+            {
+                m_bIsEntityCurrentlyMoving = false;
+            }
+        }
+        else if (bProcessPosAndOri)
+        {
 
+            ProcessNewPositionAndOrientationData(pxData->m_xPosition, pxData->m_xOrientation, fServerTime);
+        }
+    }
 
 
 
 
+    SetInvisibleByPhysicalFlag((pxData->m_uPhysicalObjectFlags & 0x40) != 0);
 
 
+    if (fServerTime > GetParentLinkServerTime())
+    {
+        if (GetParentGuid() != pxData->m_uParentGuid)
+        {
+            if (pxData->m_uParentGuid == ASURA_GUID_UNREGISTERED)
+            {
+                UnlinkFromParent(fServerTime);
+            }
+            else
+            {
 
+                LinkToParent(pxData->m_uParentGuid, pxData->m_uParentMarkerHashID, fServerTime, (pxData->m_uPhysicalObjectFlags & 0x4000) != 0);
+            }
+        }
+    }
 
 
 
+    if (pxData->m_bHasBrain)
+    {
+        if (GetMovementSystem() == NULL)
+        {
+            InitialiseMovementSystem();
+        }
 
+    }
+}
 
 
 
@@ -398,6 +511,111 @@ void Sniper2_ClientEntity_PhysicalObject::GetBulletImpactCamPreferredInitialDire
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0152FE70
+// Sniper2_ClientEntity_PhysicalObject::ProcessClientUpdate
+void Sniper2_ClientEntity_PhysicalObject::ProcessClientUpdate(const Sniper2_Message_ActorPhysicalObject_ClientUpdate *pxData, float fServerTime, bool bProcessPosAndOri)
+{
+    ASURA_ASSERT(pxData, "no data");
+
+    m_bIsDestructible = pxData->IsDestructible();
+
+    UpdateHealth(pxData->m_fHealth, fServerTime);
+
+
+    if (pxData->m_uBlueprintHashID && pxData->m_uBlueprintHashID != GetBlueprintHashID())
+    {
+        SetBlueprintHashID(pxData->m_uBlueprintHashID);
+        InitFromBlueprint();
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+    if (bProcessPosAndOri)
+    {
+        ProcessNewPositionAndOrientationData(pxData->m_xPosition, pxData->m_xOrientation, fServerTime);
+    }
+
+
+
+    if (fServerTime > GetParentLinkServerTime())
+    {
+        if (GetParentGuid() != pxData->m_uParentGuid)
+        {
+            if (pxData->m_uParentGuid == ASURA_GUID_UNREGISTERED)
+            {
+                UnlinkFromParent(fServerTime);
+            }
+            else
+            {
+
+                LinkToParent(pxData->m_uParentGuid, pxData->m_uParentMarkerHashID, fServerTime, (pxData->m_uPhysicalObjectFlags & 0x4000) != 0);
+            }
+        }
+    }
+}
 
 
 
