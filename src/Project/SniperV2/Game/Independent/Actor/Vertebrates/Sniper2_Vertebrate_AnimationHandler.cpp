@@ -5228,59 +5228,59 @@ bool Sniper2_Vertebrate_AnimationStatus::Pack(Asura_BitPacker &xBitPacker) const
     }
 }
 
+// match: 0x0175FEF0
+void Sniper2_Vertebrate_AnimationStatus::Unpack(Asura_BitUnpacker &xBitUnpacker) {
 
+    delete m_pxRootControllerStatus;
+    m_pxRootControllerStatus = NULL;
 
+    unsigned int uTemp;
+    Sniper2_Compression::UnpackUIntBits(xBitUnpacker, uTemp, 4u);
+    m_eMovementState = static_cast<Sniper2_MovementState>(uTemp);
+    Sniper2_Compression::UnpackUIntBits(xBitUnpacker, uTemp, 3u);
+    m_eAimingState = static_cast<Sniper2_AimingState>(uTemp);
+    Sniper2_Compression::UnpackUIntBits(xBitUnpacker, uTemp, 3u);
+    m_eCurrentSpeedGroupSlow = static_cast<Sniper2_MovementSpeed>(uTemp);
+    Sniper2_Compression::UnpackUIntBits(xBitUnpacker, uTemp, 3u);
+    m_eCurrentSpeedGroupFast = static_cast<Sniper2_MovementSpeed>(uTemp);
 
+    Sniper2_Compression::UnpackParametricFloat(xBitUnpacker, m_fCurrentBlendSpeed);
 
+    unsigned int uBlendRegion = m_auCurrentAnimBlendRegion[0];
+    if (uBlendRegion == 0xFFFFFFFFu) {
 
+        uBlendRegion = 4u;
+    }
+    Sniper2_Compression::UnpackUIntBits(xBitUnpacker, uBlendRegion, 3u);
+    uBlendRegion = m_auCurrentAnimBlendRegion[1];
+    if (uBlendRegion == 0xFFFFFFFFu) {
 
+        uBlendRegion = 4u;
+    }
+    Sniper2_Compression::UnpackUIntBits(xBitUnpacker, uBlendRegion, 3u);
 
+    unsigned int uAnimIndex = m_auCurrentACWAnimIndex[0];
+    if (uAnimIndex == 0xFFFFFFFFu) {
 
+        uAnimIndex = 5u;
+    }
+    Sniper2_Compression::UnpackUIntBits(xBitUnpacker, uAnimIndex, 3u);
+    uAnimIndex = m_auCurrentACWAnimIndex[1];
+    if (uAnimIndex == 0xFFFFFFFFu) {
 
+        uAnimIndex = 5u;
+    }
+    Sniper2_Compression::UnpackUIntBits(xBitUnpacker, uAnimIndex, 3u);
 
+    bool bHasRootGroup;
+    Sniper2_Compression::UnpackBool(xBitUnpacker, bHasRootGroup);
 
+    if (bHasRootGroup) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        m_pxRootControllerStatus = new Sniper2_AnimState_ControllerGroup;
+        m_pxRootControllerStatus->Unpack(xBitUnpacker);
+    }
+}
 
 
 
