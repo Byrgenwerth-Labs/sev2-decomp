@@ -1430,34 +1430,34 @@ bool Asura_ClientEntity_Container::LOSTest(const Asura_LOS_InputData *pxInput, A
 
 
 
-#if 0
 
 // match: 0x00ECE0D0
-// Asura_ClientEntity_Container::SetInputState
 bool Asura_ClientEntity_Container::SetInputState(const Asura_Container_InputState &xInputState, float fServerTime)
 {
-    // pdbx: partial lift (8 of 39 instructions unrecognised)
     if (m_fStateTimeStamp > fServerTime) {
+
         return false;
     }
+
     m_fStateTimeStamp = fServerTime;
+
     if (m_xInputState != xInputState) {
 
 
         m_xInputState = xInputState;
 
-        // unrec +0x0076: mov ecx, dword ptr [eax + 4]
-        // unrec +0x0079: mov edx, dword ptr [ecx + 4]
-        // unrec +0x007F: lea ecx, [eax + edx + 4]
-        // unrec +0x0083: call 0xae9578
-        // unrec +0x0088: movzx ecx, al
-        // unrec +0x008B: test ecx, ecx
-        // unrec +0x008D: je 0xece169
-        CreateInstance();
-        // unrec +0x0097: jmp 0xece171
+        if (IsEntityActive()) {
 
-        DestroyInstance();
 
+            CreateInstance();
+
+        } else {
+
+
+
+
+            DestroyInstance();
+        }
         return true;
     }
 
@@ -1468,134 +1468,134 @@ bool Asura_ClientEntity_Container::SetInputState(const Asura_Container_InputStat
 
 
 
+
 // match: 0x00ECE1C0
-// Asura_ClientEntity_Container::ProcessOverrideStates
 void Asura_ClientEntity_Container::ProcessOverrideStates(unsigned int uNumOverrideStates, Asura_Container_Create_Stream &xStream, float fServerTime)
 {
-    // pdbx: partial lift (11 of 54 instructions unrecognised)
-    bool bChanged;
-    unsigned int u;
-    Asura_Message_Container_OverrideState xData;
-    bChanged = false;
-    u = 0u;
-    for (; u < uNumOverrideStates; u = u + 1) {
+    bool bChanged = false;
+
+    for (unsigned int u = 0; u < uNumOverrideStates; ++u) {
+
+        Asura_Message_Container_OverrideState xData;
         xStream >> xData;
+
         Asura_Container_OverrideFlags xFlags(xData.m_uStateOverrideFlags);
+
         xFlags.SetSticky();
 
-        // unrec +0x0077: call 0xaf279a
-        // unrec +0x007C: movzx eax, al
-        // unrec +0x007F: test eax, eax
-        // unrec +0x0081: je 0xece247
-        bChanged = true;
-    }
-    if (bChanged) {
-        // unrec +0x0094: mov ecx, dword ptr [eax + 4]
-        // unrec +0x0097: mov edx, dword ptr [ecx + 4]
-        // unrec +0x009D: lea ecx, [eax + edx + 4]
-        // unrec +0x00A1: call 0xae9578
-        // unrec +0x00A6: movzx ecx, al
-        // unrec +0x00A9: test ecx, ecx
-        // unrec +0x00AB: je 0xece289
-        if (m_pxInstance != NULL) {
-            CreateInstance();
-            ProcessStateChange();
+        if (OverrideInputState(xData.m_uUniqueID, xData.m_auStateHash, xFlags, fServerTime)) {
+
+            bChanged = true;
         }
     }
-} // pdbx: the closing brace's line entry is line 1499
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::ProcessOverrideState is line 1504, but line 1505 is the first free one
-// match: 0x00ECE430
-// Asura_ClientEntity_Container::ProcessOverrideState
-void Asura_ClientEntity_Container::ProcessOverrideState(const Asura_Message_Container_OverrideState *pxOverrideData, float fServerTime)
-{
-    // pdbx: partial lift (7 of 48 instructions unrecognised)
-    bool bChanged;
-    const Asura_Message_Container_OverrideState &xData;
-    if (pxOverrideData == NULL) {
-        return;
-    }
-    if (m_pxInstance == NULL) {
-        return;
-    }
-    bChanged = false;
-    xData = *pxOverrideData;
-    Asura_Container_OverrideFlags xFlags(xData.m_uStateOverrideFlags);
-    if (OverrideInputState(xData.m_uUniqueID, &xData.m_auStateHash, xFlags, fServerTime)) {
-        bChanged = true;
-    }
-    if (bChanged) {
-        // unrec +0x008B: mov ecx, dword ptr [eax + 4]
-        // unrec +0x008E: mov edx, dword ptr [ecx + 4]
-        // unrec +0x0094: lea ecx, [eax + edx + 4]
-        // unrec +0x0098: call 0xae9578
-        // unrec +0x009D: movzx ecx, al
-        // unrec +0x00A0: test ecx, ecx
-        // unrec +0x00A2: je 0xece4e4
+
+    if (bChanged && IsEntityActive() && m_pxInstance != NULL) {
+
+
         CreateInstance();
+
         ProcessStateChange();
     }
-} // pdbx: the closing brace's line entry is line 1524
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::OverrideInputState is line 1536, but line 1537 is the first free one
+}
+
+
+// match: 0x00ECE430
+void Asura_ClientEntity_Container::ProcessOverrideState(const Asura_Message_Container_OverrideState *pxOverrideData, float fServerTime)
+{
+    if (pxOverrideData == NULL) return;
+    if (m_pxInstance == NULL) return;
+
+    bool bChanged = false;
+
+    const Asura_Message_Container_OverrideState &xData = *pxOverrideData;
+    Asura_Container_OverrideFlags xFlags(xData.m_uStateOverrideFlags);
+    if (OverrideInputState(xData.m_uUniqueID, xData.m_auStateHash, xFlags, fServerTime)) {
+
+        bChanged = true;
+    }
+
+    if (bChanged && IsEntityActive()) {
+
+
+        CreateInstance();
+
+        ProcessStateChange();
+    }
+}
+
+
+
+
+
+
+
+
+
 // match: 0x00ECE570
-// Asura_ClientEntity_Container::OverrideInputState
 bool Asura_ClientEntity_Container::OverrideInputState(const unsigned int uUniqueID, const unsigned int *puStateHash, const Asura_Container_OverrideFlags &xStateOverrideFlags, const float fServerTime)
 {
-    const bool bChanged;
-    Asura_ClientContainerInstance_Collection *const pxCollection;
-    const unsigned int uNumInputs;
-    const Asura_Container_InputState &xOldInputState;
-    unsigned int u;
-    if (uUniqueID == -1) {
+    if (uUniqueID == uASURA_CONTAINER_UNIQUE_ID_INVALID) {
+
         return false;
     }
-    if (m_pxInstance == NULL) {
-        return false;
-    }
-    pxCollection = m_pxInstance->FindFromUniqueID_Collection(uUniqueID);
+
+    if (m_pxInstance == NULL) return false;
+    Asura_ClientContainerInstance_Collection *const pxCollection = m_pxInstance->FindFromUniqueID_Collection(uUniqueID);
     ASURA_ASSERT(pxCollection, "Null container collection pointer in OverrideInputState");
-    if (pxCollection == NULL) {
-        return false;
-    }
-    xOldInputState = pxCollection->GetCurrentState();
-    uNumInputs = xOldInputState.GetNumInputs();
+    if (!pxCollection) return false;
+
+    const Asura_Container_InputState &xOldInputState = pxCollection->GetCurrentState();
+    const unsigned int uNumInputs = xOldInputState.GetNumInputs();
+
+
     Asura_Container_InputState xNewInputState;
     xNewInputState.SetNumInputs(uNumInputs);
-    u = 0u;
-    for (; u < 8u; u = u + 1) {
+    for (unsigned int u = 0; u < uASURA_MAX_NUM_CONTAINER_INPUTS; ++u) {
+
         xNewInputState.SetStateHash(u, puStateHash[u]);
     }
+
+
     Asura_Container_InputStateWithOverride xNewOverrideState(pxCollection->GetCurrentState(), pxCollection->GetInputStateOverrideFlags());
-    bChanged = xNewOverrideState.MergeOverride(xNewInputState, xStateOverrideFlags);
+    const bool bChanged = xNewOverrideState.MergeOverride(xNewInputState, xStateOverrideFlags);
     if (bChanged) {
+
+
         pxCollection->SetInputStateOverride(xNewOverrideState);
     }
+
     return bChanged;
-} // pdbx: the closing brace's line entry is line 1568
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::SetHealth is line 1575, but line 1573 is the first free one
+}
+
+
+
+
 // match: 0x00ECE930
-// Asura_ClientEntity_Container::SetHealth
 void Asura_ClientEntity_Container::SetHealth(unsigned int uUniqueID, float fHealth, float fServerTime)
 {
-    // pdbx: partial lift (1 of 75 instructions unrecognised)
-    Asura_ClientContainerInstance_Health *pxHealthInstance;
-    const float fOldHealthPercent;
-    const float fNewHealthPercent;
-    Asura_ClientContainerInstance_Collection *pxParent;
+
     if (!m_xFloatParamStorage.Add(uUniqueID, fHealth, fServerTime)) {
+
         return;
     }
-    if (m_pxInstance == NULL) {
-        return;
-    }
-    pxHealthInstance = m_pxInstance->FindFromUniqueID_Health(uUniqueID);
-    if (pxHealthInstance != NULL) {
-        fOldHealthPercent = pxHealthInstance->GetHealthPercent();
+
+    if (m_pxInstance == NULL) return;
+
+    Asura_ClientContainerInstance_Health *pxHealthInstance = m_pxInstance->FindFromUniqueID_Health(uUniqueID);
+    if (pxHealthInstance) {
+
+        const float fOldHealthPercent = pxHealthInstance->GetHealthPercent();
         pxHealthInstance->SetParam(fHealth);
-        fNewHealthPercent = pxHealthInstance->GetHealthPercent();
+        const float fNewHealthPercent = pxHealthInstance->GetHealthPercent();
+
+
         if (pxHealthInstance->HasDamageOverrideChanged(fOldHealthPercent, fNewHealthPercent)) {
+
             Asura_Container_System::SetDoingDamageOverrideChange(true);
-            pxParent = pxHealthInstance->GetParentCollection();
-            if (pxParent != NULL) {
+
+
+            Asura_ClientContainerInstance_Collection *pxParent = pxHealthInstance->GetParentCollection();
+            if (pxParent) {
 
                 pxParent->SetInputStateOverrideStickyFlag();
             }
@@ -1610,10 +1610,10 @@ void Asura_ClientEntity_Container::SetHealth(unsigned int uUniqueID, float fHeal
         }
     }
 
-    // unrec +0x0106: je 0xecea4d
+    if (m_bHasHealthInstances) {
 
-    m_uFlags = m_uFlags & 0xFFFFFFF7;
-
+        m_bIsDamageableInitialised = false;
+    }
 }
 
 
@@ -1622,7 +1622,7 @@ void Asura_ClientEntity_Container::SetHealth(unsigned int uUniqueID, float fHeal
 
 
 
-
+#if 0
 
 // match: 0x00ECEE40
 // Asura_Container_ClientFunctor_RestoreHealth::Asura_Container_ClientFunctor_RestoreHealth
