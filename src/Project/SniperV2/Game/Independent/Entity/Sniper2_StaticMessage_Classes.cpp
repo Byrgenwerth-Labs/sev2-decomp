@@ -1593,8 +1593,11 @@ void Sniper2_Message_Remove_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Str
 {
     unsigned int uVersion;
     xStream >> uVersion;
+
     if (uVersion == 0u) {
+
         xStream >> m_uPromptID;
+
         if (m_uPromptID >= 9u) {
 
             m_uPromptID = m_uPromptID + 1;
@@ -1611,9 +1614,9 @@ void Sniper2_Message_Remove_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Str
                 m_uPromptID = m_uPromptID + 2;
             }
         }
-        return;
     }
-    if (uVersion == 1u) {
+    else if (uVersion == 1u) {
+
         xStream >> m_uPromptID;
 
 
@@ -1630,18 +1633,15 @@ void Sniper2_Message_Remove_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Str
                 m_uPromptID = m_uPromptID + 2;
             }
         }
-        return;
     }
-    if (uVersion == 2u) {
+    else if (uVersion == 2u) {
+
         xStream >> m_uPromptID;
     }
 }
 // pdbx: overlap: the first line entry of Sniper2_Message_Auto_Tag::Initialise is line 1644, but line 1641 is the first free one
-
-
 // match: 0x015131E0
-void Sniper2_Message_Auto_Tag::Initialise(Asura_StaticMessage *pxMessage)
-{
+void Sniper2_Message_Auto_Tag::Initialise(Asura_StaticMessage *pxMessage) {
 } // pdbx: the closing brace's line entry is line 1645
 // pdbx: overlap: the first line entry of Sniper2_Message_Auto_Tag::WriteToChunkStream is line 1648, but line 1647 is the first free one
 // match: 0x01513220
@@ -1818,19 +1818,19 @@ void Sniper2_Message_LockZoom::ReadFromChunkStream(Asura_Chunk_Stream &xStream, 
 {
     unsigned int uVersion;
     xStream >> uVersion;
+
     xStream >> m_uTarget;
     xStream >> m_fCone;
     if (uVersion >= 1u) {
+
         xStream >> m_bLockCamera;
-        return;
+
+    } else {
+
+        m_bLockCamera = false;
     }
-    m_bLockCamera = false;
 
 }
-
-
-
-
 
 
 
@@ -1905,9 +1905,9 @@ void Sniper2_Message_UnlockZoom::ReadFromChunkStream(Asura_Chunk_Stream &xStream
     unsigned int uVersion;
     xStream >> uVersion;
 } // pdbx: the closing brace's line entry is line 1907
+
+
 // pdbx: overlap: the first line entry of Sniper2_Message_GiveWeapon::Initialise is line 1913, but line 1911 is the first free one
-
-
 // match: 0x01513900
 void Sniper2_Message_GiveWeapon::Initialise(Asura_StaticMessage *pxMessage)
 {
@@ -2189,8 +2189,8 @@ void Sniper2_Message_SetBulletCamOverrideBlueprint::WriteToChunkStream(Asura_Chu
     xStream << 0u;
     xStream << m_uOverrideBlueprint;
 } // pdbx: the closing brace's line entry is line 2192
-// pdbx: overlap: the first line entry of Sniper2_Message_SetBulletCamOverrideBlueprint::ReadFromChunkStream is line 2196, but line 2195 is the first free one
 
+// pdbx: overlap: the first line entry of Sniper2_Message_SetBulletCamOverrideBlueprint::ReadFromChunkStream is line 2196, but line 2195 is the first free one
 // match: 0x01514040
 void Sniper2_Message_SetBulletCamOverrideBlueprint::ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage)
 {
@@ -2200,6 +2200,7 @@ void Sniper2_Message_SetBulletCamOverrideBlueprint::ReadFromChunkStream(Asura_Ch
         xStream >> m_uOverrideBlueprint;
     }
 } // pdbx: the closing brace's line entry is line 2204
+
 // pdbx: globals the PDB places in Sniper2_StaticMessage_Classes.obj (their lines are not recorded):
 //   0x019DC644  const unsigned int uASURA_MAX_NUM_CONTAINER_INPUTS;
 //   0x019DC648  const float fASURA_PFX_PHYSICS_FRAMERATE;
