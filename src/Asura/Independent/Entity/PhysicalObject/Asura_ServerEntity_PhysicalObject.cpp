@@ -821,48 +821,129 @@ void Asura_ServerEntity_PhysicalObject::WriteToChunkStream(Asura_Chunk_Stream &x
 
 
 }
+// match: 0x00E34E30
+void Asura_ServerEntity_PhysicalObject::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+{
+    unsigned int uVersion;
+    Asura_Vector_3 xPosition;
+    Asura_Quat xOrientation;
+    Asura_Vector_3 xVelocity;
+    Asura_Vector_3 xAngVelocity;
+    bool bIsAsleep;
 
 
+    xStream >> uVersion;
 
 
+    PARENT::ReadFromChunkStream(xStream);
 
 
 
 
+    if (uVersion >= 22) {
 
+        xStream >> xPosition;
+        xStream >> xOrientation;
+        xStream >> xVelocity;
+        xStream >> xAngVelocity;
+        xStream >> bIsAsleep;
 
+        xStream >> m_fHealth;
+        xStream >> m_fMaxHealth;
+        if (uVersion <= 22) {
 
+            unsigned int uOldFileID;
+            xStream >> uOldFileID;
+        }
 
 
 
+        int iNumSavedSkins;
+        xStream >> iNumSavedSkins;
 
+        const int iNumSkinsToLoad = Asura_Maths::Min(iNumSavedSkins, ASURA_ANIMATION_SKIN_COUNT);
+        for (int i = 0; i < iNumSkinsToLoad; i++) {
 
+            xStream >> m_auSkinID[i];
+        }
 
+        for (int i = iNumSkinsToLoad; i < iNumSavedSkins; i++) {
 
+            unsigned int uTempSkinID;
+            xStream >> uTempSkinID;
+            ASURA_ASSERT(uTempSkinID == 0, "Entity was saved out using more skins than is currently allowed , and one of the excess skins was being used.");
+        }
 
+        xStream >> m_uAnimID;
+        if (uVersion <= 22) {
 
+            unsigned int uOldAnimFileID;
+            xStream >> uOldAnimFileID;
+        }
+        xStream >> m_iAnimFlags;
+        if (uVersion < 25) {
 
+            ConvertOldAnimFlags();
+        }
+        xStream >> m_iBBIndex;
 
+        Asura_ReadFromStream_Bitfield_Wrapper<unsigned int> xFlagsBitfield(m_uFlags);
+        xStream >> xFlagsBitfield;
 
+        m_bBlockedLinks = false;
+        xStream >> m_uPhysicalObjectFlags;
+        xStream >> m_fAnimTimer;
+        xStream >> m_sTextureAnimationSpeed;
+        xStream >> m_ucTextureAnimationSequence;
+        xStream >> m_uNumLinksToBlock;
+        xStream >> m_fAnimEndTime;
 
+        xStream.Skip4BytePadding();
 
+        delete[] m_pxLinksToBlock;
+        m_pxLinksToBlock = new Asura_AI_NavConnection_Index[m_uNumLinksToBlock];
+        for (unsigned int u = 0; u < m_uNumLinksToBlock; u++) {
 
+            xStream >> m_pxLinksToBlock[u].m_usWaypointIndex;
+            xStream >> m_pxLinksToBlock[u].m_usConnectionIndex;
+        }
 
+        if (m_bHasBrain) {
 
 
 
 
 
 
+            if (GetBrain()) {
 
+                GetBrain()->ReadFromChunkStream(xStream);
 
+            } else {
 
+                CreateAndInitialiseBrain();
+                ASURA_ASSERT(GetBrain(), "Asura_ServerEntity_PhysicalObject::ReadFromChunkStream - no brain - we will not read all of our chunk data");
+                if (GetBrain()) {
 
+                    GetBrain()->ReadFromChunkStream(xStream);
+                }
+            }
 
+        } else {
 
+            ShutdownAndDestroyBrain();
+        }
 
+        xStream >> m_iNumCustomEvents;
+        if (m_iNumCustomEvents > 0) {
 
+            m_pxCustomEvents = new Asura_PhysicalObjectCustomEvent[m_iNumCustomEvents];
+            for (int iCustomEvent = 0; iCustomEvent < m_iNumCustomEvents; iCustomEvent++) {
 
+                xStream >> m_pxCustomEvents[iCustomEvent].m_uNameHash;
+                m_pxCustomEvents[iCustomEvent].m_xMessageBlock.ReadFromChunkStream(xStream, uVersion < 24);
+            }
+        }
 
 
 
@@ -876,121 +957,382 @@ void Asura_ServerEntity_PhysicalObject::WriteToChunkStream(Asura_Chunk_Stream &x
 
 
 
+        int iDummy;
+        xStream >> iDummy;
+        if (iDummy > 0) {
 
+            for (int iName = 0; iName < iDummy; iName++) {
 
+                Asura_String xDummyName;
 
+                xStream >> xDummyName;
+                unsigned int uDummyID; xStream >> uDummyID;
+            }
 
+        }
 
+        if (uVersion >= 28) {
 
+            bool bRandomiseAnimTimer = false;
+            xStream >> bRandomiseAnimTimer;
 
 
 
 
+            if (bRandomiseAnimTimer) {
 
 
+                m_fAnimTimer = Asura_Random::GetFloat(0.0f, 10.0f);
+            }
+        }
 
 
+    } else
+    if (uVersion == 21) {
 
 
+        xStream >> xPosition;
+        xStream >> xOrientation;
+        xStream >> xVelocity;
+        xStream >> xAngVelocity;
+        xStream >> bIsAsleep;
 
+        xStream >> m_fHealth;
+        xStream >> m_fMaxHealth;
+        unsigned int uDummy; xStream >> uDummy;
 
 
 
+        int iNumSavedSkins;
+        xStream >> iNumSavedSkins;
 
+        const int iNumSkinsToLoad = Asura_Maths::Min(iNumSavedSkins, ASURA_ANIMATION_SKIN_COUNT);
+        for (int i = 0; i < iNumSkinsToLoad; i++) {
 
+            xStream >> m_auSkinID[i];
+        }
 
+        for (int i = iNumSkinsToLoad; i < iNumSavedSkins; i++) {
 
+            unsigned int uTempSkinID;
+            xStream >> uTempSkinID;
+            ASURA_ASSERT(uTempSkinID == 0, "Entity was saved out using more skins than is currently allowed , and one of the excess skins was being used.");
+        }
 
+        xStream >> m_uAnimID;
+        xStream >> uDummy;
 
+        xStream >> m_iAnimFlags;
+        ConvertOldAnimFlags();
 
+        xStream >> m_iBBIndex;
 
+        Asura_ReadFromStream_Bitfield_Wrapper<unsigned int> xFlagsBitfield(m_uFlags);
+        xStream >> xFlagsBitfield;
 
+        m_bBlockedLinks = false;
+        xStream >> m_uPhysicalObjectFlags;
+        xStream >> m_fAnimTimer;
+        xStream >> m_sTextureAnimationSpeed;
+        xStream >> m_ucTextureAnimationSequence;
+        xStream >> m_uNumLinksToBlock;
+        xStream >> m_fAnimEndTime;
 
+        xStream.Skip4BytePadding();
 
+        delete[] m_pxLinksToBlock;
+        m_pxLinksToBlock = new Asura_AI_NavConnection_Index[m_uNumLinksToBlock];
+        for (unsigned int u = 0; u < m_uNumLinksToBlock; u++) {
 
+            xStream >> m_pxLinksToBlock[u].m_usWaypointIndex;
+            xStream >> m_pxLinksToBlock[u].m_usConnectionIndex;
+        }
 
+        if (m_bHasBrain) {
 
 
 
+            ASURA_ASSERT(GetBrain(), "Asura_ServerEntity_PhysicalObject::ReadFromChunkStream - no brain - we will not read all of our chunk data");
+            if (GetBrain()) {
 
+                GetBrain()->ReadFromChunkStream(xStream);
+            }
 
+        } else {
 
+            ShutdownAndDestroyBrain();
+        } } else
 
+    if (uVersion == 20) {
 
 
+        xStream >> xPosition;
+        xStream >> xOrientation;
+        xStream >> xVelocity;
+        xStream >> xAngVelocity;
+        xStream >> bIsAsleep;
 
+        xStream >> m_fHealth;
+        xStream >> m_fMaxHealth;
+        unsigned int uDummy; xStream >> uDummy;
+        xStream >> m_auSkinID[0];
+        xStream >> m_uAnimID;
+        xStream >> uDummy;
+        xStream >> m_iAnimFlags;
+        ConvertOldAnimFlags();
+        xStream >> m_iBBIndex;
 
+        Asura_ReadFromStream_Bitfield_Wrapper<unsigned int> xFlagsBitfield(m_uFlags);
+        xStream >> xFlagsBitfield;
 
+        m_bBlockedLinks = false;
+        xStream >> m_uPhysicalObjectFlags;
+        xStream >> m_fAnimTimer;
+        xStream >> m_sTextureAnimationSpeed;
+        xStream >> m_ucTextureAnimationSequence;
+        xStream >> m_uNumLinksToBlock;
+        xStream >> m_fAnimEndTime;
 
+        xStream.Skip4BytePadding();
 
+        delete[] m_pxLinksToBlock;
+        m_pxLinksToBlock = new Asura_AI_NavConnection_Index[m_uNumLinksToBlock];
+        for (unsigned int u = 0; u < m_uNumLinksToBlock; u++) {
 
+            xStream >> m_pxLinksToBlock[u].m_usWaypointIndex;
+            xStream >> m_pxLinksToBlock[u].m_usConnectionIndex;
+        }
 
+        if (m_bHasBrain) {
 
 
 
+            ASURA_ASSERTF(GetBrain(), "Asura_ServerEntity_PhysicalObject::ReadFromChunkStream - no brain - we will not read all of our chunk data. Guid %u, ParentGuid %u", GetGuid(), GetParentGuid());
+            if (GetBrain()) {
 
+                GetBrain()->ReadFromChunkStream(xStream);
+            }
 
+        } else {
 
+            ShutdownAndDestroyBrain();
+        } } else
 
+    if (uVersion == 19) {
 
 
+        xStream >> xPosition;
+        xStream >> xOrientation;
+        xStream >> xVelocity;
+        xStream >> xAngVelocity;
+        xStream >> bIsAsleep;
 
+        xStream >> m_fHealth;
+        xStream >> m_fMaxHealth;
+        unsigned int uDummy; xStream >> uDummy;
+        xStream >> m_auSkinID[0];
+        xStream >> m_uAnimID;
+        xStream >> uDummy;
+        xStream >> m_iAnimFlags;
+        ConvertOldAnimFlags();
+        xStream >> m_iBBIndex;
 
+        Asura_ReadFromStream_Bitfield_Wrapper<unsigned int> xFlagsBitfield(m_uFlags);
+        xStream >> xFlagsBitfield;
 
+        m_bBlockedLinks = false;
+        xStream >> m_uPhysicalObjectFlags;
+        xStream >> m_fAnimTimer;
+        xStream >> m_sTextureAnimationSpeed;
+        xStream >> m_ucTextureAnimationSequence;
 
+        unsigned char ucNumLinksToBlock; xStream >> ucNumLinksToBlock;
+        m_uNumLinksToBlock = ucNumLinksToBlock;
+        xStream >> m_fAnimEndTime;
 
+        xStream.Skip4BytePadding();
 
+        delete[] m_pxLinksToBlock;
+        m_pxLinksToBlock = new Asura_AI_NavConnection_Index[m_uNumLinksToBlock];
+        for (unsigned int u = 0; u < m_uNumLinksToBlock; u++) {
 
+            xStream >> m_pxLinksToBlock[u].m_usWaypointIndex;
+            xStream >> m_pxLinksToBlock[u].m_usConnectionIndex;
+        }
 
+        if (m_bHasBrain) {
 
 
 
+            ASURA_ASSERTF(GetBrain(), "Asura_ServerEntity_PhysicalObject::ReadFromChunkStream - no brain - we will not read all of our chunk data. Guid %u, ParentGuid %u", GetGuid(), GetParentGuid());
+            if (GetBrain()) {
 
+                GetBrain()->ReadFromChunkStream(xStream);
+            }
 
+        } else {
 
+            ShutdownAndDestroyBrain();
+        } } else
 
+    if (uVersion == 18) {
 
 
+        xStream >> xPosition;
+        xStream >> xOrientation;
+        xStream >> xVelocity;
+        xStream >> xAngVelocity;
+        xStream >> bIsAsleep;
 
+        xStream >> m_fHealth;
+        xStream >> m_fMaxHealth;
+        unsigned int uDummy; xStream >> uDummy;
+        xStream >> m_auSkinID[0];
+        xStream >> m_uAnimID;
+        xStream >> uDummy;
+        xStream >> m_iAnimFlags;
+        ConvertOldAnimFlags();
+        xStream >> m_iBBIndex;
 
+        Asura_ReadFromStream_Bitfield_Wrapper<unsigned int> xFlagsBitfield(m_uFlags);
+        xStream >> xFlagsBitfield;
 
+        m_bBlockedLinks = false;
+        xStream >> m_uPhysicalObjectFlags;
+        xStream >> m_fAnimTimer;
+        xStream >> m_sTextureAnimationSpeed;
+        xStream >> m_ucTextureAnimationSequence;
 
+        unsigned char ucNumLinksToBlock; xStream >> ucNumLinksToBlock;
+        m_uNumLinksToBlock = ucNumLinksToBlock;
+        xStream >> m_fAnimEndTime;
 
+        xStream.Skip4BytePadding();
 
+        delete[] m_pxLinksToBlock;
+        m_pxLinksToBlock = new Asura_AI_NavConnection_Index[m_uNumLinksToBlock];
+        for (unsigned int u = 0; u < m_uNumLinksToBlock; u++) {
 
+            xStream >> m_pxLinksToBlock[u].m_usWaypointIndex;
+            xStream >> m_pxLinksToBlock[u].m_usConnectionIndex;
+        }
+    }
+    else if (uVersion == 17) {
 
 
+        xStream >> xPosition;
+        xStream >> xOrientation;
+        xVelocity = Asura_Maths::ZeroVector3;
+        xAngVelocity = Asura_Maths::ZeroVector3;
+        bIsAsleep = true;
 
+        xStream >> m_fHealth;
+        xStream >> m_fMaxHealth;
+        unsigned int uDummy; xStream >> uDummy;
+        xStream >> m_auSkinID[0];
+        xStream >> m_uAnimID;
+        xStream >> uDummy;
+        xStream >> m_iAnimFlags;
+        ConvertOldAnimFlags();
+        xStream >> m_iBBIndex;
 
+        Asura_ReadFromStream_Bitfield_Wrapper<unsigned int> xFlagsBitfield(m_uFlags);
+        xStream >> xFlagsBitfield;
 
+        m_bBlockedLinks = false;
+        xStream >> m_uPhysicalObjectFlags;
+        xStream >> m_fAnimTimer;
+        xStream >> m_sTextureAnimationSpeed;
+        xStream >> m_ucTextureAnimationSequence;
 
+        unsigned char ucNumLinksToBlock; xStream >> ucNumLinksToBlock;
+        m_uNumLinksToBlock = ucNumLinksToBlock;
+        xStream >> m_fAnimEndTime;
 
+        xStream.Skip4BytePadding();
 
+        delete[] m_pxLinksToBlock;
+        m_pxLinksToBlock = new Asura_AI_NavConnection_Index[m_uNumLinksToBlock];
+        for (unsigned int u = 0; u < m_uNumLinksToBlock; u++) {
 
+            xStream >> m_pxLinksToBlock[u].m_usWaypointIndex;
+            xStream >> m_pxLinksToBlock[u].m_usConnectionIndex;
+        }
+    }
+    else if (uVersion == 16) {
 
 
+        xStream >> xPosition;
+        xStream >> xOrientation;
+        xVelocity = Asura_Maths::ZeroVector3;
+        xAngVelocity = Asura_Maths::ZeroVector3;
+        bIsAsleep = true;
 
+        xStream >> m_fHealth;
 
+        m_fMaxHealth = m_fHealth;
+        unsigned int uDummy;
+        xStream >> uDummy;
+        xStream >> m_auSkinID[0];
+        xStream >> m_uAnimID;
+        xStream >> uDummy;
+        xStream >> m_iAnimFlags;
+        ConvertOldAnimFlags();
 
+        xStream >> m_iBBIndex;
 
+        Asura_ReadFromStream_Bitfield_Wrapper<unsigned int> xFlagsBitfield(m_uFlags);
+        xStream >> xFlagsBitfield;
 
+        m_bBlockedLinks = false;
+        xStream >> m_uPhysicalObjectFlags;
+        xStream >> m_fAnimTimer;
+        xStream >> m_sTextureAnimationSpeed;
+        xStream >> m_ucTextureAnimationSequence;
 
+        unsigned char ucNumLinksToBlock; xStream >> ucNumLinksToBlock;
+        m_uNumLinksToBlock = ucNumLinksToBlock;
+        xStream >> m_fAnimEndTime;
 
+        xStream.Skip4BytePadding();
 
+        delete[] m_pxLinksToBlock;
+        m_pxLinksToBlock = new Asura_AI_NavConnection_Index[m_uNumLinksToBlock];
+        for (unsigned int u = 0; u < m_uNumLinksToBlock; u++) {
 
+            xStream >> m_pxLinksToBlock[u].m_usWaypointIndex;
+            xStream >> m_pxLinksToBlock[u].m_usConnectionIndex;
+        }
+    }
+    else if (uVersion < 16) {
 
+        ASURA_ASSERTF(false, "Asura_ServerEntity_PhysicalObject::ReadFromChunkStream - version no longer supported (%u)", uVersion);
+        return;
 
+    } else {
 
+        ASURA_ASSERTF(false, "Asura_ServerEntity_PhysicalObject::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
+        return;
+    }
 
 
 
 
 
 
+    SetBBIndex(m_iBBIndex);
 
 
 
+    Asura_Matrix_3x3 xMat;
+    xOrientation.ToMatrix(xMat);
+    InitialisePosition(xPosition);
+    SetOrientation(xMat);
+    if (!bIsAsleep) {
 
+        SetLinVelocity(xVelocity);
+        SetAngVelocity(xAngVelocity);
+    }
 
 
 
@@ -1023,365 +1365,23 @@ void Asura_ServerEntity_PhysicalObject::WriteToChunkStream(Asura_Chunk_Stream &x
 
 
 
+    if (uVersion < 27) {
 
 
+        if (m_uPhysicalObjectFlags & 0x1) {
 
+            m_uPhysicalObjectFlags |= 0x20;
 
+        } else {
 
+            m_uPhysicalObjectFlags &= ~0x20;
+        }
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        m_uPhysicalObjectFlags &= ~0x400;
+    }
+}
 // match: 0x00E371B0
 void Asura_ServerEntity_PhysicalObject::ConvertOldAnimFlags()
 {
