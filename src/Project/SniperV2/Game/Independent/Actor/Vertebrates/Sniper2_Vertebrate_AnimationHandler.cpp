@@ -23,6 +23,7 @@
 #include "Entity/PhysicalObject/Moves/Sniper2_Moves.h"
 #include "Entity/Ragdoll/Asura_Ragdoll_Wrapper.h"
 #include "FacialAnimation/Asura_FacialAnimation_AnimationHandler.h"
+#include "FacialAnimation/Asura_FacialAnimation_AnimationHandler_PhysicalObject.h"
 #include "FacialAnimation/Asura_FacialAnimation_Face.h"
 #include "FacialAnimation/Asura_FacialAnimation_System.h"
 #include "Interface/Asura_CommandConsole.h"
@@ -56,28 +57,27 @@ static float dbg_fRagdollFadeMoveDownDist = 1.0f;
 static float dgb_fRestFidgetTweenDuration = 0.5f;
 static float dbg_fBankAnimsBlendRate = 3.0f;
 static float dbg_fWeaponStateChangeTweenTime = 0.1f;
+static float dvs_aafStandardAccelerationRates[4][4] = { { 0.0f, 4.0f, 10.0f, 10.0f }, { 4.0f, 0.0f, 4.0f, 8.0f }, { 4.0f, 4.0f, 0.0f, 1.0f }, { 4.0f, 4.0f, 4.0f, 0.0f } };
+static float dvs_aafFiringAccelerationRates[4][4] = { { 0.0f, 4.0f, 10.0f, 10.0f }, { 4.0f, 0.0f, 4.0f, 8.0f }, { 10.0f, 10.0f, 0.0f, 1.0f }, { 10.0f, 10.0f, 10.0f, 0.0f } };
+static float dvs_aafSpecialistAccelerationRates[4][4] = { { 0.0f, 4.0f, 4.0f, 4.0f }, { 16.0f, 0.0f, 4.0f, 4.0f }, { 16.0f, 16.0f, 0.0f, 1.0f }, { 16.0f, 16.0f, 16.0f, 0.0f } };
+static float dvs_aafAIStandardAccelerationRates[4][4] = { { 0.0f, 2.5f, 2.0f, 2.0f }, { 2.5f, 0.0f, 0.5f, 2.0f }, { 1.5f, 1.5f, 0.0f, 1.0f }, { 4.0f, 4.0f, 4.0f, 0.0f } };
+static float dvs_aafAIFiringAccelerationRates[4][4] = { { 0.0f, 4.0f, 10.0f, 2.0f }, { 4.0f, 0.0f, 4.0f, 2.0f }, { 2.0f, 1.0f, 0.0f, 1.0f }, { 10.0f, 10.0f, 10.0f, 0.0f } };
+static float dvs_aafAISpecialistAccelerationRates[4][4] = { { 0.0f, 4.0f, 4.0f, 4.0f }, { 16.0f, 0.0f, 4.0f, 4.0f }, { 16.0f, 16.0f, 0.0f, 1.0f }, { 16.0f, 16.0f, 16.0f, 0.0f } };
+static float dbg_fWeaponSwitchAnimsTweenDuration = 0.1f;
+static const char *szTRANSITION_MOVE_REGION_EXTENSION = "Region";
+static const char *szTRANSITION_MOVE_ANIM_EXTENSION = "Anim";
+static const char *szHIGH = ".High";
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+static const unsigned short s_auExclusions[1] = { 0x8001 };
+static const char *const szPLAY_ARMS = ".PlayArmsReaction";
+static const char *const szPLAY_LEGS = ".PlayLegsReaction";
+static const char *const szPLAY_TORSO = ".PlayTorsoReaction";
+static const char *const szPLAY_HEAD = ".PlayHeadReaction";
+static const char *const szLEGFLINCH_USE_HITDIR = ".LegsUseHitDirection";
+static const char *const szARMFLINCH_USE_HITDIR = ".ArmsUseHitDirection";
+static const char *const szTORSOFLINCH_USE_HITDIR = ".TorsoUseHitDirection";
+static const char *const szHEADFLINCH_USE_HITDIR = ".HeadUseHitDirection";
+static const char *const szWEIGHT_MODIFIER = ".WeightModifier";
 
 
 
@@ -2879,15 +2879,29 @@ void Sniper2_Vertebrate_AnimationHandler::GetCurrentStateDescription(char *szSta
 
 
 
+// match: 0x01756110
+bool Sniper2_Vertebrate_AnimationHandler::OnWeaponTweening(const unsigned int uAnimHash, const unsigned int uDeltaAnimHash, const bool bInstant, float fStartTimer) {
 
 
+    if (m_pxAnimation == NULL || m_xOwnerActor.IsDead() || m_bHasRecreatedState) {
 
+        return false;
+    }
 
+    m_uCurrentExtendWeaponAnimHashID = 0u;
 
+    m_uCurrentRetractWeaponAnimHashID = 0u;
 
+    if (!bInstant && uAnimHash != 0u) {
 
+        unsigned int uAnimFlags = 0xD;
+        unsigned int uJunkHash = 0u;
 
+        m_uCurrentExtendWeaponAnimHashID = PlayWeaponAnimation(uAnimHash, uDeltaAnimHash, dbg_fWeaponSwitchAnimsTweenDuration, dbg_fWeaponSwitchAnimsTweenDuration, false, false, false, true, uJunkHash, uAnimFlags, fStartTimer);
+    }
 
+    return true;
+}
 
 
 
@@ -3023,46 +3037,32 @@ void Sniper2_Vertebrate_AnimationHandler::GetCurrentStateDescription(char *szSta
 
 
 
+// match: 0x01756B60
+void Sniper2_Vertebrate_AnimationHandler::FinishCurrentWeaponAction() {
+    Asura_AnimationController_Group *pxWeaponGroup = m_pxAnimation->GetControllerGroupFromHash(m_uWeaponActionGroupHash);
 
+    Asura_AnimationController_Animation *pxAnim = pxWeaponGroup != NULL ? static_cast<Asura_AnimationController_Animation *>(pxWeaponGroup->GetFirstChildController()) : NULL;
+    while (pxAnim != NULL) {
 
+        pxAnim->Stop();
+        if (pxAnim->GetBlendToNextController()) {
 
+            pxAnim = static_cast<Asura_AnimationController_Animation *>(pxAnim->GetBlendToNextController()->GetNextController());
 
+        } else {
 
+            pxAnim = NULL;
+        }
+    }
 
 
 
+    Sniper2_AnimationBlend_TweenInUseGroup *pxGroupTween = pxWeaponGroup != NULL ? static_cast<Sniper2_AnimationBlend_TweenInUseGroup *>(pxWeaponGroup->GetBlendToPreviousController()) : NULL;
+    if (pxGroupTween != NULL) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        pxGroupTween->ChangeTweenDuration(pxGroupTween->GetTweenInDuration(), dbg_fWeaponStateChangeTweenTime);
+    }
+}
 
 
 
@@ -4235,6 +4235,12 @@ bool Sniper2_Vertebrate_AnimationHandler::Sniper2_IK_LOSFunctor::ShouldIgnore(co
     return uGuid == xEntity.GetGuid();
 }
 
+// match: 0x0175BC50
+bool Sniper2_Vertebrate_AnimationHandler::Sniper2_IK_LOSFunctor::TestRay(Asura_Entity_Renderable &xEntity, const Asura_LOS_InputData &xInputData) {
+    ASURA_ASSERT(m_pxOutData, "Output data not set");
+    if (m_pxOutData != NULL) {
+
+        bool bDoTest = true;
 
 
 
@@ -4243,6 +4249,22 @@ bool Sniper2_Vertebrate_AnimationHandler::Sniper2_IK_LOSFunctor::ShouldIgnore(co
 
 
 
+        if (bDoTest) {
+
+            const Sniper2_ClientEntity_Actor *pxActor = Sniper2_ClientEntity_Actor::FindEntity(xEntity.GetGuid());
+            if (pxActor != NULL) {
+
+                bDoTest = pxActor->IsDead();
+            }
+        }
+
+        if (bDoTest) {
+
+            return xEntity.LOSTest(&xInputData, m_pxOutData);
+        }
+    }
+    return false;
+}
 
 
 
@@ -4251,43 +4273,21 @@ bool Sniper2_Vertebrate_AnimationHandler::Sniper2_IK_LOSFunctor::ShouldIgnore(co
 
 
 
+// match: 0x0175BDA0
+void Sniper2_Vertebrate_AnimationHandler::EnableFacialAnimation() {
+    if (m_pxFacialAnimationHandler == NULL) {
+
+        const unsigned int uFaceHash = m_xOwnerActor.GetFaceHash();
+        if (uFaceHash != 0u) {
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            m_pxFacialAnimationHandler = new Asura_FacialAnimation_AnimationHandler_PhysicalObject(m_uOwnerGuid, uFaceHash, "FacialAnimation", 0x80, 0u);
+            m_pxFacialAnimationHandler->SetActive(true);
+            m_pxFacialAnimationHandler->SetLODDistance(Asura_Maths::DegToRad(53.0f) * 10.0f);
+            Asura_FacialAnimation_System::AddAnimationHandler(m_uOwnerGuid, m_pxFacialAnimationHandler);
+        }
+    }
+}
 
 
 
