@@ -68,7 +68,7 @@ public:
     void AddTime(const float);
     void SetNext(Asura_Graph_Point<T> *pxNext) { m_pxNext = pxNext; }
     // match: 0x00C47C00
-    void SetPrev(Asura_Graph_Point<T> *pxPrev) { m_pxPrev = pxPrev; }
+    void SetPrev(Asura_Graph_Point<T> *pxPoint) { m_pxPrev = pxPoint; }
 private:
     T m_xValue;
     float m_fTime;

@@ -351,8 +351,8 @@ public:
         Clear();
     }
     bool PopBack();
-    // match: 0x00C98E60
     // PopFront defined below on its PDB line (640)
+    // match: 0x00C98E60
     bool Erase(Iterator &xIterator)
     {
         NodeBaseType *pxCurrentNode = xIterator.GetCurrentNode();

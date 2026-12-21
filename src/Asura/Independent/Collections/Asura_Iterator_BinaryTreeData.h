@@ -253,7 +253,7 @@ public:
 protected:
     Asura_Iterator_BinaryTree() : PARENT() {}
     // match: 0x00BF2340
-    Asura_Iterator_BinaryTree(CollectionType &xCollection, NodeType &xNode) : PARENT(xCollection, xNode) {}
+    Asura_Iterator_BinaryTree(CollectionType &xCollection, NodeType &xInitialNode) : PARENT(xCollection, xInitialNode) {}
     // match: 0x00BEAF20
-    Asura_Iterator_BinaryTree(const bool bBegin, CollectionType &xCollection) : PARENT(bBegin, xCollection) {}
+    Asura_Iterator_BinaryTree(const bool bValid, CollectionType &xCollection) : PARENT(bValid, xCollection) {}
 };

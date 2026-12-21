@@ -200,7 +200,7 @@ public:
     DataType *GetDataPointer() const;
 protected:
     // match: 0x00C93040
-    Asura_Iterator_List(CollectionType &xCollection, Node &xNode) : PARENT(xCollection, xNode) {}
+    Asura_Iterator_List(CollectionType &xCollection, Node &xInitialNode) : PARENT(xCollection, xInitialNode) {}
     Asura_Iterator_List(const bool, CollectionType &, const bool);
     // match: 0x00C92FE0
     Asura_Iterator_List(const bool bValid, CollectionType &xCollection) : PARENT(bValid, xCollection) {}
