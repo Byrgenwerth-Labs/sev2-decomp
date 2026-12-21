@@ -82,7 +82,7 @@ struct Asura_GUIMenu_Defered_Menu_Link {
 class Asura_GUIMenu_RenderTargetData {
 public:
     Asura_GUIMenu_RenderTargetData();
-    virtual ~Asura_GUIMenu_RenderTargetData(); // vtable +0x00
+    virtual ~Asura_GUIMenu_RenderTargetData() {} // vtable +0x00
     const Asura_String *GetTextureRTName() const;
     void Shutdown() { Platform_Shutdown(); }
     int GetTextureRTIndex() const;
