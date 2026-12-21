@@ -317,7 +317,7 @@ public:
     void SetIgnoreObjects(const bool);
     bool GetIgnoreEnvironment() const;
     void SetIgnoreEnvironment(const bool);
-    void FindEnvironmentContacts(Asura_Physics_Ragdoll *const pxParentRagdoll);
+    void FindEnvironmentContacts(Asura_Physics_Ragdoll *pxParentRagdoll);
     void FindObjectContacts(Asura_Physics_Ragdoll *const pxParentRagdoll, Asura_Physics_Solver_Data *const pxSolver);
     void FindRagdollContacts(Asura_Physics_Ragdoll *const pxParentRagdoll, Asura_Physics_Solver_Data *const pxSolver);
     Asura_AVector3 GetSupportPoint(const Asura_AVector3 &xAxis) const;

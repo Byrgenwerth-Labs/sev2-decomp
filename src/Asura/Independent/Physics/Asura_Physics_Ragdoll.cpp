@@ -824,7 +824,7 @@ bool Asura_Physics_Ragdoll::ShouldIgnoreObject(const Asura_Physics_Ragdoll_Colli
 void Asura_Physics_Ragdoll::Update()
 {
     m_fTimeSinceCreation += Asura_Physics_Ragdoll_System::GetTimeSlice();
-    m_fTweenTime += Asura_Physics_System::GetGameTimeScale() * Asura_Physics_Ragdoll_System::GetTimeSlice();
+    m_fTweenTime += Asura_Physics_Ragdoll_System::GetTimeSlice() * Asura_Physics_System::GetGameTimeScale();
     SetIsland(NULL);
     ClearCollisionList();
     bool bAllowUpdate = !IsAsleep();
@@ -1620,34 +1620,34 @@ void Asura_Physics_Ragdoll_CollisionObject::UpdateGameTimeScaledDrag()
 Asura_AVector3 Asura_Physics_Ragdoll_CollisionObject::GetSupportPoint(const Asura_AVector3 &xAxis) const
 {
     Asura_AVector3 xExtents = m_pxDesc->GetCollisionExtents();
-    if (m_pxDesc->GetCollisionProxyType() == Asura_Physics_Ragdoll_Desc_CollisionObject::COLLISION_SPHERE)
+
+    switch (m_pxDesc->GetCollisionProxyType())
     {
-        Asura_AVector3 xPoint = GetPosition() - xAxis * xExtents.GetX();
-        return xPoint;
-    }
-    else
-    {
-        Asura_AVector3 xCapsuleAxis = GetOrientation().GetColumn2();
-        float fRadius = xExtents.GetX();
-        float fHalfHeight = xExtents.GetZ();
-        float fDot = xCapsuleAxis * xAxis;
-        fHalfHeight = Asura_Maths::Max(fHalfHeight, fRadius);
-        float fLength = (fDot > 0.0f) ? -(fHalfHeight - fRadius) : (fHalfHeight - fRadius);
-        Asura_AVector3 xOffset = xCapsuleAxis * fLength;
-        Asura_AVector3 xPoint = GetPosition() - (xAxis * fRadius + xOffset);
-        return xPoint;
+        case Asura_Physics_Ragdoll_Desc_CollisionObject::COLLISION_SPHERE:
+        {
+            Asura_AVector3 xPoint = GetPosition() - xAxis * xExtents.GetX();
+            return xPoint;
+        }
+        default:
+        {
+
+            Asura_AVector3 xCapsuleAxis = GetOrientation().GetColumn2();
+            float fRadius = xExtents.GetX();
+            float fHalfHeight = xExtents.GetZ();
+            float fDot = xCapsuleAxis * xAxis;
+
+            fHalfHeight = Asura_Maths::Max(fHalfHeight, fRadius);
+
+            float fLength = (fDot < 0.0f) ? (fRadius - fHalfHeight) : (fHalfHeight - fRadius);
+
+            Asura_AVector3 xOffset = xCapsuleAxis * fLength;
+
+            Asura_AVector3 xPoint = GetPosition() - (xAxis * fRadius + xOffset);
+
+            return xPoint;
+        }
     }
 }
-
-
-
-
-
-
-
-
-
-
 // match: 0x01112FC0
 void Asura_Physics_Ragdoll_CollisionObject::SetDrag(const float fDrag)
 {
@@ -1657,7 +1657,7 @@ void Asura_Physics_Ragdoll_CollisionObject::SetDrag(const float fDrag)
 
 
 // match: 0x01113040
-void Asura_Physics_Ragdoll_CollisionObject::FindEnvironmentContacts(Asura_Physics_Ragdoll *const pxParentRagdoll)
+void Asura_Physics_Ragdoll_CollisionObject::FindEnvironmentContacts(Asura_Physics_Ragdoll *pxParentRagdoll)
 {
     m_xContactClusterList.Reset();
     if (GetIgnoreEnvironment()) return;
