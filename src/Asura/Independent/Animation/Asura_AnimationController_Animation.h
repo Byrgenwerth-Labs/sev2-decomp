@@ -4,6 +4,7 @@
 
 class Asura_Animation;
 class Asura_AnimationController_Group;
+
 class Asura_AnimationFromPose_RootPosAndOriFunctor;
 class Asura_Bounding_Box;
 class Asura_Cached_KeyFrame;
@@ -15,9 +16,172 @@ class Asura_Hierarchy_Tween;
 class Asura_Quat;
 class Asura_Vector_3;
 
-// pdbx: 0x6A6E, 96 bytes, vtable 0x019209C0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x019209C0
+// pdbx: 0x6A6E, 96 bytes
 class Asura_AnimationController_Animation : public Asura_AnimationController {
+
 public:
+    Asura_AnimationController_Animation(const unsigned int, const unsigned int, const unsigned int, const unsigned int);
+private:
+    Asura_AnimationController_Animation();
+    Asura_AnimationController_Animation(const Asura_AnimationController_Animation &);
+public:
+    virtual ~Asura_AnimationController_Animation();
+    // match: 0x00BAEE20
+    bool Play() { return ChangeState(PLAYING); }
+    // match: 0x00BAEE80
+    bool Pause() { return ChangeState(PAUSED); }
+    // match: 0x00BAEEE0
+    bool Stop() { return ChangeState(FINISHED); }
+    void PlaySoundsForLastFrame() const;
+    bool GetPositionOfFlagStart(int, float &) const;
+    bool GetPositionOfFlagEnd(int, float &) const;
+    virtual int GetFlagsForLastFrame() const;
+    virtual unsigned int TweenBoneData(const Asura_Hierarchy_Skin &, const unsigned int, const unsigned int, const unsigned int, const float, const bool, Asura_AnimationController_Group *);
+    virtual unsigned int TweenBoundingBox(Asura_Bounding_Box &);
+    virtual unsigned int TweenVelocity(const Asura_Hierarchy_Skin &, const float, const bool, const bool, Asura_AnimationController_Group *);
+    virtual bool HandleMessage(const unsigned int, void *);
+    virtual void UpdateTimers(const float, bool);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00BA9E10
+    virtual bool AreAllBonesUsingDeltas() const { return m_bIsDeltaAnimation; }
+    // match: 0x00BA9E60
+    virtual bool IsUsingSubsetOfBones() const { return (m_uControllerFlags & 0x80000) != 0; }
+    // match: 0x00BA9EB0
+    virtual bool IsFinished() const { return m_eCurrentState == FINISHED; }
+    // match: 0x00BA9F00
+    virtual bool IsReadyForDestruction() const { return m_bReadyForDestruction; }
+    // match: 0x00BA9F50
+    virtual float GetTimeUntilFinished() const { return m_fTimeUntilFinished; }
+    // match: 0x00B73CA0
+    bool IsPlaying() const { return m_eCurrentState == PLAYING; }
+    // match: 0x00BAEF40
+    bool IsPaused() const { return m_eCurrentState == PAUSED; }
+    // match: 0x00BAEF90
+    bool IsFinishing() const { return m_eNewState == FINISHED; }
+    bool IsTweening() const;
+    // match: 0x00BB1570
+    bool GetCanPlaySounds() const { return m_bCanPlaySounds; }
+    // match: 0x00E4B420
+    void SetLooped(const bool bLooped) { if (bLooped) { m_uControllerFlags |= 0x10000; } else { m_uControllerFlags &= ~0x10000; } }
+    // match: 0x00BAFB20
+    bool IsLooped() const { return (m_uControllerFlags & 0x10000) != 0; }
+    // match: 0x017C3000
+    void SetMirrored(const bool bMirrored) { if (bMirrored) { m_uControllerFlags |= 0x40000; } else { m_uControllerFlags &= ~0x40000; } }
+    // match: 0x00BB0340
+    bool IsMirrored() const { return (m_uControllerFlags & 0x40000) != 0; }
+    // match: 0x017C3D20
+    void SetReversed(const bool bReversed) { if (bReversed) { m_uControllerFlags |= 0x20000; } else { m_uControllerFlags &= ~0x20000; } }
+    // match: 0x00BB0510
+    bool IsReversed() const { return (m_uControllerFlags & 0x20000) != 0; }
+    void SetTimeDelay(const float);
+    void SetDuration(const float);
+    void SetDurationFromSpeed(const Asura_Hierarchy_Skin *, const float);
+    void SetParametricStartTime(const float);
+    void SetParametricEndTime(const float);
+    void SetParametricTimer(const float, bool);
+    // match: 0x0175D4C0
+    void SetCanPlaySounds(const bool bAllowSounds) { m_bCanPlaySounds = bAllowSounds; }
+    void SetEmptyAnimationAsDelta();
+    void SetParametricTargetTime(const float);
+    void ClearParametricTargetTime();
+    // match: 0x00BB0560
+    float GetDuration() const { return m_fDuration; }
+    float GetTimeDelay() const;
+    // match: 0x0175DF60
+    float GetParametricStartTime() const { return m_fParametricStartTime; }
+    // match: 0x0116EBC0
+    float GetParametricEndTime() const { return m_fParametricEndTime; }
+    // match: 0x00BAEFF0
+    float GetParametricTimer() const { return m_fParametricTimer; }
+    bool GetMovementOffset(Asura_Vector_3 *) const;
+    bool GetMovementOffset(Asura_Vector_3 *, Asura_Quat *) const;
+    bool GetVelocity(Asura_Vector_3 *) const;
+    bool GetAngularVelocity(Asura_Vector_3 *, float *) const;
+    // match: 0x00B73CF0
+    unsigned int GetAnimationHash() const { return m_uAnimationHash; }
+    // match: 0x00BB2BE0
+    const Asura_Hierarchy_Anim *GetAnimation() const { return m_pxAnimation; }
+    virtual Asura_AnimationController *Duplicate(Asura_Animation *) const;
+    bool HasLoopedThisFrame() const;
+    void InitialiseBoneReferenceTable(const Asura_Hierarchy_Skin *);
+    virtual void PrintDebugInfo(unsigned int &, unsigned int &, float &, const Asura_AnimationController_Group *, const char *) const;
+
     enum State {
         INVALID = 0,
         PAUSED = 1,
@@ -25,66 +189,6 @@ public:
         FINISHED = 3,
         MAX_STATES = 4,
     };
-    Asura_AnimationController_Animation(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority, const unsigned int uAnimationHash);
-private:
-    Asura_AnimationController_Animation();
-    Asura_AnimationController_Animation(const Asura_AnimationController_Animation &);
-public:
-    virtual ~Asura_AnimationController_Animation();
-    bool Play();
-    bool Pause();
-    bool Stop();
-    void PlaySoundsForLastFrame() const;
-    bool GetPositionOfFlagStart(int iFlag, float &fParametricPosition) const;
-    bool GetPositionOfFlagEnd(int iFlag, float &fParametricPosition) const;
-    virtual int GetFlagsForLastFrame() const;
-    virtual unsigned int TweenBoneData(const Asura_Hierarchy_Skin &xSkin, const unsigned int uFirstBone, const unsigned int uLODLastBone, const unsigned int uRealLastBone, const float fWeight, const bool bDeltasUseBlends, Asura_AnimationController_Group *pxParentGroup);
-    virtual unsigned int TweenBoundingBox(Asura_Bounding_Box &xBB);
-    virtual unsigned int TweenVelocity(const Asura_Hierarchy_Skin &xSkin, const float fWeight, const bool bDeltasUseBlends, const bool bSlerpVelocity, Asura_AnimationController_Group *pxParentGroup);
-    virtual bool HandleMessage(const unsigned int uType, void *pvUserData);
-    virtual void UpdateTimers(const float fTimeStep, bool bIgnoreTimerFrameStamp);
-    virtual bool AreAllBonesUsingDeltas() const;
-    virtual bool IsUsingSubsetOfBones() const;
-    virtual bool IsFinished() const;
-    virtual bool IsReadyForDestruction() const;
-    virtual float GetTimeUntilFinished() const;
-    bool IsPlaying() const;
-    bool IsPaused() const;
-    bool IsFinishing() const;
-    bool IsTweening() const;
-    bool GetCanPlaySounds() const;
-    void SetLooped(const bool bLooped);
-    bool IsLooped() const;
-    void SetMirrored(const bool bMirrored);
-    bool IsMirrored() const;
-    void SetReversed(const bool bReversed);
-    bool IsReversed() const;
-    void SetTimeDelay(const float fTimeDelay);
-    void SetDuration(const float fDuration);
-    void SetDurationFromSpeed(const Asura_Hierarchy_Skin *pxSkin, const float fSpeed);
-    void SetParametricStartTime(const float fTime);
-    void SetParametricEndTime(const float fTime);
-    void SetParametricTimer(const float fTime, bool bPlayToTime);
-    void SetCanPlaySounds(const bool bAllowSounds);
-    void SetEmptyAnimationAsDelta();
-    void SetParametricTargetTime(const float fTime);
-    void ClearParametricTargetTime();
-    float GetDuration() const;
-    float GetTimeDelay() const;
-    float GetParametricStartTime() const;
-    // match: 0x0116EBC0
-    float GetParametricEndTime() const { return m_fParametricEndTime; }
-    float GetParametricTimer() const;
-    bool GetMovementOffset(Asura_Vector_3 *pxOutputPos) const;
-    bool GetMovementOffset(Asura_Vector_3 *pxOutputPos, Asura_Quat *pxOutputQuat) const;
-    bool GetVelocity(Asura_Vector_3 *pxOutputVel) const;
-    bool GetAngularVelocity(Asura_Vector_3 *pxOutputAxis, float *pfOutputAngle) const;
-    unsigned int GetAnimationHash() const;
-    const Asura_Hierarchy_Anim *GetAnimation() const;
-    virtual Asura_AnimationController *Duplicate(Asura_Animation *pxDestAnimation) const;
-    bool HasLoopedThisFrame() const;
-    void InitialiseBoneReferenceTable(const Asura_Hierarchy_Skin *pxSkin);
-    virtual void PrintDebugInfo(unsigned int &uRow, unsigned int &uCol, float &fAlpha, const Asura_AnimationController_Group *pxParentGroup, const char *szFilename) const;
 protected:
     /* 0x0024 */ unsigned int m_uAnimationHash;
     /* 0x0028 */ const Asura_Hierarchy_Anim *m_pxAnimation;
@@ -101,12 +205,12 @@ protected:
     /* 0x0054 */ Asura_Cached_KeyFrame *m_pxCachedKeyFrames;
     /* 0x0058 */ const Asura_Collection_Vector<int> *m_pxBoneReferenceTable;
     bool InitialiseAnimation();
-    void UpdateAnimPlayed(bool bUpdateOldAnimPlayed);
-    bool ChangeState(Asura_AnimationController_Animation::State eState);
-    bool CalculateBoundingBox(const Asura_Hierarchy_Skin &xSkin, const Asura_Hierarchy_Tween &xTweenStore, Asura_Bounding_Box &xBB) const;
-    bool CalculateBoneRelativeData(const Asura_Hierarchy_Skin &xSkin, const unsigned int uBone, Asura_Hierarchy_Bone_RestFrame &xOutput) const;
+    void UpdateAnimPlayed(bool);
+    bool ChangeState(const Asura_AnimationController_Animation::State);
+    bool CalculateBoundingBox(const Asura_Hierarchy_Skin &, const Asura_Hierarchy_Tween &, Asura_Bounding_Box &) const;
+    bool CalculateBoneRelativeData(const Asura_Hierarchy_Skin &, const unsigned int, Asura_Hierarchy_Bone_RestFrame &) const;
     float GetAdjustedAnimPlayed() const;
-    static bool IntervalIntersects(const float fStart1, const float fEnd1, const float fStart2, const float fEnd2);
+    static bool IntervalIntersects(const float, const float, const float, const float);
 private:
     union {
         /* 0x005C */ unsigned int m_uControllerAnimationFlags;
@@ -123,15 +227,16 @@ private:
     Asura_AnimationController_Animation &operator=(const Asura_AnimationController_Animation &);
 };
 
-// guess: Asura_AnimationController_RuntimeGeneratedAnimation: out-of-line functions in Asura_AnimationController_Animation.cpp (3)
-// pdbx: 0x6B7D, 100 bytes, vtable 0x019210F0
+// guess: Asura_AnimationController_RuntimeGeneratedAnimation: its out-of-line functions are in asura_animationcontroller_animation.cpp (3)
+// vtable: 0x019210F0
+// pdbx: 0x6B7D, 100 bytes
 class Asura_AnimationController_RuntimeGeneratedAnimation : public Asura_AnimationController_Animation {
+
 public:
-    Asura_AnimationController_RuntimeGeneratedAnimation(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority);
+    Asura_AnimationController_RuntimeGeneratedAnimation(const unsigned int, const unsigned int, const unsigned int);
     virtual ~Asura_AnimationController_RuntimeGeneratedAnimation();
-    bool GenerateAnimationFromTweenStore(const Asura_Hierarchy_Tween &xTweenStore, const Asura_Animation &xParentAnim, Asura_Vector_3 &xCompassPosition, Asura_Quat &xCompassOrientation, const Asura_AnimationFromPose_RootPosAndOriFunctor *pxPosAndOriFunctor, const char *szNewAnimName);
+    bool GenerateAnimationFromTweenStore(const Asura_Hierarchy_Tween &, const Asura_Animation &, Asura_Vector_3 &, Asura_Quat &, const Asura_AnimationFromPose_RootPosAndOriFunctor *, const char *);
 private:
     /* 0x0060 */ Asura_Hierarchy_Anim *m_pxInternalAnimation;
-public:
     typedef Asura_AnimationController_Animation PARENT;
 };
