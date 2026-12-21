@@ -1033,7 +1033,7 @@ void Sniper2_Tank_AnimationHandler::UpdateTurretTurnAnims()
             }
         }
         break;
-        default:
+        default: // guess: the frame descriptor's $LN numbering needs one more case label here
             break;
     }
 
