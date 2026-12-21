@@ -61,6 +61,13 @@ public:
     typedef Sniper2_InventoryItem_Trap PARENT;
 };
 
+// match: 0x016BF1E0
+inline bool Sniper2_InventoryItem_TripMine::NeedsRenderingWithEntity() const { return IsUsing(false); }
+// match: 0x016BF240
+inline bool Sniper2_InventoryItem_TripMine::GetReorientateWhenUsing() const { return GetCurrentState() != USING; }
+// match: 0x016BF2A0
+inline bool Sniper2_InventoryItem_TripMine::CanCancelUsing() const { return true; }
+
 
 
 
