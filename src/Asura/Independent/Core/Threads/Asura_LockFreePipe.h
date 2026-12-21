@@ -93,11 +93,11 @@
 
 
 
-
 template <typename T>
 class Asura_LockFreePipe {
 public:
     // match: 0x00CFB6E0
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_LockFreePipe(unsigned int uPipeSize)
     {
 

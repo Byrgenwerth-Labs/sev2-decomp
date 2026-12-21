@@ -838,8 +838,8 @@ Asura_GUIMenu_Widget_Group *Asura_GUIMenu_Widget_Grid::GetGroupFromIndex(unsigne
     }
     return m_ppxGroupEntrys[uIndex];
 }
-
 // match: 0x00FCE7D0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_GUIMenu_Widget_Grid::ForceSelectedIndexVisible(Asura_Bounding_Rectangle xCellBounds)
 {
     if (m_iSelectedIndex == -1) {

@@ -5,15 +5,15 @@ class ApplyForceMsg_ImpulseData {
 public:
     ApplyForceMsg_ImpulseData();
     float GetFarRange() const;
-    float GetNearRange() const;
+    float GetNearRange() const { return m_fNearRange; }
     float GetDamageAtNearRange() const;
     float GetDamageAtFarRange() const;
-    float GetImpulseAtNearRange() const;
+    float GetImpulseAtNearRange() const { return m_fImpulseAtNearRange; }
     float GetImpulseAtFarRange() const;
     unsigned int GetDamageTypeBPHash() const;
     unsigned int GetPlayPFXHash() const;
     unsigned int GetPlaySoundHash() const;
-    unsigned int GetExtraInfoBPHash() const;
+    unsigned int GetExtraInfoBPHash() const { return m_uExtraInfoBPHash; }
     bool GetIgnoreMass() const;
     void SetDamageAtNearRange(float);
     void SetDamageAtFarRange(float);

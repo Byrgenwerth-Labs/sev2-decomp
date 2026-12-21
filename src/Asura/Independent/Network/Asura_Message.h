@@ -474,12 +474,12 @@ inline const void *Asura_Message::GetData() const
 {
     return m_pData;
 }
-
-
-
-
-
-
+// match: 0x00DA7500
+// stop: the target pushes the literal __LINE__ 477, which VC9 -ZI emits for a body defined in its class (the original's class body held lines 476..479); this out-of-class definition emits a __LINE__Var static
+inline void *Asura_Message::GetData() {
+    ASURA_ASSERT(m_bAllocatedOwnData, "returning non-const ptr to data we don't own");
+    return m_pData;
+}
 // match: 0x00D70630
 inline unsigned int Asura_Message::GetDataSize() const
 {
