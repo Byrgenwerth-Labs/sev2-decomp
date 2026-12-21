@@ -166,13 +166,7 @@ private:
 
 
 
-// match: 0x00CB3040
-inline Asura_Callback_Wrapper<void>::Asura_Callback_Wrapper<void>(const Asura_Callback_Base<void> &xCallback)
-{
 
-    m_pxCallback = NULL;
-    SetCallback(&xCallback);
-}
 
 
 
@@ -190,16 +184,6 @@ inline Asura_Callback_Wrapper<void>::Asura_Callback_Wrapper<void>(const Asura_Ca
 
 
 
-// match: 0x00CB2390
-inline Asura_Callback_Wrapper<void>::~Asura_Callback_Wrapper<void>()
-{
-    // pdbx: partial lift (1 of 19 instructions unrecognised)
-    if (m_pxCallback != NULL) {
-        m_pxCallback->~Asura_Callback_Base<void>();
-        // unrec +0x0060: mov dword ptr [ebp - 0xe8], eax
-        return;
-    }
-} // pdbx: the closing brace's line entry is line 197
 
 
 
@@ -208,34 +192,12 @@ inline Asura_Callback_Wrapper<void>::~Asura_Callback_Wrapper<void>()
 
 
 
-// match: 0x00CB3170
-inline void Asura_Callback_Wrapper<void>::SetCallback(const Asura_Callback_Base<void> *pxCallback)
-{
-    MakeNull();
-    if (pxCallback != NULL) {
-        if (!pxCallback->IsNull()) {
-        } else {
-        }
-        m_pxCallback = NULL;
-    }
-} // pdbx: the closing brace's line entry is line 216
 
 
 
 
 
 
-// match: 0x00CB3230
-inline void Asura_Callback_Wrapper<void>::MakeNull()
-{
-    // pdbx: partial lift (1 of 21 instructions unrecognised)
-    if (m_pxCallback != NULL) {
-        m_pxCallback->~Asura_Callback_Base<void>();
-        // unrec +0x0060: mov dword ptr [ebp - 0xe8], eax
-    } else {
-    }
-    m_pxCallback = NULL;
-} // pdbx: the closing brace's line entry is line 233
 
 
 
@@ -352,6 +314,44 @@ inline void Asura_Callback_Wrapper<void>::MakeNull()
 
 
 
+
+
+
+template<class R, class T, class A1, int iUserData>
+class Asura_Callback_MemberFunctionWithUserData : public Asura_Callback_Base<R> {
+public:
+    typedef R (__thiscall T::*ConstCallbackFnPtr)(A1) const;
+    typedef R (__thiscall T::*NonConstCallbackFnPtr)(A1);
+    typedef R (__thiscall T::*CallbackFnPtr)(A1);
+    typedef T QualifiedClassType;
+
+
+
+    Asura_Callback_MemberFunctionWithUserData(T *pxObject, CallbackFnPtr pCallbackFnPtr, A1 xUserData);
+    Asura_Callback_MemberFunctionWithUserData();
+    void SetCallback(T *pxObject, CallbackFnPtr pCallbackFnPtr, A1 xUserData);
+
+
+    virtual Asura_Callback_Base<R> *Clone(void *) const;
+
+
+
+    virtual Asura_Callback_Base<R> *Clone() const;
+
+
+
+
+
+    virtual R Execute() const;
+
+    virtual bool IsNull() const;
+
+    virtual unsigned int GetSize() const;
+private:
+    CallbackFnPtr m_pCallbackFnPtr;
+    T *m_pxObject;
+    A1 m_xUserData;
+};
 
 
 
@@ -681,33 +681,33 @@ private:
 
 
 
-// match: 0x00CB1160
-inline Asura_Callback_Void<void>::Asura_Callback_Void<void>(void (__cdecl *pFnPtr)())
-    : Asura_Callback_Base<void>(8u), m_pCallbackFnPtr(pFnPtr)
-{
-}
-
-// match: 0x00CB11D0
-inline Asura_Callback_Base<void> *Asura_Callback_Void<void>::Clone() const
-{
-    return new Asura_Callback_Void<void>(m_pCallbackFnPtr);
-}
 
 
 
 
 
 
-// match: 0x00CB1320
-inline void Asura_Callback_Void<void>::Execute() const { m_pCallbackFnPtr(); }
-// match: 0x00CB1380
-inline bool Asura_Callback_Void<void>::IsNull() const { return m_pCallbackFnPtr == NULL; }
 
 
 
 
-// match: 0x00CB13D0
-inline unsigned int Asura_Callback_Void<void>::GetSize() const { return 12u; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -852,43 +852,43 @@ private:
 
 
 
+template<class R, class A1, class T>
+class Asura_Callback_MemberFunction_1Arg : public Asura_Callback_Base_1Arg<R, A1> {
+public:
+    typedef R (__thiscall T::*CallbackFnPtr)(A1);
+
+
+
+
+    Asura_Callback_MemberFunction_1Arg(T *pxObject, CallbackFnPtr pCallbackFnPtr);
+    Asura_Callback_MemberFunction_1Arg();
+    void SetCallback(T *pxObject, CallbackFnPtr pCallbackFnPtr);
+
+
+    virtual Asura_Callback_Base_1Arg<R, A1> *Clone(void *) const;
+
+
+
+    virtual Asura_Callback_Base_1Arg<R, A1> *Clone() const;
 
 
 
 
 
 
+    virtual Asura_Callback_Base<R> *CreateUserDataCallback(A1) const;
 
 
 
+    virtual R Execute(A1) const;
 
+    virtual bool IsNull() const;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    virtual unsigned int GetSize() const;
+private:
+    CallbackFnPtr m_pCallbackFnPtr;
+    T *m_pxObject;
+};
 
 
 
