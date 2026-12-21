@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Core/Asura_HashedList.h"
 class Asura_Animation;
 class Asura_ClientEntity_Objective;
 class Asura_Entity;
@@ -20,7 +20,6 @@ enum Sniper2_GameState_Action {
     SNIPER2_GAMESTATE_ACTION_CONTINUE_CAMPAIGN = 2,
     SNIPER2_GAMESTATE_ACTION_WAITING_FOR_OTHER_PLAYER = 3,
 };
-
 // pdbx: 0x247BB, 1 bytes
 class Sniper2_Game_Core {
 public:
@@ -55,7 +54,8 @@ public:
     static bool OtherPlayerHasPaused();
     static void StartEndGame(bool bIsSuccess, unsigned int uTextHashID, unsigned int uEndGameState, bool bCompletedGame);
     static Asura_Hashed_List<Sniper2_PlayerInfo_Stats> *GetPlayerInfoStatsList();
-    static Sniper2_PlayerInfo_Stats *GetPlayerInfoStats(const unsigned int uGuid);
+    // match: 0x0166C0C0
+    static Sniper2_PlayerInfo_Stats *GetPlayerInfoStats(const unsigned int uGuid) { return s_xPlayerInfoStatsList.FindObject(uGuid, true); }
     static void FreePlayerInfoStatsList();
     static Asura_Entity *CreateServerPlayerInfo(const unsigned int uGuid, const int iRequestedPlayerSlot, const int iRequestedMultiplayerTeam, bool bIsAI);
     static bool LoadBlock(const Asura_SaveBlock_Base &xSaveBlock);
