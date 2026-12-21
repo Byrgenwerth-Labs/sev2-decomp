@@ -39,9 +39,6 @@
 
 
 
-
-
-
 #include "Entity/Container/Asura_ServerEntity_Container.h"
 #include "Entity/Container/Asura_ClientEntity_Container.h"
 #include "Entity/Container/Asura_ServerContainerInstance.h"
@@ -64,6 +61,9 @@
 #include "Network/Asura_Message.h"
 #include "Core/Axon_Brain.h"
 #include "Core/Axon_Messages.h"
+#include "Animation/Asura_AnimationController_Animation.h"
+#include "Animation/Asura_Animation.h"
+#include "Teleport/Asura_Teleport_Messages.h"
 #include "Entity/PhysicalObject/Asura_ServerEntity_PhysicalObject.h"
 #include "Entity/StaticMessages/PhysicalObject/Asura_Message_ApplyForce_Linear.h"
 #include "Entity/ASURA_ENTITY_EVENT.h"
@@ -2707,39 +2707,39 @@ bool Asura_ServerEntity_Container::BlockLinkForInstance(const unsigned int uUniq
 
 
 
+class Asura_Container_ServerFunctor_BlockLinkByActiveStatus : public Asura_Container_ServerFunctor_NonConst {
 
-// match: 0x00F2D1C0
-Asura_Container_ServerFunctor_BlockLinkByActiveStatus::Asura_Container_ServerFunctor_BlockLinkByActiveStatus(bool bEntityActive)
-    : m_bEntityActive(bEntityActive)
-{ }
-// match: 0x00F2D230
-void Asura_Container_ServerFunctor_BlockLinkByActiveStatus::Process(Asura_ServerContainerInstance *pxEntry)
-{
-    const Asura_Container &xContainer = pxEntry->GetBaseContainer();
-    if (!xContainer.ShouldBlockWaypointLinks() && !xContainer.ShouldBlockWaypointLinksAtRuntime()) {
+public:
+    // match: 0x00F2D1C0
+    Asura_Container_ServerFunctor_BlockLinkByActiveStatus(bool bEntityActive) : m_bEntityActive(bEntityActive) {}
+    // match: 0x00F2D230
+    virtual void Process(Asura_ServerContainerInstance *pxEntry)
+    {
+        const Asura_Container &xContainer = pxEntry->GetBaseContainer();
+        if (!xContainer.ShouldBlockWaypointLinks() && !xContainer.ShouldBlockWaypointLinksAtRuntime()) {
 
-        return;
+            return;
 
 
+        }
+        const bool bIsBlocked = pxEntry->GetFlag(4u);
+        const bool bIsOff = pxEntry->GetFlag(1u);
+        const bool bShouldBlock = m_bEntityActive && !bIsOff;
+
+        if (bShouldBlock != bIsBlocked) {
+
+            pxEntry->BlockLink(bShouldBlock);
+        }
     }
-    const bool bIsBlocked = pxEntry->GetFlag(4u);
-    const bool bIsOff = pxEntry->GetFlag(1u);
-    const bool bShouldBlock = m_bEntityActive && !bIsOff;
-
-    if (bShouldBlock != bIsBlocked) {
-
-        pxEntry->BlockLink(bShouldBlock);
-    }
-}
 
 
 
 
 
 
-
-
-
+private:
+    bool m_bEntityActive;
+};
 // match: 0x00F2D010
 void Asura_ServerEntity_Container::UpdateWaypointLinkBlocksOnActiveChange(const bool bActive)
 {
@@ -2864,193 +2864,193 @@ const Asura_ContainerStateMachine *Asura_ServerEntity_Container::GetContainerSta
     }
     return NULL;
 }
-#if 0
+// match: 0x00F2DA00
 void Asura_ServerEntity_Container::TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrient, const bool bInformClients)
 {
-
-
-
-
-    Asura_Message *pxMessage;
-    Asura_Message_Teleport *pxData;
     m_xPosition = xPosition;
     m_xOriQuat.FromMatrix(xOrient);
+
     if (bInformClients) {
-        pxMessage = Asura_Network::CreateMessage(184, 28u, 0, NULL);
-        if (pxMessage != NULL) {
-            pxData = pxMessage->GetData();
+
+        Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSGID_TELEPORT, sizeof(Asura_Message_Teleport), 0, NULL);
+        if (pxMessage) {
+
+            Asura_Message_Teleport *pxData = static_cast<Asura_Message_Teleport *>(pxMessage->GetData());
             pxData->SetPosition(xPosition);
             pxData->SetOrientation(xOrient);
+
             pxMessage->UseGuaranteedDelivery();
             Send(pxMessage, 2u);
-            return;
+
+        } else {
+
+            ASURA_ASSERTF(false, "Failed to create teleport message. Guid %u", GetGuid());
         }
-        ASURA_ASSERTF(false, "Failed to create teleport message. Guid %u", GetGuid()); // @L2887
     }
 }
 // match: 0x00F2DB70
 void Asura_ServerEntity_Container::SetPendingVelocity(const Asura_Vector_3 &xLinVelocity, const Asura_Vector_3 &xAngVelocity)
 {
+    if (!m_pxPendingVel) {
 
-
-
-
-
-
-
-
-
-
-    if (m_pxPendingVel == NULL) {
         m_pxPendingVel = new Asura_Container_Velocity;
+
     }
-    if (m_pxPendingVel != NULL) {
-        m_pxPendingVel->operator=(xLinVelocity);
+    if (m_pxPendingVel) {
+
+        m_pxPendingVel->m_xLinVelocity = xLinVelocity;
         m_pxPendingVel->m_xAngVelocity = xAngVelocity;
+
     }
-    m_uContainerFlags = m_uContainerFlags & 0xFFFFFFF7;
+    m_bDeletePendingVelocities = false;
 }
-// match: 0x00F2DD50
-Asura_Container_ServerFunctor_UpdateStoredAnimTimers::Asura_Container_ServerFunctor_UpdateStoredAnimTimers(const Asura_ClientEntity_Container *pxClient)
-    : m_pxClient(pxClient)
-{ }
-// match: 0x00F2DDC0
-Asura_Container_ServerFunctor_UpdateStoredAnimTimers::~Asura_Container_ServerFunctor_UpdateStoredAnimTimers()
-{ }
-// match: 0x00F2DE20
-void Asura_Container_ServerFunctor_UpdateStoredAnimTimers::Process(const Asura_ServerContainerInstance *pxEntry)
-{
 
-    if (pxEntry->GetClassification() == 1u) {
-        ProcessMesh(pxEntry);
+
+
+
+
+
+class Asura_Container_ServerFunctor_UpdateStoredAnimTimers : public Asura_Container_ServerFunctor {
+
+public:
+    // match: 0x00F2DD50
+    Asura_Container_ServerFunctor_UpdateStoredAnimTimers(const Asura_ClientEntity_Container *pxClient) : m_pxClient(pxClient) {}
+    // match: 0x00F2DDC0
+    virtual ~Asura_Container_ServerFunctor_UpdateStoredAnimTimers() {}
+    // match: 0x00F2DE20
+    virtual void Process(const Asura_ServerContainerInstance *pxEntry)
+    {
+        if (pxEntry->GetClassification() == AsuraContainerClass_Mesh) {
+
+            ProcessMesh(static_cast<const Asura_ServerContainerInstance_Mesh *>(pxEntry));
+        }
     }
-}
-// match: 0x00F2DE90
-void Asura_Container_ServerFunctor_UpdateStoredAnimTimers::GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const
-{
+    // match: 0x00F2DE90
+    virtual void GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const
+    {
+        xFlags.Reset(AsuraContainerClass_Mesh);
+    }
+protected:
+    // match: 0x00F2DEF0
+    void ProcessMesh(const Asura_ServerContainerInstance_Mesh *pxEntry)
+    {
+        const Asura_Container_Mesh &xMesh = pxEntry->GetContainer();
+        if (xMesh.ShouldSaveAnimTimer()) {
 
-    xFlags.Reset(AsuraContainerClass_Mesh);
-}
-// match: 0x00F2DEF0
-void Asura_Container_ServerFunctor_UpdateStoredAnimTimers::ProcessMesh(const Asura_ServerContainerInstance_Mesh *pxEntry)
-{
+            float fTimer = 0.0f;
+            const Asura_ClientContainerInstance *const pxInstance = m_pxClient->FindFromUniqueID(pxEntry->GetUniqueID());
+            if (pxInstance) {
 
+            if (pxInstance->GetClassification() == AsuraContainerClass_Mesh) {
 
-
-
-
-
-
-
-
-
-
-
-
-    float fTimer;
-    const Asura_Container_Mesh &xMesh = pxEntry->GetContainer();
-    if (xMesh.ShouldSaveAnimTimer()) {
-        fTimer = 0.0f;
-        const Asura_ClientContainerInstance *const pxInstance = m_pxClient->FindFromUniqueID(pxEntry->GetUniqueID());
-        if (pxInstance != NULL) {
-            if (pxInstance->GetClassification() == 1u) {
-                const Asura_ClientContainerInstance_Mesh *const pxMeshInstance = pxInstance;
+                const Asura_ClientContainerInstance_Mesh *const pxMeshInstance = static_cast<const Asura_ClientContainerInstance_Mesh *>(pxInstance);
                 const Asura_Animation *const pxAnim = pxInstance->GetAnimation();
-                if (pxAnim != NULL && pxMeshInstance != NULL) {
+                if (pxAnim && pxMeshInstance) {
+
+
+
                     const Asura_AnimationController_Animation *pxController = pxAnim->GetControllerAnimationFromHash(pxMeshInstance->GetAnimationControllerHash());
-                    if (pxController != NULL) {
+                    if (pxController) {
+
                         fTimer = pxController->GetParametricTimer();
                     }
                 }
             }
+            }
+            pxEntry->SetCurrentAnimTimer(fTimer);
         }
-        pxEntry->SetCurrentAnimTimer(fTimer);
     }
-}
+
+
+
+
+
+    const Asura_ClientEntity_Container *m_pxClient;
+};
 // match: 0x00F2DC70
 void Asura_ServerEntity_Container::UpdateStoredAnimTimerData() const
 {
+    if (m_pxServerInstance) {
 
-
-
-
-
-
-
-
-    if (m_pxServerInstance != NULL) {
         const Asura_ClientEntity_Container *const pxClient = Asura_ClientEntity_Container::FindEntity(GetGuid());
-        if (pxClient != NULL) {
+        if (pxClient) {
+
             Asura_Container_ServerFunctor_UpdateStoredAnimTimers xFunctor(pxClient);
             m_pxServerInstance->Traverse(xFunctor);
         }
     }
 }
-// match: 0x00F2E290
-Asura_Container_ServerFunctor_UpdateStoredConstraintData::Asura_Container_ServerFunctor_UpdateStoredConstraintData(const Asura_ClientEntity_Container *pxClient)
-    : m_pxClient(pxClient)
-{ }
-// match: 0x00F2E300
-void Asura_Container_ServerFunctor_UpdateStoredConstraintData::Process(const Asura_ServerContainerInstance *pxEntry)
-{
 
-    if (pxEntry->GetClassification() != 17u) {
-        if (pxEntry->GetClassification() == 18u) {
-            ProcessConstraint(pxEntry);
+
+
+
+
+
+class Asura_Container_ServerFunctor_UpdateStoredConstraintData : public Asura_Container_ServerFunctor {
+public:
+    // match: 0x00F2E290
+    Asura_Container_ServerFunctor_UpdateStoredConstraintData(const Asura_ClientEntity_Container *pxClient) : m_pxClient(pxClient) {}
+    // match: 0x00F2E300
+    virtual void Process(const Asura_ServerContainerInstance *pxEntry)
+    {
+
+        if (pxEntry->GetClassification() == AsuraContainerClass_TwoBodyConstraint || pxEntry->GetClassification() == AsuraContainerClass_OneBodyConstraint) {
+
+            ProcessConstraint(static_cast<const Asura_ServerContainerInstance_BaseConstraint *>(pxEntry));
         }
     }
-}
-// match: 0x00F2E380
-void Asura_Container_ServerFunctor_UpdateStoredConstraintData::ProcessConstraint(const Asura_ServerContainerInstance_BaseConstraint *pxServerInstance)
-{
+protected:
+    // match: 0x00F2E380
+    void ProcessConstraint(const Asura_ServerContainerInstance_BaseConstraint *pxServerInstance)
+    {
+        if (m_pxClient) {
+
+            const Asura_ClientContainerInstance *pxInstance = m_pxClient->FindFromUniqueID(pxServerInstance->GetUniqueID());
+            if (pxInstance) {
 
 
+                if (pxInstance->GetClassification() == AsuraContainerClass_TwoBodyConstraint || pxInstance->GetClassification() == AsuraContainerClass_OneBodyConstraint) {
 
 
+                    const Asura_ClientContainerInstance_BaseConstraint *pxClientInstance = static_cast<const Asura_ClientContainerInstance_BaseConstraint *>(pxInstance);
 
 
-
-
-
-
-
-
-
-    if (m_pxClient != NULL) {
-        const Asura_ClientContainerInstance *pxInstance = m_pxClient->FindFromUniqueID(pxServerInstance->GetUniqueID());
-        if (pxInstance != NULL) {
-            if (pxInstance->GetClassification() != 17u) {
-                if (pxInstance->GetClassification() == 18u) {
-                    const Asura_ClientContainerInstance_BaseConstraint *pxClientInstance = pxInstance;
-                    pxServerInstance->CopyDataFromClientInstance(pxClientInstance);
+                    const_cast<Asura_ServerContainerInstance_BaseConstraint *>(pxServerInstance)->CopyDataFromClientInstance(pxClientInstance);
                 }
             }
         }
     }
-}
+
+
+
+
+
+
+    const Asura_ClientEntity_Container *m_pxClient;
+};
 // match: 0x00F2E140
 void Asura_ServerEntity_Container::UpdateStoredConstraintData() const
 {
-
-
-
-
-
-
-
-
-
-
-
-
     if (m_xInterface.HasConstraints()) {
+
         const Asura_ClientEntity_Container *const pxClient = Asura_ClientEntity_Container::FindEntity(GetGuid());
-        if (pxClient != NULL) {
+        if (pxClient) {
+
             Asura_Container_ServerFunctor_UpdateStoredConstraintData xFunctor(pxClient);
             m_xInterface.TraverseConstraints(xFunctor);
         }
     }
 }
+
+
+
+
+
+
+
+
+
+#if 0
 // match: 0x00F2E500
 const Asura_Physics_Object *Asura_ServerEntity_Container::GetPhysicsObject(unsigned int uUniqueID) const
 {

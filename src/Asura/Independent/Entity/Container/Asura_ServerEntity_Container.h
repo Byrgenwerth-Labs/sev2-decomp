@@ -276,39 +276,6 @@ protected:
     static Asura_Hashed_List<Asura_ServerEntity_Container> s_xList;
 };
 
-// guess: Asura_Container_ServerFunctor_BlockLinkByActiveStatus: out-of-line functions in Asura_ServerEntity_Container.cpp (2)
-// pdbx: 0x1E8A6, 12 bytes, vtable 0x0196382C
-class Asura_Container_ServerFunctor_BlockLinkByActiveStatus : public Asura_Container_ServerFunctor_NonConst {
-public:
-    Asura_Container_ServerFunctor_BlockLinkByActiveStatus(bool bEntityActive);
-    virtual void Process(Asura_ServerContainerInstance *pxEntry);
-private:
-    /* 0x0008 */ bool m_bEntityActive;
-};
-
-// guess: Asura_Container_ServerFunctor_UpdateStoredAnimTimers: out-of-line functions in Asura_ServerEntity_Container.cpp (5)
-// pdbx: 0x1E8BA, 12 bytes, vtable 0x019638D8
-class Asura_Container_ServerFunctor_UpdateStoredAnimTimers : public Asura_Container_ServerFunctor {
-public:
-    Asura_Container_ServerFunctor_UpdateStoredAnimTimers(const Asura_ClientEntity_Container *pxClient);
-    virtual ~Asura_Container_ServerFunctor_UpdateStoredAnimTimers();
-    virtual void Process(const Asura_ServerContainerInstance *pxEntry);
-    virtual void GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const;
-protected:
-    void ProcessMesh(const Asura_ServerContainerInstance_Mesh *pxEntry);
-    /* 0x0008 */ const Asura_ClientEntity_Container *m_pxClient;
-};
-
-// guess: Asura_Container_ServerFunctor_UpdateStoredConstraintData: out-of-line functions in Asura_ServerEntity_Container.cpp (3)
-// pdbx: 0x1E8CC, 12 bytes, vtable 0x019638E8
-class Asura_Container_ServerFunctor_UpdateStoredConstraintData : public Asura_Container_ServerFunctor {
-public:
-    Asura_Container_ServerFunctor_UpdateStoredConstraintData(const Asura_ClientEntity_Container *pxClient);
-    virtual void Process(const Asura_ServerContainerInstance *pxEntry);
-protected:
-    void ProcessConstraint(const Asura_ServerContainerInstance_BaseConstraint *pxServerInstance);
-    /* 0x0008 */ const Asura_ClientEntity_Container *m_pxClient;
-};
 
 
 
