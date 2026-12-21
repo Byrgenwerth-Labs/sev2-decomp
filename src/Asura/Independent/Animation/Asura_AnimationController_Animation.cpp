@@ -1347,7 +1347,7 @@ void Asura_AnimationController_Animation::SetDurationFromSpeed(const Asura_Hiera
 
         ASURA_ASSERT(false, "Invalid speed set for animation.");
 
-    } else if (m_pxAnimation->Speed == 0.0f) {
+    } else if (m_pxAnimation->Speed == 0.0f) { // RULE-EXCEPTION: R17, target emits an empty branch here (line 1350 holds only its jump)
 
 
 
