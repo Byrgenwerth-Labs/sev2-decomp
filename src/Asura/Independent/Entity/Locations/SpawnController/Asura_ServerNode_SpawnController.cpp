@@ -25,6 +25,35 @@
 // data: 0x01BA2EB0
 Asura_Hashed_List<Asura_ServerNode_SpawnController> Asura_ServerNode_SpawnController::s_xList(5);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00DF8260
 void Asura_SpawnTypeBlueprintAndWeight::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
@@ -35,7 +64,6 @@ void Asura_SpawnTypeBlueprintAndWeight::WriteToChunkStream(Asura_Chunk_Stream &x
     xStream << m_fWeight;
     xStream << m_uBTHashID;
 }
-
 // match: 0x00DF8310
 void Asura_SpawnTypeBlueprintAndWeight::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
@@ -59,6 +87,10 @@ void Asura_SpawnTypeBlueprintAndWeight::ReadFromChunkStream(Asura_Chunk_Stream &
     }
 }
 
+
+
+
+
 // match: 0x00DF84C0
 void Asura_SpawnTypeBlueprintAndWeight::Reset()
 {
@@ -67,7 +99,6 @@ void Asura_SpawnTypeBlueprintAndWeight::Reset()
     m_fWeight = 1.0f;
     m_uBTHashID = 0u;
 }
-
 // match: 0x00DF8530
 void Asura_SpawnTypeBlueprintAndWeight::CopyFrom(const Asura_SpawnTypeBlueprintAndWeight *pxFrom)
 {
@@ -76,12 +107,16 @@ void Asura_SpawnTypeBlueprintAndWeight::CopyFrom(const Asura_SpawnTypeBlueprintA
     m_fWeight = pxFrom->m_fWeight;
     m_uBTHashID = pxFrom->m_uBTHashID;
 }
-
 // match: 0x00DF85B0
 const Asura_Blueprint *Asura_SpawnTypeBlueprintAndWeight::GetBlueprint() const
 {
     return Asura_Blueprint_System::GetBlueprintByHashID(m_uBPTypeHashID, m_uBPHashID);
 }
+
+
+
+
+
 
 // match: 0x00DF8610
 bool Asura_SpawnTypeSchemeRandomFunctor::PickBlueprintType(const unsigned int uNumSpawnTypes, const Asura_SpawnTypeBlueprintAndWeight *const *ppxSpawnTypes, unsigned int &uIndex)
@@ -105,22 +140,32 @@ bool Asura_SpawnTypeSchemeRandomFunctor::PickBlueprintType(const unsigned int uN
     return false;
 }
 
+
+
+
+
+
+
+
+
+
+
 // match: 0x00DF8760
 Asura_SpawnTypeSchemeCDRandomFunctor::Asura_SpawnTypeSchemeCDRandomFunctor(const unsigned int uNumSpawnTypes)
     : m_pxPrimeSearch(NULL)
+
 {
     m_iSchemeID = Asura_ServerNode_SpawnController::ASURA_SPAWN_SCHEME_CD_RANDOM;
     if (uNumSpawnTypes > 0u) {
+
         m_pxPrimeSearch = new Asura_PrimeSearch(uNumSpawnTypes);
     }
 }
-
 // match: 0x00DF88C0
 Asura_SpawnTypeSchemeCDRandomFunctor::~Asura_SpawnTypeSchemeCDRandomFunctor()
 {
     delete m_pxPrimeSearch;
 }
-
 // match: 0x00DF8940
 bool Asura_SpawnTypeSchemeCDRandomFunctor::PickBlueprintType(const unsigned int uNumSpawnTypes, const Asura_SpawnTypeBlueprintAndWeight *const *ppxSpawnTypes, unsigned int &uIndex)
 {
@@ -135,6 +180,15 @@ bool Asura_SpawnTypeSchemeCDRandomFunctor::PickBlueprintType(const unsigned int 
     return true;
 }
 
+
+
+
+
+
+
+
+
+
 // match: 0x00DF8A40
 bool Asura_SpawnTypeSchemeSequentialFunctor::PickBlueprintType(const unsigned int uNumSpawnTypes, const Asura_SpawnTypeBlueprintAndWeight *const *ppxSpawnTypes, unsigned int &uIndex)
 {
@@ -148,6 +202,19 @@ bool Asura_SpawnTypeSchemeSequentialFunctor::PickBlueprintType(const unsigned in
     }
     return true;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00DF8AD0
 bool Asura_SpawnPointSchemeScoreFunctor::CheckCanSpawn(const Asura_ServerNode_SpawnPoint *pxSpawnPoint, const bool bIgnoreOptionalRequirements) const
@@ -188,6 +255,8 @@ bool Asura_SpawnPointSchemeScoreFunctor::CheckCanSpawn(const Asura_ServerNode_Sp
     return true;
 }
 
+
+
 // match: 0x00DF8EB0
 bool Asura_SpawnPointSchemeScoreFunctor::CanSpawnWithVisibilityCheck(const Asura_ServerEntity_PhysicalObject *pxPlayerPhyObj, const Asura_ServerNode_SpawnPoint *pxSpawnPoint) const
 {
@@ -200,6 +269,10 @@ bool Asura_SpawnPointSchemeScoreFunctor::CanSpawnWithVisibilityCheck(const Asura
     }
     return false;
 }
+
+
+
+
 
 // match: 0x00DF9130
 bool Asura_SpawnPointSchemeScoreFunctor::CanSpawnWithDistanceFromPlayerRestriction(const Asura_ServerEntity_PhysicalObject *pxPlayerPhyObj, const Asura_ServerNode_SpawnPoint *pxSpawnPoint) const
@@ -214,7 +287,6 @@ bool Asura_SpawnPointSchemeScoreFunctor::CanSpawnWithDistanceFromPlayerRestricti
     }
     return true;
 }
-
 // match: 0x00DF9310
 bool Asura_SpawnPointSchemeScoreFunctor::CanSpawnWithFOVRestriction(const Asura_ServerEntity_PhysicalObject *pxPlayerPhyObj, const Asura_ServerNode_SpawnPoint *pxSpawnPoint, const float fFOVHalfAngle, const bool bInsideFOV) const
 {
@@ -234,6 +306,8 @@ bool Asura_SpawnPointSchemeScoreFunctor::CanSpawnWithFOVRestriction(const Asura_
     return false;
 }
 
+
+
 // match: 0x00DF95C0
 const Asura_ServerEntity_PhysicalObject *Asura_SpawnPointSchemeScoreFunctor::GetPlayer() const
 {
@@ -247,6 +321,11 @@ const Asura_ServerEntity_PhysicalObject *Asura_SpawnPointSchemeScoreFunctor::Get
     }
     return NULL;
 }
+
+
+
+
+
 
 // match: 0x00DF9700
 bool Asura_SpawnPointSchemeRandomFunctor::PickSpawner(unsigned int &uSpawnPointIndex)
@@ -276,22 +355,31 @@ bool Asura_SpawnPointSchemeRandomFunctor::PickSpawner(unsigned int &uSpawnPointI
     return false;
 }
 
+
+
+
+
+
+
+
+
+
 // match: 0x00DF99C0
 Asura_SpawnPointSchemeCDRandomFunctor::Asura_SpawnPointSchemeCDRandomFunctor(Asura_ServerNode_SpawnController *pxOwnerController)
     : PARENT(pxOwnerController), m_pxPrimeSearch(NULL)
+
 {
     m_iSchemeID = Asura_ServerNode_SpawnController::ASURA_SPAWN_SCHEME_CD_RANDOM;
     if (pxOwnerController != NULL && pxOwnerController->GetNumSpawnPoints() > 0) {
+
         m_pxPrimeSearch = new Asura_PrimeSearch(pxOwnerController->GetNumSpawnPoints());
     }
 }
-
 // match: 0x00DF9C50
 Asura_SpawnPointSchemeCDRandomFunctor::~Asura_SpawnPointSchemeCDRandomFunctor()
 {
     delete m_pxPrimeSearch;
 }
-
 // match: 0x00DF9CD0
 bool Asura_SpawnPointSchemeCDRandomFunctor::PickSpawner(unsigned int &uSpawnPointIndex)
 {
@@ -318,6 +406,13 @@ bool Asura_SpawnPointSchemeCDRandomFunctor::PickSpawner(unsigned int &uSpawnPoin
     return false;
 }
 
+
+
+
+
+
+
+
 // match: 0x00DF9EB0
 bool Asura_SpawnPointSchemeSequentialFunctor::PickSpawner(unsigned int &uSpawnPointIndex)
 {
@@ -341,6 +436,22 @@ bool Asura_SpawnPointSchemeSequentialFunctor::PickSpawner(unsigned int &uSpawnPo
     return false;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00DFA020
 Asura_SpawnEntityCreationData::Asura_SpawnEntityCreationData()
     : m_pxController(NULL), m_uBPTypeHashID(0u), m_uBPHashID(0u), m_pxBlueprint(NULL), m_uBTHashID(0u), m_pxSpawnPoint(NULL)
@@ -352,22 +463,47 @@ const int Asura_ServerNode_SpawnController::iDEFAULT_MAX_TO_SPAWN = 6;
 // data: 0x0194E7FC
 const int Asura_ServerNode_SpawnController::iDEFAULT_MAX_IN_PLAY = 3;
 
+
+
+
 // match: 0x00DFA160
 Asura_ServerNode_SpawnController::Asura_ServerNode_SpawnController(unsigned short usClassification, const unsigned int uGuid)
-    : Asura_ServerEntity_Node(usClassification, uGuid), m_pxSpawnPointSchemeFunctor(NULL), m_pxSpawnTypeSchemeFunctor(NULL), m_iMaxInPlay(iDEFAULT_MAX_IN_PLAY), m_iMaxToSpawn(iDEFAULT_MAX_TO_SPAWN), m_iNumSpawnInWave(1), m_uNumSpawnTypes(0u), m_uNumSpawnPoints(0u), m_fSpawnPeriodMin(1.0f), m_fSpawnPeriodMax(1.0f), m_ppxSpawnTypes(NULL), m_pxSpawnPoints(NULL), m_uSpawnControllerFlags(0u), m_fMinDistanceFromPlayer(1.0f), m_fMaxDistanceFromPlayer(100.0f), m_fSpawnTimer(0.0f), m_iInPlayArraySize(0), m_iInPlayCount(0), m_iTotalSpawnedCount(0), m_iTotalSpawnedDeadCount(0), m_pxInPlayGuids(NULL)
+    : Asura_ServerEntity_Node(usClassification, uGuid)
+    , m_pxSpawnPointSchemeFunctor(NULL)
+    , m_pxSpawnTypeSchemeFunctor(NULL)
+    , m_iMaxInPlay(iDEFAULT_MAX_IN_PLAY)
+    , m_iMaxToSpawn(iDEFAULT_MAX_TO_SPAWN)
+    , m_iNumSpawnInWave(1)
+    , m_uNumSpawnTypes(0u)
+    , m_uNumSpawnPoints(0u)
+    , m_fSpawnPeriodMin(1.0f)
+    , m_fSpawnPeriodMax(1.0f)
+    , m_ppxSpawnTypes(NULL)
+    , m_pxSpawnPoints(NULL)
+    , m_uSpawnControllerFlags(0u)
+    , m_fMinDistanceFromPlayer(1.0f)
+    , m_fMaxDistanceFromPlayer(100.0f)
+    , m_fSpawnTimer(0.0f)
+    , m_xCachedSpawnRequests()
+    , m_iInPlayArraySize(0)
+    , m_iInPlayCount(0)
+    , m_iTotalSpawnedCount(0)
+    , m_iTotalSpawnedDeadCount(0)
+    , m_pxInPlayGuids(NULL)
 {
     SetNeverUpdates(false);
+
+
     m_pxSpawnPointSchemeFunctor = new Asura_SpawnPointSchemeRandomFunctor(this);
     m_pxSpawnTypeSchemeFunctor = new Asura_SpawnTypeSchemeRandomFunctor;
+
     s_xList.AddToList(this, true);
 }
-
 // match: 0x00DFA8C0
 Asura_ServerNode_SpawnController::~Asura_ServerNode_SpawnController()
 {
     s_xList.RemoveFromList(this);
 }
-
 // match: 0x00DFA940
 void Asura_ServerNode_SpawnController::PreDestructionShutdown()
 {
@@ -390,6 +526,10 @@ void Asura_ServerNode_SpawnController::PreDestructionShutdown()
     m_pxInPlayGuids = NULL;
     Asura_Entity::PreDestructionShutdown();
 }
+
+
+
+
 
 // match: 0x00DFAC50
 void Asura_ServerNode_SpawnController::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
@@ -439,6 +579,19 @@ void Asura_ServerNode_SpawnController::WriteToChunkStream(Asura_Chunk_Stream &xS
         xStream << m_pxInPlayGuids[i];
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00DFB1E0
 void Asura_ServerNode_SpawnController::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
@@ -562,12 +715,76 @@ void Asura_ServerNode_SpawnController::ReadFromChunkStream(Asura_Chunk_Stream &x
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00DFBD90
 Asura_Entity *Asura_ServerNode_SpawnController::Create(const unsigned int uGuid)
 {
     return new Asura_ServerNode_SpawnController(AsuraEntityClass_SpawnController, uGuid);
 }
-
 // match: 0x00DFBE40
 bool Asura_ServerNode_SpawnController::HandleMessage(const Asura_Message *pxMessage)
 {
@@ -657,6 +874,70 @@ bool Asura_ServerNode_SpawnController::HandleMessage(const Asura_Message *pxMess
     return PARENT::HandleMessage(pxMessage);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00DFC600
 bool Asura_ServerNode_SpawnController::GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const
 {
@@ -676,6 +957,23 @@ bool Asura_ServerNode_SpawnController::GetProperty(const unsigned int uProperty,
     }
     return PARENT::GetProperty(uProperty, xValue, xAdditionalData);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00DFC780
 bool Asura_ServerNode_SpawnController::SetProperty(const unsigned int uProperty, const Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData)
@@ -713,12 +1011,32 @@ bool Asura_ServerNode_SpawnController::SetProperty(const unsigned int uProperty,
     return Asura_Entity::SetProperty(uProperty, xValue, xAdditionalData);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00DFCA30
 bool Asura_ServerNode_SpawnController::IsBaseOrDerivativeOf(unsigned short usClassification) const
 {
     return usClassification == AsuraEntityClass_SpawnController || PARENT::IsBaseOrDerivativeOf(usClassification);
 }
-
 // match: 0x00DFCAB0
 void Asura_ServerNode_SpawnController::Update()
 {
@@ -750,6 +1068,20 @@ void Asura_ServerNode_SpawnController::Update()
     }
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00DFCCC0
 bool Asura_ServerNode_SpawnController::HaveValidFunctors() const
 {
@@ -766,6 +1098,11 @@ bool Asura_ServerNode_SpawnController::IsReadyToSpawn() const
     const int iNumAvailableEntriesToSpawn = GetMaxInPlay() - m_iInPlayCount;
     return IsEntityActive() && m_uNumSpawnPoints != 0u && m_uNumSpawnTypes != 0u && m_fSpawnTimer <= 0.0f && HaveValidFunctors() && GetNumToSpawnInWave() <= iNumAvailableEntriesToSpawn;
 }
+
+
+
+
+
 
 // match: 0x00DFCEA0
 bool Asura_ServerNode_SpawnController::HasReachedSpawnQuota(const bool bAllowMaxInPlayOverload) const
@@ -792,13 +1129,13 @@ bool Asura_ServerNode_SpawnController::ChooseSpawner(unsigned int &uChosenSpawnP
 {
     return m_pxSpawnPointSchemeFunctor->PickSpawner(uChosenSpawnPoint);
 }
-
 // match: 0x00DFD170
 bool Asura_ServerNode_SpawnController::PickFunctorAndScoreSpawnPoints(const Asura_Blueprint *pxBlueprintToSpawn)
 {
     Asura_SpawnPointSchemeScoreFunctor pxSpawnPointSchemeScoreFunctor(this);
     return ScoreSpawnPoints(&pxSpawnPointSchemeScoreFunctor, pxBlueprintToSpawn, false);
 }
+
 
 // match: 0x00DFD420
 bool Asura_ServerNode_SpawnController::ScoreSpawnPoints(const Asura_SpawnPointSchemeScoreFunctor *pxScoreFunctor, const Asura_Blueprint *pxBlueprintToSpawn, const bool bIgnoreOptionalRequirements)
@@ -820,6 +1157,10 @@ bool Asura_ServerNode_SpawnController::ScoreSpawnPoints(const Asura_SpawnPointSc
     return bFoundAnyValidSpawnPoints;
 }
 
+
+
+
+
 // match: 0x00DFD5F0
 bool Asura_ServerNode_SpawnController::FillEntityCreationData(Asura_SpawnEntityCreationData &xData)
 {
@@ -839,6 +1180,12 @@ bool Asura_ServerNode_SpawnController::FillEntityCreationData(Asura_SpawnEntityC
     }
     return true;
 }
+
+
+
+
+
+
 
 // match: 0x00DFD850
 bool Asura_ServerNode_SpawnController::FillEntityCreationDataFromMsg(Asura_SpawnEntityCreationData &xData, const Asura_Message &xMessage)
@@ -875,6 +1222,26 @@ bool Asura_ServerNode_SpawnController::FillEntityCreationDataFromMsg(Asura_Spawn
     return true;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00DFDC20
 void Asura_ServerNode_SpawnController::Spawn(const Asura_SpawnEntityCreationData &xEntityCreationData)
 {
@@ -887,6 +1254,7 @@ void Asura_ServerNode_SpawnController::Spawn(const Asura_SpawnEntityCreationData
         }
     }
 }
+
 
 // match: 0x00DFDD10
 void Asura_ServerNode_SpawnController::UpdateDataAfterSpawn(Asura_ServerEntity_PhysicalObject &xPhyObj)
@@ -907,6 +1275,9 @@ void Asura_ServerNode_SpawnController::UpdateDataAfterSpawn(Asura_ServerEntity_P
     }
 }
 
+
+
+
 // match: 0x00DFDEA0
 bool Asura_ServerNode_SpawnController::DoSpawnedEntityOutOfPlay(const unsigned int uGuid, bool bSendOnDeathMessages)
 {
@@ -918,6 +1289,12 @@ bool Asura_ServerNode_SpawnController::DoSpawnedEntityOutOfPlay(const unsigned i
     }
     return false;
 }
+
+
+
+
+
+
 
 // match: 0x00DFE020
 bool Asura_ServerNode_SpawnController::SpawnedEntityOutOfPlay(const unsigned int uGuid, bool bSendOnDeathMessages)
@@ -932,6 +1309,12 @@ bool Asura_ServerNode_SpawnController::SpawnedEntityOutOfPlay(const unsigned int
     }
     return false;
 }
+
+
+
+
+
+
 
 // match: 0x00DFE110
 void Asura_ServerNode_SpawnController::HandleEntityGuidOutOfPlay(const unsigned int uGuid, bool bSendOnDeathMessages)
@@ -957,6 +1340,15 @@ void Asura_ServerNode_SpawnController::HandleEntityGuidOutOfPlay(const unsigned 
     }
 }
 
+
+
+
+
+
+
+
+
+
 // match: 0x00DFE2D0
 void Asura_ServerNode_SpawnController::ForwardMessageToSpawnedEntities(const Asura_Message *pxMessage) const
 {
@@ -970,13 +1362,11 @@ Asura_SpawnTypeBlueprintAndWeight *Asura_ServerNode_SpawnController::CreateSpawn
 {
     return new Asura_SpawnTypeBlueprintAndWeight;
 }
-
 // match: 0x00DFE420
 Asura_SpawnTypeBlueprintAndWeight **Asura_ServerNode_SpawnController::CreateSpawnTypeCollective(const unsigned int uEntries)
 {
     return new Asura_SpawnTypeBlueprintAndWeight *[uEntries];
 }
-
 // match: 0x00DFE4B0
 bool Asura_ServerNode_SpawnController::CreateSpawnPointSchemeFunctor(const int iScheme)
 {
@@ -1003,6 +1393,16 @@ bool Asura_ServerNode_SpawnController::CreateSpawnPointSchemeFunctor(const int i
     }
     return false;
 }
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00DFE8E0
 bool Asura_ServerNode_SpawnController::CreateSpawnTypeSchemeFunctor(const int iSchemeID)
@@ -1031,20 +1431,28 @@ bool Asura_ServerNode_SpawnController::CreateSpawnTypeSchemeFunctor(const int iS
     return false;
 }
 
+
+
+
+
+
+
+
+
+
+
 // match: 0x00DFEBB0
 int Asura_ServerNode_SpawnController::GetSpawnTypeSpawnSchemeID() const
 {
     ASURA_ASSERT(m_pxSpawnTypeSchemeFunctor, "GetSpawnTypeSpawnSchemeID() - We do not have a SpawnType Scheme Functor. This should not happen");
     return m_pxSpawnTypeSchemeFunctor ? m_pxSpawnTypeSchemeFunctor->GetSchemeID() : ASURA_SPAWN_SCHEME_RANDOM;
 }
-
 // match: 0x00DFEC90
 int Asura_ServerNode_SpawnController::GetSpawnPointSpawnSchemeID() const
 {
     ASURA_ASSERT(m_pxSpawnTypeSchemeFunctor, "GetSpawnPointSpawnSchemeID() - We do not have a SpawnPoint Scheme Functor. This should not happen");
     return m_pxSpawnPointSchemeFunctor ? m_pxSpawnPointSchemeFunctor->GetSchemeID() : ASURA_SPAWN_SCHEME_RANDOM;
 }
-
 // match: 0x00DFED70
 unsigned int Asura_ServerNode_SpawnController::GetInPlayGuid(const int iIndex) const
 {
@@ -1054,6 +1462,7 @@ unsigned int Asura_ServerNode_SpawnController::GetInPlayGuid(const int iIndex) c
     }
     return m_pxInPlayGuids[iIndex];
 }
+
 
 // match: 0x00DFEE80
 void Asura_ServerNode_SpawnController::ReallocateSpawneeArray(const int iSize)
@@ -1082,6 +1491,17 @@ void Asura_ServerNode_SpawnController::ReallocateSpawneeArray(const int iSize)
     m_iInPlayCount = Asura_Maths::Min(m_iInPlayCount, m_iInPlayArraySize);
 }
 
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00DFF080
 void Asura_ServerNode_SpawnController::DoRenderDebugInfo()
 {
@@ -1092,6 +1512,7 @@ void Asura_ServerNode_SpawnController::DoRenderDebugInfo()
         }
     }
 }
+
 
 // match: 0x00DFF190
 void Asura_ServerNode_SpawnController::RenderDebugInfo()
@@ -1121,6 +1542,40 @@ void Asura_ServerNode_SpawnController::RenderDebugInfo()
         }
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x00DFF710
 void Asura_ServerNode_SpawnController::EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const

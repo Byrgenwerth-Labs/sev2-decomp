@@ -101,8 +101,8 @@ public:
     Asura_ServerNode_SpawnController(unsigned short usClassification, const unsigned int uGuid);
     virtual ~Asura_ServerNode_SpawnController();
     virtual void PreDestructionShutdown();
+
     // match: 0x00DFA410
-    // Asura_ServerNode_SpawnController::CanBeSavedToChunk
     virtual bool CanBeSavedToChunk() const { return true; }
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
@@ -124,39 +124,30 @@ public:
 
 
 
+
     // match: 0x00DFA450
-    // Asura_ServerNode_SpawnController::GetMaxInPlay
     virtual int GetMaxInPlay() const { return m_iMaxInPlay; }  // vtable +0x84
     // match: 0x00DFA490
-    // Asura_ServerNode_SpawnController::GetNumToSpawnInWave
     virtual int GetNumToSpawnInWave() const { return m_iNumSpawnInWave; }  // vtable +0x88, pdbx: line 130
     // match: 0x01623E20
-    // Asura_ServerNode_SpawnController::GetTotalSpawnedCount
     int GetTotalSpawnedCount() const { return m_iTotalSpawnedCount; }  // pdbx: line 131
     int GetSpawnTypeSpawnSchemeID() const;
     int GetSpawnPointSpawnSchemeID() const;
     // match: 0x00DF8D90
-    // Asura_ServerNode_SpawnController::GetShouldTestInsidePlayerFOV
     bool GetShouldTestInsidePlayerFOV() const { return m_bInsidePlayerFOV; }  // pdbx: line 134
     // match: 0x00DF8DE0
-    // Asura_ServerNode_SpawnController::GetShouldTestOutsidePlayerFOV
     bool GetShouldTestOutsidePlayerFOV() const { return m_bOutsidePlayerFOV; }  // pdbx: line 135
     // match: 0x00DF8E30
-    // Asura_ServerNode_SpawnController::GetShouldTestDistFromPlayer
     bool GetShouldTestDistFromPlayer() const { return m_bDistanceFromPlayerRestriction; }  // pdbx: line 136
     // match: 0x00DF9290
-    // Asura_ServerNode_SpawnController::GetTestMinDistFromPlayer
     float GetTestMinDistFromPlayer() const { return m_fMinDistanceFromPlayer; }  // pdbx: line 137
     // match: 0x00DF92D0
-    // Asura_ServerNode_SpawnController::GetTestMaxDistFromPlayer
     float GetTestMaxDistFromPlayer() const { return m_fMaxDistanceFromPlayer; }  // pdbx: line 138
     float GetSpawnTimer() const;
     // match: 0x00DF9930
-    // Asura_ServerNode_SpawnController::GetSpawnPointScore
     float GetSpawnPointScore(const unsigned int uIndex) { return m_pxSpawnPoints[uIndex].m_fScore; }  // pdbx: line 140
     float GetSpawnTypeWeight(const unsigned int) const;
     // match: 0x00DF9980
-    // Asura_ServerNode_SpawnController::GetNumSpawnPoints
     unsigned int GetNumSpawnPoints() const { return m_uNumSpawnPoints; }  // pdbx: line 142
     unsigned int GetNumSpawnTypes() const;
     unsigned int GetInPlayGuid(const int iIndex) const;
@@ -164,38 +155,27 @@ public:
     unsigned int GetSpawnTypeBPTypeHash(const unsigned int) const;
     unsigned int GetSpawnTypeBTHash(const unsigned int) const;
     // match: 0x00DFA4D0
-    // Asura_ServerNode_SpawnController::GetMaxToSpawn
     virtual int GetMaxToSpawn() const { return m_iMaxToSpawn; }  // vtable +0x8C, pdbx: line 148
     // match: 0x00DFA510
-    // Asura_ServerNode_SpawnController::SetMaxInPlay
     virtual void SetMaxInPlay(int iMaxInPlay) { m_iMaxInPlay = iMaxInPlay; }  // vtable +0x90, pdbx: line 149
     // match: 0x00DFA560
-    // Asura_ServerNode_SpawnController::SetMaxToSpawn
     virtual void SetMaxToSpawn(int iMaxToSpawn) { m_iMaxToSpawn = iMaxToSpawn; }  // vtable +0x94, pdbx: line 150
     void ForwardMessageToSpawnedEntities(const Asura_Message *pxMessage) const;
     static Asura_ServerNode_SpawnController *FindEntity(const unsigned int);
     // match: 0x00DFDFE0
-    // Asura_ServerNode_SpawnController::GetList
     static Asura_Hashed_List<Asura_ServerNode_SpawnController> *GetList() { return &s_xList; }  // pdbx: line 155
     static Asura_Entity *Create(const unsigned int uGuid);
     static bool DoSpawnedEntityOutOfPlay(const unsigned int uGuid, bool bSendOnDeathMessages);
     static void DoRenderDebugInfo();
     virtual void RenderDebugInfo();
-    // 0x14DCA: 4 bytes, unique name W4Asura_SpawnScheme@Asura_ServerNode_SpawnController@@, property 0x0208
-    enum Asura_SpawnScheme /* : int */ {
-        ASURA_SPAWN_SCHEME_RANDOM = 0,
-        ASURA_SPAWN_SCHEME_CD_RANDOM = 1,
-        ASURA_SPAWN_SCHEME_SEQUENTIAL = 2,
-        FIRST_PROJECT_ASURA_SPAWN_SCHEMES = 3,
-    };
+    enum Asura_SpawnScheme { ASURA_SPAWN_SCHEME_RANDOM = 0, ASURA_SPAWN_SCHEME_CD_RANDOM = 1, ASURA_SPAWN_SCHEME_SEQUENTIAL = 2,
+        FIRST_PROJECT_ASURA_SPAWN_SCHEMES = 3 };
     static const int iDEFAULT_MAX_TO_SPAWN;
     static const int iDEFAULT_MAX_IN_PLAY;
 protected:
     // match: 0x00DFA5B0
-    // Asura_ServerNode_SpawnController::CreateEntityCreationData
     virtual Asura_SpawnEntityCreationData *CreateEntityCreationData() { return new Asura_SpawnEntityCreationData; }  // vtable +0x98, pdbx: line 177
     // match: 0x00DFA650
-    // Asura_ServerNode_SpawnController::DestroyEntityCreationData
     virtual void DestroyEntityCreationData(Asura_SpawnEntityCreationData *pxData) { delete pxData; }  // vtable +0x9C, pdbx: line 178
     virtual bool FillEntityCreationData(Asura_SpawnEntityCreationData &xData); // vtable +0xA0
     virtual bool FillEntityCreationDataFromMsg(Asura_SpawnEntityCreationData &xData, const Asura_Message &xMessage); // vtable +0xA4
