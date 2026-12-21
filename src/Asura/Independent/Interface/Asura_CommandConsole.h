@@ -185,8 +185,8 @@ public:
             TYPE_FLOAT = 2,
             TYPE_STRING = 3
         };
-
         struct Data {
+            // match: 0x00DC3950
             Data() { uPtrVal = 0; iLowerLimit = 0; iUpperLimit = 0; }
             union {
                 unsigned int uPtrVal;
