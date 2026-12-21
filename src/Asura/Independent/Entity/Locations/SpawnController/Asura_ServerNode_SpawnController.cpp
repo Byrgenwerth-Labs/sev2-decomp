@@ -1085,13 +1085,13 @@ void Asura_ServerNode_SpawnController::Update()
 // match: 0x00DFCCC0
 bool Asura_ServerNode_SpawnController::HaveValidFunctors() const
 {
-    if (m_pxSpawnPointSchemeFunctor == NULL || m_pxSpawnTypeSchemeFunctor == NULL) {
+    if (m_pxSpawnPointSchemeFunctor == NULL || m_pxSpawnTypeSchemeFunctor == NULL)
+    {
         ASURA_ASSERT(false, "HaveValidFunctors() - NULL functor/s. Won't update.");
         return false;
     }
     return true;
 }
-
 // match: 0x00DFCD90
 bool Asura_ServerNode_SpawnController::IsReadyToSpawn() const
 {
@@ -1191,57 +1191,57 @@ bool Asura_ServerNode_SpawnController::FillEntityCreationData(Asura_SpawnEntityC
 bool Asura_ServerNode_SpawnController::FillEntityCreationDataFromMsg(Asura_SpawnEntityCreationData &xData, const Asura_Message &xMessage)
 {
     const Asura_Message_Spawn *pxSpawnMsg = static_cast<const Asura_Message_Spawn *>(xMessage.GetData());
+
     xData.m_pxController = this;
     xData.m_uBPTypeHashID = pxSpawnMsg->GetBlueprintTypeHashID();
     xData.m_uBPHashID = pxSpawnMsg->GetBlueprintHashID();
     xData.m_pxBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(xData.m_uBPTypeHashID, xData.m_uBPHashID);
-    if (xData.m_pxBlueprint == NULL) {
+
+    if (xData.m_pxBlueprint == NULL)
+    {
         unsigned int uChosenSpawnTypeIndex = 0u;
-        if (!ChooseBlueprintType(xData.m_pxBlueprint, xData.m_uBPTypeHashID, uChosenSpawnTypeIndex)) {
+        if (!ChooseBlueprintType(xData.m_pxBlueprint, xData.m_uBPTypeHashID, uChosenSpawnTypeIndex))
+        {
+
+
             ASURA_ASSERTF(false, "FillEntityCreationDataFromMsg - message didn't supply a blueprint and we failed to pick one (controller %u)", GetGuid());
             return false;
         }
         xData.m_uBPHashID = xData.m_pxBlueprint->GetHashID();
     }
+
     xData.m_uBTHashID = pxSpawnMsg->GetBTHash();
+
+
     xData.m_pxSpawnPoint = Asura_ServerNode_SpawnPoint::FindEntity(pxSpawnMsg->GetSpawnPointGuid());
-    if (xData.m_pxSpawnPoint != NULL) {
-        if (!xData.m_pxSpawnPoint->IsAvailable()) {
+    if (xData.m_pxSpawnPoint != NULL)
+    {
+
+        if (!xData.m_pxSpawnPoint->IsAvailable())
+        {
             return false;
         }
-    } else {
+    }
+    else
+    {
+
+
         unsigned int uChosenSpawnPointIndex = 0u;
-        if (PickFunctorAndScoreSpawnPoints(xData.m_pxBlueprint) && ChooseSpawner(uChosenSpawnPointIndex)) {
+        if (PickFunctorAndScoreSpawnPoints(xData.m_pxBlueprint) && ChooseSpawner(uChosenSpawnPointIndex))
+        {
             xData.m_pxSpawnPoint = Asura_ServerNode_SpawnPoint::FindEntity(GetSpawnPointData(uChosenSpawnPointIndex)->m_uSpawnerGuid);
         }
-        if (xData.m_pxSpawnPoint == NULL) {
+        if (xData.m_pxSpawnPoint == NULL)
+        {
+
+
             ASURA_ASSERTF(false, "FillEntityCreationDataFromMsg - message didn't supply a spawn point and we failed to pick one (controller %u)", GetGuid());
             return false;
         }
     }
+
     return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00DFDC20
 void Asura_ServerNode_SpawnController::Spawn(const Asura_SpawnEntityCreationData &xEntityCreationData)
 {
@@ -1370,77 +1370,77 @@ Asura_SpawnTypeBlueprintAndWeight **Asura_ServerNode_SpawnController::CreateSpaw
 // match: 0x00DFE4B0
 bool Asura_ServerNode_SpawnController::CreateSpawnPointSchemeFunctor(const int iScheme)
 {
-    if (m_pxSpawnPointSchemeFunctor != NULL) {
-        if (m_pxSpawnPointSchemeFunctor->GetSchemeID() == iScheme) {
+    if (m_pxSpawnPointSchemeFunctor != NULL)
+    {
+        if (m_pxSpawnPointSchemeFunctor->GetSchemeID() == iScheme)
+        {
             return true;
         }
         delete m_pxSpawnPointSchemeFunctor;
         m_pxSpawnPointSchemeFunctor = NULL;
     }
-    switch (iScheme) {
+
+    switch (iScheme)
+    {
     case ASURA_SPAWN_SCHEME_RANDOM:
-        m_pxSpawnPointSchemeFunctor = new Asura_SpawnPointSchemeRandomFunctor(this);
-        return true;
+        {
+            m_pxSpawnPointSchemeFunctor = new Asura_SpawnPointSchemeRandomFunctor(this);
+            return true;
+        }
     case ASURA_SPAWN_SCHEME_CD_RANDOM:
-        m_pxSpawnPointSchemeFunctor = new Asura_SpawnPointSchemeCDRandomFunctor(this);
-        return true;
+        {
+            m_pxSpawnPointSchemeFunctor = new Asura_SpawnPointSchemeCDRandomFunctor(this);
+            return true;
+        }
     case ASURA_SPAWN_SCHEME_SEQUENTIAL:
-        m_pxSpawnPointSchemeFunctor = new Asura_SpawnPointSchemeSequentialFunctor(this);
-        return true;
+        {
+            m_pxSpawnPointSchemeFunctor = new Asura_SpawnPointSchemeSequentialFunctor(this);
+            return true;
+        }
     default:
-        ASURA_ASSERT(false, "Unable to Create SpawnPointScheme Functor");
-        break;
+        {
+            ASURA_ASSERT(false, "Unable to Create SpawnPointScheme Functor");
+            return false;
+        }
     }
-    return false;
 }
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00DFE8E0
 bool Asura_ServerNode_SpawnController::CreateSpawnTypeSchemeFunctor(const int iSchemeID)
 {
-    if (m_pxSpawnTypeSchemeFunctor != NULL) {
-        if (m_pxSpawnTypeSchemeFunctor->GetSchemeID() == iSchemeID) {
+    if (m_pxSpawnTypeSchemeFunctor != NULL)
+    {
+        if (m_pxSpawnTypeSchemeFunctor->GetSchemeID() == iSchemeID)
+        {
             return true;
         }
         delete m_pxSpawnTypeSchemeFunctor;
         m_pxSpawnTypeSchemeFunctor = NULL;
     }
-    switch (iSchemeID) {
+
+    switch (iSchemeID)
+    {
     case ASURA_SPAWN_SCHEME_RANDOM:
-        m_pxSpawnTypeSchemeFunctor = new Asura_SpawnTypeSchemeRandomFunctor;
-        return true;
+        {
+            m_pxSpawnTypeSchemeFunctor = new Asura_SpawnTypeSchemeRandomFunctor;
+            return true;
+        }
     case ASURA_SPAWN_SCHEME_CD_RANDOM:
-        m_pxSpawnTypeSchemeFunctor = new Asura_SpawnTypeSchemeCDRandomFunctor(m_uNumSpawnTypes);
-        return true;
+        {
+            m_pxSpawnTypeSchemeFunctor = new Asura_SpawnTypeSchemeCDRandomFunctor(m_uNumSpawnTypes);
+            return true;
+        }
     case ASURA_SPAWN_SCHEME_SEQUENTIAL:
-        m_pxSpawnTypeSchemeFunctor = new Asura_SpawnTypeSchemeSequentialFunctor;
-        return true;
+        {
+            m_pxSpawnTypeSchemeFunctor = new Asura_SpawnTypeSchemeSequentialFunctor;
+            return true;
+        }
     default:
-        ASURA_ASSERT(false, "Unable to Create SpawnTypeScheme Functor");
-        break;
+        {
+            ASURA_ASSERT(false, "Unable to Create SpawnTypeScheme Functor");
+            return false;
+        }
     }
-    return false;
 }
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00DFEBB0
 int Asura_ServerNode_SpawnController::GetSpawnTypeSpawnSchemeID() const
 {
