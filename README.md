@@ -23,7 +23,7 @@ command line and source lines. The executable and the PDB come from the archive
 
 <sub>Left: every function of `SniperV2_CLI_Debug.exe` in address order; green is matched (the byte gate's claimed set), yellow-green is in progress (compiled, not counted), grey is not started. Right: every started unit sized by its functions, in one column per category, filled from the bottom with its matched and in-progress shares; hatched blocks hold the units not started yet.</sub>
 
-34354 of 60942 functions matched (56.4%), 5489 of 10916 KB of code.
+35006 of 60942 functions matched (57.4%), 5597 of 10916 KB of code.
 <!-- status:end -->
 
 Full breakdown by category and how each figure is counted: [docs/status.md](docs/status.md)
