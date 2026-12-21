@@ -26,6 +26,12 @@ TItr LowerBound(const TItr &xBegin, const TItr &xEnd, const TKey &xKey, const TC
 {
     return LowerBound(xBegin, xEnd, xKey, xComparisonFunctor, typename TItr::CategoryType());
 }
+// match: 0x00F31520
+template <typename TItr>
+TItr LowerBound(const TItr &xBegin, const TItr &xEnd, const typename TItr::DataType &xKey)
+{
+    return LowerBound(xBegin, xEnd, xKey, Asura_GeneralPurposeFunctors::LessThan<typename TItr::DataType>());
+}
 
 // match: 0x00D132B0
 template <typename TItr1, typename TItr2>

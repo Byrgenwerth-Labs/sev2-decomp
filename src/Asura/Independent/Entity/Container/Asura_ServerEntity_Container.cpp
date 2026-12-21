@@ -2484,116 +2484,116 @@ void Asura_ServerEntity_Container::SetBrainPaused(const bool bPaused)
         }
     }
 }
-#if 0
+// match: 0x00F2BFC0
 bool Asura_ServerEntity_Container::CalculateLinkToBlock(const unsigned int uUniqueID, const Asura_Container &xContainer)
 {
+    Asura_ClientEntity_Container *pxClientContianer = Asura_ClientEntity_Container::FindEntity(GetGuid());
 
+    if (!pxClientContianer) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    Asura_ClientEntity_Container *pxClientContianer;
-    Asura_ClientContainerInstance *pxClientInstance;
-    unsigned int u;
-    unsigned int uNewSize;
-    bool bFound;
-    pxClientContianer = Asura_ClientEntity_Container::FindEntity(GetGuid());
-    if (pxClientContianer == NULL) {
         return false;
+
     }
-    pxClientInstance = pxClientContianer->FindFromUniqueID(uUniqueID);
-    if (pxClientInstance == NULL) {
+    Asura_ClientContainerInstance *pxClientInstance = pxClientContianer->FindFromUniqueID(uUniqueID);
+
+    if (!pxClientInstance) {
+
         return false;
+
     }
-    Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> > xNewLinks(NULL);
+    LinkCollection xNewLinks(static_cast<Asura_CollectionHelper_Allocation *>(NULL));
+
     Asura_ContainerTraversalFlags xFlags;
     xFlags.AddClassification(AsuraContainerClass_WaypointBlocker);
     xFlags.AddClassification(AsuraContainerClass_Mesh);
+
     Asura_Container_ClientFunctor_GetBlockedLinks xFunctor(xNewLinks);
     pxClientInstance->Traverse(xFunctor, xFlags);
+
+
     if (!xNewLinks.GetSize()) {
+
         return false;
+
+
     }
-    if (!m_xWaypointLinks.GetSize()) {
-        if (xNewLinks.GetSize()) {
-            m_xWaypointLinks = xNewLinks;
-            return true;
-        }
+    if (!m_xWaypointLinks.GetSize() && xNewLinks.GetSize()) {
+
+        m_xWaypointLinks = xNewLinks;
+        return true;
+
+
     }
     Asura_WaypointBlockerLink xSearch;
     Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> > xBegin(m_xWaypointLinks.GetBegin());
     Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> > xStart(xBegin);
-    xStart.GetData();
+
     if (xStart.GetData().m_uUniqueID != uUniqueID) {
+
+
+
         xStart = Asura_CollectionHelper_Algorithms::LowerBound<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> > >(xBegin, m_xWaypointLinks.GetEnd(), xSearch);
+
+
     }
     if (xStart.IsInvalid()) {
-        u = 0u;
-        for (; u < xNewLinks.GetSize(); u = u + 1) {
-            uNewSize = m_xWaypointLinks.GetSize() + 1;
+
+        for (unsigned int u = 0; u < xNewLinks.GetSize(); ++u) {
+
+            unsigned int uNewSize = m_xWaypointLinks.GetSize() + 1;
             m_xWaypointLinks.Reserve(uNewSize);
             m_xWaypointLinks.Insert(xNewLinks[u]);
         }
-    } else {
-        u = 0u;
-        for (; u < xNewLinks.GetSize(); u = u + 1) {
-            bFound = false;
-            Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> > xIter(xStart);
-            for (; xIter.IsIterating(); xIter.Next()) {
+    }
+    else {
+
+
+        for (unsigned int u = 0; u < xNewLinks.GetSize(); ++u) {
+
+            bool bFound = false;
+
+            for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> > xIter(xStart); xIter.IsIterating(); xIter.Next()) {
+
                 const Asura_WaypointBlockerLink &xTestNode = xIter.GetData();
                 const Asura_WaypointBlockerLink &xAddNode = xNewLinks[u];
+
                 if (xTestNode.m_uUniqueID != uUniqueID) {
+
                     break;
+
                 }
                 if (xTestNode == xAddNode) {
+
                     bFound = true;
                 }
             }
+
+
             if (!bFound) {
-                uNewSize = m_xWaypointLinks.GetSize() + 1;
+
+                unsigned int uNewSize = m_xWaypointLinks.GetSize() + 1;
                 m_xWaypointLinks.Reserve(uNewSize);
                 m_xWaypointLinks.Insert(xNewLinks[u]);
             }
         }
+
+
     }
     if (m_xWaypointLinks.GetSize() > 0) {
+
         return true;
+
     } else {
+
         return false;
     }
 }
+
+
+
+
+
+#if 0
 // match: 0x00F2CC40
 bool Asura_ServerEntity_Container::BlockLinkForInstance(const unsigned int uUniqueID, const Asura_Container &xContainer, bool bBlock)
 {
