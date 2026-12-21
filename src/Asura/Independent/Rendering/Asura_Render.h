@@ -201,7 +201,6 @@ public:
     static bool GetStaticSubdivision();
     static void SetStaticSubdivision(bool);
     static bool GetCutsceneHasCameraControl();
-    static void SetCutsceneHasCameraControl(bool b);
 
 
 
@@ -238,11 +237,12 @@ public:
 
 
 
-
-
+    // match: 0x00D28CF0
+    static void SetCutsceneHasCameraControl(bool b) {
+        s_bCutsceneHasCameraControl = b;
+    }
     // match: 0x00C10210
-    static bool ShouldRenderMirrored()
-    {
+    static bool ShouldRenderMirrored() {
         return s_bRenderMirrored;
     }
     static void SetRenderMirrored(bool);
@@ -271,7 +271,7 @@ public:
     static void AddToTriPassesRendered(int);
     static void AddToPatchesRendered(int);
     static bool IsRendering();
-    static int GetNumberOfTrianglesRendered();
+
     static int GetNumberOfTrianglesRendered(ASURA_RENDER_TTYPE);
     static int GetNumTriPassesRendered();
     static int GetNumPatchesRendered();
@@ -300,17 +300,17 @@ public:
 
 
 
+    // match: 0x00D29CC0
+    static int GetNumberOfTrianglesRendered() {
+
+        unsigned int uTris = 0;
+        for (int i = 0; i < ASURA_RENDER_TTYPE_COUNT; i++) {
+            uTris += s_aiNumberOfTrianglesRendered[i]; }
+        return uTris;
 
 
 
-
-
-
-
-
-
-
-
+    }
 
 
 

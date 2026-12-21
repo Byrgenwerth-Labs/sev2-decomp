@@ -8,74 +8,6 @@ class Asura_Cutscene_Handler;
 class Asura_FSFX_Template;
 class Asura_Vector_3;
 
-// pdbx: 0x1063E, 1 bytes
-class Asura_Cutscene_System {
-    friend class Asura_Cutscene_Handler;
-public:
-    static void Initialise();
-    static void Shutdown();
-    static void Reset();
-    static void Update();
-    static Asura_Cutscene *GetCutsceneByHash(const unsigned int uHash);
-    static Asura_Cutscene *GetCutscene(const char *szName);
-    static bool AddCutscene(Asura_Cutscene *pxCutscene);
-    static int GetNumberOfCutscenes();
-    static unsigned int GetSubtitleFontIndex();
-    static void SetSubtitleFontIndex(unsigned int);
-    static void DeleteCutscene(const char *);
-    static void DeleteCutsceneByHash(const unsigned int);
-    static void CutsceneStarted(Asura_Cutscene *pxCutscene);
-    static void CutsceneFinished(Asura_Cutscene *pxCutscene);
-    static const Asura_Cutscene *GetCurrentCutsceneByHash(unsigned int);
-    static int GetNumberOfCurrentCutscenes();
-    static void StopAllCutscenes();
-    static void CutsceneProfileRequestedByClient(unsigned int);
-    static void SetWidescreenBarColour(unsigned int);
-    static unsigned int GetWidescreenBarColour();
-    static void SetTargetFullscreenRatio(float fX, float fY);
-    static float GetTargetFullscreenRatio();
-    static void SetWidescreenRatio(float fX, float fY);
-    static float GetWidescreenRatio();
-    static float GetWidescreenBarHeight();
-    static void GetWidescreenRelativeSize(float &fRelWidth, float &fRelHeight);
-    static void ScaleSizeForRatioConversion(float fCurrentRatio, float fDesiredRatio, float &fRelWidth, float &fRelHeight);
-    static bool ShouldRenderWidescreenBars();
-    static void RenderWidescreenBars();
-    static void SetRenderWidescreenBarsFunction(void (__cdecl *)());
-    static void RenderSubtitles();
-    static void RenderSubtitles_Callback(unsigned int uHash, Asura_Cutscene **ppxCutscene);
-    static bool RenameCutscene(const char *, const char *);
-    static bool GetCutsceneStartPosition(Asura_Vector_3 *, const Asura_Cutscene **);
-    static bool AnyOpeningCutscenes();
-    static bool IsPlayingSoundTrack();
-    static bool ShouldPauseStreamsForCutsceneSoundTrack();
-    static void SetCutscenePlayingSoundTrack(Asura_Cutscene *pxCutscene, bool bSet);
-    static Asura_Cutscene_Actor *FindCutsceneActor(unsigned int uGuid);
-    static void ResetEnabledEventFlags();
-    static bool CheckAndRequestSkipCutscenes(float fMinPlayingTime);
-    static bool GetCanSkipCutscenes(float fMinPlayingTime);
-    static void RequestSkipCutscenes();
-    static void SetFSFX(const Asura_FSFX_Template *pxTemplate, float fIntensity);
-    static const Asura_FSFX_Template *GetFSFX();
-    static void RenderFSFX();
-    static void TraverseAllCutscenes(bool (__cdecl *pfnCallback)(unsigned int, Asura_Cutscene **, void *), void *pUserData, bool bAllHandlers);
-    static void TraverseAllCutscenes(void (__cdecl *pfnCallback)(unsigned int, Asura_Cutscene **), bool bAllHandlers);
-    static void TraverseCurrentCutscenes(bool (__cdecl *pfnCallback)(unsigned int, Asura_Cutscene **, void *), void *pUserData, bool bAllHandlers);
-    static void TraverseCurrentCutscenes(void (__cdecl *pfnCallback)(unsigned int, Asura_Cutscene **), bool bAllHandlers);
-    static Asura_Cutscene_Handler &GetCurrentHandler();
-private:
-    static Asura_Cutscene_Handler s_xHandler;
-    static unsigned int s_uWidescreenBarColour;
-    static float s_fWidescreenRatio;
-    static float s_fTargetFullscreenRatio;
-    static unsigned int s_uSubtitleFontIndex;
-    static Asura_Cutscene *s_pxCutscenePlayingSoundTrack;
-    static void (__cdecl *s_pfnRenderWidescreenBars)();
-    static float s_fCutsceneSkipTime;
-    static const Asura_FSFX_Template *s_pxFSFXTemplate;
-    static float s_fFSFXIntensity;
-};
-
 // guess: Asura_Cutscene_Handler: out-of-line functions in Asura_Cutscene_System.cpp (38)
 // pdbx: 0x10376, 128 bytes
 class Asura_Cutscene_Handler {
@@ -134,8 +66,295 @@ private:
     static void *s_pGenericCutsceneCallbackUserData;
 };
 
-// match: 0x011E71F0
-inline void Asura_Cutscene_System::RenderSubtitles()
-{
-    TraverseCurrentCutscenes(RenderSubtitles_Callback, true);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// pdbx: 0x1063E, 1 bytes
+class Asura_Cutscene_System {
+    friend class Asura_Cutscene_Handler;
+public:
+
+
+    static void Initialise();
+    static void Shutdown();
+    static void Reset();
+    static void Update();
+    static Asura_Cutscene *GetCutsceneByHash(const unsigned int uHash);
+
+
+    static Asura_Cutscene *GetCutscene(const char *szName);
+
+
+    static bool AddCutscene(Asura_Cutscene *pxCutscene);
+    static int GetNumberOfCutscenes();
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00D2A7C0
+    static unsigned int GetSubtitleFontIndex() { return s_uSubtitleFontIndex; }
+    static void SetSubtitleFontIndex(unsigned int);
+    static void DeleteCutscene(const char *);
+    static void DeleteCutsceneByHash(const unsigned int);
+
+
+
+    // match: 0x00D28C90
+    static void CutsceneStarted(Asura_Cutscene *pxCutscene) { GetCurrentHandler().CutsceneStarted(pxCutscene); }
+    // match: 0x00D290C0
+    static void CutsceneFinished(Asura_Cutscene *pxCutscene) { GetCurrentHandler().CutsceneFinished(pxCutscene); }
+
+    static const Asura_Cutscene *GetCurrentCutsceneByHash(unsigned int);
+    static int GetNumberOfCurrentCutscenes();
+    static void StopAllCutscenes();
+    static void CutsceneProfileRequestedByClient(unsigned int);
+    static void SetWidescreenBarColour(unsigned int);
+    static unsigned int GetWidescreenBarColour();
+    static void SetTargetFullscreenRatio(float fX, float fY);
+
+
+
+
+
+
+
+
+
+
+
+
+
+    static float GetTargetFullscreenRatio();
+    static void SetWidescreenRatio(float fX, float fY);
+    static float GetWidescreenRatio();
+    static float GetWidescreenBarHeight();
+    static void GetWidescreenRelativeSize(float &fRelWidth, float &fRelHeight);
+    static void ScaleSizeForRatioConversion(float fCurrentRatio, float fDesiredRatio, float &fRelWidth, float &fRelHeight);
+    static bool ShouldRenderWidescreenBars();
+    static void RenderWidescreenBars();
+    static void SetRenderWidescreenBarsFunction(void (__cdecl *)());
+
+
+
+
+
+    // match: 0x011E71F0
+    static void RenderSubtitles() { TraverseCurrentCutscenes(RenderSubtitles_Callback, true); }
+    static void RenderSubtitles_Callback(unsigned int uHash, Asura_Cutscene **ppxCutscene);
+    static bool RenameCutscene(const char *, const char *);
+    static bool GetCutsceneStartPosition(Asura_Vector_3 *, const Asura_Cutscene **);
+    static bool AnyOpeningCutscenes();
+    static bool IsPlayingSoundTrack();
+    static bool ShouldPauseStreamsForCutsceneSoundTrack();
+    static void SetCutscenePlayingSoundTrack(Asura_Cutscene *pxCutscene, bool bSet);
+    static Asura_Cutscene_Actor *FindCutsceneActor(unsigned int uGuid);
+    static void ResetEnabledEventFlags();
+    static bool CheckAndRequestSkipCutscenes(float fMinPlayingTime);
+    static bool GetCanSkipCutscenes(float fMinPlayingTime);
+    static void RequestSkipCutscenes();
+    static void SetFSFX(const Asura_FSFX_Template *pxTemplate, float fIntensity);
+    static const Asura_FSFX_Template *GetFSFX();
+    static void RenderFSFX();
+    static void TraverseAllCutscenes(bool (__cdecl *pfnCallback)(unsigned int, Asura_Cutscene **, void *), void *pUserData, bool bAllHandlers);
+    static void TraverseAllCutscenes(void (__cdecl *pfnCallback)(unsigned int, Asura_Cutscene **), bool bAllHandlers);
+    static void TraverseCurrentCutscenes(bool (__cdecl *pfnCallback)(unsigned int, Asura_Cutscene **, void *), void *pUserData, bool bAllHandlers);
+    static void TraverseCurrentCutscenes(void (__cdecl *pfnCallback)(unsigned int, Asura_Cutscene **), bool bAllHandlers);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00C1AA80
+    static Asura_Cutscene_Handler &GetCurrentHandler() { return s_xHandler; }
+private:
+    static Asura_Cutscene_Handler s_xHandler;
+    static unsigned int s_uWidescreenBarColour;
+    static float s_fWidescreenRatio;
+    static float s_fTargetFullscreenRatio;
+    static unsigned int s_uSubtitleFontIndex;
+    static Asura_Cutscene *s_pxCutscenePlayingSoundTrack;
+    static void (__cdecl *s_pfnRenderWidescreenBars)();
+    static float s_fCutsceneSkipTime;
+    static const Asura_FSFX_Template *s_pxFSFXTemplate;
+    static float s_fFSFXIntensity;
+};
