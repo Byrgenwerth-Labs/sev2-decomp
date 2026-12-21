@@ -839,6 +839,19 @@ static bool same_template_def(const PdbFunc *f_annot, const PdbFunc *f) {
     return yes;
 }
 
+/* True when `f` is another module's copy of the same header `static` (`lproc`) definition as `f_annot`. */
+static bool same_header_static_def(const PdbFunc *f_annot, const PdbFunc *f) {
+    if (!f_annot || !f || f_annot->va == f->va) return false;
+    if (f_annot->kind != PDB_LPROC || f->kind != PDB_LPROC) return false;
+    if (f_annot->mod == f->mod) return false;
+    if (!*f_annot->file || !*f->file || !f_annot->line || f_annot->line != f->line) return false;
+    if (!str_ieq(f_annot->file, f->file)) return false;
+    if (strcmp(f_annot->name, f->name) != 0) return false;
+    if (f_annot->has_nparams && f->has_nparams && f_annot->nparams != f->nparams) return false;
+    if (*f_annot->sig && *f->sig && strcmp(f_annot->sig, f->sig) != 0) return false;
+    return true;
+}
+
 static const char *shown_path(const Ctx *c, const char *path) {
     size_t n = strlen(c->root);
     return str_iprefix(path, c->root) && (path[n] == '\\') ? path + n + 1 : path;
@@ -848,6 +861,7 @@ u32 annot_check_ex(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrL
     U32Map seen = {0};
     u32 failed = 0;
     VEC(const PdbFunc *) tpl_annots = {0};
+    VEC(const PdbFunc *) static_annots = {0};
     for (size_t i = 0; i < annots->len; i++) {
         Annot *a = &annots->data[i];
         const char *where = shown_path(c, a->file);
@@ -972,6 +986,7 @@ u32 annot_check_ex(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrL
                                      a->va, owner ? owner->object : "another module", u->mod->object));
         }
         if (claimed && is_template_instance_name(f->name)) vec_push(&tpl_annots, f);
+        if (claimed && !in_unit && f->kind == PDB_LPROC && *f->file && f->line) vec_push(&static_annots, f);
         bool attached = false;
         for (size_t k = 0; k < r->nfuncs; k++) {
             FuncResult *fr = &r->funcs[k];
@@ -1003,6 +1018,21 @@ u32 annot_check_ex(Ctx *c, const Unit *u, AnnotList *annots, UnitResult *r, StrL
             }
         }
     }
+    /* Other modules' MATCH copies of a claimed header `static` (`lproc`) definition count like INSTANCE (and header
+     * constants), checked under the code rules of the annotated definition's body. */
+    for (size_t k = 0; k < r->nfuncs && static_annots.len; k++) {
+        FuncResult *fr = &r->funcs[k];
+        if (!fr->pdb || fr->status != ST_MATCH || fr->claimed || fr->instance || fr->pdb->kind != PDB_LPROC) continue;
+        for (size_t si = 0; si < static_annots.len; si++) {
+            if (same_header_static_def(static_annots.data[si], fr->pdb)) {
+                fr->instance = true;
+                fr->static_copy = true;
+                fr->instance_of = static_annots.data[si]->va;
+                break;
+            }
+        }
+    }
+    vec_free(&static_annots);
     vec_free(&tpl_annots);
     umap_free(&seen);
     return failed;

@@ -3328,6 +3328,91 @@ static int test_multi_vtable_annotations(const char *base_dir) {
     return 0;
 }
 
+/* ---- header static (lproc) multi-copy claiming ---------------------------------------------------------------- */
+
+static int test_header_static_copies(const char *base_dir) {
+    char *dir = path_join(base_dir, "hdr_static");
+    REQUIRE(fs_mkdirs(dir));
+    REQUIRE(write_table(dir, "modules.tsv",
+                        "# mod\tobject\tsource\tcwd\tcmd\n"
+                        "0\tclient.obj\tC:/client.cpp\tC:/\t-Od\n"
+                        "1\tserver.obj\tC:/server.cpp\tC:/\t-Od\n"));
+    REQUIRE(write_table(
+        dir, "functions.tsv",
+        "# va\tsize\tcontrib_size\tkind\tname\tmangled\tmod\tobject\tfile\tline\tnparams\tsig\n"
+        "0x00E03DE0\t16\t16\tlproc\toperator>>\t\t0\tclient.obj\tc:\\\\obj.h\t230\t2\tStream &operator>>(Stream &, Vec &)\n"
+        "0x00E0A130\t16\t16\tlproc\toperator>>\t\t1\tserver.obj\tc:\\\\obj.h\t230\t2\tStream &operator>>(Stream &, Vec &)\n"
+        "0x00E0A200\t16\t16\tlproc\toperator>>\t\t1\tserver.obj\tc:\\\\obj.h\t240\t2\tStream &operator>>(Stream &, int &)\n"
+        "0x00E03F00\t16\t16\tlproc\tHelper\t\t0\tclient.obj\tc:\\\\obj.h\t250\t0\tvoid Helper()\n"
+        "0x00E0A300\t16\t16\tlproc\tHelper\t\t1\tserver.obj\tc:\\\\obj.h\t250\t0\tvoid Helper()\n"));
+    REQUIRE(write_table(dir, "publics.tsv", "# va\tname\n"));
+    REQUIRE(write_table(dir, "globals.tsv", "# va\tkind\tname\tmod\n"));
+    REQUIRE(write_table(dir, "contribs.tsv", "# va\tsize\tmod\tdata_crc_hex\treloc_crc_hex\n"));
+    REQUIRE(write_table(dir, "thunks.tsv", "# va\tsize\ttarget_va\n"));
+
+    Ctx c;
+    memset(&c, 0, sizeof c);
+    c.root = dir;
+    REQUIRE(pdbtab_load(&c.tabs, dir, PDBTAB_ALL));
+    c.have_tabs = true;
+
+    char *hdr = path_join(dir, "obj.h");
+    static const char hdr_src[] =
+        "// match: 0x00E03DE0\n"
+        "static inline Stream &operator>>(Stream &s, Vec &v) { return s; }\n"
+        "// match: 0x00E03F00\n"
+        "// stop: bounded\n"
+        "static inline void Helper() {}\n";
+    REQUIRE(fs_write_atomic(hdr, hdr_src, sizeof hdr_src - 1));
+
+    AnnotList annots = {0};
+    StrList errors = {0};
+    REQUIRE(annot_scan(hdr, &annots, &errors));
+    CHECK_U64(errors.len, 0);
+    REQUIRE(annots.len == 2);
+
+    /* Module 1 compiles its own copy of operator>> (0x00E0A130, MATCH), a different overload (0x00E0A200, MATCH),
+     * and its own copy of stopped Helper (0x00E0A300, MATCH). */
+    FuncResult funcs[3];
+    memset(funcs, 0, sizeof funcs);
+    funcs[0] = (FuncResult){.pdb = pdbtab_func_at(&c.tabs, 0x00E0A130), .va = 0x00E0A130, .status = ST_MATCH};
+    funcs[1] = (FuncResult){.pdb = pdbtab_func_at(&c.tabs, 0x00E0A200), .va = 0x00E0A200, .status = ST_MATCH};
+    funcs[2] = (FuncResult){.pdb = pdbtab_func_at(&c.tabs, 0x00E0A300), .va = 0x00E0A300, .status = ST_MATCH};
+    UnitResult r = {0};
+    r.funcs = funcs;
+    r.nfuncs = 3;
+    Unit u = {0};
+    u.path = path_join(dir, "server.cpp");
+    u.mod = &c.tabs.modules[1];
+
+    u32 failed = annot_check(&c, &u, &annots, &r, &errors);
+    CHECK_U64(failed, 0);
+    CHECK_U64(errors.len, 0);
+    /* 0x00E0A130 counts as a static copy of claimed 0x00E03DE0. */
+    CHECK(!funcs[0].claimed && funcs[0].instance && funcs[0].static_copy && funcs[0].instance_of == 0x00E03DE0);
+    /* Different overload on line 240 is NOT claimed as a copy. */
+    CHECK(!funcs[1].claimed && !funcs[1].instance);
+    /* Stopped Helper is NOT claimed as a copy. */
+    CHECK(!funcs[2].claimed && !funcs[2].instance);
+
+    /* Non-MATCH copy in module 1 does not become INSTANCE and does not fail the unit. */
+    funcs[0].status = ST_DIFF;
+    funcs[0].instance = funcs[0].static_copy = false;
+    funcs[0].instance_of = 0;
+    failed = annot_check(&c, &u, &annots, &r, &errors);
+    CHECK_U64(failed, 0);
+    CHECK_U64(errors.len, 0);
+    CHECK(!funcs[0].claimed && !funcs[0].instance && !funcs[0].claim_failed);
+
+    annot_list_free(&annots);
+    strlist_free(&errors);
+    free(u.path);
+    free(hdr);
+    pdbtab_free(&c.tabs);
+    free(dir);
+    return 0;
+}
+
 static int run_tests(int argc, char **argv) {
     (void)argc;
     (void)argv;
@@ -3498,6 +3583,7 @@ static int run_tests(int argc, char **argv) {
     if (test_annotation_parsing_edge_cases(dir)) return 1;
     if (test_line_table_comparison(dir)) return 1;
     if (test_multi_vtable_annotations(dir)) return 1;
+    if (test_header_static_copies(dir)) return 1;
     test_crc_solver();
     return 0;
 }
