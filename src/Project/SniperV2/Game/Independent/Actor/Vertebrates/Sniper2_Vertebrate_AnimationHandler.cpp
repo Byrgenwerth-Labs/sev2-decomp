@@ -1,0 +1,5400 @@
+#include "Actor/Vertebrates/Sniper2_Vertebrate_AnimationHandler.h"
+#include "Actor/Sniper2_Actor_AnimStateData.h"
+#include "Actor/Sniper2_Actor_FidgetAnimHandler.h"
+#include "Animation/Asura_Animation.h"
+#include "Animation/Asura_AnimationAttachment.h"
+#include "Animation/Asura_AnimationBlend.h"
+#include "Animation/Asura_AnimationController.h"
+#include "Animation/Asura_AnimationController_Animation.h"
+#include "Animation/Asura_AnimationController_Group.h"
+#include "Animation/IK/Asura_Animation_IK_Chain_LOS.h"
+#include "Animation/IK/Asura_Animation_IK_Chain_MarkerPoint.h"
+#include "Animation/IK/Asura_Animation_IK_Solver.h"
+#include "Animation/Sniper2_Animation_BodyRig.h"
+#include "Animation/Sniper2_AnimationBlend.h"
+#include "Blueprint/Asura_Blueprint.h"
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
+#include "Core/Asura_BitPacker.h"
+#include "Core/Asura_DynamicBVH.h"
+#include "Core/Asura_Timers.h"
+#include "Entity/Asura_Entity_System.h"
+#include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
+#include "Entity/PhysicalObject/Moves/Asura_Moves.h"
+#include "Entity/PhysicalObject/Moves/Sniper2_Moves.h"
+#include "Entity/Ragdoll/Asura_Ragdoll_Wrapper.h"
+#include "FacialAnimation/Asura_FacialAnimation_AnimationHandler.h"
+#include "FacialAnimation/Asura_FacialAnimation_AnimationHandler_PhysicalObject.h"
+#include "FacialAnimation/Asura_FacialAnimation_Face.h"
+#include "FacialAnimation/Asura_FacialAnimation_System.h"
+#include "Interface/Asura_CommandConsole.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
+#include "Inventory/Items/Weapons/Sniper2_RangedWeapon_ClientEffectsHandler.h"
+#include "Knowledge/Sniper2_Knowledge.h"
+#include "Network/Sniper2_Message_Compression.h"
+#include "Physics/Asura_Physics_Ragdoll.h"
+#include "Rendering/Asura_Skin_Instance.h"
+
+static float dbg_fIKBlendOutTime = 0.2f;
+static float dbg_fWeaponGroupTweenTime = 0.2f;
+static float dbg_fAimTweenTime = 0.2f;
+static float dbg_fEnterExitCoverHoldTweenTime = 0.15f;
+static const char *szROOTLEGSFLINCHGROUPNAME = "LegsFlinchGroup";
+static const char *szROOTARMSFLINCHGROUPNAME = "ArmsFlinchGroup";
+static const char *szROOTTORSOFLINCHGROUPNAME = "TorsoFlinchGroup";
+static const char *szWEAPON_ACTIONS_GROUPNAME = "WeaponActionsGroup";
+static const char *szTHROWING_GROUPNAME = "ThrowingGroup";
+static float dvs_fCoverChangeTweenTime = 0.3f;
+static float dvs_fSlowStanceTweenTime = 0.35f;
+static float dvs_fFastStanceTweenTime = 0.15f;
+static float dvs_fRehitWeight = 0.3f;
+static float dvs_fFiringWeight = 0.15f;
+static float dvs_fRootBoneMaxMovement = 0.5f;
+static float dbg_fVelocityMultiplier = 0.3f;
+static float dbg_fBaseRagdollTweenTime = 0.18f;
+static float dbg_fRagdollTimescaleAdjustmentOffset = 0.1f;
+static float dbg_fRagdollNoTweenTimescale = 0.2f;
+static float dbg_fRagdollFadeMoveDownDist = 1.0f;
+static float dgb_fRestFidgetTweenDuration = 0.5f;
+static float dbg_fBankAnimsBlendRate = 3.0f;
+static float dbg_fWeaponStateChangeTweenTime = 0.1f;
+static float dvs_aafStandardAccelerationRates[4][4] = { { 0.0f, 4.0f, 10.0f, 10.0f }, { 4.0f, 0.0f, 4.0f, 8.0f }, { 4.0f, 4.0f, 0.0f, 1.0f }, { 4.0f, 4.0f, 4.0f, 0.0f } };
+static float dvs_aafFiringAccelerationRates[4][4] = { { 0.0f, 4.0f, 10.0f, 10.0f }, { 4.0f, 0.0f, 4.0f, 8.0f }, { 10.0f, 10.0f, 0.0f, 1.0f }, { 10.0f, 10.0f, 10.0f, 0.0f } };
+static float dvs_aafSpecialistAccelerationRates[4][4] = { { 0.0f, 4.0f, 4.0f, 4.0f }, { 16.0f, 0.0f, 4.0f, 4.0f }, { 16.0f, 16.0f, 0.0f, 1.0f }, { 16.0f, 16.0f, 16.0f, 0.0f } };
+static float dvs_aafAIStandardAccelerationRates[4][4] = { { 0.0f, 2.5f, 2.0f, 2.0f }, { 2.5f, 0.0f, 0.5f, 2.0f }, { 1.5f, 1.5f, 0.0f, 1.0f }, { 4.0f, 4.0f, 4.0f, 0.0f } };
+static float dvs_aafAIFiringAccelerationRates[4][4] = { { 0.0f, 4.0f, 10.0f, 2.0f }, { 4.0f, 0.0f, 4.0f, 2.0f }, { 2.0f, 1.0f, 0.0f, 1.0f }, { 10.0f, 10.0f, 10.0f, 0.0f } };
+static float dvs_aafAISpecialistAccelerationRates[4][4] = { { 0.0f, 4.0f, 4.0f, 4.0f }, { 16.0f, 0.0f, 4.0f, 4.0f }, { 16.0f, 16.0f, 0.0f, 1.0f }, { 16.0f, 16.0f, 16.0f, 0.0f } };
+static float dbg_fWeaponSwitchAnimsTweenDuration = 0.1f;
+static const char *szTRANSITION_MOVE_REGION_EXTENSION = "Region";
+static const char *szTRANSITION_MOVE_ANIM_EXTENSION = "Anim";
+static const char *szHIGH = ".High";
+
+static const unsigned short s_auExclusions[1] = { 0x8001 };
+static const char *const szPLAY_ARMS = ".PlayArmsReaction";
+static const char *const szPLAY_LEGS = ".PlayLegsReaction";
+static const char *const szPLAY_TORSO = ".PlayTorsoReaction";
+static const char *const szPLAY_HEAD = ".PlayHeadReaction";
+static const char *const szLEGFLINCH_USE_HITDIR = ".LegsUseHitDirection";
+static const char *const szARMFLINCH_USE_HITDIR = ".ArmsUseHitDirection";
+static const char *const szTORSOFLINCH_USE_HITDIR = ".TorsoUseHitDirection";
+static const char *const szHEADFLINCH_USE_HITDIR = ".HeadUseHitDirection";
+static const char *const szWEIGHT_MODIFIER = ".WeightModifier";
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// data: 0x01E68160
+static Asura_AVector3 g_xDownVector(0.0f, 1.0f, 0.0f);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0174A660
+// Sniper2_Vertebrate_AnimationHandler::MakeRagdoll
+bool Sniper2_Vertebrate_AnimationHandler::MakeRagdoll(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const Asura_Vector_3 &xImpactStrength, const Asura_Vector_3 &xImpactPosition)
+{
+    unsigned int uRagdollHash = 0u;
+    Asura_Blueprint *pxBP = m_xOwnerActor.GetBlueprint();
+    if (pxBP != NULL) {
+
+        unsigned int uRagdollParamHash = 0x39E70F63;
+
+
+
+
+
+
+        Asura_Value xValue;
+        if (pxBP->GetParameterValueByHashID(uRagdollParamHash, xValue)) {
+
+            uRagdollHash = xValue.GetHashIDValue();
+        }
+    }
+
+    const Asura_Physics_Ragdoll_Description *pxRagdollDescription = Asura_Physics_Ragdoll_System::GetRagdollDescription(uRagdollHash);
+
+    if (pxRagdollDescription != NULL) {
+
+        if (CreateRagdoll(*pxRagdollDescription, xPosition, xOrientation, xImpactStrength, xImpactPosition)) {
+
+
+
+            m_uDeathAnimController = 0u;
+
+            DisableIKSolver();
+            return true;
+        }
+    }
+
+    return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0174A7E0
+// Sniper2_Vertebrate_AnimationHandler::CreateRagdoll
+bool Sniper2_Vertebrate_AnimationHandler::CreateRagdoll(const Asura_Physics_Ragdoll_Description &xDescription, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const Asura_Vector_3 &xImpactStrength, const Asura_Vector_3 &xImpactPosition)
+{
+    if (m_pxAnimation == NULL || m_pxAnimation->GetSkin(0u) == NULL || m_pxAnimation->GetTweenStore() == NULL) return false;
+
+    m_xOwnerActor.FlagMovementSystemForDestruction();
+
+    Asura_AnimationAttachment *pxParentAttachment = m_xOwnerActor.GetParentAttachment();
+    Asura_Skin_Instance &xSkinInstance = m_xOwnerActor.GetSkinInstance();
+
+
+    DestroyRagdoll(false);
+
+
+    m_pxAnimation->GetModelSpaceTransforms();
+
+
+    Asura_Vector_3 xVelocity;
+    m_xOwnerActor.GetCurrentVelocity(xVelocity);
+
+    int iRagDollPriority = GetRagdollPriority();
+    if (m_xOwnerActor.IsADeadBody() || m_xOwnerActor.GetHealth() == 0.0f) {
+
+        iRagDollPriority = 1000;
+    }
+    if (m_xOwnerActor.GetHighPriorityRagdoll()) {
+
+        iRagDollPriority = 10000;
+    }
+
+    const float fTimeScale = Asura_Timers::GetGameTimeScale();
+
+    float fTweenTime = dbg_fBaseRagdollTweenTime;
+    if (fTimeScale > dbg_fRagdollNoTweenTimescale) {
+
+        fTweenTime *= 2.0f * fTimeScale - fTimeScale * fTimeScale + dbg_fRagdollTimescaleAdjustmentOffset;
+    }
+    else {
+
+        fTweenTime = 0.0f;
+    }
+
+
+
+    m_iRagdollHandle = Asura_Ragdoll_Wrapper::Create(m_uOwnerGuid, m_uOwnerGuid, iRagDollPriority, xDescription, m_pxAnimation, xPosition, xOrientation, xVelocity * dbg_fVelocityMultiplier, xImpactStrength, xImpactPosition, fTweenTime);
+    Asura_Ragdoll_Wrapper *pxRagdollWrapper = Asura_Ragdoll_Wrapper::GetRagdollWrapper(m_iRagdollHandle);
+    Asura_Physics_Ragdoll *pxRagdoll = NULL;
+    if (pxRagdollWrapper != NULL) {
+
+        pxRagdollWrapper->SetShouldFadeOut(false);
+        pxRagdoll = pxRagdollWrapper->GetPhysicsRagdollPointer();
+    }
+
+    if (pxRagdoll != NULL) {
+
+        pxRagdoll->SetAssociatedEntityGuid(m_uOwnerGuid);
+
+
+        pxRagdoll->SetReportEnvironmentCollisionFX(true);
+
+
+        pxRagdoll->SetFlagsOfPolysToIgnore(m_xOwnerActor.GetFlagsToIgnore() | pxRagdoll->GetFlagsOfPolysToIgnore() | 0x200);
+        pxRagdoll->SetCollisionGroups(8u);
+        pxRagdoll->SetCollisionGroupsToCollideWith(~2u);
+        pxRagdollWrapper->SetShouldDestroyServerEntity(true);
+
+
+
+
+
+        xSkinInstance.AddFlags(0x400);
+        if (pxParentAttachment != NULL) {
+
+            pxParentAttachment->SetRenderFlagsToAdd(0x8000000);
+        }
+
+        return true;
+
+    } else {
+
+        return false;
+    }
+}
+
+
+
+
+
+
+
+
+
+// match: 0x0174AF10
+// Sniper2_Vertebrate_AnimationHandler::DestroyRagdoll
+bool Sniper2_Vertebrate_AnimationHandler::DestroyRagdoll(bool bDestroyEntity)
+{
+    if (!IsRagdoll()) {
+
+        return false;
+
+    } else {
+
+        Asura_AnimationAttachment *pxAttachment = m_xOwnerActor.GetParentAttachment();
+        Asura_Skin_Instance &xSkinInstance = m_xOwnerActor.GetSkinInstance();
+
+
+        xSkinInstance.RemoveFlags(0x400);
+        if (pxAttachment != NULL) {
+
+            pxAttachment->RemoveRenderFlags(0x8000000);
+        }
+
+        Asura_Ragdoll_Wrapper::Destroy(m_iRagdollHandle, bDestroyEntity);
+        m_iRagdollHandle = -1;
+
+        return true;
+    }
+}
+
+
+
+
+
+
+
+// match: 0x0174B0A0
+// Sniper2_Vertebrate_AnimationHandler::Sniper2_Vertebrate_AnimationHandler
+Sniper2_Vertebrate_AnimationHandler::Sniper2_Vertebrate_AnimationHandler(Sniper2_ClientEntity_Actor &xOwner)
+    : Sniper2_Actor_AnimationHandler(xOwner)
+    , m_xOwnerVertebrate(xOwner)
+    , m_iRagdollHandle(-1)
+    , m_fMoveAngle(0.0f)
+    , m_fSpeedParametric(0.0f)
+    , m_pxCurrentSlowAnimData(NULL)
+    , m_pxCurrentFastAnimData(NULL)
+    , m_uFootstepsAACAHash(0u)
+    , m_fCurrentBlendSpeed(0.0f)
+    , m_fWorldspaceMoveAngle(0.0f)
+    , m_fBankLeftTimer(0.0f)
+    , m_fBankRightTimer(0.0f)
+    , m_pxFacialAnimationHandler(NULL)
+    , m_fLastFadeParametric(1.0f)
+    , m_fDefaultDirectionBlendTweenTime(0.2f)
+    , m_eCurrentSpeedGroupSlow(SNIPER2_MOVESPEED_IDLE)
+    , m_eCurrentSpeedGroupFast(SNIPER2_MOVESPEED_SLOW)
+    , m_xSmoothedMoveDirection(Asura_Vector_3(0.0f, 0.0f, 1.0f))
+    , m_uCurrentWeapon(0u)
+    , m_eMovementState(SNIPER2_MOVESTATE_NORMAL)
+    , m_eAimingState(SNIPER2_AIM_LOW)
+    , m_bIKSolverInitRequested(false)
+    , m_bSentPlayerDeadMessage(false)
+    , m_uNumHits(0u)
+    , m_fSpeedRestrictionTimer(0.0f)
+    , m_fRestrictionDuration(0.0f)
+    , m_fFacialExpressionTimer(0.0f)
+    , m_uFacialFlinchACHash(0u)
+    , m_uFacialAnimControllerHash(0u)
+    , m_uFacialAnimGroupHash(0u)
+    , m_uLastAlertState(4u)
+    , m_uRestAnimControllerHash(0u)
+    , m_fFidgetRestFakeTweenTimer(999.0f)
+    , m_bHasRecreatedState(false)
+
+
+
+
+
+
+{
+    for (unsigned int uSpeedItr = 0u; uSpeedItr < 2u; ++uSpeedItr) {
+
+        m_auSpeedAACGHash[uSpeedItr] = 0u;
+        m_auWeaponAACAHash[uSpeedItr] = 0u;
+        m_afCurrentBlendDir[uSpeedItr] = 0.0f;
+        m_auCurrentAnimBlendRegion[uSpeedItr] = 0xFFFFFFFF;
+        m_auCurrentACWAnimIndex[uSpeedItr] = 0xFFFFFFFF;
+        m_auLastAnimBlendRegion[uSpeedItr] = 0xFFFFFFFF;
+
+        for (unsigned int uDirItr = 0u; uDirItr < 2u; ++uDirItr) {
+
+            m_aauAACAHash[uSpeedItr][uDirItr] = 0u;
+            m_aauAnimDurationModifier[uSpeedItr][uDirItr] = 1.0f;
+        }
+
+        m_auBankLeftAACAHash[uSpeedItr] = 0u;
+        m_auBankRightAACAHash[uSpeedItr] = 0u;
+    }
+
+    m_fWeaponLoweredTimerProportion = Asura_Random::GetFloat(0.0f, 1.0f);
+
+    for (unsigned int u = 0u; u < 2u; ++u) {
+
+        m_auSkinHashes[u] = 0u;
+    }
+}
+
+
+
+
+
+
+
+
+// match: 0x0174B6B0
+// Sniper2_Vertebrate_AnimationHandler::~Sniper2_Vertebrate_AnimationHandler
+Sniper2_Vertebrate_AnimationHandler::~Sniper2_Vertebrate_AnimationHandler()
+{
+    ASURA_ASSERT(m_pxBodyRig == NULL, "Still have a body rig, maybe AnimationHandler wasn't Shutdown before destroying?");
+    ASURA_ASSERT(m_pxFidgetAnimHandler == NULL, "Still have a fidget animation handler, maybe AnimationHandler wasn't Shutdown before destroying?");
+
+
+    DisableFacialAnimation();
+
+}
+
+
+
+// match: 0x0174B800
+// Sniper2_Vertebrate_AnimationHandler::Initialise
+void Sniper2_Vertebrate_AnimationHandler::Initialise()
+{
+    Sniper2_Actor_AnimationHandler::Initialise();
+
+    ASURA_ASSERT(m_pxBodyRig == NULL, "Already have a body rig, maybe AnimationHandler wasn't Shutdown before re-initialising?");
+    m_pxBodyRig = new Sniper2_Animation_BodyRig(m_xOwnerVertebrate);
+
+    ASURA_ASSERT(m_pxFidgetAnimHandler == NULL, "Already have a fidget animation engine, maybe AnimationHandler wasn't Shutdown before re-initialising?");
+    m_pxFidgetAnimHandler = new Sniper2_Actor_FidgetAnimHandler(m_xOwnerVertebrate);
+
+    m_bIKSolverInitRequested = true;
+    InitialiseIKSolver();
+    m_bIKSolverInitRequested = false;
+
+
+
+
+
+
+
+
+
+
+
+
+
+    const Asura_Blueprint *pxBlueprint = m_xOwnerActor.GetBlueprint();
+
+    if (pxBlueprint != NULL) {
+
+        m_fRestrictionDuration = pxBlueprint->GetParameterAsFloat(0x15BDDBFA, 0.0f);
+
+        if (m_pxAnimation != NULL) {
+            class InitiallyHiddenSkinElementEnumerator : public Asura_Blueprint_ParameterEnumerator_ByHash {
+            public:
+
+                // match: 0x0174BBC0
+                InitiallyHiddenSkinElementEnumerator(Asura_Animation &xAnim) : m_xAnimation(xAnim) { }
+                // match: 0x0174BC30
+                virtual void BeginEnumeration() { }
+                // match: 0x0174BC70
+                virtual bool Enumerate(const unsigned int uIndex, const unsigned int uNameHash, const Asura_Value &xValue) {
+                    int iElement = xValue.GetIntValue();
+                    if (iElement >= 0) {
+
+                        m_xAnimation.SetSkinElementVisibility(iElement, false);
+                    }
+                    return true;
+                }
+                virtual void EndEnumeration(const bool bSuccess) { }
+            private:
+                Asura_Animation &m_xAnimation;
+            };
+            InitiallyHiddenSkinElementEnumerator xEnumerator(*m_pxAnimation);
+
+            pxBlueprint->EnumerateParameters(0x57D947D9, 2u, xEnumerator);
+        }
+    }
+
+    m_uFacialAnimGroupHash = 0xE4142E50;
+    Asura_AnimationBlend *pxBlend = new Asura_AnimationBlend(1.0f);
+    Asura_AnimationController_Group *pxFacialAnimGroup = GetAnimation()->CreateControllerGroup(m_uFacialAnimGroupHash, 5u, 0x6000, pxBlend, NULL);
+    m_uFacialAnimGroupHash = pxFacialAnimGroup->GetControllerHash();
+}
+
+// match: 0x0174BDF0
+void Sniper2_Vertebrate_AnimationHandler::Shutdown() {
+
+    DisableFacialAnimation();
+
+
+
+    ShutdownIKSolver();
+
+    if (IsRagdoll()) {
+
+        Asura_Ragdoll_Wrapper::Destroy(m_iRagdollHandle, false);
+        m_iRagdollHandle = -1;
+    }
+
+    delete m_pxBodyRig;
+    m_pxBodyRig = NULL;
+
+    Sniper2_Actor_AnimationHandler::Shutdown();
+
+    for (unsigned int u = 0u; u < 2u; ++u) {
+
+        m_auSkinHashes[u] = 0u;
+    }
+}
+
+// match: 0x0174BF40
+void Sniper2_Vertebrate_AnimationHandler::UpdateSkin()
+{
+    {
+
+
+
+
+
+
+
+
+
+        m_uSkinHash = m_xOwnerVertebrate.GetSkinHashIDByIndex(0u);
+        unsigned int uFirstIndex = 0u;
+
+
+        if (m_pxAnimation == NULL) {
+
+            m_pxAnimation = new Asura_Animation(m_uSkinHash);
+
+            ++uFirstIndex;
+        }
+
+
+        if (m_pxAnimation != NULL) {
+
+            const Asura_Hierarchy_Skin *pxFirstSkin = m_pxAnimation->GetSkin(0u);
+
+
+            for (unsigned int u = uFirstIndex; u < 2u; ++u) {
+
+
+                unsigned int uSkinHash = m_xOwnerVertebrate.GetSkinHashIDByIndex(u);
+
+                m_auSkinHashes[u] = uSkinHash;
+
+                const Asura_Hierarchy_Skin *pxNewSkin = Asura_Animation_System::GetSkinByHash(uSkinHash);
+
+                if (pxNewSkin == NULL) {
+
+
+                    { ASURA_ASSERTF(m_auSkinHashes[u] == ASURA_HASH_ID_UNSET, "Failed to find skin with hash %08x.", m_auSkinHashes[u]); }
+
+                } else {
+
+
+                    if (u == 0u || pxFirstSkin == NULL || pxFirstSkin->NumberOfBones == pxNewSkin->NumberOfBones) {
+
+                        m_pxAnimation->SetSkin(uSkinHash, u);
+                    }
+                }
+            }
+        }
+    }
+
+
+    EnableFacialAnimation();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// data: 0x01E68158
+static float dbg_fBankAnimsMinRateOfTurn = Pi * 0.1f;
+// data: 0x01E68170
+static float dbg_fRotateDirectionMaxAngle = Asura_Maths::DegToRad(120.0f);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01751A40
+void Sniper2_Vertebrate_AnimationHandler::UpdateRagdollFading(Asura_Ragdoll_Wrapper *pxRagdollWrapper) {
+    Asura_Physics_Ragdoll *pxRagdoll = pxRagdollWrapper->GetPhysicsRagdollPointer();
+    if (pxRagdoll != NULL) {
+
+        pxRagdoll->Sleep();
+    }
+
+    float fFadePara = pxRagdollWrapper->GetFadeParametric();
+    Asura_Vector_3 xDeltaPos(0.0f, (m_fLastFadeParametric - fFadePara) * dbg_fRagdollFadeMoveDownDist, 0.0f);
+    m_fLastFadeParametric = fFadePara;
+
+    m_pxAnimation->Update(-1.0f, true);
+    for (unsigned int uBone = 0u; uBone < static_cast<unsigned int>(m_pxAnimation->GetSkin(0)->NumberOfBones); ++uBone) {
+
+        Asura_Hierarchy_TweenStore_BoneData &xBoneData = m_pxAnimation->GetTweenStore()->GetBoneData(uBone);
+        Asura_Vector_3 xBonePos;
+        xBoneData.GetPosition(xBonePos);
+        xBoneData.SetPosition(xBonePos + xDeltaPos);
+    }
+}
+
+// match: 0x01751CB0
+void Sniper2_Vertebrate_AnimationHandler::StartRagdollFadingIfAppropriate(Asura_Ragdoll_Wrapper *pxRagdollWrapper) {
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01752010
+void Sniper2_Vertebrate_AnimationHandler::ChangeWeaponLoweredTimer() {
+    m_fWeaponLoweredTimerProportion = Asura_Random::GetFloat(0.0f, 1.0f);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01752820
+void Sniper2_Vertebrate_AnimationHandler::RequestIKSolverReinitialisation() {
+    m_bIKSolverInitRequested = true;
+
+
+
+    if (m_xIKSolver.GetFirstChain() != NULL) {
+
+        m_xIKSolver.Clear();
+    }
+}
+
+
+
+
+
+
+
+
+// match: 0x017528E0
+void Sniper2_Vertebrate_AnimationHandler::Render() const {
+    Asura_Ragdoll_Wrapper *pxRagdollWrapper = Asura_Ragdoll_Wrapper::GetRagdollWrapper(m_iRagdollHandle);
+    Asura_Physics_Ragdoll *pxRagdoll = NULL;
+    if (pxRagdollWrapper != NULL) {
+
+
+        if (Asura_CPUProfile_Renderer::IsDetailedEntityRender()) {
+
+            Asura_CPUProfile_Renderer::SetName(46, "Entity Render - Ragdoll Animation Update"); Asura_CPUProfile_Renderer::StartProfile(46);
+        }
+
+        if (!pxRagdollWrapper->IsFadingOut()) {
+
+            pxRagdoll = pxRagdollWrapper->GetPhysicsRagdollPointer();
+
+            if (pxRagdoll != NULL) {
+
+                const Asura_AnimationAttachment_Sticky *pxAttachment = static_cast<const Asura_AnimationAttachment_Sticky *>(m_xOwnerVertebrate.GetParentAttachment());
+
+                if (pxAttachment != NULL) {
+
+                    const int iMarkerPointIndex = pxAttachment->GetMarkerPointIndex();
+                    const int iMarkerPointSkinIndex = pxAttachment->GetMarkerPointSkinIndex();
+                    Asura_Animation *pxParentAnimation = pxAttachment->GetParentAnimation();
+
+                    Asura_Vector_3 xPosition;
+
+                    if (pxParentAnimation->GetMarkerLocation(iMarkerPointIndex, iMarkerPointSkinIndex, &xPosition, NULL, true)) {
+
+                        const unsigned int uBoneID = pxAttachment->GetStickyBoneID();
+
+                        pxRagdoll->SetBonePosition(uBoneID, xPosition);
+                    }
+                }
+            }
+        }
+
+        pxRagdollWrapper->Update(m_pxAnimation);
+
+        if (Asura_CPUProfile_Renderer::IsDetailedEntityRender()) {
+
+            Asura_CPUProfile_Renderer::StopProfile(46);
+        }
+
+
+    } else {
+
+        Sniper2_Actor_AnimationHandler::Render();
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01752E60
+bool Sniper2_Vertebrate_AnimationHandler::IsRagdoll() const {
+    return Asura_Ragdoll_Wrapper::GetRagdollWrapper(m_iRagdollHandle) != NULL;
+}
+
+// match: 0x01752EC0
+bool Sniper2_Vertebrate_AnimationHandler::IsRagdollFadingOut() const {
+    const Asura_Ragdoll_Wrapper *pxRW = Asura_Ragdoll_Wrapper::GetRagdollWrapper(m_iRagdollHandle);
+    return pxRW != NULL ? pxRW->IsFadingOut() : false;
+}
+
+// match: 0x01752F50
+void Sniper2_Vertebrate_AnimationHandler::EnableIKSolver() {
+    if (m_pxAnimation != NULL) {
+
+        m_pxAnimation->SetIKSolver(&m_xIKSolver);
+        m_xIKSolver.Enable();
+    }
+}
+
+// match: 0x01753080
+void Sniper2_Vertebrate_AnimationHandler::DisableIKSolver() {
+    if (m_pxAnimation != NULL) {
+
+        m_pxAnimation->SetIKSolver(NULL);
+        m_xIKSolver.Disable();
+    }
+}
+
+// match: 0x01753160
+void Sniper2_Vertebrate_AnimationHandler::ResetMovementParametrics() {
+    m_fMoveAngle = 0.0f;
+    m_fSpeedParametric = 0.0f;
+
+    Asura_Euler_3 xEuler;
+    xEuler.FromMatrix(m_xOwnerActor.GetCurrentOrientation());
+    m_fWorldspaceMoveAngle = xEuler.y;
+}
+
+// match: 0x01753290
+bool Sniper2_Vertebrate_AnimationHandler::IsCurrentAnimStateFinished() const {
+    Asura_AnimationController_Animation *pxAACA = m_pxAnimation != NULL ? m_pxAnimation->GetControllerAnimationFromHash(m_uFootstepsAACAHash) : NULL;
+    return pxAACA == NULL || pxAACA->IsFinished();
+}
+
+// match: 0x01753370
+void Sniper2_Vertebrate_AnimationHandler::PauseCurrentAnimState() {
+    for (unsigned int uSpeedItr = 0u; uSpeedItr < 2u; ++uSpeedItr) {
+
+        for (unsigned int uDirItr = 0u; uDirItr < 2u; ++uDirItr) {
+
+            if (m_pxAnimation != NULL) {
+
+                Asura_AnimationController_Animation *pxAACA = m_pxAnimation->GetControllerAnimationFromHash(m_aauAACAHash[uSpeedItr][uDirItr]);
+
+                if (pxAACA != NULL && pxAACA->IsPlaying()) {
+
+                    pxAACA->Pause();
+                }
+            }
+        }
+    }
+}
+
+// match: 0x01753450
+void Sniper2_Vertebrate_AnimationHandler::PlayCurrentAnimState() {
+    for (unsigned int uSpeedItr = 0u; uSpeedItr < 2u; ++uSpeedItr) {
+
+        for (unsigned int uDirItr = 0u; uDirItr < 2u; ++uDirItr) {
+
+            if (m_pxAnimation != NULL) {
+
+                Asura_AnimationController_Animation *pxAACA = m_pxAnimation->GetControllerAnimationFromHash(m_aauAACAHash[uSpeedItr][uDirItr]);
+
+                if (pxAACA != NULL && !pxAACA->IsPlaying()) {
+
+                    pxAACA->Play();
+                }
+            }
+        }
+    }
+}
+
+// match: 0x01753530
+void Sniper2_Vertebrate_AnimationHandler::SetCurrentAnimStateLooped(const bool bSet) {
+    for (unsigned int uSpeedItr = 0u; uSpeedItr < 2u; ++uSpeedItr) {
+
+        for (unsigned int uDirItr = 0u; uDirItr < 2u; ++uDirItr) {
+
+            if (m_pxAnimation != NULL) {
+
+                Asura_AnimationController_Animation *pxAACA = m_pxAnimation->GetControllerAnimationFromHash(m_aauAACAHash[uSpeedItr][uDirItr]);
+
+                if (pxAACA != NULL) {
+
+                    bool bIsStateAnim = false;
+                    const Asura_AnimationController_Group *pxParent = m_pxAnimation->GetControllerGroupFromHash(pxAACA->GetParentControllerHash());
+                    while (pxParent != NULL && !bIsStateAnim) {
+
+                        if (pxParent->GetControllerHash() == m_uRootStatesGroupHash) {
+
+                            bIsStateAnim = true;
+                        }
+                        pxParent = m_pxAnimation->GetControllerGroupFromHash(pxParent->GetParentControllerHash());
+                    }
+                    if (bIsStateAnim) {
+
+                        if (bSet) {
+
+                            pxAACA->SetControllerFlags(pxAACA->GetControllerFlags() | 0x10000u);
+
+                        } else {
+
+                            pxAACA->SetControllerFlags(pxAACA->GetControllerFlags() & ~0x10000u);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x017539D0
+bool Sniper2_Vertebrate_AnimationHandler::AreAnyFlinchPlaying() const {
+    Asura_AnimationController_Group *pxLegsGroup = m_pxAnimation->GetControllerGroupFromHash(m_uRootLegsFlinchGroupHash);
+    Asura_AnimationController_Group *pxArmsGroup = m_pxAnimation->GetControllerGroupFromHash(m_uRootArmsFlinchGroupHash);
+    Asura_AnimationController_Group *pxTorsoGroup = m_pxAnimation->GetControllerGroupFromHash(m_uRootTorsoFlinchGroupHash);
+
+    return pxLegsGroup != NULL || pxArmsGroup != NULL || pxTorsoGroup != NULL;
+}
+
+// match: 0x01753AA0
+void Sniper2_Vertebrate_AnimationHandler::StopAllFlinches(bool bInstant) {
+    StopFlinchesInGroup(m_uRootLegsFlinchGroupHash, bInstant);
+    StopFlinchesInGroup(m_uRootArmsFlinchGroupHash, bInstant);
+    StopFlinchesInGroup(m_uRootTorsoFlinchGroupHash, bInstant);
+}
+
+// match: 0x01753B40
+void Sniper2_Vertebrate_AnimationHandler::StopFlinchesInGroup(unsigned int uGroupHash, bool bInstant) {
+    if (m_xOwnerActor.IsDead()) {
+
+
+        return;
+    }
+
+    if (uGroupHash != 0u) {
+
+        if (m_pxAnimation == NULL) {
+
+
+            ASURA_ASSERT(false, "StopFlinchesinGroup: Could not get animation from the animation handler");
+            return;
+        }
+
+        Asura_AnimationController_Group *pxGroup = m_pxAnimation->GetControllerGroupFromHash(uGroupHash);
+        if (pxGroup != NULL) {
+
+            if (bInstant) {
+
+                pxGroup->DestroyAllChildControllers();
+
+            } else {
+
+                Asura_AnimationController_Animation *pxAACA = static_cast<Asura_AnimationController_Animation *>(pxGroup->GetFirstChildController());
+                while (pxAACA != NULL) {
+
+                    pxAACA->Stop();
+                    if (pxAACA->GetBlendToNextController()) {
+
+                        pxAACA = static_cast<Asura_AnimationController_Animation *>(pxAACA->GetBlendToNextController()->GetNextController());
+
+                    } else {
+
+                        pxAACA = NULL;
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01756070
+void Sniper2_Vertebrate_AnimationHandler::GetCurrentStateDescription(char *szStateDesc) {
+    Sniper2_Actor_AnimStateData::GetStateDescription(szStateDesc, 64u, m_eAimingState, m_eMovementState, m_xOwnerActor.GetMovementSpeed());
+}
+
+
+
+// match: 0x01756110
+bool Sniper2_Vertebrate_AnimationHandler::OnWeaponTweening(const unsigned int uAnimHash, const unsigned int uDeltaAnimHash, const bool bInstant, float fStartTimer) {
+
+
+    if (m_pxAnimation == NULL || m_xOwnerActor.IsDead() || m_bHasRecreatedState) {
+
+        return false;
+    }
+
+    m_uCurrentExtendWeaponAnimHashID = 0u;
+
+    m_uCurrentRetractWeaponAnimHashID = 0u;
+
+    if (!bInstant && uAnimHash != 0u) {
+
+        unsigned int uAnimFlags = 0xD;
+        unsigned int uJunkHash = 0u;
+
+        m_uCurrentExtendWeaponAnimHashID = PlayWeaponAnimation(uAnimHash, uDeltaAnimHash, dbg_fWeaponSwitchAnimsTweenDuration, dbg_fWeaponSwitchAnimsTweenDuration, false, false, false, true, uJunkHash, uAnimFlags, fStartTimer);
+    }
+
+    return true;
+}
+
+// match: 0x01756280
+bool Sniper2_Vertebrate_AnimationHandler::OnWeaponExtending(const unsigned int uAnimHash, const unsigned int uDeltaAnimHash, const bool bCalculateMovement) {
+
+
+    if (m_pxAnimation == NULL || m_xOwnerActor.IsDead() || m_bHasRecreatedState) {
+
+        return false;
+    }
+
+    m_uCurrentExtendWeaponAnimHashID = 0u;
+    m_uCurrentRetractWeaponAnimHashID = 0u;
+
+    if (uAnimHash != 0u) {
+
+        unsigned int uAnimFlags = 0x80007u;
+        unsigned int uJunkHash = 0u;
+        const float fTweenTime = dbg_fWeaponSwitchAnimsTweenDuration;
+
+        if (m_xOwnerVertebrate.GetAnimSequenceHandler() != NULL) {
+
+            Asura_AnimationBlend *pxBlend = new Sniper2_AnimationBlend_TweenInUseGroup(fTweenTime, 0.2f, false, false, false, false);
+            m_uCurrentExtendWeaponAnimHashID = PlayAnimation(uAnimFlags, 0x180u, uAnimHash, pxBlend, NULL, 0.0f);
+
+        } else {
+
+            m_uCurrentExtendWeaponAnimHashID = PlayWeaponAnimation(uAnimHash, uDeltaAnimHash, fTweenTime, fTweenTime, false, false, false, true, uJunkHash, uAnimFlags, 0.0f);
+        }
+
+        return true;
+    }
+
+    return false;
+}
+
+// match: 0x017564F0
+bool Sniper2_Vertebrate_AnimationHandler::OnWeaponRetracting(const unsigned int uAnimHash, const unsigned int uDeltaAnimHash, const bool bCalculateMovement) {
+
+
+
+    if (m_pxAnimation == NULL || m_xOwnerActor.IsDead() || m_bHasRecreatedState) {
+
+        return false;
+    }
+
+    m_uCurrentExtendWeaponAnimHashID = 0u;
+    m_uCurrentRetractWeaponAnimHashID = 0u;
+
+    if (uAnimHash != 0u) {
+
+        unsigned int uAnimFlags = 0x80007u;
+        unsigned int uJunkHash = 0u;
+        const float fTweenTime = dbg_fWeaponSwitchAnimsTweenDuration;
+
+        if (m_xOwnerVertebrate.GetAnimSequenceHandler() != NULL) {
+
+            Asura_AnimationBlend *pxBlend = new Sniper2_AnimationBlend_TweenInUseGroup(fTweenTime, 0.2f, false, false, true, false);
+            m_uCurrentRetractWeaponAnimHashID = PlayAnimation(uAnimFlags, 0x180u, uAnimHash, pxBlend, NULL, 0.0f);
+
+        } else {
+
+            m_uCurrentRetractWeaponAnimHashID = PlayWeaponAnimation(uAnimHash, uDeltaAnimHash, fTweenTime, fTweenTime, false, false, false, true, uJunkHash, uAnimFlags, 0.0f);
+        }
+
+        return true;
+    }
+
+    return false;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01756B60
+void Sniper2_Vertebrate_AnimationHandler::FinishCurrentWeaponAction() {
+    Asura_AnimationController_Group *pxWeaponGroup = m_pxAnimation->GetControllerGroupFromHash(m_uWeaponActionGroupHash);
+
+    Asura_AnimationController_Animation *pxAnim = pxWeaponGroup != NULL ? static_cast<Asura_AnimationController_Animation *>(pxWeaponGroup->GetFirstChildController()) : NULL;
+    while (pxAnim != NULL) {
+
+        pxAnim->Stop();
+        if (pxAnim->GetBlendToNextController()) {
+
+            pxAnim = static_cast<Asura_AnimationController_Animation *>(pxAnim->GetBlendToNextController()->GetNextController());
+
+        } else {
+
+            pxAnim = NULL;
+        }
+    }
+
+
+
+    Sniper2_AnimationBlend_TweenInUseGroup *pxGroupTween = pxWeaponGroup != NULL ? static_cast<Sniper2_AnimationBlend_TweenInUseGroup *>(pxWeaponGroup->GetBlendToPreviousController()) : NULL;
+    if (pxGroupTween != NULL) {
+
+        pxGroupTween->ChangeTweenDuration(pxGroupTween->GetTweenInDuration(), dbg_fWeaponStateChangeTweenTime);
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01757600
+void Sniper2_Vertebrate_AnimationHandler::StopWeaponAnimation(const unsigned int uAnimControllerHash, const bool bInstant) {
+
+
+    if (uAnimControllerHash != 0u) {
+
+        if (m_pxAnimation != NULL) {
+
+            Asura_AnimationController_Animation *pxAACA = m_pxAnimation->GetControllerAnimationFromHash(uAnimControllerHash);
+            if (pxAACA != NULL) {
+
+                unsigned int uControllerFlags = pxAACA->GetControllerFlags();
+                uControllerFlags &= ~0x10000u;
+
+
+
+
+
+                if ((bInstant && !m_xOwnerActor.IsSwappingWeapon()) || ((uControllerFlags & 2u) == 0u && (uControllerFlags & 8u) == 0u)) {
+
+                    uControllerFlags |= 2u;
+                }
+
+                pxAACA->SetControllerFlags(uControllerFlags);
+
+                if (bInstant) {
+
+                    pxAACA->Stop();
+                }
+            }
+        }
+    }
+}
+
+// match: 0x01757700
+bool Sniper2_Vertebrate_AnimationHandler::IsWeaponAnimationPlaying(const unsigned int uAnimControllerHash) const {
+    Asura_AnimationController_Animation *pxAACA = m_pxAnimation != NULL ? m_pxAnimation->GetControllerAnimationFromHash(uAnimControllerHash) : NULL;
+    if (pxAACA != NULL) {
+
+        return !pxAACA->IsFinished();
+
+    } else {
+
+        return false;
+    }
+}
+
+// match: 0x017577C0
+unsigned int Sniper2_Vertebrate_AnimationHandler::GetFootStepFlags() const {
+    const Asura_AnimationController_Animation *pxAACA = m_pxAnimation->GetControllerAnimationFromHash(m_uFootstepsAACAHash);
+    if (pxAACA != NULL) {
+
+        return pxAACA->GetFlagsForLastFrame();
+
+    } else {
+
+
+        return 0u;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// data: 0x01E6817C
+static float dbg_fDefaultFOV = Asura_Maths::DegToRad(53.0f);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01759B10
+const Sniper2_Actor_AnimStateData *Sniper2_Vertebrate_AnimationHandler::GetCurrentAnimStateData() const {
+    const bool bSlow = m_fCurrentBlendSpeed < 0.5f;
+    const Sniper2_Actor_AnimStateData *pxBestData = bSlow ? m_pxCurrentSlowAnimData : m_pxCurrentFastAnimData;
+    if (pxBestData != NULL && pxBestData->GetNumBlendRegions() > 0u) {
+
+        const unsigned int uBlendRegionIndex = m_auCurrentAnimBlendRegion[bSlow ? 0 : 1];
+        if (uBlendRegionIndex < 4u) {
+
+            const Sniper2_Actor_AnimStateData_Directional_Region *pxBestRegion = pxBestData->GetBlendRegion(uBlendRegionIndex);
+            if (pxBestRegion != NULL) {
+
+                const unsigned int uAnimIndex = m_auCurrentACWAnimIndex[bSlow ? 0 : 1];
+                if (uAnimIndex < 5u) {
+
+                    pxBestData = pxBestRegion->GetAnimData(uAnimIndex + (m_afCurrentBlendDir[bSlow ? 0 : 1] < 0.5f ? 0 : 1));
+                }
+            }
+        }
+    }
+
+    return pxBestData;
+}
+
+
+
+
+// match: 0x01759CE0
+const Sniper2_Actor_AnimStateData *Sniper2_Vertebrate_AnimationHandler::GetAnimStateData(const unsigned int uWeaponHash, unsigned int uAimingState, unsigned int uMoveState, unsigned int uMoveSpeed, unsigned int uRegionIndex, unsigned int uAnimIndex) const {
+
+
+    const Sniper2_Actor_AnimStateData *pxData = Sniper2_Actor_AnimStateData::GetAnimStateData(uWeaponHash, uAimingState, uMoveState, uMoveSpeed);
+    if (pxData != NULL && pxData->GetNumBlendRegions() > uRegionIndex) {
+
+        const Sniper2_Actor_AnimStateData_Directional_Region *pxRegion = pxData->GetBlendRegion(uRegionIndex);
+        if (pxRegion != NULL && pxRegion->GetNumAnims() > uAnimIndex) {
+
+            pxData = pxRegion->GetAnimData(uAnimIndex);
+        }
+    }
+
+    return pxData;
+}
+
+
+
+
+
+
+// match: 0x01759DD0
+void Sniper2_Vertebrate_AnimationHandler::PredictMarkerLocationAtAnimFlag(const unsigned int uMainAnim, const unsigned int uMarkerHash, const unsigned int uFlag, Asura_Vector_3 &xPosition, Asura_Matrix_3x3 &xOrientation, const bool bUseRealBlend) const {
+    Asura_Hierarchy_Anim *pxHierarchyAnim = Asura_Animation_System::GetAnimByHash(uMainAnim);
+    float fPosition = 0.0f;
+    if (pxHierarchyAnim != NULL) {
+
+        pxHierarchyAnim->GetPositionOfFlagStart(uFlag, fPosition);
+    }
+
+    PredictMarkerLocationAtParametricTime(uMainAnim, uMarkerHash, fPosition, xPosition, xOrientation, bUseRealBlend);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0175A580
+void Sniper2_Vertebrate_AnimationHandler::ShutdownIKSolver() {
+    DisableIKSolver();
+    m_xIKSolver.Shutdown();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0175B980
+void Sniper2_Vertebrate_AnimationHandler::SetRagDollAsleep() const {
+    Asura_Ragdoll_Wrapper *pxRagdollWrapper = Asura_Ragdoll_Wrapper::GetRagdollWrapper(m_iRagdollHandle);
+    Asura_Physics_Ragdoll *pxRagdoll = NULL;
+    if (pxRagdollWrapper != NULL) {
+
+        pxRagdoll = pxRagdollWrapper->GetPhysicsRagdollPointer();
+        if (pxRagdoll != NULL) {
+
+            pxRagdoll->Sleep();
+        }
+    }
+}
+
+// match: 0x0175BA10
+void Sniper2_Vertebrate_AnimationHandler::WakeUpRagDoll() const {
+    Asura_Ragdoll_Wrapper *pxRagdollWrapper = Asura_Ragdoll_Wrapper::GetRagdollWrapper(m_iRagdollHandle);
+    Asura_Physics_Ragdoll *pxRagdoll = NULL;
+    if (pxRagdollWrapper != NULL) {
+
+        pxRagdoll = pxRagdollWrapper->GetPhysicsRagdollPointer();
+        if (pxRagdoll != NULL) {
+
+            pxRagdoll->WakeUp();
+        }
+    }
+}
+
+// match: 0x0175BAA0
+bool Sniper2_Vertebrate_AnimationHandler::IsRagDollAsleep() const {
+    Asura_Ragdoll_Wrapper *pxRagdollWrapper = Asura_Ragdoll_Wrapper::GetRagdollWrapper(m_iRagdollHandle);
+    Asura_Physics_Ragdoll *pxRagdoll = NULL;
+    if (pxRagdollWrapper != NULL) {
+
+        pxRagdoll = pxRagdollWrapper->GetPhysicsRagdollPointer();
+        if (pxRagdoll != NULL) {
+
+            return pxRagdoll->IsAsleep();
+        }
+    }
+    return false;
+}
+
+// match: 0x0175BB30
+Asura_AnimationController_Group *Sniper2_Vertebrate_AnimationHandler::GetIdleGroup() {
+    int iIdleIndex = -1;
+    if (m_eCurrentSpeedGroupSlow == SNIPER2_MOVESPEED_IDLE) {
+
+        iIdleIndex = 0;
+
+    } else if (m_eCurrentSpeedGroupFast == SNIPER2_MOVESPEED_IDLE) {
+
+        iIdleIndex = 1;
+    }
+
+    if (iIdleIndex >= 0) {
+
+        return m_pxAnimation->GetControllerGroupFromHash(m_auSpeedAACGHash[iIdleIndex]);
+
+    } else {
+
+        return NULL;
+    }
+}
+
+// match: 0x0175BBE0
+bool Sniper2_Vertebrate_AnimationHandler::Sniper2_IK_LOSFunctor::ShouldIgnore(const unsigned int uGuid, const Asura_Entity_Renderable &xEntity) const {
+    return uGuid == xEntity.GetGuid();
+}
+
+// match: 0x0175BC50
+bool Sniper2_Vertebrate_AnimationHandler::Sniper2_IK_LOSFunctor::TestRay(Asura_Entity_Renderable &xEntity, const Asura_LOS_InputData &xInputData) {
+    ASURA_ASSERT(m_pxOutData, "Output data not set");
+    if (m_pxOutData != NULL) {
+
+        bool bDoTest = true;
+
+
+
+
+
+
+
+
+        if (bDoTest) {
+
+            const Sniper2_ClientEntity_Actor *pxActor = Sniper2_ClientEntity_Actor::FindEntity(xEntity.GetGuid());
+            if (pxActor != NULL) {
+
+                bDoTest = pxActor->IsDead();
+            }
+        }
+
+        if (bDoTest) {
+
+            return xEntity.LOSTest(&xInputData, m_pxOutData);
+        }
+    }
+    return false;
+}
+
+
+
+
+
+
+
+
+// match: 0x0175BDA0
+void Sniper2_Vertebrate_AnimationHandler::EnableFacialAnimation() {
+    if (m_pxFacialAnimationHandler == NULL) {
+
+        const unsigned int uFaceHash = m_xOwnerActor.GetFaceHash();
+        if (uFaceHash != 0u) {
+
+
+            m_pxFacialAnimationHandler = new Asura_FacialAnimation_AnimationHandler_PhysicalObject(m_uOwnerGuid, uFaceHash, "FacialAnimation", 0x80, 0u);
+            m_pxFacialAnimationHandler->SetActive(true);
+            m_pxFacialAnimationHandler->SetLODDistance(Asura_Maths::DegToRad(53.0f) * 10.0f);
+            Asura_FacialAnimation_System::AddAnimationHandler(m_uOwnerGuid, m_pxFacialAnimationHandler);
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+// match: 0x0175BFE0
+void Sniper2_Vertebrate_AnimationHandler::DisableFacialAnimation() {
+    if (m_pxFacialAnimationHandler != NULL) {
+
+        Asura_FacialAnimation_System::RemoveAnimationHandler(m_uOwnerGuid);
+        delete m_pxFacialAnimationHandler;
+
+        m_pxFacialAnimationHandler = NULL;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0175D3D0
+void Sniper2_Vertebrate_AnimationHandler::UpdateCanPlaySoundsFlags() {
+    for (unsigned int u = 0u; u < 2u; ++u) {
+
+        for (unsigned int v = 0u; v < 2u; ++v) {
+
+
+            Asura_AnimationController_Animation *pxAACA = m_pxAnimation->GetControllerAnimationFromHash(m_aauAACAHash[u][v]);
+            if (pxAACA != NULL) {
+
+                pxAACA->SetCanPlaySounds(m_aauAACAHash[u][v] == m_uFootstepsAACAHash);
+            }
+        }
+    }
+}
+
+// match: 0x0175D520
+void Sniper2_Vertebrate_AnimationHandler::PlayVehiclePassengerFlinch(unsigned int uTorsoFlinchAnimHash, unsigned int uHeadFlinchAnimHashID) {
+    Asura_AnimationBlend *pxTorsoAnimBlend = new Asura_AnimationBlend(1.0f);
+    Asura_AnimationBlend *pxHeadAnimBlend = new Asura_AnimationBlend(1.0f);
+
+    Asura_AnimationController_Animation *pxTorsoAnim = m_pxAnimation->CreateControllerAnimation(0x80007u, 0u, uTorsoFlinchAnimHash, pxTorsoAnimBlend, NULL);
+    if (pxTorsoAnim != NULL) {
+
+        pxTorsoAnim->Play();
+    }
+
+    Asura_AnimationController_Animation *pxHeadAnim = m_pxAnimation->CreateControllerAnimation(0x80007u, 0u, uHeadFlinchAnimHashID, pxHeadAnimBlend, NULL);
+    if (pxHeadAnim != NULL) {
+
+        pxHeadAnim->Play();
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x0175D6B0
+Sniper2_AnimState_Controller::Sniper2_AnimState_Controller() : m_uPriority(0u), m_pxBlendToPreviousController(NULL), m_pxBlendToNextController(NULL), m_uBaseFlags(0u), m_uSubclassFlags(0u)
+{
+}
+
+// match: 0x0175D7B0
+Sniper2_AnimState_Controller::~Sniper2_AnimState_Controller() {
+
+
+    Sniper2_AnimState_Blend *pxBlend = m_pxBlendToNextController;
+    while (pxBlend != NULL) {
+
+        Sniper2_AnimState_Controller *pxNextController = pxBlend->m_pxNextController;
+        delete pxBlend;
+        pxBlend = NULL;
+        if (pxNextController != NULL) {
+
+            pxBlend = pxNextController->m_pxBlendToNextController;
+            pxNextController->m_pxBlendToNextController = NULL;
+            delete pxNextController;
+        }
+    }
+}
+
+
+
+// match: 0x0175D9B0
+bool Sniper2_AnimState_Controller::Pack(Asura_BitPacker &xBitPacker) const {
+    Sniper2_Compression::PackUIntBits(xBitPacker, m_uBaseFlags, 4u);
+    Sniper2_Compression::PackUIntBits(xBitPacker, m_uSubclassFlags, GetSubclassFlagBits());
+    Sniper2_Compression::PackAnimControllerPriority(xBitPacker, m_uPriority);
+
+    return !xBitPacker.HasOverflowed();
+}
+
+// match: 0x0175DA80
+void Sniper2_AnimState_Controller::Unpack(Asura_BitUnpacker &xBitUnpacker) {
+    Sniper2_Compression::UnpackUIntBits(xBitUnpacker, m_uBaseFlags, 4u);
+    Sniper2_Compression::UnpackUIntBits(xBitUnpacker, m_uSubclassFlags, GetSubclassFlagBits());
+    Sniper2_Compression::UnpackAnimControllerPriority(xBitUnpacker, m_uPriority);
+}
+
+// match: 0x0175DB30
+void Sniper2_AnimState_Controller::StoreController(const Asura_AnimationController *pxController) {
+    m_uPriority = pxController->GetPriority();
+    unsigned int uFlags = pxController->GetControllerFlags();
+    m_uBaseFlags = uFlags & 0xF;
+    m_uSubclassFlags = uFlags >> 16;
+}
+
+// match: 0x0175DBC0
+unsigned int Sniper2_AnimState_Controller::GetControllerFlags() const {
+    unsigned int uFlags = m_uSubclassFlags << 16;
+    uFlags |= m_uBaseFlags;
+    uFlags |= 4u;
+
+    return uFlags;
+}
+
+
+
+
+
+
+
+
+// match: 0x0175DC30
+Sniper2_AnimState_ControllerAnimation::Sniper2_AnimState_ControllerAnimation() : m_uAnimHash(0u), m_fDuration(1.0f), m_fParametricStartTime(0.0f), m_fParametricEndTime(1.0f), m_fParametricTimer(0.0f), m_bPlaying(false), m_bPaused(false), m_bFinished(false)
+{
+}
+
+// match: 0x0175DE60
+void Sniper2_AnimState_ControllerAnimation::StoreAnimation(const Asura_AnimationController_Animation *pxControllerAnim) {
+    m_uAnimHash = pxControllerAnim->GetAnimationHash();
+
+    m_fDuration = pxControllerAnim->GetDuration();
+
+    m_fParametricStartTime = pxControllerAnim->GetParametricStartTime();
+    m_fParametricEndTime = pxControllerAnim->GetParametricEndTime();
+    m_fParametricTimer = pxControllerAnim->GetParametricTimer();
+
+    m_bPlaying = pxControllerAnim->IsPlaying();
+    m_bPaused = pxControllerAnim->IsPaused();
+    m_bFinished = pxControllerAnim->IsFinished();
+
+    StoreController(pxControllerAnim);
+}
+
+
+
+// match: 0x0175DFA0
+void Sniper2_AnimState_ControllerAnimation::CreateAnimation(Asura_Animation *pxParentAnim, Asura_AnimationBlend *pxBlendToPrevious, Asura_AnimationController_Group *pxParentGroup) const {
+
+    if (m_uAnimHash == 0u) {
+
+        delete pxBlendToPrevious;
+
+    } else {
+
+        unsigned int uFlags = GetControllerFlags();
+
+
+        Asura_AnimationController_Animation *pxAnimController = pxParentAnim->CreateControllerAnimation(m_uAnimHash, uFlags, m_uPriority, m_uAnimHash, pxBlendToPrevious, pxParentGroup);
+
+        if (pxAnimController != NULL) {
+
+
+            if (m_fDuration > 0.0f) {
+
+                pxAnimController->SetDuration(m_fDuration);
+            }
+            pxAnimController->SetParametricStartTime(m_fParametricStartTime);
+            pxAnimController->SetParametricEndTime(m_fParametricEndTime);
+            pxAnimController->SetParametricTimer(m_fParametricTimer, true);
+            if (m_bPlaying) {
+
+                pxAnimController->Play();
+
+            } else if (m_bPaused) {
+
+                pxAnimController->Pause();
+
+            } else if (m_bFinished) {
+
+                pxAnimController->Stop();
+            }
+        }
+    }
+}
+
+// match: 0x0175E170
+bool Sniper2_AnimState_ControllerAnimation::Pack(Asura_BitPacker &xBitPacker) const {
+    bool bSuccess = PARENT::Pack(xBitPacker);
+
+    if (bSuccess) {
+
+        Sniper2_Compression::PackHashID(xBitPacker, m_uAnimHash);
+
+        Sniper2_Compression::PackAnimDuration(xBitPacker, m_fDuration);
+
+        Sniper2_Compression::PackParametricFloat(xBitPacker, m_fParametricStartTime);
+        Sniper2_Compression::PackParametricFloat(xBitPacker, m_fParametricEndTime);
+        Sniper2_Compression::PackParametricFloat(xBitPacker, m_fParametricTimer);
+
+        Sniper2_Compression::PackBool(xBitPacker, m_bPlaying);
+        Sniper2_Compression::PackBool(xBitPacker, m_bPaused);
+        Sniper2_Compression::PackBool(xBitPacker, m_bFinished);
+    }
+
+    return bSuccess && !xBitPacker.HasOverflowed();
+}
+
+// match: 0x0175E2F0
+void Sniper2_AnimState_ControllerAnimation::Unpack(Asura_BitUnpacker &xBitUnpacker) {
+    PARENT::Unpack(xBitUnpacker);
+
+    Sniper2_Compression::UnpackHashID(xBitUnpacker, m_uAnimHash);
+
+    Sniper2_Compression::UnpackAnimDuration(xBitUnpacker, m_fDuration);
+
+    Sniper2_Compression::UnpackParametricFloat(xBitUnpacker, m_fParametricStartTime);
+    Sniper2_Compression::UnpackParametricFloat(xBitUnpacker, m_fParametricEndTime);
+    Sniper2_Compression::UnpackParametricFloat(xBitUnpacker, m_fParametricTimer);
+
+    Sniper2_Compression::UnpackBool(xBitUnpacker, m_bPlaying);
+    Sniper2_Compression::UnpackBool(xBitUnpacker, m_bPaused);
+    Sniper2_Compression::UnpackBool(xBitUnpacker, m_bFinished);
+}
+
+
+// match: 0x0175E410
+Sniper2_AnimState_ControllerGroup::Sniper2_AnimState_ControllerGroup() : m_uNumChildControllers(0u), m_pxFirstChildController(NULL)
+{
+}
+
+// match: 0x0175E580
+Sniper2_AnimState_ControllerGroup::~Sniper2_AnimState_ControllerGroup() {
+    delete m_pxFirstChildController;
+}
+
+
+// match: 0x0175E640
+void Sniper2_AnimState_ControllerGroup::StoreGroup(const Asura_AnimationController_Group *pxControllerGroup, const Asura_Animation *pxParentAnim) {
+    m_uNumChildControllers = pxControllerGroup->GetNumChildControllers();
+    const Asura_AnimationBlend *pxBlend = NULL;
+    const Asura_AnimationController *pxNextController = pxControllerGroup->GetFirstChildController();
+    Sniper2_AnimState_Controller *pxPreviousControllerState = NULL;
+    for (unsigned int u = 0u; u < m_uNumChildControllers; ++u) {
+
+        Sniper2_AnimState_Blend *pxNewBlendState = NULL;
+        if (pxBlend != NULL) {
+
+            pxNewBlendState = new Sniper2_AnimState_Blend;
+            pxNewBlendState->StoreBlend(pxBlend);
+            pxNewBlendState->m_pxPreviousController = pxPreviousControllerState;
+            pxPreviousControllerState->SetBlendToNextController(pxNewBlendState);
+        }
+
+        if (pxNextController != NULL) {
+
+            Sniper2_AnimState_Controller *pxNewControllerState = NULL;
+
+
+            bool bIsGroup = pxParentAnim->GetControllerGroupFromHash(pxNextController->GetControllerHash()) != NULL;
+
+            if (bIsGroup) {
+
+                Sniper2_AnimState_ControllerGroup *pxGroup = new Sniper2_AnimState_ControllerGroup;
+
+                pxGroup->StoreGroup(static_cast<const Asura_AnimationController_Group *>(pxNextController), pxParentAnim);
+                pxNewControllerState = pxGroup;
+
+            } else {
+
+                Sniper2_AnimState_ControllerAnimation *pxAnim = new Sniper2_AnimState_ControllerAnimation;
+                pxAnim->StoreAnimation(static_cast<const Asura_AnimationController_Animation *>(pxNextController));
+                pxNewControllerState = pxAnim;
+            }
+
+            pxNewControllerState->SetBlendToPreviousController(pxNewBlendState);
+            if (pxNewBlendState != NULL) {
+
+                pxNewBlendState->m_pxNextController = pxNewControllerState;
+            }
+
+
+            if (u == 0u) {
+
+                m_pxFirstChildController = pxNewControllerState;
+            }
+
+            pxBlend = pxNextController->GetBlendToNextController();
+            pxNextController = pxBlend != NULL ? pxBlend->GetNextController() : NULL;
+            pxPreviousControllerState = pxNewControllerState;
+        }
+    }
+
+    StoreController(pxControllerGroup);
+}
+
+
+
+
+// match: 0x0175E9F0
+void Sniper2_AnimState_ControllerGroup::CreateGroup(Asura_Animation *pxParentAnim, Asura_AnimationBlend *pxBlendToPrevious, Asura_AnimationController_Group *pxParentGroup, Asura_AnimationController_Group *pxExistingGroup) const {
+    Asura_AnimationController_Group *pxNewAnimGroup = pxExistingGroup;
+    if (pxNewAnimGroup == NULL) {
+
+        unsigned int uFlags = GetControllerFlags();
+
+
+        pxNewAnimGroup = pxParentAnim->CreateControllerGroup(0u, uFlags, m_uPriority, pxBlendToPrevious, pxParentGroup);
+    }
+
+    const Sniper2_AnimState_Controller *pxCurrentController = m_pxFirstChildController;
+    for (unsigned int u = 0u; u < m_uNumChildControllers && pxCurrentController != NULL; ++u) {
+
+
+        Asura_AnimationBlend *pxAnimBlend = NULL;
+        const Sniper2_AnimState_Blend *pxBlend = pxCurrentController->GetBlendToPreviousController();
+        if (pxBlend != NULL) {
+
+            pxAnimBlend = pxBlend->CreateBlend();
+        }
+
+        if (pxCurrentController->IsGroup()) {
+
+
+            static_cast<const Sniper2_AnimState_ControllerGroup *>(pxCurrentController)->CreateGroup(pxParentAnim, pxAnimBlend, pxNewAnimGroup, NULL);
+
+        } else {
+
+
+            static_cast<const Sniper2_AnimState_ControllerAnimation *>(pxCurrentController)->CreateAnimation(pxParentAnim, pxAnimBlend, pxNewAnimGroup);
+        }
+
+        if (pxCurrentController->GetBlendToNextController()) {
+
+            pxCurrentController = pxCurrentController->GetBlendToNextController()->m_pxNextController;
+
+        } else {
+
+            pxCurrentController = NULL;
+        }
+    }
+}
+
+
+
+// match: 0x0175EC00
+bool Sniper2_AnimState_ControllerGroup::Pack(Asura_BitPacker &xBitPacker) const {
+    bool bSuccess = PARENT::Pack(xBitPacker);
+
+    Sniper2_Compression::PackUIntBits(xBitPacker, m_uNumChildControllers, 4u);
+
+    const Sniper2_AnimState_Blend *pxBlend = NULL;
+    const Sniper2_AnimState_Controller *pxNextController = m_pxFirstChildController;
+    for (unsigned int u = 0u; u < m_uNumChildControllers && bSuccess; ++u) {
+
+        if (pxBlend != NULL) {
+
+            pxBlend->Pack(xBitPacker);
+        }
+
+        if (pxNextController != NULL) {
+
+            Sniper2_Compression::PackBool(xBitPacker, pxNextController->IsGroup());
+
+            bSuccess &= pxNextController->Pack(xBitPacker);
+
+            pxBlend = pxNextController->GetBlendToNextController();
+            pxNextController = pxBlend != NULL ? pxBlend->m_pxNextController : NULL;
+        }
+    }
+
+    return bSuccess && !xBitPacker.HasOverflowed();
+}
+
+// match: 0x0175EDD0
+void Sniper2_AnimState_ControllerGroup::Unpack(Asura_BitUnpacker &xBitUnpacker) {
+    PARENT::Unpack(xBitUnpacker);
+
+    Sniper2_Compression::UnpackUIntBits(xBitUnpacker, m_uNumChildControllers, 4u);
+
+    Sniper2_AnimState_Controller *pxPreviousController = NULL;
+    for (unsigned int u = 0u; u < m_uNumChildControllers; ++u) {
+
+
+        Sniper2_AnimState_Blend *pxChildBlend = NULL;
+        if (u != 0u) {
+
+            pxChildBlend = new Sniper2_AnimState_Blend;
+            pxChildBlend->Unpack(xBitUnpacker);
+            pxChildBlend->m_pxPreviousController = pxPreviousController;
+            if (pxPreviousController != NULL) {
+
+                pxPreviousController->SetBlendToNextController(pxChildBlend);
+            }
+        }
+
+        bool bIsGroup;
+        Sniper2_Compression::UnpackBool(xBitUnpacker, bIsGroup);
+
+        Sniper2_AnimState_Controller *pxNewController;
+        if (bIsGroup) {
+
+            pxNewController = new Sniper2_AnimState_ControllerGroup;
+
+        } else {
+
+            pxNewController = new Sniper2_AnimState_ControllerAnimation;
+        }
+
+        pxNewController->Unpack(xBitUnpacker);
+
+        pxNewController->SetBlendToPreviousController(pxChildBlend);
+        if (pxChildBlend != NULL) {
+
+            pxChildBlend->m_pxNextController = pxNewController;
+        }
+
+
+        if (u == 0u) {
+
+            m_pxFirstChildController = pxNewController;
+        }
+
+        pxPreviousController = pxNewController; }
+
+}
+
+
+
+
+// match: 0x0175F0A0
+Sniper2_AnimState_Blend::Sniper2_AnimState_Blend() : m_fWeight(0.0f), m_bSyncToNext(false), m_bDeltasUseBlends(false), m_bSlerpVelocity(false)
+{
+}
+
+// match: 0x0175F110
+void Sniper2_AnimState_Blend::StoreBlend(const Asura_AnimationBlend *pxBlend) {
+
+
+
+
+    m_fWeight = pxBlend->GetBlendWeight();
+    m_bSyncToNext = pxBlend->GetSyncToNext();
+    m_bDeltasUseBlends = pxBlend->GetDeltasUseBlends();
+    m_bSlerpVelocity = pxBlend->GetSlerpVelocity();
+}
+
+// match: 0x0175F1E0
+Asura_AnimationBlend *Sniper2_AnimState_Blend::CreateBlend() const {
+    Asura_AnimationBlend *pxNewAnimBlend = new Asura_AnimationBlend(m_fWeight, m_bSyncToNext);
+    pxNewAnimBlend->SetDeltasUseBlends(m_bDeltasUseBlends);
+    pxNewAnimBlend->SetSlerpVelocity(m_bSlerpVelocity);
+
+    return pxNewAnimBlend;
+}
+
+// match: 0x0175F2D0
+void Sniper2_AnimState_Blend::Pack(Asura_BitPacker &xBitPacker) const {
+    Sniper2_Compression::PackParametricFloat(xBitPacker, m_fWeight);
+    Sniper2_Compression::PackBool(xBitPacker, m_bSyncToNext);
+    Sniper2_Compression::PackBool(xBitPacker, m_bDeltasUseBlends);
+    Sniper2_Compression::PackBool(xBitPacker, m_bSlerpVelocity);
+}
+
+// match: 0x0175F380
+void Sniper2_AnimState_Blend::Unpack(Asura_BitUnpacker &xBitUnpacker) {
+    Sniper2_Compression::UnpackParametricFloat(xBitUnpacker, m_fWeight);
+    Sniper2_Compression::UnpackBool(xBitUnpacker, m_bSyncToNext);
+    Sniper2_Compression::UnpackBool(xBitUnpacker, m_bDeltasUseBlends);
+    Sniper2_Compression::UnpackBool(xBitUnpacker, m_bSlerpVelocity);
+}
+
+
+
+
+
+
+// match: 0x0175F430
+Sniper2_Vertebrate_AnimationStatus::Sniper2_Vertebrate_AnimationStatus() : m_pxRootControllerStatus(NULL), m_eMovementState(SNIPER2_MOVESTATE_BEGIN), m_eAimingState(SNIPER2_AIMINGSTATE_BEGIN), m_eCurrentSpeedGroupSlow(SNIPER2_MOVESPEED_BEGIN), m_eCurrentSpeedGroupFast(SNIPER2_MOVESPEED_BEGIN), m_fCurrentBlendSpeed(0.0f)
+{
+    m_auCurrentAnimBlendRegion[0] = 0xFFFFFFFFu;
+    m_auCurrentAnimBlendRegion[1] = 0xFFFFFFFFu;
+    m_auCurrentACWAnimIndex[0] = 0xFFFFFFFFu;
+    m_auCurrentACWAnimIndex[1] = 0xFFFFFFFFu;
+}
+
+// match: 0x0175F4F0
+Sniper2_Vertebrate_AnimationStatus::~Sniper2_Vertebrate_AnimationStatus() {
+    delete m_pxRootControllerStatus;
+}
+
+// match: 0x0175F5A0
+void Sniper2_Vertebrate_AnimationStatus::StoreStatus(const Sniper2_Vertebrate_AnimationHandler *pxHandler) {
+    if (pxHandler == NULL) return;
+
+
+    delete m_pxRootControllerStatus;
+    m_pxRootControllerStatus = NULL;
+
+
+
+    m_eMovementState = pxHandler->GetCurrentMovementState();
+    m_eAimingState = pxHandler->GetCurrentAimingState();
+    m_eCurrentSpeedGroupSlow = pxHandler->GetCurrentSpeedGroupSlow();
+    m_eCurrentSpeedGroupFast = pxHandler->GetCurrentSpeedGroupFast();
+    m_fCurrentBlendSpeed = pxHandler->GetCurrentBlendSpeed();
+    pxHandler->GetCurrentAnimBlendRegions(m_auCurrentAnimBlendRegion);
+    pxHandler->GetCurrentACWAnimIndices(m_auCurrentACWAnimIndex);
+
+    const Asura_Animation *pxAnimation = pxHandler->GetAnimation();
+    if (pxAnimation != NULL) {
+
+        m_pxRootControllerStatus = new Sniper2_AnimState_ControllerGroup;
+        m_pxRootControllerStatus->StoreGroup(&pxAnimation->GetRootControllerGroup(), pxAnimation);
+    }
+}
+
+// match: 0x0175F900
+void Sniper2_Vertebrate_AnimationStatus::RecreateStatus(Sniper2_Vertebrate_AnimationHandler *pxHandler) const {
+    if (pxHandler == NULL) return;
+
+    Asura_Animation *pxAnimation = pxHandler->GetAnimation();
+    if (pxAnimation == NULL) return;
+
+    pxHandler->SetCurrentMovementState(m_eMovementState);
+    pxHandler->SetCurrentAimingState(m_eAimingState);
+    pxHandler->SetCurrentSpeedGroupSlow(m_eCurrentSpeedGroupSlow);
+    pxHandler->SetCurrentSpeedGroupFast(m_eCurrentSpeedGroupFast);
+    pxHandler->SetCurrentBlendSpeed(m_fCurrentBlendSpeed);
+    pxHandler->SetCurrentAnimBlendRegions(m_auCurrentAnimBlendRegion);
+    pxHandler->SetCurrentACWAnimIndices(m_auCurrentACWAnimIndex);
+
+    pxAnimation->GetRootControllerGroup().DestroyAllChildControllers();
+    if (m_pxRootControllerStatus != NULL) {
+
+        m_pxRootControllerStatus->CreateGroup(pxAnimation, NULL, NULL, &pxAnimation->GetRootControllerGroup());
+    }
+
+    pxHandler->RegisterRecreatedState();
+}
+
+
+
+
+
+
+
+// match: 0x0175FCE0
+bool Sniper2_Vertebrate_AnimationStatus::Pack(Asura_BitPacker &xBitPacker) const {
+    Sniper2_Compression::PackUIntBits(xBitPacker, m_eMovementState, 4u);
+    Sniper2_Compression::PackUIntBits(xBitPacker, m_eAimingState, 3u);
+    Sniper2_Compression::PackUIntBits(xBitPacker, m_eCurrentSpeedGroupSlow, 3u);
+    Sniper2_Compression::PackUIntBits(xBitPacker, m_eCurrentSpeedGroupFast, 3u);
+
+    Sniper2_Compression::PackParametricFloat(xBitPacker, m_fCurrentBlendSpeed);
+
+    unsigned int uBlendRegion = m_auCurrentAnimBlendRegion[0];
+    if (uBlendRegion == 0xFFFFFFFFu) {
+
+        uBlendRegion = 4u;
+    }
+    Sniper2_Compression::PackUIntBits(xBitPacker, uBlendRegion, 3u);
+    uBlendRegion = m_auCurrentAnimBlendRegion[1];
+    if (uBlendRegion == 0xFFFFFFFFu) {
+
+        uBlendRegion = 4u;
+    }
+    Sniper2_Compression::PackUIntBits(xBitPacker, uBlendRegion, 3u);
+
+    unsigned int uAnimIndex = m_auCurrentACWAnimIndex[0];
+    if (uAnimIndex == 0xFFFFFFFFu) {
+
+        uAnimIndex = 5u;
+    }
+    Sniper2_Compression::PackUIntBits(xBitPacker, uAnimIndex, 3u);
+    uAnimIndex = m_auCurrentACWAnimIndex[1];
+    if (uAnimIndex == 0xFFFFFFFFu) {
+
+        uAnimIndex = 5u;
+    }
+    Sniper2_Compression::PackUIntBits(xBitPacker, uAnimIndex, 3u);
+
+    bool bHasRootGroup = m_pxRootControllerStatus != NULL;
+    Sniper2_Compression::PackBool(xBitPacker, bHasRootGroup);
+
+    if (xBitPacker.HasOverflowed()) return false;
+
+    if (bHasRootGroup) {
+
+        return m_pxRootControllerStatus->Pack(xBitPacker);
+
+    } else {
+
+        return true;
+    }
+}
+
+// match: 0x0175FEF0
+void Sniper2_Vertebrate_AnimationStatus::Unpack(Asura_BitUnpacker &xBitUnpacker) {
+
+    delete m_pxRootControllerStatus;
+    m_pxRootControllerStatus = NULL;
+
+    unsigned int uTemp;
+    Sniper2_Compression::UnpackUIntBits(xBitUnpacker, uTemp, 4u);
+    m_eMovementState = static_cast<Sniper2_MovementState>(uTemp);
+    Sniper2_Compression::UnpackUIntBits(xBitUnpacker, uTemp, 3u);
+    m_eAimingState = static_cast<Sniper2_AimingState>(uTemp);
+    Sniper2_Compression::UnpackUIntBits(xBitUnpacker, uTemp, 3u);
+    m_eCurrentSpeedGroupSlow = static_cast<Sniper2_MovementSpeed>(uTemp);
+    Sniper2_Compression::UnpackUIntBits(xBitUnpacker, uTemp, 3u);
+    m_eCurrentSpeedGroupFast = static_cast<Sniper2_MovementSpeed>(uTemp);
+
+    Sniper2_Compression::UnpackParametricFloat(xBitUnpacker, m_fCurrentBlendSpeed);
+
+    unsigned int uBlendRegion = m_auCurrentAnimBlendRegion[0];
+    if (uBlendRegion == 0xFFFFFFFFu) {
+
+        uBlendRegion = 4u;
+    }
+    Sniper2_Compression::UnpackUIntBits(xBitUnpacker, uBlendRegion, 3u);
+    uBlendRegion = m_auCurrentAnimBlendRegion[1];
+    if (uBlendRegion == 0xFFFFFFFFu) {
+
+        uBlendRegion = 4u;
+    }
+    Sniper2_Compression::UnpackUIntBits(xBitUnpacker, uBlendRegion, 3u);
+
+    unsigned int uAnimIndex = m_auCurrentACWAnimIndex[0];
+    if (uAnimIndex == 0xFFFFFFFFu) {
+
+        uAnimIndex = 5u;
+    }
+    Sniper2_Compression::UnpackUIntBits(xBitUnpacker, uAnimIndex, 3u);
+    uAnimIndex = m_auCurrentACWAnimIndex[1];
+    if (uAnimIndex == 0xFFFFFFFFu) {
+
+        uAnimIndex = 5u;
+    }
+    Sniper2_Compression::UnpackUIntBits(xBitUnpacker, uAnimIndex, 3u);
+
+    bool bHasRootGroup;
+    Sniper2_Compression::UnpackBool(xBitUnpacker, bHasRootGroup);
+
+    if (bHasRootGroup) {
+
+        m_pxRootControllerStatus = new Sniper2_AnimState_ControllerGroup;
+        m_pxRootControllerStatus->Unpack(xBitUnpacker);
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

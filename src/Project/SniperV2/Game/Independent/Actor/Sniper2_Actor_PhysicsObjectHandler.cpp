@@ -1,5 +1,5 @@
 #include "Actor/Sniper2_Actor_PhysicsObjectHandler.h"
-
+#include "Animation/Asura_Animation_BlendError_LogEntry.h"
 #include "Core/Asura_LOS.h"
 #include "Core/Asura_Maths.h"
 #include "Core/Asura_PlatformMaths.h"
@@ -17,7 +17,7 @@
 #include "Physics/Asura_Physics_CollisionReport.h"
 #include "Physics/Asura_Physics_RigidBody.h"
 #include "Physics/Asura_Physics.h"
-
+#include "Animation/Asura_AnimationBlend.h"
 // data: 0x01A08B14
 static const float fASURA_PHYSICS_GRAVITY = 10.0f;
 // data: 0x01A08B20

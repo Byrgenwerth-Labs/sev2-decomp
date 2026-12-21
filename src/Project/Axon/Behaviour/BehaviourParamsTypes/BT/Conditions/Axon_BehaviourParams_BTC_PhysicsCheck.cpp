@@ -3,7 +3,7 @@
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Entity/Asura_Entity.h"
 #include "Network/Asura_Guid.h"
-
+#include "Entity/Asura_Entity_Renderable.h"
 // data: 0x01A3B30C
 const char *s_aszAxonPhysicsCheckTypeStrings[AXON_PHYSCHECK_TYPE_NUM_ENTRIES] = {
     "Owner Collision Proxy",
