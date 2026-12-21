@@ -8,10 +8,10 @@
 #include "Core/Memory/Asura_Mem.h"
 #include "Core/Asura_Maths.h"
 #include "SpecialFX/Pfx/Asura_PFX_Enums.h"
-
-
-
-
+#include "Camera/Asura_Camera.h"
+#include "Network/Sniper2_Player.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
+#include "Camera/Sniper2_Spectator_Camera.h"
 
 
 

@@ -1,7 +1,7 @@
 #include "Entity/StaticMessages/PhysicalObject/Asura_Message_PhysicalObject_ChangeAnimation.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
-
-
+#include "Entity/Asura_StaticMessage_System.h"
+#include "Entity/PhysicalObject/Asura_ServerEntity_PhysicalObject.h"
 
 
 
