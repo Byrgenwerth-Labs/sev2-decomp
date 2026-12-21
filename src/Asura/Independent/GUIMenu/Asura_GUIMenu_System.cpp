@@ -149,11 +149,11 @@ bool Asura_GUIMenu_System::s_bRenderDebugInfo = false;
 // data: 0x01BAB3D0
 Asura_Vector_2 Asura_GUIMenu_System::s_xAutoMenuSizeDims; // dynamic initializer 0x018C5F70
 // data: 0x01BAB3D8
-Asura_Vector_2 Asura_GUIMenu_System::s_xAutoMenuOffsetDims; // dynamic initializer 0x018C5FC0
+Asura_Vector_2 Asura_GUIMenu_System::s_xAutoMenuOffsetDims(0.0f, 0.0f); // dynamic initializer 0x018C5FC0
 // data: 0x01BAB3E0
-Asura_Vector_2 Asura_GUIMenu_System::s_xVirtualResolution; // dynamic initializer 0x018C6020
+Asura_Vector_2 Asura_GUIMenu_System::s_xVirtualResolution(0.0f, 0.0f); // dynamic initializer 0x018C6020
 // data: 0x01BAB3E8
-Asura_Vector_2 Asura_GUIMenu_System::s_xVirtualScreenScale; // dynamic initializer 0x018C6080
+Asura_Vector_2 Asura_GUIMenu_System::s_xVirtualScreenScale(0.0f, 0.0f); // dynamic initializer 0x018C6080
 // data: 0x01BAB31C
 bool Asura_GUIMenu_System::s_bRenderDebugBounds = false;
 // data: 0x01BAB31D
@@ -4974,10 +4974,10 @@ bool Asura_GUIMenu_System::SuppressingInputOnAnyMenuPage()
 // data: 0x01BAB410
 Asura_GUIMenu_Debug_Event_Log::Event_Log_Entry Asura_GUIMenu_Debug_Event_Log::s_axLogEntry[20]; // dynamic initializer 0x018C6140
 
-
-
-
-
+// data: 0x01BAB378
+unsigned int Asura_GUIMenu_Debug_Event_Log::s_uLogEntryCount = 0;
+// data: 0x01BAB37C
+unsigned int Asura_GUIMenu_Debug_Event_Log::s_uNextLogEntry = 0;
 
 
 
