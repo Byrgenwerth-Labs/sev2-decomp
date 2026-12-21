@@ -3130,72 +3130,74 @@ bool Asura_GUIMenu_System::ConsoleCmd_ChangeMenuPage(const char *szMenuName, boo
 
 void Asura_GUIMenu_System::SetAutoMenuSizes(float fWidth, float fHeight)
 {
-    static unsigned char ucIgnore;
     ASURA_ASSERT(fWidth > 0.0f, "Specified width is invalid.");
     ASURA_ASSERT(fHeight > 0.0f, "Specified height is invalid.");
+
     if (fWidth > 0.0f && fHeight > 0.0f) {
-        Asura_GUIMenu_System::s_bAutoMenuSizesSet = true;
-        Asura_GUIMenu_System::s_xAutoMenuSizeDims.x = fWidth;
-        Asura_GUIMenu_System::s_xAutoMenuSizeDims.y = fHeight;
-        Asura_GUIMenu_System::s_xVirtualScreenScale.Zero();
+
+        s_bAutoMenuSizesSet = true;
+
+        s_xAutoMenuSizeDims.x = fWidth;
+        s_xAutoMenuSizeDims.y = fHeight;
+        s_xVirtualScreenScale.Zero();
     }
 }
-
-
 
 // match: 0x00FB80E0
 
 void Asura_GUIMenu_System::SetAutoMenuOffsets(float fXOffset, float fYOffset)
 {
-    static unsigned char ucIgnore;
-    if (Asura_GUIMenu_System::s_bAutoMenuSizesSet) {
+
+    if (s_bAutoMenuSizesSet) {
 
         if (0.0f > fXOffset) {
 
-            ASURA_ASSERT(false, "An offset has been requested that will place a menu page ouside the viewport ON THE TOP, offset has not been applied");
+            ASURA_ASSERT(false, "An offset has been requested that will place a menu page ouside the viewport ON THE TOP, offset has not been applied"); return;
+        } else if (fXOffset + s_xAutoMenuSizeDims.x > static_cast<float>(Asura_Viewport::GetWidth())) {
+
+
+
+            ASURA_ASSERT(false, "An offset has been requested that will place a menu page ouside the viewport ON THE BOTTOM, offset has not been applied"); return;
+        } else if (0.0f > fYOffset) {
+
+
+
+            ASURA_ASSERT(false, "An offset has been requested that will place a menu page ouside the viewport ON THE LEFT, offset has not been applied"); return;
+        } else if (fYOffset + s_xAutoMenuSizeDims.y > static_cast<float>(Asura_Viewport::GetHeight())) {
+
+
+
+            ASURA_ASSERT(false, "An offset has been requested that will place a menu page ouside the viewport ON THE BOTTOM, offset has not been applied");
             return;
-        } else {
-            if (fXOffset + Asura_GUIMenu_System::s_xAutoMenuSizeDims.x > (float)Asura_Viewport::GetWidth()) {
-
-                ASURA_ASSERT(false, "An offset has been requested that will place a menu page ouside the viewport ON THE BOTTOM, offset has not been applied");
-                return;
-            } else {
-                if (0.0f > fYOffset) {
-
-                    ASURA_ASSERT(false, "An offset has been requested that will place a menu page ouside the viewport ON THE LEFT, offset has not been applied");
-                    return;
-                } else {
-                    if (fYOffset + Asura_GUIMenu_System::s_xAutoMenuSizeDims.y > (float)Asura_Viewport::GetHeight()) {
-
-                        ASURA_ASSERT(false, "An offset has been requested that will place a menu page ouside the viewport ON THE BOTTOM, offset has not been applied");
-                        return;
-                    }
-                }
-            }
         }
-        Asura_GUIMenu_System::s_xAutoMenuOffsetDims.x = fXOffset;
-        Asura_GUIMenu_System::s_xAutoMenuOffsetDims.y = fYOffset;
-        return;
-    }
-    AsuraAssert_CheckForInitialise();
-    if (ucIgnore != g_ucAssertIgnoreCounter && (1 & 1) != 0) {
-        if (Asura_AssertFired("c:\\sourcecode\\asura_root\\asura\\independent\\guimenu\\asura_guimenu_system.cpp", 3149 + 30, "false", "Menu Page offset has been requested when the page size has not been defined yet.", &ucIgnore)) {
-        }
+
+        s_xAutoMenuOffsetDims.x = fXOffset;
+        s_xAutoMenuOffsetDims.y = fYOffset;
+
+    } else {
+
+        ASURA_ASSERT(false, "Menu Page offset has been requested when the page size has not been defined yet.");
     }
 }
+
 // match: 0x00FB83F0
 
 void Asura_GUIMenu_System::CalcWidescreenVirtualResolution(float fScreenWidth, float fScreenHeight)
 {
-    Asura_Vector_2 xVirtualRes = Asura_GUIMenu_System::GetAppropriateVirtualResolutionForWidescreen(fScreenWidth, fScreenHeight);
-    Asura_GUIMenu_System::SetVirtualResolution(xVirtualRes.x, xVirtualRes.y);
+    Asura_Vector_2 xVirtualRes = GetAppropriateVirtualResolutionForWidescreen(fScreenWidth, fScreenHeight);
+    SetVirtualResolution(xVirtualRes.x, xVirtualRes.y);
 }
 // match: 0x00FB84B0
-
 Asura_Vector_2 Asura_GUIMenu_System::GetAppropriateVirtualResolutionForWidescreen(float fScreenWidth, float fScreenHeight)
 {
     if (fScreenWidth / fScreenHeight > 1.77777779f) {
+
+
+
+
         if (fScreenWidth / fScreenHeight > 3.5999999f) {
+
+
 
 
             return Asura_Vector_2(3840.0f, 3840.0f / (fScreenWidth / fScreenHeight));
@@ -3206,20 +3208,18 @@ Asura_Vector_2 Asura_GUIMenu_System::GetAppropriateVirtualResolutionForWidescree
             return Asura_Vector_2(720.0f * fScreenWidth / fScreenHeight, 720.0f);
         }
 
+    } else {
+
+
+        return Asura_Vector_2(1280.0f, 1280.0f / fScreenWidth * fScreenHeight);
     }
-
-
-    return Asura_Vector_2(1280.0f, 1280.0f / fScreenWidth * fScreenHeight);
-
 }
-
 // match: 0x00FB85E0
-
 void Asura_GUIMenu_System::SetVirtualResolution(float fWidth, float fHeight)
 {
-    Asura_GUIMenu_System::s_xVirtualResolution.x = fWidth;
-    Asura_GUIMenu_System::s_xVirtualResolution.y = fHeight;
-    Asura_GUIMenu_System::s_xVirtualScreenScale.Zero();
+    s_xVirtualResolution.x = fWidth;
+    s_xVirtualResolution.y = fHeight;
+    s_xVirtualScreenScale.Zero();
 }
 // match: 0x00FB8650
 bool Asura_GUIMenu_System::HasVirtualResolution()
@@ -3234,7 +3234,6 @@ bool Asura_GUIMenu_System::HasVirtualResolution()
     return s_xVirtualResolution.x >= 1.0f && s_xVirtualResolution.y >= 1.0f;
 }
 // match: 0x00FB86D0
-
 const Asura_Vector_2 &Asura_GUIMenu_System::GetVirtualScreenScale()
 {
 
@@ -3250,25 +3249,26 @@ const Asura_Vector_2 &Asura_GUIMenu_System::GetVirtualScreenScale()
 
 
 
-    if (Asura_GUIMenu_System::s_xVirtualScreenScale.x != 0.0f) {
-        if (Asura_GUIMenu_System::s_xVirtualScreenScale.y == 0.0f) {
-            if (Asura_GUIMenu_System::HasVirtualResolution()) {
 
-                Asura_GUIMenu_System::s_xVirtualScreenScale.x = (float)Asura_Viewport::GetWidth() / Asura_GUIMenu_System::s_xVirtualResolution.x;
-                Asura_GUIMenu_System::s_xVirtualScreenScale.y = (float)Asura_Viewport::GetHeight() / Asura_GUIMenu_System::s_xVirtualResolution.y;
 
-            } else {
 
-                Asura_GUIMenu_System::s_xVirtualScreenScale.x = 1.0f;
-                Asura_GUIMenu_System::s_xVirtualScreenScale.y = 1.0f;
-            }
+
+
+    if (s_xVirtualScreenScale.x == 0.0f || s_xVirtualScreenScale.y == 0.0f) {
+
+        if (HasVirtualResolution()) {
+
+            s_xVirtualScreenScale.x = static_cast<float>(Asura_Viewport::GetWidth()) / s_xVirtualResolution.x;
+            s_xVirtualScreenScale.y = static_cast<float>(Asura_Viewport::GetHeight()) / s_xVirtualResolution.y;
+
+        } else {
+
+            s_xVirtualScreenScale.x = 1.0f;
+            s_xVirtualScreenScale.y = 1.0f;
         }
     }
-    return Asura_GUIMenu_System::s_xVirtualScreenScale;
+    return s_xVirtualScreenScale;
 }
-
-
-
 
 // match: 0x00FB87D0
 
