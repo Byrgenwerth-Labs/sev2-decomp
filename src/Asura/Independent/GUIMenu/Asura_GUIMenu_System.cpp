@@ -854,19 +854,21 @@ void Asura_GUIMenu_System::EndTextInput(bool bCancelled)
 // match: 0x00FB2570
 unsigned int Asura_GUIMenu_System::Handle_ControllerInput()
 {
-    float fVAxisValue;
+    unsigned int uButtonAction = 0u;
     float fHAxisValue;
-    unsigned int uButtonAction;
-    uButtonAction = 0u;
+    float fVAxisValue;
 
-    if (Asura_GUIMenu_System::s_bUseCursor) {
 
-        Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_CLICK, ASURA_GUIMENU_ACTION_BITSHIFT_CLICK);
-        Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_CLICK_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_CLICK_HELD);
+
+
+    if (s_bUseCursor) {
+
+        UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_CLICK, ASURA_GUIMENU_ACTION_BITSHIFT_CLICK);
+        UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_CLICK_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_CLICK_HELD);
     }
 
 
-    if (Asura_GUIMenu_System::IsDoingTextInput()) {
+    if (IsDoingTextInput()) {
 
 
 
@@ -877,84 +879,84 @@ unsigned int Asura_GUIMenu_System::Handle_ControllerInput()
         return uButtonAction;
     }
 
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_UP, ASURA_GUIMENU_ACTION_BITSHIFT_UP);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_DOWN, ASURA_GUIMENU_ACTION_BITSHIFT_DOWN);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_LEFT, ASURA_GUIMENU_ACTION_BITSHIFT_LEFT);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_RIGHT, ASURA_GUIMENU_ACTION_BITSHIFT_RIGHT);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_UP, ASURA_GUIMENU_ACTION_BITSHIFT_UP);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_DOWN, ASURA_GUIMENU_ACTION_BITSHIFT_DOWN);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_LEFT, ASURA_GUIMENU_ACTION_BITSHIFT_LEFT);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_RIGHT, ASURA_GUIMENU_ACTION_BITSHIFT_RIGHT);
 
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ACCEPT, ASURA_GUIMENU_ACTION_BITSHIFT_ACCEPT);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT1, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT1);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT2, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT2);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT3, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT3);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT4, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT4);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT5, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT5);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT6, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT6);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT7, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT7);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT8, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT8);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT9, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT9);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ACCEPT, ASURA_GUIMENU_ACTION_BITSHIFT_ACCEPT);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT1, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT1);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT2, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT2);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT3, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT3);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT4, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT4);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT5, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT5);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT6, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT6);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT7, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT7);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT8, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT8);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT9, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT9);
 
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_CANCEL, ASURA_GUIMENU_ACTION_BITSHIFT_CANCEL);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_CANCEL, ASURA_GUIMENU_ACTION_BITSHIFT_CANCEL);
 
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_UP_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_UP_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_DOWN_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_DOWN_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_LEFT_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_LEFT_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_RIGHT_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_RIGHT_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_UP_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_UP_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_DOWN_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_DOWN_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_LEFT_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_LEFT_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_RIGHT_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_RIGHT_HELD);
 
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ACCEPT_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ACCEPT_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT1_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT1_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT2_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT2_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT3_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT3_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT4_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT4_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT5_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT5_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT6_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT6_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT7_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT7_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT8_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT8_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT9_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT9_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ACCEPT_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ACCEPT_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT1_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT1_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT2_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT2_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT3_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT3_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT4_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT4_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT5_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT5_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT6_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT6_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT7_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT7_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT8_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT8_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT9_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT9_HELD);
 
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_CANCEL_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_CANCEL_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_CANCEL_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_CANCEL_HELD);
 
-    fHAxisValue = Asura_GUIMenu_System::s_uControlMapIndexInUse * 28 + Asura_GUIMenu_System::s_pxMenuControlMaps->GetValue(33u);
-    fVAxisValue = Asura_GUIMenu_System::s_uControlMapIndexInUse * 28 + Asura_GUIMenu_System::s_pxMenuControlMaps->GetValue(34u);
+    fHAxisValue = s_pxMenuControlMaps[s_uControlMapIndexInUse].GetValue(ASURA_GUIMENU_CONTROL_AXIS_H);
+    fVAxisValue = s_pxMenuControlMaps[s_uControlMapIndexInUse].GetValue(ASURA_GUIMENU_CONTROL_AXIS_V);
 
     if (fHAxisValue > 0.5f) {
 
-        uButtonAction = 0x40000;
-        if (0.5f > Asura_GUIMenu_System::s_fLastHAxisValue) {
+        uButtonAction = 1u << ASURA_GUIMENU_ACTION_BITSHIFT_RIGHT_HELD;
+        if (0.5f > s_fLastHAxisValue) {
 
-            uButtonAction = 8u;
-        }
-    } else {
-
-
-        uButtonAction = 0x20000;
-        if (-0.5f > fHAxisValue) {
-            uButtonAction = 0x20000;
-            if (Asura_GUIMenu_System::s_fLastHAxisValue > -0.5f) {
-                uButtonAction = 4u;
-            }
+            uButtonAction = 1u << ASURA_GUIMENU_ACTION_BITSHIFT_RIGHT;
         }
     }
+    else if (-0.5f > fHAxisValue) {
+
+        uButtonAction = 1u << ASURA_GUIMENU_ACTION_BITSHIFT_LEFT_HELD;
+        if (s_fLastHAxisValue > -0.5f) {
+
+            uButtonAction = 1u << ASURA_GUIMENU_ACTION_BITSHIFT_LEFT;
+        }
+    }
+
     if (fVAxisValue > 0.5f) {
-        uButtonAction = 0x10000;
-        if (0.5f > Asura_GUIMenu_System::s_fLastVAxisValue) {
 
-            uButtonAction = 2u;
-        }
-    } else {
+        uButtonAction = 1u << ASURA_GUIMENU_ACTION_BITSHIFT_DOWN_HELD;
+        if (0.5f > s_fLastVAxisValue) {
 
-
-        uButtonAction = 32768u;
-        if (-0.5f > fVAxisValue) {
-            uButtonAction = 32768u;
-            if (Asura_GUIMenu_System::s_fLastVAxisValue > -0.5f) {
-                uButtonAction = 1u;
-            }
+            uButtonAction = 1u << ASURA_GUIMENU_ACTION_BITSHIFT_DOWN;
         }
     }
-    Asura_GUIMenu_System::s_fLastHAxisValue = fHAxisValue;
-    Asura_GUIMenu_System::s_fLastVAxisValue = fVAxisValue;
+    else if (-0.5f > fVAxisValue) {
 
-    if (Asura_GUIMenu_System::IsActionRequested(ASURA_GUIMENU_CONTROL_DVS_ACTIVATE)) {
+        uButtonAction = 1u << ASURA_GUIMENU_ACTION_BITSHIFT_UP_HELD;
+        if (s_fLastVAxisValue > -0.5f) {
+
+            uButtonAction = 1u << ASURA_GUIMENU_ACTION_BITSHIFT_UP;
+        }
+    }
+
+    s_fLastHAxisValue = fHAxisValue;
+    s_fLastVAxisValue = fVAxisValue;
+
+
+    if (IsActionRequested(ASURA_GUIMENU_CONTROL_DVS_ACTIVATE)) {
 
 
         Asura_DebugVariableSystem::OpenDisplayDVS();
@@ -969,8 +971,6 @@ unsigned int Asura_GUIMenu_System::Handle_ControllerInput()
 
     return uButtonAction;
 }
-
-
 
 
 
