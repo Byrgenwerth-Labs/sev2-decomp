@@ -199,11 +199,11 @@ Asura_GUIMenu_RenderTargetData::Asura_GUIMenu_RenderTargetData()
     m_iTextureRTIndex = -1;
 }
 // match: 0x00FB0D80
-
 const Asura_String *Asura_GUIMenu_RenderTargetData::GetTextureRTName() const
 {
     return Asura_Texture_Management::GetTextureName(m_iTextureRTIndex);
 }
+
 // match: 0x00FB0DE0
 
 void Asura_GUIMenu_System::Initialise()
@@ -331,16 +331,18 @@ void Asura_GUIMenu_System::AddConsoleCmdsAndVars()
 }
 
 // match: 0x00FB10E0
-
+// stop: byte-identical; relocation CRC differs only by $LN label base +1 (one more internal label in the original)
 void Asura_GUIMenu_System::CreateRenderTarget()
 {
-    // pdbx: partial lift (22 of 58 instructions unrecognised)
-    int iTex;
-    if (Asura_GUIMenu_System::s_bNeedToUseRenderTarget) {
-        Asura_GUIMenu_System::NotifyVideoModeChange();
+    if (s_bNeedToUseRenderTarget == true) {
+
+
+
+        NotifyVideoModeChange();
+
         Asura_Vector_2 xScreenSize(1280.0f, 720.0f);
 
-        iTex = Asura_Texture_Management::GetTextureIndex("/GUIMenu_Output.bmp");
+        int iTex = Asura_Texture_Management::GetTextureIndex("/GUIMenu_Output.bmp");
 
 
 
@@ -356,91 +358,93 @@ void Asura_GUIMenu_System::CreateRenderTarget()
 
 
 
-        if (xScreenSize.x != 0.0f) {
-            if (xScreenSize.y == 0.0f) {
-                xScreenSize.x = 1280.0f;
-                xScreenSize.y = 720.0f;
-            }
-            // unrec +0x00A0: fnstcw word ptr [ebp - 0xde]
-            // unrec +0x00A6: movzx eax, word ptr [ebp - 0xde]
-            // unrec +0x00AD: or eax, 0xc00
-            // unrec +0x00B2: mov dword ptr [ebp - 0xe4], eax
-            // unrec +0x00B8: fldcw word ptr [ebp - 0xe4]
-            // unrec +0x00BE: fistp qword ptr [ebp - 0xec]
-            // unrec +0x00C4: fldcw word ptr [ebp - 0xde]
-            // unrec +0x00CA: mov eax, dword ptr [ebp - 0xec]
-            // unrec +0x00D0: push eax
-            // unrec +0x00D4: fnstcw word ptr [ebp - 0xee]
-            // unrec +0x00DA: movzx eax, word ptr [ebp - 0xee]
-            // unrec +0x00E1: or eax, 0xc00
-            // unrec +0x00E6: mov dword ptr [ebp - 0xf4], eax
-            // unrec +0x00EC: fldcw word ptr [ebp - 0xf4]
-            // unrec +0x00F2: fistp qword ptr [ebp - 0xfc]
-            // unrec +0x00F8: fldcw word ptr [ebp - 0xee]
-            // unrec +0x00FE: mov ecx, dword ptr [ebp - 0xfc]
-            // unrec +0x0104: push ecx
-            // unrec +0x0109: call 0xb1c513
-            // unrec +0x0111: movzx eax, al
-            // unrec +0x0114: test eax, eax
-            // unrec +0x0116: jne 0xfb11ff
-            Asura_GUIMenu_System::s_bNeedToUseRenderTarget = false;
+        if (xScreenSize.x == 0.0f || xScreenSize.y == 0.0f) {
+
+            xScreenSize.x = 1280.0f;
+            xScreenSize.y = 720.0f;
+        }
+        if (!Platform_InitialiseRenderTarget(iTex, static_cast<unsigned int>(xScreenSize.x), static_cast<unsigned int>(xScreenSize.y))) {
+
+            s_bNeedToUseRenderTarget = false;
         }
     }
 }
 // match: 0x00FB12A0
-
 void Asura_GUIMenu_System::DestroyRenderTarget()
 {
-    // pdbx: partial lift (1 of 23 instructions unrecognised)
-    if (Asura_GUIMenu_System::s_pxRenderTarget != NULL) {
-        Asura_GUIMenu_System::s_pxRenderTarget->Shutdown();
-        if (Asura_GUIMenu_System::s_pxRenderTarget != NULL) {
-            Asura_GUIMenu_System::s_pxRenderTarget->~Asura_GUIMenu_RenderTargetData();
-            // unrec +0x006F: mov dword ptr [ebp - 0xdc], eax
-        } else {
-        }
-        Asura_GUIMenu_System::s_pxRenderTarget = NULL;
+    if (s_pxRenderTarget != NULL) {
+
+        s_pxRenderTarget->Shutdown();
+        delete s_pxRenderTarget;
+        s_pxRenderTarget = NULL;
     }
 }
+
 // match: 0x00FB13D0
 
 void Asura_GUIMenu_System::Reset()
 {
-    // pdbx: partial lift (1 of 15 instructions unrecognised)
     Asura_GUIMenu_MessageBox_System::CloseAllMessageBoxes();
-    Asura_GUIMenu_System::ResetSoundEntries();
+
+    ResetSoundEntries();
+
     Asura_GUIMenu_FMV_System::Reset();
-    if (Asura_GUIMenu_System::s_pfnProjectPreResetCallback != NULL) {
-        // unrec +0x0038: call dword ptr [0x1bab334]
+
+    if (s_pfnProjectPreResetCallback != NULL) {
+
+        s_pfnProjectPreResetCallback();
     }
-    Asura_GUIMenu_System::ResetPageLists();
-    Asura_GUIMenu_System::ReleaseAllMenuPages();
+
+    ResetPageLists();
+
+    ReleaseAllMenuPages();
     Asura_GUIMenu_Animator_Storage::Reset();
-    Asura_GUIMenu_System::s_xFastWidgetLookUpTree.Reset();
-    Asura_GUIMenu_System::ResetRenderTargets();
+
+
+
+
+    s_xFastWidgetLookUpTree.Reset();
+
+    ResetRenderTargets();
 }
 // match: 0x00FB1470
-
 void Asura_GUIMenu_System::ResetRenderTargets()
 {
-    Asura_GUIMenu_System::DestroyRenderTarget();
-    Asura_GUIMenu_System::s_bNeedToUseRenderTarget = false;
+
+    DestroyRenderTarget();
+    s_bNeedToUseRenderTarget = false;
+
 }
+
 // match: 0x00FB14C0
 
 void Asura_GUIMenu_System::Shutdown()
 {
-    // pdbx: partial lift (1 of 18 instructions unrecognised)
-    if (Asura_GUIMenu_System::s_pfnProjectPreShutdownCallback != NULL) {
-        // unrec +0x0029: call dword ptr [0x1bab338]
+    if (s_pfnProjectPreShutdownCallback != NULL) {
+
+        s_pfnProjectPreShutdownCallback();
     }
+
     Asura_GUIMenu_MessageBox_System::Shutdown();
-    Asura_GUIMenu_System::ShutdownSoundEntries();
+
+    ShutdownSoundEntries();
+
     Asura_GUIMenu_FMV_System::Shutdown();
-    Asura_GUIMenu_System::s_xFastWidgetLookUpTree.Reset();
-    Asura_GUIMenu_System::Platform_ShutdownInputMappings();
-    Asura_GUIMenu_System::ShutdownPageLists();
-    Asura_GUIMenu_System::ReleaseAllMenuPages();
+
+    s_xFastWidgetLookUpTree.Reset();
+
+
+
+
+
+    Platform_ShutdownInputMappings();
+
+    ShutdownPageLists();
+
+    ReleaseAllMenuPages();
+
+
+
     Asura_GUIMenu_Animator_Storage::Shutdown();
     Asura_GUIMenu_Audio::Shutdown();
 
@@ -457,28 +461,24 @@ void Asura_GUIMenu_System::Shutdown()
 
 
 
-    Asura_GUIMenu_System::DestroyRenderTarget();
 
-    Asura_GUIMenu_System::s_bInitialised = false;
+
+    DestroyRenderTarget();
+
+    s_bInitialised = false;
 }
-
-
-
-
-
-
 
 // match: 0x00FB1570
 
 void Asura_GUIMenu_System::Update()
 {
-    if (Asura_GUIMenu_System::s_bNeedToUseRenderTarget && Asura_GUIMenu_System::s_pxRenderTarget == NULL) {
+    if (s_bNeedToUseRenderTarget == true && s_pxRenderTarget == NULL) {
 
-        Asura_GUIMenu_System::CreateRenderTarget();
+        CreateRenderTarget();
     }
 
-    Asura_CPUProfile_Renderer::SetName(73, "GUIMenu Update");
-    Asura_CPUProfile_Renderer::StartProfile(73);
+    ASURA_CPU_PROFILE_START(73, "GUIMenu Update");
+
 
     Asura_GUIMenu_MessageBox_System::Update();
 
@@ -490,30 +490,30 @@ void Asura_GUIMenu_System::Update()
 
 
 
-    Asura_GUIMenu_System::UpdateSoundEntries();
+    UpdateSoundEntries();
 
     Asura_GUIMenu_FMV_System::Update();
 
-    Asura_GUIMenu_System::s_uPageHandlingInput = 0u;
-    Asura_GUIMenu_System::s_bAllowBack = false;
+    s_uPageHandlingInput = 0u;
+    s_bAllowBack = false;
 
-    if (Asura_GUIMenu_System::s_iSelectedMenuIndex != -1 && Asura_GUIMenu_System::s_apxMenuPages[Asura_GUIMenu_System::s_iSelectedMenuIndex] != NULL) {
+    if (s_iSelectedMenuIndex != -1) {
 
+        if (s_apxMenuPages[s_iSelectedMenuIndex] != NULL) {
 
-
-        Asura_GUIMenu_System::s_bAllowBack = Asura_GUIMenu_System::s_apxMenuPages[Asura_GUIMenu_System::s_iSelectedMenuIndex]->CanBackOutOfThisMenu();
+            s_bAllowBack = s_apxMenuPages[s_iSelectedMenuIndex]->CanBackOutOfThisMenu();
+        }
     }
 
+    s_uButtonInput = (Platform_ShouldUpdateControls() && s_bShouldUpdateControls) ? Handle_ControllerInput() : 0u;
+    Handle_MenuPageUpdate(s_uButtonInput);
 
-    if (Asura_GUIMenu_System::Platform_ShouldUpdateControls() && Asura_GUIMenu_System::s_bShouldUpdateControls) {
-    } else {
+    if (!s_bShouldUpdateControls) {
+        s_bShouldUpdateControls = true;
     }
-    Asura_GUIMenu_System::s_uButtonInput = 0u;
-    Asura_GUIMenu_System::Handle_MenuPageUpdate(Asura_GUIMenu_System::s_uButtonInput);
-    if (!Asura_GUIMenu_System::s_bShouldUpdateControls) {
-        Asura_GUIMenu_System::s_bShouldUpdateControls = true;
-    }
-    Asura_GUIMenu_System::s_bConsoleVar_SuppressingInput = Asura_GUIMenu_System::SuppressingInputOnAnyMenuPage();
+    s_bConsoleVar_SuppressingInput = SuppressingInputOnAnyMenuPage();
+
+
     Asura_CPUProfile_Renderer::StopProfile(73);
 }
 
@@ -524,11 +524,10 @@ void Asura_GUIMenu_System::Render()
     Asura_GUIMenu_System::RenderGUI(false);
 }
 // match: 0x00FB1730
-
 void Asura_GUIMenu_System::RenderGUI(bool bRenderingToTexture)
 {
-    bool bRenderWidescreenBars;
     if (!Asura_Render::IsSystemEnabled(ASURA_RENDER_SYSTEM_GUI)) {
+
         return;
     }
 
@@ -540,35 +539,57 @@ void Asura_GUIMenu_System::RenderGUI(bool bRenderingToTexture)
 
 
 
-    if (bRenderingToTexture && Asura_GUIMenu_System::s_pxRenderTarget == NULL) {
+
+
+    if (bRenderingToTexture == true && s_pxRenderTarget == NULL) {
         return;
     }
 
-    Asura_CPUProfile_Renderer::SetName(74, "GUIMenu Render");
-    Asura_CPUProfile_Renderer::StartProfile(74);
+    ASURA_CPU_PROFILE_START(74, "GUIMenu Render");
 
 
 
 
-    Asura_GUIMenu_System::s_bRenderWidescreenBarsThisFrame = false;
+    {
+        s_bRenderWidescreenBarsThisFrame = false;
 
 
-    Asura_GUIMenu_Animator_Sequence::Update();
+        Asura_GUIMenu_Animator_Sequence::Update();
 
-    Asura_GUIMenu_System::Platform_BeginRender();
+        Platform_BeginRender();
 
-    if (Asura_GUIMenu_System::Platform_ShouldRenderMenuPages()) {
+        if (Platform_ShouldRenderMenuPages()) {
 
-        Asura_GUIMenu_System::RenderFromList(bRenderingToTexture);
+            RenderFromList(bRenderingToTexture);
+        }
+
+        if (IsDoingTextInput()) {
+
+            Platform_RenderTextInput();
+        }
+
+
+        bool bRenderWidescreenBars = s_bRenderWidescreenBarsThisFrame;
+
+
+
+
+
+
+
+
+        if (bRenderWidescreenBars) {
+
+            RenderWidescreenBars();
+        }
+
+
+        if (s_bRenderSafetyBorder && !bRenderingToTexture) {
+
+            Platform_RenderSafetyBorder();
+        }
     }
 
-    if (Asura_GUIMenu_System::IsDoingTextInput()) {
-
-        Asura_GUIMenu_System::Platform_RenderTextInput();
-    }
-
-
-    bRenderWidescreenBars = Asura_GUIMenu_System::s_bRenderWidescreenBarsThisFrame;
 
 
 
@@ -576,31 +597,10 @@ void Asura_GUIMenu_System::RenderGUI(bool bRenderingToTexture)
 
 
 
-
-    if (bRenderWidescreenBars) {
-
-        Asura_GUIMenu_System::RenderWidescreenBars();
-    }
-
-
-    if (Asura_GUIMenu_System::s_bRenderSafetyBorder && !bRenderingToTexture) {
-
-        Asura_GUIMenu_System::Platform_RenderSafetyBorder();
-    }
-
-
-
-
-
-
-
-
-
-    Asura_GUIMenu_System::Platform_EndRender();
+    Platform_EndRender();
     Asura_CPUProfile_Renderer::StopProfile(74);
 }
 // match: 0x00FB18A0
-
 void Asura_GUIMenu_System::RenderToTarget()
 {
 
@@ -683,19 +683,15 @@ void Asura_GUIMenu_System::EndFrame()
 
 void Asura_GUIMenu_System::RenderWidescreenBars()
 {
-    float fH;
-    float fY;
-    float fX;
-    float fWideScreenAspectRatio;
-    float fW;
-    float fPhyAspectRatio;
-    float fBarSize;
-    if (Asura_GUIMenu_System::HasVirtualResolution()) {
-        fX = 0.0f;
-        fY = 0.0f;
-        fW = (float)Asura_Viewport::GetWidth();
-        fH = (float)Asura_Viewport::GetHeight();
-        fPhyAspectRatio = Asura_Camera::GetPhysicalScreenAspectRatio();
+
+
+    if (HasVirtualResolution() == true) {
+
+        float fX = 0.0f;
+        float fY = 0.0f;
+        float fW = static_cast<float>(Asura_Viewport::GetWidth());
+        float fH = static_cast<float>(Asura_Viewport::GetHeight());
+        float fPhyAspectRatio = Asura_Camera::GetPhysicalScreenAspectRatio();
 
 
 
@@ -707,81 +703,87 @@ void Asura_GUIMenu_System::RenderWidescreenBars()
 
 
 
-        fWideScreenAspectRatio = 1.77777779f;
-
-
-        if (fPhyAspectRatio - 0.00100000005f < fWideScreenAspectRatio) {
-            if (fWideScreenAspectRatio >= fPhyAspectRatio + 0.00100000005f) {
-                if (fPhyAspectRatio > 3.5999999f) {
 
 
 
-                    fBarSize = fW / 3.0f;
 
 
-                    Asura_Render::Overlay.Colour = 0xFF000000;
-                    Asura_Render::Overlay.m_bGouraudShaded = false;
-                    Asura_Render::Overlay.TextureIndex = -1;
-                    Asura_Render::Overlay.TranslucencyMode = ASURA_TRANSLUCENCY_NORMAL;
-                    Asura_Render::Overlay.m_bNonRotated = true;
 
-                    Asura_Render::Overlay.SetRectXY(fX, fY, fBarSize, fH);
-
-                    Asura_Render::Overlay.Render(true);
-
-                    Asura_Render::Overlay.SetRectXY(fX + fW - fBarSize, fY, fBarSize, fH);
-
-                    Asura_Render::Overlay.Render(true);
+        float fWideScreenAspectRatio = 1.77777779f;
 
 
-                    fBarSize = fPhyAspectRatio / 3.0f / fWideScreenAspectRatio;
+        if (fPhyAspectRatio - 0.001f >= fWideScreenAspectRatio || fWideScreenAspectRatio >= fPhyAspectRatio + 0.001f) {
 
-                    fBarSize = 1.0f - fBarSize;
-
-                    fBarSize = fBarSize * fH * 0.5f;
+            if (fPhyAspectRatio > 3.6f) {
 
 
-                    Asura_Render::Overlay.Colour = 0xFF000000;
-                    Asura_Render::Overlay.m_bGouraudShaded = false;
-                    Asura_Render::Overlay.TextureIndex = -1;
-                    Asura_Render::Overlay.TranslucencyMode = ASURA_TRANSLUCENCY_NORMAL;
-                    Asura_Render::Overlay.m_bNonRotated = true;
 
-                    Asura_Render::Overlay.SetRectXY(fX, fY, fW, fBarSize);
-
-                    Asura_Render::Overlay.Render(true);
-
-                    Asura_Render::Overlay.SetRectXY(fX, fY + fH - fBarSize, fW, fBarSize);
-
-                    Asura_Render::Overlay.Render(true);
-                    return;
-                }
-                if (fWideScreenAspectRatio + 0.00100000005f > fPhyAspectRatio) {
-
-                    fBarSize = fPhyAspectRatio / fWideScreenAspectRatio;
-
-                    fBarSize = 1.0f - fBarSize;
-
-                    fBarSize = fBarSize * fH * 0.5f;
+                float fBarSize = fW / 3.0f;
 
 
-                    Asura_Render::Overlay.Colour = 0xFF000000;
-                    Asura_Render::Overlay.m_bGouraudShaded = false;
-                    Asura_Render::Overlay.TextureIndex = -1;
-                    Asura_Render::Overlay.TranslucencyMode = ASURA_TRANSLUCENCY_NORMAL;
-                    Asura_Render::Overlay.m_bNonRotated = true;
+                Asura_Render::Overlay.Colour = 0xFF000000;
+                Asura_Render::Overlay.m_bGouraudShaded = false;
+                Asura_Render::Overlay.TextureIndex = -1;
+                Asura_Render::Overlay.TranslucencyMode = ASURA_TRANSLUCENCY_NORMAL;
+                Asura_Render::Overlay.m_bNonRotated = true;
 
-                    Asura_Render::Overlay.SetRectXY(fX, fY, fW, fBarSize);
+                Asura_Render::Overlay.SetRectXY(fX, fY, fBarSize, fH);
 
-                    Asura_Render::Overlay.Render(true);
+                Asura_Render::Overlay.Render(true);
 
-                    Asura_Render::Overlay.SetRectXY(fX, fY + fH - fBarSize, fW, fBarSize);
+                Asura_Render::Overlay.SetRectXY(fX + fW - fBarSize, fY, fBarSize, fH);
 
-                    Asura_Render::Overlay.Render(true);
+                Asura_Render::Overlay.Render(true);
 
-                    return;
-                }
-                fBarSize = fWideScreenAspectRatio / fPhyAspectRatio;
+
+                fBarSize = fPhyAspectRatio / 3.0f / fWideScreenAspectRatio;
+
+                fBarSize = 1.0f - fBarSize;
+
+                fBarSize = fBarSize * fH * 0.5f;
+
+
+                Asura_Render::Overlay.Colour = 0xFF000000;
+                Asura_Render::Overlay.m_bGouraudShaded = false;
+                Asura_Render::Overlay.TextureIndex = -1;
+                Asura_Render::Overlay.TranslucencyMode = ASURA_TRANSLUCENCY_NORMAL;
+                Asura_Render::Overlay.m_bNonRotated = true;
+
+                Asura_Render::Overlay.SetRectXY(fX, fY, fW, fBarSize);
+
+                Asura_Render::Overlay.Render(true);
+
+                Asura_Render::Overlay.SetRectXY(fX, fY + fH - fBarSize, fW, fBarSize);
+
+                Asura_Render::Overlay.Render(true);
+
+
+            } else if (fWideScreenAspectRatio + 0.001f > fPhyAspectRatio) {
+
+                float fBarSize = fPhyAspectRatio / fWideScreenAspectRatio;
+
+                fBarSize = 1.0f - fBarSize;
+
+                fBarSize = fBarSize * fH * 0.5f;
+
+
+                Asura_Render::Overlay.Colour = 0xFF000000;
+                Asura_Render::Overlay.m_bGouraudShaded = false;
+                Asura_Render::Overlay.TextureIndex = -1;
+                Asura_Render::Overlay.TranslucencyMode = ASURA_TRANSLUCENCY_NORMAL;
+                Asura_Render::Overlay.m_bNonRotated = true;
+
+                Asura_Render::Overlay.SetRectXY(fX, fY, fW, fBarSize);
+
+                Asura_Render::Overlay.Render(true);
+
+                Asura_Render::Overlay.SetRectXY(fX, fY + fH - fBarSize, fW, fBarSize);
+
+                Asura_Render::Overlay.Render(true);
+
+            } else {
+
+                float fBarSize = fWideScreenAspectRatio / fPhyAspectRatio;
 
                 fBarSize = 1.0f - fBarSize;
 
@@ -801,32 +803,30 @@ void Asura_GUIMenu_System::RenderWidescreenBars()
                 Asura_Render::Overlay.SetRectXY(fX + fW - fBarSize, fY, fBarSize, fH);
 
                 Asura_Render::Overlay.Render(true);
-
-
-
             }
         }
     }
+
 }
 
 // match: 0x00FB23D0
 
 void Asura_GUIMenu_System::Handle_MenuPageUpdate(unsigned int uButtons)
 {
-    bool bCancelled;
-
-    Asura_GUIMenu_System::UpdateFromList(uButtons);
 
 
-    if (Asura_GUIMenu_System::IsDoingTextInput()) {
 
-        Asura_GUIMenu_System::Platform_UpdateTextInput();
-        bCancelled = Asura_GUIMenu_System::Platform_IsTextInputCancelled();
-        if (!Asura_GUIMenu_System::Platform_IsTextInputFinished()) {
-            if (bCancelled) {
-                Asura_GUIMenu_System::EndTextInput(bCancelled);
 
-            }
+    UpdateFromList(uButtons);
+
+
+    if (IsDoingTextInput()) {
+
+        Platform_UpdateTextInput();
+        bool bCancelled = Platform_IsTextInputCancelled();
+        if (Platform_IsTextInputFinished() || bCancelled) {
+
+            EndTextInput(bCancelled);
         }
     }
 }
@@ -835,38 +835,40 @@ void Asura_GUIMenu_System::Handle_MenuPageUpdate(unsigned int uButtons)
 
 void Asura_GUIMenu_System::EndTextInput(bool bCancelled)
 {
-    unsigned int uTextInputID;
-    Asura_GUIMenu_Root *pxCaller;
-    Asura_GUIMenu_System::Platform_EndTextInput();
-    uTextInputID = Asura_GUIMenu_System::s_uTextInputID;
-    Asura_GUIMenu_System::s_uTextInputID = 0u;
+    Platform_EndTextInput();
 
 
-    pxCaller = Asura_GUIMenu_System::FindRootObjectByID(uTextInputID);
+
+
+    unsigned int uTextInputID = s_uTextInputID;
+    s_uTextInputID = 0u;
+
+
+    Asura_GUIMenu_Root *pxCaller = FindRootObjectByID(uTextInputID);
     ASURA_ASSERT(pxCaller, "failed to find GUIMenu object");
     if (pxCaller != NULL) {
 
         pxCaller->TextInputEnded(bCancelled);
     }
 }
-
 // match: 0x00FB2570
-
 unsigned int Asura_GUIMenu_System::Handle_ControllerInput()
 {
-    float fVAxisValue;
+    unsigned int uButtonAction = 0u;
     float fHAxisValue;
-    unsigned int uButtonAction;
-    uButtonAction = 0u;
+    float fVAxisValue;
 
-    if (Asura_GUIMenu_System::s_bUseCursor) {
 
-        Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_CLICK, ASURA_GUIMENU_ACTION_BITSHIFT_CLICK);
-        Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_CLICK_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_CLICK_HELD);
+
+
+    if (s_bUseCursor) {
+
+        UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_CLICK, ASURA_GUIMENU_ACTION_BITSHIFT_CLICK);
+        UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_CLICK_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_CLICK_HELD);
     }
 
 
-    if (Asura_GUIMenu_System::IsDoingTextInput()) {
+    if (IsDoingTextInput()) {
 
 
 
@@ -877,84 +879,84 @@ unsigned int Asura_GUIMenu_System::Handle_ControllerInput()
         return uButtonAction;
     }
 
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_UP, ASURA_GUIMENU_ACTION_BITSHIFT_UP);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_DOWN, ASURA_GUIMENU_ACTION_BITSHIFT_DOWN);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_LEFT, ASURA_GUIMENU_ACTION_BITSHIFT_LEFT);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_RIGHT, ASURA_GUIMENU_ACTION_BITSHIFT_RIGHT);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_UP, ASURA_GUIMENU_ACTION_BITSHIFT_UP);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_DOWN, ASURA_GUIMENU_ACTION_BITSHIFT_DOWN);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_LEFT, ASURA_GUIMENU_ACTION_BITSHIFT_LEFT);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_RIGHT, ASURA_GUIMENU_ACTION_BITSHIFT_RIGHT);
 
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ACCEPT, ASURA_GUIMENU_ACTION_BITSHIFT_ACCEPT);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT1, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT1);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT2, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT2);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT3, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT3);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT4, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT4);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT5, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT5);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT6, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT6);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT7, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT7);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT8, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT8);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT9, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT9);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ACCEPT, ASURA_GUIMENU_ACTION_BITSHIFT_ACCEPT);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT1, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT1);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT2, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT2);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT3, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT3);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT4, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT4);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT5, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT5);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT6, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT6);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT7, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT7);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT8, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT8);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT9, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT9);
 
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_CANCEL, ASURA_GUIMENU_ACTION_BITSHIFT_CANCEL);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_CANCEL, ASURA_GUIMENU_ACTION_BITSHIFT_CANCEL);
 
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_UP_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_UP_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_DOWN_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_DOWN_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_LEFT_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_LEFT_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_RIGHT_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_RIGHT_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_UP_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_UP_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_DOWN_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_DOWN_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_LEFT_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_LEFT_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_RIGHT_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_RIGHT_HELD);
 
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ACCEPT_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ACCEPT_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT1_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT1_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT2_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT2_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT3_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT3_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT4_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT4_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT5_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT5_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT6_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT6_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT7_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT7_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT8_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT8_HELD);
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT9_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT9_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ACCEPT_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ACCEPT_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT1_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT1_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT2_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT2_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT3_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT3_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT4_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT4_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT5_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT5_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT6_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT6_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT7_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT7_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT8_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT8_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_ALT_ACCEPT9_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_ALT_ACCEPT9_HELD);
 
-    Asura_GUIMenu_System::UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_CANCEL_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_CANCEL_HELD);
+    UpdateAction(uButtonAction, ASURA_GUIMENU_CONTROL_CANCEL_HELD, ASURA_GUIMENU_ACTION_BITSHIFT_CANCEL_HELD);
 
-    fHAxisValue = Asura_GUIMenu_System::s_uControlMapIndexInUse * 28 + Asura_GUIMenu_System::s_pxMenuControlMaps->GetValue(33u);
-    fVAxisValue = Asura_GUIMenu_System::s_uControlMapIndexInUse * 28 + Asura_GUIMenu_System::s_pxMenuControlMaps->GetValue(34u);
+    fHAxisValue = s_pxMenuControlMaps[s_uControlMapIndexInUse].GetValue(ASURA_GUIMENU_CONTROL_AXIS_H);
+    fVAxisValue = s_pxMenuControlMaps[s_uControlMapIndexInUse].GetValue(ASURA_GUIMENU_CONTROL_AXIS_V);
 
     if (fHAxisValue > 0.5f) {
 
-        uButtonAction = 0x40000;
-        if (0.5f > Asura_GUIMenu_System::s_fLastHAxisValue) {
+        uButtonAction = 1u << ASURA_GUIMENU_ACTION_BITSHIFT_RIGHT_HELD;
+        if (0.5f > s_fLastHAxisValue) {
 
-            uButtonAction = 8u;
-        }
-    } else {
-
-
-        uButtonAction = 0x20000;
-        if (-0.5f > fHAxisValue) {
-            uButtonAction = 0x20000;
-            if (Asura_GUIMenu_System::s_fLastHAxisValue > -0.5f) {
-                uButtonAction = 4u;
-            }
+            uButtonAction = 1u << ASURA_GUIMENU_ACTION_BITSHIFT_RIGHT;
         }
     }
+    else if (-0.5f > fHAxisValue) {
+
+        uButtonAction = 1u << ASURA_GUIMENU_ACTION_BITSHIFT_LEFT_HELD;
+        if (s_fLastHAxisValue > -0.5f) {
+
+            uButtonAction = 1u << ASURA_GUIMENU_ACTION_BITSHIFT_LEFT;
+        }
+    }
+
     if (fVAxisValue > 0.5f) {
-        uButtonAction = 0x10000;
-        if (0.5f > Asura_GUIMenu_System::s_fLastVAxisValue) {
 
-            uButtonAction = 2u;
-        }
-    } else {
+        uButtonAction = 1u << ASURA_GUIMENU_ACTION_BITSHIFT_DOWN_HELD;
+        if (0.5f > s_fLastVAxisValue) {
 
-
-        uButtonAction = 32768u;
-        if (-0.5f > fVAxisValue) {
-            uButtonAction = 32768u;
-            if (Asura_GUIMenu_System::s_fLastVAxisValue > -0.5f) {
-                uButtonAction = 1u;
-            }
+            uButtonAction = 1u << ASURA_GUIMENU_ACTION_BITSHIFT_DOWN;
         }
     }
-    Asura_GUIMenu_System::s_fLastHAxisValue = fHAxisValue;
-    Asura_GUIMenu_System::s_fLastVAxisValue = fVAxisValue;
+    else if (-0.5f > fVAxisValue) {
 
-    if (Asura_GUIMenu_System::IsActionRequested(ASURA_GUIMENU_CONTROL_DVS_ACTIVATE)) {
+        uButtonAction = 1u << ASURA_GUIMENU_ACTION_BITSHIFT_UP_HELD;
+        if (s_fLastVAxisValue > -0.5f) {
+
+            uButtonAction = 1u << ASURA_GUIMENU_ACTION_BITSHIFT_UP;
+        }
+    }
+
+    s_fLastHAxisValue = fHAxisValue;
+    s_fLastVAxisValue = fVAxisValue;
+
+
+    if (IsActionRequested(ASURA_GUIMENU_CONTROL_DVS_ACTIVATE)) {
 
 
         Asura_DebugVariableSystem::OpenDisplayDVS();
@@ -964,13 +966,11 @@ unsigned int Asura_GUIMenu_System::Handle_ControllerInput()
 
     if (uButtonAction != 0u) {
 
-        uButtonAction = uButtonAction;
+        uButtonAction = uButtonAction; // RULE-EXCEPTION: R17, target loads and stores uButtonAction to itself here (+0x364)
     }
 
     return uButtonAction;
 }
-
-
 
 
 
@@ -1051,29 +1051,29 @@ void Asura_GUIMenu_System::UpdateAction(unsigned int &uCurrentAction, Asura_GUIM
 
 bool Asura_GUIMenu_System::IsActionRequested(Asura_GUIMenu_System::MenuControls eMapping)
 {
-    // pdbx: partial lift (7 of 25 instructions unrecognised)
-    bool bRetVal;
-    bRetVal = false;
-    if (Asura_GUIMenu_System::s_bControlMapOnStack && Asura_GUIMenu_System::s_pxMenuControlMaps != NULL) {
-        // unrec +0x0050: fxch st(1)
-        // unrec +0x0052: fucompi st(1)
-        // unrec +0x0054: fstp st(0)
-        // unrec +0x0056: lahf
-        // unrec +0x0057: test ah, 0x44
-        // unrec +0x005A: jnp 0xfb2af8
-        // unrec +0x0066: jmp 0xfb2b02
-        return false;
+    bool bRetVal = false;
+
+    if (s_bControlMapOnStack && s_pxMenuControlMaps != NULL) {
+
+        return s_pxMenuControlMaps[s_uControlMapIndexInUse].GetValue(eMapping) != 0.0f;
     }
+
     return bRetVal;
 }
+
 // match: 0x00FB2B50
 
 void Asura_GUIMenu_System::RegisterControlEntry(unsigned int uControllerIndex, Asura_GUIMenu_System::MenuControls eControl, int iKeyID, Asura_ControlMapping::KeyHoldType eHoldType, char *pcName)
 {
-    if (Asura_GUIMenu_System::s_pxMenuControlMaps != NULL) {
+    if (s_pxMenuControlMaps != NULL) {
+
         ASURA_ASSERT(uControllerIndex < Platform_GetNumControlMaps(), "Asura_GUIMenu_System::RegisterControlEntry - Attempting to add a mapping for a controller index thats not supported.");
-        if (uControllerIndex < Asura_GUIMenu_System::Platform_GetNumControlMaps()) {
-            Asura_GUIMenu_System::s_pxMenuControlMaps[uControllerIndex].AddKeyMapping(eControl, iKeyID, eHoldType);
+        if (uControllerIndex < Platform_GetNumControlMaps()) {
+
+            s_pxMenuControlMaps[uControllerIndex].AddKeyMapping(eControl, iKeyID, eHoldType);
+
+
+
 
 
 
@@ -1334,72 +1334,72 @@ void Asura_GUIMenu_System::GenerateUniqueMenuName()
 
 void Asura_GUIMenu_System::GenerateUniqueWidgetName(unsigned int uType)
 {
-    // pdbx: partial lift (15 of 98 instructions unrecognised)
     char acArray[256];
     Asura_String xType;
-    if (uType - 2001 <= 14u) {
-        // unrec +0x005D: jmp dword ptr [edx*4 + 0xfb2f7c]
+
+    switch (uType) {
+
+
+        default:
+            xType = "Unknown";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_BUTTON:
+            xType = "Button";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_CHECKBOX:
+            xType = "CheckBox";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_SLIDER:
+            xType = "Slider";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_TEXTBOX:
+            xType = "TextBox";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_TEXTLISTBOX:
+            xType = "TextListBox";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_GROUP:
+            xType = "Group";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_ANIMATINGIMAGE:
+            xType = "AnimImage";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_PROGRESSBAR:
+            xType = "ProgressBar";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_NUMERIC:
+            xType = "Numeric";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_LISTBOX:
+            xType = "ListBox";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_LISTBOXENTRY:
+            xType = "ListBoxEntry";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_LISTVIEW:
+            xType = "ListView";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_DROPDOWN:
+            xType = "DropDown";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_GRID:
+            xType = "Grid";
+            break;
     }
-
-
-    // unrec +0x0074: jmp 0xfb2ea5
-
-
-
-    // unrec +0x0089: jmp 0xfb2ea5
-
-
-
-    // unrec +0x009E: jmp 0xfb2ea5
-
-
-
-    // unrec +0x00B3: jmp 0xfb2ea5
-
-
-
-    // unrec +0x00C8: jmp 0xfb2ea5
-
-
-
-    // unrec +0x00DD: jmp 0xfb2ea5
-
-
-
-    // unrec +0x00F2: jmp 0xfb2ea5
-
-
-
-    // unrec +0x0107: jmp 0xfb2ea5
-
-
-
-    // unrec +0x0119: jmp 0xfb2ea5
-
-
-
-    // unrec +0x012B: jmp 0xfb2ea5
-
-
-
-    // unrec +0x013D: jmp 0xfb2ea5
-
-
-
-    // unrec +0x014F: jmp 0xfb2ea5
-
-
-
-    // unrec +0x0161: jmp 0xfb2ea5
-
-
-
-    // unrec +0x0173: jmp 0xfb2ea5
-
-
-    xType = "Grid";
-
-
 
 
     if (uType >= 3000u && uType <= 4000u) {
@@ -1407,156 +1407,101 @@ void Asura_GUIMenu_System::GenerateUniqueWidgetName(unsigned int uType)
         xType = "Project";
     }
 
-    Asura_PrintfToBfr(acArray, "Widget_%s_%04d", 255u, true, xType.GetString(), Asura_GUIMenu_System::s_uUniqueWidgetNumber);
-    Asura_GUIMenu_System::s_xUniqueName = acArray;
-    Asura_GUIMenu_System::s_uUniqueWidgetNumber = Asura_GUIMenu_System::s_uUniqueWidgetNumber + 1;
+    Asura_PrintfToBfr(acArray, "Widget_%s_%04d", 255u, true, xType.GetString(), s_uUniqueWidgetNumber);
+    s_xUniqueName = acArray;
+    s_uUniqueWidgetNumber++;
 }
 
 // match: 0x00FB3060
 
 void Asura_GUIMenu_System::GenerateUniqueElementName(unsigned int uType)
 {
-    // pdbx: partial lift (7 of 59 instructions unrecognised)
     char acArray[256];
     Asura_String xType;
-    if (uType - 1001 <= 6u) {
-        // unrec +0x005D: jmp dword ptr [edx*4 + 0xfb31f8]
+
+    switch (uType) {
+
+
+
+        default:
+            xType = "Unknown";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_IMAGE:
+            xType = "Image";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_PATH:
+            xType = "Path";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_TEXT:
+            xType = "Text";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_STATUSTEXT:
+            xType = "StatusText";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_FMV:
+            xType = "FMV";
+            break;
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_CUSTOM:
+            xType = "Custom";
+            break;
     }
 
-
-
-    // unrec +0x0074: jmp 0xfb3140
-
-
-
-    // unrec +0x0086: jmp 0xfb3140
-
-
-
-    // unrec +0x0098: jmp 0xfb3140
-
-
-
-    // unrec +0x00AA: jmp 0xfb3140
-
-
-
-    // unrec +0x00BC: jmp 0xfb3140
-
-
-
-    // unrec +0x00CE: jmp 0xfb3140
-
-
-    xType = "Custom";
-
-
-
-    Asura_PrintfToBfr(acArray, "Element_%s_%04d", 255u, true, xType.GetString(), Asura_GUIMenu_System::s_uUniqueElementNumber);
-    Asura_GUIMenu_System::s_xUniqueName = acArray;
-    Asura_GUIMenu_System::s_uUniqueElementNumber = Asura_GUIMenu_System::s_uUniqueElementNumber + 1;
+    Asura_PrintfToBfr(acArray, "Element_%s_%04d", 255u, true, xType.GetString(), s_uUniqueElementNumber);
+    s_xUniqueName = acArray;
+    s_uUniqueElementNumber++;
 }
 
 // match: 0x00FB3290
-
+// stop: instructions and relocations match; temp layout: $T wrap (22 new-expression temps straddle id 94208, needs front-end counter shift +46..+1006 mod 1024; it matched before later edits added symbols above it)
 Asura_GUIMenu_Root *Asura_GUIMenu_System::Create(unsigned int uType, const Asura_Bounding_Rectangle &xRect, bool bAddToList)
 {
-    // pdbx: partial lift (24 of 456 instructions unrecognised)
-    Asura_GUIMenu_Root *pxItem;
-    pxItem = NULL;
-    if (uType <= 2001u) {
-        if (uType != 2001u) {
-            if (uType <= 1001u) {
-                if (uType != 1001u) {
-                    if (uType != 1u) {
-                        // unrec +0x006F: jmp 0xfb3acd
-                        if (uType - 1002 <= 5u) {
-                            // unrec +0x0099: jmp dword ptr [edx*4 + 0xfb3b00]
-                            if (uType - 1002 - 2002 <= 13u) {
-                                // unrec +0x00C4: jmp dword ptr [ecx*4 + 0xfb3b18]
-                                pxItem = new Asura_GUIMenu_Menu_Page;
-                                // unrec +0x011D: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_Button;
-                                // unrec +0x0174: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_CheckBox;
-                                // unrec +0x01CB: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_Slider;
-                                // unrec +0x0222: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_TextBox;
-                                // unrec +0x0279: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_TextListBox;
-                                // unrec +0x02D0: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_Group;
-                                // unrec +0x0327: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_AnimatingImage;
-                                // unrec +0x037E: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_ProgressBar;
-                                // unrec +0x03D5: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_Numeric;
-                                // unrec +0x042C: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_DropDown;
-                                // unrec +0x0483: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_Grid;
-                                // unrec +0x04DA: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Element_Image;
-                                // unrec +0x0531: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Element_Text;
-                                // unrec +0x0588: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Element_Path;
-                                // unrec +0x05DF: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Element_Animation;
-                                // unrec +0x0636: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Element_StatusText;
-                                // unrec +0x068D: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_ListBox;
-                                // unrec +0x06E4: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_ListBoxEntry;
-                                // unrec +0x073B: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_ListView;
-                                // unrec +0x0792: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Element_FMV;
-                                // unrec +0x07E9: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Element_Custom;
-                            }
-                        }
-                        Asura_GUIMenu_System::InitTypeInstance(uType, pxItem, xRect, bAddToList);
-                    }
-                }
-            }
-        }
+    Asura_GUIMenu_Root *pxItem = NULL;
+
+    switch (uType) {
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_MENUPAGE: pxItem = new Asura_GUIMenu_Menu_Page; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_BUTTON: pxItem = new Asura_GUIMenu_Widget_Button; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_CHECKBOX: pxItem = new Asura_GUIMenu_Widget_CheckBox; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_SLIDER: pxItem = new Asura_GUIMenu_Widget_Slider; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_TEXTBOX: pxItem = new Asura_GUIMenu_Widget_TextBox; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_TEXTLISTBOX: pxItem = new Asura_GUIMenu_Widget_TextListBox; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_GROUP: pxItem = new Asura_GUIMenu_Widget_Group; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_ANIMATINGIMAGE: pxItem = new Asura_GUIMenu_Widget_AnimatingImage; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_PROGRESSBAR: pxItem = new Asura_GUIMenu_Widget_ProgressBar; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_NUMERIC: pxItem = new Asura_GUIMenu_Widget_Numeric; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_DROPDOWN: pxItem = new Asura_GUIMenu_Widget_DropDown; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_GRID: pxItem = new Asura_GUIMenu_Widget_Grid; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_IMAGE: pxItem = new Asura_GUIMenu_Element_Image; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_TEXT: pxItem = new Asura_GUIMenu_Element_Text; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_PATH: pxItem = new Asura_GUIMenu_Element_Path; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_ANIMATION: pxItem = new Asura_GUIMenu_Element_Animation; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_STATUSTEXT: pxItem = new Asura_GUIMenu_Element_StatusText; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_LISTBOX: pxItem = new Asura_GUIMenu_Widget_ListBox; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_LISTBOXENTRY: pxItem = new Asura_GUIMenu_Widget_ListBoxEntry; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_LISTVIEW: pxItem = new Asura_GUIMenu_Widget_ListView; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_FMV: pxItem = new Asura_GUIMenu_Element_FMV; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_CUSTOM: pxItem = new Asura_GUIMenu_Element_Custom; break;
+        default: break;
     }
+
+    InitTypeInstance(uType, pxItem, xRect, bAddToList);
+
     return pxItem;
 }
 // match: 0x00FB3D80
-
 Asura_GUIMenu_Element_Text *Asura_GUIMenu_System::CreateTextElementArray(unsigned int uCount)
 {
-    // pdbx: partial lift (18 of 77 instructions unrecognised)
-    Asura_GUIMenu_Element_Text *pxItems;
-    unsigned int u;
-    // unrec +0x0053: setb al
-    // unrec +0x0056: neg eax
-    // unrec +0x0058: or eax, ecx
-    // unrec +0x005A: push eax
-    // unrec +0x005B: call 0xb038e7
-    // unrec +0x0063: mov dword ptr [ebp - 0xf8], eax
-    // unrec +0x0069: cmp dword ptr [ebp - 0xf8], 0
-    // unrec +0x0070: je 0xfb3e31
-    // unrec +0x0072: mov ecx, dword ptr [ebp - 0xf8]
-    // unrec +0x007E: mov dword ptr [ecx], edx
-    // unrec +0x0091: mov ecx, dword ptr [ebp - 0xf8]
-    // unrec +0x0097: add ecx, 4
-    // unrec +0x009A: push ecx
-    // unrec +0x009B: call 0xaeeae6
-    // unrec +0x00A0: mov edx, dword ptr [ebp - 0xf8]
-    // unrec +0x00A6: add edx, 4
-    // unrec +0x00A9: mov dword ptr [ebp - 0x10c], edx
-    // unrec +0x00AF: jmp 0xfb3e3b
-    pxItems = NULL;
+    Asura_GUIMenu_Element_Text *pxItems = new Asura_GUIMenu_Element_Text[uCount];
     Asura_Bounding_Rectangle xRect(0.0f, 0.0f, 0.0f, 0.0f);
-    u = 0u;
-    for (; u < uCount; u = u + 1) {
-        Asura_GUIMenu_System::InitTypeInstance(1002u, u * 260 + pxItems, xRect, true);
+    for (unsigned int u = 0u; u < uCount; u++) {
+
+        InitTypeInstance(Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_TEXT, &pxItems[u], xRect, true);
     }
     return pxItems;
 }
@@ -1566,98 +1511,153 @@ void Asura_GUIMenu_System::InitTypeInstance(unsigned int uType, Asura_GUIMenu_Ro
 {
     ASURA_ASSERTF(pxItem, "Failed to create menu item of type '%d'", uType);
     if (pxItem != NULL) {
+
         pxItem->SetUnscaledLocalBounds(xRect);
+
         if (uType > Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_BEGIN && uType < Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_END) {
+
             GenerateUniqueWidgetName(uType);
             pxItem->SetName(s_xUniqueName.GetString());
+
             if (uType == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_LISTBOX) {
+
                 Asura_GUIMenu_Widget_ListBox *pxList = static_cast<Asura_GUIMenu_Widget_ListBox *>(pxItem);
                 pxList->GetDefaultEntryTemplate()->SetUnscaledLocalBounds(xRect);
             }
+
         } else if (uType > Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_BEGIN && uType < Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_END) {
+
+
             GenerateUniqueElementName(uType);
             pxItem->SetName(s_xUniqueName.GetString());
             if (uType == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_IMAGE) {
                 pxItem->ChangeFlag(0x400000, true);
             }
         } else if (uType == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_MENUPAGE) {
+
             Asura_GUIMenu_Menu_Page *pxMenu = static_cast<Asura_GUIMenu_Menu_Page *>(pxItem);
             GenerateUniqueMenuName();
+
             pxMenu->SetName(s_xUniqueName.GetString());
-            if (bAddToList) {
+
+            if (bAddToList == true) {
                 AddToMenuList(pxMenu);
             }
         }
+
     }
+
+
+
 }
 // match: 0x00FB42B0
-
 Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateCopy(Asura_GUIMenu_Root *pxDestParent, const Asura_GUIMenu_Root *pxSource, const char *const szDestName)
 {
-    // pdbx: partial lift (1 of 235 instructions unrecognised)
-    Asura_GUIMenu_Root *pxCopy;
-    Asura_GUIMenu_Root *pxRoot;
-    unsigned int u;
-    static unsigned char ucIgnore;
-    char szBuffer[128];
-    pxCopy = NULL;
+    Asura_GUIMenu_Root *pxCopy = NULL;
+
     if (pxSource != NULL) {
-        if (pxDestParent != NULL) {
-            if (pxSource->GetType() == 2011) {
-                pxRoot = NULL;
-                u = 0u;
-                for (; u < pxDestParent->GetContainerCount(); u = u + 1) {
-                    pxRoot = pxDestParent->GetContainerItem(u);
-                    if (pxRoot != NULL) {
-                        if (pxRoot->GetType() == 2011) {
-                            pxCopy = pxRoot;
-                            break;
-                        }
+
+
+        if (pxDestParent != NULL && pxSource->GetType() == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_LISTBOXENTRY) {
+
+
+
+
+            Asura_GUIMenu_Root *pxRoot = NULL;
+
+            for (unsigned int u = 0u; u < pxDestParent->GetContainerCount(); u++) {
+
+                pxRoot = pxDestParent->GetContainerItem(u);
+
+                if (pxRoot != NULL && pxRoot->GetType() == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_LISTBOXENTRY) {
+
+                    pxCopy = pxRoot;
+                    break;
+                }
+            }
+
+            ASURA_ASSERT(pxCopy, "Failed to find existing listbox entry to copy over");
+
+        } else {
+
+            pxCopy = Create(pxSource->GetType(), Asura_Bounding_Rectangle(0.0f, 0.0f, 0.0f, 0.0f), true);
+
+            if (pxCopy != NULL) {
+
+                if (szDestName != NULL) {
+
+                    pxCopy->SetName(szDestName);
+
+                } else {
+
+
+                    if (pxDestParent != NULL && pxDestParent->FindContainerItemByLocalNameHash(pxSource->GetNameHash(), true)) {
+
+
+
+                        char szBuffer[128];
+                        Asura_PrintfToBfr(szBuffer, "%s_%u", 128u, true, pxSource->GetNameAsChar(), pxDestParent->GetContainerCount());
+                        pxCopy->SetName(szBuffer);
+
+
+
+
+
+                    } else {
+
+
+                        pxCopy->SetName(pxSource->GetNameAsChar());
                     }
                 }
-                ASURA_ASSERT(pxCopy, "Failed to find existing listbox entry to copy over");
-            } else {
-                pxCopy = Asura_GUIMenu_System::Create(pxSource->GetType(), Asura_Bounding_Rectangle(0.0f, 0.0f, 0.0f, 0.0f), true);
+
+
+
+
+
+                if (pxDestParent != NULL && !pxDestParent->AddToThisContainer(pxCopy)) {
+
+                    ASURA_ASSERT(false, "Failed to add GuiMenu object to parent");
+                    delete pxCopy;
+                    pxCopy = NULL;
+                }
+
+
+
+
+
+
+
+
+
+
+
+
+
                 if (pxCopy != NULL) {
-                    if (szDestName != NULL) {
-                        pxCopy->SetName(szDestName);
-                    } else {
-                        if (pxDestParent != NULL) {
-                            if (pxDestParent->FindContainerItemByLocalNameHash(pxSource->GetNameHash(), true)) {
-                                Asura_PrintfToBfr(szBuffer, "%s_%u", 128u, true, pxSource->GetNameAsChar(), pxDestParent->GetContainerCount());
-                                pxCopy->SetName(szBuffer);
-                            } else {
-                                pxCopy->SetName(pxSource->GetNameAsChar());
-                            }
-                            if (pxDestParent != NULL) {
-                                if (!pxDestParent->AddToThisContainer(pxCopy)) {
-                                    ASURA_ASSERT(false, "Failed to add GuiMenu object to parent");
-                                    if (pxCopy != NULL) {
-                                        pxCopy->~Asura_GUIMenu_Root();
-                                        // unrec +0x02B0: mov dword ptr [ebp - 0x1b0], eax
-                                    } else {
-                                    }
-                                    pxCopy = NULL;
-                                }
-                            }
-                            if (pxCopy != NULL) {
-                                pxCopy->GenerateHashID();
-                            }
-                            if (pxCopy != NULL) {
-                                u = 0u;
-                                for (; u < pxSource->GetContainerCount(); u = u + 1) {
-                                    Asura_GUIMenu_System::CreateCopy(pxCopy, pxSource->GetContainerItem(u), NULL);
-                                }
-                                pxCopy->Copy(pxSource);
-                            }
-                        }
-                    }
+
+                    pxCopy->GenerateHashID();
                 }
             }
         }
+
+
+        if (pxCopy != NULL) {
+
+
+            for (unsigned int u = 0u; u < pxSource->GetContainerCount(); u++) {
+
+                CreateCopy(pxCopy, pxSource->GetContainerItem(u), NULL);
+            }
+
+            pxCopy->Copy(pxSource);
+        }
     }
+
     return pxCopy;
 }
+
+
+
 
 
 
@@ -1666,85 +1666,85 @@ Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateCopy(Asura_GUIMenu_Root *pxDestP
 
 Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateTextElement(const Asura_String &xText, const Asura_String &xFontName, const Asura_Bounding_Rectangle &xRect, const Asura_RGBA *pxColour)
 {
-    wchar_t *pwszUnicodeString;
-    Asura_GUIMenu_Root *pxRoot;
-    pxRoot = NULL;
-    pwszUnicodeString = new wchar_t[xText.GetLength() + 1];
+    Asura_GUIMenu_Root *pxRoot = NULL;
+
+    wchar_t *pwszUnicodeString = new wchar_t[xText.GetLength() + 1];
     if (pwszUnicodeString != NULL) {
+
+
         Asura_PrintfToBfr(pwszUnicodeString, L"%s", xText.GetLength() + 1, true, xText.GetString());
-        pxRoot = Asura_GUIMenu_System::CreateTextElement(pwszUnicodeString, xFontName, xRect, pxColour);
+
+        pxRoot = CreateTextElement(pwszUnicodeString, xFontName, xRect, pxColour);
+
         delete[] pwszUnicodeString;
     }
+
     return pxRoot;
 }
-
-
-
-
 
 // match: 0x00FB4850
 
 Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateTextElement(const wchar_t *pwszText, const Asura_String &xFontName, const Asura_Bounding_Rectangle &xRect, const Asura_RGBA *pxColour)
 {
-    Asura_GUIMenu_Element_Text *pxText;
     Asura_GUIMenu_Root *pxRoot;
-    pxText = NULL;
-    pxRoot = Asura_GUIMenu_System::Create(1002u, xRect, true);
+    Asura_GUIMenu_Element_Text *pxText = NULL;
+
+    pxRoot = Create(Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_TEXT, xRect, true);
     if (pxRoot != NULL) {
+
         pxText = static_cast<Asura_GUIMenu_Element_Text *>(pxRoot);
         pxText->SetText(pwszText);
         pxText->SetFontByName(xFontName);
+
         if (pxColour != NULL) {
             pxText->SetColour(pxColour);
         }
     }
     return pxRoot;
 }
-
-
 
 // match: 0x00FB4960
 
 void Asura_GUIMenu_System::SendMessageA(const Asura_Message_GUIMenu_Notify *pxMessage)
 {
-    bool bMessageHandled;
-    int i;
-    bMessageHandled = false;
+    bool bMessageHandled = false;
     if (pxMessage->uToID == -1) {
-        Asura_GUIMenu_System::SendExternalMessage(pxMessage);
+
+        SendExternalMessage(pxMessage);
         return;
     }
-    i = 0;
-    for (; i < static_cast<int>(Asura_GUIMenu_System::s_uMenuPageCount); i = i + 1) {
-        bMessageHandled = Asura_GUIMenu_System::s_apxMenuPages[i]->Whisper(pxMessage);
-        if (bMessageHandled && pxMessage->uToID != 0u) {
+
+    for (int i = 0; i < static_cast<int>(s_uMenuPageCount); i++) {
+
+        bMessageHandled = s_apxMenuPages[i]->Whisper(pxMessage);
+
+        if (bMessageHandled == true && pxMessage->uToID != 0u) {
+
             return;
         }
     }
 }
 
-
-
 // match: 0x00FB4A40
 
 Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateStatusTextElement(const Asura_String &xFontName, const Asura_Bounding_Rectangle &xRect, const Asura_RGBA *pxColour)
 {
-    Asura_GUIMenu_Element_StatusText *pxText;
     Asura_GUIMenu_Root *pxRoot;
-    pxText = NULL;
-    pxRoot = Asura_GUIMenu_System::Create(1005u, xRect, true);
+    Asura_GUIMenu_Element_StatusText *pxText = NULL;
+
+    pxRoot = Create(Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_STATUSTEXT, xRect, true);
     if (pxRoot != NULL) {
+
         pxText = static_cast<Asura_GUIMenu_Element_StatusText *>(pxRoot);
+
         pxText->SetFontByName(xFontName);
+
         if (pxColour != NULL) {
             pxText->SetColour(pxColour);
         }
     }
     return pxRoot;
 }
-
-
-
 
 // match: 0x00FB4B40
 
@@ -1803,7 +1803,6 @@ Asura_GUIMenu_Root *Asura_GUIMenu_System::CreatePathElement(const Asura_Vector_2
 
 void Asura_GUIMenu_System::SendExternalMessage(const Asura_Message_GUIMenu_Notify *pxMessage)
 {
-    // pdbx: partial lift (2 of 9 instructions unrecognised)
 
 
 
@@ -1813,12 +1812,13 @@ void Asura_GUIMenu_System::SendExternalMessage(const Asura_Message_GUIMenu_Notif
 
 
 
-    if (Asura_GUIMenu_System::s_pfMessageCallback != NULL) {
+
+    if (s_pfMessageCallback != NULL) {
 
 
-        // unrec +0x002D: call dword ptr [0x1bab318]
-        // unrec +0x0033: add esp, 4
+        s_pfMessageCallback(pxMessage);
     }
+
 }
 
 // match: 0x00FB4D60
