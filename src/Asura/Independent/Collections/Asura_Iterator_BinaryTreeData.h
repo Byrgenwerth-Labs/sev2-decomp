@@ -18,7 +18,7 @@ public:
         HIGHER_NODE_VISITED = 3,
         MAX_STATES = 4
     };
-
+    // match: 0x00BE5D80
     BinaryTree_StackElement() : m_pxNode(NULL), m_eState(NO_NODES_VISITED) {}
     BinaryTree_StackElement(NodeType *pxNode) : m_pxNode(pxNode), m_eState(NO_NODES_VISITED) {}
     BinaryTree_StackElement(const BinaryTree_StackElement &xOther) : m_pxNode(xOther.m_pxNode), m_eState(xOther.m_eState) {}
@@ -28,7 +28,7 @@ public:
         m_eState = xOther.m_eState;
         return *this;
     }
-
+    // match: 0x00BE5E90
     NodeType *VisitLowerNode()
     {
         m_eState = LOWER_NODE_VISITED;
@@ -50,7 +50,7 @@ public:
 
     // match: 0x00CBD160
     KeyType GetKey() { return m_pxNode->GetKey(); }
-
+    // match: 0x00C402E0
     void GetData(DataType *&pxData) { m_pxNode->GetData(pxData); }
     void GetData(const DataType *&pxData) const { m_pxNode->GetData(pxData); }
 
@@ -147,7 +147,7 @@ public:
 
     // match: 0x00CBCE00
     KeyType GetKey() const { return m_pxCurrentElement->GetKey(); }
-
+    // match: 0x00BE3800
     const DataType &GetData() const
     {
         const DataType *pxData;
@@ -160,7 +160,7 @@ public:
         m_pxCurrentElement->GetData(pxData);
         return pxData;
     }
-
+    // match: 0x00BE3940
     bool IsIterating() const { return m_pxCurrentElement != NULL; }
     bool IsDone() const { return m_pxCurrentElement == NULL; }
     bool IsValid() const { return IsIterating(); }

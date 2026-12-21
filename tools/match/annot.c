@@ -485,8 +485,13 @@ bool annot_scan(const char *path, AnnotList *out, StrList *errors) {
     char *text = NULL;
     size_t size = 0;
     if (!fs_read_text(path, &text, &size, NULL)) return false;
-    StrList lines = str_split_lines(text, size);
+    annot_scan_text(path, text, size, out, errors);
     free(text);
+    return true;
+}
+
+void annot_scan_text(const char *path, const char *text, size_t size, AnnotList *out, StrList *errors) {
+    StrList lines = str_split_lines(text, size);
     bool in_block = false;
     const char *temp_stop_body = TEMP_STOP_PREFIX + 3; /* "stop: VC9 -ZI temp layout" */
     for (size_t i = 0; i < lines.len; i++) {
@@ -516,6 +521,7 @@ bool annot_scan(const char *path, AnnotList *out, StrList *errors) {
                    NULL,          NULL,         0,  0,               false, false};
         size_t j = i + 1;
         bool skip_block = false;
+        bool past_vtable = false;
         for (; j < lines.len; j++) {
             const char *s = skip_space_c(lines.data[j]);
             if (skip_block) {
@@ -535,15 +541,26 @@ bool annot_scan(const char *path, AnnotList *out, StrList *errors) {
                 break;
             }
             const char *cbody = slash_comment_body(s);
-            if (!cbody || annot_kind(s) >= 0) break;
-            if (str_prefix(cbody, "stop:")) {
-                a.stop = true;
-                if (str_prefix(cbody, temp_stop_body)) {
-                    a.temp_stop = true;
-                    a.stop_line = (u32)(j + 1);
+            if (!cbody) break;
+            int next_kind = annot_kind(s);
+            if (next_kind >= 0) {
+                /* Multiple-inheritance classes carry one `// vtable:` line per vtable before the class definition. */
+                if (a.kind == ANNOT_VTABLE && next_kind == ANNOT_VTABLE) {
+                    past_vtable = true;
+                    continue;
                 }
+                break;
             }
-            if (str_prefix(cbody, "pending:")) a.pending = true;
+            if (!past_vtable) {
+                if (str_prefix(cbody, "stop:")) {
+                    a.stop = true;
+                    if (str_prefix(cbody, temp_stop_body)) {
+                        a.temp_stop = true;
+                        a.stop_line = (u32)(j + 1);
+                    }
+                }
+                if (str_prefix(cbody, "pending:")) a.pending = true;
+            }
         }
         StrBuf def = {0};
         bool def_block = false, def_pp = false;
@@ -596,7 +613,6 @@ bool annot_scan(const char *path, AnnotList *out, StrList *errors) {
         vec_push(out, a);
     }
     strlist_free(&lines);
-    return true;
 }
 
 /* ---- name canonicalisation (operators, conversion types, template arguments) ----------------------------------- */
@@ -827,6 +843,19 @@ static bool same_template_def(const PdbFunc *f_annot, const PdbFunc *f) {
     return yes;
 }
 
+/* True when `f` is another module's copy of the same header `static` (`lproc`) definition as `f_annot`. */
+static bool same_header_static_def(const PdbFunc *f_annot, const PdbFunc *f) {
+    if (!f_annot || !f || f_annot->va == f->va) return false;
+    if (f_annot->kind != PDB_LPROC || f->kind != PDB_LPROC) return false;
+    if (f_annot->mod == f->mod) return false;
+    if (!*f_annot->file || !*f->file || !f_annot->line || f_annot->line != f->line) return false;
+    if (!str_ieq(f_annot->file, f->file)) return false;
+    if (strcmp(f_annot->name, f->name) != 0) return false;
+    if (f_annot->has_nparams && f->has_nparams && f_annot->nparams != f->nparams) return false;
+    if (*f_annot->sig && *f->sig && strcmp(f_annot->sig, f->sig) != 0) return false;
+    return true;
+}
+
 static const char *shown_path(const Ctx *c, const char *path) {
     size_t n = strlen(c->root);
     return str_iprefix(path, c->root) && (path[n] == '\\') ? path + n + 1 : path;
@@ -1007,4 +1036,16 @@ void annot_list_free(AnnotList *l) {
         free(l->data[i].alt_name);
     }
     vec_free(l);
+}
+
+bool annot_names_agree(const char *pdb_name, const char *def_name, bool strip_templates) {
+    return names_agree_ex(pdb_name, def_name, strip_templates);
+}
+
+bool annot_is_template_instance(const char *pdb_name) { return is_template_instance_name(pdb_name); }
+
+bool annot_same_definition(const PdbFunc *a, const PdbFunc *b) {
+    if (!a || !b || a->va == b->va) return false;
+    if (is_template_instance_name(a->name) && is_template_instance_name(b->name)) return same_template_def(a, b);
+    return same_header_static_def(a, b);
 }

@@ -469,7 +469,7 @@ inline Asura_Message::Asura_Message()
 
 
 
-
+// match: 0x00BCA680
 inline const void *Asura_Message::GetData() const
 {
     return m_pData;
@@ -481,7 +481,7 @@ inline const void *Asura_Message::GetData() const
 
 
 
-
+// match: 0x00D70630
 inline unsigned int Asura_Message::GetDataSize() const
 {
     return m_uDataSize;
@@ -495,7 +495,7 @@ inline unsigned short Asura_Message::GetMsgID() const
 {
     return m_usMsgID;
 }
-
+// match: 0x00D37080
 inline void Asura_Message::SetEntityClassification(unsigned short usEntityClassification)
 {
     m_usEntityClassification = usEntityClassification;
@@ -504,7 +504,7 @@ inline unsigned short Asura_Message::GetEntityClassification() const
 {
     return m_usEntityClassification;
 }
-
+// match: 0x00D70EA0
 inline void Asura_Message::UseGuaranteedDelivery()
 {
     m_bGuaranteed = 1;
@@ -520,7 +520,7 @@ inline bool Asura_Message::IsUsingGuaranteedDelivery() const
 
 
 
-
+// match: 0x01075000
 inline void Asura_Message::SetAsForwarded()
 {
     m_bIsForwarded = 1;
@@ -530,7 +530,7 @@ inline void Asura_Message::SetAsForwarded()
 
 
 
-
+// match: 0x00E03220
 inline float Asura_Message::GetSentTime() const
 {
     return SentTime;
@@ -543,22 +543,22 @@ inline float Asura_Message::GetSentTime() const
 
 
 
-
+// match: 0x00D370D0
 inline void Asura_Message::SetFromGuid(unsigned int uGuid)
 {
     From = uGuid;
 }
-
+// match: 0x00D6FA00
 inline unsigned int Asura_Message::GetFromGuid() const
 {
     return From;
 }
-
+// match: 0x00D37120
 inline void Asura_Message::SetToGuid(unsigned int uGuid)
 {
     To = uGuid;
 }
-
+// match: 0x00D6FA40
 inline unsigned int Asura_Message::GetToGuid() const
 {
     return To;

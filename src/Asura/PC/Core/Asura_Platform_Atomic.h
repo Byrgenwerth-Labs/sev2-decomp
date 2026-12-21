@@ -4,7 +4,7 @@ class Asura_Atomic {
 public:
     static int CompareAndSwap(volatile int &, const int, const int);
     static unsigned int CompareAndSwap(volatile unsigned int &, const unsigned int, const unsigned int);
-
+    // match: 0x010D8630
     template <typename T>
     static T *CompareAndSwapPointer(T *volatile &ptPointer, T *pxCompare, T *pxSet)
     {

@@ -24,7 +24,7 @@ public:
         if (xData1 > xData2) return 1;
         return 0;
     }
-
+    // match: 0x00CD9530
     template <typename T>
     static int SortDescending(const void *pData1, const void *pData2)
     {
@@ -35,7 +35,7 @@ public:
         if (xData1 > xData2) return -1;
         return 0;
     }
-
+    // match: 0x00CD95A0
     template <typename T>
     static int SortAscendingByHashID(const void *pData1, const void *pData2)
     {
@@ -62,7 +62,7 @@ public:
         const char *szTwo = *static_cast<const char *const *>(p2);
         return strcmp(szOne, szTwo);
     }
-
+    // match: 0x00CD9640
     template <typename T>
     static void Quicksort(T *const axData, unsigned int uNumElements, int (__cdecl *CompareElements)(const void *, const void *))
     {

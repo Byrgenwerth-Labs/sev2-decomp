@@ -7,7 +7,7 @@ class Asura_Pair {
 public:
     typedef T1 Type1;
     typedef T2 Type2;
-
+    // match: 0x00D13950
     Asura_Pair() {}
     Asura_Pair(const T1 &xValue1) : m_xValue1(xValue1) {}
     Asura_Pair(const T1 &xValue1, const T2 &xValue2) : m_xValue1(xValue1), m_xValue2(xValue2) {}
@@ -27,7 +27,7 @@ public:
     bool operator!=(const Asura_Pair<T1, T2> &xOther) const { return m_xValue1 != xOther.m_xValue1; }
     bool operator>(const Asura_Pair<T1, T2> &xOther) const { return m_xValue1 > xOther.m_xValue1; }
     bool operator>=(const Asura_Pair<T1, T2> &xOther) const { return m_xValue1 >= xOther.m_xValue1; }
-
+    // match: 0x00D146E0
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream)
     {
         xStream >> m_xValue1;
@@ -49,7 +49,7 @@ public:
     const T1 *GetPointer1() const { return &m_xValue1; }
     T1 &GetValue1() { return m_xValue1; }
     const T1 &GetValue1() const { return m_xValue1; }
-
+    // match: 0x00B848B0
     T2 *GetPointer2() { return &m_xValue2; }
     const T2 *GetPointer2() const { return &m_xValue2; }
     T2 &GetValue2() { return m_xValue2; }
@@ -59,7 +59,7 @@ private:
     T1 m_xValue1;
     T2 m_xValue2;
 };
-
+// match: 0x00D14500
 template<typename T1, typename T2>
 Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Pair<T1, T2> &xPair)
 {
