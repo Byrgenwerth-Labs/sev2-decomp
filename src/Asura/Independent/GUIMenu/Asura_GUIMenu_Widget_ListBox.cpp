@@ -1803,504 +1803,504 @@ float Asura_GUIMenu_Widget_ListBox::GetMaxListOffset() const
 
     return fOffset;
 }
+// match: 0x00FD6C10
+// stop: byte-identical; relocation CRC differs (match.exe finds no ucIgnore scope / RTC $LN numbering that fits)
+unsigned int Asura_GUIMenu_Widget_ListBox::ProcessInputActivity(const Asura_GUIMenu_Input &xInput) {
+    unsigned int uButtonsTrapped = 0;
+    const unsigned int uButtonPresses = xInput.m_uButtonPresses;
 
+    bool bDecPressed = false;
+    bool bIncPressed = false;
+    unsigned int uButtonsToTrap = 0;
+    if (m_xOffsetVector.y > 0.7f)
+    {
 
+        bDecPressed = (uButtonPresses & 0x8000) || (uButtonPresses & 0x1);
 
 
+        bIncPressed = (uButtonPresses & 0x10000) || (uButtonPresses & 0x2);
 
 
+        uButtonsToTrap = uButtonPresses & 0x18003;
+    }
+    else if (-0.7f > m_xOffsetVector.y)
+    {
 
+        bDecPressed = (uButtonPresses & 0x10000) || (uButtonPresses & 0x2);
 
+        bIncPressed = (uButtonPresses & 0x8000) || (uButtonPresses & 0x1);
 
+        uButtonsToTrap = uButtonPresses & 0x18003;
+    }
+    else if (m_xOffsetVector.x > 0.7f)
+    {
 
+        bDecPressed = (uButtonPresses & 0x20000) || (uButtonPresses & 0x4);
 
+        bIncPressed = (uButtonPresses & 0x40000) || (uButtonPresses & 0x8);
 
+        uButtonsToTrap = uButtonPresses & 0x6000C;
+    }
+    else if (-0.7f > m_xOffsetVector.x)
+    {
 
+        bDecPressed = (uButtonPresses & 0x40000) || (uButtonPresses & 0x8);
 
+        bIncPressed = (uButtonPresses & 0x20000) || (uButtonPresses & 0x4);
 
+        uButtonsToTrap = uButtonPresses & 0x6000C;
+    }
+    else
+    {
+        ASURA_ASSERT(0, "listbox stuck - no valid direction");
+    }
 
+    bool bPressed = bDecPressed | bIncPressed;
 
+    if (!HandleInputAutoRepeat(bPressed))
+    {
+        bDecPressed = false;
+        bIncPressed = false;
+        uButtonsTrapped |= uButtonsToTrap;
+    }
 
 
 
+    if (xInput.m_bUseCursor && (uButtonPresses & 0x40000000) && !(uButtonsTrapped & 0x40000000))
+    {
 
 
+        if (!Asura_Cursor::IsTouchScreen() && m_pxScrollBar && m_pxScrollBar->ContainsPos(xInput.m_xCursorPos))
+        {
+            m_fDragDelta = 0.0f;
 
+            uButtonsTrapped |= 0x40000000;
 
 
 
 
 
+            unsigned short usContainerPartsCount = m_pxScrollBar->GetContainerCount();
 
+            for (unsigned int u = 0; u < usContainerPartsCount; ++u)
+            {
 
 
+                if (m_pxScrollBar->GetContainerItem(u) && m_pxScrollBar->GetContainerItem(u)->ContainsPos(xInput.m_xCursorPos))
+                {
 
+                    float fPosition = m_pxScrollBar->GetPathValueNearestPosition(xInput.m_xCursorPos, false);
+                    m_fDragDelta = m_pxScrollBar->GetCurrentPathValue() - fPosition;
+                }
+            }
 
+            m_bDragging = true;
+        }
 
+        if (m_pxDecImage && m_pxDecImage->ContainsPos(xInput.m_xCursorPos))
+        {
+            uButtonsTrapped |= 0x40000000;
+            bDecPressed = true;
+        }
+        else if (m_pxIncImage && m_pxIncImage->ContainsPos(xInput.m_xCursorPos))
+        {
+            uButtonsTrapped |= 0x40000000;
+            bIncPressed = true;
+        }
+        else
+        {
 
 
 
+            if (m_uMaxAllowedEntries == 1 && !m_xCommandManager.GetButtonSettingsCount())
+            {
+                uButtonsTrapped |= 0x40000000;
+                bIncPressed = true;
+            }
+        }
+    }
 
 
+    if (xInput.m_bIsDragging && Asura_Cursor::IsTouchScreen() && !IsSingleItemListBox())
+    {
+        const Asura_GUIMenu_Widget_ListBoxEntry *pxEntry = GetDefaultEntryTemplate();
+        float fSpeed = (m_xOffsetVector.x > m_xOffsetVector.y) ? pxEntry->GetUnscaledLocalBounds().GetWidth() : pxEntry->GetScaledWorldBounds().GetHeight();
+        fSpeed += GetListEntrySpacing();
 
 
+        m_fPostDragVelocity = 0.0f;
+        if (!xInput.m_bWasDragging)
+        {
+            m_fPreDragDisplayOffset = m_fDisplayListOffset;
+            m_bHasDragged = false;
+        }
+        const float fDrag = (m_xOffsetVector * xInput.GetDrag()) / fSpeed;
+        if (Asura_Maths::Abs(fDrag) >= 1.0f)
+        {
+            m_bHasDragged = true;
+        }
 
 
 
+        float fMax = (m_xOffsetVector.x > m_xOffsetVector.y) ? GetUnscaledLocalBounds().GetWidth() / (pxEntry->GetUnscaledLocalBounds().GetWidth() + GetListEntrySpacing()) : GetUnscaledLocalBounds().GetHeight() / (pxEntry->GetUnscaledLocalBounds().GetHeight() + GetListEntrySpacing());
 
+        fMax = Asura_Maths::Floor(fMax - 2.0f);
+        fMax = m_uEntryCount - fMax;
 
+        if (fMax > 0.0f)
+        {
+            m_fDisplayListOffset = m_fPreDragDisplayOffset - fDrag;
+            m_fDisplayListOffset = Asura_Maths::ClampToRange(m_fDisplayListOffset, 0.0f, fMax);
+            m_fMoveDir = m_fDisplayListOffset - m_fDisplayTargetOffset;
+            m_fDisplayTargetOffset = m_fDisplayListOffset;
+        }
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+
+
+
+
+
+
+    else
+    if (xInput.m_bWasDragging)
+    {
+
+        m_fPostDragVelocity = m_xOffsetVector * xInput.GetCursorVelocity() * dbg_fDragMomentum;
+        m_fPostDragVelocity = Asura_Maths::ClampToRange(m_fPostDragVelocity, -dbg_fMaxDragVelocity, dbg_fMaxDragVelocity);
+    }
+
+    if (m_bDragging)
+    {
+
+        bool bMouseButtonDragging = (uButtonPresses & 0x40000000) || (uButtonPresses & 0x80000000);
+
+        if (xInput.m_bUseCursor && bMouseButtonDragging == true && m_pxScrollBar)
+        {
+            float fPosition = m_pxScrollBar->GetPathValueNearestPosition(xInput.m_xCursorPos, false);
+
+            fPosition += m_fDragDelta;
+
+            fPosition = Asura_Maths::ClampToRange(fPosition, 0.0f, 1.0f);
+
+            if (m_bCarousel)
+            {
+                if (m_uEntryCount)
+                {
+                    m_uSelectedIndex = Asura_Maths::ClampToRange<int>(Asura_Maths::FloatToInt_Near((m_uEntryCount - 1) * fPosition), 0, m_uEntryCount - 1);
+                }
+            }
+            else
+            {
+
+                const Asura_GUIMenu_Widget_ListBoxEntry *pxEntry = GetDefaultEntryTemplate();
+
+                float fMax = (m_xOffsetVector.x > m_xOffsetVector.y) ? GetUnscaledLocalBounds().GetWidth() / (pxEntry->GetUnscaledLocalBounds().GetWidth() + GetListEntrySpacing()) : GetUnscaledLocalBounds().GetHeight() / (pxEntry->GetUnscaledLocalBounds().GetHeight() + GetListEntrySpacing());
+
+                fMax = Asura_Maths::Floor(fMax - 2.0f);
+
+                if (m_uEntryCount < fMax)
+                {
+                    m_fDisplayListOffset = 0.0f;
+                }
+                else
+                {
+                    m_fDisplayListOffset = (m_uEntryCount - fMax) * fPosition;
+                }
+
+                if (!m_bAllowSubScroll)
+                {
+                    m_fDisplayListOffset = (float)Asura_Maths::FloatToInt_Near(m_fDisplayListOffset);
+                }
+                m_fMoveDir = m_fDisplayListOffset - m_fDisplayTargetOffset;
+            }
+        }
+        else
+        {
+            m_bDragging = false;
+        }
+    }
+    else
+    {
+
+        if (m_fMoveDir == 0.0f)
+        {
+
+
+
+
+            if (Asura_GUIMenu_System::IsActionRequested(Asura_GUIMenu_System::ASURA_GUIMENU_CONTROL_MOUSE_WHEEL_UP))
+            {
+
+                if (m_fDisplayListOffset > 0.0f)
+                {
+                    float fDelta = 1.0f;
+                    if (m_bAllowSubScroll && m_fEntryOffset > m_fBoxSizeAgainstOffset)
+                    {
+                        fDelta = m_fBoxSizeAgainstOffset / m_fEntryOffset;
+                    }
+                    m_fDisplayListOffset = Asura_Maths::Max(m_fDisplayListOffset - fDelta, 0.0f);
+                    m_fMoveDir = -1.0f;
+                    StartDecrementFlash();
+                }
+            }
+            else
+            if (Asura_GUIMenu_System::IsActionRequested(Asura_GUIMenu_System::ASURA_GUIMENU_CONTROL_MOUSE_WHEEL_DOWN))
+            {
+
+                if (m_uEntryCount)
+                {
+                    const Asura_Bounding_Rectangle &xBounds = m_pxEntries[m_uEntryCount - 1].GetUnscaledLocalBounds();
+                    const float fEndPos = (m_xOffsetVector.x > m_xOffsetVector.y) ? xBounds.MaxX : xBounds.MaxY;
+                    const float fMaxPos = (m_xOffsetVector.x > m_xOffsetVector.y) ? GetUnscaledLocalBounds().GetWidth() : GetUnscaledLocalBounds().GetHeight();
+                    if (fEndPos > fMaxPos)
+                    {
+                        float fDelta = 1.0f;
+                        if (m_bAllowSubScroll && m_fEntryOffset > m_fBoxSizeAgainstOffset)
+                        {
+                            fDelta = m_fBoxSizeAgainstOffset / m_fEntryOffset;
+                        }
+                        m_fDisplayListOffset = Asura_Maths::Min(m_fDisplayListOffset + fDelta, (float)(m_uEntryCount - 1));
+                        m_fMoveDir = 1.0f;
+                        StartIncrementFlash();
+                    }
+                }
+            }
+        }
+    }
+
+
+    if (bDecPressed)
+    {
+
+
+        if (m_uMaxAllowedEntries == 1 && m_uEntryCount == 1 && !m_bLoopSelection && m_bAllowSubScroll)
+        {
+            StartDecrementFlash();
+            if (m_fDisplayListOffset > 0.0f)
+            {
+                float fDelta = 1.0f;
+                fDelta = -(GetMaxListOffset() / 20.0f);
+                m_fDisplayListOffset = Asura_Maths::Max(m_fDisplayListOffset + fDelta, 0.0f);
+                m_fMoveDir = fDelta;
+            }
+        } else
+        if (m_uSelectedIndex > 0 || m_bLoopSelection)
+        {
+            StartDecrementFlash();
+            if (m_uSelectedIndex == 0)
+            {
+                m_uSelectedIndex = m_uEntryCount - 1;
+                m_fDisplayListOffset = (float)m_uSelectedIndex;
+                m_fMoveDir = m_fDisplayListOffset - m_fDisplayTargetOffset;
+
+                ValidateIndex(bDecPressed);
+
+                if (IsSingleItemListBox())
+                {
+
+                    m_fDisplayTargetOffset = m_fDisplayListOffset;
+                    m_fMoveDir = 0.0f;
+                }
+            }
+            else
+            {
+                m_uSelectedIndex--;
+
+
+                ValidateIndex(bDecPressed);
+
+
+                if (!m_bCarousel && m_uSelectedIndex < (unsigned int)Asura_Maths::FloatToInt_Near(m_fDisplayListOffset))
+                {
+                    m_bDirtyRect = true;
+
+                    m_fDisplayListOffset -= 1.0f;
+
+                    m_fMoveDir = -1.0f;
+                    if (0.0f > m_fDisplayListOffset)
+                    {
+                        m_fDisplayListOffset = 0.0f;
+                        m_fMoveDir = 0.0f;
+                    }
+                    if (IsSingleItemListBox())
+                    {
+
+                        m_fDisplayTargetOffset = m_fDisplayListOffset;
+                        m_fMoveDir = 0.0f;
+                    }
+                }
+            }
+
+
+            Asura_GUIMenu_Audio::Play(ASURA_GUIMENU_AUDIO_TYPE_ON_NAVIGATE);
+
+            if (GetFlag(0x80) == true)
+            {
+                Asura_GUIMenu_System::DispatchMessageA(0xFFFFFFFF, GetID(), 1, ASURA_GUIMENU_TYPEID_WIDGET_LISTBOX, m_uSelectedIndex);
+            }
+            uButtonsTrapped |= 0x8000;
+        }
+        else if (!GetNavExitID(ASURA_GUIMENU_UI_NAV_EXIT_UP))
+        {
+
+            Asura_GUIMenu_Audio::Play(ASURA_GUIMENU_AUDIO_TYPE_FAILURE);
+            uButtonsTrapped |= uButtonsToTrap;
+        }
+    } else
+    if (bIncPressed)
+    {
+        if ((m_uEntryCount > 0 && m_uSelectedIndex < m_uEntryCount - 1) || m_bLoopSelection || m_bAllowSubScroll)
+        {
+            StartIncrementFlash();
+
+
+
+            if (m_uMaxAllowedEntries == 1 && m_uEntryCount == 1 && !m_bLoopSelection && m_bAllowSubScroll)
+            {
+                float fMax = GetMaxListOffset();
+                if (fMax > m_fDisplayListOffset)
+                {
+                    float fDelta = 1.0f;
+                    fDelta = fMax / 20.0f;
+                    m_fDisplayListOffset = Asura_Maths::Min(m_fDisplayListOffset + fDelta, fMax);
+                    m_fMoveDir = fDelta;
+                }
+            } else
+            if (m_uSelectedIndex == m_uEntryCount - 1)
+            {
+                if (m_bLoopSelection)
+                {
+                    m_uSelectedIndex = 0;
+
+                    m_fDisplayListOffset = 0.0f;
+                    m_fMoveDir = m_fDisplayListOffset - m_fDisplayTargetOffset;
+
+                    if (IsSingleItemListBox())
+                    {
+
+                        m_fDisplayTargetOffset = m_fDisplayListOffset;
+                        m_fMoveDir = 0.0f;
+                    }
+
+
+                    ValidateIndex(bDecPressed);
+                }
+            }
+            else
+            {
+                m_uSelectedIndex++;
+
+
+                ValidateIndex(bDecPressed);
+
+                if (!m_bCarousel)
+                {
+                    const Asura_Bounding_Rectangle &xBounds = m_pxEntries[m_uSelectedIndex].GetUnscaledLocalBounds();
+                    const float fEndPos = (m_xOffsetVector.x > m_xOffsetVector.y) ? xBounds.MaxX : xBounds.MaxY;
+                    const float fMaxPos = (m_xOffsetVector.x > m_xOffsetVector.y) ? GetUnscaledLocalBounds().GetWidth() : GetUnscaledLocalBounds().GetHeight();
+
+                    if (fEndPos > fMaxPos)
+                    {
+                        m_bDirtyRect = true;
+
+                        m_fDisplayListOffset += 1.0f;
+
+                        m_fMoveDir = 1.0f;
+
+                        if (IsSingleItemListBox())
+                        {
+
+                            m_fDisplayTargetOffset = m_fDisplayListOffset;
+                            m_fMoveDir = 0.0f;
+                        }
+                    }
+                }
+            }
+
+
+            Asura_GUIMenu_Audio::Play(ASURA_GUIMENU_AUDIO_TYPE_ON_NAVIGATE);
+
+            if (GetFlag(0x80) == true)
+            {
+                Asura_GUIMenu_System::DispatchMessageA(0xFFFFFFFF, GetID(), 1, ASURA_GUIMENU_TYPEID_WIDGET_LISTBOX, m_uSelectedIndex);
+            }
+            uButtonsTrapped |= 0x10000;
+        }
+        else if (!GetNavExitID(ASURA_GUIMENU_UI_NAV_EXIT_DOWN))
+        {
+
+            Asura_GUIMenu_Audio::Play(ASURA_GUIMENU_AUDIO_TYPE_FAILURE);
+            uButtonsTrapped |= uButtonsToTrap;
+        }
+    }
+
+
+
+
+    bool bClicked = false;
+    if (Asura_Cursor::IsTouchScreen())
+    {
+        bClicked = !bIncPressed && !bDecPressed && !xInput.m_bIsDragging && xInput.m_bWasDragging && !m_bHasDragged;
+    }
+    else
+    {
+        bClicked = !bIncPressed && !bDecPressed && !m_bHasDragged && (uButtonPresses & 0x40000000);
+    }
+
+    if (bClicked && xInput.m_bUseCursor && ContainsPos(xInput.m_xCursorPos))
+    {
+        for (unsigned int u = 0; u < m_uEntryCount; ++u)
+        {
+            if (m_pxEntries[u].ContainsPos(xInput.m_xCursorPos))
+            {
+                if (m_bDropDown == true)
+                {
+                    if (!m_bCarousel)
+                    {
+                        m_uSelectedIndex = u;
+                    }
+                    if (m_uSelectedIndex == u)
+                    {
+                        uButtonsTrapped |= 0x40000000;
+                        m_xCommandManager.Execute(16, m_uSelectedIndex, true);
+                    }
+                }
+                else
+                {
+
+
+
+
+
+
+
+                    if (m_uSelectedIndex == u)
+                    {
+                        uButtonsTrapped |= 0x40000000;
+                        m_xCommandManager.Execute(16, m_uSelectedIndex, true);
+                    }
+                    else if (!m_bCarousel)
+                    {
+                        m_uSelectedIndex = u;
+                    }
+                }
+
+                break;
+            }
+        }
+    }
+
+
+    if (uButtonsTrapped == 0)
+    {
+        unsigned int uParentButtonsTrapped = PARENT::ProcessInputActivity(xInput);
+
+        uButtonsTrapped |= uParentButtonsTrapped;
+    }
+
+    return uButtonsTrapped;
+}
 
 
 
