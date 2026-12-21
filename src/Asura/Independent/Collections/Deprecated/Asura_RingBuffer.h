@@ -261,7 +261,7 @@ public:
                 Asura_Mem::Copy(pBuffer + uFirstReadElements, m_pucBuffer, sizeof(T) * (uElementsToRead - uFirstReadElements));
             }
 
-            uElementsToRead = Asura_Maths::Min<unsigned int>(GetCount(), uElementsToRead);
+            uElementsToRead = Asura_Maths::Min<unsigned int>(GetCount(), uElementsToRead); // BUG: the original repeats the clamp after the copy; the bytes show both
             m_uFillCount -= uElementsToRead;
             m_uRead = (m_uRead + uElementsToRead) % m_uCapacity;
 

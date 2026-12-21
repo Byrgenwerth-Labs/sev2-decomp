@@ -291,13 +291,13 @@ private:
 
 
 // match: 0x00C940C0
-// Asura_DLC_Asset_TypeInfo instantiation at 0x010CC270.
+// Asura_DLC_Asset_TypeInfo instantiation.
 template<class T>
 Asura_CollectionNode_DoublyLinkedList_Base<T>::Asura_CollectionNode_DoublyLinkedList_Base()
     : m_pxData(0), m_pxPrevious(0), m_pxNext(0)
 {
 }
-// Asura_DLC_Asset_TypeInfo instantiation at 0x010CC1F0.
+// Asura_DLC_Asset_TypeInfo instantiation.
 template<class T>
 Asura_CollectionNode_DoublyLinkedList<T>::Asura_CollectionNode_DoublyLinkedList(typename Asura_ListArgument<T>::Type xData)
     : m_xData(xData)
@@ -313,7 +313,7 @@ class Asura_Collection_LinkedList : public Asura_Collection {
 public:
     typedef Asura_Collection PARENT;
     // match: 0x00C98C30
-    // Asura_DLC_Asset_TypeInfo instantiation at 0x010CC3B0.
+    // Asura_DLC_Asset_TypeInfo instantiation.
     Asura_Collection_LinkedList(Asura_CollectionHelper_Allocation *pxAllocator = 0)
         : PARENT(pxAllocator),
           m_uSize(0)
@@ -345,7 +345,7 @@ public:
 
 
     // match: 0x00C98CC0
-    // Asura_DLC_Asset_TypeInfo instantiation at 0x010CC6B0.
+    // Asura_DLC_Asset_TypeInfo instantiation.
     ~Asura_Collection_LinkedList()
     {
         Clear();
