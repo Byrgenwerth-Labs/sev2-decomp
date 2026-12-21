@@ -3,7 +3,6 @@
 #include "Behaviour/BehaviourParamsTypes/BT/Actions/Vehicle/Sniper2_BehaviourParams_BTA_CarTurret.h"
 #include "Behaviour/Sniper2_Behaviour_Types.h"
 #include "Behaviour/Axon_BehaviourParams.h"
-#include "Behaviour/BehaviourTypes/Axon_Behaviour_Movement.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Core/Asura_Maths.h"
 #include "Core/Asura_Timers.h"
@@ -23,6 +22,7 @@
 #include "Entity/SNIPER2_ENTITY_EVENT.h"
 #include "Rendering/Asura_Font_System.h"
 #include "Behaviour/Sniper2_BehaviourParam_Types.h"
+
 
 
 
