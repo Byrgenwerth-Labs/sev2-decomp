@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Entity/PhysicalObject/Vehicle/Sniper2_ClientEntity_Vehicle.h"
-
+#include "Core/Sniper2_CollisionAvoidance_Controller.h"
 class Asura_AnimationAttachment_Animation;
 class Asura_Chunk_Memory_Stream;
 class Asura_Entity;
@@ -12,7 +12,9 @@ class Asura_Vector_3;
 class Sniper2_Inventory_System;
 class Sniper2_Message_ArmouredCar_ClientUpdate;
 
-// pdbx: 0x2488F, 808 bytes, vtable 0x019E9FE8
+// vtable: 0x019E9EC0
+// vtable: 0x019E9F78
+// vtable: 0x019E9FE8
 class Sniper2_ClientVehicle_ArmouredCar : public Sniper2_ClientEntity_Vehicle {
 public:
     enum ARMOURED_CAR_ATTACHMENTS {
@@ -40,6 +42,11 @@ public:
         ARMOURED_CAR_SOUNDS_TURRET_ELEVATE = 5,
         ARMOURED_CAR_SOUNDS_NUM_SOUNDS = 6,
     };
+
+
+
+
+
     // match: 0x015F5570
     static Sniper2_ClientVehicle_ArmouredCar *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID); }
     static const Asura_Hashed_List<Sniper2_ClientVehicle_ArmouredCar> *GetList();
@@ -53,23 +60,39 @@ public:
     void SetTargetTurnDirection(Asura_Vector_3 &);
     const Asura_Vector_3 &GetTargetTurnDirection() const;
     void SetVelocity(Asura_Vector_3 &);
-    const Asura_Vector_3 &GetVelocityVector() const;
+
+
+
+
+
+    // match: 0x017C4700
+    const Asura_Vector_3 &GetVelocityVector() const { return m_xVelocity; }
     void SetMovementAngle(float);
-    virtual float GetMovementAngle() const;
-    float GetTimeToPlayTurretAnimUntil() const;
-    bool GetTurretAnimDirectionIsLeft() const;
-    const Asura_Vector_3 &GetTurretAimDirection() const;
+    // match: 0x015F0F80
+    virtual float GetMovementAngle() const { return m_fMovementAngle; }
+    // match: 0x015F3060
+    float GetTimeToPlayTurretAnimUntil() const { return m_fTimeToPlayTurretAnimUntil; }
+    // match: 0x017C3070
+    bool GetTurretAnimDirectionIsLeft() const { return m_bTurretAnimDirectionIsLeft; }
+    // match: 0x017C3880
+    const Asura_Vector_3 &GetTurretAimDirection() const { return m_xTurretAimDir; }
     void SetTurretAimDirection(Asura_Vector_3 &);
     void InitialiseInventorySystem();
-    virtual Sniper2_Inventory_System *GetInventorySystem() const;
+    // match: 0x015F0FC0
+    virtual Sniper2_Inventory_System *GetInventorySystem() const { return m_pxInventorySystem; }
     virtual bool IsAttachWeakSpot(const unsigned int uAttachMarker) const;
     virtual unsigned int GetDamagedBodyPartFromMarker(unsigned int uMarker) const;
     static unsigned int GetFuelCapMarkerParam(unsigned int uIndex);
+
+
     // match: 0x015F55D0
     unsigned int GetAttachmentID(unsigned int uAttachType) const { return m_uAttachmentIDHashIDs[uAttachType]; }
-    virtual bool IsHostileToPlayer(bool bCheckAlive) const;
-    virtual bool IsAIActor() const;
-    virtual unsigned int GetCurrentAlertState() const;
+    // match: 0x015F1000
+    virtual bool IsHostileToPlayer(bool bCheckAlive) const { return true; }
+    // match: 0x015F1040
+    virtual bool IsAIActor() const { return true; }
+    // match: 0x015F1080
+    virtual unsigned int GetCurrentAlertState() const { return SNIPER2_ALERT_STATE_AGGRESSIVE; }
 protected:
     void CreateSounds();
     void UpdateCarSounds();
@@ -102,9 +125,9 @@ protected:
     /* 0x01F9 */ bool m_bHasLeftFuelTanks;
     /* 0x01FA */ bool m_bHasRightFuelTanks;
 private:
-    static const unsigned int uNUM_FUELCAPS;
-    static unsigned int s_auFuelCapMarker[6];
-    static unsigned int s_auFuelCapDamagedBodyParts[6];
+    static const unsigned int uNUM_FUELCAPS = 6;
+    static unsigned int s_auFuelCapMarker[uNUM_FUELCAPS];
+    static unsigned int s_auFuelCapDamagedBodyParts[uNUM_FUELCAPS];
 public:
     typedef Sniper2_ClientEntity_Vehicle PARENT;
 private:

@@ -341,20 +341,20 @@ public:
     // match: 0x01521A90
     static bool IsCarryingPart() { return s_bCarryingPart; }
     static void DisplayWeaponsAndAmmo();
-    static bool IsDisplayingWeaponsAndAmmo();
 
 
 
 
+    // match: 0x01709560
+    static bool IsDisplayingWeaponsAndAmmo()
+    {
+        if (s_pxHUDHandler != NULL)
+        {
+            return s_bDisplayWeaponsAndAmmo;
+        }
 
-
-
-
-
-
-
-
-
+        return false;
+    }
     // match: 0x01713A10
     static void DisplayNextItemModifier(bool bDisplay)
     {
