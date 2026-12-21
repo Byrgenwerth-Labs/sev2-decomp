@@ -32,6 +32,8 @@
 #include "Debugging/Asura_Logfile.h"
 #include "Animation/Asura_Animation_System.h"
 #include "Animation/Asura_Hierarchy.h"
+#include "AI/Asura_AI_Navigation.h"
+#include "Core/Memory/Asura_Mem.h"
 
 
 
@@ -80,20 +82,18 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// data: 0x01BA31B0
+unsigned short *Asura_ServerEntity_PhysicalObject::s_pusWaypoints = NULL;
+// data: 0x01BA31B4
+unsigned int Asura_ServerEntity_PhysicalObject::s_uWaypointArrayCapacity = 0;
+// data: 0x01BA31B8
+unsigned int Asura_ServerEntity_PhysicalObject::s_uNumWaypoints = 0;
+// data: 0x01BA31BC
+Asura_AI_NavConnection_Index *Asura_ServerEntity_PhysicalObject::s_pxLinksToBlock = NULL;
+// data: 0x01BA31C0
+unsigned int Asura_ServerEntity_PhysicalObject::s_uLinkArrayCapacity = 0;
+// data: 0x01BA31C4
+unsigned int Asura_ServerEntity_PhysicalObject::s_uNumLinksToBlock = 0;
 // data: 0x01BA31F8
 Asura_Hashed_List<Asura_ServerEntity_PhysicalObject> Asura_ServerEntity_PhysicalObject::s_xList(10, false);
 
@@ -1776,5 +1776,119 @@ void Asura_ServerEntity_PhysicalObject::SetBlockWaypointLinksFlag(bool bBlock)
     } else {
 
         SetPhysicalObjectFlags(m_uPhysicalObjectFlags & ~0x200);
+    }
+}
+// match: 0x00E38900
+void Asura_ServerEntity_PhysicalObject::InitialiseWaypointLinkBlockCalculations()
+{
+    if (!WaypointLinkBlockCalculationsInitialised()) {
+
+        static const unsigned int uINITIAL_ARRAY_SIZE = 512;
+
+        s_uWaypointArrayCapacity = uINITIAL_ARRAY_SIZE;
+        s_pusWaypoints = new unsigned short[s_uWaypointArrayCapacity];
+        s_uNumWaypoints = 0;
+
+        s_uLinkArrayCapacity = uINITIAL_ARRAY_SIZE;
+        s_pxLinksToBlock = new Asura_AI_NavConnection_Index[s_uLinkArrayCapacity];
+        s_uNumLinksToBlock = 0;
+    }
+}
+// match: 0x00E38A70
+void Asura_ServerEntity_PhysicalObject::ShutdownWaypointLinkBlockCalculations()
+{
+    if (WaypointLinkBlockCalculationsInitialised()) {
+
+        delete[] s_pusWaypoints;
+        s_pusWaypoints = NULL;
+        s_uWaypointArrayCapacity = 0;
+        s_uNumWaypoints = 0;
+
+        delete[] s_pxLinksToBlock;
+        s_pxLinksToBlock = NULL;
+        s_uLinkArrayCapacity = 0;
+        s_uNumLinksToBlock = 0;
+    }
+}
+// match: 0x00E38B50
+void Asura_ServerEntity_PhysicalObject::CalculateWaypointLinkBlocksForAllPhysicalObjects()
+{
+    InitialiseWaypointLinkBlockCalculations();
+
+    for (Asura_Hashed_List_It<Asura_ServerEntity_PhysicalObject> xIter(GetList(), true);
+         !xIter.Done();
+         xIter.Next()) {
+
+        xIter.GetCurrent()->CalculateWaypointLinkBlocks();
+    }
+
+    ShutdownWaypointLinkBlockCalculations();
+}
+// match: 0x00E38C50
+bool Asura_ServerEntity_PhysicalObject::CalculateWaypointLinkBlocks()
+{
+    if (!WaypointLinkBlockCalculationsInitialised()) {
+
+
+        ASURA_ASSERTF(false, "Asura_ServerEntity_PhysicalObject::CalculateWaypointLinkBlocks - calculations not initialised yet. Guid %u, ParentGuid %u", GetGuid(), GetParentGuid());
+        return false;
+    }
+
+    if (!m_pxDynamicObject) {
+
+
+        ASURA_ASSERTF(false, "Asura_ServerEntity_PhysicalObject::CalculateWaypointLinkBlocks - no physics object. This may leave links unblocked. Guid %u, ParentGuid %u", GetGuid(), GetParentGuid());
+        return false;
+    }
+
+
+    const unsigned int uOldCount = m_uNumLinksToBlock;
+    const Asura_AI_NavConnection_Index *const pxOldList = m_pxLinksToBlock;
+
+    BlockLinks(false);
+    m_uNumLinksToBlock = 0;
+    m_pxLinksToBlock = NULL;
+
+    if (!HasBlockWaypointLinksFlag()) {
+
+        delete[] pxOldList;
+        return uOldCount > 0;
+    }
+
+
+    s_uNumWaypoints = 0;
+    s_uNumLinksToBlock = 0;
+
+    Asura_Bounding_Box xEnlargedBB = m_pxDynamicObject->GetBoundingBox();
+    xEnlargedBB.Grow(Asura_AI_Navigation_System::GetMaxWaypointRadius() * 1.5f);
+    Asura_AI_Navigation_System::SearchWaypoints(xEnlargedBB, AddWaypointToTest);
+    TestForBlockedLinks(m_pxDynamicObject);
+
+
+    if (s_uNumLinksToBlock) {
+
+        m_uNumLinksToBlock = s_uNumLinksToBlock;
+        m_pxLinksToBlock = new Asura_AI_NavConnection_Index[m_uNumLinksToBlock];
+        Asura_Mem::Copy(m_pxLinksToBlock, s_pxLinksToBlock, m_uNumLinksToBlock * sizeof(Asura_AI_NavConnection_Index));
+    }
+
+    if (uOldCount != m_uNumLinksToBlock) {
+
+        delete[] pxOldList;
+        return true;
+
+    } else {
+
+        bool bDifferent = false;
+        for (unsigned int u = 0; u < m_uNumLinksToBlock; u++) {
+
+            if (pxOldList[u] != m_pxLinksToBlock[u]) {
+
+                bDifferent = true;
+                break;
+            }
+        }
+        delete[] pxOldList;
+        return bDifferent;
     }
 }
