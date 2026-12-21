@@ -242,3 +242,13 @@ protected:
     /* 0x0024 */ Asura_Animation *m_pxAnimation;
     /* 0x0028 */ Sniper2_SkinEffect_Parameters m_xParameters;
 };
+
+// guess: SNIPER_SKIN_SLOT: read by Sniper2_Core.obj; its header is not in the line records
+// pdbx: 0x24720, 4 bytes
+enum SNIPER_SKIN_SLOT {
+    SNIPER_SKIN_SLOT_BODY = 0,
+    SNIPER_SKIN_SLOT_HEAD = 1,
+    SNIPER_SKIN_SLOT_TEMPORARY = 2,
+    SNIPER_SKIN_SLOT_NUM_CUSTOMISABLE = 2,
+    SNIPER_SKIN_SLOT_NUMSLOTS = 3
+};

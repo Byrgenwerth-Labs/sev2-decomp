@@ -89,6 +89,7 @@ public:
     static unsigned int GetMaxNetPlayers() { return s_uMaxNetPlayers; }
     static bool IsDedicatedServer() { return s_uNumberOfLocalPlayers == 0u; }
     static bool GetIsUsingGameFrontEnd() { return s_bIsUsingGameFrontEnd; }
+    // match: 0x014E8950
     static void SetIsUsingGameFrontEnd(bool bUsing) { s_bIsUsingGameFrontEnd = bUsing; }
     static bool GetIsDevelopment() { return GetIsUsingGameFrontEnd() == 0; }
     // match: 0x014E6D40
@@ -202,7 +203,6 @@ private: static bool s_bIsUsingGameFrontEnd; static bool s_bShowMoveTestsVolumes
     static const Asura_Blueprint *s_pxDiffBPTactical;
     static const Asura_Blueprint *s_pxDiffBPAI;
 };
-
 // guess: Sniper2_NetworkSession: out-of-line functions in Sniper2_Settings.cpp (6)
 // pdbx: 0x143F0, 136 bytes
 class Sniper2_NetworkSession {
