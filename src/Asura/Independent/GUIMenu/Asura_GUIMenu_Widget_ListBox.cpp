@@ -15,37 +15,37 @@
 #include "Interface/Asura_Cursor.h"
 #include "Rendering/Asura_Render.h"
 
+// data: 0x01A2EB40
+static Asura_GUIMenu_Root::ConvertOldStyleFlagsMappings g_axConvertListboxStyleFlags[8] = {
+    { Asura_GUIMenu_Widget_ListBox::ASURA_GUIMENU_WIDGET_LISTBOX_LOCAL_FLAG_WIDTH_DEP, Asura_GUIMenu_Root::ASURA_GUIMENU_WIDGET_LISTBOX_STYLE_FLAG_WIDTH },
+    { Asura_GUIMenu_Widget_ListBox::ASURA_GUIMENU_WIDGET_LISTBOX_LOCAL_FLAG_HEIGHT_DEP, Asura_GUIMenu_Root::ASURA_GUIMENU_WIDGET_LISTBOX_STYLE_FLAG_HEIGHT },
+    { Asura_GUIMenu_Widget_ListBox::ASURA_GUIMENU_WIDGET_LISTBOX_LOCAL_FLAG_MAX_ALLOWED_ENTRIES_DEP, Asura_GUIMenu_Root::ASURA_GUIMENU_WIDGET_LISTBOX_STYLE_FLAG_MAX_ALLOWED_ENTRIES },
+    { Asura_GUIMenu_Widget_ListBox::ASURA_GUIMENU_WIDGET_LISTBOX_LOCAL_FLAG_MAX_DISPLAY_ENTRIES_DEP, Asura_GUIMenu_Root::ASURA_GUIMENU_WIDGET_LISTBOX_STYLE_FLAG_MAX_DISPLAY_ENTRIES },
+    { Asura_GUIMenu_Widget_ListBox::ASURA_GUIMENU_WIDGET_LISTBOX_LOCAL_FLAG_CONTROL_REPEAT_DEP, Asura_GUIMenu_Root::ASURA_GUIMENU_WIDGET_LISTBOX_STYLE_FLAG_CONTROL_REPEAT },
+    { Asura_GUIMenu_Widget_ListBox::ASURA_GUIMENU_WIDGET_LISTBOX_LOCAL_FLAG_FLASH_DETAILS_DEP, Asura_GUIMenu_Root::ASURA_GUIMENU_WIDGET_LISTBOX_STYLE_FLAG_FLASH_DETAILS },
+    { Asura_GUIMenu_Widget_ListBox::ASURA_GUIMENU_WIDGET_LISTBOX_LOCAL_FLAG_OFFSET_VECTOR_DEP, Asura_GUIMenu_Root::ASURA_GUIMENU_WIDGET_LISTBOX_STYLE_FLAG_OFFSET_VECTOR },
+    { 0, Asura_GUIMenu_Root::ASURA_GUIMENU_STYLE_MAX_FLAGS }
+};
 
+// data: 0x01A2EB80
+float dbg_fDragMomentum = 1.0f;
+// data: 0x01A2EB84
+float dbg_fDragFriction = 20.0f;
+// data: 0x01A2EB88
+float dbg_fMaxDragVelocity = 30.0f;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// data: 0x01A2EB8C
+bool Asura_GUIMenu_Widget_ListBox::s_bShouldUpdate = true;
+// data: 0x01BACF18
+unsigned int Asura_GUIMenu_Widget_ListBox::s_uEntryTemplateCallbackResult = 0;
+// data: 0x01BACF08
+Asura_GUIMenu_Widget_ListBoxEntry *Asura_GUIMenu_Widget_ListBoxEntry::s_pxPopulationEntry = NULL;
+// data: 0x01BACF0C
+const Asura_GUIMenu_Widget_ListBoxEntry *Asura_GUIMenu_Widget_ListBoxEntry::s_pxPopulationTemplate = NULL;
+// data: 0x01BACF10
+unsigned int Asura_GUIMenu_Widget_ListBoxEntry::s_uPopulationItem = 0;
+// data: 0x01BACF14
+bool Asura_GUIMenu_Widget_ListBoxEntry::s_bVisibileFromCallback = false;
 
 
 
