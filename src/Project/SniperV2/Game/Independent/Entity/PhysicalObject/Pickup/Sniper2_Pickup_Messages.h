@@ -49,10 +49,10 @@ class Sniper2_Message_Pickup_ClientUpdate : public Sniper2_Message_PhysicalObjec
 public:
     typedef Sniper2_Message_PhysicalObject_ClientUpdate PARENT;
     void FillPickup(const Sniper2_ServerEntity_Pickup *pxPickup);
-    const Asura_UpdateMsgData_PickupObject &GetAsuraPickupData() const;
+    // match: 0x015CA490
+    const Asura_UpdateMsgData_PickupObject &GetAsuraPickupData() const { return m_xAsuraPickupData; }
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
-
     // match: 0x015CB140
     static unsigned char GetNumFields() { return Asura_UpdateMsgData_PickupObject::GetNumFields() + PARENT::GetNumFields(); }
 private:
