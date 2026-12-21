@@ -58,6 +58,7 @@ public:
     bool AddMessage(unsigned int uSendTime, char *pcMessage, unsigned int uMessageLength);
     const Asura_Network_Buffer_Entry *GetMessageA(unsigned int uIndex) const;
     unsigned int GetNumberOfEntries() const;
+    // match: 0x01044E00
     float GetBufferUsage() const { return m_fCurrentBufferUsage; }
     float GetPeakBufferUsage(bool bReset) const;
     void CheckIntegrity() const;
@@ -71,7 +72,6 @@ private:
     /* 0x080C */ float m_fCurrentBufferUsage;
     /* 0x0810 */ mutable float m_fPeakBufferUsage;
 };
-
 // pdbx: 0x9BA0, 1 bytes
 class Asura_NetTransport_System {
     friend class Asura_NetConnection;
@@ -159,6 +159,7 @@ public:
     static unsigned int GetMaxNumberOfMachines() { return s_uMaxNumberOfMachines; }
     // match: 0x010370A0
     static unsigned int GetServerSessionID() { return s_uServerSessionID; }
+    // match: 0x010C5F50
     static void SetServerSessionID(unsigned int uServerSessionID) { s_uServerSessionID = uServerSessionID; }
     static void StartGame();
     static bool SendMessageToAddress(const void *pMessage, int iLength, Asura_NetAddress xAddress, bool bEncrypted);
@@ -269,7 +270,6 @@ private:
     static bool s_bPortSetExternally;
     static int s_iPacketHeaderSize;
 };
-
 // pdbx: 0x9BAF, 68 bytes
 class Asura_Network_MachineInfo {
 public:
@@ -288,6 +288,7 @@ public:
     // match: 0x010670A0
     void AddReceivedBytes(unsigned int uNumBytes) { m_uRecvBytes += Asura_NetTransport_System::GetPacketHeaderSize() + uNumBytes; }
     void GetNetworkBandwidthUsage(unsigned int &uSentBPS, unsigned int &uRecvBPS) const { uSentBPS = m_uSentBPS; uRecvBPS = m_uRecvBPS; }
+    // match: 0x01044FE0
     void GetPeakNetworkBandwidthUsage(unsigned int &uSentBPS, unsigned int &uRecvBPS) const { uSentBPS = m_uPeakSentBPS; uRecvBPS = m_uPeakRecvBPS; }
     void GetAndClearBytes(float fCurrentTime, unsigned int &uSent, unsigned int &uRecv);
     void IncrementNumRetries();
@@ -310,7 +311,6 @@ private:
     /* 0x003C */ unsigned int m_uNumRetries;
     /* 0x0040 */ unsigned int m_uNumAcks;
 };
-
 // pdbx: 0x9A6A, 128 bytes
 class Asura_Network_SessionInfo {
 public:
@@ -351,6 +351,7 @@ public:
     unsigned int GetPing() const { return m_uPing; }
     // match: 0x0107E8F0
     unsigned int GetServerSessionID() const { return m_uServerSessionID; }
+    // match: 0x0106D810
     float GetLastUpdateTime() const { return m_fLastUpdateTime; }
     void GetAddress(Asura_NetAddress *, unsigned short *) const;
 private:
@@ -371,7 +372,6 @@ private:
     /* 0x0039 */ unsigned char m_ucMaxPlayers;
     /* 0x003A */ wchar_t m_wszSessionName[32];
 };
-
 // match: 0x0103C8B0
 inline unsigned int Asura_Network_Buffer_Entry::GetSendTime() const { return m_uSendTime; }
 // match: 0x0103C8F0

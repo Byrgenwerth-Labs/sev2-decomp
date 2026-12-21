@@ -484,4 +484,6 @@ template <> inline const char *GetTypeDesc<Asura_Hash_ID_Wrapper>() { return "Ha
 template <> inline int GetThisType<Asura_Quat>() { return TYPE_QUAT; }
 // match: 0x00C875D0
 template <> inline const char *GetTypeDesc<Asura_Quat>() { return "Orientation"; }
+// match: 0x00C051B0
+template <> inline const char *GetTypeDesc<bool>() { return "Bool"; }
 }

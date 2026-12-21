@@ -42,7 +42,6 @@ struct Sniper_Point_FOV_Sector {
     /* 0x0014 */ Asura_Vector_3 xFOVDir2;
 };
 // vtable: 0x019ECF78
-// pdbx: 0x154FC, 928 bytes, vtable 0x019ECF78
 class Sniper2_ServerNode_SniperPoint : public Asura_ServerNode_OrientedNode {
 public:
     typedef Asura_ServerNode_OrientedNode PARENT;
@@ -81,6 +80,7 @@ protected:
 private:
     static const unsigned int uCURRENT_CHUNK_VERSION = 10;
 public:
+    // match: 0x0150EAC0
     static Asura_Entity *Create(unsigned int uGuid) { return new Sniper2_ServerNode_SniperPoint(uGuid); }
 private:
     /* 0x0050 */ int m_uNumberOfKillsAtThisPoint;

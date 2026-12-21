@@ -325,14 +325,22 @@ public:
     bool GetIsCarBackPassenger1() const;
     bool GetIsCarBackPassenger2() const;
     void SetIsTankCommander(bool bVal);
-    void SetIsTruckDriver(bool bVal);
-    void SetIsTruckFrontPassenger(bool bVal);
-    void SetIsTruckTrooper1(bool bVal);
-    void SetIsTruckTrooper2(bool bVal);
-    void SetIsTruckTrooper3(bool bVal);
-    void SetIsTruckTrooper4(bool bVal);
-    void SetIsTruckTrooper5(bool bVal);
-    void SetIsTruckTrooper6(bool bVal);
+    // match: 0x015EED60
+    void SetIsTruckDriver(bool bVal) { m_bIsTruckDriver = bVal; }
+    // match: 0x015EEDC0
+    void SetIsTruckFrontPassenger(bool bVal) { m_bIsTruckFrontPassenger = bVal; }
+    // match: 0x015EEE20
+    void SetIsTruckTrooper1(bool bVal) { m_bIsTruckTrooper1 = bVal; }
+    // match: 0x015EEE80
+    void SetIsTruckTrooper2(bool bVal) { m_bIsTruckTrooper2 = bVal; }
+    // match: 0x015EEEE0
+    void SetIsTruckTrooper3(bool bVal) { m_bIsTruckTrooper3 = bVal; }
+    // match: 0x015EEF40
+    void SetIsTruckTrooper4(bool bVal) { m_bIsTruckTrooper4 = bVal; }
+    // match: 0x015EEFA0
+    void SetIsTruckTrooper5(bool bVal) { m_bIsTruckTrooper5 = bVal; }
+    // match: 0x015EF010
+    void SetIsTruckTrooper6(bool bVal) { m_bIsTruckTrooper6 = bVal; }
     void SetIsCarDriver(bool bVal);
     void SetIsCarFrontPassenger(bool bVal);
     void SetIsCarBackPassenger1(bool bVal);
@@ -546,16 +554,12 @@ private:
     static bool s_bDoGhostImage;
     static Asura_Hashed_List<Sniper2_ServerEntity_Actor> s_xList;
 };
-
 // guess: ServerActorBVH_BBRetrievalWrapper: out-of-line functions in Sniper2_ServerEntity_Actor.cpp (1)
-// pdbx: 0x1614F, 1 bytes
 class ServerActorBVH_BBRetrievalWrapper {
 public:
     static void GetAABB(Sniper2_ServerEntity_Actor &xEntity, Asura_Bounding_Box &xAABB);
 };
-
 // guess: ServerActorBVH_Iterator: out-of-line functions in Sniper2_ServerEntity_Actor.cpp (5)
-// pdbx: 0x1614A, 16 bytes
 class ServerActorBVH_Iterator {
 public:
     ServerActorBVH_Iterator(const Asura_Hashed_List<Sniper2_ServerEntity_Actor> *pxStart);
@@ -565,11 +569,9 @@ public:
     bool Done();
     /* 0x0000 */ Asura_Hashed_List_It<Sniper2_ServerEntity_Actor> m_xCurrent;
 };
-
 // pdbx: class template explicit specialisation (1 instance in PDB)
 template <typename T> class Sniper2_EntityActorBVH_List_Callback;
 template <>
-// pdbx: 0x162C7, 16 bytes
 class Sniper2_EntityActorBVH_List_Callback<Sniper2_ServerEntity_Actor> {
 public:
     virtual ~Sniper2_EntityActorBVH_List_Callback(); // vtable +0x00
@@ -579,7 +581,6 @@ protected:
     Sniper2_EntityActorBVH_List_Callback();
     /* 0x0004 */ Asura_List<Sniper2_ServerEntity_Actor> m_xList;
 };
-
 // pdbx: class template explicit specialisation (1 instance in PDB)
 template <typename T> class Sniper2_EntityActorBVH_AABB_List_Callback;
 template <>
@@ -593,8 +594,10 @@ protected:
     /* 0x0010 */ Asura_Bounding_Box m_xAABB;
     /* 0x0028 */ unsigned int m_uIgnoreGuid;
 };
-
 // match: 0x01467910
 inline void Sniper2_ServerEntity_Actor::SetGS2CalledKill() { m_bGS2CalledKill = true; }
 // match: 0x0148FC80
 inline void Sniper2_ServerEntity_Actor::SetPlayerGS2Finished() { m_bPlayerGS2Finished = true; }
+
+// match: 0x01488870
+inline bool Sniper2_ServerEntity_Actor::IsAiming() const { return m_bAiming; }

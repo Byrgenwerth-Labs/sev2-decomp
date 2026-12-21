@@ -51,7 +51,6 @@ public:
 
     int GetAttractRangePreference() const;
 
-
     const Asura_Blueprint_Reference &GetSpecificBlueprintRef() const;
     void SetAttractedGuid(const unsigned int uAttractedGuid);
     unsigned int GetAttractedGuid() const;
@@ -80,6 +79,7 @@ private:
     /* 0x002C */ unsigned int m_uEnRouteBTHashID;
     /* 0x0030 */ bool m_bUsingBespokeEnRouteBT;
 public:
+    // match: 0x0161B0D0
     float GetAttractRange() const { return m_fAttractRange; }
     // match: 0x0161B110
     int GetAttractType() const { return m_iAttractType; }

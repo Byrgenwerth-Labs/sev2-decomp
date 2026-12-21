@@ -480,17 +480,16 @@ inline const void *Asura_Message::GetData() const
 
 
 
-
 // match: 0x00D70630
 inline unsigned int Asura_Message::GetDataSize() const
 {
     return m_uDataSize;
 }
-
 inline void Asura_Message::SetMsgID(unsigned short usMsgID)
 {
     m_usMsgID = usMsgID;
 }
+// match: 0x00BCA6C0
 inline unsigned short Asura_Message::GetMsgID() const
 {
     return m_usMsgID;
@@ -500,6 +499,7 @@ inline void Asura_Message::SetEntityClassification(unsigned short usEntityClassi
 {
     m_usEntityClassification = usEntityClassification;
 }
+// match: 0x00D6DCB0
 inline unsigned short Asura_Message::GetEntityClassification() const
 {
     return m_usEntityClassification;

@@ -3410,6 +3410,469 @@ static int test_claim_slots(void) {
     return 0;
 }
 
+/* ---- --claim --make-room: room above a definition, a blank line below taken out ------------------------------- */
+
+static u32 room_pdb_50(void *arg, u32 va, const char **name) {
+    (void)arg;
+    *name = "Ma";
+    return va == 0x00402000 ? 50 : 0;
+}
+
+static u32 room_pdb_34(void *arg, u32 va, const char **name) {
+    (void)arg;
+    *name = "Ma";
+    return va == 0x00402000 ? 34 : 0;
+}
+
+static int test_claim_room(void) {
+    /* the line sensitivity of a line's code */
+    StrMap types = {0};
+    smap_set(&types, "PARENT", 1);
+    char *s = NULL;
+    CHECK_STR(s = claim_line_sensitive("    x = new Foo;", NULL), "`new`");
+    free(s);
+    CHECK_STR(s = claim_line_sensitive("ASURA_ASSERT (a, b);", NULL), "`ASURA_ASSERT(`");
+    free(s);
+    CHECK_STR(s = claim_line_sensitive("Log(__FILE__, __LINE__);", NULL), "`__FILE__`");
+    free(s);
+    CHECK_STR(s = claim_line_sensitive("Foo() : PARENT(1) {}", NULL), "`PARENT(`");
+    free(s);
+    CHECK(claim_line_sensitive("Foo() : PARENT(1) {}", &types) == NULL);
+    CHECK(claim_line_sensitive("int renew = NULL; float f = 1.0E5f; T(x);", NULL) == NULL);
+    smap_free(&types);
+
+    static const char src[] =
+        "#pragma once\r\n"                                    /* 1 */
+        "class Foo {\r\n"                                     /* 2 */
+        "public:\r\n"                                         /* 3 */
+        "    typedef Bar PARENT;\r\n"                         /* 4 */
+        "    int A() const { return m_a; }\r\n"               /* 5: e0, NOROOM: below 19 moves 18; nothing above */
+        "    int B() const { return m_b; }\r\n"               /* 6: e1, takes 14 below (10 is in C's body) */
+        "    void C()\r\n"                                    /* 7 */
+        "    {\r\n"                                           /* 8 */
+        "        int x = 0;\r\n"                              /* 9 */
+        "\r\n"                                                /* 10 */
+        "        m_a = x;\r\n"                                /* 11 */
+        "    }\r\n"                                           /* 12 */
+        "    Foo() : PARENT(1) {}\r\n"                        /* 13: a typedef, not a macro */
+        "\r\n"                                                /* 14 */
+        "    int D() const { return m_d; }\r\n"               /* 15 */
+        "};\r\n"                                              /* 16 */
+        "int Ga() { return 1; }\r\n"                          /* 17: e2, NOROOM: 18 below, Foo's head above */
+        "int Gb() { ASURA_ASSERT(g, \"g\"); return 2; }\r\n"  /* 18 */
+        "\r\n"                                                /* 19 */
+        "int Ha() { return 0; }\r\n"                          /* 20 */
+        "int Hb() { return 1; }\r\n"                          /* 21: e3, on its PDB line: takes 19 above */
+        "int Hc() { return 2; }\r\n"                          /* 22: e4, Hb above: takes 35 below */
+        "\r\n"                                                /* 23 */
+        "int Ka() { return 0; }\r\n"                          /* 24 */
+        "int Kb() { return 1; }\r\n"                          /* 25: e5, takes 23 above */
+        "#if BAR\r\n"                                         /* 26 */
+        "int Kc() { return 3; }\r\n"                          /* 27 */
+        "\r\n"                                                /* 28 */
+        "#endif\r\n"                                          /* 29 */
+        "\r\n"                                                /* 30 */
+        "int Lz() { return 9; }\r\n"                          /* 31 */
+        "int La() { return 0; }\r\n"                          /* 32: e6, takes 30 above (1 line, not 3 below) */
+        "// match: 0x00402000\r\n"                            /* 33 */
+        "int Ma() { return 1; }\r\n"                          /* 34 */
+        "\r\n"                                                /* 35 */
+        "int Na() { return 0; }\r\n"                          /* 36 */
+        "int Nb() { return 1; } // match: 0x00401070\r\n";    /* 37: e7, the end of the file (a tie) */
+    RoomEdit e[8];
+    memset(e, 0, sizeof e);
+    static const struct {
+        u32 va, top, pdb_line;
+        const char *name, *indent;
+    } SPEC[8] = {
+        {0x00401000, 5, 40, "Foo::A", "    "}, {0x00401010, 6, 20, "Foo::B", "    "}, {0x00401020, 17, 50, "Ga", ""},
+        {0x00401030, 21, 21, "Hb", ""},         {0x00401040, 22, 60, "Hc", ""},         {0x00401050, 25, 70, "Kb", ""},
+        {0x00401060, 32, 75, "La", ""},         {0x00401070, 37, 90, "Nb", ""},
+    };
+    for (size_t k = 0; k < 8; k++) {
+        e[k].va = SPEC[k].va;
+        e[k].top = e[k].def_line = e[k].first_line = SPEC[k].top;
+        e[k].pdb_line = SPEC[k].pdb_line;
+        e[k].pdb_name = SPEC[k].name;
+        e[k].has_nparams = true;
+        e[k].indent = SPEC[k].indent;
+    }
+    RoomFunc funcs[1] = {{27, 80, "Kc"}};
+    size_t out_len = 0;
+    char *out = claim_room_text("t.h", src, sizeof src - 1, e, 8, funcs, 1, room_pdb_50, NULL, &out_len);
+    /* no blank line left in the class body: the one after it (19) would move the assert on line 18, and nothing is
+     * above the class */
+    CHECK(!e[0].applied && e[0].why &&
+          strstr(e[0].why, "below: line 18 would move and holds `ASURA_ASSERT(` (__LINE__); above: no blank line "
+                           "above it in its class body, which opens on line 2, nor before it, up to the start of the "
+                           "file"));
+    CHECK(e[1].applied && e[1].blank == 14 && !e[1].above && e[1].moved == 8);
+    CHECK(!e[2].applied && e[2].why && strstr(e[2].why, "below: line 18 would move and holds `ASURA_ASSERT(`") &&
+          strstr(e[2].why, "; above: no blank line above it in its scope after the class head on line 2"));
+    /* on its PDB line: below would move it off; above, it stays */
+    CHECK(e[3].applied && e[3].blank == 19 && e[3].above && e[3].moved == 1);
+    /* above would move Hb off its PDB line: below, past the blank lines taken above by Kb and La */
+    CHECK(e[4].applied && e[4].blank == 35 && !e[4].above && e[4].moved == 13);
+    CHECK(e[5].applied && e[5].blank == 23 && e[5].above && e[5].moved == 1);
+    /* the direction that moves fewer lines: 1 above, 3 below */
+    CHECK(e[6].applied && e[6].blank == 30 && e[6].above && e[6].moved == 1);
+    /* a tie (1 line each way): below, the end of the file; the trailing annotation is taken off */
+    CHECK(e[7].applied && e[7].blank == 0 && !e[7].above && e[7].moved == 1 && e[7].stripped == 37);
+    StrList after = str_split_lines(out, out_len);
+    static const char *const WANT[38] = {
+        "#pragma once", "class Foo {", "public:", "    typedef Bar PARENT;", "    int A() const { return m_a; }",
+        "    // match: 0x00401010", "    int B() const { return m_b; }", "    void C()", "    {", "        int x = 0;", "",
+        "        m_a = x;", "    }", "    Foo() : PARENT(1) {}", "    int D() const { return m_d; }", "};",
+        "int Ga() { return 1; }", "int Gb() { ASURA_ASSERT(g, \"g\"); return 2; }", "int Ha() { return 0; }",
+        "// match: 0x00401030", "int Hb() { return 1; }", "// match: 0x00401040", "int Hc() { return 2; }",
+        "int Ka() { return 0; }", "// match: 0x00401050", "int Kb() { return 1; }", "#if BAR", "int Kc() { return 3; }",
+        "", "#endif", "int Lz() { return 9; }", "// match: 0x00401060", "int La() { return 0; }",
+        "// match: 0x00402000", "int Ma() { return 1; }", "int Na() { return 0; }", "// match: 0x00401070",
+        "int Nb() { return 1; }",
+    };
+    CHECK_U64(after.len, 38);
+    for (size_t i = 0; i < after.len && i < 38; i++) CHECK_STR(after.data[i], WANT[i]);
+    CHECK(strstr(out, "    // match: 0x00401010\r\n    int B()") != NULL); /* the file's line ending */
+    strlist_free(&after);
+    free(out);
+    for (size_t k = 0; k < 8; k++) {
+        free(e[k].why);
+        e[k].why = NULL;
+    }
+
+    /* Ma on its PDB line: La's room above leaves it there; Hc's room would move Ma (below) or Hb (above) off */
+    out = claim_room_text("t.h", src, sizeof src - 1, e, 8, funcs, 1, room_pdb_34, NULL, &out_len);
+    CHECK(e[6].applied && e[6].blank == 30 && e[6].above);
+    CHECK(!e[4].applied && e[4].why &&
+          strstr(e[4].why, "below: it would move Ma off its PDB line 34; above: it would move Hb off its PDB line 21"));
+    CHECK(e[5].applied && e[5].blank == 23 && e[5].above);
+    free(out);
+    for (size_t k = 0; k < 8; k++) free(e[k].why);
+
+    /* a class body without a blank line: the blank line just after it, unless an #include, a class head or the end of
+     * the enclosing scope comes first, or just before its head; a namespace body is not a class body */
+    static const char outside[] =
+        "class P {\n"                          /* 1 */
+        "public:\n"                            /* 2 */
+        "    int Pa() const { return 1; }\n"   /* 3: o0, NOROOM: 5 taken by o1, then Q's head; nothing above */
+        "};\n"                                 /* 4 */
+        "\n"                                   /* 5 */
+        "class Q {\n"                          /* 6 */
+        "public:\n"                            /* 7 */
+        "    int Qa() const { return 1; }\n"   /* 8: o1, the #include on 10 below: takes 5 above */
+        "};\n"                                 /* 9 */
+        "#include \"x.h\"\n"                   /* 10 */
+        "\n"                                   /* 11 */
+        "struct R {\n"                         /* 12 */
+        "    int Ra() const { return 1; }\n"   /* 13: o2, the class head on 20 below (17 is in a body): takes 11 */
+        "};\n"                                 /* 14 */
+        "inline int Rf()\n"                    /* 15 */
+        "{\n"                                  /* 16 */
+        "\n"                                   /* 17 */
+        "    return 0;\n"                      /* 18 */
+        "}\n"                                  /* 19 */
+        "class S {\n"                          /* 20 */
+        "    int Sa() const { return 1; }\n"   /* 21: o3, takes 24, moving Sb (R's head above) */
+        "}; inline int Sb() { return 2; }\n"   /* 22 */
+        "inline int Sc() { return 3; }\n"      /* 23 */
+        "\n"                                   /* 24 */
+        "namespace N {\n"                      /* 25 */
+        "    int Na() { return 1; }\n"         /* 26: o4, NOROOM: a namespace */
+        "}\n"                                  /* 27 */
+        "\n"                                   /* 28 */
+        "class T { public:\n"                  /* 29 */
+        "    int Ta() const { return 1; }\n"   /* 30: o5, Tb on its PDB line 32 below: takes 28 above */
+        "};\n"                                 /* 31 */
+        "inline int Tb() { return 2; }\n"      /* 32 */
+        "\n";                                  /* 33 */
+    RoomEdit o[6];
+    memset(o, 0, sizeof o);
+    static const u32 TOPS[6] = {3, 8, 13, 21, 26, 30};
+    static const char *const NAMES[6] = {"P::Pa", "Q::Qa", "R::Ra", "S::Sa", "N::Na", "T::Ta"};
+    for (size_t k = 0; k < 6; k++) {
+        o[k].va = 0x00501000 + (u32)k * 0x10;
+        o[k].top = o[k].def_line = o[k].first_line = TOPS[k];
+        o[k].pdb_line = 100;
+        o[k].pdb_name = NAMES[k];
+        o[k].has_nparams = true;
+        o[k].indent = "    ";
+    }
+    RoomFunc ofuncs[2] = {{23, 40, "Sc"}, {32, 32, "Tb"}};
+    out = claim_room_text("o.h", outside, sizeof outside - 1, o, 6, ofuncs, 2, NULL, NULL, &out_len);
+    CHECK(!o[0].applied && o[0].why &&
+          strstr(o[0].why, "below: no blank line below it in its class body, which closes on line 4, nor after it "
+                           "before the class head on line 6; above: no blank line above it in its class body, which "
+                           "opens on line 1, nor before it, up to the start of the file"));
+    CHECK(o[1].applied && o[1].blank == 5 && o[1].above && o[1].moved == 2);
+    CHECK(o[2].applied && o[2].blank == 11 && o[2].above && o[2].moved == 1);
+    CHECK(o[3].applied && o[3].blank == 24 && !o[3].above && o[3].moved == 3);
+    CHECK(!o[4].applied && o[4].why &&
+          strstr(o[4].why, "below: no blank line below it in its scope, which closes on line 27; above: no blank line "
+                           "above it in its scope, which opens on line 25"));
+    CHECK(o[5].applied && o[5].blank == 28 && o[5].above && o[5].moved == 1);
+    after = str_split_lines(out, out_len);
+    static const char *const OWANT[33] = {
+        "class P {", "public:", "    int Pa() const { return 1; }", "};", "class Q {", "public:",
+        "    // match: 0x00501010", "    int Qa() const { return 1; }", "};", "#include \"x.h\"", "struct R {",
+        "    // match: 0x00501020", "    int Ra() const { return 1; }", "};", "inline int Rf()", "{", "",
+        "    return 0;", "}", "class S {", "    // match: 0x00501030", "    int Sa() const { return 1; }",
+        "}; inline int Sb() { return 2; }", "inline int Sc() { return 3; }", "namespace N {",
+        "    int Na() { return 1; }", "}", "class T { public:", "    // match: 0x00501050",
+        "    int Ta() const { return 1; }", "};", "inline int Tb() { return 2; }", "",
+    };
+    CHECK_U64(after.len, 33);
+    for (size_t i = 0; i < after.len && i < 33; i++) CHECK_STR(after.data[i], OWANT[i]);
+    strlist_free(&after);
+    free(out);
+    for (size_t k = 0; k < 6; k++) free(o[k].why);
+
+    /* an #include stops the search both ways */
+    static const char incl[] = "class Q {\n"                         /* 1 */
+                               "    int Qa() const { return 1; }\n"  /* 2 */
+                               "};\n"                                /* 3 */
+                               "#include \"x.h\"\n"                  /* 4 */
+                               "\n"                                  /* 5 */
+                               "#include \"y.h\"\n"                  /* 6 */
+                               "int F() { return 0; }\n"             /* 7 */
+                               "int G() { return 1; }\n";            /* 8 */
+    RoomEdit q[2];
+    memset(q, 0, sizeof q);
+    q[0] = (RoomEdit){.va = 0x00502000, .top = 2, .def_line = 2, .first_line = 2, .pdb_line = 100,
+                      .pdb_name = "Q::Qa", .indent = "    "};
+    q[1] = (RoomEdit){.va = 0x00502010, .top = 8, .def_line = 8, .first_line = 8, .pdb_line = 8,
+                      .pdb_name = "G", .indent = ""};
+    out = claim_room_text("q.h", incl, sizeof incl - 1, q, 2, NULL, 0, NULL, NULL, &out_len);
+    CHECK(!q[0].applied && q[0].why &&
+          strstr(q[0].why, "below: no blank line below it in its class body, which closes on line 3, nor after it "
+                           "before line 4 (`#include \"x.h\"`); above: no blank line above it in its class body, which "
+                           "opens on line 1, nor before it, up to the start of the file"));
+    CHECK(!q[1].applied && q[1].why &&
+          strstr(q[1].why, "below: it is on its PDB line 8; above: no blank line above it in its scope after line 6 "
+                           "(`#include \"y.h\"`)"));
+    CHECK(out_len == sizeof incl - 1 && memcmp(out, incl, out_len) == 0);
+    free(out);
+    for (size_t k = 0; k < 2; k++) free(q[k].why);
+
+    /* a class head with members on its line is not part of the definition below it */
+    static const char head[] = "\nclass X { public:\n    X() {}\n};\n";
+    StrList lines = str_split_lines(head, sizeof head - 1);
+    u32 def = 0, slot = 0;
+    char *why = NULL;
+    CHECK(!claim_find_slot(&lines, 3, &def, &slot, &why) && def == 3 && why && strstr(why, "line 2 is not blank"));
+    free(why);
+    strlist_free(&lines);
+    return 0;
+}
+
+/* --make-room, the room above a definition: the definition stays, the lines between move up by one */
+static u32 room_above_fb_line;
+
+static u32 room_pdb_fb(void *arg, u32 va, const char **name) {
+    (void)arg;
+    *name = "Fb";
+    return va == 0x00600100 ? room_above_fb_line : 0;
+}
+
+static int test_claim_room_above(void) {
+    static const char up[] =
+        "#pragma once\n"                                        /* 1 */
+        "#include \"a.h\"\n"                                    /* 2 */
+        "class U {\n"                                           /* 3 */
+        "public:\n"                                             /* 4 */
+        "    int Ua() const { return 1; }\n"                    /* 5: u0, NOROOM: V's head below, the #include above */
+        "};\n"                                                  /* 6 */
+        "\n"                                                    /* 7 */
+        "// V's comment\n"                                      /* 8 */
+        "template <class T>\n"                                  /* 9 */
+        "class V : public U {\n"                                /* 10 */
+        "public:\n"                                             /* 11 */
+        "    int Va() const { return 1; }\n"                    /* 12: u1, takes 7, before V's head (8..11 move) */
+        "};\n"                                                  /* 13 */
+        "#include \"b.h\"\n"                                    /* 14 */
+        "\n"                                                    /* 15 */
+        "int Fa() { return 0; }\n"                              /* 16 */
+        "// match: 0x00600100\n"                                /* 17 */
+        "\n"                                                    /* 18: among the annotation's lines */
+        "int Fb() { return 1; } // match: 0x00700020\n"         /* 19 */
+        "int Fc() { return 2; }\n"                              /* 20: u2, takes 15 (16..19 move) */
+        "int Fd() { ASURA_ASSERT(1); return 3; }\n"             /* 21 */
+        "\n"                                                    /* 22 */
+        "int Ga() { return 0; }\n"                              /* 23 */
+        "int Gb() { return 1; }\n"                              /* 24: on its PDB line */
+        "int Gc() { return 2; }\n"                              /* 25: u3, NOROOM: Gd below, Gb above */
+        "int Gd() { return NEW_ITEM(1); }\n"                    /* 26 */
+        "\n"                                                    /* 27 */
+        "int Ha() { return 0; }\n"                              /* 28: above its PDB line 40 */
+        "int Hb() { return 1; }\n"                              /* 29: u4, NOROOM: Hc below, Ha above */
+        "int Hc() { int *p = new int(2); return *p; }\n"        /* 30 */
+        "\n"                                                    /* 31 */
+        "#if FOO\n"                                             /* 32 */
+        "int Ma() { return 0; }\n"                              /* 33 */
+        "int Mb() { return 1; }\n"                              /* 34: u5, NOROOM: its #if branch both ways */
+        "#endif\n"                                              /* 35 */
+        "\n"                                                    /* 36 */
+        "Foo::Foo()\n"                                          /* 37 */
+        "    : m_a(0)\n"                                        /* 38 */
+        "\n"                                                    /* 39: inside Foo::Foo's head */
+        "{\n"                                                   /* 40 */
+        "}\n"                                                   /* 41 */
+        "int Nb() { return 1; }\n"                              /* 42: u6, takes 36 (37..41 move) */
+        "int Nc() { ASURA_ASSERT(2); return 0; }\n"             /* 43 */
+        "class X {\n"                                           /* 44 */
+        "public:\n"                                             /* 45 */
+        "    int Xa();\n"                                       /* 46 */
+        "\n"                                                    /* 47 */
+        "    int Xb() const { return 1; }\n"                    /* 48 */
+        "    int Xc() const { return 2; }\n"                    /* 49: u7, takes 47 in its class body */
+        "};\n"                                                  /* 50 */
+        "class Y {\n"                                           /* 51 */
+        "};\n";                                                 /* 52 */
+    static const u32 TOPS[8] = {5, 12, 20, 25, 29, 34, 42, 49};
+    static const char *const NAMES[8] = {"U::Ua", "V::Va", "Fc", "Gc", "Hb", "Mb", "Nb", "X::Xc"};
+    RoomEdit u[8];
+    memset(u, 0, sizeof u);
+    for (size_t k = 0; k < 8; k++) {
+        u[k].va = 0x00700000 + (u32)k * 0x10;
+        u[k].top = u[k].def_line = u[k].first_line = TOPS[k];
+        u[k].pdb_line = 100;
+        u[k].pdb_name = NAMES[k];
+        u[k].has_nparams = true;
+        u[k].indent = TOPS[k] == 5 || TOPS[k] == 12 || TOPS[k] == 49 ? "    " : "";
+    }
+    RoomFunc funcs[2] = {{24, 24, "Gb"}, {28, 40, "Ha"}};
+    room_above_fb_line = 10; /* Fb below its PDB line: it may move up */
+    size_t out_len = 0;
+    char *out = claim_room_text("u.h", up, sizeof up - 1, u, 8, funcs, 2, room_pdb_fb, NULL, &out_len);
+    CHECK(!u[0].applied && u[0].why &&
+          strstr(u[0].why, "below: no blank line below it in its class body, which closes on line 6, nor after it "
+                           "before the class head on line 9; above: no blank line above it in its class body, which "
+                           "opens on line 3, nor before it after line 2 (`#include \"a.h\"`)"));
+    CHECK(u[1].applied && u[1].blank == 7 && u[1].above && u[1].moved == 4);
+    CHECK(u[2].applied && u[2].blank == 15 && u[2].above && u[2].moved == 4 && u[2].stripped == 19);
+    CHECK(!u[3].applied && u[3].why &&
+          strstr(u[3].why, "below: line 26 would move and holds `NEW_ITEM(` (__LINE__); above: it would move Gb off "
+                           "its PDB line 24"));
+    CHECK(!u[4].applied && u[4].why &&
+          strstr(u[4].why, "below: line 30 would move and holds `new` (__LINE__); above: it would move Ha further "
+                           "above its PDB line 40"));
+    CHECK(!u[5].applied && u[5].why &&
+          strstr(u[5].why, "below: no blank line below it in its preprocessor branch, which ends on line 35 "
+                           "(`#endif`); above: no blank line above it in its preprocessor branch, which starts on "
+                           "line 32 (`#if FOO`)"));
+    CHECK(u[6].applied && u[6].blank == 36 && u[6].above && u[6].moved == 5);
+    CHECK(u[7].applied && u[7].blank == 47 && u[7].above && u[7].moved == 1);
+    StrList after = str_split_lines(out, out_len);
+    static const char *const WANT[52] = {
+        "#pragma once", "#include \"a.h\"", "class U {", "public:", "    int Ua() const { return 1; }", "};",
+        "// V's comment", "template <class T>", "class V : public U {", "public:", "    // match: 0x00700010",
+        "    int Va() const { return 1; }", "};", "#include \"b.h\"", "int Fa() { return 0; }",
+        "// match: 0x00600100", "", "int Fb() { return 1; }", "// match: 0x00700020", "int Fc() { return 2; }",
+        "int Fd() { ASURA_ASSERT(1); return 3; }", "", "int Ga() { return 0; }", "int Gb() { return 1; }",
+        "int Gc() { return 2; }", "int Gd() { return NEW_ITEM(1); }", "", "int Ha() { return 0; }",
+        "int Hb() { return 1; }", "int Hc() { int *p = new int(2); return *p; }", "", "#if FOO",
+        "int Ma() { return 0; }", "int Mb() { return 1; }", "#endif", "Foo::Foo()", "    : m_a(0)", "", "{", "}",
+        "// match: 0x00700060", "int Nb() { return 1; }", "int Nc() { ASURA_ASSERT(2); return 0; }", "class X {",
+        "public:", "    int Xa();", "    int Xb() const { return 1; }", "    // match: 0x00700070",
+        "    int Xc() const { return 2; }", "};", "class Y {", "};",
+    };
+    CHECK_U64(after.len, 52);
+    for (size_t i = 0; i < after.len && i < 52; i++) CHECK_STR(after.data[i], WANT[i]);
+    strlist_free(&after);
+    free(out);
+    for (size_t k = 0; k < 8; k++) {
+        free(u[k].why);
+        u[k].why = NULL;
+    }
+
+    /* Fb on its PDB line: Fc's room above would move it off */
+    room_above_fb_line = 19;
+    out = claim_room_text("u.h", up, sizeof up - 1, u, 8, funcs, 2, room_pdb_fb, NULL, &out_len);
+    CHECK(!u[2].applied && u[2].why &&
+          strstr(u[2].why, "below: line 21 would move and holds `ASURA_ASSERT(` (__LINE__); above: it would move Fb "
+                           "off its PDB line 19"));
+    CHECK(u[2].stripped == 0 && strstr(out, "int Fb() { return 1; } // match: 0x00700020\n") != NULL);
+    CHECK(u[1].applied && u[6].applied && u[7].applied);
+    free(out);
+    for (size_t k = 0; k < 8; k++) free(u[k].why);
+
+    /* trailing `// match:` comments: read, and taken off the definition's lines when its annotation is written */
+    CHECK_U64(claim_trailing_va("int f() { return 1; } // match: 0x00401000"), 0x00401000);
+    CHECK_U64(claim_trailing_va("}// match: 0x01419DE0"), 0x01419DE0);
+    CHECK_U64(claim_trailing_va("    float operator[](unsigned int) const;    // match: 0x0101eb80"), 0x0101EB80);
+    CHECK_U64(claim_trailing_va("    // match: 0x00401000"), 0);
+    CHECK_U64(claim_trailing_va("const char *s = \"// match: 0x00401000\";"), 0);
+    CHECK_U64(claim_trailing_va("int f(); // match: 0x00401000 (old)"), 0);
+    CHECK_U64(claim_trailing_va("int f(); // matches 0x00401000"), 0);
+    static const char cl[] =
+        "\r\n"                                                  /* 1: 0x00401000's slot */
+        "int F() { return 1; } // match: 0x00401000\r\n"        /* 2 */
+        "\r\n"                                                  /* 3: 0x00401010's slot */
+        "int G() { return 2; }  // match: 0x00409990\r\n";      /* 4: another address: kept */
+    ClaimEdit ce[2];
+    memset(ce, 0, sizeof ce);
+    ce[0] = (ClaimEdit){.va = 0x00401000, .slot = 1, .def_line = 2, .pdb_name = "F", .first_line = 2};
+    ce[1] = (ClaimEdit){.va = 0x00401010, .slot = 3, .def_line = 4, .pdb_name = "G", .first_line = 4};
+    out = claim_apply_text("c.cpp", cl, sizeof cl - 1, ce, 2, &out_len);
+    CHECK(ce[0].applied && ce[0].stripped == 2 && ce[1].applied && ce[1].stripped == 0);
+    static const char cl_want[] = "// match: 0x00401000\r\n"
+                                  "int F() { return 1; }\r\n"
+                                  "// match: 0x00401010\r\n"
+                                  "int G() { return 2; }  // match: 0x00409990\r\n";
+    CHECK(out_len == sizeof cl_want - 1 && memcmp(out, cl_want, out_len) == 0);
+    free(out);
+    for (size_t k = 0; k < 2; k++) free(ce[k].why);
+    return 0;
+}
+
+/* ---- --missing-inlines: where a header declares or defines a function ---------------------------------------- */
+
+static int test_inline_find(void) {
+    static const char src[] =
+        "class Foo {\n"                                       /* 1 */
+        "public:\n"                                           /* 2 */
+        "    void Bar(int a);\n"                              /* 3 */
+        "    int Baz() const { return 1; }\n"                 /* 4 */
+        "    void Over(int a);\n"                             /* 5 */
+        "    void Over(int a, int b);\n"                      /* 6 */
+        "    bool operator==(const Foo &x) const;\n"          /* 7 */
+        "    ~Foo() { }\n"                                    /* 8 */
+        "    void Call() { Zed(1); }\n"                       /* 9 */
+        "};\n"                                                /* 10 */
+        "inline void Foo::Qux(int a, Asura_Pair<int, int> b)\n" /* 11 */
+        "{\n"                                                 /* 12 */
+        "}\n"                                                 /* 13 */
+        "template <typename T> struct Tpl {\n"                /* 14 */
+        "    T Get() const { return T(); }\n"                 /* 15 */
+        "    virtual void Pure() = 0;\n"                      /* 16 */
+        "};\n";                                               /* 17 */
+    StrList lines = str_split_lines(src, sizeof src - 1);
+    InlineFind f;
+    inline_find(&lines, "Foo::Bar", true, 1, &f);
+    CHECK(f.state == INL_DECLARED && f.line == 3 && f.class_open == 1 && f.class_close == 10);
+    inline_find(&lines, "Foo::Baz", true, 0, &f);
+    CHECK(f.state == INL_DEFINED && f.line == 4 && f.close_line == 4);
+    inline_find(&lines, "Foo::Over", true, 2, &f);
+    CHECK(f.state == INL_DECLARED && f.line == 6);
+    inline_find(&lines, "Foo::Over", true, 3, &f);
+    CHECK(f.state == INL_LACKS && f.class_open == 1);
+    inline_find(&lines, "Foo::operator==", true, 1, &f);
+    CHECK(f.state == INL_DECLARED && f.line == 7);
+    inline_find(&lines, "Foo::~Foo", true, 0, &f);
+    CHECK(f.state == INL_DEFINED && f.line == 8);
+    inline_find(&lines, "Foo::Zed", false, 0, &f); /* a call in a member's body is not a declaration */
+    CHECK(f.state == INL_LACKS);
+    inline_find(&lines, "Foo::Qux", true, 2, &f);
+    CHECK(f.state == INL_DEFINED && f.line == 11 && f.close_line == 13);
+    inline_find(&lines, "Tpl<int>::Get", true, 0, &f);
+    CHECK(f.state == INL_DEFINED && f.line == 15 && f.class_open == 14 && f.class_close == 17);
+    inline_find(&lines, "Tpl<int>::Pure", true, 0, &f);
+    CHECK(f.state == INL_DECLARED && f.line == 16);
+    inline_find(&lines, "Other::Thing", false, 0, &f);
+    CHECK(f.state == INL_LACKS && f.class_open == 0);
+    strlist_free(&lines);
+    return 0;
+}
+
 static int run_tests(int argc, char **argv) {
     (void)argc;
     (void)argv;
@@ -3581,6 +4044,9 @@ static int run_tests(int argc, char **argv) {
     if (test_line_table_comparison(dir)) return 1;
     if (test_multi_vtable_annotations(dir)) return 1;
     if (test_claim_slots()) return 1;
+    if (test_claim_room()) return 1;
+    if (test_claim_room_above()) return 1;
+    if (test_inline_find()) return 1;
     test_crc_solver();
     return 0;
 }

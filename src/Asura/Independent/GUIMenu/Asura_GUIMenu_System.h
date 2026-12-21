@@ -341,6 +341,7 @@ public:
     static void DispatchMessageA(Asura_GUIMenu_Root *pxRoot, unsigned int uFrom, unsigned int uActionType, unsigned int uWidgetType, unsigned int uData);
     static void DispatchMessageA(unsigned int uTo, unsigned int uFrom, unsigned int uActionType, unsigned int uWidgetType, unsigned int uData);
     static bool IsRenderingFunctionalInfo() { return s_bRenderFunctionalInfo; }
+    // match: 0x00F9BC90
     static void RequestCreationOfRenderTarget() { s_bNeedToUseRenderTarget = true; }
     static Asura_GUIMenu_RenderTargetData *GetRenderTarget();
     static void DestroyRenderTarget();
@@ -425,7 +426,6 @@ private:
     static int s_iOldCursorX;
     static int s_iOldCursorY;
 };
-
 // guess: Asura_GUIMenu_Debug_Event_Log: out-of-line functions in Asura_GUIMenu_System.cpp (2)
 // pdbx: 0x1DBCE, 1 bytes
 class Asura_GUIMenu_Debug_Event_Log {

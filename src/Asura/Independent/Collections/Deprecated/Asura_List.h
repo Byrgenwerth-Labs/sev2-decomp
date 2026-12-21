@@ -79,10 +79,10 @@ public:
     }
     // match: 0x00CD7AF0
     static unsigned int GetMemoryElementSize() { return sizeof(Asura_List_Node<T>); }
+    // match: 0x00CD67D0
     static void SetMemorySupplyFunction(void *(__cdecl *pMemSupplyFuncPtr)()) { s_pMemSupplyFuncPtr = pMemSupplyFuncPtr; }
+    // match: 0x00CD6810
     static void SetMemoryReturnFunction(void (__cdecl *pMemReturnFuncPtr)(void *)) { s_pMemReturnFuncPtr = pMemReturnFuncPtr; }
-
-
 
 
 
