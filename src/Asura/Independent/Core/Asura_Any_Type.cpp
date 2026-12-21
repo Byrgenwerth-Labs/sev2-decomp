@@ -112,6 +112,7 @@ void Asura_Any_Type::InitialiseToType(const Asura_Any_Types::Type eType)
 
 
     case Asura_Any_Types::TYPE_QUAT: *this = Asura_Maths::IdentityQuat; break;
+
     case Asura_Any_Types::TYPE_ENUM_WRAPPER:
         {
             Asura_Enum_Wrapper xEnumWrapper;
@@ -123,9 +124,8 @@ void Asura_Any_Type::InitialiseToType(const Asura_Any_Types::Type eType)
     case Asura_Any_Types::TYPE_ARRAY:
         *this = Asura_Collection_Vector<Asura_Any_Type>();
 
-
-
-
+    default:
+        break;
 
 
 
@@ -219,7 +219,6 @@ void Asura_Any_Type::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
                 break;
             }
 
-
         case Asura_Any_Types::TYPE_USHORT:
             {
                 unsigned short usValue;
@@ -250,14 +249,14 @@ void Asura_Any_Type::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
                 xStream >> uHashID;
                 unsigned int uResourceType;
                 xStream >> uResourceType;
-                if (uVersion == 0u &&
-
-
-                    uResourceType == 1u)
+                if (uVersion == 0u)
                 {
-                    uResourceType = static_cast<unsigned int>(ASURA_HASH_RT_DIALOGUEEVENT);
-                }
 
+                    if (uResourceType == 1u)
+                    {
+                        uResourceType = static_cast<unsigned int>(ASURA_HASH_RT_DIALOGUEEVENT);
+                    }
+                }
 
                 m_pxAnyBase = Any<Asura_Hash_ID_Wrapper>::Create(Asura_Hash_ID_Wrapper(uHashID, static_cast<Asura_HashID_ResourceType>(uResourceType)));
                 break;
@@ -281,6 +280,7 @@ void Asura_Any_Type::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
                 m_pxAnyBase = Any<Asura_GuidAndUserData>::Create(xGuidAndType);
                 break;
             }
+
 
 
 
@@ -327,7 +327,6 @@ void Asura_Any_Type::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 
             ASURA_ASSERT(false, "Asura_Any_Type::ReadFromChunkStream - type not recognised");
         }
-
 
     }
     else
@@ -452,6 +451,7 @@ void Asura_Any_Type::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 
 
 
+
     case Asura_Any_Types::TYPE_QUAT:
         {
             Asura_Quat xQuat;
@@ -497,7 +497,6 @@ void Asura_Any_Type::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
     }
 
 }
-
 
 // match: 0x00C83CA0
 void Asura_Any_Type::AppendToString(Asura_String &xString) const
@@ -561,7 +560,7 @@ void Asura_Any_Type::AppendToString(Asura_String &xString) const
                     Asura_String xTypeString;
                     xTypeString.Append(xRef.m_uBPTypeHashID, "0x08X");
 
-                    xString += xTypeString + Asura_String(".");
+                    xString += xTypeString + ".";
 
                     const Asura_Blueprint *pxBP = Asura_Blueprint_System::GetBlueprintByHashID(xRef.m_uBPTypeHashID, xRef.m_uBPHashID);
                     if (pxBP != NULL)
@@ -600,7 +599,7 @@ void Asura_Any_Type::AppendToString(Asura_String &xString) const
                     Asura_String xTypeString;
                     xTypeString.Append(xRef.m_uBPTypeHashID, "0x08X");
 
-                    xString += xTypeString + Asura_String(".");
+                    xString += xTypeString + ".";
 
                     const Asura_Blueprint *pxBP = Asura_Blueprint_System::GetBlueprintByHashID(xRef.m_uBPTypeHashID, xRef.m_uBPHashID);
                     if (pxBP != NULL)
@@ -668,6 +667,7 @@ void Asura_Any_Type::AppendToString(Asura_String &xString) const
             }
             else
             {
+
 
 
 
@@ -766,7 +766,6 @@ void Asura_Any_Type::AppendToString(Asura_String &xString) const
         }
 
 
-
     case Asura_Any_Types::TYPE_BLACKBOARD_VAR_REF:
         {
             Asura_Blackboard_Var_Ref xBlackboardVarRef;
@@ -776,7 +775,7 @@ void Asura_Any_Type::AppendToString(Asura_String &xString) const
                 const Asura_Blackboard *pxBlackboard = Asura_Blackboard_System::GetBBTemplate(xBlackboardVarRef.m_uBlackboardTemplateHashID);
                 if (pxBlackboard != NULL)
                 {
-                    xString += pxBlackboard->GetName() + Asura_String(".");
+                    xString += pxBlackboard->GetName() + ".";
                     const Asura_String *pxVarName = pxBlackboard->GetVariableName(xBlackboardVarRef.m_uBlackboardVarHashID);
                     if (pxVarName != NULL)
                     {
@@ -799,8 +798,6 @@ void Asura_Any_Type::AppendToString(Asura_String &xString) const
             break;
         }
 
-
-
     case Asura_Any_Types::TYPE_GUID_AND_TYPE:
         {
             Asura_GuidAndUserData xGuidAndType;
@@ -808,6 +805,9 @@ void Asura_Any_Type::AppendToString(Asura_String &xString) const
 
 
             bool bFoundClassification = false;
+
+
+
 
 
 
@@ -837,7 +837,6 @@ void Asura_Any_Type::AppendToString(Asura_String &xString) const
         }
 
 
-
     case Asura_Any_Types::TYPE_QUAT:
         {
             Asura_Quat xQuat(0.0f, 0.0f, 0.0f, 0.0f);
@@ -852,8 +851,6 @@ void Asura_Any_Type::AppendToString(Asura_String &xString) const
             break;
         }
 
-
-
     case Asura_Any_Types::TYPE_ENUM_WRAPPER:
         {
             Asura_Enum_Wrapper xEnumWrapper;
@@ -863,8 +860,6 @@ void Asura_Any_Type::AppendToString(Asura_String &xString) const
             xString += xValueString;
             break;
         }
-
-
 
     case Asura_Any_Types::TYPE_ARRAY:
         {
@@ -899,13 +894,18 @@ void Asura_Any_Type::AppendToString(Asura_String &xString) const
             }
             break;
         }
-
     default:
-
-        ASURA_ASSERTF(false, "Asura_Any_Type::AppendToString - missing AppendToString implementation for type %u", GetType());
+        {
+            ASURA_ASSERTF(false, "Asura_Any_Type::AppendToString - missing AppendToString implementation for type %u", GetType());
+        }
     }
-
 }
+
+
+
+
+
+
 
 
 

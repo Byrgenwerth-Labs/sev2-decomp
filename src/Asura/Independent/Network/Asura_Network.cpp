@@ -37,7 +37,7 @@ static const char *NETWORK_MSG_LOGFILE_SENT = "logfiles\\network_msgs.log";
 // data: 0x01A2F3E8
 static const char *NETWORK_MSG_LOGFILE_RECEIVED = "logfiles\\network_msgs_received.log";
 // data: 0x01BCE6EC
-Asura_Guid_Wrapper xASURA_GUID_WRAPPER_UNSET(ASURA_GUID_UNREGISTERED);
+const Asura_Guid_Wrapper xASURA_GUID_WRAPPER_UNSET(ASURA_GUID_UNREGISTERED);
 
 
 

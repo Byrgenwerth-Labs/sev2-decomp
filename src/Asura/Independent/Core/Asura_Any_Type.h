@@ -423,7 +423,7 @@ private:
     static Asura_ResizingMempool s_x8ByteMempool;
     static Asura_ResizingMempool s_x16ByteMempool;
     static Asura_ResizingMempool s_x32ByteMempool;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1u;
 };
 #include "Core/Asura_MemoryManagement_DebugOn.h"
 
