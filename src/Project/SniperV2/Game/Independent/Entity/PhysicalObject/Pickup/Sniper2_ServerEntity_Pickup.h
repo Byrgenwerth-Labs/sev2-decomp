@@ -30,7 +30,7 @@ public:
     virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
     // match: 0x0150EE40
     static Asura_Entity *Create(unsigned int uGUID) { return new Sniper2_ServerEntity_Pickup(AsuraEntityClass_PickupObject, uGUID); }
-    virtual bool CanBeSavedToChunk() const { return !m_bCosmetic; }
+    virtual bool CanBeSavedToChunk() const;
     virtual void PostLoadInitialise();
     unsigned int GetAmmoBPHash();
     unsigned int GetItemBPHash();
@@ -39,7 +39,7 @@ public:
     SNIPER2_WEAPON_TYPE GetWeaponType();
     SNIPER2_PICKUP_ITEM_TYPE GetItemType();
     unsigned int GetQuantity();
-    void SetQuantity(unsigned int uQuantity) { m_uQuantity = uQuantity; }
+    void SetQuantity(unsigned int uQuantity);
     int GetGoldIndex();
     bool WasDropped() const;
 protected:
@@ -65,7 +65,7 @@ private:
     /* 0x0140 */ float m_fCreateTime;
     /* 0x0144 */ bool m_bCosmetic;
     /* 0x0145 */ bool m_bDropped;
-    static const unsigned int uCURRENT_CHUNK_VERSION = 3;
+    static const unsigned int uCURRENT_CHUNK_VERSION;
     static const unsigned int uMIN_SUPPORTED_CHUNK_VERSION;
     static Asura_Hashed_List<Sniper2_ServerEntity_Pickup> s_xList;
     static Asura_Hashed_List<Sniper2_ServerEntity_Pickup> s_xDroppedList;
