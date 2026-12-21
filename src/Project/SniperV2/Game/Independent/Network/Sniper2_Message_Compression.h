@@ -110,10 +110,6 @@ private:
 
 
 
-
-
-
-
 // match: 0x0167C000
 inline unsigned int Sniper2_Compression::GetSkinElementBits() { return s_uSkinElementBits; }
 
