@@ -18,6 +18,20 @@ public:
     typedef Axon_Sense<Sniper2_Knowledge> PARENT;
     Sniper2_Sense_Touch(Sniper2_Knowledge_System *pxKnowledgeSystem);
     virtual ~Sniper2_Sense_Touch();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x014CC070
     virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint) { }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
@@ -29,13 +43,23 @@ public:
     // match: 0x014CC0F0
     virtual void TargetingPrioritiesChanged() { } // vtable +0x20
     virtual void NewTouchData(const unsigned int uSourceGuid, const unsigned int uClassification, const float fDamage, const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xDirection, const unsigned int uDamageType, const float fDistance); // vtable +0x24
+
+
     // match: 0x014C0520
     const Asura_Hashed_List<Sniper2_Knowledge> *GetList() const { return &m_xTouchList; }
     Sniper2_Knowledge *GetKnowledgeByID(unsigned int uKnowledgeID);
     void DestroyAllKnowledge();
-    static void SetTouchDuration(const float fDuration);
 protected:
+
     virtual bool ShouldCullTouch(const unsigned int uGuid); // vtable +0x28
+public:
+
+
+    // match: 0x014CDE60
+    static void SetTouchDuration(const float fDuration) { s_fTouchDuration = fDuration; }
+
+
+protected:
     // match: 0x014CC130
     virtual Sniper2_Knowledge_System_Actor *GetActorKnowledgeSystem() { return NULL; } // vtable +0x2C
     virtual void AddTouchData(const unsigned int uSourceGuid, const unsigned int uClassification, const float fDamage, const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xDirection, const unsigned int uDamageType, const float fDistance); // vtable +0x30
@@ -46,15 +70,3 @@ protected:
 private:
     static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };
-
-
-
-
-
-
-
-
-
-
-// match: 0x014CDE60
-inline void Sniper2_Sense_Touch::SetTouchDuration(const float fDuration) { s_fTouchDuration = fDuration; }
