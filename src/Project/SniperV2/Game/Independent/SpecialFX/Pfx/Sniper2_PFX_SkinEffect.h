@@ -87,7 +87,7 @@ protected:
         /* 0x0008 */ Asura_Vector_3 m_xOldPosition;
         // match: 0x0169B340
         // Sniper2_PFX_SkinEffect::Sniper2_PFX_SkinEffect_SourceInfo::Sniper2_PFX_SkinEffect_SourceInfo
-        Sniper2_PFX_SkinEffect_SourceInfo() { }
+        Sniper2_PFX_SkinEffect_SourceInfo() : m_pxSource(NULL), m_iBoneID(-1), m_xOldPosition(0.0f, 0.0f, 0.0f) { }
     };
 
 
@@ -101,7 +101,7 @@ protected:
         /* 0x0008 */ unsigned int m_uIndex;
         // match: 0x0169A7C0
         // Sniper2_PFX_SkinEffect::Sniper2_PFX_SkinEffect_SourceTemplateAndVolume::Sniper2_PFX_SkinEffect_SourceTemplateAndVolume
-        Sniper2_PFX_SkinEffect_SourceTemplateAndVolume() { }
+        Sniper2_PFX_SkinEffect_SourceTemplateAndVolume() : m_uSourceTemplate(0), m_fMinVolume(0.0f), m_uIndex(0) { }
     };
 
 
@@ -113,10 +113,10 @@ protected:
         /* 0x0004 */ int m_iHandle;
         // match: 0x0169A930
         // Sniper2_PFX_SkinEffect::Sniper2_PFX_SkinEffect_SoundEvent::Sniper2_PFX_SkinEffect_SoundEvent
-        Sniper2_PFX_SkinEffect_SoundEvent() { }
+        Sniper2_PFX_SkinEffect_SoundEvent() : m_uEvent(0), m_iHandle(-1) { }
     };
 
-    void AddSourceTemplate(const unsigned int, const float, const unsigned int);
+    Sniper2_PFX_SkinEffect(); void AddSourceTemplate(const unsigned int, const float, const unsigned int);
     void AddSoundEvent(const unsigned int);
     void StopSoundEvents(bool);
     void CreateSources(const Asura_Animation *);
@@ -136,7 +136,7 @@ protected:
     /* 0x0179 */ bool m_bShouldTriggerSoundEvent;
 public:
     typedef Asura_PFX_Effect PARENT;
-    Sniper2_PFX_SkinEffect();
+
     virtual ~Sniper2_PFX_SkinEffect();
     virtual void Render();
     virtual void Update();

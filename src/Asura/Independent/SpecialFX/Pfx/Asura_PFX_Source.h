@@ -78,8 +78,10 @@ public:
     const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
     // match: 0x01200500
     const Asura_Matrix_3x3 &GetOrientation() const { return m_xDirection; }
-    const Asura_PFX_Volume &GetVolume() const;
-    void SetVolume(const Asura_PFX_Volume &xVolume);
+    // match: 0x01699A30
+    const Asura_PFX_Volume &GetVolume() const { return m_xVolume; }
+    // match: 0x0169A510
+    void SetVolume(const Asura_PFX_Volume &xVolume) { m_xVolume = xVolume; }
     // match: 0x01699200
     float GetAge() const { return m_fAge; }
     const Asura_PFX_Source_Template *GetSourceTemplate() const;
@@ -117,6 +119,5 @@ private:
     void ApplyGravity(Asura_Bounding_Box &xBB, const Asura_Vector_3 &xTravel) const;
     float CalculateTravel(const float fGravity, const float fTimeToReachTerminal, const float fLifetime) const;
 };
-
 extern unsigned int g_uParticlesAllocatedInSources;
 extern unsigned int g_uParticlesUsedInSources;
