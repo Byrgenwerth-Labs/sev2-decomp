@@ -2148,3 +2148,152 @@ void Asura_AnimationController_Animation::SetEmptyAnimationAsDelta()
         ASURA_ASSERT(false, "Animation cannot be set to a delta because its not empty.");
     }
 }
+
+
+
+
+
+
+
+
+// match: 0x00BB2CF0
+Asura_AnimationController_RuntimeGeneratedAnimation::Asura_AnimationController_RuntimeGeneratedAnimation(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority)
+    : PARENT(uControllerHash, uInitialFlags, uPriority, 0), m_pxInternalAnimation(NULL) {
+}
+// match: 0x00BB2DE0
+Asura_AnimationController_RuntimeGeneratedAnimation::~Asura_AnimationController_RuntimeGeneratedAnimation()
+{
+
+
+    ASURA_ASSERT(!m_pxInternalAnimation || (m_pxInternalAnimation->GetHashID() == ASURA_HASH_ID_UNSET), "Runtime-generated animation has a non-zero hash ID, this may lead to necessary data being destroyed.");
+    delete m_pxInternalAnimation;
+}
+
+
+
+
+
+
+// match: 0x00BB2F00
+bool Asura_AnimationController_RuntimeGeneratedAnimation::GenerateAnimationFromTweenStore(const Asura_Hierarchy_Tween &xTweenStore, const Asura_Animation &xParentAnim, Asura_Vector_3 &xCompassPosition, Asura_Quat &xCompassOrientation, const Asura_AnimationFromPose_RootPosAndOriFunctor *pxPosAndOriFunctor, const char *szNewAnimName)
+{
+    ASURA_ASSERT(!m_pxInternalAnimation, "Creating runtime-generated animation twice.");
+
+    m_pxInternalAnimation = new Asura_Hierarchy_Anim;
+    if (m_pxInternalAnimation) {
+
+        m_pxInternalAnimation->Name = szNewAnimName;
+
+
+
+        m_pxInternalAnimation->m_uHashID = ASURA_HASH_ID_UNSET;
+
+        const unsigned int uBoneCount = xTweenStore.GetNumberOfBones();
+        m_pxInternalAnimation->Initialise(uBoneCount, 0.0f, false);
+
+        for (unsigned int uBoneIndex = 0; uBoneIndex < uBoneCount; ++uBoneIndex) {
+
+            if (xTweenStore.IsBoneDataValid(uBoneIndex)) {
+
+                m_pxInternalAnimation->BoneAnims[uBoneIndex].Initialise(1, false);
+            }
+        }
+
+
+        if (!pxPosAndOriFunctor || !pxPosAndOriFunctor->CalculatePosAndOri(xCompassPosition, xCompassOrientation, xTweenStore, xParentAnim)) {
+
+            xCompassPosition = xParentAnim.GetPosition();
+            xCompassOrientation = xParentAnim.GetOrientQuat();
+        }
+
+
+        Asura_Vector_3 xZeroBonePosition;
+        xTweenStore.GetBoneData(0).GetPosition(xZeroBonePosition);
+        Asura_Quat xZeroBoneQuat;
+        xTweenStore.GetBoneData(0).GetOrientation(xZeroBoneQuat);
+        Asura_Vector_3 xZeroBonePositionRelative;
+        Asura_Quat xZeroBoneQuatRelative;
+
+        if (xTweenStore.IsPositionDataInWorldspace()) {
+
+
+            Asura_Quat xInverseCompassOri = xCompassOrientation;
+            xInverseCompassOri.Invert();
+
+            xZeroBonePositionRelative = xZeroBonePosition - xCompassPosition;
+            xZeroBonePositionRelative = xInverseCompassOri.RotateVector(xZeroBonePositionRelative);
+
+            xZeroBoneQuatRelative = xInverseCompassOri * xZeroBoneQuat;
+
+        } else {
+
+            xZeroBonePositionRelative = xZeroBonePosition;
+            xZeroBoneQuatRelative = xZeroBoneQuat;
+        }
+
+
+        m_pxInternalAnimation->AddBoneKeyFrame(xZeroBonePositionRelative, xZeroBoneQuatRelative, 0.0f, 0, 0);
+
+
+        Asura_Quat xBoneParentOriInverse;
+        Asura_Quat xBoneRelativeOri;
+        Asura_Vector_3 xBoneRelativePos;
+
+        const Asura_Hierarchy_Skin *pxSkin = xParentAnim.GetSkin(0);
+
+        for (unsigned int uBoneIndex = 1; uBoneIndex < uBoneCount; ++uBoneIndex) {
+
+            if (xTweenStore.IsBoneDataValid(uBoneIndex)) {
+
+
+                const Asura_Hierarchy_TweenStore_BoneData &xCurrentBone = xTweenStore.GetBoneData(uBoneIndex);
+                xCurrentBone.GetOrientation(xBoneRelativeOri);
+                xCurrentBone.GetPosition(xBoneRelativePos);
+
+                if (xTweenStore.IsPositionDataInWorldspace() && pxSkin != NULL) {
+
+
+                    const int iParentBoneIndex = pxSkin->ParentBone[uBoneIndex];
+
+                    ASURA_ASSERT(iParentBoneIndex >= 0, "Invalid Parent Bone Index");
+
+                    if (iParentBoneIndex >= 0) {
+
+
+
+                        const Asura_Hierarchy_TweenStore_BoneData &xParentBone = xTweenStore.GetBoneData(iParentBoneIndex);
+                        xParentBone.GetOrientation(xBoneParentOriInverse);
+                        xBoneParentOriInverse.Invert();
+
+
+                        xBoneRelativeOri = xBoneParentOriInverse * xBoneRelativeOri;
+                        Asura_Vector_3 xParentBonePos;
+                        xParentBone.GetPosition(xParentBonePos);
+                        xBoneRelativePos -= xParentBonePos;
+                        xBoneRelativePos = xBoneParentOriInverse.RotateVector(xBoneRelativePos);
+
+
+                        ASURA_ASSERT(static_cast<int>(uBoneIndex) < m_pxInternalAnimation->GetBoneArraySize(), "Bone index out of range");
+                    }
+                }
+
+                if (static_cast<int>(uBoneIndex) < m_pxInternalAnimation->GetBoneArraySize()) {
+
+
+
+                    m_pxInternalAnimation->AddBoneKeyFrame(xBoneRelativePos, xBoneRelativeOri, 0.0f, 0, uBoneIndex);
+                }
+            }
+        }
+    }
+
+
+
+    m_pxInternalAnimation->MakeCompressedKeyFrames();
+
+
+
+    m_pxAnimation = m_pxInternalAnimation;
+
+    return m_pxAnimation != NULL;
+}
