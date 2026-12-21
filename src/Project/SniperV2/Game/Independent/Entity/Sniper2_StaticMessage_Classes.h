@@ -269,6 +269,8 @@ protected:
 public:
     typedef Asura_StaticMessage_Base PARENT;
 };
+class Sniper2_Message_EnableControls : public Sniper2_Message_DisableControls {
+};
 
 // guess: Sniper2_Message_ForceCrouch: out-of-line functions in Sniper2_StaticMessage_Classes.cpp (3)
 // pdbx: 0x23DD6, 1 bytes
