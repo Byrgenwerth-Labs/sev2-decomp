@@ -7,6 +7,8 @@
 #include "Debugging/Asura_Assert.h"
 #include <math.h>
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
+#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
+
 // data: 0x019FD474
 const Asura_NetMsg_CompressedPositionSettings Sniper2_NetMsg_CompressedPositionSettings_Normal = { 9, 7, 9, 6 };
 
@@ -19,15 +21,6 @@ unsigned int Sniper2_Compression::s_uDamageIndexBits;
 // data: 0x01E66E28
 unsigned int Sniper2_Compression::s_uSkinElementBits;
 
-// data: 0x019FD488
-static const unsigned int auANIM_CONTROLLER_PRIORITY_MAP[26] = {
-    0x00000080, 0x00000100, 0x00000180, 0x00000300, 0x00000400,
-    0x00002000, 0x00002800, 0x00003000, 0x00003200, 0x00003300,
-    0x00003400, 0x00003800, 0x00005000, 0x00006000, 0x00007000,
-    0x00008000, 0x0000C000, 0x0000D000, 0x00010000, 0x00014000,
-    0x00020000, 0x00028000, 0x0002C000, 0x00030000, 0x00030001,
-    0x10000000
-};
 
 
 
@@ -43,7 +36,14 @@ static const unsigned int auANIM_CONTROLLER_PRIORITY_MAP[26] = {
 
 
 
-#include "AnimTemplates/Axon_Gamescene_AnimTemplates.h"
+
+
+
+
+
+
+
+
 // match: 0x0167A6D0
 void Sniper2_Compression::Initialise()
 {
@@ -230,7 +230,7 @@ void Sniper2_Compression::PackHashID(Asura_BitPacker &xBitPacker, unsigned int u
 // match: 0x0167B7D0
 void Sniper2_Compression::PackGuid(Asura_BitPacker &xBitPacker, unsigned int uGuid)
 {
-    if (uGuid == 999) {
+    if (uGuid == ASURA_GUID_UNREGISTERED) {
 
         xBitPacker.Pack(0, 1);
 
@@ -397,15 +397,15 @@ void Sniper2_Compression::PackAttachmentID(Asura_BitPacker &xBitPacker, int u)
 
 
 
-
-
-
-
-
-
-
-
-
+// data: 0x019FD488
+static const unsigned int auANIM_CONTROLLER_PRIORITY_MAP[26] = {
+    0x00000080, 0x00000100, 0x00000180, 0x00000300, 0x00000400,
+    0x00002000, 0x00002800, 0x00003000, 0x00003200, 0x00003300,
+    0x00003400, 0x00003800, 0x00005000, 0x00006000, 0x00007000,
+    0x00008000, 0x0000C000, 0x0000D000, 0x00010000, 0x00014000,
+    0x00020000, 0x00028000, 0x0002C000, 0x00030000, 0x00030001,
+    0x10000000
+};
 
 // match: 0x0167C3A0
 void Sniper2_Compression::PackAnimControllerPriority(Asura_BitPacker &xBitPacker, unsigned int uPriority)
@@ -543,7 +543,7 @@ void Sniper2_Compression::UnpackGuid(Asura_BitUnpacker &xBitUnpacker, unsigned i
     u = xBitUnpacker.Unpack(1);
     if (u == 0) {
 
-        uGuid = 999;
+        uGuid = ASURA_GUID_UNREGISTERED;
 
     } else {
 
