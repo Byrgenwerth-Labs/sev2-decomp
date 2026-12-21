@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Collections/Asura_Collection_LinkedList.h"
-
+#include "Actor/Sniper2_Actor_MoveTestsHandler.h"
 class Axon_Project_Brain;
 class Sniper2_Brain_Vehicle;
 
