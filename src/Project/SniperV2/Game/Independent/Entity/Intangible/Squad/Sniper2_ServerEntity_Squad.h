@@ -285,3 +285,6 @@ public:
 private:
     static Asura_Hashed_List<Sniper2_ServerEntity_Squad> s_xList;
 };
+
+// addr: 0x01A368D4
+extern const char *s_aszSniper2SquadRoleStrings[5];

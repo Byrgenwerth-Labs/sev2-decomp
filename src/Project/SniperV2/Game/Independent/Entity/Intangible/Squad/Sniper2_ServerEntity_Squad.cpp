@@ -34,7 +34,7 @@ static float dbg_fMinTimeBetweenTargetReevaluation = 5.0f;
 // data: 0x01A368D0
 unsigned int Sniper2_ServerEntity_Squad::s_uSquadInfoRenderingGuid = 999u;
 // data: 0x01A368D4
-static const char *s_aszSniper2SquadRoleStrings[5] = {
+const char *s_aszSniper2SquadRoleStrings[5] = {
     "Closer",
     "Attacker",
     "Distracted",
@@ -2565,8 +2565,8 @@ void Sniper2_ServerEntity_Squad::ReturnTargetData(Sniper2_SquadTarget *pxSquadDa
 }
 
 
-
 // match: 0x01637920
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_ServerEntity_Squad::RenderDebugInfo()
 {
     Asura_Vector_3 xUnmodifiedBasePosition(GetSquadPosition());
