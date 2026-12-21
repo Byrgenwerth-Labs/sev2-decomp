@@ -54,7 +54,6 @@ public:
     virtual bool IsBaseOrDerivativeOf(unsigned short usClassification) const;
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
     virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
-    static Asura_Entity *Create(unsigned int uGuid);
     static Sniper2_ServerNode_SniperPoint *FindEntity(unsigned int uGuid);
     static const Asura_Hashed_List<Sniper2_ServerNode_SniperPoint> *GetList();
     float GetExposure() const;
@@ -81,6 +80,9 @@ protected:
     SNIPER_FOV_SECTOR IsTargetPositionWithinActiveSector(SNIPER_FOV_SECTOR_POSTURE ePosture, const Asura_Vector_3 &xTargetPosition) const;
 private:
     static const unsigned int uCURRENT_CHUNK_VERSION;
+public:
+    static Asura_Entity *Create(unsigned int uGuid) { return new Sniper2_ServerNode_SniperPoint(uGuid); }
+private:
     /* 0x0050 */ int m_uNumberOfKillsAtThisPoint;
     /* 0x0054 */ int m_uNumberOfBotDeathsAtThisPoint;
     /* 0x0058 */ float m_fBaseScore;

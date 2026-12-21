@@ -21,7 +21,6 @@ class Sniper2_ServerEntity_Pickup : public Sniper2_ServerEntity_PhysicalObject, 
 public:
     Sniper2_ServerEntity_Pickup(unsigned short usClassification, unsigned int uGUID);
     virtual ~Sniper2_ServerEntity_Pickup();
-    static Asura_Entity *Create(unsigned int uGUID);
     static Sniper2_ServerEntity_Pickup *Create(unsigned int uGUID, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const Asura_Vector_3 &xImpulse, const Asura_Vector_3 &xAngularImpulse, unsigned int uPickupBPHash, int iQuantity, bool bCosmetic, bool bPhysics);
     static Sniper2_ServerEntity_Pickup *FindEntity(unsigned int uGUID);
     static const Asura_Hashed_List<Sniper2_ServerEntity_Pickup> *GetList();
@@ -30,6 +29,7 @@ public:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
+    static Asura_Entity *Create(unsigned int uGUID) { return new Sniper2_ServerEntity_Pickup(AsuraEntityClass_PickupObject, uGUID); }
     virtual bool CanBeSavedToChunk() const;
     virtual void PostLoadInitialise();
     unsigned int GetAmmoBPHash();

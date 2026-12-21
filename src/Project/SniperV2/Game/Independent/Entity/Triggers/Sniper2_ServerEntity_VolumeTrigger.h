@@ -37,7 +37,7 @@ public:
     virtual void PostLoadInitialise();
     static const Asura_Hashed_List<Sniper2_ServerEntity_VolumeTrigger> *GetList();
     static Sniper2_ServerEntity_VolumeTrigger *FindEntity(unsigned int);
-    static Asura_Entity *Create(unsigned int uGuid);
+
     unsigned int GetTriggeringEntity();
     void SetTriggerType(SNIPER2_VOLUMETRIGGER_TYPES);
     void SetRotateWithParent(bool);
@@ -51,6 +51,19 @@ private:
     static Asura_Hashed_List<Sniper2_ServerEntity_VolumeTrigger> s_xList;
 public:
     typedef Asura_ServerEntity_VolumeTrigger PARENT;
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0150EF30
+    static Asura_Entity *Create(unsigned int uGuid) { return new Sniper2_ServerEntity_VolumeTrigger(uGuid); }
 };
 
 // pdbx: 0x131DA, 8 bytes
