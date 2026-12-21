@@ -3985,70 +3985,70 @@ static float dbg_fResuscitateLOSTestYOffset_Owner = 0.7f;
 // data: 0x01A399C4
 static float dbg_fResuscitateLOSTestYOffset_Buddy = 0.5f;
 // match: 0x0172E820
-// Sniper2_Actor_MoveTestsHandler::CheckResuscitation
 bool Sniper2_Actor_MoveTestsHandler::CheckResuscitation(const Sniper2_ClientEntity_Actor &xTarget, const bool bAlreadyResuscitating)
 {
-    Asura_Vector_3 xTeamMatePos;
-    Asura_Vector_3 xOwnerPos;
-    float fFlatOffsetSquared;
-    bool bAnglePassed;
-    float fTheta;
-    const Asura_LOS_OutputData *pxOutput;
-    Asura_LOS_InputData xInput(Asura_Maths::ZeroVector3, Asura_Maths::ZeroVector3, 0u);
-    float fDistance;
+    Asura_Vector_3 xOwnerPos(m_xOwner.GetCurrentPosition());
+    Asura_Vector_3 xTeamMatePos(xTarget.GetCurrentPosition());
+
     Asura_Vector_3 xVectorToIncapacitatedTeamMate = xTeamMatePos - xOwnerPos;
     Asura_Vector_3 xFloorPlaneVector(xVectorToIncapacitatedTeamMate.x, 0.0f, xVectorToIncapacitatedTeamMate.z);
-    fFlatOffsetSquared = xFloorPlaneVector.MagnitudeSquared();
-    if (dbg_fResuscitateDistance_Height >= Asura_Maths::Abs(xVectorToIncapacitatedTeamMate.y) && dbg_fResuscitateDistance_FloorPlane * dbg_fResuscitateDistance_FloorPlane >= fFlatOffsetSquared) {
-        bAnglePassed = bAlreadyResuscitating;
-        if (!bAlreadyResuscitating) {
-            if (9.99999975e-06f >= fFlatOffsetSquared) {
+
+
+    const float fFlatOffsetSquared = xFloorPlaneVector.MagnitudeSquared();
+
+
+    if (Asura_Maths::Abs(xVectorToIncapacitatedTeamMate.y) <= dbg_fResuscitateDistance_Height && fFlatOffsetSquared <= dbg_fResuscitateDistance_FloorPlane * dbg_fResuscitateDistance_FloorPlane)
+    {
+
+        bool bAnglePassed = bAlreadyResuscitating;
+        if (!bAlreadyResuscitating)
+        {
+
+            if (fFlatOffsetSquared <= 9.99999975e-06f)
+            {
                 bAnglePassed = true;
-            } else {
-                fTheta = m_xLookDir * xFloorPlaneVector;
+            }
+            else
+            {
+
+                xFloorPlaneVector.Normalise();
+                float fTheta = m_xLookDir * xFloorPlaneVector;
+
                 bAnglePassed = fTheta >= dbg_fResuscitateCosAngle;
             }
         }
-        if (bAnglePassed) {
+
+        if (bAnglePassed)
+        {
+
+
+
+
+
+
             Asura_Vector_3 xOwnerChest(xOwnerPos);
-            xOwnerChest.y = xOwnerChest.y - dbg_fResuscitateLOSTestYOffset_Owner;
+            xOwnerChest.y -= dbg_fResuscitateLOSTestYOffset_Owner;
             Asura_Vector_3 xBuddyChest(xTeamMatePos);
-            xBuddyChest.y = xBuddyChest.y - dbg_fResuscitateLOSTestYOffset_Buddy;
+            xBuddyChest.y -= dbg_fResuscitateLOSTestYOffset_Buddy;
             Asura_Vector_3 xDirection = xBuddyChest - xOwnerChest;
-            fDistance = xDirection.Normalise();
-            pxOutput = Asura_LOS::TestAgainstEverything(&xInput);
-            if (!pxOutput->m_bHitEnvironment) {
-                if (pxOutput->m_uHitEntity == 0u) {
-                    m_eMoveType = SNIPER2_RESUSCITATE;
-                    return true;
-                }
+            const float fDistance = xDirection.Normalise();
+
+            Asura_LOS_InputData xInput(xOwnerChest, xDirection, m_xOwner.GetGuid(), fDistance, false);
+            const Asura_LOS_OutputData *pxOutput = Asura_LOS::TestAgainstEverything(&xInput);
+
+
+            if (!pxOutput->m_bHitEnvironment && (pxOutput->m_uHitEntity == xTarget.GetGuid() || pxOutput->m_uHitEntity == 0))
+            {
+                m_eMoveType = SNIPER2_RESUSCITATE;
+                return true;
             }
         }
     }
+
+
     m_eMoveType = SNIPER2_NONE;
     return false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x0172ECE0
 // Sniper2_Actor_MoveTestsHandler::CheckSearchCorpse
 bool Sniper2_Actor_MoveTestsHandler::CheckSearchCorpse(const Asura_Vector_3 &xMoveDir)
