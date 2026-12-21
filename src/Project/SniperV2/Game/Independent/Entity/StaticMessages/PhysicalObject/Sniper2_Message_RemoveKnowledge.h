@@ -5,6 +5,18 @@
 class Asura_Chunk_Stream;
 struct Asura_StaticMessage;
 
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x2392E, 12 bytes
 class Sniper2_Message_RemoveKnowledge : public Asura_StaticMessage_Base {
 public:
@@ -16,8 +28,10 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
     int GetDataSize(Asura_StaticMessage *pxStaticMessage) const;
+    // match: 0x014C9BA0
     int GetSenseType() const { return m_iSenseType; }
     int GetKnowledgeType() const { return m_iKnowledgeType; }
+    // match: 0x014C9BE0
     unsigned int GetSourceGuid() const { return m_uSourceGuid; }
 private:
     /* 0x0000 */ int m_iSenseType;
