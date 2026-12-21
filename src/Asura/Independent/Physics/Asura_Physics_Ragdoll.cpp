@@ -895,33 +895,33 @@ void Asura_Physics_Ragdoll::Update()
 // match: 0x0110F370
 void Asura_Physics_Ragdoll::CheckForObjectsWakingUs()
 {
-    if (!IsAsleep() || !m_bWakeOnContact)
+
+    if (!IsAsleep() || !m_bWakeOnContact || (m_bIgnoreStaticObjects && m_bIgnoreExternalControlObjects && m_bIgnoreDynamicObjects && m_bIgnoreActorObjects))
     {
         return;
     }
-    unsigned int uNearbyObjectCount = 0;
-    for (const Asura_Physics_Broadphase_Entry *pxEntry = GetCollisionList(); pxEntry; pxEntry = pxEntry->GetNextEntry())
+
+
+    unsigned int uNearbyObjectCount = 1;
+
+    for (const Asura_Physics_Broadphase_Entry *pxEntry = GetCollisionList();
+        pxEntry != NULL;
+        pxEntry = pxEntry->GetNextEntry())
     {
         ++uNearbyObjectCount;
     }
+
+
     if (m_usNearbyObjectCountWhenAsleep && m_usNearbyObjectCountWhenAsleep != uNearbyObjectCount)
     {
+
         WakeUp();
+
+        return;
     }
-    else
-    {
-        m_usNearbyObjectCountWhenAsleep = static_cast<unsigned short>(uNearbyObjectCount);
-    }
+    m_usNearbyObjectCountWhenAsleep = static_cast<unsigned short>(uNearbyObjectCount);
+
 }
-
-
-
-
-
-
-
-
-
 
 
 
