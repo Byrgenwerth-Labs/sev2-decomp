@@ -39,16 +39,16 @@ static bool dbg_bDebugRender = false;
 
 
 
-
-
-
-
 // match: 0x016992C0
-// Sniper2_PFX_SkinEffect::Sniper2_PFX_SkinEffect
 Sniper2_PFX_SkinEffect::Sniper2_PFX_SkinEffect()
-    : Asura_PFX_Effect(15), m_uNumberOfSources(0u), m_xGravityPosition(Asura_Maths::ZeroVector3), m_pxPhotonTemplate(NULL), m_bDieOut(false), m_bShouldTriggerSoundEvent(false)
+    : Asura_PFX_Effect(0x000F),
+    m_uNumberOfSources(0u),
+    m_xGravityPosition(Asura_Maths::ZeroVector3),
+    m_pxPhotonTemplate(NULL),
+    m_bDieOut(false),
+    m_bShouldTriggerSoundEvent(false)
 {
-    m_usPFXFlags = static_cast<unsigned short>(m_usPFXFlags | 128);
+    m_usPFXFlags |= 0x0080;
 
 
     Asura_PFX_System::AddEffectToMainUpdate(this);
@@ -56,36 +56,36 @@ Sniper2_PFX_SkinEffect::Sniper2_PFX_SkinEffect()
 }
 
 
+
 // match: 0x01699450
-// Sniper2_PFX_SkinEffect::~Sniper2_PFX_SkinEffect
 Sniper2_PFX_SkinEffect::~Sniper2_PFX_SkinEffect()
 {
-    unsigned int u;
+
     StopSoundEvents(true);
 
-    for (u = 0u; u < m_xSourceInfo.GetSize(); u = u + 1) {
+    for (unsigned int u = 0; u < m_xSourceInfo.GetSize(); ++u) {
 
         delete m_xSourceInfo[u].m_pxSource;
     }
 }
 
+
 // match: 0x016995A0
-// Sniper2_PFX_SkinEffect::Update
 void Sniper2_PFX_SkinEffect::Update()
 {
+
     const bool bVisible = GetCameraFlags() != 0;
 
 
-    for (unsigned int u = 0; u < m_xSourceInfo.GetSize(); u = u + 1) {
+    for (unsigned int u = 0; u < m_xSourceInfo.GetSize(); ++u) {
 
-        Sniper2_PFX_SkinEffect::Sniper2_PFX_SkinEffect_SourceInfo &xSourceInfo = m_xSourceInfo[u];
+        Sniper2_PFX_SkinEffect_SourceInfo &xSourceInfo = m_xSourceInfo[u];
         Asura_PFX_Particle_Source *pxSource = xSourceInfo.m_pxSource;
 
         if (pxSource == NULL) {
 
             continue;
         }
-
 
 
 
@@ -112,16 +112,16 @@ void Sniper2_PFX_SkinEffect::Update()
     if (m_eState == ASURA_PFX_EFFECT_STOPPING) {
 
         bool bFinish = true;
-        if (m_iSoundEventHandle != -1) {
+        if (m_iSoundEventHandle != ASURA_INVALID_HANDLE) {
 
             bFinish = false;
         }
 
         if (bFinish) {
 
-            for (unsigned int u = 0; u < m_xSourceInfo.GetSize(); u = u + 1) {
+            for (unsigned int u = 0; u < m_xSourceInfo.GetSize(); ++u) {
 
-                Sniper2_PFX_SkinEffect::Sniper2_PFX_SkinEffect_SourceInfo &xSourceInfo = m_xSourceInfo[u];
+                Sniper2_PFX_SkinEffect_SourceInfo &xSourceInfo = m_xSourceInfo[u];
                 Asura_PFX_Particle_Source *pxSource = xSourceInfo.m_pxSource;
 
                 if (pxSource != NULL && pxSource->IsRunning()) {
@@ -140,8 +140,8 @@ void Sniper2_PFX_SkinEffect::Update()
     }
 }
 
+
 // match: 0x01699840
-// Sniper2_PFX_SkinEffect::Render
 void Sniper2_PFX_SkinEffect::Render()
 {
     if (m_eState == ASURA_PFX_EFFECT_STANDBY) {
@@ -152,7 +152,7 @@ void Sniper2_PFX_SkinEffect::Render()
     ASURA_ASSERT(m_eState != ASURA_PFX_EFFECT_DESTROYED, "Trying to render a destroyed PFX effect!");
 
 
-    for (unsigned int u = 0; u < m_xSourceInfo.GetSize(); u = u + 1) {
+    for (unsigned int u = 0; u < m_xSourceInfo.GetSize(); ++u) {
 
         Asura_PFX_Particle_Source *pxSource = m_xSourceInfo[u].m_pxSource;
         if (pxSource != NULL) {
@@ -179,8 +179,8 @@ void Sniper2_PFX_SkinEffect::Render()
     }
 }
 
+
 // match: 0x01699A70
-// Sniper2_PFX_SkinEffect::AddPFXEffectTemplate
 void Sniper2_PFX_SkinEffect::AddPFXEffectTemplate(Asura_PFX_Effect_Template *pxEffectTemplate, const float fMinVolume)
 {
     if (pxEffectTemplate == NULL) {
@@ -195,7 +195,7 @@ void Sniper2_PFX_SkinEffect::AddPFXEffectTemplate(Asura_PFX_Effect_Template *pxE
         AddSoundEvent(uSEHash);
     }
 
-    for (unsigned int u = 0; u < pxEffectTemplate->GetNumOfSources(); u = u + 1) {
+    for (unsigned int u = 0; u < pxEffectTemplate->GetNumOfSources(); ++u) {
 
         const unsigned int uHash = pxEffectTemplate->GetSourceHash(u);
 
@@ -210,8 +210,8 @@ void Sniper2_PFX_SkinEffect::AddPFXEffectTemplate(Asura_PFX_Effect_Template *pxE
     }
 }
 
+
 // match: 0x01699CE0
-// Sniper2_PFX_SkinEffect::UpdatePosition
 void Sniper2_PFX_SkinEffect::UpdatePosition(const Asura_Animation *const pxAnim)
 {
     ASURA_ASSERT(pxAnim, "Null animation pointer in skin effect");
@@ -237,12 +237,12 @@ void Sniper2_PFX_SkinEffect::UpdatePosition(const Asura_Animation *const pxAnim)
 
     if (m_bShouldTriggerSoundEvent) {
 
-        for (unsigned int u = 0; u < m_xSoundEvents.GetSize(); u = u + 1) {
+        for (unsigned int u = 0; u < m_xSoundEvents.GetSize(); ++u) {
 
-            Sniper2_PFX_SkinEffect::Sniper2_PFX_SkinEffect_SoundEvent &xSoundEvent = m_xSoundEvents[u];
+            Sniper2_PFX_SkinEffect_SoundEvent &xSoundEvent = m_xSoundEvents[u];
             if (!Asura_Sound_Event_System::IsPlaying(xSoundEvent.m_iHandle)) {
 
-                if (xSoundEvent.m_iHandle != -1) {
+                if (xSoundEvent.m_iHandle != ASURA_INVALID_HANDLE) {
 
                     Asura_Sound_Event_System::FinishedWithHandle(xSoundEvent.m_iHandle);
                 }
@@ -250,9 +250,9 @@ void Sniper2_PFX_SkinEffect::UpdatePosition(const Asura_Animation *const pxAnim)
 
                 if (pxEvent != NULL) {
 
-                    xSoundEvent.m_iHandle = -1;
+                    xSoundEvent.m_iHandle = ASURA_INVALID_HANDLE;
                     Asura_Vector_3 xPosition(pxAnim->GetPosition());
-                    Asura_Sound_Event_System::PlayEvent(pxEvent, &xSoundEvent.m_iHandle, &xPosition, 1.0f, 999u, 1.0f);
+                    Asura_Sound_Event_System::PlayEvent(pxEvent, &xSoundEvent.m_iHandle, &xPosition, 1.0f, ASURA_GUID_UNREGISTERED, 1.0f);
                 }
             }
         }
@@ -274,13 +274,13 @@ void Sniper2_PFX_SkinEffect::UpdatePosition(const Asura_Animation *const pxAnim)
     xCullingBB.Reset();
 
 
-    for (unsigned int uSource = 0; uSource < m_xSourceInfo.GetSize(); uSource = uSource + 1) {
+    for (unsigned int uSource = 0; uSource < m_xSourceInfo.GetSize(); ++uSource) {
 
         Asura_Bounding_Box xSourceBB;
         Asura_Vector_3 xSourcePos;
         Asura_Matrix_3x3 xSourceOri;
 
-        Sniper2_PFX_SkinEffect::Sniper2_PFX_SkinEffect_SourceInfo &xSourceInfo = m_xSourceInfo[uSource];
+        Sniper2_PFX_SkinEffect_SourceInfo &xSourceInfo = m_xSourceInfo[uSource];
         const int iBoneID = xSourceInfo.m_iBoneID;
         Asura_PFX_Particle_Source *pxSource = xSourceInfo.m_pxSource;
 
@@ -316,7 +316,7 @@ void Sniper2_PFX_SkinEffect::UpdatePosition(const Asura_Animation *const pxAnim)
         }
 
         Asura_PFX_Volume xVolume(xSourceBB);
-        xVolume.m_uFlags = xVolume.m_uFlags | 2;
+        xVolume.m_bUseOrientation = true;
         pxSource->SetVolume(xVolume);
 
         Asura_Bounding_Box xSourceCullingBB;
@@ -329,14 +329,14 @@ void Sniper2_PFX_SkinEffect::UpdatePosition(const Asura_Animation *const pxAnim)
     }
 
 
-    xCullingBB.Grow(0.100000001f);
+    xCullingBB.Grow(0.1f);
 
     SetBoundingBox(xCullingBB);
 
-    for (unsigned int u = 0; u < m_xSoundEvents.GetSize(); u = u + 1) {
+    for (unsigned int u = 0; u < m_xSoundEvents.GetSize(); ++u) {
 
-        Sniper2_PFX_SkinEffect::Sniper2_PFX_SkinEffect_SoundEvent &xSoundEvent = m_xSoundEvents[u];
-        if (xSoundEvent.m_iHandle != -1) {
+        Sniper2_PFX_SkinEffect_SoundEvent &xSoundEvent = m_xSoundEvents[u];
+        if (xSoundEvent.m_iHandle != ASURA_INVALID_HANDLE) {
 
             if (Asura_Sound_Event_System::IsPlaying(xSoundEvent.m_iHandle)) {
 
@@ -346,8 +346,8 @@ void Sniper2_PFX_SkinEffect::UpdatePosition(const Asura_Animation *const pxAnim)
     }
 }
 
+
 // match: 0x0169A560
-// Sniper2_PFX_SkinEffect::UpdatePhotons
 bool Sniper2_PFX_SkinEffect::UpdatePhotons()
 {
 
@@ -362,13 +362,13 @@ bool Sniper2_PFX_SkinEffect::UpdatePhotons()
     return bReturn;
 }
 
+
 // match: 0x0169A5E0
-// Sniper2_PFX_SkinEffect::Create
 unsigned int Sniper2_PFX_SkinEffect::Create()
 {
     if (Asura_PFX_System::CanCreateEffect()) {
-        Sniper2_PFX_SkinEffect *pxEffect;
-        pxEffect = new Sniper2_PFX_SkinEffect;
+
+        Sniper2_PFX_SkinEffect *pxEffect = new Sniper2_PFX_SkinEffect;
         if (pxEffect != NULL) {
 
             return pxEffect->GetID();
@@ -378,11 +378,11 @@ unsigned int Sniper2_PFX_SkinEffect::Create()
     return 0u;
 }
 
+
 // match: 0x0169A6B0
-// Sniper2_PFX_SkinEffect::AddSourceTemplate
 void Sniper2_PFX_SkinEffect::AddSourceTemplate(const unsigned int uSrcTmp, const float fMinVolume, const unsigned int uIndex)
 {
-    Sniper2_PFX_SkinEffect::Sniper2_PFX_SkinEffect_SourceTemplateAndVolume xNewTemplate;
+    Sniper2_PFX_SkinEffect_SourceTemplateAndVolume xNewTemplate;
 
     if (m_xSourceTemplates.IsFull()) {
 
@@ -399,11 +399,11 @@ void Sniper2_PFX_SkinEffect::AddSourceTemplate(const unsigned int uSrcTmp, const
     m_xSourceTemplates.PushBack(xNewTemplate);
 }
 
+
 // match: 0x0169A830
-// Sniper2_PFX_SkinEffect::AddSoundEvent
 void Sniper2_PFX_SkinEffect::AddSoundEvent(const unsigned int uSEHash)
 {
-    Sniper2_PFX_SkinEffect::Sniper2_PFX_SkinEffect_SoundEvent xNewEvent;
+    Sniper2_PFX_SkinEffect_SoundEvent xNewEvent;
 
     if (m_xSoundEvents.IsFull()) {
 
@@ -419,14 +419,14 @@ void Sniper2_PFX_SkinEffect::AddSoundEvent(const unsigned int uSEHash)
     m_xSoundEvents.PushBack(xNewEvent);
 }
 
+
 // match: 0x0169A980
-// Sniper2_PFX_SkinEffect::GetSourceTemplateForVolume
 unsigned int Sniper2_PFX_SkinEffect::GetSourceTemplateForVolume(const float fVolume, const unsigned int uIndex) const
 {
     unsigned int uTemplateID = 0u;
     float fLargestMinVolumeSoFar = -1.0f;
 
-    for (unsigned int u = 0; u < m_xSourceTemplates.GetSize(); u = u + 1) {
+    for (unsigned int u = 0; u < m_xSourceTemplates.GetSize(); ++u) {
 
 
 
@@ -439,8 +439,8 @@ unsigned int Sniper2_PFX_SkinEffect::GetSourceTemplateForVolume(const float fVol
 
     return uTemplateID;
 }
+
 // match: 0x0169AAD0
-// Sniper2_PFX_SkinEffect::GetNumberOfSourcesRequired
 unsigned int Sniper2_PFX_SkinEffect::GetNumberOfSourcesRequired(const Asura_Animation *const pxAnim) const
 {
 
@@ -465,14 +465,14 @@ unsigned int Sniper2_PFX_SkinEffect::GetNumberOfSourcesRequired(const Asura_Anim
         uNumberOfSources = 0u;
 
 
-        for (int iBone = 0; iBone < pxSkin->NumberOfBones; iBone = iBone + 1) {
+        for (int iBone = 0; iBone < pxSkin->NumberOfBones; ++iBone) {
 
             const Asura_Bounding_Box *const pxBoneBB = pxAnim->GetBoneBB(iBone);
-            if (pxBoneBB != NULL) {
+            if (pxBoneBB != NULL && GetSourceTemplateForVolume(pxBoneBB->GetVolume(), 0u) != 0u) {
 
-                if (GetSourceTemplateForVolume(pxBoneBB->GetVolume(), 0u) != 0u && pxActor == NULL) {
+                if (pxActor == NULL) {
 
-                    uNumberOfSources = uNumberOfSources + 1;
+                    ++uNumberOfSources;
                 }
             }
         }
@@ -492,7 +492,7 @@ void Sniper2_PFX_SkinEffect::CreateSources(const Asura_Animation *const pxAnim)
 
     if (!m_xSourceInfo.IsEmpty()) {
 
-        for (unsigned int u = 0; u < m_xSourceTemplates.GetSize() * m_uNumberOfSources; u = u + 1) {
+        for (unsigned int u = 0; u < m_xSourceTemplates.GetSize() * m_uNumberOfSources; ++u) {
 
             delete m_xSourceInfo[u].m_pxSource;
         }
@@ -528,13 +528,13 @@ void Sniper2_PFX_SkinEffect::CreateSources(const Asura_Animation *const pxAnim)
     m_xSourceInfo.Assign(m_xSourceTemplates.GetSize() * m_uNumberOfSources, Sniper2_PFX_SkinEffect_SourceInfo());
 
     int iNextBoneID = 0;
-    for (unsigned int uSource = 0; uSource < m_uNumberOfSources; uSource = uSource + 1) {
+    for (unsigned int uSource = 0; uSource < m_uNumberOfSources; ++uSource) {
 
         const unsigned int uCurrentSourceStart = m_xSourceTemplates.GetSize() * uSource;
 
         float fVolume = -1.0f;
 
-        for (int iBone = iNextBoneID; iBone < pxSkin->NumberOfBones; iBone = iBone + 1) {
+        for (int iBone = iNextBoneID; iBone < pxSkin->NumberOfBones; ++iBone) {
 
             const Asura_Bounding_Box *const pxBoneBB = pxAnim->GetBoneBB(iBone);
             if (pxBoneBB == NULL) {
@@ -550,7 +550,7 @@ void Sniper2_PFX_SkinEffect::CreateSources(const Asura_Animation *const pxAnim)
             }
 
 
-            for (unsigned int u = 0; u < m_xSourceTemplates.GetSize(); u = u + 1) {
+            for (unsigned int u = 0; u < m_xSourceTemplates.GetSize(); ++u) {
 
                 m_xSourceInfo[uCurrentSourceStart + u].m_iBoneID = iBone;
             }
@@ -560,7 +560,7 @@ void Sniper2_PFX_SkinEffect::CreateSources(const Asura_Animation *const pxAnim)
             break;
         }
 
-        for (unsigned int uTemplate = 0; uTemplate < m_xSourceTemplates.GetSize(); uTemplate = uTemplate + 1) {
+        for (unsigned int uTemplate = 0; uTemplate < m_xSourceTemplates.GetSize(); ++uTemplate) {
 
             const unsigned int uSourceTemplate = GetSourceTemplateForVolume(fVolume, uTemplate);
 
@@ -587,8 +587,8 @@ void Sniper2_PFX_SkinEffect::CreateSources(const Asura_Animation *const pxAnim)
         }
     }
 }
+
 // match: 0x0169B3D0
-// Sniper2_PFX_SkinEffect::GetOrientation
 const Asura_Matrix_3x3 *Sniper2_PFX_SkinEffect::GetOrientation() const
 {
     return &Asura_Maths::IdentityMatrix3x3;
@@ -597,8 +597,8 @@ const Asura_Matrix_3x3 *Sniper2_PFX_SkinEffect::GetOrientation() const
 void Sniper2_PFX_SkinEffect::SetState(ASURA_PFX_EFFECT_STATE eNewState)
 {
     switch (eNewState) {
-    case ASURA_PFX_EFFECT_RUNNING: {
 
+    case ASURA_PFX_EFFECT_RUNNING: {
 
         if (m_eState != eNewState) {
 
@@ -607,11 +607,11 @@ void Sniper2_PFX_SkinEffect::SetState(ASURA_PFX_EFFECT_STATE eNewState)
 
                 Asura_PFX_System::AddEffectToPhotonUpdate(this, false);
             }
-        } }
+        }
+    }
     case ASURA_PFX_EFFECT_STOPPING:
     case ASURA_PFX_EFFECT_STANDBY:
     case ASURA_PFX_EFFECT_DESTROYED: {
-
 
 
         m_eState = eNewState;
@@ -621,15 +621,15 @@ void Sniper2_PFX_SkinEffect::SetState(ASURA_PFX_EFFECT_STATE eNewState)
             UpdatePhotons();
         }
 
-        break; }
-    default: {
-
-
-
-        ASURA_ASSERTF(false, "Tried putting Sniper2_PFX_SkinEffect into bad state: %d", eNewState);
-        break; }
+        break;
     }
 
+    default: {
+
+        ASURA_ASSERTF(false, "Tried putting Sniper2_PFX_SkinEffect into bad state: %d", eNewState);
+        break;
+    }
+    }
 }
 // match: 0x0169B570
 bool Sniper2_PFX_SkinEffect::GetGravityPosition(Asura_Vector_3 *pxPosition) const
@@ -639,18 +639,18 @@ bool Sniper2_PFX_SkinEffect::GetGravityPosition(Asura_Vector_3 *pxPosition) cons
         return false;
     }
 
-    pxPosition->operator=(m_xGravityPosition);
+    *pxPosition = m_xGravityPosition;
 
     return true;
 }
+
 // match: 0x0169B5E0
-// Sniper2_PFX_SkinEffect::StopSoundEvents
 void Sniper2_PFX_SkinEffect::StopSoundEvents(bool bImmediate)
 {
-    for (unsigned int u = 0; u < m_xSoundEvents.GetSize(); u = u + 1) {
+    for (unsigned int u = 0; u < m_xSoundEvents.GetSize(); ++u) {
 
         int &iSoundHandle = m_xSoundEvents[u].m_iHandle;
-        if (iSoundHandle != -1) {
+        if (iSoundHandle != ASURA_INVALID_HANDLE) {
 
             Asura_Sound_Event_System::Stop(iSoundHandle, -1.0f, !bImmediate);
         }
