@@ -5,9 +5,9 @@
 | Category | Functions | Code | Data | Complete units |
 |---|---:|---:|---:|---:|
 | Asura engine (`asura`) | 23714 of 40723 (58.2%) | 3843 KB of 7279 KB (52.8%) | 3440 KB of 3595 KB (95.7%) | 226 of 758 |
-| Sniper Elite V2 (`game`) | 6234 of 16761 (37.2%) | 980 KB of 3005 KB (32.6%) | 37 KB of 112 KB (32.7%) | 94 of 433 |
-| Axon (`axon`) | 2090 of 3382 (61.8%) | 337 KB of 583 KB (57.9%) | 8 KB of 15 KB (55.9%) | 56 of 168 |
+| Sniper Elite V2 (`game`) | 6416 of 16761 (38.3%) | 1005 KB of 3005 KB (33.4%) | 38 KB of 112 KB (34.2%) | 96 of 433 |
+| Axon (`axon`) | 2220 of 3382 (65.6%) | 369 KB of 583 KB (63.3%) | 9 KB of 15 KB (63.5%) | 59 of 168 |
 | Middleware (`middleware`) | 76 of 76 (100.0%) | 49 KB of 49 KB (100.0%) | 10 KB of 10 KB (100.0%) | 9 of 9 |
-| **Total** | **32114 of 60942 (52.7%)** | **5210 KB of 10916 KB (47.7%)** | **3494 KB of 3731 KB (93.6%)** | **385 of 1368** |
+| **Total** | **32426 of 60942 (53.2%)** | **5266 KB of 10916 KB (48.2%)** | **3497 KB of 3731 KB (93.7%)** | **390 of 1368** |
 
 Generated from `build/report/report.json` by `progress.exe status` ([progress.md](progress.md)). Every figure comes from the byte gate (`match.exe --gate --report`, [match.md](match.md)): a function or global counts only when the gate splices its bytes and referents identically into a copy of `SniperV2_CLI_Debug.exe` and it passes the code rules (claimed annotations without `// stop:` or `// pending:`, compiler-generated functions, shared header constants and `$initializer$` pointers). Code bytes sum each function's section contribution (code and RTC descriptors); data bytes sum each module's globals and kept vtables. In the map, green is matched (counted by the gate), yellow-green is in progress (compiled with non-zero instruction similarity, not counted), grey is not started inside a started unit, and hatched blocks hold the units with no compiled functions yet. A unit is complete when every function and global of its module counts and the unit compiles with no `EXTRA` item, failed claim, `.rtc` mismatch or annotation error.

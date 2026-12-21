@@ -38,20 +38,144 @@ private:
     static const unsigned int uCURRENT_CHUNK_VERSION = 3;
 };
 
-// pdbx: 0x2CA5, 4 bytes, vtable 0x019D4084
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x017F7140
+inline unsigned int Axon_BehaviourTree::AllocateNewNodeID() { return ++m_uNodeIDMarker; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x019D4084
 class Axon_BehaviourTree_System {
 public:
     typedef Asura_Collection_HashTable<unsigned int,Axon_BehaviourTree *,Asura_Default_Hash<unsigned int> > BehaviourTreeCollection;
     static void Initialise();
     static void Shutdown();
-    static Axon_BehaviourTree_System *GetInstance();
+    // match: 0x01875BD0
+    static Axon_BehaviourTree_System *GetInstance() { return Axon_BehaviourTree_System::s_pxThis; }
     static bool AddBT(Axon_BehaviourTree *pxBT);
     static Axon_BehaviourTree *GetBT(const unsigned int uHashID);
     static void DestroyBT(const unsigned int uHashID);
     virtual bool ImportFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x00
     static void ConvertOldGnUDData(const int iOldUserData, unsigned short &usClassification);
+
+
+
+
+
+
+
 protected:
-    virtual ~Axon_BehaviourTree_System(); // vtable +0x04
+    // match: 0x014B9100
+    virtual ~Axon_BehaviourTree_System() { } // vtable +0x04
 private:
     static Axon_BehaviourTree_System *Project_CreateBehaviourTreeSystem();
     static bool Project_ConvertOldGnUDData(const int iOldUserData, unsigned short &usClassification);
