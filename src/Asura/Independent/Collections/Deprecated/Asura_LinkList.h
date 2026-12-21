@@ -504,3 +504,167 @@ private:
     const Asura_LinkList<T> *m_pxList;
     const Asura_ListElt<T> *m_pxCurrentNode;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <typename T>
+class Asura_LinkList_ReverseIt {
+public:
+    Asura_LinkList_ReverseIt(Asura_LinkList<T> *pxList);
+
+
+
+
+
+    // match: 0x00FBE480
+    Asura_LinkList_ReverseIt(Asura_LinkList<T> &xList)
+    {
+        m_pxList = &xList;
+        Restart();
+    }
+
+
+
+
+
+
+
+
+    // match: 0x00FBE4E0
+    T *GetCurrent() const
+    {
+        return &m_pxCurrentNode->Data();
+    }
+
+    const Asura_ListElt<T> *GetCurrentNode() const;
+    void DeleteCurrent();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00FBE540
+    void Next()
+    {
+        if (m_pxCurrentNode != NULL) {
+
+            goto ReEnterLoop;
+        } else {
+
+            m_pxCurrentNode = m_pxList->Back();
+        }
+        while (m_pxCurrentNode != NULL) {
+
+
+
+
+
+            return;
+        ReEnterLoop: m_pxCurrentNode = m_pxCurrentNode->Prev();
+        }
+    }
+    // match: 0x00FBE5D0
+
+    bool Done() const
+    {
+        return m_pxCurrentNode == NULL;
+    }
+
+    // match: 0x00FBF000
+    void Restart()
+    {
+        m_pxCurrentNode = NULL;
+        Next();
+    }
+private:
+    Asura_LinkList<T> *m_pxList;
+    Asura_ListElt<T> *m_pxCurrentNode;
+};
+
