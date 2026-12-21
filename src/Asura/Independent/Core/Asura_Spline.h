@@ -489,19 +489,19 @@ void Asura_Spline<T>::CopyFrom(const Asura_Spline *pxFrom)
 
 
 
-// match: 0x00DF1CD0
-template <typename T>
-void Asura_Spline<T>::GetTangentInSection(unsigned int uSection, float fLerpValue, T &xOutput) const
-{
-    const bool bStraightBefore = (uSection > 0) ? ((m_xSectionFlags[uSection - 1] & 1) != 0) : false;
-    const bool bStraight = (m_xSectionFlags[uSection] & 1) != 0;
-    const bool bStraightAfter = (uSection < m_uNumberOfPoints - 3) ? ((m_xSectionFlags[uSection + 1] & 1) != 0) : false;
+
+// GetTangentInSection not defined: GetTangentInSection (0x00DF1CD0) needs Asura_Maths::CalcCatmullRomTangent (0x00DF1E70) in PCH header Asura_Maths.h; any addition there shifts the PCH $T count (temp-layout DIFF in MarkerPointData, FlowGraph_Nodes)
 
 
 
 
-    Asura_Maths::CalcCatmullRomTangent(m_xPositions[uSection], m_xPositions[uSection + 1], m_xPositions[uSection + 2], m_xPositions[uSection + 3], fLerpValue, bStraightBefore, bStraight, bStraightAfter, xOutput);
-}
+
+
+
+
+
+
+
 
 
 
