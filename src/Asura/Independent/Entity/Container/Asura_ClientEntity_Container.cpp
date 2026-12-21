@@ -14,8 +14,8 @@
 #include "Core/Asura_Maths.h"
 #include "Teleport/Asura_Teleport_Messages.h"
 #include "Entity/Container/Asura_Container_UID.h"
-
-
+#include "Core/Asura_BitPacker.h"
+#include "Rendering/Asura_Render.h"
 
 
 
@@ -984,83 +984,84 @@ void Asura_ClientEntity_Container::ProcessPhysicsParam(unsigned int uNumPhysicsP
 
 
 
-#if 0
 
 
 // match: 0x00ECC880
-// Asura_ClientEntity_Container::ProcessDynamicPhysicsData
 void Asura_ClientEntity_Container::ProcessDynamicPhysicsData(unsigned int uUniqueID, const Asura_Vector_3 &xPosition, const Asura_Quat &xOrient, float fServerTime)
 {
-    // pdbx: partial lift (4 of 116 instructions unrecognised)
-    Asura_Container_PhysicsBlock &xBlock;
-    Asura_Container_PosOrient *pxPosOri;
-    Asura_PosAndOriInterpolator *pxInterpolator;
-    const float fMinTimeDiff;
-    const float fLastServerTime;
-    if (uUniqueID == -1) {
-        return;
-    }
-    xBlock = m_xPhysicsBlockStorage.FindOrAdd(uUniqueID, NULL);
+    if (uUniqueID == uASURA_CONTAINER_UNIQUE_ID_INVALID) return;
+
+    Asura_Container_PhysicsBlock &xBlock = m_xPhysicsBlockStorage.FindOrAdd(uUniqueID, NULL);
+
     if (Asura_Network::IsServer()) {
+
+
+
         if (xBlock.m_pxPosOri == NULL) {
+
             xBlock.m_pxPosOri = new Asura_Container_PosOrient;
         }
-        pxPosOri = xBlock.m_pxPosOri;
-        if (pxPosOri != NULL) {
-            pxPosOri->operator=(xPosition);
+
+        Asura_Container_PosOrient *pxPosOri = xBlock.m_pxPosOri;
+        if (pxPosOri) {
+
+            pxPosOri->m_xPosition = xPosition;
             pxPosOri->m_xOrient = xOrient;
         }
-        return;
-    }
-    if (xBlock.m_pxInterpolator == NULL) {
 
-        xBlock.m_pxInterpolator = new Asura_PosAndOriInterpolator;
-        xBlock.SetCollisionObject();
-    }
-
-    pxInterpolator = xBlock.m_pxInterpolator;
-    if (pxInterpolator != NULL) {
+    } else {
 
 
+        if (xBlock.m_pxInterpolator == NULL) {
+
+            xBlock.m_pxInterpolator = new Asura_PosAndOriInterpolator;
+            xBlock.SetCollisionObject();
+        }
+
+        Asura_PosAndOriInterpolator *pxInterpolator = xBlock.m_pxInterpolator;
+        if (pxInterpolator) {
 
 
-        fMinTimeDiff = 0.0399999991f;
-        fLastServerTime = pxInterpolator->GetLastReportedServerTime() - pxInterpolator->GetProcessNewDataIncrement();
-        // unrec +0x01A5: fxch st(1)
-        // unrec +0x01A7: fcompi st(1)
-        // unrec +0x01A9: fstp st(0)
-        // unrec +0x01AB: jbe 0xecca46
-        pxInterpolator->ProcessNewData(xPosition, xOrient, fServerTime, NULL);
 
+
+            const float fMinTimeDiff = 0.04f;
+            const float fLastServerTime = pxInterpolator->GetLastReportedServerTime() - pxInterpolator->GetProcessNewDataIncrement();
+            if (Asura_Maths::Abs(fLastServerTime - fServerTime) > fMinTimeDiff) {
+
+
+                pxInterpolator->ProcessNewData(xPosition, xOrient, fServerTime, NULL);
+            }
+        }
     }
 }
+
 
 
 
 // match: 0x00ECCB80
-// Asura_ClientEntity_Container::ProcessStateChange
 void Asura_ClientEntity_Container::ProcessStateChange()
 {
-    // pdbx: partial lift (1 of 21 instructions unrecognised)
     m_xPhysicsBlockStorage.CopyDataToDynamicPhysics();
-    // unrec +0x0040: je 0xeccbd7
+
+    if (m_bHasHealthInstances) {
 
 
-    m_uFlags = m_uFlags & 0xFFFFFFF7;
-
+        m_bIsDamageableInitialised = false;
+    }
 
 
     PostChangeInitialisation();
 }
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::ProcessPFXCollisionPlane is line 1057, but line 1054 is the first free one
 // match: 0x00ECCC30
-// Asura_ClientEntity_Container::ProcessPFXCollisionPlane
-void Asura_ClientEntity_Container::ProcessPFXCollisionPlane(const char *acData, const float fOffset)
+void Asura_ClientEntity_Container::ProcessPFXCollisionPlane(const char acData[], const float fOffset)
 {
-    Asura_BitUnpacker xUnpacker(acData, 4u);
-    xUnpacker.UnpackUnitVector3(m_xPFXCollisionPlaneNormal, 17u);
+    Asura_BitUnpacker xUnpacker(acData, 4);
+    xUnpacker.UnpackUnitVector3(m_xPFXCollisionPlaneNormal, 17);
     m_xPFXCollisionPlaneOffset = m_xPFXCollisionPlaneNormal * fOffset;
-} // pdbx: the closing brace's line entry is line 1061
+}
+
+
+
 
 
 
@@ -1068,23 +1069,22 @@ void Asura_ClientEntity_Container::ProcessPFXCollisionPlane(const char *acData, 
 
 
 // match: 0x00ECCD20
-// Asura_ClientEntity_Container::ProcessFloatParam
 void Asura_ClientEntity_Container::ProcessFloatParam(unsigned int uMaxNumFloatParam, unsigned int uNumFloatParamSent, Asura_Container_Create_Stream &xStream, float fServerTime)
 {
-    // pdbx: partial lift (1 of 56 instructions unrecognised)
-    static unsigned char ucIgnore;
-    unsigned int u;
     ASURA_ASSERT(uNumFloatParamSent <= uMaxNumFloatParam, "Error: sent more than maximum number of float parameters.");
+
+
     if (m_xFloatParamStorage.GetSize() != uMaxNumFloatParam) {
+
         m_xFloatParamStorage.Allocate(uMaxNumFloatParam);
     }
 
 
-    u = 0u;
-    for (; u < uNumFloatParamSent; u = u + 1) {
+    for (unsigned int u = 0; u < uNumFloatParamSent; ++u) {
+
         Asura_Container_FloatParam xParam;
         xStream >> xParam;
-        // unrec +0x00DA: call 0xaed187
+        m_xFloatParamStorage.Add(xParam.m_uUniqueID, xParam.m_fFloatValue, fServerTime);
     }
 }
 
@@ -1092,58 +1092,58 @@ void Asura_ClientEntity_Container::ProcessFloatParam(unsigned int uMaxNumFloatPa
 
 
 
+
 // match: 0x00ECCEF0
-// Asura_ClientEntity_Container::ProcessForcedOffInstanceParam
 void Asura_ClientEntity_Container::ProcessForcedOffInstanceParam(unsigned int uNumParams, Asura_Container_Create_Stream &xStream, float fServerTime)
 {
-    // pdbx: partial lift (7 of 54 instructions unrecognised)
-    bool bChanged;
-    unsigned int u;
-    const unsigned int uUniqueID;
-    Asura_ClientContainerInstance *pxInstance;
-    bChanged = false;
-    u = 0u;
-    for (; u < uNumParams; u = u + 1) {
+    bool bChanged = false;
+
+
+    for (unsigned int u = 0; u < uNumParams; ++u) {
+
         Asura_Container_ForcedOffInstanceParam xParam;
         xStream >> xParam;
-        if (m_pxInstance != NULL) {
-            uUniqueID = xParam;
-            pxInstance = m_pxInstance->FindFromUniqueID(uUniqueID);
-            if (pxInstance != NULL) {
-                if (!pxInstance->IsForcedOff()) {
-                    pxInstance->SetFlag(128u);
-                    bChanged = true;
-                }
+
+        if (m_pxInstance) {
+
+            const unsigned int uUniqueID = xParam.m_uUniqueID;
+            Asura_ClientContainerInstance *pxInstance = m_pxInstance->FindFromUniqueID(uUniqueID);
+            if (pxInstance && !pxInstance->IsForcedOff()) {
+
+
+                pxInstance->SetFlag(0x80);
+                bChanged = true;
             }
         }
     }
 
-    if (bChanged) {
-        // unrec +0x00AF: mov ecx, dword ptr [eax + 4]
-        // unrec +0x00B2: mov edx, dword ptr [ecx + 4]
-        // unrec +0x00B8: lea ecx, [eax + edx + 4]
-        // unrec +0x00BC: call 0xae9578
-        // unrec +0x00C1: movzx ecx, al
-        // unrec +0x00C4: test ecx, ecx
-        // unrec +0x00C6: je 0xeccfc8
+
+    if (bChanged && IsEntityActive()) {
+
+
         CreateInstance();
+
         ProcessStateChange();
     }
-} // pdbx: the closing brace's line entry is line 1128
+}
+
+
+
+
+
 
 // match: 0x00ECD0B0
-// Asura_ClientEntity_Container::ProcessSharedMeshCachedData
 void Asura_ClientEntity_Container::ProcessSharedMeshCachedData(unsigned int uNumSharedMeshCachedData, Asura_Container_Create_Stream &xStream, float fServerTime)
 {
-    unsigned int u;
+
     if (m_xSharedMeshCachedDataStorage.GetSize() != uNumSharedMeshCachedData) {
 
         m_xSharedMeshCachedDataStorage.Allocate(uNumSharedMeshCachedData);
     }
 
 
-    u = 0u;
-    for (; u < uNumSharedMeshCachedData; u = u + 1) {
+    for (unsigned int u = 0; u < uNumSharedMeshCachedData; ++u) {
+
         Asura_Container_SharedMeshCachedData xParam;
         xStream >> xParam;
         m_xSharedMeshCachedDataStorage.Add(xParam.m_uUniqueID, xParam, fServerTime);
@@ -1151,39 +1151,39 @@ void Asura_ClientEntity_Container::ProcessSharedMeshCachedData(unsigned int uNum
 }
 
 
+
 // match: 0x00ECD2C0
-// Asura_ClientEntity_Container::Update
 void Asura_ClientEntity_Container::Update()
 {
-    // pdbx: partial lift (5 of 13 instructions unrecognised)
-    // unrec +0x0026: mov ecx, dword ptr [eax - 0x12c]
-    // unrec +0x002C: mov edx, dword ptr [ecx + 4]
-    // unrec +0x0032: lea ecx, [eax + edx - 0x12c]
-    // unrec +0x0039: call 0xae6008
+    PARENT::Update();
+
+
     if (!Asura_Network::IsServer()) {
-        // unrec +0x0050: call 0xb1c644
+
+        m_xPhysicsBlockStorage.CopyDataToDynamicPhysics();
     }
-} // pdbx: the closing brace's line entry is line 1165
+}
+
+
 
 // match: 0x00ECD350
-// Asura_ClientEntity_Container::Render
 void Asura_ClientEntity_Container::Render()
 {
 
 
-    if (!IsInvisible()) {
-        if (Asura_Render::IsSystemEnabled(ASURA_RENDER_SYSTEM_OBJECTS) && m_pxInstance != NULL) {
-            Asura_ContainerTraversalFlags xTraversalFlags(2u);
+    if (!IsInvisible() && Asura_Render::IsSystemEnabled(ASURA_RENDER_SYSTEM_OBJECTS) && m_pxInstance != NULL) {
 
-            if (m_pxInstance->CanTraverse(xTraversalFlags)) {
+        Asura_ContainerTraversalFlags xTraversalFlags(Asura_ContainerTraversalFlags::RENDER);
 
-                m_pxInstance->Render(m_uOverallRenderFlags, xTraversalFlags);
+        if (m_pxInstance->CanTraverse(xTraversalFlags)) {
 
-            }
+            m_pxInstance->Render(m_uOverallRenderFlags, xTraversalFlags);
         }
     }
-} // pdbx: the closing brace's line entry is line 1183
+}
 
+
+#if 0
 // match: 0x00ECD480
 // Asura_ClientEntity_Container::RenderDebugInfo
 void Asura_ClientEntity_Container::RenderDebugInfo()

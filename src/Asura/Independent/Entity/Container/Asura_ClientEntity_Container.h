@@ -418,7 +418,7 @@ public:
     void ProcessPhysicsParam(unsigned int, const Asura_Container_PhysicsParam *, float);
     void ProcessPhysicsParam(unsigned int, Asura_Container_Create_Stream &, float);
     void ProcessStateChange();
-    void ProcessPFXCollisionPlane(const char *, const float);
+    void ProcessPFXCollisionPlane(const char acData[], const float fOffset);
     void ProcessFloatParam(unsigned int, unsigned int, Asura_Container_Create_Stream &, float);
     void ProcessForcedOffInstanceParam(unsigned int, Asura_Container_Create_Stream &, float);
     void ProcessOverrideStates(unsigned int, Asura_Container_Create_Stream &, float);
