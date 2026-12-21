@@ -60,8 +60,8 @@ Sniper2_ServerEntity_VolumeTrigger::~Sniper2_ServerEntity_VolumeTrigger()
     s_xList.RemoveFromList(this);
 }
 
+
 // match: 0x0152B2F0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 unsigned int Sniper2_ServerEntity_VolumeTrigger::GetOccupierGuid() const
 {
     unsigned int uTriggerTypeFlagsToTest = m_uTriggerTypeFlags;
