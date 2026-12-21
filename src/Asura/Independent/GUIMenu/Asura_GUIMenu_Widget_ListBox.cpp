@@ -3493,3 +3493,120 @@ const Asura_GUIMenu_Widget_ListBoxEntry *Asura_GUIMenu_Widget_ListBox::GetEntryT
     }
     return GetDefaultEntryTemplate();
 }
+// match: 0x00FDBA30
+void Asura_GUIMenu_Widget_ListBox::ProcessTriggerEvent(Asura_GUIMenu_Trigger::Event_Type eEvent, bool bPassToChildren)
+{
+    PARENT::ProcessTriggerEvent(eEvent, bPassToChildren);
+
+
+    bool bUpdateEntryList = false;
+
+    switch (eEvent)
+    {
+        case Asura_GUIMenu_Trigger::ENTER_STATE_MENU_PAGE_ACTIVE:
+        case Asura_GUIMenu_Trigger::EXIT_STATE_MENU_PAGE_ACTIVE:
+        case Asura_GUIMenu_Trigger::ON_TRANS_IN:
+        case Asura_GUIMenu_Trigger::ON_TRANS_OUT:
+        case Asura_GUIMenu_Trigger::ON_TRANS_BACK_IN:
+        case Asura_GUIMenu_Trigger::ON_TRANS_BACK_OUT:
+        case Asura_GUIMenu_Trigger::ENTER_HIDE:
+        case Asura_GUIMenu_Trigger::EXIT_HIDE:
+        case Asura_GUIMenu_Trigger::ON_MENU_PAGE_INIT:
+
+
+
+            bUpdateEntryList = true;
+            break;
+        default:
+            bUpdateEntryList = false;
+    }
+
+
+    if (bUpdateEntryList == true)
+    {
+        if (!m_pxEntries)
+        {
+            AllocateEntryList(GetMaxAllowedEntries());
+        }
+
+        if (m_pxEntries)
+        {
+            for (unsigned int u = 0; u < m_uMaxAllowedEntries; ++u)
+            {
+                m_pxEntries[u].ProcessTriggerEvent(eEvent, true);
+            }
+        }
+    }
+}
+
+
+
+
+
+// match: 0x00FDBB80
+bool Asura_GUIMenu_Widget_ListBox::ValidateIndex(bool bDec)
+{
+
+
+    unsigned int uLoopCounter = 0;
+
+    const unsigned int uOriginalIndex = m_uSelectedIndex;
+
+
+
+    while (m_pfnEntryEnabledCallback && !m_pfnEntryEnabledCallback(m_uSelectedIndex) && uLoopCounter < m_uEntryCount - 1)
+    {
+
+        if (bDec)
+        {
+            if (m_uSelectedIndex > 0)
+            {
+                m_uSelectedIndex--;
+            }
+            else
+            {
+                m_uSelectedIndex = m_bLoopSelection ? m_uEntryCount - 1 : 0;
+            }
+
+        }
+        else
+        {
+            m_uSelectedIndex++;
+
+            if (m_uSelectedIndex > m_uEntryCount - 1)
+            {
+                m_uSelectedIndex = m_bLoopSelection ? 0 : m_uEntryCount - 1;
+            }
+        }
+
+
+        uLoopCounter++;
+    }
+
+    if (m_pfnEntryEnabledCallback && !m_pfnEntryEnabledCallback(m_uSelectedIndex) && !m_bLoopSelection)
+    {
+
+        if (bDec)
+        {
+            if (m_uSelectedIndex + 1 < m_uEntryCount && m_pfnEntryEnabledCallback(m_uSelectedIndex + 1))
+            {
+                m_uSelectedIndex++;
+            }
+        }
+        else
+        {
+            if (m_uSelectedIndex > 0 && m_pfnEntryEnabledCallback(m_uSelectedIndex - 1))
+            {
+                m_uSelectedIndex--;
+            }
+        }
+    }
+
+
+    if (m_uSelectedIndex != uOriginalIndex)
+    {
+        return true;
+    }
+
+    return false;
+}
