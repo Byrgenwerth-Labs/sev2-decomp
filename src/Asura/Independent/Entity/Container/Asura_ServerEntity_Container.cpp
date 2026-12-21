@@ -3227,69 +3227,69 @@ const Asura_Vector_3 &Asura_ServerEntity_Container::GetVelocity(const unsigned i
     }
     return Asura_Maths::ZeroVector3;
 }
-#if 0
-void Asura_ServerEntity_Container::GetAngVelocity(unsigned int uUniqueID, Asura_Vector_3 &xAng) const
+// match: 0x00F2ED10
+void Asura_ServerEntity_Container::GetAngVelocity(const unsigned int uUniqueID, Asura_Vector_3 &xAng) const
 {
-
-
-
-
-
     const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
-    if (pxPhysics != NULL) {
+    if (pxPhysics) {
+
         Asura_Vector_3 xLin;
         pxPhysics->GetVelocities(xLin, xAng);
         return;
+
+
     }
     const Asura_Container_PosOrientVel *pxStored = GetStoredPhysicsData(uUniqueID);
-    if (pxStored != NULL) {
+    if (pxStored) {
+
         xAng = pxStored->m_xAngVelocity;
         return;
+
     }
     xAng = Asura_Maths::ZeroVector3;
 }
 // match: 0x00F2EE10
-bool Asura_ServerEntity_Container::IsPhysicsObjectIgnored(unsigned int uUniqueID) const
+bool Asura_ServerEntity_Container::IsPhysicsObjectIgnored(const unsigned int uUniqueID) const
 {
     const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
-    if (pxPhysics != NULL) {
-    } else {
-    }
-    return true;
+    return pxPhysics ? pxPhysics->IsIgnore() : true;
 }
 // match: 0x00F2EEA0
-int Asura_ServerEntity_Container::GetPhysicsObjectHandle(unsigned int uUniqueID) const
+int Asura_ServerEntity_Container::GetPhysicsObjectHandle(const unsigned int uUniqueID) const
 {
     const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
-    if (pxPhysics != NULL) {
-    } else {
-    }
-    return -1;
+    return pxPhysics ? pxPhysics->GetHandle() : -1;
 }
 // match: 0x00F2EF30
-float Asura_ServerEntity_Container::GetInvMass(unsigned int uUniqueID, bool bReturnEffectiveValue) const
+float Asura_ServerEntity_Container::GetInvMass(const unsigned int uUniqueID, const bool bReturnEffectiveValue) const
 {
     const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
-    if (pxPhysics != NULL) {
+    if (pxPhysics) {
+
         return pxPhysics->GetInvMass(bReturnEffectiveValue);
+
+
     }
-    if (bReturnEffectiveValue) {
-    } else {
-    }
-    return 1.0f;
+    return bReturnEffectiveValue ? 0.0f : 1.0f;
 }
 // match: 0x00F2EFE0
-void Asura_ServerEntity_Container::GetBoundingBox(unsigned int uUniqueID, Asura_Bounding_Box &xBB) const
+void Asura_ServerEntity_Container::GetBoundingBox(const unsigned int uUniqueID, Asura_Bounding_Box &xBB) const
 {
-
     const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
-    if (pxPhysics != NULL) {
+    if (pxPhysics) {
+
         xBB = pxPhysics->GetBoundingBox();
-        pxPhysics->GetBoundingBox();
+
         return;
     }
     xBB.Zero();
+
 }
+
+
+
+
+#if 0
 // match: 0x00F2F090
 bool Asura_ServerEntity_Container::GetMarkerLocationFromHash(unsigned int uUniqueID, unsigned int uMarkerHash, Asura_Vector_3 *pxOutputPosition, Asura_Matrix_3x3 *pxOutputOrient, bool bWorldSpace) const
 {
