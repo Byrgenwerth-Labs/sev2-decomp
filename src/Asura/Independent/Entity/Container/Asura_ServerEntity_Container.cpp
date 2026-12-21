@@ -2715,62 +2715,62 @@ Asura_Container_ServerFunctor_BlockLinkByActiveStatus::Asura_Container_ServerFun
 // match: 0x00F2D230
 void Asura_Container_ServerFunctor_BlockLinkByActiveStatus::Process(Asura_ServerContainerInstance *pxEntry)
 {
-
-
-
-
-
-
-
-
-
     const Asura_Container &xContainer = pxEntry->GetBaseContainer();
-    if (!xContainer.ShouldBlockWaypointLinks()) {
-        if (!xContainer.ShouldBlockWaypointLinksAtRuntime()) {
-            return;
-        }
+    if (!xContainer.ShouldBlockWaypointLinks() && !xContainer.ShouldBlockWaypointLinksAtRuntime()) {
+
+        return;
+
+
     }
     const bool bIsBlocked = pxEntry->GetFlag(4u);
     const bool bIsOff = pxEntry->GetFlag(1u);
-    if (m_bEntityActive && !bIsOff) {
-    } else {
-    }
-    const bool bShouldBlock = false;
+    const bool bShouldBlock = m_bEntityActive && !bIsOff;
+
     if (bShouldBlock != bIsBlocked) {
+
         pxEntry->BlockLink(bShouldBlock);
     }
 }
-#if 0
-void Asura_ServerEntity_Container::UpdateWaypointLinkBlocksOnActiveChange(bool bActive)
+
+
+
+
+
+
+
+
+
+// match: 0x00F2D010
+void Asura_ServerEntity_Container::UpdateWaypointLinkBlocksOnActiveChange(const bool bActive)
 {
-
-
-
-
-
-
-
-
-
-
-
-
     if (!m_xWaypointLinks.GetSize()) {
+
+
         return;
+
     }
-    if (!bActive) {
-        if (!HasBlockedLinks()) {
-            return;
-        }
+    if (!bActive && !HasBlockedLinks()) {
+
+
+        return;
+
+
+
     }
-    if (m_pxServerInstance != NULL) {
+    if (m_pxServerInstance) {
+
         Asura_ContainerTraversalFlags xFlags;
         xFlags.AddClassification(AsuraContainerClass_WaypointBlocker);
         xFlags.AddClassification(AsuraContainerClass_Mesh);
+
         Asura_Container_ServerFunctor_BlockLinkByActiveStatus xFunctor(bActive);
         m_pxServerInstance->Traverse(xFunctor, xFlags);
     }
 }
+
+
+
+
 // match: 0x00F2D450
 Asura_Vector_3 Asura_ServerEntity_Container::GetAveragePhysicsPosition() const
 {
@@ -3801,4 +3801,3 @@ void Asura_ServerEntity_Container::DoRenderAIControlledDebugInfo()
 //   0x00F2E440  Asura_Container_ServerFunctor_UpdateStoredConstraintData::`scalar deleting destructor'  (no line entries)
 //   0x00F2E4B0  Asura_Container_ServerFunctor_UpdateStoredConstraintData::~Asura_Container_ServerFunctor_UpdateStoredConstraintData  (no line entries)
 //   0x018FEC70  `dynamic atexit destructor for 'Asura_ServerEntity_Container::s_xList''  (no line entries)
-#endif
