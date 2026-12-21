@@ -4851,31 +4851,31 @@ void Asura_GUIMenu_System::ShutdownSoundEntries()
 {
     Asura_GUIMenu_System::ResetSoundEntries();
 }
+
 // match: 0x00FBCC90
-// stop: incomplete: needs #include of Sound/Asura_Sound_Event_Storage.h (body ready)
 void Asura_GUIMenu_System::PlaySoundEvent(unsigned int uSoundEventHashID, void *pOwnerData)
 {
+    const Asura_Sound_Event *pxEvent = Asura_Sound_Event_Storage::FindEvent(uSoundEventHashID);
+    if (pxEvent == NULL) {
+
+        ASURA_ASSERT(false, "Failed to find sound-event for GUIMenu audio.");
+        return;
+    }
+
+    for (unsigned int i = 0; i < 30; ++i) {
+
+        if (s_xSoundsEntries[i].m_iSoundEventHandle == -1) {
+
+
+            Asura_Sound_Event_System::PlayEvent(pxEvent, &s_xSoundsEntries[i].m_iSoundEventHandle, NULL, 1.0f, 999, 1.0f);
+            s_xSoundsEntries[i].m_uSoundEventHashID = uSoundEventHashID;
+            s_xSoundsEntries[i].m_pOwnerData = pOwnerData;
+            return;
+        }
+    }
+
+    ASURA_ASSERT(false, "No free sound slots available. Too many sounds being played.");
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00FBCE40
 void Asura_GUIMenu_System::KillAllSoundEventsForOwner(void *pOwnerData)
 {
@@ -4966,7 +4966,6 @@ bool Asura_GUIMenu_System::SuppressingInputOnAnyMenuPage()
 
             return true;
         }
-
         xIter.Next();
     }
     return false;
@@ -4974,6 +4973,7 @@ bool Asura_GUIMenu_System::SuppressingInputOnAnyMenuPage()
 
 // data: 0x01BAB410
 Asura_GUIMenu_Debug_Event_Log::Event_Log_Entry Asura_GUIMenu_Debug_Event_Log::s_axLogEntry[20]; // dynamic initializer 0x018C6140
+
 
 
 
