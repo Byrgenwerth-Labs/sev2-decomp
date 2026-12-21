@@ -129,9 +129,26 @@ void Asura_ClientEntity_PFX_Effect::SetPositionAndOrientation(const Asura_Vector
 }
 
 // match: 0x00E0D030
-// stop: incomplete: body not yet reconstructed
 void Asura_ClientEntity_PFX_Effect::Activate(bool bActive)
 {
+    if (bActive) {
+        if (Asura_PFX_System::DoesEffectExist(m_uEffectID)) {
+            Asura_PFX_System::StartEffect(m_uEffectID);
+        } else {
+            StartEffect();
+        }
+        SetEntityActive(true);
+        if (IsRandomRetrigger()) {
+            if (!IsUpdateable()) {
+                AddToUpdateableClientList(this);
+            }
+        }
+    } else {
+        if (Asura_PFX_System::DoesEffectExist(m_uEffectID)) {
+            StopEffect(false);
+        }
+        SetEntityActive(false);
+    }
 }
 
 // match: 0x00E0D160
