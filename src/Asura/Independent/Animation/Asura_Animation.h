@@ -265,7 +265,7 @@ private:
     friend class Asura_Animation_BoundsData;
     friend class Asura_Animation_ModelSpaceTransforms;
     friend class Asura_Animation_MarkerPointData;
-    friend class Asura_AnimationController_Group; friend class Asura_AnimationController_Animation;
+    friend class Asura_AnimationController_Group; friend class Asura_AnimationController_Animation; friend class Asura_AnimationAttachment; friend class Asura_AnimationAttachment_Animation; friend class Asura_AnimationAttachment_BoneRelativeAnimation; friend class Asura_AnimationAttachment_BoneRelative;
     /* 0x01C8 */ Asura_Animation_ModelSpaceTransforms m_xModelSpaceTransforms;
 };
 
