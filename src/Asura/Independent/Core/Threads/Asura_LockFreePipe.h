@@ -93,10 +93,10 @@
 
 
 
-
 template <typename T>
 class Asura_LockFreePipe {
 public:
+
     // match: 0x00CFB6E0
     Asura_LockFreePipe(unsigned int uPipeSize)
     {

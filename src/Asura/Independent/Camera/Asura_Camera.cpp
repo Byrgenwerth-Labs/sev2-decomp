@@ -73,8 +73,8 @@ void Asura_CameraData::SetPosition(const Asura_Vector_3 &xNewPos)
     m_xFrustum.PositionChanged(xNewPos);
 
 }
-
 // match: 0x00C0E770
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_CameraData::UpdateFrustumPlanes() {
 
 

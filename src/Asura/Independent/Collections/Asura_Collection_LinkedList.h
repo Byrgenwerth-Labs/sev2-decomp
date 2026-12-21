@@ -388,7 +388,7 @@ public:
     Iterator GetBegin() { return Asura_CollectionIterator_Factory<Iterator>::Create(*this); }
     ConstIterator GetBegin() const { return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this); }
     Iterator GetEnd() { return Asura_CollectionIterator_Factory<Iterator>::Create(*this, GetBackSentinel()); }
-    ConstIterator GetEnd() const;
+    ConstIterator GetEnd() const { return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this, GetBackSentinel()); }
     Iterator BeginIteration() { return GetBegin(); }
     ConstIterator BeginIteration() const { return GetBegin(); }
     SaveIterator BeginSaveIteration() const;

@@ -594,9 +594,11 @@ void temp_stops_free(TempStopTracker *t);
 
 typedef struct {
     u32 va;
-    u32 slot;             /* 1-based: the blank line that takes `// match: 0x<va>` */
+    AnnotKind kind;       /* ANNOT_MATCH (`// match:`, zero) or ANNOT_VTABLE (`// vtable:`) */
+    u32 slot;             /* 1-based: the blank line that takes `// match: 0x<va>` (or `// vtable: 0x<va>`) */
+    bool replace;         /* ANNOT_VTABLE: the slot line is a `// pdbx: ..., vtable 0x<va>` line, replaced in place */
     u32 def_line;         /* 1-based: the definition's first line, where the annotation must read it */
-    const char *pdb_name; /* the PDB's name, against the name the definition reads as */
+    const char *pdb_name; /* the PDB's name (a vtable's: its class), against the name the definition reads as */
     bool has_nparams;
     u32 nparams;
     char *indent;         /* the definition's indentation, given to the annotation (allocated, or NULL) */
@@ -621,6 +623,19 @@ char *claim_apply_text(const char *path, const char *text, size_t len, ClaimEdit
 /* Exposed for tests: the address of a trailing `// match: 0x<va>` comment at the end of a line of code, which the
  * annotation scan does not read (0: none, or a line that is only the comment). */
 u32 claim_trailing_va(const char *line);
+/* Exposed for tests: the address a `// pdbx: ..., vtable 0x<va>` comment line names (0: none, or not such a line);
+ * *exact (may be NULL) when nothing follows the address. */
+u32 claim_pdbx_vtable(const char *line, bool *exact);
+/* Exposed for tests: where the `// vtable:` lines of a class go, its class key (`class`, `struct`) on 1-based
+ * `key_line`: the class head's first line (*def_line_out: the lines above that continue it, a `template <...>` line
+ * included), the top of the `//` comment lines and `#pragma` lines (not `#pragma warning(pop)`) directly above it
+ * (*top_out), and the line an annotation above them reads as its definition's (*read_line_out: the first `#pragma`
+ * line, or the head's); for each of the n addresses vas[i], the line of a `// pdbx: ..., vtable 0x<vas[i]>` line among
+ * those comment lines, which the annotation replaces (pdbx_out[i]; 0: none). False, with *why_out allocated, when
+ * those comment lines hold an annotation other than a `// vtable:` line, a `// stop:` or `// pending:` under no
+ * `// vtable:` line, or a `// pdbx:` line naming one of the addresses with more after it. */
+bool claim_class_place(const StrList *lines, u32 key_line, const u32 *vas, size_t n, u32 *def_line_out,
+                       u32 *read_line_out, u32 *top_out, u32 *pdbx_out, char **why_out);
 
 /* --make-room: a definition with code directly above it gets `// match: 0x<va>` inserted above it (above the `//`
  * comment lines directly above it), and a blank line is taken out: the nearest one below it in its own scope (in a
@@ -630,11 +645,12 @@ u32 claim_trailing_va(const char *line);
  * on its line. */
 typedef struct {
     u32 va;
+    AnnotKind kind;       /* ANNOT_MATCH (zero) or ANNOT_VTABLE: the annotation inserted */
     u32 top;              /* 1-based, the input text: the line the annotation is inserted above */
     u32 def_line;         /* the definition's first line, where the annotation must read it */
     u32 first_line;       /* its first line entry (0: unknown) */
     u32 pdb_line;         /* the PDB's first line entry (0: unknown) */
-    const char *pdb_name;
+    const char *pdb_name; /* the PDB's name (a vtable's: its class) */
     bool has_nparams;
     u32 nparams;
     const char *indent;   /* the definition's indentation (NULL: none) */

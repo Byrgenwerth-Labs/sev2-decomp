@@ -124,14 +124,20 @@ u32 rules_errors_in(const RulesResult *r, u32 va);
 const char *rules_severity_name(RulesSeverity s);
 ```
 
-`RulesOptions` gives the root (default: the repository root), the PDB tables' folder (default `build\pdb`) and
-`no_pdb`. `RulesResult` holds the findings (`file`, `line`, `rule`, `severity`, `message`, `func_va`), the
-annotated functions (`file`, `va`, `annot_line`, `first_line`, `last_line`, `name`, `stop`, `original_asm`,
-`pending`), the notes and the counts. Run it once for the whole tree: `rules_errors_in(r, va)` then tells whether a
-claimed function passes the [match] checks.
+`RulesOptions` gives the root (default: the repository root), the PDB tables' folder (default `build\pdb`),
+`no_pdb`, and an overlay (`overlay`, `noverlay`: `RulesOverlay` entries of an absolute path, a text and its length):
+a file the overlay names is checked as that text instead of what the disk holds, so an edit can be checked before it
+is written (`match.exe --claim` checks its planned annotations this way). `RulesResult` holds the findings (`file`,
+`line`, `rule`, `severity`, `message`, `func_va`), the annotated functions (`file`, `va`, `annot_line`, `first_line`,
+`last_line`, `name`, `stop`, `original_asm`, `pending`), the notes and the counts. Run it once for the whole tree:
+`rules_errors_in(r, va)` then tells whether a claimed function passes the [match] checks.
+
+`rules_scan_types(root, dir, out)` gives every named class, struct, union and enum definition under a folder:
+its qualified name (`ns::Outer::Inner`, `Foo<int>` for an explicit specialization), its file, whether a template
+encloses it, and the line of its class key (`line`); `match.exe --claim` finds a vtable's class with it.
 
 ## Tests
 
 `tools/tests/rules.c` (`test_rules`) writes small sources and a few rows of fake PDB tables to
 `build\tmp\test_rules` and checks each rule on a violation and on its clean counterpart, the exception comment,
-the missing-table note, and the extents of annotated functions.
+the missing-table note, the extents of annotated functions, an overlay, and the class keys' lines.
