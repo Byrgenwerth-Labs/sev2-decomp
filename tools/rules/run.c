@@ -145,7 +145,13 @@ bool rules_check(const RulesOptions *opt, const char *const *paths, size_t npath
         char *abs = f->abs;
         bool target = f->target;
         char *shown = shown_path(root, abs);
-        if (!rl_src_load(f, abs, shown)) {
+        const RulesOverlay *over = NULL;
+        for (size_t k = 0; k < opt->noverlay && !over; k++) {
+            if (str_ieq(opt->overlay[k].path, abs)) over = &opt->overlay[k];
+        }
+        if (over) {
+            rl_src_load_text(f, abs, shown, over->text, over->len);
+        } else if (!rl_src_load(f, abs, shown)) {
             ok = false;
             f->abs = NULL;
         }
@@ -276,7 +282,7 @@ bool rules_scan_types(const char *root_in, const char *dir, RulesTypeDefVec *out
             for (size_t c = 0; c < f->classes.len; c++) {
                 const ClassDef *cd = &f->classes.data[c];
                 if (cd->anonymous || cd->local || !cd->name || !*cd->name) continue;
-                RulesTypeDef td = {xstrdup(cd->name), xstrdup(f->path), cd->templated};
+                RulesTypeDef td = {xstrdup(cd->name), xstrdup(f->path), cd->templated, cd->line};
                 vec_push(out, td);
             }
         }
