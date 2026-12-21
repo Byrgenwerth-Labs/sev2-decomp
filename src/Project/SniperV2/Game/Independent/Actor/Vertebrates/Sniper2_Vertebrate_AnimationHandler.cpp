@@ -1987,8 +1987,8 @@ void Sniper2_Vertebrate_AnimationHandler::UpdateRagdollFading(Asura_Ragdoll_Wrap
 }
 
 // match: 0x01751CB0
-void Sniper2_Vertebrate_AnimationHandler::StartRagdollFadingIfAppropriate(Asura_Ragdoll_Wrapper *pxRagdollWrapper)
-{
+void Sniper2_Vertebrate_AnimationHandler::StartRagdollFadingIfAppropriate(Asura_Ragdoll_Wrapper *pxRagdollWrapper) {
+
 }
 
 
@@ -3767,8 +3767,8 @@ const Sniper2_Actor_AnimStateData *Sniper2_Vertebrate_AnimationHandler::GetCurre
 
 
 // match: 0x01759CE0
-const Sniper2_Actor_AnimStateData *Sniper2_Vertebrate_AnimationHandler::GetAnimStateData(const unsigned int uWeaponHash, unsigned int uAimingState, unsigned int uMoveState, unsigned int uMoveSpeed, unsigned int uRegionIndex, unsigned int uAnimIndex) const
-{
+const Sniper2_Actor_AnimStateData *Sniper2_Vertebrate_AnimationHandler::GetAnimStateData(const unsigned int uWeaponHash, unsigned int uAimingState, unsigned int uMoveState, unsigned int uMoveSpeed, unsigned int uRegionIndex, unsigned int uAnimIndex) const {
+
 
     const Sniper2_Actor_AnimStateData *pxData = Sniper2_Actor_AnimStateData::GetAnimStateData(uWeaponHash, uAimingState, uMoveState, uMoveSpeed);
     if (pxData != NULL && pxData->GetNumBlendRegions() > uRegionIndex) {
