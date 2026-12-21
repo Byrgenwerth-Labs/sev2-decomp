@@ -29,14 +29,14 @@ Asura_ServerEntity_Physics_Constraint::Asura_ServerEntity_Physics_Constraint(uns
 {
     SetNeverUpdateClient();
 
-    Asura_ServerEntity_Physics_Constraint::s_xList.AddToList(this, true);
+    s_xList.AddToList(this, true);
 }
 
 // match: 0x00DCB7D0
 // Asura_ServerEntity_Physics_Constraint::~Asura_ServerEntity_Physics_Constraint
 Asura_ServerEntity_Physics_Constraint::~Asura_ServerEntity_Physics_Constraint()
 {
-    Asura_ServerEntity_Physics_Constraint::s_xList.RemoveFromList(this);
+    s_xList.RemoveFromList(this);
 }
 
 // match: 0x00DCB840
@@ -130,14 +130,14 @@ Asura_ServerEntity_Physics_Constraint_OneBody::Asura_ServerEntity_Physics_Constr
 {
     CreateConstraint();
 
-    Asura_ServerEntity_Physics_Constraint_OneBody::s_xList.AddToList(this, true);
+    s_xList.AddToList(this, true);
 }
 
 // match: 0x00DCBE60
 // Asura_ServerEntity_Physics_Constraint_OneBody::~Asura_ServerEntity_Physics_Constraint_OneBody
 Asura_ServerEntity_Physics_Constraint_OneBody::~Asura_ServerEntity_Physics_Constraint_OneBody()
 {
-    Asura_ServerEntity_Physics_Constraint_OneBody::s_xList.RemoveFromList(this);
+    s_xList.RemoveFromList(this);
 
     DestroyConstraint();
 }
@@ -315,14 +315,14 @@ Asura_ServerEntity_Physics_Constraint_TwoBody::Asura_ServerEntity_Physics_Constr
 {
     CreateConstraint();
 
-    Asura_ServerEntity_Physics_Constraint_TwoBody::s_xList.AddToList(this, true);
+    s_xList.AddToList(this, true);
 }
 
 // match: 0x00DCC960
 // Asura_ServerEntity_Physics_Constraint_TwoBody::~Asura_ServerEntity_Physics_Constraint_TwoBody
 Asura_ServerEntity_Physics_Constraint_TwoBody::~Asura_ServerEntity_Physics_Constraint_TwoBody()
 {
-    Asura_ServerEntity_Physics_Constraint_TwoBody::s_xList.RemoveFromList(this);
+    s_xList.RemoveFromList(this);
 
     DestroyConstraint();
 }
@@ -378,7 +378,7 @@ void Asura_ServerEntity_Physics_Constraint_TwoBody::InitialiseConstraint()
 {
     if (HasValidBodyConfiguration()) {
 
-        Asura_Physics_Constraint_TwoBody *const pxConstraint = FindConstraint();
+        Asura_Physics_Constraint_TwoBody *pxConstraint = FindConstraint();
 
         ASURA_ASSERT(pxConstraint, "Failed to find physics constraint for initialisation");
 

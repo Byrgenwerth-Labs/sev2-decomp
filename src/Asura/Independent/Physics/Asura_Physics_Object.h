@@ -44,10 +44,37 @@ public:
     static Asura_Physics_Object *Create(ASURA_PHYSICS_OBJECT_TYPE eType);
     static void Destroy(Asura_Physics_Object *pxObject);
     static void SetDefaultFlagsOfPolysToIgnoreCallback(unsigned short (__cdecl *pfnCallback)());
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     ASURA_PHYSICS_OBJECT_TYPE GetType() const;
     void ChangeType(ASURA_PHYSICS_OBJECT_TYPE eType);
+
+
+
+
     // match: 0x00DCBCC0
-    int GetHandle() const { return m_iRigidBodyHandle; }
+    int GetHandle() const
+    {
+        return m_iRigidBodyHandle;
+    }
     const Asura_Vector_3 &GetPosition() const;
     void SetPosition(const Asura_Vector_3 &xPosition);
     void TeleportTo(const Asura_Vector_3 &xPosition);

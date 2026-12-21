@@ -9,7 +9,30 @@ class Asura_Chunk_Stream;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x1E7CF, 44 bytes, vtable 0x0194B938
+// vtable: 0x0194B938
 class Asura_ServerEntity_Physics_Constraint : public Asura_Entity_Server {
 public:
     enum {
@@ -28,7 +51,9 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &) const = 0;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &) = 0;
     virtual void PostLoadInitialise();
+    // match: 0x00DCB6E0
     virtual bool CanBeSavedToChunk() const { return true; }
+    // match: 0x00DCB720
     virtual bool HasClientEntities() const { return false; }
     static Asura_Hashed_List<Asura_ServerEntity_Physics_Constraint> *GetList();
     static Asura_ServerEntity_Physics_Constraint *FindEntity(unsigned int uGuid);
@@ -43,7 +68,27 @@ private:
 public:
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x1E7F0, 52 bytes, vtable 0x0194BB58
+// vtable: 0x0194BB58
 class Asura_ServerEntity_Physics_Constraint_OneBody : public Asura_ServerEntity_Physics_Constraint {
 public:
     enum {
@@ -53,6 +98,7 @@ public:
     virtual Asura_Physics_Constraint_OneBody *FindConstraint() const;
     virtual void InitialiseConstraint();
     virtual void DebugRender() const;
+    // match: 0x00DCBDA0
     virtual bool HasValidBodyConfiguration() const { return m_uBodyGuid != ASURA_GUID_UNREGISTERED; }
     virtual bool IsConnectedToEntity(unsigned int uGuid) const;
     unsigned int GetBodyGuid() const;
@@ -75,7 +121,38 @@ private:
 public:
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x1E82C, 60 bytes, vtable 0x0194BD18
+// vtable: 0x0194BD18
 class Asura_ServerEntity_Physics_Constraint_TwoBody : public Asura_ServerEntity_Physics_Constraint {
 public:
     enum {
@@ -85,6 +162,7 @@ public:
     virtual Asura_Physics_Constraint_TwoBody *FindConstraint() const;
     virtual void InitialiseConstraint();
     virtual void DebugRender() const;
+    // match: 0x00DCC870
     virtual bool HasValidBodyConfiguration() const { return m_uBodyAGuid != ASURA_GUID_UNREGISTERED && m_uBodyBGuid != ASURA_GUID_UNREGISTERED; }
     virtual bool IsConnectedToEntity(unsigned int uGuid) const;
     unsigned int GetBodyAGuid() const;
@@ -112,84 +190,6 @@ private:
     static Asura_Hashed_List<Asura_ServerEntity_Physics_Constraint_TwoBody> s_xList;
 public:
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
