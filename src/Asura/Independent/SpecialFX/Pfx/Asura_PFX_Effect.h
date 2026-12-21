@@ -112,8 +112,8 @@ public:
     // match: 0x011EFD70
     unsigned int GetCameraFlags() { return m_ucCameraFlags; }
     void SetDesiredCameraFlags(unsigned char ucFlags);
-    bool IsRunning() const;
-    bool IsStopping() const;
+    bool IsRunning() const { return GetState() == ASURA_PFX_EFFECT_RUNNING; }
+    bool IsStopping() const { return GetState() == ASURA_PFX_EFFECT_STOPPING; }
     bool IsStandingBy() const;
     // match: 0x01202100
     bool IsDestroyed() const { return GetState() == ASURA_PFX_EFFECT_DESTROYED; }
