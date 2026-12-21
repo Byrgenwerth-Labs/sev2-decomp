@@ -123,8 +123,8 @@ Every tool is a C program (tooling is written in C, not Python) built with `cmak
 | `lift`: C++ body drafts lifted from VC9 `-Od` machine code (`--all-trivial`, `--stats`) | `pdbx.exe lift [<0xVA\|name\|object\|path> ...] [--all-trivial] [--stats]` |
 | `header`: a starting header (its classes with the PDB's layout, its inline functions on their lines with `// match:` lines), or a compile-ready declaration header bank (`--bank`) | `pdbx.exe header <path>` (`--list`: the headers by inline functions; `--bank [--top N \| --all \| <path>...] [--out <folder>] [--dry-run] [--verify]`: declaration bank) |
 | `place`: insert one or all missing inline functions into a header on their PDB lines without moving occupied lines | `pdbx.exe place <header> <0xVA> [--from <file>] [--write]`, `pdbx.exe place --missing <header> [--object <obj>] [--write]` |
-| `linecheck`: find `// match:` functions whose opening brace (or header range) drifted from the PDB | `pdbx.exe linecheck [<file\|dir>...]` |
-| `linealign`: align `// match:` functions to their PDB lines in blank gaps and report off-table statements | `pdbx.exe linealign <file\|dir>... [--write] [--no-statements]` |
+| `linecheck`: find `// match:` functions whose first line (the opening brace, or the name of an in-class constructor or of a member template of a class template) or header range drifted from the PDB | `pdbx.exe linecheck [<file\|dir>...]` |
+| `linealign`: align `// match:` functions to their PDB lines in blank gaps and report off-table statements; `--statements` also moves each body's statements onto their PDB lines (blank lines inside the body only, `__LINE__` users never moved) | `pdbx.exe linealign <file\|dir>... [--write] [--statements \| --no-statements]` |
 | `stop`: insert or lift a `// stop:` annotation without shifting any function's lines | `pdbx.exe stop <file> <0xVA\|name> "<reason>" [--write]`, `pdbx.exe stop --lift <file> <0xVA\|name> [--write]` |
 | `pick`: the modules to reconstruct next (small, their headers written), lanes for parallel workers, the headers to write first | `pdbx.exe pick [--top N] [--lanes K] [--busy <running lanes>]`, `pdbx.exe pick --missing-headers` |
 | `xref`: who calls or refers to a procedure or global, or what one refers to | `pdbx.exe xref <0xVA\|name>`, `pdbx.exe xref --from <0xVA\|name>` |
@@ -134,6 +134,8 @@ Every tool is a C program (tooling is written in C, not Python) built with `cmak
 | `lines`: compare our `.debug$S` C13 line table against the PDB's `lines.tsv` per function | `match.exe src/<path>.cpp --lines [--summary] [--verbose]` |
 | `temp-offset`: measure the VC9 `-ZI` `$T` counter offset (mod 1024) for temporary-layout `DIFF`s | `match.exe src/<path>.cpp --temp-offset` (measurement only, in scratch) |
 | `temp-stops`: stop claimed temp-layout `DIFF`s and lift temp-layout stops that `MATCH` again without moving lines | `match.exe --temp-stops [<unit>...] [--write] [--jobs N]` |
+| `claim`: the MATCH functions of a unit (its own, its header inlines and template members) that no `// match:` line claims, with the file and line of their definitions; `--write` puts each annotation on the blank line above its definition without moving a line; `--make-room` inserts it above a definition with code above it and takes out the nearest blank line below in its scope (or just after its class body) or above it (or just before its class head; the definition stays on its line), whichever moves fewer lines (no `__LINE__`-sensitive line moves, and no function moves off its PDB line or further from it), and after `--write` compiles every unit that read a changed file again, writing back a file whose edit changed a `MATCH` function; a trailing `// match: 0x...` comment is taken off when its function's annotation is written, else listed as `TRAILING` | `match.exe src/<path>.cpp --claim [--make-room] [--write]` (`match.exe --claim`: every unit) |
+| `missing-inlines`: the unit's `MISSING` inline functions of headers under `src\`: the header, the PDB's line range, the signature, and whether our header declares, defines or lacks each | `match.exe src/<path>.cpp --missing-inlines` |
 | `includes`: original PDB headers and MD5 checksums against our compile's deps record | `match.exe src/<path>.cpp --includes` |
 | `merge-check`: post-merge check on changed files under `src\` for duplicate header definitions, duplicate annotations and linecheck shifts | `match.exe --merge-check [<git-rev>]` |
 | `build`: every unit | `match.exe --all` (in parallel, `--jobs N`; unchanged objects are reused, `--rebuild` compiles all) |
@@ -178,7 +180,7 @@ C++ unit is compiled with `Sniper2_PC_PCH.h` forced in. Library objects (the CRT
 // match: 0x00401000                 a function compiled from this source
 // data: 0x...                       a global this source defines
 // addr: 0x...                       a function or global the target has and this source only declares
-// vtable: 0x...                     the vtable of the class defined next
+// vtable: 0x...                     a vtable of the class defined next (consecutive lines for multiple vtables)
 // stop: <reason>                    (after a match: or data: line) complete but bounded below exact
 // stop: incomplete: <what is missing>  (after a match: line) an unfinished draft
 // stop: ORIGINAL-ASM: <evidence>    (after a match: line) the original was written in assembly

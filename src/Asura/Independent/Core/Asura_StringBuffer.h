@@ -137,7 +137,7 @@ static Asura_StringBuffer<BUFFER_SIZE> operator+(const Asura_StringBuffer<BUFFER
 
 
 
-
+// match: 0x00D610C0
 template <unsigned int BUFFER_SIZE>
 inline Asura_StringBuffer<BUFFER_SIZE>::Asura_StringBuffer()
 {
@@ -182,7 +182,7 @@ inline char *Asura_StringBuffer<BUFFER_SIZE>::GetString()
     return m_szData;
 }
 
-
+// match: 0x01049C30
 template <unsigned int BUFFER_SIZE>
 inline const char *Asura_StringBuffer<BUFFER_SIZE>::GetString() const
 {
@@ -195,7 +195,7 @@ inline const char *Asura_StringBuffer<BUFFER_SIZE>::GetString() const
 
 
 
-
+// match: 0x00D16560
 template <unsigned int BUFFER_SIZE>
 inline int Asura_StringBuffer<BUFFER_SIZE>::GetLength() const
 {
@@ -209,7 +209,7 @@ inline int Asura_StringBuffer<BUFFER_SIZE>::GetLength() const
 
 
 
-
+// match: 0x013A0F60
 template <unsigned int BUFFER_SIZE>
 inline unsigned int Asura_StringBuffer<BUFFER_SIZE>::GetMaxLength() const
 {
@@ -242,7 +242,7 @@ inline unsigned int Asura_StringBuffer<BUFFER_SIZE>::GetHash_IgnoreExtension() c
 
 
 
-
+// match: 0x00F5A8C0
 template <unsigned int BUFFER_SIZE>
 inline bool Asura_StringBuffer<BUFFER_SIZE>::IsBlank() const
 {
@@ -253,7 +253,7 @@ inline bool Asura_StringBuffer<BUFFER_SIZE>::IsBlank() const
 
 
 
-
+// match: 0x00C64D00
 template <unsigned int BUFFER_SIZE>
 inline void Asura_StringBuffer<BUFFER_SIZE>::MakeBlank()
 {
@@ -292,7 +292,7 @@ inline char Asura_StringBuffer<uLength>::operator[](const int iIndex) const
 
 
 
-
+// match: 0x00C64D40
 template <unsigned int BUFFER_SIZE>
 inline void Asura_StringBuffer<BUFFER_SIZE>::operator=(const char *const szFrom)
 {
@@ -306,12 +306,12 @@ inline void Asura_StringBuffer<BUFFER_SIZE>::operator=(const char *const szFrom)
 
 
 
-
+// match: 0x00D16440
 template <unsigned int BUFFER_SIZE>
-inline void Asura_StringBuffer<BUFFER_SIZE>::operator+=(const char *const szString)
+inline void Asura_StringBuffer<BUFFER_SIZE>::operator+=(const char *const szSource)
 {
-    int iLen = GetLength();
-    Asura_PrintfToBfr(m_szData + iLen, "%s", BUFFER_SIZE - iLen, true, szString);
+    const int iLen = GetLength();
+    Asura_PrintfToBfr(m_szData + iLen, "%s", BUFFER_SIZE - iLen, true, szSource);
 
     m_szData[BUFFER_SIZE - 1] = '\0';
 }
@@ -330,7 +330,7 @@ inline void Asura_StringBuffer<BUFFER_SIZE>::operator+=(const int iValue)
     Asura_PrintfToBfr(m_szData + iLen, "%d", BUFFER_SIZE - iLen, true, iValue);
     m_szData[BUFFER_SIZE - 1] = '\0';
 }
-
+// match: 0x01049AD0
 template <unsigned int BUFFER_SIZE>
 inline void Asura_StringBuffer<BUFFER_SIZE>::operator+=(const unsigned int uValue)
 {
@@ -833,7 +833,7 @@ inline int Asura_StringBuffer<BUFFER_SIZE>::ReverseFindChar(const char cChar) co
 
 
 
-
+// match: 0x00D60EA0
 template <unsigned int BUFFER_SIZE>
 inline int Asura_StringBuffer<BUFFER_SIZE>::VPrint(const char *const szFormat, va_list &xArgs)
 {
@@ -871,18 +871,18 @@ inline int __cdecl Asura_StringBuffer<BUFFER_SIZE>::Print(const char *const szFo
 
 
 
-
+// match: 0x00D164D0
 template <unsigned int BUFFER_SIZE>
 inline int __cdecl Asura_StringBuffer<BUFFER_SIZE>::CatPrint(const char *const szFormat, ...)
 {
     va_list xArgs;
     va_start(xArgs, szFormat);
 
-    int iLen = GetLength();
-    int iRet = static_cast<int>(Asura_PrintfToBfr(m_szData + iLen, szFormat, xArgs, BUFFER_SIZE - iLen, true));
+    const int iCurrentLength = GetLength();
+    const int iNewLength = static_cast<int>(Asura_PrintfToBfr(m_szData + iCurrentLength, szFormat, xArgs, BUFFER_SIZE - iCurrentLength, true));
 
     va_end(xArgs);
-    return iRet;
+    return iNewLength;
 }
 
 

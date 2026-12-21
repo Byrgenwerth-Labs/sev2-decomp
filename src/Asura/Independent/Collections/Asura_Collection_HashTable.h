@@ -28,9 +28,9 @@ template <> struct Asura_Collection_HashTable_Param<double> { typedef const doub
 template <class T> struct Asura_Collection_HashTable_Param<Asura_ConstReferenceWrapper<T> > { typedef const Asura_ConstReferenceWrapper<T> Type; };
 template <typename T>
 struct Asura_Default_Hash {
+    // match: 0x00C192A0
     unsigned int operator()(const T &xKey, unsigned int uLN2BucketsSize) { return xKey.GetHashID(); }
 };
-
 template <typename T>
 struct Asura_Default_Hash<T *> {
     unsigned int operator()(T *xKey, unsigned int uLN2BucketsSize) { return reinterpret_cast<unsigned int>(xKey); } // RULE-EXCEPTION: R4, pointer hash converts pointer to unsigned int
@@ -72,6 +72,7 @@ public:
     void GetData(const T2 *&pxData) const { pxData = m_xKeyDataPair.GetPointer2(); }
     void GetData(Asura_Pair<T1, T2> *&pxData) { pxData = &m_xKeyDataPair; }
     void GetData(const Asura_Pair<T1, T2> *&pxData) const { pxData = &m_xKeyDataPair; }
+    // match: 0x00B85620
     Asura_CollectionNode_HashTable<T1, T2> *&GetNext() { return m_pxNext; }
     Asura_CollectionNode_HashTable<T1, T2> *GetNext() const { return m_pxNext; }
     // match: 0x00D25A40
@@ -81,7 +82,6 @@ private:
     /* 0x0004 */ Asura_Pair<T1, T2> m_xKeyDataPair;
     Asura_CollectionNode_HashTable<T1, T2> &operator=(const Asura_CollectionNode_HashTable<T1, T2> &);
 };
-
 template <typename T1, typename T2, typename T3>
 class Asura_Collection_HashTable : public Asura_Collection {
     friend class Asura_ConstIterator_HashTable<Asura_Collection_HashTable<T1, T2, T3>, T2, Asura_CollectionNode_HashTable<T1, T2> >;
@@ -103,6 +103,7 @@ public:
 
     Asura_Collection_HashTable(const Asura_Collection_HashTable<T1, T2, T3> &);
     Asura_Collection_HashTable(const unsigned int uNumBuckets, Asura_CollectionHelper_Allocation *pxAllocator = 0);
+    // match: 0x00C0B930
     Asura_Collection_HashTable(Asura_CollectionHelper_Allocation *pxAllocator = 0) : Asura_Collection(pxAllocator), m_ppBucketArray(NULL), m_uBucketsSize(0u), m_iNumberOfNodes(0) {}
     ~Asura_Collection_HashTable();
     Asura_Collection_HashTable<T1, T2, T3> &operator=(const Asura_Collection_HashTable<T1, T2, T3> &);
@@ -118,9 +119,11 @@ public:
     T2 *Find(KeyParamType xKey) const;
     ConstIterator FindIterator(KeyParamType xKey) const;
     Iterator FindIterator(KeyParamType xKey);
+    // match: 0x00B84C10
     bool Contains(KeyParamType xKey) const { return Find(xKey) != NULL; }
     // match: 0x00D22330
     unsigned int GetSize() const { return m_iNumberOfNodes; }
+    // match: 0x00B842F0
     bool IsEmpty() const { return m_iNumberOfNodes == 0; }
     Iterator GetBegin();
     ConstIterator GetBegin() const;
@@ -144,9 +147,6 @@ private:
     unsigned int Hash(KeyParamType xKey) const;
     unsigned int InsertReturningBucket(KeyParamType xKey, DataParamType xData);
 };
-
-
-
 
 
 
@@ -523,7 +523,7 @@ inline bool Asura_Collection_HashTable<T1, T2, T3>::Insert(KeyParamType xKey, Da
     const unsigned int uBucket = InsertReturningBucket(xKey, xData);
     return uBucket < m_uBucketsSize;
 }
-
+// match: 0x00B84F20
 template <typename T1, typename T2, typename T3>
 inline typename Asura_Collection_HashTable<T1, T2, T3>::Iterator Asura_Collection_HashTable<T1, T2, T3>::InsertReturningIterator(KeyParamType xKey, DataParamType xData)
 {

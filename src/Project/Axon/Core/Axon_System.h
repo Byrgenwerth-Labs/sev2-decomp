@@ -11,7 +11,6 @@ class Axon_Brain;
 class Axon_Move_Registry;
 class Axon_Sound_Registry;
 
-// pdbx: 0x3B29, 4 bytes, vtable 0x019C6EB8
 class Axon_System {
 public:
     static void Initialise();
@@ -29,7 +28,8 @@ public:
     static Asura_Scheduler &GetKnowledgeUpdateScheduler();
     // match: 0x0188DA10
     static Axon_Sound_Registry *GetSoundRegistry() { return s_pxSoundRegistry; }
-    static Axon_Move_Registry *GetMoveRegistry();
+    // match: 0x014905F0
+    static Axon_Move_Registry *GetMoveRegistry() { return s_pxMoveRegistry; }
     static bool ConsoleCmd_AIActorBreakpointsToggle(unsigned int uGuid, bool bInterrogate, bool bHelp);
     static bool ConsoleCmd_AIActorBreakpointsUnpause(unsigned int uGuid, bool bInterrogate, bool bHelp);
     static bool ConsoleCmd_AIActorRenderAll(bool bRender, bool bInterrogate, bool bHelp);

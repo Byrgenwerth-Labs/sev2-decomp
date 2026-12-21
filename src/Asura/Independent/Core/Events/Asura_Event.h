@@ -112,13 +112,13 @@ public:
     virtual bool CanCreateCache(const Asura_EventContextCollection &) const = 0; // vtable +0x14
     virtual Asura_EventAction::Cache *CreateCache(const Asura_EventContextCollection &) const = 0; // vtable +0x18
 protected:
+    // match: 0x00D0B980
     Asura_EventAction() { }
     // match: 0x00D06FD0
     Asura_EventAction(const Asura_EventAction &xOther) { }
     // match: 0x00D074D0
     Asura_EventAction &operator=(const Asura_EventAction &xOther) { return *this; }
 };
-
 // pdbx: 0xE215, 8 bytes
 class Asura_Event {
 public:

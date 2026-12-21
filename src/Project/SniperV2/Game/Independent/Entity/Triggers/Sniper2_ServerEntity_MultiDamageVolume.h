@@ -51,10 +51,12 @@ public:
     static Asura_Entity *Create(const unsigned int uGUID) { return new Sniper2_ServerEntity_MultiDamageVolume(uGUID); }
 }; // pdbx: 0x1596F, 4 bytes (Sniper2_ActorBVH_Damage_Callback)
 class Sniper2_ActorBVH_Damage_Callback { public:
-    ~Sniper2_ActorBVH_Damage_Callback() { } // match: 0x01526E40
+    // match: 0x01526E40
+    ~Sniper2_ActorBVH_Damage_Callback() { }
     Sniper2_ActorBVH_Damage_Callback(Sniper2_ServerEntity_MultiDamageVolume *pxTrigger);
     void operator()(const Sniper2_ServerEntity_Actor &xActor);
-    bool ShouldStop() { return false; } // match: 0x015285A0
+    // match: 0x015285A0
+    bool ShouldStop() { return false; }
 protected:
     /* 0x0000 */ Sniper2_ServerEntity_MultiDamageVolume *m_pxOriginatingDamageVol;
 };

@@ -495,7 +495,16 @@ static int test_annotations(void) {
                       "// data: 0x004030A0\n" /* 28: a global with constructor arguments */
                       "Asura_Foo g_xFoo(1, 2);\n"
                       "// data: 0x004030B0\n" /* 30: error, a function declaration */
-                      "int GetFoo(int);\n"},
+                      "int GetFoo(int);\n"
+                      "// vtable: 0x004030C0\n" /* 32: consecutive vtables on one class (OK) */
+                      "// vtable: 0x004030D0\n" /* 33 */
+                      "// pdbx: multi-inheritance\n" /* 34 */
+                      "class MultiVt { int x; };\n"  /* 35 */
+                      "// vtable: 0x004030C0\n" /* 36: error, duplicate vtable VA */
+                      "class MultiVtDup { int x; };\n" /* 37 */
+                      "// vtable: 0x004030E0\n" /* 38: error, no class follows */
+                      "// vtable: 0x004030F0\n" /* 39: error, no class follows */
+                      "int NotAClass();\n"},    /* 40 */
     };
     RulesResult r;
     REQUIRE(run_case("annot", S, COUNTOF(S), &r));
@@ -514,6 +523,11 @@ static int test_annotations(void) {
     NOTHING(&r, "annot.cpp", 26, NULL);
     NOTHING(&r, "annot.cpp", 28, NULL);
     EXPECT(&r, "annot.cpp", 30, "annot", E);
+    NOTHING(&r, "annot.cpp", 32, "annot");
+    NOTHING(&r, "annot.cpp", 33, "annot");
+    EXPECT(&r, "annot.cpp", 36, "annot", E);
+    EXPECT(&r, "annot.cpp", 38, "annot", E);
+    EXPECT(&r, "annot.cpp", 39, "annot", E);
     rules_result_free(&r);
     return 0;
 }

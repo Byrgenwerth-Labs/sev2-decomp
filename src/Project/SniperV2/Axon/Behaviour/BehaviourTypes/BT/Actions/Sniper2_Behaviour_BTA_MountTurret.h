@@ -7,8 +7,7 @@ class Asura_Vector_2;
 class Axon_Brain;
 class Axon_Project_Brain;
 
-// guess: Sniper2_Behaviour_BTA_MountTurret: out-of-line functions in Sniper2_Behaviour_BTA_MountTurret.cpp (8)
-// pdbx: 0x172D1, 60 bytes, vtable 0x019CCAB0
+// vtable: 0x019CCAB0
 class Sniper2_Behaviour_BTA_MountTurret : public Axon_Behaviour_BTA_Base {
 public:
     typedef Axon_Behaviour_BTA_Base PARENT;
@@ -21,5 +20,5 @@ public:
     virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos);
 private:
     Axon_Project_Brain &GetProjectBrain();
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };

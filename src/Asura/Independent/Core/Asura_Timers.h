@@ -24,7 +24,7 @@ public:
 
 
 
-
+    // match: 0x00BD85B0
     static float GetFrameRate()
     {
         return s_fFrameRate;
@@ -33,7 +33,7 @@ public:
     // match: 0x00D52FB0
     // Asura_Timers::GetSmoothedFrameRate
     static float GetSmoothedFrameRate() { return s_fSmoothedFrameRate; }
-
+    // match: 0x00C13420
     static float GetFrameTime()
     {
         return s_fFrameTime;
@@ -43,7 +43,7 @@ public:
 
 
 
-
+    // match: 0x00B378C0
     static float GetGameTimeSlice()
     {
         return s_fGameTime;
@@ -81,7 +81,7 @@ public:
     {
         return s_bSystemPause ? 0.0f : s_fGameTimeScale;
     }
-
+    // match: 0x00B71FA0
     static unsigned int GetFrameNumber()
     {
         return s_uFrameNumber;
@@ -162,12 +162,12 @@ public:
 
 
 
-
-
+    // match: 0x01188B30
     static float GetActualFrameRate()
     {
         return s_fActualFrameRate;
     }
+    // match: 0x01188B70
     static float GetActualFrameTime()
     {
         return s_fActualFrameTime;
@@ -185,14 +185,13 @@ public:
 
 
 
-
-
     // match: 0x00D516C0
     // Asura_Timers::GetCurTicks
     static __int64 GetCurTicks()
     {
         return Platform_GetCurTicks();
     }
+    // match: 0x00D65980
     static __int64 GetElapsedTicks(__int64 xStartTicks)
     {
         return Platform_GetElapsedTicks(xStartTicks);
@@ -203,12 +202,13 @@ public:
     {
         return Platform_TicksToSeconds(uTicks);
     }
+    // match: 0x00FBD7B0
     static __int64 SecondsToTicks(float fSeconds)
     {
         return Platform_SecondsToTicks(fSeconds);
     }
     static void SetSystemPause(bool);
-
+    // match: 0x01188690
     static bool GetSystemPause() { return s_bSystemPause; }
 
 private:

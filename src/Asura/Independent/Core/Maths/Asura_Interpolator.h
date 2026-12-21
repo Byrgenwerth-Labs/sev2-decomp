@@ -70,7 +70,7 @@ public:
     // match: 0x01333B50
     virtual void SetTargetValue(const T &xTargetValue) { m_xTargetValue = xTargetValue; }
 
-
+    // match: 0x00E4ECB0
     void SetCurve(Asura_Interpolate::CURVE_TYPE eCurveType) { m_eParametricCurve = eCurveType; }
 
 
@@ -223,17 +223,17 @@ protected:
 };
 
 
-
 class Asura_Interpolator_Slerp : public Asura_Interpolator<Asura_Quat> {
     typedef Asura_Interpolator<Asura_Quat> PARENT;
 public:
+    // match: 0x00E4C980
     Asura_Interpolator_Slerp(const Asura_Quat &xInitialValue) : PARENT(xInitialValue) { }
     static Asura_Quat Interpolate(const Asura_Quat &xValue0, const Asura_Quat &xValue1, const float fParametric);
     static Asura_Quat Interpolate(const Asura_Quat &xValue0, const Asura_Quat &xValue1, const float fParametric, Asura_Interpolate::CURVE_TYPE eCurveType);
 protected:
 
 
-
+    // match: 0x00E4C9F0
     virtual Asura_Quat InterpolateInternal() const
     {
         return Interpolate(m_xStartValue, m_xTargetValue, GetLambda());
@@ -280,7 +280,7 @@ protected:
 
 
 
-
+    // match: 0x0147A3F0
     virtual T InterpolateInternal() const { return this->m_xCurrentValue; }
     Asura_Quat m_xRotationQuat;
 };

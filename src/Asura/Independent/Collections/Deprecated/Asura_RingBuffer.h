@@ -43,6 +43,7 @@
 template<typename T, unsigned int uDefaultAlign = 0>
 class Asura_RingBuffer {
 public:
+    // match: 0x0108C9D0
     Asura_RingBuffer(unsigned int uCapacity, ASURA_ALIGN_ID uAlignment)
     {
 
@@ -65,8 +66,7 @@ public:
 
 
 
-
-
+    // match: 0x0108CA70
     ~Asura_RingBuffer()
     {
 
@@ -92,7 +92,7 @@ public:
 
 
 
-
+    // match: 0x0108CAD0
     bool Create(unsigned int uCapacity, ASURA_ALIGN_ID uAlignBytes)
     {
         ASURA_ASSERT(m_pucBuffer == NULL, "Create called twice without destroy called inbetween");
@@ -127,7 +127,7 @@ public:
 
 
 
-
+    // match: 0x0108CC20
     void Destroy()
     {
         if (m_pucBuffer != NULL)
@@ -150,7 +150,7 @@ public:
 
 
 
-
+    // match: 0x0108CCE0
     void Reset()
     {
         m_uRead = 0u;
@@ -199,7 +199,7 @@ public:
 
 
 
-
+    // match: 0x0108CD30
     unsigned int Write(const T *pReadPtr, unsigned int uWriteCount, bool bWrap)
     {
         unsigned int uWrittenCount = 0u;
@@ -242,7 +242,7 @@ public:
 
 
 
-
+    // match: 0x0108CE80
     unsigned int Read(T *pBuffer, unsigned int uElementsToRead)
     {
         unsigned int uReadCount = 0u;
@@ -261,7 +261,7 @@ public:
                 Asura_Mem::Copy(pBuffer + uFirstReadElements, m_pucBuffer, sizeof(T) * (uElementsToRead - uFirstReadElements));
             }
 
-            uElementsToRead = Asura_Maths::Min<unsigned int>(GetCount(), uElementsToRead);
+            uElementsToRead = Asura_Maths::Min<unsigned int>(GetCount(), uElementsToRead); // BUG: the original repeats the clamp after the copy; the bytes show both
             m_uFillCount -= uElementsToRead;
             m_uRead = (m_uRead + uElementsToRead) % m_uCapacity;
 
@@ -290,7 +290,7 @@ public:
 
 
 
-
+    // match: 0x0108D600
     T *BeginAlloc()
     {
         ASURA_ASSERT(m_pucBuffer != NULL, "[Asura_RingBuffer::BeginAlloc] - Buffer not created\n");
@@ -313,7 +313,7 @@ public:
 
 
 
-
+    // match: 0x0108D6D0
     void EndAlloc(unsigned int uCount)
     {
         ASURA_ASSERT(uCount <= m_uCapacity, "[Asura_RingBuffer::EndAlloc] - uCount is too big!\n");
@@ -338,7 +338,7 @@ public:
 
 
 
-
+    // match: 0x01216980
     T *Peek(unsigned int uOffset) const
     {
         ASURA_ASSERT(m_pucBuffer != NULL, "[Asura_RingBuffer::Peek] - Buffer not created\n");
@@ -362,7 +362,7 @@ public:
 
 
 
-
+    // match: 0x012EAF60
     void Drop(unsigned int uCount)
     {
         ASURA_ASSERT(m_pucBuffer != NULL, "[Asura_RingBuffer::Drop] - Buffer not created\n");
@@ -376,38 +376,38 @@ public:
             m_uFillCount -= uCount;
         }
     }
-
+    // match: 0x012EB0E0
     unsigned int GetReadPos() const
     {
         return m_uRead;
     }
-
+    // match: 0x0108D7B0
     unsigned int GetWritePos() const
     {
         unsigned int uWrite = (m_uRead + m_uFillCount) % m_uCapacity;
         return uWrite;
     }
-
+    // match: 0x0108D810
     unsigned int GetCapacity() const
     {
         return m_uCapacity;
     }
-
+    // match: 0x0108D000
     unsigned int GetCount() const
     {
         return m_uFillCount;
     }
-
+    // match: 0x0108D040
     unsigned int GetUnusedSpace() const
     {
         return GetCapacity() - m_uFillCount;
     }
-
+    // match: 0x012EB120
     bool IsEmpty() const
     {
         return m_uFillCount == 0u;
     }
-
+    // match: 0x0108DAF0
     bool IsFull() const
     {
         return m_uFillCount == m_uCapacity;

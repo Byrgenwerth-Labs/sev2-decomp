@@ -13,8 +13,26 @@ class Asura_Message;
 class Asura_Vector_3;
 class Sniper2_TripWire_BoneDataModifier_Entity;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x24D96, 512 bytes, vtable 0x019E8258
+
 class Sniper2_ClientEntity_TripMine : public Sniper2_ClientEntity_Trap {
+
+
+
 public:
     Sniper2_ClientEntity_TripMine(unsigned short usClassification);
     virtual ~Sniper2_ClientEntity_TripMine();
@@ -25,6 +43,7 @@ public:
     virtual void PostCreateInitialise();
     static Asura_Entity *Create(const Asura_Message *pxMsg);
     // match: 0x01523050
+    // Sniper2_ClientEntity_TripMine::GetList
     static const Asura_Hashed_List<Sniper2_ClientEntity_TripMine> *GetList() { return &s_xList; }
     static Sniper2_ClientEntity_TripMine *FindEntity(unsigned int);
 protected:
@@ -37,21 +56,32 @@ protected:
     /* 0x00B4 */ Sniper2_TripWire_BoneDataModifier_Entity *m_pxWireEndModifier;
     /* 0x00B8 */ Asura_Vector_3 m_xWireEndSpikePosition;
     /* 0x00C4 */ Asura_Quat m_xWireEndSpikeOrientation;
-public:
     typedef Sniper2_ClientEntity_Trap PARENT;
 private:
     static Asura_Hashed_List<Sniper2_ClientEntity_TripMine> s_xList;
 };
 
+
+
+
+
+
+
+
+
+
 // pdbx: 0x15F5C, 20 bytes, vtable 0x019E83E0
+
 class Sniper2_TripWire_BoneDataModifier_Entity : public Sniper2_TripWire_BoneDataModifier {
+
 public:
     Sniper2_TripWire_BoneDataModifier_Entity(Asura_Animation *pxWire, const Sniper2_ClientEntity_TripMine &xOwner);
-    virtual ~Sniper2_TripWire_BoneDataModifier_Entity();
+    // match: 0x015D0A40
+    // Sniper2_TripWire_BoneDataModifier_Entity::~Sniper2_TripWire_BoneDataModifier_Entity
+    virtual ~Sniper2_TripWire_BoneDataModifier_Entity() { }
 protected:
     virtual void GetWireEndPosition(Asura_Vector_3 &xPosition) const;
 private:
     /* 0x0010 */ const Sniper2_ClientEntity_TripMine &m_xOwner;
-public:
     typedef Sniper2_TripWire_BoneDataModifier PARENT;
 };
