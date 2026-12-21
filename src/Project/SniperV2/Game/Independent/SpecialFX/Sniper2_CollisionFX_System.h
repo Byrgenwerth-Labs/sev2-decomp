@@ -8,9 +8,8 @@ class Asura_DecalSet_Properties;
 class Asura_Physics_CollisionFX_Report;
 class Asura_Vector_3;
 
-// vtable: 0x019FF354
+// pdbx: 0x2377F, 4 bytes, vtable 0x019FF354
 class Sniper2_CollisionFX_System : public Asura_CollisionFX_System {
-    friend class Asura_CollisionFX_System; // guess: Asura_CollisionFX_System::Project_CreateCFXSystem (0x01691C30) constructs the protected class
 public:
     typedef Asura_CollisionFX_System PARENT;
     static void RegisterAnimationEventCollision(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xForwardDirection, const Asura_Vector_3 &xNormal, unsigned int uCFXHash, unsigned int uMaterialHash, bool bUseDirectSound, unsigned int uSourceGuid);
@@ -21,10 +20,8 @@ public:
     static unsigned int GetSurfaceTypeHashFromEntity(unsigned int uGuid);
     static bool IsActorEntity(unsigned int uGuid);
 protected:
-    // match: 0x01691D20
-    Sniper2_CollisionFX_System() { }
-    // match: 0x01691F30
-    virtual ~Sniper2_CollisionFX_System() { }
+    Sniper2_CollisionFX_System();
+    virtual ~Sniper2_CollisionFX_System();
     virtual void InitialiseThis();
     virtual Asura_CFX_Effect *CreateEffect(const Asura_Physics_CollisionFX_Report &xCollInfo, int iType);
     static Asura_CFX_Effect *CreateEffect_Internal(unsigned int uInitialCollisionEffectHash, unsigned int uSurfaceTypeHash, int iType, int iAttachID, bool bUseDirectSound);
@@ -36,14 +33,14 @@ private:
 };
 
 // guess: Sniper2_CFX_Effect: out-of-line functions in Sniper2_CollisionFX_System.cpp (11)
-// vtable: 0x019FF3D4
+// pdbx: 0x238A6, 156 bytes, vtable 0x019FF3D4
 class Sniper2_CFX_Effect : public Asura_CFX_Effect_PFX_SE_Decal {
 public:
     typedef Asura_CFX_Effect_PFX_SE_Decal PARENT;
     Sniper2_CFX_Effect(unsigned int uPFXHash, unsigned int uSEHash, int iAttachID, bool bExplosion, const Asura_DecalSet_Properties *pxDecalSetProperties, unsigned int uFlags, float fVolumeScale);
     virtual ~Sniper2_CFX_Effect();
-    void AddExtraPFX(Asura_Collection_Vector<unsigned int> *const pxPFXHashVector);
-    void AddExtraSounds(Asura_Collection_Vector<unsigned int> *const pxSoundEventHashVector);
+    void AddExtraPFX(Asura_Collection_Vector<unsigned int> *pxPFXHashVector);
+    void AddExtraSounds(Asura_Collection_Vector<unsigned int> *pxSoundEventHashVector);
     virtual void Start(const Asura_Physics_CollisionFX_Report &xCollInfo);
     virtual void Update(const Asura_Physics_CollisionFX_Report &xCollInfo);
     virtual void Stop(bool bImmediate);
