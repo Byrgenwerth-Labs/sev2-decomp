@@ -10,7 +10,7 @@ class Sniper2_Knowledge;
 class Sniper2_Knowledge_System_Vehicle;
 class Sniper2_ServerEntity_PhysicalObject;
 
-// pdbx: 0x2369E, 144 bytes, vtable 0x019D541C
+// vtable: 0x019D541C
 class Sniper2_Sense_Vision_Vehicle : public Sniper2_Sense_Vision {
 public:
     enum VIEW_ANGLES {
