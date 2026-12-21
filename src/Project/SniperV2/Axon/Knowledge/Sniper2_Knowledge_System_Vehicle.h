@@ -87,3 +87,10 @@ inline Sniper2_Brain_Vehicle &Sniper2_Knowledge_System_Vehicle::GetBrain() const
 
 // match: 0x014C3E50
 inline Sniper2_ServerEntity_Vehicle *Sniper2_Knowledge_System_Vehicle::GetOwnerVehicle() { return m_pxOwnerVehicle; }
+
+
+
+// match: 0x0149FEE0
+inline void Sniper2_Knowledge_System_Vehicle::SetTargetChanged(bool bVal) { m_bTargetChanged = bVal; }
+// match: 0x014A0040
+inline bool Sniper2_Knowledge_System_Vehicle::GetTargetChanged() const { return m_bTargetChanged; }

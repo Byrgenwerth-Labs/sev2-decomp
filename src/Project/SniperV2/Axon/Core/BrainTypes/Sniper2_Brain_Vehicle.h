@@ -95,3 +95,23 @@ private:
     /* 0x0204 */ float m_fBurstFireMaxPause;
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x014A02A0
+inline float Sniper2_Brain_Vehicle::GetBurstFireMinPause() const { return m_fBurstFireMinPause; }
+// match: 0x014A02E0
+inline float Sniper2_Brain_Vehicle::GetBurstFireMaxPause() const { return m_fBurstFireMaxPause; }
