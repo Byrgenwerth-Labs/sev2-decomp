@@ -30,6 +30,58 @@ public:
     bool IsInitialised() const;
     bool IsBulletCamActive() const;
     bool IsSharedBulletCamActive() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x0167E620
     unsigned int GetBulletCamShotTicket() const { return m_xBulletCamera.GetShotTicket(); }
     Sniper2_Bullet_Camera &GetBulletCamera();
@@ -42,6 +94,11 @@ public:
     void SetDeathCamera(const Sniper2_Actor_Camera *pxCamera, const Sniper2_EntityDamage_ApplyToEntity &xDamage, Sniper2_Spectator_Camera::DeathCam_Phase ePhase);
     void SetBulletCamera(const Sniper2_Actor_Camera *pxCamera, const Sniper2_BulletPathNode *pxPoints, const unsigned int uNumPoints, const unsigned int uFirerGuid, const unsigned int uShotTicket, const unsigned int uBlueprintID, const float fScore, const bool bMPSync);
     void SetBulletCameraByMessage(const Sniper2_Actor_Camera *pxCamera, const Asura_Message *pxMessage);
+
+
+
+
+
     // match: 0x014E4A80
     // stop: EXTRA .rtc$IMZ/.rtc$TMZ in Sniper2_Chunk_InputState.obj (target .obj has no .rtc contributions; byte-exact)
     Sniper2_Actor_InputHandler *GetInputHandler() { return m_pxInputHandler; }
@@ -78,6 +135,23 @@ public:
     static void Platform_PostRenderAwarenessMeter();
     static void RenderPlayerCoordinates();
     void RenderAimingAid() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0165BBE0
     static void ConfirmLoadout() { s_bConfirmedLoadout = true; }
     static bool ConfirmedLoadout();
 protected:

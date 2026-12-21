@@ -36,6 +36,36 @@ public:
     void RequestState(const Sniper2_Tag::Sniper2_Tag_State &eRequestedState);
     void SetLocationIndicator(unsigned int);
     void SetActor(unsigned int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x0173FCD0
     void SetAllegiance(unsigned int uAllegiance) { m_uAllegiance = uAllegiance; }
     void SetLifeSpan(float);
@@ -61,6 +91,7 @@ public:
     static Asura_Hashed_List<Sniper2_Tag> &GetList();
 protected:
     virtual void EnterStateInitialise(); // vtable +0x18
+
     // match: 0x0173DBE0
     virtual void EnterStateAlive() {} // vtable +0x1C
     virtual void EnterStateDead(); // vtable +0x20
@@ -98,7 +129,6 @@ protected:
 private:
     static Asura_Hashed_List<Sniper2_Tag> s_xList;
 };
-
 // pdbx: 0x24AE9, 60 bytes, vtable 0x01A09308
 // vtable: 0x01A09308
 class Sniper2_Tag_Actor : public Sniper2_Tag {
@@ -119,13 +149,13 @@ public:
     // match: 0x0173FDA0
     virtual STORED_WIDGETS GetGUIMenuOffScreenArrowID() const { return IsFriendly() ? TAG_POSITION_ARROW_FRIENDLY : TAG_POSITION_ARROW; }
     static Sniper2_Tag_Actor *FindEntity(unsigned int);
+    // match: 0x01719E90
     static Asura_Hashed_List<Sniper2_Tag_Actor> &GetList() { return s_xList; }
 protected:
     virtual void Update_Internal();
 private:
     static Asura_Hashed_List<Sniper2_Tag_Actor> s_xList;
 };
-
 // pdbx: 0x24AED, 76 bytes, vtable 0x01A093B0
 // vtable: 0x01A093B0
 class Sniper2_Tag_Vehicle : public Sniper2_Tag {
@@ -154,13 +184,13 @@ public:
     // match: 0x01740970
     virtual STORED_WIDGETS GetGUIMenuOffScreenArrowID() const { return TAG_POSITION_ARROW_VEHICLE; }
     static Sniper2_Tag_Vehicle *FindEntity(unsigned int);
+    // match: 0x01719ED0
     static Asura_Hashed_List<Sniper2_Tag_Vehicle> &GetList() { return s_xList; }
 protected:
     /* 0x003C */ Asura_Collection_Vector<enum Sniper2_Tag_Vehicle::Vehicle_Info> m_xInfoDisplayList;
 private:
     static Asura_Hashed_List<Sniper2_Tag_Vehicle> s_xList;
 };
-
 // pdbx: 0x24B30, 64 bytes, vtable 0x01A09450
 // vtable: 0x01A09450
 class Sniper2_Tag_Environment : public Sniper2_Tag {
@@ -234,6 +264,17 @@ public:
     void SetOwnerPuppet(unsigned int uOwner);
     unsigned int GetOwnerPuppet() const;
     static float GetMaxTagDisplayTime();
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x0173F520
     static float GetTagInitialLifeSpan() { return s_pxTaggingSystem ? s_pxTaggingSystem->m_fTageLifeSpan : 0.0f; }
     // match: 0x0173F590
@@ -305,6 +346,27 @@ public:
 // pdbx: 0x11756, 36 bytes
 class Sniper2_Message_Tag_Complete {
 public:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x017455A0
     Sniper2_Message_Tag_Complete()
         : m_uTagGuid(999u)

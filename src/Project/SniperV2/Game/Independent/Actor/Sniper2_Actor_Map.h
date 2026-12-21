@@ -7,6 +7,33 @@ class Asura_Vector_2;
 struct Sniper2_LoadingScreen_ObjectiveInfo;
 struct Sniper2_LoadingScreen_StartPoint;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x24B64, 124 bytes
 class Sniper2_Actor_Map {
 public:
@@ -31,7 +58,14 @@ public:
     static void DoRender();
     static void InitialiseLoadingScreenObjectiveDots(const Sniper2_LoadingScreen_ObjectiveInfo &xObjective);
     static void InitialiseLoadingScreenPlayerPositionDots(const Asura_Collection_Vector<Sniper2_LoadingScreen_StartPoint> &xStartPoints);
-    static void SetMenuPageID(GUIMENU_ID uMenuPageID) { if (s_pxMap != NULL) { s_pxMap->m_uMenuPageID = uMenuPageID; } }
+    // match: 0x0165B720
+    static void SetMenuPageID(GUIMENU_ID uMenuPageID)
+    {
+        if (s_pxMap != NULL) {
+
+            s_pxMap->m_uMenuPageID = uMenuPageID;
+        }
+    }
 private:
     Sniper2_Actor_Map();
     ~Sniper2_Actor_Map();
