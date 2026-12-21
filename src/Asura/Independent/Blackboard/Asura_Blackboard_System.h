@@ -15,13 +15,44 @@ template <typename T> class Asura_TemplateHashTree;
 class Axon_Behaviour;
 class Axon_BehaviourParams;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x173D, 4 bytes, vtable 0x019C7084
 class Asura_Blackboard_System {
+    /* 0x0000 */ // vfptr (<vtshape 5> *)
 public:
     static void Initialise();
     static void Reset();
     static void Shutdown();
-    static Asura_Blackboard_System *GetInstance();
+    // match: 0x01875E50
+    // Asura_Blackboard_System::GetInstance
+    static Asura_Blackboard_System *GetInstance() { return s_pxInstance; }
     static Asura_Blackboard *AddBBTemplateFromStream(Asura_Chunk_Stream &xStream);
     static Asura_Blackboard *GetBBTemplate(const unsigned int uBBTemplateHashID);
     static unsigned int CreateBBTemplate(const Asura_String &xRoot, const Asura_String &xName);
@@ -155,37 +186,6 @@ struct Asura_Blackboard_Var_Ref {
 };
 
 Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Blackboard_Var_Ref &xBBVarRef);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
