@@ -2,7 +2,7 @@
 
 #include "Actor/Sniper2_Actor_AnimStateData.h"
 #include "Physics/Asura_Physics_Object.h"
-
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 template <int N> struct ASURA_STATIC_ASSERTION_FAILURE;
 class Asura_AVector3;
 class Asura_Collision_Object;
