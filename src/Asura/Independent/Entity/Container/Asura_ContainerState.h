@@ -228,8 +228,8 @@ public:
     }
 
 
-
     // match: 0x00C1DBE0
+    // stop: the kept copy is Asura_Chunk_Cutscene.obj's (not a unit yet), which passes that module's copy of the header constant uASURA_MAX_NUM_CONTAINER_INPUTS; ours is byte- and CRC-identical
     void SetNumInputs(const unsigned int uNumber)
     {
         m_uNumInputs = Asura_Maths::ClampToRange<unsigned int>(uNumber, 1, uASURA_MAX_NUM_CONTAINER_INPUTS);
