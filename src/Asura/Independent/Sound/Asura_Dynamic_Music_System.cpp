@@ -1198,12 +1198,12 @@ Asura_Dynamic_Music_ActiveTrack *Asura_Dynamic_Music_System::s_pxActiveTracks[NU
 // data: 0x01BE9794
 Asura_List<Asura_Dynamic_Music_Trigger_Data> Asura_Dynamic_Music_System::s_xTriggerDataList;
 // data: 0x01BE973C
-Asura_Dynamic_Music_System::ResumeState Asura_Dynamic_Music_System::s_eResumeState = RESUME_STATE_NONE;
+// volatile: the PDB type omits it, but IsRestoringState/Update/Shutdown codegen re-reads it as volatile (49 vs 48 bytes without)
+volatile Asura_Dynamic_Music_System::ResumeState Asura_Dynamic_Music_System::s_eResumeState = RESUME_STATE_NONE;
 // data: 0x01BE9740
 int Asura_Dynamic_Music_System::s_iPaused = 0;
 // data: 0x01BE9736
 bool Asura_Dynamic_Music_System::s_bInitialised = false;
-
 // match: 0x011A2530
 void Asura_Dynamic_Music_System::Initialise()
 {

@@ -379,7 +379,7 @@ public:
     // match: 0x013F5590
     int GetNumEntries() const { return m_iNumEntries; }
 
-    T *GetEntryByIndex(int);
+    T *GetEntryByIndex(int iIndex) { if (iIndex < 0 || iIndex >= m_iNumEntries) { return NULL; } Asura_List_Node<T> *pxCurNode = m_pxHead; while (iIndex--) { pxCurNode = pxCurNode->m_pxNext; } return pxCurNode->m_pxObject; }
     const T *GetEntryByIndex(int) const;
 protected:
     void RemoveNodeFromList(Asura_List_Node<T> *);
@@ -391,19 +391,19 @@ protected:
 };
 template<class T> void *(__cdecl *Asura_List<T>::s_pMemSupplyFuncPtr)() = NULL;
 template<class T> void (__cdecl *Asura_List<T>::s_pMemReturnFuncPtr)(void *) = NULL;
-// match: 0x011A7470
-template<class T> inline T *Asura_List<T>::GetEntryByIndex(int iIndex)
-{
-    if (iIndex < 0 || iIndex >= m_iNumEntries) {
 
-        return NULL;
-    } Asura_List_Node<T> *pxCurNode = m_pxHead;
 
-    while (iIndex--) {
-        pxCurNode = pxCurNode->m_pxNext;
-    }
-    return pxCurNode->m_pxObject;
-}
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x018874E0
 template<class T>
 inline void Asura_List<T>::RemoveNodeFromList(Asura_List_Node<T> *pxNode)
