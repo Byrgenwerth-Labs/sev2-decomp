@@ -563,9 +563,9 @@ inline int Asura_Random::GetSeededInt(int iMin, int iMax) { return Asura_Random:
 
 
 
-
-
-
+// match: 0x00DA66B0
+// Asura_Random::GetFloat
+inline float Asura_Random::GetFloat() { return s_xSharedGenerator.GetFloat(); }
 
 
 // match: 0x00FFB130
@@ -764,9 +764,9 @@ inline Asura_Vector_3 &Asura_Vector_3::RandomVector() { return RandomVector(Asur
 
 // match: 0x00C71800
 inline float Asura_Vector_3::GetElement(unsigned int u) const
-{
-    return (&x)[u];
-}
+{ return (&x)[u]; }
+
+
 
 
 
@@ -2690,16 +2690,16 @@ public:
         m_xCentre += xCentre;
         m_xOrientation.Identity();
     }
+
     // match: 0x00E29CA0
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB, const Asura_AMatrix3x3 &xOrientation)
     {
         SetHalfExtents(xBB);
         m_xCentre = Asura_AVector3(xBB.CalculateCentre()) * xOrientation;
         SetOrientation(xOrientation);
     }
-
     // match: 0x00E2D250
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB, const Asura_AVector3 &xCentre, const Asura_AMatrix3x3 &xOrientation)
     {
         SetHalfExtents(xBB);
@@ -2834,8 +2834,8 @@ public:
 
 
 
-
     // match: 0x010E6440
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     void GetPrimaryAxisAndItsRadius(Asura_AVector3 &xAxis, float &fRadius) const
     {
         if (GetHalfExtentX() > GetHalfExtentY()) {

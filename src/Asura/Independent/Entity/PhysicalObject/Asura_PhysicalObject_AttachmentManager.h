@@ -10,6 +10,43 @@ class Asura_ClientEntity_PhysicalObject;
 class Asura_Message;
 class Asura_Vector_3;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0xF64E, 72 bytes, vtable 0x01951E48
 class Asura_PhysicalObject_AttachmentManager {
 public:
@@ -18,16 +55,19 @@ public:
     class Asura_PhysicalObject_Attachment_Skin;
     class Asura_PhysicalObject_Attachment_SkinElement;
     class Asura_PhysicalObject_AttachmentGroup;
+
+
     class Asura_PhysicalObject_Attachment {
     public:
         Asura_PhysicalObject_Attachment(const unsigned int uID, const Asura_Blueprint *pxBlueprint, Asura_PhysicalObject_AttachmentManager &xManager);
         virtual ~Asura_PhysicalObject_Attachment(); // vtable +0x00
         bool operator==(const Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment &xRight) const;
-        virtual void Update(); // vtable +0x04
+        // match: 0x00E1E470
+        virtual void Update() {} // vtable +0x04
         virtual bool Link(unsigned int uAttachToLinkTo); // vtable +0x08
         virtual void Unlink(); // vtable +0x0C
-        virtual void ChangeState(const unsigned int uStateID, const unsigned int uInputIndex); // vtable +0x10
-        virtual unsigned int SpawnEntity(const Asura_Vector_3 &xImpulse) const; // vtable +0x14
+        virtual void ChangeState(const unsigned int, const unsigned int) {} // vtable +0x10
+        virtual unsigned int SpawnEntity(const Asura_Vector_3 &) const { return 0; } // vtable +0x14
         virtual bool IsLinked() const; // vtable +0x18
         virtual bool CanBeTestedForLOS() const; // vtable +0x1C
         unsigned int GetHashID() const;
@@ -35,7 +75,11 @@ public:
         const Asura_Blueprint *GetBlueprint() const;
         unsigned int GetBlueprintID() const;
         Asura_AnimationAttachment *GetAnimationAttachment() const;
-        virtual void SetPhysicsEnabled(bool bEnable); // vtable +0x20
+
+
+
+        // match: 0x00E1E530
+        virtual void SetPhysicsEnabled(bool) {} // vtable +0x20
         virtual void SetCanBeTestedForLOS(bool bEnable); // vtable +0x24
         virtual bool SetMarkerPoint(const unsigned int uMarkerID); // vtable +0x2C
         virtual bool SetMarkerPoint(const unsigned int uMarkerID, const unsigned int uAttachToLinkToID); // vtable +0x28
@@ -74,16 +118,54 @@ public:
     protected:
         /* 0x001C */ int m_iElementID;
     };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     class Asura_PhysicalObject_AttachmentGroup {
     public:
         Asura_PhysicalObject_AttachmentGroup(unsigned int uID);
         ~Asura_PhysicalObject_AttachmentGroup();
         bool operator==(const Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup &xRight) const;
-        bool IsEmpty() const;
-        unsigned int GetHashID() const;
+
+        // match: 0x00E23020
+        bool IsEmpty() const { return m_xAttachments.IsEmpty(); }
+        unsigned int GetHashID() const { return m_uID; }
         Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *FindAttachment(unsigned int uAttachID);
         const Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *FindAttachment(unsigned int uAttachID) const;
-        Asura_HashTable<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment> &GetAttachments();
+        Asura_HashTable<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment> &GetAttachments() { return m_xAttachments; }
         const Asura_HashTable<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment> &GetAttachments() const;
         bool AddToGroup(Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment);
         void RemoveFromGroup(Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment);
@@ -141,18 +223,4 @@ protected:
     /* 0x0008 */ Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup m_xAllAttachments;
     /* 0x001C */ Asura_HashTable<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup> m_xGroups;
     /* 0x002C */ Asura_Collection_Map<unsigned int,unsigned int> m_xSpawnedEntityGuids;
-};
-
-// guess: Asura_PhysicalObject_AttachmentManager_BlueprintEnumerator_Group: out-of-line functions in Asura_PhysicalObject_AttachmentManager.cpp (5)
-// pdbx: 0x1F7B8, 12 bytes, vtable 0x01951F84
-class Asura_PhysicalObject_AttachmentManager_BlueprintEnumerator_Group : public Asura_Blueprint_ParameterEnumerator_ByHash {
-public:
-    Asura_PhysicalObject_AttachmentManager_BlueprintEnumerator_Group(const unsigned int uAttachID, Asura_PhysicalObject_AttachmentManager &xManager);
-    virtual ~Asura_PhysicalObject_AttachmentManager_BlueprintEnumerator_Group();
-    virtual void BeginEnumeration();
-    virtual void EndEnumeration(const bool bSuccess);
-    virtual bool Enumerate(const unsigned int uIndex, const unsigned int uNameHash, const Asura_Value &xValue);
-protected:
-    /* 0x0004 */ const unsigned int m_uAttachID;
-    /* 0x0008 */ Asura_PhysicalObject_AttachmentManager &m_xManager;
 };

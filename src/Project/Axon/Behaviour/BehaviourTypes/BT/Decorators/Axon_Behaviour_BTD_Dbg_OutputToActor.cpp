@@ -61,9 +61,9 @@ void Axon_Behaviour_BTD_Dbg_OutputToActor::WriteToChunkStream(Asura_Chunk_Stream
 
     PARENT::WriteToChunkStream(xStream);
 }
+
 // match: 0x01844B40
-bool Axon_Behaviour_BTD_Dbg_OutputToActor::Activate()
-{
+bool Axon_Behaviour_BTD_Dbg_OutputToActor::Activate() {
     if (!Axon_Behaviour::Activate())
     {
         return false;

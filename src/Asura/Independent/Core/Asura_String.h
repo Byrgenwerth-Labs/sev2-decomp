@@ -436,7 +436,7 @@ public:
     }
     void operator+=(const Asura_Vector_3 &);
     void operator+=(const unsigned int);
-    void operator+=(const int);
+
     void operator+=(const unsigned __int64);
     void operator+=(const __int64);
     void operator+=(const Asura_String &);
@@ -455,13 +455,13 @@ public:
 
 
 
-
-
-
-
-
-
-
+    // match: 0x00C84AD0
+    void operator+=(const int iValue)
+    {
+        Asura_String xNumberString;
+        Asura_StringUtil::ToString(iValue, xNumberString);
+        Append(xNumberString.Buffer, xNumberString.LengthInCharacters);
+    }
 
 
 
@@ -723,7 +723,7 @@ public:
         }
     }
 
-    void Append(const float, const char *);
+
     void Append(const unsigned int, const char *);
     // match: 0x0119DFA0
     void Append(const Asura_String &xString)
@@ -743,13 +743,13 @@ public:
 
 
 
-
-
-
-
-
-
-
+    // match: 0x00C84BA0
+    void Append(const float fValue, const char *szFormatString)
+    {
+        Asura_String xNumberString;
+        Asura_StringUtil::ToString(fValue, szFormatString, xNumberString);
+        Append(xNumberString.Buffer, xNumberString.LengthInCharacters);
+    }
 
 
 

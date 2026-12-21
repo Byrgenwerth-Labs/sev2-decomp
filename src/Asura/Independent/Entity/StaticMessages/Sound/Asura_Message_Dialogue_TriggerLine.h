@@ -16,7 +16,8 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void SetDefaults();
     void SetLineID(unsigned int);
-    unsigned int GetLineID() const;
+    // match: 0x00E624B0
+    unsigned int GetLineID() const { return m_uLineID; }
 private:
     /* 0x0000 */ unsigned int m_uLineID;
 public:

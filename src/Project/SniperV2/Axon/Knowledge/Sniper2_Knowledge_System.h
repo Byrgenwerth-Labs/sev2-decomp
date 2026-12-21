@@ -94,7 +94,8 @@ public:
     // match: 0x014C0B10
     Axon_Brain &GetBrain() const { return m_xBrain; }
     Sniper2_Knowledge *GetKnowledgeByID(unsigned int uKnowledgeID);
-    const Sniper2_Knowledge_System::TargetPriority &GetTargetPriority() const;
+    // match: 0x01544BA0
+    const Sniper2_Knowledge_System::TargetPriority &GetTargetPriority() const { return m_xTargetingData; }
     bool ShouldIgnoreKnowledge(const Sniper2_Knowledge *pxKnowledge) const;
     bool ShouldIgnoreTarget(unsigned int uSourceGuid) const;
     bool IsPriorityTarget(unsigned int uSourceGuid) const;
@@ -113,6 +114,5 @@ protected:
     /* 0x0044 */ Sniper2_Knowledge_System::TargetPriority m_xTargetingData;
 public:
 };
-
 Asura_Chunk_Stream &operator<<(Asura_Chunk_Stream &xStream, const Sniper2_Knowledge_System::TargetPriority &xValue);
 Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Sniper2_Knowledge_System::TargetPriority &xValue);
