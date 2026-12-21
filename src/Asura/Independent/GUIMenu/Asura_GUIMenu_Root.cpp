@@ -1697,8 +1697,8 @@ void Asura_GUIMenu_Root::SetUnscaledLocalBounds(const Asura_Bounding_Rectangle &
 
 }
 
+
 // match: 0x00FA9E10
-// stop: ASURA_ASSERTF with destructible temp arg: target sets $T flag (bSetupOK && Fired form), Asura_Assert.h nests the ifs
 void Asura_GUIMenu_Root::Translate(const Asura_Vector_2 &xOffset)
 {
     static const float fEpsilon = 0.01f;
@@ -1747,7 +1747,7 @@ void Asura_GUIMenu_Root::SetScaledWorldBounds(const Asura_Bounding_Rectangle &xB
     }
 }
 // match: 0x00FAA230
-// stop: ASURA_ASSERTF with destructible temp arg: target sets $T flag (bSetupOK && Fired form), Asura_Assert.h nests the ifs
+// stop: incomplete: 2388 vs 2368 bytes (with the && assertf form)
 void Asura_GUIMenu_Root::Resize(const Asura_Bounding_Rectangle &xBounds)
 {
 
@@ -4698,8 +4698,8 @@ Asura_Vector_2 Asura_GUIMenu_Root::GetRelativeDimensionScale(const Asura_Vector_
     return xScale;
 }
 
+
 // match: 0x00FAFDA0
-// stop: ASURA_ASSERTF with destructible temp arg: target sets $T flag (bSetupOK && Fired form), Asura_Assert.h nests the ifs
 void Asura_GUIMenu_Root::ApplyScalingFlagsToChildren()
 {
 
@@ -4719,8 +4719,8 @@ void Asura_GUIMenu_Root::ApplyScalingFlagsToChildren()
         }
     }
 }
+
 // match: 0x00FAFFA0
-// stop: ASURA_ASSERTF with destructible temp arg: target sets $T flag (bSetupOK && Fired form), Asura_Assert.h nests the ifs
 void Asura_GUIMenu_Root::ApplyAnchoringFlagsToChildren()
 {
 
