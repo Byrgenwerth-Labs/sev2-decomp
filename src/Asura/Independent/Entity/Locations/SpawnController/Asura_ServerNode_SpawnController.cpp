@@ -1299,23 +1299,23 @@ bool Asura_ServerNode_SpawnController::DoSpawnedEntityOutOfPlay(const unsigned i
 // match: 0x00DFE020
 bool Asura_ServerNode_SpawnController::SpawnedEntityOutOfPlay(const unsigned int uGuid, bool bSendOnDeathMessages)
 {
-    for (int i = 0; i < m_iInPlayCount; i++) {
-        if (m_pxInPlayGuids[i] == uGuid) {
-            m_iInPlayCount--;
-            m_pxInPlayGuids[i] = m_pxInPlayGuids[m_iInPlayCount];
+    for (int i = 0; i < m_iInPlayCount; i++)
+    {
+        if (m_pxInPlayGuids[i] == uGuid)
+        {
+
+
+
+
+
+            m_pxInPlayGuids[i] = m_pxInPlayGuids[--m_iInPlayCount];
+
             HandleEntityGuidOutOfPlay(uGuid, bSendOnDeathMessages);
             return true;
         }
     }
     return false;
 }
-
-
-
-
-
-
-
 // match: 0x00DFE110
 void Asura_ServerNode_SpawnController::HandleEntityGuidOutOfPlay(const unsigned int uGuid, bool bSendOnDeathMessages)
 {
