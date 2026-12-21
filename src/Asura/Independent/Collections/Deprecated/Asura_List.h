@@ -139,13 +139,13 @@ public:
 
     // match: 0x00CD69C0
     void PushHead(T *pxObject) { AddToList(pxObject, true); }
-    void PushTail(T *);
 
 
-
-
-
-
+    // match: 0x011A7680
+    void PushTail(T *pxObject)
+    {
+        AddToList(pxObject, false);
+    }
 
 
 
@@ -379,7 +379,7 @@ public:
     // match: 0x013F5590
     int GetNumEntries() const { return m_iNumEntries; }
 
-    T *GetEntryByIndex(int);
+    T *GetEntryByIndex(int iIndex) { if (iIndex < 0 || iIndex >= m_iNumEntries) { return NULL; } Asura_List_Node<T> *pxCurNode = m_pxHead; while (iIndex--) { pxCurNode = pxCurNode->m_pxNext; } return pxCurNode->m_pxObject; }
     const T *GetEntryByIndex(int) const;
 protected:
     void RemoveNodeFromList(Asura_List_Node<T> *);
@@ -389,12 +389,12 @@ protected:
     static void *(__cdecl *s_pMemSupplyFuncPtr)();
     static void (__cdecl *s_pMemReturnFuncPtr)(void *);
 };
+template<class T> void *(__cdecl *Asura_List<T>::s_pMemSupplyFuncPtr)() = NULL;
+template<class T> void (__cdecl *Asura_List<T>::s_pMemReturnFuncPtr)(void *) = NULL;
 
-template<class T>
-void *(__cdecl *Asura_List<T>::s_pMemSupplyFuncPtr)() = NULL;
 
-template<class T>
-void (__cdecl *Asura_List<T>::s_pMemReturnFuncPtr)(void *) = NULL;
+
+
 
 
 
