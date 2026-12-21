@@ -697,145 +697,145 @@ unsigned int Asura_AnimationController_Animation::TweenBoundingBox(Asura_Boundin
 
 
 
+// match: 0x00BAA140
+unsigned int Asura_AnimationController_Animation::TweenVelocity(const Asura_Hierarchy_Skin &xSkin, const float fWeight, const bool bDeltasUseBlends, const bool bSlerpVelocity, Asura_AnimationController_Group *pxParentGroup)
+{
+    const bool bReversed = (m_uControllerFlags & 0x20000) != 0;
+    const bool bMirrored = (m_uControllerFlags & 0x40000) != 0;
 
+    Asura_Hierarchy_Tween &xToTweenStore = pxParentGroup->GetTweenStore();
 
 
+    const bool bBlendBoneData = m_bIsDeltaAnimation ? (xToTweenStore.IsBoneDataDelta(0) ? bDeltasUseBlends : false) : true;
 
+    Asura_Hierarchy_Bone_RestFrame xTempRestFrame;
 
 
+    const bool bDontTweenMovementOffset = (m_uControllerFlags & 0x8000000) != 0;
+    if (m_pxAnimation) {
 
+        if (bBlendBoneData) {
 
 
 
+            if (m_uControllerFlags & 0x400000) {
 
+                Asura_Vector_3 xVelocity;
+                const bool bDontTweenVelocity = (m_uControllerFlags & 0x2000000) != 0;
 
+                const float fAnimPlayed = GetAdjustedAnimPlayed();
 
+                if (m_fDuration != 0.0f && m_pxAnimation->GetVelocity(&xSkin, fAnimPlayed, m_fDuration, &xVelocity, bMirrored, bReversed)) {
 
+                    xToTweenStore.BlendVelocity(xVelocity, m_bIsDeltaAnimation, bDontTweenVelocity ? 1.0f : fWeight, bSlerpVelocity);
+                    if (m_uControllerFlags & 0x10000000) {
 
+                        Asura_Quat xMovementOffsetQuat;
+                        if (m_pxAnimation->GetMovementOffset(&xSkin, fAnimPlayed, NULL, &xMovementOffsetQuat, bMirrored)) {
 
+                            xMovementOffsetQuat.Invert();
+                            if (!bDontTweenMovementOffset) {
 
+                                xMovementOffsetQuat.Slerp(Asura_Maths::IdentityQuat, xMovementOffsetQuat, fWeight);
+                            }
+                            xToTweenStore.RotateVelocity(xMovementOffsetQuat);
+                        }
+                    }
 
+                } else {
 
+                    xToTweenStore.BlendEmptyVelocity(bDontTweenVelocity ? 1.0f : fWeight);
+                }
+            }
 
+            if (m_uControllerFlags & 0x800000) {
 
+                Asura_Vector_3 xAngularVelocityAxis;
+                float fAngularVelocityAngle;
+                const bool bDontTweenAngularVelocity = (m_uControllerFlags & 0x4000000) != 0;
 
+                const float fAnimPlayed = GetAdjustedAnimPlayed();
 
+                if (m_fDuration != 0.0f && m_pxAnimation->GetAngularVelocity(fAnimPlayed, m_fDuration, &xAngularVelocityAxis, &fAngularVelocityAngle, bMirrored, bReversed)) {
 
+                    xToTweenStore.BlendAngularVelocity(xAngularVelocityAxis, fAngularVelocityAngle, m_bIsDeltaAnimation, bDontTweenAngularVelocity ? 1.0f : fWeight);
 
+                } else {
 
+                    xToTweenStore.BlendEmptyAngularVelocity(bDontTweenAngularVelocity ? 1.0f : fWeight);
+                }
+            }
 
+            if (m_uControllerFlags & 0x1000000) {
 
+                Asura_Vector_3 xMovementOffsetPosition;
+                Asura_Quat xMovementOffsetQuat;
 
+                if (m_pxAnimation->GetMovementOffset(&xSkin, m_fAnimPlayed, &xMovementOffsetPosition, &xMovementOffsetQuat, bMirrored)) {
 
+                    xToTweenStore.BlendMovementOffset(xMovementOffsetPosition, xMovementOffsetQuat, m_bIsDeltaAnimation, bDontTweenMovementOffset ? 1.0f : fWeight);
 
+                } else {
 
+                    xToTweenStore.BlendEmptyMovementOffset(bDontTweenMovementOffset ? 1.0f : fWeight);
+                }
+            }
 
+        } else {
 
 
+            if (m_uControllerFlags & 0x400000) {
 
+                Asura_Vector_3 xVelocity;
 
+                if (m_pxAnimation->GetVelocity(&xSkin, m_fAnimPlayed, m_fDuration, &xVelocity, bMirrored, bReversed)) {
 
+                    const bool bDontTweenVelocity = (m_uControllerFlags & 0x2000000) != 0;
+                    xToTweenStore.AddVelocity(xVelocity, bDontTweenVelocity ? 1.0f : fWeight);
+                    if (m_uControllerFlags & 0x10000000) {
 
+                        Asura_Quat xMovementOffsetQuat;
+                        if (m_pxAnimation->GetMovementOffset(&xSkin, m_fAnimPlayed, NULL, &xMovementOffsetQuat, bMirrored)) {
 
+                            xMovementOffsetQuat.Invert();
+                            if (!bDontTweenMovementOffset) {
 
+                                xMovementOffsetQuat.Slerp(Asura_Maths::IdentityQuat, xMovementOffsetQuat, fWeight);
+                            }
+                            xToTweenStore.RotateVelocity(xMovementOffsetQuat);
+                        }
+                    }
+                }
+            }
 
+            if (m_uControllerFlags & 0x800000) {
 
+                Asura_Vector_3 xAngularVelocityAxis;
+                float fAngularVelocityAngle;
 
+                if (m_pxAnimation->GetAngularVelocity(m_fAnimPlayed, m_fDuration, &xAngularVelocityAxis, &fAngularVelocityAngle, bMirrored, bReversed)) {
 
+                    const bool bDontTweenAngularVelocity = (m_uControllerFlags & 0x4000000) != 0;
+                    xToTweenStore.AddAngularVelocity(xAngularVelocityAxis, fAngularVelocityAngle, bDontTweenAngularVelocity ? 1.0f : fWeight);
+                }
+            }
 
+            if (m_uControllerFlags & 0x1000000) {
 
+                Asura_Vector_3 xMovementOffsetPosition;
+                Asura_Quat xMovementOffsetQuat;
 
+                if (m_pxAnimation->GetMovementOffset(&xSkin, m_fAnimPlayed, &xMovementOffsetPosition, &xMovementOffsetQuat, bMirrored)) {
 
+                    xToTweenStore.AddMovementOffset(xMovementOffsetPosition, xMovementOffsetQuat, bDontTweenMovementOffset ? 1.0f : fWeight);
+                }
+            }
+        }
+    }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return 1;
+}
 
 
 
