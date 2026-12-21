@@ -1526,119 +1526,119 @@ void Asura_ServerEntity_Container::AdjustNumberOfInputStates()
     }
 }
 
-#if 0
+
+
 // match: 0x00F28D20
-// Asura_ServerEntity_Container::PostLoadInitialise
 void Asura_ServerEntity_Container::PostLoadInitialise()
 {
+    PARENT::PostLoadInitialise();
 
-
-    Asura_Entity_Server::PostLoadInitialise();
     CreateInstance(true);
+
     if (GetBrain()) {
+
         GetBrain()->PostLoadInitialise();
     }
 }
 // match: 0x00F28DC0
-// Asura_ServerEntity_Container::PreDestructionShutdown
 void Asura_ServerEntity_Container::PreDestructionShutdown()
 {
-
-
     ShutdownAndDestroyBrain();
+
+
     DestroyInstance();
-    Asura_Entity::PreDestructionShutdown();
+
+    PARENT::PreDestructionShutdown();
 }
 // match: 0x00F28E40
-// Asura_ServerEntity_Container::InitialiseFromBlueprint
 void Asura_ServerEntity_Container::InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint)
 {
+    PARENT::InitialiseFromBlueprint(xBlueprint);
 
-
-
-
-    Asura_Entity::InitialiseFromBlueprint(xBlueprint);
     if (GetBrain()) {
+
         GetBrain()->InitialiseFromBlueprint(xBlueprint);
     }
 }
+
+
+
 // match: 0x00F28EE0
-// Asura_ServerEntity_Container::SendOnDestructionMessages
 void Asura_ServerEntity_Container::SendOnDestructionMessages()
 {
-
-
-    SendMessagesForEvent(119);
+    SendMessagesForEvent(ASURA_ENTITY_EVENT_ONDESTRUCTION);
 }
+
+
+
 // match: 0x00F28F40
-// Asura_ServerEntity_Container::MakeClientUpdateMessage
 void Asura_ServerEntity_Container::MakeClientUpdateMessage()
 {
 
 
 
+    if (!Asura_Container_System::GetEnableHeartbeats() && Asura_Network::IsExternalNetworkActive()) {
+
+        const int eUpdateMode = GetPeriodicClientUpdateList()->GetUpdateMode(GetGuid());
+        if (eUpdateMode == 2) {
+
+            SetNeverUpdateClient();
+            return;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    Asura_Message *pxMessage;
-    Asura_Message_Container_ClientUpdate *pxData;
-    if (!Asura_Container_System::GetEnableHeartbeats()) {
-        if (Asura_Network::IsExternalNetworkActive()) {
-            const int eUpdateMode = GetPeriodicClientUpdateList()->GetUpdateMode(GetGuid());
-            if (eUpdateMode == 2) {
-                SetNeverUpdateClient();
-                return;
-            }
         }
     }
     UpdateDynamicPhysicsData(false);
-    pxMessage = NULL;
+
+    Asura_Message *pxMessage = NULL;
+
     if (m_uNumPhysicsParam == 0u) {
-        pxMessage = Asura_Network::CreateMessage(152, 8u, 0, NULL);
-        if (pxMessage != NULL) {
-            pxData = pxMessage->GetData();
-            if (pxData != NULL) {
+
+
+        pxMessage = Asura_Network::CreateMessage(ASURA_MSG_CLIENTUPDATE, sizeof(Asura_Message_Container_ClientUpdate), 0, NULL);
+        if (pxMessage) {
+
+            Asura_Message_Container_ClientUpdate *pxData = static_cast<Asura_Message_Container_ClientUpdate *>(pxMessage->GetData());
+            if (pxData) {
+
                 pxData->FillIn(this);
             }
         }
-    } else {
-        if (m_uNumPhysicsParam == 1u) {
-            pxMessage = Asura_Network::CreateMessage(196, 40u, 0, NULL);
-            if (pxMessage != NULL) {
-                pxData = pxMessage->GetData();
-                if (pxData != NULL) {
-                    pxData->FillIn(this);
-                }
+    }
+    else if (m_uNumPhysicsParam == 1u) {
+
+
+        pxMessage = Asura_Network::CreateMessage(ASURA_MSG_CONTAINER_CLIENTUPDATE_EXTENDED1, sizeof(Asura_Message_Container_ClientUpdate_Extended1), 0, NULL);
+        if (pxMessage) {
+
+            Asura_Message_Container_ClientUpdate_Extended1 *pxData = static_cast<Asura_Message_Container_ClientUpdate_Extended1 *>(pxMessage->GetData());
+            if (pxData) {
+
+                pxData->FillIn(this);
+
             }
-        } else {
-            pxMessage = Asura_Network::CreateMessage(197, 172u, 0, NULL);
-            if (pxMessage != NULL) {
-                pxData = pxMessage->GetData();
-                if (pxData != NULL) {
-                    pxData->FillIn(this);
-                }
+        }
+    } else {
+
+
+        pxMessage = Asura_Network::CreateMessage(ASURA_MSG_CONTAINER_CLIENTUPDATE_EXTENDED, sizeof(Asura_Message_Container_ClientUpdate_Extended), 0, NULL);
+        if (pxMessage) {
+
+            Asura_Message_Container_ClientUpdate_Extended *pxData = static_cast<Asura_Message_Container_ClientUpdate_Extended *>(pxMessage->GetData());
+            if (pxData) {
+
+                pxData->FillIn(this);
+
             }
         }
     }
-    if (pxMessage != NULL) {
+    if (pxMessage) {
+
         Send(pxMessage, 2u);
     }
 }
+
+#if 0
 // match: 0x00F29110
 // Asura_ServerEntity_Container::OnEntityActivateMessage
 void Asura_ServerEntity_Container::OnEntityActivateMessage()
