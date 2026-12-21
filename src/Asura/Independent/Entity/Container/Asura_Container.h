@@ -67,31 +67,31 @@ class Asura_Vector_3;
 class Asura_Container {
     friend class Asura_ContainerRegistry; // guess: Asura_ContainerRegistry::CreateAsuraClass (0x00F0FDF0 +0x0072) writes the protected m_uClassification
 public:
-
-    Asura_Container();
-
-    virtual ~Asura_Container(); // vtable +0x00
+    // match: 0x00EDCDF0
+    Asura_Container() : m_uClassification(0u), m_uContainerHash(0u), m_uBlueprintHash(0u), m_usNumClientInstances(0), m_usVersionNumber(0) { }
+    // match: 0x00EDD020
+    virtual ~Asura_Container() { } // vtable +0x00
     unsigned int GetHash() const;
     // match: 0x00C19F70
     unsigned int GetClassification() const { return m_uClassification; }
 
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x04
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const; // vtable +0x08
-
-    virtual unsigned int GetBlueprintTypeHash() const; // vtable +0x0C
+    // match: 0x00EDCE70
+    virtual unsigned int GetBlueprintTypeHash() const { return 0x8A84412; } // vtable +0x0C
     unsigned int GetBlueprintHash() const;
-
-    virtual unsigned int GetNumInputs() const; // vtable +0x10
+    // match: 0x00EDCEB0
+    virtual unsigned int GetNumInputs() const { return 1u; } // vtable +0x10
 
     unsigned short GetVersionNumber() const;
     // match: 0x00C19E00
     void SetVersionNumber(unsigned short usVersionNumber) { m_usVersionNumber = usVersionNumber; }
 
-
-    virtual bool ShouldBlockWaypointLinks() const; // vtable +0x14
-
-    virtual bool ShouldBlockLinksForAll() const; // vtable +0x18
-    virtual bool ShouldBlockWaypointLinksAtRuntime() const; // vtable +0x1C
+    // match: 0x00EDCEF0
+    virtual bool ShouldBlockWaypointLinks() const { return false; } // vtable +0x14
+    // match: 0x00EDCF30
+    virtual bool ShouldBlockLinksForAll() const { return false; } // vtable +0x18
+    virtual bool ShouldBlockWaypointLinksAtRuntime() const { return false; } // vtable +0x1C
 
 protected:
     /* 0x0004 */ unsigned int m_uClassification;
@@ -164,12 +164,12 @@ protected:
 
     unsigned int GetBlueprintParameter(unsigned int uParameterHash, unsigned int uDefault) const;
 };
-
 // pdbx: 0x24861, 72 bytes, vtable 0x0195E578
 class Asura_Container_Mesh : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_Mesh;
-    Asura_Container_Mesh();
+    // match: 0x00EE5940
+    Asura_Container_Mesh() : m_uSkinHash(0u), m_uAnimationHash(0u), m_uMeshGroupHash(0u), m_iAnimFlags(13), m_uRenderFlags(0x60000000), m_uContainerMeshFlags(32768u), m_uCollisionGroupFlags(0xFFFFFFFF), m_uCollideWithGroupFlags(0xFFFFFFFF), m_bTween(true), m_bAnimatedTween(false) { m_fSelfIlluminationContribution = 1.0f; m_fSelfIlluminationColourise = 1.0f; m_fInitialDelayDontRender = 0.0f; m_fAnimTimeScaleOverride = 1.0f; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     unsigned int GetSkinHash() const;
@@ -209,9 +209,9 @@ public:
     bool IsDontRender() const;
     float GetInitialDelayDontRender() const;
     bool ShouldBlockNavDataGeneration() const;
-    virtual bool ShouldBlockWaypointLinks() const;
-    virtual bool ShouldBlockLinksForAll() const;
-    virtual bool ShouldBlockWaypointLinksAtRuntime() const;
+    virtual bool ShouldBlockWaypointLinks() const { return (m_uContainerMeshFlags & 0x10000) != 0; }
+    virtual bool ShouldBlockLinksForAll() const { return (m_uContainerMeshFlags & 0x10000) != 0; }
+    virtual bool ShouldBlockWaypointLinksAtRuntime() const { return (m_uContainerMeshFlags & 0x8000000) != 0; }
     bool ShouldAlwaysUpdateBones() const;
     bool IsMeshFlagSet(unsigned int uFlag) const;
     bool IsFullBright() const;
@@ -238,12 +238,12 @@ protected:
     /* 0x0040 */ float m_fInitialDelayDontRender;
     /* 0x0044 */ float m_fAnimTimeScaleOverride;
 };
-
 // pdbx: 0x24862, 28 bytes, vtable 0x0195E5A0
 class Asura_Container_SoundEvent : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_SoundEvent;
-    Asura_Container_SoundEvent();
+    // match: 0x00EE5D30
+    Asura_Container_SoundEvent() : m_uSoundEventHash(0u), m_uSEFlags(0u) { }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     unsigned int GetSoundEventHash() const;
@@ -260,8 +260,8 @@ protected:
 class Asura_Container_Collection : public Asura_Container {
 public:
     struct CachedChildData {
-        CachedChildData();
-        void Reset();
+        CachedChildData() { Reset(); }
+        void Reset() { m_sHealthIndex = -2; m_sFirstBlueprint = -2; m_sLastBlueprint = -2; }
         /* 0x0000 */ short m_sHealthIndex;
         /* 0x0002 */ short m_sFirstBlueprint;
         /* 0x0004 */ short m_sLastBlueprint;
@@ -282,7 +282,7 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     unsigned int GetNumChildren() const;
     unsigned int GetChildContainerHash(unsigned int uIndex) const;
-    virtual unsigned int GetNumInputs() const;
+    virtual unsigned int GetNumInputs() const { return m_xStateMachine.GetNumInputs(); }
     const Asura_ContainerStateMachine &GetStateMachine() const;
     bool HasDamageOverrideChanged(const Asura_Container_InputState &xInputState, float fOldHealthPercent, float fNewHealthPercent) const;
     void ConvertState(const Asura_Container_InputState &xInputState, float fHealthPercent, Asura_Container_OutputState &xOutputState) const;
@@ -313,7 +313,6 @@ public:
 protected:
     /* 0x0054 */ mutable Asura_Container_Collection::CachedChildData m_xCachedData;
 };
-
 // pdbx: 0x24865, 64 bytes, vtable 0x0195DD90
 class Asura_Container_Attachment : public Asura_Container {
 public:
@@ -328,7 +327,8 @@ public:
     bool HasOffset() const;
     bool ShouldAttachToPhysicsObject() const;
     bool IsPositionTakenFromCentreOfObject() const;
-    bool IsOrientationOffsetInWorldSpace() const;
+    // match: 0x00EDE6A0
+    bool IsOrientationOffsetInWorldSpace() const { return (m_uAttachmentFlags & 8) != 0; }
     unsigned int GetAttachmentFlags() const;
     void UpdateHasOffsetFlag();
     unsigned int GetChildClassification() const;
@@ -342,12 +342,12 @@ protected:
     /* 0x0038 */ unsigned int m_uAttachmentFlags;
     /* 0x003C */ mutable unsigned int m_uCachedChildClass;
 };
-
 // pdbx: 0x24866, 108 bytes, vtable 0x0195E5C8
 class Asura_Container_PFX : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_PFX;
-    Asura_Container_PFX();
+    // match: 0x00EE61A0
+    Asura_Container_PFX() : m_uPFXFlags(0u) { m_fInitialDelay = 0.0f; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     unsigned int GetEffectTemplateHash() const;
@@ -361,11 +361,11 @@ protected:
     /* 0x0064 */ unsigned int m_uPFXFlags;
     /* 0x0068 */ float m_fInitialDelay;
 };
-
 // pdbx: 0xE34E, 32 bytes
 class Asura_Container_Corona_Param {
 public:
-    Asura_Container_Corona_Param();
+    // match: 0x00EE6480
+    Asura_Container_Corona_Param() { ResetToDefaults(); }
     void ResetToDefaults();
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
@@ -399,11 +399,11 @@ public:
 protected:
     /* 0x0014 */ Asura_Container_Corona_Param m_xParam;
 };
-
 // pdbx: 0xE375, 124 bytes
 class Asura_Container_LightShaft_Param {
 public:
-    Asura_Container_LightShaft_Param();
+    // match: 0x00EE6720
+    Asura_Container_LightShaft_Param() { ResetToDefaults(); }
     void ResetToDefaults();
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
@@ -433,11 +433,11 @@ public:
 protected:
     /* 0x0014 */ Asura_Container_LightShaft_Param m_xParam;
 };
-
 // pdbx: 0xE397, 88 bytes
 class Asura_Container_Projector_Param {
 public:
-    Asura_Container_Projector_Param();
+    // match: 0x00EE69F0
+    Asura_Container_Projector_Param() { ResetToDefaults(); }
     void ResetToDefaults();
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
@@ -483,11 +483,11 @@ protected:
     /* 0x0014 */ Asura_Container_Projector_Param m_xParam;
     /* 0x006C */ Asura_ShadowParameters m_xShadowParam;
 };
-
 // pdbx: 0xE3B8, 96 bytes
 class Asura_Container_Photon_Param {
 public:
-    Asura_Container_Photon_Param();
+    // match: 0x00EE6CA0
+    Asura_Container_Photon_Param() { ResetToDefaults(); }
     void ResetToDefaults();
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
@@ -599,11 +599,11 @@ protected:
     /* 0x0018 */ float m_fMaxHealth;
     /* 0x001C */ float m_fEnergyAbsorption;
 };
-
 // pdbx: 0xE42C, 24 bytes
 class Asura_Container_Physics_Param {
 public:
-    Asura_Container_Physics_Param();
+    // match: 0x00EE7410
+    Asura_Container_Physics_Param() { ResetToDefaults(); }
     void ResetToDefaults();
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
@@ -621,12 +621,12 @@ public:
     /* 0x0010 */ float m_fAngularDrag;
     /* 0x0014 */ float m_fMass;
 };
-
 // pdbx: 0x2486E, 44 bytes, vtable 0x0195E6B8
 class Asura_Container_Physics : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_Physics;
-    Asura_Container_Physics();
+    // match: 0x00EE73A0
+    Asura_Container_Physics() { }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     float GetGravityScale() const;
@@ -639,19 +639,19 @@ public:
 protected:
     /* 0x0014 */ Asura_Container_Physics_Param m_xParam;
 };
-
 // pdbx: 0x24864, 24 bytes, vtable 0x0195E6E0
 class Asura_Container_Blueprint : public Asura_Container {
 public:
     static const unsigned int s_uClassification = AsuraContainerClass_Blueprint;
-    Asura_Container_Blueprint();
+    // match: 0x00EE7640
+    Asura_Container_Blueprint() : m_uBlueprintTypeHash(0u) { }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual unsigned int GetBlueprintTypeHash() const;
+    // match: 0x00EE76B0
+    virtual unsigned int GetBlueprintTypeHash() const { return m_uBlueprintTypeHash; }
 protected:
     /* 0x0014 */ unsigned int m_uBlueprintTypeHash;
 };
-
 // pdbx: 0x2486F, 32 bytes, vtable 0x0195E2C0
 class Asura_Container_RadialForce : public Asura_Container {
 public:
@@ -736,17 +736,17 @@ public:
         /* 0x0018 */ unsigned int m_uFlags;
     };
 };
-
 // pdbx: 0x24871, 48 bytes, vtable 0x0195E414
 class Asura_Container_BaseConstraint : public Asura_Container {
 public:
-    Asura_Container_BaseConstraint();
-    virtual ~Asura_Container_BaseConstraint();
+    // match: 0x00EE2F70
+    Asura_Container_BaseConstraint() { }
+    // match: 0x00EE3050
+    virtual ~Asura_Container_BaseConstraint() { }
     const Asura_Container_Constraint_Param &GetParam() const;
 protected:
     /* 0x0014 */ Asura_Container_Constraint_Param m_xParam;
 };
-
 // pdbx: 0x24872, 56 bytes, vtable 0x0195E3EC
 class Asura_Container_TwoBodyConstraint : public Asura_Container_BaseConstraint {
 public:
@@ -788,8 +788,10 @@ public:
     bool IsUsingVolumeGroup() const;
     unsigned int GetWaypointBlockerFlags() const;
     bool ShouldBlockNavDataGeneration() const;
-    virtual bool ShouldBlockLinksForAll() const;
-    virtual bool ShouldBlockWaypointLinks() const;
+    // match: 0x00EE3740
+    virtual bool ShouldBlockLinksForAll() const { return (m_uWaypointBlockerFlags & 2) != 0; }
+    // match: 0x00EE3790
+    virtual bool ShouldBlockWaypointLinks() const { return ShouldBlockLinksForAll(); }
 protected:
     /* 0x0014 */ Asura_VolumeGroup m_xVolumeGroup;
     /* 0x0024 */ unsigned int m_uWaypointBlockerFlags;

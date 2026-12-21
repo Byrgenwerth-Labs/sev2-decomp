@@ -454,12 +454,12 @@ void Asura_Container_Collection::ReadFromChunkStream(Asura_Chunk_Stream &xStream
                 Asura_ReadFromStream_Array_Wrapper<unsigned int> xArray(uNumChildren, puArray);
 
                 xStream >> xArray;
-
-                for (unsigned int u = 0u; u < uNumChildren; u++)
                 {
-                    m_xChildCollection.PushBack(puArray[u]);
+                    for (unsigned int u = 0u; u < uNumChildren; u++)
+                    {
+                        m_xChildCollection.PushBack(puArray[u]);
+                    }
                 }
-
                 delete[] puArray;
             }
 
@@ -482,12 +482,12 @@ void Asura_Container_Collection::ReadFromChunkStream(Asura_Chunk_Stream &xStream
                 Asura_ReadFromStream_Array_Wrapper<unsigned int> xArray(uNumChildren, puArray);
 
                 xStream >> xArray;
-
-                for (unsigned int u = 0u; u < uNumChildren; u++)
                 {
-                    m_xChildCollection.PushBack(puArray[u]);
+                    for (unsigned int u = 0u; u < uNumChildren; u++)
+                    {
+                        m_xChildCollection.PushBack(puArray[u]);
+                    }
                 }
-
                 delete[] puArray;
             }
 
@@ -1589,18 +1589,18 @@ void Asura_Container_Photon::WriteToChunkStream(Asura_Chunk_Stream &xStream) con
 
 // match: 0x00EE0B50
 // Asura_Container_Strobe::Asura_Container_Strobe
-Asura_Container_Strobe::Asura_Container_Strobe()
+Asura_Container_Strobe::Asura_Container_Strobe() : m_fMinTimeOff(1.0f), m_fMaxTimeOff(1.0f), m_fMinTimeOn(1.0f), m_fMaxTimeOn(1.0f)
 {
-    m_fMinTimeOff = 1.0f;
-    m_fMaxTimeOff = 1.0f;
-    m_fMinTimeOn = 1.0f;
-    m_fMaxTimeOn = 1.0f;
-} // pdbx: the closing brace's line entry is line 1594
+}
+
+
+ // pdbx: the closing brace's line entry is line 1594
 // pdbx: overlap: the first line entry of Asura_Container_Strobe::ReadFromChunkStream is line 1600, but line 1598 is the first free one
 // match: 0x00EE0CC0
 void Asura_Container_Strobe::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     int iVersion = -1;
     xStream >> iVersion;
+
     if (iVersion < 0 || iVersion > 0)
     {
             ASURA_ASSERTF(0, "Unknown chunk version (%d) in Asura_Container_Strobe", iVersion);
@@ -2112,28 +2112,25 @@ void Asura_Container_LinearForce::WriteToChunkStream(Asura_Chunk_Stream &xStream
 
 // match: 0x00EE2940
 // Asura_Container_Constraint_Param::Asura_Container_Constraint_Param
-Asura_Container_Constraint_Param::Asura_Container_Constraint_Param()
+Asura_Container_Constraint_Param::Asura_Container_Constraint_Param() : m_fHealth(0.0f), m_fImpulseThreshold(20.0f), m_fSeparationLimit(0.001f), m_fSwingLimitX(Pi), m_fSwingLimitY(Pi), m_fTwistLimitZ(Pi), m_uFlags(0u)
 {
-    m_fHealth = 0.0f;
-    m_fImpulseThreshold = 20.0f;
-    m_fSeparationLimit = 0.00100000005f;
-    m_fSwingLimitX = Pi;
-    m_fSwingLimitY = Pi;
-    m_fTwistLimitZ = Pi;
-    m_uFlags = 0u;
-} // pdbx: the closing brace's line entry is line 2117
+}
+ // pdbx: the closing brace's line entry is line 2117
 // pdbx: overlap: the first line entry of Asura_Container_Constraint_Param::ReadFromChunkStream is line 2121, but line 2124 is the first free one
 // match: 0x00EE2A00
 void Asura_Container_Constraint_Param::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     int iVersion;
     xStream >> iVersion;
+
     if (iVersion == 0) {
+
         xStream >> m_fHealth;
         xStream >> m_fImpulseThreshold;
         xStream >> m_fSeparationLimit;
         xStream >> m_fSwingLimitX;
         xStream >> m_fSwingLimitY;
         xStream >> m_fTwistLimitZ;
+
         Asura_ReadFromStream_Bitfield_Wrapper<unsigned int> xFlagsBitfield(m_uFlags);
         xStream >> xFlagsBitfield;
     }
@@ -2146,13 +2143,16 @@ void Asura_Container_Constraint_Param::ReadFromChunkStream(Asura_Chunk_Stream &x
 // match: 0x00EE2BD0
 void Asura_Container_Constraint_Param::WriteToChunkStream(Asura_Chunk_Stream &xStream) const {
     xStream << 0;
+
     xStream << m_fHealth;
     xStream << m_fImpulseThreshold;
     xStream << m_fSeparationLimit;
     xStream << m_fSwingLimitX;
     xStream << m_fSwingLimitY;
     xStream << m_fTwistLimitZ;
+
     Asura_WriteToStream_Bitfield_Wrapper<unsigned int> xFlagsBitfield(m_uFlags);
+
     xFlagsBitfield.Add(m_uFlags & 1, 1u);
     xFlagsBitfield.Add(m_uFlags >> 1 & 1, 1u);
     xFlagsBitfield.Add(m_uFlags >> 2 & 1, 1u);
