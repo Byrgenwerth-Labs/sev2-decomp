@@ -728,8 +728,8 @@ private:
 // vtable: 0x0191F998
 // 0x60E4: 152 bytes, unique name VAsura_AnimationAttachment_ContainerInstance_Internal@@, property 0x0236
 class Asura_AnimationAttachment_ContainerInstance_Internal : public Asura_AnimationAttachment {
-    typedef Asura_AnimationAttachment PARENT;
-public:
+    typedef Asura_AnimationAttachment PARENT; friend class Asura_ClientContainerInstance_Attachment;
+private:
     Asura_AnimationAttachment_ContainerInstance_Internal(Asura_ClientContainerInstance_Attachment *);
 private:
     Asura_AnimationAttachment_ContainerInstance_Internal(const Asura_AnimationAttachment_ContainerInstance_Internal &);
@@ -752,8 +752,8 @@ protected:
 private:
     Asura_AnimationAttachment_ContainerInstance_Internal &operator=(const Asura_AnimationAttachment_ContainerInstance_Internal &);
     /* 0x0064 */ Asura_ClientContainerInstance_Attachment *m_pxContainerInstance;
-    /* 0x0068 */ Asura_Vector_3 m_xLastRenderPosition;
-    /* 0x0074 */ Asura_Matrix_3x3 m_xLastRenderOrient;
+    /* 0x0068 */ mutable Asura_Vector_3 m_xLastRenderPosition;
+    /* 0x0074 */ mutable Asura_Matrix_3x3 m_xLastRenderOrient;
 };
 
 

@@ -1941,151 +1941,151 @@ void Asura_AnimationAttachment_Sticky::Update(float fTime, bool bIgnoreTimerFram
 
 
 
+// match: 0x00B9D5F0
+Asura_AnimationAttachment_ContainerInstance_Internal::Asura_AnimationAttachment_ContainerInstance_Internal(Asura_ClientContainerInstance_Attachment *pxContainerInstance)
+    : m_pxContainerInstance(pxContainerInstance)
+{
+    SetCanBeTestedForLOS(false);
 
 
 
+    m_xLastRenderPosition.Zero();
+    m_xLastRenderOrient.Zero();
+}
 
 
+// match: 0x00B9D950
+void Asura_AnimationAttachment_ContainerInstance_Internal::Render(const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xOrient, unsigned int uRenderFlags)
+{
+    if (m_pxContainerInstance == NULL) { return; }
 
+    Asura_ClientContainerInstance *const pxChild = m_pxContainerInstance->GetChild();
+    if (pxChild) {
 
+        const Asura_Container_Attachment &xAttachment = m_pxContainerInstance->GetContainer();
+        Asura_ContainerTraversalFlags xTraversalFlags(2);
 
 
+        if (xAttachment.HasOffset()) {
 
+            Asura_Vector_3 xNewPos;
+            Asura_Matrix_3x3 xNewOri;
 
+            xAttachment.ApplyOffset(xPos, xOrient, xNewPos, xNewOri);
+            OnPositionChange(xNewPos, xNewOri);
 
+        } else {
 
+            OnPositionChange(xPos, xOrient);
+        }
+        pxChild->Render(uRenderFlags, xTraversalFlags);
+    }
+}
 
 
 
+// match: 0x00B9DCF0
+bool Asura_AnimationAttachment_ContainerInstance_Internal::UpdateCachedPosition(const Asura_Hierarchy_Bone_RestFrame *pxBoneData, const Asura_Hierarchy_Skin *pxSkin, bool bWorldRelative) const
+{
+    if (Asura_AnimationAttachment::UpdateCachedPosition(pxBoneData, pxSkin, bWorldRelative)) {
 
+        Asura_Vector_3 xPos;
+        Asura_Matrix_3x3 xOri;
+        if (GetWorldRelativePosition(&xPos, &xOri)) {
 
+            if (m_pxContainerInstance) {
 
 
+                const Asura_Container_Attachment &xAttachment = m_pxContainerInstance->GetContainer();
+                if (xAttachment.HasOffset()) {
 
+                    Asura_Vector_3 xNewPos;
+                    Asura_Matrix_3x3 xNewOri;
 
+                    xAttachment.ApplyOffset(xPos, xOri, xNewPos, xNewOri);
+                    OnPositionChange(xNewPos, xNewOri);
 
+                } else {
 
+                    OnPositionChange(xPos, xOri);
+                }
+            }
+        }
+        return true;
+    }
 
+    return false;
+}
 
 
+// match: 0x00B9DEB0
+void Asura_AnimationAttachment_ContainerInstance_Internal::OnPositionChange(const Asura_Vector_3 &xNewPos, const Asura_Matrix_3x3 &xNewOrient) const
+{
 
+    if (!m_xLastRenderPosition.ApproximatelyEquals(xNewPos) || !m_xLastRenderOrient.ApproximatelyEquals(xNewOrient)) {
 
 
+        Asura_ClientContainerInstance *const pxChild = m_pxContainerInstance->GetChild();
+        if (pxChild) {
 
+            pxChild->OnPositionChange(xNewPos, xNewOrient, true);
+        }
 
+        m_xLastRenderPosition = xNewPos;
+        m_xLastRenderOrient = xNewOrient;
+    }
+}
+// match: 0x00B9DFB0
+void Asura_AnimationAttachment_ContainerInstance_Internal::RenderWithCallback(Asura_AnimationAttachment_RenderCB &xCB, bool bShadow, const unsigned int uRenderFlags) const
+{
+    if (m_pxContainerInstance && m_pxContainerInstance->GetChild()) {
 
+        m_pxContainerInstance->GetChild()->RenderWithCallback(xCB, bShadow, uRenderFlags);
+    }
+}
 
 
 
+// match: 0x00B9E060
+bool Asura_AnimationAttachment_ContainerInstance_Internal::GetTightBoundingSphere(Asura_Vector_3 &xCentre, float &fRadius) const
+{
+    if (m_pxContainerInstance) {
 
+        return m_pxContainerInstance->GetTightBoundingSphere(fRadius, xCentre);
+    }
 
+    return false;
+}
+// match: 0x00B9E0F0
+bool Asura_AnimationAttachment_ContainerInstance_Internal::GetCoarseBoundingSphere(Asura_Vector_3 &xCentre, float &fRadius) const
+{
+    if (m_pxContainerInstance) {
 
+        return m_pxContainerInstance->GetCoarseBoundingSphere(fRadius, xCentre);
+    }
 
+    return false;
+}
 
+// match: 0x00B9E180
+Asura_AnimationAttachment *Asura_AnimationAttachment_ContainerInstance_Internal::Clone(Asura_Animation *pxParent)
+{
 
 
 
+    ASURA_ASSERT(0, "Cloning of Asura_AnimationAttachment_ContainerInstance_Internal not fully implemented");
+    Asura_AnimationAttachment_ContainerInstance_Internal *pxAttachment = new Asura_AnimationAttachment_ContainerInstance_Internal(NULL);
 
+    pxAttachment->m_pxParentAnimation = pxParent;
 
 
+    if (m_pxNextAttachment != NULL) {
 
+        pxAttachment->m_pxNextAttachment = m_pxNextAttachment->Clone(pxParent);
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return pxAttachment;
+}
 
 
 
