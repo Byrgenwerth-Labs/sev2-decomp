@@ -163,9 +163,13 @@ void Sniper2_Sense_Hearing_Actor::Update(const float fTimeslice)
 {
     if (!GetActorKnowledgeSystem()) return;
 
+
     GetActorKnowledgeSystem()->UpdatePositionAndDirection(m_xPosition, m_xDirection);
 
     const bool bShouldDiscardOldKnowledge = GetActorKnowledgeSystem()->ShouldDiscardOldKnowledge();
+
+
+
 
     Asura_List_It<Sniper2_Knowledge> xExistingKnowledgeIt(GetList());
     while (!xExistingKnowledgeIt.Done())
@@ -173,16 +177,19 @@ void Sniper2_Sense_Hearing_Actor::Update(const float fTimeslice)
         Sniper2_Knowledge *pxExistingKnowledge = xExistingKnowledgeIt.GetCurrent();
         if (pxExistingKnowledge != NULL)
         {
+
             pxExistingKnowledge->m_fThreatValue = -1.0f;
         }
         xExistingKnowledgeIt.Next();
     }
 
-    Asura_ConstIterator_List<Asura_Collection_LinkedList<Axon_Project_Sound_Registry::ProjectSoundEntry *>, Axon_Project_Sound_Registry::ProjectSoundEntry *, Asura_CollectionNode_DoublyLinkedList_Base<Axon_Project_Sound_Registry::ProjectSoundEntry *> > xSoundEntryIter = Axon_Project_System::GetProjectSoundRegistry()->GetEntries().BeginIteration();
+
+    Axon_Project_Sound_Registry::EntryCollection::ConstIterator xSoundEntryIter = Axon_Project_System::GetProjectSoundRegistry()->GetEntries().BeginIteration();
     while (xSoundEntryIter.IsIterating())
     {
         const Axon_Project_Sound_Registry::ProjectSoundEntry *pxEntry = xSoundEntryIter.GetData();
         xSoundEntryIter.Next();
+
         if (ShouldCullSound(pxEntry))
         {
             continue;
@@ -199,13 +206,21 @@ void Sniper2_Sense_Hearing_Actor::Update(const float fTimeslice)
             pxExistingKnowledge->m_fAgeForOwnKnowledge = 0.0f;
             pxExistingKnowledge->m_fThreatValue = 0.0f;
             pxExistingKnowledge->m_uStateInformation = Sniper2_Knowledge::STATE_INFO_CURRENT;
+
             pxExistingKnowledge->m_uPropagatedFrom = ASURA_GUID_UNREGISTERED;
+
             pxExistingKnowledge->m_uActualSource = pxEntry->m_uActualEntity;
+
 
             pxExistingKnowledge->m_xPosition = GetPositionOffsetForSoundType(pxEntry->m_xPosition, pxEntry->m_uSoundType);
             pxExistingKnowledge->m_xFootPosition = pxEntry->m_xPosition;
             pxExistingKnowledge->m_fDistance = fDistance;
             pxExistingKnowledge->m_xDirection = xDirection;
+
+
+
+
+
 
             if (pxExistingKnowledge->m_uPropagatedFrom == ASURA_GUID_UNREGISTERED && (pxExistingKnowledge->m_uTypeInformation == AXON_SOUND_TYPE_GUNFIRE || pxExistingKnowledge->m_uTypeInformation == SNIPER2_SOUND_TYPE_SNIPER_FIRE) && ((pxExistingKnowledge->m_fAgeForOwnKnowledge > GetActorKnowledgeSystem()->GetSettings().GetKnowledgePropagationTime() && dbg_fCappedPropagationKnowledgeTime > pxExistingKnowledge->m_fAgeForOwnKnowledge) || (pxExistingKnowledge->m_uStateInformation == Sniper2_Knowledge::STATE_INFO_CURRENT && pxExistingKnowledge->m_fAgeSinceCurrent > GetActorKnowledgeSystem()->GetSettings().GetKnowledgePropagationTime())))
             {
@@ -216,6 +231,7 @@ void Sniper2_Sense_Hearing_Actor::Update(const float fTimeslice)
                 }
             }
         }
+
         else
         {
             Sniper2_Knowledge *pxKnowledge = m_pxKnowledgeSystem->CreateKnowledge();
@@ -240,7 +256,9 @@ void Sniper2_Sense_Hearing_Actor::Update(const float fTimeslice)
                 pxKnowledge->m_uPropagatedFrom = ASURA_GUID_UNREGISTERED;
                 pxKnowledge->m_uSourceUniqueID = pxEntry->m_uProjectData;
                 pxKnowledge->m_uActualSource = pxEntry->m_uActualEntity;
+
                 m_xSoundList.AddToList(pxKnowledge, true);
+
                 if (pxKnowledge->m_uTypeInformation == AXON_SOUND_TYPE_EXPLOSION)
                 {
                     GetActorKnowledgeSystem()->GetProjectBrain().GetActor().PlayDialogue(Sniper2_ServerEntity_Actor::DIALOGUE_TYPE_OTHER_EXPLOSION);
@@ -273,6 +291,7 @@ void Sniper2_Sense_Hearing_Actor::Update(const float fTimeslice)
             }
 
             pxExistingKnowledge->m_fThreatValue = 0.0f;
+
             const bool bDestroyOldKnowledge = bShouldDiscardOldKnowledge && pxExistingKnowledge->m_fAge > GetActorKnowledgeSystem()->GetSettings().GetMaxAgeForHearing();
             if (bDestroyOldKnowledge || bDestroyKnowledgeForDeadActor)
             {
@@ -280,6 +299,12 @@ void Sniper2_Sense_Hearing_Actor::Update(const float fTimeslice)
                 m_pxKnowledgeSystem->DestroyKnowledge(pxExistingKnowledge);
                 bNextRequired = false;
             }
+
+
+
+
+
+
 
             if (pxExistingKnowledge != NULL && pxExistingKnowledge->m_uPropagatedFrom == ASURA_GUID_UNREGISTERED && (pxExistingKnowledge->m_uTypeInformation == AXON_SOUND_TYPE_GUNFIRE || pxExistingKnowledge->m_uTypeInformation == SNIPER2_SOUND_TYPE_SNIPER_FIRE) && ((pxExistingKnowledge->m_fAgeForOwnKnowledge > GetActorKnowledgeSystem()->GetSettings().GetKnowledgePropagationTime() && dbg_fCappedPropagationKnowledgeTime > pxExistingKnowledge->m_fAgeForOwnKnowledge) || (pxExistingKnowledge->m_uStateInformation == Sniper2_Knowledge::STATE_INFO_CURRENT && pxExistingKnowledge->m_fAgeSinceCurrent > GetActorKnowledgeSystem()->GetSettings().GetKnowledgePropagationTime())))
             {
@@ -290,36 +315,11 @@ void Sniper2_Sense_Hearing_Actor::Update(const float fTimeslice)
                 }
             }
         }
+
+
         if (bNextRequired) xExistingKnowledgeIt.Next();
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x014CA830
 bool Sniper2_Sense_Hearing_Actor::ShouldCullOnRange(unsigned int uSoundType, float fDistanceToSoundSquared)
 {
@@ -373,11 +373,15 @@ Sniper2_Knowledge_System_Actor *Sniper2_Sense_Hearing_Actor::GetActorKnowledgeSy
 // match: 0x014CAA50
 Sniper2_Knowledge *Sniper2_Sense_Hearing_Actor::CalculateBestHearingKnowledge()
 {
+
+
     Sniper2_Knowledge *pxBestKnowledge = NULL;
+
 
     for (Asura_List_It<Sniper2_Knowledge> xIt(GetList()); !xIt.Done(); xIt.Next())
     {
         Sniper2_Knowledge *pxKnowledge = xIt.GetCurrent();
+
 
         if (pxKnowledge->m_uTypeInformation == AXON_SOUND_TYPE_RICOCHET || pxKnowledge->m_uTypeInformation == SNIPER2_SOUND_TYPE_SNIPER_RICOCHET)
         {
@@ -406,6 +410,8 @@ Sniper2_Knowledge *Sniper2_Sense_Hearing_Actor::CalculateBestHearingKnowledge()
         {
             switch (pxKnowledge->m_uTypeInformation)
             {
+
+
             case AXON_SOUND_TYPE_GUNFIRE:
             case SNIPER2_SOUND_TYPE_SNIPER_FIRE:
                 if (pxBestKnowledge->m_uTypeInformation != AXON_SOUND_TYPE_GUNFIRE && pxBestKnowledge->m_uTypeInformation != SNIPER2_SOUND_TYPE_SNIPER_FIRE)
@@ -420,10 +426,14 @@ Sniper2_Knowledge *Sniper2_Sense_Hearing_Actor::CalculateBestHearingKnowledge()
                     }
                 }
                 break;
-
             default:
+
+
+
+
                 if (pxBestKnowledge->m_uTypeInformation != AXON_SOUND_TYPE_GUNFIRE && pxBestKnowledge->m_uTypeInformation != SNIPER2_SOUND_TYPE_SNIPER_FIRE)
                 {
+
                     if (pxBestKnowledge->m_fAge > pxKnowledge->m_fAge)
                     {
                         pxBestKnowledge = pxKnowledge;
@@ -432,17 +442,26 @@ Sniper2_Knowledge *Sniper2_Sense_Hearing_Actor::CalculateBestHearingKnowledge()
                 break;
             }
         }
+
         else if (pxBestKnowledge->m_uStateInformation == Sniper2_Knowledge::STATE_INFO_HISTORICAL && pxKnowledge->m_uStateInformation == Sniper2_Knowledge::STATE_INFO_CURRENT)
         {
             pxBestKnowledge = pxKnowledge;
         }
         else
         {
+
             if (pxBestKnowledge->m_fAge > pxKnowledge->m_fAge)
             {
                 pxBestKnowledge = pxKnowledge;
             }
         }
+
+
+
+
+
+
+
     }
 
     if (pxBestKnowledge == NULL)
@@ -452,25 +471,6 @@ Sniper2_Knowledge *Sniper2_Sense_Hearing_Actor::CalculateBestHearingKnowledge()
 
     return pxBestKnowledge;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x014CACF0
 void Sniper2_Sense_Hearing_Actor::TargetingPrioritiesChanged()
 {
@@ -568,14 +568,24 @@ Sniper2_Knowledge *Sniper2_Sense_Hearing_Actor::FindExistingKnowledge(unsigned i
 {
     Sniper2_Knowledge *pxBestKnowledge = NULL;
 
+
+
     Asura_List_It<Sniper2_Knowledge> xSoundListIter(GetList());
     for (; !xSoundListIter.Done(); xSoundListIter.Next())
     {
+
         Sniper2_Knowledge *pxKnowledge = xSoundListIter.GetCurrent();
 
-        if (pxKnowledge != NULL && (uSourceGuid == ASURA_GUID_UNREGISTERED || pxKnowledge->m_uSourceGuid == uSourceGuid) && (uSoundType == 0 || pxKnowledge->m_uTypeInformation == uSoundType) && (uUniqueID == 0 || pxKnowledge->m_uSourceUniqueID == uUniqueID))
+
+
+        if (pxKnowledge != NULL && (uSourceGuid == ASURA_GUID_UNREGISTERED || pxKnowledge->m_uSourceGuid == uSourceGuid) && (uSoundType == AXON_SOUND_TYPE_NO_TYPE || pxKnowledge->m_uTypeInformation == uSoundType) && (uUniqueID == 0 || pxKnowledge->m_uSourceUniqueID == uUniqueID))
         {
-            if (uSoundType == 0 && (pxKnowledge->m_uTypeInformation == AXON_SOUND_TYPE_RICOCHET || pxKnowledge->m_uTypeInformation == SNIPER2_SOUND_TYPE_SNIPER_RICOCHET))
+
+
+
+
+
+            if (uSoundType == AXON_SOUND_TYPE_NO_TYPE && (pxKnowledge->m_uTypeInformation == AXON_SOUND_TYPE_RICOCHET || pxKnowledge->m_uTypeInformation == SNIPER2_SOUND_TYPE_SNIPER_RICOCHET))
             {
                 continue;
             }
@@ -600,8 +610,11 @@ Sniper2_Knowledge *Sniper2_Sense_Hearing_Actor::FindExistingKnowledge(unsigned i
             }
             else if (pxBestKnowledge->m_uTypeInformation != pxKnowledge->m_uTypeInformation)
             {
+
                 switch (pxKnowledge->m_uTypeInformation)
                 {
+
+
                 case AXON_SOUND_TYPE_GUNFIRE:
                 case SNIPER2_SOUND_TYPE_SNIPER_FIRE:
                     if (pxBestKnowledge->m_uTypeInformation != AXON_SOUND_TYPE_GUNFIRE && pxBestKnowledge->m_uTypeInformation != SNIPER2_SOUND_TYPE_SNIPER_FIRE)
@@ -616,10 +629,14 @@ Sniper2_Knowledge *Sniper2_Sense_Hearing_Actor::FindExistingKnowledge(unsigned i
                         }
                     }
                     break;
-
                 default:
+
+
+
+
                     if (pxBestKnowledge->m_uTypeInformation != AXON_SOUND_TYPE_GUNFIRE && pxBestKnowledge->m_uTypeInformation != SNIPER2_SOUND_TYPE_SNIPER_FIRE)
                     {
+
                         if (pxBestKnowledge->m_fAge > pxKnowledge->m_fAge)
                         {
                             pxBestKnowledge = pxKnowledge;
@@ -628,6 +645,7 @@ Sniper2_Knowledge *Sniper2_Sense_Hearing_Actor::FindExistingKnowledge(unsigned i
                     break;
                 }
             }
+
             else if (pxBestKnowledge->m_uStateInformation == Sniper2_Knowledge::STATE_INFO_HISTORICAL && pxKnowledge->m_uStateInformation == Sniper2_Knowledge::STATE_INFO_CURRENT)
             {
                 pxBestKnowledge = pxKnowledge;
@@ -640,33 +658,15 @@ Sniper2_Knowledge *Sniper2_Sense_Hearing_Actor::FindExistingKnowledge(unsigned i
                 }
             }
         }
-    }
 
+
+
+
+
+
+    }
     return pxBestKnowledge;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x014CB460
 const Sniper2_Knowledge *Sniper2_Sense_Hearing_Actor::GetLastInterestingSound()
 {
@@ -773,6 +773,7 @@ void Sniper2_Sense_Hearing_Actor::AddNewKnowledgeToList(Sniper2_Knowledge *pxKno
     {
         Sniper2_Knowledge *pxNewKnowledge = m_pxKnowledgeSystem->CreateKnowledge();
 
+
         if (pxKnowledge != NULL)
         {
             pxNewKnowledge->m_uKnowledgeID = Axon_Knowledge_System<Sniper2_Knowledge>::GetNewKnowledgeID();
@@ -792,12 +793,11 @@ void Sniper2_Sense_Hearing_Actor::AddNewKnowledgeToList(Sniper2_Knowledge *pxKno
             pxNewKnowledge->m_bPriorityTarget = GetActorKnowledgeSystem()->IsPriorityTarget(pxKnowledge->GetGuid());
             pxNewKnowledge->m_uPropagatedFrom = pxKnowledge->m_uPropagatedFrom;
 
+
             m_xSoundList.AddToList(pxNewKnowledge, true);
         }
     }
 }
-
-
 // match: 0x014CBAC0
 unsigned int Sniper2_Sense_Hearing_Actor::GetNumberOfSoundsInTime(float fTime, unsigned int uSoundType)
 {
@@ -807,7 +807,7 @@ unsigned int Sniper2_Sense_Hearing_Actor::GetNumberOfSoundsInTime(float fTime, u
     {
         Sniper2_Knowledge *pxIterKnowledge = xSoundIter.GetCurrent();
 
-        if (pxIterKnowledge->m_uTypeInformation == uSoundType || uSoundType == 0)
+        if (pxIterKnowledge->m_uTypeInformation == uSoundType || uSoundType == AXON_SOUND_TYPE_NO_TYPE)
         {
             if (pxIterKnowledge->m_uStateInformation == Sniper2_Knowledge::STATE_INFO_DONT_CARE)
             { // RULE-EXCEPTION: R17, the target's empty then-branch (jne past a jmp to the Next call) and the line table's gap over this block need it
@@ -854,7 +854,7 @@ Sniper2_Knowledge *Sniper2_Sense_Hearing_Actor::GetMostRecentSoundByType(unsigne
     {
         Sniper2_Knowledge *pxIterKnowledge = xSoundIter.GetCurrent();
 
-        if (pxIterKnowledge->m_uTypeInformation == uSoundType || uSoundType == 0)
+        if (pxIterKnowledge->m_uTypeInformation == uSoundType || uSoundType == AXON_SOUND_TYPE_NO_TYPE)
         {
             if (pxIterKnowledge->m_uStateInformation == Sniper2_Knowledge::STATE_INFO_DONT_CARE)
             { // RULE-EXCEPTION: R17, the target's empty then-branch (jne past a jmp to the Next call) and the line table's gap over this block need it

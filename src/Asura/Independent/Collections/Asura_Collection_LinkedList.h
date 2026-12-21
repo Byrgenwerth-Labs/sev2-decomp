@@ -290,8 +290,8 @@ private:
 
 
 
+
 // match: 0x00C940C0
-// Asura_DLC_Asset_TypeInfo instantiation.
 template<class T>
 Asura_CollectionNode_DoublyLinkedList_Base<T>::Asura_CollectionNode_DoublyLinkedList_Base()
     : m_pxData(0), m_pxPrevious(0), m_pxNext(0)
@@ -305,15 +305,15 @@ Asura_CollectionNode_DoublyLinkedList<T>::Asura_CollectionNode_DoublyLinkedList(
 {
     m_pxData = &m_xData;
 }
-template<class T> struct Asura_Collection_LinkedList_Param { typedef const T &Type; };
+template<class T> struct Asura_Collection_LinkedList_Param { typedef const T &Type; }; // guess: the same argument types as Asura_ListArgument
 template<> struct Asura_Collection_LinkedList_Param<unsigned int> { typedef const unsigned int Type; };
 template<class T> struct Asura_Collection_LinkedList_Param<T *> { typedef T *const Type; };
 template<class T>
 class Asura_Collection_LinkedList : public Asura_Collection {
 public:
     typedef Asura_Collection PARENT;
+
     // match: 0x00C98C30
-    // Asura_DLC_Asset_TypeInfo instantiation.
     Asura_Collection_LinkedList(Asura_CollectionHelper_Allocation *pxAllocator = 0)
         : PARENT(pxAllocator),
           m_uSize(0)
@@ -344,14 +344,14 @@ public:
     }
     Iterator InsertReturningIterator(const DataType &);
 
+
     // match: 0x00C98CC0
-    // Asura_DLC_Asset_TypeInfo instantiation.
     ~Asura_Collection_LinkedList()
     {
         Clear();
     }
     bool PopBack();
-    // PopFront defined below on its PDB line (640)
+
     // match: 0x00C98E60
     bool Erase(Iterator &xIterator)
     {

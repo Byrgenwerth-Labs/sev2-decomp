@@ -15,6 +15,40 @@ enum Axon_Sound_Type {
     AXON_SOUND_TYPE_FIRST_PROJECT_SPECIFIC = 65536
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // vtable: 0x019C6D28
 class Axon_Sound_Registry {
 public:
@@ -28,14 +62,25 @@ public:
         /* 0x0020 */ unsigned int m_uProjectData;
     };
     Axon_Sound_Registry();
-    virtual ~Axon_Sound_Registry(); // vtable +0x00
+
+    // match: 0x0143A150
+    virtual ~Axon_Sound_Registry() { } // vtable +0x00
     virtual void Initialise(); // vtable +0x04
     virtual void Update(); // vtable +0x08
     virtual void Shutdown(); // vtable +0x0C
     virtual void RegisterSound(const unsigned int uSourceGuid, const unsigned int uClassification, const Asura_Vector_3 &xPosition, const float fRange, const unsigned int uSoundType, const unsigned int uProjectData); // vtable +0x10
     virtual void Clear(); // vtable +0x14
     static void SetMempoolPageSize(const int);
-    static void SetSoundDuration(const float fDuration);
+
+
+
+
+
+
+
+
+    // match: 0x0143AB40
+    static void SetSoundDuration(const float fDuration) { s_fSoundDuration = fDuration; }
     // match: 0x0188D9D0
     const Asura_List<Axon_Sound_Registry::SoundEntry> &GetEntryList() const { return m_xEntryList; }
 protected:
@@ -45,9 +90,3 @@ protected:
     static int s_iMempoolPageSize;
     static float s_fSoundDuration;
 };
-
-// match: 0x0143A150
-inline Axon_Sound_Registry::~Axon_Sound_Registry() { }
-
-// match: 0x0143AB40
-inline void Axon_Sound_Registry::SetSoundDuration(const float fDuration) { Axon_Sound_Registry::s_fSoundDuration = fDuration; }

@@ -11,6 +11,38 @@ class Axon_Brain;
 class Axon_Move_Registry;
 class Axon_Sound_Registry;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // vtable: 0x019C6EB8
 class Axon_System {
 public:
@@ -25,8 +57,14 @@ public:
     typedef Asura_Collection_LinkedList<Axon_Brain *> BrainCollection;
     static const Asura_Collection_LinkedList<Axon_Brain *> &GetBrains();
     static const Axon_Brain *GetBrain(const unsigned int uOwnerGuid);
-    static Asura_Scheduler &GetBehaviourUpdateScheduler();
-    static Asura_Scheduler &GetKnowledgeUpdateScheduler();
+
+
+
+
+    // match: 0x0143ACD0
+    static Asura_Scheduler &GetBehaviourUpdateScheduler() { return s_xBehaviourUpdateScheduler; }
+    // match: 0x0143AD10
+    static Asura_Scheduler &GetKnowledgeUpdateScheduler() { return s_xKnowledgeUpdateScheduler; }
     // match: 0x0188DA10
     static Axon_Sound_Registry *GetSoundRegistry() { return s_pxSoundRegistry; }
     // match: 0x014905F0
@@ -45,6 +83,72 @@ public:
     static bool ConsoleCmd_AISystemUpdate(bool bUpdate, bool bInterrogate, bool bHelp);
     static bool ConsoleCmd_AISystemPrintAllocations(bool bHelp);
     static bool ConsoleCmd_AISystemPrintBehaviourSizes(bool bHelp);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x01889220
     static bool GetRenderNavWPs() { return s_bRenderNavWPs; }
     // match: 0x01889260
@@ -56,11 +160,14 @@ public:
     static bool GetShouldUpdateAI() { return s_bUpdateAI; }
     // match: 0x018892E0
     static bool GetRenderScheduler() { return s_bRenderScheduler; }
-    static Asura_Vector_2 &GetTextRenderPos();
+    // match: 0x013D00D0
+    static Asura_Vector_2 &GetTextRenderPos() { return s_xTextPosition; }
     static unsigned int GetOutputLevel();
 protected:
-    Axon_System();
-    virtual ~Axon_System(); // vtable +0x00
+    // match: 0x0143A860
+    Axon_System() { }
+    // match: 0x0143A920
+    virtual ~Axon_System() { } // vtable +0x00
     virtual void InitialiseThis(); // vtable +0x04
     virtual void UpdateThis(); // vtable +0x08
     virtual void RenderThis(); // vtable +0x0C
@@ -97,20 +204,81 @@ private:
     static Asura_Vector_2 s_xTextPosition;
 };
 
-// match: 0x0143A860
-inline Axon_System::Axon_System() { }
 
-// match: 0x0143A920
-inline Axon_System::~Axon_System() { }
 
-// match: 0x0143ACD0
-inline Asura_Scheduler &Axon_System::GetBehaviourUpdateScheduler() { return Axon_System::s_xBehaviourUpdateScheduler; }
 
-// match: 0x0143AD10
-inline Asura_Scheduler &Axon_System::GetKnowledgeUpdateScheduler() { return Axon_System::s_xKnowledgeUpdateScheduler; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // vtable: 0x019C6A34
-// pdbx: 0x3B9C, 8 bytes, vtable 0x019C6A34
 class Axon_Move_DescNode {
 public:
     // match: 0x014384E0
@@ -143,41 +311,3 @@ protected:
     /* 0x0004 */ Asura_TemplateHashTree<Axon_Move_DescNode *> m_xMoveDescTree;
     static unsigned int s_uBuildNameListIndex;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x013D00D0
-inline Asura_Vector_2 &Axon_System::GetTextRenderPos() { return s_xTextPosition; }
