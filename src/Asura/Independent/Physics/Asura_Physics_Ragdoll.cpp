@@ -1865,51 +1865,51 @@ void Asura_Physics_Ragdoll_CollisionObject::GetBoundingBoxInOtherObjectSpace(Asu
 {
     const Asura_AVector3 &xExtents = m_pxDesc->GetCollisionExtents();
     const float fRadius = xExtents.GetX();
-    if (m_pxDesc->GetCollisionProxyType() == Asura_Physics_Ragdoll_Desc_CollisionObject::COLLISION_SPHERE)
+
+    switch (m_pxDesc->GetCollisionProxyType())
     {
-        Asura_AVector3 xRelPosition = xOri.ApplyTranspose(GetPosition() - xPos);
-        xBox.SetToPoint(Asura_Vector_3(xRelPosition));
-        xBox.Grow(fRadius);
+        case Asura_Physics_Ragdoll_Desc_CollisionObject::COLLISION_SPHERE:
+        {
+
+            Asura_AVector3 xRelPosition = xOri.ApplyTranspose(GetPosition() - xPos);
+
+
+            xBox.SetToPoint(Asura_Vector_3(xRelPosition));
+            xBox.Grow(fRadius);
+            break;
+        }
+        default:
+        {
+
+
+
+            const float fHalfHeight = xExtents.GetZ();
+            const float fLength = Asura_Maths::Max(0.0f, fHalfHeight - fRadius);
+            Asura_AVector3 xCapsuleAxis = GetOrientation().GetColumn2();
+            Asura_AVector3 xOffset = xCapsuleAxis * fLength;
+            Asura_AVector3 xPoint1 = GetPosition() + xOffset;
+            Asura_AVector3 xPoint2 = GetPosition() - xOffset;
+
+
+            Asura_AVector3 xRelPosition1 = xOri.ApplyTranspose(xPoint1 - xPos);
+            Asura_AVector3 xRelPosition2 = xOri.ApplyTranspose(xPoint2 - xPos);
+
+
+            xBox.SetToPoint(Asura_Vector_3(xRelPosition1));
+            xBox.Set(Asura_Vector_3(xRelPosition2));
+            xBox.Grow(fRadius);
+            break;
+        }
     }
-    else
-    {
-        const float fHalfHeight = xExtents.GetZ();
-        const float fLength = Asura_Maths::Max(0.0f, fHalfHeight - fRadius);
-        Asura_AVector3 xCapsuleAxis = GetOrientation().GetColumn2();
-        Asura_AVector3 xOffset = xCapsuleAxis * fLength;
-        Asura_AVector3 xPoint1 = GetPosition() + xOffset;
-        Asura_AVector3 xPoint2 = GetPosition() - xOffset;
-        Asura_AVector3 xRelPosition1 = xOri.ApplyTranspose(xPoint1 - xPos);
-        Asura_AVector3 xRelPosition2 = xOri.ApplyTranspose(xPoint2 - xPos);
-        xBox.SetToPoint(Asura_Vector_3(xRelPosition1));
-        xBox.Set(Asura_Vector_3(xRelPosition2));
-        xBox.Grow(fRadius);
-    }
+
+
+
+
+
+
+
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01113CB0
 // stop: relocation CRC only: fVERTICAL_BOUNDARY static scope ?CO (46) vs target ?5 (6); data CRC equal (ASURA_ASSERTF scopes)
 void Asura_Physics_Ragdoll_CollisionObject::FindObjectContacts(Asura_Physics_Ragdoll *const pxParentRagdoll, Asura_Physics_Solver_Data *const pxSolver)
