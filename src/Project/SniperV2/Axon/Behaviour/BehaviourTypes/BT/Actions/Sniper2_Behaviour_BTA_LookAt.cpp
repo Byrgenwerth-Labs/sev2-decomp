@@ -5,7 +5,7 @@
 #include "Core/BrainTypes/Axon_Project_Brain.h"
 
 // data: 0x01A32028
-float dbg_fLookPosnTooCloseDistSq = 0.25f;
+static float dbg_fLookPosnTooCloseDistSq = 0.25f;
 
 
 
@@ -48,7 +48,7 @@ void Sniper2_Behaviour_BTA_LookAt::ReadFromChunkStream(Asura_Chunk_Stream &xStre
     }
 
     Asura_Chunk_Stream_ReadHelper<1000> xReadHelper(xStream);
-    if (!xReadHelper.ReadAndCheckVersion(uCURRENT_CHUNK_VERSION, 0xFFFFFFFFu))
+    if (!xReadHelper.ReadAndCheckVersion(uCURRENT_CHUNK_VERSION))
     {
         return;
     }
@@ -91,10 +91,10 @@ bool Sniper2_Behaviour_BTA_LookAt::Activate()
     float fTolerance;
     bool bExit;
     bOk = GetLookAtPosition(xLookAtPosition);
-    bOk = bOk & GetTolerance(fTolerance);
-    bOk = bOk & GetExitOnAlignment(bExit);
+    bOk &= GetTolerance(fTolerance);
+    bOk &= GetExitOnAlignment(bExit);
 
-    bOk = bOk & TestLookAtPositionForProximity(xLookAtPosition);
+    bOk &= TestLookAtPositionForProximity(xLookAtPosition);
 
     if (bOk)
     {
@@ -121,7 +121,7 @@ void Sniper2_Behaviour_BTA_LookAt::PerFrameUpdate(const float fTimeslice)
     bool bExitOnAlignment;
 
 
-    if (GetLookAtPosition(xLookAtPosition) && GetTolerance(fTolerance) && GetExitOnAlignment(bExitOnAlignment)) if (TestLookAtPositionForProximity(xLookAtPosition))
+    if (GetLookAtPosition(xLookAtPosition) && GetTolerance(fTolerance) && GetExitOnAlignment(bExitOnAlignment)) if (TestLookAtPositionForProximity(xLookAtPosition)) // RULE-EXCEPTION: R35, PDB L124 holds all four calls, yet a single && chain is one label short (match.exe --diff: CRC, $LN base +1)
     {
         UpdateLookDirection(xLookAtPosition, fTolerance, bExitOnAlignment);
 

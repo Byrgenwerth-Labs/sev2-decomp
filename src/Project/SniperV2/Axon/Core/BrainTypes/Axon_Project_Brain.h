@@ -187,7 +187,8 @@ public:
     unsigned int GetFidgetTemplateOverride() const;
     // match: 0x01496100
     void SetFidgetTemplateOverride(unsigned int uFidgetTemplate) { m_uFidgetTemplateOverride = uFidgetTemplate; }
-    void SetReactingToGrenade(bool bReacting);
+    // match: 0x01491050
+    void SetReactingToGrenade(bool bReacting) { m_bReactingToGrenade = bReacting; }
     bool IsReactingToGrenade() const;
     static float GetFriendlyFireRange();
     static float GetFriendlyFireSineHalfHorizontalConeAngle();
@@ -351,7 +352,6 @@ extern unsigned int uSNIPER2_COVER_LOW_POPOUT_BEHIND;
 extern unsigned int uSNIPER2_COVER_HIGH_POPOUT_LEFT;
 // addr: 0x01E61E64
 extern unsigned int uSNIPER2_COVER_HIGH_POPOUT_RIGHT;
-
 
 
 

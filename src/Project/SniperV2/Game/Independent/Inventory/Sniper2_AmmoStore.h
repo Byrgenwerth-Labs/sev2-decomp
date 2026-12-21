@@ -19,6 +19,7 @@ public:
     void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
     bool IsDestroyed() const;
     bool IsFull() const;
+    // match: 0x0154FE70
     unsigned int GetTypeHash() const { return m_uTypeHash; }
     void SetTypeHash(unsigned int);
     unsigned int GetImpactDamageTypeHash() const;
@@ -131,7 +132,6 @@ private:
     /* 0x0064 */ float m_fSurfaceTypeRicochetModifier;
     /* 0x0068 */ float m_fImpulseStrength;
 };
-
 // pdbx: 0x10986, 20 bytes
 class Sniper2_AmmoStore {
 public:

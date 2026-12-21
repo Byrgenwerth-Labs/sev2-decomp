@@ -874,8 +874,11 @@ public:
     Asura_AVector3 GetColumn(unsigned int u) const { return (&m_xC0)[u]; }
     // match: 0x00CC6050
     float GetElement(const unsigned int uR, const unsigned int uC) const { return GetColumn(uC).GetElement(uR); }
+    // match: 0x00C61EE0
     void SetColumn0(const Asura_AVector3 &xC0) { m_xC0 = xC0; }
+    // match: 0x00C61F40
     void SetColumn1(const Asura_AVector3 &xC1) { m_xC1 = xC1; }
+    // match: 0x00C61FA0
     void SetColumn2(const Asura_AVector3 &xC2) { m_xC2 = xC2; }
     // match: 0x00CC5F40
     void ToMat3(Asura_Matrix_3x3 &xM3) const
@@ -903,9 +906,6 @@ public:
     void Transpose();
     Asura_AVector3 ApplyTranspose(const Asura_AVector3 &) const;
 };
-
-
-
 
 
 

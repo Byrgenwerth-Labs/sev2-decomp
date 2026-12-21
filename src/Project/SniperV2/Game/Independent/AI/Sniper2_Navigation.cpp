@@ -274,9 +274,9 @@ unsigned int Sniper2_Navigation_System::DetermineLargestNavigationFunctorSize()
     return uLargestNavigationFunctorSize;
 }
 #include "Core/Asura_MemoryManagement_DebugOff.h"
+
 // match: 0x017A3530
-Asura_Navigation::NavigationFunctor *Sniper2_Navigation_System::CreateNavigationFunctorHere(const int iType, void *pMemory)
-{
+Asura_Navigation::NavigationFunctor *Sniper2_Navigation_System::CreateNavigationFunctorHere(const int iType, void *pMemory) {
     switch (iType)
     {
     case 2000:

@@ -65,6 +65,7 @@ public:
     float GetWeaponZoomMax() const { return m_fWeaponZoomMax; }
     float GetWeaponZoomMin() const { return m_fWeaponZoomMin; }
     float GetWeaponZoomSpeedScale() const;
+    // match: 0x016FC580
     float GetCurrentWeaponZoom() const { return m_fCurrentZoomLevel; }
     // match: 0x01714FB0
     // Sniper2_InventoryItem_Weapon::ResetCurrenZoomLevel
@@ -99,8 +100,11 @@ public:
     // match: 0x016C47D0
     virtual bool GetIgnoreNearbyObstructions() const { return true; } // vtable +0x104
     unsigned int GetWeaponAnimBP() const;
+    // match: 0x01569570
     unsigned int GetLocationID(Sniper2_InventoryItem_Weapon::WeaponLocationType eType) const { return m_auLocations[eType]; }
+    // match: 0x016B4A30
     bool IsPrimaryWeapon() const { return m_bPrimaryWeapon; }
+    // match: 0x016B4B60
     bool DirectSelectionOnly(bool bRequestOverrideDirectSelection) const { if (bRequestOverrideDirectSelection && m_bAllowOverrideDirectSelection) {    return false; }  return m_bDirectSelectionOnly; }
     void SetCurrentZoomStep(unsigned int);
     unsigned int GetNumOfZoomSteps() const;

@@ -22,11 +22,14 @@ public:
     typedef Asura_Iterator_RandomAccess<Asura_Collection_Vector<T2> > Iterator;
     typedef Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<T2> > ConstIterator;
     typedef Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<T2> > SaveIterator;
+    // match: 0x0104C9E0
     Asura_Collection_SortedVector(Asura_CollectionHelper_Allocation *pxAllocator = 0) : Asura_Collection(NULL), m_xMyCollection(pxAllocator) {}
     // match: 0x00D05B10
     Asura_Collection_SortedVector(const unsigned int uCapacity, Asura_CollectionHelper_Allocation *pxAllocator = 0) : Asura_Collection(NULL), m_xMyCollection(uCapacity, pxAllocator) {}
     Asura_Collection_SortedVector<T1, T2, T3> &operator=(const Asura_Collection_SortedVector<T1, T2, T3> &);
+    // match: 0x01048D30
     void Reserve(const unsigned int uCapacity) { m_xMyCollection.Reserve(uCapacity); }
+    // match: 0x01048D90
     void Release() { m_xMyCollection.Release(); }
     // match: 0x00D035B0
     bool Insert(const T2 &xData)
@@ -34,20 +37,24 @@ public:
         Iterator xLocation = Asura_CollectionHelper_Algorithms::LowerBound(GetBegin(), GetEnd(), xData, T3());
         return m_xMyCollection.Insert(xLocation, xData);
     }
+    // match: 0x017B9400
     Asura_Iterator_RandomAccess<Asura_Collection_Vector<T2> > InsertReturningIterator(const T2 &xData)
     {
         Iterator xLocation = Asura_CollectionHelper_Algorithms::LowerBound(GetBegin(), GetEnd(), xData, T3());
         m_xMyCollection.Insert(xLocation, xData);
         return xLocation;
     }
+    // match: 0x0104A250
     Asura_Iterator_RandomAccess<Asura_Collection_Vector<T2> > FindIterator(typename Asura_Collection_Vector_Param<T1>::Type xKey)
     {
         return Asura_CollectionHelper_Algorithms::BinarySearch(GetBegin(), GetEnd(), xKey, T3());
     }
+    // match: 0x0104A1C0
     Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<T2> > FindIterator(typename Asura_Collection_Vector_Param<T1>::Type xKey) const
     {
         return Asura_CollectionHelper_Algorithms::BinarySearch(GetBegin(), GetEnd(), xKey, T3());
     }
+    // match: 0x0104AC00
     bool Contains(typename Asura_Collection_Vector_Param<T1>::Type xKey) const
     {
         ConstIterator xIterator = FindIterator(xKey);
@@ -57,25 +64,32 @@ public:
     void Clear() { m_xMyCollection.Clear(); }
     // match: 0x00D03690
     bool Erase(Asura_Iterator_RandomAccess<Asura_Collection_Vector<T2> > &xIterator) { return m_xMyCollection.Erase(xIterator); }
+    // match: 0x00CADB00
     T2 &operator[](const unsigned int uIndex) { return m_xMyCollection[uIndex]; }
     const T2 &operator[](const unsigned int uIndex) const { return m_xMyCollection[uIndex]; }
     T2 *GetBack();
     const T2 *GetBack() const;
     T2 *GetFront();
     const T2 *GetFront() const;
+    // match: 0x017A7970
     unsigned int GetSize() const { return m_xMyCollection.GetSize(); }
+    // match: 0x01048DF0
     unsigned int GetCapacity() const { return m_xMyCollection.GetCapacity(); }
     bool IsEmpty() const { return m_xMyCollection.IsEmpty(); }
     // match: 0x010F2C70
     bool IsFull() const { return m_xMyCollection.IsFull(); }
+    // match: 0x0104A340
     Asura_Iterator_RandomAccess<Asura_Collection_Vector<T2> > BeginIteration() { return m_xMyCollection.BeginIteration(); }
+    // match: 0x0104A2E0
     Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<T2> > BeginIteration() const { return m_xMyCollection.BeginIteration(); }
     Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<T2> > BeginSaveIteration() const;
     // match: 0x00D01930
     Asura_Iterator_RandomAccess<Asura_Collection_Vector<T2> > GetBegin() { return m_xMyCollection.GetBegin(); }
+    // match: 0x0104A5D0
     Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<T2> > GetBegin() const { return m_xMyCollection.GetBegin(); }
     // match: 0x00D03870
     Asura_Iterator_RandomAccess<Asura_Collection_Vector<T2> > GetEnd() { return m_xMyCollection.GetEnd(); }
+    // match: 0x0104A630
     Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<T2> > GetEnd() const { return m_xMyCollection.GetEnd(); }
 private:
     /* 0x0004 */ Asura_Collection_Vector<T2> m_xMyCollection;

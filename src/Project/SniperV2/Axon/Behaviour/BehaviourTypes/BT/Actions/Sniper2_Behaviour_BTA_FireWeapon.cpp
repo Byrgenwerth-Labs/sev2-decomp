@@ -12,7 +12,7 @@
 #include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 #include "Rendering/Asura_Font_System.h"
 #include "Rendering/Asura_Render.h"
-
+#include "Behaviour/Sniper2_BehaviourParam_Types.h"
 // data: 0x01A31ED0
 static float dbg_fTimeBetweenRifleShots = 2.0f;
 // data: 0x01A31ED4
@@ -68,31 +68,32 @@ bool Sniper2_Behaviour_BTA_FireWeapon::IsBaseOrDerivativeOf(const unsigned int u
     return (uBehaviourType == SNIPER2_BEHAVIOUR_TYPE_BTA_FIREWEAPON) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
 // match: 0x014885A0
-// stop: relocation CRC: bytes identical, one more label-producing construct than the original (match.exe: $LN base -1, our $LN12..$LN15 vs the target's $LN11..$LN14)
-bool Sniper2_Behaviour_BTA_FireWeapon::Activate() {
+bool Sniper2_Behaviour_BTA_FireWeapon::Activate()
+{
     bool bOk = Axon_Behaviour::Activate();
 
     if (bOk)
     {
         const Axon_BehaviourParams &xParams = GetParams();
-        if (xParams.IsBaseOrDerivativeOf(SNIPER2_BEHAVIOUR_TYPE_BTA_FIREWEAPON))
+
+        if (xParams.IsBaseOrDerivativeOf(SNIPER2_BP_TYPE_BTA_FIREWEAPON))
         {
+
             const Sniper2_BehaviourParams_BTA_FireWeapon &xFWParams = static_cast<const Sniper2_BehaviourParams_BTA_FireWeapon &>(xParams);
+
 
             Asura_Any_Type xAnyType;
             Asura_GuidAndUserData xGuidAndType;
-            if (xFWParams.m_xTargetValue.ResolveToValue(*this, xAnyType, Asura_Any_Type::s_xEmpty))
+            if (xFWParams.m_xTargetValue.ResolveToValue(*this, xAnyType, Asura_Any_Type::s_xEmpty) && xAnyType.CopyTo<Asura_GuidAndUserData>(xGuidAndType))
             {
-                if (xAnyType.CopyTo<Asura_GuidAndUserData>(xGuidAndType))
-                {
-                    m_uTargetGuid = xGuidAndType.m_uGuid;
-                }
+                m_uTargetGuid = xGuidAndType.m_uGuid;
             }
 
             m_bExitOnReload = xFWParams.m_bExitOnReload;
         }
         else
         {
+
             m_uTargetGuid = GetProjectBrain().GetBestTargetGuid();
         }
     }
@@ -104,10 +105,14 @@ bool Sniper2_Behaviour_BTA_FireWeapon::Activate() {
     }
     else
     {
+
         m_bWasAimingOnEntry = GetProjectBrain().GetActor().IsAiming();
+
         if (!m_bWasAimingOnEntry)
         {
+
             GetProjectBrain().GetActor().SetAiming(true);
+
 
             m_fWeaponIdleTime = dbg_fTimeDelayToAllowWeaponAim;
         }
@@ -125,25 +130,24 @@ bool Sniper2_Behaviour_BTA_FireWeapon::Activate() {
 
     return bOk;
 }
-
-
-
-
-
 // match: 0x014888C0
 void Sniper2_Behaviour_BTA_FireWeapon::Deactivate()
 {
+
     Sniper2_Behaviour_BTA_ReloadWeapon *pxReload = static_cast<Sniper2_Behaviour_BTA_ReloadWeapon *>(Axon_Behaviour::GetChildWithType(this, SNIPER2_BEHAVIOUR_TYPE_BTA_RELOADWEAPON, false));
     if (pxReload != NULL)
     {
         DestroyChildWithType(SNIPER2_BEHAVIOUR_TYPE_BTA_RELOADWEAPON, true, false);
     }
 
+
     GetProjectBrain().GetActor().SetAiming(m_bWasAimingOnEntry);
+
 
     if (GetProjectBrain().GetActor().IsDead() && m_bWeaponFiring)
     {
         Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = GetProjectBrain().GetActor().GetCurrentWeapon();
+
         if (pxCurrentWeapon != NULL)
         {
             pxCurrentWeapon->RequestEndUsage(false, 0u);
@@ -152,10 +156,6 @@ void Sniper2_Behaviour_BTA_FireWeapon::Deactivate()
 
     Axon_Behaviour::Deactivate();
 }
-
-
-
-
 // match: 0x01488A30
 bool Sniper2_Behaviour_BTA_FireWeapon::CanTerminate() const
 {
@@ -192,13 +192,13 @@ void Sniper2_Behaviour_BTA_FireWeapon::ReadFromChunkStream(Asura_Chunk_Stream &x
         }
         else
         {
+
             m_uTargetGuid = GetProjectBrain().GetBestTargetGuid();
         }
 
         xStream >> m_uTargetGuid;
     }
 }
-
 // match: 0x01488D80
 void Sniper2_Behaviour_BTA_FireWeapon::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
@@ -215,24 +215,23 @@ void Sniper2_Behaviour_BTA_FireWeapon::PerFrameUpdate(const float fTimeslice)
     const Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = GetProjectBrain().GetActor().GetCurrentWeapon();
     const Asura_ServerEntity_PhysicalObject *pxPhysicalObjectTarget = Asura_ServerEntity_PhysicalObject::FindEntity(m_uTargetGuid);
 
-    if (pxPhysicalObjectTarget != NULL)
+
+    if (pxPhysicalObjectTarget != NULL && pxPhysicalObjectTarget->IsDead())
     {
-        if (pxPhysicalObjectTarget->IsDead())
+        bool bExitOnDead = true;
+        const Axon_BehaviourParams &xParams = GetParams();
+        if (xParams.IsBaseOrDerivativeOf(SNIPER2_BP_TYPE_BTA_FIREWEAPON))
         {
-            bool bExitOnDead = true;
-            const Axon_BehaviourParams &xParams = GetParams();
-            if (xParams.IsBaseOrDerivativeOf(SNIPER2_BEHAVIOUR_TYPE_BTA_FIREWEAPON))
-            {
-                const Sniper2_BehaviourParams_BTA_FireWeapon &xFWParams = static_cast<const Sniper2_BehaviourParams_BTA_FireWeapon &>(xParams);
-                bExitOnDead = xFWParams.m_bExitOnTargetDead;
-            }
-            if (bExitOnDead)
-            {
-                SetInError(true);
-                SetFinished(true);
-            }
+            const Sniper2_BehaviourParams_BTA_FireWeapon &xFWParams = static_cast<const Sniper2_BehaviourParams_BTA_FireWeapon &>(xParams);
+            bExitOnDead = xFWParams.m_bExitOnTargetDead;
+        }
+        if (bExitOnDead)
+        {
+            SetInError(true);
+            SetFinished(true);
         }
     }
+
 
     if (pxCurrentWeapon == NULL)
     {
@@ -241,18 +240,16 @@ void Sniper2_Behaviour_BTA_FireWeapon::PerFrameUpdate(const float fTimeslice)
         SetFinished(true);
     }
 
-    if (NeedToReload())
+    if (NeedToReload() && IsWeaponIdle())
     {
-        if (IsWeaponIdle())
-        {
-            m_bWeaponFiring = false;
-            SwitchToState(UPDATE_STATE_RELOADING);
-        }
+        m_bWeaponFiring = false;
+        SwitchToState(UPDATE_STATE_RELOADING);
     }
 
     switch (m_eUpdateState)
     {
     case UPDATE_STATE_IDLE:
+
         m_fWeaponIdleTime -= fTimeslice;
         if (0.0f > m_fWeaponIdleTime)
         {
@@ -261,15 +258,21 @@ void Sniper2_Behaviour_BTA_FireWeapon::PerFrameUpdate(const float fTimeslice)
                 SwitchToState(UPDATE_STATE_FIRING);
             }
         }
+
         break;
+
     case UPDATE_STATE_RELOADING:
         {
+
+
             Sniper2_Behaviour_BTA_ReloadWeapon *pxReloadBTA = static_cast<Sniper2_Behaviour_BTA_ReloadWeapon *>(Axon_Behaviour::GetChildWithType(this, SNIPER2_BEHAVIOUR_TYPE_BTA_RELOADWEAPON, false));
+
             if (pxReloadBTA != NULL)
             {
                 if (pxReloadBTA->IsFinished())
                 {
                     DestroyChildWithType(SNIPER2_BEHAVIOUR_TYPE_BTA_RELOADWEAPON, true, false);
+
                     if (pxCurrentWeapon != NULL && pxCurrentWeapon->GetWeaponSlot() == 0)
                     {
                         m_fWeaponIdleTime = dbg_fTimeBetweenRifleShots;
@@ -278,55 +281,52 @@ void Sniper2_Behaviour_BTA_FireWeapon::PerFrameUpdate(const float fTimeslice)
                     {
                         m_fWeaponIdleTime = 0.0f;
                     }
+
                     SwitchToState(UPDATE_STATE_IDLE);
                 }
             }
             else
             {
+
                 pxReloadBTA = static_cast<Sniper2_Behaviour_BTA_ReloadWeapon *>(CreateChildWithType(SNIPER2_BEHAVIOUR_TYPE_BTA_RELOADWEAPON, NULL, true));
                 if (pxReloadBTA == NULL)
                 {
                     SetFinished(true);
                     SetInError(true);
+
+
+
                     SwitchToState(UPDATE_STATE_IDLE);
                 }
             }
+
+            break;
         }
-        break;
+
     case UPDATE_STATE_FIRING:
+
         DoFireing(fTimeslice);
+
         break;
+
     default:
+
+
+
         m_bWeaponFiring = false;
+
         SetFinished(true);
         SetInError(false);
         break;
     }
 
+
+
     Axon_Behaviour::PerFrameUpdate(fTimeslice);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01489200
 // stop: incomplete: ours 119 bytes to the target's 133; the target reads the assignment's destination into the switch selector before the store (switch (m_eUpdateState = eNextState) emits only the store) and tables three dispatch jumps
-void Sniper2_Behaviour_BTA_FireWeapon::SwitchToState(Sniper2_Behaviour_BTA_FireWeapon::WeaponUpdateState eNextState)
-{
+void Sniper2_Behaviour_BTA_FireWeapon::SwitchToState(Sniper2_Behaviour_BTA_FireWeapon::WeaponUpdateState eNextState) {
     switch (m_eUpdateState = eNextState)
     {
     case UPDATE_STATE_UNSET:
@@ -481,9 +481,9 @@ void Sniper2_Behaviour_BTA_FireWeapon::DoFireing(const float fTimeslice)
 bool Sniper2_Behaviour_BTA_FireWeapon::IsWeaponIdle() const
 {
     const Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = GetProjectBrain().GetActor().GetCurrentWeapon();
+
     return pxCurrentWeapon != NULL && pxCurrentWeapon->IsIdling(true);
 }
-
 // match: 0x01489930
 bool Sniper2_Behaviour_BTA_FireWeapon::CheckFire() const
 {
@@ -491,56 +491,56 @@ bool Sniper2_Behaviour_BTA_FireWeapon::CheckFire() const
     {
         return false;
     }
+
     if (IsFriendlyInFieldOfFire())
     {
         return false;
     }
 
     const Asura_ServerEntity_PhysicalObject *pxPhysicalObjectTarget = Asura_ServerEntity_PhysicalObject::FindEntity(m_uTargetGuid);
-    if (pxPhysicalObjectTarget != NULL)
+
+    if (pxPhysicalObjectTarget != NULL && pxPhysicalObjectTarget->IsDead())
     {
-        if (pxPhysicalObjectTarget->IsDead())
+        bool bExitOnDead = true;
+        const Axon_BehaviourParams &xParams = GetParams();
+        if (xParams.IsBaseOrDerivativeOf(SNIPER2_BP_TYPE_BTA_FIREWEAPON))
         {
-            bool bExitOnDead = true;
-            const Axon_BehaviourParams &xParams = GetParams();
-            if (xParams.IsBaseOrDerivativeOf(SNIPER2_BEHAVIOUR_TYPE_BTA_FIREWEAPON))
-            {
-                const Sniper2_BehaviourParams_BTA_FireWeapon &xFWParams = static_cast<const Sniper2_BehaviourParams_BTA_FireWeapon &>(xParams);
-                bExitOnDead = xFWParams.m_bExitOnTargetDead;
-            }
-            if (bExitOnDead)
-            {
-                return false;
-            }
+            const Sniper2_BehaviourParams_BTA_FireWeapon &xFWParams = static_cast<const Sniper2_BehaviourParams_BTA_FireWeapon &>(xParams);
+            bExitOnDead = xFWParams.m_bExitOnTargetDead;
+        }
+        if (bExitOnDead)
+        {
+
+            return false;
         }
     }
+
     return true;
 }
-
 // match: 0x01489A80
 unsigned int Sniper2_Behaviour_BTA_FireWeapon::GetAmmoCount() const
 {
     const Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = GetProjectBrain().GetActor().GetCurrentWeapon();
+
     if (pxCurrentWeapon != NULL)
     {
         return pxCurrentWeapon->GetCurrentAmmoQuantity();
     }
+
     return 0u;
 }
-
-
 // match: 0x01489B40
 float Sniper2_Behaviour_BTA_FireWeapon::GetWeaponsMaxRange() const
 {
     const Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = GetProjectBrain().GetActor().GetCurrentWeapon();
+
     if (pxCurrentWeapon != NULL)
     {
         return pxCurrentWeapon->GetMaxRange();
     }
+
     return 1.0f;
 }
-
-
 
 
 
@@ -548,25 +548,31 @@ float Sniper2_Behaviour_BTA_FireWeapon::GetWeaponsMaxRange() const
 void Sniper2_Behaviour_BTA_FireWeapon::Shoot()
 {
     Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = GetProjectBrain().GetActor().GetCurrentWeapon();
+
     if (pxCurrentWeapon != NULL)
     {
+
         if (GetAmmoCount() > 0.0f)
         {
             if (IsWeaponIdle())
             {
                 Sniper2InventoryItemType eItemType = pxCurrentWeapon->GetItemType();
+
                 if (eItemType == SNIPER2_INVENTORYITEMTYPE_WEAPON_RANGED)
                 {
+
                     bool bFullAuto = false;
                     if (pxCurrentWeapon->IsFullAuto())
                     {
                         const Axon_BehaviourParams &xParams = GetParams();
-                        if (xParams.IsBaseOrDerivativeOf(SNIPER2_BEHAVIOUR_TYPE_BTA_FIREWEAPON))
+                        if (xParams.IsBaseOrDerivativeOf(SNIPER2_BP_TYPE_BTA_FIREWEAPON))
                         {
+
                             const Sniper2_BehaviourParams_BTA_FireWeapon &xFWParams = static_cast<const Sniper2_BehaviourParams_BTA_FireWeapon &>(xParams);
                             bFullAuto = xFWParams.m_bFullAuto;
                         }
                     }
+
                     if (bFullAuto)
                     {
                         pxCurrentWeapon->RequestBeginUsage(2u, 0u);
@@ -585,12 +591,6 @@ void Sniper2_Behaviour_BTA_FireWeapon::Shoot()
         }
     }
 }
-
-
-
-
-
-
 // match: 0x01489E40
 bool Sniper2_Behaviour_BTA_FireWeapon::NeedToReload() const
 {
@@ -598,9 +598,9 @@ bool Sniper2_Behaviour_BTA_FireWeapon::NeedToReload() const
     {
         return true;
     }
+
     return false;
 }
-
 // match: 0x01489ED0
 bool Sniper2_Behaviour_BTA_FireWeapon::GetWeaponMuzzlePositionAndOrientation(Asura_Vector_3 *xPosition, Asura_Matrix_3x3 *xOrientation) const
 {
@@ -609,37 +609,37 @@ bool Sniper2_Behaviour_BTA_FireWeapon::GetWeaponMuzzlePositionAndOrientation(Asu
     if (!bFoundMarker)
     {
         const Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = GetProjectBrain().GetActor().GetCurrentWeapon();
+
         if (pxCurrentWeapon != NULL)
         {
-            const unsigned int uAttachmentID = pxCurrentWeapon->GetAttachmentID();
+            unsigned int uAttachmentID = pxCurrentWeapon->GetAttachmentID();
             bFoundMarker = GetProjectBrain().GetInterface().GetMarkerLocationFromHash(0x1A7D2, xPosition, xOrientation, true, uAttachmentID);
         }
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     return bFoundMarker;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x0148A030
 // stop: incomplete: ours 960 bytes to the target's 944; the closing return false materialises a return temp in ours where the target computes it after the iterator's destructor (xor al,al)
-bool Sniper2_Behaviour_BTA_FireWeapon::IsFriendlyInFieldOfFire() const
-{
+bool Sniper2_Behaviour_BTA_FireWeapon::IsFriendlyInFieldOfFire() const {
     Asura_Vector_3 xMuzzlePosition;
     Asura_Matrix_3x3 xMuzzleOri;
     if (!GetWeaponMuzzlePositionAndOrientation(&xMuzzlePosition, &xMuzzleOri))
@@ -722,29 +722,50 @@ void Sniper2_Behaviour_BTA_FireWeapon::SetTarget(const unsigned int uTargetGuid)
 void Sniper2_Behaviour_BTA_FireWeapon::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 {
     Axon_Behaviour::RenderDebugInfo(xTextPos);
+
+
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 4098u, "A: Fire Weapon at target: 0x%08X, state %s ", m_uTargetGuid, s_aszStateStrings[m_eUpdateState]);
     xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
+
     RenderDebugGunAimLine();
 }
-
-
-
 // match: 0x0148A790
 void Sniper2_Behaviour_BTA_FireWeapon::RenderDebugGunAimLine()
 {
     Asura_Vector_3 xMuzPosition;
     Asura_Matrix_3x3 xGunOri;
+
     if (GetWeaponMuzzlePositionAndOrientation(&xMuzPosition, &xGunOri))
     {
         Asura_Vector_3 xGunFwd(xGunOri.e13, xGunOri.e23, xGunOri.e33);
-        const float fWeaponRange = GetWeaponsMaxRange();
+
+        float fWeaponRange = GetWeaponsMaxRange();
+
+
         Asura_LOS_InputData xInput(xMuzPosition, xGunFwd, GetProjectBrain().GetOwnerGuid(), fWeaponRange, false);
         const Asura_LOS_OutputData *pxOutput = Asura_LOS::TestAgainstEverything(&xInput);
+
         if (pxOutput->m_bHitEnvironment || pxOutput->m_uHitEntity != 0u)
         {
             Asura_Vector_3 xHitPosition;
+
             xHitPosition = xMuzPosition + xGunFwd * pxOutput->m_fDistanceToIntersection;
+
             Asura_Render::RenderLine(xMuzPosition, xHitPosition, 0x80FFFF00);
         }
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }

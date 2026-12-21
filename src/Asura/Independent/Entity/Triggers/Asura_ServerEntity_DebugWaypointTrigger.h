@@ -10,33 +10,6 @@ class Asura_Message;
 class Asura_NetMsg;
 class Asura_Vector_3;
 
-// pdbx: 0x13FCA, 4 bytes
-class Asura_Message_DebugWaypoint_ClientUpdate {
-public:
-    // match: 0x00E71120
-    unsigned int GetFlags() const { return m_uFlags; }
-    void SetFlags(unsigned int);
-    static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
-    static void RegisterFields(Asura_NetMsg *pxNetMsg);
-    static unsigned char GetNumFields();
-protected:
-    /* 0x0000 */ unsigned int m_uFlags;
-};
-
-// pdbx: 0x14015, 1 bytes
-class Asura_DebugWaypointTrigger_Messages {
-public:
-    static void Reset();
-    static void Render();
-    static void Render(int iFontHandle);
-    static void BufferDebugMessage(const Asura_Vector_3 &xScreenPos, const float fYOffset, unsigned int uColor, char *szString);
-    static void SetFont(int iFontHandle);
-private:
-    static int s_iFontHandle;
-    static int s_iNumDebugMessages;
-    static Asura_DebugWaypointTrigger_Message s_axDebugMessages[128];
-};
-
 // guess: Asura_Message_DebugWaypoint_Create: read by 10 modules; narrowest common header (10 readers)
 // pdbx: 0x14002, 452 bytes
 class Asura_Message_DebugWaypoint_Create {
@@ -65,6 +38,54 @@ public:
     };
     /* 0x0050 */ char m_szTitle[41];
     /* 0x0079 */ char m_szText[8][41];
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// pdbx: 0x13FCA, 4 bytes
+class Asura_Message_DebugWaypoint_ClientUpdate {
+public:
+
+    // match: 0x00E71120
+    unsigned int GetFlags() const { return m_uFlags; }
+    void SetFlags(unsigned int);
+    static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
+    static void RegisterFields(Asura_NetMsg *pxNetMsg);
+    static unsigned char GetNumFields();
+protected:
+    /* 0x0000 */ unsigned int m_uFlags;
 };
 
 // pdbx: 0x13FF5, 608 bytes, vtable 0x01957AD0
@@ -141,4 +162,18 @@ private:
     void UpdateClientStrings();
 public:
     typedef Asura_ServerEntity_Trigger PARENT;
+};
+
+// pdbx: 0x14015, 1 bytes
+class Asura_DebugWaypointTrigger_Messages {
+public:
+    static void Reset();
+    static void Render();
+    static void Render(int iFontHandle);
+    static void BufferDebugMessage(const Asura_Vector_3 &xScreenPos, const float fYOffset, unsigned int uColor, char *szString);
+    static void SetFont(int iFontHandle);
+private:
+    static int s_iFontHandle;
+    static int s_iNumDebugMessages;
+    static Asura_DebugWaypointTrigger_Message s_axDebugMessages[128];
 };

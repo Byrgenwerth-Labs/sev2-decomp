@@ -53,12 +53,19 @@ public:
     // match: 0x0107DFE0
     bool IsValid() const { return m_bValid; }
     Asura_NetAddress GetAddress() const;
+    // match: 0x010C6CF0
     unsigned short GetPort() const { return m_usServerPort; }
+    // match: 0x010C6D30
     unsigned short GetQosPort() const { return m_usServerQosPort; }
+    // match: 0x010C6D70
     unsigned int GetCurrentNumberOfPlayers() const { return m_uCurrentNumberOfPlayers; }
+    // match: 0x010C6DB0
     unsigned int GetMaxNumberOfPlayers() const { return m_uMaxNumberOfPlayers; }
+    // match: 0x010C6DF0
     const wchar_t *GetSessionName() const { return m_wszSessionName; }
+    // match: 0x010C6E30
     unsigned int GetPing() const { return m_uRoundTripLatency; }
+    // match: 0x010C7350
     unsigned int GetServerSessionID() const { return m_uServerSessionID; }
     const void *GetPlatformSessionData() const;
     unsigned int GetPlatformSessionDataSize() const;
@@ -66,7 +73,9 @@ public:
     const void *GetProjectSessionData() const { return m_pProjectSessionData; }
     // match: 0x0164F470
     unsigned int GetProjectSessionDataSize() const { return m_uProjectSessionDataSize; }
+    // match: 0x010C6E70
     const void *GetLobbyData() const { return m_pLobbyData; }
+    // match: 0x010C6EB0
     unsigned int GetLobbyDataSize() const { return m_uLobbyDataSize; }
     // match: 0x0107E250
     void Reset() { m_bValid = false; }
@@ -74,15 +83,6 @@ public:
     void PrepareConnection() const;
     void Platform_PrepareConnection() const;
 private:
-
-
-
-
-
-
-
-
-
 
 
 
@@ -148,10 +148,13 @@ public:
     static void Initialise(bool bLan);
     static void Update();
     static void Shutdown();
+    // match: 0x0106D750
     static bool IsInitialised() { return s_pxSessions != NULL; }
     static void ForceRefresh();
+    // match: 0x010C6EF0
     static unsigned int GetNumberOfSessions() { return s_uNumberOfSessions; }
     static const Asura_Network_Session *GetSession(unsigned int uSessionIndex);
+    // match: 0x0106D790
     static void SetNumberOfSessions(unsigned int uNumSessions) { s_uNumberOfSessions = uNumSessions; }
     static void SetSession(unsigned int uSessionIndex, const Asura_Network_SessionInfo &xInfo);
     static void ClearSession(unsigned int uSessionIndex);

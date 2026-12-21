@@ -513,11 +513,11 @@ public:
 
 
 
-
 template <typename T, int N>
 class Asura_Blueprint_SmallHashedList {
 public:
     Asura_Blueprint_SmallHashedList();
+    // match: 0x00C0B8E0
     ~Asura_Blueprint_SmallHashedList() { Clear(); }
     void Clear();
     // match: 0x00C03D70
@@ -592,6 +592,7 @@ public:
     void EnumerateParameters(Asura_BPP_Enumerator &xEnumerator) const;
     unsigned int CountEnumeratedParameters(const char *szBaseText, const unsigned int uNumDigits) const;
     unsigned int CountEnumeratedParameters(const unsigned int uBaseHash, const unsigned int uNumDigits) const;
+    // match: 0x011F9880
     template <typename T>
     unsigned int EnumerateParamsIntoCollection(const char *szBaseText, const unsigned int uNumDigits, Asura_Collection_Vector<T> &xCollection) const
     {
@@ -606,7 +607,6 @@ private:
     /* 0x0008 */ Asura_Blueprint *m_pxParent;
     /* 0x000C */ Asura_Blueprint_SmallHashedList<Asura_Parameter, HASH_SIZE> m_xParameters;
 };
-
 
 
 

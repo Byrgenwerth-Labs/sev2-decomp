@@ -24,7 +24,9 @@ public:
     void AddConsoleCommands();
     void AddConsoleVars();
     void SetLocalToDefaults();
+    // match: 0x01676A40
     bool IsAutosaveOn() { return m_bAutosave; }
+    // match: 0x014E8860
     void SetAutosaveOn(bool bAutosaveOn) { m_bAutosave = bAutosaveOn; }
     const Sniper2_Platform_DisplaySettings &GetDisplaySettings() const;
     // match: 0x0166E360
@@ -85,8 +87,6 @@ private:
     /* 0x0288 */ bool m_bDisableTutorialAlreadyPoppedUp;
     /* 0x0289 */ bool m_bHasCompletedGame;
 };
-
-
 
 
 
