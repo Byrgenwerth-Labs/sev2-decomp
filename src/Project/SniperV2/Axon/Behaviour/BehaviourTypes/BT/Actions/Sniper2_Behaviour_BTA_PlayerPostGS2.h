@@ -20,5 +20,5 @@ public:
     virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos);
 private:
     Axon_Project_Brain &GetProjectBrain();
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

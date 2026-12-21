@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Core/BrainTypes/Axon_Project_Brain.h"
 #include "Behaviour/BehaviourTypes/BT/Actions/Axon_Behaviour_BTA_Base.h"
 
 class Asura_Chunk_Stream;
@@ -33,8 +33,6 @@ enum SNIPER2_DIALOGUE_TYPE {
     SNIPER2_DIALOGUE_TYPE_ALERT_FIND_PLAYER = 21,
     SNIPER2_DIALOGUE_TYPE_MAX_TYPES = 22,
 };
-
-// pdbx: 0x24E0C, 64 bytes, vtable 0x019CCFC8
 class Sniper2_Behaviour_BTA_PlayDialogue : public Axon_Behaviour_BTA_Base {
 public:
     typedef Axon_Behaviour_BTA_Base PARENT;
@@ -57,5 +55,7 @@ protected:
     Axon_Project_Brain &GetProjectBrain() const;
     /* 0x003C */ SNIPER2_DIALOGUE_TYPE m_eDialogueType;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };
+// match: 0x0148E7A0
+inline Axon_Project_Brain &Sniper2_Behaviour_BTA_PlayDialogue::GetProjectBrain() const { return static_cast<Axon_Project_Brain &>(GetBrain()); }

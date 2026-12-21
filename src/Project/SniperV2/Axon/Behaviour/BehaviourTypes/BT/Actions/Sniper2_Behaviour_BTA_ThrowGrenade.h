@@ -31,5 +31,5 @@ private:
     /* 0x0041 */ bool m_bGrenadeThrowRequested;
     /* 0x0044 */ float m_fTimer;
     /* 0x0048 */ bool m_bTimerSet;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };
