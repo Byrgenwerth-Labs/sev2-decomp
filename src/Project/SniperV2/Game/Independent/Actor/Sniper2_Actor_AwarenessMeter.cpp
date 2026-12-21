@@ -57,11 +57,11 @@ Asura_Hashed_List<Sniper2_AwarenessPointer> Sniper2_AwarenessPointer::s_xList(5,
 
 
 
+
 // match: 0x016EB4A0
-// Sniper2_AwarenessPointer::Sniper2_AwarenessPointer
 Sniper2_AwarenessPointer::Sniper2_AwarenessPointer()
     : m_fGlobalRotation(0.0f), m_fFadeInTimer(0.0f), m_fFadeOutTimer(0.0f), m_fVisionTimer(0.0f), m_fDistance(0.0f),
-      m_uActorGuid(999u), m_eCurrentState(AS_CANT_SEE), m_eRequestedState(AS_INVALID), m_uColour(0u)
+      m_uActorGuid(ASURA_GUID_UNREGISTERED), m_eCurrentState(AS_CANT_SEE), m_eRequestedState(AS_INVALID), m_uColour(0u)
 {
     InitialiseFromBlueprint();
     s_xList.AddToList(this, true);
@@ -71,8 +71,8 @@ Sniper2_AwarenessPointer::Sniper2_AwarenessPointer()
 
 
 
+
 // match: 0x016EB690
-// Sniper2_AwarenessPointer::Sniper2_AwarenessPointer
 Sniper2_AwarenessPointer::Sniper2_AwarenessPointer(unsigned int uActorGuid)
     : m_fGlobalRotation(0.0f), m_fFadeInTimer(0.0f), m_fFadeOutTimer(0.0f), m_fVisionTimer(0.0f), m_fDistance(0.0f),
       m_uActorGuid(uActorGuid), m_eCurrentState(AS_CANT_SEE), m_eRequestedState(AS_INVALID), m_uColour(0u)
@@ -165,9 +165,9 @@ void Sniper2_AwarenessPointer::Update(const Sniper2_ClientEntity_PhysicalObject 
         m_fVisionTimer = 1.0f;
         m_fFadeInTimer = 1.0f;
         break;
-    default: break;
+    default:
+        break;
     }
-
 
 
 
@@ -186,7 +186,7 @@ void Sniper2_AwarenessPointer::Render3D()
         if (pxAwarenessMeter_CustomRender != NULL) {
 
             Asura_GUIMenu_Root *pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(AWARENESS_ARROW, 1u, false, true);
-            if (pxRootObject != NULL && pxRootObject->GetType() == 1001) {
+            if (pxRootObject != NULL && pxRootObject->GetType() == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_IMAGE) {
 
                 Asura_GUIMenu_Element_Image *pxArkArrow = static_cast<Asura_GUIMenu_Element_Image *>(pxRootObject);
 
@@ -226,17 +226,17 @@ void Sniper2_AwarenessPointer_Actor::Render2D()
 
             Asura_GUIMenu_Element_Image *pxAwarenessMeter = NULL;
             Asura_GUIMenu_Root *pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(AWARENESS_ARROW_2D, 2u, false, true);
-            if (pxRootObject != NULL && pxRootObject->GetType() == 1001) {
+            if (pxRootObject != NULL && pxRootObject->GetType() == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_IMAGE) {
 
                 pxAwarenessMeter = static_cast<Asura_GUIMenu_Element_Image *>(pxRootObject);
             }
 
-                if (pxAwarenessMeter != NULL) {
+            if (pxAwarenessMeter != NULL) {
 
-                    Sniper2_Actor_AwarenessMeter::UpdateConsoleVars(m_fVisionTimer, m_fFadeInTimer, m_fFadeOutTimer, m_fDistance, m_eCurrentState);
+                Sniper2_Actor_AwarenessMeter::UpdateConsoleVars(m_fVisionTimer, m_fFadeInTimer, m_fFadeOutTimer, m_fDistance, m_eCurrentState);
 
 
-
+                {
                     Asura_Matrix_3x3 xOri;
                     Asura_AVector3 xTemp;
                     pxOwner->GetAimDirection(xTemp);
@@ -253,11 +253,11 @@ void Sniper2_AwarenessPointer_Actor::Render2D()
 
                     float fAwarenessMeterAngle = Asura_Maths::ArcTangent(xSight.x, xSight.y);
                     pxAwarenessMeter->SetRotation(fAwarenessMeterAngle);
-
-
-
-                    pxAwarenessMeter->Render(0u, pxAwarenessMeter->GetScaledWorldBounds());
                 }
+
+
+                pxAwarenessMeter->Render(0u, pxAwarenessMeter->GetScaledWorldBounds());
+            }
         }
     }
 }
@@ -289,17 +289,17 @@ void Sniper2_AwarenessPointer_Vehicle::Render2D()
 
             Asura_GUIMenu_Element_Image *pxAwarenessMeter = NULL;
             Asura_GUIMenu_Root *pxRootObject = Sniper2_FrontEnd_InGame::GetGUIMenuElement(AWARENESS_ARROW_2D, 2u, false, true);
-            if (pxRootObject != NULL && pxRootObject->GetType() == 1001) {
+            if (pxRootObject != NULL && pxRootObject->GetType() == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_IMAGE) {
 
                 pxAwarenessMeter = static_cast<Asura_GUIMenu_Element_Image *>(pxRootObject);
             }
 
-                if (pxAwarenessMeter != NULL) {
+            if (pxAwarenessMeter != NULL) {
 
-                    Sniper2_Actor_AwarenessMeter::UpdateConsoleVars(m_fVisionTimer, m_fFadeInTimer, m_fFadeOutTimer, m_fDistance, m_eCurrentState);
+                Sniper2_Actor_AwarenessMeter::UpdateConsoleVars(m_fVisionTimer, m_fFadeInTimer, m_fFadeOutTimer, m_fDistance, m_eCurrentState);
 
 
-
+                {
                     Asura_Matrix_3x3 xOri;
                     Asura_AVector3 xTemp;
                     pxOwner->GetAimDirection(xTemp);
@@ -316,11 +316,11 @@ void Sniper2_AwarenessPointer_Vehicle::Render2D()
 
                     float fAwarenessMeterAngle = Asura_Maths::ArcTangent(xSight.x, xSight.y);
                     pxAwarenessMeter->SetRotation(fAwarenessMeterAngle);
-
-
-
-                    pxAwarenessMeter->Render(0u, pxAwarenessMeter->GetScaledWorldBounds());
                 }
+
+
+                pxAwarenessMeter->Render(0u, pxAwarenessMeter->GetScaledWorldBounds());
+            }
         }
     }
 }
@@ -352,16 +352,16 @@ void Sniper2_AwarenessPointer::OnStateChange()
 
     m_eCurrentState = m_eRequestedState;
 }
+
 // match: 0x016ECC70
-// Sniper2_Actor_AwarenessMeter::Sniper2_Actor_AwarenessMeter
 Sniper2_Actor_AwarenessMeter::Sniper2_Actor_AwarenessMeter()
-    : m_uOwnerGuid(999u), m_uSoundType_NewVision(999u), m_uSoundType_LostVision(999u), m_fDistanceScaleThreshold(0.0f)
+    : m_uOwnerGuid(ASURA_GUID_UNREGISTERED), m_uSoundType_NewVision(999u), m_uSoundType_LostVision(999u), m_fDistanceScaleThreshold(0.0f)
 
 {
     InitialiseFromBlueprint();
 }
+
 // match: 0x016ECD00
-// Sniper2_Actor_AwarenessMeter::Sniper2_Actor_AwarenessMeter
 Sniper2_Actor_AwarenessMeter::Sniper2_Actor_AwarenessMeter(unsigned int uOwner)
     : m_uOwnerGuid(uOwner), m_uSoundType_NewVision(999u), m_uSoundType_LostVision(999u), m_fDistanceScaleThreshold(0.0f)
 
@@ -412,20 +412,20 @@ void Sniper2_Actor_AwarenessMeter::InitialiseFromBlueprint()
 // match: 0x016ED110
 void Sniper2_Actor_AwarenessMeter::AddVariables()
 {
-    Asura_CommandConsole::AddVar(L"Sniper2.HUD.AwarenessMeter.VisionTimer", &Sniper2_Actor_AwarenessMeter::s_fVisionTimer, 0.0f, 1.0f);
-    Asura_CommandConsole::AddVar(L"Sniper2.HUD.AwarenessMeter.Distance", &Sniper2_Actor_AwarenessMeter::s_fDistance, 0.0f, 1.0f);
-    Asura_CommandConsole::AddVar(L"Sniper2.HUD.AwarenessMeter.FadeIn", &Sniper2_Actor_AwarenessMeter::s_fFadeInTimer, 0.0f, 1.0f);
-    Asura_CommandConsole::AddVar(L"Sniper2.HUD.AwarenessMeter.FadeOut", &Sniper2_Actor_AwarenessMeter::s_fFadeOutTimer, 0.0f, 1.0f);
+    Asura_CommandConsole::AddVar(L"Sniper2.HUD.AwarenessMeter.VisionTimer", &s_fVisionTimer, 0.0f, 1.0f);
+    Asura_CommandConsole::AddVar(L"Sniper2.HUD.AwarenessMeter.Distance", &s_fDistance, 0.0f, 1.0f);
+    Asura_CommandConsole::AddVar(L"Sniper2.HUD.AwarenessMeter.FadeIn", &s_fFadeInTimer, 0.0f, 1.0f);
+    Asura_CommandConsole::AddVar(L"Sniper2.HUD.AwarenessMeter.FadeOut", &s_fFadeOutTimer, 0.0f, 1.0f);
 }
 // match: 0x016ED1F0
 Sniper2_Actor_AwarenessMeter &Sniper2_Actor_AwarenessMeter::Create(unsigned int uOwner, unsigned int uSize)
 {
-    if (Sniper2_Actor_AwarenessMeter::s_pxAwarenessMeter == NULL) {
+    if (s_pxAwarenessMeter == NULL) {
 
-        Sniper2_Actor_AwarenessMeter::s_pxAwarenessMeter = new Sniper2_Actor_AwarenessMeter(uOwner);
+        s_pxAwarenessMeter = new Sniper2_Actor_AwarenessMeter(uOwner);
     }
 
-    return *Sniper2_Actor_AwarenessMeter::s_pxAwarenessMeter;
+    return *s_pxAwarenessMeter;
 }
 // match: 0x016ED2B0
 bool Sniper2_Actor_AwarenessMeter::CanAddPointer(const unsigned int uGuid)
@@ -451,11 +451,11 @@ bool Sniper2_Actor_AwarenessMeter::IsPointerActive(const unsigned int uGuid)
 // match: 0x016ED3F0
 void Sniper2_Actor_AwarenessMeter::AddPointer(unsigned int uAIGuid, AWARENESS_STATE eState, bool bIsVehicle)
 {
-    if (Sniper2_Actor_AwarenessMeter::s_pxAwarenessMeter != NULL) {
+    if (s_pxAwarenessMeter != NULL) {
 
         if (bIsVehicle) {
 
-            if (!Sniper2_Actor_AwarenessMeter::IsPointerActive(uAIGuid) && Sniper2_Actor_AwarenessMeter::CanAddPointer(uAIGuid)) {
+            if (!IsPointerActive(uAIGuid) && CanAddPointer(uAIGuid)) {
 
                 Sniper2_AwarenessPointer_Vehicle *pxNewPointer = new Sniper2_AwarenessPointer_Vehicle(uAIGuid);
                 pxNewPointer->RequestState(eState);
@@ -463,7 +463,7 @@ void Sniper2_Actor_AwarenessMeter::AddPointer(unsigned int uAIGuid, AWARENESS_ST
 
             return;
         }
-        if (!Sniper2_Actor_AwarenessMeter::IsPointerActive(uAIGuid) && Sniper2_Actor_AwarenessMeter::CanAddPointer(uAIGuid)) {
+        if (!IsPointerActive(uAIGuid) && CanAddPointer(uAIGuid)) {
 
             Sniper2_AwarenessPointer_Actor *pxNewPointer = new Sniper2_AwarenessPointer_Actor(uAIGuid);
             pxNewPointer->RequestState(eState);
@@ -482,15 +482,15 @@ void Sniper2_Actor_AwarenessMeter::RemovePointer(const unsigned int uGuid)
 }
 
 // match: 0x016ED8E0
-void Sniper2_Actor_AwarenessMeter::UpdateConsoleVars(const float fVisionTimer, const float fFadeInTimer, const float fFadeOutTimer, const float fDistance, AWARENESS_STATE eState)
+void Sniper2_Actor_AwarenessMeter::UpdateConsoleVars(const float fVisionTimer, const float fFadeInTimer, const float fFadeOutTimer, const float fDistance, const AWARENESS_STATE eState)
 {
-    Sniper2_Actor_AwarenessMeter::s_fFadeInTimer = fFadeInTimer;
+    s_fFadeInTimer = fFadeInTimer;
 
-    Sniper2_Actor_AwarenessMeter::s_fFadeOutTimer = fFadeOutTimer;
+    s_fFadeOutTimer = fFadeOutTimer;
 
-    Sniper2_Actor_AwarenessMeter::s_fDistance = fDistance;
+    s_fDistance = fDistance;
 
-    Sniper2_Actor_AwarenessMeter::s_fVisionTimer = fVisionTimer;
+    s_fVisionTimer = fVisionTimer;
 
 
 
@@ -503,16 +503,16 @@ void Sniper2_Actor_AwarenessMeter::UpdateConsoleVars(const float fVisionTimer, c
 // match: 0x016ED950
 void Sniper2_Actor_AwarenessMeter::Release()
 {
-    if (Sniper2_Actor_AwarenessMeter::s_pxAwarenessMeter != NULL) {
+    if (s_pxAwarenessMeter != NULL) {
 
-        delete Sniper2_Actor_AwarenessMeter::s_pxAwarenessMeter;
-        Sniper2_Actor_AwarenessMeter::s_pxAwarenessMeter = NULL;
+        delete s_pxAwarenessMeter;
+        s_pxAwarenessMeter = NULL;
     }
 }
 // match: 0x016EDA70
 void Sniper2_Actor_AwarenessMeter::Update()
 {
-    if (Sniper2_Actor_AwarenessMeter::s_pxAwarenessMeter != NULL) {
+    if (s_pxAwarenessMeter != NULL) {
 
         if (Sniper2_Game_Core::GetPlayer()) {
 
@@ -541,7 +541,7 @@ void Sniper2_Actor_AwarenessMeter::Update()
                         }
                         if (eAIAwareness != AS_INVALID) {
 
-                            Sniper2_Actor_AwarenessMeter::AddPointer(pxAI->GetGuid(), eAIAwareness, false);
+                            AddPointer(pxAI->GetGuid(), eAIAwareness, false);
                         }
                     }
                 }
@@ -569,7 +569,7 @@ void Sniper2_Actor_AwarenessMeter::Update()
 
                         if (eAIAwareness != AS_INVALID) {
 
-                            Sniper2_Actor_AwarenessMeter::AddPointer(pxVehicle->GetGuid(), eAIAwareness, true);
+                            AddPointer(pxVehicle->GetGuid(), eAIAwareness, true);
                         }
                     }
                 }
@@ -589,7 +589,7 @@ void Sniper2_Actor_AwarenessMeter::Update()
             }
             else {
 
-                Sniper2_Actor_AwarenessMeter::RemovePointer(pxPointer->GetGuid());
+                RemovePointer(pxPointer->GetGuid());
             }
         }
     }
@@ -619,28 +619,28 @@ void Sniper2_Actor_AwarenessMeter::Render2D()
 // match: 0x016EE1C0
 void Sniper2_Actor_AwarenessMeter::PlaySoundEventForNewVision()
 {
-    if (Sniper2_Actor_AwarenessMeter::s_pxAwarenessMeter != NULL) {
+    if (s_pxAwarenessMeter != NULL) {
 
 
-        const Asura_Sound_Event *pxEvent = Asura_Sound_Event_Storage::FindEvent(Sniper2_Actor_AwarenessMeter::s_pxAwarenessMeter->m_uSoundType_NewVision);
+        const Asura_Sound_Event *pxEvent = Asura_Sound_Event_Storage::FindEvent(s_pxAwarenessMeter->m_uSoundType_NewVision);
 
         if (pxEvent != NULL) {
 
-            Asura_Sound_Event_System::PlayEvent(pxEvent, NULL, NULL, 1.0f, 999u, 1.0f);
+            Asura_Sound_Event_System::PlayEvent(pxEvent, NULL, NULL, 1.0f, ASURA_GUID_UNREGISTERED, 1.0f);
         }
     }
 }
 // match: 0x016EE260
 void Sniper2_Actor_AwarenessMeter::PlaySoundEventForLostVision()
 {
-    if (Sniper2_Actor_AwarenessMeter::s_pxAwarenessMeter != NULL) {
+    if (s_pxAwarenessMeter != NULL) {
 
 
-        const Asura_Sound_Event *pxEvent = Asura_Sound_Event_Storage::FindEvent(Sniper2_Actor_AwarenessMeter::s_pxAwarenessMeter->m_uSoundType_LostVision);
+        const Asura_Sound_Event *pxEvent = Asura_Sound_Event_Storage::FindEvent(s_pxAwarenessMeter->m_uSoundType_LostVision);
 
         if (pxEvent != NULL) {
 
-            Asura_Sound_Event_System::PlayEvent(pxEvent, NULL, NULL, 1.0f, 999u, 1.0f);
+            Asura_Sound_Event_System::PlayEvent(pxEvent, NULL, NULL, 1.0f, ASURA_GUID_UNREGISTERED, 1.0f);
         }
     }
 }
