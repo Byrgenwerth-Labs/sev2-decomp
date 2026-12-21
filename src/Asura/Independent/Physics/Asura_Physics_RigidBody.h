@@ -266,7 +266,7 @@ private:
     /* 0x00B0 */ Asura_AVector3 m_xForceEffect;
     /* 0x00C0 */ Asura_AVector3 m_xInvInertiaTensorDiagonal;
     /* 0x00D0 */ Asura_AVector3 m_xJumpVelocity;
-    /* 0x00E0 */ Asura_AVector3 m_xInstancePosition;
+    /* 0x00E0 */ mutable Asura_AVector3 m_xInstancePosition;
     /* 0x00F0 */ Asura_Physics_RigidBodyInstance *m_pxNextInstance;
     /* 0x00F4 */ Asura_Physics_RigidBodyInstance **m_ppxPrevInstanceNextPointer;
     /* 0x00F8 */ unsigned short m_usPolyFlagsToReturnForActorCollision;
@@ -355,7 +355,7 @@ private:
     static Asura_Physics_RigidBodyInstance *s_pxDynamicList;
     static Asura_Physics_RigidBodyInstance *s_pxExternallyControlledList;
     static Asura_Physics_RigidBodyInstance *s_pxStaticList;
-
+    friend class Asura_TrackingHandlePool_Node<Asura_Physics_RigidBodyInstance>;
 
 
 
