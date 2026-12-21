@@ -39,7 +39,8 @@ public:
     void SetShouldDismountPassengersOnThreat(bool);
     static Sniper2_ServerVehicle_Truck *FindEntity(unsigned int);
     static const Asura_Hashed_List<Sniper2_ServerVehicle_Truck> *GetList();
-    bool GetDriverHasDismoutned() const;
+    // match: 0x015E1B40
+    bool GetDriverHasDismoutned() const { return m_bDriverHasDismounted; }
 protected:
     virtual unsigned int GetNumberOfFuelCaps() const;
     virtual unsigned int GetCapHash(unsigned int uIndex) const;

@@ -342,10 +342,14 @@ public:
     void SetIsTruckTrooper5(bool bVal) { m_bIsTruckTrooper5 = bVal; }
     // match: 0x015EF010
     void SetIsTruckTrooper6(bool bVal) { m_bIsTruckTrooper6 = bVal; }
-    void SetIsCarDriver(bool bVal);
-    void SetIsCarFrontPassenger(bool bVal);
-    void SetIsCarBackPassenger1(bool bVal);
-    void SetIsCarBackPassenger2(bool bVal);
+    // match: 0x015FA5B0
+    void SetIsCarDriver(bool bVal) { m_bIsCarDriver = bVal; }
+    // match: 0x015FA620
+    void SetIsCarFrontPassenger(bool bVal) { m_bIsCarFrontPassenger = bVal; }
+    // match: 0x015FA690
+    void SetIsCarBackPassenger1(bool bVal) { m_bIsCarBackPassenger1 = bVal; }
+    // match: 0x015FA700
+    void SetIsCarBackPassenger2(bool bVal) { m_bIsCarBackPassenger2 = bVal; }
     void PlayDialogue(Sniper2_ServerEntity_Actor::DialogueType eDialogueType);
     void SetGS2CalledKill();
     virtual bool IsHostileToPlayer(bool bCheckAlive) const;
@@ -575,11 +579,18 @@ template <typename T> class Sniper2_EntityActorBVH_List_Callback;
 template <>
 class Sniper2_EntityActorBVH_List_Callback<Sniper2_ServerEntity_Actor> {
 public:
-    virtual ~Sniper2_EntityActorBVH_List_Callback(); // vtable +0x00
-    Asura_List<Sniper2_ServerEntity_Actor> &GetResults();
-    bool ShouldStop() const;
+    // match: 0x0152CF00
+    virtual ~Sniper2_EntityActorBVH_List_Callback() { m_xList.ClearList(); } // vtable +0x00
+    // match: 0x0152CF70
+    Asura_List<Sniper2_ServerEntity_Actor> &GetResults() { return m_xList; }
+    // match: 0x0152DDC0
+    bool ShouldStop() const { return false; }
 protected:
-    Sniper2_EntityActorBVH_List_Callback();
+    // match: 0x0152D4F0
+    Sniper2_EntityActorBVH_List_Callback() {
+        Asura_List<Sniper2_ServerEntity_Actor>::SetMemorySupplyFunction(Sniper2_ServerEntity_Actor::AllocateBVHResultsNode);
+        Asura_List<Sniper2_ServerEntity_Actor>::SetMemoryReturnFunction(Sniper2_ServerEntity_Actor::DeallocateBVHResultsNode);
+    }
     /* 0x0004 */ Asura_List<Sniper2_ServerEntity_Actor> m_xList;
 };
 // pdbx: class template explicit specialisation (1 instance in PDB)
@@ -588,9 +599,21 @@ template <>
 // pdbx: 0x162B5, 44 bytes
 class Sniper2_EntityActorBVH_AABB_List_Callback<Sniper2_ServerEntity_Actor> : public Sniper2_EntityActorBVH_List_Callback<Sniper2_ServerEntity_Actor> {
 public:
-    Sniper2_EntityActorBVH_AABB_List_Callback(const Asura_Bounding_Box &, unsigned int);
-    virtual ~Sniper2_EntityActorBVH_AABB_List_Callback();
-    void operator()(Sniper2_ServerEntity_Actor &);
+    // match: 0x0152CDF0
+    Sniper2_EntityActorBVH_AABB_List_Callback(const Asura_Bounding_Box &xBB, unsigned int uIgnoreGuid)
+        : m_xAABB(xBB), m_uIgnoreGuid(uIgnoreGuid)
+    { }
+    // match: 0x0152CEA0
+    virtual ~Sniper2_EntityActorBVH_AABB_List_Callback() { }
+    // match: 0x0152DD10
+    void operator()(Sniper2_ServerEntity_Actor &xEntity)
+    {
+        if (xEntity.GetGuid() != m_uIgnoreGuid) {
+            if (xEntity.IsEntityActive()) {
+                m_xList.AddToList(&xEntity, true);
+            }
+        }
+    }
 protected:
     /* 0x0010 */ Asura_Bounding_Box m_xAABB;
     /* 0x0028 */ unsigned int m_uIgnoreGuid;

@@ -31,7 +31,8 @@ public:
     unsigned int GetNumberOfVolumes() const;
     Asura_Quat *GetVolumeOrient(unsigned int) const;
     Asura_Volume *GetVolume(unsigned int uIndex);
-    const Asura_VolumeGroup *GetVolumeGroup() const;
+    // match: 0x0152BA70
+    const Asura_VolumeGroup *GetVolumeGroup() const { return m_pxVolumeGroup; }
     Asura_VolumeGroup *GetVolumeGroup();
     void AddVolume(Asura_Volume *);
     void RemoveVolume(Asura_Volume *);
