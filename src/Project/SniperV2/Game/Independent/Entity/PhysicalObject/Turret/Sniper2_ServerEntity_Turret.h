@@ -47,7 +47,7 @@ public:
     float GetVertAngleLimit() const;
     // match: 0x015FEFC0
     float GetDelayForRemanning() const { return m_fDelayForRemanning; }
-    float GetTimeForNextOccupancy() const;
+    float GetTimeForNextOccupancy() const { return m_fTimeForNextOccupancy; }
 protected:
     virtual void OnEntityDeactivateMessage();
     void ForceDismount();
