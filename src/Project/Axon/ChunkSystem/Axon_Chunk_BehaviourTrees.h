@@ -8,8 +8,8 @@ class Axon_Chunk_BehaviourTrees : public Asura_Chunk_Header {
 public:
     bool Process(int iFileHandle) const;
 private:
-    static const int iCURRENT_VERSION;
-    static const unsigned int uEXPORTED_CHUNK_FLAG;
+    static const int iCURRENT_VERSION = 0;
+    static const unsigned int uEXPORTED_CHUNK_FLAG = 1;
 };
 
 // guess: Axon_Chunk_Blackboards: out-of-line functions in Axon_Chunk_BehaviourTrees.cpp (1)
@@ -18,6 +18,6 @@ class Axon_Chunk_Blackboards : public Asura_Chunk_Header {
 public:
     bool Process(int iFileHandle) const;
 private:
-    static const int iCURRENT_VERSION;
-    static const unsigned int uEXPORTED_CHUNK_FLAG;
+    static const int iCURRENT_VERSION = 0;
+    static const unsigned int uEXPORTED_CHUNK_FLAG = 1;
 };
