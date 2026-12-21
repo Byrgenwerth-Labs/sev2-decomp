@@ -821,107 +821,107 @@ Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *Asura_P
 {
     Asura_Value xValue;
     if (pxBlueprint->GetParameterValueByHashID(0xE7814C81, xValue)) {
+
         return new Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Container(uAttachID, pxBlueprint, *this);
     }
     if (pxBlueprint->GetParameterValueByHashID(0x35E57D, xValue)) {
+
         return new Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Skin(uAttachID, pxBlueprint, *this);
     }
+
     if (pxBlueprint->GetParameterValueByHashID(0xD2482DF, xValue)) {
+
         return new Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_SkinElement(uAttachID, pxBlueprint, *this);
     }
+
+
+
     return NULL;
 }
-
-
-
-
-
-
-
 // match: 0x00E21DA0
 unsigned int Asura_PhysicalObject_AttachmentManager::AddAttachment(const Asura_Blueprint *pxBlueprint, unsigned int uAttachID, unsigned int uMarkerID, unsigned int uAttachToLinkToID)
 {
-    if (!pxBlueprint) {
-        return ASURA_HASH_ID_UNSET;
-    }
+    if (!pxBlueprint) return ASURA_HASH_ID_UNSET;
+
     Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment = NULL;
+
+
     if (uAttachID == ASURA_HASH_ID_UNSET) {
+
+
         uAttachID = pxBlueprint->GetParameterAsHash(3355u, pxBlueprint->GetHashID());
     }
+
+
     if (!m_xAllAttachments.FindAttachment(uAttachID)) {
+
         pxAttachment = CreateAttachment(pxBlueprint, uAttachID);
+
+
+
         ASURA_ASSERTF(pxAttachment, "Failed to create attachment from blueprint: 0%x", pxBlueprint->GetHashID());
+
+
     } else {
+
+
+
+
         ASURA_ASSERTF(false, "Failed to create attachment from blueprint as attachment with ID 0x%x already exists.", uAttachID);
     }
+
+
     if (pxAttachment) {
+
+
         if (uMarkerID != ASURA_HASH_ID_UNSET) {
+
             pxAttachment->SetMarkerPoint(uMarkerID);
         }
+
+
+
+
         bool bSuccess = pxAttachment->Link(uAttachToLinkToID);
+
+
         if (!bSuccess) {
+
             const char *szSkinName = "<none>";
             if (GetOwnerAnimation() && GetOwnerAnimation()->GetSkin(0)) {
+
                 szSkinName = GetOwnerAnimation()->GetSkin(0)->GetName();
             }
+
+
+
             ASURA_ASSERTF(false, "Failed to link attachment '%s' to object with first skin '%s'. Was looking for a marker with ID '0x%x'", pxBlueprint->GetIdentifierString(), szSkinName, pxAttachment->GetMarkerID());
         }
+
+
+
+
         m_xAllAttachments.AddToGroup(pxAttachment);
+
+
         pxAttachment->SetPhysicsEnabled(pxBlueprint->GetParameterAsBool(0x3CFED3EB, false));
+
+
         pxAttachment->SetCanBeTestedForLOS(pxBlueprint->GetParameterAsBool(0x72348879, pxAttachment->CanBeTestedForLOS()));
+
+
         Asura_PhysicalObject_AttachmentManager_BlueprintEnumerator_Group xGroupEnumerator(pxAttachment->GetHashID(), *this);
         pxBlueprint->EnumerateParameters(0x5E0F67F, 2, xGroupEnumerator);
+
+
         if (m_xSpawnedEntityGuids.Contains(pxAttachment->GetHashID())) {
+
             m_xSpawnedEntityGuids.Erase(pxAttachment->GetHashID());
         }
     }
+
     return pxAttachment ? pxAttachment->GetHashID() : ASURA_HASH_ID_UNSET;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00E22480
 void Asura_PhysicalObject_AttachmentManager::DestroyAttachment(const unsigned int uAttachID)
 {
