@@ -13,7 +13,6 @@ class Sniper2_Sense_Touch;
 class Sniper2_Sense_Vision;
 
 // vtable: 0x019D42A8
-// pdbx: 0xD902, 84 bytes, vtable 0x019D42A8
 class Sniper2_Knowledge_System : public Axon_Knowledge_System<Sniper2_Knowledge> {
     friend class Sniper2_Knowledge_Settings;
 public:
@@ -31,6 +30,7 @@ public:
     typedef Axon_Knowledge_System<Sniper2_Knowledge> PARENT;
     Sniper2_Knowledge_System(Axon_Brain &xBrain);
     virtual ~Sniper2_Knowledge_System();
+
 
 
 

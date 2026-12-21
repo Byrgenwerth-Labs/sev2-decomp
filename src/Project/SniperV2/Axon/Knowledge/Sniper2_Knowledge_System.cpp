@@ -1,52 +1,52 @@
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// data: 0x01A332C8
-static float dbg_fOverLoadTimeout = 3.0f;
-#include "Entity/Locations/TacticalNode/Sniper2_ServerEntity_TacticalNode.h"
-#include "Entity/Sniper2_Messages.h"
 #include "Knowledge/Sniper2_Knowledge_System.h"
 #include "Knowledge/Sniper2_Knowledge.h"
 #include "Knowledge/SenseTypes/Sniper2_Sense_Vision.h"
 #include "Knowledge/SenseTypes/Sniper2_Sense_Hearing.h"
 #include "Knowledge/SenseTypes/Sniper2_Sense_Touch.h"
+#include "Entity/Sniper2_Messages.h"
 #include "Entity/StaticMessages/PhysicalObject/Sniper2_Message_SetTargetingPriority.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_ServerEntity_Actor.h"
 #include "Entity/PlayerInfo/Sniper2_ServerEntity_PlayerInfo.h"
 #include "Entity/Intangible/Squad/Sniper2_ServerEntity_Squad.h"
+#include "Entity/Locations/TacticalNode/Sniper2_ServerEntity_TacticalNode.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // data: 0x01E624E8
 Sniper2_Knowledge::ValueAndName Sniper2_Knowledge::s_xKnowledgeStates[4] = {
     { Sniper2_Knowledge::STATE_INFO_NOT_SET, "Unknown" },
@@ -67,7 +67,7 @@ Sniper2_Knowledge::ValueAndName Sniper2_Knowledge::s_xKnowledgeStates[4] = {
 
 // match: 0x014BDC90
 Sniper2_Knowledge_System::TargetPriority::TargetPriority()
-    : m_iTargetingPriority(2), m_iTargetType(7), m_uTargetAllegiance(0u), m_uSpecificTargetGuid(999u)
+    : m_iTargetingPriority(Sniper2_Message_SetTargetingPriority::SNIPER2_MAX_NUM_TARGETING_PRIORITIES), m_iTargetType(Sniper2_Message_SetTargetingPriority::SNIPER2_MAX_NUM_TARGET_TYPES), m_uTargetAllegiance(0), m_uSpecificTargetGuid(ASURA_GUID_UNREGISTERED)
 {
 }
 
@@ -107,9 +107,9 @@ void Sniper2_Knowledge_System::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 
     ASURA_ASSERT(iVersion <= CURRENT_CHUNK_VERSION, "Unsupported chunk version");
 
-    if (iVersion == 0) {
+    if (iVersion == 0)
+    {
         int iOldParentClassChunkVersion;
-
         xStream >> iOldParentClassChunkVersion;
     }
 
@@ -164,11 +164,11 @@ bool Sniper2_Knowledge_System::HandleMessage(const Asura_Message *pxMessage)
     if (m_pxHearing != NULL) bHandled |= m_pxHearing->HandleMessage(pxMessage);
     if (m_pxTouch != NULL) bHandled |= m_pxTouch->HandleMessage(pxMessage);
 
-    if (pxMessage->GetMsgID() == SNIPER2_MSGID_SET_TARGETING_PRIORITY) {
-
+    if (pxMessage->GetMsgID() == SNIPER2_MSGID_SET_TARGETING_PRIORITY)
+    {
         const Sniper2_Message_SetTargetingPriority *pxData = static_cast<const Sniper2_Message_SetTargetingPriority *>(pxMessage->GetData());
-        if (pxData != NULL) {
-
+        if (pxData != NULL)
+        {
             m_xTargetingData.m_iTargetingPriority = pxData->GetTargetingPriority();
             m_xTargetingData.m_iTargetType = pxData->GetTargetType();
             m_xTargetingData.m_uTargetAllegiance = pxData->GetAllegiance();
@@ -284,86 +284,86 @@ bool Sniper2_Knowledge_System::ShouldIgnoreTarget(unsigned int uSourceGuid) cons
 {
     if (m_xTargetingData.m_iTargetingPriority == Sniper2_Message_SetTargetingPriority::SNIPER2_TARGETING_IGNORE)
     {
-        switch (m_xTargetingData.m_iTargetType) {
-        case Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_FACTION: {
-            Sniper2_ServerEntity_Actor *pxSource;
-
-            pxSource = Sniper2_ServerEntity_Actor::FindEntity(uSourceGuid);
-            if (pxSource != NULL && pxSource->GetAllegianceBPHashID() == m_xTargetingData.m_uTargetAllegiance) {
-
-                return true;
+        switch (m_xTargetingData.m_iTargetType)
+        {
+        case Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_FACTION:
+            {
+                Sniper2_ServerEntity_Actor *pxSource = Sniper2_ServerEntity_Actor::FindEntity(uSourceGuid);
+                if (pxSource != NULL && pxSource->GetAllegianceBPHashID() == m_xTargetingData.m_uTargetAllegiance)
+                {
+                    return true;
+                }
+                break;
             }
-            break;
-        }
 
         case Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_VEHICLE:
         case Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_NONE:
-        {
-            break;
-        }
-
-        case Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_SPECIFICGUID: {
-            Sniper2_ServerEntity_PlayerInfo *pxPlayerInfo; Sniper2_ServerEntity_Squad *pxSquad;
-            if (m_xTargetingData.m_uSpecificTargetGuid == uSourceGuid) {
-
-                return true;
+            {
+                break;
             }
 
-            pxPlayerInfo = Sniper2_ServerEntity_PlayerInfo::FindEntity(m_xTargetingData.m_uSpecificTargetGuid);
-            if (pxPlayerInfo != NULL && pxPlayerInfo->GetPuppetGuid() == uSourceGuid) {
+        case Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_SPECIFICGUID:
+            {
+                if (m_xTargetingData.m_uSpecificTargetGuid == uSourceGuid)
+                {
+                    return true;
+                }
 
-                return true;
+                Sniper2_ServerEntity_PlayerInfo *pxPlayerInfo = Sniper2_ServerEntity_PlayerInfo::FindEntity(m_xTargetingData.m_uSpecificTargetGuid);
+                if (pxPlayerInfo != NULL && pxPlayerInfo->GetPuppetGuid() == uSourceGuid)
+                {
+                    return true;
+                }
+
+
+                Sniper2_ServerEntity_Squad *pxSquad = Sniper2_ServerEntity_Squad::FindEntity(m_xTargetingData.m_uSpecificTargetGuid);
+                if (pxSquad != NULL && pxSquad->IsMemberOfSquad(uSourceGuid))
+                {
+                    return true;
+                }
+
+                break;
             }
 
-
-            pxSquad = Sniper2_ServerEntity_Squad::FindEntity(m_xTargetingData.m_uSpecificTargetGuid);
-            if (pxSquad != NULL && pxSquad->IsMemberOfSquad(uSourceGuid)) {
-
-                return true;
-            }
-
-            break;
-        }
 
 
         case Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_ALL_BUT_PLAYERS:
-        {
-            Sniper2_ServerEntity_Actor *pxSource;
-            pxSource = Sniper2_ServerEntity_Actor::FindEntity(uSourceGuid);
-            if (pxSource != NULL && pxSource->IsPlayer()) {
+            {
+                Sniper2_ServerEntity_Actor *pxSource = Sniper2_ServerEntity_Actor::FindEntity(uSourceGuid);
+                if (pxSource != NULL && pxSource->IsPlayer())
+                {
+                    return false;
+                }
+                return true;
+            }
 
+        case Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_SNIPERS:
+            {
+                Sniper2_ServerEntity_Actor *pxSource = Sniper2_ServerEntity_Actor::FindEntity(uSourceGuid);
+                if (pxSource != NULL && pxSource->IsPlayer())
+                {
+                    Sniper2_ServerEntity_PlayerInfo *pxPlayer = Sniper2_ServerEntity_PlayerInfo::FindEntity(pxSource->GetPlayerInfoGuid());
+                    if (pxPlayer != NULL && pxPlayer->GetPlayerSlot() == SNIPER2_PLAYER_SNIPER)
+                    {
+                        return true;
+                    }
+                }
                 return false;
             }
-            return true;
-        }
-        case Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_SNIPERS: {
-            Sniper2_ServerEntity_Actor *pxSource;
 
-            pxSource = Sniper2_ServerEntity_Actor::FindEntity(uSourceGuid);
-            if (pxSource != NULL && pxSource->IsPlayer()) {
-
-                Sniper2_ServerEntity_PlayerInfo *pxPlayer = Sniper2_ServerEntity_PlayerInfo::FindEntity(pxSource->GetPlayerInfoGuid());
-                if (pxPlayer != NULL && pxPlayer->GetPlayerSlot() == SNIPER2_PLAYER_SNIPER) {
-
-                    return true;
+        case Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_SPOTTERS:
+            {
+                Sniper2_ServerEntity_Actor *pxSource = Sniper2_ServerEntity_Actor::FindEntity(uSourceGuid);
+                if (pxSource != NULL && pxSource->IsPlayer())
+                {
+                    Sniper2_ServerEntity_PlayerInfo *pxPlayer = Sniper2_ServerEntity_PlayerInfo::FindEntity(pxSource->GetPlayerInfoGuid());
+                    if (pxPlayer != NULL && pxPlayer->GetPlayerSlot() == SNIPER2_PLAYER_SPOTTER)
+                    {
+                        return true;
+                    }
                 }
+                return false;
             }
-            return false;
-        }
-
-        case Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_SPOTTERS: {
-            Sniper2_ServerEntity_Actor *pxSource;
-            pxSource = Sniper2_ServerEntity_Actor::FindEntity(uSourceGuid);
-            if (pxSource != NULL && pxSource->IsPlayer()) {
-
-                Sniper2_ServerEntity_PlayerInfo *pxPlayer = Sniper2_ServerEntity_PlayerInfo::FindEntity(pxSource->GetPlayerInfoGuid());
-                if (pxPlayer != NULL && pxPlayer->GetPlayerSlot() == SNIPER2_PLAYER_SPOTTER) {
-
-                    return true;
-                }
-            }
-            return false;
-        }
         default:
             break;
         }
@@ -380,86 +380,86 @@ bool Sniper2_Knowledge_System::IsPriorityTarget(unsigned int uSourceGuid) const
     if (uSourceGuid == ASURA_GUID_UNREGISTERED) return false;
     if (m_xTargetingData.m_iTargetingPriority == Sniper2_Message_SetTargetingPriority::SNIPER2_TARGETING_PRIORITISE)
     {
-        switch (m_xTargetingData.m_iTargetType) {
-        case Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_FACTION: {
-            Sniper2_ServerEntity_Actor *pxSource;
-
-            pxSource = Sniper2_ServerEntity_Actor::FindEntity(uSourceGuid);
-            if (pxSource != NULL && pxSource->GetAllegianceBPHashID() == m_xTargetingData.m_uTargetAllegiance) {
-
-                return true;
+        switch (m_xTargetingData.m_iTargetType)
+        {
+        case Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_FACTION:
+            {
+                Sniper2_ServerEntity_Actor *pxSource = Sniper2_ServerEntity_Actor::FindEntity(uSourceGuid);
+                if (pxSource != NULL && pxSource->GetAllegianceBPHashID() == m_xTargetingData.m_uTargetAllegiance)
+                {
+                    return true;
+                }
+                break;
             }
-            break;
-        }
 
         case Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_VEHICLE:
         case Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_NONE:
-        {
-            break;
-        }
+            {
+                break;
+            }
 
-        case Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_SPECIFICGUID: {
-            Sniper2_ServerEntity_PlayerInfo *pxPlayerInfo; Sniper2_ServerEntity_Squad *pxSquad;
-            if (m_xTargetingData.m_uSpecificTargetGuid == uSourceGuid) {
+        case Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_SPECIFICGUID:
+            {
+                if (m_xTargetingData.m_uSpecificTargetGuid == uSourceGuid)
+                {
+                    return true;
+                }
 
+                Sniper2_ServerEntity_PlayerInfo *pxPlayerInfo = Sniper2_ServerEntity_PlayerInfo::FindEntity(m_xTargetingData.m_uSpecificTargetGuid);
+                if (pxPlayerInfo != NULL && pxPlayerInfo->GetPuppetGuid() == uSourceGuid)
+                {
+                    return true;
+                }
+
+
+                Sniper2_ServerEntity_Squad *pxSquad = Sniper2_ServerEntity_Squad::FindEntity(m_xTargetingData.m_uSpecificTargetGuid);
+                if (pxSquad != NULL && pxSquad->IsMemberOfSquad(uSourceGuid))
+                {
+                    return true;
+                }
+
+                break;
+            }
+
+
+
+        case Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_ALL_BUT_PLAYERS:
+            {
+                Sniper2_ServerEntity_Actor *pxSource = Sniper2_ServerEntity_Actor::FindEntity(uSourceGuid);
+                if (pxSource != NULL && pxSource->IsPlayer())
+                {
+                    return false;
+                }
                 return true;
             }
 
-            pxPlayerInfo = Sniper2_ServerEntity_PlayerInfo::FindEntity(m_xTargetingData.m_uSpecificTargetGuid);
-            if (pxPlayerInfo != NULL && pxPlayerInfo->GetPuppetGuid() == uSourceGuid) {
-
-                return true;
-            }
-
-
-            pxSquad = Sniper2_ServerEntity_Squad::FindEntity(m_xTargetingData.m_uSpecificTargetGuid);
-            if (pxSquad != NULL && pxSquad->IsMemberOfSquad(uSourceGuid)) {
-
-                return true;
-            }
-
-            break;
-        }
-
-
-        case Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_ALL_BUT_PLAYERS: {
-            Sniper2_ServerEntity_Actor *pxSource;
-
-            pxSource = Sniper2_ServerEntity_Actor::FindEntity(uSourceGuid);
-            if (pxSource != NULL && pxSource->IsPlayer()) {
-
+        case Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_SNIPERS:
+            {
+                Sniper2_ServerEntity_Actor *pxSource = Sniper2_ServerEntity_Actor::FindEntity(uSourceGuid);
+                if (pxSource != NULL && pxSource->IsPlayer())
+                {
+                    Sniper2_ServerEntity_PlayerInfo *pxPlayer = Sniper2_ServerEntity_PlayerInfo::FindEntity(pxSource->GetPlayerInfoGuid());
+                    if (pxPlayer != NULL && pxPlayer->GetPlayerSlot() == SNIPER2_PLAYER_SNIPER)
+                    {
+                        return true;
+                    }
+                }
                 return false;
             }
-            return true;
-        }
 
-        case Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_SNIPERS: {
-            Sniper2_ServerEntity_Actor *pxSource;
-            pxSource = Sniper2_ServerEntity_Actor::FindEntity(uSourceGuid);
-            if (pxSource != NULL && pxSource->IsPlayer()) {
-
-                Sniper2_ServerEntity_PlayerInfo *pxPlayer = Sniper2_ServerEntity_PlayerInfo::FindEntity(pxSource->GetPlayerInfoGuid());
-                if (pxPlayer != NULL && pxPlayer->GetPlayerSlot() == SNIPER2_PLAYER_SNIPER) {
-
-                    return true;
+        case Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_SPOTTERS:
+            {
+                Sniper2_ServerEntity_Actor *pxSource = Sniper2_ServerEntity_Actor::FindEntity(uSourceGuid);
+                if (pxSource != NULL && pxSource->IsPlayer())
+                {
+                    Sniper2_ServerEntity_PlayerInfo *pxPlayer = Sniper2_ServerEntity_PlayerInfo::FindEntity(pxSource->GetPlayerInfoGuid());
+                    if (pxPlayer != NULL && pxPlayer->GetPlayerSlot() == SNIPER2_PLAYER_SPOTTER)
+                    {
+                        return true;
+                    }
                 }
+                return false;
             }
-            return false;
-        }
-
-        case Sniper2_Message_SetTargetingPriority::SNIPER2_TARGET_TYPE_SPOTTERS: {
-            Sniper2_ServerEntity_Actor *pxSource;
-            pxSource = Sniper2_ServerEntity_Actor::FindEntity(uSourceGuid);
-            if (pxSource != NULL && pxSource->IsPlayer()) {
-
-                Sniper2_ServerEntity_PlayerInfo *pxPlayer = Sniper2_ServerEntity_PlayerInfo::FindEntity(pxSource->GetPlayerInfoGuid());
-                if (pxPlayer != NULL && pxPlayer->GetPlayerSlot() == SNIPER2_PLAYER_SPOTTER) {
-
-                    return true;
-                }
-            }
-            return false;
-        }
         default:
             break;
         }
