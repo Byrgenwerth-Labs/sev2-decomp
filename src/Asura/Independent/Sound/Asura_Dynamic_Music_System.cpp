@@ -1702,91 +1702,91 @@ void Asura_Dynamic_Music_System::Update_PlayTrigger(const Asura_Dynamic_Music_Pl
 // match: 0x011A4000
 void Asura_Dynamic_Music_System::Update_StopTrigger(const Asura_Dynamic_Music_Stop_Trigger_Data *pxData)
 {
-    float fVolume;
-    float fOldTriggerTime;
-    float fPlayTimeWhenWeSeek;
-    if (pxData != NULL) {
-        if (s_pxCurrentTrigger == NULL) {
-            return;
-        }
-        Asura_Dynamic_Music_ActiveTrack *&pxPrimaryTrack = s_pxActiveTracks[ACTIVE_TRACK_PRIMARY];
-        fOldTriggerTime = s_pxCurrentTrigger->m_fTriggerTime;
-        if (pxPrimaryTrack == NULL) {
-            Asura_Dynamic_Music_System::FinishedWithCurrentTrigger();
-            return;
-        }
-        if (!s_pxCurrentTrigger->IsActivated()) {
-            if (!pxPrimaryTrack->IsSeekingToLoop()) {
-                if (pxPrimaryTrack->IsSeekState_None()) {
-                    if (pxData->NeedToPlayOutro()) {
-                    } else {
-                        if (!pxPrimaryTrack->IsSeekState_Ready()) {
-                            if (!pxData->NeedToPlayOutro()) {
-                                if (!pxPrimaryTrack->HitBarBoundary()) {
-                                    if (!pxData->m_bActivateOnBarBoundry) {
-                                        if (!pxData->m_bJustOutro) {
-                                            if (pxData->NeedToPlayOutro()) {
-                                                fPlayTimeWhenWeSeek = pxPrimaryTrack->GetPlayTime() + pxData->m_fBodyEndTime;
-                                                s_pxCurrentTrigger->Activate(0.0f);
-                                            } else {
-                                                s_pxCurrentTrigger->Activate(0.0f);
-                                                if (pxData->m_bJustOutro) {
-                                                    pxPrimaryTrack->ActivateSeek();
-                                                }
-                                            }
+    if (!pxData || !s_pxCurrentTrigger) {
 
-                                            s_pxCurrentTrigger->m_fTriggerTime = Asura_Timers::GetFrameTime() + s_pxCurrentTrigger->m_fTriggerTime;
-                                            fVolume = pxData->GetVolumeAtTime(s_pxCurrentTrigger->m_fTriggerTime);
-                                            pxPrimaryTrack->SetAllLayerMaxVolume(fVolume);
-                                            if (!pxData->m_bJustOutro) {
-                                                if (pxData->NeedToPlayOutro() && s_pxCurrentTrigger->m_fTriggerTime > pxData->m_fBodyEndTime && pxData->m_fBodyEndTime > fOldTriggerTime) {
-                                                    pxPrimaryTrack->ActivateSeek();
-                                                }
-                                            }
-                                            if (s_pxCurrentTrigger->m_fTriggerTime >= pxData->GetFinishTime()) {
-                                                Asura_Dynamic_Music_System::FinishedWithCurrentTrigger();
-                                                if (pxPrimaryTrack != NULL) {
-                                                } else {
-                                                }
-                                                pxPrimaryTrack = NULL;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
+        return;
+    }
+
+    Asura_Dynamic_Music_ActiveTrack *&pxPrimaryTrack = s_pxActiveTracks[ACTIVE_TRACK_PRIMARY];
+    const float fOldTriggerTime = s_pxCurrentTrigger->m_fTriggerTime;
+
+    if (!pxPrimaryTrack) {
+
+
+
+        FinishedWithCurrentTrigger();
+        return;
+    }
+
+    if (!s_pxCurrentTrigger->IsActivated()) {
+
+
+        if (!pxPrimaryTrack->IsSeekingToLoop()) {
+
+
+
+            if (pxPrimaryTrack->IsSeekState_None() && pxData->NeedToPlayOutro() && pxPrimaryTrack->GetPlayTime() < pxPrimaryTrack->GetOutroTime() - fASURA_DMS_SEEK_PREPARE_TIME) {
+
+
+                pxPrimaryTrack->PrepareToSeekToPosition(pxPrimaryTrack->GetOutroTime());
+
+            } else if (pxPrimaryTrack->IsSeekState_Ready() || !pxData->NeedToPlayOutro()) {
+
+
+                if (pxPrimaryTrack->HitBarBoundary() || !pxData->m_bActivateOnBarBoundry) {
+
+                    if (!pxData->m_bJustOutro && pxData->NeedToPlayOutro()) {
+
+
+                        const float fPlayTimeWhenWeSeek = pxPrimaryTrack->GetPlayTime() + pxData->m_fBodyEndTime;
+
+                        if (fPlayTimeWhenWeSeek < pxPrimaryTrack->GetOutroTime() - fASURA_DMS_SEEK_PREPARE_TIME) {
+
+                            s_pxCurrentTrigger->Activate(0.0f);
+                        }
+
+                    } else {
+
+                        s_pxCurrentTrigger->Activate(0.0f);
+
+                        if (pxData->m_bJustOutro) {
+
+
+                            pxPrimaryTrack->ActivateSeek();
                         }
                     }
                 }
             }
         }
+
+        return;
+
+    } else {
+
+
+        s_pxCurrentTrigger->m_fTriggerTime += Asura_Timers::GetFrameTime();
     }
 
 
+    const float fVolume = pxData->GetVolumeAtTime(s_pxCurrentTrigger->m_fTriggerTime);
+    pxPrimaryTrack->SetAllLayerMaxVolume(fVolume);
 
 
+    if (!pxData->m_bJustOutro && pxData->NeedToPlayOutro() &&
+
+        s_pxCurrentTrigger->m_fTriggerTime > pxData->m_fBodyEndTime && pxData->m_fBodyEndTime > fOldTriggerTime) {
+
+        pxPrimaryTrack->ActivateSeek();
+    }
 
 
+    if (s_pxCurrentTrigger->m_fTriggerTime >= pxData->GetFinishTime()) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        FinishedWithCurrentTrigger();
+        delete pxPrimaryTrack;
+        pxPrimaryTrack = NULL;
+    }
 }
-
 
 // match: 0x011A4370
 void Asura_Dynamic_Music_System::Update_JoinReleaseTrigger(const Asura_Dynamic_Music_JoinRelease_Trigger_Data *pxData)
