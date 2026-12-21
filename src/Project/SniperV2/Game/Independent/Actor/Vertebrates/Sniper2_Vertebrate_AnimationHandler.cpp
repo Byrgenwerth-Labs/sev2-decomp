@@ -1964,27 +1964,27 @@ static float dbg_fRotateDirectionMaxAngle = Asura_Maths::DegToRad(120.0f);
 
 
 
+// match: 0x01751A40
+void Sniper2_Vertebrate_AnimationHandler::UpdateRagdollFading(Asura_Ragdoll_Wrapper *pxRagdollWrapper) {
+    Asura_Physics_Ragdoll *pxRagdoll = pxRagdollWrapper->GetPhysicsRagdollPointer();
+    if (pxRagdoll != NULL) {
 
+        pxRagdoll->Sleep();
+    }
 
+    float fFadePara = pxRagdollWrapper->GetFadeParametric();
+    Asura_Vector_3 xDeltaPos(0.0f, (m_fLastFadeParametric - fFadePara) * dbg_fRagdollFadeMoveDownDist, 0.0f);
+    m_fLastFadeParametric = fFadePara;
 
+    m_pxAnimation->Update(-1.0f, true);
+    for (unsigned int uBone = 0u; uBone < static_cast<unsigned int>(m_pxAnimation->GetSkin(0)->NumberOfBones); ++uBone) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        Asura_Hierarchy_TweenStore_BoneData &xBoneData = m_pxAnimation->GetTweenStore()->GetBoneData(uBone);
+        Asura_Vector_3 xBonePos;
+        xBoneData.GetPosition(xBonePos);
+        xBoneData.SetPosition(xBonePos + xDeltaPos);
+    }
+}
 
 // match: 0x01751CB0
 void Sniper2_Vertebrate_AnimationHandler::StartRagdollFadingIfAppropriate(Asura_Ragdoll_Wrapper *pxRagdollWrapper)
@@ -4659,23 +4659,23 @@ void Sniper2_Vertebrate_AnimationHandler::UpdateCanPlaySoundsFlags() {
     }
 }
 
+// match: 0x0175D520
+void Sniper2_Vertebrate_AnimationHandler::PlayVehiclePassengerFlinch(unsigned int uTorsoFlinchAnimHash, unsigned int uHeadFlinchAnimHashID) {
+    Asura_AnimationBlend *pxTorsoAnimBlend = new Asura_AnimationBlend(1.0f);
+    Asura_AnimationBlend *pxHeadAnimBlend = new Asura_AnimationBlend(1.0f);
 
+    Asura_AnimationController_Animation *pxTorsoAnim = m_pxAnimation->CreateControllerAnimation(0x80007u, 0u, uTorsoFlinchAnimHash, pxTorsoAnimBlend, NULL);
+    if (pxTorsoAnim != NULL) {
 
+        pxTorsoAnim->Play();
+    }
 
+    Asura_AnimationController_Animation *pxHeadAnim = m_pxAnimation->CreateControllerAnimation(0x80007u, 0u, uHeadFlinchAnimHashID, pxHeadAnimBlend, NULL);
+    if (pxHeadAnim != NULL) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+        pxHeadAnim->Play();
+    }
+}
 
 
 
