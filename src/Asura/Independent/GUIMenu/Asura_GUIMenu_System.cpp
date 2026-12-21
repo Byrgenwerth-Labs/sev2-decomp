@@ -75,9 +75,9 @@ bool Asura_GUIMenu_System::s_bShouldUpdateControls = true;
 // data: 0x01BAB30C
 unsigned int Asura_GUIMenu_System::s_uButtonInput = 0;
 // data: 0x01BAB070
-Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::s_apxMenuPages[160];
+Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::s_apxMenuPages[ASURA_GUIMENU_MAX_MENU_PAGES];
 // data: 0x01BAAFD0
-unsigned char Asura_GUIMenu_System::s_aucMenuPageUsageFlags[160];
+unsigned char Asura_GUIMenu_System::s_aucMenuPageUsageFlags[ASURA_GUIMENU_MAX_MENU_PAGES];
 // data: 0x01BAB314
 unsigned int Asura_GUIMenu_System::s_uMenuPageCount = 0;
 // data: 0x01BAAFAC
@@ -5217,8 +5217,8 @@ void Asura_GUIMenu_Debug_Event_Log::RenderLog(unsigned int uCol, unsigned int uR
 //   0x01BAAFA8  unsigned int Asura_GUIMenu_System::s_uUniqueMenuNumber;
 //   0x01BAAFAC  Asura_GUIMenu_Defered_Menu_Link Asura_GUIMenu_System::s_axDeferedMenuPages[4];
 //   0x01BAAFCC  void (__cdecl *Asura_GUIMenu_System::s_pfnMenuPageOpenCallback)(const char *);
-//   0x01BAAFD0  unsigned char Asura_GUIMenu_System::s_aucMenuPageUsageFlags[160];
-//   0x01BAB070  Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::s_apxMenuPages[160];
+//   0x01BAAFD0  unsigned char Asura_GUIMenu_System::s_aucMenuPageUsageFlags[ASURA_GUIMENU_MAX_MENU_PAGES];
+//   0x01BAB070  Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::s_apxMenuPages[ASURA_GUIMENU_MAX_MENU_PAGES];
 //   0x01BAB2F0  int Asura_GUIMenu_System::s_iConsoleVar_FocusedPage;
 //   0x01BAB2F4  bool Asura_GUIMenu_System::s_bInitialised;
 //   0x01BAB2F5  bool Asura_GUIMenu_System::s_bControlMapOnStack;

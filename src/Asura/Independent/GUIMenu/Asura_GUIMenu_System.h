@@ -18,6 +18,8 @@
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
 
+#define ASURA_GUIMENU_MAX_MENU_PAGES 160
+
 class Asura_Bounding_Rectangle;
 class Asura_ControlMap;
 class Asura_GUIMenu_Element_Text;
@@ -379,8 +381,8 @@ private:
     static float s_fLastVAxisValue;
     static bool s_bShouldUpdateControls;
     static unsigned int s_uButtonInput;
-    static Asura_GUIMenu_Menu_Page *s_apxMenuPages[160];
-    static unsigned char s_aucMenuPageUsageFlags[160];
+    static Asura_GUIMenu_Menu_Page *s_apxMenuPages[ASURA_GUIMENU_MAX_MENU_PAGES];
+    static unsigned char s_aucMenuPageUsageFlags[ASURA_GUIMENU_MAX_MENU_PAGES];
     static unsigned int s_uMenuPageCount;
     static Asura_GUIMenu_Defered_Menu_Link s_axDeferedMenuPages[4];
     static int s_iSelectedMenuIndex;
