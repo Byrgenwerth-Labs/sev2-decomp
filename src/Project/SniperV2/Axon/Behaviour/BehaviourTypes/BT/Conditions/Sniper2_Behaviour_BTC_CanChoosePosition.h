@@ -7,9 +7,9 @@ class Asura_Chunk_Stream;
 namespace Asura_Navigation { class Sniper2_BreadthFirst_PositionSelector_Functor; }
 class Asura_Vector_2;
 class Axon_Brain;
-class Axon_Project_Brain;
 
-// pdbx: 0x16FCF, 72 bytes, vtable 0x019CF6B8
+// vtable: 0x019CF6B8
+// pdbx: 0x16FCF, 72 bytes
 class Sniper2_Behaviour_BTC_CanChoosePosition : public Axon_Behaviour_BTC_Base {
 public:
     typedef Axon_Behaviour_BTC_Base PARENT;

@@ -98,15 +98,15 @@ bool Sniper2_Behaviour_BTC_CanChoosePosition::CheckCondition(Axon_Behaviour_BTC_
                 GetBrain().DestroyNavigationFunctor(m_pxSearchFunctor);
             }
 
-            } else {
+        } else {
 
-                if (pxFunctor != NULL) {
+            if (pxFunctor != NULL) {
 
-                    GetBrain().DestroyNavigationFunctor(pxFunctor);
-                }
-                return false;
+                GetBrain().DestroyNavigationFunctor(pxFunctor);
             }
+            return false;
         }
+    }
     return false;
 }
 
