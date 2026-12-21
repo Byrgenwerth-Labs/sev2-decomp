@@ -1090,103 +1090,104 @@ void Sniper2_Actor_MoveTestsHandler::SendStartMoveRequest()
 
 
 // match: 0x01720B20
-// Sniper2_Actor_MoveTestsHandler::RequestMoveStart
 bool Sniper2_Actor_MoveTestsHandler::RequestMoveStart(bool bCoverMove)
 {
-    if (m_eMoveType == SNIPER2_NONE && m_eCoverMoveType == SNIPER2_NONE) {
+
+    if (m_eMoveType == SNIPER2_NONE && m_eCoverMoveType == SNIPER2_NONE)
+    {
         return false;
-    } else {
-        if (bCoverMove) {
-            m_eMoveType = m_eCoverMoveType;
-            m_xMovePosition = m_xCoverMovePosition;
-            m_xMoveDirection = m_xCoverMoveDirection;
-            if (m_eMoveType != SNIPER2_COVER_EMERGE) {
-                m_xCoverMovePosition.Zero();
-            } else {
-                m_xCoverMoveDirection = m_xFacingDir;
-                m_xCoverMovePosition = m_xPosForTests;
-            }
+    }
+
+    else if (bCoverMove)
+    {
+        m_eMoveType = m_eCoverMoveType;
+        m_xMovePosition = m_xCoverMovePosition;
+        m_xMoveDirection = m_xCoverMoveDirection;
+        if (m_eMoveType != SNIPER2_COVER_EMERGE)
+        {
+            m_xCoverMovePosition.Zero();
+        }
+        else
+        {
+
+
+            m_xCoverMoveDirection = m_xFacingDir;
+            m_xCoverMovePosition = m_xPosForTests;
         }
     }
-    if (m_eMoveType != SNIPER2_TO_PRONE && m_eMoveType != SNIPER2_TO_STAND && m_eMoveType != SNIPER2_TO_CROUCH) {
-        if (m_eMoveType == SNIPER2_TO_INCAPACITATED) {
-            if (!Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable(m_eMoveType, &m_xOwner, Asura_Maths::ZeroVector3, NULL)) {
-                return false;
-            }
-        } else {
-            if (m_eMoveType == SNIPER2_EXIT_COVER) {
-                if (Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable(m_eMoveType, &m_xOwner, m_xMoveDirection, NULL)) {
-                    if (IsInCoverExitInSituRegions()) {
-                        m_xOwner.SetCoverState(SNIPER2_COVER_NONE);
-                        if (m_xOwner.GetStanceCoverTransitionPending() != SNIPER2_NUM_STANCES) {
-                            m_xOwner.SetStance(m_xOwner.GetStanceCoverTransitionPending(), false);
-                        }
-                        return false;
-                    }
-                    if (m_eMoveType == SNIPER2_COVER_EMERGE) {
 
-                        if (IsInCoverExitInSituRegions()) {
+    if (m_eMoveType == SNIPER2_TO_PRONE || m_eMoveType == SNIPER2_TO_STAND || m_eMoveType == SNIPER2_TO_CROUCH || m_eMoveType == SNIPER2_TO_INCAPACITATED)
+    {
 
-                            if (m_xOwner.GetActorCamera()) {
 
-                            }
-                            m_xOwner.SetCoverState(SNIPER2_COVER_EMERGED_TOP);
-                            return false;
-                        }
-                    } else {
-                        if (m_eMoveType == SNIPER2_COVER_RETURN) {
-                            if (m_xOwner.IsEmergedTop()) {
-                                m_xOwner.SetCoverState(SNIPER2_COVER_FACE_MIDDLE);
-                                return false;
-                            } else {
-                                if (!bCoverMove) {
-                                    m_xOwner.SetCoverState(SNIPER2_COVER_NONE);
-                                }
-                            }
-                            if (m_eMoveType != SNIPER2_TO_PRONE) {
-                                m_xMoveDirection.y = 0.0f;
-                            }
-                            SendStartMoveRequest();
-                            m_uMoveTestsBits = m_uMoveTestsBits | 256;
-                            m_eMoveType = SNIPER2_NONE;
-                            m_eCoverMoveType = SNIPER2_NONE;
-                            m_xMovePosition.Zero();
-                            Sniper2_Actor_HUDHandler::SetActionPromptIndex(0u, 0u);
-                        }
-                    }
-                }
-            }
+
+
+
+        if (!IsMoveAnimationAvailable(m_eMoveType, &m_xOwner, Asura_Maths::ZeroVector3, NULL))
+        {
+            return false;
         }
     }
+    else if (m_eMoveType == SNIPER2_EXIT_COVER)
+    {
+
+
+        if (!IsMoveAnimationAvailable(m_eMoveType, &m_xOwner, m_xMoveDirection, NULL) || IsInCoverExitInSituRegions())
+        {
+            m_xOwner.SetCoverState(SNIPER2_COVER_NONE);
+            if (m_xOwner.GetStanceCoverTransitionPending() != SNIPER2_NUM_STANCES)
+            {
+                m_xOwner.SetStance(m_xOwner.GetStanceCoverTransitionPending(), false);
+            }
+            return false;
+        }
+    }
+    else if (m_eMoveType == SNIPER2_COVER_EMERGE)
+    {
+
+        if (IsInCoverExitInSituRegions())
+        {
+            if (m_xOwner.GetActorCamera())
+            {
+                m_xOwner.GetActorCamera()->SetEmergedReturnPosAndOri(m_xOwner.GetCurrentPosition(), m_xOwner.GetCurrentOrientation());
+            }
+            m_xOwner.SetCoverState(SNIPER2_COVER_EMERGED_TOP);
+            return false;
+        }
+    }
+    else if (m_eMoveType == SNIPER2_COVER_RETURN && m_xOwner.IsEmergedTop())
+    {
+
+        if (m_xFacingDir * m_xCoverMoveDirection == 1.0f)
+        {
+            m_xOwner.SetCoverState(SNIPER2_COVER_FACE_MIDDLE);
+            return false;
+        }
+    }
+    else if (!bCoverMove)
+    {
+
+
+
+        m_xOwner.SetCoverState(SNIPER2_COVER_NONE);
+    }
+
+
+    if (m_eMoveType != SNIPER2_TO_PRONE)
+    {
+        m_xMoveDirection.y = 0.0f;
+        m_xMoveDirection.Normalise();
+    }
+
+    SendStartMoveRequest();
+    m_bStartMoveMessageSent = true;
+    m_eMoveType = SNIPER2_NONE;
+    m_eCoverMoveType = SNIPER2_NONE;
+    m_xMovePosition.Zero();
+    Sniper2_Actor_HUDHandler::SetActionPromptIndex(0, 0);
+
     return true;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01720FB0
 // Sniper2_Actor_MoveTestsHandler::DistanceToObject
 float Sniper2_Actor_MoveTestsHandler::DistanceToObject(const Asura_Vector_3 &xStartPos, float fmaxDist, const Asura_Vector_3 &xDir, float fStartDist, bool bEnvOnly, Asura_Vector_3 *pxOutputNormal)
