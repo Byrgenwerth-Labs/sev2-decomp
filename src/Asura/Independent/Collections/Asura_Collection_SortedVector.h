@@ -103,3 +103,19 @@ inline bool Asura_Collection_SortedVector<T1, T2, T3>::Erase(typename Asura_Coll
 
     return m_xMyCollection.Erase(xIterator);
 }
+
+namespace Asura_CollectionHelper_Serialisation {
+namespace Implementation {
+template <class CollectionType> struct BeginReadingCollection;
+template <class T1, class T2, class T3>
+struct BeginReadingCollection<Asura_Collection_SortedVector<T1, T2, T3> > {
+    // match: 0x00F31E20
+    bool operator()(Asura_Collection_SortedVector<T1, T2, T3> &xCollection, const unsigned int uNumElements)
+    {
+        const unsigned int uCurrentSize = xCollection.GetSize();
+        xCollection.Reserve(uCurrentSize + uNumElements);
+        return true;
+    }
+};
+}
+}

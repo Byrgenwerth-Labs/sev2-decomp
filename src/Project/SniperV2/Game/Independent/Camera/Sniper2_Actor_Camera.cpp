@@ -1,5 +1,5 @@
 #include "Camera/Sniper2_Actor_Camera.h"
-
+#include "AI/Asura_AI_Navigation.h"
 #include "Blueprint/Asura_Blueprint.h"
 #include "Blueprint/Asura_Blueprint_System.h"
 #include "Camera/Asura_Camera.h"
@@ -24,9 +24,9 @@
 #include "Inventory/Items/Sniper2_InventoryItem_Weapon.h"
 #include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 #include "Inventory/Sniper2_Inventory_System.h"
-
-
-
+#include "Animation/Asura_Animation_BlendError_LogEntry.h"
+#include "Animation/Asura_AnimationBlend.h"
+#include "Animation/Asura_AnimationController.h"
 static float dbg_fPivotHeightLerpRateCrouchToStand = 10.0f; // data: 0x01A3A0A4
 static float dbg_fPivotHeightLerpRateStandToCrouch = 10.0f; // data: 0x01A3A0A8
 static float dbg_fCoverInterpRate = 2.5f; // data: 0x01A3A0AC
@@ -43,60 +43,60 @@ static float dvs_fSniper2_NearClipSafety_HalfHeight = 0.1f; // data: 0x01A3A0D0
 static float dvs_fSniper2_NearClipSafety_Depth = 0.5f; // data: 0x01A3A0D4
 static float dbg_fDistanceFromHeadToStopAt = 0.3f; // data: 0x01A3A0D8
 static bool dvs_bSniper2_CameraDebug = false; // data: 0x01E681CC
-
-
-
-
-
-
-
-
-
+#include "Animation/Asura_AnimationController_Animation.h"
+#include "Animation/Asura_AnimationController_Group.h"
+#include "Blackboard/Asura_Blackboard.h"
+#include "Collections/Asura_Collection_Map.h"
+#include "Collections/Asura_Collection_SortedVector.h"
+#include "Core/Asura_AABB_Tree.h"
+#include "Core/Asura_KDTree.h"
+#include "Core/Asura_MaterialFlags.h"
+#include "Core/Asura_Spline.h"
 // data: 0x01E681E4
 static Asura_Vector_3 g_xOffsetScaleADS(0.1f, 0.0f, 0.1f);
 static Asura_Vector_3 g_xOffsetScaleThirdPerson(0.5f, 0.0f, 0.5f); // data: 0x01E681F0
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "Core/Asura_TextureManagement.h"
+#include "Core/MetaElements/Asura_MetaTag_ReferenceList.h"
+#include "Core/Threads/Asura_ProducerConsumerQueue.h"
+#include "Entity/Asura_Entity_Property.h"
+#include "Entity/Asura_Entity_StaticMessageBlock.h"
+#include "Entity/Asura_StaticMessage_System.h"
+#include "Entity/Asura_StaticMessageBlock.h"
+#include "Entity/Container/Asura_Container_UID.h"
+#include "Entity/PhysicalObject/Moves/Asura_MoveData.h"
+#include "Entity/PhysicalObject/Moves/Asura_MoveData_OrientationInterpolation.h"
+#include "Entity/PhysicalObject/Moves/Asura_MoveData_PositionInterpolation.h"
+#include "GUIMenu/Asura_GUIMenu_Includes.h"
+#include "Input/Asura_ControlMap.h"
+#include "Input/Asura_ControlMapping_Axis.h"
+#include "Input/Asura_ControlMapping_Combination.h"
+#include "Input/Asura_ControlMapping_CursorSwipe.h"
+#include "Input/Asura_ControlMapping_HoldKey.h"
+#include "Interface/Asura_Cursor.h"
+#include "Mesh/Asura_Mesh.h"
+#include "Mesh/Asura_Mesh_PolygonFlags.h"
+#include "Network/Asura_NetSocket.h"
+#include "Network/Asura_ReliableSocket.h"
+#include "Network/Online/Asura_Chat.h"
+#include "Network/Online/Asura_Lobby.h"
+#include "Physics/Asura_Physics_CCD.h"
+#include "Physics/Asura_Physics_CollisionReport.h"
+#include "Physics/Constraints/Asura_Physics_Constraint.h"
+#include "Physics/Constraints/Asura_Physics_Constraint_List.h"
+#include "Rendering/Asura_DF_Font_Settings.h"
+#include "Rendering/Asura_Font_System.h"
+#include "Rendering/Asura_Overlay_Quad.h"
+#include "Rendering/Asura_Render.h"
+#include "Rendering/Asura_Viewport.h"
+#include "Sound/Asura_Audio_DSP.h"
+#include "Sound/Asura_Audio_System.h"
+#include "Knowledge/KnowledgeSystemTypes/Axon_Knowledge_System_Standard.h"
+#include "Actor/Sniper2_Actor_InputHandler.h"
+#include "Entity/PlayerInfo/Sniper2_PlayerInfo_Stats.h"
+#include "Inventory/Sniper2_Inventory_HashIDs.h"
+#include "Inventory/Sniper2_Inventory_ItemTypes.h"
+#include "Inventory/Sniper2_InventoryItem_Messages.h"
+#include "mesh/Sniper2_PolygonFlags.h"
 
 
 

@@ -9,16 +9,16 @@
 template <typename T1, typename T2, typename T3> class Asura_ConstIterator_List;
 template <typename T1, typename T2, typename T3> class Asura_Iterator_List;
 
-// pdbx: class template explicit specialisation (1 instance in PDB)
+// pdbx: class template (1 instance in PDB)
 template <typename T> class Asura_FunctionSequencerT;
-template <>
+template <typename T>
 // pdbx: 0x26EB, 36 bytes
-class Asura_FunctionSequencerT<void> {
+class Asura_FunctionSequencerT {
 public:
-    template <typename T> class FunctionNode;
-    template <>
-    class FunctionNode<void> {
-        friend class Asura_FunctionSequencerT<void>;
+    template <typename T2> class FunctionNode;
+    template <typename T2>
+    class FunctionNode {
+        friend class Asura_FunctionSequencerT<T>;
     public:
         FunctionNode(unsigned int, const Asura_Callback_Base<void> &);
         void SetDebugInfo(const char *, const char *, unsigned int);
@@ -27,7 +27,7 @@ public:
         bool IsEnabled() const;
         const char *GetFunctionString() const;
         const char *GetReadableString() const;
-        bool operator==(const Asura_FunctionSequencerT<void>::FunctionNode<void> &) const;
+        bool operator==(const FunctionNode<T> &) const;
     private:
         /* 0x0000 */ unsigned int m_uHashID;
         /* 0x0004 */ Asura_Callback_Wrapper<void> m_xCallback;
@@ -45,9 +45,9 @@ public:
         /* 0x0000 */ Asura_Mempool m_xFunctionNodePool;
         /* 0x001C */ Asura_CollectionHelper_AllocationMemPool m_xMempoolHelper;
     };
-    typedef Asura_FunctionSequencerT<void>::FunctionNode<void> TypedFunctionNode;
-    typedef Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> > FunctionNodeCollection;
-    typedef Asura_Iterator_List<Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >,Asura_FunctionSequencerT<void>::FunctionNode<void>,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > > FunctionNodeIterator;
+    typedef FunctionNode<T> TypedFunctionNode;
+    typedef Asura_Collection_LinkedList<FunctionNode<T> > FunctionNodeCollection;
+    typedef Asura_Iterator_List<Asura_Collection_LinkedList<FunctionNode<T> >,FunctionNode<T>,Asura_CollectionNode_DoublyLinkedList_Base<FunctionNode<T> > > FunctionNodeIterator;
     Asura_FunctionSequencerT();
     ~Asura_FunctionSequencerT();
     void AddBefore(unsigned int, const Asura_Callback_Base<void> &, unsigned int, const char *, const char *, unsigned int);
@@ -59,9 +59,9 @@ public:
     void MoveAfter(unsigned int, unsigned int);
     void Execute() const;
     void Reset();
-    typedef Asura_ConstIterator_List<Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >,Asura_FunctionSequencerT<void>::FunctionNode<void>,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > > FunctionNodeConstIterator;
-    Asura_ConstIterator_List<Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >,Asura_FunctionSequencerT<void>::FunctionNode<void>,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > > BeginIteration() const;
-    void ExecuteOne(Asura_ConstIterator_List<Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >,Asura_FunctionSequencerT<void>::FunctionNode<void>,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > > &) const;
+    typedef Asura_ConstIterator_List<Asura_Collection_LinkedList<FunctionNode<T> >,FunctionNode<T>,Asura_CollectionNode_DoublyLinkedList_Base<FunctionNode<T> > > FunctionNodeConstIterator;
+    Asura_ConstIterator_List<Asura_Collection_LinkedList<FunctionNode<T> >,FunctionNode<T>,Asura_CollectionNode_DoublyLinkedList_Base<FunctionNode<T> > > BeginIteration() const;
+    void ExecuteOne(Asura_ConstIterator_List<Asura_Collection_LinkedList<FunctionNode<T> >,FunctionNode<T>,Asura_CollectionNode_DoublyLinkedList_Base<FunctionNode<T> > > &) const;
     void SetFunctionEnabled(unsigned int, bool);
     bool IsFunctionEnabled(unsigned int);
     void OutputToDebugger();
@@ -70,12 +70,12 @@ public:
     void RegisterDVSVariables();
     void UnregisterDVSVariables();
 protected:
-    Asura_Iterator_List<Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >,Asura_FunctionSequencerT<void>::FunctionNode<void>,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > > FindListNodeByHash(unsigned int);
-    /* 0x0000 */ Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> > m_xFunctionSequence;
+    Asura_Iterator_List<Asura_Collection_LinkedList<FunctionNode<T> >,FunctionNode<T>,Asura_CollectionNode_DoublyLinkedList_Base<FunctionNode<T> > > FindListNodeByHash(unsigned int);
+    /* 0x0000 */ Asura_Collection_LinkedList<FunctionNode<T> > m_xFunctionSequence;
     /* 0x0020 */ const wchar_t *m_wszDVSPrefix;
 public:
 protected:
-    static Asura_FunctionSequencerT<void>::StaticInitialisation s_xStaticInitialisation;
+    static StaticInitialisation s_xStaticInitialisation;
 };
 
 // pdbx: 0x26CE, 36 bytes
@@ -111,13 +111,11 @@ public:
 
 
 
-
-
 // match: 0x00CB1FF0
-inline Asura_Iterator_List<Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >,Asura_FunctionSequencerT<void>::FunctionNode<void>,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > > Asura_FunctionSequencerT<void>::FindListNodeByHash(unsigned int uHash)
+template <typename T> inline typename Asura_FunctionSequencerT<T>::FunctionNodeIterator Asura_FunctionSequencerT<T>::FindListNodeByHash(unsigned int uHash)
 {
     Asura_Callback_Void<void> xNullCallback(NULL);
-    Asura_FunctionSequencerT<void>::FunctionNode<void> xNodeToFind(uHash, xNullCallback);
+    FunctionNode<T> xNodeToFind(uHash, xNullCallback);
     return m_xFunctionSequence.FindIterator(xNodeToFind);
 }
 
@@ -133,15 +131,15 @@ inline Asura_Iterator_List<Asura_Collection_LinkedList<Asura_FunctionSequencerT<
 
 
 // match: 0x00CB1B80
-inline void Asura_FunctionSequencerT<void>::FunctionNode<void>::Execute() const { m_xCallback.Execute(); }
+template <typename T> template <typename T2> inline void Asura_FunctionSequencerT<T>::FunctionNode<T2>::Execute() const { m_xCallback.Execute(); }
 // match: 0x00CB1BE0
-inline bool Asura_FunctionSequencerT<void>::FunctionNode<void>::IsEnabled() const { return m_bEnabled; }
+template <typename T> template <typename T2> inline bool Asura_FunctionSequencerT<T>::FunctionNode<T2>::IsEnabled() const { return m_bEnabled; }
 
 // match: 0x00CB2FB0
-inline const char *Asura_FunctionSequencerT<void>::FunctionNode<void>::GetReadableString() const { return m_szReadableString; }
+template <typename T> template <typename T2> inline const char *Asura_FunctionSequencerT<T>::FunctionNode<T2>::GetReadableString() const { return m_szReadableString; }
 
 // match: 0x00CB2FF0
-inline bool Asura_FunctionSequencerT<void>::FunctionNode<void>::operator==(const Asura_FunctionSequencerT<void>::FunctionNode<void> &xOther) const { return m_uHashID == xOther.m_uHashID; }
+template <typename T> template <typename T2> inline bool Asura_FunctionSequencerT<T>::FunctionNode<T2>::operator==(const FunctionNode<T> &xOther) const { return m_uHashID == xOther.m_uHashID; }
 
 
 
@@ -166,12 +164,12 @@ inline bool Asura_FunctionSequencerT<void>::FunctionNode<void>::operator==(const
 
 
 // match: 0x00CB45A0
-inline Asura_FunctionSequencerT<void>::StaticInitialisation::StaticInitialisation()
+template <typename T> inline Asura_FunctionSequencerT<T>::StaticInitialisation::StaticInitialisation()
     : m_xFunctionNodePool(36u, 256u, NULL), m_xMempoolHelper(m_xFunctionNodePool)
 {
 }
 // match: 0x00CB44D0
-inline Asura_CollectionHelper_AllocationMemPool &Asura_FunctionSequencerT<void>::StaticInitialisation::GetMemPoolHelper() { return m_xMempoolHelper; }
+template <typename T> inline Asura_CollectionHelper_AllocationMemPool &Asura_FunctionSequencerT<T>::StaticInitialisation::GetMemPoolHelper() { return m_xMempoolHelper; }
 
 
 
@@ -233,40 +231,55 @@ inline void Asura_FunctionSequencer::AddHead(unsigned int uHash, const Asura_Cal
 
 
 // match: 0x00CB4460
-inline Asura_FunctionSequencerT<void>::Asura_FunctionSequencerT()
-    : m_xFunctionSequence(&Asura_FunctionSequencerT<void>::s_xStaticInitialisation.GetMemPoolHelper()), m_wszDVSPrefix(NULL)
+template <typename T> inline Asura_FunctionSequencerT<T>::Asura_FunctionSequencerT()
+    : m_xFunctionSequence(&Asura_FunctionSequencerT<T>::s_xStaticInitialisation.GetMemPoolHelper()), m_wszDVSPrefix(NULL)
 {
 }
 
 // match: 0x00CB4A50
-inline Asura_FunctionSequencerT<void>::~Asura_FunctionSequencerT()
+template <typename T> inline Asura_FunctionSequencerT<T>::~Asura_FunctionSequencerT()
 {
     UnregisterDVSVariables();
     m_xFunctionSequence.Clear();
 }
-
 // match: 0x014FBEF0
-// stop: incomplete: lifted draft (SIZE)
-inline void Asura_FunctionSequencerT<void>::AddBefore(unsigned int uHash, const Asura_Callback_Base<void> &xCallback, unsigned int uNext, const char *szFunctionString, const char *szReadableString, unsigned int uProfileID)
+
+template <typename T> inline void Asura_FunctionSequencerT<T>::AddBefore(unsigned int uHash, const Asura_Callback_Base<void> &xCallback, unsigned int uNext, const char *szFunctionString, const char *szReadableString, unsigned int uProfileID)
 {
     UnregisterDVSVariables();
-    Asura_FunctionSequencerT<void>::FunctionNode<void> xNodeToAdd(uHash, xCallback);
-    ASURA_ASSERTF(!m_xFunctionSequence.Contains(xNodeToAdd), "Function '%s' already in function sequencer.\n", szReadableString ? szReadableString : "NULL");
-    if (m_xFunctionSequence.Contains(xNodeToAdd)) {
-        return;
-    }
-    Asura_Iterator_List<Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >,Asura_FunctionSequencerT<void>::FunctionNode<void>,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > > xNextNode = FindListNodeByHash(uNext);
+    FunctionNode<T> xNodeToAdd(uHash, xCallback);
+
+    ASURA_ASSERTF(!m_xFunctionSequence.Contains( xNodeToAdd ), "Function '%s' already in function sequencer.\n", szReadableString ? szReadableString : "NULL");
+    if (m_xFunctionSequence.Contains(xNodeToAdd)) { return; }
+
+    Asura_Iterator_List<Asura_Collection_LinkedList<FunctionNode<T> >,FunctionNode<T>,Asura_CollectionNode_DoublyLinkedList_Base<FunctionNode<T> > > xNextNode = FindListNodeByHash(uNext);
     ASURA_ASSERT(xNextNode.IsValid(), "Unable to find existing function to add before.\n");
-    if (!xNextNode.IsValid()) {
-        return;
-    }
+    if (!xNextNode.IsValid()) { return; }
+
     if (m_xFunctionSequence.Insert(xNextNode, xNodeToAdd)) {
+
         xNextNode.GetData().SetDebugInfo(szFunctionString, szReadableString, uProfileID);
+
     } else {
+
         ASURA_ASSERT(false, "Add failed?");
     }
     RegisterDVSVariables();
-} // pdbx: the closing brace's line entry is line 268
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -279,23 +292,38 @@ inline void Asura_FunctionSequencerT<void>::AddBefore(unsigned int uHash, const 
 
 
 // match: 0x00CB1590
-// stop: __LINE__ in the asserts is __LINE__Var in ours, a literal in the target: the original is a member of the class template, not an explicit specialisation
-inline void Asura_FunctionSequencerT<void>::AddHead(unsigned int uHash, const Asura_Callback_Base<void> &xCallback, const char *szFunctionString, const char *szReadableString, unsigned int uProfileID)
+
+template <typename T> inline void Asura_FunctionSequencerT<T>::AddHead(unsigned int uHash, const Asura_Callback_Base<void> &xCallback, const char *szFunctionString, const char *szReadableString, unsigned int uProfileID)
 {
     UnregisterDVSVariables();
-    Asura_FunctionSequencerT<void>::FunctionNode<void> xNodeToAdd(uHash, xCallback);
-    ASURA_ASSERTF(!m_xFunctionSequence.Contains(xNodeToAdd), "Function '%s' already in function sequencer.\n", szReadableString ? szReadableString : "NULL");
-    if (m_xFunctionSequence.Contains(xNodeToAdd)) {
-        return;
-    }
-    Asura_Iterator_List<Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >,Asura_FunctionSequencerT<void>::FunctionNode<void>,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > > xAddedNode = m_xFunctionSequence.GetBegin();
+    FunctionNode<T> xNodeToAdd(uHash, xCallback);
+    ASURA_ASSERTF(!m_xFunctionSequence.Contains( xNodeToAdd ), "Function '%s' already in function sequencer.\n", szReadableString ? szReadableString : "NULL");
+
+    if (m_xFunctionSequence.Contains(xNodeToAdd)) { return; }
+
+    Asura_Iterator_List<Asura_Collection_LinkedList<FunctionNode<T> >,FunctionNode<T>,Asura_CollectionNode_DoublyLinkedList_Base<FunctionNode<T> > > xAddedNode = m_xFunctionSequence.GetBegin();
+
     if (m_xFunctionSequence.Insert(xAddedNode, xNodeToAdd)) {
+
         xAddedNode.GetData().SetDebugInfo(szFunctionString, szReadableString, uProfileID);
+
     } else {
+
         ASURA_ASSERT(false, "PushFront failed?");
     }
     RegisterDVSVariables();
-} // pdbx: the closing brace's line entry is line 315
+}
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -309,18 +337,18 @@ inline void Asura_FunctionSequencerT<void>::AddHead(unsigned int uHash, const As
 
 
 // match: 0x014FC4C0
-// stop: incomplete: lifted draft (SIZE)
-inline void Asura_FunctionSequencerT<void>::Remove(unsigned int uHash)
+
+template <typename T> inline void Asura_FunctionSequencerT<T>::Remove(unsigned int uHash)
 {
     UnregisterDVSVariables();
-    Asura_Iterator_List<Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >,Asura_FunctionSequencerT<void>::FunctionNode<void>,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > > xNodeToRemove = FindListNodeByHash(uHash);
+    Asura_Iterator_List<Asura_Collection_LinkedList<FunctionNode<T> >,FunctionNode<T>,Asura_CollectionNode_DoublyLinkedList_Base<FunctionNode<T> > > xNodeToRemove = FindListNodeByHash(uHash);
     ASURA_ASSERT(xNodeToRemove.IsValid(), "Function not in list. Unable to remove.\n");
-    if (!xNodeToRemove.IsValid()) {
-        return;
-    }
+    if (!xNodeToRemove.IsValid()) { return; }
+
     m_xFunctionSequence.Erase(xNodeToRemove);
     RegisterDVSVariables();
-} // pdbx: the closing brace's line entry is line 350
+}
+
 
 
 
@@ -337,55 +365,27 @@ inline void Asura_FunctionSequencerT<void>::Remove(unsigned int uHash)
 
 
 // match: 0x014ED270
-// stop: __LINE__ in the asserts is __LINE__Var in ours, a literal in the target: the original is a member of the class template, not an explicit specialisation
-inline void Asura_FunctionSequencerT<void>::MoveAfter(unsigned int uMove, unsigned int uPrev)
+
+template <typename T> inline void Asura_FunctionSequencerT<T>::MoveAfter(unsigned int uMove, unsigned int uPrev)
 {
     UnregisterDVSVariables();
-    Asura_Iterator_List<Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >,Asura_FunctionSequencerT<void>::FunctionNode<void>,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > > xEltToMove = FindListNodeByHash(uMove);
-    Asura_Iterator_List<Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >,Asura_FunctionSequencerT<void>::FunctionNode<void>,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > > xEltToMoveAfter = FindListNodeByHash(uPrev);
+    Asura_Iterator_List<Asura_Collection_LinkedList<FunctionNode<T> >,FunctionNode<T>,Asura_CollectionNode_DoublyLinkedList_Base<FunctionNode<T> > > xEltToMove = FindListNodeByHash(uMove);
+    Asura_Iterator_List<Asura_Collection_LinkedList<FunctionNode<T> >,FunctionNode<T>,Asura_CollectionNode_DoublyLinkedList_Base<FunctionNode<T> > > xEltToMoveAfter = FindListNodeByHash(uPrev);
 
     ASURA_ASSERT(xEltToMove.IsValid() && xEltToMoveAfter.IsValid(), "Unable to move function, as one or more of the functions specified are not in the list.\n");
-    if (xEltToMove.IsValid()) {
-        if (!xEltToMoveAfter.IsValid()) {
-            return;
-        }
-        Asura_FunctionSequencerT<void>::FunctionNode<void> xToReAdd(xEltToMove.GetData());
-        m_xFunctionSequence.Erase(xEltToMove);
-        xEltToMoveAfter.Next();
-        m_xFunctionSequence.Insert(xEltToMoveAfter, xToReAdd);
-        RegisterDVSVariables();
-    }
-} // pdbx: the closing brace's line entry is line 383
+    if (!xEltToMove.IsValid() || !xEltToMoveAfter.IsValid()) { return; }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x00CB1CD0
-inline void Asura_FunctionSequencerT<void>::Reset()
-{
-    UnregisterDVSVariables();
-    m_xFunctionSequence.Clear();
+    FunctionNode<T> xToReAdd(xEltToMove.GetData());
+    m_xFunctionSequence.Erase(xEltToMove);
+    xEltToMoveAfter.Next();
+    m_xFunctionSequence.Insert(xEltToMoveAfter, xToReAdd);
+    RegisterDVSVariables();
 }
 
-
-
 // match: 0x00CB1A40
-inline void Asura_FunctionSequencerT<void>::Execute() const
+template <typename T> inline void Asura_FunctionSequencerT<T>::Execute() const
 {
-    Asura_ConstIterator_List<Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >,Asura_FunctionSequencerT<void>::FunctionNode<void>,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > > xIt = m_xFunctionSequence.BeginIteration();
+    Asura_ConstIterator_List<Asura_Collection_LinkedList<FunctionNode<T> >,FunctionNode<T>,Asura_CollectionNode_DoublyLinkedList_Base<FunctionNode<T> > > xIt = m_xFunctionSequence.BeginIteration();
     while (!xIt.IsDone()) {
 
         if (xIt.GetData().IsEnabled()) {
@@ -400,6 +400,34 @@ inline void Asura_FunctionSequencerT<void>::Execute() const
         xIt.Next();
     }
 }
+
+// match: 0x00CB1CD0
+template <typename T> inline void Asura_FunctionSequencerT<T>::Reset()
+{
+    UnregisterDVSVariables();
+    m_xFunctionSequence.Clear();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -417,9 +445,9 @@ inline void Asura_FunctionSequencerT<void>::Execute() const
 
 
 // match: 0x00CB1D30
-inline void Asura_FunctionSequencerT<void>::SetFunctionEnabled(unsigned int uHash, bool bEnable)
+template <typename T> inline void Asura_FunctionSequencerT<T>::SetFunctionEnabled(unsigned int uHash, bool bEnable)
 {
-    Asura_Iterator_List<Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >,Asura_FunctionSequencerT<void>::FunctionNode<void>,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > > xNode = FindListNodeByHash(uHash);
+    Asura_Iterator_List<Asura_Collection_LinkedList<FunctionNode<T> >,FunctionNode<T>,Asura_CollectionNode_DoublyLinkedList_Base<FunctionNode<T> > > xNode = FindListNodeByHash(uHash);
     if (xNode.IsValid()) {
 
         xNode.GetData().SetEnabled(bEnable);
@@ -427,9 +455,9 @@ inline void Asura_FunctionSequencerT<void>::SetFunctionEnabled(unsigned int uHas
 }
 
 // match: 0x00D8D240
-inline bool Asura_FunctionSequencerT<void>::IsFunctionEnabled(unsigned int uHash)
+template <typename T> inline bool Asura_FunctionSequencerT<T>::IsFunctionEnabled(unsigned int uHash)
 {
-    Asura_Iterator_List<Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >,Asura_FunctionSequencerT<void>::FunctionNode<void>,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > > xNode = FindListNodeByHash(uHash);
+    Asura_Iterator_List<Asura_Collection_LinkedList<FunctionNode<T> >,FunctionNode<T>,Asura_CollectionNode_DoublyLinkedList_Base<FunctionNode<T> > > xNode = FindListNodeByHash(uHash);
     if (xNode.IsValid()) {
 
         return xNode.GetData().IsEnabled();
@@ -446,16 +474,16 @@ static inline void GenerateDVSName(wchar_t *wszDVSName, const unsigned int uNumb
 }
 
 // match: 0x00CB24A0
-inline void Asura_FunctionSequencerT<void>::RegisterDVSVariables()
+template <typename T> inline void Asura_FunctionSequencerT<T>::RegisterDVSVariables()
 {
     if (m_wszDVSPrefix == NULL) {
         return;
     }
-    Asura_Iterator_List<Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >,Asura_FunctionSequencerT<void>::FunctionNode<void>,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > > xIt = m_xFunctionSequence.BeginIteration();
+    Asura_Iterator_List<Asura_Collection_LinkedList<FunctionNode<T> >,FunctionNode<T>,Asura_CollectionNode_DoublyLinkedList_Base<FunctionNode<T> > > xIt = m_xFunctionSequence.BeginIteration();
     unsigned int uCounter = 1u;
     while (!xIt.IsDone()) {
         Asura_CommandConsole_Restrictions xRestrict(2u);
-        Asura_FunctionSequencerT<void>::FunctionNode<void> &xNode = xIt.GetData();
+        FunctionNode<T> &xNode = xIt.GetData();
         wchar_t wszName[256];
         GenerateDVSName(wszName, uCounter++, m_wszDVSPrefix, xNode.GetReadableString());
         Asura_CommandConsole::VarBase &xVar = Asura_CommandConsole::AddVar(wszName, &xNode.m_bEnabled);
@@ -482,20 +510,24 @@ inline void Asura_FunctionSequencerT<void>::RegisterDVSVariables()
 
 
 
+
+
+
+
 // match: 0x00CB1E60
-inline void Asura_FunctionSequencerT<void>::SetDVSEntryReadOnly(unsigned int uHash)
+template <typename T> inline void Asura_FunctionSequencerT<T>::SetDVSEntryReadOnly(unsigned int uHash)
 {
     UnregisterDVSVariables();
-    Asura_Iterator_List<Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >,Asura_FunctionSequencerT<void>::FunctionNode<void>,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > > xNodeIt = FindListNodeByHash(uHash);
+    Asura_Iterator_List<Asura_Collection_LinkedList<FunctionNode<T> >,FunctionNode<T>,Asura_CollectionNode_DoublyLinkedList_Base<FunctionNode<T> > > xNodeIt = FindListNodeByHash(uHash);
     if (xNodeIt.IsValid()) {
 
         xNodeIt.GetData().m_bDVSReadOnly = true;
 
     }
     RegisterDVSVariables();
-} // pdbx: the closing brace's line entry is line 527
+}
 // match: 0x00CB1DF0
-inline void Asura_FunctionSequencerT<void>::SetDVSPrefix(const wchar_t *wszDVSPrefix)
+template <typename T> inline void Asura_FunctionSequencerT<T>::SetDVSPrefix(const wchar_t *wszDVSPrefix)
 {
     UnregisterDVSVariables();
     m_wszDVSPrefix = wszDVSPrefix;
@@ -521,14 +553,14 @@ inline void Asura_FunctionSequencerT<void>::SetDVSPrefix(const wchar_t *wszDVSPr
 
 
 // match: 0x00CB2E10
-inline Asura_FunctionSequencerT<void>::FunctionNode<void>::FunctionNode(unsigned int uHashID, const Asura_Callback_Base<void> &xCallback)
+template <typename T> template <typename T2> inline Asura_FunctionSequencerT<T>::FunctionNode<T2>::FunctionNode(unsigned int uHashID, const Asura_Callback_Base<void> &xCallback)
     : m_uHashID(uHashID), m_xCallback(xCallback), m_szFunctionString(NULL), m_szReadableString(NULL), m_uProfileID(0u), m_bDVSReadOnly(false), m_bEnabled(true)
 {
 }
 
 
 // match: 0x00CB2EB0
-inline void Asura_FunctionSequencerT<void>::FunctionNode<void>::SetDebugInfo(const char *szFunctionString, const char *szReadableString, unsigned int uProfileID)
+template <typename T> template <typename T2> inline void Asura_FunctionSequencerT<T>::FunctionNode<T2>::SetDebugInfo(const char *szFunctionString, const char *szReadableString, unsigned int uProfileID)
 {
 
     m_szFunctionString = szFunctionString;
