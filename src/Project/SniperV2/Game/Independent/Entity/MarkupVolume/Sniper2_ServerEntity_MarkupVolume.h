@@ -24,7 +24,7 @@ class Asura_Volume;
 
 
 
-// pdbx: 0x14A55, 64 bytes, vtable 0x019F0168
+// vtable: 0x019F0168
 class Sniper2_ServerEntity_MarkupVolume : public Asura_Entity_Server {
 public:
     enum {

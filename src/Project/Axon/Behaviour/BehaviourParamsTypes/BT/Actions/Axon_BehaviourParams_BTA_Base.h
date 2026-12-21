@@ -5,7 +5,7 @@
 class Asura_Chunk_Stream;
 
 // guess: Axon_BehaviourParams_BTA_Base: out-of-line functions in Axon_BehaviourParams_BTA_Base.cpp (4)
-// pdbx: 0x78C8, 32 bytes, vtable 0x01A1C8F8
+// vtable: 0x01A1C8F8
 class Axon_BehaviourParams_BTA_Base : public Axon_BehaviourParams_BT_Base {
 public:
     typedef Axon_BehaviourParams_BT_Base PARENT;

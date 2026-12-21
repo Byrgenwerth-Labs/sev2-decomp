@@ -1,10 +1,10 @@
 #pragma once
 
 #include "Entity/Asura_Entity.h"
-
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
-
+// vtable: 0x019644C0
+// vtable: 0x01964530
 // pdbx: 0xFBEF, 48 bytes
 class Asura_ClientEntity_ActorController : public Asura_Entity_Client {
 public:

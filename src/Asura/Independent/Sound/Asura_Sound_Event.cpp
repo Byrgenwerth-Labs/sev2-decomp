@@ -130,8 +130,8 @@ void Asura_Sound_Event::FillInPlayParams(Asura_Sound_PlayParams &xParams) const
 
 
 
+
 // match: 0x011B3940
-// stop: CRC relocation CRC 0x19CD7F8C vs 0x34924400 (data CRC and all instructions/referents match; ucIgnore scope numbers across switch cases)
 const Asura_Sound_Playable *Asura_Sound_Event::GetPlayableSound() const
 {
     unsigned int uNumPlayables = m_xPlayableList.Size();
@@ -145,15 +145,15 @@ const Asura_Sound_Playable *Asura_Sound_Event::GetPlayableSound() const
     }
 
     switch (m_ePlaybackType) {
-    case ASURA_PT_ALLSEQUENTIAL:
+    case ASURA_PT_ALLSEQUENTIAL: {
         m_uLastPlayedItem = 0;
-        break;
-    case ASURA_PT_ONEBYONE:
+        break; }
+    case ASURA_PT_ONEBYONE: {
         m_uLastPlayedItem = (m_uLastPlayedItem + 1) % uNumPlayables;
-        break;
-    case ASURA_PT_RANDOM:
+        break; }
+    case ASURA_PT_RANDOM: {
         m_uLastPlayedItem = Asura_Random::GetIntU(0, uNumPlayables - 1);
-        break;
+        break; }
     case ASURA_PT_CDPLAYERRANDOM:
         {
 
@@ -188,7 +188,7 @@ const Asura_Sound_Playable *Asura_Sound_Event::GetPlayableSound() const
             }
         }
         break;
-    default:
+    default: {
 
 
 
@@ -200,7 +200,7 @@ const Asura_Sound_Playable *Asura_Sound_Event::GetPlayableSound() const
 
         ASURA_ASSERT(false, "function not valid for this playback type");
         m_uLastPlayedItem = 0;
-        break;
+        break; }
     }
 
     return m_xPlayableList[m_uLastPlayedItem];

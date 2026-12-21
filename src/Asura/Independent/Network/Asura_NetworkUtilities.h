@@ -8,7 +8,7 @@ class Asura_NetSocket;
 class Asura_ReliableSocket_Client;
 class Asura_ReliableSocket_Listener;
 
-// pdbx: 0x9AB2, 4 bytes, vtable 0x019864B4
+// vtable: 0x019864B4
 class Asura_NetworkUtilities {
     friend class Asura_NetPlayerID;
 public:

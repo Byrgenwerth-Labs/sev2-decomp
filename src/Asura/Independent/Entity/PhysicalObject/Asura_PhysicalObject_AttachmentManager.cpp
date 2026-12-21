@@ -51,7 +51,7 @@
 
 
 
-// pdbx: 0x1F7B8, 12 bytes, vtable 0x01951F84
+// vtable: 0x01951F84
 class Asura_PhysicalObject_AttachmentManager_BlueprintEnumerator_Group : public Asura_Blueprint_ParameterEnumerator_ByHash
 {
 public:
@@ -557,8 +557,8 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGrou
 
 
 
+
 // match: 0x00E20940
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::DestroyAttachments()
 {
     Asura_HashTable_It<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment> xIt(&m_xAttachments);

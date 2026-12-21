@@ -4,7 +4,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x7E19, 32 bytes, vtable 0x01A1CD5C
+// vtable: 0x01A1CD5C
 class Axon_BehaviourParams_BTA_Dbg_Breakpoint : public Axon_BehaviourParams_BTA_Base {
 public:
     typedef Axon_BehaviourParams_BTA_Base PARENT;

@@ -7,9 +7,9 @@ class Asura_Chunk_Stream;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
-
+// vtable: 0x019ECE18
 // guess: Sniper2_ServerNode_GS2Attractor: out-of-line functions in Sniper2_ServerNode_GS2Attractor.cpp (8)
-// pdbx: 0x15575, 168 bytes, vtable 0x019ECD78
+// vtable: 0x019ECD78
 #pragma warning(push)
 #pragma warning(disable : 4250)
 class Sniper2_ServerNode_GS2Attractor : public Sniper2_ServerNode_GS2Node, public Asura_ServerNode_GS2Attractor {

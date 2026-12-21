@@ -4,7 +4,7 @@
 
 class Asura_Lobby_Player;
 
-// pdbx: 0x1D301, 4 bytes, vtable 0x01991390
+// vtable: 0x01991390
 class Asura_LAN_FriendsList : public Asura_FriendsList {
 public:
     // match: 0x010C4550

@@ -6,7 +6,7 @@
 
 class Asura_LightShaft;
 class Asura_Message;
-
+// vtable: 0x0194BF98
 // vtable: 0x0194C008
 class Asura_ClientEntity_LightShaft : public Asura_Entity_Client {
 public:

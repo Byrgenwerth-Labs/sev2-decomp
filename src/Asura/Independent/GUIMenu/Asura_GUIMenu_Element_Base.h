@@ -25,7 +25,7 @@ struct Asura_GUIMenu_UV_Set {
     /* 0x0008 */ Asura_GUIMenu_UV xUV1;
 };
 
-// pdbx: 0x24943, 176 bytes, vtable 0x01969C18
+// vtable: 0x01969C18
 class Asura_GUIMenu_Element_Base : public Asura_GUIMenu_Root {
 public:
     enum Asura_GUIMenu_Overide_Element_Base_Type_Deprecated {

@@ -9,7 +9,7 @@ template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Asura_NetMsg;
 
-// pdbx: 0x24DB2, 140 bytes, vtable 0x019DD838
+// vtable: 0x019DD838
 class Sniper2_ServerEntity_SearchTrigger : public Sniper2_ServerEntity_InteractionTrigger {
 public:
     typedef Sniper2_ServerEntity_InteractionTrigger PARENT;

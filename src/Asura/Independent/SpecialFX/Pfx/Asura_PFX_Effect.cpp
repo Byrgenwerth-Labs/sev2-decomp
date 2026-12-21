@@ -1677,31 +1677,31 @@ bool Asura_PFX_Effect::GetGravityPosition(Asura_Vector_3 *pxPosition) const
 
 
 
+
 // match: 0x011F1090
-// stop: bytes and referents identical (data CRC 0xA8C4388E); reloc CRC 0xD79A2E7E vs 0x72869BBE (switch/ucIgnore label numbering)
 void Asura_PFX_Effect::ProcessDeferredCommand(ASURA_PFX_DEFERRED_COMMAND_ID eCommand)
 {
     switch (eCommand) {
     case ASURA_PFX_DEFERRED_INVALID:
-    case ASURA_PFX_DEFERRED_CREATE:
+    case ASURA_PFX_DEFERRED_CREATE: {
 
 
         ASURA_ASSERT(false, "Invalid PFX command id");
-        break;
-    case ASURA_PFX_DEFERRED_START:
+        break; }
+    case ASURA_PFX_DEFERRED_START: {
         Start();
-        break;
+        break; }
     case ASURA_PFX_DEFERRED_STOP:
-    case ASURA_PFX_DEFERRED_STOP_IMMEDIATE:
+    case ASURA_PFX_DEFERRED_STOP_IMMEDIATE: {
         Stop(eCommand == ASURA_PFX_DEFERRED_STOP_IMMEDIATE);
-        break;
-    case ASURA_PFX_DEFERRED_DESTROY:
+        break; }
+    case ASURA_PFX_DEFERRED_DESTROY: {
         Destroy();
-        break;
+        break; }
     case ASURA_PFX_DEFERRED_INVISIBLE_BY_ATTACHMENT:
-    case ASURA_PFX_DEFERRED_VISIBLE_BY_ATTACHMENT:
+    case ASURA_PFX_DEFERRED_VISIBLE_BY_ATTACHMENT: {
         SetInvisibleByAttachment(eCommand == ASURA_PFX_DEFERRED_INVISIBLE_BY_ATTACHMENT);
-        break;
+        break; }
     }
 }
 

@@ -9,7 +9,7 @@ class Asura_Message;
 class Asura_Quat;
 class Asura_Vector_3;
 
-// pdbx: 0x12464, 76 bytes, vtable 0x019EFF88
+// vtable: 0x019EFF88
 class Sniper2_ServerEntity_GhostImage : public Asura_Entity_Server {
 public:
     Sniper2_ServerEntity_GhostImage(unsigned short uClassification, unsigned int uGuid);

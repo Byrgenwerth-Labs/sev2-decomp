@@ -2,14 +2,14 @@
 
 #include "Entity/Asura_Entity_Renderable.h"
 #include "Entity/Objective/Asura_ServerEntity_Objective.h"
-
 class Asura_Chunk_Memory_Stream;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 template <typename T> class Asura_List;
 class Asura_Message;
 class Asura_Vector_3;
-
+// vtable: 0x0194F368
+// vtable: 0x0194F3D8
 // pdbx: 0x11B78, 200 bytes
 class Asura_ClientEntity_Objective : public Asura_Entity_Renderable {
 public:

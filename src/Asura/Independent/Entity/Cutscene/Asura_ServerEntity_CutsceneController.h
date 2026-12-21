@@ -26,7 +26,7 @@ class Asura_String;
 
 
 
-// pdbx: 0x1065C, 64 bytes, vtable 0x0194A310
+// vtable: 0x0194A310
 class Asura_ServerEntity_CutsceneController : public Asura_Entity_Server {
 public:
     Asura_ServerEntity_CutsceneController(unsigned short usClassification, const Asura_String &cutsceneName, unsigned int guid);

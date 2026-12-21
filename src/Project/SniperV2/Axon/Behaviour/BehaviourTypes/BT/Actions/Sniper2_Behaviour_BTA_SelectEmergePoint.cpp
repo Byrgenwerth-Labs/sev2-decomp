@@ -136,8 +136,8 @@ bool Sniper2_Behaviour_BTA_SelectEmergePoint::Activate()
     return bOk;
 }
 
+
 // match: 0x01494220
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Behaviour_BTA_SelectEmergePoint::SelectEmergePoint()
 {
     Sniper2_ServerNode_Coverpoint *pxCoverPoint = static_cast<Sniper2_ServerNode_Coverpoint *>(Asura_ServerNode_Coverpoint::FindEntity(m_uCoverNodeGuid));

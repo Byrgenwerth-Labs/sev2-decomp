@@ -21,7 +21,7 @@ class Sniper2_Knowledge;
 class Sniper2_Knowledge_System_Vehicle;
 class Sniper2_ServerEntity_Vehicle;
 
-// pdbx: 0xD505, 520 bytes, vtable 0x019C9D90
+// vtable: 0x019C9D90
 class Sniper2_Brain_Vehicle : public Axon_Brain {
 public:
     typedef Axon_Brain PARENT;

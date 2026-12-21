@@ -9,7 +9,8 @@ class Asura_Entity;
 class Asura_Message;
 class Asura_Message_FMVController_ClientCreate;
 class Asura_VideoToTexture;
-
+// vtable: 0x01963C00
+// vtable: 0x01963C70
 // pdbx: 0x1E42B, 88 bytes
 class Asura_ClientEntity_FMVController : public Asura_ClientEntity_Activatable {
     friend class Asura_ServerEntity_FMVController;

@@ -8,7 +8,7 @@ class Asura_PFX_Volume;
 template <typename T> class Asura_Spline;
 class Asura_Vector_3;
 
-// pdbx: 0x13B38, 144 bytes, vtable 0x01A0055C
+// vtable: 0x01A0055C
 class Sniper2_GlintPFX_Particle_Source : public Asura_PFX_Particle_Source {
 public:
     typedef Asura_PFX_Particle_Source PARENT;

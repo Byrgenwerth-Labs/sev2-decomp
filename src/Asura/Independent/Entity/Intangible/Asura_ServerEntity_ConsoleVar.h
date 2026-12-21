@@ -8,7 +8,7 @@ class Asura_Chunk_Stream;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 
-// pdbx: 0x1FBC1, 56 bytes, vtable 0x0194B4C0
+// vtable: 0x0194B4C0
 class Asura_ServerEntity_ConsoleVar : public Asura_Entity_Server {
 public:
     enum FLAGS {

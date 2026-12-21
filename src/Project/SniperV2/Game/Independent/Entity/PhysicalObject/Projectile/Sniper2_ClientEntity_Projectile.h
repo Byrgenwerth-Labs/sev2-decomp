@@ -1,11 +1,11 @@
 #pragma once
 
 #include "Entity/PhysicalObject/Sniper2_ClientEntity_PhysicalObject.h"
-
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Sniper2_Message_ProjectileClientUpdate;
-
+// vtable: 0x019E6748
+// vtable: 0x019E6800
 // vtable: 0x019E6870
 class Sniper2_ClientEntity_Projectile : public Sniper2_ClientEntity_PhysicalObject {
 public:

@@ -4,7 +4,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x5752, 36 bytes, vtable 0x01A21ABC
+// vtable: 0x01A21ABC
 class Axon_BehaviourParams_BTM_Parallel : public Axon_BehaviourParams_BTM_Base {
 public:
     typedef Axon_BehaviourParams_BTM_Base PARENT;

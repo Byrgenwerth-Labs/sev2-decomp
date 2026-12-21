@@ -248,8 +248,8 @@ unsigned short Sniper2_Font_System::GetTileOrStringIndexForIconCharMap(const wch
 
 
 
+
 // match: 0x01690160
-// stop: relocation CRC 0xF373BD54 vs 0xB53593FE (data CRC and all instructions/referents identical; ucIgnore scope / $LN numbering)
 unsigned short Sniper2_Font_System::GetKeyIDFromCharMap(unsigned short uCharMap, unsigned int &uCurrentControllerIndex, ASURA_CONTROL_MAPPING_TYPES &eControlType, bool &bIsAxis)
 {
 
@@ -260,52 +260,52 @@ unsigned short Sniper2_Font_System::GetKeyIDFromCharMap(unsigned short uCharMap,
         if (pxAsuraSideMenuMap != NULL) {
             unsigned int uControlID = Asura_GUIMenu_System::ASURA_GUIMENU_CONTROL_ACCEPT;
             switch (uCharMap) {
-            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_ACCEPT:
+            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_ACCEPT: {
                 uControlID = Asura_GUIMenu_System::ASURA_GUIMENU_CONTROL_ACCEPT;
-                break;
-            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_CANCEL:
+                break; }
+            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_CANCEL: {
                 uControlID = Asura_GUIMenu_System::ASURA_GUIMENU_CONTROL_CANCEL;
-                break;
-            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_UP:
+                break; }
+            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_UP: {
                 uControlID = Asura_GUIMenu_System::ASURA_GUIMENU_CONTROL_UP;
-                break;
-            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_DOWN:
+                break; }
+            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_DOWN: {
                 uControlID = Asura_GUIMenu_System::ASURA_GUIMENU_CONTROL_DOWN;
-                break;
-            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_LEFT:
+                break; }
+            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_LEFT: {
                 uControlID = Asura_GUIMenu_System::ASURA_GUIMENU_CONTROL_LEFT;
-                break;
-            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_RIGHT:
+                break; }
+            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_RIGHT: {
                 uControlID = Asura_GUIMenu_System::ASURA_GUIMENU_CONTROL_RIGHT;
-                break;
-            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_ALTACCEPT_1:
+                break; }
+            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_ALTACCEPT_1: {
                 uControlID = Asura_GUIMenu_System::ASURA_GUIMENU_CONTROL_ALT_ACCEPT1;
-                break;
-            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_ALTACCEPT_2:
+                break; }
+            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_ALTACCEPT_2: {
                 uControlID = Asura_GUIMenu_System::ASURA_GUIMENU_CONTROL_ALT_ACCEPT2;
-                break;
-            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_ALTACCEPT_3:
+                break; }
+            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_ALTACCEPT_3: {
                 uControlID = Asura_GUIMenu_System::ASURA_GUIMENU_CONTROL_ALT_ACCEPT3;
-                break;
-            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_ALTACCEPT_4:
+                break; }
+            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_ALTACCEPT_4: {
                 uControlID = Asura_GUIMenu_System::ASURA_GUIMENU_CONTROL_ALT_ACCEPT4;
-                break;
-            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_ALTACCEPT_5:
+                break; }
+            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_ALTACCEPT_5: {
                 uControlID = Asura_GUIMenu_System::ASURA_GUIMENU_CONTROL_ALT_ACCEPT5;
-                break;
-            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_ALTACCEPT_6:
+                break; }
+            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_ALTACCEPT_6: {
                 uControlID = Asura_GUIMenu_System::ASURA_GUIMENU_CONTROL_ALT_ACCEPT6;
-                break;
-            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_ALTACCEPT_7:
+                break; }
+            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_ALTACCEPT_7: {
                 uControlID = Asura_GUIMenu_System::ASURA_GUIMENU_CONTROL_ALT_ACCEPT7;
-                break;
-            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_ALTACCEPT_8:
+                break; }
+            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_ALTACCEPT_8: {
                 uControlID = Asura_GUIMenu_System::ASURA_GUIMENU_CONTROL_ALT_ACCEPT8;
-                break;
-            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_ALTACCEPT_9:
+                break; }
+            case SNIPER2_FONTSYSTEM_MAPPING_FOR_MENU_NAVIGATION_ALTACCEPT_9: {
                 uControlID = Asura_GUIMenu_System::ASURA_GUIMENU_CONTROL_ALT_ACCEPT9;
-                break;
-            default:
+                break; }
+            default: {
 
 
 
@@ -342,7 +342,7 @@ unsigned short Sniper2_Font_System::GetKeyIDFromCharMap(unsigned short uCharMap,
 
 
                 ASURA_ASSERT(0, "The current char map relates to a menu control yet the correct keyid cannot be located");
-                break;
+                break; }
             }
 
             const Asura_ControlMapping *pxAsuraSideMapping = Sniper2_Settings::GetMenuControlMapping(uControlID, uCurrentControllerIndex);

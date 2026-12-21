@@ -177,7 +177,7 @@ protected:
     int m_iCallback;
 };
 
-
+// vtable: 0x019C024C
 // vtable: 0x019C023C
 template<class T, class P>
 class CCallResult : private CCallbackBase {

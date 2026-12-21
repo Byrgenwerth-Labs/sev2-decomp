@@ -10,7 +10,7 @@ class Asura_Ent_Prop_Enumerator;
 class Asura_Entity;
 class Asura_Message;
 
-// pdbx: 0x1E15E, 52 bytes, vtable 0x01957860
+// vtable: 0x01957860
 class Asura_ServerEntity_CountedTrigger : public Asura_ServerEntity_Trigger {
 public:
     typedef Asura_ServerEntity_Trigger PARENT;

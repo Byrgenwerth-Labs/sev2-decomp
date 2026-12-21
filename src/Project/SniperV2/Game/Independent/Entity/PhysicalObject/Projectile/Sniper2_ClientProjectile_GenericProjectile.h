@@ -1,7 +1,6 @@
 #pragma once
 
 #include "Entity/PhysicalObject/Projectile/Sniper2_ClientEntity_Projectile.h"
-
 class Asura_Animation;
 class Asura_AnimationAttachment;
 class Asura_AnimationAttachment_ClientContainerInstance;
@@ -13,7 +12,8 @@ class Asura_Vector_3;
 class Sniper2_GenericProjectileData;
 class Sniper2_Message_GenericProjectileClientUpdate;
 class Sniper2_Message_ProjectileClientUpdate;
-
+// vtable: 0x019E6A48
+// vtable: 0x019E6B00
 // vtable: 0x019E6B70
 class Sniper2_ClientProjectile_GenericProjectile : public Sniper2_ClientEntity_Projectile {
 public:

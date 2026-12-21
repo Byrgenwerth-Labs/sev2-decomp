@@ -10,7 +10,7 @@ enum Asura_IKChain_Type {
     ASURA_IKCHAIN_TAIL = 2,
     ASURA_IKCHAIN_NUMTYPES = 3
 };
-
+// vtable: 0x019235D4
 class Asura_Animation_IK_Template_Chain {
 public:
     Asura_Animation_IK_Template_Chain();

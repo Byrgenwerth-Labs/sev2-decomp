@@ -10,7 +10,7 @@ class Asura_Message;
 struct Asura_TemplateEntityMessage;
 class Asura_Vector_3;
 
-// pdbx: 0x1E03A, 128 bytes, vtable 0x01956120
+// vtable: 0x01956120
 class Asura_ServerEntity_Template : public Asura_Entity_Server {
 public:
     typedef Asura_Entity_Server PARENT;

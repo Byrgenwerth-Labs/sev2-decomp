@@ -175,8 +175,8 @@ protected:
 
 
 
-
-
+// vtable: 0x019C69B4
+// vtable: 0x019C6AC4
 // pdbx: class template (2 instances in PDB)
 template <typename T1, typename T2>
 class Sniper2_Move_Desc : public Sniper2_Move_DescNode {

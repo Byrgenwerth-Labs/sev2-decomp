@@ -7,7 +7,7 @@ class Asura_Vector_2;
 class Axon_Brain;
 
 // guess: Axon_Behaviour_BTA_MoveTo: out-of-line functions in Axon_Behaviour_BTA_MoveTo.cpp (10)
-// pdbx: 0x50F3, 84 bytes, vtable 0x01A154A8
+// vtable: 0x01A154A8
 class Axon_Behaviour_BTA_MoveTo : public Axon_Behaviour_BTA_Base {
 public:
     enum State {

@@ -3,14 +3,14 @@
 #include "Core/Sniper2_Settings.h"
 #include "Entity/ActorController/Asura_ClientEntity_ActorController.h"
 #include "Multiplayer/Sniper2_Multiplayer_GameMessageSystem.h"
-
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Sniper2_Message_PlayerInfo_ClientCreate;
 class Sniper2_Message_PlayerInfo_ClientUpdate;
 class Sniper2_PlayerInfo_Stats;
-
+// vtable: 0x019ED9F8
+// vtable: 0x019EDA68
 // pdbx: 0x249A7, 176 bytes
 class Sniper2_ClientEntity_PlayerInfo : public Asura_ClientEntity_ActorController {
 public:

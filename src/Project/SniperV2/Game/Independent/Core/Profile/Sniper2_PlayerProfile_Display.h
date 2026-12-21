@@ -1,7 +1,7 @@
 #pragma once
 
 class Asura_Chunk_Stream;
-
+// vtable: 0x019DA6F8
 class Sniper2_DisplaySettings {
 public:
     Sniper2_DisplaySettings();

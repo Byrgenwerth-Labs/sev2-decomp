@@ -23,11 +23,11 @@ public:
     enum {
         CURRENT_VERSION = 0,
     };
-    typedef Asura_StaticMessage_Base PARENT;
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
-    int GetDataSize(Asura_StaticMessage *pxStaticMessage) const;
+    // match: 0x015154C0
+    int GetDataSize(Asura_StaticMessage *pxStaticMessage) const { return sizeof(*this); }
     // match: 0x014C9AA0
     int GetSenseType() const { return m_iSenseType; }
     // match: 0x014C9AE0
@@ -42,4 +42,5 @@ private:
     /* 0x0008 */ unsigned int m_uSourceGuid;
     /* 0x000C */ float m_fThreatValue;
 public:
+    typedef Asura_StaticMessage_Base PARENT;
 };

@@ -2,11 +2,11 @@
 
 #include "Entity/Container/Asura_ClientContainerInstance.h"
 #include "Entity/Container/Asura_ClientEntity_Container.h"
-
 class Asura_Message;
 class Asura_Vector_3;
 class Sniper2_EntityDamage_ApplyExit_ToEntity;
-
+// vtable: 0x019EB048
+// vtable: 0x019EB0B8
 // pdbx: 0x24A12, 336 bytes
 class Sniper2_ClientEntity_Container : public Asura_ClientEntity_Container {
 public:
@@ -80,7 +80,7 @@ public:
 
 
 
-// pdbx: 0x12EB3, 12 bytes, vtable 0x019EB130
+// vtable: 0x019EB130
 class Sniper2_Container_Functor_SetSurfaceReorientationFlag : public Asura_Container_ClientFunctor_NonConst {
 public:
     // match: 0x01600CD0

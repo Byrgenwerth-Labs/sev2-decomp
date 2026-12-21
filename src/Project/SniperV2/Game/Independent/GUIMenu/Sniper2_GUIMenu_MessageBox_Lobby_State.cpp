@@ -89,8 +89,8 @@ bool Sniper2_GUIMenu_MessageBox_Lobby_State::IsLeavingLobby()
     return false;
 }
 
+
 // match: 0x017BD200
-// stop: CRC relocation CRC differs on ucIgnore scope numbering (0x5500BBEA vs 0x2DA3E633)
 bool Sniper2_GUIMenu_MessageBox_Lobby_State::OnPopulate()
 {
     const wchar_t *wszText = L"Sniper2_GUIMenu_MessageBox_Lobby_State";
@@ -103,7 +103,7 @@ bool Sniper2_GUIMenu_MessageBox_Lobby_State::OnPopulate()
         switch (m_eInitialLobbyState) {
         case ASURA_LOBBY_STATE_INVALID:
         case ASURA_LOBBY_STATE_PRE_GAME:
-        case ASURA_LOBBY_STATE_PLAYING_GAME:
+        case ASURA_LOBBY_STATE_PLAYING_GAME: {
 
 
 
@@ -112,47 +112,47 @@ bool Sniper2_GUIMenu_MessageBox_Lobby_State::OnPopulate()
 
 
             ASURA_ASSERTF(false, "Invalid lobby state %d", m_eInitialLobbyState);
-            break;
+            break; }
 
-        case ASURA_LOBBY_STATE_CREATING:
+        case ASURA_LOBBY_STATE_CREATING: {
             uText = 0xBB361A30;
-            break;
+            break; }
 
         case ASURA_LOBBY_STATE_JOINING_WAIT_FOR_PASSWORD:
         case ASURA_LOBBY_STATE_JOINING_PLATFORM_EARLY_INIT:
         case ASURA_LOBBY_STATE_JOINING_WAIT_FOR_CONNECTION:
-        case ASURA_LOBBY_STATE_JOINING_PLATFORM_LATE_INIT:
+        case ASURA_LOBBY_STATE_JOINING_PLATFORM_LATE_INIT: {
             uText = 0xF7963C21;
-            break;
+            break; }
 
         case ASURA_LOBBY_STATE_MIGRATING_DEADHOST:
         case ASURA_LOBBY_STATE_MIGRATING_PREGAME:
-        case ASURA_LOBBY_STATE_MIGRATING_TEST:
+        case ASURA_LOBBY_STATE_MIGRATING_TEST: {
             uText = 0x5516F711;
-            break;
+            break; }
 
-        case ASURA_LOBBY_STATE_MIGRATING_GAME:
+        case ASURA_LOBBY_STATE_MIGRATING_GAME: {
             uText = 0x0818D060;
-            break;
+            break; }
 
         case ASURA_LOBBY_STATE_WAITING_FOR_PLAYERS:
         case ASURA_LOBBY_STATE_REGISTERING:
         case ASURA_LOBBY_STATE_INITIALISING_GAME_CONNECTION:
-        case ASURA_LOBBY_STATE_STARTING_GAME:
+        case ASURA_LOBBY_STATE_STARTING_GAME: {
             uText = 0x68BF337A;
-            break;
+            break; }
 
         case ASURA_LOBBY_STATE_ENDING_GAME:
         case ASURA_LOBBY_STATE_POST_GAME:
-        case ASURA_LOBBY_STATE_RETURNING_TO_LOBBY:
+        case ASURA_LOBBY_STATE_RETURNING_TO_LOBBY: {
             uText = 0x0ECE49F9;
-            break;
+            break; }
 
-        case ASURA_LOBBY_STATE_TERMINATING:
+        case ASURA_LOBBY_STATE_TERMINATING: {
             uText = 0xA0625407;
-            break;
+            break; }
 
-        default:
+        default: {
 
 
 
@@ -172,7 +172,7 @@ bool Sniper2_GUIMenu_MessageBox_Lobby_State::OnPopulate()
 
 
             ASURA_ASSERTF(false, "Unhandled lobby state %d", m_eInitialLobbyState);
-            break;
+            break; }
         }
 
         if (uText != 0) {

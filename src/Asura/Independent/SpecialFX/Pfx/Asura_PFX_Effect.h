@@ -34,7 +34,7 @@ class Asura_Vector_3;
 // pdbx: 0x92D9, 4 bytes, vtable 0x01950674
 
 
-
+// vtable: 0x01950674
 class Asura_PFX_Effect_PostCreateFunctor {
 public:
     virtual ~Asura_PFX_Effect_PostCreateFunctor(); // vtable +0x00

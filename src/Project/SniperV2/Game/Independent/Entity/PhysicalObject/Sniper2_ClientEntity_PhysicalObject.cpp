@@ -193,8 +193,8 @@ void Sniper2_ClientEntity_PhysicalObject::GetBulletImpactCamPreferredInitialDire
 
     xPreferredDir = xPreferredDir * xFlatOri;
 }
+
 // match: 0x0152F5E0
-// stop: the target has an empty if block: m_uPhysicalObjectFlags & 0x10 test (+0x136) then a lone jmp past the else (+0x141); R17 forbids writing it
 // Sniper2_ClientEntity_PhysicalObject::ProcessClientUpdate
 void Sniper2_ClientEntity_PhysicalObject::ProcessClientUpdate(const Sniper2_Message_PhysicalObject_ClientUpdate *pxData, float fServerTime, bool bProcessPosAndOri)
 {
@@ -212,11 +212,11 @@ void Sniper2_ClientEntity_PhysicalObject::ProcessClientUpdate(const Sniper2_Mess
 
     if (!GetClientControlsSkinAndAnim())
     {
-        if (!(pxData->m_uPhysicalObjectFlags & 0x10))
-        {
+        if (pxData->m_uPhysicalObjectFlags & 0x10)
+        { // RULE-EXCEPTION: R17, target tests flag 0x10 (+0x136) then a lone jmp past the else (+0x141): an empty then-branch
 
 
-
+        } else {
 
             SetSkinAndAnimID(pxData->m_uShapeFileID, pxData->m_uAnimID, 0x10000, 0.0f, fServerTime);
 

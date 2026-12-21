@@ -26,9 +26,9 @@ class Sniper2_Turret_AnimationHandler;
 
 
 
-
-
-// pdbx: 0x24A67, 516 bytes, vtable 0x019EABA8
+// vtable: 0x019EAA80
+// vtable: 0x019EAB38
+// vtable: 0x019EABA8
 class Sniper2_ClientEntity_Turret : public Sniper2_ClientEntity_PhysicalObject {
 public:
     static Asura_Entity *Create(const Asura_Message *pxMsg);

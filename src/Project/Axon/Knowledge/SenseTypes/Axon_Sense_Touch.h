@@ -10,7 +10,7 @@ class Asura_Vector_3;
 struct Axon_Knowledge;
 template <typename T> class Axon_Knowledge_System;
 
-// pdbx: 0x3A1E, 60 bytes, vtable 0x01A24B84
+// vtable: 0x01A24B84
 class Axon_Sense_Touch : public Axon_Sense<Axon_Knowledge> {
 public:
     enum AxonTouchSenseDamageTypes {

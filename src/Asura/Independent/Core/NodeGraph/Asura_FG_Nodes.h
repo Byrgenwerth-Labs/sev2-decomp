@@ -11,7 +11,7 @@ template <typename T> class Asura_Iterator_RandomAccess;
 class Asura_Message;
 template <typename T1, typename T2> class Asura_Pair;
 
-// pdbx: 0x206C1, 60 bytes, vtable 0x0193C9C0
+// vtable: 0x0193C9C0
 class Asura_FG_StartNode : public Asura_FG_Node {
 public:
     static const unsigned int uTYPE_HASH = 0x81217164u;
@@ -26,7 +26,7 @@ private:
     static const int iCHUNK_VERSION = 0;
 };
 
-// pdbx: 0x206D3, 60 bytes, vtable 0x0193CA54
+// vtable: 0x0193CA54
 class Asura_FG_EndNode : public Asura_FG_Node {
 public:
     static const unsigned int uTYPE_HASH = 0xA03F515Du;
@@ -42,7 +42,7 @@ private:
     static const int iCHUNK_VERSION = 0;
 };
 
-// pdbx: 0x206E8, 64 bytes, vtable 0x0193CA88
+// vtable: 0x0193CA88
 class Asura_FG_FlowGraphNode : public Asura_FG_Node {
 public:
     static const unsigned int uTYPE_HASH = 0x1E8A8AE2u;
@@ -64,7 +64,7 @@ private:
     static const int iCHUNK_VERSION = 0;
 };
 
-// pdbx: 0x206FA, 60 bytes, vtable 0x0193CAC4
+// vtable: 0x0193CAC4
 class Asura_FG_GuideNode : public Asura_FG_Node {
 public:
     static const unsigned int uTYPE_HASH = 0xD23ECD83u;
@@ -79,7 +79,7 @@ protected:
     static const int iCHUNK_VERSION = 0;
 };
 
-// pdbx: 0x2070C, 72 bytes, vtable 0x0193CAF8
+// vtable: 0x0193CAF8
 class Asura_FG_PauseNode : public Asura_FG_Node {
 public:
     static const unsigned int uTYPE_HASH = 0x317BE8F8u;
@@ -100,7 +100,7 @@ private:
     static const int iCHUNK_VERSION = 0;
 };
 
-// pdbx: 0x20722, 76 bytes, vtable 0x0193CB2C
+// vtable: 0x0193CB2C
 class Asura_FG_RandomNode : public Asura_FG_Node {
 public:
     static const unsigned int uTYPE_HASH = 0x06F07945u;
@@ -124,7 +124,7 @@ private:
     static const int iCURRENT_CHUNK_VERSION = 0;
 };
 
-// pdbx: 0x20773, 64 bytes, vtable 0x0193CBB8
+// vtable: 0x0193CBB8
 class Asura_FG_SendMsgNode : public Asura_FG_Node {
 public:
     static const unsigned int uTYPE_HASH = 0xC5FE277Fu;
@@ -141,7 +141,7 @@ private:
     static const int iCHUNK_VERSION = 0;
 };
 
-// pdbx: 0x20785, 72 bytes, vtable 0x0193CBEC
+// vtable: 0x0193CBEC
 class Asura_FG_BranchNode : public Asura_FG_Node {
 public:
     static const unsigned int uTYPE_HASH = 0x50B332A4u;
@@ -162,7 +162,7 @@ private:
     static const int iCHUNK_VERSION = 0;
 };
 
-// pdbx: 0x20797, 64 bytes, vtable 0x0193CC20
+// vtable: 0x0193CC20
 class Asura_FG_AssignNode : public Asura_FG_Node {
 public:
     static const unsigned int uTYPE_HASH = 0x3D2C1F71u;
@@ -179,7 +179,7 @@ private:
     static const int iCHUNK_VERSION = 0;
 };
 
-// pdbx: 0x207AB, 80 bytes, vtable 0x0193CC54
+// vtable: 0x0193CC54
 class Asura_FG_SwitchNode : public Asura_FG_Node {
 public:
     struct ConditionOutput {
