@@ -4,7 +4,6 @@
 #include "Entity/PhysicalObject/Moves/Sniper2_Moves.h"
 #include "Entity/PhysicalObject/Vehicle/Sniper2_ClientEntity_Vehicle.h"
 #include "Knowledge/Sniper2_Knowledge.h"
-
 class Asura_AnimationAttachment_Animation;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
@@ -41,6 +40,7 @@ public:
         TRUCK_SOUNDS_ADDITIONAL_MOVE_2 = 3,
         TRUCK_SOUNDS_NUM_SOUNDS = 4,
     };
+    // match: 0x015EF6C0
     static Sniper2_ClientVehicle_Truck *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
     static const Asura_Hashed_List<Sniper2_ClientVehicle_Truck> *GetList();
     virtual bool HandleMessage(const Asura_Message *pxMsg);
@@ -50,6 +50,7 @@ public:
     Asura_AnimationAttachment_Animation *GetWheelAnimationAttachment(unsigned int uAttachmentID);
     Asura_AnimationAttachment_Animation *GetLeftDoorAnimationAttachment();
     Asura_AnimationAttachment_Animation *GetRightDoorAnimationAttachment();
+    // match: 0x015EFD70
     unsigned int GetAttachmentID(unsigned int uAttachType) const { return m_uAttachmentIDHashIDs[uAttachType]; }
     virtual bool IsAttachWeakSpot(const unsigned int uAttachMarker) const;
     virtual unsigned int GetDamagedBodyPartFromMarker(unsigned int uMarker) const;
@@ -100,7 +101,6 @@ public:
 private:
     static Asura_Hashed_List<Sniper2_ClientVehicle_Truck> s_xList;
 };
-
 // guess: Sniper2_Message_VehicleDeath: read by 2 modules; narrowest common header (8 readers)
 // pdbx: 0x15FEB, 68 bytes
 class Sniper2_Message_VehicleDeath : public Sniper2_Msg_MoveStart {
