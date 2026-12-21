@@ -4,7 +4,7 @@
 
 class Asura_NetPlayerID;
 
-// pdbx: 0x1D32A, 4 bytes, vtable 0x01991350
+// vtable: 0x01991350
 class Asura_LAN_Chat_System : public Asura_Chat_System {
 public:
     // match: 0x010C3D40

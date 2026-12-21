@@ -1,7 +1,7 @@
 #pragma once
 
 class Asura_RGBA;
-
+// vtable: 0x01944E50
 class Asura_Textured_Quad {
 public:
     enum RENDER_OPTION {

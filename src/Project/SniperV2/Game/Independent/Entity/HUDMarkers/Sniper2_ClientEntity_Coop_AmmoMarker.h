@@ -2,13 +2,13 @@
 
 #include "Core/Asura_HashedList.h"
 #include "Entity/Asura_Entity_Renderable.h"
-
 class Asura_Chunk_Memory_Stream;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Asura_Vector_3;
-
+// vtable: 0x019F0208
+// vtable: 0x019F0278
 // pdbx: 0x1225A, 128 bytes
 class Sniper2_ClientEntity_AmmoMarker : public Asura_Entity_Renderable {
 public:

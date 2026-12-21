@@ -373,12 +373,12 @@ void Asura_Hashed_List_It<T>::Restart()
     m_pxCurrentNode = NULL;
     Next();
 }
-
 template <typename T>
 class Asura_Hashed_List_ConstIt : public Asura_Hashed_List_It<T> {
     Asura_Hashed_List_ConstIt(const Asura_Hashed_List_ConstIt &);
     Asura_Hashed_List_ConstIt &operator=(const Asura_Hashed_List_ConstIt &);
 public:
+    // match: 0x01644F70
     Asura_Hashed_List_ConstIt(const Asura_Hashed_List<T> &xList, const bool bIgnoreDestroyedEntities = true) : Asura_Hashed_List_It<T>(xList, bIgnoreDestroyedEntities) {}
     // match: 0x00D46990
     Asura_Hashed_List_ConstIt(const Asura_Hashed_List<T> *pxList, const bool bIgnoreDestroyedEntities = true) : Asura_Hashed_List_It<T>(pxList, bIgnoreDestroyedEntities) {}

@@ -9,7 +9,7 @@ class Asura_Chunk_Stream;
 class Asura_EffectVolume_Effect;
 template <typename T> class Asura_Hashed_List;
 
-// pdbx: 0x1C1D3, 68 bytes, vtable 0x0195A378
+// vtable: 0x0195A378
 class Asura_ServerEntity_EffectVolume : public Asura_Entity_Server {
 public:
     Asura_EffectVolume_Effect *AddEffect(int iEffectType);

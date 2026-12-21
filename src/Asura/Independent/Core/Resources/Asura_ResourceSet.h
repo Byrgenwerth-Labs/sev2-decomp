@@ -19,7 +19,7 @@ struct Asura_ResourceSet_EfficencyReport {
     unsigned int m_uNumResources;
     unsigned int m_uAvgBucketSize;
 };
-
+// vtable: 0x0191EDAC
 template <typename T, typename TKey, int NLog2Buckets>
 class Asura_ResourceSet : private Asura_ResourceSet_Base {
     friend class Asura_ResourceSet_Iterator<T, TKey, NLog2Buckets>;

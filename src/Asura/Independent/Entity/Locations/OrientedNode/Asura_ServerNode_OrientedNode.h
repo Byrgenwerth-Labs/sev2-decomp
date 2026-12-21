@@ -10,7 +10,7 @@ class Asura_Euler_3;
 class Asura_Matrix_3x3;
 class Asura_Quat;
 
-// pdbx: 0x7EED, 80 bytes, vtable 0x0194C730
+// vtable: 0x0194C730
 class Asura_ServerNode_OrientedNode : public Asura_ServerEntity_Node {
 public:
     enum {

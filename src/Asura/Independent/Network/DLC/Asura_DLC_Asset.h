@@ -9,7 +9,7 @@
 class Asura_Blueprint;
 class Asura_DLC_RetailUnit;
 template <typename T> class Asura_Collection_LinkedList;
-
+// vtable: 0x019D67EC
 template <typename T>
 class Asura_DLC_Asset : public Asura_DLC_NamedObject {
     typedef Asura_DLC_NamedObject PARENT;

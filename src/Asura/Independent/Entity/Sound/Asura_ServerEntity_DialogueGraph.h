@@ -10,7 +10,7 @@ template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 
 // guess: Asura_ServerEntity_DialogueGraph: out-of-line functions in Asura_ServerEntity_DialogueGraph.cpp (17)
-// pdbx: 0x18C8C, 44 bytes, vtable 0x01955938
+// vtable: 0x01955938
 class Asura_ServerEntity_DialogueGraph : public Asura_ServerEntity_Activatable {
 public:
     virtual void Update();

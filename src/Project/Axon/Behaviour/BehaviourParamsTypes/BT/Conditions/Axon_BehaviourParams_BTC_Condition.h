@@ -6,7 +6,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x7621, 136 bytes, vtable 0x01A1EFF8
+// vtable: 0x01A1EFF8
 class Axon_BehaviourParams_BTC_Condition : public Axon_BehaviourParams_BTC_Base {
 public:
     typedef Axon_BehaviourParams_BTC_Base PARENT;
@@ -24,7 +24,7 @@ private:
     static const unsigned int uCURRENT_CHUNK_VERSION = 4;
 };
 
-// pdbx: 0x7635, 72 bytes, vtable 0x01A1F11C
+// vtable: 0x01A1F11C
 class Axon_BehaviourParams_BTC_ExprCondition : public Axon_BehaviourParams_BTC_Base {
 public:
     typedef Axon_BehaviourParams_BTC_Base PARENT;

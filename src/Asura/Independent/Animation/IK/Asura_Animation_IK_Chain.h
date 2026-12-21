@@ -7,7 +7,7 @@ class Asura_Animation;
 class Asura_Hierarchy_Tween;
 class Asura_Hierarchy_Bone_RestFrame;
 class Asura_Animation_IK_Link;
-
+// vtable: 0x01922658
 class Asura_Animation_IK_Chain {
     Asura_Animation_IK_Chain(const Asura_Animation_IK_Chain &);
 

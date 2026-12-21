@@ -93,7 +93,7 @@ template <typename T> struct Asura_Default_Hash;
 class Asura_Message;
 class Axon_BehaviourTree;
 
-// pdbx: 0x1919, 32 bytes, vtable 0x01A127AC
+// vtable: 0x01A127AC
 class Axon_BehaviourParams {
 public:
     Axon_BehaviourParams(const unsigned int uBehaviourType);

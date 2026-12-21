@@ -7,7 +7,7 @@ class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Asura_Vector_3;
-
+// vtable: 0x019DCCB8
 // vtable: 0x019DCD28
 class Sniper2_ClientEntity_InteractionTrigger : public Asura_ClientEntity_VolumeTrigger {
 public:

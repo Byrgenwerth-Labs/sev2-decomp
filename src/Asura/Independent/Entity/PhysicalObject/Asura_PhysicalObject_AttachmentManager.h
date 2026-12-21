@@ -47,7 +47,7 @@ class Asura_Vector_3;
 
 
 
-// pdbx: 0xF64E, 72 bytes, vtable 0x01951E48
+// vtable: 0x01951E48
 class Asura_PhysicalObject_AttachmentManager {
 public:
     class Asura_PhysicalObject_Attachment;
@@ -56,7 +56,7 @@ public:
     class Asura_PhysicalObject_Attachment_SkinElement;
     class Asura_PhysicalObject_AttachmentGroup;
 
-
+    // vtable: 0x01951A50
     class Asura_PhysicalObject_Attachment {
     public:
         Asura_PhysicalObject_Attachment(const unsigned int uID, const Asura_Blueprint *pxBlueprint, Asura_PhysicalObject_AttachmentManager &xManager);
@@ -91,6 +91,7 @@ public:
         /* 0x0014 */ Asura_PhysicalObject_AttachmentManager &m_xManager;
         /* 0x0018 */ Asura_AnimationAttachment *m_pxAnimAttachment;
     };
+    // vtable: 0x01951BFC
     class Asura_PhysicalObject_Attachment_Container : public Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment {
     public:
         typedef Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment PARENT;
@@ -99,6 +100,7 @@ public:
         virtual unsigned int SpawnEntity(const Asura_Vector_3 &xImpulse) const;
         virtual void SetPhysicsEnabled(bool bEnable);
     };
+    // vtable: 0x01951D40
     class Asura_PhysicalObject_Attachment_Skin : public Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment {
     public:
         typedef Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment PARENT;
@@ -108,6 +110,7 @@ public:
     protected:
         /* 0x001C */ Asura_Animation *m_pxAnimation;
     };
+    // vtable: 0x01951E0C
     class Asura_PhysicalObject_Attachment_SkinElement : public Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment {
     public:
         typedef Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment PARENT;
@@ -118,9 +121,6 @@ public:
     protected:
         /* 0x001C */ int m_iElementID;
     };
-
-
-
 
 
 

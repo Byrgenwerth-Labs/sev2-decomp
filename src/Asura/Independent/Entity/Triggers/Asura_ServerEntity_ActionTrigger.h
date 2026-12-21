@@ -6,7 +6,7 @@ class Asura_Chunk_Stream;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 
-// pdbx: 0x2380C, 48 bytes, vtable 0x01956FD8
+// vtable: 0x01956FD8
 class Asura_ServerEntity_ActionTrigger : public Asura_ServerEntity_Trigger {
 public:
     Asura_ServerEntity_ActionTrigger(unsigned short usClassification, bool bActive);

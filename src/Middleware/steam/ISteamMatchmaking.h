@@ -12,7 +12,7 @@ enum EMatchMakingServerResponse {
     eServerFailedToRespond = 1,
     eNoServersListedOnMasterServer = 2,
 };
-
+// vtable: 0x019BF138
 class ISteamMatchmakingServerListResponse {
 public:
     virtual void ServerResponded(void *, int) = 0;

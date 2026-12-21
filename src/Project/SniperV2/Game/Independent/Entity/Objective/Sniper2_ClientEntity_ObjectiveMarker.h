@@ -2,12 +2,12 @@
 
 #include "Core/Asura_HashedList.h"
 #include "Entity/Objective/Asura_ClientEntity_ObjectiveMarker.h"
-
 class Asura_Chunk_Memory_Stream;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
-
+// vtable: 0x019F0508
+// vtable: 0x019F0578
 // pdbx: 0x24BFE, 136 bytes
 class Sniper2_ClientEntity_ObjectiveMarker : public Asura_ClientEntity_ObjectiveMarker {
 public:

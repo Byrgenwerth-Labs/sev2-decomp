@@ -12,7 +12,7 @@ class Asura_PosAndOriInterpolator;
 class Asura_Quat;
 class Asura_Vector_3;
 
-// pdbx: 0x1709D, 48 bytes, vtable 0x01A08B38
+// vtable: 0x01A08B38
 class Sniper2_Actor_PhysicsObjectHandler {
 public:
     enum ExternalControlRequester {

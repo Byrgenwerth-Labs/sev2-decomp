@@ -4,7 +4,7 @@
 
 class Asura_Hierarchy_Bone_RestFrame;
 
-// pdbx: 0x22A53, 304 bytes, vtable 0x01922FBC
+// vtable: 0x01922FBC
 class Asura_Animation_IK_Chain_Tail : public Asura_Animation_IK_Chain {
 public:
     Asura_Animation_IK_Chain_Tail(const int *piBoneIDs, const int *piTwistBoneIDs);

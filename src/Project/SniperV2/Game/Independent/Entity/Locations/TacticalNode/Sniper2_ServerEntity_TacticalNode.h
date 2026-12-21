@@ -9,7 +9,7 @@ class Asura_Ent_Prop_Enumerator;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 
-// pdbx: 0xD528, 100 bytes, vtable 0x019ED498
+// vtable: 0x019ED498
 class Sniper2_ServerEntity_TacticalNode : public Asura_ServerEntity_Node {
 public:
     enum {

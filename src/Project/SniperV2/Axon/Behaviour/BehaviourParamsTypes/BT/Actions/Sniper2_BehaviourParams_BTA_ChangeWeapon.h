@@ -4,7 +4,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x16EAC, 36 bytes, vtable 0x019D0D48
+// vtable: 0x019D0D48
 class Sniper2_BehaviourParams_BTA_ChangeWeapon : public Axon_BehaviourParams_BTA_Base {
 public:
     enum SNIPER2_CHANGE_WEAPON_TO_TYPES {

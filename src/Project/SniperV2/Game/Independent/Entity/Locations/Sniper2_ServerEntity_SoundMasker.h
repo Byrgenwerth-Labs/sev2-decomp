@@ -10,7 +10,7 @@ class Asura_Quat;
 class Asura_Vector_3;
 class Asura_Volume;
 
-// pdbx: 0x1568D, 100 bytes, vtable 0x019EC340
+// vtable: 0x019EC340
 class Sniper2_ServerEntity_SoundMasker : public Asura_ServerEntity_Node {
 public:
     enum FlagsSoundTypes {

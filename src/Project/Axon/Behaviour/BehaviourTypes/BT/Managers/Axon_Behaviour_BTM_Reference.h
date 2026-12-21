@@ -7,7 +7,7 @@ class Asura_Chunk_Stream;
 class Asura_Vector_2;
 class Axon_Brain;
 
-// pdbx: 0x24602, 68 bytes, vtable 0x01A1C1E0
+// vtable: 0x01A1C1E0
 class Axon_Behaviour_BTM_Reference : public Axon_Behaviour_BTM_Base {
 public:
     typedef Axon_Behaviour_BTM_Base PARENT;

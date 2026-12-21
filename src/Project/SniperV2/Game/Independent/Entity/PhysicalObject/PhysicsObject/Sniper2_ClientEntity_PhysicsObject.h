@@ -2,13 +2,13 @@
 
 #include "Entity/PhysicalObject/Asura_ClientEntity_PhysicsObject.h"
 #include "Entity/PhysicalObject/Sniper2_ClientEntity_PhysicalObject.h"
-
 class Asura_Chunk_Memory_Stream;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Sniper2_Message_PhysicsObject_ClientUpdate;
-
+// vtable: 0x019E1D00
+// vtable: 0x019E1DB8
 // vtable: 0x019E1E28
 #pragma warning(push)
 #pragma warning(disable : 4250)

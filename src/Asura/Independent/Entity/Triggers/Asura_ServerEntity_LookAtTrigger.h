@@ -11,7 +11,7 @@ class Asura_Entity;
 class Asura_Message;
 class Asura_Vector_3;
 
-// pdbx: 0x1F523, 128 bytes, vtable 0x01958648
+// vtable: 0x01958648
 class Asura_ServerEntity_LookAtTrigger : public Asura_ServerEntity_Trigger {
 public:
     Asura_ServerEntity_LookAtTrigger(unsigned short usClassification, bool bActive);

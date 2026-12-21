@@ -138,18 +138,18 @@ bool Asura_MoveData_OrientationInterpolation::UpdateDurationBased()
 
 
 
+
 // match: 0x00E4CD60
-// stop: relocation CRC only ($LN / ucIgnore scope numbering; bytes identical)
 // Asura_MoveData_OrientationInterpolation::UpdateDurationBased
 bool Asura_MoveData_OrientationInterpolation::UpdateDurationBased(const float fParametricTimer, const Asura_Quat &xLSMOCurrentOrientation, const Asura_Quat &xLSMOFinalOrientation)
 {
     switch (m_eMovementOffsetOperation) {
-    case IGNORE_MOVEMENT_OFFSET:
+    case IGNORE_MOVEMENT_OFFSET: {
 
 
 
         ASURA_ASSERT(false, "Shouldn't be here if we don't have a movement-offset operation.");
-        return false;
+        return false; }
 
     case ADD_MOVEMENT_OFFSET:
         {
@@ -196,7 +196,7 @@ bool Asura_MoveData_OrientationInterpolation::UpdateDurationBased(const float fP
             return true;
         }
 
-    default:
+    default: {
 
 
 
@@ -214,7 +214,7 @@ bool Asura_MoveData_OrientationInterpolation::UpdateDurationBased(const float fP
 
 
         ASURA_ASSERT(false, "Unexpected movement-offset operation when updating position-interpolation.");
-        break;
+        break; }
     }
 
     return false;

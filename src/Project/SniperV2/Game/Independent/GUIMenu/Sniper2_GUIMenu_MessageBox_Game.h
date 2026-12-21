@@ -2,7 +2,7 @@
 
 #include "GUIMenu/Asura_GUIMenu_MessageBoxes.h"
 
-// pdbx: 0x2493F, 36 bytes, vtable 0x01A0FA50
+// vtable: 0x01A0FA50
 class Sniper2_GUIMenu_MessageBox_Game : public Asura_GUIMenu_MessageBox {
 public:
     Sniper2_GUIMenu_MessageBox_Game();

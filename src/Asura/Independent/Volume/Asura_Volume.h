@@ -15,7 +15,7 @@ enum Asura_Volume_Classification {
     ASURA_VOLUME_CLASSIFICATION_CYLINDER = 3,
     ASURA_VOLUME_CLASSIFICATION_NUMBEROFCLASSES = 4,
 };
-
+// vtable: 0x019B8978
 // vtable 0x019B8978 (unclaimed: match.exe --gate splices wrong __purecall thunk at +0x4; per-unit MATCH)
 class Asura_Volume {
 public:

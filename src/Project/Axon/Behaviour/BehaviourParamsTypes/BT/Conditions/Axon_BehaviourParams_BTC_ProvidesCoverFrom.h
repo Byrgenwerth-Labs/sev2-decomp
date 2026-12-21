@@ -5,7 +5,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x74F1, 136 bytes, vtable 0x01A1FF4C
+// vtable: 0x01A1FF4C
 class Axon_BehaviourParams_BTC_ProvidesCoverFrom : public Axon_BehaviourParams_BTC_Base {
 public:
     typedef Axon_BehaviourParams_BTC_Base PARENT;

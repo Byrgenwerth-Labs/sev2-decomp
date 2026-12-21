@@ -32,40 +32,6 @@ private:
     /* 0x000C */ bool m_bDisableFade;
 };
 
-// pdbx: 0x236D4, 16 bytes
-class Sniper2_Message_ForceState : public Asura_StaticMessage_Base {
-public:
-    enum {
-        CURRENT_CHUNK_VERSION = 1,
-    };
-    typedef Asura_StaticMessage_Base PARENT;
-    void Initialise(Asura_StaticMessage *pxMessage);
-    void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
-    void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
-    void SetWeaponSlotToUse(SNIPER2_WEAPON_SLOT eSlot);
-    void SetAimingState(bool);
-    void SetStanceToUse(Sniper2_ActorStance eStance);
-    void ForceStance(bool);
-    void ForceAiming(bool);
-    void ForceWeapon(bool);
-    SNIPER2_WEAPON_SLOT GetWeaponSlotToUse() const;
-    bool GetAimingState() const;
-    Sniper2_ActorStance GetStanceToUse() const;
-    bool IsForcingStance() const;
-    bool IsForcingAiming() const;
-    bool IsForcingWeapon() const;
-    bool IsInstantTransition() const;
-private:
-    /* 0x0000 */ unsigned int m_uWeaponSlot;
-    /* 0x0004 */ unsigned int m_uStance;
-    /* 0x0008 */ bool m_bAiming;
-    /* 0x0009 */ bool m_bForceStance;
-    /* 0x000A */ bool m_bForceADS;
-    /* 0x000B */ bool m_bForceWeapon;
-    /* 0x000C */ bool m_bInstantTransition;
-public:
-};
-
 // pdbx: 0x236D6, 4 bytes
 class Sniper2_Message_ConvertPlayerToAI : public Asura_StaticMessage_Base {
 public:
@@ -158,57 +124,6 @@ public:
     typedef Asura_StaticMessage_Base PARENT;
 };
 
-// pdbx: 0xEC9B, 12 bytes
-class Enemy_Description {
-public:
-    Enemy_Description();
-    /* 0x0000 */ unsigned int m_uEnemyBP;
-    /* 0x0004 */ unsigned int m_uEnemyBPType;
-    /* 0x0008 */ unsigned int m_uEnemyCount;
-    const Enemy_Description &operator=(const Enemy_Description &xOther);
-    Asura_Blueprint *GetBlueprint() const;
-};
-
-// pdbx: 0x236E7, 188 bytes
-class Sniper2_Message_Incoming_Wave_Description : public Asura_StaticMessage_Base {
-public:
-    enum {
-        uMAX_ENEMY_TYPES_PER_WAVE = 15,
-    };
-    enum {
-        CURRENT_CHUNK_VERSION = 2,
-    };
-    void Initialise(Asura_StaticMessage *pxMessage);
-    void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
-    void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
-    const Enemy_Description *GetDescriptionByIndex(unsigned int uIndex) const;
-    unsigned int GetMaxDescriptionsPerWave() const;
-    unsigned int GetDescriptionsCount() const;
-    unsigned int GetWaveCount() const;
-protected:
-    /* 0x0000 */ unsigned int m_uDescriptionCount;
-    /* 0x0004 */ unsigned int m_uWaveCount;
-public:
-protected:
-    /* 0x0008 */ Enemy_Description m_axEnemyDescriptionList[15];
-public:
-    typedef Asura_StaticMessage_Base PARENT;
-private:
-    static Sniper2_Message_Incoming_Wave_Description *s_pxThis;
-};
-
-// pdbx: 0x236EB, 1 bytes
-class Sniper2_Message_Display_Round_Stats : public Asura_StaticMessage_Base {
-public:
-    enum {
-        CURRENT_CHUNK_VERSION = 0,
-    };
-    void Initialise(Asura_StaticMessage *pxMessage);
-    void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
-    void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
-    typedef Asura_StaticMessage_Base PARENT;
-};
-
 // pdbx: 0x248A6, 4 bytes
 class Sniper2_Message_SetBulletCamOverrideBlueprint : public Asura_StaticMessage_Base {
 public:
@@ -263,11 +178,14 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     bool GetControlFlagged(unsigned int uControlID) const;
 protected:
-    static const unsigned int uBITFIELD_SIZE;
+    static const unsigned int uBITFIELD_SIZE = 2;
     /* 0x0000 */ unsigned int m_uBitfieldSize;
     /* 0x0004 */ unsigned int m_auControlBitfields[2];
 public:
     typedef Asura_StaticMessage_Base PARENT;
+};
+
+class Sniper2_Message_EnableControls : public Sniper2_Message_DisableControls {
 };
 
 // guess: Sniper2_Message_ForceCrouch: out-of-line functions in Sniper2_StaticMessage_Classes.cpp (3)
@@ -437,6 +355,497 @@ public:
         CURRENT_CHUNK_VERSION = 0,
     };
     void Initialise(Asura_StaticMessage *pxMessage);
+    void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
+    void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
+    typedef Asura_StaticMessage_Base PARENT;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// pdbx: 0x236D4, 16 bytes
+class Sniper2_Message_ForceState : public Asura_StaticMessage_Base {
+public:
+    enum {
+        CURRENT_CHUNK_VERSION = 1,
+    };
+    typedef Asura_StaticMessage_Base PARENT;
+    void Initialise(Asura_StaticMessage *pxMessage);
+    void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
+    void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
+    // match: 0x01511F50
+    void SetWeaponSlotToUse(SNIPER2_WEAPON_SLOT eSlot) { m_uWeaponSlot = eSlot; }
+    // match: 0x01511FA0
+    void SetStanceToUse(Sniper2_ActorStance eStance) { m_uStance = eStance; }
+    void SetAimingState(bool);
+    void ForceStance(bool);
+    void ForceAiming(bool);
+    void ForceWeapon(bool);
+    SNIPER2_WEAPON_SLOT GetWeaponSlotToUse() const;
+    bool GetAimingState() const;
+    Sniper2_ActorStance GetStanceToUse() const;
+    bool IsForcingStance() const;
+    bool IsForcingAiming() const;
+    bool IsForcingWeapon() const;
+    bool IsInstantTransition() const;
+private:
+    /* 0x0000 */ unsigned int m_uWeaponSlot;
+    /* 0x0004 */ unsigned int m_uStance;
+    /* 0x0008 */ bool m_bAiming;
+    /* 0x0009 */ bool m_bForceStance;
+    /* 0x000A */ bool m_bForceADS;
+    /* 0x000B */ bool m_bForceWeapon;
+    /* 0x000C */ bool m_bInstantTransition;
+public:
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// pdbx: 0xEC9B, 12 bytes
+class Enemy_Description {
+public:
+    // match: 0x0151D970
+    Enemy_Description() : m_uEnemyBP(0), m_uEnemyBPType(0), m_uEnemyCount(1) {
+
+    }
+    /* 0x0000 */ unsigned int m_uEnemyBP;
+    /* 0x0004 */ unsigned int m_uEnemyBPType;
+    /* 0x0008 */ unsigned int m_uEnemyCount;
+    const Enemy_Description &operator=(const Enemy_Description &xOther);
+    Asura_Blueprint *GetBlueprint() const;
+};
+
+// pdbx: 0x236E7, 188 bytes
+class Sniper2_Message_Incoming_Wave_Description : public Asura_StaticMessage_Base {
+public:
+    enum {
+        uMAX_ENEMY_TYPES_PER_WAVE = 15,
+    };
+    enum {
+        CURRENT_CHUNK_VERSION = 2,
+    };
+    void Initialise(Asura_StaticMessage *pxMessage);
+    void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
+    void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
+    const Enemy_Description *GetDescriptionByIndex(unsigned int uIndex) const;
+    unsigned int GetMaxDescriptionsPerWave() const;
+    unsigned int GetDescriptionsCount() const;
+    unsigned int GetWaveCount() const;
+protected:
+    /* 0x0000 */ unsigned int m_uDescriptionCount;
+    /* 0x0004 */ unsigned int m_uWaveCount;
+public:
+protected:
+    /* 0x0008 */ Enemy_Description m_axEnemyDescriptionList[15];
+public:
+    typedef Asura_StaticMessage_Base PARENT;
+private:
+    static Sniper2_Message_Incoming_Wave_Description *s_pxThis;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// pdbx: 0x236EB, 1 bytes
+class Sniper2_Message_Display_Round_Stats : public Asura_StaticMessage_Base {
+public:
+    enum {
+        CURRENT_CHUNK_VERSION = 0,
+    };
+    // match: 0x0151AAD0
+    void Initialise(Asura_StaticMessage *pxMessage) {}
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     typedef Asura_StaticMessage_Base PARENT;

@@ -652,8 +652,8 @@ bool Asura_GUIMenu_MessageBox_System::ConsoleCmd_PopulateNumericLabel(unsigned i
 
 
 
+
 // match: 0x00FA1490
-// stop: byte-exact, relocation CRC differs on internal $LN/ucIgnore labels
 void Asura_GUIMenu_MessageBox_System::Update()
 {
     if (s_bHideAllBoxesTemporarily) {
@@ -678,7 +678,7 @@ void Asura_GUIMenu_MessageBox_System::Update()
     }
     if (Asura_GUIMenu_System::GetFocusedMenuHashID() != s_uMessageBoxPageHash) {
         s_uLastOpenedMenuHash = Asura_GUIMenu_System::GetFocusedMenuHashID();
-        Asura_GUIMenu_System::SetFocusedMenuByID(s_uMessageBoxPageHash);
+        if (Asura_GUIMenu_System::SetFocusedMenuByID(s_uMessageBoxPageHash)) { } // RULE-EXCEPTION: R17, the original empty if (compiled-out body): the call is emitted alone and the later ucIgnore scopes need it
     }
 
     PriorityListItem *pxItem = s_xActiveMessageBoxes.Front();

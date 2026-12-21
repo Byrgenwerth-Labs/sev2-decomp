@@ -6,7 +6,7 @@
 class Asura_Vector_3;
 class Sniper2_ClientEntity_Actor;
 
-// pdbx: 0x24A6D, 352 bytes, vtable 0x019E24E4
+// vtable: 0x019E24E4
 class Sniper2_Actor_Movement_System : public Asura_Movement_System {
 public:
     typedef Asura_Movement_System PARENT;

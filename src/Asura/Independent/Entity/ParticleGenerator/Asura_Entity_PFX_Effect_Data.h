@@ -8,7 +8,7 @@ template <typename T> class Asura_Spline;
 class Asura_Vector_3;
 
 // guess: Asura_Entity_PFX_Effect_Data: out-of-line functions in Asura_Entity_PFX_Effect_Data.cpp (5)
-// pdbx: 0xE33D, 80 bytes, vtable 0x019506C4
+// vtable: 0x019506C4
 class Asura_Entity_PFX_Effect_Data {
 public:
     Asura_Entity_PFX_Effect_Data();

@@ -1,14 +1,14 @@
 #pragma once
 
 #include "Entity/PhysicalObject/Vehicle/Sniper2_ServerEntity_Vehicle.h"
-
 class Asura_Chunk_Stream;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Asura_Vector_3;
 class Sniper2_EntityDamage_RequestVictim;
-
+// vtable: 0x019E9BF0
+// vtable: 0x019E9C88
 // vtable: 0x019E9D20
 class Sniper2_ServerVehicle_Truck : public Sniper2_ServerEntity_Vehicle {
 public:

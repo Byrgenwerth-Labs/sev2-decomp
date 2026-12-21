@@ -2,7 +2,7 @@
 
 #include "GUIMenu/Asura_GUIMenu_MessageBoxes.h"
 
-// pdbx: 0x2491C, 40 bytes, vtable 0x01A0FFC4
+// vtable: 0x01A0FFC4
 class Sniper2_GUIMenu_MessageBox_Netlink_State : public Asura_GUIMenu_MessageBox {
 public:
     Sniper2_GUIMenu_MessageBox_Netlink_State();
@@ -34,7 +34,7 @@ private:
     static Sniper2_GUIMenu_MessageBox_Netlink_State s_xNetlinkMsgBox;
 };
 
-// pdbx: 0x2491F, 32 bytes, vtable 0x01A1020C
+// vtable: 0x01A1020C
 class Sniper2_GUIMenu_MessageBox_Netlink_Prompt : public Asura_GUIMenu_MessageBox {
 public:
 

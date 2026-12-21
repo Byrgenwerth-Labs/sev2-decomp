@@ -5,7 +5,7 @@
 template <typename T> class Asura_Callback_Base;
 
 // guess: Sniper2_GUIMenu_MessageBox_Generic: out-of-line functions in Sniper2_GUIMenu_MessageBox_Generic.cpp (7)
-// pdbx: 0x2493B, 44 bytes, vtable 0x01A0FCB0
+// vtable: 0x01A0FCB0
 class Sniper2_GUIMenu_MessageBox_Generic : public Asura_GUIMenu_MessageBox {
 public:
     typedef Asura_GUIMenu_MessageBox PARENT;

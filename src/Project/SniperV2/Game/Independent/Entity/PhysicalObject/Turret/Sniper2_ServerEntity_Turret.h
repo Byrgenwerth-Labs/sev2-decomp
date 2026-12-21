@@ -2,7 +2,6 @@
 
 #include "Core/Asura_HashedList.h"
 #include "Entity/PhysicalObject/Sniper2_ServerEntity_PhysicalObject.h"
-
 class Asura_Blueprint;
 class Asura_Chunk_Memory_Stream;
 class Asura_Chunk_Stream;
@@ -12,7 +11,8 @@ class Asura_Vector_3;
 class Sniper2_InventoryWeapon_RangedWeapon;
 class Sniper2_Inventory_System;
 class Sniper2_ServerEntity_Actor;
-
+// vtable: 0x019EAE70
+// vtable: 0x019EAF08
 // vtable: 0x019EAFA0
 class Sniper2_ServerEntity_Turret : public Sniper2_ServerEntity_PhysicalObject {
 public:
@@ -47,6 +47,7 @@ public:
     float GetVertAngleLimit() const;
     // match: 0x015FEFC0
     float GetDelayForRemanning() const { return m_fDelayForRemanning; }
+    // match: 0x01640230
     float GetTimeForNextOccupancy() const { return m_fTimeForNextOccupancy; }
 protected:
     virtual void OnEntityDeactivateMessage();

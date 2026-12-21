@@ -2,12 +2,12 @@
 
 #include "Core/Asura_HashedList.h"
 #include "Entity/Triggers/Asura_ClientEntity_Activatable.h"
-
 class Asura_Chunk_Stream;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
-
+// vtable: 0x01963E20
+// vtable: 0x01963E90
 // pdbx: 0x1E468, 96 bytes
 class Asura_ClientEntity_FMVSpeaker : public Asura_ClientEntity_ActivatableWithPosition {
     friend class Asura_ClientEntity_FMVController;

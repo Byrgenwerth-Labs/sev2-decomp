@@ -563,19 +563,6 @@ inline bool Asura_ClassFactory_Base::WriteToChunkStream_Internal(Asura_Chunk_Str
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00BFA0D0
 template <class T>
 inline void Asura_ClassFactory_Base::Destroy_Internal(T *&pxClass) const
@@ -583,6 +570,19 @@ inline void Asura_ClassFactory_Base::Destroy_Internal(T *&pxClass) const
     delete pxClass;
     pxClass = NULL;
 }
+// vtable: 0x01923E74
+// vtable: 0x01923FC0
+// vtable: 0x01924194
+// vtable: 0x01924254
+// vtable: 0x01924498
+// vtable: 0x0193C278
+// vtable: 0x0193C288
+// vtable: 0x0193C37C
+// vtable: 0x0193C3A0
+// vtable: 0x0193C438
+// vtable: 0x0193C45C
+// vtable: 0x01960D50
+// vtable: 0x01960D80
 template <class T>
 class Asura_AbstractClassFactory_CreationFunctor : public Asura_ClassFactory_CreationFunctor_Base {
 public:
@@ -737,8 +737,8 @@ private:
 
 
 
-
-
+// vtable: 0x0193C094
+// vtable: 0x0193C0A4
 template <class T>
 class Asura_ConcreteClassFactory_CreationFunctor : public Asura_ClassFactory_CreationFunctor_Base {
     Asura_ConcreteClassFactory_CreationFunctor(const Asura_ConcreteClassFactory_CreationFunctor<T> &);

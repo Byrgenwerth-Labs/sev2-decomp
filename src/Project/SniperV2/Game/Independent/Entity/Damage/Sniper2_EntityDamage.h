@@ -1,6 +1,6 @@
 #pragma once
 
-// pdbx: 0xAF87, 32 bytes, vtable 0x019DD828
+// vtable: 0x019DD828
 class Sniper2_EntityDamage {
 public:
     Sniper2_EntityDamage();

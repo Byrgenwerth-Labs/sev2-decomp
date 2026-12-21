@@ -8,7 +8,7 @@ class Asura_Chunk_Stream;
 class Asura_OrientedVolume;
 class Asura_Vector_3;
 
-// pdbx: 0x15C09, 16 bytes, vtable 0x01956520
+// vtable: 0x01956520
 class Asura_CameraMultiVolume {
 public:
     Asura_CameraMultiVolume();
@@ -31,7 +31,8 @@ private:
     /* 0x000C */ int m_iPriority;
     static const int s_iCurrentChunkVersion;
 };
-
+// vtable: 0x01956610
+// vtable: 0x01956680
 // pdbx: 0x15C22, 64 bytes
 class Asura_ClientEntity_CameraVolume : public Asura_ClientEntity_Activatable {
     friend class Asura_ServerEntity_CameraVolume;

@@ -6,7 +6,7 @@ class Asura_Chunk_Stream;
 class Axon_Behaviour;
 struct Axon_ChooseNode_ObjectData;
 
-// pdbx: 0x76F5, 8 bytes, vtable 0x01A16CE8
+// vtable: 0x01A16CE8
 class Axon_ChooseNode_PickItem {
 public:
     Axon_ChooseNode_PickItem(const unsigned int uType);
@@ -133,7 +133,7 @@ inline unsigned int Axon_ChooseNode_PickItem::GetType() const { return m_uType; 
 
 
 
-// pdbx: 0x7719, 8 bytes, vtable 0x01A16E34
+// vtable: 0x01A16E34
 class Axon_ChooseNode_PickItem_Best : public Axon_ChooseNode_PickItem {
 public:
     typedef Axon_ChooseNode_PickItem PARENT;
@@ -168,7 +168,7 @@ private:
 
 
 
-// pdbx: 0x772D, 44 bytes, vtable 0x01A16ED4
+// vtable: 0x01A16ED4
 class Axon_ChooseNode_PickItem_TopX : public Axon_ChooseNode_PickItem {
 public:
     typedef Axon_ChooseNode_PickItem PARENT;
@@ -221,7 +221,7 @@ private:
 
 
 
-// pdbx: 0x7741, 44 bytes, vtable 0x01A16EF8
+// vtable: 0x01A16EF8
 class Axon_ChooseNode_PickItem_TopXPercent : public Axon_ChooseNode_PickItem {
 public:
     typedef Axon_ChooseNode_PickItem PARENT;
@@ -274,7 +274,7 @@ private:
 
 
 
-// pdbx: 0x7755, 44 bytes, vtable 0x01A16F1C
+// vtable: 0x01A16F1C
 class Axon_ChooseNode_PickItem_TopXScorePercent : public Axon_ChooseNode_PickItem {
 public:
     typedef Axon_ChooseNode_PickItem PARENT;

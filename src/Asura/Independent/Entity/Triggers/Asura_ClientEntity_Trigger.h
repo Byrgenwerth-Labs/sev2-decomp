@@ -1,10 +1,10 @@
 #pragma once
 
 #include "Entity/Triggers/Asura_ClientEntity_Activatable.h"
-
 class Asura_Chunk_Stream;
 struct Asura_EventAndMessage;
-
+// vtable: 0x01956C78
+// vtable: 0x01956CE8
 // pdbx: 0x11E47, 48 bytes
 class Asura_ClientEntity_Trigger : public Asura_ClientEntity_Activatable {
 public:

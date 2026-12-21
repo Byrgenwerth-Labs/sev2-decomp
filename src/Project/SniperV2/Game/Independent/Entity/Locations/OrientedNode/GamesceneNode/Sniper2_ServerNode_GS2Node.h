@@ -6,7 +6,7 @@ class Asura_Chunk_Stream;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 
-// pdbx: 0x15544, 116 bytes, vtable 0x019ECBB0
+// vtable: 0x019ECBB0
 class Sniper2_ServerNode_GS2Node : virtual public Asura_ServerNode_GS2Node {
 public:
     enum {

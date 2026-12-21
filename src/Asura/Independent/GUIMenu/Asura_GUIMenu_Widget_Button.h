@@ -9,7 +9,7 @@ class Asura_Chunk_Stream;
 class Asura_GUIMenu_Menu_Page;
 struct Asura_Message_GUIMenu_Notify;
 
-// pdbx: 0x24D0C, 276 bytes, vtable 0x0196FB98
+// vtable: 0x0196FB98
 class Asura_GUIMenu_Widget_Button : public Asura_GUIMenu_Widget_Base {
 public:
     Asura_GUIMenu_Widget_Button();
