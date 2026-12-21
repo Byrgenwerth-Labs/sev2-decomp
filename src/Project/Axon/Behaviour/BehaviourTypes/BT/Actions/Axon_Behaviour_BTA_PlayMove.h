@@ -9,7 +9,7 @@ class Asura_Vector_2;
 class Axon_BehaviourParams;
 class Axon_Brain;
 
-// pdbx: 0x4BE6, 72 bytes, vtable 0x01A15A20
+// vtable: 0x01A15A20
 class Axon_Behaviour_BTA_PlayMove : public Axon_Behaviour_BTA_Base {
 public:
     typedef Axon_Behaviour_BTA_Base PARENT;
@@ -34,5 +34,5 @@ private:
     /* 0x003C */ unsigned int m_uMoveHashID;
     /* 0x0040 */ Asura_Msg_Move *m_pxMoveMsg;
     /* 0x0044 */ bool m_bDeleteMoveMsg;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 3;
 };
