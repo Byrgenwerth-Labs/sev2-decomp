@@ -22,3 +22,53 @@ private:
     /* 0x0004 */ unsigned int m_uMarkerID;
     /* 0x0008 */ unsigned int m_uBlueprintID;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00E21980
+inline unsigned int Asura_Msg_Attachment_Create::GetMarkerID() const { return m_uMarkerID; }
+
+// match: 0x00E219C0
+inline unsigned int Asura_Msg_Attachment_Create::GetBlueprintID() const { return m_uBlueprintID; }
