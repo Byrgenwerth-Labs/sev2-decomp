@@ -948,214 +948,214 @@ Asura_ServerContainerInstance_Health *Asura_ServerEntity_Container::GetHealthIns
 
 
 
-#if 0
+
+
 // match: 0x00F26810
-// Asura_ServerEntity_Container::ApplyDamage
 bool Asura_ServerEntity_Container::ApplyDamage(Asura_Container_ApplyDamageOutput &xOutput, const Asura_Container_ApplyDamageInput &xInput, unsigned int uUniqueID, bool bSendMessageToClient, Asura_Container_ServerFunctor_NonConst *pxPreStateChangeFunctor, Asura_Container_ServerFunctor_NonConst *pxStateChangeFunctor, Asura_Container_ServerFunctor_NonConst *pxPostStateChangeFunctor)
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    Asura_Message *pxMessage;
-    Asura_Message_Container_ChangeHealth *pxData;
-    Asura_Collection_Vector<Asura_ServerContainerInstance *> &xChildCollection;
-    float fClosestDistanceSquared;
-    unsigned int uClosestUniqueID;
-    Asura_ServerContainerInstance *pxChild;
-    float fBSRadius;
     const float fDamage = xInput.GetDamage();
+
     xOutput.Reset();
+
     if (fDamage == 0.0f) {
+
+
         return false;
+
     }
-    if (m_pxServerInstance == NULL) {
-        ASURA_ASSERTF(0, "No server instance for container entity %u. Can't apply damage.", GetGuid()); // @L968
+    if (!m_pxServerInstance) {
+
+        ASURA_ASSERTF(0, "No server instance for container entity %u. Can't apply damage.", GetGuid());
         return false;
+
     }
-    if (uUniqueID == -1) {
+    if (uUniqueID == 0xFFFFFFFF) {
+
         ASURA_ASSERT(0, "Invalid unique ID.");
         return false;
+
+
     }
     Asura_ServerContainerInstance_Collection *const pxCollection = m_pxServerInstance->FindFromUniqueID_CollectionOrParent(uUniqueID);
-    if (pxCollection == NULL) {
-        ASURA_ASSERTF(0, "Couldn't find relevant collection (id = 0x%02x) for entity %u. Can't apply damage.", uUniqueID, GetGuid()); // @L982
+    if (!pxCollection) {
+
+        ASURA_ASSERTF(0, "Couldn't find relevant collection (id = 0x%02x) for entity %u. Can't apply damage.", uUniqueID, GetGuid());
         return false;
+
+
     }
     Asura_ServerContainerInstance_Health *const pxHealth = pxCollection->FindHealth(true);
-    if (pxHealth == NULL) {
+    if (!pxHealth) {
+
+
         return false;
+
+
     }
     const Asura_ServerContainerInstance_Mesh *const pxHitMesh = m_pxServerInstance->FindFromUniqueID_Mesh(uUniqueID);
-    if (pxHitMesh != NULL) {
-        if (!pxHitMesh->IsOff()) {
-            if (pxHitMesh->IsIgnoreForDamage()) {
-                return false;
+    if (pxHitMesh) {
+
+        if (pxHitMesh->IsOff() || pxHitMesh->IsIgnoreForDamage()) {
+
+
+            return false;
+
+        }
+    }
+    xOutput.m_bFound = true;
+
+    xOutput.m_fOldHealth = pxHealth->GetHealth();
+    xOutput.m_fOldHealthPercent = pxHealth->GetHealthPercent();
+
+
+    const bool bChangedHealth = pxHealth->ApplyDamage(fDamage);
+
+    xOutput.m_fNewHealth = pxHealth->GetHealth();
+    xOutput.m_fNewHealthPercent = pxHealth->GetHealthPercent();
+
+    if (!bChangedHealth) {
+
+
+        return false;
+
+    }
+    xOutput.m_bChangedHealth = true;
+
+
+    if (pxCollection->HasDamageOverrideChanged(xOutput.m_fOldHealthPercent, xOutput.m_fNewHealthPercent)) {
+
+
+        PreStateChange();
+        pxCollection->PreStateChange(pxPreStateChangeFunctor);
+
+
+
+        pxCollection->SetInputStateOverrideStickyFlag();
+
+        pxCollection->ChangeState(pxCollection->GetInputState(), pxStateChangeFunctor);
+        xOutput.m_bDamageOverrideChanged = true;
+
+
+        m_bIsDamageableInitialised = false;
+
+
+        m_xInterface.RegisterForHandleEvents(*pxCollection, true, true);
+
+    } else if (xOutput.m_fOldHealth > 0.0f && xOutput.m_fNewHealth == 0.0f) {
+
+
+        m_bIsDamageableInitialised = false;
+
+
+    }
+    if (bSendMessageToClient) {
+
+        const float fNewHealth = pxHealth->GetHealth();
+
+
+        Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_CONTAINER_CHANGE_HEALTH, sizeof(Asura_Message_Container_ChangeHealth), 0, NULL);
+        if (pxMessage) {
+
+            Asura_Message_Container_ChangeHealth *pxData = static_cast<Asura_Message_Container_ChangeHealth *>(pxMessage->GetData());
+            if (pxData) {
+
+                pxData->m_uUniqueID = pxHealth->GetUniqueID();
+                pxData->m_fHealth = fNewHealth;
+
             }
-            xOutput.m_bFound = true;
-            xOutput.m_fOldHealth = pxHealth->GetHealth();
-            xOutput.m_fOldHealthPercent = pxHealth->GetHealthPercent();
-            const bool bChangedHealth = pxHealth->ApplyDamage(fDamage);
-            xOutput.m_fNewHealth = pxHealth->GetHealth();
-            xOutput.m_fNewHealthPercent = pxHealth->GetHealthPercent();
-            if (!bChangedHealth) {
-                return false;
+            if (fNewHealth == 0.0f) {
+
+
+
+                pxMessage->UseGuaranteedDelivery();
+
             }
-            xOutput.m_bChangedHealth = true;
-            if (pxCollection->HasDamageOverrideChanged(xOutput.m_fOldHealthPercent, xOutput.m_fNewHealthPercent)) {
-                PreStateChange();
-                pxCollection->PreStateChange(pxPreStateChangeFunctor);
-                pxCollection->SetInputStateOverrideStickyFlag();
-                pxCollection->ChangeState(pxCollection->GetInputState(), pxStateChangeFunctor);
-                xOutput.m_bDamageOverrideChanged = true;
-                m_uContainerFlags = m_uContainerFlags & 0xFFFFFFDF;
-                m_xInterface.RegisterForHandleEvents(*pxCollection, true, true);
-            } else {
-                if (xOutput.m_fOldHealth > 0.0f && xOutput.m_fNewHealth == 0.0f) {
-                    m_uContainerFlags = m_uContainerFlags & 0xFFFFFFDF;
-                }
-            }
-            if (bSendMessageToClient) {
-                const float fNewHealth = pxHealth->GetHealth();
-                pxMessage = Asura_Network::CreateMessage(195, 8u, 0, NULL);
-                if (pxMessage != NULL) {
-                    pxData = pxMessage->GetData();
-                    if (pxData != NULL) {
-                        pxData->m_uUniqueID = pxHealth->GetUniqueID();
-                        pxData->m_fHealth = fNewHealth;
-                    }
-                    if (fNewHealth == 0.0f) {
-                        pxMessage->UseGuaranteedDelivery();
-                    }
-                    Send(pxMessage, 2u);
-                }
-            }
-            if (xOutput.m_bDamageOverrideChanged) {
-                const float fEnergyAbsorption = pxHealth->GetContainer().GetEnergyAbsorption();
-                pxCollection->PostStateChange(pxPostStateChangeFunctor);
-                PostStateChange();
-                const float fChildDamage = fDamage * fEnergyAbsorption;
-                if (1.0f > fEnergyAbsorption) {
-                    fChildDamage = fDamage * fEnergyAbsorption;
-                    if (fChildDamage > 0.0f) {
-                        const Asura_ClientEntity_Container *pxClient = Asura_ClientEntity_Container::FindEntity(GetGuid());
-                        if (pxClient != NULL) {
-                            xChildCollection = pxCollection->GetChildCollection();
-                            uClosestUniqueID = 0xFFFFFFFF;
-                            fClosestDistanceSquared = LargeFloat;
-                            Asura_Vector_3 xDamagePosition;
-                            xInput.GetPosition(xDamagePosition);
-                            Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> > xIterator = xChildCollection.BeginIteration();
-                            for (; xIterator.IsIterating(); xIterator.Next()) {
-                                xIterator.GetData();
-                                pxChild = xIterator.GetData();
-                                if (pxChild != NULL) {
-                                    const unsigned int uChildUniqueID = pxChild->GetUniqueID();
-                                    const Asura_ClientContainerInstance *pxClientChild = pxClient->FindFromUniqueID(uChildUniqueID);
-                                    Asura_Vector_3 xBSCentre;
-                                    if (pxClientChild != NULL) {
-                                        if (pxClientChild->GetTightBoundingSphere(fBSRadius, xBSCentre)) {
-                                            Asura_Vector_3 xDifference = xDamagePosition - xBSCentre;
-                                            const float fDistanceSquared = xDifference.MagnitudeSquared();
-                                            const float fBSRadiusSquared = Asura_Maths::Square<float>(fBSRadius);
-                                            if (fBSRadiusSquared >= fDistanceSquared && fClosestDistanceSquared > fDistanceSquared) {
-                                                fClosestDistanceSquared = fDistanceSquared;
-                                                uClosestUniqueID = uChildUniqueID;
-                                            }
-                                        }
-                                    }
+            Send(pxMessage, 2u);
+
+        }
+    }
+    if (xOutput.m_bDamageOverrideChanged) {
+
+        const float fEnergyAbsorption = pxHealth->GetContainer().GetEnergyAbsorption();
+
+
+        pxCollection->PostStateChange(pxPostStateChangeFunctor);
+        PostStateChange();
+
+
+        if (fEnergyAbsorption < 1.0f) {
+
+            const float fChildDamage = fDamage * fEnergyAbsorption;
+
+            if (fChildDamage > 0.0f) {
+
+                const Asura_ClientEntity_Container *pxClient = Asura_ClientEntity_Container::FindEntity(GetGuid());
+
+                if (pxClient) {
+
+                    Asura_Collection_Vector<Asura_ServerContainerInstance *> &xChildCollection = pxCollection->GetChildCollection();
+                    unsigned int uClosestUniqueID = 0xFFFFFFFF;
+                    float fClosestDistanceSquared = LargeFloat;
+                    Asura_Vector_3 xDamagePosition;
+
+
+                    xInput.GetPosition(xDamagePosition);
+
+
+                    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> > xIterator = xChildCollection.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+
+                        Asura_ServerContainerInstance *pxChild = xIterator.GetData();
+
+                        if (pxChild) {
+
+                            const unsigned int uChildUniqueID = pxChild->GetUniqueID();
+                            const Asura_ClientContainerInstance *pxClientChild = pxClient->FindFromUniqueID(uChildUniqueID);
+                            Asura_Vector_3 xBSCentre;
+
+                            float fBSRadius;
+                            if (pxClientChild && pxClientChild->GetTightBoundingSphere(fBSRadius, xBSCentre)) {
+
+                                Asura_Vector_3 xDifference = xDamagePosition - xBSCentre;
+                                const float fDistanceSquared = xDifference.MagnitudeSquared();
+                                const float fBSRadiusSquared = Asura_Maths::Square(fBSRadius);
+
+                                if (fBSRadiusSquared >= fDistanceSquared && fClosestDistanceSquared > fDistanceSquared) {
+
+                                    fClosestDistanceSquared = fDistanceSquared;
+                                    uClosestUniqueID = uChildUniqueID;
                                 }
-                            }
-                            if (uClosestUniqueID != -1) {
-                                Asura_Container_ApplyDamageInput xChildInput(fChildDamage, xDamagePosition);
-                                Asura_Container_ApplyDamageOutput xChildOutput;
-                                ApplyDamage(xChildOutput, xInput, uClosestUniqueID, bSendMessageToClient, pxPreStateChangeFunctor, pxStateChangeFunctor, pxPostStateChangeFunctor);
                             }
                         }
                     }
-                }
-                if (!pxCollection->IsOff()) {
-                    WakeUpPhysics(pxCollection->GetUniqueID());
+
+
+                    if (uClosestUniqueID != 0xFFFFFFFF) {
+
+                        Asura_Container_ApplyDamageInput xChildInput(fChildDamage, xDamagePosition);
+                        Asura_Container_ApplyDamageOutput xChildOutput;
+
+
+                        ApplyDamage(xChildOutput, xInput, uClosestUniqueID, bSendMessageToClient, pxPreStateChangeFunctor, pxStateChangeFunctor, pxPostStateChangeFunctor);
+
+
+                    }
                 }
             }
-            SendOnHealthPercentMessages(xOutput.m_fOldHealthPercent, xOutput.m_fNewHealthPercent);
+        }
+        if (!pxCollection->IsOff()) {
+
+            WakeUpPhysics(pxCollection->GetUniqueID());
+
+
         }
     }
+    SendOnHealthPercentMessages(xOutput.m_fOldHealthPercent, xOutput.m_fNewHealthPercent);
     return true;
 }
+
+
+
+#if 0
 // match: 0x00F273F0
 // Asura_ServerEntity_Container::FindFromUniqueID
 Asura_ServerContainerInstance *Asura_ServerEntity_Container::FindFromUniqueID(unsigned int uUniqueID)
