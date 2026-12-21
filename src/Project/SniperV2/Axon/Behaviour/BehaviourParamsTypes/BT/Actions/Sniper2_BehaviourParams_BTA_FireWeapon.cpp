@@ -33,8 +33,8 @@
 
 
 
+
 // match: 0x014AE600
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Sniper2_BehaviourParams_BTA_FireWeapon::Sniper2_BehaviourParams_BTA_FireWeapon(const unsigned int uBehaviourType)
     : PARENT(SNIPER2_BP_TYPE_BTA_FIREWEAPON, uBehaviourType)
     , m_xTargetValue(Asura_GuidAndUserData(999u, 2), Axon_MetaValue::METATYPE_BLACKBOARD_VAR_REF)

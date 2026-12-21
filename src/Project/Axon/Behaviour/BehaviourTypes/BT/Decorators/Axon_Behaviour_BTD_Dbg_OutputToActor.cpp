@@ -61,8 +61,8 @@ void Axon_Behaviour_BTD_Dbg_OutputToActor::WriteToChunkStream(Asura_Chunk_Stream
 
     PARENT::WriteToChunkStream(xStream);
 }
+
 // match: 0x01844B40
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Axon_Behaviour_BTD_Dbg_OutputToActor::Activate() {
     if (!Axon_Behaviour::Activate())
     {
