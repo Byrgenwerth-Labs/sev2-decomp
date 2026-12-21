@@ -1,9 +1,9 @@
 #pragma once
 
 #include "Entity/Asura_Entity.h"
-
 template <typename T> class Asura_Hashed_List;
-
+// vtable: 0x01986630
+// vtable: 0x019866A0
 // pdbx: 0xB225, 32 bytes
 class Asura_Entity_Player : virtual public Asura_Entity {
 public:

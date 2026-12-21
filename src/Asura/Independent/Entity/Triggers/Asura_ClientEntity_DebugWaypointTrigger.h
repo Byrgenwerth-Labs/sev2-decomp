@@ -4,14 +4,14 @@
 #include "Entity/Triggers/Asura_ServerEntity_DebugWaypointTrigger.h"
 #include "Rendering/Asura_Skin_Instance.h"
 #include "Visibility/Asura_Visibility_System.h"
-
 class Asura_Bounding_Box;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 class Asura_Matrix_3x3;
 class Asura_Message;
 class Asura_Vector_3;
-
+// vtable: 0x01956760
+// vtable: 0x019567D0
 // guess: Asura_ClientEntity_DebugWaypointTrigger: out-of-line functions in Asura_ClientEntity_DebugWaypointTrigger.cpp (13)
 // pdbx: 0x1F624, 712 bytes
 class Asura_ClientEntity_DebugWaypointTrigger : public Asura_Entity_Renderable {

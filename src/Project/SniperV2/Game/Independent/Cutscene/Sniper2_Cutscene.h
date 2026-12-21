@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Cutscene/Asura_Cutscene.h"
-
+// vtable: 0x019DB4C8
 // vtable 0x019DB4C8 matches; unclaimed due to target Sniper2_Cutscene.obj having no .rtc contributions
 class Sniper2_Cutscene : public Asura_Cutscene {
 public:

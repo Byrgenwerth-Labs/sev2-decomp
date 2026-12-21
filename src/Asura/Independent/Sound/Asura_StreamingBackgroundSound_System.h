@@ -7,7 +7,7 @@ class Asura_Vector_2;
 class Asura_Vector_3;
 class Asura_VolumeGroup;
 
-// pdbx: 0x1C5CF, 16 bytes, vtable 0x0192E654
+// vtable: 0x0192E654
 class Asura_Default_SB_Sound {
 public:
     // match: 0x00C63540
@@ -23,7 +23,7 @@ public:
     /* 0x000C */ unsigned int m_uMixerChannel;
 };
 
-// pdbx: 0x1C5EC, 132 bytes, vtable 0x0192E644
+// vtable: 0x0192E644
 class Asura_Positional_SB_Sound : public Asura_Default_SB_Sound {
 public:
     // match: 0x00C634C0

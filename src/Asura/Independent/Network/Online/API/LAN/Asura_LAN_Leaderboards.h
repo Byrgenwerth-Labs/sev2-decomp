@@ -2,7 +2,7 @@
 
 #include "Network/Online/Asura_Leaderboards.h"
 
-// pdbx: 0x1D2B9, 4 bytes, vtable 0x01991458
+// vtable: 0x01991458
 class Asura_LAN_Leaderboard_System : public Asura_Leaderboard_System {
 public:
     // match: 0x010C50A0
@@ -20,7 +20,7 @@ protected:
     virtual void API_DoPlayerListAction(const unsigned int uIndex);
 };
 
-// pdbx: 0x1D2CD, 4 bytes, vtable 0x0199148C
+// vtable: 0x0199148C
 class Asura_LAN_Leaderboard_PreGameReader : public Asura_Leaderboard_PreGameReader {
 public:
     // match: 0x010C5730
@@ -38,7 +38,7 @@ protected:
     virtual float API_GetUserFloatStat(unsigned int uLeaderboard, unsigned int uColumn);
 };
 
-// pdbx: 0x1D2DA, 56 bytes, vtable 0x01991430
+// vtable: 0x01991430
 class Asura_LAN_Leaderboard : public Asura_Leaderboard {
 public:
     // match: 0x010C4C40

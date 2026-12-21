@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Network/DLC/Asura_DLC_NamedObject.h"
-
+// vtable: 0x01991CE8
 class Asura_Platform_DLC_RetailUnit : public Asura_DLC_NamedObject {
     typedef Asura_DLC_NamedObject PARENT;
 public:

@@ -14,7 +14,7 @@ template <typename T> class Asura_LinkList;
 struct Asura_Message_GUIMenu_Notify;
 class Asura_Vector_2;
 
-// pdbx: 0x24913, 396 bytes, vtable 0x0196AE88
+// vtable: 0x0196AE88
 class Asura_GUIMenu_Menu_Page : public Asura_GUIMenu_Root {
 public:
     enum DisplayPriority {

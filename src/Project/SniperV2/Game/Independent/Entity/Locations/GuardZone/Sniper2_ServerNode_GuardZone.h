@@ -8,7 +8,7 @@ template <typename T> class Asura_Hashed_List;
 class Asura_Vector_3;
 class Sniper2_ServerNode_OrientedNode;
 
-// pdbx: 0x15609, 108 bytes, vtable 0x019EC550
+// vtable: 0x019EC550
 class Sniper2_ServerNode_GuardZone : public Asura_ServerNode_GuardZone {
 public:
     enum GUARD_ZONE_PATROL_TYPES {

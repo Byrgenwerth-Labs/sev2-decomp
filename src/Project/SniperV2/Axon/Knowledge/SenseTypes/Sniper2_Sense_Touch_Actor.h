@@ -10,7 +10,7 @@ class Sniper2_Knowledge_System_Actor;
 class Sniper2_ServerEntity_Actor;
 
 // guess: Sniper2_Sense_Touch_Actor: out-of-line functions in Sniper2_Sense_Touch_Actor.cpp (13)
-// pdbx: 0x24DFA, 72 bytes, vtable 0x019D4E38
+// vtable: 0x019D4E38
 class Sniper2_Sense_Touch_Actor : public Sniper2_Sense_Touch {
 public:
     struct ChunkData {

@@ -2,7 +2,7 @@
 
 #include "FSFX/Asura_FSFX_Component.h"
 #include "Core/Asura_String.h"
-
+// vtable: 0x019FB150
 class Sniper2_FSFX_Component_UseStencil : public Asura_FSFX_Component {
 public:
     Sniper2_FSFX_Component_UseStencil();
@@ -33,7 +33,7 @@ private:
     unsigned int m_uBitsToCheck;
     unsigned int m_uBitValues;
 };
-
+// vtable: 0x019FB250
 class Sniper2_FSFX_Component_DisplacementMap : public Asura_FSFX_Component {
 public:
     Sniper2_FSFX_Component_DisplacementMap();

@@ -14,7 +14,7 @@ enum ASURA_LAN_LOBBY_ENDGAMESTATE {
     ASURA_LAN_LOBBY_ENDGAMESTATE_STATS_UPDATE = 2,
 };
 
-// pdbx: 0x1824E, 4 bytes, vtable 0x01991928
+// vtable: 0x01991928
 class Asura_LAN_Lobby_System : public Asura_Lobby_System {
 public:
     // match: 0x010C92B0
@@ -71,7 +71,7 @@ protected:
     void Platform_GetDefaultLocalPlayerName(wchar_t *wszBuffer, unsigned int uBufferLength);
 };
 
-// pdbx: 0x1825D, 200 bytes, vtable 0x01991520
+// vtable: 0x01991520
 class Asura_LAN_Lobby : public Asura_Lobby {
 public:
     // match: 0x010C6190
@@ -88,7 +88,7 @@ public:
     virtual void API_UpdateAttributes();
 };
 
-// pdbx: 0x24E13, 184 bytes, vtable 0x019918B8
+// vtable: 0x019918B8
 class Asura_LAN_Lobby_Player : public Asura_Lobby_Player {
 public:
     // match: 0x010C87A0
@@ -104,7 +104,7 @@ public:
     virtual ASURA_LOBBY_NATTYPE API_GetNATType() const;
 };
 
-// pdbx: 0x18280, 32 bytes, vtable 0x019919FC
+// vtable: 0x019919FC
 class Asura_LAN_GameCompletionHistory : public Asura_GameCompletionHistory {
 public:
     // match: 0x010C9940

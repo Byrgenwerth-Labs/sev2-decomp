@@ -5,7 +5,7 @@
 class Asura_Bounding_Box;
 class Asura_Cutscene;
 class Asura_Message;
-
+// vtable: 0x0194A0A8
 // vtable: 0x0194A118
 class Asura_ClientEntity_CutsceneController : public Asura_Entity_Renderable {
 public:

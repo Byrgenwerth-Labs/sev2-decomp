@@ -13,7 +13,7 @@ class Asura_Vector_3;
 class Asura_Volume;
 class Asura_VolumeGroup;
 
-// pdbx: 0xFFD4, 104 bytes, vtable 0x019EE898
+// vtable: 0x019EE898
 class Sniper2_ServerEntity_AnchorPoint : public Asura_ServerEntity_Node {
 public:
     enum {

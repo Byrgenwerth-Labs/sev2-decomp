@@ -35,6 +35,11 @@ public:
     void CreateOverride(unsigned int uHashFrom, unsigned int uHashTo);
     void RemoveOverride(unsigned int);
 };
+// vtable: 0x01967EF8
+// vtable: 0x019A31A8
+// vtable: 0x019A31E4
+// vtable: 0x019A3224
+// vtable: 0x019A3260
 template <typename T, int N>
 class Asura_ResourceSetWithOverride {
     typedef Asura_ResourceSet<T, unsigned int, N> ResourceSet;

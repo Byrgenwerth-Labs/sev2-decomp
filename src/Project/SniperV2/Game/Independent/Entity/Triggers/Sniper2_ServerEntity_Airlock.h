@@ -8,7 +8,7 @@ class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 
-// pdbx: 0x23A07, 112 bytes, vtable 0x019DD180
+// vtable: 0x019DD180
 class Sniper2_ServerEntity_Airlock : public Asura_ServerEntity_VolumeTrigger {
 public:
     Sniper2_ServerEntity_Airlock(unsigned int uGuid);

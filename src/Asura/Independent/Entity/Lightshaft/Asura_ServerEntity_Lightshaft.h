@@ -38,7 +38,7 @@ public:
     void CopyToThis(const Asura_LightShaft_Parameters &xParams);
 };
 
-// pdbx: 0x1580D, 248 bytes, vtable 0x0194C098
+// vtable: 0x0194C098
 class Asura_ServerEntity_LightShaft : public Asura_Entity_Server {
 public:
     Asura_ServerEntity_LightShaft(unsigned short usClassification, unsigned int uGuid);

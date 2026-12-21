@@ -1096,7 +1096,7 @@ public:
     /* 0x0090 */ ASURA_LOBBY_SLOT_TYPE m_eAllowedSlotType;
 };
 
-// pdbx: 0x2474C, 184 bytes, vtable 0x019918CC
+// vtable: 0x019918CC
 class Asura_Lobby_Player {
 public:
     Asura_Lobby_Player(Asura_Lobby &xLobbyParent);

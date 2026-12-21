@@ -10,7 +10,7 @@ class Asura_Message;
 class Asura_Vector_3;
 class Sniper2_EntityDamage_RequestVictim;
 
-// pdbx: 0x24880, 300 bytes, vtable 0x019EB268
+// vtable: 0x019EB268
 class Sniper2_ServerEntity_Container : public Asura_ServerEntity_Container {
 public:
     typedef Asura_ServerEntity_Container PARENT;
@@ -122,7 +122,7 @@ private:
 
 
 
-// pdbx: 0xE9DC, 16 bytes, vtable 0x019EB48C
+// vtable: 0x019EB48C
 class Sniper2_Container_ServerFunctor_ApplyDamage : public Asura_Container_ServerFunctor_NonConst {
 public:
     // match: 0x01602E10

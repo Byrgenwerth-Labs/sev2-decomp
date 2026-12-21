@@ -2,7 +2,9 @@
 
 #include "Core/Asura_Atomic.h"
 #include "Core/Threads/Asura_Task_System.h"
-
+// vtable: 0x019925F0
+// vtable: 0x01992600
+// vtable: 0x01996224
 // pdbx: class template (4 instances in PDB)
 template <typename T>
 class Asura_Task_Queue : public Asura_Task {

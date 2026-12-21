@@ -51,7 +51,7 @@ protected:
     bool m_bHashData;
     unsigned int m_uEffectTypeHash;
 };
-
+// vtable: 0x019A3AB4
 class Asura_EffectVolume_EffectState_Fog : public Asura_EffectVolume_EffectState {
     friend class Asura_EffectVolume_Effect_Fog;
 public:
@@ -63,7 +63,7 @@ protected:
     Asura_Fog_Parameters m_xFogParameters;
     typedef Asura_EffectVolume_EffectState PARENT;
 };
-
+// vtable: 0x019A3AA4
 class Asura_EffectVolume_EffectState_FSFX : public Asura_EffectVolume_EffectState {
 public:
     virtual void ApplyToCamera(unsigned int);
@@ -76,7 +76,7 @@ private:
     Asura_FSFXTemplate_Parameters m_xTemplateParameter;
     typedef Asura_EffectVolume_EffectState PARENT;
 };
-
+// vtable: 0x019A3AD4
 class Asura_EffectVolume_EffectState_HDRBloom : public Asura_EffectVolume_EffectState {
 public:
     Asura_EffectVolume_EffectState_HDRBloom();
@@ -88,7 +88,7 @@ private:
     Asura_CameraData::HDRSettings m_xSettings;
     typedef Asura_EffectVolume_EffectState PARENT;
 };
-
+// vtable: 0x019A3AE4
 class Asura_EffectVolume_EffectState_Weather : public Asura_EffectVolume_EffectState {
 public:
     Asura_EffectVolume_EffectState_Weather();
@@ -99,14 +99,14 @@ protected:
     unsigned int m_uWeatherHash;
     typedef Asura_EffectVolume_EffectState PARENT;
 };
-
+// vtable: 0x019A3AF4
 class Asura_EffectVolume_EffectState_Shelter : public Asura_EffectVolume_EffectState {
 public:
     Asura_EffectVolume_EffectState_Shelter();
     virtual bool Blend(Asura_EffectVolume_EffectState &, float);
     typedef Asura_EffectVolume_EffectState PARENT;
 };
-
+// vtable: 0x019A3B04
 class Asura_EffectVolume_EffectState_PFX : public Asura_EffectVolume_EffectState {
 public:
     Asura_EffectVolume_EffectState_PFX();

@@ -6,7 +6,7 @@
 class Asura_Animation;
 class Sniper2_Inventory_Group;
 
-// pdbx: 0x24C66, 116 bytes, vtable 0x01A01ED0
+// vtable: 0x01A01ED0
 class Sniper2_InventoryItem_Health : public Sniper2_Inventory_Item {
 public:
     enum HealthUsageTypes {

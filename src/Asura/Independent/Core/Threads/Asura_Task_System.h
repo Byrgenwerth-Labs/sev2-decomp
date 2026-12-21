@@ -65,7 +65,7 @@ private:
 
 
 
-
+// vtable: 0x0193AEE4
 // Asura_Task vtable 0x0193AEE4: MATCH per-unit, not claimed because gate.c splices _purecall differently
 class Asura_Task {
 public:

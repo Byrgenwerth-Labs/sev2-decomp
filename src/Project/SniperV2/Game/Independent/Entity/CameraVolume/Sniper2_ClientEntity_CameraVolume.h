@@ -2,11 +2,11 @@
 
 #include "Entity/CameraVolume/Sniper2_CameraVolumeData.h"
 #include "Entity/Triggers/Asura_ClientEntity_CameraVolume.h"
-
 class Asura_Chunk_Stream;
 class Asura_Entity;
 class Asura_Vector_3;
-
+// vtable: 0x019EB720
+// vtable: 0x019EB790
 // pdbx: 0x15C39, 188 bytes
 class Sniper2_ClientEntity_CameraVolume : public Asura_ClientEntity_CameraVolume {
     friend class Sniper2_ServerEntity_CameraVolume;

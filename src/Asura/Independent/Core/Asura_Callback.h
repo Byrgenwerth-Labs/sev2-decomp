@@ -119,7 +119,7 @@ private:
 
 
 
-
+// vtable: 0x0193BD04
 template<class R>
 class Asura_Callback_Base {
 public:
@@ -515,7 +515,7 @@ private:
 
 
 
-
+// vtable: 0x0193BCE8
 template<class R, class U1, class U2>
 class Asura_Callback_2UserData : public Asura_Callback_Base<R> {
     typedef R (__cdecl *CallbackFnPtr)(U1, U2);
@@ -716,7 +716,7 @@ private:
 
 
 
-
+// vtable: 0x0193BCA0
 template<class R, class A1>
 class Asura_Callback_Base_1Arg {
 public:
@@ -946,7 +946,7 @@ private:
 
 
 
-
+// vtable: 0x0193BCC4
 template<class R, class A1, class U1>
 class Asura_Callback_UserData_1Arg : public Asura_Callback_Base_1Arg<R, A1> {
     typedef R (__cdecl *CallbackFnPtr)(A1, U1);

@@ -29,8 +29,8 @@ class Sniper2_Inventory_System;
 
 
 
-
-
+// vtable: 0x019EA1B8
+// vtable: 0x019EA250
 // vtable: 0x019EA2E8
 class Sniper2_ServerVehicle_ArmouredCar : public Sniper2_ServerEntity_Vehicle {
 

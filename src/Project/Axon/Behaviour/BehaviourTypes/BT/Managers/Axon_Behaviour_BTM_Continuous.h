@@ -9,7 +9,7 @@ class Axon_Behaviour;
 class Axon_BehaviourParams;
 class Axon_Brain;
 
-// pdbx: 0x4DE2, 92 bytes, vtable 0x01A1BA78
+// vtable: 0x01A1BA78
 class Axon_Behaviour_BTM_Continuous : public Axon_Behaviour_BTM_Base {
 public:
     typedef Axon_Behaviour_BTM_Base PARENT;

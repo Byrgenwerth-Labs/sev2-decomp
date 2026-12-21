@@ -8,7 +8,7 @@ template <typename T1, typename T2, typename T3> class Asura_Collection_HashTabl
 template <typename T> struct Asura_Default_Hash;
 class Asura_String;
 
-// pdbx: 0x1C892, 36 bytes, vtable 0x0199E084
+// vtable: 0x0199E084
 class Asura_DMS_FlowGraphNodeFactory : public Asura_FlowGraph_DefaultNodeFactory {
 public:
     Asura_DMS_FlowGraphNodeFactory();
@@ -18,7 +18,7 @@ public:
     virtual Asura_FlowGraph_Node *CreateNode(const unsigned int uNodeType) const;
 };
 
-// pdbx: 0x1C8A4, 40 bytes, vtable 0x0199DF90
+// vtable: 0x0199DF90
 class Asura_FlowGraph_ActivateTriggerNode : public Asura_FlowGraph_Node {
 public:
     static const unsigned int uTYPE_HASH = 0xBD0E9965u;

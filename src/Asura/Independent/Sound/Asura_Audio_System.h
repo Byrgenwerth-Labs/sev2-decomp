@@ -245,7 +245,7 @@ private:
 class Asura_ProducerConsumerQueue;
 template <typename T> struct Asura_Default_Hash;
 template <typename TKey, typename TData, typename THash> class Asura_Collection_HashTable;
-
+// vtable: 0x0199B87C
 // pdbx: 0x24700, 16 bytes
 class Asura_Audio_Buffer {
 public:

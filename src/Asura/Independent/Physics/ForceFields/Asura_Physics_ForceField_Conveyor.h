@@ -5,7 +5,7 @@
 class Asura_AVector3;
 class Asura_OBB;
 
-// pdbx: 0x1CE25, 112 bytes, vtable 0x01995988
+// vtable: 0x01995988
 class Asura_Physics_ForceField_Conveyor : public Asura_Physics_ForceField {
 public:
     Asura_Physics_ForceField_Conveyor(const Asura_AVector3 &xVelocity, const Asura_OBB &xVolume);

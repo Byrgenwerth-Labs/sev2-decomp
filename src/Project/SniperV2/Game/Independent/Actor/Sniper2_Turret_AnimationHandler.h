@@ -8,7 +8,7 @@ class Asura_Vector_3;
 class Sniper2_ClientEntity_Turret;
 
 // guess: Sniper2_Turret_AnimationHandler: out-of-line functions in Sniper2_Turret_AnimationHandler.cpp (9)
-// pdbx: 0x24A62, 160 bytes, vtable 0x01A09AA4
+// vtable: 0x01A09AA4
 class Sniper2_Turret_AnimationHandler {
 public:
     Sniper2_Turret_AnimationHandler(Sniper2_ClientEntity_Turret &xOwner);

@@ -91,7 +91,7 @@ private:
     static Asura_TemplateHashTree<Sniper2_Actor_AnimWeaponStateData> s_xHashTree;
 };
 
-// pdbx: 0x9870, 4 bytes, vtable 0x01A04638
+// vtable: 0x01A04638
 class Sniper2_Actor_AnimStateData {
 public:
     enum {
@@ -190,7 +190,7 @@ protected:
 public:
 };
 
-// pdbx: 0x98B9, 32 bytes, vtable 0x01A04870
+// vtable: 0x01A04870
 class Sniper2_Actor_AnimStateData_Animation : public Sniper2_Actor_AnimStateData {
 public:
     enum {
@@ -230,7 +230,7 @@ public:
     typedef Sniper2_Actor_AnimStateData PARENT;
 };
 
-// pdbx: 0x98CF, 64 bytes, vtable 0x01A04910
+// vtable: 0x01A04910
 class Sniper2_Actor_AnimStateData_NonDirectional : public Sniper2_Actor_AnimStateData_Animation {
 public:
     enum {
@@ -275,7 +275,7 @@ public:
     typedef Sniper2_Actor_AnimStateData_Animation PARENT;
 };
 
-// pdbx: 0x98E3, 88 bytes, vtable 0x01A049B0
+// vtable: 0x01A049B0
 class Sniper2_Actor_AnimStateData_Idle : public Sniper2_Actor_AnimStateData_NonDirectional {
 public:
     enum {
@@ -314,7 +314,7 @@ public:
     typedef Sniper2_Actor_AnimStateData_NonDirectional PARENT;
 };
 
-// pdbx: 0x98F7, 32 bytes, vtable 0x01A04A50
+// vtable: 0x01A04A50
 class Sniper2_Actor_AnimStateData_Directional : public Sniper2_Actor_AnimStateData {
 public:
     enum {
@@ -407,7 +407,7 @@ private:
 public:
 };
 
-// pdbx: 0x24719, 36 bytes, vtable 0x01A04C98
+// vtable: 0x01A04C98
 class Sniper2_Actor_AnimStateData_RegionAngle : public Sniper2_Actor_AnimStateData_Animation {
 public:
     enum {

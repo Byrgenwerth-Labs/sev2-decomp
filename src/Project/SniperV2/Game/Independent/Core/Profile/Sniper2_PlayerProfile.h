@@ -73,6 +73,7 @@ public:
     bool GetDisableTutorialAlreadyPoppedUp() const;
     void SetDisableTutorialAlreadyPoppedUp(bool bSet);
     bool GetHasCompletedGame() const;
+    // match: 0x01658CB0
     void SetHasCompletedGame(bool bSet) { m_bHasCompletedGame = bSet; }
 private:
     /* 0x0000 */ bool m_bAutosave;
@@ -87,7 +88,6 @@ private:
     /* 0x0288 */ bool m_bDisableTutorialAlreadyPoppedUp;
     /* 0x0289 */ bool m_bHasCompletedGame;
 };
-
 
 
 // match: 0x0152A690

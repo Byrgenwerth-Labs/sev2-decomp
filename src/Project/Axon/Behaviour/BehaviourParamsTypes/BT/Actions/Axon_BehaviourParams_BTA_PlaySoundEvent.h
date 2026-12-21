@@ -5,7 +5,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x797D, 68 bytes, vtable 0x01A1DCC0
+// vtable: 0x01A1DCC0
 class Axon_BehaviourParams_BTA_PlaySoundEvent : public Axon_BehaviourParams_BTA_Base {
 public:
     typedef Axon_BehaviourParams_BTA_Base PARENT;

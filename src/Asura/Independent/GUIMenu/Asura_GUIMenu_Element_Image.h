@@ -55,7 +55,7 @@ private:
     /* 0x0028 */ Asura_RGBA m_xColour;
 };
 
-// pdbx: 0x24945, 240 bytes, vtable 0x0196A048
+// vtable: 0x0196A048
 class Asura_GUIMenu_Element_Image : public Asura_GUIMenu_Element_Base {
 public:
     enum Asura_GUIMenu_Element_Image_Flags {

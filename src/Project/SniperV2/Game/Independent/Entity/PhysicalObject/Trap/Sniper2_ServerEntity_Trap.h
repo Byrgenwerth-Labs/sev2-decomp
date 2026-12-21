@@ -3,7 +3,6 @@
 #include "Core/Asura_HashedList.h"
 #include "Entity/PhysicalObject/Sniper2_ServerEntity_PhysicalObject.h"
 #include "Inventory/Items/Sniper2_InventoryItem_Trap.h"
-
 class Asura_Blueprint;
 class Asura_Bounding_Box;
 class Asura_Chunk_Memory_Stream;
@@ -16,8 +15,9 @@ class Asura_Message;
 class Asura_OBB;
 class Sniper2_EntityDamage_ApplyToEntity;
 class Sniper2_Message_CreateTrap;
-
-// pdbx: 0x24CB4, 348 bytes, vtable 0x019E8558
+// vtable: 0x019E8428
+// vtable: 0x019E84C0
+// vtable: 0x019E8558
 class Sniper2_ServerEntity_Trap : public Sniper2_ServerEntity_PhysicalObject {
 public:
     Sniper2_ServerEntity_Trap(unsigned short usClassification, unsigned int uGuid, unsigned int uOwnerGuid);

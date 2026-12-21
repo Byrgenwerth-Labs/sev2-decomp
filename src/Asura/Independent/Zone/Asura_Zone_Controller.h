@@ -3,7 +3,7 @@
 #include "Zone/Asura_Zone.h"
 
 class Asura_AABB_Tree;
-
+// vtable: 0x019BA1E8
 class Asura_Zone_Controller {
 public:
     Asura_Zone_Controller();

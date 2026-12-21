@@ -39,7 +39,8 @@ public:
 protected:
     Asura_MetaTag_Library &m_xMetaTagLibrary;
 };
-
+// vtable: 0x0191EEC4
+// vtable: 0x01924500
 template <typename T>
 class Asura_MetaTaggedResource_Library : public Asura_MetaTaggedResource_Library_Base {
     typedef Asura_MetaTaggedResource_Library_Base PARENT;
@@ -48,7 +49,7 @@ public:
     typedef const T &TResourceCRef;
     typedef Asura_ConstReferenceWrapper<T> TResourceCRefWrapper;
     typedef Asura_Collection_Vector<Asura_ConstReferenceWrapper<T> > Results;
-
+    // vtable: 0x019244BC
     class NotFoundFunctor_Base {
     public:
         typedef Asura_AbstractClassFactory<NotFoundFunctor_Base> ClassFactory;
@@ -148,7 +149,6 @@ private:
     mutable Asura_Collection_Vector<unsigned int> m_xCurrentQuery;
     Asura_Collection_HashTable<unsigned int, Asura_Collection_Vector<unsigned int>, Asura_Default_Hash<unsigned int> > m_xMetaTagsListToHashVerify;
 };
-
 // match: 0x00BF7D80
 template <typename T>
 inline void Asura_MetaTaggedResource_Library<T>::Register(const unsigned int uResourceHash, const T &xResource)

@@ -1,7 +1,7 @@
 #pragma once
 
 class Asura_Chunk_Stream;
-
+// vtable: 0x01966F90
 class Asura_FSFX_Component {
 public:
     enum Type {
@@ -59,7 +59,7 @@ protected:
 
     int m_iPlatformsActive;
 };
-
+// vtable: 0x01966FCC
 class Asura_FSFX_Component_Test : public Asura_FSFX_Component {
 public:
     Asura_FSFX_Component_Test();
@@ -84,7 +84,7 @@ private:
     float m_fGreen;
     float m_fBlue;
 };
-
+// vtable: 0x019670D4
 class Asura_FSFX_Component_BrightnessAndContrast : public Asura_FSFX_Component {
 public:
     Asura_FSFX_Component_BrightnessAndContrast();
@@ -107,7 +107,7 @@ private:
     float m_fBrightness;
     float m_fContrast;
 };
-
+// vtable: 0x019671E4
 class Asura_FSFX_Component_DesaturateAndTint : public Asura_FSFX_Component {
 public:
     Asura_FSFX_Component_DesaturateAndTint();
@@ -132,7 +132,7 @@ private:
     float m_fIntensityG;
     float m_fIntensityB;
 };
-
+// vtable: 0x019672E8
 class Asura_FSFX_Component_Noise : public Asura_FSFX_Component {
 public:
     Asura_FSFX_Component_Noise();
@@ -163,7 +163,7 @@ private:
     unsigned int m_uTextureTileY;
     unsigned int m_uTextureHash;
 };
-
+// vtable: 0x01967448
 class Asura_FSFX_Component_RadialBlur : public Asura_FSFX_Component {
 public:
     Asura_FSFX_Component_RadialBlur();
@@ -189,7 +189,7 @@ private:
     float m_fCentreX;
     float m_fCentreY;
 };
-
+// vtable: 0x0196752C
 class Asura_FSFX_Component_Gamma : public Asura_FSFX_Component {
 public:
     Asura_FSFX_Component_Gamma();
@@ -211,7 +211,7 @@ private:
     virtual int GetVersion() const { return 1; }
     float m_fAmount;
 };
-
+// vtable: 0x01967608
 class Asura_FSFX_Component_RGBGamma : public Asura_FSFX_Component {
 public:
     Asura_FSFX_Component_RGBGamma();
@@ -235,7 +235,7 @@ private:
     float m_fAmountG;
     float m_fAmountB;
 };
-
+// vtable: 0x019676F4
 class Asura_FSFX_Component_SM30_Bloom : public Asura_FSFX_Component {
 public:
     Asura_FSFX_Component_SM30_Bloom();
@@ -272,7 +272,7 @@ private:
     bool m_bShowBlurBuffer;
     float m_fInputScale;
 };
-
+// vtable: 0x019679B8
 class Asura_FSFX_Component_ColourMap : public Asura_FSFX_Component {
 public:
     Asura_FSFX_Component_ColourMap();
@@ -301,7 +301,7 @@ private:
     Asura_String m_xColourMapName;
     int m_iColourMapIndex;
 };
-
+// vtable: 0x019677E8
 class Asura_FSFX_Component_SM30_DepthOfField : public Asura_FSFX_Component {
 public:
     Asura_FSFX_Component_SM30_DepthOfField();
@@ -351,7 +351,7 @@ private:
         CHUNK_VERSION_SUPPORTED_BY_RETAIL = 1,
     };
 };
-
+// vtable: 0x01967A9C
 class Asura_FSFX_Component_SM30_DoubleVision : public Asura_FSFX_Component {
 public:
     Asura_FSFX_Component_SM30_DoubleVision();
@@ -385,7 +385,7 @@ private:
     float m_fOrigXScale2;
     float m_fOrigYScale2;
 };
-
+// vtable: 0x01967B98
 class Asura_FSFX_Component_SM30_FishEye : public Asura_FSFX_Component {
 public:
     Asura_FSFX_Component_SM30_FishEye();
@@ -443,7 +443,7 @@ private:
         CHUNK_VERSION_SUPPORTED_BY_RETAIL = 1,
     };
 };
-
+// vtable: 0x0196788C
 class Asura_FSFX_Component_SM30_MotionBlur : public Asura_FSFX_Component {
 public:
     Asura_FSFX_Component_SM30_MotionBlur();
@@ -473,7 +473,7 @@ private:
     float m_fDepthCutoffFrom;
     float m_fDepthCutoffTo;
 };
-
+// vtable: 0x01967BE0
 class Asura_FSFX_Component_TextureBlend : public Asura_FSFX_Component {
 public:
     Asura_FSFX_Component_TextureBlend();
@@ -514,7 +514,7 @@ private:
         CHUNK_VERSION_SUPPORTED_BY_RETAIL = 0,
     };
 };
-
+// vtable: 0x01967C2C
 class Asura_FSFX_Component_ColourCorrection : public Asura_FSFX_Component {
 public:
     Asura_FSFX_Component_ColourCorrection();

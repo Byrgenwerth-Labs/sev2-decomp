@@ -2,7 +2,6 @@
 
 #include "Entity/Triggers/Asura_ClientEntity_Trigger.h"
 #include "Volume/Asura_VolumeGroup.h"
-
 class Asura_Chunk_Stream;
 class Asura_Entity;
 class Asura_Message;
@@ -10,7 +9,8 @@ class Asura_Quat;
 class Asura_Vector_3;
 class Asura_Volume;
 class Asura_VolumeGroup;
-
+// vtable: 0x01956EC0
+// vtable: 0x01956F30
 // pdbx: 0x11E65, 68 bytes
 class Asura_ClientEntity_VolumeTrigger : public Asura_ClientEntity_Trigger {
 public:

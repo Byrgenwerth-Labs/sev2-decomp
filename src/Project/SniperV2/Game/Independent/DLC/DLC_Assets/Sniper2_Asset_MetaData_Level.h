@@ -8,7 +8,7 @@ template <typename T1, typename T2> class Asura_Collection_Map;
 class Asura_String;
 
 // guess: Sniper2_Asset_MetaData_Level: out-of-line functions in Sniper2_Asset_MetaData_Level.cpp (22)
-// pdbx: 0x24762, 24 bytes, vtable 0x019D6798
+// vtable: 0x019D6798
 class Sniper2_Asset_MetaData_Level : public Sniper2_Asset_MetaData<Sniper2_Asset_MetaData_Level> {
 public:
     enum {

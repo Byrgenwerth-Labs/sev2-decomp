@@ -8,7 +8,7 @@ class Asura_Entity;
 class Asura_Message;
 struct Asura_SplitterBlockOutput;
 
-// pdbx: 0x1E110, 68 bytes, vtable 0x01959158
+// vtable: 0x01959158
 class Asura_ServerEntity_SplitterBlock : public Asura_ServerEntity_Activatable {
 public:
     typedef Asura_ServerEntity_Activatable PARENT;

@@ -252,6 +252,7 @@ protected:
     // match: 0x01632610
     void SetHasHadMembers(bool bVal) { m_bHasHadMembers = bVal; }
     bool GetHasHadMembers() const { return m_bHasHadMembers; }
+    // match: 0x0163F160
     void SetShouldUpdateRoles(bool bVal) { m_bShouldUpdateRoles = bVal; }
     bool CanThrowGrenade() const;
     // match: 0x01636400
