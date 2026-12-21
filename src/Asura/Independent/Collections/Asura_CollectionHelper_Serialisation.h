@@ -7,12 +7,12 @@ namespace Implementation {
 
 template <class CollectionType>
 struct BeginReadingCollection {
+    // match: 0x00D13AD0
     bool operator()(CollectionType &xCollection, const unsigned int uNumElements)
     {
         return true;
     }
 };
-
 template <class CollectionType, class DataType>
 struct InsertReadDataIntoCollection {
     // match: 0x00BEF970
@@ -76,28 +76,28 @@ private:
 template <class BaseType>
 struct SerialisationPolicy<BaseType *, Asura_AbstractClassFactory<BaseType> > {
 public:
+    // match: 0x00D08FA0
     SerialisationPolicy(const Asura_AbstractClassFactory<BaseType> &xClassFactory, Asura_Chunk_Stream &xStream)
         : m_xClassFactory(xClassFactory), m_xStream(xStream)
     {
     }
+    // match: 0x00D093A0
     bool ReadData(BaseType *&pxNewClass)
     {
         return m_xClassFactory.Create(m_xStream, pxNewClass, true);
     }
+    // match: 0x00D09410
     bool WriteData(const BaseType *pxData)
     {
         return m_xClassFactory.WriteToChunkStream(m_xStream, pxData);
     }
+    // match: 0x00D09480
     Asura_Chunk_Stream &GetStream() { return m_xStream; }
 private:
     const Asura_AbstractClassFactory<BaseType> &m_xClassFactory;
     Asura_Chunk_Stream &m_xStream;
     SerialisationPolicy &operator=(const SerialisationPolicy &);
 };
-
-
-
-
 
 
 

@@ -44,14 +44,13 @@ public:
 
 
 
-
     // match: 0x0188CC50
     Axon_Knowledge_System() {}
+    // match: 0x0188CCA0
     virtual ~Axon_Knowledge_System() {}
     static void CreateStorage();
     static void DestroyStorage();
     static void ResetStorage();
-
 
 
 
@@ -88,6 +87,7 @@ public:
     virtual void Initialise() {}
     virtual void Update(const float fTimeslice) {}
     virtual void Shutdown() {}
+    // match: 0x0188CDE0
     virtual bool HandleMessage(const Asura_Message *pxMessage) { return false; }
     // match: 0x0188CE20
     virtual void RenderDebugInfo() {}

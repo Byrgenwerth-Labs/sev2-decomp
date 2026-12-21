@@ -29,13 +29,13 @@ public:
     Asura_Entity *CreateFromUpdateMessage(const Asura_Message *pxUpdateMsg) const;
     Asura_Entity *CreateFromCreateMessage(const Asura_Message *pxCreateMsg) const;
     Asura_Entity *CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream) const;
+    // match: 0x00D72B70
     bool UsesCreateMessage() const { return m_pfnCreateFromCreateMsg != NULL; }
 private:
     /* 0x0008 */ Asura_Entity *(__cdecl *m_pfnCreateFromUpdateMsg)(const Asura_Message *);
     /* 0x000C */ Asura_Entity *(__cdecl *m_pfnCreateFromCreateMsg)(const Asura_Message *);
     /* 0x0010 */ Asura_Entity *(__cdecl *m_pfnCreateFromChunkStream)(unsigned int, Asura_Chunk_Stream &);
 };
-
 // guess: Asura_EntityClass_Registration_Server: out-of-line functions in Asura_EntityClass_Registry.cpp (3)
 // pdbx: 0x1643A, 16 bytes
 class Asura_EntityClass_Registration_Server : public Asura_EntityClass_Registration {

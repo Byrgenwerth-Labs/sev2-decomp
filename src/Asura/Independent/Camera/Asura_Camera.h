@@ -220,6 +220,7 @@ public:
     static void ResetNearFarClip() { s_pxCurrentCamera->ResetNearFarClip(); }
     static void SetHorizontalFieldOfView(float, float);
     static void SetVerticalFieldOfView(float, float);
+    // match: 0x00F80B40
     static void SetFieldOfView(float fHorizontalFOV, float fNormalisedXOverYAspectRatio) { SetHorizontalFieldOfView(fHorizontalFOV, fNormalisedXOverYAspectRatio); }
     static void SetStandardFOV(float);
     static void SetViewingArea(const Asura_ViewingArea &);
@@ -229,7 +230,6 @@ public:
     static void SetCameraActiveStatus(bool);
     static void SetCameraData(unsigned int, const Asura_CameraData &);
     static void SetCurrentCameraData(const Asura_CameraData &);
-
 
 
 
@@ -363,16 +363,16 @@ public:
         float fDist = Asura_Maths::Max<float>(1.0e-5f, xDisp.Magnitude());
         return (fRadius / fDist) * s_axCameraStorage[uCameraIndex].m_fOneOverTanHalfFovY;
     }
+    // match: 0x00B406B0
     static const Asura_CameraData &GetCameraData(unsigned int uCamIdx) { return s_axCameraStorage[uCamIdx]; }
     static const Asura_CameraData &GetCurrentCameraData();
     static unsigned int GetEntityToIgnore();
+    // match: 0x00CEB480
     static int GetNumberOfCameras() { return s_iNumberOfCameras; }
     static bool IsCameraActive(unsigned int);
+    // match: 0x00E5FF30
     static bool IsCameraActive() { return s_pxCurrentCamera->m_bIsActive; }
     static unsigned char GetCameraIndexBitFlag() { return s_ucCameraIndexBitFlag; }
-
-
-
 
 
 
@@ -537,4 +537,50 @@ private:
 inline bool Asura_Camera::IsCameraActive(unsigned int uCameraIndex)
 {
     return s_axCameraStorage[uCameraIndex].m_bIsActive;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00E70450
+inline bool Asura_Camera::IsSphereInFrustum(const Asura_Vector_3 &xCentre, const float fRadius)
+{
+    Asura_Vector_3 xViewSpacePos = Asura_Camera::GetOrientation()->ApplyTranspose(xCentre - *Asura_Camera::GetPosition());
+
+
+    if (xViewSpacePos.z + fRadius >= 0.0f) {
+
+        const float fR = fRadius * s_pxCurrentCamera->m_fOneOverCosHalfFovX;
+        const float fZ = xViewSpacePos.z * s_pxCurrentCamera->m_fTanHalfFovX;
+
+
+        if (Asura_Maths::Abs(xViewSpacePos.x) <= fR + fZ) {
+
+            const float fZ2 = fZ * s_pxCurrentCamera->m_fYOverXAspectRatio;
+
+            const float fR2 = fRadius * s_pxCurrentCamera->m_fOneOverCosHalfFovY;
+
+
+            if (Asura_Maths::Abs(xViewSpacePos.y) <= fR2 + fZ2) {
+
+                return true;
+            }
+        }
+    }
+
+    return false;
 }

@@ -1,4 +1,5 @@
 #pragma once
+
 #include "Animation/Asura_Animation_BoneDataModifier.h"
 #include "Collections/Asura_Collection_LinkedList.h"
 
@@ -7,7 +8,6 @@ class Asura_Message;
 class Asura_Vector_3;
 class Sniper2_ClientEntity_Vehicle;
 class Sniper2_Vehicle_BoneDataModifier_Tracks;
-
 // vtable: 0x01A10DFC
 class Sniper2_Vehicle_AnimationHandler {
 public:

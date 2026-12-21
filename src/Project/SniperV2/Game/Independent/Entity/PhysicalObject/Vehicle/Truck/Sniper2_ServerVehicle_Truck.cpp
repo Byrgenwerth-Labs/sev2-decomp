@@ -15,9 +15,9 @@
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
 #include "Core/Sniper2_TacticalNavigation.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
+#include "Entity/Sniper2_Entity_Classification.h"
 
-// data: 0x01A35CD4
-static float dbg_fOverLoadTimeout = 3.0f;
 
 
 
@@ -39,7 +39,7 @@ Asura_Hashed_List<Sniper2_ServerVehicle_Truck> Sniper2_ServerVehicle_Truck::s_xL
 
 // match: 0x015EDEF0
 Sniper2_ServerVehicle_Truck::Sniper2_ServerVehicle_Truck(unsigned short usClassification, unsigned int uGUID)
-    : Asura_Entity_Server(usClassification, uGUID), Asura_ServerEntity_PhysicalObject(usClassification, 999u), PARENT(usClassification, uGUID), m_fMovementAngle(0.0f)
+    : Asura_Entity_Server(usClassification, uGUID), Asura_ServerEntity_PhysicalObject(usClassification, ASURA_GUID_UNREGISTERED), PARENT(usClassification, uGUID), m_fMovementAngle(0.0f)
     , m_xTargetTurnDirection(Asura_Maths::ZeroVector3), m_bPassengersAdded(false), m_bShouldDismountPassengersOnThreat(false), m_bDismountPassengersRequested(false), m_bDriverHasDismounted(false)
 {
     for (unsigned int u = 0; u < 8; ++u)
@@ -62,8 +62,8 @@ Sniper2_ServerVehicle_Truck::~Sniper2_ServerVehicle_Truck()
 void Sniper2_ServerVehicle_Truck::MakeClientUpdateMessage()
 {
     Sniper2_Message_Truck_ClientUpdate xData;
-    Asura_Message *pxMsg;
-    pxMsg = Asura_Network::CreateMessage(ASURA_MSG_CLIENTUPDATE, sizeof(Sniper2_Message_Truck_ClientUpdate), GetClassification(), &xData);
+
+    Asura_Message *pxMsg = Asura_Network::CreateMessage(ASURA_MSG_CLIENTUPDATE, sizeof(Sniper2_Message_Truck_ClientUpdate), GetClassification(), &xData);
 
     if (pxMsg == NULL) {
 
@@ -79,7 +79,7 @@ void Sniper2_ServerVehicle_Truck::MakeClientUpdateMessage()
 // match: 0x015EE490
 Asura_Entity *Sniper2_ServerVehicle_Truck::Create(unsigned int uGUID)
 {
-    Sniper2_ServerVehicle_Truck *pxTruck = new Sniper2_ServerVehicle_Truck(32790, uGUID);
+    Sniper2_ServerVehicle_Truck *pxTruck = new Sniper2_ServerVehicle_Truck(SNIPER2_ENTITYCLASS_TRUCK, uGUID);
 
     pxTruck->CreateAndInitialiseBrain();
 
@@ -132,12 +132,12 @@ void Sniper2_ServerVehicle_Truck::AttachPassengers()
 
         if (m_auPassengerGuids[u] != ASURA_GUID_UNREGISTERED) {
 
-            unsigned int uPassengerBPHashID = pxPassengersBP->GetParameterAsHash(u - 0x66D363E5, 0u);
+            unsigned int uPassengerBPHashID = pxPassengersBP->GetParameterAsHash(0x992C9C1B + u, 0u);
 
             if (uPassengerBPHashID != 0u) {
 
                 Asura_Blueprint *pxPassengerBP = Asura_Blueprint_System::GetBlueprintByHashID(0x14638F2C, uPassengerBPHashID);
-
+                // BUG: original tests pxPassengersBP here, not the pxPassengerBP just fetched
                 if (pxPassengersBP == NULL) {
 
                     return;
@@ -203,7 +203,7 @@ void Sniper2_ServerVehicle_Truck::AddPassengers()
 
         if (m_auPassengerGuids[u] != ASURA_GUID_UNREGISTERED) {
 
-            unsigned int uPassengerBPHashID = pxPassengersBP->GetParameterAsHash(u - 0x66D363E5, 0u);
+            unsigned int uPassengerBPHashID = pxPassengersBP->GetParameterAsHash(0x992C9C1B + u, 0u);
 
             if (uPassengerBPHashID != 0u) {
 
@@ -362,10 +362,11 @@ void Sniper2_ServerVehicle_Truck::Update()
 }
 
 
+
 // match: 0x015EF720
 void Sniper2_ServerVehicle_Truck::DriverIsDismounting(bool bIsFastMethod)
 {
-    Asura_Message *pxMessage = Asura_Network::CreateMessage(SNIPER2_MSGID_OPENDOOR, 8u, 0, NULL);
+    Asura_Message *pxMessage = Asura_Network::CreateMessage(SNIPER2_MSGID_OPENDOOR, sizeof(Sniper2_Message_Vehicle_OpenDoor), 0, NULL);
 
     if (pxMessage != NULL) {
 
@@ -401,7 +402,7 @@ void Sniper2_ServerVehicle_Truck::DriverIsDismounting(bool bIsFastMethod)
 // match: 0x015EF890
 void Sniper2_ServerVehicle_Truck::FrontPassengerIsDismounting(bool bIsFastMethod)
 {
-    Asura_Message *pxMessage = Asura_Network::CreateMessage(SNIPER2_MSGID_OPENDOOR, 8u, 0, NULL);
+    Asura_Message *pxMessage = Asura_Network::CreateMessage(SNIPER2_MSGID_OPENDOOR, sizeof(Sniper2_Message_Vehicle_OpenDoor), 0, NULL);
 
     if (pxMessage != NULL) {
 

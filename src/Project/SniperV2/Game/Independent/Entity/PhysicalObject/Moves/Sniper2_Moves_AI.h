@@ -406,7 +406,8 @@ public:
     virtual bool CanBeAborted(const Asura_Msg_Move *pxStartMsg) const;
     virtual bool GetForcedMovementInput(Asura_Vector_3 &xDirection, Sniper2_MovementSpeed &eSpeed) const;
     virtual const char *GetName() const;
-    static unsigned int GetStaticHash();
+    // match: 0x014917F0
+    static unsigned int GetStaticHash() { return 0x676FEA5u; }
     static void ShutdownPrimeSearch();
 protected:
     Asura_Blueprint *GetBlueprint() const;
@@ -418,7 +419,6 @@ private:
 public:
     typedef Sniper2_Move PARENT;
 };
-
 // pdbx: 0x24AD6, 128 bytes, vtable 0x019E5CB0
 class Sniper2_Move_ReturnToPassive : public Sniper2_Move {
 public:
@@ -526,5 +526,3 @@ inline void Sniper2_Msg_MoveStart_AITurn::SetTurnAngle(float fAngle) { m_fTurnAn
 
 // match: 0x014691B0
 inline unsigned int Sniper2_Move_AITurn::GetStaticHash() { return 0xA1CC7B7; }
-// match: 0x014917F0
-inline unsigned int Sniper2_Move_GrenadeReaction::GetStaticHash() { return 0x676FEA5; }

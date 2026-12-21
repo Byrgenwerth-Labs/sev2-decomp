@@ -9,6 +9,35 @@ template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Asura_ServerEntity_PhysicalObject;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // vtable: 0x019ED464
 class Sniper2_SpawnTypeBlueprintAndWeight : public Asura_SpawnTypeBlueprintAndWeight {
 public:
@@ -24,9 +53,40 @@ public:
     /* 0x0014 */ Asura_Any_Type m_xAlertState;
     /* 0x0018 */ bool m_bPlayerKnowledge;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1001;
 };
 
+// guess: Sniper2_SpawnEntityCreationData: out-of-line functions in Sniper2_ServerNode_SpawnController.cpp (1)
+// vtable: 0x019ED6F8
+// pdbx: 0x15437, 36 bytes, vtable 0x019ED6F8
+class Sniper2_SpawnEntityCreationData : public Asura_SpawnEntityCreationData {
+public:
+    Sniper2_SpawnEntityCreationData();
+    /* 0x001C */ Asura_Any_Type m_xAlertState;
+    /* 0x0020 */ bool m_bPlayerKnowledge;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x019ED700
 // pdbx: 0x15427, 208 bytes, vtable 0x019ED700
 class Sniper2_ServerNode_SpawnController : public Asura_ServerNode_SpawnController {
 public:
@@ -50,8 +110,10 @@ public:
     virtual void SetMaxInPlay(int iMaxInPlay);
     virtual void SetMaxToSpawn(int iMaxToSpawn);
 protected:
-    virtual Asura_SpawnEntityCreationData *CreateEntityCreationData();
-    virtual void DestroyEntityCreationData(Asura_SpawnEntityCreationData *pxData);
+    // match: 0x016231E0
+    virtual Asura_SpawnEntityCreationData *CreateEntityCreationData() { return new Sniper2_SpawnEntityCreationData; }
+    // match: 0x01623280
+    virtual void DestroyEntityCreationData(Asura_SpawnEntityCreationData *pxData) { delete static_cast<Sniper2_SpawnEntityCreationData *>(pxData); }
     virtual bool FillEntityCreationData(Asura_SpawnEntityCreationData &xData);
     virtual bool FillEntityCreationDataFromMsg(Asura_SpawnEntityCreationData &xData, const Asura_Message &xMessage);
     virtual void UpdateDataAfterSpawn(Asura_ServerEntity_PhysicalObject &xPhyObj);
@@ -71,14 +133,5 @@ protected:
     /* 0x00CC */ float m_fSpawnDelayTimer;
 private:
     static Asura_Hashed_List<Sniper2_ServerNode_SpawnController> s_xList;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
-};
-
-// guess: Sniper2_SpawnEntityCreationData: out-of-line functions in Sniper2_ServerNode_SpawnController.cpp (1)
-// pdbx: 0x15437, 36 bytes, vtable 0x019ED6F8
-class Sniper2_SpawnEntityCreationData : public Asura_SpawnEntityCreationData {
-public:
-    Sniper2_SpawnEntityCreationData();
-    /* 0x001C */ Asura_Any_Type m_xAlertState;
-    /* 0x0020 */ bool m_bPlayerKnowledge;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1005;
 };

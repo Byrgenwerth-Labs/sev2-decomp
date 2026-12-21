@@ -135,7 +135,7 @@ void Sniper2_Truck_AnimationHandler::Initialise()
 
                 if (m_xOwnerVehicle.GetWorldSpaceMarkerPoint(uPostDestroyedPFXMarkerPoint, &xPos, &xOri)) {
 
-                    Asura_PFX_Effect::Create(xPos, xOri, uPostDestroyedPFXHash, NULL, 15, 999u, NULL);
+                    Asura_PFX_Effect::Create(xPos, xOri, uPostDestroyedPFXHash, NULL, 15, ASURA_GUID_UNREGISTERED, NULL);
                 }
             }
         }
@@ -273,8 +273,8 @@ void Sniper2_Truck_AnimationHandler::UpdateSkin()
     }
 
     Asura_Animation *pxAnimation = GetAnimation();
-    if (pxAnimation != NULL)
-    {
+    if (pxAnimation != NULL) {
+
 
         const float fExtension = pxOurBlueprint->GetParameterAsFloat(0xCB41430E, 0.5f);
 
@@ -342,7 +342,7 @@ void Sniper2_Truck_AnimationHandler::UpdateSkin()
         if (xOurTruck.GetWorldSpaceMarkerPoint(m_uExhaustLeftMarkerPoint, &xPos, &xOri)) {
 
 
-            m_uExhaustLeftPFXHandle = Asura_PFX_Effect::Create(xPos, xOri, uExhuastLeftPFXHash, NULL, 143, 999u, NULL);
+            m_uExhaustLeftPFXHandle = Asura_PFX_Effect::Create(xPos, xOri, uExhuastLeftPFXHash, NULL, 143, ASURA_GUID_UNREGISTERED, NULL);
         }
     }
 
@@ -371,7 +371,7 @@ void Sniper2_Truck_AnimationHandler::UpdateSkin()
 
                     if (xOurTruck.GetWorldSpaceMarkerPoint(m_uLeftFrontWheelPFXMarkerPoint, &xPos, &xOri)) {
 
-                        m_uLeftFrontWheelPFXHandle = Asura_PFX_Effect::Create(xPos, xOri, uAtatchPFXHash, NULL, 143, 999u, NULL);
+                        m_uLeftFrontWheelPFXHandle = Asura_PFX_Effect::Create(xPos, xOri, uAtatchPFXHash, NULL, 143, ASURA_GUID_UNREGISTERED, NULL);
                     }
                 }
             }
@@ -399,7 +399,7 @@ void Sniper2_Truck_AnimationHandler::UpdateSkin()
 
                     if (xOurTruck.GetWorldSpaceMarkerPoint(m_uLeftBackWheelPFXMarkerPoint, &xPos, &xOri)) {
 
-                        m_uLeftBackWheelPFXHandle = Asura_PFX_Effect::Create(xPos, xOri, uAtatchPFXHash, NULL, 143, 999u, NULL);
+                        m_uLeftBackWheelPFXHandle = Asura_PFX_Effect::Create(xPos, xOri, uAtatchPFXHash, NULL, 143, ASURA_GUID_UNREGISTERED, NULL);
                     }
                 }
             }
@@ -427,7 +427,7 @@ void Sniper2_Truck_AnimationHandler::UpdateSkin()
 
                     if (xOurTruck.GetWorldSpaceMarkerPoint(m_uRightFrontWheelPFXMarkerPoint, &xPos, &xOri)) {
 
-                        m_uRightFrontWheelPFXHandle = Asura_PFX_Effect::Create(xPos, xOri, uAtatchPFXHash, NULL, 143, 999u, NULL);
+                        m_uRightFrontWheelPFXHandle = Asura_PFX_Effect::Create(xPos, xOri, uAtatchPFXHash, NULL, 143, ASURA_GUID_UNREGISTERED, NULL);
                     }
                 }
             }
@@ -456,7 +456,7 @@ void Sniper2_Truck_AnimationHandler::UpdateSkin()
 
                     if (xOurTruck.GetWorldSpaceMarkerPoint(m_uRightBackWheelPFXMarkerPoint, &xPos, &xOri)) {
 
-                        m_uRightBackWheelPFXHandle = Asura_PFX_Effect::Create(xPos, xOri, uAtatchPFXHash, NULL, 143, 999u, NULL);
+                        m_uRightBackWheelPFXHandle = Asura_PFX_Effect::Create(xPos, xOri, uAtatchPFXHash, NULL, 143, ASURA_GUID_UNREGISTERED, NULL);
                     }
                 }
             }
@@ -519,7 +519,7 @@ void Sniper2_Truck_AnimationHandler::Update()
 
             const unsigned int uMovementMode = GetOwnerVehicle().GetMovementMode();
 
-            if (uMovementMode == 0u) {
+            if (uMovementMode == Sniper2_ClientEntity_Vehicle::MOVEMENT_MODE_IDLE) {
 
                 Asura_PFX_System::StopEffect(m_uExhaustLeftPFXHandle, false);
                 Asura_PFX_System::StopEffect(m_uLeftFrontWheelPFXHandle, false);
@@ -604,7 +604,7 @@ void Sniper2_Truck_AnimationHandler::PlayExhaustStartupPFX()
 
         if (xOurCar.GetWorldSpaceMarkerPoint(m_uExhaustLeftMarkerPoint, &xPos, &xOri)) {
 
-            Asura_PFX_Effect::Create(xPos, xOri, uExhuastLeftPFXHash, NULL, 15, 999u, NULL);
+            Asura_PFX_Effect::Create(xPos, xOri, uExhuastLeftPFXHash, NULL, 15, ASURA_GUID_UNREGISTERED, NULL);
         }
     }
 }
@@ -618,7 +618,7 @@ void Sniper2_Truck_AnimationHandler::UpdateMoveAnim()
 
         const unsigned int uMovementMode = GetOwnerVehicle().GetMovementMode();
 
-        if (uMovementMode == 0u) {
+        if (uMovementMode == Sniper2_ClientEntity_Vehicle::MOVEMENT_MODE_IDLE) {
 
             if (m_pxMoveAnimController->IsPlaying()) {
 
@@ -651,8 +651,8 @@ void Sniper2_Truck_AnimationHandler::UpdateMoveAnim()
 // match: 0x017D1670
 void Sniper2_Truck_AnimationHandler::UpdateWheelMoveAnims()
 {
-    if (m_pxBackLeftWheelAnimController == NULL || m_pxBackRightWheelAnimController == NULL || m_pxFrontLeftWheelAnimController == NULL || m_pxFrontRightWheelAnimController == NULL)
-    {
+    if (m_pxBackLeftWheelAnimController == NULL || m_pxBackRightWheelAnimController == NULL || m_pxFrontLeftWheelAnimController == NULL || m_pxFrontRightWheelAnimController == NULL) {
+
         ASURA_ASSERTF(false, "Sniper2_Truck_AnimationHandler::UpdateWheelMoveAnims - Wheel Anims Are Invalid");
         return;
     }
@@ -661,35 +661,35 @@ void Sniper2_Truck_AnimationHandler::UpdateWheelMoveAnims()
 
     const unsigned int uMovementMode = GetOwnerVehicle().GetMovementMode();
 
-    switch (uMovementMode)
-    {
-        case 4u:
-        {
-            float fDurationToUse = m_fWheelsAnimDuration;
+    switch (uMovementMode) {
 
-            if (fVelocity != 0.0f) {
+    case Sniper2_ClientEntity_Vehicle::MOVEMENT_MODE_MOVING: {
 
-                float fModifier = 2.0f / (fVelocity / m_fMaxVelocity);
-                fDurationToUse = m_fWheelsAnimDuration * fModifier;
-            }
+        float fDurationToUse = m_fWheelsAnimDuration;
 
-            if (fVelocity == 0.0f) {
+        if (fVelocity != 0.0f) {
 
-                PauseWheelAnims();
-            }
-            else {
-
-                PlayWheelAnims();
-                SetWheelAnimDuration(fDurationToUse);
-            }
-            break;
+            float fModifier = 2.0f / (fVelocity / m_fMaxVelocity);
+            fDurationToUse = m_fWheelsAnimDuration * fModifier;
         }
-        default:
-        {
+
+        if (fVelocity == 0.0f) {
 
             PauseWheelAnims();
-            break;
         }
+        else {
+
+            PlayWheelAnims();
+            SetWheelAnimDuration(fDurationToUse);
+        }
+        break;
+    }
+    default: {
+
+
+        PauseWheelAnims();
+        break;
+    }
     }
 }
 
@@ -751,8 +751,8 @@ void Sniper2_Truck_AnimationHandler::SetWheelAnimDuration(float fDuration)
 // match: 0x017D1AB0
 void Sniper2_Truck_AnimationHandler::UpdateWheelTurnAnims()
 {
-    if (m_pxFrontWheelsTurnAnimController == NULL)
-    {
+    if (m_pxFrontWheelsTurnAnimController == NULL) {
+
         ASURA_ASSERTF(false, " Sniper2_Truck_AnimationHandler::UpdateWheelTurnAnims - Anim Controllers are invalid");
         return;
     }
@@ -799,7 +799,7 @@ void Sniper2_Truck_AnimationHandler::UpdateWheelTurnAnims()
                     }
                     else {
 
-                        fTime = fTime - dbg_fTimeStep;
+                        fTime -= dbg_fTimeStep;
                     }
                 }
                 else if (0.5f > fTime) {
@@ -810,7 +810,7 @@ void Sniper2_Truck_AnimationHandler::UpdateWheelTurnAnims()
                     }
                     else {
 
-                        fTime = fTime + dbg_fTimeStep;
+                        fTime += dbg_fTimeStep;
                     }
                 }
             }
@@ -842,7 +842,7 @@ void Sniper2_Truck_AnimationHandler::UpdateWheelTurnAnims()
 
                 float fMoveAngle = xOurTruck.GetMovementAngle();
 
-                fMoveAngle = fMoveAngle - fAngle;
+                fMoveAngle -= fAngle;
 
                 float fTimeStep = Asura_Timers::GetGameTimeSlice();
 
@@ -850,11 +850,11 @@ void Sniper2_Truck_AnimationHandler::UpdateWheelTurnAnims()
 
                 if (fMoveAngle > 0.0f) {
 
-                    fTime = fTime - fTimeStep;
+                    fTime -= fTimeStep;
                 }
                 else {
 
-                    fTime = fTime + fTimeStep;
+                    fTime += fTimeStep;
                 }
 
                 fTime = Asura_Maths::ClampToRange<float>(fTime, 0.0f, 1.0f);
@@ -889,11 +889,11 @@ void Sniper2_Truck_AnimationHandler::Render() const
 // match: 0x017D25D0
 void Sniper2_Truck_AnimationHandler::HandleMessage(const Asura_Message *pxMessage)
 {
-    switch (pxMessage->GetMsgID())
-    {
+    switch (pxMessage->GetMsgID()) {
+
     case SNIPER2_MSGID_DESTROY_VEHICLE_VIA_FUELCAP:
-    case SNIPER2_MSGID_DESTROY_VEHICLE_VIA_EXPLOSIVE:
-    {
+    case SNIPER2_MSGID_DESTROY_VEHICLE_VIA_EXPLOSIVE: {
+
         Asura_Blueprint *pxBlueprint = m_xOwnerVehicle.GetBlueprint();
 
         if (pxBlueprint != NULL) {
@@ -943,7 +943,7 @@ void Sniper2_Truck_AnimationHandler::HandleMessage(const Asura_Message *pxMessag
                 if (bUsePointOfImpact) {
 
                     xOri.Identity();
-                    Asura_PFX_Effect::Create(xPointOfImpact, xOri, uPFXHash, NULL, 15, 999u, NULL);
+                    Asura_PFX_Effect::Create(xPointOfImpact, xOri, uPFXHash, NULL, 15, ASURA_GUID_UNREGISTERED, NULL);
 
                     if (uSoundEventHash != 0u) {
 
@@ -959,7 +959,7 @@ void Sniper2_Truck_AnimationHandler::HandleMessage(const Asura_Message *pxMessag
 
                     if (m_xOwnerVehicle.GetWorldSpaceMarkerPoint(uMarkerHash, &xPos, &xOri)) {
 
-                        Asura_PFX_Effect::Create(xPos, xOri, uPFXHash, NULL, 15, 999u, NULL);
+                        Asura_PFX_Effect::Create(xPos, xOri, uPFXHash, NULL, 15, ASURA_GUID_UNREGISTERED, NULL);
                     }
 
                     if (uSoundEventHash != 0u) {
@@ -997,7 +997,7 @@ void Sniper2_Truck_AnimationHandler::HandleMessage(const Asura_Message *pxMessag
 
                     if (m_xOwnerVehicle.GetWorldSpaceMarkerPoint(uPostDestroyedPFXMarkerPoint, &xPos, &xOri)) {
 
-                        Asura_PFX_Effect::Create(xPos, xOri, uPostDestroyedPFXHash, NULL, 15, 999u, NULL);
+                        Asura_PFX_Effect::Create(xPos, xOri, uPostDestroyedPFXHash, NULL, 15, ASURA_GUID_UNREGISTERED, NULL);
                     }
                 }
             }
@@ -1050,28 +1050,30 @@ void Sniper2_Truck_AnimationHandler::PlayDoorAnim(unsigned int uAnimHashID, bool
 {
     Sniper2_ClientVehicle_Truck &xOurTruck = static_cast<Sniper2_ClientVehicle_Truck &>(GetOwnerVehicle());
 
-    if (bDoorIsLeft)
-    {
+    if (bDoorIsLeft) {
+
         Asura_AnimationAttachment_Animation *pxLeftDoor = xOurTruck.GetLeftDoorAnimationAttachment();
 
-        if (pxLeftDoor != NULL)
-        {
+        if (pxLeftDoor != NULL) {
+
             Asura_AnimationBlend *pxLeftAnimBlend = new Asura_AnimationBlend(1.0f);
             m_pxLeftDoorTurnAnimController = pxLeftDoor->GetAttachedAnimation()->CreateControllerAnimation(0x80005, 0u, uAnimHashID, pxLeftAnimBlend, NULL);
             m_pxLeftDoorTurnAnimController->Play();
         }
-
-        return;
     }
-    Asura_AnimationAttachment_Animation *pxRightDoor = xOurTruck.GetRightDoorAnimationAttachment();
+    else {
 
-    if (pxRightDoor != NULL)
-    {
-        Asura_AnimationBlend *pxRightAnimBlend = new Asura_AnimationBlend(1.0f);
-        m_pxRightDoorTurnAnimController = pxRightDoor->GetAttachedAnimation()->CreateControllerAnimation(0x80005, 0u, uAnimHashID, pxRightAnimBlend, NULL);
-        m_pxRightDoorTurnAnimController->Play();
+        Asura_AnimationAttachment_Animation *pxRightDoor = xOurTruck.GetRightDoorAnimationAttachment();
+
+        if (pxRightDoor != NULL) {
+
+            Asura_AnimationBlend *pxRightAnimBlend = new Asura_AnimationBlend(1.0f);
+            m_pxRightDoorTurnAnimController = pxRightDoor->GetAttachedAnimation()->CreateControllerAnimation(0x80005, 0u, uAnimHashID, pxRightAnimBlend, NULL);
+            m_pxRightDoorTurnAnimController->Play();
+        }
     }
 }
+
 
 
 // match: 0x017D3040

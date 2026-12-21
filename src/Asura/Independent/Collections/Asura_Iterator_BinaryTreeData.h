@@ -20,8 +20,10 @@ public:
     };
     // match: 0x00BE5D80
     BinaryTree_StackElement() : m_pxNode(NULL), m_eState(NO_NODES_VISITED) {}
+    // match: 0x00BE5DD0
     BinaryTree_StackElement(NodeType *pxNode) : m_pxNode(pxNode), m_eState(NO_NODES_VISITED) {}
     BinaryTree_StackElement(const BinaryTree_StackElement &xOther) : m_pxNode(xOther.m_pxNode), m_eState(xOther.m_eState) {}
+    // match: 0x00BE5E30
     BinaryTree_StackElement &operator=(const BinaryTree_StackElement &xOther)
     {
         m_pxNode = xOther.m_pxNode;
@@ -34,26 +36,26 @@ public:
         m_eState = LOWER_NODE_VISITED;
         return m_pxNode->GetLowerNode();
     }
+    // match: 0x00BE5EF0
     NodeType *VisitNode()
     {
         m_eState = NODE_VISITED;
         return m_pxNode;
     }
+    // match: 0x00BE5F40
     NodeType *VisitHigherNode()
     {
         m_eState = HIGHER_NODE_VISITED;
         return m_pxNode->GetHigherNode();
     }
-
     const NodeType *GetNode() const { return m_pxNode; }
     NodeType *GetNode() { return m_pxNode; }
-
     // match: 0x00CBD160
     KeyType GetKey() { return m_pxNode->GetKey(); }
     // match: 0x00C402E0
     void GetData(DataType *&pxData) { m_pxNode->GetData(pxData); }
+    // match: 0x00BE3990
     void GetData(const DataType *&pxData) const { m_pxNode->GetData(pxData); }
-
     bool HasNotVisitedAnyNodes() const { return m_eState == NO_NODES_VISITED; }
     // match: 0x00CBEB10
     bool HasVisitedLowerNode() const { return m_eState >= LOWER_NODE_VISITED; }
@@ -61,12 +63,10 @@ public:
     bool HasVisitedNode() const { return m_eState >= NODE_VISITED; }
     // match: 0x00CBEBB0
     bool HasVisitedHigherNode() const { return m_eState >= HIGHER_NODE_VISITED; }
-
 private:
     NodeType *m_pxNode;
     State m_eState;
 };
-
 }
 }
 
@@ -144,7 +144,6 @@ public:
         Next();
         return *this;
     }
-
     // match: 0x00CBCE00
     KeyType GetKey() const { return m_pxCurrentElement->GetKey(); }
     // match: 0x00BE3800
@@ -163,6 +162,7 @@ public:
     // match: 0x00BE3940
     bool IsIterating() const { return m_pxCurrentElement != NULL; }
     bool IsDone() const { return m_pxCurrentElement == NULL; }
+    // match: 0x00BE38A0
     bool IsValid() const { return IsIterating(); }
     bool IsInvalid() const { return !IsIterating(); }
 
@@ -225,7 +225,6 @@ public:
         PARENT::operator=(xOther);
         return *this;
     }
-
     Asura_Iterator_BinaryTree operator++(int)
     {
         Asura_Iterator_BinaryTree xTemp(*this);
@@ -237,7 +236,6 @@ public:
         this->Next();
         return *this;
     }
-
     // match: 0x00CB9CF0
     DataType &GetData() const
     {
@@ -245,15 +243,17 @@ public:
         this->m_pxCurrentElement->GetData(pxData);
         return *pxData;
     }
+    // match: 0x00C401A0
     DataType *GetDataPointer() const
     {
         DataType *pxData;
         this->m_pxCurrentElement->GetData(pxData);
         return pxData;
     }
-
 protected:
     Asura_Iterator_BinaryTree() : PARENT() {}
-    Asura_Iterator_BinaryTree(CollectionType &xCollection, NodeType &xNode) : PARENT(xCollection, xNode) {}
-    Asura_Iterator_BinaryTree(const bool bBegin, CollectionType &xCollection) : PARENT(bBegin, xCollection) {}
+    // match: 0x00BF2340
+    Asura_Iterator_BinaryTree(CollectionType &xCollection, NodeType &xInitialNode) : PARENT(xCollection, xInitialNode) {}
+    // match: 0x00BEAF20
+    Asura_Iterator_BinaryTree(const bool bValid, CollectionType &xCollection) : PARENT(bValid, xCollection) {}
 };
