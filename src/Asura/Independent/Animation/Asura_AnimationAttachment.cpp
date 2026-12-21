@@ -623,92 +623,92 @@ void Asura_AnimationAttachment::ClearMarkerPointOffset() {
 
 
 
+// match: 0x00B96C50
+Asura_AnimationAttachment_Animation::Asura_AnimationAttachment_Animation(Asura_Animation *pxAnimation, bool bDeleteAnimationWithParent)
+{
+    ASURA_ASSERT(pxAnimation, "");
 
+    m_uDeleteAttachedObjectWithParent = bDeleteAnimationWithParent;
+    m_bShouldDeleteAnimation = false;
+    m_bUseMovementOffset = true;
+    m_pxAnimation = pxAnimation;
+    m_fUpdateTimeOverride = -1.0f;
 
+    m_uCanBeTestedForLOS = true;
+}
 
+// match: 0x00B96EB0
+Asura_AnimationAttachment_Animation::Asura_AnimationAttachment_Animation(const Asura_AnimationAttachment_Animation *pxAnimAttach)
+    : Asura_AnimationAttachment(pxAnimAttach)
+{
+    m_pxAnimation = new Asura_Animation(pxAnimAttach->m_pxAnimation);
+    m_bShouldDeleteAnimation = true;
+    m_bUseMovementOffset = true;
+    m_fUpdateTimeOverride = -1.0f;
 
+    m_uCanBeTestedForLOS = true;
+}
 
+// match: 0x00B96FC0
+Asura_AnimationAttachment_Animation::~Asura_AnimationAttachment_Animation()
+{
+    if (m_bShouldDeleteAnimation) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        delete m_pxAnimation;
+    }
+}
 // match: 0x00B97090
 bool Asura_AnimationAttachment_Animation::LinkAttachment(Asura_Animation *pxParentAnimation, const char *pszMarkerName, bool bDeleteWhenUnlinked)
 {
     return LinkAttachment(pxParentAnimation, Asura_GetHashID(pszMarkerName), bDeleteWhenUnlinked);
 } // pdbx: the closing brace's line entry is line 664
+// match: 0x00B97110
+bool Asura_AnimationAttachment_Animation::LinkAttachment(Asura_Animation *pxParentAnimation, unsigned int uMarkerHash, bool bDeleteWhenUnlinked)
+{
+    if (Asura_AnimationAttachment::LinkAttachment(pxParentAnimation, uMarkerHash, bDeleteWhenUnlinked)) {
 
 
+        m_pxAnimation->m_pxParent = m_pxParentAnimation;
+        return true;
+    }
+    return false;
+}
+// match: 0x00B971A0
+void Asura_AnimationAttachment_Animation::UnlinkAttachment()
+{
 
 
+    if (m_pxAnimation != NULL) {
+
+        m_pxAnimation->m_pxParent = NULL;
+    }
+
+    Asura_AnimationAttachment::UnlinkAttachment();
+}
+
+// match: 0x00B97210
+void Asura_AnimationAttachment_Animation::Update(float fTime, bool bIgnoreTimerFrameStamp)
+{
+    if (bIgnoreTimerFrameStamp || Asura_Timers::GetFrameNumber() != m_uFrameNumberStamp) {
+
+        m_uFrameNumberStamp = Asura_Timers::GetFrameNumber();
 
 
+        if (m_fUpdateTimeOverride >= 0.0f) {
 
+            fTime = m_fUpdateTimeOverride;
+            m_fUpdateTimeOverride = -1.0f;
+        }
+        m_pxAnimation->Update(fTime, true);
+    }
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00B972E0
+void Asura_AnimationAttachment_Animation::Render(const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xOrient, unsigned int uRenderFlags)
+{
+    m_pxAnimation->SetPositionAndOrientation(xPos, xOrient);
+    m_pxAnimation->Render(uRenderFlags, 0xFFFFFFFF);
+}
 // match: 0x00B97360
 void Asura_AnimationAttachment_Animation::RenderWithCallback(Asura_AnimationAttachment_RenderCB &xCB, bool bShadow, const unsigned int uRenderFlags) const
 {
@@ -739,47 +739,47 @@ bool Asura_AnimationAttachment_Animation::GetCoarseBoundingSphere(Asura_Vector_3
     fRadius = m_pxAnimation->GetCoarseBoundingSphereRadius();
     return fRadius >= 0.0f;
 } // pdbx: the closing brace's line entry is line 741
+// match: 0x00B976E0
+void Asura_AnimationAttachment_Animation::OnParentTeleport()
+{
+    Asura_AnimationAttachment::OnParentTeleport();
+
+    Asura_Vector_3 xPos;
+    Asura_Matrix_3x3 xOri;
+
+    if (GetParentAnimation() && GetParentAnimation()->GetMarkerLocation(GetMarkerPointIndex(), GetMarkerPointSkinIndex(), &xPos, &xOri, true)) {
+
+        if (GetAttachedAnimation() && GetAttachedAnimation()->GetParentEntityGUID() != ASURA_GUID_UNREGISTERED) {
+
+            Asura_ClientEntity_PhysicalObject *pxPhysicalObject = Asura_ClientEntity_PhysicalObject::FindEntity(GetAttachedAnimation()->GetParentEntityGUID());
+
+            if (pxPhysicalObject != NULL) {
+
+                pxPhysicalObject->TeleportTo(xPos, xOri);
+            }
+        }
+    }
+
+
+    Asura_AnimationAttachment *pxAttach = m_pxAnimation->GetFirstAttachment();
+    while (pxAttach != NULL) {
+
+        pxAttach->OnParentTeleport();
+        pxAttach = pxAttach->GetNextAttachment();
+    }
+}
+// match: 0x00B97980
+void Asura_AnimationAttachment_Animation::OnParentDeletion()
+{
+    if (m_uDeleteAttachedObjectWithParent && m_pxAnimation != NULL) {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        m_pxAnimation->m_pxParent = NULL;
+        delete m_pxAnimation;
+        m_pxAnimation = NULL;
+    }
+}
 // match: 0x00B97A70
 void Asura_AnimationAttachment_Animation::OnParentVisibilityChanged(bool bInvisible)
 {
@@ -800,22 +800,22 @@ bool Asura_AnimationAttachment_Animation::LOSTest(const Asura_Vector_3 &xPositio
 {
     return m_pxAnimation->LOSTest(xPosition, xOrient, pxInput, pxOutput);
 } // pdbx: the closing brace's line entry is line 802
+// match: 0x00B97B90
+Asura_AnimationAttachment *Asura_AnimationAttachment_Animation::Clone(Asura_Animation *pxParent)
+{
+    Asura_AnimationAttachment_Animation *pxAttachment = new Asura_AnimationAttachment_Animation(this);
+
+    pxAttachment->m_pxParentAnimation = pxParent;
+    pxAttachment->m_pxAnimation->m_pxParent = pxParent;
 
 
+    if (m_pxNextAttachment != NULL) {
 
+        pxAttachment->m_pxNextAttachment = m_pxNextAttachment->Clone(pxParent);
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
+    return pxAttachment;
+}
 // match: 0x00B97CA0
 void Asura_AnimationAttachment_Animation::SetAlpha(float fAlpha, bool bSetAttachments)
 {
@@ -873,11 +873,11 @@ void Asura_AnimationAttachment_Animation::SetUseMovementOffset(bool bUseOffset)
 void Asura_AnimationAttachment_Animation::SetUpdateTimeOverride(float fTime) {
     m_fUpdateTimeOverride = fTime;
 } // pdbx: the closing brace's line entry is line 875
-
-
-
-
-
+// match: 0x00B98030
+unsigned int Asura_AnimationAttachment_Animation::GetSkinHashID() const
+{
+    return m_pxAnimation ? m_pxAnimation->GetSkinHashID(0) : 0;
+}
 
 
 
