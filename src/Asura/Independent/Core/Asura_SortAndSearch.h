@@ -153,7 +153,7 @@ public:
 protected:
     virtual void PerformTest();
 };
-
+// guess: Asura_ResizingMempool for the s_xAStarNodeMempool definition at line 330 (the target's initializer passes asura_sortandsearch.h, 330)
 #include "Core/Asura_MemPool.h"
 
 
