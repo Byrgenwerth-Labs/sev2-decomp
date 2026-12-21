@@ -1668,6 +1668,91 @@ void Sniper2_ClientEntity_PhysicalObject::ReportTagToPlayerTaggingSystem(const S
 
 
 
+// match: 0x01534400
+// Sniper2_ClientEntity_PhysicalObject::ReadFromClientCreateStream
+void Sniper2_ClientEntity_PhysicalObject::ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime)
+{
+
+    Asura_Message_PhysicalObject_ClientUpdate xPhysicalObjectClientUpdate;
+
+    xStream >> xPhysicalObjectClientUpdate.m_xOrientation;
+    xStream >> xPhysicalObjectClientUpdate.m_xPosition;
+    xStream >> xPhysicalObjectClientUpdate.m_fHealth;
+
+    for (int i = 0; i < 3; i++)
+    {
+        xStream >> xPhysicalObjectClientUpdate.m_auSkinID[i];
+    }
+
+    xStream >> xPhysicalObjectClientUpdate.m_uAnimID;
+    xStream >> xPhysicalObjectClientUpdate.m_iAnimFlags;
+    xStream >> xPhysicalObjectClientUpdate.m_fAnimTimer;
+    xStream >> xPhysicalObjectClientUpdate.m_fAnimEndTime;
+
+    xStream >> xPhysicalObjectClientUpdate.m_uPhysicalObjectFlags;
+
+    xStream >> xPhysicalObjectClientUpdate.m_uParentGuid;
+    xStream >> xPhysicalObjectClientUpdate.m_uParentMarkerHashID;
+    xStream >> xPhysicalObjectClientUpdate.m_uBlueprintHashID;
+    xStream >> xPhysicalObjectClientUpdate.m_sTextureAnimSpeed;
+    xStream >> xPhysicalObjectClientUpdate.m_ucTextureAnimSequence;
+
+    if (GetClientControlsSkinAndAnim())
+    {
+
+
+        xPhysicalObjectClientUpdate.m_uParentGuid = ASURA_GUID_UNREGISTERED;
+        xPhysicalObjectClientUpdate.m_uParentMarkerHashID = 0;
+    }
+
+
+
+    unsigned int uBPTypeHash;
+    xStream >> uBPTypeHash;
+    SetBlueprintTypeHashID(uBPTypeHash);
+
+    PARENT_ASURA::ProcessClientUpdate(&xPhysicalObjectClientUpdate, fServerTime, true, ASURA_MSG_CLIENTUPDATE);
+
+    bool bIgnoreForSurfaceReorientation;
+    xStream >> bIgnoreForSurfaceReorientation;
+    SetIgnoreForSurfaceReorientation(bIgnoreForSurfaceReorientation);
+
+
+
+    bool bIsDestructible;
+    xStream >> bIsDestructible;
+    m_bIsDestructible = bIsDestructible;
+    xStream >> m_uCFXHash;
+    xStream >> m_uSurfaceTypeHash;
+    xStream >> m_uAllegianceBPHashID;
+
+    bool bHasBrain = false;
+    xStream >> bHasBrain;
+
+    if (bHasBrain)
+    {
+        if (GetMovementSystem() == NULL)
+        {
+            InitialiseMovementSystem();
+        }
+    }
+
+    xStream >> m_uBulletCamBlueprintOverride;
+
+    bool bTagged = false;
+    xStream >> bTagged;
+    m_bTagged = bTagged;
+
+    if (m_bTagged)
+    {
+        ReportTagToPlayerTaggingSystem(this);
+    }
+
+    m_bIgnoreForAIVisionLOS = (xPhysicalObjectClientUpdate.m_uPhysicalObjectFlags & 0x10000) ? true : false;
+
+
+    SetupDynamicObject(xPhysicalObjectClientUpdate.m_uPhysicalObjectFlags);
+}
 // match: 0x015348B0
 // Sniper2_ClientEntity_PhysicalObject::OnApplyDamage
 void Sniper2_ClientEntity_PhysicalObject::OnApplyDamage(const Sniper2_EntityDamage_ApplyToEntity &xDamage, const bool bJustDied)
