@@ -586,67 +586,67 @@ Asura_ServerContainerInstance_Collection::~Asura_ServerContainerInstance_Collect
 // Asura_ServerContainerInstance_Collection::Initialise
 void Asura_ServerContainerInstance_Collection::Initialise(Asura_ServerContainerInstance_Collection *pxParentCollection, Asura_ServerContainerInstance_Properties &xData)
 {
-    unsigned int uIndex;
-    Asura_ServerContainerInstance *pxChild;
-    Asura_Event::Cache *pxNewCache;
-    uIndex = 0u;
+    unsigned int uIndex = 0u;
+
     Asura_ServerContainerInstance::Initialise(pxParentCollection, xData);
+
+
     if (GetContainer().HasMeshOnAnimFinishEvent()) {
 
         SetFlag(0x80000);
 
-    } else {
-        if (m_pxParentCollection != NULL) {
-            if (m_pxParentCollection->GetFlag(0x80000)) {
-                SetFlag(0x80000);
-            }
-        }
+
+    } else if (m_pxParentCollection != NULL && m_pxParentCollection->GetFlag(0x80000)) {
+
+        SetFlag(0x80000);
     }
-    Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> > xIterator = m_xChildCollection.BeginIteration();
-    // unrec +0x009B: jmp 0xf177ce
-    xIterator.Next();
-    uIndex = uIndex + 1;
-    while (xIterator.IsIterating()) {
-        xIterator.GetData();
-        pxChild = xIterator.GetData();
+
+
+    for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> > xIterator = m_xChildCollection.BeginIteration(); xIterator.IsIterating(); xIterator.Next(), uIndex++) {
+
+        Asura_ServerContainerInstance *pxChild = xIterator.GetData();
+
         if (pxChild != NULL) {
+
             const unsigned int uNextID = Asura_Container_UID_Helper::GetUniqueIDForChild(m_uUniqueID, uIndex);
+
             ASURA_ASSERTF(uNextID != uASURA_CONTAINER_UNIQUE_ID_INVALID, "Invalid Unique ID generated for server container instance (0x%08x).", GetContainerHash());
+
             pxChild->SetUniqueID(uNextID);
             pxChild->Initialise(this, xData);
         }
     }
+
     const Asura_Container_Collection &xContainerCollection = GetContainer();
     const Asura_Collection_Vector<Asura_Event> &xEventCollection = xContainerCollection.GetEventCollection();
+
+
     DeleteAllEvents();
+
     if (!xEventCollection.IsEmpty()) {
+
         Asura_EventContextCollection xContexts(1u);
+
+
         m_xEventCacheCollection.Reserve(xEventCollection.GetSize());
 
+
         for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Event> > xIterator = xEventCollection.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+
             const Asura_Event &xEvent = xIterator.GetData();
+
             if (xEvent.CanCreateCache(xContexts)) {
-                pxNewCache = xEvent.CreateCache(xContexts);
+
+                Asura_Event::Cache *pxNewCache = xEvent.CreateCache(xContexts);
+
                 m_xEventCacheCollection.PushBack(pxNewCache);
             }
         }
     }
 
+
     RefreshTraversalFlags();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // match: 0x00F17AB0
@@ -774,14 +774,14 @@ Asura_ServerContainerInstance *Asura_ServerContainerInstance_Collection::FindFro
     if (m_xChildCollection[uChild] != NULL) {
         Asura_Container_UID_Relative xNextRelativeUID(xRelativeUID);
         xNextRelativeUID.MoveToNextNode();
-        // unrec +0x0102: mov ecx, esp
-        // unrec +0x0108: call 0xb15fce
-        // unrec +0x011E: call eax
-        // unrec +0x0120: jmp 0xf181e4
+        return m_xChildCollection[uChild]->FindFromUniqueID_Internal(xNextRelativeUID);
+
     }
     return NULL;
 } // pdbx: the closing brace's line entry is line 781
 // pdbx: overlap: the first line entry of Asura_ServerContainerInstance_Collection::ForceOff is line 788, but line 785 is the first free one
+
+
 // match: 0x00F18290
 // Asura_ServerContainerInstance_Collection::ForceOff
 bool Asura_ServerContainerInstance_Collection::ForceOff()
@@ -1237,20 +1237,24 @@ void Asura_ServerContainerInstance_Collection::FillForcedOffInstanceParam(Asura_
 // Asura_ServerContainerInstance_Collection::FillOverrideStates
 void Asura_ServerContainerInstance_Collection::FillOverrideStates(Asura_Container_Create_Stream &xStream) const
 {
-    Asura_Message_Container_OverrideState xParam;
-    unsigned int u;
     if (m_xStateOverrideFlags.HasOverrides()) {
+        Asura_Message_Container_OverrideState xParam;
+
         xParam.m_uUniqueID = m_uUniqueID;
         xParam.m_uStateOverrideFlags = m_xStateOverrideFlags.GetFlags();
-        u = 0u;
-        for (; u < 8u; u = u + 1) {
-            // unrec +0x006B: mov dword ptr [ebp + eax*4 - 0x30], 0
-            if (m_xStateOverrideFlags.IsOverridden(u)) {
-                if (u < m_xInputState.GetNumInputs()) {
-                    // unrec +0x00AB: mov dword ptr [ebp + ecx*4 - 0x30], eax
-                }
+
+        for (unsigned int u = 0u; u < 8u; u++) {
+
+            xParam.m_auStateHash[u] = 0u;
+
+
+
+            if (m_xStateOverrideFlags.IsOverridden(u) && u < m_xInputState.GetNumInputs()) {
+
+                xParam.m_auStateHash[u] = m_xInputState.GetStateHash(u);
             }
         }
+
         xStream << xParam;
     }
 
@@ -1258,15 +1262,11 @@ void Asura_ServerContainerInstance_Collection::FillOverrideStates(Asura_Containe
 
         const Asura_ServerContainerInstance *pxChild = xIterator.GetData();
         if (pxChild != NULL) {
+
             pxChild->FillOverrideStates(xStream);
         }
     }
 }
-
-
-
-
-
 
 
 
@@ -2142,9 +2142,9 @@ void Asura_ServerContainerInstance_BaseConstraint::CopyDataFromClientInstance(co
     }
     ASURA_ASSERTF(pxClientInstance->GetUniqueID() == GetUniqueID(), "UIDs differ (%x, %x)", pxClientInstance->GetUniqueID(), GetUniqueID());
     ASURA_ASSERTF(pxClientInstance->GetClassification() == GetClassification(), "Classifications differ (%d, %d)", pxClientInstance->GetClassification(), GetClassification());
-    // unrec +0x0134: push ecx
-    // unrec +0x0135: fstp dword ptr [esp]
-    // unrec +0x013B: call 0xb13be3
+
+
+    SetHealth(pxClientInstance->GetHealth());
 } // pdbx: the closing brace's line entry is line 2148
 // pdbx: overlap: the first line entry of Asura_ServerContainerInstance_BaseConstraint::DebugRender is line 2156, but line 2171 is the first free one
 
