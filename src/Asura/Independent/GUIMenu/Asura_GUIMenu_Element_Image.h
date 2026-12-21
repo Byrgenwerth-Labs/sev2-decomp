@@ -19,7 +19,7 @@ class Asura_GUIMenu_ImageDesc {
 public:
     Asura_GUIMenu_ImageDesc(int, float, float, float, float, float, float, float, float);
     Asura_GUIMenu_ImageDesc(int iTextureID, float fU1, float fV1, float fU2, float fV2);
-    Asura_GUIMenu_ImageDesc(int iTextureID);
+    Asura_GUIMenu_ImageDesc(int iTextureID) { m_bHasRenderCoords = false; m_bHasTextureCoords = false; m_bHasColour = false; m_iTextureID = iTextureID; m_xTopLeftUV.u = 0.0f; m_xTopLeftUV.v = 0.0f; m_xBottomRightUV.u = 1.0f; m_xBottomRightUV.v = 1.0f; m_fPosX = 0.0f; m_fPosY = 0.0f; m_xDims.x = 0.0f; m_xDims.y = 0.0f; m_xColour.Zero(); }
     Asura_GUIMenu_ImageDesc(const Asura_RGBA &);
     Asura_GUIMenu_ImageDesc(const Asura_TiledTextureInfo &xTiledTexture);
     // match: 0x00F89B80
