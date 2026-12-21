@@ -39,9 +39,9 @@
 #include "Network/Asura_NetMsg.h"
 #include "Core/Asura_Any_Type.h"
 #include "Core/Asura_Hash.h"
+#include "Entity/Asura_Entity_Property.h"
 #include "Entity/PhysicalObject/Moves/Asura_Movement_System.h"
 #include "Entity/PhysicalObject/Asura_PhysicalObject_BrainInterface.h"
-
 
 
 
@@ -3133,4 +3133,82 @@ bool Asura_ServerEntity_PhysicalObject::SetProperty(const unsigned int uProperty
     }
 
     return PARENT::SetProperty(uProperty, xValueToSet, xAdditionalData);
+}
+
+// match: 0x00E3DDD0
+void Asura_ServerEntity_PhysicalObject::EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const
+{
+    PARENT::EnumerateProperties(xEnumerator);
+
+
+
+
+    xEnumerator.Enumerate(0xDCC2CB82, IsDestructible(), 3u, 1u, "Is Destructible", "Whether this object can be destroyed or not.");
+
+
+
+    xEnumerator.Enumerate(0x727910FE, IsDead(), 3u, 1u, "Is Dead", "Whether this object has less than zero health.");
+
+
+
+
+
+
+
+
+
+
+    xEnumerator.Enumerate(0x02A6AF24, GetPosition(), Asura_Hash_ID_Wrapper(0, ASURA_HASH_RT_MARKERPOINT), 3u, 1u, "Position", "The position of this object.", "Marker Hash ID", "(optional) The hash ID of the relevant marker point.");
+    Asura_Quat xOrientQ(GetOrientation());
+
+
+
+    xEnumerator.Enumerate(0x359CD9F5, xOrientQ, 3u, 1u, "Orientation", "The orientation of this object.");
+
+
+
+    xEnumerator.Enumerate(0xEDF9833F, GetOrientation().GetColumn2(), 3u, 1u, "Forward Vector", "The forward vector of this object.");
+
+
+
+    xEnumerator.Enumerate(0x288598AB, GetOrientation().GetColumn1(), 3u, 1u, "Up Vector", "The up vector of this object.");
+
+
+
+    xEnumerator.Enumerate(0x8EECF456, GetOrientation().GetColumn0(), 3u, 1u, "Right Vector", "The right vector of this object.");
+
+
+
+    xEnumerator.Enumerate(0xCFA6242C, GetVelocity().Magnitude(), 3u, 1u, "Speed", "How fast this object is travelling in metres per second.");
+
+
+
+    xEnumerator.Enumerate(0x4E55459D, GetHealth(), 3u, 1u, "Current Health", "How much health this object has.");
+
+
+
+    xEnumerator.Enumerate(0xDCCBC4D2, GetMaxHealth(), 3u, 1u, "Max Health", "The max value of health this object can have.");
+
+
+
+    xEnumerator.Enumerate(0xEFFAEBDC, false, 3u, 1u, "Is Playing A Move", "Whether this object is currently playing a move.");
+    if (GetMaxHealth() > 0.0f) {
+
+
+
+
+        xEnumerator.Enumerate(0x9F6F5F1D, Asura_Maths::ClampToRange(GetHealth() / GetMaxHealth() * 100.0f, 0.0f, 100.0f), 3u, 1u, "Health Percent", "The current health of this object as a percentage of the max health.");
+
+    } else {
+
+
+
+
+        xEnumerator.Enumerate(0x9F6F5F1D, 0.0f, 3u, 1u, "Health Percent", "The current health of this object as a percentage of the max health.");
+    }
+
+    if (GetBrain()) {
+
+        GetBrain()->EnumerateProperties(xEnumerator);
+    }
 }
