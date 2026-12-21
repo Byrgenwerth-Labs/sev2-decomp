@@ -8,7 +8,8 @@ template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Asura_Vector_3;
 class Sniper2_EntityDamage_RequestVictim;
-
+// vtable: 0x019EA798
+// vtable: 0x019EA830
 // vtable: 0x019EA8C8
 class Sniper2_ServerVehicle_PassengerCar : public Sniper2_ServerEntity_Vehicle {
 public:
@@ -27,6 +28,25 @@ public:
     virtual void PostLoadInitialise();
     virtual void OnEntityActivate();
     virtual void TakeDamageExtended(const Sniper2_EntityDamage_RequestVictim &xDamage, const bool bForceFatal, const bool bSendMessageToClient);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x015F9340
     virtual void SetMovementAngle(float fAngle) { m_fMovementAngle = fAngle; }
     // match: 0x015F9390
