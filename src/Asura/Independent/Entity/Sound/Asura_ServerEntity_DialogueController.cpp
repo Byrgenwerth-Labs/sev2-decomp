@@ -9,12 +9,12 @@
 #include "Network/Asura_Network.h"
 #include "Core/Asura_Timers.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
+#include "Entity/ASURA_ENTITY_EVENT.h"
 
 const int iASURA_DIALOGUE_CONTROLLER_INVALID_LINE = -1;
 const int iASURA_DIALOGUE_CONTROLLER_CHUNK_VERSION = 2;
 // data: 0x01955374
 const float fASURA_DIALOGUE_CONTROLLER_INVALID_TIME = -1.0f;
-
 
 
 
@@ -76,7 +76,7 @@ void Asura_ServerEntity_DialogueController::Constructor()
     m_xLines.Clear();
     m_xMappings.Clear();
 
-    m_iLastPlayed = -1;
+    m_iLastPlayed = iASURA_DIALOGUE_CONTROLLER_INVALID_LINE;
     m_fDelayTimer = 0.0f;
     m_eState = STATE_NOT_PLAYING;
 
@@ -116,7 +116,7 @@ void Asura_ServerEntity_DialogueController::WriteToChunkStream(Asura_Chunk_Strea
 {
     Asura_ServerEntity_Activatable::WriteToChunkStream(xStream);
 
-    int iVersion = 2;
+    int iVersion = iASURA_DIALOGUE_CONTROLLER_CHUNK_VERSION;
     xStream << iVersion;
 
     xStream << m_bDeactivateLinesOnUse;
@@ -218,7 +218,7 @@ void Asura_ServerEntity_DialogueController::ReadFromChunkStream(Asura_Chunk_Stre
         xStream >> m_fLastPlayTime;
         if (m_fLastPlayTime != fASURA_DIALOGUE_CONTROLLER_INVALID_TIME) {
 
-            m_fLastPlayTime = Asura_Timers::GetServerAbsoluteTime() + m_fLastPlayTime;
+            m_fLastPlayTime += Asura_Timers::GetServerAbsoluteTime();
         }
     }
 
@@ -325,15 +325,15 @@ bool Asura_ServerEntity_DialogueController::HandleMessage(const Asura_Message *p
         case ASURA_MSG_NOTIFYFINISHED: {
 
 
-
             const Asura_Message_Dialogue_NotifyFinished *pxData = static_cast<const Asura_Message_Dialogue_NotifyFinished *>(pxMessage->GetData());
 
             if (pxData->m_iMessageData != 0) {
-                int iLineIndex;
+
+
 
 
                 m_eState = STATE_NOT_PLAYING;
-                iLineIndex = pxData->m_iMessageData - 1;
+                int iLineIndex = pxData->m_iMessageData - 1;
                 if (iLineIndex >= 0 && iLineIndex < static_cast<int>(m_xLines.Size())) {
 
                     m_xLines[iLineIndex].m_xEndMsgBlock.SendMessages(GetGuid(), 0.0f);
@@ -342,55 +342,55 @@ bool Asura_ServerEntity_DialogueController::HandleMessage(const Asura_Message *p
 
                     ASURA_ASSERT(0, "Invalid line index recieved from notify finished message");
                 }
-
             }
             else {
-            ASURA_ASSERT(m_iLastPlayed != iASURA_DIALOGUE_CONTROLLER_INVALID_LINE, "Last played line not set");
 
-            if (m_iLastPlayed != -1) {
+                ASURA_ASSERT(m_iLastPlayed != iASURA_DIALOGUE_CONTROLLER_INVALID_LINE, "Last played line not set");
 
-                m_xLines[m_iLastPlayed].m_xEndMsgBlock.SendMessages(GetGuid(), 0.0f);
-            }
+                if (m_iLastPlayed != iASURA_DIALOGUE_CONTROLLER_INVALID_LINE) {
 
-
-            CheckSendFinalMessages();
-
-            m_fLastPlayTime = Asura_Timers::GetServerAbsoluteTime();
-
-
-            if (m_eState != STATE_NOT_PLAYING) {
-
-                if (m_iLastPlayed == -1 || !m_xLines[m_iLastPlayed].m_bPlayNext) {
-
-
-                    m_eState = STATE_NOT_PLAYING;
+                    m_xLines[m_iLastPlayed].m_xEndMsgBlock.SendMessages(GetGuid(), 0.0f);
                 }
-                else {
 
 
-                    if (m_xLines[m_iLastPlayed].m_fDelay != 0.0f) {
+                CheckSendFinalMessages();
 
-                        m_fDelayTimer = m_xLines[m_iLastPlayed].m_fDelay;
-                        m_eState = STATE_WAITING_TO_PLAY;
-
-
-                        SetNeverUpdates(false);
-                    }
-                    else if (m_bUseRandomDelay) {
+                m_fLastPlayTime = Asura_Timers::GetServerAbsoluteTime();
 
 
-                        m_fDelayTimer = Asura_Random::GetFloat(m_fMinRandomDelay, m_fMaxRandomDelay);
-                        m_eState = STATE_WAITING_TO_PLAY;
+                if (m_eState != STATE_NOT_PLAYING) {
+
+                    if (m_iLastPlayed == iASURA_DIALOGUE_CONTROLLER_INVALID_LINE || !m_xLines[m_iLastPlayed].m_bPlayNext) {
 
 
-                        SetNeverUpdates(false);
+                        m_eState = STATE_NOT_PLAYING;
                     }
                     else {
 
-                        PlayNextLine();
+
+                        if (m_xLines[m_iLastPlayed].m_fDelay != 0.0f) {
+
+                            m_fDelayTimer = m_xLines[m_iLastPlayed].m_fDelay;
+                            m_eState = STATE_WAITING_TO_PLAY;
+
+
+                            SetNeverUpdates(false);
+                        }
+                        else if (m_bUseRandomDelay) {
+
+
+                            m_fDelayTimer = Asura_Random::GetFloat(m_fMinRandomDelay, m_fMaxRandomDelay);
+                            m_eState = STATE_WAITING_TO_PLAY;
+
+
+                            SetNeverUpdates(false);
+                        }
+                        else {
+
+                            PlayNextLine();
+                        }
                     }
                 }
-            }
             }
             return true;
         }
@@ -423,7 +423,7 @@ bool Asura_ServerEntity_DialogueController::HandleMessage(const Asura_Message *p
 
                     Asura_Msg_Dialogue_StopLine_Controller *pxStopLineData = static_cast<Asura_Msg_Dialogue_StopLine_Controller *>(pxStopLineMessage->GetData());
                     ASURA_ASSERT(m_iLastPlayed != iASURA_DIALOGUE_CONTROLLER_INVALID_LINE, "Last played line not set");
-                    if (m_iLastPlayed != -1) {
+                    if (m_iLastPlayed != iASURA_DIALOGUE_CONTROLLER_INVALID_LINE) {
 
                         pxStopLineData->m_uLineID = m_xLines[m_iLastPlayed].m_uDialogueLine;
                     }
@@ -475,7 +475,7 @@ void Asura_ServerEntity_DialogueController::PlayNextLine()
 {
     const int iLine = GetNextLineToPlay();
 
-    if (iLine == -1) {
+    if (iLine == iASURA_DIALOGUE_CONTROLLER_INVALID_LINE) {
 
 
 
@@ -603,7 +603,7 @@ int Asura_ServerEntity_DialogueController::GetNextLineToPlay()
 
         while (iLastLine != 0) {
 
-            iLastLine = iLastLine - 1;
+            --iLastLine;
 
             if (m_xLines[iLastLine].m_bIsValid && m_xLines[iLastLine].m_bActive) {
 
@@ -612,12 +612,12 @@ int Asura_ServerEntity_DialogueController::GetNextLineToPlay()
                     bPlayedFinalLine = true;
                 }
                 break;
-
             }
         }
+
         if (!bPlayedFinalLine) {
 
-            const int iNextLine = (m_iLastPlayed == -1) ? 0 : (m_iLastPlayed + 1);
+            const int iNextLine = (m_iLastPlayed == iASURA_DIALOGUE_CONTROLLER_INVALID_LINE) ? 0 : (m_iLastPlayed + 1);
 
 
             for (unsigned int uLine = iNextLine; uLine < m_xLines.Size(); ++uLine) {
@@ -637,13 +637,13 @@ int Asura_ServerEntity_DialogueController::GetNextLineToPlay()
         }
 
 
-        m_iLastPlayed = -1;
-        return -1;
+        m_iLastPlayed = iASURA_DIALOGUE_CONTROLLER_INVALID_LINE;
+        return iASURA_DIALOGUE_CONTROLLER_INVALID_LINE;
     }
 
-    case ASURA_DPT_ONEBYONE:
-    {
-        const int iNextLine = (m_iLastPlayed == -1) ? 0 : (m_iLastPlayed + 1) % m_xLines.Size();
+    case ASURA_DPT_ONEBYONE: {
+
+        const int iNextLine = (m_iLastPlayed == iASURA_DIALOGUE_CONTROLLER_INVALID_LINE) ? 0 : (m_iLastPlayed + 1) % m_xLines.Size();
 
 
         const unsigned int uLineCheckStart = iNextLine;
@@ -656,15 +656,15 @@ int Asura_ServerEntity_DialogueController::GetNextLineToPlay()
             if (uCheckLine == uLineCheckStart) {
 
 
-                return -1;
+                return iASURA_DIALOGUE_CONTROLLER_INVALID_LINE;
             }
         }
 
         return uCheckLine;
     }
 
-    case ASURA_DPT_RANDOM:
-    {
+    case ASURA_DPT_RANDOM: {
+
 
 
 
@@ -675,12 +675,12 @@ int Asura_ServerEntity_DialogueController::GetNextLineToPlay()
 
 
                 iArraySize = m_xLines[uLine].m_ucWeight + iArraySize;
-
             }
         }
+
         if (iArraySize == 0) {
 
-            return -1;
+            return iASURA_DIALOGUE_CONTROLLER_INVALID_LINE;
         }
 
 
@@ -694,7 +694,7 @@ int Asura_ServerEntity_DialogueController::GetNextLineToPlay()
                 for (int iEntry = 0; iEntry < m_xLines[uLine].m_ucWeight; ++iEntry) {
 
                     piRandomArray[iCurrentElement] = uLine;
-                    iCurrentElement = iCurrentElement + 1;
+                    ++iCurrentElement;
                 }
             }
         }
@@ -708,32 +708,32 @@ int Asura_ServerEntity_DialogueController::GetNextLineToPlay()
         return iLine;
     }
 
-        case ASURA_DPT_CDPLAYERRANDOM: {
+    case ASURA_DPT_CDPLAYERRANDOM: {
 
         if (m_iLastCDRandomPlayed == m_iCDRandomListSize) {
 
-            return -1;
+            return iASURA_DIALOGUE_CONTROLLER_INVALID_LINE;
         }
 
 
         do {
 
-            m_iLastCDRandomPlayed = m_iLastCDRandomPlayed + 1;
+            ++m_iLastCDRandomPlayed;
 
             if (m_iLastCDRandomPlayed == m_iCDRandomListSize) {
 
-                return -1;
+                return iASURA_DIALOGUE_CONTROLLER_INVALID_LINE;
             }
 
 
         } while (!m_xLines[m_piCDRandomList[m_iLastCDRandomPlayed]].m_bActive || !m_xLines[m_piCDRandomList[m_iLastCDRandomPlayed]].m_bIsValid);
 
-            return m_piCDRandomList[m_iLastCDRandomPlayed];
-        }
-        }
+        return m_piCDRandomList[m_iLastCDRandomPlayed];
+    }
+    }
 
     ASURA_ASSERT(false, "Unexpected code path");
-    return -1;
+    return iASURA_DIALOGUE_CONTROLLER_INVALID_LINE;
 }
 
 // match: 0x00E631A0
@@ -752,7 +752,7 @@ void Asura_ServerEntity_DialogueController::BuildCDRandomList()
 
         if (m_xLines[uLine].m_bIsValid && m_xLines[uLine].m_bActive) {
 
-            m_iCDRandomListSize = m_iCDRandomListSize + 1;
+            ++m_iCDRandomListSize;
         }
     }
 
@@ -762,7 +762,7 @@ void Asura_ServerEntity_DialogueController::BuildCDRandomList()
     while (i != 0) {
 
         m_piCDRandomList[i - 1] = i - 1;
-        i = i - 1;
+        --i;
     }
 
 
@@ -788,9 +788,9 @@ void Asura_ServerEntity_DialogueController::Update()
 
     if (m_eState == STATE_WAITING_TO_PLAY) {
 
-        m_fDelayTimer = m_fDelayTimer - Asura_Timers::GetGameTimeSlice();
+        m_fDelayTimer -= Asura_Timers::GetGameTimeSlice();
 
-        if (0.0f > m_fDelayTimer) {
+        if (m_fDelayTimer < 0.0f) {
 
             m_fDelayTimer = 0.0f;
 
@@ -852,5 +852,5 @@ void Asura_ServerEntity_DialogueController::CheckSendFinalMessages()
     }
 
 
-    SendMessagesForEvent(12);
+    SendMessagesForEvent(ASURA_ENTITY_EVENT_ONFINISHED);
 }

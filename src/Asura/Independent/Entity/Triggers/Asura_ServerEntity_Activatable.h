@@ -6,12 +6,11 @@
 class Asura_Any_Type;
 class Asura_Chunk_Stream;
 class Asura_Ent_Prop_Enumerator;
-template <typename T> class Asura_Hashed_List;
 class Asura_Matrix_3x3;
 class Asura_Message;
 class Asura_Vector_3;
 
-// pdbx: 0x11DC8, 40 bytes, vtable 0x019554C0
+// vtable: 0x019554C0
 class Asura_ServerEntity_Activatable : public Asura_Entity_Server {
 public:
     typedef Asura_Entity_Server PARENT;
@@ -42,6 +41,7 @@ protected:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
 };
+
 // pdbx: 0x11DE2, 88 bytes, vtable 0x019573A8
 class Asura_ServerEntity_ActivatableWithPosition : public Asura_ServerEntity_Activatable {
 public:

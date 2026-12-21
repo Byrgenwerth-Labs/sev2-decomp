@@ -5,7 +5,6 @@
 #include "Entity/Triggers/Asura_ServerEntity_Activatable.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 
-class Asura_Chunk_Stream;
 class Asura_Dialogue_CharacterMapping;
 class Asura_Dialogue_Event;
 class Asura_Entity;
@@ -57,10 +56,11 @@ struct Asura_DialogueController_Line {
 
 
 
+
     // match: 0x00E61350
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const
     {
-        int iVersion = 3;
+        int iVersion = DIALOGUE_CTRL_LINE_CHUNK_VERSION;
 
         xStream << iVersion;
 
@@ -116,7 +116,7 @@ public:
 };
 
 // guess: Asura_ServerEntity_DialogueController: out-of-line functions in Asura_ServerEntity_DialogueController.cpp (19)
-// pdbx: 0x1C9E6, 108 bytes, vtable 0x01955378
+// vtable: 0x01955378
 class Asura_ServerEntity_DialogueController : public Asura_ServerEntity_Activatable {
 public:
     enum CONTROLLER_STATE {
