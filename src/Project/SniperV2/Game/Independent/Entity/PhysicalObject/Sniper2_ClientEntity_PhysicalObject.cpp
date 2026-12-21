@@ -107,7 +107,6 @@ Sniper2_ClientEntity_PhysicalObject::Sniper2_ClientEntity_PhysicalObject(unsigne
     s_xList.AddToList(this, true);
 }
 // match: 0x0152F020
-// Sniper2_ClientEntity_PhysicalObject::~Sniper2_ClientEntity_PhysicalObject
 Sniper2_ClientEntity_PhysicalObject::~Sniper2_ClientEntity_PhysicalObject()
 {
     delete m_pxDetailedLOS_Result;
@@ -117,9 +116,9 @@ Sniper2_ClientEntity_PhysicalObject::~Sniper2_ClientEntity_PhysicalObject()
 // data: 0x01A34774
 static float dvs_fVelocitySmoothSampleTime = 0.2f;
 // match: 0x0152F1E0
-// Sniper2_ClientEntity_PhysicalObject::CreateConsoleVars
 void Sniper2_ClientEntity_PhysicalObject::CreateConsoleVars()
 {
+
     Asura_CommandConsole::AddVar(L"Sniper2.PhysicalObject.VelocitySmoothSampleTime", &dvs_fVelocitySmoothSampleTime, 0.05f, 1.0f);
 
 }
@@ -140,12 +139,15 @@ unsigned int Sniper2_ClientEntity_PhysicalObject::GetBulletCamBlueprintHash() co
     }
     return 0;
 }
+
 // data: 0x01E641A8
 static const float fCOS45 = Asura_Maths::Cosine(Asura_Maths::Deg90 * 0.5f);
 // match: 0x0152F2F0
 // Sniper2_ClientEntity_PhysicalObject::GetBulletImpactCamPreferredInitialDirection
 void Sniper2_ClientEntity_PhysicalObject::GetBulletImpactCamPreferredInitialDirection(Asura_Vector_3 &xPreferredDir, const Asura_Vector_3 &xImpactPos) const
 {
+
+
     const Asura_Matrix_3x3 &xOri = GetCurrentOrientation();
     Asura_Vector_3 xFacingDir(xOri.e13, 0.0f, xOri.e33);
     if (xFacingDir.ApproximatelyEquals(Asura_Maths::ZeroVector3, 1e-6f))
@@ -157,6 +159,8 @@ void Sniper2_ClientEntity_PhysicalObject::GetBulletImpactCamPreferredInitialDire
     Asura_Vector_3 xFlatOffsetFromImpact = GetCurrentPosition() - xImpactPos;
     xFlatOffsetFromImpact.y = 0.0f;
 
+
+
     const float fDot = xFlatOffsetFromImpact * xFacingDir;
     const float fCrossVert = (xFlatOffsetFromImpact ^ xFacingDir).y;
 
@@ -164,34 +168,31 @@ void Sniper2_ClientEntity_PhysicalObject::GetBulletImpactCamPreferredInitialDire
 
     if (fDot > 0.0f)
     {
+
         xPreferredDir.z = -fCOS45;
     }
     else
     {
+
         xPreferredDir.z = fCOS45;
     }
 
     if (fCrossVert > 0.0f)
     {
+
         xPreferredDir.x = fCOS45;
     }
     else
     {
+
         xPreferredDir.x = -fCOS45;
     }
 
     Asura_Matrix_3x3 xFlatOri;
     Asura_Maths::OrientationFromDirection(xFlatOri, xFacingDir);
+
     xPreferredDir = xPreferredDir * xFlatOri;
 }
-
-
-
-
-
-
-
-
 
 // match: 0x0152F5E0
 // Sniper2_ClientEntity_PhysicalObject::ProcessClientUpdate
@@ -213,7 +214,6 @@ void Sniper2_ClientEntity_PhysicalObject::ProcessClientUpdate(const Sniper2_Mess
     {
         if (pxData->m_uPhysicalObjectFlags & 0x10)
         {
-
 
         }
         else
@@ -267,7 +267,6 @@ void Sniper2_ClientEntity_PhysicalObject::ProcessClientUpdate(const Sniper2_Mess
         }
     }
 
-
     const bool bSkyboxObject = (pxData->m_uPhysicalObjectFlags & 0x80) != 0;
     SetSkyboxObject(bSkyboxObject);
 
@@ -303,7 +302,6 @@ void Sniper2_ClientEntity_PhysicalObject::ProcessClientUpdate(const Sniper2_Mess
 
             if (!GetStaticDoneUpdate() || GetAnimChanged())
             {
-
                 ProcessNewPositionAndOrientationData(pxData->m_xPosition, pxData->m_xOrientation, fServerTime);
                 Asura_Matrix_3x3 xOri;
                 pxData->m_xOrientation.ToMatrix(xOri);
@@ -311,22 +309,21 @@ void Sniper2_ClientEntity_PhysicalObject::ProcessClientUpdate(const Sniper2_Mess
                 {
                     GetSkinInstance().SetNewPosAndOri(pxData->m_xPosition, xOri);
                 }
-
                 SetStaticDoneUpdate(true);
                 SetAnimChanged(false);
             }
             else
             {
                 m_bIsEntityCurrentlyMoving = false;
+
+
             }
         }
         else if (bProcessPosAndOri)
         {
-
             ProcessNewPositionAndOrientationData(pxData->m_xPosition, pxData->m_xOrientation, fServerTime);
         }
     }
-
 
 
 
@@ -343,13 +340,10 @@ void Sniper2_ClientEntity_PhysicalObject::ProcessClientUpdate(const Sniper2_Mess
             }
             else
             {
-
                 LinkToParent(pxData->m_uParentGuid, pxData->m_uParentMarkerHashID, fServerTime, (pxData->m_uPhysicalObjectFlags & 0x4000) != 0);
             }
         }
     }
-
-
 
     if (pxData->m_bHasBrain)
     {
@@ -357,213 +351,8 @@ void Sniper2_ClientEntity_PhysicalObject::ProcessClientUpdate(const Sniper2_Mess
         {
             InitialiseMovementSystem();
         }
-
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 // match: 0x0152FE70
 // Sniper2_ClientEntity_PhysicalObject::ProcessClientUpdate
@@ -592,12 +381,10 @@ void Sniper2_ClientEntity_PhysicalObject::ProcessClientUpdate(const Sniper2_Mess
 
 
 
-
     if (bProcessPosAndOri)
     {
         ProcessNewPositionAndOrientationData(pxData->m_xPosition, pxData->m_xOrientation, fServerTime);
     }
-
 
 
     if (fServerTime > GetParentLinkServerTime())
@@ -616,176 +403,7 @@ void Sniper2_ClientEntity_PhysicalObject::ProcessClientUpdate(const Sniper2_Mess
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01530180
-// Sniper2_ClientEntity_PhysicalObject::HandleMessage
 bool Sniper2_ClientEntity_PhysicalObject::HandleMessage(const Asura_Message *pxMsg)
 {
     switch (pxMsg->GetMsgID())
@@ -793,12 +411,10 @@ bool Sniper2_ClientEntity_PhysicalObject::HandleMessage(const Asura_Message *pxM
         case ASURA_MSG_CLIENTCREATE:
         {
 
-
             if (m_bHandledCreationMessage)
             {
                 return true;
             }
-
 
             Asura_Chunk_Memory_Stream xStream(pxMsg->GetDataSize(), pxMsg->GetData());
 
@@ -815,8 +431,6 @@ bool Sniper2_ClientEntity_PhysicalObject::HandleMessage(const Asura_Message *pxM
             return true;
         }
 
-
-
         case ASURA_MSG_CLIENTUPDATE:
         {
             const Sniper2_Message_PhysicalObject_ClientUpdate *pxData = static_cast<const Sniper2_Message_PhysicalObject_ClientUpdate *>(pxMsg->GetData());
@@ -824,9 +438,6 @@ bool Sniper2_ClientEntity_PhysicalObject::HandleMessage(const Asura_Message *pxM
             ProcessClientUpdate(pxData, pxMsg->GetSentTime(), true);
             return true;
         }
-
-
-
 
         case SNIPER2_MSGID_ENTITYDAMAGE_APPLY_TO_ENTITY:
         case SNIPER2_MSGID_ENTITYDAMAGE_APPLY_TO_ENTITY_COMPRESSED:
@@ -839,7 +450,6 @@ bool Sniper2_ClientEntity_PhysicalObject::HandleMessage(const Asura_Message *pxM
 
                 if (IsRagDollAsleep()) WakeUpRagdoll();
                 OnApplyDamage(xDamage, false);
-
             }
             else
             {
@@ -859,14 +469,9 @@ bool Sniper2_ClientEntity_PhysicalObject::HandleMessage(const Asura_Message *pxM
                     OnDeath(xDamage);
                 }
 
-
             }
             return true;
         }
-
-
-
-
 
         case SNIPER2_MSGID_ENTITYDAMAGE_APPLY_EXIT_TO_ENTITY:
         case SNIPER2_MSGID_ENTITYDAMAGE_APPLY_EXIT_TO_ENTITY_COMPRESSED:
@@ -877,13 +482,6 @@ bool Sniper2_ClientEntity_PhysicalObject::HandleMessage(const Asura_Message *pxM
 
             return true;
         }
-
-
-
-
-
-
-
 
 
         case SNIPER2_MSGID_INVENTORY_CHANGE_ITEM:
@@ -898,15 +496,20 @@ bool Sniper2_ClientEntity_PhysicalObject::HandleMessage(const Asura_Message *pxM
         case ASURA_MSG_COLLISIONSOFF:
             if (m_pxDynamicObject)
             {
+
                 m_pxDynamicObject->SetIgnore(true);
             }
+
             return true;
 
         case ASURA_MSG_COLLISIONSON:
+
             if (m_pxDynamicObject)
             {
+
                 m_pxDynamicObject->SetIgnore(false);
             }
+
             return true;
 
         case SNIPER2_MSGID_TAGGED:
@@ -915,10 +518,8 @@ bool Sniper2_ClientEntity_PhysicalObject::HandleMessage(const Asura_Message *pxM
 
             if (pxData)
             {
-
                 if (pxData->IsNewTag())
                 {
-
                     if (!HasBeenTagged())
                     {
                         SetTagged(true);
@@ -926,15 +527,12 @@ bool Sniper2_ClientEntity_PhysicalObject::HandleMessage(const Asura_Message *pxM
                 }
                 else
                 {
-
                     SetTagged(false);
                 }
             }
+
             return true;
         }
-
-
-
 
 
         case SNIPER2_MSGID_TELEPORT_FROMSTATICMESSAGE:
@@ -945,6 +543,7 @@ bool Sniper2_ClientEntity_PhysicalObject::HandleMessage(const Asura_Message *pxM
             {
                 Asura_Vector_3 xPosition;
                 Asura_Matrix_3x3 xOrientation;
+
                 pxData->GetPosition(xPosition);
                 pxData->GetOrientation(xOrientation);
                 TeleportTo(xPosition, xOrientation);
@@ -953,37 +552,29 @@ bool Sniper2_ClientEntity_PhysicalObject::HandleMessage(const Asura_Message *pxM
             return true;
         }
 
-
-
-
         case SNIPER2_MSGID_SET_BULLETCAM_OVERRIDE_BLUEPRINT:
         {
             const Sniper2_Message_SetBulletCamOverrideBlueprint *pxData = static_cast<const Sniper2_Message_SetBulletCamOverrideBlueprint *>(pxMsg->GetData());
 
             m_uBulletCamBlueprintOverride = pxData->GetOverrideBlueprint();
+
             return true;
         }
 
 
-
-
-
-
         default:
-            return PARENT_ASURA::HandleMessage(pxMsg);
-
+            break;
     }
+    return PARENT_ASURA::HandleMessage(pxMsg);
 }
+
 // match: 0x01531060
-// Sniper2_ClientEntity_PhysicalObject::Update
-void Sniper2_ClientEntity_PhysicalObject::Update()
-{
+void Sniper2_ClientEntity_PhysicalObject::Update() {
     PARENT_ASURA::Update();
 
     UpdateSmoothedVelocity();
 }
 // match: 0x015310E0
-// Sniper2_ClientEntity_PhysicalObject::UpdateSmoothedVelocity
 void Sniper2_ClientEntity_PhysicalObject::UpdateSmoothedVelocity()
 {
     if (m_uNextVelocitySmoothSample == uVELOCITYSMOOTHINGFRAMES)
@@ -999,9 +590,11 @@ void Sniper2_ClientEntity_PhysicalObject::UpdateSmoothedVelocity()
     }
     else if (Asura_Timers::GetGameTimeSlice() > 0.0f)
     {
+
         Asura_Vector_3 xVelocity = GetCurrentPosition() - m_xLastPosForSmoothedVelocity;
         xVelocity *= 1.0f / Asura_Timers::GetGameTimeSlice();
         m_xLastPosForSmoothedVelocity = GetCurrentPosition();
+
 
         m_xSmoothedVelocity = xVelocity;
         for (unsigned int u = 0; u < uVELOCITYSMOOTHINGFRAMES; u++)
@@ -1009,6 +602,7 @@ void Sniper2_ClientEntity_PhysicalObject::UpdateSmoothedVelocity()
             m_xSmoothedVelocity += m_axSmoothedVelocitySamples[u];
         }
         m_xSmoothedVelocity *= 1.0f / (uVELOCITYSMOOTHINGFRAMES + 1);
+
 
         m_fVelocitySmoothSampleTimer += Asura_Timers::GetGameTimeSlice();
         if (m_fVelocitySmoothSampleTimer >= dvs_fVelocitySmoothSampleTime)
@@ -1023,13 +617,12 @@ void Sniper2_ClientEntity_PhysicalObject::UpdateSmoothedVelocity()
         }
     }
 }
-
 // match: 0x015313F0
-// Sniper2_ClientEntity_PhysicalObject::Render
 void Sniper2_ClientEntity_PhysicalObject::Render()
 {
     if (m_xAnimProjectData.HasAnyCustomRendersActive())
     {
+
         Asura_SortedRender::PushCustomRenderer(&m_xAnimProjectData);
         PARENT_ASURA::Render();
         Asura_SortedRender::PopCustomRenderer();
@@ -1039,662 +632,7 @@ void Sniper2_ClientEntity_PhysicalObject::Render()
         PARENT_ASURA::Render();
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x015314B0
-// Sniper2_ClientEntity_PhysicalObject::LOSTest
 bool Sniper2_ClientEntity_PhysicalObject::LOSTest(const Asura_LOS_InputData *pxInputData, Asura_LOS_OutputData *pxOutputData)
 {
     if (GetIgnoreForLOS()) return false;
@@ -1714,7 +652,6 @@ bool Sniper2_ClientEntity_PhysicalObject::LOSTest(const Asura_LOS_InputData *pxI
         return PARENT_ASURA::LOSTest(pxInputData, pxOutputData);
     }
 
-
     Asura_Vector_3 xPos(GetCurrentPosition());
 
     float fDelay = (xPos - s_xPredictiveLOSOrigin).Magnitude() / s_fPredictiveLOSSpeed;
@@ -1729,21 +666,16 @@ bool Sniper2_ClientEntity_PhysicalObject::LOSTest(const Asura_LOS_InputData *pxI
 
 
 
-
     if (GetAnimation() && GetAnimation()->GetSkin() && GetAnimation()->GetSkin()->IsSkinnedModel())
     {
-
         if (DetailedLOSTest(pxInputData, pxOutputData, xOffset))
         {
-
             s_xLastPredictiveLOSHitEntityPos = xPos + xOffset;
             return true;
         }
 
-
         return false;
     }
-
 
 
 
@@ -1757,10 +689,16 @@ bool Sniper2_ClientEntity_PhysicalObject::LOSTest(const Asura_LOS_InputData *pxI
         return true;
     }
 
-
     return false;
-
 }
+
+
+
+
+
+
+
+
 // match: 0x015319F0
 // Sniper2_DetailedLOS_Result::Sniper2_DetailedLOS_Result
 Sniper2_DetailedLOS_Result::Sniper2_DetailedLOS_Result()
@@ -1768,7 +706,6 @@ Sniper2_DetailedLOS_Result::Sniper2_DetailedLOS_Result()
 {
 }
 // match: 0x01531AD0
-// Sniper2_DetailedLOS_Result::~Sniper2_DetailedLOS_Result
 Sniper2_DetailedLOS_Result::~Sniper2_DetailedLOS_Result()
 {
     delete[] m_pbBonesHit;
@@ -1776,7 +713,6 @@ Sniper2_DetailedLOS_Result::~Sniper2_DetailedLOS_Result()
     ClearBoneIntersections();
 }
 // match: 0x01531B50
-// Sniper2_DetailedLOS_Result::Reset
 void Sniper2_DetailedLOS_Result::Reset(unsigned int uNumBones)
 {
     if (!m_pbBonesHit || m_uNumBones != uNumBones)
@@ -1785,7 +721,6 @@ void Sniper2_DetailedLOS_Result::Reset(unsigned int uNumBones)
         m_uNumBones = uNumBones;
         m_pbBonesHit = new bool[m_uNumBones];
     }
-
     Asura_Mem::Set(m_pbBonesHit, 0, m_uNumBones);
     m_bBoneHit = false;
 
@@ -1801,7 +736,6 @@ void Sniper2_DetailedLOS_Result::Reset(unsigned int uNumBones)
     m_uFrameStamp = Asura_Timers::GetFrameNumber();
 }
 // match: 0x01531CB0
-// Sniper2_DetailedLOS_Result::PruneIntersectionList
 void Sniper2_DetailedLOS_Result::PruneIntersectionList()
 {
 
@@ -1828,10 +762,10 @@ void Sniper2_DetailedLOS_Result::PruneIntersectionList()
                 bDeleteEntry = true;
             }
             uUnmatchedEntryCount++;
-
         }
         else
         {
+
             ASURA_ASSERT(uUnmatchedEntryCount > 0, "Bone exit without matching bone impact.");
             if (uUnmatchedEntryCount > 0)
             {
@@ -1857,7 +791,6 @@ void Sniper2_DetailedLOS_Result::PruneIntersectionList()
     ASURA_ASSERT(uUnmatchedEntryCount == 0, "More impacts than exits in bone surface intersection list.");
 }
 // match: 0x01531F30
-// Sniper2_DetailedLOS_Result::GetFirstBoneImpact
 const Sniper2_DetailedLOS_BoneSurfaceIntersection *Sniper2_DetailedLOS_Result::GetFirstBoneImpact() const
 {
     const Sniper2_DetailedLOS_BoneSurfaceIntersection *const *ppxFirst = m_xBoneIntersections.GetFront();
@@ -1869,7 +802,6 @@ const Sniper2_DetailedLOS_BoneSurfaceIntersection *Sniper2_DetailedLOS_Result::G
     return NULL;
 }
 // match: 0x01531FC0
-// Sniper2_DetailedLOS_Result::GetLastBoneExit
 const Sniper2_DetailedLOS_BoneSurfaceIntersection *Sniper2_DetailedLOS_Result::GetLastBoneExit() const
 {
     const Sniper2_DetailedLOS_BoneSurfaceIntersection *const *ppxLast = m_xBoneIntersections.GetBack();
@@ -1896,6 +828,7 @@ Asura_ConstIterator_List<Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSur
 // Sniper2_DetailedLOS_Result::AddBoneIntersection
 void Sniper2_DetailedLOS_Result::AddBoneIntersection(Sniper2_DetailedLOS_BoneSurfaceIntersection *pxIntersection, Asura_Iterator_List<Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSurfaceIntersection *>,Sniper2_DetailedLOS_BoneSurfaceIntersection *,Asura_CollectionNode_DoublyLinkedList_Base<Sniper2_DetailedLOS_BoneSurfaceIntersection *> > &xIterator)
 {
+
     while (!xIterator.IsDone() && (!xIterator.GetData() || pxIntersection->m_fDistanceToIntersection > xIterator.GetData()->m_fDistanceToIntersection))
     {
         xIterator.Next();
@@ -1904,9 +837,9 @@ void Sniper2_DetailedLOS_Result::AddBoneIntersection(Sniper2_DetailedLOS_BoneSur
     m_xBoneIntersections.Insert(xIterator, pxIntersection);
 }
 // match: 0x015321C0
-// Sniper2_DetailedLOS_Result::ClearBoneIntersections
 void Sniper2_DetailedLOS_Result::ClearBoneIntersections()
 {
+
     Asura_Iterator_List<Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSurfaceIntersection *>,Sniper2_DetailedLOS_BoneSurfaceIntersection *,Asura_CollectionNode_DoublyLinkedList_Base<Sniper2_DetailedLOS_BoneSurfaceIntersection *> > xIterator = m_xBoneIntersections.BeginIteration();
 
     while (!xIterator.IsDone())
@@ -1917,6 +850,441 @@ void Sniper2_DetailedLOS_Result::ClearBoneIntersections()
         m_xBoneIntersections.Erase(xIterator);
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01534200
 // Sniper2_ClientEntity_PhysicalObject::SetPredictiveLOS
 void Sniper2_ClientEntity_PhysicalObject::SetPredictiveLOS(const Asura_Vector_3 &xOrigin, float fSpeed, bool bFullDetail)
@@ -1927,19 +1295,16 @@ void Sniper2_ClientEntity_PhysicalObject::SetPredictiveLOS(const Asura_Vector_3 
     s_fPredictiveLOSSpeed = fSpeed;
 }
 // match: 0x01534280
-// Sniper2_ClientEntity_PhysicalObject::UnsetPredictiveLOS
 void Sniper2_ClientEntity_PhysicalObject::UnsetPredictiveLOS()
 {
     s_bUsePredictiveLOS = false;
 }
 // match: 0x015342C0
-// Sniper2_ClientEntity_PhysicalObject::SetLOSIgnoreGuid
 void Sniper2_ClientEntity_PhysicalObject::SetLOSIgnoreGuid(unsigned int uIgnore)
 {
     s_uLOSIgnoreGuid = uIgnore;
 }
 // match: 0x01534300
-// Sniper2_ClientEntity_PhysicalObject::UnsetLOSIgnoreGuid
 void Sniper2_ClientEntity_PhysicalObject::UnsetLOSIgnoreGuid()
 {
     s_uLOSIgnoreGuid = 0;
@@ -1953,199 +1318,7 @@ void Sniper2_ClientEntity_PhysicalObject::ReportTagToPlayerTaggingSystem(const S
         Sniper2_Game_Core::GetPlayer()->GetTaggingSystem()->AddTag(pxPhysObj, false, true);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01534400
-// Sniper2_ClientEntity_PhysicalObject::ReadFromClientCreateStream
 void Sniper2_ClientEntity_PhysicalObject::ReadFromClientCreateStream(Asura_Chunk_Memory_Stream &xStream, float fServerTime)
 {
 
@@ -2251,11 +1424,9 @@ void Sniper2_ClientEntity_PhysicalObject::OnApplyDamage(const Sniper2_EntityDama
 
 
         Sniper2_CollisionFX_System::RegisterEntityEffectFromLOSTest(xImpactPosition, xImpactDirection, xImpactNormal, xDamage.GetCollisionTypeHash(), xDamage.GetAttackerGuid(), GetGuid(), xDamage.GetSurfaceHash(), xDamage.GetAttachmentID());
-
     }
 }
 // match: 0x01534C80
-// Sniper2_ClientEntity_PhysicalObject::ApplyExitEffect
 void Sniper2_ClientEntity_PhysicalObject::ApplyExitEffect(const Sniper2_EntityDamage_ApplyExit_ToEntity &xExitEffect)
 {
     if (ShouldCreateDamageEffect(xExitEffect))
@@ -2274,11 +1445,11 @@ void Sniper2_ClientEntity_PhysicalObject::ApplyExitEffect(const Sniper2_EntityDa
 
 
 
-
         Sniper2_CollisionFX_System::RegisterEntityEffectFromLOSTest(xImpactPosition, xImpactDirection, xImpactNormal, xExitEffect.GetCollisionTypeHash(), xExitEffect.GetAttackerGuid(), GetGuid(), xExitEffect.GetSurfaceHash(), -1);
-
     }
 }
+
+
 // match: 0x01534E70
 // Sniper2_ClientEntity_PhysicalObject::GetObjectSpaceMarkerPoint
 bool Sniper2_ClientEntity_PhysicalObject::GetObjectSpaceMarkerPoint(const unsigned int uMarkerPointHash, Asura_Vector_3 *pxPosition, Asura_Matrix_3x3 *pxOrientation) const
@@ -2314,7 +1485,6 @@ bool Sniper2_ClientEntity_PhysicalObject::GetObjectSpaceMarkerPoint(const unsign
         }
 
 
-
         if (!pxPosition)
         {
             return true;
@@ -2333,6 +1503,7 @@ bool Sniper2_ClientEntity_PhysicalObject::GetObjectSpaceMarkerPoint(const unsign
         return false;
     }
 }
+
 // match: 0x01535150
 // Sniper2_ClientEntity_PhysicalObject::GetWorldSpaceMarkerPoint
 bool Sniper2_ClientEntity_PhysicalObject::GetWorldSpaceMarkerPoint(const unsigned int uMarkerPointHash, Asura_Vector_3 *pxPosition, Asura_Matrix_3x3 *pxOrientation) const
@@ -2343,7 +1514,6 @@ bool Sniper2_ClientEntity_PhysicalObject::GetWorldSpaceMarkerPoint(const unsigne
     return pxAnimation ? pxAnimation->GetMarkerLocationFromHash(uMarkerPointHash, pxPosition, pxOrientation, true, -1) : false;
 }
 // match: 0x01535210
-// Sniper2_ClientEntity_PhysicalObject::GetControllingPhysicsObject
 Asura_Physics_Object *Sniper2_ClientEntity_PhysicalObject::GetControllingPhysicsObject() const
 {
     if (m_pxDynamicObject)
@@ -2372,167 +1542,7 @@ void Sniper2_ClientEntity_PhysicalObject::TeleportTo(const Asura_Vector_3 &xPosi
 
     PARENT_ASURA::TeleportTo(xPosition, xOrientation);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01535370
-// Sniper2_ClientEntity_PhysicalObject::GetCurrentPosition
 const Asura_Vector_3 &Sniper2_ClientEntity_PhysicalObject::GetCurrentPosition() const
 {
     if (GetParentGuid() != ASURA_GUID_UNREGISTERED)
@@ -2555,7 +1565,6 @@ const Asura_Vector_3 &Sniper2_ClientEntity_PhysicalObject::GetCurrentPosition() 
             return m_xCurrentPosition;
         }
     }
-
 
 
     if (m_pxDynamicObject == NULL)
@@ -2586,10 +1595,11 @@ const Asura_Vector_3 &Sniper2_ClientEntity_PhysicalObject::GetCurrentPosition() 
         }
     }
 
+
+
     return m_xCurrentPosition;
 }
 // match: 0x01535780
-// Sniper2_ClientEntity_PhysicalObject::GetCurrentOrientation
 const Asura_Matrix_3x3 &Sniper2_ClientEntity_PhysicalObject::GetCurrentOrientation() const
 {
     if (GetParentGuid() != ASURA_GUID_UNREGISTERED)
@@ -2614,7 +1624,6 @@ const Asura_Matrix_3x3 &Sniper2_ClientEntity_PhysicalObject::GetCurrentOrientati
     }
 
 
-
     if (m_pxDynamicObject == NULL)
     {
         m_xCurrentOrientation = PARENT_ASURA::GetCurrentOrientation();
@@ -2634,6 +1643,8 @@ const Asura_Matrix_3x3 &Sniper2_ClientEntity_PhysicalObject::GetCurrentOrientati
             m_pxPosAndOriInterpolator->GetCurrentOrientation(m_xCurrentOrientation);
         }
     }
+
+
 
     return m_xCurrentOrientation;
 }
@@ -2657,7 +1668,6 @@ void Sniper2_ClientEntity_PhysicalObject::GetCurrentVelocity(Asura_Vector_3 &xVe
             return;
         }
     }
-
 
 
     if (m_pxDynamicObject == NULL)
@@ -2687,11 +1697,12 @@ void Sniper2_ClientEntity_PhysicalObject::GetCurrentVelocity(Asura_Vector_3 &xVe
             }
         }
 
+
+
         xVelocity = m_xCurrentVelocity;
     }
 }
 // match: 0x01535E60
-// Sniper2_ClientEntity_PhysicalObject::SetIgnoreForSurfaceReorientation
 void Sniper2_ClientEntity_PhysicalObject::SetIgnoreForSurfaceReorientation(bool bIgnore)
 {
     m_bIgnoreForSurfaceReorientation = bIgnore;
@@ -2712,11 +1723,13 @@ void Sniper2_ClientEntity_PhysicalObject::SetIgnoreForSurfaceReorientation(bool 
 // Sniper2_ClientEntity_PhysicalObject::CanUseForSurfaceReorientation
 bool Sniper2_ClientEntity_PhysicalObject::CanUseForSurfaceReorientation(unsigned int uGuid)
 {
+
     const Sniper2_ClientEntity_PhysicalObject *const pxPhysicalObject = FindEntity(uGuid, true);
     if (pxPhysicalObject)
     {
         return !pxPhysicalObject->IsIgnoredForSurfaceReorientation();
     }
+
 
     const Sniper2_ClientEntity_Container *const pxContainerObject = Sniper2_ClientEntity_Container::FindEntity(uGuid);
     if (pxContainerObject)
@@ -2726,9 +1739,7 @@ bool Sniper2_ClientEntity_PhysicalObject::CanUseForSurfaceReorientation(unsigned
 
     return false;
 }
-
 // match: 0x01536060
-// Sniper2_ClientEntity_PhysicalObject::PostCreateInitialise
 void Sniper2_ClientEntity_PhysicalObject::PostCreateInitialise()
 {
     m_bIsInitialised = true;
@@ -2736,6 +1747,10 @@ void Sniper2_ClientEntity_PhysicalObject::PostCreateInitialise()
     {
         SetInvisibleFlag(true);
     }
+
+
+
+
 
     if (Sniper2_Settings::IsMultiPlayer() && Sniper2_Settings::GetGameType() == SNIPER2_GAMETYPE_KILL_TALLY)
     {
@@ -2749,17 +1764,12 @@ void Sniper2_ClientEntity_PhysicalObject::PostCreateInitialise()
 
     PARENT_ASURA::PostCreateInitialise();
 }
-
-
-
 // match: 0x01536240
-// Sniper2_ClientEntity_PhysicalObject::GetDoBulletCam
 bool Sniper2_ClientEntity_PhysicalObject::GetDoBulletCam() const
 {
     return GetBulletCamBlueprintHash() != 0;
 }
 // match: 0x015362A0
-// Sniper2_ClientEntity_PhysicalObject::PlaySoundEvent
 bool Sniper2_ClientEntity_PhysicalObject::PlaySoundEvent(unsigned int uHashID, float fVol, int *pxHandle, const Asura_Vector_3 *pxSoundPos)
 {
     unsigned int uSoundEvent = uHashID;
@@ -2776,7 +1786,6 @@ bool Sniper2_ClientEntity_PhysicalObject::PlaySoundEvent(unsigned int uHashID, f
     return false;
 }
 // match: 0x015363C0
-// Sniper2_ClientEntity_PhysicalObject::InitialiseMovementSystem
 bool Sniper2_ClientEntity_PhysicalObject::InitialiseMovementSystem()
 {
     if (m_pxMovementSystem == NULL)
@@ -2797,13 +1806,11 @@ bool Sniper2_ClientEntity_PhysicalObject::InitialiseMovementSystem()
     return true;
 }
 // match: 0x01536770
-// Sniper2_ClientEntity_PhysicalObject::CreateAnimSequenceHandler
 Axon_GS2_AnimSequenceData_Handler *Sniper2_ClientEntity_PhysicalObject::CreateAnimSequenceHandler()
 {
     return new Sniper2_GS2_AnimSequenceData_Handler;
 }
 // match: 0x01536820
-// Sniper2_ClientEntity_PhysicalObject::GetAnimation
 Asura_Animation *Sniper2_ClientEntity_PhysicalObject::GetAnimation() const
 {
     return GetAnimationHandler() ? GetAnimationHandler()->GetAnimation() : PARENT_ASURA::GetAnimation();
