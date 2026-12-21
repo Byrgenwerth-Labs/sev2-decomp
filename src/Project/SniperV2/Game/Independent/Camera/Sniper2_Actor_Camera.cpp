@@ -195,56 +195,11 @@ static Asura_Vector_3 g_xOffsetScaleThirdPerson(0.5f, 0.0f, 0.5f); // data: 0x01
 // match: 0x01762AB0
 // Sniper2_Actor_Camera::Sniper2_Actor_Camera
 Sniper2_Actor_Camera::Sniper2_Actor_Camera(unsigned int uOwnerGuid)
-    : m_uOwnerGuid(uOwnerGuid), m_bFirstUpdate(true), m_bInTransition(false), m_bTransitionFirstUpdate(false), m_bXOffsetSwapped(false), m_bEmergedRight(false), m_bEmergedTop(false), m_bJustReturnedToCover(false), m_eCurrentMode(THIRD_PERSON_CAM), m_ePreviousMode(THIRD_PERSON_CAM), m_xCameraDirection(0.0f, 0.0f, 1.0f), m_xPreviousCameraDirection(0.0f, 0.0f, 1.0f), m_xPivotOffset(0.0f, -2.0f, 0.0f), m_xPivotOffsetCrouching(0.0f, -1.60000002f, 0.0f), m_xPivotOffsetStanding(0.0f, -2.0f, 0.0f), m_xPivotOffsetFalling(0.0f, -2.0f, 0.0f), m_xPivotOffsetProne(0.0f, -0.5f, 0.0f), m_xPivotOffsetCover(0.0f, -1.0f, 0.0f), m_xPivotOffsetPeeking(0.0f, -2.5999999f, 0.0f), m_xPivotOffsetMounted(0.0f, -2.0f, 0.0f), m_xPivotOffsetADS(0.0f, -1.70000005f, 0.0f), m_xPivotOffsetADSCrouching(0.0f, -1.0f, 0.0f), m_xPivotOffsetADSStanding(0.0f, -1.70000005f, 0.0f), m_xPivotOffsetADSProne(0.0f, -0.5f, 0.0f), m_xPivotOffsetIncapacitated(0.0f, -1.0f, 0.0f), m_xPivotOffsetThrow(0.0f, -2.0f, 0.0f), m_xPivotOffsetThrowCrouch(0.0f, -1.60000002f, 0.0f), m_xPivotOffsetThrowProne(0.0f, -0.5f, 0.0f), m_xLastCameraOffset(0.0f, 0.0f, 0.0f), m_xCameraOffset(0.5f, -1.70000005f, -2.5f), m_xCameraOffsetCrouching(0.5f, -1.29999995f, -2.5f), m_xCameraOffsetCrouchMoving(0.5f, -1.29999995f, -2.5f), m_xCameraOffsetStanding(0.5f, -1.70000005f, -2.5f), m_xCameraOffsetFalling(0.0f, -1.70000005f, -2.5f), m_xCameraOffsetProne(0.5f, -0.75f, -2.5f), m_xCameraOffsetCover(0.0f, -1.70000005f, -3.0f), m_xCameraOffsetPeeking(0.0f, -2.5999999f, 0.0f), m_xCameraOffsetMounted(0.0f, -2.0f, 0.0f), m_xCameraOffsetADS(0.0f, -1.70000005f, 0.0f), m_xCameraOffsetADSCrouching(Asura_Maths::ZeroVector3), m_xCameraOffsetADSEmergedLeft(Asura_Maths::ZeroVector3), m_xCameraOffsetADSCrouchMoving(Asura_Maths::ZeroVector3), m_xCameraOffsetADSStanding(Asura_Maths::ZeroVector3), m_xCameraOffsetADSProne(Asura_Maths::ZeroVector3), m_xCameraOffsetFP(Asura_Maths::ZeroVector3), m_xCameraOffsetFPCrouching(Asura_Maths::ZeroVector3), m_xCameraOffsetFPStanding(Asura_Maths::ZeroVector3), m_xCameraOffsetFPProne(Asura_Maths::ZeroVector3), m_xCameraOffsetIncapacitated(0.5f, -1.29999995f, -2.5f), m_xCameraOffsetWindow(Asura_Maths::ZeroVector3), m_xCameraOffsetThrow(0.5f, -1.70000005f, -2.5f), m_xCameraOffsetThrowCrouch(0.5f, -1.29999995f, -2.5f), m_xCameraOffsetThrowProne(0.5f, -0.75f, -2.5f), m_xCameraPosition(Asura_Maths::ZeroVector3), m_xTransitionStartPos(Asura_Maths::ZeroVector3), m_xCurrentOffset(Asura_Maths::ZeroVector3), m_xPreviousOffset(Asura_Maths::ZeroVector3), m_xOffsetDelta(Asura_Maths::ZeroVector3), m_xCollisionPoint(0.0f, -2.0f, 0.0f), m_xCollisionPointCrouching(0.0f, -1.60000002f, 0.0f), m_xCollisionPointCrouchMoving(0.0f, -1.60000002f, 0.0f), m_xCollisionPointStanding(0.0f, -2.0f, 0.0f), m_xCollisionPointFalling(0.0f, -2.0f, 0.0f), m_xCollisionPointProne(0.0f, -0.5f, 0.0f), m_xCollisionPointMounted(0.0f, -2.0f, 0.0f), m_xCollisionPointIncapacitated(0.0f, -1.60000002f, 0.0f), m_xOffsetPeekingRight(-1.0f, 0.0f, 0.233999997f), m_xOffsetPeekingLeft(1.5f, 0.0f, 0.533999979f), m_xMoveNormal(Asura_Maths::ZeroVector3), m_xMoveDirection(Asura_Maths::ZeroVector3), m_xEmergedCoverReturnPoint(Asura_Maths::ZeroVector3), m_xEmergedCoverReturnOrientation(Asura_Maths::IdentityMatrix3x3), m_xMoveCamEuler(0.0f, 0.0f, 0.0f), m_xCameraEuler(0.0f, 0.0f, 0.0f), m_xNewCameraEuler(0.0f, 0.0f, 0.0f), m_xCameraOrientation(Asura_Maths::IdentityMatrix3x3), m_xSprintCameraOffset(Asura_Maths::ZeroVector3)
+    : m_uOwnerGuid(uOwnerGuid), m_bFirstUpdate(true), m_bInTransition(false), m_bTransitionFirstUpdate(false), m_bXOffsetSwapped(false), m_bEmergedRight(false), m_bEmergedTop(false), m_bJustReturnedToCover(false), m_eCurrentMode(THIRD_PERSON_CAM), m_ePreviousMode(THIRD_PERSON_CAM), m_fHeightInterpRate(5.0f), m_fCollisionInterpInRate(9.0f), m_fCollisionInterpOutRate(1.0f), m_fDefaultCameraFOV(Asura_Maths::DegToRad(46.7000008f)), m_fCameraFOV(Asura_Maths::DegToRad(46.7000008f)), m_fCamDistToCollPoint(0.0f), m_fMaxCamHeightIncrease(0.200000003f), m_fPeekAngleLimit(Asura_Maths::DegToRad(45.0f)), m_fZoomScale(1.0f), m_fTransitionTimer(0.0f), m_fADSProgression(0.0f), m_fMinZoom(75.0f), m_fMaxZoom(75.0f), m_fADSZoom(75.0f), m_fCurrentZoom(60.0f), m_pxScopeZoomCurve(NULL), m_pxBinocularsZoomCurve(NULL), m_fFallHeightOffset(-2.0f), m_xCameraDirection(0.0f, 0.0f, 1.0f), m_xPreviousCameraDirection(0.0f, 0.0f, 1.0f), m_xPivotOffset(0.0f, -2.0f, 0.0f), m_xPivotOffsetCrouching(0.0f, -1.60000002f, 0.0f), m_xPivotOffsetStanding(0.0f, -2.0f, 0.0f), m_xPivotOffsetFalling(0.0f, -2.0f, 0.0f), m_xPivotOffsetProne(0.0f, -0.5f, 0.0f), m_xPivotOffsetCover(0.0f, -1.0f, 0.0f), m_xPivotOffsetPeeking(0.0f, -2.5999999f, 0.0f), m_xPivotOffsetMounted(0.0f, -2.0f, 0.0f), m_xPivotOffsetADS(0.0f, -1.70000005f, 0.0f), m_xPivotOffsetADSCrouching(0.0f, -1.0f, 0.0f), m_xPivotOffsetADSStanding(0.0f, -1.70000005f, 0.0f), m_xPivotOffsetADSProne(0.0f, -0.5f, 0.0f), m_xPivotOffsetIncapacitated(0.0f, -1.0f, 0.0f), m_xPivotOffsetThrow(0.0f, -2.0f, 0.0f), m_xPivotOffsetThrowCrouch(0.0f, -1.60000002f, 0.0f), m_xPivotOffsetThrowProne(0.0f, -0.5f, 0.0f), m_xLastCameraOffset(0.0f, 0.0f, 0.0f), m_xCameraOffset(0.5f, -1.70000005f, -2.5f), m_xCameraOffsetCrouching(0.5f, -1.29999995f, -2.5f), m_xCameraOffsetCrouchMoving(0.5f, -1.29999995f, -2.5f), m_xCameraOffsetStanding(0.5f, -1.70000005f, -2.5f), m_xCameraOffsetFalling(0.0f, -1.70000005f, -2.5f), m_xCameraOffsetProne(0.5f, -0.75f, -2.5f), m_xCameraOffsetCover(0.0f, -1.70000005f, -3.0f), m_xCameraOffsetPeeking(0.0f, -2.5999999f, 0.0f), m_xCameraOffsetMounted(0.0f, -2.0f, 0.0f), m_xCameraOffsetADS(0.0f, -1.70000005f, 0.0f), m_xCameraOffsetADSCrouching(Asura_Maths::ZeroVector3), m_xCameraOffsetADSEmergedLeft(Asura_Maths::ZeroVector3), m_xCameraOffsetADSCrouchMoving(Asura_Maths::ZeroVector3), m_xCameraOffsetADSStanding(Asura_Maths::ZeroVector3), m_xCameraOffsetADSProne(Asura_Maths::ZeroVector3), m_xCameraOffsetFP(Asura_Maths::ZeroVector3), m_xCameraOffsetFPCrouching(Asura_Maths::ZeroVector3), m_xCameraOffsetFPStanding(Asura_Maths::ZeroVector3), m_xCameraOffsetFPProne(Asura_Maths::ZeroVector3), m_xCameraOffsetIncapacitated(0.5f, -1.29999995f, -2.5f), m_xCameraOffsetWindow(Asura_Maths::ZeroVector3), m_xCameraOffsetThrow(0.5f, -1.70000005f, -2.5f), m_xCameraOffsetThrowCrouch(0.5f, -1.29999995f, -2.5f), m_xCameraOffsetThrowProne(0.5f, -0.75f, -2.5f), m_xCameraPosition(Asura_Maths::ZeroVector3), m_xTransitionStartPos(Asura_Maths::ZeroVector3), m_xCurrentOffset(Asura_Maths::ZeroVector3), m_xPreviousOffset(Asura_Maths::ZeroVector3), m_xOffsetDelta(Asura_Maths::ZeroVector3), m_fPreviousCameraFOV(0.0f), m_bOffsetEmerged(false), m_bOffsetWasEmerged(false), m_xCollisionPoint(0.0f, -2.0f, 0.0f), m_xCollisionPointCrouching(0.0f, -1.60000002f, 0.0f), m_xCollisionPointCrouchMoving(0.0f, -1.60000002f, 0.0f), m_xCollisionPointStanding(0.0f, -2.0f, 0.0f), m_xCollisionPointFalling(0.0f, -2.0f, 0.0f), m_xCollisionPointProne(0.0f, -0.5f, 0.0f), m_xCollisionPointMounted(0.0f, -2.0f, 0.0f), m_xCollisionPointIncapacitated(0.0f, -1.60000002f, 0.0f), m_xOffsetPeekingRight(-1.0f, 0.0f, 0.233999997f), m_xOffsetPeekingLeft(1.5f, 0.0f, 0.533999979f), m_xMoveNormal(Asura_Maths::ZeroVector3), m_xMoveDirection(Asura_Maths::ZeroVector3), m_xEmergedCoverReturnPoint(Asura_Maths::ZeroVector3), m_xEmergedCoverReturnOrientation(Asura_Maths::IdentityMatrix3x3), m_xMoveCamEuler(0.0f, 0.0f, 0.0f), m_xCameraEuler(0.0f, 0.0f, 0.0f), m_xNewCameraEuler(0.0f, 0.0f, 0.0f), m_xCameraOrientation(Asura_Maths::IdentityMatrix3x3), m_bIsFollowCam(false), m_bIsRemoteCam(false), m_fPinchFOVAngle(0.0f), m_fPinchFOVTime(0.0f), m_fPinchFOVTimer(0.0f), m_fPinchFOVStoredOldFOV(0.0f), m_fMaxRunSpeed(9.0f), m_fMinRunSpeed(5.0f), m_fLastSprintBOBFOVAdjust(0.0f), m_fSprintBOBAmountX(0.200000003f), m_fSprintBOBAmountY(0.200000003f), m_fSprintBOBAmountZ(1.0f), m_fSprintBOBFOVPinch(0.5f), m_xSprintCameraOffset(Asura_Maths::ZeroVector3), m_fSprintBOBFOVDelay(0.5f), m_fSprintBOBFOVDelayTimer(0.0f), m_fSprintBOBFOVTimeIn(1.0f), m_fSprintBOBFOVTimer(0.0f), m_fZoomLerpRate(8.0f), m_fCameraTransitionTime(0.0f), m_fADS_CameraTransitionTimeStationary(0.180000007f), m_fFP_CameraTransitionTimeStationary(0.180000007f), m_fFP_CameraTransitionTimeMoving(0.25f)
 {
-    // pdbx: partial lift (4 of 2034 instructions unrecognised)
-    Asura_Blueprint *pxCameraFSFXBlueprint;
-    Asura_Blueprint *pxCameraBlueprint;
-    unsigned int uGraphHash;
-    m_fHeightInterpRate = 5.0f;
-    m_fCollisionInterpInRate = 9.0f;
-    m_fCollisionInterpOutRate = 1.0f;
-    m_fDefaultCameraFOV = Asura_Maths::DegToRad(46.7000008f);
-    m_fCameraFOV = Asura_Maths::DegToRad(46.7000008f);
-    m_fCamDistToCollPoint = 0.0f;
-    m_fMaxCamHeightIncrease = 0.200000003f;
-    m_fPeekAngleLimit = Asura_Maths::DegToRad(45.0f);
-    m_fZoomScale = 1.0f;
-    m_fTransitionTimer = 0.0f;
-    m_fADSProgression = 0.0f;
-    m_fMinZoom = 75.0f;
-    m_fMaxZoom = 75.0f;
-    m_fADSZoom = 75.0f;
-    m_fCurrentZoom = 60.0f;
-    m_pxScopeZoomCurve = NULL;
-    m_pxBinocularsZoomCurve = NULL;
-    m_fFallHeightOffset = -2.0f;
-    m_fPreviousCameraFOV = 0.0f;
-    m_bOffsetEmerged = false;
-    m_bOffsetWasEmerged = false;
-    m_bIsFollowCam = false;
-    m_bIsRemoteCam = false;
-    m_fPinchFOVAngle = 0.0f;
-    m_fPinchFOVTime = 0.0f;
-    m_fPinchFOVTimer = 0.0f;
-    m_fPinchFOVStoredOldFOV = 0.0f;
-    m_fMaxRunSpeed = 9.0f;
-    m_fMinRunSpeed = 5.0f;
-    m_fLastSprintBOBFOVAdjust = 0.0f;
-    m_fSprintBOBAmountX = 0.200000003f;
-    m_fSprintBOBAmountY = 0.200000003f;
-    m_fSprintBOBAmountZ = 1.0f;
-    m_fSprintBOBFOVPinch = 0.5f;
-    m_fSprintBOBFOVDelay = 0.5f;
-    m_fSprintBOBFOVDelayTimer = 0.0f;
-    m_fSprintBOBFOVTimeIn = 1.0f;
-    m_fSprintBOBFOVTimer = 0.0f;
-    m_fZoomLerpRate = 8.0f;
-    m_fCameraTransitionTime = 0.0f;
-    m_fADS_CameraTransitionTimeStationary = 0.180000007f;
-    m_fFP_CameraTransitionTimeStationary = 0.180000007f;
-    m_fFP_CameraTransitionTimeMoving = 0.25f;
-    pxCameraBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0xC53E9AE1, 0xAE79C325);
+
+
+    Asura_Blueprint *pxCameraBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0xC53E9AE1, 0xAE79C325);
     if (pxCameraBlueprint != NULL) {
         m_fHeightInterpRate = pxCameraBlueprint->GetParameterAsFloat(0x4C59DCE, 5.0f);
         m_fCollisionInterpInRate = pxCameraBlueprint->GetParameterAsFloat(0xF5DED538, 9.0f);
@@ -366,11 +321,7 @@ Sniper2_Actor_Camera::Sniper2_Actor_Camera(unsigned int uOwnerGuid)
         m_xCameraOffsetThrowProne.x = pxCameraBlueprint->GetParameterAsFloat(0x84B894C0, m_xCameraOffsetThrowProne.x);
         m_xCameraOffsetThrowProne.y = pxCameraBlueprint->GetParameterAsFloat(0x494A76DF, m_xCameraOffsetThrowProne.y);
         m_xCameraOffsetThrowProne.z = pxCameraBlueprint->GetParameterAsFloat(0xDDC58FE, m_xCameraOffsetThrowProne.z);
-        // unrec +0x1A55: push ecx
-        // unrec +0x1A56: fstp dword ptr [esp]
-        // unrec +0x1A59: call 0x1765050
-        // unrec +0x1A64: fstp dword ptr [eax + 0x24]
-        m_fCameraFOV = m_fDefaultCameraFOV;
+        m_fCameraFOV = m_fDefaultCameraFOV = Asura_Maths::DegToRad(pxCameraBlueprint->GetParameterAsFloat(0xFDBFD523, 46.7000008f));
         m_xOffsetPeekingRight.x = pxCameraBlueprint->GetParameterAsFloat(0xB93C31AF, -1.0f);
         m_xOffsetPeekingRight.y = pxCameraBlueprint->GetParameterAsFloat(0xB93C31B0, 0.0f);
         m_xOffsetPeekingRight.z = pxCameraBlueprint->GetParameterAsFloat(0xB93C31B1, 0.233999997f);
@@ -400,28 +351,26 @@ Sniper2_Actor_Camera::Sniper2_Actor_Camera(unsigned int uOwnerGuid)
     m_xPivotOffset = m_xPivotOffsetStanding;
     m_xCameraOffset = m_xCameraOffsetStanding;
 
-    pxCameraFSFXBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0xC53E9AE1, 0xA4A1F279);
-    if (pxCameraFSFXBlueprint != NULL) {
-
-        uGraphHash = pxCameraFSFXBlueprint->GetParameterAsHash(0x62BD48FC, 0u);
-        if (uGraphHash != 0u) {
-
+    Asura_Blueprint *pxCameraFSFXBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0xC53E9AE1, 0xA4A1F279);
+    if (pxCameraFSFXBlueprint != NULL)
+    {
+        unsigned int uGraphHash = pxCameraFSFXBlueprint->GetParameterAsHash(0x62BD48FC, 0u);
+        if (uGraphHash != 0u)
+        {
             m_pxScopeZoomCurve = Asura_Blueprint_System::GetGraph<float>(0xC53E9AE1, uGraphHash);
         }
     }
 
     pxCameraFSFXBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0xC53E9AE1, 0xA440C355);
-    if (pxCameraFSFXBlueprint != NULL) {
-
-        uGraphHash = pxCameraFSFXBlueprint->GetParameterAsHash(0x62BD48FC, 0u);
-        if (uGraphHash != 0u) {
-
+    if (pxCameraFSFXBlueprint != NULL)
+    {
+        unsigned int uGraphHash = pxCameraFSFXBlueprint->GetParameterAsHash(0x62BD48FC, 0u);
+        if (uGraphHash != 0u)
+        {
             m_pxBinocularsZoomCurve = Asura_Blueprint_System::GetGraph<float>(0xC53E9AE1, uGraphHash);
-
         }
     }
-} // pdbx: the closing brace's line entry is line 422
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::Sniper2_Actor_Camera is line 425, but line 423 is the first free one
+}
 // match: 0x01765100
 // Sniper2_Actor_Camera::Sniper2_Actor_Camera
 Sniper2_Actor_Camera::Sniper2_Actor_Camera(const Sniper2_Actor_Camera &xOther)
