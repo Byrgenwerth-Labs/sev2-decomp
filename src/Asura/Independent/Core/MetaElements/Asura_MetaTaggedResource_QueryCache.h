@@ -203,7 +203,7 @@ inline Asura_MetaTaggedResource_QueryCache<T>::Asura_MetaTaggedResource_QueryCac
     : m_xLibrary(xLibrary), m_xCachedResults(uHashTableSize, NULL)
 {
 }
-
+// match: 0x00C177D0
 template <typename T>
 template <typename TResourceFindFunctor>
 inline bool Asura_MetaTaggedResource_QueryCache<T>::ReadFromChunkStream(Asura_Chunk_Stream &xStream, TResourceFindFunctor &xResourceFindFunctor)

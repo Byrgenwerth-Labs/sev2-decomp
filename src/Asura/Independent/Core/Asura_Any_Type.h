@@ -38,7 +38,7 @@ enum Type {
     TYPE_BBD_FETCHER = 19,
     TYPE_BEGIN_PROJECT_TYPES = 1000,
 };
-
+// match: 0x01621250
 template <typename T> inline int GetThisType() { return TYPE_UNKNOWN; }
 // match: 0x00C04570
 template <> inline int GetThisType<int>() { return TYPE_INT; }
@@ -429,7 +429,7 @@ inline Asura_Any_Type::Asura_Any_Type() : m_pxAnyBase(NULL) {}
 
 
 
-
+// match: 0x00B5EC30
 inline Asura_Any_Type::~Asura_Any_Type()
 {
     if (m_pxAnyBase != NULL) {
@@ -480,4 +480,8 @@ template <> inline const char *GetTypeDesc<Asura_Blueprint_Param_Reference>() { 
 template <> inline const char *GetTypeDesc<Asura_Blackboard_Var_Ref>() { return "Blackboard Var"; }
 // match: 0x00C05470
 template <> inline const char *GetTypeDesc<Asura_Hash_ID_Wrapper>() { return "Hash ID"; }
+// match: 0x00C87540
+template <> inline int GetThisType<Asura_Quat>() { return TYPE_QUAT; }
+// match: 0x00C875D0
+template <> inline const char *GetTypeDesc<Asura_Quat>() { return "Orientation"; }
 }
