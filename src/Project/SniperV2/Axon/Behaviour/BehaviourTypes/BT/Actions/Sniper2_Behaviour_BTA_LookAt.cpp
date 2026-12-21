@@ -48,7 +48,7 @@ void Sniper2_Behaviour_BTA_LookAt::ReadFromChunkStream(Asura_Chunk_Stream &xStre
     }
 
     Asura_Chunk_Stream_ReadHelper<1000> xReadHelper(xStream);
-    if (!xReadHelper.ReadAndCheckVersion(uCURRENT_CHUNK_VERSION, 0xFFFFFFFFu))
+    if (!xReadHelper.ReadAndCheckVersion(uCURRENT_CHUNK_VERSION))
     {
         return;
     }
