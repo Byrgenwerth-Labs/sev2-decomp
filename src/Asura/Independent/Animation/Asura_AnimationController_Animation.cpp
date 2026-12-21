@@ -1458,3 +1458,82 @@ void Asura_AnimationController_Animation::SetParametricTargetTime(const float fT
     m_fParametricTargetTime = fTime;
     m_bUseParametricTargetTime = 1;
 }
+
+
+
+// match: 0x00BB0290
+bool Asura_AnimationController_Animation::GetMovementOffset(Asura_Vector_3 *pxOutputPos) const
+{
+    if (m_pxAsuraAnimation && m_pxAnimation) {
+
+        return m_pxAnimation->GetMovementOffset(m_pxAsuraAnimation->GetSkin(0), GetParametricTimer(), pxOutputPos, IsMirrored());
+
+    } else {
+
+        return false;
+    }
+}
+// match: 0x00BB0390
+bool Asura_AnimationController_Animation::GetMovementOffset(Asura_Vector_3 *pxOutputPos, Asura_Quat *pxOutputQuat) const
+{
+    if (m_pxAsuraAnimation && m_pxAnimation) {
+
+        return m_pxAnimation->GetMovementOffset(m_pxAsuraAnimation->GetSkin(0), GetParametricTimer(), pxOutputPos, pxOutputQuat, IsMirrored());
+
+    } else {
+
+        return false;
+    }
+}
+// match: 0x00BB0440
+bool Asura_AnimationController_Animation::GetVelocity(Asura_Vector_3 *pxOutputVel) const
+{
+    if (m_pxAsuraAnimation && m_pxAnimation) {
+
+        return m_pxAnimation->GetVelocity(m_pxAsuraAnimation->GetSkin(0), GetParametricTimer(), GetDuration(), pxOutputVel, IsMirrored(), IsReversed());
+
+    } else {
+
+        return false;
+    }
+}
+// match: 0x00BB05A0
+bool Asura_AnimationController_Animation::GetAngularVelocity(Asura_Vector_3 *pxOutputAxis, float *pfOutputAngle) const
+{
+    if (m_pxAsuraAnimation && m_pxAnimation) {
+
+        return m_pxAnimation->GetAngularVelocity(GetParametricTimer(), GetDuration(), pxOutputAxis, pfOutputAngle, IsMirrored(), IsReversed());
+
+    } else {
+
+        return false;
+    }
+}
+// match: 0x00BB0660
+bool Asura_AnimationController_Animation::GetPositionOfFlagStart(int iFlag, float &fParametricPosition) const
+{
+
+    if (m_pxAnimation == NULL) {
+
+
+        return false;
+
+    } else {
+
+        return m_pxAnimation->GetPositionOfFlagStart(iFlag, fParametricPosition);
+    }
+}
+// match: 0x00BB06E0
+bool Asura_AnimationController_Animation::GetPositionOfFlagEnd(int iFlag, float &fParametricPosition) const
+{
+
+    if (m_pxAnimation == NULL) {
+
+
+        return false;
+
+    } else {
+
+        return m_pxAnimation->GetPositionOfFlagEnd(iFlag, fParametricPosition);
+    }
+}
