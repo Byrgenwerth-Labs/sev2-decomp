@@ -42,14 +42,16 @@ public:
     // match: 0x016F01D0
     bool AreFidgetsAllowed() const { return m_bFidgetsAllowed; }
     bool AreHoldAnimsAllowed() const;
-    bool ShouldResetBlendedMovementTimer() const;
+    // match: 0x01596E80
+    bool ShouldResetBlendedMovementTimer() const { return m_bResetBlendedMovementTimer; }
     virtual bool GetForcedMovementInput(Asura_Vector_3 &xDirection, Sniper2_MovementSpeed &eSpeed) const; // vtable +0x68
     virtual const Sniper2_Actor_AnimStateData *GetCurrentAnimStateOverride() const; // vtable +0x6C
     bool GetCanFinishEarly() const;
     bool GetPlayInMovementGroup() const;
     virtual Sniper2_CoverState GetCoverStateOverride() const; // vtable +0x70
     virtual void HandleAnimFlags(unsigned int uAllAnimsFlags); // vtable +0x74
-    void RequestFinish();
+    // match: 0x01596FC0
+    void RequestFinish() { m_bRequestFinishEarly = true; }
 protected:
     virtual bool ShouldStart() const;
     virtual bool Start(const Asura_Msg_Move *pxStartMsg);
