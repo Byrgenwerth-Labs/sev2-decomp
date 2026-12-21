@@ -4057,18 +4057,18 @@ unsigned short Asura_GUIMenu_Root::GetType() const
 // match: 0x00FADB00
 bool Asura_GUIMenu_Root::IsWidget() const
 {
-    unsigned int uType;
-    uType = GetType();
-    if (uType >= 2000u && uType <= 3999u) {
-    } else {
-    }
-    return false;
+    unsigned int uType = GetType();
+
+    return uType >= ASURA_GUIMENU_TYPEID_WIDGET_BEGIN && uType <= ASURA_GUIMENU_TYPEID_PROJECT_SPECIFIC_WIDGET_END;
 }
+
+
 // match: 0x00FADB90
 ASURA_TRANSLUCENCY_MODE Asura_GUIMenu_Root::GetTranslucencyMode() const
 {
     return m_eTranslucencyMode;
 }
+
 
 // match: 0x00FADBD0
 void Asura_GUIMenu_Root::SetTranslucencyMode(ASURA_TRANSLUCENCY_MODE eTransMode)
@@ -4389,146 +4389,146 @@ Asura_GUIMenu_Animator *Asura_GUIMenu_Root::GetAnimatorBySequenceHash(unsigned i
 // Asura_GUIMenu_Root::GetLongestAnimatorDuration
 float Asura_GUIMenu_Root::GetLongestAnimatorDuration(unsigned int uStateFlags) const
 {
-    float fLongestDuration;
-    unsigned int u;
-    fLongestDuration = 0.0f;
-    u = 0u;
-    for (; u < m_ucAnimatorCount; u = u + 1) {
-        if (!m_ppxAnimators[u]->IsLooping()) {
-            if (m_ppxAnimators[u]->GetStateFlags() == uStateFlags) {
-                fLongestDuration = Asura_Maths::Max<float>(fLongestDuration, m_ppxAnimators[u]->GetDelay() + m_ppxAnimators[u]->GetDuration());
-            }
+    float fLongestDuration = 0.0f;
+    for (unsigned int u = 0; u < m_ucAnimatorCount; u++) {
+
+
+
+
+        if (!m_ppxAnimators[u]->IsLooping() && m_ppxAnimators[u]->GetStateFlags() == uStateFlags) {
+
+            fLongestDuration = Asura_Maths::Max<float>(fLongestDuration, m_ppxAnimators[u]->GetDuration() + m_ppxAnimators[u]->GetDelay());
         }
     }
-    u = 0u;
-    for (; u < m_usContainerPartsCount; u = u + 1) {
+
+    for (unsigned int u = 0; u < m_usContainerPartsCount; u++) {
+
         fLongestDuration = Asura_Maths::Max<float>(fLongestDuration, m_ppxContainerParts[u]->GetLongestAnimatorDuration(uStateFlags));
     }
+
     return fLongestDuration;
 }
-
 // match: 0x00FAEBC0
-// Asura_GUIMenu_Root::GetTransitionDuration
 float Asura_GUIMenu_Root::GetTransitionDuration(unsigned int uStateFlag) const
 {
-    // pdbx: partial lift (6 of 163 instructions unrecognised)
-    float fLongestDuration;
-    Asura_GUIMenu_Trigger::Event_Type eEventType;
-    static unsigned char ucIgnore;
-    unsigned int u;
-    const Asura_GUIMenu_Trigger_Collection *pxTriggers;
-    const Asura_GUIMenu_Trigger *pxTrigger;
-    fLongestDuration = 0.0f;
-    if (IsRenderingDisabled()) {
+    float fLongestDuration = 0.0f;
+
+    if (IsRenderingDisabled() == true) {
+
         return fLongestDuration;
     }
-    eEventType = Asura_GUIMenu_Trigger::EVENT_INVALID;
-    if (uStateFlag <= 0x80000) {
-        if (uStateFlag != 0x80000) {
-            if (uStateFlag != 0x20000) {
-                if (uStateFlag != 0x40000) {
-                    // unrec +0x0088: jmp 0xfaec7c
-                    if (uStateFlag != 0x100000) {
-                        // unrec +0x0096: jmp 0xfaec7c
-                        eEventType = Asura_GUIMenu_Trigger::ON_TRANS_IN;
-                        // unrec +0x009F: jmp 0xfaecd0
-                        eEventType = Asura_GUIMenu_Trigger::ON_TRANS_OUT;
-                        // unrec +0x00A8: jmp 0xfaecd0
-                        eEventType = Asura_GUIMenu_Trigger::ON_TRANS_BACK_IN;
-                    } else {
-                        eEventType = Asura_GUIMenu_Trigger::ON_TRANS_BACK_OUT;
-                        // unrec +0x00BA: jmp 0xfaecd0
-                        ASURA_ASSERT(false, "Unknown Transition state passed to Asura_GUIMenu_Root::GetTransitionDuration");
-                        return 0.0f;
-                    }
-                    u = 0u;
-                    for (; u < m_ucAnimatorCount; u = u + 1) {
-                        if (!m_ppxAnimators[u]->IsLooping()) {
-                            if (m_ppxAnimators[u]->GetSequence()) {
-                                pxTriggers = m_ppxAnimators[u]->GetSequence()->GetTriggerCollection();
-                                pxTrigger = pxTriggers->GetConstTrigger(eEventType);
+
+    Asura_GUIMenu_Trigger::Event_Type eEventType = Asura_GUIMenu_Trigger::EVENT_INVALID;
+
+    switch (uStateFlag) {
+
+    case 0x20000:
+        eEventType = Asura_GUIMenu_Trigger::ON_TRANS_IN;
+        break;
+    case 0x40000:
+        eEventType = Asura_GUIMenu_Trigger::ON_TRANS_OUT;
+        break;
+    case 0x80000:
+        eEventType = Asura_GUIMenu_Trigger::ON_TRANS_BACK_IN;
+        break;
+    case 0x100000:
+        eEventType = Asura_GUIMenu_Trigger::ON_TRANS_BACK_OUT;
+        break;
+    default:
+        ASURA_ASSERT(false, "Unknown Transition state passed to Asura_GUIMenu_Root::GetTransitionDuration");
+        return 0.0f;
+    }
+
+    for (unsigned int u = 0; u < m_ucAnimatorCount; u++) {
+
+
+        if (!m_ppxAnimators[u]->IsLooping()) {
+
+            if (m_ppxAnimators[u]->GetSequence()) {
+
+                const Asura_GUIMenu_Trigger_Collection *pxTriggers = m_ppxAnimators[u]->GetSequence()->GetTriggerCollection();
+
+                const Asura_GUIMenu_Trigger *pxTrigger = pxTriggers->GetConstTrigger(eEventType);
 
 
 
-                                if (pxTrigger != NULL) {
-                                    if (!pxTrigger->IsActionSet(Asura_GUIMenu_Trigger::PLAY_ANIMATION_FORWARD)) {
-                                        if (pxTrigger->IsActionSet(Asura_GUIMenu_Trigger::PLAY_ANIMATION_BACKWARD)) {
-                                            fLongestDuration = Asura_Maths::Max<float>(fLongestDuration, m_ppxAnimators[u]->GetDelay() + m_ppxAnimators[u]->GetDuration());
-                                        }
+                if (pxTrigger && (pxTrigger->IsActionSet(Asura_GUIMenu_Trigger::PLAY_ANIMATION_FORWARD) || pxTrigger->IsActionSet(Asura_GUIMenu_Trigger::PLAY_ANIMATION_BACKWARD))) {
 
-                                        // unrec +0x0206: jmp 0xfaecd9
-
-                                        u = 0u;
-                                        for (; u < m_usContainerPartsCount; u = u + 1) {
-                                            fLongestDuration = Asura_Maths::Max<float>(fLongestDuration, m_ppxContainerParts[u]->GetTransitionDuration(uStateFlag));
-                                        }
-
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    fLongestDuration = Asura_Maths::Max<float>(fLongestDuration, m_ppxAnimators[u]->GetDuration() + m_ppxAnimators[u]->GetDelay());
                 }
             }
         }
     }
+
+    for (unsigned int u = 0; u < m_usContainerPartsCount; u++) {
+
+        fLongestDuration = Asura_Maths::Max<float>(fLongestDuration, m_ppxContainerParts[u]->GetTransitionDuration(uStateFlag));
+    }
+
     return fLongestDuration;
 }
 // match: 0x00FAEF40
 float Asura_GUIMenu_Root::GetTriggerAnimationDuration(Asura_GUIMenu_Trigger::Event_Type eEventType) const
 {
-    // pdbx: partial lift (1 of 117 instructions unrecognised)
-    float fLongestDuration;
-    unsigned int u;
-    const Asura_GUIMenu_Trigger_Collection *pxTriggers;
-    const Asura_GUIMenu_Trigger *pxTrigger;
-    fLongestDuration = 0.0f;
-    if (IsRenderingDisabled()) {
+    float fLongestDuration = 0.0f;
+
+    if (IsRenderingDisabled() == true) {
+
         return fLongestDuration;
     }
-    u = 0u;
-    for (; u < m_ucAnimatorCount; u = u + 1) {
+
+    for (unsigned int u = 0; u < m_ucAnimatorCount; u++) {
+
+
         if (!m_ppxAnimators[u]->IsLooping()) {
+
             if (m_ppxAnimators[u]->GetSequence()) {
-                pxTriggers = m_ppxAnimators[u]->GetSequence()->GetTriggerCollection();
-                pxTrigger = pxTriggers->GetConstTrigger(eEventType);
-                if (pxTrigger != NULL) {
-                    if (!pxTrigger->IsActionSet(Asura_GUIMenu_Trigger::PLAY_ANIMATION_FORWARD)) {
-                        if (pxTrigger->IsActionSet(Asura_GUIMenu_Trigger::PLAY_ANIMATION_BACKWARD)) {
-                            fLongestDuration = Asura_Maths::Max<float>(fLongestDuration, m_ppxAnimators[u]->GetDelay() + m_ppxAnimators[u]->GetDuration());
-                        }
-                        // unrec +0x013E: jmp 0xfaef91
-                        u = 0u;
-                        for (; u < m_usContainerPartsCount; u = u + 1) {
-                            fLongestDuration = Asura_Maths::Max<float>(fLongestDuration, m_ppxContainerParts[u]->GetTriggerAnimationDuration(eEventType));
-                        }
-                    }
+
+                const Asura_GUIMenu_Trigger_Collection *pxTriggers = m_ppxAnimators[u]->GetSequence()->GetTriggerCollection();
+
+                const Asura_GUIMenu_Trigger *pxTrigger = pxTriggers->GetConstTrigger(eEventType);
+
+
+
+                if (pxTrigger && (pxTrigger->IsActionSet(Asura_GUIMenu_Trigger::PLAY_ANIMATION_FORWARD) || pxTrigger->IsActionSet(Asura_GUIMenu_Trigger::PLAY_ANIMATION_BACKWARD))) {
+
+                    fLongestDuration = Asura_Maths::Max<float>(fLongestDuration, m_ppxAnimators[u]->GetDuration() + m_ppxAnimators[u]->GetDelay());
                 }
             }
         }
     }
+
+    for (unsigned int u = 0; u < m_usContainerPartsCount; u++) {
+
+        fLongestDuration = Asura_Maths::Max<float>(fLongestDuration, m_ppxContainerParts[u]->GetTriggerAnimationDuration(eEventType));
+    }
+
     return fLongestDuration;
 }
 // match: 0x00FAF1D0
 void Asura_GUIMenu_Root::RecurseInitialiseAnimators(bool bInitMenuPage)
 {
-    unsigned int u;
-    m_uConditionsTriggered = 0u;
-    if (Asura_GUIMenu_Animator_Sequence::UseOldAnimStateFlags()) {
-        u = 0u;
-        for (; u < m_ucAnimatorCount; u = u + 1) {
+
+
+    m_uConditionsTriggered = 0;
+
+    if (Asura_GUIMenu_Animator_Sequence::UseOldAnimStateFlags() == true) {
+
+        for (unsigned int u = 0; u < m_ucAnimatorCount; u++) {
+
             m_ppxAnimators[u]->Initialise(bInitMenuPage);
         }
-        u = 0u;
-        for (; u < m_usContainerPartsCount; u = u + 1) {
+
+        for (unsigned int u = 0; u < m_usContainerPartsCount; u++) {
+
             m_ppxContainerParts[u]->RecurseInitialiseAnimators(bInitMenuPage);
         }
-        return;
+
+    } else {
+
+        ProcessTriggerEvent(Asura_GUIMenu_Trigger::ON_MENU_PAGE_INIT, true);
     }
-    ProcessTriggerEvent(Asura_GUIMenu_Trigger::ON_MENU_PAGE_INIT, true);
 }
-
-
 
 
 
@@ -4558,12 +4558,12 @@ void Asura_GUIMenu_Root::RecurseInitialiseAnimators(bool bInitMenuPage)
 // Asura_GUIMenu_Root::AddAnimator
 Asura_GUIMenu_Animator *Asura_GUIMenu_Root::AddAnimator(const Asura_GUIMenu_Animator &xAnimator)
 {
-    Asura_GUIMenu_Animator *pxNewAnimator;
     if (m_ucAnimatorCount < m_ucMaxAnimatorCount && m_ppxAnimators != NULL) {
-        pxNewAnimator = new Asura_GUIMenu_Animator(xAnimator);
 
-        m_ppxAnimators[m_ucAnimatorCount] = pxNewAnimator;
-        m_ucAnimatorCount = static_cast<unsigned char>(m_ucAnimatorCount + 1);
+        Asura_GUIMenu_Animator *pxNewAnimator = new Asura_GUIMenu_Animator(xAnimator);
+
+        m_ppxAnimators[m_ucAnimatorCount++] = pxNewAnimator;
+
         return pxNewAnimator;
     }
     return NULL;
@@ -4660,14 +4660,14 @@ bool Asura_GUIMenu_Root::GetScalingFlag(Asura_GUIMenu_Root::Asura_GUIMenu_Scalin
 void Asura_GUIMenu_Root::SetScalingFlag(Asura_GUIMenu_Root::Asura_GUIMenu_Scaling_Flag eFlagsToSet, const bool bFlagSet)
 {
     if (bFlagSet) {
-        m_ucScalingFlags = static_cast<unsigned char>(m_ucScalingFlags | eFlagsToSet);
-        return;
+
+        m_ucScalingFlags |= eFlagsToSet;
     }
-    m_ucScalingFlags = static_cast<unsigned char>(m_ucScalingFlags & ~eFlagsToSet);
+    else {
+
+        m_ucScalingFlags &= ~eFlagsToSet;
+    }
 }
-
-
-
 
 // match: 0x00FAFC50
 // Asura_GUIMenu_Root::GetRelativeDimensionScale
@@ -5096,14 +5096,15 @@ bool Asura_GUIMenu_Root::GetPopulationResult()
 // Asura_GUIMenu_Root::GetPageTurnLimitsRecursive
 void Asura_GUIMenu_Root::GetPageTurnLimitsRecursive(float &fMinX, float &fMaxX)
 {
-    unsigned short i;
-    i = 0;
-    for (; i < m_usContainerPartsCount; i = static_cast<unsigned short>(i + 1)) {
+    for (unsigned short i = 0; i < m_usContainerPartsCount; i++) {
+
         if (m_ppxContainerParts[i] != NULL) {
+
             m_ppxContainerParts[i]->GetPageTurnLimitsRecursive(fMinX, fMaxX);
         }
     }
     if (m_bPageTurning) {
+
         fMinX = Asura_Maths::Min<float>(m_xUnscaledLocalBounds.MinX, fMinX);
         fMaxX = Asura_Maths::Max<float>(m_xUnscaledLocalBounds.MaxX, fMaxX);
     }
