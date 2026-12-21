@@ -1203,22 +1203,6 @@ float Asura_Physics_RigidBodyInstance::GetGravityScale() const
 {
     return m_fGravityScale;
 } // pdbx: the closing brace's line entry is line 1205
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01120870
 void Asura_Physics_RigidBodyInstance::SetGravityScale(float fGravityScale) {
     m_fGravityScale = fGravityScale;
@@ -1246,6 +1230,7 @@ void Asura_Physics_RigidBodyInstance::SetOwnGravityDirection(const Asura_AVector
     m_xOwnGravityDirection = xDirection;
     m_xOwnGravityDirection.Normalise();
 } // pdbx: the closing brace's line entry is line 1233
+
 // match: 0x011209E0
 void Asura_Physics_RigidBodyInstance::SetDrag(float fDrag)
 {
@@ -1284,6 +1269,21 @@ void Asura_Physics_RigidBodyInstance::SetAngularDrag(float fAngularDrag)
 
 
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -4392,99 +4392,81 @@ const Asura_AVector3 Asura_Physics_RigidBodyInstance::GetPositionOnInstanceFace(
 {
     return m_pxObjectVertexPosition[m_pxDefinition->m_pxObjectMesh->GetVertexIndexOnFace(uFace, uVertex)];
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x0112B960
 void Asura_Physics_RigidBodyInstance::GetInstanceFaceNormal(Asura_AVector3 &xNormal, const unsigned int uFace) {
     xNormal = m_pxDefinition->m_pxObjectMesh->GetFaceNormal(uFace) * m_xBodyState.m_xOrientation;
 } // pdbx: the closing brace's line entry is line 4398
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0112BC00
 void Asura_Physics_RigidBodyInstance::GetCentreAndHalfExtentAlongAxis(const Asura_AVector3 &xAxis, float &fCentre, float &fHalfExtent) const
 {
-    // pdbx: partial lift (39 of 71 instructions unrecognised)
-    // unrec +0x0054: push ecx
-    // unrec +0x0055: fstp dword ptr [esp]
-    // unrec +0x0058: call 0x111e3c0
-    // unrec +0x0063: fstp dword ptr [ebp - 0x128]
-    // unrec +0x0069: call 0xaf6ddb
-    // unrec +0x006E: mov ecx, eax
-    // unrec +0x0070: call 0xb1e796
-    // unrec +0x0075: fmul dword ptr [ebp - 0x128]
-    // unrec +0x0085: fstp dword ptr [ebp - 0x12c]
-    // unrec +0x008B: call 0xb1ca72
-    // unrec +0x0090: mov ecx, eax
-    // unrec +0x0092: call 0xb0062e
-    // unrec +0x0097: push eax
-    // unrec +0x009B: call 0xb0b227
-    // unrec +0x00A0: push ecx
-    // unrec +0x00A1: fstp dword ptr [esp]
-    // unrec +0x00A4: call 0x111e3c0
-    // unrec +0x00AF: fstp dword ptr [ebp - 0x130]
-    // unrec +0x00B5: call 0xaf6ddb
-    // unrec +0x00BA: mov ecx, eax
-    // unrec +0x00BC: call 0xaeae0f
-    // unrec +0x00C1: fmul dword ptr [ebp - 0x130]
-    // unrec +0x00C7: fadd dword ptr [ebp - 0x12c]
-    // unrec +0x00D7: fstp dword ptr [ebp - 0x134]
-    // unrec +0x00DD: call 0xb1ca72
-    // unrec +0x00E2: mov ecx, eax
-    // unrec +0x00E4: call 0xae972b
-    // unrec +0x00E9: push eax
-    // unrec +0x00ED: call 0xb0b227
-    // unrec +0x00F2: push ecx
-    // unrec +0x00F3: fstp dword ptr [esp]
-    // unrec +0x00F6: call 0x111e3c0
-    // unrec +0x0101: fstp dword ptr [ebp - 0x138]
-    // unrec +0x0107: call 0xaf6ddb
-    // unrec +0x010C: mov ecx, eax
-    // unrec +0x010E: call 0xb1f2d1
-    // unrec +0x0113: fmul dword ptr [ebp - 0x138]
-    // unrec +0x0119: fadd dword ptr [ebp - 0x134]
-    // unrec +0x0122: fstp dword ptr [eax]
+
+
+
+    fHalfExtent = Asura_Maths::Abs(xAxis * GetOrientation().GetColumn0()) * GetDefinition()->GetOBBHalfExtentsX() + Asura_Maths::Abs(xAxis * GetOrientation().GetColumn1()) * GetDefinition()->GetOBBHalfExtentsY() + Asura_Maths::Abs(xAxis * GetOrientation().GetColumn2()) * GetDefinition()->GetOBBHalfExtentsZ();
+
     fCentre = GetCollisionMeshCentre() * xAxis;
-} // pdbx: the closing brace's line entry is line 4421
+}
 // match: 0x0112BDA0
 void Asura_Physics_RigidBodyInstance::SetIgnore(bool bIgnore)
 {
-    m_uAllBitFlags = m_uAllBitFlags & 0xFFFFFFFB | (bIgnore & 1) << 2;
+    m_bIgnore = bIgnore;
+
+
+
+
     if (bIgnore) {
+
         FlushCachedData();
     }
+
+
+
     if (IsStatic()) {
+
         Asura_Physics_Broadphase_System::NotifyOfChangeToStaticObjects();
     }
-} // pdbx: the closing brace's line entry is line 4440
+}
 // match: 0x0112BE40
-void Asura_Physics_RigidBodyInstance::SetUseAsRestFrame(bool bUseAsRestFrame)
-{
-    // pdbx: partial lift (3 of 21 instructions unrecognised)
+void Asura_Physics_RigidBodyInstance::SetUseAsRestFrame(bool bUseAsRestFrame) {
     if (bUseAsRestFrame) {
-        // unrec +0x003A: je 0x112be7e
-        // unrec +0x003C: jmp 0x112be8e
-        UnlinkFromRestFrame();
-        CreateOwnRestFrame();
-        return;
+
+        if (m_bOwnsRestFrame) { // RULE-EXCEPTION: R17, the target jumps from this empty block past its else
+
+
+
+
+        } else {
+
+
+            UnlinkFromRestFrame();
+
+
+            CreateOwnRestFrame();
+        }
+
+    } else {
+
+        if (m_bOwnsRestFrame) {
+
+            DestroyOwnRestFrame();
+        }
     }
-    // unrec +0x005F: je 0x112bea9
-    DestroyOwnRestFrame();
-} // pdbx: the closing brace's line entry is line 4467
+}
 // match: 0x0112BEE0
-void Asura_Physics_RigidBodyInstance::LinkToRestFrame(Asura_Physics_RestFrame *pxRestFrame)
-{
+void Asura_Physics_RigidBodyInstance::LinkToRestFrame(Asura_Physics_RestFrame *pxRestFrame) {
     if (m_pxRestFrame == pxRestFrame) {
         return;
     }
@@ -4503,19 +4485,22 @@ void Asura_Physics_RigidBodyInstance::UnlinkFromRestFrame()
     }
 } // pdbx: the closing brace's line entry is line 4485
 // match: 0x0112BFF0
-void Asura_Physics_RigidBodyInstance::MoveWithRestFrame()
-{
-    if (m_pxRestFrame != NULL) {
-        if (HasOwnRestFrame()) {
-            return;
-        }
-        if (Asura_Physics_System::IsFirstUpdateThisFrame()) {
-            m_pxRestFrame->TransformPosition(m_xBodyState.m_xCentreOfMass);
-            m_pxRestFrame->TransformOrientation(m_xBodyState.m_xOrientation);
-        }
-        UnlinkFromRestFrame();
+void Asura_Physics_RigidBodyInstance::MoveWithRestFrame() {
+    if (m_pxRestFrame == NULL || HasOwnRestFrame()) {
+
+        return;
     }
-} // pdbx: the closing brace's line entry is line 4501
+
+
+    if (Asura_Physics_System::IsFirstUpdateThisFrame()) {
+
+        m_pxRestFrame->TransformPosition(m_xBodyState.m_xCentreOfMass);
+        m_pxRestFrame->TransformOrientation(m_xBodyState.m_xOrientation);
+    }
+
+
+    UnlinkFromRestFrame();
+}
 // match: 0x0112C0B0
 void Asura_Physics_RigidBodyInstance::CreateOwnRestFrame()
 {
@@ -4543,14 +4528,12 @@ bool Asura_Physics_RigidBodyInstance::HasRestFrameFrom(const Asura_Physics_Rigid
     }
     return false;
 } // pdbx: the closing brace's line entry is line 4531
+
 // match: 0x0112C2F0
 Asura_Physics_RestFrame *Asura_Physics_RigidBodyInstance::GetOwnedRestFrame() const
 {
-    // pdbx: partial lift (2 of 11 instructions unrecognised)
-    // unrec +0x0032: je 0x112c335
-    // unrec +0x0043: jmp 0x112c33f
-    return NULL;
-} // pdbx: the closing brace's line entry is line 4536
+    return m_bOwnsRestFrame ? m_pxRestFrame : NULL;
+}
 // match: 0x0112C370
 bool Asura_Physics_RigidBodyInstance::HasMatchingRestFrame(const Asura_Physics_RestFrame *pxRestFrame) const
 {
@@ -4567,6 +4550,23 @@ void Asura_Physics_RigidBodyInstance::ClearCollisionReports()
     m_pxEnvironmentCollisionReports = NULL;
     m_uAllBitFlags = m_uAllBitFlags & 0xFFF7FFFF;
 } // pdbx: the closing brace's line entry is line 4554
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -4670,22 +4670,6 @@ void Asura_Physics_RigidBodyInstance::RemoveConstraint(const Asura_Physics_Const
         }
     }
 } // pdbx: the closing brace's line entry is line 4671
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x0112CB10
 void Asura_Physics_RigidBodyInstance::ClearConstraints() {
     m_xConstraintList.Clear();
@@ -4715,6 +4699,22 @@ void Asura_Physics_RigidBodyInstance::CalculateCollisionResponseCentreOfMass(Asu
     }
     xCentreOfMass = m_xBodyState.m_xCentreOfMass;
 } // pdbx: the closing brace's line entry is line 4694
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -5166,11 +5166,6 @@ Asura_AVector3 Asura_Physics_RigidBodyInstance::GetLargestHalfExtent() const
 
 
 
-
-
-
-
-
 // pdbx: globals the PDB places in Asura_Physics_RigidBody.obj (their lines are not recorded):
 //   0x01994AB4  const float fTWIST_FRICTION_SCALE;
 //   0x01994AB8  const float fMOTIONLESS_SPEED_THRESHOLD;
@@ -5217,7 +5212,6 @@ Asura_AVector3 Asura_Physics_RigidBodyInstance::GetLargestHalfExtent() const
 //   0x01BD17F8  Asura_Physics_RigidBodyInstance *Asura_Physics_RigidBodyInstance::s_pxStaticList;
 //   0x01BD1810  const float Deg180;
 //   0x01BD1814  const float Deg360;
-
 // pdbx: functions the PDB places in Asura_Physics_RigidBody.obj whose lines are in other files (or that have none):
 //   0x018C7F30  Asura_Maths::`dynamic initializer for 'Deg180''  c:\sourcecode\asura_root\asura\independent\core\asura_maths.h:163
 //   0x018C7F80  Asura_Maths::`dynamic initializer for 'Deg360''  c:\sourcecode\asura_root\asura\independent\core\asura_maths.h:165
