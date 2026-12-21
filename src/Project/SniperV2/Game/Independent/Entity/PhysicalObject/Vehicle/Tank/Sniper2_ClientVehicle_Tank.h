@@ -1,5 +1,6 @@
 #pragma once
 #include "Entity/PhysicalObject/Vehicle/Sniper2_ClientEntity_Vehicle.h"
+#include "Core/Sniper2_CollisionAvoidance_Controller.h"
 #include "Core/Asura_HashedList.h"
 class Asura_Animation;
 class Asura_AnimationAttachment_Animation;
@@ -47,7 +48,6 @@ public:
     virtual void OnEntityActivate();
     virtual void OnEntityDeactivate();
     void InitialiseInventorySystem();
-
     // match: 0x015E8F00
     static Sniper2_ClientVehicle_Tank *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
 
@@ -78,7 +78,7 @@ public:
     // match: 0x015E4160
     virtual bool IsAIActor() const { return true; }
     // match: 0x015E41A0
-    virtual unsigned int GetCurrentAlertState() const { return 3u; }
+    virtual unsigned int GetCurrentAlertState() const { return SNIPER2_ALERT_STATE_AGGRESSIVE; }
     void SetTurretAimDirection(Asura_Vector_3 &);
     // match: 0x017CC830
     bool GetShouldOpenHatch() const { return m_bOpenHatch; }

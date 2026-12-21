@@ -152,7 +152,7 @@ void Sniper2_ClientVehicle_Tank::Update()
 
 
 
-
+// data: 0x01E64C54
 static const float fANGULAR_VELOCITY_TO_SIDE_SPEED_CONSTANT = 1.0f / Asura_Maths::Deg90;
 // match: 0x015E45B0
 float Sniper2_ClientVehicle_Tank::GetLeftSideVelocity() const
@@ -297,7 +297,7 @@ void Sniper2_ClientVehicle_Tank::UpdateMovementSounds()
         }
         else {
 
-            if (m_apxSoundEvent[TANK_SOUNDS_ENGINE_IDLE] != NULL) {
+            if (m_apxSoundEvent[TANK_SOUNDS_ENGINE_IDLE] != NULL) { // BUG: the original tests the idle event, not ENGINE_MOVE, which it plays
 
                 Asura_Sound_Event_System::PlayEvent(m_apxSoundEvent[TANK_SOUNDS_ENGINE_MOVE], &m_aiSoundEventHandles[TANK_SOUNDS_ENGINE_MOVE], &xOurPos, 1.0f, GetGuid(), 1.0f);
                 m_fTankMovingPitchScale = Asura_Sound_Event_System::GetPitchScale(m_aiSoundEventHandles[TANK_SOUNDS_ENGINE_MOVE]);
@@ -328,7 +328,7 @@ void Sniper2_ClientVehicle_Tank::UpdateMovementSounds()
         }
         else {
 
-            if (m_apxSoundEvent[TANK_SOUNDS_ENGINE_IDLE] != NULL) {
+            if (m_apxSoundEvent[TANK_SOUNDS_ENGINE_IDLE] != NULL) { // BUG: the original tests the idle event, not TRACKS_MOVE_2, which it plays
 
                 Asura_Sound_Event_System::PlayEvent(m_apxSoundEvent[TANK_SOUNDS_TRACKS_MOVE_2], &m_aiSoundEventHandles[TANK_SOUNDS_TRACKS_MOVE_2], &xTracks2Pos, 1.0f, GetGuid(), 1.0f);
             }
