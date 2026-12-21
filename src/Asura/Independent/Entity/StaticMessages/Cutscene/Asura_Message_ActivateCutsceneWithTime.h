@@ -20,3 +20,45 @@ private:
     /* 0x0000 */ float m_fStartTime;
 public:
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00DAEDB0
+// Asura_Message_ActivateCutsceneWithTime::GetStartTime
+inline float Asura_Message_ActivateCutsceneWithTime::GetStartTime() const { return m_fStartTime; }

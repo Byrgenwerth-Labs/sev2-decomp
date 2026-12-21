@@ -8,16 +8,7 @@ class Asura_Entity;
 
 // vtable: 0x019DDA40
 class Sniper2_ServerEntity_StateTrigger : public Asura_ServerEntity_Trigger {
-public:
-    Sniper2_ServerEntity_StateTrigger(unsigned int uGuid);
-    virtual ~Sniper2_ServerEntity_StateTrigger();
-    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-    static const Asura_Hashed_List<Sniper2_ServerEntity_StateTrigger> *GetList();
-    static Sniper2_ServerEntity_StateTrigger *FindEntity(unsigned int);
-    static Asura_Entity *Create(unsigned int uGuid);
 protected:
-    virtual bool ShouldTrigger();
     union {
         /* 0x0028 */ unsigned int m_uStateFlags;
         struct {
@@ -38,6 +29,16 @@ protected:
             /* 0x0028:14 */ unsigned int m_bOnlyBulletDrop : 1;
         };
     };
+public:
+    Sniper2_ServerEntity_StateTrigger(unsigned int uGuid);
+    virtual ~Sniper2_ServerEntity_StateTrigger();
+    virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
+    virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+    static const Asura_Hashed_List<Sniper2_ServerEntity_StateTrigger> *GetList();
+    static Asura_Entity *Create(unsigned int uGuid) { return new Sniper2_ServerEntity_StateTrigger(uGuid); }
+    static Sniper2_ServerEntity_StateTrigger *FindEntity(unsigned int);
+protected:
+    virtual bool ShouldTrigger();
 private:
     static Asura_Hashed_List<Sniper2_ServerEntity_StateTrigger> s_xList;
     static const unsigned int uCURRENT_CHUNK_VERSION = 0;

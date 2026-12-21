@@ -196,8 +196,8 @@ unsigned int Sniper2_Turret_AnimationHandler::PlayAnimation(const unsigned int u
     }
 }
 // match: 0x01749380
-void Sniper2_Turret_AnimationHandler::Update()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Sniper2_Turret_AnimationHandler::Update() {
     if (m_pxAnimation == NULL)
     {
         Sniper2_InventoryWeapon_RangedWeapon *pxWeapon = m_xOwnerTurret.GetCurrentWeapon();

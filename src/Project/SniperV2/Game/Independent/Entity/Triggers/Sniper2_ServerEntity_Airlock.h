@@ -18,24 +18,49 @@ public:
     static Asura_Entity *Create(unsigned int uGuid);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
-    virtual bool HasClientEntities() const;
-    virtual bool GetHasCreateMessage() const;
     virtual bool HandleMessage(const Asura_Message *pxMessage);
 protected:
     virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
-    virtual unsigned int GetOccupierGuid() const;
-    virtual int GetNumOccupiers() const;
     virtual void OnTrigger();
     virtual void OnUnTrigger();
     virtual bool ShouldTrigger();
     virtual bool ShouldUnTrigger();
-    virtual bool ShouldSkipUpdate() const;
     /* 0x0060 */ Asura_Vector_3 m_xDirection;
     /* 0x006C */ bool m_bBlocker;
     /* 0x006D */ bool m_bReversed;
 private:
     static Asura_Hashed_List<Sniper2_ServerEntity_Airlock> s_xList;
-    static const unsigned int uCHUNK_VERSION;
+    static const unsigned int uCHUNK_VERSION = 1;
 public:
     typedef Asura_ServerEntity_VolumeTrigger PARENT;
+
+
+
+
+
+public:
+    // match: 0x015242B0
+    virtual bool HasClientEntities() const { return true; }
+    virtual bool GetHasCreateMessage() const { return true; }
+
+
+
+
+
+
+
+
+
+
+
+protected:
+    // match: 0x01524330
+    virtual unsigned int GetOccupierGuid() const { return ASURA_GUID_UNREGISTERED; }
+    virtual int GetNumOccupiers() const { return 0; }
+
+
+
+
+    // match: 0x015243B0
+    virtual bool ShouldSkipUpdate() const { return false; }
 };
