@@ -2,7 +2,6 @@
 
 #include "Core/Asura_Classified_List.h"
 #include "Entity/Asura_Entity.h"
-
 class Asura_Bounding_Box;
 template <typename T> class Asura_DynamicBVH;
 class Asura_Euler_3;
@@ -12,7 +11,8 @@ class Asura_Matrix_3x3;
 class Asura_PosAndOriInterpolator;
 class Asura_Quat;
 class Asura_Vector_3;
-
+// vtable: 0x01946668
+// vtable: 0x019466D8
 // pdbx: 0x2452F, 116 bytes
 class Asura_Entity_Renderable : public Asura_Entity_Client {
 public:
@@ -33,30 +33,93 @@ public:
     virtual bool GetPositionForDialogue(Asura_Vector_3 &xPosition) const;
     virtual void TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation); // vtable +0x10
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00CEBA20
+    bool IsInvisible() const { return m_ucInvisibleFlags != 0; }
     void SetInvisibleFlag(bool bInvisible);
-    bool GetInvisibleFlag() const;
+    bool GetInvisibleFlag() const { return m_bInvisibleGeneral; }
     void SetInvisibleByPhysicalFlag(bool bInvisible);
-    bool GetInvisibleByPhysicalFlag() const;
+    bool GetInvisibleByPhysicalFlag() const { return m_bInvisibleByPhysicalFlag; }
     void SetInvisibleByCutscene(bool bInvisible);
-    bool GetInvisibleByCutscene() const;
+    bool GetInvisibleByCutscene() const { return m_bInvisibleByCutscene; }
     void SetInvisibleByDeactivation(bool bInvisible);
-    bool GetInvisibleByDeactivation() const;
-    virtual bool WasRenderedThisFrame() const; // vtable +0x14
+    bool GetInvisibleByDeactivation() const { return m_bInvisibleByDeactivation; }
+
+
+
+
+
+
+
+
+    // match: 0x00D7A130
+    virtual bool WasRenderedThisFrame() const { return false; } // vtable +0x14
     static void DoRenderDebugInfo();
     virtual void RenderDebugInfo();
-    virtual void OnVisibilityChanged(); // vtable +0x18
+
+
+    // match: 0x00D7A170
+    virtual void OnVisibilityChanged() {} // vtable +0x18
     void AddToRenderableList();
     void RemoveFromRenderableList();
     virtual void Render() = 0; // vtable +0x1C
-    virtual void RenderShadow(); // vtable +0x20
-    virtual bool HasShadow(); // vtable +0x24
-    virtual void SetTexturePriority(); // vtable +0x28
-    void SetEntityAlwaysMoves(const bool bAlwaysMoves);
+
+
+    // match: 0x00D7A1B0
+    virtual void RenderShadow() {} // vtable +0x20
+
+
+
+
+    // match: 0x00D7A1F0
+    virtual bool HasShadow() { return false; } // vtable +0x24
+    // match: 0x00D7A230
+    virtual void SetTexturePriority() {} // vtable +0x28
+    void SetEntityAlwaysMoves(const bool bAlwaysMoves) { m_bEntityAlwaysMoves = bAlwaysMoves; }
     virtual void GetLineOfSightAABB(Asura_Bounding_Box &xAABB) const; // vtable +0x2C
-    virtual bool LOSTest(const Asura_LOS_InputData *, Asura_LOS_OutputData *); // vtable +0x30
-    virtual void GetRenderAABB(Asura_Bounding_Box &xAABB) const; virtual bool IsVisibleToCurrentCamera() const; // vtable +0x34, +0x38
-    // match: 0x00CEBA20
-    bool IsInvisible() const { return m_ucInvisibleFlags != 0; }
+
+
+
+
+
+    // match: 0x00D7A270
+    virtual bool LOSTest(const Asura_LOS_InputData *, Asura_LOS_OutputData *) // vtable +0x30
+    {
+        return false;
+    }
+
+
+    // match: 0x00D7A2B0
+    virtual void GetRenderAABB(Asura_Bounding_Box &xAABB) const { GetLineOfSightAABB(xAABB); } // vtable +0x34
+
+
+
+
+
+    // match: 0x00D7A320
+    virtual bool IsVisibleToCurrentCamera() const { return true; } // vtable +0x38
+    static void Reset();
 protected:
     void AddToLineOfSightList();
     void RemoveFromLineOfSightList() const;
@@ -71,7 +134,26 @@ protected:
     const Asura_Vector_3 &GetLastReportedPosition() const;
     const Asura_Quat &GetLastReportedOrientation() const;
     void GetLastReportedOrientationMatrix(Asura_Matrix_3x3 &xMat) const;
-    virtual void SetEntityCurrentlyMoving(bool bMoving); // vtable +0x3C
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00D7A360
+    virtual void SetEntityCurrentlyMoving(bool bMoving) {} // vtable +0x3C
     /* 0x000C */ Asura_PosAndOriInterpolator *m_pxPosAndOriInterpolator;
     /* 0x0010 */ mutable unsigned int m_uCurrentPositionFrameStamp;
     /* 0x0014 */ mutable unsigned int m_uCurrentOrientationFrameStamp;
@@ -83,7 +165,7 @@ protected:
     /* 0x0054:2 */ unsigned char m_bEntityAlwaysMoves : 1;
     /* 0x0054:3 */ unsigned char m_bRemoveFromRenderableListIfInvisible : 1;
     /* 0x0054:4 */ unsigned char m_bIsInRenderableList : 1;
-    /* 0x0054:5 */ unsigned char m_bIsInLOSList : 1;
+    /* 0x0054:5 */ mutable unsigned char m_bIsInLOSList : 1;
 private:
     union {
         /* 0x0055 */ unsigned char m_ucInvisibleFlags;
@@ -96,8 +178,32 @@ private:
     };
 public:
     static Asura_Entity_Renderable *FindEntity(unsigned int uGuid);
-    static const Asura_Classified_List<Asura_Entity_Renderable> *GetList();
-    static const Asura_Classified_List<Asura_Entity_Renderable> *GetRenderableList();
+    static const Asura_Classified_List<Asura_Entity_Renderable> *GetList() { return &s_xList; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00D7B980
+    static const Asura_Classified_List<Asura_Entity_Renderable> *GetRenderableList() { return &s_xRenderableList; }
     static void UpdateRenderableBVH();
     static const Asura_DynamicBVH<Asura_Entity_Renderable> &GetRenderableBVH();
     static void FinishedWithRenderableBVH();
@@ -110,19 +216,5 @@ private:
     static bool s_bRenderableListChanged;
     static Asura_DynamicBVH<Asura_Entity_Renderable> s_xRenderableBVH;
     void AddToList();
-    void RemoveFromList(); static void Reset();
-};
-
-// guess: RenderableEntityBVH_BBRetrievalWrapper: out-of-line functions in Asura_Entity_Renderable.cpp (1)
-// pdbx: 0x20248, 1 bytes
-class RenderableEntityBVH_BBRetrievalWrapper {
-public:
-    static void GetAABB(Asura_Entity_Renderable &xEntity, Asura_Bounding_Box &xAABB);
-};
-
-// guess: RenderableEntityBVH_Iterator: out-of-line functions in Asura_Entity_Renderable.cpp (1)
-// pdbx: 0x20243, 12 bytes
-class RenderableEntityBVH_Iterator : public Asura_Classified_List_It<Asura_Entity_Renderable> {
-public:
-    RenderableEntityBVH_Iterator(const Asura_Classified_List<Asura_Entity_Renderable> *pxList);
+    void RemoveFromList();
 };

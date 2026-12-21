@@ -1241,6 +1241,11 @@ public:
     }
 };
 
+// match: 0x0171B400
+inline Asura_Vector_2 Asura_Bounding_Rectangle::CalculateCentre() const
+{
+    return Asura_Vector_2((MinX + MaxX) * 0.5f, (MinY + MaxY) * 0.5f);
+}
 
 
 
@@ -1286,27 +1291,22 @@ public:
 
 
 
+// match: 0x00D7EC00
+inline bool Asura_Bounding_Box::IsValid() const
+{
 
+    return MinX <= MaxX && MinY <= MaxY && MinZ <= MaxZ;
+}
 
+// match: 0x00D7EAE0
+inline bool Asura_Bounding_Box::IsValidAndSensiblySized() const
+{
+    const float fLimit = 20000.0f;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return IsValid() && MinX > -fLimit && MinY > -fLimit && MinZ > -fLimit && MaxX < fLimit && MaxY < fLimit && MaxZ < fLimit;
+}
 
 // match: 0x013AA560
 // stop: VC9 -ZI emits __LINE__Var for out-of-line inline; original defined Shrink in-class at line 1311 (Asura_Bounding_Box is at line 315 in shared PCH)

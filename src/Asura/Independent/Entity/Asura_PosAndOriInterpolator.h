@@ -19,7 +19,8 @@ public:
     Asura_PosAndOriInterpolator();
     ~Asura_PosAndOriInterpolator();
     static unsigned int s_uNumPosAndOriInterpolators;
-    void SetOwnerGuid(const unsigned int uOwnerGuid);
+    // match: 0x00D7A3A0
+    void SetOwnerGuid(const unsigned int uOwnerGuid) { m_uOwnerGuid = uOwnerGuid; }
     void GetCurrentPosition(Asura_Vector_3 &xOutputPos, Asura_Vector_3 &xOutputVel) const;
     void GetCurrentOrientation(Asura_Matrix_3x3 &xOutputMat) const;
     const Asura_Quat &GetCurrentOrientation() const;
@@ -32,7 +33,8 @@ public:
     const Asura_Quat &GetLastReportedOrientation() const;
     float GetLastReportedServerTime() const;
     void InitialiseMovingObject(const Asura_Vector_3 &xPosition, const Asura_Quat &xOrientQuat, const Asura_Vector_3 &xVelocity, float fServerTime);
-    void SetTimeLagType(Asura_Entity_Renderable::TimeLagType eType);
+    // match: 0x00D7ADC0
+    void SetTimeLagType(Asura_Entity_Renderable::TimeLagType eType) { m_eTimeLagType = eType; }
     void SetCollisionObject(const Asura_Collision_Object *pxCollObj, int iDynamicsHandleToIgnore);
     void SetUseCubicSplineInterpolation(bool bEnable);
     bool IsUsingCubicSplineInterpolation();
