@@ -275,8 +275,8 @@ Asura_Audio_Voice *Asura_Dynamic_Music_ActiveTrack::GetLayerSeekVoice(const int 
     return NULL;
 
 }
-
 // match: 0x0119F3A0
+// stop: relocation CRC 0xC1119BFA vs 0x30F51935 (data CRC and all bytes/referents match; ucIgnore scope numbering)
 void Asura_Dynamic_Music_ActiveTrack::SetTrackData(Asura_Dynamic_Music_TrackData *pxTrackData)
 {
     m_pxTrackData = pxTrackData;
@@ -2614,8 +2614,8 @@ void Asura_Dynamic_Music_System::SetLayerName(const int iIndex, Asura_String xSt
     }
 
 }
-
 // match: 0x011A6A60
+// stop: relocation CRC 0xAF87241B vs 0x42A0EA3E (data CRC and all bytes/referents match; ucIgnore scope numbering)
 bool Asura_Dynamic_Music_System::ActivateTrigger(unsigned int uTriggerHash, const Asura_ServerEntity_DynamicMusicTrigger *pxTriggeringEntity)
 {
     if (!s_bInitialised) {
