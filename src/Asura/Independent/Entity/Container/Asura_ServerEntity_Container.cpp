@@ -1840,83 +1840,83 @@ void Asura_ServerEntity_Container::MakeCreateMessage(unsigned int uRequestingCli
 }
 
 
-#if 0
+
+
 // match: 0x00F29DE0
-// Asura_ServerEntity_Container::GetProperty
 bool Asura_ServerEntity_Container::GetProperty(const unsigned int uProperty, Asura_Any_Type &xOutputValue, const Asura_Any_Type &xAdditionalData) const
 {
+    if (GetBrain() && GetBrain()->GetProperty(uProperty, xOutputValue, xAdditionalData)) {
+
+        return true;
+
+    }
+    switch (uProperty) {
 
 
+        case 0x2A6AF24: {
+            xOutputValue = GetPosition();
+            return true;
 
 
+        }
+        case 0x359CD9F5: {
+            xOutputValue = GetOrientationQuat();
+            return true;
 
 
+        }
+        case 0xEDF9833F: {
+            Asura_Matrix_3x3 xOrientM;
+            GetOrientationQuat().ToMatrix(xOrientM);
+            xOutputValue = xOrientM.GetColumn2();
+            return true;
 
 
+        }
+        case 0x288598AB: {
+            Asura_Matrix_3x3 xOrientM;
+            GetOrientationQuat().ToMatrix(xOrientM);
+            xOutputValue = -xOrientM.GetColumn1();
+            return true;
 
 
-
-
-
-
-    if (GetBrain()) {
-        if (GetBrain()->GetProperty(uProperty, xOutputValue, xAdditionalData)) {
+        }
+        case 0x8EECF456: {
+            Asura_Matrix_3x3 xOrientM;
+            GetOrientationQuat().ToMatrix(xOrientM);
+            xOutputValue = xOrientM.GetColumn0();
             return true;
         }
-    }
-    if (uProperty <= 0x359CD9F5) {
-        if (uProperty != 0x359CD9F5) {
-            if (uProperty != 0x2A6AF24) {
-                if (uProperty != 0x288598AB) {
-                    if (uProperty != 0x8EECF456) {
-                        if (uProperty != 0xEDF9833F) {
-                            xOutputValue = GetPosition();
-                            return true;
-                            xOutputValue = GetOrientationQuat();
-                            return true;
-                        }
-                        Asura_Matrix_3x3 xOrientM;
-                        GetOrientationQuat().ToMatrix(xOrientM);
-                        xOutputValue = xOrientM.GetColumn2();
-                        return true;
-                        Asura_Matrix_3x3 xOrientM;
-                        GetOrientationQuat().ToMatrix(xOrientM);
-                        xOutputValue = xOrientM.GetColumn1().operator-();
-                        return true;
-                    }
-                    Asura_Matrix_3x3 xOrientM;
-                    GetOrientationQuat().ToMatrix(xOrientM);
-                    xOutputValue = xOrientM.GetColumn0();
-                    return true;
-                    Asura_Entity::GetProperty(uProperty, xOutputValue, xAdditionalData);
-                }
-            }
+        default: {
+            break;
         }
     }
-    return Asura_Entity::GetProperty(uProperty, xOutputValue, xAdditionalData);
+    return PARENT::GetProperty(uProperty, xOutputValue, xAdditionalData);
 }
+
+
+
 // match: 0x00F2A0C0
-// Asura_ServerEntity_Container::RefreshUpdateableStatus
 void Asura_ServerEntity_Container::RefreshUpdateableStatus()
 {
 
 
 
 
+    const bool bShouldUpdate = m_uNumDynamicPhysics > 0u || m_bDeletePendingVelocities || m_bUpdateAlways || m_fGameTimeToDie > 0.0f;
 
-
-
-
-
-    if (m_uNumDynamicPhysics <= 0u && m_uNumDynamicPhysics == 0u && m_uNumDynamicPhysics == 0u && m_fGameTimeToDie <= 0.0f) {
-    } else {
-    }
-    const bool bShouldUpdate = true;
     const bool bIsInUpdateList = IsUpdateable();
+
     if (bShouldUpdate != bIsInUpdateList) {
-        SetNeverUpdates(bShouldUpdate == bShouldUpdate);
+
+        SetNeverUpdates(!bShouldUpdate);
+
+
+
     }
 }
+
+#if 0
 // match: 0x00F2A1B0
 // Asura_ServerEntity_Container::Update
 void Asura_ServerEntity_Container::Update()
