@@ -557,12 +557,37 @@ void Asura_GUIMenu_Widget_ListBoxEntry::VisibilityCallback(const wchar_t *wszOut
     }
 }
 
+// match: 0x00FD1DB0
+bool Asura_GUIMenu_Widget_ListBoxEntry::PopulateElements(unsigned int uEntry, const Asura_GUIMenu_Widget_ListBoxEntry &xTemplate)
+{
+    char acBuffer[12];
 
+    Asura_PrintfToBfr(acBuffer, "%u", 12, true, uEntry);
 
+    s_pxPopulationEntry = this;
+    s_pxPopulationTemplate = &xTemplate;
 
+    bool bValidEntry = false;
 
+    bool bSingleItemListBox = m_pxParentListBox && m_pxParentListBox->IsSingleItemListBox();
 
+    const unsigned int uNumItems = xTemplate.GetContainerCount();
+    for (s_uPopulationItem = 0; s_uPopulationItem < uNumItems; ++s_uPopulationItem)
+    {
+        Asura_GUIMenu_Root *pxTemplateItem = xTemplate.GetContainerItem(s_uPopulationItem);
+        Asura_GUIMenu_ConsoleCmd *pxPopFunction = xTemplate.GetPopulationFunctionForItem(pxTemplateItem->GetID());
+        Asura_GUIMenu_ConsoleCmd *pxVisFunction = xTemplate.GetVisibilityFunctionForItem(pxTemplateItem->GetID());
 
+        bool bVisible = true;
+        if (ShouldUsePopulationFunction(pxVisFunction))
+        {
+            s_bVisibileFromCallback = false;
+            bValidEntry |= pxVisFunction->Execute(acBuffer, VisibilityCallback);
+            if (!s_bVisibileFromCallback)
+            {
+                bVisible = false;
+            }
+        }
 
 
 
@@ -580,11 +605,31 @@ void Asura_GUIMenu_Widget_ListBoxEntry::VisibilityCallback(const wchar_t *wszOut
 
 
 
+        if (pxTemplateItem)
+        {
+            Asura_GUIMenu_Element_Base *pxElement = GetElementToPopulate(static_cast<Asura_GUIMenu_Element_Base *>(pxTemplateItem));
+            if (pxElement)
+            {
 
 
+                if (!bSingleItemListBox)
+                {
+                    pxElement->UpdateHiddenByConditionVar(false);
 
 
+                    bool bFlagAsVisible = bVisible & !pxElement->IsHiddenByConditionVar();
+                    pxElement->SetRenderingDisabledFlag(!bFlagAsVisible, false);
+                }
+            }
+        }
+        switch (pxTemplateItem->GetType())
+        {
+            case ASURA_GUIMENU_TYPEID_ELEMENT_TEXT:
+            {
+                Asura_GUIMenu_Element_Text *pxTextTemplateItem = static_cast<Asura_GUIMenu_Element_Text *>(pxTemplateItem);
 
+                if (ShouldUsePopulationFunction(pxPopFunction))
+                {
 
 
 
@@ -615,31 +660,98 @@ void Asura_GUIMenu_Widget_ListBoxEntry::VisibilityCallback(const wchar_t *wszOut
 
 
 
+                    bValidEntry |= pxPopFunction->Execute(acBuffer, AddTextElementCallback);
 
 
+                    if (!bValidEntry && pxTextTemplateItem->GetTextID())
+                    {
+                        const wchar_t *wszString = pxTextTemplateItem->GetTextUsingTextID();
+                        if (wszString)
+                        {
+                            AddTextElementCallback(wszString);
+                            bValidEntry = true;
+                        }
+                    }
+                }
 
+                else
+                {
 
+                    Asura_GUIMenu_Element_Text *pxTextTemplate = static_cast<Asura_GUIMenu_Element_Text *>(pxTemplateItem);
+                    if (pxTextTemplate->GetText())
+                    {
+                        AddTextElement(pxTextTemplate->GetText());
+                    }
+                    else
+                    {
+                        AddTextElement(pxTextTemplate->GetTextUsingTextID());
+                    }
+                }
 
+                if (m_pxParentListBox && m_pxParentListBox->GetTextEffectsOnFirstEntryOnly())
+                {
+                    Asura_GUIMenu_Element_Text *pxTextElement = static_cast<Asura_GUIMenu_Element_Text *>(GetElementToPopulate(static_cast<Asura_GUIMenu_Element_Base *>(pxTemplateItem)));
+                    if (pxTextElement)
+                    {
+                        pxTextElement->SetEnableSpecialEffects(uEntry == 0);
+                    }
+                }
+            }
+            break;
 
+            case ASURA_GUIMENU_TYPEID_ELEMENT_ANIMATION:
+            {
 
+                if (ShouldUsePopulationFunction(pxPopFunction))
+                {
 
+                    bValidEntry |= pxPopFunction->Execute(acBuffer, AddAnimElementCallback);
+                }
+                else
+                {
 
+                    Asura_GUIMenu_Element_Animation *pxAnimTemplate = static_cast<Asura_GUIMenu_Element_Animation *>(pxTemplateItem);
+                    wchar_t wszTemp[64];
 
+                    Asura_PrintfToBfr(wszTemp, L"%d %d %d", 64, true, pxAnimTemplate->GetSkinID(0), pxAnimTemplate->GetAnimID(), pxAnimTemplate->GetAnimFlags());
 
+                    AddAnimElement(wszTemp);
+                }
+            }
+            break;
 
+            case ASURA_GUIMENU_TYPEID_ELEMENT_IMAGE:
+            {
 
+                if (ShouldUsePopulationFunction(pxPopFunction))
+                {
 
+                    bValidEntry |= pxPopFunction->Execute(acBuffer, AddImageElementOldCallback);
+                }
+                else
+                {
 
+                    Asura_GUIMenu_Element_Image *pxImageTemplate = static_cast<Asura_GUIMenu_Element_Image *>(pxTemplateItem);
 
 
 
 
+                    Asura_GUIMenu_ImageDesc xImageDesc(pxImageTemplate->GetTexture(), pxImageTemplate->GetUV(0).u, pxImageTemplate->GetUV(0).v, pxImageTemplate->GetUV(1).u, pxImageTemplate->GetUV(1).v);
 
+                    AddImageElement(xImageDesc);
+                }
+            }
+            break;
 
+            default:
+            {
 
 
 
 
+                ASURA_ASSERTF(false, "Unhandled element type in listbox '%s' entry template. Type '%d' is not yet handled.", m_pxParentListBox->GetNameAsChar(), pxTemplateItem->GetType());
+            }
+        }
 
 
 
@@ -650,171 +762,59 @@ void Asura_GUIMenu_Widget_ListBoxEntry::VisibilityCallback(const wchar_t *wszOut
 
 
 
+    }
 
+    if (bSingleItemListBox == true)
+    {
 
 
+        bool bContinueRendering = false;
 
+        for (s_uPopulationItem = 0; s_uPopulationItem < uNumItems; ++s_uPopulationItem)
+        {
+            Asura_GUIMenu_Root *pxTemplateItem = xTemplate.GetContainerItem(s_uPopulationItem);
 
+            if (pxTemplateItem)
+            {
+                Asura_GUIMenu_Element_Base *pxElement = GetElementToPopulate(static_cast<Asura_GUIMenu_Element_Base *>(pxTemplateItem));
+                if (pxElement)
+                {
+                    pxElement->SetRenderingDisabledFlag(!bValidEntry, false);
 
 
 
 
+                    if (!bValidEntry)
+                    {
+                        if (!pxElement->IsRenderingDisabled())
+                        {
 
 
 
+                            Asura_GUIMenu_Debug_Event_Log::RecordEvent(0xFFFFFFFF, "Populate: Force display during hide animation: (%s) (%f)", pxElement->GetNameAsChar(), pxElement->GetHideTimer());
 
+                            bContinueRendering = true;
+                        }
+                    }
+                }
+            }
+        }
 
+        if (!bValidEntry && bContinueRendering == true)
+        {
+            bValidEntry = true;
+        }
+    }
 
+    s_pxPopulationEntry = NULL;
+    s_pxPopulationTemplate = NULL;
+    s_uPopulationItem = 0;
 
+    return bValidEntry;
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 // match: 0x00FD27A0
 bool Asura_GUIMenu_Widget_ListBoxEntry::AddToThisContainer(Asura_GUIMenu_Root *pxObject)
 {
@@ -983,4 +983,294 @@ bool Asura_GUIMenu_Widget_ListBoxEntry::GetCropRectForChildren(Asura_Bounding_Re
     }
 
     return false;
+}
+
+
+// match: 0x00FD2EA0
+Asura_GUIMenu_Widget_ListBox::Asura_GUIMenu_Widget_ListBox()
+    : m_fElapsedTime(0.0f),
+      m_uButtonRepeatPhase(0),
+      m_fCurrentRepeatDelay(0.0f),
+      m_fInitialRepeatDelay(0.5f),
+      m_fSecondaryRepeatDelay(0.2f),
+      m_pxEntries(NULL),
+      m_uEntryCount(0),
+      m_pxDecImage(NULL),
+      m_pxIncImage(NULL),
+      m_pxScrollBar(NULL),
+      m_bDragging(false),
+      m_xFlashColour(1.0f, 1.0f, 1.0f, 1.0f),
+      m_fDecFlashTimerCountdown(0.0f),
+      m_fIncFlashTimerCountdown(0.0f),
+      m_fFlashTimerStartVal(0.1f),
+      m_uSelectedIndex(0),
+      m_fDisplayListOffset(0.0f),
+      m_fPreDragDisplayOffset(0.0f),
+      m_fPostDragVelocity(0.0f),
+      m_fDisplayTargetOffset(0.0f),
+      m_fDisplayScrollOffset(0.0f),
+      m_fMoveDir(0.0f),
+      m_uMaxAllowedEntries(1),
+      m_fEntryOffset(0.0f),
+      m_fBoxSizeAgainstOffset(0.0f),
+      m_fListEntrySpacing(0.0f),
+      m_bDirtyRect(false),
+      m_uListBoxFlags(0),
+      m_xDisplayAreaInPixels(0.0f, 0.0f, 0.0f, 0.0f),
+      m_xEntryDisplayAreaPaddingPixels(0.0f, 0.0f),
+      m_xListDisplayAreaPaddingPixels(0.0f, 0.0f),
+      m_xOffsetVector(0.0f, 1.0f),
+      m_bTextEffectsOnFirstEntryOnly(false),
+      m_bUpdatedAtLeastOnce(false),
+      m_bHasDragged(false),
+      m_pfnEntryEnabledCallback(NULL)
+{
+    m_usType = ASURA_GUIMENU_TYPEID_WIDGET_LISTBOX;
+
+    m_fDragDelta = 0.0f;
+    m_bDropDown = false;
+    m_bUpdateConsoleVar = true;
+
+    m_bUpdateEveryFrame = false;
+
+
+
+
+
+
+    m_xEntryTemplates.Reserve(1);
+    m_xEntryTemplates.PushBack(new Asura_GUIMenu_Widget_ListBoxEntry);
+    m_xEntryTemplates[0]->SetParentListBox(this);
+
+
+}
+
+// match: 0x00FD34A0
+Asura_GUIMenu_Widget_ListBox::~Asura_GUIMenu_Widget_ListBox()
+{
+    DeallocateEntryTemplates();
+    DeallocateEntryList();
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00FD4250
+float Asura_GUIMenu_Widget_ListBox::GetTriggerAnimationDuration(Asura_GUIMenu_Trigger::Event_Type eEventType) const
+{
+    float fLongestDuration = PARENT::GetTriggerAnimationDuration(eEventType);
+
+    for (unsigned int u = 0; u < m_uEntryCount; ++u)
+    {
+        fLongestDuration = Asura_Maths::Max(fLongestDuration, m_pxEntries[u].GetTriggerAnimationDuration(eEventType));
+    }
+
+    return fLongestDuration;
+}
+// match: 0x00FD4390
+void Asura_GUIMenu_Widget_ListBox::ShouldUpdateCallback(const wchar_t *wszOutput)
+{
+    if (wszOutput && wszOutput[0] == L'1')
+    {
+        s_bShouldUpdate = true;
+    }
+    else if (wszOutput && wszOutput[0] == L'0')
+    {
+        s_bShouldUpdate = false;
+    }
+    else
+    {
+        ASURA_ASSERT(0, "unhandled data from visibility command");
+    }
+}
+// match: 0x00FD4470
+void Asura_GUIMenu_Widget_ListBox::EntryTemplateCallback(const wchar_t *wszOutput)
+{
+
+
+    if (!wszOutput)
+    {
+        s_uEntryTemplateCallbackResult = 0;
+        return;
+    }
+
+    if (!wszOutput[0])
+    {
+        s_uEntryTemplateCallbackResult = 0;
+        return;
+    }
+
+    ASURA_ASSERT(wszOutput[1] == 0, "Expected single digit result from entry template callback");
+
+    s_uEntryTemplateCallbackResult = wszOutput[0] - L'0';
+}
+// match: 0x00FD4560
+float Asura_GUIMenu_Widget_ListBox::GetElementSize(unsigned int uElement) const
+{
+    const Asura_GUIMenu_Widget_ListBoxEntry *pxEntryTemplate = GetEntryTemplate(m_xEntryTemplateIndices[uElement]);
+    if (pxEntryTemplate)
+    {
+        if (m_xOffsetVector.x > m_xOffsetVector.y)
+        {
+            return pxEntryTemplate->GetUnscaledLocalBounds().GetWidth();
+        }
+        else
+        {
+            return pxEntryTemplate->GetUnscaledLocalBounds().GetHeight();
+        }
+    }
+    return 0.0f;
+}
+// match: 0x00FD4690
+float Asura_GUIMenu_Widget_ListBox::CalculateElementOffset(unsigned int uElement) const
+{
+    float fOffset = 0.0f;
+
+
+
+    for (unsigned int u = 0; u < uElement; ++u)
+    {
+        const Asura_GUIMenu_Widget_ListBoxEntry *pxEntryTemplate = GetEntryTemplateFromEntryIndex_Cached(u);
+        if (pxEntryTemplate)
+        {
+            if (m_xOffsetVector.x > m_xOffsetVector.y)
+            {
+                fOffset += pxEntryTemplate->GetUnscaledLocalBounds().GetWidth();
+            }
+            else
+            {
+                fOffset += pxEntryTemplate->GetUnscaledLocalBounds().GetHeight();
+            }
+        }
+
+        fOffset += m_fListEntrySpacing;
+    }
+
+    fOffset -= m_fDisplayScrollOffset;
+
+    return fOffset;
 }
