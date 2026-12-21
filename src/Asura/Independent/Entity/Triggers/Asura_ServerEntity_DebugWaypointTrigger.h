@@ -10,34 +10,6 @@ class Asura_Message;
 class Asura_NetMsg;
 class Asura_Vector_3;
 
-// pdbx: 0x13FCA, 4 bytes
-class Asura_Message_DebugWaypoint_ClientUpdate {
-public:
-    unsigned int GetFlags() const;
-    void SetFlags(unsigned int);
-    static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
-    static void RegisterFields(Asura_NetMsg *pxNetMsg);
-    // match: 0x00E7EC00
-    static unsigned char GetNumFields() { return 1; }
-protected:
-    /* 0x0000 */ unsigned int m_uFlags;
-};
-
-// pdbx: 0x14015, 1 bytes
-class Asura_DebugWaypointTrigger_Messages {
-public:
-    static void Reset();
-    static void Render();
-    static void Render(int iFontHandle);
-    static void BufferDebugMessage(const Asura_Vector_3 &xScreenPos, const float fYOffset, unsigned int uColor, char *szString);
-    // match: 0x00E7E7D0
-    static void SetFont(int iFontHandle) { s_iFontHandle = iFontHandle; }
-private:
-    static int s_iFontHandle;
-    static int s_iNumDebugMessages;
-    static Asura_DebugWaypointTrigger_Message s_axDebugMessages[128];
-};
-
 // guess: Asura_Message_DebugWaypoint_Create: read by 10 modules; narrowest common header (10 readers)
 // pdbx: 0x14002, 452 bytes
 class Asura_Message_DebugWaypoint_Create {
@@ -68,7 +40,78 @@ public:
     /* 0x0079 */ char m_szText[8][41];
 };
 
-// pdbx: 0x13FF5, 608 bytes, vtable 0x01957AD0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// pdbx: 0x13FCA, 4 bytes
+class Asura_Message_DebugWaypoint_ClientUpdate {
+public:
+
+    // match: 0x00E71120
+    unsigned int GetFlags() const { return m_uFlags; }
+    void SetFlags(unsigned int);
+    static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
+    static void RegisterFields(Asura_NetMsg *pxNetMsg);
+
+    // match: 0x00E7EC00
+    static unsigned char GetNumFields() { return 1; }
+protected:
+    /* 0x0000 */ unsigned int m_uFlags;
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x01957AD0
+// pdbx: 0x13FF5, 608 bytes
 class Asura_ServerEntity_DebugWaypointTrigger : public Asura_ServerEntity_Trigger {
 public:
     enum {
@@ -98,12 +141,21 @@ public:
 protected:
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     virtual void Update();
+
+
+
+
+
+
+
+
     // match: 0x00E7CAA0
     virtual bool GetHasCreateMessage() const { return true; }
     virtual void MakeCreateMessage(unsigned int uRequestingClient, bool bSendGuaranteed);
     virtual void MakeClientUpdateMessage();
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
     virtual bool ShouldTrigger();
+
     // match: 0x00E7CAE0
     virtual bool IsTriggered() const { return m_uUnchunkedFlags & 1; }
     virtual void OnTrigger();
@@ -146,10 +198,57 @@ public:
     typedef Asura_ServerEntity_Trigger PARENT;
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// pdbx: 0x1400C, 24 bytes
 struct Asura_DebugWaypointTrigger_Message {
     /* 0x0000 */ Asura_Vector_2 xScreenPos;
     /* 0x0008 */ float fXOffset;
     /* 0x000C */ float fYOffset;
     /* 0x0010 */ unsigned int uColor;
     /* 0x0014 */ char *szString;
+};
+
+// pdbx: 0x14015, 1 bytes
+class Asura_DebugWaypointTrigger_Messages {
+public:
+    static void Reset();
+    static void Render();
+    static void Render(int iFontHandle);
+    static void BufferDebugMessage(const Asura_Vector_3 &xScreenPos, const float fYOffset, unsigned int uColor, char *szString);
+    // match: 0x00E7E7D0
+    static void SetFont(int iFontHandle) { s_iFontHandle = iFontHandle; }
+private:
+    static int s_iFontHandle;
+    static int s_iNumDebugMessages;
+    static Asura_DebugWaypointTrigger_Message s_axDebugMessages[128];
 };
