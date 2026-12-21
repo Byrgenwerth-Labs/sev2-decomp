@@ -736,28 +736,28 @@ void Asura_Physics_RigidBodyInstance::SetInvMass(float fInvMass)
 
 
 
+// match: 0x0111E130
+// stop: relocation CRC differs (likely $LN label numbering of the RTC descriptor); bytes and referents identical
+void Asura_Physics_RigidBodyInstance::CalculateWorldInvInertiaTensor()
+{
 
 
+    if ((IsActor() && !GetActorMoveAsVehicle()) || IsExternallyControlled() || IsStatic()) {
 
+        m_xBodyState.m_xWorldInvInertiaTensor.Zero();
 
+        return;
 
+    }
+    {
+        Asura_AMatrix3x3 xM(m_xInvInertiaTensorDiagonal.GetX(), 0.0f, 0.0f, 0.0f, m_xInvInertiaTensorDiagonal.GetY(), 0.0f, 0.0f, 0.0f, m_xInvInertiaTensorDiagonal.GetZ());
 
+        Asura_AMatrix3x3 xO = m_xBodyState.m_xOrientation;
+        xO.Transpose();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        m_xBodyState.m_xWorldInvInertiaTensor = xO * xM * m_xBodyState.m_xOrientation;
+    }
+}
 
 // match: 0x0111E300
 void Asura_Physics_RigidBodyInstance::UpdateGameTimeScaledDrag()
