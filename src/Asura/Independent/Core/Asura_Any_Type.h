@@ -67,9 +67,9 @@ template <> inline const char *GetTypeDesc<float>() { return "Float"; }
 template <> inline const char *GetTypeDesc<Asura_Vector_3>() { return "Vector"; }
 // match: 0x00C87250
 template <> inline const char *GetTypeDesc<Asura_GuidAndUserData>() { return "Object"; }
+// match: 0x00E66360
+template <> inline const char *GetTypeDesc<Asura_Blackboard_Fetcher>() { return "Blackboard Fetcher"; }
 }
-
-// pdbx: 0x1225, 4 bytes
 class Asura_Any_Type {
 public:
     class AnyBase;
