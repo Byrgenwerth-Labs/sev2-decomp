@@ -198,14 +198,12 @@ Asura_GUIMenu_RenderTargetData::Asura_GUIMenu_RenderTargetData()
 {
     m_iTextureRTIndex = -1;
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_RenderTargetData::GetTextureRTName is line 203, but line 200 is the first free one
 // match: 0x00FB0D80
 
 const Asura_String *Asura_GUIMenu_RenderTargetData::GetTextureRTName() const
 {
     return Asura_Texture_Management::GetTextureName(m_iTextureRTIndex);
-} // pdbx: the closing brace's line entry is line 205
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::Initialise is line 210, but line 207 is the first free one
+}
 // match: 0x00FB0DE0
 
 void Asura_GUIMenu_System::Initialise()
@@ -303,7 +301,7 @@ void Asura_GUIMenu_System::Initialise()
 
     Asura_GUIMenu_MessageBox_System::Initialise();
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::AddConsoleCmdsAndVars is line 308, but line 305 is the first free one
+
 // match: 0x00FB0EF0
 
 void Asura_GUIMenu_System::AddConsoleCmdsAndVars()
@@ -331,7 +329,7 @@ void Asura_GUIMenu_System::AddConsoleCmdsAndVars()
 
     Asura_GUIMenu_MessageBox_System::AddConsoleCmdsAndVars();
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::CreateRenderTarget is line 336, but line 333 is the first free one
+
 // match: 0x00FB10E0
 
 void Asura_GUIMenu_System::CreateRenderTarget()
@@ -388,8 +386,7 @@ void Asura_GUIMenu_System::CreateRenderTarget()
             Asura_GUIMenu_System::s_bNeedToUseRenderTarget = false;
         }
     }
-} // pdbx: the closing brace's line entry is line 371
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::DestroyRenderTarget is line 374, but line 391 is the first free one
+}
 // match: 0x00FB12A0
 
 void Asura_GUIMenu_System::DestroyRenderTarget()
@@ -404,8 +401,7 @@ void Asura_GUIMenu_System::DestroyRenderTarget()
         }
         Asura_GUIMenu_System::s_pxRenderTarget = NULL;
     }
-} // pdbx: the closing brace's line entry is line 381
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::Reset is line 386, but line 407 is the first free one
+}
 // match: 0x00FB13D0
 
 void Asura_GUIMenu_System::Reset()
@@ -422,16 +418,14 @@ void Asura_GUIMenu_System::Reset()
     Asura_GUIMenu_Animator_Storage::Reset();
     Asura_GUIMenu_System::s_xFastWidgetLookUpTree.Reset();
     Asura_GUIMenu_System::ResetRenderTargets();
-} // pdbx: the closing brace's line entry is line 409
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::ResetRenderTargets is line 412, but line 425 is the first free one
+}
 // match: 0x00FB1470
 
 void Asura_GUIMenu_System::ResetRenderTargets()
 {
     Asura_GUIMenu_System::DestroyRenderTarget();
     Asura_GUIMenu_System::s_bNeedToUseRenderTarget = false;
-} // pdbx: the closing brace's line entry is line 417
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::Shutdown is line 422, but line 433 is the first free one
+}
 // match: 0x00FB14C0
 
 void Asura_GUIMenu_System::Shutdown()
@@ -467,6 +461,12 @@ void Asura_GUIMenu_System::Shutdown()
 
     Asura_GUIMenu_System::s_bInitialised = false;
 }
+
+
+
+
+
+
 
 // match: 0x00FB1570
 
@@ -523,7 +523,6 @@ void Asura_GUIMenu_System::Render()
 {
     Asura_GUIMenu_System::RenderGUI(false);
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::RenderGUI is line 528, but line 525 is the first free one
 // match: 0x00FB1730
 
 void Asura_GUIMenu_System::RenderGUI(bool bRenderingToTexture)
@@ -600,7 +599,6 @@ void Asura_GUIMenu_System::RenderGUI(bool bRenderingToTexture)
     Asura_GUIMenu_System::Platform_EndRender();
     Asura_CPUProfile_Renderer::StopProfile(74);
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::RenderToTarget is line 605, but line 602 is the first free one
 // match: 0x00FB18A0
 
 void Asura_GUIMenu_System::RenderToTarget()
@@ -667,7 +665,7 @@ void Asura_GUIMenu_System::RenderToTarget()
         Asura_GUIMenu_System::NotifyVideoModeChange();
     }
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::EndFrame is line 672, but line 669 is the first free one
+
 // match: 0x00FB1DC0
 
 void Asura_GUIMenu_System::EndFrame()
@@ -680,7 +678,7 @@ void Asura_GUIMenu_System::EndFrame()
         Asura_GUIMenu_System::s_pxRenderTarget->SwitchToUsingPlaceHolderTexture();
     }
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::RenderWidescreenBars is line 685, but line 682 is the first free one
+
 // match: 0x00FB1E90
 
 void Asura_GUIMenu_System::RenderWidescreenBars()
@@ -809,8 +807,8 @@ void Asura_GUIMenu_System::RenderWidescreenBars()
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 810
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::Handle_MenuPageUpdate is line 815, but line 812 is the first free one
+}
+
 // match: 0x00FB23D0
 
 void Asura_GUIMenu_System::Handle_MenuPageUpdate(unsigned int uButtons)
@@ -831,8 +829,8 @@ void Asura_GUIMenu_System::Handle_MenuPageUpdate(unsigned int uButtons)
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 832
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::EndTextInput is line 837, but line 834 is the first free one
+}
+
 // match: 0x00FB2470
 
 void Asura_GUIMenu_System::EndTextInput(bool bCancelled)
@@ -851,7 +849,7 @@ void Asura_GUIMenu_System::EndTextInput(bool bCancelled)
         pxCaller->TextInputEnded(bCancelled);
     }
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::Handle_ControllerInput is line 856, but line 853 is the first free one
+
 // match: 0x00FB2570
 
 unsigned int Asura_GUIMenu_System::Handle_ControllerInput()
@@ -1031,6 +1029,8 @@ unsigned int Asura_GUIMenu_System::Handle_ControllerInput()
 
 
 
+
+
 // match: 0x00FB2A20
 
 void Asura_GUIMenu_System::UpdateAction(unsigned int &uCurrentAction, Asura_GUIMenu_System::MenuControls eMapping, Asura_GUIMenu_Action_BitShift eBitShift)
@@ -1065,8 +1065,7 @@ bool Asura_GUIMenu_System::IsActionRequested(Asura_GUIMenu_System::MenuControls 
         return false;
     }
     return bRetVal;
-} // pdbx: the closing brace's line entry is line 1062
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::RegisterControlEntry is line 1067, but line 1068 is the first free one
+}
 // match: 0x00FB2B50
 
 void Asura_GUIMenu_System::RegisterControlEntry(unsigned int uControllerIndex, Asura_GUIMenu_System::MenuControls eControl, int iKeyID, Asura_ControlMapping::KeyHoldType eHoldType, char *pcName)
@@ -1091,7 +1090,8 @@ void Asura_GUIMenu_System::RegisterControlEntry(unsigned int uControllerIndex, A
 
         }
     }
-} // pdbx: the closing brace's line entry is line 1093
+}
+
 
 
 
@@ -1526,8 +1526,7 @@ Asura_GUIMenu_Root *Asura_GUIMenu_System::Create(unsigned int uType, const Asura
         }
     }
     return pxItem;
-} // pdbx: the closing brace's line entry is line 1496
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::CreateTextElementArray is line 1499, but line 1529 is the first free one
+}
 // match: 0x00FB3D80
 
 Asura_GUIMenu_Element_Text *Asura_GUIMenu_System::CreateTextElementArray(unsigned int uCount)
@@ -1560,8 +1559,7 @@ Asura_GUIMenu_Element_Text *Asura_GUIMenu_System::CreateTextElementArray(unsigne
         Asura_GUIMenu_System::InitTypeInstance(1002u, u * 260 + pxItems, xRect, true);
     }
     return pxItems;
-} // pdbx: the closing brace's line entry is line 1507
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::InitTypeInstance is line 1511, but line 1563 is the first free one
+}
 // match: 0x00FB4000
 
 void Asura_GUIMenu_System::InitTypeInstance(unsigned int uType, Asura_GUIMenu_Root *pxItem, const Asura_Bounding_Rectangle &xRect, bool bAddToList)
@@ -1591,8 +1589,7 @@ void Asura_GUIMenu_System::InitTypeInstance(unsigned int uType, Asura_GUIMenu_Ro
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 1552
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::CreateCopy is line 1555, but line 1611 is the first free one
+}
 // match: 0x00FB42B0
 
 Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateCopy(Asura_GUIMenu_Root *pxDestParent, const Asura_GUIMenu_Root *pxSource, const char *const szDestName)
@@ -1660,8 +1657,11 @@ Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateCopy(Asura_GUIMenu_Root *pxDestP
         }
     }
     return pxCopy;
-} // pdbx: the closing brace's line entry is line 1657
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::CreateTextElement is line 1668, but line 1680 is the first free one
+}
+
+
+
+
 // match: 0x00FB4730
 
 Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateTextElement(const Asura_String &xText, const Asura_String &xFontName, const Asura_Bounding_Rectangle &xRect, const Asura_RGBA *pxColour)
@@ -1676,8 +1676,12 @@ Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateTextElement(const Asura_String &
         delete[] pwszUnicodeString;
     }
     return pxRoot;
-} // pdbx: the closing brace's line entry is line 1683
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::CreateTextElement is line 1688, but line 1696 is the first free one
+}
+
+
+
+
+
 // match: 0x00FB4850
 
 Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateTextElement(const wchar_t *pwszText, const Asura_String &xFontName, const Asura_Bounding_Rectangle &xRect, const Asura_RGBA *pxColour)
@@ -1695,8 +1699,10 @@ Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateTextElement(const wchar_t *pwszT
         }
     }
     return pxRoot;
-} // pdbx: the closing brace's line entry is line 1704
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::SendMessageA is line 1709, but line 1715 is the first free one
+}
+
+
+
 // match: 0x00FB4960
 
 void Asura_GUIMenu_System::SendMessageA(const Asura_Message_GUIMenu_Notify *pxMessage)
@@ -1715,8 +1721,10 @@ void Asura_GUIMenu_System::SendMessageA(const Asura_Message_GUIMenu_Notify *pxMe
             return;
         }
     }
-} // pdbx: the closing brace's line entry is line 1726
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::CreateStatusTextElement is line 1731, but line 1735 is the first free one
+}
+
+
+
 // match: 0x00FB4A40
 
 Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateStatusTextElement(const Asura_String &xFontName, const Asura_Bounding_Rectangle &xRect, const Asura_RGBA *pxColour)
@@ -1733,8 +1741,11 @@ Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateStatusTextElement(const Asura_St
         }
     }
     return pxRoot;
-} // pdbx: the closing brace's line entry is line 1747
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::CreateImageElement is line 1752, but line 1753 is the first free one
+}
+
+
+
+
 // match: 0x00FB4B40
 
 Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateImageElement(const Asura_String &xTexture, const Asura_Bounding_Rectangle &xRect, const Asura_RGBA *pxColour)
@@ -1757,6 +1768,12 @@ Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateImageElement(const Asura_String 
 
     return pxRoot;
 }
+
+
+
+
+
+
 
 // match: 0x00FB4BE0
 
@@ -1853,8 +1870,8 @@ Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateMenuPage(const Asura_String &xMe
 
 
     return pxRoot;
-} // pdbx: the closing brace's line entry is line 1873
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::DestroyMenuPage is line 1878, but line 1883 is the first free one
+}
+
 // match: 0x00FB5040
 
 bool Asura_GUIMenu_System::DestroyMenuPage(unsigned int uMenuPageID, bool bForceDelete)
@@ -1867,8 +1884,9 @@ bool Asura_GUIMenu_System::DestroyMenuPage(unsigned int uMenuPageID, bool bForce
         bRetVal = Asura_GUIMenu_System::DestroyMenuPage(pxPage, bForceDelete);
     }
     return bRetVal;
-} // pdbx: the closing brace's line entry is line 1888
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::DestroyMenuPage is line 1893, but line 1897 is the first free one
+}
+
+
 // match: 0x00FB50C0
 
 bool Asura_GUIMenu_System::DestroyMenuPage(Asura_GUIMenu_Menu_Page *pxMenuPage, bool bForceDelete)
@@ -1918,8 +1936,15 @@ bool Asura_GUIMenu_System::DestroyMenuPage(Asura_GUIMenu_Menu_Page *pxMenuPage, 
         }
     }
     return bRet;
-} // pdbx: the closing brace's line entry is line 1946
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::ReleaseAllMenuPages is line 1951, but line 1948 is the first free one
+}
+
+
+
+
+
+
+
+
 // match: 0x00FB52B0
 
 void Asura_GUIMenu_System::ReleaseAllMenuPages()
@@ -1950,6 +1975,8 @@ void Asura_GUIMenu_System::ReleaseAllMenuPages()
         // unrec +0x0113: mov byte ptr [eax + 0x1baafd0], 0
     }
 }
+
+
 
 // match: 0x00FB5430
 
@@ -2004,8 +2031,7 @@ void Asura_GUIMenu_System::FlagMenuPageAsCodeDriven(int iMenuPageIndex, bool bTF
 
 
     }
-} // pdbx: the closing brace's line entry is line 2032
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::SetMenuPageActive is line 2037, but line 2035 is the first free one
+}
 // match: 0x00FB55D0
 // stop: incomplete: body not reconstructed
 
@@ -2025,8 +2051,7 @@ void Asura_GUIMenu_System::SetMenuPageActive(int iMenuPageIndex, bool bTF)
 
 
 
-} // pdbx: the closing brace's line entry is line 2049
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::SetMenuPageActiveByID is line 2054, but line 2055 is the first free one
+}
 // match: 0x00FB5660
 
 void Asura_GUIMenu_System::SetMenuPageActiveByID(unsigned int uHashID, bool bTF)
@@ -2050,6 +2075,7 @@ void Asura_GUIMenu_System::SetMenuPageActiveByID(unsigned int uHashID, bool bTF)
     }
 }
 
+
 // match: 0x00FB5750
 // stop: incomplete: body not reconstructed
 
@@ -2067,8 +2093,7 @@ bool Asura_GUIMenu_System::IsMenuPageActive(int iMenuPageIndex)
 
 
 
-} // pdbx: the closing brace's line entry is line 2092
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::IsMenuPageHashActive is line 2097, but line 2096 is the first free one
+}
 // match: 0x00FB57C0
 
 bool Asura_GUIMenu_System::IsMenuPageHashActive(unsigned int uHashMenuPageID)
@@ -2086,7 +2111,8 @@ bool Asura_GUIMenu_System::IsMenuPageHashActive(unsigned int uHashMenuPageID)
         }
     }
     return bRet;
-} // pdbx: the closing brace's line entry is line 2114
+}
+
 // match: 0x00FB5870
 
 bool Asura_GUIMenu_System::DoesMenuPageExist(unsigned int uHashID)
@@ -2134,7 +2160,6 @@ bool Asura_GUIMenu_System::DoesWidgetExistOnMenuPage(unsigned int uHashMenuPageI
 
     return bRet;
 }
-
 // match: 0x00FB59C0
 // stop: incomplete: body not reconstructed
 
@@ -2257,7 +2282,6 @@ bool Asura_GUIMenu_System::OpenMenuPage(unsigned int uHashMenuPage, bool bGiveCo
 {
     return Asura_GUIMenu_System::OpenMenuPageOnWidget(uHashMenuPage, 0u, bGiveControlFocus, bSetBackLink);
 }
-
 // match: 0x00FB5F10
 // stop: incomplete: body not reconstructed
 
@@ -2350,8 +2374,7 @@ bool Asura_GUIMenu_System::OpenMenuPageOnWidget(unsigned int uHashMenuPage, unsi
 
 
 
-} // pdbx: the closing brace's line entry is line 2375
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::CloseMenuPage is line 2380, but line 2377 is the first free one
+}
 // match: 0x00FB62C0
 // stop: incomplete: body not reconstructed
 
@@ -2439,8 +2462,7 @@ void Asura_GUIMenu_System::CloseAllMenuPages(bool bCloseImmediate)
             // unrec +0x00B3: jmp 0xfb652f
         }
     }
-} // pdbx: the closing brace's line entry is line 2457
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::InitMenuPageData is line 2462, but line 2465 is the first free one
+}
 // match: 0x00FB6640
 
 bool Asura_GUIMenu_System::InitMenuPageData(unsigned int uMenuPageHash, bool bGiveControlFocus)
@@ -2459,7 +2481,8 @@ bool Asura_GUIMenu_System::InitMenuPageData(unsigned int uMenuPageHash, bool bGi
         ASURA_ASSERT(0, "Asura_GUIMenu_System::InitMenuPageData - The code driven flag isn't set on this menu.\nThis means that this menu cannot be opened using this function.\nUse OpenMenuPage() instead.");
     }
     return bRet;
-} // pdbx: the closing brace's line entry is line 2484
+}
+
 // match: 0x00FB6750
 
 bool Asura_GUIMenu_System::DeInitMenuPageData(unsigned int uHashMenuPage)
@@ -2568,7 +2591,6 @@ void Asura_GUIMenu_System::ClearLocalVariables()
 
 
 }
-
 // match: 0x00FB6AA0
 // stop: incomplete: body not reconstructed
 
@@ -2703,7 +2725,6 @@ Asura_GUIMenu_Root *Asura_GUIMenu_System::FindRootObjectByID(unsigned int uHashI
 
     return pxItem;
 }
-
 // match: 0x00FB71F0
 // stop: incomplete: body not reconstructed
 
@@ -2723,8 +2744,7 @@ Asura_GUIMenu_Widget_Base *Asura_GUIMenu_System::FindWidgetObjectByID(unsigned i
 
 
 
-} // pdbx: the closing brace's line entry is line 2745
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::FindParentMenuOfObjectID is line 2750, but line 2747 is the first free one
+}
 // match: 0x00FB7280
 // stop: incomplete: body not reconstructed
 
@@ -2764,7 +2784,7 @@ Asura_GUIMenu_Root *Asura_GUIMenu_System::FindRootObjectOnMenuPage(unsigned int 
         return pxObject;
     }
     return NULL;
-} // pdbx: the closing brace's line entry is line 2786
+}
 // match: 0x00FB7460
 // stop: incomplete: body not reconstructed
 
@@ -2784,7 +2804,7 @@ int Asura_GUIMenu_System::FindExistingMenuPage(const unsigned int uNameHash)
 
 
 
-} // pdbx: the closing brace's line entry is line 2805
+}
 // match: 0x00FB7510
 
 void Asura_GUIMenu_System::SetControlMapIndexToUse(unsigned int uControllerIndex)
@@ -2808,7 +2828,7 @@ void Asura_GUIMenu_System::SetControlMapIndexToUse(unsigned int uControllerIndex
 
         }
     }
-} // pdbx: the closing brace's line entry is line 2829
+}
 // match: 0x00FB7620
 // stop: incomplete: body not reconstructed
 
@@ -2909,8 +2929,6 @@ void Asura_GUIMenu_System::LoadMenuText(const char *szFilename, unsigned int uTe
 
 
 
-
-
 // match: 0x00FB7790
 
 void Asura_GUIMenu_System::StartTextInput(unsigned int uID, wchar_t *wszBuffer, unsigned int uBufferMaxChars, unsigned int &uCursorPosition, bool bClear, const wchar_t *wszMessage)
@@ -2940,7 +2958,6 @@ void Asura_GUIMenu_System::LoadGenericAudioData()
 {
 
 }
-
 
 // match: 0x00FB7920
 
@@ -3065,8 +3082,7 @@ bool Asura_GUIMenu_System::ConsoleCmd_PlayMusicTrack(const char *szMusicName, bo
         }
     }
     return true;
-} // pdbx: the closing brace's line entry is line 3084
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::ConsoleCmd_StopMusic is line 3088, but line 3085 is the first free one
+}
 // match: 0x00FB7DD0
 
 bool Asura_GUIMenu_System::ConsoleCmd_StopMusic(bool bHelp)
@@ -3080,6 +3096,7 @@ bool Asura_GUIMenu_System::ConsoleCmd_StopMusic(bool bHelp)
     }
     return true;
 }
+
 // match: 0x00FB7E40
 
 bool Asura_GUIMenu_System::ConsoleCmd_OpenMenuPage(const char *szMenuName, bool bInterrogate, bool bHelp)
@@ -3094,8 +3111,7 @@ bool Asura_GUIMenu_System::ConsoleCmd_OpenMenuPage(const char *szMenuName, bool 
         }
     }
     return true;
-} // pdbx: the closing brace's line entry is line 3113
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::ConsoleCmd_ChangeMenuPage is line 3116, but line 3114 is the first free one
+}
 // match: 0x00FB7ED0
 
 bool Asura_GUIMenu_System::ConsoleCmd_ChangeMenuPage(const char *szMenuName, bool bInterrogate, bool bHelp)
@@ -3109,8 +3125,7 @@ bool Asura_GUIMenu_System::ConsoleCmd_ChangeMenuPage(const char *szMenuName, boo
         }
     }
     return true;
-} // pdbx: the closing brace's line entry is line 3127
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::SetAutoMenuSizes is line 3132, but line 3129 is the first free one
+}
 // match: 0x00FB7F70
 
 void Asura_GUIMenu_System::SetAutoMenuSizes(float fWidth, float fHeight)
@@ -3125,6 +3140,8 @@ void Asura_GUIMenu_System::SetAutoMenuSizes(float fWidth, float fHeight)
         Asura_GUIMenu_System::s_xVirtualScreenScale.Zero();
     }
 }
+
+
 
 // match: 0x00FB80E0
 
@@ -3165,16 +3182,14 @@ void Asura_GUIMenu_System::SetAutoMenuOffsets(float fXOffset, float fYOffset)
         if (Asura_AssertFired("c:\\sourcecode\\asura_root\\asura\\independent\\guimenu\\asura_guimenu_system.cpp", 3149 + 30, "false", "Menu Page offset has been requested when the page size has not been defined yet.", &ucIgnore)) {
         }
     }
-} // pdbx: the closing brace's line entry is line 3181
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::CalcWidescreenVirtualResolution is line 3186, but line 3185 is the first free one
+}
 // match: 0x00FB83F0
 
 void Asura_GUIMenu_System::CalcWidescreenVirtualResolution(float fScreenWidth, float fScreenHeight)
 {
     Asura_Vector_2 xVirtualRes = Asura_GUIMenu_System::GetAppropriateVirtualResolutionForWidescreen(fScreenWidth, fScreenHeight);
     Asura_GUIMenu_System::SetVirtualResolution(xVirtualRes.x, xVirtualRes.y);
-} // pdbx: the closing brace's line entry is line 3189
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::GetAppropriateVirtualResolutionForWidescreen is line 3192, but line 3193 is the first free one
+}
 // match: 0x00FB84B0
 
 Asura_Vector_2 Asura_GUIMenu_System::GetAppropriateVirtualResolutionForWidescreen(float fScreenWidth, float fScreenHeight)
@@ -3197,7 +3212,7 @@ Asura_Vector_2 Asura_GUIMenu_System::GetAppropriateVirtualResolutionForWidescree
     return Asura_Vector_2(1280.0f, 1280.0f / fScreenWidth * fScreenHeight);
 
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::SetVirtualResolution is line 3219, but line 3216 is the first free one
+
 // match: 0x00FB85E0
 
 void Asura_GUIMenu_System::SetVirtualResolution(float fWidth, float fHeight)
@@ -3205,8 +3220,7 @@ void Asura_GUIMenu_System::SetVirtualResolution(float fWidth, float fHeight)
     Asura_GUIMenu_System::s_xVirtualResolution.x = fWidth;
     Asura_GUIMenu_System::s_xVirtualResolution.y = fHeight;
     Asura_GUIMenu_System::s_xVirtualScreenScale.Zero();
-} // pdbx: the closing brace's line entry is line 3223
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::HasVirtualResolution is line 3226, but line 3225 is the first free one
+}
 // match: 0x00FB8650
 
 bool Asura_GUIMenu_System::HasVirtualResolution()
@@ -3218,8 +3232,7 @@ bool Asura_GUIMenu_System::HasVirtualResolution()
     } else {
     }
     return false;
-} // pdbx: the closing brace's line entry is line 3235
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::GetVirtualScreenScale is line 3238, but line 3238 is the first free one
+}
 // match: 0x00FB86D0
 
 const Asura_Vector_2 &Asura_GUIMenu_System::GetVirtualScreenScale()
@@ -3252,7 +3265,11 @@ const Asura_Vector_2 &Asura_GUIMenu_System::GetVirtualScreenScale()
         }
     }
     return Asura_GUIMenu_System::s_xVirtualScreenScale;
-} // pdbx: the closing brace's line entry is line 3271
+}
+
+
+
+
 // match: 0x00FB87D0
 
 void Asura_GUIMenu_System::NotifyVideoModeChange()
@@ -3270,7 +3287,6 @@ void Asura_GUIMenu_System::NotifyVideoModeChange()
         }
     }
 }
-
 // match: 0x00FB88C0
 // stop: incomplete: body not reconstructed
 
@@ -3289,7 +3305,6 @@ int Asura_GUIMenu_System::CompareMenuPagePriorities(Asura_GUIMenu_System::Render
 {
     return Asura_GUIMenu_Menu_Page::CompareMenuPagePriorities(pxOne->m_pxPage, pxTwo->m_pxPage);
 }
-
 // match: 0x00FB8A20
 // stop: incomplete: body not reconstructed
 
@@ -3311,7 +3326,6 @@ void Asura_GUIMenu_System::InitialisePageLists()
     ASURA_ASSERT(s_pxRenderUpdateDataMempool == NULL, "Asura_GUIMenu_System::InitialisePageLists - render/update mempool is already allocated");
     Asura_GUIMenu_System::s_pxRenderUpdateDataMempool = new Asura_Mempool(28u, 30u, NULL);
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::ResetPageLists is line 3331, but line 3328 is the first free one
 // match: 0x00FB8C50
 
 void Asura_GUIMenu_System::ResetPageLists()
@@ -3336,7 +3350,6 @@ void Asura_GUIMenu_System::ResetPageLists()
 
     Asura_GUIMenu_System::UpdateFocusedPageFromList();
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::ShutdownPageLists is line 3356, but line 3353 is the first free one
 // match: 0x00FB8D20
 
 void Asura_GUIMenu_System::ShutdownPageLists()
@@ -3349,8 +3362,7 @@ void Asura_GUIMenu_System::ShutdownPageLists()
         Asura_GUIMenu_System::s_pxRenderUpdateDataMempool = NULL;
     }
     Asura_GUIMenu_System::UpdateFocusedPageFromList();
-} // pdbx: the closing brace's line entry is line 3366
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::ProcessOpenEventRequest is line 3369, but line 3367 is the first free one
+}
 // match: 0x00FB8E50
 
 void Asura_GUIMenu_System::ProcessOpenEventRequest(Asura_GUIMenu_Menu_Page *pxPage)
@@ -3366,7 +3378,8 @@ void Asura_GUIMenu_System::ProcessOpenEventRequest(Asura_GUIMenu_Menu_Page *pxPa
         Asura_GUIMenu_System::AddMenuPageLayers(pxPage);
     }
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::ProcessActivateEventRequest is line 3386, but line 3383 is the first free one
+
+
 // match: 0x00FB8EE0
 
 void Asura_GUIMenu_System::ProcessActivateEventRequest(Asura_GUIMenu_Menu_Page *pxPage)
@@ -3402,7 +3415,7 @@ void Asura_GUIMenu_System::ProcessActivateEventRequest(Asura_GUIMenu_Menu_Page *
 
     Asura_GUIMenu_System::UpdateFocusedPageFromList();
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::ProcessDeactivateEventRequest is line 3422, but line 3419 is the first free one
+
 // match: 0x00FB8FF0
 
 void Asura_GUIMenu_System::ProcessDeactivateEventRequest(Asura_GUIMenu_Menu_Page *pxPage)
@@ -3425,7 +3438,7 @@ void Asura_GUIMenu_System::ProcessDeactivateEventRequest(Asura_GUIMenu_Menu_Page
         Asura_GUIMenu_System::RemoveMenuPageFromRenderUpdateList(pxPage, false);
     }
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::ProcessCloseEventRequest is line 3445, but line 3442 is the first free one
+
 // match: 0x00FB90C0
 
 void Asura_GUIMenu_System::ProcessCloseEventRequest(Asura_GUIMenu_Menu_Page *pxPage)
@@ -3473,7 +3486,9 @@ void Asura_GUIMenu_System::ProcessCloseEventRequest(Asura_GUIMenu_Menu_Page *pxP
 
         }
     }
-} // pdbx: the closing brace's line entry is line 3490
+}
+
+
 // match: 0x00FB9200
 
 void Asura_GUIMenu_System::AddMenuPageLayers(Asura_GUIMenu_Menu_Page *pxPage)
@@ -3543,8 +3558,7 @@ void Asura_GUIMenu_System::AddMenuPageLayers(Asura_GUIMenu_Menu_Page *pxPage)
 
         }
     }
-} // pdbx: the closing brace's line entry is line 3560
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::RemoveMenuPageLayers is line 3564, but line 3561 is the first free one
+}
 // match: 0x00FB93F0
 
 void Asura_GUIMenu_System::RemoveMenuPageLayers(Asura_GUIMenu_Menu_Page *pxPage)
@@ -3582,8 +3596,7 @@ void Asura_GUIMenu_System::RemoveMenuPageLayers(Asura_GUIMenu_Menu_Page *pxPage)
 
         }
     }
-} // pdbx: the closing brace's line entry is line 3599
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::AddMenuPageToRenderUpdateList is line 3602, but line 3600 is the first free one
+}
 // match: 0x00FB9530
 // stop: incomplete: body not reconstructed
 
@@ -3665,7 +3678,6 @@ Asura_GUIMenu_System::RenderUpdatePageData *Asura_GUIMenu_System::AddMenuPageToR
 
 
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::RemoveMenuPageFromRenderUpdateList is line 3684, but line 3681 is the first free one
 // match: 0x00FB9720
 // stop: incomplete: body not reconstructed
 
@@ -3691,8 +3703,7 @@ void Asura_GUIMenu_System::RemoveMenuPageFromRenderUpdateList(Asura_GUIMenu_Menu
 
 
 
-} // pdbx: the closing brace's line entry is line 3706
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::FindMenuPageInRenderUpdateList is line 3709, but line 3707 is the first free one
+}
 // match: 0x00FB97E0
 
 Asura_GUIMenu_System::RenderUpdatePageData *Asura_GUIMenu_System::FindMenuPageInRenderUpdateList(const Asura_GUIMenu_Menu_Page *pxPage)
@@ -3710,7 +3721,7 @@ Asura_GUIMenu_System::RenderUpdatePageData *Asura_GUIMenu_System::FindMenuPageIn
 
     return NULL;
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::IsMenuPageInRenderUpdateList is line 3728, but line 3725 is the first free one
+
 // match: 0x00FB98C0
 
 bool Asura_GUIMenu_System::IsMenuPageInRenderUpdateList(const Asura_GUIMenu_Menu_Page *pxPage)
@@ -3720,7 +3731,6 @@ bool Asura_GUIMenu_System::IsMenuPageInRenderUpdateList(const Asura_GUIMenu_Menu
     }
     return false;
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::CleanUpRenderUpdateList is line 3738, but line 3735 is the first free one
 // match: 0x00FB9920
 // stop: incomplete: body not reconstructed
 
@@ -3753,7 +3763,6 @@ void Asura_GUIMenu_System::CleanUpRenderUpdateList()
 
 
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::FindFirstActiveRenderToTexturePage is line 3770, but line 3767 is the first free one
 // match: 0x00FB9A60
 // stop: incomplete: body not reconstructed
 
@@ -3781,8 +3790,7 @@ Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::FindFirstActiveRenderToTexturePag
 
 
 
-} // pdbx: the closing brace's line entry is line 3794
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::RenderFromList is line 3797, but line 3795 is the first free one
+}
 // match: 0x00FB9BD0
 // stop: incomplete: body not reconstructed
 
@@ -3860,8 +3868,7 @@ void Asura_GUIMenu_System::RenderFromList(bool bRenderToTexture)
 
 
 
-} // pdbx: the closing brace's line entry is line 3869
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::DebugNameBuilder is line 3872, but line 3873 is the first free one
+}
 // match: 0x00FB9DB0
 
 void Asura_GUIMenu_System::DebugNameBuilder(Asura_GUIMenu_Root *pxRoot, Asura_String &xStrName)
@@ -3873,6 +3880,9 @@ void Asura_GUIMenu_System::DebugNameBuilder(Asura_GUIMenu_Root *pxRoot, Asura_St
     xStrName = "[None]";
 
 }
+
+
+
 
 
 
@@ -3903,7 +3913,6 @@ bool Asura_GUIMenu_System::RenderFunctionalShouldRender(Asura_GUIMenu_Root *pxRo
 
     return bRender;
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::RenderFunctionalType is line 3918, but line 3915 is the first free one
 // match: 0x00FB9F60
 
 const char *Asura_GUIMenu_System::RenderFunctionalType(Asura_GUIMenu_Root *pxRoot)
@@ -3974,8 +3983,7 @@ const char *Asura_GUIMenu_System::RenderFunctionalType(Asura_GUIMenu_Root *pxRoo
         }
     }
     return pcRtn;
-} // pdbx: the closing brace's line entry is line 3952
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::RenderAnimatorInfo is line 3955, but line 3987 is the first free one
+}
 // match: 0x00FBA210
 // stop: incomplete: body not reconstructed
 
@@ -4062,8 +4070,7 @@ void Asura_GUIMenu_System::RenderAnimatorInfo(Asura_GUIMenu_Root *pxRoot, unsign
 
 
 
-} // pdbx: the closing brace's line entry is line 4069
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::RenderFunctionalInfo is line 4073, but line 4074 is the first free one
+}
 // match: 0x00FBA930
 // stop: incomplete: body not reconstructed
 
@@ -4202,8 +4209,7 @@ void Asura_GUIMenu_System::RenderFunctionalInfo(Asura_GUIMenu_Root *pxRoot, unsi
 
 
 
-} // pdbx: the closing brace's line entry is line 4212
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::RenderFunctionalInfo is line 4215, but line 4213 is the first free one
+}
 // match: 0x00FBB250
 
 void Asura_GUIMenu_System::RenderFunctionalInfo()
@@ -4230,7 +4236,6 @@ void Asura_GUIMenu_System::RenderFunctionalInfo()
 
     }
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::RenderAnimatorInfo is line 4243, but line 4240 is the first free one
 // match: 0x00FBB370
 // stop: incomplete: body not reconstructed
 
@@ -4263,8 +4268,7 @@ void Asura_GUIMenu_System::RenderAnimatorInfo()
 
 
 
-} // pdbx: the closing brace's line entry is line 4272
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::RenderDebugOutput is line 4276, but line 4273 is the first free one
+}
 // match: 0x00FBB4A0
 // stop: incomplete: body not reconstructed
 
@@ -4455,7 +4459,7 @@ void Asura_GUIMenu_System::RenderDebugOutput()
 
 
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::UpdateFocusedPageFromList is line 4466, but line 4463 is the first free one
+
 // match: 0x00FBBF40
 
 void Asura_GUIMenu_System::UpdateFocusedPageFromList()
@@ -4480,8 +4484,8 @@ void Asura_GUIMenu_System::UpdateFocusedPageFromList()
         xUpdateIter.Next();
     }
     Asura_GUIMenu_System::SetFocusedMenuByID(0u);
-} // pdbx: the closing brace's line entry is line 4488
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::GetNextFocusedPageFromList is line 4492, but line 4489 is the first free one
+}
+
 // match: 0x00FBC0C0
 
 Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::GetNextFocusedPageFromList(Asura_GUIMenu_Menu_Page *pxPage)
@@ -4514,8 +4518,7 @@ Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::GetNextFocusedPageFromList(Asura_
     }
     ASURA_ASSERT(bMenuPageFound, "Couldnt find the menu page entered as first focus in GetNextFocusedPageFromList");
     return NULL;
-} // pdbx: the closing brace's line entry is line 4520
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::UpdateFromList is line 4524, but line 4523 is the first free one
+}
 // match: 0x00FBC260
 // stop: incomplete: body not reconstructed
 
@@ -4650,8 +4653,7 @@ void Asura_GUIMenu_System::UpdateFromList(unsigned int uButtons)
 
 
 
-} // pdbx: the closing brace's line entry is line 4651
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::IsMenuPageOpen is line 4654, but line 4658 is the first free one
+}
 // match: 0x00FBC560
 
 bool Asura_GUIMenu_System::IsMenuPageOpen(const Asura_GUIMenu_Menu_Page *pxPage)
@@ -4662,8 +4664,7 @@ bool Asura_GUIMenu_System::IsMenuPageOpen(const Asura_GUIMenu_Menu_Page *pxPage)
         return pxData->m_bOpened;
     }
     return false;
-} // pdbx: the closing brace's line entry is line 4667
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::IsMenuPageOpenByID is line 4670, but line 4670 is the first free one
+}
 // match: 0x00FBC5D0
 
 bool Asura_GUIMenu_System::IsMenuPageOpenByID(unsigned int uHashID)
@@ -4674,8 +4675,7 @@ bool Asura_GUIMenu_System::IsMenuPageOpenByID(unsigned int uHashID)
         return Asura_GUIMenu_System::IsMenuPageOpen(pxPage);
     }
     return false;
-} // pdbx: the closing brace's line entry is line 4678
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::IsMenuPageClosing is line 4681, but line 4682 is the first free one
+}
 // match: 0x00FBC640
 
 bool Asura_GUIMenu_System::IsMenuPageClosing(const Asura_GUIMenu_Menu_Page *pxPage)
@@ -4686,8 +4686,7 @@ bool Asura_GUIMenu_System::IsMenuPageClosing(const Asura_GUIMenu_Menu_Page *pxPa
         return pxData->m_bClosing;
     }
     return false;
-} // pdbx: the closing brace's line entry is line 4690
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::IsMenuPageClosingByID is line 4693, but line 4694 is the first free one
+}
 // match: 0x00FBC6B0
 
 bool Asura_GUIMenu_System::IsMenuPageClosingByID(unsigned int uHashID)
@@ -4698,8 +4697,9 @@ bool Asura_GUIMenu_System::IsMenuPageClosingByID(unsigned int uHashID)
         return Asura_GUIMenu_System::IsMenuPageClosing(pxPage);
     }
     return false;
-} // pdbx: the closing brace's line entry is line 4701
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::DeferOpeningMenuPage is line 4706, but line 4706 is the first free one
+}
+
+
 // match: 0x00FBC720
 
 void Asura_GUIMenu_System::DeferOpeningMenuPage(Asura_GUIMenu_Menu_Page *pxMenu, Asura_GUIMenu_Menu_Page *pxWaitToClose, bool bForced)
@@ -4729,7 +4729,10 @@ void Asura_GUIMenu_System::DeferOpeningMenuPage(Asura_GUIMenu_Menu_Page *pxMenu,
         Asura_GUIMenu_System::DeferLayersOpeningMenuPage(pxMenu, pxWaitToClose);
     }
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::DeferLayersOpeningMenuPage is line 4739, but line 4736 is the first free one
+
+
+
+
 // match: 0x00FBC800
 
 void Asura_GUIMenu_System::DeferLayersOpeningMenuPage(Asura_GUIMenu_Menu_Page *pxMenu, Asura_GUIMenu_Menu_Page *pxWaitToClose)
@@ -4763,8 +4766,7 @@ void Asura_GUIMenu_System::DeferLayersOpeningMenuPage(Asura_GUIMenu_Menu_Page *p
 
         }
     }
-} // pdbx: the closing brace's line entry is line 4770
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::IsMenuPageDefered is line 4773, but line 4771 is the first free one
+}
 // match: 0x00FBC940
 
 bool Asura_GUIMenu_System::IsMenuPageDefered(Asura_GUIMenu_Menu_Page *pxMenu)
@@ -4794,7 +4796,8 @@ bool Asura_GUIMenu_System::IsMenuPageDefered(Asura_GUIMenu_Menu_Page *pxMenu)
 
     return false;
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::GetMenuPageWaitingToClose is line 4804, but line 4801 is the first free one
+
+
 // match: 0x00FBC9F0
 
 Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::GetMenuPageWaitingToClose(Asura_GUIMenu_Menu_Page *pxMenu)
@@ -4806,7 +4809,7 @@ Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::GetMenuPageWaitingToClose(Asura_G
     }
     return NULL;
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::InitSoundEntries is line 4816, but line 4813 is the first free one
+
 // match: 0x00FBCA60
 
 void Asura_GUIMenu_System::InitSoundEntries()
@@ -4819,8 +4822,7 @@ void Asura_GUIMenu_System::InitSoundEntries()
         // unrec +0x004C: mov dword ptr [eax + 0x1baae34], 0xffffffff
         // unrec +0x005C: mov dword ptr [eax + 0x1baae38], 0
     }
-} // pdbx: the closing brace's line entry is line 4824
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::ResetSoundEntries is line 4827, but line 4827 is the first free one
+}
 // match: 0x00FBCAF0
 // stop: incomplete: body not reconstructed
 
@@ -4851,15 +4853,13 @@ void Asura_GUIMenu_System::ResetSoundEntries()
 
 
 
-} // pdbx: the closing brace's line entry is line 4848
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::ShutdownSoundEntries is line 4851, but line 4858 is the first free one
+}
 // match: 0x00FBCC40
 
 void Asura_GUIMenu_System::ShutdownSoundEntries()
 {
     Asura_GUIMenu_System::ResetSoundEntries();
-} // pdbx: the closing brace's line entry is line 4854
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::PlaySoundEvent is line 4857, but line 4865 is the first free one
+}
 // match: 0x00FBCC90
 // stop: incomplete: body not reconstructed
 
@@ -4888,8 +4888,7 @@ void Asura_GUIMenu_System::PlaySoundEvent(unsigned int uSoundEventHashID, void *
 
 
 
-} // pdbx: the closing brace's line entry is line 4878
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::KillAllSoundEventsForOwner is line 4881, but line 4894 is the first free one
+}
 // match: 0x00FBCE40
 // stop: incomplete: body not reconstructed
 
@@ -4923,8 +4922,7 @@ void Asura_GUIMenu_System::KillAllSoundEventsForOwner(void *pOwnerData)
 
 
 
-} // pdbx: the closing brace's line entry is line 4903
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::UpdateSoundEntries is line 4906, but line 4928 is the first free one
+}
 // match: 0x00FBCFB0
 // stop: incomplete: body not reconstructed
 
@@ -4947,8 +4945,7 @@ void Asura_GUIMenu_System::UpdateSoundEntries()
 
 
 
-} // pdbx: the closing brace's line entry is line 4921
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::DispatchMessageA is line 4926, but line 4951 is the first free one
+}
 // match: 0x00FBD0A0
 
 void Asura_GUIMenu_System::DispatchMessageA(Asura_GUIMenu_Root *pxRoot, unsigned int uFrom, unsigned int uActionType, unsigned int uWidgetType, unsigned int uData)
@@ -4962,8 +4959,7 @@ void Asura_GUIMenu_System::DispatchMessageA(Asura_GUIMenu_Root *pxRoot, unsigned
         xMessage.uData = uData;
         pxRoot->Whisper(&xMessage);
     }
-} // pdbx: the closing brace's line entry is line 4939
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::DispatchMessageA is line 4942, but line 4966 is the first free one
+}
 // match: 0x00FBD170
 
 void Asura_GUIMenu_System::DispatchMessageA(unsigned int uTo, unsigned int uFrom, unsigned int uActionType, unsigned int uWidgetType, unsigned int uData)
@@ -4975,8 +4971,7 @@ void Asura_GUIMenu_System::DispatchMessageA(unsigned int uTo, unsigned int uFrom
     xMessage.WidgetType = uWidgetType;
     xMessage.uData = uData;
     Asura_GUIMenu_System::SendMessageA(&xMessage);
-} // pdbx: the closing brace's line entry is line 4952
-// pdbx: overlap: the first line entry of Asura_GUIMenu_System::SuppressingInputOnAnyMenuPage is line 4955, but line 4979 is the first free one
+}
 // match: 0x00FBD220
 
 bool Asura_GUIMenu_System::SuppressingInputOnAnyMenuPage()
@@ -4992,7 +4987,7 @@ bool Asura_GUIMenu_System::SuppressingInputOnAnyMenuPage()
         xIter.Next();
     }
     return false;
-} // pdbx: the closing brace's line entry is line 4972
+}
 
 
 
@@ -5106,6 +5101,11 @@ bool Asura_GUIMenu_System::SuppressingInputOnAnyMenuPage()
 // data: 0x01BAB410
 Asura_GUIMenu_Debug_Event_Log::Event_Log_Entry Asura_GUIMenu_Debug_Event_Log::s_axLogEntry[20]; // dynamic initializer 0x018C6140
 
+
+
+
+
+
 // match: 0x00FBD300
 // stop: incomplete: body not reconstructed
 
@@ -5147,7 +5147,6 @@ void Asura_GUIMenu_Debug_Event_Log::RecordEvent(unsigned int uColor, const char 
 
 
 }
-// pdbx: overlap: the first line entry of Asura_GUIMenu_Debug_Event_Log::RenderLog is line 5152, but line 5149 is the first free one
 // match: 0x00FBD590
 
 void Asura_GUIMenu_Debug_Event_Log::RenderLog(unsigned int uCol, unsigned int uRow)
@@ -5198,7 +5197,7 @@ void Asura_GUIMenu_Debug_Event_Log::RenderLog(unsigned int uCol, unsigned int uR
         uCount = uCount + 1;
     }
     Asura_GUIMenu_Debug_Event_Log::s_uLogEntryCount = Asura_GUIMenu_Debug_Event_Log::s_uLogEntryCount - uNumOldLogMessages;
-} // pdbx: the closing brace's line entry is line 5190
+}
 
 // pdbx: globals the PDB places in Asura_GUIMenu_System.obj (their lines are not recorded):
 //   0x01A2E9B8  bool Asura_GUIMenu_System::s_bLoadGenericAudioDataDuringInitialisation;
