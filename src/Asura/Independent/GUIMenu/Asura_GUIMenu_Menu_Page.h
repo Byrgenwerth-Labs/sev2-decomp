@@ -228,8 +228,8 @@ inline unsigned int Asura_GUIMenu_Menu_Page::GetState() const { return m_uMenuSt
 inline void Asura_GUIMenu_Menu_Page::IncRefCount() { m_uRefCount = m_uRefCount + 1; }
 // match: 0x00FB5270
 inline unsigned int Asura_GUIMenu_Menu_Page::GetRefCount() { return m_uRefCount; }
-
-
+// match: 0x00FB5220
+inline void Asura_GUIMenu_Menu_Page::DecRefCount() { m_uRefCount = m_uRefCount - 1; }
 
 
 // match: 0x00FB7CB0
