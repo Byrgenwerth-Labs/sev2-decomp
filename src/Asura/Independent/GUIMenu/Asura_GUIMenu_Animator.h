@@ -172,7 +172,7 @@ public:
     float GetDuration() const;
     // match: 0x00F71BE0
     float GetSpeed() const { return m_fSpeed; }
-    float GetDelay() const;
+    float GetDelay() const { return m_fDelay; }
     float GetTimer() const;
     Asura_Vector_2 GetVector2Data();
     float GetFloatData();
@@ -183,7 +183,7 @@ public:
     void Restart();
     void Finish();
     unsigned int GetSequenceHash() const;
-    const Asura_GUIMenu_Animator_Sequence *GetSequence() const;
+    const Asura_GUIMenu_Animator_Sequence *GetSequence() const { return m_pxSequence; }
     void ProcessTriggerEvent(Asura_GUIMenu_Trigger::Event_Type eEvent);
     const char *GetSequenceName() const;
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
