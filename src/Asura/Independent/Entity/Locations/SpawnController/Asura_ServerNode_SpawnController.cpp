@@ -311,17 +311,17 @@ bool Asura_SpawnPointSchemeScoreFunctor::CanSpawnWithFOVRestriction(const Asura_
 // match: 0x00DF95C0
 const Asura_ServerEntity_PhysicalObject *Asura_SpawnPointSchemeScoreFunctor::GetPlayer() const
 {
-    for (Asura_Hashed_List_ConstIt<Asura_ServerEntity_PhysicalObject> xPhyObjIter(Asura_ServerEntity_PhysicalObject::GetList(), true); !xPhyObjIter.Done(); xPhyObjIter.Next()) {
+    for (Asura_Hashed_List_ConstIt<Asura_ServerEntity_PhysicalObject> xPhyObjIter(Asura_ServerEntity_PhysicalObject::GetList(), true); !xPhyObjIter.Done(); xPhyObjIter.Next())
+    {
         const Asura_ServerEntity_PhysicalObject *pxPhyObj = xPhyObjIter.GetCurrent();
-        if (pxPhyObj != NULL) {
-            if (pxPhyObj->GetGuid() >= 1000u && pxPhyObj->GetGuid() < 10000000u) {
-                return pxPhyObj;
-            }
+        if (pxPhyObj != NULL && (pxPhyObj->GetGuid() == 1000u || pxPhyObj->GetGuid() == 10000000u))
+        {
+            return pxPhyObj;
         }
     }
+
     return NULL;
 }
-
 
 
 
