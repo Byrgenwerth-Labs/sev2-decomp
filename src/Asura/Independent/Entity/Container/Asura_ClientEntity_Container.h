@@ -602,8 +602,8 @@ protected:
         struct {
             /* 0x00BC:0 */ unsigned int m_bShouldCallRenderShadow : 1;
             /* 0x00BC:1 */ unsigned int m_bEnableLOSTest : 1;
-            /* 0x00BC:2 */ unsigned int m_bIsDamageable : 1;
-            /* 0x00BC:3 */ unsigned int m_bIsDamageableInitialised : 1;
+            /* 0x00BC:2 */ mutable unsigned int m_bIsDamageable : 1;
+            /* 0x00BC:3 */ mutable unsigned int m_bIsDamageableInitialised : 1;
             /* 0x00BC:4 */ unsigned int m_bHasHealthInstances : 1;
         };
     };
@@ -850,20 +850,20 @@ protected:
     /* 0x0018 */ int m_iRigidBodyHandle;
 };
 
-// guess: Asura_Container_ClientFunctor_IsDamageable: its out-of-line functions are in asura_cliententity_container.cpp (5)
-// vtable: 0x0195D694
-// 0x1F0AF: 12 bytes, unique name VAsura_Container_ClientFunctor_IsDamageable@@, property 0x0226
-class Asura_Container_ClientFunctor_IsDamageable : public Asura_Container_ClientFunctor {
-    // base Asura_Container_ClientFunctor at 0
-public:
-    Asura_Container_ClientFunctor_IsDamageable();
-    bool IsDamageable() const;
-    virtual void Process(const Asura_ClientContainerInstance *);
-    virtual void GetTraversalFlags(Asura_ContainerTraversalFlags &) const;
-private:
-    void ProcessHealth(const Asura_ClientContainerInstance_Health *const);
-    /* 0x0008 */ bool m_bDamageable;
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // guess: Asura_Container_ClientFunctor_RelinkAnimation: its out-of-line functions are in asura_cliententity_container.cpp (5)
 // vtable: 0x0195DA24

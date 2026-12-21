@@ -1875,67 +1875,67 @@ const Asura_Container_Blueprint *Asura_ClientEntity_Container::FindBlueprint(uns
 }
 
 
-#if 0
 
-// match: 0x00ECFAA0
-// Asura_Container_ClientFunctor_IsDamageable::Asura_Container_ClientFunctor_IsDamageable
-Asura_Container_ClientFunctor_IsDamageable::Asura_Container_ClientFunctor_IsDamageable()
-    : m_bDamageable(false)
-{ }
-// pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_IsDamageable::IsDamageable is line 1886, but line 1884 is the first free one
-// match: 0x00ECFB10
-// Asura_Container_ClientFunctor_IsDamageable::IsDamageable
-bool Asura_Container_ClientFunctor_IsDamageable::IsDamageable() const
-{ return m_bDamageable; }
-// pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_IsDamageable::Process is line 1889, but line 1889 is the first free one
-// match: 0x00ECFB50
-// Asura_Container_ClientFunctor_IsDamageable::Process
-void Asura_Container_ClientFunctor_IsDamageable::Process(const Asura_ClientContainerInstance *pxEntry)
-{
-    if (pxEntry->GetClassification() == 12u) {
-        ProcessHealth(pxEntry);
+// vtable: 0x0195D694
+class Asura_Container_ClientFunctor_IsDamageable : public Asura_Container_ClientFunctor {
+
+public:
+    // match: 0x00ECFAA0
+    Asura_Container_ClientFunctor_IsDamageable() : m_bDamageable(false) { }
+    // match: 0x00ECFB10
+    bool IsDamageable() const { return m_bDamageable; }
+    // match: 0x00ECFB50
+    virtual void Process(const Asura_ClientContainerInstance *pxEntry)
+    {
+        if (pxEntry->GetClassification() == AsuraContainerClass_Health) {
+
+            ProcessHealth(static_cast<const Asura_ClientContainerInstance_Health *>(pxEntry));
+        }
     }
-} // pdbx: the closing brace's line entry is line 1894
-// pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_IsDamageable::GetTraversalFlags is line 1897, but line 1898 is the first free one
-// match: 0x00ECFBC0
-// Asura_Container_ClientFunctor_IsDamageable::GetTraversalFlags
-void Asura_Container_ClientFunctor_IsDamageable::GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const
-{
-    xFlags.Reset(AsuraContainerClass_Health);
-} // pdbx: the closing brace's line entry is line 1899
-// pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_IsDamageable::ProcessHealth is line 1903, but line 1905 is the first free one
-// match: 0x00ECFC20
-// Asura_Container_ClientFunctor_IsDamageable::ProcessHealth
-void Asura_Container_ClientFunctor_IsDamageable::ProcessHealth(const Asura_ClientContainerInstance_Health *const pxHealth)
-{
-    // pdbx: partial lift (4 of 16 instructions unrecognised)
-    // unrec +0x002D: fxch st(1)
-    // unrec +0x002F: fcompi st(1)
-    // unrec +0x0031: fstp st(0)
-    // unrec +0x0033: jbe 0xecfc73
-    if (!pxHealth->IsOff()) {
-        m_bDamageable = true;
-        SetDone();
+    // match: 0x00ECFBC0
+    virtual void GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const
+    {
+        xFlags.Reset(AsuraContainerClass_Health);
     }
-} // pdbx: the closing brace's line entry is line 1909
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::IsDamageable is line 1920, but line 1920 is the first free one
+private:
+    // match: 0x00ECFC20
+    void ProcessHealth(const Asura_ClientContainerInstance_Health *const pxHealth)
+    {
+        if (pxHealth->GetHealth() > 0.0f && !pxHealth->IsOff()) {
+
+            m_bDamageable = true;
+            SetDone();
+        }
+    }
+
+    /* 0x0008 */ bool m_bDamageable;
+};
+
+
+
+
+
 // match: 0x00ECF8E0
-// Asura_ClientEntity_Container::IsDamageable
 bool Asura_ClientEntity_Container::IsDamageable() const
 {
-    // pdbx: partial lift (1 of 64 instructions unrecognised)
-    // unrec +0x0032: jne 0xecf9f2
-    m_uFlags = m_uFlags | 8;
-    m_uFlags = m_uFlags & 0xFFFFFFFB;
-    ASURA_ASSERT(m_pxInstance, "Null client instance");
-    if (m_pxInstance != NULL) {
-        Asura_Container_ClientFunctor_IsDamageable xFunctor;
-        m_pxInstance->Traverse(xFunctor);
-        m_uFlags = m_uFlags & 0xFFFFFFFB | (xFunctor.IsDamageable() & 1) << 2;
+    if (!m_bIsDamageableInitialised) {
+
+        m_bIsDamageableInitialised = true;
+        m_bIsDamageable = false;
+
+        ASURA_ASSERT(m_pxInstance, "Null client instance");
+        if (m_pxInstance) {
+
+            Asura_Container_ClientFunctor_IsDamageable xFunctor;
+            m_pxInstance->Traverse(xFunctor);
+            m_bIsDamageable = xFunctor.IsDamageable();
+        }
     }
-    return m_uFlags >> 2 & 1;
-} // pdbx: the closing brace's line entry is line 1936
-// match: 0x00ECFD70
+
+    return m_bIsDamageable;
+}
+
+#if 0
 // Asura_ClientEntity_Container::GetHealthInstance
 const Asura_ClientContainerInstance_Health *Asura_ClientEntity_Container::GetHealthInstance(unsigned int uUniqueID, bool *pbIsDamageable) const
 {
