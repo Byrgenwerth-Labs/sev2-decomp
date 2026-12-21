@@ -1841,9 +1841,9 @@ void Asura_NetTransport_System::SendLatenciesToClients()
 bool Asura_NetTransport_System::SendMessageToAddress(const void *pMessage, int iLength, Asura_NetAddress xAddress, bool bEncrypted)
 {
     return SendMessageToAddressAndPort(pMessage, iLength, xAddress, s_usPort, bEncrypted); }
+
 // match: 0x0106FEA0
-bool Asura_NetTransport_System::SendMessageToAddressAndPort(const void *pMessage, int iLength, Asura_NetAddress xAddress, unsigned short usPort, bool bEncrypted)
-{
+bool Asura_NetTransport_System::SendMessageToAddressAndPort(const void *pMessage, int iLength, Asura_NetAddress xAddress, unsigned short usPort, bool bEncrypted) {
     ASURA_ASSERT(s_pxSocket, "No socket or not initialised yet?");
     ASURA_ASSERT(pMessage && iLength, "No message");
     if (Asura_NetTransport_System::s_pxSocket == NULL) {

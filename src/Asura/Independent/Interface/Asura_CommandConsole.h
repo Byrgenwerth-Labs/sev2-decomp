@@ -820,8 +820,8 @@ inline unsigned int Asura_CommandConsole_VarRepository::GetVersionCount() { retu
 
 
 
-
-
+// match: 0x00CB2710
+inline Asura_CommandConsole_Restrictions::~Asura_CommandConsole_Restrictions() { }
 
 
 

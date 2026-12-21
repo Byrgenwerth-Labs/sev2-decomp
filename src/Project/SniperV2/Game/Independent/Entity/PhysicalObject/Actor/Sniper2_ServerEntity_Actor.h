@@ -79,7 +79,6 @@ private:
     /* 0x0020 */ Asura_Collection_Vector<unsigned int> m_xItemOverrides;
     /* 0x0030 */ Asura_Collection_Vector<unsigned int> m_xItemCountOverrides;
 };
-
 // pdbx: 0x2490E, 976 bytes, vtable 0x019E0C60
 class Sniper2_ServerEntity_Actor : public Sniper2_ServerEntity_PhysicalObject {
 public:
@@ -144,7 +143,8 @@ public:
     virtual void MakePlayer(unsigned int uPlayerGuid); // vtable +0x58
     virtual void MakeAI(unsigned int uPlayerInfoGuid); // vtable +0x5C
     virtual void DisconnectPlayer(); // vtable +0x60
-    unsigned int GetPlayerInfoGuid() const;
+    // match: 0x014BEE00
+    unsigned int GetPlayerInfoGuid() const { return m_uPlayerInfoGuid; }
     virtual void SetOrientation(const Asura_Matrix_3x3 &xOrientation);
     virtual void TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const bool bInformClients);
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);

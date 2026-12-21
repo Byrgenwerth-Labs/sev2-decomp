@@ -74,12 +74,12 @@ public:
 
     // match: 0x0160AFF0
     unsigned int GetLastDamageParent() const { return m_uLastDamageParent; }
-    unsigned int GetLastDamageTicket() const { return m_uLastDamageTicket; } // match: 0x0160B030
-    unsigned int GetLastDamageType() const { return m_uLastDamageType; } // match: 0x0160B070
+    // match: 0x0160B030
+    unsigned int GetLastDamageTicket() const { return m_uLastDamageTicket; }
+    // match: 0x0160B070
+    unsigned int GetLastDamageType() const { return m_uLastDamageType; }
     void SetLastDamage(const Sniper2_EntityDamage_RequestVictim &xDamage);
     virtual void BlockLinkForInstanceProjectFlags(const Asura_AI_NavConnection_Index &xNavConnection, unsigned int uUniqueID, const Asura_Container &xContainer, bool bBlock);
-
-
 
 
 
@@ -88,11 +88,11 @@ public:
     static Sniper2_ServerEntity_Container *FindEntity(unsigned int uGuid) { return static_cast<Sniper2_ServerEntity_Container *>(Asura_ServerEntity_Container::FindEntity(uGuid, true)); }
 
 
-
     // match: 0x0160B0B0
     // Sniper2_ServerEntity_Container::FindEntityIncludingDestroyed
     static Sniper2_ServerEntity_Container *FindEntityIncludingDestroyed(unsigned int uGuid)
-    { return static_cast<Sniper2_ServerEntity_Container *>(Asura_ServerEntity_Container::FindEntityIncludingDestroyed(uGuid));
+    {
+        return static_cast<Sniper2_ServerEntity_Container *>(Asura_ServerEntity_Container::FindEntityIncludingDestroyed(uGuid));
     }
 protected:
     /* 0x0114 */ int m_iBottleIndex;

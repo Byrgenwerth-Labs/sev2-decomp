@@ -152,6 +152,8 @@ bool rl_marked(const MarkerVec *v, u32 line, const char *rule);
 
 /* ---- lex.c ---------------------------------------------------------------------------------------------------- */
 bool rl_src_load(SrcFile *f, const char *abs, const char *shown);
+/* The same from a text in memory (plain UTF-8, copied): an overlay of rules_check. */
+void rl_src_load_text(SrcFile *f, const char *abs, const char *shown, const char *text, size_t len);
 void rl_src_free(SrcFile *f);
 /* The text of a code token (index into f->code), and comparisons. */
 const Tok *rl_ctok(const SrcFile *f, u32 ci);

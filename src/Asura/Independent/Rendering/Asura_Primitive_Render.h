@@ -362,19 +362,19 @@ inline void Asura_Primitive_Render::SetActive(const bool bActive) { s_bActive = 
 
 
 
+// match: 0x00CAB260
+inline void Asura_Primitive_Render::DrawArrowWorld(const Asura_Vector_3 &xStart, const Asura_Vector_3 &xEnd, const unsigned int uARGB, const float fHeadProportion, const float fCrossSize)
+{
+    bool *pbCategoryEnabled = s_xCategoryTree.GetDataByHash(s_uCurrentCategoryHash, true);
 
-
-
-
-
-
-
-
-
-
-
-
-
+    if (!s_bActive || (pbCategoryEnabled && !*pbCategoryEnabled))
+    {
+        return;
+    }
+    const bool bWorldSpace = true;
+    const bool bIgnoreZBuffer = !s_bUseZBuffer;
+    Internal_AddArrow(bWorldSpace, bIgnoreZBuffer, xStart, xEnd, uARGB, fHeadProportion, fCrossSize);
+}
 
 
 

@@ -132,22 +132,27 @@ public:
     bool ShouldPlayInParentGroup() const { return m_bPlayInParentGroup; }
     // match: 0x016F07E0
     void SetMainAnimPriority(unsigned int uMainAnimPriority) { m_uMainAnimPriority = uMainAnimPriority; }
-    unsigned int GetMainAnimPriority() const;
+    // match: 0x01467230
+    unsigned int GetMainAnimPriority() const { return m_uMainAnimPriority; }
     // match: 0x016F0830
     void SetFidgetAnimPriority(unsigned int uFidgetAnimPriority) { m_uFidgetAnimPriority = uFidgetAnimPriority; }
     unsigned int GetFidgetAnimPriority() const;
     void RequestDestroyFidgets(const float fMainAnimTweenOutDuration);
     unsigned int GetMainAnimControllerHashID() const;
-    const Axon_Gamescene_AnimTemplate *GetAnimTemplate() const;
+    // match: 0x01466C20
+    const Axon_Gamescene_AnimTemplate *GetAnimTemplate() const { return m_pxAnimTemplate; }
     bool IsNewAnimRequired() const;
 protected:
+    // match: 0x01466C60
     virtual void UpdateFromAnimFlags() { } // vtable +0x08
     // match: 0x017DB780
     virtual bool CanPlayExitAnim() { return true; } // vtable +0x0C
     // match: 0x017DB7C0
     virtual void PlayExitAnim(const Asura_MetaTag_Query &xMetaTagContext, const Axon_Gamescene_AnimTemplate_Entry &xExitEntry) { } // vtable +0x10
-    Asura_ClientEntity_PhysicalObject *GetOwnerPhyObj();
-    const Asura_ClientEntity_PhysicalObject *GetOwnerPhyObj() const;
+    // match: 0x01466570
+    Asura_ClientEntity_PhysicalObject *GetOwnerPhyObj() { return m_pxOwnerPhyObj; }
+    // match: 0x014664A0
+    const Asura_ClientEntity_PhysicalObject *GetOwnerPhyObj() const { return m_pxOwnerPhyObj; }
     const Axon_Gamescene_AnimTemplate_Entry *GetAnimTemplateEntry() const;
     bool AnimChangedThisUpdate() const;
     unsigned int GetAnimHashID() const;

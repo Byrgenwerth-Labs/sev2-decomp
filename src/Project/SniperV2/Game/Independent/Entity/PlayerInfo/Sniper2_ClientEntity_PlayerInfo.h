@@ -20,16 +20,9 @@ public:
     virtual bool HandleMessage(const Asura_Message *pxMessage);
     virtual void Update();
     virtual void PostCreateInitialise();
-    void ProcessClientUpdate(const Sniper2_Message_PlayerInfo_ClientUpdate *pxData, float fServerTime);
-    void ProcessClientCreate(const Sniper2_Message_PlayerInfo_ClientCreate *pxData, float fServerTime);
+    void ProcessClientUpdate(const Sniper2_Message_PlayerInfo_ClientUpdate *pxData, const float fServerTime);
+    void ProcessClientCreate(const Sniper2_Message_PlayerInfo_ClientCreate *pxData, const float fServerTime);
     virtual void ChangePuppetGuid(const unsigned int uNewGuid);
-    void SetAllowToRespawn(bool bAllowToRespawn);
-    bool GetAllowToRespawn() const;
-    void SetPaused(bool bIsPaused);
-    bool IsPaused() const;
-    void SetHasCheckpoint(bool bHasCheckpoint);
-    bool GetHasCheckpoint() const;
-    const wchar_t *GetPlayerName() const;
     void SetMultiplayerTeam(Sniper2_Settings::Team eMultiplayerTeam);
     Sniper2_Settings::Team GetMultiplayerTeam() const;
     void SetPlayerSlot(PlayerSlot ePlayerSlot);
@@ -51,6 +44,28 @@ public:
     static Sniper2_ClientEntity_PlayerInfo *FindEntity(unsigned int uGuid);
     static Asura_Hashed_List<Sniper2_ClientEntity_PlayerInfo> *GetList();
     void InitialisePlayerData(const wchar_t *pwcCurrentPlayerName);
+
+
+
+
+
+
+
+
+
+
+    // match: 0x016261D0
+    void SetAllowToRespawn(bool bAllowToRespawn) { m_bAllowToRespawn = bAllowToRespawn; }
+    bool GetAllowToRespawn() const;
+
+    // match: 0x01626220
+    void SetPaused(bool bIsPaused) { m_bIsPaused = bIsPaused; }
+    // match: 0x01626270
+    void SetHasCheckpoint(bool bHasCheckpoint) { m_bHasCheckpoint = bHasCheckpoint; }
+    bool IsPaused() const;
+    bool GetHasCheckpoint() const;
+    // match: 0x01626F00
+    const wchar_t *GetPlayerName() const { return m_awcPlayerName; }
 protected:
     void InitFromBlueprint();
     /* 0x0014 */ Sniper2_PlayerInfo_Stats &m_xStats;

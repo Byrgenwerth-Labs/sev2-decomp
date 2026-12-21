@@ -563,9 +563,9 @@ inline int Asura_Random::GetSeededInt(int iMin, int iMax) { return Asura_Random:
 
 
 
-
-
-
+// match: 0x00DA66B0
+// Asura_Random::GetFloat
+inline float Asura_Random::GetFloat() { return s_xSharedGenerator.GetFloat(); }
 
 
 // match: 0x00FFB130
@@ -764,9 +764,9 @@ inline Asura_Vector_3 &Asura_Vector_3::RandomVector() { return RandomVector(Asur
 
 // match: 0x00C71800
 inline float Asura_Vector_3::GetElement(unsigned int u) const
-{
-    return (&x)[u];
-}
+{ return (&x)[u]; }
+
+
 
 
 
@@ -2681,8 +2681,8 @@ public:
         m_xCentre = Asura_AVector3(xBB.CalculateCentre());
         m_xOrientation.Identity();
     }
-
     // match: 0x00DCB160
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB, const Asura_AVector3 &xCentre)
     {
         SetHalfExtents(xBB);

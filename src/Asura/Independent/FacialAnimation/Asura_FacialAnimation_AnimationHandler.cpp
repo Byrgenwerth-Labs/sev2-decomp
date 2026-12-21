@@ -350,8 +350,8 @@ void Asura_FacialAnimation_AnimationHandler::SetActive(const bool bActive)
 
 
 
+
 // match: 0x013D6AB0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_AnimationController_Group *Asura_FacialAnimation_AnimationHandler::CreateAnimationGroup(Asura_Animation &xAnimation)
 {
     const Asura_FacialAnimation_Face *pxFace = Asura_FacialAnimation_System::FindFace(m_uFaceHash);

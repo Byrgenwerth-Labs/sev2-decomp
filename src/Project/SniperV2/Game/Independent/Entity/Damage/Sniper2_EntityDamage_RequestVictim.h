@@ -165,8 +165,8 @@ public:
 class Sniper2_EntityDamage_RequestSpatial : public Sniper2_EntityDamage_Request {
 public:
     float GetMaxImpulseStrength() const;
-    unsigned int GetIgnoreGuid() const;
-    unsigned int GetCollisionTypeHash() const;
+    unsigned int GetIgnoreGuid() const { return m_uIgnoreGuid; }
+    unsigned int GetCollisionTypeHash() const { return m_uCollisionTypeHash; }
 protected:
     /* 0x0024 */ float m_fMaxImpulseStrength;
     /* 0x0028 */ unsigned int m_uIgnoreGuid;
@@ -274,7 +274,7 @@ public:
     bool Apply() const;
     float GetRadiusFor100PercentDamage() const;
     float GetRadius0PercentDamage() const;
-    const Asura_Vector_3 &GetOrigin() const;
+    const Asura_Vector_3 &GetOrigin() const { return m_xOrigin; }
     static void ApplyEngineRadialForce(const ApplyForceMsg_ImpulseData &xImpulseData, const Asura_Vector_3 &xSourcePosition, unsigned int uSourceGuid, unsigned int uIgnoreGuid);
 protected:
     /* 0x0030 */ float m_fRadiusFor100PercentDamage;
@@ -287,31 +287,31 @@ public:
     typedef Sniper2_EntityDamage_RequestSpatial PARENT;
 };
 
-// guess: Sniper2_PhysicsQueryResult: out-of-line functions in Sniper2_EntityDamage_RequestVictim.cpp (2)
-// pdbx: 0x15A82, 24 bytes
-class Sniper2_PhysicsQueryResult {
-public:
-    Sniper2_PhysicsQueryResult();
-    void Set(const Asura_Physics_RigidBodyInstance *const pxBody, unsigned int uContainerUID);
-    /* 0x0000 */ unsigned int m_uEntityGuid;
-    /* 0x0004 */ unsigned int m_uContainerUID;
-    /* 0x0008 */ Asura_Vector_3 m_xCollMeshCentre;
-    /* 0x0014 */ float m_fMaxRadius;
-};
 
-// guess: Sniper2_PhysicsQueryResultStorage: out-of-line functions in Sniper2_EntityDamage_RequestVictim.cpp (5)
-// pdbx: 0x15A6D, 1540 bytes
-class Sniper2_PhysicsQueryResultStorage {
-public:
-    Sniper2_PhysicsQueryResultStorage();
-    void Reset();
-    void AddResult(const Asura_Physics_RigidBodyInstance *const pxBody, unsigned int uContainerUID);
-    unsigned int GetNumResults() const;
-    const Sniper2_PhysicsQueryResult &GetResult(unsigned int uIndex);
-private:
-    /* 0x0000 */ Sniper2_PhysicsQueryResult m_axResult[64];
-    /* 0x0600 */ unsigned int m_uNumResults;
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x015277F0
 inline Sniper2_EntityDamage_Request::Sniper2_EntityDamage_Request(const unsigned int uTypeHash, const unsigned int uWeaponBPHash, const float fInitialDamage, const unsigned int uFromGuid, const unsigned int uFromMarkerPointHash, const float fTimeStamp, const unsigned int uParentGuid, unsigned int uDamageTicket)

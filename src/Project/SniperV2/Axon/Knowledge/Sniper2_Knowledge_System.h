@@ -12,7 +12,7 @@ class Sniper2_Sense_Hearing;
 class Sniper2_Sense_Touch;
 class Sniper2_Sense_Vision;
 
-// pdbx: 0xD902, 84 bytes, vtable 0x019D42A8
+// vtable: 0x019D42A8
 class Sniper2_Knowledge_System : public Axon_Knowledge_System<Sniper2_Knowledge> {
     friend class Sniper2_Knowledge_Settings;
 public:
@@ -30,7 +30,48 @@ public:
     typedef Axon_Knowledge_System<Sniper2_Knowledge> PARENT;
     Sniper2_Knowledge_System(Axon_Brain &xBrain);
     virtual ~Sniper2_Knowledge_System();
-    virtual bool Verify(); // vtable +0x24
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014BDDC0
+    virtual bool Verify() { return true; } // vtable +0x24
     virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint);
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
@@ -39,13 +80,17 @@ public:
     virtual void PerFrameUpdate(const float fTimeslice); // vtable +0x28
     virtual void Shutdown();
     virtual bool HandleMessage(const Asura_Message *pxMessage);
-    virtual Sniper2_Knowledge *GetBestKnowledge() const; // vtable +0x2C
+    // match: 0x014BDE00
+    virtual Sniper2_Knowledge *GetBestKnowledge() const { return NULL; } // vtable +0x2C
     virtual void RenderDebugInfo();
     virtual void RenderKnowledge(); // vtable +0x30
     const Sniper2_Sense_Vision *GetVisionSense() const;
     const Sniper2_Sense_Hearing *GetHearingSense() const;
     const Sniper2_Sense_Touch *GetTouchSense() const;
     const Sniper2_Knowledge_Settings &GetSettings() const;
+
+
+
     // match: 0x014C0B10
     Axon_Brain &GetBrain() const { return m_xBrain; }
     Sniper2_Knowledge *GetKnowledgeByID(unsigned int uKnowledgeID);

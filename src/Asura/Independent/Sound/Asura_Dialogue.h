@@ -1,8 +1,6 @@
 #pragma once
-
 #include "Collections/Deprecated/Asura_HeapArray.h"
 #include "Sound/Asura_Dialogue_Playback.h"
-
 class Asura_Chunk_Stream;
 class Asura_Dialogue_CharacterMapping;
 class Asura_Dialogue_EventLine;
@@ -10,7 +8,6 @@ class Asura_Dialogue_Text;
 class Asura_PrimeSearch;
 template <typename T1, typename T2, int N1> class Asura_ResourceSet;
 class Asura_Sound_Mixer_Channel;
-
 // guess: ASURA_DIALOGUE_PLAYBACK_TYPE: read by 21 modules; narrowest common header (21 readers)
 // pdbx: 0x8875, 4 bytes
 enum ASURA_DIALOGUE_PLAYBACK_TYPE {
@@ -19,7 +16,6 @@ enum ASURA_DIALOGUE_PLAYBACK_TYPE {
     ASURA_DPT_RANDOM = 2,
     ASURA_DPT_CDPLAYERRANDOM = 3,
 };
-
 // pdbx: 0x24702, 76 bytes
 class Asura_Dialogue_Event {
     friend class Asura_Dialogue_Storage;
@@ -32,14 +28,19 @@ public:
     unsigned int GetNumEventLines() const;
     void ResetInGameState();
     bool CheckPlayProbability() const;
-    ASURA_DIALOGUE_PLAYBACK_TYPE GetPlaybackType() const;
-    float GetReplayDelayTime() const;
-    unsigned char GetPlayProbability() const;
-    unsigned char GetPriority() const;
+    // match: 0x00E61870
+    ASURA_DIALOGUE_PLAYBACK_TYPE GetPlaybackType() const { return m_ePlaybackType; }
+    // match: 0x00E61C70
+    float GetReplayDelayTime() const { return m_fReplayDelayTime; }
+    // match: 0x00E61CB0
+    unsigned char GetPlayProbability() const { return m_ucPlayProbability; }
+    // match: 0x00E62A60
+    unsigned char GetPriority() const { return m_ucPriority; }
     bool GetIsGlobal() const;
     // match: 0x0119A7C0
     unsigned int GetHashID() const { return m_uHashID; }
-    unsigned int GetEventTemplateHash() const;
+    // match: 0x00E62AA0
+    unsigned int GetEventTemplateHash() const { return m_uEventTemplate; }
     unsigned int GetLastPlayedItemIndex() const;
     float GetPlaybackDelayMin() const;
     float GetPlaybackDelayMax() const;
@@ -73,8 +74,6 @@ private:
     /* 0x0049 */ unsigned char m_ucPriority;
     /* 0x004A */ bool m_bGlobalEvent;
 };
-
-// pdbx: 0x88C9, 108 bytes
 class Asura_Dialogue_Line {
     friend class Asura_Dialogue_Storage;
     friend class Asura_Chunk_Dialogue_Event;
@@ -82,12 +81,14 @@ class Asura_Dialogue_Line {
     Asura_Dialogue_Line(const char *szName);
 public:
     ~Asura_Dialogue_Line();
-    unsigned int GetCharacter() const;
+    // match: 0x00E62AE0
+    unsigned int GetCharacter() const { return m_xCharacterID; }
     bool GetAlwaysShowSubtitle() const;
     const wchar_t *GetText() const;
     // match: 0x0118C830
     unsigned int GetSoundHash() const { return m_uSoundHash; }
-    unsigned int GetHashID() const;
+    // match: 0x00E635F0
+    unsigned int GetHashID() const { return m_uHashID; }
     unsigned int GetAnimation() const;
     float GetSoundLength() const;
     // match: 0x0118C870
@@ -122,7 +123,6 @@ private:
     /* 0x0064 */ unsigned int m_uLineTemplate;
     /* 0x0068 */ unsigned int m_uHashID;
 };
-
 // pdbx: 0x88FD, 8 bytes
 class Asura_Dialogue_CharacterMappingList {
 public:

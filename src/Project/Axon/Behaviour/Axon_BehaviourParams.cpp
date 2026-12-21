@@ -4,78 +4,78 @@
 #include "Collections/Asura_Collection_HashTable.h"
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "Behaviour/BehaviourParamsTypes/Axon_BehaviourParams_GS2AttractorEnRoute.h"
+#include "Behaviour/BehaviourParamsTypes/Axon_BehaviourParams_GS2Node.h"
+#include "Behaviour/BehaviourParamsTypes/Axon_BehaviourParams_GS2Spline.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Axon_BehaviourParams_BT_Base.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Actions/Axon_BehaviourParams_BTA_Base.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Actions/Axon_BehaviourParams_BTA_ChooseNode.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Actions/Axon_BehaviourParams_BTA_Dbg_Breakpoint.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Actions/Axon_BehaviourParams_BTA_Dbg_OutputToActor.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Actions/Axon_BehaviourParams_BTA_Dbg_OutputToLog.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Actions/Axon_BehaviourParams_BTA_ExitGamescene.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Actions/Axon_BehaviourParams_BTA_FollowActor.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Actions/Axon_BehaviourParams_BTA_Idle.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Actions/Axon_BehaviourParams_BTA_LeaveGS2Node.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Actions/Axon_BehaviourParams_BTA_LookAt.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Actions/Axon_BehaviourParams_BTA_MoveAwayFrom.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Actions/Axon_BehaviourParams_BTA_MoveTo.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Actions/Axon_BehaviourParams_BTA_PlayAnim.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Actions/Axon_BehaviourParams_BTA_PlayDialogue.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Actions/Axon_BehaviourParams_BTA_PlayMove.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Actions/Axon_BehaviourParams_BTA_PlaySoundEvent.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Actions/Axon_BehaviourParams_BTA_SetBlackboardVar.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Actions/Axon_BehaviourParams_BTA_TeleportTo.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Actions/Axon_BehaviourParams_BTA_TurnTo.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Actions/Axon_BehaviourParams_BTA_UseCoverpoint.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Actions/Axon_BehaviourParams_BTA_UseGS2.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Actions/Axon_BehaviourParams_BTA_UseGuardZone.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Actions/Axon_BehaviourParams_BTA_Wander.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_AND.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_Base.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_CanChooseNode.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_CanPathfindBetween.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_CanPlayMove.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_CanSee.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_Condition.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_False.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_HasThreat.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_HealthCheck.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_LOFCheck.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_LookDirectionCheck.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_LOSCheck.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_NOT.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_OR.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_OrientationCheck.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_PhysicsCheck.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_PlayingMove.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_ProvidesCoverFrom.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_RangeCheck.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_True.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Conditions/Axon_BehaviourParams_BTC_WaypointZoneCheck.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Decorators/Axon_BehaviourParams_BTD_AlwaysFail.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Decorators/Axon_BehaviourParams_BTD_AlwaysSucceed.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Decorators/Axon_BehaviourParams_BTD_Base.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Decorators/Axon_BehaviourParams_BTD_Blackboard.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Decorators/Axon_BehaviourParams_BTD_Dbg_Breakpoint.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Decorators/Axon_BehaviourParams_BTD_Dbg_OutputToActor.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Decorators/Axon_BehaviourParams_BTD_Dbg_OutputToLog.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Decorators/Axon_BehaviourParams_BTD_LockNode.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Decorators/Axon_BehaviourParams_BTD_Loop.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Decorators/Axon_BehaviourParams_BTD_ModifyPathFind.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Decorators/Axon_BehaviourParams_BTD_SendMessages.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Decorators/Axon_BehaviourParams_BTD_SetBlackboardVar.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Decorators/Axon_BehaviourParams_BTD_Speed.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Decorators/Axon_BehaviourParams_BTD_Stopwatch.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Decorators/Axon_BehaviourParams_BTD_Timer.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Decorators/Axon_BehaviourParams_BTD_TimerFilter.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Managers/Axon_BehaviourParams_BTM_Base.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Managers/Axon_BehaviourParams_BTM_Continuous.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Managers/Axon_BehaviourParams_BTM_Parallel.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Managers/Axon_BehaviourParams_BTM_Priority.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Managers/Axon_BehaviourParams_BTM_Probability.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Managers/Axon_BehaviourParams_BTM_Reference.h"
+#include "Behaviour/BehaviourParamsTypes/BT/Managers/Axon_BehaviourParams_BTM_Sentinel.h"
 
 
 
@@ -441,102 +441,102 @@ Axon_BehaviourParams *Axon_BehaviourParams::ReadTreeFromChunkStream(Asura_Chunk_
     }
 }
 // match: 0x017F7CB0
-// stop: incomplete: factory switch over all behaviour parameter subclasses not yet reconstructed
-Axon_BehaviourParams *Axon_BehaviourParams::Create(const unsigned int uParamType, const unsigned int uBehaviourType)
-{
-    return NULL;
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+Axon_BehaviourParams *Axon_BehaviourParams::Create(const unsigned int uParamType, const unsigned int uBehaviourType) {
+    Axon_BehaviourParams *pxBehaviourParams = Project_Create(uParamType, uBehaviourType);
+    if (pxBehaviourParams != NULL)
+    {
+        return pxBehaviourParams;
+    }
+
+    switch (uParamType)
+    {
+        case AXON_BP_TYPE_BLANK: return new Axon_BehaviourParams(uBehaviourType);
+
+        case AXON_BP_TYPE_GS2_NODE: return new Axon_BehaviourParams_GS2Node(uBehaviourType);
+        case AXON_BP_TYPE_GS2_SPLINE: return new Axon_BehaviourParams_GS2Spline(uBehaviourType);
+        case AXON_BP_TYPE_GS2_ATTRACTOR_ENROUTE: return new Axon_BehaviourParams_GS2AttractorEnRoute(uBehaviourType);
+
+        case AXON_BP_TYPE_BTA_CHOOSE_NODE: return new Axon_BehaviourParams_BTA_ChooseNode(uBehaviourType);
+        case AXON_BP_TYPE_BTA_DBG_BREAKPOINT: return new Axon_BehaviourParams_BTA_Dbg_Breakpoint(uBehaviourType);
+        case AXON_BP_TYPE_BTA_DBG_OUTPUT_TO_ACTOR: return new Axon_BehaviourParams_BTA_Dbg_OutputToActor(uBehaviourType);
+        case AXON_BP_TYPE_BTA_DBG_OUTPUT_TO_LOG: return new Axon_BehaviourParams_BTA_Dbg_OutputToLog(uBehaviourType);
+        case AXON_BP_TYPE_BTA_EXIT_GAMESCENE: return new Axon_BehaviourParams_BTA_ExitGamescene(uBehaviourType);
+        case AXON_BP_TYPE_BTA_EXPR_SET_VARIABLE: return new Axon_BehaviourParams_BTA_ExprSetVariable(uBehaviourType);
+        case AXON_BP_TYPE_BTA_FOLLOW_ACTOR: return new Axon_BehaviourParams_BTA_FollowActor(uBehaviourType);
+        case AXON_BP_TYPE_BTA_IDLE: return new Axon_BehaviourParams_BTA_Idle(uBehaviourType);
+        case AXON_BP_TYPE_BTA_LEAVE_GS2_NODE: return new Axon_BehaviourParams_BTA_LeaveGS2Node(uBehaviourType);
+        case AXON_BP_TYPE_BTA_LOOK_AT: return new Axon_BehaviourParams_BTA_LookAt(uBehaviourType);
+        case AXON_BP_TYPE_BTA_MOVE_AWAY_FROM: return new Axon_BehaviourParams_BTA_MoveAwayFrom(uBehaviourType);
+        case AXON_BP_TYPE_BTA_MOVE_TO: return new Axon_BehaviourParams_BTA_MoveTo(uBehaviourType);
+        case AXON_BP_TYPE_BTA_PLAY_ANIM: return new Axon_BehaviourParams_BTA_PlayAnim(uBehaviourType);
+
+        case AXON_BP_TYPE_BTA_PLAY_DIALOGUE: return new Axon_BehaviourParams_BTA_PlayDialogue(uBehaviourType);
+
+        case AXON_BP_TYPE_BTA_PLAY_MOVE: return new Axon_BehaviourParams_BTA_PlayMove(uBehaviourType);
+        case AXON_BP_TYPE_BTA_PLAY_SOUND_EVENT: return new Axon_BehaviourParams_BTA_PlaySoundEvent(uBehaviourType);
+        case AXON_BP_TYPE_BTA_SET_VARIABLE: return new Axon_BehaviourParams_BTA_SetVariable(uBehaviourType);
+        case AXON_BP_TYPE_BTA_TURN_TO: return new Axon_BehaviourParams_BTA_TurnTo(uBehaviourType);
+        case AXON_BP_TYPE_BTA_USE_COVERPOINT: return new Axon_BehaviourParams_BTA_UseCoverpoint(uBehaviourType);
+        case AXON_BP_TYPE_BTA_USE_GS2: return new Axon_BehaviourParams_BTA_UseGS2(uBehaviourType);
+        case AXON_BP_TYPE_BTA_USE_GUARD_ZONE: return new Axon_BehaviourParams_BTA_UseGuardZone(uBehaviourType);
+        case AXON_BP_TYPE_BTA_WANDER: return new Axon_BehaviourParams_BTA_Wander(uBehaviourType);
+        case AXON_BP_TYPE_BTA_TELEPORT_TO: return new Axon_BehaviourParams_BTA_TeleportTo(uBehaviourType);
+
+        case AXON_BP_TYPE_BTC_AND: return new Axon_BehaviourParams_BTC_AND(uBehaviourType);
+        case AXON_BP_TYPE_BTC_CAN_CHOOSE_NODE: return new Axon_BehaviourParams_BTC_CanChooseNode(uBehaviourType);
+        case AXON_BP_TYPE_BTC_CAN_PATHFIND_BETWEEN: return new Axon_BehaviourParams_BTC_CanPathfindBetween(uBehaviourType);
+        case AXON_BP_TYPE_BTC_CAN_PLAY_MOVE: return new Axon_BehaviourParams_BTC_CanPlayMove(uBehaviourType);
+        case AXON_BP_TYPE_BTC_CAN_SEE: return new Axon_BehaviourParams_BTC_CanSee(uBehaviourType);
+        case AXON_BP_TYPE_BTC_CONDITION: return new Axon_BehaviourParams_BTC_Condition(uBehaviourType);
+        case AXON_BP_TYPE_BTC_EXPR_CONDITION: return new Axon_BehaviourParams_BTC_ExprCondition(uBehaviourType);
+        case AXON_BP_TYPE_BTC_FALSE: return new Axon_BehaviourParams_BTC_False(uBehaviourType);
+        case AXON_BP_TYPE_BTC_HAS_THREAT: return new Axon_BehaviourParams_BTC_HasThreat(uBehaviourType);
+        case AXON_BP_TYPE_BTC_HEALTH_CHECK: return new Axon_BehaviourParams_BTC_HealthCheck(uBehaviourType);
+        case AXON_BP_TYPE_BTC_LOF_CHECK: return new Axon_BehaviourParams_BTC_LOFCheck(uBehaviourType);
+        case AXON_BP_TYPE_BTC_LOOK_DIRECTION_CHECK: return new Axon_BehaviourParams_BTC_LookDirectionCheck(uBehaviourType);
+        case AXON_BP_TYPE_BTC_LOS_CHECK: return new Axon_BehaviourParams_BTC_LOSCheck(uBehaviourType);
+        case AXON_BP_TYPE_BTC_NOT: return new Axon_BehaviourParams_BTC_NOT(uBehaviourType);
+        case AXON_BP_TYPE_BTC_OR: return new Axon_BehaviourParams_BTC_OR(uBehaviourType);
+        case AXON_BP_TYPE_BTC_ORIENTATION_CHECK: return new Axon_BehaviourParams_BTC_OrientationCheck(uBehaviourType);
+        case AXON_BP_TYPE_BTC_PHYSICS_CHECK: return new Axon_BehaviourParams_BTC_PhysicsCheck(uBehaviourType);
+        case AXON_BP_TYPE_BTC_PLAYING_MOVE: return new Axon_BehaviourParams_BTC_PlayingMove(uBehaviourType);
+        case AXON_BP_TYPE_BTC_PROVIDES_COVER_FROM: return new Axon_BehaviourParams_BTC_ProvidesCoverFrom(uBehaviourType);
+        case AXON_BP_TYPE_BTC_RANGE_CHECK: return new Axon_BehaviourParams_BTC_RangeCheck(uBehaviourType);
+        case AXON_BP_TYPE_BTC_TRUE: return new Axon_BehaviourParams_BTC_True(uBehaviourType);
+        case AXON_BP_TYPE_BTC_WAYPOINT_ZONE_CHECK: return new Axon_BehaviourParams_BTC_WaypointZoneCheck(uBehaviourType);
+
+        case AXON_BP_TYPE_BTD_ALWAYS_FAIL: return new Axon_BehaviourParams_BTD_AlwaysFail(uBehaviourType);
+        case AXON_BP_TYPE_BTD_ALWAYS_SUCCEED: return new Axon_BehaviourParams_BTD_AlwaysSucceed(uBehaviourType);
+        case AXON_BP_TYPE_BTD_BLACKBOARD: return new Axon_BehaviourParams_BTD_Blackboard(uBehaviourType);
+        case AXON_BP_TYPE_BTD_DBG_BREAKPOINT: return new Axon_BehaviourParams_BTD_Dbg_Breakpoint(uBehaviourType);
+        case AXON_BP_TYPE_BTD_DBG_OUTPUT_TO_ACTOR: return new Axon_BehaviourParams_BTD_Dbg_OutputToActor(uBehaviourType);
+        case AXON_BP_TYPE_BTD_DBG_OUTPUT_TO_LOG: return new Axon_BehaviourParams_BTD_Dbg_OutputToLog(uBehaviourType);
+        case AXON_BP_TYPE_BTD_EXPR_SET_VARIABLE: return new Axon_BehaviourParams_BTD_ExprSetVariable(uBehaviourType);
+        case AXON_BP_TYPE_BTD_LOCK_NODE: return new Axon_BehaviourParams_BTD_LockNode(uBehaviourType);
+        case AXON_BP_TYPE_BTD_LOOP: return new Axon_BehaviourParams_BTD_Loop(uBehaviourType);
+        case AXON_BP_TYPE_BTD_MODIFY_PATH_FIND: return new Axon_BehaviourParams_BTD_ModifyPathFind(uBehaviourType);
+        case AXON_BP_TYPE_BTD_SEND_MESSAGES: return new Axon_BehaviourParams_BTD_SendMessages(uBehaviourType);
+        case AXON_BP_TYPE_BTD_SET_VARIABLE: return new Axon_BehaviourParams_BTD_SetVariable(uBehaviourType);
+        case AXON_BP_TYPE_BTD_SPEED: return new Axon_BehaviourParams_BTD_Speed(uBehaviourType);
+        case AXON_BP_TYPE_BTD_STOPWATCH: return new Axon_BehaviourParams_BTD_Stopwatch(uBehaviourType);
+        case AXON_BP_TYPE_BTD_TIMER: return new Axon_BehaviourParams_BTD_Timer(uBehaviourType);
+        case AXON_BP_TYPE_BTD_TIMER_FILTER: return new Axon_BehaviourParams_BTD_TimerFilter(uBehaviourType);
+
+        case AXON_BP_TYPE_BTM_CONTINUOUS: return new Axon_BehaviourParams_BTM_Continuous(uBehaviourType);
+        case AXON_BP_TYPE_BTM_PARALLEL: return new Axon_BehaviourParams_BTM_Parallel(uBehaviourType);
+        case AXON_BP_TYPE_BTM_PROBABILITY: return new Axon_BehaviourParams_BTM_Probability(uBehaviourType);
+        case AXON_BP_TYPE_BTM_REFERENCE: return new Axon_BehaviourParams_BTM_Reference(uBehaviourType);
+        case AXON_BP_TYPE_BTM_SENTINEL: return new Axon_BehaviourParams_BTM_Sentinel(uBehaviourType);
+        case AXON_BP_TYPE_BTM_SERIAL: return new Axon_BehaviourParams_BTM_Serial(uBehaviourType);
+
+        default:
+        {
+            ASURA_ASSERT(false, "Axon_BehaviourParams::Create - could not create behaviour parameters");
+            return NULL;
+        }
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x017F9F00
 void Axon_BehaviourParams::LinkChild(Axon_BehaviourParams *pxBehaviourParams)
 {
@@ -617,201 +617,201 @@ Axon_BehaviourParams *Axon_BehaviourParams::GetParentWithType(const unsigned int
     return m_pxParent->GetParentWithType(uParamsType);
 }
 // match: 0x017FA230
-// stop: incomplete: chunk-versioned field reads (v0..v8) and asserts not yet reconstructed
 void Axon_BehaviourParams::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
+    unsigned int uVersion;
+    xStream >> uVersion;
+
+    if (uVersion > uCURRENT_CHUNK_VERSION)
+    {
+        ASURA_ASSERTF(false, "Axon_BehaviourParams::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
+        return;
+    }
+
+
+
+    if (uVersion == 8)
+    {
+        xStream >> m_uPerTreeUniqueID;
+        xStream >> m_bEnabled;
+        xStream >> m_bRequestUpdateOnFinish;
+
+
+
+
+
+
+
+        Asura_String xString;
+        xStream >> xString;
+        xStream >> xString;
+        bool bDummy;
+        xStream >> bDummy;
+        unsigned int uDummy;
+        xStream >> uDummy;
+
+    }
+    else if (uVersion == 7)
+    {
+        xStream >> m_uPerTreeUniqueID;
+        xStream >> m_bEnabled;
+
+
+
+
+
+
+
+        Asura_String xString;
+        xStream >> xString;
+        xStream >> xString;
+        bool bDummy;
+        xStream >> bDummy;
+        unsigned int uDummy;
+        xStream >> uDummy;
+
+    }
+    else if (uVersion == 6)
+    {
+        xStream >> m_uPerTreeUniqueID;
+        xStream >> m_bEnabled;
+
+
+
+
+
+
+
+
+
+
+
+        Asura_String xString;
+        xStream >> xString;
+        xStream >> xString;
+        bool bDummy;
+        xStream >> bDummy;
+        unsigned int uDummy;
+        xStream >> uDummy;
+        xStream >> uDummy;
+        int iDummy;
+        xStream >> iDummy;
+
+    }
+    else if (uVersion == 5)
+    {
+        xStream >> m_uPerTreeUniqueID;
+        xStream >> m_bEnabled;
+
+
+
+
+
+
+        Asura_String xString;
+        xStream >> xString;
+        xStream >> xString;
+        bool bDummy;
+        xStream >> bDummy;
+
+    }
+    else if (uVersion == 4)
+    {
+        xStream >> m_uPerTreeUniqueID;
+
+
+
+
+
+
+        Asura_String xString;
+        xStream >> xString;
+        xStream >> xString;
+        bool bDummy;
+        xStream >> bDummy;
+
+    }
+    else if (uVersion == 3)
+    {
+        xStream >> m_uPerTreeUniqueID;
+
+
+
+
+
+        Asura_String xString;
+        bool bDummy;
+        xStream >> xString;
+        xStream >> bDummy;
+
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    else
+    {
+        ASURA_ASSERTF(false, "Axon_BehaviourParams::ReadFromChunkStream - version %u is only supported in tools", uVersion);
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x017FA890
 void Axon_BehaviourParams::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {

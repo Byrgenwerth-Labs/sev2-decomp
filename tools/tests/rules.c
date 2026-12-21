@@ -597,6 +597,72 @@ static int test_bodies(void) {
     return 0;
 }
 
+/* ---- an overlay: a planned edit checked before it is written; the class keys' lines ---------------------------- */
+
+static int test_overlay(void) {
+    static const Src S[] = {
+        {"ov.cpp", "\n"                                    /* 1: the annotation's line in the overlay */
+                   "void Foo::Bar(int iCount, int iWrong)\n" /* 2: R7 warning once annotated */
+                   "{\n"                                     /* 3 */
+                   "    int iTotal = iCount;\n"              /* 4 */
+                   "    Use(iTotal, iWrong);\n"              /* 5 */
+                   "}\n"                                     /* 6 */
+                   "\n"                                      /* 7 */
+                   "template <class T>\n"                    /* 8 */
+                   "class Holder {\n"                        /* 9: its class key's line */
+                   "    struct Inner { int m; };\n"          /* 10 */
+                   "};\n"},
+    };
+    RulesResult r;
+    REQUIRE(run_case("overlay", S, COUNTOF(S), &r));
+    NOTHING(&r, "ov.cpp", 2, "R7"); /* not annotated on disk: no PDB address to check the names against */
+    rules_result_free(&r);
+
+    char *root = path_join(g_tmp, "overlay");
+    char *file = path_join(root, "src\\ov.cpp");
+    char *pdb = path_join(g_tmp, "pdb");
+    static const char planned[] = "// match: 0x00401000\n"
+                                  "void Foo::Bar(int iCount, int iWrong)\n"
+                                  "{\n"
+                                  "    int iTotal = iCount;\n"
+                                  "    Use(iTotal, iWrong);\n"
+                                  "}\n";
+    RulesOverlay ov = {file, planned, sizeof planned - 1};
+    RulesOptions opt = {root, pdb, false, &ov, 1};
+    const char *paths[] = {file};
+    REQUIRE(rules_check(&opt, paths, 1, &r));
+    EXPECT(&r, "ov.cpp", 2, "R7", W);
+    bool at_va = false;
+    for (size_t i = 0; i < r.findings.len; i++) {
+        const RulesFinding *f = &r.findings.data[i];
+        if (strcmp(f->rule, "R7") == 0 && f->line == 2 && f->func_va == 0x00401000) at_va = true;
+    }
+    CHECK(at_va);
+    rules_result_free(&r);
+    /* the disk is untouched */
+    char *text = NULL;
+    size_t len = 0;
+    REQUIRE(fs_read_text(file, &text, &len, NULL));
+    CHECK(len == strlen(S[0].text) && memcmp(text, S[0].text, len) == 0);
+    free(text);
+
+    char *src = path_join(root, "src");
+    RulesTypeDefVec defs = {0};
+    REQUIRE(rules_scan_types(root, src, &defs));
+    bool holder = false, inner = false;
+    for (size_t i = 0; i < defs.len; i++) {
+        if (strcmp(defs.data[i].name, "Holder") == 0) holder = defs.data[i].line == 9 && defs.data[i].templated;
+        if (strcmp(defs.data[i].name, "Holder::Inner") == 0) inner = defs.data[i].line == 10;
+    }
+    CHECK(holder && inner);
+    rules_typedefs_free(&defs);
+    free(src);
+    free(pdb);
+    free(file);
+    free(root);
+    return 0;
+}
+
 /* ---- extents --------------------------------------------------------------------------------------------------- */
 
 static int test_extents(void) {
@@ -729,6 +795,7 @@ static int run(int argc, char **argv) {
     rc |= test_members();
     rc |= test_annotations();
     rc |= test_bodies();
+    rc |= test_overlay();
     rc |= test_extents();
     rc |= test_no_pdb();
 
