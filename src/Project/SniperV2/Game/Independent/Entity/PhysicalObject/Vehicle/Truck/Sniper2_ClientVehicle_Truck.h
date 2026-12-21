@@ -58,11 +58,13 @@ public:
     void SetTargetTurnDirection(Asura_Vector_3 &);
     const Asura_Vector_3 &GetTargetTurnDirection() const;
     void SetVelocity(Asura_Vector_3 &);
-    const Asura_Vector_3 &GetVelocityVector() const;
+    // match: 0x017D24C0
+    const Asura_Vector_3 &GetVelocityVector() const { return m_xVelocity; }
     void SetMovementAngle(float);
     // match: 0x015EB190
     virtual float GetMovementAngle() const { return m_fMovementAngle; }
-    void StopTruckSounds();
+    // match: 0x017D2BD0
+    void StopTruckSounds() { m_bStopTruckSounds = true; }
     virtual unsigned int GetPassengerFlinchBPHash(Sniper2_ClientEntity_Actor &xActor);
     // match: 0x015EB1D0
     virtual bool GetCanGenerateShake() const { return true; }
