@@ -7,6 +7,7 @@ class Asura_Vector_2;
 class Axon_Project_Brain;
 
 // guess: Sniper2_Behaviour_BTA_FindPositionBehindNode: out-of-line functions in Sniper2_Behaviour_BTA_FindPositionBehindNode.cpp (6)
+// vtable: 0x019CC270
 // pdbx: 0x17329, 72 bytes, vtable 0x019CC270
 class Sniper2_Behaviour_BTA_FindPositionBehindNode : public Axon_Behaviour_BTA_Base {
 public:
@@ -23,5 +24,5 @@ private:
     /* 0x003C */ Axon_Project_Brain &m_xProjectBrain;
     /* 0x0040 */ unsigned int m_uNodeGuid;
     /* 0x0044 */ float m_fDistance;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };
