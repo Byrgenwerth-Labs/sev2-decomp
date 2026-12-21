@@ -538,3 +538,49 @@ inline bool Asura_Camera::IsCameraActive(unsigned int uCameraIndex)
 {
     return s_axCameraStorage[uCameraIndex].m_bIsActive;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00E70450
+inline bool Asura_Camera::IsSphereInFrustum(const Asura_Vector_3 &xCentre, const float fRadius)
+{
+    Asura_Vector_3 xViewSpacePos = Asura_Camera::GetOrientation()->ApplyTranspose(xCentre - *Asura_Camera::GetPosition());
+
+
+    if (xViewSpacePos.z + fRadius >= 0.0f) {
+
+        const float fZ = fRadius * s_pxCurrentCamera->m_fOneOverCosHalfFovX;
+        const float fR = xViewSpacePos.z * s_pxCurrentCamera->m_fTanHalfFovX;
+
+
+        if (Asura_Maths::Abs(xViewSpacePos.x) <= fZ + fR) {
+
+            const float fZ2 = fR * s_pxCurrentCamera->m_fYOverXAspectRatio;
+
+            const float fR2 = fRadius * s_pxCurrentCamera->m_fOneOverCosHalfFovY;
+
+
+            if (Asura_Maths::Abs(xViewSpacePos.y) <= fR2 + fZ2) {
+
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
