@@ -368,24 +368,24 @@ private:
     /* 0x0004 */ Asura_Physics_RagdollList *m_pxNext;
 };
 
-// guess: Asura_Physics_Ragdoll_ObjectIterator: out-of-line functions in Asura_Physics_Ragdoll.cpp (7)
-// pdbx: 0x1CF99, 12 bytes
-class Asura_Physics_Ragdoll_ObjectIterator {
-public:
-    Asura_Physics_Ragdoll_ObjectIterator(Asura_Physics_Island_RagdollNode *const pxRagdollNode, const unsigned int uIndex);
-    Asura_Physics_Ragdoll_ObjectIterator(const Asura_Physics_Ragdoll_ObjectIterator &xOther);
-    Asura_Physics_Ragdoll_ObjectIterator &operator++();
-    void NextRagdoll();
-    bool IsIterating() const;
-    Asura_Physics_Ragdoll_CollisionObject &GetData();
-    const Asura_Physics_Ragdoll_CollisionObject &GetData() const;
-    Asura_Physics_Ragdoll *GetRagdoll();
-    const Asura_Physics_Ragdoll *GetRagdoll() const;
-private:
-    /* 0x0000 */ Asura_Physics_Island_RagdollNode *m_pxRagdollNode;
-    /* 0x0004 */ unsigned int m_uIndex;
-    /* 0x0008 */ unsigned int m_uIndexMax;
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // guess: Asura_Physics_Ragdoll_ObjectPolygonFunctor: out-of-line functions in Asura_Physics_Ragdoll.cpp (3)
 // pdbx: 0x1CF83, 32 bytes
