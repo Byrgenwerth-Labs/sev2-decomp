@@ -365,9 +365,15 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Con
 {
     Asura_AnimationAttachment_ClientContainerInstance *pxContainerAttach = static_cast<Asura_AnimationAttachment_ClientContainerInstance *>(m_pxAnimAttachment);
     if (pxContainerAttach) {
+
+
         Asura_Container_InputState xState(pxContainerAttach->GetInputState());
+
+
         ASURA_ASSERTF(uInputIndex < xState.GetNumInputs(), "Invalid input index %u, container (0x%08x) only has %u inputs", uInputIndex, pxContainerAttach->GetContainerHash(), xState.GetNumInputs());
+
         if (uInputIndex < xState.GetNumInputs()) {
+
             xState.SetStateHash(uInputIndex, uStateID);
             pxContainerAttach->ChangeState(xState);
         }
@@ -379,43 +385,37 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Con
 
 
 
-
-
-
-
-
 // match: 0x00E1FD70
-Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Skin::Asura_PhysicalObject_Attachment_Skin(const unsigned int uID, const Asura_Blueprint *pxBlueprint, Asura_PhysicalObject_AttachmentManager &xManager)
-    : Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment(uID, pxBlueprint, xManager), m_pxAnimation(NULL)
+Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Skin::Asura_PhysicalObject_Attachment_Skin(const unsigned int uID, const Asura_Blueprint *pxBlueprint, Asura_PhysicalObject_AttachmentManager &xManager) : PARENT(uID, pxBlueprint, xManager), m_pxAnimation(NULL)
 {
+
     unsigned int uSkinID = pxBlueprint->GetParameterAsHash(0x35E57D, ASURA_HASH_ID_UNSET);
 
     if (uSkinID == ASURA_HASH_ID_UNSET) {
+
+
+
         Asura_Collection_Vector<unsigned int> xSkinIDs;
         if (pxBlueprint->EnumerateParamsIntoCollection(0x35E57D, 2, xSkinIDs) > 0) {
+
             const unsigned int uIndex = Asura_Random::GetSeededIntU(0, xSkinIDs.GetSize() - 1);
             uSkinID = xSkinIDs[uIndex];
         }
     }
 
+
+
+
     ASURA_ASSERTF((uSkinID != ASURA_HASH_ID_UNSET), "BLUEPRINT ERROR: Failed to find HashID 'Skin' in specified attachment-blueprint. %0X", pxBlueprint->GetHashID());
 
+
     if (uSkinID != ASURA_HASH_ID_UNSET) {
+
         m_pxAnimation = new Asura_Animation(uSkinID);
         m_pxAnimAttachment = new Asura_AnimationAttachment_Animation(m_pxAnimation, false);
         m_pxAnimAttachment->SetID(uID);
     }
 }
-
-
-
-
-
-
-
-
-
-
 // match: 0x00E200A0
 Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Skin::~Asura_PhysicalObject_Attachment_Skin()
 {
@@ -438,31 +438,31 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_Ski
 
 
 
+
 // match: 0x00E20230
-Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_SkinElement::Asura_PhysicalObject_Attachment_SkinElement(const unsigned int uID, const Asura_Blueprint *pxBlueprint, Asura_PhysicalObject_AttachmentManager &xManager)
-    : Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment(uID, pxBlueprint, xManager)
+Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_SkinElement::Asura_PhysicalObject_Attachment_SkinElement(const unsigned int uID, const Asura_Blueprint *pxBlueprint, Asura_PhysicalObject_AttachmentManager &xManager) : PARENT(uID, pxBlueprint, xManager)
 {
+
     m_iElementID = pxBlueprint->GetParameterAsInt(0xD2482DF, -1);
 
     if (m_iElementID == -1) {
+
+
+
         Asura_Collection_Vector<int> xSkinElementIDs;
         if (pxBlueprint->EnumerateParamsIntoCollection(0xD2482DF, 2, xSkinElementIDs) > 0) {
+
             const unsigned int uIndex = Asura_Random::GetSeededIntU(0, xSkinElementIDs.GetSize() - 1);
             m_iElementID = xSkinElementIDs[uIndex];
         }
     }
 
+
+
+
     ASURA_ASSERTF((m_iElementID != -1), "BLUEPRINT ERROR: Failed to find HashID 'SkinElement' in specified attachment-blueprint. %0X", pxBlueprint->GetHashID());
+
 }
-
-
-
-
-
-
-
-
-
 // match: 0x00E204C0
 bool Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment_SkinElement::Link(unsigned int uAttachToLinkTo)
 {
