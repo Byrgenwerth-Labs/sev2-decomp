@@ -110,7 +110,7 @@ private:
     };
 };
 
-// pdbx: 0x4B12, 60 bytes, vtable 0x01A13E20
+// vtable: 0x01A13E20
 class Axon_LinkTraverser_Standard : public Axon_LinkTraverser {
 public:
     typedef Axon_LinkTraverser PARENT;
@@ -136,7 +136,7 @@ protected:
     /* 0x0030 */ Asura_Vector_3 m_xVelocity;
 };
 
-// pdbx: 0x4B31, 20 bytes, vtable 0x01A13ED8
+// vtable: 0x01A13ED8
 class Axon_LinkTraverser_GS2 : public Axon_LinkTraverser {
 public:
     typedef Axon_LinkTraverser PARENT;
@@ -173,8 +173,6 @@ private:
     /* 0x0080 */ T1 m_xStandardLinkTraverser;
     /* 0x00BC */ T2 m_xGS2LinkTraverser;
 };
-
-
 
 
 

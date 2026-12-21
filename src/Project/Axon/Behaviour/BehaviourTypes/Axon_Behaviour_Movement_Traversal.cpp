@@ -118,8 +118,8 @@ void Axon_LinkTraverser_Standard::UpdateStuckDetection(const float fTimeslice)
         m_fStuckDetectionScore = 0.0f;
 
         return;
-    } else { } // RULE-EXCEPTION: R17, the original's empty else block advances the target's $LN label base
-    m_fStuckDetectionScore = m_fStuckDetectionScore + fTimeslice;
+    } else { } // RULE-EXCEPTION: R17, the original's empty else (no line entry at L121); without it match.exe --diff gives CRC, $LN base +1
+    m_fStuckDetectionScore += fTimeslice;
     if (m_fStuckDetectionScore > dbg_fTriggerStuckScore) {
 
         SetStuck(true);
@@ -166,7 +166,7 @@ void Axon_LinkTraverser_Standard::RenderDebugInfo(Asura_Vector_2 &xTextPos) cons
     Asura_Vector_3 xOutputPos(m_xNearestPointOnPath);
     if (Asura_Camera::ProjectWorldCoordsToScreenSpace(xOutputPos, true) && xOutputPos.z > 0.0f) {
 
-        Asura_DebugLineRender::AddSphere(m_xNearestPointOnPath, 0.300000012f, 0xFFFFFFFF, 3u, 2u);
+        Asura_DebugLineRender::AddSphere(m_xNearestPointOnPath, 0.3f, 0xFFFFFFFF, 3u, 2u);
 
         Asura_Font_System::Print(xOutputPos.x, xOutputPos.y, 0.5f, 0xFFFFFFFF, 4u, "Path Position");
     }
@@ -174,7 +174,7 @@ void Axon_LinkTraverser_Standard::RenderDebugInfo(Asura_Vector_2 &xTextPos) cons
     xOutputPos = m_xFollowPoint;
     if (Asura_Camera::ProjectWorldCoordsToScreenSpace(xOutputPos, true) && xOutputPos.z > 0.0f) {
 
-        Asura_DebugLineRender::AddSphere(m_xFollowPoint, 0.300000012f, 0xFFFFFFFF, 3u, 2u);
+        Asura_DebugLineRender::AddSphere(m_xFollowPoint, 0.3f, 0xFFFFFFFF, 3u, 2u);
 
         Asura_Font_System::Print(xOutputPos.x, xOutputPos.y, 0.5f, 0xFFFFFFFF, 4u, "Follow Point");
     }
@@ -282,7 +282,7 @@ void Axon_LinkTraverser_Standard::UpdateFollowPoint()
             m_xFollowPoint = GetMovement().GetCurrentPathPoint()->Next()->Data().m_xPosition;
 
             return;
-        } else { } // RULE-EXCEPTION: R17, the original's empty else block advances the target's $LN label base
+        } else { } // RULE-EXCEPTION: R17, the original's empty else (no line entry at L285); without it match.exe --diff gives CRC, $LN base +1
         m_xFollowPoint = xOwnerPosition;
     }
 
@@ -305,7 +305,7 @@ void Axon_LinkTraverser_Standard::ApplyVelocity()
         Asura_Matrix_3x3 xOrientM;
         GetBrain().GetOrientation(xOrientM);
         Asura_Vector_3 xPlaneVelocity;
-        Asura_Maths::ResolveToPlane<Asura_Vector_3>(xOrientM.GetColumn1().operator-(), m_xVelocity, xPlaneVelocity);
+        Asura_Maths::ResolveToPlane<Asura_Vector_3>(-xOrientM.GetColumn1(), m_xVelocity, xPlaneVelocity);
         GetBrain().SetOrientation(xPlaneVelocity, Axon_Brain::SetParams(false, 1u));
 
         GetBrain().SetLookDirection(m_xVelocity, Axon_Brain::SetParams(false, 1u));
@@ -377,7 +377,7 @@ bool Axon_LinkTraverser_GS2::ShouldStart()
     if (Axon_LinkTraverser::ShouldStart()) {
 
         return true;
-    } else { } // RULE-EXCEPTION: R17, the original's empty else block advances the target's $LN label base
+    } else { } // RULE-EXCEPTION: R17, the original's empty else (no line entry at L380..381); without it match.exe --diff gives CRC, $LN base +1
 
     GetMovement().GetCurrentPathPoint();
 
@@ -443,7 +443,7 @@ void Axon_LinkTraverser_GS2::UseGS2Node(const Asura_ServerNode_GS2Node *pxStartG
         pxGS2Behaviour = static_cast<Axon_Behaviour_GS2Actor *>(GetMovement().CreateChildWithType(AXON_BEHAVIOUR_TYPE_GS2_ACTOR, NULL, true));
         if (pxGS2Behaviour != NULL) {
 
-            Asura_Message *pxMessage = Asura_Network::CreateMessage(105, 8u, 0, NULL);
+            Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_AXON_GS2_USE_NODE, sizeof(Axon_Msg_GS2_Use_Node), 0, NULL);
             if (pxMessage != NULL) {
 
                 Axon_Msg_GS2_Use_Node *pxData = static_cast<Axon_Msg_GS2_Use_Node *>(pxMessage->GetData());
@@ -467,7 +467,7 @@ Asura_ServerNode_GS2Node *Axon_LinkTraverser_GS2::GetGS2NodeFromWaypointID(unsig
 
         Asura_ServerNode_GS2Node *pxStartGS2Node = NULL;
 
-        for (int i = 0; i < iNumGuids; i = i + 1) {
+        for (int i = 0; i < iNumGuids; ++i) {
 
             pxStartGS2Node = Asura_ServerNode_GS2Node::FindEntity(puGuids[i]);
 
