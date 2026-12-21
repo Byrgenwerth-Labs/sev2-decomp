@@ -31,20 +31,20 @@ const char *Axon_Behaviour_BTC_RangeCheck::s_aszRangeCheckShapeStrings[2] = {
 
 
 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0183F100
 // Axon_Behaviour_BTC_RangeCheck::Axon_Behaviour_BTC_RangeCheck
 Axon_Behaviour_BTC_RangeCheck::Axon_Behaviour_BTC_RangeCheck(Axon_Brain &xBrain)
@@ -84,7 +84,7 @@ void Axon_Behaviour_BTC_RangeCheck::ReadFromChunkStream(Asura_Chunk_Stream &xStr
         xMetaValue.ReadFromChunkStream(xStream);
     }
     else if (uVersion == 1) {
- 
+
         Axon_MetaValue xMetaValue;
         xMetaValue.ReadFromChunkStream(xStream);
         int iMode;
@@ -105,7 +105,7 @@ void Axon_Behaviour_BTC_RangeCheck::ReadFromChunkStream(Asura_Chunk_Stream &xStr
     else if (uVersion == 0) {
         unsigned int uCheckObjectGuid;
         int iMode;
- 
+
         xStream >> uCheckObjectGuid;
 
 
@@ -130,7 +130,7 @@ void Axon_Behaviour_BTC_RangeCheck::WriteToChunkStream(Asura_Chunk_Stream &xStre
 
     PARENT::WriteToChunkStream(xStream);
 }
- 
+
 // match: 0x0183F7E0
 void Axon_Behaviour_BTC_RangeCheck::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 {

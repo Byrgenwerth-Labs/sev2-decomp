@@ -7,26 +7,26 @@
 #include "AI/Sniper2_Nav_Types.h"
 #include "AI/Asura_Nav_Types.h"
 #include "Behaviour/Sniper2_BehaviourParam_Types.h"
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x014A4A40
 // Sniper2_Behaviour_BTC_CanChoosePosition::Sniper2_Behaviour_BTC_CanChoosePosition
 Sniper2_Behaviour_BTC_CanChoosePosition::Sniper2_Behaviour_BTC_CanChoosePosition(Axon_Brain &xBrain)

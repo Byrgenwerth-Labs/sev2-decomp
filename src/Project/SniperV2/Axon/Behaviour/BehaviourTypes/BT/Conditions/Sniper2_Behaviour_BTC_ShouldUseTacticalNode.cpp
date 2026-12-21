@@ -4,24 +4,24 @@
 #include "Rendering/Asura_Font_System.h"
 #include "Core/BrainTypes/Axon_Project_Brain.h"
 #include "Behaviour/Axon_BehaviourParams.h"
- 
 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x014A7580
 // Sniper2_Behaviour_BTC_ShouldUseTacticalNode::Sniper2_Behaviour_BTC_ShouldUseTacticalNode
 Sniper2_Behaviour_BTC_ShouldUseTacticalNode::Sniper2_Behaviour_BTC_ShouldUseTacticalNode(Axon_Brain &xBrain)
