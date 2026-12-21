@@ -1918,33 +1918,33 @@ void Asura_Dynamic_Music_System::FinishedWithCurrentTrigger()
 // match: 0x011A46E0
 void Asura_Dynamic_Music_System::CheckForImmediateStopTrigger()
 {
-    Asura_Dynamic_Music_Trigger_Data *pxData;
-    const Asura_Dynamic_Music_ActiveTrigger *pxActiveTrigger;
+
+
+
     if (s_xActiveTriggerList.GetNumEntries() != 1) {
+
+
         return;
     }
-    pxActiveTrigger = s_xActiveTriggerList.GetHeadObject();
-    pxData = Asura_Dynamic_Music_System::GetTriggerDataByHash(pxActiveTrigger->m_uTriggerHash);
-    if (pxData != NULL && pxData->m_eType == DYNAMIC_MUSIC_TRIGGER_STOP && !pxData->m_bQueue) {
-        if (0.0500000007f > pxData->TriggerData.m_pxStop->GetVolumeAtTime(0.0500000007f)) {
-            if (pxData->m_uMixerPresetToQueue != 0u && pxData->m_fMixerQueueTime == 0.0f) {
-                Asura_Sound_Mixer_System::QueuePreset(pxData->m_uMixerPresetToQueue, -1.0f);
-            }
-            if (pxData->m_uMixerPresetToUnqueue != 0u) {
-                Asura_Sound_Mixer_System::UnqueuePreset(pxData->m_uMixerPresetToUnqueue, -1.0f);
-            }
-            Asura_Dynamic_Music_System::Stop();
+
+    const Asura_Dynamic_Music_ActiveTrigger *pxActiveTrigger = s_xActiveTriggerList.GetHeadObject();
+
+    Asura_Dynamic_Music_Trigger_Data *pxData = GetTriggerDataByHash(pxActiveTrigger->m_uTriggerHash);
+
+
+
+    if (pxData && pxData->m_eType == DYNAMIC_MUSIC_TRIGGER_STOP && !pxData->m_bQueue && 0.0500000007f > pxData->TriggerData.m_pxStop->GetVolumeAtTime(0.0500000007f)) {
+
+        if (pxData->m_uMixerPresetToQueue != 0u && pxData->m_fMixerQueueTime == 0.0f) {
+
+            Asura_Sound_Mixer_System::QueuePreset(pxData->m_uMixerPresetToQueue, -1.0f);
         }
+        if (pxData->m_uMixerPresetToUnqueue != 0u) {
+
+            Asura_Sound_Mixer_System::UnqueuePreset(pxData->m_uMixerPresetToUnqueue, -1.0f);
+        }
+        Stop();
     }
-
-
-
-
-
-
-
-
-
 }
 
 // match: 0x011A4830
@@ -2495,15 +2495,15 @@ int Asura_Dynamic_Music_System::GetNumberOfTracks()
 // match: 0x011A6270
 Asura_Dynamic_Music_TrackData *Asura_Dynamic_Music_System::GetTrackByIndex(const int iIndex)
 {
-    if (iIndex >= 0) {
-        if (iIndex >= s_xTracks.GetNumEntries()) {
-            ASURA_ASSERT(false, "Trying to retrieve an invalid track from the dynamic music system");
-            return NULL;
-        }
-        s_xTracks.GetEntryByIndex(iIndex);
+    if (iIndex < 0 || iIndex >= s_xTracks.GetNumEntries()) {
+
+        ASURA_ASSERT(false, "Trying to retrieve an invalid track from the dynamic music system");
+        return NULL;
     }
     return s_xTracks.GetEntryByIndex(iIndex);
 }
+
+
 // match: 0x011A6340
 Asura_Dynamic_Music_TrackData *Asura_Dynamic_Music_System::GetTrackByHash(unsigned int uNameHash)
 {
@@ -2550,14 +2550,14 @@ Asura_Dynamic_Music_TrackData *Asura_Dynamic_Music_System::CreateNewTrack()
 // match: 0x011A6750
 void Asura_Dynamic_Music_System::DeleteTrack(unsigned int uNameHash)
 {
-    Asura_Dynamic_Music_TrackData *pxTrack;
-    Asura_Dynamic_Music_System::Stop();
-    pxTrack = Asura_Dynamic_Music_System::GetTrackByHash(uNameHash);
-    if (pxTrack != NULL) {
+    Stop();
+
+    Asura_Dynamic_Music_TrackData *pxTrack = GetTrackByHash(uNameHash);
+
+    if (pxTrack) {
+
         s_xTracks.RemoveFromList(pxTrack);
-        if (pxTrack != NULL) {
-            return;
-        }
+        delete pxTrack;
     }
 }
 // match: 0x011A6810
@@ -2612,92 +2612,92 @@ void Asura_Dynamic_Music_System::SetLayerName(const int iIndex, Asura_String xSt
 // match: 0x011A6A60
 bool Asura_Dynamic_Music_System::ActivateTrigger(unsigned int uTriggerHash, const Asura_ServerEntity_DynamicMusicTrigger *pxTriggeringEntity)
 {
-    Asura_Dynamic_Music_Trigger_Data *pxTriggerData;
-    Asura_Dynamic_Music_ActiveTrigger *pxTrigger;
-    Asura_Dynamic_Music_ActiveTrigger *pxActiveTrigger;
     if (!s_bInitialised) {
+
         ASURA_ASSERT(false, "Dynamic music system not initialised");
         return false;
     }
-    pxTriggerData = Asura_Dynamic_Music_System::GetTriggerDataByHash(uTriggerHash);
+
+
+    Asura_Dynamic_Music_Trigger_Data *pxTriggerData = GetTriggerDataByHash(uTriggerHash);
+
     if (pxTriggerData == NULL) {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         ASURA_ASSERTF(false, "Tried to activate a dynamic music trigger, but the data for it was not found (need new data?). Trigger hash 0x%08x", uTriggerHash);
+
+
+
         return false;
     }
+
     if (!pxTriggerData->m_bQueue) {
+
+
         while (!s_xActiveTriggerList.IsEmpty()) {
-            pxTrigger = s_xActiveTriggerList.PopHeadObject();
-            delete (pxTrigger);
+
+            Asura_Dynamic_Music_ActiveTrigger *pxTrigger = s_xActiveTriggerList.PopHeadObject();
+            delete pxTrigger;
         }
     }
+
+
     if (s_xActiveTriggerList.GetNumEntries() < 10) {
-        pxActiveTrigger = new Asura_Dynamic_Music_ActiveTrigger;
-        if (pxActiveTrigger != NULL) {
+
+        Asura_Dynamic_Music_ActiveTrigger *pxActiveTrigger = new Asura_Dynamic_Music_ActiveTrigger;
+
+        if (pxActiveTrigger) {
+
             pxActiveTrigger->Clear();
             pxActiveTrigger->m_uTriggerHash = uTriggerHash;
+
             s_xActiveTriggerList.PushTail(pxActiveTrigger);
-            Asura_Dynamic_Music_System::CheckForImmediateStopTrigger();
+
+            CheckForImmediateStopTrigger();
+
             return true;
         }
     }
+
     return false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 // match: 0x011A6C90
 bool Asura_Dynamic_Music_System::IsTriggerActive(unsigned int uTriggerHash)
 {
-    Asura_Dynamic_Music_ActiveTrigger *pxTrigger;
-    if (s_pxCurrentTrigger != NULL && s_pxCurrentTrigger->m_uTriggerHash == uTriggerHash) {
+    if (s_pxCurrentTrigger && s_pxCurrentTrigger->m_uTriggerHash == uTriggerHash) {
+
         return true;
     }
+
     Asura_List_It<Asura_Dynamic_Music_ActiveTrigger> xIter(s_xActiveTriggerList);
+
     while (!xIter.Done()) {
-        pxTrigger = xIter.GetCurrent();
-        if (pxTrigger != NULL && pxTrigger->m_uTriggerHash == uTriggerHash) {
+
+        Asura_Dynamic_Music_ActiveTrigger *pxTrigger = xIter.GetCurrent();
+        if (pxTrigger && pxTrigger->m_uTriggerHash == uTriggerHash) {
+
             return true;
         }
         xIter.Next();
     }
     return false;
-
-
-
-
 }
 
 // match: 0x011A6D90
@@ -2711,19 +2711,19 @@ Asura_Dynamic_Music_Trigger_Data *Asura_Dynamic_Music_System::CreateNewTriggerDa
 // match: 0x011A6E50
 Asura_Dynamic_Music_Trigger_Data *Asura_Dynamic_Music_System::GetTriggerDataByHash(const unsigned int uTriggerHash)
 {
-    Asura_Dynamic_Music_Trigger_Data *pxData;
     Asura_List_It<Asura_Dynamic_Music_Trigger_Data> xIter(s_xTriggerDataList);
+
     while (!xIter.Done()) {
-        pxData = xIter.GetCurrent();
-        if (pxData != NULL && pxData->m_uHash == uTriggerHash) {
+
+        Asura_Dynamic_Music_Trigger_Data *pxData = xIter.GetCurrent();
+        if (pxData && pxData->m_uHash == uTriggerHash) {
+
             return pxData;
         }
         xIter.Next();
     }
+
     return NULL;
-
-
-
 }
 
 // match: 0x011A6F20
@@ -2741,15 +2741,15 @@ Asura_Dynamic_Music_Trigger_Data *Asura_Dynamic_Music_System::GetTriggerDatabyIn
 // match: 0x011A6FC0
 void Asura_Dynamic_Music_System::DeleteTriggerData(unsigned int uTriggerHash)
 {
-    Asura_Dynamic_Music_Trigger_Data *pxData;
-    pxData = Asura_Dynamic_Music_System::GetTriggerDataByHash(uTriggerHash);
-    if (pxData != NULL) {
+    Asura_Dynamic_Music_Trigger_Data *pxData = GetTriggerDataByHash(uTriggerHash);
+
+    if (pxData) {
         s_xTriggerDataList.RemoveFromList(pxData);
-        if (pxData != NULL) {
-            return;
-        }
+        delete pxData;
     }
 }
+
+
 // match: 0x011A7080
 bool Asura_Dynamic_Music_System::IsPlaying()
 {
