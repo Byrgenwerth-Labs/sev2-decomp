@@ -115,6 +115,7 @@ public:
     int GetNumDelayedMessagesBeingSent() const;
     static void SendMessageA(const Asura_StaticMessage *pxStaticMessage, unsigned int uFrom);
     void QueueMessage(const Asura_StaticMessage *pxStaticMessage, unsigned int uFrom, unsigned int uMessageIndex, float fExtraDelay);
+    friend class Asura_Chunk_StaticMessages; friend class Asura_Chunk_StaticMessages_InGame; // guess: Asura_Chunk_Entity.cpp's chunk processors read the handler's private delayed-message members
 private:
     static int DelayedMessageSort(const void *p1, const void *p2);
     /* 0x0000 */ unsigned int m_uNumberOfMessageBlocks;
@@ -123,7 +124,6 @@ private:
     /* 0x000C */ int m_iNumDelayedMessagesBeingSent;
     /* 0x0010 */ Asura_DelayedStaticMessage m_xDelayedMessages[100];
 };
-
 
 
 
