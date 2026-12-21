@@ -1323,27 +1323,6 @@ bool Asura_ServerContainerInstance_Collection::StorePhysicsParam(const Asura_Phy
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00F19E60
 void Asura_ServerContainerInstance_Collection::ClampPosition(const Asura_Bounding_Box &xWorldBB)
 {
@@ -1355,27 +1334,48 @@ void Asura_ServerContainerInstance_Collection::ClampPosition(const Asura_Boundin
         xPosition.z = Asura_Maths::ClampToRange<float>(xPosition.z, xWorldBB.MinZ, xWorldBB.MaxZ);
     }
 }
+
+
+
+
 // match: 0x00F1A020
 void Asura_ServerContainerInstance_Collection::ResetPhysicsParam()
 {
     delete m_pxPosOrientData;
     m_pxPosOrientData = NULL;
+
     for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> > xIterator = m_xChildCollection.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+
         Asura_ServerContainerInstance *pxChild = xIterator.GetData();
         if (pxChild != NULL) {
+
             pxChild->ResetPhysicsParam();
         }
     }
 }
+
+
+
+
+
+
 // match: 0x00F1A140
 bool Asura_ServerContainerInstance_Collection::GetPhysicsVelocity(Asura_Vector_3 &xLinVelocity, Asura_Vector_3 &xAngVelocity) const {
     if (m_pxPosOrientData != NULL) {
+
         xLinVelocity = m_pxPosOrientData->m_xLinVelocity;
         xAngVelocity = m_pxPosOrientData->m_xAngVelocity;
         return true;
     }
+
     return false;
 }
+
+
+
+
+
+
 // match: 0x00F1A1D0
 void Asura_ServerContainerInstance_Collection::Traverse(Asura_Container_ServerFunctor &xFunctor, const Asura_ContainerTraversalFlags &xFlags) const {
     xFunctor.Process(this);
@@ -2475,21 +2475,21 @@ bool Asura_ServerContainerInstance_Interface::UnregisterForHandleEvents(const As
 
 
 
+// match: 0x00F1E300
+void Asura_ServerContainerInstance_Interface::HandleEvents(Asura_EventContextCollection &xContexts)
+{
+
+    for (Asura_Iterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ServerContainerInstance_Collection> > xIterator = m_xHandleEventInstances.BeginIteration(); xIterator.IsIterating(); xIterator.Next())
+    {
+        Asura_ServerContainerInstance_Collection &xCollection = xIterator.GetData();
+
+        xCollection.HandleEvents(xContexts);
+    }
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+    m_xHandleEventInstances.Clear();
+}
 
 
 // match: 0x00F1E400
@@ -2550,6 +2550,19 @@ void Asura_ServerContainerInstance_Interface::TraverseConstraints(Asura_Containe
 
 
         const Asura_ServerContainerInstance_BaseConstraint &xConstraint = xIterator.GetData();
+        xFunctor.Process(&xConstraint);
+    }
+}
+// match: 0x00F1E7B0
+void Asura_ServerContainerInstance_Interface::TraverseConstraints(Asura_Container_ServerFunctor_NonConst &xFunctor)
+{
+    if (m_xConstraintInstances.IsEmpty()) return;
+
+    for (Asura_Iterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_ReferenceWrapper<Asura_ServerContainerInstance_BaseConstraint> > xIterator = m_xConstraintInstances.BeginIteration(); xIterator.IsIterating(); xIterator.Next())
+    {
+
+
+        Asura_ServerContainerInstance_BaseConstraint &xConstraint = xIterator.GetData();
         xFunctor.Process(&xConstraint);
     }
 }
