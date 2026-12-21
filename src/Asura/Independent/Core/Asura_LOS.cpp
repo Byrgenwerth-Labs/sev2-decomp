@@ -73,7 +73,7 @@ bool Asura_Maths::RayIntersectsSphere(const Asura_Vector_3 &xRayOrigin, const As
 // match: 0x00CA87C0
 float Asura_Maths::RayIntersectsTri(const Asura_Vector_3 &xRayOrigin, const Asura_Vector_3 &xRayDirection, const Asura_Vector_3 &xV0, const Asura_Vector_3 &xV1, const Asura_Vector_3 &xV2, bool &bFacingToward)
 {
-    const float epsilon = 1.00000001e-07f;
+    const float epsilon = 1e-7f;
     Asura_Vector_3 e1 = xV1 - xV0;
     Asura_Vector_3 e2 = xV2 - xV0;
 
@@ -106,7 +106,7 @@ float Asura_Maths::RayIntersectsTri(const Asura_Vector_3 &xRayOrigin, const Asur
 // match: 0x00CA8A40
 float Asura_Maths::RayIntersectsTri(const Asura_AVector3 &xRayOrigin, const Asura_AVector3 &xRayDirection, const Asura_AVector3 &xV0, const Asura_AVector3 &xV1, const Asura_AVector3 &xV2, bool &bFacingToward)
 {
-    const float epsilon = 1.00000001e-07f;
+    const float epsilon = 1e-7f;
     Asura_AVector3 e1 = xV1 - xV0;
     Asura_AVector3 e2 = xV2 - xV0;
 
@@ -406,7 +406,7 @@ void Asura_Maths::GetLeastOffsetBetweenLineSegmentAndRay(const Asura_Vector_3 &x
     float fTD;
 
     float fDenom = fLineSegmentDistanceSqd * fC - fB * fB;
-    if (9.99999997e-07f > Asura_Maths::Abs(fDenom)) {
+    if (1e-6f > Asura_Maths::Abs(fDenom)) {
 
 
         fSD = fC;
@@ -470,11 +470,11 @@ void Asura_Maths::GetLeastOffsetBetweenLineSegmentAndRay(const Asura_Vector_3 &x
     xOffset = xRayToLineSegment + xLineSegmentVector * fSC - xRayDirection * fTC;
     if (pxPositionOnLineSegment != NULL) {
 
-        pxPositionOnLineSegment->operator=(xLineSegmentOrigin + xLineSegmentVector * fSC);
+        *pxPositionOnLineSegment = xLineSegmentOrigin + xLineSegmentVector * fSC;
     }
     if (pxPositionOnRay != NULL) {
 
-        pxPositionOnRay->operator=(xRayOrigin + xRayDirection * fTC);
+        *pxPositionOnRay = xRayOrigin + xRayDirection * fTC;
     }
 }
 
