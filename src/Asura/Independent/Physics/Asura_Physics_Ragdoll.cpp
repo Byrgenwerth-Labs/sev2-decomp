@@ -1129,35 +1129,35 @@ void Asura_Physics_Ragdoll::UpdateAnimation()
 // match: 0x011101A0
 void Asura_Physics_Ragdoll::UpdateBoundingBox()
 {
+
+
     const Asura_Hierarchy_Tween *pxTween = m_pxAnim->GetTweenStore();
+
     if (!pxTween)
     {
         m_xBoundingBox.Zero();
         return;
     }
+
     m_xBoundingBox.Reset();
+
     for (unsigned int u = 0; u < pxTween->GetNumberOfBones(); ++u)
     {
         const Asura_Physics_Ragdoll_Desc_HierarchyNode &xNode = m_pxRagdollDesc->GetHierarchyNode(u);
         const unsigned int uCollisionObject = xNode.GetCollisionObject();
-        if (uCollisionObject != Asura_Physics_Ragdoll_Description::uINVALID_INDEX)
-        {
-            const Asura_Hierarchy_TweenStore_BoneData &xBoneData = pxTween->GetBoneData(u);
-            Asura_Vector_3 xPos;
-            xBoneData.GetPosition(xPos);
-            m_xBoundingBox.Set(xPos);
-        }
+
+
+        if (uCollisionObject == Asura_Physics_Ragdoll_Description::uINVALID_INDEX) continue;
+
+        const Asura_Hierarchy_TweenStore_BoneData &xBoneData = pxTween->GetBoneData(u);
+
+        Asura_Vector_3 xPos;
+
+        xBoneData.GetPosition(xPos);
+
+        m_xBoundingBox.Set(xPos);
     }
 }
-
-
-
-
-
-
-
-
-
 // match: 0x011102F0
 void Asura_Physics_Ragdoll::UpdateBroadphaseAABB()
 {
@@ -1247,31 +1247,31 @@ void Asura_Physics_Ragdoll::DebugRender()
 // match: 0x011108B0
 unsigned int Asura_Physics_Ragdoll::FindNearestObject(const Asura_AVector3 &xPosition) const
 {
-    unsigned int uNearestObject = 0;
     unsigned int uNumberOfCollisionObjects = m_pxRagdollDesc->GetNumberOfCollisionObjects();
+
     float fNearestObjectDistSq = LargeFloat;
-    for (unsigned int u = 0; u < uNumberOfCollisionObjects; ++u)
+    unsigned int uNearestObject = 0;
+
+    if (uNumberOfCollisionObjects > 0)
     {
-        const Asura_Physics_Ragdoll_CollisionObject &xInstance = m_pxCollisionObjects[u];
-        Asura_AVector3 xDisp = xPosition - xInstance.GetPosition();
-        float fMagSq = xDisp.MagnitudeSquared();
-        if (fMagSq < fNearestObjectDistSq)
+        for (unsigned int u = 0; u < uNumberOfCollisionObjects; ++u)
         {
-            uNearestObject = u;
-            fNearestObjectDistSq = fMagSq;
+            const Asura_Physics_Ragdoll_CollisionObject &xInstance = m_pxCollisionObjects[u];
+
+            Asura_AVector3 xDisp = xPosition - xInstance.GetPosition();
+
+            float fMagSq = xDisp.MagnitudeSquared();
+
+            if (fNearestObjectDistSq > fMagSq)
+            {
+                uNearestObject = u;
+                fNearestObjectDistSq = fMagSq;
+            }
         }
     }
+
     return uNearestObject;
 }
-
-
-
-
-
-
-
-
-
 // match: 0x01110A00
 void Asura_Physics_Ragdoll::ApplyImpulseToAll(const Asura_AVector3 &xImpulse, const bool bIgnoreMass)
 {
@@ -1315,15 +1315,15 @@ void Asura_Physics_Ragdoll::ApplyImpulseToNearbyNodes(const Asura_AVector3 &xPos
 void Asura_Physics_Ragdoll::ApplyImpulseToNearestObject(const Asura_AVector3 &xPosition, const Asura_AVector3 &xImpulse)
 {
     WakeUp();
+
     const unsigned int uNumberOfCollisionObjects = m_pxRagdollDesc->GetNumberOfCollisionObjects();
-    if (uNumberOfCollisionObjects == 0)
-    {
-        return;
-    }
-    else
+
+    if (uNumberOfCollisionObjects > 0)
     {
         Asura_AVector3 xScaledImpulse = xImpulse * Asura_Physics_Ragdoll_System::GetTimeSlice();
+
         const unsigned int uNearestObject = FindNearestObject(xPosition);
+
         m_pxCollisionObjects[uNearestObject].ApplyImpulseAtRelativePosition(xPosition - m_pxCollisionObjects[uNearestObject].GetPosition(), xScaledImpulse);
     }
 }
@@ -1517,7 +1517,7 @@ void Asura_Physics_Ragdoll_CollisionObject::Integrate()
     m_xBodyState.m_xCentreOfMass += m_xBodyState.m_xLinearVelocity * fGameTimeScale;
     Asura_AMatrix3x3 xDelta;
     xDelta.Tilde(m_xBodyState.m_xAngularVelocity * fGameTimeScale);
-    xDelta = xDelta * m_xBodyState.m_xOrientation;
+    xDelta = m_xBodyState.m_xOrientation * xDelta;
     m_xBodyState.m_xOrientation.Add(xDelta);
     m_xBodyState.m_xOrientation.Orthogonalise();
     CalculateWorldInvInertiaTensor();
@@ -1663,39 +1663,39 @@ void Asura_Physics_Ragdoll_CollisionObject::FindEnvironmentContacts(Asura_Physic
     if (GetIgnoreEnvironment()) return;
     if (pxParentRagdoll->GetIgnoreEnvironment()) return;
     m_xEnvironmentCache.Update(m_xBroadphaseAABB, 0.1f);
-    if (m_xEnvironmentCache.GetFaceList())
+    if (!m_xEnvironmentCache.GetFaceList()) return;
+
+    Asura_Physics_MPR_Body xBody1(this);
+    const bool bDoCollisionFX = pxParentRagdoll->GetReportEnvironmentCollisionFX();
+    for (Asura_Physics_EnvironmentCache_Face *pxFace = m_xEnvironmentCache.GetFaceList(); pxFace; pxFace = pxFace->m_pxNext)
     {
-        Asura_Physics_MPR_Body xBody1(this);
-        const bool bDoCollisionFX = pxParentRagdoll->GetReportEnvironmentCollisionFX();
-        for (Asura_Physics_EnvironmentCache_Face *pxFace = m_xEnvironmentCache.GetFaceList(); pxFace; pxFace = pxFace->m_pxNext)
+        Asura_Physics_Tri xTri(pxFace->m_uFaceID);
+        Asura_AVector3 xNormal;
+        float fSeparation;
+        const Asura_Physics_Ragdoll_CollisionObject &xThis = *this;
+        if (Asura_Physics_CCD::MPR_Test(xThis, xTri, xNormal, fSeparation))
         {
-            Asura_Physics_Tri xTri(pxFace->m_uFaceID);
-            Asura_AVector3 xNormal;
-            float fSeparation;
-            const Asura_Physics_Ragdoll_CollisionObject &xThis = *this;
-            if (Asura_Physics_CCD::MPR_Test(xThis, xTri, xNormal, fSeparation))
+            Asura_AVector3 axContactPoints[10];
+            unsigned int uNumberOfContactPoints = Asura_Physics_CCD::FindContactPoints_PrimitiveVsTri(axContactPoints, &xBody1, xTri, xNormal);
+            if (uNumberOfContactPoints == 0) continue;
+            Asura_AVector3 xN;
+            xTri.GetUnnormalisedNormal(xN);
+            if (xNormal * xN < 0.0f)
             {
-                Asura_AVector3 axContactPoints[10];
-                unsigned int uNumberOfContactPoints = Asura_Physics_CCD::FindContactPoints_PrimitiveVsTri(axContactPoints, &xBody1, xTri, xNormal);
-                if (uNumberOfContactPoints == 0) continue;
-                Asura_AVector3 xN;
-                xTri.GetUnnormalisedNormal(xN);
-                if (xNormal * xN < 0.0f)
-                {
-                    xNormal = -xNormal;
-                }
-                const float fPenetration = -fSeparation;
-                for (unsigned int u = 0; u < uNumberOfContactPoints; ++u)
-                {
-                    m_xContactClusterList.AddContactPosition(GetPosition(), axContactPoints[u], xNormal, fPenetration);
-                }
-                if (bDoCollisionFX)
-                {
-                    pxParentRagdoll->RegisterEnvCFX(GetLinearVelocity(), axContactPoints[0], xNormal, pxFace->m_uFaceID);
-                }
+                xNormal = -xNormal;
+            }
+            const float fPenetration = -fSeparation;
+            for (unsigned int u = 0; u < uNumberOfContactPoints; ++u)
+            {
+                m_xContactClusterList.AddContactPosition(GetPosition(), axContactPoints[u], xNormal, fPenetration);
+            }
+            if (bDoCollisionFX)
+            {
+                pxParentRagdoll->RegisterEnvCFX(GetLinearVelocity(), axContactPoints[0], xNormal, pxFace->m_uFaceID);
             }
         }
     }
+
 }
 
 
