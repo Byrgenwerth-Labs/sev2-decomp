@@ -161,16 +161,24 @@ public:
     // match: 0x015E2D40
     static unsigned char GetNumFields() { return Sniper2_Message_Vehicle_ClientUpdate::GetNumFields() + 9; }
     void SetMovementAngle(float);
-    float GetMovementAngle() const;
+
+    // match: 0x015F29E0
+    float GetMovementAngle() const { return m_fMovementAngle; }
     void SetTargetTurnDirection(Asura_Vector_3 &);
-    const Asura_Vector_3 &GetTargetTurnDirection() const;
+    // match: 0x015F2A20
+    const Asura_Vector_3 &GetTargetTurnDirection() const { return m_xTargetTurnDirection; }
     void SetVelocity(Asura_Vector_3 &);
-    const Asura_Vector_3 &GetVelocity() const;
-    float GetTimeToPlayTurretAnimUntil() const;
-    unsigned int GetTurretAnimIsToTheLeft() const;
-    unsigned int GetKnowledgeState() const;
+    // match: 0x015F2A60
+    const Asura_Vector_3 &GetVelocity() const { return m_xVelocity; }
+    // match: 0x015F2AA0
+    float GetTimeToPlayTurretAnimUntil() const { return m_fTimeToPlayTurretAnimUntil; }
+    // match: 0x015F2AE0
+    unsigned int GetTurretAnimIsToTheLeft() const { return m_uTurretAnimDirectionIsLeft; }
+    // match: 0x015F2B20
+    unsigned int GetKnowledgeState() const { return m_eKnowledgeState; }
+    // match: 0x015F2B60
+    const Asura_Vector_3 &GetTurretAimDirection() const { return m_xTurretAimDir; }
     void SetTurretAimDirection(Asura_Vector_3 &);
-    const Asura_Vector_3 &GetTurretAimDirection() const;
     void SetPlayerVisionTimer(const Sniper2_ServerEntity_Vehicle &xVehicle);
     void SetPlayerVisionTimer(float fTimer, unsigned int uPlayer);
     float GetPlayerVisionTimer(unsigned int uPlayer) const;
@@ -193,14 +201,6 @@ private:
 
 class Sniper2_Message_Tank_ClientUpdate : public Sniper2_Message_Vehicle_ClientUpdate {
 public:
-
-
-
-
-
-
-
-
 
 
 
