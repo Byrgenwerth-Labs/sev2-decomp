@@ -438,3 +438,21 @@ protected:
 
 // match: 0x00EE87F0
 inline bool Asura_ServerEntity_Container::IsExternallyControlled() const { return m_bExternallyControlled; }
+// match: 0x00EE9A90
+inline unsigned int Asura_ServerEntity_Container::GetContainerHash() const { return m_uContainerHash; }
+// match: 0x00EEA630
+inline unsigned int Asura_ServerEntity_Container::GetNumPhysicsParam() const { return m_uNumPhysicsParam; }
+// match: 0x00EE9AD0
+inline unsigned int Asura_ServerEntity_Container::GetNumFloatParamTotal() const { return m_uNumFloatParamTotal; }
+// match: 0x00EE9B10
+inline unsigned int Asura_ServerEntity_Container::GetNumInputs() const { return m_xInputState.GetNumInputs(); }
+// match: 0x00EE9B70
+inline const Asura_Container_InputState &Asura_ServerEntity_Container::GetInputState() const { return m_xInputState; }
+// match: 0x00EE9BB0
+inline const Asura_Vector_3 &Asura_ServerEntity_Container::GetPFXCollisionPlaneNormal() const { return m_xPFXCollisionPlaneNormal; }
+// match: 0x00EE9BF0
+inline const Asura_Vector_3 &Asura_ServerEntity_Container::GetPFXCollisionPlaneOffset() const { return m_xPFXCollisionPlaneOffset; }
+// match: 0x00EE9C30
+inline bool Asura_ServerEntity_Container::GetDisableShadows() const { return m_bDisableShadows; }
+// match: 0x00EE9C80
+inline bool Asura_ServerEntity_Container::GetDisableCSMShadows() const { return m_bDisableCSMShadows; }
