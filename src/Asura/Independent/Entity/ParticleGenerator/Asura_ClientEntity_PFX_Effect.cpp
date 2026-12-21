@@ -69,9 +69,11 @@ bool Asura_ClientEntity_PFX_Effect::HandleMessage(const Asura_Message *pxMessage
 }
 
 // match: 0x00E0C3F0
-// stop: incomplete: body not yet reconstructed
 void Asura_ClientEntity_PFX_Effect::PostCreateInitialise()
 {
+    if (IsEntityActive()) {
+        StartEffect();
+    }
 }
 
 // match: 0x00E0C470
