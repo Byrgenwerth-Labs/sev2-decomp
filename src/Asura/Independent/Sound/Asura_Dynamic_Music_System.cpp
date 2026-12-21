@@ -1381,14 +1381,6 @@ void Asura_Dynamic_Music_System::Update_Resuming()
 
 
 }
-
-
-
-
-
-
-
-
 // match: 0x011A2FF0
 void Asura_Dynamic_Music_System::Update_LayerTransTrigger(const Asura_Dynamic_Music_Layer_Transition_Trigger_Data *pxData)
 {
@@ -1794,6 +1786,7 @@ void Asura_Dynamic_Music_System::Update_StopTrigger(const Asura_Dynamic_Music_St
 
 
 }
+
 
 // match: 0x011A4370
 void Asura_Dynamic_Music_System::Update_JoinReleaseTrigger(const Asura_Dynamic_Music_JoinRelease_Trigger_Data *pxData)
@@ -2469,20 +2462,33 @@ void Asura_Dynamic_Music_System::Debug_RenderInfo(Asura_Vector_2 xTopLeft, Asura
 void Asura_Dynamic_Music_System::HandleMessage(const Asura_Message *pxMessage)
 {
     switch (pxMessage->GetMsgID()) {
-    case ASURA_MSG_DYNAMIC_MUSIC_TRIGGER: {
-        const Asura_MsgData_DynamicMusic_Trigger *pxData = static_cast<const Asura_MsgData_DynamicMusic_Trigger *>(pxMessage->GetData());
-        if (pxData->m_bHaltAutomation) {
-            Asura_DMS_Automation::StopAutomation();
+
+        case ASURA_MSG_DYNAMIC_MUSIC_TRIGGER: {
+
+            const Asura_MsgData_DynamicMusic_Trigger *pxData = static_cast<const Asura_MsgData_DynamicMusic_Trigger *>(pxMessage->GetData());
+
+            if (pxData->m_bHaltAutomation) {
+
+
+                Asura_DMS_Automation::StopAutomation();
+            }
+
+
+            ActivateTrigger(pxData->m_uTriggerHash, NULL);
+
+            break;
         }
-        ActivateTrigger(pxData->m_uTriggerHash, NULL);
-        break;
-    }
-    case ASURA_MSG_DYNAMIC_MUSIC_AUTOMATION: {
-        ASURA_ASSERT(Asura_Network::IsServer(), "DMS Automation should only run on the server");
-        const Asura_MsgData_DynamicMusic_Automation *pxData = static_cast<const Asura_MsgData_DynamicMusic_Automation *>(pxMessage->GetData());
-        Asura_DMS_Automation::BeginAutomation(pxData->m_uAutomationPreset);
-        break;
-    }
+
+        case ASURA_MSG_DYNAMIC_MUSIC_AUTOMATION: {
+
+            ASURA_ASSERT(Asura_Network::IsServer(), "DMS Automation should only run on the server");
+
+            const Asura_MsgData_DynamicMusic_Automation *pxData = static_cast<const Asura_MsgData_DynamicMusic_Automation *>(pxMessage->GetData());
+
+
+            Asura_DMS_Automation::BeginAutomation(pxData->m_uAutomationPreset);
+            break;
+        }
     }
 }
 
@@ -2503,50 +2509,49 @@ Asura_Dynamic_Music_TrackData *Asura_Dynamic_Music_System::GetTrackByIndex(const
     return s_xTracks.GetEntryByIndex(iIndex);
 }
 
-
 // match: 0x011A6340
 Asura_Dynamic_Music_TrackData *Asura_Dynamic_Music_System::GetTrackByHash(unsigned int uNameHash)
 {
-    int iSeq;
-    Asura_Dynamic_Music_TrackData *pxTrack;
-    if (uNameHash == 0u) {
+    if (uNameHash == 0) {
+
         return NULL;
     }
-    iSeq = 0;
-    for (; iSeq < s_xTracks.GetNumEntries(); iSeq = iSeq + 1) {
-        pxTrack = s_xTracks.GetEntryByIndex(iSeq);
-        if (pxTrack != NULL) {
-            if (pxTrack->m_xName.GetHash() == uNameHash) {
-                return pxTrack;
-            }
+    for (int iSeq = 0; iSeq < s_xTracks.GetNumEntries(); ++iSeq) {
+
+        Asura_Dynamic_Music_TrackData *pxTrack = s_xTracks.GetEntryByIndex(iSeq);
+        if (pxTrack && pxTrack->m_xName.GetHash() == uNameHash) {
+
+            return pxTrack;
         }
     }
     return NULL;
 }
+
 // match: 0x011A63F0
 bool Asura_Dynamic_Music_System::TrackExists(unsigned int uNameHash)
 {
-    int iSeq;
-    const Asura_Dynamic_Music_TrackData *pxTrack;
-    iSeq = 0;
-    for (; iSeq < s_xTracks.GetNumEntries(); iSeq = iSeq + 1) {
-        pxTrack = s_xTracks.GetEntryByIndex(iSeq);
-        if (pxTrack != NULL) {
-            if (pxTrack->m_xName.GetHash() == uNameHash) {
-                return true;
-            }
+    for (int iSeq = 0; iSeq < s_xTracks.GetNumEntries(); ++iSeq) {
+
+        const Asura_Dynamic_Music_TrackData *pxTrack = s_xTracks.GetEntryByIndex(iSeq);
+
+        if (pxTrack && pxTrack->m_xName.GetHash() == uNameHash) {
+
+            return true;
         }
     }
     return false;
 }
+
 // match: 0x011A6490
 Asura_Dynamic_Music_TrackData *Asura_Dynamic_Music_System::CreateNewTrack()
 {
-    Asura_Dynamic_Music_TrackData *pxTrack;
-    pxTrack = new Asura_Dynamic_Music_TrackData;
+
+    Asura_Dynamic_Music_TrackData *pxTrack = new Asura_Dynamic_Music_TrackData;
     s_xTracks.AddToList(pxTrack, true);
+
     return pxTrack;
 }
+
 // match: 0x011A6750
 void Asura_Dynamic_Music_System::DeleteTrack(unsigned int uNameHash)
 {
@@ -2560,6 +2565,7 @@ void Asura_Dynamic_Music_System::DeleteTrack(unsigned int uNameHash)
         delete pxTrack;
     }
 }
+
 // match: 0x011A6810
 bool Asura_Dynamic_Music_System::TrackIsPlaying(unsigned int uNameHash)
 {
@@ -2749,13 +2755,13 @@ void Asura_Dynamic_Music_System::DeleteTriggerData(unsigned int uTriggerHash)
     }
 }
 
-
 // match: 0x011A7080
 bool Asura_Dynamic_Music_System::IsPlaying()
 {
+    for (int iTrack = 0; iTrack < NUM_ACTIVE_TRACKS; iTrack++) {
 
-    for (int iTrack = 0; iTrack < 2; iTrack++) {
-        if (s_pxActiveTracks[iTrack] != NULL) {
+        if (s_pxActiveTracks[iTrack]) {
+
             return true;
         }
     }
