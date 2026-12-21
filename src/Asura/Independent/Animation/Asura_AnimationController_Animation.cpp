@@ -12,7 +12,7 @@
 #include "Physics/Asura_Physics.h"
 #include "Rendering/Asura_Viewport.h"
 
-
+static const char *s_aszStateString[4] = { "INVALID", "PAUSED", "PLAYING", "FINISHED" };
 
 
 
@@ -1871,190 +1871,190 @@ void Asura_AnimationController_Animation::PlaySoundsForLastFrame() const
 
 
 
+// match: 0x00BB15C0
+void Asura_AnimationController_Animation::PrintDebugInfo(unsigned int &uRow, unsigned int &uCol, float &fAlpha, const Asura_AnimationController_Group *pxParentGroup, const char *szFilename) const
+{
 
+    Asura_Primitive_Render::SetRenderParams(0.0f, 0xA9FE0D4F, false);
 
+    const float fScaledAlpha = fAlpha * 0.9f + 0.1f;
+    const Asura_RGBA xFadedColour(0xFFBBBBBB);
 
+    Asura_RGBA xColour1(0xFF20D041);
+    xColour1 *= fScaledAlpha;
+    xColour1 += xFadedColour * (1.0f - fScaledAlpha);
+    xColour1.m_fA = 1.0f;
+    const unsigned int uAnimControllerTextBaseColour = xColour1.ToUIntARGB(false);
 
+    Asura_RGBA xColour2(0xFF60DE04);
+    xColour2 *= fScaledAlpha;
+    xColour2 += xFadedColour * (1.0f - fScaledAlpha);
+    xColour2.m_fA = 1.0f;
+    const unsigned int uAnimTextBaseColour = xColour2.ToUIntARGB(false);
 
 
+    const char *szAnimFilename = (m_pxAnimation && m_pxAnimation->GetName()) ? m_pxAnimation->GetName() : "*No Animation*";
 
+    if (m_szName == NULL) {
 
+        if (szFilename == NULL) {
 
 
 
+            Asura_Vector_2 xRenderPos1(uCol * Asura_Primitive_Render::GetDebugFontWidth(), uRow++ * Asura_Primitive_Render::GetDebugFontHeight());
+            xRenderPos1.y -= Asura_Animation_System::GetDebugInfoScreenOffset() * Asura_Viewport::GetHeight();
 
+            if (Asura_Animation_System::GetPrintFullDebugInfo()) {
 
+                Asura_Primitive_Render::DrawTextScreenAbs(xRenderPos1, uAnimControllerTextBaseColour, "Anim-Controller: Pri = %d, Flags = %08X, Delta = %s, Anim = 0x%08x, Current State = %s, Next State = %s", m_uPriority, m_uControllerFlags, m_bIsDeltaAnimation ? "true" : "false", m_uControllerHash, s_aszStateString[m_eCurrentState], s_aszStateString[m_eNewState]);
 
+                Asura_Vector_2 xRenderPos2((uCol + 2) * Asura_Primitive_Render::GetDebugFontWidth(), uRow * Asura_Primitive_Render::GetDebugFontHeight());
+                xRenderPos2.y -= Asura_Animation_System::GetDebugInfoScreenOffset() * Asura_Viewport::GetHeight();
 
+                Asura_Primitive_Render::DrawTextScreenAbs(xRenderPos2, uAnimTextBaseColour, "Anim: 0x%08x \"%s\": PTime %1.2f", m_uAnimationHash, szAnimFilename, Asura_Maths::FtoD(GetParametricTimer()));
 
+            } else {
 
+                Asura_Primitive_Render::DrawTextScreenAbs(xRenderPos1, uAnimTextBaseColour, "Anim: \"%s\": PTime %1.2f", szAnimFilename, Asura_Maths::FtoD(GetParametricTimer()));
+            }
 
 
+        } else {
 
+            for (unsigned int uItr = 0; uItr < uCol; ++uItr) {
 
+                __Asura_LogfileOutput(szFilename, " ");
+            }
+            __Asura_LogfileOutput(szFilename, "Anim-Controller: Pri = %d, Flags = %08X, Delta = %s, Anim = 0x%08x, Current State = %s, Next State = %s\n", m_uPriority, m_uControllerFlags, m_bIsDeltaAnimation ? "true" : "false", m_uControllerHash, s_aszStateString[m_eCurrentState], s_aszStateString[m_eNewState]);
+            for (unsigned int uItr = 0; uItr < uCol + 2; ++uItr) {
 
+                __Asura_LogfileOutput(szFilename, " ");
+            }
+            __Asura_LogfileOutput(szFilename, "Anim: 0x%08x \"%s\": PTime %1.2f", m_uAnimationHash, szAnimFilename, Asura_Maths::FtoD(GetParametricTimer()));
+        }
 
+    } else {
 
+        if (szFilename == NULL) {
 
 
 
+            Asura_Vector_2 xRenderPos1(uCol * Asura_Primitive_Render::GetDebugFontWidth(), uRow++ * Asura_Primitive_Render::GetDebugFontHeight());
+            xRenderPos1.y -= Asura_Animation_System::GetDebugInfoScreenOffset() * Asura_Viewport::GetHeight();
 
+            if (Asura_Animation_System::GetPrintFullDebugInfo()) {
 
+                Asura_Primitive_Render::DrawTextScreenAbs(xRenderPos1, uAnimControllerTextBaseColour, "Anim-Controller: Pri = %d, Flags = %08X, Delta = %s, Anim = 0x%08x \"%s\", Current State = %s, Next State = %s", m_uPriority, m_uControllerFlags, m_bIsDeltaAnimation ? "true" : "false", m_uControllerHash, m_szName, s_aszStateString[m_eCurrentState], s_aszStateString[m_eNewState]);
 
+                Asura_Vector_2 xRenderPos2((uCol + 2) * Asura_Primitive_Render::GetDebugFontWidth(), uRow * Asura_Primitive_Render::GetDebugFontHeight());
+                xRenderPos2.y -= Asura_Animation_System::GetDebugInfoScreenOffset() * Asura_Viewport::GetHeight();
 
+                Asura_Primitive_Render::DrawTextScreenAbs(xRenderPos2, uAnimTextBaseColour, "Anim: 0x%08x \"%s\": PTime %1.2f", m_uAnimationHash, szAnimFilename, Asura_Maths::FtoD(GetParametricTimer()));
 
+            } else {
 
+                Asura_Primitive_Render::DrawTextScreenAbs(xRenderPos1, uAnimTextBaseColour, "Anim: \"%s\": PTime %1.2f", szAnimFilename, Asura_Maths::FtoD(GetParametricTimer()));
+            }
 
 
+        } else {
 
+            for (unsigned int uItr = 0; uItr < uCol; ++uItr) {
 
+                __Asura_LogfileOutput(szFilename, " ");
+            }
+            __Asura_LogfileOutput(szFilename, "Pri = %d, Flags = %08X, Delta = %s, Anim = 0x%08x: \"%s\", Current State = %s, Next State = %s\n", m_uPriority, m_uControllerFlags, m_bIsDeltaAnimation ? "true" : "false", m_uControllerHash, m_szName, s_aszStateString[m_eCurrentState], s_aszStateString[m_eNewState]);
+            for (unsigned int uItr = 0; uItr < uCol + 2; ++uItr) {
 
+                __Asura_LogfileOutput(szFilename, " ");
+            }
+            __Asura_LogfileOutput(szFilename, "Animation 0x%08x \"%s\": PTime %1.2f", m_uAnimationHash, szAnimFilename, Asura_Maths::FtoD(GetParametricTimer()));
+        }
+    }
 
+    if (m_pxAnimation) {
 
+        const unsigned int uNumBones = m_pxAnimation->GetNumberOfBones();
+        unsigned int uX = uCol + 37 + Asura_StringUtil::GetLength(szAnimFilename);
 
+        char szTemp[10] = {0};
 
+        if (szFilename == NULL) {
 
 
+            if (Asura_Animation_System::GetPrintFullDebugInfo()) {
 
+                Asura_Vector_2 xRenderPos(uX * Asura_Primitive_Render::GetDebugFontWidth(), uRow * Asura_Primitive_Render::GetDebugFontHeight());
+                xRenderPos.y -= Asura_Animation_System::GetDebugInfoScreenOffset() * Asura_Viewport::GetHeight();
 
+                Asura_Primitive_Render::DrawTextScreenAbs(xRenderPos, uAnimTextBaseColour, ", Bones:");
+            }
 
 
+        } else {
 
+            __Asura_LogfileOutput(szFilename, ", Bones: ");
+        }
+        uX += 9;
 
+        for (unsigned int u = 0; u < uNumBones; ++u) {
 
+            if (m_pxAnimation->BoneAnims && m_pxAnimation->BoneAnims[u].NumberOfKeyFrames > 0) {
 
+                const unsigned int uNext = u + 1;
 
 
+                for (unsigned int v = uNext; u < v && v <= uNumBones; ++v) {
 
+                    if (v == uNumBones || m_pxAnimation->BoneAnims[v].NumberOfKeyFrames <= 0) {
 
+                        if (v == uNext) {
 
+                            Asura_PrintfToBfr(szTemp, "%d", 10, true, u);
 
+                        } else {
 
+                            Asura_PrintfToBfr(szTemp, "%d-%d", 10, true, u, v - 1);
+                        }
 
 
+                        u = v;
+                        v = uNumBones + 1;
+                    }
+                }
 
 
+                if (szFilename == NULL) {
 
 
+                    if (Asura_Animation_System::GetPrintFullDebugInfo()) {
 
+                        Asura_Vector_2 xRenderPos(uX * Asura_Primitive_Render::GetDebugFontWidth(), uRow * Asura_Primitive_Render::GetDebugFontHeight());
+                        xRenderPos.y -= Asura_Animation_System::GetDebugInfoScreenOffset() * Asura_Viewport::GetHeight();
 
+                        Asura_Primitive_Render::DrawTextScreenAbs(xRenderPos, uAnimTextBaseColour, szTemp);
+                    }
 
 
+                } else {
 
+                    __Asura_LogfileOutput(szFilename, "%s ", szTemp);
+                }
 
+                uX += Asura_StringUtil::GetLength(szTemp) + 1;
+            }
+        }
+    }
 
+    if (szFilename == NULL) {
 
+        ++uRow;
 
+    } else {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        __Asura_LogfileOutput(szFilename, "\n");
+    }
+}
 
 
 
