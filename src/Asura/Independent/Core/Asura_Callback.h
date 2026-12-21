@@ -1604,4 +1604,51 @@ private:
     Asura_Callback_Base_4Arg<R, A1, A2, A3, A4> *m_pxCallback;
 };
 
+template<class R, class A1, class T>
+class Asura_Callback_MemberFunction_1Arg : public Asura_Callback_Base_1Arg<R, A1> {
+public:
+    typedef R (__thiscall T::*CallbackFnPtr)(A1);
+    Asura_Callback_MemberFunction_1Arg(const Asura_Callback_MemberFunction_1Arg<R, A1, T> &);
+    Asura_Callback_MemberFunction_1Arg(T *pxObject, R (__thiscall T::*pCallbackFnPtr)(A1));
+    Asura_Callback_MemberFunction_1Arg();
+    void SetCallback(T *pxObject, R (__thiscall T::*pCallbackFnPtr)(A1));
+    virtual Asura_Callback_Base_1Arg<R, A1> *Clone(void *) const;
+    virtual Asura_Callback_Base_1Arg<R, A1> *Clone() const;
+    virtual Asura_Callback_Base<R> *CreateUserDataCallback(A1) const;
+    virtual R Execute(A1) const;
+    virtual bool IsNull() const;
+    virtual unsigned int GetSize() const;
+private:
+    R (__thiscall T::*m_pCallbackFnPtr)(A1);
+    T *m_pxObject;
+public:
+    virtual ~Asura_Callback_MemberFunction_1Arg();
+    Asura_Callback_MemberFunction_1Arg<R, A1, T> &operator=(const Asura_Callback_MemberFunction_1Arg<R, A1, T> &);
+};
+
+template<class R, class T, class A1, int iUserData = 0>
+class Asura_Callback_MemberFunctionWithUserData : public Asura_Callback_Base<R> {
+public:
+    typedef R (__thiscall T::*ConstCallbackFnPtr)(A1) const;
+    typedef R (__thiscall T::*NonConstCallbackFnPtr)(A1);
+    typedef R (__thiscall T::*CallbackFnPtr)(A1);
+    typedef T QualifiedClassType;
+    Asura_Callback_MemberFunctionWithUserData(const Asura_Callback_MemberFunctionWithUserData<R, T, A1, iUserData> &);
+    Asura_Callback_MemberFunctionWithUserData(T *pxObject, R (__thiscall T::*pCallbackFnPtr)(A1), A1 xUserData);
+    Asura_Callback_MemberFunctionWithUserData();
+    void SetCallback(T *pxObject, R (__thiscall T::*pCallbackFnPtr)(A1), A1 xUserData);
+    virtual Asura_Callback_Base<R> *Clone(void *) const;
+    virtual Asura_Callback_Base<R> *Clone() const;
+    virtual R Execute() const;
+    virtual bool IsNull() const;
+    virtual unsigned int GetSize() const;
+private:
+    R (__thiscall T::*m_pCallbackFnPtr)(A1);
+    T *m_pxObject;
+    A1 m_xUserData;
+public:
+    virtual ~Asura_Callback_MemberFunctionWithUserData();
+    Asura_Callback_MemberFunctionWithUserData<R, T, A1, iUserData> &operator=(const Asura_Callback_MemberFunctionWithUserData<R, T, A1, iUserData> &);
+};
+
 #include "Core/Asura_MemoryManagement_DebugOn.h"
