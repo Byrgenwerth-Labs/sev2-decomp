@@ -1,5 +1,5 @@
 #pragma once
-
+#include "Shadows/Asura_Shadow_System.h"
 class Asura_SphericalHarmonics_Order2_RGB;
 class Asura_Vector_3;
 

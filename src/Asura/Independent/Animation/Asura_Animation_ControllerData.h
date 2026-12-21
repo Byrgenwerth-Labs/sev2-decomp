@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Collections/Asura_Collection_HashTable.h"
-
+#include "Animation/Asura_Hierarchy_Tween.h"
 class Asura_Animation;
 class Asura_AnimationBlend;
 class Asura_AnimationController_Animation;

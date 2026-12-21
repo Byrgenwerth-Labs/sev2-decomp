@@ -3,7 +3,7 @@
 #include "Collections/Asura_Collection_LinkedList.h"
 #include "Inventory/Items/Sniper2_InventoryItem_Weapon.h"
 #include "Inventory/Items/Weapons/Sniper2_RangedWeapon_ClientEffectsHandler.h"
-
+static float dbg_fOverLoadTimeout = 3.0f;
 class Asura_Animation;
 class Asura_BitPacker;
 class Asura_BitUnpacker;
