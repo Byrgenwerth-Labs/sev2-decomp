@@ -21,7 +21,7 @@ struct Axon_BTD_SendMessages_Messages {
     /* 0x0004 */ unsigned int m_uOwnerEventBlock;
 };
 
-// pdbx: 0x4D18, 64 bytes, vtable 0x01A2105C
+// vtable: 0x01A2105C
 class Axon_BehaviourParams_BTD_SendMessages : public Axon_BehaviourParams_BTD_Base {
 public:
     typedef Axon_BehaviourParams_BTD_Base PARENT;
