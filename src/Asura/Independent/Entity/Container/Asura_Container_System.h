@@ -39,7 +39,7 @@ private:
     Asura_ContainerHeuristic_Base &operator=(const Asura_ContainerHeuristic_Base &);
 };
 
-// pdbx: 0x13C8A, 16 bytes
+
 class Asura_ContainerInstance_HeuristicScore {
 public:
     Asura_ContainerInstance_HeuristicScore(const unsigned int uGuid, const unsigned int uUniqueID, const unsigned int uScore, const bool bAlwaysCull);
@@ -65,7 +65,7 @@ private:
     /* 0x000C */ bool m_bAlwaysCull;
 };
 
-// pdbx: 0x13CB3, 1 bytes
+
 class Asura_Container_System {
     friend class Asura_Chunk_Container; // guess: Asura_Chunk_Container::Process (0x00C19BD0 +0x0110) calls the private AddContainer
 public:
@@ -182,7 +182,7 @@ private:
 };
 
 // guess: Asura_AnimationAttachment_RenderCB: read by 2 modules; narrowest common header (16 readers)
-// pdbx: 0x5F1C, 4 bytes
+
 class Asura_AnimationAttachment_RenderCB {
 public:
     Asura_AnimationAttachment_RenderCB();
@@ -214,7 +214,7 @@ private:
 };
 
 // guess: Asura_Message_Container_OverrideState: read by 4 modules; narrowest common header (16 readers)
-// pdbx: 0xE0F2, 40 bytes
+
 class Asura_Message_Container_OverrideState {
 public:
     /* 0x0000 */ unsigned int m_uUniqueID;

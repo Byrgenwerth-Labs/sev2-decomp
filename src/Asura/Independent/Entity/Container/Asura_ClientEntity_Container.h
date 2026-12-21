@@ -37,7 +37,7 @@ class Asura_Quat;
 template <typename T> class Asura_ReferenceWrapper;
 class Asura_Vector_3;
 
-// pdbx: 0x12C81, 20 bytes
+
 class Asura_Container_PhysicsBlock {
 public:
     Asura_Container_PhysicsBlock();
@@ -56,7 +56,7 @@ protected:
     /* 0x0010 */ bool m_bPhysicsObjectCullingAllowed;
 };
 
-// pdbx: 0x12CB0, 28 bytes
+
 class Asura_Container_PhysicsBlock_Storage {
 public:
     typedef Asura_Collection_BinaryTree<unsigned int,Asura_Container_PhysicsBlock,Asura_GeneralPurposeFunctors::LessThan<unsigned int> > PhysicsBlockCollection;
@@ -96,7 +96,7 @@ private:
     static Asura_Collection_BinaryTree<unsigned int,Asura_ReferenceWrapper<Asura_Container_PhysicsBlock_Storage>,Asura_GeneralPurposeFunctors::LessThan<unsigned int> > s_xPhysicsBlockStorageCollection;
 };
 
-// pdbx: 0x12E1A, 48 bytes
+
 class Asura_Container_LinkedAnim_Data {
 public:
     Asura_Container_LinkedAnim_Data(Asura_Animation *pxLinkedAnimation);
