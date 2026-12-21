@@ -86,7 +86,15 @@ template <> int Asura_SortAndSearch::SortDescending<float>(const void *pData1, c
 template <typename T1, typename T2>
 class Asura_AStarSearch {
 public:
-    struct AStarNode;
+    struct AStarNode {
+        AStarNode(const T1 &xNode);
+        /* 0x0000 */ const T1 &m_xNode;
+        /* 0x0004 */ float m_fCostToHere;
+        /* 0x0008 */ float m_fCostToGoal;
+        /* 0x000C */ float m_fTotalCost;
+        /* 0x0010 */ bool m_bInOpenList;
+        /* 0x0014 */ AStarNode *m_pxParent;
+    };
     class CmpAStarNodeCosts;
     class ConversionNodeHashFunctor;
     Asura_AStarSearch(const unsigned int);
@@ -318,17 +326,98 @@ protected:
 
 
 
-
-
-
-
-
-
-
-
 template <typename T1, typename T2>
-Asura_ResizingMempool Asura_AStarSearch<T1, T2>::s_xAStarNodeMempool(341, 24, __FILE__, __LINE__);
+Asura_ResizingMempool Asura_AStarSearch<T1, T2>::s_xAStarNodeMempool(341, sizeof(AStarNode), __FILE__, __LINE__);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x014453C0
 template <typename T1, typename T2>
 inline void Asura_AStarSearch<T1, T2>::ShutdownSearch()
 {
@@ -341,8 +430,50 @@ inline void Asura_AStarSearch<T1, T2>::ShutdownSearch()
     m_xNodeCollection.Clear();
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01446300
 template <typename T1, typename T2>
 inline void Asura_AStarSearch<T1, T2>::DestroyAStarNode(AStarNode *pxAStarNode)
 {
+
     s_xAStarNodeMempool.Deallocate(pxAStarNode);
 }

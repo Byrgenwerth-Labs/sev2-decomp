@@ -270,5 +270,9 @@ public:
     virtual bool HasRuntimeData() const { return sizeof(T2) > sizeof(Sniper2_MoveMsgRuntimeData); }
 };
 
+
+
+
+
 // match: 0x0143B8B0
 inline Axon_Project_Move_Registry::Axon_Project_Move_Registry() { }

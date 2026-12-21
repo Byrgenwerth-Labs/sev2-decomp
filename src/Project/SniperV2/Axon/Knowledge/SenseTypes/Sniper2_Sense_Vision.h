@@ -27,14 +27,13 @@ public:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     float GetRange() const;
-    // match: 0x015E2950
-    const Asura_Hashed_List<Sniper2_Knowledge> *GetList() const { return &m_xVisionList; }
-    // match: 0x01453340
-    Asura_Hashed_List<Sniper2_Knowledge> *GetList() { return &m_xVisionList; }
     Sniper2_Knowledge *GetKnowledgeByID(unsigned int uKnowledgeID);
     bool DoesHaveMoreRecentKnowledgeOf(unsigned int uGuid, float fAge);
     void DestroyAllKnowledge();
     static const Asura_String &GetTypeString(unsigned int uType);
+
+
+
 
 
 
@@ -48,6 +47,10 @@ public:
     virtual bool HandleMessage(const Asura_Message *pxMessage) { return false; }
     // match: 0x014CEAA0
     virtual void TargetingPrioritiesChanged() {}
+    // match: 0x015E2950
+    const Asura_Hashed_List<Sniper2_Knowledge> *GetList() const { return &m_xVisionList; }
+    // match: 0x01453340
+    Asura_Hashed_List<Sniper2_Knowledge> *GetList() { return &m_xVisionList; }
 protected:
     virtual bool IsPointInFrustum(const Asura_Vector_3 &xPoint); // vtable +0x24
     /* 0x0020 */ float m_fRange;
