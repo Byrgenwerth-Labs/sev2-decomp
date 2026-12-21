@@ -665,8 +665,8 @@ inline Asura_AbstractClassFactory_CreationFunctor<T>::Asura_AbstractClassFactory
     const unsigned int uClassHash = T::GetStaticClassHash();
     const char *szName = NULL;
     const char *szDescription = NULL;
-    typename T::ClassFactory &xFactory = T::GetClassFactory();
-    const bool bOK = xFactory.RegisterCreation(uClassHash, szName, szDescription, *this);
+    typename T::ClassFactory &xClassFactory = T::GetClassFactory();
+    bool bOK = xClassFactory.RegisterCreation(uClassHash, szName, szDescription, *this);
 
 
 
