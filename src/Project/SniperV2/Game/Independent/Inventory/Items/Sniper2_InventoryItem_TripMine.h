@@ -61,27 +61,70 @@ public:
     typedef Sniper2_InventoryItem_Trap PARENT;
 };
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x11F6D, 16 bytes, vtable 0x019E83F8
+
 class Sniper2_TripWire_BoneDataModifier : public Asura_Animation_BoneDataModifier {
+
 public:
     Sniper2_TripWire_BoneDataModifier(Asura_Animation *pxWire);
-    virtual ~Sniper2_TripWire_BoneDataModifier();
+    // match: 0x015D0AA0
+    // Sniper2_TripWire_BoneDataModifier::~Sniper2_TripWire_BoneDataModifier
+    virtual ~Sniper2_TripWire_BoneDataModifier() { }
     virtual void UpdateBoneData(const int iFirstBone, const int iLastBone);
 protected:
     virtual void GetWireEndPosition(Asura_Vector_3 &) const = 0; // vtable +0x10
-public:
     typedef Asura_Animation_BoneDataModifier PARENT;
 };
-
 // pdbx: 0x11F5D, 20 bytes, vtable 0x01A02A6C
+
 class Sniper2_TripWire_BoneDataModifier_Inventory : public Sniper2_TripWire_BoneDataModifier {
+
 public:
     Sniper2_TripWire_BoneDataModifier_Inventory(Asura_Animation *pxWire, const Sniper2_InventoryItem_TripMine &xOwner);
-    virtual ~Sniper2_TripWire_BoneDataModifier_Inventory();
+    // match: 0x016C2A80
+    // Sniper2_TripWire_BoneDataModifier_Inventory::~Sniper2_TripWire_BoneDataModifier_Inventory
+    virtual ~Sniper2_TripWire_BoneDataModifier_Inventory() { }
 protected:
     virtual void GetWireEndPosition(Asura_Vector_3 &xPosition) const;
 private:
     /* 0x0010 */ const Sniper2_InventoryItem_TripMine &m_xOwner;
-public:
     typedef Sniper2_TripWire_BoneDataModifier PARENT;
 };
