@@ -8,7 +8,7 @@
 #include "Entity/PhysicalObject/Sniper2_ServerEntity_PhysicalObject.h"
 #include "Entity/PhysicalObject/Turret/Sniper2_ServerEntity_Turret.h"
 #include "Entity/PhysicalObject/Vehicle/Sniper2_ServerEntity_Vehicle.h"
-
+#include "Blueprint/Sniper2_Blueprint_HashIDs.h"
 
 
 
