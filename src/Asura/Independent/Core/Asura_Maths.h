@@ -117,7 +117,7 @@ public:
     bool operator==(const Asura_Matrix_3x3 &) const;
     bool operator!=(const Asura_Matrix_3x3 &) const;
     float Heading() const;
-    bool AnyComponentIsNaN() const { return GetColumn0().AnyComponentIsNaN() || GetColumn1().AnyComponentIsNaN() || GetColumn2().AnyComponentIsNaN(); }
+    bool AnyComponentIsNaN() const;
 };
 
 class Asura_Euler_3 {
