@@ -1879,9 +1879,9 @@ bool Asura_GUIMenu_System::DestroyMenuPage(unsigned int uMenuPageID, bool bForce
     bool bRetVal;
     Asura_GUIMenu_Menu_Page *pxPage;
     bRetVal = false;
-    pxPage = Asura_GUIMenu_System::GetMenuPageByID(uMenuPageID);
+    pxPage = GetMenuPageByID(uMenuPageID);
     if (pxPage != NULL) {
-        bRetVal = Asura_GUIMenu_System::DestroyMenuPage(pxPage, bForceDelete);
+        bRetVal = DestroyMenuPage(pxPage, bForceDelete);
     }
     return bRetVal;
 }
@@ -1982,16 +1982,16 @@ void Asura_GUIMenu_System::ReleaseAllMenuPages()
 
 void Asura_GUIMenu_System::DestroyAllMenuPages()
 {
-    Asura_GUIMenu_System::s_xFastWidgetLookUpTree.Reset();
+    s_xFastWidgetLookUpTree.Reset();
 
 
-    Asura_GUIMenu_System::SetFocusedMenuByID(0u);
+    SetFocusedMenuByID(0u);
 
 
 
 
 
-    Asura_GUIMenu_System::ReleaseAllMenuPages();
+    ReleaseAllMenuPages();
 
 }
 
@@ -2002,12 +2002,12 @@ void Asura_GUIMenu_System::FlagMenuPageAsCodeDrivenByID(unsigned int uHashID, bo
     unsigned int i;
 
     i = 0u;
-    for (; i < Asura_GUIMenu_System::s_uMenuPageCount; i = i + 1) {
-        if (Asura_GUIMenu_System::s_apxMenuPages[i] != NULL) {
+    for (; i < s_uMenuPageCount; i = i + 1) {
+        if (s_apxMenuPages[i] != NULL) {
 
-            if (Asura_GUIMenu_System::s_apxMenuPages[i]->GetID() == uHashID) {
+            if (s_apxMenuPages[i]->GetID() == uHashID) {
 
-                Asura_GUIMenu_System::FlagMenuPageAsCodeDriven(i, bTF);
+                FlagMenuPageAsCodeDriven(i, bTF);
                 return;
             }
         }
@@ -2216,14 +2216,14 @@ int Asura_GUIMenu_System::SetFocusedMenuByID(unsigned int uHashID)
 
 int Asura_GUIMenu_System::GetFocusedMenuIndex()
 {
-    return Asura_GUIMenu_System::s_iSelectedMenuIndex;
+    return s_iSelectedMenuIndex;
 }
 
 // match: 0x00FB5C60
 
 bool Asura_GUIMenu_System::AnyMenuPageHasFocus()
 {
-    if (Asura_GUIMenu_System::s_iSelectedMenuIndex != -1 && Asura_GUIMenu_System::s_iSelectedMenuIndex < 160) {
+    if (s_iSelectedMenuIndex != -1 && s_iSelectedMenuIndex < 160) {
 
         return true;
     }
@@ -2249,12 +2249,12 @@ unsigned int Asura_GUIMenu_System::GetFocusedMenuHashID()
 
 Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::GetFocusedMenu()
 {
-    if (Asura_GUIMenu_System::s_iSelectedMenuIndex != -1 && Asura_GUIMenu_System::s_iSelectedMenuIndex < 160) {
+    if (s_iSelectedMenuIndex != -1 && s_iSelectedMenuIndex < 160) {
 
         ASURA_ASSERT(s_apxMenuPages[s_iSelectedMenuIndex], "no menu at that index");
-        if (Asura_GUIMenu_System::s_apxMenuPages[Asura_GUIMenu_System::s_iSelectedMenuIndex] != NULL) {
+        if (s_apxMenuPages[s_iSelectedMenuIndex] != NULL) {
 
-            return Asura_GUIMenu_System::s_apxMenuPages[Asura_GUIMenu_System::s_iSelectedMenuIndex];
+            return s_apxMenuPages[s_iSelectedMenuIndex];
         }
     }
 
@@ -2267,10 +2267,10 @@ bool Asura_GUIMenu_System::OpenMenuPage(unsigned int uHashMenuPage, float fWidth
 {
     bool bSuccess;
     bSuccess = false;
-    bSuccess = Asura_GUIMenu_System::OpenMenuPageOnWidget(uHashMenuPage, 0u, bGiveControlFocus, bSetBackLink);
+    bSuccess = OpenMenuPageOnWidget(uHashMenuPage, 0u, bGiveControlFocus, bSetBackLink);
     if (bSuccess) {
 
-        Asura_GUIMenu_System::ResizeMenuPage(uHashMenuPage, fWidth, fHeight);
+        ResizeMenuPage(uHashMenuPage, fWidth, fHeight);
     }
 
     return bSuccess;
@@ -2280,7 +2280,7 @@ bool Asura_GUIMenu_System::OpenMenuPage(unsigned int uHashMenuPage, float fWidth
 
 bool Asura_GUIMenu_System::OpenMenuPage(unsigned int uHashMenuPage, bool bGiveControlFocus, bool bSetBackLink)
 {
-    return Asura_GUIMenu_System::OpenMenuPageOnWidget(uHashMenuPage, 0u, bGiveControlFocus, bSetBackLink);
+    return OpenMenuPageOnWidget(uHashMenuPage, 0u, bGiveControlFocus, bSetBackLink);
 }
 // match: 0x00FB5F10
 
@@ -2567,24 +2567,24 @@ void Asura_GUIMenu_System::ClearLocalVariables()
 
 
 
-    Asura_GUIMenu_System::s_uMenuPageCount = 0u;
-    Asura_GUIMenu_System::s_iSelectedMenuIndex = -1;
+    s_uMenuPageCount = 0u;
+    s_iSelectedMenuIndex = -1;
 
-    Asura_GUIMenu_System::s_pfMessageCallback = NULL;
+    s_pfMessageCallback = NULL;
 
-    Asura_GUIMenu_System::s_bControlMapOnStack = false;
+    s_bControlMapOnStack = false;
 
-    Asura_GUIMenu_System::s_xUniqueName.MakeBlank();
-    Asura_GUIMenu_System::s_uUniqueMenuNumber = 0u;
-    Asura_GUIMenu_System::s_uUniqueWidgetNumber = 0u;
-    Asura_GUIMenu_System::s_uUniqueElementNumber = 0u;
+    s_xUniqueName.MakeBlank();
+    s_uUniqueMenuNumber = 0u;
+    s_uUniqueWidgetNumber = 0u;
+    s_uUniqueElementNumber = 0u;
 
-    Asura_GUIMenu_System::s_uButtonInput = 0u;
+    s_uButtonInput = 0u;
 
-    Asura_GUIMenu_System::s_pxMenuControlMaps = NULL;
-    Asura_GUIMenu_System::s_uControlMapIndexInUse = 0u;
-    Asura_GUIMenu_System::s_fLastHAxisValue = 0.0f;
-    Asura_GUIMenu_System::s_fLastVAxisValue = 0.0f;
+    s_pxMenuControlMaps = NULL;
+    s_uControlMapIndexInUse = 0u;
+    s_fLastHAxisValue = 0.0f;
+    s_fLastVAxisValue = 0.0f;
 
 
 
@@ -2637,9 +2637,9 @@ bool Asura_GUIMenu_System::AddToMenuList(Asura_GUIMenu_Menu_Page *pxMenu)
 Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::GetMenuPageByIndex(unsigned int uIndex)
 {
     ASURA_ASSERT(uIndex < s_uMenuPageCount, "Asura_GUIMenu_System::GetContainerItem -  u_int uIndex >= Menu Page Entries");
-    if (uIndex < Asura_GUIMenu_System::s_uMenuPageCount) {
+    if (uIndex < s_uMenuPageCount) {
 
-        return Asura_GUIMenu_System::s_apxMenuPages[uIndex];
+        return s_apxMenuPages[uIndex];
     }
 
     return NULL;
@@ -2934,14 +2934,14 @@ void Asura_GUIMenu_System::LoadMenuText(const char *szFilename, unsigned int uTe
 void Asura_GUIMenu_System::StartTextInput(unsigned int uID, wchar_t *wszBuffer, unsigned int uBufferMaxChars, unsigned int &uCursorPosition, bool bClear, const wchar_t *wszMessage)
 {
     ASURA_ASSERT(!IsDoingTextInput(), "already doing text input");
-    Asura_GUIMenu_System::s_uTextInputID = uID;
+    s_uTextInputID = uID;
     if (wszMessage == NULL) {
 
         wszMessage = L"";
     }
 
 
-    Asura_GUIMenu_System::Platform_BeginTextInput(wszMessage, wszBuffer, uBufferMaxChars, uCursorPosition, bClear);
+    Platform_BeginTextInput(wszMessage, wszBuffer, uBufferMaxChars, uCursorPosition, bClear);
 }
 
 
@@ -2965,7 +2965,7 @@ Asura_GUIMenu_Menu_Widget_Match *Asura_GUIMenu_System::FastSearchForWidget(unsig
 {
     Asura_GUIMenu_Menu_Widget_Match *pxMatch;
     pxMatch = NULL;
-    pxMatch = Asura_GUIMenu_System::s_xFastWidgetLookUpTree.GetDataByHash(uWidgetHash, true);
+    pxMatch = s_xFastWidgetLookUpTree.GetDataByHash(uWidgetHash, true);
     ASURA_ASSERT(!pxMatch || pxMatch->pxWidgetBase->GetID() == uWidgetHash, "GUIMenu fast lookup tree contains invalid data - Possibly from editing/renaming in tools.");
     return pxMatch;
 }
@@ -2979,30 +2979,30 @@ void Asura_GUIMenu_System::AddWidgetToSearchCache(Asura_GUIMenu_Widget_Base *pxW
     xEntry.pxMenuPage = pxMenuOwner;
     xEntry.pxWidgetBase = pxWidgetBase;
 
-    Asura_GUIMenu_System::s_xFastWidgetLookUpTree.AddNode(pxWidgetBase->GetID(), xEntry);
+    s_xFastWidgetLookUpTree.AddNode(pxWidgetBase->GetID(), xEntry);
 }
 
 // match: 0x00FB7AB0
 
 void Asura_GUIMenu_System::AddLoadingWidgetToSearchCache(Asura_GUIMenu_Widget_Base *pxWidgetBase)
 {
-    if (Asura_GUIMenu_System::s_pxLoadingMenu == NULL) {
+    if (s_pxLoadingMenu == NULL) {
 
         ASURA_ASSERT(0, "No loading menu set, can't add widget to tree");
     }
-    Asura_GUIMenu_System::AddWidgetToSearchCache(pxWidgetBase, Asura_GUIMenu_System::s_pxLoadingMenu);
+    AddWidgetToSearchCache(pxWidgetBase, s_pxLoadingMenu);
 }
 // match: 0x00FB7B70
 
 void Asura_GUIMenu_System::ResetFastWidgetLookUpTree()
 {
-    Asura_GUIMenu_System::s_xFastWidgetLookUpTree.Reset();
+    s_xFastWidgetLookUpTree.Reset();
 }
 // match: 0x00FB7BC0
 
 void Asura_GUIMenu_System::RemoveWidgetFromSearchCache(unsigned int uWidgetHash)
 {
-    Asura_GUIMenu_System::s_xFastWidgetLookUpTree.DeleteNodeByHash(uWidgetHash);
+    s_xFastWidgetLookUpTree.DeleteNodeByHash(uWidgetHash);
 }
 
 
@@ -3056,9 +3056,9 @@ bool Asura_GUIMenu_System::ShouldPause()
 {
     unsigned int u;
     u = 0u;
-    for (; u < Asura_GUIMenu_System::s_uMenuPageCount; u = u + 1) {
-        if (Asura_GUIMenu_System::IsMenuPageActive(u)) {
-            if (Asura_GUIMenu_System::s_apxMenuPages[u]->ShouldPause()) {
+    for (; u < s_uMenuPageCount; u = u + 1) {
+        if (IsMenuPageActive(u)) {
+            if (s_apxMenuPages[u]->ShouldPause()) {
 
                 return true;
             }
@@ -3276,14 +3276,14 @@ void Asura_GUIMenu_System::NotifyVideoModeChange()
 {
     unsigned int u;
 
-    Asura_GUIMenu_System::SetAutoMenuSizes((float)Asura_Viewport::GetWidth(), (float)Asura_Viewport::GetHeight());
-    Asura_GUIMenu_System::SetAutoMenuOffsets(0.0f, 0.0f);
+    SetAutoMenuSizes((float)Asura_Viewport::GetWidth(), (float)Asura_Viewport::GetHeight());
+    SetAutoMenuOffsets(0.0f, 0.0f);
 
     u = 0u;
-    for (; u < Asura_GUIMenu_System::s_uMenuPageCount; u = u + 1) {
-        if (Asura_GUIMenu_System::IsMenuPageInRenderUpdateList(Asura_GUIMenu_System::s_apxMenuPages[u])) {
+    for (; u < s_uMenuPageCount; u = u + 1) {
+        if (IsMenuPageInRenderUpdateList(s_apxMenuPages[u])) {
 
-            Asura_GUIMenu_System::s_apxMenuPages[u]->AutoResize();
+            s_apxMenuPages[u]->AutoResize();
         }
     }
 }
@@ -3324,7 +3324,7 @@ int Asura_GUIMenu_System::GetMenuPageMinRenderPriority()
 void Asura_GUIMenu_System::InitialisePageLists()
 {
     ASURA_ASSERT(s_pxRenderUpdateDataMempool == NULL, "Asura_GUIMenu_System::InitialisePageLists - render/update mempool is already allocated");
-    Asura_GUIMenu_System::s_pxRenderUpdateDataMempool = new Asura_Mempool(28u, 30u, NULL);
+    s_pxRenderUpdateDataMempool = new Asura_Mempool(28u, 30u, NULL);
 }
 // match: 0x00FB8C50
 void Asura_GUIMenu_System::ResetPageLists()
@@ -3368,14 +3368,14 @@ void Asura_GUIMenu_System::ShutdownPageLists()
 void Asura_GUIMenu_System::ProcessOpenEventRequest(Asura_GUIMenu_Menu_Page *pxPage)
 {
     Asura_GUIMenu_System::RenderUpdatePageData *pxData;
-    pxData = Asura_GUIMenu_System::FindMenuPageInRenderUpdateList(pxPage);
+    pxData = FindMenuPageInRenderUpdateList(pxPage);
     if (pxData == NULL) {
-        pxData = Asura_GUIMenu_System::AddMenuPageToRenderUpdateList(pxPage);
+        pxData = AddMenuPageToRenderUpdateList(pxPage);
         pxData->m_bOpened = true;
 
 
 
-        Asura_GUIMenu_System::AddMenuPageLayers(pxPage);
+        AddMenuPageLayers(pxPage);
     }
 }
 
