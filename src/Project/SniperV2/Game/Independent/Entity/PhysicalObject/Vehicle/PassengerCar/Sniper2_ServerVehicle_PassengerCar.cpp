@@ -36,8 +36,8 @@ Asura_Hashed_List<Sniper2_ServerVehicle_PassengerCar> Sniper2_ServerVehicle_Pass
 
 
 
+
 // match: 0x015F9150
-// Sniper2_ServerVehicle_PassengerCar::Sniper2_ServerVehicle_PassengerCar
 Sniper2_ServerVehicle_PassengerCar::Sniper2_ServerVehicle_PassengerCar(unsigned short usClassification, unsigned int uGUID)
     : Asura_Entity_Server(usClassification, uGUID), Asura_ServerEntity_PhysicalObject(usClassification, ASURA_GUID_UNREGISTERED), PARENT(usClassification, uGUID), m_bPassengersAdded(false), m_fMovementAngle(0.0f), m_xTargetTurnDirection(Asura_Maths::ZeroVector3)
 {
@@ -50,15 +50,15 @@ Sniper2_ServerVehicle_PassengerCar::Sniper2_ServerVehicle_PassengerCar(unsigned 
     s_xList.AddToList(this, true);
 }
 
+
 // match: 0x015F9470
-// Sniper2_ServerVehicle_PassengerCar::~Sniper2_ServerVehicle_PassengerCar
 Sniper2_ServerVehicle_PassengerCar::~Sniper2_ServerVehicle_PassengerCar()
 {
     s_xList.RemoveFromList(this);
 }
 
+
 // match: 0x015F9590
-// Sniper2_ServerVehicle_PassengerCar::MakeClientUpdateMessage
 void Sniper2_ServerVehicle_PassengerCar::MakeClientUpdateMessage()
 {
     Sniper2_Message_PassengerCar_ClientUpdate xData;
@@ -75,8 +75,8 @@ void Sniper2_ServerVehicle_PassengerCar::MakeClientUpdateMessage()
     Send(pxMsg, 2);
 }
 
+
 // match: 0x015F96C0
-// Sniper2_ServerVehicle_PassengerCar::Create
 Asura_Entity *Sniper2_ServerVehicle_PassengerCar::Create(unsigned int uGUID)
 {
     Sniper2_ServerVehicle_PassengerCar *pxCar = new Sniper2_ServerVehicle_PassengerCar(SNIPER2_ENTITYCLASS_PASSENGERCAR, uGUID);
@@ -86,22 +86,22 @@ Asura_Entity *Sniper2_ServerVehicle_PassengerCar::Create(unsigned int uGUID)
     return pxCar;
 }
 
+
 // match: 0x015F97F0
-// Sniper2_ServerVehicle_PassengerCar::PostLoadInitialise
 void Sniper2_ServerVehicle_PassengerCar::PostLoadInitialise()
 {
     Sniper2_ServerEntity_Vehicle::PostLoadInitialise();
 }
 
+
 // match: 0x015F9850
-// Sniper2_ServerVehicle_PassengerCar::TakeDamageExtended
 void Sniper2_ServerVehicle_PassengerCar::TakeDamageExtended(const Sniper2_EntityDamage_RequestVictim &xDamage, const bool bForceFatal, const bool bSendMessageToClient)
 {
     Sniper2_ServerEntity_Vehicle::TakeDamageExtended(xDamage, bForceFatal, bSendMessageToClient);
 }
 
+
 // match: 0x015F98C0
-// Sniper2_ServerVehicle_PassengerCar::OnEntityActivate
 void Sniper2_ServerVehicle_PassengerCar::OnEntityActivate()
 {
     Sniper2_ServerEntity_Vehicle::OnEntityActivate();
@@ -146,8 +146,8 @@ void Sniper2_ServerVehicle_PassengerCar::OnEntityActivate()
     }
 }
 
+
 // match: 0x015F9B10
-// Sniper2_ServerVehicle_PassengerCar::AttachPassengers
 void Sniper2_ServerVehicle_PassengerCar::AttachPassengers()
 {
     Asura_Blueprint *pxBlueprint = GetBlueprint();
@@ -210,8 +210,8 @@ void Sniper2_ServerVehicle_PassengerCar::AttachPassengers()
     }
 }
 
+
 // match: 0x015F9E90
-// Sniper2_ServerVehicle_PassengerCar::DetachPassengers
 void Sniper2_ServerVehicle_PassengerCar::DetachPassengers()
 {
     for (unsigned int u = 0; u < MAX_PASSENGERS; ++u) {
@@ -225,15 +225,15 @@ void Sniper2_ServerVehicle_PassengerCar::DetachPassengers()
     }
 }
 
+
 // match: 0x015F9F60
-// Sniper2_ServerVehicle_PassengerCar::HandleMessage
 bool Sniper2_ServerVehicle_PassengerCar::HandleMessage(const Asura_Message *pxMessage)
 {
     return Sniper2_ServerEntity_Vehicle::HandleMessage(pxMessage);
 }
 
+
 // match: 0x015F9FC0
-// Sniper2_ServerVehicle_PassengerCar::Update
 void Sniper2_ServerVehicle_PassengerCar::Update()
 {
     Sniper2_ServerEntity_Vehicle::Update();
@@ -320,8 +320,8 @@ void Sniper2_ServerVehicle_PassengerCar::PassengerIsDismounting(bool bIsFastMeth
 
 }
 
+
 // match: 0x015FA3C0
-// Sniper2_ServerVehicle_PassengerCar::AddPassengers
 void Sniper2_ServerVehicle_PassengerCar::AddPassengers()
 {
     Asura_Blueprint *pxBlueprint = GetBlueprint();
@@ -354,8 +354,9 @@ void Sniper2_ServerVehicle_PassengerCar::AddPassengers()
 
                 if (pxActor != NULL) {
 
-                    switch (u)
-                    {
+
+                    switch (u) {
+
                     case 0: pxActor->SetIsCarDriver(true); break;
                     case 1: pxActor->SetIsCarFrontPassenger(true); break;
                     case 2: pxActor->SetIsCarBackPassenger1(true); break;
@@ -370,7 +371,6 @@ void Sniper2_ServerVehicle_PassengerCar::AddPassengers()
 
 
 // match: 0x015FA770
-// Sniper2_ServerVehicle_PassengerCar::ReadFromChunkStream
 void Sniper2_ServerVehicle_PassengerCar::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion = 0u;
@@ -388,8 +388,8 @@ void Sniper2_ServerVehicle_PassengerCar::ReadFromChunkStream(Asura_Chunk_Stream 
     }
 }
 
+
 // match: 0x015FA860
-// Sniper2_ServerVehicle_PassengerCar::WriteToChunkStream
 void Sniper2_ServerVehicle_PassengerCar::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << CURRENT_TRUCK_CHUNK_VERSION;
@@ -402,12 +402,11 @@ void Sniper2_ServerVehicle_PassengerCar::WriteToChunkStream(Asura_Chunk_Stream &
     }
 }
 
+
 // match: 0x015FA900
-// Sniper2_ServerVehicle_PassengerCar::RemovePassenger
 void Sniper2_ServerVehicle_PassengerCar::RemovePassenger(unsigned int uGuid)
 {
-    // BUG: original loops over 8 entries although the array holds only MAX_PASSENGERS (4)
-    for (unsigned int u = 0; u < 8; ++u) {
+    for (unsigned int u = 0; u < PARENT::MAX_PASSENGERS; ++u) { // BUG: the parent's 8 entries, although this class's array holds MAX_PASSENGERS (4)
 
         if (m_auPassengerGuids[u] == uGuid) {
 
@@ -415,8 +414,9 @@ void Sniper2_ServerVehicle_PassengerCar::RemovePassenger(unsigned int uGuid)
         }
     }
 }
+
+
 // match: 0x015FA990
-// Sniper2_ServerVehicle_PassengerCar::GetInitialStateForDestroyedContainer
 unsigned int Sniper2_ServerVehicle_PassengerCar::GetInitialStateForDestroyedContainer(bool bFuelCapKill, unsigned int uFuelCapIndex)
 {
     if (GetBlueprint() == NULL) {
