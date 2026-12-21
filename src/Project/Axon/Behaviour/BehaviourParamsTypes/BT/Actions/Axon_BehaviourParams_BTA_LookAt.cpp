@@ -56,6 +56,7 @@ bool Axon_BehaviourParams_BTA_LookAt::IsBaseOrDerivativeOf(const unsigned int uP
 {
     return (uParamsType == AXON_BP_TYPE_BTA_LOOK_AT) ? true : PARENT::IsBaseOrDerivativeOf(uParamsType);
 }
+
 // match: 0x0185D0B0
 // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Axon_BehaviourParams_BTA_LookAt::ReadFromChunkStream
