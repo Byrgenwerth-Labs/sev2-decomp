@@ -45,3 +45,15 @@ protected:
 private:
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
+
+
+
+
+
+
+
+
+
+
+// match: 0x014CDE60
+inline void Sniper2_Sense_Touch::SetTouchDuration(const float fDuration) { s_fTouchDuration = fDuration; }
