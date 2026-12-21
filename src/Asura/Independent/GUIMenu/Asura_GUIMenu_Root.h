@@ -427,7 +427,7 @@ private:
     /* 0x0088 */ Asura_GUIMenu_Root *m_pxParent;
     /* 0x008C */ Asura_GUIMenu_Trigger_Collection *m_pxTriggers;
     /* 0x0090 */ float m_fHideTimer;
-    /* 0x0094 */ Asura_GUIMenu_Menu_Page *m_pxOwnerMenu;
+    /* 0x0094 */ mutable Asura_GUIMenu_Menu_Page *m_pxOwnerMenu; // mutable: FindOwnerMenu() const caches it
     /* 0x0098 */ Asura_GUIMenu_Root_Functions *m_pxFunctions;
     /* 0x009C */ unsigned int m_uConditionsTriggered;
 protected:
