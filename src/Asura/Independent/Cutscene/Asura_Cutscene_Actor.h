@@ -1,8 +1,8 @@
 #pragma once
 
+#include "Animation/Asura_Animation.h"
 #include "Cutscene/Asura_Cutscene_Camera_Shake.h"
 
-class Asura_Animation;
 class Asura_Animation_IK_Solver;
 class Asura_Bounding_Box;
 class Asura_Chunk_Actor;
@@ -37,42 +37,115 @@ public:
     virtual ~Asura_Cutscene_Actor(); // vtable +0x00
     static Asura_Cutscene_Actor *AllocateActor(int iActorType, bool bServer, Asura_Cutscene *pxCutscene);
     static Asura_Cutscene_Actor *Project_AllocateActor(int iActorType, bool bServer, Asura_Cutscene *pxCutscene);
-    virtual void PreDestructionCleanup(); // vtable +0x04
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    virtual void PreDestructionCleanup() { } // vtable +0x04
     void SetExternalTrackControl(bool bSet);
     bool IsExternalTrackControl() const;
     void SetCollisions(bool bSet);
-    bool IsCollisionsEnabled() const;
-    virtual bool IsCollisionsSupported() const; // vtable +0x08
+
+
+
+
+    bool IsCollisionsEnabled() const { return (m_uActorFlags & 2) != 0; }
+    virtual bool IsCollisionsSupported() const { return Type == ACAT_Hierarchy; } // vtable +0x08
     void SetTrackTime(float fTime);
     float GetTrackTime() const;
-    virtual void SetAlpha(float fAlpha); // vtable +0x0C
-    virtual float GetAlpha() const; // vtable +0x10
+
+
+
+
+    virtual void SetAlpha(float fAlpha) { } // vtable +0x0C
+    virtual float GetAlpha() const { return 1.0f; } // vtable +0x10
     virtual void Initialise(); // vtable +0x14
-    virtual void InitialiseAttachments(); // vtable +0x18
+
+    virtual void InitialiseAttachments() { } // vtable +0x18
     virtual void Finish(); // vtable +0x1C
     virtual void Update(float fFrameTime); // vtable +0x20
-    virtual void Render(); // vtable +0x24
-    virtual void SetTexturePriority(); // vtable +0x28
-    virtual void RenderShadow(); // vtable +0x2C
-    virtual void LoadFiles(); // vtable +0x30
-    virtual bool IsHierarchyActor() const; // vtable +0x34
-    virtual bool IsCamera() const; // vtable +0x38
-    virtual bool IsCameraTarget() const; // vtable +0x3C
-    virtual unsigned int GetDefaultTrackFlags() const; // vtable +0x40
-    virtual int GetAnimationFlagsForLastFrame() const; // vtable +0x44
+    virtual void Render() { } // vtable +0x24
+    virtual void SetTexturePriority() { } // vtable +0x28
+    virtual void RenderShadow() { } // vtable +0x2C
+    virtual void LoadFiles() { } // vtable +0x30
+    virtual bool IsHierarchyActor() const { return false; } // vtable +0x34
+    virtual bool IsCamera() const { return Type == ACAT_Camera; } // vtable +0x38
+    virtual bool IsCameraTarget() const { return Type == ACAT_CameraTarget; } // vtable +0x3C
+    virtual unsigned int GetDefaultTrackFlags() const { return 0u; } // vtable +0x40
+    virtual int GetAnimationFlagsForLastFrame() const { return 0; } // vtable +0x44
     float GetLastPointTime() const;
-    virtual void GetSoundPosition(Asura_Vector_3 &xPosition) const; // vtable +0x48
+
+
+
+    virtual void GetSoundPosition(Asura_Vector_3 &xPosition) const { xPosition = Position; } // vtable +0x48
     virtual void UpdateOrientation(); // vtable +0x4C
     virtual bool LoadAnimFile(const Asura_String &xAnimName, Asura_String &xAnimFileName); // vtable +0x50
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, const Asura_Chunk_Actor *pxChunk); // vtable +0x54
-    virtual void NotifyDestruction(const Asura_Entity_Server *pxEntity); // vtable +0x58
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    virtual void NotifyDestruction(const Asura_Entity_Server *pxEntity) { } // vtable +0x58
     virtual bool GetCoarseBoundingBox(Asura_Bounding_Box &xAABB); // vtable +0x5C
     virtual void HideEntityToReplace(bool bHide); // vtable +0x60
+
+
+
     // match: 0x013D9840
     Asura_Cutscene *GetCutscene() { return Cutscene; }
-    virtual Asura_Vector_3 GetPositionForDialogue() const; // vtable +0x64
-    virtual Asura_Vector_3 GetPosition() const; // vtable +0x68
-    virtual Asura_Matrix_3x3 GetOrientation() const; // vtable +0x6C
+
+
+
+    virtual Asura_Vector_3 GetPositionForDialogue() const { return Position; } // vtable +0x64
+
+    virtual Asura_Vector_3 GetPosition() const { return Position; } // vtable +0x68
+    virtual Asura_Matrix_3x3 GetOrientation() const { return Orientation; } // vtable +0x6C
     /* 0x0004 */ int Type;
     /* 0x0008 */ Asura_String ActorName;
     /* 0x0014 */ unsigned int m_uActorFlags;
@@ -88,7 +161,27 @@ public:
     /* 0x0044 */ Asura_Matrix_3x3 Orientation;
     /* 0x0068 */ bool m_bAttached;
     /* 0x006C */ Asura_Physics_Object *m_pxDynamicObject;
-    virtual bool SetCollisionObject(); // vtable +0x70
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    virtual bool SetCollisionObject() { ASURA_ASSERT(false, "Not overridden for this class!"); return false; } // vtable +0x70
 };
 
 // pdbx: 0x146C1, 164 bytes, vtable 0x0193D7C0
@@ -102,10 +195,35 @@ public:
     virtual void Update(float frameTime);
     virtual void LoadFiles();
     virtual bool LoadAnimFile(const Asura_String &animName, Asura_String &animFileName);
-    virtual bool IsHierarchyActor() const;
-    virtual Asura_Animation *GetAnimation() const; // vtable +0x74
     const char *GetSkinName() const;
-    virtual void UpdateAnimTimers(); // vtable +0x78
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    virtual bool IsHierarchyActor() const { return true; }
+
+
+    virtual Asura_Animation *GetAnimation() const { return NULL; } // vtable +0x74
+
+    virtual void UpdateAnimTimers() { } // vtable +0x78
     virtual void ChangeAnimation(int, float, int, float, float) = 0; // vtable +0x80
     virtual void ChangeAnimation(unsigned int, float, int, float) = 0; // vtable +0x7C
     virtual void PlayAnimationToPos(int, float, float, float, int, float, float) = 0; // vtable +0x84
@@ -114,14 +232,23 @@ public:
     virtual void RemoveSecondaryAnimation(unsigned int) = 0; // vtable +0x90
     virtual void StopSecondaryAnimation(unsigned int) = 0; // vtable +0x94
     virtual void ChangeTextureAnimation(int, float, unsigned int) = 0; // vtable +0x98
-    virtual void PlayFacialAnimation(unsigned int uAnimID, float fStartTime, bool bLooped); // vtable +0x9C
+
+
+
+    virtual void PlayFacialAnimation(unsigned int uAnimID, float fStartTime, bool bLooped) { } // vtable +0x9C
     void ActivateAttachment(unsigned int uID, bool bActivate);
     Asura_Cutscene_Attachment *GetAttachmentByID(unsigned int uID);
     Asura_Cutscene_Attachment *GetAttachmentByIndex(int iIndex);
     int GetNumAttachments() const;
-    void SetIgnoreAnimMovement(bool bSet);
     bool GetIgnoreAnimMovement() const;
-    void SetScaleAnimDurationWithSpeed(bool bSet);
+
+
+
+    void SetIgnoreAnimMovement(bool bSet) { m_bIgnoreAnimMovement = bSet; }
+
+
+
+    void SetScaleAnimDurationWithSpeed(bool bSet) { m_bScaleAnimDurationWithSpeed = bSet; }
     /* 0x0070 */ Asura_Collision_Object *m_pxCollisionObject;
     virtual bool SetCollisionObject();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, const Asura_Chunk_Actor *pxChunk);
@@ -153,8 +280,41 @@ public:
     virtual void SetTexturePriority();
     virtual void SetAlpha(float fAlpha);
     virtual float GetAlpha() const;
-    virtual Asura_Animation *CreateAnimation(const unsigned int uSkinHashID) const; // vtable +0xA0
-    virtual Asura_Animation *GetAnimation() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    virtual Asura_Animation *CreateAnimation(const unsigned int uSkinHashID) const { return new Asura_Animation(uSkinHashID); } // vtable +0xA0
+
+    virtual Asura_Animation *GetAnimation() const { return m_pxAnimation; }
     virtual void UpdateAnimTimers();
     virtual void ChangeAnimation(int iAnimationID, float fTime, int iFlags, float fTweenDuration, float fAnimDelay);
     virtual void ChangeAnimation(unsigned int xAnimHashID, float fTime, int iFlags, float fTweenDuration);
@@ -200,7 +360,37 @@ public:
     void SetInitialFarClip(float);
     unsigned int GetCameraFlags() const;
     void SetCameraFlags(unsigned int);
-    float GetCameraInterpolationTime() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    float GetCameraInterpolationTime() const { return m_fCameraInterpolationTime; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, const Asura_Chunk_Actor *pxChunk);
     const Asura_Cutscene_Camera_Shake &GetInitialShake() const;
     Asura_Cutscene_Camera_Shake &GetInitialShake();
@@ -244,7 +434,35 @@ protected:
 // pdbx: 0x146F1, 328 bytes, vtable 0x0193D5D0
 class Asura_ClientCutscene_Actor_Camera : public Asura_Cutscene_Actor_Camera {
 public:
-    Asura_ClientCutscene_Actor_Camera(Asura_Cutscene *pxCutscene);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    Asura_ClientCutscene_Actor_Camera(Asura_Cutscene *pxCutscene) : Asura_Cutscene_Actor_Camera(pxCutscene, 0) { }
     virtual void Update(float frameTime);
     void SetTarget(Asura_Cutscene_Actor *);
     static bool Disable;
@@ -253,5 +471,14 @@ public:
 // pdbx: 0x146FF, 112 bytes, vtable 0x0193D660
 class Asura_Cutscene_Actor_CameraTarget : public Asura_Cutscene_Actor {
 public:
-    Asura_Cutscene_Actor_CameraTarget(Asura_Cutscene *pxCutscene, int iType);
+
+
+
+
+
+
+
+
+
+    Asura_Cutscene_Actor_CameraTarget(Asura_Cutscene *pxCutscene, int iType) : Asura_Cutscene_Actor(pxCutscene, iType) { }
 };

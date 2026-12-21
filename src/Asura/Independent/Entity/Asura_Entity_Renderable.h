@@ -73,17 +73,17 @@ protected:
     void GetLastReportedOrientationMatrix(Asura_Matrix_3x3 &xMat) const;
     virtual void SetEntityCurrentlyMoving(bool bMoving); // vtable +0x3C
     /* 0x000C */ Asura_PosAndOriInterpolator *m_pxPosAndOriInterpolator;
-    /* 0x0010 */ unsigned int m_uCurrentPositionFrameStamp;
-    /* 0x0014 */ unsigned int m_uCurrentOrientationFrameStamp;
-    /* 0x0018 */ Asura_Vector_3 m_xCurrentPosition;
-    /* 0x0024 */ Asura_Matrix_3x3 m_xCurrentOrientation;
-    /* 0x0048 */ Asura_Vector_3 m_xCurrentVelocity;
+    /* 0x0010 */ mutable unsigned int m_uCurrentPositionFrameStamp;
+    /* 0x0014 */ mutable unsigned int m_uCurrentOrientationFrameStamp;
+    /* 0x0018 */ mutable Asura_Vector_3 m_xCurrentPosition;
+    /* 0x0024 */ mutable Asura_Matrix_3x3 m_xCurrentOrientation;
+    /* 0x0048 */ mutable Asura_Vector_3 m_xCurrentVelocity;
     /* 0x0054:0 */ unsigned char m_bIgnoreVisibilityChecks : 1;
     /* 0x0054:1 */ unsigned char m_bIsEntityCurrentlyMoving : 1;
     /* 0x0054:2 */ unsigned char m_bEntityAlwaysMoves : 1;
     /* 0x0054:3 */ unsigned char m_bRemoveFromRenderableListIfInvisible : 1;
     /* 0x0054:4 */ unsigned char m_bIsInRenderableList : 1;
-    /* 0x0054:5 */ unsigned char m_bIsInLOSList : 1;
+    /* 0x0054:5 */ mutable unsigned char m_bIsInLOSList : 1;
 private:
     union {
         /* 0x0055 */ unsigned char m_ucInvisibleFlags;
