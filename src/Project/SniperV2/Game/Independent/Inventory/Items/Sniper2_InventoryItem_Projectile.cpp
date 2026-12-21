@@ -817,15 +817,15 @@ void Sniper2_InventoryItem_Projectile::UpdateClientState()
 
 
 
+
 // match: 0x016B8E10
-// stop: CRC on switch $LN / ucIgnore scope numbering only (0 bytes differ)
 // Sniper2_InventoryItem_Projectile::UpdateServerState
 void Sniper2_InventoryItem_Projectile::UpdateServerState()
 {
     switch (GetCurrentState()) {
     case INACTIVE:
-    case IDLING:
-        break;
+    case IDLING: {
+        break; }
     case BEGIN_USING:
     {
         const Sniper2_InventoryItem_Projectile *pxCurrentProjectile = GetClientProjectile();
@@ -843,8 +843,8 @@ void Sniper2_InventoryItem_Projectile::UpdateServerState()
         }
         break;
     }
-    case USING:
-        break;
+    case USING: {
+        break; }
     case END_USING:
     {
         const Sniper2_InventoryItem_Projectile *pxCurrentProjectile = GetClientProjectile();
@@ -864,11 +864,11 @@ void Sniper2_InventoryItem_Projectile::UpdateServerState()
         }
         break;
     }
-    default:
+    default: {
 
 
         ASURA_ASSERT(false, "Unexpected state found when updating master-state of weapon.");
-        break;
+        break; }
     }
 }
 // match: 0x016B90B0

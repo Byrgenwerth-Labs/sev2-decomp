@@ -2,12 +2,12 @@
 
 #include "Core/Asura_HashedList.h"
 #include "Entity/Triggers/Sniper2_ClientEntity_InteractionTrigger.h"
-
 class Asura_Chunk_Stream;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
-
+// vtable: 0x019DCEB8
+// vtable: 0x019DCF28
 // pdbx: 0x24BED, 116 bytes
 class Sniper2_ClientEntity_SearchTrigger : public Sniper2_ClientEntity_InteractionTrigger {
 public:

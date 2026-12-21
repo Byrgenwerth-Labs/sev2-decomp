@@ -29,7 +29,7 @@ class Asura_Vector_3;
 
 
 
-// pdbx: 0x1592B, 88 bytes, vtable 0x01958B58
+// vtable: 0x01958B58
 class Asura_ServerEntity_MultiDamageVolume : public Asura_ServerEntity_Activatable {
 public:
     struct ChunkData {

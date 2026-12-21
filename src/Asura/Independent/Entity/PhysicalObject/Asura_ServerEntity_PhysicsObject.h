@@ -2,11 +2,11 @@
 
 #include "Entity/PhysicalObject/Asura_ServerEntity_PhysicalObject.h"
 #include "Physics/Asura_Physics_Object.h"
-
 class Asura_Chunk_Stream;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
-
+// vtable: 0x019535E8
+// vtable: 0x01953680
 // pdbx: 0x14F45, 160 bytes
 class Asura_ServerEntity_PhysicsObject : virtual public Asura_ServerEntity_PhysicalObject {
 public:

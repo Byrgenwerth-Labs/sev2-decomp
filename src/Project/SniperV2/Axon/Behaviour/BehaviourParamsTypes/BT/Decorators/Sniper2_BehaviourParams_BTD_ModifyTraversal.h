@@ -5,7 +5,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x23E1D, 128 bytes, vtable 0x019D3CCC
+// vtable: 0x019D3CCC
 class Sniper2_BehaviourParams_BTD_ModifyTraversal : public Axon_BehaviourParams_BTD_Base {
 public:
     typedef Axon_BehaviourParams_BTD_Base PARENT;

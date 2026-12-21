@@ -6,7 +6,7 @@ class Asura_Chunk_Stream;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
-
+// vtable: 0x019DD090
 // vtable: 0x019DD020
 // pdbx: 0x23A33, 72 bytes
 class Sniper2_ClientEntity_VolumeTrigger : public Asura_ClientEntity_VolumeTrigger {

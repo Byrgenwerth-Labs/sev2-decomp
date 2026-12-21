@@ -2,13 +2,13 @@
 
 #include "Core/Asura_HashedList.h"
 #include "Entity/Triggers/Asura_ClientEntity_VolumeTrigger.h"
-
 class Asura_Chunk_Stream;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Asura_Vector_3;
-
+// vtable: 0x019DCB58
+// vtable: 0x019DCBC8
 // pdbx: 0x23828, 84 bytes
 class Sniper2_ClientEntity_Airlock : public Asura_ClientEntity_VolumeTrigger {
 public:

@@ -5,7 +5,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x7D62, 160 bytes, vtable 0x01A1D86C
+// vtable: 0x01A1D86C
 class Axon_BehaviourParams_BTA_MoveTo : public Axon_BehaviourParams_BTA_Base {
 public:
     typedef Axon_BehaviourParams_BTA_Base PARENT;

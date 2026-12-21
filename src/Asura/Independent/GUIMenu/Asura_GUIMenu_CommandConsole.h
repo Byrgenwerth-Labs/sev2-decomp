@@ -52,7 +52,7 @@ protected:
     /* 0x0004 */ Asura_String m_xConsoleItemName;
 };
 
-// pdbx: 0xED07, 28 bytes, vtable 0x01968C44
+// vtable: 0x01968C44
 class Asura_GUIMenu_ConsoleCmd : public Asura_GUIMenu_ConsoleItem {
 public:
     Asura_GUIMenu_ConsoleCmd();

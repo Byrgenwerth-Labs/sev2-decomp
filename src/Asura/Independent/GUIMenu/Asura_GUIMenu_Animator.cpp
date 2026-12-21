@@ -3002,8 +3002,8 @@ unsigned int Asura_GUIMenu_Trigger_Collection::EvaluateConditionalTriggers() con
 
 
 
+
 // match: 0x00F761B0
-// stop: byte-identical; relocation CRC differs on local static ucIgnore scope numbering
 bool Asura_GUIMenu_Trigger_Collection::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion;
@@ -3123,7 +3123,7 @@ bool Asura_GUIMenu_Trigger_Collection::ReadFromChunkStream(Asura_Chunk_Stream &x
                             pxConditions->m_pxConditionVars[0].ReadFromChunkStream(xStream);
                         } else {
                             Asura_GUIMenu_ConditionVar xCondition;
-                            xCondition.ReadFromChunkStream(xStream);
+                            if (xCondition.ReadFromChunkStream(xStream)) { } // RULE-EXCEPTION: R17, the original empty if (compiled-out body): the call is emitted alone and the later ucIgnore scopes need it
                         }
                     } else {
                         if (pxTrigger->GetConditions()) {

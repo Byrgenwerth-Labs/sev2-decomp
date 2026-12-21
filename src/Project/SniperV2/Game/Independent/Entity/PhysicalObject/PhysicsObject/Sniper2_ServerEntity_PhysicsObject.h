@@ -3,12 +3,12 @@
 #include "Core/Asura_HashedList.h"
 #include "Entity/PhysicalObject/Asura_ServerEntity_PhysicsObject.h"
 #include "Entity/PhysicalObject/Sniper2_ServerEntity_PhysicalObject.h"
-
 class Asura_Chunk_Memory_Stream;
 class Asura_Chunk_Stream;
 class Asura_Entity;
 class Asura_Message;
-
+// vtable: 0x019E21C8
+// vtable: 0x019E2260
 // vtable: 0x019E22F8
 #pragma warning(push)
 #pragma warning(disable : 4250)

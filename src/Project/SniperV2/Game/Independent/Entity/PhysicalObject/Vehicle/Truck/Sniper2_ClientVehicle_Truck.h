@@ -12,8 +12,9 @@ class Asura_Sound_Event;
 class Asura_Vector_3;
 class Sniper2_ClientEntity_Actor;
 class Sniper2_Message_Truck_ClientUpdate;
-
-// pdbx: 0x24856, 752 bytes, vtable 0x019E9A30
+// vtable: 0x019E9908
+// vtable: 0x019E99C0
+// vtable: 0x019E9A30
 class Sniper2_ClientVehicle_Truck : public Sniper2_ClientEntity_Vehicle {
 public:
     enum TRUCK_ATTACHMENTS {
@@ -110,7 +111,6 @@ public:
     /* 0x003C */ unsigned int m_uDeathAnimHashID;
     /* 0x0040 */ unsigned int m_uDeathIdleAnimHashID;
 };
-
 // guess: Sniper2_Message_VehicleDeathSpecial: read by 2 modules; narrowest common header (8 readers)
 // pdbx: 0x15FF7, 64 bytes
 class Sniper2_Message_VehicleDeathSpecial : public Sniper2_Msg_MoveStart {

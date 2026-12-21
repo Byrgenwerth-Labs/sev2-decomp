@@ -16,7 +16,7 @@ class Sniper2_Sense_Vision_Actor;
 class Sniper2_ServerEntity_Actor;
 class Sniper2_SquadTarget;
 
-// pdbx: 0x24C6D, 108 bytes, vtable 0x019D4408
+// vtable: 0x019D4408
 class Sniper2_Knowledge_System_Actor : public Sniper2_Knowledge_System {
 public:
     enum {

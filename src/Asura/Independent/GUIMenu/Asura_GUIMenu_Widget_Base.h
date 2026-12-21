@@ -30,7 +30,7 @@ enum Asura_GUIMenu_Widget_State {
     ASURA_GUIMENU_WIDGET_STATE_EDITING = 1024,
 };
 
-// pdbx: 0x247C1, 252 bytes, vtable 0x0196F890
+// vtable: 0x0196F890
 class Asura_GUIMenu_Widget_Base : public Asura_GUIMenu_Root {
 public:
     Asura_GUIMenu_Widget_Base();

@@ -5,7 +5,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x57B6, 64 bytes, vtable 0x01A21360
+// vtable: 0x01A21360
 class Axon_BehaviourParams_BTD_Speed : public Axon_BehaviourParams_BTD_Base {
 public:
     typedef Axon_BehaviourParams_BTD_Base PARENT;

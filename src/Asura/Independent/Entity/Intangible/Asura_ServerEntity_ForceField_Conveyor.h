@@ -12,7 +12,7 @@ class Asura_Physics_ForceField_Conveyor;
 class Asura_Quat;
 class Asura_Vector_3;
 
-// pdbx: 0x1FB85, 124 bytes, vtable 0x0194B780
+// vtable: 0x0194B780
 class Asura_ServerEntity_ForceField_Conveyor : public Asura_ServerEntity_ActivatableWithPosition {
 public:
     enum {

@@ -25,10 +25,10 @@ class Sniper2_TripWire_BoneDataModifier_Entity;
 
 
 
-
-
 // pdbx: 0x24D96, 512 bytes, vtable 0x019E8258
-
+// vtable: 0x019E8130
+// vtable: 0x019E81E8
+// vtable: 0x019E8258
 class Sniper2_ClientEntity_TripMine : public Sniper2_ClientEntity_Trap {
 
 
@@ -71,7 +71,7 @@ private:
 
 
 // pdbx: 0x15F5C, 20 bytes, vtable 0x019E83E0
-
+// vtable: 0x019E83E0
 class Sniper2_TripWire_BoneDataModifier_Entity : public Sniper2_TripWire_BoneDataModifier {
 
 public:

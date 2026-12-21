@@ -12,7 +12,7 @@ class Asura_Vector_3;
 class Sniper2_Brain_Vehicle;
 class Sniper2_ServerEntity_Vehicle;
 
-// pdbx: 0x17024, 244 bytes, vtable 0x019CB378
+// vtable: 0x019CB378
 class Sniper2_Behaviour_Truck_Movement : public Axon_Behaviour {
 public:
     enum TRAVERSAL_STATE {

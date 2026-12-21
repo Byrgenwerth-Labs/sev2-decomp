@@ -6,7 +6,7 @@ class Asura_Blackboard;
 class Asura_Chunk_Stream;
 class Asura_FG_Node;
 
-// pdbx: 0x18797, 72 bytes, vtable 0x0193CC88
+// vtable: 0x0193CC88
 class Asura_FlowGraph_WIP : public Asura_NodeGraph {
 public:
     Asura_FlowGraph_WIP();
@@ -42,7 +42,7 @@ public:
     typedef Asura_NodeGraph PARENT;
 };
 
-// pdbx: 0x18A97, 60 bytes, vtable 0x0193CDE8
+// vtable: 0x0193CDE8
 class Asura_FG_Node : public Asura_NG_Node {
     friend class Asura_FlowGraph_WIP;
 public:
@@ -82,7 +82,7 @@ public:
 };
 
 // guess: Asura_FG_NodeFactory: out-of-line functions in Asura_FlowGraph_WIP.cpp (2)
-// pdbx: 0x20806, 36 bytes, vtable 0x0193CE1C
+// vtable: 0x0193CE1C
 class Asura_FG_NodeFactory : public Asura_NG_NodeFactory {
 public:
     Asura_FG_NodeFactory();

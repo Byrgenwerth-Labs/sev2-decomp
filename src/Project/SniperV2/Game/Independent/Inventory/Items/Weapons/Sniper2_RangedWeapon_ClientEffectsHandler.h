@@ -16,7 +16,7 @@ class Asura_Physics_Object;
 class Sniper2_Ephemeron_Emitter;
 class Sniper2_InventoryWeapon_RangedWeapon;
 class Sniper2_BulletPathNode;
-
+// vtable: 0x01A03C4C
 // pdbx: 0x2477A, 124 bytes, vtable 0x01A019AC
 class Sniper2_RangedWeapon_ClientEffectsHandler {
 public:
@@ -204,7 +204,7 @@ private:
     static unsigned int s_auBulletPFXID[100];
     static float s_afPFXAge[100];
 };
-
+// vtable: 0x01A03D34
 // pdbx: 0x24789, 48 bytes
 class Sniper2_Ephemeron_Emitter {
 public:

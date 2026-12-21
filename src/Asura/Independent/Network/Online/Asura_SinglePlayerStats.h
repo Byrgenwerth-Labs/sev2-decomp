@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Core/Asura_ClassFactory.h"
-
+// vtable: 0x01990CBC
 class Asura_SinglePlayerStats {
 public:
     typedef Asura_AbstractClassFactory<Asura_SinglePlayerStats> ClassFactory;

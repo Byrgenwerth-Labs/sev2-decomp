@@ -681,8 +681,8 @@ Asura_AABB_Tree *Asura_AABB_Tree_Creator::Create(int iNumObjs, bool (__cdecl *pf
     delete[] pxBBs;
     return Tree;
 }
+
 // match: 0x00C70180
-// stop: MATCH? repeated ucIgnore statics (tool gap)
 // Asura_AABB_Tree_Creator::SortObjectsIntoNodes
 void Asura_AABB_Tree_Creator::SortObjectsIntoNodes(int start, int end, const Asura_Bounding_Box &xParentBB, const Asura_Bounding_Box &xEstimatedBB)
 {
@@ -697,15 +697,15 @@ void Asura_AABB_Tree_Creator::SortObjectsIntoNodes(int start, int end, const Asu
         unsigned char ucAxisBit = static_cast<unsigned char>(1 << i);
         float midpoint;
         switch (i) {
-        default:
+        default: {
             midpoint = (xParentBB.MaxX + xParentBB.MinX) * 0.5f;
-            break;
-        case 1:
+            break; }
+        case 1: {
             midpoint = (xParentBB.MaxY + xParentBB.MinY) * 0.5f;
-            break;
-        case 2:
+            break; }
+        case 2: {
             midpoint = (xParentBB.MaxZ + xParentBB.MinZ) * 0.5f;
-            break;
+            break; }
         }
 
         objectsToTheRight[i] = 0;

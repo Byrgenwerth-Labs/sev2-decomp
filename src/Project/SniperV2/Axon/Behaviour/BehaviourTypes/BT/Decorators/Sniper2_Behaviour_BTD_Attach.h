@@ -7,7 +7,7 @@ class Asura_Vector_2;
 class Axon_Brain;
 
 // guess: Sniper2_Behaviour_BTD_Attach: out-of-line functions in Sniper2_Behaviour_BTD_Attach.cpp (12)
-// pdbx: 0x23E1F, 68 bytes, vtable 0x019D0028
+// vtable: 0x019D0028
 class Sniper2_Behaviour_BTD_Attach : public Axon_Behaviour_BTD_Base {
 public:
     typedef Axon_Behaviour_BTD_Base PARENT;

@@ -2,7 +2,7 @@
 
 #include "GUIMenu/Asura_GUIMenu_MessageBoxes.h"
 
-// pdbx: 0x23718, 52 bytes, vtable 0x01A0F954
+// vtable: 0x01A0F954
 class Sniper2_GUIMenu_MessageBox_Confirm : public Asura_GUIMenu_MessageBox {
 public:
     Sniper2_GUIMenu_MessageBox_Confirm();

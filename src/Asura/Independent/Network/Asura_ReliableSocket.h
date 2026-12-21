@@ -42,7 +42,7 @@ enum ASURA_RELIABLE_SOCKET_LISTENER_STATE {
     ASURA_RS_LISTENER_STATE_LISTENING = 1,
 };
 
-// pdbx: 0x9D6F, 12 bytes, vtable 0x01986C50
+// vtable: 0x01986C50
 class Asura_ReliableSocket_Client {
 public:
     // match: 0x010854C0
@@ -79,7 +79,7 @@ const T *Asura_ReliableSocket_CheckAndExtractData(const void *pData, const unsig
     return bSizeOK ? static_cast<const T *>(pData) : NULL;
 }
 
-// pdbx: 0x9DA5, 20 bytes, vtable 0x01986D3C
+// vtable: 0x01986D3C
 class Asura_ReliableSocket_Listener {
 public:
     // match: 0x01086130

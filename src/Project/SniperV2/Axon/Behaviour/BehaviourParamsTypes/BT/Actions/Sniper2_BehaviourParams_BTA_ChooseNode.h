@@ -5,7 +5,7 @@
 class Asura_Chunk_Stream;
 
 // guess: Sniper2_BehaviourParams_BTA_ChooseNode: out-of-line functions in Sniper2_BehaviourParams_BTA_ChooseNode.cpp (3)
-// pdbx: 0x16E96, 168 bytes, vtable 0x019D0E98
+// vtable: 0x019D0E98
 class Sniper2_BehaviourParams_BTA_ChooseNode : public Axon_BehaviourParams_BTA_ChooseNode {
 public:
     typedef Axon_BehaviourParams_BTA_ChooseNode PARENT;

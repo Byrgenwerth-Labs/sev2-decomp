@@ -2,7 +2,7 @@
 
 #include "Network/Asura_NetLinkManager.h"
 
-// pdbx: 0x18221, 4 bytes, vtable 0x01991AC8
+// vtable: 0x01991AC8
 class Asura_LAN_NetLinkManager : public Asura_NetLinkManager {
 public:
     enum ASURA_PC_NETLINK_PHASE {

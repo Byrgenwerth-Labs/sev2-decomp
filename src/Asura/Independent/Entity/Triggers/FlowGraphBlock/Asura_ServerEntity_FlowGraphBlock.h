@@ -10,7 +10,7 @@ class Asura_FlowGraph;
 class Asura_Message;
 class Asura_String;
 
-// pdbx: 0x18CD8, 60 bytes, vtable 0x0195A620
+// vtable: 0x0195A620
 class Asura_ServerEntity_FlowGraphBlock : public Asura_ServerEntity_Activatable {
 public:
     typedef Asura_ServerEntity_Activatable PARENT;

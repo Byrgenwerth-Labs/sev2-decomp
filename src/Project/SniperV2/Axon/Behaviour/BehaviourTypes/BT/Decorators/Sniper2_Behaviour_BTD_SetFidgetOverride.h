@@ -9,7 +9,7 @@ class Axon_Brain;
 class Axon_Project_Brain;
 
 // guess: Sniper2_Behaviour_BTD_SetFidgetOverride: out-of-line functions in Sniper2_Behaviour_BTD_SetFidgetOverride.cpp (10)
-// pdbx: 0x16F24, 60 bytes, vtable 0x019D0600
+// vtable: 0x019D0600
 class Sniper2_Behaviour_BTD_SetFidgetOverride : public Axon_Behaviour_BTD_Base {
 public:
     typedef Axon_Behaviour_BTD_Base PARENT;

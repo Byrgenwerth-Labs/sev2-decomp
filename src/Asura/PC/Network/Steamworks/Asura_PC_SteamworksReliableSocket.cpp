@@ -529,8 +529,8 @@ ASURA_RELIABLE_SOCKET_CLIENT_STATE Asura_SteamReliableSocket_Client::GetState()
 
 
 
+
 // match: 0x01414100
-// stop: CRC relocation symbol numbering in switch ($LN/ucIgnore scopes; bytes and referents identical)
 void Asura_SteamReliableSocket_Client::HandleMessage(const Asura_SteamP2PReliableSocketMsg &xMsg)
 
 
@@ -603,12 +603,12 @@ void Asura_SteamReliableSocket_Client::HandleMessage(const Asura_SteamP2PReliabl
             }
             break;
         }
-    case ASRS_MESSAGE_EXTERNAL:
+    case ASRS_MESSAGE_EXTERNAL: {
         if (m_pfnCallback_Message != NULL) {
             Asura_ReliableSocket_Info::RecordMessageDetails(xMsg.GetMsgId(), xMsg.GetDataSize(), Asura_ReliableSocket_Info::DIRECTION_RECV);
             m_pfnCallback_Message(xMsg.GetMsgId(), usSize, pcData);
         }
-        break;
+        break; }
     case ASRS_MESSAGE_DISCONNECT:
         {
             ASURA_OUTPUT_TO_DEBUGGER("[Steam reliable socket client] received disconnecting notification\n");
@@ -622,7 +622,7 @@ void Asura_SteamReliableSocket_Client::HandleMessage(const Asura_SteamP2PReliabl
             }
             break;
         }
-    case ASRS_MESSAGE_DISCONNECT_ACK:
+    case ASRS_MESSAGE_DISCONNECT_ACK: {
         ASURA_OUTPUT_TO_DEBUGGER("[Steam reliable socket client] received disconnect ack\n");
         if (m_eState != ASRSC_STATE_DISCONNECTING) {
 
@@ -717,10 +717,10 @@ void Asura_SteamReliableSocket_Client::HandleMessage(const Asura_SteamP2PReliabl
                 break;
             }
             Disconnect(true, m_eDisconnectReason);
-            break;
-    case ASRS_MESSAGE_KEEP_ALIVE:
-        break;
-    default:
+            break; }
+    case ASRS_MESSAGE_KEEP_ALIVE: {
+        break; }
+    default: {
 
 
 
@@ -730,7 +730,7 @@ void Asura_SteamReliableSocket_Client::HandleMessage(const Asura_SteamP2PReliabl
 
 
         ASURA_ASSERTF(false, "Unrecognised message type sent to steam reliable socket %u", xMsg.GetType());
-        break;
+        break; }
     }
 } // pdbx: the closing brace's line entry is line 736
 // match: 0x01414860

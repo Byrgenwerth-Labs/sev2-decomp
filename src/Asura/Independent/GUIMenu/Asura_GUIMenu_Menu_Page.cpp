@@ -159,8 +159,8 @@ Asura_GUIMenu_Menu_Page::~Asura_GUIMenu_Menu_Page()
 
 
 
+
 // match: 0x00F97EB0
-// stop: byte-exact; relocation CRC differs on internal scope/label numbering
 void Asura_GUIMenu_Menu_Page::Update(float fElapsedTime)
 {
     unsigned int uType;
@@ -189,14 +189,14 @@ void Asura_GUIMenu_Menu_Page::Update(float fElapsedTime)
     }
 
     switch (GetState()) {
-    case 0x20000:
+    case 0x20000: {
         m_fStateTimer = m_fStateTimer - fElapsedTime;
         if (0.0f >= m_fStateTimer) {
             m_fStateTimer = 0.0f;
             SetState(8192u);
         }
-        break;
-    case 0x40000:
+        break; }
+    case 0x40000: {
         m_fStateTimer = m_fStateTimer - fElapsedTime;
         if (0.0f >= m_fStateTimer) {
             GetOnDeInitCommand()->Execute(NULL, NULL);
@@ -210,15 +210,15 @@ void Asura_GUIMenu_Menu_Page::Update(float fElapsedTime)
                 SetState(0u);
             }
         }
-        break;
-    case 0x80000:
+        break; }
+    case 0x80000: {
         m_fStateTimer = m_fStateTimer - fElapsedTime;
         if (0.0f >= m_fStateTimer) {
             m_fStateTimer = 0.0f;
             SetState(8192u);
         }
-        break;
-    case 0x100000:
+        break; }
+    case 0x100000: {
         m_fStateTimer = m_fStateTimer - fElapsedTime;
         if (0.0f >= m_fStateTimer) {
             GetOnDeInitCommand()->Execute(NULL, NULL);
@@ -231,13 +231,13 @@ void Asura_GUIMenu_Menu_Page::Update(float fElapsedTime)
                 SetState(0u);
             }
         }
-        break;
-    case 8192u:
+        break; }
+    case 8192u: {
         m_fStateTimer = m_fStateTimer + fElapsedTime;
-        break;
-    case 0u:
-        break;
-    default:
+        break; }
+    case 0u: {
+        break; }
+    default: {
 
 
 
@@ -290,7 +290,7 @@ void Asura_GUIMenu_Menu_Page::Update(float fElapsedTime)
 
 
         ASURA_ASSERT(false, "unhandled case");
-        break;
+        break; }
     }
 
     if (Asura_GUIMenu_System::GetFocusedMenuHashID() == GetID()) {

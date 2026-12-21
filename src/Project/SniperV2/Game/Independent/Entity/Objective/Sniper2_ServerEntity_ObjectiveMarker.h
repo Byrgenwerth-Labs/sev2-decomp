@@ -9,7 +9,7 @@ class Asura_Chunk_Stream;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 
-// pdbx: 0x24D6D, 72 bytes, vtable 0x019F0670
+// vtable: 0x019F0670
 class Sniper2_ServerEntity_ObjectiveMarker : public Asura_ServerEntity_ObjectiveMarker {
 public:
     typedef Asura_ServerEntity_ObjectiveMarker PARENT;

@@ -7,7 +7,7 @@ class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 
-// pdbx: 0x1F75B, 84 bytes, vtable 0x0194D428
+// vtable: 0x0194D428
 class Asura_ServerNode_LiftNode : public Asura_ServerNode_OrientedNode {
 public:
     enum {

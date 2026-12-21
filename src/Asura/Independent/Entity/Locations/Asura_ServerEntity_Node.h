@@ -10,7 +10,7 @@ template <typename T1, typename T2, int N1> class Asura_KDTree;
 class Asura_Message;
 class Asura_Vector_3;
 
-// pdbx: 0x7EA7, 76 bytes, vtable 0x0194C280
+// vtable: 0x0194C280
 class Asura_ServerEntity_Node : public Asura_Entity_Server {
 public:
     enum {

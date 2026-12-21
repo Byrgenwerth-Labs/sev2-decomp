@@ -11,7 +11,7 @@ struct Asura_Message_GUIMenu_Notify;
 class Asura_String;
 
 // guess: Asura_GUIMenu_Element_FMV: out-of-line functions in Asura_GUIMenu_Element_FMV.cpp (13)
-// pdbx: 0x24E4B, 268 bytes, vtable 0x01969F48
+// vtable: 0x01969F48
 class Asura_GUIMenu_Element_FMV : public Asura_GUIMenu_Element_Image {
 public:
     typedef Asura_GUIMenu_Element_Image PARENT;

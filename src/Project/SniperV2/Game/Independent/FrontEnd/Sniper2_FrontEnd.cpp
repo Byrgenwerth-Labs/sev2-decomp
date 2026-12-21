@@ -159,28 +159,28 @@ void Sniper2_FrontEnd::CustomiseMainLoop(bool bAdd)
     bAdd ? xUpdateSequence.AddBefore(0x62A16D37, Sniper2_FrontEnd_3DMenuHandler::Update, 0x607292AA, "Sniper2_FrontEnd_3DMenuHandler::Update", "Update 3D Menu", 70u)
          : xUpdateSequence.Remove(0x62A16D37);
 }
+
 // match: 0x016555B0
-// stop: relocation CRC 0xB04E6AA9 vs 0x488BEBFC (data CRC and all instructions/referents identical; ucIgnore scope numbering)
 void Sniper2_FrontEnd::Update()
 {
     if (s_ePendingState != s_eState) {
         switch (s_eState) {
-        case SNIPER2_FRONTEND_LOADING_FRONTEND:
+        case SNIPER2_FRONTEND_LOADING_FRONTEND: {
             Exit_LoadingFrontEnd();
-            break;
-        case SNIPER2_FRONTEND_IIS:
+            break; }
+        case SNIPER2_FRONTEND_IIS: {
             Exit_IIS();
-            break;
-        case SNIPER2_FRONTEND_IN_MENUS:
+            break; }
+        case SNIPER2_FRONTEND_IN_MENUS: {
             Exit_InMenus();
-            break;
-        case SNIPER2_FRONTEND_ACTIVE_ONLINE_MENU:
+            break; }
+        case SNIPER2_FRONTEND_ACTIVE_ONLINE_MENU: {
             Exit_ActiveOnlineMenu();
-            break;
-        case SNIPER2_FRONTEND_VOID:
+            break; }
+        case SNIPER2_FRONTEND_VOID: {
             Exit_Void();
-            break;
-        default:
+            break; }
+        default: {
 
 
 
@@ -195,26 +195,26 @@ void Sniper2_FrontEnd::Update()
 
 
             ASURA_ASSERT(0, "Invalid frontend state");
-            break;
+            break; }
         }
 
         switch (s_ePendingState) {
-        case SNIPER2_FRONTEND_LOADING_FRONTEND:
+        case SNIPER2_FRONTEND_LOADING_FRONTEND: {
             Enter_LoadingFrontEnd();
-            break;
-        case SNIPER2_FRONTEND_IIS:
+            break; }
+        case SNIPER2_FRONTEND_IIS: {
             Enter_IIS();
-            break;
-        case SNIPER2_FRONTEND_IN_MENUS:
+            break; }
+        case SNIPER2_FRONTEND_IN_MENUS: {
             Enter_InMenus();
-            break;
-        case SNIPER2_FRONTEND_ACTIVE_ONLINE_MENU:
+            break; }
+        case SNIPER2_FRONTEND_ACTIVE_ONLINE_MENU: {
             Enter_ActiveOnlineMenu();
-            break;
-        case SNIPER2_FRONTEND_VOID:
+            break; }
+        case SNIPER2_FRONTEND_VOID: {
             Enter_Void();
-            break;
-        default:
+            break; }
+        default: {
 
 
 
@@ -229,29 +229,29 @@ void Sniper2_FrontEnd::Update()
 
 
             ASURA_ASSERT(0, "Invalid frontend state");
-            break;
+            break; }
         }
 
         s_eState = s_ePendingState;
     }
 
     switch (s_eState) {
-    case SNIPER2_FRONTEND_LOADING_FRONTEND:
+    case SNIPER2_FRONTEND_LOADING_FRONTEND: {
         Update_LoadingFrontEnd();
-        break;
-    case SNIPER2_FRONTEND_IIS:
+        break; }
+    case SNIPER2_FRONTEND_IIS: {
         Update_IIS();
-        break;
-    case SNIPER2_FRONTEND_IN_MENUS:
+        break; }
+    case SNIPER2_FRONTEND_IN_MENUS: {
         Update_InMenus();
-        break;
-    case SNIPER2_FRONTEND_ACTIVE_ONLINE_MENU:
+        break; }
+    case SNIPER2_FRONTEND_ACTIVE_ONLINE_MENU: {
         Update_ActiveOnlineMenu();
-        break;
-    case SNIPER2_FRONTEND_VOID:
+        break; }
+    case SNIPER2_FRONTEND_VOID: {
         Update_Void();
-        break;
-    default:
+        break; }
+    default: {
 
 
 
@@ -265,7 +265,7 @@ void Sniper2_FrontEnd::Update()
 
 
         ASURA_ASSERT(0, "Invalid frontend state");
-        break;
+        break; }
     }
 }
 

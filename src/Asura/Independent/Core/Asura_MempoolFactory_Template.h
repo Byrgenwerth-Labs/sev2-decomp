@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Core/Asura_Mempool.h"
-
+// vtable: 0x01993DD8
 template <typename T>
 class Asura_MempoolFactory_Template {
 public:

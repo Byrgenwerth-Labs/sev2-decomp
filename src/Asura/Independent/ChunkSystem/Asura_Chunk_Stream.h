@@ -237,7 +237,7 @@ inline void Asura_Chunk_Stream::Write4BytePadding(const unsigned char ucPad) { W
 inline void Asura_Chunk_Stream::Skip2BytePadding() { SkipPadding((2 - m_iChunkSize) & 1); }
 
 
-
+// vtable: 0x0192E400
 class Asura_Chunk_ChunkBuffer_Stream : public Asura_Chunk_Stream {
     Asura_Chunk_ChunkBuffer_Stream(const Asura_Chunk_ChunkBuffer_Stream &);
     Asura_Chunk_ChunkBuffer_Stream();
@@ -538,7 +538,7 @@ Asura_Chunk_Stream &Asura_Chunk_Stream::operator>>(Asura_ReadFromStream_Array_Wr
 
 
 
-
+// vtable: 0x01926150
 class Asura_Chunk_File_Stream : public Asura_Chunk_Stream {
 public:
     // match: 0x00C15AF0
@@ -572,7 +572,7 @@ private:
 
 
 
-
+// vtable: 0x019263D0
 class Asura_Chunk_SaveBlock_Stream : public Asura_Chunk_Stream {
 public:
     Asura_Chunk_SaveBlock_Stream(Asura_SaveBlock_Base *);
@@ -592,7 +592,7 @@ public:
 private:
     Asura_SaveBlock_Base *m_pxSaveBlock;
 };
-
+// vtable: 0x0192E028
 class Asura_Chunk_SaveBlockReader_Stream : public Asura_Chunk_Stream {
 public:
     Asura_Chunk_SaveBlockReader_Stream(const Asura_SaveBlock_Base *);
@@ -610,7 +610,7 @@ private:
     /* 0x0024 */ char *m_pcPeekedDataPtr;
     /* 0x0028 */ unsigned int m_uPeekedBytesRemaining;
 };
-
+// vtable: 0x019286E0
 class Asura_Chunk_Memory_Stream : public Asura_Chunk_Stream {
     Asura_Chunk_Memory_Stream(const Asura_Chunk_Memory_Stream &);
 public:

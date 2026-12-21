@@ -1,10 +1,10 @@
 #pragma once
 
 #include "Entity/Asura_Entity.h"
-
 class Asura_Message;
 class Asura_Vector_3;
-
+// vtable: 0x019EE278
+// vtable: 0x019EE2E8
 // pdbx: 0x12245, 60 bytes
 class Sniper2_ClientEntity_Affector_Wind : public Asura_Entity_Client {
 public:

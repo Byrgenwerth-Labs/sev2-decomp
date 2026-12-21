@@ -7,7 +7,7 @@ class Asura_Chunk_Stream;
 namespace Asura_Navigation { class NavigationFunctor; }
 namespace Asura_Navigation { class NavigationFunctorParams; }
 
-// pdbx: 0x16B88, 144 bytes, vtable 0x019D3444
+// vtable: 0x019D3444
 class Sniper2_BehaviourParams_BTC_CanChoosePosition : public Axon_BehaviourParams_BTC_Base {
 public:
     enum {

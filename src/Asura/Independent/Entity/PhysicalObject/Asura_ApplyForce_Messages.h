@@ -1,10 +1,10 @@
 #pragma once
-
 // pdbx: 0x15A78, 44 bytes
 class ApplyForceMsg_ImpulseData {
 public:
     ApplyForceMsg_ImpulseData();
     float GetFarRange() const;
+    // match: 0x0160AF30
     float GetNearRange() const { return m_fNearRange; }
     float GetDamageAtNearRange() const;
     float GetDamageAtFarRange() const;
@@ -13,6 +13,7 @@ public:
     unsigned int GetDamageTypeBPHash() const;
     unsigned int GetPlayPFXHash() const;
     unsigned int GetPlaySoundHash() const;
+    // match: 0x0160AFB0
     unsigned int GetExtraInfoBPHash() const { return m_uExtraInfoBPHash; }
     bool GetIgnoreMass() const;
     void SetDamageAtNearRange(float);
@@ -35,7 +36,6 @@ protected:
     /* 0x0024 */ unsigned int m_uExtraInfoBPHash;
     /* 0x0028 */ bool m_bIgnoreMass;
 };
-
 // guess: Asura_Msg_ApplyForce_Radial_Extended: out-of-line functions in Asura_ApplyForce_Messages.cpp (1)
 // pdbx: 0x1F1F8, 24 bytes
 class Asura_Msg_ApplyForce_Radial_Extended {

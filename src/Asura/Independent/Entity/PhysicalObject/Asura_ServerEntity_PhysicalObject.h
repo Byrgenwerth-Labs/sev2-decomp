@@ -81,8 +81,8 @@ class Axon_Brain_OwnerInterface;
 
 
 
-
-
+// vtable: 0x019524D0
+// vtable: 0x01952568
 // pdbx: 0x246D0, 148 bytes
 class Asura_ServerEntity_PhysicalObject : virtual public Asura_Entity_Server {
 public:
