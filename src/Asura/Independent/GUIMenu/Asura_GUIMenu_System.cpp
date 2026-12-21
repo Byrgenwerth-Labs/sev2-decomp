@@ -683,19 +683,15 @@ void Asura_GUIMenu_System::EndFrame()
 
 void Asura_GUIMenu_System::RenderWidescreenBars()
 {
-    float fH;
-    float fY;
-    float fX;
-    float fWideScreenAspectRatio;
-    float fW;
-    float fPhyAspectRatio;
-    float fBarSize;
-    if (Asura_GUIMenu_System::HasVirtualResolution()) {
-        fX = 0.0f;
-        fY = 0.0f;
-        fW = (float)Asura_Viewport::GetWidth();
-        fH = (float)Asura_Viewport::GetHeight();
-        fPhyAspectRatio = Asura_Camera::GetPhysicalScreenAspectRatio();
+
+
+    if (HasVirtualResolution() == true) {
+
+        float fX = 0.0f;
+        float fY = 0.0f;
+        float fW = static_cast<float>(Asura_Viewport::GetWidth());
+        float fH = static_cast<float>(Asura_Viewport::GetHeight());
+        float fPhyAspectRatio = Asura_Camera::GetPhysicalScreenAspectRatio();
 
 
 
@@ -707,81 +703,87 @@ void Asura_GUIMenu_System::RenderWidescreenBars()
 
 
 
-        fWideScreenAspectRatio = 1.77777779f;
-
-
-        if (fPhyAspectRatio - 0.00100000005f < fWideScreenAspectRatio) {
-            if (fWideScreenAspectRatio >= fPhyAspectRatio + 0.00100000005f) {
-                if (fPhyAspectRatio > 3.5999999f) {
 
 
 
-                    fBarSize = fW / 3.0f;
 
 
-                    Asura_Render::Overlay.Colour = 0xFF000000;
-                    Asura_Render::Overlay.m_bGouraudShaded = false;
-                    Asura_Render::Overlay.TextureIndex = -1;
-                    Asura_Render::Overlay.TranslucencyMode = ASURA_TRANSLUCENCY_NORMAL;
-                    Asura_Render::Overlay.m_bNonRotated = true;
 
-                    Asura_Render::Overlay.SetRectXY(fX, fY, fBarSize, fH);
-
-                    Asura_Render::Overlay.Render(true);
-
-                    Asura_Render::Overlay.SetRectXY(fX + fW - fBarSize, fY, fBarSize, fH);
-
-                    Asura_Render::Overlay.Render(true);
+        float fWideScreenAspectRatio = 1.77777779f;
 
 
-                    fBarSize = fPhyAspectRatio / 3.0f / fWideScreenAspectRatio;
+        if (fPhyAspectRatio - 0.001f >= fWideScreenAspectRatio || fWideScreenAspectRatio >= fPhyAspectRatio + 0.001f) {
 
-                    fBarSize = 1.0f - fBarSize;
-
-                    fBarSize = fBarSize * fH * 0.5f;
+            if (fPhyAspectRatio > 3.6f) {
 
 
-                    Asura_Render::Overlay.Colour = 0xFF000000;
-                    Asura_Render::Overlay.m_bGouraudShaded = false;
-                    Asura_Render::Overlay.TextureIndex = -1;
-                    Asura_Render::Overlay.TranslucencyMode = ASURA_TRANSLUCENCY_NORMAL;
-                    Asura_Render::Overlay.m_bNonRotated = true;
 
-                    Asura_Render::Overlay.SetRectXY(fX, fY, fW, fBarSize);
-
-                    Asura_Render::Overlay.Render(true);
-
-                    Asura_Render::Overlay.SetRectXY(fX, fY + fH - fBarSize, fW, fBarSize);
-
-                    Asura_Render::Overlay.Render(true);
-                    return;
-                }
-                if (fWideScreenAspectRatio + 0.00100000005f > fPhyAspectRatio) {
-
-                    fBarSize = fPhyAspectRatio / fWideScreenAspectRatio;
-
-                    fBarSize = 1.0f - fBarSize;
-
-                    fBarSize = fBarSize * fH * 0.5f;
+                float fBarSize = fW / 3.0f;
 
 
-                    Asura_Render::Overlay.Colour = 0xFF000000;
-                    Asura_Render::Overlay.m_bGouraudShaded = false;
-                    Asura_Render::Overlay.TextureIndex = -1;
-                    Asura_Render::Overlay.TranslucencyMode = ASURA_TRANSLUCENCY_NORMAL;
-                    Asura_Render::Overlay.m_bNonRotated = true;
+                Asura_Render::Overlay.Colour = 0xFF000000;
+                Asura_Render::Overlay.m_bGouraudShaded = false;
+                Asura_Render::Overlay.TextureIndex = -1;
+                Asura_Render::Overlay.TranslucencyMode = ASURA_TRANSLUCENCY_NORMAL;
+                Asura_Render::Overlay.m_bNonRotated = true;
 
-                    Asura_Render::Overlay.SetRectXY(fX, fY, fW, fBarSize);
+                Asura_Render::Overlay.SetRectXY(fX, fY, fBarSize, fH);
 
-                    Asura_Render::Overlay.Render(true);
+                Asura_Render::Overlay.Render(true);
 
-                    Asura_Render::Overlay.SetRectXY(fX, fY + fH - fBarSize, fW, fBarSize);
+                Asura_Render::Overlay.SetRectXY(fX + fW - fBarSize, fY, fBarSize, fH);
 
-                    Asura_Render::Overlay.Render(true);
+                Asura_Render::Overlay.Render(true);
 
-                    return;
-                }
-                fBarSize = fWideScreenAspectRatio / fPhyAspectRatio;
+
+                fBarSize = fPhyAspectRatio / 3.0f / fWideScreenAspectRatio;
+
+                fBarSize = 1.0f - fBarSize;
+
+                fBarSize = fBarSize * fH * 0.5f;
+
+
+                Asura_Render::Overlay.Colour = 0xFF000000;
+                Asura_Render::Overlay.m_bGouraudShaded = false;
+                Asura_Render::Overlay.TextureIndex = -1;
+                Asura_Render::Overlay.TranslucencyMode = ASURA_TRANSLUCENCY_NORMAL;
+                Asura_Render::Overlay.m_bNonRotated = true;
+
+                Asura_Render::Overlay.SetRectXY(fX, fY, fW, fBarSize);
+
+                Asura_Render::Overlay.Render(true);
+
+                Asura_Render::Overlay.SetRectXY(fX, fY + fH - fBarSize, fW, fBarSize);
+
+                Asura_Render::Overlay.Render(true);
+
+
+            } else if (fWideScreenAspectRatio + 0.001f > fPhyAspectRatio) {
+
+                float fBarSize = fPhyAspectRatio / fWideScreenAspectRatio;
+
+                fBarSize = 1.0f - fBarSize;
+
+                fBarSize = fBarSize * fH * 0.5f;
+
+
+                Asura_Render::Overlay.Colour = 0xFF000000;
+                Asura_Render::Overlay.m_bGouraudShaded = false;
+                Asura_Render::Overlay.TextureIndex = -1;
+                Asura_Render::Overlay.TranslucencyMode = ASURA_TRANSLUCENCY_NORMAL;
+                Asura_Render::Overlay.m_bNonRotated = true;
+
+                Asura_Render::Overlay.SetRectXY(fX, fY, fW, fBarSize);
+
+                Asura_Render::Overlay.Render(true);
+
+                Asura_Render::Overlay.SetRectXY(fX, fY + fH - fBarSize, fW, fBarSize);
+
+                Asura_Render::Overlay.Render(true);
+
+            } else {
+
+                float fBarSize = fWideScreenAspectRatio / fPhyAspectRatio;
 
                 fBarSize = 1.0f - fBarSize;
 
@@ -801,12 +803,10 @@ void Asura_GUIMenu_System::RenderWidescreenBars()
                 Asura_Render::Overlay.SetRectXY(fX + fW - fBarSize, fY, fBarSize, fH);
 
                 Asura_Render::Overlay.Render(true);
-
-
-
             }
         }
     }
+
 }
 
 // match: 0x00FB23D0
