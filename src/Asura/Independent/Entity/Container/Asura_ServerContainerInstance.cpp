@@ -1332,32 +1332,32 @@ void Asura_ServerContainerInstance_Collection::ClampPosition(const Asura_Boundin
         xPosition.x = Asura_Maths::ClampToRange<float>(xPosition.x, xWorldBB.MinX, xWorldBB.MaxX);
         xPosition.y = Asura_Maths::ClampToRange<float>(xPosition.y, xWorldBB.MinY, xWorldBB.MaxY);
         xPosition.z = Asura_Maths::ClampToRange<float>(xPosition.z, xWorldBB.MinZ, xWorldBB.MaxZ);
-
-
-
-
-
-
-
-
-
-
-
-
     }
 }
+
+
+
+
 // match: 0x00F1A020
 void Asura_ServerContainerInstance_Collection::ResetPhysicsParam()
 {
     delete m_pxPosOrientData;
     m_pxPosOrientData = NULL;
+
     for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> > xIterator = m_xChildCollection.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+
         Asura_ServerContainerInstance *pxChild = xIterator.GetData();
         if (pxChild != NULL) {
+
             pxChild->ResetPhysicsParam();
         }
     }
 }
+
+
+
+
+
 
 // match: 0x00F1A140
 bool Asura_ServerContainerInstance_Collection::GetPhysicsVelocity(Asura_Vector_3 &xLinVelocity, Asura_Vector_3 &xAngVelocity) const {
