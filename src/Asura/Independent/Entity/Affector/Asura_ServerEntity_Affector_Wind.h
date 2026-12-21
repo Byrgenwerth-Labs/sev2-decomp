@@ -6,12 +6,58 @@ class Asura_Affector_Global;
 class Asura_Chunk_Stream;
 template <typename T> class Asura_Hashed_List;
 
-// pdbx: 0x1FD38, 44 bytes, vtable 0x01949A68
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x01949A68
+// pdbx: 0x1FD38, 44 bytes
 class Asura_ServerEntity_Affector_Wind : public Asura_Entity_Server {
 public:
-    virtual bool HasClientEntities() const;
+
+    // match: 0x00DAAE40
+    // Asura_ServerEntity_Affector_Wind::HasClientEntities
+    virtual bool HasClientEntities() const { return false; }
     static Asura_Entity *Create(unsigned int uGuid);
-    virtual bool CanBeSavedToChunk() const;
+
+
+    // match: 0x00DAAE80
+    // Asura_ServerEntity_Affector_Wind::CanBeSavedToChunk
+    virtual bool CanBeSavedToChunk() const { return true; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     Asura_Affector_Global *GetAffector();
