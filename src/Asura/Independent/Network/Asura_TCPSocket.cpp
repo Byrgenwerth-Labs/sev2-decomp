@@ -900,8 +900,8 @@ void Asura_TCPSocket_Connection::HandleMessages()
 
 
 
+
 // match: 0x0108B5A0
-// stop: CRC relocation symbol numbering in switch (ucIgnore scopes; bytes and referents identical)
 void Asura_TCPSocket_Connection::HandleMessage(unsigned short usMsgID, unsigned short usMsgBodySize, const char *pcMsgBody)
 {
     if (usMsgID >= ASURA_TCP_MESSAGE_FIRST_RESERVED_ID) {
@@ -944,7 +944,7 @@ void Asura_TCPSocket_Connection::HandleMessage(unsigned short usMsgID, unsigned 
                 }
             }
             break;
-        case ASURA_TCP_MESSAGE_CONNECT_CONFIRM:
+        case ASURA_TCP_MESSAGE_CONNECT_CONFIRM: {
             if (m_eState != STATE_REQUESTING) {
 
 
@@ -971,15 +971,15 @@ void Asura_TCPSocket_Connection::HandleMessage(unsigned short usMsgID, unsigned 
                 Disconnect(true, ASURA_TCP_DISCONNECT_CONNECTION_REJECTED);
             }
             m_eState = STATE_CONNECTED;
-            break;
+            break; }
         case ASURA_TCP_MESSAGE_DISCONNECT:
             {
                 const ASURA_TCP_DISCONNECT_REASON *peReason = Asura_ReliableSocket_CheckAndExtractData<ASURA_TCP_DISCONNECT_REASON>(pcMsgBody, usMsgBodySize);
                 Disconnect(true, peReason != NULL ? *peReason : ASURA_TCP_DISCONNECT_UNKNOWN);
             }
             break;
-        default:
-            break;
+        default: {
+            break; }
         }
     } else {
         Asura_ReliableSocket_Info::RecordMessageDetails(usMsgID, usMsgBodySize, Asura_ReliableSocket_Info::DIRECTION_RECV);

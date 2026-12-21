@@ -1359,8 +1359,8 @@ void Asura_GUIMenu_Element_Text::ReleaseStringSpace()
 
 
 
+
 // match: 0x00F95BC0
-// stop: byte-exact, relocation CRC differs on internal $LN/ucIgnore labels
 void Asura_GUIMenu_Element_Text::ApplyModifierChanges(unsigned int uStateToMatch, Asura_Bounding_Rectangle &xRect, Asura_Bounding_Rectangle &xJustificationRect, float &fScrollRate, float &fOffsetX, float &fOffsetY, float &fFontScale, unsigned int &uColour, ASURA_TRANSLUCENCY_MODE &eTranslucencyMode, unsigned int &uRenderFlags, const wchar_t **ppwszText, int &iFontID)
 {
     unsigned int u;
@@ -1399,42 +1399,42 @@ void Asura_GUIMenu_Element_Text::ApplyModifierChanges(unsigned int uStateToMatch
                         xRect.MaxY += xDeltaPos.y * xDims.y;
                     }
                     break;
-                case ASURA_GUIMENU_MODIFY_COLOUR:
+                case ASURA_GUIMENU_MODIFY_COLOUR: {
                     uColour = pxMod->GetColourData().ToUIntARGB(false);
-                    break;
-                case ASURA_GUIMENU_MODIFY_TRANSLUCENCY_MODE:
+                    break; }
+                case ASURA_GUIMENU_MODIFY_TRANSLUCENCY_MODE: {
                     eTranslucencyMode = static_cast<ASURA_TRANSLUCENCY_MODE>(pxMod->GetIntData());
-                    break;
-                case ASURA_GUIMENU_MODIFY_WIDTH:
+                    break; }
+                case ASURA_GUIMENU_MODIFY_WIDTH: {
                     xRect.MaxX = pxMod->GetFloatData() + xRect.MinX;
-                    break;
-                case ASURA_GUIMENU_MODIFY_HEIGHT:
+                    break; }
+                case ASURA_GUIMENU_MODIFY_HEIGHT: {
                     xRect.MaxY = pxMod->GetFloatData() + xRect.MinY;
-                    break;
-                case ASURA_GUIMENU_MODIFY_TEXT_STRING:
+                    break; }
+                case ASURA_GUIMENU_MODIFY_TEXT_STRING: {
                     *ppwszText = pxMod->GetUnicodeCharStringData();
-                    break;
-                case ASURA_GUIMENU_MODIFY_TEXT_OFFSET_X:
+                    break; }
+                case ASURA_GUIMENU_MODIFY_TEXT_OFFSET_X: {
                     fOffsetX = pxMod->GetFloatData();
-                    break;
-                case ASURA_GUIMENU_MODIFY_TEXT_OFFSET_Y:
+                    break; }
+                case ASURA_GUIMENU_MODIFY_TEXT_OFFSET_Y: {
                     fOffsetY = pxMod->GetFloatData();
-                    break;
-                case ASURA_GUIMENU_MODIFY_TEXT_RENDER_FLAGS:
+                    break; }
+                case ASURA_GUIMENU_MODIFY_TEXT_RENDER_FLAGS: {
                     uRenderFlags = pxMod->GetUIntData();
-                    break;
+                    break; }
                 case ASURA_GUIMENU_MODIFY_TEXT_ID:
                     {
                         Asura_GUIMenu_TextPageAndID xTextPageAndID = pxMod->GetTextPageAndIDData();
                         *ppwszText = Asura_HashedLocalisedText::GetString(xTextPageAndID.m_uTextPageHash != 0 ? xTextPageAndID.m_uTextPageHash : m_uTextPageHash, xTextPageAndID.m_uTextID);
                     }
                     break;
-                case ASURA_GUIMENU_MODIFY_FONT_SCALE:
+                case ASURA_GUIMENU_MODIFY_FONT_SCALE: {
                     fFontScale = pxMod->GetFloatData();
-                    break;
-                case ASURA_GUIMENU_MODIFY_FONT_NAME:
+                    break; }
+                case ASURA_GUIMENU_MODIFY_FONT_NAME: {
                     iFontID = Asura_Font_System::GetFontHandle(pxMod->GetCharStringData());
-                    break;
+                    break; }
                 case ASURA_GUIMENU_MODIFY_ALPHA_SCALED:
                     {
                         int iAlpha = uColour >> 24;
@@ -1497,10 +1497,10 @@ void Asura_GUIMenu_Element_Text::ApplyModifierChanges(unsigned int uStateToMatch
                         uColour = (uColour & 0x00FFFFFF) | uAlpha;
                     }
                     break;
-                case ASURA_GUIMENU_MODIFY_TEXT_SCROLL_RATE:
+                case ASURA_GUIMENU_MODIFY_TEXT_SCROLL_RATE: {
                     fScrollRate = pxMod->GetFloatData();
-                    break;
-                default:
+                    break; }
+                default: {
 
 
 
@@ -1509,7 +1509,7 @@ void Asura_GUIMenu_Element_Text::ApplyModifierChanges(unsigned int uStateToMatch
 
 
                     ASURA_ASSERT(false, "unhandled modify type");
-                    break;
+                    break; }
                 }
             }
         }

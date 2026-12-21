@@ -509,8 +509,8 @@ void Asura_ControlMap::AddAxisMappingWithPointers(const unsigned int uMapping, c
     StoreMapping(uMapping, pxMapping);
 }
 
+
 // match: 0x00FF6E80
-// stop: CRC relocation symbol numbering in switch ($LN/ucIgnore scopes; bytes and referents identical)
 Asura_ControlMapping *Asura_ControlMap::CreateNewMapping(const Asura_ControlMappingSetup &xMappingSetup)
 {
     Asura_ControlMapping *pxMapping = Platform_CreateNewMapping(xMappingSetup);
@@ -518,30 +518,25 @@ Asura_ControlMapping *Asura_ControlMap::CreateNewMapping(const Asura_ControlMapp
         return pxMapping;
     }
     switch (xMappingSetup.m_eType) {
-    case ASURA_CONTROL_MAPPING_KEY:
+    case ASURA_CONTROL_MAPPING_KEY: {
 
 
 
 
-        return new Asura_ControlMapping_Key(xMappingSetup);
-    case ASURA_CONTROL_MAPPING_KEY_TAP:
+        return new Asura_ControlMapping_Key(xMappingSetup); }
+    case ASURA_CONTROL_MAPPING_KEY_TAP: {
 
 
-        return new Asura_ControlMapping_TapKey(xMappingSetup);
-    case ASURA_CONTROL_MAPPING_KEY_HOLD:
+        return new Asura_ControlMapping_TapKey(xMappingSetup); }
+    case ASURA_CONTROL_MAPPING_KEY_HOLD: {
 
 
-        return new Asura_ControlMapping_HoldKey(xMappingSetup);
-    case ASURA_CONTROL_MAPPING_AXIS:
+        return new Asura_ControlMapping_HoldKey(xMappingSetup); }
+    case ASURA_CONTROL_MAPPING_AXIS: {
 
 
-        return new Asura_ControlMapping_Axis(xMappingSetup);
-    case ASURA_CONTROL_MAPPING_DEVICE_SHAKE:
-
-
-
-
-
+        return new Asura_ControlMapping_Axis(xMappingSetup); }
+    case ASURA_CONTROL_MAPPING_DEVICE_SHAKE: {
 
 
 
@@ -565,12 +560,17 @@ Asura_ControlMapping *Asura_ControlMap::CreateNewMapping(const Asura_ControlMapp
 
 
 
-        return new Asura_ControlMapping_DeviceShake_DefaultImpl(xMappingSetup);
-    default:
+
+
+
+
+
+        return new Asura_ControlMapping_DeviceShake_DefaultImpl(xMappingSetup); }
+    default: {
 
 
         ASURA_ASSERT(0, "unhandled mapping type");
-        return NULL;
+        return NULL; }
     }
 }
 
@@ -1486,25 +1486,25 @@ void Asura_ControlMap::AddNewMapping(const unsigned int uMapping, const Asura_Bl
 
 
 
+
 // match: 0x00FF90E0
-// stop: CRC relocation symbol numbering in switch ($LN/ucIgnore scopes; bytes and referents identical)
 Asura_ControlMapping *Asura_ControlMap::CreateNewMapping(const Asura_Blueprint *pxMappingBlueprint) const
 {
     if (pxMappingBlueprint == NULL) {
         return NULL;
     }
     switch (pxMappingBlueprint->GetParameterAsUInt(0xB9AD9108, 0)) {
-    case ASURA_CONTROL_MAPPING_KEY:
-        return CreateKeyMapping(pxMappingBlueprint);
-    case ASURA_CONTROL_MAPPING_KEY_TAP:
-        return CreateKeyTapMapping(pxMappingBlueprint);
-    case ASURA_CONTROL_MAPPING_KEY_HOLD:
-        return CreateKeyHoldMapping(pxMappingBlueprint);
-    case ASURA_CONTROL_MAPPING_AXIS:
-        return CreateAxisMapping(pxMappingBlueprint);
-    case ASURA_CONTROL_MAPPING_COMBO:
-        return CreateComboMapping(pxMappingBlueprint);
-    default:
+    case ASURA_CONTROL_MAPPING_KEY: {
+        return CreateKeyMapping(pxMappingBlueprint); }
+    case ASURA_CONTROL_MAPPING_KEY_TAP: {
+        return CreateKeyTapMapping(pxMappingBlueprint); }
+    case ASURA_CONTROL_MAPPING_KEY_HOLD: {
+        return CreateKeyHoldMapping(pxMappingBlueprint); }
+    case ASURA_CONTROL_MAPPING_AXIS: {
+        return CreateAxisMapping(pxMappingBlueprint); }
+    case ASURA_CONTROL_MAPPING_COMBO: {
+        return CreateComboMapping(pxMappingBlueprint); }
+    default: {
 
 
 
@@ -1528,7 +1528,7 @@ Asura_ControlMapping *Asura_ControlMap::CreateNewMapping(const Asura_Blueprint *
 
 
         ASURA_ASSERTF(0, "Failed to create mapping for blueprint with ID 0x%x.", pxMappingBlueprint->GetHashID());
-        return NULL;
+        return NULL; }
     }
 }
 
