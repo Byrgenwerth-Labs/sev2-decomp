@@ -20,4 +20,5 @@ static const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_INHERIT_DURATION = 
 static const char *szSNIPER2_BP_PARAMEXT_BCSEQUENCE_MAXSCORE = ".MaxScore";
 static const char *szSNIPER2_BP_PARAMEXT_BCSEQUENCE_MINSCORE = ".MinScore";
 static const char *szSNIPER2_BP_PARAMEXT_BCSEQUENCE_WEIGHT = ".Weight";
+// guess: auSNIPER2_BLUEPRINT_PARAM_LOADOUT_WEAPON in this header: both modules holding a copy (Sniper2_Actor_PlayerLoadoutSelector, Sniper2_ServerEntity_Actor) read sniper2_blueprint_hashids.h
 const unsigned int auSNIPER2_BLUEPRINT_PARAM_LOADOUT_WEAPON[4] = { 0x73A104C6, 0x163EC7F5, 0x8C12610E, 0x38E1084A };
