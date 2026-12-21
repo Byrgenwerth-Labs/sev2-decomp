@@ -520,71 +520,71 @@ void Sniper2_Vertebrate_AnimationHandler::Shutdown() {
         m_auSkinHashes[u] = 0u;
     }
 }
-#if 0
 
+// match: 0x0174BF40
 void Sniper2_Vertebrate_AnimationHandler::UpdateSkin()
 {
-    // pdbx: partial lift (2 of 120 instructions unrecognised)
-    unsigned int uFirstIndex;
-    const Asura_Hierarchy_Skin *pxFirstSkin;
-    unsigned int u;
-    unsigned int uSkinHash;
-    const Asura_Hierarchy_Skin *pxNewSkin;
-    static unsigned char ucIgnore;
-    const bool bSetupOK;
+    {
 
 
-    m_uSkinHash = m_xOwnerVertebrate.GetSkinHashIDByIndex(0u);
-    uFirstIndex = 0u;
 
 
-    if (m_pxAnimation == NULL) {
-
-        m_pxAnimation = new Asura_Animation(m_uSkinHash);
-
-        uFirstIndex = uFirstIndex + 1;
-    }
 
 
-    if (m_pxAnimation != NULL) {
-
-        pxFirstSkin = m_pxAnimation->GetSkin(0u);
 
 
-        u = uFirstIndex;
-        for (; u < 2u; u = u + 1) {
 
-            uSkinHash = m_xOwnerVertebrate.GetSkinHashIDByIndex(u);
-
-            m_auSkinHashes[u] = uSkinHash;
-
-            pxNewSkin = Asura_Animation_System::GetSkinByHash(uSkinHash);
-
-            if (pxNewSkin == NULL) {
+        m_uSkinHash = m_xOwnerVertebrate.GetSkinHashIDByIndex(0u);
+        unsigned int uFirstIndex = 0u;
 
 
-                AsuraAssert_CheckForInitialise();
-                if (ucIgnore != g_ucAssertIgnoreCounter && m_auSkinHashes[u] != 0u) {
-                    bSetupOK = Asura_AssertfSetup("c:\\sourcecode\\asura_root\\project\\sniperv2\\game\\independent\\actor\\vertebrates\\sniper2_vertebrate_animationhandler.cpp", 526 + 40, "m_auSkinHashes[u] == ASURA_HASH_ID_UNSET", &ucIgnore);
-                    if (bSetupOK) {
-                        if (Asura_AssertfFired("Failed to find skin with hash %08x.", m_auSkinHashes[u])) {
-                            // unrec +0x018E: int3
-                        }
-                    }
-                }
-            } else {
-                if (u != 0u && pxFirstSkin != NULL) {
-                    if (pxFirstSkin->NumberOfBones == pxNewSkin->NumberOfBones) {
+        if (m_pxAnimation == NULL) {
+
+            m_pxAnimation = new Asura_Animation(m_uSkinHash);
+
+            ++uFirstIndex;
+        }
+
+
+        if (m_pxAnimation != NULL) {
+
+            const Asura_Hierarchy_Skin *pxFirstSkin = m_pxAnimation->GetSkin(0u);
+
+
+            for (unsigned int u = uFirstIndex; u < 2u; ++u) {
+
+
+                unsigned int uSkinHash = m_xOwnerVertebrate.GetSkinHashIDByIndex(u);
+
+                m_auSkinHashes[u] = uSkinHash;
+
+                const Asura_Hierarchy_Skin *pxNewSkin = Asura_Animation_System::GetSkinByHash(uSkinHash);
+
+                if (pxNewSkin == NULL) {
+
+
+                    { ASURA_ASSERTF(m_auSkinHashes[u] == ASURA_HASH_ID_UNSET, "Failed to find skin with hash %08x.", m_auSkinHashes[u]); }
+
+                } else {
+
+
+                    if (u == 0u || pxFirstSkin == NULL || pxFirstSkin->NumberOfBones == pxNewSkin->NumberOfBones) {
+
                         m_pxAnimation->SetSkin(uSkinHash, u);
                     }
-                    // unrec +0x01BE: jmp 0x174c010
-                    EnableFacialAnimation();
                 }
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 582
-// pdbx: overlap: the first line entry of Sniper2_Vertebrate_AnimationHandler::Update is line 588, but line 586 is the first free one
+
+
+    EnableFacialAnimation();
+}
+
+#if 0
+
+
+
 // match: 0x0174C1A0
 // Sniper2_Vertebrate_AnimationHandler::Update
 void Sniper2_Vertebrate_AnimationHandler::Update()
