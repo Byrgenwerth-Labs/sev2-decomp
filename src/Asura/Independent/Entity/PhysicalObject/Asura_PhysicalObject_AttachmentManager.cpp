@@ -564,15 +564,15 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGrou
     Asura_HashTable_It<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment> xIt(&m_xAttachments);
     while (!xIt.Done()) {
         Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment = xIt.GetCurrent();
-        if (pxAttachment != NULL) {
-            if (pxAttachment->IsLinked()) {
-                pxAttachment->Unlink();
-            }
+        if (pxAttachment && pxAttachment->IsLinked()) {
+            pxAttachment->Unlink();
         }
+
         xIt.DeleteCurrent();
         delete pxAttachment;
     }
 }
+
 
 // match: 0x00E20AB0
 void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup::DetachAttachments(const Asura_Vector_3 &xImpulse)
@@ -580,15 +580,15 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGrou
     Asura_HashTable_It<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment> xIt(&m_xAttachments);
     while (!xIt.Done()) {
         Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment = xIt.GetCurrent();
-        if (pxAttachment != NULL) {
-            if (pxAttachment->IsLinked()) {
-                pxAttachment->SpawnEntity(xImpulse);
-            }
+        if (pxAttachment && pxAttachment->IsLinked()) {
+            pxAttachment->SpawnEntity(xImpulse);
         }
+
         xIt.DeleteCurrent();
         delete pxAttachment;
     }
 }
+
 
 
 
@@ -650,13 +650,13 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGrou
     Asura_HashTable_It<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment> xIt(&m_xAttachments);
     for (; !xIt.Done(); xIt.Next()) {
         Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment = xIt.GetCurrent();
-        if (pxAttachment != NULL) {
-            if (pxAttachment->IsLinked()) {
-                pxAttachment->Unlink();
-            }
+        if (pxAttachment && pxAttachment->IsLinked()) {
+            pxAttachment->Unlink();
         }
+
     }
 }
+
 
 
 // match: 0x00E210C0
@@ -665,13 +665,13 @@ void Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGrou
     Asura_HashTable_It<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment> xIt(&m_xAttachments);
     for (; !xIt.Done(); xIt.Next()) {
         Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment = xIt.GetCurrent();
-        if (pxAttachment != NULL) {
-            if (!pxAttachment->IsLinked()) {
-                pxAttachment->Link(0u);
-            }
+        if (pxAttachment && !pxAttachment->IsLinked()) {
+            pxAttachment->Link(0u);
         }
+
     }
 }
+
 
 
 // match: 0x00E211D0
