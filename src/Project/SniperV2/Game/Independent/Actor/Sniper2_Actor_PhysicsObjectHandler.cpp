@@ -22,7 +22,7 @@
 static const float fASURA_PHYSICS_GRAVITY = 10.0f;
 // data: 0x01A08B20
 static const float fSNIPER2_INTERSECTION_TOLERANCE = 0.01f;
-// data: 0x01A39AA0
+
 
 // data: 0x01A39AA4
 static float dbg_fActorOnGroundLOSDistance = 0.1f;

@@ -11,7 +11,7 @@
 #include "Entity/Asura_StaticMessage_System.h"
 #include "Entity/StaticMessages/Asura_StaticMessage_ClassesBase.h"
 #include "Network/Asura_Network.h"
-
+#include "Entity/Container/Asura_Container.h"
 #define ASURA_CHUNK_STATICMESSAGES_VERSION 11
 #define ASURA_STATICMESSAGE_MAXDELAYEDMESSAGES 100
 

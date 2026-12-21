@@ -18,7 +18,7 @@
 #include "Network/Asura_Guid.h"
 #include "Rendering/Asura_Skin_Instance.h"
 
-// data: 0x01A39C8C
+
 
 // data: 0x01A39C90
 static float dbg_fAimGroupBlendRate = 5.0f;

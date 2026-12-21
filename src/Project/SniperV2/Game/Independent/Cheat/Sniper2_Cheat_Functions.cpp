@@ -10,7 +10,7 @@
 #include "Core/Sniper2_TacticalNavigation.h"
 #include "Entity/Container/Asura_ContainerState.h"
 
-// data: 0x01A3A820
+
 
 
 #include "Blueprint/Sniper2_Blueprint_HashIDs.h"
