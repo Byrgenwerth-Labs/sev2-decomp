@@ -205,3 +205,5 @@ inline void Asura_AnimationBlend_Tween::SetTweenInCurveType(Asura_Interpolate::C
 inline void Asura_AnimationBlend_Tween::SetTweenOutCurveType(Asura_Interpolate::CURVE_TYPE eType) { m_eTweenOutCurveType = eType; }
 // match: 0x00E4B3E0
 inline void Asura_AnimationBlend_TweenOut::SetTweenOutImmediately() { m_bTweenOutImmediate = true; }
+// match: 0x0159BB10
+inline void Asura_AnimationBlend::SetSlerpVelocity(const bool bSet) { m_bSlerpVelocity = bSet; }
