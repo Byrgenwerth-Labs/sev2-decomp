@@ -21,8 +21,8 @@
 #include "Entity/PhysicalObject/Moves/Asura_Move_AnimTemplateAnim.h"
 #include "AnimTemplates/AxonSniper2_GS2_AnimTemplates.h"
 #include "Actor/Vertebrates/Sniper2_Vertebrate_AnimationHandler.h"
-
-
+#include "SpecialFX/Sniper2_CollisionFX_System.h"
+#include "Entity/Damage/Sniper2_EntityDamage_Apply.h"
 
 
 
@@ -1324,6 +1324,62 @@ void Sniper2_DetailedLOS_Result::Reset(unsigned int uNumBones)
 
     m_uFrameStamp = Asura_Timers::GetFrameNumber();
 }
+// match: 0x01531CB0
+// Sniper2_DetailedLOS_Result::PruneIntersectionList
+void Sniper2_DetailedLOS_Result::PruneIntersectionList()
+{
+
+
+    unsigned int uUnmatchedEntryCount = 0;
+
+    Asura_Iterator_List<Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSurfaceIntersection *>,Sniper2_DetailedLOS_BoneSurfaceIntersection *,Asura_CollectionNode_DoublyLinkedList_Base<Sniper2_DetailedLOS_BoneSurfaceIntersection *> > xIterator = m_xBoneIntersections.BeginIteration();
+
+    while (!xIterator.IsDone())
+    {
+        Sniper2_DetailedLOS_BoneSurfaceIntersection *pxCurrent = xIterator.GetData();
+        bool bDeleteEntry = false;
+        if (pxCurrent == NULL)
+        {
+
+            ASURA_ASSERT(pxCurrent, "Blank entry in bone surface intersection list, this should not be possible.");
+            bDeleteEntry = true;
+        }
+        else if (!pxCurrent->m_bIsExit)
+        {
+
+            if (uUnmatchedEntryCount > 0)
+            {
+                bDeleteEntry = true;
+            }
+            uUnmatchedEntryCount++;
+
+        }
+        else
+        {
+            ASURA_ASSERT(uUnmatchedEntryCount > 0, "Bone exit without matching bone impact.");
+            if (uUnmatchedEntryCount > 0)
+            {
+                if (--uUnmatchedEntryCount)
+
+                {
+                    bDeleteEntry = true;
+                }
+            }
+        }
+
+        if (bDeleteEntry)
+        {
+            delete pxCurrent;
+            m_xBoneIntersections.Erase(xIterator);
+        }
+        else
+        {
+            xIterator.Next();
+        }
+    }
+
+    ASURA_ASSERT(uUnmatchedEntryCount == 0, "More impacts than exits in bone surface intersection list.");
+}
 // match: 0x01531F30
 // Sniper2_DetailedLOS_Result::GetFirstBoneImpact
 const Sniper2_DetailedLOS_BoneSurfaceIntersection *Sniper2_DetailedLOS_Result::GetFirstBoneImpact() const
@@ -1612,6 +1668,65 @@ void Sniper2_ClientEntity_PhysicalObject::ReportTagToPlayerTaggingSystem(const S
 
 
 
+// match: 0x015348B0
+// Sniper2_ClientEntity_PhysicalObject::OnApplyDamage
+void Sniper2_ClientEntity_PhysicalObject::OnApplyDamage(const Sniper2_EntityDamage_ApplyToEntity &xDamage, const bool bJustDied)
+{
+    if (ShouldCreateDamageEffect(xDamage))
+    {
+        Asura_Vector_3 xImpactPosition;
+        Asura_Vector_3 xImpactDirection;
+        Asura_Vector_3 xImpactNormal;
+
+        xDamage.GetPointOfImpact(xImpactPosition);
+        xDamage.GetDirection(xImpactDirection);
+        xDamage.GetNormal(xImpactNormal);
+
+
+
+
+
+
+
+
+        Sniper2_CollisionFX_System::RegisterEntityEffectFromLOSTest(xImpactPosition, xImpactDirection, xImpactNormal, xDamage.GetCollisionTypeHash(), xDamage.GetAttackerGuid(), GetGuid(), xDamage.GetSurfaceHash(), xDamage.GetAttachmentID());
+
+    }
+}
+// match: 0x01534C80
+// Sniper2_ClientEntity_PhysicalObject::ApplyExitEffect
+void Sniper2_ClientEntity_PhysicalObject::ApplyExitEffect(const Sniper2_EntityDamage_ApplyExit_ToEntity &xExitEffect)
+{
+    if (ShouldCreateDamageEffect(xExitEffect))
+    {
+        Asura_Vector_3 xImpactPosition;
+        Asura_Vector_3 xImpactDirection;
+        Asura_Vector_3 xImpactNormal;
+
+        xExitEffect.GetPointOfImpact(xImpactPosition);
+        xExitEffect.GetDirection(xImpactDirection);
+        xExitEffect.GetNormal(xImpactNormal);
+
+
+
+
+
+
+
+
+        Sniper2_CollisionFX_System::RegisterEntityEffectFromLOSTest(xImpactPosition, xImpactDirection, xImpactNormal, xExitEffect.GetCollisionTypeHash(), xExitEffect.GetAttackerGuid(), GetGuid(), xExitEffect.GetSurfaceHash(), -1);
+
+    }
+}
+// match: 0x01535150
+// Sniper2_ClientEntity_PhysicalObject::GetWorldSpaceMarkerPoint
+bool Sniper2_ClientEntity_PhysicalObject::GetWorldSpaceMarkerPoint(const unsigned int uMarkerPointHash, Asura_Vector_3 *pxPosition, Asura_Matrix_3x3 *pxOrientation) const
+{
+    const Asura_Skin_Instance &xShapeInstance = GetSkinInstance();
+    Asura_Animation *pxAnimation = xShapeInstance.GetAnimation();
+
+    return pxAnimation ? pxAnimation->GetMarkerLocationFromHash(uMarkerPointHash, pxPosition, pxOrientation, true, -1) : false;
+}
 // match: 0x01535210
 // Sniper2_ClientEntity_PhysicalObject::GetControllingPhysicsObject
 Asura_Physics_Object *Sniper2_ClientEntity_PhysicalObject::GetControllingPhysicsObject() const
