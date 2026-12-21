@@ -43,5 +43,6 @@ class Asura_HashedFilename_System {
 public:
     static void Initialise();
     static void Shutdown();
-    static const char *GetFilename(unsigned int, bool) { return NULL; }
+    // match: 0x00B71B90
+    static const char *GetFilename(unsigned int uHashID, bool bAssertOnFail) { return NULL; }
 };

@@ -1,8 +1,20 @@
 /* Function definitions in C++ source text, and the line VC9 (-Od -ZI) records as a definition's first line entry
- * (docs/pdbx.md, "The first line of a definition"). Used by pdbx linecheck and linealign and match --merge-check. */
+ * (docs/pdbx.md, "The first line of a definition"). Used by pdbx linecheck and linealign, match --merge-check and
+ * match --claim --make-room. */
 #pragma once
 #include "base.h"
 #include "vec.h"
+
+/* The lexer's state from one line to the next: inside a block comment, or inside a preprocessor directive continued
+ * with `\`. Zero at the start of a file. */
+typedef struct {
+    bool in_block;
+    bool in_pp;
+} SrcLex;
+
+/* The code of one line (allocated, as long as the line): comments become spaces, a string or character literal keeps
+ * its quotes with its contents blanked, a preprocessor line (and each line it continues onto) is all spaces. */
+char *srcdef_line_code(const char *line, SrcLex *st);
 
 /* What encloses each line of a file: built by one forward scan over its braces (comments, string and character
  * literals and preprocessor lines skipped). */

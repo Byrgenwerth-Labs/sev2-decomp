@@ -152,21 +152,22 @@ public:
     void GetData(const KeyDataPair *&pxData) const { pxData = &m_xKeyDataPair; }
     void GetData(KeyDataPair *&pxData) { pxData = &m_xKeyDataPair; }
     void GetData(const DataType *&pxData) const { pxData = m_xKeyDataPair.GetPointer2(); }
+    // match: 0x00C40340
     void GetData(DataType *&pxData) { pxData = m_xKeyDataPair.GetPointer2(); }
     const DataType &GetData() const { return m_xKeyDataPair.GetValue2(); }
     DataType &GetData() { return m_xKeyDataPair.GetValue2(); }
     const DataType *GetDataPointer() const { return m_xKeyDataPair.GetPointer2(); }
     DataType *GetDataPointer() { return m_xKeyDataPair.GetPointer2(); }
     const Node *GetLowerNode() const { return m_pxLower; }
+    // match: 0x00BE6480
     Node *GetLowerNode() { return m_pxLower; }
     const Node *GetHigherNode() const { return m_pxHigher; }
+    // match: 0x00BE64C0
     Node *GetHigherNode() { return m_pxHigher; }
-
 private:
     Asura_CollectionNode_BinaryTree(const Asura_CollectionNode_BinaryTree &);
     Asura_CollectionNode_BinaryTree();
     Asura_CollectionNode_BinaryTree &operator=(const Asura_CollectionNode_BinaryTree &);
-
     int Compare(const KeyType xKey, const int iComparison) const
     {
         if (iComparison == 0) {
@@ -184,7 +185,6 @@ private:
         }
         return m_pxHigher != NULL ? 1 : 0;
     }
-
     // match: 0x00CBFF80
     static void RotateOnceLeft(Node *&pxRoot)
     {

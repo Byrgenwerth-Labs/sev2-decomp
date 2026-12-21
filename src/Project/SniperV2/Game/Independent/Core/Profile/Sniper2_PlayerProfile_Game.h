@@ -1,7 +1,5 @@
 #pragma once
-
 class Asura_Chunk_Stream;
-
 // guess: SNIPER2_HUD_PROMPT_ID: read by 157 modules; narrowest common header (157 readers); moved here to break include cycle with Sniper2_PlayerProfile.h
 // pdbx: 0x24722, 4 bytes
 enum SNIPER2_HUD_PROMPT_ID {
@@ -77,7 +75,6 @@ enum SNIPER2_HUD_PROMPT_ID {
     HP_ID_SKIP_CUTSCENE = 63,
     HP_ID_NUM_PROMPT_IDS = 64,
 };
-
 // pdbx: 0x24732, 404 bytes
 class Sniper2_GeneralGameSettings {
     friend class Sniper2_FrontEnd_Options_Game;
@@ -98,11 +95,11 @@ public:
     void UnlockWeaponsFromBP(unsigned int uLoadoutBP);
     void ClearRecentUnlockWeapons();
     void ApplySettings();
-    static const unsigned int uNUM_BOTTLES;
-    static const unsigned int uNUM_LEVELS;
-    static const unsigned int uNUM_OW_LEVELS;
-    static const unsigned int uNUM_WEAPON_UNLOCKS;
-    static const unsigned int uNUM_GOLD;
+    static const unsigned int uNUM_BOTTLES = 37;
+    static const unsigned int uNUM_LEVELS = 11;
+    static const unsigned int uNUM_OW_LEVELS = 3;
+    static const unsigned int uNUM_WEAPON_UNLOCKS = 32;
+    static const unsigned int uNUM_GOLD = 100;
     bool GetBottleFound(unsigned int uBottleIndex) const;
     unsigned int GetNumBottlesFound() const;
     void FindBottle(unsigned int uBottleIndex);
@@ -147,8 +144,11 @@ public:
     void SetDifficultyWeaponBPHash(unsigned int uDiffHash) { m_uDifficultyWeaponBPHash = uDiffHash; }
     void SetDifficultyTacticalBPHash(unsigned int uDiffHash) { m_uDifficultyTacticalBPHash = uDiffHash; }
     void SetDifficultyCoopBPHash(unsigned int uDiffHash) { m_uDifficultyCoopBPHash = uDiffHash; }
+    // match: 0x016704E0
     void SetDifficultyCoopAIBPHash(unsigned int uDiffHash) { m_uDifficultyCoopAIBPHash = uDiffHash; }
+    // match: 0x01670530
     void SetDifficultyCoopWeaponBPHash(unsigned int uDiffHash) { m_uDifficultyCoopWeaponBPHash = uDiffHash; }
+    // match: 0x01670580
     void SetDifficultyCoopTacticalBPHash(unsigned int uDiffHash) { m_uDifficultyCoopTacticalBPHash = uDiffHash; }
 private:
     void SetSPCampaignCurrentMission(unsigned int uMission) { m_uSPCampaignCurrentMission = uMission; }

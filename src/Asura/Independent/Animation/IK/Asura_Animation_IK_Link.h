@@ -12,6 +12,7 @@ public:
     const Asura_AVector3 &GetLastPosition() const { return m_xLastPos; }
     // match: 0x00BD4510
     const Asura_AVector3 &GetLastAnimPosition() const { return m_xLastAnimPos; }
+    // match: 0x00BD85F0
     const Asura_AVector3 &GetVelocity() const { return m_xVel; }
     // match: 0x00BD2AF0
     const Asura_AVector3 &GetBendAxis() const { return m_xBendAxis; }
@@ -31,7 +32,6 @@ public:
     int GetBoneID() const { return m_iBoneID; }
     // match: 0x00BCFCA0
     int GetTwistBoneID() const { return m_iTwistBoneID; }
-
     void SetPosition(const Asura_AVector3 &xNewPos, bool bUpdateChain);
     void SetQuat(const Asura_Quat &xNewQuat, bool bUpdateChain);
     void IncQuat(const Asura_Quat &xIncQuat, bool bUpdateChain);
@@ -42,6 +42,7 @@ public:
     void SetLastAnimPosition(const Asura_AVector3 &xLastAnimPos) { m_xLastAnimPos = xLastAnimPos; }
     // match: 0x00BD10E0
     void SetLastPosition(const Asura_AVector3 &xLastPos) { m_xLastPos = xLastPos; }
+    // match: 0x00BD8630
     void SetVelocity(const Asura_AVector3 &xNewVel) { m_xVel = xNewVel; }
     // match: 0x00BCF010
     void SetAnimQuat(const Asura_Quat &xAnimQuat) { m_xAnimQuat = xAnimQuat; }
@@ -55,12 +56,11 @@ public:
     void SetBoneID(int iBoneID) { m_iBoneID = iBoneID; }
     // match: 0x00BCDCC0
     void SetTwistBoneID(int iTwistBoneID) { m_iTwistBoneID = iTwistBoneID; }
-
     // match: 0x00BD81C0
     // Asura_Animation_IK_Link::IncPosition
     void IncPosition(const Asura_AVector3 &xIncPos) { SetPosition(m_xPos + xIncPos, true); }
+    // match: 0x00BD8690
     void IncVelocity(const Asura_AVector3 &xIncVel) { m_xVel += xIncVel; }
-
     // match: 0x00BD0A90
     void SetAxes(const Asura_AVector3 &xBendAxis, const Asura_AVector3 &xRollAxis) { m_xBendAxis = xBendAxis; m_xRollAxis = xRollAxis; }
     void SetAngularConstraintRange(const Asura_Euler_3 &xMinAngles, const Asura_Euler_3 &xMaxAngles);

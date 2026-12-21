@@ -118,7 +118,6 @@ public:
     const Asura_Vector_3 &GetPosition() const;
     const Asura_Vector_3 &GetPosition(unsigned int uUniqueID) const;
     bool GetPosition(unsigned int uUniqueID, Asura_Vector_3 &xPosition) const;
-
     Asura_Quat GetOrientationQuat(unsigned int uUniqueID) const;
     void TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrient, bool bInformClients);
     void SetPendingVelocity(const Asura_Vector_3 &xLinVelocity, const Asura_Vector_3 &xAngVelocity);
@@ -217,6 +216,7 @@ protected:
     virtual void PreStateChange(); // vtable +0xA4
     virtual void PostStateChange(); // vtable +0xA8
 public:
+    // match: 0x00EE82B0
     const Asura_Quat &GetOrientationQuat() const { return m_xOriQuat; }
 protected:
     void SendOnDestructionMessages();

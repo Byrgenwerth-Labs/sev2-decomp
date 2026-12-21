@@ -583,7 +583,6 @@ inline void Asura_ClassFactory_Base::Destroy_Internal(T *&pxClass) const
     delete pxClass;
     pxClass = NULL;
 }
-
 template <class T>
 class Asura_AbstractClassFactory_CreationFunctor : public Asura_ClassFactory_CreationFunctor_Base {
 public:
@@ -591,6 +590,7 @@ public:
 private:
     Asura_AbstractClassFactory_CreationFunctor(const Asura_AbstractClassFactory_CreationFunctor<T> &);
 public:
+    // match: 0x00BF1D60
     virtual void *Create() const { return new T(); }
     virtual void *Create(const void *pOther) const { const T *pxOther = static_cast<const T *>(pOther); return new T(*pxOther); }
 private:
@@ -615,6 +615,7 @@ private:
 template <class T>
 class Asura_AbstractClassFactory : public Asura_ClassFactory_Base {
 public:
+    // match: 0x00BE1EC0
     Asura_AbstractClassFactory() {}
 private:
     Asura_AbstractClassFactory(const Asura_AbstractClassFactory<T> &);
@@ -624,14 +625,13 @@ public:
     bool Create(const T &xClass, T *&pxNewClass, const bool bCheckOverrides = true) const;
     bool Create(Asura_Chunk_Stream &xStream, T *&pxNewClass, const bool bCheckOverrides = true) const;
     bool WriteToChunkStream(Asura_Chunk_Stream &, const T *) const;
+    // match: 0x00BF89E0
     template <class U>
     void Destroy(U *&pxClass) const { Destroy_Internal<U>(pxClass); }
     typedef Asura_ClassFactory_Base PARENT;
 private:
     Asura_AbstractClassFactory<T> &operator=(const Asura_AbstractClassFactory<T> &);
 };
-
-
 
 
 

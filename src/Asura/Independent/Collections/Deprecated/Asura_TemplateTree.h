@@ -5,6 +5,7 @@
 class Asura_Chunk_Stream;
 
 struct Asura_TemplateTree_DefaultCompareFunction {
+    // match: 0x00B7E2C0
     template <class KEY>
     static int Compare(const KEY xKey1, const KEY xKey2)
     {
@@ -22,7 +23,6 @@ struct Asura_TemplateTree_DefaultCompareFunction {
         }
     }
 };
-
 template <class KEY, class DATA, class COMPARE_CLASS>
 class Asura_TemplateTree;
 
@@ -153,6 +153,7 @@ private:
     Asura_TemplateTree(const Asura_TemplateTree &);
 
 public:
+    // match: 0x00BDBA90
     Asura_TemplateTree()
     {
         m_pxFirstRoot = NULL;
@@ -169,7 +170,6 @@ public:
     {
         FreeAll();
     }
-
     Asura_TemplateTree &operator=(const Asura_TemplateTree &);
     // match: 0x00BDB670
     void Reset()
@@ -1798,7 +1798,6 @@ void Asura_TemplateTree_Iterator<T1, T2, T3>::FillItemArray(Asura_TemplateTree_N
 
 
 
-
 // match: 0x00F39520
 template <typename T1, typename T2, typename T3>
 Asura_TemplateTree_ConstIterator<T1, T2, T3>::Asura_TemplateTree_ConstIterator(const Asura_TemplateTree<T1, T2, T3> &xTree)
@@ -1806,6 +1805,7 @@ Asura_TemplateTree_ConstIterator<T1, T2, T3>::Asura_TemplateTree_ConstIterator(c
 {
     Begin();
 }
+// match: 0x00F395B0
 template <typename T1, typename T2, typename T3>
 Asura_TemplateTree_ConstIterator<T1, T2, T3>::~Asura_TemplateTree_ConstIterator()
 {

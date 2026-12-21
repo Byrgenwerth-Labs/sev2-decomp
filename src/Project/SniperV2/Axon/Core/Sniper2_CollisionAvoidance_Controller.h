@@ -15,7 +15,7 @@ enum SNIPER2_AI_ALERT_STATE {
     SNIPER2_ALERT_STATE_NUM_ENTRIES = 4,
 };
 
-// pdbx: 0xD3DB, 92 bytes, vtable 0x019C7178
+// vtable: 0x019C7178
 class Sniper2_CollisionAvoider {
 public:
     class AvoidanceData {
@@ -51,7 +51,7 @@ protected:
     /* 0x003C */ Asura_Collection_LinkedList<Sniper2_CollisionAvoider::AvoidanceData> m_xActiveAvoidance;
 };
 
-// pdbx: 0xD447, 96 bytes, vtable 0x019C7190
+// vtable: 0x019C7190
 class Sniper2_CollisionAvoider_Actor : public Sniper2_CollisionAvoider {
 public:
     typedef Sniper2_CollisionAvoider PARENT;
@@ -66,7 +66,7 @@ protected:
     /* 0x005C */ Axon_Project_Brain *m_pxBrain;
 };
 
-// pdbx: 0xD4D7, 96 bytes, vtable 0x019C71A8
+// vtable: 0x019C71A8
 class Sniper2_CollisionAvoider_Vehicle : public Sniper2_CollisionAvoider {
 public:
     typedef Sniper2_CollisionAvoider PARENT;
@@ -95,8 +95,26 @@ inline unsigned int Sniper2_CollisionAvoider::GetCollisionGroupsToCollideWith() 
 // match: 0x0143F460
 inline bool Sniper2_CollisionAvoider::ShouldIgnoreHandle(int iHandleToIgnore) { return false; }
 
+
 // match: 0x01440050
 inline Sniper2_CollisionAvoider_Actor::~Sniper2_CollisionAvoider_Actor() {}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // match: 0x01440560
 inline Sniper2_CollisionAvoider_Vehicle::~Sniper2_CollisionAvoider_Vehicle() {}
