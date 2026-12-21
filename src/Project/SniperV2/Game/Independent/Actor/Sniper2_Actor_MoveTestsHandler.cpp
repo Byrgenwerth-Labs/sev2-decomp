@@ -3152,68 +3152,73 @@ static float dbg_fTrapPlacementMaxAllowedVerticalDisplacement = 0.25f;
 
 
 // match: 0x0172B090
-// Sniper2_Actor_MoveTestsHandler::CanPlaceTrap
 bool Sniper2_Actor_MoveTestsHandler::CanPlaceTrap(Asura_Vector_3 &xPos, Asura_Quat &xOri, Sniper2_InventoryItem_Trap::TrapType eType, const float fMaxWidth, float &fDepthOverride, float fPlacingDistance)
 {
-    float fDist;
-    Sniper2_Actor_MoveTestsHandler::s_uCurrentColour = 0xFFFFFFFF;
+    s_uCurrentColour = 0xFFFFFFFF;
+
     fDepthOverride = 0.0f;
     Asura_Matrix_3x3 xOwnerOri;
     Asura_Maths::OrientationFromDirection(xOwnerOri, m_xLookDir);
-    if (eType >= Sniper2_InventoryItem_Trap::SNIPER2_LANDMINE) {
-        if (eType > Sniper2_InventoryItem_Trap::SNIPER2_TNT) {
-        } else {
-            Asura_Vector_3 xTargetPos = m_xPosForTests + m_xLookDir * fPlacingDistance;
-            Asura_AVector3 xTestPos(xTargetPos);
-            Asura_OBB xOBB(fMQ_BS_RADIUS);
-            Asura_AVector3 xDisplacement(0.0f, dbg_fTrapPlacementMaxAllowedVerticalDisplacement * 2.0f, 0.0f);
-            Asura_Physics_MovementQuery xMoveQuery(xTestPos, xDisplacement, xOBB, Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERE, 4, true, false, false, false, true, false, 0xFFFFFFFF, 0xFFFFFFFF);
-            xMoveQuery.SetHandleToIgnore(m_xOwnerPhysHandle);
-            xMoveQuery.SetCollideWithStaticObjects(true);
-            xMoveQuery.SetFlagsToIgnore(2);
-            xMoveQuery.SetAllowCollisionsWithRenderMesh(true);
-            xMoveQuery.SetCollideWithEnvironment(true);
-            Asura_Physics_MovementQuery_Results xMoveResults(xMoveQuery);
-            Asura_Vector_3 xNormal(xMoveResults.GetLastCollisionNormal());
-            fDist = fINVALID_MEASUREMENT;
+    switch (eType)
+    {
+    case Sniper2_InventoryItem_Trap::SNIPER2_LANDMINE:
+    case Sniper2_InventoryItem_Trap::SNIPER2_TRIPWIRE:
+    case Sniper2_InventoryItem_Trap::SNIPER2_TNT:
+    {
+
+
+        Asura_Vector_3 xTargetPos = m_xPosForTests + m_xLookDir * fPlacingDistance;
+        Asura_AVector3 xTestPos(xTargetPos);
+        xTestPos.SetY(xTestPos.GetY() - dbg_fTrapPlacementMaxAllowedVerticalDisplacement);
+
+        Asura_OBB xOBB(fMQ_BS_RADIUS);
+        Asura_AVector3 xDisplacement(0.0f, dbg_fTrapPlacementMaxAllowedVerticalDisplacement * 2.0f, 0.0f);
+        Asura_Physics_MovementQuery xMoveQuery(xTestPos, xDisplacement, xOBB, Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERE, 4, true, false, false, false, true, false, 0xFFFFFFFF, 0xFFFFFFFF);
+        xMoveQuery.SetHandleToIgnore(m_xOwnerPhysHandle);
+        xMoveQuery.SetCollideWithStaticObjects(true);
+        xMoveQuery.SetFlagsToIgnore(2);
+        xMoveQuery.SetAllowCollisionsWithRenderMesh(true);
+        xMoveQuery.SetCollideWithEnvironment(true);
+
+        Asura_Physics_MovementQuery_Results xMoveResults(xMoveQuery);
+        Asura_Vector_3 xNormal(xMoveResults.GetLastCollisionNormal());
+        float fDist = fINVALID_MEASUREMENT;
+        if (xNormal.Magnitude() != 0.0f)
+        {
             fDist = xMoveResults.GetAllowedDisplacement().Magnitude();
-            if (dbg_fTrapPlacementMaxAllowedVerticalDisplacement * 2.0f > fDist) {
-                xPos = xTargetPos;
-                xPos.y = fDist - dbg_fTrapPlacementMaxAllowedVerticalDisplacement + xPos.y;
-                Asura_Maths::OrientationFromNormalAndDirection(xOwnerOri, xNormal, m_xLookDir);
-                xOri.FromMatrix(xOwnerOri);
-                return true;
-            } else {
-                return false;
-            }
         }
+
+
+
+
+
+        if (dbg_fTrapPlacementMaxAllowedVerticalDisplacement * 2.0f > fDist)
+        {
+            xPos = xTargetPos;
+            xPos.y += fDist - dbg_fTrapPlacementMaxAllowedVerticalDisplacement;
+
+            Asura_Maths::OrientationFromNormalAndDirection(xOwnerOri, xNormal, m_xLookDir);
+            xOri.FromMatrix(xOwnerOri);
+            return true;
+        }
+        else
+        {
+
+            return false;
+        }
+
     }
+    default:
+    {
+        break;
+    }
+    }
+
+
+
     return false;
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x0172B530
 // Sniper2_Actor_MoveTestsHandler::CheckAlaHalfLifePlacement
 bool Sniper2_Actor_MoveTestsHandler::CheckAlaHalfLifePlacement(Asura_Vector_3 &xPos, Asura_Quat &xOri, const float fMaxWidth, float &fDepthOverride, float fPlacingDistance)
