@@ -423,8 +423,8 @@ bool Sniper2_Move::SetAnimHashIDFromMovesBlueprint(unsigned int uAnimBPParam)
 
 }
 // match: 0x0159E120
-bool Sniper2_Move::SetMoveParamsFromBlueprint(const Sniper2_Msg_MoveStart *pxMsg)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Sniper2_Move::SetMoveParamsFromBlueprint(const Sniper2_Msg_MoveStart *pxMsg) {
     Asura_Blueprint *pxBlue = pxMsg ? Asura_Blueprint_System::GetBlueprintByHashID(0x43563E73, pxMsg->GetMoveBPHashID()) : NULL;
     if (pxBlue != NULL) {
 
@@ -3077,8 +3077,8 @@ Sniper2_Move_MovementStateTransition::Sniper2_Move_MovementStateTransition(Asura
 }
 
 
-
 // match: 0x015ABD90
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Move_MovementStateTransition::Start(const Asura_Msg_Move *pxStartMsg)
 {
 
