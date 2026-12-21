@@ -70,8 +70,8 @@ Asura_GUIMenu_Element_Animation::Asura_GUIMenu_Element_Animation()
 }
 
 
-
 // match: 0x00F7FC60
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_GUIMenu_Element_Animation::~Asura_GUIMenu_Element_Animation()
 {
     delete m_pxAnimation;

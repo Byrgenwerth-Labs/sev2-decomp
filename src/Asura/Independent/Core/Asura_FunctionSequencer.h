@@ -279,15 +279,32 @@ inline void Asura_FunctionSequencerT<void>::AddBefore(unsigned int uHash, const 
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00CB1590
+// stop: out-of-class definition emits __LINE__Var; original was defined in class at line 297 (header class structure owned elsewhere)
 inline void Asura_FunctionSequencerT<void>::AddHead(unsigned int uHash, const Asura_Callback_Base<void> &xCallback, const char *szFunctionString, const char *szReadableString, unsigned int uProfileID)
 {
     UnregisterDVSVariables();
     Asura_FunctionSequencerT<void>::FunctionNode<void> xNodeToAdd(uHash, xCallback);
-    ASURA_ASSERTF(!m_xFunctionSequence.Contains(xNodeToAdd), "Function '%s' already in function sequencer.\n", szReadableString ? szReadableString : "NULL");
+    ASURA_ASSERTF(!m_xFunctionSequence.Contains( xNodeToAdd ), "Function '%s' already in function sequencer.\n", szReadableString ? szReadableString : "NULL");
     if (m_xFunctionSequence.Contains(xNodeToAdd)) {
         return;
     }
+
+
+
+
     Asura_Iterator_List<Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >,Asura_FunctionSequencerT<void>::FunctionNode<void>,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > > xAddedNode = m_xFunctionSequence.GetBegin();
     if (m_xFunctionSequence.Insert(xAddedNode, xNodeToAdd)) {
         xAddedNode.GetData().SetDebugInfo(szFunctionString, szReadableString, uProfileID);
@@ -296,18 +313,6 @@ inline void Asura_FunctionSequencerT<void>::AddHead(unsigned int uHash, const As
     }
     RegisterDVSVariables();
 } // pdbx: the closing brace's line entry is line 315
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x014FC4C0
 // stop: incomplete: lifted draft (SIZE)
 inline void Asura_FunctionSequencerT<void>::Remove(unsigned int uHash)
@@ -490,7 +495,7 @@ inline void Asura_FunctionSequencerT<void>::SetDVSEntryReadOnly(unsigned int uHa
     if (xNodeIt.IsValid()) {
 
         xNodeIt.GetData().m_bDVSReadOnly = true;
-        xNodeIt.GetData();
+        
     }
     RegisterDVSVariables();
 } // pdbx: the closing brace's line entry is line 527
