@@ -4519,136 +4519,136 @@ Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::GetNextFocusedPageFromList(Asura_
     return NULL;
 }
 // match: 0x00FBC260
-// stop: incomplete: body not reconstructed
+// stop: CRC only: static ls_xInput guard is the undecorated file-level $S4 in the target, ours ?$S1@?P@??UpdateFromList@@ (code bytes identical)
 void Asura_GUIMenu_System::UpdateFromList(unsigned int uButtons)
 {
+    float fTimeUpdate = GetFrameTime();
+
+    Asura_LinkList_It<RenderUpdatePageData *> xUpdateIter(s_xRenderUpdateMenuPages, NULL);
+
+    bool bContinueUpdate = true;
+
+    while (bContinueUpdate == true) {
+
+        bContinueUpdate = false;
+        xUpdateIter.Restart();
+
+        while (!xUpdateIter.Done()) {
+
+            RenderUpdatePageData *pxData = *xUpdateIter.GetCurrent();
+
+
+
+
+
+            if (pxData->m_bInitialised == true && pxData->m_uActivationCount > 0 && pxData->m_uFrameLastUpdated != Asura_Timers::GetFrameNumber()) {
+
+                Asura_GUIMenu_Menu_Page *pxPage = pxData->m_pxPage;
+
+                if (pxPage != NULL) {
+
+                    pxData->m_bHasBeenUpdatedAtLeastOnce = true;
+                    pxData->m_uFrameLastUpdated = Asura_Timers::GetFrameNumber();
+
+                    if ((s_iSelectedMenuIndex != -1 && pxPage == s_apxMenuPages[s_iSelectedMenuIndex]) || pxPage->CanRecieveInputWhenNotSelected()) {
+
+
+                        static Asura_GUIMenu_Input ls_xInput;
+                        ls_xInput.m_uButtonPresses = uButtons;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                        ASURA_ASSERT(!s_bUseCursor, "Cursor support not enabled");
+
+
+
+                        if (s_bGUIMenuInputEnabled == true && pxPage->CanRecieveInput() == true) {
+
+                            pxPage->ProcessInputActivity(ls_xInput);
+                        }
+                    }
+
+                    pxPage->Update(fTimeUpdate);
+                }
+            }
+
+
+
+
+
+
+            xUpdateIter.Next();
+        }
+
+        xUpdateIter.Restart();
+
+        while (!xUpdateIter.Done()) {
+
+            RenderUpdatePageData *pxData = *xUpdateIter.GetCurrent();
+
+
+
+            if (!pxData->m_bInitialised) {
+
+                DispatchMessageA(pxData->m_pxPage, 0, 7, 0, 0);
+            }
+
+            xUpdateIter.Next();
+        }
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00FBC560
 bool Asura_GUIMenu_System::IsMenuPageOpen(const Asura_GUIMenu_Menu_Page *pxPage)
 {
