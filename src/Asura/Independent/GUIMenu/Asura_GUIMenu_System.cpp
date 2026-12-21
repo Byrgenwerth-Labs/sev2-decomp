@@ -3891,24 +3891,24 @@ void Asura_GUIMenu_System::DebugNameBuilder(Asura_GUIMenu_Root *pxRoot, Asura_St
 // match: 0x00FB9E60
 bool Asura_GUIMenu_System::RenderFunctionalShouldRender(Asura_GUIMenu_Root *pxRoot)
 {
-    bool bRender;
-    unsigned int i;
-    Asura_GUIMenu_Root *pxChild;
-    if (pxRoot->IsWidget()) {
-        if (pxRoot->GetType() != 2006) {
-            return true;
-        }
-    }
-    if (pxRoot->GetDisplayConditionCount() > 0) {
+    if (pxRoot->IsWidget() == true && pxRoot->GetType() != Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_GROUP) {
+
         return true;
     }
-    bRender = false;
-    i = 0u;
-    i = 0u;
-    for (; i < pxRoot->GetContainerCount(); i = i + 1) {
-        pxChild = pxRoot->GetContainerItem(i);
 
-        bRender = bRender | Asura_GUIMenu_System::RenderFunctionalShouldRender(pxChild);
+    if (pxRoot->GetDisplayConditionCount() > 0) {
+
+        return true;
+    }
+
+    bool bRender = false;
+
+    unsigned int i = 0;
+    for (i = 0; i < pxRoot->GetContainerCount(); ++i) {
+
+        Asura_GUIMenu_Root *pxChild = pxRoot->GetContainerItem(i);
+
+        bRender |= RenderFunctionalShouldRender(pxChild);
     }
 
     return bRender;
@@ -4814,45 +4814,45 @@ Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::GetMenuPageWaitingToClose(Asura_G
 // match: 0x00FBCA60
 void Asura_GUIMenu_System::InitSoundEntries()
 {
-    // pdbx: partial lift (3 of 17 instructions unrecognised)
-    unsigned int i;
-    i = 0u;
-    for (; i < 30u; i = i + 1) {
-        // unrec +0x003C: mov dword ptr [eax + 0x1baae30], 0
-        // unrec +0x004C: mov dword ptr [eax + 0x1baae34], 0xffffffff
-        // unrec +0x005C: mov dword ptr [eax + 0x1baae38], 0
+
+    for (unsigned int i = 0; i < 30; ++i) {
+
+        s_xSoundsEntries[i].m_uSoundEventHashID = 0;
+        s_xSoundsEntries[i].m_iSoundEventHandle = -1;
+        s_xSoundsEntries[i].m_pOwnerData = NULL;
     }
 }
 // match: 0x00FBCAF0
-// stop: incomplete: body not reconstructed
 void Asura_GUIMenu_System::ResetSoundEntries()
 {
+
+    for (unsigned int i = 0; i < 30; ++i) {
+
+        if (s_xSoundsEntries[i].m_iSoundEventHandle != -1) {
+
+
+
+            if (Asura_Sound_Event_System::IsPlaying(s_xSoundsEntries[i].m_iSoundEventHandle) == true || Asura_Sound_Event_System::IsLooping(s_xSoundsEntries[i].m_iSoundEventHandle) == true) {
+
+                Asura_Sound_Event_System::Stop(s_xSoundsEntries[i].m_iSoundEventHandle, -1.0f, true);
+
+            } else {
+
+                Asura_Sound_Event_System::FinishedWithHandle(s_xSoundsEntries[i].m_iSoundEventHandle);
+            }
+        }
+        s_xSoundsEntries[i].m_uSoundEventHashID = 0;
+        s_xSoundsEntries[i].m_iSoundEventHandle = -1;
+        s_xSoundsEntries[i].m_pOwnerData = NULL;
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00FBCC40
 void Asura_GUIMenu_System::ShutdownSoundEntries()
 {
     Asura_GUIMenu_System::ResetSoundEntries();
 }
 // match: 0x00FBCC90
-// stop: incomplete: body not reconstructed
+// stop: incomplete: needs #include of Sound/Asura_Sound_Event_Storage.h (body ready)
 void Asura_GUIMenu_System::PlaySoundEvent(unsigned int uSoundEventHashID, void *pOwnerData)
 {
 }
@@ -4875,50 +4875,50 @@ void Asura_GUIMenu_System::PlaySoundEvent(unsigned int uSoundEventHashID, void *
 
 
 
+
 // match: 0x00FBCE40
-// stop: incomplete: body not reconstructed
 void Asura_GUIMenu_System::KillAllSoundEventsForOwner(void *pOwnerData)
 {
+
+    for (unsigned int i = 0; i < 30; ++i) {
+
+
+        if (s_xSoundsEntries[i].m_pOwnerData == pOwnerData && s_xSoundsEntries[i].m_iSoundEventHandle != -1) {
+
+
+
+            if (Asura_Sound_Event_System::IsPlaying(s_xSoundsEntries[i].m_iSoundEventHandle) == true || Asura_Sound_Event_System::IsLooping(s_xSoundsEntries[i].m_iSoundEventHandle) == true) {
+
+                Asura_Sound_Event_System::Stop(s_xSoundsEntries[i].m_iSoundEventHandle, -1.0f, true);
+
+            } else {
+
+                Asura_Sound_Event_System::FinishedWithHandle(s_xSoundsEntries[i].m_iSoundEventHandle);
+            }
+            s_xSoundsEntries[i].m_uSoundEventHashID = 0;
+            s_xSoundsEntries[i].m_iSoundEventHandle = -1;
+            s_xSoundsEntries[i].m_pOwnerData = NULL;
+        }
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00FBCFB0
-// stop: incomplete: body not reconstructed
 void Asura_GUIMenu_System::UpdateSoundEntries()
 {
+    for (unsigned int i = 0; i < 30; ++i) {
+
+        if (s_xSoundsEntries[i].m_iSoundEventHandle != -1) {
+
+
+            if (!Asura_Sound_Event_System::IsPlaying(s_xSoundsEntries[i].m_iSoundEventHandle)) {
+
+                Asura_Sound_Event_System::FinishedWithHandle(s_xSoundsEntries[i].m_iSoundEventHandle);
+                s_xSoundsEntries[i].m_uSoundEventHashID = 0;
+                s_xSoundsEntries[i].m_iSoundEventHandle = -1;
+                s_xSoundsEntries[i].m_pOwnerData = NULL;
+            }
+        }
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // match: 0x00FBD0A0
