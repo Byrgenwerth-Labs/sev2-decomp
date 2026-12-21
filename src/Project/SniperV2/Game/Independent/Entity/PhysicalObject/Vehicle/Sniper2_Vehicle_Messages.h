@@ -43,14 +43,20 @@ public:
 
 
 
+
+
+
+
+
+
+    // match: 0x015E1780
+    static unsigned char GetNumFields() { return Sniper2_Message_ActorPhysicalObject_ClientUpdate::GetNumFields() + 6; }
     // match: 0x015D7330
     float GetVelocity() const { return m_fVelocity; }
     // match: 0x015D7370
     float GetAngVelocity() const { return m_fAngVelocity; }
     // match: 0x015D73B0
     unsigned int GetMovementMode() const { return m_eMovementMode; }
-    // match: 0x015E1780
-    static unsigned char GetNumFields() { return Sniper2_Message_ActorPhysicalObject_ClientUpdate::GetNumFields() + 6; }
     // match: 0x015D73F0
     unsigned int GetisVehicleDestroyed() const { return m_uIsVehicleDestroyed; }
     // match: 0x015D7430
@@ -69,14 +75,8 @@ public:
 private:
     Sniper2_Message_Vehicle_ClientUpdate &operator=(const Sniper2_Message_Vehicle_ClientUpdate &);
 };
-
-
 class Sniper2_Message_Truck_ClientUpdate : public Sniper2_Message_Vehicle_ClientUpdate {
 public:
-
-
-
-
     // match: 0x015E1EC0
     Sniper2_Message_Truck_ClientUpdate() {}
 private:

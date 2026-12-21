@@ -45,7 +45,7 @@ public:
 
 
     // match: 0x014C6AE0
-    static Sniper2_ClientEntity_Vehicle *FindEntity(unsigned int uGUID) { return Sniper2_ClientEntity_Vehicle::s_xList.FindEntity(uGUID, true); }
+    static Sniper2_ClientEntity_Vehicle *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID, true); }
     static const Asura_Hashed_List<Sniper2_ClientEntity_Vehicle> *GetList();
     virtual bool HandleMessage(const Asura_Message *pxMsg);
     virtual void Update();
