@@ -271,7 +271,7 @@ public:
     static bool IsPlayingSoundTrack();
     static bool ShouldPauseStreamsForCutsceneSoundTrack();
     static void SetCutscenePlayingSoundTrack(Asura_Cutscene *pxCutscene, bool bSet);
-    static Asura_Cutscene_Actor *FindCutsceneActor(unsigned int uGuid);
+
     static void ResetEnabledEventFlags();
     static bool CheckAndRequestSkipCutscenes(float fMinPlayingTime);
     static bool GetCanSkipCutscenes(float fMinPlayingTime);
@@ -300,8 +300,8 @@ public:
 
 
 
-
-
+    // match: 0x01196650
+    static Asura_Cutscene_Actor *FindCutsceneActor(unsigned int uGuid) { return GetCurrentHandler().FindCutsceneActor(uGuid); }
 
 
 

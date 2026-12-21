@@ -91,3 +91,29 @@ private:
     /* 0x0011 */ bool m_bLoopedAnim;
     Asura_FacialAnimation_FaceAnimationInstance &operator=(const Asura_FacialAnimation_FaceAnimationInstance &);
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x01197710
+inline bool Asura_FacialAnimation_AnimationHandler::StopFaceAnimation(const unsigned int uFaceAnimationHash) { return m_xFaceAnimationInstanceContainer.DeleteNodeByHash(uFaceAnimationHash); }

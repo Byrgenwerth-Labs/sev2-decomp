@@ -1345,6 +1345,7 @@ DATA *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Insert(Node &xItem)
         return NULL;
     }
 }
+// match: 0x011990D0
 template <class KEY, class DATA, class COMPARE_CLASS>
 typename Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Node *Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Unlink(const KEY xKey)
 {
@@ -1361,7 +1362,6 @@ typename Asura_TemplateTree<KEY, DATA, COMPARE_CLASS>::Node *Asura_TemplateTree<
         return pxNode;
     }
 }
-
 // pdbx: 0x1E3F5, 1 bytes
 struct Asura_TemplateTree_FastCompareFunction31Bit {
     // match: 0x00F3B010

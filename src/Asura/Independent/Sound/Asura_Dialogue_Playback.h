@@ -46,7 +46,7 @@ public:
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
 private:
-    static const unsigned int uIN_GAME_CHUNK_VERSION;
+    static const unsigned int uIN_GAME_CHUNK_VERSION = 0;
 public:
 private:
     void PlayNextLine();
@@ -99,7 +99,7 @@ public:
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
 private:
-    static const unsigned int uIN_GAME_CHUNK_VERSION;
+    static const unsigned int uIN_GAME_CHUNK_VERSION = 0;
     bool GetSoundPosition(Asura_Vector_3 &xPos) const;
     bool IsVoiceOver() const;
     void PerformPostPlayActions();
