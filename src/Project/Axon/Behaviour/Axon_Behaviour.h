@@ -10,7 +10,7 @@ struct Asura_Blackboard_Var_Ref;
 class Asura_Any_Type;
 class Asura_Vector_2;
 class Axon_BehaviourParams;
-
+// vtable: 0x01A12468
 class Axon_Behaviour {
 public:
     enum CanRunResult {
@@ -128,9 +128,15 @@ private:
     Axon_Behaviour *m_pxChild;
     Axon_Behaviour *m_pxStackChild;
     Axon_Behaviour *m_pxParent;
-    static const unsigned int uCURRENT_TREE_CHUNK_VERSION;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_TREE_CHUNK_VERSION = 0;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 3;
 };
+// match: 0x01472F40
+inline const char *Axon_Behaviour::GetName() const { return "Behaviour"; }
+
+
+// match: 0x01880F60
+inline void Axon_Behaviour::SetStackChild(Axon_Behaviour *pxBehaviour) { m_pxStackChild = pxBehaviour; }
 
 
 
@@ -138,20 +144,14 @@ private:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x0145DE60
+inline Axon_Behaviour *Axon_Behaviour::GetSibling() const { return m_pxSibling; }
+// match: 0x0145DEA0
+inline Axon_Behaviour *Axon_Behaviour::GetChild() const { return m_pxChild; }
+// match: 0x0144C180
+inline Axon_Behaviour *Axon_Behaviour::GetStackChild() const { return m_pxStackChild; }
+// match: 0x014581E0
+inline Axon_Behaviour *Axon_Behaviour::GetParent() const { return m_pxParent; }
 
 
 
@@ -166,20 +166,20 @@ private:
 
 // match: 0x01467890
 inline Axon_Brain &Axon_Behaviour::GetBrain() const { return m_xBrain; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x017F5F80
+inline unsigned int Axon_Behaviour::GetID() const { return m_uID; }
+// match: 0x0144F430
+inline unsigned int Axon_Behaviour::GetType() const { return m_uType; }
+// match: 0x01480790
+inline bool Axon_Behaviour::IsFinished() const { return m_bIsFinished; }
+// match: 0x01481B90
+inline bool Axon_Behaviour::IsInError() const { return m_bIsInError; }
+// match: 0x0145DEE0
+inline bool Axon_Behaviour::HasActivateBeenCalled() const { return m_bActivateCalled; }
+// match: 0x01472F80
+inline bool Axon_Behaviour::IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const { return false; }
+// match: 0x0146EC70
+inline void Axon_Behaviour::SetInError(const bool bInError) { m_bIsInError = bInError; }
 
 
 // match: 0x014672E0
@@ -210,8 +210,8 @@ inline Axon_Behaviour::CanRunResult Axon_Behaviour::CanRun() { return KEEP_EVALU
 
 
 
-
-
+// match: 0x0146A720
+inline bool Axon_Behaviour::HandleMessage(const Asura_Message *pxMessage) { return false; }
 // match: 0x014673E0
 inline void Axon_Behaviour::Pause() { m_bIsPaused = true; }
 // match: 0x01467430
@@ -235,7 +235,7 @@ inline void Axon_Behaviour::RequestTerminate() {}
 // match: 0x01467600
 inline bool Axon_Behaviour::GetBlackboardVarName(const Asura_Blackboard_Var_Ref &xBlackboardVarRef, Asura_String &xName) const { return false; }
 
-
-
+// match: 0x0147A2D0
+inline void Axon_Behaviour::RenderDebugInfo(Asura_Vector_2 &xTextPos) {}
 // match: 0x01467640
 inline unsigned int Axon_Behaviour::GetDebugTextColour() const { return 0xFFFFFFFF; }

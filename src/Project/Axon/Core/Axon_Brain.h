@@ -260,3 +260,42 @@ class CmpBDSizeLargeToSmall {
 public:
     bool operator()(const BehaviourData &xLHS, const BehaviourData &xRHS) const;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x017F4010
+inline unsigned int Axon_Brain::GetNextBehaviourID() { return ++s_uCurrentBehaviourID; }
