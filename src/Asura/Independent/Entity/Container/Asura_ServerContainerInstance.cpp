@@ -905,10 +905,9 @@ void Asura_ServerContainerInstance_Collection::RefreshTraversalFlags()
 
         const Asura_ServerContainerInstance *pxChild = xIterator.GetData();
 
-        if (pxChild != NULL) {
-            if (!pxChild->IsOff()) {
-                MergeTraversalFlags(pxChild->GetTraversalFlags());
-            }
+        if (pxChild != NULL && !pxChild->IsOff()) {
+
+            MergeTraversalFlags(pxChild->GetTraversalFlags());
         }
     }
 } // pdbx: the closing brace's line entry is line 913
@@ -1197,6 +1196,7 @@ void Asura_ServerContainerInstance_Collection::RefreshTraversalFlags()
 
 
 
+
 // match: 0x00F197D0
 // Asura_ServerContainerInstance_Collection::FillFloatParam
 void Asura_ServerContainerInstance_Collection::FillFloatParam(Asura_Container_Create_Stream &xStream) const
@@ -1384,14 +1384,14 @@ void Asura_ServerContainerInstance_Collection::Traverse(Asura_Container_ServerFu
 
         const Asura_ServerContainerInstance *pxChild = xIterator.GetData();
 
-        if (pxChild != NULL) {
-            if (pxChild->CanTraverse(xFlags)) {
-                pxChild->Traverse(xFunctor, xFlags);
-            }
+        if (pxChild != NULL && pxChild->CanTraverse(xFlags)) {
+
+            pxChild->Traverse(xFunctor, xFlags);
         }
     }
 } // pdbx: the closing brace's line entry is line 1392
 // pdbx: overlap: the first line entry of Asura_ServerContainerInstance_Collection::Traverse is line 1396, but line 1393 is the first free one
+
 // match: 0x00F1A300
 void Asura_ServerContainerInstance_Collection::Traverse(Asura_Container_ServerFunctor_NonConst &xFunctor, const Asura_ContainerTraversalFlags &xFlags) {
     xFunctor.Process(this);
@@ -1400,14 +1400,14 @@ void Asura_ServerContainerInstance_Collection::Traverse(Asura_Container_ServerFu
 
         Asura_ServerContainerInstance *pxChild = xIterator.GetData();
 
-        if (pxChild != NULL) {
-            if (pxChild->CanTraverse(xFlags)) {
-                pxChild->Traverse(xFunctor, xFlags);
-            }
+        if (pxChild != NULL && pxChild->CanTraverse(xFlags)) {
+
+            pxChild->Traverse(xFunctor, xFlags);
         }
     }
 } // pdbx: the closing brace's line entry is line 1408
 // pdbx: overlap: the first line entry of Asura_ServerContainerInstance_Collection::HandleEvents is line 1414, but line 1411 is the first free one
+
 
 
 
@@ -2334,11 +2334,11 @@ void Asura_ServerContainerInstance_OneBodyConstraint::ReadFromChunkStream(Asura_
     if (!usVersion) {
 
         xStream >> m_fHealth;
-
-        return;
     }
-    ASURA_ASSERTF(0, "Unknown chunk version (%u) in Asura_ServerContainerInstance_OneBodyConstraint", usVersion);
-
+    else
+    {
+        ASURA_ASSERTF(0, "Unknown chunk version (%u) in Asura_ServerContainerInstance_OneBodyConstraint", usVersion);
+    }
 } // pdbx: the closing brace's line entry is line 2342
 // pdbx: overlap: the first line entry of Asura_ServerContainerInstance_WaypointBlocker::Asura_ServerContainerInstance_WaypointBlocker is line 2355, but line 2363 is the first free one
 
