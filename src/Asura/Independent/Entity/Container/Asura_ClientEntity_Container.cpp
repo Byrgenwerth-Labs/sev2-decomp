@@ -2383,142 +2383,142 @@ Asura_AnimationAttachment_Animation *Asura_ClientEntity_Container::LinkAnimation
 
 
 
-#if 0
 
-    Asura_Animation *pxParentAnimation;
-    Asura_AnimationAttachment_Animation *pxAttachment;
-    static unsigned char ucIgnore;
-    const bool bSetupOK;
-    ASURA_ASSERT(pxChildAnimation, "Child animation is null, can't link.");
-    if (pxChildAnimation == NULL) {
-        return NULL;
-    }
-    if (m_pxInstance != NULL) {
-        pxInstance = m_pxInstance->FindByMarker(uMarker);
-        if (pxInstance != NULL) {
-            pxParentAnimation = pxInstance->GetAnimation();
-            if (pxParentAnimation != NULL) {
-                pxAttachment = new Asura_AnimationAttachment_Animation(pxChildAnimation, false);
-                if (pxAttachment->LinkAttachment(pxParentAnimation, uMarker, false)) {
-                    pxInstance->OnAttachedTo();
-                    Asura_Container_LinkedAnim_Data xTemp(pxChildAnimation, uMarker, pxAttachment);
-                    m_xLinkedAnimStorage.Push_Front(xTemp);
-                    return pxAttachment;
-                } else {
-                    if (pxAttachment != NULL) {
-                    } else {
-                    }
-                }
-            }
+// vtable: 0x0195D904
+class Asura_Container_ClientFunctor_UnlinkAnimation : public Asura_Container_ClientFunctor_NonConst {
+public:
+    // match: 0x00ED1A50
+    Asura_Container_ClientFunctor_UnlinkAnimation(Asura_Animation *pxAnimationToUnlink) : m_pxAnimationToUnlink(pxAnimationToUnlink), m_bUnlinked(false) { }
+    // match: 0x00ED1AD0
+    virtual void Process(Asura_ClientContainerInstance *pxEntry)
+    {
+        if (pxEntry->GetClassification() == AsuraContainerClass_Mesh) {
+
+            ProcessMesh(static_cast<Asura_ClientContainerInstance_Mesh *>(pxEntry));
         }
     }
-    AsuraAssert_CheckForInitialise();
-    if (ucIgnore != g_ucAssertIgnoreCounter && (1 & 1) != 0) {
-        bSetupOK = Asura_AssertfSetup("c:\\sourcecode\\asura_root\\asura\\independent\\entity\\container\\asura_cliententity_container.cpp", 2350 + 30, "false", &ucIgnore);
-        if (bSetupOK) {
-            // unrec +0x023D: mov ecx, dword ptr [eax + 4]
-            // unrec +0x0240: mov edx, dword ptr [ecx + 4]
-            // unrec +0x0246: lea ecx, [eax + edx + 4]
-            // unrec +0x024A: call 0xb249d4
-            // unrec +0x024F: push eax
-            // unrec +0x0255: call 0xaff8c8
-            // unrec +0x025D: movzx ecx, al
-            // unrec +0x0260: test ecx, ecx
-            // unrec +0x0262: je 0xed1685
-            // unrec +0x0264: int3
-        }
+    // match: 0x00ED1B40
+    virtual void GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const
+    {
+        xFlags.Reset(AsuraContainerClass_Mesh);
     }
-    return NULL;
-} // pdbx: the closing brace's line entry is line 2382
-// pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_UnlinkAnimation::Asura_Container_ClientFunctor_UnlinkAnimation is line 2391, but line 2432 is the first free one
-// match: 0x00ED1A50
-// Asura_Container_ClientFunctor_UnlinkAnimation::Asura_Container_ClientFunctor_UnlinkAnimation
-Asura_Container_ClientFunctor_UnlinkAnimation::Asura_Container_ClientFunctor_UnlinkAnimation(Asura_Animation *pxAnimationToUnlink)
-    : m_pxAnimationToUnlink(pxAnimationToUnlink), m_bUnlinked(false)
-{ }
-// pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_UnlinkAnimation::Process is line 2394, but line 2438 is the first free one
-// match: 0x00ED1AD0
-// Asura_Container_ClientFunctor_UnlinkAnimation::Process
-void Asura_Container_ClientFunctor_UnlinkAnimation::Process(Asura_ClientContainerInstance *pxEntry)
-{
-    if (pxEntry->GetClassification() == 1u) {
-        ProcessMesh(pxEntry);
-    }
-} // pdbx: the closing brace's line entry is line 2399
-// pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_UnlinkAnimation::GetTraversalFlags is line 2402, but line 2447 is the first free one
-// match: 0x00ED1B40
-// Asura_Container_ClientFunctor_UnlinkAnimation::GetTraversalFlags
-void Asura_Container_ClientFunctor_UnlinkAnimation::GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const
-{
-    xFlags.Reset(AsuraContainerClass_Mesh);
-} // pdbx: the closing brace's line entry is line 2404
-// pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_UnlinkAnimation::WasUnlinkedSuccessfully is line 2406, but line 2454 is the first free one
-// match: 0x00ED1BA0
-// Asura_Container_ClientFunctor_UnlinkAnimation::WasUnlinkedSuccessfully
-bool Asura_Container_ClientFunctor_UnlinkAnimation::WasUnlinkedSuccessfully() const
-{ return m_bUnlinked; }
-// pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_UnlinkAnimation::ProcessMesh is line 2410, but line 2459 is the first free one
-// match: 0x00ED1BE0
-// Asura_Container_ClientFunctor_UnlinkAnimation::ProcessMesh
-void Asura_Container_ClientFunctor_UnlinkAnimation::ProcessMesh(Asura_ClientContainerInstance_Mesh *pxMesh)
-{
-    Asura_Animation *pxAnimation;
-    pxAnimation = pxMesh->GetAnimation();
-    if (pxAnimation != NULL) {
-        if (pxAnimation->UnlinkAnimation(m_pxAnimationToUnlink)) {
+    // match: 0x00ED1BA0
+    bool WasUnlinkedSuccessfully() const { return m_bUnlinked; }
+protected:
+    // match: 0x00ED1BE0
+    void ProcessMesh(Asura_ClientContainerInstance_Mesh *pxMesh)
+    {
+
+
+        Asura_Animation *pxAnimation = pxMesh->GetAnimation();
+        if (pxAnimation && pxAnimation->UnlinkAnimation(m_pxAnimationToUnlink)) {
+
+
             m_bUnlinked = true;
             SetDone();
         }
     }
-} // pdbx: the closing brace's line entry is line 2420
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::UnlinkAnimation is line 2431, but line 2473 is the first free one
+private:
+    /* 0x0008 */ Asura_Animation *m_pxAnimationToUnlink;
+    /* 0x000C */ bool m_bUnlinked;
+};
+
+
+
+
 // match: 0x00ED1850
-// Asura_ClientEntity_Container::UnlinkAnimation
 bool Asura_ClientEntity_Container::UnlinkAnimation(Asura_Animation *pxAnimationToUnlink)
 {
-    if (pxAnimationToUnlink == NULL) {
-        return false;
-    }
+    if (pxAnimationToUnlink == NULL) return false;
+
+
     Asura_Container_LinkedAnim_Data xTemp(pxAnimationToUnlink);
     m_xLinkedAnimStorage.Remove(xTemp);
-    if (m_pxInstance != NULL) {
+
+
+    if (m_pxInstance) {
+
         Asura_Container_ClientFunctor_UnlinkAnimation xFunctor(pxAnimationToUnlink);
         m_pxInstance->Traverse(xFunctor);
         return xFunctor.WasUnlinkedSuccessfully();
     }
     return false;
-} // pdbx: the closing brace's line entry is line 2446
-// pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_RelinkAnimation::Asura_Container_ClientFunctor_RelinkAnimation is line 2458, but line 2490 is the first free one
-// match: 0x00ED2470
-// Asura_Container_ClientFunctor_RelinkAnimation::Asura_Container_ClientFunctor_RelinkAnimation
-Asura_Container_ClientFunctor_RelinkAnimation::Asura_Container_ClientFunctor_RelinkAnimation(Asura_Container_LinkedAnim_Data *pxData, bool bCanChangeBoneID)
-    : m_pxData(pxData), m_bRelinked(false), m_bCanChangeBoneID(bCanChangeBoneID)
-{ }
-// pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_RelinkAnimation::Process is line 2461, but line 2496 is the first free one
-// match: 0x00ED24F0
-// Asura_Container_ClientFunctor_RelinkAnimation::Process
-void Asura_Container_ClientFunctor_RelinkAnimation::Process(Asura_ClientContainerInstance *pxEntry)
-{
-    if (pxEntry->GetClassification() == 1u) {
-        ProcessMesh(pxEntry);
+}
+
+
+
+
+
+// vtable: 0x0195DA24
+class Asura_Container_ClientFunctor_RelinkAnimation : public Asura_Container_ClientFunctor_NonConst {
+public:
+
+
+    // match: 0x00ED2470
+    Asura_Container_ClientFunctor_RelinkAnimation(Asura_Container_LinkedAnim_Data *pxData, bool bCanChangeBoneID) : m_pxData(pxData), m_bRelinked(false), m_bCanChangeBoneID(bCanChangeBoneID) { }
+    // match: 0x00ED24F0
+    virtual void Process(Asura_ClientContainerInstance *pxEntry)
+    {
+        if (pxEntry->GetClassification() == AsuraContainerClass_Mesh) {
+
+            ProcessMesh(static_cast<Asura_ClientContainerInstance_Mesh *>(pxEntry));
+        }
     }
-} // pdbx: the closing brace's line entry is line 2466
-// pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_RelinkAnimation::GetTraversalFlags is line 2469, but line 2505 is the first free one
-// match: 0x00ED2560
-// Asura_Container_ClientFunctor_RelinkAnimation::GetTraversalFlags
-void Asura_Container_ClientFunctor_RelinkAnimation::GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const
-{
-    xFlags.Reset(AsuraContainerClass_Mesh);
-} // pdbx: the closing brace's line entry is line 2471
-// pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_RelinkAnimation::WasRelinkedSuccessfully is line 2473, but line 2512 is the first free one
-// match: 0x00ED25C0
-// Asura_Container_ClientFunctor_RelinkAnimation::WasRelinkedSuccessfully
-bool Asura_Container_ClientFunctor_RelinkAnimation::WasRelinkedSuccessfully() const
-{ return m_bRelinked; }
-// pdbx: overlap: the first line entry of Asura_Container_ClientFunctor_RelinkAnimation::ProcessMesh is line 2477, but line 2517 is the first free one
-// match: 0x00ED2600
-// Asura_Container_ClientFunctor_RelinkAnimation::ProcessMesh
-void Asura_Container_ClientFunctor_RelinkAnimation::ProcessMesh(Asura_ClientContainerInstance_Mesh *pxMesh)
+    // match: 0x00ED2560
+    virtual void GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const
+    {
+        xFlags.Reset(AsuraContainerClass_Mesh);
+    }
+    // match: 0x00ED25C0
+    bool WasRelinkedSuccessfully() const { return m_bRelinked; }
+protected:
+    // match: 0x00ED2600
+    void ProcessMesh(Asura_ClientContainerInstance_Mesh *pxMesh)
+    {
+
+        Asura_Animation *pxParentAnimation = pxMesh->GetAnimation();
+        if (pxParentAnimation == NULL) return;
+        if (!pxParentAnimation->GetSkin(0)) return;
+
+        int iBone = m_pxData->m_iBoneID;
+
+        if (iBone >= pxParentAnimation->GetSkin(0)->NumberOfBones) {
+
+
+            if (!m_bCanChangeBoneID) {
+
+                return;
+            }
+
+
+            iBone = 0;
+        }
+
+
+
+
+
+        const bool bOk = pxParentAnimation->LinkAnimation_BoneRelativeObjectSpace(m_pxData->m_pxLinkedAnimation, m_pxData->m_xObjectSpacePos, m_pxData->m_xObjectSpaceOri, iBone, false, NULL);
+        ASURA_ASSERT(bOk, "Failed to relink animation.");
+        if (bOk) {
+
+
+            m_pxData->m_uUniqueID = pxMesh->GetUniqueID();
+            m_pxData->m_iBoneID = iBone;
+            m_bRelinked = true;
+            SetDone();
+        }
+    }
+private:
+    /* 0x0008 */ Asura_Container_LinkedAnim_Data *m_pxData;
+    /* 0x000C */ bool m_bRelinked;
+    /* 0x000D */ const bool m_bCanChangeBoneID;
+};
+
+
+
+#if 0
+
 {
     Asura_Animation *pxParentAnimation;
     const bool bOk;

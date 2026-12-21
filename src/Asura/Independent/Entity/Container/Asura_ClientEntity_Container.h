@@ -865,23 +865,6 @@ protected:
 
 
 
-// guess: Asura_Container_ClientFunctor_RelinkAnimation: its out-of-line functions are in asura_cliententity_container.cpp (5)
-// vtable: 0x0195DA24
-// 0x1F0EA: 16 bytes, unique name VAsura_Container_ClientFunctor_RelinkAnimation@@, property 0x0226
-class Asura_Container_ClientFunctor_RelinkAnimation : public Asura_Container_ClientFunctor_NonConst {
-    // base Asura_Container_ClientFunctor_NonConst at 0
-public:
-    Asura_Container_ClientFunctor_RelinkAnimation(Asura_Container_LinkedAnim_Data *, bool);
-    virtual void Process(Asura_ClientContainerInstance *);
-    virtual void GetTraversalFlags(Asura_ContainerTraversalFlags &) const;
-    bool WasRelinkedSuccessfully() const;
-protected:
-    void ProcessMesh(Asura_ClientContainerInstance_Mesh *);
-private:
-    /* 0x0008 */ Asura_Container_LinkedAnim_Data *m_pxData;
-    /* 0x000C */ bool m_bRelinked;
-    /* 0x000D */ const bool m_bCanChangeBoneID;
-};
 
 
 
@@ -901,19 +884,36 @@ private:
 
 
 
-// guess: Asura_Container_ClientFunctor_UnlinkAnimation: its out-of-line functions are in asura_cliententity_container.cpp (5)
-// vtable: 0x0195D904
-// 0x1F0D6: 16 bytes, unique name VAsura_Container_ClientFunctor_UnlinkAnimation@@, property 0x0226
-class Asura_Container_ClientFunctor_UnlinkAnimation : public Asura_Container_ClientFunctor_NonConst {
-    // base Asura_Container_ClientFunctor_NonConst at 0
-public:
-    Asura_Container_ClientFunctor_UnlinkAnimation(Asura_Animation *);
-    virtual void Process(Asura_ClientContainerInstance *);
-    virtual void GetTraversalFlags(Asura_ContainerTraversalFlags &) const;
-    bool WasUnlinkedSuccessfully() const;
-protected:
-    void ProcessMesh(Asura_ClientContainerInstance_Mesh *);
-private:
-    /* 0x0008 */ Asura_Animation *m_pxAnimationToUnlink;
-    /* 0x000C */ bool m_bUnlinked;
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
