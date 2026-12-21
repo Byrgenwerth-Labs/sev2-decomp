@@ -2849,3 +2849,164 @@ bool Asura_ServerEntity_PhysicalObject::LinkToParent(const unsigned int uParentG
         return false;
     }
 }
+
+
+
+
+
+
+
+
+
+
+// match: 0x00E3CC90
+bool Asura_ServerEntity_PhysicalObject::UnlinkFromParent()
+{
+
+    if (m_uParentGuid == ASURA_GUID_UNREGISTERED) {
+
+        ASURA_ASSERTF(false, "We don't have a parent - nothing to unlink from. Guid %u", GetGuid());
+        return false;
+
+    } else {
+
+        Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_UNLINK_FROM_PARENT, 0, 0, NULL);
+
+        if (!pxMessage) {
+
+            return false;
+
+        } else {
+
+            const Asura_ClientEntity_PhysicalObject *pxClient = Asura_ClientEntity_PhysicalObject::FindEntity(GetGuid());
+
+
+            if (pxClient) {
+
+                const Asura_Skin_Instance &xShapeInstance = pxClient->GetSkinInstance();
+                const Asura_Animation *pxAnimation = xShapeInstance.GetAnimation();
+                if (pxAnimation) {
+
+                    const Asura_Vector_3 &xPosition = pxAnimation->GetPosition();
+                    Asura_Matrix_3x3 xOrientation;
+
+                    pxAnimation->GetOrientQuat().ToMatrix(xOrientation);
+                    SetPosition(xPosition);
+                    SetOrientation(xOrientation);
+                }
+            }
+
+
+            m_uParentGuid = ASURA_GUID_UNREGISTERED;
+            m_uParentMarkerHashID = 0;
+            if (m_pxDynamicObject) {
+
+                if (HasAttachedWithPhysicsFlag()) {
+
+
+                    m_pxDynamicObject->ChangeType(m_ePhysicsTypeBeforeAttach);
+                    m_pxDynamicObject->SetHandleToIgnore(-1);
+
+                } else {
+
+                    m_pxDynamicObject->SetIgnore(false);
+                }
+            }
+            SetAttachedWithPhysicsFlag(false);
+
+
+            pxMessage->UseGuaranteedDelivery();
+            Send(pxMessage, 2);
+            return true;
+        }
+    }
+}
+
+
+
+// match: 0x00E3CF70
+void Asura_ServerEntity_PhysicalObject::ChangePhysicsObjectType(ASURA_PHYSICS_OBJECT_TYPE eType, bool bPreserveVelocity)
+{
+    if (m_pxDynamicObject) {
+
+        m_pxDynamicObject->ChangeType(eType);
+        if (!bPreserveVelocity) {
+
+            m_pxDynamicObject->SetLinVelocity(Asura_Maths::ZeroVector3);
+        }
+    }
+}
+// match: 0x00E3D000
+void Asura_ServerEntity_PhysicalObject::SetPhysicsObjectCollisionObject(int iActorBBIndex)
+{
+    if (m_pxDynamicObject) {
+
+        const Asura_Collision_Object *pxCollObject = Asura_Dynamic_Extents::GetCollisionObject(iActorBBIndex, ASURA_GUID_UNREGISTERED);
+        if (pxCollObject) {
+
+            m_pxDynamicObject->SetCollisionObject(pxCollObject);
+        }
+    }
+}
+// match: 0x00E3D090
+void Asura_ServerEntity_PhysicalObject::InitialisePosition(const Asura_Vector_3 &xInitialPosition)
+{
+
+    if (m_pxDynamicObject) {
+
+        m_pxDynamicObject->TeleportTo(xInitialPosition);
+    }
+
+
+
+
+
+
+
+
+    SetPosition(xInitialPosition);
+}
+
+
+
+// match: 0x00E3D120
+void Asura_ServerEntity_PhysicalObject::TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const bool bInformClients)
+{
+
+    if (m_pxDynamicObject) {
+
+        m_pxDynamicObject->TeleportTo(xPosition);
+        m_pxDynamicObject->SetOrientation(xOrientation, false);
+    }
+
+    if (bInformClients) {
+
+        Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSGID_TELEPORT, sizeof(Asura_Message_Teleport), 0, NULL);
+        if (pxMessage) {
+
+            Asura_Message_Teleport *pxData = static_cast<Asura_Message_Teleport *>(pxMessage->GetData());
+            pxData->SetPosition(xPosition);
+            pxData->SetOrientation(xOrientation);
+
+            pxMessage->UseGuaranteedDelivery();
+            Send(pxMessage, 2);
+
+        } else {
+
+            ASURA_ASSERTF(false, "Failed to create teleport message. Guid %u, ParentGuid %u", GetGuid(), GetParentGuid());
+        }
+    }
+}
+
+
+// match: 0x00E3D390
+void Asura_ServerEntity_PhysicalObject::ForceClientUpdate()
+{
+    ForceUpdateMessage();
+    MakeClientUpdateMessage();
+}
+// match: 0x00E3D430
+bool Asura_ServerEntity_PhysicalObject::IsBaseOrDerivativeOf(unsigned short usClassification) const
+{
+    return usClassification == AsuraEntityClass_PhysicalObject ? true : PARENT::IsBaseOrDerivativeOf(usClassification);
+}
