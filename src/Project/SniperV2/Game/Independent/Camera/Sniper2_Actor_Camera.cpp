@@ -1454,453 +1454,457 @@ void Sniper2_Actor_Camera::InitialiseTransition(bool bUseTransition)
 // Sniper2_Actor_Camera::TransitionCameraModes
 void Sniper2_Actor_Camera::TransitionCameraModes(const Sniper2_ClientEntity_Actor &xOwnerActor)
 {
-    // pdbx: partial lift (57 of 1333 instructions unrecognised)
-    bool bProne;
-    bool bCameraOffsetTestPassed;
-    bool bCrouching;
-    float fHeightIncrease;
-    float fFieldOfView;
-    Asura_Euler_3 xFlattenedEuler;
-    float fFieldOfViewFrom;
-    bool bEmergedFromCover;
-    float fHeightFactor;
-    float fFieldOfViewTo;
-    const Asura_Vector_3 &xActorPos = xOwnerActor.GetCurrentPosition();
-    static unsigned char ucIgnore;
-    const Sniper2_InventoryWeapon_RangedWeapon *pxWeapon;
-    float fAllowedDist;
-    float fDesiredDist;
-    float fDot;
-    float fProgression;
-    fFieldOfViewFrom = 0.0f;
-    fFieldOfViewTo = 0.0f;
+    float fFieldOfViewFrom = 0.0f;
+    float fFieldOfViewTo = 0.0f;
+
     Asura_Vector_3 xCameraToOffset(0.0f, 0.0f, 0.0f);
     Asura_Vector_3 xCameraToPivot(0.0f, 0.0f, 0.0f);
     Asura_Vector_3 xTransitionToPosition(0.0f, 0.0f, 0.0f);
-    // unrec +0x008E: mov ecx, dword ptr [eax + 4]
-    // unrec +0x0091: mov edx, dword ptr [ecx + 8]
-    // unrec +0x0097: mov ecx, dword ptr [eax + 4]
-    // unrec +0x009A: mov eax, dword ptr [ecx + 8]
-    // unrec +0x00A0: lea ecx, [ecx + eax + 4]
-    // unrec +0x00A7: mov edx, dword ptr [eax + edx + 4]
-    // unrec +0x00AD: mov eax, dword ptr [edx + 4]
-    // unrec +0x00B0: call eax
-    // unrec +0x00B9: mov dword ptr [ebp - 0x68], eax
-    // unrec +0x00C5: mov ecx, dword ptr [eax + 4]
-    // unrec +0x00C8: mov edx, dword ptr [ecx + 8]
-    // unrec +0x00CE: mov ecx, dword ptr [eax + 4]
-    // unrec +0x00D1: mov eax, dword ptr [ecx + 8]
-    // unrec +0x00D7: lea ecx, [ecx + eax + 4]
-    // unrec +0x00DE: mov edx, dword ptr [eax + edx + 4]
-    // unrec +0x00E4: mov eax, dword ptr [edx + 8]
-    // unrec +0x00E7: call eax
-    // unrec +0x00F0: mov ecx, eax
-    // unrec +0x00F2: call 0xaeef1e
-    // unrec +0x00F7: push ecx
-    // unrec +0x00F8: fstp dword ptr [esp]
-    // unrec +0x0104: call 0xadf302
+
+    const Asura_Vector_3 &xActorPos = xOwnerActor.GetCurrentPosition();
+    Asura_Euler_3 xFlattenedEuler(0.0f, xOwnerActor.GetCurrentOrientation().Heading(), 0.0f);
     Asura_Matrix_3x3 xActorOri;
     xFlattenedEuler.ToMatrix(xActorOri);
-    bCrouching = xOwnerActor.IsCrouching();
-    bProne = xOwnerActor.IsProned();
-    if (xOwnerActor.IsEmergedFromCover()) {
-        bEmergedFromCover = xOwnerActor.IsInCover(false);
-        if (!bCrouching && !bProne && !bEmergedFromCover && m_eCurrentMode == FIRST_PERSON_CAM) {
-        } else {
-        }
-        bCameraOffsetTestPassed = false;
-        if (m_ePreviousMode <= THROW_CAM) {
-            // unrec +0x020E: jmp dword ptr [edx*4 + 0x176c644]
-            if (m_bTransitionFirstUpdate) {
+
+    bool bCrouching = xOwnerActor.IsCrouching();
+    bool bProne = xOwnerActor.IsProned();
+    bool bEmergedFromCover = xOwnerActor.IsEmergedFromCover() && xOwnerActor.IsInCover(false);
+
+
+
+
+    bool bCameraOffsetTestPassed = !bCrouching && !bProne && !bEmergedFromCover && m_eCurrentMode == FIRST_PERSON_CAM;
+
+
+    switch (m_ePreviousMode)
+    {
+    case THIRD_PERSON_CAM:
+        {
+            if (m_bTransitionFirstUpdate)
+            {
+
                 m_xTransitionStartPos = m_xCameraPosition;
             }
+
             fFieldOfViewFrom = m_fDefaultCameraFOV;
-            // unrec +0x0244: jmp 0x176b41e
+        }
+        break;
+
+    case FIRST_PERSON_CAM:
+        {
             Asura_Vector_3 xTempPos = GetFirstPersonCameraOffset(xOwnerActor) * xActorOri + xActorPos;
+
+
             Asura_Vector_3 xDirection;
             xOwnerActor.GetLookDirection(xDirection);
+
+
+            xDirection.Normalise();
             xDirection *= -1.0f;
+
+
             m_xTransitionStartPos = xTempPos + xDirection * dbg_fDistanceFromHeadToStopAt;
+
             fFieldOfViewFrom = Asura_Maths::DegToRad(m_fCurrentZoom);
-            // unrec +0x0312: jmp 0x176b41e
-            if (m_bTransitionFirstUpdate) {
-                m_xTransitionStartPos = m_xCameraPosition;
-            }
-            fFieldOfViewFrom = Asura_Maths::DegToRad(m_fADSZoom);
-            // unrec +0x034E: jmp 0x176b41e
-            if (m_bTransitionFirstUpdate) {
-                m_xTransitionStartPos = m_xCameraPosition;
-            }
-            fFieldOfViewFrom = m_fDefaultCameraFOV;
-        } else {
-            ASURA_ASSERT(0, "unhandled case");
         }
-        if (m_eCurrentMode <= THROW_CAM) {
-            // unrec +0x03ED: jmp dword ptr [edx*4 + 0x176c654]
-            if (!bEmergedFromCover) {
-                if (xOwnerActor.IsReturningToCover()) {
-                    if (m_bEmergedTop) {
-                        if (dvs_bSniper2_UseEmergedForPeek) {
-                            if (dvs_bSniper2_UseEmergedForPeek) {
-                                if (m_bEmergedRight) {
-                                    xCameraToOffset = m_xCameraOffsetADSCrouching + m_xOffsetPeekingRight;
-                                    xCameraToPivot = m_xPivotOffsetADSCrouching + m_xOffsetPeekingRight;
-                                } else {
-                                    if (!m_bEmergedTop) {
-                                        xCameraToOffset = m_xCameraOffsetADSEmergedLeft + m_xOffsetPeekingLeft;
-                                        xCameraToPivot = m_xPivotOffsetADSCrouching + m_xOffsetPeekingLeft;
-                                    } else {
-                                        xCameraToOffset = m_xCameraOffsetADSCrouching;
-                                        xCameraToPivot = m_xPivotOffsetADSCrouching;
-                                        if (xOwnerActor.IsAimingOverLedge()) {
-                                            xCameraToOffset += m_xCameraOffsetWindow;
-                                        }
-                                    }
-                                }
-                            } else {
-                                xCameraToOffset = m_xCameraOffsetPeeking;
-                                xCameraToPivot = m_xPivotOffsetPeeking;
-                                if (!xOwnerActor.IsEmergedFromCover()) {
-                                    if (xOwnerActor.IsReturningToCover() && !m_bEmergedRight) {
-                                        xCameraToOffset.x = -xCameraToOffset.x;
-                                        xCameraToPivot.x = -xCameraToPivot.x;
-                                    }
-                                    // unrec +0x05A5: jmp 0x176b6b7
-                                    if (bCrouching) {
-                                        if (!xOwnerActor.GetMovementSpeed()) {
-                                            if (xOwnerActor.GetGroundType() == Sniper2_Actor_PhysicsObjectHandler::GT_ON_STAIRS) {
-                                                xCameraToOffset = m_xCameraOffsetCrouchMoving;
-                                            } else {
-                                                xCameraToOffset = m_xCameraOffsetCrouching;
-                                            }
-                                            xCameraToPivot = m_xPivotOffsetCrouching;
-                                            // unrec +0x0614: jmp 0x176b6b7
-                                            if (bProne) {
-                                                xCameraToOffset = m_xCameraOffsetProne;
-                                                xCameraToPivot = m_xPivotOffsetProne;
-                                            } else {
-                                                xCameraToOffset = m_xCameraOffsetStanding;
-                                                xCameraToPivot = m_xPivotOffsetStanding;
-                                            }
-                                            fFieldOfViewTo = m_fDefaultCameraFOV;
-                                            // unrec +0x0674: jmp 0x176baa0
-                                            if (xOwnerActor.IsStandUp()) {
-                                                xCameraToOffset = m_xCameraOffsetThrow;
-                                                xCameraToPivot = m_xPivotOffsetThrow;
-                                            } else {
-                                                if (xOwnerActor.IsProned()) {
-                                                    xCameraToOffset = m_xCameraOffsetThrowProne;
-                                                    xCameraToPivot = m_xPivotOffsetThrowProne;
-                                                } else {
-                                                    xCameraToOffset = m_xCameraOffsetThrowCrouch;
-                                                    xCameraToPivot = m_xPivotOffsetThrowCrouch;
-                                                }
-                                            }
-                                            fFieldOfViewTo = m_fDefaultCameraFOV;
-                                            // unrec +0x0730: jmp 0x176baa0
+        break;
 
+    case ADS_CAM:
+        if (m_bTransitionFirstUpdate)
+        {
 
+            m_xTransitionStartPos = m_xCameraPosition;
+        }
 
+        fFieldOfViewFrom = Asura_Maths::DegToRad(m_fADSZoom);
+        break;
 
-                                            Asura_Vector_3 xDirection;
-                                            xOwnerActor.GetLookDirection(xDirection);
 
+    case THROW_CAM:
+        if (m_bTransitionFirstUpdate)
+        {
 
-                                            Asura_Vector_3 xForwardVector(xDirection);
-                                            xForwardVector.y = 0.0f;
-                                            Asura_Matrix_3x3 xOri;
-                                            Asura_Maths::OrientationFromDirection(xOri, xForwardVector);
+            m_xTransitionStartPos = m_xCameraPosition;
+        }
 
+        fFieldOfViewFrom = m_fDefaultCameraFOV;
 
+        break;
 
-                                            xCameraToOffset = GetFirstPersonCameraOffset(xOwnerActor);
 
-                                            if (xOwnerActor.IsAimingOverLedge()) {
+    default:
+        ASURA_ASSERT(0, "unhandled case");
+        break;
+    }
 
-                                                xCameraToOffset += m_xCameraOffsetWindow;
-                                            }
-                                            Asura_Vector_3 xTempPos = xCameraToOffset * xOri + xActorPos;
 
 
 
-                                            xDirection *= -1.0f;
+    switch (m_eCurrentMode)
+    {
+    case THIRD_PERSON_CAM:
 
-                                            fFieldOfViewTo = Asura_Maths::DegToRad(m_fCurrentZoom);
-                                            // unrec +0x082D: jmp 0x176baa0
 
 
-
-                                            pxWeapon = xOwnerActor.GetCurrentWeapon();
-                                            if (pxWeapon != NULL) {
-
-                                                m_xCameraOffsetADSCrouching = pxWeapon->GetADSCrouchOffset();
-                                                m_xCameraOffsetADSEmergedLeft = pxWeapon->GetADSEmergedLeftOffset();
-                                                m_xCameraOffsetADSCrouchMoving = pxWeapon->GetADSCrouchMovingOffset();
-                                                m_xCameraOffsetADSProne = pxWeapon->GetADSProneOffset();
-                                                m_xCameraOffsetADSStanding = pxWeapon->GetADSStandOffset();
-                                            }
-
-
-                                            if (!bCrouching) {
-                                                if (bEmergedFromCover) {
-
-                                                    if (!xOwnerActor.GetMovementSpeed()) {
-                                                        if (xOwnerActor.GetGroundType() == Sniper2_Actor_PhysicsObjectHandler::GT_ON_STAIRS) {
-                                                            if (!xOwnerActor.IsAimingOverLedge()) {
-                                                                xCameraToOffset = m_xCameraOffsetADSCrouchMoving;
-                                                            } else {
-                                                                if (xOwnerActor.IsEmergedFromCover()) {
-                                                                    if (!xOwnerActor.IsEmergedRight()) {
-                                                                        if (!xOwnerActor.IsEmergedTop()) {
-                                                                            xCameraToOffset = m_xCameraOffsetADSEmergedLeft;
-                                                                        } else {
-                                                                            xCameraToOffset = m_xCameraOffsetADSCrouching;
-                                                                        }
-                                                                        xCameraToPivot = m_xPivotOffsetADSCrouching;
-                                                                        // unrec +0x09C8: jmp 0x176ba6b
-                                                                        if (bProne) {
-
-                                                                            xCameraToOffset = m_xCameraOffsetADSProne;
-                                                                            xCameraToPivot = m_xPivotOffsetADSProne;
-
-                                                                        } else {
-
-                                                                            xCameraToOffset = m_xCameraOffsetADSStanding;
-                                                                            xCameraToPivot = m_xPivotOffsetADS;
-                                                                        }
-
-                                                                        if (xOwnerActor.IsAimingOverLedge()) {
-
-                                                                            xCameraToOffset += m_xCameraOffsetWindow;
-                                                                        }
-
-                                                                        fFieldOfViewTo = Asura_Maths::DegToRad(m_fADSZoom);
-
-
-
-
-
-
-
-
-
-
-                                                                        if (m_bXOffsetSwapped) {
-                                                                            if (!xOwnerActor.IsInCover(false) && m_eCurrentMode == ADS_CAM) {
-                                                                                xCameraToOffset.x = -xCameraToOffset.x;
-                                                                                xCameraToPivot.x = -xCameraToPivot.x;
-                                                                            }
-                                                                        }
-
-                                                                        m_xCameraOffset = xCameraToOffset;
-                                                                        m_xPivotOffset = xCameraToPivot;
-
-
-                                                                        m_xCameraEuler = m_xNewCameraEuler;
-                                                                        m_xCameraEuler.ToMatrix(m_xCameraOrientation);
-
-                                                                        Asura_Vector_3 xPivotPoint;
-                                                                        Asura_Vector_3 xPivotToOffset;
-
-
-
-                                                                        fHeightFactor = GetCamHeightFactor();
-                                                                        Asura_Vector_3 xCamOffsetTemp(xCameraToOffset);
-                                                                        fHeightIncrease = m_fMaxCamHeightIncrease * fHeightFactor;
-
-                                                                        if (m_eCurrentMode != THIRD_PERSON_CAM) {
-                                                                            if (m_eCurrentMode == THROW_CAM) {
-                                                                                if (!xOwnerActor.IsPlayerThrowingGrenadeFromCover()) {
-                                                                                    xCamOffsetTemp.y = xCamOffsetTemp.y + fHeightIncrease;
-                                                                                }
-                                                                            }
-                                                                            if (!bEmergedFromCover) {
-                                                                                if (xOwnerActor.IsReturningToCover() && m_eCurrentMode == THIRD_PERSON_CAM && !m_bEmergedTop) {
-                                                                                    xPivotPoint = m_xEmergedCoverReturnPoint + xCameraToPivot * m_xEmergedCoverReturnOrientation;
-
-                                                                                } else {
-
-                                                                                    xPivotPoint = xActorPos + xCameraToPivot * xActorOri;
-                                                                                }
-
-                                                                                xPivotToOffset = xCamOffsetTemp - xCameraToPivot;
-                                                                                xTransitionToPosition = xPivotPoint + xPivotToOffset * m_xCameraOrientation;
-
-
-
-
-
-                                                                                m_fTransitionTimer = Asura_Timers::GetGameTimeSlice() + m_fTransitionTimer;
-                                                                                m_fADSProgression = m_fTransitionTimer / m_fCameraTransitionTime;
-                                                                                m_fADSProgression = Asura_Maths::ClampToRange<float>(m_fADSProgression, 0.0f, 1.0f);
-
-                                                                                Asura_Vector_3 xFlatDirection(m_xCameraDirection);
-                                                                                xFlatDirection.y = 0.0f;
-
-                                                                                Asura_Matrix_3x3 xOrientationAboutY;
-                                                                                Asura_Maths::OrientationFromDirection(xOrientationAboutY, xFlatDirection);
-
-
-                                                                                Asura_Vector_3 xCollisionPoint = xActorPos + m_xCollisionPoint * xOrientationAboutY;
-
-                                                                                if (dvs_bSniper2_CameraDebug) {
-
-
-                                                                                    Asura_DebugLineRender::AddAxis(xPivotPoint, xActorOri, 1.0f, 1.0f);
-                                                                                    Asura_DebugLineRender::AddAxis(xCollisionPoint, xOrientationAboutY, 1.0f, 1.0f);
-                                                                                }
-
-
-
-                                                                                if (m_ePreviousMode == FIRST_PERSON_CAM && m_eCurrentMode == THIRD_PERSON_CAM) {
-
-
-                                                                                    m_fADSProgression = 1.0f;
-                                                                                    fFieldOfView = fFieldOfViewTo;
-                                                                                    m_xCameraPosition = xTransitionToPosition;
-
-
-
-
-                                                                                    Asura_Vector_3 xCollisionDirection;
-                                                                                    UpdatePhysics(xOwnerActor, xCollisionPoint, m_xCameraPosition, xCollisionDirection, fAllowedDist);
-
-                                                                                    fDesiredDist = (xCollisionPoint - xTransitionToPosition).Magnitude();
-                                                                                    m_fCamDistToCollPoint = fDesiredDist;
-
-                                                                                    if (fDesiredDist - 0.0500000007f > fAllowedDist && m_fCamDistToCollPoint > fAllowedDist) {
-
-
-
-                                                                                        m_xCameraPosition = xCollisionPoint + xCollisionDirection * fAllowedDist;
-                                                                                        m_fCamDistToCollPoint = fAllowedDist;
-                                                                                    }
-
-
-                                                                                } else {
-
-
-
-                                                                                    m_xCameraPosition = m_xTransitionStartPos;
-                                                                                    m_xCameraPosition.Lerp(xTransitionToPosition, m_fADSProgression);
-
-                                                                                    if (bCameraOffsetTestPassed) {
-
-
-
-                                                                                        Asura_Vector_3 xCameraRight(0.0f, 0.0f, 0.0f);
-                                                                                        Asura_Camera::GetRightVector(xCameraRight, true);
-                                                                                        Asura_Vector_3 xActorVelocity;
-                                                                                        fDot = 0.0f;
-
-
-
-
-
-
-
-
-
-
-
-                                                                                        if (fDot > 0.0f) {
-                                                                                            if (m_ePreviousMode == ADS_CAM) {
-                                                                                                xActorVelocity = xActorVelocity.Vector_Multiply(g_xOffsetScaleADS);
-                                                                                            } else {
-                                                                                                xActorVelocity = xActorVelocity.Vector_Multiply(g_xOffsetScaleThirdPerson);
-                                                                                            }
-                                                                                            Asura_Vector_3 xZeroOffset(0.0f, 0.0f, 0.0f);
-                                                                                            if (0.5f >= m_fADSProgression) {
-                                                                                                fProgression = m_fADSProgression / 0.5f;
-                                                                                                xZeroOffset.Lerp(xActorVelocity, fProgression);
-                                                                                                m_xCameraPosition += xZeroOffset;
-                                                                                            } else {
-
-                                                                                                fProgression = (m_fADSProgression - 0.5f) / 0.5f;
-                                                                                                xActorVelocity.Lerp(xZeroOffset, fProgression);
-                                                                                                m_xCameraPosition += xActorVelocity;
-                                                                                            }
-                                                                                        }
-                                                                                    }
-
-
-
-                                                                                    Asura_Vector_3 xCollisionDirection;
-                                                                                    UpdatePhysics(xOwnerActor, xCollisionPoint, m_xCameraPosition, xCollisionDirection, fAllowedDist);
-
-                                                                                    fDesiredDist = (xCollisionPoint - xTransitionToPosition).Magnitude();
-                                                                                    m_fCamDistToCollPoint = Asura_Maths::Lerp(m_fCamDistToCollPoint, fDesiredDist, m_fADSProgression);
-
-
-
-                                                                                    if (m_fCamDistToCollPoint > fAllowedDist) {
-
-                                                                                        m_xCameraPosition = xCollisionPoint + xCollisionDirection * fAllowedDist;
-                                                                                        m_fCamDistToCollPoint = fAllowedDist;
-                                                                                    }
-
-
-                                                                                    fFieldOfView = Asura_Maths::Lerp(fFieldOfViewFrom, fFieldOfViewTo, m_fADSProgression);
-                                                                                }
-
-
-
-                                                                                m_fCameraFOV = fFieldOfView;
-
-
-
-
-                                                                                m_bInTransition = false;
-                                                                                if (m_fADSProgression == 1.0f) {
-                                                                                    m_bInTransition = false;
-                                                                                    if (m_eCurrentMode == FIRST_PERSON_CAM) {
-
-                                                                                        Asura_Vector_3 xForwardVector(m_xCameraDirection);
-                                                                                        xForwardVector.y = 0.0f;
-                                                                                        Asura_Matrix_3x3 xOri;
-                                                                                        Asura_Maths::OrientationFromDirection(xOri, xForwardVector);
-
-                                                                                        m_xCameraOffset = GetFirstPersonCameraOffset(xOwnerActor);
-                                                                                        if (xOwnerActor.IsAimingOverLedge()) {
-
-                                                                                            m_xCameraOffset += m_xCameraOffsetWindow;
-                                                                                        }
-
-                                                                                        // unrec +0x12DC: mov ecx, dword ptr [eax + 4]
-                                                                                        // unrec +0x12DF: mov edx, dword ptr [ecx + 8]
-                                                                                        // unrec +0x12E5: mov ecx, dword ptr [eax + 4]
-                                                                                        // unrec +0x12E8: mov eax, dword ptr [ecx + 8]
-                                                                                        // unrec +0x12EE: lea ecx, [ecx + eax + 4]
-                                                                                        // unrec +0x12F5: mov edx, dword ptr [eax + edx + 4]
-                                                                                        // unrec +0x12FB: mov eax, dword ptr [edx + 4]
-                                                                                        // unrec +0x12FE: call eax
-                                                                                        // unrec +0x1307: mov ecx, eax
-                                                                                        // unrec +0x1309: call 0xaf58b9
-                                                                                        // unrec +0x130E: push eax
-                                                                                        // unrec +0x1318: call 0xae681e
-                                                                                    }
-                                                                                }
-                                                                                m_bTransitionFirstUpdate = false;
-                                                                            }
-                                                                        }
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
+        if ((bEmergedFromCover || xOwnerActor.IsReturningToCover()) && (!m_bEmergedTop || dvs_bSniper2_UseEmergedForPeek))
+        {
+            if (dvs_bSniper2_UseEmergedForPeek)
+            {
+                if (m_bEmergedRight)
+                {
+                    xCameraToOffset = m_xCameraOffsetADSCrouching + m_xOffsetPeekingRight;
+                    xCameraToPivot = m_xPivotOffsetADSCrouching + m_xOffsetPeekingRight;
+                }
+                else if (!m_bEmergedTop)
+                {
+                    xCameraToOffset = m_xCameraOffsetADSEmergedLeft + m_xOffsetPeekingLeft;
+                    xCameraToPivot = m_xPivotOffsetADSCrouching + m_xOffsetPeekingLeft;
+                }
+                else
+                {
+                    xCameraToOffset = m_xCameraOffsetADSCrouching;
+                    xCameraToPivot = m_xPivotOffsetADSCrouching;
+                    if (xOwnerActor.IsAimingOverLedge())
+                    {
+                        xCameraToOffset += m_xCameraOffsetWindow;
                     }
                 }
             }
+            else
+            {
+                xCameraToOffset = m_xCameraOffsetPeeking;
+                xCameraToPivot = m_xPivotOffsetPeeking;
+
+                if ((xOwnerActor.IsEmergedFromCover() || xOwnerActor.IsReturningToCover()) && !m_bEmergedRight)
+                {
+                    xCameraToOffset.x = -xCameraToOffset.x;
+                    xCameraToPivot.x = -xCameraToPivot.x;
+                }
+            }
+        }
+
+        else if (bCrouching)
+        {
+
+            if (xOwnerActor.GetMovementSpeed() != SNIPER2_MOVESPEED_IDLE || xOwnerActor.GetGroundType() == Sniper2_Actor_PhysicsObjectHandler::GT_ON_STAIRS)
+            {
+                xCameraToOffset = m_xCameraOffsetCrouchMoving;
+            }
+            else
+            {
+                xCameraToOffset = m_xCameraOffsetCrouching;
+            }
+            xCameraToPivot = m_xPivotOffsetCrouching;
+        }
+        else if (bProne)
+        {
+            xCameraToOffset = m_xCameraOffsetProne;
+            xCameraToPivot = m_xPivotOffsetProne;
+        }
+        else
+        {
+            xCameraToOffset = m_xCameraOffsetStanding;
+            xCameraToPivot = m_xPivotOffsetStanding;
+        }
+
+        fFieldOfViewTo = m_fDefaultCameraFOV;
+
+        break;
+
+
+    case THROW_CAM:
+        if (xOwnerActor.IsStandUp())
+        {
+            xCameraToOffset = m_xCameraOffsetThrow;
+            xCameraToPivot = m_xPivotOffsetThrow;
+        }
+        else if (xOwnerActor.IsProned())
+        {
+            xCameraToOffset = m_xCameraOffsetThrowProne;
+            xCameraToPivot = m_xPivotOffsetThrowProne;
+        }
+        else
+        {
+            xCameraToOffset = m_xCameraOffsetThrowCrouch;
+            xCameraToPivot = m_xPivotOffsetThrowCrouch;
+        }
+
+        fFieldOfViewTo = m_fDefaultCameraFOV;
+        break;
+
+
+    case FIRST_PERSON_CAM:
+        {
+            Asura_Vector_3 xDirection;
+            xOwnerActor.GetLookDirection(xDirection);
+
+
+            Asura_Vector_3 xForwardVector(xDirection);
+            xForwardVector.y = 0.0f;
+            Asura_Matrix_3x3 xOri;
+            Asura_Maths::OrientationFromDirection(xOri, xForwardVector);
+
+
+
+            xCameraToOffset = GetFirstPersonCameraOffset(xOwnerActor);
+
+            if (xOwnerActor.IsAimingOverLedge())
+            {
+                xCameraToOffset += m_xCameraOffsetWindow;
+            }
+            Asura_Vector_3 xTempPos = xCameraToOffset * xOri + xActorPos;
+
+
+            xDirection.Normalise();
+            xDirection *= -1.0f;
+
+            fFieldOfViewTo = Asura_Maths::DegToRad(m_fCurrentZoom);
+        }
+        break;
+    case ADS_CAM:
+        {
+            const Sniper2_InventoryWeapon_RangedWeapon *pxWeapon = xOwnerActor.GetCurrentWeapon();
+            if (pxWeapon)
+            {
+                m_xCameraOffsetADSCrouching = pxWeapon->GetADSCrouchOffset();
+                m_xCameraOffsetADSEmergedLeft = pxWeapon->GetADSEmergedLeftOffset();
+                m_xCameraOffsetADSCrouchMoving = pxWeapon->GetADSCrouchMovingOffset();
+                m_xCameraOffsetADSProne = pxWeapon->GetADSProneOffset();
+                m_xCameraOffsetADSStanding = pxWeapon->GetADSStandOffset();
+            }
+
+
+            if (bCrouching || bEmergedFromCover)
+            {
+
+                if (xOwnerActor.GetMovementSpeed() != SNIPER2_MOVESPEED_IDLE || (xOwnerActor.GetGroundType() == Sniper2_Actor_PhysicsObjectHandler::GT_ON_STAIRS && !xOwnerActor.IsAimingOverLedge()))
+                {
+                    xCameraToOffset = m_xCameraOffsetADSCrouchMoving;
+                }
+                else if (xOwnerActor.IsEmergedFromCover() && !xOwnerActor.IsEmergedRight() && !xOwnerActor.IsEmergedTop())
+                {
+                    xCameraToOffset = m_xCameraOffsetADSEmergedLeft;
+                }
+                else
+                {
+                    xCameraToOffset = m_xCameraOffsetADSCrouching;
+                }
+                xCameraToPivot = m_xPivotOffsetADSCrouching;
+            }
+            else if (bProne)
+            {
+                xCameraToOffset = m_xCameraOffsetADSProne;
+                xCameraToPivot = m_xPivotOffsetADSProne;
+            }
+            else
+            {
+                xCameraToOffset = m_xCameraOffsetADSStanding;
+                xCameraToPivot = m_xPivotOffsetADS;
+            }
+
+            if (xOwnerActor.IsAimingOverLedge())
+            {
+                xCameraToOffset += m_xCameraOffsetWindow;
+            }
+
+            fFieldOfViewTo = Asura_Maths::DegToRad(m_fADSZoom);
+        }
+        break;
+    }
+
+
+
+
+
+
+
+    if (m_bXOffsetSwapped && !xOwnerActor.IsInCover(false) && m_eCurrentMode == ADS_CAM)
+    {
+        xCameraToOffset.x = -xCameraToOffset.x;
+        xCameraToPivot.x = -xCameraToPivot.x;
+    }
+
+
+    m_xCameraOffset = xCameraToOffset;
+    m_xPivotOffset = xCameraToPivot;
+
+
+    m_xCameraEuler = m_xNewCameraEuler;
+    m_xCameraEuler.ToMatrix(m_xCameraOrientation);
+
+    Asura_Vector_3 xPivotPoint;
+    Asura_Vector_3 xPivotToOffset;
+
+
+
+    float fHeightFactor = GetCamHeightFactor();
+    Asura_Vector_3 xCamOffsetTemp(xCameraToOffset);
+    float fHeightIncrease = m_fMaxCamHeightIncrease * fHeightFactor;
+
+    if (m_eCurrentMode == THIRD_PERSON_CAM || (m_eCurrentMode == THROW_CAM && !xOwnerActor.IsPlayerThrowingGrenadeFromCover()))
+    {
+        xCamOffsetTemp.y += fHeightIncrease;
+    }
+
+
+    if ((bEmergedFromCover || xOwnerActor.IsReturningToCover()) && m_eCurrentMode == THIRD_PERSON_CAM && !m_bEmergedTop)
+    {
+        xPivotPoint = m_xEmergedCoverReturnPoint + xCameraToPivot * m_xEmergedCoverReturnOrientation;
+    }
+    else
+    {
+        xPivotPoint = xActorPos + xCameraToPivot * xActorOri;
+    }
+
+    xPivotToOffset = xCamOffsetTemp - xCameraToPivot;
+    xTransitionToPosition = xPivotPoint + xPivotToOffset * m_xCameraOrientation;
+
+
+    float fFieldOfView;
+
+
+    m_fTransitionTimer += Asura_Timers::GetGameTimeSlice();
+    m_fADSProgression = m_fTransitionTimer / m_fCameraTransitionTime;
+    m_fADSProgression = Asura_Maths::ClampToRange<float>(m_fADSProgression, 0.0f, 1.0f);
+
+    Asura_Vector_3 xFlatDirection(m_xCameraDirection);
+    xFlatDirection.y = 0.0f;
+    xFlatDirection.Normalise();
+    Asura_Matrix_3x3 xOrientationAboutY;
+    Asura_Maths::OrientationFromDirection(xOrientationAboutY, xFlatDirection);
+
+
+    Asura_Vector_3 xCollisionPoint = xActorPos + m_xCollisionPoint * xOrientationAboutY;
+
+    if (dvs_bSniper2_CameraDebug)
+    {
+
+        Asura_DebugLineRender::AddAxis(xPivotPoint, xActorOri, 1.0f, 1.0f);
+        Asura_DebugLineRender::AddAxis(xCollisionPoint, xOrientationAboutY, 1.0f, 1.0f);
+    }
+
+
+
+    if (m_ePreviousMode == FIRST_PERSON_CAM && m_eCurrentMode == THIRD_PERSON_CAM)
+    {
+
+        m_fADSProgression = 1.0f;
+        fFieldOfView = fFieldOfViewTo;
+        m_xCameraPosition = xTransitionToPosition;
+
+
+
+        float fAllowedDist;
+        Asura_Vector_3 xCollisionDirection;
+        UpdatePhysics(xOwnerActor, xCollisionPoint, m_xCameraPosition, xCollisionDirection, fAllowedDist);
+
+        float fDesiredDist = (xCollisionPoint - xTransitionToPosition).Magnitude();
+        m_fCamDistToCollPoint = fDesiredDist;
+
+        if (fDesiredDist - 0.0500000007f > fAllowedDist)
+        {
+            if (m_fCamDistToCollPoint > fAllowedDist)
+            {
+                m_xCameraPosition = xCollisionPoint + xCollisionDirection * fAllowedDist;
+                m_fCamDistToCollPoint = fAllowedDist;
+            }
         }
     }
-} // pdbx: the closing brace's line entry is line 1954
+    else
+    {
+
+
+        m_xCameraPosition = m_xTransitionStartPos;
+        m_xCameraPosition.Lerp(xTransitionToPosition, m_fADSProgression);
+
+        if (bCameraOffsetTestPassed)
+        {
+
+
+            Asura_Vector_3 xCameraRight(0.0f, 0.0f, 0.0f);
+            Asura_Camera::GetRightVector(xCameraRight, true);
+            Asura_Vector_3 xActorVelocity;
+            xOwnerActor.GetCurrentVelocity(xActorVelocity);
+            xActorVelocity.Normalise();
+
+            float fDot = Asura_Maths::Abs(xCameraRight * xActorVelocity);
+
+            if (fDot > 0.0f)
+            {
+                if (m_ePreviousMode == ADS_CAM)
+                {
+                    xActorVelocity = xActorVelocity.Vector_Multiply(g_xOffsetScaleADS);
+                }
+                else
+                {
+                    xActorVelocity = xActorVelocity.Vector_Multiply(g_xOffsetScaleThirdPerson);
+                }
+
+                Asura_Vector_3 xZeroOffset(0.0f, 0.0f, 0.0f);
+                if (0.5f >= m_fADSProgression)
+                {
+                    float fProgression = m_fADSProgression / 0.5f;
+                    xZeroOffset.Lerp(xActorVelocity, fProgression);
+                    m_xCameraPosition += xZeroOffset;
+                }
+                else
+                {
+                    float fProgression = (m_fADSProgression - 0.5f) / 0.5f;
+                    xActorVelocity.Lerp(xZeroOffset, fProgression);
+                    m_xCameraPosition += xActorVelocity;
+                }
+            }
+        }
+
+
+        float fAllowedDist;
+        Asura_Vector_3 xCollisionDirection;
+        UpdatePhysics(xOwnerActor, xCollisionPoint, m_xCameraPosition, xCollisionDirection, fAllowedDist);
+
+        float fDesiredDist = (xCollisionPoint - xTransitionToPosition).Magnitude();
+        m_fCamDistToCollPoint = Asura_Maths::Lerp(m_fCamDistToCollPoint, fDesiredDist, m_fADSProgression);
+
+
+
+        if (m_fCamDistToCollPoint > fAllowedDist)
+        {
+            m_xCameraPosition = xCollisionPoint + xCollisionDirection * fAllowedDist;
+            m_fCamDistToCollPoint = fAllowedDist;
+        }
+
+
+        fFieldOfView = Asura_Maths::Lerp(fFieldOfViewFrom, fFieldOfViewTo, m_fADSProgression);
+    }
+
+
+
+    m_fCameraFOV = fFieldOfView;
+
+
+    if (m_fADSProgression == 1.0f)
+    {
+        m_bInTransition = false;
+
+
+        if (m_eCurrentMode == FIRST_PERSON_CAM)
+        {
+            Asura_Vector_3 xForwardVector(m_xCameraDirection);
+            xForwardVector.y = 0.0f;
+            Asura_Matrix_3x3 xOri;
+            Asura_Maths::OrientationFromDirection(xOri, xForwardVector);
+
+            m_xCameraOffset = GetFirstPersonCameraOffset(xOwnerActor);
+            if (xOwnerActor.IsAimingOverLedge())
+            {
+                m_xCameraOffset += m_xCameraOffsetWindow;
+            }
+
+            m_xCameraPosition = xOwnerActor.GetCurrentPosition() + m_xCameraOffset * xOri;
+        }
+    }
+
+    m_bTransitionFirstUpdate = false;
+}
 // pdbx: overlap: the first line entry of Sniper2_Actor_Camera::UpdatePhysics is line 1958, but line 1983 is the first free one
 // match: 0x0176CD50
 // Sniper2_Actor_Camera::UpdatePhysics
