@@ -4270,197 +4270,197 @@ void Asura_GUIMenu_System::RenderAnimatorInfo()
 
 
 }
+
 // match: 0x00FBB4A0
-// stop: incomplete: body not reconstructed
 void Asura_GUIMenu_System::RenderDebugOutput()
 {
+
+
+    if (s_bRenderDebugInfo) {
+
+        const unsigned int uDebugColour_Focused = 0xFF00FF00;
+        const unsigned int uDebugColour_Priority = 0xFFFF00FF;
+        const unsigned int uDebugColour_Layer = 0xFF0000FF;
+        const unsigned int uDebugColour_Defered = 0xFFFF0000;
+        const unsigned int uDebugColour_Normal = 0xFFFFFFFF;
+
+        Asura_String xStrPage;
+        Asura_String xStrWidget;
+        Asura_String xWaitingName;
+
+        unsigned int uTextColour = uDebugColour_Normal;
+
+        unsigned int uRow = 9;
+        unsigned int uCol = 5;
+
+        uRow = Asura_GUIMenu_FMV_System::DebugOutput(uCol, uRow);
+        ++uRow;
+
+        Asura_DebugText::AddTextBlock(uCol, uRow++, uTextColour, 0, "Menu page count: %u", s_uMenuPageCount);
+        Asura_GUIMenu_Menu_Page *pxFocus = GetFocusedMenu();
+        if (pxFocus != NULL) {
+
+
+            xStrPage = *pxFocus->GetNamePointer();
+            xStrWidget = pxFocus->GetActiveWidget() ? *pxFocus->GetActiveWidget()->GetNamePointer() : Asura_String("[None]");
+
+
+
+
+
+            Asura_DebugText::AddTextBlock(uCol, uRow++, uDebugColour_Focused, 0, "Focus (widget): %-20s (%-20s)", xStrPage.GetString(), xStrWidget.GetString());
+        }
+
+        ++uRow;
+
+        Asura_DebugText::AddTextBlock(uCol, uRow++, uTextColour, 0, "                                                              Frame  Frame  Anim");
+        Asura_DebugText::AddTextBlock(uCol, uRow++, uTextColour, 0, "Menu                       Init Rend Open Close Layer Pri. ## Added  Update Time Waiting To Close     Back Button");
+
+        Asura_LinkList_ReverseIt<RenderUpdatePageData *> xDebugIter(s_xRenderUpdateMenuPages);
+
+        bool bPriorityInfoRendered = false;
+        bool bFirstPage = true;
+
+
+        while (!xDebugIter.Done()) {
+
+            uTextColour = uDebugColour_Normal;
+
+            RenderUpdatePageData *pxData = *xDebugIter.GetCurrent();
+
+            Asura_GUIMenu_Menu_Page *pxPage = pxData->m_pxPage;
+
+            if (!bPriorityInfoRendered && Asura_GUIMenu_Menu_Page::ComparePriorities(pxPage->GetDisplayPriority(), Asura_GUIMenu_Menu_Page::GetMinRenderPriority()) >= 0) {
+
+                if (!bFirstPage) {
+
+
+                    Asura_DebugText::AddTextBlock(uCol, uRow++, uDebugColour_Priority, 0, "--------- Pages above will not render - Min Render Priority is %d ---------", GetMenuPageMinRenderPriority());
+                }
+
+                bPriorityInfoRendered = true;
+            }
+
+
+            xStrPage = *pxPage->GetNamePointer();
+            int iLength = xStrPage.GetLength();
+            xStrPage.Truncate(24);
+            if (xStrPage.GetLength() != iLength) {
+
+                xStrPage += "..";
+            }
+
+
+
+
+            if (pxPage == pxFocus) {
+
+                uTextColour = uDebugColour_Focused;
+            }
+
+            Asura_String xStrInit;
+            Asura_String xStrRend;
+            Asura_String xStrOpened;
+            Asura_String xStrClosing;
+            Asura_String xStrLayer;
+            Asura_String xStrBackButton;
+
+            if (pxData->m_bInitialised == true) {
+
+                xStrInit = "Yes";
+
+            } else {
+
+                xStrInit = "No";
+            }
+
+            if (pxPage->WillRender()) {
+
+                xStrRend = "Yes";
+
+            } else {
+
+                xStrRend = "No";
+            }
+
+            if (pxData->m_bOpened == true) {
+
+                xStrOpened = "Yes";
+
+            } else {
+
+                xStrOpened = "No";
+            }
+
+            if (pxData->m_bAddedAsLayer == true) {
+
+                uTextColour = uDebugColour_Layer;
+                xStrLayer = "Yes";
+
+            } else {
+
+                xStrLayer = "No";
+            }
+
+            if (pxData->m_bClosing == true) {
+
+                xStrClosing = "Yes";
+
+            } else {
+
+                xStrClosing = "No";
+            }
+
+            xWaitingName = "None";
+
+            if (IsMenuPageDefered(pxPage) == true) {
+
+                uTextColour = uDebugColour_Defered;
+
+                Asura_GUIMenu_Menu_Page *pxWaitPage = GetMenuPageWaitingToClose(pxPage);
+
+                if (pxWaitPage != NULL) {
+
+
+                    xWaitingName = *pxWaitPage->GetNamePointer();
+                }
+            }
+
+
+
+
+            Asura_GUIMenu_Widget_Button *pxBackButton = pxPage->GetTrapBackKeyPressButton();
+
+            if (pxBackButton != NULL) {
+
+
+                xStrBackButton = *pxBackButton->GetNamePointer();
+
+
+
+
+            } else {
+
+                xStrBackButton = "None";
+            }
+
+            int iPriority = pxPage->GetDisplayPriority();
+
+
+
+
+            Asura_DebugText::AddTextBlock(uCol, uRow++, uTextColour, 0, "%-26s %-4s %-4s %-4s %-5s %-5s %-4d %-2d %-6d %-6d %-2.2f %-20s %-20s", xStrPage.GetString(), xStrRend.GetString(), xStrInit.GetString(), xStrOpened.GetString(), xStrClosing.GetString(), xStrLayer.GetString(), iPriority, pxData->m_uActivationCount, pxData->m_uFrameAdded, pxData->m_uFrameLastUpdated, pxPage->GetTransitionAnimTime(), xWaitingName.GetString(), xStrBackButton.GetString());
+
+            if (bFirstPage)
+
+                bFirstPage = false;
+            xDebugIter.Next();
+        }
+        ++uRow;
+    }
+
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00FBBF40
 void Asura_GUIMenu_System::UpdateFocusedPageFromList()
 {
