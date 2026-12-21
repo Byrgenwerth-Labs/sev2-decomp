@@ -496,24 +496,24 @@ void Asura_Container_Collection::ReadFromChunkStream(Asura_Chunk_Stream &xStream
         }
 
         case 2:
-
+        {
             Asura_CollectionHelper_Serialisation::ReadFromChunkStream(m_xChildCollection, xStream);
             Asura_CollectionHelper_Serialisation::ReadFromChunkStream(m_xEventCollection, xStream);
             m_xStateMachine.ReadFromChunkStream(xStream);
             break;
+        }
 
         case 3:
-
-
+        {
             Asura_CollectionHelper_Serialisation::ReadFromChunkStream(m_xChildCollection, xStream);
             Asura_CollectionHelper_Serialisation::ReadFromChunkStream(m_xEventCollection, xStream);
             Asura_CollectionHelper_Serialisation::ReadFromChunkStream(m_xMeshOnAnimFinishEvent, xStream);
             m_xStateMachine.ReadFromChunkStream(xStream);
             break;
+        }
 
         case 4:
-
-
+        {
             xStream >> m_uCollectionFlags;
 
             Asura_CollectionHelper_Serialisation::ReadFromChunkStream(m_xChildCollection, xStream);
@@ -521,20 +521,20 @@ void Asura_Container_Collection::ReadFromChunkStream(Asura_Chunk_Stream &xStream
             Asura_CollectionHelper_Serialisation::ReadFromChunkStream(m_xMeshOnAnimFinishEvent, xStream);
             m_xStateMachine.ReadFromChunkStream(xStream);
             break;
+        }
 
         default:
-
-
+        {
             ASURA_ASSERTF(0, "Unknown chunk version (%d) in Asura_Container_Collection", iVersion);
-            break;
+            return;
+        }
     }
+
     Asura_Container::ReadFromChunkStream(xStream);
 }
 // pdbx: overlap: the first line entry of Asura_Container_Collection::WriteToChunkStream is line 537, but line 540 is the first free one
 // match: 0x00EDD870
-// Asura_Container_Collection::WriteToChunkStream
-void Asura_Container_Collection::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
-{
+void Asura_Container_Collection::WriteToChunkStream(Asura_Chunk_Stream &xStream) const {
     xStream << 4;
 
     xStream << m_uCollectionFlags;
@@ -772,27 +772,27 @@ void Asura_Container_Attachment::ReadFromChunkStream(Asura_Chunk_Stream &xStream
     switch (iVersion)
     {
         case 0:
-
+        {
             xStream >> m_uChildContainerHash;
             xStream >> m_xAttachPosition;
             xStream >> m_xAttachQuat;
 
             m_uMarkerPointHash = 0u;
             break;
+        }
 
         case 1:
-
-
+        {
             xStream >> m_uChildContainerHash;
             xStream >> m_xAttachPosition;
             xStream >> m_xAttachQuat;
             xStream >> m_uMarkerPointHash;
             break;
+        }
 
         case 2:
         {
             bool bAttachToPhysicsObject;
-
             xStream >> m_uChildContainerHash;
             xStream >> m_xAttachPosition;
             xStream >> m_xAttachQuat;
@@ -831,31 +831,31 @@ void Asura_Container_Attachment::ReadFromChunkStream(Asura_Chunk_Stream &xStream
         }
 
         case 4:
-
+        {
             xStream >> m_uChildContainerHash;
             xStream >> m_xAttachPosition;
             xStream >> m_xAttachQuat;
             xStream >> m_uMarkerPointHash;
             xStream >> m_uAttachmentFlags;
             break;
+        }
 
         default:
-
-
+        {
             ASURA_ASSERTF(0, "Unknown chunk version (%d) in Asura_Container_Attachment", iVersion);
-            break;
+            return;
+        }
     }
+
+
     UpdateHasOffsetFlag();
+
+
     Asura_Container::ReadFromChunkStream(xStream);
 }
 // pdbx: overlap: the first line entry of Asura_Container_Attachment::WriteToChunkStream is line 858, but line 858 is the first free one
-
-
-
 // match: 0x00EDE510
-// Asura_Container_Attachment::WriteToChunkStream
-void Asura_Container_Attachment::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
-{
+void Asura_Container_Attachment::WriteToChunkStream(Asura_Chunk_Stream &xStream) const {
     xStream << 4;
 
     xStream << m_uChildContainerHash;
@@ -966,36 +966,36 @@ void Asura_Container_PFX::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 
     Asura_Vector_3 xDummyPos;
     Asura_Matrix_3x3 xDummyOri;
-    // unrec +0x00D2: mov eax, dword ptr [edx + 4]
-    // unrec +0x00D5: call eax
+    m_xPFXData.ReadFromChunkStream(xStream, xDummyPos, xDummyOri);
+
     if (iVersion >= 1) {
+
         xStream >> m_uPFXFlags;
     }
+
     if (iVersion >= 2) {
+
         xStream >> m_fInitialDelay;
     }
+
     Asura_Container::ReadFromChunkStream(xStream);
 } // pdbx: the closing brace's line entry is line 982
 // pdbx: overlap: the first line entry of Asura_Container_PFX::WriteToChunkStream is line 985, but line 992 is the first free one
-
-
 // match: 0x00EDEBF0
-// Asura_Container_PFX::WriteToChunkStream
-void Asura_Container_PFX::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
-{
+void Asura_Container_PFX::WriteToChunkStream(Asura_Chunk_Stream &xStream) const {
     xStream << 2;
 
 
     Asura_Vector_3 xDummyPos(Asura_Maths::ZeroVector3);
     Asura_Matrix_3x3 xDummyOri(Asura_Maths::IdentityMatrix3x3);
-    // unrec +0x0061: mov eax, dword ptr [edx + 8]
-    // unrec +0x0064: call eax
+    m_xPFXData.WriteToChunkStream(xStream, xDummyPos, xDummyOri);
+
     xStream << m_uPFXFlags;
     xStream << m_fInitialDelay;
+
     Asura_Container::WriteToChunkStream(xStream);
 } // pdbx: the closing brace's line entry is line 997
 // pdbx: overlap: the first line entry of Asura_Container_Corona_Param::ResetToDefaults is line 1006, but line 1007 is the first free one
-
 
 
 
@@ -1086,95 +1086,95 @@ void Asura_Container_LightShaft_Param::ResetToDefaults()
 
     m_afDistance[0] = 0.0f;
     m_afDistance[1] = 10.0f;
-    // unrec +0x008C: call 0xaee122
+
+    m_axColour[0] = Asura_RGBA(1.0f, 1.0f, 1.0f, 1.0f);
     m_axColour[1] = Asura_RGBA(0.0f, 0.0f, 0.0f, 1.0f);
+
     m_auTextureHash[0] = 0u;
     m_auTextureHash[1] = 0u;
+
     m_afTextureUScale[0] = 1.0f;
     m_afTextureUScale[1] = 1.0f;
+
     m_afTextureScrollRate[0] = 0.0f;
     m_afTextureScrollRate[1] = 0.0f;
+
     m_fDistFadeStart = 150.0f;
     m_fDistFadeRange = 10.0f;
     m_fCloseFadeStart = 0.0f;
     m_fCloseFadeRange = 10.0f;
+
     m_fCoronaAngleRange = 0.600000024f;
     m_xCoronaParam.ResetToDefaults();
 } // pdbx: the closing brace's line entry is line 1109
 // pdbx: overlap: the first line entry of Asura_Container_LightShaft_Param::ReadFromChunkStream is line 1115, but line 1123 is the first free one
 
-
-
-
-
-
-
 // match: 0x00EDF400
 // Asura_Container_LightShaft_Param::ReadFromChunkStream
 void Asura_Container_LightShaft_Param::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
-    int i;
     int iVersion = -1;
     xStream >> iVersion;
+
     if (iVersion < 0 || iVersion > 1)
     {
             ASURA_ASSERTF(0, "Unknown chunk version (%d) in Asura_Container_LightShaft_Param", iVersion);
             return;
     }
-    i = 0;
-    for (; i < 2; i = i + 1) {
-        // unrec +0x00C9: lea edx, [ecx + eax*4]
-        // unrec +0x00CC: push edx
-        // unrec +0x00D0: call 0xaf3131
-        // unrec +0x00DB: lea edx, [ecx + eax*4 + 8]
-        // unrec +0x00DF: push edx
-        // unrec +0x00E3: call 0xaf3131
-        // unrec +0x00F1: lea edx, [ecx + eax + 0x10]
-        // unrec +0x00F5: push edx
-        // unrec +0x00F9: call 0xb2334f
-        // unrec +0x0104: lea edx, [ecx + eax*4 + 0x30]
-        // unrec +0x0108: push edx
-        // unrec +0x010C: call 0xaf3163
-        // unrec +0x0117: lea edx, [ecx + eax*4 + 0x38]
-        // unrec +0x011B: push edx
-        // unrec +0x011F: call 0xaf3131
-        // unrec +0x012A: lea edx, [ecx + eax*4 + 0x40]
-        // unrec +0x012E: push edx
-        // unrec +0x0132: call 0xaf3131
+
+    for (int i = 0; i < 2; i++)
+    {
+        xStream >> m_afRadius[i];
+        xStream >> m_afDistance[i];
+        xStream >> m_axColour[i];
+
+        xStream >> m_auTextureHash[i];
+        xStream >> m_afTextureUScale[i];
+        xStream >> m_afTextureScrollRate[i];
     }
+
     xStream >> m_fDistFadeStart;
     xStream >> m_fDistFadeRange;
+
     if (iVersion >= 1) {
+
         xStream >> m_fCloseFadeStart;
         xStream >> m_fCloseFadeRange;
     }
+
+
     xStream >> m_fCoronaAngleRange;
     m_xCoronaParam.ReadFromChunkStream(xStream);
 } // pdbx: the closing brace's line entry is line 1148
 // pdbx: overlap: the first line entry of Asura_Container_LightShaft_Param::WriteToChunkStream is line 1151, but line 1179 is the first free one
 // match: 0x00EDF660
 void Asura_Container_LightShaft_Param::WriteToChunkStream(Asura_Chunk_Stream &xStream) const {
-    int i;
     xStream << 1;
-    i = 0;
-    for (; i < 2; i = i + 1) {
+
+    for (int i = 0; i < 2; i++) {
+
         xStream << m_afRadius[i];
         xStream << m_afDistance[i];
-        // unrec +0x007D: lea edx, [ecx + eax + 0x10]
-        // unrec +0x0081: push edx
-        // unrec +0x0085: call 0xae7980
+        xStream << m_axColour[i];
+
         xStream << m_auTextureHash[i];
         xStream << m_afTextureUScale[i];
         xStream << m_afTextureScrollRate[i];
     }
+
     xStream << m_fDistFadeStart;
     xStream << m_fDistFadeRange;
     xStream << m_fCloseFadeStart;
     xStream << m_fCloseFadeRange;
+
     xStream << m_fCoronaAngleRange;
     m_xCoronaParam.WriteToChunkStream(xStream);
 } // pdbx: the closing brace's line entry is line 1172
 // pdbx: overlap: the first line entry of Asura_Container_LightShaft::ReadFromChunkStream is line 1181, but line 1205 is the first free one
+
+
+
+
 // match: 0x00EDF800
 // Asura_Container_LightShaft::ReadFromChunkStream
 void Asura_Container_LightShaft::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
@@ -1650,20 +1650,20 @@ void Asura_Container_GraphColour_Param::ResetToDefaults(bool bInitialiseGraphs) 
     m_fGraphDuration = 10.0f;
 
     if (bInitialiseGraphs) {
+
         Asura_RGBA xColour(1.0f, 1.0f, 1.0f, 1.0f);
-        // unrec +0x0074: sub esp, 0x10
-        // unrec +0x0077: mov ecx, esp
-        // unrec +0x007D: call 0xb01b14
-        // unrec +0x0082: sub esp, 0x10
-        // unrec +0x0085: mov ecx, esp
-        // unrec +0x008B: call 0xb01b14
-        // unrec +0x0098: call 0xb2113a
+        m_xColourRangeGraph.Initialise(16u, xColour, xColour, 0.0f, 1.0f);
         m_xFlickerGraph.Initialise(16u, 0.0f, 0.0f, 0.0f, 1.0f);
+
+
         m_xColourRangeGraph.SetClampingValues(true, false, 0.0f, 1.0f);
         m_xFlickerGraph.SetClampingValues(true, false, 0.0f, 1.0f);
     }
 } // pdbx: the closing brace's line entry is line 1662
 // pdbx: overlap: the first line entry of Asura_Container_GraphColour_Param::ReadFromChunkStream is line 1668, but line 1670 is the first free one
+
+
+
 // match: 0x00EE1110
 void Asura_Container_GraphColour_Param::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     int iVersion = -1;
@@ -1958,14 +1958,14 @@ Asura_Container_RadialForce::Asura_Container_RadialForce()
 // Asura_Container_RadialForce::ReadFromChunkStream
 void Asura_Container_RadialForce::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
-    unsigned int uBlueprintHash;
     int iVersion = -1;
     xStream >> iVersion;
+
     switch (iVersion)
     {
         case 0:
-
-
+        {
+            unsigned int uBlueprintHash;
 
         xStream >> m_uRadialForceFlags;
         xStream >> uBlueprintHash;
@@ -1973,12 +1973,12 @@ void Asura_Container_RadialForce::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
         Asura_Container::ReadFromChunkStream(xStream);
         m_uBlueprintHash = uBlueprintHash;
         break;
-
-
-
+        }
 
 
         case 1:
+        {
+            unsigned int uBlueprintHash;
         xStream >> m_uRadialForceFlags;
         xStream >> uBlueprintHash;
         xStream >> m_fInitialDelay;
@@ -1986,33 +1986,33 @@ void Asura_Container_RadialForce::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
         Asura_Container::ReadFromChunkStream(xStream);
         m_uBlueprintHash = uBlueprintHash;
         break;
-
-
+        }
 
         case 2:
+        {
         xStream >> m_uRadialForceFlags;
         xStream >> m_fInitialDelay;
 
         Asura_Container::ReadFromChunkStream(xStream);
         break;
-
-
+        }
 
         case 3:
+        {
         xStream >> m_uRadialForceFlags;
         xStream >> m_fInitialDelay;
         xStream >> m_fRepeatInterval;
 
         Asura_Container::ReadFromChunkStream(xStream);
         break;
-
-
+        }
 
         default:
+        {
             ASURA_ASSERTF(0, "Unknown chunk version (%d) in Asura_Container_RadialForce", iVersion);
             break;
+        }
     }
-
 } // pdbx: the closing brace's line entry is line 2016
 // pdbx: overlap: the first line entry of Asura_Container_RadialForce::WriteToChunkStream is line 2019, but line 2020 is the first free one
 // match: 0x00EE2480
@@ -2035,16 +2035,16 @@ void Asura_Container_RadialForce::WriteToChunkStream(Asura_Chunk_Stream &xStream
 // match: 0x00EE2530
 // Asura_Container_LinearForce::Asura_Container_LinearForce
 Asura_Container_LinearForce::Asura_Container_LinearForce()
-    : m_uLinearForceFlags(0u)
+    : m_uLinearForceFlags(0u), m_fInitialDelay(0.0f), m_fRepeatInterval(0.1f), m_fSphericalVolumeRadius(5.0f)
 {
-    m_fInitialDelay = 0.0f;
-    m_fRepeatInterval = 0.100000001f;
-    m_fSphericalVolumeRadius = 5.0f;
 } // pdbx: the closing brace's line entry is line 2040
 // pdbx: overlap: the first line entry of Asura_Container_LinearForce::~Asura_Container_LinearForce is line 2044, but line 2043 is the first free one
+
 // match: 0x00EE2660
 Asura_Container_LinearForce::~Asura_Container_LinearForce() {
 } // pdbx: the closing brace's line entry is line 2045
+
+
 
 
 
