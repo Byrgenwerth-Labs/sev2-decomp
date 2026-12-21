@@ -1521,9 +1521,9 @@ void Asura_ServerNode_SpawnController::RenderDebugInfo()
     Asura_RandomGenerator xRandom(GetGuid());
     unsigned char ucAlpha = 255;
     unsigned char ucFullColourIndex = static_cast<unsigned char>(xRandom.GetInt(1, 3));
-    unsigned char ucRed = ucFullColourIndex == 1 ? 255 : static_cast<unsigned char>(xRandom.GetInt(0, 255));
-    unsigned char ucGreen = ucFullColourIndex == 2 ? 255 : static_cast<unsigned char>(xRandom.GetInt(0, 255));
-    unsigned char ucBlue = ucFullColourIndex == 3 ? 255 : static_cast<unsigned char>(xRandom.GetInt(0, 255));
+    unsigned char ucRed = ucFullColourIndex == 1 ? 255 : static_cast<char>(xRandom.GetInt(0, 255));
+    unsigned char ucGreen = ucFullColourIndex == 2 ? 255 : static_cast<char>(xRandom.GetInt(0, 255));
+    unsigned char ucBlue = ucFullColourIndex == 3 ? 255 : static_cast<char>(xRandom.GetInt(0, 255));
     unsigned int uColour = (ucAlpha << 24) + (ucRed << 16) + (ucGreen << 8) + ucBlue;
     int iFormat = 12290;
     if (DebugTextPosOnScreen()) {
@@ -1532,6 +1532,8 @@ void Asura_ServerNode_SpawnController::RenderDebugInfo()
         Asura_Font_System::Print(GetDebugTextPos().x, GetDebugTextPos().y, 0.75f, uColour, iFormat, "InPlay: ( %d ), MaxInPlay: ( %d )", m_iInPlayCount, GetMaxInPlay());
         GetDebugTextPos().y += Asura_Font_System::GetFontHeight();
         Asura_Font_System::Print(GetDebugTextPos().x, GetDebugTextPos().y, 0.75f, uColour, iFormat, "Total Spawned: ( %d ), MaxToSpawn: ( %d )", m_iTotalSpawnedCount, GetMaxToSpawn());
+        GetDebugTextPos().y += Asura_Font_System::GetFontHeight();
+        Asura_Font_System::Print(GetDebugTextPos().x, GetDebugTextPos().y, 0.75f, uColour, iFormat, "( %0.2f ) : Time Between Spawns : ( %0.2f )", m_fSpawnPeriodMin, m_fSpawnPeriodMax);
         GetDebugTextPos().y += Asura_Font_System::GetFontHeight();
     }
     for (unsigned int u = 0u; u < m_uNumSpawnPoints; u++) {
@@ -1542,8 +1544,6 @@ void Asura_ServerNode_SpawnController::RenderDebugInfo()
         }
     }
 }
-
-
 
 
 
