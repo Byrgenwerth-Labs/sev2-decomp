@@ -3951,122 +3951,122 @@ const char *Asura_GUIMenu_System::RenderFunctionalType(Asura_GUIMenu_Root *pxRoo
     return pcRtn;
 }
 // match: 0x00FBA210
-// stop: incomplete: body not reconstructed
 void Asura_GUIMenu_System::RenderAnimatorInfo(Asura_GUIMenu_Root *pxRoot, unsigned int &uRow, unsigned int &uCol)
 {
+
+
+
+    const unsigned int uColour_Playing = 0xFF00AA00;
+    const unsigned int uColour_Stopped = 0xFFAA0000;
+    const unsigned int uColour_Default = 0xFFFFFFFF;
+    const unsigned int uColour_Value = 0xFFBBBBBB;
+
+    for (unsigned int uAnimator = 0; uAnimator < pxRoot->GetAnimatorCount(); ++uAnimator) {
+
+        Asura_GUIMenu_Animator *pxAnim = pxRoot->GetAnimator(uAnimator);
+
+        const bool bIsPlaying = pxAnim->IsPlaying();
+        if (bIsPlaying || !s_bRenderAnimatorInfoPlayingOnly) {
+
+            const char uDataValueSize = 20;
+            char acDataValue[uDataValueSize];
+            switch (pxAnim->GetSequence()->GetDataType()) {
+
+                case ASURA_GUIMENU_ANIMATOR_DATA_TYPE_FLOAT:
+
+                    Asura_PrintfToBfr(acDataValue, "FLT : %f", uDataValueSize, true, pxAnim->GetFloatData());
+                    break;
+
+                case ASURA_GUIMENU_ANIMATOR_DATA_TYPE_INT:
+
+                    Asura_PrintfToBfr(acDataValue, "INT : %d", uDataValueSize, true, pxAnim->GetIntData());
+                    break;
+
+                case ASURA_GUIMENU_ANIMATOR_DATA_TYPE_VECTOR2:
+
+                    Asura_PrintfToBfr(acDataValue, "VEC : %f , %f", uDataValueSize, true, pxAnim->GetVector2Data().x, pxAnim->GetVector2Data().y);
+                    break;
+
+                case ASURA_GUIMENU_ANIMATOR_DATA_TYPE_UVSET:
+
+                    Asura_StringUtil::Copy(acDataValue, "UV  : TODO", uDataValueSize);
+                    break;
+
+
+                case ASURA_GUIMENU_ANIMATOR_DATA_TYPE_RGBA:
+
+                    Asura_PrintfToBfr(acDataValue, "RGBA: %.2f %.2f %.2f %.2f", uDataValueSize, true, pxAnim->GetRGBAData().m_fR, pxAnim->GetRGBAData().m_fG, pxAnim->GetRGBAData().m_fB, pxAnim->GetRGBAData().m_fA);
+                    break;
+
+
+                default:
+
+                    Asura_StringUtil::Copy(acDataValue, "UNKNOWN", uDataValueSize);
+                    break;
+            }
+
+
+            const char *szModifierName = "Unknown";
+
+
+            szModifierName = Asura_GUIMenu_Modifier::GetModifyTypeName(static_cast<ASURA_GUIMENU_MODIFY_TYPE>(pxAnim->GetSequence()->GetModifyType()));
+
+
+            unsigned int uNameColour = uColour_Default;
+            if (!s_bRenderAnimatorInfoPlayingOnly) {
+
+                uNameColour = bIsPlaying ? uColour_Playing : uColour_Stopped;
+            }
+
+
+
+
+
+
+
+
+
+            Asura_DebugText::AddTextBlock(uCol, uRow, uNameColour, 0, "%-20s", pxRoot->GetNameAsChar());
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            Asura_DebugText::AddTextBlock(uCol, uRow, uColour_Default, 0, "%-20s%-30s%02.2f  %02.2f  %-13s%s%s%s%s%s", "", pxAnim->GetSequenceName(), pxAnim->GetDuration(), pxAnim->GetTimer(), szModifierName, (!s_bRenderAnimatorInfoPlayingOnly && pxAnim->IsPlaying()) ? " Play" : "", pxAnim->IsLooping() ? " Looping" : "", pxAnim->ShouldStartActive() ? " StartActive" : "", pxAnim->GetSequence()->GetPlayToEnd() ? " ToEnd" : "", pxAnim->IsAtEnd() ? " AtEnd" : "");
+
+
+
+            ++uRow;
+
+            if (s_bRenderAnimatorInfoPlayingOnly || bIsPlaying) {
+
+                Asura_DebugText::AddTextBlock(uCol + 2, uRow, uColour_Value, 0, "%s", acDataValue);
+
+                ++uRow;
+            }
+        }
+    }
+
+    for (unsigned int uContainer = 0; uContainer < pxRoot->GetContainerCount(); ++uContainer) {
+
+        RenderAnimatorInfo(pxRoot->GetContainerItem(uContainer), uRow, uCol);
+    }
+
+
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00FBA930
 // stop: incomplete: body not reconstructed
 void Asura_GUIMenu_System::RenderFunctionalInfo(Asura_GUIMenu_Root *pxRoot, unsigned int uLevel, unsigned int &uRow, unsigned int &uCol)
