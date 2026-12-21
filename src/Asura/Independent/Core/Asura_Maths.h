@@ -366,7 +366,7 @@ public:
 namespace Asura_Maths {
 // addr: 0x013ED220
 void OrientationFromDirection(Asura_Matrix_3x3 &, const Asura_Vector_3 &);
-template <typename T> inline void Sort(T &tA, T &tB);
+
 // addr: 0x00CA8560
 bool RayIntersectsSphere(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, float, float * = NULL, bool = false);
 
@@ -1915,49 +1915,49 @@ extern const Asura_IntVector_2 ZeroIntVector2;
 
 
 
-// match: 0x00BD6B10
-inline bool Asura_Bounding_Box::DoesRayIntersect_NoDivisions(const Asura_Vector_3 &xAlpha, const Asura_Vector_3 &xOneOverBeta, float &fDistance) const
-{
-    float fMax = fDistance;
-    fDistance = 0.0f;
 
 
 
-    const Asura_Vector_3 xMin(MinX, MinY, MinZ);
-    const Asura_Vector_3 xMax(MaxX, MaxY, MaxZ);
 
 
-    for (int i = 0; i < 3; ++i) {
-
-        const float fOneOverBeta = xOneOverBeta[i];
-
-        if (fOneOverBeta != 0.0f) {
 
 
-            float fDist1 = (xMin[i] - xAlpha[i]) * fOneOverBeta;
-            float fDist2 = (xMax[i] - xAlpha[i]) * fOneOverBeta;
 
 
-            Asura_Maths::Sort(fDist1, fDist2);
-
-            fDistance = Asura_Maths::Max(fDist1, fDistance);
-            fMax = Asura_Maths::Min(fDist2, fMax);
 
 
-            if (fDistance > fMax) {
 
-                return false;
-            }
-        }
 
-        else if (xAlpha[i] < xMin[i] || xAlpha[i] > xMax[i]) {
 
-            return false;
-        }
-    }
 
-    return true;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
