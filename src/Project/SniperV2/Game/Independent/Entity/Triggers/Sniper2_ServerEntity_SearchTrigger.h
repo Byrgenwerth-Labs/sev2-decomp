@@ -20,7 +20,9 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual bool HandleMessage(const Asura_Message *pxMessage);
-    virtual unsigned int GetTriggeringEntity() const;
+    // match: 0x01528AB0
+    // Sniper2_ServerEntity_SearchTrigger::GetTriggeringEntity
+    virtual unsigned int GetTriggeringEntity() const { return m_uSearchingEntity; }
     bool UsedForSearchingParts() const;
     bool UsedForPlacingParts() const;
 protected:
@@ -32,7 +34,7 @@ protected:
     virtual void OnCancelSearch(); // vtable +0xC0
 private:
     static Asura_Hashed_List<Sniper2_ServerEntity_SearchTrigger> s_xList;
-    static const unsigned int uSNIPER2_SEARCH_TRIGGER_CHUNK_VERSION;
+    static const unsigned int uSNIPER2_SEARCH_TRIGGER_CHUNK_VERSION = 1;
     /* 0x0080 */ float m_fMaxHoldTime;
     /* 0x0084 */ unsigned int m_uSearchingEntity;
     /* 0x0088 */ bool m_bSearching;
@@ -43,14 +45,18 @@ private:
 // pdbx: 0x16376, 4 bytes
 class Sniper2_Message_Search_Trigger_Begin_Search {
 public:
-    Sniper2_Message_Search_Trigger_Begin_Search();
+    // match: 0x015294B0
+    // Sniper2_Message_Search_Trigger_Begin_Search::Sniper2_Message_Search_Trigger_Begin_Search
+    Sniper2_Message_Search_Trigger_Begin_Search() : m_uSearchingEntity(ASURA_GUID_UNREGISTERED) {}
     // match: 0x01521290
     void SetSearchingEntity(unsigned int uEntity) { m_uSearchingEntity = uEntity; }
     // match: 0x01521170
     unsigned int GetSearchingEntity() const { return m_uSearchingEntity; }
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
-    static unsigned char GetNumFields();
+    // match: 0x015293D0
+    // Sniper2_Message_Search_Trigger_Begin_Search::GetNumFields
+    static unsigned char GetNumFields() { return 1; }
 private:
     /* 0x0000 */ unsigned int m_uSearchingEntity;
 };
