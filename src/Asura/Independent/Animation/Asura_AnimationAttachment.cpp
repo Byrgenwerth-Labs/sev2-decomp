@@ -24,7 +24,7 @@
 #include "Core/Asura_PC_VectorMaths.h"
 
 #include "SpecialFX/Pfx/Asura_PFX_Effect.h"
-
+#include "Entity/Container/Asura_ClientEntity_Container.h"
 
 
 
@@ -2504,81 +2504,81 @@ bool Asura_AnimationAttachment_ContainerData::LOSTest(const Asura_LOS_InputData 
 
 
 
+// vtable: 0x0191FBFC
+class Asura_Container_Functor_RegisterForExternalMovement : public Asura_Container_ClientFunctor {
+public:
+    // match: 0x00B9FE50
+    Asura_Container_Functor_RegisterForExternalMovement(Asura_ContainerInterface_ClientInstance *pxInterface, int &iCount, bool bRegister) : m_xInterfaceHandle(pxInterface->GetHandle()), m_iCount(iCount), m_bRegister(bRegister) { }
+    // match: 0x00BA0270
+    virtual void Process(const Asura_ClientContainerInstance *pxEntry)
+    {
+        if (pxEntry->GetClassification() == 1) {
 
+            ProcessMesh(static_cast<const Asura_ClientContainerInstance_Mesh *>(pxEntry));
+        }
+    }
+    // match: 0x00BA02E0
+    void ProcessMesh(const Asura_ClientContainerInstance_Mesh *pxMesh)
+    {
+        const Asura_Physics_Object *pxPhysics = pxMesh->GetPhysicsObject();
+        if (pxPhysics) {
 
+            ASURA_PHYSICS_OBJECT_TYPE eType = pxPhysics->GetType();
+            if (eType == ASURA_PHYSICS_OBJECT_DYNAMIC || eType == ASURA_PHYSICS_OBJECT_EXTERNALCONTROL) {
 
+                Asura_ContainerIdentifier_ClientInstance xIdentifier(m_xInterfaceHandle, pxMesh->GetUniqueID(), 0);
 
+                if (m_bRegister) {
 
+                    Asura_Container_System::RegisterExternalMovement(xIdentifier);
+                    m_iCount++;
 
+                } else {
 
+                    Asura_Container_System::UnregisterExternalMovement(xIdentifier);
+                    m_iCount--;
+                }
+            }
+        }
+    }
 
+protected:
+    Asura_Container_Handle m_xInterfaceHandle;
+    int &m_iCount;
+    bool m_bRegister;
+};
 
 
 
 
+// match: 0x00B9FD80
+void Asura_AnimationAttachment_ContainerData::RegisterForExternalMovement()
+{
+    if (m_pxClientInstance == NULL || m_pxInterface == NULL) {
 
+        return;
+    }
 
+    Asura_Container_Functor_RegisterForExternalMovement xFunctor(m_pxInterface, m_iNumExternalMovement, true);
+    m_pxInterface->TraverseMeshes(xFunctor);
+}
 
 
 
 
+// match: 0x00BA05A0
+void Asura_AnimationAttachment_ContainerData::UnregisterForExternalMovement()
+{
+    if (m_iNumExternalMovement == 0 || m_pxClientInstance == NULL || m_pxInterface == NULL) {
 
+        return;
+    }
 
+    Asura_Container_Functor_RegisterForExternalMovement xFunctor(m_pxInterface, m_iNumExternalMovement, false);
+    m_pxInterface->TraverseMeshes(xFunctor);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    ASURA_ASSERTF(m_iNumExternalMovement == 0, "Failed to unregister meshes for external movement! (num = %d)", m_iNumExternalMovement);
+}
 
 
 
@@ -2626,26 +2626,26 @@ void Asura_AnimationAttachment_ClientContainerInstance::UnlinkAttachment()
 
     Asura_AnimationAttachment::UnlinkAttachment();
 }
+// match: 0x00BA0D90
+bool Asura_AnimationAttachment_ClientContainerInstance::MoveAttachment(Asura_Animation *pxParentAnimation, const char *pszMarkerName, bool bDeleteWhenUnlinked)
+{
+    if (IsLinked()) {
 
+        Asura_AnimationAttachment::UnlinkAttachment();
+    }
 
+    return Asura_AnimationAttachment::LinkAttachment(pxParentAnimation, pszMarkerName, bDeleteWhenUnlinked);
+}
+// match: 0x00BA0E10
+bool Asura_AnimationAttachment_ClientContainerInstance::MoveAttachment(Asura_Animation *pxParentAnimation, unsigned int uMarkerHash, bool bDeleteWhenUnlinked)
+{
+    if (IsLinked()) {
 
+        Asura_AnimationAttachment::UnlinkAttachment();
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return Asura_AnimationAttachment::LinkAttachment(pxParentAnimation, uMarkerHash, bDeleteWhenUnlinked);
+}
 
 
 
@@ -2666,21 +2666,21 @@ bool Asura_AnimationAttachment_ClientContainerInstance::UpdateCachedPosition(con
 }
 
 
+// match: 0x00BA0FA0
+void Asura_AnimationAttachment_ClientContainerInstance::ApplyLinearImpulseFromMsg(const Asura_Vector_3 &xSourcePos, const Asura_Vector_3 &xDirectionFromMsg, const Asura_Vector_3 &xOffsetFromCentreOfMass, const ApplyForceMsg_ImpulseData &xImpulseData, int iRigidBodyHandle)
+{
+    if (!Asura_Network::IsServer()) {
 
+        ASURA_ASSERT(0, "Only server can call ApplyLinearImpulseFromMsg!");
+        return;
+    }
 
+    if (GetClientContainerInstance()) {
 
-
-
-
-
-
-
-
-
-
-
-
-
+        Asura_Container_ClientFunctor_ApplyImpulse xFunctor(xSourcePos, xDirectionFromMsg, xOffsetFromCentreOfMass, xImpulseData, iRigidBodyHandle);
+        GetClientContainerInstance()->Traverse(xFunctor);
+    }
+}
 
 
 
@@ -2714,47 +2714,47 @@ void Asura_AnimationAttachment_ClientContainerInstance::DebugRenderMarkerPoints(
 
 
 
+// vtable: 0x0191FCDC
+class AnimSearch_Functor : public Asura_Container_ClientFunctor {
+public:
+    // match: 0x00BA16B0
+    AnimSearch_Functor() : m_pxFoundAnim(NULL) { }
+    virtual ~AnimSearch_Functor() { }
+
+    // match: 0x00BA1780
+    virtual void Process(const Asura_ClientContainerInstance *pxEntry)
+    {
+        m_pxFoundAnim = pxEntry->GetAnimation();
+        if (m_pxFoundAnim) {
+
+            SetDone();
+        }
+    }
+    // match: 0x00BA1840
+    const Asura_Animation *GetFoundAnimation() const { return m_pxFoundAnim; }
+protected:
+    const Asura_Animation *m_pxFoundAnim;
+};
 
 
 
 
+// match: 0x00BA14C0
+Asura_Animation *Asura_AnimationAttachment_ClientContainerInstance::GetAttachedAnimation() const
+{
+    AnimSearch_Functor xFunctor;
+
+    const Asura_ClientContainerInstance *pxInstance = GetClientContainerInstance();
+    if (pxInstance) {
+
+        pxInstance->Traverse(xFunctor);
+    }
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return const_cast<Asura_Animation *>(xFunctor.GetFoundAnimation());
+}
 
 
 
