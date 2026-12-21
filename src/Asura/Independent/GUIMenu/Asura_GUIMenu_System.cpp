@@ -813,20 +813,20 @@ void Asura_GUIMenu_System::RenderWidescreenBars()
 
 void Asura_GUIMenu_System::Handle_MenuPageUpdate(unsigned int uButtons)
 {
-    bool bCancelled;
-
-    Asura_GUIMenu_System::UpdateFromList(uButtons);
 
 
-    if (Asura_GUIMenu_System::IsDoingTextInput()) {
 
-        Asura_GUIMenu_System::Platform_UpdateTextInput();
-        bCancelled = Asura_GUIMenu_System::Platform_IsTextInputCancelled();
-        if (!Asura_GUIMenu_System::Platform_IsTextInputFinished()) {
-            if (bCancelled) {
-                Asura_GUIMenu_System::EndTextInput(bCancelled);
 
-            }
+    UpdateFromList(uButtons);
+
+
+    if (IsDoingTextInput()) {
+
+        Platform_UpdateTextInput();
+        bool bCancelled = Platform_IsTextInputCancelled();
+        if (Platform_IsTextInputFinished() || bCancelled) {
+
+            EndTextInput(bCancelled);
         }
     }
 }
@@ -835,23 +835,23 @@ void Asura_GUIMenu_System::Handle_MenuPageUpdate(unsigned int uButtons)
 
 void Asura_GUIMenu_System::EndTextInput(bool bCancelled)
 {
-    unsigned int uTextInputID;
-    Asura_GUIMenu_Root *pxCaller;
-    Asura_GUIMenu_System::Platform_EndTextInput();
-    uTextInputID = Asura_GUIMenu_System::s_uTextInputID;
-    Asura_GUIMenu_System::s_uTextInputID = 0u;
+    Platform_EndTextInput();
 
 
-    pxCaller = Asura_GUIMenu_System::FindRootObjectByID(uTextInputID);
+
+
+    unsigned int uTextInputID = s_uTextInputID;
+    s_uTextInputID = 0u;
+
+
+    Asura_GUIMenu_Root *pxCaller = FindRootObjectByID(uTextInputID);
     ASURA_ASSERT(pxCaller, "failed to find GUIMenu object");
     if (pxCaller != NULL) {
 
         pxCaller->TextInputEnded(bCancelled);
     }
 }
-
 // match: 0x00FB2570
-
 unsigned int Asura_GUIMenu_System::Handle_ControllerInput()
 {
     float fVAxisValue;
@@ -1051,29 +1051,29 @@ void Asura_GUIMenu_System::UpdateAction(unsigned int &uCurrentAction, Asura_GUIM
 
 bool Asura_GUIMenu_System::IsActionRequested(Asura_GUIMenu_System::MenuControls eMapping)
 {
-    // pdbx: partial lift (7 of 25 instructions unrecognised)
-    bool bRetVal;
-    bRetVal = false;
-    if (Asura_GUIMenu_System::s_bControlMapOnStack && Asura_GUIMenu_System::s_pxMenuControlMaps != NULL) {
-        // unrec +0x0050: fxch st(1)
-        // unrec +0x0052: fucompi st(1)
-        // unrec +0x0054: fstp st(0)
-        // unrec +0x0056: lahf
-        // unrec +0x0057: test ah, 0x44
-        // unrec +0x005A: jnp 0xfb2af8
-        // unrec +0x0066: jmp 0xfb2b02
-        return false;
+    bool bRetVal = false;
+
+    if (s_bControlMapOnStack && s_pxMenuControlMaps != NULL) {
+
+        return s_pxMenuControlMaps[s_uControlMapIndexInUse].GetValue(eMapping) != 0.0f;
     }
+
     return bRetVal;
 }
+
 // match: 0x00FB2B50
 
 void Asura_GUIMenu_System::RegisterControlEntry(unsigned int uControllerIndex, Asura_GUIMenu_System::MenuControls eControl, int iKeyID, Asura_ControlMapping::KeyHoldType eHoldType, char *pcName)
 {
-    if (Asura_GUIMenu_System::s_pxMenuControlMaps != NULL) {
+    if (s_pxMenuControlMaps != NULL) {
+
         ASURA_ASSERT(uControllerIndex < Platform_GetNumControlMaps(), "Asura_GUIMenu_System::RegisterControlEntry - Attempting to add a mapping for a controller index thats not supported.");
-        if (uControllerIndex < Asura_GUIMenu_System::Platform_GetNumControlMaps()) {
-            Asura_GUIMenu_System::s_pxMenuControlMaps[uControllerIndex].AddKeyMapping(eControl, iKeyID, eHoldType);
+        if (uControllerIndex < Platform_GetNumControlMaps()) {
+
+            s_pxMenuControlMaps[uControllerIndex].AddKeyMapping(eControl, iKeyID, eHoldType);
+
+
+
 
 
 
