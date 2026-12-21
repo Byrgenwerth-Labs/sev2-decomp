@@ -13,7 +13,7 @@
 #include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
-
+#include "Entity/Sniper2_Entity_Classification.h"
 
 
 
@@ -49,7 +49,7 @@ Asura_Hashed_List<Sniper2_ServerVehicle_ArmouredCar> Sniper2_ServerVehicle_Armou
 
 // match: 0x015F4480
 Sniper2_ServerVehicle_ArmouredCar::Sniper2_ServerVehicle_ArmouredCar(unsigned short usClassification, unsigned int uGUID)
-    : Asura_Entity_Server(usClassification, uGUID), Asura_ServerEntity_PhysicalObject(usClassification, 999u), PARENT(usClassification, uGUID), m_pxInventorySystem(NULL), m_uMainGunWeaponBP(0u), m_uSecondaryGunWeaponBP(0u), m_fMovementAngle(0.0f)
+    : Asura_Entity_Server(usClassification, uGUID), Asura_ServerEntity_PhysicalObject(usClassification, ASURA_GUID_UNREGISTERED), PARENT(usClassification, uGUID), m_pxInventorySystem(NULL), m_uMainGunWeaponBP(0u), m_uSecondaryGunWeaponBP(0u), m_fMovementAngle(0.0f)
     , m_xTargetTurnDirection(Asura_Maths::ZeroVector3), m_xTurretAimDir(Asura_Maths::ZeroVector3), m_xAimDirection(Asura_Maths::ZeroVector3), m_fTimeToPlayTurretAnimUntil(0.0f), m_bTurretAnimDirectionIsLeft(false)
 {
     s_xList.AddToList(this, true);
@@ -67,8 +67,8 @@ Sniper2_ServerVehicle_ArmouredCar::~Sniper2_ServerVehicle_ArmouredCar()
 void Sniper2_ServerVehicle_ArmouredCar::MakeClientUpdateMessage()
 {
     Sniper2_Message_ArmouredCar_ClientUpdate xData;
-    Asura_Message *pxMsg;
-    pxMsg = Asura_Network::CreateMessage(ASURA_MSG_CLIENTUPDATE, sizeof(Sniper2_Message_ArmouredCar_ClientUpdate), GetClassification(), &xData);
+
+    Asura_Message *pxMsg = Asura_Network::CreateMessage(ASURA_MSG_CLIENTUPDATE, sizeof(Sniper2_Message_ArmouredCar_ClientUpdate), GetClassification(), &xData);
 
     if (pxMsg == NULL) {
 
@@ -84,7 +84,7 @@ void Sniper2_ServerVehicle_ArmouredCar::MakeClientUpdateMessage()
 // match: 0x015F4B20
 Asura_Entity *Sniper2_ServerVehicle_ArmouredCar::Create(unsigned int uGUID)
 {
-    Sniper2_ServerVehicle_ArmouredCar *pxTruck = new Sniper2_ServerVehicle_ArmouredCar(32798, uGUID);
+    Sniper2_ServerVehicle_ArmouredCar *pxTruck = new Sniper2_ServerVehicle_ArmouredCar(SNIPER2_ENTITYCLASS_ARMOUREDCAR, uGUID);
 
     pxTruck->CreateAndInitialiseBrain();
 
@@ -257,12 +257,12 @@ unsigned int Sniper2_ServerVehicle_ArmouredCar::GetCapHash(unsigned int uIndex) 
 
         switch (uIndex)
         {
-        case 0: return pxClientCar->GetAttachmentID(5); break;
-        case 1: return pxClientCar->GetAttachmentID(6); break;
-        case 2: return pxClientCar->GetAttachmentID(7); break;
-        case 3: return pxClientCar->GetAttachmentID(8); break;
-        case 4: return pxClientCar->GetAttachmentID(10); break;
-        case 5: return pxClientCar->GetAttachmentID(12); break;
+        case 0: return pxClientCar->GetAttachmentID(Sniper2_ClientVehicle_ArmouredCar::ARMOURED_CAR_ATTACHMENT_FUELCAP_FRONT_1); break;
+        case 1: return pxClientCar->GetAttachmentID(Sniper2_ClientVehicle_ArmouredCar::ARMOURED_CAR_ATTACHMENT_FUELCAP_FRONT_2); break;
+        case 2: return pxClientCar->GetAttachmentID(Sniper2_ClientVehicle_ArmouredCar::ARMOURED_CAR_ATTACHMENT_FUELCAP_FRONT_3); break;
+        case 3: return pxClientCar->GetAttachmentID(Sniper2_ClientVehicle_ArmouredCar::ARMOURED_CAR_ATTACHMENT_FUELCAP_FRONT_4); break;
+        case 4: return pxClientCar->GetAttachmentID(Sniper2_ClientVehicle_ArmouredCar::ARMOURED_CAR_ATTACHMENT_FUELCAP_BACK_LEFT); break;
+        case 5: return pxClientCar->GetAttachmentID(Sniper2_ClientVehicle_ArmouredCar::ARMOURED_CAR_ATTACHMENT_FUELCAP_BACK_RIGHT); break;
         default: return 0;
         }
     }
@@ -300,8 +300,8 @@ void Sniper2_ServerVehicle_ArmouredCar::OnEntityDeactivate()
 bool Sniper2_ServerVehicle_ArmouredCar::HandleMessage(const Asura_Message *pxMessage)
 {
     switch (pxMessage->GetMsgID()) {
-    case 32835:
-    case 32836:
+    case SNIPER2_MSGID_ITEM_BEGIN_USING:
+    case SNIPER2_MSGID_ITEM_BEGIN_IDLING:
         {
 
             if (m_pxInventorySystem != NULL) {

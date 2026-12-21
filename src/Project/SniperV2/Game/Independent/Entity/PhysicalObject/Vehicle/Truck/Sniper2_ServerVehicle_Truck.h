@@ -9,7 +9,7 @@ class Asura_Message;
 class Asura_Vector_3;
 class Sniper2_EntityDamage_RequestVictim;
 
-// pdbx: 0x24833, 528 bytes, vtable 0x019E9D20
+// vtable: 0x019E9D20
 class Sniper2_ServerVehicle_Truck : public Sniper2_ServerEntity_Vehicle {
 public:
     enum {
