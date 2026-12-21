@@ -626,9 +626,9 @@ void Sniper2_Actor_Camera::SetDirectionToOrientTo(const Asura_Vector_3 &xDirecti
     Asura_Maths::OrientationFromDirection(xOri, xDirection);
     Asura_Euler_3 xOriEuler;
     xOriEuler.FromMatrix(xOri);
-    m_xMoveCamEuler.x = xOriEuler.x;
-    m_xMoveCamEuler.y = xOriEuler.y;
-    m_xMoveCamEuler.z = xOriEuler.z;
+    m_xMoveCamEuler = xOriEuler;
+
+
 } // pdbx: the closing brace's line entry is line 617
 // pdbx: overlap: the first line entry of Sniper2_Actor_Camera::SetZoomScale is line 620, but line 636 is the first free one
 // match: 0x01766850
@@ -949,7 +949,7 @@ void Sniper2_Actor_Camera::UpdateThirdPerson(const Sniper2_ClientEntity_Actor &x
     float fFOVScale;
     float fMaxAdjustFOV;
     // unrec +0x0026: mov ecx, dword ptr [eax + 4]
-    Asura_Euler_3 xFlattenedEuler(xOwnerActor.GetCurrentOrientation().Heading(), 0.0f, 0.0f);
+    Asura_Euler_3 xFlattenedEuler(0.0f, xOwnerActor.GetCurrentOrientation().Heading(), 0.0f);
 
 
 
@@ -1442,7 +1442,7 @@ float Sniper2_Actor_Camera::GetZoomFromScale()
         fZoomScale = pxZoomCurve->GetValueAtTime(fZoomScale);
     }
     fZoomBoost = Sniper2_Actor_HeartRateHandler::GetEmptyLungZoomBoost();
-    return ((1.0f - fZoomScale) * (m_fMinZoom - m_fMaxZoom) + m_fMaxZoom) * fZoomBoost;
+    return ((m_fMinZoom - m_fMaxZoom) * (1.0f - fZoomScale) + m_fMaxZoom) * fZoomBoost;
 } // pdbx: the closing brace's line entry is line 1396
 // pdbx: overlap: the first line entry of Sniper2_Actor_Camera::UpdateScopePinchFOV is line 1399, but line 1450 is the first free one
 // match: 0x0176AB80
@@ -2102,8 +2102,8 @@ void Sniper2_Actor_Camera::InterpolatePosition(const Asura_Vector_3 &xCollisionP
 {
     bool bCamToDesired;
     float fRate;
-    float fInterp;
     float fDesiredDist;
+    float fInterp;
     bCamToDesired = false;
     fRate = 0.0f;
     fDesiredDist = (xCollisionPoint - xDesiredOffsetPos).Magnitude();
@@ -2138,72 +2138,38 @@ void Sniper2_Actor_Camera::InterpolatePosition(const Asura_Vector_3 &xCollisionP
 // Sniper2_Actor_Camera::SetScopePinchFOVAngleAndTime
 void Sniper2_Actor_Camera::SetScopePinchFOVAngleAndTime(const float fPinchFOVAngle, const float fPinchFOVTime)
 {
-    static unsigned char ucIgnore;
     m_fPinchFOVStoredOldFOV = m_fCameraFOV;
     m_fPinchFOVAngle = Asura_Maths::DegToRad(fPinchFOVAngle);
-    m_fPinchFOVTimer = fPinchFOVTime;
-    m_fPinchFOVTime = fPinchFOVTime;
-    AsuraAssert_CheckForInitialise();
-    if (ucIgnore != g_ucAssertIgnoreCounter && m_fPinchFOVTime < 0.0f) {
-        if (Asura_AssertFired("c:\\sourcecode\\asura_root\\project\\sniperv2\\game\\independent\\camera\\sniper2_actor_camera.cpp", 2089 + 5, "m_fPinchFOVTime >= 0.0f", "Sniper2_Actor_Camera::SetScopePinchFOVAngleAndTime - Scope FOV Pinch Time should be greater than zero, check BP's", &ucIgnore)) {
-        }
-    }
+    m_fPinchFOVTime = m_fPinchFOVTimer = fPinchFOVTime;
+
+    ASURA_ASSERT(m_fPinchFOVTime >= 0.0f, "Sniper2_Actor_Camera::SetScopePinchFOVAngleAndTime - Scope FOV Pinch Time should be greater than zero, check BP's");
 } // pdbx: the closing brace's line entry is line 2095
 // pdbx: overlap: the first line entry of Sniper2_Actor_Camera::GetFirstPersonCameraOffset is line 2099, but line 2155 is the first free one
 // match: 0x0176D9A0
 // Sniper2_Actor_Camera::GetFirstPersonCameraOffset
 const Asura_Vector_3 Sniper2_Actor_Camera::GetFirstPersonCameraOffset(const Sniper2_ClientEntity_Actor &xActor) const
 {
-    if (!xActor.IsCrouching()) {
-        if (xActor.IsInCover(false)) {
-            if (xActor.IsEmergedFromCover()) {
-                return m_xCameraOffsetFPCrouching;
-            }
-        }
-        if (xActor.IsProned()) {
-            return m_xCameraOffsetFPProne;
-        }
+    if (xActor.IsCrouching() || (xActor.IsInCover(false) && xActor.IsEmergedFromCover())) {
+        return m_xCameraOffsetFPCrouching;
+    } else if (xActor.IsProned()) {
+        return m_xCameraOffsetFPProne;
+    } else {
+        return m_xCameraOffsetFPStanding;
     }
-    return m_xCameraOffsetFPStanding;
+
 } // pdbx: the closing brace's line entry is line 2112
 // pdbx: overlap: the first line entry of Sniper2_Actor_Camera::GetAudioListenerPositionOverride is line 2116, but line 2172 is the first free one
 // match: 0x0176DAC0
 // Sniper2_Actor_Camera::GetAudioListenerPositionOverride
 bool Sniper2_Actor_Camera::GetAudioListenerPositionOverride(Asura_Vector_3 *pxListenerPos) const
 {
-    // pdbx: partial lift (25 of 82 instructions unrecognised)
-    const Sniper2_ClientEntity_Actor *pxOwnerActor;
-    Asura_Euler_3 xFlattenedEuler;
     if (m_eCurrentMode != FIRST_PERSON_CAM) {
-        pxOwnerActor = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
+        const Sniper2_ClientEntity_Actor *pxOwnerActor = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
         if (pxOwnerActor != NULL) {
-            // unrec +0x0055: mov ecx, dword ptr [eax + 4]
-            // unrec +0x0058: mov edx, dword ptr [ecx + 8]
-            // unrec +0x005E: mov ecx, dword ptr [eax + 4]
-            // unrec +0x0061: mov eax, dword ptr [ecx + 8]
-            // unrec +0x0067: lea ecx, [ecx + eax + 4]
-            // unrec +0x006E: mov edx, dword ptr [eax + edx + 4]
-            // unrec +0x0074: mov eax, dword ptr [edx + 8]
-            // unrec +0x0077: call eax
-            // unrec +0x0080: mov ecx, eax
-            // unrec +0x0082: call 0xaeef1e
-            // unrec +0x0087: push ecx
-            // unrec +0x0088: fstp dword ptr [esp]
-            // unrec +0x0094: call 0xadf302
+            Asura_Euler_3 xFlattenedEuler(0.0f, pxOwnerActor->GetCurrentOrientation().Heading(), 0.0f);
             Asura_Matrix_3x3 xActorOri;
             xFlattenedEuler.ToMatrix(xActorOri);
-            // unrec +0x00B0: mov ecx, dword ptr [eax + 4]
-            // unrec +0x00B3: mov edx, dword ptr [ecx + 8]
-            // unrec +0x00B9: mov ecx, dword ptr [eax + 4]
-            // unrec +0x00BC: mov eax, dword ptr [ecx + 8]
-            // unrec +0x00C2: lea ecx, [ecx + eax + 4]
-            // unrec +0x00C9: mov edx, dword ptr [eax + edx + 4]
-            // unrec +0x00CF: mov eax, dword ptr [edx + 4]
-            // unrec +0x00D2: call eax
-            // unrec +0x00DB: push eax
-            // unrec +0x010A: call 0xaf58b9
-            // unrec +0x010F: push eax
-            // unrec +0x0113: call 0xae681e
+            *pxListenerPos = GetFirstPersonCameraOffset(*pxOwnerActor) * xActorOri + pxOwnerActor->GetCurrentPosition();
             return true;
         }
     }
@@ -2214,11 +2180,11 @@ bool Sniper2_Actor_Camera::GetAudioListenerPositionOverride(Asura_Vector_3 *pxLi
 // Sniper2_Actor_Camera::GetCameraNearClipOverride
 bool Sniper2_Actor_Camera::GetCameraNearClipOverride(float *pfNearClip) const
 {
-    float fLerp;
+
     if (m_eCurrentMode == FIRST_PERSON_CAM && !m_bInTransition) {
         Asura_Collision_Box xTestBox(-dvs_fSniper2_NearClipSafety_HalfWidth, dvs_fSniper2_NearClipSafety_HalfWidth, -dvs_fSniper2_NearClipSafety_HalfHeight, dvs_fSniper2_NearClipSafety_HalfHeight, 0.0f, dvs_fSniper2_NearClipSafety_Depth);
         if (Asura_Physics_System::CanPlaceObjectAt(m_xCameraPosition, m_xCameraOrientation, xTestBox, 2, -1, 65535, false, false)) {
-            fLerp = Asura_Maths::ClampToRange<float>((m_fCurrentZoom - m_fMinZoom) / (m_fMaxZoom - m_fMinZoom), 0.0f, 1.0f);
+            const float fLerp = Asura_Maths::ClampToRange<float>((m_fCurrentZoom - m_fMinZoom) / (m_fMaxZoom - m_fMinZoom), 0.0f, 1.0f);
             *pfNearClip = Asura_Maths::Lerp(dbg_fNearClipAtMinZoom, dbg_fNearClipAtMaxZoom, fLerp);
             return true;
         }
@@ -2254,13 +2220,13 @@ bool Sniper2_Actor_Camera::Cmd_SetCameraGuid(unsigned int uGuid, bool bInterroga
 // Sniper2_Actor_Camera::Cmd_UseRemoteCamera
 bool Sniper2_Actor_Camera::Cmd_UseRemoteCamera(bool bActivate, bool bInterrogate, bool bHelp)
 {
-    // pdbx: partial lift (7 of 72 instructions unrecognised)
     Sniper2_ClientEntity_Actor *pxPlayerPuppet;
     Sniper2_Actor_Camera *pxActorCamera;
     bool bRemoteCameraActive;
     unsigned int uGuid;
-    Sniper2_ClientEntity_PlayerInfo *pxOtherPlayerInfo;
     unsigned int uOtherPlayerGuid;
+    Sniper2_ClientEntity_PlayerInfo *pxOtherPlayerInfo;
+
     if (bHelp) {
         Asura_CommandConsole::PrintRaw(L"Set the remote camera active/inactive");
     } else {
@@ -2298,7 +2264,7 @@ bool Sniper2_Actor_Camera::Cmd_UseRemoteCamera(bool bActivate, bool bInterrogate
 // Sniper2_Actor_Camera::SetFollowGuid
 void Sniper2_Actor_Camera::SetFollowGuid(unsigned int uGuid, bool bFollowLookDirection)
 {
-    // pdbx: partial lift (5 of 61 instructions unrecognised)
+
     Sniper2_ClientEntity_Actor *pxPlayerPuppet;
     Sniper2_Actor_Camera *pxActorCamera;
     bool bShouldFollowActor;
@@ -2310,12 +2276,12 @@ void Sniper2_Actor_Camera::SetFollowGuid(unsigned int uGuid, bool bFollowLookDir
         if (uGuid != 999u) {
             return;
         } else {
-            // unrec +0x0054: mov ecx, dword ptr [eax + 4]
-            // unrec +0x0057: mov edx, dword ptr [ecx + 4]
-            // unrec +0x005D: lea ecx, [eax + edx + 4]
-            // unrec +0x0061: call 0xb249d4
-            // unrec +0x0066: mov dword ptr [ebp + 8], eax
+
+            uGuid = pxPlayerPuppet->GetGuid();
             bFollowLookDirection = false;
+
+
+
         }
     }
     pxActorCamera = pxPlayerPuppet->GetActorCamera();
