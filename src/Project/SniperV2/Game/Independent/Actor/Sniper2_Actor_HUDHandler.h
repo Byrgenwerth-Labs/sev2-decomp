@@ -455,3 +455,11 @@ private:
 
 // match: 0x016746F0
 inline bool Sniper2_Actor_HUDHandler::ShouldDisplayAwarenessMeter() { return s_bShowAwareness; }
+
+// match: 0x0143D050
+inline void Sniper2_Actor_HUDHandler::AllowPulseOfCurrentNoise()
+{
+    if (Sniper2_Actor_HUDHandler::s_pxHUDHandler != NULL) {
+        Sniper2_Actor_HUDHandler::s_bPulseCurrentNoise = true;
+    }
+}

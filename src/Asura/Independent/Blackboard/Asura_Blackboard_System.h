@@ -15,7 +15,7 @@ template <typename T> class Asura_TemplateHashTree;
 class Axon_Behaviour;
 class Axon_BehaviourParams;
 
-// pdbx: 0x173D, 4 bytes, vtable 0x019C7084
+// vtable: 0x019C7084
 class Asura_Blackboard_System {
 public:
     static void Initialise();

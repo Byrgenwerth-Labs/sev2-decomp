@@ -28,3 +28,12 @@ public:
     static void SetEmergeCharacterHeightLowCover(float fChestHeight);
     static Asura_Entity *Create(unsigned int uGuid);
 };
+
+// match: 0x0143B470
+inline void Sniper2_ServerNode_Coverpoint::SetCharacterHeightHighCover(float fChestHeight) { Asura_ServerNode_Coverpoint::s_fCharacterHeightForHighCover = fChestHeight; }
+
+// match: 0x0143B4B0
+inline void Sniper2_ServerNode_Coverpoint::SetCharacterHeightLowCover(float fChestHeight) { Asura_ServerNode_Coverpoint::s_fCharacterHeightForLowCover = fChestHeight; }
+
+// match: 0x0143B4F0
+inline void Sniper2_ServerNode_Coverpoint::SetEmergeCharacterHeightLowCover(float fChestHeight) { Asura_ServerNode_Coverpoint::s_fCharacterEmergeHeightForLowCover = fChestHeight; }

@@ -566,7 +566,7 @@ public:
     }
 
     // match: 0x010CBE60
-    bool PushFront(const DataType &xData)
+    bool PushFront(typename Asura_ListArgument<T>::Type xData)
     {
         NodeBaseType *pxNewNode = InsertBetweenNodes(&m_xFrontSentinel, m_xFrontSentinel.GetNext(), xData);
 

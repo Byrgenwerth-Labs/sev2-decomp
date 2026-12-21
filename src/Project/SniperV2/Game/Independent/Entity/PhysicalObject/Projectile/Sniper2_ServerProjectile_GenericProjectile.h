@@ -72,3 +72,6 @@ private:
 
 // match: 0x015C34D0
 inline unsigned int Sniper2_ServerProjectile_GenericProjectile::GetTargetGuid() const { return m_uTargetGuid; }
+
+// match: 0x0143D140
+inline Sniper2_ServerProjectile_GenericProjectile *Sniper2_ServerProjectile_GenericProjectile::FindEntity(const unsigned int uGuid) { return Sniper2_ServerProjectile_GenericProjectile::s_xList.FindEntity(uGuid, true); }

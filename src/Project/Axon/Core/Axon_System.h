@@ -11,6 +11,7 @@ class Axon_Brain;
 class Axon_Move_Registry;
 class Axon_Sound_Registry;
 
+// vtable: 0x019C6EB8
 class Axon_System {
 public:
     static void Initialise();
@@ -95,6 +96,18 @@ private:
     static bool s_bRenderScheduler;
     static Asura_Vector_2 s_xTextPosition;
 };
+
+// match: 0x0143A860
+inline Axon_System::Axon_System() { }
+
+// match: 0x0143A920
+inline Axon_System::~Axon_System() { }
+
+// match: 0x0143ACD0
+inline Asura_Scheduler &Axon_System::GetBehaviourUpdateScheduler() { return Axon_System::s_xBehaviourUpdateScheduler; }
+
+// match: 0x0143AD10
+inline Asura_Scheduler &Axon_System::GetKnowledgeUpdateScheduler() { return Axon_System::s_xKnowledgeUpdateScheduler; }
 
 // vtable: 0x019C6A34
 // pdbx: 0x3B9C, 8 bytes, vtable 0x019C6A34
