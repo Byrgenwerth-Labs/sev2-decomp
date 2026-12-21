@@ -200,148 +200,197 @@ Sniper2_Actor_Camera::Sniper2_Actor_Camera(unsigned int uOwnerGuid)
 
 
     Asura_Blueprint *pxCameraBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(0xC53E9AE1, 0xAE79C325);
-    if (pxCameraBlueprint != NULL) {
+    if (pxCameraBlueprint != NULL)
+    {
         m_fHeightInterpRate = pxCameraBlueprint->GetParameterAsFloat(0x4C59DCE, 5.0f);
         m_fCollisionInterpInRate = pxCameraBlueprint->GetParameterAsFloat(0xF5DED538, 9.0f);
         m_fCollisionInterpOutRate = pxCameraBlueprint->GetParameterAsFloat(0x32697FD5, 1.0f);
+
         m_xCollisionPointCrouching.x = pxCameraBlueprint->GetParameterAsFloat(0x290F8A42, 0.0f);
         m_xCollisionPointCrouching.y = pxCameraBlueprint->GetParameterAsFloat(0xBDF43D03, -1.60000002f);
         m_xCollisionPointCrouching.z = pxCameraBlueprint->GetParameterAsFloat(0x52D8EFC4, 0.0f);
+
         m_xCollisionPointCrouchMoving.x = pxCameraBlueprint->GetParameterAsFloat(0x8F28D2CE, m_xCollisionPointCrouching.x);
         m_xCollisionPointCrouchMoving.y = pxCameraBlueprint->GetParameterAsFloat(0xE9043D0F, m_xCollisionPointCrouching.y);
         m_xCollisionPointCrouchMoving.z = pxCameraBlueprint->GetParameterAsFloat(0x42DFA750, m_xCollisionPointCrouching.z);
+
         m_xCollisionPointStanding.x = pxCameraBlueprint->GetParameterAsFloat(0x6DD38EB2, 0.0f);
         m_xCollisionPointStanding.y = pxCameraBlueprint->GetParameterAsFloat(0x621CFFD1, -2.0f);
         m_xCollisionPointStanding.z = pxCameraBlueprint->GetParameterAsFloat(0x566670F0, 0.0f);
+
         m_xCollisionPointProne.x = pxCameraBlueprint->GetParameterAsFloat(0x834D0FA6, 0.0f);
         m_xCollisionPointProne.y = pxCameraBlueprint->GetParameterAsFloat(0xEB2E3C85, -0.5f);
         m_xCollisionPointProne.z = pxCameraBlueprint->GetParameterAsFloat(0x530F6964, 0.0f);
+
         m_xCollisionPointIncapacitated.x = pxCameraBlueprint->GetParameterAsFloat(0x78FBC746, 0.0f);
         m_xCollisionPointIncapacitated.y = pxCameraBlueprint->GetParameterAsFloat(0xD2D73187, -1.60000002f);
         m_xCollisionPointIncapacitated.z = pxCameraBlueprint->GetParameterAsFloat(0x2CB29BC8, 0.0f);
+
         m_xCollisionPointMounted.x = pxCameraBlueprint->GetParameterAsFloat(0x42D86F52, 0.0f);
         m_xCollisionPointMounted.y = pxCameraBlueprint->GetParameterAsFloat(0xD71CDE53, -1.60000002f);
         m_xCollisionPointMounted.z = pxCameraBlueprint->GetParameterAsFloat(0x6B614D54, 0.0f);
+
         m_xPivotOffsetCrouching.x = pxCameraBlueprint->GetParameterAsFloat(0xDD43A362, 0.0f);
         m_xPivotOffsetCrouching.y = pxCameraBlueprint->GetParameterAsFloat(0x72285623, 0.0f);
         m_xPivotOffsetCrouching.z = pxCameraBlueprint->GetParameterAsFloat(0x70D08E4, 0.0f);
+
         m_xPivotOffsetStanding.x = pxCameraBlueprint->GetParameterAsFloat(0x8427D192, 0.0f);
         m_xPivotOffsetStanding.y = pxCameraBlueprint->GetParameterAsFloat(0x787142B1, 0.0f);
         m_xPivotOffsetStanding.z = pxCameraBlueprint->GetParameterAsFloat(0x6CBAB3D0, 0.0f);
+
         m_xPivotOffsetProne.x = pxCameraBlueprint->GetParameterAsFloat(0xD948A86, 0.0f);
         m_xPivotOffsetProne.y = pxCameraBlueprint->GetParameterAsFloat(0x7575B765, -0.5f);
         m_xPivotOffsetProne.z = pxCameraBlueprint->GetParameterAsFloat(0xDD56E444, 0.0f);
+
         m_xPivotOffsetCover.x = pxCameraBlueprint->GetParameterAsFloat(0x41C83431, 0.0f);
         m_xPivotOffsetCover.y = pxCameraBlueprint->GetParameterAsFloat(0x76AE6F72, -1.60000002f);
         m_xPivotOffsetCover.z = pxCameraBlueprint->GetParameterAsFloat(0xAB94AAB3, 0.0f);
+
         m_xPivotOffsetPeeking.x = pxCameraBlueprint->GetParameterAsFloat(0x8E3F8EA1, 0.0f);
         m_xPivotOffsetPeeking.y = pxCameraBlueprint->GetParameterAsFloat(0x2283FDA2, -2.5999999f);
         m_xPivotOffsetPeeking.z = pxCameraBlueprint->GetParameterAsFloat(0xB6C86CA3, 0.0f);
+
         m_xPivotOffsetMounted.x = pxCameraBlueprint->GetParameterAsFloat(0x1805072, 0.0f);
         m_xPivotOffsetMounted.y = pxCameraBlueprint->GetParameterAsFloat(0x95C4BF73, -2.5999999f);
         m_xPivotOffsetMounted.z = pxCameraBlueprint->GetParameterAsFloat(0x2A092E74, 0.0f);
+
         m_xPivotOffsetADSCrouching.x = pxCameraBlueprint->GetParameterAsFloat(0xC8ADD6F2, 0.0f);
         m_xPivotOffsetADSCrouching.y = pxCameraBlueprint->GetParameterAsFloat(0x22894133, -1.70000005f);
         m_xPivotOffsetADSCrouching.z = pxCameraBlueprint->GetParameterAsFloat(0x7C64AB74, 0.0f);
+
         m_xPivotOffsetADSStanding.x = pxCameraBlueprint->GetParameterAsFloat(0xFE0EC02, 0.0f);
         m_xPivotOffsetADSStanding.y = pxCameraBlueprint->GetParameterAsFloat(0xF1BEB5A1, -1.70000005f);
         m_xPivotOffsetADSStanding.z = pxCameraBlueprint->GetParameterAsFloat(0xD39C7F40, 0.0f);
+
         m_xPivotOffsetADSProne.x = pxCameraBlueprint->GetParameterAsFloat(0x49B3252E, 0.0f);
         m_xPivotOffsetADSProne.y = pxCameraBlueprint->GetParameterAsFloat(0xDE97D7EF, -1.70000005f);
         m_xPivotOffsetADSProne.z = pxCameraBlueprint->GetParameterAsFloat(0x737C8AB0, 0.0f);
+
         m_xPivotOffsetIncapacitated.x = pxCameraBlueprint->GetParameterAsFloat(0x553E5066, 0.0f);
         m_xPivotOffsetIncapacitated.y = pxCameraBlueprint->GetParameterAsFloat(0xAF19BAA7, -1.0f);
         m_xPivotOffsetIncapacitated.z = pxCameraBlueprint->GetParameterAsFloat(0x8F524E8, 0.0f);
+
         m_xPivotOffsetThrow.x = pxCameraBlueprint->GetParameterAsFloat(0x42B48760, m_xPivotOffsetThrow.x);
         m_xPivotOffsetThrow.y = pxCameraBlueprint->GetParameterAsFloat(0x779AC2A1, m_xPivotOffsetThrow.y);
         m_xPivotOffsetThrow.z = pxCameraBlueprint->GetParameterAsFloat(0xAC80FDE2, m_xPivotOffsetThrow.z);
+
         m_xPivotOffsetThrowCrouch.x = pxCameraBlueprint->GetParameterAsFloat(0xA184A7A, m_xPivotOffsetThrowCrouch.x);
         m_xPivotOffsetThrowCrouch.y = pxCameraBlueprint->GetParameterAsFloat(0xEBF61419, m_xPivotOffsetThrowCrouch.y);
         m_xPivotOffsetThrowCrouch.z = pxCameraBlueprint->GetParameterAsFloat(0xCDD3DDB8, m_xPivotOffsetThrowCrouch.z);
+
         m_xPivotOffsetThrowProne.x = pxCameraBlueprint->GetParameterAsFloat(0xE8445C64, m_xPivotOffsetThrowProne.x);
         m_xPivotOffsetThrowProne.y = pxCameraBlueprint->GetParameterAsFloat(0xD6C762E5, m_xPivotOffsetThrowProne.y);
         m_xPivotOffsetThrowProne.z = pxCameraBlueprint->GetParameterAsFloat(0xC54A6966, m_xPivotOffsetThrowProne.z);
+
         m_xCameraOffsetCrouching.x = pxCameraBlueprint->GetParameterAsFloat(0x66E242BE, 0.5f);
         m_xCameraOffsetCrouching.y = pxCameraBlueprint->GetParameterAsFloat(0x4874209D, -1.29999995f);
         m_xCameraOffsetCrouching.z = pxCameraBlueprint->GetParameterAsFloat(0x2A05FE7C, -2.5f);
+
         m_xCameraOffsetCrouchMoving.x = pxCameraBlueprint->GetParameterAsFloat(0xBBB2ED4A, 0.5f);
         m_xCameraOffsetCrouchMoving.y = pxCameraBlueprint->GetParameterAsFloat(0xA354C3A9, -1.29999995f);
         m_xCameraOffsetCrouchMoving.z = pxCameraBlueprint->GetParameterAsFloat(0x8AF69A08, -2.5f);
+
         m_xCameraOffsetStanding.x = pxCameraBlueprint->GetParameterAsFloat(0x4EC9D6B6, 0.5f);
         m_xCameraOffsetStanding.y = pxCameraBlueprint->GetParameterAsFloat(0xA8A540F7, -1.70000005f);
         m_xCameraOffsetStanding.z = pxCameraBlueprint->GetParameterAsFloat(0x280AB38, -2.5f);
+
         m_xCameraOffsetProne.x = pxCameraBlueprint->GetParameterAsFloat(0x6E7D88AA, 0.5f);
         m_xCameraOffsetProne.y = pxCameraBlueprint->GetParameterAsFloat(0x5D008F2B, -0.75f);
         m_xCameraOffsetProne.z = pxCameraBlueprint->GetParameterAsFloat(0x4B8395AC, -2.5f);
+
         m_xCameraOffsetCover.x = pxCameraBlueprint->GetParameterAsFloat(0x7674E18D, 0.0f);
         m_xCameraOffsetCover.y = pxCameraBlueprint->GetParameterAsFloat(0x7E2686EC, -1.70000005f);
         m_xCameraOffsetCover.z = pxCameraBlueprint->GetParameterAsFloat(0x85D82C4B, -3.0f);
+
         m_xCameraOffsetPeeking.x = pxCameraBlueprint->GetParameterAsFloat(0x4A7654FD, 0.0f);
         m_xCameraOffsetPeeking.y = pxCameraBlueprint->GetParameterAsFloat(0x2C541E9C, -2.5999999f);
         m_xCameraOffsetPeeking.z = pxCameraBlueprint->GetParameterAsFloat(0xE31E83B, 0.0f);
+
         m_xCameraOffsetMounted.x = pxCameraBlueprint->GetParameterAsFloat(0xBDB716CE, 0.0f);
         m_xCameraOffsetMounted.y = pxCameraBlueprint->GetParameterAsFloat(0x9F94E06D, -2.5999999f);
         m_xCameraOffsetMounted.z = pxCameraBlueprint->GetParameterAsFloat(0x8172AA0C, 0.0f);
+
         m_xCameraOffsetADSCrouching.x = pxCameraBlueprint->GetParameterAsFloat(0x18F5684E, 0.0f);
         m_xCameraOffsetADSCrouching.y = pxCameraBlueprint->GetParameterAsFloat(0x973EAD, -1.70000005f);
         m_xCameraOffsetADSCrouching.z = pxCameraBlueprint->GetParameterAsFloat(0xE839150C, 0.0f);
+
         m_xCameraOffsetADSEmergedLeft.x = pxCameraBlueprint->GetParameterAsFloat(0x49978CD0, -m_xCameraOffsetADSCrouching.x);
         m_xCameraOffsetADSEmergedLeft.y = pxCameraBlueprint->GetParameterAsFloat(0x93C92611, m_xCameraOffsetADSCrouching.y);
         m_xCameraOffsetADSEmergedLeft.z = pxCameraBlueprint->GetParameterAsFloat(0xDDFABF52, m_xCameraOffsetADSCrouching.z);
+
         m_xCameraOffsetADSCrouchMoving.x = pxCameraBlueprint->GetParameterAsFloat(0x3D98CADA, 0.0f);
         m_xCameraOffsetADSCrouchMoving.y = pxCameraBlueprint->GetParameterAsFloat(0x399A59B9, -1.70000005f);
         m_xCameraOffsetADSCrouchMoving.z = pxCameraBlueprint->GetParameterAsFloat(0x359BE898, 0.0f);
+
         m_xCameraOffsetADSStanding.x = pxCameraBlueprint->GetParameterAsFloat(0x1F3BF26, 0.0f);
         m_xCameraOffsetADSStanding.y = pxCameraBlueprint->GetParameterAsFloat(0xCF9E20E7, -1.70000005f);
         m_xCameraOffsetADSStanding.z = pxCameraBlueprint->GetParameterAsFloat(0x9D4882A8, 0.0f);
+
         m_xCameraOffsetADSProne.x = pxCameraBlueprint->GetParameterAsFloat(0xD351C48A, 0.0f);
         m_xCameraOffsetADSProne.y = pxCameraBlueprint->GetParameterAsFloat(0xB4E3A269, -1.70000005f);
         m_xCameraOffsetADSProne.z = pxCameraBlueprint->GetParameterAsFloat(0x96758048, 0.0f);
+
         m_xCameraOffsetFPCrouching.x = pxCameraBlueprint->GetParameterAsFloat(0x6E65217C, 0.0f);
         m_xCameraOffsetFPCrouching.y = pxCameraBlueprint->GetParameterAsFloat(0x3C0F833D, -1.70000005f);
         m_xCameraOffsetFPCrouching.z = pxCameraBlueprint->GetParameterAsFloat(0x9B9E4FE, 0.0f);
+
         m_xCameraOffsetFPStanding.x = pxCameraBlueprint->GetParameterAsFloat(0xF4312838, 0.0f);
         m_xCameraOffsetFPStanding.y = pxCameraBlueprint->GetParameterAsFloat(0xB8C30A57, -1.70000005f);
         m_xCameraOffsetFPStanding.z = pxCameraBlueprint->GetParameterAsFloat(0x7D54EC76, 0.0f);
+
         m_xCameraOffsetFPProne.x = pxCameraBlueprint->GetParameterAsFloat(0xC5F944B8, 0.0f);
         m_xCameraOffsetFPProne.y = pxCameraBlueprint->GetParameterAsFloat(0x1FD4AEF9, -1.70000005f);
         m_xCameraOffsetFPProne.z = pxCameraBlueprint->GetParameterAsFloat(0x79B0193A, 0.0f);
+
         m_xCameraOffsetIncapacitated.x = pxCameraBlueprint->GetParameterAsFloat(0xA585E1C2, 0.5f);
         m_xCameraOffsetIncapacitated.y = pxCameraBlueprint->GetParameterAsFloat(0x8D27B821, -1.29999995f);
         m_xCameraOffsetIncapacitated.z = pxCameraBlueprint->GetParameterAsFloat(0x74C98E80, -2.5f);
+
         m_xCameraOffsetWindow.x = pxCameraBlueprint->GetParameterAsFloat(0x79F008DA, 0.0f);
         m_xCameraOffsetWindow.y = pxCameraBlueprint->GetParameterAsFloat(0x68730F5B, -0.25f);
         m_xCameraOffsetWindow.z = pxCameraBlueprint->GetParameterAsFloat(0x56F615DC, 0.5f);
+
         m_xCameraOffsetThrow.x = pxCameraBlueprint->GetParameterAsFloat(0x776134BC, m_xCameraOffsetThrow.x);
         m_xCameraOffsetThrow.y = pxCameraBlueprint->GetParameterAsFloat(0x7F12DA1B, m_xCameraOffsetThrow.y);
         m_xCameraOffsetThrow.z = pxCameraBlueprint->GetParameterAsFloat(0x86C47F7A, m_xCameraOffsetThrow.z);
+
         m_xCameraOffsetThrowCrouch.x = pxCameraBlueprint->GetParameterAsFloat(0xFC2B1D9E, m_xCameraOffsetThrowCrouch.x);
         m_xCameraOffsetThrowCrouch.y = pxCameraBlueprint->GetParameterAsFloat(0xC9D57F5F, m_xCameraOffsetThrowCrouch.y);
         m_xCameraOffsetThrowCrouch.z = pxCameraBlueprint->GetParameterAsFloat(0x977FE120, m_xCameraOffsetThrowCrouch.z);
+
         m_xCameraOffsetThrowProne.x = pxCameraBlueprint->GetParameterAsFloat(0x84B894C0, m_xCameraOffsetThrowProne.x);
         m_xCameraOffsetThrowProne.y = pxCameraBlueprint->GetParameterAsFloat(0x494A76DF, m_xCameraOffsetThrowProne.y);
         m_xCameraOffsetThrowProne.z = pxCameraBlueprint->GetParameterAsFloat(0xDDC58FE, m_xCameraOffsetThrowProne.z);
+
         m_fCameraFOV = m_fDefaultCameraFOV = Asura_Maths::DegToRad(pxCameraBlueprint->GetParameterAsFloat(0xFDBFD523, 46.7000008f));
+
         m_xOffsetPeekingRight.x = pxCameraBlueprint->GetParameterAsFloat(0xB93C31AF, -1.0f);
         m_xOffsetPeekingRight.y = pxCameraBlueprint->GetParameterAsFloat(0xB93C31B0, 0.0f);
         m_xOffsetPeekingRight.z = pxCameraBlueprint->GetParameterAsFloat(0xB93C31B1, 0.233999997f);
         m_xOffsetPeekingLeft.x = pxCameraBlueprint->GetParameterAsFloat(0xC9F78904, 1.5f);
         m_xOffsetPeekingLeft.y = pxCameraBlueprint->GetParameterAsFloat(0xC9F78905, 0.0f);
         m_xOffsetPeekingLeft.z = pxCameraBlueprint->GetParameterAsFloat(0xC9F78906, 0.533999979f);
+
+
         m_fSprintBOBAmountX = pxCameraBlueprint->GetParameterAsFloat(0xCD3B2501, 0.200000003f);
         m_fSprintBOBAmountY = pxCameraBlueprint->GetParameterAsFloat(0xCD3B2502, 0.200000003f);
         m_fSprintBOBAmountZ = pxCameraBlueprint->GetParameterAsFloat(0xCD3B2503, 1.0f);
         m_fSprintBOBFOVPinch = pxCameraBlueprint->GetParameterAsFloat(0x709A0376, 0.5f);
+
         m_xSprintCameraOffset.x = pxCameraBlueprint->GetParameterAsFloat(0xF6765355, 1.0f);
         m_xSprintCameraOffset.y = pxCameraBlueprint->GetParameterAsFloat(0xF6765356, -1.0f);
         m_xSprintCameraOffset.z = pxCameraBlueprint->GetParameterAsFloat(0xF6765357, -1.0f);
+
         m_fSprintBOBFOVDelayTimer = pxCameraBlueprint->GetParameterAsFloat(0xE875820E, 0.5f);
         m_fSprintBOBFOVTimeIn = pxCameraBlueprint->GetParameterAsFloat(0x44203CA4, 1.0f);
+
         m_fSprintBOBAmountX = m_fSprintBOBAmountX * 0.00999999978f;
         m_fSprintBOBAmountY = m_fSprintBOBAmountY * 0.00999999978f;
         m_fSprintBOBAmountZ = m_fSprintBOBAmountZ * 0.00999999978f;
         m_fSprintBOBFOVPinch = m_fSprintBOBFOVPinch * 0.00999999978f;
+
         m_fZoomLerpRate = pxCameraBlueprint->GetParameterAsFloat(0xC189FBAA, 8.0f);
+
         m_fADS_CameraTransitionTimeStationary = pxCameraBlueprint->GetParameterAsFloat(0x584E474C, m_fADS_CameraTransitionTimeStationary);
         m_fFP_CameraTransitionTimeStationary = pxCameraBlueprint->GetParameterAsFloat(0x8B3163BA, m_fFP_CameraTransitionTimeStationary);
         m_fFP_CameraTransitionTimeMoving = pxCameraBlueprint->GetParameterAsFloat(0x468B2F7F, m_fFP_CameraTransitionTimeMoving);
@@ -373,8 +422,7 @@ Sniper2_Actor_Camera::Sniper2_Actor_Camera(unsigned int uOwnerGuid)
 }
 // match: 0x01765100
 // Sniper2_Actor_Camera::Sniper2_Actor_Camera
-Sniper2_Actor_Camera::Sniper2_Actor_Camera(const Sniper2_Actor_Camera &xOther)
-{
+Sniper2_Actor_Camera::Sniper2_Actor_Camera(const Sniper2_Actor_Camera &xOther) {
     m_uOwnerGuid = xOther.m_uOwnerGuid;
     m_bFirstUpdate = xOther.m_bFirstUpdate;
     m_bInTransition = xOther.m_bInTransition;
@@ -452,12 +500,10 @@ Sniper2_Actor_Camera::Sniper2_Actor_Camera(const Sniper2_Actor_Camera &xOther)
     m_xCameraEuler = xOther.m_xCameraEuler;
     m_xNewCameraEuler = xOther.m_xNewCameraEuler;
     m_xCameraOrientation = xOther.m_xCameraOrientation;
-} // pdbx: the closing brace's line entry is line 503
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::Initialise is line 506, but line 506 is the first free one
+}
 // match: 0x01765D80
 // Sniper2_Actor_Camera::Initialise
-void Sniper2_Actor_Camera::Initialise(const Sniper2_Actor_Camera &xOther)
-{
+void Sniper2_Actor_Camera::Initialise(const Sniper2_Actor_Camera &xOther) {
     m_uOwnerGuid = xOther.m_uOwnerGuid;
     m_bFirstUpdate = xOther.m_bFirstUpdate;
     m_bInTransition = xOther.m_bInTransition;
@@ -532,18 +578,14 @@ void Sniper2_Actor_Camera::Initialise(const Sniper2_Actor_Camera &xOther)
     m_xCameraEuler = xOther.m_xCameraEuler;
     m_xNewCameraEuler = xOther.m_xNewCameraEuler;
     m_xCameraOrientation = xOther.m_xCameraOrientation;
-} // pdbx: the closing brace's line entry is line 581
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::~Sniper2_Actor_Camera is line 584, but line 586 is the first free one
+}
 // match: 0x01766500
 // Sniper2_Actor_Camera::~Sniper2_Actor_Camera
-Sniper2_Actor_Camera::~Sniper2_Actor_Camera()
-{
-} // pdbx: the closing brace's line entry is line 585
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::SetCurrentMode is line 588, but line 592 is the first free one
+Sniper2_Actor_Camera::~Sniper2_Actor_Camera() {
+}
 // match: 0x01766540
 // Sniper2_Actor_Camera::SetCurrentMode
-void Sniper2_Actor_Camera::SetCurrentMode(Sniper2_Actor_Camera::Camera_Mode eMode, bool bUseTransition)
-{
+void Sniper2_Actor_Camera::SetCurrentMode(Sniper2_Actor_Camera::Camera_Mode eMode, bool bUseTransition) {
     if (m_eCurrentMode != eMode) {
 
         m_ePreviousMode = m_eCurrentMode;
@@ -558,84 +600,71 @@ void Sniper2_Actor_Camera::SetCurrentMode(Sniper2_Actor_Camera::Camera_Mode eMod
         }
     }
 }
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::SetCameraEuler is line 605, but line 615 is the first free one
 // match: 0x01766620
 // Sniper2_Actor_Camera::SetCameraEuler
-void Sniper2_Actor_Camera::SetCameraEuler(const Asura_Euler_3 &xEuler)
-{
+void Sniper2_Actor_Camera::SetCameraEuler(const Asura_Euler_3 &xEuler) {
     m_xNewCameraEuler = xEuler;
-} // pdbx: the closing brace's line entry is line 607
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::SetDirectionToOrientTo is line 610, but line 622 is the first free one
+}
 // match: 0x01766680
 // Sniper2_Actor_Camera::SetDirectionToOrientTo
-void Sniper2_Actor_Camera::SetDirectionToOrientTo(const Asura_Vector_3 &xDirection)
-{
+void Sniper2_Actor_Camera::SetDirectionToOrientTo(const Asura_Vector_3 &xDirection) {
     m_xMoveDirection = xDirection;
     Asura_Matrix_3x3 xOri;
     Asura_Maths::OrientationFromDirection(xOri, xDirection);
     Asura_Euler_3 xOriEuler;
     xOriEuler.FromMatrix(xOri);
     m_xMoveCamEuler = xOriEuler;
-
-
-} // pdbx: the closing brace's line entry is line 617
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::SetZoomScale is line 620, but line 636 is the first free one
+}
 // match: 0x01766850
 // Sniper2_Actor_Camera::SetZoomScale
-void Sniper2_Actor_Camera::SetZoomScale(const float fZoomScale, bool bInstant)
-{
+void Sniper2_Actor_Camera::SetZoomScale(const float fZoomScale, bool bInstant) {
     m_fZoomScale = fZoomScale;
     if (bInstant) {
+
         m_fCurrentZoom = GetZoomFromScale();
     }
-} // pdbx: the closing brace's line entry is line 626
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::GetCurrentZoom is line 629, but line 646 is the first free one
+}
 // match: 0x017668D0
 // Sniper2_Actor_Camera::GetCurrentZoom
-float Sniper2_Actor_Camera::GetCurrentZoom() const
-{
+float Sniper2_Actor_Camera::GetCurrentZoom() const {
     return m_fCurrentZoom;
-} // pdbx: the closing brace's line entry is line 631
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::GetCamHeightFactor is line 634, but line 653 is the first free one
+}
 // match: 0x01766910
 // Sniper2_Actor_Camera::GetCamHeightFactor
-float Sniper2_Actor_Camera::GetCamHeightFactor() const
-{
+float Sniper2_Actor_Camera::GetCamHeightFactor() const {
     float fHeightFactor;
     fHeightFactor = Asura_Maths::Sine(m_xCameraEuler.x);
     return fHeightFactor;
-} // pdbx: the closing brace's line entry is line 638
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::SetCameraDirection is line 642, but line 662 is the first free one
+}
 // match: 0x017669E0
 // Sniper2_Actor_Camera::SetCameraDirection
 void Sniper2_Actor_Camera::SetCameraDirection(const Asura_Vector_3 &xDirection)
 {
+
     if (m_bFirstUpdate) {
+
         InitialiseCameraDirection(xDirection);
+
         return;
     }
     m_xCameraDirection = xDirection;
-} // pdbx: the closing brace's line entry is line 652
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::InitialiseCameraDirection is line 655, but line 673 is the first free one
+
+}
 // match: 0x01766A60
 // Sniper2_Actor_Camera::InitialiseCameraDirection
-void Sniper2_Actor_Camera::InitialiseCameraDirection(const Asura_Vector_3 &xDirection)
-{
+void Sniper2_Actor_Camera::InitialiseCameraDirection(const Asura_Vector_3 &xDirection) {
     m_xCameraDirection = xDirection;
     m_xPreviousCameraDirection = xDirection;
-} // pdbx: the closing brace's line entry is line 658
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::PostSetCamera is line 661, but line 681 is the first free one
+}
 // match: 0x01766AD0
 // Sniper2_Actor_Camera::PostSetCamera
-void Sniper2_Actor_Camera::PostSetCamera()
-{
+void Sniper2_Actor_Camera::PostSetCamera() {
     m_xPreviousCameraDirection = m_xCameraDirection;
-} // pdbx: the closing brace's line entry is line 663
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::AddConsoleCmdsAndVars is line 666, but line 688 is the first free one
+}
 // match: 0x01766B30
 // Sniper2_Actor_Camera::AddConsoleCmdsAndVars
-void Sniper2_Actor_Camera::AddConsoleCmdsAndVars()
-{
+void Sniper2_Actor_Camera::AddConsoleCmdsAndVars() {
+
     Asura_CommandConsole::AddCmd(L"Player.SetCameraGuid", Sniper2_Actor_Camera::Cmd_SetCameraGuid);
     Asura_CommandConsole::AddCmd(L"Player.UseRemoteCamera", Sniper2_Actor_Camera::Cmd_UseRemoteCamera);
     Asura_CommandConsole::AddVar(L"Player.AdjustAimForOffset", &dvs_bSniper2_AdjustAimForOffset);
@@ -648,12 +677,11 @@ void Sniper2_Actor_Camera::AddConsoleCmdsAndVars()
     Asura_CommandConsole::AddVar(L"Player.Camera.CollisionRadius", &dvs_fCameraCollisionRadius, 0.0f, 100.0f);
     Asura_CommandConsole::AddVar(L"Player.Camera.CollisionFloor", &dvs_fCameraCollisionFloor, 0.0f, 100.0f);
     Asura_CommandConsole::AddVar(L"Player.Camera.CollisionFloorMinRadius", &dvs_fCameraCollisionFloorMinRadius, 0.0f, 100.0f);
-} // pdbx: the closing brace's line entry is line 681
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::Update is line 684, but line 706 is the first free one
+
+}
 // match: 0x01766D10
 // Sniper2_Actor_Camera::Update
-void Sniper2_Actor_Camera::Update()
-{
+void Sniper2_Actor_Camera::Update() {
     Sniper2_ClientEntity_Actor *pxOwnerActor = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
     if (pxOwnerActor == NULL)
     {
@@ -802,41 +830,47 @@ void Sniper2_Actor_Camera::Update()
 }
 // match: 0x01767A00
 // Sniper2_Actor_Camera::UpdateCameraOri
-void Sniper2_Actor_Camera::UpdateCameraOri(Asura_Euler_3 &xNewEuler, float fInterpRate)
-{
+void Sniper2_Actor_Camera::UpdateCameraOri(Asura_Euler_3 &xNewEuler, float fInterpRate) {
     float fDiffYAxis;
     m_xCameraEuler.x = Asura_Maths::Lerp(m_xCameraEuler.x, xNewEuler.x, fInterpRate);
+
+
+
     fDiffYAxis = xNewEuler.y - m_xCameraEuler.y;
     if (fDiffYAxis > Pi) {
+
         fDiffYAxis = fDiffYAxis - Pi * 2.0f;
     } else {
         if (-Pi > fDiffYAxis) {
+
             fDiffYAxis = Pi * 2.0f + fDiffYAxis;
         }
     }
+
+
     m_xCameraEuler.y = Asura_Maths::Lerp(0.0f, fDiffYAxis, fInterpRate) + m_xCameraEuler.y;
     if (m_xCameraEuler.y > Pi) {
+
         m_xCameraEuler.y = m_xCameraEuler.y - Pi * 2.0f;
     } else {
         if (-Pi > m_xCameraEuler.y) {
+
             m_xCameraEuler.y = Pi * 2.0f + m_xCameraEuler.y;
         }
     }
+
     m_xCameraEuler.ToMatrix(m_xCameraOrientation);
-} // pdbx: the closing brace's line entry is line 863
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::SetEmergedReturnPosAndOri is line 867, but line 917 is the first free one
+}
 // match: 0x01767DB0
 // Sniper2_Actor_Camera::SetEmergedReturnPosAndOri
 void Sniper2_Actor_Camera::SetEmergedReturnPosAndOri(const Asura_Vector_3 &xReturnPos, const Asura_Matrix_3x3 &xReturnOri)
 {
     m_xEmergedCoverReturnPoint = xReturnPos;
     m_xEmergedCoverReturnOrientation = xReturnOri;
-} // pdbx: the closing brace's line entry is line 870
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::UpdateThirdPerson is line 873, but line 925 is the first free one
+}
 // match: 0x01767E30
 // Sniper2_Actor_Camera::UpdateThirdPerson
-void Sniper2_Actor_Camera::UpdateThirdPerson(const Sniper2_ClientEntity_Actor &xOwnerActor)
-{
+void Sniper2_Actor_Camera::UpdateThirdPerson(const Sniper2_ClientEntity_Actor &xOwnerActor) {
     const Asura_Vector_3 &xActorPos = xOwnerActor.GetCurrentPosition();
     Asura_Euler_3 xFlattenedEuler(0.0f, xOwnerActor.GetCurrentOrientation().Heading(), 0.0f);
     Asura_Matrix_3x3 xActorOri;
@@ -1191,11 +1225,9 @@ void Sniper2_Actor_Camera::UpdateThirdPerson(const Sniper2_ClientEntity_Actor &x
     UpdatePhysics(xOwnerActor, xCollisionPoint, xDesiredOffsetPos, xCollisionDirection, fAllowedDistance);
     InterpolatePosition(xCollisionPoint, xCollisionDirection, xDesiredOffsetPos, fAllowedDistance);
 }
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::UpdateADSCam is line 1230, but line 1254 is the first free one
 // match: 0x01769B30
 // Sniper2_Actor_Camera::UpdateADSCam
-void Sniper2_Actor_Camera::UpdateADSCam(const Sniper2_ClientEntity_Actor &xOwnerActor)
-{
+void Sniper2_Actor_Camera::UpdateADSCam(const Sniper2_ClientEntity_Actor &xOwnerActor) {
     const Sniper2_InventoryWeapon_RangedWeapon *pxWeapon = xOwnerActor.GetCurrentWeapon();
     if (pxWeapon != NULL) {
 
@@ -1302,14 +1334,10 @@ void Sniper2_Actor_Camera::UpdateADSCam(const Sniper2_ClientEntity_Actor &xOwner
     m_fSprintBOBFOVDelayTimer = 0.0f;
     m_fSprintBOBFOVTimer = 0.0f;
 }
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::UpdateFirstPerson is line 1340, but line 1384 is the first free one
 // match: 0x0176A690
 // Sniper2_Actor_Camera::UpdateFirstPerson
 void Sniper2_Actor_Camera::UpdateFirstPerson(const Sniper2_ClientEntity_Actor &xOwnerActor)
 {
-
-
-
 
 
     Asura_Vector_3 xForwardVector(m_xCameraDirection);
@@ -1344,12 +1372,10 @@ void Sniper2_Actor_Camera::UpdateFirstPerson(const Sniper2_ClientEntity_Actor &x
     m_fLastSprintBOBFOVAdjust = 0.0f;
     m_fSprintBOBFOVDelayTimer = 0.0f;
     m_fSprintBOBFOVTimer = 0.0f;
-} // pdbx: the closing brace's line entry is line 1375
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::GetZoomFromScale is line 1378, but line 1427 is the first free one
+}
 // match: 0x0176AA40
 // Sniper2_Actor_Camera::GetZoomFromScale
-float Sniper2_Actor_Camera::GetZoomFromScale()
-{
+float Sniper2_Actor_Camera::GetZoomFromScale() {
     float fZoomScale;
     Asura_Graph<float> *pxZoomCurve;
     const Sniper2_ClientEntity_Actor *pxOwner;
@@ -1367,44 +1393,48 @@ float Sniper2_Actor_Camera::GetZoomFromScale()
     }
     fZoomBoost = Sniper2_Actor_HeartRateHandler::GetEmptyLungZoomBoost();
     return ((m_fMinZoom - m_fMaxZoom) * (1.0f - fZoomScale) + m_fMaxZoom) * fZoomBoost;
-} // pdbx: the closing brace's line entry is line 1396
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::UpdateScopePinchFOV is line 1399, but line 1450 is the first free one
+}
 // match: 0x0176AB80
 // Sniper2_Actor_Camera::UpdateScopePinchFOV
-void Sniper2_Actor_Camera::UpdateScopePinchFOV()
-{
+void Sniper2_Actor_Camera::UpdateScopePinchFOV() {
     if (GetCurrentMode() == FIRST_PERSON_CAM) {
+
         m_fPinchFOVTimer = m_fPinchFOVTimer - Asura_Timers::GetGameTimeSlice();
+
         if (m_fPinchFOVTimer >= 0.0f && m_fPinchFOVTime != 0.0f) {
+
             m_fCameraFOV = m_fPinchFOVAngle * m_fPinchFOVTimer / m_fPinchFOVTime + m_fPinchFOVStoredOldFOV;
         }
+
         return;
     }
     m_fPinchFOVAngle = 0.0f;
     m_fPinchFOVTime = 0.0f;
     m_fPinchFOVTimer = 0.0f;
-} // pdbx: the closing brace's line entry is line 1415
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::GetInScopeTransition is line 1418, but line 1466 is the first free one
+
+}
 // match: 0x0176ACC0
 // Sniper2_Actor_Camera::GetInScopeTransition
-bool Sniper2_Actor_Camera::GetInScopeTransition() const
-{
+bool Sniper2_Actor_Camera::GetInScopeTransition() const {
     if (IsInTransition() && m_eCurrentMode == FIRST_PERSON_CAM && m_ePreviousMode == THIRD_PERSON_CAM) {
+
         return true;
     }
+
     return false;
-} // pdbx: the closing brace's line entry is line 1425
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::GetInADSTransition is line 1428, but line 1476 is the first free one
+}
 // match: 0x0176AD40
 // Sniper2_Actor_Camera::GetInADSTransition
-bool Sniper2_Actor_Camera::GetInADSTransition() const
-{
+bool Sniper2_Actor_Camera::GetInADSTransition() const {
     if (IsInTransition() && m_eCurrentMode == ADS_CAM && m_ePreviousMode == FIRST_PERSON_CAM) {
+
         return true;
     }
+
     return false;
-} // pdbx: the closing brace's line entry is line 1435
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::InitialiseTransition is line 1441, but line 1486 is the first free one
+}
+
+
 // match: 0x0176ADC0
 // Sniper2_Actor_Camera::InitialiseTransition
 void Sniper2_Actor_Camera::InitialiseTransition(bool bUseTransition)
@@ -1448,12 +1478,29 @@ void Sniper2_Actor_Camera::InitialiseTransition(bool bUseTransition)
     }
     m_fTransitionTimer = 0.0f;
     m_fADSProgression = 0.0f;
-} // pdbx: the closing brace's line entry is line 1500
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::TransitionCameraModes is line 1503, but line 1531 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
 // match: 0x0176B050
 // Sniper2_Actor_Camera::TransitionCameraModes
-void Sniper2_Actor_Camera::TransitionCameraModes(const Sniper2_ClientEntity_Actor &xOwnerActor)
-{
+void Sniper2_Actor_Camera::TransitionCameraModes(const Sniper2_ClientEntity_Actor &xOwnerActor) {
     float fFieldOfViewFrom = 0.0f;
     float fFieldOfViewTo = 0.0f;
 
@@ -1487,9 +1534,9 @@ void Sniper2_Actor_Camera::TransitionCameraModes(const Sniper2_ClientEntity_Acto
             }
 
             fFieldOfViewFrom = m_fDefaultCameraFOV;
-        }
-        break;
 
+            break;
+        }
     case FIRST_PERSON_CAM:
         {
             Asura_Vector_3 xTempPos = GetFirstPersonCameraOffset(xOwnerActor) * xActorOri + xActorPos;
@@ -1506,37 +1553,37 @@ void Sniper2_Actor_Camera::TransitionCameraModes(const Sniper2_ClientEntity_Acto
             m_xTransitionStartPos = xTempPos + xDirection * dbg_fDistanceFromHeadToStopAt;
 
             fFieldOfViewFrom = Asura_Maths::DegToRad(m_fCurrentZoom);
+            break;
         }
-        break;
-
     case ADS_CAM:
-        if (m_bTransitionFirstUpdate)
         {
+            if (m_bTransitionFirstUpdate)
+            {
 
-            m_xTransitionStartPos = m_xCameraPosition;
+                m_xTransitionStartPos = m_xCameraPosition;
+            }
+
+            fFieldOfViewFrom = Asura_Maths::DegToRad(m_fADSZoom);
+            break;
         }
-
-        fFieldOfViewFrom = Asura_Maths::DegToRad(m_fADSZoom);
-        break;
-
-
     case THROW_CAM:
-        if (m_bTransitionFirstUpdate)
         {
+            if (m_bTransitionFirstUpdate)
+            {
 
-            m_xTransitionStartPos = m_xCameraPosition;
+                m_xTransitionStartPos = m_xCameraPosition;
+            }
+
+            fFieldOfViewFrom = m_fDefaultCameraFOV;
+
+            break;
         }
-
-        fFieldOfViewFrom = m_fDefaultCameraFOV;
-
-        break;
-
-
     default:
-        ASURA_ASSERT(0, "unhandled case");
-        break;
+        {
+            ASURA_ASSERT(0, "unhandled case");
+            break;
+        }
     }
-
 
 
 
@@ -1710,10 +1757,10 @@ void Sniper2_Actor_Camera::TransitionCameraModes(const Sniper2_ClientEntity_Acto
             fFieldOfViewTo = Asura_Maths::DegToRad(m_fADSZoom);
         }
         break;
+
+    default:
+        break;
     }
-
-
-
 
 
 
@@ -1905,7 +1952,6 @@ void Sniper2_Actor_Camera::TransitionCameraModes(const Sniper2_ClientEntity_Acto
 
     m_bTransitionFirstUpdate = false;
 }
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::UpdatePhysics is line 1958, but line 1983 is the first free one
 // match: 0x0176CD50
 // Sniper2_Actor_Camera::UpdatePhysics
 void Sniper2_Actor_Camera::UpdatePhysics(const Sniper2_ClientEntity_Actor &xOwnerActor, const Asura_Vector_3 &xCollisionPoint, const Asura_Vector_3 &xDesiredOffsetPos, Asura_Vector_3 &xDirection, float &fAllowedDist) const
@@ -1970,12 +2016,23 @@ void Sniper2_Actor_Camera::UpdatePhysics(const Sniper2_ClientEntity_Actor &xOwne
     Asura_Physics_MovementQuery_Results xMoveResults(xMoveQuery);
     xDirection = Asura_Vector_3(xMoveResults.GetAllowedDisplacement());
     fAllowedDist = xDirection.Normalise();
-} // pdbx: the closing brace's line entry is line 2032
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::InterpolatePosition is line 2035, but line 2101 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
 // match: 0x0176D620
 // Sniper2_Actor_Camera::InterpolatePosition
-void Sniper2_Actor_Camera::InterpolatePosition(const Asura_Vector_3 &xCollisionPoint, const Asura_Vector_3 &xDesiredCollDir, const Asura_Vector_3 &xDesiredOffsetPos, float fAllowedDist)
-{
+void Sniper2_Actor_Camera::InterpolatePosition(const Asura_Vector_3 &xCollisionPoint, const Asura_Vector_3 &xDesiredCollDir, const Asura_Vector_3 &xDesiredOffsetPos, float fAllowedDist) {
     bool bCamToDesired;
     float fRate;
     float fDesiredDist;
@@ -2008,19 +2065,34 @@ void Sniper2_Actor_Camera::InterpolatePosition(const Asura_Vector_3 &xCollisionP
     }
     Asura_Vector_3 xNewPos = xCollisionPoint + xDesiredCollDir * m_fCamDistToCollPoint;
     m_xCameraPosition = xNewPos;
-} // pdbx: the closing brace's line entry is line 2086
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::SetScopePinchFOVAngleAndTime is line 2089, but line 2139 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
 // match: 0x0176D890
 // Sniper2_Actor_Camera::SetScopePinchFOVAngleAndTime
-void Sniper2_Actor_Camera::SetScopePinchFOVAngleAndTime(const float fPinchFOVAngle, const float fPinchFOVTime)
-{
+void Sniper2_Actor_Camera::SetScopePinchFOVAngleAndTime(const float fPinchFOVAngle, const float fPinchFOVTime) {
     m_fPinchFOVStoredOldFOV = m_fCameraFOV;
     m_fPinchFOVAngle = Asura_Maths::DegToRad(fPinchFOVAngle);
     m_fPinchFOVTime = m_fPinchFOVTimer = fPinchFOVTime;
 
     ASURA_ASSERT(m_fPinchFOVTime >= 0.0f, "Sniper2_Actor_Camera::SetScopePinchFOVAngleAndTime - Scope FOV Pinch Time should be greater than zero, check BP's");
-} // pdbx: the closing brace's line entry is line 2095
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::GetFirstPersonCameraOffset is line 2099, but line 2155 is the first free one
+}
 // match: 0x0176D9A0
 // Sniper2_Actor_Camera::GetFirstPersonCameraOffset
 const Asura_Vector_3 Sniper2_Actor_Camera::GetFirstPersonCameraOffset(const Sniper2_ClientEntity_Actor &xActor) const
@@ -2033,8 +2105,11 @@ const Asura_Vector_3 Sniper2_Actor_Camera::GetFirstPersonCameraOffset(const Snip
         return m_xCameraOffsetFPStanding;
     }
 
-} // pdbx: the closing brace's line entry is line 2112
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::GetAudioListenerPositionOverride is line 2116, but line 2172 is the first free one
+
+
+
+
+}
 // match: 0x0176DAC0
 // Sniper2_Actor_Camera::GetAudioListenerPositionOverride
 bool Sniper2_Actor_Camera::GetAudioListenerPositionOverride(Asura_Vector_3 *pxListenerPos) const
@@ -2050,8 +2125,12 @@ bool Sniper2_Actor_Camera::GetAudioListenerPositionOverride(Asura_Vector_3 *pxLi
         }
     }
     return false;
-} // pdbx: the closing brace's line entry is line 2133
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::GetCameraNearClipOverride is line 2137, but line 2215 is the first free one
+
+
+
+
+
+}
 // match: 0x0176DCB0
 // Sniper2_Actor_Camera::GetCameraNearClipOverride
 bool Sniper2_Actor_Camera::GetCameraNearClipOverride(float *pfNearClip) const
@@ -2066,12 +2145,17 @@ bool Sniper2_Actor_Camera::GetCameraNearClipOverride(float *pfNearClip) const
         }
     }
     return false;
-} // pdbx: the closing brace's line entry is line 2155
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::Cmd_SetCameraGuid is line 2158, but line 2231 is the first free one
+
+
+
+
+
+
+
+}
 // match: 0x0176DEF0
 // Sniper2_Actor_Camera::Cmd_SetCameraGuid
-bool Sniper2_Actor_Camera::Cmd_SetCameraGuid(unsigned int uGuid, bool bInterrogate, bool bHelp)
-{
+bool Sniper2_Actor_Camera::Cmd_SetCameraGuid(unsigned int uGuid, bool bInterrogate, bool bHelp) {
     Sniper2_ClientEntity_Actor *pxPlayerPuppet;
     Sniper2_Actor_Camera *pxActorCamera;
     if (bHelp) {
@@ -2090,12 +2174,13 @@ bool Sniper2_Actor_Camera::Cmd_SetCameraGuid(unsigned int uGuid, bool bInterroga
         }
     }
     return true;
-} // pdbx: the closing brace's line entry is line 2180
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::Cmd_UseRemoteCamera is line 2183, but line 2255 is the first free one
+
+
+
+}
 // match: 0x0176E010
 // Sniper2_Actor_Camera::Cmd_UseRemoteCamera
-bool Sniper2_Actor_Camera::Cmd_UseRemoteCamera(bool bActivate, bool bInterrogate, bool bHelp)
-{
+bool Sniper2_Actor_Camera::Cmd_UseRemoteCamera(bool bActivate, bool bInterrogate, bool bHelp) {
     Sniper2_ClientEntity_Actor *pxPlayerPuppet;
     Sniper2_Actor_Camera *pxActorCamera;
     bool bRemoteCameraActive;
@@ -2117,7 +2202,6 @@ bool Sniper2_Actor_Camera::Cmd_UseRemoteCamera(bool bActivate, bool bInterrogate
 
 
 
-
                     Asura_CommandConsole::Printf("Remote camera is %s", bRemoteCameraActive ? "ON" : "OFF");
                 }
             }
@@ -2134,12 +2218,10 @@ bool Sniper2_Actor_Camera::Cmd_UseRemoteCamera(bool bActivate, bool bInterrogate
         }
     }
     return true;
-} // pdbx: the closing brace's line entry is line 2221
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::SetFollowGuid is line 2224, but line 2299 is the first free one
+}
 // match: 0x0176E190
 // Sniper2_Actor_Camera::SetFollowGuid
-void Sniper2_Actor_Camera::SetFollowGuid(unsigned int uGuid, bool bFollowLookDirection)
-{
+void Sniper2_Actor_Camera::SetFollowGuid(unsigned int uGuid, bool bFollowLookDirection) {
 
     Sniper2_ClientEntity_Actor *pxPlayerPuppet;
     Sniper2_Actor_Camera *pxActorCamera;
@@ -2172,7 +2254,13 @@ void Sniper2_Actor_Camera::SetFollowGuid(unsigned int uGuid, bool bFollowLookDir
         pxActorCamera->SetRemoteCam(false);
         pxActorCamera->SetFollowCam(bShouldFollowActor);
     }
-} // pdbx: the closing brace's line entry is line 2263
+
+
+
+
+
+
+}
 
 // pdbx: globals the PDB places in Sniper2_Actor_Camera.obj (their lines are not recorded):
 //   0x01A0B890  const unsigned int uASURA_MAX_NUM_CONTAINER_INPUTS;
