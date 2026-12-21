@@ -28,7 +28,6 @@ static inline Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_
     xTextureFrame.ReadFromChunkStream(xStream);
     return xStream;
 }
-
 // pdbx: 0x93C5, 104 bytes
 class Asura_PFX_Effect_Template {
 public:
@@ -44,8 +43,10 @@ public:
     void IncrementNumInstances() { ++m_uNumInstances; }
     // match: 0x011ECAE0
     void DecrementNumInstances() { --m_uNumInstances; }
-    unsigned int GetNumOfSources() const;
-    unsigned int GetSourceHash(unsigned int uSourceNum) const;
+    // match: 0x01699C10
+    unsigned int GetNumOfSources() const { return m_uNumSources; }
+    // match: 0x01699C50
+    unsigned int GetSourceHash(unsigned int uSourceNum) const { return (uSourceNum < GetNumOfSources()) ? m_pxSources[uSourceNum].m_uTemplate : 0u; }
     // match: 0x011F8A00
     void SetPFXGroup(Asura_PFX_Group *pxGroup) { m_pxPFXGroup = pxGroup; }
     // match: 0x011EC4E0
@@ -96,7 +97,6 @@ public:
 private:
     /* 0x0064 */ Asura_PFX_Group *m_pxPFXGroup;
 };
-
 // guess: Asura_PFX_Particle: read by 4 modules; narrowest common header (53 readers)
 // pdbx: 0x13502, 32 bytes
 class Asura_PFX_Particle {

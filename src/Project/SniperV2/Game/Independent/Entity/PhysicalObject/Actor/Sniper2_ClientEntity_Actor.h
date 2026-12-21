@@ -462,7 +462,7 @@ public:
     bool IsUsingCrate() const;
     void SetIsUsingCrate(bool bUsing);
     void SetUsingCrateGuid(unsigned int uCrateGuid);
-    unsigned int GetSkinHashIDByIndex(unsigned int uIndex) const;
+    unsigned int GetSkinHashIDByIndex(unsigned int uIndex) const { return m_auCharacterSkinHashID[uIndex]; }
     void SetSkinHashIDByIndex(unsigned int, unsigned int);
     unsigned int GetFaceHash() const;
     void SetBulletCamActive(const bool);
