@@ -36,9 +36,9 @@ namespace Asura_Maths {
 // match: 0x00D674E0
 static inline float Power(float fVal, float fPower)
 {
+
     return powf(fVal, fPower);
 }
-
 
 // match: 0x0134FB60
 static inline float DegToRad(float deg) {
