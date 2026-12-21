@@ -81,3 +81,10 @@ public:
 private:
     static Asura_Hashed_List<Sniper2_ClientVehicle_PassengerCar> s_xList;
 };
+
+#include "Knowledge/Sniper2_Knowledge.h"
+
+// match: 0x015F6C70
+inline float Sniper2_ClientVehicle_PassengerCar::GetMovementAngle() const { return m_fMovementAngle; }
+// match: 0x015F6CB0
+inline float Sniper2_ClientVehicle_PassengerCar::GetCurrentAIVisionTimer(unsigned int uPlayer) const { return fSNIPER2_KNOWLEDGE_INVALID_TIMER; }

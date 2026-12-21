@@ -60,7 +60,7 @@ template <> inline int GetThisType<Asura_Guid_Wrapper>() { return TYPE_GUID_WRAP
 template <> inline int GetThisType<Asura_GuidAndUserData>() { return TYPE_GUID_AND_TYPE; }
 // match: 0x00C878F0
 template <> inline int GetThisType<Asura_Enum_Wrapper>() { return TYPE_ENUM_WRAPPER; }
-template <typename T> inline const char *GetTypeDesc() { return "Unknown"; }
+template <typename T> inline const char *GetTypeDesc() { return "Unknown"; } template <> inline const char *GetTypeDesc<bool>() { return "Bool"; }
 // match: 0x00B6C030
 template <> inline const char *GetTypeDesc<float>() { return "Float"; }
 // match: 0x00B6B910

@@ -178,3 +178,10 @@ public:
 private:
     Sniper2_Message_Tank_ClientUpdate &operator=(const Sniper2_Message_Tank_ClientUpdate &);
 };
+
+// match: 0x015F8270
+inline float Sniper2_Message_PassengerCar_ClientUpdate::GetMovementAngle() const { return m_fMovementAngle; }
+// match: 0x015F82B0
+inline const Asura_Vector_3 &Sniper2_Message_PassengerCar_ClientUpdate::GetTargetTurnDirection() const { return m_xTargetTurnDirection; }
+// match: 0x015F82F0
+inline const Asura_Vector_3 &Sniper2_Message_PassengerCar_ClientUpdate::GetVelocity() const { return m_xVelocity; }
