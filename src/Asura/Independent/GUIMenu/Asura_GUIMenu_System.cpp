@@ -50,11 +50,11 @@
 #include "Sound/Asura_Sound_Event_System.h"
 #include "Sound/Asura_Dynamic_Music_System.h"
 #include "Input/Asura_ControlManager.h"
-#include "Camera/Asura_Camera.h"
+#include "ChunkSystem/Asura_Chunk_Loaders.h"
 #include "Sound/Asura_Sound_Event_Storage.h"
 #include "Core/Asura_LocalisedText.h"
 #include "Core/Asura_HashedLocalisedText.h"
-#include "ChunkSystem/Asura_Chunk_Loaders.h"
+// data: 0x01BAB2F4
 bool Asura_GUIMenu_System::s_bInitialised = false;
 // data: 0x01A2E9B8
 bool Asura_GUIMenu_System::s_bLoadGenericAudioDataDuringInitialisation = true;
