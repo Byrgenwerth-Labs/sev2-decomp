@@ -7,7 +7,7 @@
 #include "Entity/PhysicalObject/Moves/Asura_MoveData_PositionInterpolation.h"
 #include "Entity/PhysicalObject/Moves/Asura_Movement_System.h"
 #include "Entity/PhysicalObject/Moves/Asura_Moves.h"
-
+#include "Entity/PhysicalObject/Moves/Sniper2_MoveData_Animation.h"
 class Asura_Matrix_3x3;
 class Asura_Vector_3;
 class Sniper2_Actor_Movement_System;
@@ -36,8 +36,7 @@ public:
     bool IsTurretTurn() const;
     bool IsMount() const;
     bool IsDismount() const;
-    bool IsWeaponUsageAllowed() const;
-    bool IsStanceChangeAllowed() const;
+    bool IsWeaponUsageAllowed() const;    bool IsStanceChangeAllowed() const;
     bool AreContextMovesAllowed() const;
     // match: 0x016F01D0
     bool AreFidgetsAllowed() const { return m_bFidgetsAllowed; }
@@ -47,7 +46,8 @@ public:
     virtual bool GetForcedMovementInput(Asura_Vector_3 &xDirection, Sniper2_MovementSpeed &eSpeed) const; // vtable +0x68
     virtual const Sniper2_Actor_AnimStateData *GetCurrentAnimStateOverride() const; // vtable +0x6C
     bool GetCanFinishEarly() const;
-    bool GetPlayInMovementGroup() const;
+    // match: 0x016E4BC0
+    bool GetPlayInMovementGroup() const { return m_pxSniper2AnimationData != NULL ? m_pxSniper2AnimationData->GetPlayInMovementGroup() : false; }
     virtual Sniper2_CoverState GetCoverStateOverride() const; // vtable +0x70
     virtual void HandleAnimFlags(unsigned int uAllAnimsFlags); // vtable +0x74
     // match: 0x01596FC0

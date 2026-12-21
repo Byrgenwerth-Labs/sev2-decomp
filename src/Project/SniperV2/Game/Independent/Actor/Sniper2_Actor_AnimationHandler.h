@@ -1,16 +1,10 @@
 #pragma once
 
-class Asura_Animation;
-class Asura_AnimationBlend;
-class Asura_AnimationController_Group;
-class Asura_Matrix_3x3;
-class Asura_Vector_3;
-class Sniper2_Actor_AnimStateData;
-class Sniper2_Actor_FidgetAnimHandler;
-class Sniper2_Animation_BodyRig;
-class Sniper2_ClientEntity_Actor;
+class Asura_Animation; class Asura_AnimationBlend; class Asura_AnimationController_Group;
+class Asura_Matrix_3x3; class Asura_Vector_3; class Sniper2_Actor_AnimStateData;
+class Sniper2_Actor_FidgetAnimHandler; class Sniper2_Animation_BodyRig; class Sniper2_ClientEntity_Actor;
 
-// pdbx: 0x24776, 112 bytes, vtable 0x01A03F60
+// vtable: 0x01A03F60
 class Sniper2_Actor_AnimationHandler {
 public:
     struct MoveNextAnimOverrideData {
@@ -19,12 +13,7 @@ public:
         /* 0x0004 */ unsigned int m_uRegion;
         union {
             /* 0x0008 */ unsigned int m_uFlags;
-            struct {
-                /* 0x0008:0 */ unsigned int m_bSync : 1;
-                /* 0x0008:1 */ unsigned int m_bSetTweenTimeOverride : 1;
-                /* 0x0008:2 */ unsigned int m_bSetSyncOverride : 1;
-                /* 0x0008:3 */ unsigned int m_bSetRegionOverride : 1;
-            };
+            struct { /* 0x0008:0 */ unsigned int m_bSync : 1; /* 0x0008:1 */ unsigned int m_bSetTweenTimeOverride : 1; /* 0x0008:2 */ unsigned int m_bSetSyncOverride : 1; /* 0x0008:3 */ unsigned int m_bSetRegionOverride : 1; };
         };
     };
     Sniper2_Actor_AnimationHandler(Sniper2_ClientEntity_Actor &xOwner);
@@ -110,14 +99,8 @@ protected:
     /* 0x005C */ float m_fRagdollFlagParametric;
     union {
         /* 0x0060 */ unsigned int m_uFlags;
-        struct {
-            /* 0x0060:0 */ unsigned int m_bRequestedDefaultAnimation : 1;
-            /* 0x0060:1 */ unsigned int m_bNotFirstUpdate : 1;
-            /* 0x0060:2 */ unsigned int m_bDamaged : 1;
-        };
+        struct { /* 0x0060:0 */ unsigned int m_bRequestedDefaultAnimation : 1; /* 0x0060:1 */ unsigned int m_bNotFirstUpdate : 1; /* 0x0060:2 */ unsigned int m_bDamaged : 1; };
     };
-public:
-protected:
     /* 0x0064 */ Sniper2_Actor_AnimationHandler::MoveNextAnimOverrideData m_xMoveNextAnimOverrideData;
     static const unsigned int s_auTargetMarkerPointHashes[2];
     static const unsigned int s_uNullDelta;
@@ -128,6 +111,23 @@ private:
 
 
 
+// match: 0x016E2A10
+inline bool Sniper2_Actor_AnimationHandler::IsRagdoll() const { return false; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x014D80A0
+inline Asura_Animation *Sniper2_Actor_AnimationHandler::GetAnimation() const { return m_pxAnimation; }
 
 
 
@@ -144,6 +144,8 @@ private:
 
 
 
+// match: 0x0155C420
+inline void Sniper2_Actor_AnimationHandler::SetDamaged(const bool bSet) { m_uFlags = m_uFlags & 0xFFFFFFFB | (bSet & 1) << 2; }
 
 
 
@@ -158,12 +160,108 @@ private:
 
 
 
-
-
-
-
-
-
-
+// match: 0x016E2A50
+inline const Sniper2_Actor_AnimStateData *Sniper2_Actor_AnimationHandler::GetAnimStateData(const unsigned int uWeaponHash, unsigned int uAimingState, unsigned int uMoveState, unsigned int uMoveSpeed, unsigned int uRegionIndex, unsigned int uAnimIndex) const
+{
+    return NULL;
+}
 // match: 0x01543410
 inline Sniper2_Animation_BodyRig *Sniper2_Actor_AnimationHandler::GetBodyRig() { return m_pxBodyRig; }
+// match: 0x015883D0
+inline const Sniper2_Animation_BodyRig *Sniper2_Actor_AnimationHandler::GetBodyRig() const { return m_pxBodyRig; }
+// match: 0x014DBA40
+inline Sniper2_Actor_FidgetAnimHandler *Sniper2_Actor_AnimationHandler::GetFidgetAnimHandler() { return m_pxFidgetAnimHandler; }
+
+
+
+
+
+
+
+
+// match: 0x016E2A90
+inline void Sniper2_Actor_AnimationHandler::EnableIKSolver() { }
+// match: 0x016E2AD0
+inline void Sniper2_Actor_AnimationHandler::DisableIKSolver() { }
+// match: 0x016E2B10
+inline unsigned int Sniper2_Actor_AnimationHandler::GetFootStepFlags() const { return 0u; }
+// match: 0x016E2B50
+inline Asura_AnimationController_Group *Sniper2_Actor_AnimationHandler::GetIdleGroup() { return NULL; }
+
+
+
+
+
+
+
+
+// match: 0x01598040
+inline unsigned int Sniper2_Actor_AnimationHandler::GetStatesGroupHash() const { return m_uStatesGroupHash; }
+
+
+
+// match: 0x016E2B90
+inline void Sniper2_Actor_AnimationHandler::UpdateWeaponHoldAndLoweredAnims(const Sniper2_Actor_AnimStateData *pxStateData, Asura_AnimationController_Group *pxDestGroup, bool bHoldAnimOnly)
+{
+}
+
+
+
+
+
+// match: 0x016E2BD0
+inline void Sniper2_Actor_AnimationHandler::RenderDebugInfo(Asura_Vector_3 &xOutputPos) { }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x016E2C10
+inline Sniper2_Actor_AnimationHandler::MoveNextAnimOverrideData::MoveNextAnimOverrideData()
+    : m_uFlags(0u)
+{ }

@@ -198,3 +198,33 @@ private:
     void ClearBoneIntersections();
     /* 0x0030 */ Asura_Collection_LinkedList<Sniper2_DetailedLOS_BoneSurfaceIntersection *> m_xBoneIntersections;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x016E3840
+inline Sniper2_Animation_ProjectData &Sniper2_ClientEntity_PhysicalObject::GetAnimProjectData() { return m_xAnimProjectData; }
