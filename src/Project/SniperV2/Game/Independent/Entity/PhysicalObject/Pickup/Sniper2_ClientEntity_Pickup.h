@@ -4,13 +4,13 @@
 #include "Entity/PhysicalObject/Asura_ClientEntity_PickupObject.h"
 #include "Entity/PhysicalObject/Sniper2_ClientEntity_PhysicalObject.h"
 #include "Inventory/Sniper2_Inventory_Item.h"
-
 class Asura_Chunk_Memory_Stream;
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 class Sniper2_Message_Pickup_ClientUpdate;
-
+// vtable: 0x019E77A8
+// vtable: 0x019E7860
 // pdbx: 0x24BF9, 512 bytes
 #pragma warning(push)
 #pragma warning(disable : 4250)

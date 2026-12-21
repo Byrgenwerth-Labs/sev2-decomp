@@ -52,7 +52,7 @@ public:
     /* 0x001C */ float m_fFovYDown;
 };
 
-// pdbx: 0xD851, 48 bytes, vtable 0x019D4100
+// vtable: 0x019D4100
 class Sniper2_Knowledge_Settings {
 public:
     Sniper2_Knowledge_Settings(Axon_Brain &xBrain);

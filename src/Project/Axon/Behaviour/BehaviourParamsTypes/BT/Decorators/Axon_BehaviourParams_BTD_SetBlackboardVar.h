@@ -6,7 +6,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x4D86, 288 bytes, vtable 0x01A21198
+// vtable: 0x01A21198
 class Axon_BehaviourParams_BTD_SetVariable : public Axon_BehaviourParams_BTD_Base {
 public:
     enum Event {
@@ -36,7 +36,7 @@ private:
     static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };
 
-// pdbx: 0x4DA9, 64 bytes, vtable 0x01A212CC
+// vtable: 0x01A212CC
 class Axon_BehaviourParams_BTD_ExprSetVariable : public Axon_BehaviourParams_BTD_Base {
 public:
     enum Event {

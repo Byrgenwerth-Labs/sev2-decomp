@@ -8,7 +8,7 @@ class Asura_Chunk_Stream;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 
-// pdbx: 0x1BF06, 64 bytes, vtable 0x0194BE28
+// vtable: 0x0194BE28
 class Asura_ServerEntity_Teleporter : public Asura_Entity_Server {
 public:
     static Asura_Entity *Create(const unsigned int uGuid);

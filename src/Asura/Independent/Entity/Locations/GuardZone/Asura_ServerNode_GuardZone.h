@@ -8,7 +8,7 @@ class Asura_OrientedVolume;
 class Asura_ServerNode_OrientedNode;
 
 // guess: Asura_ServerNode_GuardZone: out-of-line functions in Asura_ServerNode_GuardZone.cpp (8)
-// pdbx: 0x836C, 100 bytes, vtable 0x0194C548
+// vtable: 0x0194C548
 class Asura_ServerNode_GuardZone : public Asura_ServerEntity_Node {
 public:
     enum {

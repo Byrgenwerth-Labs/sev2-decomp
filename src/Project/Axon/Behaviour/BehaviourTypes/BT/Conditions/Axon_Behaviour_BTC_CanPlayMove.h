@@ -7,7 +7,7 @@ class Asura_Vector_2;
 class Axon_Brain;
 
 // guess: Axon_Behaviour_BTC_CanPlayMove: out-of-line functions in Axon_Behaviour_BTC_CanPlayMove.cpp (6)
-// pdbx: 0x51D7, 76 bytes, vtable 0x01A17EF8
+// vtable: 0x01A17EF8
 class Axon_Behaviour_BTC_CanPlayMove : public Axon_Behaviour_BTC_Base {
 public:
     typedef Axon_Behaviour_BTC_Base PARENT;

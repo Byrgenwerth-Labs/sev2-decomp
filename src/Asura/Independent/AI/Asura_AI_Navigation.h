@@ -633,7 +633,7 @@ private:
 };
 
 // guess: Asura_AI_LOFData: read by 7 modules; narrowest common header (222 readers)
-// pdbx: 0x3DB3, 16 bytes, vtable 0x019195A0
+// vtable: 0x019195A0
 class Asura_AI_LOFData {
 public:
     enum {

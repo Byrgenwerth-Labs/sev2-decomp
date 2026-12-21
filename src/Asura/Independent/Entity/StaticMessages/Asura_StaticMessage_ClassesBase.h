@@ -113,3 +113,92 @@ public:
 protected:
     int m_iMessageID;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template<class T>
+class Asura_StaticMessageDesc : public Asura_StaticMessageNode {
+    typedef Asura_StaticMessageNode PARENT;
+public:
+
+    // match: 0x01516980
+    Asura_StaticMessageDesc(int iMessageID, const char *szNameOverride) : PARENT(iMessageID), m_szNameOverride(szNameOverride) {}
+    virtual ~Asura_StaticMessageDesc() {}
+
+
+
+
+
+
+
+    // match: 0x015169F0
+    virtual int GetDataSize(Asura_StaticMessage *pxStaticMessage) const
+    {
+        if (T::UseStructSizeForDataSize()) {
+
+            return sizeof(T);
+
+        } else {
+
+            T *pxMessageData = static_cast<T *>(pxStaticMessage->m_pData);
+            if (pxMessageData != NULL) {
+
+                return pxMessageData->GetDataSize(pxStaticMessage);
+
+            } else {
+
+
+                T xMessage;
+                xMessage.Initialise(NULL);
+                return xMessage.GetDataSize(pxStaticMessage);
+            }
+        }
+    }
+    // match: 0x01516B10
+    virtual void ReadMessageFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage) const
+    {
+        T *pxMessageData = static_cast<T *>(pxStaticMessage->m_pData);
+        if (pxMessageData != NULL) {
+
+            pxMessageData->ReadFromChunkStream(xStream, pxStaticMessage);
+        }
+    }
+
+
+
+
+
+
+
+
+
+    // match: 0x01516B80
+    virtual void InitialiseMessageData(Asura_StaticMessage *pxStaticMessage) const
+    {
+        if (pxStaticMessage->m_pData == NULL) {
+
+            pxStaticMessage->AllocateMessageData(sizeof(T), true);
+        }
+
+        T *pxMessageData = static_cast<T *>(pxStaticMessage->m_pData);
+        if (pxMessageData != NULL) {
+
+            pxMessageData->Initialise(pxStaticMessage);
+        }
+    }
+private:
+    const char *m_szNameOverride;
+};

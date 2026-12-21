@@ -8,7 +8,7 @@ class Sniper2_Behaviour_Tank_Movement;
 class Sniper2_Behaviour_Truck_Movement;
 class Sniper2_Brain_Vehicle;
 
-// pdbx: 0x16FE6, 72 bytes, vtable 0x019CF558
+// vtable: 0x019CF558
 class Sniper2_Behaviour_BTA_VehicleMovement : public Axon_Behaviour_BTA_Base {
 public:
     typedef Axon_Behaviour_BTA_Base PARENT;

@@ -3,7 +3,6 @@
 #include "Collections/Deprecated/Asura_LinkList.h"
 #include "Core/Asura_HashedList.h"
 #include "Entity/Locations/Spline/Asura_ServerNode_Spline.h"
-
 class Asura_Any_Type;
 class Asura_Chunk_Stream;
 class Asura_Ent_Prop_Enumerator;
@@ -16,7 +15,8 @@ class Asura_String;
 class Asura_Vector_3;
 class Axon_BehaviourParams;
 class Axon_BehaviourTree;
-
+// vtable: 0x0194E238
+// vtable: 0x0194E260
 // pdbx: 0x7E63, 200 bytes
 class Asura_ServerNode_GS2Spline : public Asura_ServerNode_Spline {
 public:

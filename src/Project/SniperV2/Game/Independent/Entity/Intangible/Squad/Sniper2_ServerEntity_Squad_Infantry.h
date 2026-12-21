@@ -35,24 +35,24 @@ class Sniper2_SquadTurret
 {
 public:
     Sniper2_SquadTurret();
-
+    // match: 0x0163DC20
     unsigned int GetGuid() const { return m_uGuid; }
     unsigned int GetAssignedUserGuid() const { return m_uAssignedUserGuid; }
     unsigned int GetPreviouslyAssignedUserGuid() const { return m_uPreviouslyAssignedUserGuid; }
     float GetLastTimeOccupied() const { return m_fLastTimeOccupied; }
-
+    // match: 0x0163D690
     void SetGuid(unsigned int uGuid) { m_uGuid = uGuid; }
+    // match: 0x0163CF20
     void SetAssignedUserGuid(unsigned int uGuid) { m_uPreviouslyAssignedUserGuid = m_uAssignedUserGuid; m_uAssignedUserGuid = uGuid; }
+    // match: 0x016401E0
     void SetLastTimeOccupied(float fTimeOccupied) { m_fLastTimeOccupied = fTimeOccupied; }
-
 protected:
     /* 0x0000 */ unsigned int m_uGuid;
     /* 0x0004 */ unsigned int m_uAssignedUserGuid;
     /* 0x0008 */ unsigned int m_uPreviouslyAssignedUserGuid;
     /* 0x000C */ float m_fLastTimeOccupied;
 };
-
-// pdbx: 0x14E7D, 212 bytes, vtable 0x019EF350
+// vtable: 0x019EF350
 class Sniper2_ServerEntity_Squad_Infantry : public Sniper2_ServerEntity_Squad
 {
 public:
@@ -94,17 +94,18 @@ public:
 
 protected:
     virtual void OnEntityActivate();
-
+    // match: 0x0163C1C0
     virtual Asura_Mempool *GetTargetDataMempool() const { return s_pxTargetDataMempool; }
+    // match: 0x0163C200
     virtual Asura_Mempool *GetMemberDataMempool() const { return s_pxMemberDataMempool; }
+    // match: 0x0163C240
     virtual Asura_Mempool *GetTurretDataMempool() const { return s_pxTurretDataMempool; } // vtable +0xE0
     virtual Sniper2_SquadTurret *CreateAndReturnSquadTurret(void *pxMemory); // vtable +0xE4
     virtual Sniper2_SquadTurret *AllocateTurretData(); // vtable +0xE8
     virtual void ReturnTurretData(Sniper2_SquadTurret *pxTurretData); // vtable +0xEC
     virtual void UpdateSquadRoles();
-
     Sniper2_SquadTurret *GetSquadTurret(const unsigned int uGuid);
-
+    // match: 0x0163CF80
     unsigned int GetForcedTurretToUse() const { return m_uForcedTurretToUse; }
     float GetTurretUseWeight() const;
     void UpdateCullOldVisitedNodesFromSeachedList();
@@ -112,7 +113,6 @@ protected:
     void ClearAllTurrets();
     void RemoveTurretFromCollection(Asura_Iterator_RandomAccess<Asura_Collection_Vector<Sniper2_SquadTurret *> > &xIterator);
     void UpdateEvents();
-
     /* 0x0088 */ unsigned int m_uMemberToRescue;
     /* 0x008C */ unsigned int m_uTurretToUse;
     /* 0x0090 */ unsigned int m_uForcedTurretToUse;

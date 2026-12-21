@@ -5,7 +5,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x16B5C, 196 bytes, vtable 0x019D35D8
+// vtable: 0x019D35D8
 class Sniper2_BehaviourParams_BTC_IsAtEmergePoint : public Axon_BehaviourParams_BTC_Base {
 public:
     enum {

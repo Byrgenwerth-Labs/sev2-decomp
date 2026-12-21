@@ -20,7 +20,7 @@ struct Asura_GUIMenu_StatusText_Info {
     Asura_RGBA m_xColour;
 };
 
-// pdbx: 0x24E38, 280 bytes, vtable 0x0196A598
+// vtable: 0x0196A598
 class Asura_GUIMenu_Element_StatusText : public Asura_GUIMenu_Element_Base {
 public:
     Asura_GUIMenu_Element_StatusText();

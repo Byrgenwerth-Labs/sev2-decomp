@@ -2,11 +2,11 @@
 
 #include "Core/Asura_HashedList.h"
 #include "Entity/PhysicalObject/Sniper2_ServerEntity_PhysicalObject.h"
-
 class Asura_Matrix_3x3;
 class Asura_Vector_3;
 class Sniper2_EntityDamage_ApplyToEntity;
-
+// vtable: 0x019E7010
+// vtable: 0x019E70A8
 // vtable: 0x019E7140
 class Sniper2_ServerEntity_Projectile : public Sniper2_ServerEntity_PhysicalObject {
 public:

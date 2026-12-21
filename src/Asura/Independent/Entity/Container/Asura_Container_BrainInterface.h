@@ -31,7 +31,7 @@ class Axon_PhysicsObjectData;
 
 
 
-// pdbx: 0x1E7B3, 12 bytes, vtable 0x0195E720
+// vtable: 0x0195E720
 class Asura_Container_BrainInterface : public Axon_Brain_OwnerInterface {
 public:
     Asura_Container_BrainInterface(Asura_ServerEntity_Container &xContainer);

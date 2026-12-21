@@ -4,7 +4,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x4CEE, 80 bytes, vtable 0x01A20B7C
+// vtable: 0x01A20B7C
 class Axon_BehaviourParams_BTD_Dbg_OutputToLog : public Axon_BehaviourParams_BTD_Base {
 public:
     enum Event {

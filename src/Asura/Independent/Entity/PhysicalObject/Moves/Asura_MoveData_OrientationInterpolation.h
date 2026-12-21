@@ -7,7 +7,7 @@ class Asura_Matrix_3x3;
 class Asura_Move;
 class Asura_Quat;
 
-// pdbx: 0x7BC7, 192 bytes, vtable 0x0195425C
+// vtable: 0x0195425C
 class Asura_MoveData_OrientationInterpolation : public Asura_MoveData {
 public:
     enum MovementOffsetOperation {

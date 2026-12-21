@@ -10,7 +10,7 @@ enum Sniper2_GUIMenu_MessageBox_Restart_Status {
     SNIPER2_RESTART_STATUS_WAITINGFORPLAYER = 1,
 };
 
-// pdbx: 0x24893, 48 bytes, vtable 0x01A103E4
+// vtable: 0x01A103E4
 class Sniper2_GUIMenu_MessageBox_Restart : public Asura_GUIMenu_MessageBox {
 public:
     Sniper2_GUIMenu_MessageBox_Restart();

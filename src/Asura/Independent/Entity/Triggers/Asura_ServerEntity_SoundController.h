@@ -9,7 +9,7 @@ class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
 
-// pdbx: 0x1F3C6, 44 bytes, vtable 0x01959030
+// vtable: 0x01959030
 class Asura_ServerEntity_SoundController : public Asura_ServerEntity_Activatable {
 public:
     static void CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);

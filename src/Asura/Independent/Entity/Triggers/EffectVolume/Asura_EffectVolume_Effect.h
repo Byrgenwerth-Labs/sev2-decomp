@@ -29,7 +29,7 @@ template <typename T> class Asura_LinkList;
 
 
 
-
+// vtable: 0x01959FF8
 class Asura_EffectVolume_Effect {
 public:
     unsigned int m_uEffectTypeHash;
@@ -154,7 +154,7 @@ private:
 
 
 
-
+// vtable: 0x01959FE4
 class Asura_EffectVolume_Effect_HDRBloom : public Asura_EffectVolume_Effect {
 public:
     Asura_EffectVolume_Effect_HDRBloom();
@@ -180,7 +180,7 @@ private:
 
 
 
-
+// vtable: 0x0195A0A8
 class Asura_EffectVolume_Effect_Weather : public Asura_EffectVolume_Effect {
 public:
     Asura_EffectVolume_Effect_Weather();
@@ -222,7 +222,7 @@ public:
 
 
 
-
+// vtable: 0x0195A18C
 class Asura_EffectVolume_Effect_PFX : public Asura_EffectVolume_Effect {
 public:
     // match: 0x00E983E0

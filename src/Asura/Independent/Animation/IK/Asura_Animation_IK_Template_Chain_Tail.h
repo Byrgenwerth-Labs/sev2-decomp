@@ -6,7 +6,7 @@ class Asura_Animation;
 class Asura_Animation_IK_Chain;
 class Asura_Chunk_Stream;
 
-// pdbx: 0x22A42, 80 bytes, vtable 0x01923858
+// vtable: 0x01923858
 class Asura_Animation_IK_Template_Chain_Tail : public Asura_Animation_IK_Template_Chain {
 public:
     typedef Asura_Animation_IK_Template_Chain PARENT;

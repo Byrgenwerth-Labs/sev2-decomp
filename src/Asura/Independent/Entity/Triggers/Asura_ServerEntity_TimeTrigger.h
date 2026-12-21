@@ -6,7 +6,7 @@ class Asura_Chunk_Stream;
 class Asura_Entity;
 class Asura_Message;
 
-// pdbx: 0x1F385, 52 bytes, vtable 0x01959500
+// vtable: 0x01959500
 class Asura_ServerEntity_TimeTrigger : public Asura_ServerEntity_Trigger {
 public:
     Asura_ServerEntity_TimeTrigger(unsigned short usClassification, float time, bool bActive);

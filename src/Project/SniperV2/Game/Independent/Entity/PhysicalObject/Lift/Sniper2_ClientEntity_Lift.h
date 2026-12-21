@@ -2,12 +2,12 @@
 
 #include "Entity/PhysicalObject/Asura_ClientEntity_Lift.h"
 #include "Entity/PhysicalObject/Sniper2_ClientEntity_PhysicalObject.h"
-
 class Asura_Entity;
 template <typename T> class Asura_Hashed_List;
 class Asura_Message;
-
-// pdbx: 0x24DA5, 432 bytes, vtable 0x019E1838
+// vtable: 0x019E1710
+// vtable: 0x019E17C8
+// vtable: 0x019E1838
 #pragma warning(push)
 #pragma warning(disable : 4250)
 class Sniper2_ClientEntity_Lift : public Sniper2_ClientEntity_PhysicalObject, virtual public Asura_ClientEntity_Lift {

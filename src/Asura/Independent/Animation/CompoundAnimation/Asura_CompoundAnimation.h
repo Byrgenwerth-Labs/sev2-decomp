@@ -5,7 +5,7 @@
 
 class Asura_Chunk_Stream;
 class Asura_AnimationController_Group;
-
+// vtable: 0x019239E0
 class Asura_CompoundAnimation {
 public:
     typedef Asura_AbstractClassFactory<Asura_CompoundAnimation> ClassFactory;

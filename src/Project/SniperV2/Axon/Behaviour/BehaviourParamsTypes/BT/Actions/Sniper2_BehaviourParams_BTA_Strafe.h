@@ -5,7 +5,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x24E01, 160 bytes, vtable 0x019D2E50
+// vtable: 0x019D2E50
 class Sniper2_BehaviourParams_BTA_Strafe : public Axon_BehaviourParams_BTA_Base {
 public:
     typedef Axon_BehaviourParams_BTA_Base PARENT;

@@ -50,8 +50,8 @@ Sniper2_ClientEntity_TripMine::Sniper2_ClientEntity_TripMine(unsigned short usCl
 }
 
 
+
 // match: 0x015CF930
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Sniper2_ClientEntity_TripMine::~Sniper2_ClientEntity_TripMine()
 {
     delete m_pxWireEndModifier;
