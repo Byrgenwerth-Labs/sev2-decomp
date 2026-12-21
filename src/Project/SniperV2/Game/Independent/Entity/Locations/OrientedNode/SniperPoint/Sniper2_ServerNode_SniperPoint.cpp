@@ -1,4 +1,5 @@
 #include "Entity/Locations/OrientedNode/SniperPoint/Sniper2_ServerNode_SniperPoint.h"
+#include "AI/Asura_AI_Navigation.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Core/Asura_Any_Type.h"
 #include "Core/Asura_Enum_Wrapper.h"
@@ -9,9 +10,8 @@
 #include "Entity/Asura_Entity_Property.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_ServerEntity_Actor.h"
 #include "Entity/Sniper2_Entity_Classification.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 #include "Network/Asura_Guid.h"
-// data: 0x01A3635C
-static float dbg_fOverLoadTimeout = 3.0f;
 // data: 0x01A36360
 static float dbg_fTestRange = 15.0f;
 // data: 0x01A36364
@@ -49,16 +49,16 @@ Asura_Hashed_List<Sniper2_ServerNode_SniperPoint> Sniper2_ServerNode_SniperPoint
 // match: 0x0161BC20
 // Sniper2_ServerNode_SniperPoint::Sniper2_ServerNode_SniperPoint
 Sniper2_ServerNode_SniperPoint::Sniper2_ServerNode_SniperPoint(unsigned int uGuid)
-    : Asura_ServerNode_OrientedNode(SNIPER2_ENTITYCLASS_SNIPERPOINT, uGuid), m_uNumberOfKillsAtThisPoint(0), m_uNumberOfBotDeathsAtThisPoint(0), m_fBaseScore(20.0f), m_fExposure(0.0f), m_fDesirablity(0.0f), m_fEffectRadius(0.0f), m_uWaypointID(65535u), m_bUserDisabledSectors(false)
+    : Asura_ServerNode_OrientedNode(SNIPER2_ENTITYCLASS_SNIPERPOINT, uGuid), m_uNumberOfKillsAtThisPoint(0), m_uNumberOfBotDeathsAtThisPoint(0), m_fBaseScore(20.0f), m_fExposure(0.0f), m_fDesirablity(0.0f), m_fEffectRadius(0.0f), m_uWaypointID(ASURA_INVALID_WAYPOINT_ID), m_bUserDisabledSectors(false)
 {
-    Sniper2_ServerNode_SniperPoint::s_xList.AddToList(this, true);
+    s_xList.AddToList(this, true);
 
-    for (int i = 0; i != 8; ++i)
+    for (int i = 0; i != MAX_SNIPER_FOV_SECTORS; ++i)
     {
         m_bDisableSector[i] = false;
     }
 
-    for (int i = 0; i != 3; ++i)
+    for (int i = 0; i != NUMBER_OF_FOV_POSTURES; ++i)
     {
         m_bDisablePosture[i] = false;
     }
@@ -71,7 +71,7 @@ Sniper2_ServerNode_SniperPoint::Sniper2_ServerNode_SniperPoint(unsigned int uGui
 // match: 0x0161BEB0
 Sniper2_ServerNode_SniperPoint::~Sniper2_ServerNode_SniperPoint()
 {
-    Sniper2_ServerNode_SniperPoint::s_xList.RemoveFromList(this);
+    s_xList.RemoveFromList(this);
 }
 // match: 0x0161BF20
 void Sniper2_ServerNode_SniperPoint::CreateFromChunkStream(unsigned int uGUID, Asura_Chunk_Stream &xStream)
@@ -213,7 +213,7 @@ void Sniper2_ServerNode_SniperPoint::ReadFromChunkStream(Asura_Chunk_Stream &xSt
             if (uGuid != ASURA_GUID_UNREGISTERED)
             {
                 m_uLinkedPointsGuid[uCount] = uGuid;
-                uCount = uCount + 1;
+                ++uCount;
             }
         }
     }
@@ -244,7 +244,7 @@ bool Sniper2_ServerNode_SniperPoint::GetProperty(const unsigned int uProperty, A
         }
         else
         {
-            xEnumWrapper.m_iValue = Sniper2_ServerNode_SniperPoint::GetActorStanceEnumFromSniperPointPosture(eLowestPostureInStartSector);
+            xEnumWrapper.m_iValue = GetActorStanceEnumFromSniperPointPosture(eLowestPostureInStartSector);
         }
 
         xEnumWrapper.m_uTypeHashID = 0x3E341F83;
@@ -274,8 +274,8 @@ SNIPER_FOV_SECTOR_POSTURE Sniper2_ServerNode_SniperPoint::GetLowestPostureInStar
     Asura_Matrix_3x3 xSniperPointOriMat;
     GetOrientation(xSniperPointOriMat);
     Asura_Vector_3 xSniperPointStartOriVec = xSniperPointOriMat.GetColumn2();
-    SNIPER_FOV_SECTOR_POSTURE eLowestPostureInStartSector;
-    eLowestPostureInStartSector = NUMBER_OF_FOV_POSTURES;
+
+    SNIPER_FOV_SECTOR_POSTURE eLowestPostureInStartSector = NUMBER_OF_FOV_POSTURES;
 
     for (int iPosture = 2; iPosture >= 0; iPosture--)
     {
@@ -420,12 +420,12 @@ bool Sniper2_ServerNode_SniperPoint::GetRandomDirectionInSector(SNIPER_FOV_SECTO
 // match: 0x0161D160
 SNIPER_FOV_SECTOR Sniper2_ServerNode_SniperPoint::GetRandomActiveSector(SNIPER_FOV_SECTOR_POSTURE ePosture, const Asura_Vector_3 &xDirection) const
 {
-    SNIPER_FOV_SECTOR aeActiveSectors[8];
-    int uNumOfActiveSectors;
-    uNumOfActiveSectors = 0;
-    SNIPER_FOV_SECTOR eFacingSector;
+    SNIPER_FOV_SECTOR aeActiveSectors[MAX_SNIPER_FOV_SECTORS];
+
+    int uNumOfActiveSectors = 0;
+
     aeActiveSectors[0] = MAX_SNIPER_FOV_SECTORS;
-    eFacingSector = MAX_SNIPER_FOV_SECTORS;
+    SNIPER_FOV_SECTOR eFacingSector = MAX_SNIPER_FOV_SECTORS;
 
 
     for (unsigned int uSector = 0; uSector < MAX_SNIPER_FOV_SECTORS; ++uSector)
@@ -551,21 +551,21 @@ bool Sniper2_ServerNode_SniperPoint::IsTargetVisibleFromThisSniperPoint(const un
     for (int iPosture = 2; iPosture >= 0; iPosture--)
     {
         SNIPER_FOV_SECTOR_POSTURE ePostureToCheck = static_cast<SNIPER_FOV_SECTOR_POSTURE>(iPosture);
-        SNIPER_FOV_SECTOR eTargetInSector;
-        eTargetInSector = IsTargetPositionWithinActiveSector(ePostureToCheck, xTargetChestPosition);
+
+        SNIPER_FOV_SECTOR eTargetInSector = IsTargetPositionWithinActiveSector(ePostureToCheck, xTargetChestPosition);
 
 
         if (eTargetInSector != MAX_SNIPER_FOV_SECTORS)
         {
 
             Asura_Vector_3 xSniperPointAdjustPos(GetPosition());
-            xSniperPointAdjustPos.y = xSniperPointAdjustPos.y - GetHeightModForPosture(ePostureToCheck);
+            xSniperPointAdjustPos.y -= GetHeightModForPosture(ePostureToCheck);
 
 
             Asura_Vector_3 xLOSDirection = xTargetChestPosition - xSniperPointAdjustPos;
             const float fDistance = xLOSDirection.Normalise();
 
-            const unsigned int uNoEntityToIgnore = 0u;
+            const unsigned int uNoEntityToIgnore = Asura_LOS::uNO_ENTITY;
             const unsigned int uEntityToIgnore = (uOccupierGuid == ASURA_GUID_UNREGISTERED) ? uNoEntityToIgnore : uOccupierGuid;
             Asura_LOS_InputData xInputData(xSniperPointAdjustPos, xLOSDirection, uEntityToIgnore, fDistance, true);
             const Asura_LOS_OutputData *pxOutputData = Asura_LOS::TestAgainstEverything(&xInputData);
@@ -603,7 +603,7 @@ bool Sniper2_ServerNode_SniperPoint::IsTargetVisibleFromLinkedSniperPoint(const 
     {
         if (m_uLinkedPointsGuid[u] == ASURA_GUID_UNREGISTERED) { continue; }
 
-        const Sniper2_ServerNode_SniperPoint *pxSniperpoint = Sniper2_ServerNode_SniperPoint::FindEntity(m_uLinkedPointsGuid[u]);
+        const Sniper2_ServerNode_SniperPoint *pxSniperpoint = FindEntity(m_uLinkedPointsGuid[u]);
 
         if (pxSniperpoint != NULL && pxSniperpoint->IsEntityActive() && !pxSniperpoint->IsOccupied())
         {
@@ -617,21 +617,21 @@ bool Sniper2_ServerNode_SniperPoint::IsTargetVisibleFromLinkedSniperPoint(const 
             for (int iPosture = 2; iPosture >= 0; iPosture--)
             {
                 SNIPER_FOV_SECTOR_POSTURE ePostureToCheck = static_cast<SNIPER_FOV_SECTOR_POSTURE>(iPosture);
-                SNIPER_FOV_SECTOR eTargetInSector;
-                eTargetInSector = IsTargetPositionWithinActiveSector(ePostureToCheck, xTargetChestPosition);
+
+                SNIPER_FOV_SECTOR eTargetInSector = IsTargetPositionWithinActiveSector(ePostureToCheck, xTargetChestPosition);
 
 
                 if (eTargetInSector != MAX_SNIPER_FOV_SECTORS)
                 {
 
                     Asura_Vector_3 xSniperPointAdjustPos(pxSniperpoint->GetPosition());
-                    xSniperPointAdjustPos.y = xSniperPointAdjustPos.y - GetHeightModForPosture(ePostureToCheck);
+                    xSniperPointAdjustPos.y -= GetHeightModForPosture(ePostureToCheck);
 
 
                     Asura_Vector_3 xLOSDirection = xTargetChestPosition - xSniperPointAdjustPos;
                     const float fDistance = xLOSDirection.Normalise();
 
-                    Asura_LOS_InputData xInputData(xSniperPointAdjustPos, xLOSDirection, 0u, fDistance, true);
+                    Asura_LOS_InputData xInputData(xSniperPointAdjustPos, xLOSDirection, Asura_LOS::uNO_ENTITY, fDistance, true);
                     const Asura_LOS_OutputData *pxOutputData = Asura_LOS::TestAgainstEverything(&xInputData);
 
 
@@ -713,7 +713,7 @@ void Sniper2_ServerNode_SniperPoint::CalculateFOVSectors(SNIPER_FOV_SECTOR_POSTU
 {
     Asura_Vector_3 xEyePos(xPosition);
 
-    xEyePos.y = xEyePos.y - GetHeightModForPosture(ePosture);
+    xEyePos.y -= GetHeightModForPosture(ePosture);
 
     GenerateSectors(m_xSectors[ePosture], !m_bDisablePosture[ePosture]);
 
@@ -725,18 +725,18 @@ void Sniper2_ServerNode_SniperPoint::CalculateFOVSectors(SNIPER_FOV_SECTOR_POSTU
         bool bFOV2Blocked = false;
 
 
-        Asura_LOS_InputData xInputData(xEyePos, m_xSectors[ePosture][i].xFOVDir1, 0u, dbg_fTestRange, true);
+        Asura_LOS_InputData xInputData(xEyePos, m_xSectors[ePosture][i].xFOVDir1, Asura_LOS::uNO_ENTITY, dbg_fTestRange, true);
         const Asura_LOS_OutputData *pxOutputData = Asura_LOS::TestAgainstEverything(&xInputData);
 
-        if (pxOutputData->m_bHitEnvironment || pxOutputData->m_uHitEntity != 0u)
+        if (pxOutputData->m_bHitEnvironment || pxOutputData->m_uHitEntity != Asura_LOS::uNO_ENTITY)
         {
             bFOV1Blocked = true;
         }
 
-        xInputData = Asura_LOS_InputData(xEyePos, m_xSectors[ePosture][i].xFOVDir2, 0u, dbg_fTestRange, true);
+        xInputData = Asura_LOS_InputData(xEyePos, m_xSectors[ePosture][i].xFOVDir2, Asura_LOS::uNO_ENTITY, dbg_fTestRange, true);
         pxOutputData = Asura_LOS::TestAgainstEverything(&xInputData);
 
-        if (pxOutputData->m_bHitEnvironment || pxOutputData->m_uHitEntity != 0u)
+        if (pxOutputData->m_bHitEnvironment || pxOutputData->m_uHitEntity != Asura_LOS::uNO_ENTITY)
         {
             bFOV2Blocked = true;
         }
@@ -807,7 +807,7 @@ void Sniper2_ServerNode_SniperPoint::CalculateFOVSectors(SNIPER_FOV_SECTOR_POSTU
 bool Sniper2_ServerNode_SniperPoint::AdjustFeildOfView(SNIPER_FOV_SECTOR_POSTURE ePosture, const int iAngle, Asura_Vector_3 &xAdjustDir)
 {
     Asura_Vector_3 xEyePos(GetPosition());
-    xEyePos.y = xEyePos.y - GetHeightModForPosture(ePosture);
+    xEyePos.y -= GetHeightModForPosture(ePosture);
 
     Asura_Vector_3 xNewDir(xAdjustDir);
 
@@ -819,10 +819,10 @@ bool Sniper2_ServerNode_SniperPoint::AdjustFeildOfView(SNIPER_FOV_SECTOR_POSTURE
     xNewDir.x = fCos * xAdjustDir.x - fSin * xAdjustDir.z;
     xNewDir.z = fCos * xAdjustDir.z + fSin * xAdjustDir.x;
 
-    Asura_LOS_InputData xInputData(xEyePos, xNewDir, 0u, dbg_fTestRange, true);
+    Asura_LOS_InputData xInputData(xEyePos, xNewDir, Asura_LOS::uNO_ENTITY, dbg_fTestRange, true);
     const Asura_LOS_OutputData *pxOutputData = Asura_LOS::TestAgainstEverything(&xInputData);
 
-    if (!pxOutputData->m_bHitEnvironment || pxOutputData->m_uHitEntity != 0u)
+    if (!pxOutputData->m_bHitEnvironment || pxOutputData->m_uHitEntity != Asura_LOS::uNO_ENTITY)
     {
         xAdjustDir = xNewDir;
         return true;
@@ -842,7 +842,7 @@ bool Sniper2_ServerNode_SniperPoint::IsBaseOrDerivativeOf(unsigned short usClass
 // match: 0x0161ED70
 float Sniper2_ServerNode_SniperPoint::GetScore() const
 {
-    const float fScore = static_cast<float>(m_uNumberOfKillsAtThisPoint) * 10.0f + m_fBaseScore - static_cast<float>(m_uNumberOfBotDeathsAtThisPoint) * 10.0f;
+    const float fScore = m_uNumberOfKillsAtThisPoint * 10.0f + m_fBaseScore - m_uNumberOfBotDeathsAtThisPoint * 10.0f;
 
     if (fScore > 100.0f)
     {
@@ -863,7 +863,7 @@ unsigned int Sniper2_ServerNode_SniperPoint::GetNumLinkedSniperPoints() const
     {
         if (m_uLinkedPointsGuid[u] != ASURA_GUID_UNREGISTERED)
         {
-            uNumLinkedSniperPoints = uNumLinkedSniperPoints + 1;
+            ++uNumLinkedSniperPoints;
         }
     }
 
