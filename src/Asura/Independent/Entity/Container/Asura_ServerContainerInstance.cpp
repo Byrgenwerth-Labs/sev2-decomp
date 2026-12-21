@@ -351,34 +351,34 @@ unsigned int Asura_ServerContainerInstance::GetClassification() const
 
 
 
+// match: 0x00F16CB0
+Asura_ServerContainerInstance_Collection *Asura_ServerContainerInstance::FindFromUniqueID_CollectionOrParent(unsigned int uUniqueID)
+{
+    const unsigned int uChildNum = Asura_Container_UID_Helper::GetChildNumberFromUniqueID(uUniqueID);
+    if (uChildNum == 0xFFFFFFFFu)
+    {
+
+        return FindFromUniqueID_Collection(uUniqueID);
+    }
 
 
+    const unsigned int uParentUniqueID = Asura_Container_UID_Helper::GetParentUniqueID(uUniqueID);
+    Asura_ServerContainerInstance_Collection *pxParent = FindFromUniqueID_Collection(uParentUniqueID);
+    if (pxParent != NULL)
+    {
 
 
+        Asura_ServerContainerInstance *const pxChild = pxParent->GetChild(uChildNum);
+        if (pxChild != NULL && pxChild->GetClassification() == AsuraContainerClass_Collection)
+        {
+
+            return static_cast<Asura_ServerContainerInstance_Collection *>(pxChild);
+        }
+    }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return pxParent;
+}
 
 
 // match: 0x00F16E30
@@ -394,47 +394,47 @@ void Asura_ServerContainerInstance::PreStateChange(Asura_Container_ServerFunctor
 
 
 
+// match: 0x00F16EA0
+bool Asura_ServerContainerInstance::ChangeState(const Asura_Container_InputState &xInputState, Asura_Container_ServerFunctor_NonConst *pxFunctor)
+{
+
+    if (m_xContainer.ShouldBlockWaypointLinks() || m_xContainer.ShouldBlockWaypointLinksAtRuntime())
+    {
+        const bool bWasBlocked = GetFlag(4u);
+        const bool bShouldBlock = !xInputState.IsOff();
+
+        if (bWasBlocked != bShouldBlock)
+        {
+
+            BlockLink(bShouldBlock);
+        }
+    }
 
 
+    const bool bWasOff = (m_uInstanceFlags & 1) != 0;
+    const bool bIsOff = xInputState.IsOff();
 
+    if (bIsOff)
+    {
+        m_uInstanceFlags = m_uInstanceFlags | 1;
+    }
+    else
+    {
+        m_uInstanceFlags = m_uInstanceFlags & 0xFFFFFFFE;
 
+        if (bWasOff)
+        {
+            m_fLastActivationTime = Asura_Timers::GetLocalScaledTime();
+        }
+    }
 
+    if (pxFunctor != NULL)
+    {
+        pxFunctor->Process(this);
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return bWasOff != bIsOff;
+}
 
 
 // match: 0x00F17040
