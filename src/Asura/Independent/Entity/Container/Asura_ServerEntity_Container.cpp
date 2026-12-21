@@ -1467,7 +1467,7 @@ bool Asura_ServerEntity_Container::IsDamageable() const
 
 
 
-#if 0
+
 // match: 0x00F288A0
 bool Asura_ServerEntity_Container::IsDamageable(unsigned int uUniqueID) const
 {
@@ -1476,64 +1476,63 @@ bool Asura_ServerEntity_Container::IsDamageable(unsigned int uUniqueID) const
     return bIsDamageable;
 }
 // match: 0x00F28950
-// Asura_ServerEntity_Container::GetHealth
 float Asura_ServerEntity_Container::GetHealth(unsigned int uUniqueID) const
 {
     const Asura_ServerContainerInstance_Health *pxHealth = GetHealthInstance(uUniqueID, NULL);
-    if (pxHealth != NULL) {
-    } else {
-    }
-    return 0.0f;
+    return pxHealth ? pxHealth->GetHealth() : 0.0f;
 }
 // match: 0x00F289F0
-// Asura_ServerEntity_Container::GetMaxHealth
 float Asura_ServerEntity_Container::GetMaxHealth(unsigned int uUniqueID) const
 {
     const Asura_ServerContainerInstance_Health *pxHealth = GetHealthInstance(uUniqueID, NULL);
-    if (pxHealth != NULL) {
-    } else {
-    }
-    return 0.0f;
+    return pxHealth ? pxHealth->GetMaxHealth() : 0.0f;
 }
+
 // match: 0x00F28A90
-// Asura_ServerEntity_Container::GetHealthPercent
 float Asura_ServerEntity_Container::GetHealthPercent(unsigned int uUniqueID) const
 {
     const Asura_ServerContainerInstance_Health *pxHealth = GetHealthInstance(uUniqueID, NULL);
-    if (pxHealth != NULL) {
-    } else {
-    }
-    return 100.0f;
+    return pxHealth ? pxHealth->GetHealthPercent() : 100.0f;
 }
+
+
+
+
 // match: 0x00F28B30
-// Asura_ServerEntity_Container::AdjustNumberOfInputStates
 void Asura_ServerEntity_Container::AdjustNumberOfInputStates()
 {
-    unsigned int u;
     const unsigned int uNumInputs = m_xInputState.GetNumInputs();
     const Asura_Container *pxContainer = Asura_Container_System::FindContainer(GetContainerHash());
-    ASURA_ASSERTF(pxContainer, "Container (0x%08x) not found.", GetContainerHash()); // @L1506
-    if (pxContainer == NULL) {
-        return;
-    }
-    if (pxContainer->GetClassification() != 3u) {
+    ASURA_ASSERTF(pxContainer, "Container (0x%08x) not found.", GetContainerHash());
+    if (!pxContainer) return;
+
+    if (pxContainer->GetClassification() != AsuraContainerClass_Collection) {
+
         ASURA_ASSERT(0, "Wrong container classification");
         return;
+
     }
-    const Asura_Container_Collection *const pxCollection = pxContainer;
+    const Asura_Container_Collection *const pxCollection = static_cast<const Asura_Container_Collection *>(pxContainer);
     const unsigned int uNewNumInputs = pxCollection->GetNumInputs();
+
     if (uNewNumInputs != uNumInputs) {
-        u = uNumInputs;
-        for (; u < uNewNumInputs; u = u + 1) {
+
+
+        for (unsigned int u = uNumInputs; u < uNewNumInputs; ++u) {
+
             m_xInputState.SetStateHash(u, 0u);
         }
         m_xInputState.SetNumInputs(uNewNumInputs);
     }
 }
+
+#if 0
 // match: 0x00F28D20
 // Asura_ServerEntity_Container::PostLoadInitialise
 void Asura_ServerEntity_Container::PostLoadInitialise()
 {
+
+
     Asura_Entity_Server::PostLoadInitialise();
     CreateInstance(true);
     if (GetBrain()) {
@@ -1544,6 +1543,7 @@ void Asura_ServerEntity_Container::PostLoadInitialise()
 // Asura_ServerEntity_Container::PreDestructionShutdown
 void Asura_ServerEntity_Container::PreDestructionShutdown()
 {
+
 
     ShutdownAndDestroyBrain();
     DestroyInstance();
