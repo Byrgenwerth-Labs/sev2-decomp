@@ -9,6 +9,56 @@ class Sniper2_BulletPathNode;
 
 extern const Asura_NetMsg_CompressedPositionSettings Sniper2_NetMsg_CompressedPositionSettings_Normal;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x23775, 1 bytes
 class Sniper2_Compression {
 public:
@@ -60,12 +110,17 @@ public:
     static void UnpackBulletPath(Asura_BitUnpacker &xBitUnpacker, Sniper2_BulletPathNode &xPath);
     static void UnpackAnimControllerPriority(Asura_BitUnpacker &xBitUnpacker, unsigned int &uPriority);
     static void UnpackAnimDuration(Asura_BitUnpacker &xBitUnpacker, float &fDuration);
-    static unsigned int GetSkinElementBits();
+    // match: 0x0167C000
+    static unsigned int GetSkinElementBits() { return s_uSkinElementBits; }
     static bool IsInsideWorldBounds(const Asura_Vector_3 &xPosition);
     static void ClampLineToWorldBounds(const Asura_Vector_3 &xOrigin, Asura_Vector_3 &xEnd);
     static int GetMaxScore();
-    static float GetMaxDamage();
-    static float GetMaxFloat();
+
+
+    // match: 0x01527B60
+    static float GetMaxDamage() { return 1023.0f; }
+    // match: 0x0167BBB0
+    static float GetMaxFloat() { return 65535.0f; }
     static unsigned int ConvertDamageHashToIndex(unsigned int uDamageTypeHash);
     static unsigned int ConvertIndexToDamageHash(unsigned int uDamageIndex);
 private:
@@ -74,54 +129,3 @@ private:
     static unsigned int s_uDamageIndexBits;
     static unsigned int s_uSkinElementBits;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x0167C000
-inline unsigned int Sniper2_Compression::GetSkinElementBits() { return s_uSkinElementBits; }
-
-
-
-
-
-// match: 0x01527B60
-inline float Sniper2_Compression::GetMaxDamage() { return 1023.0f; }
-// match: 0x0167BBB0
-inline float Sniper2_Compression::GetMaxFloat() { return 65535.0f; }

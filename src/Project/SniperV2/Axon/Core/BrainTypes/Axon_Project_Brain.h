@@ -193,7 +193,8 @@ public:
     static float GetFriendlyFireRange();
     static float GetFriendlyFireSineHalfHorizontalConeAngle();
     static float GetFriendlyFireSineHalfVerticalConeAngle();
-    const Sniper2_SquadTargetingInfo &GetCurrentTargetingInfo() const;
+    // match: 0x01544B60
+    const Sniper2_SquadTargetingInfo &GetCurrentTargetingInfo() const { return m_xCurrentTargetingInfo; }
     Axon_Project_Brain::AI_SKILL_LEVELS GetAISkillLevel() const;
     void SetWeaponModeScoped();
     void SetWeaponModeNormal();
@@ -331,7 +332,6 @@ private:
     static float s_fFriendlyFireSineHalfVerticalConeAngle;
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
-
 // addr: 0x01E61E48
 extern unsigned int uSNIPER2_COVER_LOW_POPIN_LEFT;
 // addr: 0x01E61E50

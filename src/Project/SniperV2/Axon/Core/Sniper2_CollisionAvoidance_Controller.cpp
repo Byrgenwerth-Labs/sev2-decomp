@@ -729,8 +729,8 @@ Sniper2_CollisionAvoider_Vehicle::Sniper2_CollisionAvoider_Vehicle()
     : m_pxBrain(NULL)
 {
 }
+
 // match: 0x014405C0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Sniper2_CollisionAvoider_Vehicle::Update(const float fTimeslice) {
     if (m_pxBrain == NULL) return;
 
