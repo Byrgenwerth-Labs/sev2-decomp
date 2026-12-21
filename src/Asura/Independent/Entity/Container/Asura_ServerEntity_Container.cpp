@@ -2402,47 +2402,47 @@ void Asura_ServerEntity_Container::SetExternallyControlled(const bool bSet)
         m_bExternallyControlled = bSet;
     }
 }
-#if 0
+// match: 0x00F2B880
 void Asura_ServerEntity_Container::CreateAndInitialiseBrain()
 {
-
-
-
-
-
-    ASURA_ASSERTF(!GetBrain(), "Asura_ServerEntity_Container::CreateAndInitialiseBrain - we already have a brain. Guid %u", GetGuid()); // @L2408
+    ASURA_ASSERTF(!GetBrain(), "Asura_ServerEntity_Container::CreateAndInitialiseBrain - we already have a brain. Guid %u", GetGuid());
     if (GetBrain()) {
-        m_uContainerFlags = m_uContainerFlags | 64;
+
+        m_bHasBrain = true;
+
         return;
     }
     m_pxBrain = CreateBrain();
     if (GetBrain()) {
-        m_uContainerFlags = m_uContainerFlags | 64;
+
+        m_bHasBrain = true;
         GetBrain()->Initialise();
+
         return;
     }
-    m_uContainerFlags = m_uContainerFlags & 0xFFFFFFBF;
+    m_bHasBrain = false;
+
 }
 // match: 0x00F2BA10
 void Asura_ServerEntity_Container::ShutdownAndDestroyBrain()
 {
     if (GetBrain()) {
+
         GetBrain()->Shutdown();
         DestroyBrain(GetBrain());
         m_pxBrain = NULL;
     }
     if (GetBrainInterface()) {
-        if (GetBrainInterface() != NULL) {
-            GetBrainInterface()->~Axon_Brain_OwnerInterface();
-        } else {
-        }
+
+        delete GetBrainInterface();
         SetBrainInterface(NULL);
     }
-    m_uContainerFlags = m_uContainerFlags & 0xFFFFFFBF;
+    m_bHasBrain = false;
 }
-// match: 0x00F2BC00
+#if 0
 Axon_Brain *Asura_ServerEntity_Container::CreateBrain()
 {
+
 
     SetBrainInterface(new Asura_Container_BrainInterface(*this));
     if (GetBrainInterface()) {
