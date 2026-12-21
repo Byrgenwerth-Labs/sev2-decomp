@@ -562,7 +562,7 @@ public:
     static void ResetAllCollisionObjects();
 private:
     static Asura_Hashed_List<Asura_ServerEntity_PhysicalObject> s_xList;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 28;
 };
 
 
