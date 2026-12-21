@@ -113,7 +113,9 @@ public:
     // match: 0x011EFD70
     unsigned int GetCameraFlags() { return m_ucCameraFlags; }
     void SetDesiredCameraFlags(unsigned char ucFlags);
+    // match: 0x01698040
     bool IsRunning() const { return GetState() == ASURA_PFX_EFFECT_RUNNING; }
+    // match: 0x016980A0
     bool IsStopping() const { return GetState() == ASURA_PFX_EFFECT_STOPPING; }
     bool IsStandingBy() const;
     // match: 0x01202100
@@ -215,8 +217,8 @@ private:
     static Asura_Vector_3 s_xGravityDirection;
     static Asura_Callback_Wrapper_1Arg<bool,Asura_PFX_Effect const *> s_xProjectRenderCallback;
 };
+
 // guess: Asura_PFX_Effect_PostCreateFunctor_SetRay: out-of-line functions in Asura_PFX_Effect.cpp (1)
-// pdbx: 0x9391, 28 bytes
 class Asura_PFX_Effect_PostCreateFunctor_SetRay : public Asura_PFX_Effect_PostCreateFunctor {
 public:
     Asura_PFX_Effect_PostCreateFunctor_SetRay(const Asura_Vector_3 &, const Asura_Vector_3 &);
@@ -225,8 +227,6 @@ private:
     /* 0x0004 */ Asura_Vector_3 m_xStart;
     /* 0x0010 */ Asura_Vector_3 m_xPath;
 };
-
-
 
 
 

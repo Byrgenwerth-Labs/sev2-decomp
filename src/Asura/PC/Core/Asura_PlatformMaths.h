@@ -713,7 +713,6 @@ inline bool Asura_Vector_3::ApproximatelyEquals(const Asura_Vector_3 &v, float e
 
 
 
-
 // match: 0x01188310
 inline Asura_Vector_3 &Asura_Vector_3::RandomDirection(Asura_RandomGenerator *pxRNG)
 {
@@ -744,23 +743,22 @@ inline Asura_Vector_3 &Asura_Vector_3::RandomDirection(Asura_RandomGenerator *px
 
 
 
-
 // match: 0x01218FB0
 inline Asura_Vector_3 &Asura_Vector_3::RandomVector(Asura_RandomGenerator *pxRNG)
 {
+
+
+
     do {
         x = pxRNG->GetFloat(-1.0f, 1.0f);
         y = pxRNG->GetFloat(-1.0f, 1.0f);
         z = pxRNG->GetFloat(-1.0f, 1.0f);
+
     } while (x * x + y * y + z * z > 1.0f);
+
+
     return *this;
 }
-
-
-
-
-
-
 
 // match: 0x00B3EB90
 inline float Asura_Vector_3::MagnitudeSquared() const
@@ -835,19 +833,19 @@ inline void Asura_Euler_3::operator/=(float f)
 
 
 // match: 0x00CFF250
-inline Asura_Euler_3 Asura_Euler_3::operator+(const Asura_Euler_3 &xEuler) const { return Asura_Euler_3(x + xEuler.x, y + xEuler.y, z + xEuler.z); }
-
-
+inline Asura_Euler_3 Asura_Euler_3::operator+(const Asura_Euler_3 &xEuler) const {
+    return Asura_Euler_3(x + xEuler.x, y + xEuler.y, z + xEuler.z);
+}
 // match: 0x00CFF300
-inline Asura_Euler_3 Asura_Euler_3::operator-(const Asura_Euler_3 &xEuler) const { return Asura_Euler_3(x - xEuler.x, y - xEuler.y, z - xEuler.z); }
-
-
+inline Asura_Euler_3 Asura_Euler_3::operator-(const Asura_Euler_3 &xEuler) const {
+    return Asura_Euler_3(x - xEuler.x, y - xEuler.y, z - xEuler.z);
+}
 // match: 0x00CFF3B0
-inline Asura_Euler_3 Asura_Euler_3::operator*(float f) const { return Asura_Euler_3(x * f, y * f, z * f); }
-
+inline Asura_Euler_3 Asura_Euler_3::operator*(float f) const {
+    return Asura_Euler_3(x * f, y * f, z * f);
+}
 // match: 0x01319BC0
-inline Asura_Euler_3 Asura_Euler_3::operator/(float f) const
-{
+inline Asura_Euler_3 Asura_Euler_3::operator/(float f) const {
     float fInv = 1.0f / f;
     return Asura_Euler_3(x * fInv, y * fInv, z * fInv);
 }
@@ -968,6 +966,8 @@ inline Asura_Quat Asura_Quat::operator-() const
 {
     return Asura_Quat(-x, -y, -z, -w);
 }
+
+
 
 
 
