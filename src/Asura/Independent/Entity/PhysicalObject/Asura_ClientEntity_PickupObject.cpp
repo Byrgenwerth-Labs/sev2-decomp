@@ -28,7 +28,7 @@
 
 
 // data: 0x01BA309C
-Asura_Hashed_List<Asura_ClientEntity_PickupObject> Asura_ClientEntity_PickupObject::s_xList(4, false);
+Asura_Hashed_List<Asura_ClientEntity_PickupObject> Asura_ClientEntity_PickupObject::s_xList(4);
 
 // data: 0x01BA30B0
 Asura_DynamicBVH<Asura_ClientEntity_PickupObject> Asura_ClientEntity_PickupObject::s_xBVHTree;
@@ -101,7 +101,7 @@ void Asura_ClientEntity_PickupObject::ReadFromClientCreateStream(Asura_Chunk_Mem
 // Asura_ClientEntity_PickupObject::InitialiseFromBlueprint
 void Asura_ClientEntity_PickupObject::InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint)
 {
-    Asura_Entity::InitialiseFromBlueprint(xBlueprint);
+    PARENT::InitialiseFromBlueprint(xBlueprint);
 
     m_uContainerHash = xBlueprint.GetParameterAsHash(0xE7814C81, 0u);
 }
@@ -122,7 +122,7 @@ void Asura_ClientEntity_PickupObject::PostCreateInitialise()
             }
             if (GetAttachmentManager() != NULL)
             {
-                Asura_Collection_Vector<unsigned int> xAttachments(static_cast<Asura_CollectionHelper_Allocation *>(NULL)); // RULE-EXCEPTION: R19, the bank header defaults both Vector constructors, so NULL is ambiguous; the original called the (Allocation *) overload
+                Asura_Collection_Vector<unsigned int> xAttachments;
                 unsigned int uCount = pxBlueprint->EnumerateParamsIntoCollection<unsigned int>(0x8AF75923, 2u, xAttachments);
                 for (unsigned int u = 0u; u < uCount; ++u)
                 {
@@ -212,38 +212,38 @@ void Asura_ClientEntity_PickupObject::RenderShadow()
     }
     else
     {
-        Asura_ClientEntity_PhysicalObject::RenderShadow();
+        PARENT::RenderShadow();
     }
 }
 
-// match: 0x00E1B6B0
-// PickupClientEntityBVH_Iterator::PickupClientEntityBVH_Iterator
-PickupClientEntityBVH_Iterator::PickupClientEntityBVH_Iterator(const Asura_Hashed_List<Asura_ClientEntity_PickupObject> *pxList)
-    : Asura_Hashed_List_It<Asura_ClientEntity_PickupObject>(pxList, true)
-
-
-{
-}
-// match: 0x00E1D660
-void PickupClientEntityBVH_Iterator::Next()
-{
-    do
+class PickupClientEntityBVH_Iterator : public Asura_Hashed_List_It<Asura_ClientEntity_PickupObject> {
+public:
+    // match: 0x00E1B6B0
+    // PickupClientEntityBVH_Iterator::PickupClientEntityBVH_Iterator
+    PickupClientEntityBVH_Iterator(const Asura_Hashed_List<Asura_ClientEntity_PickupObject> *pxList)
+        : Asura_Hashed_List_It<Asura_ClientEntity_PickupObject>(pxList, true)
     {
-        Asura_Hashed_List_It<Asura_ClientEntity_PickupObject>::Next();
     }
-    while (!Done() && GetCurrent()->IsDestroyed());
-}
+    // match: 0x00E1D660
+    void Next()
+    {
+        do
+        {
+            Asura_Hashed_List_It<Asura_ClientEntity_PickupObject>::Next();
+        }
+        while (!Done() && GetCurrent()->IsDestroyed());
+    }
+};
 
-
-
-
-// match: 0x00E1D700
-void PickupClientEntityBVH_BBRetrievalWrapper::GetAABB(Asura_ClientEntity_PickupObject &xEntity, Asura_Bounding_Box &xAABB)
-{
-    xEntity.GetLineOfSightAABB(xAABB);
-}
+class PickupClientEntityBVH_BBRetrievalWrapper {
+public:
+    // match: 0x00E1D700
+    static void GetAABB(Asura_ClientEntity_PickupObject &xEntity, Asura_Bounding_Box &xAABB)
+    {
+        xEntity.GetLineOfSightAABB(xAABB);
+    }
+};
 // match: 0x00E1B590
-// Asura_ClientEntity_PickupObject::GetPickupObjectBVH
 const Asura_DynamicBVH<Asura_ClientEntity_PickupObject> &Asura_ClientEntity_PickupObject::GetPickupObjectBVH()
 {
 
