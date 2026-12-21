@@ -382,24 +382,24 @@ inline void Asura_FunctionSequencerT<void>::Reset()
 
 
 
+// match: 0x00CB1A40
+inline void Asura_FunctionSequencerT<void>::Execute() const
+{
+    Asura_ConstIterator_List<Asura_Collection_LinkedList<Asura_FunctionSequencerT<void>::FunctionNode<void> >,Asura_FunctionSequencerT<void>::FunctionNode<void>,Asura_CollectionNode_DoublyLinkedList_Base<Asura_FunctionSequencerT<void>::FunctionNode<void> > > xIt = m_xFunctionSequence.BeginIteration();
+    while (!xIt.IsDone()) {
+
+        if (xIt.GetData().IsEnabled()) {
 
 
 
+            xIt.GetData().Execute();
+        }
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+        xIt.Next();
+    }
+}
 
 
 
@@ -490,7 +490,7 @@ inline void Asura_FunctionSequencerT<void>::SetDVSEntryReadOnly(unsigned int uHa
     if (xNodeIt.IsValid()) {
 
         xNodeIt.GetData().m_bDVSReadOnly = true;
-        xNodeIt.GetData();
+
     }
     RegisterDVSVariables();
 } // pdbx: the closing brace's line entry is line 527

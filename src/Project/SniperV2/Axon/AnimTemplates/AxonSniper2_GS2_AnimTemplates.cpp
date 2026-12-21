@@ -90,8 +90,8 @@ void Sniper2_GS2_AnimSequenceData_Handler::DestroyAttachment()
     }
 }
 // match: 0x014665B0
-void Sniper2_GS2_AnimSequenceData_Handler::UpdateFromAnimFlags()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Sniper2_GS2_AnimSequenceData_Handler::UpdateFromAnimFlags() {
     Axon_GS2_AnimSequenceData_Handler::UpdateFromAnimFlags();
     Asura_AnimationController_Group *pxGroup;
     if (GetOwnerPhyObj() == NULL || GetOwnerPhyObj()->GetAnimation() == NULL) {

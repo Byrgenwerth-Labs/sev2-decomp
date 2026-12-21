@@ -262,8 +262,8 @@ void IntVector2InequalityTest::PerformTest()
     ASURA_UNITTEST_CHECK(xTemp != xTemp2);
 }
 
+
 // match: 0x012F3DD0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void FloatingPointEnvironmentRoundingModeTest::PerformTest()
 {
 
@@ -1021,8 +1021,8 @@ void Asura_Vector_3ScalarDivisionTest::PerformTest()
     ASURA_UNITTEST_CHECK(xVector.ApproximatelyEquals(xVec123));
 }
 // match: 0x0130B120
-void Asura_Vector_3DotProductTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Vector_3DotProductTest::PerformTest() {
     ASURA_UNITTEST_CHECK_FLOAT(0.0f, xVec001 * xVec100, 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(0.0f, xVec010 * xVec100, 0.0f);
     ASURA_UNITTEST_CHECK_FLOAT(0.0f, xVec100 * xVec010, 0.0f);
@@ -1036,8 +1036,8 @@ void Asura_Vector_3DotProductTest::PerformTest()
     ASURA_UNITTEST_CHECK_FLOAT(2.0f, xVec123 * xVec010, 0.000001f);
     ASURA_UNITTEST_CHECK_FLOAT(3.0f, xVec123 * xVec001, 0.000001f);
 }
+
 // match: 0x0130BC10
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Vector_3CrossProductTest::PerformTest() {
     ASURA_UNITTEST_CHECK(xVec100.ApproximatelyEquals(xVec010 ^ xVec001));
     ASURA_UNITTEST_CHECK(xVec010.ApproximatelyEquals(xVec001 ^ xVec100));
@@ -1613,8 +1613,8 @@ void Asura_Euler_3RotateTest::PerformTest()
     ASURA_UNITTEST_CHECK(xProd.ApproximatelyEquals(xMat1));
 }
 // match: 0x01318D90
-void Asura_Euler_3MultiRotateTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_Euler_3MultiRotateTest::PerformTest() {
     float fPhi;
     float fTheta;
     float fPsi;
@@ -2434,9 +2434,9 @@ void Bounding_BoxSurfaceTest::PerformTest()
     xBox2.Set(xVec2);
     xBox2.Set(xVec3);
 
-    ASURA_UNITTEST_CHECK_FLOAT(xBox2.GetSurfaceArea(), 376.0f, fEPSILON);
-}
+    ASURA_UNITTEST_CHECK_FLOAT(xBox2.GetSurfaceArea(), 376.0f, fEPSILON); }
 // match: 0x01324C20
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Bounding_BoxCentreTest::PerformTest() {
     Asura_Vector_3 xVec1(2.0f, 5.0f, 0.0f);
 
@@ -2457,8 +2457,8 @@ void Bounding_BoxCentreTest::PerformTest() {
 
     ASURA_UNITTEST_CHECK_EQUAL(xBox2.CalculateCentre(), Asura_Vector_3(7.0f, 11.0f, 10.0f));
 }
+
 // match: 0x01325100
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Bounding_BoxExtentTest::PerformTest() {
     Asura_Vector_3 xVec1(2.0f, 5.0f, 0.0f);
 

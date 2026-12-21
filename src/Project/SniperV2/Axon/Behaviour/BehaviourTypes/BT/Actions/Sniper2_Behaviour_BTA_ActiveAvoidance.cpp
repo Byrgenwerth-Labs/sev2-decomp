@@ -225,8 +225,8 @@ void Sniper2_Behaviour_BTA_ActiveAvoidance::RenderDebugInfo(Asura_Vector_2 &xTex
 
 
 
-
 // match: 0x01480C80
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Behaviour_BTA_ActiveAvoidance::FindPositionToReach()
 {
     const Sniper2_CollisionAvoider::AvoidanceData *pxData = GetProjectBrain().GetCollisionAvoider().GetActiveAvoidanceList().GetFront();

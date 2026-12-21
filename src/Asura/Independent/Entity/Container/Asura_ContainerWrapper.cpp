@@ -101,8 +101,8 @@ void Asura_ContainerWrapper_ClientInstance::CreateAndLinkToMarker(unsigned int u
 
 
 
+
 // match: 0x00F13940
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_ContainerWrapper_ClientInstance::CreateAndLinkToBone(unsigned int uContainerHash, const Asura_Container_InputState &xInputState, int iBone, bool bReplaceSkin)
 {
     ASURA_ASSERT(m_pxParent, "Null parent pointer");

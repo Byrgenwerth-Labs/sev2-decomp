@@ -43,8 +43,8 @@ public:
     Asura_Movement_System &GetParentSystem();
     const Asura_Movement_System &GetParentSystem() const;
     void SetGravityIgnored(const bool bSet);
-    void SetAlwaysCheckNextMoves(const bool bSet);
-    void SetLoopAtEnd(const bool bSet);
+    void SetAlwaysCheckNextMoves(const bool bSet) { m_bAlwaysCheckNextMoves = bSet; }
+    void SetLoopAtEnd(const bool bSet) { m_bLoopAtEnd = bSet; }
     void SetSuppressStartMessage(const bool);
     // match: 0x00E52290
     void SetSuppressAbortMessage(const bool bSet) { m_bSuppressAbortMessage = bSet; }

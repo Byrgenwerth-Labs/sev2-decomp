@@ -101,10 +101,10 @@ float GetMinDistSqdBetweenLineSegmentAndRay(const Asura_Vector_3 &, const Asura_
 // match: 0x0183B3C0
 inline Asura_LOS_InputData::Asura_LOS_InputData(const Asura_Vector_3 &xOrigin, const Asura_Vector_3 &xDirection, const unsigned int uEntityToIgnore, const float fMaxRange, const bool bBoundingBoxOnly, const unsigned int uFlagsToIgnore, const unsigned int uFlagsToTestFor)
 { Initialise(xOrigin, xDirection, uEntityToIgnore, fMaxRange, bBoundingBoxOnly, uFlagsToIgnore, uFlagsToTestFor); }
-
-
-
-
+namespace Asura_Maths {
+// addr: 0x00CA9FA0
+void GetLeastOffsetBetweenLineSegmentAndRay(const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, const Asura_Vector_3 &, Asura_Vector_3 &, Asura_Vector_3 *, Asura_Vector_3 *);
+}
 
 
 // match: 0x010F20E0

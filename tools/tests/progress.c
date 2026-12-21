@@ -167,6 +167,25 @@ static void test_status_synthetic(void) {
     CHECK(strstr(sb_cstr(&rm1), "old text") == NULL);
     CHECK(strstr(sb_cstr(&rm1), "## End\r\n") != NULL);
 
+    /* The README's banner: the same output as the rules written in Python (the snippet that made banner_out), filling
+     * twice changes nothing, a key without a value is kept; and the figures of the report. */
+    {
+        static const char banner_in[] = "<defs><path id=\"figure-glyph-30\" d=\"M0 0\"/></defs><g data-figure=\"functions\" data-end=\"1224\" data-advance=\"11.837\" data-spacing=\"1\" fill=\"#a3a3a3\" transform=\"translate(0 290)\"><use href=\"#figure-glyph-31\" x=\"1\"/></g><rect data-bar=\"functions\" data-full=\"679\" x=\"545\" y=\"300\" height=\"6\" rx=\"3\" fill=\"#f4f4f4\" width=\"6\"/><rect data-bar=\"code\" data-full=\"679\" x=\"545\" y=\"344\" height=\"6\" rx=\"3\" fill=\"#f4f4f4\" width=\"631.2\"/><g data-figure=\"other\" data-end=\"10\" data-advance=\"1\" data-spacing=\"0\">keep</g>";
+        static const char banner_out[] = "<defs><path id=\"figure-glyph-30\" d=\"M0 0\"/></defs><g data-figure=\"functions\" data-end=\"1224\" data-advance=\"11.837\" data-spacing=\"1\" fill=\"#a3a3a3\" transform=\"translate(0 290)\"><use href=\"#figure-glyph-32\" x=\"1047.4\"/><use href=\"#figure-glyph-30\" x=\"1059.3\"/><use href=\"#figure-glyph-36\" x=\"1083.0\"/><use href=\"#figure-glyph-32\" x=\"1094.8\"/><use href=\"#figure-glyph-35\" x=\"1106.6\"/><use href=\"#figure-glyph-2f\" x=\"1130.3\"/><use href=\"#figure-glyph-32\" x=\"1154.0\"/><use href=\"#figure-glyph-32\" x=\"1165.8\"/><use href=\"#figure-glyph-31\" x=\"1189.5\"/><use href=\"#figure-glyph-38\" x=\"1201.3\"/><use href=\"#figure-glyph-35\" x=\"1213.2\"/></g><rect data-bar=\"functions\" data-full=\"679\" x=\"545\" y=\"300\" height=\"6\" rx=\"3\" fill=\"#f4f4f4\" width=\"631.3\"/><rect data-bar=\"code\" data-full=\"679\" x=\"545\" y=\"344\" height=\"6\" rx=\"3\" fill=\"#f4f4f4\" width=\"6.0\"/><g data-figure=\"other\" data-end=\"10\" data-advance=\"1\" data-spacing=\"0\">keep</g>";
+        StatusBannerFigure values[2] = {{"functions", "20 625 / 22 185", 20625.0 / 22185.0}, {"code", "2 962 / 4 117 KB", 0.0001}};
+        StrBuf b1 = {0}, b2 = {0};
+        status_fill_banner(banner_in, values, 2, &b1);
+        CHECK_STR(sb_cstr(&b1), banner_out);
+        status_fill_banner(sb_cstr(&b1), values, 2, &b2);
+        CHECK_STR(sb_cstr(&b2), banner_out);
+        sb_free(&b1);
+        sb_free(&b2);
+        StatusBannerFigure figures[2];
+        status_banner_figures(&r, figures);
+        CHECK_STR(figures[0].text, "3 / 6");
+        CHECK_STR(figures[1].text, "50.0 %");
+    }
+
     StrBuf bad = {0};
     CHECK(!status_rewrite_readme_text("README.md", "# No markers here\n", &r, "docs/status.svg", &bad));
     sb_free(&bad);

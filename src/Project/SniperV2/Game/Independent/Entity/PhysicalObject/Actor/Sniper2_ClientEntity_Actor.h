@@ -233,7 +233,8 @@ public:
     void SetIsCarryingBody(bool bCarryingBody);
     virtual bool IsAiming() const; // vtable +0xEC
     bool IsAimingOverLedge() const;
-    bool IsAtWindow() const;
+    // match: 0x01546860
+    bool IsAtWindow() const { return m_bAtWindow; }
     virtual bool IsFalling() const; // vtable +0xF0
     virtual bool IsLookingThroughBins() const; // vtable +0xF4
     bool IsNextStateTransitionInstant() const;
@@ -296,7 +297,8 @@ public:
     bool IsFacingLeftInCover() const;
     bool WasCoverFacingRightBeforeMove() const;
     bool WasCoverFacingLeftBeforeMove() const;
-    Sniper2_ActorStance GetStanceCoverTransitionPending() const;
+    // match: 0x015468B0
+    Sniper2_ActorStance GetStanceCoverTransitionPending() const { return m_eStanceCoverTransitionPending; }
     void SetStanceCoverTransitionPending(Sniper2_ActorStance eStance);
     // match: 0x0151F750
     bool IsProneToTriggerTransitionPending() const { return m_bProneTriggerTransitionPending; }
@@ -378,7 +380,8 @@ public:
     static void GetApproximateChestPosition(const Sniper2_ClientEntity_Actor *pxClientActor, const Asura_Matrix_3x3 &xOrientation, Asura_Vector_3 &xPosition);
     bool IsIdleForAutoCenter() const;
     void SetIdleForFidget(bool bSet);
-    bool IsIdleForFidget() const;
+    // match: 0x015468F0
+    bool IsIdleForFidget() const { return m_bIsIdleForFidget; }
     // match: 0x016F0490
     unsigned int GetForcedFidgetOverride() const { return m_uForcedFidgetTemplateOverride; }
     virtual Sniper2_InventoryWeapon_RangedWeapon *GetCurrentWeapon() const;
@@ -483,7 +486,8 @@ public:
     unsigned int GetCurrentAIStateInfo() const;
     virtual float GetCurrentAIVisionTimer(unsigned int uPlayer) const;
     virtual unsigned int GetCurrentAlertState() const;
-    Sniper2_CoverState GetActorCoverState() const;
+    // match: 0x01546940
+    Sniper2_CoverState GetActorCoverState() const { return m_eCoverState; }
     Sniper2_CoverState GetCoverState(bool bIgnoreMoveOverride) const;
     virtual void FetchCurrentMetaTagContext(Asura_MetaTag_Query &xQuery) const;
     bool IsInitiallyAlerted() const;
@@ -510,30 +514,30 @@ public:
     bool IsPlayerThrowingGrenadeFromCover() const;
     void SetPlayerThrowingGrenadeFromCover(bool bThrow);
     void SetVehicleDismountAnim(unsigned int uAnimHash);
-    unsigned int GetVehicleDismountAnim() const;
-    unsigned int GetTrooperDismountStandAnim() const;
-    unsigned int GetTrooperDismountWalkAnim() const;
-    unsigned int GetTrooperDismountExitBackAnim() const;
-    unsigned int GetTrooperDismountExitOverAnim() const;
+    unsigned int GetVehicleDismountAnim() const { return m_uVehicleDismountAnim; }
+    unsigned int GetTrooperDismountStandAnim() const { return m_uTrooperDismountStandAnim; }
+    unsigned int GetTrooperDismountWalkAnim() const { return m_uTrooperDismountWalkAnim; }
+    unsigned int GetTrooperDismountExitBackAnim() const { return m_uTrooperDismountExitBackAnim; }
+    unsigned int GetTrooperDismountExitOverAnim() const { return m_uTrooperDismountExitOverAnim; }
     unsigned int GetTrooperDismountExitBehindAnim() const;
-    unsigned int GetTrooperDismountExitLandAnim() const;
+    unsigned int GetTrooperDismountExitLandAnim() const { return m_uTrooperDismountExitLandAnim; }
     unsigned int GetVehicleGuid() const;
     void DismountVehicle();
-    bool ShouldDismountVehicle() const;
-    bool ShouldTrooperDismountVehicleBack() const;
-    bool ShouldTrooperDismountVehicleSide() const;
+    bool ShouldDismountVehicle() const { return m_bDismountVehicle; }
+    bool ShouldTrooperDismountVehicleBack() const { return m_bTrooperDismountVehicleViaBack; }
+    bool ShouldTrooperDismountVehicleSide() const { return m_bTrooperDismountVehicleViaSide; }
     void SetIsTrooperPassenger(bool);
     bool GetIsTrooperPassenger() const;
-    unsigned int GetWalkToExitMarkerHash() const;
-    unsigned int GetDismountExitMarkerHash() const;
-    unsigned int GetTankCommanderIdleAnim() const;
-    unsigned int GetTankCommanderEmergeAnim() const;
-    unsigned int GetTankCommanderEmergedIdleAnim() const;
-    unsigned int GetTankCommanderUnemergeAnim() const;
-    bool ShouldEmerge() const;
-    bool ShouldUnemerge() const;
-    void SetShouldEmerge(bool bVal);
-    void SetShouldUnemerge(bool bVal);
+    unsigned int GetWalkToExitMarkerHash() const { return m_uWalkToExitMarkerHash; }
+    unsigned int GetDismountExitMarkerHash() const { return m_uDismountExitMarkerHash; }
+    unsigned int GetTankCommanderIdleAnim() const { return m_uTankCommanderIdleAnim; }
+    unsigned int GetTankCommanderEmergeAnim() const { return m_uTankCommanderEmergeAnim; }
+    unsigned int GetTankCommanderEmergedIdleAnim() const { return m_uTankCommanderEmergedIdleAnim; }
+    unsigned int GetTankCommanderUnemergeAnim() const { return m_uTankCommanderUnemergeAnim; }
+    bool ShouldEmerge() const { return m_bShouldEmerge; }
+    bool ShouldUnemerge() const { return m_bShouldUnemerge; }
+    void SetShouldEmerge(bool bVal) { m_bShouldEmerge = bVal; }
+    void SetShouldUnemerge(bool bVal) { m_bShouldUnemerge = bVal; }
     bool GetSoundMasked() const;
     bool GetCorpseSearched() const;
     void SetCorpseSearched(bool bSet);
