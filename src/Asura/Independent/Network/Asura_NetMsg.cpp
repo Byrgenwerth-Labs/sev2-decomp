@@ -305,10 +305,10 @@ public:
     }
     // match: 0x0105D140
     bool IsPositionValid() const { return m_bPositionValid; }
-    // match: 0x0105D180
     const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
-    // match: 0x010529D0
     unsigned int GetGuid() const { return m_uGuid; }
+
+
     // match: 0x01053410
     void ResetBitPacker() {
         m_pxBitPacker->Reset();
@@ -496,18 +496,18 @@ public:
     }
     // match: 0x010512C0
     static unsigned int GetNumBitsX() { return s_uBitsS + s_xCPS.m_uBitsX + s_xCPS.m_uBitsF; }
-    // match: 0x01051310
     static unsigned int GetNumBitsY() { return s_uBitsS + s_xCPS.m_uBitsY + s_xCPS.m_uBitsF; }
-    // match: 0x01051360
     static unsigned int GetNumBitsZ() { return s_uBitsS + s_xCPS.m_uBitsZ + s_xCPS.m_uBitsF; }
     // match: 0x01050BE0
     static float GetMaxX() { return s_fMaxX; }
-    // match: 0x01050C70
     static float GetMaxY() { return s_fMaxY; }
-    // match: 0x01050D00
     static float GetMaxZ() { return s_fMaxZ; }
+
+
+
 private:
     // match: 0x01050E70
+    // Asura_NetMsg_CompressedPositions::CanCompress
     static bool CanCompress(const float fMaxInteger, const float fIn) {
         unsigned int uOut = (fIn < 0.0f) ? 1 : 0;
         float fIntegerPart;
@@ -621,13 +621,13 @@ public:
 
     unsigned char *GetData() { return m_pucCurrentData; }
     bool SendDataUpdate(const Asura_Message *pxMsg);
-    // match: 0x01063870
-    // Asura_NetMsg_MasterInstance::IsDestroyed
-    bool IsDestroyed() const { return false; }
-    // match: 0x01063680
-    // Asura_NetMsg_MasterInstance::GetGuid
-    unsigned int GetGuid() const { return m_uGuid; }
     unsigned int GetHeaderSize();
+
+
+
+    // match: 0x01063680
+    unsigned int GetGuid() const { return m_uGuid; }
+    bool IsDestroyed() const { return false; }
     // match: 0x01054CC0
     // Asura_NetMsg_MasterInstance::SendFullUpdate
     void SendFullUpdate()
@@ -665,16 +665,16 @@ public:
     ~Asura_NetMsg_SlaveInstance();
     void ProcessReceivedData(float fSentTime, Asura_BitUnpacker &xBitUnpacker, bool bIsFirstUpdate);
     void SendMessageA(const unsigned char *pucData, float fSentTime);
-    // match: 0x01063EF0
-    // Asura_NetMsg_SlaveInstance::IsDestroyed
-    bool IsDestroyed() const { return false; }
+
+
+
+
+
+
     // match: 0x01063D00
-    // Asura_NetMsg_SlaveInstance::GetGuid
-
-
     unsigned int GetGuid() const { return m_uGuid; }
+    bool IsDestroyed() const { return false; }
     // match: 0x01052690
-    // Asura_NetMsg_SlaveInstance::GetData
     unsigned char *GetData() { return m_pucCurrentData; }
 protected:
     /* 0x0000 */ const unsigned int m_uGuid;
@@ -1518,7 +1518,6 @@ bool Asura_NetMsg_System::AreLODUpdatesAllowed()
     return Asura_NetMsg_System::s_bLODUpdatesAllowed;
 }
 // match: 0x01054A80
-// Asura_NetMsg_System::SetUseLODUpdates
 void Asura_NetMsg_System::SetUseLODUpdates(bool bEnable)
 {
     bool bInUpdate;
@@ -1537,6 +1536,7 @@ void Asura_NetMsg_System::SetUseLODUpdates(bool bEnable)
         }
     }
 }
+
 
 // match: 0x01054B80
 // Asura_NetMsg_System::IsUsingLODUpdates
@@ -1579,7 +1579,6 @@ float Asura_NetMsg_System::GetNetMsgLodThreshold(unsigned int uThreshold)
     } return Asura_NetMsg_System::s_afNetMsgLodThresholds[uThreshold];
 }
 // match: 0x01054DE0
-// Asura_NetMsg_System::SetNetMsgLodThresholdFromDistance
 void Asura_NetMsg_System::SetNetMsgLodThresholdFromDistance(unsigned int uThreshold, float fDistance)
 {
     static unsigned char ucIgnore;
@@ -1589,6 +1588,7 @@ void Asura_NetMsg_System::SetNetMsgLodThresholdFromDistance(unsigned int uThresh
     }
     Asura_NetMsg_System::s_afNetMsgLodThresholds[uThreshold] = fDistance * fDistance;
 }
+
 
 // match: 0x01054EA0
 // Asura_NetMsg::Asura_NetMsg
@@ -2083,7 +2083,6 @@ void Asura_NetMsg::SetBaseOffset(unsigned int uOffset)
     Asura_NetMsg::s_uRegistrationBaseOffset = uOffset;
 }
 // match: 0x01057F90
-// Asura_NetMsg::FindNetMsgObject
 const Asura_NetMsg *Asura_NetMsg::FindNetMsgObject(unsigned short usMsgID, unsigned short usEntityClassification)
 {
     const Asura_NetMsg *pxNetMsg;
@@ -2093,6 +2092,7 @@ const Asura_NetMsg *Asura_NetMsg::FindNetMsgObject(unsigned short usMsgID, unsig
     }
     return pxNetMsg;
 }
+
 // match: 0x01058080
 // Asura_NetMsg::UnpackToInstance
 unsigned int Asura_NetMsg::UnpackToInstance(unsigned char *pucInstanceData, bool &bSkippedLastUpdate, Asura_BitUnpacker &xBitUnpacker) const
@@ -4022,8 +4022,7 @@ static bool GetRandomBool()
 
 
 {
-    return (g_xNetMsgTestRandomiser.GetIntU(0u, 1u) - 1) == 0;
-}
+    return (g_xNetMsgTestRandomiser.GetIntU(0u, 1u) - 1) == 0; }
 // match: 0x0105F770
 static float GetRandomFloat()
 {
@@ -4031,6 +4030,7 @@ static float GetRandomFloat()
     iUnits = g_xNetMsgTestRandomiser.GetInt(-9999, 9999); iDecimals = g_xNetMsgTestRandomiser.GetInt(0, 999);
     fValue = (float)iUnits + (float)iDecimals / 1000.0f; return fValue;
 }
+
 // match: 0x0105F810
 static float GetRandomAngle()
 {
@@ -4347,11 +4347,6 @@ class ExactTestsNetMsgTest : public Asura_UnitTest_Test { typedef Asura_UnitTest
 
 
 
-
-
-
-
-
 // match: 0x010656D0
     ExactTestsNetMsgTest() : PARENT("ExactTests: NetMsg") {} protected: virtual void PerformTest(); };
 // data: 0x01BCD9D4
@@ -4381,12 +4376,7 @@ void ExactTestsNetMsgTest::PerformTest()
         xUpdateData.GetUnpackData(uDataSize, pData);
         Asura_BitUnpacker xUnpacker(pData, uDataSize);
         pxNetMsg->UnpackWholeMessage(&xCompareData, xUnpacker);
-
-
         ASURA_UNITTEST_CHECK(!Asura_Mem::Compare(&xData, &xCompareData, sizeof(xData)));
-
-
-
         for (unsigned int uField = 0; uField < pxNetMsg->GetNumFields(); ++uField)
         {
             const Asura_NetMsg_Field &xField = pxNetMsg->GetField(uField);
@@ -4409,6 +4399,11 @@ void ExactTestsNetMsgTest::PerformTest()
     }
     delete pxNetMsg;
 }
+
+
+
+
+
 // vtable: 0x0197F21C
 class ApproximationsNetMsgTest : public Asura_UnitTest_Test { typedef Asura_UnitTest_Test PARENT; public:
 // match: 0x01065820
@@ -4470,6 +4465,11 @@ void ApproximationsNetMsgTest::PerformTest()
     }
     delete pxNetMsg;
 }
+
+
+
+
+
 // match: 0x01062470
 // Asura_NetMsg_System::SendTestData
 void Asura_NetMsg_System::SendTestData()
