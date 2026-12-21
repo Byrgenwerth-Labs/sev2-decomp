@@ -12,7 +12,7 @@
 #include "Network/Asura_Message.h"
 #include "Physics/Asura_Physics_Object.h"
 #include "Core/Asura_Maths.h"
-
+#include "Teleport/Asura_Teleport_Messages.h"
 
 
 
@@ -497,7 +497,8 @@ void Asura_Container_PhysicsBlock_Storage::MovePhysics(Asura_Physics_Object *pxP
 
 // data: 0x01BA4950
 Asura_Hashed_List<Asura_ClientEntity_Container> Asura_ClientEntity_Container::s_xList(6);
-#if 0
+
+
 
 
 
@@ -507,187 +508,186 @@ Asura_Hashed_List<Asura_ClientEntity_Container> Asura_ClientEntity_Container::s_
 
 
 // match: 0x00ECA910
-// Asura_ClientEntity_Container::Asura_ClientEntity_Container
 Asura_ClientEntity_Container::Asura_ClientEntity_Container()
-    : Asura_Entity_Renderable(83), m_uContainerHash(0u), m_pxInstance(NULL), m_xPFXCollisionPlaneNormal(0.0f, -1.0f, 0.0f), m_xPFXCollisionPlaneOffset(Asura_Maths::ZeroVector3), m_xHandleEventContexts(2u)
+    : Asura_Entity(83, ASURA_GUID_UNREGISTERED), Asura_Entity_Renderable(83), m_uContainerHash(0), m_pxInstance(NULL), m_fStateTimeStamp(0.0f), m_uFlags(0), m_uOverallRenderFlags(0), m_xPFXCollisionPlaneNormal(0.0f, -1.0f, 0.0f), m_xPFXCollisionPlaneOffset(Asura_Maths::ZeroVector3), m_xHandleEventContexts(2)
 {
-    // pdbx: partial lift (23 of 135 instructions unrecognised)
-    // unrec +0x002D: cmp dword ptr [ebp + 8], 0
-    // unrec +0x0031: je 0xeca969
-    // unrec +0x0036: mov dword ptr [eax + 4], 0x195d348
-    // unrec +0x004D: call 0xae0888
-    // unrec +0x0052: or dword ptr [ebp - 0xd4], 1
-    // unrec +0x0071: mov ecx, dword ptr [eax + 4]
-    // unrec +0x0074: mov edx, dword ptr [ecx + 4]
-    // unrec +0x007A: mov dword ptr [eax + edx + 4], 0x195d278
-    // unrec +0x0085: mov ecx, dword ptr [eax + 4]
-    // unrec +0x0088: mov edx, dword ptr [ecx + 4]
-    // unrec +0x008B: sub edx, 0x12c
-    // unrec +0x0094: mov ecx, dword ptr [eax + 4]
-    // unrec +0x0097: mov eax, dword ptr [ecx + 4]
-    // unrec +0x009D: mov dword ptr [ecx + eax], edx
-    m_fStateTimeStamp = 0.0f;
-    m_uFlags = 0u;
-    m_uOverallRenderFlags = 0u;
-    Asura_ClientEntity_Container::s_xList.AddToList(this, true);
+    s_xList.AddToList(this, true);
+
     m_xInputState.Reset();
-    // unrec +0x019D: mov ecx, dword ptr [eax + 4]
-    // unrec +0x01A0: mov edx, dword ptr [ecx + 4]
-    // unrec +0x01A6: lea ecx, [eax + edx + 4]
-    // unrec +0x01AA: call 0xb249d4
-    // unrec +0x01AF: push eax
-    // unrec +0x01B9: call 0xafcd99
-    // unrec +0x01BE: push ecx
-    // unrec +0x01BF: push esp
-    // unrec +0x01D4: call 0xae6c60
+
+    m_xPhysicsBlockStorage.SetOwner(GetGuid());
+    m_xPhysicsBlockStorage.SetInterfaceHandle(m_xInterface.GetHandle());
+
     m_xInterface.SetEventContext(&m_xHandleEventContexts);
     m_xInterface.SetClientEntity(this);
+
+
+
+
     if (m_pxPosAndOriInterpolator != NULL) {
-        if (m_pxPosAndOriInterpolator != NULL) {
-        } else {
-        }
+
+        delete m_pxPosAndOriInterpolator;
         m_pxPosAndOriInterpolator = NULL;
     }
-} // pdbx: the closing brace's line entry is line 533
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::~Asura_ClientEntity_Container is line 536, but line 551 is the first free one
+
+}
 // match: 0x00ECADE0
-// Asura_ClientEntity_Container::~Asura_ClientEntity_Container
 Asura_ClientEntity_Container::~Asura_ClientEntity_Container()
 {
-    // pdbx: partial lift (12 of 48 instructions unrecognised)
-    // unrec +0x0026: mov dword ptr [eax - 0x130], 0x195d2e8
-    // unrec +0x0033: mov ecx, dword ptr [eax - 0x12c]
-    // unrec +0x0039: mov edx, dword ptr [ecx + 4]
-    // unrec +0x003F: mov dword ptr [eax + edx - 0x12c], 0x195d278
-    // unrec +0x004D: mov ecx, dword ptr [eax - 0x12c]
-    // unrec +0x0053: mov edx, dword ptr [ecx + 4]
-    // unrec +0x0056: sub edx, 0x12c
-    // unrec +0x005F: mov ecx, dword ptr [eax - 0x12c]
-    // unrec +0x0065: mov eax, dword ptr [ecx + 4]
-    // unrec +0x006B: mov dword ptr [ecx + eax - 0x130], edx
-    // unrec +0x0080: call 0xae97a8
-    // unrec +0x008E: call 0xb17838
-} // pdbx: the closing brace's line entry is line 540
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::HandleMessage is line 546, but line 570 is the first free one
+    s_xList.RemoveFromList(this);
+
+    DestroyInstance();
+}
+
+
+
 // match: 0x00ECAF30
-// Asura_ClientEntity_Container::HandleMessage
 bool Asura_ClientEntity_Container::HandleMessage(const Asura_Message *pxMessage)
 {
-    // pdbx: partial lift (43 of 411 instructions unrecognised)
-    static unsigned char ucIgnore;
-    const Asura_Message_Container_Create *pxData;
-    const bool bSetupOK;
     ASURA_ASSERT(pxMessage, "Null message");
-    if (pxMessage == NULL) {
-        return false;
-    }
-    if (pxMessage->GetMsgID() - 104 <= 107) {
-        // unrec +0x00AD: movzx eax, byte ptr [edx + 0xecb604]
-        // unrec +0x00B4: jmp dword ptr [eax*4 + 0xecb5d4]
-        pxData = pxMessage->GetData();
-        ASURA_ASSERT(pxData, "Null message data pointer");
-        if (pxData != NULL) {
-            Asura_Container_Create_Stream xStream(pxMessage->GetDataSize(), pxMessage->GetData());
-            xStream.SetPosition(52u);
-            // unrec +0x0146: push ecx
-            // unrec +0x0147: fstp dword ptr [esp]
-            // unrec +0x015A: call 0xaf654d
-            AsuraAssert_CheckForInitialise();
-            if (ucIgnore != g_ucAssertIgnoreCounter) {
-                if (xStream.GetMemorySize() != xStream.GetPosition()) {
-                    bSetupOK = Asura_AssertfSetup("c:\\sourcecode\\asura_root\\asura\\independent\\entity\\container\\asura_cliententity_container.cpp", 546 + 21, "xStream.GetMemorySize() == xStream.GetPosition()", &ucIgnore);
-                    if (bSetupOK) {
-                        // unrec +0x01D3: mov ecx, dword ptr [eax - 0x12c]
-                        // unrec +0x01D9: mov edx, dword ptr [ecx + 4]
-                        // unrec +0x01DF: lea ecx, [eax + edx - 0x12c]
-                        // unrec +0x01E6: call 0xb249d4
-                        // unrec +0x01EB: push eax
-                        // unrec +0x01F1: call 0xaff8c8
-                        // unrec +0x01F9: movzx ecx, al
-                        // unrec +0x01FC: test ecx, ecx
-                        // unrec +0x01FE: je 0xecb131
-                        // unrec +0x0200: int3
-                    }
-                }
+    if (!pxMessage) return false;
+
+    switch (pxMessage->GetMsgID()) {
+
+
+
+        case ASURA_MSG_CLIENTCREATE: {
+            const Asura_Message_Container_Create *pxData = static_cast<const Asura_Message_Container_Create *>(pxMessage->GetData());
+            ASURA_ASSERT(pxData, "Null message data pointer");
+            if (pxData) {
+
+
+                Asura_Container_Create_Stream xStream(pxMessage->GetDataSize(), pxMessage->GetData());
+                xStream.SetPosition(sizeof(Asura_Message_Container_Create));
+                pxData->FillOut(xStream, this, pxMessage->GetSentTime());
+
+
+
+
+                ASURA_ASSERTF(xStream.GetMemorySize() == xStream.GetPosition(), "Failed to read all data in client creation chunk for container entity %d (%d bytes unread)", GetGuid(), xStream.GetMemorySize() - xStream.GetPosition());
             }
+
+            return true;
         }
-        return true;
-        pxData = pxMessage->GetData();
-        ASURA_ASSERT(pxData, "Null message data pointer");
-        if (pxData != NULL) {
-            // unrec +0x0273: push ecx
-            // unrec +0x0274: fstp dword ptr [esp]
-            // unrec +0x0283: call 0xb1904d
+
+
+
+        case ASURA_MSG_CLIENTUPDATE: {
+            const Asura_Message_Container_ClientUpdate *pxData = static_cast<const Asura_Message_Container_ClientUpdate *>(pxMessage->GetData());
+            ASURA_ASSERT(pxData, "Null message data pointer");
+            if (pxData) {
+
+                pxData->FillOut(this, pxMessage->GetSentTime());
+            }
+
+            return true;
         }
-        return true;
-        pxData = pxMessage->GetData();
-        ASURA_ASSERT(pxData, "Null message data pointer");
-        if (pxData != NULL) {
-            // unrec +0x02F2: push ecx
-            // unrec +0x02F3: fstp dword ptr [esp]
-            // unrec +0x0302: call 0xafb061
+
+
+
+        case ASURA_MSG_CONTAINER_CLIENTUPDATE_EXTENDED1: {
+            const Asura_Message_Container_ClientUpdate_Extended1 *pxData = static_cast<const Asura_Message_Container_ClientUpdate_Extended1 *>(pxMessage->GetData());
+            ASURA_ASSERT(pxData, "Null message data pointer");
+            if (pxData) {
+
+                pxData->FillOut(this, pxMessage->GetSentTime());
+            }
+
+            return true;
         }
-        return true;
-        pxData = pxMessage->GetData();
-        ASURA_ASSERT(pxData, "Null message data pointer");
-        if (pxData != NULL) {
-            // unrec +0x037A: push ecx
-            // unrec +0x037B: fstp dword ptr [esp]
-            // unrec +0x038D: call 0xb17f13
+
+
+
+        case ASURA_MSG_CONTAINER_CLIENTUPDATE_EXTENDED: {
+            const Asura_Message_Container_ClientUpdate_Extended *pxData = static_cast<const Asura_Message_Container_ClientUpdate_Extended *>(pxMessage->GetData());
+            ASURA_ASSERT(pxData, "Null message data pointer");
+            if (pxData) {
+
+                pxData->FillOut(this, pxMessage->GetSentTime());
+            }
+
+            return true;
         }
-        return true;
-        pxData = pxMessage->GetData();
-        ASURA_ASSERT(pxData, "Null message data pointer");
-        if (pxData != NULL) {
-            // unrec +0x0405: push ecx
-            // unrec +0x0406: fstp dword ptr [esp]
-            // unrec +0x0428: call 0xaf7484
+
+
+        case ASURA_MSG_CONTAINER_CHANGE_HEALTH: {
+            const Asura_Message_Container_ChangeHealth *pxData = static_cast<const Asura_Message_Container_ChangeHealth *>(pxMessage->GetData());
+            ASURA_ASSERT(pxData, "Null message data pointer");
+            if (pxData) {
+
+                SetHealth(pxData->m_uUniqueID, pxData->m_fHealth, pxMessage->GetSentTime());
+            }
+
+            return true;
         }
-        return true;
-        pxData = pxMessage->GetData();
-        ASURA_ASSERT(pxData, "Null message data pointer");
-        if (pxData != NULL) {
-            // unrec +0x04AA: call 0xb0b123
+
+
+        case ASURA_MSG_CONTAINER_FORCE_INSTANCE_OFF: {
+            const Asura_Message_Container_ForceInstanceOff *pxData = static_cast<const Asura_Message_Container_ForceInstanceOff *>(pxMessage->GetData());
+            ASURA_ASSERT(pxData, "Null message data pointer");
+            if (pxData) {
+
+                ForceOff(pxData->m_uUniqueID);
+            }
+
+            return true;
         }
-        return true;
-        pxData = pxMessage->GetData();
-        ASURA_ASSERT(pxData, "Null message data pointer");
-        if (pxData != NULL) {
-            // unrec +0x0522: push ecx
-            // unrec +0x0523: fstp dword ptr [esp]
-            // unrec +0x0536: call 0xb08360
+
+
+        case ASURA_MSG_CONTAINER_OVERRIDE_STATE: {
+            const Asura_Message_Container_OverrideState *pxData = static_cast<const Asura_Message_Container_OverrideState *>(pxMessage->GetData());
+            ASURA_ASSERT(pxData, "Null message data pointer");
+            if (pxData) {
+
+                ProcessOverrideState(pxData, pxMessage->GetSentTime());
+            }
+            return true;
         }
-        return true;
-        // unrec +0x054A: push ecx
-        // unrec +0x054B: fstp dword ptr [esp]
-        // unrec +0x0557: call 0xaf1606
-        return true;
-        // unrec +0x056E: call 0xb17de2
-        return true;
-        // unrec +0x0585: call 0xb17de2
-        return true;
-        pxData = pxMessage->GetData();
-        if (pxData != NULL) {
-            Asura_Vector_3 xPosition;
-            Asura_Matrix_3x3 xOrientM;
-            pxData->GetPosition(xPosition);
-            pxData->GetOrientation(xOrientM);
-            // unrec +0x05FE: mov eax, dword ptr [edx - 0x130]
-            // unrec +0x0604: mov edx, dword ptr [eax + 0x10]
-            // unrec +0x0607: call edx
+
+
+        case ASURA_MSG_RESTORE_HEALTH: {
+            RestoreHealth(pxMessage->GetSentTime());
+            return true;
         }
-        return true;
+
+
+        case ASURA_MSG_CONTAINER_ENABLE_EXTERNAL_CONTROL: {
+            SetExternallyControlled(true);
+            return true;
+        }
+
+        case ASURA_MSG_CONTAINER_DISABLE_EXTERNAL_CONTROL: {
+            SetExternallyControlled(false);
+            return true;
+        }
+
+
+        case ASURA_MSGID_TELEPORT: {
+            const Asura_Message_Teleport *pxData = static_cast<const Asura_Message_Teleport *>(pxMessage->GetData());
+            if (pxData) {
+
+                Asura_Vector_3 xPosition;
+                Asura_Matrix_3x3 xOrientM;
+
+                pxData->GetPosition(xPosition);
+                pxData->GetOrientation(xOrientM);
+
+                TeleportTo(xPosition, xOrientM);
+            }
+
+            return true;
+        }
+
+
+
     }
 
+    return PARENT::HandleMessage(pxMessage);
+}
 
 
 
-    // unrec +0x061B: mov edx, dword ptr [ecx - 0x12c]
-    // unrec +0x0621: mov eax, dword ptr [edx + 4]
-    // unrec +0x0627: lea ecx, [ecx + eax - 0x12c]
-    // unrec +0x062E: call 0xb1cc75
-} // pdbx: the closing brace's line entry is line 686
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::SendRequestCreateMessage is line 692, but line 689 is the first free one
+#if 0
 // match: 0x00ECB9E0
 // Asura_ClientEntity_Container::SendRequestCreateMessage
 void Asura_ClientEntity_Container::SendRequestCreateMessage(unsigned int uGuid)
