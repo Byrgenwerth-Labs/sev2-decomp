@@ -51,193 +51,181 @@ bool Sniper2_Multiplayer_GameMessageSystem::s_bInitialised = false;
 
 
 
+
 // match: 0x017B0010
-// Sniper2_Multiplayer_GameMessageSystem::Initialise
 void Sniper2_Multiplayer_GameMessageSystem::Initialise()
 {
 
-    Sniper2_Multiplayer_GameMessageSystem::AddConsoleCmdsAndVars();
+    AddConsoleCmdsAndVars();
 
     Asura_Chat_System::ClearHistory();
-    Asura_Chat_System::SetProjectTextMessageCallback(Sniper2_Multiplayer_GameMessageSystem::AddSpamMessage_PlayerTextMessage);
+    Asura_Chat_System::SetProjectTextMessageCallback(AddSpamMessage_PlayerTextMessage);
 
 
-    Sniper2_Multiplayer_GameMessageSystem::CleanupMessageQueues();
+    CleanupMessageQueues();
 
 
     if (Sniper2_Core::GetPendingGamestate() == SNIPER2_GAMESTATE_FRONT_END) {
 
-        Sniper2_Multiplayer_GameMessageSystem::s_pxSpamMessagesLobby = new Sniper2_Message_Queue<Asura_Collection_ArrayWrapper<Sniper2_Multiplayer_GameMessageSystem::SpamMessageEntry,50>,Sniper2_Multiplayer_GameMessageSystem::SpamMessageEntry>;
+        s_pxSpamMessagesLobby = new Sniper2_SpamMsg_Lobby_Queue;
 
     } else {
 
-        Sniper2_Multiplayer_GameMessageSystem::s_pxSpamMessagesInGame = new Sniper2_Message_Queue<Asura_Collection_ArrayWrapper<Sniper2_Multiplayer_GameMessageSystem::SpamMessageEntry,6>,Sniper2_Multiplayer_GameMessageSystem::SpamMessageEntry>;
-        Sniper2_Multiplayer_GameMessageSystem::s_pxKilledMessages = new Sniper2_Message_Queue<Asura_Collection_ArrayWrapper<Sniper2_Multiplayer_GameMessageSystem::KilledMessageEntry,8>,Sniper2_Multiplayer_GameMessageSystem::KilledMessageEntry>;
+        s_pxSpamMessagesInGame = new Sniper2_SpamMsg_InGame_Queue;
+        s_pxKilledMessages = new Sniper2_KilledMsg_Queue;
 
         Sniper2_FrontEnd_Multiplayer::RequestSpamBox();
     }
 
-    Sniper2_Multiplayer_GameMessageSystem::s_bInitialised = true;
+    s_bInitialised = true;
 }
-
-
-
-
-
-
-
-
-
-
 // match: 0x017B0220
-// Sniper2_Multiplayer_GameMessageSystem::Update
 void Sniper2_Multiplayer_GameMessageSystem::Update()
 {
-    if (!Sniper2_Multiplayer_GameMessageSystem::s_bInitialised) {
+    if (!s_bInitialised) {
+
         return;
     }
+
+
     if (Sniper2_Core::GetGamestate() != SNIPER2_GAMESTATE_FRONT_END) {
-        bool bRemainingQueueValid;
-        Sniper2_Multiplayer_GameMessageSystem::SpamMessageEntry *pxSpamMessage;
-        Sniper2_Multiplayer_GameMessageSystem::KilledMessageEntry *pxKilledMessage;
-        float fServerAbsoluteTime;
-        bRemainingQueueValid = false;
-        pxSpamMessage = NULL;
-        pxKilledMessage = NULL;
-        fServerAbsoluteTime = Asura_Timers::GetServerAbsoluteTime();
+
+        bool bRemainingQueueValid = false;
+        SpamMessageEntry *pxSpamMessage = NULL;
+        KilledMessageEntry *pxKilledMessage = NULL;
+        float fServerAbsoluteTime = Asura_Timers::GetServerAbsoluteTime();
+
+
         while (!bRemainingQueueValid) {
-            pxSpamMessage = Sniper2_Multiplayer_GameMessageSystem::s_pxSpamMessagesInGame->GetBack();
+
+            pxSpamMessage = s_pxSpamMessagesInGame->GetBack();
             if (pxSpamMessage != NULL && fServerAbsoluteTime - pxSpamMessage->m_fEntryTime > s_fSPAMBOX_MSG_TIME_INGAME) {
-                Sniper2_Multiplayer_GameMessageSystem::s_pxSpamMessagesInGame->PopBack();
+
+                s_pxSpamMessagesInGame->PopBack();
+
             } else {
+
                 bRemainingQueueValid = true;
             }
         }
+
         bRemainingQueueValid = false;
         while (!bRemainingQueueValid) {
-            pxKilledMessage = Sniper2_Multiplayer_GameMessageSystem::s_pxKilledMessages->GetBack();
+
+            pxKilledMessage = s_pxKilledMessages->GetBack();
             if (pxKilledMessage != NULL && fServerAbsoluteTime - pxKilledMessage->m_fEntryTime > s_fSPAMBOX_MSG_TIME_INGAME) {
-                Sniper2_Multiplayer_GameMessageSystem::s_pxKilledMessages->PopBack();
+
+                s_pxKilledMessages->PopBack();
+
             } else {
+
                 bRemainingQueueValid = true;
             }
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
 // match: 0x017B0360
-// Sniper2_Multiplayer_GameMessageSystem::Render
 void Sniper2_Multiplayer_GameMessageSystem::Render()
 {
 }
 // match: 0x017B0390
-// Sniper2_Multiplayer_GameMessageSystem::Shutdown
 void Sniper2_Multiplayer_GameMessageSystem::Shutdown()
 {
+
     Sniper2_FrontEnd_Multiplayer::ReleaseSpamBox(false);
     Sniper2_FrontEnd_Multiplayer::ReleaseChatEntry();
-    Sniper2_Multiplayer_GameMessageSystem::CleanupMessageQueues();
+
+
+    CleanupMessageQueues();
+
     Asura_Chat_System::ClearHistory();
     Asura_Chat_System::SetProjectTextMessageCallback(NULL);
-    Sniper2_Multiplayer_GameMessageSystem::s_bInitialised = false;
+
+    s_bInitialised = false;
 }
-
-
-
 // match: 0x017B0410
-// Sniper2_Multiplayer_GameMessageSystem::OnActorGetsKilled
 void Sniper2_Multiplayer_GameMessageSystem::OnActorGetsKilled(unsigned int uExecutorGuid, unsigned int uVictimGuid, unsigned int uDamageType, bool bStealth)
 {
-    Sniper2_ClientEntity_Actor *pxVictimActor;
-    Sniper2_ClientEntity_PlayerInfo *pxVictimPlayerInfo;
-    SNIPER2_DEATH_TYPE eDeathType;
-    Sniper2_ClientEntity_Actor *pxExecutorActor;
-    Sniper2_ClientProjectile_GenericProjectile *pxProjSource;
-    Sniper2_ClientEntity_Trap *pxTrap;
-    Sniper2_ClientEntity_PlayerInfo *pxAttackerPlayerInfo;
-    Sniper2_ClientEntity_PlayerInfo *pxExecutorPlayerInfo;
-    pxVictimActor = Sniper2_ClientEntity_Actor::FindEntity(uVictimGuid);
+
+    Sniper2_ClientEntity_Actor *pxVictimActor = Sniper2_ClientEntity_Actor::FindEntity(uVictimGuid);
     if (pxVictimActor != NULL) {
-        pxVictimPlayerInfo = Sniper2_ClientEntity_PlayerInfo::FindEntity(pxVictimActor->GetPlayerInfoGuid());
+
+
+        Sniper2_ClientEntity_PlayerInfo *pxVictimPlayerInfo = Sniper2_ClientEntity_PlayerInfo::FindEntity(pxVictimActor->GetPlayerInfoGuid());
         if (pxVictimPlayerInfo != NULL) {
-            eDeathType = SNIPER2_DT_SUICIDE;
-            pxExecutorActor = Sniper2_ClientEntity_Actor::FindEntity(uExecutorGuid);
+
+            SNIPER2_DEATH_TYPE eDeathType = SNIPER2_DT_SUICIDE;
+
+
+            Sniper2_ClientEntity_Actor *pxExecutorActor = Sniper2_ClientEntity_Actor::FindEntity(uExecutorGuid);
             if (pxExecutorActor == NULL) {
-                pxProjSource = Sniper2_ClientProjectile_GenericProjectile::FindEntity(uExecutorGuid);
+
+                Sniper2_ClientProjectile_GenericProjectile *pxProjSource = Sniper2_ClientProjectile_GenericProjectile::FindEntity(uExecutorGuid);
                 if (pxProjSource != NULL) {
+
+
                     pxExecutorActor = Sniper2_ClientEntity_Actor::FindEntity(pxProjSource->GetOwnerGuid());
+
                     if (pxProjSource->GetTargetGuid() != uVictimGuid) {
+
                         eDeathType = SNIPER2_DT_GRENADE;
+
                     } else {
+
                         eDeathType = SNIPER2_DT_RIFLE;
                     }
+
                 } else {
-                    pxTrap = Sniper2_ClientEntity_Trap::FindEntity(uExecutorGuid);
+
+                    Sniper2_ClientEntity_Trap *pxTrap = Sniper2_ClientEntity_Trap::FindEntity(uExecutorGuid);
                     if (pxTrap != NULL) {
+
                         eDeathType = SNIPER2_DT_TRAP;
-                        pxAttackerPlayerInfo = Sniper2_ClientEntity_PlayerInfo::FindEntity(pxTrap->GetOwnerGuid());
+
+                        Sniper2_ClientEntity_PlayerInfo *pxAttackerPlayerInfo = Sniper2_ClientEntity_PlayerInfo::FindEntity(pxTrap->GetOwnerGuid());
                         if (pxAttackerPlayerInfo != NULL) {
+
                             pxExecutorActor = Sniper2_ClientEntity_Actor::FindEntity(pxAttackerPlayerInfo->GetPuppetGuid());
                         }
                     }
                 }
             } else {
                 if (pxExecutorActor->GetPlayerInfoGuid() != pxVictimActor->GetPlayerInfoGuid()) {
+
                     eDeathType = SNIPER2_DT_OTHER;
                 }
             }
             if (pxExecutorActor != NULL && eDeathType != SNIPER2_DT_SUICIDE) {
-                pxExecutorPlayerInfo = Sniper2_ClientEntity_PlayerInfo::FindEntity(pxExecutorActor->GetPlayerInfoGuid());
-                Sniper2_Multiplayer_GameMessageSystem::AddKilledMessage_PlayerKilledPlayer(pxExecutorPlayerInfo, pxVictimPlayerInfo, eDeathType);
-                return;
+
+
+                Sniper2_ClientEntity_PlayerInfo *pxExecutorPlayerInfo = Sniper2_ClientEntity_PlayerInfo::FindEntity(pxExecutorActor->GetPlayerInfoGuid());
+
+                AddKilledMessage_PlayerKilledPlayer(pxExecutorPlayerInfo, pxVictimPlayerInfo, eDeathType);
+
+            } else {
+
+
+                AddKilledMessage_PlayerKilledPlayer(NULL, pxVictimPlayerInfo, eDeathType);
             }
-            Sniper2_Multiplayer_GameMessageSystem::AddKilledMessage_PlayerKilledPlayer(NULL, pxVictimPlayerInfo, eDeathType);
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x017B0680
-// Sniper2_Multiplayer_GameMessageSystem::AddConsoleCmdsAndVars
 void Sniper2_Multiplayer_GameMessageSystem::AddConsoleCmdsAndVars()
 {
     if (!Asura_CommandConsole::CmdExists(L"Multiplayer.GetSpamMessageByIndex")) {
-        Asura_CommandConsole::AddCmd(L"Multiplayer.GetSpamMessageByIndex", Sniper2_Multiplayer_GameMessageSystem::GetSpamMessageByIndex);
-        Asura_CommandConsole::AddCmd(L"Sniper2.Chat.KilledMessageKillerIcon", Sniper2_Multiplayer_GameMessageSystem::GetKilledMessageKillerIcon);
-        Asura_CommandConsole::AddCmd(L"Sniper2.Chat.KilledMessageKillerName", Sniper2_Multiplayer_GameMessageSystem::GetKilledMessageKillerName);
-        Asura_CommandConsole::AddCmd(L"Sniper2.Chat.KilledMessageWeaponName", Sniper2_Multiplayer_GameMessageSystem::GetKilledMessageWeaponName);
-        Asura_CommandConsole::AddCmd(L"Sniper2.Chat.KilledMessageDeathIcon", Sniper2_Multiplayer_GameMessageSystem::GetKilledMessageDeathIcon);
-        Asura_CommandConsole::AddCmd(L"Sniper2.Chat.KilledMessageVictimIcon", Sniper2_Multiplayer_GameMessageSystem::GetKilledMessageVictimIcon);
-        Asura_CommandConsole::AddCmd(L"Sniper2.Chat.KilledMessageVictimName", Sniper2_Multiplayer_GameMessageSystem::GetKilledMessageVictimName);
-        Asura_CommandConsole::AddCmd(L"Sniper2.Chat.KilledMessageExtraInfo", Sniper2_Multiplayer_GameMessageSystem::GetKilledMessageExtraInfo);
-        Asura_CommandConsole::AddCmd(L"Sniper2.Chat.KilledMessageHasExtraInfo", Sniper2_Multiplayer_GameMessageSystem::GetKilledMessageHasExtraInfo);
+
+
+        Asura_CommandConsole::AddCmd(L"Multiplayer.GetSpamMessageByIndex", GetSpamMessageByIndex);
+
+
+        Asura_CommandConsole::AddCmd(L"Sniper2.Chat.KilledMessageKillerIcon", GetKilledMessageKillerIcon);
+        Asura_CommandConsole::AddCmd(L"Sniper2.Chat.KilledMessageKillerName", GetKilledMessageKillerName);
+        Asura_CommandConsole::AddCmd(L"Sniper2.Chat.KilledMessageWeaponName", GetKilledMessageWeaponName);
+        Asura_CommandConsole::AddCmd(L"Sniper2.Chat.KilledMessageDeathIcon", GetKilledMessageDeathIcon);
+        Asura_CommandConsole::AddCmd(L"Sniper2.Chat.KilledMessageVictimIcon", GetKilledMessageVictimIcon);
+        Asura_CommandConsole::AddCmd(L"Sniper2.Chat.KilledMessageVictimName", GetKilledMessageVictimName);
+        Asura_CommandConsole::AddCmd(L"Sniper2.Chat.KilledMessageExtraInfo", GetKilledMessageExtraInfo);
+        Asura_CommandConsole::AddCmd(L"Sniper2.Chat.KilledMessageHasExtraInfo", GetKilledMessageHasExtraInfo);
     }
 }
