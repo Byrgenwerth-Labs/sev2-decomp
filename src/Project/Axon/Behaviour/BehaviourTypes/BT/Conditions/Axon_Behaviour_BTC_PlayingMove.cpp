@@ -157,8 +157,8 @@ void Axon_Behaviour_BTC_PlayingMove::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 
 
 
+
 // match: 0x0183E780
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Axon_Behaviour_BTC_PlayingMove::CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext)
 {
     const Axon_BehaviourParams &xParams = GetParams();

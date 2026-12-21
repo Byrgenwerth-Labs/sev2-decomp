@@ -114,9 +114,9 @@ void Sniper2_Behaviour_BTA_PassiveSniping::Deactivate()
 {
     Axon_Behaviour::Deactivate();
 }
+
 // match: 0x0148CF00
-bool Sniper2_Behaviour_BTA_PassiveSniping::GetInitialSnipingSectorAndPostureFromActor()
-{
+bool Sniper2_Behaviour_BTA_PassiveSniping::GetInitialSnipingSectorAndPostureFromActor() {
     if (m_pxCurrentSniperPoint == NULL) {
 
         return false;
