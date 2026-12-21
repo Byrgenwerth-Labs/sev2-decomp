@@ -5,6 +5,7 @@
 class Asura_Chunk_Stream;
 
 struct Asura_TemplateTree_DefaultCompareFunction {
+    // match: 0x00B7E2C0
     template <class KEY>
     static int Compare(const KEY xKey1, const KEY xKey2)
     {
@@ -22,7 +23,6 @@ struct Asura_TemplateTree_DefaultCompareFunction {
         }
     }
 };
-
 template <class KEY, class DATA, class COMPARE_CLASS>
 class Asura_TemplateTree;
 

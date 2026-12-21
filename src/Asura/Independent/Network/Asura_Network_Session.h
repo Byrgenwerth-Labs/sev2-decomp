@@ -148,10 +148,13 @@ public:
     static void Initialise(bool bLan);
     static void Update();
     static void Shutdown();
+    // match: 0x0106D750
     static bool IsInitialised() { return s_pxSessions != NULL; }
     static void ForceRefresh();
+    // match: 0x010C6EF0
     static unsigned int GetNumberOfSessions() { return s_uNumberOfSessions; }
     static const Asura_Network_Session *GetSession(unsigned int uSessionIndex);
+    // match: 0x0106D790
     static void SetNumberOfSessions(unsigned int uNumSessions) { s_uNumberOfSessions = uNumSessions; }
     static void SetSession(unsigned int uSessionIndex, const Asura_Network_SessionInfo &xInfo);
     static void ClearSession(unsigned int uSessionIndex);

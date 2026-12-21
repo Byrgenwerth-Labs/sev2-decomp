@@ -24,16 +24,17 @@ template<typename T>
 class Asura_ReadFromStream_Bitfield_Wrapper {
     friend class Asura_Chunk_Stream;
 public:
+    // match: 0x00B35A10
     Asura_ReadFromStream_Bitfield_Wrapper(T &xValue) : m_xValue(xValue) {}
 private:
     Asura_ReadFromStream_Bitfield_Wrapper &operator=(const Asura_ReadFromStream_Bitfield_Wrapper &);
     T &m_xValue;
 };
-
 template<typename T>
 class Asura_WriteToStream_Bitfield_Wrapper {
     friend class Asura_Chunk_Stream;
 public:
+    // match: 0x00B35A60
     Asura_WriteToStream_Bitfield_Wrapper(const T &xValue) : m_xValue(xValue) {}
     // match: 0x00B35AB0
     void Add(const T xValue, const unsigned int uNumberOfBits) {}
@@ -41,7 +42,6 @@ private:
     Asura_WriteToStream_Bitfield_Wrapper &operator=(const Asura_WriteToStream_Bitfield_Wrapper &);
     const T &m_xValue;
 };
-
 template<typename T>
 class Asura_ReadFromStream_Array_Wrapper {
     friend class Asura_Chunk_Stream;

@@ -154,6 +154,7 @@ public:
     static void StartClient(const char *szIPAddressToConnectTo);
     static Asura_Network::MSG_LOG_LEVEL GetMsgLogLevel() { return s_eMsgLogLevel; }
     static bool GetMsgLogReceived() { return s_bLogMessagesReceived; }
+    // match: 0x0103F960
     static bool GetMsgLogSent() { return s_bLogMessagesSent; }
     static void SetMsgLogLevel(Asura_Network::MSG_LOG_LEVEL eLevel, bool bSent, bool bReceived);
     static void GetMsgIDDesc(unsigned int uMsgID, const char **pszDesc);
@@ -266,7 +267,6 @@ private:
     static Asura_LinkList<unsigned int> s_xClientsIgnoringNetMsgUpdates;
     friend class Asura_Network_MessageBuffer;
 };
-
 // guess: Asura_Network_GuidRecycler_Entry: read by 744 modules; narrowest common header (744 readers)
 // pdbx: 0x1D524, 8 bytes
 class Asura_Network_GuidRecycler_Entry {

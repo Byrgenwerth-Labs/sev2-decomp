@@ -17,6 +17,7 @@ public:
     class CmdBase {
     public:
         ~CmdBase();
+        // match: 0x01006930
         CmdBase &SetRemoveType(REMOVE eRemove) { m_eRemove = eRemove; return *this; }
         CmdBase &SetRestrictions(unsigned int uRestrict) { m_uRestrictions = uRestrict; return *this; }
         // match: 0x00FA03B0
@@ -35,7 +36,6 @@ public:
         const CmdBase &operator=(const CmdBase &);
         static CmdBase s_xDummy;
     };
-
     class VarBase {
     public:
         ~VarBase();
@@ -46,6 +46,7 @@ public:
         // Asura_CommandConsole::VarBase::SetRemoveType
         VarBase &SetRemoveType(REMOVE eRemove) { m_eRemove = eRemove; return *this; }
         VarBase &SetRestrictions(unsigned int);
+        // match: 0x00DC3740
         bool IsValid() { return this != &s_xDummy; }
         static VarBase &GetDummy() { return s_xDummy; }
     protected:
@@ -63,7 +64,6 @@ public:
         const VarBase &operator=(const VarBase &);
         static VarBase s_xDummy;
     };
-
     static const unsigned int uARG_CLASS_NONE;
     static const unsigned int uARG_CLASS_BOOL;
     static const unsigned int uARG_CLASS_INT;
@@ -220,6 +220,7 @@ public:
         const char *GetHelpText() const { return m_szDesc; }
         TYPE GetType() const { return m_eType; }
         Asura_CommandConsole::REMOVE GetRemoveType() const { return m_eRemove; }
+        // match: 0x00DC3FF0
         bool IsReadOnly() const { return m_bReadOnly; }
         Data m_xData;
         static Var *Create(wchar_t *, const char *, bool, bool *, TYPE, Asura_CommandConsole::REMOVE,
@@ -232,7 +233,6 @@ public:
         const TYPE m_eType;
         Var *m_pxNext;
     };
-
     static void Initialise();
     static void Reset();
     static void Shutdown();
@@ -360,6 +360,7 @@ public:
     static void DelCmd(const wchar_t *);
     static DVS_Item *FindItem(const unsigned int);
     static DVS_Item *FindItem(const wchar_t *);
+    // match: 0x0100EF50
     static DVS_Item *RootItem() { return s_pxRootDVSItem; }
     static wchar_t *ConvertName(const wchar_t *);
     static void GetVariableValue(const Asura_CommandConsole_VarRepository::Var *, wchar_t *, unsigned int);
@@ -400,7 +401,6 @@ private:
     static DVS_Item *s_pxRootDVSItem;
     static Asura_TemplateHashTree<DVS_Item *> s_xItemTree;
 };
-
 class Asura_DebugVariableSystem::DVS_Item {
 public:
     DVS_Item(wchar_t *, Asura_CommandConsole_VarRepository::Var *, Asura_CommandConsole_CmdList::Node *);

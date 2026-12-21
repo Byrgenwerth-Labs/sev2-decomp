@@ -184,6 +184,7 @@ public:
     void *WriteDataBlock(void *) const;
     unsigned int GetDataBlockSize() const;
     ~Asura_Graph();
+    // match: 0x00F8C110
     void AddPoint(T xValue, float fTime)
     {
         AddPointInternal(xValue, fTime);
@@ -229,7 +230,6 @@ private:
     /* 0x000C */ float m_fDomainMin;
     /* 0x0010 */ float m_fDomainMax;
 };
-
 // match: 0x01210860
 template <typename T>
 Asura_Graph<T>::Asura_Graph()

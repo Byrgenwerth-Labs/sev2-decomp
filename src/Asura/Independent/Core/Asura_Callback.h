@@ -9,6 +9,7 @@ template<class R> class Asura_Callback_Base;
 template<class R>
 class Asura_Callback_Wrapper {
 public:
+    // match: 0x00F5AC00
     Asura_Callback_Wrapper() : m_pxCallback(0) {}
     Asura_Callback_Wrapper(const Asura_Callback_Base<R> *);
     Asura_Callback_Wrapper(const Asura_Callback_Base<R> &);
@@ -26,7 +27,6 @@ public:
 private:
     Asura_Callback_Base<R> *m_pxCallback;
 };
-
 
 
 

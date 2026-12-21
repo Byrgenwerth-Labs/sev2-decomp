@@ -16,6 +16,7 @@ public:
     // match: 0x00C93810
     Asura_ConstIterator_List(const THIS_CLASS &xOther)
         : m_pxCollection(xOther.m_pxCollection), m_pxCurrentNode(xOther.m_pxCurrentNode) {}
+    // match: 0x00C92D40
     THIS_CLASS &operator=(const THIS_CLASS &xOther)
     {
         if (this != &xOther) {
@@ -24,18 +25,25 @@ public:
         }
         return *this;
     }
+    // match: 0x00C93870
     void Next() { m_pxCurrentNode = m_pxCurrentNode->GetNext(); }
+    // match: 0x0179A530
     void Previous() { m_pxCurrentNode = m_pxCurrentNode->GetPrevious(); }
     const THIS_CLASS &operator++();
     THIS_CLASS operator++(int);
     const THIS_CLASS &operator--();
     THIS_CLASS operator--(int);
+    // match: 0x00B69720
     const DataType &GetData() const { return m_pxCurrentNode->GetData(); }
+    // match: 0x00C933E0
     const DataType *GetDataPointer() const { return m_pxCurrentNode->GetDataPointer(); }
+    // match: 0x00C930A0
     bool IsIterating() const { return GetDataPointer() != NULL; }
+    // match: 0x00C98200
     bool IsDone() const { return !GetDataPointer(); }
     bool IsValid() const;
     bool IsInvalid() const;
+    // match: 0x00C93100
     Node *GetCurrentNode() { return m_pxCurrentNode; }
     bool operator==(const THIS_CLASS &) const;
     // match: 0x00C938D0
@@ -50,14 +58,6 @@ protected:
 private:
     Asura_ConstIterator_List();
 };
-
-
-
-
-
-
-
-
 
 
 

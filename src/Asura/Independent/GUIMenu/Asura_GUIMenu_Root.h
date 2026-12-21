@@ -245,6 +245,7 @@ public:
     bool IsExcludedFromDisplayArea() const { return GetFlag(0x10000); }
     virtual void Resize(const Asura_Bounding_Rectangle &xBounds); // vtable +0x34
     virtual void Reposition(const Asura_Vector_2 &xPosition); // vtable +0x38
+    // match: 0x016FA9F0
     void Reposition(const float fX, const float fY) { Reposition(Asura_Vector_2(fX, fY)); }
     virtual void Translate(const Asura_Vector_2 &xOffset); // vtable +0x3C
     void SetScaledWorldBounds(const Asura_Bounding_Rectangle &xBounds);
@@ -264,6 +265,7 @@ public:
     void SetColour(unsigned int uRGBAColourValue);
     void SetColourFromRGBA(unsigned int uRGBAColourValue);
     void SetColourFromARGB(unsigned int uARGBColourValue);
+    // match: 0x00F9B100
     void SetParentObject(Asura_GUIMenu_Root *pxParent) { m_pxParent = pxParent; }
     // match: 0x00F86F50
     Asura_GUIMenu_Root *GetParentObject() const { return m_pxParent; }
@@ -274,7 +276,9 @@ public:
     void ToggleFlag(unsigned int uFlag);
     unsigned int GetFlags() const;
     unsigned int *GetFlagsPtr();
+    // match: 0x00FA7430
     void SetFlags(unsigned int uFlags) { m_uFlags = uFlags; }
+    // match: 0x00F80A80
     bool IsRenderingDisabled() const { return (m_uFlags & 256) != 0; }
     void SetRenderingDisabledFlag(bool bDisableRendering, bool bNoAnims);
     // match: 0x00F83C60
@@ -282,6 +286,7 @@ public:
     virtual void SetHiddenByConditionVar(bool bTF); // vtable +0x58
     unsigned int GetDisplayConditionCount() { return m_xDisplayConditions.m_uNumConditionVars; }
     unsigned int GetDisplayConditionCountIncludingChildren();
+    // match: 0x00FBB1D0
     Asura_GUIMenu_ConditionVarManager *GetDisplayConditions() { return &m_xDisplayConditions; }
     void InitialiseHideAnimations();
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion); // vtable +0x5C
@@ -292,6 +297,7 @@ public:
     bool ReadChildObject(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParent);
     void ReadStyleFragsFromChunckStream(Asura_Chunk_Stream &xStream, unsigned int uChunkVersion);
     bool IsActionEnabled(unsigned int uFlags);
+    // match: 0x00F813D0
     unsigned int GetID() const { return m_uHashID; }
     void SetID(unsigned int uHashID);
     virtual void ChildIDChanged(unsigned int uOldID, unsigned int uNewID); // vtable +0x60
@@ -318,6 +324,7 @@ public:
     virtual bool IsContainerFull(); // vtable +0x80
     void CheckAndExpandContainerIfNecessary();
     virtual bool IsContainerEmpty(); // vtable +0x84
+    // match: 0x00F9E0B0
     Asura_GUIMenu_Root *FindContainerItemByID(unsigned int uHashID) const { return FindContainerObject(uHashID); }
     Asura_GUIMenu_Root *FindContainerItemByLocalNameHash(unsigned int uHashLocalName, bool bRecurseChildren) const;
     virtual ASURA_TRANSLUCENCY_MODE GetTranslucencyMode() const; // vtable +0x88
@@ -347,7 +354,9 @@ public:
     void RecurseInitialiseAnimators(bool bInitMenuPage);
     Asura_GUIMenu_Animator *AddAnimator(const Asura_GUIMenu_Animator &xAnimator);
     void CopyAnimators(const Asura_GUIMenu_Root &xSource);
+    // match: 0x00FB01C0
     void SetPosMode(const unsigned int uAxis, Asura_GUIMenu_Root::Asura_GUIMenu_Anchoring_Flag eFlag) { m_aePosMode[uAxis] = eFlag; }
+    // match: 0x00FAADC0
     Asura_GUIMenu_Root::Asura_GUIMenu_Anchoring_Flag GetPosMode(const unsigned int uAxis) const { return m_aePosMode[uAxis]; }
     const Asura_Vector_2 &GetPosOrigin() const { return m_xPosOrigin; }
     virtual Asura_Vector_2 GetRelativeDimensionScale(const Asura_Vector_2 &xParentScale) const; // vtable +0x9C
@@ -355,6 +364,7 @@ public:
     virtual void ApplyAnchoringFlagsToChildren(); // vtable +0xA4
     bool GetScalingFlag(Asura_GUIMenu_Root::Asura_GUIMenu_Scaling_Flag eFlag) const;
     void SetScalingFlag(Asura_GUIMenu_Root::Asura_GUIMenu_Scaling_Flag eFlagsToSet, const bool bFlagSet);
+    // match: 0x00FA7480
     unsigned char GetScalingFlags() const { return m_ucScalingFlags; }
     // match: 0x00F81E60
     void SetScalingFlags(const unsigned char uFlags) { m_ucScalingFlags = uFlags; }
@@ -427,7 +437,6 @@ private:
     static bool s_bVisibileFromCallback;
     static Asura_GUIMenu_Root *s_pxPopulationObject;
 };
-
 // match: 0x00F8AB00
 inline const Asura_Bounding_Rectangle &Asura_GUIMenu_Root::GetUnscaledLocalBounds() const
 {

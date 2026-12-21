@@ -428,6 +428,7 @@ public:
     {
         return m_pxCurrentNode == NULL;
     }
+    // match: 0x00B69CD0
     void Restart()
     {
         m_pxCurrentNode = NULL;
@@ -437,7 +438,6 @@ private:
     Asura_LinkList<T> *m_pxList;
     Asura_ListElt<T> *m_pxCurrentNode;
 };
-
 template <class T>
 class Asura_LinkList_ConstIt {
 public:

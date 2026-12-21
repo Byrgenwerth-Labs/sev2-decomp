@@ -20,6 +20,7 @@ public:
     };
     // match: 0x00BE5D80
     BinaryTree_StackElement() : m_pxNode(NULL), m_eState(NO_NODES_VISITED) {}
+    // match: 0x00BE5DD0
     BinaryTree_StackElement(NodeType *pxNode) : m_pxNode(pxNode), m_eState(NO_NODES_VISITED) {}
     BinaryTree_StackElement(const BinaryTree_StackElement &xOther) : m_pxNode(xOther.m_pxNode), m_eState(xOther.m_eState) {}
     // match: 0x00BE5E30
@@ -66,7 +67,6 @@ private:
     NodeType *m_pxNode;
     State m_eState;
 };
-
 }
 }
 

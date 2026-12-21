@@ -52,6 +52,7 @@ public:
     // match: 0x00B848B0
     T2 *GetPointer2() { return &m_xValue2; }
     const T2 *GetPointer2() const { return &m_xValue2; }
+    // match: 0x00C3E910
     T2 &GetValue2() { return m_xValue2; }
     // match: 0x00C92250
     const T2 &GetValue2() const { return m_xValue2; }
@@ -66,7 +67,6 @@ Asura_Chunk_Stream &operator>>(Asura_Chunk_Stream &xStream, Asura_Pair<T1, T2> &
     xPair.ReadFromChunkStream(xStream);
     return xStream;
 }
-
 template<typename TPair, typename TFirst>
 struct Asura_Pair_ReadFirst {
     // match: 0x00D04AF0
