@@ -1737,110 +1737,110 @@ void Asura_ServerEntity_Container::EnumerateProperties(Asura_Ent_Prop_Enumerator
 }
 
 
-#if 0
+
+
 // match: 0x00F29730
-// Asura_ServerEntity_Container::FillOverrideStates
 unsigned int Asura_ServerEntity_Container::FillOverrideStates(Asura_Container_Create_Stream &xStream) const
 {
-
-
-
-
-
-
-
-
     ASURA_ASSERT(m_pxServerInstance || m_uNumOverrideStatesToSend==0, "Null server instance");
-    if (m_pxServerInstance != NULL && m_uNumOverrideStatesToSend > 0u) {
+    if (m_pxServerInstance && m_uNumOverrideStatesToSend > 0u) {
+
         xStream.ResetNumWritten();
         m_pxServerInstance->FillOverrideStates(xStream);
-        ASURA_ASSERTF(xStream.GetNumWritten() == m_uNumOverrideStatesToSend, "Failed to write all of the container override states (wrote %u out of %u)", xStream.GetNumWritten(), m_uNumOverrideStatesToSend); // @L1754
+
+
+
+
+        ASURA_ASSERTF(xStream.GetNumWritten() == m_uNumOverrideStatesToSend, "Failed to write all of the container override states (wrote %u out of %u)", xStream.GetNumWritten(), m_uNumOverrideStatesToSend);
+
         return xStream.GetNumWritten();
     }
     return 0u;
 }
+
+
+
 // match: 0x00F29990
-// Asura_ServerEntity_Container::FillSharedMeshCachedData
 unsigned int Asura_ServerEntity_Container::FillSharedMeshCachedData(Asura_Container_Create_Stream &xStream) const
 {
-
-
-
-
-
-
-
-
     ASURA_ASSERT(m_pxServerInstance || m_uNumSharedMeshCachedData==0, "Null server instance");
-    if (m_pxServerInstance != NULL && m_uNumSharedMeshCachedData > 0u) {
+    if (m_pxServerInstance && m_uNumSharedMeshCachedData > 0u) {
+
         xStream.ResetNumWritten();
         m_pxServerInstance->FillSharedMeshCachedData(xStream);
-        ASURA_ASSERTF(xStream.GetNumWritten() == m_uNumSharedMeshCachedData, "Failed to write all of the container shared mesh parameters (wrote %u out of %u)", xStream.GetNumWritten(), m_uNumSharedMeshCachedData); // @L1775
+
+
+
+
+        ASURA_ASSERTF(xStream.GetNumWritten() == m_uNumSharedMeshCachedData, "Failed to write all of the container shared mesh parameters (wrote %u out of %u)", xStream.GetNumWritten(), m_uNumSharedMeshCachedData);
+
         return xStream.GetNumWritten();
     }
     return 0u;
 }
+
+
+
 // match: 0x00F29B60
-// Asura_ServerEntity_Container::MakeCreateMessage
 void Asura_ServerEntity_Container::MakeCreateMessage(unsigned int uRequestingClient, bool bSendGuaranteed)
 {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    void *pStart;
-    Asura_Message_Container_Create *pxData;
-    Asura_Message *pxMessage;
     if (!IsEntityActive()) {
+
         return;
+
     }
     Asura_Container_Create_Stream xStream;
-    pStart = xStream.GetAddress();
-    Asura_Mem::Set(pStart, 0, 52u);
-    pxData = pStart;
+
+
+
+
+
+
+    void *pStart = xStream.GetAddress();
+    Asura_Mem::Set(pStart, 0, sizeof(Asura_Message_Container_Create));
+    Asura_Message_Container_Create *pxData = static_cast<Asura_Message_Container_Create *>(pStart);
     ASURA_ASSERT(pxData, "Null message data pointer");
-    xStream.SetPosition(52u);
+
+
+    xStream.SetPosition(sizeof(Asura_Message_Container_Create));
     pxData->FillIn(xStream, this);
+
     const unsigned int uSize = xStream.GetPosition();
-    pxMessage = Asura_Network::CreateMessage(153, uSize, GetClassification(), xStream.GetStartAddress());
-    if (pxMessage != NULL) {
+    Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_CLIENTCREATE, uSize, GetClassification(), xStream.GetStartAddress());
+
+    if (pxMessage) {
+
         pxMessage->SetToGuid(2u);
         pxMessage->SetFromGuid(GetGuid());
+
         if (bSendGuaranteed) {
+
             pxMessage->UseGuaranteedDelivery();
+
         }
         Asura_Network::SendToSpecificMachine(pxMessage, uRequestingClient, true);
+
+
     }
     InitialiseConstraints();
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
+
+
+#if 0
 // match: 0x00F29DE0
 // Asura_ServerEntity_Container::GetProperty
 bool Asura_ServerEntity_Container::GetProperty(const unsigned int uProperty, Asura_Any_Type &xOutputValue, const Asura_Any_Type &xAdditionalData) const
