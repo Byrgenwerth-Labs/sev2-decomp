@@ -1791,70 +1791,70 @@ void Asura_Dynamic_Music_System::Update_StopTrigger(const Asura_Dynamic_Music_St
 // match: 0x011A4370
 void Asura_Dynamic_Music_System::Update_JoinReleaseTrigger(const Asura_Dynamic_Music_JoinRelease_Trigger_Data *pxData)
 {
-    float fVolume;
-    if (pxData != NULL) {
-        if (s_pxCurrentTrigger == NULL) {
+
+
+
+    if (!pxData || !s_pxCurrentTrigger) {
+
+        return;
+    }
+
+    if (!pxData) {
+
+        return;
+    }
+
+    if (!s_pxCurrentTrigger->IsActivated()) {
+
+
+        if (!s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]) {
+
+
+            FinishedWithCurrentTrigger();
             return;
-        }
-        if (pxData == NULL) {
-            return;
-        }
-        if (!s_pxCurrentTrigger->IsActivated()) {
-            if (s_pxActiveTracks[0] == NULL) {
-                Asura_Dynamic_Music_System::FinishedWithCurrentTrigger();
-                return;
+
+        } else {
+            if ((s_pxActiveTracks[ACTIVE_TRACK_PRIMARY] && s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->HitBarBoundary()) || !pxData->m_bActivateOnBarBoundry) {
+
+
+                s_pxCurrentTrigger->Activate(0.0f);
+
             } else {
-                if (s_pxActiveTracks[0] != NULL) {
-                    if (!s_pxActiveTracks[0]->HitBarBoundary()) {
-                        if (!pxData->m_bActivateOnBarBoundry) {
-                            s_pxCurrentTrigger->Activate(0.0f);
-                        } else {
-                            return;
-                        }
-                        s_pxCurrentTrigger->m_fTriggerTime = Asura_Timers::GetFrameTime() + s_pxCurrentTrigger->m_fTriggerTime;
-                        if (s_pxActiveTracks[0] != NULL) {
-                            for (int iLayer = 0; iLayer < 3; iLayer++) {
-                                fVolume = pxData->GetVolumeAtTime(iLayer, s_pxCurrentTrigger->m_fTriggerTime);
-                                s_pxActiveTracks[0]->SetLayerMinVolume(iLayer, fVolume);
-                                fVolume = pxData->GetVolumeAtTime(iLayer, s_pxCurrentTrigger->m_fTriggerTime);
-                                s_pxActiveTracks[0]->SetLayerMaxVolume(iLayer, fVolume);
-                            }
-                        }
-                        if (s_pxCurrentTrigger->m_fTriggerTime >= pxData->GetFinishTime()) {
-                            Asura_Dynamic_Music_System::FinishedWithCurrentTrigger();
-                        }
-                    }
-                }
+
+
+                return;
+            }
+        }
+    } else {
+
+
+        s_pxCurrentTrigger->m_fTriggerTime += Asura_Timers::GetFrameTime();
+    }
+
+
+    if (s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]) {
+
+        for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
+
+            if (pxData->m_xLayerChanges[iLayer].m_eAction == Asura_Dynamic_Music_JoinRelease_Trigger_Data::ACTION_ENABLE) {
+
+
+                const float fVolume = pxData->GetVolumeAtTime(iLayer, s_pxCurrentTrigger->m_fTriggerTime);
+                s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->SetLayerMinVolume(iLayer, fVolume);
+
+            } else if (pxData->m_xLayerChanges[iLayer].m_eAction == Asura_Dynamic_Music_JoinRelease_Trigger_Data::ACTION_DISABLE) {
+
+
+                const float fVolume = pxData->GetVolumeAtTime(iLayer, s_pxCurrentTrigger->m_fTriggerTime);
+                s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->SetLayerMaxVolume(iLayer, fVolume);
             }
         }
     }
 
+    if (s_pxCurrentTrigger->m_fTriggerTime >= pxData->GetFinishTime()) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        FinishedWithCurrentTrigger();
+    }
 }
 
 // match: 0x011A4570
