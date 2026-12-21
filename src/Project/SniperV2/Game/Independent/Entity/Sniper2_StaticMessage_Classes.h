@@ -178,7 +178,7 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     bool GetControlFlagged(unsigned int uControlID) const;
 protected:
-    static const unsigned int uBITFIELD_SIZE;
+    static const unsigned int uBITFIELD_SIZE = 2;
     /* 0x0000 */ unsigned int m_uBitfieldSize;
     /* 0x0004 */ unsigned int m_auControlBitfields[2];
 public:

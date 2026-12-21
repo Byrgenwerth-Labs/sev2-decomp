@@ -1678,24 +1678,24 @@ void Sniper2_Message_DisableControls::WriteToChunkStream(Asura_Chunk_Stream &xSt
 // pdbx: overlap: the first line entry of Sniper2_Message_DisableControls::ReadFromChunkStream is line 1680, but line 1687 is the first free one
 // match: 0x01513440
 void Sniper2_Message_DisableControls::ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage) {
-    // pdbx: partial lift (3 of 30 instructions unrecognised)
-    unsigned int uSavedSize;
     unsigned int uVersion;
-    unsigned int u;
-    unsigned int uTemp;
     xStream >> uVersion;
+
+    unsigned int uSavedSize;
     xStream >> uSavedSize;
-    u = 0u;
-    for (; u < uSavedSize; u = u + 1) {
-        if (u < 2u) {
-            // unrec +0x0061: lea edx, [ecx + eax*4 + 4]
-            // unrec +0x0065: push edx
-            // unrec +0x0069: call 0xaf3163
+    for (unsigned int u = 0; u < uSavedSize; ++u) {
+
+        if (u < uBITFIELD_SIZE) {
+
+            xStream >> m_auControlBitfields[u];
+
         } else {
+
+            unsigned int uTemp;
             xStream >> uTemp;
         }
     }
-} // pdbx: the closing brace's line entry is line 1698
+}
 // pdbx: overlap: the first line entry of Sniper2_Message_DisableControls::GetControlFlagged is line 1701, but line 1710 is the first free one
 // match: 0x01513570
 bool Sniper2_Message_DisableControls::GetControlFlagged(unsigned int uControlID) const {
