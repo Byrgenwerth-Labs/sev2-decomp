@@ -255,11 +255,11 @@ void Asura_Hashed_List<T>::StartIteration() const
 {
     ++m_uNumIterationsInProgress;
 }
-
-
-
-
-
+template <typename T>
+int Asura_Hashed_List<T>::GetNumEntries() const
+{
+    return m_iNumEntries;
+}
 
 
 
