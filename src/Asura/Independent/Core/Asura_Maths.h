@@ -1980,21 +1980,21 @@ extern const Asura_IntVector_2 ZeroIntVector2;
 
 
 
-// match: 0x013B6760
-inline bool Asura_Bounding_Box::DoesRayIntersectVertDown(const Asura_Vector_3 &xRayOrigin, float &fDistance) const
-{
 
 
 
 
 
-    if (xRayOrigin.x >= MinX && MaxX >= xRayOrigin.x && xRayOrigin.z >= MinZ && MaxZ >= xRayOrigin.z && MaxY >= xRayOrigin.y && xRayOrigin.y + fDistance >= MinY) {
 
-        fDistance = Asura_Maths::Max(0.0f, MinY - xRayOrigin.y);
-        return true;
-    }
-    return false;
-}
+
+
+
+
+
+
+
+
+
 
 namespace Asura_Maths {
 // match: 0x00B6AFE0
