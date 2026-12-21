@@ -10,11 +10,11 @@
 #include "Core/BrainTypes/Axon_Project_Brain.h"
 #include "Entity/Locations/OrientedNode/CoverpointNode/Sniper2_ServerNode_CoverpointNode.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_ServerEntity_Actor.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 #include "Network/Asura_Guid.h"
 #include "Rendering/Asura_Font_System.h"
 
-// data: 0x01A32488
-static float dbg_fOverLoadTimeout = 3.0f;
+
 
 
 
@@ -112,7 +112,7 @@ bool Sniper2_Behaviour_BTA_SelectEmergePoint::Activate()
             bOk = false;
         }
 
-        if (xSEPParams.m_xThreatPosition.ResolveToValue(*this, xAnyType, Asura_Any_Type::s_xEmpty) && xAnyType.CopyTo<Asura_Vector_3>(m_xThreatPosition)) { // RULE-EXCEPTION: R17, original has an explicit empty then-branch (CopyTo writes m_xThreatPosition)
+        if (xSEPParams.m_xThreatPosition.ResolveToValue(*this, xAnyType, Asura_Any_Type::s_xEmpty) && xAnyType.CopyTo<Asura_Vector_3>(m_xThreatPosition)) { // RULE-EXCEPTION: R17, an empty then-branch: the target jumps over the else at L119 (+0xFE jmp), which only an empty then with an else emits
 
 
 
@@ -272,7 +272,7 @@ bool Sniper2_Behaviour_BTA_SelectEmergePoint::CalculateAnimsToUse()
         if (pxCoverPoint == NULL) {
 
             return false;
-        } else {} // RULE-EXCEPTION: R17, the target's $LN label base is one higher: the else clause is required for its numbering
+        }
         Asura_Matrix_3x3 xCoverOri;
         pxCoverPoint->GetOrientation(xCoverOri);
         Asura_Vector_3 xLeft(xCoverOri.e11, xCoverOri.e21, xCoverOri.e31);
@@ -302,12 +302,12 @@ bool Sniper2_Behaviour_BTA_SelectEmergePoint::CalculateAnimsToUse()
                 Asura_Hash_ID_Wrapper xPopInHashID(uSNIPER2_COVER_LOW_POPIN_BEHIND, ASURA_HASH_RT_ANIM);
                 bOK = xSEPParams.m_xPopOutAnim.SetValue(*this, Asura_Any_Type(xPopOutHashID), Asura_Any_Type::s_xEmpty);
                 bOK = bOK & xSEPParams.m_xPopInAnim.SetValue(*this, Asura_Any_Type(xPopInHashID), Asura_Any_Type::s_xEmpty);
+            } else { // RULE-EXCEPTION: R17, no high-cover behind anims: an else without code (no line entries L305..L311) whose $LN labels the relocation CRC needs
+
+
+
+
             }
-
-
-
-
-
 
         } else
 
@@ -367,7 +367,6 @@ bool Sniper2_Behaviour_BTA_SelectEmergePoint::CalculateAnimsToUse()
 
     return bOK;
 }
-
 
 
 

@@ -480,4 +480,8 @@ template <> inline const char *GetTypeDesc<Asura_Blueprint_Param_Reference>() { 
 template <> inline const char *GetTypeDesc<Asura_Blackboard_Var_Ref>() { return "Blackboard Var"; }
 // match: 0x00C05470
 template <> inline const char *GetTypeDesc<Asura_Hash_ID_Wrapper>() { return "Hash ID"; }
+// match: 0x00C87540
+template <> inline int GetThisType<Asura_Quat>() { return TYPE_QUAT; }
+// match: 0x00C875D0
+template <> inline const char *GetTypeDesc<Asura_Quat>() { return "Orientation"; }
 }

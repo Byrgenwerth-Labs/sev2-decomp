@@ -6,10 +6,10 @@
 #include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_ServerEntity_Actor.h"
 #include "Entity/PhysicalObject/Moves/Sniper2_Moves.h"
+#include "Inventory/Items/Weapons/Sniper2_InventoryWeapon_RangedWeapon.h"
 #include "Rendering/Asura_Font_System.h"
 
-// data: 0x01A3208C
-static float dbg_fOverLoadTimeout = 3.0f;
+
 
 
 
