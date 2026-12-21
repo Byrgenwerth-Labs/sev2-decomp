@@ -211,8 +211,8 @@ void Asura_ServerEntity_FMVController::ReadFromChunkStream(Asura_Chunk_Stream &x
 
 
 
+
 // match: 0x00F38AA0
-// stop: relocation CRC 0x4F2D3E00 vs 0x441AB39A (data CRC and all instructions/referents identical; ucIgnore scope numbering)
 bool Asura_ServerEntity_FMVController::HandleMessage(const Asura_Message *pxMessage)
 {
     if (IsDestroyed()) {
@@ -220,7 +220,7 @@ bool Asura_ServerEntity_FMVController::HandleMessage(const Asura_Message *pxMess
     }
     if (pxMessage != NULL) {
         switch (pxMessage->GetMsgID()) {
-        case ASURA_MSG_FMV_CONTROLLER_PLAY:
+        case ASURA_MSG_FMV_CONTROLLER_PLAY: {
             if (m_xFMVName.IsBlank()) {
 
 
@@ -230,16 +230,16 @@ bool Asura_ServerEntity_FMVController::HandleMessage(const Asura_Message *pxMess
             } else {
                 Asura_Network::Forward(pxMessage, 2u, GetGuid(), false, true);
                 return true;
-            }
-        case ASURA_MSG_FMV_CONTROLLER_STOP:
+            } }
+        case ASURA_MSG_FMV_CONTROLLER_STOP: {
             Asura_Network::Forward(pxMessage, 2u, GetGuid(), false, true);
-            return true;
-        case ASURA_MSG_FMV_CONTROLLER_PLAY_COMPLETE:
+            return true; }
+        case ASURA_MSG_FMV_CONTROLLER_PLAY_COMPLETE: {
             SendMessagesForEvent(13);
-            return true;
-        default:
+            return true; }
+        default: {
             Asura_Network::Forward(pxMessage, 2u, GetGuid(), false, true);
-            return PARENT::HandleMessage(pxMessage);
+            return PARENT::HandleMessage(pxMessage); }
         }
     }
     return false;
