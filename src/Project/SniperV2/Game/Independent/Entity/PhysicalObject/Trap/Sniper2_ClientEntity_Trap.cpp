@@ -15,8 +15,8 @@
 #include "SpecialFX/PFX/Asura_PFX_Effect.h"
 #include "SpecialFX/PFX/Asura_PFX_System.h"
 
-// data: 0x019E7E4C
-static const float fPLACEMENT_CFX_LOS_DISTANCE = 0.5f;
+
+
 
 // data: 0x01E64958
 Asura_Hashed_List<Sniper2_ClientEntity_Trap> Sniper2_ClientEntity_Trap::s_xList(4, false);
