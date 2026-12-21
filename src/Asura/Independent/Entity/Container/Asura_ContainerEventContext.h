@@ -8,7 +8,7 @@ class Asura_ClientEntity_Container;
 class Asura_Container_Collection;
 class Asura_ServerContainerInstance;
 class Asura_ServerEntity_Container;
-
+// vtable: 0x01960D60
 // pdbx: 0x1E6E9, 8 bytes, vtable 0x01960D60
 class Asura_EventContext_ContainerCollection : public Asura_EventContext {
 public:
@@ -79,7 +79,7 @@ private:
 
 
 
-
+// vtable: 0x01960D90
 // pdbx: 0x1E702, 8 bytes, vtable 0x01960D90
 class Asura_EventContext_ClientEntityContainer : public Asura_EventContext {
 public:
@@ -122,7 +122,7 @@ private:
 
 
 
-
+// vtable: 0x01960DB0
 // pdbx: 0x1E71B, 8 bytes, vtable 0x01960DB0
 class Asura_EventContext_ServerEntityContainer : public Asura_EventContext {
 public:
@@ -166,7 +166,7 @@ private:
 
 
 
-
+// vtable: 0x01960DD0
 // pdbx: 0x1E730, 8 bytes, vtable 0x01960DD0
 class Asura_EventContext_ClientContainerInstance : public Asura_EventContext {
 public:
@@ -208,7 +208,7 @@ private:
 
 
 
-
+// vtable: 0x01960E10
 // pdbx: 0x1E744, 8 bytes, vtable 0x01960E10
 class Asura_EventContext_ClientContainerInstance_Collection : public Asura_EventContext_ClientContainerInstance {
 public:
@@ -245,7 +245,7 @@ private:
 
 
 
-
+// vtable: 0x01960DF0
 // pdbx: 0x1E759, 8 bytes, vtable 0x01960DF0
 class Asura_EventContext_ServerContainerInstance : public Asura_EventContext {
 public:
@@ -284,7 +284,7 @@ private:
 
 
 
-
+// vtable: 0x01960E30
 // pdbx: 0x1E76B, 8 bytes, vtable 0x01960E30
 class Asura_EventContext_ServerContainerInstance_Collection : public Asura_EventContext_ServerContainerInstance {
 public:
@@ -320,7 +320,7 @@ private:
 
 
 
-
+// vtable: 0x01960E50
 // pdbx: 0x1E77D, 8 bytes, vtable 0x01960E50
 class Asura_EventContext_ContainerInstance_UniqueID : public Asura_EventContext {
 public:
@@ -357,7 +357,7 @@ private:
 
 
 
-
+// vtable: 0x01960E70
 // pdbx: 0x1E78F, 8 bytes, vtable 0x01960E70
 class Asura_EventContext_Container_MeshAnimFinished : public Asura_EventContext {
 public:

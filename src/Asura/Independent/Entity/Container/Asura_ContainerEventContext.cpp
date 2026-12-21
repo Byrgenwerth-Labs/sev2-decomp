@@ -34,13 +34,13 @@
 
 
 
-
-
-
-
-
 // data: 0x01BA5F50
-static Asura_AbstractClassFactory_CreationFunctor<Asura_EventContext_ContainerCollection> g_xAsura_AbstractClassFactory_Registration38; // dynamic initializer 0x018C4A10
+static Asura_AbstractClassFactory_CreationFunctor<Asura_EventContext_ContainerCollection> g_xAsura_AbstractClassFactory_Registration38;
+
+
+
+
+
 
 // match: 0x00F0C050
 // Asura_EventContext_ContainerCollection::GetAsuraContainerCollection
@@ -69,7 +69,7 @@ Asura_Container_Collection *Asura_EventContext_ContainerCollection::GetAsuraCont
 
 
 // data: 0x01BA5F54
-static Asura_AbstractClassFactory_CreationFunctor<Asura_EventContext_ClientEntityContainer> g_xAsura_AbstractClassFactory_Registration72; // dynamic initializer 0x018C4A70
+static Asura_AbstractClassFactory_CreationFunctor<Asura_EventContext_ClientEntityContainer> g_xAsura_AbstractClassFactory_Registration72;
 
 
 
@@ -132,9 +132,9 @@ Asura_ClientContainerInstance *Asura_EventContext_ClientEntityContainer::FindIns
 
 
 
-
 // data: 0x01BA5F58
-static Asura_AbstractClassFactory_CreationFunctor<Asura_EventContext_ServerEntityContainer> g_xAsura_AbstractClassFactory_Registration136; // dynamic initializer 0x018C4AD0
+static Asura_AbstractClassFactory_CreationFunctor<Asura_EventContext_ServerEntityContainer> g_xAsura_AbstractClassFactory_Registration136;
+
 
 
 
@@ -170,8 +170,9 @@ Asura_ServerEntity_Container *Asura_EventContext_ServerEntityContainer::GetEntit
 
 
 
+
 // data: 0x01BA5F5C
-static Asura_AbstractClassFactory_CreationFunctor<Asura_EventContext_ClientContainerInstance> g_xAsura_AbstractClassFactory_Registration175; // dynamic initializer 0x018C4B30
+static Asura_AbstractClassFactory_CreationFunctor<Asura_EventContext_ClientContainerInstance> g_xAsura_AbstractClassFactory_Registration175;
 
 
 
@@ -182,7 +183,7 @@ static Asura_AbstractClassFactory_CreationFunctor<Asura_EventContext_ClientConta
 
 
 // data: 0x01BA5F60
-static Asura_AbstractClassFactory_CreationFunctor<Asura_EventContext_ServerContainerInstance> g_xAsura_AbstractClassFactory_Registration186; // dynamic initializer 0x018C4B90
+static Asura_AbstractClassFactory_CreationFunctor<Asura_EventContext_ServerContainerInstance> g_xAsura_AbstractClassFactory_Registration186;
 
 
 
@@ -193,8 +194,7 @@ static Asura_AbstractClassFactory_CreationFunctor<Asura_EventContext_ServerConta
 
 
 // data: 0x01BA5F64
-static Asura_AbstractClassFactory_CreationFunctor<Asura_EventContext_ClientContainerInstance_Collection> g_xAsura_AbstractClassFactory_Registration197; // dynamic initializer 0x018C4BF0
-
+static Asura_AbstractClassFactory_CreationFunctor<Asura_EventContext_ClientContainerInstance_Collection> g_xAsura_AbstractClassFactory_Registration197;
 
 
 
@@ -228,7 +228,7 @@ Asura_ClientContainerInstance *Asura_EventContext_ClientContainerInstance_Collec
 
 
 // data: 0x01BA5F68
-static Asura_AbstractClassFactory_CreationFunctor<Asura_EventContext_ServerContainerInstance_Collection> g_xAsura_AbstractClassFactory_Registration231; // dynamic initializer 0x018C4C50
+static Asura_AbstractClassFactory_CreationFunctor<Asura_EventContext_ServerContainerInstance_Collection> g_xAsura_AbstractClassFactory_Registration231;
 
 
 
@@ -285,11 +285,12 @@ Asura_ServerContainerInstance *Asura_EventContext_ServerContainerInstance_Collec
 
 
 // data: 0x01BA5F6C
-static Asura_AbstractClassFactory_CreationFunctor<Asura_EventContext_ContainerInstance_UniqueID> g_xAsura_AbstractClassFactory_Registration288; // dynamic initializer 0x018C4CB0
+static Asura_AbstractClassFactory_CreationFunctor<Asura_EventContext_ContainerInstance_UniqueID> g_xAsura_AbstractClassFactory_Registration288;
+
 
 
 
 
 
 // data: 0x01BA5F70
-static Asura_AbstractClassFactory_CreationFunctor<Asura_EventContext_Container_MeshAnimFinished> g_xAsura_AbstractClassFactory_Registration296; // dynamic initializer 0x018C4D10
+static Asura_AbstractClassFactory_CreationFunctor<Asura_EventContext_Container_MeshAnimFinished> g_xAsura_AbstractClassFactory_Registration296;
