@@ -1461,102 +1461,47 @@ void Asura_GUIMenu_System::GenerateUniqueElementName(unsigned int uType)
 
 Asura_GUIMenu_Root *Asura_GUIMenu_System::Create(unsigned int uType, const Asura_Bounding_Rectangle &xRect, bool bAddToList)
 {
-    // pdbx: partial lift (24 of 456 instructions unrecognised)
-    Asura_GUIMenu_Root *pxItem;
-    pxItem = NULL;
-    if (uType <= 2001u) {
-        if (uType != 2001u) {
-            if (uType <= 1001u) {
-                if (uType != 1001u) {
-                    if (uType != 1u) {
-                        // unrec +0x006F: jmp 0xfb3acd
-                        if (uType - 1002 <= 5u) {
-                            // unrec +0x0099: jmp dword ptr [edx*4 + 0xfb3b00]
-                            if (uType - 1002 - 2002 <= 13u) {
-                                // unrec +0x00C4: jmp dword ptr [ecx*4 + 0xfb3b18]
-                                pxItem = new Asura_GUIMenu_Menu_Page;
-                                // unrec +0x011D: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_Button;
-                                // unrec +0x0174: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_CheckBox;
-                                // unrec +0x01CB: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_Slider;
-                                // unrec +0x0222: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_TextBox;
-                                // unrec +0x0279: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_TextListBox;
-                                // unrec +0x02D0: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_Group;
-                                // unrec +0x0327: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_AnimatingImage;
-                                // unrec +0x037E: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_ProgressBar;
-                                // unrec +0x03D5: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_Numeric;
-                                // unrec +0x042C: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_DropDown;
-                                // unrec +0x0483: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_Grid;
-                                // unrec +0x04DA: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Element_Image;
-                                // unrec +0x0531: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Element_Text;
-                                // unrec +0x0588: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Element_Path;
-                                // unrec +0x05DF: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Element_Animation;
-                                // unrec +0x0636: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Element_StatusText;
-                                // unrec +0x068D: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_ListBox;
-                                // unrec +0x06E4: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_ListBoxEntry;
-                                // unrec +0x073B: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Widget_ListView;
-                                // unrec +0x0792: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Element_FMV;
-                                // unrec +0x07E9: jmp 0xfb3acd
-                                pxItem = new Asura_GUIMenu_Element_Custom;
-                            }
-                        }
-                        Asura_GUIMenu_System::InitTypeInstance(uType, pxItem, xRect, bAddToList);
-                    }
-                }
-            }
-        }
+    Asura_GUIMenu_Root *pxItem = NULL;
+
+    switch (uType) {
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_MENUPAGE: pxItem = new Asura_GUIMenu_Menu_Page; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_BUTTON: pxItem = new Asura_GUIMenu_Widget_Button; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_CHECKBOX: pxItem = new Asura_GUIMenu_Widget_CheckBox; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_SLIDER: pxItem = new Asura_GUIMenu_Widget_Slider; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_TEXTBOX: pxItem = new Asura_GUIMenu_Widget_TextBox; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_TEXTLISTBOX: pxItem = new Asura_GUIMenu_Widget_TextListBox; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_GROUP: pxItem = new Asura_GUIMenu_Widget_Group; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_ANIMATINGIMAGE: pxItem = new Asura_GUIMenu_Widget_AnimatingImage; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_PROGRESSBAR: pxItem = new Asura_GUIMenu_Widget_ProgressBar; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_NUMERIC: pxItem = new Asura_GUIMenu_Widget_Numeric; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_DROPDOWN: pxItem = new Asura_GUIMenu_Widget_DropDown; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_GRID: pxItem = new Asura_GUIMenu_Widget_Grid; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_IMAGE: pxItem = new Asura_GUIMenu_Element_Image; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_TEXT: pxItem = new Asura_GUIMenu_Element_Text; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_PATH: pxItem = new Asura_GUIMenu_Element_Path; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_ANIMATION: pxItem = new Asura_GUIMenu_Element_Animation; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_STATUSTEXT: pxItem = new Asura_GUIMenu_Element_StatusText; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_LISTBOX: pxItem = new Asura_GUIMenu_Widget_ListBox; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_LISTBOXENTRY: pxItem = new Asura_GUIMenu_Widget_ListBoxEntry; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_LISTVIEW: pxItem = new Asura_GUIMenu_Widget_ListView; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_FMV: pxItem = new Asura_GUIMenu_Element_FMV; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_CUSTOM: pxItem = new Asura_GUIMenu_Element_Custom; break;
+        default: break;
     }
+
+    InitTypeInstance(uType, pxItem, xRect, bAddToList);
+
     return pxItem;
 }
 // match: 0x00FB3D80
-
 Asura_GUIMenu_Element_Text *Asura_GUIMenu_System::CreateTextElementArray(unsigned int uCount)
 {
-    // pdbx: partial lift (18 of 77 instructions unrecognised)
-    Asura_GUIMenu_Element_Text *pxItems;
-    unsigned int u;
-    // unrec +0x0053: setb al
-    // unrec +0x0056: neg eax
-    // unrec +0x0058: or eax, ecx
-    // unrec +0x005A: push eax
-    // unrec +0x005B: call 0xb038e7
-    // unrec +0x0063: mov dword ptr [ebp - 0xf8], eax
-    // unrec +0x0069: cmp dword ptr [ebp - 0xf8], 0
-    // unrec +0x0070: je 0xfb3e31
-    // unrec +0x0072: mov ecx, dword ptr [ebp - 0xf8]
-    // unrec +0x007E: mov dword ptr [ecx], edx
-    // unrec +0x0091: mov ecx, dword ptr [ebp - 0xf8]
-    // unrec +0x0097: add ecx, 4
-    // unrec +0x009A: push ecx
-    // unrec +0x009B: call 0xaeeae6
-    // unrec +0x00A0: mov edx, dword ptr [ebp - 0xf8]
-    // unrec +0x00A6: add edx, 4
-    // unrec +0x00A9: mov dword ptr [ebp - 0x10c], edx
-    // unrec +0x00AF: jmp 0xfb3e3b
-    pxItems = NULL;
+    Asura_GUIMenu_Element_Text *pxItems = new Asura_GUIMenu_Element_Text[uCount];
     Asura_Bounding_Rectangle xRect(0.0f, 0.0f, 0.0f, 0.0f);
-    u = 0u;
-    for (; u < uCount; u = u + 1) {
-        Asura_GUIMenu_System::InitTypeInstance(1002u, u * 260 + pxItems, xRect, true);
+    for (unsigned int u = 0u; u < uCount; u++) {
+
+        InitTypeInstance(Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_TEXT, &pxItems[u], xRect, true);
     }
     return pxItems;
 }
@@ -1566,32 +1511,46 @@ void Asura_GUIMenu_System::InitTypeInstance(unsigned int uType, Asura_GUIMenu_Ro
 {
     ASURA_ASSERTF(pxItem, "Failed to create menu item of type '%d'", uType);
     if (pxItem != NULL) {
+
         pxItem->SetUnscaledLocalBounds(xRect);
+
         if (uType > Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_BEGIN && uType < Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_END) {
+
             GenerateUniqueWidgetName(uType);
             pxItem->SetName(s_xUniqueName.GetString());
+
             if (uType == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_LISTBOX) {
+
                 Asura_GUIMenu_Widget_ListBox *pxList = static_cast<Asura_GUIMenu_Widget_ListBox *>(pxItem);
                 pxList->GetDefaultEntryTemplate()->SetUnscaledLocalBounds(xRect);
             }
+
         } else if (uType > Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_BEGIN && uType < Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_END) {
+
+
             GenerateUniqueElementName(uType);
             pxItem->SetName(s_xUniqueName.GetString());
             if (uType == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_IMAGE) {
                 pxItem->ChangeFlag(0x400000, true);
             }
         } else if (uType == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_MENUPAGE) {
+
             Asura_GUIMenu_Menu_Page *pxMenu = static_cast<Asura_GUIMenu_Menu_Page *>(pxItem);
             GenerateUniqueMenuName();
+
             pxMenu->SetName(s_xUniqueName.GetString());
-            if (bAddToList) {
+
+            if (bAddToList == true) {
                 AddToMenuList(pxMenu);
             }
         }
+
     }
+
+
+
 }
 // match: 0x00FB42B0
-
 Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateCopy(Asura_GUIMenu_Root *pxDestParent, const Asura_GUIMenu_Root *pxSource, const char *const szDestName)
 {
     // pdbx: partial lift (1 of 235 instructions unrecognised)
@@ -1658,6 +1617,47 @@ Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateCopy(Asura_GUIMenu_Root *pxDestP
     }
     return pxCopy;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
