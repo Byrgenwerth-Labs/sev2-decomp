@@ -2130,60 +2130,60 @@ void Asura_ClientEntity_Container::ApplyLinearImpulseFromMsg(const Asura_Vector_
 
 
 
-#if 0
 
-// Asura_ClientEntity_Container::ApplyLinearImpulse
+
+// match: 0x00ED0960
 void Asura_ClientEntity_Container::ApplyLinearImpulse(const Asura_Vector_3 &xImpulse, const Asura_Vector_3 &xPosition, unsigned int uUniqueID, bool bIgnoreMass, bool bCanTransfer)
 {
-    Asura_ClientContainerInstance *pxInstance;
-    Asura_ClientContainerInstance *pxParent;
-    Asura_ClientContainerInstance_Attachment *pxAttachment;
-    Asura_ClientContainerInstance_Collection *pxGrandParent;
-    Asura_ClientContainerInstance_Mesh *pxParentMesh;
-    const Asura_Container_Mesh *pxMesh;
-    const unsigned int uUniqueIDParent;
-    const unsigned int uChildNum;
-    const Asura_Container_Collection &xCollectionContainer;
-    Asura_ClientContainerInstance_Collection *pxCollectionInstance;
     if (!Asura_Network::IsServer()) {
+
         ASURA_ASSERT(0, "Only server can call ApplyLinearImpulse!");
         return;
     }
+
     if (m_pxInstance == NULL) {
+
         return;
     }
-    pxInstance = m_pxInstance->FindFromUniqueID(uUniqueID);
-    if (bCanTransfer && pxInstance != NULL) {
-        while (pxInstance->IsAttachedToMarker()) {
+
+
+    Asura_ClientContainerInstance *pxInstance = m_pxInstance->FindFromUniqueID(uUniqueID);
+
+
+
+    if (bCanTransfer) {
+
+        while (pxInstance && pxInstance->IsAttachedToMarker()) {
+
             bCanTransfer = false;
 
-            pxParent = pxInstance->GetParent();
-            if (pxParent != NULL) {
-                if (pxParent->GetClassification() == 4u) {
-                    pxAttachment = pxParent;
-                    if (pxAttachment->ShouldAttachToPhysicsObject()) {
+            Asura_ClientContainerInstance *pxParent = pxInstance->GetParent();
+            if (pxParent && pxParent->GetClassification() == AsuraContainerClass_Attachment) {
+
+                Asura_ClientContainerInstance_Attachment *pxAttachment = static_cast<Asura_ClientContainerInstance_Attachment *>(pxParent);
+                if (pxAttachment->ShouldAttachToPhysicsObject()) {
 
 
-                        pxGrandParent = pxInstance->GetParentCollection();
-                        if (pxGrandParent != NULL) {
+                    Asura_ClientContainerInstance_Collection *pxGrandParent = pxInstance->GetParentCollection();
+                    if (pxGrandParent) {
 
-                            pxInstance = pxGrandParent->FindSharedPhysicsMesh();
-                            break;
-                        }
+                        pxInstance = pxGrandParent->FindSharedPhysicsMesh();
+                        break;
+                    }
 
-                    } else {
+                } else {
 
-                        pxParentMesh = pxAttachment->GetParentMeshForMarker();
-                        if (pxParentMesh != NULL) {
+                    Asura_ClientContainerInstance_Mesh *pxParentMesh = pxAttachment->GetParentMeshForMarker();
+                    if (pxParentMesh) {
 
 
-                            ASURA_ASSERT(pxParentMesh != pxInstance, "Attached to self in infinite loop!");
-                            pxInstance = pxParentMesh;
-                            continue;
-                        }
+                        ASURA_ASSERT(pxParentMesh != pxInstance, "Attached to self in infinite loop!");
+                        pxInstance = pxParentMesh;
+                        continue;
                     }
                 }
             }
+
 
             pxInstance = pxInstance->GetParentCollection();
         }
@@ -2194,9 +2194,9 @@ void Asura_ClientEntity_Container::ApplyLinearImpulse(const Asura_Vector_3 &xImp
     if (pxInstance == NULL && bCanTransfer) {
 
 
-        uUniqueIDParent = Asura_Container_UID_Helper::GetParentUniqueID(uUniqueID);
+        const unsigned int uUniqueIDParent = Asura_Container_UID_Helper::GetParentUniqueID(uUniqueID);
 
-        pxCollectionInstance = m_pxInstance->FindFromUniqueID_Collection(uUniqueIDParent);
+        Asura_ClientContainerInstance_Collection *pxCollectionInstance = m_pxInstance->FindFromUniqueID_Collection(uUniqueIDParent);
         if (pxCollectionInstance == NULL) {
 
 
@@ -2211,78 +2211,77 @@ void Asura_ClientEntity_Container::ApplyLinearImpulse(const Asura_Vector_3 &xImp
         }
 
 
-        xCollectionContainer = pxCollectionInstance->GetContainer();
-        uChildNum = Asura_Container_UID_Helper::GetChildNumberFromUniqueID(uUniqueID);
+        const Asura_Container_Collection &xCollectionContainer = pxCollectionInstance->GetContainer();
+        const unsigned int uChildNum = Asura_Container_UID_Helper::GetChildNumberFromUniqueID(uUniqueID);
 
-        pxAttachment = NULL;
-        pxMesh = NULL;
+        const Asura_Container_Attachment *pxAttachment = NULL;
+        const Asura_Container_Mesh *pxMesh = NULL;
 
         if (!xCollectionContainer.GetChildMesh(uChildNum, pxAttachment, pxMesh)) {
 
             return;
         }
 
-        if (pxAttachment != NULL) {
-            if (pxAttachment->ShouldAttachToPhysicsObject()) {
-            } else {
-
-
-                if (pxAttachment != NULL) {
-                    if (pxAttachment->GetMarkerPointHash()) {
-                        return;
-
-                    } else {
-
-                        if (pxMesh != NULL) {
-                            if (!pxMesh->IsUsingSharedPhysics()) {
-                                return;
-                            }
-
-
-                            pxInstance = pxCollectionInstance->FindSharedPhysicsMesh();
+        if (pxAttachment && pxAttachment->ShouldAttachToPhysicsObject()) { } else { // RULE-EXCEPTION: R17, the target jumps straight to the shared mesh lookup here
 
 
 
-                            if (pxInstance != NULL) {
-                                if (pxInstance->GetClassification() == 1u) {
-                                    pxMesh = pxInstance;
-                                    pxMesh->ApplyImpulse(xImpulse, xPosition, bIgnoreMass);
-                                }
-                            }
-                        }
-                    }
+
+            if (pxAttachment && pxAttachment->GetMarkerPointHash()) return;
+
+
+
+            else {
+
+                if (pxMesh == NULL || !pxMesh->IsUsingSharedPhysics()) {
+
+                    return;
                 }
             }
         }
+        pxInstance = pxCollectionInstance->FindSharedPhysicsMesh();
     }
-} // pdbx: the closing brace's line entry is line 2251
+
+
+    if (pxInstance && pxInstance->GetClassification() == AsuraContainerClass_Mesh) {
+
+        Asura_ClientContainerInstance_Mesh *pxMesh = static_cast<Asura_ClientContainerInstance_Mesh *>(pxInstance);
+        pxMesh->ApplyImpulse(xImpulse, xPosition, bIgnoreMass);
+    }
+}
+
+
+
+
+
+
+
+
 
 // match: 0x00ED0E60
-// Asura_ClientEntity_Container::ApplyRotationalImpulse
 void Asura_ClientEntity_Container::ApplyRotationalImpulse(const Asura_Euler_3 &xImpulse, unsigned int uUniqueID, bool bIgnoreMass)
 {
-    Asura_ClientContainerInstance *pxInstance;
-    Asura_ClientContainerInstance_Mesh *pxMesh;
     if (!Asura_Network::IsServer()) {
+
         ASURA_ASSERT(0, "Only server can call ApplyRotationalImpulse!");
         return;
     }
+
     if (m_pxInstance == NULL) {
 
         return;
     }
 
 
-    pxInstance = m_pxInstance->FindFromUniqueID(uUniqueID);
+    Asura_ClientContainerInstance *pxInstance = m_pxInstance->FindFromUniqueID(uUniqueID);
 
 
-    if (pxInstance != NULL) {
-        if (pxInstance->GetClassification() == 1u) {
-            pxMesh = pxInstance;
-            pxMesh->ApplyRotationalImpulse(xImpulse, bIgnoreMass);
-        }
+    if (pxInstance && pxInstance->GetClassification() == AsuraContainerClass_Mesh) {
+
+        Asura_ClientContainerInstance_Mesh *pxMesh = static_cast<Asura_ClientContainerInstance_Mesh *>(pxInstance);
+        pxMesh->ApplyRotationalImpulse(xImpulse, bIgnoreMass);
     }
-} // pdbx: the closing brace's line entry is line 2284
+}
 
 
 
@@ -2292,6 +2291,7 @@ void Asura_ClientEntity_Container::ApplyRotationalImpulse(const Asura_Euler_3 &x
 
 
 
+#if 0
 
 // match: 0x00ED0F90
 // Asura_ClientEntity_Container::LinkAnimation_BoneRelativeObjectSpace
