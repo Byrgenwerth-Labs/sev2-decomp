@@ -31,7 +31,7 @@ public:
     void ChangeVarName(const char *szVarName, Asura_ClientEntity_ConsoleVar::TYPE eType);
     // match: 0x00DC8330
     const char *GetVarName() const { return m_szVarName; }
-    Asura_CommandConsole_VarRepository::Var *GetVar();
+    Asura_CommandConsole_VarRepository::Var *GetVar() { return Asura_CommandConsole_VarRepository::Find(m_uVarNameHash); }
     // match: 0x00DC8BD0
     const Asura_CommandConsole_VarRepository::Var *GetVar() const { return Asura_CommandConsole_VarRepository::Find(m_uVarNameHash); }
     static Asura_ClientEntity_ConsoleVar::TYPE ConvertType(Asura_CommandConsole_VarRepository::Var::TYPE eVarType);
@@ -68,7 +68,7 @@ public:
     static Asura_Entity *CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
     // match: 0x00DC8370
     static Asura_ClientEntity_ConsoleVar *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid); }
-    static const Asura_Hashed_List<Asura_ClientEntity_ConsoleVar> *GetList();
+    static const Asura_Hashed_List<Asura_ClientEntity_ConsoleVar> *GetList() { return &s_xList; }
 private:
     static Asura_Hashed_List<Asura_ClientEntity_ConsoleVar> s_xList;
 };
