@@ -68,8 +68,8 @@ bool Axon_BehaviourParams_BTA_SetVariable::IsBaseOrDerivativeOf(const unsigned i
 {
     return (uParamsType == AXON_BP_TYPE_BTA_SET_VARIABLE) ? true : PARENT::IsBaseOrDerivativeOf(uParamsType);
 }
+
 // match: 0x0185FC00
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Axon_BehaviourParams_BTA_SetVariable::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;

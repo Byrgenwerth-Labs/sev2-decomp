@@ -524,8 +524,8 @@ void Asura_PFX_Trail::Teleport(const Asura_AVector3 &xDelta)
 
 
 
-
 // match: 0x012142E0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_PFX_Trail::SetPath
 void Asura_PFX_Trail::SetPath(const Asura_Vector_3 *pxPositions, const unsigned int uNumPositions, const Asura_Vector_3 *pxDirections)
 {
@@ -540,8 +540,8 @@ void Asura_PFX_Trail::SetPath(const Asura_Vector_3 *pxPositions, const unsigned 
 }
 
 
-
 // match: 0x01214490
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_PFX_Trail_Source::Asura_PFX_Trail_Source(Asura_PFX_Effect *pxEffect, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xDirection, unsigned int uTemplateNameHash)
     : Asura_PFX_Source(pxEffect, xPosition, xDirection, uTemplateNameHash), m_ppxTrails(NULL), m_uNumTrails(0u), m_uNumActiveTrails(0u), m_bSpawningFromParticles(false), m_bSpawnedFromSpline(false), m_bSetExternally(false), m_pxTemplate(NULL)
 {
