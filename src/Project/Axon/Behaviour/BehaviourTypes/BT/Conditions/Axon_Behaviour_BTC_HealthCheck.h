@@ -8,7 +8,7 @@ class Axon_BehaviourParams;
 class Axon_Brain;
 
 // guess: Axon_Behaviour_BTC_HealthCheck: out-of-line functions in Axon_Behaviour_BTC_HealthCheck.cpp (7)
-// pdbx: 0x524B, 80 bytes, vtable 0x01A187E0
+// vtable: 0x01A187E0
 class Axon_Behaviour_BTC_HealthCheck : public Axon_Behaviour_BTC_Base {
 public:
     typedef Axon_Behaviour_BTC_Base PARENT;

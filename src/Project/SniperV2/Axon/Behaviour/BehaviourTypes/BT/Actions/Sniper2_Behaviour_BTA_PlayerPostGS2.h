@@ -8,7 +8,7 @@ class Axon_Brain;
 class Axon_Project_Brain;
 
 // guess: Sniper2_Behaviour_BTA_PlayerPostGS2: out-of-line functions in Sniper2_Behaviour_BTA_PlayerPostGS2.cpp (7)
-// pdbx: 0x17283, 60 bytes, vtable 0x019CD170
+// vtable: 0x019CD170
 class Sniper2_Behaviour_BTA_PlayerPostGS2 : public Axon_Behaviour_BTA_Base {
 public:
     typedef Axon_Behaviour_BTA_Base PARENT;
