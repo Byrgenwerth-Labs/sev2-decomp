@@ -497,7 +497,7 @@ public:
     bool operator==(const Asura_String &) const;
     bool operator==(const char *) const;
     bool operator!=(const Asura_String &) const;
-    bool operator!=(const char *) const;
+
     bool StartsWith(const char *, bool) const;
     bool EndsWith(const char *, bool) const;
 
@@ -542,8 +542,8 @@ public:
 
 
 
-
-
+    // match: 0x01656FE0
+    bool operator!=(const char *szBfr) const { return Compare(szBfr) != 0; }
 
 
 

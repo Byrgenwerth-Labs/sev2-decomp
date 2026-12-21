@@ -125,7 +125,7 @@ public:
     static bool UseSpectatorCamera() { return s_bSpectatorCamera; }
     static bool UseKillCamera() { return s_bKillCamera; }
     static bool UseBulletCamera() { return s_bBulletCamera; }
-    static bool ShowHeartRate() { return s_bHeartRate; }
+
     static bool GetFriendlyFire() { return s_bFriendlyFire; }
     static void SetFriendlyFire(bool bFire) { s_bFriendlyFire = bFire; }
     static bool GetIsGameEnding() { return s_bGameEnding; }
@@ -181,10 +181,10 @@ private:
     static int s_iRequestedMultiplayerTeam;
     static Sniper2_PlayerProfile s_xPlayerProfile;
     static bool s_bIsSinglePlayer;
-    static bool s_bCompetitiveCoop;
-    static bool s_bAdversarialMP;
-    static bool s_bIsUsingGameFrontEnd;
-    static bool s_bShowMoveTestsVolumes;
+    static bool s_bCompetitiveCoop; static bool s_bAdversarialMP;
+public:
+    static bool ShowHeartRate() { return s_bHeartRate; }
+private: static bool s_bIsUsingGameFrontEnd; static bool s_bShowMoveTestsVolumes;
     static bool s_bSpectatorCamera;
     static bool s_bKillCamera;
     static bool s_bBulletCamera;

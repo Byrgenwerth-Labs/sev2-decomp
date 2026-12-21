@@ -64,13 +64,13 @@ public:
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     bool TutorialsEnabled() const;
-    void SetTutorialsEnabled(bool bEnabled) { m_xGeneralGameSettings.SetTutorialsEnabled(bEnabled); }
+    void SetTutorialsEnabled(bool bEnabled);
     bool HasTutorialBeenDisplayed(SNIPER2_HUD_PROMPT_ID eID) const { return m_xGeneralGameSettings.HasTutorialBeenDisplayed(eID); }
     void SetTutorialDisplayed(SNIPER2_HUD_PROMPT_ID eID, bool bDisplayed) { m_xGeneralGameSettings.SetTutorialDisplayed(eID, bDisplayed); }
     static unsigned int GetSaveSize();
-    bool GetDisableTutorialAlreadyPoppedUp() const { return m_bDisableTutorialAlreadyPoppedUp; }
-    void SetDisableTutorialAlreadyPoppedUp(bool bSet) { m_bDisableTutorialAlreadyPoppedUp = bSet; }
-    bool GetHasCompletedGame() const { return m_bHasCompletedGame; }
+    bool GetDisableTutorialAlreadyPoppedUp() const;
+    void SetDisableTutorialAlreadyPoppedUp(bool bSet);
+    bool GetHasCompletedGame() const;
     void SetHasCompletedGame(bool bSet) { m_bHasCompletedGame = bSet; }
 private:
     /* 0x0000 */ bool m_bAutosave;
@@ -90,9 +90,17 @@ private:
 
 
 
-
-
-
-
 // match: 0x0152A690
 inline bool Sniper2_PlayerProfile::TutorialsEnabled() const { return m_xGeneralGameSettings.TutorialsEnabled(); }
+inline void Sniper2_PlayerProfile::SetTutorialsEnabled(bool bEnabled) { m_xGeneralGameSettings.SetTutorialsEnabled(bEnabled); } // match: 0x01670A30
+
+
+
+
+
+
+// match: 0x01670900
+inline bool Sniper2_PlayerProfile::GetDisableTutorialAlreadyPoppedUp() const { return m_bDisableTutorialAlreadyPoppedUp; }
+inline void Sniper2_PlayerProfile::SetDisableTutorialAlreadyPoppedUp(bool bSet) { m_bDisableTutorialAlreadyPoppedUp = bSet; } // match: 0x01670940
+// match: 0x01670990
+inline bool Sniper2_PlayerProfile::GetHasCompletedGame() const { return m_bHasCompletedGame; }

@@ -6,8 +6,8 @@ public:
     static void AddCommands();
     static void AddVariables();
     static unsigned int GetCurrentChallengeMission();
-    // match: 0x0166EA10
-    static void ResetCurrentChallengeMission() { s_uSelectedChallengeMissionHash = 0u; }
+
+    static void ResetCurrentChallengeMission();
 private:
     static bool Cmd_OnInit(bool bHelp);
     static bool Cmd_OnUpdate(bool bHelp);
@@ -20,3 +20,5 @@ private:
     static int s_iGameTypeIndexForFilter;
     static unsigned int s_uSelectedChallengeMissionHash;
 };
+inline unsigned int Sniper2_FrontEnd_SinglePlayer_Challenge::GetCurrentChallengeMission() { return s_uSelectedChallengeMissionHash; } // match: 0x01670CA0
+inline void Sniper2_FrontEnd_SinglePlayer_Challenge::ResetCurrentChallengeMission() { s_uSelectedChallengeMissionHash = 0u; } // match: 0x0166EA10
