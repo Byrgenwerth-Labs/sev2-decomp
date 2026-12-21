@@ -16,9 +16,9 @@ public:
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const;
     int GetDataSize(Asura_StaticMessage *pxStaticMessage) const;
-    int GetSenseType() const;
-    int GetKnowledgeType() const;
-    unsigned int GetSourceGuid() const;
+    int GetSenseType() const { return m_iSenseType; }
+    int GetKnowledgeType() const { return m_iKnowledgeType; }
+    unsigned int GetSourceGuid() const { return m_uSourceGuid; }
 private:
     /* 0x0000 */ int m_iSenseType;
     /* 0x0004 */ int m_iKnowledgeType;
