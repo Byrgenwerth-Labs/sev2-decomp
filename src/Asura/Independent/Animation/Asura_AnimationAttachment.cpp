@@ -1840,97 +1840,97 @@ void Asura_AnimationAttachment_Sticky::Update(float fTime, bool bIgnoreTimerFram
 
 
 
+// match: 0x00B9CFE0
+bool Asura_AnimationAttachment_Sticky::UpdateCachedPosition(const Asura_Hierarchy_Bone_RestFrame *pxBoneData, const Asura_Hierarchy_Skin *pxSkin, bool bWorldRelative) const
+{
+    Asura_Matrix_3x3 xBoneOrientation;
+    Asura_Vector_3 xBonePosition;
 
 
+    bWorldRelative = bWorldRelative || m_pxAnimation->GetTweenStore()->IsPositionDataInWorldspace();
 
 
 
 
+    if (m_bHasRotation && m_bHasBoneOffset && m_pxAnimation->GetBoneLocation(m_uStickyBoneID, &xBonePosition, &xBoneOrientation, bWorldRelative)) {
 
+        Asura_Matrix_3x3 xOrientation;
+        Asura_Vector_3 xPosition;
+        Asura_Vector_3 xBoneOffset = m_xBoneOffset * xBoneOrientation;
 
 
+        if (bWorldRelative) {
 
 
+            xPosition = xBonePosition + xBoneOffset;
 
 
+            if (m_iMarkerPointIndex >= 0) {
 
+                Asura_Vector_3 xMarkerPosition;
 
 
+                if (m_pxParentAnimation->GetMarkerLocation(m_iMarkerPointIndex, m_uMarkerPointSkinIndex, &xMarkerPosition, &xOrientation, true)) {
 
+                    xPosition = xMarkerPosition * 2.0f - xPosition;
 
+                } else {
 
+                    xPosition = m_pxParentAnimation->GetPosition() * 2.0f - xPosition;
+                }
 
+            } else {
 
+                xPosition = m_pxParentAnimation->GetPosition() * 2.0f - xPosition;
+            }
 
+        } else {
 
 
+            xBonePosition += xBoneOffset;
+            xPosition = m_xRotation.RotateVector(xBonePosition);
 
 
+            if (m_iMarkerPointIndex >= 0) {
 
+                Asura_Vector_3 xMarkerPosition;
 
 
+                if (m_pxParentAnimation->GetMarkerLocation(m_iMarkerPointIndex, m_uMarkerPointSkinIndex, &xMarkerPosition, NULL, false)) {
 
+                    m_xRotation.ToMatrix(xOrientation);
+                    xPosition = xMarkerPosition - xPosition;
 
+                } else {
 
+                    m_xRotation.ToMatrix(xOrientation);
+                    xPosition = -xPosition;
+                }
 
+            } else {
 
+                m_xRotation.ToMatrix(xOrientation);
+                xPosition = -xPosition;
+            }
+        }
 
 
+        SetCachedPositionAndOrient(xPosition, Asura_Quat(xOrientation), bWorldRelative);
 
+        Asura_Vector_3 xPos;
+        Asura_Matrix_3x3 xMat;
+        if (GetWorldRelativePosition(&xPos, &xMat)) {
 
+            m_pxAnimation->SetPositionAndOrientation(xPos, xMat);
+        }
 
+        return true;
 
+    } else {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        return PARENT::UpdateCachedPosition(pxBoneData, pxSkin, bWorldRelative);
+    }
+}
 
 
 
