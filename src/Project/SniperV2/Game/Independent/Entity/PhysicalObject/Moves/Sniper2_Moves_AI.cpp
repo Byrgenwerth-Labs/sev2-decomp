@@ -1702,3 +1702,608 @@ void Sniper2_Move_VehicleDeathSpecial::Finish()
         xActor.GetAnimationHandler()->MakeRagdoll(xActor.GetCurrentPosition(), xActor.GetCurrentOrientation(), Asura_Maths::ZeroVector3, Asura_Maths::ZeroVector3);
     }
 }
+
+
+
+
+
+
+
+// data: 0x01E64688
+Asura_PrimeSearch *Sniper2_Move_ShotReaction::s_pxRandomiser = NULL;
+
+
+
+
+// match: 0x015B5A00
+Sniper2_Move_ShotReaction::Sniper2_Move_ShotReaction(Asura_Movement_System &xParentSystem)
+    : PARENT(xParentSystem, GetStaticHash())
+{
+
+}
+
+// match: 0x015B5B70
+bool Sniper2_Move_ShotReaction::Start(const Asura_Msg_Move *pxStartMsg)
+{
+    const unsigned int uAnim = GetAnimation();
+    if (uAnim == 0) {
+
+        return false;
+    }
+
+    SetAnimHash(uAnim);
+    SetLeaveAnimAtEnd(true);
+    SetLoopAtEnd(false);
+    SetTweenData(0.2f, 0.2f, true);
+    SetPlayInMovementGroup(true);
+
+    if (m_pxSniper2AnimationData != NULL) {
+
+        Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+        Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = xActor.GetAnimationHandler();
+        if (pxAnimHandler == NULL) {
+
+            return false;
+        }
+
+
+
+
+        m_pxSniper2AnimationData->SetHoldStateOverride(xActor.GetMovementSpeed(), pxAnimHandler->GetCurrentAimingState(), SNIPER2_MOVESTATE_BEGIN, 0, 0);
+    }
+
+    return PARENT::Start(pxStartMsg);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x015B5CD0
+void Sniper2_Move_ShotReaction::ShutdownPrimeSearch()
+{
+    if (s_pxRandomiser != NULL) {
+
+        Asura_PrimeSearch *pxThing = s_pxRandomiser;
+        s_pxRandomiser = NULL;
+
+        delete pxThing;
+    }
+}
+
+// match: 0x015B5D50
+Asura_Blueprint *Sniper2_Move_ShotReaction::GetBlueprint() const
+{
+    return Asura_Blueprint_System::GetBlueprintByHashID(0x29B7D08B, 0x76745443);
+}
+// match: 0x015B5DB0
+unsigned int Sniper2_Move_ShotReaction::GetAnimation() const
+{
+    Asura_Blueprint *pxBlueprint = GetBlueprint();
+    if (pxBlueprint == NULL) return 0;
+
+    if (s_pxRandomiser == NULL) {
+
+        unsigned int uNumAnims = pxBlueprint->CountEnumeratedParameters("Anim.", 2);
+
+        s_pxRandomiser = new Asura_PrimeSearch(uNumAnims);
+    }
+
+    if (s_pxRandomiser == NULL) return 0;
+
+    int iResult = s_pxRandomiser->GetNext();
+    if (iResult == -1) {
+
+        s_pxRandomiser->Regenerate();
+        iResult = s_pxRandomiser->GetNext();
+    }
+
+    char szParameter[256];
+
+    Asura_PrintfToBfr(szParameter, "Anim.%02d", 255, true, iResult + 1);
+    unsigned int uBlueprintParam = Asura_GetHashID(szParameter);
+
+    return pxBlueprint->GetParameterAsHash(uBlueprintParam, 0);
+}
+// data: 0x01E6468C
+Asura_PrimeSearch *Sniper2_Move_LookAround::s_pxRandomiser = NULL;
+
+// match: 0x015B5FA0
+Sniper2_Move_LookAround::Sniper2_Move_LookAround(Asura_Movement_System &xParentSystem)
+    : PARENT(xParentSystem, GetStaticHash())
+{
+
+}
+
+// match: 0x015B6110
+bool Sniper2_Move_LookAround::Start(const Asura_Msg_Move *pxStartMsg)
+{
+    const unsigned int uAnim = GetAnimation();
+    if (uAnim == 0) {
+
+        return false;
+    }
+
+    SetAnimHash(uAnim);
+    SetLeaveAnimAtEnd(true);
+    SetLoopAtEnd(false);
+    SetTweenData(0.2f, 0.2f, true);
+    SetPlayInMovementGroup(true);
+
+    if (m_pxSniper2AnimationData != NULL) {
+
+        Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+        Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = xActor.GetAnimationHandler();
+        if (pxAnimHandler == NULL) {
+
+            return false;
+        }
+
+
+
+
+        m_pxSniper2AnimationData->SetHoldStateOverride(xActor.GetMovementSpeed(), pxAnimHandler->GetCurrentAimingState(), SNIPER2_MOVESTATE_BEGIN, 0, 0);
+    }
+
+
+    return PARENT::Start(pxStartMsg);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x015B6270
+void Sniper2_Move_LookAround::ShutdownPrimeSearch()
+{
+    if (s_pxRandomiser != NULL) {
+
+        Asura_PrimeSearch *pxThing = s_pxRandomiser;
+        s_pxRandomiser = NULL;
+
+        delete pxThing;
+    }
+}
+
+// match: 0x015B62F0
+Asura_Blueprint *Sniper2_Move_LookAround::GetBlueprint() const
+{
+    return Asura_Blueprint_System::GetBlueprintByHashID(0x29B7D08B, 0x1C6A8EE6);
+}
+// match: 0x015B6350
+unsigned int Sniper2_Move_LookAround::GetAnimation() const
+{
+    Asura_Blueprint *pxBlueprint = GetBlueprint();
+    if (pxBlueprint == NULL) return 0;
+
+    if (s_pxRandomiser == NULL) {
+
+        unsigned int uNumAnims = pxBlueprint->CountEnumeratedParameters("Anim.", 2);
+
+        s_pxRandomiser = new Asura_PrimeSearch(uNumAnims);
+    }
+
+    if (s_pxRandomiser == NULL) return 0;
+
+    int iResult = s_pxRandomiser->GetNext();
+    if (iResult == -1) {
+
+        s_pxRandomiser->Regenerate();
+        iResult = s_pxRandomiser->GetNext();
+    }
+    char szParameter[256];
+
+    Asura_PrintfToBfr(szParameter, "Anim.%02d", 255, true, iResult + 1);
+    unsigned int uBlueprintParam = Asura_GetHashID(szParameter);
+
+    return pxBlueprint->GetParameterAsHash(uBlueprintParam, 0);
+}
+// data: 0x01E64690
+Asura_PrimeSearch *Sniper2_Move_GrenadeReaction::s_pxRandomiser = NULL;
+// match: 0x015B6540
+Sniper2_Move_GrenadeReaction::Sniper2_Move_GrenadeReaction(Asura_Movement_System &xParentSystem)
+    : PARENT(xParentSystem, GetStaticHash()), m_xDirection(Asura_Maths::ZeroVector3)
+
+
+
+{
+
+}
+
+// match: 0x015B66D0
+bool Sniper2_Move_GrenadeReaction::Start(const Asura_Msg_Move *pxStartMsg)
+{
+    bool bStationary = false;
+    m_xDirection = Asura_Maths::ZeroVector3;
+    const Sniper2_Message_GrenadeReaction *pxData = static_cast<const Sniper2_Message_GrenadeReaction *>(pxStartMsg);
+    if (pxData != NULL) {
+
+        if (pxData->m_xDirection.ApproximatelyEquals(Asura_Maths::ZeroVector3, 1e-6f)) {
+
+            bStationary = true;
+        }
+
+        m_xDirection = pxData->m_xDirection;
+    }
+
+
+    if (bStationary) {
+
+        const unsigned int uAnim = GetStationaryAnimation();
+        if (uAnim == 0) {
+
+            return false;
+        }
+
+        SetAnimHash(uAnim);
+        SetLeaveAnimAtEnd(true);
+        SetLoopAtEnd(true);
+        SetTweenData(0.2f, 0.2f, true);
+        SetPlayInMovementGroup(true);
+
+
+
+        m_eAimUsageForMove = Sniper2_ClientEntity_Actor::AIM_DIRECTION_LIMIT;
+        if (m_pxSniper2AnimationData != NULL) {
+
+
+
+
+            m_pxSniper2AnimationData->SetHoldStateOverride(SNIPER2_MOVESPEED_BEGIN, SNIPER2_AIM_LOW, SNIPER2_MOVESTATE_BEGIN, 0, 0);
+        }
+
+        m_uSniperMoveFlags &= ~0x10;
+        m_uSniperMoveFlags |= 0x20;
+        m_uSniperMoveFlags &= ~0x40;
+
+    } else {
+
+        const unsigned int uAnim = GetMovingAnimation(m_xDirection);
+        if (uAnim == 0) {
+
+            return false;
+        }
+
+        SetAnimHash(uAnim);
+        SetLeaveAnimAtEnd(true);
+        SetLoopAtEnd(false);
+        SetTweenData(0.2f, 0.2f, true);
+        SetPlayInMovementGroup(true);
+
+
+
+        m_eAimUsageForMove = Sniper2_ClientEntity_Actor::AIM_DIRECTION_LIMIT;
+        if (m_pxSniper2AnimationData != NULL) {
+
+
+
+
+            m_pxSniper2AnimationData->SetHoldStateOverride(SNIPER2_MOVESPEED_MEDIUM, SNIPER2_AIM_LOW, SNIPER2_MOVESTATE_BEGIN, 0, 0);
+        }
+
+        m_uSniperMoveFlags &= ~0x10;
+        m_uSniperMoveFlags |= 0x20;
+        m_uSniperMoveFlags &= ~0x40;
+    }
+
+    return PARENT::Start(pxStartMsg);
+}
+
+// match: 0x015B6980
+bool Sniper2_Move_GrenadeReaction::CanBeAborted(const Asura_Msg_Move *pxStartMsg) const
+{
+    if (pxStartMsg == NULL) return true;
+    if (pxStartMsg->GetMoveID() == GetStaticHash()) return true;
+
+    return false;
+}
+// match: 0x015B6A00
+bool Sniper2_Move_GrenadeReaction::GetForcedMovementInput(Asura_Vector_3 &xDirection, Sniper2_MovementSpeed &eSpeed) const
+{
+    if (!m_xDirection.ApproximatelyEquals(Asura_Maths::ZeroVector3, 1e-6f)) {
+
+        xDirection = m_xDirection;
+        eSpeed = SNIPER2_MOVESPEED_MEDIUM;
+        return true;
+    }
+
+    return PARENT::GetForcedMovementInput(xDirection, eSpeed);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x015B6AB0
+void Sniper2_Move_GrenadeReaction::ShutdownPrimeSearch()
+{
+    if (s_pxRandomiser != NULL) {
+
+        Asura_PrimeSearch *pxThing = s_pxRandomiser;
+        s_pxRandomiser = NULL;
+
+        delete pxThing;
+    }
+}
+
+// match: 0x015B6B30
+Asura_Blueprint *Sniper2_Move_GrenadeReaction::GetBlueprint() const
+{
+    return Asura_Blueprint_System::GetBlueprintByHashID(0x29B7D08B, 0x5EDE87FD);
+}
+// match: 0x015B6B90
+unsigned int Sniper2_Move_GrenadeReaction::GetStationaryAnimation() const
+{
+    Asura_Blueprint *pxBlueprint = GetBlueprint();
+    if (pxBlueprint == NULL) return 0;
+
+    if (s_pxRandomiser == NULL) {
+
+        unsigned int uNumAnims = pxBlueprint->CountEnumeratedParameters("Anim.", 2);
+
+        s_pxRandomiser = new Asura_PrimeSearch(uNumAnims);
+    }
+
+    if (s_pxRandomiser == NULL) return 0;
+
+    int iResult = s_pxRandomiser->GetNext();
+    if (iResult == -1) {
+
+        s_pxRandomiser->Regenerate();
+        iResult = s_pxRandomiser->GetNext();
+    }
+    char szParameter[256];
+
+    Asura_PrintfToBfr(szParameter, "Anim.%02d", 255, true, iResult + 1);
+    unsigned int uBlueprintParam = Asura_GetHashID(szParameter);
+
+    return pxBlueprint->GetParameterAsHash(uBlueprintParam, 0);
+}
+
+
+
+
+
+// match: 0x015B6D80
+unsigned int Sniper2_Move_GrenadeReaction::GetMovingAnimation(const Asura_Vector_3 &xDirection) const
+{
+    Asura_Blueprint *pxBlueprint = GetBlueprint();
+    if (pxBlueprint == NULL) return 0;
+
+    Asura_Matrix_3x3 xCurrentOrientation = GetSniper2ParentSystem().GetActorOwner().GetCurrentOrientation();
+    Asura_Vector_3 xForward(xCurrentOrientation.e13, xDirection.y, xCurrentOrientation.e33);
+    xForward.Normalise();
+
+
+    bool bLeft = false;
+    Asura_Vector_3 xRight(xCurrentOrientation.e11, 0.0f, xCurrentOrientation.e31);
+    Asura_Vector_3 xFlattenedDirection(xDirection.x, 0.0f, xDirection.z);
+    if (0.0f > xRight * xFlattenedDirection) bLeft = true;
+
+
+    bool bBackward = false;
+    if (0.0f > xForward * xDirection) bBackward = true;
+
+
+    unsigned int uParam = 0;
+    if (bBackward) {
+
+        if (bLeft) {
+
+            uParam = 0x0FF693AB;
+
+        } else {
+
+            uParam = 0xEF3242F8;
+        }
+
+    } else {
+
+        if (bLeft) {
+
+            uParam = 0xB033290D;
+
+        } else {
+
+            uParam = 0x568859D6;
+        }
+    }
+
+    return pxBlueprint->GetParameterAsHash(uParam, 0);
+}
+// data: 0x01E64694
+Asura_PrimeSearch *Sniper2_Move_ReturnToPassive::s_pxRandomiser = NULL;
+
+
+// match: 0x015B7050
+Sniper2_Move_ReturnToPassive::Sniper2_Move_ReturnToPassive(Asura_Movement_System &xParentSystem)
+    : PARENT(xParentSystem, GetStaticHash())
+{
+
+}
+
+// match: 0x015B71C0
+bool Sniper2_Move_ReturnToPassive::Start(const Asura_Msg_Move *pxStartMsg)
+{
+    const unsigned int uAnim = GetAnimation();
+    if (uAnim == 0) {
+
+        return false;
+    }
+
+    SetAnimHash(uAnim);
+    SetLeaveAnimAtEnd(true);
+    SetLoopAtEnd(false);
+    SetTweenData(0.2f, 0.2f, true);
+    SetPlayInMovementGroup(true);
+
+    if (m_pxSniper2AnimationData != NULL) {
+
+        Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+        Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = xActor.GetAnimationHandler();
+        if (pxAnimHandler == NULL) {
+
+            return false;
+        }
+
+
+
+
+        m_pxSniper2AnimationData->SetHoldStateOverride(xActor.GetMovementSpeed(), pxAnimHandler->GetCurrentAimingState(), SNIPER2_MOVESTATE_BEGIN, 0, 0);
+    }
+
+    return PARENT::Start(pxStartMsg);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x015B7320
+void Sniper2_Move_ReturnToPassive::ShutdownPrimeSearch()
+{
+    if (s_pxRandomiser != NULL) {
+
+        Asura_PrimeSearch *pxThing = s_pxRandomiser;
+        s_pxRandomiser = NULL;
+
+        delete pxThing;
+    }
+}
+
+// match: 0x015B73A0
+Asura_Blueprint *Sniper2_Move_ReturnToPassive::GetBlueprint() const
+{
+    return Asura_Blueprint_System::GetBlueprintByHashID(0x29B7D08B, 0x1FC497A2);
+}
+// match: 0x015B7400
+unsigned int Sniper2_Move_ReturnToPassive::GetAnimation() const
+{
+    Asura_Blueprint *pxBlueprint = GetBlueprint();
+    if (pxBlueprint == NULL) return 0;
+
+    if (s_pxRandomiser == NULL) {
+
+        unsigned int uNumAnims = pxBlueprint->CountEnumeratedParameters("Anim.", 2);
+
+        s_pxRandomiser = new Asura_PrimeSearch(uNumAnims);
+    }
+
+    if (s_pxRandomiser == NULL) return 0;
+
+    int iResult = s_pxRandomiser->GetNext();
+    if (iResult == -1) {
+
+        s_pxRandomiser->Regenerate();
+        iResult = s_pxRandomiser->GetNext();
+    }
+    char szParameter[256];
+
+    Asura_PrintfToBfr(szParameter, "Anim.%02d", 255, true, iResult + 1);
+    unsigned int uBlueprintParam = Asura_GetHashID(szParameter);
+
+    return pxBlueprint->GetParameterAsHash(uBlueprintParam, 0);
+}
+
+// match: 0x015B75F0
+Sniper2_Move_PointForward::Sniper2_Move_PointForward(Asura_Movement_System &xParentSystem)
+    : PARENT(xParentSystem, GetStaticHash())
+
+{
+
+}
+
+// match: 0x015B7760
+bool Sniper2_Move_PointForward::Start(const Asura_Msg_Move *pxStartMsg)
+{
+    const unsigned int uAnim = GetAnimation();
+    if (uAnim == 0) {
+
+        return false;
+    }
+
+    SetAnimHash(uAnim);
+    SetLeaveAnimAtEnd(true);
+    SetLoopAtEnd(false);
+    SetTweenData(0.2f, 0.2f, true);
+
+    return PARENT::Start(pxStartMsg);
+}
+// match: 0x015B7820
+Asura_Blueprint *Sniper2_Move_PointForward::GetBlueprint() const
+{
+    return Asura_Blueprint_System::GetBlueprintByHashID(0x29B7D08B, 0x08A30A6F);
+}
+// match: 0x015B7880
+unsigned int Sniper2_Move_PointForward::GetAnimation() const
+{
+    Asura_Blueprint *pxBlueprint = GetBlueprint();
+    if (pxBlueprint == NULL) return 0;
+
+    unsigned int uNumAnims = pxBlueprint->CountEnumeratedParameters("Anim.", 2);
+    if (uNumAnims == 0) return 0;
+
+    int iResult = Asura_Random::GetInt(1, uNumAnims);
+    char szParameter[256];
+
+    Asura_PrintfToBfr(szParameter, "Anim.%02d", 255, true, iResult);
+    unsigned int uBlueprintParam = Asura_GetHashID(szParameter);
+
+    return pxBlueprint->GetParameterAsHash(uBlueprintParam, 0);
+}

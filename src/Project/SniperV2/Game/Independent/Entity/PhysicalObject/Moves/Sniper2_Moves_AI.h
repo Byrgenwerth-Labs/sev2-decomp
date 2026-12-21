@@ -4,7 +4,7 @@
 #include "Entity/PhysicalObject/Moves/Asura_Move_AnimTemplateAnim.h"
 #include "Entity/PhysicalObject/Moves/Asura_Movement_System.h"
 #include "Entity/PhysicalObject/Moves/Sniper2_Moves.h"
-
+#include "Core/Asura_PrimeSearch.h"
 class Asura_Blueprint;
 class Asura_Move;
 class Asura_PrimeSearch;
