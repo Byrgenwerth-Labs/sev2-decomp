@@ -34,7 +34,9 @@ public:
     void SetIgnoreForPlayer(unsigned int);
     void SetRenderOnlyForPlayer(unsigned int);
     unsigned int GetSkinHashID() const;
-    Asura_Animation *GetAnimation() const;
+    // match: 0x00E10D60
+    // Asura_Skin_Instance::GetAnimation
+    Asura_Animation *GetAnimation() const { return m_pxAnimation; }
     unsigned int GetCurrentHierarchyAnimID() const;
     const Asura_Bounding_Box &GetBB() const;
     Asura_Bounding_Box &GetBB();
