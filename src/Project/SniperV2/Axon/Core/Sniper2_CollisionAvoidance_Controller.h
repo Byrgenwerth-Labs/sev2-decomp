@@ -82,3 +82,21 @@ protected:
 };
 // match: 0x0146B660
 inline Asura_Collection_LinkedList<Sniper2_CollisionAvoider::AvoidanceData> &Sniper2_CollisionAvoider::GetPassiveAvoidanceList() { return m_xPassiveAvoidance; }
+
+// match: 0x0143F510
+inline Sniper2_CollisionAvoider::~Sniper2_CollisionAvoider() {}
+
+// match: 0x0143F3E0
+inline void Sniper2_CollisionAvoider::UpdateBoundingBox() {}
+
+// match: 0x0143F420
+inline unsigned int Sniper2_CollisionAvoider::GetCollisionGroupsToCollideWith() { return 0xFFFFFFFFu; }
+
+// match: 0x0143F460
+inline bool Sniper2_CollisionAvoider::ShouldIgnoreHandle(int iHandleToIgnore) { return false; }
+
+// match: 0x01440050
+inline Sniper2_CollisionAvoider_Actor::~Sniper2_CollisionAvoider_Actor() {}
+
+// match: 0x01440560
+inline Sniper2_CollisionAvoider_Vehicle::~Sniper2_CollisionAvoider_Vehicle() {}
