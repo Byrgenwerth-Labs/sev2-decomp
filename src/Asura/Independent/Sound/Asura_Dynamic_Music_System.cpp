@@ -1979,115 +1979,115 @@ void Asura_Dynamic_Music_System::Reset()
 // match: 0x011A4B80
 void Asura_Dynamic_Music_System::WriteStateToChunkStream(Asura_Chunk_Stream &xStream)
 {
-    bool bActiveTriggerExists;
-    unsigned char ucVersion;
-    unsigned int uNumQueuedTrigs;
 
-    bool bTrackExists;
 
-    Asura_Dynamic_Music_ActiveTrigger *pxTrig;
-    ucVersion = 4;
+    unsigned char ucVersion = DYNAMIC_MUSIC_LOADSAVE_STATE_VERSION;
+
     xStream << ucVersion;
-    for (int iTrack = 0; iTrack < 2; iTrack++) {
-        bTrackExists = s_pxActiveTracks[iTrack] != NULL;
+
+
+    for (int iTrack = 0; iTrack < NUM_ACTIVE_TRACKS; iTrack++) {
+
+        const bool bTrackExists = (s_pxActiveTracks[iTrack] != NULL);
         xStream << bTrackExists;
+
         if (bTrackExists) {
+
             s_pxActiveTracks[iTrack]->WriteStateToChunkStream(xStream);
         }
     }
-    bActiveTriggerExists = s_pxCurrentTrigger != NULL;
+
+
+    const bool bActiveTriggerExists = (s_pxCurrentTrigger != NULL);
     xStream << bActiveTriggerExists;
+
     if (bActiveTriggerExists) {
+
         s_pxCurrentTrigger->WriteStateToChunkStream(xStream);
     }
-    uNumQueuedTrigs = s_xActiveTriggerList.GetNumEntries();
+
+
+    const unsigned int uNumQueuedTrigs = s_xActiveTriggerList.GetNumEntries();
+
     xStream << uNumQueuedTrigs;
+
     for (unsigned int uTrig = 0; uTrig < uNumQueuedTrigs; uTrig++) {
-        pxTrig = s_xActiveTriggerList.GetEntryByIndex(uTrig);
+
+
+        Asura_Dynamic_Music_ActiveTrigger *pxTrig = s_xActiveTriggerList.GetEntryByIndex(uTrig);
         xStream << pxTrig->m_uTriggerHash;
     }
+
+
+
     Asura_DMS_Automation::WriteStateToChunkStream(xStream);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 // match: 0x011A4D90
 void Asura_Dynamic_Music_System::ReadStateFromChunkStream(Asura_Chunk_Stream &xStream)
 {
-    bool bActiveTriggerExists;
-    unsigned char ucVersion;
-    unsigned int uNumQueuedTrigs;
 
-    bool bTrackExists;
-    Asura_Dynamic_Music_ActiveTrigger *pxTrig;
     s_eResumeState = RESUME_STATE_LOADING;
-    Asura_Dynamic_Music_System::Stop();
-    ucVersion = 0;
+
+    Stop();
+
+    unsigned char ucVersion = 0;
+
     xStream >> ucVersion;
-    if (ucVersion > 4) {
+
+    if (ucVersion > DYNAMIC_MUSIC_LOADSAVE_STATE_VERSION) {
+
         ASURA_ASSERT(false, "Dynamic music in game state being loaded is the wrong version, ignoring");
         return;
     }
-    for (int iTrack = 0; iTrack < 2; iTrack++) {
+
+
+
+
+    for (int iTrack = 0; iTrack < NUM_ACTIVE_TRACKS; iTrack++) {
+
+        bool bTrackExists;
         xStream >> bTrackExists;
+
         if (bTrackExists) {
+
             s_pxActiveTracks[iTrack] = new Asura_Dynamic_Music_ActiveTrack;
             s_pxActiveTracks[iTrack]->ReadStateFromChunkStream(xStream);
         }
     }
+
+
+    bool bActiveTriggerExists;
     xStream >> bActiveTriggerExists;
+
     if (bActiveTriggerExists) {
+
         s_pxCurrentTrigger = new Asura_Dynamic_Music_ActiveTrigger;
         s_pxCurrentTrigger->ReadStateFromChunkStream(xStream);
     }
+
+
+    unsigned int uNumQueuedTrigs;
     xStream >> uNumQueuedTrigs;
-    while (uNumQueuedTrigs != 0u) {
-        pxTrig = new Asura_Dynamic_Music_ActiveTrigger;
+
+    while (uNumQueuedTrigs) {
+
+        Asura_Dynamic_Music_ActiveTrigger *pxTrig = new Asura_Dynamic_Music_ActiveTrigger;
         pxTrig->Clear();
+
+
         xStream >> pxTrig->m_uTriggerHash;
+
         s_xActiveTriggerList.AddToList(pxTrig, true);
-        uNumQueuedTrigs = uNumQueuedTrigs - 1;
+
+        uNumQueuedTrigs--;
     }
+
+
+
     Asura_DMS_Automation::ReadStateFromChunkStream(xStream);
+
     s_eResumeState = RESUME_STATE_CREATING;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 // match: 0x011A51C0
