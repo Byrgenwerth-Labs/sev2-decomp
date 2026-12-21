@@ -272,13 +272,13 @@ void Sniper2_Behaviour_BTA_CarTurret::FireShot()
 
                     pxGun->RequestBeginUsage(3u, 0u);
                 }
-
-                return;
             }
-            m_bMGFiring = true;
+            else {
+
+                m_bMGFiring = true;
+            }
         }
     }
-
 }
 
 
