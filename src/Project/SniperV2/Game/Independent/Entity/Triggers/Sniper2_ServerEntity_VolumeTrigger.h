@@ -11,8 +11,8 @@ template <typename T> class Asura_Hashed_List;
 class Sniper2_ServerEntity_Actor;
 class Sniper2_ServerEntity_PhysicalObject;
 
+
 // guess: SNIPER2_VOLUMETRIGGER_TYPES: read by 10 modules; narrowest common header (10 readers)
-// pdbx: 0x2389D, 4 bytes
 enum SNIPER2_VOLUMETRIGGER_TYPES {
     SNIPER2_VTT_SPECIFICGUID = 0,
     SNIPER2_VTT_PLAYER_ANY = 1,
@@ -66,7 +66,7 @@ public:
     static Asura_Entity *Create(unsigned int uGuid) { return new Sniper2_ServerEntity_VolumeTrigger(uGuid); }
 };
 
-// pdbx: 0x131DA, 8 bytes
+
 class Sniper2_ActorBVH_Test_Callback {
 public:
     Sniper2_ActorBVH_Test_Callback(const Sniper2_ServerEntity_VolumeTrigger *pxTrigger);
@@ -94,12 +94,11 @@ public:
 
 
 
-
+    void operator()(const Sniper2_ServerEntity_Actor &xActor);
     // match: 0x0152BAB0
     ~Sniper2_ActorBVH_Test_Callback() { }
-    void operator()(const Sniper2_ServerEntity_Actor &xActor);
     // match: 0x0152DA50
-    bool ShouldStop() { return m_uResultGuid != 999u; }
+    bool ShouldStop() { return m_uResultGuid != ASURA_GUID_UNREGISTERED; }
     // match: 0x0152BAF0
     unsigned int GetResultGuid() { return m_uResultGuid; }
 protected:

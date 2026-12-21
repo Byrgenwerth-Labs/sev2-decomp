@@ -44,8 +44,9 @@ public:
     void SetTargetTurnDirection(Asura_Vector_3 &);
     const Asura_Vector_3 &GetTargetTurnDirection() const;
     void SetVelocity(Asura_Vector_3 &);
+
+
     // match: 0x017C9070
-    // Sniper2_ClientVehicle_PassengerCar::GetVelocityVector
     const Asura_Vector_3 &GetVelocityVector() const { return m_xVelocity; }
     void SetMovementAngle(float);
     // match: 0x015F6C70

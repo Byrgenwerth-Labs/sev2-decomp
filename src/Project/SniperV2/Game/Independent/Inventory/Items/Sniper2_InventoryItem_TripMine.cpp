@@ -92,8 +92,8 @@ void Sniper2_InventoryItem_TripMine::OnStateChange(const unsigned int uOldState,
     Sniper2_Inventory_Item::OnStateChange(uOldState, uNewState);
 
     switch (uOldState) {
-    case Sniper2_Inventory_Item::END_USING: {
 
+    case Sniper2_Inventory_Item::END_USING: {
 
         if (GetParentSystem().IsClientSide()) {
 
@@ -130,18 +130,18 @@ void Sniper2_InventoryItem_TripMine::OnStateChange(const unsigned int uOldState,
                 }
             }
         }
+        break;
     }
-    break;
-
-
-
-
-
-
     }
+
+
+
+
+
+
     switch (uNewState) {
-    case Sniper2_Inventory_Item::BEGIN_USING: {
 
+    case Sniper2_Inventory_Item::BEGIN_USING: {
 
         if (GetParentSystem().IsClientSide()) {
 
@@ -163,8 +163,8 @@ void Sniper2_InventoryItem_TripMine::OnStateChange(const unsigned int uOldState,
         }
         break;
     }
-    case Sniper2_Inventory_Item::USING: {
 
+    case Sniper2_Inventory_Item::USING: {
 
         if (GetCurrentTransitionType() != Sniper2_Inventory_Item::TT_ABORT) {
 
@@ -203,8 +203,8 @@ void Sniper2_InventoryItem_TripMine::OnStateChange(const unsigned int uOldState,
         }
         break;
     }
-    case Sniper2_Inventory_Item::END_USING: {
 
+    case Sniper2_Inventory_Item::END_USING: {
 
         if (GetParentSystem().IsClientSide()) {
 
@@ -253,8 +253,8 @@ void Sniper2_InventoryItem_TripMine::OnStateChange(const unsigned int uOldState,
                     }
                 }
             }
-            else
-            {
+            else {
+
                 if (pxActor != NULL) {
 
 
@@ -264,10 +264,9 @@ void Sniper2_InventoryItem_TripMine::OnStateChange(const unsigned int uOldState,
                 PlayAnimation(uNewState);
             }
         }
+        break;
     }
-    break;
     }
-
 
 
 
@@ -278,18 +277,19 @@ void Sniper2_InventoryItem_TripMine::OnStateChange(const unsigned int uOldState,
 
 
 
+
+
 // match: 0x016BFC00
-// Sniper2_InventoryItem_TripMine::PlayAnimation
 void Sniper2_InventoryItem_TripMine::PlayAnimation(const unsigned int uState)
 {
     Sniper2_ClientEntity_Actor *pxActor = GetParentSystem().GetParentClientActor();
     Sniper2_Actor_AnimationHandler *pxAnimHandler = pxActor ? pxActor->GetAnimationHandler() : NULL;
 
-    if (pxAnimHandler != NULL)
-    {
+    if (pxAnimHandler != NULL) {
+
         const Asura_Blueprint *pxItemBP = GetBlueprint();
-        if (pxItemBP != NULL)
-        {
+        if (pxItemBP != NULL) {
+
             unsigned int uActorAnim = 0;
 
             unsigned int uFlags = 13;
@@ -307,7 +307,7 @@ void Sniper2_InventoryItem_TripMine::PlayAnimation(const unsigned int uState)
                 break;
             case Sniper2_Inventory_Item::USING:
                 uParamHash = 0xE5E8C827;
-                uFlags = uFlags | 0x10000;
+                uFlags |= 0x10000;
                 uPriority = 13056;
                 fTweenInTime = dbg_fTripMineAnimHoldTweenIn;
                 fTweenOutTime = dbg_fTripMineAnimHoldTweenOut;
@@ -319,11 +319,11 @@ void Sniper2_InventoryItem_TripMine::PlayAnimation(const unsigned int uState)
                 break;
             }
 
-            if (pxActor->GetBlueprintValueForCurrentMovementState(pxItemBP, uParamHash, xValue, true))
-            {
+            if (pxActor->GetBlueprintValueForCurrentMovementState(pxItemBP, uParamHash, xValue, true)) {
+
                 uActorAnim = xValue.GetHashIDValue();
-                if (uActorAnim != 0)
-                {
+                if (uActorAnim != 0) {
+
 
                     Asura_AnimationBlend *pxBlend = new Asura_AnimationBlend_Tween(fTweenInTime, fTweenOutTime, false);
                     m_uPlacingAACAHash = pxAnimHandler->PlayAnimation(uFlags, uPriority, uActorAnim, pxBlend, NULL, 0.0f);
@@ -351,21 +351,21 @@ float Sniper2_InventoryItem_TripMine::GetTimeProportionForHUD() const
 // match: 0x016BFFA0
 bool Sniper2_InventoryItem_TripMine::CanUse() const
 {
-    if (IsUsing(true))
-    {
+    if (IsUsing(true)) {
 
-        if (CanPlaceTrap())
-        {
+
+        if (CanPlaceTrap()) {
+
 
             Asura_Vector_3 xOffset = m_xTargetPos - m_xMinePosition;
             const float fMagSquared = xOffset.MagnitudeSquared();
 
-            if (fMagSquared >= m_fMinSetDistance * m_fMinSetDistance && m_fMaxSetDistance * m_fMaxSetDistance >= fMagSquared)
-            {
+            if (fMagSquared >= m_fMinSetDistance * m_fMinSetDistance && fMagSquared <= m_fMaxSetDistance * m_fMaxSetDistance) {
+
 
                 Asura_Vector_3 xWirePos;
-                if (m_pxMine == NULL || !m_pxMine->GetMarkerLocationFromHash(0x37B085, &xWirePos, NULL, true, -1))
-                {
+                if (m_pxMine == NULL || !m_pxMine->GetMarkerLocationFromHash(0x37B085, &xWirePos, NULL, true, -1)) {
+
                     xWirePos = m_xMinePosition;
                 }
 
@@ -375,8 +375,8 @@ bool Sniper2_InventoryItem_TripMine::CanUse() const
                 Asura_LOS_InputData xInput(xWirePos, xDirection, GetParentSystem().GetOwnerGuid(), fDistance, true, 2u);
 
                 const Asura_LOS_OutputData *pxOutput = Sniper2_LOS::TestAgainstEverythingBarRagdolls(&xInput);
-                if (!pxOutput->m_bHitEnvironment && pxOutput->m_uHitEntity == 0u)
-                {
+                if (!pxOutput->m_bHitEnvironment && pxOutput->m_uHitEntity == 0u) {
+
                     return true;
                 }
             }
@@ -384,8 +384,8 @@ bool Sniper2_InventoryItem_TripMine::CanUse() const
 
         return false;
     }
-    else
-    {
+    else {
+
 
         return PARENT::CanUse();
     }
@@ -406,14 +406,14 @@ void Sniper2_InventoryItem_TripMine::GetWireEndPosition(Asura_Vector_3 &xPositio
 // match: 0x016C0390
 void Sniper2_InventoryItem_TripMine::RenderWithEntity()
 {
-    if (m_pxMine != NULL)
-    {
+    if (m_pxMine != NULL) {
+
         m_pxMine->Update(-1.0f, true);
         m_pxMine->Render(0u, ~0u);
     }
 
-    if (m_pxGhostSpike != NULL)
-    {
+    if (m_pxGhostSpike != NULL) {
+
         Asura_Matrix_3x3 xTargetOri;
         m_xTargetOri.ToMatrix(xTargetOri);
         m_pxGhostSpike->SetPositionAndOrientation(m_xTargetPos, xTargetOri);
@@ -421,24 +421,24 @@ void Sniper2_InventoryItem_TripMine::RenderWithEntity()
         m_pxGhostSpike->Render(0u, ~0u);
     }
 
-    if (m_pxGhostWire != NULL)
-    {
+    if (m_pxGhostWire != NULL) {
+
         Asura_Vector_3 xWirePos;
         Asura_Matrix_3x3 xWireOri;
-        if (m_pxMine == NULL || !m_pxMine->GetMarkerLocationFromHash(0x37B085, &xWirePos, &xWireOri, true, -1))
-        {
+        if (m_pxMine == NULL || !m_pxMine->GetMarkerLocationFromHash(0x37B085, &xWirePos, &xWireOri, true, -1)) {
+
             xWirePos = m_xMinePosition;
             m_xMineOrientation.ToMatrix(xWireOri);
         }
         Asura_Vector_3 xOffset;
 
-        if (m_pxGhostSpike == NULL || !m_pxGhostSpike->GetMarkerLocationFromHash(0x37B085, &xOffset, NULL, true, -1))
-        {
+        if (m_pxGhostSpike == NULL || !m_pxGhostSpike->GetMarkerLocationFromHash(0x37B085, &xOffset, NULL, true, -1)) {
+
             xOffset = m_xTargetPos;
         }
         xOffset -= xWirePos;
-        if (xOffset.MagnitudeSquared() >= 0.001f)
-        {
+        if (xOffset.MagnitudeSquared() >= 0.001f) {
+
             xOffset.Normalise();
             Asura_Maths::OrientationFromDirection(xWireOri, xOffset);
         }
@@ -492,9 +492,9 @@ void Sniper2_InventoryItem_TripMine::InitialiseFromBlueprint()
     PARENT::InitialiseFromBlueprint();
 
     const Asura_Blueprint *pxBlueprint = GetBlueprint();
-    if (pxBlueprint != NULL)
-    {
-        
+    if (pxBlueprint != NULL) {
+
+
         m_uSecondAttachmentHash = pxBlueprint->GetParameterAsHash(0x6ED62732, 0u);
 
         m_fMinSetDistance = pxBlueprint->GetParameterAsFloat(0xCC9B78CB, 0.0f);
@@ -502,8 +502,8 @@ void Sniper2_InventoryItem_TripMine::InitialiseFromBlueprint()
         m_fAutoCancelProportionalRange = pxBlueprint->GetParameterAsFloat(0x9DF60A6A, 1.05f);
         m_fAutoCancelTime = pxBlueprint->GetParameterAsFloat(0x4F8668B2, 2.0f);
     }
-    else
-    {
+    else {
+
         ASURA_ASSERTF(false, "Sniper2_InventoryItem_TripMine::InitialiseFromBlueprint - cannot find blueprint %u to initialise from.", GetItemBlueprintHash());
     }
 }
@@ -512,52 +512,51 @@ void Sniper2_InventoryItem_TripMine::UpdateClientState()
 {
     Sniper2_ClientEntity_Actor *pxActor = GetParentSystem().GetParentClientActor();
 
-    if (GetParentSystem().IsMaster() && GetParentSystem().InfiniteAmmo() && IsEmpty())
-    {
+    if (GetParentSystem().IsMaster() && GetParentSystem().InfiniteAmmo() && IsEmpty()) {
+
         SetCurrentQuantity(GetMaxQuantity());
     }
 
 
-    if (pxActor != NULL && pxActor->IsIncapacitated() && IsUsing(false))
-    {
-        RequestIdling(false, 2u);
+    if (pxActor != NULL && pxActor->IsIncapacitated() && IsUsing(false)) {
+
+        RequestIdling(false, Sniper2_Inventory_Item::TT_ABORT);
     }
 
 
     switch (GetCurrentState()) {
+
+
+
     case Sniper2_Inventory_Item::INACTIVE: {
-
-
-
 
         break;
     }
+
+
     case Sniper2_Inventory_Item::IDLING: {
-
-
-
 
         break;
     }
     case Sniper2_Inventory_Item::BEGIN_USING: {
 
         if (pxActor != NULL && IsAnimPlaying()) {
-            Sniper2_Actor_AnimationHandler *pxAnimHandler; Asura_Animation *pxAnimation; Asura_AnimationController_Animation *pxAACA;
-            pxAnimHandler = pxActor->GetAnimationHandler();
-            pxAnimation = pxAnimHandler ? pxAnimHandler->GetAnimation() : NULL;
 
-            pxAACA = pxAnimation ? pxAnimation->GetControllerAnimationFromHash(m_uPlacingAACAHash) : NULL;
+            Sniper2_Actor_AnimationHandler *pxAnimHandler = pxActor->GetAnimationHandler();
+            Asura_Animation *pxAnimation = pxAnimHandler ? pxAnimHandler->GetAnimation() : NULL;
 
-            if (pxAACA != NULL)
-            {
-                if (pxAACA->GetFlagsForLastFrame() & 0x1000000)
-                {
+            Asura_AnimationController_Animation *pxAACA = pxAnimation ? pxAnimation->GetControllerAnimationFromHash(m_uPlacingAACAHash) : NULL;
+
+            if (pxAACA != NULL) {
+
+                if (pxAACA->GetFlagsForLastFrame() & 0x1000000) {
+
 
                     Asura_PhysicalObject_AttachmentManager *pxAttachmentManager = pxActor->GetAttachmentManager();
-                    if (pxAttachmentManager != NULL)
-                    {
-                        if (!m_bSecondItemAttached)
-                        {
+                    if (pxAttachmentManager != NULL) {
+
+                        if (!m_bSecondItemAttached) {
+
 
                             AttachItem(0x843A3731, *pxAttachmentManager);
                             AttachSecondItem(0x843A3731, *pxAttachmentManager);
@@ -567,8 +566,8 @@ void Sniper2_InventoryItem_TripMine::UpdateClientState()
                             m_bItemAttached = true;
                             m_bSecondItemAttached = true;
                         }
-                        else
-                        {
+                        else {
+
 
                             SwapSecondItemHand(GetItemBlueprintHash(), *pxAttachmentManager);
                         }
@@ -576,12 +575,12 @@ void Sniper2_InventoryItem_TripMine::UpdateClientState()
                 }
 
 
-                if (m_bItemAttached && (pxAACA->GetFlagsForLastFrame() & 0x8000000))
-                {
+                if (m_bItemAttached && (pxAACA->GetFlagsForLastFrame() & 0x8000000)) {
+
 
                     Asura_PhysicalObject_AttachmentManager *pxAttachmentManager = pxActor->GetAttachmentManager();
-                    if (pxAttachmentManager != NULL)
-                    {
+                    if (pxAttachmentManager != NULL) {
+
                         DetachItem(*pxAttachmentManager);
                     }
 
@@ -591,22 +590,22 @@ void Sniper2_InventoryItem_TripMine::UpdateClientState()
                 }
             }
 
-            if (m_bItemAttached && GetParentSystem().IsMaster())
-            {
+            if (m_bItemAttached && GetParentSystem().IsMaster()) {
+
 
                 Sniper2_Actor_MoveTestsHandler *pxMoveTest = pxActor->GetMoveTestsHandler();
                 float fDepth = 0.0f;
 
 
-                if (pxMoveTest != NULL && !pxMoveTest->CanPlaceTrap(m_xTargetPos, m_xTargetOri, m_eTrapType, m_fMaxWireWidth, fDepth, m_fPlacingDistance))
-                {
+                if (pxMoveTest != NULL && !pxMoveTest->CanPlaceTrap(m_xTargetPos, m_xTargetOri, m_eTrapType, m_fMaxWireWidth, fDepth, m_fPlacingDistance)) {
 
-                    RequestIdling(false, 2u);
+
+                    RequestIdling(false, Sniper2_Inventory_Item::TT_ABORT);
                 }
             }
         }
-        else
-        {
+        else {
+
             RequestNextUsingState();
         }
 
@@ -614,27 +613,27 @@ void Sniper2_InventoryItem_TripMine::UpdateClientState()
     }
     case Sniper2_Inventory_Item::USING: {
 
-        if (GetCurrentTransitionType() == Sniper2_Inventory_Item::TT_ABORT)
-        {
+        if (GetCurrentTransitionType() == Sniper2_Inventory_Item::TT_ABORT) {
+
             RequestNextIdlingState();
         }
-        else
-        {
-            if (GetParentSystem().IsMaster())
-            {
+        else {
+
+            if (GetParentSystem().IsMaster()) {
+
                 float fCurrentWireLengthSquared = (m_xTargetPos - m_xMinePosition).MagnitudeSquared();
                 float fCurrentLimitSquared = m_fMaxSetDistance * m_fAutoCancelProportionalRange;
-                fCurrentLimitSquared = fCurrentLimitSquared * fCurrentLimitSquared;
-                if (fCurrentWireLengthSquared > fCurrentLimitSquared)
-                {
-                    m_fAutoCancelTimer = Asura_Timers::GetGameTimeSlice() + m_fAutoCancelTimer;
-                    if (m_fAutoCancelTimer >= m_fAutoCancelTime)
-                    {
-                        RequestIdling(false, 2u);
+                fCurrentLimitSquared *= fCurrentLimitSquared;
+                if (fCurrentWireLengthSquared > fCurrentLimitSquared) {
+
+                    m_fAutoCancelTimer += Asura_Timers::GetGameTimeSlice();
+                    if (m_fAutoCancelTimer >= m_fAutoCancelTime) {
+
+                        RequestIdling(false, Sniper2_Inventory_Item::TT_ABORT);
                     }
                 }
-                else
-                {
+                else {
+
                     m_fAutoCancelTimer = 0.0f;
                 }
             }
@@ -643,27 +642,28 @@ void Sniper2_InventoryItem_TripMine::UpdateClientState()
         break;
     }
     case Sniper2_Inventory_Item::END_USING: {
+
         if (pxActor != NULL && IsAnimPlaying()) {
-            Sniper2_Actor_AnimationHandler *pxAnimHandler; Asura_Animation *pxAnimation; Asura_AnimationController_Animation *pxAACA;
-            pxAnimHandler = pxActor->GetAnimationHandler();
-            pxAnimation = pxAnimHandler ? pxAnimHandler->GetAnimation() : NULL;
 
-            pxAACA = pxAnimation ? pxAnimation->GetControllerAnimationFromHash(m_uPlacingAACAHash) : NULL;
+            Sniper2_Actor_AnimationHandler *pxAnimHandler = pxActor->GetAnimationHandler();
+            Asura_Animation *pxAnimation = pxAnimHandler ? pxAnimHandler->GetAnimation() : NULL;
 
-            if (pxAACA != NULL)
-            {
+            Asura_AnimationController_Animation *pxAACA = pxAnimation ? pxAnimation->GetControllerAnimationFromHash(m_uPlacingAACAHash) : NULL;
 
-                if (m_bSecondItemAttached && (pxAACA->GetFlagsForLastFrame() & 0x8000000))
-                {
+            if (pxAACA != NULL) {
+
+
+                if (m_bSecondItemAttached && (pxAACA->GetFlagsForLastFrame() & 0x8000000)) {
+
 
                     Asura_PhysicalObject_AttachmentManager *pxAttachmentManager = pxActor->GetAttachmentManager();
-                    if (pxAttachmentManager != NULL)
-                    {
+                    if (pxAttachmentManager != NULL) {
+
                         DetachSecondItem(*pxAttachmentManager);
                     }
 
-                    if (GetParentSystem().IsMaster())
-                    {
+                    if (GetParentSystem().IsMaster()) {
+
                         CreateTripMine();
                     }
                     DestroyTemporaryMine();
@@ -672,29 +672,29 @@ void Sniper2_InventoryItem_TripMine::UpdateClientState()
                 }
 
 
-                if (m_bWeaponStowed && (pxAACA->GetFlagsForLastFrame() & 0x100))
-                {
+                if (m_bWeaponStowed && (pxAACA->GetFlagsForLastFrame() & 0x100)) {
+
                     pxActor->DrawWeaponFromMarkerPoint(false);
                     m_bWeaponStowed = false;
                 }
             }
 
-            if (m_bSecondItemAttached && GetParentSystem().IsMaster())
-            {
+            if (m_bSecondItemAttached && GetParentSystem().IsMaster()) {
+
 
                 Sniper2_Actor_MoveTestsHandler *pxMoveTest = pxActor->GetMoveTestsHandler();
                 float fDepth = 0.0f;
 
 
-                if (pxMoveTest != NULL && !pxMoveTest->CanPlaceTrap(m_xTargetPos, m_xTargetOri, m_eTrapType, m_fMaxWireWidth, fDepth, m_fPlacingDistance))
-                {
+                if (pxMoveTest != NULL && !pxMoveTest->CanPlaceTrap(m_xTargetPos, m_xTargetOri, m_eTrapType, m_fMaxWireWidth, fDepth, m_fPlacingDistance)) {
 
-                    RequestIdling(false, 2u);
+
+                    RequestIdling(false, Sniper2_Inventory_Item::TT_ABORT);
                 }
             }
-
         }
         else {
+
             RequestNextIdlingState();
         }
 
@@ -713,32 +713,32 @@ void Sniper2_InventoryItem_TripMine::UpdateServerState()
     switch (GetCurrentState()) {
     case Sniper2_Inventory_Item::INACTIVE:
     case Sniper2_Inventory_Item::IDLING: {
-        
-        
-        
-        
+
+
+
+
         break;
     }
     case Sniper2_Inventory_Item::BEGIN_USING: {
-        
+
         RequestNextUsingState();
-        
+
         break;
     }
     case Sniper2_Inventory_Item::USING: {
-        
-        
+
+
         break;
     }
     case Sniper2_Inventory_Item::END_USING: {
-        
-        DecreaseQuantity(1);
+
+        DecreaseQuantity(1u);
         RequestNextIdlingState();
-        
+
         break;
     }
     default: {
-        
+
         ASURA_ASSERT(false, "Unexpected state found when updating server-state of Health.");
         break;
     }
@@ -811,22 +811,22 @@ void Sniper2_InventoryItem_TripMine::CreateTripMine()
 }
 
 
+
 // match: 0x016C19B0
-// Sniper2_InventoryItem_TripMine::CreateTemporaryMine
 void Sniper2_InventoryItem_TripMine::CreateTemporaryMine()
 {
-    if (GetParentSystem().IsMaster())
-    {
+    if (GetParentSystem().IsMaster()) {
+
         Asura_ServerEntity_ActionTrigger::TriggerAction(0x207D2BC8);
         m_xMinePosition = m_xTargetPos;
         m_xMineOrientation = m_xTargetOri;
     }
-    else
-    {
+    else {
+
 
         const Sniper2_ClientEntity_Actor *pxActor = GetParentSystem().GetParentClientActor();
-        if (pxActor != NULL)
-        {
+        if (pxActor != NULL) {
+
 
             m_xMinePosition = pxActor->GetCurrentPosition();
             m_xMineOrientation.FromMatrix(pxActor->GetCurrentOrientation());
@@ -836,27 +836,27 @@ void Sniper2_InventoryItem_TripMine::CreateTemporaryMine()
             Asura_Vector_3 xLookDir;
             pxActor->GetLookDirection(xLookDir);
             xLookDir.y = 0.0f;
-            if (xLookDir.ApproximatelyEquals(Asura_Maths::ZeroVector3, 0.000001f))
-            {
+            if (xLookDir.ApproximatelyEquals(Asura_Maths::ZeroVector3, 0.000001f)) {
+
 
                 xLookDir.z = 1.0f;
             }
-            else
-            {
+            else {
+
                 xLookDir.Normalise();
                 m_xMinePosition += xLookDir * m_fPlacingDistance;
             }
 
             Asura_Vector_3 xNormal(0.0f, 0.0f, 0.0f);
             Asura_Vector_3 xTestPos(m_xMinePosition);
-            xTestPos.y = xTestPos.y - dbg_fRemotePlacementVerticalOffset;
+            xTestPos.y -= dbg_fRemotePlacementVerticalOffset;
 
 
             float fDist = Sniper2_Actor_MoveTestsHandler::DistanceToObject(xTestPos, dbg_fRemotePlacementVerticalOffset * 2.0f, Asura_Vector_3(0.0f, 1.0f, 0.0f), 2, iPhysHandle, 0.0f, false, &xNormal);
 
-            if (dbg_fRemotePlacementVerticalOffset * 2.0f > fDist)
-            {
-                m_xMinePosition.y = fDist - dbg_fRemotePlacementVerticalOffset + m_xMinePosition.y;
+            if (fDist < dbg_fRemotePlacementVerticalOffset * 2.0f) {
+
+                m_xMinePosition.y += fDist - dbg_fRemotePlacementVerticalOffset;
                 Asura_Matrix_3x3 xOri;
                 Asura_Maths::OrientationFromNormalAndDirection(xOri, xNormal, xLookDir);
                 m_xMineOrientation.FromMatrix(xOri);
@@ -865,22 +865,22 @@ void Sniper2_InventoryItem_TripMine::CreateTemporaryMine()
     }
 
     const Asura_Blueprint *pxItemBP = GetBlueprint();
-    if (pxItemBP != NULL)
-    {
+    if (pxItemBP != NULL) {
+
         Asura_Matrix_3x3 xOri;
         m_xMineOrientation.ToMatrix(xOri);
 
         const unsigned int uMineSkin = pxItemBP->GetParameterAsHash(0x35E57D, 0u);
-        if (uMineSkin != 0u)
-        {
+        if (uMineSkin != 0u) {
+
             m_pxMine = new Asura_Animation(uMineSkin);
             m_pxMine->SetPositionAndOrientation(m_xMinePosition, xOri);
         }
 
 
         const unsigned int uPlacementCFX = pxItemBP->GetParameterAsHash(0x48FA4770, 0u);
-        if (uPlacementCFX != 0u)
-        {
+        if (uPlacementCFX != 0u) {
+
 
             unsigned int uSurfaceHash = 0u;
 
@@ -889,39 +889,39 @@ void Sniper2_InventoryItem_TripMine::CreateTemporaryMine()
 
             Asura_LOS_InputData xInput(xStart, xDirection, GetParentSystem().GetOwnerGuid(), dbg_fPlacementCFXLOSDistance);
             const Asura_LOS_OutputData *pxOutput = Asura_LOS::TestAgainstEnvironment(&xInput);
-            if (pxOutput->m_uMaterialResponseHashID != 0u)
-            {
+            if (pxOutput->m_uMaterialResponseHashID != 0u) {
+
 
                 const Asura_MaterialResponse *pxMaterial = Asura_MaterialResponse_System::GetMaterialByHashID(pxOutput->m_uMaterialResponseHashID, true);
-                if (pxMaterial != NULL && pxMaterial->GetSurfaceTypeHash())
-                {
+                if (pxMaterial != NULL && pxMaterial->GetSurfaceTypeHash()) {
+
                     uSurfaceHash = pxMaterial->GetSurfaceTypeHash();
                 }
             }
 
-            if (uSurfaceHash != 0u)
-            {
+            if (uSurfaceHash != 0u) {
+
                 Asura_Vector_3 xHitPos = xStart + xDirection * pxOutput->m_fDistanceToIntersection;
 
-                Sniper2_CollisionFX_System::RegisterEffectFromLOSTest(xHitPos, xDirection, -xDirection, uPlacementCFX, uSurfaceHash, 999u, -1);
+                Sniper2_CollisionFX_System::RegisterEffectFromLOSTest(xHitPos, xDirection, -xDirection, uPlacementCFX, uSurfaceHash, ASURA_GUID_UNREGISTERED, -1);
             }
         }
 
 
-        if (Sniper2_Game_Core::IsLocalPlayer(GetParentSystem().GetOwnerGuid()))
-        {
-            Sniper2_InventoryItem_TripMine::s_pxCurrentAlbedoModifierMine = this;
+        if (Sniper2_Game_Core::IsLocalPlayer(GetParentSystem().GetOwnerGuid())) {
+
+            s_pxCurrentAlbedoModifierMine = this;
 
 
             const unsigned int uWireSkin = pxItemBP->GetParameterAsHash(0xC467CB82, 0u);
-            if (uWireSkin != 0u)
-            {
+            if (uWireSkin != 0u) {
+
                 m_pxGhostWire = new Asura_Animation(uWireSkin);
                 m_pxGhostWire->SetRespectMaterialOverrides(true, true);
                 Asura_Vector_3 xWirePos;
                 Asura_Matrix_3x3 xWireOri;
-                if (!m_pxMine->GetMarkerLocationFromHash(0x37B085, &xWirePos, &xWireOri, true, -1))
-                {
+                if (!m_pxMine->GetMarkerLocationFromHash(0x37B085, &xWirePos, &xWireOri, true, -1)) {
+
                     xWirePos = m_xMinePosition;
                     xWireOri = xOri;
                 }
@@ -931,8 +931,8 @@ void Sniper2_InventoryItem_TripMine::CreateTemporaryMine()
 
 
             const unsigned int uSpikeSkin = pxItemBP->GetParameterAsHash(0x78D5C653, 0u);
-            if (uSpikeSkin != 0u)
-            {
+            if (uSpikeSkin != 0u) {
+
                 m_xTargetOri.ToMatrix(xOri);
                 m_pxGhostSpike = new Asura_Animation(uSpikeSkin);
                 m_pxGhostSpike->SetRespectMaterialOverrides(true, true);
@@ -951,8 +951,8 @@ void Sniper2_InventoryItem_TripMine::DestroyTemporaryMine()
 
 
 
-    if (s_pxCurrentAlbedoModifierMine == this)
-    {
+    if (s_pxCurrentAlbedoModifierMine == this) {
+
         s_pxCurrentAlbedoModifierMine = NULL;
     }
     delete m_pxGhostSpike;

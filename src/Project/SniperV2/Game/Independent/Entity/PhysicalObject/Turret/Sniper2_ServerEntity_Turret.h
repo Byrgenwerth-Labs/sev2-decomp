@@ -21,7 +21,26 @@ public:
     };
     Sniper2_ServerEntity_Turret(unsigned int uGUID);
     virtual ~Sniper2_ServerEntity_Turret();
-    static Sniper2_ServerEntity_Turret *FindEntity(unsigned int uGuid);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0143D1A0
+    static Sniper2_ServerEntity_Turret *FindEntity(unsigned int uGuid) { return s_xList.FindEntity(uGuid, true); }
     // match: 0x015FEA20
     static const Asura_Hashed_List<Sniper2_ServerEntity_Turret> *GetList() { return &s_xList; }
     static Asura_Entity *Create(unsigned int uGUID);
@@ -30,7 +49,8 @@ public:
     void UpdateIgnorePhysics();
     // match: 0x015FEF70
     void SetOccupierGuid(unsigned int uOccupier) { m_uOccupier = uOccupier; }
-    unsigned int GetOccupierGuid() const;
+    // match: 0x0143D200
+    unsigned int GetOccupierGuid() const { return m_uOccupier; }
     // match: 0x015FDB70
     virtual Sniper2_Inventory_System *GetInventorySystem() const { return m_pxInventorySystem; }
     virtual Sniper2_InventoryWeapon_RangedWeapon *GetCurrentWeapon() const;
@@ -45,6 +65,9 @@ public:
     void SetupInventory();
     float GetHorizAngleLimit() const;
     float GetVertAngleLimit() const;
+
+
+
     // match: 0x015FEFC0
     float GetDelayForRemanning() const { return m_fDelayForRemanning; }
     // match: 0x01640230
@@ -67,9 +90,3 @@ private:
     /* 0x00A0 */ float m_fTimeForNextOccupancy;
 public:
 };
-
-// match: 0x0143D1A0
-inline Sniper2_ServerEntity_Turret *Sniper2_ServerEntity_Turret::FindEntity(unsigned int uGuid) { return Sniper2_ServerEntity_Turret::s_xList.FindEntity(uGuid, true); }
-
-// match: 0x0143D200
-inline unsigned int Sniper2_ServerEntity_Turret::GetOccupierGuid() const { return m_uOccupier; }

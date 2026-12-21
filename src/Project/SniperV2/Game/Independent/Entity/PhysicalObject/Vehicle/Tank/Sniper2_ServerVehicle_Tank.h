@@ -14,7 +14,7 @@ class Sniper2_EntityDamage_RequestVictim;
 class Sniper2_InventoryWeapon_RangedWeapon;
 class Sniper2_Inventory_System;
 
-// pdbx: 0x24832, 544 bytes, vtable 0x019E9760
+
 class Sniper2_ServerVehicle_Tank : public Sniper2_ServerEntity_Vehicle {
 public:
     enum {
@@ -38,14 +38,39 @@ public:
     Sniper2_InventoryWeapon_RangedWeapon *GetSecondaryGun();
     virtual Sniper2_Inventory_System *GetInventorySystem() const;
     virtual const Asura_Vector_3 &GetAimDirection() const;
-    void SetAimDirection(Asura_Vector_3 &xAimDir);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014A3180
+    void SetAimDirection(Asura_Vector_3 &xAimDir) { m_xAimDirection = xAimDir; }
     // match: 0x015E3250
     const Asura_Vector_3 &GetMGAimDirection() const { return m_xMGAimDir; }
     // match: 0x014A1750
     void SetMGAimDirection(Asura_Vector_3 &xAimDir) { m_xMGAimDir = xAimDir; }
     // match: 0x015E3290
     const Asura_Vector_3 &GetTurretAimDirection() const { return m_xTurretAimDir; }
-    void SetTurretAimDirection(Asura_Vector_3 &xAimDir);
+    // match: 0x014A2C50
+    void SetTurretAimDirection(Asura_Vector_3 &xAimDir) { m_xTurretAimDir = xAimDir; }
+
+
+
+
+
+
+
     // match: 0x01473620
     static Sniper2_ServerVehicle_Tank *FindEntity(unsigned int uGUID) { return s_xList.FindEntity(uGUID); }
     static const Asura_Hashed_List<Sniper2_ServerVehicle_Tank> *GetList();
@@ -53,14 +78,18 @@ public:
     float GetTimeToPlayTurretAnimUntil() const { return m_fTimeToPlayTurretAnimUntil; }
     // match: 0x015E3310
     bool GetTurretAnimDirectionIsLeft() const { return m_bTurretAnimDirectionIsLeft; }
-    void SetTimeToPlayTurretAnimUntil(float fTime);
-    void SetTurretAnimDirectionIsLeft(bool bDirIsLeft);
+    // match: 0x014A40C0
+    void SetTimeToPlayTurretAnimUntil(float fTime) { m_fTimeToPlayTurretAnimUntil = fTime; }
+    // match: 0x014A4110
+    void SetTurretAnimDirectionIsLeft(bool bDirIsLeft) { m_bTurretAnimDirectionIsLeft = bDirIsLeft; }
     void GetTurretPivotPosition(Asura_Vector_3 &xPosition) const;
     // match: 0x01479390
     bool GetStopForThreat() const { return m_bStopForThreat; }
     unsigned int GetCommanderGuid() const;
     virtual bool IsAPassenger(const unsigned int uGuid) const;
     virtual unsigned int CountPassengers() const;
+
+
     // match: 0x01479670
     bool GetIsDriverKilled() const { return m_bDriverKilled; }
     virtual bool IsHostileToPlayer(bool bCheckAlive) const;
@@ -96,12 +125,3 @@ public:
 private:
     static Asura_Hashed_List<Sniper2_ServerVehicle_Tank> s_xList;
 };
-
-// match: 0x014A3180
-inline void Sniper2_ServerVehicle_Tank::SetAimDirection(Asura_Vector_3 &xAimDir) { m_xAimDirection = xAimDir; }
-// match: 0x014A2C50
-inline void Sniper2_ServerVehicle_Tank::SetTurretAimDirection(Asura_Vector_3 &xAimDir) { m_xTurretAimDir = xAimDir; }
-// match: 0x014A40C0
-inline void Sniper2_ServerVehicle_Tank::SetTimeToPlayTurretAnimUntil(float fTime) { m_fTimeToPlayTurretAnimUntil = fTime; }
-// match: 0x014A4110
-inline void Sniper2_ServerVehicle_Tank::SetTurretAnimDirectionIsLeft(bool bDirIsLeft) { m_bTurretAnimDirectionIsLeft = bDirIsLeft; }

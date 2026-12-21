@@ -17,7 +17,7 @@ class Asura_Vector_3;
 // vtable: 0x019E7C48
 // vtable: 0x019E7CDC
 // vtable: 0x019E7CF8
-// pdbx: 0x24D8E, 480 bytes
+
 #pragma warning(push)
 #pragma warning(disable : 4250)
 class Sniper2_ServerEntity_Pickup : public Sniper2_ServerEntity_PhysicalObject, public Asura_ServerEntity_PickupObject {

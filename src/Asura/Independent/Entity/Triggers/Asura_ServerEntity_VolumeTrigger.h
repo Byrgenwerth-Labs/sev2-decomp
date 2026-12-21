@@ -16,12 +16,17 @@ class Asura_Volume;
 
 #define iASURA_VOLUME_TRIGGER_CHUNK_VERSION_SERVER 5
 
+
 // vtable: 0x019598D0
-// pdbx: 0x24CB8, 96 bytes, vtable 0x019598D0
 class Asura_ServerEntity_VolumeTrigger : public Asura_ServerEntity_Trigger {
 public:
     virtual ~Asura_ServerEntity_VolumeTrigger();
     virtual void MakeCreateMessage(unsigned int uRequestingClient, bool bSendGuaranteed);
+
+
+
+
+
     // match: 0x00E90A90
     virtual bool Contains(const Asura_Vector_3 &xPosition) const { return m_pxVolumeGroup->Contains(xPosition); } // vtable +0xA4
     // match: 0x00E90AF0
@@ -59,6 +64,44 @@ protected:
     virtual void WriteToClientCreateStream(Asura_Chunk_Memory_Stream &xStream) const;
     virtual bool ShouldTrigger();
     virtual bool ShouldUnTrigger();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x00E90BE0
     virtual bool IsTriggered() const { return m_bHasAlreadyTriggered; }
     virtual void OnUnTrigger();
@@ -67,6 +110,8 @@ protected:
     virtual void OnActivation();
     virtual void OnDeactivation();
     virtual void OnDestruction();
+
+
     // match: 0x00E90C20
     virtual bool ShouldSkipUpdate() const { return m_bTriggersOnClient; } // vtable +0xB4
     // match: 0x00E90C70

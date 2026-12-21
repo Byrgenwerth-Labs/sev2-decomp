@@ -105,8 +105,8 @@ class Sniper2_TripWire_BoneDataModifier : public Asura_Animation_BoneDataModifie
 
 public:
     Sniper2_TripWire_BoneDataModifier(Asura_Animation *pxWire);
+
     // match: 0x015D0AA0
-    // Sniper2_TripWire_BoneDataModifier::~Sniper2_TripWire_BoneDataModifier
     virtual ~Sniper2_TripWire_BoneDataModifier() { }
     virtual void UpdateBoneData(const int iFirstBone, const int iLastBone);
 protected:
@@ -119,8 +119,8 @@ class Sniper2_TripWire_BoneDataModifier_Inventory : public Sniper2_TripWire_Bone
 
 public:
     Sniper2_TripWire_BoneDataModifier_Inventory(Asura_Animation *pxWire, const Sniper2_InventoryItem_TripMine &xOwner);
+
     // match: 0x016C2A80
-    // Sniper2_TripWire_BoneDataModifier_Inventory::~Sniper2_TripWire_BoneDataModifier_Inventory
     virtual ~Sniper2_TripWire_BoneDataModifier_Inventory() { }
 protected:
     virtual void GetWireEndPosition(Asura_Vector_3 &xPosition) const;

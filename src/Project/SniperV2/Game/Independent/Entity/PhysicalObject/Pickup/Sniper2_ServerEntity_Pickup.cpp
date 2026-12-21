@@ -262,9 +262,9 @@ void Sniper2_ServerEntity_Pickup::WriteToChunkStream(Asura_Chunk_Stream &xStream
 // match: 0x015CC3D0
 void Sniper2_ServerEntity_Pickup::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
-    Asura_Chunk_Stream_ReadHelper<0> xReadHelper(xStream);
+    Asura_Chunk_Stream_ReadHelper<uMIN_SUPPORTED_CHUNK_VERSION> xReadHelper(xStream);
 
-    if (!xReadHelper.ReadAndCheckVersion(uCURRENT_CHUNK_VERSION, ~0u)) {
+    if (!xReadHelper.ReadAndCheckVersion(uCURRENT_CHUNK_VERSION)) {
 
         return;
     }
@@ -279,12 +279,12 @@ void Sniper2_ServerEntity_Pickup::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
     int iPickupType;
     xReadHelper.Read(0, iPickupType);
     m_ePickupType = static_cast<SNIPER2_PICKUP_TYPE>(iPickupType);
-    int iWeaponType;
 
+    int iWeaponType;
     xReadHelper.Read(0, iWeaponType);
     m_eWeaponType = static_cast<SNIPER2_WEAPON_TYPE>(iWeaponType);
-    int iItemType;
 
+    int iItemType;
     xReadHelper.Read(0, iItemType);
     m_eItemType = static_cast<SNIPER2_PICKUP_ITEM_TYPE>(iItemType);
 

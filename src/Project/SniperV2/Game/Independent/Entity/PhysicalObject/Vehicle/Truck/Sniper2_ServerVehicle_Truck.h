@@ -26,6 +26,27 @@ public:
     virtual void DriverIsDismounting(bool bIsFastMethod);
     virtual void FrontPassengerIsDismounting(bool bIsFastMethod);
     virtual void TakeDamageExtended(const Sniper2_EntityDamage_RequestVictim &xDamage, const bool bForceFatal, const bool bSendMessageToClient);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x015EE110
     virtual void SetMovementAngle(float fAngle) { m_fMovementAngle = fAngle; }
     // match: 0x015EE160
@@ -39,6 +60,13 @@ public:
     void SetShouldDismountPassengersOnThreat(bool);
     static Sniper2_ServerVehicle_Truck *FindEntity(unsigned int);
     static const Asura_Hashed_List<Sniper2_ServerVehicle_Truck> *GetList();
+
+
+
+
+
+
+
     // match: 0x015E1B40
     bool GetDriverHasDismoutned() const { return m_bDriverHasDismounted; }
 protected:
