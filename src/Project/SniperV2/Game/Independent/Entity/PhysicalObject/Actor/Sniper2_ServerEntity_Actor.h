@@ -341,10 +341,14 @@ public:
     void SetIsTruckTrooper5(bool bVal) { m_bIsTruckTrooper5 = bVal; }
     // match: 0x015EF010
     void SetIsTruckTrooper6(bool bVal) { m_bIsTruckTrooper6 = bVal; }
-    void SetIsCarDriver(bool bVal);
-    void SetIsCarFrontPassenger(bool bVal);
-    void SetIsCarBackPassenger1(bool bVal);
-    void SetIsCarBackPassenger2(bool bVal);
+    // match: 0x015FA5B0
+    void SetIsCarDriver(bool bVal) { m_bIsCarDriver = bVal; }
+    // match: 0x015FA620
+    void SetIsCarFrontPassenger(bool bVal) { m_bIsCarFrontPassenger = bVal; }
+    // match: 0x015FA690
+    void SetIsCarBackPassenger1(bool bVal) { m_bIsCarBackPassenger1 = bVal; }
+    // match: 0x015FA700
+    void SetIsCarBackPassenger2(bool bVal) { m_bIsCarBackPassenger2 = bVal; }
     void PlayDialogue(Sniper2_ServerEntity_Actor::DialogueType eDialogueType);
     void SetGS2CalledKill();
     virtual bool IsHostileToPlayer(bool bCheckAlive) const;
