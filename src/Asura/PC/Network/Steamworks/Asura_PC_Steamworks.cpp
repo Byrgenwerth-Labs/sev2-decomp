@@ -366,8 +366,8 @@ const char *Asura_PC_Steamworks::GetStringFromAddress(const Asura_NetAddress &xA
 
 
 
+
 // match: 0x013FB700
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_PC_Steamworks::GetAddressFromString(const char *szAddress, Asura_NetAddress *pxAddress, unsigned short *pusPort)
 {
     if (pusPort)
