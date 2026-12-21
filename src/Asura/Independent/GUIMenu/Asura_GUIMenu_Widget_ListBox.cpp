@@ -2311,7 +2311,7 @@ Asura_GUIMenu_Widget_Base *Asura_GUIMenu_Widget_ListBox::FindSelectableWidgetAtP
     {
         for (unsigned int u = 0; u < m_uEntryCount; ++u)
         {
-            if (u > m_fDisplayTargetOffset - 0.5f)
+            if (m_fDisplayTargetOffset - 0.5f < u)
             {
                 if (m_pxEntries[u].ContainsPos(xPos))
                 {
@@ -2535,4 +2535,208 @@ bool Asura_GUIMenu_Widget_ListBox::IsSingleItemListBox() const
         }
     }
     return false;
+}
+// match: 0x00FD9610
+void Asura_GUIMenu_Widget_ListBox::SetListEntrySpacing(float fSpacing)
+{
+    m_fListEntrySpacing = fSpacing;
+}
+// match: 0x00FD9660
+void Asura_GUIMenu_Widget_ListBox::SetOffsetVector(const Asura_Vector_2 &xOffsetVector)
+{
+    m_xOffsetVector = xOffsetVector;
+}
+// match: 0x00FD96C0
+unsigned int Asura_GUIMenu_Widget_ListBox::GetMaxAllowedEntries() const
+{
+    return m_uMaxAllowedEntries;
+}
+
+// match: 0x00FD9700
+void Asura_GUIMenu_Widget_ListBox::SetUnscaledLocalBounds(const Asura_Bounding_Rectangle &xBounds)
+{
+    PARENT::SetUnscaledLocalBounds(xBounds);
+}
+
+// match: 0x00FD9760
+float Asura_GUIMenu_Widget_ListBox::GetInitialControlRepeatDelay()
+{
+    return m_fInitialRepeatDelay;
+}
+// match: 0x00FD97A0
+float Asura_GUIMenu_Widget_ListBox::GetSecondaryControlRepeatDelay()
+{
+    return m_fSecondaryRepeatDelay;
+}
+// match: 0x00FD97E0
+const Asura_GUIMenu_Element_Image *Asura_GUIMenu_Widget_ListBox::GetDecImage() const
+{
+    return m_pxDecImage;
+}
+// match: 0x00FD9820
+void Asura_GUIMenu_Widget_ListBox::SetDecImage(Asura_GUIMenu_Element_Image *pxDecImage)
+{
+    m_pxDecImage = pxDecImage;
+}
+// match: 0x00FD9870
+const Asura_GUIMenu_Element_Image *Asura_GUIMenu_Widget_ListBox::GetIncImage() const
+{
+    return m_pxIncImage;
+}
+// match: 0x00FD98B0
+void Asura_GUIMenu_Widget_ListBox::SetIncImage(Asura_GUIMenu_Element_Image *pxIncImage)
+{
+    m_pxIncImage = pxIncImage;
+}
+// match: 0x00FD9900
+const Asura_GUIMenu_Element_Path *Asura_GUIMenu_Widget_ListBox::GetScrollBar() const
+{
+    return m_pxScrollBar;
+}
+// match: 0x00FD9940
+void Asura_GUIMenu_Widget_ListBox::SetScrollBar(Asura_GUIMenu_Element_Path *pxScrollBar)
+{
+
+    ASURA_ASSERT(pxScrollBar == NULL || pxScrollBar->GetType() == ASURA_GUIMENU_TYPEID_ELEMENT_PATH, "Asura_GUIMenu_Widget_ListBox::SetScrollBar not a valid scrollbar object");
+    m_pxScrollBar = pxScrollBar;
+}
+// match: 0x00FD9A10
+bool Asura_GUIMenu_Widget_ListBox::RemoveFromThisContainer(Asura_GUIMenu_Root *pxObject)
+{
+
+    if (m_pxDecImage == pxObject) m_pxDecImage = NULL;
+    if (m_pxIncImage == pxObject) m_pxIncImage = NULL;
+    if (m_pxScrollBar == pxObject) m_pxScrollBar = NULL;
+
+    return PARENT::RemoveFromThisContainer(pxObject);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00FD9AD0
+Asura_GUIMenu_Root *Asura_GUIMenu_Widget_ListBox::GetResizeChild(const unsigned int u)
+{
+    Asura_GUIMenu_Root *pxRtn = NULL;
+
+
+
+
+    unsigned int uChildCount = PARENT::GetResizeChildCount();
+
+    if (u < uChildCount)
+    {
+
+        pxRtn = PARENT::GetResizeChild(u);
+    }
+    else if (u < uChildCount + m_uEntryCount)
+    {
+
+        pxRtn = &m_pxEntries[u - uChildCount];
+    }
+    else
+    {
+
+        pxRtn = GetEntryTemplate(u - (uChildCount + m_uEntryCount));
+    }
+
+    ASURA_ASSERT(pxRtn, "resize child index out of range");
+
+    return pxRtn;
+}
+// match: 0x00FD9C10
+unsigned int Asura_GUIMenu_Widget_ListBox::GetResizeChildCount() const
+{
+
+    unsigned int uCount = GetNumEntryTemplates() + m_uEntryCount;
+
+    uCount += PARENT::GetResizeChildCount();
+
+    return uCount;
+}
+// match: 0x00FD9C90
+void Asura_GUIMenu_Widget_ListBox::FixForScrollbar()
+{
+
+
+
+    if (m_pxDecImage && m_pxIncImage && m_pxScrollBar && m_pxScrollBar->GetActiveGraphPointer() && m_pxScrollBar->GetActiveGraphPointer()->GetNumDiscreteSamples() == 2)
+    {
+
+
+
+
+
+
+        Asura_Bounding_Rectangle xDecUnscaledBounds = m_pxDecImage->GetUnscaledLocalBounds();
+        Asura_Bounding_Rectangle xIncUnscaledBounds = m_pxIncImage->GetUnscaledLocalBounds();
+
+        Asura_Vector_2 xTopLeftPos;
+
+        Asura_Bounding_Rectangle xNewUnscaledBounds = m_pxScrollBar->GetUnscaledLocalBounds();
+
+        xNewUnscaledBounds.MinY = xDecUnscaledBounds.MaxY - 14.0f;
+        xNewUnscaledBounds.MaxY = xIncUnscaledBounds.MinY + 14.0f;
+
+        m_pxScrollBar->SetUnscaledLocalBounds(xNewUnscaledBounds);
+
+        m_pxScrollBar->FixUpForScrollbar();
+    }
 }
