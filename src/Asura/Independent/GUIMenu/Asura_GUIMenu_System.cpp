@@ -4067,149 +4067,149 @@ void Asura_GUIMenu_System::RenderAnimatorInfo(Asura_GUIMenu_Root *pxRoot, unsign
 
 
 }
+
 // match: 0x00FBA930
-// stop: incomplete: body not reconstructed
 void Asura_GUIMenu_System::RenderFunctionalInfo(Asura_GUIMenu_Root *pxRoot, unsigned int uLevel, unsigned int &uRow, unsigned int &uCol)
 {
+
+
+    const unsigned int uDebugColour_HiddenByVar = 0xFFFF0000;
+    const unsigned int uDebugColour_Highlight = 0xFFFF00FF;
+    const unsigned int uDebugColour_Disabled = 0xFF0000FF;
+    const unsigned int uDebugColour_Normal = 0xFF00FF00;
+    unsigned int i;
+
+    unsigned int uTextColour = 0xFFFFFFFF;
+
+    unsigned int uRenderCol = uLevel * 5 + uCol;
+
+    if (RenderFunctionalShouldRender(pxRoot) == true) {
+
+
+
+        if (pxRoot->IsHiddenByConditionVar() == true) {
+
+            uTextColour = uDebugColour_HiddenByVar;
+
+        } else if (pxRoot->IsWidget() == true) {
+
+            Asura_GUIMenu_Widget_State eState = static_cast<Asura_GUIMenu_Widget_Base *>(pxRoot)->GetCurrentState();
+            if (eState == ASURA_GUIMENU_WIDGET_STATE_HILIGHTED) {
+
+                uTextColour = uDebugColour_Highlight;
+
+            } else if (eState == ASURA_GUIMENU_WIDGET_STATE_DISABLED) {
+
+                uTextColour = uDebugColour_Disabled;
+            }
+        }
+
+        Asura_String xStrName;
+        DebugNameBuilder(pxRoot, xStrName);
+
+
+
+        Asura_DebugText::AddTextBlock(uRenderCol - 3, uRow, uTextColour, 0, "--> %s", xStrName.GetString());
+
+        Asura_String xTypeStr(RenderFunctionalType(pxRoot));
+
+        Asura_DebugText::AddTextBlock(40, uRow, uTextColour, 0, "(%s)", xTypeStr.GetString());
+
+        ++uRow;
+
+        bool bConditionMet = false;
+
+        if (pxRoot->GetDisplayConditionCount() > 0) {
+
+            Asura_GUIMenu_ConditionVarManager *pxDispConds = pxRoot->GetDisplayConditions();
+
+            Asura_String xOperatorName("?");
+            switch (pxDispConds->m_eOperator) {
+
+                case ASURA_GUIMENU_LOGIC_AND: xOperatorName = "AND"; break;
+                case ASURA_GUIMENU_LOGIC_OR: xOperatorName = "OR"; break;
+                case ASURA_GUIMENU_LOGIC_XOR: xOperatorName = "XOR"; break;
+                case ASURA_GUIMENU_LOGIC_NUMTYPES: xOperatorName = "Error"; break;
+            }
+
+            for (i = 0; i < pxDispConds->m_uNumConditionVars; ++i) {
+
+
+                if (i == pxDispConds->m_uNumConditionVars - 1) {
+
+                    xOperatorName = "";
+                }
+
+                Asura_GUIMenu_ConditionVar *pxCondVar = &pxDispConds->m_pxConditionVars[i];
+
+                bConditionMet = pxCondVar->IsConditionMet();
+
+                Asura_GUIMenu_Display_Condition eCondition = pxCondVar->GetCondition();
+
+                Asura_String xConditionStr("?");
+                switch (eCondition) {
+
+                    case ASURA_GUIMENU_CONDITION_NONE: xConditionStr = "None"; break;
+                    case ASURA_GUIMENU_CONDITION_EQUAL: xConditionStr = "=="; break;
+                    case ASURA_GUIMENU_CONDITION_GREATER: xConditionStr = ">"; break;
+                    case ASURA_GUIMENU_CONDITION_GREATER_EQUAL: xConditionStr = ">="; break;
+                    case ASURA_GUIMENU_CONDITION_LESS: xConditionStr = "<"; break;
+                    case ASURA_GUIMENU_CONDITION_LESS_EQUAL: xConditionStr = "<="; break;
+                    case ASURA_GUIMENU_CONDITION_NOT_EQUAL: xConditionStr = "!="; break;
+                    default: xConditionStr = "Error"; break;
+                }
+
+                uTextColour = uDebugColour_Normal;
+                if (!bConditionMet) {
+
+                    uTextColour = uDebugColour_HiddenByVar;
+                }
+
+
+                if (!pxCondVar->IsVarBlank()) {
+
+
+
+
+                    Asura_DebugText::AddTextBlock(uRenderCol + 2, uRow, uTextColour, 0, "(%s %s %s) %s", pxCondVar->GetVarName().GetString(), xConditionStr.GetString(), pxCondVar->GetValue(), xOperatorName.GetString());
+                    ++uRow;
+
+                } else if (!pxCondVar->IsCmdBlank()) {
+
+
+
+
+                    Asura_DebugText::AddTextBlock(uRenderCol + 2, uRow, uTextColour, 0, "(%s %s %s) %s", pxCondVar->GetCmdName().GetString(), xConditionStr.GetString(), pxCondVar->GetValue(), xOperatorName.GetString());
+                    ++uRow;
+
+                } else {
+
+                    Asura_DebugText::AddTextBlock(uRenderCol + 2, uRow, uTextColour, 0, "(Condition Var Error)");
+                    ++uRow;
+                }
+            }
+        }
+
+
+
+
+
+
+        if (pxRoot->GetDisplayConditionCount() == 0 || bConditionMet == true) {
+
+            pxRoot->RenderFunctionalAdditionalInfo(uRow, uRenderCol + 2);
+
+            for (i = 0; i < pxRoot->GetContainerCount(); ++i) {
+
+                Asura_GUIMenu_Root *pxChild = pxRoot->GetContainerItem(i);
+
+                RenderFunctionalInfo(pxChild, uLevel + 1, uRow, uCol);
+            }
+        }
+    }
+
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00FBB250
 void Asura_GUIMenu_System::RenderFunctionalInfo()
 {
