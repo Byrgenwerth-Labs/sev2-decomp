@@ -168,7 +168,7 @@ public:
     unsigned int GetTurretToMountGuid() const;
     void RequestDismountTurret();
     void ClearDismountTurretRequest();
-    void SetIsDismountingTurret(bool bIsDismountingTurret);
+    void SetIsDismountingTurret(const bool bIsDismountingTurret);
     void ClearMemberVariablesInRescuedActor();
     void SetCurrentSniperPointGuid(unsigned int uSniperPointGuid);
     unsigned int GetCurrentSniperPointGuid() const;
@@ -187,7 +187,8 @@ public:
     unsigned int GetFidgetTemplateOverride() const;
     // match: 0x01496100
     void SetFidgetTemplateOverride(unsigned int uFidgetTemplate) { m_uFidgetTemplateOverride = uFidgetTemplate; }
-    void SetReactingToGrenade(bool bReacting);
+    // match: 0x01491050
+    void SetReactingToGrenade(bool bReacting) { m_bReactingToGrenade = bReacting; }
     bool IsReactingToGrenade() const;
     static float GetFriendlyFireRange();
     static float GetFriendlyFireSineHalfHorizontalConeAngle();
@@ -341,17 +342,16 @@ extern unsigned int uSNIPER2_COVER_LOW_POPIN_BEHIND;
 extern unsigned int uSNIPER2_COVER_HIGH_POPIN_LEFT;
 // addr: 0x01E61E68
 extern unsigned int uSNIPER2_COVER_HIGH_POPIN_RIGHT;
-
-
-
-
-
-
-
-
-
-
-
+// addr: 0x01E61E44
+extern unsigned int uSNIPER2_COVER_LOW_POPOUT_LEFT;
+// addr: 0x01E61E4C
+extern unsigned int uSNIPER2_COVER_LOW_POPOUT_RIGHT;
+// addr: 0x01E61E54
+extern unsigned int uSNIPER2_COVER_LOW_POPOUT_BEHIND;
+// addr: 0x01E61E5C
+extern unsigned int uSNIPER2_COVER_HIGH_POPOUT_LEFT;
+// addr: 0x01E61E64
+extern unsigned int uSNIPER2_COVER_HIGH_POPOUT_RIGHT;
 
 
 
@@ -384,14 +384,14 @@ inline unsigned int Axon_Project_Brain::GetActorToRescueGuid() const { return m_
 
 
 
-
-
-
-
-
-
 // match: 0x01456DC0
 inline unsigned int Axon_Project_Brain::GetTurretToMountGuid() const { return m_uTurretToMountGuid; }
+
+// match: 0x01487130
+inline void Axon_Project_Brain::ClearDismountTurretRequest() { m_bRequestDismountTurret = false; }
+// match: 0x01487180
+inline void Axon_Project_Brain::SetIsDismountingTurret(const bool bIsDismountingTurret) { m_bIsDismountingTurret = bIsDismountingTurret; }
+
 // match: 0x014678D0
 inline unsigned int Axon_Project_Brain::GetCurrentAnimTemplateID() { return m_xCurrentAnimTmplData.m_uAnimTemplateSequenceID; }
 
@@ -431,3 +431,17 @@ extern const char *s_aszSniper2MovementStateStrings[11];
 extern const char *s_aszSniper2MovementSpeedStrings[4];
 // addr: 0x01A316A4
 extern const char *s_aszSniper2AIWeaponTypeStrings[4];
+
+// match: 0x0148EF30
+inline bool Axon_Project_Brain::GetInitiallyAlerted() const { return m_bInitiallyAlerted; }
+
+// match: 0x01489820
+inline float Axon_Project_Brain::GetSniperTimeDelayBetweenShots() const { return m_fSniperTimeDelayBetweenShots; }
+// match: 0x01488AD0
+inline bool Axon_Project_Brain::IsReactingToGrenade() const { return m_bReactingToGrenade; }
+// match: 0x0148A530
+inline float Axon_Project_Brain::GetFriendlyFireRange() { return s_fFriendlyFireRange; }
+// match: 0x0148A570
+inline float Axon_Project_Brain::GetFriendlyFireSineHalfHorizontalConeAngle() { return s_fFriendlyFireSineHalfHorizontalConeAngle; }
+// match: 0x0148A5B0
+inline float Axon_Project_Brain::GetFriendlyFireSineHalfVerticalConeAngle() { return s_fFriendlyFireSineHalfVerticalConeAngle; }

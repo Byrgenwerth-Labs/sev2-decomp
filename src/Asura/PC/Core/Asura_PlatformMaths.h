@@ -63,7 +63,7 @@ static inline T Min(const T &tA, const T &tB)
 {
     return (tA < tB) ? tA : tB;
 }
-
+// match: 0x00B5F3B0
 static inline float Abs(float f)
 {
     return fabsf(f);
@@ -212,7 +212,7 @@ static inline float ArcCosine(float cosine) {
 static inline float ArcTangent(float x, float y) {
     return atan2f(x, y);
 }
-
+// match: 0x00BD29A0
 // RULE-EXCEPTION: R18, original PC x86 SinCos helper uses inline __asm fsincos (PDB flags 0x228)
 static inline void SinCos(float fAngle, float &fOutputSine, float &fOutputCos)
 {
@@ -1181,7 +1181,7 @@ inline Asura_Quat Asura_Quat::operator*(const Asura_Quat &q) const
 
     return Asura_Quat(temp.x, temp.y, temp.z, w * q.w - (v1 * v2));
 }
-
+// match: 0x00BAB170
 inline void Asura_Quat::Normalise()
 {
     const float m = Asura_Maths::Sqrt(x * x + y * y + z * z + w * w);

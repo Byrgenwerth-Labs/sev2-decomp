@@ -10,7 +10,7 @@ struct InsertDataHeldByIterator {
     bool operator()(T2 &, const T3 &);
 };
 }
-
+// match: 0x00C92B40
 template <typename TItr, typename TKey, typename TComparisonFunctor>
 TItr LowerBound(const TItr &xBegin, const TItr &xEnd, const TKey &xKey, const TComparisonFunctor &xComparisonFunctor, Asura_IteratorTag_Forward)
 {
@@ -20,7 +20,7 @@ TItr LowerBound(const TItr &xBegin, const TItr &xEnd, const TKey &xKey, const TC
     }
     return xItr;
 }
-
+// match: 0x00C92620
 template <typename TItr, typename TKey, typename TComparisonFunctor>
 TItr LowerBound(const TItr &xBegin, const TItr &xEnd, const TKey &xKey, const TComparisonFunctor &xComparisonFunctor)
 {
@@ -39,7 +39,7 @@ bool Equal(const TItr1 &xStart1, const TItr1 &xEnd1, const TItr2 &xStart2)
     }
     return true;
 }
-
+// match: 0x0104ACB0
 template <typename TItr, typename TKey, typename TComparisonFunctor>
 TItr BinarySearch(const TItr &xBegin, const TItr &xEnd, const TKey &xKey, const TComparisonFunctor &xComparisonFunctor)
 {

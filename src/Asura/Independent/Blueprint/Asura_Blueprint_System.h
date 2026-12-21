@@ -76,6 +76,7 @@ public:
     static unsigned int GetTypeByIndex(unsigned int uIndex);
     static Asura_Blueprint *GetBlueprintByIndex(const unsigned int uTypeHashID, unsigned int uIndex);
     static int GetGraphDataType(const unsigned int uTypeHashID, const unsigned int uGraphHashID);
+    // match: 0x00FFB430
     template <typename T>
     static Asura_Graph<T> *GetGraph(const unsigned int uTypeHashID, const unsigned int uGraphHashID)
     {
@@ -97,7 +98,6 @@ private:
     static Asura_Collection_HashTable<unsigned int, Asura_BlueprintType *, Asura_Default_Hash<unsigned int> > s_xBlueprintTypes;
     static const unsigned int uCURRENT_CHUNK_VERSION;
 };
-
 
 
 

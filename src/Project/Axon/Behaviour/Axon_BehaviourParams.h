@@ -150,8 +150,8 @@ private:
     /* 0x0018 */ Axon_BehaviourParams *m_pxSibling;
     /* 0x001C */ bool m_bEnabled;
     /* 0x001D */ bool m_bRequestUpdateOnFinish;
-    static const unsigned int uCURRENT_TREE_CHUNK_VERSION;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_TREE_CHUNK_VERSION = 0;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 8;
 };
 
 
@@ -168,8 +168,8 @@ private:
 inline unsigned int Axon_BehaviourParams::GetPerTreeUniqueID() const { return m_uPerTreeUniqueID; }
 // match: 0x017F7870
 inline unsigned int Axon_BehaviourParams::GetParamsType() const { return m_uParamsType; }
-
-
+// match: 0x017F78B0
+inline unsigned int Axon_BehaviourParams::GetBehaviourType() const { return m_uBehaviourType; }
 // match: 0x018049E0
 inline bool Axon_BehaviourParams::ShouldRequestUpdateOnFinish() const { return m_bRequestUpdateOnFinish; }
 
@@ -181,14 +181,14 @@ inline bool Axon_BehaviourParams::ShouldRequestUpdateOnFinish() const { return m
 
 
 
-
-
-
-
+// match: 0x017F6CC0
+inline bool Axon_BehaviourParams::IsBaseOrDerivativeOf(const unsigned int uParamsType) const { return uParamsType == AXON_BP_TYPE_BLANK; }
+// match: 0x017F6D10
+inline const char *Axon_BehaviourParams::GetTypeName() const { return GetTypeNameStatic(); }
 // match: 0x017F6FA0
 inline Axon_BehaviourParams *Axon_BehaviourParams::GetChild() const { return m_pxChild; }
-
-
+// match: 0x017F70A0
+inline Axon_BehaviourParams *Axon_BehaviourParams::GetSibling() const { return m_pxSibling; }
 // match: 0x01480C20
 inline const char *Axon_BehaviourParams::GetName() const
 {

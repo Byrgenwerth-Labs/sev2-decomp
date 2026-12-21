@@ -50,8 +50,6 @@ public:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void PostLoadInitialise();
     virtual void Update();
-    virtual bool CanBeSavedToChunk() const;
-    virtual bool HasClientEntities() const;
     virtual void OnEntityDeactivate();
     virtual void OnEntityActivate();
     virtual bool GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const;
@@ -69,22 +67,97 @@ public:
     int GetNumVolumes() const;
     bool ShouldAutoPatrol();
     bool ShouldDefinedPatrol();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0162E010
+    virtual bool CanBeSavedToChunk() const { return true; }
+    // match: 0x0162E050
+    virtual bool HasClientEntities() const { return false; }
     static Asura_Entity *Create(unsigned int uGuid);
     static Sniper2_ServerEntity_AnchorPoint *FindEntity(unsigned int uGuid);
     static const Asura_Hashed_List<Sniper2_ServerEntity_AnchorPoint> *GetList();
     bool ShouldPatrol();
     void AddActor(unsigned int uActorGuid);
     void ClearActor(unsigned int uActorGuid);
-    Asura_List<unsigned int> &GetAnchoredActorList();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x0162EC80
+    Asura_List<unsigned int> &GetAnchoredActorList() { return m_xActorList; }
     static const char **GetOnArrivalTypeNames();
     static const char **GetSpeedTypeNames();
     static const char **GetHumanoidEnRouteBehaviourTypeNames();
-    bool GetUsesVolumes() const;
+
+    // match: 0x0162EE60
+    bool GetUsesVolumes() const { return m_bUseAdvancedVolumes; }
     void SetUsesVolumes(bool);
     float GetRadius() const;
     void SetRadius(float);
     unsigned int GetCurrentWaypointID(unsigned int uPathFinderFlags);
-    bool GetLimitActorPathingToAnchor() const;
+
+
+    // match: 0x0162F010
+    bool GetLimitActorPathingToAnchor() const { return m_bLimitActorPathingToAnchor; }
     void SetLimitActorPathingToAnchor(bool);
 protected:
     /* 0x004C */ Asura_VolumeGroup *m_pxVolumeGroup;

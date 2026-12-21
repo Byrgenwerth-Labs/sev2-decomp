@@ -5,7 +5,7 @@ template <typename T> class Asura_MetaTaggedResource_Library;
 template <typename T> class Asura_TemplateHashTree;
 class Axon_Gamescene_AnimTemplate;
 
-// pdbx: 0x43FA, 4 bytes, vtable 0x019CA258
+// vtable: 0x019CA258
 class Axon_Gamescene_AnimTemplate_System {
 public:
     virtual ~Axon_Gamescene_AnimTemplate_System(); // vtable +0x00

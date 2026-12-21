@@ -42,9 +42,9 @@ Axon_BehaviourTree::~Axon_BehaviourTree()
 {
     delete m_pxRootNode;
 }
+
 // match: 0x01891BA0
-bool Axon_BehaviourTree::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
-{
+bool Axon_BehaviourTree::ReadFromChunkStream(Asura_Chunk_Stream &xStream) {
     unsigned int uVersion;
     xStream >> uVersion;
 

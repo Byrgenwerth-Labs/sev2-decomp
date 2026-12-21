@@ -5,7 +5,7 @@
 
 class Asura_Chunk_Stream;
 
-// pdbx: 0x16ABC, 92 bytes, vtable 0x019D3EDC
+// vtable: 0x019D3EDC
 class Sniper2_BehaviourParams_BTM_Cover : public Axon_BehaviourParams_BTM_Base {
 public:
     typedef Axon_BehaviourParams_BTM_Base PARENT;
@@ -13,8 +13,36 @@ public:
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    virtual const char *GetTypeName() const;
-    static const char *GetTypeNameStatic();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x014B8AA0
+    virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
+    // match: 0x014B8AF0
+    static const char *GetTypeNameStatic() { return "Cover"; }
     /* 0x0024 */ unsigned int m_uEnterCoverBTHash;
     /* 0x0028 */ unsigned int m_uExitCoverBTHash;
     /* 0x002C */ unsigned int m_uInCoverBTHash;
@@ -23,5 +51,5 @@ public:
     /* 0x0038 */ unsigned int m_uEmergedBTHash;
     /* 0x003C */ Axon_MetaValue m_xCoverpointToUse;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

@@ -42,6 +42,7 @@ public:
     const Asura_Vector_3 &GetTargetPosition() const { return m_xThreatPosition; }
     // match: 0x016346E0
     Sniper2_ServerEntity_Actor *GetActor() const { return m_pxActor; }
+    // match: 0x0157F450
     const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
     // match: 0x01634720
     const Asura_Enum_Wrapper &GetCurrentRole() const { return m_xCurrentRole; }
@@ -80,7 +81,6 @@ protected:
 private:
     static const unsigned int s_uCURRENT_CHUNK_VERSION;
 };
-
 // vtable: 0x019EF0E8
 // pdbx: 0x14B2A, 56 bytes, vtable 0x019EF0E8
 class Sniper2_SquadTarget {
@@ -204,6 +204,7 @@ public:
     const Sniper2_SquadMember *GetSquadMember(const unsigned int uGuid) const;
     // match: 0x016363C0
     const Asura_Vector_3 &GetSquadPosition() const { return m_xSquadPosition; }
+    // match: 0x0157F490
     const Asura_Collection_Vector<Sniper2_SquadMember *> &GetMemberCollection() const { return m_xMembers; }
     const Asura_Collection_Vector<Sniper2_SquadTarget *> &GetTargetCollection() const { return m_xTargets; }
     // match: 0x01631130
@@ -215,6 +216,7 @@ public:
     static void SetSquadInfoRenderGuid(unsigned int);
     // match: 0x01638760
     static Asura_Hashed_List<Sniper2_ServerEntity_Squad> *GetList() { return &s_xList; }
+    // match: 0x0145B260
     static Sniper2_ServerEntity_Squad *FindEntity(const unsigned int uGuid) { return s_xList.FindEntity(uGuid); }
 protected:
     // match: 0x01631170
@@ -285,6 +287,5 @@ public:
 private:
     static Asura_Hashed_List<Sniper2_ServerEntity_Squad> s_xList;
 };
-
 // addr: 0x01A368D4
 extern const char *s_aszSniper2SquadRoleStrings[5];
