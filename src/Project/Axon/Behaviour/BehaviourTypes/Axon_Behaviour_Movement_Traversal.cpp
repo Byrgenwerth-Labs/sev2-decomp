@@ -457,8 +457,8 @@ void Axon_LinkTraverser_GS2::UseGS2Node(const Asura_ServerNode_GS2Node *pxStartG
         }
     }
 }
-// Axon_LinkTraverser_GS2::GetGS2NodeFromWaypointID
 // match: 0x018126E0
+// Axon_LinkTraverser_GS2::GetGS2NodeFromWaypointID
 Asura_ServerNode_GS2Node *Axon_LinkTraverser_GS2::GetGS2NodeFromWaypointID(unsigned short usWaypointID)
 {
     int iNumGuids = 0;

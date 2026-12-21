@@ -26,8 +26,8 @@
 
 
 
-// Axon_Behaviour_BTM_Sentinel::Axon_Behaviour_BTM_Sentinel
 // match: 0x01856240
+// Axon_Behaviour_BTM_Sentinel::Axon_Behaviour_BTM_Sentinel
 Axon_Behaviour_BTM_Sentinel::Axon_Behaviour_BTM_Sentinel(Axon_Brain &xBrain)
     : PARENT(AXON_BEHAVIOUR_TYPE_BTM_SENTINEL, xBrain), m_uState(ENTRY_TREE_ACTIVATE), m_bTerminationRequested(false), m_bEntryTreeFailed(false), m_bMainTreeFailed(false)
 {
