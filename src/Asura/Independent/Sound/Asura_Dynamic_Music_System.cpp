@@ -1610,93 +1610,93 @@ void Asura_Dynamic_Music_System::Update_LayerTransTrigger(const Asura_Dynamic_Mu
 // match: 0x011A3C40
 void Asura_Dynamic_Music_System::Update_PlayTrigger(const Asura_Dynamic_Music_Play_Trigger_Data *pxData)
 {
+    if (!pxData->m_uTrack) {
 
-    Asura_Dynamic_Music_TrackData *pxTrackData;
-    if (pxData->m_uTrack == 0u) {
-        Asura_Dynamic_Music_System::FinishedWithCurrentTrigger();
+        FinishedWithCurrentTrigger();
         return;
     }
-    if (s_pxActiveTracks[0] != NULL) {
-        if (s_pxActiveTracks[0]->GetNameHash() == pxData->m_uTrack) {
-            if (s_pxActiveTracks[0]->IsPreparing()) {
-                return;
-            }
-            if (!s_pxActiveTracks[0]->IsPlaying()) {
-                if (!pxData->m_bLoop) {
-                    s_pxActiveTracks[0]->SetShouldLoop(false);
-                }
-                s_pxActiveTracks[0]->BeginPlayback();
-            }
-            Asura_Dynamic_Music_System::FinishedWithCurrentTrigger();
+
+
+    if (s_pxActiveTracks[ACTIVE_TRACK_PRIMARY] && s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetNameHash() == pxData->m_uTrack) {
+
+
+        if (s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->IsPreparing()) {
+
+
             return;
         }
-    }
-    for (int iTrack = 0; iTrack < 2; iTrack++) {
-        if (s_pxActiveTracks[iTrack] != NULL) {
-            s_pxActiveTracks[iTrack]->Clear();
-            if (s_pxActiveTracks[iTrack] != NULL) {
-            } else {
+        if (!s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->IsPlaying()) {
+
+            if (!pxData->m_bLoop) {
+
+                s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->SetShouldLoop(false);
             }
+
+            s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->BeginPlayback();
+        }
+
+        FinishedWithCurrentTrigger();
+        return;
+    }
+
+
+    for (int iTrack = 0; iTrack < NUM_ACTIVE_TRACKS; iTrack++) {
+
+        if (s_pxActiveTracks[iTrack]) {
+
+            s_pxActiveTracks[iTrack]->Clear();
+            delete s_pxActiveTracks[iTrack];
             s_pxActiveTracks[iTrack] = NULL;
         }
     }
-    if (pxData->m_uTrack != 0u) {
-        s_pxActiveTracks[0] = new Asura_Dynamic_Music_ActiveTrack;
-        if (s_pxActiveTracks[0] != NULL) {
-            pxTrackData = Asura_Dynamic_Music_System::GetTrackByHash(pxData->m_uTrack);
+
+
+    if (pxData->m_uTrack) {
+
+        s_pxActiveTracks[ACTIVE_TRACK_PRIMARY] = new Asura_Dynamic_Music_ActiveTrack;
+        if (s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]) {
+
+            Asura_Dynamic_Music_TrackData *pxTrackData = GetTrackByHash(pxData->m_uTrack);
             ASURA_ASSERT(pxTrackData, "Failed to find track");
-            if (pxTrackData == NULL) {
-                if (s_pxActiveTracks[0] != NULL) {
-                } else {
-                }
-                s_pxActiveTracks[0] = NULL;
+            if (!pxTrackData) {
+
+                delete s_pxActiveTracks[ACTIVE_TRACK_PRIMARY];
+                s_pxActiveTracks[ACTIVE_TRACK_PRIMARY] = NULL;
                 return;
             }
             if (!pxData->m_bUseIntro) {
-                s_pxActiveTracks[0]->SetStartOffset(Asura_Dynamic_Music_ActiveTrack::START_OFFSET_BODY);
+
+                s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->SetStartOffset(Asura_Dynamic_Music_ActiveTrack::START_OFFSET_BODY);
             }
-            s_pxActiveTracks[0]->SetTrackData(pxTrackData);
-            for (int i = 0; i < 3; i++) {
-                s_pxActiveTracks[0]->SetLayerVolume(i, 0.0f);
+            s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->SetTrackData(pxTrackData);
+
+            for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
+
+                if (pxData->m_bMuteLayers[iLayer]) {
+
+
+
+                    s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->SetLayerVolume(iLayer, 0.0f);
+                }
             }
         }
     }
-    if (s_pxActiveTracks[0]->IsPreparing()) {
+
+    if (s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->IsPreparing()) {
+
+
         return;
     }
+
     if (!pxData->m_bLoop) {
-        s_pxActiveTracks[0]->SetShouldLoop(false);
+
+        s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->SetShouldLoop(false);
     }
-    s_pxActiveTracks[0]->BeginPlayback();
-    Asura_Dynamic_Music_System::FinishedWithCurrentTrigger();
+
+    s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->BeginPlayback();
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    FinishedWithCurrentTrigger();
 }
 
 // match: 0x011A4000
