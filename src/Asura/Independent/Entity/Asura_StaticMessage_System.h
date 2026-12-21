@@ -6,7 +6,7 @@ class Asura_StaticMessageNode;
 template<typename T> struct Asura_Default_Hash;
 template<typename TKey, typename TVal, typename THash> class Asura_Collection_HashTable;
 
-
+#define ASURA_STATICMESSAGE_MAXDELAYEDMESSAGES 100 // guess: the name the target's assert strings give the bound
 
 
 
@@ -59,7 +59,6 @@ struct Asura_StaticMessage {
 
 
 
-
     // match: 0x00DA7DF0
     // Asura_StaticMessage::Initialise
     void Initialise()
@@ -71,6 +70,7 @@ struct Asura_StaticMessage {
         m_fDelay = 0.0f;
         m_fProbability = 1.0f;
         m_uFlags = 0;
+
 
 
 
@@ -86,11 +86,11 @@ struct Asura_StaticMessage {
     bool IsRandom() const { return m_fProbability != 1.0f; }
     void Copy(const Asura_StaticMessage *pxMessageToCopy);
 };
-// addr: 0x01BA2200
-extern "C" bool (*g_pfnMessageFilterCallback)(const Asura_StaticMessage *);
+
+
 class Asura_DelayedStaticMessage {
 public:
-    void SetMessage(const Asura_StaticMessage *pxMessage);
+    void SetMessage(const Asura_StaticMessage *pxStaticMessage);
     void DeallocateMessage();
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
@@ -107,8 +107,8 @@ public:
     void Initialise();
     void Shutdown();
     void Reset();
-    void SetupStorageSpace(unsigned int uNumBlocks);
-    const Asura_StaticMessageBlock *GetMessageBlock(unsigned short usBlockIndex);
+    void SetupStorageSpace(unsigned int uNumberOfMessageBlocks);
+    const Asura_StaticMessageBlock *GetMessageBlock(unsigned short usID);
     void ResetDelayedMessages();
     void Update();
     int GetNumDelayedMessages() const;
@@ -122,7 +122,7 @@ private:
     /* 0x0004 */ Asura_StaticMessageBlock *m_pxMessageBlocks;
     /* 0x0008 */ int m_iNumDelayedMessages;
     /* 0x000C */ int m_iNumDelayedMessagesBeingSent;
-    /* 0x0010 */ Asura_DelayedStaticMessage m_xDelayedMessages[100];
+    /* 0x0010 */ Asura_DelayedStaticMessage m_xDelayedMessages[ASURA_STATICMESSAGE_MAXDELAYEDMESSAGES];
 };
 
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Asura_StaticMessage_System.h"
+#include "Entity/Asura_StaticMessage_System.h" // guess: stand-in, not the original's (12 modules read this header without it); Asura_Message_SetFSFX.cpp and Asura_Message_Expression.h need Asura_StaticMessage through it
 
 class Asura_Chunk_Stream;
 
@@ -54,10 +54,10 @@ public:
     // match: 0x00D804C0
     // Asura_StaticMessageBlock::GetNumberOfMessagesInBlock
     unsigned int GetNumberOfMessagesInBlock() const { return m_uNumMessages; }
-    const Asura_StaticMessage *GetMessagePointer(unsigned int uIndex) const;
     Asura_StaticMessage *GetMessagePointer(unsigned int uIndex);
-    void SendMessages(unsigned int uSenderGuid, float fDelay) const;
-    void SendMessages(unsigned int uSenderGuid, float fDelay, Asura_StaticMessage_Handler *pxHandler) const;
+    const Asura_StaticMessage *GetMessagePointer(unsigned int uIndex) const;
+    void SendMessages(unsigned int uFrom, float fDelay, Asura_StaticMessage_Handler *pxHandler) const;
+    void SendMessages(unsigned int uFrom, float fDelay) const;
     void AddMessage(const Asura_StaticMessage &xMessage);
     void DeleteMessage(unsigned int uIndex);
     void DeleteAllMessages();

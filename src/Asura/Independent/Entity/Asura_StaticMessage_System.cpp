@@ -12,9 +12,9 @@
 #include "Network/Asura_Network.h"
 #include "Entity/Asura_Entity_Renderable.h"
 
-#define ASURA_STATICMESSAGE_MAXDELAYEDMESSAGES 100
 
-bool (*g_pfnMessageFilterCallback)(const Asura_StaticMessage *) = NULL;
+// data: 0x01BA2200
+static bool (*g_pfnMessageFilterCallback)(const Asura_StaticMessage *) = NULL;
 
 
 
