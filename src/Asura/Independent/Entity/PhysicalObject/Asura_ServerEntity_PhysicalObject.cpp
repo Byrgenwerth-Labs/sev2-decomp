@@ -1892,3 +1892,161 @@ bool Asura_ServerEntity_PhysicalObject::CalculateWaypointLinkBlocks()
         return bDifferent;
     }
 }
+// match: 0x00E392B0
+void Asura_ServerEntity_PhysicalObject::TestForBlockedLinks(Asura_Physics_Object *pxPhysicsObject)
+{
+    s_uNumLinksToBlock = 0;
+
+    for (unsigned int uWP = 0; uWP < s_uNumWaypoints; uWP++) {
+
+        const unsigned short usWPIndex = s_pusWaypoints[uWP];
+        const Asura_AI_NavVertex *pxWP = Asura_AI_Navigation_System::GetWaypoint(usWPIndex);
+        for (unsigned int uLink = 0; uLink < pxWP->GetNumLinks(); uLink++) {
+
+            const unsigned int uTargetWPIndex = pxWP->GetLink(uLink).GetIndex();
+            const Asura_AI_NavVertex *pxTargetWP = Asura_AI_Navigation_System::GetWaypoint(uTargetWPIndex);
+
+            for (float fOffset = 0.0f; fOffset < 0.51f; fOffset += 0.5f) {
+
+                Asura_Vector_3 xAlpha = pxWP->m_xPosition + pxWP->GetNormal() * fOffset;
+                xAlpha -= pxPhysicsObject->GetPosition();
+                xAlpha = pxPhysicsObject->GetOrientation().ApplyTranspose(xAlpha);
+
+                Asura_Vector_3 xBeta = pxTargetWP->m_xPosition - pxWP->m_xPosition;
+                const float fMaxDist = xBeta.Magnitude();
+                if (fMaxDist <= 0.0001f) { continue; }
+                xBeta *= 1.0f / fMaxDist;
+                xBeta = pxPhysicsObject->GetOrientation().ApplyTranspose(xBeta);
+                float fCollisionDist;
+
+                if (Asura_Maths::RayIntersectsBoundingBox(xAlpha, xBeta, pxPhysicsObject->GetCollisionObject()->GetBoundingBox(), &fCollisionDist, NULL, NULL, NULL)) {
+
+                if (fMaxDist >= fCollisionDist) {
+
+                    if (!AddLinkToBlock(usWPIndex, uLink)) { return; }
+
+
+
+                    bool bBlockLinkComingOtherWay = true;
+                    for (unsigned short uWP2 = 0; uWP2 < s_uNumWaypoints && bBlockLinkComingOtherWay; uWP2++) {
+
+                        if (uTargetWPIndex == s_pusWaypoints[uWP2]) {
+
+                            bBlockLinkComingOtherWay = false;
+                        }
+                    }
+
+                    if (bBlockLinkComingOtherWay) {
+
+
+                        for (unsigned int uTargetLinkIndex = 0; uTargetLinkIndex < pxTargetWP->GetNumLinks(); uTargetLinkIndex++) {
+
+                            if (pxTargetWP->GetLink(uTargetLinkIndex).GetIndex() == usWPIndex) {
+
+                                if (!AddLinkToBlock(uTargetWPIndex, uTargetLinkIndex)) { return; }
+                                break;
+                            }
+                        }
+                    }
+
+
+                    break;
+                } }
+
+            }
+        }
+    }
+}
+// match: 0x00E39720
+void Asura_ServerEntity_PhysicalObject::AddWaypointToTest(const unsigned int uWaypointIndex)
+{
+    if (s_uNumWaypoints == s_uWaypointArrayCapacity) {
+
+        static const unsigned int uARRAY_SIZE_INCREMENT = 256;
+
+
+        unsigned short *pusNewArray = new unsigned short[s_uWaypointArrayCapacity + uARRAY_SIZE_INCREMENT];
+        if (!pusNewArray) {
+
+            ASURA_ASSERT(false, "Asura_ServerEntity_PhysicalObject::AddWaypointToTest - cannot allocate any more memory");
+            return;
+        }
+
+        Asura_Mem::Copy(pusNewArray, s_pusWaypoints, s_uWaypointArrayCapacity * sizeof(unsigned short));
+        s_uWaypointArrayCapacity += uARRAY_SIZE_INCREMENT;
+
+        delete[] s_pusWaypoints;
+        s_pusWaypoints = pusNewArray;
+    }
+
+    s_pusWaypoints[s_uNumWaypoints++] = static_cast<unsigned short>(uWaypointIndex);
+
+}
+// match: 0x00E398C0
+bool Asura_ServerEntity_PhysicalObject::AddLinkToBlock(const unsigned int uWPID, const unsigned int uLinkIndex)
+{
+    if (s_uNumLinksToBlock == s_uLinkArrayCapacity) {
+
+        static const unsigned int uARRAY_SIZE_INCREMENT = 256;
+
+
+        Asura_AI_NavConnection_Index *pusNewArray = new Asura_AI_NavConnection_Index[s_uLinkArrayCapacity + uARRAY_SIZE_INCREMENT];
+        if (!pusNewArray) {
+
+            ASURA_ASSERT(false, "Asura_ServerEntity_PhysicalObject::AddLinkToBlock - cannot allocate any more memory");
+            return false;
+        }
+
+        Asura_Mem::Copy(pusNewArray, s_pxLinksToBlock, s_uLinkArrayCapacity * sizeof(Asura_AI_NavConnection_Index));
+        s_uLinkArrayCapacity += uARRAY_SIZE_INCREMENT;
+
+        delete[] s_pxLinksToBlock;
+        s_pxLinksToBlock = pusNewArray;
+    }
+
+    s_pxLinksToBlock[s_uNumLinksToBlock].m_usWaypointIndex = static_cast<unsigned short>(uWPID);
+    s_pxLinksToBlock[s_uNumLinksToBlock].m_usConnectionIndex = static_cast<unsigned short>(uLinkIndex);
+    s_uNumLinksToBlock++;
+    return true;
+}
+// match: 0x00E39A80
+void Asura_ServerEntity_PhysicalObject::UpdateWaypointLinkBlocks(const bool bForceRemoval)
+{
+    bool bShouldBlockLinks = true;
+
+
+
+    if (bForceRemoval || !HasBlockWaypointLinksFlag() || HasIgnoreForPhysicsFlag() || IsPhysicsObjectIgnored()) {
+
+        bShouldBlockLinks = false;
+    }
+
+    BlockLinks(bShouldBlockLinks);
+}
+// match: 0x00E39BB0
+void Asura_ServerEntity_PhysicalObject::BlockLinks(const bool bBlock)
+{
+    if (bBlock == m_bBlockedLinks) {
+
+        return;
+    }
+
+    for (unsigned int u = 0; u < m_uNumLinksToBlock; u++) {
+
+        Asura_AI_Navigation_System::MarkConnectionAsBlocked(m_pxLinksToBlock[u], bBlock);
+    }
+
+    m_bBlockedLinks = bBlock;
+}
+// match: 0x00E39C80
+bool Asura_ServerEntity_PhysicalObject::DiscardWaypointLinkBlockInformation()
+{
+    const bool bHadLinks = m_uNumLinksToBlock != 0;
+
+    delete[] m_pxLinksToBlock;
+    m_pxLinksToBlock = NULL;
+    m_uNumLinksToBlock = 0;
+    m_bBlockedLinks = false;
+
+    return bHadLinks;
+}
