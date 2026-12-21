@@ -210,7 +210,6 @@ extern const float fASURA_MAX_MENU_INPUT_DELAY_TIME;
 
 
 
-
 // match: 0x00F986E0
 inline unsigned int Asura_GUIMenu_Menu_Page::GetState() const { return m_uMenuState; }
 
