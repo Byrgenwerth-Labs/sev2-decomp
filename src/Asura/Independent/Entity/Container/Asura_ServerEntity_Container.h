@@ -242,8 +242,8 @@ protected:
             /* 0x0054:1 */ unsigned int m_bUpdateAlways : 1;
             /* 0x0054:2 */ unsigned int m_bDynamicPhysicsAwake : 1;
             /* 0x0054:3 */ unsigned int m_bDeletePendingVelocities : 1;
-            /* 0x0054:4 */ unsigned int m_bIsDamageable : 1;
-            /* 0x0054:5 */ unsigned int m_bIsDamageableInitialised : 1;
+            /* 0x0054:4 */ mutable unsigned int m_bIsDamageable : 1;
+            /* 0x0054:5 */ mutable unsigned int m_bIsDamageableInitialised : 1;
             /* 0x0054:6 */ unsigned int m_bHasBrain : 1;
             /* 0x0054:7 */ unsigned int m_bExternallyControlled : 1;
             /* 0x0054:8 */ unsigned int m_bHasHealthInstances : 1;
@@ -276,77 +276,6 @@ protected:
     static Asura_Hashed_List<Asura_ServerEntity_Container> s_xList;
 };
 
-// guess: Asura_Container_ServerFunctor_BlockLinkByActiveStatus: out-of-line functions in Asura_ServerEntity_Container.cpp (2)
-// pdbx: 0x1E8A6, 12 bytes, vtable 0x0196382C
-class Asura_Container_ServerFunctor_BlockLinkByActiveStatus : public Asura_Container_ServerFunctor_NonConst {
-public:
-    Asura_Container_ServerFunctor_BlockLinkByActiveStatus(bool bEntityActive);
-    virtual void Process(Asura_ServerContainerInstance *pxEntry);
-private:
-    /* 0x0008 */ bool m_bEntityActive;
-};
-
-// guess: Asura_Container_ServerFunctor_ForcedOffCounter: out-of-line functions in Asura_ServerEntity_Container.cpp (3)
-// pdbx: 0x1E85C, 12 bytes, vtable 0x0196303C
-class Asura_Container_ServerFunctor_ForcedOffCounter : public Asura_Container_ServerFunctor {
-public:
-    Asura_Container_ServerFunctor_ForcedOffCounter();
-    unsigned int GetCount() const;
-    virtual void Process(const Asura_ServerContainerInstance *pxEntry);
-private:
-    /* 0x0008 */ unsigned int m_uCount;
-};
-
-// guess: Asura_Container_ServerFunctor_IsDamageable: out-of-line functions in Asura_ServerEntity_Container.cpp (5)
-// pdbx: 0x1E886, 12 bytes, vtable 0x019630DC
-class Asura_Container_ServerFunctor_IsDamageable : public Asura_Container_ServerFunctor {
-public:
-    Asura_Container_ServerFunctor_IsDamageable();
-    bool IsDamageable() const;
-    virtual void Process(const Asura_ServerContainerInstance *pxEntry);
-    virtual void GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const;
-private:
-    void ProcessHealth(const Asura_ServerContainerInstance_Health *pxHealth);
-    /* 0x0008 */ bool m_bDamageable;
-};
-
-// guess: Asura_Container_ServerFunctor_RestoreHealth: out-of-line functions in Asura_ServerEntity_Container.cpp (6)
-// pdbx: 0x1E872, 12 bytes, vtable 0x019630A0
-class Asura_Container_ServerFunctor_RestoreHealth : public Asura_Container_ServerFunctor_NonConst {
-public:
-    Asura_Container_ServerFunctor_RestoreHealth();
-    bool HasDataChanged() const;
-    virtual void Process(Asura_ServerContainerInstance *pxEntry);
-    virtual void GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const;
-private:
-    void ProcessHealth(Asura_ServerContainerInstance_Health *pxHealth);
-    void ProcessCollection(Asura_ServerContainerInstance_Collection *pxCollection);
-    /* 0x0008 */ bool m_bDataChanged;
-};
-
-// guess: Asura_Container_ServerFunctor_UpdateStoredAnimTimers: out-of-line functions in Asura_ServerEntity_Container.cpp (5)
-// pdbx: 0x1E8BA, 12 bytes, vtable 0x019638D8
-class Asura_Container_ServerFunctor_UpdateStoredAnimTimers : public Asura_Container_ServerFunctor {
-public:
-    Asura_Container_ServerFunctor_UpdateStoredAnimTimers(const Asura_ClientEntity_Container *pxClient);
-    virtual ~Asura_Container_ServerFunctor_UpdateStoredAnimTimers();
-    virtual void Process(const Asura_ServerContainerInstance *pxEntry);
-    virtual void GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const;
-protected:
-    void ProcessMesh(const Asura_ServerContainerInstance_Mesh *pxEntry);
-    /* 0x0008 */ const Asura_ClientEntity_Container *m_pxClient;
-};
-
-// guess: Asura_Container_ServerFunctor_UpdateStoredConstraintData: out-of-line functions in Asura_ServerEntity_Container.cpp (3)
-// pdbx: 0x1E8CC, 12 bytes, vtable 0x019638E8
-class Asura_Container_ServerFunctor_UpdateStoredConstraintData : public Asura_Container_ServerFunctor {
-public:
-    Asura_Container_ServerFunctor_UpdateStoredConstraintData(const Asura_ClientEntity_Container *pxClient);
-    virtual void Process(const Asura_ServerContainerInstance *pxEntry);
-protected:
-    void ProcessConstraint(const Asura_ServerContainerInstance_BaseConstraint *pxServerInstance);
-    /* 0x0008 */ const Asura_ClientEntity_Container *m_pxClient;
-};
 
 
 
