@@ -23,19 +23,37 @@ enum Sniper2_Sound_Types {
     SNIPER2_NUM_SOUND_TYPES = 6
 };
 
-// pdbx: 0x24C05, 52 bytes, vtable 0x019D488C
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x019D488C
 class Sniper2_Sense_Hearing : public Axon_Sense<Sniper2_Knowledge> {
 public:
     typedef Axon_Sense<Sniper2_Knowledge> PARENT;
     Sniper2_Sense_Hearing(Sniper2_Knowledge_System *pxKnowledgeSystem);
     virtual ~Sniper2_Sense_Hearing();
-    virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint);
+    // match: 0x014C7650
+    virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint) {}
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     virtual void Update(const float fTimeslice);
-    virtual void PerFrameUpdate(const float fTimeslice); // vtable +0x1C
+    // match: 0x014C7690
+    virtual void PerFrameUpdate(const float fTimeslice) {} // vtable +0x1C
     virtual bool HandleMessage(const Asura_Message *pxMessage);
-    virtual void TargetingPrioritiesChanged(); // vtable +0x20
+    // match: 0x014C76D0
+    virtual void TargetingPrioritiesChanged() {} // vtable +0x20
     virtual Sniper2_Knowledge *FindExistingKnowledge(unsigned int uSourceGuid, unsigned int uSoundType, unsigned int uUniqueID); // vtable +0x24
     const Asura_List<Sniper2_Knowledge> *GetList() const;
     Asura_List<Sniper2_Knowledge> *GetList();

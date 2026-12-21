@@ -305,8 +305,8 @@ unsigned int Asura_DebugLineRender_LineSet::AddCross(const Asura_Vector_3 &xPosi
 
     return uNumLines;
 }
+
 // match: 0x00D55130
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_DebugLineRender_LineSet::AddCylinder
 unsigned int Asura_DebugLineRender_LineSet::AddCylinder(const Asura_Vector_3 &xPosition, const Asura_Quat &xOrientation, const float fRadius, const float fHeight, const unsigned int uARGB, const unsigned int uNumSegments)
 {

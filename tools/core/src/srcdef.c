@@ -8,14 +8,7 @@
 
 /* ---- code of a line: comments and preprocessor lines removed, literals blanked ------------------------------------ */
 
-typedef struct {
-    bool in_block; /* inside a block comment */
-    bool in_pp;    /* inside a preprocessor directive continued with `\` */
-} LexState;
-
-/* The line's code (allocated): comments become spaces, a string or character literal keeps its quotes with its
- * contents blanked, a preprocessor line is empty. */
-static char *line_code(const char *line, LexState *st) {
+char *srcdef_line_code(const char *line, SrcLex *st) {
     size_t n = strlen(line);
     char *out = xmalloc(n + 1);
     memset(out, ' ', n);
@@ -108,13 +101,13 @@ void srcscopes_build(const StrList *lines, SrcScopes *out) {
     VEC(u8) stack = {0};
     u32 tpl_depth = 0; /* class-template scopes on the stack */
     StrBuf head = {0};  /* code since the last `;`, `{` or `}` */
-    LexState st = {0};
+    SrcLex st = {0};
     int paren = 0;
     for (size_t li = 0; li < lines->len; li++) {
         u8 top = stack.len ? stack.data[stack.len - 1] : SCOPE_NAMESPACE;
         out->in_class[li] = top == SCOPE_CLASS || top == SCOPE_CLASS_TPL;
         out->in_class_tpl[li] = tpl_depth > 0;
-        char *code = line_code(lines->data[li], &st);
+        char *code = srcdef_line_code(lines->data[li], &st);
         for (const char *p = code; *p; p++) {
             char c = *p;
             if (c == '(') paren++;
@@ -163,14 +156,14 @@ void srcscopes_free(SrcScopes *s) {
 bool srcdef_find(const StrList *lines, const SrcScopes *scopes, size_t start, bool is_ctor, SrcDef *out) {
     memset(out, 0, sizeof *out);
     if (start >= lines->len) return false;
-    LexState st = {0};
+    SrcLex st = {0};
     int paren = 0, brace = 0;
     bool params_done = false; /* the parameter list after the name has closed */
     StrBuf head = {0};
     bool found = false;
     for (size_t i = start; i < lines->len && !found; i++) {
         if (!brace && !out->open_line && i > start && is_annotation_line(lines->data[i])) break;
-        char *code = line_code(lines->data[i], &st);
+        char *code = srcdef_line_code(lines->data[i], &st);
         bool stop = false;
         for (const char *p = code; *p && !stop; p++) {
             char c = *p;

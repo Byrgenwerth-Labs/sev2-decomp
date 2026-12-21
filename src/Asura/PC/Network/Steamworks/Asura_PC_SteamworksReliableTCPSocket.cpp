@@ -82,12 +82,12 @@ Asura_ReliableSocket_Client_Steamworks_TCP::Asura_ReliableSocket_Client_Steamwor
 {
     m_bRegisteredWithServer = false;
 }
-
 // match: 0x01419D90
 void Asura_ReliableSocket_Client_Steamworks_TCP::Update()
 {
     Asura_ReliableSocket_Client_TCP::Update();
-}// match: 0x01419DE0
+}
+// match: 0x01419DE0
 void Asura_ReliableSocket_Client_Steamworks_TCP::DisconnectCallbackOverride(Asura_ReliableConnectionID xConnectionID, ASURA_TCP_DISCONNECT_REASON eReason, void *pUserData)
 {
     Asura_ReliableSocket_Client_Steamworks_TCP *pxThis = static_cast<Asura_ReliableSocket_Client_Steamworks_TCP *>(pUserData);

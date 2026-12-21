@@ -12,6 +12,7 @@ template <typename T>
 class Asura_ResourceSetOverride {
     unsigned int m_uHash;
 public:
+    // match: 0x00C2D190
     Asura_ResourceSetOverride() {}
     Asura_ResourceSetOverride(const Asura_ResourceSetOverride &);
     Asura_ResourceSetOverride &operator=(const Asura_ResourceSetOverride &);
@@ -19,13 +20,13 @@ public:
     // match: 0x0120A7C0
     unsigned int GetHash() const { return m_uHash; }
 };
-
 template <typename T>
 class Asura_ResourceSetOverrideMap {
     typedef Asura_TemplateHashTree<Asura_ResourceSetOverride<T> > HashTree;
     Asura_TemplateHashTree<Asura_ResourceSetOverride<T> > m_xHashTree;
 public:
     Asura_ResourceSetOverrideMap() {}
+    // match: 0x00C2BB10
     ~Asura_ResourceSetOverrideMap() {}
     unsigned int GetOverride(unsigned int uHash) const;
     Asura_ResourceSetOverride<T> *GetOverrideEntry(unsigned int);
@@ -34,7 +35,6 @@ public:
     void CreateOverride(unsigned int uHashFrom, unsigned int uHashTo);
     void RemoveOverride(unsigned int);
 };
-
 template <typename T, int N>
 class Asura_ResourceSetWithOverride {
     typedef Asura_ResourceSet<T, unsigned int, N> ResourceSet;
@@ -65,7 +65,9 @@ public:
     void DisableOverrideMap(unsigned int);
     bool IsOverrideMapEnabled(unsigned int);
     void DisableAllOverrideMaps();
+    // match: 0x00C2B370
     Asura_ResourceSetOverrideMap<T> *AllocateOverrideMap(unsigned int uHash) { return m_xOverrideMaps.AddOrFindNode(uHash, NULL, true); }
+    // match: 0x00C2B3E0
     Asura_ResourceSetOverrideMap<T> *GetOverrideMapByHash(unsigned int uHash) { return m_xOverrideMaps.GetDataByHash(uHash, true); }
     void FreeOverrideMap(unsigned int);
     // match: 0x01207750
@@ -85,7 +87,6 @@ void Asura_ResourceSetOverride<T>::SetHash(const unsigned int uHash)
 {
     m_uHash = uHash;
 }
-
 // match: 0x0120A6D0
 template <typename T>
 unsigned int Asura_ResourceSetOverrideMap<T>::GetOverride(unsigned int uHash) const
@@ -103,7 +104,6 @@ void Asura_ResourceSetOverrideMap<T>::CreateOverride(unsigned int uHashFrom, uns
         pOverride->SetHash(uHashTo);
     }
 }
-
 // match: 0x0120A3F0
 template <typename T, int N>
 unsigned int Asura_ResourceSetWithOverride<T, N>::GetOverride(unsigned int uHash) const

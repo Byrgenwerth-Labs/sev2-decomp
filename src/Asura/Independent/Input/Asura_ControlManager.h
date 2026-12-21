@@ -32,6 +32,7 @@ public:
     static bool RemoveOverrideControls(Asura_ControlMap *pxControlMap);
     static const Asura_ControlMap *GetCurrentControlMap(const unsigned int uDefaultControlMapHash);
     static const Asura_ControlMap *GetCurrentOverrideControlMap();
+    // match: 0x00C13460
     static bool HasOverrideControls() { return !s_xOverrideControlMapStack.IsEmpty(); }
     typedef Asura_List<Asura_ControlMap> ControlMapStack;
     typedef Asura_TemplateHashTree<Asura_List<Asura_ControlMap> > StackTree;

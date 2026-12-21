@@ -16,7 +16,6 @@ template <typename T1, typename T2> class Asura_IteratorAdapter_KeyDataPair;
 template <typename T> class Asura_Iterator_RandomAccess;
 template <typename T1, typename T2, typename T3, typename T4> class Asura_Map_CompareKey;
 template <typename T1, typename T2> struct Asura_Pair_ReadFirst;
-
 // pdbx: class template (9 instances in PDB); trait-varying methods omitted
 template <typename T1, typename T2>
 class Asura_Collection_MultiMap : public Asura_Collection {
@@ -34,6 +33,7 @@ public:
     typedef Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> Iterator;
     typedef Asura_IteratorAdapter_KeyDataPair<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, const T2> ConstIterator;
     typedef Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > > SaveIterator;
+    // match: 0x0104C970
     Asura_Collection_MultiMap(Asura_CollectionHelper_Allocation *pxAllocator = 0) : Asura_Collection(NULL), m_xMyCollection(pxAllocator) {}
     // match: 0x00D05AA0
     Asura_Collection_MultiMap(const unsigned int uCapacity, Asura_CollectionHelper_Allocation *pxAllocator = 0) : Asura_Collection(NULL), m_xMyCollection(uCapacity, pxAllocator) {}
@@ -96,6 +96,7 @@ public:
         return xIterator;
     }
     Asura_IteratorAdapter_KeyDataPair<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, const T2> GetBegin() const;
+    // match: 0x017B87B0
     Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> GetEnd()
     {
         Iterator xIterator(m_xMyCollection.GetEnd());
@@ -106,7 +107,6 @@ protected:
     /* 0x0004 */ Asura_Collection_SortedVector<T1, Asura_Pair<T1, T2>, Asura_Map_CompareKey<Asura_Pair<T1, T2>, T1, Asura_Pair_ReadFirst<Asura_Pair<T1, T2>, T1>, Asura_GeneralPurposeFunctors::LessThan<T1> > > m_xMyCollection;
     // pdbx: omitted 10 method(s) with varying/trait-dependent signatures
 };
-
 // pdbx: class template (7 instances in PDB); trait-varying methods omitted
 template <typename T1, typename T2>
 class Asura_Collection_Map : public Asura_Collection {
@@ -159,6 +159,7 @@ public:
     bool IsEmpty() const { return m_xMyCollection.IsEmpty(); }
     bool IsFull() const { return m_xMyCollection.IsFull(); }
     Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> BeginIteration() { return m_xMyCollection.BeginIteration(); }
+    // match: 0x01048350
     Asura_IteratorAdapter_KeyDataPair<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, const T2> BeginIteration() const { return m_xMyCollection.BeginIteration(); }
     Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > > BeginSaveIteration() const;
     Asura_IteratorAdapter_KeyDataPair<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_Pair<T1, T2> > >, T2> GetBegin() { return m_xMyCollection.GetBegin(); }
@@ -169,7 +170,6 @@ protected:
     /* 0x0004 */ Asura_Collection_MultiMap<T1, T2> m_xMyCollection;
     // pdbx: omitted 6 method(s) with varying/trait-dependent signatures
 };
-
 // pdbx: class template (9 instances in PDB)
 template <typename T1, typename T2, typename T3, typename T4>
 class Asura_Map_CompareKey {

@@ -7,7 +7,7 @@ class Asura_Message;
 class Sniper2_ClientEntity_Vehicle;
 
 // guess: Sniper2_Truck_AnimationHandler: out-of-line functions in Sniper2_Truck_AnimationHandler.cpp (20)
-// pdbx: 0xDE86, 128 bytes, vtable 0x01A10C6C
+// vtable: 0x01A10C6C
 class Sniper2_Truck_AnimationHandler : public Sniper2_Vehicle_AnimationHandler {
 public:
     typedef Sniper2_Vehicle_AnimationHandler PARENT;

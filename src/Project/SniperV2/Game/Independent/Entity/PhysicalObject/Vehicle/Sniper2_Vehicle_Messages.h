@@ -86,11 +86,14 @@ public:
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
     static unsigned char GetNumFields();
     void SetMovementAngle(float);
-    float GetMovementAngle() const;
+    // match: 0x015F8270
+    float GetMovementAngle() const { return m_fMovementAngle; }
     void SetTargetTurnDirection(Asura_Vector_3 &);
-    const Asura_Vector_3 &GetTargetTurnDirection() const;
+    // match: 0x015F82B0
+    const Asura_Vector_3 &GetTargetTurnDirection() const { return m_xTargetTurnDirection; }
     void SetVelocity(Asura_Vector_3 &);
-    const Asura_Vector_3 &GetVelocity() const;
+    // match: 0x015F82F0
+    const Asura_Vector_3 &GetVelocity() const { return m_xVelocity; }
 private:
     /* 0x004C */ float m_fMovementAngle;
     /* 0x0050 */ Asura_Vector_3 m_xTargetTurnDirection;

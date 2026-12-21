@@ -43,6 +43,7 @@
 template<typename T, unsigned int uDefaultAlign = 0>
 class Asura_RingBuffer {
 public:
+    // match: 0x0108C9D0
     Asura_RingBuffer(unsigned int uCapacity, ASURA_ALIGN_ID uAlignment)
     {
 
@@ -58,7 +59,6 @@ public:
         }
     }
     Asura_RingBuffer(unsigned char *pucBuffer, unsigned int uCapacity, unsigned int uRead, unsigned int uFillCount, unsigned int uDataSize);
-
 
 
 
