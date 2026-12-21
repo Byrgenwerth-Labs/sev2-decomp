@@ -34,8 +34,8 @@
 #include "Animation/Asura_Hierarchy.h"
 #include "AI/Asura_AI_Navigation.h"
 #include "Core/Memory/Asura_Mem.h"
-
-
+#include "Core/Axon_Messages.h"
+#include "Entity/PhysicalObject/Asura_PhysicalObject_BrainInterface.h"
 
 
 
@@ -2329,5 +2329,103 @@ void Asura_ServerEntity_PhysicalObject::OnStatusChanged(Asura_Entity::Status xOl
 
             PARENT::OnStatusChanged(xOldStatus, xNewStatus);
         }
+    }
+}
+// match: 0x00E3AE70
+Axon_Brain *Asura_ServerEntity_PhysicalObject::CreateBrain()
+{
+    SetBrainInterface(new Asura_PhysicalObject_BrainInterface(*this));
+    if (GetBrainInterface()) {
+
+        return new Axon_Brain(*GetBrainInterface());
+    }
+    return NULL;
+}
+// match: 0x00E3B040
+void Asura_ServerEntity_PhysicalObject::DestroyBrain(Axon_Brain *pxBrain)
+{
+    delete pxBrain;
+}
+// match: 0x00E3B0F0
+void Asura_ServerEntity_PhysicalObject::CreateAndInitialiseBrain()
+{
+    ASURA_ASSERTF(!GetBrain(), "Asura_ServerEntity_PhysicalObject::CreateAndInitialiseBrain - we already have a brain. Guid %u", GetGuid());
+    if (GetBrain()) {
+
+        m_bHasBrain = true;
+
+    } else {
+
+        m_pxBrain = CreateBrain();
+        if (GetBrain()) {
+
+            m_bHasBrain = true;
+            GetBrain()->Initialise();
+
+        } else {
+
+            m_bHasBrain = false;
+        } }
+}
+// match: 0x00E3B280
+void Asura_ServerEntity_PhysicalObject::ShutdownAndDestroyBrain()
+{
+    if (GetBrain()) {
+
+        GetBrain()->Shutdown();
+        DestroyBrain(GetBrain());
+        m_pxBrain = NULL;
+    }
+    if (GetBrainInterface()) {
+
+        delete GetBrainInterface();
+        SetBrainInterface(NULL);
+    }
+    m_bHasBrain = false;
+}
+// match: 0x00E3B3D0
+void Asura_ServerEntity_PhysicalObject::SetBrainActive(const bool bActive)
+{
+    if (GetBrain()) {
+
+
+        Asura_Message xTempMessage;
+        Asura_Mem::Set(&xTempMessage, 0, sizeof(Asura_Message));
+        xTempMessage.SetToGuid(GetGuid());
+        xTempMessage.SetFromGuid(GetGuid());
+        xTempMessage.SetMsgID(static_cast<unsigned short>(bActive ? ASURA_MSG_ACTIVATE : ASURA_MSG_DEACTIVATE));
+        GetBrain()->DoHandleMessage(&xTempMessage);
+    }
+}
+// match: 0x00E3B5A0
+void Asura_ServerEntity_PhysicalObject::SetBrainPaused(const bool bPaused)
+{
+    if (GetBrain()) {
+
+        Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_AXON_SET_PAUSED, sizeof(Axon_Msg_Set_Paused), 0, NULL);
+        if (pxMessage) {
+
+            Axon_Msg_Set_Paused *pxData = static_cast<Axon_Msg_Set_Paused *>(pxMessage->GetData());
+            pxData->m_bPause = bPaused;
+            GetBrain()->DoHandleMessage(pxMessage);
+            Asura_Network::DestroyMessage(pxMessage);
+        }
+    }
+}
+// match: 0x00E3B660
+void Asura_ServerEntity_PhysicalObject::SetBBIndex(int iIndex)
+{
+    m_iBBIndex = iIndex;
+    ResetCollisionObject();
+}
+
+
+
+// match: 0x00E3B6C0
+void Asura_ServerEntity_PhysicalObject::ResetAllCollisionObjects()
+{
+    for (Asura_Hashed_List_It<Asura_ServerEntity_PhysicalObject> xIter(GetList(), true); !xIter.Done(); xIter.Next()) {
+
+        xIter.GetCurrent()->ResetCollisionObject();
     }
 }
