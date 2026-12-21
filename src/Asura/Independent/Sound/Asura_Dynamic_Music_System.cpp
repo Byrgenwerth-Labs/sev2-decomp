@@ -1198,7 +1198,7 @@ Asura_Dynamic_Music_ActiveTrack *Asura_Dynamic_Music_System::s_pxActiveTracks[NU
 // data: 0x01BE9794
 Asura_List<Asura_Dynamic_Music_Trigger_Data> Asura_Dynamic_Music_System::s_xTriggerDataList;
 // data: 0x01BE973C
-volatile Asura_Dynamic_Music_System::ResumeState Asura_Dynamic_Music_System::s_eResumeState = RESUME_STATE_NONE;
+Asura_Dynamic_Music_System::ResumeState Asura_Dynamic_Music_System::s_eResumeState = RESUME_STATE_NONE;
 // data: 0x01BE9740
 int Asura_Dynamic_Music_System::s_iPaused = 0;
 // data: 0x01BE9736
@@ -1422,11 +1422,11 @@ void Asura_Dynamic_Music_System::Update_LayerTransTrigger(const Asura_Dynamic_Mu
 
             s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->SetTrackData(pxTrackData);
 
-            for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
+            for (int i = 0; i < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; i++) {
 
 
 
-                s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->SetLayerVolume(iLayer, 0.0f);
+                s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->SetLayerVolume(i, 0.0f);
             }
         }
     }
@@ -1552,11 +1552,11 @@ void Asura_Dynamic_Music_System::Update_LayerTransTrigger(const Asura_Dynamic_Mu
 
 
                 const float fVolume = pxData->GetVolumeAtTime(s_pxCurrentTrigger->m_fTriggerTime, Asura_Dynamic_Music_Layer_Transition_Trigger_Data::TRACK_NEXT);
-                for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
+                for (int i = 0; i < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; i++) {
 
-                    if (!pxData->m_bMuteLayers[iLayer]) {
+                    if (!pxData->m_bMuteLayers[i]) {
 
-                        s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->SetLayerVolume(iLayer, fVolume);
+                        s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->SetLayerVolume(i, fVolume);
                     }
                 }
 
@@ -1574,11 +1574,11 @@ void Asura_Dynamic_Music_System::Update_LayerTransTrigger(const Asura_Dynamic_Mu
         if (s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->IsPlaying()) {
 
             const float fVolume = pxData->GetVolumeAtTime(s_pxCurrentTrigger->m_fTriggerTime, Asura_Dynamic_Music_Layer_Transition_Trigger_Data::TRACK_NEXT);
-            for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
+            for (int i = 0; i < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; i++) {
 
-                if (!pxData->m_bMuteLayers[iLayer]) {
+                if (!pxData->m_bMuteLayers[i]) {
 
-                    s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->SetLayerVolume(iLayer, fVolume);
+                    s_pxActiveTracks[ACTIVE_TRACK_SECONDARY]->SetLayerVolume(i, fVolume);
                 }
             }
         }
@@ -1670,13 +1670,13 @@ void Asura_Dynamic_Music_System::Update_PlayTrigger(const Asura_Dynamic_Music_Pl
             }
             s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->SetTrackData(pxTrackData);
 
-            for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
+            for (int i = 0; i < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; i++) {
 
-                if (pxData->m_bMuteLayers[iLayer]) {
+                if (pxData->m_bMuteLayers[i]) {
 
 
 
-                    s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->SetLayerVolume(iLayer, 0.0f);
+                    s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->SetLayerVolume(i, 0.0f);
                 }
             }
         }

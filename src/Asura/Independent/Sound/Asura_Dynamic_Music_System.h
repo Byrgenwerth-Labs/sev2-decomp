@@ -587,7 +587,7 @@ private:
     static Asura_Dynamic_Music_ActiveTrack *s_pxActiveTracks[2];
     static Asura_List<Asura_Dynamic_Music_Trigger_Data> s_xTriggerDataList;
     static float s_fMusicMixerVolume;
-    static volatile Asura_Dynamic_Music_System::ResumeState s_eResumeState;
+    static Asura_Dynamic_Music_System::ResumeState s_eResumeState;
     static int s_iPaused;
     static bool s_bInitialised;
 };
