@@ -136,7 +136,7 @@ Asura_Container_Create_Stream &Asura_Container_Create_Stream::operator<<(const A
     xStream << uUniqueID;
     xStream << xParam.m_uStateOverrideFlags;
 
-    for (unsigned int u = 0; u < 8u; ++u)
+    for (unsigned int u = 0; u < uASURA_MAX_NUM_CONTAINER_INPUTS; ++u)
     {
         xStream << xParam.m_auStateHash[u];
     }
@@ -154,7 +154,7 @@ Asura_Container_Create_Stream &Asura_Container_Create_Stream::operator>>(Asura_M
 
     xStream >> xParam.m_uStateOverrideFlags;
 
-    for (unsigned int u = 0; u < 8u; ++u)
+    for (unsigned int u = 0; u < uASURA_MAX_NUM_CONTAINER_INPUTS; ++u)
     {
         xStream >> xParam.m_auStateHash[u];
     }
@@ -367,7 +367,7 @@ void Asura_Message_Container_ClientUpdate::FillInInputState(const Asura_ServerEn
 
 
     Asura_Container_InputState_Index xIndex(xInputState, pxServer->GetContainerStateMachine());
-    for (unsigned int u = 0; u < 8u; ++u)
+    for (unsigned int u = 0; u < uASURA_MAX_NUM_CONTAINER_INPUTS; ++u)
     {
         const unsigned int uIndex = xIndex.GetStateIndex(u);
         ASURA_ASSERTF(uIndex <= 0xff, "Container state index is %u. Too big to compress!", uIndex);
@@ -404,7 +404,7 @@ void Asura_Message_Container_ClientUpdate::FillOutInputState(const Asura_ClientE
 
 
 
-    Asura_Container_InputState_Index xIndexInput(pxClient->GetNumInputs(), m_aucStateIndex, 8u);
+    Asura_Container_InputState_Index xIndexInput(pxClient->GetNumInputs(), m_aucStateIndex, uASURA_MAX_NUM_CONTAINER_INPUTS);
     xInputState.Set(xIndexInput, pxClient->GetContainerStateMachine());
 
 
@@ -442,7 +442,7 @@ void Asura_Message_Container_ClientUpdate::RegisterFields(unsigned short usMsgID
 
     unsigned char ucNumFields = Asura_Message_Container_ClientUpdate::GetNumFields();
 
-    Asura_NetMsg *pxNetMsg = new Asura_NetMsg(usMsgID, usEntityClassification, ucNumFields, 8);
+    Asura_NetMsg *pxNetMsg = new Asura_NetMsg(usMsgID, usEntityClassification, ucNumFields, sizeof(Asura_Message_Container_ClientUpdate));
     Asura_Message_Container_ClientUpdate::RegisterFields(pxNetMsg);
     pxNetMsg->EndRegistration();
 }
@@ -452,7 +452,7 @@ void Asura_Message_Container_ClientUpdate::RegisterFields(Asura_NetMsg *pxNetMsg
     Asura_Message_Container_ClientUpdate xDummy;
 
 
-    pxNetMsg->RegisterField("m_aucStateIndex", Asura_FieldType_uchar, reinterpret_cast<unsigned int>(&xDummy.m_aucStateIndex) - reinterpret_cast<unsigned int>(&xDummy), 8u, 8, Asura_Threshold_AnyChange, 0.0f); // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
+    pxNetMsg->RegisterField("m_aucStateIndex", Asura_FieldType_uchar, reinterpret_cast<unsigned int>(&xDummy.m_aucStateIndex) - reinterpret_cast<unsigned int>(&xDummy), 8u, 8, Asura_Threshold_AnyChange, 0.0f); // RULE-EXCEPTION: R4, the bytes subtract the two addresses at run time (lea, lea, sub); offsetof folds to a constant
 
 
 
@@ -533,7 +533,7 @@ void Asura_Message_Container_ClientUpdate_Extended1::RegisterFields(unsigned sho
 
     unsigned char ucNumFields = Asura_Message_Container_ClientUpdate_Extended1::GetNumFields();
 
-    Asura_NetMsg *pxNetMsg = new Asura_NetMsg(usMsgID, usEntityClassification, ucNumFields, 40);
+    Asura_NetMsg *pxNetMsg = new Asura_NetMsg(usMsgID, usEntityClassification, ucNumFields, sizeof(Asura_Message_Container_ClientUpdate_Extended1));
     Asura_Message_Container_ClientUpdate_Extended1::RegisterFields(pxNetMsg);
     pxNetMsg->EndRegistration();
 }
@@ -543,11 +543,11 @@ void Asura_Message_Container_ClientUpdate_Extended1::RegisterFields(Asura_NetMsg
     Asura_Message_Container_ClientUpdate_Extended1 xDummy;
     Asura_Message_Container_ClientUpdate::RegisterFields(pxNetMsg);
 
-    pxNetMsg->RegisterField("m_xPhysicsParam.m_xPosition", Asura_FieldType_CompressedPosition, reinterpret_cast<unsigned int>(&xDummy.m_xPhysicsParam.m_xPosition) - reinterpret_cast<unsigned int>(&xDummy), 96u, 1, Asura_Threshold_Magnitude, dbg_fAsura_Container_PositionThreshold); // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
+    pxNetMsg->RegisterField("m_xPhysicsParam.m_xPosition", Asura_FieldType_CompressedPosition, reinterpret_cast<unsigned int>(&xDummy.m_xPhysicsParam.m_xPosition) - reinterpret_cast<unsigned int>(&xDummy), 96u, 1, Asura_Threshold_Magnitude, dbg_fAsura_Container_PositionThreshold); // RULE-EXCEPTION: R4, the bytes subtract the two addresses at run time (lea, lea, sub); offsetof folds to a constant
 
-    pxNetMsg->RegisterField("m_xPhysicsParam.m_xOrient", Asura_FieldType_CompressedQuat, reinterpret_cast<unsigned int>(&xDummy.m_xPhysicsParam.m_xOrient) - reinterpret_cast<unsigned int>(&xDummy), 128u, 1, Asura_Threshold_Magnitude, dbg_fAsura_Container_OrientationThreshold); // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
+    pxNetMsg->RegisterField("m_xPhysicsParam.m_xOrient", Asura_FieldType_CompressedQuat, reinterpret_cast<unsigned int>(&xDummy.m_xPhysicsParam.m_xOrient) - reinterpret_cast<unsigned int>(&xDummy), 128u, 1, Asura_Threshold_Magnitude, dbg_fAsura_Container_OrientationThreshold); // RULE-EXCEPTION: R4, the bytes subtract the two addresses at run time (lea, lea, sub); offsetof folds to a constant
 
-    pxNetMsg->RegisterField("m_xPhysicsParam.m_uUniqueID", Asura_FieldType_ContainerUID, reinterpret_cast<unsigned int>(&xDummy.m_xPhysicsParam.m_uUniqueID) - reinterpret_cast<unsigned int>(&xDummy), 32u, 1, Asura_Threshold_AnyChange, 0.0f); // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
+    pxNetMsg->RegisterField("m_xPhysicsParam.m_uUniqueID", Asura_FieldType_ContainerUID, reinterpret_cast<unsigned int>(&xDummy.m_xPhysicsParam.m_uUniqueID) - reinterpret_cast<unsigned int>(&xDummy), 32u, 1, Asura_Threshold_AnyChange, 0.0f); // RULE-EXCEPTION: R4, the bytes subtract the two addresses at run time (lea, lea, sub); offsetof folds to a constant
 
 }
 
@@ -577,7 +577,7 @@ void Asura_Message_Container_ClientUpdate_Extended::FillIn(const Asura_ServerEnt
 
     if (m_uNumPhysicsParam > 0)
     {
-        Asura_Container_PhysicsParam *pxPhysicsData = &m_axPhysicsParam[0];
+        Asura_Container_PhysicsParam *pxPhysicsData = m_axPhysicsParam;
         pxServer->FillPhysicsParam(pxPhysicsData, m_uNumPhysicsParam);
     }
 }
@@ -623,7 +623,7 @@ void Asura_Message_Container_ClientUpdate_Extended::RegisterFields(unsigned shor
 
     unsigned char ucNumFields = Asura_Message_Container_ClientUpdate_Extended::GetNumFields();
 
-    Asura_NetMsg *pxNetMsg = new Asura_NetMsg(usMsgID, usEntityClassification, ucNumFields, 172);
+    Asura_NetMsg *pxNetMsg = new Asura_NetMsg(usMsgID, usEntityClassification, ucNumFields, sizeof(Asura_Message_Container_ClientUpdate_Extended));
     Asura_Message_Container_ClientUpdate_Extended::RegisterFields(pxNetMsg);
     pxNetMsg->EndRegistration();
 }
@@ -634,18 +634,18 @@ void Asura_Message_Container_ClientUpdate_Extended::RegisterFields(Asura_NetMsg 
     Asura_Message_Container_ClientUpdate::RegisterFields(pxNetMsg);
     const unsigned int uNumBits = Asura_Maths::GetCeilLog2(5u);
 
-    pxNetMsg->RegisterIntFieldBits("m_uNumPhysicsParam", Asura_FieldType_uint_bits, reinterpret_cast<unsigned int>(&xDummy.m_uNumPhysicsParam) - reinterpret_cast<unsigned int>(&xDummy), 32u, uNumBits, 1, Asura_Threshold_AnyChange); // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
+    pxNetMsg->RegisterIntFieldBits("m_uNumPhysicsParam", Asura_FieldType_uint_bits, reinterpret_cast<unsigned int>(&xDummy.m_uNumPhysicsParam) - reinterpret_cast<unsigned int>(&xDummy), 32u, uNumBits, 1, Asura_Threshold_AnyChange); // RULE-EXCEPTION: R4, the bytes subtract the two addresses at run time (lea, lea, sub); offsetof folds to a constant
 
 
     for (unsigned int u = 0; u < 5; ++u)
     {
 
-        pxNetMsg->RegisterField("m_axPhysicsParam[u].m_xPosition", Asura_FieldType_CompressedPositionOrZero, reinterpret_cast<unsigned int>(&xDummy.m_axPhysicsParam[u].m_xPosition) - reinterpret_cast<unsigned int>(&xDummy), 96u, 1, Asura_Threshold_Magnitude, dbg_fAsura_Container_PositionThreshold); // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
+        pxNetMsg->RegisterField("m_axPhysicsParam[u].m_xPosition", Asura_FieldType_CompressedPositionOrZero, reinterpret_cast<unsigned int>(&xDummy.m_axPhysicsParam[u].m_xPosition) - reinterpret_cast<unsigned int>(&xDummy), 96u, 1, Asura_Threshold_Magnitude, dbg_fAsura_Container_PositionThreshold); // RULE-EXCEPTION: R4, the bytes subtract the two addresses at run time (lea, lea, sub); offsetof folds to a constant
 
 
-        pxNetMsg->RegisterField("m_axPhysicsParam[u].m_xOrient", Asura_FieldType_CompressedQuatOrIdentity, reinterpret_cast<unsigned int>(&xDummy.m_axPhysicsParam[u].m_xOrient) - reinterpret_cast<unsigned int>(&xDummy), 128u, 1, Asura_Threshold_Magnitude, dbg_fAsura_Container_OrientationThreshold); // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
+        pxNetMsg->RegisterField("m_axPhysicsParam[u].m_xOrient", Asura_FieldType_CompressedQuatOrIdentity, reinterpret_cast<unsigned int>(&xDummy.m_axPhysicsParam[u].m_xOrient) - reinterpret_cast<unsigned int>(&xDummy), 128u, 1, Asura_Threshold_Magnitude, dbg_fAsura_Container_OrientationThreshold); // RULE-EXCEPTION: R4, the bytes subtract the two addresses at run time (lea, lea, sub); offsetof folds to a constant
 
 
-        pxNetMsg->RegisterField("m_axPhysicsParam[u].m_uUniqueID", Asura_FieldType_ContainerUID, reinterpret_cast<unsigned int>(&xDummy.m_axPhysicsParam[u].m_uUniqueID) - reinterpret_cast<unsigned int>(&xDummy), 32u, 1, Asura_Threshold_AnyChange, 0.0f); // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
+        pxNetMsg->RegisterField("m_axPhysicsParam[u].m_uUniqueID", Asura_FieldType_ContainerUID, reinterpret_cast<unsigned int>(&xDummy.m_axPhysicsParam[u].m_uUniqueID) - reinterpret_cast<unsigned int>(&xDummy), 32u, 1, Asura_Threshold_AnyChange, 0.0f); // RULE-EXCEPTION: R4, the bytes subtract the two addresses at run time (lea, lea, sub); offsetof folds to a constant
     }
 }

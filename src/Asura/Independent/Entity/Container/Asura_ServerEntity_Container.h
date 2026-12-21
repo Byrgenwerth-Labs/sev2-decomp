@@ -453,6 +453,6 @@ inline const Asura_Vector_3 &Asura_ServerEntity_Container::GetPFXCollisionPlaneN
 // match: 0x00EE9BF0
 inline const Asura_Vector_3 &Asura_ServerEntity_Container::GetPFXCollisionPlaneOffset() const { return m_xPFXCollisionPlaneOffset; }
 // match: 0x00EE9C30
-inline bool Asura_ServerEntity_Container::GetDisableShadows() const { return (m_uContainerFlags >> 9) & 1; }
+inline bool Asura_ServerEntity_Container::GetDisableShadows() const { return m_bDisableShadows; }
 // match: 0x00EE9C80
-inline bool Asura_ServerEntity_Container::GetDisableCSMShadows() const { return (m_uContainerFlags >> 10) & 1; }
+inline bool Asura_ServerEntity_Container::GetDisableCSMShadows() const { return m_bDisableCSMShadows; }

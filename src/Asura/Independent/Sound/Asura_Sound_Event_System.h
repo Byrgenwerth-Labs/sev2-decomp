@@ -9,7 +9,127 @@ class Asura_Tracking_Handle_List;
 class Asura_Vector_2;
 class Asura_Vector_3;
 
-// pdbx: 0x234D3, 1 bytes
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Asura_Sound_Event_System {
 public:
     static void Initialise();
@@ -40,6 +160,16 @@ public:
     static unsigned int GetNumActiveInstances(unsigned int uGroupID);
     static void StopOldestInstance(const unsigned int uGroupID);
     static void StopFarthestInstance(const unsigned int uGroupID);
+
+
+
+
+
+
+
+
+
+
     static void Debug_RenderEventList(const Asura_Vector_2 &xTopLeft, const Asura_Vector_2 &xBottomRight);
     static void Debug_GetActiveEvents(unsigned int &uActiveEvents, unsigned int &uMaxEvents);
     static void Debug_RenderEventDraw();
@@ -48,7 +178,13 @@ public:
     static float GetPosDelaySpeedOfSound() { return s_fPosDelaySpeedOfSound; }
     static void SetPosDelaySpeedOfSound(float);
     static bool IsRangeCulled(int iHandle);
-    static void SetSoundRegistryFunction(void (__cdecl *pfnFunction)(const unsigned int, const Asura_Vector_3 *, const unsigned int, const float), bool bIgnoresCulling);
+
+
+
+
+
+    // match: 0x0143AB80
+    static void SetSoundRegistryFunction(void (__cdecl *pfnFunction)(const unsigned int, const Asura_Vector_3 *, const unsigned int, const float), bool bIgnoresCulling) { s_pfnSoundRegistryFn = pfnFunction; s_bSoundRegistryIgnoresCulling = bIgnoresCulling; }
     static bool GetSoundRegistryFunctionDefined();
     static bool IsSphereInRange(const Asura_Vector_3 &xPosition, float fRadius);
 private:
@@ -74,15 +210,7 @@ private:
 };
 
 // guess: Asura_Sound_Event_Lookup: out-of-line functions in Asura_Sound_Event_System.cpp (1)
-// pdbx: 0x1C770, 1 bytes
 class Asura_Sound_Event_Lookup {
 public:
     static const Asura_Sound_Event *FindEvent_CalledByMacro(unsigned int uNameHash, bool bMissingEventHandledExternally);
 };
-
-// match: 0x0143AB80
-inline void Asura_Sound_Event_System::SetSoundRegistryFunction(void (__cdecl *pfnFunction)(const unsigned int, const Asura_Vector_3 *, const unsigned int, const float), bool bIgnoresCulling)
-{
-    Asura_Sound_Event_System::s_pfnSoundRegistryFn = pfnFunction;
-    Asura_Sound_Event_System::s_bSoundRegistryIgnoresCulling = bIgnoresCulling;
-}

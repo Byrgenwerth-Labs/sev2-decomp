@@ -20,9 +20,9 @@ class Asura_Message_Change_ConsoleVar;
 // vtable: 0x0194ABA8
 // vtable: 0x0194AC18
 class Asura_ClientEntity_ConsoleVar : public Asura_Entity_Client {
-public:
-
     typedef Asura_Entity_Client PARENT;
+
+public:
     Asura_ClientEntity_ConsoleVar(unsigned short usClassification, unsigned int uGuid);
 private:
     Asura_ClientEntity_ConsoleVar();
@@ -40,7 +40,7 @@ public:
         TYPE_FLOAT = 2,
     };
     Asura_ClientEntity_ConsoleVar::TYPE GetType() const;
-    void ChangeVarName(const char *szVarName, Asura_ClientEntity_ConsoleVar::TYPE eType);
+    void ChangeVarName(const char *szVarName, const Asura_ClientEntity_ConsoleVar::TYPE eType);
 
 
 

@@ -374,8 +374,8 @@ void Asura_StreamingBackgroundSound_System::Debug_RenderInfo(const Asura_Vector_
     Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMinorCol, "Desired Streams");
     Asura_Primitive_Render::DrawLineScreen(Asura_Vector_2(fDivStartX, fDivY), Asura_Vector_2(fDivEndX, fDivY), uMinorCol);
 
-    xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
-    xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
+    xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
+    xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
 
     for (int iDesired = 0; iDesired < 2; iDesired++)
     {
@@ -403,7 +403,7 @@ void Asura_StreamingBackgroundSound_System::Debug_RenderInfo(const Asura_Vector_
             }
 
 
-            xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
+            xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
             if (s_axDesiredSounds[iDesired].IsDefaultSound())
             {
                 Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "   Priority: N/A (default sound)");
@@ -416,27 +416,27 @@ void Asura_StreamingBackgroundSound_System::Debug_RenderInfo(const Asura_Vector_
         else
         {
             Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "%d) [None]", iDesired);
-            xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
+            xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
         }
-        xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
-        xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
+        xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
+        xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
     }
-    xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
+    xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
 
 
     fDivY = Asura_Primitive_Render::GetDebugFontHeight() * 1.2f + xPos.y;
     Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMinorCol, "Active Streams");
     Asura_Primitive_Render::DrawLineScreen(Asura_Vector_2(fDivStartX, fDivY), Asura_Vector_2(fDivEndX, fDivY), uMinorCol);
 
-    xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
-    xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
+    xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
+    xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
 
     for (int iActive = 0; iActive < 2; iActive++)
     {
         Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMinorCol, "Stream %d", iActive);
 
-        xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
-        xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
+        xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
+        xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
 
         if (s_apxActiveSounds[iActive] != NULL)
         {
@@ -461,7 +461,7 @@ void Asura_StreamingBackgroundSound_System::Debug_RenderInfo(const Asura_Vector_
                 Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "[Anti Sound]");
             }
 
-            xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
+            xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
 
             Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "Volume  : %.2f", s_apxActiveSounds[iActive]->GetFinalVolume());
 
@@ -475,7 +475,7 @@ void Asura_StreamingBackgroundSound_System::Debug_RenderInfo(const Asura_Vector_
 
             xPos.x = xTopLeft.x;
 
-            xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
+            xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
 
             switch (s_apxActiveSounds[iActive]->GetState())
             {
@@ -489,11 +489,11 @@ void Asura_StreamingBackgroundSound_System::Debug_RenderInfo(const Asura_Vector_
         else
         {
             Asura_Primitive_Render::DrawTextScreenAbs(xPos, uMajorCol, "[None]");
-            xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
-            xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
+            xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
+            xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
         }
-        xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
-        xPos.y = Asura_Primitive_Render::GetDebugFontHeight() + xPos.y;
+        xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
+        xPos.y += Asura_Primitive_Render::GetDebugFontHeight();
     }
 }
 
@@ -522,9 +522,9 @@ void Asura_StreamingBackgroundSound_System::TestVolumeTree()
         s_xVolumeTreeTestPos = xListenerPos;
 
         Asura_Bounding_Box xTestBox;
-        xTestBox.MaxX = s_xVolumeTreeTestPos.x; xTestBox.MinX = xTestBox.MaxX;
-        xTestBox.MaxY = s_xVolumeTreeTestPos.y; xTestBox.MinY = xTestBox.MaxY;
-        xTestBox.MaxZ = s_xVolumeTreeTestPos.z; xTestBox.MinZ = xTestBox.MaxZ;
+        xTestBox.MinX = xTestBox.MaxX = s_xVolumeTreeTestPos.x;
+        xTestBox.MinY = xTestBox.MaxY = s_xVolumeTreeTestPos.y;
+        xTestBox.MinZ = xTestBox.MaxZ = s_xVolumeTreeTestPos.z;
 
         s_pxVolumeTree->TestTree(xTestBox, VolumeTreeCallback);
     }
@@ -946,8 +946,8 @@ void Asura_StreamingBackgroundSound_System::HandleMessage(const Asura_Message *p
 
             if (pxSound != NULL)
             {
-                pxSound->m_uFlags = ~pxData->m_uFlagsToSet & pxSound->m_uFlags;
-                pxSound->m_uFlags = pxData->m_uFlags & pxData->m_uFlagsToSet | pxSound->m_uFlags;
+                pxSound->m_uFlags &= ~pxData->m_uFlagsToSet;
+                pxSound->m_uFlags |= pxData->m_uFlags & pxData->m_uFlagsToSet;
             }
         } break;
 
@@ -1079,29 +1079,29 @@ float Asura_Positional_SB_Sound::GetVolumeWeighting(const Asura_Vector_3 &xPosit
 
         if (xRotatedPosition.x > m_xInnerBox.MaxX)
         {
-            fVolume = (m_xOuterBox.MaxX - xRotatedPosition.x) / (m_xOuterBox.MaxX - m_xInnerBox.MaxX) * fVolume;
+            fVolume *= (m_xOuterBox.MaxX - xRotatedPosition.x) / (m_xOuterBox.MaxX - m_xInnerBox.MaxX);
         }
         else if (m_xInnerBox.MinX > xRotatedPosition.x)
         {
-            fVolume = (m_xOuterBox.MinX - xRotatedPosition.x) / (m_xOuterBox.MinX - m_xInnerBox.MinX) * fVolume;
+            fVolume *= (m_xOuterBox.MinX - xRotatedPosition.x) / (m_xOuterBox.MinX - m_xInnerBox.MinX);
         }
 
         if (xRotatedPosition.y > m_xInnerBox.MaxY)
         {
-            fVolume = (m_xOuterBox.MaxY - xRotatedPosition.y) / (m_xOuterBox.MaxY - m_xInnerBox.MaxY) * fVolume;
+            fVolume *= (m_xOuterBox.MaxY - xRotatedPosition.y) / (m_xOuterBox.MaxY - m_xInnerBox.MaxY);
         }
         else if (m_xInnerBox.MinY > xRotatedPosition.y)
         {
-            fVolume = (m_xOuterBox.MinY - xRotatedPosition.y) / (m_xOuterBox.MinY - m_xInnerBox.MinY) * fVolume;
+            fVolume *= (m_xOuterBox.MinY - xRotatedPosition.y) / (m_xOuterBox.MinY - m_xInnerBox.MinY);
         }
 
         if (xRotatedPosition.z > m_xInnerBox.MaxZ)
         {
-            fVolume = (m_xOuterBox.MaxZ - xRotatedPosition.z) / (m_xOuterBox.MaxZ - m_xInnerBox.MaxZ) * fVolume;
+            fVolume *= (m_xOuterBox.MaxZ - xRotatedPosition.z) / (m_xOuterBox.MaxZ - m_xInnerBox.MaxZ);
         }
         else if (m_xInnerBox.MinZ > xRotatedPosition.z)
         {
-            fVolume = (m_xOuterBox.MinZ - xRotatedPosition.z) / (m_xOuterBox.MinZ - m_xInnerBox.MinZ) * fVolume;
+            fVolume *= (m_xOuterBox.MinZ - xRotatedPosition.z) / (m_xOuterBox.MinZ - m_xInnerBox.MinZ);
         }
 
         return fVolume;
@@ -1238,12 +1238,12 @@ void Asura_StreamingBackgroundSound_System::SetDefaultPerLightSet(bool bDefaultP
 {
     if (bDefaultPerLightSet)
     {
-        s_uFlags = s_uFlags | 2;
-
-        return;
+        s_uFlags |= 2;
     }
-    s_uFlags = s_uFlags & ~2u;
-
+    else
+    {
+        s_uFlags &= ~2;
+    }
 }
 // match: 0x011CF670
 bool Asura_StreamingBackgroundSound_System::GetStopDuringMusic()
@@ -1255,12 +1255,12 @@ void Asura_StreamingBackgroundSound_System::SetStopDuringMusic(bool bStopDuringM
 {
     if (bStopDuringMusic)
     {
-        s_uFlags = s_uFlags | 1;
-
-        return;
+        s_uFlags |= 1;
     }
-    s_uFlags = s_uFlags & ~1u;
-
+    else
+    {
+        s_uFlags &= ~1;
+    }
 }
 
 
@@ -1538,7 +1538,7 @@ void Asura_Active_SB_Sound::Update()
             }
             else
             {
-                m_fCurrentVolume = m_fCurrentVolume - fMaxDelta;
+                m_fCurrentVolume -= fMaxDelta;
             }
 
             pxVoice->SetVolume(GetMixerChannelVolume() * m_fCurrentVolume);
@@ -1625,7 +1625,7 @@ void Asura_Active_SB_Sound::UpdateVolume()
 
         if (fVolume > 0.0f)
         {
-            fVolume = GetMixerChannelVolume() * fVolume;
+            fVolume *= GetMixerChannelVolume();
         }
 
 

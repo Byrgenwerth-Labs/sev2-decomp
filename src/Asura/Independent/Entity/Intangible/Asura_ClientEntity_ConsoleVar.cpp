@@ -1,4 +1,5 @@
 #include "Entity/Intangible/Asura_ClientEntity_ConsoleVar.h"
+#include "Entity/Asura_Entity_Classification.h"
 #include "Entity/Intangible/Asura_ServerEntity_ConsoleVar.h"
 #include "Entity/StaticMessages/ConsoleVars/Asura_Message_Change_ConsoleVar.h"
 #include "Core/Asura_HashedList.h"
@@ -6,8 +7,7 @@
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Network/Asura_Message.h"
 #include <float.h>
-
-
+#include <limits.h>
 
 
 
@@ -95,7 +95,7 @@ Asura_CommandConsole_VarRepository::Var::TYPE Asura_ClientEntity_ConsoleVar::Con
 Asura_ClientEntity_ConsoleVar::Asura_ClientEntity_ConsoleVar(unsigned short usClassification, unsigned int uGuid)
     : Asura_Entity(usClassification, uGuid), Asura_Entity_Client(usClassification, uGuid), m_szVarName(NULL), m_uVarNameHash(0u), m_bOwnsConsoleVar(false), m_eType(TYPE_INVALID), m_iData(0), m_uFlags(0u)
 {
-    Asura_ClientEntity_ConsoleVar::s_xList.AddToList(this, true);
+    s_xList.AddToList(this, true);
 }
 // match: 0x00DC28D0
 Asura_ClientEntity_ConsoleVar::~Asura_ClientEntity_ConsoleVar()
@@ -197,48 +197,48 @@ bool Asura_ClientEntity_ConsoleVar::RemoveOwnedVar(const wchar_t *wszVarName, As
         return false;
     }
 
-    {
-        Asura_Hashed_List_It<Asura_ClientEntity_ConsoleVar> xIt(Asura_ClientEntity_ConsoleVar::GetList(), true);
-        for (; !xIt.Done();
-             xIt.Next()) {
 
-            Asura_ClientEntity_ConsoleVar *pxCurrent = xIt.GetCurrent();
-            if (pxCurrent == NULL) continue;
+    for (Asura_Hashed_List_It<Asura_ClientEntity_ConsoleVar> xIt(GetList(), true);
+         !xIt.Done();
+         xIt.Next()) {
 
-
-
-            if (pxCurrent->m_uVarNameHash == uVarNameHash && pxCurrent->m_bOwnsConsoleVar && pxCurrent->m_eType != TYPE_INVALID) {
-
-
-                if (Asura_ClientEntity_ConsoleVar::ConvertType(pxCurrent->m_eType) != eType)
-
-
-                    ASURA_ASSERTF(0, "Type differs between code and tools, for console variable (%s).", szBuffer);
+        Asura_ClientEntity_ConsoleVar *pxCurrent = xIt.GetCurrent();
+        if (pxCurrent == NULL) continue;
 
 
 
-                Asura_CommandConsole_VarRepository::Var *pxVar = pxCurrent->GetVar();
-                if (pxVar != NULL) {
+        if (pxCurrent->m_uVarNameHash == uVarNameHash && pxCurrent->m_bOwnsConsoleVar && pxCurrent->m_eType != TYPE_INVALID) {
 
 
-                    if (Asura_CommandConsole_VarRepository::Remove(wszVarName, false)) {
+            if (ConvertType(pxCurrent->m_eType) != eType) {
 
 
-                        pxCurrent->m_bOwnsConsoleVar = false;
-                        return true;
-                    }
-                    else {
+                ASURA_ASSERTF(0, "Type differs between code and tools, for console variable (%s).", szBuffer);
+            }
 
-                        ASURA_ASSERTF(false, "Couldn't remove ConsoleVar %s, still owned.", wszVarName);
-                        return false;
-                    }
+
+            Asura_CommandConsole_VarRepository::Var *pxVar = pxCurrent->GetVar();
+            if (pxVar != NULL) {
+
+
+                if (Asura_CommandConsole_VarRepository::Remove(wszVarName, false)) {
+
+
+                    pxCurrent->m_bOwnsConsoleVar = false;
+                    return true;
                 }
+                else {
+
+                    ASURA_ASSERTF(false, "Couldn't remove ConsoleVar %s, still owned.", wszVarName);
+                    return false;
+                }
+            }
 
 
-                ASURA_ASSERT(0, "Couldn't find ConsoleVar entity's console variable.");
-                return false;
-            } }
+            ASURA_ASSERT(0, "Couldn't find ConsoleVar entity's console variable.");
+            return false;
         }
+    }
 
 
     return false;
@@ -253,8 +253,8 @@ bool Asura_ClientEntity_ConsoleVar::TransferConsoleVar(unsigned int uHash, int i
 {
     if (uHash != 0u) {
 
-        Asura_Hashed_List_It<Asura_ClientEntity_ConsoleVar> xIt(Asura_ClientEntity_ConsoleVar::GetList(), true);
-        for (; !xIt.Done();
+        for (Asura_Hashed_List_It<Asura_ClientEntity_ConsoleVar> xIt(GetList(), true);
+             !xIt.Done();
              xIt.Next()) {
 
             Asura_ClientEntity_ConsoleVar *pxCurrent = xIt.GetCurrent();
@@ -285,8 +285,8 @@ bool Asura_ClientEntity_ConsoleVar::TransferConsoleVar(unsigned int uHash, int i
 
                         pxVar->m_xData.piData = &pxCurrent->m_iData;
                         break;
-                    default:
                     case TYPE_FLOAT:
+                    default:
 
                         pxVar->m_xData.pfData = &pxCurrent->m_fData;
                         break;
@@ -294,9 +294,9 @@ bool Asura_ClientEntity_ConsoleVar::TransferConsoleVar(unsigned int uHash, int i
                 }
 
                 return true;
-            } }
+            }
         }
-
+    }
 
     return false;
 }
@@ -313,8 +313,8 @@ bool Asura_ClientEntity_ConsoleVar::GetNumberOfReferences(unsigned int uVarNameH
 
     if (uVarNameHash != 0u) {
 
-        Asura_Hashed_List_It<Asura_ClientEntity_ConsoleVar> xIt(Asura_ClientEntity_ConsoleVar::GetList(), true);
-        for (; !xIt.Done();
+        for (Asura_Hashed_List_It<Asura_ClientEntity_ConsoleVar> xIt(GetList(), true);
+             !xIt.Done();
              xIt.Next()) {
 
             Asura_ClientEntity_ConsoleVar *pxCurrent = xIt.GetCurrent();
@@ -322,14 +322,14 @@ bool Asura_ClientEntity_ConsoleVar::GetNumberOfReferences(unsigned int uVarNameH
 
             if (pxCurrent->m_uVarNameHash == uVarNameHash) {
 
-                iNumber = iNumber + 1;
+                iNumber++;
                 if (pxCurrent->m_bOwnsConsoleVar) {
 
                     bOwner = true;
                 }
-            } }
+            }
         }
-
+    }
 
     return bOwner;
 }
@@ -405,11 +405,11 @@ void Asura_ClientEntity_ConsoleVar::AddConsoleVar()
 
 
 
-            if (Asura_ClientEntity_ConsoleVar::ConvertType(pxVar->GetType()) != m_eType) {
+            if (ConvertType(pxVar->GetType()) != m_eType) {
 
 
 
-                m_eType = Asura_ClientEntity_ConsoleVar::ConvertType(pxVar->GetType());
+                m_eType = ConvertType(pxVar->GetType());
                 ASURA_ASSERTF(0, "Console variable (%s) already exists and has different type!", m_szVarName);
             }
 
@@ -419,20 +419,20 @@ void Asura_ClientEntity_ConsoleVar::AddConsoleVar()
 
 
             Asura_CommandConsole_VarRepository::Var::Data xData = GetDefaultData(m_eType);
-        wchar_t wszBuffer[256];
+            wchar_t wszBuffer[256];
 
-        Asura_PrintfToBfr(wszBuffer, L"%S", 256u, true, m_szVarName);
+            Asura_PrintfToBfr(wszBuffer, L"%S", 256u, true, m_szVarName);
 
-        Asura_CommandConsole::VarBase &xVar = Asura_CommandConsole_VarRepository::Add(wszBuffer, Asura_ClientEntity_ConsoleVar::ConvertType(m_eType), xData, Asura_CommandConsole::REMOVE_AT_SHUTDOWN, true);
+            Asura_CommandConsole::VarBase &xVar = Asura_CommandConsole_VarRepository::Add(wszBuffer, ConvertType(m_eType), xData, Asura_CommandConsole::REMOVE_AT_SHUTDOWN, true);
 
-        ASURA_ASSERT(xVar.IsValid(), "Failed to add console variable");
-        if (!xVar.IsValid()) {
+            ASURA_ASSERT(xVar.IsValid(), "Failed to add console variable");
+            if (!xVar.IsValid()) {
 
-            m_eType = TYPE_INVALID;
-        }
+                m_eType = TYPE_INVALID;
+            }
 
 
-        m_bOwnsConsoleVar = xVar.IsValid();
+            m_bOwnsConsoleVar = xVar.IsValid();
         }
     }
 }
@@ -455,8 +455,8 @@ Asura_CommandConsole_VarRepository::Var::Data Asura_ClientEntity_ConsoleVar::Get
     else if (eNewType == TYPE_INT) {
 
         xData.piData = &m_iData;
-        xData.iLowerLimit = 0x80000000;
-        xData.iUpperLimit = 0x7FFFFFFF;
+        xData.iLowerLimit = INT_MIN;
+        xData.iUpperLimit = INT_MAX;
         m_iData = 0;
     }
     else if (eNewType == TYPE_FLOAT) {
@@ -484,8 +484,8 @@ void Asura_ClientEntity_ConsoleVar::CopyValueToThis()
 
         return;
     }
-    Asura_CommandConsole_VarRepository::Var *pxVar;
-    pxVar = GetVar();
+
+    Asura_CommandConsole_VarRepository::Var *pxVar = GetVar();
     if (pxVar != NULL) {
 
 
@@ -515,7 +515,7 @@ void Asura_ClientEntity_ConsoleVar::CopyValueToThis()
 // match: 0x00DC3B20
 bool Asura_ClientEntity_ConsoleVar::HandleMessage(const Asura_Message *pxMessage)
 {
-    if (pxMessage != NULL && pxMessage->GetMsgID() == 88) {
+    if (pxMessage != NULL && pxMessage->GetMsgID() == ASURA_MSG_CHANGE_CONSOLEVAR) {
 
         const Asura_Message_Change_ConsoleVar *pxData = static_cast<const Asura_Message_Change_ConsoleVar *>(pxMessage->GetData());
         if (pxData != NULL) {
@@ -574,19 +574,19 @@ void Asura_ClientEntity_ConsoleVar::HandleMessage_Change(const Asura_Message_Cha
     switch (iOperation) {
     case Asura_Message_Change_ConsoleVar::FLAG_OPERATION_SET:
 
-        Asura_ClientEntity_ConsoleVar::DoSetOperation(pxVar, fData);
+        DoSetOperation(pxVar, fData);
         return;
     case Asura_Message_Change_ConsoleVar::FLAG_OPERATION_ADD:
 
-        Asura_ClientEntity_ConsoleVar::DoAddOperation(pxVar, fData);
+        DoAddOperation(pxVar, fData);
         return;
     case Asura_Message_Change_ConsoleVar::FLAG_OPERATION_MULTIPLY:
 
-        Asura_ClientEntity_ConsoleVar::DoMultiplyOperation(pxVar, fData);
+        DoMultiplyOperation(pxVar, fData);
         return;
     case Asura_Message_Change_ConsoleVar::FLAG_OPERATION_TOGGLE_BOOLEAN:
 
-        Asura_ClientEntity_ConsoleVar::DoToggleBoolean(pxVar);
+        DoToggleBoolean(pxVar);
         return;
     default:
 
@@ -676,7 +676,7 @@ void Asura_ClientEntity_ConsoleVar::DoSetOperation(Asura_CommandConsole_VarRepos
     if (pxVar == NULL) return;
 
 
-    switch (Asura_ClientEntity_ConsoleVar::ConvertType(pxVar->GetType())) {
+    switch (ConvertType(pxVar->GetType())) {
     default:
 
 
@@ -684,15 +684,15 @@ void Asura_ClientEntity_ConsoleVar::DoSetOperation(Asura_CommandConsole_VarRepos
         break;
     case TYPE_BOOLEAN:
 
-        Asura_ClientEntity_ConsoleVar::SetBoolean(pxVar, (fData == 0.0f) ? false : true);
+        SetBoolean(pxVar, (fData == 0.0f) ? false : true);
         break;
     case TYPE_INT:
 
-        Asura_ClientEntity_ConsoleVar::SetInteger(pxVar, Asura_Maths::FloatToInt_Near(fData));
+        SetInteger(pxVar, Asura_Maths::FloatToInt_Near(fData));
         break;
     case TYPE_FLOAT:
 
-        Asura_ClientEntity_ConsoleVar::SetFloat(pxVar, fData);
+        SetFloat(pxVar, fData);
         break;
     }
 }
@@ -705,7 +705,7 @@ void Asura_ClientEntity_ConsoleVar::DoAddOperation(Asura_CommandConsole_VarRepos
     if (pxVar == NULL) return;
 
 
-    switch (Asura_ClientEntity_ConsoleVar::ConvertType(pxVar->GetType())) {
+    switch (ConvertType(pxVar->GetType())) {
     default:
 
 
@@ -719,14 +719,14 @@ void Asura_ClientEntity_ConsoleVar::DoAddOperation(Asura_CommandConsole_VarRepos
     case TYPE_INT: {
 
         const int iOldValue = (pxVar->m_xData.uPtrVal != 0u) ? *pxVar->m_xData.piData : 0;
-        Asura_ClientEntity_ConsoleVar::SetInteger(pxVar, Asura_Maths::FloatToInt_Near(fData) + iOldValue);
+        SetInteger(pxVar, Asura_Maths::FloatToInt_Near(fData) + iOldValue);
 
         break;
     }
     case TYPE_FLOAT: {
 
         const float fOldValue = (pxVar->m_xData.uPtrVal != 0u) ? *pxVar->m_xData.pfData : 0.0f;
-        Asura_ClientEntity_ConsoleVar::SetFloat(pxVar, fOldValue + fData);
+        SetFloat(pxVar, fOldValue + fData);
         break;
     }
     }
@@ -740,7 +740,7 @@ void Asura_ClientEntity_ConsoleVar::DoMultiplyOperation(Asura_CommandConsole_Var
     if (pxVar == NULL) return;
 
 
-    switch (Asura_ClientEntity_ConsoleVar::ConvertType(pxVar->GetType())) {
+    switch (ConvertType(pxVar->GetType())) {
     default:
 
 
@@ -755,14 +755,14 @@ void Asura_ClientEntity_ConsoleVar::DoMultiplyOperation(Asura_CommandConsole_Var
 
 
         const int iOldValue = (pxVar->m_xData.uPtrVal != 0u) ? *pxVar->m_xData.piData : 0;
-        Asura_ClientEntity_ConsoleVar::SetInteger(pxVar, Asura_Maths::FloatToInt_Near(static_cast<float>(iOldValue) * fData));
+        SetInteger(pxVar, Asura_Maths::FloatToInt_Near(static_cast<float>(iOldValue) * fData));
 
         break;
     }
     case TYPE_FLOAT: {
 
         const float fOldValue = (pxVar->m_xData.uPtrVal != 0u) ? *pxVar->m_xData.pfData : 0.0f;
-        Asura_ClientEntity_ConsoleVar::SetFloat(pxVar, fOldValue * fData);
+        SetFloat(pxVar, fOldValue * fData);
         break;
     }
     }
@@ -776,7 +776,7 @@ void Asura_ClientEntity_ConsoleVar::DoToggleBoolean(Asura_CommandConsole_VarRepo
     if (pxVar == NULL) return;
 
 
-    switch (Asura_ClientEntity_ConsoleVar::ConvertType(pxVar->GetType())) {
+    switch (ConvertType(pxVar->GetType())) {
     default:
 
 
@@ -786,7 +786,7 @@ void Asura_ClientEntity_ConsoleVar::DoToggleBoolean(Asura_CommandConsole_VarRepo
 
 
         const bool bOldValue = (pxVar->m_xData.uPtrVal != 0u) ? *pxVar->m_xData.pbData : false;
-        Asura_ClientEntity_ConsoleVar::SetBoolean(pxVar, !bOldValue);
+        SetBoolean(pxVar, !bOldValue);
 
         break;
     }
@@ -794,7 +794,7 @@ void Asura_ClientEntity_ConsoleVar::DoToggleBoolean(Asura_CommandConsole_VarRepo
 
 
         const int iOldValue = (pxVar->m_xData.uPtrVal != 0u) ? *pxVar->m_xData.piData : 0;
-        Asura_ClientEntity_ConsoleVar::SetInteger(pxVar, iOldValue == 0);
+        SetInteger(pxVar, iOldValue == 0);
 
         break;
     }
@@ -802,7 +802,7 @@ void Asura_ClientEntity_ConsoleVar::DoToggleBoolean(Asura_CommandConsole_VarRepo
 
 
         const float fOldValue = (pxVar->m_xData.uPtrVal != 0u) ? *pxVar->m_xData.pfData : 0.0f;
-        Asura_ClientEntity_ConsoleVar::SetFloat(pxVar, (fOldValue == 0.0f) ? 1.0f : 0.0f);
+        SetFloat(pxVar, (fOldValue == 0.0f) ? 1.0f : 0.0f);
         break;
     }
     }
@@ -813,7 +813,7 @@ void Asura_ClientEntity_ConsoleVar::DoToggleBoolean(Asura_CommandConsole_VarRepo
 // match: 0x00DC4D20
 Asura_Entity *Asura_ClientEntity_ConsoleVar::CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream)
 {
-    Asura_ClientEntity_ConsoleVar *pxEntity = new Asura_ClientEntity_ConsoleVar(74, uGuid);
+    Asura_ClientEntity_ConsoleVar *pxEntity = new Asura_ClientEntity_ConsoleVar(AsuraEntityClass_ConsoleVar, uGuid);
     if (pxEntity != NULL) {
 
         pxEntity->ReadFromChunkStream(xStream);
@@ -844,7 +844,7 @@ void Asura_ClientEntity_ConsoleVar::ReadFromChunkStream(Asura_Chunk_Stream &xStr
 
         int iType = -1;
         xStream >> iType;
-        m_eType = static_cast<Asura_ClientEntity_ConsoleVar::TYPE>(iType);
+        m_eType = static_cast<TYPE>(iType);
 
 
         unsigned int uLength = 0u;
@@ -866,7 +866,7 @@ void Asura_ClientEntity_ConsoleVar::ReadFromChunkStream(Asura_Chunk_Stream &xStr
             xStream.Skip4BytePadding();
 
 
-            m_szVarName[uLength] = 0;
+            m_szVarName[uLength] = '\0';
 
             m_uVarNameHash = Asura_GetHashID(m_szVarName);
         }
