@@ -1207,7 +1207,7 @@ void Asura_NetMsg_System::ProcessSlaveUpdatePackage(const unsigned char *const p
             uRemainingBits = xUnpacker.Unpack(uNumBitsRemaining);
             AsuraAssert_CheckForInitialise();
             if (ucIgnore != g_ucAssertIgnoreCounter && uRemainingBits != 0u) {
-                if (Asura_AssertFired("c:\\sourcecode\\asura_root\\asura\\independent\\network\\asura_netmsg.cpp", 1107 + 116, "uRemainingBits == 0", "ProcessPacketOnClient read unexpected amount of data", &ucIgnore)) {
+                if (Asura_AssertFired("c:\\sourcecode\\asura_root\\asura\\independent\\network\\asura_netmsg.cpp", 1107 + 116, "uRemainingBits == 0", "ProcessPacketOnClient read unexpected amount of data", &ucIgnore)) { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
                 }
             }
         }
@@ -1249,7 +1249,7 @@ bool Asura_NetMsg_System::PackMessageData(const Asura_Message &xMsg, unsigned in
         if (pxNetMsg->GetDataSize() != xMsg.GetDataSize()) {
             bSetupOK = Asura_AssertfSetup("c:\\sourcecode\\asura_root\\asura\\independent\\network\\asura_netmsg.cpp", 1231 + 20, "pxNetMsg->GetDataSize() == xMsg.GetDataSize()", &ucIgnore);
             if (bSetupOK) {
-                if (Asura_AssertfFired("netmsg data size doesn't match asura message's - is msgID %s used for different payloads?", Asura_Network::GetMsgIDDesc(xMsg.GetMsgID()))) {
+                if (Asura_AssertfFired("netmsg data size doesn't match asura message's - is msgID %s used for different payloads?", Asura_Network::GetMsgIDDesc(xMsg.GetMsgID()))) { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
                 }
             }
         }
@@ -1734,16 +1734,16 @@ void Asura_NetMsg::RegisterField(const char *szDbgName, Asura_NetMsg_FieldType e
 
     AsuraAssert_CheckForInitialise();
     if (ucIgnore != g_ucAssertIgnoreCounter) {
-        if (m_ucNumFields) {
-        } else {
+        if (m_ucNumFields) { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
+        } else { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
         }
         if (!(uByteOffset == 0u)) {
             bSetupOK = Asura_AssertfSetup("c:\\sourcecode\\asura_root\\asura\\independent\\network\\asura_netmsg.cpp", 1649 + 96, "m_ucNumFields ? (m_axFields[m_ucNumFields-1].m_usByteOffset < uByteOffset) : (!uByteOffset)", &ucIgnore);
             if (bSetupOK) {
-                if (szDbgName != NULL) {
-                } else {
+                if (szDbgName != NULL) { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
+                } else { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
                 }
-                if (Asura_AssertfFired("field %s registered out-of-order", "N/A")) {
+                if (Asura_AssertfFired("field %s registered out-of-order", "N/A")) { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
                 }
             }
         }
@@ -1789,16 +1789,16 @@ void Asura_NetMsg::RegisterIntFieldBits(const char *szDbgName, Asura_NetMsg_Fiel
     uByteOffset = uByteOffset + Asura_NetMsg::s_uRegistrationBaseOffset;
     AsuraAssert_CheckForInitialise();
     if (ucIgnore != g_ucAssertIgnoreCounter) {
-        if (m_ucNumFields) {
-        } else {
+        if (m_ucNumFields) { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
+        } else { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
         }
         if (!(uByteOffset == 0u)) {
             bSetupOK = Asura_AssertfSetup("c:\\sourcecode\\asura_root\\asura\\independent\\network\\asura_netmsg.cpp", 1779 + 15, "m_ucNumFields ? (m_axFields[m_ucNumFields-1].m_usByteOffset < uByteOffset) : (!uByteOffset)", &ucIgnore);
             if (bSetupOK) {
-                if (szDbgName != NULL) {
-                } else {
+                if (szDbgName != NULL) { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
+                } else { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
                 }
-                if (Asura_AssertfFired("field %s registered out-of-order", "N/A")) {
+                if (Asura_AssertfFired("field %s registered out-of-order", "N/A")) { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
                 }
             }
         }
@@ -1837,16 +1837,16 @@ void Asura_NetMsg::RegisterBitfieldFieldBits(const char *szDbgName, Asura_NetMsg
     uByteOffset = uByteOffset + Asura_NetMsg::s_uRegistrationBaseOffset;
     AsuraAssert_CheckForInitialise();
     if (ucIgnore != g_ucAssertIgnoreCounter) {
-        if (m_ucNumFields) {
-        } else {
+        if (m_ucNumFields) { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
+        } else { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
         }
         if (!(uByteOffset == 0u)) {
             bSetupOK = Asura_AssertfSetup("c:\\sourcecode\\asura_root\\asura\\independent\\network\\asura_netmsg.cpp", 1827 + 15, "m_ucNumFields ? (m_axFields[m_ucNumFields-1].m_usByteOffset <= uByteOffset) : (!uByteOffset)", &ucIgnore);
             if (bSetupOK) {
-                if (szDbgName != NULL) {
-                } else {
+                if (szDbgName != NULL) { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
+                } else { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
                 }
-                if (Asura_AssertfFired("field %s registered out-of-order", "N/A")) {
+                if (Asura_AssertfFired("field %s registered out-of-order", "N/A")) { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
                 }
             }
         }
@@ -1903,16 +1903,16 @@ void Asura_NetMsg::RegisterUnicodeStringField(const char *szDbgName, Asura_NetMs
     uByteOffset = uByteOffset + Asura_NetMsg::s_uRegistrationBaseOffset;
     AsuraAssert_CheckForInitialise();
     if (ucIgnore != g_ucAssertIgnoreCounter) {
-        if (m_ucNumFields) {
-        } else {
+        if (m_ucNumFields) { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
+        } else { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
         }
         if (!(uByteOffset == 0u)) {
             bSetupOK = Asura_AssertfSetup("c:\\sourcecode\\asura_root\\asura\\independent\\network\\asura_netmsg.cpp", 1893 + 16, "m_ucNumFields ? (m_axFields[m_ucNumFields-1].m_usByteOffset < uByteOffset) : (!uByteOffset)", &ucIgnore);
             if (bSetupOK) {
-                if (szDbgName != NULL) {
-                } else {
+                if (szDbgName != NULL) { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
+                } else { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
                 }
-                if (Asura_AssertfFired("field %s registered out-of-order", "N/A")) {
+                if (Asura_AssertfFired("field %s registered out-of-order", "N/A")) { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
                 }
             }
         }
@@ -1951,16 +1951,16 @@ void Asura_NetMsg::RegisterFloatFieldBits(const char *szDbgName, Asura_NetMsg_Fi
     uByteOffset = uByteOffset + Asura_NetMsg::s_uRegistrationBaseOffset;
     AsuraAssert_CheckForInitialise();
     if (ucIgnore != g_ucAssertIgnoreCounter) {
-        if (m_ucNumFields) {
-        } else {
+        if (m_ucNumFields) { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
+        } else { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
         }
         if (!(uByteOffset == 0u)) {
             bSetupOK = Asura_AssertfSetup("c:\\sourcecode\\asura_root\\asura\\independent\\network\\asura_netmsg.cpp", 1939 + 17, "m_ucNumFields ? (m_axFields[m_ucNumFields-1].m_usByteOffset < uByteOffset) : (!uByteOffset)", &ucIgnore);
             if (bSetupOK) {
-                if (szDbgName != NULL) {
-                } else {
+                if (szDbgName != NULL) { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
+                } else { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
                 }
-                if (Asura_AssertfFired("field %s registered out-of-order", "N/A")) {
+                if (Asura_AssertfFired("field %s registered out-of-order", "N/A")) { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
                 }
             }
         }
@@ -2204,8 +2204,8 @@ void Asura_NetMsg::UnregisterAll() {
     while (!xIterator.Done()) {
         pxMsgToDelete = xIterator.GetCurrent();
         xIterator.Next();
-        if (pxMsgToDelete != NULL) {
-        } else {
+        if (pxMsgToDelete != NULL) { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
+        } else { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
         }
     }
 }
@@ -2224,41 +2224,41 @@ void Asura_NetMsg_Field::AddDataToMessage(const unsigned char *pucCurValue, Asur
     case Asura_FieldType_short:
     case Asura_FieldType_ushort:
     {
-        xRecipients.AddBits(*reinterpret_cast<const unsigned short *>(pucCurValue), 16);
+        xRecipients.AddBits(*reinterpret_cast<const unsigned short *>(pucCurValue), 16); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         break;
     }
     case Asura_FieldType_int:
     case Asura_FieldType_uint:
     case Asura_FieldType_float:
     {
-        xRecipients.AddBits(*reinterpret_cast<const unsigned int *>(pucCurValue), 32);
+        xRecipients.AddBits(*reinterpret_cast<const unsigned int *>(pucCurValue), 32); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         break;
     }
     case Asura_FieldType_vector2:
     {
-        xRecipients.AddBits(reinterpret_cast<const unsigned int *>(pucCurValue)[0], 32);
-        xRecipients.AddBits(reinterpret_cast<const unsigned int *>(pucCurValue)[1], 32);
+        xRecipients.AddBits(reinterpret_cast<const unsigned int *>(pucCurValue)[0], 32); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+        xRecipients.AddBits(reinterpret_cast<const unsigned int *>(pucCurValue)[1], 32); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         break;
     }
     case Asura_FieldType_vector3:
     case Asura_FieldType_euler3:
     {
-        xRecipients.AddBits(reinterpret_cast<const unsigned int *>(pucCurValue)[0], 32);
-        xRecipients.AddBits(reinterpret_cast<const unsigned int *>(pucCurValue)[1], 32);
-        xRecipients.AddBits(reinterpret_cast<const unsigned int *>(pucCurValue)[2], 32);
+        xRecipients.AddBits(reinterpret_cast<const unsigned int *>(pucCurValue)[0], 32); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+        xRecipients.AddBits(reinterpret_cast<const unsigned int *>(pucCurValue)[1], 32); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+        xRecipients.AddBits(reinterpret_cast<const unsigned int *>(pucCurValue)[2], 32); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         break;
     }
     case Asura_FieldType_quat:
     {
-        xRecipients.AddBits(reinterpret_cast<const unsigned int *>(pucCurValue)[0], 32);
-        xRecipients.AddBits(reinterpret_cast<const unsigned int *>(pucCurValue)[1], 32);
-        xRecipients.AddBits(reinterpret_cast<const unsigned int *>(pucCurValue)[2], 32);
-        xRecipients.AddBits(reinterpret_cast<const unsigned int *>(pucCurValue)[3], 32);
+        xRecipients.AddBits(reinterpret_cast<const unsigned int *>(pucCurValue)[0], 32); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+        xRecipients.AddBits(reinterpret_cast<const unsigned int *>(pucCurValue)[1], 32); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+        xRecipients.AddBits(reinterpret_cast<const unsigned int *>(pucCurValue)[2], 32); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+        xRecipients.AddBits(reinterpret_cast<const unsigned int *>(pucCurValue)[3], 32); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         break;
     }
     case Asura_FieldType_UprightQuat:
     {
-        const Asura_Quat &xCur = *reinterpret_cast<const Asura_Quat *>(pucCurValue);
+        const Asura_Quat &xCur = *reinterpret_cast<const Asura_Quat *>(pucCurValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         ASURA_ASSERT(Asura_Maths::Abs(xCur.x) < 1e-6f && Asura_Maths::Abs(xCur.z) < 1e-6f, "not an upright quat");
         Asura_NetMsg_UprightQuatData xData;
 
@@ -2279,7 +2279,7 @@ void Asura_NetMsg_Field::AddDataToMessage(const unsigned char *pucCurValue, Asur
 
     case Asura_FieldType_CompressedQuat:
     {
-        const Asura_Quat &xCur = *reinterpret_cast<const Asura_Quat *>(pucCurValue);
+        const Asura_Quat &xCur = *reinterpret_cast<const Asura_Quat *>(pucCurValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
 
         Asura_Comp_Quat_Fast xData;
         xData.FromQuat(xCur);
@@ -2295,7 +2295,7 @@ void Asura_NetMsg_Field::AddDataToMessage(const unsigned char *pucCurValue, Asur
 
     case Asura_FieldType_CompressedQuatOrIdentity:
     {
-        const Asura_Quat &xCur = *reinterpret_cast<const Asura_Quat *>(pucCurValue);
+        const Asura_Quat &xCur = *reinterpret_cast<const Asura_Quat *>(pucCurValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         if (xCur == Asura_Maths::IdentityQuat)
         {
 
@@ -2322,7 +2322,7 @@ void Asura_NetMsg_Field::AddDataToMessage(const unsigned char *pucCurValue, Asur
 
     case Asura_FieldType_CompressedPosition:
     {
-        const Asura_Vector_3 &xCur = *reinterpret_cast<const Asura_Vector_3 *>(pucCurValue);
+        const Asura_Vector_3 &xCur = *reinterpret_cast<const Asura_Vector_3 *>(pucCurValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         static unsigned int uCompX, uCompY;
         static unsigned int uCompZ;
         Asura_NetMsg_CompressedPositions::FromVector(xCur, uCompX, uCompY, uCompZ);
@@ -2336,7 +2336,7 @@ void Asura_NetMsg_Field::AddDataToMessage(const unsigned char *pucCurValue, Asur
 
     case Asura_FieldType_CompressedPositionOrZero:
     {
-        const Asura_Vector_3 &xCur = *reinterpret_cast<const Asura_Vector_3 *>(pucCurValue);
+        const Asura_Vector_3 &xCur = *reinterpret_cast<const Asura_Vector_3 *>(pucCurValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         if (xCur == Asura_Maths::ZeroVector3)
         {
 
@@ -2370,7 +2370,7 @@ void Asura_NetMsg_Field::AddDataToMessage(const unsigned char *pucCurValue, Asur
         else
         {
             ASURA_ASSERT(m_ucFieldDataSourceSizeInBits == 32, "only expecting 8 or 32-bit fields for this");
-            uData = *reinterpret_cast<const unsigned int *>(pucCurValue);
+            uData = *reinterpret_cast<const unsigned int *>(pucCurValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         }
 
         ASURA_ASSERTF(uData < u_int(1<<m_ucFieldDataSendSizeInBits), "value %u (0x%x) out of range for %u bits (%s)", uData, uData, m_ucFieldDataSendSizeInBits, GetName());
@@ -2381,7 +2381,7 @@ void Asura_NetMsg_Field::AddDataToMessage(const unsigned char *pucCurValue, Asur
     case Asura_FieldType_uint_Bitfield:
     {
 
-        const unsigned int uSourceData = *reinterpret_cast<const unsigned int *>(pucCurValue);
+        const unsigned int uSourceData = *reinterpret_cast<const unsigned int *>(pucCurValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         unsigned int uFields = 0;
         unsigned int uBitOffset = m_ucBitOffset;
         const unsigned int uEndOffset = m_ucBitOffset + m_ucFieldDataSendSizeInBits;
@@ -2435,7 +2435,7 @@ void Asura_NetMsg_Field::AddDataToMessage(const unsigned char *pucCurValue, Asur
     case Asura_FieldType_UnicodeString:
     {
 
-        const unsigned short *wszString = reinterpret_cast<const unsigned short *>(pucCurValue);
+        const unsigned short *wszString = reinterpret_cast<const unsigned short *>(pucCurValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         const unsigned short *wszString2 = wszString;
         unsigned int uLen = 0;
         unsigned int uMaxBitsCode = 0;
@@ -2479,7 +2479,7 @@ void Asura_NetMsg_Field::AddDataToMessage(const unsigned char *pucCurValue, Asur
 
     case Asura_FieldType_CompressedFloat:
     {
-        const float fCurValue = *reinterpret_cast<const float *>(pucCurValue);
+        const float fCurValue = *reinterpret_cast<const float *>(pucCurValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         float fScaledCurValue = fCurValue;
         ASURA_ASSERT(fScaledCurValue >= m_fMinValue && fScaledCurValue <= m_fMaxValue, "float value out of range");
         fScaledCurValue = Asura_Maths::ClampToRange<float>(fScaledCurValue, m_fMinValue, m_fMaxValue);
@@ -2500,13 +2500,13 @@ void Asura_NetMsg_Field::AddDataToMessage(const unsigned char *pucCurValue, Asur
     }
     case Asura_FieldType_Guid:
     {
-        const unsigned int uGuid = *reinterpret_cast<const unsigned int *>(pucCurValue);
+        const unsigned int uGuid = *reinterpret_cast<const unsigned int *>(pucCurValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         xRecipients.AddGuid(uGuid);
         break;
     }
     case Asura_FieldType_ContainerUID:
     {
-        const unsigned int uUniqueID = *reinterpret_cast<const unsigned int *>(pucCurValue);
+        const unsigned int uUniqueID = *reinterpret_cast<const unsigned int *>(pucCurValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         xRecipients.AddContainerUniqueID(uUniqueID);
         break;
     }
@@ -2622,8 +2622,8 @@ bool Asura_NetMsg_Field::HasIntegerChanged(const unsigned char *pucCurrentValue,
 
     if (uBytes == 4)
     {
-        uCur = *reinterpret_cast<const unsigned int *>(pucCurrentValue);
-        uLast = *reinterpret_cast<const unsigned int *>(pucLastSentValue);
+        uCur = *reinterpret_cast<const unsigned int *>(pucCurrentValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+        uLast = *reinterpret_cast<const unsigned int *>(pucLastSentValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
     }
     else if (uBytes == 1)
     {
@@ -2632,8 +2632,8 @@ bool Asura_NetMsg_Field::HasIntegerChanged(const unsigned char *pucCurrentValue,
     }
     else if (uBytes == 2)
     {
-        uCur = *reinterpret_cast<const unsigned short *>(pucCurrentValue);
-        uLast = *reinterpret_cast<const unsigned short *>(pucLastSentValue);
+        uCur = *reinterpret_cast<const unsigned short *>(pucCurrentValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+        uLast = *reinterpret_cast<const unsigned short *>(pucLastSentValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
     }
     else
     {
@@ -2660,7 +2660,7 @@ bool Asura_NetMsg_Field::HasIntegerChanged(const unsigned char *pucCurrentValue,
         }
     }
     else if (m_ucThresholdType == Asura_Threshold_ConstantValue || m_ucThresholdType == Asura_Threshold_NeverSent)
-    {
+    { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
 
     }
 
@@ -2671,7 +2671,7 @@ bool Asura_NetMsg_Field::HasIntegerChanged(const unsigned char *pucCurrentValue,
     {
         if (uBytes == 4)
         {
-            *reinterpret_cast<unsigned int *>(pucLastSentValue) = uCur;
+            *reinterpret_cast<unsigned int *>(pucLastSentValue) = uCur; // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         }
         else if (uBytes == 1)
         {
@@ -2679,7 +2679,7 @@ bool Asura_NetMsg_Field::HasIntegerChanged(const unsigned char *pucCurrentValue,
         }
         else if (uBytes == 2)
         {
-            *reinterpret_cast<unsigned short *>(pucLastSentValue) = *reinterpret_cast<const unsigned short *>(pucCurrentValue);
+            *reinterpret_cast<unsigned short *>(pucLastSentValue) = *reinterpret_cast<const unsigned short *>(pucCurrentValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         }
     }
 
@@ -2699,8 +2699,8 @@ bool Asura_NetMsg_Field::HasBitfieldChanged(const unsigned char *pucCurValue, un
     uMask <<= m_ucBitOffset;
 
 
-    const unsigned int uMaskedData = *reinterpret_cast<const unsigned int *>(pucCurValue) & uMask;
-    const unsigned int uMaskedLast = *reinterpret_cast<const unsigned int *>(pucLastSentValue) & uMask;
+    const unsigned int uMaskedData = *reinterpret_cast<const unsigned int *>(pucCurValue) & uMask; // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+    const unsigned int uMaskedLast = *reinterpret_cast<const unsigned int *>(pucLastSentValue) & uMask; // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
 
 
 
@@ -2738,8 +2738,8 @@ bool Asura_NetMsg_Field::HasBitfieldChanged(const unsigned char *pucCurValue, un
     if (bChanged && bReplaceLastValue)
     {
 
-        *reinterpret_cast<unsigned int *>(pucLastSentValue) &= ~uMask;
-        *reinterpret_cast<unsigned int *>(pucLastSentValue) |= uMaskedData;
+        *reinterpret_cast<unsigned int *>(pucLastSentValue) &= ~uMask; // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+        *reinterpret_cast<unsigned int *>(pucLastSentValue) |= uMaskedData; // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
     }
     return bChanged;
 }
@@ -2753,8 +2753,8 @@ bool Asura_NetMsg_Field::HasStringChanged(const unsigned char *pucCurValue, unsi
     {
     case Asura_Threshold_AnyChange:
     {
-        const wchar_t *pwcCur = reinterpret_cast<const wchar_t *>(pucCurValue);
-        const wchar_t *pwcPrev = reinterpret_cast<const wchar_t *>(pucLastSentValue);
+        const wchar_t *pwcCur = reinterpret_cast<const wchar_t *>(pucCurValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+        const wchar_t *pwcPrev = reinterpret_cast<const wchar_t *>(pucLastSentValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         bChanged = wcscmp(pwcCur, pwcPrev) != 0;
         break;
     }
@@ -2780,8 +2780,8 @@ bool Asura_NetMsg_Field::HasStringChanged(const unsigned char *pucCurValue, unsi
 // Asura_NetMsg_Field::HasFloatChanged
 bool Asura_NetMsg_Field::HasFloatChanged(const unsigned char *pucCurrentValue, unsigned char *pucLastSentValue, bool bReplaceLastValue) const
 {
-    const float fCur = *reinterpret_cast<const float *>(pucCurrentValue);
-    const float fLast = *reinterpret_cast<const float *>(pucLastSentValue);
+    const float fCur = *reinterpret_cast<const float *>(pucCurrentValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+    const float fLast = *reinterpret_cast<const float *>(pucLastSentValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
 
     bool bChanged = false;
 
@@ -2807,7 +2807,7 @@ bool Asura_NetMsg_Field::HasFloatChanged(const unsigned char *pucCurrentValue, u
         }
     }
     else if (m_ucThresholdType == Asura_Threshold_ConstantValue || m_ucThresholdType == Asura_Threshold_NeverSent)
-    {
+    { // RULE-EXCEPTION: R17, target emits this branch (compiled-out body)
 
     }
 
@@ -2816,7 +2816,7 @@ bool Asura_NetMsg_Field::HasFloatChanged(const unsigned char *pucCurrentValue, u
 
     if (bChanged && bReplaceLastValue)
     {
-        *reinterpret_cast<float *>(pucLastSentValue) = fCur;
+        *reinterpret_cast<float *>(pucLastSentValue) = fCur; // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
     }
     return bChanged;
 }
@@ -2824,8 +2824,8 @@ bool Asura_NetMsg_Field::HasFloatChanged(const unsigned char *pucCurrentValue, u
 // Asura_NetMsg_Field::HasVector3Changed
 bool Asura_NetMsg_Field::HasVector3Changed(const unsigned char *pucCurrentValue, unsigned char *pucLastSentValue, bool bReplaceLastValue) const
 {
-    const Asura_Vector_3 &xCur = *reinterpret_cast<const Asura_Vector_3 *>(pucCurrentValue);
-    const Asura_Vector_3 &xLast = *reinterpret_cast<const Asura_Vector_3 *>(pucLastSentValue);
+    const Asura_Vector_3 &xCur = *reinterpret_cast<const Asura_Vector_3 *>(pucCurrentValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+    const Asura_Vector_3 &xLast = *reinterpret_cast<const Asura_Vector_3 *>(pucLastSentValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
 
     bool bChanged = false;
     if (m_ucThresholdType == Asura_Threshold_AnyChange)
@@ -2850,7 +2850,7 @@ bool Asura_NetMsg_Field::HasVector3Changed(const unsigned char *pucCurrentValue,
 
     if (bChanged && bReplaceLastValue)
     {
-        Asura_Vector_3 *pxLast = reinterpret_cast<Asura_Vector_3 *>(pucLastSentValue);
+        Asura_Vector_3 *pxLast = reinterpret_cast<Asura_Vector_3 *>(pucLastSentValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         *pxLast = xCur;
     }
     return bChanged;
@@ -2859,8 +2859,8 @@ bool Asura_NetMsg_Field::HasVector3Changed(const unsigned char *pucCurrentValue,
 // Asura_NetMsg_Field::HasVector2Changed
 bool Asura_NetMsg_Field::HasVector2Changed(const unsigned char *pucCurrentValue, unsigned char *pucLastSentValue, bool bReplaceLastValue) const
 {
-    const Asura_Vector_2 &xCur = *reinterpret_cast<const Asura_Vector_2 *>(pucCurrentValue);
-    const Asura_Vector_2 &xLast = *reinterpret_cast<const Asura_Vector_2 *>(pucLastSentValue);
+    const Asura_Vector_2 &xCur = *reinterpret_cast<const Asura_Vector_2 *>(pucCurrentValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+    const Asura_Vector_2 &xLast = *reinterpret_cast<const Asura_Vector_2 *>(pucLastSentValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
 
     bool bChanged = false;
 
@@ -2871,7 +2871,7 @@ bool Asura_NetMsg_Field::HasVector2Changed(const unsigned char *pucCurrentValue,
 
     if (bChanged && bReplaceLastValue)
     {
-        Asura_Vector_2 *pxLast = reinterpret_cast<Asura_Vector_2 *>(pucLastSentValue);
+        Asura_Vector_2 *pxLast = reinterpret_cast<Asura_Vector_2 *>(pucLastSentValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         *pxLast = xCur;
     }
     return bChanged;
@@ -2880,8 +2880,8 @@ bool Asura_NetMsg_Field::HasVector2Changed(const unsigned char *pucCurrentValue,
 // Asura_NetMsg_Field::HasEuler3Changed
 bool Asura_NetMsg_Field::HasEuler3Changed(const unsigned char *pucCurrentValue, unsigned char *pucLastSentValue, bool bReplaceLastValue) const
 {
-    const Asura_Euler_3 &xCur = *reinterpret_cast<const Asura_Euler_3 *>(pucCurrentValue);
-    const Asura_Euler_3 &xLast = *reinterpret_cast<const Asura_Euler_3 *>(pucLastSentValue);
+    const Asura_Euler_3 &xCur = *reinterpret_cast<const Asura_Euler_3 *>(pucCurrentValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+    const Asura_Euler_3 &xLast = *reinterpret_cast<const Asura_Euler_3 *>(pucLastSentValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
 
     bool bChanged = false;
     if (m_ucThresholdType == Asura_Threshold_AnyChange)
@@ -2908,7 +2908,7 @@ bool Asura_NetMsg_Field::HasEuler3Changed(const unsigned char *pucCurrentValue, 
 
     if (bChanged && bReplaceLastValue)
     {
-        Asura_Euler_3 *pxLast = reinterpret_cast<Asura_Euler_3 *>(pucLastSentValue);
+        Asura_Euler_3 *pxLast = reinterpret_cast<Asura_Euler_3 *>(pucLastSentValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         *pxLast = xCur;
     }
     return bChanged;
@@ -2917,8 +2917,8 @@ bool Asura_NetMsg_Field::HasEuler3Changed(const unsigned char *pucCurrentValue, 
 // Asura_NetMsg_Field::HasQuatChanged
 bool Asura_NetMsg_Field::HasQuatChanged(const unsigned char *pucCurrentValue, unsigned char *pucLastSentValue, bool bReplaceLastValue) const
 {
-    const Asura_Quat &xCur = *reinterpret_cast<const Asura_Quat *>(pucCurrentValue);
-    const Asura_Quat &xLast = *reinterpret_cast<const Asura_Quat *>(pucLastSentValue);
+    const Asura_Quat &xCur = *reinterpret_cast<const Asura_Quat *>(pucCurrentValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+    const Asura_Quat &xLast = *reinterpret_cast<const Asura_Quat *>(pucLastSentValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
 
     bool bChanged = false;
     if (m_ucThresholdType == Asura_Threshold_AnyChange)
@@ -2943,7 +2943,7 @@ bool Asura_NetMsg_Field::HasQuatChanged(const unsigned char *pucCurrentValue, un
 
     if (bChanged && bReplaceLastValue)
     {
-        Asura_Quat *pxLast = reinterpret_cast<Asura_Quat *>(pucLastSentValue);
+        Asura_Quat *pxLast = reinterpret_cast<Asura_Quat *>(pucLastSentValue); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         *pxLast = xCur;
     }
 
@@ -3022,7 +3022,7 @@ void Asura_NetMsg_Field::ExtractFieldData(unsigned char *pucInstanceCurData, Asu
     case Asura_FieldType_ushort:
     {
 
-        *reinterpret_cast<unsigned short *>(pucFieldData) = static_cast<unsigned short>(xBitUnpacker.Unpack(16));
+        *reinterpret_cast<unsigned short *>(pucFieldData) = static_cast<unsigned short>(xBitUnpacker.Unpack(16)); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         break;
     }
     case Asura_FieldType_int:
@@ -3030,32 +3030,32 @@ void Asura_NetMsg_Field::ExtractFieldData(unsigned char *pucInstanceCurData, Asu
     case Asura_FieldType_float:
     {
 
-        *reinterpret_cast<unsigned int *>(pucFieldData) = xBitUnpacker.Unpack(32);
+        *reinterpret_cast<unsigned int *>(pucFieldData) = xBitUnpacker.Unpack(32); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         break;
     }
     case Asura_FieldType_vector2:
     {
 
-        reinterpret_cast<unsigned int *>(pucFieldData)[0] = xBitUnpacker.Unpack(32);
-        reinterpret_cast<unsigned int *>(pucFieldData)[1] = xBitUnpacker.Unpack(32);
+        reinterpret_cast<unsigned int *>(pucFieldData)[0] = xBitUnpacker.Unpack(32); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+        reinterpret_cast<unsigned int *>(pucFieldData)[1] = xBitUnpacker.Unpack(32); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         break;
     }
     case Asura_FieldType_vector3:
     case Asura_FieldType_euler3:
     {
 
-        reinterpret_cast<unsigned int *>(pucFieldData)[0] = xBitUnpacker.Unpack(32);
-        reinterpret_cast<unsigned int *>(pucFieldData)[1] = xBitUnpacker.Unpack(32);
-        reinterpret_cast<unsigned int *>(pucFieldData)[2] = xBitUnpacker.Unpack(32);
+        reinterpret_cast<unsigned int *>(pucFieldData)[0] = xBitUnpacker.Unpack(32); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+        reinterpret_cast<unsigned int *>(pucFieldData)[1] = xBitUnpacker.Unpack(32); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+        reinterpret_cast<unsigned int *>(pucFieldData)[2] = xBitUnpacker.Unpack(32); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         break;
     }
     case Asura_FieldType_quat:
     {
 
-        reinterpret_cast<unsigned int *>(pucFieldData)[0] = xBitUnpacker.Unpack(32);
-        reinterpret_cast<unsigned int *>(pucFieldData)[1] = xBitUnpacker.Unpack(32);
-        reinterpret_cast<unsigned int *>(pucFieldData)[2] = xBitUnpacker.Unpack(32);
-        reinterpret_cast<unsigned int *>(pucFieldData)[3] = xBitUnpacker.Unpack(32);
+        reinterpret_cast<unsigned int *>(pucFieldData)[0] = xBitUnpacker.Unpack(32); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+        reinterpret_cast<unsigned int *>(pucFieldData)[1] = xBitUnpacker.Unpack(32); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+        reinterpret_cast<unsigned int *>(pucFieldData)[2] = xBitUnpacker.Unpack(32); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+        reinterpret_cast<unsigned int *>(pucFieldData)[3] = xBitUnpacker.Unpack(32); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         break;
     }
 
@@ -3065,7 +3065,7 @@ void Asura_NetMsg_Field::ExtractFieldData(unsigned char *pucInstanceCurData, Asu
 
         xData.m_bQuatYNegative = xBitUnpacker.Unpack(1);
         xData.m_usEulerY = xBitUnpacker.Unpack(15);
-        xData.ToQuat(*reinterpret_cast<Asura_Quat *>(pucFieldData));
+        xData.ToQuat(*reinterpret_cast<Asura_Quat *>(pucFieldData)); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         break;
     }
 
@@ -3075,13 +3075,13 @@ void Asura_NetMsg_Field::ExtractFieldData(unsigned char *pucInstanceCurData, Asu
         Asura_Comp_Quat_Fast xData;
         xData.SetBits(xBitUnpacker.Unpack(32));
 
-        xData.ToQuat(*reinterpret_cast<Asura_Quat *>(pucFieldData));
+        xData.ToQuat(*reinterpret_cast<Asura_Quat *>(pucFieldData)); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         break;
     }
     case Asura_FieldType_CompressedQuatOrIdentity:
     {
 
-        Asura_Quat &xFieldData = *reinterpret_cast<Asura_Quat *>(pucFieldData);
+        Asura_Quat &xFieldData = *reinterpret_cast<Asura_Quat *>(pucFieldData); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         const unsigned int uCase = xBitUnpacker.Unpack(1);
         if (uCase == 0)
         {
@@ -3104,13 +3104,13 @@ void Asura_NetMsg_Field::ExtractFieldData(unsigned char *pucInstanceCurData, Asu
         const unsigned int uY = xBitUnpacker.Unpack(Asura_NetMsg_CompressedPositions::GetNumBitsY());
         const unsigned int uZ = xBitUnpacker.Unpack(Asura_NetMsg_CompressedPositions::GetNumBitsZ());
 
-        Asura_NetMsg_CompressedPositions::ToVector(*reinterpret_cast<Asura_Vector_3 *>(pucFieldData), uX, uY, uZ);
+        Asura_NetMsg_CompressedPositions::ToVector(*reinterpret_cast<Asura_Vector_3 *>(pucFieldData), uX, uY, uZ); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         break;
     }
     case Asura_FieldType_CompressedPositionOrZero:
     {
 
-        Asura_Vector_3 &xFieldData = *reinterpret_cast<Asura_Vector_3 *>(pucFieldData);
+        Asura_Vector_3 &xFieldData = *reinterpret_cast<Asura_Vector_3 *>(pucFieldData); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         const unsigned int uCase = xBitUnpacker.Unpack(1);
         if (uCase == 0)
         {
@@ -3137,7 +3137,7 @@ void Asura_NetMsg_Field::ExtractFieldData(unsigned char *pucInstanceCurData, Asu
         fValue *= (m_fMaxValue - m_fMinValue);
         fValue += m_fMinValue;
         ASURA_ASSERT(fValue >= m_fMinValue && fValue <= m_fMaxValue, "float value out of range");
-        *reinterpret_cast<float *>(pucFieldData) = fValue;
+        *reinterpret_cast<float *>(pucFieldData) = fValue; // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         break;
     }
     case Asura_FieldType_uint_bits:
@@ -3151,7 +3151,7 @@ void Asura_NetMsg_Field::ExtractFieldData(unsigned char *pucInstanceCurData, Asu
         else
         {
             ASURA_ASSERT(m_ucFieldDataSourceSizeInBits == 32, "only expecting 8 or 32-bit fields for this");
-            *reinterpret_cast<unsigned int *>(pucFieldData) = uData;
+            *reinterpret_cast<unsigned int *>(pucFieldData) = uData; // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         }
         break;
     }
@@ -3202,8 +3202,8 @@ void Asura_NetMsg_Field::ExtractFieldData(unsigned char *pucInstanceCurData, Asu
         uMask <<= m_ucBitOffset;
 
 
-        *reinterpret_cast<unsigned int *>(pucFieldData) = ~uMask & *reinterpret_cast<unsigned int *>(pucFieldData);
-        *reinterpret_cast<unsigned int *>(pucFieldData) = *reinterpret_cast<unsigned int *>(pucFieldData) | uReceivedData;
+        *reinterpret_cast<unsigned int *>(pucFieldData) = ~uMask & *reinterpret_cast<unsigned int *>(pucFieldData); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+        *reinterpret_cast<unsigned int *>(pucFieldData) = *reinterpret_cast<unsigned int *>(pucFieldData) | uReceivedData; // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
 
 
         break;
@@ -3231,7 +3231,7 @@ void Asura_NetMsg_Field::ExtractFieldData(unsigned char *pucInstanceCurData, Asu
             uMaxBits = 7;
         }
 
-        Asura_UnicodeChar *wszString = reinterpret_cast<Asura_UnicodeChar *>(pucFieldData);
+        Asura_UnicodeChar *wszString = reinterpret_cast<Asura_UnicodeChar *>(pucFieldData); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         while (uLen--)
         {
             *wszString++ = static_cast<Asura_UnicodeChar>(xBitUnpacker.Unpack(uMaxBits));
@@ -3243,13 +3243,13 @@ void Asura_NetMsg_Field::ExtractFieldData(unsigned char *pucInstanceCurData, Asu
     case Asura_FieldType_Guid:
     {
 
-        *reinterpret_cast<unsigned int *>(pucFieldData) = Asura_MessagePacking::UnpackGuid(&xBitUnpacker);
+        *reinterpret_cast<unsigned int *>(pucFieldData) = Asura_MessagePacking::UnpackGuid(&xBitUnpacker); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         break;
     }
     case Asura_FieldType_ContainerUID:
     {
 
-        *reinterpret_cast<unsigned int *>(pucFieldData) = Asura_Container_Compression::UnpackUniqueID(xBitUnpacker);
+        *reinterpret_cast<unsigned int *>(pucFieldData) = Asura_Container_Compression::UnpackUniqueID(xBitUnpacker); // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
         break;
     }
     default:
@@ -4380,16 +4380,16 @@ void ExactTestsNetMsgTest::PerformTest() {
         for (unsigned int uField = 0; uField < pxNetMsg->GetNumFields(); ++uField)
         {
             const Asura_NetMsg_Field &xField = pxNetMsg->GetField(uField);
-            const unsigned char *pucCurrentValue = reinterpret_cast<const unsigned char *>(&xData) + xField.m_usByteOffset;
-            unsigned char *pucCompareValue = reinterpret_cast<unsigned char *>(&xCompareData) + xField.m_usByteOffset;
+            const unsigned char *pucCurrentValue = reinterpret_cast<const unsigned char *>(&xData) + xField.m_usByteOffset; // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+            unsigned char *pucCompareValue = reinterpret_cast<unsigned char *>(&xCompareData) + xField.m_usByteOffset; // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
             ASURA_UNITTEST_CHECK(!xField.HasChanged(pucCurrentValue, pucCompareValue, false));
         }
         xData.ChangeAllFields();
         for (unsigned int uField = 0; uField < pxNetMsg->GetNumFields(); ++uField)
         {
             const Asura_NetMsg_Field &xField = pxNetMsg->GetField(uField);
-            const unsigned char *pucCurrentValue = reinterpret_cast<const unsigned char *>(&xData) + xField.m_usByteOffset;
-            unsigned char *pucCompareValue = reinterpret_cast<unsigned char *>(&xCompareData) + xField.m_usByteOffset;
+            const unsigned char *pucCurrentValue = reinterpret_cast<const unsigned char *>(&xData) + xField.m_usByteOffset; // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+            unsigned char *pucCompareValue = reinterpret_cast<unsigned char *>(&xCompareData) + xField.m_usByteOffset; // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
             ASURA_UNITTEST_CHECK(xField.HasChanged(pucCurrentValue, pucCompareValue, false));
             if (xField.HasChanged(pucCurrentValue, pucCompareValue, true))
             {
@@ -4441,8 +4441,8 @@ void ApproximationsNetMsgTest::PerformTest() {
         for (unsigned int uField = 0; uField < pxNetMsg->GetNumFields(); ++uField)
         {
             const Asura_NetMsg_Field &xField = pxNetMsg->GetField(uField);
-            const unsigned char *pucCurrentValue = reinterpret_cast<const unsigned char *>(&xData) + xField.m_usByteOffset;
-            unsigned char *pucCompareValue = reinterpret_cast<unsigned char *>(&xCompareData) + xField.m_usByteOffset;
+            const unsigned char *pucCurrentValue = reinterpret_cast<const unsigned char *>(&xData) + xField.m_usByteOffset; // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+            unsigned char *pucCompareValue = reinterpret_cast<unsigned char *>(&xCompareData) + xField.m_usByteOffset; // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
             ASURA_UNITTEST_CHECK(!xField.HasChanged(pucCurrentValue, pucCompareValue, false));
         }
 
@@ -4453,8 +4453,8 @@ void ApproximationsNetMsgTest::PerformTest() {
         for (unsigned int uField = 0; uField < pxNetMsg->GetNumFields(); ++uField)
         {
             const Asura_NetMsg_Field &xField = pxNetMsg->GetField(uField);
-            const unsigned char *pucCurrentValue = reinterpret_cast<const unsigned char *>(&xData) + xField.m_usByteOffset;
-            unsigned char *pucCompareValue = reinterpret_cast<unsigned char *>(&xCompareData) + xField.m_usByteOffset;
+            const unsigned char *pucCurrentValue = reinterpret_cast<const unsigned char *>(&xData) + xField.m_usByteOffset; // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
+            unsigned char *pucCompareValue = reinterpret_cast<unsigned char *>(&xCompareData) + xField.m_usByteOffset; // RULE-EXCEPTION: R4, net message field data is an untyped byte buffer
             ASURA_UNITTEST_CHECK(xField.HasChanged(pucCurrentValue, pucCompareValue, false));
 
             if (xField.HasChanged(pucCurrentValue, pucCompareValue, true))
