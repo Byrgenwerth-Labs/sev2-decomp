@@ -318,15 +318,15 @@ public:
 
 
 
-
-    int GetLength() const;
+    // match: 0x00C1E130
+    int GetLength() const { return LengthInCharacters; }
     // match: 0x00C62880
     int GetSizeInBytes() const { return MemoryAllocatedInBytes; }
     // match: 0x00C628C0
     int GetSizeInInts() const { if (IsNull()) { return 1; } else { return (GetSizeInBytes() + 3) / 4; } }
     bool IsNull() const;
     void MakeNull();
-    bool IsBlank() const;
+
     void MakeBlank();
     bool IsValidIndex(const int) const;
 
@@ -367,16 +367,16 @@ public:
 
 
 
+    // match: 0x00C1B460
+    bool IsBlank() const
+    {
+        if (Buffer != NULL) {
 
+            return Buffer[0] == '\0';
+        }
 
-
-
-
-
-
-
-
-
+        return true;
+    }
 
 
 
@@ -495,10 +495,10 @@ public:
     bool operator<(const char *) const;
     bool operator>(const Asura_String &) const;
     bool operator>(const char *) const;
-    bool operator==(const Asura_String &) const;
+
     bool operator==(const char *) const;
     bool operator!=(const Asura_String &) const;
-    bool StartsWith(const char *, bool) const;
+
     bool EndsWith(const char *, bool) const;
 
 
@@ -546,14 +546,14 @@ public:
     bool operator!=(const char *szBfr) const { return Compare(szBfr) != 0; }
 
 
+    // match: 0x00C1B7B0
+    bool operator==(const Asura_String &xOther) const { return Compare(xOther.Buffer) == 0; }
 
-
-
-
-
-
-
-
+    // match: 0x00C1B4C0
+    bool StartsWith(const char *szPrefix, bool bIgnoreCase = false) const
+    {
+        return Asura_StringUtil::StartsWith(Buffer, szPrefix, bIgnoreCase);
+    }
 
 
 

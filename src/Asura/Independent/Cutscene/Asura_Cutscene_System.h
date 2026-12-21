@@ -191,21 +191,21 @@ private:
 class Asura_Cutscene_System {
     friend class Asura_Cutscene_Handler;
 public:
-
-
     static void Initialise();
     static void Shutdown();
     static void Reset();
     static void Update();
-    static Asura_Cutscene *GetCutsceneByHash(const unsigned int uHash);
 
+    // match: 0x00C1A9C0
+    static Asura_Cutscene *GetCutsceneByHash(const unsigned int uHash) { return GetCurrentHandler().GetCutsceneByHash(uHash); }
 
-    static Asura_Cutscene *GetCutscene(const char *szName);
-
-
-    static bool AddCutscene(Asura_Cutscene *pxCutscene);
+    // match: 0x00C1A960
+    static Asura_Cutscene *GetCutscene(const char *szName) {
+        return GetCutsceneByHash(Asura_GetHashID(szName));
+    }
+    // match: 0x00C1AA20
+    static bool AddCutscene(Asura_Cutscene *pxCutscene) { return GetCurrentHandler().AddCutscene(pxCutscene); }
     static int GetNumberOfCutscenes();
-
 
 
 
