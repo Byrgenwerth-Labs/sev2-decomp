@@ -713,7 +713,6 @@ inline bool Asura_Vector_3::ApproximatelyEquals(const Asura_Vector_3 &v, float e
 
 
 
-
 // match: 0x01188310
 inline Asura_Vector_3 &Asura_Vector_3::RandomDirection(Asura_RandomGenerator *pxRNG)
 {
@@ -741,7 +740,6 @@ inline Asura_Vector_3 &Asura_Vector_3::RandomDirection(Asura_RandomGenerator *px
 
     return *this;
 }
-
 
 
 
@@ -968,6 +966,8 @@ inline Asura_Quat Asura_Quat::operator-() const
 {
     return Asura_Quat(-x, -y, -z, -w);
 }
+
+
 
 
 

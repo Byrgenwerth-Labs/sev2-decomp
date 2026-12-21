@@ -217,8 +217,8 @@ private:
     static Asura_Vector_3 s_xGravityDirection;
     static Asura_Callback_Wrapper_1Arg<bool,Asura_PFX_Effect const *> s_xProjectRenderCallback;
 };
+
 // guess: Asura_PFX_Effect_PostCreateFunctor_SetRay: out-of-line functions in Asura_PFX_Effect.cpp (1)
-// pdbx: 0x9391, 28 bytes
 class Asura_PFX_Effect_PostCreateFunctor_SetRay : public Asura_PFX_Effect_PostCreateFunctor {
 public:
     Asura_PFX_Effect_PostCreateFunctor_SetRay(const Asura_Vector_3 &, const Asura_Vector_3 &);

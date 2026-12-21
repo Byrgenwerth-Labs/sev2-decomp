@@ -123,8 +123,8 @@ void Sniper2_ClientEntity_GhostImage::Update()
         }
     }
 }
-// match: 0x01644340
 
+// match: 0x01644340
 void Sniper2_ClientEntity_GhostImage::PlaySkinEffect() {
     if (m_xAnimProjectData.GetSkinEffect() != NULL) {
 

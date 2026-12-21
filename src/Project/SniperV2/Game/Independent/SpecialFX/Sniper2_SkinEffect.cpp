@@ -15,6 +15,9 @@
 #include "Interface/Asura_CommandConsole.h"
 #include "Rendering/Asura_SortedRender.h"
 #include "SpecialFX/Pfx/Sniper2_PFX_SkinEffect.h"
+#include "Animation/Asura_AnimationController_Group.h"
+#include "Actor/Sniper2_Actor_AnimStateData.h"
+
 // data: 0x01E6708C
 Asura_Mempool *Sniper2_SkinEffect::g_pxItemPool = NULL;
 // data: 0x01E67090
@@ -40,8 +43,6 @@ static bool dvs_bPFXEnabled = true;
 const float fSNIPER2_SKIN_EFFECT_ALPHA = 0.9999f;
 // data: 0x019FFEA4
 const float fSMALL_VALUE = 0.0001f;
-#include "Animation/Asura_AnimationController_Group.h"
-#include "Actor/Sniper2_Actor_AnimStateData.h"
 
 
 
@@ -67,7 +68,6 @@ const float fSMALL_VALUE = 0.0001f;
 
 
 // match: 0x01696060
-// Sniper2_SkinEffect_SortedItem::Initialise
 void Sniper2_SkinEffect_SortedItem::Initialise(Sniper2_SkinEffect_SortedItem *&pxHead, Sniper2_SkinEffect_SortedItem *&pxTail, const Sniper2_SkinEffect *pxSkinEffect, const Asura_Animation &xAnimation)
 {
     m_pxNext = NULL;
@@ -87,8 +87,8 @@ void Sniper2_SkinEffect_SortedItem::Initialise(Sniper2_SkinEffect_SortedItem *&p
     m_pxSkinEffect = pxSkinEffect;
     m_pxAnimation = &xAnimation;
 }
-// match: 0x01696100
 
+// match: 0x01696100
 Sniper2_SkinEffect::Sniper2_SkinEffect(Asura_Animation *const pxAnim, const unsigned int uBPHashID, const Sniper2_SkinEffect_Parameters &xParameters) : m_uBlueprintID(uBPHashID),
     m_eState(SNIPER2_SKIN_EFFECT_STATE_DISABLED),
     m_fTransitionTime(0.0f),
@@ -287,8 +287,8 @@ bool Sniper2_SkinEffect::Trigger()
 
 }
 
-// match: 0x01697240
 
+// match: 0x01697240
 void Sniper2_SkinEffect::SetState(Sniper2_SkinEffect::SNIPER2_SKIN_EFFECT_STATE eNewState) {
     switch (eNewState) {
 
@@ -391,9 +391,9 @@ void Sniper2_SkinEffect::RenderTransparentPasses()
         SetIsFinalPass(false);
     }
 }
-// match: 0x01697770
 
-// Sniper2_SkinEffect::SetupPFXEffect
+
+// match: 0x01697770
 void Sniper2_SkinEffect::SetupPFXEffect()
 {
 
@@ -434,8 +434,8 @@ bool Sniper2_SkinEffect::IsTransitionAnimated() const
 
 }
 
-// match: 0x01697920
 
+// match: 0x01697920
 bool Sniper2_SkinEffect::UpdateAnimated()
 {
 
@@ -595,8 +595,8 @@ bool Sniper2_SkinEffect::UpdateAnimated()
 }
 
 
-// match: 0x01697F40
 
+// match: 0x01697F40
 bool Sniper2_SkinEffect::UpdateStatic() {
 
     if (m_xParameters.m_eTransitionType == SNIPER2_SKIN_EFFECT_TRANSITION_PLANE) {
