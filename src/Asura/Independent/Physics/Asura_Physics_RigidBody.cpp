@@ -778,21 +778,15 @@ void Asura_Physics_RigidBodyInstance::UpdateGameTimeScaledDrag()
 // match: 0x0111E420
 void Asura_Physics_RigidBodyInstance::CalculateGameTimeScaledLinearDrag(float fGameTimeScale)
 {
-    // pdbx: partial lift (4 of 11 instructions unrecognised)
-    // unrec +0x0032: push ecx
-    // unrec +0x0033: fstp dword ptr [esp]
-    // unrec +0x0036: call 0x111e4a0
-    // unrec +0x0041: fstp dword ptr [eax + 0x11c]
-} // pdbx: the closing brace's line entry is line 782
+    m_fGameTimeScaledDrag = Asura_Maths::Power(GetDrag(), fGameTimeScale);
+}
 // match: 0x0111E500
 void Asura_Physics_RigidBodyInstance::CalculateGameTimeScaledAngularDrag(float fGameTimeScale)
 {
-    // pdbx: partial lift (4 of 11 instructions unrecognised)
-    // unrec +0x0032: push ecx
-    // unrec +0x0033: fstp dword ptr [esp]
-    // unrec +0x0036: call 0x111e4a0
-    // unrec +0x0041: fstp dword ptr [eax + 0x120]
-} // pdbx: the closing brace's line entry is line 787
+    m_fGameTimeScaledAngularDrag = Asura_Maths::Power(GetAngularDrag(), fGameTimeScale);
+}
+
+
 // match: 0x0111E580
 const Asura_AMatrix3x3 &Asura_Physics_RigidBodyInstance::GetInvInertiaTensorDiagonal() const
 {
@@ -807,82 +801,88 @@ void Asura_Physics_RigidBodyInstance::GetRestFrameDisplacement(Asura_Vector_3 &x
     }
     xDisplacement = Asura_Maths::ZeroVector3;
 } // pdbx: the closing brace's line entry is line 806
+
+
+
 // match: 0x0111E640
 int Asura_Physics_RigidBodyInstance::CreateDynamicInstance()
 {
-    // pdbx: partial lift (2 of 44 instructions unrecognised)
-    Asura_Physics_RigidBodyInstance *pxInstance;
-    int iHandle;
-    iHandle = Asura_Physics_RigidBodyInstance::s_xInstancePool.Allocate();
+    int iHandle = Asura_Physics_RigidBodyInstance::s_xInstancePool.Allocate();
+
     if (iHandle == -1) {
+
         return iHandle;
     }
-    pxInstance = Asura_Physics_RigidBodyInstance::s_xInstancePool.GetPointer(iHandle);
-    if (pxInstance == NULL) {
-        ASURA_ASSERT(pxInstance, "Out of memory?");
-        // unrec +0x009A: or eax, 0xffffffff
-        // unrec +0x009D: jmp 0x111e6fb
-    }
-    pxInstance->AddToList(&Asura_Physics_RigidBodyInstance::s_pxDynamicList);
-    pxInstance->InitialiseInstanceAfterCreation(iHandle);
-    return iHandle;
-} // pdbx: the closing brace's line entry is line 830
 
+    Asura_Physics_RigidBodyInstance *pxInstance = Asura_Physics_RigidBodyInstance::s_xInstancePool.GetPointer(iHandle);
+
+    if (pxInstance == NULL) {
+
+        ASURA_ASSERT(pxInstance, "Out of memory?");
+        return -1;
+    }
+
+    pxInstance->AddToList(&Asura_Physics_RigidBodyInstance::s_pxDynamicList);
+
+    pxInstance->InitialiseInstanceAfterCreation(iHandle);
+
+    return iHandle;
+}
 // match: 0x0111E750
 int Asura_Physics_RigidBodyInstance::CreateStaticInstance()
 {
-    // pdbx: partial lift (2 of 50 instructions unrecognised)
-    Asura_Physics_RigidBodyInstance *pxInstance;
-    int iHandle;
-    iHandle = Asura_Physics_RigidBodyInstance::s_xInstancePool.Allocate();
+    int iHandle = Asura_Physics_RigidBodyInstance::s_xInstancePool.Allocate();
+
     if (iHandle == -1) {
+
         return iHandle;
     }
-    pxInstance = Asura_Physics_RigidBodyInstance::s_xInstancePool.GetPointer(iHandle);
+
+    Asura_Physics_RigidBodyInstance *pxInstance = Asura_Physics_RigidBodyInstance::s_xInstancePool.GetPointer(iHandle);
+
     if (pxInstance == NULL) {
+
         ASURA_ASSERT(pxInstance, "Out of memory?");
-        // unrec +0x009A: or eax, 0xffffffff
-        // unrec +0x009D: jmp 0x111e825
+        return -1;
     }
+
     pxInstance->AddToList(&Asura_Physics_RigidBodyInstance::s_pxStaticList);
+
     pxInstance->InitialiseInstanceAfterCreation(iHandle);
-    pxInstance->m_uAllBitFlags = pxInstance->m_uAllBitFlags | 32;
+
+    pxInstance->m_bStatic = true;
+
+
     Asura_Physics_Broadphase_System::NotifyOfChangeToStaticObjects();
+
     return iHandle;
-} // pdbx: the closing brace's line entry is line 859
-
-
-
-
-
-
-
+}
 // match: 0x0111E880
 int Asura_Physics_RigidBodyInstance::CreateExternallyControlledInstance()
 {
-    // pdbx: partial lift (2 of 49 instructions unrecognised)
-    Asura_Physics_RigidBodyInstance *pxInstance;
-    int iHandle;
-    iHandle = Asura_Physics_RigidBodyInstance::s_xInstancePool.Allocate();
+    int iHandle = Asura_Physics_RigidBodyInstance::s_xInstancePool.Allocate();
+
     if (iHandle == -1) {
+
         return iHandle;
     }
-    pxInstance = Asura_Physics_RigidBodyInstance::s_xInstancePool.GetPointer(iHandle);
+
+    Asura_Physics_RigidBodyInstance *pxInstance = Asura_Physics_RigidBodyInstance::s_xInstancePool.GetPointer(iHandle);
+
     if (pxInstance == NULL) {
+
         ASURA_ASSERT(pxInstance, "Out of memory?");
-        // unrec +0x009A: or eax, 0xffffffff
-        // unrec +0x009D: jmp 0x111e950
+        return -1;
     }
+
     pxInstance->AddToList(&Asura_Physics_RigidBodyInstance::s_pxExternallyControlledList);
+
     pxInstance->InitialiseInstanceAfterCreation(iHandle);
-    pxInstance->m_uAllBitFlags = pxInstance->m_uAllBitFlags | 64;
+
+    pxInstance->m_bExternallyControlled = true;
+
     return iHandle;
-} // pdbx: the closing brace's line entry is line 885
-
-
-
-
-
+}
 
 // match: 0x0111E9A0
 int Asura_Physics_RigidBodyInstance::CreateVehicle(const Asura_Bounding_Box &xBB)
@@ -1203,6 +1203,22 @@ float Asura_Physics_RigidBodyInstance::GetGravityScale() const
 {
     return m_fGravityScale;
 } // pdbx: the closing brace's line entry is line 1205
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01120870
 void Asura_Physics_RigidBodyInstance::SetGravityScale(float fGravityScale) {
     m_fGravityScale = fGravityScale;
@@ -1230,7 +1246,6 @@ void Asura_Physics_RigidBodyInstance::SetOwnGravityDirection(const Asura_AVector
     m_xOwnGravityDirection = xDirection;
     m_xOwnGravityDirection.Normalise();
 } // pdbx: the closing brace's line entry is line 1233
-
 // match: 0x011209E0
 void Asura_Physics_RigidBodyInstance::SetDrag(float fDrag)
 {
@@ -1269,21 +1284,6 @@ void Asura_Physics_RigidBodyInstance::SetAngularDrag(float fAngularDrag)
 
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -4392,23 +4392,26 @@ const Asura_AVector3 Asura_Physics_RigidBodyInstance::GetPositionOnInstanceFace(
 {
     return m_pxObjectVertexPosition[m_pxDefinition->m_pxObjectMesh->GetVertexIndexOnFace(uFace, uVertex)];
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0112B960
 void Asura_Physics_RigidBodyInstance::GetInstanceFaceNormal(Asura_AVector3 &xNormal, const unsigned int uFace) {
     xNormal = m_pxDefinition->m_pxObjectMesh->GetFaceNormal(uFace) * m_xBodyState.m_xOrientation;
 } // pdbx: the closing brace's line entry is line 4398
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x0112BC00
 void Asura_Physics_RigidBodyInstance::GetCentreAndHalfExtentAlongAxis(const Asura_AVector3 &xAxis, float &fCentre, float &fHalfExtent) const
 {
@@ -4649,9 +4652,6 @@ void Asura_Physics_RigidBodyInstance::ClearCollisionReports()
 
 
 
-
-
-
 // match: 0x0112CA00
 void Asura_Physics_RigidBodyInstance::AddConstraint(Asura_Physics_Constraint *const pxConstraint)
 {
@@ -4670,6 +4670,15 @@ void Asura_Physics_RigidBodyInstance::RemoveConstraint(const Asura_Physics_Const
         }
     }
 } // pdbx: the closing brace's line entry is line 4671
+
+
+
+
+
+
+
+
+
 
 
 
@@ -4706,15 +4715,6 @@ void Asura_Physics_RigidBodyInstance::CalculateCollisionResponseCentreOfMass(Asu
     }
     xCentreOfMass = m_xBodyState.m_xCentreOfMass;
 } // pdbx: the closing brace's line entry is line 4694
-
-
-
-
-
-
-
-
-
 
 
 
@@ -5141,6 +5141,14 @@ Asura_AVector3 Asura_Physics_RigidBodyInstance::GetLargestHalfExtent() const
 
     return Asura_Maths::ZeroAVector3;
 }
+
+
+
+
+
+
+
+
 
 
 
