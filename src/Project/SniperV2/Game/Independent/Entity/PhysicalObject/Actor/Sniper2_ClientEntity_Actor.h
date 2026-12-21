@@ -833,6 +833,7 @@ private:
     static unsigned int s_auFallShakes[5];
     static Asura_Hashed_List<Sniper2_ClientEntity_Actor> s_xList;
     static Asura_Hashed_List<Sniper2_ClientEntity_Actor> s_xRagdolledList;
+    friend class Sniper2_ClientEntity_PlayerInfo;
 };
 
 // guess: PickupSearchFunctor: out-of-line functions in Sniper2_ClientEntity_Actor.cpp (2)
