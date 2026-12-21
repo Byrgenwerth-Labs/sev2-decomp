@@ -48,10 +48,10 @@ public:
     virtual bool IsBaseOrDerivativeOf(unsigned short usClassification) const;
     Axon_BehaviourTree *GetEnRouteBT() const;
     Axon_BehaviourParams *GetBespokeEnRouteBTParams() const;
-    float GetAttractRange() const;
+
     int GetAttractRangePreference() const;
-    int GetAttractType() const;
-    unsigned int GetSpecificGuid() const;
+
+
     const Asura_Blueprint_Reference &GetSpecificBlueprintRef() const;
     void SetAttractedGuid(const unsigned int uAttractedGuid);
     unsigned int GetAttractedGuid() const;
@@ -79,6 +79,12 @@ private:
     /* 0x0028 */ unsigned int m_uAttractedGuid;
     /* 0x002C */ unsigned int m_uEnRouteBTHashID;
     /* 0x0030 */ bool m_bUsingBespokeEnRouteBT;
+public:
+    float GetAttractRange() const { return m_fAttractRange; }
+    // match: 0x0161B110
+    int GetAttractType() const { return m_iAttractType; }
+    unsigned int GetSpecificGuid() const { return m_uSpecificGuid; }
+private:
     static const unsigned int uCURRENT_CHUNK_VERSION;
     static Asura_Hashed_List<Asura_ServerNode_GS2Attractor> s_xList;
 };
