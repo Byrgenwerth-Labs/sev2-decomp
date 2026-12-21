@@ -185,11 +185,11 @@ Asura_Hashed_List<Sniper2_PlayerInfo_Stats> Sniper2_Game_Core::s_xPlayerInfoStat
 
 
 
+
 // match: 0x014F4490
-// Sniper2_Game_Core::BeginPlayerInitialisation
 void Sniper2_Game_Core::BeginPlayerInitialisation()
 {
-    __Asura_OutputToDebugger("Sniper2_Game_Core::BeginPlayerInitialisation() - %S\n", Asura_Time_System::GetCurrentDateAndTimeString(ASURA_DATE_LONG));
+    ASURA_OUTPUT_TO_DEBUGGER("Sniper2_Game_Core::BeginPlayerInitialisation() - %S\n", Asura_Time_System::GetCurrentDateAndTimeString(ASURA_DATE_LONG));
 
     if (!((s_ePlayerInitState == NOT_STARTED && !s_bInitialised) || (s_ePlayerInitState == FINISHED && s_bInitialised))) {
 
@@ -313,7 +313,7 @@ void Sniper2_Game_Core::BeginPlayerInitialisation()
 // match: 0x014F49E0
 void Sniper2_Game_Core::EndPlayerInitialisation()
 {
-    __Asura_OutputToDebugger("Sniper2_Game_Core::EndPlayerInitialisation() - %S\n", Asura_Time_System::GetCurrentDateAndTimeString(ASURA_DATE_LONG));
+    ASURA_OUTPUT_TO_DEBUGGER("Sniper2_Game_Core::EndPlayerInitialisation() - %S\n", Asura_Time_System::GetCurrentDateAndTimeString(ASURA_DATE_LONG));
 
     if (s_ePlayerInitState != BEGUN) {
 
@@ -796,7 +796,7 @@ bool Sniper2_Game_Core::CanSaveCheckpoint()
 
 
         const Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = pxPuppet->GetCurrentWeapon();
-        if (pxCurrentWeapon && (pxCurrentWeapon->IsActivating() || pxCurrentWeapon->IsDeactivating())) {
+        if (!pxCurrentWeapon || pxCurrentWeapon->IsActivating() || pxCurrentWeapon->IsDeactivating()) {
 
             return false;
         }
@@ -847,15 +847,9 @@ void Sniper2_Game_Core::SetPlayerCameras()
         xIt.GetCurrent()->SetCamera();
     }
 }
-
 // match: 0x014F6F20
-// Sniper2_Game_Core::UpdateGameTimeScale
 void Sniper2_Game_Core::UpdateGameTimeScale()
 {
-    bool bShouldPause;
-    float fEmptyLungTimeScale;
-    float fTimeScale;
-    float fBulletTimeScale;
 
 
 
@@ -893,14 +887,27 @@ void Sniper2_Game_Core::UpdateGameTimeScale()
 
 
 
-    bShouldPause = false;
+
+
+
+
+
+
+
+
+
+
+
+
+
+    bool bShouldPause = false;
 
 
     if (!Sniper2_Settings::IsAdversarialMP()) {
 
 
         bShouldPause = Asura_GUIMenu_System::ShouldPause();
-        if (Sniper2_Game_Core::AnyPlayerPaused()) {
+        if (AnyPlayerPaused()) {
 
             bShouldPause = true;
             if (!Sniper2_FrontEnd_InGame::IsPauseMenuOpen(false)) {
@@ -917,7 +924,7 @@ void Sniper2_Game_Core::UpdateGameTimeScale()
 
 
 
-            if (Sniper2_Game_Core::OtherPlayerHasPaused()) {
+            if (OtherPlayerHasPaused()) {
 
                 Asura_GUIMenu_System::CloseMenuPage(Sniper2_FrontEnd_InGame::GetMenuPageHash(GUIMENU_ID_MAP), false);
 
@@ -930,43 +937,44 @@ void Sniper2_Game_Core::UpdateGameTimeScale()
 
 
 
-    if (bShouldPause) {
-        if (Asura_FullScreenSFX_System::IsFadeComplete()) {
+    if (bShouldPause && Asura_FullScreenSFX_System::IsFadeComplete()) {
 
-            if (!Asura_Dynamic_Music_System::IsPaused()) {
-                if (!Sniper2_Settings::GetIsGameEnding()) {
-                    Asura_Dynamic_Music_System::Pause();
-                }
-            }
-            Sniper2_Game_Core::RequestGameTimeScale(0.0f, false);
-            return;
+
+        if (!Asura_Dynamic_Music_System::IsPaused() && !Sniper2_Settings::GetIsGameEnding()) {
+
+            Asura_Dynamic_Music_System::Pause();
         }
-    }
-    if (Asura_Dynamic_Music_System::IsPaused()) {
-        Asura_Dynamic_Music_System::Unpause();
-    }
-    if (Sniper2_Game_Core::s_fCutsceneTimeScale >= 0.0f) {
-
-        Sniper2_Game_Core::RequestGameTimeScale(Sniper2_Game_Core::s_fCutsceneTimeScale, false);
+        RequestGameTimeScale(0.0f, false);
 
         return;
     }
-    fBulletTimeScale = Sniper2_Bullet_Camera::GetBulletCamTimeScale();
-    fEmptyLungTimeScale = Sniper2_Actor_HeartRateHandler::GetEmptyLungTimeScale();
+    if (Asura_Dynamic_Music_System::IsPaused()) {
 
-    fTimeScale = 1.0f;
-
-
-    fTimeScale = fEmptyLungTimeScale;
-    if (!Asura_Render::GetCutsceneHasCameraControl()) {
-        fTimeScale = fEmptyLungTimeScale;
-        if (1.0f > fBulletTimeScale) {
-            fTimeScale = fBulletTimeScale;
-        }
+        Asura_Dynamic_Music_System::Unpause();
     }
-    Sniper2_Game_Core::RequestGameTimeScale((float)g_iGameTimeScaleMultiplier * fTimeScale * 0.00999999978f, false);
+    if (s_fCutsceneTimeScale >= 0.0f) {
+
+        RequestGameTimeScale(s_fCutsceneTimeScale, false);
+
+    } else {
+
+        float fBulletTimeScale = Sniper2_Bullet_Camera::GetBulletCamTimeScale();
+        float fEmptyLungTimeScale = Sniper2_Actor_HeartRateHandler::GetEmptyLungTimeScale();
+
+        float fTimeScale = 1.0f;
+        if (!Asura_Render::GetCutsceneHasCameraControl()) {
+
+            fTimeScale = fEmptyLungTimeScale;
+            if (1.0f > fBulletTimeScale) {
+
+                fTimeScale = fBulletTimeScale;
+            }
+        }
+        RequestGameTimeScale((float)g_iGameTimeScaleMultiplier * fTimeScale * 0.01f, false);
+    }
 
 }
+
 
 // match: 0x014F7200
 void Sniper2_Game_Core::RequestGameTimeScale(float fNewScale, bool bForce)
@@ -979,8 +987,8 @@ void Sniper2_Game_Core::RequestGameTimeScale(float fNewScale, bool bForce)
     }
 }
 
+
 // match: 0x014F7290
-// Sniper2_Game_Core::IsPaused
 bool Sniper2_Game_Core::IsPaused()
 {
     if (!Sniper2_Settings::GetIsGameEnding()) {
@@ -998,161 +1006,167 @@ bool Sniper2_Game_Core::IsPaused()
     return false;
 }
 
+
 // match: 0x014F7340
-// Sniper2_Game_Core::AnyPlayerPaused
 bool Sniper2_Game_Core::AnyPlayerPaused()
 {
-    // pdbx: partial lift (1 of 37 instructions unrecognised)
-    bool bAnyPlayerPaused;
-    const Sniper2_ClientEntity_PlayerInfo *pxPlayerInfo;
-    bAnyPlayerPaused = false;
-    Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_PlayerInfo> xPlayerListConstIt(Sniper2_ClientEntity_PlayerInfo::GetList(), true);
+    bool bAnyPlayerPaused = false;
+    Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_PlayerInfo> xPlayerListConstIt(Sniper2_ClientEntity_PlayerInfo::GetList());
     while (!xPlayerListConstIt.Done()) {
-        pxPlayerInfo = xPlayerListConstIt.GetCurrent();
-        if (pxPlayerInfo != NULL) {
-            if (!bAnyPlayerPaused) {
-                bAnyPlayerPaused = pxPlayerInfo->IsPaused();
-                xPlayerListConstIt.Next();
-                // unrec +0x0090: jmp 0x14f7372
-            }
+
+        const Sniper2_ClientEntity_PlayerInfo *pxPlayerInfo = xPlayerListConstIt.GetCurrent();
+        if (pxPlayerInfo) {
+
+            bAnyPlayerPaused = bAnyPlayerPaused || pxPlayerInfo->IsPaused();
         }
+        xPlayerListConstIt.Next();
     }
+
     return bAnyPlayerPaused;
-} // pdbx: the closing brace's line entry is line 1026
+}
+
+
 // match: 0x014F74C0
-// Sniper2_Game_Core::OtherPlayerHasPaused
 bool Sniper2_Game_Core::OtherPlayerHasPaused()
 {
-    // pdbx: partial lift (12 of 60 instructions unrecognised)
-    unsigned int uLocalPlayerGuid;
-    const Sniper2_Player *pxPlayer;
-    bool bOtherPlayerPaused;
-    const Sniper2_ClientEntity_PlayerInfo *pxPlayerInfo;
-    Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_PlayerInfo> xPlayerListIt(Sniper2_ClientEntity_PlayerInfo::GetList(), true);
-    pxPlayer = Sniper2_Game_Core::GetPlayer();
-    if (pxPlayer != NULL) {
-        // unrec +0x003F: mov ecx, dword ptr [eax + 4]
-        // unrec +0x0042: mov edx, dword ptr [ecx + 4]
-        // unrec +0x0048: lea ecx, [eax + edx + 4]
-        // unrec +0x004C: call 0xb249d4
-        // unrec +0x0051: mov dword ptr [ebp - 0x118], eax
-    } else {
-    }
-    uLocalPlayerGuid = 999u;
-    bOtherPlayerPaused = false;
+    Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_PlayerInfo> xPlayerListIt(Sniper2_ClientEntity_PlayerInfo::GetList());
+    const Sniper2_Player *pxPlayer = GetPlayer();
+    unsigned int uLocalPlayerGuid = pxPlayer ? pxPlayer->GetGuid() : 999;
+    bool bOtherPlayerPaused = false;
+
     while (!xPlayerListIt.Done()) {
-        pxPlayerInfo = xPlayerListIt.GetCurrent();
-        if (pxPlayerInfo != NULL) {
-            // unrec +0x0093: mov ecx, dword ptr [eax + 4]
-            // unrec +0x0096: mov edx, dword ptr [ecx + 4]
-            // unrec +0x009C: lea ecx, [eax + edx + 4]
-            // unrec +0x00A0: call 0xb249d4
-            // unrec +0x00A5: cmp eax, dword ptr [ebp - 0x2c]
-            // unrec +0x00A8: je 0x14f75a0
-            if (!bOtherPlayerPaused) {
-                bOtherPlayerPaused = pxPlayerInfo->IsPaused();
-                xPlayerListIt.Next();
-                // unrec +0x00E8: jmp 0x14f7530
-            }
+
+        const Sniper2_ClientEntity_PlayerInfo *pxPlayerInfo = xPlayerListIt.GetCurrent();
+
+        if (pxPlayerInfo && pxPlayerInfo->GetGuid() != uLocalPlayerGuid) {
+
+            bOtherPlayerPaused = bOtherPlayerPaused || pxPlayerInfo->IsPaused();
         }
+        xPlayerListIt.Next();
     }
     return bOtherPlayerPaused;
-} // pdbx: the closing brace's line entry is line 1048
+}
+
+
 // match: 0x014F7660
-// Sniper2_Game_Core::IsLocalPlayer
 bool Sniper2_Game_Core::IsLocalPlayer(const unsigned int uGuid)
 {
-    if (Sniper2_Game_Core::s_pxPlayer != NULL) {
-        return Sniper2_Game_Core::s_pxPlayer->IsLocalPlayer(uGuid);
+    if (s_pxPlayer) {
+
+        return s_pxPlayer->IsLocalPlayer(uGuid);
+
+    } else {
+
+
+
+
+
+
+        return false;
     }
-    return false;
-} // pdbx: the closing brace's line entry is line 1067
+}
 // match: 0x014F76D0
-// Sniper2_Game_Core::CreatePlayer
 void Sniper2_Game_Core::CreatePlayer()
 {
+
     if (Sniper2_Settings::GetNumberOfLocalPlayers() > 0) {
-        Sniper2_Game_Core::s_pxPlayer = new Sniper2_Player(32770);
+
+        s_pxPlayer = new Sniper2_Player(32770);
     }
-} // pdbx: the closing brace's line entry is line 1076
+}
 // match: 0x014F7790
-// Sniper2_Game_Core::GetPlayerActor
 Sniper2_ClientEntity_Actor *Sniper2_Game_Core::GetPlayerActor()
 {
-    if (Sniper2_Game_Core::s_pxPlayer != NULL) {
-        return Sniper2_ClientEntity_Actor::FindEntity(Sniper2_Game_Core::s_pxPlayer->GetPuppetGuid());
+    if (s_pxPlayer) {
+
+        return Sniper2_ClientEntity_Actor::FindEntity(s_pxPlayer->GetPuppetGuid());
     }
     return NULL;
-} // pdbx: the closing brace's line entry is line 1085
+}
 // match: 0x014F7800
-// Sniper2_Game_Core::GetPlayerGuid
 unsigned int Sniper2_Game_Core::GetPlayerGuid()
 {
-    // pdbx: partial lift (5 of 11 instructions unrecognised)
-    if (Sniper2_Game_Core::s_pxPlayer != NULL) {
-        // unrec +0x002C: mov ecx, dword ptr [eax + 4]
-        // unrec +0x002F: mov edx, dword ptr [ecx + 4]
-        // unrec +0x0037: lea ecx, [eax + edx + 4]
-        // unrec +0x003B: call 0xb249d4
-        // unrec +0x0040: jmp 0x14f7849
+
+
+
+
+    if (s_pxPlayer) {
+
+        return s_pxPlayer->GetGuid();
+
+    } else {
+
+        return 999;
     }
-    return 999u;
-} // pdbx: the closing brace's line entry is line 1102
+
+}
 // match: 0x014F7880
-// Sniper2_Game_Core::FindOtherPlayerGuid
 unsigned int Sniper2_Game_Core::FindOtherPlayerGuid()
 {
-    // pdbx: partial lift (12 of 39 instructions unrecognised)
-    unsigned int uGuid;
-    const Sniper2_ClientEntity_PlayerInfo *pxPlayerInfo;
-    uGuid = 999u;
-    Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_PlayerInfo> xIt(Sniper2_ClientEntity_PlayerInfo::GetList(), true);
+
+
+
+
+    unsigned int uGuid = 999;
+
+
+    Asura_Hashed_List_ConstIt<Sniper2_ClientEntity_PlayerInfo> xIt(Sniper2_ClientEntity_PlayerInfo::GetList());
     while (!xIt.Done()) {
-        pxPlayerInfo = xIt.GetCurrent();
+
+        const Sniper2_ClientEntity_PlayerInfo *pxPlayerInfo = xIt.GetCurrent();
         xIt.Next();
-        // unrec +0x005A: mov ecx, dword ptr [eax + 4]
-        // unrec +0x005D: mov edx, dword ptr [ecx + 4]
-        // unrec +0x0063: lea ecx, [eax + edx + 4]
-        // unrec +0x0067: call 0xb249d4
-        // unrec +0x006C: mov esi, eax
-        // unrec +0x0073: cmp esi, eax
-        // unrec +0x0075: je 0x14f790f
-        // unrec +0x007A: mov ecx, dword ptr [eax + 4]
-        // unrec +0x007D: mov edx, dword ptr [ecx + 4]
-        // unrec +0x0083: lea ecx, [eax + edx + 4]
-        // unrec +0x0087: call 0xb249d4
-        // unrec +0x008C: mov dword ptr [ebp - 8], eax
+
+        if (pxPlayerInfo->GetGuid() != GetPlayerGuid()) {
+
+            uGuid = pxPlayerInfo->GetGuid();
+        }
     }
+
     return uGuid;
-} // pdbx: the closing brace's line entry is line 1127
+
+}
 // match: 0x014F79B0
-// Sniper2_Game_Core::StartEndGame
 void Sniper2_Game_Core::StartEndGame(bool bIsSuccess, unsigned int uTextHashID, unsigned int uEndGameState, bool bCompletedGame)
 {
-    unsigned int uCurrentMission;
-    int iLastCampaignMission;
-    int iCurrentMissionIndex;
+
+
     Sniper2_FrontEnd_InGame::ReleasePauseMenu(true);
     Sniper2_FrontEnd_InGame::ReleaseMapAndObjectivesScreen(true);
     Sniper2_FrontEnd_Multiplayer::ReleaseRespawnMenu(true);
-    uCurrentMission = Sniper2_Settings::GetBaseMissionHashID();
-    iCurrentMissionIndex = Sniper2_Asset_MetaData_Level::FindCampaignMissionIndex(uCurrentMission, false);
-    iLastCampaignMission = Sniper2_Asset_MetaData_Level::GetNumberOfCampaignMissions(false) - 1;
+
+    unsigned int uCurrentMission = Sniper2_Settings::GetBaseMissionHashID();
+    int iCurrentMissionIndex = Sniper2_Asset_MetaData_Level::FindCampaignMissionIndex(uCurrentMission, false);
+    int iLastCampaignMission = Sniper2_Asset_MetaData_Level::GetNumberOfCampaignMissions(false) - 1;
     if (iCurrentMissionIndex == iLastCampaignMission) {
+
         Sniper2_FrontEnd_InGame::SetIsLastMission(true);
+
     } else {
+
         Sniper2_FrontEnd_InGame::SetIsLastMission(false);
     }
+
+
     if (Sniper2_Settings::IsMultiPlayer()) {
+
+
         if (bCompletedGame) {
+
             Sniper2_FrontEnd_Multiplayer::RequestEndGameMenu();
             Sniper2_PlayerProfileLoadAndSave::Autosave();
         }
-        return;
+
+
+    } else {
+
+        Sniper2_FrontEnd_InGame::RequestGameOverMenu(bIsSuccess, uTextHashID, uEndGameState);
     }
-    Sniper2_FrontEnd_InGame::RequestGameOverMenu(bIsSuccess, uTextHashID, uEndGameState);
-} // pdbx: the closing brace's line entry is line 1164
+}
+
+
+
 // match: 0x014F7AF0
+// stop: ASURA_ASSERTF guess opens 3 fewer scopes: last ucIgnore is scope 35, the target's 38
 Asura_Entity *Sniper2_Game_Core::CreateServerPlayerInfo(const unsigned int uGuid, const int iRequestedPlayerSlot, const int iRequestedMultiplayerTeam, bool bIsAI)
 {
 
@@ -1240,7 +1254,7 @@ bool Sniper2_Game_Core::SaveLevelStartBlock()
         const unsigned int uSizeInBytes = xStartSaveBlock.GetSpaceLeft() + uUsedInBytes;
         const unsigned int uUsedPercent = Asura_Maths::FloatToInt((float)uUsedInBytes / (float)uSizeInBytes * 100.0f);
 
-        __Asura_OutputToDebugger("Saved level start block. Used %d bytes of %d (%d%% full).\n", uUsedInBytes, uSizeInBytes, uUsedPercent);
+        ASURA_OUTPUT_TO_DEBUGGER("Saved level start block. Used %d bytes of %d (%d%% full).\n", uUsedInBytes, uSizeInBytes, uUsedPercent);
 
 
         return true;
@@ -1268,7 +1282,7 @@ bool Sniper2_Game_Core::SaveCheckPointBlock()
         const unsigned int uSizeInBytes = xCheckpointSaveBlock.GetSpaceLeft() + uUsedInBytes;
         const unsigned int uUsedPercent = Asura_Maths::FloatToInt((float)uUsedInBytes / (float)uSizeInBytes * 100.0f);
 
-        __Asura_OutputToDebugger("Saved checkpoint block. Used %d bytes of %d (%d%% full).\n", uUsedInBytes, uSizeInBytes, uUsedPercent);
+        ASURA_OUTPUT_TO_DEBUGGER("Saved checkpoint block. Used %d bytes of %d (%d%% full).\n", uUsedInBytes, uSizeInBytes, uUsedPercent);
 
 
         return true;
@@ -1345,13 +1359,11 @@ void Sniper2_Game_Core::SendActionResponseMessage(bool bOK, Sniper2_GameState_Ac
 
 
 
-
         s_bProcessingPlayerResquest = true;
     }
 }
 
 // match: 0x014F87A0
-// Sniper2_Game_Core::AddConsoleCommands
 void Sniper2_Game_Core::AddConsoleCommands()
 {
     Asura_CommandConsole::AddCmd(L"Sniper2.Checkpoint.Load", Sniper2_Game_Core::ConsoleCmd_LoadCheckpoint);
@@ -1372,30 +1384,25 @@ void Sniper2_Game_Core::AddConsoleCommands()
 
     Asura_CommandConsole::AddVar(L"FrontEnd.InGame.Pause.DoesCheckpointSaveExist", &Sniper2_Game_Core::s_bCheckpointSaveExists);
 }
+
+
+
 // match: 0x014F88C0
-// Sniper2_Game_Core::SetObjectiveVolumeTestPosition
 void Sniper2_Game_Core::SetObjectiveVolumeTestPosition(Asura_Vector_3 &xPosition)
 {
-    // pdbx: partial lift (10 of 28 instructions unrecognised)
-    const Sniper2_ClientEntity_Actor *pxPlayer;
-    if (Sniper2_Game_Core::s_pxPlayer != NULL) {
-        pxPlayer = Sniper2_ClientEntity_Actor::FindEntity(Sniper2_Game_Core::s_pxPlayer->GetPuppetGuid());
-        if (pxPlayer != NULL) {
-            // unrec +0x0047: mov ecx, dword ptr [eax + 4]
-            // unrec +0x004A: mov edx, dword ptr [ecx + 8]
-            // unrec +0x0050: mov ecx, dword ptr [eax + 4]
-            // unrec +0x0053: mov eax, dword ptr [ecx + 8]
-            // unrec +0x0059: lea ecx, [ecx + eax + 4]
-            // unrec +0x0060: mov edx, dword ptr [eax + edx + 4]
-            // unrec +0x0066: mov eax, dword ptr [edx + 4]
-            // unrec +0x0069: call eax
-            // unrec +0x0072: push eax
-            // unrec +0x0076: call 0xae681e
+    if (s_pxPlayer) {
+
+        const Sniper2_ClientEntity_Actor *pxPlayer = Sniper2_ClientEntity_Actor::FindEntity(s_pxPlayer->GetPuppetGuid());
+
+        if (pxPlayer) {
+
+            xPosition = pxPlayer->GetCurrentPosition();
         }
     }
-} // pdbx: the closing brace's line entry is line 1402
+}
+
+
 // match: 0x014F8980
-// Sniper2_Game_Core::Project_TeleportServerEntity
 bool Sniper2_Game_Core::Project_TeleportServerEntity(const unsigned int uGuidToTeleport, const Asura_Vector_3 &xPosition, const Asura_Quat &xOrientation)
 {
     Sniper2_ServerEntity_PhysicalObject *pxTarget;
@@ -1411,9 +1418,14 @@ bool Sniper2_Game_Core::Project_TeleportServerEntity(const unsigned int uGuidToT
         pxTarget->TeleportByStaticMessage(xPosition, xOrientation);
     }
     return true;
-} // pdbx: the closing brace's line entry is line 1427
+}
+
+
+
+
+
+
 // match: 0x014F8A40
-// Sniper2_Game_Core::ConsoleCmd_SaveCheckpoint
 bool Sniper2_Game_Core::ConsoleCmd_SaveCheckpoint(bool bHelp)
 {
     if (bHelp) {
@@ -1421,9 +1433,10 @@ bool Sniper2_Game_Core::ConsoleCmd_SaveCheckpoint(bool bHelp)
     }
     Sniper2_Game_Core::RequestCheckPointSave();
     return true;
-} // pdbx: the closing brace's line entry is line 1438
+}
+
+
 // match: 0x014F8AA0
-// Sniper2_Game_Core::ConsoleCmd_OnCheckpointRestartPressed
 bool Sniper2_Game_Core::ConsoleCmd_OnCheckpointRestartPressed(bool bHelp)
 {
     if (bHelp) {
@@ -1432,9 +1445,10 @@ bool Sniper2_Game_Core::ConsoleCmd_OnCheckpointRestartPressed(bool bHelp)
     Sniper2_GUIMenu_MessageBox_Confirm::GetInstance().OpenConfirmExecute(Sniper2_Game_Core::LoadCheckpoint, NULL, Asura_GUIMenu_MessageBox::BUTTON_YESNO, false);
     Sniper2_GUIMenu_MessageBox_Confirm::GetInstance().SetConfirmationText(0x902DC4CB);
     return true;
-} // pdbx: the closing brace's line entry is line 1450
+}
+
+
 // match: 0x014F8B30
-// Sniper2_Game_Core::ConsoleCmd_SkipLevel
 bool Sniper2_Game_Core::ConsoleCmd_SkipLevel(bool bHelp)
 {
     Asura_Message *pxEndLevelMsg;
@@ -1453,15 +1467,18 @@ bool Sniper2_Game_Core::ConsoleCmd_SkipLevel(bool bHelp)
         Asura_Network::Send(pxEndLevelMsg, true, true);
     }
     return true;
-} // pdbx: the closing brace's line entry is line 1475
+}
+
+
+
+
+
 // match: 0x014F8CA0
-// Sniper2_Game_Core::LoadCheckpoint
 void Sniper2_Game_Core::LoadCheckpoint()
 {
     Sniper2_Game_Core::RequestCheckPointLoad();
-} // pdbx: the closing brace's line entry is line 1480
+}
 // match: 0x014F8CF0
-// Sniper2_Game_Core::ConsoleCmd_LoadCheckpoint
 bool Sniper2_Game_Core::ConsoleCmd_LoadCheckpoint(bool bHelp)
 {
     if (bHelp) {
@@ -1469,9 +1486,10 @@ bool Sniper2_Game_Core::ConsoleCmd_LoadCheckpoint(bool bHelp)
     }
     Sniper2_Game_Core::LoadCheckpoint();
     return true;
-} // pdbx: the closing brace's line entry is line 1491
+}
+
+
 // match: 0x014F8D50
-// Sniper2_Game_Core::ShouldCompressPlayerCommandsMessages
 bool Sniper2_Game_Core::ShouldCompressPlayerCommandsMessages()
 {
     if (Sniper2_Settings::IsMultiPlayer()) {
@@ -1480,16 +1498,19 @@ bool Sniper2_Game_Core::ShouldCompressPlayerCommandsMessages()
         }
     }
     return false;
-} // pdbx: the closing brace's line entry is line 1502
+}
+
 // match: 0x014F8DC0
-// Sniper2_Game_Core::ShouldCompressDamageMessages
 bool Sniper2_Game_Core::ShouldCompressDamageMessages()
 {
     if (Sniper2_Settings::IsMultiPlayer()) {
         return true;
     }
     return false;
-} // pdbx: the closing brace's line entry is line 1513
+}
+
+
+
 // match: 0x014F8E20
 float Sniper2_Game_Core::GetMatchTimeElapsed()
 {
@@ -1497,28 +1518,20 @@ float Sniper2_Game_Core::GetMatchTimeElapsed()
 
         return Asura_Timers::GetServerAbsoluteTime() - GetGameStartTime();
     }
-
     return 0.0f;
 }
 
 // match: 0x014F8EE0
-// Sniper2_Game_Core::IsBulletCamActive
 bool Sniper2_Game_Core::IsBulletCamActive()
 {
-    if (Sniper2_Game_Core::s_pxPlayer != NULL) {
-    }
-    return Sniper2_Game_Core::s_pxPlayer->IsBulletCamActive();
-} // pdbx: the closing brace's line entry is line 1528
+    return s_pxPlayer && s_pxPlayer->IsBulletCamActive();
+}
 // match: 0x014F8FD0
-// Sniper2_Game_Core::IsSharedBulletCamActive
 bool Sniper2_Game_Core::IsSharedBulletCamActive()
 {
-    if (Sniper2_Game_Core::s_pxPlayer != NULL) {
-    }
-    return Sniper2_Game_Core::s_pxPlayer->IsSharedBulletCamActive();
-} // pdbx: the closing brace's line entry is line 1533
+    return s_pxPlayer && s_pxPlayer->IsSharedBulletCamActive();
+}
 // match: 0x014F9100
-// Sniper2_Game_Core::RenderDialogueSubtitles
 void Sniper2_Game_Core::RenderDialogueSubtitles(const wchar_t *wszText)
 {
     if (Asura_Render::GetCutsceneHasCameraControl()) {
@@ -1527,9 +1540,11 @@ void Sniper2_Game_Core::RenderDialogueSubtitles(const wchar_t *wszText)
     }
     Asura_StringUtil::Copy(s_aswzSubtitles, wszText, 512u);
     Sniper2_Game_Core::s_bShowSubtitles = true;
-} // pdbx: the closing brace's line entry is line 1546
+}
+
+
+
 // match: 0x014F9190
-// Sniper2_Game_Core::ConsoleCmd_SubtitlesPopFn
 bool Sniper2_Game_Core::ConsoleCmd_SubtitlesPopFn(unsigned int uElementIndex, bool bInterrogate, bool bHelp)
 {
     if (bHelp) {
@@ -1537,21 +1552,28 @@ bool Sniper2_Game_Core::ConsoleCmd_SubtitlesPopFn(unsigned int uElementIndex, bo
     }
     Asura_CommandConsole::PrintRaw(s_aswzSubtitles);
     return true;
-} // pdbx: the closing brace's line entry is line 1557
+}
+
+
 // match: 0x014F91F0
-// Sniper2_Game_Core::HandleObjectiveChanged
 void Sniper2_Game_Core::HandleObjectiveChanged(const Asura_ClientEntity_Objective *pxObjective, bool bCreated, unsigned int uCurrentState, unsigned int uPreviousState, unsigned int uCurrentValue, unsigned int uPreviousValue)
 {
     Sniper2_Actor_HUDHandler::HandleObjectiveChanged(pxObjective, bCreated, uCurrentState, uPreviousState, uCurrentValue, uPreviousValue);
-} // pdbx: the closing brace's line entry is line 1566
+}
+
+
+
+
 // match: 0x014F9260
-// Sniper2_Game_Core::HandleObjectiveTimerChanges
 void Sniper2_Game_Core::HandleObjectiveTimerChanges(const Asura_ClientEntity_Objective *pxObjective, bool bStarted)
 {
     Sniper2_Actor_HUDHandler::HandleObjectiveTimerChanges(pxObjective, bStarted);
-} // pdbx: the closing brace's line entry is line 1575
+}
+
+
+
+
 // match: 0x014F92C0
-// Sniper2_Game_Core::UpdateCheckpointSaveExistence
 void Sniper2_Game_Core::UpdateCheckpointSaveExistence()
 {
     const Sniper2_ClientEntity_PlayerInfo *pxClientPlayerInfo;
@@ -1563,16 +1585,76 @@ void Sniper2_Game_Core::UpdateCheckpointSaveExistence()
         return;
     }
     Sniper2_Game_Core::s_bCheckpointSaveExists = Sniper2_PlayerProfileLoadAndSave::GetCheckpointBlock().GetSpaceUsed() != 0;
-} // pdbx: the closing brace's line entry is line 1591
+}
 // data: 0x01A33E08
 static unsigned int dbg_uEntityModulo = 6;
+
+
 // match: 0x014F93C0
 // stop: incomplete: body not written
 void Sniper2_Game_Core::UpdateActorAnimations()
 {
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x014F9990
-// Sniper2_Game_Core::UpdateAnimationMT
 void Sniper2_Game_Core::UpdateAnimationMT(unsigned int uStartIndex, unsigned int uNumberToProcess, unsigned int uTotalArraySize, void *pUserData)
 {
     Asura_Animation **pxAnims;
@@ -1586,189 +1668,4 @@ void Sniper2_Game_Core::UpdateAnimationMT(unsigned int uStartIndex, unsigned int
         return;
     }
     pxAnim->GetControllerData().UpdateBones(pxAnim, Asura_Animation_ControllerData::ASURA_ANIMATION_USE_LOWEST_LOD);
-} // pdbx: the closing brace's line entry is line 1669
-
-// pdbx: globals the PDB places in Sniper2_Game_Core.obj (their lines are not recorded):
-//   0x019D82A4  const unsigned int uASURA_MAX_NUM_CONTAINER_INPUTS;
-//   0x019D82A8  const float fASURA_PFX_PHYSICS_FRAMERATE;
-//   0x019D82AC  const float LargeFloat;
-//   0x019D82B0  const float Pi;
-//   0x019D82B4  const float fSQRT_2;
-//   0x01A33D50  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_ANGLE_INITIAL;
-//   0x01A33D54  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_ANGLE_FINAL;
-//   0x01A33D58  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_OFFSET_INITIAL;
-//   0x01A33D5C  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_OFFSET_FINAL;
-//   0x01A33D60  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_FOV_INITIAL;
-//   0x01A33D64  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_FOV_FINAL;
-//   0x01A33D68  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_LOOKATBULLET;
-//   0x01A33D6C  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_TRACKBULLET;
-//   0x01A33D70  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_TIMESCALE_PREHIT;
-//   0x01A33D74  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_TIMESCALE_INTERNAL;
-//   0x01A33D78  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_TIMESCALE_POSTEXIT;
-//   0x01A33D7C  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_DURATION;
-//   0x01A33D80  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_IMPACTTIME;
-//   0x01A33D84  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_EXITTIME;
-//   0x01A33D88  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_INHERIT_CAMERA;
-//   0x01A33D8C  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_INHERIT_TIMESCALE;
-//   0x01A33D90  const char *szSNIPER2_BP_PARAMEXT_BCPHASE_HITMULTIVIC_INHERIT_DURATION;
-//   0x01A33D94  const char *szSNIPER2_BP_PARAMEXT_BCSEQUENCE_MAXSCORE;
-//   0x01A33D98  const char *szSNIPER2_BP_PARAMEXT_BCSEQUENCE_MINSCORE;
-//   0x01A33D9C  const char *szSNIPER2_BP_PARAMEXT_BCSEQUENCE_WEIGHT;
-//   0x01A33DA0  const char *szASURA_RESOURCE_BANK_NAME_COMMON;
-//   0x01A33DA4  const char *szASURA_RESOURCE_BANK_NAME_FRONTEND;
-//   0x01A33DA8  const char *szASURA_RESOURCE_BANK_NAME_INGAME;
-//   0x01A33DAC  const char *szASURA_RESOURCE_BANK_NAME_LOADINGSCREEN;
-//   0x01A33DB0  const char *szASURA_DLC_BLUEPRINT_PREFIX;
-//   0x01A33DB4  const char *szASURA_DLC_RESOURCE_BANK_NAME;
-//   0x01A33DB8  const char *szASURA_DLC_ASSET_FOLDER;
-//   0x01A33DBC  const char *szPFX_EFFECT_STATS_LOGFILE;
-//   0x01A33DC0  const char *szPFX_SOURCE_STATS_LOGFILE;
-//   0x01A33DC4  float dbg_fOverLoadTimeout;
-//   0x01A33DC8  unsigned int g_auFixedStats[4][3];
-//   0x01A33DF8  int g_iGameTimeScaleMultiplier;
-//   0x01A33DFC  float Sniper2_Game_Core::s_fCutsceneTimeScale;
-//   0x01A33E00  unsigned int dbg_uObjectiveAlpha;
-//   0x01A33E08  unsigned int dbg_uEntityModulo;
-//   0x01E62AB8  wchar_t Sniper2_Game_Core::s_aswzSubtitles[512];
-//   0x01E62EB8  bool dvs_bRenderStats;
-//   0x01E62EB9  bool dvs_bRenderScores;
-//   0x01E62EBA  bool Sniper2_Game_Core::s_bInitialised;
-//   0x01E62EBB  bool Sniper2_Game_Core::s_bRequestedLoadCheckpoint;
-//   0x01E62EBC  Sniper2_Game_Core::PLAYER_INIT_STATE Sniper2_Game_Core::s_ePlayerInitState;
-//   0x01E62EC0  Sniper2_Player *Sniper2_Game_Core::s_pxPlayer;
-//   0x01E62EC4  bool Sniper2_Game_Core::s_bRequestedSaveCheckpoint;
-//   0x01E62EC5  bool Sniper2_Game_Core::s_bCheckpointSaveExists;
-//   0x01E62EC6  bool Sniper2_Game_Core::s_bShowSubtitles;
-//   0x01E62EC7  bool Sniper2_Game_Core::s_bProcessingPlayerResquest;
-//   0x01E62EC8  float Sniper2_Game_Core::s_fRequestedSaveTimestamp;
-//   0x01E62ECC  float Sniper2_Game_Core::s_fGameStartTime;
-//   0x01E62ED0  float Sniper2_Game_Core::s_fGameEndTime;
-//   0x01E62ED4  float Sniper2_Game_Core::s_fTimeSinceAIIncapacitated;
-//   0x01E62EE4  unsigned char ucIgnore;
-//   0x01E62EE5  unsigned char ucIgnore;
-//   0x01E62EE8  const float fONE_OVER_SQRT_2;
-//   0x01E62EEC  const float Deg90;
-//   0x01E62EF0  const float fSNIPER2_KNOWLEDGE_INVALID_TIMER;
-//   0x01E62EF4  const float fASURA_PFX_PHYSICS_TIMESLICE;
-//   0x01E62EF8  const float DegToRadConstant;
-
-// pdbx: functions the PDB places in Sniper2_Game_Core.obj whose lines are in other files (or that have none):
-//   0x014F9A20  Asura_Animation::GetControllerData  c:\sourcecode\asura_root\asura\independent\animation\asura_animation.h:240
-//   0x018E3C40  `dynamic initializer for 'Asura_AStarSearch<Sniper2_ServerEntity_TacticalNode,Sniper2_TacticalAStar_GenerateNodeHash>::s_xAStarNodeMempool''  c:\sourcecode\asura_root\asura\independent\collections\asura_pair.h:82
-//   0x014F9F20  Asura_TemplateTree<unsigned int,Sniper2_GenericProjectileData,Asura_TemplateTree_DefaultCompareFunction>::Reset  c:\sourcecode\asura_root\asura\independent\collections\deprecated\asura_templatetree.h:278
-//   0x014FAFD0  Asura_TemplateTree<unsigned int,Sniper2_GenericProjectileData,Asura_TemplateTree_DefaultCompareFunction>::FreeAll  c:\sourcecode\asura_root\asura\independent\collections\deprecated\asura_templatetree.h:706
-//   0x014FBB40  Asura_TemplateTree<unsigned int,Sniper2_GenericProjectileData,Asura_TemplateTree_DefaultCompareFunction>::FreeAllRecursive  c:\sourcecode\asura_root\asura\independent\collections\deprecated\asura_templatetree.h:734
-//   0x014FBEF0  Asura_FunctionSequencerT<void>::AddBefore  c:\sourcecode\asura_root\asura\independent\core\asura_functionsequencer.h:248
-//   0x014FC1D0  Asura_FunctionSequencerT<void>::AddAfter  c:\sourcecode\asura_root\asura\independent\core\asura_functionsequencer.h:272
-//   0x014FC4C0  Asura_FunctionSequencerT<void>::Remove  c:\sourcecode\asura_root\asura\independent\core\asura_functionsequencer.h:342
-//   0x014FC600  GenerateDVSName  c:\sourcecode\asura_root\asura\independent\core\asura_functionsequencer.h:471
-//   0x014F5580  Asura_FunctionSequencer::AddBefore  c:\sourcecode\asura_root\asura\independent\core\asura_functionsequencer.h:579
-//   0x014F5650  Asura_FunctionSequencer::AddAfter  c:\sourcecode\asura_root\asura\independent\core\asura_functionsequencer.h:585
-//   0x014FC680  Asura_Hashed_List<Sniper2_PlayerInfo_Stats>::Asura_Hashed_List<Sniper2_PlayerInfo_Stats>  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:69
-//   0x014FC7E0  Asura_Hashed_List<Sniper2_PlayerInfo_Stats>::~Asura_Hashed_List<Sniper2_PlayerInfo_Stats>  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:84
-//   0x014F9A60  Asura_Hashed_List<Sniper2_PlayerInfo_Stats>::Clear  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:100
-//   0x014F9BA0  Asura_Hashed_List<Sniper2_PlayerInfo_Stats>::AddToList  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:121
-//   0x014F9D70  Asura_Hashed_List<Sniper2_PlayerInfo_Stats>::FindObject  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:193
-//   0x014FB220  Asura_Hashed_List<Sniper2_ClientEntity_PlayerInfo>::FindObject  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:193
-//   0x014F9F90  Asura_Hashed_List<Sniper2_ClientEntity_PlayerInfo>::FindEntity  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:222
-//   0x014FAC70  Asura_Hashed_List<Sniper2_PlayerInfo_Stats>::GetHashIndex  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:227
-//   0x014FBC20  Asura_Hashed_List<Sniper2_ClientEntity_PlayerInfo>::GetHashIndex  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:227
-//   0x014F9EA0  Asura_Hashed_List<Sniper2_ClientEntity_Actor>::GetNumEntries  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:232
-//   0x014F9EE0  Asura_Hashed_List<Sniper2_ClientEntity_Vehicle>::GetNumEntries  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:232
-//   0x014FB730  Asura_Hashed_List<Sniper2_PlayerInfo_Stats>::FlushDeletedNodes  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:235
-//   0x014FB8C0  Asura_Hashed_List<Sniper2_ClientEntity_Actor>::FlushDeletedNodes  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:235
-//   0x014FBA00  Asura_Hashed_List<Sniper2_ClientEntity_Vehicle>::FlushDeletedNodes  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:235
-//   0x014FBC70  Asura_Hashed_List<Sniper2_Player>::FlushDeletedNodes  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:235
-//   0x014FAD90  Asura_Hashed_List<Sniper2_ClientEntity_Actor>::StartIteration  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:273
-//   0x014FAEB0  Asura_Hashed_List<Sniper2_ClientEntity_Vehicle>::StartIteration  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:273
-//   0x014FB340  Asura_Hashed_List<Sniper2_Player>::StartIteration  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:273
-//   0x014FB870  Asura_Hashed_List<Sniper2_PlayerInfo_Stats>::StartIteration  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:273
-//   0x014FACC0  Asura_Hashed_List<Sniper2_PlayerInfo_Stats>::FinishIteration  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:278
-//   0x014FADE0  Asura_Hashed_List<Sniper2_ClientEntity_Actor>::FinishIteration  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:278
-//   0x014FAF00  Asura_Hashed_List<Sniper2_ClientEntity_Vehicle>::FinishIteration  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:278
-//   0x014FB390  Asura_Hashed_List<Sniper2_Player>::FinishIteration  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:278
-//   0x014F9FF0  Asura_Hashed_List_It<Sniper2_Player>::Asura_Hashed_List_It<Sniper2_Player>  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:310
-//   0x014FA5B0  Asura_Hashed_List_It<Sniper2_ClientEntity_Actor>::Asura_Hashed_List_It<Sniper2_ClientEntity_Actor>  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:310
-//   0x014FA910  Asura_Hashed_List_It<Sniper2_ClientEntity_Vehicle>::Asura_Hashed_List_It<Sniper2_ClientEntity_Vehicle>  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:310
-//   0x014FB4D0  Asura_Hashed_List_It<Sniper2_PlayerInfo_Stats>::Asura_Hashed_List_It<Sniper2_PlayerInfo_Stats>  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:310
-//   0x014FA0C0  Asura_Hashed_List_It<Sniper2_Player>::~Asura_Hashed_List_It<Sniper2_Player>  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:332
-//   0x014FA400  Asura_Hashed_List_It<Sniper2_PlayerInfo_Stats>::~Asura_Hashed_List_It<Sniper2_PlayerInfo_Stats>  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:332
-//   0x014FA680  Asura_Hashed_List_It<Sniper2_ClientEntity_Actor>::~Asura_Hashed_List_It<Sniper2_ClientEntity_Actor>  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:332
-//   0x014FA9E0  Asura_Hashed_List_It<Sniper2_ClientEntity_Vehicle>::~Asura_Hashed_List_It<Sniper2_ClientEntity_Vehicle>  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:332
-//   0x014FA120  Asura_Hashed_List_It<Sniper2_Player>::GetCurrent  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:338
-//   0x014FA6E0  Asura_Hashed_List_It<Sniper2_ClientEntity_Actor>::GetCurrent  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:338
-//   0x014FAA40  Asura_Hashed_List_It<Sniper2_ClientEntity_Vehicle>::GetCurrent  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:338
-//   0x014FB5A0  Asura_Hashed_List_It<Sniper2_PlayerInfo_Stats>::GetCurrent  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:338
-//   0x014FA1D0  Asura_Hashed_List_It<Sniper2_Player>::Next  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:347
-//   0x014FA460  Asura_Hashed_List_It<Sniper2_PlayerInfo_Stats>::Next  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:347
-//   0x014FA790  Asura_Hashed_List_It<Sniper2_ClientEntity_Actor>::Next  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:347
-//   0x014FAAF0  Asura_Hashed_List_It<Sniper2_ClientEntity_Vehicle>::Next  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:347
-//   0x014FA300  Asura_Hashed_List_It<Sniper2_Player>::Done  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:370
-//   0x014FA560  Asura_Hashed_List_It<Sniper2_PlayerInfo_Stats>::Done  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:370
-//   0x014FA8C0  Asura_Hashed_List_It<Sniper2_ClientEntity_Actor>::Done  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:370
-//   0x014FAC20  Asura_Hashed_List_It<Sniper2_ClientEntity_Vehicle>::Done  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:370
-//   0x014FB460  Asura_Hashed_List_It<Sniper2_Player>::Restart  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:374
-//   0x014FB650  Asura_Hashed_List_It<Sniper2_ClientEntity_Actor>::Restart  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:374
-//   0x014FB6C0  Asura_Hashed_List_It<Sniper2_ClientEntity_Vehicle>::Restart  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:374
-//   0x014FBDB0  Asura_Hashed_List_It<Sniper2_PlayerInfo_Stats>::Restart  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:374
-//   0x014FA350  Asura_Hashed_List_ConstIt<Sniper2_PlayerInfo_Stats>::Asura_Hashed_List_ConstIt<Sniper2_PlayerInfo_Stats>  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:405
-//   0x014FA3B0  Asura_Hashed_List_ConstIt<Sniper2_PlayerInfo_Stats>::GetCurrent  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:412
-//   0x014F4790  Asura_MaterialResponse_System::SetAlbedoModifierCallback  c:\sourcecode\asura_root\asura\independent\core\asura_materialresponse_system.h:721
-//   0x018E3A50  Asura_Maths::`dynamic initializer for 'Deg90''  c:\sourcecode\asura_root\asura\independent\core\asura_maths.h:162
-//   0x018E3AA0  Asura_Maths::`dynamic initializer for 'DegToRadConstant''  c:\sourcecode\asura_root\asura\independent\core\asura_maths.h:167
-//   0x014F5720  Asura_Entity_System::GetDebugRenderSequence  c:\sourcecode\asura_root\asura\independent\entity\asura_entity_system.h:301
-//   0x014F47D0  Asura_ClientEntity_Objective::SetObjectiveChangedCallback  c:\sourcecode\asura_root\asura\independent\entity\objective\asura_cliententity_objective.h:102
-//   0x014F4810  Asura_ClientEntity_Objective::SetTimerChangeCallback  c:\sourcecode\asura_root\asura\independent\entity\objective\asura_cliententity_objective.h:107
-//   0x014F4850  Asura_ClientEntity_Objective::SetObjectiveMarkerVolumeTestPositionCallback  c:\sourcecode\asura_root\asura\independent\entity\objective\asura_cliententity_objective.h:112
-//   0x014F4890  Asura_Movement_System::SetUseDeferredUpdate  c:\sourcecode\asura_root\asura\independent\entity\physicalobject\moves\asura_movement_system.h:281
-//   0x014F6210  Asura_Render_States::ResetAll  c:\sourcecode\asura_root\asura\independent\rendering\asura_renderstates.h:108
-//   0x014F48D0  Asura_Dialogue_System::SetProjectRenderSubtitles  c:\sourcecode\asura_root\asura\independent\sound\asura_dialogue_system.h:209
-//   0x018E3B90  `dynamic initializer for 'fASURA_PFX_PHYSICS_TIMESLICE''  c:\sourcecode\asura_root\asura\independent\specialfx\pfx\asura_pfx_enums.h:74
-//   0x014F4910  Asura_Teleport_System::SetProjectTeleportServerEntityFunction  c:\sourcecode\asura_root\asura\independent\teleport\asura_teleport_system.h:95
-//   0x014F6130  Asura_Maths::Max<float>  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:57
-//   0x014F61A0  Asura_Maths::Min<float>  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:63
-//   0x014FB1B0  Asura_Maths::GetCeilLog2  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:131
-//   0x014F5FF0  Asura_Maths::FloatToInt  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:274
-//   0x014F6070  Asura_Maths::FloatToInt_Near  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:285
-//   0x018E3AF0  `dynamic initializer for 'fONE_OVER_SQRT_2''  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:1347
-//   0x018E3B40  `dynamic initializer for 'fSNIPER2_KNOWLEDGE_INVALID_TIMER''  c:\sourcecode\asura_root\project\sniperv2\axon\knowledge\sniper2_knowledge.h:30
-//   0x014F5A10  Sniper2_Actor_MoveTestsHandler::ShutDown  c:\sourcecode\asura_root\project\sniperv2\game\independent\actor\sniper2_actor_movetestshandler.h:146
-//   0x014F6D40  Sniper2_Bullet_Camera::IsActive  c:\sourcecode\asura_root\project\sniperv2\game\independent\camera\sniper2_bullet_camera.h:120
-//   0x014F90C0  Sniper2_Bullet_Camera::IsSynchronisedSequence  c:\sourcecode\asura_root\project\sniperv2\game\independent\camera\sniper2_bullet_camera.h:124
-//   0x014F71C0  Sniper2_Bullet_Camera::GetBulletCamTimeScale  c:\sourcecode\asura_root\project\sniperv2\game\independent\camera\sniper2_bullet_camera.h:207
-//   0x014F8EA0  Sniper2_Game_Core::GetGameStartTime  c:\sourcecode\asura_root\project\sniperv2\game\independent\core\sniper2_game_core.h:107
-//   0x014F7140  Sniper2_Settings::IsAdversarialMP  c:\sourcecode\asura_root\project\sniperv2\game\independent\core\sniper2_settings.h:159
-//   0x014F9910  Sniper2_ClientEntity_Actor::GetList  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\physicalobject\actor\sniper2_cliententity_actor.h:656
-//   0x014F6CF0  Sniper2_ClientEntity_Actor::IsPlayerOnGS2  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\physicalobject\actor\sniper2_cliententity_actor.h:812
-//   0x014F4990  Sniper2_GenericProjectileData::ResetStorage  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\physicalobject\projectile\sniper2_genericprojectiledata.h:118
-//   0x014F9950  Sniper2_ClientEntity_Vehicle::GetList  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\physicalobject\vehicle\sniper2_cliententity_vehicle.h:49
-//   0x014F7480  Sniper2_ClientEntity_PlayerInfo::IsPaused  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\playerinfo\sniper2_cliententity_playerinfo.h:63
-//   0x014F9380  Sniper2_ClientEntity_PlayerInfo::GetHasCheckpoint  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\playerinfo\sniper2_cliententity_playerinfo.h:65
-//   0x014F6360  Sniper2_ClientEntity_PlayerInfo::GetStats  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\playerinfo\sniper2_cliententity_playerinfo.h:77
-//   0x014F63A0  Sniper2_ClientEntity_PlayerInfo::FindEntity  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\playerinfo\sniper2_cliententity_playerinfo.h:97
-//   0x014F9D30  Sniper2_PlayerInfo_Stats::GetGuid  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\playerinfo\sniper2_playerinfo_stats.h:104
-//   0x014F9E60  Sniper2_PlayerInfo_Stats::IsDestroyed  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\playerinfo\sniper2_playerinfo_stats.h:105
-//   0x014F60F0  Sniper2_PlayerInfo_Stats::GetShotScoreTracker  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\playerinfo\sniper2_playerinfo_stats.h:113
-//   0x014F8C00  Sniper2_Message_EndLevel::SetIsSuccess  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\sniper2_staticmessage_classes.h:216
-//   0x014F8C50  Sniper2_Message_EndLevel::SetEndGameState  c:\sourcecode\asura_root\project\sniperv2\game\independent\entity\sniper2_staticmessage_classes.h:218
-//   0x014F5A50  Sniper2_FrontEnd::GetHasRequestedIIS  c:\sourcecode\asura_root\project\sniperv2\game\independent\frontend\sniper2_frontend.h:54
-//   0x014F7AB0  Sniper2_FrontEnd_InGame::SetIsLastMission  c:\sourcecode\asura_root\project\sniperv2\game\independent\frontend\sniper2_frontend_ingame.h:83
-//   0x014F8650  Sniper2_GUIMenu_MessageBox_Restart::GetInstance  c:\sourcecode\asura_root\project\sniperv2\game\independent\guimenu\sniper2_guimenu_messagebox_restart.h:32
-//   0x014F4950  Sniper2_InventoryWeapon_RangedWeapon::ResetStaticData  c:\sourcecode\asura_root\project\sniperv2\game\independent\inventory\items\weapons\sniper2_inventoryweapon_rangedweapon.h:343
-//   0x014F6320  Sniper2_InventoryWeapon_RangedWeapon::GetScoreStep  c:\sourcecode\asura_root\project\sniperv2\game\independent\inventory\items\weapons\sniper2_inventoryweapon_rangedweapon.h:345
-//   0x014F6B90  Sniper2_Inventory_Item::IsActivating  c:\sourcecode\asura_root\project\sniperv2\game\independent\inventory\sniper2_inventory_item.h:124
-//   0x014F6BF0  Sniper2_Inventory_Item::IsDeactivating  c:\sourcecode\asura_root\project\sniperv2\game\independent\inventory\sniper2_inventory_item.h:127
-//   0x014F6C50  Sniper2_Inventory_Item::IsActivating  c:\sourcecode\asura_root\project\sniperv2\game\independent\inventory\sniper2_inventory_item.h:309
-//   0x014F6CA0  Sniper2_Inventory_Item::IsDeactivating  c:\sourcecode\asura_root\project\sniperv2\game\independent\inventory\sniper2_inventory_item.h:312
-//   0x014F8110  Sniper2_PlayerProfileLoadAndSave::GetLevelStartBlock  c:\sourcecode\asura_root\project\sniperv2\game\independent\loadandsave\playerprofile\sniper2_playerprofileloadandsave.h:103
-//   0x014F8F70  Sniper2_Player::IsBulletCamActive  c:\sourcecode\asura_root\project\sniperv2\game\independent\network\sniper2_player.h:84
-//   0x014F9060  Sniper2_Player::IsSharedBulletCamActive  c:\sourcecode\asura_root\project\sniperv2\game\independent\network\sniper2_player.h:85
-//   0x014F6D90  Sniper2_Player::GetBulletCamera  c:\sourcecode\asura_root\project\sniperv2\game\independent\network\sniper2_player.h:87
-//   0x014F6510  Sniper2_Player::GetList  c:\sourcecode\asura_root\project\sniperv2\game\independent\network\sniper2_player.h:142
-//   0x014F5760  Sniper2_Rewards_System::Update  c:\sourcecode\asura_root\project\sniperv2\game\independent\rewards\sniper2_rewards_system.h:200
-//   0x014F7ED0  Asura_Hashed_List_ConstIt<Sniper2_PlayerInfo_Stats>::~Asura_Hashed_List_ConstIt<Sniper2_PlayerInfo_Stats>  (no line entries)
-//   0x014F7F20  Sniper2_PlayerInfo_Stats::`scalar deleting destructor'  (no line entries)
-//   0x014FBE20  Asura_TemplateTree_Node<unsigned int,Sniper2_GenericProjectileData,Asura_TemplateTree_DefaultCompareFunction>::`scalar deleting destructor'  (no line entries)
-//   0x014FBE90  Asura_TemplateTree_Node<unsigned int,Sniper2_GenericProjectileData,Asura_TemplateTree_DefaultCompareFunction>::~Asura_TemplateTree_Node<unsigned int,Sniper2_GenericProjectileData,Asura_TemplateTree_DefaultCompareFunction>  (no line entries)
-//   0x0190D1C0  `dynamic atexit destructor for 'Sniper2_Game_Core::s_xPlayerInfoStatsList''  (no line entries)
-//   0x0190D210  `dynamic atexit destructor for 'Asura_AStarSearch<Sniper2_ServerEntity_TacticalNode,Sniper2_TacticalAStar_GenerateNodeHash>::s_xAStarNodeMempool''  (no line entries)
+}
