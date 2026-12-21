@@ -396,8 +396,8 @@ or without `stop:`/`pending:`). The unit's own functions, the header inline func
 and `SHARED` copies follow the linker's rule: the owning module's copy decides when that module is a unit under
 `src\` (a run without that unit reports the function `OWNER`; its own copy not `MATCH`, or missing, drops it), else a
 `MATCH` copy in any unit does. A function compiled from a definition that another annotated address shares (another
-instantiation of the same template definition, another module's copy of the same header `static`) is dropped: it is,
-or would be, an `INSTANCE` of that address. Of the rest, one address per definition is chosen (a unit's own copy
+instantiation of the same template definition, another module's copy of the same header `static`) is dropped: a template's is,
+or would be, an `INSTANCE` of that address; a header static's other copies do not count until the owner rules on them. Of the rest, one address per definition is chosen (a unit's own copy
 first, then the lowest address); the others are its instances (listed with `--verbose`). Each chosen function's
 definition is found from our object's line table (the file and line of its first line entry): the lines above that
 line that continue the definition (return type, template header, declarator, an initializer list before a blank line

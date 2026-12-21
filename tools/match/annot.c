@@ -843,6 +843,19 @@ static bool same_template_def(const PdbFunc *f_annot, const PdbFunc *f) {
     return yes;
 }
 
+/* True when `f` is another module's copy of the same header `static` (`lproc`) definition as `f_annot`. */
+static bool same_header_static_def(const PdbFunc *f_annot, const PdbFunc *f) {
+    if (!f_annot || !f || f_annot->va == f->va) return false;
+    if (f_annot->kind != PDB_LPROC || f->kind != PDB_LPROC) return false;
+    if (f_annot->mod == f->mod) return false;
+    if (!*f_annot->file || !*f->file || !f_annot->line || f_annot->line != f->line) return false;
+    if (!str_ieq(f_annot->file, f->file)) return false;
+    if (strcmp(f_annot->name, f->name) != 0) return false;
+    if (f_annot->has_nparams && f->has_nparams && f_annot->nparams != f->nparams) return false;
+    if (*f_annot->sig && *f->sig && strcmp(f_annot->sig, f->sig) != 0) return false;
+    return true;
+}
+
 static const char *shown_path(const Ctx *c, const char *path) {
     size_t n = strlen(c->root);
     return str_iprefix(path, c->root) && (path[n] == '\\') ? path + n + 1 : path;
