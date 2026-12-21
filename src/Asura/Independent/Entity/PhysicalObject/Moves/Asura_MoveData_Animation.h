@@ -50,7 +50,8 @@ public:
     void SetDontCalculateAngularVelocity(const bool bValue);
     void SetTweenData(const float fTweenInDuration, const float fTweenOutDuration, const bool bAnimatedTween);
     void SetParametricTimes(const float fStartTime, const float fEndTime);
-    void RequestAnimationDuration(const float fAnimDuration);
+    // match: 0x015BBBF0
+    void RequestAnimationDuration(const float fAnimDuration) { m_fRequestAnimDuration = fAnimDuration; }
     virtual bool HasValidAnimation() const; // vtable +0x3C
     bool IsLooped() const;
     bool IsWaitingForCompletion() const;
