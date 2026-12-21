@@ -128,8 +128,8 @@ void Sniper2_ServerEntity_Turret::InitialiseFromBlueprint(const Asura_Blueprint 
     SetSkinID(uHash, 0u);
 }
 // match: 0x015FDFA0
-void Sniper2_ServerEntity_Turret::SetupInventory()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Sniper2_ServerEntity_Turret::SetupInventory() {
     if (m_pxInventorySystem == NULL) {
 
         m_pxInventorySystem = new Sniper2_Inventory_System(*this);
