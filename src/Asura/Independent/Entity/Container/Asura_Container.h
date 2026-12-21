@@ -21,31 +21,147 @@ class Asura_Physics_Constraint;
 class Asura_Quat;
 class Asura_Vector_3;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // pdbx: 0x2485F, 20 bytes, vtable 0x0195DC7C
 class Asura_Container {
 public:
+
+
     Asura_Container();
+
     virtual ~Asura_Container(); // vtable +0x00
     unsigned int GetHash() const;
-    unsigned int GetClassification() const;
+    // match: 0x00C19F70
+    unsigned int GetClassification() const { return m_uClassification; }
+
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream); // vtable +0x04
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const; // vtable +0x08
+
     virtual unsigned int GetBlueprintTypeHash() const; // vtable +0x0C
     unsigned int GetBlueprintHash() const;
+
     virtual unsigned int GetNumInputs() const; // vtable +0x10
+
     unsigned short GetVersionNumber() const;
-    void SetVersionNumber(unsigned short usVersionNumber);
+    // match: 0x00C19E00
+    void SetVersionNumber(unsigned short usVersionNumber) { m_usVersionNumber = usVersionNumber; }
+
+
     virtual bool ShouldBlockWaypointLinks() const; // vtable +0x14
+
     virtual bool ShouldBlockLinksForAll() const; // vtable +0x18
     virtual bool ShouldBlockWaypointLinksAtRuntime() const; // vtable +0x1C
+
 protected:
     /* 0x0004 */ unsigned int m_uClassification;
     /* 0x0008 */ unsigned int m_uContainerHash;
     /* 0x000C */ unsigned int m_uBlueprintHash;
     /* 0x0010 */ unsigned short m_usNumClientInstances;
     /* 0x0012 */ unsigned short m_usVersionNumber;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     bool GetBlueprintParameter(unsigned int uParameterHash, bool bDefault) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     float GetBlueprintParameter(unsigned int uParameterHash, float fDefault) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     unsigned int GetBlueprintParameter(unsigned int uParameterHash, unsigned int uDefault) const;
 };
 
