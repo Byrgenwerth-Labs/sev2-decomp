@@ -355,7 +355,7 @@ private:
     static Asura_Physics_RigidBodyInstance *s_pxDynamicList;
     static Asura_Physics_RigidBodyInstance *s_pxExternallyControlledList;
     static Asura_Physics_RigidBodyInstance *s_pxStaticList;
-
+    friend class Asura_TrackingHandlePool_Node<Asura_Physics_RigidBodyInstance>;
 
 
 
