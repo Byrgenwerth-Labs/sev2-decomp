@@ -462,15 +462,19 @@ void Asura_Physics_Ragdoll::GetWorldSpaceBones(const Asura_Vector_3 &xBaseOffset
     }
 }
 
-
 // match: 0x0110CE70
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_Physics_Ragdoll::Initialise(Asura_Animation *pxAnim, const Asura_Physics_Ragdoll_Description *pxDesc, const Asura_Vector_3 &xAnimPos, const Asura_Matrix_3x3 &xAnimOri, float fTweenDuration)
 {
     m_pxAnim = pxAnim;
     m_pxRagdollDesc = pxDesc;
+
     m_xConstraintList.Clear();
+
     m_pxRestFrame = NULL;
+
     SetIsland(NULL);
+
     m_bReportEnvironmentCollisionFX = false;
     m_bReportObjectCollisionFX = false;
     m_bIgnoreStaticObjects = false;
@@ -485,83 +489,140 @@ void Asura_Physics_Ragdoll::Initialise(Asura_Animation *pxAnim, const Asura_Phys
     m_iHandleToIgnore = -1;
     m_uCollisionGroupsBelongedTo = 0xFFFFFFFF;
     m_uCollisionGroupsToCollideWith = 0xFFFFFFFF;
+
     m_fTweenDuration = fTweenDuration;
     m_fTweenTime = 0.0f;
+
     m_fTimeSinceCreation = 0.0f;
+
     m_uEntityGuid = 999;
+
     m_usFlagsOfPolysToIgnore = 4;
     m_usNearbyObjectCountWhenAsleep = 0;
+
+
     const unsigned int uNumberOfNodes = m_pxRagdollDesc->GetNumberOfHierarchyNodes();
+
     m_pxNodeOrientations = new Asura_Matrix_3x3[uNumberOfNodes];
     m_pxNodePositions = new Asura_Vector_3[uNumberOfNodes];
+
     const Asura_Hierarchy_Tween *pxTweenStorage = pxAnim->GetTweenStore();
     if (pxTweenStorage && !pxTweenStorage->IsPositionDataValid())
     {
         pxAnim->SetPositionAndOrientation(xAnimPos, xAnimOri);
     }
+
+
     pxAnim->UpdateTimers(0.0f, true);
     pxAnim->m_xControllerData.UpdateBones(pxAnim, Asura_Animation_ControllerData::ASURA_ANIMATION_USE_NO_LOD);
     pxAnim->m_xControllerData.UpdateVelocities(pxAnim);
+
     GetWorldSpaceBones(Asura_Maths::ZeroVector3, xAnimPos, xAnimOri, m_pxNodePositions, m_pxNodeOrientations);
+
     Asura_Vector_3 *pxUpdatedBonePos = new Asura_Vector_3[uNumberOfNodes];
     Asura_Matrix_3x3 *pxUpdateNodeOris = new Asura_Matrix_3x3[uNumberOfNodes];
+
     const float fTimeStep = Asura_Physics_System::GetTimeStep();
     if (dbg_bInheritBoneVelocities)
     {
+
         pxAnim->SetPositionAndOrientation(xAnimPos, xAnimOri);
         pxAnim->Update(fTimeStep, false);
         pxAnim->m_xControllerData.UpdateBones(pxAnim, Asura_Animation_ControllerData::ASURA_ANIMATION_USE_NO_LOD);
         pxAnim->m_xControllerData.UpdateVelocities(pxAnim);
+
+
         Asura_Vector_3 xBaseOffset;
+
         Asura_ClientEntity_PhysicalObject *pxEntity = Asura_ClientEntity_PhysicalObject::FindEntity(pxAnim->GetParentEntityGUID());
         if (pxEntity)
         {
+
             pxEntity->GetCurrentVelocity(xBaseOffset);
             xBaseOffset = pxEntity->GetCurrentOrientation().ApplyTranspose(xBaseOffset);
-        }
-        else if (!pxAnim->GetVelocity(&xBaseOffset))
-        {
+
+        } else if (!pxAnim->GetVelocity(&xBaseOffset)) {
+
             xBaseOffset.Zero();
         }
+
+
         GetWorldSpaceBones(xBaseOffset * fTimeStep, xAnimPos, xAnimOri, pxUpdatedBonePos, pxUpdateNodeOris);
-    }
-    else
-    {
+
+    } else {
+
         for (unsigned int i = 0; i < uNumberOfNodes; ++i)
         {
             pxUpdatedBonePos[i] = m_pxNodePositions[i];
             pxUpdateNodeOris[i] = m_pxNodeOrientations[i];
         }
     }
+
+
+
     Asura_AnimationController_Group &xRootGroup = m_pxAnim->GetRootControllerGroup();
     xRootGroup.Deactivate();
+
+
     unsigned int uNumberOfCollisionObjects = m_pxRagdollDesc->GetNumberOfCollisionObjects();
     m_pxCollisionObjects = new Asura_Physics_Ragdoll_CollisionObject[uNumberOfCollisionObjects];
+
     for (unsigned int u = 0; u < uNumberOfCollisionObjects; ++u)
     {
         const Asura_Physics_Ragdoll_Desc_CollisionObject &xDesc = m_pxRagdollDesc->GetCollisionObject(u);
         Asura_Physics_Ragdoll_CollisionObject &xInstance = m_pxCollisionObjects[u];
         xInstance.m_pxDesc = &xDesc;
+
         const unsigned int uNode = xDesc.GetHierarchyNode();
+
         ASURA_ASSERT(uNode!=Asura_Physics_Ragdoll_Description::uINVALID_INDEX, "Danger: Invalid index");
+
+
         Asura_AMatrix3x3 xMatrix = xDesc.GetRelativeOrientation();
+
+
+
         Asura_AMatrix3x3 xCurrentOri = xMatrix * Asura_AMatrix3x3(m_pxNodeOrientations[uNode]);
         Asura_AMatrix3x3 xUpdatedOri = xMatrix * Asura_AMatrix3x3(pxUpdateNodeOris[uNode]);
+
+
         Asura_AVector3 xCurrentPos = Asura_AVector3(m_pxNodePositions[uNode]) + xDesc.GetRelativePosition() * xCurrentOri;
+
         Asura_AVector3 xUpdatedPos = Asura_AVector3(pxUpdatedBonePos[uNode]) + xDesc.GetRelativePosition() * xUpdatedOri;
+
         xInstance.ZeroMomentum();
         xInstance.m_xBodyState.m_xLinearVelocity = (xUpdatedPos - xCurrentPos) * dvs_fRagdollAnimationInheritance;
+
+
         xInstance.m_xBodyState.m_xOrientation = xCurrentOri;
+
+
         xInstance.m_xBodyState.m_xCentreOfMass = xCurrentPos;
+
+
+        xInstance.m_xBodyState.m_xPreviousCentreOfMass = xCurrentPos - xInstance.m_xBodyState.m_xLinearVelocity * Asura_Physics_System::GetGameTimeScale();
+
+
+
+
         xInstance.m_fDrag = 1.0f - xDesc.GetDrag();
+
+
         xInstance.m_fLastGameTimeScale = 1.0f;
         xInstance.m_fGameTimeScaledDrag = xInstance.m_fDrag;
+
+
         xInstance.CalculateWorldInvInertiaTensor();
     }
+
+
+
+
     if (pxTweenStorage && pxTweenStorage->HasBoneData())
     {
         for (unsigned int i = 0; i < uNumberOfNodes; ++i)
         {
+
             if (m_pxRagdollDesc->GetHierarchyNode(i).GetCollisionObject() == Asura_Physics_Ragdoll_Description::uLOCK_RELATIVE_TO_PARENT)
             {
                 pxTweenStorage->GetBoneData(i).GetOrientation(m_pxNodeOrientations[i]);
@@ -569,96 +630,35 @@ void Asura_Physics_Ragdoll::Initialise(Asura_Animation *pxAnim, const Asura_Phys
             }
         }
     }
+
     delete[] pxUpdatedBonePos;
     delete[] pxUpdateNodeOris;
+
+
     if (m_fTweenDuration > 0.0f)
     {
         m_pxInitialNodeOrientations = new Asura_Matrix_3x3[uNumberOfNodes];
         m_pxInitialNodePositions = new Asura_Vector_3[uNumberOfNodes];
+
         Asura_Mem::Copy(m_pxInitialNodeOrientations, m_pxNodeOrientations, uNumberOfNodes * sizeof(Asura_Matrix_3x3));
+
         Asura_Mem::Copy(m_pxInitialNodePositions, m_pxNodePositions, uNumberOfNodes * sizeof(Asura_Vector_3));
-    }
-    else
-    {
+
+    } else {
+
         m_pxInitialNodeOrientations = NULL;
         m_pxInitialNodePositions = NULL;
     }
+
+
     WakeUp();
+
+
+
+
+
     UpdateAnimation();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x0110E2F0
 void Asura_Physics_Ragdoll::Shutdown()
 {
