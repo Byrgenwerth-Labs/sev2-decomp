@@ -241,6 +241,7 @@ class Asura_FixedArrayBoolHelper {
     {
     }
 public:
+    // match: 0x012E3D70
     Asura_FixedArrayBoolHelper<uNumber> &operator=(bool bValue)
     {
         m_xArray.Set(m_uIndex, bValue);

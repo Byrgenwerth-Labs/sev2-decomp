@@ -6,18 +6,29 @@
  * end, the functions that some `// match:` line under src\ already names, or whose definition another annotated
  * address shares (a template's instantiation, a header static's copy), are set aside; the others are listed with the
  * place of their definition, and --write puts `// match: 0x<va>` on the blank line above each definition (or above the
- * comment lines directly above it), checked by scanning the edited text as match.exe does. */
+ * comment lines directly above it), checked by scanning the edited text as match.exe does.
+ *
+ * --make-room: where code stands directly above the definition, the annotation is inserted there and the nearest blank
+ * line below in the definition's scope (in a class body without one: just after the body) is taken out, so that only
+ * the lines between move down by one; each move is checked (no `__LINE__`-sensitive line moves, no function moves off
+ * or further below its PDB line). After --write, every unit that read a changed file is compiled and compared again; a
+ * file whose edit turned a MATCH function into anything else is written back as it was. */
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "match.h"
 #include "sev2/fs.h"
+#include "sev2/srcdef.h"
 
 typedef enum {
     CL_CLAIM,    /* written (or, without --write, to write) */
+    CL_ROOM,     /* --make-room: written above the definition, a blank line below taken out */
     CL_NOSLOT,   /* no blank line to take above the definition */
+    CL_NOROOM,   /* --make-room: no room could be made */
     CL_VERIFY,   /* the edited text does not read back as this function's annotation */
+    CL_REVERTED, /* --make-room --write: its file was written back, an edit there changed a function */
     CL_INSTANCE, /* another instantiation or static copy of a definition chosen for another address */
     CL_OWNER,    /* SHARED: the module that owns the kept copy is a unit, and it was not in the run */
     CL_OUTSIDE,  /* defined outside src\ (a system header), or without line entries in our object */
@@ -26,8 +37,8 @@ typedef enum {
     CL_COUNT
 } ClaimKind;
 
-static const char *const KIND_NAMES[CL_COUNT] = {"CLAIM",   "NOSLOT",  "VERIFY", "INSTANCE",
-                                                 "OWNER",   "OUTSIDE", "MODULE", "RTC"};
+static const char *const KIND_NAMES[CL_COUNT] = {"CLAIM",    "ROOM",     "NOSLOT",  "NOROOM", "VERIFY", "REVERTED",
+                                                 "INSTANCE", "OWNER",    "OUTSIDE", "MODULE", "RTC"};
 
 typedef struct {
     u32 va;
@@ -45,22 +56,95 @@ typedef struct {
     /* the plan */
     ClaimKind kind;
     u32 def_line, slot; /* 1-based: the definition's first line and the line the annotation takes */
+    u32 top;            /* --make-room: the line the annotation is inserted above */
+    bool room;          /* --make-room: code above the definition, room is to be made */
+    u32 blank;          /* ROOM: the blank line taken (0: the end of the file) */
     u32 instance_of;
     char *why;
 } ClaimCand;
 
+/* --make-room: a function compiled in the run, where our object puts its first line entry. */
+typedef struct {
+    char *file; /* absolute, lower case */
+    u32 first_line;
+    u32 pdb_line;
+    const char *name;
+} Placed;
+
+/* --make-room: a unit of the first run, for the comparison after --write. */
+typedef struct {
+    char *rel;
+    char *path;
+    U32Vec files; /* ids (into ClaimTracker.file_names) of the files under src\ that its compile read */
+    U32Map funcs; /* va -> status + 1 */
+    U32Map data;  /* va -> status + 1 */
+} UnitRec;
+
+/* --make-room --write: a file written, and its text before. */
+typedef struct {
+    char *path;
+    char *text;
+    size_t len;
+    u32 id; /* into ClaimTracker.file_names */
+    bool reverted;
+    char *why; /* why it was reverted */
+} Changed;
+
+/* --make-room --write: what was MATCH before the edits and is not after, or an annotation error after them. */
+typedef struct {
+    char *unit;
+    u32 va;
+    char *what; /* "<name>: MATCH, now DIFF", or the error */
+    char *file; /* the definition's file (absolute, lower case), or NULL: any changed file the unit read */
+} Regress;
+
 struct ClaimTracker {
     Ctx *c;
     bool verbose;
+    bool make_room;
     VEC(ClaimCand) cands;
     U32Map by_va; /* va -> index + 1 */
+    /* --make-room */
+    char *src_lower; /* "<src>\" in lower case */
+    VEC(Placed) placed;
+    U32Map placed_by_va;
+    VEC(UnitRec) units;
+    StrMap unit_by_rel; /* lower-case rel -> index + 1 */
+    StrList file_names; /* lower case */
+    StrMap file_ids;    /* lower-case path -> id + 1 */
+    VEC(Changed) changed;
+    /* the comparison after --write */
+    bool verifying;
+    StrMap seen;       /* units recorded in this round */
+    VEC(Regress) regress;
+    U32Map counted_after; /* va -> 1: claimed (or an INSTANCE) and MATCH after the edits */
+    u32 rerun_units, compared, regressions;
 };
 
-ClaimTracker *claim_new(Ctx *c, bool verbose) {
+ClaimTracker *claim_new(Ctx *c, bool verbose, bool make_room) {
     ClaimTracker *t = xcalloc(1, sizeof *t);
     t->c = c;
     t->verbose = verbose;
+    t->make_room = make_room;
+    t->src_lower = xprintf("%s\\", c->src_dir ? c->src_dir : "");
+    str_lower(t->src_lower);
     return t;
+}
+
+static char *lower_dup(const char *s) {
+    char *d = xstrdup(s);
+    str_lower(d);
+    return d;
+}
+
+static u32 file_id(ClaimTracker *t, const char *lower_path) {
+    bool ins = false;
+    u64 *slot = smap_put(&t->file_ids, lower_path, &ins);
+    if (ins) {
+        vec_push(&t->file_names, xstrdup(lower_path));
+        *slot = t->file_names.len;
+    }
+    return (u32)(*slot - 1);
 }
 
 static ClaimCand *cand_get(ClaimTracker *t, u32 va, bool *inserted) {
@@ -94,7 +178,132 @@ static void cand_set_place(ClaimCand *cd, const Unit *u, const ObjLines *ol, con
     cd->unit_path = xstrdup(u->path);
 }
 
-void claim_record(ClaimTracker *t, const Unit *u, const Coff *obj, const UnitResult *r) {
+/* Our object's first line entry of f: the file (absolute, lower case; allocated) and line, or NULL. */
+static char *func_first_line(ObjLines **ol, const Coff *obj, const FuncResult *f, u32 *line_out) {
+    *line_out = 0;
+    if (!f->section) return NULL;
+    if (!*ol) *ol = obj_lines_open(obj);
+    char *file = NULL;
+    u32 line = 0;
+    if (!obj_lines_first(*ol, f->section, f->sec_offset, f->length, &file, &line)) {
+        free(file);
+        return NULL;
+    }
+    char *abs = fs_abspath(file);
+    free(file);
+    str_lower(abs);
+    *line_out = line;
+    return abs;
+}
+
+/* --make-room, the first run: the unit's files and statuses, and where each function's first line entry is. */
+static void record_before(ClaimTracker *t, const Unit *u, const Coff *obj, const UnitResult *r, ObjLines **ol) {
+    char *key = lower_dup(u->rel);
+    bool ins = false;
+    u64 *slot = smap_put(&t->unit_by_rel, key, &ins);
+    free(key);
+    if (!ins) return;
+    UnitRec *ur = vec_push_zero(&t->units);
+    *slot = t->units.len;
+    ur->rel = xstrdup(u->rel);
+    ur->path = xstrdup(u->path);
+    char *self = lower_dup(u->path);
+    vec_push(&ur->files, file_id(t, self));
+    free(self);
+    for (size_t i = 0; i < u->read_files.len; i++) {
+        if (str_prefix(u->read_files.data[i], t->src_lower)) vec_push(&ur->files, file_id(t, u->read_files.data[i]));
+    }
+    for (size_t i = 0; i < r->nfuncs; i++) {
+        const FuncResult *f = &r->funcs[i];
+        if (!f->pdb || !f->va || f->status == ST_EXTRA) continue;
+        bool fins = false;
+        u64 *s = umap_put(&ur->funcs, f->va, &fins);
+        if (fins) *s = (u64)f->status + 1;
+        if (!f->section || !f->pdb->line || umap_get(&t->placed_by_va, f->va)) continue;
+        u32 line = 0;
+        char *file = func_first_line(ol, obj, f, &line);
+        umap_set(&t->placed_by_va, f->va, 1);
+        /* the PDB's line applies only where our definition is in the PDB's file */
+        if (file && str_prefix(file, t->src_lower) && str_ieq(path_basename(file), path_basename(f->pdb->file))) {
+            Placed p = {file, line, f->pdb->line, f->pdb->name};
+            vec_push(&t->placed, p);
+        } else {
+            free(file);
+        }
+    }
+    for (size_t i = 0; i < r->ndata; i++) {
+        const DataResult *d = &r->data[i];
+        if (!d->va || d->status == ST_EXTRA) continue;
+        bool dins = false;
+        u64 *s = umap_put(&ur->data, d->va, &dins);
+        if (dins) *s = (u64)d->status + 1;
+    }
+}
+
+static void add_regress(ClaimTracker *t, const char *unit, u32 va, char *what, char *file) {
+    Regress g = {xstrdup(unit), va, what, file};
+    vec_push(&t->regress, g);
+}
+
+/* The file of an error line "<path>:<line>: ..." (allocated, lower case), or NULL. */
+static char *error_file(const char *e) {
+    for (const char *p = strchr(e, ':'); p; p = strchr(p + 1, ':')) {
+        if (p - e < 2 || !isdigit((unsigned char)p[1])) continue;
+        const char *q = p + 1;
+        while (isdigit((unsigned char)*q)) q++;
+        if (*q != ':') continue;
+        char *path = xstrndup(e, (size_t)(p - e));
+        char *abs = fs_abspath(path);
+        free(path);
+        str_lower(abs);
+        return abs;
+    }
+    return NULL;
+}
+
+/* --make-room --write, a unit compiled again: what was MATCH and is not now, the claims that hold. */
+static void record_after(ClaimTracker *t, const Unit *u, const Coff *obj, const UnitResult *r, const StrList *errors) {
+    char *key = lower_dup(u->rel);
+    smap_set(&t->seen, key, 1);
+    const u64 *slot = smap_get(&t->unit_by_rel, key);
+    free(key);
+    const UnitRec *ur = slot ? &t->units.data[*slot - 1] : NULL;
+    ObjLines *ol = NULL;
+    t->rerun_units++;
+    for (size_t i = 0; i < r->nfuncs; i++) {
+        const FuncResult *f = &r->funcs[i];
+        if (!f->pdb || !f->va || f->status == ST_EXTRA) continue;
+        if ((f->claimed || f->instance) && f->status == ST_MATCH) umap_set(&t->counted_after, f->va, 1);
+        const u64 *b = ur ? umap_get(&ur->funcs, f->va) : NULL;
+        if (!b || *b != (u64)ST_MATCH + 1) continue;
+        t->compared++;
+        if (f->status == ST_MATCH) continue;
+        u32 line = 0;
+        char *file = func_first_line(&ol, obj, f, &line);
+        add_regress(t, u->rel, f->va, xprintf("%s: MATCH, now %s", f->name, status_name(f->status)), file);
+    }
+    for (size_t i = 0; i < r->ndata; i++) {
+        const DataResult *d = &r->data[i];
+        const u64 *b = ur && d->va ? umap_get(&ur->data, d->va) : NULL;
+        if (!b || *b != (u64)ST_MATCH + 1 || d->status == ST_MATCH) continue;
+        add_regress(t, u->rel, d->va, xprintf("%s: MATCH, now %s", d->name, status_name(d->status)), NULL);
+    }
+    for (size_t i = 0; errors && i < errors->len; i++) {
+        char *file = error_file(errors->data[i]);
+        if (!file || !smap_get(&t->file_ids, file)) {
+            free(file);
+            continue;
+        }
+        add_regress(t, u->rel, 0, xprintf("annotation error: %s", errors->data[i]), file);
+    }
+    obj_lines_close(ol);
+}
+
+void claim_record(ClaimTracker *t, const Unit *u, const Coff *obj, const UnitResult *r, const StrList *errors) {
+    if (t->verifying) {
+        record_after(t, u, obj, r, errors);
+        return;
+    }
     /* A unit that claims anything claims its .rtc sections: a first claim in a unit whose .rtc sections are not MATCH
      * would fail it, so what that unit emits is not claimed from here. */
     bool claims = false, rtc_bad = false;
@@ -148,6 +357,7 @@ void claim_record(ClaimTracker *t, const Unit *u, const Coff *obj, const UnitRes
         if (!ol) ol = obj_lines_open(obj);
         cand_set_place(cd, u, ol, f);
     }
+    if (t->make_room) record_before(t, u, obj, r, &ol);
     obj_lines_close(ol);
 }
 
@@ -202,17 +412,27 @@ static bool continues_definition(const char *line) {
     char *code = line_code(line);
     size_t n = strlen(code);
     bool yes = n > 0 && code[n - 1] != ';' && code[n - 1] != '}' && code[n - 1] != '{' && code[n - 1] != '\\' &&
-               strcmp(code, "public:") != 0 && strcmp(code, "protected:") != 0 && strcmp(code, "private:") != 0;
+               !strchr(code, '{') && !str_suffix(code, "public:") && !str_suffix(code, "protected:") &&
+               !str_suffix(code, "private:");
     free(code);
     return yes;
 }
 
-bool claim_find_slot(const StrList *lines, u32 first_line, u32 *def_line_out, u32 *slot_out, char **why_out) {
-    *def_line_out = *slot_out = 0;
+typedef enum {
+    PLACE_BLANK, /* a blank line above the definition (or above its comment lines): the annotation takes it */
+    PLACE_CODE,  /* code above (or nothing: the file's first line): room must be made */
+    PLACE_NONE,  /* the comment lines above hold an annotation, a stop or a pending; or the line is not in the file */
+} PlaceKind;
+
+/* Where the definition whose first line entry is on `first_line` starts (*def_line_out), and the top of the `//`
+ * comment lines directly above it (*top_out: the line an annotation goes above). *why_out (allocated) unless
+ * PLACE_BLANK. */
+static PlaceKind find_place(const StrList *lines, u32 first_line, u32 *def_line_out, u32 *top_out, char **why_out) {
+    *def_line_out = *top_out = 0;
     *why_out = NULL;
     if (!first_line || first_line > lines->len) {
         *why_out = xprintf("line %u is not in the file", first_line);
-        return false;
+        return PLACE_NONE;
     }
     size_t s = first_line - 1;
     for (;;) {
@@ -233,26 +453,33 @@ bool claim_find_slot(const StrList *lines, u32 first_line, u32 *def_line_out, u3
         if (!b) break;
         if (is_annotation_body(b)) {
             *why_out = xprintf("line %zu holds `%s`", p, skip_ws(lines->data[p - 1]));
-            return false;
+            return PLACE_NONE;
         }
         if (str_prefix(b, "stop:") || str_prefix(b, "pending:")) {
             *why_out = xprintf("line %zu holds a `// %.*s` under no annotation", p, str_prefix(b, "stop:") ? 5 : 8, b);
-            return false;
+            return PLACE_NONE;
         }
         p--;
     }
+    *top_out = (u32)(p + 1);
     if (p == 0) {
         *why_out = xstrdup("no line above the definition");
-        return false;
+        return PLACE_CODE;
     }
     if (!is_blank(lines->data[p - 1])) {
         const char *shown = skip_ws(lines->data[p - 1]);
         size_t n = strlen(shown);
         *why_out = xprintf("line %zu is not blank: `%.*s%s`", p, (int)(n > 60 ? 60 : n), shown, n > 60 ? "..." : "");
-        return false;
+        return PLACE_CODE;
     }
-    *slot_out = (u32)p;
-    return true;
+    return PLACE_BLANK;
+}
+
+bool claim_find_slot(const StrList *lines, u32 first_line, u32 *def_line_out, u32 *slot_out, char **why_out) {
+    u32 top = 0;
+    PlaceKind k = find_place(lines, first_line, def_line_out, &top, why_out);
+    *slot_out = k == PLACE_BLANK ? top - 1 : 0;
+    return k == PLACE_BLANK;
 }
 
 /* ---- the edit of one file ---------------------------------------------------------------------------------- */
@@ -421,6 +648,579 @@ char *claim_apply_text(const char *path, const char *text, size_t len, ClaimEdit
     return out;
 }
 
+/* ---- --make-room: an annotation inserted above a definition, a blank line below it taken out ----------------- */
+
+static bool is_ident_char(char c) { return isalnum((unsigned char)c) || c == '_'; }
+
+char *claim_line_sensitive(const char *code, const StrMap *types) {
+    for (const char *p = code; *p;) {
+        if (isdigit((unsigned char)*p)) {
+            while (is_ident_char(*p) || *p == '.') p++;
+            continue;
+        }
+        if (!is_ident_char(*p)) {
+            p++;
+            continue;
+        }
+        const char *b = p;
+        while (is_ident_char(*p)) p++;
+        size_t n = (size_t)(p - b);
+        if ((n == 8 && (memcmp(b, "__LINE__", 8) == 0 || memcmp(b, "__FILE__", 8) == 0)) ||
+            (n == 3 && memcmp(b, "new", 3) == 0)) {
+            return xprintf("`%.*s`", (int)n, b);
+        }
+        /* an upper-case macro call: ASURA_ASSERT(...), ASSERT(...) */
+        bool upper = n >= 2, letter = false;
+        for (size_t i = 0; i < n && upper; i++) {
+            upper = isupper((unsigned char)b[i]) || isdigit((unsigned char)b[i]) || b[i] == '_';
+            letter |= isupper((unsigned char)b[i]) != 0;
+        }
+        if (!upper || !letter || *skip_ws(p) != '(') continue;
+        if (types) {
+            char *name = xstrndup(b, n);
+            bool type = smap_get(types, name) != NULL;
+            free(name);
+            if (type) continue;
+        }
+        return xprintf("`%.*s(`", (int)n, b);
+    }
+    return NULL;
+}
+
+/* The identifier that ends at `end` (exclusive) in s, or an empty view. */
+static const char *ident_before(const char *s, const char *end, size_t *n) {
+    while (end > s && (end[-1] == ' ' || end[-1] == '\t')) end--;
+    const char *b = end;
+    while (b > s && is_ident_char(b[-1])) b--;
+    *n = (size_t)(end - b);
+    return b;
+}
+
+/* The names the text gives types: the name a `typedef` declares, a template's type parameters. An upper-case name
+ * among them followed by `(` is a functional cast or a base-class initializer (`PARENT(x)`), not a macro call. */
+static void collect_type_names(char *const *code, size_t n, StrMap *types) {
+    for (size_t i = 0; i < n; i++) {
+        const char *s = skip_ws(code[i]);
+        if (str_prefix(s, "typedef") && !is_ident_char(s[7])) {
+            const char *semi = strrchr(s, ';');
+            size_t len = 0;
+            const char *name = semi ? ident_before(s, semi, &len) : NULL;
+            if (len) {
+                char *k = xstrndup(name, len);
+                smap_set(types, k, 1);
+                free(k);
+            }
+        }
+        for (const char *p = strstr(s, "template"); p; p = strstr(p + 8, "template")) {
+            const char *q = skip_ws(p + 8);
+            if (*q != '<') continue;
+            for (const char *r = q; *r && *r != '>'; r++) {
+                bool tn = str_prefix(r, "typename") && !is_ident_char(r[8]);
+                bool cl = str_prefix(r, "class") && !is_ident_char(r[5]);
+                if ((!tn && !cl) || (r > q && is_ident_char(r[-1]))) continue;
+                const char *b = skip_ws(r + (tn ? 8 : 5));
+                size_t len = 0;
+                while (is_ident_char(b[len])) len++;
+                if (!len) continue;
+                char *k = xstrndup(b, len);
+                smap_set(types, k, 1);
+                free(k);
+            }
+        }
+    }
+}
+
+/* Takes a trailing `// match: 0x<va>` comment off the end of a line of code (an unrecognised annotation of the same
+ * function, superseded by the one written above it): true when it did. */
+static bool strip_trailing_annotation(char *line, u32 va) {
+    char want[32];
+    snprintf(want, sizeof want, "0x%08X", va);
+    for (char *p = strstr(line, "//"); p; p = strstr(p + 2, "//")) {
+        const char *b = skip_ws(p + 2);
+        if (!str_prefix(b, "match:")) continue;
+        b = skip_ws(b + 6);
+        size_t n = strlen(want);
+        if (strlen(b) < n || _strnicmp(b, want, n) != 0 || *skip_ws(b + n)) continue;
+        char *e = p;
+        while (e > line && (e[-1] == ' ' || e[-1] == '\t')) e--;
+        if (e == line) return false; /* a line of its own: an annotation, not a trailing comment */
+        *e = 0;
+        return true;
+    }
+    return false;
+}
+
+typedef struct {
+    char *s;   /* the line, without its terminator */
+    char *eol; /* its terminator ("" for a last line without one) */
+    u32 orig;  /* 1-based line of the input text (0: an inserted annotation) */
+    i32 edit;  /* the edit whose annotation it is (-1: none) */
+} WLine;
+typedef VEC(WLine) WLineVec;
+
+static void wlines_split(const char *text, size_t len, WLineVec *out) {
+    size_t i = 0, start = 0;
+    u32 no = 0;
+    while (start < len) {
+        i = start;
+        while (i < len && text[i] != '\n' && text[i] != '\r') i++;
+        size_t e = i;
+        if (i < len) i += text[i] == '\r' && i + 1 < len && text[i + 1] == '\n' ? 2 : 1;
+        WLine w = {xstrndup(text + start, e - start), xstrndup(text + e, i - e), ++no, -1};
+        vec_push(out, w);
+        start = i;
+    }
+}
+
+static void wlines_free(WLineVec *w) {
+    for (size_t i = 0; i < w->len; i++) {
+        free(w->data[i].s);
+        free(w->data[i].eol);
+    }
+    vec_free(w);
+}
+
+static void wlines_copy(const WLineVec *from, WLineVec *to) {
+    for (size_t i = 0; i < from->len; i++) {
+        WLine w = {xstrdup(from->data[i].s), xstrdup(from->data[i].eol), from->data[i].orig, from->data[i].edit};
+        vec_push(to, w);
+    }
+}
+
+static char *wlines_join(const WLineVec *w, size_t *len_out) {
+    StrBuf sb = {0};
+    for (size_t i = 0; i < w->len; i++) {
+        sb_puts(&sb, w->data[i].s);
+        sb_puts(&sb, w->data[i].eol);
+    }
+    *len_out = sb.len;
+    return sb_detach(&sb);
+}
+
+/* pos[orig] = the current index + 1 of the input's line `orig` (0: taken out). */
+static void wlines_pos(const WLineVec *w, u32 *pos, size_t norig) {
+    memset(pos, 0, (norig + 1) * sizeof *pos);
+    for (size_t i = 0; i < w->len; i++) {
+        if (w->data[i].orig) pos[w->data[i].orig] = (u32)(i + 1);
+    }
+}
+
+/* Per line of the current text: the brace depth and the preprocessor-conditional depth at its start, and the lowest
+ * each reaches on the line (`#else`/`#elif` leave one branch for another: one less), its code, whether it starts
+ * inside a comment or a continued directive, and whether the scope at its start is a class, struct or union body. */
+typedef struct {
+    i32 *depth, *depth_min, *pp, *pp_min;
+    u8 *inside;
+    SrcScopes scopes;
+    char **code;
+    size_t n;
+} RoomLex;
+
+/* The directive of a preprocessor line ("if", "endif", ...; a view into s), or NULL. */
+static const char *pp_word(const char *s, size_t *n) {
+    s = skip_ws(s);
+    if (*s != '#') return NULL;
+    s = skip_ws(s + 1);
+    *n = 0;
+    while (is_ident_char(s[*n])) (*n)++;
+    return s;
+}
+
+static bool word_is(const char *w, size_t n, const char *lit) { return strlen(lit) == n && memcmp(w, lit, n) == 0; }
+
+static void room_lex(const WLineVec *w, RoomLex *x) {
+    size_t n = w->len ? w->len : 1;
+    x->n = w->len;
+    x->depth = xcalloc(n, sizeof *x->depth);
+    x->depth_min = xcalloc(n, sizeof *x->depth_min);
+    x->pp = xcalloc(n, sizeof *x->pp);
+    x->pp_min = xcalloc(n, sizeof *x->pp_min);
+    x->inside = xcalloc(n, 1);
+    x->code = xcalloc(n, sizeof *x->code);
+    SrcLex st = {0};
+    i32 depth = 0, pp = 0;
+    for (size_t i = 0; i < w->len; i++) {
+        x->depth[i] = depth;
+        x->pp[i] = pp;
+        x->inside[i] = st.in_block || st.in_pp;
+        i32 dmin = depth, pmin = pp;
+        size_t wn = 0;
+        const char *word = x->inside[i] ? NULL : pp_word(w->data[i].s, &wn);
+        if (word) {
+            if (word_is(word, wn, "if") || word_is(word, wn, "ifdef") || word_is(word, wn, "ifndef")) {
+                pp++;
+            } else if (word_is(word, wn, "elif") || word_is(word, wn, "else")) {
+                pmin = pp - 1;
+            } else if (word_is(word, wn, "endif")) {
+                pp--;
+                pmin = pp;
+            }
+        }
+        x->code[i] = srcdef_line_code(w->data[i].s, &st);
+        for (const char *p = x->code[i]; *p; p++) {
+            if (*p == '{') {
+                depth++;
+            } else if (*p == '}') {
+                depth--;
+                if (depth < dmin) dmin = depth;
+            }
+        }
+        x->depth_min[i] = dmin;
+        x->pp_min[i] = pmin;
+    }
+    StrList view = {0};
+    for (size_t i = 0; i < w->len; i++) vec_push(&view, w->data[i].s);
+    srcscopes_build(&view, &x->scopes);
+    vec_free(&view);
+}
+
+static void room_lex_free(RoomLex *x) {
+    for (size_t i = 0; i < x->n; i++) free(x->code[i]);
+    free(x->code);
+    free(x->depth);
+    free(x->depth_min);
+    free(x->pp);
+    free(x->pp_min);
+    free(x->inside);
+    srcscopes_free(&x->scopes);
+    memset(x, 0, sizeof *x);
+}
+
+static bool is_include(const char *line) {
+    size_t n = 0;
+    const char *word = pp_word(line, &n);
+    return word && word_is(word, n, "include");
+}
+
+/* True when line i opens a class, struct or union body: the keyword, then (on it or the lines below) a `{` before any
+ * `;`, `(`, `)` or `=`. */
+static bool opens_class(const RoomLex *x, size_t i) {
+    static const char *const KEYS[] = {"class", "struct", "union"};
+    const char *s = x->code[i];
+    for (size_t col = 0; s[col]; col++) {
+        size_t klen = 0;
+        for (size_t k = 0; k < COUNTOF(KEYS) && !klen; k++) {
+            size_t n = strlen(KEYS[k]);
+            if (strncmp(s + col, KEYS[k], n) == 0 && (col == 0 || !is_ident_char(s[col - 1])) &&
+                !is_ident_char(s[col + n])) {
+                klen = n;
+            }
+        }
+        if (!klen) continue;
+        for (size_t li = i, c = col + klen; li < x->n && li < i + 16; li++, c = 0) {
+            for (const char *p = x->code[li] + c; *p; p++) {
+                if (*p == '{') return true;
+                if (*p == ';' || *p == '(' || *p == ')' || *p == '=') goto next;
+            }
+        }
+    next:;
+    }
+    return false;
+}
+
+typedef struct {
+    u32 first_line, pdb_line;
+    const char *name;
+    i32 edit; /* the edit whose definition it is (-1: another function) */
+} Guard;
+typedef VEC(Guard) GuardVec;
+
+/* The input's line number of the current line i, for the messages. */
+static u32 shown_line(const WLineVec *w, size_t i) { return i < w->len && w->data[i].orig ? w->data[i].orig : 0; }
+
+/* Room for edit k on the current text: the index of the blank line to take out (w->len: the end of the file takes the
+ * line), or SIZE_MAX with *why (allocated). The blank line is the nearest one in the definition's scope; in a class,
+ * struct or union body that has none below it, the nearest one just outside the body, in the enclosing scope, before
+ * any `#include` or class head there. */
+static size_t room_find(const WLineVec *w, const RoomLex *x, const u32 *pos, const RoomEdit *e, i32 k,
+                        const GuardVec *guards, const StrMap *types, char **why) {
+    *why = NULL;
+    size_t t = (size_t)pos[e->top] - 1;
+    i32 d0 = x->depth[t], p0 = x->pp[t];
+    bool in_class = d0 > 0 && t < x->scopes.n && x->scopes.in_class[t];
+    i32 d = d0;       /* the depth of the scope searched */
+    u32 closed = 0;   /* the line where the class body closed (0: still in it) */
+    size_t j = w->len;
+    for (size_t i = t; i < w->len; i++) {
+        if (i > t && x->depth[i] == d && x->pp[i] == p0 && !x->inside[i] && is_blank(w->data[i].s)) {
+            j = i;
+            break;
+        }
+        if (closed && x->depth[i] == d && is_include(w->data[i].s)) {
+            *why = xprintf("no blank line below it in its class body, which closes on line %u, nor after it before "
+                           "line %u (`%s`)",
+                           closed, shown_line(w, i), skip_ws(w->data[i].s));
+            return SIZE_MAX;
+        }
+        bool closes_here = false;
+        if (x->depth_min[i] < d && in_class && !closed && x->depth_min[i] == d0 - 1) {
+            /* the class body closes on this line: on in the enclosing scope */
+            closed = shown_line(w, i);
+            d = d0 - 1;
+            closes_here = true;
+        } else if (x->depth_min[i] < d) {
+            if (closed) {
+                *why = xprintf("no blank line below it in its class body, which closes on line %u, nor after it in "
+                               "the enclosing scope, which closes on line %u",
+                               closed, shown_line(w, i));
+            } else {
+                *why = xprintf("no blank line below it in its scope, which closes on line %u", shown_line(w, i));
+            }
+            return SIZE_MAX;
+        }
+        if (closed && (x->depth[i] == d || closes_here) && opens_class(x, i)) {
+            *why = xprintf("no blank line below it in its class body, which closes on line %u, nor after it before "
+                           "the class head on line %u",
+                           closed, shown_line(w, i));
+            return SIZE_MAX;
+        }
+        if (x->pp_min[i] < p0) {
+            *why = xprintf("no blank line below it in its preprocessor branch, which ends on line %u (`%s`)",
+                           shown_line(w, i), skip_ws(w->data[i].s));
+            return SIZE_MAX;
+        }
+    }
+    if (j == w->len && (d != 0 || p0 != 0)) {
+        *why = xstrdup("no blank line below it in its scope before the end of the file");
+        return SIZE_MAX;
+    }
+    /* no line that moves is __LINE__-sensitive */
+    for (size_t i = t; i < j; i++) {
+        if (w->data[i].edit >= 0) continue;
+        char *s = claim_line_sensitive(x->code[i], types);
+        if (s) {
+            *why = xprintf("line %u would move and holds %s (__LINE__)", shown_line(w, i), s);
+            free(s);
+            return SIZE_MAX;
+        }
+    }
+    /* no function that moves is on or below its PDB line */
+    for (size_t g = 0; g < guards->len; g++) {
+        const Guard *gd = &guards->data[g];
+        if (!gd->pdb_line || !gd->first_line || !pos[gd->first_line]) continue;
+        size_t at = (size_t)pos[gd->first_line] - 1;
+        if (at < t || at >= j) continue;
+        u32 now = (u32)(at + 1);
+        if (now < gd->pdb_line) continue;
+        bool self = gd->edit == k;
+        if (now == gd->pdb_line) {
+            *why = self ? xprintf("it is on its PDB line %u", gd->pdb_line)
+                        : xprintf("it would move %s off its PDB line %u", gd->name, gd->pdb_line);
+        } else {
+            *why = self ? xprintf("it is below its PDB line %u", gd->pdb_line)
+                        : xprintf("it would move %s further below its PDB line %u", gd->name, gd->pdb_line);
+        }
+        return SIZE_MAX;
+    }
+    return j;
+}
+
+/* Bottom-up: the edit lower in the file first. */
+static bool edit_before(const RoomEdit *e, u32 x, u32 y) {
+    if (e[x].top != e[y].top) return e[x].top > e[y].top;
+    return e[x].va < e[y].va;
+}
+
+/* The current index of edit k's annotation line, or SIZE_MAX. */
+static size_t edit_index(const WLineVec *w, i32 k) {
+    for (size_t i = 0; i < w->len; i++) {
+        if (w->data[i].edit == k) return i;
+    }
+    return SIZE_MAX;
+}
+
+char *claim_room_text(const char *path, const char *text, size_t len, RoomEdit *edits, size_t nedits,
+                      const RoomFunc *funcs, size_t nfuncs, RoomPdbLine pdb_line, void *pdb_arg, size_t *len_out) {
+    WLineVec base = {0};
+    wlines_split(text, len, &base);
+    size_t norig = base.len;
+    const char *eol = "\n";
+    for (size_t i = 0; i < base.len; i++) {
+        if (*base.data[i].eol) {
+            eol = base.data[i].eol;
+            break;
+        }
+    }
+    AnnotList before = {0};
+    StrList before_errors = {0};
+    annot_scan_text(path, text, len, &before, &before_errors);
+
+    /* the functions that must not move off (or further below) their PDB lines: the edits' definitions first */
+    GuardVec guards = {0};
+    for (size_t k = 0; k < nedits; k++) {
+        Guard g = {edits[k].first_line, edits[k].pdb_line, edits[k].pdb_name, (i32)k};
+        vec_push(&guards, g);
+    }
+    for (size_t i = 0; i < nfuncs; i++) {
+        Guard g = {funcs[i].first_line, funcs[i].pdb_line, funcs[i].name, -1};
+        vec_push(&guards, g);
+    }
+    if (pdb_line) {
+        /* the text's `// match:` functions, measured as linecheck does */
+        StrList view = {0};
+        for (size_t i = 0; i < base.len; i++) vec_push(&view, base.data[i].s);
+        SrcScopes scopes;
+        srcscopes_build(&view, &scopes);
+        for (size_t a = 0; a < before.len; a++) {
+            const Annot *an = &before.data[a];
+            if (an->kind != ANNOT_MATCH || !an->def_line) continue;
+            const char *name = NULL;
+            u32 pl = pdb_line(pdb_arg, an->va, &name);
+            SrcDef d;
+            if (!pl || !srcdef_find(&view, &scopes, an->def_line - 1, name && srcdef_is_ctor_name(name), &d)) continue;
+            Guard g = {d.first_line, pl, name ? name : an->def_name, -1};
+            vec_push(&guards, g);
+        }
+        srcscopes_free(&scopes);
+        vec_free(&view);
+    }
+    StrMap types = {0};
+    {
+        RoomLex x0;
+        room_lex(&base, &x0);
+        collect_type_names(x0.code, x0.n, &types);
+        room_lex_free(&x0);
+    }
+
+    u32 *order = xcalloc(nedits ? nedits : 1, sizeof *order);
+    for (size_t k = 0; k < nedits; k++) {
+        size_t i = k;
+        for (; i > 0 && edit_before(edits, (u32)k, order[i - 1]); i--) order[i] = order[i - 1];
+        order[i] = (u32)k;
+    }
+    bool *dropped = xcalloc(nedits ? nedits : 1, sizeof *dropped);
+    u32 *pos = xcalloc(norig + 1, sizeof *pos);
+    for (size_t k = 0; k < nedits; k++) {
+        free(edits[k].why);
+        edits[k].why = NULL;
+        edits[k].applied = false;
+    }
+
+    char *out = NULL;
+    size_t out_len = 0;
+    /* each round that does not read back drops an edit for good: at most one round more than the edits */
+    for (;;) {
+        WLineVec w = {0};
+        wlines_copy(&base, &w);
+        wlines_pos(&w, pos, norig);
+        for (size_t oi = 0; oi < nedits; oi++) {
+            u32 k = order[oi];
+            RoomEdit *e = &edits[k];
+            if (dropped[k]) continue;
+            free(e->why);
+            e->why = NULL;
+            e->applied = false;
+            e->blank = 0;
+            if (!e->top || e->top > norig || !pos[e->top] || !e->def_line || e->def_line > norig) {
+                e->why = xprintf("line %u is not in the file", e->top);
+                continue;
+            }
+            RoomLex x;
+            room_lex(&w, &x);
+            char *why = NULL;
+            size_t j = room_find(&w, &x, pos, e, (i32)k, &guards, &types, &why);
+            room_lex_free(&x);
+            if (j == SIZE_MAX) {
+                e->why = why;
+                continue;
+            }
+            size_t t = (size_t)pos[e->top] - 1;
+            if (j < w.len) {
+                e->blank = w.data[j].orig;
+                free(w.data[j].s);
+                free(w.data[j].eol);
+                memmove(&w.data[j], &w.data[j + 1], (w.len - j - 1) * sizeof *w.data);
+                w.len--;
+            }
+            WLine ins = {xprintf("%s// match: 0x%08X", e->indent ? e->indent : "", e->va),
+                         xstrdup(*w.data[t].eol ? w.data[t].eol : eol), 0, (i32)k};
+            vec_push(&w, ins); /* room for one more */
+            memmove(&w.data[t + 1], &w.data[t], (w.len - 1 - t) * sizeof *w.data);
+            w.data[t] = ins;
+            wlines_pos(&w, pos, norig);
+            e->applied = true;
+            /* a trailing `// match: 0x<va>` of the same function, on the line above or the definition's first
+             * lines, is superseded */
+            for (u32 o = e->top > 1 ? e->top - 1 : 1; o <= e->first_line && o <= norig; o++) {
+                if ((o == e->top - 1 || o >= e->def_line) && pos[o]) {
+                    strip_trailing_annotation(w.data[pos[o] - 1].s, e->va);
+                }
+            }
+        }
+        free(out);
+        out = wlines_join(&w, &out_len);
+
+        /* read back: every edit as its function's annotation, every other annotation as before at its moved line */
+        AnnotList after = {0};
+        StrList errors = {0};
+        annot_scan_text(path, out, out_len, &after, &errors);
+        bool again = false;
+        for (size_t k = 0; k < nedits; k++) {
+            RoomEdit *e = &edits[k];
+            if (!e->applied) continue;
+            size_t at = edit_index(&w, (i32)k);
+            ClaimEdit ce = {e->va, (u32)(at + 1), pos[e->def_line], e->pdb_name, e->has_nparams, e->nparams,
+                            NULL, true, NULL};
+            char *why = at == SIZE_MAX ? xstrdup("the annotation was not inserted")
+                                       : check_edit(path, &after, &errors, &ce);
+            if (why) {
+                e->applied = false;
+                e->why = xprintf("does not read back: %s", why);
+                free(why);
+                dropped[k] = true;
+                again = true;
+            }
+        }
+        if (!again) {
+            size_t ai = 0;
+            for (size_t bi = 0; bi < before.len && !again; bi++) {
+                const Annot *b = &before.data[bi];
+                Annot moved = *b;
+                moved.line = pos[b->line];
+                moved.def_line = b->def_line ? pos[b->def_line] : 0;
+                if (b->stop_line) moved.stop_line = pos[b->stop_line];
+                while (ai < after.len && after.data[ai].line < moved.line) ai++;
+                if (ai < after.len && same_annot(&moved, &after.data[ai])) continue;
+                /* blame the applied edit whose annotation is nearest below it (else the nearest one) */
+                size_t best = SIZE_MAX;
+                i32 blame = -1;
+                for (int pass = 0; pass < 2 && blame < 0; pass++) {
+                    for (size_t k = 0; k < nedits; k++) {
+                        if (!edits[k].applied) continue;
+                        size_t at = edit_index(&w, (i32)k);
+                        if (at == SIZE_MAX || (pass == 0 && at + 1 <= moved.line)) continue;
+                        size_t dist = at + 1 > moved.line ? at + 1 - moved.line : moved.line - (at + 1);
+                        if (dist < best) {
+                            best = dist;
+                            blame = (i32)k;
+                        }
+                    }
+                }
+                if (blame < 0) break;
+                edits[blame].applied = false;
+                edits[blame].why =
+                    xprintf("does not read back: it changes how the annotation at line %u reads", b->line);
+                dropped[blame] = true;
+                again = true;
+            }
+        }
+        annot_list_free(&after);
+        strlist_free(&errors);
+        wlines_free(&w);
+        if (!again) break;
+    }
+    free(pos);
+    free(dropped);
+    free(order);
+    smap_free(&types);
+    vec_free(&guards);
+    annot_list_free(&before);
+    strlist_free(&before_errors);
+    wlines_free(&base);
+    *len_out = out_len;
+    return out;
+}
+
 /* ---- the plan, printed and written ---------------------------------------------------------------------------- */
 
 static const char *shown_path(const Ctx *c, const char *path) {
@@ -532,7 +1332,113 @@ static bool reads_lines(const char *path, char **text, size_t *len, StrList *lin
     return true;
 }
 
-int claim_finish(ClaimTracker *t, bool do_write, size_t nunits) {
+/* The PDB line of a `// match:` function of the file being planned: only where the PDB names a file of its name. */
+typedef struct {
+    Ctx *c;
+    const char *base; /* the file's name */
+} RoomPdbArg;
+
+static u32 room_pdb_line(void *arg, u32 va, const char **name_out) {
+    const RoomPdbArg *a = arg;
+    const PdbFunc *f = pdbtab_func_at(&a->c->tabs, va);
+    if (!f || !f->line || !str_ieq(path_basename(f->file), a->base)) return 0;
+    *name_out = f->name;
+    return f->line;
+}
+
+static void revert_changed(Changed *ch, const Regress *why) {
+    if (ch->reverted) return;
+    if (!fs_write_atomic(ch->path, ch->text, ch->len)) {
+        fprintf(stderr, "match: --claim: writing %s back: %s\n", ch->path, err_msg());
+    }
+    ch->reverted = true;
+    ch->why = why->va ? xprintf("written back: 0x%08X %s (%s)", why->va, why->what, why->unit)
+                      : xprintf("written back: %s (%s)", why->what, why->unit);
+}
+
+/* After --make-room --write: compiles again each unit that read a changed file, and writes back the files whose
+ * edits changed a function (or a global) that was MATCH; then the units that read a file written back and a file
+ * still changed, until nothing more is written back. */
+static void verify_changes(ClaimTracker *t, ClaimRerun rerun, void *rerun_arg) {
+    U32Map by_id = {0}; /* file id -> index + 1 into changed */
+    U32Map check = {0}; /* the changed files whose readers are compiled in this round */
+    for (size_t i = 0; i < t->changed.len; i++) {
+        umap_set(&by_id, t->changed.data[i].id, i + 1);
+        umap_set(&check, t->changed.data[i].id, 1);
+    }
+    for (int round = 0; round < 4; round++) {
+        StrList units = {0};
+        for (size_t u = 0; u < t->units.len; u++) {
+            const UnitRec *ur = &t->units.data[u];
+            bool reads_check = false, reads_live = false;
+            for (size_t i = 0; i < ur->files.len; i++) {
+                const u64 *ci = umap_get(&by_id, ur->files.data[i]);
+                if (!ci) continue;
+                reads_check |= umap_get(&check, ur->files.data[i]) != NULL;
+                reads_live |= !t->changed.data[*ci - 1].reverted;
+            }
+            if (reads_check && reads_live) vec_push(&units, xstrdup(ur->path));
+        }
+        if (!units.len) break;
+        smap_free(&t->seen);
+        memset(&t->seen, 0, sizeof t->seen);
+        size_t first = t->regress.len;
+        u32 rerun0 = t->rerun_units, compared0 = t->compared;
+        t->verifying = true;
+        rerun(rerun_arg, &units);
+        t->verifying = false;
+        if (round > 0) {
+            /* the first round's counts describe the edits */
+            t->rerun_units = rerun0;
+            t->compared = compared0;
+        }
+        for (size_t u = 0; u < t->units.len; u++) {
+            const UnitRec *ur = &t->units.data[u];
+            bool listed = false;
+            for (size_t i = 0; i < units.len && !listed; i++) listed = str_ieq(units.data[i], ur->path);
+            char *key = lower_dup(ur->rel);
+            if (listed && !smap_get(&t->seen, key)) add_regress(t, ur->rel, 0, xstrdup("not compiled again"), NULL);
+            free(key);
+        }
+        strlist_free(&units);
+        umap_free(&check);
+        memset(&check, 0, sizeof check);
+        bool any = false;
+        for (size_t g = first; g < t->regress.len; g++) {
+            const Regress *rg = &t->regress.data[g];
+            if (round == 0) t->regressions++;
+            const u64 *id = rg->file ? smap_get(&t->file_ids, rg->file) : NULL;
+            const u64 *ci = id ? umap_get(&by_id, (u32)(*id - 1)) : NULL;
+            if (ci) {
+                Changed *ch = &t->changed.data[*ci - 1];
+                if (!ch->reverted) {
+                    revert_changed(ch, rg);
+                    umap_set(&check, ch->id, 1);
+                    any = true;
+                }
+                continue;
+            }
+            /* not defined in a changed file: every changed file the unit read */
+            char *key = lower_dup(rg->unit);
+            const u64 *us = smap_get(&t->unit_by_rel, key);
+            free(key);
+            if (!us) continue;
+            const UnitRec *ur = &t->units.data[*us - 1];
+            for (size_t i = 0; i < ur->files.len; i++) {
+                const u64 *c2 = umap_get(&by_id, ur->files.data[i]);
+                if (!c2 || t->changed.data[*c2 - 1].reverted) continue;
+                revert_changed(&t->changed.data[*c2 - 1], rg);
+                umap_set(&check, ur->files.data[i], 1);
+                any = true;
+            }
+        }
+        if (!any) break;
+    }
+    umap_free(&by_id);
+    umap_free(&check);
+}
+
+int claim_finish(ClaimTracker *t, bool do_write, size_t nunits, ClaimRerun rerun, void *rerun_arg) {
     Ctx *c = t->c;
     AnnotIndex ix = {0};
     index_src(c, &ix);
@@ -627,12 +1533,19 @@ int claim_finish(ClaimTracker *t, bool do_write, size_t nunits) {
             if (!ft->ok) ft->why = xstrdup(err_msg());
         }
         FileText *ft = &ftexts.data[*slot - 1];
+        ClaimKind none = t->make_room ? CL_NOROOM : CL_NOSLOT;
         if (!ft->ok) {
-            cd->kind = CL_NOSLOT;
+            cd->kind = none;
             cd->why = xstrdup(ft->why);
             continue;
         }
-        if (!claim_find_slot(&ft->lines, cd->first_line, &cd->def_line, &cd->slot, &cd->why)) cd->kind = CL_NOSLOT;
+        PlaceKind pk = find_place(&ft->lines, cd->first_line, &cd->def_line, &cd->top, &cd->why);
+        if (pk == PLACE_BLANK) {
+            cd->slot = cd->top - 1;
+        } else {
+            cd->kind = none;
+            cd->room = pk == PLACE_CODE && t->make_room;
+        }
     }
 
     /* the edits, file by file: each one checked by reading the edited text back */
@@ -642,45 +1555,113 @@ int claim_finish(ClaimTracker *t, bool do_write, size_t nunits) {
         if (!ft->ok) continue;
         VEC(ClaimEdit) edits = {0};
         VEC(ClaimCand *) owners = {0};
+        VEC(RoomEdit) rooms = {0};
+        VEC(ClaimCand *) room_owners = {0};
         for (size_t i = 0; i < todo.len; i++) {
             ClaimCand *cd = todo.data[i];
-            if (cd->kind != CL_CLAIM || !str_ieq(cd->file, ft->path)) continue;
-            ClaimEdit e = {0};
+            if ((cd->kind != CL_CLAIM && !cd->room) || !str_ieq(cd->file, ft->path)) continue;
+            const char *d = ft->lines.data[cd->def_line - 1];
+            if (cd->kind == CL_CLAIM) {
+                ClaimEdit e = {0};
+                e.va = cd->va;
+                e.slot = cd->slot;
+                e.def_line = cd->def_line;
+                e.pdb_name = cd->pdb->name;
+                e.has_nparams = cd->pdb->has_nparams;
+                e.nparams = cd->pdb->nparams;
+                e.indent = xstrndup(d, (size_t)(skip_ws(d) - d));
+                vec_push(&edits, e);
+                vec_push(&owners, cd);
+                continue;
+            }
+            RoomEdit e = {0};
             e.va = cd->va;
-            e.slot = cd->slot;
+            e.top = cd->top;
             e.def_line = cd->def_line;
+            e.first_line = cd->first_line;
+            /* the PDB's line applies only where our definition is in the PDB's file */
+            e.pdb_line = str_ieq(path_basename(cd->file), path_basename(cd->pdb->file)) ? cd->pdb->line : 0;
             e.pdb_name = cd->pdb->name;
             e.has_nparams = cd->pdb->has_nparams;
             e.nparams = cd->pdb->nparams;
-            const char *d = ft->lines.data[cd->def_line - 1];
             e.indent = xstrndup(d, (size_t)(skip_ws(d) - d));
-            vec_push(&edits, e);
-            vec_push(&owners, cd);
+            vec_push(&rooms, e);
+            vec_push(&room_owners, cd);
         }
-        if (!edits.len) {
+        if (!edits.len && !rooms.len) {
             vec_free(&edits);
             vec_free(&owners);
+            vec_free(&rooms);
+            vec_free(&room_owners);
             continue;
         }
-        size_t out_len = 0;
-        char *out = claim_apply_text(ft->path, ft->text, ft->len, edits.data, edits.len, &out_len);
-        bool any = false;
+        size_t out_len = ft->len;
+        char *out = NULL;
+        if (edits.len) {
+            out = claim_apply_text(ft->path, ft->text, ft->len, edits.data, edits.len, &out_len);
+        } else {
+            out = xstrndup(ft->text, ft->len);
+        }
         for (size_t k = 0; k < edits.len; k++) {
-            if (edits.data[k].applied) {
-                any = true;
-            } else {
-                owners.data[k]->kind = CL_VERIFY;
-                owners.data[k]->why = edits.data[k].why;
-                edits.data[k].why = NULL;
+            if (edits.data[k].applied) continue;
+            owners.data[k]->kind = CL_VERIFY;
+            owners.data[k]->why = edits.data[k].why;
+            edits.data[k].why = NULL;
+        }
+        if (rooms.len) {
+            /* the functions whose first lines our objects give, in this file */
+            VEC(RoomFunc) funcs = {0};
+            char *lower = lower_dup(ft->path);
+            for (size_t i = 0; i < t->placed.len; i++) {
+                const Placed *p = &t->placed.data[i];
+                if (strcmp(p->file, lower) != 0) continue;
+                RoomFunc rf = {p->first_line, p->pdb_line, p->name};
+                vec_push(&funcs, rf);
+            }
+            free(lower);
+            RoomPdbArg pa = {c, path_basename(ft->path)};
+            size_t room_len = 0;
+            char *room = claim_room_text(ft->path, out, out_len, rooms.data, rooms.len, funcs.data, funcs.len,
+                                         room_pdb_line, &pa, &room_len);
+            free(out);
+            out = room;
+            out_len = room_len;
+            vec_free(&funcs);
+            for (size_t k = 0; k < rooms.len; k++) {
+                ClaimCand *cd = room_owners.data[k];
+                RoomEdit *e = &rooms.data[k];
+                if (e->applied) {
+                    cd->kind = CL_ROOM;
+                    cd->blank = e->blank;
+                    continue;
+                }
+                cd->kind = e->why && str_prefix(e->why, "does not read back") ? CL_VERIFY : CL_NOROOM;
+                free(cd->why);
+                cd->why = e->why;
+                e->why = NULL;
             }
         }
-        if (do_write && any && !fs_write_atomic(ft->path, out, out_len)) {
-            fprintf(stderr, "match: --claim: writing %s: %s\n", ft->path, err_msg());
-            rc = 2;
-            for (size_t k = 0; k < edits.len; k++) {
-                if (!edits.data[k].applied) continue;
-                owners.data[k]->kind = CL_VERIFY;
-                owners.data[k]->why = xprintf("not written: %s", err_msg());
+        bool changed = out_len != ft->len || memcmp(out, ft->text, out_len) != 0;
+        if (do_write && changed) {
+            if (!fs_write_atomic(ft->path, out, out_len)) {
+                fprintf(stderr, "match: --claim: writing %s: %s\n", ft->path, err_msg());
+                rc = 2;
+                for (size_t i = 0; i < todo.len; i++) {
+                    ClaimCand *cd = todo.data[i];
+                    if ((cd->kind != CL_CLAIM && cd->kind != CL_ROOM) || !str_ieq(cd->file, ft->path)) continue;
+                    cd->kind = CL_VERIFY;
+                    free(cd->why);
+                    cd->why = xprintf("not written: %s", err_msg());
+                }
+            } else if (t->make_room) {
+                Changed *ch = vec_push_zero(&t->changed);
+                ch->path = xstrdup(ft->path);
+                ch->text = ft->text;
+                ch->len = ft->len;
+                ft->text = NULL;
+                char *lp = lower_dup(ft->path);
+                ch->id = file_id(t, lp);
+                free(lp);
             }
         }
         free(out);
@@ -688,8 +1669,33 @@ int claim_finish(ClaimTracker *t, bool do_write, size_t nunits) {
             free(edits.data[k].why);
             free(edits.data[k].indent);
         }
+        for (size_t k = 0; k < rooms.len; k++) {
+            free(rooms.data[k].why);
+            free((char *)rooms.data[k].indent);
+        }
         vec_free(&edits);
         vec_free(&owners);
+        vec_free(&rooms);
+        vec_free(&room_owners);
+    }
+
+    /* after --make-room --write: compile again what read a changed file; write back a file whose edit changed a
+     * function that was MATCH */
+    bool verified = false;
+    if (do_write && t->make_room && t->changed.len && rerun) {
+        verify_changes(t, rerun, rerun_arg);
+        verified = true;
+        for (size_t ci = 0; ci < t->changed.len; ci++) {
+            const Changed *ch = &t->changed.data[ci];
+            if (!ch->reverted) continue;
+            for (size_t i = 0; i < todo.len; i++) {
+                ClaimCand *cd = todo.data[i];
+                if ((cd->kind != CL_CLAIM && cd->kind != CL_ROOM) || !str_ieq(cd->file, ch->path)) continue;
+                cd->kind = CL_REVERTED;
+                free(cd->why);
+                cd->why = xstrdup(ch->why);
+            }
+        }
     }
 
     /* the listing */
@@ -704,8 +1710,19 @@ int claim_finish(ClaimTracker *t, bool do_write, size_t nunits) {
             printf("CLAIM    0x%08X  %s:%u  %s  (line %u)%s\n", cd->va, shown_path(c, cd->file), cd->def_line, name,
                    cd->slot, cd->own ? "" : "  [SHARED]");
             break;
+        case CL_ROOM:
+            if (cd->blank) {
+                printf("ROOM     0x%08X  %s:%u  %s  (took blank line %u)%s\n", cd->va, shown_path(c, cd->file),
+                       cd->def_line, name, cd->blank, cd->own ? "" : "  [SHARED]");
+            } else {
+                printf("ROOM     0x%08X  %s:%u  %s  (took the end of the file)%s\n", cd->va, shown_path(c, cd->file),
+                       cd->def_line, name, cd->own ? "" : "  [SHARED]");
+            }
+            break;
         case CL_NOSLOT:
+        case CL_NOROOM:
         case CL_VERIFY:
+        case CL_REVERTED:
             printf("%-8s 0x%08X  %s:%u  %s  (%s)\n", KIND_NAMES[cd->kind], cd->va, shown_path(c, cd->file),
                    cd->def_line ? cd->def_line : cd->first_line, name, cd->why ? cd->why : "");
             break;
@@ -738,14 +1755,59 @@ int claim_finish(ClaimTracker *t, bool do_write, size_t nunits) {
         }
     }
     u32 unclaimed = (u32)todo.len;
-    printf("claim: %zu unit%s: %u unclaimed MATCH function%s: %u %s, %u without a blank line, %u not read back, "
-           "%u more instance%s of those, %u decided by their owner's unit, %u outside src\\, %u in the wrong unit, "
-           "%u held by a unit's .rtc sections%s\n",
-           nunits, nunits == 1 ? "" : "s", unclaimed, unclaimed == 1 ? "" : "s", counts[CL_CLAIM],
-           do_write ? "annotated" : "to annotate", counts[CL_NOSLOT], counts[CL_VERIFY], counts[CL_INSTANCE],
-           counts[CL_INSTANCE] == 1 ? "" : "s", counts[CL_OWNER], counts[CL_OUTSIDE], counts[CL_WRONGMOD],
-           counts[CL_RTC], !do_write && counts[CL_CLAIM] ? " (dry run; --write applies)" : "");
-    if (!rc && (counts[CL_NOSLOT] || counts[CL_VERIFY])) rc = 1;
+    StrBuf line = {0};
+    sb_printf(&line, "claim: %zu unit%s: %u unclaimed MATCH function%s: %u %s", nunits, nunits == 1 ? "" : "s",
+              unclaimed, unclaimed == 1 ? "" : "s", counts[CL_CLAIM], do_write ? "annotated" : "to annotate");
+    if (t->make_room) {
+        sb_printf(&line, ", %u %s by making room, %u without room", counts[CL_ROOM],
+                  do_write ? "annotated" : "to annotate", counts[CL_NOROOM]);
+    } else {
+        sb_printf(&line, ", %u without a blank line", counts[CL_NOSLOT]);
+    }
+    sb_printf(&line, ", %u not read back", counts[CL_VERIFY]);
+    if (verified) sb_printf(&line, ", %u reverted", counts[CL_REVERTED]);
+    sb_printf(&line,
+              ", %u more instance%s of those, %u decided by their owner's unit, %u outside src\\, %u in the wrong "
+              "unit, %u held by a unit's .rtc sections%s",
+              counts[CL_INSTANCE], counts[CL_INSTANCE] == 1 ? "" : "s", counts[CL_OWNER], counts[CL_OUTSIDE],
+              counts[CL_WRONGMOD], counts[CL_RTC],
+              !do_write && (counts[CL_CLAIM] || counts[CL_ROOM]) ? " (dry run; --write applies)" : "");
+    printf("%s\n", sb_cstr(&line));
+    sb_free(&line);
+    if (verified) {
+        /* the new annotations that now claim a MATCH function, and the instances that count with them */
+        U32Map fresh = {0};
+        u32 written = 0, holds = 0, instances = 0, files = 0, reverted = 0;
+        for (size_t i = 0; i < todo.len; i++) {
+            const ClaimCand *cd = todo.data[i];
+            if (cd->kind != CL_CLAIM && cd->kind != CL_ROOM) continue;
+            written++;
+            umap_set(&fresh, cd->va, 1);
+            if (umap_get(&t->counted_after, cd->va)) holds++;
+        }
+        for (size_t i = 0; i < todo.len; i++) {
+            const ClaimCand *cd = todo.data[i];
+            if (cd->kind == CL_INSTANCE && umap_get(&fresh, cd->instance_of) && umap_get(&t->counted_after, cd->va)) {
+                instances++;
+            }
+        }
+        for (size_t ci = 0; ci < t->changed.len; ci++) {
+            files++;
+            reverted += t->changed.data[ci].reverted;
+        }
+        for (size_t g = 0; g < t->regress.len; g++) {
+            const Regress *rg = &t->regress.data[g];
+            printf("REGRESS  0x%08X  %s  %s\n", rg->va, rg->unit, rg->what);
+        }
+        printf("make-room: %u file%s written, %u written back; %u unit%s compiled again: %u MATCH function%s (each "
+               "unit's copy) compared, %u no longer MATCH; %u of the %u new annotation%s claim a MATCH function, %u "
+               "more instance%s count with them\n",
+               files, files == 1 ? "" : "s", reverted, t->rerun_units, t->rerun_units == 1 ? "" : "s", t->compared,
+               t->compared == 1 ? "" : "s", t->regressions, holds, written, written == 1 ? "" : "s", instances,
+               instances == 1 ? "" : "s");
+        umap_free(&fresh);
+    }
+    if (!rc && (counts[CL_NOSLOT] || counts[CL_NOROOM] || counts[CL_VERIFY] || counts[CL_REVERTED])) rc = 1;
 
     for (size_t fi = 0; fi < ftexts.len; fi++) {
         free(ftexts.data[fi].path);
@@ -762,7 +1824,6 @@ int claim_finish(ClaimTracker *t, bool do_write, size_t nunits) {
     smap_free(&ix.file_by_lower);
     strlist_free(&ix.files);
     vec_free(&ix.funcs);
-    claim_free(t);
     return rc;
 }
 
@@ -777,5 +1838,35 @@ void claim_free(ClaimTracker *t) {
     }
     vec_free(&t->cands);
     umap_free(&t->by_va);
+    free(t->src_lower);
+    for (size_t i = 0; i < t->placed.len; i++) free(t->placed.data[i].file);
+    vec_free(&t->placed);
+    umap_free(&t->placed_by_va);
+    for (size_t i = 0; i < t->units.len; i++) {
+        UnitRec *ur = &t->units.data[i];
+        free(ur->rel);
+        free(ur->path);
+        vec_free(&ur->files);
+        umap_free(&ur->funcs);
+        umap_free(&ur->data);
+    }
+    vec_free(&t->units);
+    smap_free(&t->unit_by_rel);
+    strlist_free(&t->file_names);
+    smap_free(&t->file_ids);
+    for (size_t i = 0; i < t->changed.len; i++) {
+        free(t->changed.data[i].path);
+        free(t->changed.data[i].text);
+        free(t->changed.data[i].why);
+    }
+    vec_free(&t->changed);
+    smap_free(&t->seen);
+    for (size_t i = 0; i < t->regress.len; i++) {
+        free(t->regress.data[i].unit);
+        free(t->regress.data[i].what);
+        free(t->regress.data[i].file);
+    }
+    vec_free(&t->regress);
+    umap_free(&t->counted_after);
     free(t);
 }

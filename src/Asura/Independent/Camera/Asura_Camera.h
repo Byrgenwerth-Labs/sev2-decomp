@@ -220,6 +220,7 @@ public:
     static void ResetNearFarClip() { s_pxCurrentCamera->ResetNearFarClip(); }
     static void SetHorizontalFieldOfView(float, float);
     static void SetVerticalFieldOfView(float, float);
+    // match: 0x00F80B40
     static void SetFieldOfView(float fHorizontalFOV, float fNormalisedXOverYAspectRatio) { SetHorizontalFieldOfView(fHorizontalFOV, fNormalisedXOverYAspectRatio); }
     static void SetStandardFOV(float);
     static void SetViewingArea(const Asura_ViewingArea &);
@@ -229,7 +230,6 @@ public:
     static void SetCameraActiveStatus(bool);
     static void SetCameraData(unsigned int, const Asura_CameraData &);
     static void SetCurrentCameraData(const Asura_CameraData &);
-
 
 
 
@@ -363,16 +363,16 @@ public:
         float fDist = Asura_Maths::Max<float>(1.0e-5f, xDisp.Magnitude());
         return (fRadius / fDist) * s_axCameraStorage[uCameraIndex].m_fOneOverTanHalfFovY;
     }
+    // match: 0x00B406B0
     static const Asura_CameraData &GetCameraData(unsigned int uCamIdx) { return s_axCameraStorage[uCamIdx]; }
     static const Asura_CameraData &GetCurrentCameraData();
     static unsigned int GetEntityToIgnore();
+    // match: 0x00CEB480
     static int GetNumberOfCameras() { return s_iNumberOfCameras; }
     static bool IsCameraActive(unsigned int);
+    // match: 0x00E5FF30
     static bool IsCameraActive() { return s_pxCurrentCamera->m_bIsActive; }
     static unsigned char GetCameraIndexBitFlag() { return s_ucCameraIndexBitFlag; }
-
-
-
 
 
 

@@ -20,8 +20,10 @@ public:
     };
     // match: 0x00BE5D80
     BinaryTree_StackElement() : m_pxNode(NULL), m_eState(NO_NODES_VISITED) {}
+    // match: 0x00BE5DD0
     BinaryTree_StackElement(NodeType *pxNode) : m_pxNode(pxNode), m_eState(NO_NODES_VISITED) {}
     BinaryTree_StackElement(const BinaryTree_StackElement &xOther) : m_pxNode(xOther.m_pxNode), m_eState(xOther.m_eState) {}
+    // match: 0x00BE5E30
     BinaryTree_StackElement &operator=(const BinaryTree_StackElement &xOther)
     {
         m_pxNode = xOther.m_pxNode;
@@ -34,26 +36,26 @@ public:
         m_eState = LOWER_NODE_VISITED;
         return m_pxNode->GetLowerNode();
     }
+    // match: 0x00BE5EF0
     NodeType *VisitNode()
     {
         m_eState = NODE_VISITED;
         return m_pxNode;
     }
+    // match: 0x00BE5F40
     NodeType *VisitHigherNode()
     {
         m_eState = HIGHER_NODE_VISITED;
         return m_pxNode->GetHigherNode();
     }
-
     const NodeType *GetNode() const { return m_pxNode; }
     NodeType *GetNode() { return m_pxNode; }
-
     // match: 0x00CBD160
     KeyType GetKey() { return m_pxNode->GetKey(); }
     // match: 0x00C402E0
     void GetData(DataType *&pxData) { m_pxNode->GetData(pxData); }
+    // match: 0x00BE3990
     void GetData(const DataType *&pxData) const { m_pxNode->GetData(pxData); }
-
     bool HasNotVisitedAnyNodes() const { return m_eState == NO_NODES_VISITED; }
     // match: 0x00CBEB10
     bool HasVisitedLowerNode() const { return m_eState >= LOWER_NODE_VISITED; }
@@ -61,12 +63,10 @@ public:
     bool HasVisitedNode() const { return m_eState >= NODE_VISITED; }
     // match: 0x00CBEBB0
     bool HasVisitedHigherNode() const { return m_eState >= HIGHER_NODE_VISITED; }
-
 private:
     NodeType *m_pxNode;
     State m_eState;
 };
-
 }
 }
 

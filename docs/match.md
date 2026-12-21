@@ -19,7 +19,9 @@ match.exe src/<path>.cpp --cmd                               the command lines a
 match.exe --all [--summary] [--jobs N]                       every unit under src/: one line per unit, then totals
 match.exe --gate [--report <report.json>] [--jobs N]         every unit, then the byte gate (and the progress report)
 match.exe --temp-stops [<unit>...] [--write] [--jobs N]      stop temp-layout DIFFs, lift temp stops that MATCH again
-match.exe [<unit>...] --claim [--write] [--verbose] [--jobs N] the MATCH functions no // match: line claims (and their lines)
+match.exe [<unit>...] --claim [--make-room] [--write] [--verbose] [--jobs N]
+                                                             the MATCH functions no // match: line claims (and their lines)
+match.exe src/<path>.cpp --missing-inlines                   the MISSING inline functions of headers under src/ and ours
 match.exe --merge-check [<git-rev>]                          check changed files for duplicate defs/annots and line shifts
 match.exe --disasm <0xVA|name> [<0xVA|name> ...] [--size N]  the target's code, referents and float constants named
 ```
@@ -388,7 +390,7 @@ declaration after `// match:`, no definition after the annotation. A unit's own 
 being dropped silently. A **claimed** function (`match:` without `stop:` or `pending:`) that is compared and not `MATCH`
 makes the exit code 1; a header's annotation of a function this compile did not emit is ignored.
 
-**Unclaimed matches (`--claim`).** `match.exe [<unit>...] --claim [--write] [--verbose] [--jobs N]` compiles and
+**Unclaimed matches (`--claim`).** `match.exe [<unit>...] --claim [--make-room] [--write] [--verbose] [--jobs N]` compiles and
 compares the named units (`match.exe src/<path>.cpp --claim` for one; every unit under `src\` when none is named) and
 lists the functions they compile that are `MATCH` and that nothing counts yet: not claimed, not an `INSTANCE`, not
 compiler-generated (a backquoted name or no line entries), and named by no `// match:` line anywhere under `src\` (with
@@ -401,14 +403,18 @@ or would be, an `INSTANCE` of that address; a header static's other copies do no
 first, then the lowest address); the others are its instances (listed with `--verbose`). Each chosen function's
 definition is found from our object's line table (the file and line of its first line entry): the lines above that
 line that continue the definition (return type, template header, declarator, an initializer list before a blank line
-and the `{`) are its first lines, and the annotation takes the blank line directly above them, or above the `//`
-comment lines directly above them (`// Class::Method`). One line per function, sorted by file and line:
+and the `{`; not a line that holds a `{` or ends with an access specifier) are its first lines, and the annotation
+takes the blank line directly above them, or above the `//` comment lines directly above them (`// Class::Method`).
+One line per function, sorted by file and line:
 
 | line | meaning |
 |---|---|
 | `CLAIM    0xVA  file:line  name  (line N)` | the annotation goes on line N (`[SHARED]`: the owner is not a unit) |
+| `ROOM     0xVA  file:line  name  (took blank line N)` | `--make-room`: the annotation is inserted above the definition and blank line N below it is taken out (`took the end of the file`: nothing below it needed to stay) |
 | `NOSLOT   0xVA  file:line  name  (why)` | no blank line to take (the line above is code, an access specifier, an annotation for another address, or an orphan `// stop:`/`// pending:`), or the file is not plain UTF-8 |
+| `NOROOM   0xVA  file:line  name  (why)` | `--make-room`: no room can be made (below), or one of the `NOSLOT` reasons other than code above |
 | `VERIFY   0xVA  file:line  name  (why)` | the edited text does not read back as this function's annotation |
+| `REVERTED 0xVA  file:line  name  (why)` | `--make-room --write`: its file was written back as it was, because an edit there changed a function (`REGRESS` below) |
 | `INSTANCE 0xVA  name  (counts with 0x...)` | `--verbose`: another instantiation or static copy of a chosen definition |
 | `OWNER    0xVA  name  (...)` | `SHARED`, and the owning module's unit was not in the run |
 | `OUTSIDE  0xVA  name  (why)` | defined outside `src\` (a CRT or SDK header) or without a line entry in our object |
@@ -423,7 +429,63 @@ at its first line, with the PDB's name (template arguments set aside for a templ
 annotation the file already had must read as before; an edit that fails is dropped and listed as `VERIFY`. The tool
 writes `// match:` lines only: a `stop:` or `pending:` the function needs, and the code rules, are the author's to
 check (`rules.exe`), and the next `match.exe` run says whether each claim holds. Exit codes: 0, 1 when a function is
-left without its annotation (`NOSLOT`, `VERIFY`), 2 on a usage, setup, compile or write error.
+left without its annotation (`NOSLOT`, `NOROOM`, `VERIFY`, `REVERTED`), 2 on a usage, setup, compile or write error.
+
+**Making room (`--make-room`).** Where code stands directly above a definition (packed one-line inline functions),
+`--make-room` inserts `// match: 0x<va>` above it (above its `// Class::Method` comment lines) and takes out the
+nearest blank line below it in its own scope (in a class body that has none, the one just after the body), so that
+only the lines between move, each down by one, and every line below that blank line stays where it is. Where nothing
+below needs to stay (the end of the file at file scope), the end of the file takes the line. The definitions of a file
+are planned bottom-up, each one against the text as the edits below it left it. A definition gets no room (`NOROOM`,
+with the reason) when:
+
+- no blank line follows it in its scope: the same brace scope (the same class body, namespace body or file
+  scope; a blank line inside a function body or a nested class is never taken) and the same preprocessor branch
+  (`#if`/`#elif`/`#else`/`#endif`; a whole conditional block between them moves with the rest), nor, for a definition
+  in a class, struct or union body, just outside that body: the nearest blank line in the enclosing scope after the
+  body's closing `};`, before any `#include` line or class head there (a blank line inside another class, a function
+  body or another branch is never taken; the enclosing scope's own end stops the search) — the reason names the line
+  where the search stopped;
+- a line that would move holds `__LINE__`-sensitive code: `__LINE__`, `__FILE__`, `new` (the debug `operator new`
+  takes `__LINE__`), or an upper-case name called like a macro (`ASURA_ASSERT(`), unless the file declares that name a
+  type (a `typedef`'s name or a template's type parameter, such as `PARENT(x)` in an initializer list);
+- a function that would move is on its PDB first line, or below it (it would move off it, or further from it): the
+  definition itself, every `// match:` function of the file (its first line by `pdbx linecheck`'s measure,
+  [pdbx.md](pdbx.md#the-first-line-of-a-definition)), and every function the run compiled whose first line entry in our
+  object is in the file (when the PDB names a file of that name). A function above its PDB line may move down by one.
+
+A trailing `// match: 0x<va>` comment of the same function at the end of its line (or of the line above), which the
+annotation scan does not read, is taken off when the annotation is written above it. Each file's edits are read back
+as `--claim`'s are, every other annotation at its moved line. With `--write`, every unit of the run that read a
+changed file (the unit itself, or a header of its compile, the precompiled header's included) is compiled and
+compared again, and each function or global that was `MATCH` in the first pass must still be; a file whose edit
+changed one (the function's definition is there; otherwise every changed file the unit read), or that left an
+annotation error in it, is written back as it was, its edits listed as `REVERTED`, and the units that read it and
+another changed file are compiled again. Then:
+
+| line | meaning |
+|---|---|
+| `REGRESS  0xVA  unit  name: MATCH, now STATUS` | a function or global that the edits changed (its file was written back) |
+| `make-room: F files written, W written back; U units compiled again: M MATCH functions (each unit's copy) compared, R no longer MATCH; A of the B new annotations claim a MATCH function, I more instances count with them` | the comparison |
+
+Only the units of the run are compared: run it without naming units to compile every unit that reads a changed
+header.
+
+**MISSING inline functions (`--missing-inlines`).** `match.exe src/<path>.cpp --missing-inlines` compiles and compares
+the unit, then lists each `MISSING` function whose PDB file is a header under `src\` (through `config/paths.tsv`),
+sorted by header and line:
+
+```
+MISSING  0xVA  header:L..E  signature  (defined on lines N..M, not emitted by this unit | declared on line N, no body |
+                                        lacks it; its class is on lines A..B | lacks it; no class X in the header)
+```
+
+`L..E` is the PDB's line range (`functions.tsv` `line`, `end_line`), the signature the PDB's. Our header is searched
+for the function's name followed by its parameter list: a member in its class's (or namespace's) body, directly (not a
+call inside a member's body), or qualified by its class's name anywhere; an overload must have the PDB's parameter
+count; a body after the parameter list (past qualifiers and an initializer list) makes it a definition, `;` or `= 0` a
+declaration. The last line counts the unit's `MISSING` functions: in headers under `src\` (declared, defined, lacking),
+in headers `src\` does not have, and in source files. Exit codes as for the unit's comparison.
 
 ## --diff and --disasm
 

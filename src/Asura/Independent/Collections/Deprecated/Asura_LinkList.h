@@ -179,7 +179,9 @@ public:
     }
     Asura_ListElt<T> *Front() const { return m_pxFront; }
     Asura_ListElt<T> *Back() const { return m_pxBack; }
+    // match: 0x012EAA50
     void PopFront() { Remove(Front()); }
+    // match: 0x00B68C10
     void PopBack() { Remove(Back()); }
     // match: 0x013BCBC0
     Asura_ListElt<T> *Find(const T &xToFind) const
@@ -217,8 +219,6 @@ public:
             return false;
         }
     }
-
-
 
 
 
@@ -428,6 +428,7 @@ public:
     {
         return m_pxCurrentNode == NULL;
     }
+    // match: 0x00B69CD0
     void Restart()
     {
         m_pxCurrentNode = NULL;
@@ -437,7 +438,6 @@ private:
     Asura_LinkList<T> *m_pxList;
     Asura_ListElt<T> *m_pxCurrentNode;
 };
-
 template <class T>
 class Asura_LinkList_ConstIt {
 public:

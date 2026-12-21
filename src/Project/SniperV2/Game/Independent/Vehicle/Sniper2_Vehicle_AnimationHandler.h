@@ -24,6 +24,7 @@ public:
     Asura_Animation *GetAnimation() { return m_pxAnimation; }
     // match: 0x017D3130
     virtual void DestroyBoneDataModifiers() {} // vtable +0x20
+    // match: 0x017C1E30
     Sniper2_ClientEntity_Vehicle &GetOwnerVehicle() { return m_xOwnerVehicle; }
     virtual void RenderDebugInfo(); // vtable +0x24
 protected:
@@ -32,7 +33,6 @@ protected:
     /* 0x000C */ unsigned int m_uOwnerGuid;
     /* 0x0010 */ unsigned int m_uSkinHash;
 };
-
 // vtable: 0x01A10F64
 class Sniper2_Vehicle_BoneDataModifier : public Asura_Animation_BoneDataModifier {
 public:

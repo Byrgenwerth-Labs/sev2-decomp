@@ -26,6 +26,7 @@ public:
     float GetTangentFromDistance(float, T &) const;
     float GetCurvatureFromDistance(float, T &) const;
     float GetProportionAlongSpline(float) const;
+    // match: 0x00E0FD70
     unsigned int GetNumberOfPoints() const { return m_uNumberOfPoints; }
     T &GetPointPosition(unsigned int);
     const T &GetPointPosition(unsigned int) const;
@@ -59,7 +60,6 @@ protected:
     /* 0x0028 */ Asura_Collection_Vector<float> m_xCumulativeLengths;
     /* 0x0038 */ float m_fInverseTotalLength;
 };
-
 // vtable: 0x019389FC
 // pdbx: 0x7F6B, 76 bytes, vtable 0x019389FC
 class Asura_Oriented_Spline : public Asura_Spline<Asura_Vector_3> {

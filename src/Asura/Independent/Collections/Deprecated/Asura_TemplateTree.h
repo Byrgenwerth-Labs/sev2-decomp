@@ -5,6 +5,7 @@
 class Asura_Chunk_Stream;
 
 struct Asura_TemplateTree_DefaultCompareFunction {
+    // match: 0x00B7E2C0
     template <class KEY>
     static int Compare(const KEY xKey1, const KEY xKey2)
     {
@@ -22,7 +23,6 @@ struct Asura_TemplateTree_DefaultCompareFunction {
         }
     }
 };
-
 template <class KEY, class DATA, class COMPARE_CLASS>
 class Asura_TemplateTree;
 
@@ -153,6 +153,7 @@ private:
     Asura_TemplateTree(const Asura_TemplateTree &);
 
 public:
+    // match: 0x00BDBA90
     Asura_TemplateTree()
     {
         m_pxFirstRoot = NULL;
@@ -169,7 +170,6 @@ public:
     {
         FreeAll();
     }
-
     Asura_TemplateTree &operator=(const Asura_TemplateTree &);
     // match: 0x00BDB670
     void Reset()
