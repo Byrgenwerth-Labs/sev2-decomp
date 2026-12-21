@@ -58,13 +58,13 @@ public:
     // match: 0x00CEBA20
     bool IsInvisible() const { return m_ucInvisibleFlags != 0; }
     void SetInvisibleFlag(bool bInvisible);
-    bool GetInvisibleFlag() const;
+    bool GetInvisibleFlag() const { return m_bInvisibleGeneral; }
     void SetInvisibleByPhysicalFlag(bool bInvisible);
-    bool GetInvisibleByPhysicalFlag() const;
+    bool GetInvisibleByPhysicalFlag() const { return m_bInvisibleByPhysicalFlag; }
     void SetInvisibleByCutscene(bool bInvisible);
-    bool GetInvisibleByCutscene() const;
+    bool GetInvisibleByCutscene() const { return m_bInvisibleByCutscene; }
     void SetInvisibleByDeactivation(bool bInvisible);
-    bool GetInvisibleByDeactivation() const;
+    bool GetInvisibleByDeactivation() const { return m_bInvisibleByDeactivation; }
 
 
 
