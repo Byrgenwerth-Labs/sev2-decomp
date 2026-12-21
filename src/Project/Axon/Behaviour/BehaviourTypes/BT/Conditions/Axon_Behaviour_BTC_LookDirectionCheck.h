@@ -17,5 +17,5 @@ public:
 protected:
     virtual bool CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext);
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };
