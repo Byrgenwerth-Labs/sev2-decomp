@@ -11,7 +11,6 @@ class Axon_Brain;
 class Axon_Move_Registry;
 class Axon_Sound_Registry;
 
-// pdbx: 0x3B29, 4 bytes, vtable 0x019C6EB8
 class Axon_System {
 public:
     static void Initialise();

@@ -25,6 +25,28 @@ public:
     virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos);
 protected:
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x01490570
     // Axon_Behaviour_BTA_PlayMove::UpdateMessageData
     virtual bool UpdateMessageData() { return true; }

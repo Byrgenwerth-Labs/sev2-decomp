@@ -44,11 +44,10 @@ public:
     Axon_BehaviourParams_GS2Node(const unsigned int uParamsType, const unsigned int uBehaviourType);
     virtual bool IsBaseOrDerivativeOf(const unsigned int uParamsType) const;
 
+
     // match: 0x018579D0
-    // Axon_BehaviourParams_GS2Node::GetTypeName
     virtual const char *GetTypeName() const { return GetTypeNameStatic(); }
     // match: 0x01857A20
-    // Axon_BehaviourParams_GS2Node::GetTypeNameStatic
     static const char *GetTypeNameStatic() { return "GS2 Node"; }
     /* 0x0020 */ bool m_bStopHere;
     /* 0x0024 */ unsigned int m_uAnimSet;
