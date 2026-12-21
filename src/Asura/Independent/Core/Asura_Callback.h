@@ -465,47 +465,47 @@ private:
 
 
 
+template<class R, class U1>
+class Asura_Callback_UserData : public Asura_Callback_Base<R> {
+    typedef R (__cdecl *CallbackFnPtr)(U1);
+public:
+
+
+    Asura_Callback_UserData() : Asura_Callback_Base<R>(4), m_pCallbackFnPtr(NULL)
+    {
+    }
+
+
+
+    Asura_Callback_UserData(CallbackFnPtr pFnPtr, U1 xUserData) : Asura_Callback_Base<R>(4), m_xUserData(xUserData), m_pCallbackFnPtr(pFnPtr)
+    {
+    }
+    void SetCallback(CallbackFnPtr pFnPtr, U1 xUserData) { m_xUserData = xUserData; m_pCallbackFnPtr = pFnPtr; }
+
+    virtual Asura_Callback_Base<R> *Clone() const
+    {
+        return new(__FILE__, __LINE__, 0) Asura_Callback_UserData<R, U1>(m_pCallbackFnPtr, m_xUserData);
+    }
+    virtual Asura_Callback_Base<R> *Clone(void *pMemory) const
+    {
+
+        return new(pMemory) Asura_Callback_UserData<R, U1>(m_pCallbackFnPtr, m_xUserData);
+
+    }
+
+    virtual R Execute() const { return m_pCallbackFnPtr(m_xUserData); }
+
+    virtual bool IsNull() const { return m_pCallbackFnPtr == NULL; }
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    virtual unsigned int GetSize() const { return sizeof(*this); }
+private:
+    U1 m_xUserData;
+    CallbackFnPtr m_pCallbackFnPtr;
+};
 
 
 
@@ -793,37 +793,37 @@ public:
         delete m_pxCallback;
     }
     bool operator==(const Asura_Callback_Wrapper_1Arg &) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
     void SetCallback(const Asura_Callback_Base_1Arg<R, A1> *pxCallback)
     {
-        delete m_pxCallback;
-        m_pxCallback = pxCallback ? pxCallback->Clone() : NULL;
+        MakeNull();
+        m_pxCallback = pxCallback && !pxCallback->IsNull() ? pxCallback->Clone() : NULL;
     }
     const Asura_Callback_Base_1Arg<R, A1> *GetCallback() const { return m_pxCallback; }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     // match: 0x011F1EE0
     bool IsValid() const { return m_pxCallback && !m_pxCallback->IsNull(); }
     bool IsNull() const { return !m_pxCallback || m_pxCallback->IsNull(); }
+
+
+
     void MakeNull()
     {
         delete m_pxCallback;
         m_pxCallback = NULL;
     }
-
-
-
 
     // match: 0x011F1F80
     R Execute(A1 xArg) const
@@ -989,8 +989,8 @@ template<class R, class A1, class A2>
 class Asura_Callback_Base_2Arg {
 public:
     virtual ~Asura_Callback_Base_2Arg();
-    virtual Asura_Callback_Base_2Arg<R, A1, A2> *Clone(void *) const = 0;
     virtual Asura_Callback_Base_2Arg<R, A1, A2> *Clone() const = 0;
+    virtual Asura_Callback_Base_2Arg<R, A1, A2> *Clone(void *) const = 0;
     virtual R Execute(A1, A2) const = 0;
     virtual bool IsNull() const = 0;
     virtual unsigned int GetSize() const = 0;
@@ -1097,44 +1097,44 @@ public:
 
 
 
+template<class R, class A1>
+class Asura_Callback_Void_1Arg : public Asura_Callback_Base_1Arg<R, A1> {
+    typedef R (__cdecl *CallbackFnPtr)(A1);
+public:
+    Asura_Callback_Void_1Arg();
 
 
 
 
+    Asura_Callback_Void_1Arg(CallbackFnPtr pFnPtr) : Asura_Callback_Base_1Arg<R, A1>(14), m_pCallbackFnPtr(pFnPtr)
+    {
+    }
+    void SetCallback(CallbackFnPtr);
 
+    virtual Asura_Callback_Base_1Arg<R, A1> *Clone() const
+    {
+        return new(__FILE__, __LINE__, 0) Asura_Callback_Void_1Arg<R, A1>(m_pCallbackFnPtr);
+    }
+    virtual Asura_Callback_Base_1Arg<R, A1> *Clone(void *pMemory) const
+    {
 
+        return new(pMemory) Asura_Callback_Void_1Arg<R, A1>(m_pCallbackFnPtr);
 
+    }
 
+    virtual Asura_Callback_Base<R> *CreateUserDataCallback(A1 xUserData) const
+    {
+        return new(__FILE__, __LINE__, 0) Asura_Callback_UserData<R, A1>(m_pCallbackFnPtr, xUserData);
+    }
 
+    virtual R Execute(A1 xArg) const { return m_pCallbackFnPtr(xArg); }
 
+    virtual bool IsNull() const { return m_pCallbackFnPtr == NULL; }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    virtual unsigned int GetSize() const { return sizeof(*this); }
+private:
+    CallbackFnPtr m_pCallbackFnPtr;
+};
 
 
 
@@ -1233,8 +1233,8 @@ template<class R, class A1, class A2, class A3, class A4>
 class Asura_Callback_Base_4Arg {
 public:
     virtual ~Asura_Callback_Base_4Arg();
-    virtual Asura_Callback_Base_4Arg<R, A1, A2, A3, A4> *Clone(void *) const = 0;
     virtual Asura_Callback_Base_4Arg<R, A1, A2, A3, A4> *Clone() const = 0;
+    virtual Asura_Callback_Base_4Arg<R, A1, A2, A3, A4> *Clone(void *) const = 0;
     virtual R Execute(A1, A2, A3, A4) const = 0;
     virtual bool IsNull() const = 0;
     virtual unsigned int GetSize() const = 0;
@@ -1292,35 +1292,35 @@ public:
 
 
 
+template<class R, class A1, class A2>
+class Asura_Callback_Void_2Arg : public Asura_Callback_Base_2Arg<R, A1, A2> {
+    typedef R (__cdecl *CallbackFnPtr)(A1, A2);
+public:
+    Asura_Callback_Void_2Arg();
 
 
+    Asura_Callback_Void_2Arg(CallbackFnPtr pFnPtr) : m_pCallbackFnPtr(pFnPtr) { }
+    void SetCallback(CallbackFnPtr);
 
+    virtual Asura_Callback_Base_2Arg<R, A1, A2> *Clone() const
+    {
+        return new(__FILE__, __LINE__, 0) Asura_Callback_Void_2Arg<R, A1, A2>(m_pCallbackFnPtr);
+    }
+    virtual Asura_Callback_Base_2Arg<R, A1, A2> *Clone(void *pMemory) const
+    {
 
+        return new(pMemory) Asura_Callback_Void_2Arg<R, A1, A2>(m_pCallbackFnPtr);
 
+    }
 
+    virtual R Execute(A1 xArg1, A2 xArg2) const { return m_pCallbackFnPtr(xArg1, xArg2); }
 
+    virtual bool IsNull() const { return m_pCallbackFnPtr == NULL; }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    virtual unsigned int GetSize() const { return sizeof(*this); }
+private:
+    CallbackFnPtr m_pCallbackFnPtr;
+};
 
 
 
@@ -1602,6 +1602,37 @@ public:
     }
 private:
     Asura_Callback_Base_4Arg<R, A1, A2, A3, A4> *m_pxCallback;
+};
+
+
+template<class R, class A1, class A2, class A3, class A4>
+class Asura_Callback_Void_4Arg : public Asura_Callback_Base_4Arg<R, A1, A2, A3, A4> {
+    typedef R (__cdecl *CallbackFnPtr)(A1, A2, A3, A4);
+public:
+    Asura_Callback_Void_4Arg();
+
+
+    Asura_Callback_Void_4Arg(CallbackFnPtr pFnPtr) : m_pCallbackFnPtr(pFnPtr) { }
+    void SetCallback(CallbackFnPtr);
+
+    virtual Asura_Callback_Base_4Arg<R, A1, A2, A3, A4> *Clone() const
+    {
+        return new(__FILE__, __LINE__, 0) Asura_Callback_Void_4Arg<R, A1, A2, A3, A4>(m_pCallbackFnPtr);
+    }
+    virtual Asura_Callback_Base_4Arg<R, A1, A2, A3, A4> *Clone(void *pMemory) const
+    {
+
+        return new(pMemory) Asura_Callback_Void_4Arg<R, A1, A2, A3, A4>(m_pCallbackFnPtr);
+
+    }
+
+    virtual R Execute(A1 xArg1, A2 xArg2, A3 xArg3, A4 xArg4) const { return m_pCallbackFnPtr(xArg1, xArg2, xArg3, xArg4); }
+
+    virtual bool IsNull() const { return m_pCallbackFnPtr == NULL; }
+
+    virtual unsigned int GetSize() const { return sizeof(*this); }
+private:
+    CallbackFnPtr m_pCallbackFnPtr;
 };
 
 #include "Core/Asura_MemoryManagement_DebugOn.h"
