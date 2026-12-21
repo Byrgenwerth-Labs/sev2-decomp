@@ -6,14 +6,38 @@ class Asura_Vector_3;
 // pdbx: 0x13109, 32 bytes
 class Sniper2_Message_CreateTrap {
 public:
-    void SetPosition(const Asura_Vector_3 &xPos);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x016BE310
+    void SetPosition(const Asura_Vector_3 &xPos) { m_xPosition = xPos; }
+
+    // match: 0x016BE370
+    void SetOrientation(const Asura_Quat &xOri) { m_xOrientation = xOri; }
+
+    // match: 0x016BE3D0
+    void SetTrapHash(const unsigned int uHash) { m_uHash = uHash; }
+    // match: 0x016BEFE0
+    unsigned int GetTrapHash() const { return m_uHash; }
     // match: 0x015D3380
     const Asura_Vector_3 &GetPosition() const { return m_xPosition; }
-    void SetOrientation(const Asura_Quat &xOri);
     // match: 0x015D33C0
     const Asura_Quat &GetOrientation() const { return m_xOrientation; }
-    void SetTrapHash(const unsigned int uHash);
-    unsigned int GetTrapHash() const;
 protected:
     /* 0x0000 */ Asura_Vector_3 m_xPosition;
     /* 0x000C */ Asura_Quat m_xOrientation;
