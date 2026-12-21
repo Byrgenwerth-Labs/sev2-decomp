@@ -490,7 +490,7 @@ private:
 
 
 
-class Asura_Container_OutputState {
+class Asura_Container_OutputState { friend class Asura_ContainerStateMachine; // guess: Asura_ContainerStateMachine::ConvertState calls the private SetNumInputs and writes m_apxState
 public:
     // match: 0x00EA7190
 
