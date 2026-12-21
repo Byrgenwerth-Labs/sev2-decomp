@@ -75,12 +75,12 @@ template <typename T>
 class Asura_GraphStoreNode_Graph : public Asura_GraphStoreNode {
 public:
     Asura_GraphStoreNode_Graph(const Asura_Graph<T> &);
-
+    // match: 0x00CA0D00
     Asura_GraphStoreNode_Graph(Asura_Chunk_Stream &xStream)
         : m_xGraph(xStream)
     {
     }
-
+    // match: 0x00FFB630
     Asura_GraphStoreNode_Graph() { m_xGraph.Initialise(32, GetDefaultValue(), GetDefaultValue(), 0.0f, 1.0f); }
 
 private:
@@ -89,7 +89,7 @@ public:
     virtual ~Asura_GraphStoreNode_Graph() { }
 
     T GetCorrespondingValue(float) const;
-
+    // match: 0x00CA0D80
     virtual const Asura_Graph<T> *GetGraph() const { return &m_xGraph; }
     virtual Asura_Graph<T> *GetGraph() { return &m_xGraph; }
     virtual int GetNodeDataType() const;

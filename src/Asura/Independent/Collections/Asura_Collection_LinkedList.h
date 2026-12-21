@@ -290,7 +290,7 @@ private:
 
 
 
-
+// match: 0x00C940C0
 // Asura_DLC_Asset_TypeInfo instantiation at 0x010CC270.
 template<class T>
 Asura_CollectionNode_DoublyLinkedList_Base<T>::Asura_CollectionNode_DoublyLinkedList_Base()
@@ -312,7 +312,7 @@ template<class T>
 class Asura_Collection_LinkedList : public Asura_Collection {
 public:
     typedef Asura_Collection PARENT;
-
+    // match: 0x00C98C30
     // Asura_DLC_Asset_TypeInfo instantiation at 0x010CC3B0.
     Asura_Collection_LinkedList(Asura_CollectionHelper_Allocation *pxAllocator = 0)
         : PARENT(pxAllocator),
@@ -344,7 +344,7 @@ public:
     Iterator InsertReturningIterator(const DataType &);
 
 
-
+    // match: 0x00C98CC0
     // Asura_DLC_Asset_TypeInfo instantiation at 0x010CC6B0.
     ~Asura_Collection_LinkedList()
     {
@@ -384,7 +384,7 @@ public:
     unsigned int GetSize() const;
     // match: 0x010353F0
     bool IsEmpty() const { return m_uSize == 0; }
-
+    // match: 0x00C923E0
     Iterator GetBegin() { return Asura_CollectionIterator_Factory<Iterator>::Create(*this); }
     ConstIterator GetBegin() const { return Asura_CollectionIterator_Factory<ConstIterator>::Create(*this); }
     Iterator GetEnd() { return Asura_CollectionIterator_Factory<Iterator>::Create(*this, GetBackSentinel()); }
@@ -423,7 +423,7 @@ private:
     NodeBaseType *GetBackSentinel() const { return &m_xBackSentinel; }
     // match: 0x010354B0
     NodeBaseType *GetFrontSentinel() const { return &m_xFrontSentinel; }
-
+    // match: 0x00C92840
     NodeBaseType *InsertReturningNode(Iterator &xIterator, typename Asura_ListArgument<T>::Type xData)
     {
         NodeBaseType *const pxCurrentNode = xIterator.GetCurrentNode();
