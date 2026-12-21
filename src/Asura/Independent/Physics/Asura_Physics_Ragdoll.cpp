@@ -806,7 +806,7 @@ bool Asura_Physics_Ragdoll::ShouldIgnoreObject(const Asura_Physics_Ragdoll_Colli
     ASURA_ASSERT(pxObject, "Invalid NULL ragdoll collision object pointer");
     ASURA_ASSERT(pxParentRagdoll, "Invalid NULL ragdoll pointer");
 
-    if (pxObject->GetIgnoreObjects())
+    if (pxObject && pxObject->GetIgnoreObjects())
     {
         return true;
     }
@@ -2248,62 +2248,62 @@ void Asura_Physics_Ragdoll_CollisionObject::FindObjectContacts(Asura_Physics_Rag
 void Asura_Physics_Ragdoll_CollisionObject::FindRagdollContacts(Asura_Physics_Ragdoll *const pxParentRagdoll, Asura_Physics_Solver_Data *const pxSolver)
 {
     Asura_Physics_MPR_Body xCollisionObjectMPRBody(this);
+
+
+
+
+
     Asura_Physics_Island *const pxIsland = pxParentRagdoll->GetIsland();
+
     ASURA_ASSERT(pxIsland, "Unexpected NULL physics island");
+
     if (!pxIsland) return;
+
     for (Asura_Physics_Island_RagdollNode *pxOtherRagdollNode = pxIsland->GetFirstRagdollNode(); pxOtherRagdollNode; pxOtherRagdollNode = pxOtherRagdollNode->m_pxNextNode)
     {
         Asura_Physics_Ragdoll *const pxOtherRagdoll = pxOtherRagdollNode->m_pxData;
+
         ASURA_ASSERT(pxOtherRagdoll, "Unexpected NULL ragdoll pointer in island");
+
         if (pxOtherRagdoll && pxOtherRagdoll != pxParentRagdoll)
         {
             const unsigned int uObjectCount = pxOtherRagdoll->GetNumberOfObjects();
+
             for (unsigned int uObject = 0; uObject < uObjectCount; ++uObject)
             {
                 Asura_Physics_Ragdoll_CollisionObject &xOtherObject = pxOtherRagdoll->GetCollisionObject(uObject);
                 {
+
+
+
                     Asura_Physics_MPR_Body xOtherBody(&xOtherObject);
+
                     Asura_AVector3 xNormal;
                     float fSeparation;
+
                     if (Asura_Physics_CCD::MPR_Test(xCollisionObjectMPRBody, xOtherBody, xNormal, fSeparation, false))
                     {
                         Asura_AVector3 xContactPoint = xCollisionObjectMPRBody.GetSupportPoint(xNormal, false);
                         float fPenetration = -fSeparation;
+
                         Asura_AVector3 xRelA = xContactPoint - GetPosition();
                         Asura_AVector3 xRelB = xContactPoint - xOtherObject.GetPosition();
+
                         pxSolver->AddPairingContact(this, xRelA, &xOtherObject, xRelB, xNormal, fPenetration);
                     }
                 }
+
+
+
+
+
+
+
             }
         }
     }
+
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -2366,19 +2366,19 @@ void Asura_Physics_Ragdoll_ObjectIterator::NextRagdoll()
 
         }
     }
-}
 
+}
 // match: 0x01115350
 bool Asura_Physics_Ragdoll_ObjectIterator::IsIterating() const
 {
     return m_pxRagdollNode != NULL;
 }
 // match: 0x011153A0
-Asura_Physics_Ragdoll_CollisionObject &Asura_Physics_Ragdoll_ObjectIterator::GetData()
-{ return m_pxRagdollNode->m_pxData->GetCollisionObject(m_uIndex); }
+Asura_Physics_Ragdoll_CollisionObject &Asura_Physics_Ragdoll_ObjectIterator::GetData() { return m_pxRagdollNode->m_pxData->GetCollisionObject(m_uIndex); }
+
 // match: 0x01115400
-Asura_Physics_Ragdoll *Asura_Physics_Ragdoll_ObjectIterator::GetRagdoll()
-{ return m_pxRagdollNode->m_pxData; }
+Asura_Physics_Ragdoll *Asura_Physics_Ragdoll_ObjectIterator::GetRagdoll() { return m_pxRagdollNode->m_pxData; }
+
 
 
 
@@ -2389,7 +2389,11 @@ Asura_Physics_Ragdoll *Asura_Physics_Ragdoll_ObjectIterator::GetRagdoll()
 // match: 0x01114A90
 void Asura_Physics_Ragdoll_System::FindRagdollContacts(Asura_Physics_Island *const pxIsland, Asura_Physics_Solver_Data *const pxSolver)
 {
+
+
+
     Asura_Physics_Island_RagdollNode *const pxFirstRagdoll = pxIsland->GetFirstRagdollNode();
+
     if (pxFirstRagdoll)
     {
         for (Asura_Physics_Ragdoll_ObjectIterator xOuterItr(pxFirstRagdoll, 0); xOuterItr.IsIterating(); ++xOuterItr)
@@ -2399,69 +2403,65 @@ void Asura_Physics_Ragdoll_System::FindRagdollContacts(Asura_Physics_Island *con
             {
                 continue;
             }
+
             Asura_Physics_Ragdoll *const pxOuterRagdoll = xOuterItr.GetRagdoll();
+
             ASURA_ASSERT(pxOuterRagdoll, "Unexpected NULL ragdoll pointer");
+
             if (!pxOuterRagdoll->GetIgnoreRagdolls())
             {
                 Asura_Physics_MPR_Body xOuterBody(&xOuterObject);
+
+
                 Asura_Physics_Ragdoll_ObjectIterator xInnerItr(xOuterItr);
+
                 for (++xInnerItr; xInnerItr.IsIterating(); ++xInnerItr)
                 {
                     Asura_Physics_Ragdoll_CollisionObject &xInnerObject = xInnerItr.GetData();
                     Asura_Physics_Ragdoll *const pxInnerRagdoll = xInnerItr.GetRagdoll();
+
                     ASURA_ASSERT(pxInnerRagdoll, "Unexpected NULL ragdoll pointer");
+
+
                     if (!pxOuterRagdoll->ShouldIgnoreObject(&xInnerObject, pxInnerRagdoll))
                     {
                         Asura_Physics_MPR_Body xInnerBody(&xInnerObject);
+
                         Asura_AVector3 xNormal;
                         float fSeparation;
+
                         if (Asura_Physics_CCD::MPR_Test(xOuterBody, xInnerBody, xNormal, fSeparation, false))
                         {
                             Asura_AVector3 xContactPoint = xOuterBody.GetSupportPoint(xNormal, false);
                             float fPenetration = -fSeparation;
+
                             Asura_AVector3 xRelA = xContactPoint - xOuterObject.GetPosition();
                             Asura_AVector3 xRelB = xContactPoint - xInnerObject.GetPosition();
+
                             pxSolver->AddPairingContact(&xOuterObject, xRelA, &xInnerObject, xRelB, xNormal, fPenetration);
+
+
                             if (pxInnerRagdoll->IsAsleep() && pxOuterRagdoll->ShouldWakePartner()) pxInnerRagdoll->WakeUp();
                             if (pxOuterRagdoll->IsAsleep() && pxInnerRagdoll->ShouldWakePartner()) pxOuterRagdoll->WakeUp();
                         }
                     }
+
+
+
+
+
+
+
+
+
                 }
             }
+
+
             xOuterObject.FindObjectContacts(xOuterItr.GetRagdoll(), pxSolver);
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
