@@ -893,30 +893,43 @@ int Asura_Physics_RigidBodyInstance::CreateVehicle(const Asura_Bounding_Box &xBB
 // match: 0x0111EA50
 void Asura_Physics_RigidBodyInstance::Destroy(const int iHandle)
 {
-    Asura_Physics_RigidBodyInstance *pxInstance;
-    pxInstance = Asura_Physics_RigidBodyInstance::GetInstancePointer(iHandle);
-    if (pxInstance == NULL) {
-        return;
-    }
+    Asura_Physics_RigidBodyInstance *pxInstance = Asura_Physics_RigidBodyInstance::GetInstancePointer(iHandle);
+
+    if (pxInstance == NULL) return;
+
     pxInstance->RemoveFromCurrentList();
+
+
+
     if (pxInstance->m_pxRestFrame != NULL) {
+
         if (pxInstance->HasOwnRestFrame()) {
+
             Asura_Physics_RestFrame::Destroy(pxInstance->m_pxRestFrame);
+
         } else {
+
             pxInstance->UnlinkFromRestFrame();
         }
     }
+
+
+
+
     Asura_Physics_Pairing::RemovePairingsUsingInstance(pxInstance);
+
     if (pxInstance->m_pxDefinition != NULL) {
 
-        if (pxInstance->m_pxDefinition != NULL) {
-        } else {
-        }
+
+
+        delete pxInstance->m_pxDefinition;
         pxInstance->m_pxDefinition = NULL;
     }
 
-    operator delete[](pxInstance->m_pxObjectVertexPosition);
-    operator delete[](pxInstance->m_pxObjectVertexPrevPosition);
+
+
+    delete[] pxInstance->m_pxObjectVertexPosition;
+    delete[] pxInstance->m_pxObjectVertexPrevPosition;
 
     pxInstance->m_pxObjectVertexPosition = NULL;
     pxInstance->m_pxObjectVertexPrevPosition = NULL;
@@ -939,19 +952,6 @@ void Asura_Physics_RigidBodyInstance::Destroy(const int iHandle)
     Asura_Physics_RigidBodyInstance::s_xInstancePool.Deallocate(iHandle);
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x0111EC80
 void Asura_Physics_RigidBodyInstance::FlushCachedData()
 {
@@ -4491,13 +4491,11 @@ void Asura_Physics_RigidBodyInstance::MoveWithRestFrame() {
         return;
     }
 
-
     if (Asura_Physics_System::IsFirstUpdateThisFrame()) {
 
         m_pxRestFrame->TransformPosition(m_xBodyState.m_xCentreOfMass);
         m_pxRestFrame->TransformOrientation(m_xBodyState.m_xOrientation);
     }
-
 
     UnlinkFromRestFrame();
 }
@@ -4517,18 +4515,20 @@ void Asura_Physics_RigidBodyInstance::DestroyOwnRestFrame()
 // match: 0x0112C1C0
 bool Asura_Physics_RigidBodyInstance::HasRestFrameFrom(const Asura_Physics_RigidBodyInstance *pxOtherInstance) const
 {
-    // pdbx: partial lift (1 of 53 instructions unrecognised)
     ASURA_ASSERT(pxOtherInstance, "Asura_Physics_RigidBodyInstance::HasRestFrameFrom - other instance is null");
-    if (pxOtherInstance == this && pxOtherInstance != this) {
+    if (pxOtherInstance == this && m_bOwnsRestFrame) {
+
         return true;
     }
-    // unrec +0x0099: jne 0x112c296
-    if (m_pxRestFrame != NULL && pxOtherInstance != NULL && pxOtherInstance != NULL && pxOtherInstance->m_pxRestFrame == m_pxRestFrame) {
-        return true;
+    if (!m_bOwnsRestFrame && m_pxRestFrame != NULL && pxOtherInstance != NULL) {
+
+        if (pxOtherInstance->m_bOwnsRestFrame && pxOtherInstance->m_pxRestFrame == m_pxRestFrame) {
+
+            return true;
+        }
     }
     return false;
-} // pdbx: the closing brace's line entry is line 4531
-
+}
 // match: 0x0112C2F0
 Asura_Physics_RestFrame *Asura_Physics_RigidBodyInstance::GetOwnedRestFrame() const
 {
@@ -4538,11 +4538,11 @@ Asura_Physics_RestFrame *Asura_Physics_RigidBodyInstance::GetOwnedRestFrame() co
 bool Asura_Physics_RigidBodyInstance::HasMatchingRestFrame(const Asura_Physics_RestFrame *pxRestFrame) const
 {
     ASURA_ASSERT(pxRestFrame, "Asura_Physics_RigidBodyInstance::HasMatchingRestFrame - rest frame is null");
-    if (pxRestFrame != NULL && pxRestFrame == m_pxRestFrame) {
-    } else {
-    }
-    return false;
-} // pdbx: the closing brace's line entry is line 4543
+
+    return pxRestFrame != NULL && pxRestFrame == m_pxRestFrame;
+}
+
+
 // match: 0x0112C450
 void Asura_Physics_RigidBodyInstance::ClearCollisionReports()
 {
@@ -5141,6 +5141,18 @@ Asura_AVector3 Asura_Physics_RigidBodyInstance::GetLargestHalfExtent() const
 
     return Asura_Maths::ZeroAVector3;
 }
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
