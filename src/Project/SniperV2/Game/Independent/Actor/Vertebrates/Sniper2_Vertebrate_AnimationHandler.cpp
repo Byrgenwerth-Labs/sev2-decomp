@@ -4857,7 +4857,15 @@ void Sniper2_AnimState_ControllerAnimation::Unpack(Asura_BitUnpacker &xBitUnpack
 }
 
 
+// match: 0x0175E410
+Sniper2_AnimState_ControllerGroup::Sniper2_AnimState_ControllerGroup() : m_uNumChildControllers(0u), m_pxFirstChildController(NULL)
+{
+}
 
+// match: 0x0175E580
+Sniper2_AnimState_ControllerGroup::~Sniper2_AnimState_ControllerGroup() {
+    delete m_pxFirstChildController;
+}
 
 
 
@@ -5053,11 +5061,22 @@ void Sniper2_AnimState_ControllerAnimation::Unpack(Asura_BitUnpacker &xBitUnpack
 
 
 
+// match: 0x0175F0A0
+Sniper2_AnimState_Blend::Sniper2_AnimState_Blend() : m_fWeight(0.0f), m_bSyncToNext(false), m_bDeltasUseBlends(false), m_bSlerpVelocity(false)
+{
+}
 
+// match: 0x0175F110
+void Sniper2_AnimState_Blend::StoreBlend(const Asura_AnimationBlend *pxBlend) {
 
 
 
 
+    m_fWeight = pxBlend->GetBlendWeight();
+    m_bSyncToNext = pxBlend->GetSyncToNext();
+    m_bDeltasUseBlends = pxBlend->GetDeltasUseBlends();
+    m_bSlerpVelocity = pxBlend->GetSlerpVelocity();
+}
 
 
 
@@ -5068,59 +5087,40 @@ void Sniper2_AnimState_ControllerAnimation::Unpack(Asura_BitUnpacker &xBitUnpack
 
 
 
+// match: 0x0175F2D0
+void Sniper2_AnimState_Blend::Pack(Asura_BitPacker &xBitPacker) const {
+    Sniper2_Compression::PackParametricFloat(xBitPacker, m_fWeight);
+    Sniper2_Compression::PackBool(xBitPacker, m_bSyncToNext);
+    Sniper2_Compression::PackBool(xBitPacker, m_bDeltasUseBlends);
+    Sniper2_Compression::PackBool(xBitPacker, m_bSlerpVelocity);
+}
 
+// match: 0x0175F380
+void Sniper2_AnimState_Blend::Unpack(Asura_BitUnpacker &xBitUnpacker) {
+    Sniper2_Compression::UnpackParametricFloat(xBitUnpacker, m_fWeight);
+    Sniper2_Compression::UnpackBool(xBitUnpacker, m_bSyncToNext);
+    Sniper2_Compression::UnpackBool(xBitUnpacker, m_bDeltasUseBlends);
+    Sniper2_Compression::UnpackBool(xBitUnpacker, m_bSlerpVelocity);
+}
 
 
 
 
 
 
+// match: 0x0175F430
+Sniper2_Vertebrate_AnimationStatus::Sniper2_Vertebrate_AnimationStatus() : m_pxRootControllerStatus(NULL), m_eMovementState(SNIPER2_MOVESTATE_BEGIN), m_eAimingState(SNIPER2_AIMINGSTATE_BEGIN), m_eCurrentSpeedGroupSlow(SNIPER2_MOVESPEED_BEGIN), m_eCurrentSpeedGroupFast(SNIPER2_MOVESPEED_BEGIN), m_fCurrentBlendSpeed(0.0f)
+{
+    m_auCurrentAnimBlendRegion[0] = 0xFFFFFFFFu;
+    m_auCurrentAnimBlendRegion[1] = 0xFFFFFFFFu;
+    m_auCurrentACWAnimIndex[0] = 0xFFFFFFFFu;
+    m_auCurrentACWAnimIndex[1] = 0xFFFFFFFFu;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x0175F4F0
+Sniper2_Vertebrate_AnimationStatus::~Sniper2_Vertebrate_AnimationStatus() {
+    delete m_pxRootControllerStatus;
+}
 
 
 
