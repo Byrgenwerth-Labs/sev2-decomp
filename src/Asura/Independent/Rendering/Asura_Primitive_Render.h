@@ -469,18 +469,18 @@ inline void Asura_Primitive_Render::DrawArrowWorld(const Asura_Vector_3 &xStart,
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00D7BF10
+inline void Asura_Primitive_Render::DrawCrossWorld(const Asura_Vector_3 &xPosition, const unsigned int uARGB, const float fSize)
+{
+    bool *pbCategoryEnabled = s_xCategoryTree.GetDataByHash(s_uCurrentCategoryHash, true);
+    if (!s_bActive || (pbCategoryEnabled && !*pbCategoryEnabled))
+    {
+        return;
+    }
+    const bool bWorldSpace = true;
+    const bool bIgnoreZBuffer = !s_bUseZBuffer;
+    Internal_AddCross(bWorldSpace, bIgnoreZBuffer, xPosition, uARGB, fSize);
+}
 
 // match: 0x0113D0A0
 inline void Asura_Primitive_Render::DrawLineWorld(const Asura_Vector_3 &xStart, const Asura_Vector_3 &xEnd, const unsigned int uARGB)

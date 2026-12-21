@@ -974,3 +974,29 @@ void Asura_DynamicBVH<T>::TestVisibility(F &xCBFunctor) const
         }
     }
 }
+template<typename T>
+void Asura_DynamicBVH<T>::RemoveObject(const T *tObject)
+{
+
+
+
+
+
+
+    for (unsigned int u = m_uNumberOfNodes; u-- > 0;)
+    {
+        Asura_DynamicBVH_Node<T> &xNode = m_pxTree[u];
+
+        if (xNode.m_pxLeafObject == tObject) {
+
+
+            xNode.m_pxLeafObject = NULL;
+
+
+            xNode.m_uLeftChild = 0;
+
+
+            break;
+        }
+    }
+}
