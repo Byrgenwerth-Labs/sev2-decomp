@@ -3489,33 +3489,33 @@ void Asura_GUIMenu_System::ProcessCloseEventRequest(Asura_GUIMenu_Menu_Page *pxP
 }
 
 
-// match: 0x00FB9200
 
+// match: 0x00FB9200
 void Asura_GUIMenu_System::AddMenuPageLayers(Asura_GUIMenu_Menu_Page *pxPage)
 {
-    Asura_LinkList<unsigned int> *pxLayers;
-    Asura_GUIMenu_Menu_Page *pxLayerPage;
-    unsigned int uHashID;
-    Asura_GUIMenu_System::RenderUpdatePageData *pxData;
-    pxLayers = pxPage->GetLayerList();
+
+
+    Asura_LinkList<unsigned int> *pxLayers = pxPage->GetLayerList();
+
     if (pxLayers != NULL) {
+
         Asura_LinkList_It<unsigned int> xLayerIter(pxLayers, NULL);
 
         while (!xLayerIter.Done()) {
 
-            xLayerIter.GetCurrent();
-            uHashID = *xLayerIter.GetCurrent();
-            pxLayerPage = Asura_GUIMenu_System::GetMenuPageByID(uHashID);
+            unsigned int uHashID = *xLayerIter.GetCurrent();
+            Asura_GUIMenu_Menu_Page *pxLayerPage = GetMenuPageByID(uHashID);
+
 
             if (pxLayerPage != NULL) {
 
 
-                pxData = Asura_GUIMenu_System::FindMenuPageInRenderUpdateList(pxLayerPage);
+                RenderUpdatePageData *pxData = FindMenuPageInRenderUpdateList(pxLayerPage);
 
                 if (pxData == NULL) {
 
 
-                    pxData = Asura_GUIMenu_System::AddMenuPageToRenderUpdateList(pxLayerPage);
+                    pxData = AddMenuPageToRenderUpdateList(pxLayerPage);
                     pxData->m_bAddedAsLayer = true;
 
 
@@ -3534,9 +3534,9 @@ void Asura_GUIMenu_System::AddMenuPageLayers(Asura_GUIMenu_Menu_Page *pxPage)
                 } else {
 
 
-                    pxData->m_uActivationCount = pxData->m_uActivationCount + 1;
+                    pxData->m_uActivationCount++;
 
-                    if (pxData->m_bClosing) {
+                    if (pxData->m_bClosing == true) {
 
 
                         pxLayerPage->InitLayer(pxLayerPage);
@@ -3550,67 +3550,79 @@ void Asura_GUIMenu_System::AddMenuPageLayers(Asura_GUIMenu_Menu_Page *pxPage)
 
 
 
-                Asura_GUIMenu_System::AddMenuPageLayers(pxLayerPage);
+                AddMenuPageLayers(pxLayerPage);
             }
 
 
             xLayerIter.Next();
-
         }
     }
 }
-// match: 0x00FB93F0
 
+// match: 0x00FB93F0
 void Asura_GUIMenu_System::RemoveMenuPageLayers(Asura_GUIMenu_Menu_Page *pxPage)
 {
-    Asura_LinkList<unsigned int> *pxLayers;
-    Asura_GUIMenu_Menu_Page *pxLayerPage;
-    unsigned int uHashID;
-    Asura_GUIMenu_System::RenderUpdatePageData *pxData;
-    pxLayers = pxPage->GetLayerList();
+    Asura_LinkList<unsigned int> *pxLayers = pxPage->GetLayerList();
+
     if (pxLayers != NULL) {
+
         Asura_LinkList_It<unsigned int> xLayerIter(pxLayers, NULL);
+
         while (!xLayerIter.Done()) {
-            xLayerIter.GetCurrent();
-            uHashID = *xLayerIter.GetCurrent();
-            pxLayerPage = Asura_GUIMenu_System::GetMenuPageByID(uHashID);
+
+            unsigned int uHashID = *xLayerIter.GetCurrent();
+            Asura_GUIMenu_Menu_Page *pxLayerPage = GetMenuPageByID(uHashID);
+
             if (pxLayerPage != NULL) {
-                pxData = Asura_GUIMenu_System::FindMenuPageInRenderUpdateList(pxLayerPage);
-
-                if (pxData != NULL && pxData->m_uActivationCount > 0u) {
 
 
+                RenderUpdatePageData *pxData = FindMenuPageInRenderUpdateList(pxLayerPage);
+
+                if (pxData != NULL) {
 
 
 
 
-                    pxData->m_uActivationCount = pxData->m_uActivationCount - 1;
+                    if (pxData->m_uActivationCount > 0) {
+
+                        pxData->m_uActivationCount--;
+                    }
                 }
 
 
-
-                Asura_GUIMenu_System::RemoveMenuPageLayers(pxLayerPage);
+                RemoveMenuPageLayers(pxLayerPage);
             }
 
             xLayerIter.Next();
-
         }
     }
 }
 // match: 0x00FB9530
-// stop: incomplete: body not reconstructed
-
 Asura_GUIMenu_System::RenderUpdatePageData *Asura_GUIMenu_System::AddMenuPageToRenderUpdateList(Asura_GUIMenu_Menu_Page *pxPage)
 {
-    return 0;
+    RenderUpdatePageData *pxData = FindMenuPageInRenderUpdateList(pxPage);
+    if (pxData != NULL) {
 
 
+        return pxData;
+    }
 
+    pxData = static_cast<RenderUpdatePageData *>(s_pxRenderUpdateDataMempool->Allocate());
 
+    pxData->m_pxPage = pxPage;
+    pxData->m_uActivationCount = 1;
 
+    pxData->m_uFrameAdded = Asura_Timers::GetFrameNumber();
 
 
+    pxData->m_bInitialised = false;
+    pxData->m_bAddedAsLayer = false;
+    pxData->m_bOpened = false;
+    pxData->m_bClosing = false;
 
+    pxData->m_bHasBeenUpdatedAtLeastOnce = false;
+    pxData->m_pxWaitingForPageToClose = NULL;
+    pxData->m_uFrameLastUpdated = 0;
 
 
 
@@ -3628,84 +3640,71 @@ Asura_GUIMenu_System::RenderUpdatePageData *Asura_GUIMenu_System::AddMenuPageToR
 
 
 
+    Asura_GUIMenu_Debug_Event_Log::RecordEvent(0xFFFFFFFF, "AddMenuPageToRenderUpdateList (%s)", pxPage->GetNameAsChar());
 
 
 
+    if (s_xRenderUpdateMenuPages.Size() == 0) {
 
 
+        s_xRenderUpdateMenuPages.PushFront(pxData);
+        return pxData;
 
+    } else {
+        RenderUpdatePageData *pxExistingData;
 
 
+        Asura_ListElt<RenderUpdatePageData *> *pxListElt = s_xRenderUpdateMenuPages.Front();
 
+        while (pxListElt != NULL) {
 
+            pxExistingData = pxListElt->Data();
 
 
 
 
 
 
+            if (Asura_GUIMenu_Menu_Page::CompareMenuPagePriorities(pxPage, pxExistingData->m_pxPage) >= 0) {
 
+                s_xRenderUpdateMenuPages.Insert_Before(pxListElt, pxData);
+                return pxData;
+            }
 
 
+            pxListElt = pxListElt->Next();
+        }
+    }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    s_xRenderUpdateMenuPages.PushBack(pxData);
+    return pxData;
 }
 // match: 0x00FB9720
 // stop: incomplete: body not reconstructed
-
 void Asura_GUIMenu_System::RemoveMenuPageFromRenderUpdateList(Asura_GUIMenu_Menu_Page *pxPage, bool bForce)
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
-// match: 0x00FB97E0
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00FB97E0
 Asura_GUIMenu_System::RenderUpdatePageData *Asura_GUIMenu_System::FindMenuPageInRenderUpdateList(const Asura_GUIMenu_Menu_Page *pxPage)
 {
     Asura_GUIMenu_System::RenderUpdatePageData *pxData;
@@ -3722,8 +3721,9 @@ Asura_GUIMenu_System::RenderUpdatePageData *Asura_GUIMenu_System::FindMenuPageIn
     return NULL;
 }
 
-// match: 0x00FB98C0
 
+
+// match: 0x00FB98C0
 bool Asura_GUIMenu_System::IsMenuPageInRenderUpdateList(const Asura_GUIMenu_Menu_Page *pxPage)
 {
     if (Asura_GUIMenu_System::FindMenuPageInRenderUpdateList(pxPage)) {
@@ -3731,146 +3731,143 @@ bool Asura_GUIMenu_System::IsMenuPageInRenderUpdateList(const Asura_GUIMenu_Menu
     }
     return false;
 }
+
 // match: 0x00FB9920
 // stop: incomplete: body not reconstructed
-
 void Asura_GUIMenu_System::CleanUpRenderUpdateList()
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00FB9A60
 // stop: incomplete: body not reconstructed
-
 Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::FindFirstActiveRenderToTexturePage()
 {
     return 0;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00FB9BD0
 // stop: incomplete: body not reconstructed
-
 void Asura_GUIMenu_System::RenderFromList(bool bRenderToTexture)
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
-// match: 0x00FB9DB0
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00FB9DB0
 void Asura_GUIMenu_System::DebugNameBuilder(Asura_GUIMenu_Root *pxRoot, Asura_String &xStrName)
 {
     if (pxRoot != NULL) {
@@ -3887,8 +3884,11 @@ void Asura_GUIMenu_System::DebugNameBuilder(Asura_GUIMenu_Root *pxRoot, Asura_St
 
 
 
-// match: 0x00FB9E60
 
+
+
+
+// match: 0x00FB9E60
 bool Asura_GUIMenu_System::RenderFunctionalShouldRender(Asura_GUIMenu_Root *pxRoot)
 {
     bool bRender;
@@ -3914,7 +3914,6 @@ bool Asura_GUIMenu_System::RenderFunctionalShouldRender(Asura_GUIMenu_Root *pxRo
     return bRender;
 }
 // match: 0x00FB9F60
-
 const char *Asura_GUIMenu_System::RenderFunctionalType(Asura_GUIMenu_Root *pxRoot)
 {
     // pdbx: partial lift (24 of 76 instructions unrecognised)
@@ -3986,232 +3985,232 @@ const char *Asura_GUIMenu_System::RenderFunctionalType(Asura_GUIMenu_Root *pxRoo
 }
 // match: 0x00FBA210
 // stop: incomplete: body not reconstructed
-
 void Asura_GUIMenu_System::RenderAnimatorInfo(Asura_GUIMenu_Root *pxRoot, unsigned int &uRow, unsigned int &uCol)
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00FBA930
 // stop: incomplete: body not reconstructed
-
 void Asura_GUIMenu_System::RenderFunctionalInfo(Asura_GUIMenu_Root *pxRoot, unsigned int uLevel, unsigned int &uRow, unsigned int &uCol)
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
-// match: 0x00FBB250
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00FBB250
 void Asura_GUIMenu_System::RenderFunctionalInfo()
 {
     unsigned int uCol;
@@ -4236,232 +4235,233 @@ void Asura_GUIMenu_System::RenderFunctionalInfo()
 
     }
 }
+
+
 // match: 0x00FBB370
 // stop: incomplete: body not reconstructed
-
 void Asura_GUIMenu_System::RenderAnimatorInfo()
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00FBB4A0
 // stop: incomplete: body not reconstructed
-
 void Asura_GUIMenu_System::RenderDebugOutput()
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
-// match: 0x00FBBF40
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00FBBF40
 void Asura_GUIMenu_System::UpdateFocusedPageFromList()
 {
     Asura_GUIMenu_System::RenderUpdatePageData *pxData;
@@ -4486,8 +4486,8 @@ void Asura_GUIMenu_System::UpdateFocusedPageFromList()
     Asura_GUIMenu_System::SetFocusedMenuByID(0u);
 }
 
-// match: 0x00FBC0C0
 
+// match: 0x00FBC0C0
 Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::GetNextFocusedPageFromList(Asura_GUIMenu_Menu_Page *pxPage)
 {
     bool bMenuPageFound;
@@ -4521,141 +4521,135 @@ Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::GetNextFocusedPageFromList(Asura_
 }
 // match: 0x00FBC260
 // stop: incomplete: body not reconstructed
-
 void Asura_GUIMenu_System::UpdateFromList(unsigned int uButtons)
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
-// match: 0x00FBC560
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00FBC560
 bool Asura_GUIMenu_System::IsMenuPageOpen(const Asura_GUIMenu_Menu_Page *pxPage)
 {
     Asura_GUIMenu_System::RenderUpdatePageData *pxData;
@@ -4665,8 +4659,13 @@ bool Asura_GUIMenu_System::IsMenuPageOpen(const Asura_GUIMenu_Menu_Page *pxPage)
     }
     return false;
 }
-// match: 0x00FBC5D0
 
+
+
+
+
+
+// match: 0x00FBC5D0
 bool Asura_GUIMenu_System::IsMenuPageOpenByID(unsigned int uHashID)
 {
     Asura_GUIMenu_Menu_Page *pxPage;
@@ -4676,8 +4675,8 @@ bool Asura_GUIMenu_System::IsMenuPageOpenByID(unsigned int uHashID)
     }
     return false;
 }
-// match: 0x00FBC640
 
+// match: 0x00FBC640
 bool Asura_GUIMenu_System::IsMenuPageClosing(const Asura_GUIMenu_Menu_Page *pxPage)
 {
     Asura_GUIMenu_System::RenderUpdatePageData *pxData;
@@ -4687,8 +4686,9 @@ bool Asura_GUIMenu_System::IsMenuPageClosing(const Asura_GUIMenu_Menu_Page *pxPa
     }
     return false;
 }
-// match: 0x00FBC6B0
 
+
+// match: 0x00FBC6B0
 bool Asura_GUIMenu_System::IsMenuPageClosingByID(unsigned int uHashID)
 {
     Asura_GUIMenu_Menu_Page *pxPage;
@@ -4700,8 +4700,8 @@ bool Asura_GUIMenu_System::IsMenuPageClosingByID(unsigned int uHashID)
 }
 
 
-// match: 0x00FBC720
 
+// match: 0x00FBC720
 void Asura_GUIMenu_System::DeferOpeningMenuPage(Asura_GUIMenu_Menu_Page *pxMenu, Asura_GUIMenu_Menu_Page *pxWaitToClose, bool bForced)
 {
     // pdbx: partial lift (1 of 42 instructions unrecognised)
@@ -4733,8 +4733,8 @@ void Asura_GUIMenu_System::DeferOpeningMenuPage(Asura_GUIMenu_Menu_Page *pxMenu,
 
 
 
-// match: 0x00FBC800
 
+// match: 0x00FBC800
 void Asura_GUIMenu_System::DeferLayersOpeningMenuPage(Asura_GUIMenu_Menu_Page *pxMenu, Asura_GUIMenu_Menu_Page *pxWaitToClose)
 {
     Asura_LinkList<unsigned int> *pxLayers;
@@ -4767,8 +4767,8 @@ void Asura_GUIMenu_System::DeferLayersOpeningMenuPage(Asura_GUIMenu_Menu_Page *p
         }
     }
 }
-// match: 0x00FBC940
 
+// match: 0x00FBC940
 bool Asura_GUIMenu_System::IsMenuPageDefered(Asura_GUIMenu_Menu_Page *pxMenu)
 {
     Asura_GUIMenu_System::RenderUpdatePageData *pxData;
@@ -4798,8 +4798,8 @@ bool Asura_GUIMenu_System::IsMenuPageDefered(Asura_GUIMenu_Menu_Page *pxMenu)
 }
 
 
-// match: 0x00FBC9F0
 
+// match: 0x00FBC9F0
 Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::GetMenuPageWaitingToClose(Asura_GUIMenu_Menu_Page *pxMenu)
 {
     Asura_GUIMenu_System::RenderUpdatePageData *pxData;
@@ -4810,8 +4810,8 @@ Asura_GUIMenu_Menu_Page *Asura_GUIMenu_System::GetMenuPageWaitingToClose(Asura_G
     return NULL;
 }
 
-// match: 0x00FBCA60
 
+// match: 0x00FBCA60
 void Asura_GUIMenu_System::InitSoundEntries()
 {
     // pdbx: partial lift (3 of 17 instructions unrecognised)
@@ -4825,129 +4825,103 @@ void Asura_GUIMenu_System::InitSoundEntries()
 }
 // match: 0x00FBCAF0
 // stop: incomplete: body not reconstructed
-
 void Asura_GUIMenu_System::ResetSoundEntries()
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
-// match: 0x00FBCC40
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00FBCC40
 void Asura_GUIMenu_System::ShutdownSoundEntries()
 {
     Asura_GUIMenu_System::ResetSoundEntries();
 }
 // match: 0x00FBCC90
 // stop: incomplete: body not reconstructed
-
 void Asura_GUIMenu_System::PlaySoundEvent(unsigned int uSoundEventHashID, void *pOwnerData)
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00FBCE40
 // stop: incomplete: body not reconstructed
-
 void Asura_GUIMenu_System::KillAllSoundEventsForOwner(void *pOwnerData)
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00FBCFB0
 // stop: incomplete: body not reconstructed
-
 void Asura_GUIMenu_System::UpdateSoundEntries()
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
-// match: 0x00FBD0A0
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00FBD0A0
 void Asura_GUIMenu_System::DispatchMessageA(Asura_GUIMenu_Root *pxRoot, unsigned int uFrom, unsigned int uActionType, unsigned int uWidgetType, unsigned int uData)
 {
     Asura_Message_GUIMenu_Notify xMessage;
@@ -4960,8 +4934,10 @@ void Asura_GUIMenu_System::DispatchMessageA(Asura_GUIMenu_Root *pxRoot, unsigned
         pxRoot->Whisper(&xMessage);
     }
 }
-// match: 0x00FBD170
 
+
+
+// match: 0x00FBD170
 void Asura_GUIMenu_System::DispatchMessageA(unsigned int uTo, unsigned int uFrom, unsigned int uActionType, unsigned int uWidgetType, unsigned int uData)
 {
     Asura_Message_GUIMenu_Notify xMessage;
@@ -4972,8 +4948,9 @@ void Asura_GUIMenu_System::DispatchMessageA(unsigned int uTo, unsigned int uFrom
     xMessage.uData = uData;
     Asura_GUIMenu_System::SendMessageA(&xMessage);
 }
-// match: 0x00FBD220
 
+
+// match: 0x00FBD220
 bool Asura_GUIMenu_System::SuppressingInputOnAnyMenuPage()
 {
     Asura_GUIMenu_System::RenderUpdatePageData *pxData;
@@ -4989,115 +4966,6 @@ bool Asura_GUIMenu_System::SuppressingInputOnAnyMenuPage()
     return false;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // data: 0x01BAB410
 Asura_GUIMenu_Debug_Event_Log::Event_Log_Entry Asura_GUIMenu_Debug_Event_Log::s_axLogEntry[20]; // dynamic initializer 0x018C6140
 
@@ -5106,49 +4974,180 @@ Asura_GUIMenu_Debug_Event_Log::Event_Log_Entry Asura_GUIMenu_Debug_Event_Log::s_
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00FBD300
 // stop: incomplete: body not reconstructed
-
 void Asura_GUIMenu_Debug_Event_Log::RecordEvent(unsigned int uColor, const char *szString, ...)
 {
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
-// match: 0x00FBD590
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00FBD590
 void Asura_GUIMenu_Debug_Event_Log::RenderLog(unsigned int uCol, unsigned int uRow)
 {
     // pdbx: partial lift (17 of 98 instructions unrecognised)
