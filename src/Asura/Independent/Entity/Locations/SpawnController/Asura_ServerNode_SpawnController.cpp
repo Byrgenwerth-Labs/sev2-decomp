@@ -1581,8 +1581,8 @@ void Asura_ServerNode_SpawnController::RenderDebugInfo()
 void Asura_ServerNode_SpawnController::EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const
 {
     PARENT::EnumerateProperties(xEnumerator);
-    xEnumerator.Enumerate(0x00D43258, Asura_Any_Type(GetMaxInPlay()), 3u, 3u, Asura_String("Max In Play"), Asura_String("The max number of entities spawned from this controller allowed in play at a time."));
-    xEnumerator.Enumerate(0xC57159AD, Asura_Any_Type(GetMaxToSpawn()), 3u, 3u, Asura_String("Max To Spawn"), Asura_String("The max number of entities spawned from this controller in total."));
-    xEnumerator.Enumerate(0x4C84F67A, Asura_Any_Type(m_iInPlayCount), 3u, 1u, Asura_String("Num In Play"), Asura_String("The number of spawned entities currently in play."));
-    xEnumerator.Enumerate(0x6AE47A44, Asura_Any_Type(m_iTotalSpawnedCount), 3u, 1u, Asura_String("Total Num Spawned"), Asura_String("The total number of entities this object has spawned."));
+    xEnumerator.Enumerate(0x00D43258, GetMaxInPlay(), 3u, 3u, "Max In Play", "The max number of entities spawned from this controller allowed in play at a time.");
+    xEnumerator.Enumerate(0xC57159AD, GetMaxToSpawn(), 3u, 3u, "Max To Spawn", "The max number of entities spawned from this controller in total.");
+    xEnumerator.Enumerate(0x4C84F67A, m_iInPlayCount, 3u, 1u, "Num In Play", "The number of spawned entities currently in play.");
+    xEnumerator.Enumerate(0x6AE47A44, m_iTotalSpawnedCount, 3u, 1u, "Total Num Spawned", "The total number of entities this object has spawned.");
 }
