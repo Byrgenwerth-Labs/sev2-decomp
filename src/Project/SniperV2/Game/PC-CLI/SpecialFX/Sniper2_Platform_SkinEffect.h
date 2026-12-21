@@ -3,9 +3,24 @@
 class Asura_Animation;
 class Sniper2_SkinEffect;
 
-// pdbx: 0x96AF, 1 bytes
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 class Sniper2_Platform_SkinEffect_CustomMeshRenderer {
 public:
-    bool SetSkinEffect(const Sniper2_SkinEffect *pxSkinEffect);
-    void Render(const Asura_Animation &xAnimation, bool bRenderAttachments, bool bRenderingShadow);
+    // match: 0x016976F0
+    bool SetSkinEffect(const Sniper2_SkinEffect *pxSkinEffect) { return false; }
+    // match: 0x01697730
+    void Render(const Asura_Animation &xAnimation, bool bRenderAttachments, bool bRenderingShadow) { }
 };

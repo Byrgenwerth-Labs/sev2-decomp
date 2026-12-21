@@ -165,8 +165,8 @@ void Asura_SoA_Vector_3DotProductTest::PerformTest() {
     ASURA_UNITTEST_CHECK(Asura_SoA_Float(14.0f) == xVec_123_123_123_123 * xVec_123_123_123_123);
     ASURA_UNITTEST_CHECK(Asura_SoA_Float(1.0f, 2.0f, 3.0f, 0.0f) == xVec_123_123_123_123 * xVec_100_010_001_000);
 }
-
 // match: 0x01345070
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_SoA_Vector_3ApplyMatrixTest::PerformTest() {
     Asura_AMatrix3x3 xMatrix(1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f, 9.0f);
     Asura_SoA_Vector_3 xVec = xVec_111_111_111_111 * xMatrix;

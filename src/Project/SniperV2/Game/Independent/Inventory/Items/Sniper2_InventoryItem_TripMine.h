@@ -18,6 +18,26 @@ public:
     virtual float GetTimeProportionForHUD() const;
     virtual bool CanUse() const;
     void GetWireEndPosition(Asura_Vector_3 &xPosition) const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     // match: 0x016BF1E0
     virtual bool NeedsRenderingWithEntity() const { return IsUsing(false); }
     virtual void RenderWithEntity();
@@ -25,9 +45,13 @@ public:
     virtual Sniper2_ActorStance GetForcedActorStance() const;
     virtual Sniper2_MovementSpeed GetMovementSpeedLimit() const;
     virtual void InitialiseFromBlueprint();
+
+
     // match: 0x016BF240
     virtual bool GetReorientateWhenUsing() const { return GetCurrentState() != USING; }
     static void SetAlbedoModifier(const Asura_Animation *const pxAnim, const unsigned int uContext, Asura_RGBA &xColour);
+
+
     // match: 0x01523010
     Asura_Animation *GetTemporaryMine() const { return m_pxMine; }
     // match: 0x016BF2A0
@@ -76,37 +100,13 @@ public:
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // vtable: 0x019E83F8
 class Sniper2_TripWire_BoneDataModifier : public Asura_Animation_BoneDataModifier {
 
 public:
     Sniper2_TripWire_BoneDataModifier(Asura_Animation *pxWire);
+
     // match: 0x015D0AA0
-    // Sniper2_TripWire_BoneDataModifier::~Sniper2_TripWire_BoneDataModifier
     virtual ~Sniper2_TripWire_BoneDataModifier() { }
     virtual void UpdateBoneData(const int iFirstBone, const int iLastBone);
 protected:
@@ -119,8 +119,8 @@ class Sniper2_TripWire_BoneDataModifier_Inventory : public Sniper2_TripWire_Bone
 
 public:
     Sniper2_TripWire_BoneDataModifier_Inventory(Asura_Animation *pxWire, const Sniper2_InventoryItem_TripMine &xOwner);
+
     // match: 0x016C2A80
-    // Sniper2_TripWire_BoneDataModifier_Inventory::~Sniper2_TripWire_BoneDataModifier_Inventory
     virtual ~Sniper2_TripWire_BoneDataModifier_Inventory() { }
 protected:
     virtual void GetWireEndPosition(Asura_Vector_3 &xPosition) const;

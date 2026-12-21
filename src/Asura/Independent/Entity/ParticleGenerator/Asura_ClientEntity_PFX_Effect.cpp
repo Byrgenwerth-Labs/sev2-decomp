@@ -8,7 +8,7 @@
 #include "Core/Asura_Maths.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Network/Asura_Message.h"
-
+#include "Entity/Asura_Entity_Classification.h"
 
 
 
@@ -67,119 +67,119 @@ Asura_Hashed_List<Asura_ClientEntity_PFX_Effect> Asura_ClientEntity_PFX_Effect::
 
 
 
+
 // match: 0x00E0B860
-// stop: incomplete: vbase ctor/vbtable code not yet reconstructed
 Asura_ClientEntity_PFX_Effect::Asura_ClientEntity_PFX_Effect(unsigned short usClassification, unsigned int uGuid)
-    : Asura_Entity(usClassification, uGuid), Asura_Entity_Client(usClassification, uGuid), m_uEffectID(0u)
+    : Asura_Entity(usClassification, uGuid), Asura_Entity_Client(usClassification, uGuid), m_uEffectID(0u), m_fInitialAge(0.0f), m_fTriggerTimer(0.0f)
 {
+    s_xList.AddToList(this, true);
 }
 // match: 0x00E0BA50
-// stop: incomplete: vbase dtor code not yet reconstructed
 Asura_ClientEntity_PFX_Effect::~Asura_ClientEntity_PFX_Effect()
 {
+    StopEffect(true);
+    s_xList.RemoveFromList(this);
 }
-
 // match: 0x00E0BB50
-// stop: incomplete: body not yet reconstructed
 Asura_Entity *Asura_ClientEntity_PFX_Effect::CreateFromCreateMessage(const Asura_Message *pxMessage)
 {
-    return NULL;
+    ASURA_ASSERT(pxMessage, "No message to create from!");
+    if (pxMessage == NULL) {
+
+        return NULL;
+    }
+
+    ASURA_ASSERT(pxMessage->GetMsgID() == ASURA_MSG_CLIENTCREATE, "Can only create from create message");
+    if (pxMessage->GetMsgID() != ASURA_MSG_CLIENTCREATE) {
+
+        return NULL;
+    }
+
+    Asura_ClientEntity_PFX_Effect *pxEffect = new Asura_ClientEntity_PFX_Effect(AsuraEntityClass_PFX_Effect, pxMessage->GetFromGuid());
+    if (pxEffect != NULL) {
+
+        pxEffect->HandleMessage(pxMessage);
+    }
+
+    return pxEffect;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00E0BD80
-// stop: incomplete: body not yet reconstructed
 void Asura_ClientEntity_PFX_Effect::ReadFromClientCreateStream(Asura_Chunk_Stream &xStream)
 {
+    unsigned char ucStatus;
+    unsigned char ucTemplateStatus;
+
+    xStream >> ucStatus;
+    xStream >> ucTemplateStatus;
+    m_xPFXEffectData.ReadFromChunkStream(xStream, m_xCurrentPosition, m_xCurrentOrientation);
+    xStream >> m_fInitialAge;
+
+    Asura_Entity::Status xStatus(static_cast<Asura_Entity::Status::State>(ucStatus));
+    Asura_Entity::Status xTemplateStatus(static_cast<Asura_Entity::Status::State>(ucTemplateStatus));
+    xStatus.Merge(xTemplateStatus);
+
+    SetStatusFromLoad(xStatus);
+
+    const bool bStartsActive = xStatus.GetState() == Asura_Entity::Status::ACTIVE;
+
+
+
+
+
+    if (IsRandomRetrigger() && bStartsActive && !IsUpdateable()) {
+
+
+        Asura_Entity_Client::AddToUpdateableClientList(this);
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00E0C050
-// stop: incomplete: body not yet reconstructed
 bool Asura_ClientEntity_PFX_Effect::HandleMessage(const Asura_Message *pxMessage)
 {
-    return false;
+    if (pxMessage != NULL) {
+
+        switch (pxMessage->GetMsgID()) {
+        case ASURA_MSG_CLIENTCREATE:
+            {
+
+                Asura_Chunk_Memory_Stream xStream(pxMessage->GetDataSize(), pxMessage->GetData());
+                ReadFromClientCreateStream(xStream);
+
+
+                const int iBytesRemaining = xStream.GetMemorySize() - xStream.GetPosition();
+                ASURA_ASSERTF(!iBytesRemaining, "Failed to read all data in client creation chunk for entity %d, %d bytes unread, this is bad, call a coder", GetGuid(), iBytesRemaining);
+
+
+                return true;
+            }
+
+
+        case ASURA_MSG_ACTIVATE:
+            Activate(true);
+            return true;
+
+
+
+        case ASURA_MSG_DEACTIVATE:
+            Activate(false);
+            return true;
+
+
+
+        case ASURA_MSG_DESTRUCT:
+            StopEffect(true);
+            SetAsDestroyed();
+            return true;
+        default:
+            break;
+        }
+    }
+
+
+
+
+
+    return Asura_Entity::HandleMessage(pxMessage);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00E0C3F0
 void Asura_ClientEntity_PFX_Effect::PostCreateInitialise()
 {
@@ -212,16 +212,16 @@ void Asura_ClientEntity_PFX_Effect::Update()
     }
 }
 // match: 0x00E0C600
-// stop: incomplete: body not yet reconstructed
 unsigned int Asura_ClientEntity_PFX_Effect::CreateEffect(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xDirection, unsigned int uTemplate, const Asura_PFX_Volume *pxVolumeOverride)
 {
-    return 0u;
+    Asura_PFX_Effect_PostCreateFunctor_ClientEntity xFunctor(this);
+    const unsigned int uEffectID = Asura_PFX_Effect::Create(xPosition, xDirection, uTemplate, pxVolumeOverride, 15, GetGuid(), &xFunctor);
+
+
+    ASURA_ASSERTF((uEffectID != ASURA_PFX_INVALID_EFFECT_ID), "Failed to create effect for PFX effect entity '%d'. Looking for PFX template with ID '%x'", GetGuid(), uTemplate);
+
+    return uEffectID;
 }
-
-
-
-
-
 // match: 0x00E0C9C0
 void Asura_ClientEntity_PFX_Effect::StartEffect()
 {

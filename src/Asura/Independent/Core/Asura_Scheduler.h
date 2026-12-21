@@ -79,7 +79,8 @@ public:
     ~Asura_Scheduler();
     void ResetUpdateStatistics();
     void Update();
-    void SetMaxPerFrameExecutionTime(const float fTime);
+    // match: 0x0143AC80
+    void SetMaxPerFrameExecutionTime(const float fTime) { m_fMaxPerFrameTime = fTime; }
     int RegisterCallback(const float fUpdatePeriod, const Asura_Callback_Base_1Arg<void,float> *pxCallback);
     void SetUpdatePeriodForCallback(const int iHandle, const float fUpdatePeriod);
     void RequestUpdateCallback(const int iHandle);
