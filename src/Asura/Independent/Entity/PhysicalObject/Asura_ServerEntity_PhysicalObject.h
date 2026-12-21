@@ -274,7 +274,7 @@ public:
     void SetPhysicsObjectIgnore(const bool bSet) { if (m_pxDynamicObject) { m_pxDynamicObject->SetIgnore(bSet); } }
     bool IsPhysicsObjectIgnored() const { return m_pxDynamicObject ? m_pxDynamicObject->IsIgnore() : true; }
     void SetPhysicsObjectHandleToIgnore(const int xHandle) { if (m_pxDynamicObject) { m_pxDynamicObject->SetHandleToIgnore(xHandle); } }
-    int GetPhysicsObjectHandle() const { return m_pxDynamicObject ? m_pxDynamicObject->GetHandle() : -1; }
+    int GetPhysicsObjectHandle() const { return m_pxDynamicObject ? m_pxDynamicObject->GetHandle() : -1; } // match: 0x00DCBC40
     void SleepPhysicsObject();
 
 

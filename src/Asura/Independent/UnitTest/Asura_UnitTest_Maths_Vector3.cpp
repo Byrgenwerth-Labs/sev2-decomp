@@ -478,8 +478,8 @@ void Asura_AVector3MagnitudeSquaredTest::PerformTest()
     ASURA_UNITTEST_CHECK_FLOAT(14.0f, xVec123.MagnitudeSquared(), 0.001f);
 }
 // match: 0x0135AD30
-void Asura_AVector3ZeroTest::PerformTest()
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+void Asura_AVector3ZeroTest::PerformTest() {
     Asura_AVector3 xVector(xVec001);
     xVector.Zero();
     ASURA_UNITTEST_CHECK(xVector == Asura_Maths::ZeroAVector3);

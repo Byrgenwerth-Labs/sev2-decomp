@@ -619,8 +619,8 @@ inline int Asura_RandomGenerator::GetInt() { return GetIntInternal(); }
 // match: 0x00CF0560
 inline float Asura_Vector_2::operator[](unsigned int u) const { return Element[u]; }
 
-
-
+// match: 0x00E7E940
+inline float &Asura_Vector_2::operator[](unsigned int u) { return Element[u]; }
 // match: 0x00C29E20
 inline Asura_Vector_2::Asura_Vector_2() { }
 // match: 0x013ED4A0
@@ -2681,8 +2681,8 @@ public:
         m_xCentre = Asura_AVector3(xBB.CalculateCentre());
         m_xOrientation.Identity();
     }
-
     // match: 0x00DCB160
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB, const Asura_AVector3 &xCentre)
     {
         SetHalfExtents(xBB);
@@ -2698,8 +2698,8 @@ public:
         m_xCentre = Asura_AVector3(xBB.CalculateCentre()) * xOrientation;
         SetOrientation(xOrientation);
     }
+
     // match: 0x00E2D250
-    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
     Asura_OBB(const Asura_Bounding_Box &xBB, const Asura_AVector3 &xCentre, const Asura_AMatrix3x3 &xOrientation)
     {
         SetHalfExtents(xBB);

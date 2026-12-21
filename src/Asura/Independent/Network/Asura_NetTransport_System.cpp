@@ -1842,8 +1842,8 @@ bool Asura_NetTransport_System::SendMessageToAddress(const void *pMessage, int i
 {
     return SendMessageToAddressAndPort(pMessage, iLength, xAddress, s_usPort, bEncrypted); }
 // match: 0x0106FEA0
-bool Asura_NetTransport_System::SendMessageToAddressAndPort(const void *pMessage, int iLength, Asura_NetAddress xAddress, unsigned short usPort, bool bEncrypted)
-{
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+bool Asura_NetTransport_System::SendMessageToAddressAndPort(const void *pMessage, int iLength, Asura_NetAddress xAddress, unsigned short usPort, bool bEncrypted) {
     ASURA_ASSERT(s_pxSocket, "No socket or not initialised yet?");
     ASURA_ASSERT(pMessage && iLength, "No message");
     if (Asura_NetTransport_System::s_pxSocket == NULL) {
