@@ -4317,20 +4317,22 @@ Asura_GUIMenu_Modifier *Asura_GUIMenu_Root::FindModifier(ASURA_GUIMENU_MODIFY_TY
 // match: 0x00FAE4C0
 void Asura_GUIMenu_Root::CopyModifiers(const Asura_GUIMenu_Root &xSource)
 {
-    unsigned char ucModifierCount;
     unsigned int i;
-    unsigned char u;
+
+
+
     if (m_ppxModifiers != NULL) {
-        i = 0u;
-        for (; i < m_ucModifierCount; i = i + 1) {
-            if (m_ppxModifiers[i] != NULL) {
-            } else {
-            }
+
+        for (i = 0; i < m_ucModifierCount; i++) {
+
+            delete m_ppxModifiers[i];
             m_ppxModifiers[i] = NULL;
         }
+
         m_ucModifierCount = 0;
 
-        operator delete[](m_ppxModifiers);
+
+        delete[] m_ppxModifiers;
         m_ppxModifiers = NULL;
         m_ucMaxModifierCount = 0;
     }
@@ -4339,23 +4341,21 @@ void Asura_GUIMenu_Root::CopyModifiers(const Asura_GUIMenu_Root &xSource)
 
 
 
-    ucModifierCount = static_cast<unsigned char>(xSource.GetModifierCount());
+    unsigned char ucModifierCount = static_cast<unsigned char>(xSource.GetModifierCount());
 
 
     AllocateModifierArraySpace(ucModifierCount);
 
 
-    u = 0;
-    for (; u < ucModifierCount; u = static_cast<unsigned char>(u + 1)) {
+    for (unsigned char u = 0; u < ucModifierCount; u++) {
+
         ASURA_ASSERT(!m_ppxModifiers[u], "already got Modifier - memory leak");
         m_ppxModifiers[u] = new Asura_GUIMenu_Modifier;
-        m_ppxModifiers[u]->operator=(*xSource.GetModifier(u));
+        *m_ppxModifiers[u] = *xSource.GetModifier(u);
     }
 
     m_ucModifierCount = ucModifierCount;
 }
-
-
 
 
 // match: 0x00FAE750
@@ -4984,10 +4984,10 @@ void Asura_GUIMenu_Root::ProcessTriggerEvent(Asura_GUIMenu_Trigger::Event_Type e
     const bool bConditionTrigger = (eEvent >= Asura_GUIMenu_Trigger::CONDITION_VAR_1 && eEvent <= Asura_GUIMenu_Trigger::CONDITION_VAR_4);
     if (!bConditionTrigger) {
 
+
+
         Asura_GUIMenu_Animator *pxAnimator;
-
         for (unsigned int i = 0; i < GetAnimatorCount(); i++) {
-
             pxAnimator = GetAnimator(i);
 
             if (pxAnimator) {
@@ -4997,7 +4997,7 @@ void Asura_GUIMenu_Root::ProcessTriggerEvent(Asura_GUIMenu_Trigger::Event_Type e
         }
     }
 
-    if (bPassToChildren) {
+    if (bPassToChildren == true) {
 
         for (unsigned short i = 0; i < m_usContainerPartsCount; i++) {
 
