@@ -152,7 +152,7 @@ public:
     typedef Sniper2_Move PARENT;
 };
 
-// pdbx: 0x24A74, 144 bytes, vtable 0x019E65C8
+// vtable: 0x019E65C8
 class Sniper2_Move_Vault : public Sniper2_Generic_Move {
 public:
     Sniper2_Move_Vault(Asura_Movement_System &xParentSystem);
@@ -161,14 +161,15 @@ public:
     virtual void Finish();
     virtual void Abort();
     virtual Asura_Move *Update();
-    virtual const char *GetName() const;
-    static unsigned int GetStaticHash();
+    // match: 0x015BCAE0
+    virtual const char *GetName() const { return "Sniper2_Move_Vault"; }
+    // match: 0x015BCB20
+    static unsigned int GetStaticHash() { return 0x961CF8E0; }
 protected:
     /* 0x008C */ float m_fLandingTimer;
 public:
     typedef Sniper2_Generic_Move PARENT;
 };
-
 // vtable: 0x019E64F8
 class Sniper2_Move_MantleOn : public Sniper2_Generic_Move {
 public:
