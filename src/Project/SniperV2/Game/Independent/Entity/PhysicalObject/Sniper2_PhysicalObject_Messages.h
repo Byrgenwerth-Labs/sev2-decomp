@@ -110,7 +110,7 @@ public:
     };
     void Initialise(Asura_StaticMessage *pxMessage);
     void ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage);
-    int GetDataSize(Asura_StaticMessage *pxStaticMessage) const;
+
     void ApplyToEntity(Sniper2_ServerEntity_PhysicalObject &xObject) const;
     float GetValue() const;
     unsigned int GetDamageSource() const;
@@ -122,12 +122,12 @@ private:
     /* 0x0004 */ Sniper2_Message_PhysicalObject_SetHealth::SET_HEALTH_METHOD m_eSetHealthMethod;
     /* 0x0008 */ unsigned int m_uDamageType;
     /* 0x000C */ unsigned int m_uDamageFromGuid;
-    static const char *s_aszTypeNames[3];
-    static const char *s_aszTypeHelp[3];
+    static const char *s_aszTypeNames[3]; static const char *s_aszTypeHelp[3];
 public:
+    // match: 0x01519560
+    int GetDataSize(Asura_StaticMessage *pxStaticMessage) const { return sizeof(*this); }
     typedef Asura_StaticMessage_Base PARENT;
 };
-
 
 // match: 0x0153C390
 inline float Sniper2_Message_PhysicalObject_SetHealth::GetValue() const { return m_fValue; }
