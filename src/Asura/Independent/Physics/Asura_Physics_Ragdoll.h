@@ -56,7 +56,7 @@ private:
 
 // pdbx: 0x5AB9, 224 bytes
 class Asura_Physics_Ragdoll {
-    friend class Asura_Physics_Solver;
+    friend class Asura_Physics_Solver; friend class Asura_Physics_Ragdoll_System;
 public:
     typedef Asura_Physics_Constraint_List<Asura_Physics_Ragdoll_Constraint> ConstraintListType;
     typedef Asura_Physics_Constraint_ListNode<Asura_Physics_Ragdoll_Constraint> ConstraintNodeType;
