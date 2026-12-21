@@ -29,6 +29,9 @@ enum SNIPER2_SKIN_EFFECT_TRANSITION {
     SNIPER2_SKIN_EFFECT_NUM_TRANSITION_TYPES = 4,
 };
 
+// guess: uSNIPER2_MAX_SKIN_EFFECTS: named here by Sniper2_SkinEffect::Render's assert text; 100 is that assert's argument and the item pool's size
+const unsigned int uSNIPER2_MAX_SKIN_EFFECTS = 100;
+
 // pdbx: 0x966C, 88 bytes
 struct Sniper2_SkinEffect_Parameters {
     /* 0x0000 */ float m_fTextureScale;
@@ -48,9 +51,6 @@ struct Sniper2_SkinEffect_Parameters {
     /* 0x0040 */ Asura_AVector4 m_xPlane;
     /* 0x0050 */ unsigned int m_uPFXHash;
     /* 0x0054 */ float m_fMinVolume;
-
-
-
 
 
 

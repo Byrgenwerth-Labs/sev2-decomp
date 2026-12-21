@@ -88,20 +88,21 @@ void Sniper2_SkinEffect_SortedItem::Initialise(Sniper2_SkinEffect_SortedItem *&p
     m_pxAnimation = &xAnimation;
 }
 // match: 0x01696100
-// stop: incomplete: needs SpecialFX/Pfx/Sniper2_PFX_SkinEffect.h
-Sniper2_SkinEffect::Sniper2_SkinEffect(Asura_Animation *const pxAnim, const unsigned int uBPHashID, const Sniper2_SkinEffect_Parameters &xParameters)
-    : m_uBlueprintID(uBPHashID), m_eState(SNIPER2_SKIN_EFFECT_STATE_DISABLED),
-      m_fTransitionTime(0.0f), m_fTransitionValue(0.0f), m_uSeed(Asura_Random::GetInt(0, 7)),
-      m_iNoiseTextureID(-1), m_iSecondaryTextureID(-1),
-      m_uPFXEffectID(ASURA_PFX_INVALID_EFFECT_ID), m_bRequestedByServer(false),
-      m_pxAnimation(pxAnim), m_xParameters(xParameters)
-
-
-
-
-
+// stop: incomplete: the commented Sniper2_PFX_SkinEffect::Create() call needs SpecialFX/Pfx/Sniper2_PFX_SkinEffect.h, which src/ lacks (with it the body matches)
+Sniper2_SkinEffect::Sniper2_SkinEffect(Asura_Animation *const pxAnim, const unsigned int uBPHashID, const Sniper2_SkinEffect_Parameters &xParameters) : m_uBlueprintID(uBPHashID),
+    m_eState(SNIPER2_SKIN_EFFECT_STATE_DISABLED),
+    m_fTransitionTime(0.0f),
+    m_fTransitionValue(0.0f),
+    m_uSeed(Asura_Random::GetInt(0, 7)),
+    m_iNoiseTextureID(ASURA_TEXTURE_NONE),
+    m_iSecondaryTextureID(ASURA_TEXTURE_NONE),
+    m_uPFXEffectID(ASURA_PFX_INVALID_EFFECT_ID),
+    m_bRequestedByServer(false),
+    m_pxAnimation(pxAnim),
+    m_xParameters(xParameters)
 {
-    m_uPFXEffectID = ASURA_PFX_INVALID_EFFECT_ID; // needs Sniper2_PFX_SkinEffect::Create (SpecialFX/Pfx/Sniper2_PFX_SkinEffect.h)
+
+    // m_uPFXEffectID = Sniper2_PFX_SkinEffect::Create();
     ASURA_ASSERT(m_uPFXEffectID != ASURA_PFX_INVALID_EFFECT_ID, "Failed to initialise PFX for skin effect");
 
 
@@ -121,7 +122,6 @@ Sniper2_SkinEffect::Sniper2_SkinEffect(Asura_Animation *const pxAnim, const unsi
 
     pxAnim->SetAlpha(fSNIPER2_SKIN_EFFECT_ALPHA, false);
 }
-
 // match: 0x01696480
 Sniper2_SkinEffect::~Sniper2_SkinEffect()
 {
@@ -228,24 +228,24 @@ void Sniper2_SkinEffect::Initialise() {
     Asura_CommandConsole::AddVar(L"SkinEffect.PopTest.Toggle", &dvs_bPopToggle);
 
 
-    Sniper2_SkinEffect::Platform_Initialise();
+    Platform_Initialise();
 
-    if (Sniper2_SkinEffect::g_pxItemPool != NULL) {
+    if (g_pxItemPool != NULL) {
 
 
 
         return;
     }
-    Sniper2_SkinEffect::g_pxItemPool = new Asura_Mempool(16u, 100u, NULL);
+    g_pxItemPool = new Asura_Mempool(sizeof(Sniper2_SkinEffect_SortedItem), uSNIPER2_MAX_SKIN_EFFECTS, NULL);
 
 }
 // match: 0x016970B0
 void Sniper2_SkinEffect::Shutdown()
 {
-    Sniper2_SkinEffect::Platform_Shutdown();
+    Platform_Shutdown();
 
-    delete Sniper2_SkinEffect::g_pxItemPool;
-    Sniper2_SkinEffect::g_pxItemPool = NULL;
+    delete g_pxItemPool;
+    g_pxItemPool = NULL;
 }
 // match: 0x01697150
 bool Sniper2_SkinEffect::Trigger()
@@ -288,62 +288,62 @@ bool Sniper2_SkinEffect::Trigger()
 }
 
 // match: 0x01697240
-// stop: incomplete: needs SpecialFX/Pfx/Sniper2_PFX_SkinEffect.h
+// stop: incomplete: the commented pxPFXEffect statements need SpecialFX/Pfx/Sniper2_PFX_SkinEffect.h, which src/ lacks (with it the body matches)
 void Sniper2_SkinEffect::SetState(Sniper2_SkinEffect::SNIPER2_SKIN_EFFECT_STATE eNewState) {
     switch (eNewState) {
-    case SNIPER2_SKIN_EFFECT_STATE_ENABLED:
-    case SNIPER2_SKIN_EFFECT_STATE_ENABLING:
-        break;
-    case SNIPER2_SKIN_EFFECT_STATE_DISABLED:
-    case SNIPER2_SKIN_EFFECT_STATE_DISABLING:
-        break;
-    default:
-        ASURA_ASSERTF(false, "Invalid state %d", eNewState);
+
+    case SNIPER2_SKIN_EFFECT_STATE_ENABLING: {
+
+        // if (m_eState == SNIPER2_SKIN_EFFECT_STATE_DISABLED || m_eState == SNIPER2_SKIN_EFFECT_STATE_DISABLING) {
+
+        //     if (m_xParameters.m_eTransitionType == SNIPER2_SKIN_EFFECT_TRANSITION_PFXONLY) {
+
+        //         Sniper2_PFX_SkinEffect *pxPFXEffect = GetPFXEffect();
+        //         if (pxPFXEffect != NULL) {
+
+        //             pxPFXEffect->SetState(ASURA_PFX_EFFECT_RUNNING);
+        //         }
+        //     }
+        // }
         break;
     }
+
+    case SNIPER2_SKIN_EFFECT_STATE_DISABLING: {
+
+        // if (m_eState == SNIPER2_SKIN_EFFECT_STATE_ENABLED || m_eState == SNIPER2_SKIN_EFFECT_STATE_ENABLING) {
+
+        //     if (m_xParameters.m_eTransitionType == SNIPER2_SKIN_EFFECT_TRANSITION_PFXONLY) {
+
+        //         Sniper2_PFX_SkinEffect *pxPFXEffect = GetPFXEffect();
+        //         if (pxPFXEffect != NULL) {
+
+        //             pxPFXEffect->SetState(ASURA_PFX_EFFECT_STOPPING);
+        //         }
+        //     }
+        // }
+        break;
+    }
+
+    case SNIPER2_SKIN_EFFECT_STATE_ENABLED:
+    case SNIPER2_SKIN_EFFECT_STATE_DISABLED: {
+
+        // Sniper2_PFX_SkinEffect *pxPFXEffect = GetPFXEffect();
+        // if (pxPFXEffect != NULL) {
+
+        //     pxPFXEffect->SetState(ASURA_PFX_EFFECT_STANDBY);
+        // }
+        break;
+    }
+
+    default: {
+
+        ASURA_ASSERTF(false, "Invalid state %d", eNewState);
+    }
+    }
+
+
     m_eState = eNewState;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 // match: 0x01697410
@@ -369,50 +369,50 @@ bool Sniper2_SkinEffect::Reset(bool bInstant)
 // match: 0x016974B0
 void Sniper2_SkinEffect::RenderTransparentPasses()
 {
-    if (Sniper2_SkinEffect::g_pxFirstItem != NULL) {
+    if (g_pxFirstItem != NULL) {
         Sniper2_Platform_SkinEffect_CustomMeshRenderer xSkinEffectRender;
-        Sniper2_SkinEffect::SetIsFinalPass(true);
+        SetIsFinalPass(true);
 
-        Sniper2_SkinEffect_SortedItem *pxItem;
 
-        for (pxItem = Sniper2_SkinEffect::g_pxFirstItem; pxItem != NULL; pxItem = Sniper2_SkinEffect::g_pxFirstItem) {
 
-            Sniper2_SkinEffect::g_pxFirstItem = pxItem->GetNext();
+        for (Sniper2_SkinEffect_SortedItem *pxItem = g_pxFirstItem; pxItem != NULL; pxItem = g_pxFirstItem) {
+
+            g_pxFirstItem = pxItem->GetNext();
 
             if (xSkinEffectRender.SetSkinEffect(pxItem->GetSkinEffect())) {
 
                 xSkinEffectRender.Render(pxItem->GetAnimation(), true, false);
             }
 
-            Sniper2_SkinEffect::g_pxItemPool->Deallocate(pxItem);
+            g_pxItemPool->Deallocate(pxItem);
         }
 
-        Sniper2_SkinEffect::g_pxLastItem = NULL;
-        Sniper2_SkinEffect::SetIsFinalPass(false);
+        g_pxLastItem = NULL;
+        SetIsFinalPass(false);
     }
 }
 // match: 0x01697770
-// stop: incomplete: needs SpecialFX/Pfx/Sniper2_PFX_SkinEffect.h
+// stop: incomplete: the commented template lookup and pxPFXEffect calls need SpecialFX/Pfx/Sniper2_PFX_SkinEffect.h, which src/ lacks (with it the body matches)
 // Sniper2_SkinEffect::SetupPFXEffect
 void Sniper2_SkinEffect::SetupPFXEffect()
 {
-    Sniper2_PFX_SkinEffect *pxPFXEffect;
-    pxPFXEffect = GetPFXEffect();
+
+    Sniper2_PFX_SkinEffect *pxPFXEffect = GetPFXEffect();
     if (pxPFXEffect == NULL) {
 
         return;
     }
 
-    Asura_PFX_TemplateStorage<Asura_PFX_Effect_Template,9>::GetTemplateByHash(m_xParameters.m_uPFXHash, true);
-    // needs pxPFXEffect->AddPFXEffectTemplate, UpdatePosition and SetState(ASURA_PFX_EFFECT_STANDBY) (SpecialFX/Pfx/Sniper2_PFX_SkinEffect.h)
+
+    // Asura_PFX_Effect_Template *pxEffectTemplate = Asura_PFX_TemplateStorage<Asura_PFX_Effect_Template,9>::GetTemplateByHash(m_xParameters.m_uPFXHash, true);
+    // pxPFXEffect->AddPFXEffectTemplate(pxEffectTemplate, m_xParameters.m_fMinVolume);
 
 
+    // pxPFXEffect->UpdatePosition(m_pxAnimation);
 
 
-
-
+    // pxPFXEffect->SetState(ASURA_PFX_EFFECT_STANDBY);
 }
-
 // match: 0x01697820
 bool Sniper2_SkinEffect::Update()
 {
@@ -435,170 +435,170 @@ bool Sniper2_SkinEffect::IsTransitionAnimated() const
 }
 
 // match: 0x01697920
-// stop: incomplete: needs SpecialFX/Pfx/Sniper2_PFX_SkinEffect.h
-// Sniper2_SkinEffect::UpdateAnimated
-bool Sniper2_SkinEffect::UpdateAnimated() {
-    const float fTimeStep = Asura_Timers::GetGameTimeSlice();
+// stop: incomplete: the commented pxPFXEffect statements need SpecialFX/Pfx/Sniper2_PFX_SkinEffect.h, which src/ lacks (with it the body matches)
+bool Sniper2_SkinEffect::UpdateAnimated()
+{
+
     if (m_pxAnimation == NULL) {
+
         return false;
     }
-    // needs the transition and PFX state machine of SpecialFX/Pfx/Sniper2_PFX_SkinEffect.h
-    m_fTransitionTime = 0.5f / m_xParameters.m_fTransitionLength * fTimeStep;
-    m_fTransitionTime = Asura_Maths::FloatMod(m_fTransitionTime, 2.0999999f);
+
+    const float fTimeStep = Asura_Timers::GetGameTimeSlice();
+
+    // Sniper2_PFX_SkinEffect *pxPFXEffect = GetPFXEffect();
+
+    if (dvs_bOverrideTransitionValue) {
+
+        m_fTransitionTime = dvs_fTransitionValue;
+
+        SetState(SNIPER2_SKIN_EFFECT_STATE_ENABLING);
+
+
+
+        // if (pxPFXEffect != NULL && (m_xParameters.m_fPFXStart > m_fTransitionTime || m_fTransitionTime > m_xParameters.m_fPFXEnd)) {
+
+
+        //     pxPFXEffect->SetState(ASURA_PFX_EFFECT_STOPPING);
+        // }
+    }
+    else if (dvs_bAnimateTransitionValue) {
+
+
+        m_fTransitionTime = Asura_Timers::GetLocalScaledTime() * (0.5f / m_xParameters.m_fTransitionLength);
+        m_fTransitionTime = Asura_Maths::FloatMod(m_fTransitionTime, 2.1f);
+        SetState(SNIPER2_SKIN_EFFECT_STATE_ENABLING);
+
+        if (m_fTransitionTime > 1.0f) {
+
+            SetState(SNIPER2_SKIN_EFFECT_STATE_DISABLING);
+            m_fTransitionTime = 2.0f - m_fTransitionTime;
+        }
+    }
+
+
+    if (dvs_bPopTest) {
+
+        if (dvs_bPopToggle) {
+
+            m_fTransitionTime = 0.0f;
+            SetState(SNIPER2_SKIN_EFFECT_STATE_DISABLED);
+
+        } else {
+
+            m_fTransitionTime = 0.01f;
+            SetState(SNIPER2_SKIN_EFFECT_STATE_ENABLING);
+        }
+    }
+
+    switch (m_eState) {
+
+    case SNIPER2_SKIN_EFFECT_STATE_DISABLED: {
+
+        m_fTransitionTime = 0.0f;
+        break;
+    }
+
+
+    case SNIPER2_SKIN_EFFECT_STATE_ENABLING: {
+
+        if (1.0f > m_fTransitionTime) {
+
+
+            m_fTransitionTime += 0.5f / m_xParameters.m_fTransitionLength * fTimeStep;
+
+            // if (pxPFXEffect != NULL) {
+
+            //     if (m_fTransitionTime > m_xParameters.m_fPFXEnd) {
+
+
+            //         if (dvs_bPFXEnabled) {
+
+            //             pxPFXEffect->SetState(ASURA_PFX_EFFECT_STOPPING);
+            //         }
+            //     }
+            //     else if (m_fTransitionTime > m_xParameters.m_fPFXStart) {
+
+            //         if (dvs_bPFXEnabled) {
+
+            //             pxPFXEffect->SetState(ASURA_PFX_EFFECT_RUNNING);
+            //         }
+            //     }
+            // }
+        }
+
+
+
+        if (m_fTransitionTime >= 1.0f) {
+
+            SetState(SNIPER2_SKIN_EFFECT_STATE_ENABLED);
+            m_fTransitionTime = 1.0f;
+        }
+        break;
+    }
+
+
+    case SNIPER2_SKIN_EFFECT_STATE_ENABLED: {
+        m_fTransitionTime = 1.0f;
+        break;
+    }
+
+
+    case SNIPER2_SKIN_EFFECT_STATE_DISABLING: {
+
+        if (m_fTransitionTime > 0.0f) {
+
+
+            m_fTransitionTime -= 0.5f / m_xParameters.m_fTransitionLength * fTimeStep;
+
+            // if (pxPFXEffect != NULL) {
+
+            //     if (m_xParameters.m_fPFXStart > m_fTransitionTime) {
+
+
+            //         if (dvs_bPFXEnabled) {
+
+            //             pxPFXEffect->SetState(ASURA_PFX_EFFECT_STOPPING);
+            //         }
+            //     }
+            //     else if (m_xParameters.m_fPFXEnd > m_fTransitionTime) {
+
+            //         if (dvs_bPFXEnabled) {
+
+            //             pxPFXEffect->SetState(ASURA_PFX_EFFECT_RUNNING);
+            //         }
+            //     }
+            // }
+        }
+
+        if (0.0f >= m_fTransitionTime) {
+
+            SetState(SNIPER2_SKIN_EFFECT_STATE_DISABLED);
+            m_fTransitionTime = 0.0f;
+        }
+        break;
+    }
+
+
+    default: {
+        ASURA_ASSERTF(false, "Unexpected state for death effect: %d", m_eState);
+    }
+    }
+
+
+    if (IsActive()) {
+
+        UpdateTransition();
+    }
+
     return IsEffected();
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x01697F40
-// stop: incomplete: needs SpecialFX/Pfx/Sniper2_PFX_SkinEffect.h
+// stop: incomplete: the commented pxPFXEffect statements need SpecialFX/Pfx/Sniper2_PFX_SkinEffect.h, which src/ lacks (with it the body matches)
 bool Sniper2_SkinEffect::UpdateStatic() {
-    Sniper2_PFX_SkinEffect *pxPFXEffect;
+
     if (m_xParameters.m_eTransitionType == SNIPER2_SKIN_EFFECT_TRANSITION_PLANE) {
 
         SetState(SNIPER2_SKIN_EFFECT_STATE_ENABLING);
@@ -606,29 +606,29 @@ bool Sniper2_SkinEffect::UpdateStatic() {
         if (!IsEffected()) {
 
             SetState(SNIPER2_SKIN_EFFECT_STATE_DISABLED);
-        } else {
-            if (IsCompletelyEffected()) {
+        }
+        else if (IsCompletelyEffected()) {
 
-                SetState(SNIPER2_SKIN_EFFECT_STATE_ENABLED);
-            }
+            SetState(SNIPER2_SKIN_EFFECT_STATE_ENABLED);
         }
     }
-    pxPFXEffect = GetPFXEffect();
-    // needs pxPFXEffect->IsRunning() and pxPFXEffect->IsStopping() (SpecialFX/Pfx/Sniper2_PFX_SkinEffect.h)
+
+    // Sniper2_PFX_SkinEffect *pxPFXEffect = GetPFXEffect();
+    // if (pxPFXEffect != NULL) {
 
 
+    //     if (m_xParameters.m_eTransitionType == SNIPER2_SKIN_EFFECT_TRANSITION_PFXONLY) {
 
 
+    //         if (!pxPFXEffect->IsRunning() && !pxPFXEffect->IsStopping()) {
 
-
-
-
-
+    //             SetState(SNIPER2_SKIN_EFFECT_STATE_DISABLED);
+    //         }
+    //     }
+    // }
 
     return IsEffected();
 }
-
-
 
 // match: 0x01698100
 // Sniper2_SkinEffect::IsEffected
@@ -734,11 +734,11 @@ void Sniper2_SkinEffect::Render(const Asura_Animation &xAnimation, const unsigne
 
         if ((xBSCentre - *Asura_Camera::GetPosition()).MagnitudeSquared() <= (fBSRadius + m_xParameters.m_fMaxVisibilityDistance) * (fBSRadius + m_xParameters.m_fMaxVisibilityDistance)) {
 
-            Sniper2_SkinEffect_SortedItem *pxItem = static_cast<Sniper2_SkinEffect_SortedItem *>(Sniper2_SkinEffect::g_pxItemPool->Allocate());
-            ASURA_ASSERTF(pxItem, "Increase uSNIPER2_MAX_SKIN_EFFECTS in /Independent/SpecialFX/Sniper2_SkinEffect.h, trying to render too many effected items at once, ( currently limited to %d )", 100);
+            Sniper2_SkinEffect_SortedItem *pxItem = static_cast<Sniper2_SkinEffect_SortedItem *>(g_pxItemPool->Allocate());
+            ASURA_ASSERTF(pxItem, "Increase uSNIPER2_MAX_SKIN_EFFECTS in /Independent/SpecialFX/Sniper2_SkinEffect.h, trying to render too many effected items at once, ( currently limited to %d )", uSNIPER2_MAX_SKIN_EFFECTS);
             if (pxItem != NULL) {
 
-                pxItem->Initialise(Sniper2_SkinEffect::g_pxFirstItem, Sniper2_SkinEffect::g_pxLastItem, this, xAnimation);
+                pxItem->Initialise(g_pxFirstItem, g_pxLastItem, this, xAnimation);
             }
         }
 
