@@ -654,188 +654,152 @@ void Sniper2_Actor_Camera::AddConsoleCmdsAndVars()
 // Sniper2_Actor_Camera::Update
 void Sniper2_Actor_Camera::Update()
 {
-    // pdbx: partial lift (68 of 550 instructions unrecognised)
-    Sniper2_ClientEntity_Actor *pxOwnerActor;
-    float fADSZoom;
-    Asura_Vector_3 xOwnerPos;
-    float fMaxZoom;
-    float fMinZoom;
-    const Sniper2_Inventory_System *pxInvSys;
-    const Sniper2_InventoryWeapon_RangedWeapon *pxWeapon;
-    Asura_Euler_3 xFlattenedEuler;
-    static unsigned char ucIgnore;
-    float fDist;
-    pxOwnerActor = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
-    if (pxOwnerActor == NULL) {
+    Sniper2_ClientEntity_Actor *pxOwnerActor = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
+    if (pxOwnerActor == NULL)
+    {
         return;
     }
-    if (m_bFirstUpdate) {
-        // unrec +0x0058: mov ecx, dword ptr [eax + 4]
-        // unrec +0x005B: mov edx, dword ptr [ecx + 8]
-        // unrec +0x0061: mov ecx, dword ptr [eax + 4]
-        // unrec +0x0064: mov eax, dword ptr [ecx + 8]
-        // unrec +0x006A: lea ecx, [ecx + eax + 4]
-        // unrec +0x0071: mov edx, dword ptr [eax + edx + 4]
-        // unrec +0x0077: mov eax, dword ptr [edx + 8]
-        // unrec +0x007A: call eax
-        // unrec +0x0083: mov ecx, eax
-        // unrec +0x0085: call 0xaeef1e
-        // unrec +0x008A: push ecx
-        // unrec +0x008B: fstp dword ptr [esp]
-        // unrec +0x0097: call 0xadf302
+
+    if (m_bFirstUpdate)
+    {
+        Asura_Euler_3 xFlattenedEuler(0.0f, pxOwnerActor->GetCurrentOrientation().Heading(), 0.0f);
         Asura_Matrix_3x3 xActorOri;
         xFlattenedEuler.ToMatrix(xActorOri);
+
         InitialiseCameraDirection(Asura_Vector_3(xActorOri.e13, xActorOri.e23, xActorOri.e33));
     }
+
     Asura_Matrix_3x3 xAimOri;
     Asura_Maths::OrientationFromDirection(xAimOri, m_xCameraDirection);
     Asura_Euler_3 xCamEuler;
     xCamEuler.FromMatrix(xAimOri);
-    m_xNewCameraEuler.x = xCamEuler.x;
-    m_xNewCameraEuler.y = xCamEuler.y;
-    m_xNewCameraEuler.z = xCamEuler.z;
-    fMaxZoom = m_fDefaultCameraFOV;
-    fMinZoom = m_fDefaultCameraFOV;
-    fADSZoom = m_fDefaultCameraFOV;
-    pxInvSys = pxOwnerActor->GetInventorySystem();
-    if (pxInvSys != NULL) {
-    } else {
-    }
-    pxWeapon = NULL;
-    if (pxWeapon != NULL) {
+    m_xNewCameraEuler = xCamEuler;
+
+
+    float fMaxZoom = m_fDefaultCameraFOV;
+    float fMinZoom = m_fDefaultCameraFOV;
+    float fADSZoom = m_fDefaultCameraFOV;
+
+
+    const Sniper2_Inventory_System *pxInvSys = pxOwnerActor->GetInventorySystem();
+    const Sniper2_InventoryWeapon_RangedWeapon *pxWeapon = pxInvSys ? static_cast<const Sniper2_InventoryWeapon_RangedWeapon *>(pxInvSys->GetCurrentItem(0xD0CDC21C)) : NULL;
+    if (pxWeapon != NULL)
+    {
         fMinZoom = pxWeapon->GetWeaponZoomMin();
         fMaxZoom = pxWeapon->GetWeaponZoomMax();
         fADSZoom = pxWeapon->GetWeaponZoomADS();
     }
-    if (fMaxZoom != m_fMaxZoom) {
+
+
+    if (fMaxZoom != m_fMaxZoom)
+    {
         m_fMaxZoom = fMaxZoom;
         m_fMinZoom = fMinZoom;
         m_fADSZoom = fADSZoom;
         m_fCurrentZoom = fMinZoom;
     }
-    if (m_bInTransition) {
+
+    if (m_bInTransition)
+    {
         TransitionCameraModes(*pxOwnerActor);
     }
-    if (!m_bInTransition) {
-        if (GetCurrentMode() <= THROW_CAM) {
-            // unrec +0x0287: jmp dword ptr [eax*4 + 0x17675c0]
+
+    if (!m_bInTransition)
+    {
+        switch (GetCurrentMode())
+        {
+        case THIRD_PERSON_CAM:
+        case THROW_CAM:
             UpdateThirdPerson(*pxOwnerActor);
-            // unrec +0x029A: jmp 0x1767015
+            break;
+
+        case FIRST_PERSON_CAM:
             UpdateFirstPerson(*pxOwnerActor);
-            // unrec +0x02A8: jmp 0x1767015
+            break;
+
+        case ADS_CAM:
             UpdateADSCam(*pxOwnerActor);
-        } else {
+            break;
+
+        default:
             ASURA_ASSERT(false, "Sniper2_Actor_Camera::Update() - Unhandled Camera mode");
+            break;
         }
+
         m_bFirstUpdate = false;
     }
-    if (pxOwnerActor->GetCoverState(false) != SNIPER2_COVER_END_RIGHT) {
-        if (pxOwnerActor->GetCoverState(false) != SNIPER2_COVER_END_LEFT) {
-            if (pxOwnerActor->GetCoverState(false) != SNIPER2_COVER_FACE_MIDDLE) {
-                if (pxOwnerActor->GetCoverState(false) != SNIPER2_COVER_FACE_LEFT) {
-                    if (pxOwnerActor->GetCoverState(false) == SNIPER2_COVER_FACE_RIGHT) {
-                        // unrec +0x035A: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x035D: mov edx, dword ptr [ecx + 8]
-                        // unrec +0x0363: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x0366: mov eax, dword ptr [ecx + 8]
-                        // unrec +0x036C: lea ecx, [ecx + eax + 4]
-                        // unrec +0x0373: mov edx, dword ptr [eax + edx + 4]
-                        // unrec +0x0379: mov eax, dword ptr [edx + 4]
-                        // unrec +0x037C: call eax
-                        // unrec +0x0385: push eax
-                        // unrec +0x038F: call 0xae681e
-                    }
-                    m_bOffsetWasEmerged = m_bOffsetEmerged;
-                    m_bOffsetEmerged = false;
-                    // unrec +0x03B3: mov ecx, dword ptr [eax + 4]
-                    // unrec +0x03B6: mov edx, dword ptr [ecx + 8]
-                    // unrec +0x03BC: mov ecx, dword ptr [eax + 4]
-                    // unrec +0x03BF: mov eax, dword ptr [ecx + 8]
-                    // unrec +0x03C5: lea ecx, [ecx + eax + 4]
-                    // unrec +0x03CC: mov edx, dword ptr [eax + edx + 4]
-                    // unrec +0x03D2: mov eax, dword ptr [edx + 4]
-                    // unrec +0x03D5: call eax
-                    // unrec +0x03DE: push eax
-                    // unrec +0x03E5: call 0xb0a4b2
-                    if (!pxOwnerActor->IsReturningToCover()) {
-                        if (!pxOwnerActor->IsEmergedFromCover()) {
-                            if (pxOwnerActor->IsEmergingFromCover()) {
-                                xOwnerPos = m_xCoverRestPoint;
-                                m_bOffsetEmerged = true;
-                            }
-                            m_xPreviousOffset = m_xCurrentOffset;
-                            m_xCurrentOffset = m_xCameraOrientation.ApplyTranspose(m_xCameraPosition - xOwnerPos);
-                            // unrec +0x049D: fxch st(1)
-                            // unrec +0x049F: fucompi st(1)
-                            // unrec +0x04A1: fstp st(0)
-                            // unrec +0x04A3: lahf
-                            // unrec +0x04A4: test ah, 0x44
-                            // unrec +0x04A7: jnp 0x17671e8
-                            m_xOffsetDelta = m_xCurrentOffset - m_xPreviousOffset;
-                            // unrec +0x04D6: jmp 0x17671f6
-                            m_xOffsetDelta.Zero();
-                            if (dvs_bSniper2_AdjustAimForOffset) {
-                                if (pxOwnerActor->GetCurrentWeapon() && !m_bIsFollowCam && !m_bIsRemoteCam) {
-                                    // unrec +0x0547: fxch st(1)
-                                    // unrec +0x0549: fcompi st(1)
-                                    // unrec +0x054B: fstp st(0)
-                                    // unrec +0x054D: jbe 0x1767449
-                                    if (!m_bOffsetEmerged) {
-                                        if (!m_bOffsetWasEmerged) {
-                                            if (m_fPreviousCameraFOV != m_fCameraFOV) {
-                                                Asura_Vector_3 xTargetPos(pxOwnerActor->GetCurrentWeapon()->GetTargetPosition());
-                                                if (dvs_bSniper2_CameraDebug) {
-                                                    Asura_DebugLineRender::AddSphere(xTargetPos, 0.25f, 0xFFFFFFFF, 16u, 8u);
-                                                }
-                                                xTargetPos -= GetCameraPosition();
-                                                xTargetPos = GetCameraOrientation().ApplyTranspose(xTargetPos);
-                                                fDist = Asura_Maths::Max<float>(xTargetPos.z, dvs_fSniper2_AdjustAimMinRange);
 
-                                                if (0.699999988f > Asura_Maths::Abs(m_xOffsetDelta.y / fDist)) {
-                                                    if (0.699999988f > Asura_Maths::Abs(m_xOffsetDelta.x / fDist)) {
-                                                        m_xCameraEuler.x = Asura_Maths::ArcSine(m_xOffsetDelta.y / fDist) + m_xCameraEuler.x;
-                                                        m_xCameraEuler.y = m_xCameraEuler.y - Asura_Maths::ArcSine(m_xOffsetDelta.x / fDist);
-                                                        m_xCameraEuler.ToMatrix(m_xCameraOrientation);
-                                                        m_xCameraDirection = m_xCameraOrientation.GetColumn2();
-                                                    }
-                                                }
-                                            }
-                                        }
-                                        m_fPreviousCameraFOV = m_fCameraFOV;
-                                        UpdateScopePinchFOV();
-                                        if (dvs_bSniper2_CameraDebug) {
-                                            Asura_DebugLineRender::AddAxis(GetCameraPosition(), GetCameraOrientation(), 1.0f, 1.0f);
-                                            // unrec +0x0794: mov ecx, dword ptr [eax + 4]
-                                            // unrec +0x0797: mov edx, dword ptr [ecx + 8]
-                                            // unrec +0x079D: mov ecx, dword ptr [eax + 4]
-                                            // unrec +0x07A0: mov eax, dword ptr [ecx + 8]
-                                            // unrec +0x07A6: lea ecx, [ecx + eax + 4]
-                                            // unrec +0x07AD: mov edx, dword ptr [eax + edx + 4]
-                                            // unrec +0x07B3: mov eax, dword ptr [edx + 8]
-                                            // unrec +0x07B6: call eax
-                                            // unrec +0x07BF: push eax
-                                            // unrec +0x07C3: mov edx, dword ptr [ecx + 4]
-                                            // unrec +0x07C6: mov eax, dword ptr [edx + 8]
-                                            // unrec +0x07CC: mov edx, dword ptr [ecx + 4]
-                                            // unrec +0x07CF: mov ecx, dword ptr [edx + 8]
-                                            // unrec +0x07D5: lea ecx, [edx + ecx + 4]
-                                            // unrec +0x07DC: mov eax, dword ptr [edx + eax + 4]
-                                            // unrec +0x07E2: mov edx, dword ptr [eax + 4]
-                                            // unrec +0x07E5: call edx
-                                            // unrec +0x07EE: push eax
-                                            // unrec +0x07EF: call 0xaf3a91
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+
+
+
+
+    if (pxOwnerActor->GetCoverState(false) == SNIPER2_COVER_END_RIGHT || pxOwnerActor->GetCoverState(false) == SNIPER2_COVER_END_LEFT || pxOwnerActor->GetCoverState(false) == SNIPER2_COVER_FACE_MIDDLE || pxOwnerActor->GetCoverState(false) == SNIPER2_COVER_FACE_LEFT || pxOwnerActor->GetCoverState(false) == SNIPER2_COVER_FACE_RIGHT)
+    {
+        m_xCoverRestPoint = pxOwnerActor->GetCurrentPosition();
+    }
+
+    m_bOffsetWasEmerged = m_bOffsetEmerged;
+    m_bOffsetEmerged = false;
+    Asura_Vector_3 xOwnerPos(pxOwnerActor->GetCurrentPosition());
+    if (pxOwnerActor->IsReturningToCover() || pxOwnerActor->IsEmergedFromCover() || pxOwnerActor->IsEmergingFromCover())
+    {
+        xOwnerPos = m_xCoverRestPoint;
+        m_bOffsetEmerged = true;
+    }
+
+    m_xPreviousOffset = m_xCurrentOffset;
+    m_xCurrentOffset = m_xCameraOrientation.ApplyTranspose(m_xCameraPosition - xOwnerPos);
+    if (m_xPreviousOffset.MagnitudeSquared() != 0.0f)
+    {
+        m_xOffsetDelta = m_xCurrentOffset - m_xPreviousOffset;
+    }
+    else
+    {
+        m_xOffsetDelta.Zero();
+    }
+
+
+
+
+
+
+
+    if (dvs_bSniper2_AdjustAimForOffset && pxOwnerActor->GetCurrentWeapon() && !m_bIsFollowCam && !m_bIsRemoteCam && m_xOffsetDelta.MagnitudeSquared() > 0.0f && (m_bOffsetEmerged || !m_bOffsetWasEmerged) && m_fPreviousCameraFOV != m_fCameraFOV)
+    {
+        Asura_Vector_3 xTargetPos(pxOwnerActor->GetCurrentWeapon()->GetTargetPosition());
+        if (dvs_bSniper2_CameraDebug)
+        {
+
+            Asura_DebugLineRender::AddSphere(xTargetPos, 0.25f, 0xFFFFFFFF, 16u, 8u);
+        }
+
+        xTargetPos -= GetCameraPosition();
+        xTargetPos = GetCameraOrientation().ApplyTranspose(xTargetPos);
+
+        float fDist = Asura_Maths::Max<float>(xTargetPos.z, dvs_fSniper2_AdjustAimMinRange);
+
+
+
+        if (0.699999988f > Asura_Maths::Abs(m_xOffsetDelta.y / fDist) && 0.699999988f > Asura_Maths::Abs(m_xOffsetDelta.x / fDist))
+        {
+            m_xCameraEuler.x += Asura_Maths::ArcSine(m_xOffsetDelta.y / fDist);
+            m_xCameraEuler.y -= Asura_Maths::ArcSine(m_xOffsetDelta.x / fDist);
+            m_xCameraEuler.ToMatrix(m_xCameraOrientation);
+            m_xCameraDirection = m_xCameraOrientation.GetColumn2();
         }
     }
-} // pdbx: the closing brace's line entry is line 830
-// pdbx: overlap: the first line entry of Sniper2_Actor_Camera::UpdateCameraOri is line 833, but line 892 is the first free one
+    m_fPreviousCameraFOV = m_fCameraFOV;
+
+    UpdateScopePinchFOV();
+
+    if (dvs_bSniper2_CameraDebug)
+    {
+
+        Asura_DebugLineRender::AddAxis(GetCameraPosition(), GetCameraOrientation(), 1.0f, 1.0f);
+        Asura_DebugLineRender::AddAxis(pxOwnerActor->GetCurrentPosition(), pxOwnerActor->GetCurrentOrientation(), 1.0f, 1.0f);
+    }
+
+}
 // match: 0x01767A00
 // Sniper2_Actor_Camera::UpdateCameraOri
 void Sniper2_Actor_Camera::UpdateCameraOri(Asura_Euler_3 &xNewEuler, float fInterpRate)
