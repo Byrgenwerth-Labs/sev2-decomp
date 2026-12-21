@@ -223,28 +223,28 @@ template <typename T> float Asura_Spline<T>::GetTotalLength() const
 {
     return GetCumulativeLength(m_uNumberOfPoints - 3);
 }
+// match: 0x00DF1AD0
+template <typename T>
+float Asura_Spline<T>::GetPositionFromDistance(float fDistance, T &xOutput) const
+{
+    unsigned int uSection = 0;
+    float fLerp = 0.0f;
+    GetLerpAndSectionFromDistance(fDistance, fLerp, uSection);
+    GetPositionInSection(uSection, fLerp, xOutput);
 
+    return fDistance;
+}
+// match: 0x00DF1BD0
+template <typename T>
+float Asura_Spline<T>::GetTangentFromDistance(float fDistance, T &xOutput) const
+{
+    unsigned int uSection = 0;
+    float fLerp = 0.0f;
+    GetLerpAndSectionFromDistance(fDistance, fLerp, uSection);
+    GetTangentInSection(uSection, fLerp, xOutput);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return fDistance;
+}
 
 
 
@@ -490,7 +490,7 @@ void Asura_Spline<T>::CopyFrom(const Asura_Spline *pxFrom)
 
 
 
-
+// GetTangentInSection not defined: GetTangentInSection (0x00DF1CD0) needs Asura_Maths::CalcCatmullRomTangent (0x00DF1E70) in PCH header Asura_Maths.h; any addition there shifts the PCH $T count (temp-layout DIFF in MarkerPointData, FlowGraph_Nodes)
 
 
 

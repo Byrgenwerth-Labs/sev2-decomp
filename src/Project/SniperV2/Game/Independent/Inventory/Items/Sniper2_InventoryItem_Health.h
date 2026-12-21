@@ -25,7 +25,8 @@ public:
     virtual void DestroyAnimation(); // vtable +0xC4
     virtual Asura_Animation *GetAnimation(bool bCreateIfNecessary); // vtable +0xCC
     virtual const Asura_Animation *GetAnimation() const; // vtable +0xC8
-    virtual unsigned int GetUsageType() const;
+    // match: 0x016B4D40
+    virtual unsigned int GetUsageType() const { return UT_HEALTH; }
     virtual bool CanUse() const;
     virtual bool GetCanUseUsageType(const unsigned int uUsageType, const unsigned int uTransitionType) const;
 protected:
