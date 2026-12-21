@@ -564,13 +564,13 @@ inline bool Asura_Camera::IsSphereInFrustum(const Asura_Vector_3 &xCentre, const
 
     if (xViewSpacePos.z + fRadius >= 0.0f) {
 
-        const float fZ = fRadius * s_pxCurrentCamera->m_fOneOverCosHalfFovX;
-        const float fR = xViewSpacePos.z * s_pxCurrentCamera->m_fTanHalfFovX;
+        const float fR = fRadius * s_pxCurrentCamera->m_fOneOverCosHalfFovX;
+        const float fZ = xViewSpacePos.z * s_pxCurrentCamera->m_fTanHalfFovX;
 
 
-        if (Asura_Maths::Abs(xViewSpacePos.x) <= fZ + fR) {
+        if (Asura_Maths::Abs(xViewSpacePos.x) <= fR + fZ) {
 
-            const float fZ2 = fR * s_pxCurrentCamera->m_fYOverXAspectRatio;
+            const float fZ2 = fZ * s_pxCurrentCamera->m_fYOverXAspectRatio;
 
             const float fR2 = fRadius * s_pxCurrentCamera->m_fOneOverCosHalfFovY;
 
