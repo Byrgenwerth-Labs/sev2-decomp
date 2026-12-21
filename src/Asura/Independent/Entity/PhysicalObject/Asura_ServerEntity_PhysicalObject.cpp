@@ -2193,3 +2193,141 @@ void Asura_ServerEntity_PhysicalObject::SendOnDeathMessages()
 {
     SendMessagesForEvent(ASURA_ENTITY_EVENT_ONDEATH);
 }
+// match: 0x00E3A6B0
+void Asura_ServerEntity_PhysicalObject::OnStatusInitialsed(Asura_Entity::Status xNewStatus)
+{
+    const bool bBecomingActive = xNewStatus.GetState() == Asura_Entity::Status::ACTIVE;
+
+    if (bBecomingActive) {
+
+
+        PARENT::OnStatusInitialsed(xNewStatus);
+
+        if (m_bPhysicsObjectIgnoredByDeactivate) {
+
+            m_bPhysicsObjectIgnoredByDeactivate = false;
+            SetPhysicsObjectIgnore(false);
+            UpdateWaypointLinkBlocks(false);
+        }
+
+        if (GetBrain() && CanActivateBrain()) {
+
+            SetBrainActive(true);
+        }
+
+    } else {
+
+
+        if (GetBrain()) {
+
+            const bool bBecomingFrozen = xNewStatus.GetState() == Asura_Entity::Status::ACTIVE_BUT_FROZEN;
+
+            if (bBecomingFrozen) {
+
+                SetBrainPaused(true);
+
+            } else {
+
+                SetBrainActive(false);
+            }
+        }
+
+        if (!IsPhysicsObjectIgnored() && !HasIgnoreForPhysicsFlag()) {
+
+            m_bPhysicsObjectIgnoredByDeactivate = true;
+            SetPhysicsObjectIgnore(true);
+            UpdateWaypointLinkBlocks(false);
+        }
+
+        PARENT::OnStatusInitialsed(xNewStatus);
+    }
+}
+
+// match: 0x00E3A950
+void Asura_ServerEntity_PhysicalObject::OnStatusChanged(Asura_Entity::Status xOldStatus, Asura_Entity::Status xNewStatus)
+{
+    const bool bBecomingFrozen = xOldStatus.GetState() == Asura_Entity::Status::ACTIVE && xNewStatus.GetState() == Asura_Entity::Status::ACTIVE_BUT_FROZEN;
+    const bool bBecomingUnfrozen = xOldStatus.GetState() == Asura_Entity::Status::ACTIVE_BUT_FROZEN && xNewStatus.GetState() == Asura_Entity::Status::ACTIVE;
+
+    if (bBecomingFrozen) {
+
+
+        if (GetBrain()) {
+
+            SetBrainPaused(true);
+        }
+
+        if (!IsPhysicsObjectIgnored() && !HasIgnoreForPhysicsFlag()) {
+
+            m_bPhysicsObjectIgnoredByDeactivate = true;
+            SetPhysicsObjectIgnore(true);
+            UpdateWaypointLinkBlocks(false);
+        }
+
+        PARENT::OnStatusChanged(xOldStatus, xNewStatus);
+    }
+    else if (bBecomingUnfrozen) {
+
+
+        PARENT::OnStatusChanged(xOldStatus, xNewStatus);
+
+        if (m_bPhysicsObjectIgnoredByDeactivate) {
+
+            m_bPhysicsObjectIgnoredByDeactivate = false;
+            SetPhysicsObjectIgnore(false);
+            UpdateWaypointLinkBlocks(false);
+        }
+
+        if (GetBrain() && CanActivateBrain()) {
+
+
+
+            if (!GetBrain()->IsActive()) {
+
+                SetBrainActive(true);
+            }
+
+            SetBrainPaused(false);
+        }
+
+    } else {
+
+        const bool bBecomingActive = xOldStatus.GetState() != Asura_Entity::Status::ACTIVE && xNewStatus.GetState() == Asura_Entity::Status::ACTIVE;
+        const bool bBecomingInactive = xOldStatus.GetState() == Asura_Entity::Status::ACTIVE && xNewStatus.GetState() != Asura_Entity::Status::ACTIVE;
+
+        if (bBecomingActive) {
+
+
+            PARENT::OnStatusChanged(xOldStatus, xNewStatus);
+
+            if (m_bPhysicsObjectIgnoredByDeactivate) {
+
+                m_bPhysicsObjectIgnoredByDeactivate = false;
+                SetPhysicsObjectIgnore(false);
+                UpdateWaypointLinkBlocks(false);
+            }
+
+            if (GetBrain() && CanActivateBrain()) {
+
+                SetBrainActive(true);
+            }
+        } else
+        if (bBecomingInactive) {
+
+
+            if (GetBrain()) {
+
+                SetBrainActive(false);
+            }
+
+            if (!IsPhysicsObjectIgnored() && !HasIgnoreForPhysicsFlag()) {
+
+                m_bPhysicsObjectIgnoredByDeactivate = true;
+                SetPhysicsObjectIgnore(true);
+                UpdateWaypointLinkBlocks(false);
+            }
+
+            PARENT::OnStatusChanged(xOldStatus, xNewStatus);
+        }
+    }
+}
