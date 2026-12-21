@@ -302,72 +302,33 @@ bool Sniper2_Vertebrate_AnimationHandler::CreateRagdoll(const Asura_Physics_Ragd
 
 
 
-#if 0
+
 // match: 0x0174AF10
 // Sniper2_Vertebrate_AnimationHandler::DestroyRagdoll
 bool Sniper2_Vertebrate_AnimationHandler::DestroyRagdoll(bool bDestroyEntity)
 {
-    // pdbx: partial lift (10 of 52 instructions unrecognised)
-    Asura_Skin_Instance &xSkinInstance;
-    Asura_AnimationAttachment *pxAttachment;
     if (!IsRagdoll()) {
+
         return false;
+
+    } else {
+
+        Asura_AnimationAttachment *pxAttachment = m_xOwnerActor.GetParentAttachment();
+        Asura_Skin_Instance &xSkinInstance = m_xOwnerActor.GetSkinInstance();
+
+
+        xSkinInstance.RemoveFlags(0x400);
+        if (pxAttachment != NULL) {
+
+            pxAttachment->RemoveRenderFlags(0x8000000);
+        }
+
+        Asura_Ragdoll_Wrapper::Destroy(m_iRagdollHandle, bDestroyEntity);
+        m_iRagdollHandle = -1;
+
+        return true;
     }
-    // unrec +0x005E: mov eax, dword ptr [edx + 4]
-    // unrec +0x0061: mov ecx, dword ptr [eax + 8]
-    // unrec +0x006A: lea ecx, [edx + ecx + 4]
-    // unrec +0x006E: call 0xb1c757
-    // unrec +0x0073: mov dword ptr [ebp - 0x14], eax
-    // unrec +0x0088: mov eax, dword ptr [edx + 4]
-    // unrec +0x008B: mov ecx, dword ptr [eax + 8]
-    // unrec +0x0094: lea ecx, [edx + ecx + 4]
-    // unrec +0x0098: call 0xb05543
-    // unrec +0x009D: mov dword ptr [ebp - 0x20], eax
-    xSkinInstance.RemoveFlags(1024u);
-    if (pxAttachment != NULL) {
-        pxAttachment->RemoveRenderFlags(0x8000000);
-    }
-    Asura_Ragdoll_Wrapper::Destroy(m_iRagdollHandle, bDestroyEntity);
-    m_iRagdollHandle = -1;
-    return true;
-} // pdbx: the closing brace's line entry is line 331
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
@@ -378,150 +339,189 @@ bool Sniper2_Vertebrate_AnimationHandler::DestroyRagdoll(bool bDestroyEntity)
 // match: 0x0174B0A0
 // Sniper2_Vertebrate_AnimationHandler::Sniper2_Vertebrate_AnimationHandler
 Sniper2_Vertebrate_AnimationHandler::Sniper2_Vertebrate_AnimationHandler(Sniper2_ClientEntity_Actor &xOwner)
-    : Sniper2_Actor_AnimationHandler(xOwner), m_xOwnerVertebrate(xOwner), m_iRagdollHandle(-1), m_xSmoothedMoveDirection(Asura_Vector_3(0.0f, 0.0f, 1.0f))
+    : Sniper2_Actor_AnimationHandler(xOwner)
+    , m_xOwnerVertebrate(xOwner)
+    , m_iRagdollHandle(-1)
+    , m_fMoveAngle(0.0f)
+    , m_fSpeedParametric(0.0f)
+    , m_pxCurrentSlowAnimData(NULL)
+    , m_pxCurrentFastAnimData(NULL)
+    , m_uFootstepsAACAHash(0u)
+    , m_fCurrentBlendSpeed(0.0f)
+    , m_fWorldspaceMoveAngle(0.0f)
+    , m_fBankLeftTimer(0.0f)
+    , m_fBankRightTimer(0.0f)
+    , m_pxFacialAnimationHandler(NULL)
+    , m_fLastFadeParametric(1.0f)
+    , m_fDefaultDirectionBlendTweenTime(0.2f)
+    , m_eCurrentSpeedGroupSlow(SNIPER2_MOVESPEED_IDLE)
+    , m_eCurrentSpeedGroupFast(SNIPER2_MOVESPEED_SLOW)
+    , m_xSmoothedMoveDirection(Asura_Vector_3(0.0f, 0.0f, 1.0f))
+    , m_uCurrentWeapon(0u)
+    , m_eMovementState(SNIPER2_MOVESTATE_NORMAL)
+    , m_eAimingState(SNIPER2_AIM_LOW)
+    , m_bIKSolverInitRequested(false)
+    , m_bSentPlayerDeadMessage(false)
+    , m_uNumHits(0u)
+    , m_fSpeedRestrictionTimer(0.0f)
+    , m_fRestrictionDuration(0.0f)
+    , m_fFacialExpressionTimer(0.0f)
+    , m_uFacialFlinchACHash(0u)
+    , m_uFacialAnimControllerHash(0u)
+    , m_uFacialAnimGroupHash(0u)
+    , m_uLastAlertState(4u)
+    , m_uRestAnimControllerHash(0u)
+    , m_fFidgetRestFakeTweenTimer(999.0f)
+    , m_bHasRecreatedState(false)
+
+
+
+
+
+
 {
-    // pdbx: partial lift (4 of 174 instructions unrecognised)
-    unsigned int uSpeedItr;
-    unsigned int uDirItr;
-    unsigned int u;
-    m_fMoveAngle = 0.0f;
-    m_fSpeedParametric = 0.0f;
-    m_pxCurrentSlowAnimData = NULL;
-    m_pxCurrentFastAnimData = NULL;
-    m_uFootstepsAACAHash = 0u;
-    m_fCurrentBlendSpeed = 0.0f;
-    m_fWorldspaceMoveAngle = 0.0f;
-    m_fBankLeftTimer = 0.0f;
-    m_fBankRightTimer = 0.0f;
-    m_pxFacialAnimationHandler = NULL;
-    m_fLastFadeParametric = 1.0f;
-    m_fDefaultDirectionBlendTweenTime = 0.200000003f;
-    m_eCurrentSpeedGroupSlow = SNIPER2_MOVESPEED_BEGIN;
-    m_eCurrentSpeedGroupFast = SNIPER2_MOVESPEED_SLOW;
-    m_uCurrentWeapon = 0u;
-    m_eMovementState = SNIPER2_MOVESTATE_BEGIN;
-    m_eAimingState = SNIPER2_AIM_LOW;
-    m_bIKSolverInitRequested = false;
-    m_bSentPlayerDeadMessage = false;
-    m_uNumHits = 0u;
-    m_fSpeedRestrictionTimer = 0.0f;
-    m_fRestrictionDuration = 0.0f;
-    m_fFacialExpressionTimer = 0.0f;
-    m_uFacialFlinchACHash = 0u;
-    m_uFacialAnimControllerHash = 0u;
-    m_uFacialAnimGroupHash = 0u;
-    m_uLastAlertState = 4u;
-    m_uRestAnimControllerHash = 0u;
-    m_fFidgetRestFakeTweenTimer = 999.0f;
-    m_bHasRecreatedState = false;
-    uSpeedItr = 0u;
-    for (; uSpeedItr < 2u; uSpeedItr = uSpeedItr + 1) {
+    for (unsigned int uSpeedItr = 0u; uSpeedItr < 2u; ++uSpeedItr) {
+
         m_auSpeedAACGHash[uSpeedItr] = 0u;
         m_auWeaponAACAHash[uSpeedItr] = 0u;
         m_afCurrentBlendDir[uSpeedItr] = 0.0f;
         m_auCurrentAnimBlendRegion[uSpeedItr] = 0xFFFFFFFF;
         m_auCurrentACWAnimIndex[uSpeedItr] = 0xFFFFFFFF;
         m_auLastAnimBlendRegion[uSpeedItr] = 0xFFFFFFFF;
-        uDirItr = 0u;
-        for (; uDirItr < 2u; uDirItr = uDirItr + 1) {
-            // unrec +0x02EA: lea edx, [ecx + eax*8 + 0x90]
-            // unrec +0x02F4: mov dword ptr [edx + eax*4], 0
-            // unrec +0x0301: lea edx, [ecx + eax*8 + 0xa0]
-            // unrec +0x0313: movss dword ptr [edx + eax*4], xmm0
+
+        for (unsigned int uDirItr = 0u; uDirItr < 2u; ++uDirItr) {
+
+            m_aauAACAHash[uSpeedItr][uDirItr] = 0u;
+            m_aauAnimDurationModifier[uSpeedItr][uDirItr] = 1.0f;
         }
+
         m_auBankLeftAACAHash[uSpeedItr] = 0u;
         m_auBankRightAACAHash[uSpeedItr] = 0u;
     }
+
     m_fWeaponLoweredTimerProportion = Asura_Random::GetFloat(0.0f, 1.0f);
-    u = 0u;
-    for (; u < 2u; u = u + 1) {
+
+    for (unsigned int u = 0u; u < 2u; ++u) {
+
         m_auSkinHashes[u] = 0u;
     }
-} // pdbx: the closing brace's line entry is line 408
-// pdbx: overlap: the first line entry of Sniper2_Vertebrate_AnimationHandler::~Sniper2_Vertebrate_AnimationHandler is line 420, but line 440 is the first free one
+}
+
+
+
+
+
+
+
+
 // match: 0x0174B6B0
 // Sniper2_Vertebrate_AnimationHandler::~Sniper2_Vertebrate_AnimationHandler
 Sniper2_Vertebrate_AnimationHandler::~Sniper2_Vertebrate_AnimationHandler()
 {
     ASURA_ASSERT(m_pxBodyRig == NULL, "Still have a body rig, maybe AnimationHandler wasn't Shutdown before destroying?");
     ASURA_ASSERT(m_pxFidgetAnimHandler == NULL, "Still have a fidget animation handler, maybe AnimationHandler wasn't Shutdown before destroying?");
+
+
     DisableFacialAnimation();
-} // pdbx: the closing brace's line entry is line 427
-// pdbx: overlap: the first line entry of Sniper2_Vertebrate_AnimationHandler::Initialise is line 434, but line 449 is the first free one
+
+}
+
+
+
 // match: 0x0174B800
 // Sniper2_Vertebrate_AnimationHandler::Initialise
 void Sniper2_Vertebrate_AnimationHandler::Initialise()
 {
-    // pdbx: partial lift (5 of 170 instructions unrecognised)
-    const Asura_Blueprint *pxBlueprint;
-    Asura_AnimationController_Group *pxFacialAnimGroup;
-    Asura_AnimationBlend *pxBlend;
-    static unsigned char ucIgnore;
-    class Sniper2_Vertebrate_AnimationHandler::Initialise::__l28::InitiallyHiddenSkinElementEnumerator;
     Sniper2_Actor_AnimationHandler::Initialise();
+
     ASURA_ASSERT(m_pxBodyRig == NULL, "Already have a body rig, maybe AnimationHandler wasn't Shutdown before re-initialising?");
     m_pxBodyRig = new Sniper2_Animation_BodyRig(m_xOwnerVertebrate);
+
     ASURA_ASSERT(m_pxFidgetAnimHandler == NULL, "Already have a fidget animation engine, maybe AnimationHandler wasn't Shutdown before re-initialising?");
     m_pxFidgetAnimHandler = new Sniper2_Actor_FidgetAnimHandler(m_xOwnerVertebrate);
+
     m_bIKSolverInitRequested = true;
     InitialiseIKSolver();
     m_bIKSolverInitRequested = false;
-    // unrec +0x01AB: mov eax, dword ptr [edx + 4]
-    // unrec +0x01AE: mov ecx, dword ptr [eax + 4]
-    // unrec +0x01B7: lea ecx, [edx + ecx + 4]
-    // unrec +0x01BB: call 0xaea7fc
-    // unrec +0x01C0: mov dword ptr [ebp - 0x14], eax
+
+
+
+
+
+
+
+
+
+
+
+
+
+    const Asura_Blueprint *pxBlueprint = m_xOwnerActor.GetBlueprint();
+
     if (pxBlueprint != NULL) {
+
         m_fRestrictionDuration = pxBlueprint->GetParameterAsFloat(0x15BDDBFA, 0.0f);
+
         if (m_pxAnimation != NULL) {
+            class InitiallyHiddenSkinElementEnumerator : public Asura_Blueprint_ParameterEnumerator_ByHash {
+            public:
 
+                // match: 0x0174BBC0
+                InitiallyHiddenSkinElementEnumerator(Asura_Animation &xAnim) : m_xAnimation(xAnim) { }
+                // match: 0x0174BC30
+                virtual void BeginEnumeration() { }
+                // match: 0x0174BC70
+                virtual bool Enumerate(const unsigned int uIndex, const unsigned int uNameHash, const Asura_Value &xValue) {
+                    int iElement = xValue.GetIntValue();
+                    if (iElement >= 0) {
 
-
-
-
-
-
-
-
-            Sniper2_Vertebrate_AnimationHandler::Initialise::__l28::InitiallyHiddenSkinElementEnumerator xEnumerator(*m_pxAnimation);
+                        m_xAnimation.SetSkinElementVisibility(iElement, false);
+                    }
+                    return true;
+                }
+                virtual void EndEnumeration(const bool bSuccess) { }
+            private:
+                Asura_Animation &m_xAnimation;
+            };
+            InitiallyHiddenSkinElementEnumerator xEnumerator(*m_pxAnimation);
 
             pxBlueprint->EnumerateParameters(0x57D947D9, 2u, xEnumerator);
         }
     }
 
     m_uFacialAnimGroupHash = 0xE4142E50;
-    pxBlend = new Asura_AnimationBlend(1.0f);
-    pxFacialAnimGroup = GetAnimation()->CreateControllerGroup(m_uFacialAnimGroupHash, 5u, 24576u, pxBlend, NULL);
+    Asura_AnimationBlend *pxBlend = new Asura_AnimationBlend(1.0f);
+    Asura_AnimationController_Group *pxFacialAnimGroup = GetAnimation()->CreateControllerGroup(m_uFacialAnimGroupHash, 5u, 0x6000, pxBlend, NULL);
     m_uFacialAnimGroupHash = pxFacialAnimGroup->GetControllerHash();
 }
-// pdbx: 0x0174BBC0 `Sniper2_Vertebrate_AnimationHandler::Initialise'::`28'::InitiallyHiddenSkinElementEnumerator::InitiallyHiddenSkinElementEnumerator (compiler-generated, line 470)
-// pdbx: 0x0174BC30 `Sniper2_Vertebrate_AnimationHandler::Initialise'::`28'::InitiallyHiddenSkinElementEnumerator::BeginEnumeration (compiler-generated, line 472)
-// pdbx: 0x0174BC70 `Sniper2_Vertebrate_AnimationHandler::Initialise'::`28'::InitiallyHiddenSkinElementEnumerator::Enumerate (compiler-generated, line 474)
-// pdbx: 0x0174BCF0 `Sniper2_Vertebrate_AnimationHandler::Initialise'::`28'::InitiallyHiddenSkinElementEnumerator::EndEnumeration (compiler-generated, line 482)
-// pdbx: overlap: the first line entry of Sniper2_Vertebrate_AnimationHandler::Shutdown is line 499, but line 500 is the first free one
+
 // match: 0x0174BDF0
-// Sniper2_Vertebrate_AnimationHandler::Shutdown
-void Sniper2_Vertebrate_AnimationHandler::Shutdown()
-{
-    unsigned int u;
+void Sniper2_Vertebrate_AnimationHandler::Shutdown() {
+
     DisableFacialAnimation();
+
+
+
     ShutdownIKSolver();
+
     if (IsRagdoll()) {
+
         Asura_Ragdoll_Wrapper::Destroy(m_iRagdollHandle, false);
         m_iRagdollHandle = -1;
     }
-    if (m_pxBodyRig != NULL) {
-    } else {
-    }
+
+    delete m_pxBodyRig;
     m_pxBodyRig = NULL;
+
     Sniper2_Actor_AnimationHandler::Shutdown();
-    u = 0u;
-    for (; u < 2u; u = u + 1) {
+
+    for (unsigned int u = 0u; u < 2u; ++u) {
+
         m_auSkinHashes[u] = 0u;
     }
 }
-// match: 0x0174BF40
-// Sniper2_Vertebrate_AnimationHandler::UpdateSkin
+#if 0
+
 void Sniper2_Vertebrate_AnimationHandler::UpdateSkin()
 {
     // pdbx: partial lift (2 of 120 instructions unrecognised)
