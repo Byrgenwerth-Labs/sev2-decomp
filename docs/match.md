@@ -409,10 +409,10 @@ One line per function, sorted by file and line:
 
 | line | meaning |
 |---|---|
-| `CLAIM    0xVA  file:line  name  (line N)` | the annotation goes on line N (`[SHARED]`: the owner is not a unit) |
-| `ROOM     0xVA  file:line  name  (took blank line N)` | `--make-room`: the annotation is inserted above the definition and blank line N below it is taken out (`took the end of the file`: nothing below it needed to stay) |
+| `CLAIM    0xVA  file:line  name  (line N)` | the annotation goes on line N (`[SHARED]`: the owner is not a unit; `; the trailing // match: on line M taken off`: below) |
+| `ROOM     0xVA  file:line  name  (took blank line N above\|below: K lines moved up\|down)` | `--make-room`: the annotation is inserted above the definition and blank line N above or below it is taken out, K lines moving by one (`took the end of the file`: nothing below it needed to stay) |
 | `NOSLOT   0xVA  file:line  name  (why)` | no blank line to take (the line above is code, an access specifier, an annotation for another address, or an orphan `// stop:`/`// pending:`), or the file is not plain UTF-8 |
-| `NOROOM   0xVA  file:line  name  (why)` | `--make-room`: no room can be made (below), or one of the `NOSLOT` reasons other than code above |
+| `NOROOM   0xVA  file:line  name  (why)` | `--make-room`: no room can be made either way (`below: ...; above: ...`, below), or one of the `NOSLOT` reasons other than code above |
 | `VERIFY   0xVA  file:line  name  (why)` | the edited text does not read back as this function's annotation |
 | `REVERTED 0xVA  file:line  name  (why)` | `--make-room --write`: its file was written back as it was, because an edit there changed a function (`REGRESS` below) |
 | `INSTANCE 0xVA  name  (counts with 0x...)` | `--verbose`: another instantiation or static copy of a chosen definition |
@@ -420,10 +420,14 @@ One line per function, sorted by file and line:
 | `OUTSIDE  0xVA  name  (why)` | defined outside `src\` (a CRT or SDK header) or without a line entry in our object |
 | `MODULE   0xVA  file:line  name  (...)` | defined in the unit, while the PDB places this copy in another module |
 | `RTC      0xVA  name  (...)` | a unit that emits it claims nothing yet and its `.rtc` sections are not `MATCH`: a first claim there would claim them and fail the unit |
+| `TRAILING file:line  0xVA  (why)` | a trailing `// match: 0x<va>` comment at the end of a line of code (which the annotation scan does not read) that no edit of the run takes off, in a file the run's units read: a person decides. `why`: it is on a declaration, names a function annotated elsewhere, or defined elsewhere, or one the run left without its annotation (`NOROOM`, ...) |
 
-Then `claim: N units: U unclaimed MATCH functions: W to annotate, ...`. Without `--write` nothing is written. With
-`--write`, each `CLAIM` line's blank line becomes `<the definition's indentation>// match: 0x<va>`, every other byte of
-the file unchanged (line endings included), so no line moves and the bytes of every unit stay the same. Each edit is
+Then `claim: N units: U unclaimed MATCH functions: W to annotate, ...; trailing // match: comments: T to take off, L
+left`. Without `--write` nothing is written. With `--write`, each `CLAIM` line's blank line becomes `<the definition's
+indentation>// match: 0x<va>`, and a trailing `// match: 0x<va>` comment of the same address at the end of the
+definition's lines (its first line to its first line entry) is taken off with the blanks before it; every other byte of
+the file is unchanged (line endings included), so no line moves and the bytes of every unit stay the same. A trailing
+`// match:` comment is never deleted otherwise: one that no annotation replaces is listed as `TRAILING`. Each edit is
 checked first by scanning the edited text as the annotation check does: the new annotation must read the definition
 at its first line, with the PDB's name (template arguments set aside for a template) and parameter count, and every
 annotation the file already had must read as before; an edit that fails is dropped and listed as `VERIFY`. The tool
@@ -432,27 +436,41 @@ check (`rules.exe`), and the next `match.exe` run says whether each claim holds.
 left without its annotation (`NOSLOT`, `NOROOM`, `VERIFY`, `REVERTED`), 2 on a usage, setup, compile or write error.
 
 **Making room (`--make-room`).** Where code stands directly above a definition (packed one-line inline functions),
-`--make-room` inserts `// match: 0x<va>` above it (above its `// Class::Method` comment lines) and takes out the
-nearest blank line below it in its own scope (in a class body that has none, the one just after the body), so that
-only the lines between move, each down by one, and every line below that blank line stays where it is. Where nothing
-below needs to stay (the end of the file at file scope), the end of the file takes the line. The definitions of a file
-are planned bottom-up, each one against the text as the edits below it left it. A definition gets no room (`NOROOM`,
-with the reason) when:
+`--make-room` inserts `// match: 0x<va>` above it (above its `// Class::Method` comment lines) and takes out one blank
+line, below or above it:
 
-- no blank line follows it in its scope: the same brace scope (the same class body, namespace body or file
+- **below**: the nearest blank line below it in its own scope (in a class body that has none, the one just after the
+  body), so that only the lines between move, each down by one (the definition with them), and every line below that
+  blank line stays where it is. Where nothing below needs to stay (the end of the file at file scope), the end of the
+  file takes the line;
+- **above**: the nearest blank line above it in its own scope (in a class body that has none, the one just before the
+  body's head, its `template <...>` line included), so that only the lines between move, each up by one, and the
+  definition stays on its line.
+
+Both are tried, below first; of the two that have room, the one that moves fewer lines is taken (below on a tie). The
+definitions of a file are planned bottom-up, each one against the text as the edits below it left it. A direction has
+no room (the reason, `below: ...; above: ...`, is given when neither has, as `NOROOM`) when:
+
+- no blank line follows (precedes) it in its scope: the same brace scope (the same class body, namespace body or file
   scope; a blank line inside a function body or a nested class is never taken) and the same preprocessor branch
   (`#if`/`#elif`/`#else`/`#endif`; a whole conditional block between them moves with the rest), nor, for a definition
-  in a class, struct or union body, just outside that body: the nearest blank line in the enclosing scope after the
-  body's closing `};`, before any `#include` line or class head there (a blank line inside another class, a function
-  body or another branch is never taken; the enclosing scope's own end stops the search) — the reason names the line
-  where the search stopped;
+  in a class, struct or union body, just outside that body: below, the nearest blank line in the enclosing scope after
+  the body's closing `};`, before any `#include` line or class head there; above, the nearest one before the body's
+  head, after any `#include` line or class head there (a blank line inside another class, a function body or another
+  branch is never taken; the enclosing scope's own end, or start, stops the search) — the reason names the line where
+  the search stopped. Above, the search never passes an `#include` line, even in the definition's own scope, and never
+  takes a blank line among an annotation's lines (below a `// match:`, `// data:`, `// vtable:`, `// addr:`,
+  `// stop:` or `// pending:` line, with only blank and `//` comment lines between) or inside a definition's head
+  (between its declarator and a `{` or an initializer list's `:` below it): it looks further up;
 - a line that would move holds `__LINE__`-sensitive code: `__LINE__`, `__FILE__`, `new` (the debug `operator new`
   takes `__LINE__`), or an upper-case name called like a macro (`ASURA_ASSERT(`), unless the file declares that name a
   type (a `typedef`'s name or a template's type parameter, such as `PARENT(x)` in an initializer list);
-- a function that would move is on its PDB first line, or below it (it would move off it, or further from it): the
-  definition itself, every `// match:` function of the file (its first line by `pdbx linecheck`'s measure,
+- a function that would move would move off its PDB first line, or further from it: below, one on or below its PDB
+  line (the definition itself among them); above, one on or above it. Checked are the definition itself, every
+  `// match:` function of the file (its first line by `pdbx linecheck`'s measure,
   [pdbx.md](pdbx.md#the-first-line-of-a-definition)), and every function the run compiled whose first line entry in our
-  object is in the file (when the PDB names a file of that name). A function above its PDB line may move down by one.
+  object is in the file (when the PDB names a file of that name). A function above its PDB line may move down by one,
+  and one below it may move up by one.
 
 A trailing `// match: 0x<va>` comment of the same function at the end of its line (or of the line above), which the
 annotation scan does not read, is taken off when the annotation is written above it. Each file's edits are read back

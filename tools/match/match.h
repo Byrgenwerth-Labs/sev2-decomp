@@ -600,7 +600,10 @@ typedef struct {
     bool has_nparams;
     u32 nparams;
     char *indent;         /* the definition's indentation, given to the annotation (allocated, or NULL) */
+    u32 first_line;       /* its first line entry (0: def_line): a trailing `// match: 0x<va>` on def_line..first_line
+                           * is taken off */
     bool applied;
+    u32 stripped;         /* the line whose trailing `// match: 0x<va>` was taken off (0: none) */
     char *why;            /* allocated: why the edit was dropped */
 } ClaimEdit;
 
@@ -609,16 +612,22 @@ typedef struct {
  * directly above it, or above the `//` comment lines directly above it (*slot_out). False, with *why_out allocated,
  * when there is no such blank line, or the comment lines hold an annotation, a `// stop:` or a `// pending:`. */
 bool claim_find_slot(const StrList *lines, u32 first_line, u32 *def_line_out, u32 *slot_out, char **why_out);
-/* Exposed for tests: the text with `// match: 0x<va>` on each edit's slot line (every other byte unchanged), keeping
- * only the edits that read back as their function's annotation (annot_scan_text: the definition at def_line, the PDB's
- * name and parameter count) and leave the file's other annotations reading as before. Sets `applied` and `why`. */
+/* Exposed for tests: the text with `// match: 0x<va>` on each edit's slot line, and a trailing `// match: 0x<va>` of
+ * the same address taken off the end of the definition's lines (every other byte unchanged), keeping only the edits
+ * that read back as their function's annotation (annot_scan_text: the definition at def_line, the PDB's name and
+ * parameter count) and leave the file's other annotations reading as before. Sets `applied`, `stripped` and `why`. */
 char *claim_apply_text(const char *path, const char *text, size_t len, ClaimEdit *edits, size_t nedits,
                        size_t *len_out);
+/* Exposed for tests: the address of a trailing `// match: 0x<va>` comment at the end of a line of code, which the
+ * annotation scan does not read (0: none, or a line that is only the comment). */
+u32 claim_trailing_va(const char *line);
 
 /* --make-room: a definition with code directly above it gets `// match: 0x<va>` inserted above it (above the `//`
- * comment lines directly above it), and the nearest blank line below it in its own scope (in a class body without one:
- * just after the body, before an `#include` or a class head) is taken out, so that only the lines between move, each
- * down by one. */
+ * comment lines directly above it), and a blank line is taken out: the nearest one below it in its own scope (in a
+ * class body without one: just after the body, before an `#include` or a class head), so that only the lines between
+ * move, each down by one; or the nearest one above it (in a class body without one: just before the class head, after
+ * any `#include` or other class head), so that only the lines between move, each up by one, and the definition stays
+ * on its line. */
 typedef struct {
     u32 va;
     u32 top;              /* 1-based, the input text: the line the annotation is inserted above */
@@ -632,10 +641,14 @@ typedef struct {
     /* out */
     bool applied;
     u32 blank;            /* the input text's blank line taken (0: none, the end of the file took the line) */
+    bool above;           /* the blank line taken is above the definition (the lines between moved up) */
+    u32 moved;            /* the lines that moved, each by one */
+    u32 stripped;         /* the input text's line whose trailing `// match: 0x<va>` was taken off (0: none) */
     char *why;            /* allocated: why there is no room, or why the edit does not read back */
 } RoomEdit;
 
-/* A function whose first line entry is known: it may move down by one only while that keeps it above its PDB line. */
+/* A function whose first line entry is known: it may move down by one only while that keeps it above its PDB line, and
+ * up by one only while that keeps it below its PDB line. */
 typedef struct {
     u32 first_line; /* 1-based, the input text */
     u32 pdb_line;
@@ -648,11 +661,14 @@ typedef u32 (*RoomPdbLine)(void *arg, u32 va, const char **name_out);
 
 /* Exposed for tests: the text with room made for each edit, bottom-up, every edit's room checked against the current
  * text: the blank line taken is in the definition's scope (the same brace scope and preprocessor branch), or, for a
- * definition in a class body that has none, in the enclosing scope just after that body, before any `#include` or
- * class head there; no line that moves holds `__LINE__`, `__FILE__`, `new` or an upper-case macro call; no function
- * that moves (the edits' definitions, `funcs`, and the text's `// match:` functions through `pdb_line`) is on or below
- * its PDB line. The result must read back as for claim_apply_text (every other annotation as before, at its moved
- * line); an edit that does not is dropped and the others planned again. Sets `applied`, `blank` and `why`. */
+ * definition in a class body that has none, in the enclosing scope just after that body (before any `#include` or
+ * class head there) or just before it (after any `#include` or other class head there); above the definition, never
+ * past an `#include`, nor a blank line inside an annotation's lines or a definition's head; no line that moves holds
+ * `__LINE__`, `__FILE__`, `new` or an upper-case macro call; no function that moves (the edits' definitions, `funcs`,
+ * and the text's `// match:` functions through `pdb_line`) moves off its PDB line or further from it. Of the two
+ * directions that have room, the one that moves fewer lines (below on a tie). The result must read back as for
+ * claim_apply_text (every other annotation as before, at its moved line); an edit that does not is dropped and the
+ * others planned again. Sets `applied`, `blank`, `above`, `stripped` and `why`. */
 char *claim_room_text(const char *path, const char *text, size_t len, RoomEdit *edits, size_t nedits,
                       const RoomFunc *funcs, size_t nfuncs, RoomPdbLine pdb_line, void *pdb_arg, size_t *len_out);
 /* Exposed for tests: why a line's code (srcdef_line_code) is `__LINE__`-sensitive (allocated), or NULL: `__LINE__`,
