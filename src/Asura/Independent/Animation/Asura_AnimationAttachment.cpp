@@ -97,11 +97,11 @@ Asura_AnimationAttachment::Asura_AnimationAttachment(const Asura_AnimationAttach
     m_xMarkerOffsetPos = pxAnimAttach->m_xMarkerOffsetPos;
     m_xMarkerOffsetOrient = pxAnimAttach->m_xMarkerOffsetOrient;
 }
-
 // match: 0x00B94920
 bool Asura_AnimationAttachment::LinkAttachment(Asura_Animation *pxParentAnimation, const char *pszMarkerName, bool bDeleteWhenUnlinked)
 {
     ASURA_ASSERT(pszMarkerName, "");
+
     return LinkAttachment(pxParentAnimation, Asura_GetHashID(pszMarkerName), bDeleteWhenUnlinked);
 }
 // match: 0x00B94A00
@@ -208,31 +208,31 @@ void Asura_AnimationAttachment::UnlinkAttachment()
 void Asura_AnimationAttachment::UnlinkAttachment(bool bAndDelete)
 {
     if (bAndDelete) {
+
         m_uDeleteWhenUnlinked = true;
     }
     UnlinkAttachment();
-} // pdbx: the closing brace's line entry is line 215
-
+}
 // match: 0x00B950C0
 bool Asura_AnimationAttachment::MoveAttachment(Asura_Animation *pxParentAnimation, const char *pszMarkerName, bool bDeleteWhenUnlinked)
 {
     if (IsLinked()) {
+
         UnlinkAttachment();
     }
+
     return LinkAttachment(pxParentAnimation, pszMarkerName, bDeleteWhenUnlinked);
-} // pdbx: the closing brace's line entry is line 225
-
-
+}
 // match: 0x00B951C0
 bool Asura_AnimationAttachment::MoveAttachment(Asura_Animation *pxParentAnimation, unsigned int uMarkerHash, bool bDeleteWhenUnlinked)
 {
     if (IsLinked()) {
+
         UnlinkAttachment();
     }
+
     return LinkAttachment(pxParentAnimation, uMarkerHash, bDeleteWhenUnlinked);
-} // pdbx: the closing brace's line entry is line 235
-
-
+}
 // match: 0x00B95270
 void Asura_AnimationAttachment::SetID(int iID)
 {
@@ -720,10 +720,10 @@ void Asura_AnimationAttachment_Animation::RenderWithCallback(Asura_AnimationAtta
 void Asura_AnimationAttachment_Animation::DebugRenderMarkerPoints()
 {
     if (m_pxAnimation != NULL) {
+
         m_pxAnimation->DebugRenderMarkerPoints(0u);
     }
-} // pdbx: the closing brace's line entry is line 726
-
+}
 
 // match: 0x00B97430
 bool Asura_AnimationAttachment_Animation::GetTightBoundingSphere(Asura_Vector_3 &xCentre, float &fRadius) const
@@ -783,18 +783,18 @@ bool Asura_AnimationAttachment_Animation::GetCoarseBoundingSphere(Asura_Vector_3
 // match: 0x00B97A70
 void Asura_AnimationAttachment_Animation::OnParentVisibilityChanged(bool bInvisible)
 {
-    Asura_AnimationAttachment *pxAttachment;
     Asura_AnimationAttachment::OnParentVisibilityChanged(bInvisible);
+
     if (m_pxAnimation != NULL) {
-        pxAttachment = m_pxAnimation->GetFirstAttachment();
+
+        Asura_AnimationAttachment *pxAttachment = m_pxAnimation->GetFirstAttachment();
         while (pxAttachment != NULL) {
+
             pxAttachment->OnParentVisibilityChanged(bInvisible);
             pxAttachment = pxAttachment->GetNextAttachment();
         }
     }
-} // pdbx: the closing brace's line entry is line 797
-
-
+}
 // match: 0x00B97B20
 bool Asura_AnimationAttachment_Animation::LOSTest(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrient, const Asura_LOS_InputData *pxInput, Asura_LOS_OutputData *pxOutput) const
 {
@@ -831,38 +831,38 @@ void Asura_AnimationAttachment_Animation::SetSkin(unsigned int uSkinID) {
 void Asura_AnimationAttachment_Animation::SetRGB(float fR, float fG, float fB, bool bPropogateToAttachments) {
     m_pxAnimation->SetRGB(fR, fG, fB, bPropogateToAttachments);
 } // pdbx: the closing brace's line entry is line 833
-
 // match: 0x00B97DF0
-bool Asura_AnimationAttachment_Animation::UpdateCachedPosition(const Asura_Hierarchy_Bone_RestFrame *pxBoneData, const Asura_Hierarchy_Skin *pxSkin, bool bWorldRelative) const {
+bool Asura_AnimationAttachment_Animation::UpdateCachedPosition(const Asura_Hierarchy_Bone_RestFrame *pxBoneData, const Asura_Hierarchy_Skin *pxSkin, bool bWorldRelative) const
+{
     if (Asura_AnimationAttachment::UpdateCachedPosition(pxBoneData, pxSkin, bWorldRelative)) {
+
+
         if (m_bUseMovementOffset) {
+
             ApplyAnimationMovementOffset(m_pxAnimation);
         }
+
         Asura_Vector_3 xPos;
         Asura_Matrix_3x3 xMat;
         if (GetWorldRelativePosition(&xPos, &xMat)) {
+
             m_pxAnimation->SetPositionAndOrientation(xPos, xMat);
         }
+
         return true;
     }
     return false;
-} // pdbx: the closing brace's line entry is line 855
-
-
-
-
-
-
+}
 // match: 0x00B97F20
 void Asura_AnimationAttachment_Animation::SetDeleteAnimOnUnlink(bool bDelete)
 {
     m_bShouldDeleteAnimation = bDelete;
+
     if (m_bShouldDeleteAnimation) {
+
         m_uDeleteAttachedObjectWithParent = false;
     }
-} // pdbx: the closing brace's line entry is line 865
-
-
+}
 // match: 0x00B97F90
 void Asura_AnimationAttachment_Animation::SetUseMovementOffset(bool bUseOffset)
 {
@@ -1632,11 +1632,11 @@ Asura_AnimationAttachment_BoneRelative::Asura_AnimationAttachment_BoneRelative(c
 // match: 0x00B9C190
 void Asura_AnimationAttachment_PFX::OnParentVisibilityChanged(bool bInvisible)
 {
-    if (m_uEffectGuid == 0u) {
-        return;
-    }
+    if (m_uEffectGuid == 0u) { return; }
+
     Asura_PFX_System::SetEffectInvisibleByAttachment(m_uEffectGuid, bInvisible);
-} // pdbx: the closing brace's line entry is line 1638
+}
+
 
 
 
@@ -2287,10 +2287,10 @@ void Asura_AnimationAttachment_ContainerData::ChangeState(const Asura_Container_
 void Asura_AnimationAttachment_ContainerData::RegisterShadow(bool bShadowsDisabled, bool bCSMShadowsDisabled)
 {
     if (m_pxClientInstance != NULL) {
+
         m_pxClientInstance->RegisterShadow(bShadowsDisabled, bCSMShadowsDisabled);
     }
-} // pdbx: the closing brace's line entry is line 2293
-
+}
 
 
 
@@ -2320,16 +2320,16 @@ bool Asura_AnimationAttachment_ContainerData::GetTightBoundingSphere(Asura_Vecto
 
     return false;
 }
-
 // match: 0x00B9F300
-bool Asura_AnimationAttachment_ContainerData::GetCoarseBoundingSphere(Asura_Vector_3 &xCentre, float &fRadius) const {
+bool Asura_AnimationAttachment_ContainerData::GetCoarseBoundingSphere(Asura_Vector_3 &xCentre, float &fRadius) const
+{
     if (m_pxClientInstance != NULL) {
+
         return m_pxClientInstance->GetCoarseBoundingSphere(fRadius, xCentre);
     }
+
     return false;
 }
-
-
 
 
 
@@ -2440,25 +2440,25 @@ void Asura_AnimationAttachment_ContainerData::CreateInstance(Asura_AnimationAtta
 void Asura_AnimationAttachment_ContainerData::DestroyInstance(bool bChangingState, Asura_AnimationAttachment *pxThis)
 {
     pxThis->SetCanBeTestedForLOS(false);
-    if (m_pxClientInstance == NULL) {
-        return;
-    }
+    if (m_pxClientInstance == NULL) { return; }
+
+
     UnregisterForExternalMovement();
+
     if (bChangingState) {
+
         PreStateChange();
     }
+
     Asura_Container_System::DestroyClientInstance(m_pxClientInstance);
     m_pxClientInstance = NULL;
+
     if (bChangingState) {
+
         PostStateChange();
     }
+
 }
-
-
-
-
-
-
 
 
 
@@ -2600,32 +2600,32 @@ Asura_AnimationAttachment_ClientContainerInstance::Asura_AnimationAttachment_Cli
     : Asura_AnimationAttachment(pxOther), m_xData(pxOther->m_xData)
 {
     SetCanBeTestedForLOS(false);
-    m_xData.CreateInstance(this);
-} // pdbx: the closing brace's line entry is line 2605
 
+    m_xData.CreateInstance(this);
+}
 // match: 0x00BA0C10
 Asura_AnimationAttachment_ClientContainerInstance::~Asura_AnimationAttachment_ClientContainerInstance()
 {
     m_xData.DestroyInstance(false, this);
 } // pdbx: the closing brace's line entry is line 2610
-
 // match: 0x00BA0C90
-bool Asura_AnimationAttachment_ClientContainerInstance::LinkAttachment(Asura_Animation *pxParentAnimation, unsigned int uMarkerHash, bool bDeleteWhenUnlinked) {
+bool Asura_AnimationAttachment_ClientContainerInstance::LinkAttachment(Asura_Animation *pxParentAnimation, unsigned int uMarkerHash, bool bDeleteWhenUnlinked)
+{
     if (Asura_AnimationAttachment::LinkAttachment(pxParentAnimation, uMarkerHash, bDeleteWhenUnlinked)) {
+
         m_xData.SetDisabled(false, this);
         return true;
     }
+
     return false;
-} // pdbx: the closing brace's line entry is line 2621
-
-
+}
 // match: 0x00BA0D20
 void Asura_AnimationAttachment_ClientContainerInstance::UnlinkAttachment()
 {
     m_xData.SetDisabled(true, this);
-    Asura_AnimationAttachment::UnlinkAttachment();
-} // pdbx: the closing brace's line entry is line 2628
 
+    Asura_AnimationAttachment::UnlinkAttachment();
+}
 
 
 
@@ -2653,17 +2653,17 @@ void Asura_AnimationAttachment_ClientContainerInstance::UnlinkAttachment()
 bool Asura_AnimationAttachment_ClientContainerInstance::UpdateCachedPosition(const Asura_Hierarchy_Bone_RestFrame *pxBoneData, const Asura_Hierarchy_Skin *pxSkin, bool bWorldRelative) const
 {
     if (Asura_AnimationAttachment::UpdateCachedPosition(pxBoneData, pxSkin, bWorldRelative)) {
+
         Asura_Vector_3 xPos;
         Asura_Matrix_3x3 xOri;
         if (GetWorldRelativePosition(&xPos, &xOri)) {
+
             m_xData.OnPositionChange(xPos, xOri);
         }
         return true;
     }
     return false;
-} // pdbx: the closing brace's line entry is line 2666
-
-
+}
 
 
 
@@ -2705,9 +2705,9 @@ Asura_AnimationAttachment *Asura_AnimationAttachment_ClientContainerInstance::Cl
 // match: 0x00BA1440
 void Asura_AnimationAttachment_ClientContainerInstance::DebugRenderMarkerPoints()
 {
-    Asura_Animation *pxAnim;
-    pxAnim = GetAttachedAnimation();
+    Asura_Animation *pxAnim = GetAttachedAnimation();
     if (pxAnim != NULL) {
+
         pxAnim->DebugRenderMarkerPoints(0u);
     }
 }
@@ -2846,12 +2846,13 @@ bool Asura_AnimationAttachment_BoneRelativeClientContainerInstance::LinkAttachme
 
     return false;
 }
-
 // match: 0x00BA2240
-void Asura_AnimationAttachment_BoneRelativeClientContainerInstance::UnlinkAttachment() {
+void Asura_AnimationAttachment_BoneRelativeClientContainerInstance::UnlinkAttachment()
+{
     m_xData.SetDisabled(true, this);
+
     Asura_AnimationAttachment::UnlinkAttachment();
-} // pdbx: the closing brace's line entry is line 2855
+}
 // pdbx: globals the PDB places in Asura_AnimationAttachment.obj (their lines are not recorded):
 //   0x0191EF14  const unsigned int uASURA_MAX_NUM_CONTAINER_INPUTS;
 //   0x0191EF18  const float fASURA_RAGDOLL_ALLOWED_JOINT_SEPERATION_THRESHOLD;
