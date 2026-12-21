@@ -1588,12 +1588,12 @@ void Asura_NetMsg_System::SetNetMsgLodThresholdFromDistance(unsigned int uThresh
     Asura_NetMsg_System::s_afNetMsgLodThresholds[uThreshold] = fDistance * fDistance;
 }
 
-
-
 // match: 0x01054EA0
-// Asura_NetMsg::Asura_NetMsg
 Asura_NetMsg::Asura_NetMsg(unsigned short usMsgID, unsigned short usEntityClassification, unsigned char ucNumFields, unsigned short usDataSize)
-    : m_usMsgID(usMsgID), m_usEntityClassification(usEntityClassification), m_usDataSize(usDataSize), m_ucNumFields(0)
+    : m_usMsgID(usMsgID),
+      m_usEntityClassification(usEntityClassification),
+      m_usDataSize(usDataSize),
+      m_ucNumFields(0)
 {
     ASURA_ASSERT(s_ucMaxFields == 0 && s_uRegistrationBaseOffset == 0, "registration already in progress");
     ASURA_ASSERT(ucNumFields <= uMAX_FIELDID, "too many fields");
