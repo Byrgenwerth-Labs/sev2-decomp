@@ -25,7 +25,7 @@
 #include "Entity/StaticMessages/PhysicalObject/Vehicle/Sniper2_Message_VehicleCantStop.h"
 #include "Entity/StaticMessages/PhysicalObject/Vehicle/Sniper2_Message_VehicleForceLinkToTake.h"
 #include "Entity/StaticMessages/Spawners/Sniper2_Message_Spawn.h"
-
+#include "Blueprint/Asura_Blueprint_System.h"
 
 
 
@@ -1967,75 +1967,75 @@ void Sniper2_Message_GiveWeapon::ReadFromChunkStream(Asura_Chunk_Stream &xStream
 
 
 
+// match: 0x01513AE0
+const Enemy_Description &Enemy_Description::operator=(const Enemy_Description &xOther)
+{
+    Enemy_Description &xThisDescription = *this;
 
+    xThisDescription.m_uEnemyBP = xOther.m_uEnemyBP;
+    xThisDescription.m_uEnemyBPType = xOther.m_uEnemyBPType;
+    xThisDescription.m_uEnemyCount = xOther.m_uEnemyCount;
+    return xThisDescription;
+}
+// match: 0x01513B50
+Asura_Blueprint *Enemy_Description::GetBlueprint() const {
+    Asura_Blueprint *pxBlueprint = Asura_Blueprint_System::GetBlueprintByHashID(m_uEnemyBPType, m_uEnemyBP);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return pxBlueprint;
+}
 // match: 0x01513BC0
 void Sniper2_Message_Incoming_Wave_Description::Initialise(Asura_StaticMessage *pxMessage)
 {
+
     m_uDescriptionCount = 0u;
     m_uWaveCount = 0u;
-    Sniper2_Message_Incoming_Wave_Description::s_pxThis = this;
-} // pdbx: the closing brace's line entry is line 1994
-// pdbx: overlap: the first line entry of Sniper2_Message_Incoming_Wave_Description::WriteToChunkStream is line 1997, but line 1997 is the first free one
 
+    Sniper2_Message_Incoming_Wave_Description::s_pxThis = this;
+}
 // match: 0x01513C20
 void Sniper2_Message_Incoming_Wave_Description::WriteToChunkStream(Asura_Chunk_Stream &xStream, const Asura_StaticMessage *pxStaticMessage) const
 {
-    // pdbx: partial lift (9 of 47 instructions unrecognised)
-    unsigned int u;
     xStream << 2u;
+
     xStream << m_uDescriptionCount;
     xStream << m_uWaveCount;
-    u = 0u;
-    for (; u < m_uDescriptionCount && u != m_uDescriptionCount; u = u + 1) {
-        // unrec +0x0077: mov edx, dword ptr [ecx + eax + 8]
-        // unrec +0x007B: push edx
-        // unrec +0x007F: call 0xb2350c
-        // unrec +0x008D: mov edx, dword ptr [ecx + eax + 0xc]
-        // unrec +0x0091: push edx
-        // unrec +0x0095: call 0xb2350c
-        // unrec +0x00A3: mov edx, dword ptr [ecx + eax + 0x10]
-        // unrec +0x00A7: push edx
-        // unrec +0x00AB: call 0xb2350c
+
+    for (unsigned int u = 0; u < m_uDescriptionCount && m_axEnemyDescriptionList != NULL; ++u) {
+
+        xStream << m_axEnemyDescriptionList[u].m_uEnemyBP;
+        xStream << m_axEnemyDescriptionList[u].m_uEnemyBPType;
+        xStream << m_axEnemyDescriptionList[u].m_uEnemyCount;
     }
-} // pdbx: the closing brace's line entry is line 2009
-// pdbx: overlap: the first line entry of Sniper2_Message_Incoming_Wave_Description::ReadFromChunkStream is line 2012, but line 2020 is the first free one
+}
+// match: 0x01513D20
+void Sniper2_Message_Incoming_Wave_Description::ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_StaticMessage *pxStaticMessage)
+{
+    unsigned int uVersion;
+    xStream >> uVersion;
+
+    xStream >> m_uDescriptionCount;
+    if (uVersion >= 1) {
+
+        xStream >> m_uWaveCount;
+    }
+
+
+    for (unsigned int u = 0; u < m_uDescriptionCount; ++u) {
+
+        xStream >> m_axEnemyDescriptionList[u].m_uEnemyBP;
+        xStream >> m_axEnemyDescriptionList[u].m_uEnemyBPType;
+        xStream >> m_axEnemyDescriptionList[u].m_uEnemyCount;
+    }
+    if (uVersion < 2) {
 
 
 
+        const unsigned int uAmountToSkip = (uMAX_ENEMY_TYPES_PER_WAVE - m_uDescriptionCount) * sizeof(Enemy_Description) + 60;
+        xStream.SkipPadding(uAmountToSkip);
+    }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+}
 
 
 
