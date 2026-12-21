@@ -11,7 +11,7 @@
 #include "Physics/Asura_Physics_Object.h"
 #include "SpecialFX/Asura_Corona_System.h"
 #include "SpecialFX/Asura_Lightshaft.h"
-#include "SpecialFX/Pfx/Asura_PFX_Effect.h"
+
 #include "Volume/Asura_VolumeGroup.h"
 
 class ApplyForceMsg_ImpulseData;
@@ -949,13 +949,4 @@ private:
     /* 0x0008 */ bool m_bIgnore;
 };
 
-// guess: Asura_PFX_Effect_PostCreateFunctor_Container: out-of-line functions in Asura_ClientContainerInstance.cpp (2)
-// pdbx: 0x1F1EB, 12 bytes, vtable 0x0195BD10
-class Asura_PFX_Effect_PostCreateFunctor_Container : public Asura_PFX_Effect_PostCreateFunctor {
-public:
-    Asura_PFX_Effect_PostCreateFunctor_Container(const Asura_Entity_PFX_Effect_Data &xData, unsigned int uOwnerGuid);
-    virtual void PostCreate(Asura_PFX_Effect *pxEffect);
-private:
-    /* 0x0004 */ const Asura_Entity_PFX_Effect_Data &m_xData;
-    /* 0x0008 */ unsigned int m_uOwnerGuid;
-};
+// Asura_PFX_Effect_PostCreateFunctor_Container (pdbx 0x1F1EB) is defined in Asura_ClientContainerInstance.cpp (L5741): its 34 readers do not all read asura_pfx_effect.h.
