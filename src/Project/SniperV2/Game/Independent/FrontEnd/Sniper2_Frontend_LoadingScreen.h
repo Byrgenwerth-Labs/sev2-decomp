@@ -1,22 +1,16 @@
 #pragma once
 
+#include "Actor/Sniper2_Actor_Map.h"
 #include "Core/Sniper2_Settings.h"
 
 class Asura_Chunk_Stream;
 template <typename T> class Asura_Collection_Vector;
 class Asura_Vector_3;
-struct Sniper2_LoadingScreen_ObjectiveInfo;
 struct Sniper2_LoadingScreen_StartPoint;
 
 // pdbx: 0x24BAF, 1 bytes
 class Sniper2_FrontEnd_LoadingScreen {
 public:
-    struct Sniper2_LoadingScreen_ObjectiveInfo {
-        /* 0x0000 */ unsigned int m_uObjectiveNumber;
-        /* 0x0004 */ unsigned int m_uTextPage;
-        /* 0x0008 */ unsigned int m_uTextID;
-        /* 0x000C */ unsigned int m_uTargetValue;
-    };
     static void AddConsoleCmds();
     static void AddConsoleVars();
     static bool Cmd_OnInit(int iValue, bool bInterrogate, bool bHelp);

@@ -328,3 +328,21 @@ protected:
 
 template <typename T1, typename T2>
 Asura_ResizingMempool Asura_AStarSearch<T1, T2>::s_xAStarNodeMempool(341, 24, __FILE__, __LINE__);
+
+template <typename T1, typename T2>
+inline void Asura_AStarSearch<T1, T2>::ShutdownSearch()
+{
+    m_xOpenList.Clear();
+
+    for (AllNodesIterator xIter = m_xNodeCollection.BeginIteration(); xIter.IsIterating(); xIter.Next()) {
+
+        DestroyAStarNode(xIter.GetData());
+    }
+    m_xNodeCollection.Clear();
+}
+
+template <typename T1, typename T2>
+inline void Asura_AStarSearch<T1, T2>::DestroyAStarNode(AStarNode *pxAStarNode)
+{
+    s_xAStarNodeMempool.Deallocate(pxAStarNode);
+}

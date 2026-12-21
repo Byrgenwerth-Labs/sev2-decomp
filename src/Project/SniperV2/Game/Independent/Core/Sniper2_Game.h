@@ -67,12 +67,12 @@ public:
     static bool IsRestarting() { return s_eState == SNIPER2_GAMESTATE_RESETTING; }
     static bool IsRestartFromCheckpoint();
     static bool IsContinueToNextLevel();
-    static bool IsContinuingFromCheckpoint();
-    static unsigned int GetNumberOfObjectivesToDisplayInLoadingScreen();
-    static unsigned int GetNumberOfCompletedObjectivesInLoadingScreen();
-    static void SetNumberOfObjectivesToDisplayInLoadingScreen(unsigned int uNumberToDisplay);
-    static void SetNumberOfCompletedObjectivesInLoadingScreen(unsigned int uNumberOfCompleted);
-    static Asura_Collection_Vector<Sniper2_LoadingScreen_StartPoint> &GetPlayerCheckpointInfo();
+    static bool IsContinuingFromCheckpoint() { return s_bContinueFromCheckPoint; }
+    static unsigned int GetNumberOfObjectivesToDisplayInLoadingScreen() { return s_uNumObjectiveToDisplay; }
+    static unsigned int GetNumberOfCompletedObjectivesInLoadingScreen() { return s_uNumCompletedObjectives; }
+    static void SetNumberOfObjectivesToDisplayInLoadingScreen(unsigned int uNumberToDisplay) { s_uNumObjectiveToDisplay = uNumberToDisplay; }
+    static void SetNumberOfCompletedObjectivesInLoadingScreen(unsigned int uNumberOfCompleted) { s_uNumCompletedObjectives = uNumberOfCompleted; }
+    static Asura_Collection_Vector<Sniper2_LoadingScreen_StartPoint> &GetPlayerCheckpointInfo() { return s_xPlayerCheckpointData; }
     static void WritePlayerCheckpointInfoToStream(Asura_Chunk_Stream &xStream);
     static void ReadPlayerCheckpointInfoFromStream(Asura_Chunk_Stream &xStream);
     static void UpdateObjectiveAndPlayerInfoForCheckpointSave();

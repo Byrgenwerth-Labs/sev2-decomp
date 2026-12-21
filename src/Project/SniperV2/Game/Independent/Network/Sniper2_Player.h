@@ -78,7 +78,7 @@ public:
     static void Platform_PostRenderAwarenessMeter();
     static void RenderPlayerCoordinates();
     void RenderAimingAid() const;
-    static void ConfirmLoadout();
+    static void ConfirmLoadout() { s_bConfirmedLoadout = true; }
     static bool ConfirmedLoadout();
 protected:
     static bool Cmd_ListRespawnTimeSeconds(unsigned int uIndex, bool bInterrogate, bool bHelp);

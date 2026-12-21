@@ -31,7 +31,7 @@ public:
     static void DoRender();
     static void InitialiseLoadingScreenObjectiveDots(const Sniper2_LoadingScreen_ObjectiveInfo &xObjective);
     static void InitialiseLoadingScreenPlayerPositionDots(const Asura_Collection_Vector<Sniper2_LoadingScreen_StartPoint> &xStartPoints);
-    static void SetMenuPageID(GUIMENU_ID uMenuPageID);
+    static void SetMenuPageID(GUIMENU_ID uMenuPageID) { if (s_pxMap != NULL) { s_pxMap->m_uMenuPageID = uMenuPageID; } }
 private:
     Sniper2_Actor_Map();
     ~Sniper2_Actor_Map();
