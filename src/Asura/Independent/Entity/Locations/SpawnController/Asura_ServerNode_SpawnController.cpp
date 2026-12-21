@@ -598,20 +598,31 @@ void Asura_ServerNode_SpawnController::ReadFromChunkStream(Asura_Chunk_Stream &x
 {
     unsigned int uVersion;
     xStream >> uVersion;
+
     PARENT::ReadFromChunkStream(xStream);
-    if (uVersion <= uCURRENT_CHUNK_VERSION) {
-        if (uVersion <= 2u) {
+
+    if (uVersion <= uCURRENT_CHUNK_VERSION)
+    {
+        if (uVersion <= 2u)
+        {
+
             xStream >> m_iMaxInPlay;
             xStream >> m_iMaxToSpawn;
             xStream >> m_iNumSpawnInWave;
             xStream >> m_fSpawnPeriodMin;
             xStream >> m_fSpawnPeriodMax;
+
+
             m_fSpawnPeriodMin = Asura_Maths::ClampToRange(m_fSpawnPeriodMin, 0.0f, m_fSpawnPeriodMax);
             m_fSpawnPeriodMax = Asura_Maths::ClampToRange(m_fSpawnPeriodMax, m_fSpawnPeriodMin, LargeFloat);
+
+
             xStream >> m_uNumSpawnTypes;
-            if (m_uNumSpawnTypes > 0u) {
+            if (m_uNumSpawnTypes > 0u)
+            {
                 m_ppxSpawnTypes = CreateSpawnTypeCollective(m_uNumSpawnTypes);
-                for (unsigned int u = 0u; u < m_uNumSpawnTypes; u++) {
+                for (unsigned int u = 0u; u < m_uNumSpawnTypes; u++)
+                {
                     m_ppxSpawnTypes[u] = CreateSpawnTypeEntry();
                     xStream >> m_ppxSpawnTypes[u]->m_uBPHashID;
                     xStream >> m_ppxSpawnTypes[u]->m_uBPTypeHashID;
@@ -621,10 +632,14 @@ void Asura_ServerNode_SpawnController::ReadFromChunkStream(Asura_Chunk_Stream &x
             int iTypeScheme = ASURA_SPAWN_SCHEME_RANDOM;
             xStream >> iTypeScheme;
             CreateSpawnTypeSchemeFunctor(iTypeScheme);
+
+
             xStream >> m_uNumSpawnPoints;
-            if (m_uNumSpawnPoints > 0u) {
+            if (m_uNumSpawnPoints > 0u)
+            {
                 m_pxSpawnPoints = new SpawnPointWeightAndScore[m_uNumSpawnPoints];
-                for (unsigned int u = 0u; u < m_uNumSpawnPoints; u++) {
+                for (unsigned int u = 0u; u < m_uNumSpawnPoints; u++)
+                {
                     xStream >> m_pxSpawnPoints[u].m_uSpawnerGuid;
                     xStream >> m_pxSpawnPoints[u].m_fWeight;
                     xStream >> m_pxSpawnPoints[u].m_fScore;
@@ -633,153 +648,138 @@ void Asura_ServerNode_SpawnController::ReadFromChunkStream(Asura_Chunk_Stream &x
             int iPointScheme = ASURA_SPAWN_SCHEME_RANDOM;
             xStream >> iPointScheme;
             CreateSpawnPointSchemeFunctor(iPointScheme);
+
             xStream >> m_fMaxDistanceFromPlayer;
             xStream >> m_fMinDistanceFromPlayer;
             Asura_ReadFromStream_Bitfield_Wrapper<unsigned int> xBitfieldWrapper(m_uSpawnControllerFlags);
             xStream >> xBitfieldWrapper;
+
             xStream >> m_fSpawnTimer;
-            if (uVersion >= 1u) {
+
+
+            if (uVersion >= 1u)
+            {
                 xStream >> m_iInPlayCount;
                 xStream >> m_iTotalSpawnedCount;
             }
-            if (uVersion >= 2u) {
+
+
+            if (uVersion >= 2u)
+            {
+
+
                 int iDummy;
                 xStream >> iDummy;
+
                 ReallocateSpawneeArray(m_iInPlayCount);
-                for (int i = 0; i < m_iInPlayCount; i++) {
+                for (int i = 0; i < m_iInPlayCount; i++)
+                {
                     xStream >> m_pxInPlayGuids[i];
                 }
             }
-        } else if (uVersion >= 3u) {
-            xStream >> m_iMaxInPlay;
-            xStream >> m_iMaxToSpawn;
-            xStream >> m_iNumSpawnInWave;
-            xStream >> m_fSpawnPeriodMin;
-            xStream >> m_fSpawnPeriodMax;
-            m_fSpawnPeriodMin = Asura_Maths::ClampToRange(m_fSpawnPeriodMin, 0.0f, m_fSpawnPeriodMax);
-            m_fSpawnPeriodMax = Asura_Maths::ClampToRange(m_fSpawnPeriodMax, m_fSpawnPeriodMin, LargeFloat);
-            xStream >> m_uNumSpawnTypes;
-            if (m_uNumSpawnTypes > 0u) {
-                m_ppxSpawnTypes = CreateSpawnTypeCollective(m_uNumSpawnTypes);
-                for (unsigned int u = 0u; u < m_uNumSpawnTypes; u++) {
-                    m_ppxSpawnTypes[u] = CreateSpawnTypeEntry();
-                    m_ppxSpawnTypes[u]->ReadFromChunkStream(xStream);
+        } else
+
+
+            if (uVersion >= 3u)
+            {
+
+                xStream >> m_iMaxInPlay;
+                xStream >> m_iMaxToSpawn;
+                xStream >> m_iNumSpawnInWave;
+                xStream >> m_fSpawnPeriodMin;
+                xStream >> m_fSpawnPeriodMax;
+
+
+                m_fSpawnPeriodMin = Asura_Maths::ClampToRange(m_fSpawnPeriodMin, 0.0f, m_fSpawnPeriodMax);
+                m_fSpawnPeriodMax = Asura_Maths::ClampToRange(m_fSpawnPeriodMax, m_fSpawnPeriodMin, LargeFloat);
+
+
+                xStream >> m_uNumSpawnTypes;
+                if (m_uNumSpawnTypes > 0u)
+                {
+                    m_ppxSpawnTypes = CreateSpawnTypeCollective(m_uNumSpawnTypes);
+                    for (unsigned int u = 0u; u < m_uNumSpawnTypes; u++)
+                    {
+                        m_ppxSpawnTypes[u] = CreateSpawnTypeEntry();
+                        m_ppxSpawnTypes[u]->ReadFromChunkStream(xStream);
+                    }
+                }
+                int iTypeScheme = ASURA_SPAWN_SCHEME_RANDOM;
+                xStream >> iTypeScheme;
+                CreateSpawnTypeSchemeFunctor(iTypeScheme);
+
+
+                xStream >> m_uNumSpawnPoints;
+                if (m_uNumSpawnPoints > 0u)
+                {
+                    m_pxSpawnPoints = new SpawnPointWeightAndScore[m_uNumSpawnPoints];
+                    for (unsigned int u = 0u; u < m_uNumSpawnPoints; u++)
+                    {
+                        xStream >> m_pxSpawnPoints[u].m_uSpawnerGuid;
+                        xStream >> m_pxSpawnPoints[u].m_fWeight;
+                        xStream >> m_pxSpawnPoints[u].m_fScore;
+                    }
+                }
+                int iPointScheme = ASURA_SPAWN_SCHEME_RANDOM;
+                xStream >> iPointScheme;
+                CreateSpawnPointSchemeFunctor(iPointScheme);
+
+                xStream >> m_fMaxDistanceFromPlayer;
+                xStream >> m_fMinDistanceFromPlayer;
+                Asura_ReadFromStream_Bitfield_Wrapper<unsigned int> xBitfieldWrapper(m_uSpawnControllerFlags);
+                xStream >> xBitfieldWrapper;
+
+                xStream >> m_fSpawnTimer;
+
+
+                if (uVersion >= 1u)
+                {
+                    xStream >> m_iInPlayCount;
+                    xStream >> m_iTotalSpawnedCount;
+                }
+
+
+                if (uVersion >= 6u)
+                {
+                    xStream >> m_iTotalSpawnedDeadCount;
+                }
+
+
+                if (uVersion >= 2u)
+                {
+
+
+                    if (uVersion <= 3u)
+                    {
+                        int iDummy;
+                        xStream >> iDummy;
+                    }
+
+                    ReallocateSpawneeArray(m_iInPlayCount);
+
+                    for (int i = 0; i < m_iInPlayCount; i++)
+                    {
+                        xStream >> m_pxInPlayGuids[i];
+                    }
                 }
             }
-            int iTypeScheme = ASURA_SPAWN_SCHEME_RANDOM;
-            xStream >> iTypeScheme;
-            CreateSpawnTypeSchemeFunctor(iTypeScheme);
-            xStream >> m_uNumSpawnPoints;
-            if (m_uNumSpawnPoints > 0u) {
-                m_pxSpawnPoints = new SpawnPointWeightAndScore[m_uNumSpawnPoints];
-                for (unsigned int u = 0u; u < m_uNumSpawnPoints; u++) {
-                    xStream >> m_pxSpawnPoints[u].m_uSpawnerGuid;
-                    xStream >> m_pxSpawnPoints[u].m_fWeight;
-                    xStream >> m_pxSpawnPoints[u].m_fScore;
-                }
-            }
-            int iPointScheme = ASURA_SPAWN_SCHEME_RANDOM;
-            xStream >> iPointScheme;
-            CreateSpawnPointSchemeFunctor(iPointScheme);
-            xStream >> m_fMaxDistanceFromPlayer;
-            xStream >> m_fMinDistanceFromPlayer;
-            Asura_ReadFromStream_Bitfield_Wrapper<unsigned int> xBitfieldWrapper(m_uSpawnControllerFlags);
-            xStream >> xBitfieldWrapper;
-            xStream >> m_fSpawnTimer;
-            if (uVersion >= 1u) {
-                xStream >> m_iInPlayCount;
-                xStream >> m_iTotalSpawnedCount;
-            }
-            if (uVersion >= 6u) {
-                xStream >> m_iTotalSpawnedDeadCount;
-            }
-            if (uVersion >= 2u) {
-                if (uVersion <= 3u) {
-                    int iDummy;
-                    xStream >> iDummy;
-                }
-                ReallocateSpawneeArray(m_iInPlayCount);
-                for (int i = 0; i < m_iInPlayCount; i++) {
-                    xStream >> m_pxInPlayGuids[i];
-                }
-            }
-        }
-        if (uVersion <= 4u) {
+
+
+        if (uVersion <= 4u)
+        {
             m_fSpawnTimer = 0.0f;
         }
-    } else {
+    }
+    else
+    {
         ASURA_ASSERTF(false, "Asura_ServerNode_SpawnController::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
     }
-    if (m_bInManualMode) {
+
+    if (m_bInManualMode)
+    {
         SetNeverUpdates(true);
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00DFBD90
 Asura_Entity *Asura_ServerNode_SpawnController::Create(const unsigned int uGuid)
 {
