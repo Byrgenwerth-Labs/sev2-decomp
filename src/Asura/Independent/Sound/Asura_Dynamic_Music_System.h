@@ -49,8 +49,8 @@ public:
         QUANT_BAR = 1,
         QUANT_BEAT = 2,
     };
-    Asura_Dynamic_Music_TrackData() { SetDefaults(); }
-    ~Asura_Dynamic_Music_TrackData() {}
+
+
     /* 0x0000 */ Asura_String m_xName;
     /* 0x000C */ Asura_String m_axLayerFiles[3];
     /* 0x0030 */ float m_fBodyOffset;
@@ -67,12 +67,8 @@ public:
     /* 0x0064 */ Asura_Dynamic_Music_TrackData::QUANTISATION m_eQuantiseOutroOffset;
     /* 0x0068 */ bool m_bMicroCrossFade;
     /* 0x006C */ unsigned int m_uMixerChannel;
-    void SetDefaults();
     Asura_Dynamic_Music_TrackData &operator=(const Asura_Dynamic_Music_TrackData &);
     void WriteToChunkStream(Asura_Chunk_Stream &) const;
-    float GetBarDuration() const;
-    float RoundTimeToBars(float);
-    float RoundTimeUpToBars(float);
 
 
 
@@ -236,6 +232,8 @@ public:
 
 
 
+    Asura_Dynamic_Music_TrackData() { SetDefaults(); }
+    ~Asura_Dynamic_Music_TrackData() {}
 
 
 
@@ -266,36 +264,38 @@ public:
 
 
 
+    void SetDefaults()
+    {
+        m_xName = "";
+        for (int i = 0; i < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; i++) {
 
+            m_axLayerFiles[i] = "";
+            m_afLayerVolumes[i] = 1.0f;
 
 
 
 
+        }
 
+        m_fBodyOffset = 0.0f;
+        m_fOutroOffset = 0.0f;
 
+        m_fTrackStart = 0.0f;
+        m_fTrackEnd = 0.0f;
 
+        m_fVolume = 1.0f;
+        m_fBPM = 60.0f;
+        m_iBeatsPerBar = 4;
 
+        m_eQuantiseTrackStart = QUANT_NONE;
+        m_eQuantiseTrackEnd = QUANT_NONE;
+        m_eQuantiseBodyOffset = QUANT_NONE;
+        m_eQuantiseOutroOffset = QUANT_NONE;
 
+        m_bMicroCrossFade = true;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        m_uMixerChannel = 0xB39A6962u;
+    }
 
 
 
@@ -413,6 +413,102 @@ public:
             xHelper.Read(11u, m_afLayerVolumes[i], 1.0f);
         }
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    float GetBarDuration() const
+    {
+        if (m_fBPM == 0.0f) {
+
+            return 0.0f;
+        }
+        return (60.0f / m_fBPM) * m_iBeatsPerBar;
+    }
+
+    float RoundTimeToBars(float fTime)
+    {
+
+
+        const float fBarDuration = GetBarDuration();
+
+
+
+        const float fOffsetBase = -m_fBodyOffset + (fBarDuration * 1000.0f);
+
+        fTime += fOffsetBase;
+        fTime += fBarDuration * 0.5f;
+
+        const int iNumBars = (int)(fTime / fBarDuration);
+        const float fRemainder = fTime - (iNumBars * fBarDuration);
+        fTime -= fRemainder;
+
+        return fTime - fOffsetBase;
+    }
+
+    float RoundTimeUpToBars(float fTime)
+    {
+
+
+        return RoundTimeToBars(fTime + (GetBarDuration() * 0.5f));
+    }
 };
 
 // pdbx: 0x148CA, 1 bytes
@@ -420,8 +516,24 @@ class Asura_Dynamic_Music_System {
     friend class Asura_Chunk_DynamicMusic;
     friend class Asura_Chunk_DynamicMusic_Common;
 public:
+    enum TrackParts {
+        TRACK_PART_INTRO = 0,
+        TRACK_PART_BODY = 1,
+        TRACK_PART_OUTRO = 2,
+    };
+    enum {
+        DYNAMIC_MUSIC_LOADSAVE_STATE_VERSION = 4,
+    };
+    enum ActiveTracks {
+        ACTIVE_TRACK_PRIMARY = 0,
+        ACTIVE_TRACK_SECONDARY = 1,
+        NUM_ACTIVE_TRACKS = 2,
+    };
     enum ResumeState {
-        RESUME_NONE = 0,
+        RESUME_STATE_NONE = 0,
+        RESUME_STATE_LOADING = 1,
+        RESUME_STATE_CREATING = 2,
+        RESUME_STATE_PREPARING = 3,
     };
     Asura_Dynamic_Music_System();
     ~Asura_Dynamic_Music_System();
