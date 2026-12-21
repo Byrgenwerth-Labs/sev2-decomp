@@ -41,7 +41,7 @@
 // vtable: 0x01935744
 class Asura_CollectionHelper_Allocation {
 public:
-    virtual ~Asura_CollectionHelper_Allocation();
+    virtual ~Asura_CollectionHelper_Allocation() {}
     // match: 0x00B87090
     // Asura_DLC_Asset_TypeInfo node instantiation.
     template<class T>
