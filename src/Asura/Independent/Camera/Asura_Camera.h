@@ -584,3 +584,24 @@ inline bool Asura_Camera::IsSphereInFrustum(const Asura_Vector_3 &xCentre, const
 
     return false;
 }
+
+// match: 0x0176CBF0
+inline void Asura_Camera::GetRightVector(Asura_Vector_3 &xRightVec, bool bIgnoreUp)
+{
+    static unsigned char ucIgnore;
+    if (bIgnoreUp) {
+        xRightVec.x = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e11;
+        xRightVec.y = 0.0f;
+        xRightVec.z = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e31;
+
+
+
+        ASURA_ASSERT(false == xRightVec.ApproximatelyEquals( Asura_Vector_3( 0.0f, 0.0f, 0.0f ) ), "(RMS) Error - Camera right vector was straight up!");
+
+        return;
+    }
+    xRightVec.x = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e11;
+    xRightVec.y = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e21;
+    xRightVec.z = Asura_Camera::s_pxCurrentCamera->m_xOrientation.e31;
+
+}

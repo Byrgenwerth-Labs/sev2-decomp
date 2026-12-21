@@ -53,8 +53,8 @@ static bool dvs_bSniper2_CameraDebug = false; // data: 0x01E681CC
 
 
 // data: 0x01E681E4
-Asura_Vector_3 g_xOffsetScaleADS(0.1f, 0.0f, 0.1f);
-Asura_Vector_3 g_xOffsetScaleThirdPerson(0.5f, 0.0f, 0.5f); // data: 0x01E681F0
+static Asura_Vector_3 g_xOffsetScaleADS(0.1f, 0.0f, 0.1f);
+static Asura_Vector_3 g_xOffsetScaleThirdPerson(0.5f, 0.0f, 0.5f); // data: 0x01E681F0
 
 
 
@@ -595,24 +595,20 @@ Sniper2_Actor_Camera::~Sniper2_Actor_Camera()
 // Sniper2_Actor_Camera::SetCurrentMode
 void Sniper2_Actor_Camera::SetCurrentMode(Sniper2_Actor_Camera::Camera_Mode eMode, bool bUseTransition)
 {
-    Sniper2_ClientEntity_Actor *pxOwnerActor;
     if (m_eCurrentMode != eMode) {
+
         m_ePreviousMode = m_eCurrentMode;
         m_eCurrentMode = eMode;
-        pxOwnerActor = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
-        if (m_ePreviousMode == THIRD_PERSON_CAM) {
-            if (m_eCurrentMode != THROW_CAM) {
-                if (m_ePreviousMode == THROW_CAM && m_eCurrentMode == THIRD_PERSON_CAM) {
-                    if (pxOwnerActor != NULL) {
-                        if (pxOwnerActor->IsPlayerThrowingGrenadeFromCover()) {
-                            InitialiseTransition(bUseTransition);
-                        }
-                    }
-                }
-            }
+        Sniper2_ClientEntity_Actor *pxOwnerActor = Sniper2_ClientEntity_Actor::FindEntity(m_uOwnerGuid);
+
+
+
+        if (!((m_ePreviousMode == THIRD_PERSON_CAM && m_eCurrentMode == THROW_CAM) || (m_ePreviousMode == THROW_CAM && m_eCurrentMode == THIRD_PERSON_CAM)) ||
+            (pxOwnerActor != NULL && pxOwnerActor->IsPlayerThrowingGrenadeFromCover())) {
+            InitialiseTransition(bUseTransition);
         }
     }
-} // pdbx: the closing brace's line entry is line 602
+}
 // pdbx: overlap: the first line entry of Sniper2_Actor_Camera::SetCameraEuler is line 605, but line 615 is the first free one
 // match: 0x01766620
 // Sniper2_Actor_Camera::SetCameraEuler

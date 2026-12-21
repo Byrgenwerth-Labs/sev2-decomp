@@ -89,7 +89,8 @@ public:
     bool CheckUseCrate(const Asura_Vector_3 &xMoveDir);
     void CheckTurret();
     void DismountTurret();
-    bool IsSideEmergePossible() const;
+    // match: 0x017699B0
+    bool IsSideEmergePossible() const { return m_bIsSideEmergePossible; }
     bool IsMovePending();
     void ClearMovePendingInfo();
     Sniper2_CoverState GetNewCoverFaceState(bool bLeftInput, bool bRightInput, bool bStationary);

@@ -321,7 +321,8 @@ public:
     Sniper2_Actor_PhysicsObjectHandler *GetControllingPhysicsObjectHandler();
     const Sniper2_Actor_PhysicsObjectHandler *GetControllingPhysicsObjectHandler() const;
     Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler();
-    const Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler() const;
+    // match: 0x0176D5A0
+    const Sniper2_Actor_PhysicsObjectHandler *GetPhysicsObjectHandler() const { return m_pxPhysicsObjectHandler; }
     virtual Sniper2_Vertebrate_AnimationHandler *GetAnimationHandler();
     virtual const Sniper2_Vertebrate_AnimationHandler *GetAnimationHandler() const;
     virtual Sniper2_Actor_Camera *GetActorCamera(); // vtable +0x108
