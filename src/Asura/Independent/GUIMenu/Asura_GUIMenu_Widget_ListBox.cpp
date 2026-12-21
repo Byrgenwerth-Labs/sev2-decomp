@@ -2741,69 +2741,240 @@ void Asura_GUIMenu_Widget_ListBox::FixForScrollbar()
     }
 }
 
+// match: 0x00FD9F10
+void Asura_GUIMenu_Widget_ListBox::ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion) {
+    float fWidth = 0.0f;
+    float fHeight = 0.0f;
+    unsigned int uMaxAllowed;
 
+    PARENT::ReadFromChunkStream(xStream, pxParentObject, 0xFFFFFFFF);
 
+    ReadAllChildObjects(xStream, this);
 
 
+    if (uChunkVersion < 6)
+    {
+        xStream >> fWidth;
+        xStream >> fHeight;
+    }
+    xStream >> uMaxAllowed;
+    if (uChunkVersion >= 19)
+    {
+        xStream >> m_fListEntrySpacing;
+    }
+    else
+    {
+        xStream.Skip(4);
+    }
 
+    m_xCommandManager.ReadFromChunkStream(xStream);
 
+    unsigned int uNumTemplates = 0;
 
+    DeallocateEntryTemplates();
 
+    if (uChunkVersion < 19)
+    {
+        uNumTemplates = 1;
 
+        m_xEntryTemplates.Reserve(1);
+        m_xEntryTemplates.PushBack(new Asura_GUIMenu_Widget_ListBoxEntry);
+        unsigned int uJunkType = 0;
+        unsigned int uTemplateVersion = m_xEntryTemplates[0]->ReadLocalChunkHeader(xStream, uJunkType);
+        ASURA_ASSERT((uJunkType == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_LISTBOXENTRY), "Entry template is incorrect type!");
+        m_xEntryTemplates[0]->SetParentListBox(this);
+        m_xEntryTemplates[0]->ReadFromChunkStream(xStream, NULL, uTemplateVersion);
+    }
+    else
+    {
+        xStream >> uNumTemplates;
 
+        m_xEntryTemplates.Reserve(uNumTemplates);
 
+        for (unsigned int uTemplate = 0; uTemplate < uNumTemplates; ++uTemplate)
+        {
+            m_xEntryTemplates.PushBack(new Asura_GUIMenu_Widget_ListBoxEntry);
 
+            unsigned int uJunkType = 0;
+            unsigned int uTemplateVersion = m_xEntryTemplates[uTemplate]->ReadLocalChunkHeader(xStream, uJunkType);
+            ASURA_ASSERT((uJunkType == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_LISTBOXENTRY), "Entry template is incorrect type!");
+            m_xEntryTemplates[uTemplate]->SetParentListBox(this);
+            m_xEntryTemplates[uTemplate]->ReadFromChunkStream(xStream, NULL, uTemplateVersion);
+        }
+    }
 
 
+    ASURA_ASSERT(uChunkVersion >= 11, "Chunk version for guimenu list box is too old");
 
 
+    unsigned int uFunctionCountToRead;
+    xStream >> uFunctionCountToRead;
 
+    for (unsigned int u = 0; u < uFunctionCountToRead; ++u)
+    {
 
 
+        unsigned int uID;
+        xStream >> uID;
 
 
+        Asura_GUIMenu_ConsoleCmd *pxPopFunc = m_xPopulationFunctionTree.GetDataByHash(uID);
+        if (pxPopFunc)
+        {
+            pxPopFunc->ReadFromChunkStream(xStream);
+        }
+        else
+        {
 
+            ASURA_ASSERTF(pxPopFunc, "Failed to find population function for item with ID 0x%x\nPopulation function data for this item will be lost!", uID);
 
 
 
 
 
+            Asura_GUIMenu_ConsoleCmd xDummy;
+            xDummy.ReadFromChunkStream(xStream);
+        }
+    }
 
+    for (unsigned int u = 0; u < uFunctionCountToRead; ++u)
+    {
 
 
+        unsigned int uID;
+        xStream >> uID;
 
 
+        Asura_GUIMenu_ConsoleCmd *pxVisFunc = m_xVisibilityFunctionTree.GetDataByHash(uID);
 
+        if (pxVisFunc)
+        {
+            pxVisFunc->ReadFromChunkStream(xStream);
+        }
+        else
+        {
 
+            ASURA_ASSERTF(0, "Failed to find visibility function for item with ID 0x%x\nVisibility function data for this item will be lost!", uID);
 
 
 
 
 
+            Asura_GUIMenu_ConsoleCmd xDummy;
+            xDummy.ReadFromChunkStream(xStream);
+        }
+    }
 
+    xStream >> m_fInitialRepeatDelay;
+    xStream >> m_fSecondaryRepeatDelay;
 
+    if (uChunkVersion >= 3 && uChunkVersion <= 11)
+    {
+        bool bLoop;
+        xStream >> bLoop;
+        m_bLoopSelection = bLoop;
+    }
+    else if (uChunkVersion >= 12)
+    {
+        Asura_ReadFromStream_Bitfield_Wrapper<unsigned int> xFlags(m_uListBoxFlags);
+        xStream >> xFlags;
+    }
 
+    if (uChunkVersion < 16)
+    {
 
 
+        m_bUpdateEveryFrame = true;
+    }
 
+    if (uChunkVersion >= 17)
+    {
+        if (uChunkVersion < 19)
+        {
+            xStream.Skip(4);
+        }
+    }
 
+    if (uChunkVersion >= 5)
+    {
+        unsigned int uHashDecID;
+        unsigned int uHashIncID;
+        unsigned int uScrHash;
+        Asura_GUIMenu_Root *pxTempRoot;
+        xStream >> uHashDecID;
+        xStream >> uHashIncID;
+        xStream >> uScrHash;
 
+        pxTempRoot = FindContainerItemByID(uHashDecID);
+        SetDecImage(static_cast<Asura_GUIMenu_Element_Image *>(pxTempRoot));
 
+        pxTempRoot = FindContainerItemByID(uHashIncID);
+        SetIncImage(static_cast<Asura_GUIMenu_Element_Image *>(pxTempRoot));
 
+        pxTempRoot = FindContainerItemByID(uScrHash);
+        if (!pxTempRoot || pxTempRoot->GetType() == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_PATH)
+        {
+            SetScrollBar(static_cast<Asura_GUIMenu_Element_Path *>(pxTempRoot));
+        }
+    }
 
 
+    if (uChunkVersion < 6)
+    {
+        m_xUnscaledLocalBounds.MaxX = fWidth + m_xUnscaledLocalBounds.MinX;
+        m_xUnscaledLocalBounds.MaxY = fHeight + m_xUnscaledLocalBounds.MinY;
+    }
 
+    if (uChunkVersion >= 7)
+    {
+        xStream >> m_xOffsetVector;
+    }
 
+    if (uChunkVersion >= 13)
+    {
+        xStream >> m_xEntryDisplayAreaPaddingPixels;
+        xStream >> m_xListDisplayAreaPaddingPixels;
+    }
 
+    if (uChunkVersion >= 8)
+    {
+        xStream >> m_xFlashColour;
 
+        xStream >> m_fFlashTimerStartVal;
+    }
 
+    if (uChunkVersion >= 9)
+    {
 
+        m_xInitValueVar.ReadFromChunkStream(xStream);
+    }
 
+    if (uChunkVersion >= 10)
+    {
 
+        m_xCurrentValueVar.ReadFromChunkStream(xStream);
+    }
 
+    if (uChunkVersion >= 18)
+    {
+        m_xProjectSpecificOffset.ReadFromChunkStream(xStream);
+    }
 
+    if (uChunkVersion >= 14)
+    {
+        xStream >> m_bTextEffectsOnFirstEntryOnly;
+    }
 
+    if (uChunkVersion >= 15)
+    {
+        m_xAllowUpdateCommand.ReadFromChunkStream(xStream);
+    }
 
+    if (uChunkVersion >= 19)
+    {
+        m_xTemplateLookupFunction.ReadFromChunkStream(xStream);
+        m_xSelectedTemplateLookupFunction.ReadFromChunkStream(xStream);
+    }
 
 
 
@@ -2817,179 +2988,8 @@ void Asura_GUIMenu_Widget_ListBox::FixForScrollbar()
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    SetMaxAllowedEntries(uMaxAllowed);
+}
 
 
 
