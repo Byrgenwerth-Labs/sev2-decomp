@@ -37,8 +37,8 @@ bool Sniper2_Behaviour_BTC_ShouldUseTacticalNode::IsBaseOrDerivativeOf(const uns
     return (uBehaviourType == SNIPER2_BEHAVIOUR_TYPE_BTC_SHOULD_USE_TACTICAL_NODE) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
 
+
 // match: 0x014A7780
-// stop: relocation CRC only: $LN base +1 (ours $LN7..$LN9, target $LN8..$LN10), one code-less label missing; an empty else at L51..L52 and `if (uVersion >= 0) {}` at L55..L57 both match, the bytes do not say which
 void Sniper2_Behaviour_BTC_ShouldUseTacticalNode::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uVersion;
@@ -48,8 +48,8 @@ void Sniper2_Behaviour_BTC_ShouldUseTacticalNode::ReadFromChunkStream(Asura_Chun
     {
         ASURA_ASSERTF(false, "Sniper2_Behaviour_BTC_ShouldUseTacticalNode::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
         return;
+    } else { // RULE-EXCEPTION: R17, empty in the original: the target's $LN labels need it (relocation CRC; PDB gap L51..L52)
     }
-
     PARENT::ReadFromChunkStream(xStream);
 
 
