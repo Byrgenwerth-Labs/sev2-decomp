@@ -146,17 +146,17 @@ bool Asura_AnimationController_Animation::InitialiseAnimation()
 
 
 
+
 // match: 0x00BA8600
-// stop: bytes exact, relocation CRC differs (crcsolve: no solution for 6 ucIgnore scopes + 4 $LN labels)
 bool Asura_AnimationController_Animation::ChangeState(const Asura_AnimationController_Animation::State eState)
 {
 
     switch (eState) {
-    case PAUSED:
+    case PAUSED: {
 
 
         switch (m_eNewState) {
-        case INVALID:
+        case INVALID: {
 
 
 
@@ -175,34 +175,34 @@ bool Asura_AnimationController_Animation::ChangeState(const Asura_AnimationContr
                 ASURA_ASSERTF(false, "Incorrect state (%d) for animation instance to be paused from.", m_eCurrentState);
                 return false;
             }
-
+        }
 
 
         case PAUSED:
-        case PLAYING:
+        case PLAYING: {
             m_eNewState = eState;
             return true;
-
-
-
-
-
-        case FINISHED:
-            return true;
-
-
-
-        default:
-            ASURA_ASSERTF(false, "Cannot change from new state (%d) to PAUSED.", m_eNewState);
-            return false;
         }
 
 
 
-    case PLAYING:
+
+        case FINISHED: {
+            return true;
+        }
+
+
+        default: {
+            ASURA_ASSERTF(false, "Cannot change from new state (%d) to PAUSED.", m_eNewState);
+            return false;
+        }
+        }
+    }
+
+    case PLAYING: {
 
         switch (m_eNewState) {
-        case INVALID:
+        case INVALID: {
 
 
 
@@ -221,56 +221,56 @@ bool Asura_AnimationController_Animation::ChangeState(const Asura_AnimationContr
                 ASURA_ASSERTF(false, "Incorrect state (%d) for animation instance to be played from.", m_eCurrentState);
                 return false;
             }
-
+        }
 
 
         case PAUSED:
         case PLAYING:
-        case FINISHED:
+        case FINISHED: {
             m_eNewState = eState;
             return true;
+        }
 
 
-
-        default:
+        default: {
             ASURA_ASSERTF(false, "Cannot change from new state (%d) to PLAYING.", m_eNewState);
             return false;
         }
+        }
+    }
 
-
-
-    case FINISHED:
+    case FINISHED: {
 
         switch (m_eNewState) {
-        case INVALID:
+        case INVALID: {
 
 
             m_eNewState = eState;
             return true;
-
+        }
 
 
         case PAUSED:
         case PLAYING:
-        case FINISHED:
+        case FINISHED: {
             m_eNewState = eState;
             return true;
-
-
-
-        default:
-            ASURA_ASSERTF(false, "Cannot change from new state (%d) to FINISHED.", m_eNewState);
-            return false;
         }
 
 
+        default: {
+            ASURA_ASSERTF(false, "Cannot change from new state (%d) to FINISHED.", m_eNewState);
+            return false;
+        }
+        }
+    }
 
 
-    default:
+    default: {
         ASURA_ASSERTF(false, "Unexpected state (%d) to change to.", eState);
         return false;
     }
-
+    }
 }
 
 
@@ -683,4 +683,532 @@ unsigned int Asura_AnimationController_Animation::TweenBoundingBox(Asura_Boundin
 
 
     return 1;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BAEB40
+bool Asura_AnimationController_Animation::HandleMessage(const unsigned int uType, void *pvUserData)
+{
+
+    switch (uType) {
+    case PLAY_MSG:
+
+
+        if (!IsPlaying()) {
+
+            Play();
+        }
+        return true;
+
+
+    case PAUSE_MSG:
+
+        if (IsPlaying()) {
+
+            Pause();
+        }
+        return true;
+
+
+    case STOP_MSG:
+
+        if (!IsFinished()) {
+
+            Stop();
+        }
+        return true;
+
+
+    case DESTROY_MSG:
+
+        if (!(m_uControllerFlags & 0xA)) {
+
+            return false;
+
+        } else {
+
+
+
+            m_uControllerFlags |= 2;
+            if (!IsFinished()) {
+
+                Stop();
+            }
+            return true;
+        }
+
+    case DESTROY_FROM_TWEEN_IN_MSG: {
+
+
+        const unsigned int uFlags = GetControllerFlags();
+        if (uFlags & 0xA) {
+
+
+
+            SetControllerFlags(uFlags | 2);
+            if (!IsFinished()) {
+
+                Stop();
+            }
+        }
+        return true;
+    }
+
+    case SYNC_TIMER_TO_MSG:
+
+        if (!IsFinished() && !IsFinishing()) {
+
+            Asura_AnimationMessage_SyncTimerTo *pxSyncTimerTo = static_cast<Asura_AnimationMessage_SyncTimerTo *>(pvUserData);
+            Asura_AnimationController_Animation *pxToAnimation = m_pxAsuraAnimation->GetControllerAnimationFromHash(pxSyncTimerTo->m_uToAnimationHash);
+
+            if (pxToAnimation != NULL) {
+
+                SetParametricTimer(pxToAnimation->GetParametricTimer(), true);
+
+                if (IsPlaying()) {
+
+                    Pause();
+                }
+            } else
+                if (IsPaused()) {
+
+
+
+
+                    Play();
+                }
+        }
+        return true;
+
+
+    default:
+
+        return false;
+    }
+
+}
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BAF090
+void Asura_AnimationController_Animation::UpdateTimers(const float fTimeStep, bool bIgnoreTimerFrameStamp)
+{
+    (void)bIgnoreTimerFrameStamp; // RULE-EXCEPTION: R17, PDB parameter bIgnoreTimerFrameStamp is unused and triggers C4100 under -W4 -WX
+    switch (m_eNewState) {
+    case INVALID: {
+
+
+
+        break;
+    }
+
+    case PAUSED:
+    case FINISHED: {
+
+        m_eCurrentState = m_eNewState;
+        m_eNewState = INVALID;
+        break;
+    }
+
+    case PLAYING: {
+
+        m_eCurrentState = m_eNewState;
+        m_eNewState = INVALID;
+        break;
+    }
+
+    default: {
+
+        ASURA_ASSERT(false, "Unexpected state to use when updating animation instance.");
+        m_eNewState = INVALID;
+        return;
+    }
+    }
+
+
+    if (m_eCurrentState == PLAYING) {
+
+        float fModifiedTimeStep = fTimeStep;
+
+
+        if (m_fTimeDelay > 0.0f) {
+
+            if (fModifiedTimeStep > m_fTimeDelay) {
+
+
+                fModifiedTimeStep -= m_fTimeDelay;
+                m_fTimeDelay = 0.0f;
+
+            } else {
+
+
+                fModifiedTimeStep = 0.0f;
+                m_fTimeDelay -= fTimeStep;
+            }
+        }
+
+        if (m_fTimeDelay <= 0.0f) {
+
+            const float fParametricTimeStep = fModifiedTimeStep * m_fOneOverDuration;
+
+            const float fInitialParametricTargetTime = m_fParametricTargetTime;
+
+            m_fParametricTimer += fParametricTimeStep;
+            if (m_fParametricTimer >= m_fParametricEndTime) {
+
+
+                if ((m_uControllerFlags & 0x10000) || m_bUseParametricTargetTime) {
+
+                    float fParametricLength = m_fParametricEndTime - m_fParametricStartTime;
+                    if (fParametricLength != 0.0f) {
+
+
+                        float fLoops = static_cast<float>(Asura_Maths::FloatToInt_Chop((m_fParametricTimer - m_fParametricStartTime) / fParametricLength));
+
+                        m_fParametricTimer -= fLoops * fParametricLength;
+                        m_fParametricTimer = Asura_Maths::ClampToRange(m_fParametricTimer, m_fParametricStartTime, m_fParametricEndTime);
+
+                        if (m_bUseParametricTargetTime) {
+
+
+
+                            m_fParametricTargetTime -= fLoops;
+                        }
+
+                    } else {
+
+                        if (m_bUseParametricTargetTime) {
+
+                            m_fParametricTimer = m_fParametricTargetTime;
+
+                        } else {
+
+                            m_fParametricTimer = m_fParametricStartTime;
+                        }
+                    }
+
+                } else {
+
+                    ChangeState(FINISHED);
+                    m_fParametricTimer = m_fParametricEndTime;
+                }
+            }
+
+            if (m_bUseParametricTargetTime && m_fParametricTimer >= m_fParametricTargetTime) {
+
+
+
+
+
+                m_fParametricTimer = Asura_Maths::FloatMod(m_fParametricTargetTime, 1.0f);
+                if (m_fParametricTimer < 0.0f) { m_fParametricTimer += 1.0f; }
+                if (fInitialParametricTargetTime > 0.0f && m_fParametricTimer == 0.0f) {
+
+
+
+
+
+                    m_fParametricTimer = m_fParametricEndTime;
+                }
+                m_fParametricTargetTime = m_fParametricTimer;
+                ChangeState(FINISHED);
+            }
+        }
+    }
+
+
+
+
+    UpdateAnimPlayed(true);
+
+    m_bReadyForDestruction = m_bWillBeReadyForDestruction;
+    m_bWillBeReadyForDestruction = (m_uControllerFlags & 2) && IsFinished();
 }
