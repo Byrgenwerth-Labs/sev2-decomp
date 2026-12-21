@@ -23,7 +23,7 @@
 #include "Entity/Container/Asura_ClientContainerInstance.h"
 #include "Core/Asura_PC_VectorMaths.h"
 
-
+#include "SpecialFX/Pfx/Asura_PFX_Effect.h"
 
 
 
@@ -1420,30 +1420,99 @@ bool Asura_AnimationAttachment_BoneRelativeAnimation::UpdateCachedPosition(const
 
 
 
+// match: 0x00B9B0D0
+Asura_AnimationAttachment_Projector::Asura_AnimationAttachment_Projector(int iProjectorHandle, bool bDeleteEffectWithParent) : m_iProjectorHandle(iProjectorHandle)
+{
 
+    const Asura_Photon *pxProjector = Asura_Photon_System::GetPhotonPointer(m_iProjectorHandle);
+    ASURA_ASSERT((pxProjector != NULL), "Cannot find projector for attachment.");
 
 
+    m_uDeleteAttachedObjectWithParent = bDeleteEffectWithParent;
+}
 
+// match: 0x00B9B2D0
+Asura_AnimationAttachment_Projector::Asura_AnimationAttachment_Projector(const Asura_AnimationAttachment_Projector *pxOther)
+    : Asura_AnimationAttachment(pxOther)
+{
+    m_iProjectorHandle = pxOther->m_iProjectorHandle;
+    m_uDeleteAttachedObjectWithParent = pxOther->m_uDeleteAttachedObjectWithParent;
+}
+// match: 0x00B9B370
+Asura_AnimationAttachment_Projector::~Asura_AnimationAttachment_Projector()
+{
+    if (m_uDeleteAttachedObjectWithParent) {
 
+        Asura_Photon *const pxProjector = Asura_Photon_System::GetPhotonPointer(m_iProjectorHandle);
+        ASURA_ASSERT(pxProjector != NULL, "Unable to find projector for destruction");
+        if (pxProjector != NULL) {
 
+            Asura_Photon_System::DestroyPhoton(pxProjector);
+        }
+    }
+}
+// match: 0x00B9B470
+Asura_AnimationAttachment *Asura_AnimationAttachment_Projector::Clone(Asura_Animation *pxParent)
+{
+    Asura_AnimationAttachment_Projector *pxAttachment = new Asura_AnimationAttachment_Projector(this);
 
+    pxAttachment->m_pxParentAnimation = pxParent;
 
 
+    if (m_pxNextAttachment != NULL) {
 
+        pxAttachment->m_pxNextAttachment = m_pxNextAttachment->Clone(pxParent);
+    }
 
+    return pxAttachment;
+}
 
+// match: 0x00B9B570
+void Asura_AnimationAttachment_Projector::Update(float fTime, bool bIgnoreTimerFrameStamp)
+{
+    if (bIgnoreTimerFrameStamp || Asura_Timers::GetFrameNumber() != m_uFrameNumberStamp) {
 
+        m_uFrameNumberStamp = Asura_Timers::GetFrameNumber();
 
+        Asura_Photon *const pxProjector = Asura_Photon_System::GetPhotonPointer(m_iProjectorHandle);
 
+        if (pxProjector) {
 
 
+            Asura_Vector_3 xPos(Asura_Maths::ZeroVector3);
+            Asura_Matrix_3x3 xOri(Asura_Maths::IdentityMatrix3x3);
 
+            if (GetWorldRelativePosition(&xPos, &xOri)) {
 
+                pxProjector->SetPosition(xPos);
+                pxProjector->SetOrientation(xOri);
+                pxProjector->UpdateVertices();
+            }
+        }
+    }
+}
+// match: 0x00B9B790
+bool Asura_AnimationAttachment_Projector::UpdateCachedPosition(const Asura_Hierarchy_Bone_RestFrame *pxBoneData, const Asura_Hierarchy_Skin *pxSkin, bool bWorldRelative) const
+{
+    if (Asura_AnimationAttachment::UpdateCachedPosition(pxBoneData, pxSkin, bWorldRelative)) {
 
+        Asura_Photon *const pxProjector = Asura_Photon_System::GetPhotonPointer(m_iProjectorHandle);
+        if (pxProjector) {
 
 
+            Asura_Vector_3 xPos(Asura_Maths::ZeroVector3);
+            Asura_Matrix_3x3 xOri(Asura_Maths::IdentityMatrix3x3);
 
+            if (GetWorldRelativePosition(&xPos, &xOri)) {
 
+                pxProjector->SetPosition(xPos);
+                pxProjector->SetOrientation(xOri);
+                return true;
+            }
+        }
+    }
+    return false;
+}
 
 
 
@@ -1452,183 +1521,114 @@ bool Asura_AnimationAttachment_BoneRelativeAnimation::UpdateCachedPosition(const
 
 
 
+// match: 0x00B9B8D0
+Asura_AnimationAttachment_PFX::Asura_AnimationAttachment_PFX(unsigned int uEffectGuid, bool bDeleteEffectWithParent) : m_uEffectGuid(uEffectGuid)
 
+{
+    ASURA_ASSERT(Asura_PFX_System::DoesEffectExist( m_uEffectGuid ), "Cannot find PFX effect for attachment.");
 
+    m_uStartOnFirstUpdate = false;
+    m_uDeleteWhenFinished = true;
+    m_uDeleteAttachedObjectWithParent = bDeleteEffectWithParent;
+}
+// match: 0x00B9BB60
+Asura_AnimationAttachment_PFX::Asura_AnimationAttachment_PFX(unsigned int uTemplateID, unsigned short usPFXFlags, unsigned int uParentGuid)
+{
 
+    m_uEffectGuid = Asura_PFX_Effect::Create(Asura_Maths::ZeroVector3, Asura_Maths::IdentityMatrix3x3, uTemplateID, NULL, usPFXFlags | 0x10F, uParentGuid, NULL);
+    m_uStartOnFirstUpdate = true;
+    m_uDeleteWhenFinished = true;
+    m_uDeleteAttachedObjectWithParent = true;
+}
 
+// match: 0x00B9BC40
+Asura_AnimationAttachment_PFX::Asura_AnimationAttachment_PFX(const Asura_AnimationAttachment_PFX *pxOther)
+    : Asura_AnimationAttachment(pxOther)
+{
+    m_uEffectGuid = pxOther->m_uEffectGuid;
+    m_uStartOnFirstUpdate = false;
+    m_uDeleteWhenFinished = true;
+}
+// match: 0x00B9BCE0
+Asura_AnimationAttachment_PFX::~Asura_AnimationAttachment_PFX()
+{
+    if (m_uDeleteAttachedObjectWithParent) {
 
+        Asura_PFX_System::DestroyEffect(m_uEffectGuid);
+    }
+}
+// match: 0x00B9BD60
+Asura_AnimationAttachment *Asura_AnimationAttachment_PFX::Clone(Asura_Animation *pxParent)
+{
+    Asura_AnimationAttachment_PFX *pxAttachment = new Asura_AnimationAttachment_PFX(this);
 
+    pxAttachment->m_pxParentAnimation = pxParent;
 
 
+    if (m_pxNextAttachment != NULL) {
 
+        pxAttachment->m_pxNextAttachment = m_pxNextAttachment->Clone(pxParent);
+    }
 
+    return pxAttachment;
+}
 
+// match: 0x00B9BE60
+void Asura_AnimationAttachment_PFX::Update(float fTime, bool bIgnoreTimerFrameStamp)
+{
+    if (bIgnoreTimerFrameStamp || Asura_Timers::GetFrameNumber() != m_uFrameNumberStamp) {
 
+        m_uFrameNumberStamp = Asura_Timers::GetFrameNumber();
 
 
+        if (GetWorldRelativePosition(NULL, NULL)) {
 
+            if (m_uStartOnFirstUpdate) {
 
+                m_uStartOnFirstUpdate = false;
+                Asura_PFX_System::StartEffect(m_uEffectGuid);
+            }
+        }
+    }
+}
+// match: 0x00B9BF20
+bool Asura_AnimationAttachment_PFX::UpdateCachedPosition(const Asura_Hierarchy_Bone_RestFrame *pxBoneData, const Asura_Hierarchy_Skin *pxSkin, bool bWorldRelative) const
+{
+    if (Asura_AnimationAttachment::UpdateCachedPosition(pxBoneData, pxSkin, bWorldRelative)) {
 
+        if (m_uEffectGuid == 0) { return true; }
 
+        Asura_Vector_3 xPos;
+        Asura_Matrix_3x3 xMat;
+        if (GetWorldRelativePosition(&xPos, &xMat)) {
 
 
 
+            unsigned int uDummyEffectID = m_uEffectGuid;
+            Asura_PFX_System::SetEffectPosition(uDummyEffectID, xPos, xMat, m_uStartOnFirstUpdate != 0);
 
+            if (uDummyEffectID == 0) { return false; }
+            return true;
+        }
+    }
 
+    return false;
+}
 
+// match: 0x00B9C090
+void Asura_AnimationAttachment_PFX::Render(const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xOrient, unsigned int uRenderFlags)
+{
 
 
+    Asura_PFX_System::SetEffectPosition(m_uEffectGuid, xPos, xOrient, m_uStartOnFirstUpdate != 0);
+}
+// match: 0x00B9C110
+bool Asura_AnimationAttachment_PFX::NeedsDeleting() const
+{
+    if (!m_uDeleteWhenFinished) { return false; }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return !Asura_PFX_System::DoesEffectExist(m_uEffectGuid);
+}
 // match: 0x00B9C190
 void Asura_AnimationAttachment_PFX::OnParentVisibilityChanged(bool bInvisible)
 {
