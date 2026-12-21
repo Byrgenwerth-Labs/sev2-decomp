@@ -5107,95 +5107,86 @@ Asura_GUIMenu_Debug_Event_Log::Event_Log_Entry Asura_GUIMenu_Debug_Event_Log::s_
 
 
 
+
 // match: 0x00FBD300
-// stop: incomplete: body not reconstructed
 void Asura_GUIMenu_Debug_Event_Log::RecordEvent(unsigned int uColor, const char *szString, ...)
 {
+    char acTextBuffer[255];
+    va_list xVaList;
+
+    va_start(xVaList, szString);
+
+    Asura_PrintfToBfr(acTextBuffer, szString, xVaList, sizeof(acTextBuffer), true);
+
+    Event_Log_Entry newEntry;
+
+    newEntry.uColor = uColor;
+    newEntry.xLogStr = acTextBuffer;
+    newEntry.uLogTime = Asura_Timers::GetCurTicks();
+    newEntry.iFrameNumber = Asura_Timers::GetFrameNumber();
+
+
+
+    s_axLogEntry[s_uNextLogEntry] = newEntry;
+    s_uNextLogEntry++;
+    s_uLogEntryCount++;
+
+    if (s_uNextLogEntry >= 20) {
+
+        s_uNextLogEntry = 0;
+    }
+
+    if (s_uLogEntryCount > 20) {
+
+        s_uLogEntryCount = 20;
+    }
+    va_end(xVaList);
+
+    if (Asura_GUIMenu_System::IsRenderingFunctionalInfo() == true) {
+
+        ASURA_OUTPUT_TO_DEBUGGER("GUIMenu Log : %u %s\n", Asura_Timers::GetFrameNumber(), acTextBuffer);
+    }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00FBD590
 void Asura_GUIMenu_Debug_Event_Log::RenderLog(unsigned int uCol, unsigned int uRow)
 {
-    // pdbx: partial lift (17 of 98 instructions unrecognised)
-    __int64 uTimeNow;
-    unsigned int uCount;
-    unsigned int uNumOldLogMessages;
-    unsigned int uIndex;
-    unsigned int uTextColour;
-    if (Asura_GUIMenu_Debug_Event_Log::s_uLogEntryCount == 0u) {
+    if (s_uLogEntryCount == 0) {
+
         return;
     }
-    uTextColour = 0xFFFFFFFF;
-    uRow = uRow + 1;
-    Asura_DebugText::AddTextBlock(uCol, uRow, uTextColour, 0, "Log:");
-    uIndex = Asura_GUIMenu_Debug_Event_Log::s_uNextLogEntry - Asura_GUIMenu_Debug_Event_Log::s_uLogEntryCount;
+
+    unsigned int uTextColour = 0xFFFFFFFF;
+
+    Asura_DebugText::AddTextBlock(uCol, uRow++, uTextColour, 0, "Log:");
+
+
+
+    unsigned int uIndex = s_uNextLogEntry - s_uLogEntryCount;
+
     uIndex = (uIndex + 20) % 20;
-    uTimeNow = Asura_Timers::GetCurTicks();
-    // unrec +0x008B: mov dword ptr [ebp - 0x20], edx
-    uNumOldLogMessages = 0u;
-    uCount = 0u;
-    while (uCount < Asura_GUIMenu_Debug_Event_Log::s_uLogEntryCount) {
+
+    __int64 uTimeNow = Asura_Timers::GetCurTicks();
+
+    unsigned int uNumOldLogMessages = 0;
+
+    unsigned int uCount = 0;
+    while (uCount < s_uLogEntryCount) {
 
 
-        uRow = uRow + 1;
-        // unrec +0x00DB: mov eax, dword ptr [edx + 0x1bab418]
-        // unrec +0x00E1: push eax
-        // unrec +0x00F8: call 0xb03112
-        // unrec +0x010C: sub esi, dword ptr [eax + 0x1bab410]
-        // unrec +0x0112: mov edi, dword ptr [ebp - 0x20]
-        // unrec +0x0115: sbb edi, dword ptr [eax + 0x1bab414]
-        // unrec +0x012D: mov dword ptr [ebp - 0x108], esi
-        // unrec +0x0133: mov dword ptr [ebp - 0x104], edi
-        // unrec +0x0139: mov dword ptr [ebp - 0x110], eax
-        // unrec +0x013F: mov dword ptr [ebp - 0x10c], edx
-        // unrec +0x014B: cmp ecx, dword ptr [ebp - 0x10c]
-        // unrec +0x0151: jl 0xfbd6fc
-        // unrec +0x0153: jg 0xfbd6f3
-        // unrec +0x0155: mov edx, dword ptr [ebp - 0x108]
-        // unrec +0x015B: cmp edx, dword ptr [ebp - 0x110]
-        // unrec +0x0161: jbe 0xfbd6fc
-        uNumOldLogMessages = uNumOldLogMessages + 1;
-        uIndex = uIndex + 1;
-        if (uIndex >= 20u) {
-            uIndex = 0u;
+        Asura_DebugText::AddTextBlock(uCol, uRow++, uTextColour, 0, "%6d: %s", s_axLogEntry[uIndex].iFrameNumber, s_axLogEntry[uIndex].xLogStr.GetString());
+
+        if (uTimeNow - s_axLogEntry[uIndex].uLogTime > Asura_Timers::SecondsToTicks(20.0f)) {
+
+            uNumOldLogMessages++;
         }
-        uCount = uCount + 1;
+
+        uIndex++;
+        if (uIndex >= 20)
+            uIndex = 0;
+        uCount++;
     }
-    Asura_GUIMenu_Debug_Event_Log::s_uLogEntryCount = Asura_GUIMenu_Debug_Event_Log::s_uLogEntryCount - uNumOldLogMessages;
+
+    s_uLogEntryCount -= uNumOldLogMessages;
 }
 
 // pdbx: globals the PDB places in Asura_GUIMenu_System.obj (their lines are not recorded):
