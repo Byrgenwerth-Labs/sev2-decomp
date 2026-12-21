@@ -605,8 +605,8 @@ void Asura_PFX_Trail_Source::ClaimPlatformRenderdata(unsigned int uIndex)
 
 
 
-
 // match: 0x012149C0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Asura_PFX_Trail_Source::Update(bool bVisible, const Asura_Spline<Asura_Vector_3> *pxSpline)
 {
     const Asura_PFX_Trail_Template *pxTemplate = GetTrailTemplate();
@@ -695,9 +695,9 @@ void Asura_PFX_Trail_Source::Stop(bool bImmediate)
     }
 }
 // match: 0x01214EB0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 // Asura_PFX_Trail_Source::Restart
-void Asura_PFX_Trail_Source::Restart()
-{
+void Asura_PFX_Trail_Source::Restart() {
     if (!GetTrailTemplate())
     {
         return;

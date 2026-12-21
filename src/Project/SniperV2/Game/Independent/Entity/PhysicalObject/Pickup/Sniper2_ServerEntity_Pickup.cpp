@@ -17,7 +17,7 @@
 #include "Physics/Asura_Physics_Object.h"
 // data: 0x01A35794
 static float dbg_fOverLoadTimeout = 3.0f;
-template Asura_ResizingMempool Asura_AStarSearch<Sniper2_ServerEntity_TacticalNode, Sniper2_TacticalAStar_GenerateNodeHash>::s_xAStarNodeMempool;
+
 
 
 

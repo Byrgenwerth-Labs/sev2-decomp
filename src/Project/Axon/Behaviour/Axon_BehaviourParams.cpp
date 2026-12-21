@@ -440,8 +440,8 @@ Axon_BehaviourParams *Axon_BehaviourParams::ReadTreeFromChunkStream(Asura_Chunk_
         return NULL;
     }
 }
-
 // match: 0x017F7CB0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Axon_BehaviourParams *Axon_BehaviourParams::Create(const unsigned int uParamType, const unsigned int uBehaviourType) {
     Axon_BehaviourParams *pxBehaviourParams = Project_Create(uParamType, uBehaviourType);
     if (pxBehaviourParams != NULL)

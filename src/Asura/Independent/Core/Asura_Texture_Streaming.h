@@ -215,8 +215,8 @@ private:
 
 
 
-
 class Asura_Texture_Streaming_System {
+    friend class Asura_Chunk_Texture_Streaming;
 public:
     static void Initialise();
     static void Reset();

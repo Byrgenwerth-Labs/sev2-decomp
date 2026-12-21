@@ -345,8 +345,8 @@ Asura_Graph<T>::Asura_Graph(Asura_Chunk_Stream &xStream)
 
 
 
+
 // match: 0x00C4BDD0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 template <typename T>
 void Asura_Graph<T>::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {

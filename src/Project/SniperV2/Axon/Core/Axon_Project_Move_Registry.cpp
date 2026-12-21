@@ -69,8 +69,8 @@ void Sniper2_PlayerMoveMsgRuntimeData::ReadFromChunkStream(Asura_Chunk_Stream &x
 }
 
 
-
 // match: 0x01435B00
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_PlayerMoveMsgRuntimeData::UpdateMessageData(Axon_Behaviour &xOwnerBehaviour, Asura_Msg_Move *pxMessageData)
 {
     if (!Sniper2_MoveMsgRuntimeData::UpdateMessageData(xOwnerBehaviour, pxMessageData)) {
