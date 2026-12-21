@@ -266,8 +266,8 @@ Asura_GUIMenu_TextPageAndID Asura_GUIMenu_Modifier::GetTextPageAndIDData() const
 }
 
 
+
 // match: 0x00FA4CC0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_GUIMenu_Modifier::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     unsigned int uChunkVersion;
