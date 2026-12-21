@@ -35,15 +35,16 @@ unsigned int AsuraAssert_RenderDebugTextAssert(const char *szTitleString, const 
         } \
     }
 
-// guess: formatted assertions have a nested bSetupOK and a separate variadic call.
+// guess: formatted assertions test bSetupOK && the variadic call in one expression (a destructible temporary
+// argument leaves a $T flag); scope count as ASURA_ASSERT.
 #define ASURA_ASSERTF(condition, ...) \
     { \
         static unsigned char ucIgnore; \
         AsuraAssert_CheckForInitialise(); \
-        if (ucIgnore != g_ucAssertIgnoreCounter && !(condition)) { \
-            const bool bSetupOK = Asura_AssertfSetup(__FILE__, __LINE__, #condition, &ucIgnore); \
-            if (bSetupOK) { \
-                if (Asura_AssertfFired(__VA_ARGS__)) { \
+        if (ucIgnore != g_ucAssertIgnoreCounter) { \
+            if (!(condition)) { \
+                const bool bSetupOK = Asura_AssertfSetup(__FILE__, __LINE__, #condition, &ucIgnore); \
+                if (bSetupOK && Asura_AssertfFired(__VA_ARGS__)) { \
                     __debugbreak(); \
                 } \
             } \
