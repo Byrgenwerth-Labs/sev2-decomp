@@ -4,7 +4,7 @@
 #include "Behaviour/Axon_BehaviourParams.h"
 #include "ChunkSystem/Asura_Chunk_Stream.h"
 #include "Rendering/Asura_Font_System.h"
-
+#include "Core/Axon_Brain.h"
 // data: 0x01A3B18C
 const char *Axon_Behaviour_BTC_RangeCheck::s_aszRangeCheckModeStrings[3] = {
     "Lower Than",
@@ -70,9 +70,9 @@ void Axon_Behaviour_BTC_RangeCheck::ReadFromChunkStream(Asura_Chunk_Stream &xStr
 
     PARENT::ReadFromChunkStream(xStream);
 
-    if (uVersion == 3) { return; } else { } // RULE-EXCEPTION: R17, empty else needed for $LN label numbering in relocation CRC
-
-
+    if (uVersion == 3) { return; }
+    else { // RULE-EXCEPTION: R17, an else without code (no line entries L74..L75); its $LN labels make the relocation CRC ($LN base +1 without it)
+    }
     if (uVersion == 2) {
 
         Axon_MetaValue xMetaValue;
@@ -178,7 +178,7 @@ void Axon_Behaviour_BTC_RangeCheck::RenderDebugInfo(Asura_Vector_2 &xTextPos)
         return;
     }
 
-    if (xRCParams.m_iRangeCheckShape == 1) {
+    if (xRCParams.m_iRangeCheckShape == RCS_CYLINDER) {
 
         if (!xRCParams.m_xLowLimitTwo.ResolveToValue(*this, xAnyType, Asura_Any_Type::s_xEmpty) || !xAnyType.CopyTo<float>(fLowLimitTwo)) {
 
@@ -192,7 +192,7 @@ void Axon_Behaviour_BTC_RangeCheck::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 
     float fHighLimitOne = 0.0f;
     float fHighLimitTwo = 0.0f;
-    if (xRCParams.m_iRangeCheckMode == 1) {
+    if (xRCParams.m_iRangeCheckMode == RCM_BETWEEN) {
 
         if (!xRCParams.m_xHighLimitOne.ResolveToValue(*this, xAnyType, Asura_Any_Type::s_xEmpty) || !xAnyType.CopyTo<float>(fHighLimitOne)) {
 
@@ -203,7 +203,7 @@ void Axon_Behaviour_BTC_RangeCheck::RenderDebugInfo(Asura_Vector_2 &xTextPos)
             return;
         }
 
-        if (xRCParams.m_iRangeCheckShape == 1) {
+        if (xRCParams.m_iRangeCheckShape == RCS_CYLINDER) {
 
             if (!xRCParams.m_xHighLimitTwo.ResolveToValue(*this, xAnyType, Asura_Any_Type::s_xEmpty) || !xAnyType.CopyTo<float>(fHighLimitTwo)) {
 
@@ -216,26 +216,26 @@ void Axon_Behaviour_BTC_RangeCheck::RenderDebugInfo(Asura_Vector_2 &xTextPos)
         }
     }
 
-    if (xRCParams.m_iRangeCheckShape == 0) {
+    if (xRCParams.m_iRangeCheckShape == RCS_SPHERE) {
 
         Asura_Vector_3 xDisplacement = xPosition1 - xPosition2;
         const float fRange = xDisplacement.Magnitude();
 
-        if (xRCParams.m_iRangeCheckMode == 0) {
+        if (xRCParams.m_iRangeCheckMode == RCM_LOWER_THAN) {
 
 
 
             Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002u, "C(%s): %s. Range %.1f < %.1f", GetConditionString(), GetName(), fRange, fLowLimitOne);
             xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
         }
-        else if (xRCParams.m_iRangeCheckMode == 2) {
+        else if (xRCParams.m_iRangeCheckMode == RCM_HIGHER_THAN) {
 
 
 
             Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002u, "C(%s): %s. Range %.1f > %.1f", GetConditionString(), GetName(), fRange, fLowLimitOne);
             xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
         }
-        else if (xRCParams.m_iRangeCheckMode == 1) {
+        else if (xRCParams.m_iRangeCheckMode == RCM_BETWEEN) {
 
 
 
@@ -256,7 +256,7 @@ void Axon_Behaviour_BTC_RangeCheck::RenderDebugInfo(Asura_Vector_2 &xTextPos)
         const float fXZRange = Asura_Maths::Sqrt(xDisplacement.x * xDisplacement.x + xDisplacement.z * xDisplacement.z);
         const float fYRange = Asura_Maths::Sqrt(xDisplacement.y * xDisplacement.y);
 
-        if (xRCParams.m_iRangeCheckMode == 0) {
+        if (xRCParams.m_iRangeCheckMode == RCM_LOWER_THAN) {
 
 
 
@@ -264,7 +264,7 @@ void Axon_Behaviour_BTC_RangeCheck::RenderDebugInfo(Asura_Vector_2 &xTextPos)
             Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002u, "C(%s): %s. Range {%.1f,%.1f} < {%.1f,%.1f}", GetConditionString(), GetName(), fXZRange, fYRange, fLowLimitOne, fLowLimitTwo);
             xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
         }
-        else if (xRCParams.m_iRangeCheckMode == 2) {
+        else if (xRCParams.m_iRangeCheckMode == RCM_HIGHER_THAN) {
 
 
 
@@ -272,7 +272,7 @@ void Axon_Behaviour_BTC_RangeCheck::RenderDebugInfo(Asura_Vector_2 &xTextPos)
             Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002u, "C(%s): %s. Range {%.1f,%.1f} < {%.1f,%.1f}", GetConditionString(), GetName(), fXZRange, fYRange, fLowLimitOne, fLowLimitTwo);
             xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
         }
-        else if (xRCParams.m_iRangeCheckMode == 1) {
+        else if (xRCParams.m_iRangeCheckMode == RCM_BETWEEN) {
 
 
 
@@ -525,7 +525,7 @@ bool Axon_Behaviour_BTC_RangeCheck::CheckCondition(Axon_Behaviour_BTC_Base::Cond
         return false;
     }
 
-    if (xRCParams.m_iRangeCheckShape == 1) {
+    if (xRCParams.m_iRangeCheckShape == RCS_CYLINDER) {
 
         if (xRCParams.m_xLowLimitTwo.ResolveToValue(*this, xAnyType, Asura_Any_Type::s_xEmpty) && xAnyType.CopyTo<float>(fLowLimitTwoSq)) {
 
@@ -540,7 +540,7 @@ bool Axon_Behaviour_BTC_RangeCheck::CheckCondition(Axon_Behaviour_BTC_Base::Cond
 
     float fHighLimitOneSq = 0.0f;
     float fHighLimitTwoSq = 0.0f;
-    if (xRCParams.m_iRangeCheckMode == 1) {
+    if (xRCParams.m_iRangeCheckMode == RCM_BETWEEN) {
 
         if (xRCParams.m_xHighLimitOne.ResolveToValue(*this, xAnyType, Asura_Any_Type::s_xEmpty) && xAnyType.CopyTo<float>(fHighLimitOneSq)) {
 
@@ -552,7 +552,7 @@ bool Axon_Behaviour_BTC_RangeCheck::CheckCondition(Axon_Behaviour_BTC_Base::Cond
             return false;
         }
 
-        if (xRCParams.m_iRangeCheckShape == 1) {
+        if (xRCParams.m_iRangeCheckShape == RCS_CYLINDER) {
 
             if (xRCParams.m_xHighLimitTwo.ResolveToValue(*this, xAnyType, Asura_Any_Type::s_xEmpty) && xAnyType.CopyTo<float>(fHighLimitTwoSq)) {
 
@@ -566,7 +566,7 @@ bool Axon_Behaviour_BTC_RangeCheck::CheckCondition(Axon_Behaviour_BTC_Base::Cond
         }
     }
 
-    if (xRCParams.m_iRangeCheckShape == 0) {
+    if (xRCParams.m_iRangeCheckShape == RCS_SPHERE) {
 
         Asura_Vector_3 xDisplacement = xPosition1 - xPosition2;
         const float fRangeSq = xDisplacement.MagnitudeSquared();
@@ -603,197 +603,3 @@ bool Axon_Behaviour_BTC_RangeCheck::CheckCondition(Axon_Behaviour_BTC_Base::Cond
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
