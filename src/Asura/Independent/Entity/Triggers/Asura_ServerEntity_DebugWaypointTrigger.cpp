@@ -122,7 +122,7 @@ void Asura_ServerEntity_DebugWaypointTrigger::InitData() {
 
 // match: 0x00E7CEC0
 Asura_Entity *Asura_ServerEntity_DebugWaypointTrigger::Create(unsigned int uGuid) {
-    return new Asura_ServerEntity_DebugWaypointTrigger(70, uGuid);
+    return new Asura_ServerEntity_DebugWaypointTrigger(AsuraEntityClass_DebugWaypointTrigger, uGuid);
 }
 
 // match: 0x00E7CF70
@@ -300,7 +300,7 @@ bool Asura_ServerEntity_DebugWaypointTrigger::GetProperty(const unsigned int uPr
 
 // match: 0x00E7D640
 void Asura_ServerEntity_DebugWaypointTrigger::Create(unsigned int uGuid, Asura_Chunk_Stream &xStream) {
-    Asura_ServerEntity_DebugWaypointTrigger *pxTrigger = new Asura_ServerEntity_DebugWaypointTrigger(70, uGuid);
+    Asura_ServerEntity_DebugWaypointTrigger *pxTrigger = new Asura_ServerEntity_DebugWaypointTrigger(AsuraEntityClass_DebugWaypointTrigger, uGuid);
     if (pxTrigger != NULL) {
 
         pxTrigger->ReadFromChunkStream(xStream);
