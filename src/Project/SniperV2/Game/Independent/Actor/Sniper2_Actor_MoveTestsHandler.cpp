@@ -675,6 +675,7 @@ bool Sniper2_Actor_MoveTestsHandler::IsAtWindow()
 
 
 
+
 // match: 0x0171FA40
 void Sniper2_Actor_MoveTestsHandler::DoAllChecks()
 {
@@ -715,7 +716,6 @@ void Sniper2_Actor_MoveTestsHandler::DoAllChecks()
         CheckStealthKill();
     }
 }
-
 
 
 
@@ -1385,11 +1385,11 @@ bool Sniper2_Actor_MoveTestsHandler::IsVolumeFree(const Asura_Bounding_Box &xVol
 // Sniper2_Actor_MoveTestsHandler::AdjustmentForWidthRestriction
 const Asura_Vector_3 Sniper2_Actor_MoveTestsHandler::AdjustmentForWidthRestriction(const Asura_Vector_3 &xStartPos, const Asura_Vector_3 &xLeftDir, float fLeftSpace, float fRightSpace, bool bDoLeftRightCheck)
 {
-    float fDistToRight;
-    float fDistToLeft;
     Asura_Vector_3 xAdjustedPos(0.0f, 0.0f, 0.0f);
-    fDistToLeft = DistanceToObject(xStartPos, fLeftSpace + fRightSpace, xLeftDir, 0.0f, false, NULL);
-    fDistToRight = DistanceToObject(xStartPos, fLeftSpace + fRightSpace, xLeftDir.operator-(), 0.0f, false, NULL);
+    float fDistToLeft = DistanceToObject(xStartPos, fLeftSpace + fRightSpace, xLeftDir, 0.0f, false, NULL);
+    float fDistToRight = DistanceToObject(xStartPos, fLeftSpace + fRightSpace, -xLeftDir, 0.0f, false, NULL);
+
+
 
     if (fDistToLeft + fDistToRight > fLeftSpace + fRightSpace) {
 
@@ -1557,6 +1557,7 @@ bool Sniper2_Actor_MoveTestsHandler::HasObjectAhead(float fMinHeight, float fDis
 
 
 
+
 // match: 0x01722EF0
 bool Sniper2_Actor_MoveTestsHandler::IsInCoverExitInSituRegions()
 {
@@ -1579,7 +1580,6 @@ bool Sniper2_Actor_MoveTestsHandler::IsInCoverExitInSituRegions()
         return fDP > fCosLimitRight;
     }
 }
-
 
 // data: 0x01A39988
 static float dbg_fHorizontalDeadzone = 0.3f;
@@ -2226,60 +2226,34 @@ void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput,
 
 
 
+
 // match: 0x01725B20
-// Sniper2_Actor_MoveTestsHandler::GetNewCoverFaceState
 Sniper2_CoverState Sniper2_Actor_MoveTestsHandler::GetNewCoverFaceState(bool bLeftInput, bool bRightInput, bool bStationary)
 {
-    bool bIsDPMiddle;
-    bool bShouldFaceLeft;
-    bool bShouldFaceRight;
-    bool bShouldBeMiddle;
     Asura_Vector_3 xCP = m_xFacingDir ^ m_xLookDir;
-    bIsDPMiddle = false;
-    if (!bLeftInput) {
-        if (bStationary) {
-            if (!m_xOwner.IsAtEndOfCover() && xCP.y > 0.0f) {
-                bShouldFaceLeft = !bIsDPMiddle;
-                if (!bRightInput) {
-                    if (bStationary) {
-                        if (!m_xOwner.IsAtEndOfCover() && 0.0f > xCP.y) {
-                            bShouldFaceRight = !bIsDPMiddle;
-                            if (bStationary) {
-                                if (!m_xOwner.IsAtEndOfCover() && bIsDPMiddle) {
-                                } else {
-                                }
-                                bShouldBeMiddle = false;
-                                if (bShouldFaceLeft) {
-                                    if (m_xOwner.IsFacingLeftInCover()) {
-                                        if (bShouldFaceRight) {
-                                            if (m_xOwner.IsFacingRightInCover()) {
-                                                if (bShouldBeMiddle) {
-                                                    if (!m_xOwner.IsFacingRightInCover()) {
-                                                        if (m_xOwner.IsFacingLeftInCover()) {
-                                                            if (bShouldFaceLeft) {
-                                                                return SNIPER2_COVER_FACE_LEFT;
-                                                            } else {
-                                                                if (bShouldFaceRight) {
-                                                                    return SNIPER2_COVER_FACE_RIGHT;
-                                                                } else {
-                                                                    return SNIPER2_COVER_FACE_MIDDLE;
-                                                                }
-                                                            }
-                                                        }
-                                                        m_xOwner.GetCoverState(false);
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+    bool bIsDPMiddle = Asura_Maths::Abs(m_xFacingDir * m_xLookDir) > Asura_Maths::Cosine(s_fCoverFaceMiddleLimit);
+    bool bShouldFaceLeft = bLeftInput || (bStationary && !m_xOwner.IsAtEndOfCover() && xCP.y > 0.0f && !bIsDPMiddle);
+    bool bShouldFaceRight = bRightInput || (bStationary && !m_xOwner.IsAtEndOfCover() && xCP.y < 0.0f && !bIsDPMiddle);
+    bool bShouldBeMiddle = bStationary && !m_xOwner.IsAtEndOfCover() && bIsDPMiddle;
+
+
+    if ((bShouldFaceLeft && !m_xOwner.IsFacingLeftInCover()) || (bShouldFaceRight && !m_xOwner.IsFacingRightInCover()) || (bShouldBeMiddle && (m_xOwner.IsFacingRightInCover() || m_xOwner.IsFacingLeftInCover())))
+    {
+        if (bShouldFaceLeft)
+        {
+            return SNIPER2_COVER_FACE_LEFT;
+        }
+        else if (bShouldFaceRight)
+        {
+            return SNIPER2_COVER_FACE_RIGHT;
+        }
+        else
+        {
+            return SNIPER2_COVER_FACE_MIDDLE;
         }
     }
+
+
     return m_xOwner.GetCoverState(false);
 }
 // match: 0x01725E20
@@ -2328,6 +2302,32 @@ void Sniper2_Actor_MoveTestsHandler::CheckConcaveCorner(Asura_Vector_3 &xInput)
     }
     m_eCoverMoveType = SNIPER2_NONE;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -2473,6 +2473,7 @@ void Sniper2_Actor_MoveTestsHandler::RequestEndOfCoverMove(bool bFloorCheck, boo
 
 
 
+
 // match: 0x01727160
 bool Sniper2_Actor_MoveTestsHandler::CanEmergeTop(bool bForceCheck)
 {
@@ -2503,9 +2504,6 @@ bool Sniper2_Actor_MoveTestsHandler::CanEmergeTop(bool bForceCheck)
 static float dbg_fEmergeRightBackwards = 0.234f;
 // data: 0x01A39994
 static float dbg_fEmergeLeftBackwards = 0.534f;
-
-
-
 // match: 0x017273A0
 // Sniper2_Actor_MoveTestsHandler::CheckEmergeFromCover
 void Sniper2_Actor_MoveTestsHandler::CheckEmergeFromCover()
@@ -2608,8 +2606,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckEmergeFromCover()
 
     }
 }
-
-
 
 
 
@@ -3303,6 +3299,7 @@ static float dbg_fProneHeight = -0.5f;
 
 
 
+
 // match: 0x0172BC00
 bool Sniper2_Actor_MoveTestsHandler::CanDoProneToCrouchOrStand(bool bGoToStand)
 {
@@ -3414,7 +3411,6 @@ bool Sniper2_Actor_MoveTestsHandler::CanDoStandToCrouch()
     m_eMoveType = SNIPER2_TO_CROUCH;
     return true;
 }
-
 // match: 0x0172C180
 // Sniper2_Actor_MoveTestsHandler::CanLieDown
 bool Sniper2_Actor_MoveTestsHandler::CanLieDown(Sniper2_ActorStance eStanceRequested)
@@ -3825,6 +3821,7 @@ bool Sniper2_Actor_MoveTestsHandler::ProneFloorVerification(const Asura_Vector_3
 
 
 
+
 // match: 0x0172DE40
 void Sniper2_Actor_MoveTestsHandler::ForceStanceMove(Sniper2_ActorStance eStance)
 {
@@ -3865,8 +3862,6 @@ void Sniper2_Actor_MoveTestsHandler::ForceStanceMove(Sniper2_ActorStance eStance
     }
 
 }
-
-
 // match: 0x0172DFB0
 Sniper2_MovementSpeed Sniper2_Actor_MoveTestsHandler::CanMoveInDir(const Asura_Vector_3 &xDir, Sniper2_MovementSpeed eInputSpeed, Asura_Vector_3 *pxOutputDir)
 {
@@ -3952,6 +3947,8 @@ static float dbg_fDropSprintThreshold = 0.8f;
 
 
 
+
+
 // match: 0x0172E710
 bool Sniper2_Actor_MoveTestsHandler::CanSprint()
 {
@@ -3966,7 +3963,6 @@ bool Sniper2_Actor_MoveTestsHandler::CanSprint()
         return CanMoveInDir(m_xFacingDir, SNIPER2_MOVESPEED_FAST, s_fSprintLookDistance, NULL) == SNIPER2_MOVESPEED_FAST;
     }
 }
-
 
 
 
@@ -5063,6 +5059,7 @@ void Sniper2_Actor_MoveTestsHandler::CheckStealthKill()
 
 
 
+
 // match: 0x017341B0
 void Sniper2_Actor_MoveTestsHandler::CheckDropBody()
 {
@@ -5108,7 +5105,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckDropBody()
 
     m_eMoveType = SNIPER2_NONE;
 }
-
 
 // match: 0x017343D0
 // Sniper2_Actor_MoveTestsHandler::CheckClimbUp
@@ -5267,6 +5263,7 @@ void Sniper2_Actor_MoveTestsHandler::CheckClimbUp(bool bIsBigClimb)
 
 
 
+
 // match: 0x01734DF0
 bool Sniper2_Actor_MoveTestsHandler::HasSpaceToExitCover()
 {
@@ -5292,7 +5289,6 @@ bool Sniper2_Actor_MoveTestsHandler::HasSpaceToExitCover()
         return xMoveResults.GetAllowedDisplacement().Magnitude() > s_fCoverExitDistance;
     }
 }
-
 // match: 0x017350E0
 // Sniper2_Actor_MoveTestsHandler::CanEnterCover
 bool Sniper2_Actor_MoveTestsHandler::CanEnterCover()
@@ -5766,49 +5762,38 @@ void Sniper2_Actor_MoveTestsHandler::ShowTestRay(const Asura_Vector_3 &xPosition
 }
 
 
+
 // match: 0x017378C0
-// Sniper2_Actor_MoveTestsHandler::SetBoxSizeFromBlueprint
 bool Sniper2_Actor_MoveTestsHandler::SetBoxSizeFromBlueprint(Asura_Bounding_Box &xVolumeBox, unsigned int uBPHash)
 {
-    const Asura_Blueprint *pxBlue;
-    static unsigned char ucIgnore;
-    bool bSetupOK;
-    pxBlue = Asura_Blueprint_System::GetBlueprintByHashID(0x43563E73, uBPHash);
-    if (pxBlue != NULL) {
+    Asura_Blueprint *pxBlue = Asura_Blueprint_System::GetBlueprintByHashID(0x43563E73, uBPHash);
+    if (pxBlue)
+    {
         xVolumeBox.MinX = pxBlue->GetParameterAsFloat(0x47E96FB3, 0.0f);
         xVolumeBox.MaxX = pxBlue->GetParameterAsFloat(0x47E96EC5, 0.0f);
         xVolumeBox.MinY = pxBlue->GetParameterAsFloat(0x47E9E412, 0.0f);
         xVolumeBox.MaxY = pxBlue->GetParameterAsFloat(0x47E9E324, 0.0f);
         xVolumeBox.MinZ = pxBlue->GetParameterAsFloat(0x47EA5871, 0.0f);
         xVolumeBox.MaxZ = pxBlue->GetParameterAsFloat(0x47EA5783, 0.0f);
-        if (xVolumeBox.MinX == 0.0f) {
-            if (xVolumeBox.MaxX != 0.0f) {
-                if (xVolumeBox.MinY == 0.0f) {
-                    if (xVolumeBox.MaxY != 0.0f) {
-                        if (xVolumeBox.MinZ == 0.0f && xVolumeBox.MaxZ == 0.0f) {
-                            ASURA_ASSERT(false, "Width and/or height and/or depth of volume test is Zero!!, test will fail");
-                            return false;
-                        }
-                        AsuraAssert_CheckForInitialise();
-                        if (ucIgnore != g_ucAssertIgnoreCounter) {
-                            if (xVolumeBox.MaxX > xVolumeBox.MinX && xVolumeBox.MaxY > xVolumeBox.MinY) {
-                                if (xVolumeBox.MaxZ <= xVolumeBox.MinZ) {
-                                    bSetupOK = Asura_AssertfSetup("c:\\sourcecode\\asura_root\\project\\sniperv2\\game\\independent\\actor\\sniper2_actor_movetestshandler.cpp", 5768 + 20, "xVolumeBox.MinX < xVolumeBox.MaxX && xVolumeBox.MinY < xVolumeBox.MaxY && xVolumeBox.MinZ < xVolumeBox.MaxZ", &ucIgnore);
-                                    if (bSetupOK) {
-                                        if (Asura_AssertfFired("Volume Box %08X, has its dimensions incorrectly set up, this is likely to cause volume tests errors", uBPHash)) {
-                                        }
-                                    }
-                                }
-                                return true;
-                                ASURA_ASSERT(false, "Could not load volume test params from blueprint, test will fail");
-                            }
-                        }
-                    }
-                }
-            }
+
+
+
+        if ((xVolumeBox.MinX == 0.0f && xVolumeBox.MaxX == 0.0f) || (xVolumeBox.MinY == 0.0f && xVolumeBox.MaxY == 0.0f) || (xVolumeBox.MinZ == 0.0f && xVolumeBox.MaxZ == 0.0f))
+        {
+            ASURA_ASSERT(false, "Width and/or height and/or depth of volume test is Zero!!, test will fail");
+            return false;
         }
+
+
+        ASURA_ASSERTF(xVolumeBox.MinX < xVolumeBox.MaxX && xVolumeBox.MinY < xVolumeBox.MaxY && xVolumeBox.MinZ < xVolumeBox.MaxZ, "Volume Box %08X, has its dimensions incorrectly set up, this is likely to cause volume tests errors", uBPHash);
+
+        return true;
     }
-    return false;
+    else
+    {
+        ASURA_ASSERT(false, "Could not load volume test params from blueprint, test will fail");
+        return false;
+    }
 }
 // match: 0x01737C10
 // Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable
