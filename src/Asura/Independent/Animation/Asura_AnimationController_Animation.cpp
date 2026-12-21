@@ -424,3 +424,263 @@ bool Asura_AnimationController_Animation::CalculateBoundingBox(const Asura_Hiera
 
     return true;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BA94C0
+bool Asura_AnimationController_Animation::CalculateBoneRelativeData(const Asura_Hierarchy_Skin &xSkin, const unsigned int uBone, Asura_Hierarchy_Bone_RestFrame &xOutput) const
+{
+    const bool bMirrored = (m_uControllerFlags & 0x40000) != 0;
+    unsigned int uSkinBone = bMirrored ? xSkin.GetMirroredBone(uBone) : uBone;
+    unsigned int uAnimBone = uSkinBone;
+    bool bUseRestPose = false;
+
+    if (m_pxBoneReferenceTable != NULL) {
+
+        if ((*m_pxBoneReferenceTable)[uSkinBone] == -1) {
+
+            bUseRestPose = true;
+
+        } else {
+
+            uAnimBone = (*m_pxBoneReferenceTable)[uSkinBone];
+        }
+    }
+
+
+    if (m_pxAnimation == NULL || bUseRestPose) {
+
+        if (m_bIsDeltaAnimation) {
+
+
+            return false;
+
+        } else {
+
+
+            xOutput = xSkin.BoneRestPose[uSkinBone];
+
+
+
+
+
+            if (bMirrored && !bUseRestPose) {
+
+                xSkin.ApplyMirroring(uSkinBone, false, xOutput.Quat, xOutput.Position);
+            }
+
+            return true;
+        }
+
+    } else {
+
+        const unsigned int uNumKeyFrames = m_pxAnimation->GetNumberOfKeyFrames(uAnimBone);
+
+
+        if (uNumKeyFrames == 0) {
+
+            return false;
+
+        } else {
+
+
+
+            if (m_pxCachedKeyFrames != NULL) {
+
+                m_pxAnimation->GetRelativeBonePosition(uAnimBone, m_fAnimPlayed, &xOutput.Position, &xOutput.Quat, &m_pxCachedKeyFrames[uAnimBone]);
+
+            } else {
+
+
+                if (m_fAnimPlayed == 0.0f) {
+
+                    m_pxAnimation->GetKeyFrameQuat(xOutput.Quat, uAnimBone, 0);
+                    xOutput.Position = m_pxAnimation->GetKeyFramePosition(uAnimBone, 0);
+
+                } else {
+
+                    m_pxAnimation->GetRelativeBonePosition(uAnimBone, m_fAnimPlayed, &xOutput.Position, &xOutput.Quat, NULL);
+                }
+            }
+
+
+            if (m_pxAnimation->BoneLengths != NULL) {
+
+                const float fBoneLength = m_pxAnimation->BoneLengths[uAnimBone];
+
+
+                if (fBoneLength > 0.01f) {
+
+                    const Asura_Vector_3 &xBoneRestPosition = xSkin.BoneRestPose[uSkinBone].Position;
+                    const float fBoneSize = xBoneRestPosition.Magnitude();
+                    const float fScale = fBoneSize / fBoneLength;
+
+
+                    xOutput.Position *= fScale;
+                }
+            }
+
+            if (m_pxAnimation->m_bSharedAnimDeltaPos) {
+
+
+
+
+                if (m_pxAnimation->m_bSharedAnimDeltaOrient) {
+
+                    xOutput.Quat = xSkin.BoneRestPose[uSkinBone].Quat * xOutput.Quat;
+                    xOutput.Position = xSkin.BoneRestPose[uSkinBone].Quat.RotateVector(xOutput.Position);
+                }
+                xOutput.Position += xSkin.BoneRestPose[uSkinBone].Position;
+            }
+
+
+
+
+            if (bMirrored) {
+
+                xSkin.ApplyMirroring(uSkinBone, m_pxAnimation->IsDeltaAnimation, xOutput.Quat, xOutput.Position);
+            }
+
+            return true;
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BA9B90
+bool Asura_AnimationController_Animation::IntervalIntersects(const float fStart1, const float fEnd1, const float fStart2, const float fEnd2)
+{
+
+
+    if ((fStart2 >= fStart1 && fEnd1 >= fStart2) || (fEnd2 >= fStart1 && fEnd1 >= fEnd2)) {
+
+        return true;
+
+    } else {
+
+
+
+        if ((fStart1 >= fStart2 && fEnd2 >= fStart1) || (fEnd1 >= fStart2 && fEnd2 >= fEnd1)) {
+
+            return true;
+
+        } else {
+
+            return false;
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BA9C40
+Asura_AnimationController_Animation::Asura_AnimationController_Animation(const unsigned int uControllerHash, const unsigned int uInitialFlags, const unsigned int uPriority, const unsigned int uAnimationHash)
+    : Asura_AnimationController(uControllerHash, uInitialFlags, uPriority)
+    , m_uAnimationHash(uAnimationHash), m_pxAnimation(NULL), m_fDuration(0.0f), m_fOneOverDuration(0.0f), m_fTimeDelay(0.0f), m_fParametricStartTime(0.0f), m_fParametricEndTime(1.0f), m_fParametricTimer(0.0f), m_fParametricTargetTime(0.0f), m_fAnimPlayed(0.0f), m_fOldAnimPlayed(0.0f), m_fTimeUntilFinished(0.0f), m_pxCachedKeyFrames(NULL), m_pxBoneReferenceTable(NULL), m_uControllerAnimationFlags(0)
+{
+
+    m_eCurrentState = PAUSED;
+    m_eNewState = INVALID;
+
+
+    m_bCanPlaySounds = 1;
+
+
+    InitialiseAnimation();
+}
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BAA000
+Asura_AnimationController_Animation::~Asura_AnimationController_Animation()
+{
+
+
+    delete[] m_pxCachedKeyFrames;
+
+
+
+    m_pxAsuraAnimation->m_xControllerData.m_xControllerAnimationContainer.Erase(m_uControllerHash);
+}
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BAA0A0
+unsigned int Asura_AnimationController_Animation::TweenBoundingBox(Asura_Bounding_Box &xBB)
+{
+
+    if (m_pxAnimation != NULL) {
+
+        if (!m_bIsDeltaAnimation && m_pxAnimation->GetBB() != NULL) {
+
+            xBB.Set(*m_pxAnimation->GetBB());
+        }
+    }
+
+
+    return 1;
+}
