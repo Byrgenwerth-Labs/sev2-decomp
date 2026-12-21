@@ -555,8 +555,8 @@ void Sniper2_Actor_PhysicsObjectHandler::SetSettingsForStance(Sniper2_ActorStanc
 
 
 
-
 // match: 0x0173ACA0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Actor_PhysicsObjectHandler::AdjustVelocityToFloor(const float fTimeStep, const Asura_AVector3 &xInputVelocity, Asura_AVector3 &xOutputVelocity)
 {
     if (m_fReorientingTimer > 0.0f) {
@@ -592,8 +592,8 @@ bool Sniper2_Actor_PhysicsObjectHandler::AdjustVelocityToFloor(const float fTime
 
 
 
-
 // match: 0x0173AF70
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Sniper2_Actor_PhysicsObjectHandler::CanMoveWithoutIntersectingLocalPlayer(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, bool bApplyImpulseToLocalPlayer) const
 {
     if (m_pxPhysicsObject == NULL) {
