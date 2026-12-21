@@ -77,8 +77,8 @@ protected:
 
 
 
-
-
+class Asura_Container_PhysicsBlock_Storage;
+template <> struct Asura_CollectionParamType<Asura_ReferenceWrapper<Asura_Container_PhysicsBlock_Storage>, true> { typedef const Asura_ReferenceWrapper<Asura_Container_PhysicsBlock_Storage> &Type; }; // guess: the PDB passes this Asura_ReferenceWrapper by const reference (AllocateNode, Insert)
 // 0x12CB0: 28 bytes, unique name VAsura_Container_PhysicsBlock_Storage@@, property 0x0236
 class Asura_Container_PhysicsBlock_Storage {
     typedef Asura_Collection_BinaryTree<unsigned int,Asura_Container_PhysicsBlock,Asura_GeneralPurposeFunctors::LessThan<unsigned int> > PhysicsBlockCollection; // 0x12C82

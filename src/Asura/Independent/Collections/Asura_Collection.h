@@ -187,7 +187,7 @@ template <typename T, bool bSmall = (sizeof(T) <= sizeof(void *))>
 struct Asura_CollectionParamType { typedef const T &Type; };
 template <typename T>
 struct Asura_CollectionParamType<T, true> { typedef const T Type; };
-template <typename T> struct Asura_CollectionParamType<Asura_ReferenceWrapper<T>, true> { typedef const Asura_ReferenceWrapper<T> &Type; }; // guess: the PDB passes every Asura_ReferenceWrapper by const reference (AllocateNode, Insert), Asura_ConstReferenceWrapper by value
+
 template <typename T>
 class Asura_ConstReferenceWrapper {
 public:
