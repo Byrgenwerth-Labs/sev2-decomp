@@ -1155,115 +1155,115 @@ bool Asura_ServerEntity_Container::ApplyDamage(Asura_Container_ApplyDamageOutput
 
 
 
-#if 0
+
+
 // match: 0x00F273F0
-// Asura_ServerEntity_Container::FindFromUniqueID
 Asura_ServerContainerInstance *Asura_ServerEntity_Container::FindFromUniqueID(unsigned int uUniqueID)
 {
-    if (m_pxServerInstance != NULL) {
+    if (m_pxServerInstance) {
+
         return m_pxServerInstance->FindFromUniqueID(uUniqueID);
     }
     return NULL;
 }
 // match: 0x00F27470
-// Asura_ServerEntity_Container::FindFromUniqueID
 const Asura_ServerContainerInstance *Asura_ServerEntity_Container::FindFromUniqueID(unsigned int uUniqueID) const
 {
+    if (m_pxServerInstance) {
 
-
-
-
-    if (m_pxServerInstance != NULL) {
         return m_pxServerInstance->FindFromUniqueID(uUniqueID);
     }
     return NULL;
 }
+
+
+
+
 // match: 0x00F274F0
-// Asura_ServerEntity_Container::ForceOff
 bool Asura_ServerEntity_Container::ForceOff(const unsigned int uUniqueID, const bool bSendMessageToClient)
 {
+    if (!m_pxServerInstance) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    Asura_Message *pxMessage;
-    Asura_Message_Container_ForceInstanceOff *pxData;
-    if (m_pxServerInstance == NULL) {
         return false;
+
     }
     Asura_ServerContainerInstance *const pxInstance = m_pxServerInstance->FindFromUniqueID(uUniqueID);
-    if (pxInstance == NULL) {
-        ASURA_ASSERTF(0, "Failed to find container instance (uid=0x%x) for entity %u", uUniqueID, GetGuid()); // @L1193
+    if (!pxInstance) {
+
+        ASURA_ASSERTF(0, "Failed to find container instance (uid=0x%x) for entity %u", uUniqueID, GetGuid());
         return false;
+
     }
     if (!pxInstance->ForceOff()) {
+
         return false;
+
+
     }
     if (bSendMessageToClient) {
-        pxMessage = Asura_Network::CreateMessage(211, 4u, 0, NULL);
-        if (pxMessage != NULL) {
-            pxData = pxMessage->GetData();
-            if (pxData != NULL) {
+
+
+        Asura_Message *pxMessage = Asura_Network::CreateMessage(ASURA_MSG_CONTAINER_FORCE_INSTANCE_OFF, sizeof(Asura_Message_Container_ForceInstanceOff), 0, NULL);
+        if (pxMessage) {
+
+            Asura_Message_Container_ForceInstanceOff *pxData = static_cast<Asura_Message_Container_ForceInstanceOff *>(pxMessage->GetData());
+            if (pxData) {
+
                 pxData->m_uUniqueID = uUniqueID;
+
+
             }
             pxMessage->UseGuaranteedDelivery();
             Send(pxMessage, 2u);
+
         }
     }
-    m_uNumForcedOffInstanceParam = m_uNumForcedOffInstanceParam + 1;
+    ++m_uNumForcedOffInstanceParam;
+
+
+
     ASURA_ASSERT(CalculateNumForcedOffInstanceParam() == m_uNumForcedOffInstanceParam, "Error: mismatch in number of forced off instances!");
+
+
+
     InitialiseConstraints();
+
     return true;
 }
-// match: 0x00F27810
-// Asura_Container_ServerFunctor_ForcedOffCounter::Asura_Container_ServerFunctor_ForcedOffCounter
-Asura_Container_ServerFunctor_ForcedOffCounter::Asura_Container_ServerFunctor_ForcedOffCounter()
-    : m_uCount(0u)
-{ }
-// match: 0x00F27880
-// Asura_Container_ServerFunctor_ForcedOffCounter::GetCount
-unsigned int Asura_Container_ServerFunctor_ForcedOffCounter::GetCount() const
-{ return m_uCount; }
-// match: 0x00F278C0
-// Asura_Container_ServerFunctor_ForcedOffCounter::Process
-void Asura_Container_ServerFunctor_ForcedOffCounter::Process(const Asura_ServerContainerInstance *pxEntry)
-{
 
+// vtable: 0x0196303C
+class Asura_Container_ServerFunctor_ForcedOffCounter : public Asura_Container_ServerFunctor {
+public:
+    // match: 0x00F27810
+    Asura_Container_ServerFunctor_ForcedOffCounter() : m_uCount(0u) {}
+    unsigned int GetCount() const { return m_uCount; }
+    // match: 0x00F278C0
+    virtual void Process(const Asura_ServerContainerInstance *pxEntry)
+    {
+        if (pxEntry->GetFlag(2u)) {
 
-
-
-
-    if (pxEntry->GetFlag(2u)) {
-        m_uCount = m_uCount + 1;
+            ++m_uCount;
+        }
     }
-}
+
+
+private:
+    unsigned int m_uCount;
+};
 // match: 0x00F27730
-// Asura_ServerEntity_Container::CalculateNumForcedOffInstanceParam
 unsigned int Asura_ServerEntity_Container::CalculateNumForcedOffInstanceParam() const
 {
-
-
-
-
-
     Asura_Container_ServerFunctor_ForcedOffCounter xCounter;
-    if (m_pxServerInstance != NULL) {
+    if (m_pxServerInstance) {
+
         m_pxServerInstance->Traverse(xCounter);
     }
     return xCounter.GetCount();
 }
+
+
+
+#if 0
 // match: 0x00F279F0
 // Asura_ServerEntity_Container::SendOnHealthPercentMessages
 void Asura_ServerEntity_Container::SendOnHealthPercentMessages(float fOldHealthPercent, float fNewHealthPercent)

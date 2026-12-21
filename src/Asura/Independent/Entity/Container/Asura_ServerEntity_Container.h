@@ -286,17 +286,6 @@ private:
     /* 0x0008 */ bool m_bEntityActive;
 };
 
-// guess: Asura_Container_ServerFunctor_ForcedOffCounter: out-of-line functions in Asura_ServerEntity_Container.cpp (3)
-// pdbx: 0x1E85C, 12 bytes, vtable 0x0196303C
-class Asura_Container_ServerFunctor_ForcedOffCounter : public Asura_Container_ServerFunctor {
-public:
-    Asura_Container_ServerFunctor_ForcedOffCounter();
-    unsigned int GetCount() const;
-    virtual void Process(const Asura_ServerContainerInstance *pxEntry);
-private:
-    /* 0x0008 */ unsigned int m_uCount;
-};
-
 // guess: Asura_Container_ServerFunctor_IsDamageable: out-of-line functions in Asura_ServerEntity_Container.cpp (5)
 // pdbx: 0x1E886, 12 bytes, vtable 0x019630DC
 class Asura_Container_ServerFunctor_IsDamageable : public Asura_Container_ServerFunctor {
