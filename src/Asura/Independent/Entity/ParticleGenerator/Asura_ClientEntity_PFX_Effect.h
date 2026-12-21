@@ -2,7 +2,7 @@
 
 #include "Entity/Asura_Entity.h"
 #include "Entity/ParticleGenerator/Asura_Entity_PFX_Effect_Data.h"
-#include "SpecialFX/Pfx/Asura_PFX_Effect.h"
+
 
 class Asura_Chunk_Stream;
 template <typename T> class Asura_Hashed_List;
@@ -68,12 +68,4 @@ struct Asura_Entity_PFX_Effect_ChunkData {
     };
 };
 
-// guess: Asura_PFX_Effect_PostCreateFunctor_ClientEntity: out-of-line functions in Asura_ClientEntity_PFX_Effect.cpp (2)
-// pdbx: 0x1F8E8, 8 bytes, vtable 0x01950668
-class Asura_PFX_Effect_PostCreateFunctor_ClientEntity : public Asura_PFX_Effect_PostCreateFunctor {
-public:
-    Asura_PFX_Effect_PostCreateFunctor_ClientEntity(Asura_ClientEntity_PFX_Effect *pxEntity);
-    virtual void PostCreate(Asura_PFX_Effect *pxEffect);
-private:
-    /* 0x0004 */ Asura_ClientEntity_PFX_Effect *m_pxEntity;
-};
+// Asura_PFX_Effect_PostCreateFunctor_ClientEntity (pdbx 0x1F8E8) is defined in Asura_ClientEntity_PFX_Effect.cpp (L37): this header does not read asura_pfx_effect.h.
