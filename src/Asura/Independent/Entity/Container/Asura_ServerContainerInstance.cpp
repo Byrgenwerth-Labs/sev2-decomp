@@ -1144,56 +1144,56 @@ Asura_ServerContainerInstance_Health *Asura_ServerContainerInstance_Collection::
 
 
 
+// match: 0x00F194A0
+void Asura_ServerContainerInstance_Collection::FillPhysicsParam(Asura_Container_PhysicsParam *&pxPhysicsData, unsigned int &uNumLeftToWrite) const
+{
+    if (uNumLeftToWrite == 0u) return;
 
+    if (m_pxPosOrientData != NULL)
+    {
+        pxPhysicsData->m_uUniqueID = m_uUniqueID;
+        pxPhysicsData->m_xPosition = m_pxPosOrientData->m_xPosition;
+        pxPhysicsData->m_xOrient = m_pxPosOrientData->m_xOrient;
 
+        uNumLeftToWrite--;
+        pxPhysicsData++;
 
+        if (uNumLeftToWrite == 0u) return;
+    }
 
+    for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> > xIterator = m_xChildCollection.BeginIteration(); xIterator.IsIterating(); xIterator.Next())
+    {
+        const Asura_ServerContainerInstance *pxChild = xIterator.GetData();
 
+        if (pxChild != NULL)
+        {
+            pxChild->FillPhysicsParam(pxPhysicsData, uNumLeftToWrite);
+            if (uNumLeftToWrite == 0u) return;
+        }
+    }
+}
+// match: 0x00F19650
+void Asura_ServerContainerInstance_Collection::FillPhysicsParam(Asura_Container_Create_Stream &xStream) const
+{
+    if (m_pxPosOrientData != NULL)
+    {
+        Asura_Container_PhysicsParam xParam;
+        xParam.m_uUniqueID = m_uUniqueID;
+        xParam.m_xPosition = m_pxPosOrientData->m_xPosition;
+        xParam.m_xOrient = m_pxPosOrientData->m_xOrient;
 
+        xStream << xParam;
+    }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    for (Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> > xIterator = m_xChildCollection.BeginIteration(); xIterator.IsIterating(); xIterator.Next())
+    {
+        const Asura_ServerContainerInstance *pxChild = xIterator.GetData();
+        if (pxChild != NULL)
+        {
+            pxChild->FillPhysicsParam(xStream);
+        }
+    }
+}
 
 
 
@@ -1338,44 +1338,44 @@ bool Asura_ServerContainerInstance_Collection::StorePhysicsParam(const Asura_Phy
 
 
 
+
+
+
+
+
+
+// match: 0x00F19E60
+void Asura_ServerContainerInstance_Collection::ClampPosition(const Asura_Bounding_Box &xWorldBB)
+{
+    if (m_pxPosOrientData != NULL)
+    {
+        Asura_Vector_3 &xPosition = m_pxPosOrientData->m_xPosition;
+        xPosition.x = Asura_Maths::ClampToRange<float>(xPosition.x, xWorldBB.MinX, xWorldBB.MaxX);
+        xPosition.y = Asura_Maths::ClampToRange<float>(xPosition.y, xWorldBB.MinY, xWorldBB.MaxY);
+        xPosition.z = Asura_Maths::ClampToRange<float>(xPosition.z, xWorldBB.MinZ, xWorldBB.MaxZ);
+    }
+}
 // match: 0x00F1A020
 void Asura_ServerContainerInstance_Collection::ResetPhysicsParam()
 {
     delete m_pxPosOrientData;
     m_pxPosOrientData = NULL;
-
     for (Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_ServerContainerInstance *> > xIterator = m_xChildCollection.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
-
         Asura_ServerContainerInstance *pxChild = xIterator.GetData();
         if (pxChild != NULL) {
-
             pxChild->ResetPhysicsParam();
         }
     }
 }
-
-
-
-
-
-
 // match: 0x00F1A140
 bool Asura_ServerContainerInstance_Collection::GetPhysicsVelocity(Asura_Vector_3 &xLinVelocity, Asura_Vector_3 &xAngVelocity) const {
     if (m_pxPosOrientData != NULL) {
-
         xLinVelocity = m_pxPosOrientData->m_xLinVelocity;
         xAngVelocity = m_pxPosOrientData->m_xAngVelocity;
         return true;
     }
-
     return false;
 }
-
-
-
-
-
-
 // match: 0x00F1A1D0
 void Asura_ServerContainerInstance_Collection::Traverse(Asura_Container_ServerFunctor &xFunctor, const Asura_ContainerTraversalFlags &xFlags) const {
     xFunctor.Process(this);
@@ -1747,32 +1747,32 @@ Asura_ServerContainerInstance_Mesh::~Asura_ServerContainerInstance_Mesh() {
 
 
 
+// match: 0x00F1BA50
+void Asura_ServerContainerInstance_Mesh::FillPhysicsParam(Asura_Container_PhysicsParam *&pxPhysicsData, unsigned int &uNumLeftToWrite) const
+{
+    if (m_pxPosOrientData != NULL && uNumLeftToWrite > 0u)
+    {
+        pxPhysicsData->m_uUniqueID = m_uUniqueID;
+        pxPhysicsData->m_xPosition = m_pxPosOrientData->m_xPosition;
+        pxPhysicsData->m_xOrient = m_pxPosOrientData->m_xOrient;
 
+        uNumLeftToWrite--;
+        pxPhysicsData++;
+    }
+}
+// match: 0x00F1BB30
+void Asura_ServerContainerInstance_Mesh::FillPhysicsParam(Asura_Container_Create_Stream &xStream) const
+{
+    if (m_pxPosOrientData != NULL)
+    {
+        Asura_Container_PhysicsParam xParam;
+        xParam.m_uUniqueID = m_uUniqueID;
+        xParam.m_xPosition = m_pxPosOrientData->m_xPosition;
+        xParam.m_xOrient = m_pxPosOrientData->m_xOrient;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        xStream << xParam;
+    }
+}
 
 
 
@@ -1795,17 +1795,17 @@ bool Asura_ServerContainerInstance_Mesh::StorePhysicsParam(const Asura_Physics_O
 
 
 
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00F1BD00
+void Asura_ServerContainerInstance_Mesh::ClampPosition(const Asura_Bounding_Box &xWorldBB)
+{
+    if (m_pxPosOrientData != NULL)
+    {
+        Asura_Vector_3 &xPosition = m_pxPosOrientData->m_xPosition;
+        xPosition.x = Asura_Maths::ClampToRange<float>(xPosition.x, xWorldBB.MinX, xWorldBB.MaxX);
+        xPosition.y = Asura_Maths::ClampToRange<float>(xPosition.y, xWorldBB.MinY, xWorldBB.MaxY);
+        xPosition.z = Asura_Maths::ClampToRange<float>(xPosition.z, xWorldBB.MinZ, xWorldBB.MaxZ);
+    }
+}
 
 
 
