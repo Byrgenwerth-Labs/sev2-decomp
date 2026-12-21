@@ -1982,85 +1982,33 @@ void Sniper2_Actor_Camera::TransitionCameraModes(const Sniper2_ClientEntity_Acto
 // Sniper2_Actor_Camera::UpdatePhysics
 void Sniper2_Actor_Camera::UpdatePhysics(const Sniper2_ClientEntity_Actor &xOwnerActor, const Asura_Vector_3 &xCollisionPoint, const Asura_Vector_3 &xDesiredOffsetPos, Asura_Vector_3 &xDirection, float &fAllowedDist) const
 {
-    // pdbx: partial lift (58 of 276 instructions unrecognised)
-    const Sniper2_Actor_PhysicsObjectHandler *pxPhysHandler;
-    int iOwnerHandle;
-    float fOldMag;
-    float fFactor;
-    float fHorizOffset;
-    const Sniper2_ServerEntity_Actor *pxServer;
-    const Asura_Physics_Object *pxPhysObj;
-    iOwnerHandle = -1;
+    int iOwnerHandle = -1;
     Asura_Vector_3 xStartPoint(xCollisionPoint);
     Asura_OBB xOBB(dvs_fCameraCollisionRadius);
     Asura_Vector_3 xDesiredPos(xDesiredOffsetPos);
-    // unrec +0x006C: mov ecx, dword ptr [eax + 4]
-    // unrec +0x006F: mov edx, dword ptr [ecx + 8]
-    // unrec +0x0075: mov ecx, dword ptr [eax + 4]
-    // unrec +0x0078: mov eax, dword ptr [ecx + 8]
-    // unrec +0x007E: lea ecx, [ecx + eax + 4]
-    // unrec +0x0085: mov edx, dword ptr [eax + edx + 4]
-    // unrec +0x008B: mov eax, dword ptr [edx + 4]
-    // unrec +0x008E: call eax
-    // unrec +0x0097: movss xmm0, dword ptr [eax + 4]
-    // unrec +0x009C: subss xmm0, dword ptr [0x1a3a0b4]
-    // unrec +0x00AC: comiss xmm1, xmm0
-    // unrec +0x00AF: jbe 0x176cff9
-    // unrec +0x00B8: mov ecx, dword ptr [eax + 4]
-    // unrec +0x00BB: mov edx, dword ptr [ecx + 8]
-    // unrec +0x00C1: mov ecx, dword ptr [eax + 4]
-    // unrec +0x00C4: mov eax, dword ptr [ecx + 8]
-    // unrec +0x00CA: lea ecx, [ecx + eax + 4]
-    // unrec +0x00D1: mov edx, dword ptr [eax + edx + 4]
-    // unrec +0x00D7: mov eax, dword ptr [edx + 4]
-    // unrec +0x00DA: call eax
-    // unrec +0x00E3: movss xmm0, dword ptr [eax + 4]
-    // unrec +0x00E8: subss xmm0, dword ptr [0x1a3a0b4]
-    // unrec +0x00F3: comiss xmm0, dword ptr [ecx + 4]
-    // unrec +0x00F7: jbe 0x176cf9a
-    // unrec +0x0100: mov ecx, dword ptr [eax + 4]
-    // unrec +0x0103: mov edx, dword ptr [ecx + 8]
-    // unrec +0x0109: mov ecx, dword ptr [eax + 4]
-    // unrec +0x010C: mov eax, dword ptr [ecx + 8]
-    // unrec +0x0112: lea ecx, [ecx + eax + 4]
-    fFactor = 1.0f;
-
-
-
-
-
-
-
-    xDesiredPos -= xCollisionPoint;
-    fOldMag = xDesiredPos.Normalise();
-    xDesiredPos *= fOldMag * fFactor;
-    Asura_Vector_3 xHorizOffset(xDesiredPos.x, 0.0f, xDesiredPos.z);
-    fHorizOffset = xHorizOffset.Normalise();
-    if (!xOwnerActor.IsProned() && dvs_fCameraCollisionFloorMinRadius > fHorizOffset) {
-        xHorizOffset *= dvs_fCameraCollisionFloorMinRadius;
-        xDesiredPos.x = xHorizOffset.x;
-        xDesiredPos.z = xHorizOffset.z;
+    if (xDesiredPos.y > xOwnerActor.GetCurrentPosition().y - dvs_fCameraCollisionFloor) {
+        if (xOwnerActor.GetCurrentPosition().y - dvs_fCameraCollisionFloor > xCollisionPoint.y) {
+            const float fFactor = (xOwnerActor.GetCurrentPosition().y - dvs_fCameraCollisionFloor - xCollisionPoint.y) / (xDesiredPos.y - xCollisionPoint.y);
+            xDesiredPos -= xCollisionPoint;
+            const float fOldMag = xDesiredPos.Normalise();
+            xDesiredPos *= fOldMag * fFactor;
+            Asura_Vector_3 xHorizOffset(xDesiredPos.x, 0.0f, xDesiredPos.z);
+            const float fHorizOffset = xHorizOffset.Normalise();
+            if (!xOwnerActor.IsProned() && dvs_fCameraCollisionFloorMinRadius > fHorizOffset) {
+                xHorizOffset *= dvs_fCameraCollisionFloorMinRadius;
+                xDesiredPos.x = xHorizOffset.x;
+                xDesiredPos.z = xHorizOffset.z;
+            }
+            xDesiredPos += xCollisionPoint;
+        } else {
+            xDesiredPos.y = Asura_Maths::Min<float>(xDesiredPos.y, xOwnerActor.GetCurrentPosition().y - dvs_fCameraCollisionFloor);
+        }
     }
-    xDesiredPos += xCollisionPoint;
-    // unrec +0x0248: jmp 0x176cff9
-    // unrec +0x024D: mov ecx, dword ptr [eax + 4]
-    // unrec +0x0250: mov edx, dword ptr [ecx + 8]
-    // unrec +0x0256: mov ecx, dword ptr [eax + 4]
-    // unrec +0x0259: mov eax, dword ptr [ecx + 8]
-    // unrec +0x025F: lea ecx, [ecx + eax + 4]
-    // unrec +0x0266: mov edx, dword ptr [eax + edx + 4]
-    // unrec +0x026C: mov eax, dword ptr [edx + 4]
-    // unrec +0x026F: call eax
-    // unrec +0x0278: movss xmm0, dword ptr [eax + 4]
-    // unrec +0x027D: subss xmm0, dword ptr [0x1a3a0b4]
-    // unrec +0x0285: movss dword ptr [ebp - 0x314], xmm0
-    // unrec +0x029B: call 0x1769a00
-    // unrec +0x02A3: fstp dword ptr [ebp - 0x90]
-    pxPhysHandler = xOwnerActor.GetPhysicsObjectHandler();
+    const Sniper2_Actor_PhysicsObjectHandler *pxPhysHandler = xOwnerActor.GetPhysicsObjectHandler();
     if (pxPhysHandler == NULL) {
-        if (xOwnerActor.IsPlayerOnGS2()) {
-            if (Sniper2_Settings::GetIsServer()) {
-                pxServer = Sniper2_ServerEntity_Actor::FindEntity(xOwnerActor.GetGuid());
+        if (xOwnerActor.IsPlayerOnGS2() && Sniper2_Settings::GetIsServer()) {
+            {
+                const Sniper2_ServerEntity_Actor *pxServer = Sniper2_ServerEntity_Actor::FindEntity(xOwnerActor.GetGuid());
 
 
 
@@ -2074,7 +2022,7 @@ void Sniper2_Actor_Camera::UpdatePhysics(const Sniper2_ClientEntity_Actor &xOwne
         }
     }
     if (pxPhysHandler != NULL) {
-        pxPhysObj = pxPhysHandler->GetPhysicsObject();
+        const Asura_Physics_Object *pxPhysObj = pxPhysHandler->GetPhysicsObject();
         if (pxPhysObj != NULL) {
             iOwnerHandle = pxPhysObj->GetHandle();
         }
