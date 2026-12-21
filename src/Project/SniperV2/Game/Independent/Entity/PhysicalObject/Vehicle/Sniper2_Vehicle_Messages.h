@@ -218,14 +218,20 @@ public:
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
     // match: 0x015E3990
     static unsigned char GetNumFields() { return Sniper2_Message_Vehicle_ClientUpdate::GetNumFields() + 8; }
-    float GetTimeToPlayTurretAnimUntil() const;
-    unsigned int GetTurretAnimIsToTheLeft() const;
-    unsigned int GetKnowledgeState() const;
+    // match: 0x015E6850
+    float GetTimeToPlayTurretAnimUntil() const { return m_fTimeToPlayTurretAnimUntil; }
+    // match: 0x015E6890
+    unsigned int GetTurretAnimIsToTheLeft() const { return m_uTurretAnimDirectionIsLeft; }
+    // match: 0x015E68D0
+    unsigned int GetKnowledgeState() const { return m_eKnowledgeState; }
     void SetMGAimDirection(Asura_Vector_3 &);
-    const Asura_Vector_3 &GetMGAimDirection() const;
+    // match: 0x015E6910
+    const Asura_Vector_3 &GetMGAimDirection() const { return m_xMGAimDir; }
     void SetTurretAimDirection(Asura_Vector_3 &);
-    const Asura_Vector_3 &GetTurretAimDirection() const;
-    bool GetIsDriverKilled() const;
+    // match: 0x015E6950
+    const Asura_Vector_3 &GetTurretAimDirection() const { return m_xTurretAimDir; }
+    // match: 0x015E6990
+    bool GetIsDriverKilled() const { return m_uDriverKilled != 0; }
     void SetPlayerVisionTimer(const Sniper2_ServerEntity_Vehicle &xVehicle);
     void SetPlayerVisionTimer(float fTimer, unsigned int uPlayer);
     float GetPlayerVisionTimer(unsigned int uPlayer) const;

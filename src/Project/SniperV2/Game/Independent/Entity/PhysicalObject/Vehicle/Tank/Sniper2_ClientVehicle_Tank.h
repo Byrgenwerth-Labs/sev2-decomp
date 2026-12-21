@@ -1,5 +1,4 @@
 #pragma once
-
 #include "Entity/PhysicalObject/Vehicle/Sniper2_ClientEntity_Vehicle.h"
 #include "Core/Asura_HashedList.h"
 class Asura_Animation;
@@ -7,7 +6,6 @@ class Asura_AnimationAttachment_Animation;
 class Asura_AnimationAttachment_BoneRelativeAnimation;
 class Asura_Chunk_Memory_Stream;
 class Asura_Entity;
-template <typename T> class Asura_Hashed_List;
 class Asura_Hierarchy_Skin;
 class Asura_Message;
 class Asura_Sound_Event;
@@ -16,7 +14,9 @@ class Sniper2_InventoryWeapon_RangedWeapon;
 class Sniper2_Inventory_System;
 class Sniper2_Message_Tank_ClientUpdate;
 
-// pdbx: 0x2485D, 764 bytes, vtable 0x019E9458
+// vtable: 0x019E9330
+// vtable: 0x019E93E8
+// vtable: 0x019E9458
 class Sniper2_ClientVehicle_Tank : public Sniper2_ClientEntity_Vehicle {
 public:
     enum TANK_ATTACHMENTS {
