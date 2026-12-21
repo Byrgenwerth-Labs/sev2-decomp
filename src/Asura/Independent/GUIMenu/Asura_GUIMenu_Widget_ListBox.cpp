@@ -1798,9 +1798,741 @@ float Asura_GUIMenu_Widget_ListBox::GetMaxListOffset() const
                 fOffset += pxEntryTemplate->GetUnscaledLocalBounds().GetHeight();
             }
         }
-
         fOffset += m_fListEntrySpacing;
     }
 
     return fOffset;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00FD8AF0
+Asura_GUIMenu_Widget_Base *Asura_GUIMenu_Widget_ListBox::FindSelectableWidgetAtPos(const Asura_Vector_2 &xPos)
+{
+    if (IsSelectable())
+    {
+        for (unsigned int u = 0; u < m_uEntryCount; ++u)
+        {
+            if (u > m_fDisplayTargetOffset - 0.5f)
+            {
+                if (m_pxEntries[u].ContainsPos(xPos))
+                {
+                    return this;
+                }
+            }
+        }
+    }
+    return PARENT::FindSelectableWidgetAtPos(xPos);
+}
+
+
+
+// match: 0x00FD8C20
+bool Asura_GUIMenu_Widget_ListBox::OnInit(const Asura_Message_GUIMenu_Notify *pxMessage)
+{
+    PARENT::OnInit(pxMessage);
+
+    m_bUpdatedAtLeastOnce = false;
+
+    if (!m_xInitValueVar.IsBlank())
+    {
+        int iInitVal;
+        m_xInitValueVar.GetIntValue(iInitVal);
+        m_uSelectedIndex = Asura_Maths::Min<unsigned int>(iInitVal, m_uEntryCount - 1);
+
+        ValidateIndex(false);
+        FocusOnSelected(false);
+    }
+    else if (m_bAllowSubScroll)
+    {
+        m_uSelectedIndex = 0;
+        FocusOnSelected(false);
+    }
+
+
+
+    if (m_pxEntries)
+    {
+        for (unsigned int u = 0; u < m_uMaxAllowedEntries; ++u)
+        {
+            m_pxEntries[u].SetCurrentState(ASURA_GUIMENU_WIDGET_STATE_DEFAULT);
+        }
+    }
+
+    Asura_GUIMenu_System::DispatchMessageA(0xFFFFFFFF, GetID(), 2, ASURA_GUIMENU_TYPEID_WIDGET_LISTBOX, 0);
+    return true;
+}
+
+// match: 0x00FD8E10
+bool Asura_GUIMenu_Widget_ListBox::OnDeInit(const Asura_Message_GUIMenu_Notify *pxMessage)
+{
+    if (GetFlag(0x40) == true)
+    {
+        Asura_GUIMenu_System::DispatchMessageA(0xFFFFFFFF, GetID(), 1, ASURA_GUIMENU_TYPEID_WIDGET_LISTBOX, m_uSelectedIndex);
+    }
+    return true;
+}
+
+
+// match: 0x00FD8EA0
+bool Asura_GUIMenu_Widget_ListBox::OnDataChange(const Asura_Message_GUIMenu_Notify *pxMessage)
+{
+    if (pxMessage->uFromID != GetID())
+    {
+
+        if (pxMessage->WidgetType == ASURA_GUIMENU_TYPEID_WIDGET_LISTBOX)
+        {
+            switch ((pxMessage->uActionType >> 16) & 0xFFFF)
+            {
+                case 1:
+                    ClearAllEntries();
+                    break;
+
+                case 2:
+                    Asura_GUIMenu_System::DispatchMessageA(0xFFFFFFFF, GetID(), 1, ASURA_GUIMENU_TYPEID_WIDGET_LISTBOX, m_uSelectedIndex);
+                    break;
+
+                case 3:
+                    if (pxMessage->uData < m_uEntryCount)
+                    {
+                        m_uSelectedIndex = pxMessage->uData;
+                        FocusOnSelected(false);
+                    }
+            }
+        }
+    }
+
+
+
+    return true;
+}
+
+
+// match: 0x00FD8FD0
+void Asura_GUIMenu_Widget_ListBox::FocusOnSelected(bool bUpdateImmediately)
+{
+
+}
+
+// match: 0x00FD9010
+bool Asura_GUIMenu_Widget_ListBox::OnDataRequest(const Asura_Message_GUIMenu_Notify *pxMessage)
+{
+    if (pxMessage->uFromID != GetID())
+    {
+        Asura_GUIMenu_System::DispatchMessageA(0xFFFFFFFF, GetID(), 1, ASURA_GUIMENU_TYPEID_WIDGET_LISTBOX, m_uSelectedIndex);
+    }
+    return true;
+}
+
+
+// match: 0x00FD90A0
+bool Asura_GUIMenu_Widget_ListBox::OnClicked(const Asura_Message_GUIMenu_Notify *pxMessage)
+{
+
+    if (GetFlag(0x80) == true && pxMessage->uData == 16)
+    {
+        Asura_GUIMenu_System::DispatchMessageA(0xFFFFFFFF, GetID(), 1, ASURA_GUIMENU_TYPEID_WIDGET_LISTBOX, m_uSelectedIndex);
+
+
+        Asura_GUIMenu_Audio::Play(ASURA_GUIMENU_AUDIO_TYPE_ON_NAVIGATE);
+    }
+    else
+    {
+        Asura_GUIMenu_Audio::Play(ASURA_GUIMENU_AUDIO_TYPE_ON_ACCEPT);
+    }
+
+
+    m_xCommandManager.Execute(pxMessage->uData, m_uSelectedIndex, true);
+
+    return true;
+}
+
+
+// match: 0x00FD9190
+bool Asura_GUIMenu_Widget_ListBox::OnRollIn(const Asura_Message_GUIMenu_Notify *pxMessage)
+{
+    SetCurrentState(ASURA_GUIMENU_WIDGET_STATE_ROLL_ON);
+    return true;
+}
+
+
+// match: 0x00FD91F0
+bool Asura_GUIMenu_Widget_ListBox::OnRollOut(const Asura_Message_GUIMenu_Notify *pxMessage)
+{
+    SetCurrentState(ASURA_GUIMENU_WIDGET_STATE_ROLL_OFF);
+    return true;
+}
+
+
+// match: 0x00FD9250
+bool Asura_GUIMenu_Widget_ListBox::OnEnable(const Asura_Message_GUIMenu_Notify *pxMessage)
+{
+    Asura_GUIMenu_Widget_State eNewState;
+
+    if (pxMessage->uData)
+    {
+        if (IsFocusedObject())
+        {
+            eNewState = ASURA_GUIMENU_WIDGET_STATE_HILIGHTED;
+        }
+        else
+        {
+            eNewState = ASURA_GUIMENU_WIDGET_STATE_DEFAULT;
+        }
+    }
+    else
+    {
+        eNewState = ASURA_GUIMENU_WIDGET_STATE_DISABLED;
+    }
+
+    SetCurrentState(eNewState);
+
+    return true;
+
+}
+
+
+// match: 0x00FD92F0
+void Asura_GUIMenu_Widget_ListBox::SetMaxAllowedEntries(unsigned int uMaxEntries)
+{
+    if (m_pxEntries && uMaxEntries != GetMaxAllowedEntries())
+    {
+        AllocateEntryList(uMaxEntries);
+    }
+
+    m_uMaxAllowedEntries = uMaxEntries;
+
+    m_bDirtyRect = true;
+}
+
+
+// match: 0x00FD9390
+void Asura_GUIMenu_Widget_ListBox::SetSelectedIndex(unsigned int uSelected)
+{
+    m_uSelectedIndex = uSelected;
+
+    if (!m_bCarousel)
+    {
+        FocusOnSelected(false);
+    }
+}
+// match: 0x00FD9410
+bool Asura_GUIMenu_Widget_ListBox::IsSingleItemListBox() const
+{
+
+
+
+    const float fMaxPos = (m_xOffsetVector.x > m_xOffsetVector.y) ? GetUnscaledLocalBounds().GetWidth() : GetUnscaledLocalBounds().GetHeight();
+
+    const Asura_GUIMenu_Widget_ListBoxEntry *pxEntry = GetDefaultEntryTemplate();
+    if (pxEntry)
+    {
+        if (m_xOffsetVector.x > m_xOffsetVector.y)
+        {
+            return pxEntry->GetUnscaledLocalBounds().MinX + pxEntry->GetUnscaledLocalBounds().GetWidth() * 2.0f > fMaxPos;
+        }
+        else
+        {
+            return pxEntry->GetUnscaledLocalBounds().MinY + pxEntry->GetUnscaledLocalBounds().GetHeight() * 2.0f > fMaxPos;
+        }
+    }
+    return false;
 }
