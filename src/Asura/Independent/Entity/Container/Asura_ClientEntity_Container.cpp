@@ -2639,6 +2639,261 @@ void Asura_ClientEntity_Container::RestoreLinkedAnim(Asura_Container_LinkedAnim_
 
 
 
+// match: 0x00ED2870
+const Asura_ContainerStateMachine *Asura_ClientEntity_Container::GetContainerStateMachine() const
+{
+    const Asura_Container *pxContainer = Asura_Container_System::FindContainer(m_uContainerHash);
+    if (pxContainer && pxContainer->GetClassification() == AsuraContainerClass_Collection) {
+
+        const Asura_Container_Collection *pxCollection = static_cast<const Asura_Container_Collection *>(pxContainer);
+        return &pxCollection->GetStateMachine();
+    }
+
+    return NULL;
+}
+
+
+
+
+
+
+
+
+
+
+// match: 0x00ED2900
+Asura_Physics_Object *Asura_ClientEntity_Container::GetPhysicsObject_Internal(unsigned int uUniqueID) const
+{
+    if (uUniqueID == uASURA_CONTAINER_UNIQUE_ID_INVALID) {
+
+
+        return NULL;
+    }
+
+    if (m_pxInstance) {
+
+        Asura_ClientContainerInstance_Mesh *pxMeshInstance = m_pxInstance->FindFromUniqueID_Mesh(uUniqueID);
+        if (pxMeshInstance) {
+
+            return pxMeshInstance->GetPhysicsObject();
+        }
+    }
+    return NULL;
+}
+
+
+
+
+// match: 0x00ED29A0
+const Asura_Container_PhysicsBlock *Asura_ClientEntity_Container::GetStoredPhysicsData(unsigned int uUniqueID) const
+{
+
+    const Asura_Container_PhysicsBlock *pxStored = m_xPhysicsBlockStorage.Find(uUniqueID);
+    if (pxStored) {
+
+        return pxStored;
+    }
+
+
+    if (m_pxInstance == NULL) return NULL;
+    if (uUniqueID == 0) return NULL;
+
+    const unsigned int uParentID = Asura_Container_UID_Helper::GetParentUniqueID(uUniqueID);
+
+    const Asura_Container_PhysicsBlock *const pxStoredParent = m_xPhysicsBlockStorage.Find(uParentID);
+
+    if (pxStoredParent && UsesParentStoredPhysicsData(uUniqueID)) {
+
+        return pxStoredParent;
+    }
+
+    return NULL;
+}
+
+
+
+
+// match: 0x00ED2A90
+Asura_Container_PhysicsBlock *Asura_ClientEntity_Container::GetStoredPhysicsData(unsigned int uUniqueID)
+{
+
+    Asura_Container_PhysicsBlock *pxStored = m_xPhysicsBlockStorage.Find(uUniqueID);
+    if (pxStored) {
+
+        return pxStored;
+    }
+
+
+    if (m_pxInstance == NULL) return NULL;
+    if (uUniqueID == 0) return NULL;
+
+    const unsigned int uParentID = Asura_Container_UID_Helper::GetParentUniqueID(uUniqueID);
+
+    Asura_Container_PhysicsBlock *const pxStoredParent = m_xPhysicsBlockStorage.Find(uParentID);
+
+    if (pxStoredParent && UsesParentStoredPhysicsData(uUniqueID)) {
+
+        return pxStoredParent;
+    }
+
+    return NULL;
+}
+
+
+// match: 0x00ED2B80
+Asura_AVector3 Asura_ClientEntity_Container::GetCentreOfMass(unsigned int uUniqueID) const
+{
+    const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
+    if (pxPhysics) {
+
+
+        return pxPhysics->GetCentreOfMass();
+    }
+
+
+    Asura_Vector_3 xPosition(GetPosition(uUniqueID));
+    return Asura_AVector3(xPosition);
+}
+
+// match: 0x00ED2DF0
+const Asura_Vector_3 &Asura_ClientEntity_Container::GetPosition(unsigned int uUniqueID) const
+{
+    const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
+    if (pxPhysics) {
+
+
+        return pxPhysics->GetPosition();
+    }
+
+
+    const Asura_Container_PhysicsBlock *pxStored = GetStoredPhysicsData(uUniqueID);
+    if (pxStored) {
+
+        if (pxStored->m_pxPosOri) {
+
+            return pxStored->m_pxPosOri->m_xPosition;
+        }
+        if (pxStored->m_pxInterpolator) {
+
+
+            return pxStored->m_pxInterpolator->GetLastReportedPosition();
+        }
+    }
+
+
+    return GetCurrentPosition();
+}
+// match: 0x00ED2ED0
+const Asura_Matrix_3x3 &Asura_ClientEntity_Container::GetOrientation(unsigned int uUniqueID) const
+{
+    const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
+    return pxPhysics ? pxPhysics->GetOrientation() : Asura_Maths::IdentityMatrix3x3;
+}
+// match: 0x00ED2F70
+const Asura_Vector_3 &Asura_ClientEntity_Container::GetImpulse(unsigned int uUniqueID) const
+{
+    const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
+    return pxPhysics ? pxPhysics->GetLinImpulse() : Asura_Maths::ZeroVector3;
+}
+// match: 0x00ED3010
+const Asura_Vector_3 &Asura_ClientEntity_Container::GetVelocity(unsigned int uUniqueID) const
+{
+    const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
+    if (pxPhysics) {
+
+
+        return pxPhysics->GetLinVelocity();
+    }
+    return Asura_Maths::ZeroVector3;
+}
+// match: 0x00ED3090
+void Asura_ClientEntity_Container::GetAngVelocity(unsigned int uUniqueID, Asura_Vector_3 &xAng) const
+{
+    const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
+    if (pxPhysics) {
+
+        Asura_Vector_3 xLin;
+        pxPhysics->GetVelocities(xLin, xAng);
+        return;
+    }
+    xAng = Asura_Maths::ZeroVector3;
+}
+// match: 0x00ED3160
+bool Asura_ClientEntity_Container::IsPhysicsObjectIgnored(unsigned int uUniqueID) const
+{
+    const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
+    return pxPhysics ? pxPhysics->IsIgnore() : true;
+}
+// match: 0x00ED31F0
+int Asura_ClientEntity_Container::GetPhysicsObjectHandle(unsigned int uUniqueID) const
+{
+    const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
+    return pxPhysics ? pxPhysics->GetHandle() : -1;
+}
+// match: 0x00ED3280
+int Asura_ClientEntity_Container::GetPhysicsObjectHandleByMarker(unsigned int uMarker) const
+{
+    Asura_ClientContainerInstance *pxInstance = m_pxInstance->FindByMarker(uMarker);
+    if (pxInstance) {
+
+        return GetPhysicsObjectHandle(pxInstance->GetUniqueID());
+    }
+    return -1;
+}
+
+// match: 0x00ED3320
+float Asura_ClientEntity_Container::GetInvMass(unsigned int uUniqueID, bool bReturnEffectiveValue) const
+{
+    const Asura_Physics_Object *const pxPhysics = GetPhysicsObject(uUniqueID);
+    if (pxPhysics) {
+
+        return pxPhysics->GetInvMass(bReturnEffectiveValue);
+    }
+
+
+    return bReturnEffectiveValue ? 0.0f : 1.0f;
+}
+
+
+
+
+
+// match: 0x00ED33D0
+bool Asura_ClientEntity_Container::GetMarkerLocationFromHash(unsigned int uUniqueID, unsigned int uMarkerHash, Asura_Vector_3 *pxOutputPosition, Asura_Matrix_3x3 *pxOutputOrient, bool bWorldSpace) const
+{
+    if (m_pxInstance) {
+
+        const Asura_ClientContainerInstance *pxInstance = m_pxInstance->FindFromUniqueID(uUniqueID);
+        if (pxInstance) {
+
+            Asura_Animation *pxAnim = pxInstance->GetAnimation();
+            if (pxAnim) {
+
+                return pxAnim->GetMarkerLocationFromHash(uMarkerHash, pxOutputPosition, pxOutputOrient, bWorldSpace, -1);
+            }
+        }
+    }
+
+    return false;
+}
+
+
+
+
+
+
+// match: 0x00ED34A0
+void Asura_ClientEntity_Container::HandleEvents()
+{
+    if (m_pxInstance) {
+
+
+        InitialiseEventContext();
+
+
+        m_xInterface.HandleEvents(m_xHandleEventContexts);
+    }
+}
 
 
 
@@ -2702,261 +2957,6 @@ void Asura_ClientEntity_Container::RestoreLinkedAnim(Asura_Container_LinkedAnim_
 
 
 #if 0
-// match: 0x00ED2870
-// Asura_ClientEntity_Container::GetContainerStateMachine
-const Asura_ContainerStateMachine *Asura_ClientEntity_Container::GetContainerStateMachine() const
-{
-    const Asura_Container *pxContainer;
-    const Asura_Container_Collection *pxCollection;
-    pxContainer = Asura_Container_System::FindContainer(m_uContainerHash);
-    if (pxContainer != NULL) {
-        if (pxContainer->GetClassification() == 3u) {
-            pxCollection = pxContainer;
-            return &pxCollection->GetStateMachine();
-        }
-    }
-    return NULL;
-} // pdbx: the closing brace's line entry is line 2653
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::GetPhysicsObject_Internal is line 2666, but line 2719 is the first free one
-// match: 0x00ED2900
-// Asura_ClientEntity_Container::GetPhysicsObject_Internal
-Asura_Physics_Object *Asura_ClientEntity_Container::GetPhysicsObject_Internal(unsigned int uUniqueID) const
-{
-    Asura_ClientContainerInstance_Mesh *pxMeshInstance;
-    if (uUniqueID == -1) {
-        return NULL;
-    }
-    if (m_pxInstance != NULL) {
-        pxMeshInstance = m_pxInstance->FindFromUniqueID_Mesh(uUniqueID);
-        if (pxMeshInstance != NULL) {
-            return pxMeshInstance->GetPhysicsObject();
-        }
-    }
-    return NULL;
-} // pdbx: the closing brace's line entry is line 2682
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::GetStoredPhysicsData is line 2689, but line 2736 is the first free one
-// match: 0x00ED29A0
-// Asura_ClientEntity_Container::GetStoredPhysicsData
-const Asura_Container_PhysicsBlock *Asura_ClientEntity_Container::GetStoredPhysicsData(unsigned int uUniqueID) const
-{
-    const unsigned int uParentID;
-    const Asura_Container_PhysicsBlock *const pxStoredParent;
-    const Asura_Container_PhysicsBlock *pxStored;
-    pxStored = m_xPhysicsBlockStorage.Find(uUniqueID);
-    if (pxStored != NULL) {
-        return pxStored;
-    }
-    if (m_pxInstance == NULL) {
-        return NULL;
-    }
-    if (uUniqueID == 0u) {
-        return NULL;
-    }
-    uParentID = Asura_Container_UID_Helper::GetParentUniqueID(uUniqueID);
-    pxStoredParent = m_xPhysicsBlockStorage.Find(uParentID);
-    if (pxStoredParent != NULL) {
-        if (UsesParentStoredPhysicsData(uUniqueID)) {
-            return pxStoredParent;
-        }
-    }
-    return NULL;
-} // pdbx: the closing brace's line entry is line 2711
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::GetStoredPhysicsData is line 2718, but line 2763 is the first free one
-// match: 0x00ED2A90
-// Asura_ClientEntity_Container::GetStoredPhysicsData
-Asura_Container_PhysicsBlock *Asura_ClientEntity_Container::GetStoredPhysicsData(unsigned int uUniqueID)
-{
-    const unsigned int uParentID;
-    Asura_Container_PhysicsBlock *const pxStoredParent;
-    Asura_Container_PhysicsBlock *pxStored;
-    pxStored = m_xPhysicsBlockStorage.Find(uUniqueID);
-    if (pxStored != NULL) {
-        return pxStored;
-    }
-    if (m_pxInstance == NULL) {
-        return NULL;
-    }
-    if (uUniqueID == 0u) {
-        return NULL;
-    }
-    uParentID = Asura_Container_UID_Helper::GetParentUniqueID(uUniqueID);
-    pxStoredParent = m_xPhysicsBlockStorage.Find(uParentID);
-    if (pxStoredParent != NULL) {
-        if (UsesParentStoredPhysicsData(uUniqueID)) {
-            return pxStoredParent;
-        }
-    }
-    return NULL;
-} // pdbx: the closing brace's line entry is line 2740
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::GetCentreOfMass is line 2745, but line 2790 is the first free one
-// match: 0x00ED2B80
-// Asura_ClientEntity_Container::GetCentreOfMass
-Asura_AVector3 Asura_ClientEntity_Container::GetCentreOfMass(unsigned int uUniqueID) const
-{
-    // pdbx: partial lift (1 of 32 instructions unrecognised)
-    const Asura_Physics_Object *const pxPhysics;
-    pxPhysics = GetPhysicsObject(uUniqueID);
-    if (pxPhysics != NULL) {
-        *(null) = pxPhysics->GetCentreOfMass();
-        pxPhysics->GetCentreOfMass();
-        // unrec +0x005C: jmp 0xed2c02
-    }
-    Asura_Vector_3 xPosition(GetPosition(uUniqueID));
-    return Asura_AVector3(xPosition);
-} // pdbx: the closing brace's line entry is line 2756
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::GetPosition is line 2760, but line 2806 is the first free one
-// match: 0x00ED2DF0
-// Asura_ClientEntity_Container::GetPosition
-const Asura_Vector_3 &Asura_ClientEntity_Container::GetPosition(unsigned int uUniqueID) const
-{
-    const Asura_Container_PhysicsBlock *pxStored;
-    const Asura_Physics_Object *const pxPhysics;
-    pxPhysics = GetPhysicsObject(uUniqueID);
-    if (pxPhysics != NULL) {
-        return pxPhysics->GetPosition();
-    }
-    pxStored = GetStoredPhysicsData(uUniqueID);
-    if (pxStored != NULL) {
-        if (pxStored->m_pxPosOri != NULL) {
-            return *pxStored->m_pxPosOri;
-        }
-        if (pxStored->m_pxInterpolator != NULL) {
-            return pxStored->m_pxInterpolator->GetLastReportedPosition();
-        }
-    }
-    return GetCurrentPosition();
-} // pdbx: the closing brace's line entry is line 2785
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::GetOrientation is line 2788, but line 2828 is the first free one
-// match: 0x00ED2ED0
-// Asura_ClientEntity_Container::GetOrientation
-const Asura_Matrix_3x3 &Asura_ClientEntity_Container::GetOrientation(unsigned int uUniqueID) const
-{
-    const Asura_Physics_Object *const pxPhysics;
-    pxPhysics = GetPhysicsObject(uUniqueID);
-    if (pxPhysics != NULL) {
-    } else {
-    }
-    return Asura_Maths::IdentityMatrix3x3;
-} // pdbx: the closing brace's line entry is line 2791
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::GetImpulse is line 2794, but line 2840 is the first free one
-// match: 0x00ED2F70
-// Asura_ClientEntity_Container::GetImpulse
-const Asura_Vector_3 &Asura_ClientEntity_Container::GetImpulse(unsigned int uUniqueID) const
-{
-    const Asura_Physics_Object *const pxPhysics;
-    pxPhysics = GetPhysicsObject(uUniqueID);
-    if (pxPhysics != NULL) {
-    } else {
-    }
-    return Asura_Maths::ZeroVector3;
-} // pdbx: the closing brace's line entry is line 2797
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::GetVelocity is line 2800, but line 2852 is the first free one
-// match: 0x00ED3010
-// Asura_ClientEntity_Container::GetVelocity
-const Asura_Vector_3 &Asura_ClientEntity_Container::GetVelocity(unsigned int uUniqueID) const
-{
-    const Asura_Physics_Object *const pxPhysics;
-    pxPhysics = GetPhysicsObject(uUniqueID);
-    if (pxPhysics != NULL) {
-        return pxPhysics->GetLinVelocity();
-    }
-    return Asura_Maths::ZeroVector3;
-} // pdbx: the closing brace's line entry is line 2808
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::GetAngVelocity is line 2811, but line 2864 is the first free one
-// match: 0x00ED3090
-// Asura_ClientEntity_Container::GetAngVelocity
-void Asura_ClientEntity_Container::GetAngVelocity(unsigned int uUniqueID, Asura_Vector_3 &xAng) const
-{
-    const Asura_Physics_Object *const pxPhysics;
-    pxPhysics = GetPhysicsObject(uUniqueID);
-    if (pxPhysics != NULL) {
-        Asura_Vector_3 xLin;
-        pxPhysics->GetVelocities(xLin, xAng);
-        return;
-    }
-    xAng = Asura_Maths::ZeroVector3;
-} // pdbx: the closing brace's line entry is line 2820
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::IsPhysicsObjectIgnored is line 2823, but line 2878 is the first free one
-// match: 0x00ED3160
-// Asura_ClientEntity_Container::IsPhysicsObjectIgnored
-bool Asura_ClientEntity_Container::IsPhysicsObjectIgnored(unsigned int uUniqueID) const
-{
-    const Asura_Physics_Object *const pxPhysics;
-    pxPhysics = GetPhysicsObject(uUniqueID);
-    if (pxPhysics != NULL) {
-    } else {
-    }
-    return true;
-} // pdbx: the closing brace's line entry is line 2826
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::GetPhysicsObjectHandle is line 2829, but line 2890 is the first free one
-// match: 0x00ED31F0
-// Asura_ClientEntity_Container::GetPhysicsObjectHandle
-int Asura_ClientEntity_Container::GetPhysicsObjectHandle(unsigned int uUniqueID) const
-{
-    const Asura_Physics_Object *const pxPhysics;
-    pxPhysics = GetPhysicsObject(uUniqueID);
-    if (pxPhysics != NULL) {
-    } else {
-    }
-    return -1;
-} // pdbx: the closing brace's line entry is line 2832
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::GetPhysicsObjectHandleByMarker is line 2835, but line 2902 is the first free one
-// match: 0x00ED3280
-// Asura_ClientEntity_Container::GetPhysicsObjectHandleByMarker
-int Asura_ClientEntity_Container::GetPhysicsObjectHandleByMarker(unsigned int uMarker) const
-{
-    // pdbx: partial lift (1 of 22 instructions unrecognised)
-    Asura_ClientContainerInstance *pxInstance;
-    pxInstance = m_pxInstance->FindByMarker(uMarker);
-    if (pxInstance != NULL) {
-        return GetPhysicsObjectHandle(pxInstance->GetUniqueID());
-    }
-    // unrec +0x0065: or eax, 0xffffffff
-} // pdbx: the closing brace's line entry is line 2842
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::GetInvMass is line 2846, but line 2915 is the first free one
-// match: 0x00ED3320
-// Asura_ClientEntity_Container::GetInvMass
-float Asura_ClientEntity_Container::GetInvMass(unsigned int uUniqueID, bool bReturnEffectiveValue) const
-{
-    const Asura_Physics_Object *const pxPhysics;
-    pxPhysics = GetPhysicsObject(uUniqueID);
-    if (pxPhysics != NULL) {
-        return pxPhysics->GetInvMass(bReturnEffectiveValue);
-    }
-    if (bReturnEffectiveValue) {
-    } else {
-    }
-    return 1.0f;
-} // pdbx: the closing brace's line entry is line 2855
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::GetMarkerLocationFromHash is line 2863, but line 2930 is the first free one
-// match: 0x00ED33D0
-// Asura_ClientEntity_Container::GetMarkerLocationFromHash
-bool Asura_ClientEntity_Container::GetMarkerLocationFromHash(unsigned int uUniqueID, unsigned int uMarkerHash, Asura_Vector_3 *pxOutputPosition, Asura_Matrix_3x3 *pxOutputOrient, bool bWorldSpace) const
-{
-    const Asura_ClientContainerInstance *pxInstance;
-    Asura_Animation *pxAnim;
-    if (m_pxInstance != NULL) {
-        pxInstance = m_pxInstance->FindFromUniqueID(uUniqueID);
-        if (pxInstance != NULL) {
-            pxAnim = pxInstance->GetAnimation();
-            if (pxAnim != NULL) {
-                return pxAnim->GetMarkerLocationFromHash(uMarkerHash, pxOutputPosition, pxOutputOrient, bWorldSpace, -1);
-            }
-        }
-    }
-    return false;
-} // pdbx: the closing brace's line entry is line 2878
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::HandleEvents is line 2887, but line 2948 is the first free one
-// match: 0x00ED34A0
-// Asura_ClientEntity_Container::HandleEvents
-void Asura_ClientEntity_Container::HandleEvents()
-{
-    if (m_pxInstance != NULL) {
-        InitialiseEventContext();
-        m_xInterface.HandleEvents(m_xHandleEventContexts);
-    }
-} // pdbx: the closing brace's line entry is line 2896
-// pdbx: overlap: the first line entry of Asura_ClientEntity_Container::InitialiseEventContext is line 2902, but line 2958 is the first free one
 // match: 0x00ED3520
 // Asura_ClientEntity_Container::InitialiseEventContext
 void Asura_ClientEntity_Container::InitialiseEventContext()
