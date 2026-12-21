@@ -462,7 +462,7 @@ Asura_ClientContainerInstance *Asura_Container_System::CreateClientInstanceBase(
 // Asura_Container_System::IsBaseClassification
 bool Asura_Container_System::IsBaseClassification(const unsigned int uClassification, const Asura_ContainerInterface_ClientInstance &xInterface)
 {
-    (void)xInterface;
+
 
 
 
@@ -487,7 +487,7 @@ bool Asura_Container_System::IsBaseClassification(const unsigned int uClassifica
 // Asura_Container_System::DestroyClientInstance
 void Asura_Container_System::DestroyClientInstance(Asura_ClientContainerInstance *pxInstance)
 {
-    if (pxInstance == NULL) { return; }
+    if (pxInstance == NULL) return;
 
     const unsigned int uContainerHash = pxInstance->GetContainerHash();
     Asura_Container *pxContainer = FindContainer(uContainerHash);
@@ -552,7 +552,7 @@ void Asura_Container_System::DestroyServerInstance(Asura_ServerContainerInstance
 // Asura_Container_System::AddContainer
 bool Asura_Container_System::AddContainer(Asura_Container *pxContainer)
 {
-    if (pxContainer == NULL) { return false; }
+    if (pxContainer == NULL) return false;
 
     const unsigned int uContainerHash = pxContainer->GetHash();
     ASURA_ASSERT(uContainerHash != ASURA_HASH_ID_UNSET, "Hash not set for Asura_Container!");
@@ -597,8 +597,8 @@ bool Asura_Container_System::AddContainer(Asura_Container *pxContainer)
     return false;
 }
 
-
 // match: 0x00EED660
+// stop: reloc CRC only: bytes equal; ucIgnore scope 30 vs 31 and $LN base +2 (no source shape found)
 // Asura_Container_System::UpdateCulling
 void Asura_Container_System::UpdateCulling()
 {
@@ -666,7 +666,7 @@ void Asura_Container_System::UpdateCulling()
 
                 if (!xScore.ShouldAlwaysCull() && uNumActiveBlocks < s_uMaxPhysicsBlocksBeforeCulling) {
 
-                    break;
+                    return;
                 }
 
                 const unsigned int uGuid = xScore.GetGuid();
@@ -694,15 +694,15 @@ void Asura_Container_System::UpdateCulling()
 
                 if (u == 0u) {
 
-                    break;
+                    return;
                 }
             }
         }
     }
 }
 
-
 // match: 0x00EEDD90
+// stop: Asura_Collection_BinaryTree takes the Asura_Container_Handle key (and data) by value; the target passes them by const reference
 // Asura_Container_System::RegisterClientInstanceInterface
 Asura_Container_Handle Asura_Container_System::RegisterClientInstanceInterface(Asura_ContainerInterface_ClientInstance &xInterface)
 {
@@ -719,16 +719,16 @@ Asura_Container_Handle Asura_Container_System::RegisterClientInstanceInterface(A
     return s_xCurrentClientInstanceInterfaceHandle;
 }
 
-
 // match: 0x00EEDF10
+// stop: Asura_Collection_BinaryTree takes the Asura_Container_Handle key (and data) by value; the target passes them by const reference
 // Asura_Container_System::UnregisterClientInstanceInterface
 bool Asura_Container_System::UnregisterClientInstanceInterface(Asura_Container_Handle xInstanceHandle)
 {
     return s_xClientInstanceInterfaces.Erase(xInstanceHandle);
 }
 
-
 // match: 0x00EEDF60
+// stop: Asura_Collection_BinaryTree takes the Asura_Container_Handle key (and data) by value; the target passes them by const reference
 // Asura_Container_System::FindClientInstanceInterface
 Asura_ContainerInterface_ClientInstance *Asura_Container_System::FindClientInstanceInterface(const Asura_Container_Handle &xHandle)
 {
