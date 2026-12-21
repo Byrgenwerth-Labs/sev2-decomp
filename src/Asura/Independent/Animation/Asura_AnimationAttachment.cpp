@@ -1644,35 +1644,120 @@ void Asura_AnimationAttachment_PFX::OnParentVisibilityChanged(bool bInvisible)
 
 
 
+// match: 0x00B9C200
+Asura_AnimationAttachment_BoneRelativePFX::Asura_AnimationAttachment_BoneRelativePFX(unsigned int uEffectGuid, bool bDeleteEffectWithParent) : m_uEffectGuid(uEffectGuid)
 
+{
+    ASURA_ASSERT(Asura_PFX_System::DoesEffectExist( m_uEffectGuid ), "Cannot find PFX effect for attachment.");
 
+    m_uStartOnFirstUpdate = false;
+    m_uDeleteWhenFinished = true;
+    m_uDeleteAttachedObjectWithParent = bDeleteEffectWithParent;
+}
+// match: 0x00B9C440
+Asura_AnimationAttachment_BoneRelativePFX::Asura_AnimationAttachment_BoneRelativePFX(unsigned int uTemplateID, unsigned short usPFXFlags, unsigned int uParentGuid)
+{
 
+    m_uEffectGuid = Asura_PFX_Effect::Create(Asura_Maths::ZeroVector3, Asura_Maths::IdentityMatrix3x3, uTemplateID, NULL, usPFXFlags | 0x10F, uParentGuid, NULL);
+    m_uStartOnFirstUpdate = true;
+    m_uDeleteWhenFinished = true;
+    m_uDeleteAttachedObjectWithParent = true;
+}
 
+// match: 0x00B9C530
+Asura_AnimationAttachment_BoneRelativePFX::Asura_AnimationAttachment_BoneRelativePFX(const Asura_AnimationAttachment_BoneRelativePFX *pxOther)
+    : Asura_AnimationAttachment_BoneRelative(pxOther)
+{
+    m_uStartOnFirstUpdate = false;
+    m_uDeleteWhenFinished = true;
+    m_uEffectGuid = pxOther->m_uEffectGuid;
+}
+// match: 0x00B9C5E0
+Asura_AnimationAttachment_BoneRelativePFX::~Asura_AnimationAttachment_BoneRelativePFX()
+{
+    if (m_uDeleteAttachedObjectWithParent) {
 
+        Asura_PFX_System::DestroyEffect(m_uEffectGuid);
+    }
+}
+// match: 0x00B9C660
+Asura_AnimationAttachment *Asura_AnimationAttachment_BoneRelativePFX::Clone(Asura_Animation *pxParent)
+{
+    Asura_AnimationAttachment_BoneRelativePFX *pxAttachment = new Asura_AnimationAttachment_BoneRelativePFX(this);
 
+    pxAttachment->m_pxParentAnimation = pxParent;
 
 
+    if (m_pxNextAttachment != NULL) {
 
+        pxAttachment->m_pxNextAttachment = m_pxNextAttachment->Clone(pxParent);
+    }
 
+    return pxAttachment;
+}
 
+// match: 0x00B9C760
+void Asura_AnimationAttachment_BoneRelativePFX::Update(float fTime, bool bIgnoreTimerFrameStamp)
+{
+    if (bIgnoreTimerFrameStamp || Asura_Timers::GetFrameNumber() != m_uFrameNumberStamp) {
 
+        m_uFrameNumberStamp = Asura_Timers::GetFrameNumber();
 
 
+        Asura_Vector_3 xPos(Asura_Maths::ZeroVector3);
+        Asura_Matrix_3x3 xOri(Asura_Maths::IdentityMatrix3x3);
 
+        if (GetWorldRelativePosition(&xPos, &xOri)) {
 
+            Asura_PFX_System::SetEffectPosition(m_uEffectGuid, xPos, xOri, m_uStartOnFirstUpdate);
 
+            if (m_uStartOnFirstUpdate) {
 
+                Asura_PFX_System::StartEffect(m_uEffectGuid);
+                m_uStartOnFirstUpdate = false;
+            }
+        }
+    }
+}
+// match: 0x00B9C8E0
+bool Asura_AnimationAttachment_BoneRelativePFX::UpdateCachedPosition(const Asura_Hierarchy_Bone_RestFrame *pxBoneData, const Asura_Hierarchy_Skin *pxSkin, bool bWorldRelative) const
+{
+    if (Asura_AnimationAttachment_BoneRelative::UpdateCachedPosition(pxBoneData, pxSkin, bWorldRelative)) {
 
+        if (m_uEffectGuid == 0) { return true; }
 
+        Asura_Vector_3 xPos;
+        Asura_Matrix_3x3 xMat;
+        if (GetWorldRelativePosition(&xPos, &xMat)) {
 
 
 
 
+            unsigned int uDummyEffectID = m_uEffectGuid;
+            Asura_PFX_System::SetEffectPosition(uDummyEffectID, xPos, xMat, m_uStartOnFirstUpdate);
 
+            if (uDummyEffectID == 0) { return false; }
 
+            return true;
+        }
+    }
+    return false;
+}
 
+// match: 0x00B9CA50
+bool Asura_AnimationAttachment_BoneRelativePFX::NeedsDeleting() const
+{
+    if (!m_uDeleteWhenFinished) { return false; }
 
+    return !Asura_PFX_System::DoesEffectExist(m_uEffectGuid);
+}
+// match: 0x00B9CAD0
+void Asura_AnimationAttachment_BoneRelativePFX::OnParentVisibilityChanged(bool bInvisible)
+{
+    if (m_uEffectGuid == 0) { return; }
 
+    Asura_PFX_System::SetEffectInvisibleByAttachment(m_uEffectGuid, bInvisible);
+}
 
 
 
@@ -1688,6 +1773,11 @@ void Asura_AnimationAttachment_PFX::OnParentVisibilityChanged(bool bInvisible)
 
 
 
+// match: 0x00B9CB50
+Asura_AnimationAttachment_Sticky::Asura_AnimationAttachment_Sticky(Asura_Animation *pxAnimation, const bool bDeleteAnimationWithParent, const unsigned int uFixedBoneID, const Asura_Vector_3 &xWorldSpacePosition)
+    : PARENT(pxAnimation, bDeleteAnimationWithParent), m_uFlags(0), m_xBoneOffset(xWorldSpacePosition) {
+    m_uStickyBoneID = uFixedBoneID;
+}
 
 
 
@@ -1698,136 +1788,46 @@ void Asura_AnimationAttachment_PFX::OnParentVisibilityChanged(bool bInvisible)
 
 
 
+// match: 0x00B9CD60
+void Asura_AnimationAttachment_Sticky::Update(float fTime, bool bIgnoreTimerFrameStamp)
+{
+    if (bIgnoreTimerFrameStamp || Asura_Timers::GetFrameNumber() != m_uFrameNumberStamp) {
 
+        m_uFrameNumberStamp = Asura_Timers::GetFrameNumber();
 
 
+        if (!m_bHasBoneOffset) {
 
+            Asura_Vector_3 xBonePosition;
+            Asura_Matrix_3x3 xBoneOrientation;
 
+            if (m_pxAnimation->GetBoneLocation(m_uStickyBoneID, &xBonePosition, &xBoneOrientation, true)) {
 
 
+                xBoneOrientation.Transpose();
 
+                m_xBoneOffset -= xBonePosition;
+                m_xBoneOffset = m_xBoneOffset * xBoneOrientation;
+                m_bHasBoneOffset = true;
+            }
+        }
 
 
+        PARENT::Update(fTime, bIgnoreTimerFrameStamp);
 
 
+        if (!m_bHasRotation) {
 
+            const Asura_Quat &xCurrentQuat = m_pxAnimation->GetOrientQuat();
+            Asura_Quat xParentQuat = m_pxParentAnimation->GetOrientQuat();
 
+            xParentQuat.Invert();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+            m_xRotation = xCurrentQuat * xParentQuat;
+            m_bHasRotation = true;
+        }
+    }
+}
 
 
 
