@@ -15,6 +15,7 @@ class Asura_Vector_3;
 class Asura_ClientEntity_PFX_Effect : public Asura_Entity_Client {
 public:
     typedef Asura_Entity_Client PARENT;
+    friend class Asura_PFX_Effect_PostCreateFunctor_ClientEntity;
     Asura_ClientEntity_PFX_Effect(unsigned short usClassification, unsigned int uGuid);
     virtual ~Asura_ClientEntity_PFX_Effect();
     static Asura_Entity *CreateFromCreateMessage(const Asura_Message *pxMessage);

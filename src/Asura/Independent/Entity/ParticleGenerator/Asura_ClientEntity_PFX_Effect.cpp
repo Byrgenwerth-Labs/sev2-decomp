@@ -102,9 +102,25 @@ void Asura_ClientEntity_PFX_Effect::StartEffect()
 }
 
 // match: 0x00E0CD10
-// stop: incomplete: body not yet reconstructed
 void Asura_PFX_Effect_PostCreateFunctor_ClientEntity::PostCreate(Asura_PFX_Effect *pxEffect)
 {
+    if (pxEffect != NULL) {
+        pxEffect->SetCollisionPlane(m_pxEntity->m_xPFXEffectData.m_xCollisionPosition, m_pxEntity->m_xPFXEffectData.m_xCollisionDirection);
+        if (m_pxEntity->m_xPFXEffectData.m_bSkyboxEffect) {
+            pxEffect->SetRenderType(ASURA_PFX_RENDER_SKYBOX);
+        } else if (m_pxEntity->m_xPFXEffectData.m_bWaterDistorterEffect) {
+            pxEffect->SetRenderType(ASURA_PFX_RENDER_WATER_DISTORTER);
+        }
+        if (m_pxEntity->m_xPFXEffectData.m_bUsesSpline) {
+            pxEffect->SetSpline(m_pxEntity->m_xPFXEffectData.m_pxSpline, false);
+        }
+        if (m_pxEntity->m_fInitialAge > 0.0f) {
+            if (m_pxEntity->IsRandomRetrigger()) {
+                m_pxEntity->m_fInitialAge = Asura_Random::GetFloat(0.0f, 1.0f);
+            }
+            pxEffect->SetAge(m_pxEntity->m_fInitialAge);
+        }
+    }
 }
 
 // match: 0x00E0CEE0
