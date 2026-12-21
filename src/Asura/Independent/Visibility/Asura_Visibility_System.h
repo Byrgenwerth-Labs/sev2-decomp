@@ -124,9 +124,6 @@ private:
 
 
 
-
-
-
 // match: 0x011F0AC0
 inline bool Asura_Visibility_Query::IsAABBVisibleFromCameraIndex(const Asura_Bounding_Box &xAABB, unsigned int uCameraIndex) const
 {
@@ -141,13 +138,14 @@ inline bool Asura_Visibility_Query::IsPositionVisibleFromCurrentCamera(const Asu
 // match: 0x00E70340
 inline bool Asura_Visibility_Query::IsSphereVisibleFromCurrentCamera(const Asura_Vector_3 &xPosition, const float fRadius) const
 {
-    Asura_Bounding_Box xAABB;
     if (Asura_Camera::IsSphereInFrustum(xPosition, fRadius)) {
+
         const unsigned int uCurrentFrameStamp = Asura_Timers::GetFrameNumber();
 
-        if (m_uLastVisibleFrameStamp >= uCurrentFrameStamp) {
-            return true;
-        }
+        Asura_Bounding_Box xAABB;
+        if (m_uLastVisibleFrameStamp >= uCurrentFrameStamp) return true;
+
+
         xAABB.SetToPoint(xPosition);
         xAABB.Grow(fRadius);
 
@@ -179,4 +177,5 @@ inline bool Asura_Visibility_Query::IsAABBVisibleFromCurrentCamera(const Asura_B
     }
 
     return false;
+
 }

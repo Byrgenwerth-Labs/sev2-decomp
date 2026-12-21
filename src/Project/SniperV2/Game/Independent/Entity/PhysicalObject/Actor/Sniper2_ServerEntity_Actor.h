@@ -598,3 +598,6 @@ protected:
 inline void Sniper2_ServerEntity_Actor::SetGS2CalledKill() { m_bGS2CalledKill = true; }
 // match: 0x0148FC80
 inline void Sniper2_ServerEntity_Actor::SetPlayerGS2Finished() { m_bPlayerGS2Finished = true; }
+
+// match: 0x01488870
+inline bool Sniper2_ServerEntity_Actor::IsAiming() const { return m_bAiming; }

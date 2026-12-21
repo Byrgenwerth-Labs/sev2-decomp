@@ -13,7 +13,8 @@ class Asura_Vector_3;
 // pdbx: 0x13FCA, 4 bytes
 class Asura_Message_DebugWaypoint_ClientUpdate {
 public:
-    unsigned int GetFlags() const;
+    // match: 0x00E71120
+    unsigned int GetFlags() const { return m_uFlags; }
     void SetFlags(unsigned int);
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);

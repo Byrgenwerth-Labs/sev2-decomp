@@ -24,7 +24,7 @@ public:
     /* 0x0014 */ Asura_Any_Type m_xAlertState;
     /* 0x0018 */ bool m_bPlayerKnowledge;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1001;
 };
 
 // pdbx: 0x15427, 208 bytes, vtable 0x019ED700
@@ -71,7 +71,7 @@ protected:
     /* 0x00CC */ float m_fSpawnDelayTimer;
 private:
     static Asura_Hashed_List<Sniper2_ServerNode_SpawnController> s_xList;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 1005;
 };
 
 // guess: Sniper2_SpawnEntityCreationData: out-of-line functions in Sniper2_ServerNode_SpawnController.cpp (1)
