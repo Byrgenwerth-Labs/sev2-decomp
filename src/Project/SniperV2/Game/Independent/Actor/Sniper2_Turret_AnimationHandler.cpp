@@ -19,7 +19,7 @@
 #include "Rendering/Asura_Skin_Instance.h"
 
 // data: 0x01A39C8C
-static float dbg_fOverLoadTimeout = 3.0f;
+
 // data: 0x01A39C90
 static float dbg_fAimGroupBlendRate = 5.0f;
 

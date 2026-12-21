@@ -7,8 +7,8 @@
 #include "Multiplayer/Sniper2_Multiplayer_Game.h"
 #include "Network/Sniper2_Stats.h"
 
-// data: 0x01A365F8
-float dbg_fOverLoadTimeout = 3.0f;
+
+
 
 // data: 0x01A365FC
 unsigned int g_auFixedStats[4][3] = {
