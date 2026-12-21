@@ -1165,8 +1165,8 @@ void Sniper2_Game_Core::StartEndGame(bool bIsSuccess, unsigned int uTextHashID, 
 
 
 
+
 // match: 0x014F7AF0
-// stop: ASURA_ASSERTF guess opens 3 fewer scopes: last ucIgnore is scope 35, the target's 38
 Asura_Entity *Sniper2_Game_Core::CreateServerPlayerInfo(const unsigned int uGuid, const int iRequestedPlayerSlot, const int iRequestedMultiplayerTeam, bool bIsAI)
 {
 
@@ -1201,7 +1201,7 @@ Asura_Entity *Sniper2_Game_Core::CreateServerPlayerInfo(const unsigned int uGuid
         pxServerPlayerInfo->SetMultiplayerTeam(static_cast<Sniper2_Settings::Team>(iRequestedMultiplayerTeam));
 
 
-        Sniper2_Settings::IsMultiPlayer();
+        if (Sniper2_Settings::IsMultiPlayer()) { } // RULE-EXCEPTION: R17, the original empty if (compiled-out body): the call is emitted alone and the later ucIgnore is 3 scopes on
 
 
 
