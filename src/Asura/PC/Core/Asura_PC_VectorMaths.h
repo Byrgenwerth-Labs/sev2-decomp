@@ -183,7 +183,7 @@ static inline void _mm_asura_store3_ps(float *const afV, __m128 afQ)
 
 
 class Asura_AVector3 {
-    friend class Asura_Quat;
+    friend class Asura_Quat; friend class Asura_AMatrix3x3; friend class Asura_Vector_3;
     union {
         struct {
             float m_fX;
@@ -779,13 +779,13 @@ public:
 
 
 
+// match: 0x00CAD470
+inline void Asura_Vector_3::operator=(const Asura_AVector3 &xV)
+{
+    _mm_storel_pi((__m64 *)&x, xV.m_afQ);
+    z = xV.GetZ();
 
-
-
-
-
-
-
+}
 
 
 
@@ -850,17 +850,17 @@ public:
         m_xC2 = Asura_AVector3(e13, e23, e33);
     }
     Asura_AMatrix3x3(const Asura_Matrix_3x3 &);
-
     void Zero();
-    void Identity();
+    // match: 0x00DA5F00
+    // stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
+    inline void Identity()
+    {
+        __m128 af0010 = _mm_set_ps(0.0f, 1.0f, 0.0f, 0.0f);
 
-
-
-
-
-
-
-
+        m_xC0.m_afQ = _mm_shuffle_ps(af0010, af0010, _MM_SHUFFLE(0, 0, 0, 2));
+        m_xC1.m_afQ = _mm_shuffle_ps(af0010, af0010, _MM_SHUFFLE(0, 0, 2, 0));
+        m_xC2.m_afQ = af0010;
+    }
 
 
     // match: 0x00C61B50
