@@ -1553,108 +1553,108 @@ void Asura_GUIMenu_System::InitTypeInstance(unsigned int uType, Asura_GUIMenu_Ro
 // match: 0x00FB42B0
 Asura_GUIMenu_Root *Asura_GUIMenu_System::CreateCopy(Asura_GUIMenu_Root *pxDestParent, const Asura_GUIMenu_Root *pxSource, const char *const szDestName)
 {
-    // pdbx: partial lift (1 of 235 instructions unrecognised)
-    Asura_GUIMenu_Root *pxCopy;
-    Asura_GUIMenu_Root *pxRoot;
-    unsigned int u;
-    static unsigned char ucIgnore;
-    char szBuffer[128];
-    pxCopy = NULL;
+    Asura_GUIMenu_Root *pxCopy = NULL;
+
     if (pxSource != NULL) {
-        if (pxDestParent != NULL) {
-            if (pxSource->GetType() == 2011) {
-                pxRoot = NULL;
-                u = 0u;
-                for (; u < pxDestParent->GetContainerCount(); u = u + 1) {
-                    pxRoot = pxDestParent->GetContainerItem(u);
-                    if (pxRoot != NULL) {
-                        if (pxRoot->GetType() == 2011) {
-                            pxCopy = pxRoot;
-                            break;
-                        }
+
+
+        if (pxDestParent != NULL && pxSource->GetType() == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_LISTBOXENTRY) {
+
+
+
+
+            Asura_GUIMenu_Root *pxRoot = NULL;
+
+            for (unsigned int u = 0u; u < pxDestParent->GetContainerCount(); u++) {
+
+                pxRoot = pxDestParent->GetContainerItem(u);
+
+                if (pxRoot != NULL && pxRoot->GetType() == Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_LISTBOXENTRY) {
+
+                    pxCopy = pxRoot;
+                    break;
+                }
+            }
+
+            ASURA_ASSERT(pxCopy, "Failed to find existing listbox entry to copy over");
+
+        } else {
+
+            pxCopy = Create(pxSource->GetType(), Asura_Bounding_Rectangle(0.0f, 0.0f, 0.0f, 0.0f), true);
+
+            if (pxCopy != NULL) {
+
+                if (szDestName != NULL) {
+
+                    pxCopy->SetName(szDestName);
+
+                } else {
+
+
+                    if (pxDestParent != NULL && pxDestParent->FindContainerItemByLocalNameHash(pxSource->GetNameHash(), true)) {
+
+
+
+                        char szBuffer[128];
+                        Asura_PrintfToBfr(szBuffer, "%s_%u", 128u, true, pxSource->GetNameAsChar(), pxDestParent->GetContainerCount());
+                        pxCopy->SetName(szBuffer);
+
+
+
+
+
+                    } else {
+
+
+                        pxCopy->SetName(pxSource->GetNameAsChar());
                     }
                 }
-                ASURA_ASSERT(pxCopy, "Failed to find existing listbox entry to copy over");
-            } else {
-                pxCopy = Asura_GUIMenu_System::Create(pxSource->GetType(), Asura_Bounding_Rectangle(0.0f, 0.0f, 0.0f, 0.0f), true);
+
+
+
+
+
+                if (pxDestParent != NULL && !pxDestParent->AddToThisContainer(pxCopy)) {
+
+                    ASURA_ASSERT(false, "Failed to add GuiMenu object to parent");
+                    delete pxCopy;
+                    pxCopy = NULL;
+                }
+
+
+
+
+
+
+
+
+
+
+
+
+
                 if (pxCopy != NULL) {
-                    if (szDestName != NULL) {
-                        pxCopy->SetName(szDestName);
-                    } else {
-                        if (pxDestParent != NULL) {
-                            if (pxDestParent->FindContainerItemByLocalNameHash(pxSource->GetNameHash(), true)) {
-                                Asura_PrintfToBfr(szBuffer, "%s_%u", 128u, true, pxSource->GetNameAsChar(), pxDestParent->GetContainerCount());
-                                pxCopy->SetName(szBuffer);
-                            } else {
-                                pxCopy->SetName(pxSource->GetNameAsChar());
-                            }
-                            if (pxDestParent != NULL) {
-                                if (!pxDestParent->AddToThisContainer(pxCopy)) {
-                                    ASURA_ASSERT(false, "Failed to add GuiMenu object to parent");
-                                    if (pxCopy != NULL) {
-                                        pxCopy->~Asura_GUIMenu_Root();
-                                        // unrec +0x02B0: mov dword ptr [ebp - 0x1b0], eax
-                                    } else {
-                                    }
-                                    pxCopy = NULL;
-                                }
-                            }
-                            if (pxCopy != NULL) {
-                                pxCopy->GenerateHashID();
-                            }
-                            if (pxCopy != NULL) {
-                                u = 0u;
-                                for (; u < pxSource->GetContainerCount(); u = u + 1) {
-                                    Asura_GUIMenu_System::CreateCopy(pxCopy, pxSource->GetContainerItem(u), NULL);
-                                }
-                                pxCopy->Copy(pxSource);
-                            }
-                        }
-                    }
+
+                    pxCopy->GenerateHashID();
                 }
             }
         }
+
+
+        if (pxCopy != NULL) {
+
+
+            for (unsigned int u = 0u; u < pxSource->GetContainerCount(); u++) {
+
+                CreateCopy(pxCopy, pxSource->GetContainerItem(u), NULL);
+            }
+
+            pxCopy->Copy(pxSource);
+        }
     }
+
     return pxCopy;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
