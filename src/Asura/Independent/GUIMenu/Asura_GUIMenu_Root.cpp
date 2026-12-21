@@ -42,24 +42,24 @@
 // guess: ASURA_GUIMENU_MAX_DISPLAY_CONDITIONS: the bound the display-condition assert names
 #define ASURA_GUIMENU_MAX_DISPLAY_CONDITIONS 2
 
+// data: 0x01A2E8F8
+Asura_GUIMenu_Root::ConvertOldStyleFlagsMappings g_axConvertRootStyleFlags[9] = {
+    { 1, Asura_GUIMenu_Root::ASURA_GUIMENU_STYLE_FLAG_POSITION },
+    { 2, Asura_GUIMenu_Root::ASURA_GUIMENU_STYLE_FLAG_COLOUR },
+    { 4, Asura_GUIMenu_Root::ASURA_GUIMENU_STYLE_FLAG_DISPLAY_CONDITIONS },
+    { 8, Asura_GUIMenu_Root::ASURA_GUIMENU_STYLE_FLAG_TRANSLUCENCY },
+    { 16, Asura_GUIMenu_Root::ASURA_GUIMENU_STYLE_FLAG_FLAGS },
+    { 32, Asura_GUIMenu_Root::ASURA_GUIMENU_STYLE_FLAG_ANCHOR },
+    { 64, Asura_GUIMenu_Root::ASURA_GUIMENU_STYLE_FLAG_SCALING },
+    { 128, Asura_GUIMenu_Root::ASURA_GUIMENU_STYLE_FLAG_PLATFORMS },
+    { 0, Asura_GUIMenu_Root::ASURA_GUIMENU_STYLE_MAX_FLAGS },
+};
 
+// data: 0x01BAADE0
+bool Asura_GUIMenu_Root::s_bVisibileFromCallback;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// data: 0x01BAADE4
+Asura_GUIMenu_Root *Asura_GUIMenu_Root::s_pxPopulationObject;
 
 
 
@@ -907,44 +907,50 @@ bool Asura_GUIMenu_Root::IsParentPageTransitioningOut() const
 // match: 0x00FA81C0
 bool Asura_GUIMenu_Root::UpdateHiddenByConditionVar(bool bSetRenderingDisabledFlag)
 {
-    bool bShouldBeHiddenByConditionVar;
-    char acBuffer[12];
-    const char *szCommand;
+
     if (IsParentPageTransitioningOut() == true) {
+
         return false;
     }
-    bShouldBeHiddenByConditionVar = m_xDisplayConditions.IsConditionMet() == 0;
-    if (m_pxFunctions != NULL) {
-        if (!m_pxFunctions->m_xVisibilityFunction.IsBlank()) {
+
+
+    bool bShouldBeHiddenByConditionVar = m_xDisplayConditions.IsConditionMet() == false;
+
+    if (m_pxFunctions && !m_pxFunctions->m_xVisibilityFunction.IsBlank()) {
 
 
 
-            if (m_pxFunctions->m_xVisibilityFunction.m_xConsoleCmdArgs.IsBlank()) {
 
-                Asura_PrintfToBfr(acBuffer, "%u", 12, true, m_pxFunctions->m_uVisibilityIndex);
-                szCommand = acBuffer;
 
-            } else {
+        char acBuffer[12];
+        const char *szCommand;
 
-                szCommand = m_pxFunctions->m_xVisibilityFunction.m_xConsoleCmdArgs.GetString();
-            }
+        if (m_pxFunctions->m_xVisibilityFunction.m_xConsoleCmdArgs.IsBlank()) {
+
+            Asura_PrintfToBfr(acBuffer, "%u", 12, true, m_pxFunctions->m_uVisibilityIndex);
+            szCommand = acBuffer;
+        }
+        else {
+
+            szCommand = m_pxFunctions->m_xVisibilityFunction.m_xConsoleCmdArgs.GetString();
+        }
+
+        Asura_GUIMenu_Root::s_bVisibileFromCallback = false;
+
+
+
+        Asura_GUIMenu_Root::s_pxPopulationObject = this;
+
+        if (m_pxFunctions->m_xVisibilityFunction.Execute(szCommand, Asura_GUIMenu_Root::VisibilityCallback) == true) {
+
+            bShouldBeHiddenByConditionVar |= !Asura_GUIMenu_Root::s_bVisibileFromCallback;
+        }
+        else {
 
             Asura_GUIMenu_Root::s_bVisibileFromCallback = false;
-
-
-
-            Asura_GUIMenu_Root::s_pxPopulationObject = this;
-
-            if (m_pxFunctions->m_xVisibilityFunction.Execute(szCommand, Asura_GUIMenu_Root::VisibilityCallback) == true) {
-
-                bShouldBeHiddenByConditionVar |= !Asura_GUIMenu_Root::s_bVisibileFromCallback;
-
-            } else {
-
-                Asura_GUIMenu_Root::s_bVisibileFromCallback = false;
-            }
         }
     }
+
 
     if (bShouldBeHiddenByConditionVar != IsHiddenByConditionVar()) {
 
@@ -959,54 +965,108 @@ bool Asura_GUIMenu_Root::UpdateHiddenByConditionVar(bool bSetRenderingDisabledFl
     return false;
 }
 
-
-
-
-
-
-
 // match: 0x00FA8400
 // Asura_GUIMenu_Root::Update
 void Asura_GUIMenu_Root::Update(float fElapsedTime)
 {
     UpdateHiddenByConditionVar(true);
+
+
     if ((IsHiddenByConditionVar() == true && !IsRenderingDisabled()) || m_fHideTimer > 0.0f) {
+
+
         m_fHideTimer -= fElapsedTime;
+
         if (0.0f >= m_fHideTimer) {
+
             m_fHideTimer = 0.0f;
             ChangeFlag(256, true);
         }
     }
+
+
     if (m_pxFunctions != NULL && !m_pxFunctions->m_xPopulationFunction.IsBlank()) {
+
+
+
+
+
         Asura_GUIMenu_Root::s_pxPopulationObject = this;
+
         void (__cdecl *pfnPopulationCallback)(const wchar_t *) = GetStaticPopulationCallback();
+
         if (pfnPopulationCallback != NULL && !IsParentPageTransitioningOut()) {
+
             char acBuffer[12];
             const char *szCommand;
+
             if (m_pxFunctions->m_xPopulationFunction.m_xConsoleCmdArgs.IsBlank()) {
+
                 Asura_PrintfToBfr(acBuffer, "%u", 12, true, m_pxFunctions->m_uPopulationIndex);
                 szCommand = acBuffer;
-            } else {
+            }
+            else {
+
                 szCommand = m_pxFunctions->m_xPopulationFunction.m_xConsoleCmdArgs.GetString();
             }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             m_pxFunctions->m_bPopulationResult = m_pxFunctions->m_xPopulationFunction.Execute(szCommand, pfnPopulationCallback);
+
             if (!m_pxFunctions->m_bPopulationResult) {
+
+
                 pfnPopulationCallback(NULL);
             }
         }
     }
+
+
+
+
     for (unsigned int u = 0; u < m_ucAnimatorCount; u++) {
+
         m_ppxAnimators[u]->UpdateStartCondition();
         m_ppxAnimators[u]->UpdateConditionTriggers();
     }
+
+
     if (m_pxTriggers != NULL) {
+
         unsigned int uConditionsThisFrame = m_pxTriggers->EvaluateConditionalTriggers();
         if (uConditionsThisFrame != m_uConditionsTriggered) {
-            unsigned int uNewlyTriggered;
-            if ((uNewlyTriggered = ~m_uConditionsTriggered & uConditionsThisFrame) != 0) {
+
+
+            unsigned int uNewlyTriggered = ~m_uConditionsTriggered & uConditionsThisFrame;
+            if (uNewlyTriggered) {
+
                 unsigned int uBit = 1;
                 for (unsigned int i = Asura_GUIMenu_Trigger::CONDITION_VAR_1; i <= Asura_GUIMenu_Trigger::CONDITION_VAR_4; i++, uBit <<= 1) {
+
                     if (uNewlyTriggered & uBit) {
+
                         ProcessTriggerEvent(static_cast<Asura_GUIMenu_Trigger::Event_Type>(i), false);
                     }
                 }
@@ -1014,80 +1074,20 @@ void Asura_GUIMenu_Root::Update(float fElapsedTime)
             m_uConditionsTriggered = uConditionsThisFrame;
         }
     }
-    if (!IsHiddenByConditionVar() && m_ppxContainerParts != NULL) {
-        for (unsigned int u = 0; u < m_usContainerPartsCount; u++) {
-            m_ppxContainerParts[u]->Update(fElapsedTime);
+
+
+    if (!IsHiddenByConditionVar()) {
+
+        if (m_ppxContainerParts != NULL) {
+
+            for (unsigned int u = 0; u < m_usContainerPartsCount; u++) {
+
+                m_ppxContainerParts[u]->Update(fElapsedTime);
+            }
         }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     }
 }
+
 // match: 0x00FA8830
 // Asura_GUIMenu_Root::GetUnscaledLocalPos
 Asura_Vector_2 Asura_GUIMenu_Root::GetUnscaledLocalPos() const
@@ -1908,40 +1908,40 @@ void Asura_GUIMenu_Root::Resize(const Asura_Bounding_Rectangle &xBounds)
 // match: 0x00FAAED0
 bool Asura_GUIMenu_Root::IsChildObjectBeingScaled()
 {
-    Asura_GUIMenu_Element_Base *pxChildElement;
-    Asura_GUIMenu_Root *pxChildRoot;
     unsigned int u;
-    bool bRetValue;
-    bRetValue = false;
-    pxChildRoot = NULL;
-    pxChildElement = NULL;
-    u = 0u;
-    for (; u < m_usContainerPartsCount; u = u + 1) {
+    bool bRetValue = false;
+
+    Asura_GUIMenu_Root *pxChildRoot = NULL;
+    Asura_GUIMenu_Element_Base *pxChildElement = NULL;
+
+
+    for (u = 0; u < m_usContainerPartsCount; u++) {
+
         pxChildRoot = m_ppxContainerParts[u];
+
         bRetValue = m_ppxContainerParts[u]->IsChildObjectBeingScaled();
         if (!bRetValue) {
-            if (pxChildRoot->GetType() >= 1000) {
-                if (pxChildRoot->GetType() <= 1999) {
-                    pxChildElement = static_cast<Asura_GUIMenu_Element_Base *>(pxChildRoot);
-                    if (pxChildElement->GetScalingFlags()) {
-                        bRetValue = true;
-                        break;
-                    }
+
+
+            if (pxChildRoot->GetType() >= 1000 && pxChildRoot->GetType() <= 1999) {
+
+                pxChildElement = static_cast<Asura_GUIMenu_Element_Base *>(pxChildRoot);
+
+                if (pxChildElement->GetScalingFlags()) {
+
+                    bRetValue = true;
+                    break;
                 }
             }
+
         } else {
+
             break;
         }
     }
+
     return bRetValue;
 }
-
-
-
-
-
-
-
 
 // match: 0x00FAAFF0
 // Asura_GUIMenu_Root::RenderDebugBounds
@@ -3122,13 +3122,13 @@ bool Asura_GUIMenu_Root::CheckVersionNumber(const unsigned int uChunkVersion, As
 
 
 
+        // evidence: target ucIgnore is scope ?9 (ours ?8 without this block); relocation CRC requires it
 
+        {
 
         ASURA_ASSERTF(false, "Unrecognised GUI Menu ROOT chunk version '%u'", uChunkVersion);
 
-
-
-
+        }
 
 
 
@@ -3140,19 +3140,19 @@ bool Asura_GUIMenu_Root::CheckVersionNumber(const unsigned int uChunkVersion, As
 // match: 0x00FAC7A0
 bool Asura_GUIMenu_Root::ReadAllChildObjects(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParent)
 {
-    unsigned int u;
     unsigned int uContainerCount;
+
     xStream >> uContainerCount;
+
     AllocateContainerArraySpace(static_cast<unsigned short>(uContainerCount));
-    u = 0u;
-    for (; u < uContainerCount; u = u + 1) {
+
+    for (unsigned int u = 0; u < uContainerCount; u++) {
+
         ReadChildObject(xStream, pxParent);
     }
+
     return true;
 }
-
-
-
 
 // match: 0x00FAC890
 // Asura_GUIMenu_Root::ReadChildObject
@@ -5015,15 +5015,15 @@ void Asura_GUIMenu_Root::ProcessTriggerEvent(Asura_GUIMenu_Trigger::Event_Type e
 void Asura_GUIMenu_Root::AllocateFunctions()
 {
     if (m_pxFunctions == NULL) {
+
         m_pxFunctions = new Asura_GUIMenu_Root_Functions;
+
         m_pxFunctions->m_uPopulationIndex = 0u;
         m_pxFunctions->m_uVisibilityIndex = 0u;
         m_pxFunctions->m_bPopulationResult = false;
     }
 }
-
 // match: 0x00FB0870
-// Asura_GUIMenu_Root::GetPopulationFunction
 Asura_GUIMenu_ConsoleCmd *Asura_GUIMenu_Root::GetPopulationFunction()
 {
     if (m_pxFunctions == NULL) {
