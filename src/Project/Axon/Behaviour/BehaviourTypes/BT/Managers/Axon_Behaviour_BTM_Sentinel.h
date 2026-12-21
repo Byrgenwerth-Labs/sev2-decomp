@@ -7,7 +7,7 @@ class Asura_Vector_2;
 class Axon_Behaviour;
 class Axon_Brain;
 
-// pdbx: 0x4EB6, 72 bytes, vtable 0x01A1C380
+// vtable: 0x01A1C380
 class Axon_Behaviour_BTM_Sentinel : public Axon_Behaviour_BTM_Base {
 public:
     enum ChildSubTreeType {
@@ -41,15 +41,33 @@ protected:
     virtual void Update(const float fTimeslice);
     virtual bool CanTerminate() const;
     virtual void RequestTerminate();
-    virtual unsigned int GetDebugTextColour() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x018562E0
+    virtual unsigned int GetDebugTextColour() const { return 0xFFB26131; }
 private:
     void FindSubTreeTypeChildren(Axon_Behaviour *&pxEntryChild, Axon_Behaviour *&pxMainChild, Axon_Behaviour *&pxExitChild) const;
     void UpdateState(const float fTimeslice);
-public:
-private:
     /* 0x0040 */ unsigned int m_uState;
     /* 0x0044 */ bool m_bTerminationRequested;
     /* 0x0045 */ bool m_bEntryTreeFailed;
     /* 0x0046 */ bool m_bMainTreeFailed;
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };

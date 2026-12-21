@@ -28,12 +28,12 @@ public:
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
     float GetRange() const;
     const Asura_Hashed_List<Sniper2_Knowledge> *GetList() const { return &m_xVisionList; }
+    // match: 0x01453340
     Asura_Hashed_List<Sniper2_Knowledge> *GetList() { return &m_xVisionList; }
     Sniper2_Knowledge *GetKnowledgeByID(unsigned int uKnowledgeID);
     bool DoesHaveMoreRecentKnowledgeOf(unsigned int uGuid, float fAge);
     void DestroyAllKnowledge();
     static const Asura_String &GetTypeString(unsigned int uType);
-
 
 
 

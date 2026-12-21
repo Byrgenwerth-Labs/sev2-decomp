@@ -23,6 +23,7 @@ public:
         m_fA = 0.0f;
         m_fQ = 0.0f;
     }
+    // match: 0x00CD7790
     template <typename T>
     void AddSample(const T &xSample)
     {
@@ -51,7 +52,6 @@ private:
     /* 0x0004 */ float m_fA;
     /* 0x0008 */ float m_fQ;
 };
-
 // pdbx: 0x3AD1, 128 bytes
 class Asura_Scheduler {
 public:

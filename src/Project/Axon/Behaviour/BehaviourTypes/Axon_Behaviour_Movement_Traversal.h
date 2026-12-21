@@ -93,7 +93,8 @@ protected:
     Axon_Brain &GetBrain() const;
     // match: 0x0146A240
     void SetFinished(bool bFinished) { m_bFinished = bFinished; }
-    void SetStuck(bool bStuck);
+    // match: 0x01811200
+    void SetStuck(bool bStuck) { m_bStuck = bStuck; }
     // match: 0x01469E40
     void SetInError(bool bInError) { m_bInError = bInError; }
 private:
@@ -109,7 +110,7 @@ private:
     };
 };
 
-// pdbx: 0x4B12, 60 bytes, vtable 0x01A13E20
+// vtable: 0x01A13E20
 class Axon_LinkTraverser_Standard : public Axon_LinkTraverser {
 public:
     typedef Axon_LinkTraverser PARENT;
@@ -135,7 +136,7 @@ protected:
     /* 0x0030 */ Asura_Vector_3 m_xVelocity;
 };
 
-// pdbx: 0x4B31, 20 bytes, vtable 0x01A13ED8
+// vtable: 0x01A13ED8
 class Axon_LinkTraverser_GS2 : public Axon_LinkTraverser {
 public:
     typedef Axon_LinkTraverser PARENT;
@@ -144,7 +145,8 @@ public:
     virtual void Start();
     virtual void Stop();
     virtual void PerFrameUpdate(const float fTimeslice);
-    virtual bool CanBeInterrupted() const;
+    // match: 0x01812190
+    virtual bool CanBeInterrupted() const { return false; }
     virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos) const;
 protected:
     virtual bool IsValidLinkToTraverse(const Asura_AI_NavConnection *pxLink);
@@ -171,8 +173,6 @@ private:
     /* 0x0080 */ T1 m_xStandardLinkTraverser;
     /* 0x00BC */ T2 m_xGS2LinkTraverser;
 };
-
-
 
 
 

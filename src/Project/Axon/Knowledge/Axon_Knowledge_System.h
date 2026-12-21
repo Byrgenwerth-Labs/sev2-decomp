@@ -44,9 +44,9 @@ public:
 
 
 
-
-
+    // match: 0x0188CC50
     Axon_Knowledge_System() {}
+    // match: 0x0188CCA0
     virtual ~Axon_Knowledge_System() {}
     static void CreateStorage();
     static void DestroyStorage();
@@ -80,16 +80,16 @@ public:
 
 
 
-
-
+    // match: 0x0188CCE0
     virtual void InitialiseFromBlueprint(const Asura_Blueprint &xBlueprint) {}
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &) = 0;
     virtual void WriteToChunkStream(Asura_Chunk_Stream &) const = 0;
     virtual void Initialise() {}
     virtual void Update(const float fTimeslice) {}
     virtual void Shutdown() {}
+    // match: 0x0188CDE0
     virtual bool HandleMessage(const Asura_Message *pxMessage) { return false; }
-
+    // match: 0x0188CE20
     virtual void RenderDebugInfo() {}
     T *CreateKnowledge();
     void DestroyKnowledge(T *&pxKnowledge);

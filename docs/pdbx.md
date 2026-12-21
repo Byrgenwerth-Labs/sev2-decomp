@@ -26,7 +26,7 @@ tests do).
 | `pdbx.exe lift [<0xVA\|name\|object\|path substring> ...] [--all-trivial] [--stats] [--max N]` | C++ body drafts lifted from VC9 `-Od` machine code (`--all-trivial` filters to empty or <= 32 body-byte functions; `--stats` prints coverage by body-size band) |
 | `pdbx.exe place <header> <0xVA> [--from <file>] [--write]` | inserts an inline function definition (`lift` draft, or `--from <file>`) into `<header>` so its opening brace lands on its first PDB line without moving occupied lines; prints to stdout or applies with `--write` |
 | `pdbx.exe place --missing <header> [--object <obj>] [--write]` | inserts every missing PDB inline function of `<header>` (optionally only those `<obj>` owns or references via `xrefs.tsv`) as lifted drafts on their PDB lines, refusing and listing occupied ones |
-| `pdbx.exe linecheck [<file\|dir>...]` | compares every `// match:` function's opening brace (and header closing-brace range) against the PDB's line entries, listing shifts and the nearest blank lines that absorb them |
+| `pdbx.exe linecheck [<file\|dir>...]` | compares every `// match:` function's first line (its opening brace, or its name for in-class constructors and member templates of class templates) and header closing-brace range against the PDB's line entries, listing shifts and the nearest blank lines that absorb them |
 | `pdbx.exe linealign <file\|dir>... [--write] [--no-statements]` | aligns each `// match:` function's opening brace to its PDB line by inserting or deleting blank lines only in gaps outside function bodies, reporting partial/blocked shifts and per-function statement line differences against `lines.tsv` |
 | `pdbx.exe stop <file> <0xVA\|name> "<reason>" [--write]` | inserts `// stop: <reason>` after a `// match:` or `// data:` annotation without shifting any annotated function's lines (or refuses); prints the plan without `--write` |
 | `pdbx.exe stop --lift <file> <0xVA\|name> [--write]` | removes the `// stop:` line on `<0xVA\|name>` and restores a blank line above the annotation so all lines below stay in place |
@@ -173,8 +173,8 @@ S_ENVBLOCK's, else the file it read that is named like its object with a C or C+
   the method rows of `members.tsv`), then of all its functions, then the one merged last; when there are several, each
   is listed with its counts. The class is written by the type printer (`type`), with its overloads in declaration
   order, without its compiler-generated members (`compgen`: implicit copy constructors and assignments,
-  `__vecDelDtor`), its nested enums in full, its nested classes of this header in its body, its primary vtable as
-  `// vtable: 0x<VA>` (others named), and the headers that hold its other inline functions named.
+  `__vecDelDtor`), its nested enums in full, its nested classes of this header in its body, its vtables as
+  `// vtable: 0x<VA>` (secondary ones preceded by their base), and the headers that hold its other inline functions named.
 - **Inline functions in their class.** The PDB does not tell a body written in its class from an inline definition
   after the class. The draft writes a function in its class's body, at its method's declaration, when its line fits
   the order of the class's declarations: the longest run of the class's functions whose lines grow in declaration
@@ -427,19 +427,42 @@ pdbx.exe linecheck [<file|dir>...]
 ```
 
 For each `// match:` function, `linecheck` locates its opening `{` and matching `}` (skipping comments, literals and
-preprocessor directives) and reports every function whose opening brace moved from `line` — and, for header inline
-functions (`.h`, `.hpp`, `.hxx`, `.inl`), any whose closing brace differs from `end_line` — showing the signed line
-delta and the nearest blank line runs (above for positive shifts to delete, below for negative shifts to absorb an
-insertion, or inside the body for an expanded header function). Exits `0` when all checked functions match their PDB
-lines, `1` when any moved, and `2` on usage or missing-path errors.
+preprocessor directives) and the line VC9 records first for it ([below](#the-first-line-of-a-definition)), and
+reports every function whose first line moved from `line` (`open L vs PDB P`, or `first (name) L vs PDB P` when the
+first line is its name's) — and, for header inline functions (`.h`, `.hpp`, `.hxx`, `.inl`), any whose closing brace
+differs from `end_line` — showing the signed line delta and the nearest blank line runs (above for positive shifts to
+delete, below for negative shifts to absorb an insertion, or inside the body for an expanded header function). Exits
+`0` when all checked functions match their PDB lines, `1` when any moved, and `2` on usage or missing-path errors.
+
+### The first line of a definition
+
+VC9 (`-Od -ZI`) records a function's first line entry (offset 0) on the line of its opening `{` when the `{` is on a
+later line than the function's name, except in two cases, where it records the line of the name (the line of the
+parameter list's `(`, below any `template <...>` line):
+
+- a constructor defined in its class's body that is not a template itself, when it has no member-initializer list,
+  or (in a class that is not a template) when its initializer list starts on a later line than its name and the `{`
+  is on that line (`X(int a)` / `    : m_a(a) {}`);
+- a member function template (its own `template <...>`) defined in the body of a class template.
+
+Everything else takes the `{`'s line: functions defined outside their class, destructors, methods, constructors whose
+initializer list starts on their name's line or whose `{` is on a line of its own below the initializer list, and
+constructor templates. The evidence is our own compiles of every unit of `src\` (each function's first line entry in
+`.debug$S` against the source it was compiled from): in-class constructors without initializers 194 on the name's
+line and none on the `{`'s, constructor templates 11 on the `{`'s; initializer list below the name with the `{` on its
+line 7 on the name's line (plain classes) and 10 on the `{`'s (class templates); initializer list and `{` on separate
+lines 177 on the `{`'s; member templates of class templates 271 on the name's line and none on the `{`'s; member
+templates of plain classes and free function templates 694 on the `{`'s. The module `sev2core` (`srcdef.h`) holds the
+rule for `linecheck`, `linealign` and `match.exe --merge-check`.
 
 ### linealign
 
-Aligns every `// match: 0x<VA>` function in one or more source files or folders (`.cpp` units or headers) so each
-opening brace `{` lands on its PDB first line entry (`functions.tsv` `line`), preserving the token stream:
+Aligns every `// match: 0x<VA>` function in one or more source files or folders (`.cpp` units or headers) so the line
+VC9 records first for it ([its `{`, or its name](#the-first-line-of-a-definition)) lands on its PDB first line entry
+(`functions.tsv` `line`), preserving the token stream:
 
 ```
-pdbx.exe linealign <file|dir>... [--write] [--no-statements]
+pdbx.exe linealign <file|dir>... [--write] [--statements | --no-statements]
 ```
 
 - **Blank-gap edits only.** Moves each annotated function (with its `// match:`, `// stop:`/`// pending:`,
@@ -455,6 +478,21 @@ pdbx.exe linealign <file|dir>... [--write] [--no-statements]
   reporting closing-brace diffs, executable statements sitting off the PDB line table (tagging `ASURA_ASSERT`,
   `new` and `__LINE__` users with `[__LINE__]`), and PDB body lines with no code on them. Exits `0` when every
   checked function is on its PDB line, `1` when any could not reach it, and `2` on usage or I/O errors.
+- **Statement placement (`--statements`).** After the functions, moves the statements of each `// match:` function
+  onto their PDB lines (relative to the function's first line), by inserting blank lines before a statement or
+  deleting blank lines between two statements, inside the body only. The k-th statement line of the body (the first
+  line of an executable statement, as the report counts them) goes to the k-th PDB line strictly inside the function,
+  and the closing `}` to the PDB's last line, only when the two counts agree (`STMTS ... not placed: N statement
+  lines, M PDB lines in the body` otherwise). The blank lines directly below the `}` absorb the body's change, so no
+  line outside the body moves (`not placed` when there are too few). A line holding `__LINE__`-sensitive code — a
+  `__LINE__`, `new`, or any upper-case macro call (`ASURA_ASSERT`, `ASURA_ASSERTF`, ...) — never moves: a function
+  whose plan would move one is left as it is (the pairing is by order, so even a target that looks right is not
+  trusted). Each function placed prints `STMTS ... moved K of N lines onto the PDB's (+D lines)`, with the lines that
+  could not reach theirs (`stmt L.. -> L.., PDB L.. (+n left)`: no blank line to take); the summary counts the
+  functions placed, placed in part, not placed (counts differ; `__LINE__` or no room below) and the lines moved. The
+  bytes do not change: check the unit with `match.exe` (`--lines` for the line table). Measured over every file of
+  `src\` (a scratch copy; `linealign src --statements --write`, then `match.exe --all`): the same statuses as
+  `linealign src --write` alone (33,268 `MATCH`), and 14,354 functions with exact line tables instead of 11,919.
 
 ### stop
 

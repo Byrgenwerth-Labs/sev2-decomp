@@ -20,7 +20,6 @@ class Sniper2_BulletCam_Phase;
 class Sniper2_ClientEntity_Actor;
 class Sniper2_ClientEntity_PhysicalObject;
 class Sniper2_SynchronisedBulletCam_Data;
-
 // pdbx: 0x247A8, 2692 bytes, vtable 0x01A0BF80
 class Sniper2_Bullet_Camera : public Sniper2_Actor_Camera {
 public:
@@ -76,7 +75,8 @@ public:
     void Render_Deferred();
     void InitialiseSounds(const Asura_Blueprint &xBlueprint);
     void ShutdownSounds();
-    unsigned int GetShotTicket() const;
+    // match: 0x0167E680
+    unsigned int GetShotTicket() const { return m_uShotTicket; }
     Sniper2_ClientEntity_Actor *GetFirer() const;
     const Asura_Vector_3 &GetBulletPos() const;
     const Asura_Vector_3 &GetBulletDirection() const;

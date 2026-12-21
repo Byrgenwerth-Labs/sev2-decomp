@@ -92,3 +92,12 @@ public:
 private:
     static Asura_Hashed_List<Sniper2_ServerVehicle_Tank> s_xList;
 };
+
+// match: 0x014A3180
+inline void Sniper2_ServerVehicle_Tank::SetAimDirection(Asura_Vector_3 &xAimDir) { m_xAimDirection = xAimDir; }
+// match: 0x014A2C50
+inline void Sniper2_ServerVehicle_Tank::SetTurretAimDirection(Asura_Vector_3 &xAimDir) { m_xTurretAimDir = xAimDir; }
+// match: 0x014A40C0
+inline void Sniper2_ServerVehicle_Tank::SetTimeToPlayTurretAnimUntil(float fTime) { m_fTimeToPlayTurretAnimUntil = fTime; }
+// match: 0x014A4110
+inline void Sniper2_ServerVehicle_Tank::SetTurretAnimDirectionIsLeft(bool bDirIsLeft) { m_bTurretAnimDirectionIsLeft = bDirIsLeft; }

@@ -59,6 +59,7 @@ public:
         return false;
     }
 private:
+    // match: 0x0120A010
     static T1 *GetTemplateByHash_Internal(unsigned int uHashID, bool bCheckForOverrides)
     {
         T1 *pxTemplate = bCheckForOverrides ? s_xResourceSet.GetResource(uHashID) : s_xResourceSet.GetResourceWithoutOverride(uHashID);

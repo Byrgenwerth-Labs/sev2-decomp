@@ -12,6 +12,7 @@
 #include "match.h"
 #include "rules.h"
 #include "sev2/fs.h"
+#include "sev2/srcdef.h"
 #include "sev2/proc.h"
 
 static bool is_source_ext(const char *path) {
@@ -98,79 +99,13 @@ typedef struct {
     u32 annot_line;
     u32 open_line;
     u32 close_line;
+    u32 first_line; /* the line VC9 records first (srcdef.h): the `{`'s, or the name's */
 } MatchSpan;
 typedef VEC(MatchSpan) MatchSpanVec;
 
-static bool find_func_braces(const StrList *lines, size_t start_idx, u32 *open_line_out, u32 *close_line_out) {
-    bool in_block = false, in_pp = false;
-    int paren_depth = 0, brace_depth = 0;
-    u32 open_line = 0;
-    for (size_t i = start_idx; i < lines->len; i++) {
-        const char *line = lines->data[i];
-        if (!in_block && !in_pp && brace_depth == 0 && open_line == 0 && i > start_idx && is_any_annot_line(line)) {
-            return false;
-        }
-        const char *p = line;
-        bool in_str = false, in_chr = false;
-        if (!in_block && !in_pp) {
-            const char *t = skip_ws(p);
-            if (*t == '#') {
-                size_t len = strlen(line);
-                in_pp = (len > 0 && line[len - 1] == '\\');
-                continue;
-            }
-        } else if (in_pp) {
-            size_t len = strlen(line);
-            in_pp = (len > 0 && line[len - 1] == '\\');
-            continue;
-        }
-        while (*p) {
-            if (in_block) {
-                if (p[0] == '*' && p[1] == '/') { in_block = false; p += 2; }
-                else p++;
-                continue;
-            }
-            if (in_str) {
-                if (*p == '\\' && p[1]) p += 2;
-                else if (*p == '"') { in_str = false; p++; }
-                else p++;
-                continue;
-            }
-            if (in_chr) {
-                if (*p == '\\' && p[1]) p += 2;
-                else if (*p == '\'') { in_chr = false; p++; }
-                else p++;
-                continue;
-            }
-            if (p[0] == '/' && p[1] == '/') break;
-            if (p[0] == '/' && p[1] == '*') { in_block = true; p += 2; continue; }
-            if (*p == '"') { in_str = true; p++; continue; }
-            if (*p == '\'') { in_chr = true; p++; continue; }
-            if (brace_depth == 0) {
-                if (*p == '(') paren_depth++;
-                else if (*p == ')' && paren_depth > 0) paren_depth--;
-                else if (*p == ';' && paren_depth == 0) return false;
-                else if (*p == '{' && paren_depth == 0) {
-                    open_line = (u32)(i + 1);
-                    brace_depth = 1;
-                }
-            } else {
-                if (*p == '{') brace_depth++;
-                else if (*p == '}') {
-                    if (--brace_depth == 0) {
-                        *open_line_out = open_line;
-                        *close_line_out = (u32)(i + 1);
-                        return true;
-                    }
-                }
-            }
-            p++;
-        }
-    }
-    return false;
-}
-
-static void scan_file_matches(const StrList *lines, MatchSpanVec *out) {
+static void scan_file_matches(const StrList *lines, const PdbTables *tabs, MatchSpanVec *out) {
+    SrcScopes scopes;
+    srcscopes_build(lines, &scopes);
     bool in_block = false;
     for (size_t i = 0; i < lines->len; i++) {
         const char *line = lines->data[i];
@@ -183,10 +118,11 @@ static void scan_file_matches(const StrList *lines, MatchSpanVec *out) {
                 if (t[0] == '/' && t[1] == '/' && !is_any_annot_line(t)) { j++; continue; }
                 break;
             }
-            u32 open_line = 0, close_line = 0;
+            const PdbFunc *fn = tabs ? pdbtab_func_at(tabs, va) : NULL;
+            SrcDef d;
             if (j < lines->len && !is_any_annot_line(lines->data[j]) &&
-                find_func_braces(lines, j, &open_line, &close_line)) {
-                MatchSpan ms = {va, (u32)(i + 1), open_line, close_line};
+                srcdef_find(lines, &scopes, j, fn && srcdef_is_ctor_name(fn->name), &d)) {
+                MatchSpan ms = {va, (u32)(i + 1), d.open_line, d.close_line, d.first_line};
                 vec_push(out, ms);
             }
         }
@@ -216,6 +152,7 @@ static void scan_file_matches(const StrList *lines, MatchSpanVec *out) {
             p++;
         }
     }
+    srcscopes_free(&scopes);
 }
 
 typedef struct {
@@ -408,12 +345,12 @@ static void load_ref_aligned_maps(const MergeCheckRefs *refs, const char *rel, c
         split_lines(body, blen, &lines);
         free(text);
         MatchSpanVec spans = {0};
-        scan_file_matches(&lines, &spans);
+        scan_file_matches(&lines, tabs, &spans);
         for (size_t k = 0; k < spans.len; k++) {
             const MatchSpan *ms = &spans.data[k];
             const PdbFunc *fn = find_non_thunk_func(tabs, ms->va);
             if (!fn || !fn->line) continue;
-            if (ms->open_line == fn->line) {
+            if (ms->first_line == fn->line) {
                 if (!umap_get(was_open_aligned, ms->va)) umap_set(was_open_aligned, ms->va, ri + 1);
                 if (is_hdr && fn->end_line > 0 && ms->close_line == fn->end_line) {
                     if (!umap_get(was_range_aligned, ms->va)) umap_set(was_range_aligned, ms->va, ri + 1);
@@ -548,7 +485,7 @@ int merge_check_files_ex(const char *root, const char *src_dir, const PdbTables 
             free(data);
 
             MatchSpanVec spans = {0};
-            scan_file_matches(&lines, &spans);
+            scan_file_matches(&lines, tabs, &spans);
             bool is_hdr = is_header_ext(path);
             const char *disp = rel_path(root, path);
 
@@ -558,7 +495,7 @@ int merge_check_files_ex(const char *root, const char *src_dir, const PdbTables 
                 const MatchSpan *ms = &spans.data[k];
                 const PdbFunc *fn = find_non_thunk_func(tabs, ms->va);
                 if (!fn || !fn->line) continue;
-                bool report_open = ms->open_line != fn->line;
+                bool report_open = ms->first_line != fn->line;
                 bool report_range = is_hdr && fn->end_line > 0 && ms->close_line != fn->end_line;
                 if (report_open || report_range) {
                     has_any_shift = true;
@@ -574,7 +511,7 @@ int merge_check_files_ex(const char *root, const char *src_dir, const PdbTables 
                 const MatchSpan *ms = &spans.data[k];
                 const PdbFunc *fn = find_non_thunk_func(tabs, ms->va);
                 if (!fn || !fn->line) continue;
-                i32 open_delta = (i32)ms->open_line - (i32)fn->line;
+                i32 open_delta = (i32)ms->first_line - (i32)fn->line;
                 i32 end_delta = fn->end_line ? ((i32)ms->close_line - (i32)fn->end_line) : 0;
                 bool report_open = open_delta != 0;
                 bool report_range = is_hdr && fn->end_line > 0 && end_delta != 0;
@@ -590,6 +527,7 @@ int merge_check_files_ex(const char *root, const char *src_dir, const PdbTables 
                 StrBuf advice = {0};
                 StrBuf row = {0};
                 const char *tag = is_new ? "NEWSHIFT" : "SHIFT   ";
+                const char *what = ms->first_line != ms->open_line ? "first (name)" : "open";
                 if (report_open) {
                     cnt.line_shifts++;
                     if (is_new) cnt.new_line_shifts++;
@@ -603,12 +541,12 @@ int merge_check_files_ex(const char *root, const char *src_dir, const PdbTables 
                         find_blanks_below(&lines, ms->close_line, need, &advice);
                     }
                     if (is_hdr && fn->end_line > 0) {
-                        sb_printf(&row, "%s %s:%u  0x%08X  %s  open %u vs PDB %u (%+d); range %u..%u vs %u..%u", tag,
-                                  disp, ms->open_line, ms->va, fn->name, ms->open_line, fn->line, open_delta,
-                                  ms->open_line, ms->close_line, fn->line, fn->end_line);
+                        sb_printf(&row, "%s %s:%u  0x%08X  %s  %s %u vs PDB %u (%+d); range %u..%u vs %u..%u", tag,
+                                  disp, ms->first_line, ms->va, fn->name, what, ms->first_line, fn->line, open_delta,
+                                  ms->first_line, ms->close_line, fn->line, fn->end_line);
                     } else {
-                        sb_printf(&row, "%s %s:%u  0x%08X  %s  open %u vs PDB %u (%+d)", tag, disp, ms->open_line,
-                                  ms->va, fn->name, ms->open_line, fn->line, open_delta);
+                        sb_printf(&row, "%s %s:%u  0x%08X  %s  %s %u vs PDB %u (%+d)", tag, disp, ms->first_line,
+                                  ms->va, fn->name, what, ms->first_line, fn->line, open_delta);
                     }
                 } else {
                     cnt.line_end_diffs++;
@@ -623,7 +561,7 @@ int merge_check_files_ex(const char *root, const char *src_dir, const PdbTables 
                         find_blanks_below(&lines, ms->close_line, need, &advice);
                     }
                     sb_printf(&row, "%s %s:%u  0x%08X  %s  range %u..%u vs PDB %u..%u (end %+d)", tag, disp,
-                              ms->open_line, ms->va, fn->name, ms->open_line, ms->close_line, fn->line, fn->end_line,
+                              ms->first_line, ms->va, fn->name, ms->first_line, ms->close_line, fn->line, fn->end_line,
                               end_delta);
                 }
                 if (ref_label) sb_printf(&row, "  [was aligned at %s]", ref_label);
