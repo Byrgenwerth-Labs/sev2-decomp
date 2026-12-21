@@ -765,8 +765,8 @@ inline Asura_Vector_3 &Asura_Vector_3::RandomVector() { return RandomVector(Asur
 // match: 0x00C71800
 inline float Asura_Vector_3::GetElement(unsigned int u) const
 { return (&x)[u]; }
-// match: 0x00CA94D0
-inline void Asura_Vector_3::SetElement(unsigned int u, float f) { (&x)[u] = f; }
+
+
 
 
 
