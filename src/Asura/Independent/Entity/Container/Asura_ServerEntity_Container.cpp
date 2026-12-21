@@ -1887,12 +1887,12 @@ bool Asura_ServerEntity_Container::GetProperty(const unsigned int uProperty, Asu
             xOutputValue = xOrientM.GetColumn0();
             return true;
         }
-        default: {
-            break;
-        }
+        default: { break; }
     }
     return PARENT::GetProperty(uProperty, xOutputValue, xAdditionalData);
+
 }
+
 
 
 
@@ -1916,133 +1916,133 @@ void Asura_ServerEntity_Container::RefreshUpdateableStatus()
     }
 }
 
-#if 0
+
+
 // match: 0x00F2A1B0
-// Asura_ServerEntity_Container::Update
 void Asura_ServerEntity_Container::Update()
 {
+    PARENT::Update();
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    Asura_Entity::Update();
     UpdateDynamicPhysicsData(true);
-    m_uContainerFlags = m_uContainerFlags & 0xFFFFFFF7;
-    operator delete(m_pxPendingVel);
-    m_pxPendingVel = NULL;
-    SetAlwaysUpdateClient(true);
-    m_uContainerFlags = m_uContainerFlags | 2;
-    if (Asura_Container_System::GetEnableHeartbeats()) {
-        SetAlwaysUpdateClient(false);
-    } else {
-        SetNeverUpdateClient();
+
+
+
+    if (m_bDeletePendingVelocities) {
+
+        m_bDeletePendingVelocities = false;
+
+        delete m_pxPendingVel;
+        m_pxPendingVel = NULL;
+
+
     }
-    m_uContainerFlags = m_uContainerFlags & 0xFFFFFFFD;
-    if (m_fGameTimeToDie > 0.0f) {
+    if (m_bDynamicPhysicsAwake) {
+
+        if (!m_bUpdateAlways) {
+
+
+
+            SetAlwaysUpdateClient(true);
+            m_bUpdateAlways = true;
+        }
+    }
+    else if (m_bUpdateAlways) {
+
+
+        if (Asura_Container_System::GetEnableHeartbeats()) {
+
+            SetAlwaysUpdateClient(false);
+
+        } else {
+
+            SetNeverUpdateClient();
+        }
+        m_bUpdateAlways = false;
+
+
+    }
+    if (m_fGameTimeToDie > 0.0f && Asura_Timers::GetLocalScaledTime() > m_fGameTimeToDie) {
+
+
         SendOnDestructionMessages();
         SetThisAndClientsAsDestroyed();
+
+
     }
     RefreshUpdateableStatus();
 }
+
+
+
 // match: 0x00F2A360
-// Asura_ServerEntity_Container::UpdateDynamicPhysicsData
 void Asura_ServerEntity_Container::UpdateDynamicPhysicsData(bool bForceUpdate)
 {
 
+    if (!bForceUpdate && m_uUpdatedDynamicPhysicsFrameStamp == Asura_Timers::GetFrameNumber()) {
 
+        return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    Asura_ServerContainerInstance *pxInstance;
-    if (!bForceUpdate) {
-        if (m_uUpdatedDynamicPhysicsFrameStamp == Asura_Timers::GetFrameNumber()) {
-            return;
-        }
     }
     m_uUpdatedDynamicPhysicsFrameStamp = Asura_Timers::GetFrameNumber();
-    m_uContainerFlags = m_uContainerFlags & 0xFFFFFFFB;
+
+    m_bDynamicPhysicsAwake = false;
     m_uNumDynamicPhysics = 0u;
+
     const Asura_ClientEntity_Container *pxClient = Asura_ClientEntity_Container::FindEntity(GetGuid());
-    if (pxClient == NULL) {
-        return;
-    }
+    if (!pxClient) return;
+
     const Asura_Container_PhysicsBlock_Storage &xStorage = pxClient->GetPhysicsBlockStorage();
     const Asura_Collection_BinaryTree<unsigned int,Asura_Container_PhysicsBlock,Asura_GeneralPurposeFunctors::LessThan<unsigned int> > &xPhysicsBlocks = xStorage.GetPhysicsBlockCollection();
-    Asura_ConstIterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_Container_PhysicsBlock,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_Container_PhysicsBlock> xIterator = xPhysicsBlocks.BeginIteration();
-    for (; xIterator.IsIterating(); xIterator.Next()) {
+
+    for (Asura_ConstIterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_Container_PhysicsBlock,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_Container_PhysicsBlock> xIterator = xPhysicsBlocks.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+
         const Asura_Container_PhysicsBlock &xPhysicsBlock = xIterator.GetData();
         const Asura_Physics_Object *pxPhysics = xPhysicsBlock.GetPhysics();
-        if (pxPhysics != NULL) {
+        if (pxPhysics) {
+
+
             ASURA_ASSERT(m_pxServerInstance, "Couldn't find container server instance to store physics data.");
-            if (m_pxServerInstance != NULL) {
-                pxInstance = m_pxServerInstance->FindFromUniqueID(xPhysicsBlock.m_uUniqueID);
+            if (m_pxServerInstance) {
+
+                Asura_ServerContainerInstance *pxInstance = m_pxServerInstance->FindFromUniqueID(xPhysicsBlock.m_uUniqueID);
                 ASURA_ASSERT(pxInstance, "Couldn't find container server instance to store physics data.");
-                if (pxInstance != NULL) {
+                if (pxInstance) {
+
                     const bool bAdded = pxInstance->StorePhysicsParam(pxPhysics);
                     if (bAdded) {
-                        m_uNumPhysicsParam = m_uNumPhysicsParam + 1;
+
+                        ++m_uNumPhysicsParam;
+
                     }
                 }
             }
             if (!pxPhysics->IsIgnore()) {
+
                 if (!pxPhysics->IsAsleep()) {
-                    m_uContainerFlags = m_uContainerFlags | 4;
+
+                    m_bDynamicPhysicsAwake = true;
+
                 }
-                m_uNumDynamicPhysics = m_uNumDynamicPhysics + 1;
+                ++m_uNumDynamicPhysics;
             }
         }
     }
+
+
     if (!IsUpdateable()) {
+
         RefreshUpdateableStatus();
     }
 }
+
+
+
+
+
+
+
+#if 0
 // match: 0x00F2A730
 // Asura_ServerEntity_Container::GetStoredPhysicsVelocity
 bool Asura_ServerEntity_Container::GetStoredPhysicsVelocity(const unsigned int uUniqueID, Asura_Vector_3 &xLinVelocity, Asura_Vector_3 &xAngVelocity, const bool bUseCreationVelocity)
