@@ -1,0 +1,3042 @@
+#include "Animation/Asura_AnimationAttachment.h"
+#include "SpecialFX/Asura_Corona_System.h"
+#include "Core/Asura_Maths.h"
+#include "SpecialFX/Pfx/Asura_PFX_System.h"
+#include "Entity/Container/Asura_ContainerInstance.h"
+#include "Animation/Asura_Animation.h"
+#include "Core/Asura_Mempool.h"
+#include "Light/Asura_Photon.h"
+#include "Entity/Container/Asura_Container_System.h"
+#include "Core/Asura_PlatformMaths.h"
+#include "Physics/Asura_Physics_Object.h"
+#include "Animation/Asura_Animation_ControllerData.h"
+#include "Core/Asura_HashedList.h"
+#include "SpecialFX/Pfx/Asura_PFX_Enums.h"
+#include "Physics/Constraints/Asura_Physics_Constraint_List.h"
+#include "Entity/Container/Asura_ContainerState.h"
+#include "Collections/Deprecated/Asura_FixedArray.h"
+#include "Physics/Asura_Physics_Ragdoll.h"
+#include "Core/Asura_MempoolFactory_Template.h"
+#include "Entity/Container/Asura_Container.h"
+#include "Network/Asura_Network.h"
+#include "Entity/PhysicalObject/Asura_ClientEntity_PhysicalObject.h"
+#include "Entity/Container/Asura_ClientContainerInstance.h"
+#include "Core/Asura_PC_VectorMaths.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B94080
+Asura_AnimationAttachment::Asura_AnimationAttachment()
+{
+    m_pxNextAttachment = NULL;
+    m_iMarkerPointIndex = -1;
+    m_uMarkerPointSkinIndex = 0u;
+    m_uDeleteWhenUnlinked = false;
+    m_uDeleteAttachedObjectWithParent = false;
+    m_uWorldOrientOverride = false;
+    m_uWorldPosOverride = false;
+    m_uUseMarkerOffset = false;
+    m_uWorldRelative = false;
+    m_pxParentAnimation = NULL;
+    m_iID = 0;
+
+    m_uCachedFrameStamp = 0xFFFFFFFE;
+
+    m_uFrameNumberStamp = 0xFFFFFFFE;
+
+    m_uCanBeTestedForLOS = false;
+
+    m_uRenderFlagsToAdd = 0u;
+    m_uRenderFlagsToRemove = 0u;
+
+    m_xMarkerOffsetPos.Zero();
+    m_xMarkerOffsetOrient.Identity();
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B94920
+bool Asura_AnimationAttachment::LinkAttachment(Asura_Animation *pxParentAnimation, const char *pszMarkerName, bool bDeleteWhenUnlinked)
+{
+    ASURA_ASSERT(pszMarkerName, "");
+    return LinkAttachment(pxParentAnimation, Asura_GetHashID(pszMarkerName), bDeleteWhenUnlinked);
+} // pdbx: the closing brace's line entry is line 106
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B95040
+void Asura_AnimationAttachment::UnlinkAttachment(bool bAndDelete)
+{
+    if (bAndDelete) {
+        m_uDeleteWhenUnlinked = true;
+    }
+    UnlinkAttachment();
+} // pdbx: the closing brace's line entry is line 215
+
+// match: 0x00B950C0
+bool Asura_AnimationAttachment::MoveAttachment(Asura_Animation *pxParentAnimation, const char *pszMarkerName, bool bDeleteWhenUnlinked)
+{
+    if (IsLinked()) {
+        UnlinkAttachment();
+    }
+    return LinkAttachment(pxParentAnimation, pszMarkerName, bDeleteWhenUnlinked);
+} // pdbx: the closing brace's line entry is line 225
+
+
+// match: 0x00B951C0
+bool Asura_AnimationAttachment::MoveAttachment(Asura_Animation *pxParentAnimation, unsigned int uMarkerHash, bool bDeleteWhenUnlinked)
+{
+    if (IsLinked()) {
+        UnlinkAttachment();
+    }
+    return LinkAttachment(pxParentAnimation, uMarkerHash, bDeleteWhenUnlinked);
+} // pdbx: the closing brace's line entry is line 235
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B95970
+void Asura_AnimationAttachment::SetWorldRelativeOrientation(const Asura_Matrix_3x3 &xOrient)
+{
+    m_uCachedFrameStamp = 0xFFFFFFFE;
+    m_xCachedOrient.FromMatrix(xOrient);
+    m_uWorldOrientOverride = true;
+}
+
+// match: 0x00B95A90
+void Asura_AnimationAttachment::SetWorldRelativeOrientation(const Asura_Quat &xOrient) {
+    m_uCachedFrameStamp = 0xFFFFFFFE;
+    m_xCachedOrient = xOrient;
+    m_uWorldOrientOverride = true;
+} // pdbx: the closing brace's line entry is line 383
+
+// match: 0x00B95B10
+void Asura_AnimationAttachment::SetWorldRelativePosition(const Asura_Vector_3 &xPos) {
+    m_uCachedFrameStamp = 0xFFFFFFFE;
+    m_xCachedPos = xPos;
+    m_uWorldPosOverride = true;
+} // pdbx: the closing brace's line entry is line 390
+
+// match: 0x00B95B90
+void Asura_AnimationAttachment::ClearOrientationOverride() {
+    if (m_uWorldOrientOverride) {
+
+        m_uCachedFrameStamp = 0xFFFFFFFE;
+        m_uWorldOrientOverride = false;
+    }
+}
+// match: 0x00B95C00
+void Asura_AnimationAttachment::ClearPositionOverride()
+{
+    if (m_uWorldPosOverride) {
+
+        m_uCachedFrameStamp = 0xFFFFFFFE;
+        m_uWorldPosOverride = false;
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B96440
+void Asura_AnimationAttachment::InvalidateFrameStamp()
+{
+    m_uCachedFrameStamp = 0xFFFFFFFE;
+} // pdbx: the closing brace's line entry is line 536
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B96AE0
+void Asura_AnimationAttachment::RenderWithCallback(Asura_AnimationAttachment_RenderCB &xCB, bool bShadow) const
+{
+    RenderWithCallback(xCB, bShadow, m_uRenderFlagsToAdd);
+} // pdbx: the closing brace's line entry is line 607
+
+// match: 0x00B96B60
+void Asura_AnimationAttachment::SetMarkerPointOffset(const Asura_Vector_3 &xOffsetPos, const Asura_Quat &xOffsetOrient)
+{
+    m_xMarkerOffsetPos = xOffsetPos;
+    m_xMarkerOffsetOrient = xOffsetOrient;
+    m_uUseMarkerOffset = true;
+} // pdbx: the closing brace's line entry is line 615
+
+// match: 0x00B96C00
+void Asura_AnimationAttachment::ClearMarkerPointOffset() {
+    m_uUseMarkerOffset = false;
+} // pdbx: the closing brace's line entry is line 620
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B97090
+bool Asura_AnimationAttachment_Animation::LinkAttachment(Asura_Animation *pxParentAnimation, const char *pszMarkerName, bool bDeleteWhenUnlinked)
+{
+    return LinkAttachment(pxParentAnimation, Asura_GetHashID(pszMarkerName), bDeleteWhenUnlinked);
+} // pdbx: the closing brace's line entry is line 664
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B97360
+void Asura_AnimationAttachment_Animation::RenderWithCallback(Asura_AnimationAttachment_RenderCB &xCB, bool bShadow, const unsigned int uRenderFlags) const
+{
+    xCB.CB(*m_pxAnimation, uRenderFlags);
+} // pdbx: the closing brace's line entry is line 716
+
+
+// match: 0x00B973D0
+void Asura_AnimationAttachment_Animation::DebugRenderMarkerPoints()
+{
+    if (m_pxAnimation != NULL) {
+        m_pxAnimation->DebugRenderMarkerPoints(0u);
+    }
+} // pdbx: the closing brace's line entry is line 726
+
+
+// match: 0x00B97430
+bool Asura_AnimationAttachment_Animation::GetTightBoundingSphere(Asura_Vector_3 &xCentre, float &fRadius) const
+{
+    xCentre = m_pxAnimation->GetBoundingSphereCentre();
+    fRadius = m_pxAnimation->GetTightBoundingSphereRadius();
+    return fRadius >= 0.0f;
+} // pdbx: the closing brace's line entry is line 734
+
+// match: 0x00B975C0
+bool Asura_AnimationAttachment_Animation::GetCoarseBoundingSphere(Asura_Vector_3 &xCentre, float &fRadius) const {
+    xCentre = m_pxAnimation->GetBoundingSphereCentre();
+    fRadius = m_pxAnimation->GetCoarseBoundingSphereRadius();
+    return fRadius >= 0.0f;
+} // pdbx: the closing brace's line entry is line 741
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B97A70
+void Asura_AnimationAttachment_Animation::OnParentVisibilityChanged(bool bInvisible)
+{
+    Asura_AnimationAttachment *pxAttachment;
+    Asura_AnimationAttachment::OnParentVisibilityChanged(bInvisible);
+    if (m_pxAnimation != NULL) {
+        pxAttachment = m_pxAnimation->GetFirstAttachment();
+        while (pxAttachment != NULL) {
+            pxAttachment->OnParentVisibilityChanged(bInvisible);
+            pxAttachment = pxAttachment->GetNextAttachment();
+        }
+    }
+} // pdbx: the closing brace's line entry is line 797
+
+
+// match: 0x00B97B20
+bool Asura_AnimationAttachment_Animation::LOSTest(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrient, const Asura_LOS_InputData *pxInput, Asura_LOS_OutputData *pxOutput) const
+{
+    return m_pxAnimation->LOSTest(xPosition, xOrient, pxInput, pxOutput);
+} // pdbx: the closing brace's line entry is line 802
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B97CA0
+void Asura_AnimationAttachment_Animation::SetAlpha(float fAlpha, bool bSetAttachments)
+{
+    m_pxAnimation->SetAlpha(fAlpha, bSetAttachments);
+} // pdbx: the closing brace's line entry is line 823
+
+// match: 0x00B97D10
+void Asura_AnimationAttachment_Animation::SetSkin(unsigned int uSkinID) {
+    m_pxAnimation->SetSkin(uSkinID, 0u);
+} // pdbx: the closing brace's line entry is line 828
+
+// match: 0x00B97D70
+void Asura_AnimationAttachment_Animation::SetRGB(float fR, float fG, float fB, bool bPropogateToAttachments) {
+    m_pxAnimation->SetRGB(fR, fG, fB, bPropogateToAttachments);
+} // pdbx: the closing brace's line entry is line 833
+
+// match: 0x00B97DF0
+bool Asura_AnimationAttachment_Animation::UpdateCachedPosition(const Asura_Hierarchy_Bone_RestFrame *pxBoneData, const Asura_Hierarchy_Skin *pxSkin, bool bWorldRelative) const {
+    if (Asura_AnimationAttachment::UpdateCachedPosition(pxBoneData, pxSkin, bWorldRelative)) {
+        if (m_bUseMovementOffset) {
+            ApplyAnimationMovementOffset(m_pxAnimation);
+        }
+        Asura_Vector_3 xPos;
+        Asura_Matrix_3x3 xMat;
+        if (GetWorldRelativePosition(&xPos, &xMat)) {
+            m_pxAnimation->SetPositionAndOrientation(xPos, xMat);
+        }
+        return true;
+    }
+    return false;
+} // pdbx: the closing brace's line entry is line 855
+
+
+
+
+
+
+// match: 0x00B97F20
+void Asura_AnimationAttachment_Animation::SetDeleteAnimOnUnlink(bool bDelete)
+{
+    m_bShouldDeleteAnimation = bDelete;
+    if (m_bShouldDeleteAnimation) {
+        m_uDeleteAttachedObjectWithParent = false;
+    }
+} // pdbx: the closing brace's line entry is line 865
+
+
+// match: 0x00B97F90
+void Asura_AnimationAttachment_Animation::SetUseMovementOffset(bool bUseOffset)
+{
+    m_bUseMovementOffset = bUseOffset;
+} // pdbx: the closing brace's line entry is line 870
+
+// match: 0x00B97FE0
+void Asura_AnimationAttachment_Animation::SetUpdateTimeOverride(float fTime) {
+    m_fUpdateTimeOverride = fTime;
+} // pdbx: the closing brace's line entry is line 875
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B99BF0
+Asura_AnimationAttachment_BoneRelative::Asura_AnimationAttachment_BoneRelative(const Asura_AnimationAttachment_BoneRelative *pxAnimAttach)
+    : Asura_AnimationAttachment(pxAnimAttach)
+{
+    m_iBoneID = pxAnimAttach->m_iBoneID;
+    m_xBoneRelativeOrientation = pxAnimAttach->m_xBoneRelativeOrientation;
+    m_xBoneRelativePosition = pxAnimAttach->m_xBoneRelativePosition;
+} // pdbx: the closing brace's line entry is line 1209
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B9C190
+void Asura_AnimationAttachment_PFX::OnParentVisibilityChanged(bool bInvisible)
+{
+    if (m_uEffectGuid == 0u) {
+        return;
+    }
+    Asura_PFX_System::SetEffectInvisibleByAttachment(m_uEffectGuid, bInvisible);
+} // pdbx: the closing brace's line entry is line 1638
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B9E2E0
+Asura_AnimationAttachment_ContainerData::Asura_AnimationAttachment_ContainerData(unsigned int uContainerHash, const Asura_Container_InputState &xInputState, unsigned int uOwnerGuid)
+    : m_pxInterface(NULL), m_pxClientInstance(NULL), m_uContainerHash(uContainerHash), m_xInputState(xInputState), m_uOwnerGuid(uOwnerGuid), m_uFlags(0u), m_iNumExternalMovement(0)
+{
+
+
+    m_xLastRenderPosition.Zero();
+    m_xLastRenderOrient.Zero();
+}
+
+
+
+
+
+
+// match: 0x00B9E4E0
+Asura_AnimationAttachment_ContainerData::Asura_AnimationAttachment_ContainerData(const Asura_AnimationAttachment_ContainerData &xOther)
+    : m_pxInterface(NULL), m_pxClientInstance(NULL), m_uContainerHash(xOther.m_uContainerHash), m_xInputState(xOther.m_xInputState), m_uOwnerGuid(xOther.m_uOwnerGuid), m_uFlags(0u), m_iNumExternalMovement(0)
+{
+    m_xLastRenderPosition.Zero();
+    m_xLastRenderOrient.Zero();
+}
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B9E7D0
+void Asura_AnimationAttachment_ContainerData::ChangeState(const Asura_Container_InputState &xInputState, Asura_AnimationAttachment *pxThis)
+{
+    if (m_xInputState != xInputState) {
+
+
+        m_xInputState = xInputState;
+
+        if (m_bParentInvisible || m_bDisabled) {
+
+
+            DestroyInstance(true, pxThis);
+
+        } else {
+
+
+            CreateInstance(pxThis);
+
+            if (m_pxClientInstance != NULL) {
+
+                Asura_Vector_3 xPos;
+                Asura_Matrix_3x3 xOrient;
+
+
+                pxThis->GetWorldRelativePosition(&xPos, &xOrient);
+                m_pxClientInstance->TeleportAndInitialise(xPos, xOrient);
+            }
+        }
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B9F100
+void Asura_AnimationAttachment_ContainerData::RegisterShadow(bool bShadowsDisabled, bool bCSMShadowsDisabled)
+{
+    if (m_pxClientInstance != NULL) {
+        m_pxClientInstance->RegisterShadow(bShadowsDisabled, bCSMShadowsDisabled);
+    }
+} // pdbx: the closing brace's line entry is line 2293
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00B9F270
+bool Asura_AnimationAttachment_ContainerData::GetTightBoundingSphere(Asura_Vector_3 &xCentre, float &fRadius) const
+{
+    if (m_pxClientInstance != NULL) {
+
+        return m_pxClientInstance->GetTightBoundingSphere(fRadius, xCentre);
+    }
+
+    return false;
+}
+
+// match: 0x00B9F300
+bool Asura_AnimationAttachment_ContainerData::GetCoarseBoundingSphere(Asura_Vector_3 &xCentre, float &fRadius) const {
+    if (m_pxClientInstance != NULL) {
+        return m_pxClientInstance->GetCoarseBoundingSphere(fRadius, xCentre);
+    }
+    return false;
+}
+
+
+
+
+
+
+// match: 0x00B9F390
+void Asura_AnimationAttachment_ContainerData::PreStateChange()
+{
+    Asura_Container_System::SetDoingStateChange(true);
+}
+
+
+
+
+// match: 0x00B9F430
+void Asura_AnimationAttachment_ContainerData::PostStateChange()
+{
+    Asura_Container_System::SetDoingStateChange(false);
+}
+
+
+
+// match: 0x00B9F490
+void Asura_AnimationAttachment_ContainerData::CreateInstance(Asura_AnimationAttachment *pxThis)
+{
+
+    UnregisterForExternalMovement();
+
+    const bool bTurnOff = m_xInputState.IsOff();
+
+    if (m_pxClientInstance != NULL) {
+
+
+
+        if (m_pxClientInstance->GetContainerHash() != m_uContainerHash || bTurnOff) {
+
+            DestroyInstance(true, pxThis);
+        }
+    }
+
+    if (m_pxClientInstance == NULL && !bTurnOff) {
+
+        if (m_pxInterface == NULL) {
+
+            m_pxInterface = new Asura_ContainerInterface_ClientInstance;
+        }
+
+
+        if (m_pxInterface == NULL) {
+
+            ASURA_ASSERT(false, "We don't have an \"Asura_ContainerInterface_ClientInstance\" for this attachement.");
+
+        } else {
+
+            m_pxClientInstance = Asura_Container_System::CreateClientInstance(m_uContainerHash, *m_pxInterface, NULL);
+        }
+    }
+
+    if (m_pxInterface != NULL) {
+
+        m_pxInterface->SetRootInstance(m_pxClientInstance);
+    }
+
+    if (m_pxClientInstance != NULL) {
+
+
+
+
+        PreStateChange();
+        m_pxClientInstance->ChangeState(m_xInputState);
+        m_pxClientInstance->SetAttachedToMarkerPoint();
+        PostStateChange();
+
+
+        Asura_ContainerInstance_Properties xData(NULL, m_uOwnerGuid);
+
+        m_pxClientInstance->Initialise(NULL, xData);
+
+
+        m_bShouldCallRenderShadow = xData.m_iNumRenderShadow > 0;
+        m_bEnableLOSTest = xData.m_iNumLOS > 0;
+
+
+        RegisterForExternalMovement();
+
+    } else {
+
+
+        m_bShouldCallRenderShadow = false;
+        m_bEnableLOSTest = false;
+    }
+
+    pxThis->SetCanBeTestedForLOS(m_bEnableLOSTest);
+
+    ASURA_ASSERTF(m_pxClientInstance || m_uContainerHash == ASURA_HASH_ID_UNSET || m_xInputState.IsOff(), "Failed to create container instance (0x%08x)", m_uContainerHash);
+
+
+
+    if (m_bIgnorePhysics) {
+
+        m_bIgnorePhysics = false;
+        SetIgnorePhysics(true, pxThis);
+    }
+}
+
+
+
+// match: 0x00B9FB10
+void Asura_AnimationAttachment_ContainerData::DestroyInstance(bool bChangingState, Asura_AnimationAttachment *pxThis)
+{
+    pxThis->SetCanBeTestedForLOS(false);
+    if (m_pxClientInstance == NULL) {
+        return;
+    }
+    UnregisterForExternalMovement();
+    if (bChangingState) {
+        PreStateChange();
+    }
+    Asura_Container_System::DestroyClientInstance(m_pxClientInstance);
+    m_pxClientInstance = NULL;
+    if (bChangingState) {
+        PostStateChange();
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BA0700
+Asura_AnimationAttachment_ClientContainerInstance::Asura_AnimationAttachment_ClientContainerInstance(unsigned int uContainerHash, const Asura_Container_InputState &xInputState, unsigned int uOwnerGuid)
+    : m_xData(uContainerHash, xInputState, uOwnerGuid)
+{
+    SetCanBeTestedForLOS(false);
+    m_xData.CreateInstance(this);
+} // pdbx: the closing brace's line entry is line 2596
+
+// match: 0x00BA0B70
+Asura_AnimationAttachment_ClientContainerInstance::Asura_AnimationAttachment_ClientContainerInstance(const Asura_AnimationAttachment_ClientContainerInstance *pxOther)
+    : Asura_AnimationAttachment(pxOther), m_xData(pxOther->m_xData)
+{
+    SetCanBeTestedForLOS(false);
+    m_xData.CreateInstance(this);
+} // pdbx: the closing brace's line entry is line 2605
+
+// match: 0x00BA0C10
+Asura_AnimationAttachment_ClientContainerInstance::~Asura_AnimationAttachment_ClientContainerInstance()
+{
+    m_xData.DestroyInstance(false, this);
+} // pdbx: the closing brace's line entry is line 2610
+
+// match: 0x00BA0C90
+bool Asura_AnimationAttachment_ClientContainerInstance::LinkAttachment(Asura_Animation *pxParentAnimation, unsigned int uMarkerHash, bool bDeleteWhenUnlinked) {
+    if (Asura_AnimationAttachment::LinkAttachment(pxParentAnimation, uMarkerHash, bDeleteWhenUnlinked)) {
+        m_xData.SetDisabled(false, this);
+        return true;
+    }
+    return false;
+} // pdbx: the closing brace's line entry is line 2621
+
+
+// match: 0x00BA0D20
+void Asura_AnimationAttachment_ClientContainerInstance::UnlinkAttachment()
+{
+    m_xData.SetDisabled(true, this);
+    Asura_AnimationAttachment::UnlinkAttachment();
+} // pdbx: the closing brace's line entry is line 2628
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BA0E90
+bool Asura_AnimationAttachment_ClientContainerInstance::UpdateCachedPosition(const Asura_Hierarchy_Bone_RestFrame *pxBoneData, const Asura_Hierarchy_Skin *pxSkin, bool bWorldRelative) const
+{
+    if (Asura_AnimationAttachment::UpdateCachedPosition(pxBoneData, pxSkin, bWorldRelative)) {
+        Asura_Vector_3 xPos;
+        Asura_Matrix_3x3 xOri;
+        if (GetWorldRelativePosition(&xPos, &xOri)) {
+            m_xData.OnPositionChange(xPos, xOri);
+        }
+        return true;
+    }
+    return false;
+} // pdbx: the closing brace's line entry is line 2666
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BA1340
+Asura_AnimationAttachment *Asura_AnimationAttachment_ClientContainerInstance::Clone(Asura_Animation *pxParent)
+{
+    Asura_AnimationAttachment_ClientContainerInstance *pxAttachment;
+    pxAttachment = new Asura_AnimationAttachment_ClientContainerInstance(this);
+
+    pxAttachment->m_pxParentAnimation = pxParent;
+
+
+    if (m_pxNextAttachment != NULL) {
+
+        pxAttachment->m_pxNextAttachment = m_pxNextAttachment->Clone(pxParent);
+    }
+
+    return pxAttachment;
+}
+
+// match: 0x00BA1440
+void Asura_AnimationAttachment_ClientContainerInstance::DebugRenderMarkerPoints()
+{
+    Asura_Animation *pxAnim;
+    pxAnim = GetAttachedAnimation();
+    if (pxAnim != NULL) {
+        pxAnim->DebugRenderMarkerPoints(0u);
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00BA18F0
+Asura_AnimationAttachment_BoneRelativeClientContainerInstance::Asura_AnimationAttachment_BoneRelativeClientContainerInstance(unsigned int uContainerHash, const Asura_Container_InputState &xInputState, unsigned int uOwnerGuid)
+    : m_xData(uContainerHash, xInputState, uOwnerGuid)
+{
+    SetCanBeTestedForLOS(false);
+    m_xData.CreateInstance(this);
+}
+
+// match: 0x00BA1DB0
+Asura_AnimationAttachment_BoneRelativeClientContainerInstance::Asura_AnimationAttachment_BoneRelativeClientContainerInstance(const Asura_AnimationAttachment_BoneRelativeClientContainerInstance *pxOther)
+    : Asura_AnimationAttachment_BoneRelative(pxOther), m_xData(pxOther->m_xData)
+{
+    SetCanBeTestedForLOS(false);
+    m_xData.CreateInstance(this);
+}
+
+// match: 0x00BA1E60
+Asura_AnimationAttachment_BoneRelativeClientContainerInstance::~Asura_AnimationAttachment_BoneRelativeClientContainerInstance() {
+    m_xData.DestroyInstance(false, this);
+} // pdbx: the closing brace's line entry is line 2787
+
+
+
+// match: 0x00BA1EF0
+Asura_AnimationAttachment *Asura_AnimationAttachment_BoneRelativeClientContainerInstance::Clone(Asura_Animation *pxParent)
+{
+    Asura_AnimationAttachment_BoneRelativeClientContainerInstance *pxAttachment;
+    pxAttachment = new Asura_AnimationAttachment_BoneRelativeClientContainerInstance(this);
+
+    pxAttachment->m_pxParentAnimation = pxParent;
+
+
+    if (m_pxNextAttachment != NULL) {
+
+        pxAttachment->m_pxNextAttachment = m_pxNextAttachment->Clone(pxParent);
+    }
+
+    return pxAttachment;
+}
+
+
+// match: 0x00BA1FF0
+bool Asura_AnimationAttachment_BoneRelativeClientContainerInstance::UpdateCachedPosition(const Asura_Hierarchy_Bone_RestFrame *pxBoneData, const Asura_Hierarchy_Skin *pxSkin, bool bWorldRelative) const
+{
+    if (m_iBoneID < 0) {
+
+
+        SetCachedPositionAndOrient(m_xBoneRelativePosition, m_xBoneRelativeOrientation, bWorldRelative);
+
+        Asura_Vector_3 xPos;
+        Asura_Matrix_3x3 xMat;
+        if (GetWorldRelativePosition(&xPos, &xMat)) {
+
+            m_xData.OnPositionChange(xPos, xMat);
+        }
+        return true;
+    }
+
+    if (Asura_AnimationAttachment_BoneRelative::UpdateCachedPosition(pxBoneData, pxSkin, bWorldRelative)) {
+
+        Asura_Vector_3 xPos;
+        Asura_Matrix_3x3 xMat;
+        if (GetWorldRelativePosition(&xPos, &xMat)) {
+
+            m_xData.OnPositionChange(xPos, xMat);
+        }
+    }
+    return false;
+}
+
+// match: 0x00BA21B0
+bool Asura_AnimationAttachment_BoneRelativeClientContainerInstance::LinkAttachment(Asura_Animation *pxParentAnimation, unsigned int uMarkerHash, bool bDeleteWhenUnlinked)
+{
+    if (Asura_AnimationAttachment::LinkAttachment(pxParentAnimation, uMarkerHash, bDeleteWhenUnlinked)) {
+
+        m_xData.SetDisabled(false, this);
+        return true;
+    }
+
+    return false;
+}
+
+// match: 0x00BA2240
+void Asura_AnimationAttachment_BoneRelativeClientContainerInstance::UnlinkAttachment() {
+    m_xData.SetDisabled(true, this);
+    Asura_AnimationAttachment::UnlinkAttachment();
+} // pdbx: the closing brace's line entry is line 2855
+// pdbx: globals the PDB places in Asura_AnimationAttachment.obj (their lines are not recorded):
+//   0x0191EF14  const unsigned int uASURA_MAX_NUM_CONTAINER_INPUTS;
+//   0x0191EF18  const float fASURA_RAGDOLL_ALLOWED_JOINT_SEPERATION_THRESHOLD;
+//   0x0191EF1C  const float fASURA_RAGDOLL_DEFAULT_COLLOBJECT_DRAG;
+//   0x0191EF20  const float fASURA_PFX_PHYSICS_FRAMERATE;
+//   0x0191EF24  const float LargeFloat;
+//   0x0191EF28  const float Pi;
+//   0x0191EF2C  const float fSQRT_2;
+//   0x01A2C29C  const char *szPFX_EFFECT_STATS_LOGFILE;
+//   0x01A2C2A0  const char *szPFX_SOURCE_STATS_LOGFILE;
+//   0x01A42175  unsigned char ucIgnore;
+//   0x01A42176  unsigned char ucIgnore;
+//   0x01A42178  const float fONE_OVER_SQRT_2;
+//   0x01A4217C  const float fASURA_PFX_PHYSICS_TIMESLICE;
+// pdbx: functions the PDB places in Asura_AnimationAttachment.obj whose lines are in other files (or that have none):
+//   0x00B974E0  Asura_Animation::GetTightBoundingSphereRadius  c:\sourcecode\asura_root\asura\independent\animation\asura_animation.h:189
+//   0x00B97670  Asura_Animation::GetCoarseBoundingSphereRadius  c:\sourcecode\asura_root\asura\independent\animation\asura_animation.h:190
+//   0x00B97550  Asura_Animation::GetBoundingSphereCentre  c:\sourcecode\asura_root\asura\independent\animation\asura_animation.h:192
+//   0x00B96830  Asura_Animation::GetMovementOffset  c:\sourcecode\asura_root\asura\independent\animation\asura_animation.h:198
+//   0x00B96500  Asura_Animation::GetNumTimerUpdatesAtLastBoneUpdate  c:\sourcecode\asura_root\asura\independent\animation\asura_animation.h:591
+//   0x00B968B0  Asura_Animation_ControllerData::GetMovementOffset  c:\sourcecode\asura_root\asura\independent\animation\asura_animation_controllerdata.h:97
+//   0x00B94650  Asura_AnimationAttachment::~Asura_AnimationAttachment  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:65
+//   0x00B94220  Asura_AnimationAttachment::LinkAttachment_BoneRelative  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:78
+//   0x00B94260  Asura_AnimationAttachment::NeedsDeleting  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:84
+//   0x00B942A0  Asura_AnimationAttachment::OnParentVisibilityChanged  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:87
+//   0x00B942E0  Asura_AnimationAttachment::OnParentTeleport  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:90
+//   0x00B9D790  Asura_AnimationAttachment::SetCanBeTestedForLOS  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:96
+//   0x00B94320  Asura_AnimationAttachment::LOSTest  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:102
+//   0x00B94DE0  Asura_AnimationAttachment::SetDeleteWhenUnlinked  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:107
+//   0x00B94360  Asura_AnimationAttachment::GetAttachedAnimation  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:134
+//   0x00B978E0  Asura_AnimationAttachment::GetParentAnimation  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:137
+//   0x00B943A0  Asura_AnimationAttachment::Update  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:141
+//   0x00B943E0  Asura_AnimationAttachment::DebugRenderMarkerPoints  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:146
+//   0x00B94420  Asura_AnimationAttachment::SetAlpha  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:150
+//   0x00B94460  Asura_AnimationAttachment::SetRGB  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:151
+//   0x00B95170  Asura_AnimationAttachment::IsLinked  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:171
+//   0x00B944A0  Asura_AnimationAttachment::Render  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:194
+//   0x00B944E0  Asura_AnimationAttachment::RenderWithCallback  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:195
+//   0x00B94520  Asura_AnimationAttachment::GetTightBoundingSphere  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:197
+//   0x00B94560  Asura_AnimationAttachment::GetCoarseBoundingSphere  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:198
+//   0x00B945A0  Asura_AnimationAttachment::OnParentDeletion  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:208
+//   0x00B96D70  Asura_AnimationAttachment_Animation::GetAttachedAnimation  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:281
+//   0x00B96E00  Asura_AnimationAttachment_Animation::GetStaticClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:302
+//   0x00B96DB0  Asura_AnimationAttachment_Animation::GetClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:303
+//   0x00B981F0  Asura_AnimationAttachment_Corona::GetStaticClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:341
+//   0x00B981A0  Asura_AnimationAttachment_Corona::GetClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:342
+//   0x00B98970  Asura_AnimationAttachment_Ragdoll::GetStaticClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:388
+//   0x00B98920  Asura_AnimationAttachment_Ragdoll::GetClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:389
+//   0x00B9A470  Asura_AnimationAttachment_BoneRelative::Asura_AnimationAttachment_BoneRelative  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:426
+//   0x00B99CC0  Asura_AnimationAttachment_BoneRelative::GetBoneRelativePosition  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:431
+//   0x00B99D00  Asura_AnimationAttachment_BoneRelative::GetBoneRelativeOrientation  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:432
+//   0x00B99D40  Asura_AnimationAttachment_BoneRelative::GetBoneID  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:433
+//   0x00B99D80  Asura_AnimationAttachment_BoneRelative::SetBoneRelativePosition  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:434
+//   0x00B99DE0  Asura_AnimationAttachment_BoneRelative::SetBoneRelativeOrientation  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:435
+//   0x00B99E90  Asura_AnimationAttachment_BoneRelative::GetStaticClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:442
+//   0x00B99E40  Asura_AnimationAttachment_BoneRelative::GetClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:443
+//   0x00B9A540  Asura_AnimationAttachment_BoneRelativeAnimation::GetStaticClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:483
+//   0x00B9A4F0  Asura_AnimationAttachment_BoneRelativeAnimation::GetClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:484
+//   0x00B9A580  Asura_AnimationAttachment_BoneRelativeAnimation::GetAttachedAnimation  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:496
+//   0x00B9B220  Asura_AnimationAttachment_Projector::GetStaticClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:528
+//   0x00B9B1D0  Asura_AnimationAttachment_Projector::GetClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:529
+//   0x00B9BA50  Asura_AnimationAttachment_PFX::GetStaticClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:574
+//   0x00B9BA00  Asura_AnimationAttachment_PFX::GetClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:575
+//   0x00B9C390  Asura_AnimationAttachment_BoneRelativePFX::GetStaticClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:622
+//   0x00B9C340  Asura_AnimationAttachment_BoneRelativePFX::GetClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:623
+//   0x00B9CC60  Asura_AnimationAttachment_Sticky::GetStaticClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:682
+//   0x00B9CC10  Asura_AnimationAttachment_Sticky::GetClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:683
+//   0x00B9D8F0  Asura_AnimationAttachment_ContainerInstance_Internal::~Asura_AnimationAttachment_ContainerInstance_Internal  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:738
+//   0x00B9D840  Asura_AnimationAttachment_ContainerInstance_Internal::GetStaticClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:743
+//   0x00B9D7F0  Asura_AnimationAttachment_ContainerInstance_Internal::GetClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:744
+//   0x00B9FD40  Asura_AnimationAttachment_ContainerData::GetOwnerGuid  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:800
+//   0x00B9ED40  Asura_AnimationAttachment_ContainerData::GetIgnorePhysics  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:833
+//   0x00BA07A0  Asura_AnimationAttachment_ClientContainerInstance::OnParentVisibilityChanged  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:890
+//   0x00BA0800  Asura_AnimationAttachment_ClientContainerInstance::LinkAttachment  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:892
+//   0x00BA0870  Asura_AnimationAttachment_ClientContainerInstance::Render  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:899
+//   0x00BA08E0  Asura_AnimationAttachment_ClientContainerInstance::RenderWithCallback  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:901
+//   0x00BA10F0  Asura_AnimationAttachment_ClientContainerInstance::GetClientContainerInstance  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:924
+//   0x00BA15A0  Asura_AnimationAttachment_ClientContainerInstance::GetClientContainerInstance  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:925
+//   0x00BA0950  Asura_AnimationAttachment_ClientContainerInstance::LOSTest  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:930
+//   0x00BA0A00  Asura_AnimationAttachment_ClientContainerInstance::GetStaticClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:941
+//   0x00BA09B0  Asura_AnimationAttachment_ClientContainerInstance::GetClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:942
+//   0x00BA0A40  Asura_AnimationAttachment_ClientContainerInstance::GetTightBoundingSphere  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:945
+//   0x00BA0AA0  Asura_AnimationAttachment_ClientContainerInstance::GetCoarseBoundingSphere  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:946
+//   0x00BA19A0  Asura_AnimationAttachment_BoneRelativeClientContainerInstance::OnParentVisibilityChanged  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:989
+//   0x00BA1A10  Asura_AnimationAttachment_BoneRelativeClientContainerInstance::LinkAttachment  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:991
+//   0x00BA1A80  Asura_AnimationAttachment_BoneRelativeClientContainerInstance::LOSTest  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:1016
+//   0x00BA1B40  Asura_AnimationAttachment_BoneRelativeClientContainerInstance::GetStaticClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:1024
+//   0x00BA1AF0  Asura_AnimationAttachment_BoneRelativeClientContainerInstance::GetClassHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:1025
+//   0x00BA1B80  Asura_AnimationAttachment_BoneRelativeClientContainerInstance::Render  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:1028
+//   0x00BA1BF0  Asura_AnimationAttachment_BoneRelativeClientContainerInstance::RenderWithCallback  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:1030
+//   0x00BA1C60  Asura_AnimationAttachment_BoneRelativeClientContainerInstance::GetTightBoundingSphere  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:1034
+//   0x00BA1CD0  Asura_AnimationAttachment_BoneRelativeClientContainerInstance::GetCoarseBoundingSphere  c:\sourcecode\asura_root\asura\independent\animation\asura_animationattachment.h:1035
+//   0x00BA2B00  Asura_FixedArray<unsigned int,8>::Asura_FixedArray<unsigned int,8>  c:\sourcecode\asura_root\asura\independent\collections\deprecated\asura_fixedarray.h:49
+//   0x00BA2B40  Asura_FixedArray<unsigned int,8>::~Asura_FixedArray<unsigned int,8>  c:\sourcecode\asura_root\asura\independent\collections\deprecated\asura_fixedarray.h:54
+//   0x00BA2C30  Asura_FixedArray<unsigned int,8>::operator[]  c:\sourcecode\asura_root\asura\independent\collections\deprecated\asura_fixedarray.h:59
+//   0x00BA2B80  Asura_FixedArray<unsigned int,8>::operator[]  c:\sourcecode\asura_root\asura\independent\collections\deprecated\asura_fixedarray.h:66
+//   0x00BA24C0  Asura_Hashed_List<Asura_ClientEntity_PhysicalObject>::FindObject  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:193
+//   0x00BA2460  Asura_Hashed_List<Asura_ClientEntity_PhysicalObject>::FindEntity  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:222
+//   0x00BA2800  Asura_Hashed_List<Asura_ClientEntity_PhysicalObject>::GetHashIndex  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:227
+//   0x00B9D6A0  Asura_Matrix_3x3::Zero  c:\sourcecode\asura_root\asura\independent\core\asura_maths.h:900
+//   0x00BA2850  Asura_TrackingHandlePool_Node<Asura_Corona>::GetPointer  c:\sourcecode\asura_root\asura\independent\core\asura_mempool.h:762
+//   0x00BA29F0  Asura_TrackingHandlePool_Node<Asura_Physics_Ragdoll>::GetPointer  c:\sourcecode\asura_root\asura\independent\core\asura_mempool.h:762
+//   0x00BA22B0  Asura_TrackingHandlePool<Asura_Corona>::GetPointer  c:\sourcecode\asura_root\asura\independent\core\asura_mempool.h:983
+//   0x00BA26B0  Asura_TrackingHandlePool<Asura_Physics_Ragdoll>::GetPointer  c:\sourcecode\asura_root\asura\independent\core\asura_mempool.h:983
+//   0x00BA2620  Asura_TrackingHandlePool<Asura_Corona>::FindNodeWithHandle  c:\sourcecode\asura_root\asura\independent\core\asura_mempool.h:1079
+//   0x00BA2960  Asura_TrackingHandlePool<Asura_Physics_Ragdoll>::FindNodeWithHandle  c:\sourcecode\asura_root\asura\independent\core\asura_mempool.h:1079
+//   0x00BA2400  Asura_MempoolFactory_Template<Asura_Physics_Ragdoll>::GetInstancePointer  c:\sourcecode\asura_root\asura\independent\core\asura_mempoolfactory_template.h:82
+//   0x00B9FFA0  Asura_Container_ClientFunctor::Asura_Container_ClientFunctor  c:\sourcecode\asura_root\asura\independent\entity\container\asura_clientcontainerinstance.h:58
+//   0x00B9FA30  Asura_ContainerInstance_Properties::Asura_ContainerInstance_Properties  c:\sourcecode\asura_root\asura\independent\entity\container\asura_clientcontainerinstance.h:198
+//   0x00BA15E0  Asura_ClientContainerInstance::Traverse  c:\sourcecode\asura_root\asura\independent\entity\container\asura_clientcontainerinstance.h:427
+//   0x00BA1170  Asura_ClientContainerInstance::Traverse  c:\sourcecode\asura_root\asura\independent\entity\container\asura_clientcontainerinstance.h:428
+//   0x00BA04A0  Asura_ClientContainerInstance_Mesh::GetPhysicsObject  c:\sourcecode\asura_root\asura\independent\entity\container\asura_clientcontainerinstance.h:570
+//   0x00B9DC70  Asura_ClientContainerInstance_Attachment::GetChild  c:\sourcecode\asura_root\asura\independent\entity\container\asura_clientcontainerinstance.h:1135
+//   0x00B9DCB0  Asura_ClientContainerInstance_Attachment::GetContainer  c:\sourcecode\asura_root\asura\independent\entity\container\asura_clientcontainerinstance.h:1170
+//   0x00B9FAC0  Asura_ContainerInterface_ClientInstance::SetRootInstance  c:\sourcecode\asura_root\asura\independent\entity\container\asura_clientcontainerinstance.h:2043
+//   0x00BA01C0  Asura_ContainerInterface_ClientInstance::GetHandle  c:\sourcecode\asura_root\asura\independent\entity\container\asura_clientcontainerinstance.h:2053
+//   0x00B9DAF0  Asura_Container_Attachment::HasOffset  c:\sourcecode\asura_root\asura\independent\entity\container\asura_container.h:654
+//   0x00B9F3F0  Asura_Container_System::SetDoingStateChange  c:\sourcecode\asura_root\asura\independent\entity\container\asura_container_system.h:266
+//   0x00BA1240  Asura_ContainerTraversalFlags::Asura_ContainerTraversalFlags  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerinstance.h:52
+//   0x00B9DB40  Asura_ContainerTraversalFlags::Asura_ContainerTraversalFlags  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerinstance.h:53
+//   0x00B9FF40  Asura_ContainerTraversalFlags::Reset  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerinstance.h:62
+//   0x00B9DBA0  Asura_ContainerTraversalFlags::Reset  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerinstance.h:63
+//   0x00B9DC10  Asura_ContainerTraversalFlags::SetFlags  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerinstance.h:76
+//   0x00B9EF50  Asura_ContainerTraversalFlags::CanTraverse  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerinstance.h:133
+//   0x00B9FEE0  Asura_Container_Functor::GetTraversalFlags  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerinstance.h:207
+//   0x00BA1800  Asura_Container_Functor::SetDone  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerinstance.h:210
+//   0x00BA0000  Asura_Container_Functor::Asura_Container_Functor  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerinstance.h:218
+//   0x00BA00C0  Asura_Container_Functor::~Asura_Container_Functor  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerinstance.h:219
+//   0x00BA0220  Asura_Container_Handle::Asura_Container_Handle  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerinstance.h:249
+//   0x00BA0420  Asura_ContainerInstance::GetUniqueID  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerinstance.h:307
+//   0x00B9EEF0  Asura_ContainerInstance::CanTraverse  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerinstance.h:368
+//   0x00B9F9F0  Asura_ContainerState::GetOffStateHash  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerstate.h:114
+//   0x00B9F970  Asura_ContainerState::IsOff  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerstate.h:118
+//   0x00B9E3C0  Asura_Container_InputState::Asura_Container_InputState  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerstate.h:219
+//   0x00B9E430  Asura_Container_InputState::operator=  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerstate.h:285
+//   0x00B9E9B0  Asura_Container_InputState::operator==  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerstate.h:296
+//   0x00B9E940  Asura_Container_InputState::operator!=  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerstate.h:309
+//   0x00B9F8D0  Asura_Container_InputState::IsOff  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerstate.h:313
+//   0x00B97920  Asura_ClientEntity_PhysicalObject::FindEntity  c:\sourcecode\asura_root\asura\independent\entity\physicalobject\asura_cliententity_physicalobject.h:300
+//   0x00B9B6B0  Asura_Photon::SetPosition  c:\sourcecode\asura_root\asura\independent\light\asura_photon.h:92
+//   0x00B9B720  Asura_Photon::SetOrientation  c:\sourcecode\asura_root\asura\independent\light\asura_photon.h:199
+//   0x00BA1130  Asura_Network::IsServer  c:\sourcecode\asura_root\asura\independent\network\asura_network.h:192
+//   0x00BA0460  Asura_Physics_Object::GetType  c:\sourcecode\asura_root\asura\independent\physics\asura_physics_object.h:67
+//   0x00B99080  Asura_Physics_Ragdoll::WakeUp  c:\sourcecode\asura_root\asura\independent\physics\asura_physics_ragdoll.h:226
+//   0x00B99B90  Asura_Physics_Ragdoll::SetIgnoreEnvironment  c:\sourcecode\asura_root\asura\independent\physics\asura_physics_ragdoll.h:262
+//   0x00B991E0  Asura_Physics_Ragdoll::GetAnimation  c:\sourcecode\asura_root\asura\independent\physics\asura_physics_ragdoll.h:278
+//   0x00B996B0  Asura_Physics_Ragdoll_System::GetRagdollPointer  c:\sourcecode\asura_root\asura\independent\physics\asura_physics_ragdoll.h:495
+//   0x00BA25E0  Asura_Physics_Constraint_ListNode<Asura_Physics_Ragdoll_Constraint>::GetData  c:\sourcecode\asura_root\asura\independent\physics\constraints\asura_physics_constraint_list.h:36
+//   0x00B98480  Asura_Corona_System::SetPosition  c:\sourcecode\asura_root\asura\independent\specialfx\asura_corona_system.h:149
+//   0x00B98500  Asura_Corona_System::SetDirection  c:\sourcecode\asura_root\asura\independent\specialfx\asura_corona_system.h:167
+//   0x018BBCC0  `dynamic initializer for 'fASURA_PFX_PHYSICS_TIMESLICE''  c:\sourcecode\asura_root\asura\independent\specialfx\pfx\asura_pfx_enums.h:74
+//   0x00B9BA90  Asura_PFX_System::DoesEffectExist  c:\sourcecode\asura_root\asura\independent\specialfx\pfx\asura_pfx_system.h:112
+//   0x00B98DA0  _mm_asura_loadu3_ps  c:\sourcecode\asura_root\asura\pc\core\asura_pc_vectormaths.h:99
+//   0x00B98EB0  Asura_AMatrix3x3::Asura_AMatrix3x3  c:\sourcecode\asura_root\asura\pc\core\asura_pc_vectormaths.h:812
+//   0x00B98F30  Asura_AMatrix3x3::FromMat3  c:\sourcecode\asura_root\asura\pc\core\asura_pc_vectormaths.h:906
+//   0x00B959F0  Asura_Maths::Sqrt  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:249
+//   0x018BBC70  `dynamic initializer for 'fONE_OVER_SQRT_2''  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:1347
+//   0x00B945E0  Asura_AnimationAttachment::`scalar deleting destructor'  (no line entries)
+//   0x00B96E40  Asura_AnimationAttachment_Animation::`scalar deleting destructor'  (no line entries)
+//   0x00B98230  Asura_AnimationAttachment_Corona::`scalar deleting destructor'  (no line entries)
+//   0x00B982A0  Asura_AnimationAttachment_Corona::~Asura_AnimationAttachment_Corona  (no line entries)
+//   0x00B989B0  Asura_AnimationAttachment_Ragdoll::`scalar deleting destructor'  (no line entries)
+//   0x00B99AA0  Asura_Physics_Ragdoll_Constraint::~Asura_Physics_Ragdoll_Constraint  (no line entries)
+//   0x00B99ED0  Asura_AnimationAttachment_BoneRelative::`scalar deleting destructor'  (no line entries)
+//   0x00B99F40  Asura_AnimationAttachment_BoneRelative::~Asura_AnimationAttachment_BoneRelative  (no line entries)
+//   0x00B9A5C0  Asura_AnimationAttachment_BoneRelativeAnimation::`scalar deleting destructor'  (no line entries)
+//   0x00B9B260  Asura_AnimationAttachment_Projector::`scalar deleting destructor'  (no line entries)
+//   0x00B9BAF0  Asura_AnimationAttachment_PFX::`scalar deleting destructor'  (no line entries)
+//   0x00B9C3D0  Asura_AnimationAttachment_BoneRelativePFX::`scalar deleting destructor'  (no line entries)
+//   0x00B9CCA0  Asura_AnimationAttachment_Sticky::`scalar deleting destructor'  (no line entries)
+//   0x00B9CD10  Asura_AnimationAttachment_Sticky::~Asura_AnimationAttachment_Sticky  (no line entries)
+//   0x00B9D880  Asura_AnimationAttachment_ContainerInstance_Internal::`scalar deleting destructor'  (no line entries)
+//   0x00B9E700  Asura_Container_InputState::~Asura_Container_InputState  (no line entries)
+//   0x00B9E760  Asura_ContainerInterface_ClientInstance::`scalar deleting destructor'  (no line entries)
+//   0x00BA0050  Asura_Container_Functor::`scalar deleting destructor'  (no line entries)
+//   0x00BA0100  Asura_Container_ClientFunctor::`scalar deleting destructor'  (no line entries)
+//   0x00BA0170  Asura_Container_ClientFunctor::~Asura_Container_ClientFunctor  (no line entries)
+//   0x00BA04E0  Asura_Container_Functor_RegisterForExternalMovement::`scalar deleting destructor'  (no line entries)
+//   0x00BA0550  Asura_Container_Functor_RegisterForExternalMovement::~Asura_Container_Functor_RegisterForExternalMovement  (no line entries)
+//   0x00BA0B00  Asura_AnimationAttachment_ClientContainerInstance::`scalar deleting destructor'  (no line entries)
+//   0x00BA12A0  Asura_Container_ClientFunctor_ApplyImpulse::~Asura_Container_ClientFunctor_ApplyImpulse  (no line entries)
+//   0x00BA12F0  Asura_Container_ClientFunctor_NonConst::~Asura_Container_ClientFunctor_NonConst  (no line entries)
+//   0x00BA1880  AnimSearch_Functor::`scalar deleting destructor'  (no line entries)
+//   0x00BA1D40  Asura_AnimationAttachment_BoneRelativeClientContainerInstance::`scalar deleting destructor'  (no line entries)
+
+
+
+
