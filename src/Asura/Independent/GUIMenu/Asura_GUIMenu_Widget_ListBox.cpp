@@ -1055,130 +1055,130 @@ Asura_GUIMenu_Widget_ListBox::~Asura_GUIMenu_Widget_ListBox()
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// match: 0x00FD35D0
+void Asura_GUIMenu_Widget_ListBox::Render(unsigned int uState)
+{
+    if (IsRenderingDisabled()) return;
+
+
+
+    unsigned int uDecColBackup = 0xFFFFFFFF;
+    unsigned int uIncColBackup = 0xFFFFFFFF;
+
+    if (m_pxDecImage)
+    {
+        uDecColBackup = m_pxDecImage->GetColour().ToUIntRGBA(false);
+
+        if (m_pxDecImage->GetModifierCount())
+        {
+            if (m_fDecFlashTimerCountdown > 0.0f)
+            {
+                m_pxDecImage->SetStateOverride(m_pxDecImage->GetStateOverride() | 4);
+            }
+            else
+            {
+                m_pxDecImage->SetStateOverride(m_pxDecImage->GetStateOverride() & ~4);
+            }
+        }
+        else
+        {
+            if (m_fDecFlashTimerCountdown > 0.0f)
+            {
+                Asura_RGBA xColour = GetFlashColour();
+                m_pxDecImage->SetColour(&xColour);
+            }
+        }
+    }
+
+    if (m_pxIncImage)
+    {
+        uIncColBackup = m_pxIncImage->GetColour().ToUIntRGBA(false);
+
+        if (m_pxIncImage->GetModifierCount())
+        {
+            if (m_fIncFlashTimerCountdown > 0.0f)
+            {
+                m_pxIncImage->SetStateOverride(m_pxIncImage->GetStateOverride() | 4);
+            }
+            else
+            {
+                m_pxIncImage->SetStateOverride(m_pxIncImage->GetStateOverride() & ~4);
+            }
+        }
+        else
+        {
+            if (m_fIncFlashTimerCountdown > 0.0f)
+            {
+                Asura_RGBA xColour = GetFlashColour();
+                m_pxIncImage->SetColour(&xColour);
+            }
+        }
+    }
+
+    if (m_pxScrollBar)
+    {
+        m_pxScrollBar->SetStateOverride(m_pxScrollBar->GetStateOverride() & ~1);
+
+        if (m_bDragging)
+        {
+            m_pxScrollBar->SetStateOverride(m_pxScrollBar->GetStateOverride() | 4);
+        }
+        else
+        {
+            m_pxScrollBar->SetStateOverride(m_pxScrollBar->GetStateOverride() & ~4);
+        }
+    }
+
+
+    PARENT::Render(uState);
+
+    if (m_pxDecImage)
+    {
+        m_pxDecImage->SetColour(uDecColBackup);
+    }
+    if (m_pxIncImage)
+    {
+        m_pxIncImage->SetColour(uIncColBackup);
+    }
+
+
+    for (unsigned int u = 0; u < m_uEntryCount; ++u)
+    {
+        const Asura_Bounding_Rectangle &xBounds = m_pxEntries[u].GetUnscaledLocalBounds();
+
+
+        const float fStartPos = (m_xOffsetVector.x > m_xOffsetVector.y) ? xBounds.MinX : xBounds.MinY;
+        const float fEndPos = (m_xOffsetVector.x > m_xOffsetVector.y) ? xBounds.MaxX : xBounds.MaxY;
+        const float fMaxPos = (m_xOffsetVector.x > m_xOffsetVector.y) ? GetUnscaledLocalBounds().GetWidth() : GetUnscaledLocalBounds().GetHeight();
+
+
+        if (fEndPos > 0.0f && fMaxPos > fStartPos)
+        {
+
+
+            Asura_GUIMenu_Widget_State eWidgetState = (u == m_uSelectedIndex && GetCurrentState() == ASURA_GUIMENU_WIDGET_STATE_HILIGHTED) ? ASURA_GUIMENU_WIDGET_STATE_HILIGHTED : ASURA_GUIMENU_WIDGET_STATE_DEFAULT;
+
+            if (!IsEntryEnabled(u) && u != m_uSelectedIndex)
+            {
+                eWidgetState = ASURA_GUIMENU_WIDGET_STATE_DISABLED;
+            }
+            m_pxEntries[u].SetCurrentState(eWidgetState);
+            m_pxEntries[u].SetRenderingDisabledFlag(m_pxEntries[u].IsHiddenByConditionVar(), false);
+        }
+        else
+        {
+            m_pxEntries[u].SetRenderingDisabledFlag(true, false);
+        }
+    }
+    for (unsigned int u = 0; u < m_uEntryCount; ++u)
+    {
+        if (IsSingleItemListBox() && m_uSelectedIndex != u)
+        {
+            continue;
+        }
+        m_pxEntries[u].Render(uState);
+    }
+}
 // match: 0x00FD4250
 float Asura_GUIMenu_Widget_ListBox::GetTriggerAnimationDuration(Asura_GUIMenu_Trigger::Event_Type eEventType) const
 {
