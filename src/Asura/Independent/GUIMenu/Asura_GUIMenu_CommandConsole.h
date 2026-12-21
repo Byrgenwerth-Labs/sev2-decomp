@@ -121,6 +121,7 @@ public:
     void Copy(const Asura_GUIMenu_ConditionVar *pxCondVar);
     bool ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     static void CommandCallback(const wchar_t *pwszInput);
+    // match: 0x00FBB170
     const char *GetValue() const { return m_xValue.GetString(); }
     template <typename T>
     bool IsConditionMet(T tVarVal, T tCompVal) const;
@@ -139,7 +140,6 @@ private:
     };
     /* 0x0054 */ bool m_bCachedResult;
 };
-
 // pdbx: 0xED59, 16 bytes
 class Asura_GUIMenu_ConditionVarManager {
 public:

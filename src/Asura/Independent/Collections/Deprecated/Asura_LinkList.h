@@ -326,7 +326,7 @@ public:
     }
     // match: 0x012EACC0
     Asura_ListElt<T> *Insert_Before(Asura_ListElt<T> *pxElt, const T &xNew) { return InsertBefore(pxElt, xNew); }
-
+    // match: 0x00FBEC60
     Asura_ListElt<T> *InsertBefore(Asura_ListElt<T> *pxElt, const T &xNew)
     {
         if (pxElt)
@@ -339,10 +339,10 @@ public:
                 pxNew->SetPrev(pxElt->Prev());
                 pxElt->SetPrev(pxNew);
             }
-            else
-            {
+            else {
                 pxElt->m_pxPrev = new Asura_ListElt<T>(xNew, pxElt, pxElt->m_pxPrev);
             }
+
 
             if (pxElt->m_pxPrev && !pxElt->m_pxPrev->m_pxPrev)
             {
@@ -504,3 +504,167 @@ private:
     const Asura_LinkList<T> *m_pxList;
     const Asura_ListElt<T> *m_pxCurrentNode;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template <typename T>
+class Asura_LinkList_ReverseIt {
+public:
+    Asura_LinkList_ReverseIt(Asura_LinkList<T> *pxList);
+
+
+
+
+
+    // match: 0x00FBE480
+    Asura_LinkList_ReverseIt(Asura_LinkList<T> &xList)
+    {
+        m_pxList = &xList;
+        Restart();
+    }
+
+
+
+
+
+
+
+
+    // match: 0x00FBE4E0
+    T *GetCurrent() const
+    {
+        return &m_pxCurrentNode->Data();
+    }
+
+    const Asura_ListElt<T> *GetCurrentNode() const;
+    void DeleteCurrent();
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00FBE540
+    // stop: target has one jmp fewer before Back() than goto-into-loop form gives (116 vs 114 bytes), as Asura_LinkList_It::Next
+    void Next()
+    {
+        if (m_pxCurrentNode != NULL) {
+
+            goto ReEnterLoop;
+        } else {
+
+            m_pxCurrentNode = m_pxList->Back();
+        }
+        while (m_pxCurrentNode != NULL) {
+
+
+
+
+
+            return;
+        ReEnterLoop: m_pxCurrentNode = m_pxCurrentNode->Prev();
+        }
+    }
+    // match: 0x00FBE5D0
+
+    bool Done() const
+    {
+        return m_pxCurrentNode == NULL;
+    }
+
+    // match: 0x00FBF000
+    void Restart()
+    {
+        m_pxCurrentNode = NULL;
+        Next();
+    }
+private:
+    Asura_LinkList<T> *m_pxList;
+    Asura_ListElt<T> *m_pxCurrentNode;
+};
+

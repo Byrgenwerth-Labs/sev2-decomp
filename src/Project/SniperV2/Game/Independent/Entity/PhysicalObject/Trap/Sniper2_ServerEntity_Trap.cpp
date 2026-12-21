@@ -18,12 +18,12 @@
 #include "Network/Asura_Message.h"
 #include "Network/Asura_Network.h"
 #include "Network/Sniper2_MessageBuffer.h"
-
-
-
-
-
-
+#include "AI/Asura_AI_Navigation.h"
+#include "Animation/Asura_Animation_BlendError_LogEntry.h"
+#include "Animation/Asura_AnimationBlend.h"
+#include "Animation/Asura_AnimationController.h"
+#include "Animation/Asura_AnimationController_Animation.h"
+#include "Animation/Asura_AnimationController_Group.h"
 // data: 0x01E649BC
 Asura_Hashed_List<Sniper2_ServerEntity_Trap> Sniper2_ServerEntity_Trap::s_xList(4, false);
 
