@@ -2129,36 +2129,36 @@ Asura_AnimationAttachment_ContainerData::Asura_AnimationAttachment_ContainerData
 
 
 
+// match: 0x00B9E7D0
+void Asura_AnimationAttachment_ContainerData::ChangeState(const Asura_Container_InputState &xInputState, Asura_AnimationAttachment *pxThis)
+{
+    if (m_xInputState != xInputState) {
 
 
+        m_xInputState = xInputState;
+
+        if (m_bParentInvisible || m_bDisabled) {
 
 
+            DestroyInstance(true, pxThis);
+
+        } else {
 
 
+            CreateInstance(pxThis);
+
+            if (m_pxClientInstance != NULL) {
+
+                Asura_Vector_3 xPos;
+                Asura_Matrix_3x3 xOrient;
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                pxThis->GetWorldRelativePosition(&xPos, &xOrient);
+                m_pxClientInstance->TeleportAndInitialise(xPos, xOrient);
+            }
+        }
+    }
+}
 
 
 
@@ -2351,88 +2351,88 @@ void Asura_AnimationAttachment_ContainerData::PostStateChange()
 
 
 
+// match: 0x00B9F490
+void Asura_AnimationAttachment_ContainerData::CreateInstance(Asura_AnimationAttachment *pxThis)
+{
 
+    UnregisterForExternalMovement();
 
+    const bool bTurnOff = m_xInputState.IsOff();
 
+    if (m_pxClientInstance != NULL) {
 
 
 
+        if (m_pxClientInstance->GetContainerHash() != m_uContainerHash || bTurnOff) {
 
+            DestroyInstance(true, pxThis);
+        }
+    }
 
+    if (m_pxClientInstance == NULL && !bTurnOff) {
 
+        if (m_pxInterface == NULL) {
 
+            m_pxInterface = new Asura_ContainerInterface_ClientInstance;
+        }
 
 
+        if (m_pxInterface == NULL) {
 
+            ASURA_ASSERT(false, "We don't have an \"Asura_ContainerInterface_ClientInstance\" for this attachement.");
 
+        } else {
 
+            m_pxClientInstance = Asura_Container_System::CreateClientInstance(m_uContainerHash, *m_pxInterface, NULL);
+        }
+    }
 
+    if (m_pxInterface != NULL) {
 
+        m_pxInterface->SetRootInstance(m_pxClientInstance);
+    }
 
+    if (m_pxClientInstance != NULL) {
 
 
 
 
+        PreStateChange();
+        m_pxClientInstance->ChangeState(m_xInputState);
+        m_pxClientInstance->SetAttachedToMarkerPoint();
+        PostStateChange();
 
 
+        Asura_ContainerInstance_Properties xData(NULL, m_uOwnerGuid);
 
+        m_pxClientInstance->Initialise(NULL, xData);
 
 
+        m_bShouldCallRenderShadow = xData.m_iNumRenderShadow > 0;
+        m_bEnableLOSTest = xData.m_iNumLOS > 0;
 
 
+        RegisterForExternalMovement();
 
+    } else {
 
 
+        m_bShouldCallRenderShadow = false;
+        m_bEnableLOSTest = false;
+    }
 
+    pxThis->SetCanBeTestedForLOS(m_bEnableLOSTest);
 
+    ASURA_ASSERTF(m_pxClientInstance || m_uContainerHash == ASURA_HASH_ID_UNSET || m_xInputState.IsOff(), "Failed to create container instance (0x%08x)", m_uContainerHash);
 
 
 
+    if (m_bIgnorePhysics) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        m_bIgnorePhysics = false;
+        SetIgnorePhysics(true, pxThis);
+    }
+}
 
 
 
@@ -3036,3 +3036,7 @@ void Asura_AnimationAttachment_BoneRelativeClientContainerInstance::UnlinkAttach
 //   0x00BA12F0  Asura_Container_ClientFunctor_NonConst::~Asura_Container_ClientFunctor_NonConst  (no line entries)
 //   0x00BA1880  AnimSearch_Functor::`scalar deleting destructor'  (no line entries)
 //   0x00BA1D40  Asura_AnimationAttachment_BoneRelativeClientContainerInstance::`scalar deleting destructor'  (no line entries)
+
+
+
+
