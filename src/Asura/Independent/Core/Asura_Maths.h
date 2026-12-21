@@ -2027,12 +2027,6 @@ inline void Swap(T &tA, T &tB)
     tA = tB;
     tB = tTemp;
 }
-// match: 0x00F313D0
-template <typename T>
-inline T Square(const T xValue)
-{
-    return xValue * xValue;
-}
 }
 
 namespace Asura_Maths {
@@ -3165,4 +3159,13 @@ namespace Asura_Maths {
             return xBits.m_u | 0x80000000;
         }
     }
+}
+
+namespace Asura_Maths {
+// match: 0x00F313D0
+template <typename T>
+inline T Square(const T xValue)
+{
+    return xValue * xValue;
+}
 }
