@@ -558,8 +558,8 @@ void Asura_GUIMenu_Widget_ListBoxEntry::VisibilityCallback(const wchar_t *wszOut
 }
 
 // match: 0x00FD1DB0
-bool Asura_GUIMenu_Widget_ListBoxEntry::PopulateElements(unsigned int uEntry, const Asura_GUIMenu_Widget_ListBoxEntry &xTemplate)
-{
+// stop: byte-identical; relocation CRC differs on local static ucIgnore scope numbering in switch default assert (ours 58, target 59)
+bool Asura_GUIMenu_Widget_ListBoxEntry::PopulateElements(unsigned int uEntry, const Asura_GUIMenu_Widget_ListBoxEntry &xTemplate) {
     char acBuffer[12];
 
     Asura_PrintfToBfr(acBuffer, "%u", 12, true, uEntry);
@@ -1271,18 +1271,42 @@ float Asura_GUIMenu_Widget_ListBox::CalculateElementOffset(unsigned int uElement
     }
 
     fOffset -= m_fDisplayScrollOffset;
-
     return fOffset;
 }
+// match: 0x00FD47B0
+// stop: byte-identical; relocation CRC differs (match.exe finds no ucIgnore scope / RTC $LN numbering that fits)
+void Asura_GUIMenu_Widget_ListBox::Update(float fElapsedTime) {
 
 
+    m_fElapsedTime = fElapsedTime;
 
 
+    PARENT::Update(fElapsedTime);
 
 
+    if (IsHiddenByConditionVar())
+    {
+        return;
+    }
 
+    bool bReallocateEntries = false;
 
+    if (!m_pxEntries)
+    {
+        bReallocateEntries = true;
+    }
+    else
+    {
 
+        for (unsigned int u = 0; u < m_uEntryCount; ++u)
+        {
+            if (GetEntryTemplateIndexFromEntryIndex(u) != m_xEntryTemplateIndices[u])
+            {
+                bReallocateEntries = true;
+                break;
+            }
+        }
+    }
 
 
 
@@ -1291,24 +1315,76 @@ float Asura_GUIMenu_Widget_ListBox::CalculateElementOffset(unsigned int uElement
 
 
 
+    s_bShouldUpdate = true;
 
+    if (!m_bUpdateEveryFrame)
+    {
+        s_bShouldUpdate = false;
+    }
 
+    if (bReallocateEntries)
+    {
+        AllocateEntryList(GetMaxAllowedEntries());
+        s_bShouldUpdate = true;
+    }
 
+    if (IsParentPageTransitioningOut() == true)
+    {
+        return;
+    }
 
 
+    m_xAllowUpdateCommand.Execute(NULL, ShouldUpdateCallback);
 
+    if (!m_bUpdatedAtLeastOnce)
+    {
+        m_bUpdatedAtLeastOnce = true;
+        s_bShouldUpdate = true;
+    }
 
+    if (s_bShouldUpdate == true)
+    {
+        unsigned int uOldCount = m_uEntryCount;
+        ClearAllEntries();
 
+        m_bEntryDataChanged = false;
 
+        for (unsigned int u = 0; u < m_uMaxAllowedEntries; ++u)
+        {
+            const Asura_GUIMenu_Widget_ListBoxEntry *pxEntry = GetEntryTemplateFromEntryIndex_Cached(u);
+            ASURA_ASSERT(pxEntry, "Expected entry template");
 
+            if (!m_pxEntries[u].PopulateElements(u, *pxEntry))
+            {
 
+                break;
+            }
 
 
+            m_bEntryDataChanged |= m_pxEntries[u].HasDataChanged();
 
 
+            m_pxEntries[u].Update(fElapsedTime);
+            m_uEntryCount++;
+        }
 
+        if (m_uEntryCount > 0 && m_uSelectedIndex >= m_uEntryCount)
+        {
+            m_uSelectedIndex = m_uEntryCount - 1;
 
+            ValidateIndex(true);
+            FocusOnSelected(false);
+        }
+        else if (!bReallocateEntries && uOldCount != m_uEntryCount)
+        {
+            FocusOnSelected(false);
+        }
+    }
 
+    if (GetCurrentState() != ASURA_GUIMENU_WIDGET_STATE_DISABLED)
+    {
+        if (m_bCarousel)
+        {
 
 
 
@@ -1327,161 +1403,85 @@ float Asura_GUIMenu_Widget_ListBox::CalculateElementOffset(unsigned int uElement
 
 
 
+            m_fDisplayListOffset = (float)(int)m_uSelectedIndex;
+            m_fMoveDir = m_fDisplayListOffset - m_fDisplayTargetOffset;
+            if (Asura_Maths::Abs(m_fMoveDir) < 1.0f)
+            {
+                m_fMoveDir = Asura_Maths::Sign(m_fMoveDir);
+            }
+        }
+        if (!m_xProjectSpecificOffset.IsBlank())
+        {
+            float fProjectOffset = 0.0f;
+            m_xProjectSpecificOffset.GetFloatValue(fProjectOffset);
 
+            m_fDisplayListOffset = m_uSelectedIndex - fProjectOffset;
+            m_fMoveDir = m_fDisplayListOffset - m_fDisplayTargetOffset;
+            if (Asura_Maths::Abs(m_fMoveDir) < 1.0f)
+            {
+                m_fMoveDir = Asura_Maths::Sign(m_fMoveDir);
+            }
+        }
+        if (m_fMoveDir != 0.0f)
+        {
+            m_bDirtyRect = true;
+            m_fDisplayTargetOffset += 7.0f * fElapsedTime * m_fMoveDir;
 
+            if (m_fMoveDir > 0.0f && m_fDisplayTargetOffset > m_fDisplayListOffset)
+            {
+                m_fDisplayTargetOffset = m_fDisplayListOffset;
+                m_fMoveDir = 0.0f;
+            }
 
+            if (0.0f > m_fMoveDir && m_fDisplayListOffset > m_fDisplayTargetOffset)
+            {
+                m_fDisplayTargetOffset = m_fDisplayListOffset;
+                m_fMoveDir = 0.0f;
+            }
+        }
 
 
+        if (m_fPostDragVelocity != 0.0f)
+        {
+            const float fMax = Asura_Maths::Max(((m_xOffsetVector.x > m_xOffsetVector.y) ? GetUnscaledLocalBounds().GetWidth() : GetUnscaledLocalBounds().GetHeight()) - m_xUnscaledLocalBounds.GetHeight(), 0.0f);
+            m_fDisplayScrollOffset -= m_fPostDragVelocity;
+            m_fDisplayScrollOffset = Asura_Maths::ClampToRange(m_fDisplayScrollOffset, 0.0f, fMax);
 
+            if (m_fPostDragVelocity > 0.0f)
+            {
+                m_fPostDragVelocity = Asura_Maths::Max(0.0f, m_fPostDragVelocity - dbg_fDragFriction * fElapsedTime);
+            }
+            else
+            {
+                m_fPostDragVelocity = Asura_Maths::Min(0.0f, m_fPostDragVelocity + dbg_fDragFriction * fElapsedTime);
+            }
+        }
+    }
 
 
+    if (m_uEntryCount == 1)
+    {
+        m_uSelectedIndex = Asura_Maths::ClampToRange<unsigned int>(Asura_Maths::FloatToInt_Near(m_fDisplayListOffset), 0, m_uMaxAllowedEntries - 1);
+    }
 
+    if (!m_xCurrentValueVar.IsBlank() && m_bUpdateConsoleVar == true)
+    {
+        m_xCurrentValueVar.SetIntValue(m_uSelectedIndex);
+    }
 
+    UpdateDisplayScrollOffset();
 
+    UpdateIcons();
+    UpdateFlashingElements();
 
 
+    if (HasDataChanged())
+    {
+        UpdateEntryPositions();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        m_bDirtyRect = false;
+    }
+}
 // match: 0x00FD5390
 void Asura_GUIMenu_Widget_ListBox::UpdateDisplayScrollOffset()
 {
