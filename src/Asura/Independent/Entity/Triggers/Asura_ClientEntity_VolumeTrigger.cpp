@@ -19,8 +19,8 @@
 
 
 
+
 // match: 0x00E753A0
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 Asura_ClientEntity_VolumeTrigger::Asura_ClientEntity_VolumeTrigger(unsigned short usClassification, unsigned int uGuid)
     : Asura_Entity(usClassification, uGuid)
     , Asura_ClientEntity_Trigger(usClassification, uGuid)

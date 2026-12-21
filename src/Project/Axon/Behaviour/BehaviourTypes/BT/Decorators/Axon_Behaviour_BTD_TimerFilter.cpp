@@ -224,8 +224,8 @@ Axon_Behaviour::CanRunResult Axon_Behaviour_BTD_TimerFilter::CanRun()
 
     return PARENT::CanRun();
 }
+
 // match: 0x0184C870
-// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 void Axon_Behaviour_BTD_TimerFilter::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 {
     Axon_Behaviour::RenderDebugInfo(xTextPos);
