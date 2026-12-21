@@ -104,8 +104,8 @@ Asura_Ragdoll_Wrapper::~Asura_Ragdoll_Wrapper()
     }
 }
 // match: 0x00E5EEC0
-void Asura_Ragdoll_Wrapper::Update(Asura_Animation *pxAnimation)
-{
+// stop: relocation CRC 0x0E4238FB vs 0xB687037E (data CRC and all instructions/referents identical; internal $LN label numbering)
+void Asura_Ragdoll_Wrapper::Update(Asura_Animation *pxAnimation) {
 
     Asura_Entity_Renderable *pxClient = GetClientEntity();
 
@@ -240,7 +240,11 @@ Asura_Physics_Ragdoll *Asura_Ragdoll_Wrapper::GetPhysicsRagdollPointer() const
 
     return NULL;
 }
+// match: 0x00E5F5D0
+bool Asura_Ragdoll_Wrapper::IsBetterToRemoveThan(const Asura_Ragdoll_Wrapper *pxOther, bool bRemoveImmediately)
+{
 
+    if (pxOther == NULL) return true;
 
 
 
@@ -254,74 +258,70 @@ Asura_Physics_Ragdoll *Asura_Ragdoll_Wrapper::GetPhysicsRagdollPointer() const
 
 
 
+    if (!m_bIsLinkedInToVisibleModule && pxOther->m_bIsLinkedInToVisibleModule)
+    {
+        return true;
+    }
 
+    else if (m_bIsLinkedInToVisibleModule && !pxOther->m_bIsLinkedInToVisibleModule)
+    {
+        return false;
+    }
 
 
 
 
+    if (!m_bIsLinkedInAndInFrustum && pxOther->m_bIsLinkedInAndInFrustum)
+    {
+        return true;
+    }
+    else if (m_bIsLinkedInAndInFrustum && !pxOther->m_bIsLinkedInAndInFrustum)
+    {
+        return false;
+    }
 
 
 
+    if (bRemoveImmediately)
+    {
+        if (IsFadingOut() && !pxOther->IsFadingOut())
+        {
+            return true;
+        }
+        else if (!IsFadingOut() && pxOther->IsFadingOut())
+        {
+            return false;
+        }
+    }
 
+    else
+    {
+        if (IsFadingOut() && !pxOther->IsFadingOut())
+        {
+            return false;
+        }
+        else if (!IsFadingOut() && pxOther->IsFadingOut())
+        {
+            return true;
+        }
+    }
 
 
+    if (m_iPriority < pxOther->m_iPriority)
+    {
+        return true;
+    }
+    else if (m_iPriority > pxOther->m_iPriority)
+    {
+        return false;
+    }
 
 
+    float fMyAge = GetPhysicsRagdollPointer() ? GetPhysicsRagdollPointer()->GetTimeSinceCreation() : LargeFloat;
+    float fOtherAge = pxOther->GetPhysicsRagdollPointer() ? pxOther->GetPhysicsRagdollPointer()->GetTimeSinceCreation() : LargeFloat;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    return fMyAge > fOtherAge;
+}
 // match: 0x00E5F8E0
 unsigned int Asura_Ragdoll_Wrapper::GetNumberOfFadingRagdolls()
 {
@@ -404,164 +404,164 @@ Asura_Ragdoll_Wrapper *Asura_Ragdoll_Wrapper::GetRagdollWrapper(int iRagdollWrap
 
     return NULL;
 }
+// match: 0x00E5FCC0
+bool Asura_Ragdoll_Wrapper::RemoveMostObsoleteRagdoll(const bool bRemoveImmediately, const bool bOnlyConsiderActiveRagdolls, unsigned int uParentGuid)
+{
+    Asura_Tracking_Handle_List_Iterator xIt = s_xHandlerHandleList.GetIterator();
 
+    Asura_Ragdoll_Wrapper *pxMostFavourableCandidate = NULL;
 
+    xIt.Begin();
+    while (!xIt.End())
+    {
+        Asura_Ragdoll_Wrapper *pxRagdollEntity = s_apxHandlers[xIt.GetCurrentHandle()];
+        xIt.Next();
 
 
+        if (pxRagdollEntity != NULL && pxRagdollEntity->IsClientEntityDestroyed()) continue;
 
 
+        if (bOnlyConsiderActiveRagdolls && !pxRagdollEntity->IsActive()) continue;
 
 
+        const unsigned int uNumberOfCameras = Asura_Camera::GetNumberOfCameras();
 
+        pxRagdollEntity->m_bIsLinkedInToVisibleModule = false;
+        pxRagdollEntity->m_bIsLinkedInAndInFrustum = false;
 
+        for (unsigned int uCam = 0; uCam < uNumberOfCameras; uCam++)
+        {
+            Asura_Camera::SetCameraIndex(uCam);
 
+            if (!Asura_Camera::IsCameraActive()) continue;
 
+            if (pxRagdollEntity->IsVisibleFromCurrentCamera())
+            {
+                pxRagdollEntity->m_bIsLinkedInToVisibleModule = true;
 
+                if (Asura_Camera::IsAABBInFrustum(pxRagdollEntity->GetBB()))
+                {
+                    pxRagdollEntity->m_bIsLinkedInAndInFrustum = true;
+                    break;
+                }
+            }
 
+        }
 
 
 
+        if (pxRagdollEntity->IsBetterToRemoveThan(pxMostFavourableCandidate, bRemoveImmediately) && (pxRagdollEntity->GetOwnerGuid() == 999u || pxRagdollEntity->GetOwnerGuid() != uParentGuid))
+        {
+            pxMostFavourableCandidate = pxRagdollEntity;
+        }
+    }
 
+    if (pxMostFavourableCandidate != NULL)
+    {
+        if (bRemoveImmediately)
+        {
+            Destroy(pxMostFavourableCandidate->GetWrapperID(), true);
+        }
+        else
+        {
+            pxMostFavourableCandidate->SetAsFadingOut();
+        }
+        return true;
+    }
+    else
+    {
+        return false;
+    }
+}
 
 
 
 
 
 
+// match: 0x00E602F0
+int Asura_Ragdoll_Wrapper::Create(unsigned int uOwnerGuid, unsigned int uParentGuid, int iPriority, const Asura_Physics_Ragdoll_Description &xRagdollDesc, Asura_Animation *pxAnimation, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation, const Asura_Vector_3 &xVelocity, const Asura_Vector_3 &xImpactStrength, const Asura_Vector_3 &xImpactPosition, float fTweenDuration)
+{
+    bool bDoIt = true;
+    unsigned int uNumberOfActiveRagdolls = Asura_Physics_Ragdoll_System::GetNumberOfActiveRagdolls();
 
 
 
+    while (uNumberOfActiveRagdolls >= 5u)
+    {
+        bDoIt = RemoveMostObsoleteRagdoll(true, true, uParentGuid);
+        if (bDoIt)
+        {
+            uNumberOfActiveRagdolls--;
+        }
+        else
+        {
+            break;
+        }
+    }
 
 
+    unsigned int uNumRagdolls = s_xHandlerHandleList.GetNumberOfActiveHandles();
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    while (uNumRagdolls >= 15u)
+    {
+        bDoIt = RemoveMostObsoleteRagdoll(true, false, uParentGuid);
+        if (bDoIt)
+        {
+            uNumRagdolls--;
+        }
+        else
+        {
+            break;
+        }
+    }
+
+    unsigned int uNumFading = GetNumberOfFadingRagdolls();
+    ASURA_ASSERT(uNumFading <= uNumRagdolls, "more ragdolls fading than are in existence");
+
+    while (uNumRagdolls - uNumFading >= 10u)
+    {
+        bDoIt = RemoveMostObsoleteRagdoll(false, false, uParentGuid);
+        if (bDoIt)
+        {
+            uNumRagdolls--;
+        }
+        else
+        {
+            break;
+        }
+    }
+
+
+    if (bDoIt)
+    {
+
+        Asura_Ragdoll_Wrapper *pxRagdollWrapper = new
+            Asura_Ragdoll_Wrapper(uOwnerGuid, iPriority, xRagdollDesc, pxAnimation, xPosition, xOrientation, fTweenDuration);
+
+
+        Asura_Physics_Ragdoll *pxRagdoll = pxRagdollWrapper->GetPhysicsRagdollPointer();
+        if (pxRagdoll != NULL)
+        {
+
+            if (xVelocity != Asura_Maths::ZeroVector3)
+                pxRagdoll->ApplyImpulseToAll(xVelocity, false);
+
+
+            if (xImpactStrength != Asura_Maths::ZeroVector3 && xImpactPosition != Asura_Maths::ZeroVector3)
+                pxRagdoll->ApplyImpulseToNearbyNodes(xImpactPosition, xImpactStrength);
+
+            return pxRagdollWrapper->GetWrapperID();
+        }
+        else
+        {
+            ASURA_ASSERT(false, "Couldn't create ragdoll, bad things might happen!");
+            delete pxRagdollWrapper;
+            return -1;
+        }
+    }
+    return -1;
+}
 // match: 0x00E60890
 void Asura_Ragdoll_Wrapper::Destroy(int iRagdollWrapperID, bool bDestroyEntity)
 {
