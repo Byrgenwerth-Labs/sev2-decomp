@@ -2026,7 +2026,7 @@ void Asura_ServerEntity_PhysicalObject::UpdateWaypointLinkBlocks(const bool bFor
 // match: 0x00E39BB0
 void Asura_ServerEntity_PhysicalObject::BlockLinks(const bool bBlock)
 {
-    if (bBlock == m_bBlockedLinks) {
+    if (!!m_bBlockedLinks == bBlock) {
 
         return;
     }
