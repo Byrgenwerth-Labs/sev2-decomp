@@ -1147,9 +1147,8 @@ void Sniper2_Message_Add_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Stream
 
 
         m_bPriorityPrompt = false;
-        return;
     }
-    if (uVersion == 1u) {
+    else if (uVersion == 1u) {
         xStream >> m_uPromptID;
 
 
@@ -1188,9 +1187,8 @@ void Sniper2_Message_Add_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Stream
 
 
         m_bPriorityPrompt = false;
-        return;
     }
-    if (uVersion == 2u) {
+    else if (uVersion == 2u) {
         xStream >> m_uPromptID;
 
 
@@ -1234,9 +1232,8 @@ void Sniper2_Message_Add_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Stream
 
 
         m_bPriorityPrompt = false;
-        return;
     }
-    if (uVersion == 3u) {
+    else if (uVersion == 3u) {
         xStream >> m_uPromptID;
 
 
@@ -1271,9 +1268,8 @@ void Sniper2_Message_Add_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Stream
 
 
         m_bPriorityPrompt = false;
-        return;
     }
-    if (uVersion == 4u) {
+    else if (uVersion == 4u) {
         xStream >> m_uPromptID;
 
 
@@ -1309,9 +1305,8 @@ void Sniper2_Message_Add_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Stream
 
 
         m_bPriorityPrompt = false;
-        return;
     }
-    if (uVersion == 5u) {
+    else if (uVersion == 5u) {
         xStream >> m_uPromptID;
 
 
@@ -1343,9 +1338,8 @@ void Sniper2_Message_Add_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Stream
 
 
         m_bPriorityPrompt = false;
-        return;
     }
-    if (uVersion == 6u) {
+    else if (uVersion == 6u) {
         xStream >> m_uPromptID;
 
 
@@ -1376,9 +1370,8 @@ void Sniper2_Message_Add_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Stream
 
 
         m_bPriorityPrompt = false;
-        return;
     }
-    if (uVersion == 7u) {
+    else if (uVersion == 7u) {
         xStream >> m_uPromptID;
 
 
@@ -1409,9 +1402,8 @@ void Sniper2_Message_Add_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Stream
 
         xStream >> m_uPageHash;
         xStream >> m_uTextHash;
-        return;
     }
-    if (uVersion == 8u) {
+    else if (uVersion == 8u) {
         xStream >> m_uPromptID;
 
 
@@ -1440,9 +1432,8 @@ void Sniper2_Message_Add_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Stream
 
         xStream >> m_uPageHash;
         xStream >> m_uTextHash;
-        return;
     }
-    if (uVersion == 9u) {
+    else if (uVersion == 9u) {
         xStream >> m_uPromptID;
 
 
@@ -1465,9 +1456,8 @@ void Sniper2_Message_Add_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Stream
 
         xStream >> m_uPageHash;
         xStream >> m_uTextHash;
-        return;
     }
-    if (uVersion == 10u) {
+    else if (uVersion == 10u) {
         xStream >> m_uPromptID;
         xStream >> m_bUseCustomText;
         xStream >> m_bUseTimer;
@@ -1478,6 +1468,16 @@ void Sniper2_Message_Add_Tutorial_Prompt::ReadFromChunkStream(Asura_Chunk_Stream
 
     }
 }
+
+
+
+
+
+
+
+
+
+
 
 
 
