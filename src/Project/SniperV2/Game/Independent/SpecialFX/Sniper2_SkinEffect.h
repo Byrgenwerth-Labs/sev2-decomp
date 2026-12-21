@@ -48,16 +48,91 @@ struct Sniper2_SkinEffect_Parameters {
     /* 0x0040 */ Asura_AVector4 m_xPlane;
     /* 0x0050 */ unsigned int m_uPFXHash;
     /* 0x0054 */ float m_fMinVolume;
-    Sniper2_SkinEffect_Parameters();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01696B10
+    Sniper2_SkinEffect_Parameters() : m_fTextureScale(1.0f), m_fTransitionScale(1.0f), m_fVariationSpeed(0.05f), m_fTransitionLength(2.5f), m_fMaxVisibilityDistance(300.0f), m_fMaxVisibilityAngle(45.0f * Asura_Maths::DegToRadConstant), m_fPFXStart(0.5f), m_fPFXEnd(0.75f), m_xTransitionColour(2.0f, 2.0f, 2.0f, 1.0f), m_eTransitionType(SNIPER2_SKIN_EFFECT_TRANSITION_SNAP), m_eDistortionType(SNIPER2_SKIN_EFFECT_DISTORTION_NONE), m_bUseSecondaryTexture(false), m_bUseSkeleton(false), m_uNoiseTextureHash(0u), m_xPlane(0.0f, 0.0f, 1.0f, 0.0f) { }
 };
 
 // pdbx: 0x967C, 16 bytes
 class Sniper2_SkinEffect_SortedItem {
 public:
     void Initialise(Sniper2_SkinEffect_SortedItem *&pxHead, Sniper2_SkinEffect_SortedItem *&pxTail, const Sniper2_SkinEffect *pxSkinEffect, const Asura_Animation &xAnimation);
-    Sniper2_SkinEffect_SortedItem *GetNext();
-    const Sniper2_SkinEffect *GetSkinEffect() const;
-    const Asura_Animation &GetAnimation() const;
+
+
+
+    // match: 0x016975F0
+    Sniper2_SkinEffect_SortedItem *GetNext() { return m_pxNext; }
+    // match: 0x01697630
+    const Sniper2_SkinEffect *GetSkinEffect() const { return m_pxSkinEffect; }
+    // match: 0x01697670
+    const Asura_Animation &GetAnimation() const { return *m_pxAnimation; }
 private:
     /* 0x0000 */ Sniper2_SkinEffect_SortedItem *m_pxNext;
     /* 0x0004 */ Sniper2_SkinEffect_SortedItem *m_pxPrev;
@@ -89,7 +164,22 @@ public:
     void Render(const Asura_Animation &xAnimation, const unsigned int uCamVisFlags, const unsigned int uRenderFlags) const;
     bool IsEffected() const;
     bool IsCompletelyEffected() const;
-    bool IsActive() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01644900
+    bool IsActive() const { return m_eState != SNIPER2_SKIN_EFFECT_STATE_DISABLED; }
     bool IsTransitionAnimated() const;
     void UpdateTransition();
     float GetTransitionTime() const;
@@ -116,7 +206,18 @@ public:
     bool UsesSecondaryTexture() const;
     bool IsRequestedByServer() const;
     void SetRequestedByServer(bool);
-    static void SetIsFinalPass(const bool bIsFinalPass);
+
+
+
+
+
+
+
+
+
+
+    // match: 0x016976B0
+    static void SetIsFinalPass(const bool bIsFinalPass) { s_bIsFinalPass = bIsFinalPass; }
     static bool IsFinalPass();
 protected:
     Sniper2_SkinEffect(Asura_Animation *const pxAnim, const unsigned int uBPHashID, const Sniper2_SkinEffect_Parameters &xParameters);
@@ -130,7 +231,7 @@ protected:
     static Sniper2_SkinEffect_SortedItem *g_pxLastItem;
     static bool s_bIsFinalPass;
     /* 0x0000 */ unsigned int m_uBlueprintID;
-    /* 0x0004 */ Sniper2_SkinEffect::SNIPER2_SKIN_EFFECT_STATE m_eState;
+    /* 0x0004 */ SNIPER2_SKIN_EFFECT_STATE m_eState;
     /* 0x0008 */ float m_fTransitionTime;
     /* 0x000C */ float m_fTransitionValue;
     /* 0x0010 */ unsigned int m_uSeed;
