@@ -583,7 +583,6 @@ inline void Asura_ClassFactory_Base::Destroy_Internal(T *&pxClass) const
     delete pxClass;
     pxClass = NULL;
 }
-
 template <class T>
 class Asura_AbstractClassFactory_CreationFunctor : public Asura_ClassFactory_CreationFunctor_Base {
 public:
@@ -591,6 +590,7 @@ public:
 private:
     Asura_AbstractClassFactory_CreationFunctor(const Asura_AbstractClassFactory_CreationFunctor<T> &);
 public:
+    // match: 0x00BF1D60
     virtual void *Create() const { return new T(); }
     virtual void *Create(const void *pOther) const { const T *pxOther = static_cast<const T *>(pOther); return new T(*pxOther); }
 private:

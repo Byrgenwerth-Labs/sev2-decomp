@@ -513,11 +513,11 @@ public:
 
 
 
-
 template <typename T, int N>
 class Asura_Blueprint_SmallHashedList {
 public:
     Asura_Blueprint_SmallHashedList();
+    // match: 0x00C0B8E0
     ~Asura_Blueprint_SmallHashedList() { Clear(); }
     void Clear();
     // match: 0x00C03D70

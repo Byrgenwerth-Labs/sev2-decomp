@@ -144,7 +144,6 @@ public:
         Next();
         return *this;
     }
-
     // match: 0x00CBCE00
     KeyType GetKey() const { return m_pxCurrentElement->GetKey(); }
     // match: 0x00BE3800
@@ -163,6 +162,7 @@ public:
     // match: 0x00BE3940
     bool IsIterating() const { return m_pxCurrentElement != NULL; }
     bool IsDone() const { return m_pxCurrentElement == NULL; }
+    // match: 0x00BE38A0
     bool IsValid() const { return IsIterating(); }
     bool IsInvalid() const { return !IsIterating(); }
 
@@ -225,7 +225,6 @@ public:
         PARENT::operator=(xOther);
         return *this;
     }
-
     Asura_Iterator_BinaryTree operator++(int)
     {
         Asura_Iterator_BinaryTree xTemp(*this);
@@ -237,7 +236,6 @@ public:
         this->Next();
         return *this;
     }
-
     // match: 0x00CB9CF0
     DataType &GetData() const
     {
@@ -245,15 +243,17 @@ public:
         this->m_pxCurrentElement->GetData(pxData);
         return *pxData;
     }
+    // match: 0x00C401A0
     DataType *GetDataPointer() const
     {
         DataType *pxData;
         this->m_pxCurrentElement->GetData(pxData);
         return pxData;
     }
-
 protected:
     Asura_Iterator_BinaryTree() : PARENT() {}
+    // match: 0x00BF2340
     Asura_Iterator_BinaryTree(CollectionType &xCollection, NodeType &xNode) : PARENT(xCollection, xNode) {}
+    // match: 0x00BEAF20
     Asura_Iterator_BinaryTree(const bool bBegin, CollectionType &xCollection) : PARENT(bBegin, xCollection) {}
 };

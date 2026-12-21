@@ -44,9 +44,9 @@ public:
 
     void SetValue1(const T1 &xValue1) { m_xValue1 = xValue1; }
     void SetValue2(const T2 &xValue2) { m_xValue2 = xValue2; }
-
     T1 *GetPointer1() { return &m_xValue1; }
     const T1 *GetPointer1() const { return &m_xValue1; }
+    // match: 0x00C3E8D0
     T1 &GetValue1() { return m_xValue1; }
     const T1 &GetValue1() const { return m_xValue1; }
     // match: 0x00B848B0

@@ -350,8 +350,8 @@ public:
     {
         Clear();
     }
-
     bool PopBack();
+    // match: 0x00C98E60
     // PopFront defined below on its PDB line (640)
     bool Erase(Iterator &xIterator)
     {
@@ -556,8 +556,8 @@ private:
 
 
 
-
 public:
+    // match: 0x00C98D20
     bool PushBack(typename Asura_ListArgument<T>::Type xData)
     {
         NodeBaseType *pxNewNode = InsertBetweenNodes(m_xBackSentinel.GetPrevious(), &m_xBackSentinel, xData);

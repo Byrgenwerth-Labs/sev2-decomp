@@ -36,34 +36,33 @@
 
 
 
-
-
-
 template <class T>
 class Asura_LinkList;
-
 template <class T>
 class Asura_ListElt {
     friend class Asura_LinkList<T>;
 public:
+    // match: 0x00B69D30
     Asura_ListElt(const T &xNew, Asura_ListElt<T> *pxNext, Asura_ListElt<T> *pxPrev)
         : m_pxNext(pxNext), m_pxPrev(pxPrev), m_xData(xNew)
     {
         if (m_pxNext) m_pxNext->m_pxPrev = this;
         if (m_pxPrev) m_pxPrev->m_pxNext = this;
     }
+    // match: 0x00B69780
     Asura_ListElt<T> *Next() const { return m_pxNext; }
+    // match: 0x00B697C0
     Asura_ListElt<T> *Prev() const { return m_pxPrev; }
     // match: 0x00B696E0
     T &Data() { return m_xData; }
+    // match: 0x00B69840
     const T &Data() const { return m_xData; }
     // match: 0x00B69E20
     void SetData(const T &xData) { m_xData = xData; }
-
 private:
+    // match: 0x00B69E80
     ~Asura_ListElt() {}
     Asura_ListElt<T> &operator=(const Asura_ListElt<T> &);
-
 
 
     // match: 0x00B69EE0
@@ -72,6 +71,7 @@ private:
         m_pxNext = pxNext;
         if (m_pxNext) m_pxNext->m_pxPrev = this;
     }
+    // match: 0x00B69F40
     void SetPrev(Asura_ListElt<T> *pxPrev)
     {
         m_pxPrev = pxPrev;
@@ -98,10 +98,10 @@ private:
 
 
 
-
 template <class T>
 class Asura_LinkList {
 public:
+    // match: 0x00B6C2B0
     Asura_LinkList()
         : m_pxFront(0), m_pxBack(0), m_uSize(0)
     {
@@ -112,17 +112,15 @@ public:
 
 
 
-
     // match: 0x00B6C310
     ~Asura_LinkList()
     {
         Clear();
     }
+    // match: 0x00B68C70
     static unsigned int GetMemoryElementSize() { return sizeof(Asura_ListElt<T>); }
     static void SetMemorySupplyFunction(void *(__cdecl *pMemSupplyFuncPtr)()) { s_pMemSupplyFuncPtr = pMemSupplyFuncPtr; }
     static void SetMemoryReturnFunction(void (__cdecl *pMemReturnFuncPtr)(void *)) { s_pMemReturnFuncPtr = pMemReturnFuncPtr; }
-
-
 
 
     // match: 0x00B68970
@@ -138,7 +136,9 @@ public:
         m_pxFront = 0;
         m_uSize = 0;
     }
+    // match: 0x00DE4030
     Asura_ListElt<T> *Push_Front(const T &xNew) { return PushFront(xNew); }
+    // match: 0x00B68D30
     Asura_ListElt<T> *PushFront(const T &xNew)
     {
         m_uSize++;

@@ -42,12 +42,12 @@ private:
     /* 0x0008 */ int m_iNumberOfNodes;
     /* 0x000C */ int m_iMaximumNodes;
 };
-
 // pdbx: class template (47 instances in PDB)
 template <class DATA>
 class Asura_TemplateHashTree : public Asura_TemplateTree<unsigned int, DATA, Asura_TemplateTree_DefaultCompareFunction> {
 public:
     typedef Asura_TemplateTree<unsigned int, DATA, Asura_TemplateTree_DefaultCompareFunction> PARENT;
+    // match: 0x00BDB560
     Asura_TemplateHashTree() : PARENT() { }
     DATA *GetDataByName(const char *szName) const { return PARENT::GetData(Asura_GetHashID(szName), true); }
     DATA *GetDataByHash(const unsigned int uHash, const bool bSearchParents = true) const { return PARENT::GetData(uHash, bSearchParents); }

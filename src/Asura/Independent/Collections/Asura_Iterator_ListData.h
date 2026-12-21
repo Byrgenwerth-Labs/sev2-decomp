@@ -168,15 +168,12 @@ private:
 
 
 
-
-
 // match: 0x00C93720
 template<class C, class T, class Node>
 Asura_ConstIterator_List<C, T, Node>::Asura_ConstIterator_List(const bool bValid, const CollectionType &xCollection)
     : m_pxCollection(&xCollection), m_pxCurrentNode(xCollection.GetFrontSentinel()->GetNext())
 {
 }
-
 template<class C, class T, class Node>
 class Asura_Iterator_List : public Asura_ConstIterator_List<C, T, Node> {
 public:
@@ -188,6 +185,7 @@ public:
     typedef Asura_IteratorTag_Bidirectional CategoryType;
     // match: 0x00C92F20
     Asura_Iterator_List(const THIS_CLASS &xOther) : PARENT(xOther) {}
+    // match: 0x00C92780
     THIS_CLASS &operator=(const THIS_CLASS &xOther)
     {
         PARENT::operator=(xOther);
@@ -197,12 +195,14 @@ public:
     const THIS_CLASS &operator++();
     THIS_CLASS operator--(int);
     const THIS_CLASS &operator--();
+    // match: 0x00C92F80
     DataType &GetData() const { return this->m_pxCurrentNode->GetData(); }
     DataType *GetDataPointer() const;
-
 protected:
+    // match: 0x00C93040
     Asura_Iterator_List(CollectionType &xCollection, Node &xNode) : PARENT(xCollection, xNode) {}
     Asura_Iterator_List(const bool, CollectionType &, const bool);
+    // match: 0x00C92FE0
     Asura_Iterator_List(const bool bValid, CollectionType &xCollection) : PARENT(bValid, xCollection) {}
 
 private:

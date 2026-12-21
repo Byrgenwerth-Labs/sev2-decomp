@@ -1055,31 +1055,31 @@ protected:
     unsigned int m_uReadVersion;
     unsigned int m_uMaskedVersion;
 };
-
 template<typename T>
 class Asura_ReadFromStream_Enum_Wrapper {
     friend class Asura_Chunk_Stream;
 public:
+    // match: 0x00F777E0
     Asura_ReadFromStream_Enum_Wrapper(T &xValue) : m_xValue(xValue) {}
 private:
     Asura_ReadFromStream_Enum_Wrapper &operator=(const Asura_ReadFromStream_Enum_Wrapper &);
     T &m_xValue;
 };
-
 template<typename T>
 class Asura_WriteToStream_Enum_Wrapper {
     friend class Asura_Chunk_Stream;
 public:
+    // match: 0x01218BA0
     Asura_WriteToStream_Enum_Wrapper(const T &xValue) : m_xValue(xValue) {}
 private:
     Asura_WriteToStream_Enum_Wrapper &operator=(const Asura_WriteToStream_Enum_Wrapper &);
     const T &m_xValue;
 };
-
 template<typename T>
 class Asura_WriteToStream_Array_Wrapper {
     friend class Asura_Chunk_Stream;
 public:
+    // match: 0x00C62620
     Asura_WriteToStream_Array_Wrapper(unsigned int uCount, const T *pxArray) : m_uCount(uCount), m_pxArray(pxArray) {}
 private:
     unsigned int m_uCount;

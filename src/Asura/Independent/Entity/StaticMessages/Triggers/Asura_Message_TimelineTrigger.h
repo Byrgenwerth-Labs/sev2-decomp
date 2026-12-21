@@ -63,8 +63,8 @@ class Asura_Message_TimelineTrigger : public Asura_StaticMessage_Base {
 public:
     void Initialise(Asura_StaticMessage *);
     void ReadFromChunkStream(Asura_Chunk_Stream &, Asura_StaticMessage *);
-
     void SetMessageHash(unsigned int);
+    // match: 0x00E8DD10
     unsigned int GetMessageHash() const { return m_uMessageHash; }
 
     static void EditEnableMessage(Asura_StaticMessage *);
