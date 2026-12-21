@@ -1250,23 +1250,28 @@ const Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *A
 // match: 0x00E236A0
 void Asura_PhysicalObject_AttachmentManager::RemoveAttachmentFromAllGroups(Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_Attachment *pxAttachment)
 {
+
     Asura_HashTable_It<Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup> xIt(&m_xGroups);
     while (!xIt.Done()) {
+
         Asura_PhysicalObject_AttachmentManager::Asura_PhysicalObject_AttachmentGroup *pxGroup = xIt.GetCurrent();
-        if (pxGroup != NULL) {
-            if (pxGroup->FindAttachment(pxAttachment->GetHashID())) {
-                pxGroup->RemoveFromGroup(pxAttachment);
-                if (pxGroup->IsEmpty()) {
-                    xIt.DeleteCurrent();
-                    if (pxGroup != NULL) {
-                    } else {
-                    }
-                    continue;
-                }
+        if (pxGroup && pxGroup->FindAttachment(pxAttachment->GetHashID())) {
+
+
+            pxGroup->RemoveFromGroup(pxAttachment);
+            if (pxGroup->IsEmpty()) {
+
+
+                xIt.DeleteCurrent();
+                delete pxGroup;
+                continue;
             }
         }
+
         xIt.Next();
     }
+
+
     m_xAllAttachments.RemoveFromGroup(pxAttachment);
 }
 
