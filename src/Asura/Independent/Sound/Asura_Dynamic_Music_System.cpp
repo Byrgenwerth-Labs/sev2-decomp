@@ -1228,93 +1228,93 @@ void Asura_Dynamic_Music_System::Initialise()
 // match: 0x011A2660
 void Asura_Dynamic_Music_System::Update()
 {
-    Asura_Dynamic_Music_Trigger_Data *pxData;
-    float fOldTriggerTime;
-    if (s_bInitialised) {
-        if (s_iPaused != 0) {
-            return;
-        }
-        if (s_eResumeState != RESUME_STATE_NONE) {
-            Asura_Dynamic_Music_System::Update_Resuming();
-            return;
-        }
-        Asura_DMS_Automation::Update();
-        if (s_pxCurrentTrigger == NULL) {
-            if (!s_xActiveTriggerList.IsEmpty()) {
-                s_pxCurrentTrigger = s_xActiveTriggerList.PopHeadObject();
+    if (!s_bInitialised || s_iPaused != 0) {
+
+        return;
+    }
+
+
+
+    if (s_eResumeState != RESUME_STATE_NONE) {
+
+        Update_Resuming();
+        return;
+    }
+
+
+
+    Asura_DMS_Automation::Update();
+
+
+
+    if (!s_pxCurrentTrigger && !s_xActiveTriggerList.IsEmpty()) {
+
+        s_pxCurrentTrigger = s_xActiveTriggerList.PopHeadObject();
+    }
+
+    for (int iActiveTrack = 0; iActiveTrack < NUM_ACTIVE_TRACKS; iActiveTrack++) {
+
+        if (s_pxActiveTracks[iActiveTrack]) {
+
+            s_pxActiveTracks[iActiveTrack]->Update();
+
+            if (s_pxActiveTracks[iActiveTrack]->IsCompleted()) {
+
+                delete s_pxActiveTracks[iActiveTrack];
+                s_pxActiveTracks[iActiveTrack] = NULL;
             }
         }
-        for (int iActiveTrack = 0; iActiveTrack < 2; iActiveTrack++) {
-            if (s_pxActiveTracks[iActiveTrack] != NULL) {
-                s_pxActiveTracks[iActiveTrack]->Update();
-                if (s_pxActiveTracks[iActiveTrack]->IsCompleted()) {
-                    if (s_pxActiveTracks[iActiveTrack] != NULL) {
-                    } else {
-                    }
-                    s_pxActiveTracks[iActiveTrack] = NULL;
-                }
-            }
-        }
-        if (s_pxCurrentTrigger != NULL) {
-            pxData = Asura_Dynamic_Music_System::GetTriggerDataByHash(s_pxCurrentTrigger->m_uTriggerHash);
-            if (pxData != NULL) {
-                fOldTriggerTime = s_pxCurrentTrigger->m_fTriggerTime;
-                switch (pxData->m_eType) {
-                case DYNAMIC_MUSIC_TRIGGER_TRANSITION:
-                    Update_LayerTransTrigger(pxData->TriggerData.m_pxLayerTransition);
-                    break;
-                case DYNAMIC_MUSIC_TRIGGER_PLAY:
-                    Update_PlayTrigger(pxData->TriggerData.m_pxPlay);
-                    break;
-                case DYNAMIC_MUSIC_TRIGGER_STOP:
-                    Update_StopTrigger(pxData->TriggerData.m_pxStop);
-                    break;
-                case DYNAMIC_MUSIC_TRIGGER_JOINRELEASE:
-                    Update_JoinReleaseTrigger(pxData->TriggerData.m_pxJoinRelease);
-                    break;
-                default:
+    }
+
+    if (s_pxCurrentTrigger) {
+
+
+        Asura_Dynamic_Music_Trigger_Data *pxData = GetTriggerDataByHash(s_pxCurrentTrigger->m_uTriggerHash);
+        if (pxData) {
+
+            const float fOldTriggerTime = s_pxCurrentTrigger->m_fTriggerTime;
+
+            switch (pxData->m_eType) {
+
+                case DYNAMIC_MUSIC_TRIGGER_TRANSITION: Update_LayerTransTrigger(pxData->TriggerData.m_pxLayerTransition); break;
+                case DYNAMIC_MUSIC_TRIGGER_PLAY: Update_PlayTrigger(pxData->TriggerData.m_pxPlay); break;
+                case DYNAMIC_MUSIC_TRIGGER_STOP: Update_StopTrigger(pxData->TriggerData.m_pxStop); break;
+                case DYNAMIC_MUSIC_TRIGGER_JOINRELEASE: Update_JoinReleaseTrigger(pxData->TriggerData.m_pxJoinRelease); break;
+
+
+                default: {
+
                     ASURA_ASSERT(false, "Unrecognised trigger type");
-                }
-                Asura_Dynamic_Music_System::CheckQueueMixerPreset(pxData, fOldTriggerTime, pxData->m_eType == DYNAMIC_MUSIC_TRIGGER_PLAY);
-            } else {
-                ASURA_ASSERTF(false, "Failed to find Dynamic Music trigger data for trigger HASH %u (you may need to update your snd file)", s_pxCurrentTrigger->m_uTriggerHash);
-                Asura_Dynamic_Music_System::FinishedWithCurrentTrigger();
-            }
-        }
-        if (s_pxActiveTracks[0] != NULL) {
-            if (!s_pxActiveTracks[0]->IsPlaying()) {
-                if (!s_pxActiveTracks[0]->IsPreparing()) {
-                    ASURA_ASSERT(false, "TODO");
-                    if (s_pxActiveTracks[0] != NULL) {
-                    } else {
-                    }
-                    s_pxActiveTracks[0] = NULL;
-                    Asura_Dynamic_Music_System::FinishedWithCurrentTrigger();
+                    break;
                 }
             }
+
+
+            CheckQueueMixerPreset(pxData, fOldTriggerTime, pxData->m_eType == DYNAMIC_MUSIC_TRIGGER_PLAY);
+
+        } else {
+
+            ASURA_ASSERTF(false, "Failed to find Dynamic Music trigger data for trigger HASH %u (you may need to update your snd file)", s_pxCurrentTrigger->m_uTriggerHash);
+            FinishedWithCurrentTrigger();
         }
     }
 
 
 
 
+    if (s_pxActiveTracks[ACTIVE_TRACK_PRIMARY] && !s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->IsPlaying() && !s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->IsPreparing()) {
 
 
 
 
 
 
+        ASURA_ASSERTF(false, "The primary dynamic music track has stopped unexpectedly.\nTrack: %s\nPlay Time: %.2f\nCompleted: %s\nSeek state: %s\nSeeking to loop: %s", s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetName(), s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->GetPlayTime(), s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->IsCompleted() ? "Yes" : "No", s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->IsSeekState_None() ? "None" : (s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->IsSeekState_Preparing() ? "Preparing" : "None"), s_pxActiveTracks[ACTIVE_TRACK_PRIMARY]->IsSeekingToLoop() ? "Yes" : "No");
 
-
-
-
-
-
-
-
-
-
-
+        delete s_pxActiveTracks[ACTIVE_TRACK_PRIMARY];
+        s_pxActiveTracks[ACTIVE_TRACK_PRIMARY] = NULL;
+        FinishedWithCurrentTrigger();
+    }
 }
 // match: 0x011A2D60
 void Asura_Dynamic_Music_System::Update_Resuming()
@@ -2709,11 +2709,11 @@ bool Asura_Dynamic_Music_System::IsTriggerActive(unsigned int uTriggerHash)
 // match: 0x011A6D90
 Asura_Dynamic_Music_Trigger_Data *Asura_Dynamic_Music_System::CreateNewTriggerData()
 {
-    Asura_Dynamic_Music_Trigger_Data *pxNewData;
-    pxNewData = new Asura_Dynamic_Music_Trigger_Data;
+    Asura_Dynamic_Music_Trigger_Data *pxNewData = new Asura_Dynamic_Music_Trigger_Data;
     s_xTriggerDataList.AddToList(pxNewData, true);
     return pxNewData;
 }
+
 // match: 0x011A6E50
 Asura_Dynamic_Music_Trigger_Data *Asura_Dynamic_Music_System::GetTriggerDataByHash(const unsigned int uTriggerHash)
 {
