@@ -11,7 +11,33 @@ class Asura_Message;
 class Asura_PFX_Volume;
 class Asura_Vector_3;
 
-// pdbx: 0x1C13A, 180 bytes
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// vtable: 0x01950418
+// vtable: 0x01950488
 class Asura_ClientEntity_PFX_Effect : public Asura_Entity_Client {
 public:
     typedef Asura_Entity_Client PARENT;
@@ -24,11 +50,36 @@ public:
     virtual void PostCreateInitialise();
     void SetPositionAndOrientation(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrient, bool bTeleport);
     void Activate(bool bActive);
-    virtual const Asura_Vector_3 &GetCurrentPosition() const; // vtable +0x04
-    virtual const Asura_Matrix_3x3 &GetCurrentOrientation() const; // vtable +0x08
+    // match: 0x00E0B9D0
+    virtual const Asura_Vector_3 &GetCurrentPosition() const { return m_xCurrentPosition; } // vtable +0x04
+    // match: 0x00E0BA10
+    virtual const Asura_Matrix_3x3 &GetCurrentOrientation() const { return m_xCurrentOrientation; } // vtable +0x08
     int GetEffectID() const;
     void StopEffect(bool bImmediate);
-    bool IsRandomRetrigger() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00E0BFD0
+    bool IsRandomRetrigger() const { return m_xPFXEffectData.m_fMaxRetriggerTime != 0.0f; }
     float GetAge() const;
     static Asura_ClientEntity_PFX_Effect *FindEntity(unsigned int uGUID);
     static const Asura_Hashed_List<Asura_ClientEntity_PFX_Effect> *GetList();
