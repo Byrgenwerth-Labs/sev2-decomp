@@ -10,6 +10,7 @@
 #include "Core/Asura_Timers.h"
 #include "Core/BrainTypes/Axon_Project_Brain.h"
 #include "Entity/Container/Asura_ContainerState.h"
+#include "Entity/Locations/TacticalNode/Sniper2_ServerEntity_TacticalNode.h"
 #include "Entity/PhysicalObject/Actor/Sniper2_ClientEntity_Actor.h"
 #include "Entity/PhysicalObject/Asura_PhysicalObject_AttachmentManager.h"
 #include "Entity/PhysicalObject/Sniper2_ClientEntity_PhysicalObject.h"
@@ -18,9 +19,8 @@
 #include "Inventory/Sniper2_Inventory_System.h"
 
 // data: 0x01A02A8C
-const unsigned int auLOCATION_BLUEPRINT_PARAMS[3] = { 0x0E875596u, 0x48E4E122u, 0x4ACBC97Fu };
+const unsigned int auLOCATION_BLUEPRINT_PARAMS[Sniper2_InventoryItem_Weapon::NUM_WEAPON_LOCATION_TYPES] = { 0x0E875596u, 0x48E4E122u, 0x4ACBC97Fu };
 
-#include "Entity/Locations/TacticalNode/Sniper2_ServerEntity_TacticalNode.h"
 
 
 
@@ -122,56 +122,56 @@ void Sniper2_InventoryItem_Weapon::OnStateChange(const unsigned int uOldState, c
 
 
 
-        if (uNewState != Sniper2_Inventory_Item::INACTIVE && uNewState != Sniper2_Inventory_Item::ACTIVATING && IsWeaponHolstered() && GetParentSystem().GetCurrentItemID(0xD0CDC21C) == GetItemBlueprintHash()) {
+        if (uNewState != INACTIVE && uNewState != ACTIVATING && IsWeaponHolstered() && GetParentSystem().GetCurrentItemID(0xD0CDC21C) == GetItemBlueprintHash()) {
 
             SetWeaponHolstered(false);
         }
 
 
 
-        if (uNewState == Sniper2_Inventory_Item::INACTIVE && !pxClient->IsDead() && GetParentSystem().GetCurrentItemID(0xD0CDC21C) != GetItemBlueprintHash()) {
+        if (uNewState == INACTIVE && !pxClient->IsDead() && GetParentSystem().GetCurrentItemID(0xD0CDC21C) != GetItemBlueprintHash()) {
 
             SetWeaponHolstered(true);
         }
 
         switch (uNewState)
         {
-        case Sniper2_Inventory_Item::ACTIVATING:
+        case ACTIVATING:
         {
             if (!pxClient->BeginWeaponActivation()) {
 
 
-                RequestIdling(true, 0u);
+                RequestIdling(true, TT_NONE);
             }
             break;
         }
-        case Sniper2_Inventory_Item::IDLING:
+        case IDLING:
         {
 
-            Sniper2_Inventory_Item::State eSourceState = GetSourceState();
-            if (eSourceState == Sniper2_Inventory_Item::INACTIVE) {
+            State eSourceState = GetSourceState();
+            if (eSourceState == INACTIVE) {
 
                 pxClient->EndWeaponActivation();
             }
             break;
         }
-        case Sniper2_Inventory_Item::END_IDLING:
+        case END_IDLING:
         {
 
-            Sniper2_Inventory_Item::State eDestinationState = GetDestinationState();
+            State eDestinationState = GetDestinationState();
 
-            if (eDestinationState == Sniper2_Inventory_Item::INACTIVE) {
+            if (eDestinationState == INACTIVE) {
 
                 unsigned int uDeactivationDeltaAnimHash = 0u;
                 unsigned int uDeactivationAnimHash = GetDeactivationActorAnim(&uDeactivationDeltaAnimHash);
                 if (!pxClient->BeginWeaponDeactivation(uDeactivationAnimHash, uDeactivationDeltaAnimHash, false)) {
 
-                    RequestInactive(true, 0u);
+                    RequestInactive(true, TT_NONE);
                 }
             }
             break;
         }
-        case Sniper2_Inventory_Item::INACTIVE:
+        case INACTIVE:
         {
 
 
@@ -179,12 +179,12 @@ void Sniper2_InventoryItem_Weapon::OnStateChange(const unsigned int uOldState, c
 
                 pxClient->EndWeaponDeactivation();
             }
+            break;
         }
-        case Sniper2_Inventory_Item::BEGIN_IDLING: break; }
+        default:
+            break;
+        }
     }
-
-
-
 
 
 
@@ -198,8 +198,8 @@ void Sniper2_InventoryItem_Weapon::OnStateChange(const unsigned int uOldState, c
 
 
 
+
 // match: 0x016C2FF0
-// stop: CRC on switch $LN label numbering only (0 bytes differ)
 // Sniper2_InventoryItem_Weapon::UpdateClientState
 void Sniper2_InventoryItem_Weapon::UpdateClientState()
 {
@@ -234,7 +234,7 @@ void Sniper2_InventoryItem_Weapon::UpdateClientState()
 
     switch (GetCurrentState())
     {
-    case Sniper2_Inventory_Item::INACTIVE:
+    case INACTIVE:
     {
         if (HasPendingStateChange()) {
 
@@ -243,7 +243,7 @@ void Sniper2_InventoryItem_Weapon::UpdateClientState()
 
         break;
     }
-    case Sniper2_Inventory_Item::ACTIVATING:
+    case ACTIVATING:
     {
 
         if (uAnimFlags & SNIPER2_ANIMFLAG_TRIGGER_ATTACHMENT) {
@@ -260,18 +260,18 @@ void Sniper2_InventoryItem_Weapon::UpdateClientState()
 
         break;
     }
-    case Sniper2_Inventory_Item::BEGIN_IDLING:
+    case BEGIN_IDLING:
     {
 
         RequestNextIdlingState();
         break;
     }
-    case Sniper2_Inventory_Item::END_IDLING:
+    case END_IDLING:
     {
 
-        Sniper2_Inventory_Item::State eDestinationState = GetDestinationState();
+        State eDestinationState = GetDestinationState();
 
-        if (eDestinationState == Sniper2_Inventory_Item::INACTIVE) {
+        if (eDestinationState == INACTIVE) {
 
             RequestNextInactiveState();
         }
@@ -282,17 +282,17 @@ void Sniper2_InventoryItem_Weapon::UpdateClientState()
 
         break;
     }
-    case Sniper2_Inventory_Item::USING:
+    case USING:
     {
 
         if (GetParentSystem().IsMaster() && GetParentSystem().GetParentClient()->IsDead()) {
 
-            RequestIdling(false, 4u);
+            RequestIdling(false, TT_DEAD);
         }
 
         break;
     }
-    case Sniper2_Inventory_Item::DEACTIVATING:
+    case DEACTIVATING:
     {
 
         if (uAnimFlags & SNIPER2_ANIMFLAG_TRIGGER_DETACHMENT) {
@@ -306,12 +306,12 @@ void Sniper2_InventoryItem_Weapon::UpdateClientState()
             SetWeaponHolstered(true);
             RequestNextInactiveState();
         }
+
+        break;
     }
-    default: break; }
-
-
-
-
+    default:
+        break;
+    }
 
 
 
@@ -328,13 +328,13 @@ void Sniper2_InventoryItem_Weapon::SkipClientState()
     }
 
 
-    switch (GetCurrentState()) {
-    case Sniper2_Inventory_Item::INACTIVE:
+    switch (GetCurrentState())
     {
-
+    case INACTIVE:
+    {
         break;
     }
-    case Sniper2_Inventory_Item::ACTIVATING:
+    case ACTIVATING:
     {
 
         SetWeaponHolstered(false);
@@ -344,20 +344,20 @@ void Sniper2_InventoryItem_Weapon::SkipClientState()
 
         break;
     }
-    case Sniper2_Inventory_Item::BEGIN_IDLING:
+    case BEGIN_IDLING:
     {
 
 
         RequestNextIdlingState();
         break;
     }
-    case Sniper2_Inventory_Item::END_IDLING:
+    case END_IDLING:
     {
 
-        Sniper2_Inventory_Item::State eDestinationState = GetDestinationState();
+        State eDestinationState = GetDestinationState();
 
 
-        if (eDestinationState == Sniper2_Inventory_Item::INACTIVE) {
+        if (eDestinationState == INACTIVE) {
 
             RequestNextInactiveState();
         }
@@ -367,28 +367,28 @@ void Sniper2_InventoryItem_Weapon::SkipClientState()
         }
         break;
     }
-    case Sniper2_Inventory_Item::USING:
+    case USING:
     {
 
 
         if (GetParentSystem().IsMaster() && GetParentSystem().GetParentClient()->IsDead()) {
 
-            RequestIdling(false, 4u);
+            RequestIdling(false, TT_DEAD);
         }
         break;
     }
-    case Sniper2_Inventory_Item::DEACTIVATING:
+    case DEACTIVATING:
     {
 
         SetWeaponHolstered(true);
 
 
         RequestNextInactiveState();
+        break;
     }
-    case Sniper2_Inventory_Item::IDLING: break; }
-
-
-
+    default:
+        break;
+    }
 
 
 
@@ -418,8 +418,8 @@ void Sniper2_InventoryItem_Weapon::DetachItem(Asura_PhysicalObject_AttachmentMan
 
 
 
+
 // match: 0x016C3760
-// stop: CRC on switch $LN label numbering only (0 bytes differ)
 // Sniper2_InventoryItem_Weapon::UpdateServerState
 void Sniper2_InventoryItem_Weapon::UpdateServerState()
 {
@@ -451,10 +451,10 @@ void Sniper2_InventoryItem_Weapon::UpdateServerState()
 
     switch (GetCurrentState())
     {
-    case Sniper2_Inventory_Item::INACTIVE:
+    case INACTIVE:
 
         break;
-    case Sniper2_Inventory_Item::ACTIVATING:
+    case ACTIVATING:
     {
 
 
@@ -469,36 +469,36 @@ void Sniper2_InventoryItem_Weapon::UpdateServerState()
 
         break;
     }
-    case Sniper2_Inventory_Item::BEGIN_IDLING:
+    case BEGIN_IDLING:
     {
 
         const Sniper2_InventoryItem_Weapon *pxCurrentWeapon = GetClientWeapon();
 
-        if (pxCurrentWeapon != NULL && (pxCurrentWeapon->IsIdling(true) || pxCurrentWeapon->GetDestinationState() != Sniper2_Inventory_Item::IDLING)) {
+        if (pxCurrentWeapon != NULL && (pxCurrentWeapon->IsIdling(true) || pxCurrentWeapon->GetDestinationState() != IDLING)) {
 
             RequestNextIdlingState();
         }
 
         break;
     }
-    case Sniper2_Inventory_Item::IDLING:
-    case Sniper2_Inventory_Item::END_IDLING:
+    case IDLING:
+    case END_IDLING:
 
         break;
-    case Sniper2_Inventory_Item::BEGIN_USING:
+    case BEGIN_USING:
     {
 
 
         const Sniper2_InventoryItem_Weapon *pxCurrentWeapon = GetClientWeapon();
 
-        if (pxCurrentWeapon != NULL && (pxCurrentWeapon->IsUsing(true) || pxCurrentWeapon->GetDestinationState() != Sniper2_Inventory_Item::USING)) {
+        if (pxCurrentWeapon != NULL && (pxCurrentWeapon->IsUsing(true) || pxCurrentWeapon->GetDestinationState() != USING)) {
 
             RequestNextUsingState();
         }
 
         break;
     }
-    case Sniper2_Inventory_Item::END_USING:
+    case END_USING:
     {
 
         const Sniper2_InventoryItem_Weapon *pxCurrentWeapon = GetClientWeapon();
@@ -508,12 +508,13 @@ void Sniper2_InventoryItem_Weapon::UpdateServerState()
         }
         break;
     }
-    case Sniper2_Inventory_Item::USING:
+    case USING:
 
 
         break;
-    case Sniper2_Inventory_Item::DEACTIVATING:
+    case DEACTIVATING:
     {
+
 
 
 
@@ -522,17 +523,16 @@ void Sniper2_InventoryItem_Weapon::UpdateServerState()
 
             RequestNextInactiveState();
         }
+
+        break;
     }
-    default: break; }
-
-
-
-
+    default:
+        break;
+    }
 
 
 
 }
-
 
 // match: 0x016C3A90
 // Sniper2_InventoryItem_Weapon::SkipServerState
@@ -541,10 +541,10 @@ void Sniper2_InventoryItem_Weapon::SkipServerState()
 
     switch (GetCurrentState())
     {
-    case Sniper2_Inventory_Item::INACTIVE:
+    case INACTIVE:
 
         break;
-    case Sniper2_Inventory_Item::ACTIVATING:
+    case ACTIVATING:
     {
 
 
@@ -553,62 +553,62 @@ void Sniper2_InventoryItem_Weapon::SkipServerState()
 
         break;
     }
-    case Sniper2_Inventory_Item::BEGIN_IDLING:
+    case BEGIN_IDLING:
     {
 
         const Sniper2_InventoryItem_Weapon *pxCurrentWeapon = GetClientWeapon();
 
-        if (pxCurrentWeapon != NULL && (pxCurrentWeapon->IsIdling(true) || pxCurrentWeapon->GetDestinationState() != Sniper2_Inventory_Item::IDLING)) {
+        if (pxCurrentWeapon != NULL && (pxCurrentWeapon->IsIdling(true) || pxCurrentWeapon->GetDestinationState() != IDLING)) {
 
             RequestNextIdlingState();
         }
 
         break;
     }
-    case Sniper2_Inventory_Item::IDLING:
-    case Sniper2_Inventory_Item::END_IDLING:
+    case IDLING:
+    case END_IDLING:
 
         break;
-    case Sniper2_Inventory_Item::BEGIN_USING:
+    case BEGIN_USING:
     {
 
 
         const Sniper2_InventoryItem_Weapon *pxCurrentWeapon = GetClientWeapon();
 
-        if (pxCurrentWeapon != NULL && (pxCurrentWeapon->IsUsing(true) || pxCurrentWeapon->GetDestinationState() != Sniper2_Inventory_Item::USING)) {
+        if (pxCurrentWeapon != NULL && (pxCurrentWeapon->IsUsing(true) || pxCurrentWeapon->GetDestinationState() != USING)) {
 
             RequestNextUsingState();
         }
         break;
     }
-    case Sniper2_Inventory_Item::END_USING:
+    case END_USING:
     {
 
         const Sniper2_InventoryItem_Weapon *pxCurrentWeapon = GetClientWeapon();
-        if (pxCurrentWeapon != NULL && pxCurrentWeapon->GetDestinationState() != Sniper2_Inventory_Item::BEGIN_IDLING) {
+        if (pxCurrentWeapon != NULL && pxCurrentWeapon->GetDestinationState() != BEGIN_IDLING) {
 
             RequestNextIdlingState();
         }
         break;
     }
-    case Sniper2_Inventory_Item::USING:
+    case USING:
     {
 
 
-        RequestIdling(false, 0u);
+        RequestIdling(false, TT_NONE);
 
         break;
     }
-    case Sniper2_Inventory_Item::DEACTIVATING:
+    case DEACTIVATING:
     {
 
 
         RequestNextInactiveState();
+        break;
     }
-    default: break; }
-
-
-
+    default:
+        break;
+    }
 
 
 
@@ -651,7 +651,7 @@ bool Sniper2_InventoryItem_Weapon::GetCanUseUsageType(const unsigned int uUsageT
 // match: 0x016C3DC0
 bool Sniper2_InventoryItem_Weapon::IsWeaponHolstered() const
 {
-    return GetParentSystem().IsClientSide() && GetItemCurrentLocation() == m_auLocations[0];
+    return GetParentSystem().IsClientSide() && GetItemCurrentLocation() == m_auLocations[LT_HOLSTERED];
 }
 // match: 0x016C3E60
 void Sniper2_InventoryItem_Weapon::SetWeaponHolstered(const bool bHolstered)
@@ -660,8 +660,8 @@ void Sniper2_InventoryItem_Weapon::SetWeaponHolstered(const bool bHolstered)
 
         return;
     }
-    Sniper2_ClientEntity_Actor *pxActor;
-    pxActor = GetParentSystem().GetParentClientActor();
+
+    Sniper2_ClientEntity_Actor *pxActor = GetParentSystem().GetParentClientActor();
     if (!m_bIsAlwaysAttached) {
 
         Asura_PhysicalObject_AttachmentManager *pxAttachmentManager = (pxActor != NULL) ? pxActor->GetAttachmentManager() : NULL;
@@ -676,22 +676,22 @@ void Sniper2_InventoryItem_Weapon::SetWeaponHolstered(const bool bHolstered)
                 pxAttachmentManager->UnhideAttachment(m_uAttachmentHash);
             }
         }
-        return;
-    } if (!bHolstered) {
-
-        if (pxActor != NULL && pxActor->IsLeftHanded())
-        {
-            ChangeItemLocation(m_auLocations[2]);
-        }
-        else
-        {
-            ChangeItemLocation(m_auLocations[1]);
-        }
-
-        return;
     }
-    ChangeItemLocation(m_auLocations[0]);
+    else if (!bHolstered) {
 
+        if (pxActor != NULL && pxActor->IsLeftHanded()) {
+
+            ChangeItemLocation(m_auLocations[LT_LEFTHAND]);
+        }
+        else {
+
+            ChangeItemLocation(m_auLocations[LT_RIGHTHAND]);
+        }
+    }
+    else {
+
+        ChangeItemLocation(m_auLocations[LT_HOLSTERED]);
+    }
 }
 
 
@@ -734,27 +734,27 @@ Sniper2_InventoryItem_Weapon::Sniper2_InventoryItem_Weapon(Sniper2InventoryItemT
 
     if (xParentSystem.IsClientSide()) {
 
-        SetStateAsValid(Sniper2_Inventory_Item::ACTIVATING);
-        SetStateAsValid(Sniper2_Inventory_Item::BEGIN_IDLING);
-        SetStateAsValid(Sniper2_Inventory_Item::END_IDLING);
-        SetStateAsValid(Sniper2_Inventory_Item::DEACTIVATING);
+        SetStateAsValid(ACTIVATING);
+        SetStateAsValid(BEGIN_IDLING);
+        SetStateAsValid(END_IDLING);
+        SetStateAsValid(DEACTIVATING);
     }
     else {
 
-        SetStateAsValid(Sniper2_Inventory_Item::ACTIVATING);
-        SetStateAsValid(Sniper2_Inventory_Item::BEGIN_IDLING);
-        SetStateAsValid(Sniper2_Inventory_Item::BEGIN_USING);
-        SetStateAsValid(Sniper2_Inventory_Item::DEACTIVATING);
+        SetStateAsValid(ACTIVATING);
+        SetStateAsValid(BEGIN_IDLING);
+        SetStateAsValid(BEGIN_USING);
+        SetStateAsValid(DEACTIVATING);
     }
-    SetStateAsValid(Sniper2_Inventory_Item::USING);
+    SetStateAsValid(USING);
 
     SetBlueprintHash(uBlueprintHash);
 
 
 
-    m_auLocations[0] = 0x6BC80E3;
-    m_auLocations[1] = 0xA282148B;
-    m_auLocations[2] = 0x667604F6;
+    m_auLocations[LT_HOLSTERED] = 0x6BC80E3;
+    m_auLocations[LT_RIGHTHAND] = 0xA282148B;
+    m_auLocations[LT_LEFTHAND] = 0x667604F6;
 }
 
 // match: 0x016C4880
@@ -781,7 +781,7 @@ void Sniper2_InventoryItem_Weapon::PostLoadInitialise()
 
         if (!m_bIsAlwaysAttached) {
 
-            ChangeItemLocation(m_auLocations[1]);
+            ChangeItemLocation(m_auLocations[LT_RIGHTHAND]);
             pxAttachmentManager->HideAttachment(m_uAttachmentHash);
         }
     }
@@ -843,11 +843,11 @@ void Sniper2_InventoryItem_Weapon::InitialiseFromBlueprint()
         m_bAllowOverrideDirectSelection = pxBlueprint->GetParameterAsBool(0x9E1658F0, false);
         m_fFlinchWeightModifier = pxBlueprint->GetParameterAsFloat(0x838F0F5F, 1.0f);
 
-        const Asura_Blueprint *pxAttachBP;
-        pxAttachBP = Asura_Blueprint_System::GetBlueprintByHashID(0x843A3731, m_uAttachmentHash);
+
+        const Asura_Blueprint *pxAttachBP = Asura_Blueprint_System::GetBlueprintByHashID(0x843A3731, m_uAttachmentHash);
         if (pxAttachBP != NULL) {
 
-            for (int i = 0; i < 3; i = i + 1) {
+            for (int i = 0; i < NUM_WEAPON_LOCATION_TYPES; ++i) {
 
                 Asura_Value xValue;
                 if (pxAttachBP->GetParameterValueByHashID(auLOCATION_BLUEPRINT_PARAMS[i], xValue)) {

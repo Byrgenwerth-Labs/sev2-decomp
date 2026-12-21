@@ -8,8 +8,58 @@ class Asura_PhysicalObject_AttachmentManager;
 class Sniper2_ClientEntity_Actor;
 class Sniper2_Inventory_Group;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // vtable: 0x01A02C48
-// pdbx: 0x247A4, 192 bytes, vtable 0x01A02C48
 class Sniper2_InventoryItem_Weapon : public Sniper2_Inventory_Item {
 public:
     enum WeaponUsageType {
@@ -37,6 +87,7 @@ public:
     virtual void ProcessPlayerInput(const Sniper2_ClientEntity_Actor &) = 0; // vtable +0xC0
     // match: 0x016C5090
     void SetWeaponSlot(const unsigned int uWeaponSlot) { SetPriority(uWeaponSlot); }
+    // match: 0x01489170
     unsigned int GetWeaponSlot() const { return GetPriority(); }
     // match: 0x016C4370
     virtual unsigned int GetAmmoType() const { return 0u; } // vtable +0xC4
@@ -62,17 +113,22 @@ public:
     bool HandleZoomChange(float fZoomIO);
     bool HandleZoomChange(bool bIn, bool bOut);
     void ForceCurrentWeaponZoom(float fValue);
+
+
     float GetWeaponZoomMax() const { return m_fWeaponZoomMax; }
     float GetWeaponZoomMin() const { return m_fWeaponZoomMin; }
     float GetWeaponZoomSpeedScale() const;
     // match: 0x016FC580
     float GetCurrentWeaponZoom() const { return m_fCurrentZoomLevel; }
     // match: 0x01714FB0
-    // Sniper2_InventoryItem_Weapon::ResetCurrenZoomLevel
     void ResetCurrenZoomLevel() { m_fCurrentZoomLevel = m_fDefaultZoomLevel; }
     unsigned int GetNumZoomSteps() const;
     float GetWeaponZoomADS() const { return m_fWeaponZoomADS; }
     unsigned int GetVibrationHash() const;
+
+
+
+
     // match: 0x016C45D0
     virtual float GetPenetrationStrength() { return m_fPenetrationStrength; } // vtable +0xE4
     // match: 0x016C4610
@@ -97,17 +153,37 @@ public:
     bool IsOneHanded() const;
     bool IsWeaponHolstered() const;
     void SetWeaponHolstered(const bool bHolstered);
+
+
     // match: 0x016C47D0
     virtual bool GetIgnoreNearbyObstructions() const { return true; } // vtable +0x104
     unsigned int GetWeaponAnimBP() const;
+
+
     // match: 0x01569570
-    unsigned int GetLocationID(Sniper2_InventoryItem_Weapon::WeaponLocationType eType) const { return m_auLocations[eType]; }
+    unsigned int GetLocationID(WeaponLocationType eType) const { return m_auLocations[eType]; }
+
     // match: 0x016B4A30
     bool IsPrimaryWeapon() const { return m_bPrimaryWeapon; }
     // match: 0x016B4B60
-    bool DirectSelectionOnly(bool bRequestOverrideDirectSelection) const { if (bRequestOverrideDirectSelection && m_bAllowOverrideDirectSelection) {    return false; }  return m_bDirectSelectionOnly; }
+    bool DirectSelectionOnly(bool bRequestOverrideDirectSelection) const {
+        if (bRequestOverrideDirectSelection) {
+
+            if (m_bAllowOverrideDirectSelection) {
+
+                return false;
+            }
+        }
+        return m_bDirectSelectionOnly;
+    }
     void SetCurrentZoomStep(unsigned int);
     unsigned int GetNumOfZoomSteps() const;
+
+
+
+
+
+
     float GetFlinchWeightModifier() { return m_fFlinchWeightModifier; }
 protected:
     /* 0x005C */ bool m_bIsAlwaysAttached;
