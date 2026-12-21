@@ -1403,76 +1403,75 @@ void Asura_ServerEntity_Container::RestoreHealth(const Asura_Message *pxMessage)
 
     WakeUpPhysics();
 }
-#if 0
-// match: 0x00F285D0
-// Asura_Container_ServerFunctor_IsDamageable::Asura_Container_ServerFunctor_IsDamageable
-Asura_Container_ServerFunctor_IsDamageable::Asura_Container_ServerFunctor_IsDamageable()
-    : m_bDamageable(false)
-{ }
-// match: 0x00F28640
-// Asura_Container_ServerFunctor_IsDamageable::IsDamageable
-bool Asura_Container_ServerFunctor_IsDamageable::IsDamageable() const
-{ return m_bDamageable; }
-// match: 0x00F28680
-// Asura_Container_ServerFunctor_IsDamageable::Process
-void Asura_Container_ServerFunctor_IsDamageable::Process(const Asura_ServerContainerInstance *pxEntry)
-{
-    if (pxEntry->GetClassification() == 12u) {
-        ProcessHealth(pxEntry);
+
+
+
+
+// vtable: 0x019630DC
+class Asura_Container_ServerFunctor_IsDamageable : public Asura_Container_ServerFunctor {
+public:
+    // match: 0x00F285D0
+    Asura_Container_ServerFunctor_IsDamageable() : m_bDamageable(false) {}
+    // match: 0x00F28640
+    bool IsDamageable() const { return m_bDamageable; }
+    // match: 0x00F28680
+    virtual void Process(const Asura_ServerContainerInstance *pxEntry)
+    {
+        if (pxEntry->GetClassification() == AsuraContainerClass_Health) {
+
+            ProcessHealth(static_cast<const Asura_ServerContainerInstance_Health *>(pxEntry));
+        }
     }
-}
-// match: 0x00F286F0
-// Asura_Container_ServerFunctor_IsDamageable::GetTraversalFlags
-void Asura_Container_ServerFunctor_IsDamageable::GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const
-{
-    xFlags.Reset(AsuraContainerClass_Health);
-}
-// match: 0x00F28750
-// Asura_Container_ServerFunctor_IsDamageable::ProcessHealth
-void Asura_Container_ServerFunctor_IsDamageable::ProcessHealth(const Asura_ServerContainerInstance_Health *const pxHealth)
-{
-
-
-
-
-
-
-
-
-    if (!pxHealth->IsOff()) {
-        m_bDamageable = true;
-        SetDone();
+    // match: 0x00F286F0
+    virtual void GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const
+    {
+        xFlags.Reset(AsuraContainerClass_Health);
     }
-}
+private:
+    // match: 0x00F28750
+    void ProcessHealth(const Asura_ServerContainerInstance_Health *const pxHealth)
+    {
+        if (!pxHealth->IsOff() && pxHealth->GetHealthPercent() > 0.0f) {
+
+            m_bDamageable = true;
+            SetDone();
+        }
+    }
+
+
+
+
+
+
+    bool m_bDamageable;
+};
 // match: 0x00F28430
-// Asura_ServerEntity_Container::IsDamageable
 bool Asura_ServerEntity_Container::IsDamageable() const
 {
+    if (!m_bIsDamageableInitialised) {
 
+        m_bIsDamageableInitialised = true;
+        m_bIsDamageable = false;
 
+        ASURA_ASSERT(m_pxServerInstance, "Null server instance");
+        if (m_pxServerInstance) {
 
+            Asura_Container_ServerFunctor_IsDamageable xFunctor;
+            m_pxServerInstance->Traverse(xFunctor);
+            m_bIsDamageable = xFunctor.IsDamageable();
+        }
 
-
-
-
-
-
-    m_uContainerFlags = m_uContainerFlags | 32;
-    m_uContainerFlags = m_uContainerFlags & 0xFFFFFFEF;
-    ASURA_ASSERT(m_pxServerInstance, "Null server instance");
-    if (m_pxServerInstance != NULL) {
-        Asura_Container_ServerFunctor_IsDamageable xFunctor;
-        m_pxServerInstance->Traverse(xFunctor);
-        m_uContainerFlags = m_uContainerFlags & 0xFFFFFFEF | (xFunctor.IsDamageable() & 1) << 4;
     }
-    return m_uContainerFlags >> 4 & 1;
+    return m_bIsDamageable;
 }
+
+
+
+#if 0
 // match: 0x00F288A0
-// Asura_ServerEntity_Container::IsDamageable
 bool Asura_ServerEntity_Container::IsDamageable(unsigned int uUniqueID) const
 {
-    bool bIsDamageable;
-    bIsDamageable = false;
+    bool bIsDamageable = false;
     GetHealthInstance(uUniqueID, &bIsDamageable);
     return bIsDamageable;
 }
@@ -1545,6 +1544,7 @@ void Asura_ServerEntity_Container::PostLoadInitialise()
 // Asura_ServerEntity_Container::PreDestructionShutdown
 void Asura_ServerEntity_Container::PreDestructionShutdown()
 {
+
     ShutdownAndDestroyBrain();
     DestroyInstance();
     Asura_Entity::PreDestructionShutdown();

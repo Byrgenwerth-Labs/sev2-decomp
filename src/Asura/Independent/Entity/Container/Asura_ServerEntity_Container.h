@@ -242,8 +242,8 @@ protected:
             /* 0x0054:1 */ unsigned int m_bUpdateAlways : 1;
             /* 0x0054:2 */ unsigned int m_bDynamicPhysicsAwake : 1;
             /* 0x0054:3 */ unsigned int m_bDeletePendingVelocities : 1;
-            /* 0x0054:4 */ unsigned int m_bIsDamageable : 1;
-            /* 0x0054:5 */ unsigned int m_bIsDamageableInitialised : 1;
+            /* 0x0054:4 */ mutable unsigned int m_bIsDamageable : 1;
+            /* 0x0054:5 */ mutable unsigned int m_bIsDamageableInitialised : 1;
             /* 0x0054:6 */ unsigned int m_bHasBrain : 1;
             /* 0x0054:7 */ unsigned int m_bExternallyControlled : 1;
             /* 0x0054:8 */ unsigned int m_bHasHealthInstances : 1;
@@ -284,19 +284,6 @@ public:
     virtual void Process(Asura_ServerContainerInstance *pxEntry);
 private:
     /* 0x0008 */ bool m_bEntityActive;
-};
-
-// guess: Asura_Container_ServerFunctor_IsDamageable: out-of-line functions in Asura_ServerEntity_Container.cpp (5)
-// pdbx: 0x1E886, 12 bytes, vtable 0x019630DC
-class Asura_Container_ServerFunctor_IsDamageable : public Asura_Container_ServerFunctor {
-public:
-    Asura_Container_ServerFunctor_IsDamageable();
-    bool IsDamageable() const;
-    virtual void Process(const Asura_ServerContainerInstance *pxEntry);
-    virtual void GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const;
-private:
-    void ProcessHealth(const Asura_ServerContainerInstance_Health *pxHealth);
-    /* 0x0008 */ bool m_bDamageable;
 };
 
 // guess: Asura_Container_ServerFunctor_UpdateStoredAnimTimers: out-of-line functions in Asura_ServerEntity_Container.cpp (5)
