@@ -3357,82 +3357,82 @@ bool Asura_ServerEntity_Container::GetMarkerLocationFromHash(const unsigned int 
 
 
 
-#if 0
+
 // match: 0x00F2F480
 void Asura_ServerEntity_Container::WakeUpPhysics()
 {
-    Asura_ClientEntity_Container *pxClient;
-    Asura_Collection_BinaryTree<unsigned int,Asura_Container_PhysicsBlock,Asura_GeneralPurposeFunctors::LessThan<unsigned int> > &xPhysicsBlocks;
-    Asura_Container_PhysicsBlock_Storage &xStorage;
-    Asura_Container_PhysicsBlock &xPhysicsBlock;
-    Asura_Physics_Object *pxPhysics;
-    pxClient = Asura_ClientEntity_Container::FindEntity(GetGuid());
-    if (pxClient == NULL) {
-        return;
-    }
-    xStorage = pxClient->GetPhysicsBlockStorage();
-    xPhysicsBlocks = xStorage.GetPhysicsBlockCollection();
-    Asura_Iterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_Container_PhysicsBlock,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_Container_PhysicsBlock> xIterator = xPhysicsBlocks.BeginIteration();
-    for (; xIterator.IsIterating(); xIterator.Next()) {
-        xPhysicsBlock = xIterator.GetData();
-        pxPhysics = xPhysicsBlock.GetPhysics();
-        if (pxPhysics != NULL) {
-            if (pxPhysics->GetType() == ASURA_PHYSICS_OBJECT_DYNAMIC) {
-                if (!pxPhysics->IsIgnore()) {
-                    pxPhysics->WakeUp();
-                    m_uContainerFlags = m_uContainerFlags | 4;
-                }
-            }
+    Asura_ClientEntity_Container *pxClient = Asura_ClientEntity_Container::FindEntity(GetGuid());
+    if (!pxClient) return;
+
+    Asura_Container_PhysicsBlock_Storage &xStorage = pxClient->GetPhysicsBlockStorage();
+    Asura_Collection_BinaryTree<unsigned int,Asura_Container_PhysicsBlock,Asura_GeneralPurposeFunctors::LessThan<unsigned int> > &xPhysicsBlocks = xStorage.GetPhysicsBlockCollection();
+
+    for (Asura_Iterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_Container_PhysicsBlock,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_Container_PhysicsBlock> xIterator = xPhysicsBlocks.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
+
+        Asura_Container_PhysicsBlock &xPhysicsBlock = xIterator.GetData();
+        Asura_Physics_Object *pxPhysics = xPhysicsBlock.GetPhysics();
+
+
+        if (pxPhysics && pxPhysics->GetType() == ASURA_PHYSICS_OBJECT_DYNAMIC && !pxPhysics->IsIgnore()) {
+
+            pxPhysics->WakeUp();
+            m_bDynamicPhysicsAwake = true;
         }
     }
 }
 // match: 0x00F2F650
 void Asura_ServerEntity_Container::WakeUpPhysics(const unsigned int uUniqueID)
 {
+    Asura_ClientEntity_Container *pxClient = Asura_ClientEntity_Container::FindEntity(GetGuid());
 
+    if (pxClient) {
 
-    Asura_ClientEntity_Container *pxClient;
-    Asura_ClientContainerInstance *pxContainer;
-    Asura_ClientContainerInstance_Collection *pxContainerCollection;
-    pxClient = Asura_ClientEntity_Container::FindEntity(GetGuid());
-    if (pxClient != NULL) {
-        pxContainer = pxClient->FindFromUniqueID(uUniqueID);
-        if (pxContainer != NULL) {
-            if (pxContainer->GetClassification() == 3u) {
-                pxContainerCollection = pxContainer;
-                const unsigned int uNumWoken = pxContainerCollection->WakeUpPhysics();
-                m_uContainerFlags = m_uContainerFlags & 0xFFFFFFFB | (0u < uNumWoken & 1) << 2;
-            }
+        Asura_ClientContainerInstance *pxContainer = pxClient->FindFromUniqueID(uUniqueID);
+
+        if (pxContainer && pxContainer->GetClassification() == AsuraContainerClass_Collection) {
+
+            Asura_ClientContainerInstance_Collection *pxContainerCollection = static_cast<Asura_ClientContainerInstance_Collection *>(pxContainer);
+            const unsigned int uNumWoken = pxContainerCollection->WakeUpPhysics();
+
+            m_bDynamicPhysicsAwake = uNumWoken > 0u;
         }
     }
 }
+
+
+
+
+
+
+
+
 // match: 0x00F2F720
-void Asura_ServerEntity_Container::SetPhysicsHandleToIgnore(int iHandle)
+void Asura_ServerEntity_Container::SetPhysicsHandleToIgnore(const int iHandle)
 {
+    Asura_ClientEntity_Container *pxClient = Asura_ClientEntity_Container::FindEntity(GetGuid());
+    if (!pxClient) return;
 
 
+    Asura_Container_PhysicsBlock_Storage &xStorage = pxClient->GetPhysicsBlockStorage();
+    Asura_Collection_BinaryTree<unsigned int,Asura_Container_PhysicsBlock,Asura_GeneralPurposeFunctors::LessThan<unsigned int> > &xPhysicsBlocks = xStorage.GetPhysicsBlockCollection();
 
+    for (Asura_Iterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_Container_PhysicsBlock,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_Container_PhysicsBlock> xIterator = xPhysicsBlocks.BeginIteration(); xIterator.IsIterating(); xIterator.Next()) {
 
-    Asura_ClientEntity_Container *pxClient;
-    Asura_Collection_BinaryTree<unsigned int,Asura_Container_PhysicsBlock,Asura_GeneralPurposeFunctors::LessThan<unsigned int> > &xPhysicsBlocks;
-    Asura_Container_PhysicsBlock_Storage &xStorage;
-    Asura_Container_PhysicsBlock &xPhysicsBlock;
-    Asura_Physics_Object *pxPhysics;
-    pxClient = Asura_ClientEntity_Container::FindEntity(GetGuid());
-    if (pxClient == NULL) {
-        return;
-    }
-    xStorage = pxClient->GetPhysicsBlockStorage();
-    xPhysicsBlocks = xStorage.GetPhysicsBlockCollection();
-    Asura_Iterator_BinaryTree<Asura_Collection_BinaryTree<unsigned int,Asura_Container_PhysicsBlock,Asura_GeneralPurposeFunctors::LessThan<unsigned int> >,Asura_Container_PhysicsBlock> xIterator = xPhysicsBlocks.BeginIteration();
-    for (; xIterator.IsIterating(); xIterator.Next()) {
-        xPhysicsBlock = xIterator.GetData();
-        pxPhysics = xPhysicsBlock.GetPhysics();
-        if (pxPhysics != NULL) {
+        Asura_Container_PhysicsBlock &xPhysicsBlock = xIterator.GetData();
+        Asura_Physics_Object *pxPhysics = xPhysicsBlock.GetPhysics();
+        if (pxPhysics) {
+
             pxPhysics->SetHandleToIgnore(iHandle);
         }
     }
 }
+
+
+
+
+
+
+#if 0
 // match: 0x00F2F870
 int Asura_ServerEntity_Container::GetDynamicPhysicsObjectHandleForMeshGroup(unsigned int uMeshGroupHash, unsigned int uIndex) const
 {
