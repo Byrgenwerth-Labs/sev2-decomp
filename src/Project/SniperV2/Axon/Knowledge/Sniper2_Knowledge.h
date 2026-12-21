@@ -6,6 +6,7 @@
 class Asura_String;
 
 const float fSNIPER2_KNOWLEDGE_INVALID_TIMER = LargeFloat;
+const float fMAX_VISION_TIMER = 100.0f;
 
 // pdbx: 0xD7B3, 100 bytes
 class Sniper2_Knowledge {

@@ -49,7 +49,7 @@ public:
     // match: 0x014C0B10
     Axon_Brain &GetBrain() const { return m_xBrain; }
     Sniper2_Knowledge *GetKnowledgeByID(unsigned int uKnowledgeID);
-    const Sniper2_Knowledge_System::TargetPriority &GetTargetPriority() const;
+    const Sniper2_Knowledge_System::TargetPriority &GetTargetPriority() const { return m_xTargetingData; }
     bool ShouldIgnoreKnowledge(const Sniper2_Knowledge *pxKnowledge) const;
     bool ShouldIgnoreTarget(unsigned int uSourceGuid) const;
     bool IsPriorityTarget(unsigned int uSourceGuid) const;

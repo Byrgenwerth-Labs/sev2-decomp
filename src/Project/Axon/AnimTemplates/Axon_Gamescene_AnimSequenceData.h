@@ -33,7 +33,7 @@ public:
         };
     };
     static void RegisterFields(Asura_NetMsg *pxNetMsg, int iByteOffset);
-    static unsigned char GetNumFields();
+    static unsigned char GetNumFields() { return 5; }
 };
 
 // pdbx: 0x24535, 204 bytes, vtable 0x01A11AA8

@@ -192,7 +192,7 @@ public:
     static float GetFriendlyFireRange();
     static float GetFriendlyFireSineHalfHorizontalConeAngle();
     static float GetFriendlyFireSineHalfVerticalConeAngle();
-    const Sniper2_SquadTargetingInfo &GetCurrentTargetingInfo() const;
+    const Sniper2_SquadTargetingInfo &GetCurrentTargetingInfo() const { return m_xCurrentTargetingInfo; }
     Axon_Project_Brain::AI_SKILL_LEVELS GetAISkillLevel() const;
     void SetWeaponModeScoped();
     void SetWeaponModeNormal();

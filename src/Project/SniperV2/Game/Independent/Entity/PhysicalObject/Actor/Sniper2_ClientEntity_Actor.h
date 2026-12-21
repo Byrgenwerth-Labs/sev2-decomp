@@ -233,7 +233,7 @@ public:
     void SetIsCarryingBody(bool bCarryingBody);
     virtual bool IsAiming() const; // vtable +0xEC
     bool IsAimingOverLedge() const;
-    bool IsAtWindow() const;
+    bool IsAtWindow() const { return m_bAtWindow; }
     virtual bool IsFalling() const; // vtable +0xF0
     virtual bool IsLookingThroughBins() const; // vtable +0xF4
     bool IsNextStateTransitionInstant() const;
@@ -296,7 +296,7 @@ public:
     bool IsFacingLeftInCover() const;
     bool WasCoverFacingRightBeforeMove() const;
     bool WasCoverFacingLeftBeforeMove() const;
-    Sniper2_ActorStance GetStanceCoverTransitionPending() const;
+    Sniper2_ActorStance GetStanceCoverTransitionPending() const { return m_eStanceCoverTransitionPending; }
     void SetStanceCoverTransitionPending(Sniper2_ActorStance eStance);
     // match: 0x0151F750
     bool IsProneToTriggerTransitionPending() const { return m_bProneTriggerTransitionPending; }
@@ -378,7 +378,7 @@ public:
     static void GetApproximateChestPosition(const Sniper2_ClientEntity_Actor *pxClientActor, const Asura_Matrix_3x3 &xOrientation, Asura_Vector_3 &xPosition);
     bool IsIdleForAutoCenter() const;
     void SetIdleForFidget(bool bSet);
-    bool IsIdleForFidget() const;
+    bool IsIdleForFidget() const { return m_bIsIdleForFidget; }
     // match: 0x016F0490
     unsigned int GetForcedFidgetOverride() const { return m_uForcedFidgetTemplateOverride; }
     virtual Sniper2_InventoryWeapon_RangedWeapon *GetCurrentWeapon() const;
@@ -483,7 +483,7 @@ public:
     unsigned int GetCurrentAIStateInfo() const;
     virtual float GetCurrentAIVisionTimer(unsigned int uPlayer) const;
     virtual unsigned int GetCurrentAlertState() const;
-    Sniper2_CoverState GetActorCoverState() const;
+    Sniper2_CoverState GetActorCoverState() const { return m_eCoverState; }
     Sniper2_CoverState GetCoverState(bool bIgnoreMoveOverride) const;
     virtual void FetchCurrentMetaTagContext(Asura_MetaTag_Query &xQuery) const;
     bool IsInitiallyAlerted() const;
