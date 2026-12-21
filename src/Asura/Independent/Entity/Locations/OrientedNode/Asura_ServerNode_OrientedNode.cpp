@@ -49,8 +49,8 @@ bool Asura_ServerNode_OrientedNode::IsBaseOrDerivativeOf(unsigned short usClassi
     }
     return Asura_ServerEntity_Node::IsBaseOrDerivativeOf(usClassification);
 }
-
 // match: 0x00DDA1E0
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_ServerNode_OrientedNode::GetProperty(const unsigned int uProperty, Asura_Any_Type &xValue, const Asura_Any_Type &xAdditionalData) const
 {
     switch (uProperty) {
