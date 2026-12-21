@@ -760,18 +760,18 @@ void Asura_ServerContainerInstance_Collection::PostStateChange(Asura_Container_S
 // Asura_ServerContainerInstance_Collection::FindFromUniqueID_Internal
 Asura_ServerContainerInstance *Asura_ServerContainerInstance_Collection::FindFromUniqueID_Internal(Asura_Container_UID_Relative xRelativeUID)
 {
-    if (xRelativeUID.IsInvalid()) {
-        return NULL;
-    }
-    if (xRelativeUID.IsThisNode()) {
-        return this;
-    }
+    if (xRelativeUID.IsInvalid()) return NULL;
+    if (xRelativeUID.IsThisNode()) return this;
+
     const unsigned int uChild = xRelativeUID.GetNextChildIndex();
     if (!m_xChildCollection.IsIndexValid(uChild)) {
+
         ASURA_ASSERT(0, "Invalid child ID");
         return NULL;
     }
+
     if (m_xChildCollection[uChild] != NULL) {
+
         Asura_Container_UID_Relative xNextRelativeUID(xRelativeUID);
         xNextRelativeUID.MoveToNextNode();
         return m_xChildCollection[uChild]->FindFromUniqueID_Internal(xNextRelativeUID);
@@ -2137,9 +2137,9 @@ void Asura_ServerContainerInstance_BaseConstraint::FillFloatParam(Asura_Containe
 // Asura_ServerContainerInstance_BaseConstraint::CopyDataFromClientInstance
 void Asura_ServerContainerInstance_BaseConstraint::CopyDataFromClientInstance(const Asura_ClientContainerInstance_BaseConstraint *pxClientInstance)
 {
-    if (pxClientInstance == NULL) {
-        return;
-    }
+    if (pxClientInstance == NULL) return;
+
+
     ASURA_ASSERTF(pxClientInstance->GetUniqueID() == GetUniqueID(), "UIDs differ (%x, %x)", pxClientInstance->GetUniqueID(), GetUniqueID());
     ASURA_ASSERTF(pxClientInstance->GetClassification() == GetClassification(), "Classifications differ (%d, %d)", pxClientInstance->GetClassification(), GetClassification());
 
