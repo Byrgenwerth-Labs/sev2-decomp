@@ -38,7 +38,6 @@
 
 
 
-
 #include "Entity/Container/Asura_ServerEntity_Container.h"
 #include "Entity/Container/Asura_ClientEntity_Container.h"
 #include "Entity/Container/Asura_ServerContainerInstance.h"
@@ -61,6 +60,7 @@
 #include "Network/Asura_Message.h"
 #include "Core/Axon_Brain.h"
 #include "Core/Axon_Messages.h"
+#include "Rendering/Asura_Primitive_Render.h"
 #include "Animation/Asura_AnimationController_Animation.h"
 #include "Animation/Asura_Animation.h"
 #include "Teleport/Asura_Teleport_Messages.h"
@@ -3512,59 +3512,59 @@ void Asura_ServerEntity_Container::InitialiseEventContext()
     }
 }
 
-#if 0
+
 // match: 0x00F2FC90
 void Asura_ServerEntity_Container::RenderDebugInfo()
 {
+    PARENT::RenderDebugInfo();
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    Asura_Vector_2 xPosition;
-    Asura_Entity::RenderDebugInfo();
     const unsigned int uColour = 0xFFFFFFFF;
     Asura_Vector_3 xWorldPosition(GetPosition());
-    Asura_Primitive_Render::DrawTextWorld(xWorldPosition, -1, "%d: Server-Container (%d PB, %d dynamic) (WP: %u links, %d blocked)", GetGuid(), m_uNumPhysicsParam, m_uNumDynamicPhysics, m_xWaypointLinks.GetSize(), m_iNumAppliedLinkBlocks);
+
+
+    Asura_Primitive_Render::DrawTextWorld(xWorldPosition, uColour, "%d: Server-Container (%d PB, %d dynamic) (WP: %u links, %d blocked)", GetGuid(), m_uNumPhysicsParam, m_uNumDynamicPhysics, m_xWaypointLinks.GetSize(), m_iNumAppliedLinkBlocks);
+
+
     if (GetGuid() == Asura_Container_System::GetServerEntityDebugRenderGuid()) {
+
+
         Asura_Primitive_Render::SetRenderParams(0.0f, Asura_Container_System::GetPrimitiveRenderCategory(), false);
-        Asura_Primitive_Render::DrawTextScreenAbs(xPosition, -1, "Asura_ServerEntity_Container (GUID %d)", GetGuid());
-        xPosition[1u] = Asura_Primitive_Render::GetDebugFontHeight() + xPosition[1u];
-        if (m_pxServerInstance != NULL) {
+
+        Asura_Vector_2 xPosition(Asura_Primitive_Render::GetDebugFontWidth(), Asura_Primitive_Render::GetDebugFontHeight());
+
+
+        Asura_Primitive_Render::DrawTextScreenAbs(xPosition, uColour, "Asura_ServerEntity_Container (GUID %d)", GetGuid());
+        xPosition[0u] += Asura_Primitive_Render::GetDebugFontWidth() * 2.0f;
+        xPosition[1u] += Asura_Primitive_Render::GetDebugFontHeight();
+
+        if (m_pxServerInstance) {
+
             const unsigned int uDepthLeftToDisplay = 0xFFFFFFFF;
-            m_pxServerInstance->DebugRender(-1, xPosition);
+
+
+            m_pxServerInstance->DebugRender(uDepthLeftToDisplay, xPosition);
+
         }
         Asura_Primitive_Render::UseDefaultRenderParams();
+
+
     }
     if (GetBrain()) {
+
         GetBrain()->DoRenderDebugInfo();
     }
 }
 // match: 0x00F2FF60
 void Asura_ServerEntity_Container::DoRenderDebugInfo()
 {
+    for (Asura_Hashed_List_It<Asura_ServerEntity_Container> xIt(Asura_ServerEntity_Container::GetList(), true); !xIt.Done(); xIt.Next()) {
 
-    Asura_ServerEntity_Container *pxContainer;
-    Asura_Hashed_List_It<Asura_ServerEntity_Container> xIt(Asura_ServerEntity_Container::GetList(), true);
-    for (; !xIt.Done(); xIt.Next()) {
-        pxContainer = xIt.GetCurrent();
-        if (pxContainer != NULL) {
+        Asura_ServerEntity_Container *pxContainer = xIt.GetCurrent();
+
+        if (pxContainer) {
+
             pxContainer->RenderDebugInfo();
         }
     }
@@ -3572,233 +3572,19 @@ void Asura_ServerEntity_Container::DoRenderDebugInfo()
 // match: 0x00F30050
 void Asura_ServerEntity_Container::DoRenderAIControlledDebugInfo()
 {
-    Asura_ServerEntity_Container *pxContainer;
-    Asura_Hashed_List_It<Asura_ServerEntity_Container> xIt(Asura_ServerEntity_Container::GetList(), true);
-    for (; !xIt.Done(); xIt.Next()) {
-        pxContainer = xIt.GetCurrent();
+    for (Asura_Hashed_List_It<Asura_ServerEntity_Container> xIt(Asura_ServerEntity_Container::GetList(), true); !xIt.Done(); xIt.Next()) {
+
+        Asura_ServerEntity_Container *pxContainer = xIt.GetCurrent();
         if (pxContainer->IsDestroyed()) {
+
             continue;
+
         }
         if (!pxContainer->GetBrain()) {
+
             continue;
+
         }
         pxContainer->RenderDebugInfo();
     }
 }
-// pdbx: globals the PDB places in Asura_ServerEntity_Container.obj (their lines are not recorded):
-//   0x019627A0  const unsigned int uASURA_MAX_NUM_CONTAINER_INPUTS;
-//   0x019627A4  const float LargeFloat;
-//   0x019627A8  const float Pi;
-//   0x019627AC  const float fSQRT_2;
-//   0x01BA60C8  unsigned char ucIgnore;
-//   0x01BA60C9  unsigned char ucIgnore;
-//   0x01BA60CC  const float fONE_OVER_SQRT_2;
-// pdbx: functions the PDB places in Asura_ServerEntity_Container.obj whose lines are in other files (or that have none):
-//   0x00F2C660  Asura_AI_NavConnection_Index::operator==  c:\sourcecode\asura_root\asura\independent\ai\asura_ai_navigation.h:200
-//   0x00F34560  Asura_AI_NavConnection_Index::operator<  c:\sourcecode\asura_root\asura\independent\ai\asura_ai_navigation.h:204
-//   0x00F318A0  Asura_AI_Navigation_System::OldFunctorWrapper<Asura_Container_ClientFunctor_GetBlockedLinks>::OldFunctorWrapper<Asura_Container_ClientFunctor_GetBlockedLinks>  c:\sourcecode\asura_root\asura\independent\ai\asura_ai_navigation.h:499
-//   0x00F32CB0  Asura_AI_Navigation_System::OldFunctorWrapper<Asura_Container_ClientFunctor_GetBlockedLinks>::operator()  c:\sourcecode\asura_root\asura\independent\ai\asura_ai_navigation.h:502
-//   0x00F311A0  Asura_AI_Navigation_System::SearchWaypoints<Asura_Container_ClientFunctor_GetBlockedLinks>  c:\sourcecode\asura_root\asura\independent\ai\asura_ai_navigation.h:532
-//   0x00F2E020  Asura_Animation::GetControllerAnimationFromHash  c:\sourcecode\asura_root\asura\independent\animation\asura_animation.h:230
-//   0x00F31000  Asura_Collection::operator=  c:\sourcecode\asura_root\asura\independent\collections\asura_collection.h:327
-//   0x00F30B50  Asura_CollectionNode_HashTable<unsigned int,unsigned int>::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_hashtable.h:322
-//   0x00F30160  Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> >::Reserve  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_sortedvector.h:85
-//   0x00F301C0  Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> >::operator[]  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_sortedvector.h:131
-//   0x00F30220  Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> >::GetSize  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_sortedvector.h:153
-//   0x00F33770  Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> >::IsFull  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_sortedvector.h:156
-//   0x00F30280  Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> >::GetBegin  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_sortedvector.h:167
-//   0x00F302E0  Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> >::GetEnd  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_sortedvector.h:168
-//   0x00F30F10  Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> >::Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> >  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_sortedvector.h:189
-//   0x00F30F80  Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> >::operator=  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_sortedvector.h:212
-//   0x00F326D0  Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> >::BeginSaveIteration  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_sortedvector.h:239
-//   0x00F31050  Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> >::Insert  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_sortedvector.h:248
-//   0x00F31140  Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> >::Clear  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_sortedvector.h:300
-//   0x00F31E20  Asura_CollectionHelper_Serialisation::Implementation::BeginReadingCollection<Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> > >::operator()  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_sortedvector.h:364
-//   0x00F30860  Asura_Collection_Vector<Asura_WaypointBlockerLink>::operator[]  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:166
-//   0x00F30920  Asura_Collection_Vector<Asura_WaypointBlockerLink>::operator[]  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:167
-//   0x00F30BF0  Asura_Collection_Vector<Asura_WaypointBlockerLink>::IsIndexValid  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:182
-//   0x00F309E0  Asura_Collection_Vector<Asura_WaypointBlockerLink>::GetSize  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:188
-//   0x00F32B00  Asura_Collection_Vector<Asura_WaypointBlockerLink>::GetCapacity  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:189
-//   0x00F348F0  Asura_Collection_Vector<Asura_WaypointBlockerLink>::IsEmpty  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:190
-//   0x00F337D0  Asura_Collection_Vector<Asura_WaypointBlockerLink>::IsFull  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:191
-//   0x00F31810  Asura_Collection_Vector<Asura_WaypointBlockerLink>::GetPointerToBegin  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:237
-//   0x00F31850  Asura_Collection_Vector<Asura_WaypointBlockerLink>::GetPointerToEnd  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:238
-//   0x00F341E0  Asura_Collection_Vector<Asura_WaypointBlockerLink>::GetPointerToBegin  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:240
-//   0x00F320A0  Asura_Collection_Vector<Asura_WaypointBlockerLink>::Asura_Collection_Vector<Asura_WaypointBlockerLink>  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:262
-//   0x00F30CB0  Asura_Collection_Vector<Asura_WaypointBlockerLink>::~Asura_Collection_Vector<Asura_WaypointBlockerLink>  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:310
-//   0x00F32120  Asura_Collection_Vector<Asura_WaypointBlockerLink>::operator=  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:320
-//   0x00F30D10  Asura_Collection_Vector<Asura_WaypointBlockerLink>::Reserve  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:368
-//   0x00F32220  Asura_Collection_Vector<Asura_WaypointBlockerLink>::Release  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:409
-//   0x00F30E30  Asura_Collection_Vector<Asura_WaypointBlockerLink>::GetBegin  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:423
-//   0x00F30EA0  Asura_Collection_Vector<Asura_WaypointBlockerLink>::GetEnd  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:429
-//   0x00F339B0  Asura_Collection_Vector<Asura_WaypointBlockerLink>::GetBegin  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:435
-//   0x00F33A20  Asura_Collection_Vector<Asura_WaypointBlockerLink>::BeginSaveIteration  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:447
-//   0x00F34660  Asura_Collection_Vector<Asura_WaypointBlockerLink>::InsertIndexReturningData  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:456
-//   0x00F33930  Asura_Collection_Vector<Asura_WaypointBlockerLink>::InsertIndexReturningIterator  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:509
-//   0x00F32290  Asura_Collection_Vector<Asura_WaypointBlockerLink>::Insert  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:518
-//   0x00F33820  Asura_Collection_Vector<Asura_WaypointBlockerLink>::PushBack  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:527
-//   0x00F32330  Asura_Collection_Vector<Asura_WaypointBlockerLink>::Clear  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:689
-//   0x00F323C0  Asura_Collection_Vector<Asura_WaypointBlockerLink>::Allocate  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:748
-//   0x00F324B0  Asura_Collection_Vector<Asura_WaypointBlockerLink>::Deallocate  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:771
-//   0x00F32550  Asura_Collection_Vector<Asura_WaypointBlockerLink>::ElementConstructor  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:793
-//   0x00F32600  Asura_Collection_Vector<Asura_WaypointBlockerLink>::ElementDestructor  c:\sourcecode\asura_root\asura\independent\collections\asura_collection_vector.h:811
-//   0x00F33E20  Asura_CollectionHelper_Algorithms::LowerBound<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> >  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_algorithms.h:239
-//   0x00F34000  Asura_CollectionHelper_Algorithms::LowerBound<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> >  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_algorithms.h:239
-//   0x00F32730  Asura_CollectionHelper_Algorithms::LowerBound<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> >  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_algorithms.h:296
-//   0x00F32A90  Asura_CollectionHelper_Algorithms::LowerBound<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> >  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_algorithms.h:296
-//   0x00F31520  Asura_CollectionHelper_Algorithms::LowerBound<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> > >  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_algorithms.h:305
-//   0x00F34940  Asura_CollectionHelper_Algorithms::Shift<Asura_WaypointBlockerLink *,Asura_WaypointBlockerLink>  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_algorithms.h:620
-//   0x00F33D30  Asura_CollectionHelper_Allocation::AllocateArray<Asura_WaypointBlockerLink>  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_allocation.h:51
-//   0x00F33DA0  Asura_CollectionHelper_Allocation::DeallocateArray<Asura_WaypointBlockerLink>  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_allocation.h:52
-//   0x00F34880  Asura_CollectionIterator_Factory<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> > >::Create<Asura_Collection_Vector<Asura_WaypointBlockerLink> const >  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_iteration.h:74
-//   0x00F32650  Asura_CollectionIterator_Factory<Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> > >::Create<Asura_Collection_Vector<Asura_WaypointBlockerLink>,Asura_WaypointBlockerLink>  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_iteration.h:83
-//   0x00F34800  Asura_CollectionIterator_Factory<Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> > >::Create<Asura_Collection_Vector<Asura_WaypointBlockerLink> const ,Asura_WaypointBlockerLink const >  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_iteration.h:83
-//   0x00F31E90  Asura_CollectionHelper_Serialisation::Implementation::InsertReadDataIntoCollection<Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> >,Asura_WaypointBlockerLink>::operator()  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_serialisation.h:64
-//   0x00F31EF0  Asura_CollectionHelper_Serialisation::Implementation::EndReadingCollection<Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> > >::operator()  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_serialisation.h:113
-//   0x00F31F30  Asura_CollectionHelper_Serialisation::Implementation::BeginWritingCollection<Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> > >::operator()  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_serialisation.h:127
-//   0x00F31F70  Asura_CollectionHelper_Serialisation::Implementation::EndWritingCollection<Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> > >::operator()  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_serialisation.h:141
-//   0x00F31910  Asura_CollectionHelper_Serialisation::Implementation::SerialisationPolicy<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink>::SerialisationPolicy<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink>  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_serialisation.h:168
-//   0x00F31D20  Asura_CollectionHelper_Serialisation::Implementation::SerialisationPolicy<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink>::ReadData  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_serialisation.h:171
-//   0x00F31D80  Asura_CollectionHelper_Serialisation::Implementation::SerialisationPolicy<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink>::WriteData  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_serialisation.h:177
-//   0x00F31DE0  Asura_CollectionHelper_Serialisation::Implementation::SerialisationPolicy<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink>::GetStream  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_serialisation.h:182
-//   0x00F31960  Asura_CollectionHelper_Serialisation::Implementation::ReadFromChunkStream<Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> >,Asura_WaypointBlockerLink,Asura_CollectionHelper_Serialisation::Implementation::SerialisationPolicy<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink> >::operator()  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_serialisation.h:378
-//   0x00F31BB0  Asura_CollectionHelper_Serialisation::Implementation::WriteToChunkStream<Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> >,Asura_WaypointBlockerLink,Asura_CollectionHelper_Serialisation::Implementation::SerialisationPolicy<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink> >::operator()  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_serialisation.h:444
-//   0x00F31250  Asura_CollectionHelper_Serialisation::ReadFromChunkStream<Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> > >  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_serialisation.h:492
-//   0x00F31310  Asura_CollectionHelper_Serialisation::WriteToChunkStream<Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> > >  c:\sourcecode\asura_root\asura\independent\collections\asura_collectionhelper_serialisation.h:506
-//   0x00F30640  Asura_Iterator_HashTable<Asura_Collection_HashTable<unsigned int,unsigned int,Asura_Default_Hash<unsigned int> >,unsigned int,Asura_CollectionNode_HashTable<unsigned int,unsigned int> >::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_hashtable.h:164
-//   0x00F34220  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >::operator+  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:74
-//   0x00F306E0  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >::Next  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:87
-//   0x00F30740  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:94
-//   0x00F307A0  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >::IsIterating  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:96
-//   0x00F32B40  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >::IsValid  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:98
-//   0x00F30800  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >::IsInvalid  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:99
-//   0x00F342E0  Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >::Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:155
-//   0x00F32B90  Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >::operator-  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:161
-//   0x00F34340  Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >::operator+  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:167
-//   0x00F34600  Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >::GetDataPointer  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:183
-//   0x00F34400  Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >::GetData  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:184
-//   0x00F32BF0  Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >::Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:191
-//   0x00F32C50  Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >::Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:192
-//   0x00F33BF0  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >::Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:216
-//   0x00F33A80  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >::Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:224
-//   0x00F31410  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >::Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:241
-//   0x00F31470  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >::operator=  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:249
-//   0x00F33C80  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >::operator-  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:264
-//   0x00F314D0  Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >::Increment  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:311
-//   0x00F33CD0  Asura_Iterator_RandomAccess<Asura_Collection_Vector<Asura_WaypointBlockerLink> >::operator=  c:\sourcecode\asura_root\asura\independent\collections\asura_iterator_randomaccessdata.h:330
-//   0x00F30BB0  Asura_Pair<unsigned int,unsigned int>::GetPointer2  c:\sourcecode\asura_root\asura\independent\collections\asura_pair.h:84
-//   0x00F34450  Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink>::operator()  c:\sourcecode\asura_root\asura\independent\core\asura_generalpurposefunctors.h:40
-//   0x00F34D00  Asura_Hashed_List<Asura_ServerEntity_Container>::Asura_Hashed_List<Asura_ServerEntity_Container>  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:69
-//   0x00F34E60  Asura_Hashed_List<Asura_ServerEntity_Container>::~Asura_Hashed_List<Asura_ServerEntity_Container>  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:84
-//   0x00F34FC0  Asura_Hashed_List<Asura_ServerEntity_Container>::Clear  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:100
-//   0x00F30340  Asura_Hashed_List<Asura_ServerEntity_Container>::AddToList  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:121
-//   0x00F30A20  Asura_Hashed_List<Asura_ServerEntity_Container>::RemoveFromListIfPresent  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:144
-//   0x00F304D0  Asura_Hashed_List<Asura_ServerEntity_Container>::RemoveFromList  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:186
-//   0x00F305E0  Asura_Hashed_List<Asura_ServerEntity_Physics_Constraint>::FindEntity  c:\sourcecode\asura_root\asura\independent\core\asura_hashedlist.h:222
-//   0x00F313D0  Asura_Maths::Square<float>  c:\sourcecode\asura_root\asura\independent\core\asura_maths.h:72
-//   0x00F31FB0  Asura_Maths::IsPowerOf2  c:\sourcecode\asura_root\asura\independent\core\asura_maths.h:360
-//   0x00F327A0  Asura_StaticBVH::TestAABB<Asura_AI_Navigation_System::OldFunctorWrapper<Asura_Container_ClientFunctor_GetBlockedLinks> >  c:\sourcecode\asura_root\asura\independent\core\asura_staticbvh.h:166
-//   0x00F31610  Asura_EventContextCollection::Create<Asura_EventContext_ServerEntityContainer>  c:\sourcecode\asura_root\asura\independent\core\events\asura_eventcontext.h:129
-//   0x00F31710  Asura_EventContextCollection::Create<Asura_EventContext_ServerContainerInstance_Collection>  c:\sourcecode\asura_root\asura\independent\core\events\asura_eventcontext.h:129
-//   0x00F30590  Asura_ResourceSet<Asura_Container,unsigned int,10>::GetNumResources  c:\sourcecode\asura_root\asura\independent\core\resources\asura_resourceset.h:66
-//   0x00F25760  Asura_ClientContainerInstance::GetParentCollection  c:\sourcecode\asura_root\asura\independent\entity\container\asura_clientcontainerinstance.h:418
-//   0x00F2C6F0  Asura_Container_ClientFunctor_GetBlockedLinks::Asura_Container_ClientFunctor_GetBlockedLinks  c:\sourcecode\asura_root\asura\independent\entity\container\asura_clientcontainerinstance.h:2101
-//   0x00F2C790  Asura_Container_ClientFunctor_GetBlockedLinks::Process  c:\sourcecode\asura_root\asura\independent\entity\container\asura_clientcontainerinstance.h:2105
-//   0x00F32D10  Asura_Container_ClientFunctor_GetBlockedLinks::VisitNode  c:\sourcecode\asura_root\asura\independent\entity\container\asura_clientcontainerinstance.h:2123
-//   0x00F2C860  Asura_Container_ClientFunctor_GetBlockedLinks::ProcessWaypointBlocker  c:\sourcecode\asura_root\asura\independent\entity\container\asura_clientcontainerinstance.h:2137
-//   0x00F2C9B0  Asura_Container_ClientFunctor_GetBlockedLinks::ProcessMesh  c:\sourcecode\asura_root\asura\independent\entity\container\asura_clientcontainerinstance.h:2158
-//   0x00F33240  Asura_Container_ClientFunctor_GetBlockedLinks::AddLinkToBlock  c:\sourcecode\asura_root\asura\independent\entity\container\asura_clientcontainerinstance.h:2188
-//   0x00F32E00  Asura_Container_ClientFunctor_GetBlockedLinks::VisitNode_Mesh  c:\sourcecode\asura_root\asura\independent\entity\container\asura_clientcontainerinstance.h:2205
-//   0x00F33340  Asura_Container_ClientFunctor_GetBlockedLinks::VisitNode_WaypointBlocker  c:\sourcecode\asura_root\asura\independent\entity\container\asura_clientcontainerinstance.h:2254
-//   0x00F25030  Asura_Container_PhysicsBlock_Storage::HasDynamicObjects  c:\sourcecode\asura_root\asura\independent\entity\container\asura_cliententity_container.h:111
-//   0x00F2F610  Asura_Container_PhysicsBlock_Storage::GetPhysicsBlockCollection  c:\sourcecode\asura_root\asura\independent\entity\container\asura_cliententity_container.h:113
-//   0x00F25080  Asura_ClientEntity_Container::GetPhysicsBlockStorage  c:\sourcecode\asura_root\asura\independent\entity\container\asura_cliententity_container.h:394
-//   0x00F2A6F0  Asura_ClientEntity_Container::GetPhysicsBlockStorage  c:\sourcecode\asura_root\asura\independent\entity\container\asura_cliententity_container.h:395
-//   0x00F2F970  Asura_ClientEntity_Container::GetInterface  c:\sourcecode\asura_root\asura\independent\entity\container\asura_cliententity_container.h:414
-//   0x00F250C0  Asura_Container_ClientFunctor_FindDamageableMeshes::Asura_Container_ClientFunctor_FindDamageableMeshes  c:\sourcecode\asura_root\asura\independent\entity\container\asura_cliententity_container.h:672
-//   0x00F25160  Asura_Container_ClientFunctor_FindDamageableMeshes::GetNumOutput  c:\sourcecode\asura_root\asura\independent\entity\container\asura_cliententity_container.h:675
-//   0x00F251A0  Asura_Container_ClientFunctor_FindDamageableMeshes::GetOutput  c:\sourcecode\asura_root\asura\independent\entity\container\asura_cliententity_container.h:679
-//   0x00F252A0  Asura_Container_ClientFunctor_FindDamageableMeshes::Process  c:\sourcecode\asura_root\asura\independent\entity\container\asura_cliententity_container.h:694
-//   0x00F25310  Asura_Container_ClientFunctor_FindDamageableMeshes::GetTraversalFlags  c:\sourcecode\asura_root\asura\independent\entity\container\asura_cliententity_container.h:702
-//   0x00F25370  Asura_Container_ClientFunctor_FindDamageableMeshes::ProcessMesh  c:\sourcecode\asura_root\asura\independent\entity\container\asura_cliententity_container.h:708
-//   0x00F271A0  Asura_Container_Health::GetEnergyAbsorption  c:\sourcecode\asura_root\asura\independent\entity\container\asura_container.h:1223
-//   0x00F239D0  Asura_Container_Velocity::Asura_Container_Velocity  c:\sourcecode\asura_root\asura\independent\entity\container\asura_container_messages.h:104
-//   0x00F29D60  Asura_Container_Create_Stream::Asura_Container_Create_Stream  c:\sourcecode\asura_root\asura\independent\entity\container\asura_container_messages.h:211
-//   0x00F29900  Asura_Container_Create_Stream::GetNumWritten  c:\sourcecode\asura_root\asura\independent\entity\container\asura_container_messages.h:219
-//   0x00F29940  Asura_Container_Create_Stream::ResetNumWritten  c:\sourcecode\asura_root\asura\independent\entity\container\asura_container_messages.h:221
-//   0x00F2AAC0  Asura_Container_System::GetSet  c:\sourcecode\asura_root\asura\independent\entity\container\asura_container_system.h:260
-//   0x00F23130  Asura_Container_System::GetEnableHeartbeats  c:\sourcecode\asura_root\asura\independent\entity\container\asura_container_system.h:308
-//   0x00F2FF20  Asura_Container_System::GetServerEntityDebugRenderGuid  c:\sourcecode\asura_root\asura\independent\entity\container\asura_container_system.h:314
-//   0x00F2FC40  Asura_EventContext_ServerContainerInstance::SetInstance  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containereventcontext.h:268
-//   0x00F34BE0  Asura_ContainerRegisterServerEntity<Asura_ServerEntity_Container>::Asura_ContainerRegisterServerEntity<Asura_ServerEntity_Container>  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerregistry.h:159
-//   0x00F34C50  Asura_ContainerRegisterServerEntity<Asura_ServerEntity_Container>::Create  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerregistry.h:164
-//   0x00F26560  Asura_Container_OverrideFlags::GetFlagMask  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerstate.h:406
-//   0x00F265B0  Asura_Container_OverrideFlags::GetStickyMask  c:\sourcecode\asura_root\asura\independent\entity\container\asura_containerstate.h:407
-//   0x00F27F50  Asura_Container_ServerFunctor_NonConst::Asura_Container_ServerFunctor_NonConst  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:68
-//   0x00F2D350  Asura_ServerContainerInstance::GetBaseContainer  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:140
-//   0x00F27E10  Asura_ServerContainerInstance::Traverse  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:249
-//   0x00F27210  Asura_ServerContainerInstance_Collection::SetInputStateOverrideStickyFlag  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:368
-//   0x00F282B0  Asura_ServerContainerInstance_Collection::ResetInputStateOverride  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:369
-//   0x00F265F0  Asura_ServerContainerInstance_Collection::GetInputStateOverrideFlags  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:370
-//   0x00F28310  Asura_ServerContainerInstance_Collection::HasInputStateOverrides  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:371
-//   0x00F27270  Asura_ServerContainerInstance_Health::GetHealth  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:482
-//   0x00F2E080  Asura_ServerContainerInstance_Mesh::SetCurrentAnimTimer  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:563
-//   0x00F22E10  Asura_ServerContainerInstance_Interface::SetEventContext  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:732
-//   0x00F22E60  Asura_ServerContainerInstance_Interface::SetServerEntity  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:736
-//   0x00F2E230  Asura_ServerContainerInstance_Interface::HasConstraints  c:\sourcecode\asura_root\asura\independent\entity\container\asura_servercontainerinstance.h:743
-//   0x00F272B0  Asura_Container_ApplyDamageOutput::Reset  c:\sourcecode\asura_root\asura\independent\entity\container\asura_serverentity_container.h:50
-//   0x00F27350  Asura_Container_ApplyDamageInput::GetDamage  c:\sourcecode\asura_root\asura\independent\entity\container\asura_serverentity_container.h:89
-//   0x00F27390  Asura_Container_ApplyDamageInput::GetPosition  c:\sourcecode\asura_root\asura\independent\entity\container\asura_serverentity_container.h:91
-//   0x00F2ACF0  Asura_Container_ConstraintList::Asura_Container_ConstraintList  c:\sourcecode\asura_root\asura\independent\entity\container\asura_serverentity_container.h:116
-//   0x00F2C560  Asura_WaypointBlockerLink::Asura_WaypointBlockerLink  c:\sourcecode\asura_root\asura\independent\entity\container\asura_serverentity_container.h:133
-//   0x00F344B0  Asura_WaypointBlockerLink::operator<  c:\sourcecode\asura_root\asura\independent\entity\container\asura_serverentity_container.h:139
-//   0x00F2C5C0  Asura_WaypointBlockerLink::operator==  c:\sourcecode\asura_root\asura\independent\entity\container\asura_serverentity_container.h:150
-//   0x00F22EB0  Asura_ServerEntity_Container::CanBeSavedToChunk  c:\sourcecode\asura_root\asura\independent\entity\container\asura_serverentity_container.h:195
-//   0x00F22EF0  Asura_ServerEntity_Container::GetHasCreateMessage  c:\sourcecode\asura_root\asura\independent\entity\container\asura_serverentity_container.h:204
-//   0x00F24340  Asura_ServerEntity_Container::GetBrain  c:\sourcecode\asura_root\asura\independent\entity\container\asura_serverentity_container.h:364
-//   0x00F22F30  Asura_ServerEntity_Container::BlockLinkForInstanceProjectFlags  c:\sourcecode\asura_root\asura\independent\entity\container\asura_serverentity_container.h:388
-//   0x00F22F70  Asura_ServerEntity_Container::GetNumBytesForProjectCreateMessageData  c:\sourcecode\asura_root\asura\independent\entity\container\asura_serverentity_container.h:394
-//   0x00F22FB0  Asura_ServerEntity_Container::FillProjectCreateMessageData  c:\sourcecode\asura_root\asura\independent\entity\container\asura_serverentity_container.h:398
-//   0x00F2BB70  Asura_ServerEntity_Container::SetBrainInterface  c:\sourcecode\asura_root\asura\independent\entity\container\asura_serverentity_container.h:453
-//   0x00F2BBC0  Asura_ServerEntity_Container::GetBrainInterface  c:\sourcecode\asura_root\asura\independent\entity\container\asura_serverentity_container.h:454
-//   0x00F2D170  Asura_ServerEntity_Container::HasBlockedLinks  c:\sourcecode\asura_root\asura\independent\entity\container\asura_serverentity_container.h:458
-//   0x00F22FF0  Asura_ServerEntity_Container::ApplyDamageFromMsg  c:\sourcecode\asura_root\asura\independent\entity\container\asura_serverentity_container.h:473
-//   0x00F230F0  Asura_ServerEntity_Container::PreStateChange  c:\sourcecode\asura_root\asura\independent\entity\container\asura_serverentity_container.h:493
-//   0x00F2AE60  Asura_ServerEntity_Physics_Constraint::FindEntity  c:\sourcecode\asura_root\asura\independent\entity\intangible\asura_serverentity_physics_constraint.h:224
-//   0x00F25860  ApplyForceMsg_ImpulseData::GetDamageAtNearRange  c:\sourcecode\asura_root\asura\independent\entity\physicalobject\asura_applyforce_messages.h:35
-//   0x00F24C10  Asura_Message_Container_ChangeState::GetStateHash  c:\sourcecode\asura_root\asura\independent\entity\staticmessages\container\asura_message_container_changestate.h:67
-//   0x00F24C50  Asura_Message_Container_ChangeStateExtended::GetInputIndex  c:\sourcecode\asura_root\asura\independent\entity\staticmessages\container\asura_message_container_changestateextended.h:67
-//   0x00F24C90  Asura_Message_Container_ChangeStateExtended::GetStateHashID  c:\sourcecode\asura_root\asura\independent\entity\staticmessages\container\asura_message_container_changestateextended.h:70
-//   0x00F24CD0  Asura_Message_Container_ChangeStateMultipleInputs::GetStateHashes  c:\sourcecode\asura_root\asura\independent\entity\staticmessages\container\asura_message_container_changestatemultipleinputs.h:65
-//   0x00F2E7D0  _mm_asura_loadu3_ps  c:\sourcecode\asura_root\asura\pc\core\asura_pc_vectormaths.h:99
-//   0x00F30C40  Asura_Maths::Max<unsigned int>  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:57
-//   0x00F34B70  Asura_Maths::Max<unsigned short>  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:57
-//   0x00F315A0  Asura_Maths::Min<unsigned int>  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:63
-//   0x00F32000  Asura_Maths::GetCeilPow2  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:166
-//   0x00F25E00  Asura_Maths::SinCos  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:218
-//   0x00F25D80  Asura_Maths::SinCos2  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:242
-//   0x00F256C0  Asura_Maths::Sqrt  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:249
-//   0x018C5250  `dynamic initializer for 'fONE_OVER_SQRT_2''  c:\sourcecode\asura_root\asura\pc\core\asura_platformmaths.h:1347
-//   0x00F23170  Asura_ServerEntity_Container::`scalar deleting destructor'  (no line entries)
-//   0x00F23370  Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> >::~Asura_Collection_SortedVector<Asura_WaypointBlockerLink,Asura_WaypointBlockerLink,Asura_GeneralPurposeFunctors::LessThan<Asura_WaypointBlockerLink> >  (no line entries)
-//   0x00F233D0  Asura_Container_ConstraintList::`scalar deleting destructor'  (no line entries)
-//   0x00F23440  Asura_Container_ConstraintList::~Asura_Container_ConstraintList  (no line entries)
-//   0x00F257A0  Asura_Container_ClientFunctor_FindDamageableMeshes::`scalar deleting destructor'  (no line entries)
-//   0x00F25810  Asura_Container_ClientFunctor_FindDamageableMeshes::~Asura_Container_ClientFunctor_FindDamageableMeshes  (no line entries)
-//   0x00F27930  Asura_Container_ServerFunctor_ForcedOffCounter::`scalar deleting destructor'  (no line entries)
-//   0x00F279A0  Asura_Container_ServerFunctor_ForcedOffCounter::~Asura_Container_ServerFunctor_ForcedOffCounter  (no line entries)
-//   0x00F27FB0  Asura_Container_ServerFunctor_NonConst::`scalar deleting destructor'  (no line entries)
-//   0x00F28020  Asura_Container_ServerFunctor_NonConst::~Asura_Container_ServerFunctor_NonConst  (no line entries)
-//   0x00F28370  Asura_Container_ServerFunctor_RestoreHealth::`scalar deleting destructor'  (no line entries)
-//   0x00F283E0  Asura_Container_ServerFunctor_RestoreHealth::~Asura_Container_ServerFunctor_RestoreHealth  (no line entries)
-//   0x00F287E0  Asura_Container_ServerFunctor_IsDamageable::`scalar deleting destructor'  (no line entries)
-//   0x00F28850  Asura_Container_ServerFunctor_IsDamageable::~Asura_Container_ServerFunctor_IsDamageable  (no line entries)
-//   0x00F2CB80  Asura_Container_ClientFunctor_GetBlockedLinks::`scalar deleting destructor'  (no line entries)
-//   0x00F2CBF0  Asura_Container_ClientFunctor_GetBlockedLinks::~Asura_Container_ClientFunctor_GetBlockedLinks  (no line entries)
-//   0x00F2D390  Asura_Container_ServerFunctor_BlockLinkByActiveStatus::`scalar deleting destructor'  (no line entries)
-//   0x00F2D400  Asura_Container_ServerFunctor_BlockLinkByActiveStatus::~Asura_Container_ServerFunctor_BlockLinkByActiveStatus  (no line entries)
-//   0x00F2E0D0  Asura_Container_ServerFunctor_UpdateStoredAnimTimers::`scalar deleting destructor'  (no line entries)
-//   0x00F2E440  Asura_Container_ServerFunctor_UpdateStoredConstraintData::`scalar deleting destructor'  (no line entries)
-//   0x00F2E4B0  Asura_Container_ServerFunctor_UpdateStoredConstraintData::~Asura_Container_ServerFunctor_UpdateStoredConstraintData  (no line entries)
-//   0x018FEC70  `dynamic atexit destructor for 'Asura_ServerEntity_Container::s_xList''  (no line entries)
-#endif
