@@ -22,24 +22,28 @@ public:
     virtual bool Activate();
     virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos);
 private:
-    Axon_Project_Brain &GetProjectBrain() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01485760
+    Axon_Project_Brain &GetProjectBrain() const { return static_cast<Axon_Project_Brain &>(GetBrain()); }
     bool DoChangeWeapon() const;
     /* 0x003C */ int m_iChangeWeaponToType;
     static const unsigned int uCURRENT_CHUNK_VERSION = 0;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x01485760
-inline Axon_Project_Brain &Sniper2_Behaviour_BTA_ChangeWeapon::GetProjectBrain() const { return static_cast<Axon_Project_Brain &>(GetBrain()); }

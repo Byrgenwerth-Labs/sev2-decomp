@@ -21,7 +21,44 @@ protected:
     virtual bool Activate();
     virtual void Deactivate();
     bool CalculateTacticalRoute();
-    Axon_Project_Brain &GetProjectBrain();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01486B30
+    Axon_Project_Brain &GetProjectBrain() { return m_xProjectBrain; }
 private:
     /* 0x003C */ Axon_Project_Brain &m_xProjectBrain;
     /* 0x0040 */ Asura_Vector_3 m_xDestinationPos;
@@ -29,33 +66,3 @@ private:
     /* 0x0058 */ RouteType m_eRouteType;
     static const unsigned int uCURRENT_CHUNK_VERSION = 1;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x01486B30
-inline Axon_Project_Brain &Sniper2_Behaviour_BTA_CreateTacticalRoute::GetProjectBrain() { return m_xProjectBrain; }
