@@ -9,9 +9,8 @@
 #include "Debugging/Asura_LogFile.h"
 #include "Rendering/Asura_Colour.h"
 #include "Rendering/Asura_Primitive_Render.h"
+#include "Physics/Asura_Physics.h"
 #include "Rendering/Asura_Viewport.h"
-
-
 
 
 
@@ -138,6 +137,7 @@ bool Asura_AnimationController_Animation::InitialiseAnimation()
 
     return true;
 }
+
 
 
 
@@ -1583,8 +1583,8 @@ int Asura_AnimationController_Animation::GetFlagsForLastFrame() const
                     iResult |= iIntervalFlag;
 
             }
-
-        } else if (bReversed) {
+        }
+        else if (bReversed) {
 
 
             for (int i = 0; i < m_pxAnimation->NumberOfAnimationFlags; ++i, ++pxInterval) {
@@ -1625,8 +1625,8 @@ int Asura_AnimationController_Animation::GetFlagsForLastFrame() const
                     }
                 }
             }
-
-        } else {
+        }
+        else {
 
 
             for (int i = 0; i < m_pxAnimation->NumberOfAnimationFlags; ++i, ++pxInterval) {
@@ -1683,181 +1683,181 @@ int Asura_AnimationController_Animation::GetFlagsForLastFrame() const
 
 
 
+// match: 0x00BB0C90
+void Asura_AnimationController_Animation::PlaySoundsForLastFrame() const
+{
 
+    if (m_pxAnimation && GetCanPlaySounds()) {
 
 
+        Asura_Vector_3 xBoneZeroPos;
+        if (!m_pxAsuraAnimation->GetBoneLocation(0, &xBoneZeroPos, NULL, true)) {
 
 
+            xBoneZeroPos = m_pxAsuraAnimation->GetPosition();
+        }
 
+        const Asura_Animation_Sound *pxSound = m_pxAnimation->m_pxAnimationSounds;
 
 
 
 
 
+        const bool bPlayInstantSounds = (m_fOldAnimPlayed != m_fAnimPlayed);
 
 
 
+        const bool bPlayLoopingSounds = IsPlaying();
 
+        if (IsReversed()) {
 
 
+            const float fStartAnimPlayed = 1.0f - m_fParametricStartTime;
+            const float fEndAnimPlayed = 1.0f - m_fParametricEndTime;
 
 
+            for (int i = 0; i < m_pxAnimation->m_iNumberOfAnimationSounds; ++i, ++pxSound) {
 
+                if (!(pxSound->m_uFlags & 4)) { continue; }
+                const int iSoundID = pxSound->m_iAnimSoundID;
 
 
+                if (pxSound->m_fStartTime != pxSound->m_fEndTime) {
 
+                    if (bPlayLoopingSounds) {
 
 
+                        if (m_fAnimPlayed >= pxSound->m_fStartTime && pxSound->m_fEndTime >= m_fAnimPlayed) {
 
+                            Asura_Vector_3 xSoundPos(xBoneZeroPos);
+                            if (pxSound->m_uMarkerPoint) {
 
+                                m_pxAsuraAnimation->GetCachedMarkerLocationFromHash(pxSound->m_uMarkerPoint, &xSoundPos, NULL, true, -1);
+                            }
 
+                            m_pxAsuraAnimation->PlayLoopedSound(iSoundID, *m_pxAnimation, pxSound->m_uFlags);
+                        }
+                    }
 
+                } else {
 
+                    if (bPlayInstantSounds) {
 
+                        const float fTime = pxSound->m_fStartTime;
 
 
+                        if (m_fAnimPlayed > m_fOldAnimPlayed) {
 
 
 
+                            if ((m_fOldAnimPlayed >= fTime && fTime >= fEndAnimPlayed) || (fStartAnimPlayed >= fTime && fTime > m_fAnimPlayed)) {
 
+                                Asura_Vector_3 xSoundPos(xBoneZeroPos);
+                                if (pxSound->m_uMarkerPoint) {
 
+                                    m_pxAsuraAnimation->GetCachedMarkerLocationFromHash(pxSound->m_uMarkerPoint, &xSoundPos, NULL, true, -1);
+                                }
 
+                                m_pxAsuraAnimation->PlaySound(iSoundID, *m_pxAnimation, xSoundPos, pxSound->m_uFlags);
+                            }
 
 
+                        } else {
 
 
 
 
 
 
+                            if ((fTime > m_fAnimPlayed && m_fOldAnimPlayed >= fTime) || (fTime == m_fAnimPlayed && fTime == fEndAnimPlayed && !IsLooped())) {
 
+                                Asura_Vector_3 xSoundPos(xBoneZeroPos);
+                                if (pxSound->m_uMarkerPoint) {
 
+                                    m_pxAsuraAnimation->GetCachedMarkerLocationFromHash(pxSound->m_uMarkerPoint, &xSoundPos, NULL, true, -1);
+                                }
 
+                                m_pxAsuraAnimation->PlaySound(iSoundID, *m_pxAnimation, xSoundPos, pxSound->m_uFlags);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        else {
 
 
+            for (int i = 0; i < m_pxAnimation->m_iNumberOfAnimationSounds; ++i, ++pxSound) {
 
+                if (!(pxSound->m_uFlags & 2)) { continue; }
 
+                const int iSoundID = pxSound->m_iAnimSoundID;
 
 
+                if (pxSound->m_fStartTime != pxSound->m_fEndTime) {
 
+                    if (bPlayLoopingSounds) {
 
 
+                        if (m_fAnimPlayed >= pxSound->m_fStartTime && pxSound->m_fEndTime >= m_fAnimPlayed) {
 
+                            Asura_Vector_3 xSoundPos(xBoneZeroPos);
+                            if (pxSound->m_uMarkerPoint) {
 
+                                m_pxAsuraAnimation->GetCachedMarkerLocationFromHash(pxSound->m_uMarkerPoint, &xSoundPos, NULL, true, -1);
+                            }
 
+                            m_pxAsuraAnimation->PlayLoopedSound(iSoundID, *m_pxAnimation, pxSound->m_uFlags);
+                        }
+                    }
 
+                } else {
 
+                    if (bPlayInstantSounds) {
 
+                        const float fTime = pxSound->m_fStartTime;
 
 
+                        if (m_fOldAnimPlayed > m_fAnimPlayed) {
 
 
 
+                            if ((fTime >= m_fOldAnimPlayed && m_fParametricEndTime >= fTime) || (fTime >= m_fParametricStartTime && m_fAnimPlayed > fTime)) {
 
+                                Asura_Vector_3 xSoundPos(xBoneZeroPos);
+                                if (pxSound->m_uMarkerPoint) {
 
+                                    m_pxAsuraAnimation->GetCachedMarkerLocationFromHash(pxSound->m_uMarkerPoint, &xSoundPos, NULL, true, -1);
+                                }
 
+                                m_pxAsuraAnimation->PlaySound(iSoundID, *m_pxAnimation, xSoundPos, pxSound->m_uFlags);
+                            }
 
+                        } else {
 
 
 
 
 
 
+                            if ((fTime >= m_fOldAnimPlayed && m_fAnimPlayed > fTime) || (fTime == m_fAnimPlayed && fTime == m_fParametricEndTime && !IsLooped())) {
 
 
+                                Asura_Vector_3 xSoundPos(xBoneZeroPos);
+                                if (pxSound->m_uMarkerPoint) {
 
+                                    m_pxAsuraAnimation->GetCachedMarkerLocationFromHash(pxSound->m_uMarkerPoint, &xSoundPos, NULL, true, -1);
+                                }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+                                m_pxAsuraAnimation->PlaySound(iSoundID, *m_pxAnimation, xSoundPos, pxSound->m_uFlags);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
 
 
