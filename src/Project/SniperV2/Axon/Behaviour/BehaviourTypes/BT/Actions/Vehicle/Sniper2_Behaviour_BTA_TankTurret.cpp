@@ -21,10 +21,10 @@
 #include "Entity/Sniper2_Messages.h"
 #include "Entity/SNIPER2_ENTITY_EVENT.h"
 #include "Rendering/Asura_Font_System.h"
+#include "Behaviour/Sniper2_BehaviourParam_Types.h"
 
-
-
-
+// data: 0x01A32884
+static float dbg_fAimTimeout = 3.0f;
 
 
 
@@ -47,7 +47,7 @@
 // match: 0x014A27F0
 // Sniper2_Behaviour_BTA_TankTurret::Sniper2_Behaviour_BTA_TankTurret
 Sniper2_Behaviour_BTA_TankTurret::Sniper2_Behaviour_BTA_TankTurret(Sniper2_Brain_Vehicle &xBrain)
-    : PARENT(1022u, xBrain), m_xVehicleBrain(xBrain), m_pxTank(NULL), m_xTankGunPos(Asura_Maths::ZeroVector3), m_xTankGunForward(Asura_Maths::ZeroVector3), m_xTankGunUp(Asura_Maths::ZeroVector3), m_xTurretPivotPos(Asura_Maths::ZeroVector3), m_xTurretPivotForward(Asura_Maths::ZeroVector3), m_xTurretPivotLeft(Asura_Maths::ZeroVector3), m_xAimFor(Asura_Maths::ZeroVector3), m_fTime(0.0f), m_bOnlyFireOnMessage(false), m_bShouldAim(false), m_bEventFired(false)
+    : PARENT(SNIPER2_BEHAVIOUR_TYPE_BTA_TANKTURRET, xBrain), m_xVehicleBrain(xBrain), m_pxTank(NULL), m_xTankGunPos(Asura_Maths::ZeroVector3), m_xTankGunForward(Asura_Maths::ZeroVector3), m_xTankGunUp(Asura_Maths::ZeroVector3), m_xTurretPivotPos(Asura_Maths::ZeroVector3), m_xTurretPivotForward(Asura_Maths::ZeroVector3), m_xTurretPivotLeft(Asura_Maths::ZeroVector3), m_xAimFor(Asura_Maths::ZeroVector3), m_fTime(0.0f), m_bOnlyFireOnMessage(false), m_bShouldAim(false), m_bEventFired(false)
 {
 
 }
@@ -62,7 +62,7 @@ bool Sniper2_Behaviour_BTA_TankTurret::Activate()
 
     const Axon_BehaviourParams &xParams = GetParams();
 
-    if (xParams.IsBaseOrDerivativeOf(1022u)) {
+    if (xParams.IsBaseOrDerivativeOf(SNIPER2_BP_TYPE_BTA_TANKTURRET)) {
 
         const Sniper2_BehaviourParams_BTA_TankTurret &xTTParams = static_cast<const Sniper2_BehaviourParams_BTA_TankTurret &>(xParams);
 
@@ -90,7 +90,7 @@ bool Sniper2_Behaviour_BTA_TankTurret::Activate()
 // match: 0x014A2CB0
 bool Sniper2_Behaviour_BTA_TankTurret::IsBaseOrDerivativeOf(const unsigned int uBehaviourType) const
 {
-    return (uBehaviourType == 1022u) ? true : Axon_Behaviour_BTA_Base::IsBaseOrDerivativeOf(uBehaviourType);
+    return (uBehaviourType == SNIPER2_BEHAVIOUR_TYPE_BTA_TANKTURRET) ? true : PARENT::IsBaseOrDerivativeOf(uBehaviourType);
 }
 
 // match: 0x014A2D30
@@ -106,7 +106,7 @@ void Sniper2_Behaviour_BTA_TankTurret::ReadFromChunkStream(Asura_Chunk_Stream &x
         return;
     }
 
-    Axon_Behaviour_BTA_Base::ReadFromChunkStream(xStream);
+    PARENT::ReadFromChunkStream(xStream);
 
     if (uVersion == 2) {
 
@@ -126,7 +126,7 @@ void Sniper2_Behaviour_BTA_TankTurret::WriteToChunkStream(Asura_Chunk_Stream &xS
 {
     xStream << uCURRENT_CHUNK_VERSION;
 
-    Axon_Behaviour_BTA_Base::WriteToChunkStream(xStream);
+    PARENT::WriteToChunkStream(xStream);
 
     xStream << m_bOnlyFireOnMessage;
 
@@ -232,7 +232,7 @@ bool Sniper2_Behaviour_BTA_TankTurret::HandleMessage(const Asura_Message *pxMess
     }
     default:
 
-    return Axon_Behaviour::HandleMessage(pxMessage);
+        return Axon_Behaviour::HandleMessage(pxMessage);
     }
 
 }
@@ -463,13 +463,13 @@ void Sniper2_Behaviour_BTA_TankTurret::AimAtTarget()
         Asura_Vector_3 xTempCannonForwards(m_xTurretPivotForward);
         xTempCannonForwards.y = 0.0f;
         xDirToAimPoint.y = 0.0f;
-        float fCosOfAngleToAimTo;
+
 
         xTempCannonForwards.Normalise();
         xDirToAimPoint.Normalise();
 
 
-        fCosOfAngleToAimTo = xTempCannonForwards * xDirToAimPoint;
+        float fCosOfAngleToAimTo = xTempCannonForwards * xDirToAimPoint;
 
 
         m_fTime = Asura_Maths::ArcCosine(fCosOfAngleToAimTo) / Asura_Maths::Deg180;
@@ -500,7 +500,7 @@ void Sniper2_Behaviour_BTA_TankTurret::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 
 
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 2u, "A: Tank Turret");
-    xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
+    xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 
     Asura_DebugLineRender::AddArrow(m_xTankGunPos, m_xTankGunPos + m_xTankGunForward * 10.0f, 0xFFFFFF00, 0.125f, 0.0f);
     Asura_DebugLineRender::AddArrow(m_xTurretPivotPos, m_xTurretPivotPos + m_xTurretPivotForward * 10.0f, 0xFFFF00FF, 0.125f, 0.0f);

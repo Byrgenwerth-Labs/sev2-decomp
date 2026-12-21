@@ -72,9 +72,9 @@ void Axon_Behaviour_BTA_PlayMove::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
     else {
 
         if (uVersion == 1) {
-            bool bReadMoveMsg;
+
             xStream >> m_uMoveHashID;
-            bReadMoveMsg = false;
+            bool bReadMoveMsg = false;
             xStream >> bReadMoveMsg;
             if (bReadMoveMsg) {
 
@@ -89,9 +89,9 @@ void Axon_Behaviour_BTA_PlayMove::ReadFromChunkStream(Asura_Chunk_Stream &xStrea
             }
         }
         else if (uVersion == 2 || uVersion == 3) {
-            bool bReadMoveMsg;
+
             xStream >> m_uMoveHashID;
-            bReadMoveMsg = false;
+            bool bReadMoveMsg = false;
             xStream >> bReadMoveMsg;
             if (bReadMoveMsg) {
 
@@ -124,28 +124,28 @@ void Axon_Behaviour_BTA_PlayMove::WriteToChunkStream(Asura_Chunk_Stream &xStream
     xStream << uCURRENT_CHUNK_VERSION;
 
     PARENT::WriteToChunkStream(xStream);
-    Axon_Move_DescNode *pxMoveDescNode;
+
 
     xStream << m_uMoveHashID;
-    pxMoveDescNode = Axon_System::GetMoveRegistry()->GetMoveDescNodeByHash(m_uMoveHashID);
+    Axon_Move_DescNode *pxMoveDescNode = Axon_System::GetMoveRegistry()->GetMoveDescNodeByHash(m_uMoveHashID);
     if (m_pxMoveMsg != NULL && pxMoveDescNode != NULL) {
-        unsigned int uMsgSize;
+
         xStream << true;
-        uMsgSize = pxMoveDescNode->GetSizeOfChunkData(m_pxMoveMsg);
+        unsigned int uMsgSize = pxMoveDescNode->GetSizeOfChunkData(m_pxMoveMsg);
         xStream << uMsgSize;
         pxMoveDescNode->WriteToChunkStream(m_pxMoveMsg, xStream);
-
-        return;
     }
-    xStream << false;
+    else {
 
+        xStream << false;
+    }
 }
 // match: 0x0181F3E0
 void Axon_Behaviour_BTA_PlayMove::HandleParams(const Axon_BehaviourParams *pxParams)
 {
     Axon_Behaviour_BT_Base::HandleParams(pxParams);
 
-    if (pxParams->IsBaseOrDerivativeOf(AXON_BEHAVIOUR_TYPE_BTA_PLAY_MOVE)) {
+    if (pxParams->IsBaseOrDerivativeOf(AXON_BP_TYPE_BTA_PLAY_MOVE)) {
 
         const Axon_BehaviourParams_BTA_PlayMove *pxPAParams = static_cast<const Axon_BehaviourParams_BTA_PlayMove *>(pxParams);
         m_uMoveHashID = pxPAParams->m_uMoveHashID;
@@ -200,7 +200,7 @@ void Axon_Behaviour_BTA_PlayMove::RenderDebugInfo(Asura_Vector_2 &xTextPos)
 
 
     Asura_Font_System::Print(xTextPos.x, xTextPos.y, 0.5f, GetDebugTextColour(), 0x1002u, "A: %s: 0x%x", GetParams().GetName(), m_uMoveHashID);
-    xTextPos.y = Asura_Font_System::GetFontHeight() * 0.5f + xTextPos.y;
+    xTextPos.y += Asura_Font_System::GetFontHeight() * 0.5f;
 }
 
 // match: 0x0181F720
@@ -253,7 +253,7 @@ bool Axon_Behaviour_BTA_PlayMove::CanTerminate() const
 bool Axon_Behaviour_BTA_PlayMove::GetCanBeInterrupted(bool &bCanBeInterrupted) const
 {
     const Axon_BehaviourParams &xParams = GetParams();
-    if (xParams.IsBaseOrDerivativeOf(AXON_BEHAVIOUR_TYPE_BTA_PLAY_MOVE)) {
+    if (xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTA_PLAY_MOVE)) {
 
         const Axon_BehaviourParams_BTA_PlayMove &xPMParams = static_cast<const Axon_BehaviourParams_BTA_PlayMove &>(xParams);
         bCanBeInterrupted = xPMParams.m_xCanBeInterrupted;
