@@ -118,7 +118,7 @@ public:
     const Asura_Vector_3 &GetPosition() const;
     const Asura_Vector_3 &GetPosition(unsigned int uUniqueID) const;
     bool GetPosition(unsigned int uUniqueID, Asura_Vector_3 &xPosition) const;
-    const Asura_Quat &GetOrientationQuat() const;
+
     Asura_Quat GetOrientationQuat(unsigned int uUniqueID) const;
     void TeleportTo(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrient, bool bInformClients);
     void SetPendingVelocity(const Asura_Vector_3 &xLinVelocity, const Asura_Vector_3 &xAngVelocity);
@@ -216,6 +216,9 @@ protected:
     virtual void EnumerateProperties(Asura_Ent_Prop_Enumerator &xEnumerator) const;
     virtual void PreStateChange(); // vtable +0xA4
     virtual void PostStateChange(); // vtable +0xA8
+public:
+    const Asura_Quat &GetOrientationQuat() const { return m_xOriQuat; }
+protected:
     void SendOnDestructionMessages();
     void SendOnHealthPercentMessages(float fOldHealthPercent, float fNewHealthPercent);
     void CreateInstance(bool bCallChangeState);
@@ -344,3 +347,94 @@ protected:
     void ProcessConstraint(const Asura_ServerContainerInstance_BaseConstraint *pxServerInstance);
     /* 0x0008 */ const Asura_ClientEntity_Container *m_pxClient;
 };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline bool Asura_ServerEntity_Container::IsExternallyControlled() const { return m_bExternallyControlled; }
