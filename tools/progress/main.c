@@ -369,6 +369,37 @@ static int cmd_status(int argc, char **argv) {
         }
     }
 
+    /* The README's banner (docs/readme/banner-*.svg, beside the README): its figures, when it has them. */
+    if (readme_path) {
+        StatusBannerFigure figures[2];
+        status_banner_figures(&rep, figures);
+        char *rdir = path_dirname(readme_path);
+        const char *themes[2] = {"dark", "light"};
+        for (int t = 0; t < 2; t++) {
+            char *name = xprintf("banner-%s.svg", themes[t]);
+            char *readme_dir = path_join(rdir, "docs\\readme");
+            char *path = path_join(readme_dir, name);
+            u8 *bdata = NULL;
+            size_t bsize = 0;
+            if (fs_is_file(path) && fs_read(path, &bdata, &bsize)) {
+                char *before = xprintf("%.*s", (int)bsize, (const char *)bdata);
+                StrBuf after = {0};
+                status_fill_banner(before, figures, 2, &after);
+                if (strcmp(before, sb_cstr(&after)) != 0) {
+                    if (!fs_write_atomic(path, after.data, after.len)) fprintf(stderr, "status: %s\n", err_msg());
+                    else printf("status: %s: %s functions, %s of the code matched\n", path, figures[0].text, figures[1].text);
+                }
+                sb_free(&after);
+                free(before);
+                free(bdata);
+            }
+            free(path);
+            free(readme_dir);
+            free(name);
+        }
+        free(rdir);
+    }
+
     double fpct = rep.total.total_functions
                       ? 100.0 * (double)rep.total.matched_functions / (double)rep.total.total_functions
                       : 0.0;

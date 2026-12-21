@@ -978,6 +978,99 @@ void status_render_readme_block(const StatusReport *r, const char *img_rel, cons
               (unsigned long long)bytes_to_kb(r->total.total_code), eol);
 }
 
+/* ---- The README's banner -------------------------------------------------------------------------------------- */
+
+static void grouped(u64 n, char *out, size_t cap) {
+    char digits[32];
+    snprintf(digits, sizeof digits, "%llu", (unsigned long long)n);
+    size_t len = strlen(digits), o = 0;
+    for (size_t i = 0; i < len && o + 2 < cap; i++) {
+        if (i && (len - i) % 3 == 0) out[o++] = ' ';
+        out[o++] = digits[i];
+    }
+    out[o] = 0;
+}
+
+void status_banner_figures(const StatusReport *r, StatusBannerFigure out[2]) {
+    char matched[32], total[32];
+    grouped(r->total.matched_functions, matched, sizeof matched);
+    grouped(r->total.total_functions, total, sizeof total);
+    out[0].key = "functions";
+    snprintf(out[0].text, sizeof out[0].text, "%s / %s", matched, total);
+    out[0].share = pct(r->total.matched_functions, r->total.total_functions) / 100.0;
+    out[1].key = "code";
+    snprintf(out[1].text, sizeof out[1].text, "%.1f %%", pct(r->total.matched_code, r->total.total_code));
+    out[1].share = pct(r->total.matched_code, r->total.total_code) / 100.0;
+}
+
+/* The start of the value of attribute name="..." within [tag, end), or NULL. */
+static const char *attribute_at(const char *tag, const char *end, const char *name) {
+    char key[48];
+    snprintf(key, sizeof key, " %s=\"", name);
+    const char *p = strstr(tag, key);
+    return p && p < end ? p + strlen(key) : NULL;
+}
+
+static double attribute(const char *tag, const char *end, const char *name) {
+    const char *p = attribute_at(tag, end, name);
+    return p ? strtod(p, NULL) : 0.0;
+}
+
+static const StatusBannerFigure *figure_of(const char *tag, const char *end, const char *name,
+                                           const StatusBannerFigure *values, size_t n) {
+    const char *p = attribute_at(tag, end, name);
+    const char *q = p ? strchr(p, '"') : NULL;
+    if (!q || q >= end) return NULL;
+    for (size_t i = 0; i < n; i++)
+        if (strlen(values[i].key) == (size_t)(q - p) && memcmp(p, values[i].key, (size_t)(q - p)) == 0)
+            return &values[i];
+    return NULL;
+}
+
+void status_fill_banner(const char *svg, const StatusBannerFigure *values, size_t n, StrBuf *out) {
+    const char *at = svg;
+    for (;;) {
+        const char *g = strstr(at, "<g data-figure=\""), *r = strstr(at, "<rect data-bar=\"");
+        const char *next = !g ? r : !r ? g : g < r ? g : r;
+        if (!next) break;
+        const char *close = strchr(next, '>');
+        if (!close) break;
+        if (next == g) {
+            const char *end = strstr(close, "</g>");
+            if (!end) break;
+            sb_append(out, at, (size_t)(close + 1 - at));
+            const StatusBannerFigure *f = figure_of(next, close, "data-figure", values, n);
+            if (!f) {
+                sb_append(out, close + 1, (size_t)(end - close - 1));
+            } else {
+                double advance = attribute(next, close, "data-advance");
+                double x = attribute(next, close, "data-end") -
+                           ((double)strlen(f->text) * advance - attribute(next, close, "data-spacing"));
+                for (const char *c = f->text; *c; c++) {
+                    if (*c != ' ') sb_printf(out, "<use href=\"#figure-glyph-%x\" x=\"%.1f\"/>", (unsigned char)*c, x);
+                    x += advance;
+                }
+            }
+            sb_puts(out, "</g>");
+            at = end + 4;
+        } else {
+            const StatusBannerFigure *f = figure_of(next, close, "data-bar", values, n);
+            const char *w = strstr(next, " width=\"");
+            const char *we = w && w < close ? strchr(w + 8, '"') : NULL;
+            if (!f || !we || we > close) {
+                sb_append(out, at, (size_t)(close + 1 - at));
+            } else {
+                double width = attribute(next, close, "data-full") * f->share;
+                sb_append(out, at, (size_t)(w + 8 - at));
+                sb_printf(out, "%.1f", width < 6 ? 6.0 : width);
+                sb_append(out, we, (size_t)(close + 1 - we));
+            }
+            at = close + 1;
+        }
+    }
+    sb_puts(out, at);
+}
+
 bool status_rewrite_readme_text(const char *path, const char *readme_text, const StatusReport *r, const char *img_rel,
                                 StrBuf *out) {
     const char *begin = strstr(readme_text, MARKER_BEGIN);
