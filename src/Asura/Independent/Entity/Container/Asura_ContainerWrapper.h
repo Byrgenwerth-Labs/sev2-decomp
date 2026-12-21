@@ -83,36 +83,3 @@ protected:
     /* 0x0008 */ Asura_ServerContainerInstance_Interface m_xInterface;
     /* 0x0030 */ Asura_ServerContainerInstance *m_pxServerInstance;
 };
-
-// guess: Asura_Container_ClientFunctor_ChangeAnim: out-of-line functions in Asura_ContainerWrapper.cpp (6)
-// pdbx: 0x1EA96, 20 bytes, vtable 0x01961B04
-class Asura_Container_ClientFunctor_ChangeAnim : public Asura_Container_ClientFunctor_NonConst {
-public:
-    Asura_Container_ClientFunctor_ChangeAnim(unsigned int uOldSkinHash, unsigned int uNewSkinHash, unsigned int uNewAnimHash);
-    virtual ~Asura_Container_ClientFunctor_ChangeAnim();
-    virtual void Process(Asura_ClientContainerInstance *pxEntry);
-    virtual void GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const;
-protected:
-    void ProcessMesh(Asura_ClientContainerInstance_Mesh *pxEntry);
-    void CreateAnimation(Asura_ClientContainerInstance_Mesh *pxInstance, const Asura_Container_Mesh *pxMeshContainer, Asura_Animation *pxAnimation, unsigned int uAnim, float fTweenTime);
-    /* 0x0008 */ unsigned int m_uOldSkinHash;
-    /* 0x000C */ unsigned int m_uNewSkinHash;
-    /* 0x0010 */ unsigned int m_uNewAnimHash;
-};
-
-// guess: Asura_Container_ServerFunctor_FindMesh: out-of-line functions in Asura_ContainerWrapper.cpp (8)
-// pdbx: 0x1EAAA, 16 bytes, vtable 0x01961B9C
-class Asura_Container_ServerFunctor_FindMesh : public Asura_Container_ServerFunctor {
-public:
-    Asura_Container_ServerFunctor_FindMesh();
-    virtual ~Asura_Container_ServerFunctor_FindMesh();
-    virtual void Process(const Asura_ServerContainerInstance *pxEntry);
-    virtual void GetTraversalFlags(Asura_ContainerTraversalFlags &xFlags) const;
-    unsigned int GetSkinHash() const;
-    unsigned int GetAnimHash() const;
-protected:
-    void ProcessMesh(const Asura_ServerContainerInstance_Mesh *pxEntry);
-    static unsigned int GetDepth(unsigned int uUniqueID);
-    /* 0x0008 */ const Asura_Container_Mesh *m_pxBestMesh;
-    /* 0x000C */ unsigned int m_uBestDepth;
-};

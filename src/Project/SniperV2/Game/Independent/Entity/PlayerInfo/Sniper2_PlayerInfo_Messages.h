@@ -11,17 +11,17 @@ class Sniper2_Message_PlayerInfo_ClientUpdate : public Asura_Msg_ActorController
 public:
     typedef Asura_Msg_ActorController_ClientUpdate PARENT;
     // match: 0x016262C0
-    bool GetAllowToRespawn() const { return m_bAllowToRespawn != 0; }
+    bool GetAllowToRespawn() const { return m_bAllowToRespawn; }
     // match: 0x01629FF0
     void SetAllowToRespawn(bool bAllowToRespawn) { m_bAllowToRespawn = bAllowToRespawn; }
     // match: 0x01626300
-    bool GetPlayerPaused() const { return m_bPlayerPaused != 0; }
+    bool GetPlayerPaused() const { return m_bPlayerPaused; }
     // match: 0x0162A050
     void SetPlayerPaused(bool bPlayerPaused) { m_bPlayerPaused = bPlayerPaused; }
     // match: 0x0162A0B0
     void SetHasCheckpoint(bool bHasCheckpoint) { m_bHasCheckpoint = bHasCheckpoint; }
     // match: 0x01626350
-    bool GetHasCheckpoint() const { return m_bHasCheckpoint != 0; }
+    bool GetHasCheckpoint() const { return m_bHasCheckpoint; }
     static bool RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification);
     static void RegisterFields(Asura_NetMsg *pxNetMsg);
     static unsigned char GetNumFields();
