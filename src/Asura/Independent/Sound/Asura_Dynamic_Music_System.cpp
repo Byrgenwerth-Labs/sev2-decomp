@@ -282,18 +282,16 @@ void Asura_Dynamic_Music_ActiveTrack::SetTrackData(Asura_Dynamic_Music_TrackData
     m_pxTrackData = pxTrackData;
 
     ASURA_ASSERT(m_pxTrackData, "Trying to set track data with null pointer");
-    if (m_pxTrackData == NULL) {
+    if (m_pxTrackData) {
 
-        return;
-    }
-    if (m_pxTrackData->GetBarDuration() <= 0.0f) {
-        ASURA_ASSERTF(false, "Track '%s' does not have a valid bar length", pxTrackData->m_xName.GetString());
-        m_pxTrackData = NULL; return;
-    }
+        if (m_pxTrackData->GetBarDuration() == 0.0f) {
 
-    float fStartOffset = 0.0f;
+            ASURA_ASSERTF(false, "Track '%s' does not have a valid bar length", pxTrackData->m_xName.GetString());
+            m_pxTrackData = NULL;
+            return;
+        }
 
-
+        float fStartOffset = 0.0f;
 
 
 
@@ -301,30 +299,29 @@ void Asura_Dynamic_Music_ActiveTrack::SetTrackData(Asura_Dynamic_Music_TrackData
 
 
 
-    switch (m_eStartOffset) {
-
-    case START_OFFSET_NONE: fStartOffset = m_pxTrackData->m_fTrackStart; break;
-    case START_OFFSET_BODY: fStartOffset = m_pxTrackData->m_fBodyOffset; break;
-    case START_OFFSET_OUTRO: fStartOffset = m_pxTrackData->m_fOutroOffset; break;
-    }
 
 
+        switch (m_eStartOffset) {
 
-    for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
-
-        if (!m_pxTrackData->m_axLayerFiles[iLayer].IsBlank()) {
-
-
-
-
-
-
-            m_iLayerHandles[iLayer] = Asura_Audio_System::CreateStreamingVoice(Asura_GetHashID(m_pxTrackData->m_axLayerFiles[iLayer].GetString()), false, true, fStartOffset, 0);
-            ASURA_ASSERTF(m_iLayerHandles[iLayer] != ASURA_INVALID_HANDLE, "Failed to create voice for '%s'", m_pxTrackData->m_axLayerFiles[iLayer].GetString());
+        case START_OFFSET_NONE: fStartOffset = m_pxTrackData->m_fTrackStart; break;
+        case START_OFFSET_BODY: fStartOffset = m_pxTrackData->m_fBodyOffset; break;
+        case START_OFFSET_OUTRO: fStartOffset = m_pxTrackData->m_fOutroOffset; break;
         }
 
 
 
+        for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
+
+            if (!m_pxTrackData->m_axLayerFiles[iLayer].IsBlank()) {
+
+
+
+
+
+
+                m_iLayerHandles[iLayer] = Asura_Audio_System::CreateStreamingVoice(Asura_GetHashID(m_pxTrackData->m_axLayerFiles[iLayer].GetString()), false, true, fStartOffset, 0);
+                ASURA_ASSERTF(m_iLayerHandles[ iLayer ] != ASURA_INVALID_HANDLE, "Failed to create streaming sound from file %s", m_pxTrackData->m_axLayerFiles[iLayer].GetString());
+            }
 
 
 
@@ -333,51 +330,54 @@ void Asura_Dynamic_Music_ActiveTrack::SetTrackData(Asura_Dynamic_Music_TrackData
 
 
 
+
+
+
+        }
     }
-
 }
 // match: 0x0119F740
 void Asura_Dynamic_Music_ActiveTrack::BeginPlayback()
 {
-    Asura_Audio_Voice *pxVoice;
     if (m_bPlaying) {
+
         return;
     }
-    for (int iLayer = 0; iLayer < 3; iLayer++) {
-        pxVoice = GetLayerVoice(iLayer);
-        if (pxVoice != NULL) {
+
+    for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
+
+        Asura_Audio_Voice *pxVoice = GetLayerVoice(iLayer);
+
+        if (pxVoice) {
+
+            pxVoice->SetVolume(CalculateFinalVolume(iLayer));
             pxVoice->SetPitchUsesTimescale(false);
+            pxVoice->SetMasterDSPWetDry(GetMasterDSPWetDry());
+
             pxVoice->DisableMusicCrossfade();
             pxVoice->Start();
         }
     }
     m_fLastBarBoundary = GetPlayTime();
+
     ASURA_ASSERT(m_pxTrackData, "TrackData pointer is NULL - Cannot call RoundTimeToBars()");
-    if (m_pxTrackData != NULL) {
+    if (m_pxTrackData) {
+
         m_fLastBarBoundary = m_pxTrackData->RoundTimeToBars(m_fLastBarBoundary);
     }
+
     m_bPlaying = true;
-
-
-
-
-
-
-
-
-
-
 }
 // match: 0x0119FA00
 float Asura_Dynamic_Music_ActiveTrack::CalculateFinalVolume(int iLayer) const
 {
-    return GetMixerLevel() * (m_fLayerVolumes[iLayer] * m_pxTrackData->m_fVolume) * m_pxTrackData->m_afLayerVolumes[iLayer];
 
 
 
 
 
 
+    return m_fLayerVolumes[iLayer] * m_pxTrackData->m_fVolume * GetMixerLevel() * m_pxTrackData->m_afLayerVolumes[iLayer];
 }
 // match: 0x0119FA90
 float Asura_Dynamic_Music_ActiveTrack::GetMixerLevel() const
@@ -414,87 +414,9 @@ float Asura_Dynamic_Music_ActiveTrack::GetMasterDSPWetDry() const
 // match: 0x0119FC40
 void Asura_Dynamic_Music_ActiveTrack::Update()
 {
-    float fPlayTime;
-    float fBarDuration;
-    bool bFinishedSeek;
-    Asura_Audio_Voice *pxVoice;
-    if (m_pxTrackData != NULL) {
-        if (IsPreparing()) {
-            return;
-        }
-        if (IsSeekState_Preparing()) {
-            bFinishedSeek = true;
-            for (int iLayer = 0; iLayer < 3; iLayer++) {
-                if (m_iLayerSeekHandles[iLayer] != -1) {
-                    pxVoice = GetLayerSeekVoice(iLayer);
-                    if (pxVoice != NULL) {
-                        if (pxVoice->IsPreparing()) {
-                            bFinishedSeek = false;
-                            break;
-                        }
-                    }
-                }
-            }
-            if (bFinishedSeek) {
-                m_eSeekState = SEEK_STATE_READY;
-            }
-        }
-        if (!m_bPlaying) {
-            return;
-        }
-        for (int iLayer = 0; iLayer < 3; iLayer++) {
-            if (m_iLayerHandles[iLayer] != -1 && m_pxTrackData != NULL) {
-                pxVoice = Asura_Audio_System::GetVoice(m_iLayerHandles[iLayer]);
-                if (pxVoice != NULL) {
-                }
-            }
-        }
-        fBarDuration = m_pxTrackData->GetBarDuration();
-        fPlayTime = GetPlayTime();
-        m_bHitBarBoundaryThisFrame = false;
-        if (fPlayTime > m_fLastBarBoundary + fBarDuration) {
-            m_bHitBarBoundaryThisFrame = true;
-            m_fLastBarBoundary = m_fLastBarBoundary + fBarDuration;
-        }
-        if (m_eSeekState == SEEK_STATE_NONE && m_bShouldLoop && fPlayTime + fASURA_DMS_SEEK_PREPARE_TIME >= m_pxTrackData->m_fOutroOffset) {
-            PrepareToSeekToPosition(m_pxTrackData->m_fBodyOffset);
-            m_bPendingSeekIsLoop = true;
-        }
-        if (m_pxTrackData->m_fTrackEnd > 0.0f && fPlayTime >= m_pxTrackData->m_fTrackEnd) {
-            for (int iLayer = 0; iLayer < 3; iLayer++) {
-                pxVoice = GetLayerVoice(iLayer);
-                if (pxVoice != NULL) {
-                    pxVoice->SetVolume(0.0f);
-                }
-            }
-            m_bPlaying = false;
-            if (!m_bShouldLoop) {
-                m_bCompleted = true;
-            }
-        }
-        for (int iLayer = 0; iLayer < 3; iLayer++) {
-            pxVoice = GetLayerVoice(iLayer);
-            if (pxVoice != NULL) {
-                m_bPlaying = false;
-                if (!pxVoice->IsPlaying()) {
-                    m_bPlaying = false;
-                    if (!m_bShouldLoop) {
-                        m_bCompleted = true;
-                    }
-                }
-            }
-        }
-        if (IsSeekState_Ready()) {
-            if (IsSeekingToLoop()) {
-                if (IsPlaying()) {
-                    if (fPlayTime >= m_pxTrackData->m_fOutroOffset) {
-                        ActivateSeek();
-                        m_bPendingSeekIsLoop = false;
-                        m_bPlaying = true;
-                    }
-                }
-            }
-        }
+    if (m_pxTrackData == NULL || IsPreparing()) {
+
+        return;
     }
 
 
@@ -521,55 +443,147 @@ void Asura_Dynamic_Music_ActiveTrack::Update()
 
 
 
+    if (IsSeekState_Preparing()) {
+
+        bool bFinishedSeek = true;
+        for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
+
+            if (m_iLayerSeekHandles[iLayer] != ASURA_INVALID_HANDLE) {
+
+                Asura_Audio_Voice *pxVoice = GetLayerSeekVoice(iLayer);
+                if (pxVoice && pxVoice->IsPreparing()) {
+
+                    bFinishedSeek = false;
+                    break;
+                }
+            }
+        }
+
+        if (bFinishedSeek) {
+
+            m_eSeekState = SEEK_STATE_READY;
+        }
+    }
+
+    if (!m_bPlaying) {
+
+
+        return;
+    }
+
+
+    for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
+
+        if (m_iLayerHandles[iLayer] != ASURA_INVALID_HANDLE && m_pxTrackData) {
+
+            Asura_Audio_Voice *pxVoice = Asura_Audio_System::GetVoice(m_iLayerHandles[iLayer]);
+            if (pxVoice) {
+
+                pxVoice->SetVolume(CalculateFinalVolume(iLayer));
+                pxVoice->SetMasterDSPWetDry(GetMasterDSPWetDry());
+            }
+        }
+    }
 
 
 
+    const float fBarDuration = m_pxTrackData->GetBarDuration();
+    const float fPlayTime = GetPlayTime();
+
+    m_bHitBarBoundaryThisFrame = false;
+    if (fPlayTime > m_fLastBarBoundary + fBarDuration) {
+
+        m_bHitBarBoundaryThisFrame = true;
+        m_fLastBarBoundary += fBarDuration;
+    }
+
+
+    if (m_eSeekState == SEEK_STATE_NONE && m_bShouldLoop && fPlayTime + fASURA_DMS_SEEK_PREPARE_TIME >= m_pxTrackData->m_fOutroOffset) {
+
+        PrepareToSeekToPosition(m_pxTrackData->m_fBodyOffset);
+
+        m_bPendingSeekIsLoop = true;
+    }
+
+
+    if (m_pxTrackData->m_fTrackEnd > 0.0f && fPlayTime >= m_pxTrackData->m_fTrackEnd) {
+
+        for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
+
+            Asura_Audio_Voice *pxVoice = GetLayerVoice(iLayer);
+            if (pxVoice) {
+
+                pxVoice->SetVolume(0.0f);
+            }
+        }
+        m_bPlaying = false;
+
+        if (!m_bShouldLoop) {
+
+
+            m_bCompleted = true;
+        }
+    }
+
+
+    for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
+
+        Asura_Audio_Voice *pxVoice = GetLayerVoice(iLayer);
+        if (pxVoice && !pxVoice->IsPlaying()) {
+
+            m_bPlaying = false;
+
+            if (!m_bShouldLoop) {
+
+
+                m_bCompleted = true;
+            }
+        }
+    }
 
 
 
+    if (IsSeekState_Ready() && IsSeekingToLoop() && (!IsPlaying() || fPlayTime >= m_pxTrackData->m_fOutroOffset)) {
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        ActivateSeek();
+        m_bPendingSeekIsLoop = false;
+        m_bPlaying = true;
+    }
 }
 // match: 0x011A0090
 void Asura_Dynamic_Music_ActiveTrack::Clear()
 {
-    Asura_Audio_Voice *pxVoice;
     m_pxTrackData = NULL;
-    for (int iLayer = 0; iLayer < 3; iLayer++) {
-        if (m_iLayerHandles[iLayer] != -1) {
-            pxVoice = GetLayerVoice(iLayer);
-            if (pxVoice != NULL) {
+    for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
+
+        if (m_iLayerHandles[iLayer] != ASURA_INVALID_HANDLE) {
+
+            Asura_Audio_Voice *pxVoice = GetLayerVoice(iLayer);
+            if (pxVoice) {
+
                 pxVoice->DisableMusicCrossfade();
             }
-            m_iLayerHandles[iLayer] = -1;
+            Asura_Audio_System::DestroyVoice(m_iLayerHandles[iLayer]);
+            m_iLayerHandles[iLayer] = ASURA_INVALID_HANDLE;
         }
-        if (m_iLayerSeekHandles[iLayer] != -1) {
-            pxVoice = GetLayerSeekVoice(iLayer);
-            if (pxVoice != NULL) {
+        if (m_iLayerSeekHandles[iLayer] != ASURA_INVALID_HANDLE) {
+
+            Asura_Audio_Voice *pxVoice = GetLayerSeekVoice(iLayer);
+            if (pxVoice) {
+
                 pxVoice->DisableMusicCrossfade();
             }
-            m_iLayerSeekHandles[iLayer] = -1;
+            Asura_Audio_System::DestroyVoice(m_iLayerSeekHandles[iLayer]);
+            m_iLayerSeekHandles[iLayer] = ASURA_INVALID_HANDLE;
         }
+
+
+
+
+
+
+
+
     }
     m_bShouldLoop = true;
     m_bPlaying = false;
@@ -580,37 +594,23 @@ void Asura_Dynamic_Music_ActiveTrack::Clear()
     m_bPendingSeekIsLoop = false;
     m_fLastBarBoundary = -1.0f;
     m_bPlayingSavedState = false;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 // match: 0x011A0260
 bool Asura_Dynamic_Music_ActiveTrack::IsPreparing() const
 {
-    Asura_Audio_Voice *pxVoice;
-    for (int iLayer = 0; iLayer < 3; iLayer++) {
-        if (m_iLayerHandles[iLayer] != -1) {
-            pxVoice = Asura_Audio_System::GetVoice(m_iLayerHandles[iLayer]);
-            if (pxVoice != NULL) {
-                if (pxVoice->IsPreparing()) {
-                    return true;
-                }
+    for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
+
+        if (m_iLayerHandles[iLayer] != ASURA_INVALID_HANDLE) {
+
+            Asura_Audio_Voice *pxVoice = Asura_Audio_System::GetVoice(m_iLayerHandles[iLayer]);
+
+            if (pxVoice && pxVoice->IsPreparing()) {
+
+                return true;
             }
         }
     }
     return false;
-
 }
 // match: 0x011A0330
 void Asura_Dynamic_Music_ActiveTrack::SetShouldLoop(const bool bLoop)
@@ -627,13 +627,13 @@ void Asura_Dynamic_Music_ActiveTrack::SetLayerVolume(const int iLayer, const flo
 void Asura_Dynamic_Music_ActiveTrack::SetLayerMaxVolume(const int iLayer, const float fVolume)
 {
     ASURA_ASSERT(( iLayer >= 0 ) && ( iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS), "Invalid layer");
-
+    m_fLayerVolumes[iLayer] = Asura_Maths::Min(fVolume, m_fLayerVolumes[iLayer]);
 }
 // match: 0x011A0520
 void Asura_Dynamic_Music_ActiveTrack::SetLayerMinVolume(const int iLayer, const float fVolume)
 {
     ASURA_ASSERT(( iLayer >= 0 ) && ( iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS), "Invalid layer");
-
+    m_fLayerVolumes[iLayer] = Asura_Maths::Max(fVolume, m_fLayerVolumes[iLayer]);
 }
 // match: 0x011A0600
 void Asura_Dynamic_Music_ActiveTrack::SetAllLayerVolumes(const float fVolume)
@@ -646,27 +646,27 @@ void Asura_Dynamic_Music_ActiveTrack::SetAllLayerVolumes(const float fVolume)
 // match: 0x011A0670
 void Asura_Dynamic_Music_ActiveTrack::SetAllLayerMaxVolume(const float fVolume)
 {
-    for (int iLayer = 0; iLayer < 3; iLayer++) {
+    for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
+
+        m_fLayerVolumes[iLayer] = Asura_Maths::Min(fVolume, m_fLayerVolumes[iLayer]);
     }
-
-
 }
 // match: 0x011A0710
 void Asura_Dynamic_Music_ActiveTrack::SetStartOffset(Asura_Dynamic_Music_ActiveTrack::StartOffset eStartOffset)
 {
     if (IsPlaying()) {
+
         ASURA_ASSERT(false, "Cannot set start offset, voice is already playing");
         return;
     }
+
     m_eStartOffset = eStartOffset;
+
+
     if (eStartOffset == START_OFFSET_OUTRO) {
+
         SetShouldLoop(false);
     }
-
-
-
-
-
 }
 
 
@@ -781,15 +781,15 @@ float Asura_Dynamic_Music_ActiveTrack::GetBarDuration() const
 float Asura_Dynamic_Music_ActiveTrack::GetNextBarBoundry() const
 {
     if (!m_bPlaying) {
+
+
         return 0.0f;
     }
-    if (m_pxTrackData != NULL) {
+    if (m_pxTrackData) {
+
+        return m_pxTrackData->RoundTimeUpToBars(GetPlayTime());
     }
     return 0.0f;
-
-
-
-
 }
 
 // match: 0x011A0C40
@@ -816,23 +816,23 @@ unsigned int Asura_Dynamic_Music_ActiveTrack::GetNameHash() const
 void Asura_Dynamic_Music_ActiveTrack::PrepareToSeekToPosition(const float fSeekPosition)
 {
     if (m_eSeekState != SEEK_STATE_NONE) {
+
         ASURA_ASSERT(false, "Already seeking dynamic music track, cannot seek again");
         return;
     }
+
     m_eSeekState = SEEK_STATE_PREPARING;
     m_fSeekPos = fSeekPosition;
-    for (int iLayer = 0; iLayer < 3; iLayer++) {
-        ASURA_ASSERT(m_iLayerSeekHandles[ iLayer ] != ASURA_INVALID_HANDLE, "TODO");
+
+
+    for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
+
+        if (!m_pxTrackData->m_axLayerFiles[iLayer].IsBlank()) {
+
+            m_iLayerSeekHandles[iLayer] = Asura_Audio_System::CreateStreamingVoice(Asura_GetHashID(m_pxTrackData->m_axLayerFiles[iLayer].GetString()), false, true, fSeekPosition, 0);
+            ASURA_ASSERTF(m_iLayerSeekHandles[ iLayer ] != ASURA_INVALID_HANDLE, "Failed to create streaming sound from file %s", m_pxTrackData->m_axLayerFiles[iLayer].GetString());
+        }
     }
-
-
-
-
-
-
-
-
-
 }
 // match: 0x011A0F10
 bool Asura_Dynamic_Music_ActiveTrack::IsSeekState_None()
@@ -854,170 +854,170 @@ bool Asura_Dynamic_Music_ActiveTrack::IsSeekState_Ready()
 // match: 0x011A1000
 bool Asura_Dynamic_Music_ActiveTrack::IsSeekingToLoop()
 {
-    if (m_eSeekState != SEEK_STATE_NONE && m_bPendingSeekIsLoop) {
-    } else {
-    }
-    return false;
+    return m_eSeekState != SEEK_STATE_NONE && m_bPendingSeekIsLoop;
 }
+
 // match: 0x011A1070
 void Asura_Dynamic_Music_ActiveTrack::ActivateSeek()
 {
-    Asura_Audio_Voice *pxVoice;
     if (m_eSeekState != SEEK_STATE_READY) {
+
         ASURA_ASSERT(false, "Cannot activate dynamic music seek, still pending");
         return;
     }
-    for (int iLayer = 0; iLayer < 3; iLayer++) {
-        if (m_iLayerHandles[iLayer] != -1) {
-            pxVoice = GetLayerVoice(iLayer);
-            if (pxVoice != NULL) {
+
+
+    for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
+
+        if (m_iLayerHandles[iLayer] != ASURA_INVALID_HANDLE) {
+
+            Asura_Audio_Voice *pxVoice = GetLayerVoice(iLayer);
+            if (pxVoice) {
+
                 if (m_pxTrackData->m_bMicroCrossFade) {
+
                     pxVoice->EnableMusicCrossfade();
                 }
+                Asura_Audio_System::DestroyVoice(m_iLayerHandles[iLayer]);
             }
         }
-        if (m_iLayerSeekHandles[iLayer] != -1) {
-            pxVoice = GetLayerSeekVoice(iLayer);
-            if (pxVoice != NULL) {
+
+        if (m_iLayerSeekHandles[iLayer] != ASURA_INVALID_HANDLE) {
+
+            Asura_Audio_Voice *pxVoice = GetLayerSeekVoice(iLayer);
+            if (pxVoice) {
+
+                pxVoice->SetVolume(CalculateFinalVolume(iLayer));
                 pxVoice->SetPitchUsesTimescale(false);
                 if (m_pxTrackData->m_bMicroCrossFade) {
+
                     pxVoice->EnableMusicCrossfade();
                 }
                 pxVoice->Start();
             }
         }
+
+
         m_iLayerHandles[iLayer] = m_iLayerSeekHandles[iLayer];
-        m_iLayerSeekHandles[iLayer] = -1;
+        m_iLayerSeekHandles[iLayer] = ASURA_INVALID_HANDLE;
     }
+
     m_eSeekState = SEEK_STATE_NONE;
     m_fSeekPos = 0.0f;
+
     m_fLastBarBoundary = GetPlayTime();
+
     m_fLastBarBoundary = m_pxTrackData->RoundTimeToBars(m_fLastBarBoundary);
+
     if (m_fLastBarBoundary >= GetOutroTime() - 0.5f) {
+
+
         SetShouldLoop(false);
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 // match: 0x011A1310
 void Asura_Dynamic_Music_ActiveTrack::WriteStateToChunkStream(Asura_Chunk_Stream &xStream) const
 {
-    float fPlayPos;
-    bool bHasTrackData;
-    bool bPlaying;
-    bool bSeeking;
-    unsigned char ucVersion;
-    ucVersion = 1;
+    unsigned char ucVersion = ACTIVE_TRACK_LOADSAVE_STATE_VERSION;
+
     xStream << ucVersion;
-    fPlayPos = GetPlayTime();
+
+    float fPlayPos = GetPlayTime();
     xStream << fPlayPos;
-    bHasTrackData = m_pxTrackData != NULL;
+
+    bool bHasTrackData = m_pxTrackData != NULL;
     xStream << bHasTrackData;
+
     if (bHasTrackData) {
+
         xStream << m_pxTrackData->m_xName.GetHash();
     }
+
     xStream << m_bShouldLoop;
-    if (!m_bPlaying) {
-        bPlaying = IsPreparing();
-        xStream << bPlaying;
-        for (int iLayer = 0; iLayer < 3; iLayer++) {
-            xStream << m_fLayerVolumes[iLayer];
-        }
-        bSeeking = m_eSeekState != SEEK_STATE_NONE;
-        xStream << bSeeking;
-        if (bSeeking) {
-            xStream << m_fSeekPos;
-            xStream << m_bPendingSeekIsLoop;
-        }
+    bool bPlaying = (m_bPlaying || IsPreparing()) ? true : false;
+    xStream << bPlaying;
+
+    for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
+
+        xStream << m_fLayerVolumes[iLayer];
     }
 
 
+    const bool bSeeking = (m_eSeekState != SEEK_STATE_NONE);
+    xStream << bSeeking;
+
+    if (bSeeking) {
 
 
-
-
+        xStream << m_fSeekPos;
+        xStream << m_bPendingSeekIsLoop;
+    }
 }
 
 // match: 0x011A14D0
 void Asura_Dynamic_Music_ActiveTrack::ReadStateFromChunkStream(Asura_Chunk_Stream &xStream)
 {
-    unsigned int xTrackHash;
-    bool bHasTrackData;
-    bool bSeeking;
-    unsigned char ucVersion;
     Clear();
+
+    unsigned char ucVersion;
+
     xStream >> ucVersion;
-    if (ucVersion != 1) {
+
+    if (ucVersion != ACTIVE_TRACK_LOADSAVE_STATE_VERSION) {
+
         ASURA_ASSERT(false, "Wrong in-game state version for DM active track, ignoring");
         return;
     }
+
+
     xStream >> m_fLastBarBoundary;
-    xTrackHash = 0u;
+
+
+    unsigned int xTrackHash = 0;
+
+    bool bHasTrackData;
     xStream >> bHasTrackData;
+
     if (bHasTrackData) {
+
         xStream >> xTrackHash;
         m_pxTrackData = Asura_Dynamic_Music_System::GetTrackByHash(xTrackHash);
         ASURA_ASSERT(m_pxTrackData, "Failed to find track data");
     }
+
     xStream >> m_bShouldLoop;
     xStream >> m_bPlayingSavedState;
+
     ASURA_ASSERT(m_pxTrackData || !m_bPlaying, "Loaded music with no track data, but is playing?");
-    for (int iLayer = 0; iLayer < 3; iLayer++) {
+
+    for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
+
+        xStream >> m_fLayerVolumes[iLayer];
     }
+
+    bool bSeeking;
+
     xStream >> bSeeking;
+
     if (bSeeking) {
+
         m_eSeekState = SEEK_STATE_PREPARING;
+
         xStream >> m_fSeekPos;
         xStream >> m_bPendingSeekIsLoop;
     }
+
     ASURA_ASSERT(m_pxTrackData || !bSeeking, "Loaded music with no track data, but is seeking?");
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 // match: 0x011A1870
 void Asura_Dynamic_Music_ActiveTrack::Pause()
 {
-    Asura_Audio_Voice *pxVoice;
+
     for (int iLayer = 0; iLayer < 3; iLayer++) {
         if (m_iLayerHandles[iLayer] != -1) {
-            pxVoice = GetLayerVoice(iLayer);
+            Asura_Audio_Voice *pxVoice = GetLayerVoice(iLayer);
             if (pxVoice != NULL) {
                 pxVoice->SetPitch(0.0f);
             }
@@ -1030,10 +1030,10 @@ void Asura_Dynamic_Music_ActiveTrack::Pause()
 // match: 0x011A1920
 void Asura_Dynamic_Music_ActiveTrack::Unpause()
 {
-    Asura_Audio_Voice *pxVoice;
+
     for (int iLayer = 0; iLayer < 3; iLayer++) {
         if (m_iLayerHandles[iLayer] != -1) {
-            pxVoice = GetLayerVoice(iLayer);
+            Asura_Audio_Voice *pxVoice = GetLayerVoice(iLayer);
             if (pxVoice != NULL) {
                 pxVoice->SetPitch(1.0f);
             }
@@ -1052,25 +1052,25 @@ bool Asura_Dynamic_Music_ActiveTrack::IsCompleted() const
 void Asura_Dynamic_Music_ActiveTrack::CreateVoicesPostStateLoad()
 {
     ASURA_ASSERT(m_pxTrackData, "Failed to find track data");
-    if (m_pxTrackData != NULL) {
-        for (int iLayer = 0; iLayer < 3; iLayer++) {
-            ASURA_ASSERT(m_iLayerHandles[ iLayer ] != ASURA_INVALID_HANDLE, "TODO");
-            if (m_eSeekState == SEEK_STATE_PREPARING) {
-                ASURA_ASSERT(m_iLayerSeekHandles[ iLayer ] != ASURA_INVALID_HANDLE, "TODO");
+    if (m_pxTrackData) {
+
+
+        for (int iLayer = 0; iLayer < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; iLayer++) {
+
+            if (!m_pxTrackData->m_axLayerFiles[iLayer].IsBlank()) {
+
+                m_iLayerHandles[iLayer] = Asura_Audio_System::CreateStreamingVoice(Asura_GetHashID(m_pxTrackData->m_axLayerFiles[iLayer].GetString()), false, true, m_fLastBarBoundary, 0);
+                ASURA_ASSERTF(m_iLayerHandles[ iLayer ] != ASURA_INVALID_HANDLE, "Failed to create streaming sound from file %s", m_pxTrackData->m_axLayerFiles[iLayer].GetString());
+
+                if (m_eSeekState == SEEK_STATE_PREPARING) {
+
+                    m_iLayerSeekHandles[iLayer] = Asura_Audio_System::CreateStreamingVoice(Asura_GetHashID(m_pxTrackData->m_axLayerFiles[iLayer].GetString()), false, true, m_fSeekPos, 0);
+                    ASURA_ASSERTF(m_iLayerSeekHandles[ iLayer ] != ASURA_INVALID_HANDLE, "Failed to create streaming sound from file %s", m_pxTrackData->m_axLayerFiles[iLayer].GetString());
+                }
             }
         }
         m_fLastBarBoundary = 0.0f;
     }
-
-
-
-
-
-
-
-
-
-
 }
 
 
@@ -1207,8 +1207,8 @@ bool Asura_Dynamic_Music_System::s_bInitialised = false;
 // match: 0x011A2530
 void Asura_Dynamic_Music_System::Initialise()
 {
-    char szBuff[16];
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < ASURA_DYNAMIC_MUSIC_SYSTEM_NUM_LAYERS; i++) {
+        char szBuff[16];
         Asura_PrintfToBfr(szBuff, "Layer %d", 16u, true, i + 1);
         s_axLayerNames[i] = szBuff;
     }

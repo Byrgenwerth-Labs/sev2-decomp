@@ -287,10 +287,10 @@ public:
         m_fBPM = 60.0f;
         m_iBeatsPerBar = 4;
 
-        m_eQuantiseTrackStart = QUANT_BAR;
-        m_eQuantiseTrackEnd = QUANT_BAR;
-        m_eQuantiseBodyOffset = QUANT_BAR;
-        m_eQuantiseOutroOffset = QUANT_BAR;
+        m_eQuantiseTrackStart = QUANT_NONE;
+        m_eQuantiseTrackEnd = QUANT_NONE;
+        m_eQuantiseBodyOffset = QUANT_NONE;
+        m_eQuantiseOutroOffset = QUANT_NONE;
 
         m_bMicroCrossFade = true;
 
