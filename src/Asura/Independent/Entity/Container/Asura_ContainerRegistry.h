@@ -148,12 +148,20 @@ public:
     }
 };
 
-// pdbx: class template (2 instances in PDB); trait-varying methods omitted
+// pdbx: class template (2 instances in PDB)
 template <typename T>
 class Asura_ContainerRegisterServerEntity {
 public:
-    Asura_ContainerRegisterServerEntity(bool);
-    // pdbx: omitted 1 method(s) with varying/trait-dependent signatures
+
+
+
+
+    Asura_ContainerRegisterServerEntity(bool bProjectOverride)
+    {
+        Asura_ContainerRegistry::GetInstance().AddServerEntity(Create, bProjectOverride);
+    }
+
+    static Asura_ServerEntity_Container *Create(unsigned int uGuid) { return new T(uGuid); }
 };
 
 // pdbx: class template (6 instances in PDB)
