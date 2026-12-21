@@ -993,8 +993,8 @@ Asura_AnimationAttachment *Asura_AnimationAttachment_Ragdoll::Clone(Asura_Animat
     return NULL;
 }
 // match: 0x00B98B40
-void Asura_AnimationAttachment_Ragdoll::Update(float fTime, bool bIgnoreTimerFrameStamp)
-{
+// stop: relocation CRC 0x6B23DCC6 vs 0x043A8346 (data CRC and all bytes/referents match; internal $LN label numbering +1)
+void Asura_AnimationAttachment_Ragdoll::Update(float fTime, bool bIgnoreTimerFrameStamp) {
     const bool bShouldUpdate = bIgnoreTimerFrameStamp || Asura_Timers::GetFrameNumber() != m_uFrameNumberStamp;
 
     Asura_AnimationAttachment::Update(fTime, bIgnoreTimerFrameStamp);
@@ -1025,9 +1025,9 @@ void Asura_AnimationAttachment_Ragdoll::Update(float fTime, bool bIgnoreTimerFra
 
 
             m_xPreviousPosition = xPosition;
+
         }
     }
-
 }
 // match: 0x00B99120
 void Asura_AnimationAttachment_Ragdoll::Render(const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xOrient, unsigned int uRenderFlags)
