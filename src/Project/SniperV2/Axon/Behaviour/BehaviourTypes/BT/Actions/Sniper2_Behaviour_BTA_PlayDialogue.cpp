@@ -10,9 +10,9 @@
 #include "Entity/PhysicalObject/Actor/Sniper2_ServerEntity_Actor.h"
 #include "Knowledge/Sniper2_Knowledge.h"
 #include "Knowledge/Sniper2_Knowledge_System_Actor.h"
-
-
-
+#include "Behaviour/Sniper2_BehaviourParam_Types.h"
+#include "Core/Axon_Sound_Registry.h"
+#include "Knowledge/SenseTypes/Sniper2_Sense_Hearing.h"
 
 
 
@@ -69,12 +69,12 @@ void Sniper2_Behaviour_BTA_PlayDialogue::ReadFromChunkStream(Asura_Chunk_Stream 
     if (uVersion > uCURRENT_CHUNK_VERSION) {
 
         ASURA_ASSERTF(false, "Sniper2_Behaviour_BTA_PlayDialogue::ReadFromChunkStream - unhandled chunk version (%u)", uVersion);
-        return;
     }
-    else {
-        return;
-        
+    else { // RULE-EXCEPTION: R17, the target's $LN labels are one higher than without this else (match.exe --diff: $LN base +1) and lines 72-77 are a gap in its line table
     }
+
+
+
 }
 
 // match: 0x0148E300
@@ -93,7 +93,7 @@ bool Sniper2_Behaviour_BTA_PlayDialogue::Activate()
     const Axon_BehaviourParams &xParams = GetParams();
     Asura_Any_Type xAnyType;
 
-    if (xParams.IsBaseOrDerivativeOf(SNIPER2_BEHAVIOUR_TYPE_BTA_PLAY_DIALOGUE)) {
+    if (xParams.IsBaseOrDerivativeOf(SNIPER2_BP_TYPE_BTA_PLAY_DIALOGUE)) {
 
         const Sniper2_BehaviourParams_BTA_PlayDialogue &xPDParams = static_cast<const Sniper2_BehaviourParams_BTA_PlayDialogue &>(xParams);
 
@@ -243,11 +243,11 @@ void Sniper2_Behaviour_BTA_PlayDialogue::ChooseAndPlayDialogueEventTypeFromReadV
 
     case SNIPER2_DIALOGUE_TYPE_OTHER_DEATH:
         xOurActor.PlayDialogue(Sniper2_ServerEntity_Actor::DIALOGUE_TYPE_OTHER_DEATH);
-    default: break;
+        break;
+
+    default:
+        break;
     }
-
-
-
 }
 
 // match: 0x0148E7F0
@@ -262,13 +262,13 @@ void Sniper2_Behaviour_BTA_PlayDialogue::ProcessHeardFootStep()
     SNIPER2_AI_ALERT_STATE eAlertState = GetProjectBrain().GetAlertState();
 
 
-    if (GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->m_uTypeInformation == 1 || GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->m_uTypeInformation == 0x10000) {
+    if (GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->m_uTypeInformation == AXON_SOUND_TYPE_FOOTSTEP || GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->m_uTypeInformation == SNIPER2_SOUND_TYPE_LOUD_FOOTSTEP) {
 
-        if (GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->GetGuid() != 999u) {
-            unsigned int uKnowledgeGuid; Sniper2_ServerEntity_Actor *pxKnowledgeActor;
-            uKnowledgeGuid = GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->GetGuid();
+        if (GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->GetGuid() != ASURA_GUID_UNREGISTERED) {
 
-            pxKnowledgeActor = Sniper2_ServerEntity_Actor::FindEntity(uKnowledgeGuid);
+            unsigned int uKnowledgeGuid = GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->GetGuid();
+
+            Sniper2_ServerEntity_Actor *pxKnowledgeActor = Sniper2_ServerEntity_Actor::FindEntity(uKnowledgeGuid);
 
             if (pxKnowledgeActor != NULL) {
 
@@ -298,13 +298,13 @@ void Sniper2_Behaviour_BTA_PlayDialogue::ProcessHeardRock()
     Sniper2_ServerEntity_Actor &xOurActor = GetProjectBrain().GetActor();
     SNIPER2_AI_ALERT_STATE eAlertState = GetProjectBrain().GetAlertState();
 
-    if (GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->m_uTypeInformation == 0x10001) {
+    if (GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->m_uTypeInformation == SNIPER2_SOUND_TYPE_THROWN_OBJECT) {
 
-        if (GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->GetGuid() != 999u) {
-            unsigned int uKnowledgeGuid; Sniper2_ServerEntity_Actor *pxKnowledgeActor;
-            uKnowledgeGuid = GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->GetGuid();
+        if (GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->GetGuid() != ASURA_GUID_UNREGISTERED) {
 
-            pxKnowledgeActor = Sniper2_ServerEntity_Actor::FindEntity(uKnowledgeGuid);
+            unsigned int uKnowledgeGuid = GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->GetGuid();
+
+            Sniper2_ServerEntity_Actor *pxKnowledgeActor = Sniper2_ServerEntity_Actor::FindEntity(uKnowledgeGuid);
 
             if (pxKnowledgeActor != NULL) {
 
@@ -337,13 +337,13 @@ void Sniper2_Behaviour_BTA_PlayDialogue::ProcessHeardShot()
     bool bIsAIKnowledge = false;
 
 
-    if (GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->m_uTypeInformation == 0x10002 || GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->m_uTypeInformation == 0x10003) {
+    if (GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->m_uTypeInformation == SNIPER2_SOUND_TYPE_SNIPER_FIRE || GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->m_uTypeInformation == SNIPER2_SOUND_TYPE_SNIPER_RICOCHET) {
 
-        if (GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->GetGuid() != 999u) {
-            unsigned int uKnowledgeGuid; Sniper2_ServerEntity_Actor *pxKnowledgeActor;
-            uKnowledgeGuid = GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->GetGuid();
+        if (GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->GetGuid() != ASURA_GUID_UNREGISTERED) {
 
-            pxKnowledgeActor = Sniper2_ServerEntity_Actor::FindEntity(uKnowledgeGuid);
+            unsigned int uKnowledgeGuid = GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->GetGuid();
+
+            Sniper2_ServerEntity_Actor *pxKnowledgeActor = Sniper2_ServerEntity_Actor::FindEntity(uKnowledgeGuid);
 
             if (pxKnowledgeActor != NULL) {
 
@@ -371,13 +371,13 @@ void Sniper2_Behaviour_BTA_PlayDialogue::ProcessHeardShot()
         }
 
     } else {
-        if (GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->m_uTypeInformation == 2 || GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->m_uTypeInformation == 3) {
+        if (GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->m_uTypeInformation == AXON_SOUND_TYPE_GUNFIRE || GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->m_uTypeInformation == AXON_SOUND_TYPE_RICOCHET) {
 
-            if (GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->GetGuid() != 999u) {
-                unsigned int uKnowledgeGuid; Sniper2_ServerEntity_Actor *pxKnowledgeActor;
-                uKnowledgeGuid = GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->GetGuid();
+            if (GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->GetGuid() != ASURA_GUID_UNREGISTERED) {
 
-                pxKnowledgeActor = Sniper2_ServerEntity_Actor::FindEntity(uKnowledgeGuid);
+                unsigned int uKnowledgeGuid = GetProjectBrain().GetKnowledgeSystem()->GetBestHearingKnowledge()->GetGuid();
+
+                Sniper2_ServerEntity_Actor *pxKnowledgeActor = Sniper2_ServerEntity_Actor::FindEntity(uKnowledgeGuid);
 
                 if (pxKnowledgeActor != NULL) {
 
@@ -427,13 +427,13 @@ void Sniper2_Behaviour_BTA_PlayDialogue::ProcessSpottedEnemy()
     Sniper2_ServerEntity_Actor &xOurActor = GetProjectBrain().GetActor();
     SNIPER2_AI_ALERT_STATE eAlertState = GetProjectBrain().GetAlertState();
 
-    if (GetProjectBrain().GetKnowledgeSystem()->GetBestKnowledge()->GetGuid() != 999u) {
+    if (GetProjectBrain().GetKnowledgeSystem()->GetBestKnowledge()->GetGuid() != ASURA_GUID_UNREGISTERED) {
 
-        if (GetProjectBrain().GetKnowledgeSystem()->GetBestKnowledge()->m_iSenseID == 0) {
-            unsigned int uKnowledgeGuid; Sniper2_ServerEntity_Actor *pxKnowledgeActor;
-            uKnowledgeGuid = GetProjectBrain().GetKnowledgeSystem()->GetBestKnowledge()->GetGuid();
+        if (GetProjectBrain().GetKnowledgeSystem()->GetBestKnowledge()->m_iSenseID == AXON_SENSE_TYPE_VISION) {
 
-            pxKnowledgeActor = Sniper2_ServerEntity_Actor::FindEntity(uKnowledgeGuid);
+            unsigned int uKnowledgeGuid = GetProjectBrain().GetKnowledgeSystem()->GetBestKnowledge()->GetGuid();
+
+            Sniper2_ServerEntity_Actor *pxKnowledgeActor = Sniper2_ServerEntity_Actor::FindEntity(uKnowledgeGuid);
 
             if (pxKnowledgeActor != NULL) {
 
@@ -515,11 +515,11 @@ void Sniper2_Behaviour_BTA_PlayDialogue::ProcessAggressiveChatter()
 
     Sniper2_ServerEntity_Actor &xOurActor = GetProjectBrain().GetActor();
 
-    if (GetProjectBrain().GetKnowledgeSystem()->GetBestKnowledge()->GetGuid() != 999u) {
-        unsigned int uKnowledgeGuid; Sniper2_ServerEntity_Actor *pxKnowledgeActor;
-        uKnowledgeGuid = GetProjectBrain().GetKnowledgeSystem()->GetBestKnowledge()->GetGuid();
+    if (GetProjectBrain().GetKnowledgeSystem()->GetBestKnowledge()->GetGuid() != ASURA_GUID_UNREGISTERED) {
 
-        pxKnowledgeActor = Sniper2_ServerEntity_Actor::FindEntity(uKnowledgeGuid);
+        unsigned int uKnowledgeGuid = GetProjectBrain().GetKnowledgeSystem()->GetBestKnowledge()->GetGuid();
+
+        Sniper2_ServerEntity_Actor *pxKnowledgeActor = Sniper2_ServerEntity_Actor::FindEntity(uKnowledgeGuid);
 
         if (pxKnowledgeActor != NULL && pxKnowledgeActor->IsPlayer()) {
 
@@ -546,11 +546,11 @@ void Sniper2_Behaviour_BTA_PlayDialogue::ProcessStartFiring()
 
     Sniper2_ServerEntity_Actor &xOurActor = GetProjectBrain().GetActor();
 
-    if (GetProjectBrain().GetKnowledgeSystem()->GetBestKnowledge()->GetGuid() != 999u) {
-        unsigned int uKnowledgeGuid; Sniper2_ServerEntity_Actor *pxKnowledgeActor;
-        uKnowledgeGuid = GetProjectBrain().GetKnowledgeSystem()->GetBestKnowledge()->GetGuid();
+    if (GetProjectBrain().GetKnowledgeSystem()->GetBestKnowledge()->GetGuid() != ASURA_GUID_UNREGISTERED) {
 
-        pxKnowledgeActor = Sniper2_ServerEntity_Actor::FindEntity(uKnowledgeGuid);
+        unsigned int uKnowledgeGuid = GetProjectBrain().GetKnowledgeSystem()->GetBestKnowledge()->GetGuid();
+
+        Sniper2_ServerEntity_Actor *pxKnowledgeActor = Sniper2_ServerEntity_Actor::FindEntity(uKnowledgeGuid);
 
         if (pxKnowledgeActor != NULL && pxKnowledgeActor->IsPlayer()) {
 

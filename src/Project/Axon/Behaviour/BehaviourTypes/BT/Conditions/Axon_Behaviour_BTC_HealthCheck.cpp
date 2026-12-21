@@ -81,7 +81,7 @@ void Axon_Behaviour_BTC_HealthCheck::HandleParams(const Axon_BehaviourParams *px
 {
     PARENT::HandleParams(pxParams);
 
-    if (pxParams->IsBaseOrDerivativeOf(AXON_BEHAVIOUR_TYPE_BTC_HEALTH_CHECK)) {
+    if (pxParams->IsBaseOrDerivativeOf(AXON_BP_TYPE_BTC_HEALTH_CHECK)) {
 
         const Axon_BehaviourParams_BTC_HealthCheck *pxHCParams = static_cast<const Axon_BehaviourParams_BTC_HealthCheck *>(pxParams);
         m_iHealthCheckMode = pxHCParams->m_iHealthCheckMode;

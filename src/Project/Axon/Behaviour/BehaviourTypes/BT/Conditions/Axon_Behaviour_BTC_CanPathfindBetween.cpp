@@ -209,8 +209,8 @@ bool Axon_Behaviour_BTC_CanPathfindBetween::CheckCondition(const Axon_Behaviour_
 
         return false;
     }
-    bool bSynchronousCheckRequired;
-    bSynchronousCheckRequired = true;
+
+    bool bSynchronousCheckRequired = true;
 
 
 
@@ -278,8 +278,8 @@ void Axon_Behaviour_BTC_CanPathfindBetween::SwitchToState(const unsigned int uNe
     }
     case STATE_SEARCHING: {
 
-        bool bSwitchBackToWaiting;
-        bSwitchBackToWaiting = true;
+
+        bool bSwitchBackToWaiting = true;
 
         if (m_pxFTFunctor != NULL && InitialiseSearch(*m_pxFTFunctor, m_xPath)) {
 
@@ -315,7 +315,7 @@ void Axon_Behaviour_BTC_CanPathfindBetween::SwitchToState(const unsigned int uNe
 bool Axon_Behaviour_BTC_CanPathfindBetween::InitialiseSearch(Asura_Navigation::FromToPathFindFunctor &xFTFunctor, Asura_LinkList<Asura_Navigation::PathPoint> &xPath)
 {
     const Axon_BehaviourParams &xParams = GetParams();
-    if (!xParams.IsBaseOrDerivativeOf(AXON_BEHAVIOUR_TYPE_BTC_CAN_PATHFIND_BETWEEN)) {
+    if (!xParams.IsBaseOrDerivativeOf(AXON_BP_TYPE_BTC_CAN_PATHFIND_BETWEEN)) {
 
         return false;
     }

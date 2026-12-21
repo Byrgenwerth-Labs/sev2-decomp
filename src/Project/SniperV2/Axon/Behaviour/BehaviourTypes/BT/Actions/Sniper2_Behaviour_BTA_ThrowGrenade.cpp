@@ -98,11 +98,11 @@ bool Sniper2_Behaviour_BTA_ThrowGrenade::Activate()
     if (bOk) {
 
         bOk = false;
-        Sniper2_Inventory_System *pxInventorySystem;
-        pxInventorySystem = GetProjectBrain().GetActor().GetInventorySystem();
+
+        Sniper2_Inventory_System *pxInventorySystem = GetProjectBrain().GetActor().GetInventorySystem();
         if (pxInventorySystem != NULL) {
-            Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon;
-            pxCurrentWeapon = static_cast<Sniper2_InventoryWeapon_RangedWeapon *>(pxInventorySystem->GetCurrentItem(0xD0CDC21C));
+
+            Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon = static_cast<Sniper2_InventoryWeapon_RangedWeapon *>(pxInventorySystem->GetCurrentItem(0xD0CDC21C));
 
             if (pxCurrentWeapon != NULL && pxCurrentWeapon->IsIdling(true)) {
 
@@ -110,14 +110,14 @@ bool Sniper2_Behaviour_BTA_ThrowGrenade::Activate()
 
 
                     if (GetCurrentGrenadeCount() > 0) {
-                        Sniper2_ServerEntity_Squad_Infantry *pxSquad;
+
                         bOk = m_pxGrenade->RequestBeginUsage(1u, 0u);
 
 
 
 
 
-                        pxSquad = GetProjectBrain().GetSquad();
+                        Sniper2_ServerEntity_Squad_Infantry *pxSquad = GetProjectBrain().GetSquad();
                         if (pxSquad != NULL) {
 
                             pxSquad->ResetGrenadeThrowTimer();
