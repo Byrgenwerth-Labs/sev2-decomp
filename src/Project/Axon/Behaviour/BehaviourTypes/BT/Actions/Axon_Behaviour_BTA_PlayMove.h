@@ -24,9 +24,36 @@ public:
     virtual void PerFrameUpdate(const float fTimeslice);
     virtual void RenderDebugInfo(Asura_Vector_2 &xTextPos);
 protected:
-    virtual bool UpdateMessageData(); // vtable +0x74
-    Asura_Msg_Move *GetMoveMsgData();
-    unsigned int GetMoveHashID() const;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x01490570
+    // Axon_Behaviour_BTA_PlayMove::UpdateMessageData
+    virtual bool UpdateMessageData() { return true; }
+    // match: 0x014905B0
+    Asura_Msg_Move *GetMoveMsgData() { return m_pxMoveMsg; }
+    // match: 0x01490350
+    unsigned int GetMoveHashID() const { return m_uMoveHashID; }
 private:
     bool StartMove();
     virtual bool CanTerminate() const;
