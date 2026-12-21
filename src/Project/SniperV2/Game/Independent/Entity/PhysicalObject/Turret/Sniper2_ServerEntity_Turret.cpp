@@ -127,9 +127,9 @@ void Sniper2_ServerEntity_Turret::InitialiseFromBlueprint(const Asura_Blueprint 
     unsigned int uHash = xBlueprint.GetParameterAsHash(0x35E57D, 0u);
     SetSkinID(uHash, 0u);
 }
+
 // match: 0x015FDFA0
-void Sniper2_ServerEntity_Turret::SetupInventory()
-{
+void Sniper2_ServerEntity_Turret::SetupInventory() {
     if (m_pxInventorySystem == NULL) {
 
         m_pxInventorySystem = new Sniper2_Inventory_System(*this);

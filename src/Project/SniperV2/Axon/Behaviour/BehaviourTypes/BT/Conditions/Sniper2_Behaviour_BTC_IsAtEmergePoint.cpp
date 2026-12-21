@@ -68,9 +68,9 @@ void Sniper2_Behaviour_BTC_IsAtEmergePoint::WriteToChunkStream(Asura_Chunk_Strea
 
     PARENT::WriteToChunkStream(xStream);
 }
+
 // match: 0x014A6530
-bool Sniper2_Behaviour_BTC_IsAtEmergePoint::CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext)
-{
+bool Sniper2_Behaviour_BTC_IsAtEmergePoint::CheckCondition(const Axon_Behaviour_BTC_Base::ConditionCheckContext eContext) {
     const Axon_BehaviourParams &xParams = GetParams();
     if (!xParams.IsBaseOrDerivativeOf(SNIPER2_BP_TYPE_BTC_IS_AT_EMERGE_POINT))
     {
