@@ -44,5 +44,5 @@ public:
     static void Initialise();
     static void Shutdown();
     // match: 0x00B71B90
-    static const char *GetFilename(unsigned int, bool) { return NULL; }
+    static const char *GetFilename(unsigned int uHashID, bool bAssertOnFail) { return NULL; }
 };

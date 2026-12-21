@@ -279,7 +279,7 @@ public:
     // match: 0x00FA7430
     void SetFlags(unsigned int uFlags) { m_uFlags = uFlags; }
     // match: 0x00F80A80
-    bool IsRenderingDisabled() const { return (m_uFlags & 256) != 0; }
+    bool IsRenderingDisabled() const { return (m_uFlags & 0x100) != 0; }
     void SetRenderingDisabledFlag(bool bDisableRendering, bool bNoAnims);
     // match: 0x00F83C60
     bool IsHiddenByConditionVar() const { return (m_uFlags & 512) != 0; }

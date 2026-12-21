@@ -138,7 +138,7 @@ public:
     // match: 0x0159EAD0
     unsigned int GetCurrentUsageType() const { return m_uCurrentUsageType; }
     // match: 0x016B6F00
-    unsigned int GetCurrentTransitionType() const { return m_uUsageFlags >> 4 & 15; }
+    unsigned int GetCurrentTransitionType() const { return m_uCurrentTransitionType; }
     void SetEntityGuid(const unsigned int);
     unsigned int GetEntityGuid() const { return m_uEntityGuid; }
     void SetPriority(const unsigned int uPriority) { m_uPriority = uPriority; }

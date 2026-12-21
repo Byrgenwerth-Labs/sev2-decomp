@@ -52,7 +52,7 @@ protected:
     Asura_ConstIterator_List(const bool, const CollectionType &);
     Asura_ConstIterator_List(const bool, const CollectionType &, const bool);
     // match: 0x00C936D0
-    Asura_ConstIterator_List(const CollectionType &xCollection, Node &xNode) : m_pxCollection(&xCollection), m_pxCurrentNode(&xNode) {}
+    Asura_ConstIterator_List(const CollectionType &xCollection, Node &xInitialNode) : m_pxCollection(&xCollection), m_pxCurrentNode(&xInitialNode) {}
     const CollectionType *m_pxCollection;
     Node *m_pxCurrentNode;
 private:

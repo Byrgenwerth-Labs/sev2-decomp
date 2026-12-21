@@ -298,7 +298,7 @@ Asura_CollectionNode_DoublyLinkedList_Base<T>::Asura_CollectionNode_DoublyLinked
 {
 }
 // match: 0x00C94040
-// Asura_DLC_Asset_TypeInfo instantiation.
+
 template<class T>
 Asura_CollectionNode_DoublyLinkedList<T>::Asura_CollectionNode_DoublyLinkedList(typename Asura_ListArgument<T>::Type xData)
     : m_xData(xData)

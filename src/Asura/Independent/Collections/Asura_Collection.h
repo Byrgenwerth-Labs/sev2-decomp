@@ -42,7 +42,7 @@ template <typename T>
 class Asura_ReferenceWrapper {
 public:
     // match: 0x00C3E950
-    Asura_ReferenceWrapper(T &xReference) : m_pxReference(&xReference) {}
+    Asura_ReferenceWrapper(T &xData) : m_pxReference(&xData) {}
     // match: 0x00C3EB30
     Asura_ReferenceWrapper(const Asura_ReferenceWrapper<T> &xOther) : m_pxReference(xOther.m_pxReference) {}
     operator T &() { return *m_pxReference; }
