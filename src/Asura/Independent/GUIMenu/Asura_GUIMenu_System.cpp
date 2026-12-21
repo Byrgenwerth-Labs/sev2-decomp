@@ -3916,71 +3916,38 @@ bool Asura_GUIMenu_System::RenderFunctionalShouldRender(Asura_GUIMenu_Root *pxRo
 // match: 0x00FB9F60
 const char *Asura_GUIMenu_System::RenderFunctionalType(Asura_GUIMenu_Root *pxRoot)
 {
-    // pdbx: partial lift (24 of 76 instructions unrecognised)
-    const char *pcRtn;
-    pcRtn = NULL;
-    if (pxRoot->GetType() <= 2001) {
-        if (pxRoot->GetType() != 2001) {
-            if (pxRoot->GetType() <= 1001) {
-                if (pxRoot->GetType() != 1001) {
-                    if (pxRoot->GetType() != 1) {
-                        // unrec +0x0073: jmp 0xfba10d
-                        if (pxRoot->GetType() - 1002 <= 5) {
-                            // unrec +0x009D: jmp dword ptr [edx*4 + 0xfba12c]
-                            if (pxRoot->GetType() - 1002 - 2002 <= 13) {
-                                // unrec +0x00C8: jmp dword ptr [ecx*4 + 0xfba144]
-                                pcRtn = "Menu Page";
-                                // unrec +0x00D6: jmp 0xfba114
-                                pcRtn = "Image Element";
-                                // unrec +0x00E2: jmp 0xfba114
-                                pcRtn = "Text Element";
-                                // unrec +0x00EE: jmp 0xfba114
-                                pcRtn = "Path Element";
-                                // unrec +0x00FA: jmp 0xfba114
-                                pcRtn = "Animation Element";
-                                // unrec +0x0106: jmp 0xfba114
-                                pcRtn = "Status Text Element";
-                                // unrec +0x0112: jmp 0xfba114
-                                pcRtn = "FMV Element";
-                                // unrec +0x011E: jmp 0xfba114
-                                pcRtn = "Custom Element";
-                                // unrec +0x012A: jmp 0xfba114
-                                pcRtn = "Button Widget";
-                                // unrec +0x0136: jmp 0xfba114
-                                pcRtn = "CheckBox Widget";
-                                // unrec +0x013F: jmp 0xfba114
-                                pcRtn = "Slider Widget";
-                                // unrec +0x0148: jmp 0xfba114
-                                pcRtn = "Text Box Widget";
-                                // unrec +0x0151: jmp 0xfba114
-                                pcRtn = "Text List Box Widget";
-                                // unrec +0x015A: jmp 0xfba114
-                                pcRtn = "Group Widget";
-                                // unrec +0x0163: jmp 0xfba114
-                                pcRtn = "Animating Image Widget";
-                                // unrec +0x016C: jmp 0xfba114
-                                pcRtn = "Progress Bar Widget";
-                                // unrec +0x0175: jmp 0xfba114
-                                pcRtn = "Numeric Widget";
-                                // unrec +0x017E: jmp 0xfba114
-                                pcRtn = "List Box Widget";
-                                // unrec +0x0187: jmp 0xfba114
-                                pcRtn = "List Box Entry Widget";
-                                // unrec +0x0190: jmp 0xfba114
-                                pcRtn = "List View Widget";
-                                // unrec +0x0199: jmp 0xfba114
-                                pcRtn = "DropDown Widget";
-                                // unrec +0x01A2: jmp 0xfba114
-                                pcRtn = "Grid Widget";
-                            } else {
-                                pcRtn = "unknown";
-                            }
-                        }
-                    }
-                }
-            }
-        }
+    const char *pcRtn = NULL;
+
+    switch (pxRoot->GetType()) {
+
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_MENUPAGE: pcRtn = "Menu Page"; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_IMAGE: pcRtn = "Image Element"; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_TEXT: pcRtn = "Text Element"; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_PATH: pcRtn = "Path Element"; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_ANIMATION: pcRtn = "Animation Element"; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_STATUSTEXT: pcRtn = "Status Text Element"; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_FMV: pcRtn = "FMV Element"; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_ELEMENT_CUSTOM: pcRtn = "Custom Element"; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_BUTTON: pcRtn = "Button Widget"; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_CHECKBOX: pcRtn = "CheckBox Widget"; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_SLIDER: pcRtn = "Slider Widget"; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_TEXTBOX: pcRtn = "Text Box Widget"; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_TEXTLISTBOX: pcRtn = "Text List Box Widget"; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_GROUP: pcRtn = "Group Widget"; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_ANIMATINGIMAGE: pcRtn = "Animating Image Widget"; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_PROGRESSBAR: pcRtn = "Progress Bar Widget"; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_NUMERIC: pcRtn = "Numeric Widget"; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_LISTBOX: pcRtn = "List Box Widget"; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_LISTBOXENTRY: pcRtn = "List Box Entry Widget"; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_LISTVIEW: pcRtn = "List View Widget"; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_DROPDOWN: pcRtn = "DropDown Widget"; break;
+        case Asura_GUIMenu_Root::ASURA_GUIMENU_TYPEID_WIDGET_GRID: pcRtn = "Grid Widget"; break;
+
+
+        default: pcRtn = "unknown"; break;
     }
+
+
     return pcRtn;
 }
 // match: 0x00FBA210
@@ -3988,6 +3955,39 @@ const char *Asura_GUIMenu_System::RenderFunctionalType(Asura_GUIMenu_Root *pxRoo
 void Asura_GUIMenu_System::RenderAnimatorInfo(Asura_GUIMenu_Root *pxRoot, unsigned int &uRow, unsigned int &uCol)
 {
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
