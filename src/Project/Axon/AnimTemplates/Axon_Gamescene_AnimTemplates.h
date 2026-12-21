@@ -157,7 +157,8 @@ public:
     unsigned int GetFidgetTemplateID(const unsigned int uIndex, const Asura_MetaTag_Query &xQuery, const unsigned int uSeed) const;
     const Asura_Collection_Vector<FidgetEntry> &GetFidgetEntries() const;
     Asura_ConstIterator_RandomAccess<Asura_Collection_Vector<FidgetEntry> > GetFidgetEntryIterator() const;
-    unsigned int GetAttachmentBlueprintHash() const;
+    // match: 0x01466BE0
+    unsigned int GetAttachmentBlueprintHash() const { return m_uAttachmentBPHash; }
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream, const unsigned int uVersion); // vtable +0x04
 
 private:
