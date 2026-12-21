@@ -143,7 +143,6 @@ inline void Axon_Behaviour::SetStackChild(Axon_Behaviour *pxBehaviour) { m_pxSta
 
 
 
-
 // match: 0x0145DE60
 inline Axon_Behaviour *Axon_Behaviour::GetSibling() const { return m_pxSibling; }
 // match: 0x0145DEA0
@@ -152,6 +151,7 @@ inline Axon_Behaviour *Axon_Behaviour::GetChild() const { return m_pxChild; }
 inline Axon_Behaviour *Axon_Behaviour::GetStackChild() const { return m_pxStackChild; }
 // match: 0x014581E0
 inline Axon_Behaviour *Axon_Behaviour::GetParent() const { return m_pxParent; }
+
 
 
 

@@ -161,7 +161,8 @@ public:
     bool GetBreakpointsDisabled() const { return m_bBreakpointsDisabled; }
     static void PrintAllocationData();
     static void PrintBehaviourSizes();
-    static unsigned int GetNextBehaviourID();
+    // match: 0x017F4010
+    static unsigned int GetNextBehaviourID() { return ++s_uCurrentBehaviourID; }
     static void InitialiseStatic();
     static void ShutdownStatic();
 protected:
@@ -253,49 +254,9 @@ private:
     static Asura_Collection_HashTable<unsigned int,unsigned int,Asura_Default_Hash<unsigned int> > s_xBehaviourSizeTable;
     static Asura_Collection_HashTable<unsigned int,Asura_String,Asura_Default_Hash<unsigned int> > s_xBehaviourNameTable;
 };
-
 // guess: CmpBDSizeLargeToSmall: out-of-line functions in Axon_Brain.cpp (1)
 // pdbx: 0x4EC0, 1 bytes
 class CmpBDSizeLargeToSmall {
 public:
     bool operator()(const BehaviourData &xLHS, const BehaviourData &xRHS) const;
 };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// match: 0x017F4010
-inline unsigned int Axon_Brain::GetNextBehaviourID() { return ++s_uCurrentBehaviourID; }
