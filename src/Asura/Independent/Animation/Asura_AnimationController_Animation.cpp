@@ -1543,136 +1543,136 @@ bool Asura_AnimationController_Animation::GetPositionOfFlagEnd(int iFlag, float 
 
 
 
+// match: 0x00BB0760
+int Asura_AnimationController_Animation::GetFlagsForLastFrame() const
+{
 
+    if (m_pxAnimation == NULL) {
 
 
+        return 0;
 
+    } else {
 
+        const Asura_Animation_Flag_Interval *pxInterval = m_pxAnimation->AnimationFlags;
+        int iResult = 0;
+        const bool bReversed = IsReversed();
 
+        if (m_fOldAnimPlayed == m_fAnimPlayed) {
 
 
+            for (int i = 0; i < m_pxAnimation->NumberOfAnimationFlags; ++i, ++pxInterval) {
 
+                if (bReversed) {
 
+                    if (!(pxInterval->m_uFlags & 4)) { continue; }
 
+                } else {
 
+                    if (!(pxInterval->m_uFlags & 2)) { continue; }
+                }
 
+                const float fIntervalStart = pxInterval->StartTime;
+                const float fIntervalEnd = pxInterval->EndTime;
+                const int iIntervalFlag = pxInterval->Flag;
 
 
 
+                if (m_fAnimPlayed >= fIntervalStart && fIntervalEnd >= m_fAnimPlayed && fIntervalStart != fIntervalEnd)
 
+                    iResult |= iIntervalFlag;
 
+            }
 
+        } else if (bReversed) {
 
 
+            for (int i = 0; i < m_pxAnimation->NumberOfAnimationFlags; ++i, ++pxInterval) {
 
+                if (!(pxInterval->m_uFlags & 4)) { continue; }
 
+                const float fIntervalStart = pxInterval->StartTime;
+                const float fIntervalEnd = pxInterval->EndTime;
+                const int iIntervalFlag = pxInterval->Flag;
 
 
 
 
+                if (fIntervalStart == fIntervalEnd && fIntervalStart == m_fAnimPlayed && !IsFinishing()) {
 
 
 
 
+                    continue;
+                }
 
 
+                if (m_fAnimPlayed > m_fOldAnimPlayed) {
 
 
 
+                    if (IntervalIntersects(fIntervalStart, fIntervalEnd, m_fOldAnimPlayed, m_fParametricStartTime) || IntervalIntersects(fIntervalStart, fIntervalEnd, m_fParametricEndTime, m_fAnimPlayed)) {
 
+                        iResult |= iIntervalFlag;
+                    }
 
+                } else {
 
 
+                    if (IntervalIntersects(fIntervalStart, fIntervalEnd, m_fAnimPlayed, m_fOldAnimPlayed)) {
 
+                        iResult |= iIntervalFlag;
+                    }
+                }
+            }
 
+        } else {
 
 
+            for (int i = 0; i < m_pxAnimation->NumberOfAnimationFlags; ++i, ++pxInterval) {
 
+                if (!(pxInterval->m_uFlags & 2)) { continue; }
 
+                const float fIntervalStart = pxInterval->StartTime;
+                const float fIntervalEnd = pxInterval->EndTime;
+                const int iIntervalFlag = pxInterval->Flag;
 
 
 
 
+                if (fIntervalStart == fIntervalEnd && fIntervalStart == m_fAnimPlayed && !IsFinishing()) {
 
 
 
 
+                    continue;
+                }
 
 
+                if (m_fOldAnimPlayed > m_fAnimPlayed) {
 
 
 
+                    if (IntervalIntersects(fIntervalStart, fIntervalEnd, m_fOldAnimPlayed, m_fParametricEndTime) || IntervalIntersects(fIntervalStart, fIntervalEnd, m_fParametricStartTime, m_fAnimPlayed)) {
 
+                        iResult |= iIntervalFlag;
+                    }
 
+                } else {
 
 
+                    if (IntervalIntersects(fIntervalStart, fIntervalEnd, m_fOldAnimPlayed, m_fAnimPlayed)) {
 
+                        iResult |= iIntervalFlag;
+                    }
+                }
+            }
+        }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        return iResult;
+    }
+}
 
 
 
