@@ -28,8 +28,6 @@ private:
 class Asura_Photon {
 public:
     void SetAsActive(const bool bFlag);
-    // guess: Asura_ClientEntity_DynamicLight writes m_fFoV, m_fUScrollOfs and m_fVScrollOfs of a photon directly
-    friend class Asura_ClientEntity_DynamicLight;
 
 
 

@@ -55,7 +55,7 @@ public:
 protected:
     virtual void OnEntityActivate();
     virtual void OnEntityDeactivate();
-    virtual bool AllowOverwriteOnLoad() const { return true; }
+    virtual bool AllowOverwriteOnLoad() const;
     void UpdateLightShaft();
     void UpdateCorona();
     void UpdateLightColourAndRange();
