@@ -32,8 +32,8 @@ Sniper2_Move_MoveWithTargetPosAndOri::Sniper2_Move_MoveWithTargetPosAndOri(Asura
 }
 
 
-
 // match: 0x015ACA10
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count; $LN base -1 (match.exe: temp layout, 6 slots; reloc CRC differs)
 bool Sniper2_Move_MoveWithTargetPosAndOri::Start(const Asura_Msg_Move *pxStartMsg)
 {
     const Sniper2_Msg_AIMoveStart_WithTargetPosAndOri *pxMsg = static_cast<const Sniper2_Msg_AIMoveStart_WithTargetPosAndOri *>(pxStartMsg);
@@ -102,11 +102,6 @@ bool Sniper2_Move_MoveWithTargetPosAndOri::Start(const Asura_Msg_Move *pxStartMs
 
     return bRet;
 }
-
-
-
-
-
 // match: 0x015AD880
 bool Sniper2_Move_MoveWithTargetPosAndOri::GetForcedMovementInput(Asura_Vector_3 &xDirection, Sniper2_MovementSpeed &eSpeed) const
 {
@@ -128,6 +123,7 @@ bool Sniper2_Move_MoveWithTargetPosAndOri::GetForcedMovementInput(Asura_Vector_3
         return PARENT::GetForcedMovementInput(xDirection, eSpeed);
     }
 }
+
 // match: 0x015AD9E0
 void Sniper2_Move_MoveWithTargetPosAndOri::Finish()
 {
@@ -137,21 +133,25 @@ void Sniper2_Move_MoveWithTargetPosAndOri::Finish()
 
     PARENT::Finish();
 }
+
 // match: 0x015ADA60
 Sniper2_Move_AICover::Sniper2_Move_AICover(Asura_Movement_System &xParentSystem, unsigned int uMoveID)
     : PARENT(xParentSystem, uMoveID)
 {
 }
+
 // match: 0x015ADBD0
 Sniper2_Move_AICover_Enter::Sniper2_Move_AICover_Enter(Asura_Movement_System &xParentSystem)
     : PARENT(xParentSystem, GetStaticHash())
 {
 }
+
 // match: 0x015ADD40
 Sniper2_Move_AICover_EnterHigh::Sniper2_Move_AICover_EnterHigh(Asura_Movement_System &xParentSystem)
     : PARENT(xParentSystem, GetStaticHash())
 {
 }
+
 // match: 0x015ADEB0
 Sniper2_Move_AICover_In::Sniper2_Move_AICover_In(Asura_Movement_System &xParentSystem)
     : PARENT(xParentSystem, GetStaticHash())
