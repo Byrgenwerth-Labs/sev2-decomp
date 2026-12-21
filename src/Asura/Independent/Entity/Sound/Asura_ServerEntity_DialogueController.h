@@ -3,6 +3,7 @@
 #include "Collections/Deprecated/Asura_HeapArray.h"
 #include "Entity/Asura_Entity_StaticMessageBlock.h"
 #include "Entity/Triggers/Asura_ServerEntity_Activatable.h"
+#include "ChunkSystem/Asura_Chunk_Stream.h"
 
 class Asura_Chunk_Stream;
 class Asura_Dialogue_CharacterMapping;
@@ -25,8 +26,73 @@ struct Asura_DialogueController_Line {
     /* 0x000E */ bool m_bPlayNext;
     /* 0x000F */ bool m_bIsValid;
     void SetDefaults(unsigned int);
-    void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    // match: 0x00E61350
+    void WriteToChunkStream(Asura_Chunk_Stream &xStream) const
+    {
+        int iVersion = 3;
+
+        xStream << iVersion;
+
+        xStream << m_uDialogueLine;
+        m_xStartMsgBlock.WriteToChunkStream(xStream);
+        m_xEndMsgBlock.WriteToChunkStream(xStream);
+        xStream << m_ucWeight;
+        xStream << m_bActive;
+        xStream << m_bPlayNext;
+        xStream << m_fDelay;
+    }
+    // match: 0x00E618B0
+    void ReadFromChunkStream(Asura_Chunk_Stream &xStream)
+    {
+        int iVersion;
+
+        xStream >> iVersion;
+
+        ASURA_ASSERT(iVersion <= DIALOGUE_CTRL_LINE_CHUNK_VERSION, "Unknown dialogue controller line chunk, you probably need new code");
+
+        xStream >> m_uDialogueLine;
+        m_xStartMsgBlock.ReadFromChunkStream(xStream, iVersion < 3);
+        m_xEndMsgBlock.ReadFromChunkStream(xStream, iVersion < 3);
+        xStream >> m_ucWeight;
+        xStream >> m_bActive;
+        xStream >> m_bPlayNext;
+
+        if (iVersion >= 2) {
+
+            xStream >> m_fDelay;
+        }
+    }
 };
 
 // guess: Asura_Msg_Dialogue_PlayLine_Controller: read by 2 modules; narrowest common header (6 readers)

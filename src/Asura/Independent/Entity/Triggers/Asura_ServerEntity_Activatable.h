@@ -17,7 +17,8 @@ public:
     typedef Asura_Entity_Server PARENT;
     Asura_ServerEntity_Activatable(unsigned short usClassification, bool bActive);
     Asura_ServerEntity_Activatable(unsigned short usClassification, unsigned int uGuid);
-    virtual ~Asura_ServerEntity_Activatable();
+    // match: 0x00E61000
+    virtual ~Asura_ServerEntity_Activatable() {}
     // match: 0x00DC9C20
     virtual bool HasClientEntities() const { return false; }
     virtual bool HandleMessage(const Asura_Message *pxMessage);
@@ -41,7 +42,6 @@ protected:
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
 };
-
 // pdbx: 0x11DE2, 88 bytes, vtable 0x019573A8
 class Asura_ServerEntity_ActivatableWithPosition : public Asura_ServerEntity_Activatable {
 public:
