@@ -191,227 +191,174 @@ float dvs_fTurretTestOffset = 0.5f;
 // match: 0x0171CD30
 // Sniper2_Actor_MoveTestsHandler::Sniper2_Actor_MoveTestsHandler
 Sniper2_Actor_MoveTestsHandler::Sniper2_Actor_MoveTestsHandler(Sniper2_ClientEntity_Actor *pxOwner)
-    : m_xOwner(*pxOwner), m_xMovePosition(0.0f, 0.0f, 0.0f), m_xMoveDirection(0.0f, 0.0f, 0.0f), m_uMoveBlueprint(0u), m_eMoveType(SNIPER2_NONE), m_eCoverMoveType(SNIPER2_NONE), m_xCoverMovePosition(0.0f, 0.0f, 0.0f), m_xCoverMoveDirection(0.0f, 0.0f, 0.0f), m_xCoverBoundMovement(0.0f, 0.0f, 0.0f), m_xPosForTests(0.0f, 0.0f, 0.0f), m_xDirForTests(0.0f, 0.0f, 0.0f), m_xOriForTests(Asura_Maths::IdentityMatrix3x3), m_xMovingDir(0.0f, 0.0f, 0.0f), m_xLookDir(0.0f, 0.0f, 0.0f), m_xFacingDir(0.0f, 0.0f, 0.0f), m_uMoveTestsBits(0u)
+    : m_xOwner(*pxOwner), m_xMovePosition(0.0f, 0.0f, 0.0f), m_xMoveDirection(0.0f, 0.0f, 0.0f), m_uMoveBlueprint(0), m_eMoveType(SNIPER2_NONE), m_eCoverMoveType(SNIPER2_NONE), m_xCoverMovePosition(0.0f, 0.0f, 0.0f), m_xCoverMoveDirection(0.0f, 0.0f, 0.0f), m_xCoverBoundMovement(0.0f, 0.0f, 0.0f), m_xPosForTests(0.0f, 0.0f, 0.0f), m_xDirForTests(0.0f, 0.0f, 0.0f), m_xOriForTests(Asura_Maths::IdentityMatrix3x3), m_xMovingDir(0.0f, 0.0f, 0.0f), m_xLookDir(0.0f, 0.0f, 0.0f), m_xFacingDir(0.0f, 0.0f, 0.0f), m_uActorSummaryBits(0), m_eMoveSpeedForTests(SNIPER2_MOVESPEED_END), m_uMoveTestsBits(0), m_fExitCoverHoldTimer(0.0f)
 {
-    // pdbx: partial lift (12 of 261 instructions unrecognised)
-    Sniper2_ServerEntity_Actor *pxServerActor;
-    m_fExitCoverHoldTimer = 0.0f;
+
     m_xRightSideCorner.m_xTargetNormal = Asura_Maths::ZeroVector3;
     m_xRightSideCorner.m_xOriginNormal = Asura_Maths::ZeroVector3;
     m_xRightSideCorner.m_xTargetPosition = Asura_Maths::ZeroVector3;
     m_xLeftSideCorner.m_xTargetNormal = Asura_Maths::ZeroVector3;
     m_xLeftSideCorner.m_xOriginNormal = Asura_Maths::ZeroVector3;
     m_xLeftSideCorner.m_xTargetPosition = Asura_Maths::ZeroVector3;
-    if (pxOwner != NULL) {
-        // unrec +0x027D: mov eax, dword ptr [edx + 4]
-        // unrec +0x0280: mov ecx, dword ptr [eax + 4]
-        // unrec +0x0289: lea ecx, [edx + ecx + 4]
-        // unrec +0x028D: call 0xb249d4
-        // unrec +0x0295: mov dword ptr [ecx + 0x58], eax
+
+    if (pxOwner)
+    {
+        m_uEntityToIgnore = m_xOwner.GetGuid();
         m_uExtraFlagsToIgnore = 0;
-        if (!m_xOwner.IsAIActor()) {
-            if (m_xOwner.IsPlayerOnGS2()) {
-                if (Sniper2_Settings::GetIsServer()) {
-                    // unrec +0x02FA: mov eax, dword ptr [edx + 4]
-                    // unrec +0x02FD: mov ecx, dword ptr [eax + 4]
-                    // unrec +0x0306: lea ecx, [edx + ecx + 4]
-                    // unrec +0x030A: call 0xb249d4
-                    // unrec +0x030F: push eax
-                    // unrec +0x0310: call 0xaff828
-                    // unrec +0x0318: mov dword ptr [ebp - 0x14], eax
-                    if (pxServerActor != NULL) {
-                        if (pxServerActor->GetPhysicsObjectHandler()) {
-                            if (pxServerActor->GetPhysicsObjectHandler()->GetPhysicsObject()) {
-                                m_xOwnerPhysHandle = pxServerActor->GetPhysicsObjectHandler()->GetPhysicsObject()->GetHandle();
-                            }
-                        }
+        if (m_xOwner.IsAIActor() || (m_xOwner.IsPlayerOnGS2() && Sniper2_Settings::GetIsServer()))
+        {
+            Sniper2_ServerEntity_Actor *pxServerActor = Sniper2_ServerEntity_Actor::FindEntity(m_xOwner.GetGuid());
+
+            if (pxServerActor)
+            {
+                if (pxServerActor->GetPhysicsObjectHandler())
+                {
+                    if (pxServerActor->GetPhysicsObjectHandler()->GetPhysicsObject())
+                    {
+                        m_xOwnerPhysHandle = pxServerActor->GetPhysicsObjectHandler()->GetPhysicsObject()->GetHandle();
                     }
-                    return;
                 }
             }
+        }
+        else
+        {
             m_xOwnerPhysHandle = m_xOwner.GetPhysicsObjectHandler()->GetPhysicsObject()->GetHandle();
         }
     }
-} // pdbx: the closing brace's line entry is line 228
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::Initialise is line 231, but line 235 is the first free one
+}
 // match: 0x0171D290
-// Sniper2_Actor_MoveTestsHandler::Initialise
 void Sniper2_Actor_MoveTestsHandler::Initialise(bool bForce)
 {
-    // pdbx: partial lift (72 of 623 instructions unrecognised)
-    const Asura_Blueprint *pxBlue;
-    const Sniper2_Collision_Descriptor *pxDesc;
-    const Asura_Blueprint *pxIncapBP;
-    static unsigned char ucIgnore;
-    if (Sniper2_Actor_MoveTestsHandler::s_bContextParamInitialised) {
-        if (bForce) {
-            pxBlue = Asura_Blueprint_System::GetBlueprintByHashID(0x43563E73, 0x90A20D2);
-            if (pxBlue != NULL) {
-                Sniper2_Actor_MoveTestsHandler::s_fObjectDetectionBoxesGap = pxBlue->GetParameterAsFloat(0x832DE77, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fObjectDetectionBoxesWidth = pxBlue->GetParameterAsFloat(0xC7DA1927, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fObjectDetectionBoxesDepth = pxBlue->GetParameterAsFloat(0xC6CCB624, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fLookAheadDistance = pxBlue->GetParameterAsFloat(0xA76A653, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fClimbHeight = pxBlue->GetParameterAsFloat(0x2F215C99, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fBigClimbHeight = pxBlue->GetParameterAsFloat(0xD1FDCED0, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fMantleVaultHeight = pxBlue->GetParameterAsFloat(0xDCB95A46, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fMinVaultThickness = pxBlue->GetParameterAsFloat(0xF2D41E7A, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fMaxVaultThickness = pxBlue->GetParameterAsFloat(0x8635EF0C, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fMaxAtWindowThickness = pxBlue->GetParameterAsFloat(0xC12D28FD, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fAtWindowRightOffset = pxBlue->GetParameterAsFloat(0x30E87953, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fMinMantleDepth = pxBlue->GetParameterAsFloat(0xFC9E45AD, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fMinMantleWidth = pxBlue->GetParameterAsFloat(0xFB90E2AA, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric = pxBlue->GetParameterAsFloat(0x7BCD6395, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fCoverDetectionDistanceFront = pxBlue->GetParameterAsFloat(0xA1461D0, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fCoverDetectionDistanceBack = pxBlue->GetParameterAsFloat(0x6E61FE9B, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fCoverDirectionalExitHoldTimer = pxBlue->GetParameterAsFloat(0xDF3109C6, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fCoverFaceSideOffset = pxBlue->GetParameterAsFloat(0xB4D1B25C, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight = pxBlue->GetParameterAsFloat(0xB37DC800, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth = pxBlue->GetParameterAsFloat(0x71FA37CD, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fEmergeTopOffset = pxBlue->GetParameterAsFloat(0x2B1C0125, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fEmergeRightOffset = pxBlue->GetParameterAsFloat(0x8B8138BE, 1.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fEmergeLeftOffset = pxBlue->GetParameterAsFloat(0x2709662D, 1.5f);
-                Sniper2_Actor_MoveTestsHandler::s_fSprintLookDistance = pxBlue->GetParameterAsFloat(0x4009FF57, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fDoorFrameSize = pxBlue->GetParameterAsFloat(0x118984C4, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fTripMineHookHeight = pxBlue->GetParameterAsFloat(0x9DE4201D, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fTripMineWidth = pxBlue->GetParameterAsFloat(0xD88B34BF, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fStandingHeight = pxBlue->GetParameterAsFloat(0xB126C47F, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fCrouchHeight = pxBlue->GetParameterAsFloat(0x81833C4D, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fProneHeightCheck = pxBlue->GetParameterAsFloat(0x80B9BB2B, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fProneElbowOffset = pxBlue->GetParameterAsFloat(0x4ACCEFCA, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_fProneAnkleOffset = pxBlue->GetParameterAsFloat(0xE1C24536, 0.0f);
-                Sniper2_Actor_MoveTestsHandler::s_uIncapacitatedPickupLeftBlueprint = pxBlue->GetParameterAsHash(0x8318E217, 0u);
-                Sniper2_Actor_MoveTestsHandler::s_uIncapacitatedPickupRightBlueprint = pxBlue->GetParameterAsHash(0xE059C20C, 0u);
-                Sniper2_Actor_MoveTestsHandler::s_fStealthKillMaxDistance = pxBlue->GetParameterAsFloat(0xAB86DE0E, 0.0f);
-                // unrec +0x03CC: push ecx
-                // unrec +0x03CD: fstp dword ptr [esp]
-                // unrec +0x03D0: call 0x171de60
-                // unrec +0x03D8: fstp dword ptr [0x1e67ec8]
-                // unrec +0x03F1: push ecx
-                // unrec +0x03F2: fstp dword ptr [esp]
-                // unrec +0x03F5: call 0x171de60
-                // unrec +0x03FD: fstp dword ptr [0x1e67ecc]
-                Sniper2_Actor_MoveTestsHandler::s_fDiveToProneCheckDistance = pxBlue->GetParameterAsFloat(0xFE9D1BB6, 0.0f);
-                // unrec +0x042F: push ecx
-                // unrec +0x0430: fstp dword ptr [esp]
-                // unrec +0x0433: call 0x171de60
-                // unrec +0x043B: fstp dword ptr [0x1a398a4]
-                // unrec +0x0454: push ecx
-                // unrec +0x0455: fstp dword ptr [esp]
-                // unrec +0x0458: call 0x171de60
-                // unrec +0x0460: fstp dword ptr [0x1e67ec4]
-                // unrec +0x0479: push ecx
-                // unrec +0x047A: fstp dword ptr [esp]
-                // unrec +0x047D: call 0x171de60
-                // unrec +0x0485: fstp dword ptr [0x1e67eb0]
-                // unrec +0x049E: push ecx
-                // unrec +0x049F: fstp dword ptr [esp]
-                // unrec +0x04A2: call 0x171de60
-                // unrec +0x04AA: fstp dword ptr [0x1e67eb8]
-                // unrec +0x04C3: push ecx
-                // unrec +0x04C4: fstp dword ptr [esp]
-                // unrec +0x04C7: call 0x171de60
-                // unrec +0x04CF: fstp dword ptr [0x1e67ebc]
-                // unrec +0x04E8: push ecx
-                // unrec +0x04E9: fstp dword ptr [esp]
-                // unrec +0x04EC: call 0x171de60
-                // unrec +0x04F4: fstp dword ptr [0x1e67ec0]
-                // unrec +0x0511: push ecx
-                // unrec +0x0512: fstp dword ptr [esp]
-                // unrec +0x0515: call 0x171de60
-                // unrec +0x051D: fstp dword ptr [0x1e67ed4]
-                // unrec +0x0536: push ecx
-                // unrec +0x0537: fstp dword ptr [esp]
-                // unrec +0x053A: call 0x171de60
-                // unrec +0x0542: fstp dword ptr [0x1e67ed8]
-                Sniper2_Actor_MoveTestsHandler::s_iCoverTestNumSteps = pxBlue->GetParameterAsInt(0xDE718751, 0);
-                // unrec +0x056F: push ecx
-                // unrec +0x0570: fstp dword ptr [esp]
-                // unrec +0x0573: call 0x171de60
-                // unrec +0x057B: fstp dword ptr [0x1e67edc]
-                // unrec +0x0598: push ecx
-                // unrec +0x0599: fstp dword ptr [esp]
-                // unrec +0x059C: call 0x171de60
-                // unrec +0x05A4: fstp dword ptr [0x1e67ee0]
-                // unrec +0x05C1: push ecx
-                // unrec +0x05C2: fstp dword ptr [esp]
-                // unrec +0x05C5: call 0x171de60
-                // unrec +0x05CD: fstp dword ptr [0x1e67ee4]
-                // unrec +0x05EA: push ecx
-                // unrec +0x05EB: fstp dword ptr [esp]
-                // unrec +0x05EE: call 0x171de60
-                // unrec +0x05F6: fstp dword ptr [0x1e67ee8]
-                // unrec +0x0613: push ecx
-                // unrec +0x0614: fstp dword ptr [esp]
-                // unrec +0x0617: call 0x171de60
-                // unrec +0x061F: fstp dword ptr [0x1e67eec]
-                // unrec +0x0638: push ecx
-                // unrec +0x0639: fstp dword ptr [esp]
-                // unrec +0x063C: call 0x171de60
-                // unrec +0x0644: fstp dword ptr [0x1e67ef0]
-                Sniper2_Actor_MoveTestsHandler::s_fTurretMaxDistance = pxBlue->GetParameterAsFloat(0xB63C5BC6, 0.0f);
-                // unrec +0x0676: push ecx
-                // unrec +0x0677: fstp dword ptr [esp]
-                // unrec +0x067A: call 0x171de60
-                // unrec +0x0682: fstp dword ptr [0x1e67ef4]
-                // unrec +0x069B: push ecx
-                // unrec +0x069C: fstp dword ptr [esp]
-                // unrec +0x069F: call 0x171de60
-                // unrec +0x06A7: fstp dword ptr [0x1e67ef8]
-                Sniper2_Actor_MoveTestsHandler::s_fConvexCornerAngleMin = Asura_Maths::Deg180 - Sniper2_Actor_MoveTestsHandler::s_fConvexCornerAngleMin;
-                Sniper2_Actor_MoveTestsHandler::s_fConvexCornerAngleMax = Asura_Maths::Deg180 - Sniper2_Actor_MoveTestsHandler::s_fConvexCornerAngleMax;
-                Sniper2_Actor_MoveTestsHandler::s_fConcaveCornerAngleLimit = Asura_Maths::Deg180 - Sniper2_Actor_MoveTestsHandler::s_fConcaveCornerAngleLimit;
-                Sniper2_Actor_MoveTestsHandler::s_fCoverWallFloorMaxAngle = Asura_Maths::Deg180 - Sniper2_Actor_MoveTestsHandler::s_fCoverWallFloorMaxAngle;
-                Sniper2_Actor_MoveTestsHandler::s_fVerticalityAngleLimit = Asura_Maths::Deg90 - Sniper2_Actor_MoveTestsHandler::s_fVerticalityAngleLimit;
-                pxDesc = Sniper2_Collision_Descriptor::GetDataByHash(0x49FB7D25);
-                if (pxDesc != NULL) {
-                    if (pxDesc->GetCollisionBox()) {
-                        pxDesc->GetCollisionBox()->GetBoundingBox();
-                        Sniper2_Actor_MoveTestsHandler::s_fDistanceToCover = Asura_Maths::Abs(pxDesc->GetCollisionBox()->GetBoundingBox().MinZ) + fCODE_METRIC_SAFETY;
-                        Sniper2_Actor_MoveTestsHandler::s_xCoverPosture.MinX = pxDesc->GetCollisionBox()->GetBoundingBox().MinX;
-                        Sniper2_Actor_MoveTestsHandler::s_xCoverPosture.MaxX = pxDesc->GetCollisionBox()->GetBoundingBox().MaxX;
-                        Sniper2_Actor_MoveTestsHandler::s_xCoverPosture.MinY = pxDesc->GetCollisionBox()->GetBoundingBox().MinY;
-                        Sniper2_Actor_MoveTestsHandler::s_xCoverPosture.MaxY = pxDesc->GetCollisionBox()->GetBoundingBox().MaxY;
-                        Sniper2_Actor_MoveTestsHandler::s_xCoverPosture.MinZ = pxDesc->GetCollisionBox()->GetBoundingBox().MinZ;
-                        Sniper2_Actor_MoveTestsHandler::s_xCoverPosture.MaxZ = pxDesc->GetCollisionBox()->GetBoundingBox().MaxZ;
-                        pxDesc->GetCollisionBox()->GetBoundingBox();
-                    } else {
-                        Sniper2_Actor_MoveTestsHandler::s_xCoverPosture.MinX = -0.300000012f;
-                        Sniper2_Actor_MoveTestsHandler::s_xCoverPosture.MaxX = 0.449999988f;
-                        Sniper2_Actor_MoveTestsHandler::s_xCoverPosture.MinZ = -0.375f;
-                        Sniper2_Actor_MoveTestsHandler::s_xCoverPosture.MaxZ = 0.5f;
-                        Sniper2_Actor_MoveTestsHandler::s_xCoverPosture.MinY = -1.0f;
-                        Sniper2_Actor_MoveTestsHandler::s_xCoverPosture.MaxY = 0.0f;
-                        ASURA_ASSERT(false, "Sniper2_Actor_MoveTestsHandler: Unable to get Actor cover posture, default distance to cover will be used");
-                    }
-                    pxIncapBP = Asura_Blueprint_System::GetBlueprintByHashID(0x43563E73, Sniper2_Actor_MoveTestsHandler::s_uIncapacitatedPickupLeftBlueprint);
-                    if (pxIncapBP != NULL) {
-                        Sniper2_Actor_MoveTestsHandler::s_fIncapacitatedPickupLeftOffsetX = pxIncapBP->GetParameterAsFloat(0x4488FEC4, 0.0f);
-                        Sniper2_Actor_MoveTestsHandler::s_fIncapacitatedPickupLeftOffsetZ = pxIncapBP->GetParameterAsFloat(0x4488FEC6, 0.0f);
-                    }
-                    pxIncapBP = Asura_Blueprint_System::GetBlueprintByHashID(0x43563E73, Sniper2_Actor_MoveTestsHandler::s_uIncapacitatedPickupRightBlueprint);
-                    if (pxIncapBP != NULL) {
-                        Sniper2_Actor_MoveTestsHandler::s_fIncapacitatedPickupRightOffsetX = pxIncapBP->GetParameterAsFloat(0x4488FEC4, 0.0f);
-                        Sniper2_Actor_MoveTestsHandler::s_fIncapacitatedPickupRightOffsetZ = pxIncapBP->GetParameterAsFloat(0x4488FEC6, 0.0f);
-                    }
-                    Sniper2_Actor_MoveTestsHandler::s_bContextParamInitialised = true;
-                    return;
-                    AsuraAssert_CheckForInitialise();
-                    if (ucIgnore != g_ucAssertIgnoreCounter && (1 & 1) != 0) {
-                        if (Asura_AssertFired("c:\\sourcecode\\asura_root\\project\\sniperv2\\game\\independent\\actor\\sniper2_actor_movetestshandler.cpp", 231 + 122, "false", "Sniper2_Actor_MoveTestsHandler: Unable to get ContextMoves_Param blueprint, default hardcoded values will be used!", &ucIgnore)) {
-                        }
-                    }
-                }
+    if (!s_bContextParamInitialised || bForce)
+    {
+        Asura_Blueprint *pxBlue = Asura_Blueprint_System::GetBlueprintByHashID(0x43563E73, 0x090A20D2);
+
+
+        if (pxBlue)
+        {
+            s_fObjectDetectionBoxesGap = pxBlue->GetParameterAsFloat(0x832DE77, 0.0f);
+            s_fObjectDetectionBoxesWidth = pxBlue->GetParameterAsFloat(0xC7DA1927, 0.0f);
+            s_fObjectDetectionBoxesDepth = pxBlue->GetParameterAsFloat(0xC6CCB624, 0.0f);
+            s_fLookAheadDistance = pxBlue->GetParameterAsFloat(0xA76A653, 0.0f);
+            s_fClimbHeight = pxBlue->GetParameterAsFloat(0x2F215C99, 0.0f);
+            s_fBigClimbHeight = pxBlue->GetParameterAsFloat(0xD1FDCED0, 0.0f);
+            s_fMantleVaultHeight = pxBlue->GetParameterAsFloat(0xDCB95A46, 0.0f);
+            s_fMinVaultThickness = pxBlue->GetParameterAsFloat(0xF2D41E7A, 0.0f);
+            s_fMaxVaultThickness = pxBlue->GetParameterAsFloat(0x8635EF0C, 0.0f);
+            s_fMaxAtWindowThickness = pxBlue->GetParameterAsFloat(0xC12D28FD, 0.0f);
+            s_fAtWindowRightOffset = pxBlue->GetParameterAsFloat(0x30E87953, 0.0f);
+            s_fMinMantleDepth = pxBlue->GetParameterAsFloat(0xFC9E45AD, 0.0f);
+            s_fMinMantleWidth = pxBlue->GetParameterAsFloat(0xFB90E2AA, 0.0f);
+            s_fAllowanceFromMetric = pxBlue->GetParameterAsFloat(0x7BCD6395, 0.0f);
+            s_fCoverDetectionDistanceFront = pxBlue->GetParameterAsFloat(0xA1461D0, 0.0f);
+            s_fCoverDetectionDistanceBack = pxBlue->GetParameterAsFloat(0x6E61FE9B, 0.0f);
+            s_fCoverDirectionalExitHoldTimer = pxBlue->GetParameterAsFloat(0xDF3109C6, 0.0f);
+            s_fCoverFaceSideOffset = pxBlue->GetParameterAsFloat(0xB4D1B25C, 0.0f);
+            s_fCoverMinimumHeight = pxBlue->GetParameterAsFloat(0xB37DC800, 0.0f);
+            s_fCoverMinimumWidth = pxBlue->GetParameterAsFloat(0x71FA37CD, 0.0f);
+            s_fEmergeTopOffset = pxBlue->GetParameterAsFloat(0x2B1C0125, 0.0f);
+            s_fEmergeRightOffset = pxBlue->GetParameterAsFloat(0x8B8138BE, 1.0f);
+            s_fEmergeLeftOffset = pxBlue->GetParameterAsFloat(0x2709662D, 1.5f);
+            s_fSprintLookDistance = pxBlue->GetParameterAsFloat(0x4009FF57, 0.0f);
+            s_fDoorFrameSize = pxBlue->GetParameterAsFloat(0x118984C4, 0.0f);
+            s_fTripMineHookHeight = pxBlue->GetParameterAsFloat(0x9DE4201D, 0.0f);
+            s_fTripMineWidth = pxBlue->GetParameterAsFloat(0xD88B34BF, 0.0f);
+            s_fStandingHeight = pxBlue->GetParameterAsFloat(0xB126C47F, 0.0f);
+            s_fCrouchHeight = pxBlue->GetParameterAsFloat(0x81833C4D, 0.0f);
+            s_fProneHeightCheck = pxBlue->GetParameterAsFloat(0x80B9BB2B, 0.0f);
+            s_fProneElbowOffset = pxBlue->GetParameterAsFloat(0x4ACCEFCA, 0.0f);
+            s_fProneAnkleOffset = pxBlue->GetParameterAsFloat(0xE1C24536, 0.0f);
+            s_uIncapacitatedPickupLeftBlueprint = pxBlue->GetParameterAsHash(0x8318E217, 0u);
+            s_uIncapacitatedPickupRightBlueprint = pxBlue->GetParameterAsHash(0xE059C20C, 0u);
+            s_fStealthKillMaxDistance = pxBlue->GetParameterAsFloat(0xAB86DE0E, 0.0f);
+            s_fStealthKillBehindAngle = Asura_Maths::DegToRad(pxBlue->GetParameterAsFloat(0x2A0EFA7B, 0.0f));
+            s_fStealthKillFacingAngle = Asura_Maths::DegToRad(pxBlue->GetParameterAsFloat(0xCC445FDB, 0.0f));
+            s_fDiveToProneCheckDistance = pxBlue->GetParameterAsFloat(0xFE9D1BB6, 0.0f);
+            s_fNoRetestAngleLimit = Asura_Maths::DegToRad(pxBlue->GetParameterAsFloat(0x82CF1CD6, 0.0f));
+            s_fSlopeAngleLimit = Asura_Maths::DegToRad(pxBlue->GetParameterAsFloat(0x857488BB, 0.0f));
+            s_fVerticalityAngleLimit = Asura_Maths::DegToRad(pxBlue->GetParameterAsFloat(0x1E705D08, 0.0f));
+            s_fConvexCornerAngleMin = Asura_Maths::DegToRad(pxBlue->GetParameterAsFloat(0x456F0463, 0.0f));
+            s_fConvexCornerAngleMax = Asura_Maths::DegToRad(pxBlue->GetParameterAsFloat(0x456F0375, 0.0f));
+            s_fConcaveCornerAngleLimit = Asura_Maths::DegToRad(pxBlue->GetParameterAsFloat(0x980F1CB4, 0.0f));
+            s_fCoverWallFloorMaxAngle = Asura_Maths::DegToRad(pxBlue->GetParameterAsFloat(0x7E076694, 105.0f));
+            s_fCoverFrontAngleRange = Asura_Maths::DegToRad(pxBlue->GetParameterAsFloat(0xFE4693A8, 0.0f));
+            s_iCoverTestNumSteps = pxBlue->GetParameterAsInt(0xDE718751, 0);
+            s_fCoverDirExitAngleLimit = Asura_Maths::DegToRad(pxBlue->GetParameterAsFloat(0x5BC7C4E7, 0.0f));
+            s_fCoverInSituAngleLimitLeft = Asura_Maths::DegToRad(pxBlue->GetParameterAsFloat(0xAE93778E, 45.0f));
+            s_fCoverInSituAngleLimitRight = Asura_Maths::DegToRad(pxBlue->GetParameterAsFloat(0x2431DB75, 45.0f));
+            s_fCoverInSituAngleLimitPeekLeft = Asura_Maths::DegToRad(pxBlue->GetParameterAsFloat(0x5F54A7E9, 45.0f));
+            s_fCoverInSituAngleLimitPeekRight = Asura_Maths::DegToRad(pxBlue->GetParameterAsFloat(0x8B96B67A, 45.0f));
+            s_fCoverFaceMiddleLimit = Asura_Maths::DegToRad(pxBlue->GetParameterAsFloat(0x570F6C6D, 0.0f));
+            s_fTurretMaxDistance = pxBlue->GetParameterAsFloat(0xB63C5BC6, 0.0f);
+            s_fTurretBehindAngle = Asura_Maths::DegToRad(pxBlue->GetParameterAsFloat(0xE856E5C3, 0.0f));
+            s_fTurretFacingAngle = Asura_Maths::DegToRad(pxBlue->GetParameterAsFloat(0x8A8C4B23, 0.0f));
+
+
+
+            s_fConvexCornerAngleMin = Asura_Maths::Deg180 - s_fConvexCornerAngleMin;
+            s_fConvexCornerAngleMax = Asura_Maths::Deg180 - s_fConvexCornerAngleMax;
+            s_fConcaveCornerAngleLimit = Asura_Maths::Deg180 - s_fConcaveCornerAngleLimit;
+            s_fCoverWallFloorMaxAngle = Asura_Maths::Deg180 - s_fCoverWallFloorMaxAngle;
+
+
+
+
+            s_fVerticalityAngleLimit = Asura_Maths::Deg90 - s_fVerticalityAngleLimit;
+
+
+            const Sniper2_Collision_Descriptor *pxDesc = Sniper2_Collision_Descriptor::GetDataByHash(0x49FB7D25);
+            if (pxDesc && pxDesc->GetCollisionBox())
+            {
+                s_fDistanceToCover = Asura_Maths::Abs(pxDesc->GetCollisionBox()->GetBoundingBox().MinZ) + fCODE_METRIC_SAFETY;
+                s_xCoverPosture = pxDesc->GetCollisionBox()->GetBoundingBox();
             }
+            else
+            {
+                s_xCoverPosture.MinX = -0.3f;
+                s_xCoverPosture.MaxX = 0.45f;
+                s_xCoverPosture.MinZ = -0.375f;
+                s_xCoverPosture.MaxZ = 0.5f;
+                s_xCoverPosture.MinY = -1.0f;
+                s_xCoverPosture.MaxY = 0.0f;
+                ASURA_ASSERT(false, "Sniper2_Actor_MoveTestsHandler: Unable to get Actor cover posture, default distance to cover will be used");
+            }
+
+
+
+
+            const Asura_Blueprint *pxIncapBP = Asura_Blueprint_System::GetBlueprintByHashID(0x43563E73, s_uIncapacitatedPickupLeftBlueprint);
+            if (pxIncapBP)
+            {
+
+                s_fIncapacitatedPickupLeftOffsetX = pxIncapBP->GetParameterAsFloat(0x4488FEC4, 0.0f);
+
+                s_fIncapacitatedPickupLeftOffsetZ = pxIncapBP->GetParameterAsFloat(0x4488FEC6, 0.0f);
+            }
+
+
+            pxIncapBP = Asura_Blueprint_System::GetBlueprintByHashID(0x43563E73, s_uIncapacitatedPickupRightBlueprint);
+            if (pxIncapBP)
+            {
+
+                s_fIncapacitatedPickupRightOffsetX = pxIncapBP->GetParameterAsFloat(0x4488FEC4, 0.0f);
+
+                s_fIncapacitatedPickupRightOffsetZ = pxIncapBP->GetParameterAsFloat(0x4488FEC6, 0.0f);
+            }
+
+            s_bContextParamInitialised = true;
+
+        }
+        else
+        {
+            ASURA_ASSERT(false, "Sniper2_Actor_MoveTestsHandler: Unable to get ContextMoves_Param blueprint, default hardcoded values will be used!");
         }
     }
-} // pdbx: the closing brace's line entry is line 356
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::~Sniper2_Actor_MoveTestsHandler is line 359, but line 407 is the first free one
+}
 // match: 0x0171DF00
 // Sniper2_Actor_MoveTestsHandler::~Sniper2_Actor_MoveTestsHandler
 Sniper2_Actor_MoveTestsHandler::~Sniper2_Actor_MoveTestsHandler()
 {
-} // pdbx: the closing brace's line entry is line 360
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::AddConsoleVars is line 363, but line 413 is the first free one
+}
 // match: 0x0171DF40
 // Sniper2_Actor_MoveTestsHandler::AddConsoleVars
 void Sniper2_Actor_MoveTestsHandler::AddConsoleVars()
@@ -424,57 +371,25 @@ void Sniper2_Actor_MoveTestsHandler::AddConsoleVars()
     Asura_CommandConsole::AddVar(L"Sniper2.MoveTests.MaxDeflectionDPSlow", &dvs_fSniper2_MaxDeflectionDPSlow, 0.0f, 10.0f);
     Asura_CommandConsole::AddVar(L"Sniper2.MoveTests.DoUpperBodySafetyForStealthKill", &dvs_bStealthKillUpperBodyTest);
     Asura_CommandConsole::AddVar(L"Sniper2.MoveTests.TurretTestOffset", &dvs_fTurretTestOffset, 0.0f, 1.0f);
-} // pdbx: the closing brace's line entry is line 374
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::UpdateActorData is line 377, but line 427 is the first free one
+}
 // match: 0x0171E0C0
 // Sniper2_Actor_MoveTestsHandler::UpdateActorData
 void Sniper2_Actor_MoveTestsHandler::UpdateActorData()
 {
-    // pdbx: partial lift (30 of 275 instructions unrecognised)
     Asura_Matrix_3x3 xOri;
     m_xOwner.GetCameraPosAndOri(m_xPosForTests, xOri);
     m_xLookDir = Asura_Vector_3(xOri.e13, 0.0f, xOri.e33);
-    // unrec +0x0091: mov eax, dword ptr [edx + 4]
-    // unrec +0x0094: mov ecx, dword ptr [eax + 8]
-    // unrec +0x009D: mov eax, dword ptr [edx + 4]
-    // unrec +0x00A0: mov edx, dword ptr [eax + 8]
-    // unrec +0x00A9: lea edx, [eax + edx + 4]
-    // unrec +0x00B3: mov eax, dword ptr [eax + ecx + 4]
-    // unrec +0x00B9: mov ecx, edx
-    // unrec +0x00BB: mov edx, dword ptr [eax + 8]
-    // unrec +0x00BE: call edx
-    // unrec +0x00C7: push eax
-    // unrec +0x00CB: call 0xae07bb
     m_xFacingDir = Asura_Vector_3(xOri.e13, 0.0f, xOri.e33);
     if (m_xOwner.GetInputHandler()) {
         m_xMovingDir = Asura_Vector_3(m_xOwner.GetInputHandler()->GetUnmodifiedInput());
         m_xMovingDir = m_xMovingDir * xOri;
     } else {
-        // unrec +0x0192: mov ecx, dword ptr [eax + 4]
-        // unrec +0x0195: mov edx, dword ptr [ecx + 8]
-        // unrec +0x019E: lea ecx, [eax + edx + 4]
-        // unrec +0x01A8: mov eax, dword ptr [edx + 4]
-        // unrec +0x01AB: mov edx, dword ptr [eax + 8]
-        // unrec +0x01B4: mov edx, dword ptr [eax + edx + 4]
-        // unrec +0x01B8: mov eax, dword ptr [edx + 0xc]
-        // unrec +0x01BB: call eax
     }
     m_xMovingDir.y = 0.0f;
     m_uActorSummaryBits = m_uActorSummaryBits & 0xFFFFFDFF | (m_xOwner.IsInCover(false) & 1) << 9;
     m_uActorSummaryBits = m_uActorSummaryBits & 0xFFFFFFDF | (m_xOwner.IsProned() & 1) << 5;
     m_uActorSummaryBits = m_uActorSummaryBits & 0xFFFFFFEF | (m_xOwner.IsCrouching() & 1) << 4;
     m_uActorSummaryBits = m_uActorSummaryBits & 0xFFFFFFF7 | (m_xOwner.IsStandUp() & 1) << 3;
-    // unrec +0x0313: mov eax, dword ptr [edx + 4]
-    // unrec +0x0316: mov ecx, dword ptr [eax + 8]
-    // unrec +0x031F: mov eax, dword ptr [edx + 4]
-    // unrec +0x0322: mov edx, dword ptr [eax + 8]
-    // unrec +0x032B: lea edx, [eax + edx + 4]
-    // unrec +0x0335: mov eax, dword ptr [eax + ecx + 4]
-    // unrec +0x033B: mov ecx, edx
-    // unrec +0x033D: mov edx, dword ptr [eax + 4]
-    // unrec +0x0340: call edx
-    // unrec +0x0349: push eax
-    // unrec +0x0350: call 0xae681e
     if (m_xOwner.GetInputHandler()) {
         if (m_xOwner.GetInputHandler()->IsRunningAgainstWall()) {
             m_uActorSummaryBits = m_uActorSummaryBits & 0xFFFFFFF8 | m_xOwner.GetInputHandler()->GetInputSpeed() & 7;
@@ -482,13 +397,23 @@ void Sniper2_Actor_MoveTestsHandler::UpdateActorData()
         }
     }
     m_uActorSummaryBits = m_uActorSummaryBits & 0xFFFFFFF8 | m_xOwner.GetMovementSpeed() & 7;
-} // pdbx: the closing brace's line entry is line 413
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::Update is line 416, but line 485 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0171E790
 // Sniper2_Actor_MoveTestsHandler::Update
 void Sniper2_Actor_MoveTestsHandler::Update()
 {
-    // pdbx: partial lift (41 of 664 instructions unrecognised)
     bool bDoUpdate;
     bool bJustExitedCover;
     const Sniper2_InventoryWeapon_RangedWeapon *pxCurrentWeapon;
@@ -499,27 +424,14 @@ void Sniper2_Actor_MoveTestsHandler::Update()
     }
     bDoUpdate = true;
     bJustExitedCover = false;
-    // unrec +0x0064: jne 0x171e80f
     bJustExitedCover = m_eCoverMoveType == SNIPER2_EXIT_COVER;
     m_eCoverMoveType = SNIPER2_NONE;
     if (!Sniper2_Actor_MoveTestsHandler::s_bContextMovePrompted) {
         if (m_xOwner.GetInputHandler()) {
-            // unrec +0x00AF: fxch st(1)
-            // unrec +0x00B1: fucompi st(1)
-            // unrec +0x00B3: fstp st(0)
-            // unrec +0x00B5: lahf
-            // unrec +0x00B6: test ah, 0x44
-            // unrec +0x00B9: jp 0x171e84f
             bDoUpdate = false;
         }
     }
     if (m_xOwner.GetInputHandler()) {
-        // unrec +0x00E4: fxch st(1)
-        // unrec +0x00E6: fucompi st(1)
-        // unrec +0x00E8: fstp st(0)
-        // unrec +0x00EA: lahf
-        // unrec +0x00EB: test ah, 0x44
-        // unrec +0x00EE: jp 0x171e88c
     }
     if (bDoUpdate && !bJustExitedCover) {
         if (!m_xOwner.IsMounted()) {
@@ -536,12 +448,6 @@ void Sniper2_Actor_MoveTestsHandler::Update()
                                     if (!m_xOwner.GetActorCamera()->GetCurrentMode()) {
                                         if (CanEnterCover()) {
                                             if (m_xOwner.GetInputHandler()) {
-                                                // unrec +0x02A7: fxch st(1)
-                                                // unrec +0x02A9: fucompi st(1)
-                                                // unrec +0x02AB: fstp st(0)
-                                                // unrec +0x02AD: lahf
-                                                // unrec +0x02AE: test ah, 0x44
-                                                // unrec +0x02B1: jp 0x171ea57
                                             }
                                             if (m_xOwner.GetStanceCoverTransitionPending() == SNIPER2_PRONE) {
                                                 m_eCoverMoveType = SNIPER2_ENTER_COVER;
@@ -585,13 +491,11 @@ void Sniper2_Actor_MoveTestsHandler::Update()
                                                                                 if (!m_xOwner.IsMounted()) {
                                                                                     if (m_xOwner.GetActorCamera()) {
                                                                                         if (!m_xOwner.GetActorCamera()->GetCurrentMode()) {
-                                                                                            // unrec +0x05D4: je 0x171edd7
                                                                                             m_xDirForTests = m_xFacingDir.operator-();
                                                                                             Asura_Maths::OrientationFromDirection(m_xOriForTests, m_xDirForTests);
                                                                                             m_uMoveTestsBits = m_uMoveTestsBits | 64;
                                                                                             m_uMoveTestsBits = m_uMoveTestsBits | 128;
                                                                                             DoAllChecks();
-                                                                                            // unrec +0x0642: jmp 0x171ef3c
                                                                                             if (m_xOwner.IsCarryingBody()) {
                                                                                                 m_xDirForTests = m_xFacingDir;
                                                                                                 Asura_Maths::OrientationFromDirection(m_xOriForTests, m_xDirForTests);
@@ -602,19 +506,11 @@ void Sniper2_Actor_MoveTestsHandler::Update()
                                                                                                     Asura_Vector_3 xPreviousTestDir(m_xDirForTests);
                                                                                                     m_xDirForTests = m_xLookDir;
                                                                                                     Asura_Maths::OrientationFromDirection(m_xOriForTests, m_xDirForTests);
-                                                                                                    // unrec +0x070B: fxch st(1)
-                                                                                                    // unrec +0x070D: fcompi st(1)
-                                                                                                    // unrec +0x070F: fstp st(0)
-                                                                                                    // unrec +0x0711: jbe 0x171eeab
                                                                                                     DoAllChecks();
                                                                                                     if (m_eMoveType == SNIPER2_NONE && m_eMoveType == SNIPER2_NONE) {
                                                                                                         xPreviousTestDir = m_xDirForTests;
                                                                                                         m_xDirForTests = m_xFacingDir;
                                                                                                         Asura_Maths::OrientationFromDirection(m_xOriForTests, m_xDirForTests);
-                                                                                                        // unrec +0x079C: fxch st(1)
-                                                                                                        // unrec +0x079E: fcompi st(1)
-                                                                                                        // unrec +0x07A0: fstp st(0)
-                                                                                                        // unrec +0x07A2: jbe 0x171ef3c
                                                                                                         DoAllChecks();
                                                                                                     }
                                                                                                 }
@@ -626,12 +522,6 @@ void Sniper2_Actor_MoveTestsHandler::Update()
                                                                             if (m_xOwner.GetInputHandler()) {
                                                                                 if (!m_xOwner.GetInputHandler()->GetInteractControlConsumed()) {
                                                                                     bInputConsumed = false;
-                                                                                    // unrec +0x07F6: fxch st(1)
-                                                                                    // unrec +0x07F8: fucompi st(1)
-                                                                                    // unrec +0x07FA: fstp st(0)
-                                                                                    // unrec +0x07FC: lahf
-                                                                                    // unrec +0x07FD: test ah, 0x44
-                                                                                    // unrec +0x0800: jnp 0x171efdb
                                                                                     if (m_eMoveType != SNIPER2_NONE && m_eMoveType != SNIPER2_GRAB_BODY && m_eMoveType != SNIPER2_DROP_BODY) {
                                                                                         RequestMoveStart(false);
                                                                                         bInputConsumed = true;
@@ -642,12 +532,6 @@ void Sniper2_Actor_MoveTestsHandler::Update()
                                                                                         }
                                                                                     }
                                                                                     if (!bInputConsumed) {
-                                                                                        // unrec +0x0869: fxch st(1)
-                                                                                        // unrec +0x086B: fucompi st(1)
-                                                                                        // unrec +0x086D: fstp st(0)
-                                                                                        // unrec +0x086F: lahf
-                                                                                        // unrec +0x0870: test ah, 0x44
-                                                                                        // unrec +0x0873: jnp 0x171f025
                                                                                         if (m_eMoveType != SNIPER2_GRAB_BODY) {
                                                                                             if (m_eMoveType == SNIPER2_DROP_BODY) {
                                                                                                 RequestMoveStart(false);
@@ -678,13 +562,37 @@ void Sniper2_Actor_MoveTestsHandler::Update()
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 592
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::IsAtWindow is line 595, but line 681 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0171F330
 // Sniper2_Actor_MoveTestsHandler::IsAtWindow
 bool Sniper2_Actor_MoveTestsHandler::IsAtWindow()
 {
-    // pdbx: partial lift (2 of 333 instructions unrecognised)
     float fHeight;
     float fHeightDetection;
     float fDistToObj;
@@ -700,8 +608,6 @@ bool Sniper2_Actor_MoveTestsHandler::IsAtWindow()
     m_uExtraFlagsToIgnore = 0;
     if (HasObjectAhead(fHeightDetection, Sniper2_Actor_MoveTestsHandler::s_fLookAheadDistance + Sniper2_Actor_MoveTestsHandler::s_fAtWindowRightOffset, false)) {
         Asura_Vector_3 xObjectNormal(0.0f, 0.0f, 0.0f);
-        // unrec +0x0184: call 0xb1375b
-        // unrec +0x0189: fstp dword ptr [ebp - 0x14]
         if (fDistToObj == fINVALID_MEASUREMENT) {
             m_xPosForTests = xBackup;
             return false;
@@ -741,19 +647,38 @@ bool Sniper2_Actor_MoveTestsHandler::IsAtWindow()
     }
     m_xPosForTests = xBackup;
     return false;
-} // pdbx: the closing brace's line entry is line 678
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::DoAllChecks is line 681, but line 744 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0171FA40
 // Sniper2_Actor_MoveTestsHandler::DoAllChecks
 void Sniper2_Actor_MoveTestsHandler::DoAllChecks()
 {
-    // pdbx: partial lift (6 of 77 instructions unrecognised)
-    // unrec +0x0030: fxch st(1)
-    // unrec +0x0032: fucompi st(1)
-    // unrec +0x0034: fstp st(0)
-    // unrec +0x0036: lahf
-    // unrec +0x0037: test ah, 0x44
-    // unrec +0x003A: jp 0x171fa81
     return;
     if (m_eMoveType == SNIPER2_NONE && m_eMoveType == SNIPER2_NONE) {
         CheckTurret();
@@ -775,121 +700,108 @@ void Sniper2_Actor_MoveTestsHandler::DoAllChecks()
     if (m_eMoveType == SNIPER2_NONE && m_eMoveType == SNIPER2_NONE) {
         CheckStealthKill();
     }
-} // pdbx: the closing brace's line entry is line 735
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::SendStartMoveRequest is line 739, but line 778 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0171FBC0
 // Sniper2_Actor_MoveTestsHandler::SendStartMoveRequest
 void Sniper2_Actor_MoveTestsHandler::SendStartMoveRequest()
 {
-    // pdbx: partial lift (131 of 760 instructions unrecognised)
     Asura_Message *pxMessage;
     Sniper2_Msg_MoveStart *pxData;
     pxMessage = Asura_Network::CreateMessage(186, 60u, 0, NULL);
     if (pxMessage != NULL) {
         pxData = (Sniper2_Msg_MoveStart *)pxMessage->GetData();
         pxData->Clear();
-        // unrec +0x005C: sub esp, 0xc
-        // unrec +0x005F: mov ecx, esp
-        // unrec +0x0061: push eax
-        // unrec +0x0062: call 0xb0a4b2
-        // unrec +0x006A: call 0xafce7a
-        // unrec +0x0075: sub esp, 0xc
-        // unrec +0x0078: mov ecx, esp
-        // unrec +0x007A: push eax
-        // unrec +0x007B: call 0xb0a4b2
-        // unrec +0x0083: call 0xb031bc
-        // unrec +0x008E: sub esp, 0xc
-        // unrec +0x0091: mov ecx, esp
-        // unrec +0x0093: push eax
-        // unrec +0x0094: call 0xb0a4b2
-        // unrec +0x009C: call 0xb1d503
         if (m_eMoveType - 1 <= SNIPER2_SEARCH_CORPSE) {
-            // unrec +0x00CF: jmp dword ptr [eax*4 + 0x17206d0]
             pxData->SetMoveID(Sniper2_Move_Vault::GetStaticHash());
-            // unrec +0x00F3: je 0x171fcc4
             pxData->SetMoveBPHashID(0x679A7B6A);
-            // unrec +0x0102: jmp 0x171fd02
-            // unrec +0x0113: je 0x171fcf5
             if ((m_uActorSummaryBits & 7) == 2u) {
                 pxData->SetMoveBPHashID(0x9FF132FE);
             } else {
                 pxData->SetMoveBPHashID(0x9E788B94);
             }
-            // unrec +0x0151: je 0x171fd62
             pxData->SetAnimParamHashID(0xC7ADDD7C);
-            // unrec +0x016F: jne 0x171fd60
-            // unrec +0x0180: je 0x171fd53
             if ((m_uActorSummaryBits & 7) != 2u) {
                 pxData->SetAnimParamHashID(0xDFF8F904);
             }
-            // unrec +0x01A0: jmp 0x171fdaf
             pxData->SetAnimParamHashID(0x49A25A81);
-            // unrec +0x01BE: jne 0x171fdaf
-            // unrec +0x01CF: je 0x171fda2
             if ((m_uActorSummaryBits & 7) != 2u) {
                 pxData->SetAnimParamHashID(0xCCD2D71F);
             }
-            // unrec +0x01EF: jmp 0x17205c5
             pxData->SetMoveID(Sniper2_Move_MantleOn::GetStaticHash());
             pxData->SetAnimParamHashID(0xBF86F17D);
-            // unrec +0x021E: je 0x171fdef
             pxData->SetMoveBPHashID(0x317411CB);
-            // unrec +0x022D: jmp 0x171fe3a
-            // unrec +0x023E: je 0x171fe2d
             if ((m_uActorSummaryBits & 7) == 2u) {
                 pxData->SetMoveBPHashID(0x8A4EED9F);
                 pxData->SetAnimParamHashID(0xE7D31E5E);
             } else {
                 pxData->SetMoveBPHashID(0xFD1C153);
             }
-            // unrec +0x027A: jmp 0x17205c5
             pxData->SetTeleportWeaponOnStart(true);
             pxData->SetMoveID(Sniper2_Move_ClimbUp::GetStaticHash());
             pxData->SetAnimParamHashID(0xD34B9D5B);
-            // unrec +0x02B3: je 0x171fe84
             pxData->SetMoveBPHashID(0x9644E1AD);
-            // unrec +0x02C2: jmp 0x171fecf
-            // unrec +0x02D3: je 0x171fec2
             if ((m_uActorSummaryBits & 7) == 2u) {
                 pxData->SetMoveBPHashID(0x9B764E01);
                 pxData->SetAnimParamHashID(0x8A45D05A);
             } else {
                 pxData->SetMoveBPHashID(0x451AEDB1);
             }
-            // unrec +0x030F: jmp 0x17205c5
             pxData->SetTeleportWeaponOnStart(true);
             pxData->SetMoveID(Sniper2_Move_ClimbUp::GetStaticHash());
             pxData->SetAnimParamHashID(0x3154DA5B);
-            // unrec +0x0348: je 0x171ff19
             pxData->SetMoveBPHashID(0xF96344AD);
-            // unrec +0x0357: jmp 0x171ff64
-            // unrec +0x0368: je 0x171ff57
             if ((m_uActorSummaryBits & 7) == 2u) {
                 pxData->SetMoveBPHashID(0xE8D17101);
                 pxData->SetAnimParamHashID(0x774952FC);
             } else {
                 pxData->SetMoveBPHashID(0x45C8EAB1);
             }
-            // unrec +0x03A4: jmp 0x17205c5
             pxData->SetMoveID(Sniper2_Move_ResuscitationStart::GetStaticHash());
             pxData->SetAnimParamHashID(0x2A6DE81B);
-            // unrec +0x03C4: jmp 0x17205c5
             pxData->SetMoveID(Sniper2_Move_SearchCorpse::GetStaticHash());
             pxData->SetAnimParamHashID(0x22330324);
-            // unrec +0x03E4: jmp 0x17205c5
             pxData->SetMoveID(Sniper2_Move_UseCrate::GetStaticHash());
             pxData->SetAnimParamHashID(0xEF57FA9C);
-            // unrec +0x0404: jmp 0x17205c5
             if (!m_xOwner.IsStandUp()) {
                 m_xOwner.SetStance(SNIPER2_STAND, true);
             }
             pxData->SetMoveID(Sniper2_Move_Mount::GetStaticHash());
             pxData->SetAnimParamHashID(0x892B4CE9);
             pxData->SetTargetGuidForMove(m_xOwner.GetTargetTurretGuid());
-            // unrec +0x0485: jmp 0x17205c5
             pxData->SetMoveID(Sniper2_Move_Dismount::GetStaticHash());
             pxData->SetAnimParamHashID(0x9E22DD7B);
-            // unrec +0x04A5: jmp 0x17205c5
 
             pxData->SetTargetGuidForMove(m_xOwner.GetCarryingBodyGuid());
             pxData->SetMoveID(Sniper2_Move_GrabBody::GetStaticHash());
@@ -901,62 +813,23 @@ void Sniper2_Actor_MoveTestsHandler::SendStartMoveRequest()
             Sniper2_Msg_MoveStart xCopyData;
             Asura_Mem::Copy(&xCopyData, pxData, 60u);
 
-            // unrec +0x0507: mov eax, dword ptr [edx + 4]
-            // unrec +0x050A: mov ecx, dword ptr [eax + 4]
-            // unrec +0x0513: lea ecx, [edx + ecx + 4]
-            // unrec +0x0517: call 0xb249d4
-            // unrec +0x051C: push eax
-            // unrec +0x0520: call 0xafd9ec
-            // unrec +0x0537: mov eax, dword ptr [edx + 4]
-            // unrec +0x053A: mov ecx, dword ptr [eax + 4]
-            // unrec +0x0543: lea ecx, [edx + ecx + 4]
-            // unrec +0x0547: call 0xb249d4
-            // unrec +0x054C: push eax
-            // unrec +0x0550: call 0xb19c23
-            // unrec +0x056D: mov ecx, dword ptr [eax + 4]
-            // unrec +0x0570: mov edx, dword ptr [ecx + 4]
-            // unrec +0x0579: lea ecx, [eax + edx + 4]
-            // unrec +0x0583: mov eax, dword ptr [edx + 4]
-            // unrec +0x0586: mov edx, dword ptr [eax + 4]
-            // unrec +0x058F: mov edx, dword ptr [eax + edx + 4]
-            // unrec +0x0593: mov eax, dword ptr [edx + 0x10]
-            // unrec +0x0596: call eax
             Asura_Network::DestroyMessage(pxMessage);
             pxMessage = Asura_Network::CreateMessage(32899, 60u, 0, &xCopyData);
-            // unrec +0x05D5: mov eax, dword ptr [edx + 4]
-            // unrec +0x05D8: mov ecx, dword ptr [eax + 4]
-            // unrec +0x05E1: lea ecx, [edx + ecx + 4]
-            // unrec +0x05E5: call 0xb249d4
-            // unrec +0x05EA: push eax
-            // unrec +0x05EE: call 0xafd9ec
-            // unrec +0x0605: mov eax, dword ptr [edx + 4]
-            // unrec +0x0608: mov ecx, dword ptr [eax + 4]
-            // unrec +0x0611: lea ecx, [edx + ecx + 4]
-            // unrec +0x0615: call 0xb249d4
-            // unrec +0x061A: push eax
-            // unrec +0x061E: call 0xb19c23
             pxMessage->UseGuaranteedDelivery();
             Asura_Network::Send(pxMessage, true, true);
             return;
             pxData->SetTargetGuidForMove(m_xOwner.GetCarryingBodyGuid());
             pxData->SetMoveID(Sniper2_Move_DropBody::GetStaticHash());
-            // unrec +0x0671: je 0x1720242
             pxData->SetAnimParamHashID(0x38E5BA12);
-            // unrec +0x0680: jmp 0x172024f
             pxData->SetAnimParamHashID(0x8E398EB5);
             pxMessage->UseGuaranteedDelivery();
-            // unrec +0x0697: jmp 0x17205c5
             pxData->SetTargetGuidForMove(m_xOwner.GetStealthKillTargetGuid());
             pxData->SetMoveID(Sniper2_Move_StealthKill::GetStaticHash());
-            // unrec +0x06CD: je 0x17202ab
             pxData->SetAnimParamHashID(0x81CA4C69);
             pxData->SetMoveBPHashID(0x9B4A7182);
-            // unrec +0x06E9: jmp 0x17202c5
             pxData->SetMoveBPHashID(0x9356C105);
             pxData->SetAnimParamHashID(0x5DBB8516);
             pxMessage->UseGuaranteedDelivery();
-            // unrec +0x070D: jmp 0x17205c5
-            // unrec +0x0721: je 0x1720329
             if (m_xOwner.WasCrouching()) {
 
                 pxData->SetAnimParamHashID(0x772AE7C1);
@@ -966,32 +839,27 @@ void Sniper2_Actor_MoveTestsHandler::SendStartMoveRequest()
                 pxData->SetAnimParamHashID(0x209AEBDD);
             }
 
-            // unrec +0x0767: jmp 0x1720333
 
             pxData->SetAnimParamHashID(0u);
 
 
             pxData->SetMoveID(Sniper2_Move_ToProne::GetStaticHash());
-            // unrec +0x0781: jmp 0x17205c5
 
 
 
 
             pxData->SetMoveID(Sniper2_Move_ToStand::GetStaticHash());
-            // unrec +0x0794: jmp 0x17205c5
 
 
 
 
             pxData->SetMoveID(Sniper2_Move_ToCrouch::GetStaticHash());
-            // unrec +0x07A7: jmp 0x17205c5
 
 
 
 
             pxData->SetRevertPhysicsObject(m_uMoveTestsBits >> 14 & 1);
             pxData->SetMoveID(Sniper2_Move_ToIncapacitated::GetStaticHash());
-            // unrec +0x07D2: jmp 0x17205c5
 
 
 
@@ -1004,7 +872,6 @@ void Sniper2_Actor_MoveTestsHandler::SendStartMoveRequest()
 
                 pxData->SetMoveID(Sniper2_Move_EnterCover::GetStaticHash());
             }
-            // unrec +0x0805: jmp 0x17205c5
 
 
 
@@ -1012,8 +879,6 @@ void Sniper2_Actor_MoveTestsHandler::SendStartMoveRequest()
             pxData->SetMoveID(Sniper2_Move_ExitCover::GetStaticHash());
             if (m_xOwner.GetStanceCoverTransitionPending() == SNIPER2_NUM_STANCES) {
 
-                // unrec +0x083B: je 0x1720454
-                // unrec +0x084C: je 0x1720454
                 if (m_fExitCoverHoldTimer == 0.0f) {
                     pxData->SetAnimParamHashID(0x92E9FC98);
                     if (m_xOwner.IsFacingLeftInCover()) {
@@ -1028,53 +893,32 @@ void Sniper2_Actor_MoveTestsHandler::SendStartMoveRequest()
             }
 
             m_xOwner.SetCoverState(SNIPER2_COVER_NONE);
-            // unrec +0x08BD: jmp 0x17205c5
 
 
 
 
             pxData->SetMoveID(Sniper2_Move_Cover_CornerTurn::GetStaticHash());
-            // unrec +0x08D0: jmp 0x17205c5
 
 
 
 
             pxData->SetMoveID(Sniper2_Move_CoverEmerge::GetStaticHash());
-            // unrec +0x08F2: je 0x172050f
 
-            // unrec +0x0903: jne 0x17204eb
 
-            // unrec +0x0905: sub esp, 0xc
-            // unrec +0x0908: mov ecx, esp
-            // unrec +0x091C: call 0xae7bb5
-            // unrec +0x0924: call 0xb1d503
-            // unrec +0x0929: jmp 0x172050f
-            // unrec +0x092B: sub esp, 0xc
-            // unrec +0x092E: mov ecx, esp
-            // unrec +0x0942: call 0xae7bb5
-            // unrec +0x094A: call 0xb1d503
-            // unrec +0x094F: jmp 0x17205c5
 
 
 
             pxData->SetMoveID(Sniper2_Move_EnterCover::GetStaticHash());
-            // unrec +0x0962: jmp 0x17205c5
 
 
 
 
             pxData->SetMoveID(Sniper2_Move_Cover_StopAtEnd::GetStaticHash());
-            // unrec +0x0975: jmp 0x17205c5
 
 
 
 
             pxData->SetMoveID(Sniper2_Move_Prone_EdgeTurn::GetStaticHash());
-            // unrec +0x0990: sub esp, 0xc
-            // unrec +0x0993: mov ecx, esp
-            // unrec +0x0995: push eax
-            // unrec +0x0996: call 0xb0a4b2
-            // unrec +0x099E: call 0xb1d503
         } else {
             ASURA_ASSERT(false, "Requested start of unknown move");
             Asura_Network::DestroyMessage(pxMessage);
@@ -1082,36 +926,173 @@ void Sniper2_Actor_MoveTestsHandler::SendStartMoveRequest()
         }
 
 
-        // unrec +0x0A17: mov eax, dword ptr [edx + 4]
-        // unrec +0x0A1A: mov ecx, dword ptr [eax + 4]
-        // unrec +0x0A23: lea ecx, [edx + ecx + 4]
-        // unrec +0x0A27: call 0xb249d4
-        // unrec +0x0A2C: push eax
-        // unrec +0x0A30: call 0xafd9ec
-        // unrec +0x0A47: mov eax, dword ptr [edx + 4]
-        // unrec +0x0A4A: mov ecx, dword ptr [eax + 4]
-        // unrec +0x0A53: lea ecx, [edx + ecx + 4]
-        // unrec +0x0A57: call 0xb249d4
-        // unrec +0x0A5C: push eax
-        // unrec +0x0A60: call 0xb19c23
-        // unrec +0x0A7D: mov ecx, dword ptr [eax + 4]
-        // unrec +0x0A80: mov edx, dword ptr [ecx + 4]
-        // unrec +0x0A89: lea ecx, [eax + edx + 4]
-        // unrec +0x0A93: mov eax, dword ptr [edx + 4]
-        // unrec +0x0A96: mov edx, dword ptr [eax + 4]
-        // unrec +0x0A9F: mov edx, dword ptr [eax + edx + 4]
-        // unrec +0x0AA3: mov eax, dword ptr [edx + 0x10]
-        // unrec +0x0AA6: call eax
         pxData->SetIgnoredByOwner(true);
         Asura_Network::Send(pxMessage, true, true);
     }
-} // pdbx: the closing brace's line entry is line 1092
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::RequestMoveStart is line 1095, but line 1108 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01720B20
 // Sniper2_Actor_MoveTestsHandler::RequestMoveStart
 bool Sniper2_Actor_MoveTestsHandler::RequestMoveStart(bool bCoverMove)
 {
-    // pdbx: partial lift (26 of 268 instructions unrecognised)
     if (m_eMoveType == SNIPER2_NONE && m_eCoverMoveType == SNIPER2_NONE) {
         return false;
     } else {
@@ -1142,32 +1123,12 @@ bool Sniper2_Actor_MoveTestsHandler::RequestMoveStart(bool bCoverMove)
                         }
                         return false;
                     }
-                    // unrec +0x0199: jmp 0x1720e3a
                     if (m_eMoveType == SNIPER2_COVER_EMERGE) {
 
                         if (IsInCoverExitInSituRegions()) {
 
                             if (m_xOwner.GetActorCamera()) {
 
-                                // unrec +0x0205: mov edx, dword ptr [ecx + 4]
-                                // unrec +0x0208: mov eax, dword ptr [edx + 8]
-                                // unrec +0x0211: lea ecx, [ecx + eax + 4]
-                                // unrec +0x021D: mov eax, dword ptr [edx + 4]
-                                // unrec +0x0220: mov edx, dword ptr [eax + 8]
-                                // unrec +0x0229: mov edx, dword ptr [eax + edx + 4]
-                                // unrec +0x022D: mov eax, dword ptr [edx + 8]
-                                // unrec +0x0230: call eax
-                                // unrec +0x0239: push eax
-                                // unrec +0x0240: mov edx, dword ptr [ecx + 4]
-                                // unrec +0x0243: mov eax, dword ptr [edx + 8]
-                                // unrec +0x024C: lea ecx, [ecx + eax + 4]
-                                // unrec +0x0258: mov eax, dword ptr [edx + 4]
-                                // unrec +0x025B: mov edx, dword ptr [eax + 8]
-                                // unrec +0x0264: mov edx, dword ptr [eax + edx + 4]
-                                // unrec +0x0268: mov eax, dword ptr [edx + 4]
-                                // unrec +0x026B: call eax
-                                // unrec +0x0274: push eax
-                                // unrec +0x0296: call 0xb1e304
                             }
                             m_xOwner.SetCoverState(SNIPER2_COVER_EMERGED_TOP);
                             return false;
@@ -1175,12 +1136,6 @@ bool Sniper2_Actor_MoveTestsHandler::RequestMoveStart(bool bCoverMove)
                     } else {
                         if (m_eMoveType == SNIPER2_COVER_RETURN) {
                             if (m_xOwner.IsEmergedTop()) {
-                                // unrec +0x02E3: fxch st(1)
-                                // unrec +0x02E5: fucompi st(1)
-                                // unrec +0x02E7: fstp st(0)
-                                // unrec +0x02E9: lahf
-                                // unrec +0x02EA: test ah, 0x44
-                                // unrec +0x02ED: jp 0x1720e23
                                 m_xOwner.SetCoverState(SNIPER2_COVER_FACE_MIDDLE);
                                 return false;
                             } else {
@@ -1204,20 +1159,46 @@ bool Sniper2_Actor_MoveTestsHandler::RequestMoveStart(bool bCoverMove)
         }
     }
     return true;
-} // pdbx: the closing brace's line entry is line 1189
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::DistanceToObject is line 1193, but line 1207 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01720FB0
 // Sniper2_Actor_MoveTestsHandler::DistanceToObject
 float Sniper2_Actor_MoveTestsHandler::DistanceToObject(const Asura_Vector_3 &xStartPos, float fmaxDist, const Asura_Vector_3 &xDir, float fStartDist, bool bEnvOnly, Asura_Vector_3 *pxOutputNormal)
 {
     return Sniper2_Actor_MoveTestsHandler::DistanceToObject(xStartPos, fmaxDist, xDir, m_uExtraFlagsToIgnore, m_xOwnerPhysHandle, fStartDist, bEnvOnly, pxOutputNormal);
-} // pdbx: the closing brace's line entry is line 1195
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::DistanceToObject is line 1201, but line 1214 is the first free one
+}
+
+
 // match: 0x01721040
 // Sniper2_Actor_MoveTestsHandler::DistanceToObject
 float Sniper2_Actor_MoveTestsHandler::DistanceToObject(const Asura_Vector_3 &xStartPos, float fmaxDist, const Asura_Vector_3 &xDir, unsigned short usFlagsToIgnore, int xHandle, float fStartDist, bool bEnvOnly, Asura_Vector_3 *pxOutputNormal)
 {
-    // pdbx: partial lift (17 of 240 instructions unrecognised)
     float fRet;
     bool bIgnoreResult;
     Asura_Physics_RigidBodyInstance *pxRigidBody;
@@ -1244,11 +1225,8 @@ float Sniper2_Actor_MoveTestsHandler::DistanceToObject(const Asura_Vector_3 &xSt
         pxClient = NULL;
         bIgnoreResult = bEnvOnly;
         if (pxClient != NULL) {
-            // unrec +0x01D5: je 0x1721240
             bIgnoreResult = bIgnoreResult | pxClient->IsIgnoredForMoves();
-            // unrec +0x0209: je 0x1721274
             bIgnoreResult = bIgnoreResult | pxClient->IsIgnoredForCover();
-            // unrec +0x023D: je 0x17212a8
             bIgnoreResult = bIgnoreResult | pxClient->IsIgnoredForProne();
         } else {
             if (pxRigidBody != NULL) {
@@ -1256,29 +1234,15 @@ float Sniper2_Actor_MoveTestsHandler::DistanceToObject(const Asura_Vector_3 &xSt
             }
             pxContainer = NULL;
             if (pxContainer != NULL) {
-                // unrec +0x02BA: je 0x1721325
                 bIgnoreResult = bIgnoreResult | pxContainer->IsIgnoredForMoves();
-                // unrec +0x02EE: je 0x1721359
                 bIgnoreResult = bIgnoreResult | pxContainer->IsIgnoredForCover();
             } else {
                 bIgnoreResult = true;
             }
         }
     } else {
-        // unrec +0x0338: fxch st(1)
-        // unrec +0x033A: fucompi st(1)
-        // unrec +0x033C: fstp st(0)
-        // unrec +0x033E: lahf
-        // unrec +0x033F: test ah, 0x44
-        // unrec +0x0342: jnp 0x17213a1
         bIgnoreResult = (xMoveResults.GetLastCollisonFaceFlags() & usFlagsToIgnore) != 0;
     }
-    // unrec +0x036E: fxch st(1)
-    // unrec +0x0370: fucompi st(1)
-    // unrec +0x0372: fstp st(0)
-    // unrec +0x0374: lahf
-    // unrec +0x0375: test ah, 0x44
-    // unrec +0x0378: jnp 0x17213f4
     if (!bIgnoreResult) {
         if (pxOutputNormal != NULL) {
             pxOutputNormal->operator=(xNormal);
@@ -1289,20 +1253,51 @@ float Sniper2_Actor_MoveTestsHandler::DistanceToObject(const Asura_Vector_3 &xSt
     }
     Sniper2_Actor_MoveTestsHandler::ShowTestRay(Asura_Vector_3(xMoveQuery.GetStartPosition()), xDir);
     return fRet;
-} // pdbx: the closing brace's line entry is line 1288
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::IsVolumeFree is line 1291, but line 1292 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01721A90
 // Sniper2_Actor_MoveTestsHandler::IsVolumeFree
 bool Sniper2_Actor_MoveTestsHandler::IsVolumeFree(const Asura_Bounding_Box &xVolume, const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xOri, bool bStatic, bool bDynamic, bool bEnv)
 {
     return Sniper2_Actor_MoveTestsHandler::IsVolumeFree(xVolume, xPos, xOri, m_uExtraFlagsToIgnore, m_xOwnerPhysHandle, bStatic, bDynamic, bEnv);
-} // pdbx: the closing brace's line entry is line 1293
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::IsVolumeFree is line 1300, but line 1299 is the first free one
+}
+
+
+
 // match: 0x01721B20
 // Sniper2_Actor_MoveTestsHandler::IsVolumeFree
 bool Sniper2_Actor_MoveTestsHandler::IsVolumeFree(const Asura_Bounding_Box &xVolume, const Asura_Vector_3 &xPos, const Asura_Matrix_3x3 &xOri, unsigned short usFlagsToIgnore, int xHandle, bool bStatic, bool bDynamic, bool bEnv)
 {
-    // pdbx: partial lift (11 of 221 instructions unrecognised)
     bool bVolumeFree;
     Asura_Physics_RigidBodyInstance *pxRigidBody;
     Sniper2_ClientEntity_PhysicsObject *pxClient;
@@ -1323,13 +1318,6 @@ bool Sniper2_Actor_MoveTestsHandler::IsVolumeFree(const Asura_Bounding_Box &xVol
     xMoveQuery.SetCollideWithEnvironment(bEnv);
     Asura_Physics_MovementQuery_Results xMoveResults(xMoveQuery);
     Sniper2_Actor_MoveTestsHandler::ShowTestVolume(xVolume, xPos, xOri);
-    // unrec +0x0178: fxch st(1)
-    // unrec +0x017A: fucompi st(1)
-    // unrec +0x017C: fstp st(0)
-    // unrec +0x017E: lahf
-    // unrec +0x017F: test ah, 0x44
-    // unrec +0x0182: jnp 0x1721cb0
-    // unrec +0x018E: jmp 0x1721cba
     bVolumeFree = false;
     if (bStatic) {
         if (xMoveResults.GetLastCollidedObjectHandle() != -1) {
@@ -1340,9 +1328,7 @@ bool Sniper2_Actor_MoveTestsHandler::IsVolumeFree(const Asura_Bounding_Box &xVol
             }
             pxClient = NULL;
             if (pxClient != NULL) {
-                // unrec +0x0234: je 0x1721d7f
                 bIgnoreResult = bIgnoreResult | pxClient->IsIgnoredForMoves();
-                // unrec +0x0268: je 0x1721db3
                 bIgnoreResult = bIgnoreResult | pxClient->IsIgnoredForCover();
             } else {
                 if (pxRigidBody != NULL) {
@@ -1350,9 +1336,7 @@ bool Sniper2_Actor_MoveTestsHandler::IsVolumeFree(const Asura_Bounding_Box &xVol
                 }
                 pxContainer = NULL;
                 if (pxContainer != NULL) {
-                    // unrec +0x02E5: je 0x1721e30
                     bIgnoreResult = bIgnoreResult | pxContainer->IsIgnoredForMoves();
-                    // unrec +0x0319: je 0x1721e64
                     bIgnoreResult = bIgnoreResult | pxContainer->IsIgnoredForCover();
                 } else {
 
@@ -1378,6 +1362,22 @@ bool Sniper2_Actor_MoveTestsHandler::IsVolumeFree(const Asura_Bounding_Box &xVol
     }
     return bVolumeFree;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1441,7 +1441,6 @@ const Asura_Vector_3 Sniper2_Actor_MoveTestsHandler::AdjustmentForWidthRestricti
 // Sniper2_Actor_MoveTestsHandler::ObjectHeight
 float Sniper2_Actor_MoveTestsHandler::ObjectHeight(float fStartHeight, float fMinHeight, const Asura_Vector_3 &xStartPos, bool bEnvOnly)
 {
-    // pdbx: partial lift (19 of 234 instructions unrecognised)
     float fRet;
     bool bIgnoreResult;
     Asura_Physics_RigidBodyInstance *pxRigidBody;
@@ -1450,9 +1449,6 @@ float Sniper2_Actor_MoveTestsHandler::ObjectHeight(float fStartHeight, float fMi
     fRet = fINVALID_MEASUREMENT;
     Asura_OBB xOBB(fMQ_BS_RADIUS);
     Asura_AVector3 xStart(xStartPos);
-    // unrec +0x0071: push ecx
-    // unrec +0x0072: fstp dword ptr [esp]
-    // unrec +0x007B: call 0xafdcad
     Asura_AVector3 xDisplacement(0.0f, fStartHeight - fMinHeight, 0.0f);
     Asura_Physics_MovementQuery xMoveQuery(xStart, xDisplacement, xOBB, Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERE, 4, true, false, false, false, true, false, 0xFFFFFFFF, 0xFFFFFFFF);
     xMoveQuery.SetHandleToIgnore(m_xOwnerPhysHandle);
@@ -1470,9 +1466,7 @@ float Sniper2_Actor_MoveTestsHandler::ObjectHeight(float fStartHeight, float fMi
         pxClient = NULL;
         if (pxClient != NULL) {
             bIgnoreResult = bEnvOnly;
-            // unrec +0x01DA: je 0x1722695
             bIgnoreResult = bIgnoreResult | pxClient->IsIgnoredForMoves();
-            // unrec +0x0212: je 0x17226cd
             bIgnoreResult = bIgnoreResult | pxClient->IsIgnoredForCover();
         } else {
 
@@ -1481,10 +1475,8 @@ float Sniper2_Actor_MoveTestsHandler::ObjectHeight(float fStartHeight, float fMi
             }
             pxContainer = NULL;
             if (pxContainer != NULL) {
-                // unrec +0x0293: je 0x172274e
                 bIgnoreResult = bIgnoreResult | pxContainer->IsIgnoredForMoves();
 
-                // unrec +0x02CB: je 0x1722786
 
                 bIgnoreResult = bIgnoreResult | pxContainer->IsIgnoredForCover();
 
@@ -1496,32 +1488,34 @@ float Sniper2_Actor_MoveTestsHandler::ObjectHeight(float fStartHeight, float fMi
             }
         }
     } else {
-        // unrec +0x0315: fxch st(1)
-        // unrec +0x0317: fucompi st(1)
-        // unrec +0x0319: fstp st(0)
-        // unrec +0x031B: lahf
-        // unrec +0x031C: test ah, 0x44
-        // unrec +0x031F: jnp 0x17227d1
         bIgnoreResult = (xMoveResults.GetLastCollisonFaceFlags() & m_uExtraFlagsToIgnore) != 0;
     }
-    // unrec +0x034E: fxch st(1)
-    // unrec +0x0350: fucompi st(1)
-    // unrec +0x0352: fstp st(0)
-    // unrec +0x0354: lahf
-    // unrec +0x0355: test ah, 0x44
-    // unrec +0x0358: jnp 0x172280d
     if (!bIgnoreResult) {
         fRet = fStartHeight - xMoveResults.GetAllowedDisplacement().Magnitude();
     }
     Sniper2_Actor_MoveTestsHandler::ShowTestRay(Asura_Vector_3(xMoveQuery.GetStartPosition()), Asura_Vector_3(0.0f, 1.0f, 0.0f));
     return fRet;
-} // pdbx: the closing brace's line entry is line 1514
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::HasObjectAhead is line 1518, but line 1518 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01722A40
 // Sniper2_Actor_MoveTestsHandler::HasObjectAhead
 bool Sniper2_Actor_MoveTestsHandler::HasObjectAhead(float fMinHeight, float fDist, bool bEnvOnly)
 {
-    // pdbx: partial lift (6 of 210 instructions unrecognised)
     Asura_Bounding_Box xFirstTest1BB;
     float fDistToObj;
     Asura_Bounding_Box xFirstTest2BB;
@@ -1530,12 +1524,6 @@ bool Sniper2_Actor_MoveTestsHandler::HasObjectAhead(float fMinHeight, float fDis
     Asura_Vector_3 xBoxPos = m_xPosForTests + m_xDirForTests * fDist - Asura_Vector_3(0.0f, fMinHeight, 0.0f);
     fDistToObj = DistanceToObject(m_xPosForTests - Asura_Vector_3(0.0f, fMinHeight, 0.0f), fDist + Sniper2_Actor_MoveTestsHandler::s_fObjectDetectionBoxesDepth, m_xDirForTests, 0.0f, bEnvOnly, &xNormal);
     if (fDist + Sniper2_Actor_MoveTestsHandler::s_fObjectDetectionBoxesDepth > fDistToObj) {
-        // unrec +0x0129: fxch st(1)
-        // unrec +0x012B: fucompi st(1)
-        // unrec +0x012D: fstp st(0)
-        // unrec +0x012F: lahf
-        // unrec +0x0130: test ah, 0x44
-        // unrec +0x0133: jnp 0x1722c0f
         Asura_Maths::OrientationFromDirection(xMat, xNormal.operator-());
         xBoxPos = m_xPosForTests + m_xDirForTests * (fDistToObj - Sniper2_Actor_MoveTestsHandler::s_fObjectDetectionBoxesDepth / 2.0f) - Asura_Vector_3(0.0f, fMinHeight, 0.0f);
     }
@@ -1558,12 +1546,21 @@ bool Sniper2_Actor_MoveTestsHandler::HasObjectAhead(float fMinHeight, float fDis
     }
     return false;
 }
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::IsInCoverExitInSituRegions is line 1563, but line 1560 is the first free one
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01722EF0
 // Sniper2_Actor_MoveTestsHandler::IsInCoverExitInSituRegions
 bool Sniper2_Actor_MoveTestsHandler::IsInCoverExitInSituRegions()
 {
-    // pdbx: partial lift (1 of 63 instructions unrecognised)
     float fCosLimitRight;
     float fDP;
     float fCosLimitLeft;
@@ -1571,7 +1568,6 @@ bool Sniper2_Actor_MoveTestsHandler::IsInCoverExitInSituRegions()
     fDP = m_xLookDir * m_xFacingDir;
     fCosLimitLeft = Asura_Maths::Cosine(Sniper2_Actor_MoveTestsHandler::s_fCoverInSituAngleLimitLeft);
     fCosLimitRight = Asura_Maths::Cosine(Sniper2_Actor_MoveTestsHandler::s_fCoverInSituAngleLimitRight);
-    // unrec +0x0091: je 0x1722fad
     fCosLimitLeft = Asura_Maths::Cosine(Sniper2_Actor_MoveTestsHandler::s_fCoverInSituAngleLimitPeekLeft);
     fCosLimitRight = Asura_Maths::Cosine(Sniper2_Actor_MoveTestsHandler::s_fCoverInSituAngleLimitPeekRight);
     if (xCP.y > 0.0f) {
@@ -1593,7 +1589,6 @@ float dbg_fUseFormerCoverPosLimit = 0.5f;
 // Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement
 void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput, bool bFireKeyPressed, bool bCoverKeyPressed, bool bSprintKeyPressed)
 {
-    // pdbx: partial lift (92 of 2002 instructions unrecognised)
     Sniper2_Actor_InputHandler::AIMING_TYPE eRequestedAim;
     bool bTowardsInput;
     bool bEmergeRequest;
@@ -1628,13 +1623,10 @@ void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput,
     Asura_Vector_3 xReversePlayerSpaceInputDir;
     m_uActorSummaryBits = m_uActorSummaryBits & 0xFFFFFFBF | (m_xOwner.IsAtEndOfCover() & 1) << 6;
     m_uActorSummaryBits = m_uActorSummaryBits & 0xFFFFFF7F | (m_xOwner.IsEmergedFromCover() & 1) << 7;
-    // unrec +0x0107: je 0x17231e9
     if (m_xOwner.IsEmergedTop()) {
         m_uActorSummaryBits = m_uActorSummaryBits & 0xFFFFFBFF | (!m_xOwner.IsPlayerThrowingGrenadeFromCover() & 1) << 10;
         m_xCoverBoundMovement.Zero();
-        // unrec +0x0183: jne 0x172324d
         m_uMoveTestsBits = m_uMoveTestsBits & 0xFFFFEFFF;
-        // unrec +0x01AC: je 0x1723273
         m_xFacingDir = m_xCoverMoveDirection;
         m_xDirForTests = m_xFacingDir.operator-();
         Asura_Maths::OrientationFromDirection(m_xOriForTests, m_xDirForTests);
@@ -1644,30 +1636,10 @@ void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput,
         } else {
             Asura_Vector_3 xLookDir;
             m_xOwner.GetLookDirection(xLookDir);
-            // unrec +0x0236: push ecx
-            // unrec +0x0237: fstp dword ptr [esp]
-            // unrec +0x0242: push ecx
-            // unrec +0x0243: fstp dword ptr [esp]
-            // unrec +0x0246: call 0x1725950
-            // unrec +0x024E: fstp dword ptr [ebp - 0x5c]
             Asura_Euler_3 xEuler(0.0f, fHeading, 0.0f);
             Asura_Quat xRotation(xEuler);
             xReversePlayerSpaceInput = xRotation.RotateVector(xInput);
-            // unrec +0x02A9: je 0x172337c
             xReversePlayerSpaceInput = m_xOriForTests.ApplyTranspose(xReversePlayerSpaceInput);
-            // unrec +0x02CA: jmp 0x17233f5
-            // unrec +0x02E9: mov edx, dword ptr [ecx + 4]
-            // unrec +0x02EC: mov eax, dword ptr [edx + 8]
-            // unrec +0x02F5: lea ecx, [ecx + eax + 4]
-            // unrec +0x0301: mov eax, dword ptr [edx + 4]
-            // unrec +0x0304: mov edx, dword ptr [eax + 8]
-            // unrec +0x030D: mov edx, dword ptr [eax + edx + 4]
-            // unrec +0x0311: mov eax, dword ptr [edx + 8]
-            // unrec +0x0314: call eax
-            // unrec +0x031D: mov ecx, eax
-            // unrec +0x031F: call 0xb24a3d
-            // unrec +0x0324: push eax
-            // unrec +0x0328: call 0xae681e
             xReversePlayerSpaceInput = xReversePlayerSpaceInput.operator-();
             xReversePlayerSpaceInputDir = xReversePlayerSpaceInput;
         }
@@ -1734,25 +1706,16 @@ void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput,
                                                 xInput.Zero();
                                                 return;
                                             }
-                                            // unrec +0x0747: fxch st(1)
-                                            // unrec +0x0749: fucompi st(1)
-                                            // unrec +0x074B: fstp st(0)
-                                            // unrec +0x074D: lahf
-                                            // unrec +0x074E: test ah, 0x44
-                                            // unrec +0x0751: jp 0x172380e
                                             if (Sniper2_Actor_MoveTestsHandler::s_bContextMovePrompted) {
                                                 Update();
                                                 if (Sniper2_Actor_MoveTestsHandler::s_bContextMovePrompted) {
                                                     if (IsMovePending()) {
-                                                        // unrec +0x078F: jne 0x1723861
-                                                        // unrec +0x07A0: jne 0x1723861
                                                         if (IsMovePending()) {
                                                             xInput.Zero();
                                                         }
                                                         return;
                                                     }
                                                     m_uExtraFlagsToIgnore = 16384;
-                                                    // unrec +0x07D9: je 0x17238a0
                                                     m_xFacingDir = m_xCoverMoveDirection;
                                                     m_xDirForTests = m_xFacingDir.operator-();
                                                     Asura_Maths::OrientationFromDirection(m_xOriForTests, m_xDirForTests);
@@ -1819,18 +1782,12 @@ void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput,
                                                                         }
                                                                     }
                                                                 } else {
-                                                                    // unrec +0x0B3F: je 0x1723eb8
                                                                     if (bEmergeRequest) {
                                                                         if (bReloading) {
                                                                             m_eCoverMoveType = SNIPER2_COVER_RETURN;
-                                                                            // unrec +0x0B78: je 0x1723d3a
 
 
                                                                             Asura_Vector_3 xDiff = m_xPosForTests - m_xCoverMovePosition;
-                                                                            // unrec +0x0BA8: fxch st(1)
-                                                                            // unrec +0x0BAA: fcompi st(1)
-                                                                            // unrec +0x0BAC: fstp st(0)
-                                                                            // unrec +0x0BAE: jb 0x1723cd2
                                                                             Asura_Vector_3 xBackup(m_xLookDir);
                                                                             m_xLookDir = m_xFacingDir.operator-();
                                                                             if (!CanEnterCover()) {
@@ -1844,19 +1801,6 @@ void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput,
 
                                                                             m_xLookDir = xBackup;
 
-                                                                            // unrec +0x0C3B: mov ecx, dword ptr [eax + 4]
-                                                                            // unrec +0x0C3E: mov edx, dword ptr [ecx + 8]
-                                                                            // unrec +0x0C47: lea ecx, [eax + edx + 4]
-                                                                            // unrec +0x0C53: mov eax, dword ptr [edx + 4]
-                                                                            // unrec +0x0C56: mov edx, dword ptr [eax + 8]
-                                                                            // unrec +0x0C5F: mov edx, dword ptr [eax + edx + 4]
-                                                                            // unrec +0x0C63: mov eax, dword ptr [edx + 8]
-                                                                            // unrec +0x0C66: call eax
-                                                                            // unrec +0x0C6F: mov ecx, eax
-                                                                            // unrec +0x0C71: call 0xae358d
-                                                                            // unrec +0x0C76: push eax
-                                                                            // unrec +0x0C80: call 0xae681e
-                                                                            // unrec +0x0C85: jmp 0x1723ea1
                                                                             Asura_Matrix_3x3 xReturnOri;
                                                                             Asura_Maths::OrientationFromDirection(xReturnOri, m_xCoverMoveDirection);
                                                                             Asura_OBB xOBB(Sniper2_Actor_MoveTestsHandler::s_xCoverPosture, Asura_AMatrix3x3(xReturnOri));
@@ -1879,12 +1823,9 @@ void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput,
                                                                             xInput.Zero();
                                                                             return;
                                                                         }
-                                                                        // unrec +0x0E17: je 0x1723ee7
-                                                                        // unrec +0x0E28: jne 0x1723ee7
                                                                         xInput.Zero();
                                                                         return;
 
-                                                                        // unrec +0x0E46: jne 0x1723f6f
 
                                                                         eState = GetNewCoverFaceState(bLeftInput, bRightInput, bStationary);
                                                                         if (eState != m_xOwner.GetCoverState(false)) {
@@ -1911,10 +1852,8 @@ void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput,
 
 
                                                                         if (!bLeftInput && !bRightInput) {
-                                                                            // unrec +0x0F90: je 0x1724e97
                                                                         }
 
-                                                                        // unrec +0x0FA5: je 0x1724124
 
 
                                                                         fRealDistance = DistanceToObject(m_xPosForTests - Asura_Vector_3(0.0f, Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight / 2.0f, 0.0f), Sniper2_Actor_MoveTestsHandler::s_fDistanceToCover * 1.5f, m_xCoverMoveDirection.operator-(), 0.0f, false, NULL);
@@ -1925,7 +1864,6 @@ void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput,
 
                                                                         if (!bLeftInput) {
                                                                             if (bRightInput) {
-                                                                                // unrec +0x10BE: je 0x17241b7
 
                                                                                 if (bRightInput) {
                                                                                     if (!m_xOwner.IsFacingRightInCover()) {
@@ -1945,32 +1883,15 @@ void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput,
 
 
                                                                                         if (m_eCoverMoveType != SNIPER2_COVER_CORNERING) {
-                                                                                            // unrec +0x1142: fxch st(1)
-                                                                                            // unrec +0x1144: fucompi st(1)
-                                                                                            // unrec +0x1146: fstp st(0)
-                                                                                            // unrec +0x1148: lahf
-                                                                                            // unrec +0x1149: test ah, 0x44
-                                                                                            // unrec +0x114C: jnp 0x1724e2a
                                                                                             m_uExtraFlagsToIgnore = 24576;
                                                                                             Asura_Vector_3 xFloorNormal(0.0f, 0.0f, 0.0f);
                                                                                             Asura_Vector_3 xFloorPos = m_xPosForTests + m_xDirForTests * Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth;
                                                                                             fFloorProbe = Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight + Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
                                                                                             fDist = DistanceToObject(xFloorPos - Asura_Vector_3(0.0f, fFloorProbe, 0.0f), 2.0f * fFloorProbe, Asura_Vector_3(0.0f, 1.0f, 0.0f), 0.0f, false, &xFloorNormal);
                                                                                             if (fDist != fINVALID_MEASUREMENT) {
-                                                                                                // unrec +0x1276: fstp dword ptr [esp]
-                                                                                                // unrec +0x1279: fstp dword ptr [ebp - 0x8c0]
-                                                                                                // unrec +0x127F: call 0x171f2d0
-                                                                                                // unrec +0x128D: fcompi st(1)
-                                                                                                // unrec +0x128F: fstp st(0)
-                                                                                                // unrec +0x1291: jbe 0x1724412
                                                                                                 Asura_Vector_3 xFloor(0.0f, 0.0f, 0.0f);
                                                                                                 Asura_Maths::ResolveToPlane<Asura_Vector_3>(m_xOriForTests.GetColumn0(), xFloorNormal, xFloor);
-                                                                                                // unrec +0x1329: fxch st(1)
-                                                                                                // unrec +0x132B: fcompi st(1)
-                                                                                                // unrec +0x132D: fstp st(0)
-                                                                                                // unrec +0x132F: jbe 0x1724403
                                                                                                 xFloorPos.y = fDist - Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth + xFloorPos.y;
-                                                                                                // unrec +0x1351: jmp 0x1724410
                                                                                                 xInput.Zero();
                                                                                                 return;
                                                                                             } else {
@@ -1982,12 +1903,10 @@ void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput,
 
 
                                                                                             if (bRightInput) {
-                                                                                                // unrec +0x1395: je 0x172446b
                                                                                             }
                                                                                             if (bLeftInput && !bLeftInput) {
                                                                                                 bCanPlaceBox1 = false;
                                                                                                 bCanPlaceBox2 = false;
-                                                                                                // unrec +0x13D8: jne 0x17246a4
 
 
                                                                                                 if (xReversePlayerSpaceInput.x > 0.0f) {
@@ -2024,7 +1943,6 @@ void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput,
                                                                                                 bCanPlaceBox2 = IsVolumeFree(xCoverTest2BB, xBoxPos, m_xOriForTests, true, false, true);
 
 
-                                                                                                // unrec +0x15F2: jmp 0x17246b2
 
 
 
@@ -2048,11 +1966,9 @@ void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput,
 
                                                                                                     if (!IsVolumeFree(xFloorTestBB, xFloorPos, m_xOriForTests, true, false, true)) {
 
-                                                                                                        // unrec +0x16DA: jne 0x172479a
 
                                                                                                         CheckConvexCorner(xReversePlayerSpaceInput);
 
-                                                                                                        // unrec +0x16E8: jmp 0x17247b8
 
 
                                                                                                         if (!CanEmergeTop(true)) {
@@ -2064,7 +1980,6 @@ void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput,
 
                                                                                                     } else {
 
-                                                                                                        // unrec +0x1719: jne 0x1724808
 
                                                                                                         if (bRightInput) {
 
@@ -2097,13 +2012,6 @@ void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput,
                                                                                                         fDist2 = DistanceToObject(xStartPos, 2.0f * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric, m_xFacingDir.operator-(), 0.0f, false, &xOtherWallNormal);
 
                                                                                                         if (2.0f * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric >= fDist2) {
-                                                                                                            // unrec +0x18C9: fstp dword ptr [esp]
-                                                                                                            // unrec +0x18CC: fstp dword ptr [ebp - 0x8c0]
-                                                                                                            // unrec +0x18D2: call 0x171f2d0
-                                                                                                            // unrec +0x18E0: fxch st(1)
-                                                                                                            // unrec +0x18E2: fcompi st(1)
-                                                                                                            // unrec +0x18E4: fstp st(0)
-                                                                                                            // unrec +0x18E6: jbe 0x1724b46
                                                                                                             Asura_Vector_3 xWallNormal(0.0f, 0.0f, 0.0f);
                                                                                                             xStartPos = m_xPosForTests - m_xFacingDir * (Sniper2_Actor_MoveTestsHandler::s_fDistanceToCover - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric);
                                                                                                             xStartPos.y = xStartPos.y - Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight / 2.0f;
@@ -2148,7 +2056,6 @@ void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput,
 
                                                                                                     } else {
 
-                                                                                                        // unrec +0x1AF1: jne 0x1724bec
 
 
                                                                                                         if (bRightInput) {
@@ -2186,10 +2093,6 @@ void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput,
                                                                                                 m_xCoverMovePosition += m_xCoverMoveDirection * Sniper2_Actor_MoveTestsHandler::s_fDistanceToCover;
 
 
-                                                                                                // unrec +0x1D09: fxch st(1)
-                                                                                                // unrec +0x1D0B: fcompi st(1)
-                                                                                                // unrec +0x1D0D: fstp st(0)
-                                                                                                // unrec +0x1D0F: jbe 0x1724e28
                                                                                                 m_eCoverMoveType = SNIPER2_COVER_CORNERING;
                                                                                                 CoverFloorVerification(m_xCoverMovePosition, m_xCoverMoveDirection);
                                                                                                 RequestMoveStart(true);
@@ -2253,29 +2156,85 @@ void Sniper2_Actor_MoveTestsHandler::UpdateCoverMovement(Asura_Vector_3 &xInput,
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 2229
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::GetNewCoverFaceState is line 2232, but line 2252 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01725B20
 // Sniper2_Actor_MoveTestsHandler::GetNewCoverFaceState
 Sniper2_CoverState Sniper2_Actor_MoveTestsHandler::GetNewCoverFaceState(bool bLeftInput, bool bRightInput, bool bStationary)
 {
-    // pdbx: partial lift (11 of 145 instructions unrecognised)
     bool bIsDPMiddle;
     bool bShouldFaceLeft;
     bool bShouldFaceRight;
     bool bShouldBeMiddle;
     Asura_Vector_3 xCP = m_xFacingDir ^ m_xLookDir;
-    // unrec +0x0055: push ecx
-    // unrec +0x0056: fstp dword ptr [esp]
-    // unrec +0x0059: call 0x171dea0
-    // unrec +0x0064: fstp dword ptr [esp]
-    // unrec +0x0067: fstp dword ptr [ebp - 0x114]
-    // unrec +0x006D: call 0x171f2d0
-    // unrec +0x0075: fld dword ptr [ebp - 0x114]
-    // unrec +0x007B: fcompi st(1)
-    // unrec +0x007D: fstp st(0)
-    // unrec +0x007F: jbe 0x1725bad
-    // unrec +0x008B: jmp 0x1725bb7
     bIsDPMiddle = false;
     if (!bLeftInput) {
         if (bStationary) {
@@ -2322,37 +2281,23 @@ Sniper2_CoverState Sniper2_Actor_MoveTestsHandler::GetNewCoverFaceState(bool bLe
         }
     }
     return m_xOwner.GetCoverState(false);
-} // pdbx: the closing brace's line entry is line 2257
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CheckConcaveCorner is line 2260, but line 2321 is the first free one
+}
 // match: 0x01725E20
 // Sniper2_Actor_MoveTestsHandler::CheckConcaveCorner
 void Sniper2_Actor_MoveTestsHandler::CheckConcaveCorner(Asura_Vector_3 &xInput)
 {
-    // pdbx: partial lift (17 of 323 instructions unrecognised)
     float fDist;
     float fAmount;
     Asura_Vector_3 xStartPos = m_xPosForTests - m_xFacingDir * Sniper2_Actor_MoveTestsHandler::s_fDistanceToCover * 0.949999988f - Asura_Vector_3(0.0f, Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight / 2.0f, 0.0f);
     Asura_Vector_3 xObjectNormal(0.0f, 0.0f, 0.0f);
     fDist = DistanceToObject(xStartPos, Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth, m_xDirForTests, 0.0f, false, &xObjectNormal);
     if (Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth > fDist) {
-        // unrec +0x0101: je 0x1725f3a
         xInput.Zero();
         m_eCoverMoveType = SNIPER2_NONE;
         return;
         Asura_Vector_3 xWallNormal(0.0f, 0.0f, 0.0f);
-        // unrec +0x01A4: fxch st(1)
-        // unrec +0x01A6: fcompi st(1)
-        // unrec +0x01A8: fstp st(0)
-        // unrec +0x01AA: ja 0x1725ffb
-        // unrec +0x01BE: fstp dword ptr [esp]
-        // unrec +0x01C1: fstp dword ptr [ebp - 0x27c]
-        // unrec +0x01C7: call 0x171f2d0
-        // unrec +0x01D5: fcompi st(1)
-        // unrec +0x01D7: fstp st(0)
-        // unrec +0x01D9: jbe 0x1726012
         xInput.Zero();
         m_eCoverMoveType = SNIPER2_NONE;
-        // unrec +0x01ED: jmp 0x1726288
         Asura_Matrix_3x3 xMat;
         Asura_Maths::OrientationFromDirection(xMat, xObjectNormal);
         Asura_Vector_3 xDirForLastCheck(0.0f, 0.0f, 0.0f);
@@ -2367,17 +2312,12 @@ void Sniper2_Actor_MoveTestsHandler::CheckConcaveCorner(Asura_Vector_3 &xInput)
         m_xCoverMovePosition = xStartPos + m_xDirForTests * fDist + xDirForLastCheck * fAmount;
         if (CoverSizeVerification(m_xCoverMovePosition, xObjectNormal, true)) {
             Asura_Vector_3 xDiff = m_xCoverMovePosition - xStartPos;
-            // unrec +0x0398: fxch st(1)
-            // unrec +0x039A: fcompi st(1)
-            // unrec +0x039C: fstp st(0)
-            // unrec +0x039E: jbe 0x1726262
             m_xCoverMovePosition += Asura_Vector_3(0.0f, Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight / 2.0f, 0.0f);
             m_xCoverMoveDirection = xObjectNormal;
             m_xCoverMovePosition += m_xCoverMoveDirection * Sniper2_Actor_MoveTestsHandler::s_fDistanceToCover;
             m_eCoverMoveType = SNIPER2_COVER_CORNERING;
             m_uExtraFlagsToIgnore = 16384;
             CoverFloorVerification(m_xCoverMovePosition, m_xCoverMoveDirection);
-            // unrec +0x0440: jmp 0x172626c
             m_eCoverMoveType = SNIPER2_NONE;
             xInput.Zero();
         } else {
@@ -2387,18 +2327,34 @@ void Sniper2_Actor_MoveTestsHandler::CheckConcaveCorner(Asura_Vector_3 &xInput)
         return;
     }
     m_eCoverMoveType = SNIPER2_NONE;
-} // pdbx: the closing brace's line entry is line 2350
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CheckConvexCorner is line 2353, but line 2386 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x017264A0
 // Sniper2_Actor_MoveTestsHandler::CheckConvexCorner
 void Sniper2_Actor_MoveTestsHandler::CheckConvexCorner(Asura_Vector_3 &xInput)
 {
-    // pdbx: partial lift (13 of 330 instructions unrecognised)
     float fDist;
     Asura_Vector_3 xStartPos;
     float fDP;
     float fAmount;
-    // unrec +0x0090: call 0xaf58b9
     xStartPos.y = xStartPos.y - Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight / 2.0f;
     Asura_Vector_3 xObjectNormal(0.0f, 0.0f, 0.0f);
     fDist = DistanceToObject(xStartPos, Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth, m_xFacingDir.operator-(), 0.0f, false, &xObjectNormal);
@@ -2406,18 +2362,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckConvexCorner(Asura_Vector_3 &xInput)
         Asura_Vector_3 xWallNormal(0.0f, 0.0f, 0.0f);
         fDP = xObjectNormal * xWallNormal;
         if (fDP >= Asura_Maths::Cosine(Sniper2_Actor_MoveTestsHandler::s_fConvexCornerAngleMin)) {
-            // unrec +0x01FA: fxch st(1)
-            // unrec +0x01FC: fcompi st(1)
-            // unrec +0x01FE: fstp st(0)
-            // unrec +0x0200: jbe 0x1726953
-            // unrec +0x0218: fstp dword ptr [esp]
-            // unrec +0x021B: fstp dword ptr [ebp - 0x2b0]
-            // unrec +0x0221: call 0x171f2d0
-            // unrec +0x0229: fld dword ptr [ebp - 0x2b0]
-            // unrec +0x022F: fxch st(1)
-            // unrec +0x0231: fcompi st(1)
-            // unrec +0x0233: fstp st(0)
-            // unrec +0x0235: jbe 0x1726953
             Asura_Matrix_3x3 xMat;
             Asura_Maths::OrientationFromDirection(xMat, xObjectNormal);
             fAmount = Sniper2_Actor_MoveTestsHandler::s_xCoverPosture.MinX;
@@ -2448,28 +2392,47 @@ void Sniper2_Actor_MoveTestsHandler::CheckConvexCorner(Asura_Vector_3 &xInput)
             m_uMoveTestsBits = m_uMoveTestsBits & 0xFFFFFFFB;
         }
     }
-} // pdbx: the closing brace's line entry is line 2423
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::RequestEndOfCoverMove is line 2426, but line 2447 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01726B30
 // Sniper2_Actor_MoveTestsHandler::RequestEndOfCoverMove
 void Sniper2_Actor_MoveTestsHandler::RequestEndOfCoverMove(bool bFloorCheck, bool bTopCheck, bool bBottomCheck, bool bAtRightEnd)
 {
-    // pdbx: partial lift (18 of 283 instructions unrecognised)
     float fWorst;
     m_uActorSummaryBits = m_uActorSummaryBits | 64;
     fWorst = fINVALID_MEASUREMENT;
     Asura_Vector_3 xStartPos;
     if (bTopCheck) {
-        // unrec +0x00C9: call 0xb18f08
-        // unrec +0x00CE: push eax
-        // unrec +0x00D2: call 0xae681e
         xStartPos.y = xStartPos.y - (Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric);
         fWorst = DistanceToObject(xStartPos, Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth, m_xDirForTests.operator-(), 0.0f, false, NULL);
     }
     if (bBottomCheck) {
-        // unrec +0x01A7: call 0xb18f08
-        // unrec +0x01AC: push eax
-        // unrec +0x01B0: call 0xae681e
         xStartPos.y = xStartPos.y - Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight / 4.0f;
         fWorst = Asura_Maths::Min<float>(fWorst, DistanceToObject(xStartPos, Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth, m_xDirForTests.operator-(), 0.0f, false, NULL));
     }
@@ -2481,37 +2444,40 @@ void Sniper2_Actor_MoveTestsHandler::RequestEndOfCoverMove(bool bFloorCheck, boo
     if (fWorst != fINVALID_MEASUREMENT) {
         m_xCoverMovePosition = m_xPosForTests + m_xDirForTests * (Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth + Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric - fWorst);
         if (bAtRightEnd) {
-            // unrec +0x034C: fstp dword ptr [esp]
-            // unrec +0x035C: call 0xaf94e1
-            // unrec +0x0361: push eax
-            // unrec +0x0368: call 0xb11203
         } else {
-            // unrec +0x037E: fstp dword ptr [esp]
-            // unrec +0x038E: call 0xaf94e1
-            // unrec +0x0393: push eax
-            // unrec +0x039A: call 0xb11203
         }
         m_xCoverMoveDirection = m_xDirForTests;
         Asura_Vector_3 xOffset = m_xCoverMovePosition - m_xPosForTests;
-        // unrec +0x03D5: fxch st(1)
-        // unrec +0x03D7: fcompi st(1)
-        // unrec +0x03D9: fstp st(0)
-        // unrec +0x03DB: jb 0x1726f53
         m_xPosForTests = m_xCoverMovePosition;
         m_eCoverMoveType = SNIPER2_COVER_END;
         CoverFloorVerification(m_xCoverMovePosition, m_xFacingDir);
         RequestMoveStart(true);
         CheckEmergeFromCover();
     }
-} // pdbx: the closing brace's line entry is line 2475
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CanEmergeTop is line 2479, but line 2502 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01727160
 // Sniper2_Actor_MoveTestsHandler::CanEmergeTop
 bool Sniper2_Actor_MoveTestsHandler::CanEmergeTop(bool bForceCheck)
 {
-    // pdbx: partial lift (1 of 80 instructions unrecognised)
     Asura_Bounding_Box xEmergeTestBB;
-    // unrec +0x0032: je 0x17271a0
     if (bForceCheck) {
         xEmergeTestBB.MinX = -Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth / 4.0f;
         xEmergeTestBB.MaxX = Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth / 4.0f;
@@ -2528,17 +2494,18 @@ bool Sniper2_Actor_MoveTestsHandler::CanEmergeTop(bool bForceCheck)
         }
     }
     return false;
-} // pdbx: the closing brace's line entry is line 2502
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CheckEmergeFromCover is line 2508, but line 2527 is the first free one
+}
 // data: 0x01A39990
 float dbg_fEmergeRightBackwards = 0.234f;
 // data: 0x01A39994
 float dbg_fEmergeLeftBackwards = 0.534f;
+
+
+
 // match: 0x017273A0
 // Sniper2_Actor_MoveTestsHandler::CheckEmergeFromCover
 void Sniper2_Actor_MoveTestsHandler::CheckEmergeFromCover()
 {
-    // pdbx: partial lift (1 of 459 instructions unrecognised)
     float fEmergeSideOffset;
     float fMovementOffset;
     float fEdgeDistance;
@@ -2547,7 +2514,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckEmergeFromCover()
     float fHeight;
     m_uMoveTestsBits = m_uMoveTestsBits & 0xFFFFEFFF;
     Sniper2_Actor_MoveTestsHandler::s_uCurrentColour = Sniper2_Actor_MoveTestsHandler::s_uMoveColours[13];
-    // unrec +0x0054: je 0x172798e
     Asura_Vector_3 xDir(m_xOriForTests.e11, 0.0f, m_xOriForTests.e31);
     fEmergeSideOffset = Sniper2_Actor_MoveTestsHandler::s_fEmergeRightOffset;
     fEmergedSideBackMove = dbg_fEmergeRightBackwards;
@@ -2640,11 +2606,36 @@ void Sniper2_Actor_MoveTestsHandler::CheckEmergeFromCover()
 }
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01727D80
 // Sniper2_Actor_MoveTestsHandler::CheckLookInputLimitation
 void Sniper2_Actor_MoveTestsHandler::CheckLookInputLimitation(Asura_Vector_3 &xNewAim)
 {
-    // pdbx: partial lift (62 of 475 instructions unrecognised)
     Sniper2_Animation_BodyRig *pxBodyRig;
     Asura_Euler_3 xFlatEuler;
     Sniper2_Vertebrate_AnimationHandler *pxHandler;
@@ -2665,19 +2656,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckLookInputLimitation(Asura_Vector_3 &xN
     if (pxBodyRig == NULL) {
         return;
     }
-    // unrec +0x00A2: mov eax, dword ptr [edx + 4]
-    // unrec +0x00A5: mov ecx, dword ptr [eax + 8]
-    // unrec +0x00AE: lea ecx, [edx + ecx + 4]
-    // unrec +0x00BA: mov edx, dword ptr [eax + 4]
-    // unrec +0x00BD: mov eax, dword ptr [edx + 8]
-    // unrec +0x00C6: mov eax, dword ptr [edx + eax + 4]
-    // unrec +0x00CA: mov edx, dword ptr [eax + 8]
-    // unrec +0x00CD: call edx
-    // unrec +0x00D6: mov ecx, eax
-    // unrec +0x00D8: call 0xaeef1e
-    // unrec +0x00DD: push ecx
-    // unrec +0x00DE: fstp dword ptr [esp]
-    // unrec +0x00EA: call 0xadf302
     Asura_Matrix_3x3 xUAClientOri;
     xFlatEuler.ToMatrix(xUAClientOri);
     Asura_AMatrix3x3 xClientOri(xUAClientOri);
@@ -2688,51 +2666,16 @@ void Sniper2_Actor_MoveTestsHandler::CheckLookInputLimitation(Asura_Vector_3 &xN
         if (pxTurret != NULL) {
             if (!pxTurret->IsDirectionInFieldOfFire(xNewAim)) {
                 Asura_Quat xRot;
-                // unrec +0x01B3: mov eax, dword ptr [edx + 4]
-                // unrec +0x01B6: mov ecx, dword ptr [eax + 8]
-                // unrec +0x01BF: mov eax, dword ptr [edx + 4]
-                // unrec +0x01C2: mov edx, dword ptr [eax + 8]
-                // unrec +0x01CB: lea edx, [eax + edx + 4]
-                // unrec +0x01D5: mov eax, dword ptr [eax + ecx + 4]
-                // unrec +0x01DB: mov ecx, edx
-                // unrec +0x01DD: mov edx, dword ptr [eax + 8]
-                // unrec +0x01E0: call edx
-                // unrec +0x01E9: mov ecx, eax
-                // unrec +0x01EB: call 0xae358d
-                // unrec +0x01F0: push eax
-                // unrec +0x01F7: call 0xb23647
                 Asura_Euler_3 xEulerRot;
                 xRot.ToEuler(xEulerRot);
                 xEulerRot.x = Asura_Maths::ClampToRange<float>(xEulerRot.x, -pxTurret->GetMaxVerticalAngle() / 2.0f, pxTurret->GetMaxVerticalAngle() / 2.0f);
-                // unrec +0x02B1: call 0xb0ba74
-                // unrec +0x02B9: fstp dword ptr [ebp - 0xf4]
                 xRot.FromEuler(xEulerRot);
-                // unrec +0x02DE: mov edx, dword ptr [ecx + 4]
-                // unrec +0x02E1: mov eax, dword ptr [edx + 8]
-                // unrec +0x02EA: mov edx, dword ptr [ecx + 4]
-                // unrec +0x02ED: mov ecx, dword ptr [edx + 8]
-                // unrec +0x02F6: lea ecx, [edx + ecx + 4]
-                // unrec +0x0300: mov eax, dword ptr [edx + eax + 4]
-                // unrec +0x0306: mov edx, dword ptr [eax + 8]
-                // unrec +0x0309: call edx
-                // unrec +0x0312: mov ecx, eax
-                // unrec +0x0314: call 0xae358d
-                // unrec +0x0319: push eax
-                // unrec +0x0327: call 0xb214f5
-                // unrec +0x032C: push eax
-                // unrec +0x0330: call 0xae681e
             }
         }
     }
     Asura_AVector3 xOSAim(xNewAim);
     xOSAim = xClientOri.ApplyTranspose(xOSAim);
     if (!m_xOwner.IsMoveInProgress()) {
-        // unrec +0x03AA: push ecx
-        // unrec +0x03AB: fstp dword ptr [esp]
-        // unrec +0x03B9: push ecx
-        // unrec +0x03BA: fstp dword ptr [esp]
-        // unrec +0x03BD: call 0x1725950
-        // unrec +0x03C5: fstp dword ptr [ebp - 0x11c]
         fAbsPhi = Asura_Maths::Abs(fOSAimPhi);
         fMaxAimRightLeft = pxBodyRig->GetMaxAimRightLeft();
         fTurnAngle = 0.0f;
@@ -2772,7 +2715,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckLookInputLimitation(Asura_Vector_3 &xN
                             fTurnAngle = fMaxAimRightLeft * fAngleProportion;
                         }
                     }
-                    // unrec +0x0635: jmp 0x1728442
                     if (m_xOwner.IsMounted() && fAbsPhi > fTurnSettle * fMaxAimRightLeft) {
                         if (pxBodyRig->IsTurretAboutToSettle()) {
                             if (0.0f > fOSAimPhi) {
@@ -2784,19 +2726,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckLookInputLimitation(Asura_Vector_3 &xN
                     }
                     if (fTurnAngle != 0.0f) {
                         if (m_xOwner.IsProned()) {
-                            // unrec +0x0723: mov eax, dword ptr [edx + 4]
-                            // unrec +0x0726: mov ecx, dword ptr [eax + 8]
-                            // unrec +0x072F: lea ecx, [edx + ecx + 4]
-                            // unrec +0x073B: mov edx, dword ptr [eax + 4]
-                            // unrec +0x073E: mov eax, dword ptr [edx + 8]
-                            // unrec +0x0747: mov eax, dword ptr [edx + eax + 4]
-                            // unrec +0x074B: mov edx, dword ptr [eax + 8]
-                            // unrec +0x074E: call edx
-                            // unrec +0x0757: push eax
-                            // unrec +0x075B: call 0xb1ecaa
-                            // unrec +0x0760: movzx eax, al
-                            // unrec +0x0763: test eax, eax
-                            // unrec +0x0765: jne 0x1728521
                             if (m_eMoveType != SNIPER2_NONE) {
                                 RequestMoveStart(false);
                             } else {
@@ -2816,13 +2745,12 @@ void Sniper2_Actor_MoveTestsHandler::CheckLookInputLimitation(Asura_Vector_3 &xN
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 2750
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::IsTurretTurnTargetFree is line 2753, but line 2811 is the first free one
+}
+
 // match: 0x01728C00
 // Sniper2_Actor_MoveTestsHandler::IsTurretTurnTargetFree
 bool Sniper2_Actor_MoveTestsHandler::IsTurretTurnTargetFree(float fTurnAngleProportion)
 {
-    // pdbx: partial lift (20 of 206 instructions unrecognised)
     Sniper2_ClientEntity_Turret *pxTurret;
     Asura_Bounding_Box xPostureBox;
     float fAbsProportion;
@@ -2843,21 +2771,7 @@ bool Sniper2_Actor_MoveTestsHandler::IsTurretTurnTargetFree(float fTurnAngleProp
                     }
                 }
                 if (fTurnAngleProportion > 0.0f) {
-                    // unrec +0x00FC: push ecx
-                    // unrec +0x00FD: fstp dword ptr [esp]
-                    // unrec +0x0103: call 0xb1d675
                 }
-                // unrec +0x011A: mov eax, dword ptr [edx + 4]
-                // unrec +0x011D: mov ecx, dword ptr [eax + 8]
-                // unrec +0x0126: mov eax, dword ptr [edx + 4]
-                // unrec +0x0129: mov edx, dword ptr [eax + 8]
-                // unrec +0x0132: lea edx, [eax + edx + 4]
-                // unrec +0x013C: mov eax, dword ptr [eax + ecx + 4]
-                // unrec +0x0142: mov ecx, edx
-                // unrec +0x0144: mov edx, dword ptr [eax + 8]
-                // unrec +0x0147: call edx
-                // unrec +0x0150: push eax
-                // unrec +0x0154: call 0xaf44aa
                 xTargetVector = xTargetVector * xOriA;
                 xPostureBox.MinX = m_xOwner.GetPhysicsObject()->GetCollisionObject()->GetBoundingBox().MinX;
                 xPostureBox.MaxX = m_xOwner.GetPhysicsObject()->GetCollisionObject()->GetBoundingBox().MaxX;
@@ -2880,12 +2794,6 @@ bool Sniper2_Actor_MoveTestsHandler::IsTurretTurnTargetFree(float fTurnAngleProp
                 xMoveQuery.SetAllowCollisionsWithRenderMesh(false);
                 Asura_Physics_MovementQuery_Results xMoveResults(xMoveQuery);
                 if (xMoveResults.GetLastCollidedObjectHandle() == -1) {
-                    // unrec +0x02F9: fxch st(1)
-                    // unrec +0x02FB: fucompi st(1)
-                    // unrec +0x02FD: fstp st(0)
-                    // unrec +0x02FF: lahf
-                    // unrec +0x0300: test ah, 0x44
-                    // unrec +0x0303: jp 0x1728f11
                 } else {
                 }
                 return false;
@@ -2893,13 +2801,11 @@ bool Sniper2_Actor_MoveTestsHandler::IsTurretTurnTargetFree(float fTurnAngleProp
         }
     }
     return false;
-} // pdbx: the closing brace's line entry is line 2803
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::IsProneTargetOrientationValid is line 2808, but line 2888 is the first free one
+}
 // match: 0x017290F0
 // Sniper2_Actor_MoveTestsHandler::IsProneTargetOrientationValid
 bool Sniper2_Actor_MoveTestsHandler::IsProneTargetOrientationValid(const Asura_Matrix_3x3 &xTargetOri)
 {
-    // pdbx: partial lift (18 of 729 instructions unrecognised)
     const Sniper2_Collision_Descriptor *pxDesc;
     const Asura_LOS_OutputData *pxLOSOutput;
     Asura_Bounding_Box xPronePosture;
@@ -2913,10 +2819,6 @@ bool Sniper2_Actor_MoveTestsHandler::IsProneTargetOrientationValid(const Asura_M
     Asura_Vector_3 xNewFacing(xTargetOri.e13, xTargetOri.e23, xTargetOri.e33);
     Asura_Vector_3 xNewRight(xTargetOri.e11, xTargetOri.e21, xTargetOri.e31);
     bTurnedLeft = false;
-    // unrec +0x00C7: fxch st(1)
-    // unrec +0x00C9: fcompi st(1)
-    // unrec +0x00CB: fstp st(0)
-    // unrec +0x00CD: jbe 0x17291c3
     bTurnedLeft = true;
     xPronePosture.Zero();
     pxDesc = Sniper2_Collision_Descriptor::GetDataByHash(0xF159DCE1);
@@ -2938,12 +2840,6 @@ bool Sniper2_Actor_MoveTestsHandler::IsProneTargetOrientationValid(const Asura_M
         } else {
             xTestPos += xNewRight * xPronePosture.MaxX;
         }
-        // unrec +0x0214: mov eax, dword ptr [edx + 4]
-        // unrec +0x0217: mov ecx, dword ptr [eax + 4]
-        // unrec +0x0220: lea ecx, [edx + ecx + 4]
-        // unrec +0x0224: call 0xb249d4
-        // unrec +0x0229: push eax
-        // unrec +0x0280: call 0xaf40d6
         xLOSStairs.m_uPolyFlagsToTestFor = 8192u;
         xLOSStairs.m_uPolyFlagsToIgnore = 0u;
         pxLOSOutput = Asura_LOS::TestAgainstEnvironment(&xLOSStairs);
@@ -2966,14 +2862,6 @@ bool Sniper2_Actor_MoveTestsHandler::IsProneTargetOrientationValid(const Asura_M
             } else {
                 xTestPos += xNewRight * xPronePosture.MinX;
             }
-            // unrec +0x046A: mov eax, dword ptr [edx + 4]
-            // unrec +0x046D: mov ecx, dword ptr [eax + 4]
-            // unrec +0x0476: lea ecx, [edx + ecx + 4]
-            // unrec +0x047A: call 0xb249d4
-            // unrec +0x047F: push eax
-            // unrec +0x04D6: call 0xaf40d6
-            // unrec +0x04DB: push eax
-            // unrec +0x04E2: call 0xb03c20
             xLOSStairs.m_uPolyFlagsToTestFor = 8192u;
             xLOSStairs.m_uPolyFlagsToIgnore = 0u;
             pxLOSOutput = Asura_LOS::TestAgainstEnvironment(&xLOSStairs);
@@ -3051,8 +2939,57 @@ bool Sniper2_Actor_MoveTestsHandler::IsProneTargetOrientationValid(const Asura_M
         }
     }
     return true;
-} // pdbx: the closing brace's line entry is line 2993
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::IsProneTargetOrientationValid is line 2996, but line 3046 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01729E40
 // Sniper2_Actor_MoveTestsHandler::IsProneTargetOrientationValid
 bool Sniper2_Actor_MoveTestsHandler::IsProneTargetOrientationValid(const Asura_Matrix_3x3 &xCurrentOri, float fYAxiRotationAngle)
@@ -3064,13 +3001,11 @@ bool Sniper2_Actor_MoveTestsHandler::IsProneTargetOrientationValid(const Asura_M
     Asura_Matrix_3x3 xTargetOri;
     Asura_Maths::OrientationFromNormalAndDirection(xTargetOri, Asura_Vector_3(xCurrentOri.e12, xCurrentOri.e22, xCurrentOri.e32).operator-(), xFacing);
     return IsProneTargetOrientationValid(xTargetOri);
-} // pdbx: the closing brace's line entry is line 3005
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CheckMovementInputLimitation is line 3008, but line 3059 is the first free one
+}
 // match: 0x0172A070
 // Sniper2_Actor_MoveTestsHandler::CheckMovementInputLimitation
 void Sniper2_Actor_MoveTestsHandler::CheckMovementInputLimitation(Asura_Vector_3 &xInput)
 {
-    // pdbx: partial lift (35 of 782 instructions unrecognised)
     Asura_Matrix_3x3 xMat;
     bool bIgnoreZ;
     float fDist;
@@ -3082,32 +3017,11 @@ void Sniper2_Actor_MoveTestsHandler::CheckMovementInputLimitation(Asura_Vector_3
     const Asura_LOS_OutputData *pxLOSOutput;
     Asura_LOS_InputData xLOSStairs(Asura_Maths::ZeroVector3, Asura_Maths::ZeroVector3, 0u);
     const Asura_LOS_OutputData *pxLOSOutput2;
-    // unrec +0x0035: mov eax, dword ptr [edx + 4]
-    // unrec +0x0038: mov ecx, dword ptr [eax + 8]
-    // unrec +0x0041: mov eax, dword ptr [edx + 4]
-    // unrec +0x0044: mov edx, dword ptr [eax + 8]
-    // unrec +0x004D: lea edx, [eax + edx + 4]
-    // unrec +0x0057: mov eax, dword ptr [eax + ecx + 4]
-    // unrec +0x005D: mov ecx, edx
-    // unrec +0x005F: mov edx, dword ptr [eax + 8]
-    // unrec +0x0062: call edx
-    // unrec +0x006B: push eax
-    // unrec +0x006F: call 0xb0da77
     Asura_Vector_3 xLocalDown(xMat.e12, xMat.e22, xMat.e32);
-    // unrec +0x00A6: fxch st(1)
-    // unrec +0x00A8: fcompi st(1)
-    // unrec +0x00AA: fstp st(0)
-    // unrec +0x00AC: jbe 0x172a1a5
     ASURA_ASSERT(false, "Prone orientation is beyong the slope angle limit, Verify object/collmesh setup in this area");
     if (CanDoProneToCrouchOrStand(false)) {
         m_xOwner.SetStance(SNIPER2_CROUCH, false);
     }
-    // unrec +0x013F: fxch st(1)
-    // unrec +0x0141: fucompi st(1)
-    // unrec +0x0143: fstp st(0)
-    // unrec +0x0145: lahf
-    // unrec +0x0146: test ah, 0x44
-    // unrec +0x0149: jp 0x172a1c0
     return;
     Asura_Vector_3 xModifiedInput;
     xModifiedInput.Zero();
@@ -3136,12 +3050,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckMovementInputLimitation(Asura_Vector_3
         }
         fAddon = xCollBB.MinZ - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
         xStartPos = m_xPosForTests + xLocalX * (xCollBB.MaxX - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric) + xLocalZ * fAddon - xLocalDown * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-        // unrec +0x03CC: mov eax, dword ptr [edx + 4]
-        // unrec +0x03CF: mov ecx, dword ptr [eax + 4]
-        // unrec +0x03D8: lea ecx, [edx + ecx + 4]
-        // unrec +0x03DC: call 0xb249d4
-        // unrec +0x03E1: push eax
-        // unrec +0x03F3: call 0xaf40d6
         xLOSStairs.m_uPolyFlagsToTestFor = 8192u;
         xLOSStairs.m_uPolyFlagsToIgnore = 0u;
         pxLOSOutput = Asura_LOS::TestAgainstEnvironment(&xLOSStairs);
@@ -3168,7 +3076,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckMovementInputLimitation(Asura_Vector_3
                     if (fCosAngleLimit > -xNormal.y) {
                         bIgnoreZ = true;
                     }
-                    // unrec +0x075A: jmp 0x172a7d0
                     bIgnoreZ = true;
                     xNormal.Zero();
                     if (xInput.x != 0.0f) {
@@ -3177,12 +3084,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckMovementInputLimitation(Asura_Vector_3
                         }
                         fAddon = xCollBB.MinX - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
                         xStartPos = m_xPosForTests + xLocalX * fAddon + xLocalZ * xCollBB.MaxZ - xLocalDown * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-                        // unrec +0x088B: mov eax, dword ptr [edx + 4]
-                        // unrec +0x088E: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x0897: lea ecx, [edx + ecx + 4]
-                        // unrec +0x089B: call 0xb249d4
-                        // unrec +0x08A0: push eax
-                        // unrec +0x08B2: call 0xaf40d6
                         xLOSStairs.m_uPolyFlagsToTestFor = 8192u;
                         xLOSStairs.m_uPolyFlagsToIgnore = 0u;
                         pxLOSOutput = Asura_LOS::TestAgainstEnvironment(&xLOSStairs);
@@ -3205,7 +3106,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckMovementInputLimitation(Asura_Vector_3
                                     if (fCosAngleLimit > -xNormal.y) {
                                         bIgnoreX = true;
                                     }
-                                    // unrec +0x0BA2: jmp 0x172ac18
                                     bIgnoreX = true;
                                     if (!bIgnoreX) {
                                         xModifiedInput.x = xInput.x;
@@ -3222,15 +3122,39 @@ void Sniper2_Actor_MoveTestsHandler::CheckMovementInputLimitation(Asura_Vector_3
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 3149
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CanPlaceTrap is line 3157, but line 3217 is the first free one
+}
 // data: 0x01A39998
 float dbg_fTrapPlacementMaxAllowedVerticalDisplacement = 0.25f;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0172B090
 // Sniper2_Actor_MoveTestsHandler::CanPlaceTrap
 bool Sniper2_Actor_MoveTestsHandler::CanPlaceTrap(Asura_Vector_3 &xPos, Asura_Quat &xOri, Sniper2_InventoryItem_Trap::TrapType eType, const float fMaxWidth, float &fDepthOverride, float fPlacingDistance)
 {
-    // pdbx: partial lift (9 of 169 instructions unrecognised)
     float fDist;
     Sniper2_Actor_MoveTestsHandler::s_uCurrentColour = 0xFFFFFFFF;
     fDepthOverride = 0.0f;
@@ -3241,9 +3165,6 @@ bool Sniper2_Actor_MoveTestsHandler::CanPlaceTrap(Asura_Vector_3 &xPos, Asura_Qu
         } else {
             Asura_Vector_3 xTargetPos = m_xPosForTests + m_xLookDir * fPlacingDistance;
             Asura_AVector3 xTestPos(xTargetPos);
-            // unrec +0x00D5: push ecx
-            // unrec +0x00D6: fstp dword ptr [esp]
-            // unrec +0x00DC: call 0xafdcad
             Asura_OBB xOBB(fMQ_BS_RADIUS);
             Asura_AVector3 xDisplacement(0.0f, dbg_fTrapPlacementMaxAllowedVerticalDisplacement * 2.0f, 0.0f);
             Asura_Physics_MovementQuery xMoveQuery(xTestPos, xDisplacement, xOBB, Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERE, 4, true, false, false, false, true, false, 0xFFFFFFFF, 0xFFFFFFFF);
@@ -3255,12 +3176,6 @@ bool Sniper2_Actor_MoveTestsHandler::CanPlaceTrap(Asura_Vector_3 &xPos, Asura_Qu
             Asura_Physics_MovementQuery_Results xMoveResults(xMoveQuery);
             Asura_Vector_3 xNormal(xMoveResults.GetLastCollisionNormal());
             fDist = fINVALID_MEASUREMENT;
-            // unrec +0x01E0: fxch st(1)
-            // unrec +0x01E2: fucompi st(1)
-            // unrec +0x01E4: fstp st(0)
-            // unrec +0x01E6: lahf
-            // unrec +0x01E7: test ah, 0x44
-            // unrec +0x01EA: jnp 0x172b294
             fDist = xMoveResults.GetAllowedDisplacement().Magnitude();
             if (dbg_fTrapPlacementMaxAllowedVerticalDisplacement * 2.0f > fDist) {
                 xPos = xTargetPos;
@@ -3274,13 +3189,35 @@ bool Sniper2_Actor_MoveTestsHandler::CanPlaceTrap(Asura_Vector_3 &xPos, Asura_Qu
         }
     }
     return false;
-} // pdbx: the closing brace's line entry is line 3215
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CheckAlaHalfLifePlacement is line 3220, but line 3267 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0172B530
 // Sniper2_Actor_MoveTestsHandler::CheckAlaHalfLifePlacement
 bool Sniper2_Actor_MoveTestsHandler::CheckAlaHalfLifePlacement(Asura_Vector_3 &xPos, Asura_Quat &xOri, const float fMaxWidth, float &fDepthOverride, float fPlacingDistance)
 {
-    // pdbx: partial lift (7 of 286 instructions unrecognised)
     unsigned short uBackup;
     float fDist;
     float fHeight;
@@ -3312,16 +3249,9 @@ bool Sniper2_Actor_MoveTestsHandler::CheckAlaHalfLifePlacement(Asura_Vector_3 &x
         xStartPos += xWireOffset;
         Asura_Vector_3 xDiff = xStartPos - m_xPosForTests;
         xDiff.y = 0.0f;
-        // unrec +0x0322: fxch st(1)
-        // unrec +0x0324: fcompi st(1)
-        // unrec +0x0326: fstp st(0)
-        // unrec +0x0328: jbe 0x172b866
         return false;
-        // unrec +0x0331: jmp 0x172b8fa
         fHeight = m_xPosForTests.y - xStartPos.y;
-        // unrec +0x035D: je 0x172b8ac
         if (fHeight <= Sniper2_Actor_MoveTestsHandler::s_fCrouchHeight + fARM_RAISED_ADDON) {
-            // unrec +0x038B: je 0x172b8da
             if (fHeight <= Sniper2_Actor_MoveTestsHandler::s_fStandingHeight + fARM_RAISED_ADDON) {
                 if (-2.0f * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric > fHeight) {
                     return false;
@@ -3339,10 +3269,36 @@ bool Sniper2_Actor_MoveTestsHandler::CheckAlaHalfLifePlacement(Asura_Vector_3 &x
         }
     }
     return false;
-} // pdbx: the closing brace's line entry is line 3300
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CanDoProneToCrouchOrStand is line 3305, but line 3332 is the first free one
+}
 // data: 0x01A3999C
 float dbg_fProneHeight = -0.5f;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0172BC00
 // Sniper2_Actor_MoveTestsHandler::CanDoProneToCrouchOrStand
 bool Sniper2_Actor_MoveTestsHandler::CanDoProneToCrouchOrStand(bool bGoToStand)
@@ -3382,18 +3338,22 @@ bool Sniper2_Actor_MoveTestsHandler::CanDoProneToCrouchOrStand(bool bGoToStand)
     }
     m_xMoveDirection = m_xDirForTests;
     return true;
-} // pdbx: the closing brace's line entry is line 3348
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CanDoCrouchToStand is line 3352, but line 3373 is the first free one
+}
+
+
+
+
+
+
+
 // match: 0x0172BE20
 // Sniper2_Actor_MoveTestsHandler::CanDoCrouchToStand
 bool Sniper2_Actor_MoveTestsHandler::CanDoCrouchToStand()
 {
-    // pdbx: partial lift (1 of 113 instructions unrecognised)
     Asura_Bounding_Box xStanceTestBB;
     const Sniper2_Collision_Descriptor *pxDesc;
     const Asura_Collision_Box *pxCollBox;
     m_xDirForTests = m_xLookDir;
-    // unrec +0x0046: je 0x172be7c
     m_xDirForTests = m_xFacingDir;
     Asura_Maths::OrientationFromDirection(m_xOriForTests, m_xDirForTests);
     m_uExtraFlagsToIgnore = 0;
@@ -3424,8 +3384,12 @@ bool Sniper2_Actor_MoveTestsHandler::CanDoCrouchToStand()
         return true;
     }
     return false;
-} // pdbx: the closing brace's line entry is line 3391
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CanDoStandToCrouch is line 3396, but line 3415 is the first free one
+}
+
+
+
+
+
 // match: 0x0172C080
 // Sniper2_Actor_MoveTestsHandler::CanDoStandToCrouch
 bool Sniper2_Actor_MoveTestsHandler::CanDoStandToCrouch()
@@ -3440,13 +3404,17 @@ bool Sniper2_Actor_MoveTestsHandler::CanDoStandToCrouch()
     }
     m_eMoveType = SNIPER2_TO_CROUCH;
     return true;
-} // pdbx: the closing brace's line entry is line 3412
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CanLieDown is line 3417, but line 3431 is the first free one
+}
+
+
+
+
+
+
 // match: 0x0172C180
 // Sniper2_Actor_MoveTestsHandler::CanLieDown
 bool Sniper2_Actor_MoveTestsHandler::CanLieDown(Sniper2_ActorStance eStanceRequested)
 {
-    // pdbx: partial lift (24 of 780 instructions unrecognised)
     const Sniper2_Collision_Descriptor *pxDesc;
     float fMoreAdjustment;
     float fBackCheck;
@@ -3499,7 +3467,6 @@ bool Sniper2_Actor_MoveTestsHandler::CanLieDown(Sniper2_ActorStance eStanceReque
         m_xDirForTests = m_xFacingDir.operator-();
     }
     bIgnoreAdjustmentInMove = true;
-    // unrec +0x0244: je 0x172c43d
     if ((m_uActorSummaryBits & 7) == 2u && eStanceRequested != SNIPER2_INCAPACITATED) {
         if (0.699999988f > m_xMovingDir * m_xDirForTests) {
             fFrontCheck = xPronePosture.MaxZ;
@@ -3518,21 +3485,8 @@ bool Sniper2_Actor_MoveTestsHandler::CanLieDown(Sniper2_ActorStance eStanceReque
         }
     }
     if (eStanceRequested == SNIPER2_PRONE) {
-        // unrec +0x0388: fxch st(1)
-        // unrec +0x038A: fucompi st(1)
-        // unrec +0x038C: fstp st(0)
-        // unrec +0x038E: lahf
-        // unrec +0x038F: test ah, 0x44
-        // unrec +0x0392: jp 0x172c51b
         return false;
     }
-    // unrec +0x03A5: sub esp, 0xc
-    // unrec +0x03A8: mov edx, esp
-    // unrec +0x03AA: push ecx
-    // unrec +0x03AB: mov ecx, edx
-    // unrec +0x03AD: call 0xb0a4b2
-    // unrec +0x03BC: call 0xb1aa1a
-    // unrec +0x03C1: fstp dword ptr [ebp - 0x4c]
     if (2.0f * fCODE_METRIC_SAFETY > fAdjustment) {
         fAdjustment = 0.0f;
     }
@@ -3550,10 +3504,6 @@ bool Sniper2_Actor_MoveTestsHandler::CanLieDown(Sniper2_ActorStance eStanceReque
     }
     fMoreAdjustment = 0.0f;
     if (fBackCheck > 0.0f) {
-        // unrec +0x04A9: sub esp, 0xc
-        // unrec +0x04AC: push esp
-        // unrec +0x04C2: call 0xb1aa1a
-        // unrec +0x04C7: fstp dword ptr [ebp - 0x94]
         if (2.0f * fCODE_METRIC_SAFETY > fMoreAdjustment) {
             fMoreAdjustment = 0.0f;
         }
@@ -3621,7 +3571,6 @@ bool Sniper2_Actor_MoveTestsHandler::CanLieDown(Sniper2_ActorStance eStanceReque
 
             bIgnoreAdjustmentInMove = false;
 
-            // unrec +0x0813: jne 0x172ca34
 
             if (!ProneFloorVerification(m_xPosForTests, xMovementDir, xBoxNormal, fFrontCheck + fMoreAdjustment, NULL)) {
 
@@ -3639,7 +3588,6 @@ bool Sniper2_Actor_MoveTestsHandler::CanLieDown(Sniper2_ActorStance eStanceReque
                 fAdjustment = fAdjustment - fMoreAdjustment;
             }
 
-            // unrec +0x08B2: jmp 0x172ca80
 
             if (m_xOwner.IsPlayer() && eStanceRequested == SNIPER2_INCAPACITATED) {
 
@@ -3652,14 +3600,12 @@ bool Sniper2_Actor_MoveTestsHandler::CanLieDown(Sniper2_ActorStance eStanceReque
         }
 
 
-        // unrec +0x090F: jne 0x172cbe4
 
 
 
 
         Asura_Maths::OrientationFromNormalAndDirection(xNewOri, xBoxNormal, m_xDirForTests);
         xMovementDir = xNewOri.GetColumn2();
-        // unrec +0x09B8: call 0xaf58b9
         if (eStanceRequested != SNIPER2_INCAPACITATED) {
 
             xBoxPos -= xMovementDir * xPronePosture.MaxZ;
@@ -3685,10 +3631,8 @@ bool Sniper2_Actor_MoveTestsHandler::CanLieDown(Sniper2_ActorStance eStanceReque
 
     m_xMoveDirection = m_xDirForTests;
     m_xMovePosition = m_xPosForTests - xMovementDir * fAdjustment;
-    // unrec +0x0ABD: je 0x172cc53
 
     m_xMovePosition = m_xPosForTests;
-    // unrec +0x0AD1: jmp 0x172cc69
     if (bIgnoreAdjustmentInMove) {
 
         m_xMovePosition.Zero();
@@ -3709,12 +3653,53 @@ bool Sniper2_Actor_MoveTestsHandler::CanLieDown(Sniper2_ActorStance eStanceReque
     }
     return true;
 }
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::ProneCollisionTest is line 3702, but line 3699 is the first free one
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0172D080
 // Sniper2_Actor_MoveTestsHandler::ProneCollisionTest
 float Sniper2_Actor_MoveTestsHandler::ProneCollisionTest(float fDistanceCheck, Asura_Vector_3 xTestDir, Sniper2_ActorStance eStance)
 {
-    // pdbx: partial lift (7 of 222 instructions unrecognised)
     float fDistAdjust;
     fDistAdjust = 0.0f;
     Asura_OBB xOBB(Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric);
@@ -3722,9 +3707,6 @@ float Sniper2_Actor_MoveTestsHandler::ProneCollisionTest(float fDistanceCheck, A
     Asura_Maths::OrientationFromDirection(xTestOri, xTestDir);
     xOBB.SetOrientation(Asura_AMatrix3x3(xTestOri));
     Asura_AVector3 xStart(m_xPosForTests);
-    // unrec +0x00B8: push ecx
-    // unrec +0x00B9: fstp dword ptr [esp]
-    // unrec +0x00C2: call 0xafdcad
     Asura_AVector3 xDisplacement(xTestDir * fDistanceCheck);
     Asura_Physics_MovementQuery xMoveQuery(xStart, xDisplacement, xOBB, Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERE, 4, true, false, false, false, true, false, 0xFFFFFFFF, 0xFFFFFFFF);
     xMoveQuery.SetHandleToIgnore(m_xOwnerPhysHandle);
@@ -3739,15 +3721,11 @@ float Sniper2_Actor_MoveTestsHandler::ProneCollisionTest(float fDistanceCheck, A
         fDistAdjust = fDistanceCheck - xMovementVector.Magnitude();
         Asura_Matrix_3x3 xOri;
         while (-xMoveResults.GetLastCollisionNormal().GetY() > Asura_Maths::Cosine(Sniper2_Actor_MoveTestsHandler::s_fSlopeAngleLimit) && fDistAdjust > 2.0f * fCODE_METRIC_SAFETY) {
-            // unrec +0x023E: je 0x172d2ca
             while (eStance == SNIPER2_INCAPACITATED) {
                 Asura_AVector3 xNewStart(xEndPos);
                 Asura_Vector_3 xNewDir(xMoveResults.GetLastCollisionNormal());
                 Asura_Maths::OrientationFromNormalAndDirection(xOri, xNewDir, xTestDir);
                 xNewDir = Asura_Vector_3(xOri.e13, xOri.e23, xOri.e33);
-                // unrec +0x02D3: push ecx
-                // unrec +0x02D4: fstp dword ptr [esp]
-                // unrec +0x02DD: call 0xafdcad
                 xMoveQuery.SetStartPosition(xNewStart);
                 xMoveQuery.SetDisplacement(Asura_AVector3(xNewDir * fDistAdjust));
                 Asura_Physics_MovementQuery_Results xSecondResults(xMoveQuery);
@@ -3758,8 +3736,7 @@ float Sniper2_Actor_MoveTestsHandler::ProneCollisionTest(float fDistanceCheck, A
         }
     }
     return fDistAdjust;
-} // pdbx: the closing brace's line entry is line 3746
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::ProneFloorVerification is line 3750, but line 3749 is the first free one
+}
 // data: 0x01A399A0
 float fDistToIncrementIterations = 0.4f;
 // data: 0x01A399A4
@@ -3773,13 +3750,15 @@ int dbg_iSideIterations = 2;
 bool Sniper2_Actor_MoveTestsHandler::ProneFloorVerification(const Asura_Vector_3 &xStartPos, const Asura_Vector_3 &xStartDir, Asura_Vector_3 &xInOutFloorNormal, float fDistCheck, float *pfAdjustment)
 {
     return Sniper2_Actor_MoveTestsHandler::ProneFloorVerification(xStartPos, xStartDir, m_xDirForTests, m_uExtraFlagsToIgnore, m_xOwnerPhysHandle, xInOutFloorNormal, fDistCheck, pfAdjustment);
-} // pdbx: the closing brace's line entry is line 3752
+}
+
+
+
 
 // match: 0x0172D750
 // Sniper2_Actor_MoveTestsHandler::ProneFloorVerification
 bool Sniper2_Actor_MoveTestsHandler::ProneFloorVerification(const Asura_Vector_3 &xStartPos, const Asura_Vector_3 &xStartDir, const Asura_Vector_3 &xTestDir, unsigned short usFlagsToIgnore, int xHandle, Asura_Vector_3 &xInOutFloorNormal, float fDistCheck, float *pfAdjustment)
 {
-    // pdbx: partial lift (4 of 276 instructions unrecognised)
     float fLengthStepCheck;
     int iNumIterations;
     float fHeight;
@@ -3830,10 +3809,6 @@ bool Sniper2_Actor_MoveTestsHandler::ProneFloorVerification(const Asura_Vector_3
 
 
 
-        // unrec +0x03A0: push ecx
-        // unrec +0x03A1: fstp dword ptr [esp]
-        // unrec +0x03A4: call 0x1728870
-        // unrec +0x03AC: fstp dword ptr [ebp - 0x114]
         Asura_Quat xRotate;
         xRotate.FromRotation(fRollAngle, xMovementDir);
         xLocalNormal = xRotate.RotateVector(xLocalNormal);
@@ -3842,18 +3817,18 @@ bool Sniper2_Actor_MoveTestsHandler::ProneFloorVerification(const Asura_Vector_3
         xInOutFloorNormal += xLocalNormal;
     }
     return true;
-} // pdbx: the closing brace's line entry is line 3824
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::ForceStanceMove is line 3827, but line 3825 is the first free one
+}
+
+
+
 // match: 0x0172DE40
 // Sniper2_Actor_MoveTestsHandler::ForceStanceMove
 void Sniper2_Actor_MoveTestsHandler::ForceStanceMove(Sniper2_ActorStance eStance)
 {
-    // pdbx: partial lift (1 of 55 instructions unrecognised)
     m_xMoveDirection = m_xFacingDir;
     m_xMovePosition = m_xPosForTests;
     m_eCoverMoveType = SNIPER2_NONE;
     if (eStance <= SNIPER2_INCAPACITATED) {
-        // unrec +0x006B: jmp dword ptr [ecx*4 + 0x172df50]
         m_eMoveType = SNIPER2_TO_CROUCH;
         return;
 
@@ -3882,23 +3857,24 @@ void Sniper2_Actor_MoveTestsHandler::ForceStanceMove(Sniper2_ActorStance eStance
 
 
 }
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CanMoveInDir is line 3867, but line 3864 is the first free one
+
+
+
+
 // match: 0x0172DFB0
 // Sniper2_Actor_MoveTestsHandler::CanMoveInDir
 Sniper2_MovementSpeed Sniper2_Actor_MoveTestsHandler::CanMoveInDir(const Asura_Vector_3 &xDir, Sniper2_MovementSpeed eInputSpeed, Asura_Vector_3 *pxOutputDir)
 {
     return CanMoveInDir(xDir, eInputSpeed, Sniper2_Actor_MoveTestsHandler::s_fLookAheadDistance, pxOutputDir);
-} // pdbx: the closing brace's line entry is line 3869
+}
 // data: 0x01E67EFC
 float dbg_fNormalDirVsInputDirAngle; // dynamic initializer 0x018F3330
 // data: 0x01E67F30
 float dbg_fSlopeDirVsInputDirAngle; // dynamic initializer 0x018F3390
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CanMoveInDir is line 3876, but line 3875 is the first free one
 // match: 0x0172E020
 // Sniper2_Actor_MoveTestsHandler::CanMoveInDir
 Sniper2_MovementSpeed Sniper2_Actor_MoveTestsHandler::CanMoveInDir(const Asura_Vector_3 &xDir, Sniper2_MovementSpeed eInputSpeed, float fLookDist, Asura_Vector_3 *pxOutputDir)
 {
-    // pdbx: partial lift (23 of 259 instructions unrecognised)
     const Asura_Physics_Object *pxPhys;
     float fDist;
     float fHeightChange;
@@ -3908,19 +3884,6 @@ Sniper2_MovementSpeed Sniper2_Actor_MoveTestsHandler::CanMoveInDir(const Asura_V
     }
     pxPhys = m_xOwner.GetPhysicsObject();
     Asura_OBB xOBB(pxPhys->GetCollisionObject()->GetBoundingBox());
-    // unrec +0x0083: mov eax, dword ptr [edx + 4]
-    // unrec +0x0086: mov ecx, dword ptr [eax + 8]
-    // unrec +0x008F: mov eax, dword ptr [edx + 4]
-    // unrec +0x0092: mov edx, dword ptr [eax + 8]
-    // unrec +0x009B: lea edx, [eax + edx + 4]
-    // unrec +0x00A5: mov eax, dword ptr [eax + ecx + 4]
-    // unrec +0x00AB: mov ecx, edx
-    // unrec +0x00AD: mov edx, dword ptr [eax + 8]
-    // unrec +0x00B0: call edx
-    // unrec +0x00B9: push eax
-    // unrec +0x00C0: call 0xaf44aa
-    // unrec +0x00C5: push eax
-    // unrec +0x00C9: call 0xaedf51
     Asura_AVector3 xDisplacement(xDir * fLookDist);
     Asura_AVector3 xStart(m_xPosForTests);
     xStart += xOBB.GetCentre() * xOBB.GetOrientation();
@@ -3939,16 +3902,6 @@ Sniper2_MovementSpeed Sniper2_Actor_MoveTestsHandler::CanMoveInDir(const Asura_V
     fHeightChange = -xAllowedMovement.GetY();
     Asura_Vector_3 xHorizontalMovement(xAllowedMovement.x, 0.0f, xAllowedMovement.z);
     fDist = xAllowedMovement.Normalise();
-    // unrec +0x0271: fxch st(1)
-    // unrec +0x0273: fucompi st(1)
-    // unrec +0x0275: fstp st(0)
-    // unrec +0x0277: lahf
-    // unrec +0x0278: test ah, 0x44
-    // unrec +0x027B: jnp 0x172e454
-    // unrec +0x0296: fxch st(1)
-    // unrec +0x0298: fcompi st(1)
-    // unrec +0x029A: fstp st(0)
-    // unrec +0x029C: jb 0x172e2cf
     if (dvs_fSniper2_ForwardMovementThreshold <= fDist) {
         if (dvs_fSniper2_DeflectedMovementThreshold > fDist) {
             return SNIPER2_MOVESPEED_BEGIN;
@@ -3974,10 +3927,27 @@ Sniper2_MovementSpeed Sniper2_Actor_MoveTestsHandler::CanMoveInDir(const Asura_V
         }
     }
     return eInputSpeed;
-} // pdbx: the closing brace's line entry is line 3949
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CanSprint is line 3954, but line 3957 is the first free one
+}
 // data: 0x01A399B0
 float dbg_fDropSprintThreshold = 0.8f;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0172E710
 // Sniper2_Actor_MoveTestsHandler::CanSprint
 bool Sniper2_Actor_MoveTestsHandler::CanSprint()
@@ -3999,8 +3969,6 @@ bool Sniper2_Actor_MoveTestsHandler::CanSprint()
 
 
 
-
-
 // data: 0x01A399B4
 float dbg_fResuscitateDistance_FloorPlane = 2.0f;
 // data: 0x01A399B8
@@ -4015,7 +3983,6 @@ float dbg_fResuscitateLOSTestYOffset_Buddy = 0.5f;
 // Sniper2_Actor_MoveTestsHandler::CheckResuscitation
 bool Sniper2_Actor_MoveTestsHandler::CheckResuscitation(const Sniper2_ClientEntity_Actor &xTarget, const bool bAlreadyResuscitating)
 {
-    // pdbx: partial lift (33 of 174 instructions unrecognised)
     Asura_Vector_3 xTeamMatePos;
     Asura_Vector_3 xOwnerPos;
     float fFlatOffsetSquared;
@@ -4024,27 +3991,6 @@ bool Sniper2_Actor_MoveTestsHandler::CheckResuscitation(const Sniper2_ClientEnti
     const Asura_LOS_OutputData *pxOutput;
     Asura_LOS_InputData xInput(Asura_Maths::ZeroVector3, Asura_Maths::ZeroVector3, 0u);
     float fDistance;
-    // unrec +0x0035: mov eax, dword ptr [edx + 4]
-    // unrec +0x0038: mov ecx, dword ptr [eax + 8]
-    // unrec +0x0041: mov eax, dword ptr [edx + 4]
-    // unrec +0x0044: mov edx, dword ptr [eax + 8]
-    // unrec +0x004D: lea edx, [eax + edx + 4]
-    // unrec +0x0057: mov eax, dword ptr [eax + ecx + 4]
-    // unrec +0x005D: mov ecx, edx
-    // unrec +0x005F: mov edx, dword ptr [eax + 4]
-    // unrec +0x0062: call edx
-    // unrec +0x006B: push eax
-    // unrec +0x006F: call 0xb0a4b2
-    // unrec +0x0077: mov ecx, dword ptr [eax + 4]
-    // unrec +0x007A: mov edx, dword ptr [ecx + 8]
-    // unrec +0x0080: mov ecx, dword ptr [eax + 4]
-    // unrec +0x0083: mov eax, dword ptr [ecx + 8]
-    // unrec +0x0089: lea ecx, [ecx + eax + 4]
-    // unrec +0x0090: mov edx, dword ptr [eax + edx + 4]
-    // unrec +0x0096: mov eax, dword ptr [edx + 4]
-    // unrec +0x0099: call eax
-    // unrec +0x00A2: push eax
-    // unrec +0x00A6: call 0xb0a4b2
     Asura_Vector_3 xVectorToIncapacitatedTeamMate = xTeamMatePos - xOwnerPos;
     Asura_Vector_3 xFloorPlaneVector(xVectorToIncapacitatedTeamMate.x, 0.0f, xVectorToIncapacitatedTeamMate.z);
     fFlatOffsetSquared = xFloorPlaneVector.MagnitudeSquared();
@@ -4065,20 +4011,8 @@ bool Sniper2_Actor_MoveTestsHandler::CheckResuscitation(const Sniper2_ClientEnti
             xBuddyChest.y = xBuddyChest.y - dbg_fResuscitateLOSTestYOffset_Buddy;
             Asura_Vector_3 xDirection = xBuddyChest - xOwnerChest;
             fDistance = xDirection.Normalise();
-            // unrec +0x022B: mov eax, dword ptr [edx + 4]
-            // unrec +0x022E: mov ecx, dword ptr [eax + 4]
-            // unrec +0x0237: lea ecx, [edx + ecx + 4]
-            // unrec +0x023B: call 0xb249d4
-            // unrec +0x0240: push eax
-            // unrec +0x0255: call 0xb1168b
             pxOutput = Asura_LOS::TestAgainstEverything(&xInput);
             if (!pxOutput->m_bHitEnvironment) {
-                // unrec +0x0280: mov ecx, dword ptr [eax + 4]
-                // unrec +0x0283: mov edx, dword ptr [ecx + 4]
-                // unrec +0x0289: lea ecx, [eax + edx + 4]
-                // unrec +0x028D: call 0xb249d4
-                // unrec +0x0298: cmp dword ptr [ecx + 4], eax
-                // unrec +0x029B: je 0x172eac9
                 if (pxOutput->m_uHitEntity == 0u) {
                     m_eMoveType = SNIPER2_RESUSCITATE;
                     return true;
@@ -4088,8 +4022,28 @@ bool Sniper2_Actor_MoveTestsHandler::CheckResuscitation(const Sniper2_ClientEnti
     }
     m_eMoveType = SNIPER2_NONE;
     return false;
-} // pdbx: the closing brace's line entry is line 4047
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CheckSearchCorpse is line 4050, but line 4059 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0172ECE0
 // Sniper2_Actor_MoveTestsHandler::CheckSearchCorpse
 bool Sniper2_Actor_MoveTestsHandler::CheckSearchCorpse(const Asura_Vector_3 &xMoveDir)
@@ -4097,8 +4051,7 @@ bool Sniper2_Actor_MoveTestsHandler::CheckSearchCorpse(const Asura_Vector_3 &xMo
     m_eMoveType = SNIPER2_SEARCH_CORPSE;
     m_xMoveDirection = xMoveDir;
     return true;
-} // pdbx: the closing brace's line entry is line 4054
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CheckUseCrate is line 4057, but line 4068 is the first free one
+}
 // match: 0x0172ED50
 // Sniper2_Actor_MoveTestsHandler::CheckUseCrate
 bool Sniper2_Actor_MoveTestsHandler::CheckUseCrate(const Asura_Vector_3 &xMoveDir)
@@ -4106,13 +4059,11 @@ bool Sniper2_Actor_MoveTestsHandler::CheckUseCrate(const Asura_Vector_3 &xMoveDi
     m_eMoveType = SNIPER2_USE_CRATE;
     m_xMoveDirection = xMoveDir;
     return true;
-} // pdbx: the closing brace's line entry is line 4061
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CheckTurret is line 4064, but line 4077 is the first free one
+}
 // match: 0x0172EDC0
 // Sniper2_Actor_MoveTestsHandler::CheckTurret
 void Sniper2_Actor_MoveTestsHandler::CheckTurret()
 {
-    // pdbx: partial lift (114 of 484 instructions unrecognised)
     Sniper2_ClientEntity_Turret *pxTurret;
     Asura_Vector_3 xOwnerPos;
     float fDistance;
@@ -4124,45 +4075,7 @@ void Sniper2_Actor_MoveTestsHandler::CheckTurret()
     while (!xTurretIt.Done()) {
         pxTurret = xTurretIt.GetCurrent();
         if (pxTurret != NULL) {
-            // unrec +0x0070: mov ecx, dword ptr [eax + 4]
-            // unrec +0x0073: mov edx, dword ptr [ecx + 8]
-            // unrec +0x0079: lea ecx, [eax + edx + 4]
-            // unrec +0x007D: call 0xb040d5
-            // unrec +0x0082: movzx ecx, al
-            // unrec +0x0085: test ecx, ecx
-            // unrec +0x0087: jne 0x172f4ea
             if (!pxTurret->IsOccupied()) {
-                // unrec +0x00B2: mov eax, dword ptr [edx + 4]
-                // unrec +0x00B5: mov ecx, dword ptr [eax + 8]
-                // unrec +0x00BE: mov eax, dword ptr [edx + 4]
-                // unrec +0x00C1: mov edx, dword ptr [eax + 8]
-                // unrec +0x00CA: lea edx, [eax + edx + 4]
-                // unrec +0x00D4: mov eax, dword ptr [eax + ecx + 4]
-                // unrec +0x00DA: mov ecx, edx
-                // unrec +0x00DC: mov edx, dword ptr [eax + 4]
-                // unrec +0x00DF: call edx
-                // unrec +0x00E8: push eax
-                // unrec +0x00EC: call 0xb0a4b2
-                // unrec +0x00F4: mov ecx, dword ptr [eax + 4]
-                // unrec +0x00F7: mov edx, dword ptr [ecx + 8]
-                // unrec +0x00FD: mov ecx, dword ptr [eax + 4]
-                // unrec +0x0100: mov eax, dword ptr [ecx + 8]
-                // unrec +0x0106: lea ecx, [ecx + eax + 4]
-                // unrec +0x010D: mov edx, dword ptr [eax + edx + 4]
-                // unrec +0x0113: mov eax, dword ptr [edx + 4]
-                // unrec +0x0116: call eax
-                // unrec +0x011F: push eax
-                // unrec +0x0123: call 0xb0a4b2
-                // unrec +0x012B: mov ecx, dword ptr [eax + 4]
-                // unrec +0x012E: mov edx, dword ptr [ecx + 8]
-                // unrec +0x0134: mov ecx, dword ptr [eax + 4]
-                // unrec +0x0137: mov eax, dword ptr [ecx + 8]
-                // unrec +0x013D: lea ecx, [ecx + eax + 4]
-                // unrec +0x0144: mov edx, dword ptr [eax + edx + 4]
-                // unrec +0x014A: mov eax, dword ptr [edx + 8]
-                // unrec +0x014D: call eax
-                // unrec +0x0156: push eax
-                // unrec +0x015A: call 0xb0da77
                 Asura_Vector_3 xTurretFacing(xTurretOri.e13, xTurretOri.e23, xTurretOri.e33);
                 xTurretPos += xTurretFacing * dvs_fTurretTestOffset;
                 Asura_Vector_3 xDir = xTurretPos - xOwnerPos;
@@ -4172,9 +4085,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckTurret()
                         if (m_xLookDir * xDir > Asura_Maths::Cosine(Sniper2_Actor_MoveTestsHandler::s_fTurretFacingAngle)) {
                             Asura_OBB xOBB(2.0f * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric);
                             Asura_AVector3 xStart(xOwnerPos);
-                            // unrec +0x02B4: push ecx
-                            // unrec +0x02B5: fstp dword ptr [esp]
-                            // unrec +0x02BE: call 0xafdcad
                             Asura_AVector3 xDisplacement(xDir * (fDistance - dvs_fTurretTestOffset));
                             Asura_Physics_MovementQuery xMoveQuery(xStart, xDisplacement, xOBB, Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERE, 4, true, false, false, false, true, false, 0xFFFFFFFF, 0xFFFFFFFF);
                             xMoveQuery.SetHandleToIgnore(m_xOwnerPhysHandle);
@@ -4186,12 +4096,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckTurret()
                             xMoveQuery.SetCollideWithEnvironment(true);
                             xMoveQuery.SetFlagsToIgnore(Sniper2_Actor_MoveTestsHandler::s_usBaseFlagsIgnore);
                             Asura_Physics_MovementQuery_Results xMoveResults(xMoveQuery);
-                            // unrec +0x03D9: fxch st(1)
-                            // unrec +0x03DB: fucompi st(1)
-                            // unrec +0x03DD: fstp st(0)
-                            // unrec +0x03DF: lahf
-                            // unrec +0x03E0: test ah, 0x44
-                            // unrec +0x03E3: jp 0x172f4d4
                             pxDesc = Sniper2_Collision_Descriptor::GetDataByHash(0xD1FC336F);
                             if (pxDesc != NULL) {
                                 if (pxDesc->GetCollisionBox()) {
@@ -4203,84 +4107,17 @@ void Sniper2_Actor_MoveTestsHandler::CheckTurret()
                                     xPostureBox.MaxZ = pxDesc->GetCollisionBox()->GetBoundingBox().MaxZ;
                                     pxDesc->GetCollisionBox()->GetBoundingBox();
                                     xPostureBox.MaxY = xPostureBox.MaxY - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-                                    // unrec +0x047E: mov ecx, dword ptr [eax + 4]
-                                    // unrec +0x0481: mov edx, dword ptr [ecx + 8]
-                                    // unrec +0x0487: mov ecx, dword ptr [eax + 4]
-                                    // unrec +0x048A: mov eax, dword ptr [ecx + 8]
-                                    // unrec +0x0490: lea ecx, [ecx + eax + 4]
-                                    // unrec +0x0497: mov edx, dword ptr [eax + edx + 4]
-                                    // unrec +0x049D: mov eax, dword ptr [edx + 8]
-                                    // unrec +0x04A0: call eax
-                                    // unrec +0x04A9: push eax
-                                    // unrec +0x04B0: call 0xaf44aa
-                                    // unrec +0x04B5: push eax
-                                    // unrec +0x04C3: call 0xb156be
-                                    // unrec +0x04C8: push eax
-                                    // unrec +0x04CF: call 0xae4fe6
                                     xMoveQuery.SetOBB(xOBB);
-                                    // unrec +0x04E9: mov ecx, dword ptr [eax + 4]
-                                    // unrec +0x04EC: mov edx, dword ptr [ecx + 8]
-                                    // unrec +0x04F2: mov ecx, dword ptr [eax + 4]
-                                    // unrec +0x04F5: mov eax, dword ptr [ecx + 8]
-                                    // unrec +0x04FB: lea ecx, [ecx + eax + 4]
-                                    // unrec +0x0502: mov edx, dword ptr [eax + edx + 4]
-                                    // unrec +0x0508: mov eax, dword ptr [edx + 4]
-                                    // unrec +0x050B: call eax
-                                    // unrec +0x0514: push eax
-                                    // unrec +0x051B: call 0xb1df1c
-                                    // unrec +0x0520: push eax
-                                    // unrec +0x0527: call 0xaeb1a2
                                     xMoveQuery.SetDisplacement(Asura_AVector3(xTurretFacing * fCODE_METRIC_SAFETY));
                                     xMoveQuery.SetFlagsToIgnore(Sniper2_Actor_MoveTestsHandler::s_usBaseFlagsIgnore);
                                     xMoveQuery.SetCollisionProxy(Asura_Physics_MovementQuery::ASURA_PMQCP_OBB);
                                     xMoveResults = Asura_Physics_MovementQuery_Results(xMoveQuery);
-                                    // unrec +0x05AC: mov ecx, dword ptr [eax + 4]
-                                    // unrec +0x05AF: mov edx, dword ptr [ecx + 8]
-                                    // unrec +0x05B5: mov ecx, dword ptr [eax + 4]
-                                    // unrec +0x05B8: mov eax, dword ptr [ecx + 8]
-                                    // unrec +0x05BE: lea ecx, [ecx + eax + 4]
-                                    // unrec +0x05C5: mov edx, dword ptr [eax + edx + 4]
-                                    // unrec +0x05CB: mov eax, dword ptr [edx + 8]
-                                    // unrec +0x05CE: call eax
-                                    // unrec +0x05D7: push eax
-                                    // unrec +0x05DB: mov edx, dword ptr [ecx + 4]
-                                    // unrec +0x05DE: mov eax, dword ptr [edx + 8]
-                                    // unrec +0x05E4: mov edx, dword ptr [ecx + 4]
-                                    // unrec +0x05E7: mov ecx, dword ptr [edx + 8]
-                                    // unrec +0x05ED: lea ecx, [edx + ecx + 4]
-                                    // unrec +0x05F4: mov eax, dword ptr [edx + eax + 4]
-                                    // unrec +0x05FA: mov edx, dword ptr [eax + 4]
-                                    // unrec +0x05FD: call edx
-                                    // unrec +0x0606: push eax
-                                    // unrec +0x061A: call 0xb04bfc
-                                    // unrec +0x0636: fxch st(1)
-                                    // unrec +0x0638: fucompi st(1)
-                                    // unrec +0x063A: fstp st(0)
-                                    // unrec +0x063C: lahf
-                                    // unrec +0x063D: test ah, 0x44
-                                    // unrec +0x0640: jp 0x172f425
                                     return;
                                 }
                             }
                             m_eMoveType = SNIPER2_MOUNT;
-                            // unrec +0x0672: mov ecx, dword ptr [eax + 4]
-                            // unrec +0x0675: mov edx, dword ptr [ecx + 8]
-                            // unrec +0x067B: mov ecx, dword ptr [eax + 4]
-                            // unrec +0x067E: mov eax, dword ptr [ecx + 8]
-                            // unrec +0x0684: lea ecx, [ecx + eax + 4]
-                            // unrec +0x068B: mov edx, dword ptr [eax + edx + 4]
-                            // unrec +0x0691: mov eax, dword ptr [edx + 4]
-                            // unrec +0x0694: call eax
-                            // unrec +0x069D: push eax
-                            // unrec +0x06A4: call 0xae681e
                             m_xMoveDirection = xTurretFacing;
                             m_uMoveTestsBits = m_uMoveTestsBits | 128;
-                            // unrec +0x06D6: mov ecx, dword ptr [eax + 4]
-                            // unrec +0x06D9: mov edx, dword ptr [ecx + 4]
-                            // unrec +0x06DF: lea ecx, [eax + edx + 4]
-                            // unrec +0x06E3: call 0xb249d4
-                            // unrec +0x06E8: push eax
-                            // unrec +0x06EF: call 0xb18535
                             return;
                         }
                     }
@@ -4292,13 +4129,23 @@ void Sniper2_Actor_MoveTestsHandler::CheckTurret()
     m_uMoveTestsBits = m_uMoveTestsBits | 128;
     m_eMoveType = SNIPER2_NONE;
     m_xOwner.SetTargetTurretGuid(999u);
-} // pdbx: the closing brace's line entry is line 4145
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CanAIGoIncapacitated is line 4148, but line 4263 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x0172F9D0
 // Sniper2_Actor_MoveTestsHandler::CanAIGoIncapacitated
 bool Sniper2_Actor_MoveTestsHandler::CanAIGoIncapacitated(Sniper2_ServerEntity_Actor *pxActor, Asura_Vector_3 &xTargetPos)
 {
-    // pdbx: partial lift (88 of 704 instructions unrecognised)
     const Sniper2_Collision_Descriptor *pxDesc;
     float fMoreAdjustment;
     float fBackCheck;
@@ -4329,43 +4176,14 @@ bool Sniper2_Actor_MoveTestsHandler::CanAIGoIncapacitated(Sniper2_ServerEntity_A
     pxCollBox->GetBoundingBox();
     fAdjustment = 0.0f;
     Asura_OBB xOBB(Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric);
-    // unrec +0x00D3: mov ecx, dword ptr [eax + 4]
-    // unrec +0x00D6: mov edx, dword ptr [ecx + 8]
-    // unrec +0x00DC: mov ecx, dword ptr [eax + 4]
-    // unrec +0x00DF: mov eax, dword ptr [ecx + 8]
-    // unrec +0x00E5: lea ecx, [ecx + eax + 4]
-    // unrec +0x00EC: mov edx, dword ptr [eax + edx + 4]
-    // unrec +0x00F2: mov eax, dword ptr [edx + 0xc]
-    // unrec +0x00F5: call eax
-    // unrec +0x00FE: push eax
-    // unrec +0x0105: call 0xb0a4b2
-    // unrec +0x010D: mov ecx, dword ptr [eax + 4]
-    // unrec +0x0110: mov edx, dword ptr [ecx + 8]
-    // unrec +0x0116: mov ecx, dword ptr [eax + 4]
-    // unrec +0x0119: mov eax, dword ptr [ecx + 8]
-    // unrec +0x011F: lea ecx, [ecx + eax + 4]
-    // unrec +0x0126: mov edx, dword ptr [eax + edx + 4]
-    // unrec +0x012C: mov eax, dword ptr [edx + 0x10]
-    // unrec +0x012F: call eax
-    // unrec +0x0138: push eax
-    // unrec +0x013F: call 0xb0da77
     Asura_Vector_3 xDirForTests(xOriForTests.e13, 0.0f, xOriForTests.e33);
     Asura_Maths::OrientationFromDirection(xOriForTests, xDirForTests);
     xOBB.SetOrientation(Asura_AMatrix3x3(xOriForTests));
     Asura_AVector3 xStart(xPosForTests);
-    // unrec +0x01D5: push ecx
-    // unrec +0x01D6: fstp dword ptr [esp]
-    // unrec +0x01DF: call 0xafdcad
     fBackCheck = xPronePosture.MaxZ - xPronePosture.MinZ;
     fFrontCheck = 0.0f;
     Asura_AVector3 xDisplacement(xDirForTests.operator-() * fBackCheck);
     Asura_Physics_MovementQuery xMoveQuery(xStart, xDisplacement, xOBB, Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERE, 4, true, false, false, false, true, false, 0xFFFFFFFF, 0xFFFFFFFF);
-    // unrec +0x0273: mov ecx, dword ptr [eax + 4]
-    // unrec +0x0276: mov edx, dword ptr [ecx + 8]
-    // unrec +0x027C: lea ecx, [eax + edx + 4]
-    // unrec +0x0280: call 0xaede20
-    // unrec +0x0285: push eax
-    // unrec +0x028C: call 0xb09251
     xMoveQuery.SetCollideWithEnvironment(true);
     xMoveQuery.SetCollideWithActorObjects(true);
     xMoveQuery.SetCollideWithStaticObjects(true);
@@ -4381,9 +4199,6 @@ bool Sniper2_Actor_MoveTestsHandler::CanAIGoIncapacitated(Sniper2_ServerEntity_A
             Asura_Vector_3 xNewDir(xMoveResults.GetLastCollisionNormal());
             Asura_Maths::OrientationFromNormalAndDirection(xOri, xNewDir, xDirForTests);
             xNewDir = Asura_Vector_3(xOri.e13, xOri.e23, xOri.e33);
-            // unrec +0x042B: push ecx
-            // unrec +0x042C: fstp dword ptr [esp]
-            // unrec +0x0435: call 0xafdcad
             xMoveQuery.SetStartPosition(xNewStart);
             xMoveQuery.SetDisplacement(Asura_AVector3(xNewDir * fAdjustment));
             Asura_Physics_MovementQuery_Results xSecondResults(xMoveQuery);
@@ -4396,45 +4211,19 @@ bool Sniper2_Actor_MoveTestsHandler::CanAIGoIncapacitated(Sniper2_ServerEntity_A
         fAdjustment = 0.0f;
     }
     Asura_Vector_3 xBoxNormal(0.0f, -1.0f, 0.0f);
-    // unrec +0x054C: mov edx, dword ptr [ecx + 4]
-    // unrec +0x054F: mov eax, dword ptr [edx + 8]
-    // unrec +0x0555: lea ecx, [ecx + eax + 4]
-    // unrec +0x0559: call 0xaede20
-    // unrec +0x055E: push eax
-    // unrec +0x05CA: call 0xaf3677
-    // unrec +0x05CF: fstp st(0)
-    // unrec +0x05D1: add esp, 0x20
     Asura_Matrix_3x3 xNewOri;
     Asura_Maths::OrientationFromNormalAndDirection(xNewOri, xBoxNormal, xDirForTests.operator-());
     Asura_Vector_3 xMovementDir(xNewOri.e13, xNewOri.e23, xNewOri.e33);
     fMoreAdjustment = 0.0f;
     if (fAdjustment > 0.0f) {
-        // unrec +0x0677: fxch st(1)
-        // unrec +0x0679: fcompi st(1)
-        // unrec +0x067B: fstp st(0)
-        // unrec +0x067D: jbe 0x1730090
         fBackCheck = fBackCheck - fAdjustment;
         fAdjustment = Asura_Maths::Abs(xPronePosture.MinZ) - fBackCheck;
         fFrontCheck = xPronePosture.MaxZ + fAdjustment;
-        // unrec +0x06BE: jmp 0x17300bf
         fBackCheck = Asura_Maths::Abs(xPronePosture.MinZ);
         fFrontCheck = xPronePosture.MaxZ;
         fAdjustment = 0.0f;
     }
     bHasAlreadyFailed = false;
-    // unrec +0x0711: mov eax, dword ptr [edx + 4]
-    // unrec +0x0714: mov ecx, dword ptr [eax + 8]
-    // unrec +0x071A: lea ecx, [edx + ecx + 4]
-    // unrec +0x071E: call 0xaede20
-    // unrec +0x0723: push eax
-    // unrec +0x0751: call 0xafcc8b
-    // unrec +0x0759: movzx ecx, al
-    // unrec +0x075C: test ecx, ecx
-    // unrec +0x075E: jne 0x1730259
-    // unrec +0x078B: fxch st(1)
-    // unrec +0x078D: fcompi st(1)
-    // unrec +0x078F: fstp st(0)
-    // unrec +0x0791: jbe 0x1730221
     if (fAdjustment == 0.0f) {
         fBackCheck = fBackCheck - fMoreAdjustment;
         fAdjustment = Asura_Maths::Abs(xPronePosture.MinZ) - fBackCheck;
@@ -4444,60 +4233,85 @@ bool Sniper2_Actor_MoveTestsHandler::CanAIGoIncapacitated(Sniper2_ServerEntity_A
         fFrontCheck = fFrontCheck + fMoreAdjustment;
     }
     xTargetPos = xPosForTests - xMovementDir * fAdjustment;
-    // unrec +0x084F: jmp 0x1730250
     fBackCheck = Asura_Maths::Abs(xPronePosture.MinZ);
     fFrontCheck = xPronePosture.MaxZ;
     fAdjustment = 0.0f;
     bHasAlreadyFailed = true;
-    // unrec +0x0887: jmp 0x1730261
     xTargetPos.Zero();
     if (fFrontCheck > 0.0f) {
         fMoreAdjustment = 0.0f;
-        // unrec +0x08D1: mov eax, dword ptr [edx + 4]
-        // unrec +0x08D4: mov ecx, dword ptr [eax + 8]
-        // unrec +0x08DA: lea ecx, [edx + ecx + 4]
-        // unrec +0x08DE: call 0xaede20
-        // unrec +0x08E3: push eax
-        // unrec +0x0911: call 0xafcc8b
-        // unrec +0x0919: movzx ecx, al
-        // unrec +0x091C: test ecx, ecx
-        // unrec +0x091E: jne 0x17303db
         if (!bHasAlreadyFailed) {
-            // unrec +0x0955: mov edx, dword ptr [ecx + 4]
-            // unrec +0x0958: mov eax, dword ptr [edx + 8]
-            // unrec +0x095E: lea ecx, [ecx + eax + 4]
-            // unrec +0x0962: call 0xaede20
-            // unrec +0x0967: push eax
-            // unrec +0x0989: call 0xafcc8b
-            // unrec +0x0991: movzx eax, al
-            // unrec +0x0994: test eax, eax
-            // unrec +0x0996: jne 0x1730392
             return false;
-            // unrec +0x09C0: jmp 0x17303db
             fAdjustment = -fMoreAdjustment;
             xTargetPos = xPosForTests - xMovementDir * fAdjustment;
         }
         Asura_Maths::OrientationFromNormalAndDirection(xNewOri, xBoxNormal, xDirForTests);
         Asura_Vector_3 xBoxPos = xPosForTests + xDirForTests * fAdjustment + xBoxNormal * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
-        // unrec +0x0A95: mov ecx, dword ptr [eax + 4]
-        // unrec +0x0A98: mov edx, dword ptr [ecx + 8]
-        // unrec +0x0A9E: lea ecx, [eax + edx + 4]
-        // unrec +0x0AA2: call 0xaede20
-        // unrec +0x0AA7: push eax
-        // unrec +0x0ABC: call 0xb1d0f3
-        // unrec +0x0AC4: movzx ecx, al
-        // unrec +0x0AC7: test ecx, ecx
-        // unrec +0x0AC9: jne 0x17304c0
         return false;
     }
     return true;
-} // pdbx: the closing brace's line entry is line 4311
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::AIMoveRequest is line 4314, but line 4462 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01730A20
 // Sniper2_Actor_MoveTestsHandler::AIMoveRequest
 bool Sniper2_Actor_MoveTestsHandler::AIMoveRequest(Sniper2_Actor_MoveTestsHandler::SNIPER2_ACTOR_MOVE eMoveType, Sniper2_ClientEntity_Actor *pxActor, unsigned int uMoveTarget, Asura_Vector_3 *pxPos, bool bRescueFromLeft)
 {
-    // pdbx: partial lift (179 of 589 instructions unrecognised)
     bool bMessageOK;
     Asura_Message *pxMessage;
     Sniper2_Msg_MoveStart *pxData;
@@ -4517,92 +4331,21 @@ bool Sniper2_Actor_MoveTestsHandler::AIMoveRequest(Sniper2_Actor_MoveTestsHandle
                 bMessageOK = true;
                 pxData->Clear();
                 if (eMoveType - 8 <= SNIPER2_TO_INCAPACITATED) {
-                    // unrec +0x00AF: movzx eax, byte ptr [edx + 0x1731344]
-                    // unrec +0x00B6: jmp dword ptr [eax*4 + 0x1731328]
                     pxTurret = Sniper2_ClientEntity_Turret::FindEntity(uMoveTarget);
                     if (!pxActor->IsMounted() && pxTurret != NULL) {
                         pxActor->SetTargetTurretGuid(uMoveTarget);
-                        // unrec +0x00F8: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x00FB: mov edx, dword ptr [ecx + 8]
-                        // unrec +0x0101: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x0104: mov eax, dword ptr [ecx + 8]
-                        // unrec +0x010A: lea ecx, [ecx + eax + 4]
-                        // unrec +0x0111: mov edx, dword ptr [eax + edx + 4]
-                        // unrec +0x0117: mov eax, dword ptr [edx + 4]
-                        // unrec +0x011A: call eax
-                        // unrec +0x0123: sub esp, 0xc
-                        // unrec +0x0126: mov ecx, esp
-                        // unrec +0x0128: push eax
-                        // unrec +0x0129: call 0xb0a4b2
-                        // unrec +0x0131: call 0xafce7a
-                        // unrec +0x0139: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x013C: mov edx, dword ptr [ecx + 8]
-                        // unrec +0x0142: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x0145: mov eax, dword ptr [ecx + 8]
-                        // unrec +0x014B: lea ecx, [ecx + eax + 4]
-                        // unrec +0x0152: mov edx, dword ptr [eax + edx + 4]
-                        // unrec +0x0158: mov eax, dword ptr [edx + 8]
-                        // unrec +0x015B: call eax
-                        // unrec +0x0164: push eax
-                        // unrec +0x0168: call 0xb0da77
-                        // unrec +0x016D: sub esp, 0xc
-                        // unrec +0x0170: mov ecx, esp
-                        // unrec +0x0187: call 0xae7bb5
-                        // unrec +0x018F: call 0xb031bc
                         pxData->SetMoveID(Sniper2_Move_Mount::GetStaticHash());
                         pxData->SetAnimParamHashID(0x892B4CE9);
                         pxData->SetTargetGuidForMove(uMoveTarget);
                     } else {
                         bMessageOK = false;
                     }
-                    // unrec +0x01C1: jmp 0x1731167
-                    // unrec +0x01C9: mov ecx, dword ptr [eax + 4]
-                    // unrec +0x01CC: mov edx, dword ptr [ecx + 8]
-                    // unrec +0x01D2: mov ecx, dword ptr [eax + 4]
-                    // unrec +0x01D5: mov eax, dword ptr [ecx + 8]
-                    // unrec +0x01DB: lea ecx, [ecx + eax + 4]
-                    // unrec +0x01E2: mov edx, dword ptr [eax + edx + 4]
-                    // unrec +0x01E8: mov eax, dword ptr [edx + 4]
-                    // unrec +0x01EB: call eax
-                    // unrec +0x01F4: sub esp, 0xc
-                    // unrec +0x01F7: mov ecx, esp
-                    // unrec +0x01F9: push eax
-                    // unrec +0x01FA: call 0xb0a4b2
-                    // unrec +0x0202: call 0xafce7a
                     pxData->SetMoveID(Sniper2_Move_Dismount::GetStaticHash());
                     pxData->SetTargetGuidForMove(uMoveTarget);
-                    // unrec +0x0221: jmp 0x1731167
                     pxIncapacitatedAI = Sniper2_ClientEntity_Actor::FindEntity(uMoveTarget);
                     if (pxIncapacitatedAI != NULL) {
-                        // unrec +0x0242: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x0245: mov edx, dword ptr [ecx + 8]
-                        // unrec +0x024B: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x024E: mov eax, dword ptr [ecx + 8]
-                        // unrec +0x0254: lea ecx, [ecx + eax + 4]
-                        // unrec +0x025B: mov edx, dword ptr [eax + edx + 4]
-                        // unrec +0x0261: mov eax, dword ptr [edx + 8]
-                        // unrec +0x0264: call eax
-                        // unrec +0x026D: push eax
-                        // unrec +0x0274: call 0xb0da77
                         Asura_Vector_3 xLyingDirection(xIncapacitatedAIOri.e13, 0.0f, xIncapacitatedAIOri.e33);
                         pxActor->SetCarryingBodyGuid(uMoveTarget);
-                        // unrec +0x02B7: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x02BA: mov edx, dword ptr [ecx + 8]
-                        // unrec +0x02C0: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x02C3: mov eax, dword ptr [ecx + 8]
-                        // unrec +0x02C9: lea ecx, [ecx + eax + 4]
-                        // unrec +0x02D0: mov edx, dword ptr [eax + edx + 4]
-                        // unrec +0x02D6: mov eax, dword ptr [edx + 4]
-                        // unrec +0x02D9: call eax
-                        // unrec +0x02E2: sub esp, 0xc
-                        // unrec +0x02E5: mov ecx, esp
-                        // unrec +0x02E7: push eax
-                        // unrec +0x02E8: call 0xb0a4b2
-                        // unrec +0x02F0: call 0xafce7a
-                        // unrec +0x02F5: sub esp, 0xc
-                        // unrec +0x02F8: mov ecx, esp
-                        // unrec +0x0301: call 0xb0a4b2
-                        // unrec +0x0309: call 0xb031bc
                         pxData->SetMoveID(Sniper2_Move_GrabBody::GetStaticHash());
                         if (bRescueFromLeft) {
                         } else {
@@ -4612,114 +4355,26 @@ bool Sniper2_Actor_MoveTestsHandler::AIMoveRequest(Sniper2_Actor_MoveTestsHandle
                     } else {
                         bMessageOK = false;
                     }
-                    // unrec +0x035F: jmp 0x1731167
                     if (pxActor->IsCarryingBody()) {
-                        // unrec +0x037A: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x037D: mov edx, dword ptr [ecx + 8]
-                        // unrec +0x0383: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x0386: mov eax, dword ptr [ecx + 8]
-                        // unrec +0x038C: lea ecx, [ecx + eax + 4]
-                        // unrec +0x0393: mov edx, dword ptr [eax + edx + 4]
-                        // unrec +0x0399: mov eax, dword ptr [edx + 8]
-                        // unrec +0x039C: call eax
-                        // unrec +0x03A5: push eax
-                        // unrec +0x03AC: call 0xb0da77
                         Asura_Vector_3 xDirection(xActorOri.e13, xActorOri.e23, xActorOri.e33);
-                        // unrec +0x03E7: sub esp, 0xc
-                        // unrec +0x03EA: mov ecx, esp
-                        // unrec +0x03F3: call 0xb0a4b2
-                        // unrec +0x03FB: call 0xb031bc
-                        // unrec +0x0403: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x0406: mov edx, dword ptr [ecx + 8]
-                        // unrec +0x040C: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x040F: mov eax, dword ptr [ecx + 8]
-                        // unrec +0x0415: lea ecx, [ecx + eax + 4]
-                        // unrec +0x041C: mov edx, dword ptr [eax + edx + 4]
-                        // unrec +0x0422: mov eax, dword ptr [edx + 4]
-                        // unrec +0x0425: call eax
-                        // unrec +0x042E: sub esp, 0xc
-                        // unrec +0x0431: mov ecx, esp
-                        // unrec +0x0433: push eax
-                        // unrec +0x0434: call 0xb0a4b2
-                        // unrec +0x043C: call 0xafce7a
                         pxData->SetMoveID(Sniper2_Move_DropBody::GetStaticHash());
                         pxData->SetAnimParamHashID(0x8E398EB5);
                         pxData->SetTargetGuidForMove(uMoveTarget);
                     } else {
                         bMessageOK = false;
                     }
-                    // unrec +0x046E: jmp 0x1731167
                     if (!pxActor->IsCarryingBody()) {
-                        // unrec +0x0489: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x048C: mov edx, dword ptr [ecx + 8]
-                        // unrec +0x0492: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x0495: mov eax, dword ptr [ecx + 8]
-                        // unrec +0x049B: lea ecx, [ecx + eax + 4]
-                        // unrec +0x04A2: mov edx, dword ptr [eax + edx + 4]
-                        // unrec +0x04A8: mov eax, dword ptr [edx + 8]
-                        // unrec +0x04AB: call eax
-                        // unrec +0x04B4: push eax
-                        // unrec +0x04BB: call 0xb0da77
                         Asura_Vector_3 xDirection(xActorOri.e13, xActorOri.e23, xActorOri.e33);
-                        // unrec +0x04F6: sub esp, 0xc
-                        // unrec +0x04F9: mov ecx, esp
-                        // unrec +0x0502: call 0xb0a4b2
-                        // unrec +0x050A: call 0xb031bc
-                        // unrec +0x0512: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x0515: mov edx, dword ptr [ecx + 8]
-                        // unrec +0x051B: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x051E: mov eax, dword ptr [ecx + 8]
-                        // unrec +0x0524: lea ecx, [ecx + eax + 4]
-                        // unrec +0x052B: mov edx, dword ptr [eax + edx + 4]
-                        // unrec +0x0531: mov eax, dword ptr [edx + 4]
-                        // unrec +0x0534: call eax
-                        // unrec +0x053D: sub esp, 0xc
-                        // unrec +0x0540: mov ecx, esp
-                        // unrec +0x0542: push eax
-                        // unrec +0x0543: call 0xb0a4b2
-                        // unrec +0x054B: call 0xafce7a
                         pxData->SetMoveID(Sniper2_Move_ResuscitationStart::GetStaticHash());
                         pxData->SetAnimParamHashID(0x2A6DE81B);
                     } else {
                         bMessageOK = false;
                     }
-                    // unrec +0x0571: jmp 0x1731167
                     uParamHash = 0u;
                     if (Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable(eMoveType, pxActor, Asura_Maths::ZeroVector3, &uParamHash)) {
-                        // unrec +0x05AA: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x05AD: mov edx, dword ptr [ecx + 8]
-                        // unrec +0x05B3: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x05B6: mov eax, dword ptr [ecx + 8]
-                        // unrec +0x05BC: lea ecx, [ecx + eax + 4]
-                        // unrec +0x05C3: mov edx, dword ptr [eax + edx + 4]
-                        // unrec +0x05C9: mov eax, dword ptr [edx + 8]
-                        // unrec +0x05CC: call eax
-                        // unrec +0x05D5: push eax
-                        // unrec +0x05DC: call 0xb0da77
                         Asura_Vector_3 xDirection(xActorOri.e13, xActorOri.e23, xActorOri.e33);
-                        // unrec +0x0617: sub esp, 0xc
-                        // unrec +0x061A: mov ecx, esp
-                        // unrec +0x0623: call 0xb0a4b2
-                        // unrec +0x062B: call 0xb031bc
-                        // unrec +0x0633: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x0636: mov edx, dword ptr [ecx + 8]
-                        // unrec +0x063C: mov ecx, dword ptr [eax + 4]
-                        // unrec +0x063F: mov eax, dword ptr [ecx + 8]
-                        // unrec +0x0645: lea ecx, [ecx + eax + 4]
-                        // unrec +0x064C: mov edx, dword ptr [eax + edx + 4]
-                        // unrec +0x0652: mov eax, dword ptr [edx + 4]
-                        // unrec +0x0655: call eax
-                        // unrec +0x065E: sub esp, 0xc
-                        // unrec +0x0661: mov ecx, esp
-                        // unrec +0x0663: push eax
-                        // unrec +0x0664: call 0xb0a4b2
-                        // unrec +0x066C: call 0xafce7a
                         pxData->SetAnimParamHashID(uParamHash);
                         if (pxPos != NULL) {
-                            // unrec +0x0686: sub esp, 0xc
-                            // unrec +0x0689: mov ecx, esp
-                            // unrec +0x068F: call 0xb0a4b2
-                            // unrec +0x0697: call 0xafce7a
                         }
                         if (eMoveType == SNIPER2_TO_PRONE) {
                             pxData->SetMoveID(Sniper2_Move_ToProne::GetStaticHash());
@@ -4742,26 +4397,6 @@ bool Sniper2_Actor_MoveTestsHandler::AIMoveRequest(Sniper2_Actor_MoveTestsHandle
                     ASURA_ASSERT(false, "AI requested a move it should not have access to!!");
                 }
                 if (bMessageOK) {
-                    // unrec +0x0756: mov ecx, dword ptr [eax + 4]
-                    // unrec +0x0759: mov edx, dword ptr [ecx + 4]
-                    // unrec +0x075F: lea ecx, [eax + edx + 4]
-                    // unrec +0x0763: call 0xb249d4
-                    // unrec +0x0768: push eax
-                    // unrec +0x076C: call 0xafd9ec
-                    // unrec +0x0774: mov ecx, dword ptr [eax + 4]
-                    // unrec +0x0777: mov edx, dword ptr [ecx + 4]
-                    // unrec +0x077D: lea ecx, [eax + edx + 4]
-                    // unrec +0x0781: call 0xb249d4
-                    // unrec +0x0786: push eax
-                    // unrec +0x078A: call 0xb19c23
-                    // unrec +0x0798: mov edx, dword ptr [ecx + 4]
-                    // unrec +0x079B: mov eax, dword ptr [edx + 4]
-                    // unrec +0x07A1: mov edx, dword ptr [ecx + 4]
-                    // unrec +0x07A4: mov ecx, dword ptr [edx + 4]
-                    // unrec +0x07AA: lea ecx, [edx + ecx + 4]
-                    // unrec +0x07B1: mov eax, dword ptr [edx + eax + 4]
-                    // unrec +0x07B5: mov edx, dword ptr [eax + 0x10]
-                    // unrec +0x07B8: call edx
                     pxData->SetIgnoredByOwner(true);
                     Asura_Network::Send(pxMessage, true, true);
                 } else {
@@ -4771,8 +4406,83 @@ bool Sniper2_Actor_MoveTestsHandler::AIMoveRequest(Sniper2_Actor_MoveTestsHandle
         }
     }
     return bMessageOK;
-} // pdbx: the closing brace's line entry is line 4486
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::DismountTurret is line 4489, but line 4742 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x017315B0
 // Sniper2_Actor_MoveTestsHandler::DismountTurret
 void Sniper2_Actor_MoveTestsHandler::DismountTurret()
@@ -4781,13 +4491,13 @@ void Sniper2_Actor_MoveTestsHandler::DismountTurret()
         m_eMoveType = SNIPER2_DISMOUNT;
         RequestMoveStart(false);
     }
-} // pdbx: the closing brace's line entry is line 4495
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CheckVaultAndMantle is line 4500, but line 4752 is the first free one
+}
+
+
 // match: 0x01731630
 // Sniper2_Actor_MoveTestsHandler::CheckVaultAndMantle
 void Sniper2_Actor_MoveTestsHandler::CheckVaultAndMantle()
 {
-    // pdbx: partial lift (12 of 653 instructions unrecognised)
     float fHeight;
     float fHeightDetection;
     float fDistToObj;
@@ -4804,16 +4514,7 @@ void Sniper2_Actor_MoveTestsHandler::CheckVaultAndMantle()
     Asura_Vector_3 xAdjustment(0.0f, 0.0f, 0.0f);
     fHeightDetection = Sniper2_Actor_MoveTestsHandler::s_fMantleVaultHeight - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
     if (HasObjectAhead(fHeightDetection, Sniper2_Actor_MoveTestsHandler::s_fLookAheadDistance, false)) {
-        // unrec +0x010E: call 0xb1375b
-        // unrec +0x0113: fstp dword ptr [ebp - 0x14]
         if (fDistToObj <= Sniper2_Actor_MoveTestsHandler::s_fLookAheadDistance + Sniper2_Actor_MoveTestsHandler::s_fObjectDetectionBoxesDepth) {
-            // unrec +0x0145: fstp dword ptr [esp]
-            // unrec +0x0148: fstp dword ptr [ebp - 0x460]
-            // unrec +0x014E: call 0x171f2d0
-            // unrec +0x0156: fld dword ptr [ebp - 0x460]
-            // unrec +0x015C: fcompi st(1)
-            // unrec +0x015E: fstp st(0)
-            // unrec +0x0160: jbe 0x17317a1
         }
         m_eMoveType = SNIPER2_NONE;
         return;
@@ -4840,12 +4541,9 @@ void Sniper2_Actor_MoveTestsHandler::CheckVaultAndMantle()
                 } else {
                     fThickness = Sniper2_Actor_MoveTestsHandler::s_fMaxVaultThickness + fCODE_METRIC_SAFETY - fDistToObj2;
                     uVolumeTestBPHAsh = 0u;
-                    // unrec +0x0452: je 0x1731a95
                     if ((m_uActorSummaryBits & 7) != 2u) {
-                        // unrec +0x0474: je 0x1731ab2
                     }
                     uVolumeTestBPHAsh = 0xE45E0C42;
-                    // unrec +0x0480: jmp 0x1731abc
                     uVolumeTestBPHAsh = 0x3F1A0F83;
                     if (!SetBoxSizeFromBlueprint(xVaultMantleBB, uVolumeTestBPHAsh)) {
                         m_eMoveType = SNIPER2_NONE;
@@ -4907,15 +4605,108 @@ void Sniper2_Actor_MoveTestsHandler::CheckVaultAndMantle()
             m_eMoveType = SNIPER2_NONE;
         }
     }
-} // pdbx: the closing brace's line entry is line 4703
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CheckPickUpBody is line 4709, but line 4878 is the first free one
+}
 // data: 0x01A399C8
 float dbg_fPickUpBodyFallbackMaxDistanceSquared = 0.25f;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01732390
 // Sniper2_Actor_MoveTestsHandler::CheckPickUpBody
 void Sniper2_Actor_MoveTestsHandler::CheckPickUpBody()
 {
-    // pdbx: partial lift (67 of 609 instructions unrecognised)
     const Asura_Blueprint *pxMovesBlueprint;
     unsigned int uNumPickupBPs;
     Sniper2_ClientEntity_Actor *pxCurrent;
@@ -4951,38 +4742,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckPickUpBody()
             pxCurrent = xActorIt.GetCurrent();
             if (pxCurrent != NULL) {
                 if (pxCurrent->IsAIActor()) {
-                    // unrec +0x0114: mov eax, dword ptr [edx + 4]
-                    // unrec +0x0117: mov ecx, dword ptr [eax + 4]
-                    // unrec +0x0120: lea ecx, [edx + ecx + 4]
-                    // unrec +0x0124: call 0xb249d4
-                    // unrec +0x0129: mov esi, eax
-                    // unrec +0x012E: mov ecx, dword ptr [eax + 4]
-                    // unrec +0x0131: mov edx, dword ptr [ecx + 4]
-                    // unrec +0x0137: lea ecx, [eax + edx + 4]
-                    // unrec +0x013B: call 0xb249d4
-                    // unrec +0x0140: cmp eax, esi
-                    // unrec +0x0142: je 0x1732d8f
-                    // unrec +0x015A: mov eax, dword ptr [edx + 4]
-                    // unrec +0x015D: mov ecx, dword ptr [eax + 8]
-                    // unrec +0x0166: mov eax, dword ptr [edx + 4]
-                    // unrec +0x0169: mov edx, dword ptr [eax + 8]
-                    // unrec +0x0172: lea edx, [eax + edx + 4]
-                    // unrec +0x017C: mov eax, dword ptr [eax + ecx + 4]
-                    // unrec +0x0182: mov ecx, edx
-                    // unrec +0x0184: mov edx, dword ptr [eax + 4]
-                    // unrec +0x0187: call edx
-                    // unrec +0x0190: push eax
-                    // unrec +0x0194: call 0xb0a4b2
-                    // unrec +0x019C: mov ecx, dword ptr [eax + 4]
-                    // unrec +0x019F: mov edx, dword ptr [ecx + 8]
-                    // unrec +0x01A5: mov ecx, dword ptr [eax + 4]
-                    // unrec +0x01A8: mov eax, dword ptr [ecx + 8]
-                    // unrec +0x01AE: lea ecx, [ecx + eax + 4]
-                    // unrec +0x01B5: mov edx, dword ptr [eax + edx + 4]
-                    // unrec +0x01BB: mov eax, dword ptr [edx + 4]
-                    // unrec +0x01BE: call eax
-                    // unrec +0x01C7: push eax
-                    // unrec +0x01CE: call 0xb0a4b2
                     Asura_LOS_InputData xInput(xDeadBodyPos, Asura_Vector_3(Asura_Physics_System::GetGravityDirection()), 0u, dbg_fRagdollMaxDistanceToFloor, false, Sniper2_Actor_MoveTestsHandler::s_usBaseFlagsIgnore);
                     pxOutput = Sniper2_LOS::TestAgainstEnvPlusPhysicsAndLiftsObj(&xInput, 0u, NULL);
                     if (dbg_fRagdollMaxDistanceToFloor > pxOutput->m_fDistanceToIntersection) {
@@ -5000,9 +4759,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckPickUpBody()
                                     Asura_OBB xPhysOBB(pxOwnerPhys->GetCollisionObject()->GetBoundingBox());
                                     xPhysOBB.SetOrientation(Asura_AMatrix3x3(pxOwnerPhys->GetOrientation()));
                                     Asura_AVector3 xStart(xOwnerPos);
-                                    // unrec +0x037B: push ecx
-                                    // unrec +0x037C: fstp dword ptr [esp]
-                                    // unrec +0x0385: call 0xafdcad
                                     Asura_AVector3 xOBBRecentre = xPhysOBB.GetCentre() * xPhysOBB.GetOrientation();
                                     xRecentredStart.m_fX = xStart.m_fX;
                                     xRecentredStart.m_fY = xStart.m_fY;
@@ -5022,16 +4778,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckPickUpBody()
                                     xMoveQuery.SetCollideWithActorObjects(true);
                                     xMoveQuery.SetCollideWithExternalControlObjects(true);
                                     xMoveQuery.SetCollideWithEnvironment(true);
-                                    // unrec +0x04E1: mov ecx, dword ptr [eax + 4]
-                                    // unrec +0x04E4: mov edx, dword ptr [ecx + 8]
-                                    // unrec +0x04EA: mov ecx, dword ptr [eax + 4]
-                                    // unrec +0x04ED: mov eax, dword ptr [ecx + 8]
-                                    // unrec +0x04F3: lea ecx, [ecx + eax + 4]
-                                    // unrec +0x04FA: mov edx, dword ptr [eax + edx + 4]
-                                    // unrec +0x0500: mov eax, dword ptr [edx + 8]
-                                    // unrec +0x0503: call eax
-                                    // unrec +0x050C: push eax
-                                    // unrec +0x0513: call 0xb0da77
                                     Asura_Vector_3 xLyingDirection(xDeadBodyOri.e12, 0.0f, xDeadBodyOri.e32);
                                     if (xLyingDirection.ApproximatelyEquals(Asura_Maths::ZeroVector3, 9.99999997e-07f)) {
                                         xLyingDirection.x = xDeadBodyOri.e13;
@@ -5049,13 +4795,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckPickUpBody()
                                         xPickupBPs[u];
                                         pxPickupBP = Asura_Blueprint_System::GetBlueprintByHashID(0x43563E73, xPickupBPs[u]);
                                         if (pxPickupBP != NULL) {
-                                            // unrec +0x0665: push ecx
-                                            // unrec +0x0666: fstp dword ptr [esp]
-                                            // unrec +0x067F: push ecx
-                                            // unrec +0x0680: fstp dword ptr [esp]
-                                            // unrec +0x0699: push ecx
-                                            // unrec +0x069A: fstp dword ptr [esp]
-                                            // unrec +0x06A3: call 0xae7bb5
                                             Asura_Vector_3 xWSOffset = xOffset * xDeadBodyOri;
                                             Asura_AVector3 xTarget(xDeadBodyPos + xWSOffset);
                                             xDisplacement = xTarget - xStart;
@@ -5078,9 +4817,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckPickUpBody()
                                                     uBestFallbackPickup = u;
                                                     xFallbackOffsetWS = xWSOffset;
                                                     xFallbackMQEndPos = xNewResults.GetEndPosition() - xOBBRecentre;
-                                                    // unrec +0x0888: push ecx
-                                                    // unrec +0x0889: fstp dword ptr [esp]
-                                                    // unrec +0x0892: call 0xb0b70e
                                                 }
                                             }
                                         }
@@ -5090,12 +4826,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckPickUpBody()
                                         m_xMovePosition = xDeadBodyPos;
                                         m_uMoveBlueprint = xPickupBPs[uBestPickup];
                                         xPickupBPs[uBestPickup];
-                                        // unrec +0x08F4: mov ecx, dword ptr [eax + 4]
-                                        // unrec +0x08F7: mov edx, dword ptr [ecx + 4]
-                                        // unrec +0x08FD: lea ecx, [eax + edx + 4]
-                                        // unrec +0x0901: call 0xb249d4
-                                        // unrec +0x0906: push eax
-                                        // unrec +0x090D: call 0xafc4b6
                                         m_eMoveType = SNIPER2_GRAB_BODY;
                                         return;
                                     } else {
@@ -5104,12 +4834,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckPickUpBody()
                                             m_xMovePosition = Asura_Vector_3(xFallbackMQEndPos) - xFallbackOffsetWS;
                                             m_uMoveBlueprint = xPickupBPs[uBestFallbackPickup];
                                             xPickupBPs[uBestFallbackPickup];
-                                            // unrec +0x09AF: mov ecx, dword ptr [eax + 4]
-                                            // unrec +0x09B2: mov edx, dword ptr [ecx + 4]
-                                            // unrec +0x09B8: lea ecx, [eax + edx + 4]
-                                            // unrec +0x09BC: call 0xb249d4
-                                            // unrec +0x09C1: push eax
-                                            // unrec +0x09C8: call 0xafc4b6
                                             m_eMoveType = SNIPER2_GRAB_BODY;
                                             return;
                                         }
@@ -5124,15 +4848,71 @@ void Sniper2_Actor_MoveTestsHandler::CheckPickUpBody()
         }
     }
     m_eMoveType = SNIPER2_NONE;
-} // pdbx: the closing brace's line entry is line 4910
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CheckStealthKill is line 4915, but line 5093 is the first free one
+}
 // data: 0x01A399CC
 float dbg_fChairHeight = 1.0f;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x017332F0
 // Sniper2_Actor_MoveTestsHandler::CheckStealthKill
 void Sniper2_Actor_MoveTestsHandler::CheckStealthKill()
 {
-    // pdbx: partial lift (94 of 645 instructions unrecognised)
     Sniper2_ClientEntity_Actor *pxCurrent;
     Asura_Vector_3 xVictimPos;
     bool bSeated;
@@ -5155,72 +4935,13 @@ void Sniper2_Actor_MoveTestsHandler::CheckStealthKill()
         if (pxCurrent != NULL) {
             if (pxCurrent->IsAIActor()) {
                 if (pxCurrent->GetAllegianceBPHashID() != m_xOwner.GetAllegianceBPHashID()) {
-                    // unrec +0x00AE: mov ecx, dword ptr [eax + 4]
-                    // unrec +0x00B1: mov edx, dword ptr [ecx + 8]
-                    // unrec +0x00B7: lea ecx, [eax + edx + 4]
-                    // unrec +0x00BB: call 0xb040d5
-                    // unrec +0x00C0: movzx ecx, al
-                    // unrec +0x00C3: test ecx, ecx
-                    // unrec +0x00C5: jne 0x1733cc3
                     if (!pxCurrent->GetIsVehiclePassenger()) {
                         if (pxCurrent->IsStandUp()) {
-                            // unrec +0x0114: mov eax, dword ptr [edx + 4]
-                            // unrec +0x0117: mov ecx, dword ptr [eax + 4]
-                            // unrec +0x0120: lea ecx, [edx + ecx + 4]
-                            // unrec +0x0124: call 0xb249d4
-                            // unrec +0x0129: mov esi, eax
-                            // unrec +0x012E: mov ecx, dword ptr [eax + 4]
-                            // unrec +0x0131: mov edx, dword ptr [ecx + 4]
-                            // unrec +0x0137: lea ecx, [eax + edx + 4]
-                            // unrec +0x013B: call 0xb249d4
-                            // unrec +0x0140: cmp eax, esi
-                            // unrec +0x0142: je 0x1733cc3
                             bSeated = false;
-                            // unrec +0x014F: mov ecx, dword ptr [eax + 4]
-                            // unrec +0x0152: mov edx, dword ptr [ecx + 8]
-                            // unrec +0x0158: mov ecx, dword ptr [eax + 4]
-                            // unrec +0x015B: mov eax, dword ptr [ecx + 8]
-                            // unrec +0x0161: lea ecx, [ecx + eax + 4]
-                            // unrec +0x0168: mov edx, dword ptr [eax + edx + 4]
-                            // unrec +0x016E: mov eax, dword ptr [edx + 0x48]
-                            // unrec +0x0171: call eax
-                            // unrec +0x017A: test eax, eax
-                            // unrec +0x017C: je 0x17334b7
-                            // unrec +0x0181: mov ecx, dword ptr [eax + 4]
-                            // unrec +0x0184: mov edx, dword ptr [ecx + 8]
-                            // unrec +0x018A: mov ecx, dword ptr [eax + 4]
-                            // unrec +0x018D: mov eax, dword ptr [ecx + 8]
-                            // unrec +0x0193: lea ecx, [ecx + eax + 4]
-                            // unrec +0x019A: mov edx, dword ptr [eax + edx + 4]
-                            // unrec +0x01A0: mov eax, dword ptr [edx + 0x48]
-                            // unrec +0x01A3: call eax
-                            // unrec +0x01AC: mov ecx, eax
-                            // unrec +0x01AE: call 0xae17f1
-                            // unrec +0x01B3: mov dword ptr [ebp - 0x44], eax
                             bSeated = (iFlags & 4096) != 0;
-                            // unrec +0x01CA: mov ecx, dword ptr [eax + 4]
-                            // unrec +0x01CD: mov edx, dword ptr [ecx + 8]
-                            // unrec +0x01D3: mov ecx, dword ptr [eax + 4]
-                            // unrec +0x01D6: mov eax, dword ptr [ecx + 8]
-                            // unrec +0x01DC: lea ecx, [ecx + eax + 4]
-                            // unrec +0x01E3: mov edx, dword ptr [eax + edx + 4]
-                            // unrec +0x01E9: mov eax, dword ptr [edx + 4]
-                            // unrec +0x01EC: call eax
-                            // unrec +0x01F5: push eax
-                            // unrec +0x01F9: call 0xb0a4b2
                             Asura_Vector_3 xVectorToVictim = xVictimPos - m_xPosForTests;
                             fDisToVictim = xVectorToVictim.Normalise();
                             if (Sniper2_Actor_MoveTestsHandler::s_fStealthKillMaxDistance > fDisToVictim) {
-                                // unrec +0x0231: mov ecx, dword ptr [eax + 4]
-                                // unrec +0x0234: mov edx, dword ptr [ecx + 8]
-                                // unrec +0x023A: mov ecx, dword ptr [eax + 4]
-                                // unrec +0x023D: mov eax, dword ptr [ecx + 8]
-                                // unrec +0x0243: lea ecx, [ecx + eax + 4]
-                                // unrec +0x024A: mov edx, dword ptr [eax + edx + 4]
-                                // unrec +0x0250: mov eax, dword ptr [edx + 8]
-                                // unrec +0x0253: call eax
-                                // unrec +0x025C: push eax
-                                // unrec +0x0263: call 0xb0da77
                                 Asura_Vector_3 xVictimFacing(xVictimOri.e13, xVictimOri.e23, xVictimOri.e33);
                                 if (bSeated) {
                                     xVictimFacing = xVictimFacing.operator-();
@@ -5245,24 +4966,11 @@ void Sniper2_Actor_MoveTestsHandler::CheckStealthKill()
                                             xCollBB.MaxY = -Sniper2_Actor_MoveTestsHandler::s_fProneHeightCheck;
                                             bSpaceCheckOK = IsVolumeFree(xCollBB, xVictimPos, xVictimOri, true, false, true);
                                         }
-                                        // unrec +0x047B: mov eax, dword ptr [edx + 4]
-                                        // unrec +0x047E: mov ecx, dword ptr [eax + 4]
-                                        // unrec +0x0487: lea ecx, [edx + ecx + 4]
-                                        // unrec +0x048B: call 0xb249d4
-                                        // unrec +0x0490: mov esi, eax
-                                        // unrec +0x049A: cmp eax, esi
-                                        // unrec +0x049C: je 0x1733cc3
                                         if (bSpaceCheckOK) {
                                             Asura_OBB xOBB(2.0f * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric);
                                             Asura_AVector3 xStart(m_xPosForTests);
                                             if (bSeated) {
-                                                // unrec +0x04FD: push ecx
-                                                // unrec +0x04FE: fstp dword ptr [esp]
-                                                // unrec +0x0507: call 0xafdcad
                                             } else {
-                                                // unrec +0x0536: push ecx
-                                                // unrec +0x0537: fstp dword ptr [esp]
-                                                // unrec +0x0540: call 0xafdcad
                                             }
                                             Asura_AVector3 xDisplacement(xVectorToVictim * fDisToVictim);
                                             Asura_Physics_MovementQuery xMoveQuery(xStart, xDisplacement, xOBB, Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERE, 4, true, false, false, false, true, false, 0xFFFFFFFF, 0xFFFFFFFF);
@@ -5276,13 +4984,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckStealthKill()
                                             xMoveQuery.SetCollideWithEnvironment(true);
                                             xMoveQuery.SetFlagsToIgnore(Sniper2_Actor_MoveTestsHandler::s_usBaseFlagsIgnore);
                                             Asura_Physics_MovementQuery_Results xMoveResults(xMoveQuery);
-                                            // unrec +0x0648: fxch st(1)
-                                            // unrec +0x064A: fucompi st(1)
-                                            // unrec +0x064C: fstp st(0)
-                                            // unrec +0x064E: lahf
-                                            // unrec +0x064F: test ah, 0x44
-                                            // unrec +0x0652: jp 0x1733950
-                                            // unrec +0x065E: jmp 0x173395a
                                             bNoHit = false;
                                             if (!pxCurrent->GetPhysicsObject() && !bNoHit) {
                                                 if (xMoveResults.GetLastCollidedObjectHandle() != -1) {
@@ -5291,12 +4992,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckStealthKill()
                                                     } else {
                                                     }
                                                     uGuid = 999u;
-                                                    // unrec +0x06F4: mov ecx, dword ptr [eax + 4]
-                                                    // unrec +0x06F7: mov edx, dword ptr [ecx + 4]
-                                                    // unrec +0x06FD: lea ecx, [eax + edx + 4]
-                                                    // unrec +0x0701: call 0xb249d4
-                                                    // unrec +0x0706: cmp dword ptr [ebp - 0x2a4], eax
-                                                    // unrec +0x070C: jne 0x1733a05
                                                     bNoHit = true;
                                                 }
                                             }
@@ -5305,9 +5000,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckStealthKill()
                                                 m_xMoveDirection = xVictimFacing.operator-();
                                                 m_xMovePosition = xVictimPos;
                                                 if (0.0f > xVictimPos.y - m_xPosForTests.y) {
-                                                    // unrec +0x0781: and eax, 0x7f3b07d
-                                                    // unrec +0x0786: add eax, 0x9356c105
-                                                    // unrec +0x078B: mov dword ptr [ebp - 0x2b0], eax
                                                     pxBlue = Asura_Blueprint_System::GetBlueprintByHashID(0x43563E73, uBPHash);
                                                     if (pxBlue != NULL) {
                                                         fDistanceFromObject = pxBlue->GetParameterAsFloat(0x175B182A, 0.0f);
@@ -5324,12 +5016,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckStealthKill()
                                                         m_xMovePosition.y = m_xPosForTests.y;
                                                     }
                                                 }
-                                                // unrec +0x094A: mov ecx, dword ptr [eax + 4]
-                                                // unrec +0x094D: mov edx, dword ptr [ecx + 4]
-                                                // unrec +0x0953: lea ecx, [eax + edx + 4]
-                                                // unrec +0x0957: call 0xb249d4
-                                                // unrec +0x095C: push eax
-                                                // unrec +0x0963: call 0xae20f2
                                                 m_uMoveTestsBits = m_uMoveTestsBits | 64;
                                                 if (bSeated) {
                                                     m_uMoveTestsBits = m_uMoveTestsBits | 512;
@@ -5350,8 +5036,29 @@ void Sniper2_Actor_MoveTestsHandler::CheckStealthKill()
     m_eMoveType = SNIPER2_NONE;
     m_xOwner.SetStealthKillTargetGuid(999u);
     m_uMoveTestsBits = m_uMoveTestsBits | 64;
-} // pdbx: the closing brace's line entry is line 5062
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CheckDropBody is line 5065, but line 5317 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x017341B0
 // Sniper2_Actor_MoveTestsHandler::CheckDropBody
 void Sniper2_Actor_MoveTestsHandler::CheckDropBody()
@@ -5383,13 +5090,26 @@ void Sniper2_Actor_MoveTestsHandler::CheckDropBody()
             }
         }
     }
-} // pdbx: the closing brace's line entry is line 5107
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CheckClimbUp is line 5112, but line 5350 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x017343D0
 // Sniper2_Actor_MoveTestsHandler::CheckClimbUp
 void Sniper2_Actor_MoveTestsHandler::CheckClimbUp(bool bIsBigClimb)
 {
-    // pdbx: partial lift (12 of 473 instructions unrecognised)
     float fHeight;
     float fTargetMinHeight;
     float fDistToObj;
@@ -5407,16 +5127,7 @@ void Sniper2_Actor_MoveTestsHandler::CheckClimbUp(bool bIsBigClimb)
         fTargetMinHeight = Sniper2_Actor_MoveTestsHandler::s_fClimbHeight - Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
     }
     if (HasObjectAhead(fTargetMinHeight, Sniper2_Actor_MoveTestsHandler::s_fLookAheadDistance, false)) {
-        // unrec +0x012A: call 0xb1375b
-        // unrec +0x012F: fstp dword ptr [ebp - 0x14]
         if (fDistToObj <= Sniper2_Actor_MoveTestsHandler::s_fLookAheadDistance + Sniper2_Actor_MoveTestsHandler::s_fObjectDetectionBoxesDepth) {
-            // unrec +0x0161: fstp dword ptr [esp]
-            // unrec +0x0164: fstp dword ptr [ebp - 0x374]
-            // unrec +0x016A: call 0x171f2d0
-            // unrec +0x0172: fld dword ptr [ebp - 0x374]
-            // unrec +0x0178: fcompi st(1)
-            // unrec +0x017A: fstp st(0)
-            // unrec +0x017C: jbe 0x173455d
         }
         m_eMoveType = SNIPER2_NONE;
         return;
@@ -5458,9 +5169,6 @@ void Sniper2_Actor_MoveTestsHandler::CheckClimbUp(bool bIsBigClimb)
                         xClimbTestBB.MaxZ = 2.0f * fCODE_METRIC_SAFETY;
                         xClimbTestBB.MinY = -Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric / 2.0f;
                         xClimbTestBB.MaxY = Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric / 2.0f;
-                        // unrec +0x05DB: call 0xaf58b9
-                        // unrec +0x05E0: push eax
-                        // unrec +0x05E7: call 0xae681e
                         xBoxPos.y = xBoxPos.y - fHeight;
                         Asura_Vector_3 xLoopPos;
                         i = 0;
@@ -5485,21 +5193,85 @@ void Sniper2_Actor_MoveTestsHandler::CheckClimbUp(bool bIsBigClimb)
             m_eMoveType = SNIPER2_NONE;
         }
     }
-} // pdbx: the closing brace's line entry is line 5266
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::HasSpaceToExitCover is line 5269, but line 5452 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x01734DF0
 // Sniper2_Actor_MoveTestsHandler::HasSpaceToExitCover
 bool Sniper2_Actor_MoveTestsHandler::HasSpaceToExitCover()
 {
-    // pdbx: partial lift (8 of 100 instructions unrecognised)
     if (m_xOwner.IsEmergedFromCover()) {
         return true;
     }
     Asura_OBB xOBB(Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric);
     Asura_AVector3 xStart(m_xPosForTests);
-    // unrec +0x0082: push ecx
-    // unrec +0x0083: fstp dword ptr [esp]
-    // unrec +0x0089: call 0xafdcad
     Asura_AVector3 xDisplacement(m_xFacingDir * (Sniper2_Actor_MoveTestsHandler::s_fCoverExitDistance + Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric));
     Asura_Physics_MovementQuery xMoveQuery(xStart, xDisplacement, xOBB, Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERE, 4, true, false, false, false, true, false, 0xFFFFFFFF, 0xFFFFFFFF);
     xMoveQuery.SetHandleToIgnore(m_xOwnerPhysHandle);
@@ -5509,19 +5281,18 @@ bool Sniper2_Actor_MoveTestsHandler::HasSpaceToExitCover()
     xMoveQuery.SetCollideWithEnvironment(true);
     xMoveQuery.SetFlagsToIgnore(Sniper2_Actor_MoveTestsHandler::s_usBaseFlagsIgnore);
     Asura_Physics_MovementQuery_Results xMoveResults(xMoveQuery);
-    // unrec +0x0176: fxch st(1)
-    // unrec +0x0178: fcompi st(1)
-    // unrec +0x017A: fstp st(0)
-    // unrec +0x017C: jbe 0x1734f7a
-    // unrec +0x0188: jmp 0x1734f84
     return false;
-} // pdbx: the closing brace's line entry is line 5291
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CanEnterCover is line 5295, but line 5482 is the first free one
+}
+
+
+
+
+
+
 // match: 0x017350E0
 // Sniper2_Actor_MoveTestsHandler::CanEnterCover
 bool Sniper2_Actor_MoveTestsHandler::CanEnterCover()
 {
-    // pdbx: partial lift (58 of 989 instructions unrecognised)
     Asura_AVector3 xDirection;
     float fSmallestDistance;
     int i;
@@ -5541,9 +5312,6 @@ bool Sniper2_Actor_MoveTestsHandler::CanEnterCover()
     m_eCoverMoveType = SNIPER2_NONE;
     Asura_OBB xOBB(fMQ_BS_RADIUS);
     Asura_AVector3 xStart(m_xPosForTests);
-    // unrec +0x0080: push ecx
-    // unrec +0x0081: fstp dword ptr [esp]
-    // unrec +0x0087: call 0xafdcad
     xDirection.m_fX = Asura_Maths::ZeroAVector3.m_fX;
     xDirection.m_fY = Asura_Maths::ZeroAVector3.m_fY;
     xDirection.m_fZ = Asura_Maths::ZeroAVector3.m_fZ;
@@ -5564,13 +5332,6 @@ bool Sniper2_Actor_MoveTestsHandler::CanEnterCover()
                 Asura_Quat xRotate(Asura_Euler_3(0.0f, -Asura_Maths::Deg360 / ((float)Sniper2_Actor_MoveTestsHandler::s_iCoverTestNumSteps * 2.0f), 0.0f));
                 xDirection = xRotate.RotateVector(Asura_AVector3(m_xLookDir));
             } else {
-                // unrec +0x024D: jns 0x1735334
-                // unrec +0x024F: dec eax
-                // unrec +0x0250: or eax, 0xfffffffe
-                // unrec +0x0253: inc eax
-                // unrec +0x0254: test eax, eax
-                // unrec +0x0256: je 0x1735346
-                // unrec +0x0264: jmp 0x1735354
                 iMultiplier = -i;
                 Asura_Quat xRotate(Asura_Euler_3(0.0f, (float)iMultiplier * Asura_Maths::Deg360 / ((float)Sniper2_Actor_MoveTestsHandler::s_iCoverTestNumSteps * 1.0f), 0.0f));
                 xDirection = xRotate.RotateVector(xDirection);
@@ -5605,22 +5366,10 @@ bool Sniper2_Actor_MoveTestsHandler::CanEnterCover()
                 }
             }
         } else {
-            // unrec +0x0510: fxch st(1)
-            // unrec +0x0512: fucompi st(1)
-            // unrec +0x0514: fstp st(0)
-            // unrec +0x0516: lahf
-            // unrec +0x0517: test ah, 0x44
-            // unrec +0x051A: jnp 0x1735618
             bIgnoreResult = (xLastResults.GetLastCollisonFaceFlags() & 16384) != 0;
         }
         Asura_Hashed_List_It<Sniper2_ClientEntity_Airlock> xAirlockIt(Sniper2_ClientEntity_Airlock::GetList(), true);
         while (!xAirlockIt.Done() && !bIgnoreResult) {
-            // unrec +0x057D: fxch st(1)
-            // unrec +0x057F: fucompi st(1)
-            // unrec +0x0581: fstp st(0)
-            // unrec +0x0583: lahf
-            // unrec +0x0584: test ah, 0x44
-            // unrec +0x0587: jnp 0x17357b1
             pxAirlock = xAirlockIt.GetCurrent();
             if (pxAirlock != NULL) {
                 if (pxAirlock->IsActive()) {
@@ -5637,21 +5386,7 @@ bool Sniper2_Actor_MoveTestsHandler::CanEnterCover()
                                         }
                                     }
                                     xAirlockIt.Next();
-                                    // unrec +0x06CC: jmp 0x173562b
-                                    // unrec +0x06DE: fxch st(1)
-                                    // unrec +0x06E0: fucompi st(1)
-                                    // unrec +0x06E2: fstp st(0)
-                                    // unrec +0x06E4: lahf
-                                    // unrec +0x06E5: test ah, 0x44
-                                    // unrec +0x06E8: jnp 0x173610d
                                     if (!bIgnoreResult) {
-                                        // unrec +0x0712: fstp dword ptr [esp]
-                                        // unrec +0x0715: fstp dword ptr [ebp - 0x838]
-                                        // unrec +0x071B: call 0x171f2d0
-                                        // unrec +0x0729: fxch st(1)
-                                        // unrec +0x072B: fcompi st(1)
-                                        // unrec +0x072D: fstp st(0)
-                                        // unrec +0x072F: jbe 0x173610d
                                         Asura_Vector_3 xFloor(xLastResults.GetEndPosition());
                                         xFloor += xNormal * Sniper2_Actor_MoveTestsHandler::s_fDistanceToCover;
                                         Asura_Vector_3 xFloorNormal(0.0f, 0.0f, 0.0f);
@@ -5665,16 +5400,6 @@ bool Sniper2_Actor_MoveTestsHandler::CanEnterCover()
                                                 Asura_Maths::OrientationFromDirection(xWallOri, xNormal);
                                                 Asura_Maths::ResolveToPlane<Asura_Vector_3>(xWallOri.GetColumn0(), xFloorNormal, xFloor);
                                             }
-                                            // unrec +0x08AD: fxch st(1)
-                                            // unrec +0x08AF: fcompi st(1)
-                                            // unrec +0x08B1: fstp st(0)
-                                            // unrec +0x08B3: jbe 0x1735f85
-                                            // unrec +0x08C6: fxch st(1)
-                                            // unrec +0x08C8: fucompi st(1)
-                                            // unrec +0x08CA: fstp st(0)
-                                            // unrec +0x08CC: lahf
-                                            // unrec +0x08CD: test ah, 0x44
-                                            // unrec +0x08D0: jnp 0x1735f85
                                             Asura_Vector_3 xPosition(xLastResults.GetEndPosition());
                                             xPosition.y = fFloorDist - Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight / 2.0f + xPosition.y;
                                             if (CoverSizeVerification(xPosition, xNormal, true)) {
@@ -5702,12 +5427,7 @@ bool Sniper2_Actor_MoveTestsHandler::CanEnterCover()
                                                 xOldDir.m_fW = xDirection.m_fW;
                                                 if (fDP > -0.707105994f && 0.0f > fDP) {
                                                     fRotation = 0.0f;
-                                                    // unrec +0x0B88: fxch st(1)
-                                                    // unrec +0x0B8A: fcompi st(1)
-                                                    // unrec +0x0B8C: fstp st(0)
-                                                    // unrec +0x0B8E: jbe 0x1735c8a
                                                     fRotation = Asura_Maths::Deg90 / 4.0f;
-                                                    // unrec +0x0BA8: jmp 0x1735ca9
                                                     fRotation = -Asura_Maths::Deg90 / 4.0f;
                                                     Asura_Quat xRotate(Asura_Euler_3(0.0f, fRotation, 0.0f));
                                                     xDirection = xRotate.RotateVector(xDirection);
@@ -5715,12 +5435,6 @@ bool Sniper2_Actor_MoveTestsHandler::CanEnterCover()
                                                     xLastResults = Asura_Physics_MovementQuery_Results(xMoveQuery);
                                                     Sniper2_Actor_MoveTestsHandler::ShowTestRay(Asura_Vector_3(xMoveQuery.GetStartPosition()), Asura_Vector_3(xDirection));
                                                     xNormal = Asura_Vector_3(xLastResults.GetLastCollisionNormal());
-                                                    // unrec +0x0CCF: fxch st(1)
-                                                    // unrec +0x0CD1: fucompi st(1)
-                                                    // unrec +0x0CD3: fstp st(0)
-                                                    // unrec +0x0CD5: lahf
-                                                    // unrec +0x0CD6: test ah, 0x44
-                                                    // unrec +0x0CD9: jnp 0x1735f73
                                                     xPosition = Asura_Vector_3(xLastResults.GetEndPosition());
                                                     if (CoverSizeVerification(xPosition, xNormal, true)) {
                                                         if (fSmallestDistance > xLastResults.GetAllowedDisplacement().Magnitude()) {
@@ -5757,7 +5471,6 @@ bool Sniper2_Actor_MoveTestsHandler::CanEnterCover()
                                                     return true;
                                                 }
                                             }
-                                            // unrec +0x1038: jmp 0x1735235
                                         }
                                     }
                                 }
@@ -5769,13 +5482,82 @@ bool Sniper2_Actor_MoveTestsHandler::CanEnterCover()
         }
     }
     return false;
-} // pdbx: the closing brace's line entry is line 5556
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CoverSizeVerification is line 5560, but line 5736 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x017367D0
 // Sniper2_Actor_MoveTestsHandler::CoverSizeVerification
 bool Sniper2_Actor_MoveTestsHandler::CoverSizeVerification(Asura_Vector_3 &xCenterPosition, const Asura_Vector_3 &xCoverNormal, bool bDoRetest)
 {
-    // pdbx: partial lift (7 of 427 instructions unrecognised)
     float fMinX;
     bool bNeedsReTesting;
     Asura_Bounding_Box xCoverTestBB;
@@ -5813,9 +5595,6 @@ bool Sniper2_Actor_MoveTestsHandler::CoverSizeVerification(Asura_Vector_3 &xCent
                 } else {
                     xDirToUseWhenFailed = Asura_Vector_3(-xMat.e11, -xMat.e21, -xMat.e31);
                 }
-                // unrec +0x030A: call 0xb18f08
-                // unrec +0x030F: push eax
-                // unrec +0x0316: call 0xae681e
                 xStartPosToUseWhenFailed.y = Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight / 3.0f + xCenterPosition.y + Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric;
                 bNeedsReTesting = true;
             }
@@ -5843,10 +5622,6 @@ bool Sniper2_Actor_MoveTestsHandler::CoverSizeVerification(Asura_Vector_3 &xCent
             Asura_Vector_3 xDir(xMat.e11, xMat.e21, xMat.e31);
             Asura_Vector_3 xDiff = m_xPosForTests - xCenterPosition + xDir * Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth / 2.0f;
             Asura_Vector_3 xDiff2 = m_xPosForTests - xCenterPosition - xDir * Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth / 2.0f;
-            // unrec +0x05F1: fxch st(1)
-            // unrec +0x05F3: fcompi st(1)
-            // unrec +0x05F5: fstp st(0)
-            // unrec +0x05F7: jbe 0x1736de7
             xDir = xDir.operator-();
             fDist = DistanceToObject(xCenterPosition - xDir * Sniper2_Actor_MoveTestsHandler::s_fAllowanceFromMetric + xCoverNormal * fCODE_METRIC_SAFETY * 2.0f, Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumWidth / 2.0f, xDir, 0.0f, false, NULL);
             Sniper2_Actor_MoveTestsHandler::s_uCurrentColour = uCurrentColour;
@@ -5862,13 +5637,56 @@ bool Sniper2_Actor_MoveTestsHandler::CoverSizeVerification(Asura_Vector_3 &xCent
         }
     }
     return false;
-} // pdbx: the closing brace's line entry is line 5684
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::CoverFloorVerification is line 5689, but line 5829 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x017372A0
 // Sniper2_Actor_MoveTestsHandler::CoverFloorVerification
 void Sniper2_Actor_MoveTestsHandler::CoverFloorVerification(Asura_Vector_3 &xTargetPosition, const Asura_Vector_3 &xCoverNormal)
 {
-    // pdbx: partial lift (4 of 149 instructions unrecognised)
     Asura_Bounding_Box xFloorTestBB;
     float fDisplacement;
     Asura_Matrix_3x3 xCoverOri;
@@ -5885,9 +5703,6 @@ void Sniper2_Actor_MoveTestsHandler::CoverFloorVerification(Asura_Vector_3 &xTar
     }
     Asura_OBB xOBB(Sniper2_Actor_MoveTestsHandler::s_xCoverPosture, Asura_AMatrix3x3(xCoverOri));
     Asura_AVector3 xStart(xTargetPosition);
-    // unrec +0x0128: push ecx
-    // unrec +0x0129: fstp dword ptr [esp]
-    // unrec +0x0132: call 0xafdcad
     Asura_AVector3 xDisplacement(0.0f, Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight, 0.0f);
     Asura_Physics_MovementQuery xMoveQuery(xStart, xDisplacement, xOBB, Asura_Physics_MovementQuery::ASURA_PMQCP_SPHERESTACK, 4, true, false, false, false, true, false, 0xFFFFFFFF, 0xFFFFFFFF);
     xMoveQuery.SetHandleToIgnore(m_xOwnerPhysHandle);
@@ -5899,28 +5714,34 @@ void Sniper2_Actor_MoveTestsHandler::CoverFloorVerification(Asura_Vector_3 &xTar
     fDisplacement = xMoveResults.GetAllowedDisplacement().Magnitude();
     if (fDisplacement != 0.0f) {
         if (fDisplacement != xDisplacement.Magnitude()) {
-            // unrec +0x0242: jne 0x1737512
             xTargetPosition.y = fDisplacement - Sniper2_Actor_MoveTestsHandler::s_fCoverMinimumHeight / 2.0f + xTargetPosition.y;
         } else {
             m_eCoverMoveType = SNIPER2_NONE;
         }
     }
-} // pdbx: the closing brace's line entry is line 5733
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::GetIncapacitatedPickupLeftOffsetVec is line 5736, but line 5872 is the first free one
+}
+
+
+
+
+
+
+
+
+
+
 // match: 0x017376D0
 // Sniper2_Actor_MoveTestsHandler::GetIncapacitatedPickupLeftOffsetVec
 Asura_Vector_3 Sniper2_Actor_MoveTestsHandler::GetIncapacitatedPickupLeftOffsetVec()
 {
     return Asura_Vector_3(Sniper2_Actor_MoveTestsHandler::s_fIncapacitatedPickupLeftOffsetX, 0.0f, Sniper2_Actor_MoveTestsHandler::s_fIncapacitatedPickupLeftOffsetZ);
-} // pdbx: the closing brace's line entry is line 5738
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::GetIncapacitatedPickupRightOffsetVec is line 5741, but line 5879 is the first free one
+}
 // match: 0x01737740
 // Sniper2_Actor_MoveTestsHandler::GetIncapacitatedPickupRightOffsetVec
 Asura_Vector_3 Sniper2_Actor_MoveTestsHandler::GetIncapacitatedPickupRightOffsetVec()
 {
     return Asura_Vector_3(Sniper2_Actor_MoveTestsHandler::s_fIncapacitatedPickupRightOffsetX, 0.0f, Sniper2_Actor_MoveTestsHandler::s_fIncapacitatedPickupRightOffsetZ);
-} // pdbx: the closing brace's line entry is line 5743
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::ShowTestVolume is line 5747, but line 5886 is the first free one
+}
 // match: 0x017377B0
 // Sniper2_Actor_MoveTestsHandler::ShowTestVolume
 void Sniper2_Actor_MoveTestsHandler::ShowTestVolume(const Asura_Bounding_Box &xBB, const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrientation)
@@ -5928,8 +5749,9 @@ void Sniper2_Actor_MoveTestsHandler::ShowTestVolume(const Asura_Bounding_Box &xB
     if (Sniper2_Settings::ShouldMoveTestsVolumesBeRendered()) {
         Asura_DebugLineRender::AddBoundingBox(xBB, xPosition, xOrientation, Sniper2_Actor_MoveTestsHandler::s_uCurrentColour);
     }
-} // pdbx: the closing brace's line entry is line 5754
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::ShowTestRay is line 5758, but line 5895 is the first free one
+}
+
+
 // match: 0x01737820
 // Sniper2_Actor_MoveTestsHandler::ShowTestRay
 void Sniper2_Actor_MoveTestsHandler::ShowTestRay(const Asura_Vector_3 &xPosition, const Asura_Vector_3 &xDirection)
@@ -5937,13 +5759,13 @@ void Sniper2_Actor_MoveTestsHandler::ShowTestRay(const Asura_Vector_3 &xPosition
     if (Sniper2_Settings::ShouldMoveTestsVolumesBeRendered()) {
         Asura_DebugLineRender::AddArrow(xPosition, xPosition + xDirection, Sniper2_Actor_MoveTestsHandler::s_uCurrentColour, 0.125f, 0.0f);
     }
-} // pdbx: the closing brace's line entry is line 5765
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::SetBoxSizeFromBlueprint is line 5768, but line 5904 is the first free one
+}
+
+
 // match: 0x017378C0
 // Sniper2_Actor_MoveTestsHandler::SetBoxSizeFromBlueprint
 bool Sniper2_Actor_MoveTestsHandler::SetBoxSizeFromBlueprint(Asura_Bounding_Box &xVolumeBox, unsigned int uBPHash)
 {
-    // pdbx: partial lift (1 of 181 instructions unrecognised)
     const Asura_Blueprint *pxBlue;
     static unsigned char ucIgnore;
     bool bSetupOK;
@@ -5970,7 +5792,6 @@ bool Sniper2_Actor_MoveTestsHandler::SetBoxSizeFromBlueprint(Asura_Bounding_Box 
                                     bSetupOK = Asura_AssertfSetup("c:\\sourcecode\\asura_root\\project\\sniperv2\\game\\independent\\actor\\sniper2_actor_movetestshandler.cpp", 5768 + 20, "xVolumeBox.MinX < xVolumeBox.MaxX && xVolumeBox.MinY < xVolumeBox.MaxY && xVolumeBox.MinZ < xVolumeBox.MaxZ", &ucIgnore);
                                     if (bSetupOK) {
                                         if (Asura_AssertfFired("Volume Box %08X, has its dimensions incorrectly set up, this is likely to cause volume tests errors", uBPHash)) {
-                                            // unrec +0x0233: int3
                                         }
                                     }
                                 }
@@ -5984,13 +5805,11 @@ bool Sniper2_Actor_MoveTestsHandler::SetBoxSizeFromBlueprint(Asura_Bounding_Box 
         }
     }
     return false;
-} // pdbx: the closing brace's line entry is line 5797
-// pdbx: overlap: the first line entry of Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable is line 5800, but line 5951 is the first free one
+}
 // match: 0x01737C10
 // Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable
 bool Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable(Sniper2_Actor_MoveTestsHandler::SNIPER2_ACTOR_MOVE eMoveType, Sniper2_ClientEntity_Actor *pxActor, const Asura_Vector_3 &xCoverExit, unsigned int *puParamID)
 {
-    // pdbx: partial lift (39 of 653 instructions unrecognised)
     const Asura_Blueprint *pxBlueprint;
     const Sniper2_Actor_AnimStateData *pxAnimData;
     bool bMovingForwards;
@@ -6015,36 +5834,9 @@ bool Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable(Sniper2_Actor_Move
     if (eMoveType != SNIPER2_TO_PRONE && eMoveType != SNIPER2_TO_STAND && eMoveType != SNIPER2_TO_CROUCH) {
         if (eMoveType == SNIPER2_TO_INCAPACITATED) {
             eMovementSpeed = pxActor->GetMovementSpeed();
-            // unrec +0x00D4: mov ecx, dword ptr [eax + 4]
-            // unrec +0x00D7: mov edx, dword ptr [ecx + 8]
-            // unrec +0x00DD: mov ecx, dword ptr [eax + 4]
-            // unrec +0x00E0: mov eax, dword ptr [ecx + 8]
-            // unrec +0x00E6: lea ecx, [ecx + eax + 4]
-            // unrec +0x00ED: mov edx, dword ptr [eax + edx + 4]
-            // unrec +0x00F3: mov eax, dword ptr [edx + 8]
-            // unrec +0x00F6: call eax
-            // unrec +0x00FF: push eax
-            // unrec +0x0103: call 0xb0da77
             Asura_Vector_3 xFacing(xOri.e13, 0.0f, xOri.e33);
             Asura_Vector_3 xVel;
-            // unrec +0x013F: mov edx, dword ptr [ecx + 4]
-            // unrec +0x0142: mov eax, dword ptr [edx + 8]
-            // unrec +0x0148: mov edx, dword ptr [ecx + 4]
-            // unrec +0x014B: mov ecx, dword ptr [edx + 8]
-            // unrec +0x0151: lea ecx, [edx + ecx + 4]
-            // unrec +0x0158: mov eax, dword ptr [edx + eax + 4]
-            // unrec +0x015C: mov edx, dword ptr [eax + 0xc]
-            // unrec +0x015F: call edx
             bMovingForwards = false;
-            // unrec +0x017A: fxch st(1)
-            // unrec +0x017C: fcompi st(1)
-            // unrec +0x017E: fstp st(0)
-            // unrec +0x0180: jbe 0x1737dd5
-            // unrec +0x019E: fxch st(1)
-            // unrec +0x01A0: fcompi st(1)
-            // unrec +0x01A2: fstp st(0)
-            // unrec +0x01A4: jb 0x1737dc2
-            // unrec +0x01B0: jmp 0x1737dcc
             bMovingForwards = false;
             uParamID = 0u;
             if (eMoveType == SNIPER2_TO_PRONE) {
@@ -6166,27 +5958,15 @@ bool Sniper2_Actor_MoveTestsHandler::IsMoveAnimationAvailable(Sniper2_Actor_Move
                 }
             } else {
                 if (!pxActor->GetMovementSpeed()) {
-                    // unrec +0x08CC: fxch st(1)
-                    // unrec +0x08CE: fucompi st(1)
-                    // unrec +0x08D0: fstp st(0)
-                    // unrec +0x08D2: lahf
-                    // unrec +0x08D3: test ah, 0x44
-                    // unrec +0x08D6: jnp 0x173852e
                 }
-                // unrec +0x08E2: fxch st(1)
-                // unrec +0x08E4: fcompi st(1)
-                // unrec +0x08E6: fstp st(0)
-                // unrec +0x08E8: jbe 0x1738506
                 uParamID = 0x5656A6FB;
-                // unrec +0x08F4: jmp 0x173852c
-                // unrec +0x091C: jmp 0x1738538
                 uParamID = 0x31A89E51;
             }
             return pxBlueprint->GetParameterAsHash(uParamID, 0u) != 0;
         }
     }
     return true;
-} // pdbx: the closing brace's line entry is line 6040
+}
 
 // pdbx: globals the PDB places in Sniper2_Actor_MoveTestsHandler.obj (their lines are not recorded):
 //   0x01A08488  const float fSNIPER2_INPUT_DEADZONE;
