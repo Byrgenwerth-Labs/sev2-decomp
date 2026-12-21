@@ -1278,12 +1278,12 @@ void Asura_ServerEntity_Container::SendOnHealthPercentMessages(float fOldHealthP
         if (usEventID >= ASURA_ENTITY_EVENT_ONHEALTHPERCENT_0 && usEventID <= ASURA_ENTITY_EVENT_ONHEALTHPERCENT_99) {
 
             const float fThresholdPercent = static_cast<float>(usEventID - ASURA_ENTITY_EVENT_ONHEALTHPERCENT_0);
-            if (fOldHealthPercent > fThresholdPercent && fThresholdPercent >= fNewHealthPercent)
+            if (fOldHealthPercent > fThresholdPercent && fThresholdPercent >= fNewHealthPercent) {
 
                 pxNextEvent->m_xMessageBlock.SendMessages(GetGuid(), 0.0f);
+            }
         }
     }
-
 }
 
 
