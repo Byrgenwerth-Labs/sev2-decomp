@@ -293,7 +293,7 @@ public:
     void operator*=(float);
     void operator/=(float);
     bool operator==(const Asura_Vector_2 &) const;
-    bool operator!=(const Asura_Vector_2 &v) const { return x != v.x || y != v.y; }
+    bool operator!=(const Asura_Vector_2 &) const;
     Asura_Vector_2 &RandomDirection(Asura_RandomGenerator *);
     Asura_Vector_2 &RandomDirection();
     Asura_Vector_2 &RandomVector(Asura_RandomGenerator *);
@@ -1115,7 +1115,7 @@ public:
         MaxY = fMaxY;
     }
 
-    void Set(const Asura_Vector_2 &xPoint) { if (xPoint.x > MaxX) MaxX = xPoint.x; if (xPoint.y > MaxY) MaxY = xPoint.y; if (MinX > xPoint.x) MinX = xPoint.x; if (MinY > xPoint.y) MinY = xPoint.y; }
+    void Set(const Asura_Vector_2 &);
     bool Intersects(const Asura_Bounding_Rectangle &) const;
     void Clip(const Asura_Bounding_Rectangle &, const Asura_Bounding_Rectangle &);
     void Clip(const Asura_Bounding_Rectangle &);
@@ -1129,7 +1129,7 @@ public:
     const Asura_Vector_2 GetTopLeft() const;
     void SetTopLeft(const float, const float);
     void SetTopLeft(const Asura_Vector_2 &);
-    const Asura_Vector_2 GetBottomRight() const { return Asura_Vector_2(MaxX, MaxY); }
+    const Asura_Vector_2 GetBottomRight() const;
     void SetBottomRight(const float, const float);
     void SetBottomRight(const Asura_Vector_2 &);
     void SetDimensions(const float, const float);
