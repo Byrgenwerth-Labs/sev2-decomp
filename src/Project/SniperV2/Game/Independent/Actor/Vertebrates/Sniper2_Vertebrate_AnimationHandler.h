@@ -115,7 +115,7 @@ public:
     void ResetRestTweenTimer() { m_fFidgetRestFakeTweenTimer = 0.0f; }
     Sniper2_MovementState GetCurrentMovementState() const;
     Sniper2_MovementState GetNewMovementState() const;
-    Sniper2_AimingState GetCurrentAimingState() const;
+    Sniper2_AimingState GetCurrentAimingState() const { return m_eAimingState; }
     static void AddConsoleVariables();
     void RequestIKSolverReinitialisation();
     void ShiftRootBoneInIKSolver(float fRootBoneShift);

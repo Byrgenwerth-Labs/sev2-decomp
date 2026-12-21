@@ -282,8 +282,8 @@ bool Sniper2_Move_VehiclePassengerIdle::Start(const Asura_Msg_Move *pxStartMsg)
         SetTweenData(0.0f, 0.0f, true);
         SetPlayInMovementGroup(true);
         SetAlwaysCheckNextMoves(true);
+        TeleportWeaponToStorageMarkerPoint();
     }
-    TeleportWeaponToStorageMarkerPoint();
 
 
     if (xActor.GetIsTruckDriver()) {
@@ -356,7 +356,7 @@ void Sniper2_Move_VehiclePassengerIdle::UpdateDriverStates()
 {
     Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
 
-    Asura_AnimationController_Animation *pxSteerAnimController = xActor.GetAnimation()->GetControllerAnimationFromHash(m_uSteerControllerHash);
+    Asura_AnimationController_Animation *pxSteerAnimController = xActor.GetAnimationHandler()->GetAnimation()->GetControllerAnimationFromHash(m_uSteerControllerHash);
 
     if (pxSteerAnimController != NULL) {
 
@@ -426,7 +426,7 @@ void Sniper2_Move_VehiclePassengerIdle::UpdateStates(const float fTimeStep)
 {
     Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
 
-    if (!xActor.GetIsTruckDriver() && xActor.GetIsCarDriver()) {
+    if (xActor.GetIsTruckDriver() || xActor.GetIsCarDriver()) {
 
         UpdateDriverStates();
     }
@@ -443,9 +443,9 @@ void Sniper2_Move_VehiclePassengerIdle::Finish()
 
     if (m_uSteerControllerHash != 999) {
 
-        if (xActor.GetAnimation() && xActor.GetAnimation()->GetControllerAnimationFromHash(m_uSteerControllerHash)) {
+        if (xActor.GetAnimationHandler()->GetAnimation() && xActor.GetAnimationHandler()->GetAnimation()->GetControllerAnimationFromHash(m_uSteerControllerHash)) {
 
-            xActor.GetAnimation()->DestroyController(m_uSteerControllerHash);
+            xActor.GetAnimationHandler()->GetAnimation()->DestroyController(m_uSteerControllerHash);
         }
         m_uSteerControllerHash = 0;
     }
@@ -456,13 +456,13 @@ void Sniper2_Move_VehiclePassengerIdle::Abort()
 {
     Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
     xActor.SetAimDirectionUsage(Sniper2_ClientEntity_Actor::AIMDIRREQ_MOVE, Sniper2_ClientEntity_Actor::AIM_DIRECTION_NOT_USED);
-    PARENT::Abort();
+    PARENT::Finish();
 
     if (m_uSteerControllerHash != 999) {
 
-        if (xActor.GetAnimation() && xActor.GetAnimation()->GetControllerAnimationFromHash(m_uSteerControllerHash)) {
+        if (xActor.GetAnimationHandler()->GetAnimation() && xActor.GetAnimationHandler()->GetAnimation()->GetControllerAnimationFromHash(m_uSteerControllerHash)) {
 
-            xActor.GetAnimation()->DestroyController(m_uSteerControllerHash);
+            xActor.GetAnimationHandler()->GetAnimation()->DestroyController(m_uSteerControllerHash);
         }
         m_uSteerControllerHash = 0;
     }
@@ -671,6 +671,319 @@ bool Sniper2_Move_VehiclePassengerDismountStand::Start(const Asura_Msg_Move *pxS
 
     m_uSniperMoveFlags &= ~0x10;
     m_uSniperMoveFlags &= ~0x2;
+
+    return PARENT::Start(pxStartMsg);
+}
+
+
+
+// match: 0x015B0660
+Sniper2_Move_VehiclePassengerDismountLand::Sniper2_Move_VehiclePassengerDismountLand(Asura_Movement_System &xParentSystem)
+    : PARENT(xParentSystem, GetStaticHash())
+{
+    m_uSniperMoveFlags &= ~0x400;
+    m_uSniperMoveFlags |= 512;
+    m_uSniperMoveFlags |= 2048;
+}
+
+
+// match: 0x015B0850
+bool Sniper2_Move_VehiclePassengerDismountLand::Start(const Asura_Msg_Move *pxStartMsg)
+{
+    m_uSniperMoveFlags &= ~0x400;
+
+    Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+
+    xActor.SetAimDirectionUsage(Sniper2_ClientEntity_Actor::AIMDIRREQ_MOVE, Sniper2_ClientEntity_Actor::AIM_DIRECTION_RESET);
+
+    if (xActor.GetTrooperDismountExitLandAnim()) {
+
+        SetAnimHash(xActor.GetTrooperDismountExitLandAnim());
+        SetLeaveAnimAtEnd(true);
+        SetTweenData(0.1f, 0.2f, true);
+        SetPlayInMovementGroup(true);
+
+        if (m_pxSniper2AnimationData != NULL) {
+
+            m_pxSniper2AnimationData->SetHoldStateOverride(SNIPER2_MOVESPEED_BEGIN, SNIPER2_AIM_NEUTRAL, SNIPER2_MOVESTATE_BEGIN, 0, 0);
+        }
+    }
+
+    Sniper2_ClientEntity_Vehicle *pxVehicle = Sniper2_ClientEntity_Vehicle::FindEntity(xActor.GetVehicleGuid());
+
+    if (pxVehicle == NULL) {
+
+        return false;
+    }
+    Asura_Vector_3 xPos;
+    Asura_Matrix_3x3 xOri;
+    if (pxVehicle->GetWorldSpaceMarkerPoint(xActor.GetDismountExitMarkerHash(), &xPos, &xOri)) {
+        m_pxSniper2PositionInterpolation = new Asura_MoveData_PositionInterpolation;
+        m_pxSniper2PositionInterpolation->SetFinal(xPos);
+        m_pxSniper2PositionInterpolation->SetMovementOffsetOperation(Asura_MoveData_PositionInterpolation::SUBTRACT_MOVEMENT_OFFSET);
+        m_pxSniper2PositionInterpolation->SetDuration(0.2f);
+        m_pxSniper2PositionInterpolation->SetInitial(xActor.GetCurrentPosition());
+    }
+
+    m_uSniperMoveFlags &= ~0x10;
+
+    return PARENT::Start(pxStartMsg);
+}
+
+
+// match: 0x015B0BB0
+Asura_Move *Sniper2_Move_VehiclePassengerDismountLand::Update()
+{
+    Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+    Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = xActor.GetAnimationHandler();
+
+    if (pxAnimHandler != NULL) {
+
+        pxAnimHandler->StopAllFlinches(false);
+        pxAnimHandler->DisableIKSolver();
+    }
+
+    if (xActor.GetAnimation() &&
+
+        (xActor.GetAnimation()->GetFlagsForAllAnimsLastFrame() & 0x100)) {
+
+        m_uSniperMoveFlags |= 0x400;
+        xActor.DrawWeaponFromMarkerPoint(false);
+    }
+
+
+    return PARENT::Update();
+}
+
+
+
+// match: 0x015B0D30
+bool Sniper2_Move_VehiclePassengerDismountLand::ShouldEndMoveEarly(const Sniper2_ClientEntity_Actor &/*xOwner*/) const
+{
+    return true;
+}
+
+
+// match: 0x015B0D70
+void Sniper2_Move_VehiclePassengerDismountLand::Finish()
+{
+    Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+    Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = xActor.GetAnimationHandler();
+
+    if (pxAnimHandler != NULL) {
+
+        pxAnimHandler->EnableIKSolver();
+    }
+
+    if (xActor.IsWeaponHolstered()) {
+
+        xActor.DrawWeaponFromMarkerPoint(false);
+    }
+
+    PARENT::Finish();
+}
+
+
+
+// match: 0x015B0E70
+Sniper2_Move_VehiclePassengerDismountLandSide::Sniper2_Move_VehiclePassengerDismountLandSide(Asura_Movement_System &xParentSystem)
+    : PARENT(xParentSystem, GetStaticHash())
+{
+    m_uSniperMoveFlags &= ~0x400;
+    m_uSniperMoveFlags |= 512;
+    m_uSniperMoveFlags |= 2048;
+}
+
+
+// match: 0x015B1060
+bool Sniper2_Move_VehiclePassengerDismountLandSide::Start(const Asura_Msg_Move *pxStartMsg)
+{
+    m_uSniperMoveFlags &= ~0x400;
+
+    Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+
+    xActor.SetAimDirectionUsage(Sniper2_ClientEntity_Actor::AIMDIRREQ_MOVE, Sniper2_ClientEntity_Actor::AIM_DIRECTION_RESET);
+
+    if (xActor.GetTrooperDismountExitLandAnim()) {
+
+        SetAnimHash(xActor.GetTrooperDismountExitLandAnim());
+        SetLeaveAnimAtEnd(true);
+        SetTweenData(0.1f, 0.2f, true);
+        SetPlayInMovementGroup(true);
+
+        if (m_pxSniper2AnimationData != NULL) {
+
+            m_pxSniper2AnimationData->SetHoldStateOverride(SNIPER2_MOVESPEED_BEGIN, SNIPER2_AIM_NEUTRAL, SNIPER2_MOVESTATE_BEGIN, 0, 0);
+        }
+    }
+
+    m_uSniperMoveFlags &= ~0x10;
+
+    return PARENT::Start(pxStartMsg);
+}
+
+
+// match: 0x015B1190
+Asura_Move *Sniper2_Move_VehiclePassengerDismountLandSide::Update()
+{
+    Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+    Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = xActor.GetAnimationHandler();
+
+    if (pxAnimHandler != NULL) {
+
+        pxAnimHandler->StopAllFlinches(false);
+        pxAnimHandler->DisableIKSolver();
+    }
+
+    if (xActor.GetAnimation() &&
+
+        (xActor.GetAnimation()->GetFlagsForAllAnimsLastFrame() & 0x100)) {
+
+        m_uSniperMoveFlags |= 0x400;
+        xActor.DrawWeaponFromMarkerPoint(false);
+    }
+
+
+    return PARENT::Update();
+}
+
+
+
+// match: 0x015B1310
+bool Sniper2_Move_VehiclePassengerDismountLandSide::ShouldEndMoveEarly(const Sniper2_ClientEntity_Actor &/*xOwner*/) const
+{
+    return true;
+}
+
+
+// match: 0x015B1350
+void Sniper2_Move_VehiclePassengerDismountLandSide::Finish()
+{
+    Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+    Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = xActor.GetAnimationHandler();
+
+    if (pxAnimHandler != NULL) {
+
+        pxAnimHandler->EnableIKSolver();
+    }
+
+    if (xActor.IsWeaponHolstered()) {
+
+        xActor.DrawWeaponFromMarkerPoint(false);
+    }
+
+    PARENT::Finish();
+}
+
+
+
+// match: 0x015B1450
+Sniper2_Move_VehiclePassengerDismountWalk::Sniper2_Move_VehiclePassengerDismountWalk(Asura_Movement_System &xParentSystem)
+    : PARENT(xParentSystem, GetStaticHash())
+{
+    m_uSniperMoveFlags &= ~0x400;
+}
+
+
+// match: 0x015B1670
+bool Sniper2_Move_VehiclePassengerDismountWalk::ShouldStart() const
+{
+
+
+
+
+    return true;
+
+
+
+}
+
+
+// match: 0x015B16B0
+Asura_Move *Sniper2_Move_VehiclePassengerDismountWalk::Update()
+{
+    Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+    Sniper2_Vertebrate_AnimationHandler *pxAnimHandler = xActor.GetAnimationHandler();
+
+    if (pxAnimHandler != NULL) {
+
+        pxAnimHandler->StopAllFlinches(false);
+        pxAnimHandler->DisableIKSolver();
+    }
+
+    return PARENT::Update();
+}
+
+
+// match: 0x015B1770
+bool Sniper2_Move_VehiclePassengerDismountWalk::HasFinished() const
+{
+    if (m_bFinished) {
+
+        return true;
+
+    } else {
+
+        const bool bOrientationInterpolationFinished = m_pxSniper2OrientationInterpolation == NULL || m_pxSniper2OrientationInterpolation->IsFinished();
+        const bool bPositionInterpolationFinished = m_pxSniper2PositionInterpolation == NULL || m_pxSniper2PositionInterpolation->IsFinished();
+
+        return bOrientationInterpolationFinished && bPositionInterpolationFinished;
+    }
+}
+
+
+// match: 0x015B1890
+bool Sniper2_Move_VehiclePassengerDismountWalk::Start(const Asura_Msg_Move *pxStartMsg)
+{
+    Sniper2_ClientEntity_Actor &xActor = GetSniper2ParentSystem().GetActorOwner();
+
+    xActor.SetAimDirectionUsage(Sniper2_ClientEntity_Actor::AIMDIRREQ_MOVE, Sniper2_ClientEntity_Actor::AIM_DIRECTION_RESET);
+
+    if (xActor.GetTrooperDismountWalkAnim()) {
+
+        SetAnimHash(xActor.GetTrooperDismountWalkAnim());
+        SetLeaveAnimAtEnd(true);
+        SetTweenData(0.1f, 0.1f, false);
+        SetPlayInMovementGroup(true);
+        SetPositionUsage(Asura_Move::POSITION_SET_DIRECTLY);
+        SetWaitForCompletion(false);
+        SetLoopAtEnd(true);
+
+        if (m_pxSniper2AnimationData != NULL) {
+
+            m_pxSniper2AnimationData->SetHoldStateOverride(SNIPER2_MOVESPEED_BEGIN, SNIPER2_AIM_NEUTRAL, SNIPER2_MOVESTATE_BEGIN, 0, 0);
+        }
+    }
+
+    Sniper2_ClientEntity_Vehicle *pxVehicle = Sniper2_ClientEntity_Vehicle::FindEntity(xActor.GetVehicleGuid());
+
+    if (pxVehicle != NULL) {
+
+        Asura_Vector_3 xPos;
+        Asura_Matrix_3x3 xOri;
+
+        if (pxVehicle->GetWorldSpaceMarkerPoint(xActor.GetWalkToExitMarkerHash(), &xPos, &xOri)) {
+
+            m_pxSniper2OrientationInterpolation = new Asura_MoveData_OrientationInterpolation;
+            m_pxSniper2OrientationInterpolation->SetFinal(xOri);
+            m_pxSniper2OrientationInterpolation->SetMovementOffsetOperation(Asura_MoveData_OrientationInterpolation::IGNORE_MOVEMENT_OFFSET);
+            m_pxSniper2OrientationInterpolation->SetDuration(0.25f);
+            m_pxSniper2OrientationInterpolation->SetInitial(xActor.GetCurrentOrientation());
+
+            float fDist = (xActor.GetCurrentPosition() - xPos).Magnitude();
+
+            float fDuration = fDist / 1.66f;
+
+            m_xDestination = xPos;
+            m_pxSniper2PositionInterpolation = new Asura_MoveData_PositionInterpolation;
+            m_pxSniper2PositionInterpolation->SetFinal(xPos);
+            m_pxSniper2PositionInterpolation->SetMovementOffsetOperation(Asura_MoveData_PositionInterpolation::IGNORE_MOVEMENT_OFFSET);
+            m_pxSniper2PositionInterpolation->SetDuration(fDuration);
+            m_pxSniper2PositionInterpolation->SetInitial(xActor.GetCurrentPosition());
+        }
+    }
+
+    m_uSniperMoveFlags &= ~0x10;
 
     return PARENT::Start(pxStartMsg);
 }
