@@ -1,14 +1,14 @@
 #pragma once
 
 #include "Entity/Locations/OrientedNode/Asura_ServerNode_OrientedNode.h"
-
+#include "Core/Asura_HashedList.h"
 class Asura_Chunk_Stream;
 class Asura_Entity;
 class Asura_Euler_3;
 template <typename T> class Asura_Hashed_List;
 class Asura_Vector_3;
 
-// pdbx: 0x810A, 264 bytes, vtable 0x0194C9A0
+// vtable: 0x0194C9A0
 class Asura_ServerNode_Coverpoint : public Asura_ServerNode_OrientedNode {
 public:
     enum {
@@ -42,10 +42,10 @@ public:
     static void CreateFromChunkStream(unsigned int uGuid, Asura_Chunk_Stream &xStream);
     virtual void ReadFromChunkStream(Asura_Chunk_Stream &xStream);
     virtual void WriteToChunkStream(Asura_Chunk_Stream &xStream) const;
-    unsigned int GetEmergePointCount() const;
+    static Asura_Hashed_List<Asura_ServerNode_Coverpoint> *GetList();
     const Asura_Vector_3 &GetEmergePointPosition(unsigned int uEmergepointIndex) const;
     const Asura_Euler_3 &GetEmergePointOrientation(unsigned int uEmergepointIndex) const;
-    bool GetIsLowCover() const;
+
     unsigned short GetNearestWaypoint() const;
     float GetCoverAngle() const;
     virtual bool ProvidesCoverFrom(const Asura_Vector_3 &xPosition) const; // vtable +0x84
@@ -57,12 +57,12 @@ public:
     virtual bool IsBaseOrDerivativeOf(unsigned short usClassification) const;
     bool GetFailedValidation() const;
     void SetFailedValidation(bool);
-    static Asura_Hashed_List<Asura_ServerNode_Coverpoint> *GetList();
+    // match: 0x00DDD390
+    unsigned int GetEmergePointCount() const { return m_uEmergepointCount; }
 
 
-
-
-
+    // match: 0x00DE0BB0
+    bool GetIsLowCover() const { return m_bIsLowCover; }
 
 
 
@@ -88,13 +88,19 @@ public:
     static Asura_ServerNode_Coverpoint *FindEntity(unsigned int uGuid) { return s_xValidCoverpointList.FindEntity(uGuid); }
     void SetCoverDataNumSlices(unsigned int);
     void SetCoverDataNumSegments(unsigned int);
-    virtual unsigned int GetCoverDataNumSlices() const; // vtable +0x8C
-    virtual unsigned int GetCoverDataNumSegments() const; // vtable +0x90
+
+    // match: 0x00DDB3C0
+    virtual unsigned int GetCoverDataNumSlices() const { return s_uCoverDataNumSlices; } // vtable +0x8C
+    // match: 0x00DDB400
+    virtual unsigned int GetCoverDataNumSegments() const { return s_uCoverDataNumSegments; } // vtable +0x90
+    // match: 0x00DE0C00
+    static float GetCharacterHeightForHighCover() { return s_fCharacterHeightForHighCover; }
+    // match: 0x00DE0C40
+    static float GetCharacterHeightForLowCover() { return s_fCharacterHeightForLowCover; }
+    // match: 0x00DE0CF0
+    static float GetEmergedCharacterHeightForLowCover() { return s_fCharacterEmergeHeightForLowCover; }
     virtual float GetCharacterHeightForCover() const; // vtable +0x94
     virtual float GetEmergedCharacterHeightForCover() const; // vtable +0x98
-    static float GetCharacterHeightForHighCover();
-    static float GetCharacterHeightForLowCover();
-    static float GetEmergedCharacterHeightForLowCover();
     void CleanupCoverData();
     void InitialiseCoverData();
     void ReadCoverDataFromChunkStreamOld(Asura_Chunk_Stream &xStream);
