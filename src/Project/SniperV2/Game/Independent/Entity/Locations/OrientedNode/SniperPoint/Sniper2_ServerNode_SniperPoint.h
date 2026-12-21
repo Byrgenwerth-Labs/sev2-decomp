@@ -41,7 +41,7 @@ struct Sniper_Point_FOV_Sector {
     /* 0x0008 */ Asura_Vector_3 xFOVDir1;
     /* 0x0014 */ Asura_Vector_3 xFOVDir2;
 };
-// pdbx: 0x154FC, 928 bytes, vtable 0x019ECF78
+// vtable: 0x019ECF78
 class Sniper2_ServerNode_SniperPoint : public Asura_ServerNode_OrientedNode {
 public:
     typedef Asura_ServerNode_OrientedNode PARENT;
@@ -57,11 +57,11 @@ public:
     static const Asura_Hashed_List<Sniper2_ServerNode_SniperPoint> *GetList();
     float GetExposure() const;
     bool GetRandomDirectionInSector(SNIPER_FOV_SECTOR_POSTURE ePosture, const int iSectorNo, Asura_Vector_3 &xDirection);
-    bool HasActiveSectorsForPosture(SNIPER_FOV_SECTOR_POSTURE ePosture) const;
-    bool HasPostureForSectorWithThisDirection(SNIPER_FOV_SECTOR_POSTURE ePosture, const Asura_Vector_3 &xDirection, SNIPER_FOV_SECTOR &eSector) const;
-    SNIPER_FOV_SECTOR GetRandomActiveSector(SNIPER_FOV_SECTOR_POSTURE ePosture, const Asura_Vector_3 &xDirection) const;
-    bool CanUsePostureInSector(SNIPER_FOV_SECTOR_POSTURE ePosture, const int iSectorNo) const;
-    float GetHeightModForPosture(SNIPER_FOV_SECTOR_POSTURE ePosture) const;
+    bool HasActiveSectorsForPosture(const SNIPER_FOV_SECTOR_POSTURE ePosture) const;
+    bool HasPostureForSectorWithThisDirection(const SNIPER_FOV_SECTOR_POSTURE ePosture, const Asura_Vector_3 &xDirection, SNIPER_FOV_SECTOR &eSector) const;
+    SNIPER_FOV_SECTOR GetRandomActiveSector(const SNIPER_FOV_SECTOR_POSTURE ePosture, const Asura_Vector_3 &xDirection) const;
+    bool CanUsePostureInSector(const SNIPER_FOV_SECTOR_POSTURE ePosture, const int iSectorNo) const;
+    float GetHeightModForPosture(const SNIPER_FOV_SECTOR_POSTURE ePosture) const;
     SNIPER_FOV_SECTOR_POSTURE GetLowestPostureInStartSector() const;
     bool IsTargetVisibleFromThisSniperPoint(const unsigned int uTargetGuid, const unsigned int uOccupierGuid, SNIPER_FOV_SECTOR &eSector, SNIPER_FOV_SECTOR_POSTURE &ePosture) const;
     bool IsTargetVisibleFromLinkedSniperPoint(const unsigned int uTargetGuid, unsigned int &uLinkedSniperPointGuid, SNIPER_FOV_SECTOR &eSector, SNIPER_FOV_SECTOR_POSTURE &ePosture) const;
@@ -70,15 +70,15 @@ public:
     void IncrementNumberOfBotDeathsAtThisPoint();
     unsigned int GetNumLinkedSniperPoints() const;
     unsigned int GetLinkedSniperPointGuid(const unsigned int uIndex) const;
-    static Sniper2_ActorStance GetActorStanceEnumFromSniperPointPosture(SNIPER_FOV_SECTOR_POSTURE ePosture);
-    static SNIPER_FOV_SECTOR_POSTURE GetSniperPointPostureFromActorStanceEnum(Sniper2_ActorStance eStance);
+    static Sniper2_ActorStance GetActorStanceEnumFromSniperPointPosture(const SNIPER_FOV_SECTOR_POSTURE ePosture);
+    static SNIPER_FOV_SECTOR_POSTURE GetSniperPointPostureFromActorStanceEnum(const Sniper2_ActorStance eStance);
 protected:
-    void CalculateFOVSectors(SNIPER_FOV_SECTOR_POSTURE ePosture, const Asura_Vector_3 &xPosition);
-    bool AdjustFeildOfView(SNIPER_FOV_SECTOR_POSTURE ePosture, const int iAngle, Asura_Vector_3 &xAdjustDir);
+    void CalculateFOVSectors(const SNIPER_FOV_SECTOR_POSTURE ePosture, const Asura_Vector_3 &xPosition);
+    bool AdjustFeildOfView(const SNIPER_FOV_SECTOR_POSTURE ePosture, const int iAngle, Asura_Vector_3 &xAdjustDir);
     void GenerateSectors(Sniper_Point_FOV_Sector *pxSector, const bool bPostureActive);
-    SNIPER_FOV_SECTOR IsTargetPositionWithinActiveSector(SNIPER_FOV_SECTOR_POSTURE ePosture, const Asura_Vector_3 &xTargetPosition) const;
+    SNIPER_FOV_SECTOR IsTargetPositionWithinActiveSector(const SNIPER_FOV_SECTOR_POSTURE ePosture, const Asura_Vector_3 &xTargetPosition) const;
 private:
-    static const unsigned int uCURRENT_CHUNK_VERSION;
+    static const unsigned int uCURRENT_CHUNK_VERSION = 10;
 public:
     // match: 0x0150EAC0
     static Asura_Entity *Create(unsigned int uGuid) { return new Sniper2_ServerNode_SniperPoint(uGuid); }
