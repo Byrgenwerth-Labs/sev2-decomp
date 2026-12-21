@@ -4704,70 +4704,70 @@ bool Asura_GUIMenu_System::IsMenuPageClosingByID(unsigned int uHashID)
 // match: 0x00FBC720
 void Asura_GUIMenu_System::DeferOpeningMenuPage(Asura_GUIMenu_Menu_Page *pxMenu, Asura_GUIMenu_Menu_Page *pxWaitToClose, bool bForced)
 {
-    // pdbx: partial lift (1 of 42 instructions unrecognised)
-    Asura_GUIMenu_System::RenderUpdatePageData *pxData;
-    Asura_GUIMenu_System::RenderUpdatePageData *pxWaitingData;
-    if (pxMenu != NULL) {
-        // unrec +0x0031: je 0xfbc761
+    if (pxMenu != NULL && (pxMenu->GetMenuPageFlags() & 0x400)) {
+
+
         pxMenu->SuppressInputUntilClosed(pxWaitToClose);
         return;
     }
-    pxData = Asura_GUIMenu_System::FindMenuPageInRenderUpdateList(pxMenu);
-    pxWaitingData = Asura_GUIMenu_System::FindMenuPageInRenderUpdateList(pxWaitToClose);
+
+
+
+
+
+    RenderUpdatePageData *pxData = FindMenuPageInRenderUpdateList(pxMenu);
+    RenderUpdatePageData *pxWaitingData = FindMenuPageInRenderUpdateList(pxWaitToClose);
+
     if (pxData != NULL && pxWaitingData != NULL) {
 
 
 
-        if (!bForced) {
-            if (pxData->m_uFrameAdded != Asura_Timers::GetFrameNumber()) {
-                return;
-            }
+
+        if (!bForced && pxData->m_uFrameAdded != Asura_Timers::GetFrameNumber()) {
+
+            return;
         }
+
         pxData->m_pxWaitingForPageToClose = pxWaitToClose;
 
 
-        Asura_GUIMenu_System::DeferLayersOpeningMenuPage(pxMenu, pxWaitToClose);
+        DeferLayersOpeningMenuPage(pxMenu, pxWaitToClose);
     }
 }
-
-
-
-
-
 // match: 0x00FBC800
 void Asura_GUIMenu_System::DeferLayersOpeningMenuPage(Asura_GUIMenu_Menu_Page *pxMenu, Asura_GUIMenu_Menu_Page *pxWaitToClose)
 {
-    Asura_LinkList<unsigned int> *pxLayers;
-    Asura_GUIMenu_Menu_Page *pxLayerPage;
-    unsigned int uHashID;
-    Asura_GUIMenu_System::RenderUpdatePageData *pxData;
-    pxLayers = pxMenu->GetLayerList();
+    Asura_LinkList<unsigned int> *pxLayers = pxMenu->GetLayerList();
+
     if (pxLayers != NULL) {
+
         Asura_LinkList_It<unsigned int> xLayerIter(pxLayers, NULL);
+
         while (!xLayerIter.Done()) {
-            xLayerIter.GetCurrent();
-            uHashID = *xLayerIter.GetCurrent();
-            pxLayerPage = Asura_GUIMenu_System::GetMenuPageByID(uHashID);
+
+            unsigned int uHashID = *xLayerIter.GetCurrent();
+            Asura_GUIMenu_Menu_Page *pxLayerPage = GetMenuPageByID(uHashID);
+
             if (pxLayerPage != NULL) {
-                pxData = Asura_GUIMenu_System::FindMenuPageInRenderUpdateList(pxLayerPage);
-
-                if (pxData != NULL && pxData->m_uActivationCount == 1u) {
 
 
+                RenderUpdatePageData *pxData = FindMenuPageInRenderUpdateList(pxLayerPage);
 
-                    pxData->m_pxWaitingForPageToClose = pxWaitToClose;
+                if (pxData != NULL) {
+
+                    if (pxData->m_uActivationCount == 1) {
+
+                        pxData->m_pxWaitingForPageToClose = pxWaitToClose;
+                    }
                 }
 
-
-                Asura_GUIMenu_System::DeferLayersOpeningMenuPage(pxLayerPage, pxWaitToClose);
+                DeferLayersOpeningMenuPage(pxLayerPage, pxWaitToClose);
             }
 
             xLayerIter.Next();
-
         }
     }
 }
-
 // match: 0x00FBC940
 bool Asura_GUIMenu_System::IsMenuPageDefered(Asura_GUIMenu_Menu_Page *pxMenu)
 {
