@@ -1,3 +1,6 @@
+#include "SpecialFX/Pfx/Asura_PFX_Templates.h"
+#include "SpecialFX/Pfx/Asura_PFX_Template_Storage.h"
+#include "SpecialFX/Pfx/Asura_PFX_Volume.h"
 #include "Entity/ParticleGenerator/Asura_ClientEntity_PFX_Effect.h"
 #include "SpecialFX/Pfx/Asura_PFX_Effect.h"
 #include "SpecialFX/Pfx/Asura_PFX_System.h"
@@ -95,10 +98,161 @@ Asura_PFX_Effect_PostCreateFunctor_ClientEntity::Asura_PFX_Effect_PostCreateFunc
     m_pxEntity = pxEntity;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // match: 0x00E0C9C0
-// stop: incomplete: body not yet reconstructed
 void Asura_ClientEntity_PFX_Effect::StartEffect()
 {
+    const Asura_PFX_Effect_Template *pxEffectTemplate;
+    Asura_PFX_Volume *pxVolume;
+    if (m_uEffectID != 0u) {
+        StopEffect(true);
+    }
+    m_fTriggerTimer = 0.0f;
+
+
+
+
+    ASURA_ASSERT(m_xPFXEffectData.m_uEffectTemplateHash, "No template");
+    pxEffectTemplate = Asura_PFX_TemplateStorage<Asura_PFX_Effect_Template,9>::GetTemplateByHash(m_xPFXEffectData.m_uEffectTemplateHash, true);
+    if (m_fInitialAge > 0.0f) {
+        if (!IsRandomRetrigger() && pxEffectTemplate != NULL) {
+            if (pxEffectTemplate->m_bLooping) {
+                m_fInitialAge = Asura_Maths::FloatMod(m_fInitialAge, 1.0f);
+            } else if (m_fInitialAge >= 1.0f) {
+                SetEntityActive(false);
+                return;
+            }
+        }
+    }
+    pxVolume = NULL;
+    if (m_xPFXEffectData.m_xSourceVolume.m_eType != ASURA_PFX_VOLUME_POINT) {
+        pxVolume = &m_xPFXEffectData.m_xSourceVolume;
+    }
+    m_uEffectID = CreateEffect(m_xCurrentPosition, m_xCurrentOrientation, m_xPFXEffectData.m_uEffectTemplateHash, pxVolume);
+    SetEntityActive(true);
 }
 
 // match: 0x00E0CD10
@@ -179,3 +333,4 @@ float Asura_ClientEntity_PFX_Effect::GetAge() const
         return 1.0f;
     }
 }
+
