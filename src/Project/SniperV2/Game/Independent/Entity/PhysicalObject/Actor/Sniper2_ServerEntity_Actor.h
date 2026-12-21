@@ -268,8 +268,8 @@ public:
     static void *AllocateBVHResultsNode();
     static void DeallocateBVHResultsNode(void *pxPtr);
     static void ResetBVH();
-    void SetShouldBeRescued(bool bShouldBeRescued);
-    bool CanBeRescued() const;
+    void SetShouldBeRescued(bool bShouldBeRescued) { m_bShouldBeRescued = bShouldBeRescued; }
+    bool CanBeRescued() const { return m_bShouldBeRescued && (m_bCanBeRescuedFromLeft || m_bCanBeRescuedFromRight); }
     bool CanBeRescuedFromLeft() const;
     bool CanBeRescuedFromRight() const;
     const Asura_Vector_3 GetRescuePositionFromLeft() const;
