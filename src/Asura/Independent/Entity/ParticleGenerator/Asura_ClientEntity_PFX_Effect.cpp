@@ -1,0 +1,134 @@
+#include "Entity/ParticleGenerator/Asura_ClientEntity_PFX_Effect.h"
+#include "SpecialFX/Pfx/Asura_PFX_Effect.h"
+#include "Core/Asura_HashedList.h"
+#include "Core/Asura_Maths.h"
+#include "ChunkSystem/Asura_Chunk_Stream.h"
+#include "Network/Asura_Message.h"
+
+class Asura_PFX_Effect_PostCreateFunctor_ClientEntity : public Asura_PFX_Effect_PostCreateFunctor {
+public:
+    Asura_PFX_Effect_PostCreateFunctor_ClientEntity(Asura_ClientEntity_PFX_Effect *pxEntity);
+    virtual void PostCreate(Asura_PFX_Effect *pxEffect);
+private:
+    Asura_ClientEntity_PFX_Effect *m_pxEntity;
+};
+
+// data: 0x01BA2FC4
+Asura_Hashed_List<Asura_ClientEntity_PFX_Effect> Asura_ClientEntity_PFX_Effect::s_xList(8, false); // dynamic initializer 0x018C15B0
+
+// match: 0x00E0B860
+// stop: incomplete: vbase ctor/vbtable code not yet reconstructed
+Asura_ClientEntity_PFX_Effect::Asura_ClientEntity_PFX_Effect(unsigned short usClassification, unsigned int uGuid)
+    : Asura_Entity(usClassification, uGuid), Asura_Entity_Client(usClassification, uGuid), m_uEffectID(0u)
+{
+}
+
+// match: 0x00E0B9D0
+// stop: incomplete: body not yet reconstructed
+const Asura_Vector_3 &Asura_ClientEntity_PFX_Effect::GetCurrentPosition() const
+{
+    return m_xCurrentPosition;
+}
+
+// match: 0x00E0BA10
+// stop: incomplete: body not yet reconstructed
+const Asura_Matrix_3x3 &Asura_ClientEntity_PFX_Effect::GetCurrentOrientation() const
+{
+    return m_xCurrentOrientation;
+}
+
+// match: 0x00E0BA50
+// stop: incomplete: vbase dtor code not yet reconstructed
+Asura_ClientEntity_PFX_Effect::~Asura_ClientEntity_PFX_Effect()
+{
+}
+
+// match: 0x00E0BB50
+// stop: incomplete: body not yet reconstructed
+Asura_Entity *Asura_ClientEntity_PFX_Effect::CreateFromCreateMessage(const Asura_Message *pxMessage)
+{
+    return NULL;
+}
+
+// match: 0x00E0BD80
+// stop: incomplete: body not yet reconstructed
+void Asura_ClientEntity_PFX_Effect::ReadFromClientCreateStream(Asura_Chunk_Stream &xStream)
+{
+}
+
+// match: 0x00E0BFD0
+// stop: incomplete: body not yet reconstructed
+bool Asura_ClientEntity_PFX_Effect::IsRandomRetrigger() const
+{
+    return false;
+}
+
+// match: 0x00E0C050
+// stop: incomplete: body not yet reconstructed
+bool Asura_ClientEntity_PFX_Effect::HandleMessage(const Asura_Message *pxMessage)
+{
+    return false;
+}
+
+// match: 0x00E0C3F0
+// stop: incomplete: body not yet reconstructed
+void Asura_ClientEntity_PFX_Effect::PostCreateInitialise()
+{
+}
+
+// match: 0x00E0C470
+// stop: incomplete: body not yet reconstructed
+void Asura_ClientEntity_PFX_Effect::Update()
+{
+}
+
+// match: 0x00E0C600
+// stop: incomplete: body not yet reconstructed
+unsigned int Asura_ClientEntity_PFX_Effect::CreateEffect(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xDirection, unsigned int uTemplate, const Asura_PFX_Volume *pxVolumeOverride)
+{
+    return 0u;
+}
+
+// match: 0x00E0C790
+// stop: incomplete: body not yet reconstructed
+Asura_PFX_Effect_PostCreateFunctor_ClientEntity::Asura_PFX_Effect_PostCreateFunctor_ClientEntity(Asura_ClientEntity_PFX_Effect *pxEntity)
+{
+    m_pxEntity = pxEntity;
+}
+
+// match: 0x00E0C9C0
+// stop: incomplete: body not yet reconstructed
+void Asura_ClientEntity_PFX_Effect::StartEffect()
+{
+}
+
+// match: 0x00E0CD10
+// stop: incomplete: body not yet reconstructed
+void Asura_PFX_Effect_PostCreateFunctor_ClientEntity::PostCreate(Asura_PFX_Effect *pxEffect)
+{
+}
+
+// match: 0x00E0CEE0
+// stop: incomplete: body not yet reconstructed
+void Asura_ClientEntity_PFX_Effect::StopEffect(bool bImmediate)
+{
+}
+
+// match: 0x00E0CFA0
+// stop: incomplete: body not yet reconstructed
+void Asura_ClientEntity_PFX_Effect::SetPositionAndOrientation(const Asura_Vector_3 &xPosition, const Asura_Matrix_3x3 &xOrient, bool bTeleport)
+{
+}
+
+// match: 0x00E0D030
+// stop: incomplete: body not yet reconstructed
+void Asura_ClientEntity_PFX_Effect::Activate(bool bActive)
+{
+}
+
+// match: 0x00E0D160
+// stop: incomplete: body not yet reconstructed
+float Asura_ClientEntity_PFX_Effect::GetAge() const
+{
+    return 0.0f;
+}
