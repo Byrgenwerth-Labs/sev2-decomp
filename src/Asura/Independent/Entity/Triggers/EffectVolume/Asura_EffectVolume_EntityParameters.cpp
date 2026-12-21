@@ -71,8 +71,8 @@ void Asura_EffectVolume_EntityParameters::Clear()
     m_pxTransitionVolumeGroup->Clear();
     RemoveAllEffects();
 }
-
 // match: 0x00E97900
+// stop: VC9 -ZI temp layout ($T id mod 1024) at the current PCH symbol count (match.exe: temp layout; same relocations)
 bool Asura_EffectVolume_EntityParameters::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
     Clear();
