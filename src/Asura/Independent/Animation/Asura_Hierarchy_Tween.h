@@ -6,7 +6,7 @@ class Asura_Hierarchy_Skin;
 class Asura_Matrix_3x3;
 class Asura_Quat;
 class Asura_Vector_3;
-
+#include "Animation/Asura_Animation_System.h"
 // pdbx: 0x6AD2, 28 bytes
 class Asura_Hierarchy_TweenStore_BoneData {
 public:
