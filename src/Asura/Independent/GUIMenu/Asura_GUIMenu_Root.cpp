@@ -1698,7 +1698,7 @@ void Asura_GUIMenu_Root::SetUnscaledLocalBounds(const Asura_Bounding_Rectangle &
 }
 
 // match: 0x00FA9E10
-// Asura_GUIMenu_Root::Translate
+// stop: ASURA_ASSERTF with destructible temp arg: target sets $T flag (bSetupOK && Fired form), Asura_Assert.h nests the ifs
 void Asura_GUIMenu_Root::Translate(const Asura_Vector_2 &xOffset)
 {
     static const float fEpsilon = 0.01f;
@@ -1743,11 +1743,11 @@ void Asura_GUIMenu_Root::SetScaledWorldBounds(const Asura_Bounding_Rectangle &xB
         Resize(xScaledBounds);
 
     } else {
-
         Resize(xBounds);
     }
 }
 // match: 0x00FAA230
+// stop: ASURA_ASSERTF with destructible temp arg: target sets $T flag (bSetupOK && Fired form), Asura_Assert.h nests the ifs
 void Asura_GUIMenu_Root::Resize(const Asura_Bounding_Rectangle &xBounds)
 {
 
@@ -2518,7 +2518,7 @@ void Asura_GUIMenu_Root::RenderDebugBounds(unsigned int uColor)
 
 
 // match: 0x00FAB2C0
-// Asura_GUIMenu_Root::ReadFromChunkStream
+// stop: incomplete: 3420 vs 3634 bytes (frame 0x774 vs 0x7c8; local layout and version branches not reconstructed)
 void Asura_GUIMenu_Root::ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_GUIMenu_Root *pxParentObject, unsigned int uChunkVersion)
 {
     // pdbx: partial lift (9 of 735 instructions unrecognised)
@@ -2957,9 +2957,9 @@ void Asura_GUIMenu_Root::ReadFromChunkStream(Asura_Chunk_Stream &xStream, Asura_
 
 
 
-            if (uLocalChunkVersion <= 16u) {
-                // unrec +0x0933: je 0xfabc65
-            }
+
+
+
             if (GetScalingFlag(ASURA_GUIMENU_ELEMENT_FLAG_SCALE_DIMENSION_X_TO_PARENTX)) {
                 m_aePosMode[0] = POS_RELATIVE;
             } else {
@@ -4610,43 +4610,43 @@ void Asura_GUIMenu_Root::CopyAnimators(const Asura_GUIMenu_Root &xSource)
 // Asura_GUIMenu_Root::FixupBoundsFromChildren
 void Asura_GUIMenu_Root::FixupBoundsFromChildren()
 {
-    Asura_Bounding_Rectangle xBounds;
-    unsigned int u;
-    Asura_GUIMenu_Root *pxRootItem;
-    Asura_Bounding_Rectangle xChildBounds;
-    xBounds.MinX = GetUnscaledLocalBounds().MinX;
-    xBounds.MinY = GetUnscaledLocalBounds().MinY;
-    xBounds.MaxX = GetUnscaledLocalBounds().MaxX;
-    xBounds.MaxY = GetUnscaledLocalBounds().MaxY;
 
+
+    Asura_Bounding_Rectangle xBounds = GetUnscaledLocalBounds();
     Asura_Vector_2 xLocalPos = xBounds.GetTopLeft();
-    u = 0u;
-    for (; u < m_usContainerPartsCount; u = u + 1) {
-        pxRootItem = m_ppxContainerParts[u];
-        pxRootItem->FixupBoundsFromChildren();
-        xChildBounds.MinX = pxRootItem->GetUnscaledLocalBounds().MinX;
-        xChildBounds.MinY = pxRootItem->GetUnscaledLocalBounds().MinY;
-        xChildBounds.MaxX = pxRootItem->GetUnscaledLocalBounds().MaxX;
-        xChildBounds.MaxY = pxRootItem->GetUnscaledLocalBounds().MaxY;
 
-        xChildBounds.Displace(GetChildPosOffset() + xLocalPos);
-        xBounds.Set(xChildBounds.GetTopLeft());
-        xBounds.Set(xChildBounds.GetBottomRight());
+    for (unsigned int u = 0; u < m_usContainerPartsCount; u++) {
+
+        Asura_GUIMenu_Root *pxRootItem = m_ppxContainerParts[u];
+        pxRootItem->FixupBoundsFromChildren();
+
+
+
+
+
+        // evidence: PDB block +0x0087..+0x010E holds xChildBounds inside the pxRootItem block
+        {
+
+            Asura_Bounding_Rectangle xChildBounds = pxRootItem->GetUnscaledLocalBounds();
+            xChildBounds.Displace(GetChildPosOffset() + xLocalPos);
+            xBounds.Set(xChildBounds.GetTopLeft());
+            xBounds.Set(xChildBounds.GetBottomRight());
+        }
     }
+
     SetUnscaledLocalBounds(xBounds);
+
     if (xLocalPos != xBounds.GetTopLeft()) {
-        u = 0u;
-        for (; u < m_usContainerPartsCount; u = u + 1) {
-            pxRootItem = m_ppxContainerParts[u];
+
+        for (unsigned int u = 0; u < m_usContainerPartsCount; u++) {
+
+            Asura_GUIMenu_Root *pxRootItem = m_ppxContainerParts[u];
             Asura_Vector_2 xChildLocalPos = pxRootItem->GetUnscaledLocalPos();
             xChildLocalPos -= xBounds.GetTopLeft() - xLocalPos;
             pxRootItem->SetUnscaledLocalPos(xChildLocalPos);
         }
     }
 }
-
-
-
 
 // match: 0x00FAFB90
 // Asura_GUIMenu_Root::GetScalingFlag
@@ -4699,7 +4699,7 @@ Asura_Vector_2 Asura_GUIMenu_Root::GetRelativeDimensionScale(const Asura_Vector_
 }
 
 // match: 0x00FAFDA0
-// Asura_GUIMenu_Root::ApplyScalingFlagsToChildren
+// stop: ASURA_ASSERTF with destructible temp arg: target sets $T flag (bSetupOK && Fired form), Asura_Assert.h nests the ifs
 void Asura_GUIMenu_Root::ApplyScalingFlagsToChildren()
 {
 
@@ -4714,13 +4714,13 @@ void Asura_GUIMenu_Root::ApplyScalingFlagsToChildren()
 
 
         if (pxChild) {
-
             pxChild->SetScalingFlags(GetScalingFlags());
             pxChild->ApplyScalingFlagsToChildren();
         }
     }
 }
 // match: 0x00FAFFA0
+// stop: ASURA_ASSERTF with destructible temp arg: target sets $T flag (bSetupOK && Fired form), Asura_Assert.h nests the ifs
 void Asura_GUIMenu_Root::ApplyAnchoringFlagsToChildren()
 {
 
