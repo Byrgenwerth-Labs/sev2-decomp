@@ -1482,18 +1482,18 @@ inline Asura_Vector_3 Asura_Bounding_Box::CalculateCentre() const
     return Asura_Vector_3((MinX + MaxX) * 0.5f, (MinY + MaxY) * 0.5f, (MinZ + MaxZ) * 0.5f);
 }
 
+// match: 0x00B3BF80
+inline void Asura_Bounding_Box::Reset()
+{
 
+    MinX = LargeFloat;
+    MinY = LargeFloat;
+    MinZ = LargeFloat;
 
-
-
-
-
-
-
-
-
-
-
+    MaxX = -LargeFloat;
+    MaxY = -LargeFloat;
+    MaxZ = -LargeFloat;
+}
 
 
 
