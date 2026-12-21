@@ -35,9 +35,9 @@
 #include "AI/Asura_AI_Navigation.h"
 #include "Core/Memory/Asura_Mem.h"
 #include "Core/Axon_Messages.h"
+#include "Core/Asura_LOS.h"
+#include "Network/Asura_NetMsg.h"
 #include "Entity/PhysicalObject/Asura_PhysicalObject_BrainInterface.h"
-
-
 
 
 
@@ -102,18 +102,18 @@ Asura_Entity *Asura_ServerEntity_PhysicalObject::Create(const unsigned int uGuid
 {
     return new Asura_ServerEntity_PhysicalObject(AsuraEntityClass_PhysicalObject, uGuid);
 }
-
-
-
-
-
-
-
-
-
-
-
-
+// data: 0x01A2DA4C
+static float dbg_fPhysicalObjectPositionChangeThreshold = 0.01f;
+// data: 0x01A2DA50
+static float dbg_fPhysicalObjectOrientationChangeThreshold = 0.01f;
+// data: 0x01A2DA54
+unsigned int Asura_Message_PhysicalObject_ClientUpdate::s_uHealthBits = 8;
+// data: 0x01BA31E8
+float Asura_Message_PhysicalObject_ClientUpdate::s_fHealthMin = 0.0f;
+// data: 0x01A2DA58
+float Asura_Message_PhysicalObject_ClientUpdate::s_fHealthMax = 255.0f;
+// data: 0x01A2DA5C
+float Asura_Message_PhysicalObject_ClientUpdate::s_fHealthChangeThreshold = 1.0f;
 // match: 0x00E32670
 Asura_ServerEntity_PhysicalObject::Asura_ServerEntity_PhysicalObject(unsigned short usClassification, unsigned int uGuid)
     : Asura_Entity_Server(usClassification, uGuid)
@@ -2428,4 +2428,82 @@ void Asura_ServerEntity_PhysicalObject::ResetAllCollisionObjects()
 
         xIter.GetCurrent()->ResetCollisionObject();
     }
+}
+// match: 0x00E3B790
+bool Asura_ServerEntity_PhysicalObject::LOSTest(const Asura_LOS_InputData *pxInputData, Asura_LOS_OutputData *pxOutputData) const
+{
+    if (pxInputData->m_uEntityToIgnore == GetGuid()) { return false; }
+    if (IsMergedWithEnvironment()) { return false; }
+    if (IsMergedWithInstances()) { return false; }
+    if (IsIgnoreForLOS()) { return false; }
+
+    if (!m_pxDynamicObject) { return false; }
+    const Asura_Collision_Object *pxCO = m_pxDynamicObject->GetCollisionObject();
+    if (!pxCO) { return false; }
+
+    if (!pxCO->LOSTest(GetPosition(), GetOrientation(), pxInputData, pxOutputData)) { return false; }
+
+    pxOutputData->m_uHitEntity = GetGuid();
+    return true;
+}
+
+
+
+
+
+
+
+
+
+
+
+// match: 0x00E3B9C0
+bool Asura_Message_PhysicalObject_ClientUpdate::RegisterFields(unsigned short usMsgID, unsigned short usEntityClassification)
+{
+    if (usMsgID == ASURA_MSG_CLIENTUPDATE) {
+
+        ASURA_ASSERT(!Asura_NetMsg::FindNetMsgObject(usMsgID, usEntityClassification), "already exists");
+
+        unsigned char ucNumFields = GetNumFields();
+
+        Asura_NetMsg *pxNetMsg = new Asura_NetMsg(usMsgID, usEntityClassification, ucNumFields, sizeof(Asura_Message_PhysicalObject_ClientUpdate));
+        RegisterFields(pxNetMsg);
+        pxNetMsg->EndRegistration();
+        return true;
+    }
+    return false;
+}
+// match: 0x00E3BB60
+void Asura_Message_PhysicalObject_ClientUpdate::SetHealthFieldAccuracy(unsigned int uBits, float fMin, float fMax, float fChangeThreshold)
+{
+    s_uHealthBits = uBits;
+    s_fHealthMin = fMin;
+    s_fHealthMax = fMax;
+    s_fHealthChangeThreshold = fChangeThreshold;
+}
+// match: 0x00E3BBD0
+void Asura_Message_PhysicalObject_ClientUpdate::RegisterFields(Asura_NetMsg *pxNetMsg)
+{
+    Asura_Message_PhysicalObject_ClientUpdate xDummy;
+    pxNetMsg->RegisterField("m_xOrientation", Asura_FieldType_CompressedQuat, reinterpret_cast<unsigned int>(&xDummy.m_xOrientation) - reinterpret_cast<unsigned int>(&xDummy), 128u, 1, Asura_Threshold_Magnitude, dbg_fPhysicalObjectOrientationChangeThreshold); // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
+    pxNetMsg->RegisterField("m_xPosition", Asura_FieldType_CompressedPosition, reinterpret_cast<unsigned int>(&xDummy.m_xPosition) - reinterpret_cast<unsigned int>(&xDummy), 96u, 1, Asura_Threshold_Magnitude, dbg_fPhysicalObjectPositionChangeThreshold); // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
+
+
+    pxNetMsg->RegisterFloatFieldBits("m_fHealth", Asura_FieldType_CompressedFloat, reinterpret_cast<unsigned int>(&xDummy.m_fHealth) - reinterpret_cast<unsigned int>(&xDummy), 32u, s_uHealthBits, s_fHealthMin, s_fHealthMax, 1, Asura_Threshold_Magnitude, s_fHealthChangeThreshold); // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
+
+    pxNetMsg->RegisterField("m_auSkinID", Asura_FieldType_uint, reinterpret_cast<unsigned int>(&xDummy.m_auSkinID) - reinterpret_cast<unsigned int>(&xDummy), 32u, 3, Asura_Threshold_AnyChange, 0.0f); // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
+    pxNetMsg->RegisterField("m_uAnimID", Asura_FieldType_uint, reinterpret_cast<unsigned int>(&xDummy.m_uAnimID) - reinterpret_cast<unsigned int>(&xDummy), 32u, 1, Asura_Threshold_AnyChange, 0.0f); // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
+    pxNetMsg->RegisterField("m_iAnimFlags", Asura_FieldType_int, reinterpret_cast<unsigned int>(&xDummy.m_iAnimFlags) - reinterpret_cast<unsigned int>(&xDummy), 32u, 1, Asura_Threshold_AnyChange, 0.0f); // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
+
+
+    pxNetMsg->RegisterField("m_fAnimTimer", Asura_FieldType_float, reinterpret_cast<unsigned int>(&xDummy.m_fAnimTimer) - reinterpret_cast<unsigned int>(&xDummy), 32u, 1, Asura_Threshold_ConstantValue, 0.0f); // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
+    pxNetMsg->RegisterField("m_fAnimEndTime", Asura_FieldType_float, reinterpret_cast<unsigned int>(&xDummy.m_fAnimEndTime) - reinterpret_cast<unsigned int>(&xDummy), 32u, 1, Asura_Threshold_AnyChange, 0.0f); // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
+
+    pxNetMsg->RegisterField("m_uPhysicalObjectFlags", Asura_FieldType_uint, reinterpret_cast<unsigned int>(&xDummy.m_uPhysicalObjectFlags) - reinterpret_cast<unsigned int>(&xDummy), 32u, 1, Asura_Threshold_AnyChange, 0.0f); // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
+    pxNetMsg->RegisterField("m_uParentGuid", Asura_FieldType_Guid, reinterpret_cast<unsigned int>(&xDummy.m_uParentGuid) - reinterpret_cast<unsigned int>(&xDummy), 32u, 1, Asura_Threshold_AnyChange, 0.0f); // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
+    pxNetMsg->RegisterField("m_uParentMarkerHashID", Asura_FieldType_uint, reinterpret_cast<unsigned int>(&xDummy.m_uParentMarkerHashID) - reinterpret_cast<unsigned int>(&xDummy), 32u, 1, Asura_Threshold_AnyChange, 0.0f); // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
+    pxNetMsg->RegisterField("m_uBlueprintHashID", Asura_FieldType_uint, reinterpret_cast<unsigned int>(&xDummy.m_uBlueprintHashID) - reinterpret_cast<unsigned int>(&xDummy), 32u, 1, Asura_Threshold_AnyChange, 0.0f); // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
+    pxNetMsg->RegisterField("m_sTextureAnimSpeed", Asura_FieldType_short, reinterpret_cast<unsigned int>(&xDummy.m_sTextureAnimSpeed) - reinterpret_cast<unsigned int>(&xDummy), 16u, 1, Asura_Threshold_AnyChange, 0.0f); // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
+    pxNetMsg->RegisterField("m_ucTextureAnimSequence", Asura_FieldType_uchar, reinterpret_cast<unsigned int>(&xDummy.m_ucTextureAnimSequence) - reinterpret_cast<unsigned int>(&xDummy), 8u, 1, Asura_Threshold_AnyChange, 0.0f); // RULE-EXCEPTION: R4, runtime member offset calculation from dummy instance
+
 }
