@@ -455,7 +455,7 @@ inline bool Asura_MetaTaggedResource_Library<T>::FindResourcesForwarded(unsigned
     }
     return false;
 }
-
+// match: 0x017E4160
 template <typename T>
 inline void Asura_MetaTaggedResource_Library<T>::Sort(OrderVector &xOrderVector) const
 {
@@ -763,7 +763,7 @@ inline unsigned int Asura_MetaTaggedResource_Library<T>::MetaTagsListToHash(Asur
     }
     return uTagsHash;
 }
-
+// match: 0x017E4290
 template <typename T>
 inline void Asura_MetaTaggedResource_Library<T>::UpdateAnimationRegisterForTag(unsigned int uTag, bool bRegister)
 {

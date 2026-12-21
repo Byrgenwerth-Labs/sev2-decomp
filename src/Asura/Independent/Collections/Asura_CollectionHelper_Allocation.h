@@ -42,7 +42,7 @@
 class Asura_CollectionHelper_Allocation {
 public:
     virtual ~Asura_CollectionHelper_Allocation();
-
+    // match: 0x00B87090
     // Asura_DLC_Asset_TypeInfo node instantiation at 0x010CC2D0.
     template<class T>
     void Allocate(T *&pxData) { pxData = static_cast<T *>(PerformAllocation(sizeof(T))); }

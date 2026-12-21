@@ -236,7 +236,7 @@ private:
     /* 0x0000 */ void (__cdecl *m_pfnCallback)(const unsigned int);
 };
 
-
+// match: 0x013B2320
 template <class Functor>
 inline void Asura_LBAABB_Tree::TestTreeWithBB(const Asura_Bounding_Box &xTestBB, Functor &xFunctor, const unsigned int uCache) const
 {

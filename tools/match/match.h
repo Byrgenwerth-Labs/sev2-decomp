@@ -521,6 +521,15 @@ typedef VEC(Annot) AnnotList;
 
 /* Appends the annotations of one file; malformed ones become error lines. */
 bool annot_scan(const char *path, AnnotList *out, StrList *errors);
+/* The same over a file's text already read (`path` names it in the annotations and the error lines). */
+void annot_scan_text(const char *path, const char *text, size_t size, AnnotList *out, StrList *errors);
+/* The PDB's "A::B::f" and a definition's "f" or "B::f" agree (template arguments set aside when asked). */
+bool annot_names_agree(const char *pdb_name, const char *def_name, bool strip_templates);
+/* A PDB procedure name with template arguments (`Foo<int>::Bar`, `operator<<<256>`; not `operator<<`). */
+bool annot_is_template_instance(const char *pdb_name);
+/* Two procedures compiled from one source definition: instantiations of one template definition (generic name,
+ * parameter count, defining file and line), or two modules' copies of one header static (lproc) definition. */
+bool annot_same_definition(const PdbFunc *a, const PdbFunc *b);
 /* Checks the annotations against the PDB and the unit's results: names, modules, claims. Appends error lines
  * (and optional non-fatal warning lines for unattached annotations); marks claimed results. Returns the number
  * of claims that are not MATCH. */
@@ -581,6 +590,44 @@ void temp_stops_record(TempStopTracker *t, const Unit *u, const AnnotList *annot
 int temp_stops_finish(TempStopTracker *t, bool do_write, size_t nunits);
 void temp_stops_free(TempStopTracker *t);
 
+/* ---- unclaimed MATCH functions (claim.c) ---------------------------------------------------------------------- */
+
+typedef struct {
+    u32 va;
+    u32 slot;             /* 1-based: the blank line that takes `// match: 0x<va>` */
+    u32 def_line;         /* 1-based: the definition's first line, where the annotation must read it */
+    const char *pdb_name; /* the PDB's name, against the name the definition reads as */
+    bool has_nparams;
+    u32 nparams;
+    char *indent;         /* the definition's indentation, given to the annotation (allocated, or NULL) */
+    bool applied;
+    char *why;            /* allocated: why the edit was dropped */
+} ClaimEdit;
+
+/* Exposed for tests: the definition whose first line entry is on 1-based `first_line` starts at *def_line_out (the
+ * lines above it that continue it: return type, template header, declarator); its annotation takes the blank line
+ * directly above it, or above the `//` comment lines directly above it (*slot_out). False, with *why_out allocated,
+ * when there is no such blank line, or the comment lines hold an annotation, a `// stop:` or a `// pending:`. */
+bool claim_find_slot(const StrList *lines, u32 first_line, u32 *def_line_out, u32 *slot_out, char **why_out);
+/* Exposed for tests: the text with `// match: 0x<va>` on each edit's slot line (every other byte unchanged), keeping
+ * only the edits that read back as their function's annotation (annot_scan_text: the definition at def_line, the PDB's
+ * name and parameter count) and leave the file's other annotations reading as before. Sets `applied` and `why`. */
+char *claim_apply_text(const char *path, const char *text, size_t len, ClaimEdit *edits, size_t nedits,
+                       size_t *len_out);
+
+typedef struct ClaimTracker ClaimTracker;
+
+ClaimTracker *claim_new(Ctx *c, bool verbose);
+/* Records one unit's functions after annot_check (claims and instances marked): the MATCH ones nothing counts yet,
+ * with the file and line of their first line entry in `obj`, following the SHARED rule (an owning unit decides). */
+void claim_record(ClaimTracker *t, const Unit *u, const Coff *obj, const UnitResult *r);
+/* Sets aside what a `// match:` line under src\ names or covers (another instantiation, another static copy), picks
+ * one address per definition, finds each one's line, prints the plan, writes it when `do_write`, prints the summary
+ * and frees `t`. Returns 0, 1 when a function is left without its annotation (no blank line, not read back), 2 on a
+ * write error. */
+int claim_finish(ClaimTracker *t, bool do_write, size_t nunits);
+void claim_free(ClaimTracker *t);
+
 /* ---- .rtc association diagnostic (rtcdiag.c) ------------------------------------------------------------------ */
 
 /* Human-readable COFF COMDAT selection name ("ASSOCIATIVE", "ANY", ...). */
@@ -605,6 +652,13 @@ bool run_unit_includes(Ctx *c, const Unit *u, FILE *out);
 /* Extracts sorted (offset, line) entries from all .debug$S C13 DEBUG_S_LINES subsections of `obj` belonging to
  * `[sec_offset, sec_offset + length)` in 1-based section `secno`. */
 void obj_extract_lines(const Coff *obj, int secno, u32 sec_offset, u32 length, CodeLine **out, size_t *nout);
+/* An object's line tables, read once for many lookups. */
+typedef struct ObjLines ObjLines;
+ObjLines *obj_lines_open(const Coff *obj);
+/* The first line entry of [sec_offset, sec_offset + length) in 1-based section `secno` and its source file as the
+ * object's DEBUG_S_FILECHKSMS and DEBUG_S_STRINGTABLE name it (allocated); false when the range has none. */
+bool obj_lines_first(const ObjLines *l, int secno, u32 sec_offset, u32 length, char **file_out, u32 *line_out);
+void obj_lines_close(ObjLines *l);
 /* Aligns sorted `ours` and `target` line tables, producing per-entry diffs (when `diffs_out` is non-NULL) and
  * filling `summary_out` (counts + allocated summary string). */
 void compare_func_line_entries(const CodeLine *ours, size_t nours, const CodeLine *target, size_t ntarget,

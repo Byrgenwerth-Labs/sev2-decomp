@@ -147,7 +147,7 @@ public:
             return pxFoundData;
         }
     }
-
+    // match: 0x00BE4B20
     KeyType GetKey() const { return m_xKeyDataPair.GetValue1(); }
     void GetData(const KeyDataPair *&pxData) const { pxData = &m_xKeyDataPair; }
     void GetData(KeyDataPair *&pxData) { pxData = &m_xKeyDataPair; }
@@ -1129,7 +1129,7 @@ private:
             m_pxAllocator->Deallocate<Node>(pxNode);
         }
     }
-
+    // match: 0x00BE3B90
     Node **FindNode(const KeyType xKey) const { return Node::Find(xKey, m_pxFirstRoot); }
 
     // match: 0x00BF21E0

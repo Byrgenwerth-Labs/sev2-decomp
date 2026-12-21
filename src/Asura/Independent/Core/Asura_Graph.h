@@ -246,7 +246,7 @@ Asura_Graph<T> &Asura_Graph<T>::operator=(const Asura_Graph<T> &xOriginal)
     }
     return *this;
 }
-
+// match: 0x00F8BC70
 template <typename T>
 Asura_Graph<T>::Asura_Graph(const Asura_Graph<T> &pxOriginal)
     : m_pxGraphSourceData(NULL)
@@ -257,7 +257,7 @@ Asura_Graph<T>::Asura_Graph(const Asura_Graph<T> &pxOriginal)
 {
     CopyFrom(pxOriginal);
 }
-
+// match: 0x00C45A40
 template <typename T>
 Asura_Graph<T>::Asura_Graph(unsigned int uDiscreteSamples, T xStartValue, T xEndValue, float fDomainMin, float fDomainMax)
     : m_pxGraphSourceData(NULL)
@@ -266,7 +266,7 @@ Asura_Graph<T>::Asura_Graph(unsigned int uDiscreteSamples, T xStartValue, T xEnd
 {
     Initialise(uDiscreteSamples, xStartValue, xEndValue, fDomainMin, fDomainMax);
 }
-
+// match: 0x00C45B60
 template <typename T>
 void Asura_Graph<T>::Initialise(unsigned int uDiscreteSamples, T xStartValue, T xEndValue, float fDomainMin, float fDomainMax)
 {
@@ -321,7 +321,7 @@ void Asura_Graph<T>::Initialise(unsigned int uDiscreteSamples, T xStartValue, T 
 
 
 
-
+// match: 0x00C5B500
 template <typename T>
 Asura_Graph<T>::Asura_Graph(Asura_Chunk_Stream &xStream)
     : m_pxGraphSourceData(NULL),
@@ -346,7 +346,7 @@ Asura_Graph<T>::Asura_Graph(Asura_Chunk_Stream &xStream)
 
 
 
-
+// match: 0x00C4BDD0
 template <typename T>
 void Asura_Graph<T>::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
@@ -645,7 +645,7 @@ void Asura_Graph<T>::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 
 
 
-
+// match: 0x00C45DF0
 template <typename T>
 Asura_Graph<T>::~Asura_Graph()
 {
@@ -740,7 +740,7 @@ void Asura_Graph<T>::Update()
 
 
 
-
+// match: 0x00C47540
 template <typename T>
 T Asura_Graph<T>::GetValueAtTime(float fTime) const
 {
@@ -792,7 +792,7 @@ T Asura_Graph<T>::GetValueAtTime(float fTime) const
 
 
 
-
+// match: 0x00F8C780
 template <typename T>
 unsigned int Asura_Graph<T>::GetNumDiscreteSamples() const
 {
@@ -815,7 +815,7 @@ T Asura_Graph<T>::GetDiscreteSample(unsigned int uIndex) const
     ASURA_ASSERT(uIndex < GetNumDiscreteSamples(), "Invalid index");
     return m_pxDiscreteSamples[uIndex];
 }
-
+// match: 0x00C478A0
 template <typename T>
 Asura_Graph_Point<T> *Asura_Graph<T>::GetControlPoints() const
 {
@@ -824,7 +824,7 @@ Asura_Graph_Point<T> *Asura_Graph<T>::GetControlPoints() const
     }
     return NULL;
 }
-
+// match: 0x00F8C8E0
 template <typename T>
 unsigned int Asura_Graph<T>::GetNumberOfSplinePoints() const
 {
@@ -1137,7 +1137,7 @@ void Asura_Graph<T>::ApplyClamp()
         }
     }
 }
-
+// match: 0x00C47F00
 template <typename T>
 void Asura_Graph<T>::ClampValue(T &xValue) const
 {
@@ -1200,7 +1200,7 @@ void Asura_Graph<T>::ReCalculateEndPoints()
     }
     pxPoint->SetValue((pxPoint->GetPrev()->GetValue() * 2.0f) - pxPoint->GetPrev()->GetPrev()->GetValue());
 }
-
+// match: 0x00C46BA0
 template <typename T>
 void Asura_Graph<T>::ReCalculateDiscreteSamples()
 {

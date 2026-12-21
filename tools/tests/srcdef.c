@@ -1,0 +1,108 @@
+/* The line VC9 records first for a function definition (srcdef.h), on the shapes measured in docs/pdbx.md. */
+#include <stdlib.h>
+
+#include "sev2/srcdef.h"
+#include "sev2/str.h"
+#include "test.h"
+
+static const char SRC[] =
+    "class Plain {\n"                                        /* 1 */
+    "public:\n"                                              /* 2 */
+    "    Plain()\n"                                          /* 3: in-class constructor, no initializers: 3 */
+    "    {\n"                                                /* 4 */
+    "        m_a = 0;\n"                                     /* 5 */
+    "    }\n"                                                /* 6 */
+    "    Plain(int a)\n"                                     /* 7: initializers below its name, `{` there: 7 */
+    "        : m_a(a) {}\n"                                  /* 8 */
+    "    Plain(int a, int b)\n"                              /* 9: initializers on their own lines: `{` (11) */
+    "        : m_a(a + b)\n"                                 /* 10 */
+    "    {\n"                                                /* 11 */
+    "    }\n"                                                /* 12 */
+    "    Plain(const char *) : m_a(1)\n"                     /* 13: initializers on its name's line: `{` (14) */
+    "    {\n"                                                /* 14 */
+    "    }\n"                                                /* 15 */
+    "    ~Plain()\n"                                         /* 16: a destructor: `{` (17) */
+    "    {\n"                                                /* 17 */
+    "    }\n"                                                /* 18 */
+    "    template <class T>\n"                               /* 19: a constructor template: `{` (21) */
+    "    Plain(const T &x)\n"                                /* 20 */
+    "    {\n"                                                /* 21 */
+    "    }\n"                                                /* 22 */
+    "    int Get() const\n"                                  /* 23: a method: `{` (24) */
+    "    {\n"                                                /* 24 */
+    "        return m_a; /* { */\n"                          /* 25 */
+    "    }\n"                                                /* 26 */
+    "    int m_a;\n"                                         /* 27 */
+    "};\n"                                                   /* 28 */
+    "template <class T>\n"                                   /* 29 */
+    "class Tpl {\n"                                          /* 30 */
+    "public:\n"                                              /* 31 */
+    "    Tpl()\n"                                            /* 32: in a class template, no initializers: 32 */
+    "    {\n"                                                /* 33 */
+    "    }\n"                                                /* 34 */
+    "    Tpl(const Tpl &o)\n"                                /* 35: `: ... {}` below its name, class template: 36 */
+    "        : m_p(o.m_p) {}\n"                              /* 36 */
+    "    template <typename U>\n"                            /* 37: a member template: its name's line (38) */
+    "    void Add(U *p)\n"                                   /* 38 */
+    "    {\n"                                                /* 39 */
+    "    }\n"                                                /* 40 */
+    "    void Clear()\n"                                     /* 41: a method of a class template: `{` (42) */
+    "    {\n"                                                /* 42 */
+    "    }\n"                                                /* 43 */
+    "    T *m_p;\n"                                          /* 44 */
+    "};\n"                                                   /* 45 */
+    "Plain::Plain(short s)\n"                                /* 46: out of its class: `{` (47) */
+    "{\n"                                                    /* 47 */
+    "}\n"                                                    /* 48 */
+    "int Declared(int);\n";                                  /* 49: a declaration */
+
+static u32 first_of(const StrList *lines, const SrcScopes *sc, u32 line, bool ctor, u32 *open, u32 *close) {
+    SrcDef d;
+    if (!srcdef_find(lines, sc, line - 1, ctor, &d)) return 0;
+    if (open) *open = d.open_line;
+    if (close) *close = d.close_line;
+    return d.first_line;
+}
+
+static int run(int argc, char **argv) {
+    (void)argc;
+    (void)argv;
+    StrList lines = str_split_lines(SRC, sizeof SRC - 1);
+    SrcScopes sc;
+    srcscopes_build(&lines, &sc);
+    CHECK(sc.in_class[2] && !sc.in_class_tpl[2]);
+    CHECK(sc.in_class[31] && sc.in_class_tpl[31]);
+    CHECK(!sc.in_class[45]);
+
+    u32 open = 0, close = 0;
+    CHECK_U64(first_of(&lines, &sc, 3, true, &open, &close), 3);
+    CHECK_U64(open, 4);
+    CHECK_U64(close, 6);
+    CHECK_U64(first_of(&lines, &sc, 7, true, NULL, NULL), 7);
+    CHECK_U64(first_of(&lines, &sc, 9, true, NULL, NULL), 11);
+    CHECK_U64(first_of(&lines, &sc, 13, true, NULL, NULL), 14);
+    CHECK_U64(first_of(&lines, &sc, 16, false, NULL, NULL), 17);
+    CHECK_U64(first_of(&lines, &sc, 19, true, NULL, NULL), 21);
+    CHECK_U64(first_of(&lines, &sc, 23, false, &open, &close), 24);
+    CHECK_U64(close, 26);
+    CHECK_U64(first_of(&lines, &sc, 32, true, NULL, NULL), 32);
+    CHECK_U64(first_of(&lines, &sc, 35, true, NULL, NULL), 36);
+    CHECK_U64(first_of(&lines, &sc, 37, false, NULL, NULL), 38);
+    CHECK_U64(first_of(&lines, &sc, 41, false, NULL, NULL), 42);
+    CHECK_U64(first_of(&lines, &sc, 46, true, NULL, NULL), 47);
+    CHECK_U64(first_of(&lines, &sc, 49, false, NULL, NULL), 0);
+    /* without scopes every definition is taken as one outside a class */
+    CHECK_U64(first_of(&lines, NULL, 3, true, NULL, NULL), 4);
+
+    CHECK(srcdef_is_ctor_name("Foo::Foo"));
+    CHECK(srcdef_is_ctor_name("Ns::Bar<int,Baz<char> >::Bar<int,Baz<char> >"));
+    CHECK(srcdef_is_ctor_name("Asura_Any_Type::Asura_Any_Type<float>"));
+    CHECK(!srcdef_is_ctor_name("Foo::~Foo"));
+    CHECK(!srcdef_is_ctor_name("Foo::Get"));
+    CHECK(!srcdef_is_ctor_name("Foo"));
+    srcscopes_free(&sc);
+    strlist_free(&lines);
+    return 0;
+}
+
+TEST_MAIN(run)
