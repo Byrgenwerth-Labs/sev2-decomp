@@ -432,9 +432,9 @@ bool Sniper2_Actor_AwarenessMeter::CanAddPointer(const unsigned int uGuid)
 {
     return true;
 }
+
 // match: 0x016ED2E0
-bool Sniper2_Actor_AwarenessMeter::IsPointerActive(const unsigned int uGuid)
-{
+bool Sniper2_Actor_AwarenessMeter::IsPointerActive(const unsigned int uGuid) {
     Asura_Hashed_List_It<Sniper2_AwarenessPointer> xListItr(&Sniper2_AwarenessPointer::GetList(), true);
     for (; !xListItr.Done(); xListItr.Next()) {
 
@@ -448,9 +448,9 @@ bool Sniper2_Actor_AwarenessMeter::IsPointerActive(const unsigned int uGuid)
 
     return false;
 }
+
 // match: 0x016ED3F0
-void Sniper2_Actor_AwarenessMeter::AddPointer(unsigned int uAIGuid, AWARENESS_STATE eState, bool bIsVehicle)
-{
+void Sniper2_Actor_AwarenessMeter::AddPointer(unsigned int uAIGuid, AWARENESS_STATE eState, bool bIsVehicle) {
     if (s_pxAwarenessMeter != NULL) {
 
         if (bIsVehicle) {

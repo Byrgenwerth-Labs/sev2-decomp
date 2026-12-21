@@ -11,27 +11,27 @@
 #include "Entity/PhysicalObject/Asura_ServerEntity_PhysicalObject.h"
 #include "Physics/Asura_Physics_MovementQuery.h"
 #include "Physics/Asura_Physics_Object.h"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+#include "Animation/Asura_Animation_BlendError_LogEntry.h"
+#include "Animation/Asura_AnimationBlend.h"
+#include "Animation/Asura_AnimationController.h"
+#include "Animation/Asura_AnimationController_Animation.h"
+#include "Animation/Asura_AnimationController_Group.h"
+#include "Blueprint/Asura_Blueprint.h"
+#include "Collections/Asura_Collection_ArrayWrapper.h"
+#include "Core/Asura_Any_Type.h"
+#include "Core/Asura_MaterialFlags.h"
+#include "Core/Asura_TextureFlags.h"
+#include "Core/Asura_TextureManagement.h"
+#include "Core/MetaElements/Asura_MetaTag_ReferenceList.h"
+#include "Entity/Asura_Entity_StaticMessageBlock.h"
+#include "Entity/Asura_StaticMessage_System.h"
+#include "Entity/Asura_StaticMessageBlock.h"
+#include "Entity/Container/Asura_Container_UID.h"
+#include "Mesh/Asura_Mesh.h"
+#include "Mesh/Asura_Mesh_PolygonFlags.h"
+#include "Physics/Asura_Physics_CollisionReport.h"
+#include "Physics/Constraints/Asura_Physics_Constraint.h"
+#include "Physics/Constraints/Asura_Physics_Constraint_List.h"
 
 // match: 0x00E29050
 Asura_PhysicalObject_BrainInterface::Asura_PhysicalObject_BrainInterface(Asura_ServerEntity_PhysicalObject &xPhyObj)
