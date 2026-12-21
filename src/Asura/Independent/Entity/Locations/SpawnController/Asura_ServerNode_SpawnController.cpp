@@ -535,32 +535,38 @@ void Asura_ServerNode_SpawnController::PreDestructionShutdown()
 void Asura_ServerNode_SpawnController::WriteToChunkStream(Asura_Chunk_Stream &xStream) const
 {
     xStream << uCURRENT_CHUNK_VERSION;
+
     PARENT::WriteToChunkStream(xStream);
+
+
     xStream << m_iMaxInPlay;
     xStream << m_iMaxToSpawn;
     xStream << m_iNumSpawnInWave;
     xStream << m_fSpawnPeriodMin;
     xStream << m_fSpawnPeriodMax;
+
+
     xStream << m_uNumSpawnTypes;
-    for (unsigned int u = 0u; u < m_uNumSpawnTypes; u++) {
+    for (unsigned int u = 0u; u < m_uNumSpawnTypes; u++)
+    {
         m_ppxSpawnTypes[u]->WriteToChunkStream(xStream);
     }
-    {
-        ASURA_ASSERT(m_pxSpawnTypeSchemeFunctor, "WriteToChunkStream() - NULL m_pxSpawnTypeSchemeFunctor pointer.");
-        int iSchemeID = m_pxSpawnTypeSchemeFunctor ? m_pxSpawnTypeSchemeFunctor->GetSchemeID() : ASURA_SPAWN_SCHEME_RANDOM;
-        xStream << iSchemeID;
-    }
+    ASURA_ASSERT(m_pxSpawnTypeSchemeFunctor, "WriteToChunkStream() - NULL m_pxSpawnTypeSchemeFunctor pointer.");
+    int iSchemeID = m_pxSpawnTypeSchemeFunctor ? m_pxSpawnTypeSchemeFunctor->GetSchemeID() : ASURA_SPAWN_SCHEME_RANDOM;
+    xStream << iSchemeID;
+
+
     xStream << m_uNumSpawnPoints;
-    for (unsigned int u = 0u; u < m_uNumSpawnPoints; u++) {
+    for (unsigned int u = 0u; u < m_uNumSpawnPoints; u++)
+    {
         xStream << m_pxSpawnPoints[u].m_uSpawnerGuid;
         xStream << m_pxSpawnPoints[u].m_fWeight;
         xStream << m_pxSpawnPoints[u].m_fScore;
     }
-    {
-        ASURA_ASSERT(m_pxSpawnPointSchemeFunctor, "WriteToChunkStream() - NULL m_pxSpawnPointSchemeFunctor pointer.");
-        int iSchemeID = m_pxSpawnPointSchemeFunctor ? m_pxSpawnPointSchemeFunctor->GetSchemeID() : ASURA_SPAWN_SCHEME_RANDOM;
-        xStream << iSchemeID;
-    }
+    ASURA_ASSERT(m_pxSpawnPointSchemeFunctor, "WriteToChunkStream() - NULL m_pxSpawnPointSchemeFunctor pointer.");
+    iSchemeID = m_pxSpawnPointSchemeFunctor ? m_pxSpawnPointSchemeFunctor->GetSchemeID() : ASURA_SPAWN_SCHEME_RANDOM;
+    xStream << iSchemeID;
+
     xStream << m_fMaxDistanceFromPlayer;
     xStream << m_fMinDistanceFromPlayer;
     Asura_WriteToStream_Bitfield_Wrapper<unsigned int> xFlagsBitfield(m_uSpawnControllerFlags);
@@ -571,28 +577,22 @@ void Asura_ServerNode_SpawnController::WriteToChunkStream(Asura_Chunk_Stream &xS
     xFlagsBitfield.Add(m_bSentOnAllSpawnedMessages, 1u);
     xFlagsBitfield.Add(m_bInManualMode, 1u);
     xStream << xFlagsBitfield;
+
     xStream << m_fSpawnTimer;
+
+
     xStream << m_iInPlayCount;
     xStream << m_iTotalSpawnedCount;
+
+
     xStream << m_iTotalSpawnedDeadCount;
-    for (int i = 0; i < m_iInPlayCount; i++) {
+
+
+    for (int i = 0; i < m_iInPlayCount; i++)
+    {
         xStream << m_pxInPlayGuids[i];
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // match: 0x00DFB1E0
 void Asura_ServerNode_SpawnController::ReadFromChunkStream(Asura_Chunk_Stream &xStream)
 {
